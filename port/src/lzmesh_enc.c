@@ -8478,6 +8478,13 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
     int32_t q;
     if (pos + LZMESH_U37_MINREP > size)
         return 0;
+    /* C2a TRAIL-GATE (black-box: k-ladder T=9, suffix-ladder s=4,
+     * L-ladder T(3)=6, ABCDEFG-new-dist; HINT-BYTEEXACT sec4 "n-9
+     * last eligible start" + "loop guard pos+9 vs len"): matches
+     * starting past size-9 are ineligible (trailing lits +
+     * terminator cover the tail). Applies to rep and hash-new. */
+    if (pos + 9u > size)
+        return 0;
     for (j = 0u; j < 3u; j++) {
         uint32_t r = recent[j];
         uint32_t need = (j == 0u) ? 2u : 4u;
