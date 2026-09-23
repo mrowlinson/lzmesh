@@ -1367,6 +1367,18 @@ int lzmesh_u4_want_comp(const uint8_t *src, size_t size, int level,
     if (size > (size_t)LZMESH_U1_DS_MAX)
         return 0; /* Q23: >MAX rejects (RAW path agrees). */
     if (!lzmesh_u9_is_run(src, size)) {
+        /* G3: e01 non-0-bg single-outlier on E2-STORE (n,pos) is
+         * oracle-STORE (census 1892/1892 oS, value/bg-free); port
+         * u21 rep over-fires there (u21 veto + D1 bail are 0-bg-only
+         * on this leg). Force RAW. bg00 untouched (already STORE
+         * except flip keeps, which stay u21-COMP). */
+        if (level == 1) {
+            size_t gopos = 0u;
+            if (lzmesh_e2_single_outlier(src, size, &gopos)
+                && lzmesh_e2_sparsepos_store(size, gopos)
+                && src[gopos == 0u ? 1u : 0u] != 0u)
+                return 0;
+        }
         if (level == 0) {
             if (lzmesh_u16_l0_nblocks(size) >= 2) /* u20: k>=2 multi */
                 return lzmesh_u36m_want(src, size); /* u36m L0-HUF. */
@@ -10010,9 +10022,10 @@ size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
     return lzmesh_u36m_emit(dst, dst_capacity, src, size, 0);
 }
 
-/* === e01 single-spike zeros new-dist, level 1 only (owner: u38) === */
-/* D2-FD5: single 0-bg spike at e01 takes hash-new (distc1/2), not rep
- * chain. Stereo parse (black-box n60-pos6..44/n200/n1000 + tail/head
+/* === e01 single-outlier new-dist, level 1 only (owner: u38; G3 any-bg) === */
+/* D2-FD5: single-outlier (any bg; G3: was 0-bg-only) at e01 takes
+ * hash-new (distc1/2), not rep chain. Stereo parse (black-box
+ * n60-pos6..44/n200/n1000 + tail/head
  * ladders): tok1 rep(head-1) lit0, tok2 new6/d7 lit1(spike), tok3
  * new(tail-6)/d6 lit0 iff tail>=15 else term-rep2 lit(tail-6).
  * Gates: L1 floor6 (head>=6, HINT sec4 + pos5/pos6 flip), trail-gate
@@ -10021,21 +10034,18 @@ size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
  * stay rep IDENT. O(n) scan + O(1) emit, scratch-free. */
 static int lzmesh_u38_locate(const uint8_t *src, size_t size,
                              size_t *ppos) {
-    size_t i, nz = 0u, pos = 0u;
+    /* G3: any-bg single-outlier (was 0-bg-only spike count). Oracle
+     * takes the stereo parse at every bg (census: 5060/5060 lanes +
+     * 796/803 n41-62 match; bg00 path byte-identical). */
+    size_t opos = 0u;
     if (src == NULL || size <= 1u
         || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
-    for (i = 0u; i < size; i++) {
-        if (src[i] != 0u) {
-            nz++;
-            pos = i;
-            if (nz > 1u)
-                return 0;
-        }
-    }
-    if (nz != 1u || ppos == NULL)
+    if (ppos == NULL)
         return 0;
-    *ppos = pos;
+    if (!lzmesh_e2_single_outlier(src, size, &opos))
+        return 0;
+    *ppos = opos;
     return 1;
 }
 
@@ -10092,7 +10102,7 @@ static int lzmesh_u38_layout(const uint8_t *src, size_t size, size_t pos,
         if (n == 0u)
             return 0;
         for (u = 0u; u < tail - 6u; u++)
-            lit[li++] = 0u;
+            lit[li++] = src[0]; /* G3: bg fill (was 0u; pos>=6) */
         tok[2] = lzmesh_u7_token_rep(3u, 0u, 0u);
         for (u = 0u; u < n; u++)
             e3[u] = eb[u];
@@ -10166,14 +10176,16 @@ int lzmesh_u38_want(const uint8_t *src, size_t size, int level) {
      * paths miss, out of scope), 26<=n<=62 (u38 fires n>=26; n>=63
      * flipset shrinks to {0x22}/none, residue), spike in 7SET at
      * n<=30 else 3SET. Falls through to u21 rep (byte-identical to
-     * oracle on every declined cell, enum-proven). */
+     * oracle on every declined cell, enum-proven).
+     * G3: bg00-only (census: non-0-bg flips take stereo 5060/5060). */
     {
         uint8_t spike = src[pos];
+        uint8_t bgv = (pos == 0u) ? src[1] : src[0];
         size_t tail = size - pos - 1u;
         int v3 = (spike == 0x22u || spike == 0x44u || spike == 0x5du);
         int v7 = (v3 || spike == 0x25u || spike == 0x66u
             || spike == 0x88u || spike == 0xbau);
-        if (tail >= 10u && size >= 26u && size <= 62u
+        if (bgv == 0u && tail >= 10u && size >= 26u && size <= 62u
             && (v3 || (size <= 30u && v7)))
             return 0;
     }
