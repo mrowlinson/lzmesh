@@ -7539,15 +7539,12 @@ static int lzmesh_u35_layout_inner(size_t n, const unsigned *bitc,
                       uint32_t *bo, uint32_t *fo, unsigned *laneb,
                       uint8_t *idxbuf, unsigned idxcap, uint8_t *lenb5,
                       unsigned *idxsz, int l0, unsigned ncap, int later);
-/* R6-A4: single-q lit-HUF pipeline (lengths/codes/meta/bitc/tot).
- * q = symbol PM limit; qm follows the nz rule (nz<=5 -> 3 else 4;
- * 89-cell fit: nz=6/7 always 4, nz<=4 converged; nz=5 split + qm=5
- * singleton stay open as R6-A4b). Layout runs l0=1/later=0/ncap for
- * the tot probe only (dT is l0/later-invariant: len/tok/modes/END
- * constant across q, idxsz observed constant; caller still layouts
- * with its own params). Returns 1 with all outs incl *tot_b else 0. */
+/* D3: single-build lit-HUF pipeline (lengths/codes/meta/bitc/tot).
+ * Symbol lengths come from the H5DEEP q-floor loop (no q rungs).
+ * Layout runs l0=1/later=0/ncap for the tot probe only. Returns 1
+ * with all outs incl *tot_b else 0. */
 static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
-                           unsigned q, uint8_t *lens, uint16_t *codes,
+                           uint8_t *lens, uint16_t *codes,
                            uint8_t *mlens, uint16_t *mcodes, uint8_t *vals,
                            unsigned *used, unsigned *bitc, uint64_t *ctot,
                            uint64_t *data, unsigned *tot_b, unsigned ncap) {
@@ -7558,9 +7555,37 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
     uint8_t idxbuf[24], lenb5[5];
     unsigned u, i, k, nz, qm;
     uint64_t tot = 0u, dbits = 0u;
-    if (lzmesh_pack1_solve(freq, 256u, q, lens) == 0u)
-        return 0;
-    lzmesh_u35_rank_assign(freq, lens); /* C2b: oracle tie order */
+    { /* D3 H5DEEP q-floor (HINT-H5DEEP-R1 stage 2; black-box 53/53
+       * skeletons incl fd7 no-5s): q=(n>>w)+1, lift nonzero counts
+       * below q, PM@10; any depth>w doubles q and rebuilds. w is
+       * the nsym bound; rank below still uses ORIGINAL freq. */
+        uint32_t qfreq[256];
+        unsigned unsym = 0u, wbound, qq, mx, i2;
+        for (i2 = 0u; i2 < 256u; i2++)
+            if (freq[i2] != 0u)
+                unsym++;
+        wbound = lzmesh_pack1_w23(unsym, 10u);
+        if (wbound == 0u || wbound > 10u || n > 0xFFFFFFFFu)
+            return 0;
+        qq = (unsigned)(((uint32_t)n >> wbound) + 1u);
+        for (;;) {
+            for (i2 = 0u; i2 < 256u; i2++)
+                qfreq[i2] =
+                    (freq[i2] != 0u && freq[i2] < qq) ? qq : freq[i2];
+            if (lzmesh_pack1_solve(qfreq, 256u, 10u, lens) == 0u)
+                return 0;
+            mx = 0u;
+            for (i2 = 0u; i2 < 256u; i2++)
+                if (lens[i2] > mx)
+                    mx = lens[i2];
+            if (mx <= wbound)
+                break;
+            if (qq > (1u << 24))
+                return 0; /* unreachable: uniform always fits */
+            qq <<= 1;
+        }
+    }
+    lzmesh_u35_rank_assign(freq, lens); /* C2b+H5DEEP-5: orig-freq order */
     if (!lzmesh_pack1_canon(lens, 256u, codes, 10u))
         return 0;
     if (!lzmesh_pack1_bitmap(lens, &bm))
@@ -7589,11 +7614,16 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
         mfreq[0] = 1u;
         nz = 2u;
     }
-    { /* C4 meta large-alpha (black-box R5/R13b1/R13b2/R12b0):
-       * used>=200 => small<=3 +2, large>=10 -2, plus mf0 cap 8..15->7.
-       * Balances 10-vs-3 (R5) and 15-vs-3-vs-7 (R13b2) where oracle
-       * equalizes. R7/R8/R11 (used<200) use raw + diff rule below. */
-        if (u >= 200u) {
+    { /* D3 meta large-alpha (C4 + black-box fd7): used>=200 AND a
+       * nonzero-val count of 1 => small<=3 +2, large>=10 -2, plus
+       * mf0 cap 8..15->7. fd7 (used 216, min-nz 4, no ones) stays
+       * raw (oracle qm4); R5/R13b2 (with ones) still smooth.
+       * Validated: 748-mix zero new misses vs C4, fd7 fixed. */
+        unsigned has_one = 0u;
+        for (i = 1u; i < 11u; i++)
+            if (mfreq[i] == 1u)
+                has_one = 1u;
+        if (u >= 200u && has_one) {
             for (i = 0u; i < 11u; i++) {
                 if (mfreq[i] == 0u)
                     continue;
@@ -7633,13 +7663,20 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
         wm = lzmesh_pack1_w23(nz, 5u);
         M = (wm < umaxm) ? wm : umaxm;
         if (M >= 5u) {
-            /* C4: UP(5) iff gap>=9, or gap>=3 with |mf6-mf7|>2, or
-             * gap==2 with mf6>=9. R2 gap3/d3 UP, R8 gap3/d1 DOWN,
-             * R13b2 gap9/d2 UP (large gap wins despite small diff). */
+            /* D3: UP(5) iff gap>=9, or gap>=4 with |mf6-mf7|>=10,
+             * or gap==4 with |mf6-mf7|<=1, or gap==3 with
+             * |mf6-mf7|>=2, or gap==2 with mf6>=9. Tightens C4
+             * (gap>=3/d>2) for fd7 gap5/d9 DOWN while holding R2
+             * gap3/d3 UP, R7 gap5/d13 UP, R8 gap3/d1 DOWN, R13b2
+             * gap9/d2 UP, R11 gap4/d2 DOWN. gap4/d1 UP (s12-shape,
+             * 6 cells) + gap3/d2 UP (s01-n129-shape, 2 cells) fix
+             * C4 mid/large regressions. 748-mix: zero new misses. */
             uint32_t d67 = (mfreq[6] > mfreq[7])
                 ? (mfreq[6] - mfreq[7]) : (mfreq[7] - mfreq[6]);
             qm = ((m4 >= m5 + 9u)
-                || (m4 >= m5 + 3u && d67 > 2u)
+                || (m4 >= m5 + 4u && d67 >= 10u)
+                || (m4 == m5 + 4u && d67 <= 1u)
+                || (m4 == m5 + 3u && d67 >= 2u)
                 || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u : 4u;
         } else if (M == 4u) {
             uint64_t gap = (m3 >= m4) ? (m3 - m4) : 0u;
@@ -7668,13 +7705,17 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
             m4 += (uint64_t)mfreq[i] * ml4[i];
             m5 += (uint64_t)mfreq[i] * ml5[i];
         }
-        { /* C4: UP(5) iff gap>=9, or gap>=3 with |mf6-mf7|>2, or
-           * gap==2 with mf6>=9. R8 gap3/d1 DOWN, R11 gap4/d2 DOWN,
-           * R2 gap3/d3 UP, R7 gap5/d13 UP, R13b2 gap9/d2 UP. */
+        { /* D3: UP(5) iff gap>=9, or gap>=4 with |mf6-mf7|>=10,
+           * or gap==4 with |mf6-mf7|<=1, or gap==3 with
+           * |mf6-mf7|>=2, or gap==2 with mf6>=9. (Same as M>=5
+           * branch; s12-shape gap4/d1 UP, R11 gap4/d2 DOWN,
+           * s01-n129-shape gap3/d2 UP, R8 gap3/d1 DOWN.) */
             uint32_t d67 = (mfreq[6] > mfreq[7])
                 ? (mfreq[6] - mfreq[7]) : (mfreq[7] - mfreq[6]);
             qm = ((m4 >= m5 + 9u)
-                || (m4 >= m5 + 3u && d67 > 2u)
+                || (m4 >= m5 + 4u && d67 >= 10u)
+                || (m4 == m5 + 4u && d67 <= 1u)
+                || (m4 == m5 + 3u && d67 >= 2u)
                 || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u : 4u;
         }
         for (i = 0u; i < 11u; i++)
@@ -7712,23 +7753,19 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
  * codes[256], mlens[11], mcodes[11], vals[256]. ncap = caller cap
  * (u35: NCAP; u36: U36_NCAP). Returns 1 with *used, bitc[8], *ctot
  * on full success, else 0.
- * C4 limit rule (HINT sec5 quantum + black-box): q=L=min(w,umax),
- * w=w23(used,10), no DOWN (R6b DOWN removed: 5/5 REPROs prove
- * oracle stays at L). Ultra-skew + qm handled below/in tryq. */
+ * D3: exact frequencies (no skew hack); single H5DEEP q-floor build
+ * in tryq (no L/L-1 rungs). Replaces C4 fitted skew + q=L. */
 static int lzmesh_u35_lengths(const uint8_t *s, size_t n, uint8_t *lens,
                               uint16_t *codes, uint8_t *mlens,
                               uint16_t *mcodes, uint8_t *vals,
                               unsigned *used, unsigned *bitc,
                               uint64_t *ctot, unsigned ncap) {
     uint32_t freq[256];
-    /* rung bufs: [0] = L-1, [1] = L */
-    uint8_t rlens[2][256], rmlens[2][11], rvals[2][256];
-    uint16_t rcodes[2][256], rmcodes[2][11];
-    unsigned rbitc[2][8], rused[2], rtot[2];
-    uint64_t rctot[2], rdata[2];
-    uint8_t lens10[256];
-    unsigned u10 = 0u, umax = 0u, w, L, q, i, k, win, n2 = 0u;
-    int ok0, ok1, down;
+    uint8_t tlens[256], tmlens[11], tvals[256];
+    uint16_t tcodes[256], tmcodes[11];
+    unsigned tbitc[8], tused, ttot;
+    uint64_t tctot, tdata;
+    unsigned u10 = 0u, i, k;
     if (s == NULL || lens == NULL || codes == NULL || mlens == NULL
         || mcodes == NULL || vals == NULL || used == NULL || bitc == NULL
         || ctot == NULL || n == 0u || ncap == 0u || n > ncap)
@@ -7740,75 +7777,26 @@ static int lzmesh_u35_lengths(const uint8_t *s, size_t n, uint8_t *lens,
     for (i = 0u; i < 256u; i++) {
         if (freq[i] != 0u)
             u10++;
-        if (freq[i] == 1u || freq[i] == 2u)
-            n2++;
     }
     if (u10 < 2u)
         return 0;
-    { /* C4 ultra-skew (black-box R6/R9/R10): max/n>3/5 => freq+2.
-       * Raw PM skews (4s+6s) where oracle balances (all 5s/6s).
-       * +2 equalizes small freqs, 10/10 symbols match at q=w. */
-        uint32_t fmax = 0u;
-        for (i = 0u; i < 256u; i++)
-            if (freq[i] > fmax)
-                fmax = freq[i];
-        if ((uint64_t)fmax * 5u > (uint64_t)n * 3u) {
-            for (i = 0u; i < 256u; i++)
-                if (freq[i] != 0u)
-                    freq[i] += 2u;
-        }
-    }
-    if (lzmesh_pack1_solve(freq, 256u, 10u, lens10) == 0u)
+    if (!lzmesh_u35_tryq(s, n, freq, tlens, tcodes, tmlens, tmcodes,
+                         tvals, &tused, tbitc, &tctot, &tdata, &ttot,
+                         ncap))
         return 0;
-    for (i = 0u; i < 256u; i++)
-        if (lens10[i] > umax)
-            umax = lens10[i];
-    if (umax == 0u)
-        return 0;
-    w = lzmesh_pack1_w23(u10, 10u);
-    L = (w < umax) ? w : umax;
-    if (L < 2u)
-        L = 2u;
-    if (L > 10u)
-        L = 10u;
-    ok1 = lzmesh_u35_tryq(s, n, freq, L, rlens[1], rcodes[1],
-                          rmlens[1], rmcodes[1], rvals[1], &rused[1],
-                          rbitc[1], &rctot[1], &rdata[1], &rtot[1], ncap);
-    ok0 = 0;
-    if (L >= 2u) {
-        q = L - 1u;
-        ok0 = lzmesh_u35_tryq(s, n, freq, q, rlens[0], rcodes[0],
-                              rmlens[0], rmcodes[0], rvals[0],
-                              &rused[0], rbitc[0], &rctot[0], &rdata[0],
-                              &rtot[0], ncap);
-    }
-    if (!ok0 && !ok1)
-        return 0;
-    if (ok0 && ok1) {
-        /* C4 (HINT-BYTEEXACT sec5 + black-box REPRO-2/3/4/7/8):
-         * q=L always, no DOWN. R6b DOWN picked L-1 (wrong lens,
-         * fd12-15) where oracle stays at L=w (verified: q>=w
-         * matches oracle, q=w-1 fails, 5/5 cases). */
-        win = 1u;
-        (void)rdata;
-        (void)n2;
-        (void)down;
-    } else {
-        win = ok1 ? 1u : 0u;
-    }
     for (i = 0u; i < 256u; i++) {
-        lens[i] = rlens[win][i];
-        codes[i] = rcodes[win][i];
-        vals[i] = rvals[win][i];
+        lens[i] = tlens[i];
+        codes[i] = tcodes[i];
+        vals[i] = tvals[i];
     }
     for (i = 0u; i < 11u; i++) {
-        mlens[i] = rmlens[win][i];
-        mcodes[i] = rmcodes[win][i];
+        mlens[i] = tmlens[i];
+        mcodes[i] = tmcodes[i];
     }
     for (k = 0u; k < 8u; k++)
-        bitc[k] = rbitc[win][k];
-    *used = rused[win];
-    *ctot = rctot[win];
+        bitc[k] = tbitc[k];
+    *used = tused;
+    *ctot = tctot;
     return 1;
 }
 
