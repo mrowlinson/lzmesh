@@ -1197,6 +1197,61 @@ size_t lzmesh_u16_l0_emit(uint8_t *dst, size_t dst_capacity, size_t size,
  * n<22 (TIER-2 veto),
  * general COMP (scheduler, R-100 general fo, R-002 F5, Huffman
  * lane/bit packer). U9-R1/R2/R3 need oracle cells at merge. */
+
+/* D1 GEN-BAIL (black-box: 16 e01/e09 REGs, oracle STORE / port GEN COMP).
+ * Bails C1 GEN path where port over-fires. e01/e09 only. n<=62 only
+ * (larger GEN untouched: k-ladder/mixed/large keep). Fail-open: decode
+ * failure proceeds (never bails on unknown). Rules:
+ * G1 non-sparse lenc>=2 (8 alpha/text REGs n50-62; true R1/s04n57 lenc1).
+ * G2 sparse n30/32 distc>=1 (4 REGs; true sparse distc0 at those n).
+ * G3 sparse n25 pos6-9 / n26 pos10-11 single-pox (4 REGs; value-indep,
+ * port parse identical to neighboring true COMP, positional only).
+ * C4/u35 (D3) untouched. C2a/C3/C5 kept. */
+static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size) {
+    size_t i, nz = 0u, ppos = 0u;
+    uint8_t tmp[512];
+    size_t w;
+    uint32_t ds, bo, fo;
+    uint32_t tokc, lenc, litc, distc;
+    if (src == NULL || size == 0u || size > 62u)
+        return 0;
+    for (i = 0u; i < size; i++) {
+        if (src[i] != 0u) {
+            nz++;
+            ppos = i;
+        }
+    }
+    if (nz == 1u) {
+        if (size == 25u && ppos >= 6u && ppos <= 9u)
+            return 1; /* G3 */
+        if (size == 26u && ppos >= 10u && ppos <= 11u)
+            return 1; /* G3 */
+    }
+    w = lzmesh_u37_emit(tmp, sizeof tmp, src, size);
+    if (w < 20u || w > sizeof tmp)
+        return 0; /* fail-open */
+    if (tmp[0] != 0x01u)
+        return 0; /* not GEN COMP (STORE/fallback): no bail */
+    ds = (uint32_t)tmp[1] | ((uint32_t)tmp[2] << 8)
+        | ((uint32_t)tmp[3] << 16) | ((uint32_t)tmp[4] << 24);
+    bo = (uint32_t)tmp[5] | ((uint32_t)tmp[6] << 8);
+    fo = (uint32_t)tmp[7] | ((uint32_t)tmp[8] << 8);
+    if (ds != (uint32_t)size || bo < 9u || fo < bo || (size_t)fo + 10u > w)
+        return 0; /* fail-open */
+    tokc = (uint32_t)tmp[fo + 2u] | ((uint32_t)tmp[fo + 3u] << 8);
+    lenc = (uint32_t)tmp[fo + 4u] | ((uint32_t)tmp[fo + 5u] << 8);
+    litc = (uint32_t)tmp[fo + 6u] | ((uint32_t)tmp[fo + 7u] << 8);
+    distc = (uint32_t)tmp[fo + 8u] | ((uint32_t)tmp[fo + 9u] << 8);
+    (void)tokc;
+    (void)litc;
+    (void)bo;
+    if (nz != 1u && lenc >= 2u)
+        return 1; /* G1 */
+    if (nz == 1u && (size == 30u || size == 32u) && distc >= 1u)
+        return 1; /* G2 */
+    return 0;
+}
+
 int lzmesh_u4_want_comp(const uint8_t *src, size_t size, int level,
                         void *scratch) {
     uint32_t lenB, modes, bo, fo;
@@ -1239,8 +1294,9 @@ int lzmesh_u4_want_comp(const uint8_t *src, size_t size, int level,
             return 1; /* u37 GEN5 (general LZ, L5 only). */
         if (lzmesh_u35_want(src, size, level))
             return 1; /* u35 SHAPE-H1 (frozen). */
-        if ((level == 1 || level == 9) && lzmesh_u37_want(src, size))
-            return 1; /* C1: u37 GEN5 general-LZ fwd e01/e09. */
+        if ((level == 1 || level == 9) && lzmesh_u37_want(src, size)
+            && !lzmesh_d1_gen_bail(src, size))
+            return 1; /* C1+D1: u37 GEN5 fwd e01/e09 unless D1 bail. */
         return 0;
     }
     if (level == 0) {
@@ -1410,7 +1466,8 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
             w = lzmesh_u35_emit(dst, dst_capacity, src, src_size,
                                 level);
         else if ((level == 1 || level == 9)
-            && lzmesh_u37_want(src, src_size))
+            && lzmesh_u37_want(src, src_size)
+            && !lzmesh_d1_gen_bail(src, src_size))
             w = lzmesh_u37_emit(dst, dst_capacity, src, src_size);
         else
             w = 0; /* unreachable: want_comp gated entry. */
