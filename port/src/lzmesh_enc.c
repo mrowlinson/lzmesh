@@ -57,7 +57,7 @@ static int lzmesh_u1_strip(int level) {
     }
 }
 
-/* === finder 6B/4B/3B + skip-parity (owner: u2) === */
+/* === finder 6B/4B/3B + skip-parity (owner: u2; E4 owns strict-cascade lines in query, LANE-E4) === */
 /* --- S5.7/S5.8 match finder (heads 7B/5B/3B per S5.8; the "6B/4B/3B"
  * lane label is shorthand -- see GAPLOG-u2 G-FLEN). Tables: big 2^hb u32
  * shared by h1+h2 probes + small 2^12 u32 for h3 (layout identity vs
@@ -200,7 +200,16 @@ void lzmesh_u2_insert(lzmesh_u2_finder *f, const uint8_t *s, size_t size,
 
 /* Query at pos (lazy unit probes p/p+1/p+2 explicitly = stride).
  * Order: rep probes (2B/4B/4B heads, codes 0/-1/-2; L1 rep0-only)
- * then hash lookup (7B/5B/3B heads; L1 h1-only). H2/H3 pass maxD.
+ * then STRICT cascade hash lookup (7B, else 5B, else 3B heads;
+ * L1 h1-only): first tier with slot-hit + head-verify wins, rest
+ * skipped (E4 black-box: share7 lit@41+take@42 proves 7B-B-shadow
+ * stops cascade; share6/share5/share3 take-30 proves miss-
+ * continuation only). H2/H3 winner passes maxD; winner filter-fail
+ * = miss (E4: filter-fallthrough REFUTED, mechanically moot:
+ * 7B unfiltered, 5B-hits always pass, 3B is last). Slot-key widths
+ * are head-keyed 7/5/3 (E4 token-decoded: 7B-key=7 via share6-take,
+ * 5B-key=5 via share5 8/200 + share4 1/200 + share3 0/200 eclipse
+ * scans, 3B-key=3 via L3-hit byte-3-independent; memo 8/8/4 dead).
  * Candidacy by probe-recency: hash dist matching a live recent codes
  * REP (lowest slot wins ties); else NEW (code=dist). No floors here
  * (u3 owns economic floors S7.3). Returns count in out[6]. */
@@ -248,10 +257,11 @@ int lzmesh_u2_query(lzmesh_u2_finder *f, const uint8_t *s, size_t size,
             continue;
         dist = (uint32_t)pos - q;
         if (!lzmesh_u2_head_eq(s + pos, s + q, hd))
-            continue;
+            continue; /* miss: cascade continues (E4) */
         len = lzmesh_u2_extend(s, size, pos, dist, hd);
         if (i > 0 && !lzmesh_u2_maxd_ok(dist, len))
-            continue;
+            break; /* E4 strict: winner filter-fail = miss, no
+                    * fallthrough (black-box refuted). */
         code = (int)dist;
         for (j = 0; j < nrep; j++) /* R==H REP-codes (GAPLOG-u2 G-REC) */
             if (recent[j] == dist) {
@@ -262,6 +272,7 @@ int lzmesh_u2_query(lzmesh_u2_finder *f, const uint8_t *s, size_t size,
         out[n].dist = dist;
         out[n].len = len;
         n++;
+        break; /* E4 strict: first verified hit wins (share7). */
     }
     return n;
 }
