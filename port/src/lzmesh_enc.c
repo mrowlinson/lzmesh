@@ -1237,7 +1237,11 @@ int lzmesh_u4_want_comp(const uint8_t *src, size_t size, int level,
             return 1; /* u33 SHAPE-E5 (pack9). */
         if (level == 5 && lzmesh_u37_want(src, size))
             return 1; /* u37 GEN5 (general LZ, L5 only). */
-        return lzmesh_u35_want(src, size, level); /* u35 SHAPE-H1 or 0. */
+        if (lzmesh_u35_want(src, size, level))
+            return 1; /* u35 SHAPE-H1 (frozen). */
+        if ((level == 1 || level == 9) && lzmesh_u37_want(src, size))
+            return 1; /* C1: u37 GEN5 general-LZ fwd e01/e09. */
+        return 0;
     }
     if (level == 0) {
         /* u10 L0 litonly run (S5.7c tc1/dc0/litc==ds, S3.13 tok
@@ -1402,9 +1406,14 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
             w = lzmesh_u33_emit(dst, dst_capacity, src, src_size);
         else if (level == 5 && lzmesh_u37_want(src, src_size))
             w = lzmesh_u37_emit(dst, dst_capacity, src, src_size);
-        else
+        else if (lzmesh_u35_want(src, src_size, level))
             w = lzmesh_u35_emit(dst, dst_capacity, src, src_size,
                                 level);
+        else if ((level == 1 || level == 9)
+            && lzmesh_u37_want(src, src_size))
+            w = lzmesh_u37_emit(dst, dst_capacity, src, src_size);
+        else
+            w = 0; /* unreachable: want_comp gated entry. */
         return w; /* 0 iff cap short (S4.5 no-trunc); never partial. */
     }
 
