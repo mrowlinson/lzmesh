@@ -3,3 +3,4 @@ build/
 *.a
 port_cli
 tmp/
+__pycache__/
