@@ -9380,6 +9380,24 @@ int lzmesh_u38_want(const uint8_t *src, size_t size, int level) {
         return 0;
     if (!lzmesh_u38_locate(src, size, &pos))
         return 0;
+    /* E5 value-minority decline (black-box: oracle takes a 2-token
+     * rep-only fallback at these spike values, u38 stereo over-fires;
+     * 2 corpus REGs s09-n56/s11-n48 e01 + validated class).
+     * Gates: tail>=10 (tail=9 minority is a long fallback both port
+     * paths miss, out of scope), 26<=n<=62 (u38 fires n>=26; n>=63
+     * flipset shrinks to {0x22}/none, residue), spike in 7SET at
+     * n<=30 else 3SET. Falls through to u21 rep (byte-identical to
+     * oracle on every declined cell, enum-proven). */
+    {
+        uint8_t spike = src[pos];
+        size_t tail = size - pos - 1u;
+        int v3 = (spike == 0x22u || spike == 0x44u || spike == 0x5du);
+        int v7 = (v3 || spike == 0x25u || spike == 0x66u
+            || spike == 0x88u || spike == 0xbau);
+        if (tail >= 10u && size >= 26u && size <= 62u
+            && (v3 || (size <= 30u && v7)))
+            return 0;
+    }
     if (!lzmesh_u38_layout(src, size, pos, lit, tok, len, dsym,
                            &tokc, &lenc, &litc, &distc, &modes,
                            &bo, &fo))
