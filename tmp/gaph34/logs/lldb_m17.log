@@ -1,0 +1,78 @@
+(lldb) command source -s 0 'lldb_m17.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/lldb_m17.txt'.
+(lldb) settings set auto-confirm true
+(lldb) target create ./g34
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34' (arm64).
+(lldb) br set -n msh_decode_buffer
+Breakpoint 1: no locations (pending).
+WARNING:  Unable to resolve breakpoint to any actual locations.
+(lldb) run dec /usr/lib/libcompression.dylib 0xe05 36 vec/len17mix.bin out/lldb_m17.out aligned
+1 location added to breakpoint 1
+Process 81573 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34' (arm64)
+Process 81573 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x000000019630dbe0 libcompression.dylib`msh_decode_buffer
+libcompression.dylib`msh_decode_buffer:
+->  0x19630dbe0 <+0>:  pacibsp 
+    0x19630dbe4 <+4>:  sub    sp, sp, #0x1f0
+    0x19630dbe8 <+8>:  stp    x28, x27, [sp, #0x190]
+    0x19630dbec <+12>: stp    x26, x25, [sp, #0x1a0]
+Target 0: (g34) stopped.
+(lldb) br set -a 0x19630e724
+Breakpoint 2: where = libcompression.dylib`msh_decode_buffer + 2884, address = 0x000000019630e724
+(lldb) br set -a 0x19630e860
+Breakpoint 3: where = libcompression.dylib`msh_decode_buffer + 3200, address = 0x000000019630e860
+(lldb) br command add 2
+(lldb) br command add 3
+(lldb) br disable 1
+1 breakpoints disabled.
+(lldb) continue
+(lldb)  continue
+Process 81573 resuming
+Command #1 'continue' continued the target.
+(lldb)  continue
+Process 81573 resuming
+Command #1 'continue' continued the target.
+(lldb)  continue
+Process 81573 resuming
+Command #1 'continue' continued the target.
+(lldb)  continue
+Process 81573 resuming
+Command #1 'continue' continued the target.
+(lldb)  continue
+Process 81573 resuming
+Command #1 'continue' continued the target.
+(lldb)  continue
+Process 81573 resuming
+Command #1 'continue' continued the target.
+(lldb)  continue
+Process 81573 resuming
+Command #1 'continue' continued the target.
+(lldb)  continue
+Process 81573 resuming
+Command #1 'continue' continued the target.
+(lldb)  continue
+Process 81573 resuming
+Command #1 'continue' continued the target.
+dec alg=0xe05 src=32 cap=36 scratch=aligned srcoff=0 dstoff=0 ret=36 fnv=16eb82266eb1fcf7
+srchex: 01 24 00 00 00 15 00 15 00 41 00 00 00 00 00 00 00 00 00 07 08 01 00 0a 00 01 00 01 00 00 00 ff
+Process 81573 resuming
+Process 81573 exited with status = 0 (0x00000000)
+(lldb) br list
+Current breakpoints:
+1: name = 'msh_decode_buffer', locations = 1 Options: disabled 
+  1.1: where = libcompression.dylib`msh_decode_buffer, address = 0x000000019630dbe0, unresolved, hit count = 1 
+
+2: address = libcompression.dylib[0x0000000191752724], locations = 1, resolved = 1, hit count = 9
+    Breakpoint commands:
+      continue
+
+  2.1: where = libcompression.dylib`msh_decode_buffer + 2884, address = 0x000000019630e724, resolved, hit count = 9 
+
+3: address = libcompression.dylib[0x0000000191752860], locations = 1, resolved = 1, hit count = 0
+    Breakpoint commands:
+      continue
+
+  3.1: where = libcompression.dylib`msh_decode_buffer + 3200, address = 0x000000019630e860, resolved, hit count = 0 
+
+(lldb) quit

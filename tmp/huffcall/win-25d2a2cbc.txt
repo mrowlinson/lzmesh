@@ -1,0 +1,37 @@
+# window around 0x25d2a2cbc: bl _MshEncoderFlush
+    0x25d2a2c3c	tst	w10, #0xffffff
+    0x25d2a2c40	b.eq	0x25d2a2048
+    0x25d2a2c44	mov	x10, x26
+    0x25d2a2c48	mov	x27, x28
+    0x25d2a2c4c	mov	x26, x10
+    0x25d2a2c50	mov	x21, x8
+    0x25d2a2c54	cbnz	w8, 0x25d2a24b8
+    0x25d2a2c58	ldr	w8, [sp, #0x110]
+    0x25d2a2c5c	ldr	w10, [sp, #0x10c]
+    0x25d2a2c60	sub	w9, w28, w8
+    0x25d2a2c64	add	w26, w28, w9, lsr #8
+    0x25d2a2c68	add	w28, w26, #0x1
+    0x25d2a2c6c	add	w9, w28, #0x9
+    0x25d2a2c70	cmp	w28, w10
+    0x25d2a2c74	ccmp	w9, w3, #0x2, lo
+    0x25d2a2c78	b.ls	0x25d2a2394
+    0x25d2a2c7c	cmp	w9, w3
+    0x25d2a2c80	b.hi	0x25d2a2cdc
+    0x25d2a2c84	ldr	w9, [sp, #0x98]
+    0x25d2a2c88	ldr	w10, [sp, #0x88]
+    0x25d2a2c8c	cmp	w9, w10
+    0x25d2a2c90	csel	w9, w9, w10, hi
+    0x25d2a2c94	ldr	w10, [sp, #0x104]
+    0x25d2a2c98	cmp	w10, #0x27
+    0x25d2a2c9c	mov	w11, #0x4000
+    0x25d2a2ca0	ccmp	w9, w11, #0x2, gt
+    0x25d2a2ca4	csel	w9, w10, wzr, lo
+    0x25d2a2ca8	add	x0, sp, #0x38
+    0x25d2a2cac	add	w1, w9, w8
+    0x25d2a2cb0	mov	x19, x6
+    0x25d2a2cb4	mov	x21, x7
+    0x25d2a2cb8	mov	x22, x30
+>>> 0x25d2a2cbc	bl	_MshEncoderFlush
+    0x25d2a2cc0	mov	x30, x22
+    0x25d2a2cc4	mov	x7, x21
+    0x25d2a2cc8	mov	x6, x19

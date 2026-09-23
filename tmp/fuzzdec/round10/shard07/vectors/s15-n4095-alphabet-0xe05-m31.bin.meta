@@ -1,0 +1,16 @@
+{
+  "input": "s15-n4095-alphabet",
+  "selector": "0xe05",
+  "raw_len": 4095,
+  "stream_len": 2364,
+  "stream_sha": "fa9a107e039676b6",
+  "mut": "swap2",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 31,
+  "mut_len": 2364,
+  "mut_sha": "6029f3c279cc773b",
+  "vector": "s15-n4095-alphabet-0xe05-m31.bin"
+}

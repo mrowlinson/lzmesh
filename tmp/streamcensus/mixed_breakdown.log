@@ -1,0 +1,8 @@
+00763-alpha16-10000-0.bin in=10000 enc=5859 N=2 ov=-4141 | c:ds=9881,elen=5734,ov=-4147 r:ds=119,elen=124,ov=5
+00764-alpha16-10000-1.bin in=10000 enc=5838 N=2 ov=-4162 | c:ds=9900,elen=5732,ov=-4168 r:ds=100,elen=105,ov=5
+00765-alpha16-10000-2.bin in=10000 enc=5838 N=2 ov=-4162 | c:ds=9916,elen=5748,ov=-4168 r:ds=84,elen=89,ov=5
+00903-big-half-100000.bin in=100000 enc=50043 N=3 ov=-49957 | c:ds=66378,elen=16410,ov=-49968 r:ds=32768,elen=32773,ov=5 r:ds=854,elen=859,ov=5
+00910-big-half-200000.bin in=200000 enc=100043 N=3 ov=-99957 | c:ds=116378,elen=16410,ov=-99968 r:ds=32768,elen=32773,ov=5 r:ds=50854,elen=50859,ov=5
+00917-big-half-500000.bin in=500000 enc=250058 N=6 ov=-249942 | c:ds=266378,elen=16410,ov=-249968 r:ds=32768,elen=32773,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=13510,elen=13515,ov=5
+00924-big-half-1000000.bin in=1000000 enc=500078 N=10 ov=-499922 | c:ds=516378,elen=16410,ov=-499968 r:ds=32768,elen=32773,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62444,elen=62449,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=13722,elen=13727,ov=5
+00931-big-half-2000000.bin in=2000000 enc=1000118 N=18 ov=-999882 | c:ds=1016378,elen=16410,ov=-999968 r:ds=32768,elen=32773,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=62448,elen=62453,ov=5 r:ds=14134,elen=14139,ov=5

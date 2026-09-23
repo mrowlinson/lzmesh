@@ -1,0 +1,30 @@
+R8R1 heads: ['00', '04', '00', '00', '02', '00', '00']; runs100 heads: ['01', '81', '80', '80', '80', '80', '80']
+R8R1 L0[8]->00 base: refused (expect refused: 0 odds under N=2-bit0)
+  +L1odd+L2odd (2 odds): refused ret=0 (expect ok)
+  +L1odd only (1 odd): ok (expect refused)
+  +L1=03 only (11-tag,1 odd): refused (expect refused: count)
+L0[8]=0x01: base=ok L2even=refused L1even=refused L3odd=refused
+L0[8]=0x03: base=refused L2even=ok L1even=ok L3odd=refused
+L0[8]=0x04: base=ok L2even=refused L1even=refused L3odd=refused
+L0[8]=0x05: base=refused L2even=ok L1even=ok L3odd=refused
+L0[8]=0x0a: base=refused L2even=ok L1even=ok L3odd=refused
+L0[8]=0x0c: base=ok L2even=refused L1even=refused L3odd=refused
+L0[8]=0x10: base=ok L2even=refused L1even=refused L3odd=refused
+L0[8]=0xff: base=refused L2even=refused L1even=refused L3odd=refused
+abc100 L0=910000000002000038e71c
+  L1=e59c73
+  L2=9f73ce
+  L3=3be71c
+  L4=72ce19
+  L5=ce3907
+  L6=9c730e
+  L7=72ce19
+mix128 L0=9100000000020000fc5d3400
+  L1=a7a2fb06
+  L2=5f8a8906
+  L3=91e8de0d
+  L4=0a477700
+  L5=ea72f319
+  L6=94f5b707
+  L7=9a63f506
+TOTAL oracle decodes: 36

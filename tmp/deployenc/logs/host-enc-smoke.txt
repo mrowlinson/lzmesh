@@ -1,0 +1,12 @@
+ENC alg=0xE05 in=1 cap=1041 rc=7
+HEAD 00 01 00 00 00 41 ff
+ENC alg=0xE05 in=22 cap=1062 rc=23
+HEAD 01 16 00 00 00 0c 00 0c 00 41 07 0c 49 00 01 00 01 00 01 00 00 00 ff
+ENC alg=0xE05 in=4096 cap=5136 rc=29
+HEAD 01 00 10 00 00 12 00 12 00 41 42 7f ff dd 0f 00 00 01 08 02 01 00 05 00 02 00 01 00 ff
+ENC alg=0xE05 in=0 cap=64 rc=1
+HEAD ff
+WALK blk0 raw @0 dec=1
+WALK blocks=1 total_dec=1 endpos=6 size=7 trailing=0
+WALK blk0 comp @0 dec=22 fo=12
+WALK blocks=1 total_dec=22 endpos=22 size=23 trailing=0

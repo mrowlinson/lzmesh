@@ -1,0 +1,1979 @@
+(lldb) target create work/pal26.dylib
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/u11closer/work/pal26.dylib' (arm64).
+(lldb) disassemble -n pal_encode_buffer
+pal26.dylib`pal_encode_buffer:
+pal26.dylib[0x1bb68] <+0>:    lsr    x8, x3, #31
+pal26.dylib[0x1bb6c] <+4>:    cbz    x8, 0x1bb78               ; <+16>
+pal26.dylib[0x1bb70] <+8>:    mov    w0, #0x0                  ; =0 
+pal26.dylib[0x1bb74] <+12>:   ret    
+pal26.dylib[0x1bb78] <+16>:   sub    sp, sp, #0x180
+pal26.dylib[0x1bb7c] <+20>:   stp    x28, x27, [sp, #0x120]
+pal26.dylib[0x1bb80] <+24>:   stp    x26, x25, [sp, #0x130]
+pal26.dylib[0x1bb84] <+28>:   stp    x24, x23, [sp, #0x140]
+pal26.dylib[0x1bb88] <+32>:   stp    x22, x21, [sp, #0x150]
+pal26.dylib[0x1bb8c] <+36>:   stp    x20, x19, [sp, #0x160]
+pal26.dylib[0x1bb90] <+40>:   stp    x29, x30, [sp, #0x170]
+pal26.dylib[0x1bb94] <+44>:   add    x29, sp, #0x170
+pal26.dylib[0x1bb98] <+48>:   mov    x20, x2
+pal26.dylib[0x1bb9c] <+52>:   movi.2d v0, #0000000000000000
+pal26.dylib[0x1bba0] <+56>:   stp    q0, q0, [sp, #0x40]
+pal26.dylib[0x1bba4] <+60>:   add    x19, sp, #0x38
+pal26.dylib[0x1bba8] <+64>:   mov    w8, #0x7fffffff           ; =2147483647 
+pal26.dylib[0x1bbac] <+68>:   cmp    x1, x8
+pal26.dylib[0x1bbb0] <+72>:   csel   x11, x1, x8, lo
+pal26.dylib[0x1bbb4] <+76>:   stp    q0, q0, [sp, #0x60]
+pal26.dylib[0x1bbb8] <+80>:   stp    q0, q0, [sp, #0x90]
+pal26.dylib[0x1bbbc] <+84>:   str    xzr, [sp, #0x110]
+pal26.dylib[0x1bbc0] <+88>:   stur   q0, [x19, #0xc8]
+pal26.dylib[0x1bbc4] <+92>:   stur   q0, [x19, #0xb8]
+pal26.dylib[0x1bbc8] <+96>:   stur   q0, [x19, #0xa8]
+pal26.dylib[0x1bbcc] <+100>:  stur   q0, [x19, #0x98]
+pal26.dylib[0x1bbd0] <+104>:  stur   q0, [x19, #0x88]
+pal26.dylib[0x1bbd4] <+108>:  stur   q0, [sp, #0xb0]
+pal26.dylib[0x1bbd8] <+112>:  stur   q0, [sp, #0x80]
+pal26.dylib[0x1bbdc] <+116>:  str    x2, [sp, #0x38]
+pal26.dylib[0x1bbe0] <+120>:  str    w3, [sp, #0x40]
+pal26.dylib[0x1bbe4] <+124>:  mov    w8, #0x156c               ; =5484 
+pal26.dylib[0x1bbe8] <+128>:  movk   w8, #0x2, lsl #16
+pal26.dylib[0x1bbec] <+132>:  add    x9, x4, #0x1f
+pal26.dylib[0x1bbf0] <+136>:  str    x0, [sp, #0x48]
+pal26.dylib[0x1bbf4] <+140>:  and    x9, x9, #0xffffffffffffffe0
+pal26.dylib[0x1bbf8] <+144>:  mov    w10, #0x2200              ; =8704 
+pal26.dylib[0x1bbfc] <+148>:  str    x11, [sp, #0x8]
+pal26.dylib[0x1bc00] <+152>:  str    w11, [sp, #0x54]
+pal26.dylib[0x1bc04] <+156>:  add    x21, x9, x10
+pal26.dylib[0x1bc08] <+160>:  add    x10, x9, #0x11, lsl #12   ; =0x11000 
+pal26.dylib[0x1bc0c] <+164>:  str    w8, [sp, #0x68]
+pal26.dylib[0x1bc10] <+168>:  add    x8, x10, #0x80f
+pal26.dylib[0x1bc14] <+172>:  and    x8, x8, #0xffffffffffffffe0
+pal26.dylib[0x1bc18] <+176>:  str    x9, [sp, #0x58]
+pal26.dylib[0x1bc1c] <+180>:  add    x9, x8, #0x4, lsl #12     ; =0x4000 
+pal26.dylib[0x1bc20] <+184>:  mov    w10, #0x802f              ; =32815 
+pal26.dylib[0x1bc24] <+188>:  str    x8, [sp, #0x90]
+pal26.dylib[0x1bc28] <+192>:  add    x8, x8, x10
+pal26.dylib[0x1bc2c] <+196>:  and    x8, x8, #0xffffffffffffffe0
+pal26.dylib[0x1bc30] <+200>:  str    x9, [sp, #0x80]
+pal26.dylib[0x1bc34] <+204>:  add    x9, x8, #0x4, lsl #12     ; =0x4000 
+pal26.dylib[0x1bc38] <+208>:  add    x10, x8, #0x14, lsl #12   ; =0x14000 
+pal26.dylib[0x1bc3c] <+212>:  str    x9, [sp, #0xb0]
+pal26.dylib[0x1bc40] <+216>:  add    x9, x8, #0x35, lsl #12    ; =0x35000 
+pal26.dylib[0x1bc44] <+220>:  add    x9, x9, #0x56c
+pal26.dylib[0x1bc48] <+224>:  str    x10, [sp, #0x60]
+pal26.dylib[0x1bc4c] <+228>:  adrp   x10, 96
+pal26.dylib[0x1bc50] <+232>:  add    x10, x10, #0x49c          ; PalCopyFirst16(unsigned char*, unsigned int) (.rep_distance8) + 16
+pal26.dylib[0x1bc54] <+236>:  mov    w11, #0x1                 ; =1 
+pal26.dylib[0x1bc58] <+240>:  mov    w12, #0x4000              ; =16384 
+pal26.dylib[0x1bc5c] <+244>:  movi.2s v0, #0x40, lsl #8
+pal26.dylib[0x1bc60] <+248>:  ldp    q1, q2, [x10]
+pal26.dylib[0x1bc64] <+252>:  mov    w10, #0x15                ; =21 
+pal26.dylib[0x1bc68] <+256>:  mov    w13, #0x12                ; =18 
+pal26.dylib[0x1bc6c] <+260>:  cmp    w5, #0x9
+pal26.dylib[0x1bc70] <+264>:  csel   w10, w13, w10, lo
+pal26.dylib[0x1bc74] <+268>:  str    w11, [sp, #0xd8]
+pal26.dylib[0x1bc78] <+272>:  str    w11, [sp, #0xfc]
+pal26.dylib[0x1bc7c] <+276>:  add    w11, w3, #0x1
+pal26.dylib[0x1bc80] <+280>:  clz    w11, w11
+pal26.dylib[0x1bc84] <+284>:  mov    w13, #0x24                ; =36 
+pal26.dylib[0x1bc88] <+288>:  str    x21, [sp, #0x70]
+pal26.dylib[0x1bc8c] <+292>:  str    x8, [sp, #0xa0]
+pal26.dylib[0x1bc90] <+296>:  sub    w11, w13, w11
+pal26.dylib[0x1bc94] <+300>:  cmp    w10, w11
+pal26.dylib[0x1bc98] <+304>:  csel   w22, w10, w11, lo
+pal26.dylib[0x1bc9c] <+308>:  stur   q1, [x19, #0xa4]
+pal26.dylib[0x1bca0] <+312>:  add    x8, x8, #0x35, lsl #12    ; =0x35000 
+pal26.dylib[0x1bca4] <+316>:  add    x8, x8, #0x58b
+pal26.dylib[0x1bca8] <+320>:  and    x10, x8, #0xffffffffffffffe0
+pal26.dylib[0x1bcac] <+324>:  add    x8, x10, #0x4, lsl #12    ; =0x4000 
+pal26.dylib[0x1bcb0] <+328>:  stur   q1, [sp, #0xb8]
+pal26.dylib[0x1bcb4] <+332>:  stur   q2, [sp, #0xc8]
+pal26.dylib[0x1bcb8] <+336>:  cmp    w5, #0x1
+pal26.dylib[0x1bcbc] <+340>:  csel   x8, x8, x9, hi
+pal26.dylib[0x1bcc0] <+344>:  stur   q2, [x19, #0xb4]
+pal26.dylib[0x1bcc4] <+348>:  csel   x9, x10, xzr, hi
+pal26.dylib[0x1bcc8] <+352>:  stp    x10, x9, [sp, #0x10]
+pal26.dylib[0x1bccc] <+356>:  add    x8, x8, #0x1f
+pal26.dylib[0x1bcd0] <+360>:  str    w12, [sp, #0x10c]
+pal26.dylib[0x1bcd4] <+364>:  and    x23, x8, #0xffffffffffffffe0
+pal26.dylib[0x1bcd8] <+368>:  cmp    w5, #0x0
+pal26.dylib[0x1bcdc] <+372>:  csel   x8, xzr, x23, eq
+pal26.dylib[0x1bce0] <+376>:  str    x8, [sp, #0x20]
+pal26.dylib[0x1bce4] <+380>:  str    d0, [sp, #0x100]
+pal26.dylib[0x1bce8] <+384>:  str    x3, [sp, #0x30]
+pal26.dylib[0x1bcec] <+388>:  str    w5, [sp, #0x2c]
+pal26.dylib[0x1bcf0] <+392>:  cbz    x2, 0x1bd30               ; <+456>
+pal26.dylib[0x1bcf4] <+396>:  ldr    x8, [sp, #0x18]
+pal26.dylib[0x1bcf8] <+400>:  cbz    x8, 0x1bd10               ; <+424>
+pal26.dylib[0x1bcfc] <+404>:  ldr    x0, [sp, #0x10]
+pal26.dylib[0x1bd00] <+408>:  mov    w1, #0x4000               ; =16384 
+pal26.dylib[0x1bd04] <+412>:  bl     0x5b008                   ; symbol stub for: bzero
+pal26.dylib[0x1bd08] <+416>:  ldr    w5, [sp, #0x2c]
+pal26.dylib[0x1bd0c] <+420>:  ldr    x3, [sp, #0x30]
+pal26.dylib[0x1bd10] <+424>:  ldr    x8, [sp, #0x20]
+pal26.dylib[0x1bd14] <+428>:  cbz    x8, 0x1bd30               ; <+456>
+pal26.dylib[0x1bd18] <+432>:  mov    w8, #0x4                  ; =4 
+pal26.dylib[0x1bd1c] <+436>:  lsl    x1, x8, x22
+pal26.dylib[0x1bd20] <+440>:  mov    x0, x23
+pal26.dylib[0x1bd24] <+444>:  bl     0x5b008                   ; symbol stub for: bzero
+pal26.dylib[0x1bd28] <+448>:  ldr    w5, [sp, #0x2c]
+pal26.dylib[0x1bd2c] <+452>:  ldr    x3, [sp, #0x30]
+pal26.dylib[0x1bd30] <+456>:  cbz    x3, 0x1da34               ; <+7884>
+pal26.dylib[0x1bd34] <+460>:  mov    w26, #0x0                 ; =0 
+pal26.dylib[0x1bd38] <+464>:  add    x6, x19, #0x80
+pal26.dylib[0x1bd3c] <+468>:  mov    w8, #0x40                 ; =64 
+pal26.dylib[0x1bd40] <+472>:  sub    w25, w8, w22
+pal26.dylib[0x1bd44] <+476>:  mov    x7, #0xb100               ; =45312 
+pal26.dylib[0x1bd48] <+480>:  movk   x7, #0x4c1d, lsl #16
+pal26.dylib[0x1bd4c] <+484>:  movk   x7, #0x97cb, lsl #32
+pal26.dylib[0x1bd50] <+488>:  movk   x7, #0x995d, lsl #48
+pal26.dylib[0x1bd54] <+492>:  mov    x30, #0xb1000000          ; =2969567232 
+pal26.dylib[0x1bd58] <+496>:  movk   x30, #0x4c1d, lsl #32
+pal26.dylib[0x1bd5c] <+500>:  movk   x30, #0x97cb, lsl #48
+pal26.dylib[0x1bd60] <+504>:  mov    w24, #0xb100              ; =45312 
+pal26.dylib[0x1bd64] <+508>:  movk   w24, #0x3779, lsl #16
+pal26.dylib[0x1bd68] <+512>:  mov    w9, #0x1                  ; =1 
+pal26.dylib[0x1bd6c] <+516>:  ldrb   w8, [x20]
+pal26.dylib[0x1bd70] <+520>:  str    w9, [sp, #0x110]
+pal26.dylib[0x1bd74] <+524>:  str    w9, [sp, #0x78]
+pal26.dylib[0x1bd78] <+528>:  strb   w8, [x21]
+pal26.dylib[0x1bd7c] <+532>:  mov    w28, #0x1                 ; =1 
+pal26.dylib[0x1bd80] <+536>:  add    w8, w28, #0x9
+pal26.dylib[0x1bd84] <+540>:  cmp    w8, w3
+pal26.dylib[0x1bd88] <+544>:  b.hi   0x1d960                   ; <+7672>
+pal26.dylib[0x1bd8c] <+548>:  cmp    w5, #0x4
+pal26.dylib[0x1bd90] <+552>:  b.gt   0x1bda8                   ; <+576>
+pal26.dylib[0x1bd94] <+556>:  cbz    w5, 0x1c280               ; <+1816>
+pal26.dylib[0x1bd98] <+560>:  cmp    w5, #0x1
+pal26.dylib[0x1bd9c] <+564>:  ldr    x15, [sp, #0x20]
+pal26.dylib[0x1bda0] <+568>:  b.ne   0x1da10                   ; <+7848>
+pal26.dylib[0x1bda4] <+572>:  b      0x1be94                   ; <+812>
+pal26.dylib[0x1bda8] <+576>:  cmp    w5, #0x5
+pal26.dylib[0x1bdac] <+580>:  b.eq   0x1c294                   ; <+1836>
+pal26.dylib[0x1bdb0] <+584>:  cmp    w5, #0x9
+pal26.dylib[0x1bdb4] <+588>:  ldp    x2, x4, [sp, #0x10]
+pal26.dylib[0x1bdb8] <+592>:  ldr    x5, [sp, #0x20]
+pal26.dylib[0x1bdbc] <+596>:  b.ne   0x1da10                   ; <+7848>
+pal26.dylib[0x1bdc0] <+600>:  b      0x1d020                   ; <+5304>
+pal26.dylib[0x1bdc4] <+604>:  orr    x11, x11, #0x1
+pal26.dylib[0x1bdc8] <+608>:  clz    x11, x11
+pal26.dylib[0x1bdcc] <+612>:  lsr    w11, w11, #3
+pal26.dylib[0x1bdd0] <+616>:  cmp    w11, w10
+pal26.dylib[0x1bdd4] <+620>:  csel   w10, w11, w10, lo
+pal26.dylib[0x1bdd8] <+624>:  sub    w28, w28, w10
+pal26.dylib[0x1bddc] <+628>:  mov    x26, x9
+pal26.dylib[0x1bde0] <+632>:  add    w19, w10, w19
+pal26.dylib[0x1bde4] <+636>:  cbz    w19, 0x1bf64              ; <+1020>
+pal26.dylib[0x1bde8] <+640>:  b      0x1c000                   ; <+1176>
+pal26.dylib[0x1bdec] <+644>:  cmp    w19, w10
+pal26.dylib[0x1bdf0] <+648>:  b.hs   0x1bef0                   ; <+904>
+pal26.dylib[0x1bdf4] <+652>:  mov    w19, w19
+pal26.dylib[0x1bdf8] <+656>:  add    w11, w8, w19
+pal26.dylib[0x1bdfc] <+660>:  ldrb   w11, [x20, w11, uxtw]
+pal26.dylib[0x1be00] <+664>:  add    w12, w9, w19
+pal26.dylib[0x1be04] <+668>:  ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1be08] <+672>:  cmp    w11, w12
+pal26.dylib[0x1be0c] <+676>:  b.ne   0x1bef0                   ; <+904>
+pal26.dylib[0x1be10] <+680>:  add    x19, x19, #0x1
+pal26.dylib[0x1be14] <+684>:  cmp    x10, x19
+pal26.dylib[0x1be18] <+688>:  b.ne   0x1bdf8                   ; <+656>
+pal26.dylib[0x1be1c] <+692>:  mov    x19, x10
+pal26.dylib[0x1be20] <+696>:  b      0x1bef0                   ; <+904>
+pal26.dylib[0x1be24] <+700>:  cmp    w19, w11
+pal26.dylib[0x1be28] <+704>:  b.hs   0x1bfbc                   ; <+1108>
+pal26.dylib[0x1be2c] <+708>:  mov    w19, w19
+pal26.dylib[0x1be30] <+712>:  add    w12, w8, w19
+pal26.dylib[0x1be34] <+716>:  ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1be38] <+720>:  add    w13, w10, w19
+pal26.dylib[0x1be3c] <+724>:  ldrb   w13, [x20, w13, uxtw]
+pal26.dylib[0x1be40] <+728>:  cmp    w12, w13
+pal26.dylib[0x1be44] <+732>:  b.ne   0x1be5c                   ; <+756>
+pal26.dylib[0x1be48] <+736>:  add    x19, x19, #0x1
+pal26.dylib[0x1be4c] <+740>:  cmp    x11, x19
+pal26.dylib[0x1be50] <+744>:  b.ne   0x1be30                   ; <+712>
+pal26.dylib[0x1be54] <+748>:  mov    x19, x11
+pal26.dylib[0x1be58] <+752>:  b      0x1bfbc                   ; <+1108>
+pal26.dylib[0x1be5c] <+756>:  b      0x1bfbc                   ; <+1108>
+pal26.dylib[0x1be60] <+760>:  mov    x2, x24
+pal26.dylib[0x1be64] <+764>:  str    x6, [sp]
+pal26.dylib[0x1be68] <+768>:  mov    x27, x30
+pal26.dylib[0x1be6c] <+772>:  bl     0x5b0d4                   ; symbol stub for: memcpy
+pal26.dylib[0x1be70] <+776>:  mov    x30, x27
+pal26.dylib[0x1be74] <+780>:  mov    x7, #0xb100               ; =45312 
+pal26.dylib[0x1be78] <+784>:  movk   x7, #0x4c1d, lsl #16
+pal26.dylib[0x1be7c] <+788>:  movk   x7, #0x97cb, lsl #32
+pal26.dylib[0x1be80] <+792>:  movk   x7, #0x995d, lsl #48
+pal26.dylib[0x1be84] <+796>:  ldr    x6, [sp]
+pal26.dylib[0x1be88] <+800>:  ldr    x15, [sp, #0x20]
+pal26.dylib[0x1be8c] <+804>:  ldr    x3, [sp, #0x30]
+pal26.dylib[0x1be90] <+808>:  b      0x1c0a8                   ; <+1344>
+pal26.dylib[0x1be94] <+812>:  ldr    w8, [sp, #0xc8]
+pal26.dylib[0x1be98] <+816>:  sub    w9, w28, w8
+pal26.dylib[0x1be9c] <+820>:  mov    w8, w28
+pal26.dylib[0x1bea0] <+824>:  ldrh   w10, [x20, w28, uxtw]
+pal26.dylib[0x1bea4] <+828>:  ldrh   w11, [x20, w9, uxtw]
+pal26.dylib[0x1bea8] <+832>:  cmp    w10, w11
+pal26.dylib[0x1beac] <+836>:  b.ne   0x1befc                   ; <+916>
+pal26.dylib[0x1beb0] <+840>:  sub    w10, w3, w28
+pal26.dylib[0x1beb4] <+844>:  mov    w19, #0x2                 ; =2 
+pal26.dylib[0x1beb8] <+848>:  add    w11, w19, #0x8
+pal26.dylib[0x1bebc] <+852>:  cmp    w11, w10
+pal26.dylib[0x1bec0] <+856>:  b.hi   0x1bdec                   ; <+644>
+pal26.dylib[0x1bec4] <+860>:  add    x13, x20, w19, uxtw
+pal26.dylib[0x1bec8] <+864>:  ldr    x12, [x13, x8]
+pal26.dylib[0x1becc] <+868>:  ldr    x13, [x13, x9]
+pal26.dylib[0x1bed0] <+872>:  mov    x19, x11
+pal26.dylib[0x1bed4] <+876>:  cmp    x12, x13
+pal26.dylib[0x1bed8] <+880>:  b.eq   0x1beb8                   ; <+848>
+pal26.dylib[0x1bedc] <+884>:  eor    x9, x13, x12
+pal26.dylib[0x1bee0] <+888>:  rbit   x9, x9
+pal26.dylib[0x1bee4] <+892>:  clz    x9, x9
+pal26.dylib[0x1bee8] <+896>:  add    w9, w11, w9, lsr #3
+pal26.dylib[0x1beec] <+900>:  sub    w19, w9, #0x8
+pal26.dylib[0x1bef0] <+904>:  cbz    w19, 0x1befc              ; <+916>
+pal26.dylib[0x1bef4] <+908>:  mov    w21, #0x0                 ; =0 
+pal26.dylib[0x1bef8] <+912>:  b      0x1c000                   ; <+1176>
+pal26.dylib[0x1befc] <+916>:  ldr    x11, [x20, x8]
+pal26.dylib[0x1bf00] <+920>:  mov    x16, #0x1db10000          ; =498139136 
+pal26.dylib[0x1bf04] <+924>:  movk   x16, #0xcb4c, lsl #32
+pal26.dylib[0x1bf08] <+928>:  movk   x16, #0x5d97, lsl #48
+pal26.dylib[0x1bf0c] <+932>:  mul    x9, x11, x16
+pal26.dylib[0x1bf10] <+936>:  lsr    x12, x9, x25
+pal26.dylib[0x1bf14] <+940>:  ldr    w10, [x15, x12, lsl #2]
+pal26.dylib[0x1bf18] <+944>:  add    w9, w26, #0x1
+pal26.dylib[0x1bf1c] <+948>:  cmp    w9, w28
+pal26.dylib[0x1bf20] <+952>:  b.hs   0x1bf4c                   ; <+996>
+pal26.dylib[0x1bf24] <+956>:  mvn    w13, w26
+pal26.dylib[0x1bf28] <+960>:  add    w13, w13, w28
+pal26.dylib[0x1bf2c] <+964>:  ldr    x14, [x20, x9]
+pal26.dylib[0x1bf30] <+968>:  mul    x14, x14, x16
+pal26.dylib[0x1bf34] <+972>:  lsr    x14, x14, x25
+pal26.dylib[0x1bf38] <+976>:  str    w9, [x23, x14, lsl #2]
+pal26.dylib[0x1bf3c] <+980>:  add    x9, x9, #0x1
+pal26.dylib[0x1bf40] <+984>:  subs   w13, w13, #0x1
+pal26.dylib[0x1bf44] <+988>:  b.ne   0x1bf2c                   ; <+964>
+pal26.dylib[0x1bf48] <+992>:  mov    x9, x28
+pal26.dylib[0x1bf4c] <+996>:  ldr    x13, [x20, x10]
+pal26.dylib[0x1bf50] <+1000>: eor    x11, x13, x11
+pal26.dylib[0x1bf54] <+1004>: str    w28, [x15, x12, lsl #2]
+pal26.dylib[0x1bf58] <+1008>: tst    x11, #0xffffffffffff
+pal26.dylib[0x1bf5c] <+1012>: b.eq   0x1bf78                   ; <+1040>
+pal26.dylib[0x1bf60] <+1016>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1bf64] <+1020>: sub    w9, w28, w8
+pal26.dylib[0x1bf68] <+1024>: add    w26, w28, w9, lsr #8
+pal26.dylib[0x1bf6c] <+1028>: add    w28, w26, #0x1
+pal26.dylib[0x1bf70] <+1032>: ldr    w10, [sp, #0x10c]
+pal26.dylib[0x1bf74] <+1036>: b      0x1c26c                   ; <+1796>
+pal26.dylib[0x1bf78] <+1040>: sub    w21, w28, w10
+pal26.dylib[0x1bf7c] <+1044>: sub    w11, w3, w28
+pal26.dylib[0x1bf80] <+1048>: mov    w19, #0x6                 ; =6 
+pal26.dylib[0x1bf84] <+1052>: add    w12, w19, #0x8
+pal26.dylib[0x1bf88] <+1056>: cmp    w12, w11
+pal26.dylib[0x1bf8c] <+1060>: b.hi   0x1be24                   ; <+700>
+pal26.dylib[0x1bf90] <+1064>: add    x14, x20, w19, uxtw
+pal26.dylib[0x1bf94] <+1068>: ldr    x13, [x14, x8]
+pal26.dylib[0x1bf98] <+1072>: ldr    x14, [x14, x10]
+pal26.dylib[0x1bf9c] <+1076>: mov    x19, x12
+pal26.dylib[0x1bfa0] <+1080>: cmp    x13, x14
+pal26.dylib[0x1bfa4] <+1084>: b.eq   0x1bf84                   ; <+1052>
+pal26.dylib[0x1bfa8] <+1088>: eor    x8, x14, x13
+pal26.dylib[0x1bfac] <+1092>: rbit   x8, x8
+pal26.dylib[0x1bfb0] <+1096>: clz    x8, x8
+pal26.dylib[0x1bfb4] <+1100>: add    w8, w12, w8, lsr #3
+pal26.dylib[0x1bfb8] <+1104>: sub    w19, w8, #0x8
+pal26.dylib[0x1bfbc] <+1108>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1bfc0] <+1112>: cbz    w19, 0x1bf64              ; <+1020>
+pal26.dylib[0x1bfc4] <+1116>: add    w10, w21, #0x8
+pal26.dylib[0x1bfc8] <+1120>: cmp    w28, w10
+pal26.dylib[0x1bfcc] <+1124>: b.lo   0x1bffc                   ; <+1172>
+pal26.dylib[0x1bfd0] <+1128>: sub    w10, w28, w8
+pal26.dylib[0x1bfd4] <+1132>: cmp    w10, #0x1
+pal26.dylib[0x1bfd8] <+1136>: b.lt   0x1bffc                   ; <+1172>
+pal26.dylib[0x1bfdc] <+1140>: sub    w11, w28, #0x8
+pal26.dylib[0x1bfe0] <+1144>: add    x11, x20, x11
+pal26.dylib[0x1bfe4] <+1148>: ldr    x12, [x11]
+pal26.dylib[0x1bfe8] <+1152>: sub    x11, x11, w21, uxtw
+pal26.dylib[0x1bfec] <+1156>: ldr    x11, [x11]
+pal26.dylib[0x1bff0] <+1160>: eor    x11, x11, x12
+pal26.dylib[0x1bff4] <+1164>: lsr    x12, x11, #56
+pal26.dylib[0x1bff8] <+1168>: cbz    x12, 0x1bdc4              ; <+604>
+pal26.dylib[0x1bffc] <+1172>: mov    x26, x9
+pal26.dylib[0x1c000] <+1176>: cmp    w21, #0x0
+pal26.dylib[0x1c004] <+1180>: mov    w8, #0x4                  ; =4 
+pal26.dylib[0x1c008] <+1184>: csneg  w22, w8, w21, gt
+pal26.dylib[0x1c00c] <+1188>: str    w21, [sp, #0xd8]
+pal26.dylib[0x1c010] <+1192>: add    w8, w22, #0x4
+pal26.dylib[0x1c014] <+1196>: ldr    w8, [x6, w8, uxtw #2]
+pal26.dylib[0x1c018] <+1200>: add    x9, x6, w22, uxtw #2
+pal26.dylib[0x1c01c] <+1204>: ldr    q0, [x9]
+pal26.dylib[0x1c020] <+1208>: stur   q0, [x9, #0x4]
+pal26.dylib[0x1c024] <+1212>: str    w8, [sp, #0xc8]
+pal26.dylib[0x1c028] <+1216>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c02c] <+1220>: subs   w24, w28, w8
+pal26.dylib[0x1c030] <+1224>: b.eq   0x1c0c8                   ; <+1376>
+pal26.dylib[0x1c034] <+1228>: cmp    w24, #0x1
+pal26.dylib[0x1c038] <+1232>: b.ne   0x1c070                   ; <+1288>
+pal26.dylib[0x1c03c] <+1236>: add    w9, w8, #0x1
+pal26.dylib[0x1c040] <+1240>: str    w9, [sp, #0x110]
+pal26.dylib[0x1c044] <+1244>: ldr    x9, [sp, #0x38]
+pal26.dylib[0x1c048] <+1248>: ldr    x10, [sp, #0x70]
+pal26.dylib[0x1c04c] <+1252>: ldrb   w8, [x9, x8]
+pal26.dylib[0x1c050] <+1256>: ldr    w9, [sp, #0x78]
+pal26.dylib[0x1c054] <+1260>: add    w11, w9, #0x1
+pal26.dylib[0x1c058] <+1264>: str    w11, [sp, #0x78]
+pal26.dylib[0x1c05c] <+1268>: strb   w8, [x10, x9]
+pal26.dylib[0x1c060] <+1272>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1c064] <+1276>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c068] <+1280>: sub    w9, w9, #0x1
+pal26.dylib[0x1c06c] <+1284>: b      0x1c0c4                   ; <+1372>
+pal26.dylib[0x1c070] <+1288>: ldr    x9, [sp, #0x38]
+pal26.dylib[0x1c074] <+1292>: add    x1, x9, x8
+pal26.dylib[0x1c078] <+1296>: ldr    x8, [sp, #0x70]
+pal26.dylib[0x1c07c] <+1300>: ldr    w10, [sp, #0x78]
+pal26.dylib[0x1c080] <+1304>: add    x0, x8, x10
+pal26.dylib[0x1c084] <+1308>: add    w8, w28, #0xf
+pal26.dylib[0x1c088] <+1312>: ldr    w10, [sp, #0x40]
+pal26.dylib[0x1c08c] <+1316>: cmp    w8, w10
+pal26.dylib[0x1c090] <+1320>: b.hi   0x1be60                   ; <+760>
+pal26.dylib[0x1c094] <+1324>: add    x8, x9, w28, uxtw
+pal26.dylib[0x1c098] <+1328>: ldr    q0, [x1], #0x10
+pal26.dylib[0x1c09c] <+1332>: str    q0, [x0], #0x10
+pal26.dylib[0x1c0a0] <+1336>: cmp    x1, x8
+pal26.dylib[0x1c0a4] <+1340>: b.lo   0x1c098                   ; <+1328>
+pal26.dylib[0x1c0a8] <+1344>: ldr    w8, [sp, #0x78]
+pal26.dylib[0x1c0ac] <+1348>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1c0b0] <+1352>: add    w10, w8, w24
+pal26.dylib[0x1c0b4] <+1356>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c0b8] <+1360>: add    w8, w8, w24
+pal26.dylib[0x1c0bc] <+1364>: sub    w9, w9, w24
+pal26.dylib[0x1c0c0] <+1368>: str    w10, [sp, #0x78]
+pal26.dylib[0x1c0c4] <+1372>: str    w9, [sp, #0x104]
+pal26.dylib[0x1c0c8] <+1376>: add    w8, w8, w19
+pal26.dylib[0x1c0cc] <+1380>: str    w8, [sp, #0x110]
+pal26.dylib[0x1c0d0] <+1384>: cmp    w21, #0x1
+pal26.dylib[0x1c0d4] <+1388>: b.lt   0x1c140                   ; <+1496>
+pal26.dylib[0x1c0d8] <+1392>: add    w8, w21, #0x7
+pal26.dylib[0x1c0dc] <+1396>: clz    w9, w8
+pal26.dylib[0x1c0e0] <+1400>: mov    w10, #0x1c                ; =28 
+pal26.dylib[0x1c0e4] <+1404>: sub    w9, w10, w9
+pal26.dylib[0x1c0e8] <+1408>: and    w10, w8, #0x7
+pal26.dylib[0x1c0ec] <+1412>: orr    w10, w10, w9, lsl #3
+pal26.dylib[0x1c0f0] <+1416>: ldr    x11, [sp, #0xa0]
+pal26.dylib[0x1c0f4] <+1420>: ldr    w12, [sp, #0xa8]
+pal26.dylib[0x1c0f8] <+1424>: strb   w10, [x11, x12]
+pal26.dylib[0x1c0fc] <+1428>: lsr    w8, w8, #3
+pal26.dylib[0x1c100] <+1432>: mov    w10, #-0x1                ; =-1 
+pal26.dylib[0x1c104] <+1436>: lsl    w10, w10, w9
+pal26.dylib[0x1c108] <+1440>: bic    w8, w8, w10
+pal26.dylib[0x1c10c] <+1444>: mov    w10, #0x1                 ; =1 
+pal26.dylib[0x1c110] <+1448>: lsl    w9, w10, w9
+pal26.dylib[0x1c114] <+1452>: add    w8, w8, w9
+pal26.dylib[0x1c118] <+1456>: ldr    x9, [sp, #0xb0]
+pal26.dylib[0x1c11c] <+1460>: ldr    w10, [sp, #0xa8]
+pal26.dylib[0x1c120] <+1464>: add    w11, w10, #0x1
+pal26.dylib[0x1c124] <+1468>: str    w11, [sp, #0xa8]
+pal26.dylib[0x1c128] <+1472>: str    w8, [x9, x10, lsl #2]
+pal26.dylib[0x1c12c] <+1476>: ldr    w8, [sp, #0x104]
+pal26.dylib[0x1c130] <+1480>: sub    w8, w8, #0x5
+pal26.dylib[0x1c134] <+1484>: str    w8, [sp, #0x104]
+pal26.dylib[0x1c138] <+1488>: mov    w8, #0x1f                 ; =31 
+pal26.dylib[0x1c13c] <+1492>: b      0x1c144                   ; <+1500>
+pal26.dylib[0x1c140] <+1496>: mov    w8, #0x7                  ; =7 
+pal26.dylib[0x1c144] <+1500>: subs   w9, w24, #0x3
+pal26.dylib[0x1c148] <+1504>: b.lo   0x1c1a8                   ; <+1600>
+pal26.dylib[0x1c14c] <+1508>: cmp    w9, #0xff
+pal26.dylib[0x1c150] <+1512>: mov    w10, #0xff                ; =255 
+pal26.dylib[0x1c154] <+1516>: csel   w10, w9, w10, lo
+pal26.dylib[0x1c158] <+1520>: ldr    x11, [sp, #0x80]
+pal26.dylib[0x1c15c] <+1524>: ldr    w12, [sp, #0x88]
+pal26.dylib[0x1c160] <+1528>: add    w13, w12, #0x1
+pal26.dylib[0x1c164] <+1532>: str    w13, [sp, #0x88]
+pal26.dylib[0x1c168] <+1536>: strb   w10, [x11, x12]
+pal26.dylib[0x1c16c] <+1540>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1c170] <+1544>: sub    w10, w10, #0x1
+pal26.dylib[0x1c174] <+1548>: str    w10, [sp, #0x104]
+pal26.dylib[0x1c178] <+1552>: cmp    w9, #0xff
+pal26.dylib[0x1c17c] <+1556>: b.lo   0x1c1a4                   ; <+1596>
+pal26.dylib[0x1c180] <+1560>: ldr    x10, [sp, #0x80]
+pal26.dylib[0x1c184] <+1564>: ldr    w11, [sp, #0x88]
+pal26.dylib[0x1c188] <+1568>: str    w9, [x10, x11]
+pal26.dylib[0x1c18c] <+1572>: ldr    w9, [sp, #0x88]
+pal26.dylib[0x1c190] <+1576>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1c194] <+1580>: add    w9, w9, #0x4
+pal26.dylib[0x1c198] <+1584>: sub    w10, w10, #0x4
+pal26.dylib[0x1c19c] <+1588>: str    w9, [sp, #0x88]
+pal26.dylib[0x1c1a0] <+1592>: str    w10, [sp, #0x104]
+pal26.dylib[0x1c1a4] <+1596>: mov    w24, #0x3                 ; =3 
+pal26.dylib[0x1c1a8] <+1600>: sub    w10, w19, #0x2
+pal26.dylib[0x1c1ac] <+1604>: subs   w9, w10, w8
+pal26.dylib[0x1c1b0] <+1608>: b.lo   0x1c210                   ; <+1704>
+pal26.dylib[0x1c1b4] <+1612>: cmp    w9, #0xff
+pal26.dylib[0x1c1b8] <+1616>: mov    w10, #0xff                ; =255 
+pal26.dylib[0x1c1bc] <+1620>: csel   w10, w9, w10, lo
+pal26.dylib[0x1c1c0] <+1624>: ldr    x11, [sp, #0x80]
+pal26.dylib[0x1c1c4] <+1628>: ldr    w12, [sp, #0x88]
+pal26.dylib[0x1c1c8] <+1632>: add    w13, w12, #0x1
+pal26.dylib[0x1c1cc] <+1636>: str    w13, [sp, #0x88]
+pal26.dylib[0x1c1d0] <+1640>: strb   w10, [x11, x12]
+pal26.dylib[0x1c1d4] <+1644>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1c1d8] <+1648>: sub    w10, w10, #0x1
+pal26.dylib[0x1c1dc] <+1652>: str    w10, [sp, #0x104]
+pal26.dylib[0x1c1e0] <+1656>: cmp    w9, #0xff
+pal26.dylib[0x1c1e4] <+1660>: b.lo   0x1c20c                   ; <+1700>
+pal26.dylib[0x1c1e8] <+1664>: ldr    x10, [sp, #0x80]
+pal26.dylib[0x1c1ec] <+1668>: ldr    w11, [sp, #0x88]
+pal26.dylib[0x1c1f0] <+1672>: str    w9, [x10, x11]
+pal26.dylib[0x1c1f4] <+1676>: ldr    w9, [sp, #0x88]
+pal26.dylib[0x1c1f8] <+1680>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1c1fc] <+1684>: add    w9, w9, #0x4
+pal26.dylib[0x1c200] <+1688>: sub    w10, w10, #0x4
+pal26.dylib[0x1c204] <+1692>: str    w9, [sp, #0x88]
+pal26.dylib[0x1c208] <+1696>: str    w10, [sp, #0x104]
+pal26.dylib[0x1c20c] <+1700>: mov    x10, x8
+pal26.dylib[0x1c210] <+1704>: lsl    w8, w24, #6
+pal26.dylib[0x1c214] <+1708>: add    w8, w8, w22, lsl #3
+pal26.dylib[0x1c218] <+1712>: add    w8, w8, w10
+pal26.dylib[0x1c21c] <+1716>: ldr    x9, [sp, #0x90]
+pal26.dylib[0x1c220] <+1720>: ldr    w10, [sp, #0x98]
+pal26.dylib[0x1c224] <+1724>: add    w11, w10, #0x1
+pal26.dylib[0x1c228] <+1728>: str    w11, [sp, #0x98]
+pal26.dylib[0x1c22c] <+1732>: strb   w8, [x9, x10]
+pal26.dylib[0x1c230] <+1736>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1c234] <+1740>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c238] <+1744>: sub    w9, w9, #0x1
+pal26.dylib[0x1c23c] <+1748>: ldr    w10, [sp, #0x98]
+pal26.dylib[0x1c240] <+1752>: ldr    w11, [sp, #0x88]
+pal26.dylib[0x1c244] <+1756>: cmp    w10, w11
+pal26.dylib[0x1c248] <+1760>: csel   w10, w10, w11, hi
+pal26.dylib[0x1c24c] <+1764>: cmp    w10, #0x4, lsl #12        ; =0x4000 
+pal26.dylib[0x1c250] <+1768>: csel   w10, w9, wzr, lo
+pal26.dylib[0x1c254] <+1772>: add    w10, w10, w8
+pal26.dylib[0x1c258] <+1776>: str    w9, [sp, #0x104]
+pal26.dylib[0x1c25c] <+1780>: str    w10, [sp, #0x10c]
+pal26.dylib[0x1c260] <+1784>: add    w28, w19, w28
+pal26.dylib[0x1c264] <+1788>: mov    w24, #0xb100              ; =45312 
+pal26.dylib[0x1c268] <+1792>: movk   w24, #0x3779, lsl #16
+pal26.dylib[0x1c26c] <+1796>: add    w9, w28, #0x9
+pal26.dylib[0x1c270] <+1800>: cmp    w28, w10
+pal26.dylib[0x1c274] <+1804>: ccmp   w9, w3, #0x2, lo
+pal26.dylib[0x1c278] <+1808>: b.ls   0x1be94                   ; <+812>
+pal26.dylib[0x1c27c] <+1812>: b      0x1d900                   ; <+7576>
+pal26.dylib[0x1c280] <+1816>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c284] <+1820>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1c288] <+1824>: add    w28, w9, w8
+pal26.dylib[0x1c28c] <+1828>: add    w9, w28, #0x9
+pal26.dylib[0x1c290] <+1832>: b      0x1d900                   ; <+7576>
+pal26.dylib[0x1c294] <+1836>: ldp    x2, x4, [sp, #0x10]
+pal26.dylib[0x1c298] <+1840>: ldr    x5, [sp, #0x20]
+pal26.dylib[0x1c29c] <+1844>: ldr    w8, [sp, #0xc8]
+pal26.dylib[0x1c2a0] <+1848>: sub    w8, w28, w8
+pal26.dylib[0x1c2a4] <+1852>: mov    w9, w28
+pal26.dylib[0x1c2a8] <+1856>: ldr    w10, [x20, w28, uxtw]
+pal26.dylib[0x1c2ac] <+1860>: ldr    w11, [x20, w8, uxtw]
+pal26.dylib[0x1c2b0] <+1864>: eor    w11, w11, w10
+pal26.dylib[0x1c2b4] <+1868>: tst    w11, #0xffff
+pal26.dylib[0x1c2b8] <+1872>: b.eq   0x1c318                   ; <+1968>
+pal26.dylib[0x1c2bc] <+1876>: ldr    w8, [sp, #0xcc]
+pal26.dylib[0x1c2c0] <+1880>: sub    w8, w28, w8
+pal26.dylib[0x1c2c4] <+1884>: ldr    w11, [x20, w8, uxtw]
+pal26.dylib[0x1c2c8] <+1888>: cmp    w10, w11
+pal26.dylib[0x1c2cc] <+1892>: b.ne   0x1c360                   ; <+2040>
+pal26.dylib[0x1c2d0] <+1896>: sub    w10, w3, w28
+pal26.dylib[0x1c2d4] <+1900>: mov    w22, #0x4                 ; =4 
+pal26.dylib[0x1c2d8] <+1904>: add    w11, w22, #0x8
+pal26.dylib[0x1c2dc] <+1908>: cmp    w11, w10
+pal26.dylib[0x1c2e0] <+1912>: b.hi   0x1caa0                   ; <+3896>
+pal26.dylib[0x1c2e4] <+1916>: add    x13, x20, w22, uxtw
+pal26.dylib[0x1c2e8] <+1920>: ldr    x12, [x13, x9]
+pal26.dylib[0x1c2ec] <+1924>: ldr    x13, [x13, x8]
+pal26.dylib[0x1c2f0] <+1928>: mov    x22, x11
+pal26.dylib[0x1c2f4] <+1932>: cmp    x12, x13
+pal26.dylib[0x1c2f8] <+1936>: b.eq   0x1c2d8                   ; <+1904>
+pal26.dylib[0x1c2fc] <+1940>: eor    x8, x13, x12
+pal26.dylib[0x1c300] <+1944>: rbit   x8, x8
+pal26.dylib[0x1c304] <+1948>: clz    x8, x8
+pal26.dylib[0x1c308] <+1952>: add    w8, w11, w8, lsr #3
+pal26.dylib[0x1c30c] <+1956>: sub    w22, w8, #0x8
+pal26.dylib[0x1c310] <+1960>: mov    w27, #-0x1                ; =-1 
+pal26.dylib[0x1c314] <+1964>: b      0x1c3b8                   ; <+2128>
+pal26.dylib[0x1c318] <+1968>: sub    w10, w3, w28
+pal26.dylib[0x1c31c] <+1972>: mov    w22, #0x2                 ; =2 
+pal26.dylib[0x1c320] <+1976>: add    w11, w22, #0x8
+pal26.dylib[0x1c324] <+1980>: cmp    w11, w10
+pal26.dylib[0x1c328] <+1984>: b.hi   0x1ca68                   ; <+3840>
+pal26.dylib[0x1c32c] <+1988>: add    x13, x20, w22, uxtw
+pal26.dylib[0x1c330] <+1992>: ldr    x12, [x13, x9]
+pal26.dylib[0x1c334] <+1996>: ldr    x13, [x13, x8]
+pal26.dylib[0x1c338] <+2000>: mov    x22, x11
+pal26.dylib[0x1c33c] <+2004>: cmp    x12, x13
+pal26.dylib[0x1c340] <+2008>: b.eq   0x1c320                   ; <+1976>
+pal26.dylib[0x1c344] <+2012>: mov    w27, #0x0                 ; =0 
+pal26.dylib[0x1c348] <+2016>: eor    x8, x13, x12
+pal26.dylib[0x1c34c] <+2020>: rbit   x8, x8
+pal26.dylib[0x1c350] <+2024>: clz    x8, x8
+pal26.dylib[0x1c354] <+2028>: add    w8, w11, w8, lsr #3
+pal26.dylib[0x1c358] <+2032>: sub    w22, w8, #0x8
+pal26.dylib[0x1c35c] <+2036>: b      0x1c3b8                   ; <+2128>
+pal26.dylib[0x1c360] <+2040>: ldr    w8, [sp, #0xd0]
+pal26.dylib[0x1c364] <+2044>: sub    w8, w28, w8
+pal26.dylib[0x1c368] <+2048>: ldr    w11, [x20, w8, uxtw]
+pal26.dylib[0x1c36c] <+2052>: cmp    w10, w11
+pal26.dylib[0x1c370] <+2056>: b.ne   0x1c434                   ; <+2252>
+pal26.dylib[0x1c374] <+2060>: sub    w10, w3, w28
+pal26.dylib[0x1c378] <+2064>: mov    w22, #0x4                 ; =4 
+pal26.dylib[0x1c37c] <+2068>: add    w11, w22, #0x8
+pal26.dylib[0x1c380] <+2072>: cmp    w11, w10
+pal26.dylib[0x1c384] <+2076>: b.hi   0x1cb18                   ; <+4016>
+pal26.dylib[0x1c388] <+2080>: add    x13, x20, w22, uxtw
+pal26.dylib[0x1c38c] <+2084>: ldr    x12, [x13, x9]
+pal26.dylib[0x1c390] <+2088>: ldr    x13, [x13, x8]
+pal26.dylib[0x1c394] <+2092>: mov    x22, x11
+pal26.dylib[0x1c398] <+2096>: cmp    x12, x13
+pal26.dylib[0x1c39c] <+2100>: b.eq   0x1c37c                   ; <+2068>
+pal26.dylib[0x1c3a0] <+2104>: eor    x8, x13, x12
+pal26.dylib[0x1c3a4] <+2108>: rbit   x8, x8
+pal26.dylib[0x1c3a8] <+2112>: clz    x8, x8
+pal26.dylib[0x1c3ac] <+2116>: add    w8, w11, w8, lsr #3
+pal26.dylib[0x1c3b0] <+2120>: sub    w22, w8, #0x8
+pal26.dylib[0x1c3b4] <+2124>: mov    w27, #-0x2                ; =-2 
+pal26.dylib[0x1c3b8] <+2128>: cbz    w22, 0x1c434              ; <+2252>
+pal26.dylib[0x1c3bc] <+2132>: mov    x21, x28
+pal26.dylib[0x1c3c0] <+2136>: mov    x19, x26
+pal26.dylib[0x1c3c4] <+2140>: cmp    w27, #0x0
+pal26.dylib[0x1c3c8] <+2144>: mov    w8, #0x4                  ; =4 
+pal26.dylib[0x1c3cc] <+2148>: csneg  w26, w8, w27, gt
+pal26.dylib[0x1c3d0] <+2152>: str    w27, [sp, #0xd8]
+pal26.dylib[0x1c3d4] <+2156>: add    w8, w26, #0x4
+pal26.dylib[0x1c3d8] <+2160>: ldr    w8, [x6, w8, uxtw #2]
+pal26.dylib[0x1c3dc] <+2164>: add    x9, x6, w26, uxtw #2
+pal26.dylib[0x1c3e0] <+2168>: ldr    q0, [x9]
+pal26.dylib[0x1c3e4] <+2172>: stur   q0, [x9, #0x4]
+pal26.dylib[0x1c3e8] <+2176>: str    w8, [sp, #0xc8]
+pal26.dylib[0x1c3ec] <+2180>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c3f0] <+2184>: subs   w24, w21, w8
+pal26.dylib[0x1c3f4] <+2188>: b.eq   0x1c5a0                   ; <+2616>
+pal26.dylib[0x1c3f8] <+2192>: cmp    w24, #0x1
+pal26.dylib[0x1c3fc] <+2196>: b.ne   0x1c548                   ; <+2528>
+pal26.dylib[0x1c400] <+2200>: add    w9, w8, #0x1
+pal26.dylib[0x1c404] <+2204>: str    w9, [sp, #0x110]
+pal26.dylib[0x1c408] <+2208>: ldr    x9, [sp, #0x38]
+pal26.dylib[0x1c40c] <+2212>: ldr    x10, [sp, #0x70]
+pal26.dylib[0x1c410] <+2216>: ldrb   w8, [x9, x8]
+pal26.dylib[0x1c414] <+2220>: ldr    w9, [sp, #0x78]
+pal26.dylib[0x1c418] <+2224>: add    w11, w9, #0x1
+pal26.dylib[0x1c41c] <+2228>: str    w11, [sp, #0x78]
+pal26.dylib[0x1c420] <+2232>: strb   w8, [x10, x9]
+pal26.dylib[0x1c424] <+2236>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1c428] <+2240>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c42c] <+2244>: sub    w9, w9, #0x1
+pal26.dylib[0x1c430] <+2248>: b      0x1c59c                   ; <+2612>
+pal26.dylib[0x1c434] <+2252>: ldr    x8, [x20, x9]
+pal26.dylib[0x1c438] <+2256>: mul    x10, x8, x7
+pal26.dylib[0x1c43c] <+2260>: lsr    x13, x10, x25
+pal26.dylib[0x1c440] <+2264>: mul    x10, x8, x30
+pal26.dylib[0x1c444] <+2268>: lsr    x14, x10, x25
+pal26.dylib[0x1c448] <+2272>: mul    w10, w8, w24
+pal26.dylib[0x1c44c] <+2276>: lsr    w15, w10, #20
+pal26.dylib[0x1c450] <+2280>: ldr    w12, [x5, x13, lsl #2]
+pal26.dylib[0x1c454] <+2284>: ldr    w11, [x5, x14, lsl #2]
+pal26.dylib[0x1c458] <+2288>: ldr    w10, [x4, w15, uxtw #2]
+pal26.dylib[0x1c45c] <+2292>: add    w19, w26, #0x1
+pal26.dylib[0x1c460] <+2296>: cmp    w19, w28
+pal26.dylib[0x1c464] <+2300>: b.hs   0x1c4ac                   ; <+2372>
+pal26.dylib[0x1c468] <+2304>: mvn    w16, w26
+pal26.dylib[0x1c46c] <+2308>: add    w16, w16, w28
+pal26.dylib[0x1c470] <+2312>: ldr    w17, [x20, x19]
+pal26.dylib[0x1c474] <+2316>: mul    w17, w17, w24
+pal26.dylib[0x1c478] <+2320>: lsr    w17, w17, #20
+pal26.dylib[0x1c47c] <+2324>: str    w19, [x2, w17, uxtw #2]
+pal26.dylib[0x1c480] <+2328>: ldr    x17, [x20, x19]
+pal26.dylib[0x1c484] <+2332>: mul    x0, x17, x30
+pal26.dylib[0x1c488] <+2336>: lsr    x0, x0, x25
+pal26.dylib[0x1c48c] <+2340>: str    w19, [x23, x0, lsl #2]
+pal26.dylib[0x1c490] <+2344>: mul    x17, x17, x7
+pal26.dylib[0x1c494] <+2348>: lsr    x17, x17, x25
+pal26.dylib[0x1c498] <+2352>: str    w19, [x23, x17, lsl #2]
+pal26.dylib[0x1c49c] <+2356>: add    x19, x19, #0x1
+pal26.dylib[0x1c4a0] <+2360>: subs   w16, w16, #0x1
+pal26.dylib[0x1c4a4] <+2364>: b.ne   0x1c470                   ; <+2312>
+pal26.dylib[0x1c4a8] <+2368>: mov    x19, x28
+pal26.dylib[0x1c4ac] <+2372>: ldr    x0, [x20, x12]
+pal26.dylib[0x1c4b0] <+2376>: ldr    x17, [x20, x11]
+pal26.dylib[0x1c4b4] <+2380>: ldr    x16, [x20, x10]
+pal26.dylib[0x1c4b8] <+2384>: str    w28, [x4, w15, uxtw #2]
+pal26.dylib[0x1c4bc] <+2388>: str    w28, [x5, x14, lsl #2]
+pal26.dylib[0x1c4c0] <+2392>: str    w28, [x5, x13, lsl #2]
+pal26.dylib[0x1c4c4] <+2396>: eor    x13, x0, x8
+pal26.dylib[0x1c4c8] <+2400>: tst    x13, #0xffffffffffffff
+pal26.dylib[0x1c4cc] <+2404>: b.eq   0x1c748                   ; <+3040>
+pal26.dylib[0x1c4d0] <+2408>: eor    x12, x17, x8
+pal26.dylib[0x1c4d4] <+2412>: tst    x12, #0xffffffffff
+pal26.dylib[0x1c4d8] <+2416>: b.eq   0x1c790                   ; <+3112>
+pal26.dylib[0x1c4dc] <+2420>: eor    w8, w16, w8
+pal26.dylib[0x1c4e0] <+2424>: tst    x8, #0xffffff
+pal26.dylib[0x1c4e4] <+2428>: b.ne   0x1c9b8                   ; <+3664>
+pal26.dylib[0x1c4e8] <+2432>: sub    w11, w3, w28
+pal26.dylib[0x1c4ec] <+2436>: mov    w8, #0x3                  ; =3 
+pal26.dylib[0x1c4f0] <+2440>: add    w12, w8, #0x8
+pal26.dylib[0x1c4f4] <+2444>: cmp    w12, w11
+pal26.dylib[0x1c4f8] <+2448>: b.hi   0x1cb94                   ; <+4140>
+pal26.dylib[0x1c4fc] <+2452>: add    x8, x20, w8, uxtw
+pal26.dylib[0x1c500] <+2456>: ldr    x13, [x8, x9]
+pal26.dylib[0x1c504] <+2460>: ldr    x14, [x8, x10]
+pal26.dylib[0x1c508] <+2464>: mov    x8, x12
+pal26.dylib[0x1c50c] <+2468>: cmp    x13, x14
+pal26.dylib[0x1c510] <+2472>: b.eq   0x1c4f0                   ; <+2440>
+pal26.dylib[0x1c514] <+2476>: eor    x8, x14, x13
+pal26.dylib[0x1c518] <+2480>: rbit   x8, x8
+pal26.dylib[0x1c51c] <+2484>: clz    x8, x8
+pal26.dylib[0x1c520] <+2488>: add    w8, w12, w8, lsr #3
+pal26.dylib[0x1c524] <+2492>: sub    w8, w8, #0x8
+pal26.dylib[0x1c528] <+2496>: cmp    w8, #0x6
+pal26.dylib[0x1c52c] <+2500>: mov    w9, #0x6                  ; =6 
+pal26.dylib[0x1c530] <+2504>: csel   w9, w8, w9, lo
+pal26.dylib[0x1c534] <+2508>: adrp   x11, 95
+pal26.dylib[0x1c538] <+2512>: add    x11, x11, #0x4c0          ; PalFilterMatch(unsigned int, unsigned int) (.maxDistance)
+pal26.dylib[0x1c53c] <+2516>: ldr    w9, [x11, w9, uxtw #2]
+pal26.dylib[0x1c540] <+2520>: sub    w27, w28, w10
+pal26.dylib[0x1c544] <+2524>: b      0x1c7ec                   ; <+3204>
+pal26.dylib[0x1c548] <+2528>: ldr    x9, [sp, #0x38]
+pal26.dylib[0x1c54c] <+2532>: add    x1, x9, x8
+pal26.dylib[0x1c550] <+2536>: ldr    x8, [sp, #0x70]
+pal26.dylib[0x1c554] <+2540>: ldr    w10, [sp, #0x78]
+pal26.dylib[0x1c558] <+2544>: add    x0, x8, x10
+pal26.dylib[0x1c55c] <+2548>: add    w8, w21, #0xf
+pal26.dylib[0x1c560] <+2552>: ldr    w10, [sp, #0x40]
+pal26.dylib[0x1c564] <+2556>: cmp    w8, w10
+pal26.dylib[0x1c568] <+2560>: b.hi   0x1cc88                   ; <+4384>
+pal26.dylib[0x1c56c] <+2564>: add    x8, x9, w21, uxtw
+pal26.dylib[0x1c570] <+2568>: ldr    q0, [x1], #0x10
+pal26.dylib[0x1c574] <+2572>: str    q0, [x0], #0x10
+pal26.dylib[0x1c578] <+2576>: cmp    x1, x8
+pal26.dylib[0x1c57c] <+2580>: b.lo   0x1c570                   ; <+2568>
+pal26.dylib[0x1c580] <+2584>: ldr    w8, [sp, #0x78]
+pal26.dylib[0x1c584] <+2588>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1c588] <+2592>: add    w10, w8, w24
+pal26.dylib[0x1c58c] <+2596>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c590] <+2600>: add    w8, w8, w24
+pal26.dylib[0x1c594] <+2604>: sub    w9, w9, w24
+pal26.dylib[0x1c598] <+2608>: str    w10, [sp, #0x78]
+pal26.dylib[0x1c59c] <+2612>: str    w9, [sp, #0x104]
+pal26.dylib[0x1c5a0] <+2616>: add    w8, w8, w22
+pal26.dylib[0x1c5a4] <+2620>: str    w8, [sp, #0x110]
+pal26.dylib[0x1c5a8] <+2624>: cmp    w27, #0x1
+pal26.dylib[0x1c5ac] <+2628>: b.lt   0x1c618                   ; <+2736>
+pal26.dylib[0x1c5b0] <+2632>: add    w8, w27, #0x7
+pal26.dylib[0x1c5b4] <+2636>: clz    w9, w8
+pal26.dylib[0x1c5b8] <+2640>: mov    w10, #0x1c                ; =28 
+pal26.dylib[0x1c5bc] <+2644>: sub    w9, w10, w9
+pal26.dylib[0x1c5c0] <+2648>: and    w10, w8, #0x7
+pal26.dylib[0x1c5c4] <+2652>: orr    w10, w10, w9, lsl #3
+pal26.dylib[0x1c5c8] <+2656>: ldr    x11, [sp, #0xa0]
+pal26.dylib[0x1c5cc] <+2660>: ldr    w12, [sp, #0xa8]
+pal26.dylib[0x1c5d0] <+2664>: strb   w10, [x11, x12]
+pal26.dylib[0x1c5d4] <+2668>: lsr    w8, w8, #3
+pal26.dylib[0x1c5d8] <+2672>: mov    w10, #-0x1                ; =-1 
+pal26.dylib[0x1c5dc] <+2676>: lsl    w10, w10, w9
+pal26.dylib[0x1c5e0] <+2680>: bic    w8, w8, w10
+pal26.dylib[0x1c5e4] <+2684>: mov    w10, #0x1                 ; =1 
+pal26.dylib[0x1c5e8] <+2688>: lsl    w9, w10, w9
+pal26.dylib[0x1c5ec] <+2692>: add    w8, w8, w9
+pal26.dylib[0x1c5f0] <+2696>: ldr    x9, [sp, #0xb0]
+pal26.dylib[0x1c5f4] <+2700>: ldr    w10, [sp, #0xa8]
+pal26.dylib[0x1c5f8] <+2704>: add    w11, w10, #0x1
+pal26.dylib[0x1c5fc] <+2708>: str    w11, [sp, #0xa8]
+pal26.dylib[0x1c600] <+2712>: str    w8, [x9, x10, lsl #2]
+pal26.dylib[0x1c604] <+2716>: ldr    w8, [sp, #0x104]
+pal26.dylib[0x1c608] <+2720>: sub    w8, w8, #0x5
+pal26.dylib[0x1c60c] <+2724>: str    w8, [sp, #0x104]
+pal26.dylib[0x1c610] <+2728>: mov    w8, #0x1f                 ; =31 
+pal26.dylib[0x1c614] <+2732>: b      0x1c61c                   ; <+2740>
+pal26.dylib[0x1c618] <+2736>: mov    w8, #0x7                  ; =7 
+pal26.dylib[0x1c61c] <+2740>: subs   w9, w24, #0x3
+pal26.dylib[0x1c620] <+2744>: b.lo   0x1c680                   ; <+2840>
+pal26.dylib[0x1c624] <+2748>: cmp    w9, #0xff
+pal26.dylib[0x1c628] <+2752>: mov    w10, #0xff                ; =255 
+pal26.dylib[0x1c62c] <+2756>: csel   w10, w9, w10, lo
+pal26.dylib[0x1c630] <+2760>: ldr    x11, [sp, #0x80]
+pal26.dylib[0x1c634] <+2764>: ldr    w12, [sp, #0x88]
+pal26.dylib[0x1c638] <+2768>: add    w13, w12, #0x1
+pal26.dylib[0x1c63c] <+2772>: str    w13, [sp, #0x88]
+pal26.dylib[0x1c640] <+2776>: strb   w10, [x11, x12]
+pal26.dylib[0x1c644] <+2780>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1c648] <+2784>: sub    w10, w10, #0x1
+pal26.dylib[0x1c64c] <+2788>: str    w10, [sp, #0x104]
+pal26.dylib[0x1c650] <+2792>: cmp    w9, #0xff
+pal26.dylib[0x1c654] <+2796>: b.lo   0x1c67c                   ; <+2836>
+pal26.dylib[0x1c658] <+2800>: ldr    x10, [sp, #0x80]
+pal26.dylib[0x1c65c] <+2804>: ldr    w11, [sp, #0x88]
+pal26.dylib[0x1c660] <+2808>: str    w9, [x10, x11]
+pal26.dylib[0x1c664] <+2812>: ldr    w9, [sp, #0x88]
+pal26.dylib[0x1c668] <+2816>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1c66c] <+2820>: add    w9, w9, #0x4
+pal26.dylib[0x1c670] <+2824>: sub    w10, w10, #0x4
+pal26.dylib[0x1c674] <+2828>: str    w9, [sp, #0x88]
+pal26.dylib[0x1c678] <+2832>: str    w10, [sp, #0x104]
+pal26.dylib[0x1c67c] <+2836>: mov    w24, #0x3                 ; =3 
+pal26.dylib[0x1c680] <+2840>: sub    w10, w22, #0x2
+pal26.dylib[0x1c684] <+2844>: subs   w9, w10, w8
+pal26.dylib[0x1c688] <+2848>: b.lo   0x1c6e8                   ; <+2944>
+pal26.dylib[0x1c68c] <+2852>: cmp    w9, #0xff
+pal26.dylib[0x1c690] <+2856>: mov    w10, #0xff                ; =255 
+pal26.dylib[0x1c694] <+2860>: csel   w10, w9, w10, lo
+pal26.dylib[0x1c698] <+2864>: ldr    x11, [sp, #0x80]
+pal26.dylib[0x1c69c] <+2868>: ldr    w12, [sp, #0x88]
+pal26.dylib[0x1c6a0] <+2872>: add    w13, w12, #0x1
+pal26.dylib[0x1c6a4] <+2876>: str    w13, [sp, #0x88]
+pal26.dylib[0x1c6a8] <+2880>: strb   w10, [x11, x12]
+pal26.dylib[0x1c6ac] <+2884>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1c6b0] <+2888>: sub    w10, w10, #0x1
+pal26.dylib[0x1c6b4] <+2892>: str    w10, [sp, #0x104]
+pal26.dylib[0x1c6b8] <+2896>: cmp    w9, #0xff
+pal26.dylib[0x1c6bc] <+2900>: b.lo   0x1c6e4                   ; <+2940>
+pal26.dylib[0x1c6c0] <+2904>: ldr    x10, [sp, #0x80]
+pal26.dylib[0x1c6c4] <+2908>: ldr    w11, [sp, #0x88]
+pal26.dylib[0x1c6c8] <+2912>: str    w9, [x10, x11]
+pal26.dylib[0x1c6cc] <+2916>: ldr    w9, [sp, #0x88]
+pal26.dylib[0x1c6d0] <+2920>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1c6d4] <+2924>: add    w9, w9, #0x4
+pal26.dylib[0x1c6d8] <+2928>: sub    w10, w10, #0x4
+pal26.dylib[0x1c6dc] <+2932>: str    w9, [sp, #0x88]
+pal26.dylib[0x1c6e0] <+2936>: str    w10, [sp, #0x104]
+pal26.dylib[0x1c6e4] <+2940>: mov    x10, x8
+pal26.dylib[0x1c6e8] <+2944>: lsl    w8, w24, #6
+pal26.dylib[0x1c6ec] <+2948>: add    w8, w8, w26, lsl #3
+pal26.dylib[0x1c6f0] <+2952>: add    w8, w8, w10
+pal26.dylib[0x1c6f4] <+2956>: ldr    x9, [sp, #0x90]
+pal26.dylib[0x1c6f8] <+2960>: ldr    w10, [sp, #0x98]
+pal26.dylib[0x1c6fc] <+2964>: add    w11, w10, #0x1
+pal26.dylib[0x1c700] <+2968>: str    w11, [sp, #0x98]
+pal26.dylib[0x1c704] <+2972>: strb   w8, [x9, x10]
+pal26.dylib[0x1c708] <+2976>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1c70c] <+2980>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c710] <+2984>: sub    w9, w9, #0x1
+pal26.dylib[0x1c714] <+2988>: ldr    w10, [sp, #0x98]
+pal26.dylib[0x1c718] <+2992>: ldr    w11, [sp, #0x88]
+pal26.dylib[0x1c71c] <+2996>: cmp    w10, w11
+pal26.dylib[0x1c720] <+3000>: csel   w10, w10, w11, hi
+pal26.dylib[0x1c724] <+3004>: cmp    w10, #0x4, lsl #12        ; =0x4000 
+pal26.dylib[0x1c728] <+3008>: csel   w10, w9, wzr, lo
+pal26.dylib[0x1c72c] <+3012>: add    w10, w10, w8
+pal26.dylib[0x1c730] <+3016>: str    w9, [sp, #0x104]
+pal26.dylib[0x1c734] <+3020>: str    w10, [sp, #0x10c]
+pal26.dylib[0x1c738] <+3024>: add    w28, w22, w21
+pal26.dylib[0x1c73c] <+3028>: mov    w24, #0xb100              ; =45312 
+pal26.dylib[0x1c740] <+3032>: movk   w24, #0x3779, lsl #16
+pal26.dylib[0x1c744] <+3036>: b      0x1c9cc                   ; <+3684>
+pal26.dylib[0x1c748] <+3040>: sub    w27, w28, w12
+pal26.dylib[0x1c74c] <+3044>: sub    w10, w3, w28
+pal26.dylib[0x1c750] <+3048>: mov    w8, #0x7                  ; =7 
+pal26.dylib[0x1c754] <+3052>: add    w11, w8, #0x8
+pal26.dylib[0x1c758] <+3056>: cmp    w11, w10
+pal26.dylib[0x1c75c] <+3060>: b.hi   0x1cae0                   ; <+3960>
+pal26.dylib[0x1c760] <+3064>: add    x8, x20, w8, uxtw
+pal26.dylib[0x1c764] <+3068>: ldr    x13, [x8, x9]
+pal26.dylib[0x1c768] <+3072>: ldr    x14, [x8, x12]
+pal26.dylib[0x1c76c] <+3076>: mov    x8, x11
+pal26.dylib[0x1c770] <+3080>: cmp    x13, x14
+pal26.dylib[0x1c774] <+3084>: b.eq   0x1c754                   ; <+3052>
+pal26.dylib[0x1c778] <+3088>: eor    x8, x14, x13
+pal26.dylib[0x1c77c] <+3092>: rbit   x8, x8
+pal26.dylib[0x1c780] <+3096>: clz    x8, x8
+pal26.dylib[0x1c784] <+3100>: add    w8, w11, w8, lsr #3
+pal26.dylib[0x1c788] <+3104>: sub    w8, w8, #0x8
+pal26.dylib[0x1c78c] <+3108>: b      0x1c7f4                   ; <+3212>
+pal26.dylib[0x1c790] <+3112>: sub    w10, w3, w28
+pal26.dylib[0x1c794] <+3116>: mov    w8, #0x5                  ; =5 
+pal26.dylib[0x1c798] <+3120>: add    w12, w8, #0x8
+pal26.dylib[0x1c79c] <+3124>: cmp    w12, w10
+pal26.dylib[0x1c7a0] <+3128>: b.hi   0x1cb54                   ; <+4076>
+pal26.dylib[0x1c7a4] <+3132>: add    x8, x20, w8, uxtw
+pal26.dylib[0x1c7a8] <+3136>: ldr    x13, [x8, x9]
+pal26.dylib[0x1c7ac] <+3140>: ldr    x14, [x8, x11]
+pal26.dylib[0x1c7b0] <+3144>: mov    x8, x12
+pal26.dylib[0x1c7b4] <+3148>: cmp    x13, x14
+pal26.dylib[0x1c7b8] <+3152>: b.eq   0x1c798                   ; <+3120>
+pal26.dylib[0x1c7bc] <+3156>: eor    x8, x14, x13
+pal26.dylib[0x1c7c0] <+3160>: rbit   x8, x8
+pal26.dylib[0x1c7c4] <+3164>: clz    x8, x8
+pal26.dylib[0x1c7c8] <+3168>: add    w8, w12, w8, lsr #3
+pal26.dylib[0x1c7cc] <+3172>: sub    w8, w8, #0x8
+pal26.dylib[0x1c7d0] <+3176>: cmp    w8, #0x6
+pal26.dylib[0x1c7d4] <+3180>: mov    w9, #0x6                  ; =6 
+pal26.dylib[0x1c7d8] <+3184>: csel   w9, w8, w9, lo
+pal26.dylib[0x1c7dc] <+3188>: adrp   x10, 95
+pal26.dylib[0x1c7e0] <+3192>: add    x10, x10, #0x4c0          ; PalFilterMatch(unsigned int, unsigned int) (.maxDistance)
+pal26.dylib[0x1c7e4] <+3196>: ldr    w9, [x10, w9, uxtw #2]
+pal26.dylib[0x1c7e8] <+3200>: sub    w27, w28, w11
+pal26.dylib[0x1c7ec] <+3204>: cmp    w27, w9
+pal26.dylib[0x1c7f0] <+3208>: b.hs   0x1c9b8                   ; <+3664>
+pal26.dylib[0x1c7f4] <+3212>: cbz    w8, 0x1c9b8               ; <+3664>
+pal26.dylib[0x1c7f8] <+3216>: add    w9, w27, #0x8
+pal26.dylib[0x1c7fc] <+3220>: cmp    w28, w9
+pal26.dylib[0x1c800] <+3224>: b.lo   0x1c834                   ; <+3276>
+pal26.dylib[0x1c804] <+3228>: ldr    w9, [sp, #0x110]
+pal26.dylib[0x1c808] <+3232>: sub    w9, w28, w9
+pal26.dylib[0x1c80c] <+3236>: cmp    w9, #0x1
+pal26.dylib[0x1c810] <+3240>: b.lt   0x1c834                   ; <+3276>
+pal26.dylib[0x1c814] <+3244>: sub    w10, w28, #0x8
+pal26.dylib[0x1c818] <+3248>: add    x10, x20, x10
+pal26.dylib[0x1c81c] <+3252>: ldr    x11, [x10]
+pal26.dylib[0x1c820] <+3256>: sub    x10, x10, w27, uxtw
+pal26.dylib[0x1c824] <+3260>: ldr    x10, [x10]
+pal26.dylib[0x1c828] <+3264>: eor    x10, x10, x11
+pal26.dylib[0x1c82c] <+3268>: lsr    x11, x10, #56
+pal26.dylib[0x1c830] <+3272>: cbz    x11, 0x1c990              ; <+3624>
+pal26.dylib[0x1c834] <+3276>: cmp    w8, #0x27
+pal26.dylib[0x1c838] <+3280>: b.le   0x1c848                   ; <+3296>
+pal26.dylib[0x1c83c] <+3284>: mov    x21, x28
+pal26.dylib[0x1c840] <+3288>: mov    x22, x8
+pal26.dylib[0x1c844] <+3292>: b      0x1c3c4                   ; <+2140>
+pal26.dylib[0x1c848] <+3296>: add    w9, w27, #0x7
+pal26.dylib[0x1c84c] <+3300>: clz    w9, w9
+pal26.dylib[0x1c850] <+3304>: mov    w10, #0x24                ; =36 
+pal26.dylib[0x1c854] <+3308>: sub    w9, w10, w9
+pal26.dylib[0x1c858] <+3312>: cmp    w27, #0x0
+pal26.dylib[0x1c85c] <+3316>: csel   w9, wzr, w9, eq
+pal26.dylib[0x1c860] <+3320>: add    w21, w28, #0x1
+pal26.dylib[0x1c864] <+3324>: ldr    w10, [sp, #0xc8]
+pal26.dylib[0x1c868] <+3328>: sub    w14, w21, w10
+pal26.dylib[0x1c86c] <+3332>: ldrh   w11, [x20, w21, uxtw]
+pal26.dylib[0x1c870] <+3336>: ldrh   w12, [x20, w14, uxtw]
+pal26.dylib[0x1c874] <+3340>: cmp    w11, w12
+pal26.dylib[0x1c878] <+3344>: b.ne   0x1c8e4                   ; <+3452>
+pal26.dylib[0x1c87c] <+3348>: sub    w11, w3, w21
+pal26.dylib[0x1c880] <+3352>: add    w12, w28, #0x3
+pal26.dylib[0x1c884] <+3356>: sub    w13, w12, w10
+pal26.dylib[0x1c888] <+3360>: mov    w22, #0x2                 ; =2 
+pal26.dylib[0x1c88c] <+3364>: add    w15, w22, #0x8
+pal26.dylib[0x1c890] <+3368>: cmp    w15, w11
+pal26.dylib[0x1c894] <+3372>: b.hi   0x1cbd8                   ; <+4208>
+pal26.dylib[0x1c898] <+3376>: add    x17, x20, w22, uxtw
+pal26.dylib[0x1c89c] <+3380>: ldr    x16, [x17, w21, uxtw]
+pal26.dylib[0x1c8a0] <+3384>: ldr    x17, [x17, w14, uxtw]
+pal26.dylib[0x1c8a4] <+3388>: add    w13, w13, #0x8
+pal26.dylib[0x1c8a8] <+3392>: add    w12, w12, #0x8
+pal26.dylib[0x1c8ac] <+3396>: mov    x22, x15
+pal26.dylib[0x1c8b0] <+3400>: cmp    x16, x17
+pal26.dylib[0x1c8b4] <+3404>: b.eq   0x1c88c                   ; <+3364>
+pal26.dylib[0x1c8b8] <+3408>: eor    x11, x17, x16
+pal26.dylib[0x1c8bc] <+3412>: rbit   x11, x11
+pal26.dylib[0x1c8c0] <+3416>: clz    x11, x11
+pal26.dylib[0x1c8c4] <+3420>: add    w11, w15, w11, lsr #3
+pal26.dylib[0x1c8c8] <+3424>: sub    w22, w11, #0x8
+pal26.dylib[0x1c8cc] <+3428>: cbz    w22, 0x1c8e4              ; <+3452>
+pal26.dylib[0x1c8d0] <+3432>: sub    w11, w8, w22
+pal26.dylib[0x1c8d4] <+3436>: lsl    w11, w11, #2
+pal26.dylib[0x1c8d8] <+3440>: add    w11, w11, #0x4
+pal26.dylib[0x1c8dc] <+3444>: cmp    w11, w9
+pal26.dylib[0x1c8e0] <+3448>: b.lt   0x1c988                   ; <+3616>
+pal26.dylib[0x1c8e4] <+3452>: ldr    x11, [x20, w21, uxtw]
+pal26.dylib[0x1c8e8] <+3456>: mul    x12, x11, x7
+pal26.dylib[0x1c8ec] <+3460>: lsr    x12, x12, x25
+pal26.dylib[0x1c8f0] <+3464>: ldr    w12, [x23, x12, lsl #2]
+pal26.dylib[0x1c8f4] <+3468>: ldr    x13, [x20, x12]
+pal26.dylib[0x1c8f8] <+3472>: eor    x11, x13, x11
+pal26.dylib[0x1c8fc] <+3476>: tst    x11, #0xffffffffffffff
+pal26.dylib[0x1c900] <+3480>: b.eq   0x1c9e4                   ; <+3708>
+pal26.dylib[0x1c904] <+3484>: add    w21, w28, #0x2
+pal26.dylib[0x1c908] <+3488>: sub    w13, w21, w10
+pal26.dylib[0x1c90c] <+3492>: ldr    w11, [x20, w21, uxtw]
+pal26.dylib[0x1c910] <+3496>: ldr    w12, [x20, w13, uxtw]
+pal26.dylib[0x1c914] <+3500>: eor    w11, w12, w11
+pal26.dylib[0x1c918] <+3504>: tst    w11, #0xffffff
+pal26.dylib[0x1c91c] <+3508>: b.ne   0x1c9ac                   ; <+3652>
+pal26.dylib[0x1c920] <+3512>: sub    w11, w3, w21
+pal26.dylib[0x1c924] <+3516>: add    w12, w28, #0x5
+pal26.dylib[0x1c928] <+3520>: sub    w10, w12, w10
+pal26.dylib[0x1c92c] <+3524>: mov    w22, #0x3                 ; =3 
+pal26.dylib[0x1c930] <+3528>: add    w14, w22, #0x8
+pal26.dylib[0x1c934] <+3532>: cmp    w14, w11
+pal26.dylib[0x1c938] <+3536>: b.hi   0x1cc4c                   ; <+4324>
+pal26.dylib[0x1c93c] <+3540>: add    x16, x20, w22, uxtw
+pal26.dylib[0x1c940] <+3544>: ldr    x15, [x16, w21, uxtw]
+pal26.dylib[0x1c944] <+3548>: ldr    x16, [x16, w13, uxtw]
+pal26.dylib[0x1c948] <+3552>: add    w10, w10, #0x8
+pal26.dylib[0x1c94c] <+3556>: add    w12, w12, #0x8
+pal26.dylib[0x1c950] <+3560>: mov    x22, x14
+pal26.dylib[0x1c954] <+3564>: cmp    x15, x16
+pal26.dylib[0x1c958] <+3568>: b.eq   0x1c930                   ; <+3528>
+pal26.dylib[0x1c95c] <+3572>: eor    x10, x16, x15
+pal26.dylib[0x1c960] <+3576>: rbit   x10, x10
+pal26.dylib[0x1c964] <+3580>: clz    x10, x10
+pal26.dylib[0x1c968] <+3584>: add    w10, w14, w10, lsr #3
+pal26.dylib[0x1c96c] <+3588>: sub    w22, w10, #0x8
+pal26.dylib[0x1c970] <+3592>: cbz    w22, 0x1c9ac              ; <+3652>
+pal26.dylib[0x1c974] <+3596>: sub    w10, w8, w22
+pal26.dylib[0x1c978] <+3600>: lsl    w10, w10, #2
+pal26.dylib[0x1c97c] <+3604>: add    w10, w10, #0x8
+pal26.dylib[0x1c980] <+3608>: cmp    w10, w9
+pal26.dylib[0x1c984] <+3612>: b.ge   0x1c9ac                   ; <+3652>
+pal26.dylib[0x1c988] <+3616>: mov    w27, #0x0                 ; =0 
+pal26.dylib[0x1c98c] <+3620>: b      0x1c3c4                   ; <+2140>
+pal26.dylib[0x1c990] <+3624>: orr    x10, x10, #0x1
+pal26.dylib[0x1c994] <+3628>: clz    x10, x10
+pal26.dylib[0x1c998] <+3632>: lsr    w10, w10, #3
+pal26.dylib[0x1c99c] <+3636>: cmp    w10, w9
+pal26.dylib[0x1c9a0] <+3640>: csel   w9, w10, w9, lo
+pal26.dylib[0x1c9a4] <+3644>: add    w8, w9, w8
+pal26.dylib[0x1c9a8] <+3648>: sub    w28, w28, w9
+pal26.dylib[0x1c9ac] <+3652>: mov    x21, x28
+pal26.dylib[0x1c9b0] <+3656>: mov    x22, x8
+pal26.dylib[0x1c9b4] <+3660>: cbnz   w8, 0x1c3c4               ; <+2140>
+pal26.dylib[0x1c9b8] <+3664>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1c9bc] <+3668>: ldr    w10, [sp, #0x10c]
+pal26.dylib[0x1c9c0] <+3672>: sub    w9, w28, w8
+pal26.dylib[0x1c9c4] <+3676>: add    w19, w28, w9, lsr #8
+pal26.dylib[0x1c9c8] <+3680>: add    w28, w19, #0x1
+pal26.dylib[0x1c9cc] <+3684>: add    w9, w28, #0x9
+pal26.dylib[0x1c9d0] <+3688>: cmp    w28, w10
+pal26.dylib[0x1c9d4] <+3692>: ccmp   w9, w3, #0x2, lo
+pal26.dylib[0x1c9d8] <+3696>: mov    x26, x19
+pal26.dylib[0x1c9dc] <+3700>: b.ls   0x1c29c                   ; <+1844>
+pal26.dylib[0x1c9e0] <+3704>: b      0x1cccc                   ; <+4452>
+pal26.dylib[0x1c9e4] <+3708>: sub    w11, w21, w12
+pal26.dylib[0x1c9e8] <+3712>: sub    w13, w3, w21
+pal26.dylib[0x1c9ec] <+3716>: add    w14, w28, #0x8
+pal26.dylib[0x1c9f0] <+3720>: mov    w22, #0x7                 ; =7 
+pal26.dylib[0x1c9f4] <+3724>: add    w15, w22, #0x8
+pal26.dylib[0x1c9f8] <+3728>: cmp    w15, w13
+pal26.dylib[0x1c9fc] <+3732>: b.hi   0x1cc10                   ; <+4264>
+pal26.dylib[0x1ca00] <+3736>: add    x17, x20, w22, uxtw
+pal26.dylib[0x1ca04] <+3740>: ldr    x16, [x17, w21, uxtw]
+pal26.dylib[0x1ca08] <+3744>: ldr    x17, [x17, x12]
+pal26.dylib[0x1ca0c] <+3748>: add    w14, w14, #0x8
+pal26.dylib[0x1ca10] <+3752>: mov    x22, x15
+pal26.dylib[0x1ca14] <+3756>: cmp    x16, x17
+pal26.dylib[0x1ca18] <+3760>: b.eq   0x1c9f4                   ; <+3724>
+pal26.dylib[0x1ca1c] <+3764>: eor    x12, x17, x16
+pal26.dylib[0x1ca20] <+3768>: rbit   x12, x12
+pal26.dylib[0x1ca24] <+3772>: clz    x12, x12
+pal26.dylib[0x1ca28] <+3776>: add    w12, w15, w12, lsr #3
+pal26.dylib[0x1ca2c] <+3780>: sub    w22, w12, #0x8
+pal26.dylib[0x1ca30] <+3784>: cbz    w22, 0x1c904              ; <+3484>
+pal26.dylib[0x1ca34] <+3788>: sub    w12, w8, w22
+pal26.dylib[0x1ca38] <+3792>: add    w13, w11, #0x7
+pal26.dylib[0x1ca3c] <+3796>: clz    w13, w13
+pal26.dylib[0x1ca40] <+3800>: mov    w14, #0x24                ; =36 
+pal26.dylib[0x1ca44] <+3804>: sub    w13, w14, w13
+pal26.dylib[0x1ca48] <+3808>: cmp    w11, #0x0
+pal26.dylib[0x1ca4c] <+3812>: csel   w13, wzr, w13, eq
+pal26.dylib[0x1ca50] <+3816>: add    w12, w13, w12, lsl #2
+pal26.dylib[0x1ca54] <+3820>: add    w12, w12, #0x4
+pal26.dylib[0x1ca58] <+3824>: cmp    w12, w9
+pal26.dylib[0x1ca5c] <+3828>: b.ge   0x1c904                   ; <+3484>
+pal26.dylib[0x1ca60] <+3832>: mov    x27, x11
+pal26.dylib[0x1ca64] <+3836>: b      0x1c3c4                   ; <+2140>
+pal26.dylib[0x1ca68] <+3840>: cmp    w22, w10
+pal26.dylib[0x1ca6c] <+3844>: b.hs   0x1cad8                   ; <+3952>
+pal26.dylib[0x1ca70] <+3848>: mov    w22, w22
+pal26.dylib[0x1ca74] <+3852>: add    w11, w9, w22
+pal26.dylib[0x1ca78] <+3856>: ldrb   w11, [x20, w11, uxtw]
+pal26.dylib[0x1ca7c] <+3860>: add    w12, w8, w22
+pal26.dylib[0x1ca80] <+3864>: ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1ca84] <+3868>: cmp    w11, w12
+pal26.dylib[0x1ca88] <+3872>: b.ne   0x1cad8                   ; <+3952>
+pal26.dylib[0x1ca8c] <+3876>: add    x22, x22, #0x1
+pal26.dylib[0x1ca90] <+3880>: cmp    x10, x22
+pal26.dylib[0x1ca94] <+3884>: b.ne   0x1ca74                   ; <+3852>
+pal26.dylib[0x1ca98] <+3888>: mov    w27, #0x0                 ; =0 
+pal26.dylib[0x1ca9c] <+3892>: b      0x1cb4c                   ; <+4068>
+pal26.dylib[0x1caa0] <+3896>: cmp    w22, w10
+pal26.dylib[0x1caa4] <+3900>: b.hs   0x1c310                   ; <+1960>
+pal26.dylib[0x1caa8] <+3904>: mov    w22, w22
+pal26.dylib[0x1caac] <+3908>: add    w11, w9, w22
+pal26.dylib[0x1cab0] <+3912>: ldrb   w11, [x20, w11, uxtw]
+pal26.dylib[0x1cab4] <+3916>: add    w12, w8, w22
+pal26.dylib[0x1cab8] <+3920>: ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1cabc] <+3924>: cmp    w11, w12
+pal26.dylib[0x1cac0] <+3928>: b.ne   0x1cb8c                   ; <+4132>
+pal26.dylib[0x1cac4] <+3932>: add    x22, x22, #0x1
+pal26.dylib[0x1cac8] <+3936>: cmp    x10, x22
+pal26.dylib[0x1cacc] <+3940>: b.ne   0x1caac                   ; <+3908>
+pal26.dylib[0x1cad0] <+3944>: mov    w27, #-0x1                ; =-1 
+pal26.dylib[0x1cad4] <+3948>: b      0x1cb4c                   ; <+4068>
+pal26.dylib[0x1cad8] <+3952>: mov    w27, #0x0                 ; =0 
+pal26.dylib[0x1cadc] <+3956>: b      0x1c3b8                   ; <+2128>
+pal26.dylib[0x1cae0] <+3960>: cmp    w8, w10
+pal26.dylib[0x1cae4] <+3964>: b.hs   0x1c7f4                   ; <+3212>
+pal26.dylib[0x1cae8] <+3968>: mov    w8, w8
+pal26.dylib[0x1caec] <+3972>: add    w11, w9, w8
+pal26.dylib[0x1caf0] <+3976>: ldrb   w11, [x20, w11, uxtw]
+pal26.dylib[0x1caf4] <+3980>: add    w13, w12, w8
+pal26.dylib[0x1caf8] <+3984>: ldrb   w13, [x20, w13, uxtw]
+pal26.dylib[0x1cafc] <+3988>: cmp    w11, w13
+pal26.dylib[0x1cb00] <+3992>: b.ne   0x1cbcc                   ; <+4196>
+pal26.dylib[0x1cb04] <+3996>: add    x8, x8, #0x1
+pal26.dylib[0x1cb08] <+4000>: cmp    x10, x8
+pal26.dylib[0x1cb0c] <+4004>: b.ne   0x1caec                   ; <+3972>
+pal26.dylib[0x1cb10] <+4008>: mov    x8, x10
+pal26.dylib[0x1cb14] <+4012>: b      0x1c7f4                   ; <+3212>
+pal26.dylib[0x1cb18] <+4016>: cmp    w22, w10
+pal26.dylib[0x1cb1c] <+4020>: b.hs   0x1c3b4                   ; <+2124>
+pal26.dylib[0x1cb20] <+4024>: mov    w22, w22
+pal26.dylib[0x1cb24] <+4028>: add    w11, w9, w22
+pal26.dylib[0x1cb28] <+4032>: ldrb   w11, [x20, w11, uxtw]
+pal26.dylib[0x1cb2c] <+4036>: add    w12, w8, w22
+pal26.dylib[0x1cb30] <+4040>: ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1cb34] <+4044>: cmp    w11, w12
+pal26.dylib[0x1cb38] <+4048>: b.ne   0x1cbd0                   ; <+4200>
+pal26.dylib[0x1cb3c] <+4052>: add    x22, x22, #0x1
+pal26.dylib[0x1cb40] <+4056>: cmp    x10, x22
+pal26.dylib[0x1cb44] <+4060>: b.ne   0x1cb24                   ; <+4028>
+pal26.dylib[0x1cb48] <+4064>: mov    w27, #-0x2                ; =-2 
+pal26.dylib[0x1cb4c] <+4068>: mov    x22, x10
+pal26.dylib[0x1cb50] <+4072>: b      0x1c3b8                   ; <+2128>
+pal26.dylib[0x1cb54] <+4076>: cmp    w8, w10
+pal26.dylib[0x1cb58] <+4080>: b.hs   0x1c7d0                   ; <+3176>
+pal26.dylib[0x1cb5c] <+4084>: mov    w8, w8
+pal26.dylib[0x1cb60] <+4088>: add    w12, w9, w8
+pal26.dylib[0x1cb64] <+4092>: ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1cb68] <+4096>: add    w13, w11, w8
+pal26.dylib[0x1cb6c] <+4100>: ldrb   w13, [x20, w13, uxtw]
+pal26.dylib[0x1cb70] <+4104>: cmp    w12, w13
+pal26.dylib[0x1cb74] <+4108>: b.ne   0x1c7d0                   ; <+3176>
+pal26.dylib[0x1cb78] <+4112>: add    x8, x8, #0x1
+pal26.dylib[0x1cb7c] <+4116>: cmp    x10, x8
+pal26.dylib[0x1cb80] <+4120>: b.ne   0x1cb60                   ; <+4088>
+pal26.dylib[0x1cb84] <+4124>: mov    x8, x10
+pal26.dylib[0x1cb88] <+4128>: b      0x1c7d0                   ; <+3176>
+pal26.dylib[0x1cb8c] <+4132>: mov    w27, #-0x1                ; =-1 
+pal26.dylib[0x1cb90] <+4136>: b      0x1cbd4                   ; <+4204>
+pal26.dylib[0x1cb94] <+4140>: cmp    w8, w11
+pal26.dylib[0x1cb98] <+4144>: b.hs   0x1c528                   ; <+2496>
+pal26.dylib[0x1cb9c] <+4148>: mov    w8, w8
+pal26.dylib[0x1cba0] <+4152>: add    w12, w9, w8
+pal26.dylib[0x1cba4] <+4156>: ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1cba8] <+4160>: add    w13, w10, w8
+pal26.dylib[0x1cbac] <+4164>: ldrb   w13, [x20, w13, uxtw]
+pal26.dylib[0x1cbb0] <+4168>: cmp    w12, w13
+pal26.dylib[0x1cbb4] <+4172>: b.ne   0x1cc48                   ; <+4320>
+pal26.dylib[0x1cbb8] <+4176>: add    x8, x8, #0x1
+pal26.dylib[0x1cbbc] <+4180>: cmp    x11, x8
+pal26.dylib[0x1cbc0] <+4184>: b.ne   0x1cba0                   ; <+4152>
+pal26.dylib[0x1cbc4] <+4188>: mov    x8, x11
+pal26.dylib[0x1cbc8] <+4192>: b      0x1c528                   ; <+2496>
+pal26.dylib[0x1cbcc] <+4196>: b      0x1c7f4                   ; <+3212>
+pal26.dylib[0x1cbd0] <+4200>: mov    w27, #-0x2                ; =-2 
+pal26.dylib[0x1cbd4] <+4204>: b      0x1c3b8                   ; <+2128>
+pal26.dylib[0x1cbd8] <+4208>: cmp    w22, w11
+pal26.dylib[0x1cbdc] <+4212>: b.hs   0x1c8cc                   ; <+3428>
+pal26.dylib[0x1cbe0] <+4216>: mov    w22, w22
+pal26.dylib[0x1cbe4] <+4220>: ldrb   w14, [x20, w12, uxtw]
+pal26.dylib[0x1cbe8] <+4224>: ldrb   w15, [x20, w13, uxtw]
+pal26.dylib[0x1cbec] <+4228>: cmp    w14, w15
+pal26.dylib[0x1cbf0] <+4232>: b.ne   0x1cc84                   ; <+4380>
+pal26.dylib[0x1cbf4] <+4236>: add    x22, x22, #0x1
+pal26.dylib[0x1cbf8] <+4240>: add    w13, w13, #0x1
+pal26.dylib[0x1cbfc] <+4244>: add    w12, w12, #0x1
+pal26.dylib[0x1cc00] <+4248>: cmp    x11, x22
+pal26.dylib[0x1cc04] <+4252>: b.ne   0x1cbe4                   ; <+4220>
+pal26.dylib[0x1cc08] <+4256>: mov    x22, x11
+pal26.dylib[0x1cc0c] <+4260>: b      0x1c8cc                   ; <+3428>
+pal26.dylib[0x1cc10] <+4264>: cmp    w22, w13
+pal26.dylib[0x1cc14] <+4268>: b.hs   0x1ca30                   ; <+3784>
+pal26.dylib[0x1cc18] <+4272>: mov    w22, w22
+pal26.dylib[0x1cc1c] <+4276>: ldrb   w15, [x20, w14, uxtw]
+pal26.dylib[0x1cc20] <+4280>: add    w16, w12, w22
+pal26.dylib[0x1cc24] <+4284>: ldrb   w16, [x20, w16, uxtw]
+pal26.dylib[0x1cc28] <+4288>: cmp    w15, w16
+pal26.dylib[0x1cc2c] <+4292>: b.ne   0x1ccc4                   ; <+4444>
+pal26.dylib[0x1cc30] <+4296>: add    x22, x22, #0x1
+pal26.dylib[0x1cc34] <+4300>: add    w14, w14, #0x1
+pal26.dylib[0x1cc38] <+4304>: cmp    x13, x22
+pal26.dylib[0x1cc3c] <+4308>: b.ne   0x1cc1c                   ; <+4276>
+pal26.dylib[0x1cc40] <+4312>: mov    x22, x13
+pal26.dylib[0x1cc44] <+4316>: b      0x1ca30                   ; <+3784>
+pal26.dylib[0x1cc48] <+4320>: b      0x1c528                   ; <+2496>
+pal26.dylib[0x1cc4c] <+4324>: cmp    w22, w11
+pal26.dylib[0x1cc50] <+4328>: b.hs   0x1c970                   ; <+3592>
+pal26.dylib[0x1cc54] <+4332>: mov    w22, w22
+pal26.dylib[0x1cc58] <+4336>: ldrb   w13, [x20, w12, uxtw]
+pal26.dylib[0x1cc5c] <+4340>: ldrb   w14, [x20, w10, uxtw]
+pal26.dylib[0x1cc60] <+4344>: cmp    w13, w14
+pal26.dylib[0x1cc64] <+4348>: b.ne   0x1ccc8                   ; <+4448>
+pal26.dylib[0x1cc68] <+4352>: add    x22, x22, #0x1
+pal26.dylib[0x1cc6c] <+4356>: add    w10, w10, #0x1
+pal26.dylib[0x1cc70] <+4360>: add    w12, w12, #0x1
+pal26.dylib[0x1cc74] <+4364>: cmp    x11, x22
+pal26.dylib[0x1cc78] <+4368>: b.ne   0x1cc58                   ; <+4336>
+pal26.dylib[0x1cc7c] <+4372>: mov    x22, x11
+pal26.dylib[0x1cc80] <+4376>: b      0x1c970                   ; <+3592>
+pal26.dylib[0x1cc84] <+4380>: b      0x1c8cc                   ; <+3428>
+pal26.dylib[0x1cc88] <+4384>: mov    x2, x24
+pal26.dylib[0x1cc8c] <+4388>: mov    x28, x6
+pal26.dylib[0x1cc90] <+4392>: bl     0x5b0d4                   ; symbol stub for: memcpy
+pal26.dylib[0x1cc94] <+4396>: mov    x30, #0xb1000000          ; =2969567232 
+pal26.dylib[0x1cc98] <+4400>: movk   x30, #0x4c1d, lsl #32
+pal26.dylib[0x1cc9c] <+4404>: movk   x30, #0x97cb, lsl #48
+pal26.dylib[0x1cca0] <+4408>: mov    x7, #0xb100               ; =45312 
+pal26.dylib[0x1cca4] <+4412>: movk   x7, #0x4c1d, lsl #16
+pal26.dylib[0x1cca8] <+4416>: movk   x7, #0x97cb, lsl #32
+pal26.dylib[0x1ccac] <+4420>: movk   x7, #0x995d, lsl #48
+pal26.dylib[0x1ccb0] <+4424>: mov    x6, x28
+pal26.dylib[0x1ccb4] <+4428>: ldp    x4, x5, [sp, #0x18]
+pal26.dylib[0x1ccb8] <+4432>: ldr    x2, [sp, #0x10]
+pal26.dylib[0x1ccbc] <+4436>: ldr    x3, [sp, #0x30]
+pal26.dylib[0x1ccc0] <+4440>: b      0x1c580                   ; <+2584>
+pal26.dylib[0x1ccc4] <+4444>: b      0x1ca30                   ; <+3784>
+pal26.dylib[0x1ccc8] <+4448>: b      0x1c970                   ; <+3592>
+pal26.dylib[0x1cccc] <+4452>: mov    x26, x19
+pal26.dylib[0x1ccd0] <+4456>: b      0x1d900                   ; <+7576>
+pal26.dylib[0x1ccd4] <+4460>: sub    w10, w3, w27
+pal26.dylib[0x1ccd8] <+4464>: add    w11, w28, #0x5
+pal26.dylib[0x1ccdc] <+4468>: sub    w12, w11, w12
+pal26.dylib[0x1cce0] <+4472>: mov    w21, #0x3                 ; =3 
+pal26.dylib[0x1cce4] <+4476>: add    w14, w21, #0x8
+pal26.dylib[0x1cce8] <+4480>: cmp    w14, w10
+pal26.dylib[0x1ccec] <+4484>: b.hi   0x1cf28                   ; <+5056>
+pal26.dylib[0x1ccf0] <+4488>: add    x16, x20, w21, uxtw
+pal26.dylib[0x1ccf4] <+4492>: ldr    x15, [x16, w27, uxtw]
+pal26.dylib[0x1ccf8] <+4496>: ldr    x16, [x16, w13, uxtw]
+pal26.dylib[0x1ccfc] <+4500>: add    w12, w12, #0x8
+pal26.dylib[0x1cd00] <+4504>: add    w11, w11, #0x8
+pal26.dylib[0x1cd04] <+4508>: mov    x21, x14
+pal26.dylib[0x1cd08] <+4512>: cmp    x15, x16
+pal26.dylib[0x1cd0c] <+4516>: b.eq   0x1cce4                   ; <+4476>
+pal26.dylib[0x1cd10] <+4520>: eor    x10, x16, x15
+pal26.dylib[0x1cd14] <+4524>: rbit   x10, x10
+pal26.dylib[0x1cd18] <+4528>: clz    x10, x10
+pal26.dylib[0x1cd1c] <+4532>: add    w10, w14, w10, lsr #3
+pal26.dylib[0x1cd20] <+4536>: sub    w21, w10, #0x8
+pal26.dylib[0x1cd24] <+4540>: cbz    w21, 0x1d8c8              ; <+7520>
+pal26.dylib[0x1cd28] <+4544>: sub    w10, w8, w21
+pal26.dylib[0x1cd2c] <+4548>: lsl    w10, w10, #2
+pal26.dylib[0x1cd30] <+4552>: add    w10, w10, #0x8
+pal26.dylib[0x1cd34] <+4556>: cmp    w10, w9
+pal26.dylib[0x1cd38] <+4560>: b.ge   0x1d8c8                   ; <+7520>
+pal26.dylib[0x1cd3c] <+4564>: mov    w19, #0x0                 ; =0 
+pal26.dylib[0x1cd40] <+4568>: b      0x1d144                   ; <+5596>
+pal26.dylib[0x1cd44] <+4572>: cmp    w21, w10
+pal26.dylib[0x1cd48] <+4576>: b.hs   0x1cdb4                   ; <+4684>
+pal26.dylib[0x1cd4c] <+4580>: mov    w21, w21
+pal26.dylib[0x1cd50] <+4584>: add    w11, w9, w21
+pal26.dylib[0x1cd54] <+4588>: ldrb   w11, [x20, w11, uxtw]
+pal26.dylib[0x1cd58] <+4592>: add    w12, w8, w21
+pal26.dylib[0x1cd5c] <+4596>: ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1cd60] <+4600>: cmp    w11, w12
+pal26.dylib[0x1cd64] <+4604>: b.ne   0x1cdb4                   ; <+4684>
+pal26.dylib[0x1cd68] <+4608>: add    x21, x21, #0x1
+pal26.dylib[0x1cd6c] <+4612>: cmp    x10, x21
+pal26.dylib[0x1cd70] <+4616>: b.ne   0x1cd50                   ; <+4584>
+pal26.dylib[0x1cd74] <+4620>: mov    w19, #0x0                 ; =0 
+pal26.dylib[0x1cd78] <+4624>: b      0x1ce28                   ; <+4800>
+pal26.dylib[0x1cd7c] <+4628>: cmp    w21, w10
+pal26.dylib[0x1cd80] <+4632>: b.hs   0x1d094                   ; <+5420>
+pal26.dylib[0x1cd84] <+4636>: mov    w21, w21
+pal26.dylib[0x1cd88] <+4640>: add    w11, w9, w21
+pal26.dylib[0x1cd8c] <+4644>: ldrb   w11, [x20, w11, uxtw]
+pal26.dylib[0x1cd90] <+4648>: add    w12, w8, w21
+pal26.dylib[0x1cd94] <+4652>: ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1cd98] <+4656>: cmp    w11, w12
+pal26.dylib[0x1cd9c] <+4660>: b.ne   0x1ce68                   ; <+4864>
+pal26.dylib[0x1cda0] <+4664>: add    x21, x21, #0x1
+pal26.dylib[0x1cda4] <+4668>: cmp    x10, x21
+pal26.dylib[0x1cda8] <+4672>: b.ne   0x1cd88                   ; <+4640>
+pal26.dylib[0x1cdac] <+4676>: mov    w19, #-0x1                ; =-1 
+pal26.dylib[0x1cdb0] <+4680>: b      0x1ce28                   ; <+4800>
+pal26.dylib[0x1cdb4] <+4684>: mov    w19, #0x0                 ; =0 
+pal26.dylib[0x1cdb8] <+4688>: b      0x1d13c                   ; <+5588>
+pal26.dylib[0x1cdbc] <+4692>: cmp    w8, w11
+pal26.dylib[0x1cdc0] <+4696>: b.hs   0x1d574                   ; <+6668>
+pal26.dylib[0x1cdc4] <+4700>: mov    w8, w8
+pal26.dylib[0x1cdc8] <+4704>: add    w12, w9, w8
+pal26.dylib[0x1cdcc] <+4708>: ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1cdd0] <+4712>: add    w14, w13, w8
+pal26.dylib[0x1cdd4] <+4716>: ldrb   w14, [x20, w14, uxtw]
+pal26.dylib[0x1cdd8] <+4720>: cmp    w12, w14
+pal26.dylib[0x1cddc] <+4724>: b.ne   0x1cea8                   ; <+4928>
+pal26.dylib[0x1cde0] <+4728>: add    x8, x8, #0x1
+pal26.dylib[0x1cde4] <+4732>: cmp    x11, x8
+pal26.dylib[0x1cde8] <+4736>: b.ne   0x1cdc8                   ; <+4704>
+pal26.dylib[0x1cdec] <+4740>: mov    x8, x11
+pal26.dylib[0x1cdf0] <+4744>: b      0x1d574                   ; <+6668>
+pal26.dylib[0x1cdf4] <+4748>: cmp    w21, w10
+pal26.dylib[0x1cdf8] <+4752>: b.hs   0x1d138                   ; <+5584>
+pal26.dylib[0x1cdfc] <+4756>: mov    w21, w21
+pal26.dylib[0x1ce00] <+4760>: add    w11, w9, w21
+pal26.dylib[0x1ce04] <+4764>: ldrb   w11, [x20, w11, uxtw]
+pal26.dylib[0x1ce08] <+4768>: add    w12, w8, w21
+pal26.dylib[0x1ce0c] <+4772>: ldrb   w12, [x20, w12, uxtw]
+pal26.dylib[0x1ce10] <+4776>: cmp    w11, w12
+pal26.dylib[0x1ce14] <+4780>: b.ne   0x1ceac                   ; <+4932>
+pal26.dylib[0x1ce18] <+4784>: add    x21, x21, #0x1
+pal26.dylib[0x1ce1c] <+4788>: cmp    x10, x21
+pal26.dylib[0x1ce20] <+4792>: b.ne   0x1ce00                   ; <+4760>
+pal26.dylib[0x1ce24] <+4796>: mov    w19, #-0x2                ; =-2 
+pal26.dylib[0x1ce28] <+4800>: mov    x21, x10
+pal26.dylib[0x1ce2c] <+4804>: b      0x1d13c                   ; <+5588>
+pal26.dylib[0x1ce30] <+4808>: cmp    w8, w11
+pal26.dylib[0x1ce34] <+4812>: b.hs   0x1d550                   ; <+6632>
+pal26.dylib[0x1ce38] <+4816>: mov    w8, w8
+pal26.dylib[0x1ce3c] <+4820>: add    w13, w9, w8
+pal26.dylib[0x1ce40] <+4824>: ldrb   w13, [x20, w13, uxtw]
+pal26.dylib[0x1ce44] <+4828>: add    w14, w12, w8
+pal26.dylib[0x1ce48] <+4832>: ldrb   w14, [x20, w14, uxtw]
+pal26.dylib[0x1ce4c] <+4836>: cmp    w13, w14
+pal26.dylib[0x1ce50] <+4840>: b.ne   0x1d550                   ; <+6632>
+pal26.dylib[0x1ce54] <+4844>: add    x8, x8, #0x1
+pal26.dylib[0x1ce58] <+4848>: cmp    x11, x8
+pal26.dylib[0x1ce5c] <+4852>: b.ne   0x1ce3c                   ; <+4820>
+pal26.dylib[0x1ce60] <+4856>: mov    x8, x11
+pal26.dylib[0x1ce64] <+4860>: b      0x1d550                   ; <+6632>
+pal26.dylib[0x1ce68] <+4864>: mov    w19, #-0x1                ; =-1 
+pal26.dylib[0x1ce6c] <+4868>: b      0x1ceb0                   ; <+4936>
+pal26.dylib[0x1ce70] <+4872>: cmp    w8, w12
+pal26.dylib[0x1ce74] <+4876>: b.hs   0x1d2a8                   ; <+5952>
+pal26.dylib[0x1ce78] <+4880>: mov    w8, w8
+pal26.dylib[0x1ce7c] <+4884>: add    w13, w9, w8
+pal26.dylib[0x1ce80] <+4888>: ldrb   w13, [x20, w13, uxtw]
+pal26.dylib[0x1ce84] <+4892>: add    w14, w11, w8
+pal26.dylib[0x1ce88] <+4896>: ldrb   w14, [x20, w14, uxtw]
+pal26.dylib[0x1ce8c] <+4900>: cmp    w13, w14
+pal26.dylib[0x1ce90] <+4904>: b.ne   0x1cf24                   ; <+5052>
+pal26.dylib[0x1ce94] <+4908>: add    x8, x8, #0x1
+pal26.dylib[0x1ce98] <+4912>: cmp    x12, x8
+pal26.dylib[0x1ce9c] <+4916>: b.ne   0x1ce7c                   ; <+4884>
+pal26.dylib[0x1cea0] <+4920>: mov    x8, x12
+pal26.dylib[0x1cea4] <+4924>: b      0x1d2a8                   ; <+5952>
+pal26.dylib[0x1cea8] <+4928>: b      0x1d574                   ; <+6668>
+pal26.dylib[0x1ceac] <+4932>: mov    w19, #-0x2                ; =-2 
+pal26.dylib[0x1ceb0] <+4936>: b      0x1d13c                   ; <+5588>
+pal26.dylib[0x1ceb4] <+4940>: cmp    w21, w11
+pal26.dylib[0x1ceb8] <+4944>: b.hs   0x1d650                   ; <+6888>
+pal26.dylib[0x1cebc] <+4948>: mov    w21, w21
+pal26.dylib[0x1cec0] <+4952>: ldrb   w14, [x20, w12, uxtw]
+pal26.dylib[0x1cec4] <+4956>: ldrb   w15, [x20, w13, uxtw]
+pal26.dylib[0x1cec8] <+4960>: cmp    w14, w15
+pal26.dylib[0x1cecc] <+4964>: b.ne   0x1cf98                   ; <+5168>
+pal26.dylib[0x1ced0] <+4968>: add    x21, x21, #0x1
+pal26.dylib[0x1ced4] <+4972>: add    w13, w13, #0x1
+pal26.dylib[0x1ced8] <+4976>: add    w12, w12, #0x1
+pal26.dylib[0x1cedc] <+4980>: cmp    x11, x21
+pal26.dylib[0x1cee0] <+4984>: b.ne   0x1cec0                   ; <+4952>
+pal26.dylib[0x1cee4] <+4988>: mov    x21, x11
+pal26.dylib[0x1cee8] <+4992>: b      0x1d650                   ; <+6888>
+pal26.dylib[0x1ceec] <+4996>: cmp    w21, w11
+pal26.dylib[0x1cef0] <+5000>: b.hs   0x1d870                   ; <+7432>
+pal26.dylib[0x1cef4] <+5004>: mov    w21, w21
+pal26.dylib[0x1cef8] <+5008>: ldrb   w14, [x20, w12, uxtw]
+pal26.dylib[0x1cefc] <+5012>: add    w15, w13, w21
+pal26.dylib[0x1cf00] <+5016>: ldrb   w15, [x20, w15, uxtw]
+pal26.dylib[0x1cf04] <+5020>: cmp    w14, w15
+pal26.dylib[0x1cf08] <+5024>: b.ne   0x1d010                   ; <+5288>
+pal26.dylib[0x1cf0c] <+5028>: add    x21, x21, #0x1
+pal26.dylib[0x1cf10] <+5032>: add    w12, w12, #0x1
+pal26.dylib[0x1cf14] <+5036>: cmp    x11, x21
+pal26.dylib[0x1cf18] <+5040>: b.ne   0x1cef8                   ; <+5008>
+pal26.dylib[0x1cf1c] <+5044>: mov    x21, x11
+pal26.dylib[0x1cf20] <+5048>: b      0x1d870                   ; <+7432>
+pal26.dylib[0x1cf24] <+5052>: b      0x1d2a8                   ; <+5952>
+pal26.dylib[0x1cf28] <+5056>: cmp    w21, w10
+pal26.dylib[0x1cf2c] <+5060>: b.hs   0x1cd24                   ; <+4540>
+pal26.dylib[0x1cf30] <+5064>: mov    w21, w21
+pal26.dylib[0x1cf34] <+5068>: ldrb   w13, [x20, w11, uxtw]
+pal26.dylib[0x1cf38] <+5072>: ldrb   w14, [x20, w12, uxtw]
+pal26.dylib[0x1cf3c] <+5076>: cmp    w13, w14
+pal26.dylib[0x1cf40] <+5080>: b.ne   0x1d014                   ; <+5292>
+pal26.dylib[0x1cf44] <+5084>: add    x21, x21, #0x1
+pal26.dylib[0x1cf48] <+5088>: add    w12, w12, #0x1
+pal26.dylib[0x1cf4c] <+5092>: add    w11, w11, #0x1
+pal26.dylib[0x1cf50] <+5096>: cmp    x10, x21
+pal26.dylib[0x1cf54] <+5100>: b.ne   0x1cf34                   ; <+5068>
+pal26.dylib[0x1cf58] <+5104>: mov    x21, x10
+pal26.dylib[0x1cf5c] <+5108>: b      0x1cd24                   ; <+4540>
+pal26.dylib[0x1cf60] <+5112>: cmp    w21, w10
+pal26.dylib[0x1cf64] <+5116>: b.hs   0x1d84c                   ; <+7396>
+pal26.dylib[0x1cf68] <+5120>: mov    w21, w21
+pal26.dylib[0x1cf6c] <+5124>: ldrb   w13, [x20, w11, uxtw]
+pal26.dylib[0x1cf70] <+5128>: add    w14, w12, w21
+pal26.dylib[0x1cf74] <+5132>: ldrb   w14, [x20, w14, uxtw]
+pal26.dylib[0x1cf78] <+5136>: cmp    w13, w14
+pal26.dylib[0x1cf7c] <+5140>: b.ne   0x1d018                   ; <+5296>
+pal26.dylib[0x1cf80] <+5144>: add    x21, x21, #0x1
+pal26.dylib[0x1cf84] <+5148>: add    w11, w11, #0x1
+pal26.dylib[0x1cf88] <+5152>: cmp    x10, x21
+pal26.dylib[0x1cf8c] <+5156>: b.ne   0x1cf6c                   ; <+5124>
+pal26.dylib[0x1cf90] <+5160>: mov    x21, x10
+pal26.dylib[0x1cf94] <+5164>: b      0x1d84c                   ; <+7396>
+pal26.dylib[0x1cf98] <+5168>: b      0x1d650                   ; <+6888>
+pal26.dylib[0x1cf9c] <+5172>: cmp    w21, w10
+pal26.dylib[0x1cfa0] <+5176>: b.hs   0x1d76c                   ; <+7172>
+pal26.dylib[0x1cfa4] <+5180>: mov    w21, w21
+pal26.dylib[0x1cfa8] <+5184>: ldrb   w13, [x20, w12, uxtw]
+pal26.dylib[0x1cfac] <+5188>: add    w14, w11, w21
+pal26.dylib[0x1cfb0] <+5192>: ldrb   w14, [x20, w14, uxtw]
+pal26.dylib[0x1cfb4] <+5196>: cmp    w13, w14
+pal26.dylib[0x1cfb8] <+5200>: b.ne   0x1d01c                   ; <+5300>
+pal26.dylib[0x1cfbc] <+5204>: add    x21, x21, #0x1
+pal26.dylib[0x1cfc0] <+5208>: add    w12, w12, #0x1
+pal26.dylib[0x1cfc4] <+5212>: cmp    x10, x21
+pal26.dylib[0x1cfc8] <+5216>: b.ne   0x1cfa8                   ; <+5184>
+pal26.dylib[0x1cfcc] <+5220>: mov    x21, x10
+pal26.dylib[0x1cfd0] <+5224>: b      0x1d76c                   ; <+7172>
+pal26.dylib[0x1cfd4] <+5228>: mov    x2, x24
+pal26.dylib[0x1cfd8] <+5232>: mov    x28, x6
+pal26.dylib[0x1cfdc] <+5236>: bl     0x5b0d4                   ; symbol stub for: memcpy
+pal26.dylib[0x1cfe0] <+5240>: mov    x30, #0xb1000000          ; =2969567232 
+pal26.dylib[0x1cfe4] <+5244>: movk   x30, #0x4c1d, lsl #32
+pal26.dylib[0x1cfe8] <+5248>: movk   x30, #0x97cb, lsl #48
+pal26.dylib[0x1cfec] <+5252>: mov    x7, #0xb100               ; =45312 
+pal26.dylib[0x1cff0] <+5256>: movk   x7, #0x4c1d, lsl #16
+pal26.dylib[0x1cff4] <+5260>: movk   x7, #0x97cb, lsl #32
+pal26.dylib[0x1cff8] <+5264>: movk   x7, #0x995d, lsl #48
+pal26.dylib[0x1cffc] <+5268>: mov    x6, x28
+pal26.dylib[0x1d000] <+5272>: ldp    x4, x5, [sp, #0x18]
+pal26.dylib[0x1d004] <+5276>: ldr    x2, [sp, #0x10]
+pal26.dylib[0x1d008] <+5280>: ldr    x3, [sp, #0x30]
+pal26.dylib[0x1d00c] <+5284>: b      0x1d300                   ; <+6040>
+pal26.dylib[0x1d010] <+5288>: b      0x1d870                   ; <+7432>
+pal26.dylib[0x1d014] <+5292>: b      0x1cd24                   ; <+4540>
+pal26.dylib[0x1d018] <+5296>: b      0x1d84c                   ; <+7396>
+pal26.dylib[0x1d01c] <+5300>: b      0x1d76c                   ; <+7172>
+pal26.dylib[0x1d020] <+5304>: ldr    w8, [sp, #0xc8]
+pal26.dylib[0x1d024] <+5308>: sub    w8, w28, w8
+pal26.dylib[0x1d028] <+5312>: mov    w9, w28
+pal26.dylib[0x1d02c] <+5316>: ldr    w10, [x20, w28, uxtw]
+pal26.dylib[0x1d030] <+5320>: ldr    w11, [x20, w8, uxtw]
+pal26.dylib[0x1d034] <+5324>: eor    w11, w11, w10
+pal26.dylib[0x1d038] <+5328>: tst    w11, #0xffff
+pal26.dylib[0x1d03c] <+5332>: b.eq   0x1d09c                   ; <+5428>
+pal26.dylib[0x1d040] <+5336>: ldr    w8, [sp, #0xcc]
+pal26.dylib[0x1d044] <+5340>: sub    w8, w28, w8
+pal26.dylib[0x1d048] <+5344>: ldr    w11, [x20, w8, uxtw]
+pal26.dylib[0x1d04c] <+5348>: cmp    w10, w11
+pal26.dylib[0x1d050] <+5352>: b.ne   0x1d0e4                   ; <+5500>
+pal26.dylib[0x1d054] <+5356>: sub    w10, w3, w28
+pal26.dylib[0x1d058] <+5360>: mov    w21, #0x4                 ; =4 
+pal26.dylib[0x1d05c] <+5364>: add    w11, w21, #0x8
+pal26.dylib[0x1d060] <+5368>: cmp    w11, w10
+pal26.dylib[0x1d064] <+5372>: b.hi   0x1cd7c                   ; <+4628>
+pal26.dylib[0x1d068] <+5376>: add    x13, x20, w21, uxtw
+pal26.dylib[0x1d06c] <+5380>: ldr    x12, [x13, x9]
+pal26.dylib[0x1d070] <+5384>: ldr    x13, [x13, x8]
+pal26.dylib[0x1d074] <+5388>: mov    x21, x11
+pal26.dylib[0x1d078] <+5392>: cmp    x12, x13
+pal26.dylib[0x1d07c] <+5396>: b.eq   0x1d05c                   ; <+5364>
+pal26.dylib[0x1d080] <+5400>: eor    x8, x13, x12
+pal26.dylib[0x1d084] <+5404>: rbit   x8, x8
+pal26.dylib[0x1d088] <+5408>: clz    x8, x8
+pal26.dylib[0x1d08c] <+5412>: add    w8, w11, w8, lsr #3
+pal26.dylib[0x1d090] <+5416>: sub    w21, w8, #0x8
+pal26.dylib[0x1d094] <+5420>: mov    w19, #-0x1                ; =-1 
+pal26.dylib[0x1d098] <+5424>: b      0x1d13c                   ; <+5588>
+pal26.dylib[0x1d09c] <+5428>: sub    w10, w3, w28
+pal26.dylib[0x1d0a0] <+5432>: mov    w21, #0x2                 ; =2 
+pal26.dylib[0x1d0a4] <+5436>: add    w11, w21, #0x8
+pal26.dylib[0x1d0a8] <+5440>: cmp    w11, w10
+pal26.dylib[0x1d0ac] <+5444>: b.hi   0x1cd44                   ; <+4572>
+pal26.dylib[0x1d0b0] <+5448>: add    x13, x20, w21, uxtw
+pal26.dylib[0x1d0b4] <+5452>: ldr    x12, [x13, x9]
+pal26.dylib[0x1d0b8] <+5456>: ldr    x13, [x13, x8]
+pal26.dylib[0x1d0bc] <+5460>: mov    x21, x11
+pal26.dylib[0x1d0c0] <+5464>: cmp    x12, x13
+pal26.dylib[0x1d0c4] <+5468>: b.eq   0x1d0a4                   ; <+5436>
+pal26.dylib[0x1d0c8] <+5472>: mov    w19, #0x0                 ; =0 
+pal26.dylib[0x1d0cc] <+5476>: eor    x8, x13, x12
+pal26.dylib[0x1d0d0] <+5480>: rbit   x8, x8
+pal26.dylib[0x1d0d4] <+5484>: clz    x8, x8
+pal26.dylib[0x1d0d8] <+5488>: add    w8, w11, w8, lsr #3
+pal26.dylib[0x1d0dc] <+5492>: sub    w21, w8, #0x8
+pal26.dylib[0x1d0e0] <+5496>: b      0x1d13c                   ; <+5588>
+pal26.dylib[0x1d0e4] <+5500>: ldr    w8, [sp, #0xd0]
+pal26.dylib[0x1d0e8] <+5504>: sub    w8, w28, w8
+pal26.dylib[0x1d0ec] <+5508>: ldr    w11, [x20, w8, uxtw]
+pal26.dylib[0x1d0f0] <+5512>: cmp    w10, w11
+pal26.dylib[0x1d0f4] <+5516>: b.ne   0x1d1b4                   ; <+5708>
+pal26.dylib[0x1d0f8] <+5520>: sub    w10, w3, w28
+pal26.dylib[0x1d0fc] <+5524>: mov    w21, #0x4                 ; =4 
+pal26.dylib[0x1d100] <+5528>: add    w11, w21, #0x8
+pal26.dylib[0x1d104] <+5532>: cmp    w11, w10
+pal26.dylib[0x1d108] <+5536>: b.hi   0x1cdf4                   ; <+4748>
+pal26.dylib[0x1d10c] <+5540>: add    x13, x20, w21, uxtw
+pal26.dylib[0x1d110] <+5544>: ldr    x12, [x13, x9]
+pal26.dylib[0x1d114] <+5548>: ldr    x13, [x13, x8]
+pal26.dylib[0x1d118] <+5552>: mov    x21, x11
+pal26.dylib[0x1d11c] <+5556>: cmp    x12, x13
+pal26.dylib[0x1d120] <+5560>: b.eq   0x1d100                   ; <+5528>
+pal26.dylib[0x1d124] <+5564>: eor    x8, x13, x12
+pal26.dylib[0x1d128] <+5568>: rbit   x8, x8
+pal26.dylib[0x1d12c] <+5572>: clz    x8, x8
+pal26.dylib[0x1d130] <+5576>: add    w8, w11, w8, lsr #3
+pal26.dylib[0x1d134] <+5580>: sub    w21, w8, #0x8
+pal26.dylib[0x1d138] <+5584>: mov    w19, #-0x2                ; =-2 
+pal26.dylib[0x1d13c] <+5588>: cbz    w21, 0x1d1b4              ; <+5708>
+pal26.dylib[0x1d140] <+5592>: mov    x27, x28
+pal26.dylib[0x1d144] <+5596>: cmp    w19, #0x0
+pal26.dylib[0x1d148] <+5600>: mov    w8, #0x4                  ; =4 
+pal26.dylib[0x1d14c] <+5604>: csneg  w22, w8, w19, gt
+pal26.dylib[0x1d150] <+5608>: str    w19, [sp, #0xd8]
+pal26.dylib[0x1d154] <+5612>: add    w8, w22, #0x4
+pal26.dylib[0x1d158] <+5616>: ldr    w8, [x6, w8, uxtw #2]
+pal26.dylib[0x1d15c] <+5620>: add    x9, x6, w22, uxtw #2
+pal26.dylib[0x1d160] <+5624>: ldr    q0, [x9]
+pal26.dylib[0x1d164] <+5628>: stur   q0, [x9, #0x4]
+pal26.dylib[0x1d168] <+5632>: str    w8, [sp, #0xc8]
+pal26.dylib[0x1d16c] <+5636>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1d170] <+5640>: subs   w24, w27, w8
+pal26.dylib[0x1d174] <+5644>: b.eq   0x1d320                   ; <+6072>
+pal26.dylib[0x1d178] <+5648>: cmp    w24, #0x1
+pal26.dylib[0x1d17c] <+5652>: b.ne   0x1d2c8                   ; <+5984>
+pal26.dylib[0x1d180] <+5656>: add    w9, w8, #0x1
+pal26.dylib[0x1d184] <+5660>: str    w9, [sp, #0x110]
+pal26.dylib[0x1d188] <+5664>: ldr    x9, [sp, #0x38]
+pal26.dylib[0x1d18c] <+5668>: ldr    x10, [sp, #0x70]
+pal26.dylib[0x1d190] <+5672>: ldrb   w8, [x9, x8]
+pal26.dylib[0x1d194] <+5676>: ldr    w9, [sp, #0x78]
+pal26.dylib[0x1d198] <+5680>: add    w11, w9, #0x1
+pal26.dylib[0x1d19c] <+5684>: str    w11, [sp, #0x78]
+pal26.dylib[0x1d1a0] <+5688>: strb   w8, [x10, x9]
+pal26.dylib[0x1d1a4] <+5692>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1d1a8] <+5696>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1d1ac] <+5700>: sub    w9, w9, #0x1
+pal26.dylib[0x1d1b0] <+5704>: b      0x1d31c                   ; <+6068>
+pal26.dylib[0x1d1b4] <+5708>: ldr    x8, [x20, x9]
+pal26.dylib[0x1d1b8] <+5712>: mul    x10, x8, x7
+pal26.dylib[0x1d1bc] <+5716>: lsr    x14, x10, x25
+pal26.dylib[0x1d1c0] <+5720>: mul    x10, x8, x30
+pal26.dylib[0x1d1c4] <+5724>: lsr    x15, x10, x25
+pal26.dylib[0x1d1c8] <+5728>: mul    w10, w8, w24
+pal26.dylib[0x1d1cc] <+5732>: lsr    w16, w10, #20
+pal26.dylib[0x1d1d0] <+5736>: ldr    w13, [x5, x14, lsl #2]
+pal26.dylib[0x1d1d4] <+5740>: ldr    w12, [x5, x15, lsl #2]
+pal26.dylib[0x1d1d8] <+5744>: ldr    w11, [x4, w16, uxtw #2]
+pal26.dylib[0x1d1dc] <+5748>: add    w10, w26, #0x1
+pal26.dylib[0x1d1e0] <+5752>: cmp    w10, w28
+pal26.dylib[0x1d1e4] <+5756>: b.hs   0x1d22c                   ; <+5828>
+pal26.dylib[0x1d1e8] <+5760>: mvn    w17, w26
+pal26.dylib[0x1d1ec] <+5764>: add    w17, w17, w28
+pal26.dylib[0x1d1f0] <+5768>: ldr    w0, [x20, x10]
+pal26.dylib[0x1d1f4] <+5772>: mul    w0, w0, w24
+pal26.dylib[0x1d1f8] <+5776>: lsr    w0, w0, #20
+pal26.dylib[0x1d1fc] <+5780>: str    w10, [x2, w0, uxtw #2]
+pal26.dylib[0x1d200] <+5784>: ldr    x0, [x20, x10]
+pal26.dylib[0x1d204] <+5788>: mul    x1, x0, x30
+pal26.dylib[0x1d208] <+5792>: lsr    x1, x1, x25
+pal26.dylib[0x1d20c] <+5796>: str    w10, [x23, x1, lsl #2]
+pal26.dylib[0x1d210] <+5800>: mul    x0, x0, x7
+pal26.dylib[0x1d214] <+5804>: lsr    x0, x0, x25
+pal26.dylib[0x1d218] <+5808>: str    w10, [x23, x0, lsl #2]
+pal26.dylib[0x1d21c] <+5812>: add    x10, x10, #0x1
+pal26.dylib[0x1d220] <+5816>: subs   w17, w17, #0x1
+pal26.dylib[0x1d224] <+5820>: b.ne   0x1d1f0                   ; <+5768>
+pal26.dylib[0x1d228] <+5824>: mov    x10, x28
+pal26.dylib[0x1d22c] <+5828>: ldr    x1, [x20, x13]
+pal26.dylib[0x1d230] <+5832>: ldr    x0, [x20, x12]
+pal26.dylib[0x1d234] <+5836>: ldr    x17, [x20, x11]
+pal26.dylib[0x1d238] <+5840>: str    w28, [x4, w16, uxtw #2]
+pal26.dylib[0x1d23c] <+5844>: str    w28, [x5, x15, lsl #2]
+pal26.dylib[0x1d240] <+5848>: str    w28, [x5, x14, lsl #2]
+pal26.dylib[0x1d244] <+5852>: eor    x14, x1, x8
+pal26.dylib[0x1d248] <+5856>: tst    x14, #0xffffffffffffff
+pal26.dylib[0x1d24c] <+5860>: b.eq   0x1d4c8                   ; <+6496>
+pal26.dylib[0x1d250] <+5864>: eor    x13, x0, x8
+pal26.dylib[0x1d254] <+5868>: tst    x13, #0xffffffffff
+pal26.dylib[0x1d258] <+5872>: b.eq   0x1d510                   ; <+6568>
+pal26.dylib[0x1d25c] <+5876>: eor    w8, w17, w8
+pal26.dylib[0x1d260] <+5880>: tst    x8, #0xffffff
+pal26.dylib[0x1d264] <+5884>: b.ne   0x1d8dc                   ; <+7540>
+pal26.dylib[0x1d268] <+5888>: sub    w12, w3, w28
+pal26.dylib[0x1d26c] <+5892>: mov    w8, #0x3                  ; =3 
+pal26.dylib[0x1d270] <+5896>: add    w13, w8, #0x8
+pal26.dylib[0x1d274] <+5900>: cmp    w13, w12
+pal26.dylib[0x1d278] <+5904>: b.hi   0x1ce70                   ; <+4872>
+pal26.dylib[0x1d27c] <+5908>: add    x8, x20, w8, uxtw
+pal26.dylib[0x1d280] <+5912>: ldr    x14, [x8, x9]
+pal26.dylib[0x1d284] <+5916>: ldr    x15, [x8, x11]
+pal26.dylib[0x1d288] <+5920>: mov    x8, x13
+pal26.dylib[0x1d28c] <+5924>: cmp    x14, x15
+pal26.dylib[0x1d290] <+5928>: b.eq   0x1d270                   ; <+5896>
+pal26.dylib[0x1d294] <+5932>: eor    x8, x15, x14
+pal26.dylib[0x1d298] <+5936>: rbit   x8, x8
+pal26.dylib[0x1d29c] <+5940>: clz    x8, x8
+pal26.dylib[0x1d2a0] <+5944>: add    w8, w13, w8, lsr #3
+pal26.dylib[0x1d2a4] <+5948>: sub    w8, w8, #0x8
+pal26.dylib[0x1d2a8] <+5952>: cmp    w8, #0x6
+pal26.dylib[0x1d2ac] <+5956>: mov    w9, #0x6                  ; =6 
+pal26.dylib[0x1d2b0] <+5960>: csel   w9, w8, w9, lo
+pal26.dylib[0x1d2b4] <+5964>: adrp   x12, 94
+pal26.dylib[0x1d2b8] <+5968>: add    x12, x12, #0x4c0          ; PalFilterMatch(unsigned int, unsigned int) (.maxDistance)
+pal26.dylib[0x1d2bc] <+5972>: ldr    w9, [x12, w9, uxtw #2]
+pal26.dylib[0x1d2c0] <+5976>: sub    w19, w28, w11
+pal26.dylib[0x1d2c4] <+5980>: b      0x1d56c                   ; <+6660>
+pal26.dylib[0x1d2c8] <+5984>: ldr    x9, [sp, #0x38]
+pal26.dylib[0x1d2cc] <+5988>: add    x1, x9, x8
+pal26.dylib[0x1d2d0] <+5992>: ldr    x8, [sp, #0x70]
+pal26.dylib[0x1d2d4] <+5996>: ldr    w10, [sp, #0x78]
+pal26.dylib[0x1d2d8] <+6000>: add    x0, x8, x10
+pal26.dylib[0x1d2dc] <+6004>: add    w8, w27, #0xf
+pal26.dylib[0x1d2e0] <+6008>: ldr    w10, [sp, #0x40]
+pal26.dylib[0x1d2e4] <+6012>: cmp    w8, w10
+pal26.dylib[0x1d2e8] <+6016>: b.hi   0x1cfd4                   ; <+5228>
+pal26.dylib[0x1d2ec] <+6020>: add    x8, x9, w27, uxtw
+pal26.dylib[0x1d2f0] <+6024>: ldr    q0, [x1], #0x10
+pal26.dylib[0x1d2f4] <+6028>: str    q0, [x0], #0x10
+pal26.dylib[0x1d2f8] <+6032>: cmp    x1, x8
+pal26.dylib[0x1d2fc] <+6036>: b.lo   0x1d2f0                   ; <+6024>
+pal26.dylib[0x1d300] <+6040>: ldr    w8, [sp, #0x78]
+pal26.dylib[0x1d304] <+6044>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1d308] <+6048>: add    w10, w8, w24
+pal26.dylib[0x1d30c] <+6052>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1d310] <+6056>: add    w8, w8, w24
+pal26.dylib[0x1d314] <+6060>: sub    w9, w9, w24
+pal26.dylib[0x1d318] <+6064>: str    w10, [sp, #0x78]
+pal26.dylib[0x1d31c] <+6068>: str    w9, [sp, #0x104]
+pal26.dylib[0x1d320] <+6072>: add    w8, w8, w21
+pal26.dylib[0x1d324] <+6076>: str    w8, [sp, #0x110]
+pal26.dylib[0x1d328] <+6080>: cmp    w19, #0x1
+pal26.dylib[0x1d32c] <+6084>: b.lt   0x1d398                   ; <+6192>
+pal26.dylib[0x1d330] <+6088>: add    w8, w19, #0x7
+pal26.dylib[0x1d334] <+6092>: clz    w9, w8
+pal26.dylib[0x1d338] <+6096>: mov    w10, #0x1c                ; =28 
+pal26.dylib[0x1d33c] <+6100>: sub    w9, w10, w9
+pal26.dylib[0x1d340] <+6104>: and    w10, w8, #0x7
+pal26.dylib[0x1d344] <+6108>: orr    w10, w10, w9, lsl #3
+pal26.dylib[0x1d348] <+6112>: ldr    x11, [sp, #0xa0]
+pal26.dylib[0x1d34c] <+6116>: ldr    w12, [sp, #0xa8]
+pal26.dylib[0x1d350] <+6120>: strb   w10, [x11, x12]
+pal26.dylib[0x1d354] <+6124>: lsr    w8, w8, #3
+pal26.dylib[0x1d358] <+6128>: mov    w10, #-0x1                ; =-1 
+pal26.dylib[0x1d35c] <+6132>: lsl    w10, w10, w9
+pal26.dylib[0x1d360] <+6136>: bic    w8, w8, w10
+pal26.dylib[0x1d364] <+6140>: mov    w10, #0x1                 ; =1 
+pal26.dylib[0x1d368] <+6144>: lsl    w9, w10, w9
+pal26.dylib[0x1d36c] <+6148>: add    w8, w8, w9
+pal26.dylib[0x1d370] <+6152>: ldr    x9, [sp, #0xb0]
+pal26.dylib[0x1d374] <+6156>: ldr    w10, [sp, #0xa8]
+pal26.dylib[0x1d378] <+6160>: add    w11, w10, #0x1
+pal26.dylib[0x1d37c] <+6164>: str    w11, [sp, #0xa8]
+pal26.dylib[0x1d380] <+6168>: str    w8, [x9, x10, lsl #2]
+pal26.dylib[0x1d384] <+6172>: ldr    w8, [sp, #0x104]
+pal26.dylib[0x1d388] <+6176>: sub    w8, w8, #0x5
+pal26.dylib[0x1d38c] <+6180>: str    w8, [sp, #0x104]
+pal26.dylib[0x1d390] <+6184>: mov    w8, #0x1f                 ; =31 
+pal26.dylib[0x1d394] <+6188>: b      0x1d39c                   ; <+6196>
+pal26.dylib[0x1d398] <+6192>: mov    w8, #0x7                  ; =7 
+pal26.dylib[0x1d39c] <+6196>: subs   w9, w24, #0x3
+pal26.dylib[0x1d3a0] <+6200>: b.lo   0x1d400                   ; <+6296>
+pal26.dylib[0x1d3a4] <+6204>: cmp    w9, #0xff
+pal26.dylib[0x1d3a8] <+6208>: mov    w10, #0xff                ; =255 
+pal26.dylib[0x1d3ac] <+6212>: csel   w10, w9, w10, lo
+pal26.dylib[0x1d3b0] <+6216>: ldr    x11, [sp, #0x80]
+pal26.dylib[0x1d3b4] <+6220>: ldr    w12, [sp, #0x88]
+pal26.dylib[0x1d3b8] <+6224>: add    w13, w12, #0x1
+pal26.dylib[0x1d3bc] <+6228>: str    w13, [sp, #0x88]
+pal26.dylib[0x1d3c0] <+6232>: strb   w10, [x11, x12]
+pal26.dylib[0x1d3c4] <+6236>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1d3c8] <+6240>: sub    w10, w10, #0x1
+pal26.dylib[0x1d3cc] <+6244>: str    w10, [sp, #0x104]
+pal26.dylib[0x1d3d0] <+6248>: cmp    w9, #0xff
+pal26.dylib[0x1d3d4] <+6252>: b.lo   0x1d3fc                   ; <+6292>
+pal26.dylib[0x1d3d8] <+6256>: ldr    x10, [sp, #0x80]
+pal26.dylib[0x1d3dc] <+6260>: ldr    w11, [sp, #0x88]
+pal26.dylib[0x1d3e0] <+6264>: str    w9, [x10, x11]
+pal26.dylib[0x1d3e4] <+6268>: ldr    w9, [sp, #0x88]
+pal26.dylib[0x1d3e8] <+6272>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1d3ec] <+6276>: add    w9, w9, #0x4
+pal26.dylib[0x1d3f0] <+6280>: sub    w10, w10, #0x4
+pal26.dylib[0x1d3f4] <+6284>: str    w9, [sp, #0x88]
+pal26.dylib[0x1d3f8] <+6288>: str    w10, [sp, #0x104]
+pal26.dylib[0x1d3fc] <+6292>: mov    w24, #0x3                 ; =3 
+pal26.dylib[0x1d400] <+6296>: sub    w10, w21, #0x2
+pal26.dylib[0x1d404] <+6300>: subs   w9, w10, w8
+pal26.dylib[0x1d408] <+6304>: b.lo   0x1d468                   ; <+6400>
+pal26.dylib[0x1d40c] <+6308>: cmp    w9, #0xff
+pal26.dylib[0x1d410] <+6312>: mov    w10, #0xff                ; =255 
+pal26.dylib[0x1d414] <+6316>: csel   w10, w9, w10, lo
+pal26.dylib[0x1d418] <+6320>: ldr    x11, [sp, #0x80]
+pal26.dylib[0x1d41c] <+6324>: ldr    w12, [sp, #0x88]
+pal26.dylib[0x1d420] <+6328>: add    w13, w12, #0x1
+pal26.dylib[0x1d424] <+6332>: str    w13, [sp, #0x88]
+pal26.dylib[0x1d428] <+6336>: strb   w10, [x11, x12]
+pal26.dylib[0x1d42c] <+6340>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1d430] <+6344>: sub    w10, w10, #0x1
+pal26.dylib[0x1d434] <+6348>: str    w10, [sp, #0x104]
+pal26.dylib[0x1d438] <+6352>: cmp    w9, #0xff
+pal26.dylib[0x1d43c] <+6356>: b.lo   0x1d464                   ; <+6396>
+pal26.dylib[0x1d440] <+6360>: ldr    x10, [sp, #0x80]
+pal26.dylib[0x1d444] <+6364>: ldr    w11, [sp, #0x88]
+pal26.dylib[0x1d448] <+6368>: str    w9, [x10, x11]
+pal26.dylib[0x1d44c] <+6372>: ldr    w9, [sp, #0x88]
+pal26.dylib[0x1d450] <+6376>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1d454] <+6380>: add    w9, w9, #0x4
+pal26.dylib[0x1d458] <+6384>: sub    w10, w10, #0x4
+pal26.dylib[0x1d45c] <+6388>: str    w9, [sp, #0x88]
+pal26.dylib[0x1d460] <+6392>: str    w10, [sp, #0x104]
+pal26.dylib[0x1d464] <+6396>: mov    x10, x8
+pal26.dylib[0x1d468] <+6400>: lsl    w8, w24, #6
+pal26.dylib[0x1d46c] <+6404>: add    w8, w8, w22, lsl #3
+pal26.dylib[0x1d470] <+6408>: add    w8, w8, w10
+pal26.dylib[0x1d474] <+6412>: ldr    x9, [sp, #0x90]
+pal26.dylib[0x1d478] <+6416>: ldr    w10, [sp, #0x98]
+pal26.dylib[0x1d47c] <+6420>: add    w11, w10, #0x1
+pal26.dylib[0x1d480] <+6424>: str    w11, [sp, #0x98]
+pal26.dylib[0x1d484] <+6428>: strb   w8, [x9, x10]
+pal26.dylib[0x1d488] <+6432>: ldr    w9, [sp, #0x104]
+pal26.dylib[0x1d48c] <+6436>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1d490] <+6440>: sub    w9, w9, #0x1
+pal26.dylib[0x1d494] <+6444>: ldr    w10, [sp, #0x98]
+pal26.dylib[0x1d498] <+6448>: ldr    w11, [sp, #0x88]
+pal26.dylib[0x1d49c] <+6452>: cmp    w10, w11
+pal26.dylib[0x1d4a0] <+6456>: csel   w10, w10, w11, hi
+pal26.dylib[0x1d4a4] <+6460>: cmp    w10, #0x4, lsl #12        ; =0x4000 
+pal26.dylib[0x1d4a8] <+6464>: csel   w10, w9, wzr, lo
+pal26.dylib[0x1d4ac] <+6468>: add    w10, w10, w8
+pal26.dylib[0x1d4b0] <+6472>: str    w9, [sp, #0x104]
+pal26.dylib[0x1d4b4] <+6476>: str    w10, [sp, #0x10c]
+pal26.dylib[0x1d4b8] <+6480>: add    w28, w21, w27
+pal26.dylib[0x1d4bc] <+6484>: mov    w24, #0xb100              ; =45312 
+pal26.dylib[0x1d4c0] <+6488>: movk   w24, #0x3779, lsl #16
+pal26.dylib[0x1d4c4] <+6492>: b      0x1d8f0                   ; <+7560>
+pal26.dylib[0x1d4c8] <+6496>: sub    w19, w28, w13
+pal26.dylib[0x1d4cc] <+6500>: sub    w11, w3, w28
+pal26.dylib[0x1d4d0] <+6504>: mov    w8, #0x7                  ; =7 
+pal26.dylib[0x1d4d4] <+6508>: add    w12, w8, #0x8
+pal26.dylib[0x1d4d8] <+6512>: cmp    w12, w11
+pal26.dylib[0x1d4dc] <+6516>: b.hi   0x1cdbc                   ; <+4692>
+pal26.dylib[0x1d4e0] <+6520>: add    x8, x20, w8, uxtw
+pal26.dylib[0x1d4e4] <+6524>: ldr    x14, [x8, x9]
+pal26.dylib[0x1d4e8] <+6528>: ldr    x15, [x8, x13]
+pal26.dylib[0x1d4ec] <+6532>: mov    x8, x12
+pal26.dylib[0x1d4f0] <+6536>: cmp    x14, x15
+pal26.dylib[0x1d4f4] <+6540>: b.eq   0x1d4d4                   ; <+6508>
+pal26.dylib[0x1d4f8] <+6544>: eor    x8, x15, x14
+pal26.dylib[0x1d4fc] <+6548>: rbit   x8, x8
+pal26.dylib[0x1d500] <+6552>: clz    x8, x8
+pal26.dylib[0x1d504] <+6556>: add    w8, w12, w8, lsr #3
+pal26.dylib[0x1d508] <+6560>: sub    w8, w8, #0x8
+pal26.dylib[0x1d50c] <+6564>: b      0x1d574                   ; <+6668>
+pal26.dylib[0x1d510] <+6568>: sub    w11, w3, w28
+pal26.dylib[0x1d514] <+6572>: mov    w8, #0x5                  ; =5 
+pal26.dylib[0x1d518] <+6576>: add    w13, w8, #0x8
+pal26.dylib[0x1d51c] <+6580>: cmp    w13, w11
+pal26.dylib[0x1d520] <+6584>: b.hi   0x1ce30                   ; <+4808>
+pal26.dylib[0x1d524] <+6588>: add    x8, x20, w8, uxtw
+pal26.dylib[0x1d528] <+6592>: ldr    x14, [x8, x9]
+pal26.dylib[0x1d52c] <+6596>: ldr    x15, [x8, x12]
+pal26.dylib[0x1d530] <+6600>: mov    x8, x13
+pal26.dylib[0x1d534] <+6604>: cmp    x14, x15
+pal26.dylib[0x1d538] <+6608>: b.eq   0x1d518                   ; <+6576>
+pal26.dylib[0x1d53c] <+6612>: eor    x8, x15, x14
+pal26.dylib[0x1d540] <+6616>: rbit   x8, x8
+pal26.dylib[0x1d544] <+6620>: clz    x8, x8
+pal26.dylib[0x1d548] <+6624>: add    w8, w13, w8, lsr #3
+pal26.dylib[0x1d54c] <+6628>: sub    w8, w8, #0x8
+pal26.dylib[0x1d550] <+6632>: cmp    w8, #0x6
+pal26.dylib[0x1d554] <+6636>: mov    w9, #0x6                  ; =6 
+pal26.dylib[0x1d558] <+6640>: csel   w9, w8, w9, lo
+pal26.dylib[0x1d55c] <+6644>: adrp   x11, 94
+pal26.dylib[0x1d560] <+6648>: add    x11, x11, #0x4c0          ; PalFilterMatch(unsigned int, unsigned int) (.maxDistance)
+pal26.dylib[0x1d564] <+6652>: ldr    w9, [x11, w9, uxtw #2]
+pal26.dylib[0x1d568] <+6656>: sub    w19, w28, w12
+pal26.dylib[0x1d56c] <+6660>: cmp    w19, w9
+pal26.dylib[0x1d570] <+6664>: b.hs   0x1d8dc                   ; <+7540>
+pal26.dylib[0x1d574] <+6668>: cbz    w8, 0x1d8dc               ; <+7540>
+pal26.dylib[0x1d578] <+6672>: add    w9, w19, #0x8
+pal26.dylib[0x1d57c] <+6676>: cmp    w28, w9
+pal26.dylib[0x1d580] <+6680>: b.lo   0x1d5b4                   ; <+6732>
+pal26.dylib[0x1d584] <+6684>: ldr    w9, [sp, #0x110]
+pal26.dylib[0x1d588] <+6688>: sub    w9, w28, w9
+pal26.dylib[0x1d58c] <+6692>: cmp    w9, #0x1
+pal26.dylib[0x1d590] <+6696>: b.lt   0x1d5b4                   ; <+6732>
+pal26.dylib[0x1d594] <+6700>: sub    w11, w28, #0x8
+pal26.dylib[0x1d598] <+6704>: add    x11, x20, x11
+pal26.dylib[0x1d59c] <+6708>: ldr    x12, [x11]
+pal26.dylib[0x1d5a0] <+6712>: sub    x11, x11, w19, uxtw
+pal26.dylib[0x1d5a4] <+6716>: ldr    x11, [x11]
+pal26.dylib[0x1d5a8] <+6720>: eor    x11, x11, x12
+pal26.dylib[0x1d5ac] <+6724>: lsr    x12, x11, #56
+pal26.dylib[0x1d5b0] <+6728>: cbz    x12, 0x1d794              ; <+7212>
+pal26.dylib[0x1d5b4] <+6732>: cmp    w8, #0x27
+pal26.dylib[0x1d5b8] <+6736>: b.le   0x1d5cc                   ; <+6756>
+pal26.dylib[0x1d5bc] <+6740>: mov    x27, x28
+pal26.dylib[0x1d5c0] <+6744>: mov    x26, x10
+pal26.dylib[0x1d5c4] <+6748>: mov    x21, x8
+pal26.dylib[0x1d5c8] <+6752>: b      0x1d144                   ; <+5596>
+pal26.dylib[0x1d5cc] <+6756>: add    w9, w19, #0x7
+pal26.dylib[0x1d5d0] <+6760>: clz    w9, w9
+pal26.dylib[0x1d5d4] <+6764>: mov    w11, #0x24                ; =36 
+pal26.dylib[0x1d5d8] <+6768>: sub    w9, w11, w9
+pal26.dylib[0x1d5dc] <+6772>: cmp    w19, #0x0
+pal26.dylib[0x1d5e0] <+6776>: csel   w9, wzr, w9, eq
+pal26.dylib[0x1d5e4] <+6780>: add    w27, w28, #0x1
+pal26.dylib[0x1d5e8] <+6784>: ldr    w13, [sp, #0xc8]
+pal26.dylib[0x1d5ec] <+6788>: sub    w14, w27, w13
+pal26.dylib[0x1d5f0] <+6792>: ldrh   w11, [x20, w27, uxtw]
+pal26.dylib[0x1d5f4] <+6796>: ldrh   w12, [x20, w14, uxtw]
+pal26.dylib[0x1d5f8] <+6800>: cmp    w11, w12
+pal26.dylib[0x1d5fc] <+6804>: b.ne   0x1d674                   ; <+6924>
+pal26.dylib[0x1d600] <+6808>: sub    w11, w3, w27
+pal26.dylib[0x1d604] <+6812>: add    w12, w28, #0x3
+pal26.dylib[0x1d608] <+6816>: sub    w13, w12, w13
+pal26.dylib[0x1d60c] <+6820>: mov    w21, #0x2                 ; =2 
+pal26.dylib[0x1d610] <+6824>: add    w15, w21, #0x8
+pal26.dylib[0x1d614] <+6828>: cmp    w15, w11
+pal26.dylib[0x1d618] <+6832>: b.hi   0x1ceb4                   ; <+4940>
+pal26.dylib[0x1d61c] <+6836>: add    x17, x20, w21, uxtw
+pal26.dylib[0x1d620] <+6840>: ldr    x16, [x17, w27, uxtw]
+pal26.dylib[0x1d624] <+6844>: ldr    x17, [x17, w14, uxtw]
+pal26.dylib[0x1d628] <+6848>: add    w13, w13, #0x8
+pal26.dylib[0x1d62c] <+6852>: add    w12, w12, #0x8
+pal26.dylib[0x1d630] <+6856>: mov    x21, x15
+pal26.dylib[0x1d634] <+6860>: cmp    x16, x17
+pal26.dylib[0x1d638] <+6864>: b.eq   0x1d610                   ; <+6824>
+pal26.dylib[0x1d63c] <+6868>: eor    x11, x17, x16
+pal26.dylib[0x1d640] <+6872>: rbit   x11, x11
+pal26.dylib[0x1d644] <+6876>: clz    x11, x11
+pal26.dylib[0x1d648] <+6880>: add    w11, w15, w11, lsr #3
+pal26.dylib[0x1d64c] <+6884>: sub    w21, w11, #0x8
+pal26.dylib[0x1d650] <+6888>: cbz    w21, 0x1d674              ; <+6924>
+pal26.dylib[0x1d654] <+6892>: sub    w11, w8, w21
+pal26.dylib[0x1d658] <+6896>: lsl    w11, w11, #2
+pal26.dylib[0x1d65c] <+6900>: add    w11, w11, #0x4
+pal26.dylib[0x1d660] <+6904>: cmp    w11, w9
+pal26.dylib[0x1d664] <+6908>: b.ge   0x1d674                   ; <+6924>
+pal26.dylib[0x1d668] <+6912>: mov    w19, #0x0                 ; =0 
+pal26.dylib[0x1d66c] <+6916>: mov    x26, x10
+pal26.dylib[0x1d670] <+6920>: b      0x1d144                   ; <+5596>
+pal26.dylib[0x1d674] <+6924>: ldr    x14, [x20, w27, uxtw]
+pal26.dylib[0x1d678] <+6928>: mul    x11, x14, x7
+pal26.dylib[0x1d67c] <+6932>: lsr    x15, x11, x25
+pal26.dylib[0x1d680] <+6936>: mul    x11, x14, x30
+pal26.dylib[0x1d684] <+6940>: lsr    x16, x11, x25
+pal26.dylib[0x1d688] <+6944>: mul    w11, w14, w24
+pal26.dylib[0x1d68c] <+6948>: lsr    w17, w11, #20
+pal26.dylib[0x1d690] <+6952>: ldr    w13, [x5, x15, lsl #2]
+pal26.dylib[0x1d694] <+6956>: ldr    w12, [x5, x16, lsl #2]
+pal26.dylib[0x1d698] <+6960>: ldr    w11, [x4, w17, uxtw #2]
+pal26.dylib[0x1d69c] <+6964>: add    w26, w10, #0x1
+pal26.dylib[0x1d6a0] <+6968>: cmp    w26, w27
+pal26.dylib[0x1d6a4] <+6972>: b.hs   0x1d6e8                   ; <+7040>
+pal26.dylib[0x1d6a8] <+6976>: sub    w10, w28, w10
+pal26.dylib[0x1d6ac] <+6980>: ldr    w0, [x20, x26]
+pal26.dylib[0x1d6b0] <+6984>: mul    w0, w0, w24
+pal26.dylib[0x1d6b4] <+6988>: lsr    w0, w0, #20
+pal26.dylib[0x1d6b8] <+6992>: str    w26, [x2, w0, uxtw #2]
+pal26.dylib[0x1d6bc] <+6996>: ldr    x0, [x20, x26]
+pal26.dylib[0x1d6c0] <+7000>: mul    x1, x0, x30
+pal26.dylib[0x1d6c4] <+7004>: lsr    x1, x1, x25
+pal26.dylib[0x1d6c8] <+7008>: str    w26, [x23, x1, lsl #2]
+pal26.dylib[0x1d6cc] <+7012>: mul    x0, x0, x7
+pal26.dylib[0x1d6d0] <+7016>: lsr    x0, x0, x25
+pal26.dylib[0x1d6d4] <+7020>: str    w26, [x23, x0, lsl #2]
+pal26.dylib[0x1d6d8] <+7024>: add    x26, x26, #0x1
+pal26.dylib[0x1d6dc] <+7028>: subs   w10, w10, #0x1
+pal26.dylib[0x1d6e0] <+7032>: b.ne   0x1d6ac                   ; <+6980>
+pal26.dylib[0x1d6e4] <+7036>: mov    x26, x27
+pal26.dylib[0x1d6e8] <+7040>: ldr    x1, [x20, x13]
+pal26.dylib[0x1d6ec] <+7044>: ldr    x0, [x20, x12]
+pal26.dylib[0x1d6f0] <+7048>: ldr    x10, [x20, x11]
+pal26.dylib[0x1d6f4] <+7052>: str    w27, [x4, w17, uxtw #2]
+pal26.dylib[0x1d6f8] <+7056>: str    w27, [x5, x16, lsl #2]
+pal26.dylib[0x1d6fc] <+7060>: str    w27, [x5, x15, lsl #2]
+pal26.dylib[0x1d700] <+7064>: eor    x15, x1, x14
+pal26.dylib[0x1d704] <+7068>: tst    x15, #0xffffffffffffff
+pal26.dylib[0x1d708] <+7072>: b.eq   0x1d7b4                   ; <+7244>
+pal26.dylib[0x1d70c] <+7076>: eor    x13, x0, x14
+pal26.dylib[0x1d710] <+7080>: tst    x13, #0xffffffffff
+pal26.dylib[0x1d714] <+7084>: b.eq   0x1d804                   ; <+7324>
+pal26.dylib[0x1d718] <+7088>: eor    w10, w10, w14
+pal26.dylib[0x1d71c] <+7092>: tst    x10, #0xffffff
+pal26.dylib[0x1d720] <+7096>: b.ne   0x1d8a8                   ; <+7488>
+pal26.dylib[0x1d724] <+7100>: sub    w10, w3, w27
+pal26.dylib[0x1d728] <+7104>: add    w12, w28, #0x4
+pal26.dylib[0x1d72c] <+7108>: mov    w21, #0x3                 ; =3 
+pal26.dylib[0x1d730] <+7112>: add    w13, w21, #0x8
+pal26.dylib[0x1d734] <+7116>: cmp    w13, w10
+pal26.dylib[0x1d738] <+7120>: b.hi   0x1cf9c                   ; <+5172>
+pal26.dylib[0x1d73c] <+7124>: add    x15, x20, w21, uxtw
+pal26.dylib[0x1d740] <+7128>: ldr    x14, [x15, w27, uxtw]
+pal26.dylib[0x1d744] <+7132>: ldr    x15, [x15, x11]
+pal26.dylib[0x1d748] <+7136>: add    w12, w12, #0x8
+pal26.dylib[0x1d74c] <+7140>: mov    x21, x13
+pal26.dylib[0x1d750] <+7144>: cmp    x14, x15
+pal26.dylib[0x1d754] <+7148>: b.eq   0x1d730                   ; <+7112>
+pal26.dylib[0x1d758] <+7152>: eor    x10, x15, x14
+pal26.dylib[0x1d75c] <+7156>: rbit   x10, x10
+pal26.dylib[0x1d760] <+7160>: clz    x10, x10
+pal26.dylib[0x1d764] <+7164>: add    w10, w13, w10, lsr #3
+pal26.dylib[0x1d768] <+7168>: sub    w21, w10, #0x8
+pal26.dylib[0x1d76c] <+7172>: cmp    w21, #0x6
+pal26.dylib[0x1d770] <+7176>: mov    w10, #0x6                 ; =6 
+pal26.dylib[0x1d774] <+7180>: csel   w10, w21, w10, lo
+pal26.dylib[0x1d778] <+7184>: adrp   x12, 94
+pal26.dylib[0x1d77c] <+7188>: add    x12, x12, #0x4c0          ; PalFilterMatch(unsigned int, unsigned int) (.maxDistance)
+pal26.dylib[0x1d780] <+7192>: ldr    w12, [x12, w10, uxtw #2]
+pal26.dylib[0x1d784] <+7196>: sub    w10, w27, w11
+pal26.dylib[0x1d788] <+7200>: cmp    w10, w12
+pal26.dylib[0x1d78c] <+7204>: b.lo   0x1d870                   ; <+7432>
+pal26.dylib[0x1d790] <+7208>: b      0x1d8a8                   ; <+7488>
+pal26.dylib[0x1d794] <+7212>: orr    x11, x11, #0x1
+pal26.dylib[0x1d798] <+7216>: clz    x11, x11
+pal26.dylib[0x1d79c] <+7220>: lsr    w11, w11, #3
+pal26.dylib[0x1d7a0] <+7224>: cmp    w11, w9
+pal26.dylib[0x1d7a4] <+7228>: csel   w9, w11, w9, lo
+pal26.dylib[0x1d7a8] <+7232>: add    w8, w9, w8
+pal26.dylib[0x1d7ac] <+7236>: sub    w28, w28, w9
+pal26.dylib[0x1d7b0] <+7240>: b      0x1d8cc                   ; <+7524>
+pal26.dylib[0x1d7b4] <+7244>: sub    w10, w27, w13
+pal26.dylib[0x1d7b8] <+7248>: sub    w11, w3, w27
+pal26.dylib[0x1d7bc] <+7252>: add    w12, w28, #0x8
+pal26.dylib[0x1d7c0] <+7256>: mov    w21, #0x7                 ; =7 
+pal26.dylib[0x1d7c4] <+7260>: add    w14, w21, #0x8
+pal26.dylib[0x1d7c8] <+7264>: cmp    w14, w11
+pal26.dylib[0x1d7cc] <+7268>: b.hi   0x1ceec                   ; <+4996>
+pal26.dylib[0x1d7d0] <+7272>: add    x16, x20, w21, uxtw
+pal26.dylib[0x1d7d4] <+7276>: ldr    x15, [x16, w27, uxtw]
+pal26.dylib[0x1d7d8] <+7280>: ldr    x16, [x16, x13]
+pal26.dylib[0x1d7dc] <+7284>: add    w12, w12, #0x8
+pal26.dylib[0x1d7e0] <+7288>: mov    x21, x14
+pal26.dylib[0x1d7e4] <+7292>: cmp    x15, x16
+pal26.dylib[0x1d7e8] <+7296>: b.eq   0x1d7c4                   ; <+7260>
+pal26.dylib[0x1d7ec] <+7300>: eor    x11, x16, x15
+pal26.dylib[0x1d7f0] <+7304>: rbit   x11, x11
+pal26.dylib[0x1d7f4] <+7308>: clz    x11, x11
+pal26.dylib[0x1d7f8] <+7312>: add    w11, w14, w11, lsr #3
+pal26.dylib[0x1d7fc] <+7316>: sub    w21, w11, #0x8
+pal26.dylib[0x1d800] <+7320>: b      0x1d870                   ; <+7432>
+pal26.dylib[0x1d804] <+7324>: sub    w10, w3, w27
+pal26.dylib[0x1d808] <+7328>: add    w11, w28, #0x6
+pal26.dylib[0x1d80c] <+7332>: mov    w21, #0x5                 ; =5 
+pal26.dylib[0x1d810] <+7336>: add    w13, w21, #0x8
+pal26.dylib[0x1d814] <+7340>: cmp    w13, w10
+pal26.dylib[0x1d818] <+7344>: b.hi   0x1cf60                   ; <+5112>
+pal26.dylib[0x1d81c] <+7348>: add    x15, x20, w21, uxtw
+pal26.dylib[0x1d820] <+7352>: ldr    x14, [x15, w27, uxtw]
+pal26.dylib[0x1d824] <+7356>: ldr    x15, [x15, x12]
+pal26.dylib[0x1d828] <+7360>: add    w11, w11, #0x8
+pal26.dylib[0x1d82c] <+7364>: mov    x21, x13
+pal26.dylib[0x1d830] <+7368>: cmp    x14, x15
+pal26.dylib[0x1d834] <+7372>: b.eq   0x1d810                   ; <+7336>
+pal26.dylib[0x1d838] <+7376>: eor    x10, x15, x14
+pal26.dylib[0x1d83c] <+7380>: rbit   x10, x10
+pal26.dylib[0x1d840] <+7384>: clz    x10, x10
+pal26.dylib[0x1d844] <+7388>: add    w10, w13, w10, lsr #3
+pal26.dylib[0x1d848] <+7392>: sub    w21, w10, #0x8
+pal26.dylib[0x1d84c] <+7396>: cmp    w21, #0x6
+pal26.dylib[0x1d850] <+7400>: mov    w10, #0x6                 ; =6 
+pal26.dylib[0x1d854] <+7404>: csel   w10, w21, w10, lo
+pal26.dylib[0x1d858] <+7408>: adrp   x11, 94
+pal26.dylib[0x1d85c] <+7412>: add    x11, x11, #0x4c0          ; PalFilterMatch(unsigned int, unsigned int) (.maxDistance)
+pal26.dylib[0x1d860] <+7416>: ldr    w11, [x11, w10, uxtw #2]
+pal26.dylib[0x1d864] <+7420>: sub    w10, w27, w12
+pal26.dylib[0x1d868] <+7424>: cmp    w10, w11
+pal26.dylib[0x1d86c] <+7428>: b.hs   0x1d8a8                   ; <+7488>
+pal26.dylib[0x1d870] <+7432>: cbz    w21, 0x1d8a8              ; <+7488>
+pal26.dylib[0x1d874] <+7436>: sub    w11, w8, w21
+pal26.dylib[0x1d878] <+7440>: add    w12, w10, #0x7
+pal26.dylib[0x1d87c] <+7444>: clz    w12, w12
+pal26.dylib[0x1d880] <+7448>: mov    w13, #0x24                ; =36 
+pal26.dylib[0x1d884] <+7452>: sub    w12, w13, w12
+pal26.dylib[0x1d888] <+7456>: cmp    w10, #0x0
+pal26.dylib[0x1d88c] <+7460>: csel   w12, wzr, w12, eq
+pal26.dylib[0x1d890] <+7464>: add    w11, w12, w11, lsl #2
+pal26.dylib[0x1d894] <+7468>: add    w11, w11, #0x4
+pal26.dylib[0x1d898] <+7472>: cmp    w11, w9
+pal26.dylib[0x1d89c] <+7476>: b.ge   0x1d8a8                   ; <+7488>
+pal26.dylib[0x1d8a0] <+7480>: mov    x19, x10
+pal26.dylib[0x1d8a4] <+7484>: b      0x1d144                   ; <+5596>
+pal26.dylib[0x1d8a8] <+7488>: add    w27, w28, #0x2
+pal26.dylib[0x1d8ac] <+7492>: ldr    w12, [sp, #0xc8]
+pal26.dylib[0x1d8b0] <+7496>: sub    w13, w27, w12
+pal26.dylib[0x1d8b4] <+7500>: ldr    w10, [x20, w27, uxtw]
+pal26.dylib[0x1d8b8] <+7504>: ldr    w11, [x20, w13, uxtw]
+pal26.dylib[0x1d8bc] <+7508>: eor    w10, w11, w10
+pal26.dylib[0x1d8c0] <+7512>: tst    w10, #0xffffff
+pal26.dylib[0x1d8c4] <+7516>: b.eq   0x1ccd4                   ; <+4460>
+pal26.dylib[0x1d8c8] <+7520>: mov    x10, x26
+pal26.dylib[0x1d8cc] <+7524>: mov    x27, x28
+pal26.dylib[0x1d8d0] <+7528>: mov    x26, x10
+pal26.dylib[0x1d8d4] <+7532>: mov    x21, x8
+pal26.dylib[0x1d8d8] <+7536>: cbnz   w8, 0x1d144               ; <+5596>
+pal26.dylib[0x1d8dc] <+7540>: ldr    w8, [sp, #0x110]
+pal26.dylib[0x1d8e0] <+7544>: ldr    w10, [sp, #0x10c]
+pal26.dylib[0x1d8e4] <+7548>: sub    w9, w28, w8
+pal26.dylib[0x1d8e8] <+7552>: add    w26, w28, w9, lsr #8
+pal26.dylib[0x1d8ec] <+7556>: add    w28, w26, #0x1
+pal26.dylib[0x1d8f0] <+7560>: add    w9, w28, #0x9
+pal26.dylib[0x1d8f4] <+7564>: cmp    w28, w10
+pal26.dylib[0x1d8f8] <+7568>: ccmp   w9, w3, #0x2, lo
+pal26.dylib[0x1d8fc] <+7572>: b.ls   0x1d020                   ; <+5304>
+pal26.dylib[0x1d900] <+7576>: cmp    w9, w3
+pal26.dylib[0x1d904] <+7580>: b.hi   0x1d960                   ; <+7672>
+pal26.dylib[0x1d908] <+7584>: ldr    w9, [sp, #0x98]
+pal26.dylib[0x1d90c] <+7588>: ldr    w10, [sp, #0x88]
+pal26.dylib[0x1d910] <+7592>: cmp    w9, w10
+pal26.dylib[0x1d914] <+7596>: csel   w9, w9, w10, hi
+pal26.dylib[0x1d918] <+7600>: ldr    w10, [sp, #0x104]
+pal26.dylib[0x1d91c] <+7604>: cmp    w10, #0x27
+pal26.dylib[0x1d920] <+7608>: mov    w11, #0x4000              ; =16384 
+pal26.dylib[0x1d924] <+7612>: ccmp   w9, w11, #0x2, gt
+pal26.dylib[0x1d928] <+7616>: csel   w9, w10, wzr, lo
+pal26.dylib[0x1d92c] <+7620>: add    x0, sp, #0x38
+pal26.dylib[0x1d930] <+7624>: add    w1, w9, w8
+pal26.dylib[0x1d934] <+7628>: mov    x19, x6
+pal26.dylib[0x1d938] <+7632>: mov    x21, x7
+pal26.dylib[0x1d93c] <+7636>: mov    x22, x30
+pal26.dylib[0x1d940] <+7640>: bl     0x1da44                   ; PalEncoderFlush
+pal26.dylib[0x1d944] <+7644>: mov    x30, x22
+pal26.dylib[0x1d948] <+7648>: mov    x7, x21
+pal26.dylib[0x1d94c] <+7652>: mov    x6, x19
+pal26.dylib[0x1d950] <+7656>: ldr    w5, [sp, #0x2c]
+pal26.dylib[0x1d954] <+7660>: ldr    x3, [sp, #0x30]
+pal26.dylib[0x1d958] <+7664>: tbz    w0, #0x1f, 0x1bd80        ; <+536>
+pal26.dylib[0x1d95c] <+7668>: b      0x1d984                   ; <+7708>
+pal26.dylib[0x1d960] <+7672>: add    x0, sp, #0x38
+pal26.dylib[0x1d964] <+7676>: mov    x1, x3
+pal26.dylib[0x1d968] <+7680>: bl     0x1da44                   ; PalEncoderFlush
+pal26.dylib[0x1d96c] <+7684>: ldr    x3, [sp, #0x30]
+pal26.dylib[0x1d970] <+7688>: lsr    w9, w0, #31
+pal26.dylib[0x1d974] <+7692>: ldr    w8, [sp, #0x50]
+pal26.dylib[0x1d978] <+7696>: tbnz   w9, #0x0, 0x1d984         ; <+7708>
+pal26.dylib[0x1d97c] <+7700>: cmp    w8, w3
+pal26.dylib[0x1d980] <+7704>: b.ls   0x1d9e8                   ; <+7808>
+pal26.dylib[0x1d984] <+7708>: add    w8, w3, #0x5
+pal26.dylib[0x1d988] <+7712>: ldr    x9, [sp, #0x8]
+pal26.dylib[0x1d98c] <+7716>: cmp    w8, w9
+pal26.dylib[0x1d990] <+7720>: b.hi   0x1da10                   ; <+7848>
+pal26.dylib[0x1d994] <+7724>: ldr    x9, [sp, #0x48]
+pal26.dylib[0x1d998] <+7728>: mov    w10, #0x5                 ; =5 
+pal26.dylib[0x1d99c] <+7732>: str    w10, [sp, #0x50]
+pal26.dylib[0x1d9a0] <+7736>: ldr    w11, [sp, #0x54]
+pal26.dylib[0x1d9a4] <+7740>: cmp    w11, #0x5
+pal26.dylib[0x1d9a8] <+7744>: b.lo   0x1d9c4                   ; <+7772>
+pal26.dylib[0x1d9ac] <+7748>: cbz    x9, 0x1d9c4               ; <+7772>
+pal26.dylib[0x1d9b0] <+7752>: strb   wzr, [x9]
+pal26.dylib[0x1d9b4] <+7756>: stur   w3, [x9, #0x1]
+pal26.dylib[0x1d9b8] <+7760>: ldr    x9, [sp, #0x48]
+pal26.dylib[0x1d9bc] <+7764>: ldp    w10, w11, [sp, #0x50]
+pal26.dylib[0x1d9c0] <+7768>: add    w8, w10, w3
+pal26.dylib[0x1d9c4] <+7772>: str    w8, [sp, #0x50]
+pal26.dylib[0x1d9c8] <+7776>: cmp    w8, w11
+pal26.dylib[0x1d9cc] <+7780>: b.hi   0x1d9e8                   ; <+7808>
+pal26.dylib[0x1d9d0] <+7784>: cbz    x9, 0x1d9e8               ; <+7808>
+pal26.dylib[0x1d9d4] <+7788>: add    x0, x9, x10
+pal26.dylib[0x1d9d8] <+7792>: mov    x1, x20
+pal26.dylib[0x1d9dc] <+7796>: mov    x2, x3
+pal26.dylib[0x1d9e0] <+7800>: bl     0x5b0d4                   ; symbol stub for: memcpy
+pal26.dylib[0x1d9e4] <+7804>: ldr    w8, [sp, #0x50]
+pal26.dylib[0x1d9e8] <+7808>: ldr    x9, [sp, #0x8]
+pal26.dylib[0x1d9ec] <+7812>: cmp    w8, w9
+pal26.dylib[0x1d9f0] <+7816>: b.hs   0x1da10                   ; <+7848>
+pal26.dylib[0x1d9f4] <+7820>: ldr    x9, [sp, #0x48]
+pal26.dylib[0x1d9f8] <+7824>: add    w10, w8, #0x1
+pal26.dylib[0x1d9fc] <+7828>: str    w10, [sp, #0x50]
+pal26.dylib[0x1da00] <+7832>: mov    w10, #0xff                ; =255 
+pal26.dylib[0x1da04] <+7836>: strb   w10, [x9, w8, uxtw]
+pal26.dylib[0x1da08] <+7840>: ldr    w0, [sp, #0x50]
+pal26.dylib[0x1da0c] <+7844>: b      0x1da14                   ; <+7852>
+pal26.dylib[0x1da10] <+7848>: mov    w0, #0x0                  ; =0 
+pal26.dylib[0x1da14] <+7852>: ldp    x29, x30, [sp, #0x170]
+pal26.dylib[0x1da18] <+7856>: ldp    x20, x19, [sp, #0x160]
+pal26.dylib[0x1da1c] <+7860>: ldp    x22, x21, [sp, #0x150]
+pal26.dylib[0x1da20] <+7864>: ldp    x24, x23, [sp, #0x140]
+pal26.dylib[0x1da24] <+7868>: ldp    x26, x25, [sp, #0x130]
+pal26.dylib[0x1da28] <+7872>: ldp    x28, x27, [sp, #0x120]
+pal26.dylib[0x1da2c] <+7876>: add    sp, sp, #0x180
+pal26.dylib[0x1da30] <+7880>: ret    
+pal26.dylib[0x1da34] <+7884>: mov    w8, #0x0                  ; =0 
+pal26.dylib[0x1da38] <+7888>: mov    w9, #0x0                  ; =0 
+pal26.dylib[0x1da3c] <+7892>: tbz    w9, #0x0, 0x1d97c         ; <+7700>
+pal26.dylib[0x1da40] <+7896>: b      0x1d984                   ; <+7708>

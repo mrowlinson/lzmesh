@@ -1,0 +1,16 @@
+{
+  "input": "s03-n4097-textlike",
+  "selector": "0xe05",
+  "raw_len": 4097,
+  "stream_len": 879,
+  "stream_sha": "d5265a966f6224fb",
+  "mut": "bit3",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 20,
+  "mut_len": 879,
+  "mut_sha": "54ff115b69ff7e5a",
+  "vector": "s03-n4097-textlike-0xe05-m20.bin"
+}

@@ -1,0 +1,6 @@
+cut=16408 expect_prefix=66324 cap=200000 dec=66324 prefix_ok=True
+cut=16408 expect_prefix=66324 cap=70000 dec=66324 prefix_ok=True
+cut=16408 expect_prefix=66324 cap=66324 dec=66324 prefix_ok=True
+cut=49181 expect_prefix=99092 cap=200000 dec=99092 prefix_ok=True
+cut=49181 expect_prefix=99092 cap=70000 dec=70000 prefix_ok=True
+cut=49181 expect_prefix=99092 cap=66324 dec=66324 prefix_ok=True

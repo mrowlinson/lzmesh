@@ -1,0 +1,18 @@
+HTTP/1.1 200 OK
+Server: AppleHttpServer/7b3d349ae60c243cdd677edbde3e93e460f75820
+Date: Wed, 16 Sep 2026 16:48:22 GMT
+Content-Type: text/html
+Content-Length: 18577
+Last-Modified: Mon, 14 Sep 2026 13:31:47 GMT
+ETag: "4891-65b7174ae0019"
+Accept-Ranges: bytes
+X-B3-TraceId: 0440caf85d8c8a9d
+Strict-Transport-Security: max-age=31536000
+Cache-Control: max-age=300, public
+Vary: Accept-Encoding
+Age: 0
+Via: https/1.1 usewr1-edge-lx-001.ts.apple.com (acdn/331.16659), https/1.1 usewr1-edge-bx-012.ts.apple.com (acdn/331.16659)
+X-Cache: hit-stale, miss
+CDNUUID: 1799342e-7452-47e5-bfcd-3cc829f81154-2711736475
+Connection: keep-alive
+

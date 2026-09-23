@@ -1,0 +1,13 @@
+== E cmp 265-vs-host ==
+r0: MATCH size 1
+r1: MATCH size 7
+r2: MATCH size 8
+r21: MATCH size 27
+r22: MATCH size 23
+r64: MATCH size 23
+r4k_ab: MATCH size 29
+r4k_zero: MATCH size 27
+r4k_rand: MATCH size 289
+r64k_a: MATCH size 27
+r64k_text: MATCH size 85
+r256k_text: MATCH size 85

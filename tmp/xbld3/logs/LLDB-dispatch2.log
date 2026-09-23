@@ -1,0 +1,25 @@
+(lldb) thread step-inst-over
+Process 56876 stopped
+   80  	    free(inb); free(outb); free(scratch);
+   81  	    if (h) dlclose(h);
+   82  	    return rc;
+    	^
+(lldb) thread step-inst-over
+Process 56876 stopped
+   80  	    free(inb); free(outb); free(scratch);
+   81  	    if (h) dlclose(h);
+   82  	    return rc;
+    	^
+(lldb) thread step-inst-over
+Process 56876 stopped
+   80  	    free(inb); free(outb); free(scratch);
+   81  	    if (h) dlclose(h);
+   82  	    return rc;
+    	^
+(lldb) p/x $pc
+(unsigned long) 0x0000000100000b40
+(lldb) image lookup -a $pc
+      Address: enc_probe_host[0x0000000100000b40] (enc_probe_host.__TEXT.__text + 1696)
+      Summary: enc_probe_host`main + 1696 at enc_probe.c:83:1
+(lldb) bt 6
+(lldb) quit

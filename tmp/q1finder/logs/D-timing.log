@@ -1,0 +1,14 @@
+D N=8000 kind=rand s=1 enc=7909 min=36000 med=37000 mean=38285 max=49000
+D N=8000 kind=rand s=2 enc=7909 min=36000 med=37000 mean=37619 max=45000
+D N=8000 kind=rand s=3 enc=7909 min=37000 med=38000 mean=38380 max=49000
+D N=8000 kind=collide8 s=1 enc=1052 min=40000 med=42000 mean=77809 max=370000
+D N=8000 kind=collide8 s=2 enc=1052 min=40000 med=42000 mean=55857 max=247000
+D N=8000 kind=collide8 s=3 enc=1052 min=40000 med=41000 mean=50238 max=168000
+CHECKPOINT D N=8000 done
+D N=64000 kind=rand s=1 enc=63919 min=107000 med=110000 mean=118380 max=195000
+D N=64000 kind=rand s=2 enc=63919 min=105000 med=107000 mean=116714 max=235000
+D N=64000 kind=rand s=3 enc=63919 min=105000 med=145000 mean=192666 max=526000
+D N=64000 kind=collide8 s=1 enc=8032 min=141000 med=146000 mean=173809 max=344000
+D N=64000 kind=collide8 s=2 enc=8020 min=141000 med=144000 mean=161000 max=382000
+D N=64000 kind=collide8 s=3 enc=8029 min=141000 med=170000 mean=245571 max=805000
+CHECKPOINT D N=64000 done

@@ -1,0 +1,11 @@
+file nblocks ds0 bo fo flags tc lc lic dc
+m_p16_1Bnoise.enc 1 comp ds=4096 bo=43 fo=48 flags=0200 tc=3 lc=12 lic=18 dc=1
+m_p4_2Bnoise.enc 1 comp ds=4096 bo=37 fo=42 flags=0000 tc=4 lc=16 lic=6 dc=2
+m_p4_noiseend.enc 1 comp ds=4096 bo=23 fo=23 flags=0200 tc=2 lc=6 lic=5 dc=1
+m_p4_noisestart.enc 1 comp ds=4096 bo=22 fo=22 flags=0208 tc=1 lc=6 lic=5 dc=1
+m_p4halfrand.enc 1 comp ds=4096 bo=98 fo=1377 flags=0012 tc=43 lc=49 lic=1930 dc=40
+m_p4p4_4k.enc 1 comp ds=4096 bo=21 fo=21 flags=0208 tc=1 lc=6 lic=4 dc=1
+m_p6p10_4k.enc 1 comp ds=4096 bo=37 fo=43 flags=0000 tc=3 lc=12 lic=10 dc=3
+m_p8p4_4k.enc 1 comp ds=4096 bo=33 fo=33 flags=0000 tc=2 lc=11 lic=9 dc=2
+m_randhalfp4.enc 1 comp ds=4096 bo=99 fo=1375 flags=0012 tc=43 lc=49 lic=1927 dc=41
+m_runA_2Bnoise.enc 1 comp ds=4096 bo=31 fo=36 flags=0200 tc=3 lc=15 lic=3 dc=1

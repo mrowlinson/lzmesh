@@ -1,0 +1,64 @@
+P01 n=5000 enc=27 dec=5000 mok=1 nb=1 exact=1 C5000[bo16,fo16] END@26  fl=0009 tc=1 lc=5 lic=1 dc=0 m=1100 dsym=[] 
+P02 n=5000 enc=29 dec=5000 mok=1 nb=1 exact=1 C5000[bo18,fo18] END@28  fl=0208 tc=1 lc=5 lic=2 dc=1 m=0101 dsym=[01(sb0)] 
+P03 n=5000 enc=32 dec=5000 mok=1 nb=1 exact=1 C5000[bo21,fo21] END@31  fl=0208 tc=1 lc=6 lic=4 dc=1 m=0101 dsym=[03(sb0)] 
+P04 n=5000 enc=36 dec=5000 mok=1 nb=1 exact=1 C5000[bo25,fo25] END@35  fl=0208 tc=1 lc=6 lic=8 dc=1 m=0101 dsym=[07(sb0)] 
+P05 n=20000 enc=27 dec=20000 mok=1 nb=1 exact=1 C20000[bo16,fo16] END@26  fl=0009 tc=1 lc=5 lic=1 dc=0 m=1100 dsym=[] 
+P06 n=20000 enc=36 dec=20000 mok=1 nb=1 exact=1 C20000[bo25,fo25] END@35  fl=0208 tc=1 lc=6 lic=8 dc=1 m=0101 dsym=[07(sb0)] 
+P07 n=20000 enc=97 dec=20000 mok=1 nb=1 exact=1 C20000[bo81,fo86] END@96  fl=0208 tc=1 lc=6 lic=64 dc=1 m=0101 dsym=[1f(sb3)] 
+P08 n=60000 enc=49 dec=60000 mok=1 nb=1 exact=1 C60000[bo33,fo38] END@48  fl=0208 tc=1 lc=6 lic=16 dc=1 m=0101 dsym=[0f(sb1)] 
+P09 n=60000 enc=27 dec=60000 mok=1 nb=1 exact=1 C60000[bo16,fo16] END@26  fl=0009 tc=1 lc=5 lic=1 dc=0 m=1100 dsym=[] 
+P10 n=60000 enc=36 dec=60000 mok=1 nb=1 exact=1 C60000[bo25,fo25] END@35  fl=0208 tc=1 lc=6 lic=8 dc=1 m=0101 dsym=[07(sb0)] 
+P11 n=60000 enc=30 dec=60000 mok=1 nb=1 exact=1 C60000[bo19,fo19] END@29  fl=0208 tc=1 lc=5 lic=3 dc=1 m=0101 dsym=[02(sb0)] 
+P12 n=60000 enc=97 dec=60000 mok=1 nb=1 exact=1 C60000[bo81,fo86] END@96  fl=0208 tc=1 lc=6 lic=64 dc=1 m=0101 dsym=[1f(sb3)] 
+P13 n=200000 enc=27 dec=200000 mok=1 nb=1 exact=1 C200000[bo16,fo16] END@26  fl=0009 tc=1 lc=5 lic=1 dc=0 m=1100 dsym=[] 
+P14 n=200000 enc=36 dec=200000 mok=1 nb=1 exact=1 C200000[bo25,fo25] END@35  fl=0208 tc=1 lc=6 lic=8 dc=1 m=0101 dsym=[07(sb0)] 
+P15 n=200000 enc=97 dec=200000 mok=1 nb=1 exact=1 C200000[bo81,fo86] END@96  fl=0208 tc=1 lc=6 lic=64 dc=1 m=0101 dsym=[1f(sb3)] 
+P16 n=200000 enc=33 dec=200000 mok=1 nb=1 exact=1 C200000[bo22,fo22] END@32  fl=0208 tc=1 lc=6 lic=5 dc=1 m=0101 dsym=[04(sb0)] 
+V01 n=12086 enc=4070 dec=12086 mok=1 nb=1 exact=1 C12086[bo4053,fo4059] END@4069  fl=0000 tc=2 lc=10 lic=4030 dc=2 m=0000 dsym=[47(sb8),41(sb8)] 
+V02 n=4038 enc=4044 dec=4038 mok=1 nb=1 exact=1 R4038 END@4043  
+V03 n=12086 enc=4070 dec=12086 mok=1 nb=1 exact=1 C12086[bo4053,fo4059] END@4069  fl=0000 tc=2 lc=10 lic=4030 dc=2 m=0000 dsym=[47(sb8),41(sb8)] 
+V04 n=4038 enc=4044 dec=4038 mok=1 nb=1 exact=1 R4038 END@4043  
+V05 n=12086 enc=4070 dec=12086 mok=1 nb=1 exact=1 C12086[bo4053,fo4059] END@4069  fl=0000 tc=2 lc=10 lic=4030 dc=2 m=0000 dsym=[47(sb8),41(sb8)] 
+V06 n=4038 enc=4044 dec=4038 mok=1 nb=1 exact=1 R4038 END@4043  
+V07 n=12086 enc=4070 dec=12086 mok=1 nb=1 exact=1 C12086[bo4053,fo4059] END@4069  fl=0000 tc=2 lc=10 lic=4030 dc=2 m=0000 dsym=[47(sb8),41(sb8)] 
+V08 n=4038 enc=4044 dec=4038 mok=1 nb=1 exact=1 R4038 END@4043  
+V09 n=3066 enc=1061 dec=3066 mok=1 nb=1 exact=1 C3066[bo1044,fo1050] END@1060  fl=0000 tc=2 lc=10 lic=1021 dc=2 m=0000 dsym=[38(sb7),3a(sb7)] 
+V10 n=1032 enc=1038 dec=1032 mok=1 nb=1 exact=1 R1032 END@1037  
+V11 n=3062 enc=1061 dec=3062 mok=1 nb=1 exact=1 C3062[bo1044,fo1050] END@1060  fl=0000 tc=2 lc=10 lic=1021 dc=2 m=0000 dsym=[37(sb6),39(sb7)] 
+V12 n=1030 enc=1036 dec=1030 mok=1 nb=1 exact=1 R1030 END@1035  
+V13 n=3062 enc=1061 dec=3062 mok=1 nb=1 exact=1 C3062[bo1044,fo1050] END@1060  fl=0000 tc=2 lc=10 lic=1021 dc=2 m=0000 dsym=[37(sb6),39(sb7)] 
+V14 n=1030 enc=1036 dec=1030 mok=1 nb=1 exact=1 R1030 END@1035  
+V15 n=3062 enc=1061 dec=3062 mok=1 nb=1 exact=1 C3062[bo1044,fo1050] END@1060  fl=0000 tc=2 lc=10 lic=1021 dc=2 m=0000 dsym=[37(sb6),39(sb7)] 
+V16 n=1030 enc=1036 dec=1030 mok=1 nb=1 exact=1 R1030 END@1035  
+S01 n=59 enc=58 dec=59 mok=1 nb=1 exact=1 C59[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen20,rep0)(lit14,mlen12,new-1)lend=0]
+S02 n=58 enc=58 dec=58 mok=1 nb=1 exact=1 C58[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen19,rep0)(lit14,mlen12,new-1)lend=0]
+S03 n=59 enc=58 dec=59 mok=1 nb=1 exact=1 C59[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen20,rep0)(lit14,mlen12,new-1)lend=0]
+S04 n=58 enc=58 dec=58 mok=1 nb=1 exact=1 C58[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen19,rep0)(lit14,mlen12,new-1)lend=0]
+S05 n=59 enc=58 dec=59 mok=1 nb=1 exact=1 C59[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen20,rep0)(lit14,mlen12,new-1)lend=0]
+S06 n=58 enc=58 dec=58 mok=1 nb=1 exact=1 C58[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen19,rep0)(lit14,mlen12,new-1)lend=0]
+S07 n=59 enc=58 dec=59 mok=1 nb=1 exact=1 C59[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen20,rep0)(lit14,mlen12,new-1)lend=0]
+S08 n=58 enc=58 dec=58 mok=1 nb=1 exact=1 C58[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen19,rep0)(lit14,mlen12,new-1)lend=0]
+S09 n=60 enc=59 dec=60 mok=1 nb=1 exact=1 C60[bo43,fo48] END@58  fl=0200 tc=2 lc=3 lic=28 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit13,mlen20,rep0)(lit14,mlen12,new-1)lend=0]
+S10 n=59 enc=59 dec=59 mok=1 nb=1 exact=1 C59[bo43,fo48] END@58  fl=0200 tc=2 lc=3 lic=28 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit13,mlen19,rep0)(lit14,mlen12,new-1)lend=0]
+S11 n=59 enc=58 dec=59 mok=1 nb=1 exact=1 C59[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen20,rep0)(lit14,mlen12,new-1)lend=0]
+S12 n=58 enc=58 dec=58 mok=1 nb=1 exact=1 C58[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen19,rep0)(lit14,mlen12,new-1)lend=0]
+S13 n=59 enc=58 dec=59 mok=1 nb=1 exact=1 C59[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen20,rep0)(lit14,mlen12,new-1)lend=0]
+S14 n=58 enc=58 dec=58 mok=1 nb=1 exact=1 C58[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen19,rep0)(lit14,mlen12,new-1)lend=0]
+S15 n=59 enc=58 dec=59 mok=1 nb=1 exact=1 C59[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen20,rep0)(lit14,mlen12,new-1)lend=0]
+S16 n=58 enc=58 dec=58 mok=1 nb=1 exact=1 C58[bo42,fo47] END@57  fl=0200 tc=2 lc=3 lic=27 dc=1 m=0001 dsym=[0d(sb1)] toks=[(lit12,mlen19,rep0)(lit14,mlen12,new-1)lend=0]
+C01 n=1 enc=7 dec=1 mok=1 nb=1 exact=1 R1 END@6  
+C02 n=2 enc=8 dec=2 mok=1 nb=1 exact=1 R2 END@7  
+C03 n=21 enc=27 dec=21 mok=1 nb=1 exact=1 R21 END@26  
+C04 n=22 enc=23 dec=22 mok=1 nb=1 exact=1 C22[bo12,fo12] END@22  fl=0049 tc=1 lc=1 lic=1 dc=0 m=1110 dsym=[] 
+C05 n=1000 enc=1006 dec=1000 mok=1 nb=1 exact=1 R1000 END@1005  
+C06 n=20000 enc=20006 dec=20000 mok=1 nb=1 exact=1 R20000 END@20005  
+C07 n=60000 enc=60006 dec=60000 mok=1 nb=1 exact=1 R60000 END@60005  
+C08 n=9503 enc=27 dec=9503 mok=1 nb=1 exact=1 C9503[bo16,fo16] END@26  fl=0009 tc=1 lc=5 lic=1 dc=0 m=1100 dsym=[] 
+C09 n=22028 enc=27 dec=22028 mok=1 nb=1 exact=1 C22028[bo16,fo16] END@26  fl=0009 tc=1 lc=5 lic=1 dc=0 m=1100 dsym=[] 
+C10 n=53000 enc=27 dec=53000 mok=1 nb=1 exact=1 C53000[bo16,fo16] END@26  fl=0009 tc=1 lc=5 lic=1 dc=0 m=1100 dsym=[] 
+C11 n=29000 enc=9036 dec=29000 mok=1 nb=1 exact=1 C29000[bo9025,fo9025] END@9035  fl=0008 tc=1 lc=10 lic=9005 dc=0 m=0100 dsym=[] 
+C12 n=29000 enc=9033 dec=29000 mok=1 nb=1 exact=1 C29000[bo9022,fo9022] END@9032  fl=0000 tc=2 lc=10 lic=9001 dc=0 m=0000 dsym=[] 
+C13 n=1060 enc=1034 dec=1060 mok=1 nb=1 exact=1 C1060[bo1023,fo1023] END@1033  fl=0000 tc=2 lc=11 lic=1001 dc=0 m=0000 dsym=[] 
+C14 n=44000 enc=45 dec=44000 mok=1 nb=1 exact=1 C44000[bo29,fo34] END@44  fl=0208 tc=1 lc=6 lic=12 dc=1 m=0101 dsym=[0b(sb1)] 
+C15 n=100000 enc=100006 dec=100000 mok=1 nb=1 exact=1 R100000 END@100005  
+C16 n=102400 enc=289 dec=102400 mok=1 nb=1 exact=1 C102400[bo273,fo278] END@288  fl=0208 tc=1 lc=6 lic=256 dc=1 m=0101 dsym=[2f(sb5)] 

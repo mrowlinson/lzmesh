@@ -1,0 +1,23 @@
+(lldb) target create huffsrc_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/huffsrc/huffsrc_probe' (arm64).
+(lldb) b HuffmanBufferEncodeWithLenghts
+Breakpoint 1: where = libcompression.dylib`HuffmanBufferEncodeWithLenghts, address = 0x0000000191756098
+(lldb) run
+enc_scratch_E00=323468 dec_scratch=65536 enc_scratch_E05=1388428
+Process 37300 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/huffsrc/huffsrc_probe' (arm64)
+Process 37300 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000196312098 libcompression.dylib`HuffmanBufferEncodeWithLenghts
+libcompression.dylib`HuffmanBufferEncodeWithLenghts:
+->  0x196312098 <+0>:  pacibsp 
+    0x19631209c <+4>:  sub    sp, sp, #0x90
+    0x1963120a0 <+8>:  stp    x28, x27, [sp, #0x30]
+    0x1963120a4 <+12>: stp    x26, x25, [sp, #0x40]
+Target 0: (huffsrc_probe) stopped.
+(lldb) memory read -f x -s 4 -c 1 `$pc-0xBA4`
+0x1963114f4: 0xa8c357f6
+(lldb) memory read -f x -s 4 -c 1 `$pc-0xA24`
+0x196311674: 0x2a09039c
+(lldb) memory read -f x -s 4 -c 3 `$pc+0x25C`
+0x1963122f4: 0x91000610 0x54fffdc1 0x7140417f
+(lldb) quit

@@ -1,0 +1,12 @@
+HTTP/1.1 302 Redirect
+Date: Wed, 16 Sep 2026 16:51:50 GMT
+Connection: keep-alive
+Via: http/1.1 usnyc3-edge-fx-029.ts.apple.com (acdn/331.16659)
+Cache-Control: no-store
+Location: https://github.com/apple-oss-distributions/xnu/tags
+Content-Type: text/html
+Content-Language: en
+X-Cache: none
+CDNUUID: 0233530c-367e-4a06-afb8-01483e3aabaf-32634850965
+Content-Length: 257
+

@@ -1,0 +1,173 @@
+L5 ml=3 d= 8 s=0: o=('RAW',) p=('RAW',)
+L5 ml=3 d= 8 s=1: o=('RAW',) p=('RAW',)
+L5 ml=3 d= 8 s=2: o=('RAW',) p=('RAW',)
+L5 ml=3 d= 8 s=3: o=('RAW',) p=('RAW',)
+L5 ml=3 d=15 s=0: o=('RAW',) p=('RAW',)
+L5 ml=3 d=15 s=1: o=('RAW',) p=('RAW',)
+L5 ml=3 d=15 s=2: o=('RAW',) p=('RAW',)
+L5 ml=3 d=15 s=3: o=('RAW',) p=('RAW',)
+L5 ml=3 d=16 s=0: o=('RAW',) p=('RAW',)
+L5 ml=3 d=16 s=1: o=('RAW',) p=('RAW',)
+L5 ml=3 d=16 s=2: SETUP pos=192 ml=4
+L5 ml=3 d=16 s=3: o=('RAW',) p=('RAW',)
+L5 ml=3 d=17 s=0: o=('RAW',) p=('RAW',)
+L5 ml=3 d=17 s=1: o=('RAW',) p=('RAW',)
+L5 ml=3 d=17 s=2: o=('RAW',) p=('RAW',)
+L5 ml=3 d=17 s=3: o=('RAW',) p=('RAW',)
+L5 ml=3 d=24 s=0: o=('RAW',) p=('RAW',)
+L5 ml=3 d=24 s=1: SETUP pos=192 ml=4
+L5 ml=3 d=24 s=2: o=('RAW',) p=('RAW',)
+L5 ml=3 d=24 s=3: o=('RAW',) p=('RAW',)
+L5 ml=4 d= 8 s=0: o=('HUF',) p=('RAW',)
+L5 ml=4 d= 8 s=1: o=('HUF',) p=('RAW',)
+L5 ml=4 d= 8 s=2: o=('HUF',) p=('RAW',)
+L5 ml=4 d= 8 s=3: o=('HUF',) p=('RAW',)
+L5 ml=4 d=15 s=0: o=('HUF',) p=('RAW',)
+L5 ml=4 d=15 s=1: o=('HUF',) p=('RAW',)
+L5 ml=4 d=15 s=2: o=('HUF',) p=('RAW',)
+L5 ml=4 d=15 s=3: o=('HUF',) p=('RAW',)
+L5 ml=4 d=16 s=0: o=('HUF',) p=('RAW',)
+L5 ml=4 d=16 s=1: o=('HUF',) p=('RAW',)
+L5 ml=4 d=16 s=2: o=('HUF',) p=('RAW',)
+L5 ml=4 d=16 s=3: o=('HUF',) p=('RAW',)
+L5 ml=4 d=17 s=0: o=('HUF',) p=('RAW',)
+L5 ml=4 d=17 s=1: o=('HUF',) p=('RAW',)
+L5 ml=4 d=17 s=2: o=('HUF',) p=('RAW',)
+L5 ml=4 d=17 s=3: o=('HUF',) p=('RAW',)
+L5 ml=4 d=24 s=0: o=('HUF',) p=('RAW',)
+L5 ml=4 d=24 s=1: o=('HUF',) p=('RAW',)
+L5 ml=4 d=24 s=2: o=('HUF',) p=('RAW',)
+L5 ml=4 d=24 s=3: o=('HUF',) p=('RAW',)
+L5 ml=5 d= 8 s=0: o=('HUF',) p=('RAW',)
+L5 ml=5 d= 8 s=1: o=('HUF',) p=('RAW',)
+L5 ml=5 d= 8 s=2: o=('HUF',) p=('RAW',)
+L5 ml=5 d= 8 s=3: o=('HUF',) p=('RAW',)
+L5 ml=5 d=15 s=0: o=('HUF',) p=('RAW',)
+L5 ml=5 d=15 s=1: o=('HUF',) p=('RAW',)
+L5 ml=5 d=15 s=2: o=('HUF',) p=('RAW',)
+L5 ml=5 d=15 s=3: o=('HUF',) p=('RAW',)
+L5 ml=5 d=16 s=0: o=('HUF',) p=('RAW',)
+L5 ml=5 d=16 s=1: o=('HUF',) p=('RAW',)
+L5 ml=5 d=16 s=2: o=('HUF',) p=('RAW',)
+L5 ml=5 d=16 s=3: o=('HUF',) p=('RAW',)
+L5 ml=5 d=17 s=0: o=('HUF',) p=('RAW',)
+L5 ml=5 d=17 s=1: o=('HUF',) p=('RAW',)
+L5 ml=5 d=17 s=2: o=('HUF',) p=('RAW',)
+L5 ml=5 d=17 s=3: o=('HUF',) p=('RAW',)
+L5 ml=5 d=24 s=0: o=('HUF',) p=('RAW',)
+L5 ml=5 d=24 s=1: o=('HUF',) p=('RAW',)
+L5 ml=5 d=24 s=2: o=('HUF',) p=('RAW',)
+L5 ml=5 d=24 s=3: o=('HUF',) p=('RAW',)
+L9 ml=3 d= 8 s=0: o=('RAW',) p=('RAW',)
+L9 ml=3 d= 8 s=1: o=('RAW',) p=('RAW',)
+L9 ml=3 d= 8 s=2: o=('RAW',) p=('RAW',)
+L9 ml=3 d= 8 s=3: o=('RAW',) p=('RAW',)
+L9 ml=3 d=15 s=0: o=('RAW',) p=('RAW',)
+L9 ml=3 d=15 s=1: o=('RAW',) p=('RAW',)
+L9 ml=3 d=15 s=2: o=('RAW',) p=('RAW',)
+L9 ml=3 d=15 s=3: o=('RAW',) p=('RAW',)
+L9 ml=3 d=16 s=0: o=('RAW',) p=('RAW',)
+L9 ml=3 d=16 s=1: o=('RAW',) p=('RAW',)
+L9 ml=3 d=16 s=2: SETUP pos=192 ml=4
+L9 ml=3 d=16 s=3: o=('RAW',) p=('RAW',)
+L9 ml=3 d=17 s=0: o=('RAW',) p=('RAW',)
+L9 ml=3 d=17 s=1: o=('RAW',) p=('RAW',)
+L9 ml=3 d=17 s=2: o=('RAW',) p=('RAW',)
+L9 ml=3 d=17 s=3: o=('RAW',) p=('RAW',)
+L9 ml=3 d=24 s=0: o=('RAW',) p=('RAW',)
+L9 ml=3 d=24 s=1: SETUP pos=192 ml=4
+L9 ml=3 d=24 s=2: o=('RAW',) p=('RAW',)
+L9 ml=3 d=24 s=3: o=('RAW',) p=('RAW',)
+L9 ml=4 d= 8 s=0: o=('HUF',) p=('RAW',)
+L9 ml=4 d= 8 s=1: o=('HUF',) p=('RAW',)
+L9 ml=4 d= 8 s=2: o=('HUF',) p=('RAW',)
+L9 ml=4 d= 8 s=3: o=('HUF',) p=('RAW',)
+L9 ml=4 d=15 s=0: o=('HUF',) p=('RAW',)
+L9 ml=4 d=15 s=1: o=('HUF',) p=('RAW',)
+L9 ml=4 d=15 s=2: o=('HUF',) p=('RAW',)
+L9 ml=4 d=15 s=3: o=('HUF',) p=('RAW',)
+L9 ml=4 d=16 s=0: o=('HUF',) p=('RAW',)
+L9 ml=4 d=16 s=1: o=('HUF',) p=('RAW',)
+L9 ml=4 d=16 s=2: o=('HUF',) p=('RAW',)
+L9 ml=4 d=16 s=3: o=('HUF',) p=('RAW',)
+L9 ml=4 d=17 s=0: o=('HUF',) p=('RAW',)
+L9 ml=4 d=17 s=1: o=('HUF',) p=('RAW',)
+L9 ml=4 d=17 s=2: o=('HUF',) p=('RAW',)
+L9 ml=4 d=17 s=3: o=('HUF',) p=('RAW',)
+L9 ml=4 d=24 s=0: o=('HUF',) p=('RAW',)
+L9 ml=4 d=24 s=1: o=('HUF',) p=('RAW',)
+L9 ml=4 d=24 s=2: o=('HUF',) p=('RAW',)
+L9 ml=4 d=24 s=3: o=('HUF',) p=('RAW',)
+L9 ml=5 d= 8 s=0: o=('HUF',) p=('RAW',)
+L9 ml=5 d= 8 s=1: o=('HUF',) p=('RAW',)
+L9 ml=5 d= 8 s=2: o=('HUF',) p=('RAW',)
+L9 ml=5 d= 8 s=3: o=('HUF',) p=('RAW',)
+L9 ml=5 d=15 s=0: o=('HUF',) p=('RAW',)
+L9 ml=5 d=15 s=1: o=('HUF',) p=('RAW',)
+L9 ml=5 d=15 s=2: o=('HUF',) p=('RAW',)
+L9 ml=5 d=15 s=3: o=('HUF',) p=('RAW',)
+L9 ml=5 d=16 s=0: o=('HUF',) p=('RAW',)
+L9 ml=5 d=16 s=1: o=('HUF',) p=('RAW',)
+L9 ml=5 d=16 s=2: o=('HUF',) p=('RAW',)
+L9 ml=5 d=16 s=3: o=('HUF',) p=('RAW',)
+L9 ml=5 d=17 s=0: o=('HUF',) p=('RAW',)
+L9 ml=5 d=17 s=1: o=('HUF',) p=('RAW',)
+L9 ml=5 d=17 s=2: o=('HUF',) p=('RAW',)
+L9 ml=5 d=17 s=3: o=('HUF',) p=('RAW',)
+L9 ml=5 d=24 s=0: o=('HUF',) p=('RAW',)
+L9 ml=5 d=24 s=1: o=('HUF',) p=('RAW',)
+L9 ml=5 d=24 s=2: o=('HUF',) p=('RAW',)
+L9 ml=5 d=24 s=3: o=('HUF',) p=('RAW',)
+L1 ml=6 d= 8 s=0: o=('HUF',) p=('RAW',)
+L1 ml=6 d= 8 s=1: o=('HUF',) p=('RAW',)
+L1 ml=6 d= 8 s=2: o=('HUF',) p=('RAW',)
+L1 ml=6 d= 8 s=3: o=('HUF',) p=('RAW',)
+L1 ml=6 d=24 s=0: o=('HUF',) p=('RAW',)
+L1 ml=6 d=24 s=1: SETUP pos=160 ml=7
+L1 ml=6 d=24 s=2: o=('HUF',) p=('RAW',)
+L1 ml=6 d=24 s=3: o=('HUF',) p=('RAW',)
+L1 ml=7 d= 8 s=0: o=('HUF',) p=('RAW',)
+L1 ml=7 d= 8 s=1: o=('HUF',) p=('RAW',)
+L1 ml=7 d= 8 s=2: o=('HUF',) p=('RAW',)
+L1 ml=7 d= 8 s=3: o=('HUF',) p=('RAW',)
+L1 ml=7 d=24 s=0: o=('HUF',) p=('RAW',)
+L1 ml=7 d=24 s=1: o=('HUF',) p=('RAW',)
+L1 ml=7 d=24 s=2: o=('HUF',) p=('RAW',)
+L1 ml=7 d=24 s=3: o=('HUF',) p=('RAW',)
+--- GAP summary (o==P0, p!=P0) ---
+GAP=0/131
+--- frame-class census ---
+  L1 ml=6 d= 8 o=HUF p=RAW: 4
+  L1 ml=6 d=24 o=HUF p=RAW: 3
+  L1 ml=7 d= 8 o=HUF p=RAW: 4
+  L1 ml=7 d=24 o=HUF p=RAW: 4
+  L5 ml=3 d= 8 o=RAW p=RAW: 4
+  L5 ml=3 d=15 o=RAW p=RAW: 4
+  L5 ml=3 d=16 o=RAW p=RAW: 3
+  L5 ml=3 d=17 o=RAW p=RAW: 4
+  L5 ml=3 d=24 o=RAW p=RAW: 3
+  L5 ml=4 d= 8 o=HUF p=RAW: 4
+  L5 ml=4 d=15 o=HUF p=RAW: 4
+  L5 ml=4 d=16 o=HUF p=RAW: 4
+  L5 ml=4 d=17 o=HUF p=RAW: 4
+  L5 ml=4 d=24 o=HUF p=RAW: 4
+  L5 ml=5 d= 8 o=HUF p=RAW: 4
+  L5 ml=5 d=15 o=HUF p=RAW: 4
+  L5 ml=5 d=16 o=HUF p=RAW: 4
+  L5 ml=5 d=17 o=HUF p=RAW: 4
+  L5 ml=5 d=24 o=HUF p=RAW: 4
+  L9 ml=3 d= 8 o=RAW p=RAW: 4
+  L9 ml=3 d=15 o=RAW p=RAW: 4
+  L9 ml=3 d=16 o=RAW p=RAW: 3
+  L9 ml=3 d=17 o=RAW p=RAW: 4
+  L9 ml=3 d=24 o=RAW p=RAW: 3
+  L9 ml=4 d= 8 o=HUF p=RAW: 4
+  L9 ml=4 d=15 o=HUF p=RAW: 4
+  L9 ml=4 d=16 o=HUF p=RAW: 4
+  L9 ml=4 d=17 o=HUF p=RAW: 4
+  L9 ml=4 d=24 o=HUF p=RAW: 4
+  L9 ml=5 d= 8 o=HUF p=RAW: 4
+  L9 ml=5 d=15 o=HUF p=RAW: 4
+  L9 ml=5 d=16 o=HUF p=RAW: 4
+  L9 ml=5 d=17 o=HUF p=RAW: 4
+  L9 ml=5 d=24 o=HUF p=RAW: 4

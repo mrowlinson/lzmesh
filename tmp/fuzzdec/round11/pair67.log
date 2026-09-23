@@ -1,0 +1,11 @@
+shard07: 70/280 rows find=0 {} (41.9s)
+shard06: 70/280 rows find=0 {} (42.7s)
+shard06: 140/280 rows find=18 {'DEC_ZERO_ASYM': 18} (75.4s)
+shard07: 140/280 rows find=11 {'DEC_ZERO_ASYM': 11} (75.6s)
+shard06: 210/280 rows find=23 {'DEC_ZERO_ASYM': 23} (102.2s)
+shard07: 210/280 rows find=23 {'DEC_ZERO_ASYM': 23} (102.8s)
+shard06: 280/280 rows find=47 {'DEC_ZERO_ASYM': 47} (130.7s)
+shard06 DONE rows=280 mutants=13440 find=47 {'DEC_ZERO_ASYM': 47} agree={'both_ok_equal': 3558, 'both_refused': 10115} sec=130.7 FAIL
+shard07: 280/280 rows find=55 {'DEC_ZERO_ASYM': 55} (130.8s)
+shard07 DONE rows=280 mutants=13440 find=55 {'DEC_ZERO_ASYM': 55} agree={'both_ok_equal': 3412, 'both_refused': 10253} sec=130.8 FAIL
+PAIR67-DONE

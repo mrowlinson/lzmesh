@@ -1,0 +1,30 @@
+(lldb) command source -s 0 'logs/lldb1.cmd'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/logs/lldb1.cmd'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/qh4
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/qh4' (arm64).
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: no locations (pending).
+WARNING:  Unable to resolve breakpoint to any actual locations.
+(lldb) run enc inputs/SCR-U3-P1040.bin out/LLDB.lz out/LLDB.dec 0xE05 1
+1 location added to breakpoint 1
+Process 52795 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/qh4' (arm64)
+Process 52795 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (qh4) stopped.
+(lldb) register read x0 x1 x2 x3 x4 x5
+      x0 = 0x00000074f9000000
+      x1 = 0x0000000000002350
+      x2 = 0x000000010061e6e0
+      x3 = 0x0000000000001f40
+      x4 = 0x0000000000000000
+      x5 = 0x0000000000000e05
+(lldb) p/x $x5
+(unsigned long) 0x0000000000000e05
+(lldb) image list libcompression
+error: no modules found that match 'libcompression'

@@ -1,0 +1,15 @@
+L5 t16383vs16384: len 3261/3252 first_diff@1 frac=0.000
+L5 t32767vs32768: len 6346/6347 first_diff@5597 frac=0.882
+L5 t65535vs65536: len 12426/12426 first_diff@5597 frac=0.450
+L9 t16383vs16384: len 3260/3252 first_diff@1 frac=0.000
+L9 t32767vs32768: len 6341/6344 first_diff@5596 frac=0.883
+L9 t65535vs65536: len 12346/12346 first_diff@5596 frac=0.453
+L5 t16382vs16383: len 3261/3261 first_diff@1 frac=0.000
+L5 t32766vs32767: len 6343/6346 first_diff@5597 frac=0.882
+L5 t65534vs65535: len 12426/12426 first_diff@5597 frac=0.450
+L9 t16382vs16383: len 3260/3260 first_diff@1 frac=0.000
+L9 t32766vs32767: len 6343/6341 first_diff@1 frac=0.000
+L9 t65534vs65535: len 12346/12346 first_diff@5596 frac=0.453
+--- skip-9 (past single-block header) ---
+L5 t16382vs16383 body: first_diff@8 (of 3252)
+L9 t16382vs16383 body: first_diff@8 (of 3251)

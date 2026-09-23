@@ -1,0 +1,58 @@
+# B-BIN exhaustive log new_min=3
+alphabet=['0x41', '0x42'] lens=1..14 total_inputs=32766 secs=12.85
+variants=V1..V4 x take=('A1', 'REP-ALWAYS') x minlen=(2, 9)
+time_end=2026-09-17T04:22:35Z
+
+## V0 combinatorics (ANY-R ceiling)
+V0-L2: inputs_hit=32286/32766 hits=112370
+V0-L9: inputs_hit=72/32766 hits=108
+
+## Reachable strict (per config)
+V1-A1-L2: strict_inputs=280 strict_hits=280 loose_inputs=280
+V1-A1-L9: strict_inputs=0 strict_hits=0 loose_inputs=0
+V1-REP-ALWAYS-L2: strict_inputs=272 strict_hits=272 loose_inputs=272
+V1-REP-ALWAYS-L9: strict_inputs=0 strict_hits=0 loose_inputs=0
+V2-A1-L2: strict_inputs=176 strict_hits=176 loose_inputs=176
+V2-A1-L9: strict_inputs=0 strict_hits=0 loose_inputs=0
+V2-REP-ALWAYS-L2: strict_inputs=190 strict_hits=190 loose_inputs=190
+V2-REP-ALWAYS-L9: strict_inputs=0 strict_hits=0 loose_inputs=0
+V3-A1-L2: strict_inputs=136 strict_hits=136 loose_inputs=136
+V3-A1-L9: strict_inputs=0 strict_hits=0 loose_inputs=0
+V3-REP-ALWAYS-L2: strict_inputs=132 strict_hits=132 loose_inputs=132
+V3-REP-ALWAYS-L9: strict_inputs=0 strict_hits=0 loose_inputs=0
+V4-A1-L2: strict_inputs=170 strict_hits=170 loose_inputs=170
+V4-A1-L9: strict_inputs=0 strict_hits=0 loose_inputs=0
+V4-REP-ALWAYS-L2: strict_inputs=166 strict_hits=166 loose_inputs=166
+V4-REP-ALWAYS-L9: strict_inputs=0 strict_hits=0 loose_inputs=0
+
+## First strict-L2 constructions (up to 20)
+41414242414142414141 ascii=AABBAABAAA pos=8 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V1-A1
+41414242414142414141 ascii=AABBAABAAA pos=8 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V1-REP-ALWAYS
+42424141424241424242 ascii=BBAABBABBB pos=8 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V1-A1
+42424141424241424242 ascii=BBAABBABBB pos=8 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V1-REP-ALWAYS
+4141414242414142414141 ascii=AAABBAABAAA pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V3-A1
+4141414242414142414141 ascii=AAABBAABAAA pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V3-REP-ALWAYS
+4142414241414241414141 ascii=ABABAABAAAA pos=9 R=(3, 2, 1, 1) L=2 slots=((1, 2), (2, 1), (3, 1)) V1-A1
+4142414241414241414141 ascii=ABABAABAAAA pos=9 R=(3, 2, 1, 1) L=2 slots=((1, 2), (2, 1), (3, 1)) V1-REP-ALWAYS
+4142424141424241424242 ascii=ABBAABBABBB pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V1-A1
+4142424141424241424242 ascii=ABBAABBABBB pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V1-REP-ALWAYS
+4142424141424241424242 ascii=ABBAABBABBB pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V3-A1
+4142424141424241424242 ascii=ABBAABBABBB pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V3-REP-ALWAYS
+4142424241414242414141 ascii=ABBBAABBAAA pos=9 R=(5, 1, 1, 1) L=2 slots=((0, 5), (1, 1), (2, 1), (3, 1)) V1-A1
+4142424241414242414141 ascii=ABBBAABBAAA pos=9 R=(5, 1, 1, 1) L=2 slots=((0, 5), (1, 1), (2, 1), (3, 1)) V1-REP-ALWAYS
+4241414142424141424242 ascii=BAAABBAABBB pos=9 R=(5, 1, 1, 1) L=2 slots=((0, 5), (1, 1), (2, 1), (3, 1)) V1-A1
+4241414142424141424242 ascii=BAAABBAABBB pos=9 R=(5, 1, 1, 1) L=2 slots=((0, 5), (1, 1), (2, 1), (3, 1)) V1-REP-ALWAYS
+4241414242414142414141 ascii=BAABBAABAAA pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V1-A1
+4241414242414142414141 ascii=BAABBAABAAA pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V1-REP-ALWAYS
+4241414242414142414141 ascii=BAABBAABAAA pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V3-A1
+4241414242414142414141 ascii=BAABBAABAAA pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1)) V3-REP-ALWAYS
+
+## First per config (strict-L2)
+('V1', 'A1', 2): 41414242414142414141 ascii=AABBAABAAA pos=8 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1))
+('V1', 'REP-ALWAYS', 2): 41414242414142414141 ascii=AABBAABAAA pos=8 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1))
+('V2', 'A1', 2): 414142414241414241414141 ascii=AABABAABAAAA pos=10 R=(3, 2, 1, 1) L=2 slots=((1, 2), (2, 1), (3, 1))
+('V2', 'REP-ALWAYS', 2): 414142414241414142424242 ascii=AABABAAABBBB pos=10 R=(1, 2, 1, 1) L=2 slots=((0, 1), (1, 2), (2, 1), (3, 1))
+('V3', 'A1', 2): 4141414242414142414141 ascii=AAABBAABAAA pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1))
+('V3', 'REP-ALWAYS', 2): 4141414242414142414141 ascii=AAABBAABAAA pos=9 R=(4, 1, 1, 1) L=2 slots=((0, 4), (1, 1), (2, 1), (3, 1))
+('V4', 'A1', 2): 414142414241414142424242 ascii=AABABAAABBBB pos=10 R=(1, 2, 1, 1) L=2 slots=((0, 1), (1, 2), (2, 1), (3, 1))
+('V4', 'REP-ALWAYS', 2): 414142414241414142424242 ascii=AABABAAABBBB pos=10 R=(1, 2, 1, 1) L=2 slots=((0, 1), (1, 2), (2, 1), (3, 1))

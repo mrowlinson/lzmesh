@@ -1,0 +1,5 @@
+inputs=20 lanes_total=125 lanes_with_pad=103
+abs_bit1_set(final byte bit1=1, any k)=53
+pad_bit1abs(k<=1 and bit1=1)=15
+pad_nonzero=88
+per_lane_idx: {"0": {"n": 18, "bit1pad": 5, "nz": 17}, "1": {"n": 14, "bit1pad": 3, "nz": 14}, "3": {"n": 11, "bit1pad": 1, "nz": 8}, "4": {"n": 13, "bit1pad": 2, "nz": 11}, "5": {"n": 12, "bit1pad": 0, "nz": 9}, "6": {"n": 13, "bit1pad": 1, "nz": 10}, "7": {"n": 11, "bit1pad": 3, "nz": 9}, "2": {"n": 11, "bit1pad": 0, "nz": 10}}

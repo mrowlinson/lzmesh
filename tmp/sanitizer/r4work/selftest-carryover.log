@@ -1,0 +1,12 @@
+selftest_pack1=0
+== d06 in=22 gold=23 emit=23 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== f1 in=512 gold=29 emit=29 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== f2 in=512 gold=32 emit=32 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== f3 in=512 gold=49 emit=49 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== f4 in=512 gold=25 emit=25 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== h6 in=510 gold=84 emit=84 tag_g=01 tag_e=01: IDENT

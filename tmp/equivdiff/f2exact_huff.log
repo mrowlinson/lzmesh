@@ -1,0 +1,19 @@
+(lldb) command script import ./f2exact.py
+f2exact: command installed
+(lldb) f2exact /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/equivdiff/lldb_huff
+text1K e=115 d=1000 ok=1
+rnd16-5K e=2891 d=5000 ok=1
+f2exact: tgt=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/equivdiff/lldb_huff fb=0x196310a9c
+f2exact: V3 v2 bytes=455252202753424461746127206f626a65637420686173206e6f20617474726962757465202747657442797465537472696e6727 expect=00000000010000000200000003000000
+f2exact: A1 lanes=0x16fdfe730
+f2exact: A2 lanes=0x16fdfe730
+f2exact: A3 lanes=0x16fdfe730
+f2exact: A4 lanes=0x16fdfe730
+f2exact: F2 w11=498 scalar_sum=498 match=True taken=False
+f2exact: A5 lanes=0x16fdfe730
+f2exact: A6 lanes=0x16fdfe730
+f2exact: A7 lanes=0x16fdfe730
+f2exact: A8 lanes=0x16fdfe730
+f2exact: F2 w11=22883 scalar_sum=22883 match=True taken=False
+f2exact: done
+(lldb) quit

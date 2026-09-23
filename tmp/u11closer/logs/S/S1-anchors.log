@@ -1,0 +1,53 @@
+== file
+work/pal26.dylib: Mach-O 64-bit dynamically linked shared library arm64
+== sha
+5b66dd288f0b1e03206ae5cb5c2b76401c0cf38c6dbaff8b1893df8f25f7d54e  work/pal26.dylib
+== nm count
+     621
+== classes
+ 431 t
+ 101 s
+  54 T
+   4 d
+   1 _stat
+   1 _reallocf
+   1 _open
+   1 _munmap
+   1 _mmap
+   1 _memset_s
+== size
+Segment __TEXT: 868352
+	Section __text: 371132
+	Section __stubs: 348
+	Section __const: 485569
+	Section __cstring: 311
+	Section __unwind_info: 1640
+	Section __eh_frame: 1096
+	total 860096
+Segment __DATA_CONST: 16384
+	Section __got: 248
+	Section __const: 4616
+	total 4864
+Segment __DATA: 16384
+	Section __data: 128
+	Section __common: 4608 (zerofill)
+	total 4736
+Segment __LINKEDIT: 65536
+total 966656
+== Pal needle
+000000000001ac48 t _pal_decode_scratch_size
+000000000001ac50 t _pal_decode_buffer
+000000000001ba50 t _PalDecoderFetchStream
+000000000001bb30 t _pal_encode_scratch_size
+000000000001bb68 t _pal_encode_buffer
+000000000001da44 t _PalEncoderFlush
+000000000001e2cc t _PalEncoderAppendStream
+== pos control
+1
+== pal_encode_buffer
+000000000001bb68 t _pal_encode_buffer
+== rep/maxDistance
+000000000007b46c s __ZL14PalCopyFirst16Phj.rep_distance
+000000000007b47c s __ZL14PalCopyFirst16Phj.rep_distance4
+000000000007b48c s __ZL14PalCopyFirst16Phj.rep_distance8
+000000000007b4c0 s __ZL14PalFilterMatchjj.maxDistance

@@ -1,0 +1,62 @@
+(lldb) settings set auto-confirm true
+(lldb) target create ./ceil_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc/ceil_probe' (arm64).
+(lldb) br set -n main
+Breakpoint 1: where = ceil_probe`main + 44 at ceil_probe.c:25:9, address = 0x00000001000004cc
+(lldb) run 100 100 1
+Process 1679 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc/ceil_probe' (arm64)
+Process 1679 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000004cc ceil_probe`main(argc=4, argv=0x000000016fdff1c0) at ceil_probe.c:25:9
+   22  	}
+   23  	
+   24  	int main(int argc, char **argv) {
+-> 25  	    if (argc != 4) { fprintf(stderr, "usage: %s R M newdist\n", argv[0]); return 2; }
+    	        ^
+   26  	    long R = atol(argv[1]), M = atol(argv[2]);
+   27  	    int nd = atoi(argv[3]);
+   28  	    if (R < 3 || M < 2) { fprintf(stderr, "need R>=3 M>=2\n"); return 2; }
+Target 0: (ceil_probe) stopped.
+(lldb) command script import ./sitefind.py
+ANCHOR compression_decode_buffer=0x1963095a4
+HOST TEXT base=0x1963037c0
+PATTERN HITS: ['0x19630dda8']
+HOST SITE cmp=0x19630ddac bgt=0x19630ddb0
+BP 2 @ 0x19630ddac
+(lldb) br disable 1
+1 breakpoints disabled.
+(lldb) run 62879 100 0
+Process 1679 exited with status = 9 (0x00000009) killed
+Process 1684 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc/ceil_probe' (arm64)
+Process 1684 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x000000019630ddac libcompression.dylib`msh_decode_buffer + 460
+libcompression.dylib`msh_decode_buffer:
+->  0x19630ddac <+460>: cmp    x11, #0x10, lsl #12       ; =0x10000 
+    0x19630ddb0 <+464>: b.gt   0x19630e978               ; <+3480>
+    0x19630ddb4 <+468>: subs   w11, w9, w8
+    0x19630ddb8 <+472>: csel   x12, xzr, x10, eq
+Target 0: (ceil_probe) stopped.
+(lldb) p/x $x11
+(unsigned long) 0x000000000000fff0
+(lldb) continue
+R=62879 M=100 nd=0 ds=62980 bo=62896 lc=6 ret=62980 accept=1 match=1
+Process 1684 resuming
+Process 1684 exited with status = 0 (0x00000000)
+(lldb) run 62880 100 0
+Process 1690 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc/ceil_probe' (arm64)
+Process 1690 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x000000019630ddac libcompression.dylib`msh_decode_buffer + 460
+libcompression.dylib`msh_decode_buffer:
+->  0x19630ddac <+460>: cmp    x11, #0x10, lsl #12       ; =0x10000 
+    0x19630ddb0 <+464>: b.gt   0x19630e978               ; <+3480>
+    0x19630ddb4 <+468>: subs   w11, w9, w8
+    0x19630ddb8 <+472>: csel   x12, xzr, x10, eq
+Target 0: (ceil_probe) stopped.
+(lldb) p/x $x11
+(unsigned long) 0x0000000000010010
+(lldb) continue
+R=62880 M=100 nd=0 ds=62981 bo=62897 lc=6 ret=0 accept=0 match=1
+Process 1690 resuming
+Process 1690 exited with status = 0 (0x00000000)

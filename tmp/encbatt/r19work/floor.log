@@ -1,0 +1,24 @@
+L1 p= 5 ml= 3: o=16 p=RAW BOTH-SKIP
+L1 p= 5 ml= 4: o=17 p=RAW BOTH-SKIP
+L1 p= 5 ml= 5: o=18 p=RAW BOTH-SKIP
+L1 p= 5 ml= 6: o=5 p=RAW SPLIT!
+L1 p= 5 ml= 7: o=5 p=RAW SPLIT!
+L1 p= 5 ml= 8: o=5 p=RAW SPLIT!
+L1 p= 5 ml= 9: o=5 p=RAW SPLIT!
+L1 p= 5 ml=10: o=5 p=RAW SPLIT!
+L1 p= 8 ml= 3: o=23 p=RAW BOTH-SKIP
+L1 p= 8 ml= 4: o=24 p=RAW BOTH-SKIP
+L1 p= 8 ml= 5: o=25 p=RAW BOTH-SKIP
+L1 p= 8 ml= 6: o=8 p=RAW SPLIT!
+L1 p= 8 ml= 7: o=8 p=RAW SPLIT!
+L1 p= 8 ml= 8: o=8 p=RAW SPLIT!
+L1 p= 8 ml= 9: o=8 p=RAW SPLIT!
+L1 p= 8 ml=10: o=8 p=RAW SPLIT!
+L1 p=12 ml= 3: o=23 p=RAW BOTH-SKIP
+L1 p=12 ml= 4: o=24 p=RAW BOTH-SKIP
+L1 p=12 ml= 5: o=25 p=RAW BOTH-SKIP
+L1 p=12 ml= 6: o=12 p=RAW SPLIT!
+L1 p=12 ml= 7: o=12 p=RAW SPLIT!
+L1 p=12 ml= 8: o=12 p=RAW SPLIT!
+L1 p=12 ml= 9: o=12 p=RAW SPLIT!
+L1 p=12 ml=10: o=12 p=RAW SPLIT!

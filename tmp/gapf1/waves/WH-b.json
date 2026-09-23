@@ -1,0 +1,326 @@
+[
+ {
+  "cell": "F1-085",
+  "meta": {
+   "variant": "base",
+   "p": 170,
+   "seed": 0,
+   "wave": "WH-b",
+   "pred": "gate-lose",
+   "suffix": 96,
+   "cell": "F1-085",
+   "file": "F1-085.bin",
+   "len": 318
+  },
+  "legs": {
+   "E05": {
+    "harness": {
+     "in": "318",
+     "enc": "217",
+     "dec": "318",
+     "mok": "1",
+     "enc_scratch": "1388428",
+     "dec_scratch": "65536"
+    },
+    "enc_len": 217,
+    "enc_head": "013e010000c700ce000102030405060708090a0b0c0d0e0f1011121314151617",
+    "walk_ok": true,
+    "nblocks": 1,
+    "b0": {
+     "type": "comp",
+     "ds": 318,
+     "bo": 199,
+     "fo": 206,
+     "flags": 0,
+     "tc": 4,
+     "lc": 4,
+     "litc": 178,
+     "dc": 4,
+     "modes": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "mode_names": [
+      "RAW",
+      "RAW",
+      "RAW",
+      "RAW"
+     ],
+     "region": 7,
+     "br_overrun": false,
+     "replay_note": null,
+     "replay_error": null
+    },
+    "suffix_zero_assumed": false,
+    "len_used": "4/4",
+    "dist_used": "4/4",
+    "toks_abs": [
+     [
+      0,
+      100,
+      99,
+      11,
+      60,
+      1,
+      "e9",
+      null,
+      0
+     ],
+     [
+      1,
+      111,
+      0,
+      15,
+      90,
+      1,
+      "2d",
+      null,
+      4
+     ],
+     [
+      2,
+      171,
+      45,
+      19,
+      60,
+      1,
+      "f1",
+      null,
+      0
+     ],
+     [
+      3,
+      223,
+      33,
+      95,
+      1,
+      1,
+      "ff",
+      null,
+      0
+     ]
+    ],
+    "term": "n(95,1,None)"
+   }
+  },
+  "auto_E05": "LAZY+1 ml=19 d=60 nd=1 rep=None lit=45 tok=f1"
+ },
+ {
+  "cell": "F1-086",
+  "meta": {
+   "variant": "up-kill-S0",
+   "p": 170,
+   "seed": 0,
+   "wave": "WH-b",
+   "pred": "flip?",
+   "suffix": 96,
+   "cell": "F1-086",
+   "file": "F1-086.bin",
+   "len": 318
+  },
+  "legs": {
+   "E05": {
+    "harness": {
+     "in": "318",
+     "enc": "220",
+     "dec": "318",
+     "mok": "1",
+     "enc_scratch": "1388428",
+     "dec_scratch": "65536"
+    },
+    "enc_len": 220,
+    "enc_head": "013e010000ca00d1000102030405060708090a0b0c0d0e0f1011121314151617",
+    "walk_ok": true,
+    "nblocks": 1,
+    "b0": {
+     "type": "comp",
+     "ds": 318,
+     "bo": 202,
+     "fo": 209,
+     "flags": 0,
+     "tc": 4,
+     "lc": 4,
+     "litc": 181,
+     "dc": 4,
+     "modes": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "mode_names": [
+      "RAW",
+      "RAW",
+      "RAW",
+      "RAW"
+     ],
+     "region": 7,
+     "br_overrun": false,
+     "replay_note": null,
+     "replay_error": null
+    },
+    "suffix_zero_assumed": false,
+    "len_used": "4/4",
+    "dist_used": "4/4",
+    "toks_abs": [
+     [
+      0,
+      103,
+      102,
+      8,
+      60,
+      1,
+      "e6",
+      null,
+      0
+     ],
+     [
+      1,
+      111,
+      0,
+      15,
+      90,
+      1,
+      "2d",
+      null,
+      4
+     ],
+     [
+      2,
+      171,
+      45,
+      19,
+      60,
+      1,
+      "f1",
+      null,
+      0
+     ],
+     [
+      3,
+      223,
+      33,
+      95,
+      1,
+      1,
+      "ff",
+      null,
+      0
+     ]
+    ],
+    "term": "n(95,1,None)"
+   }
+  },
+  "auto_E05": "LAZY+1 ml=19 d=60 nd=1 rep=None lit=45 tok=f1"
+ },
+ {
+  "cell": "F1-087",
+  "meta": {
+   "variant": "down",
+   "p": 170,
+   "seed": 0,
+   "wave": "WH-b",
+   "pred": "same",
+   "suffix": 96,
+   "cell": "F1-087",
+   "file": "F1-087.bin",
+   "len": 318
+  },
+  "legs": {
+   "E05": {
+    "harness": {
+     "in": "318",
+     "enc": "217",
+     "dec": "318",
+     "mok": "1",
+     "enc_scratch": "1388428",
+     "dec_scratch": "65536"
+    },
+    "enc_len": 217,
+    "enc_head": "013e010000c700ce000102030405060708090a0b0c0d0e0f1011121314151617",
+    "walk_ok": true,
+    "nblocks": 1,
+    "b0": {
+     "type": "comp",
+     "ds": 318,
+     "bo": 199,
+     "fo": 206,
+     "flags": 0,
+     "tc": 4,
+     "lc": 4,
+     "litc": 178,
+     "dc": 4,
+     "modes": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "mode_names": [
+      "RAW",
+      "RAW",
+      "RAW",
+      "RAW"
+     ],
+     "region": 7,
+     "br_overrun": false,
+     "replay_note": null,
+     "replay_error": null
+    },
+    "suffix_zero_assumed": false,
+    "len_used": "4/4",
+    "dist_used": "4/4",
+    "toks_abs": [
+     [
+      0,
+      100,
+      99,
+      11,
+      60,
+      1,
+      "e9",
+      null,
+      0
+     ],
+     [
+      1,
+      111,
+      0,
+      15,
+      90,
+      1,
+      "2d",
+      null,
+      4
+     ],
+     [
+      2,
+      171,
+      45,
+      19,
+      60,
+      1,
+      "f1",
+      null,
+      0
+     ],
+     [
+      3,
+      223,
+      33,
+      95,
+      1,
+      1,
+      "ff",
+      null,
+      0
+     ]
+    ],
+    "term": "n(95,1,None)"
+   }
+  },
+  "auto_E05": "LAZY+1 ml=19 d=60 nd=1 rep=None lit=45 tok=f1"
+ }
+]

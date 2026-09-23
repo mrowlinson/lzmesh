@@ -1,0 +1,16 @@
+{
+ "mutants": 18750,
+ "agree5": 18750,
+ "pair_divs": {
+  "port-host": 0,
+  "port-s26": 0,
+  "port-s27": 0,
+  "port-stv": 0,
+  "host-s26": 0,
+  "host-s27": 0,
+  "host-stv": 0,
+  "s26-s27": 0
+ },
+ "n_div_mutants": 0,
+ "seconds": 526.2
+}

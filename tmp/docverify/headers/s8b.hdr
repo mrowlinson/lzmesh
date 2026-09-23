@@ -1,0 +1,12 @@
+HTTP/1.1 302 Redirect
+Date: Wed, 16 Sep 2026 16:51:32 GMT
+Connection: keep-alive
+Via: http/1.1 usnyc3-edge-fx-030.ts.apple.com (acdn/331.16659)
+Cache-Control: no-store
+Location: https://github.com/apple-oss-distributions/LZFSE/archive/refs/tags/LZFSE-1.tar.gz
+Content-Type: text/html
+Content-Language: en
+X-Cache: none
+CDNUUID: df386199-b061-4fe3-a908-47b828f9fd43-32630823807
+Content-Length: 257
+

@@ -1,0 +1,36 @@
+binary                            exit  pass  fail  xfail  xpass  san  note
+test_boundary                        0    64     0      0      0  no   
+test_comp_roundtrip                  0    84     0      8      0  no   
+test_e00_vectors                     0     4     0      0      6  no   
+test_framing                         0    18     0      0      0  no   
+test_huff_suffix                     0    18     0      0      0  no   
+test_m16_db7                         0     3     0      0      0  no   
+test_m16_mtf_za                      0     7     0      0      0  no   
+test_m16_shapep_eb4                  0    47     0      0      0  no   
+test_m19_c21                         0    17     0      0      0  no   
+test_m19_cli_cap                      0    16     0      0      0  no   rerun-w-cli
+test_m19_m12                         0     9     0      0      0  no   
+test_m19_shapep_long                 0    55     0      0      0  no   
+test_m21_shapep_suf                  0    91     0      0      0  no   
+test_m21_wrap_split                  0     8     0      0      0  no   
+test_m22_e2a                         0    27     0      0      0  no   
+test_m22_shaper                      0    42     0      0      0  no   
+test_m23_match_wrap                  0    12     0      0      0  no   
+test_m24_e2a_tail                    0    18     0      0      0  no   
+test_m24_u6q_dec                     0    19     0      0      0  no   
+test_m25_shaper12                    0    15     0      0      0  no   
+test_m25_shaper12_veto               0    18     0      0      0  no   
+test_m26_shaper12b                   0    16     0      0      0  no   
+test_m26_shaper12b_veto              0    24     0      0      0  no   
+test_m27_e2c_veto                    0    21     0      0      0  no   
+test_m27_tokrepeat                   0    25     0      0      0  no   
+test_m29_e2b_term                    0    20     0      0      0  no   
+test_m30_shaper12cd                  0    21     0      0      0  no   
+test_m30_shaper12cd_veto             0    18     0      0      0  no   
+test_m31_b1_len                      0    19     0      7      0  no   
+test_m31_b3_index                    0     8     0      0      0  no   
+test_m31_q1_gate                     0    20     0      0      0  no   
+test_m31_q1_skip                     0    17     0      0      0  no   
+test_mtf                             0     5     0      2      0  no   
+test_roundtrip                       0   127     0      4      0  no   
+TOTAL                                 933     0     21      6  (post cli_cap rerun 16/16)

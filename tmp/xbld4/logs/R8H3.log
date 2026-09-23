@@ -1,0 +1,9 @@
+=== forge R8H3 cap=4096 expect=ANY enclen=2338 ===
+--- L0 ---
+dec enclen=2338 cap=4096 scratch=null ret=4096
+--- L1 ---
+STATUS: dec enclen=2338 cap=4096 scratch=null ret=4096
+--- L2 ---
+STATUS: dec enclen=2338 cap=4096 scratch=null ret=4096
+declen L0=4096 L1=4096 L2=4096
+CROSSLEG=SAME

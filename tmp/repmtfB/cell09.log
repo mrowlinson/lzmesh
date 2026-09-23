@@ -1,0 +1,14 @@
+SRC=2564 ENC=2535 DEC=2564 MATCH=1 FNV=d6e5e0294894f8ae ENCSCR=1388428 DECSCR=65536 ALG=0xe05
+HEAD16: 01 04 0a 00 00 d6 09 dc 09 e7 ee e7 61 5e f3 5f
+TAIL16: 20 03 00 00 08 00 00 02 00 05 00 c4 09 02 00 ff
+BLK0 COMP pos0 dec2564 f1=2518 f2=2524 blklen2534 bytereg2509 bitreg6
+  FOOT flags=0x0000 tc=2 lc=5 litc=2500 dc=2 modes=0/0/0/0 rsv=0
+  lit: RAW cnt2500 @9: e7 ee e7 61 5e f3 5f 30 e4 9b 48 2e 15 ca e7 50 07 20 1e 12 61 7b 0f ed a7 e1 64 77 96 ff 02 2b ...(+2468) ...
+  tok: RAW cnt2 @2509: fe 3e
+  tokdec: [0xfe L3 N1 len30] [0x3e L0 N1 len30]
+  len: RAW cnt5 @2511: ff c0 09 00 00
+  dist: RAW cnt2 @2516: 47 2f
+  bytecur_end=2518 bend=2518 leftover=0
+  BITREG len6: 00 20 03 00 00 08
+  idxbits=1
+WALK blocks2 rawsum2564 term@2534 ok1

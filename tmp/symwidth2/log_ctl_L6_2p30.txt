@@ -1,0 +1,16 @@
+U1 d=1073741824 L=6 tail=200 n=1073742030 algo=0xe05 dylib=/usr/lib/libcompression.dylib
+scratch enc=1388428 dec=65536
+enc=47
+wrote=47 enc_ctl_L6_2p30.bin
+dec=1073742030 expect=1073742030
+RT=OK
+EXIT=0
+file=enc_ctl_L6_2p30.bin len=47 nblk=1
+ b0 COMP pos=0 ds=1073742030 bo=28 fo=36 blen=46
+  flags=0200 tc=3 lc=7 litc=8 dc=1 ml=0 mt=0 mlen=0 md=1
+  lit[8]=a0a1a2a3a4a5ccdd
+  tok[3]=c7244f
+  len[7]=03fff0ffff3fbe
+  dist[1]=df
+  region=8 ib=3 idx=4 payload=4 lanes=[4, 0, 0, 0, 0, 0, 0, 0]
+  d0 sym=0xdf sb=27 low3=7 suf=0 dist=1073741824

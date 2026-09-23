@@ -1,0 +1,21 @@
+# W5 sweep
+W5A1 0xE01 text 50000 2
+W5A2 0xE01 rand 20000 5 {"alpha":8}
+W5A3 0xE01 matchdist 50000 2 {"dist":2000,"mlen":1000}
+W5A4 0xE00 text 50000 2
+W5B1 0xE01 text 500000 2
+W5B2 0xE01 text 1048576 2
+W5B3 0xE05 text 500000 2
+W5B4 0xE00 text 200000 2
+W5C1 0xE01 tailmerge 500000 1 {"tail":0}
+W5C2 0xE01 tailmerge 500000 1 {"tail":150}
+W5C3 0xE01 tailmerge 500000 1 {"tail":300}
+W5C4 0xE01 tailmerge 500000 1 {"tail":450}
+W5C5 0xE01 tailmerge 500000 1 {"tail":600}
+W5D1 0xE01 tailmerge 100000 2 {"tail":100}
+W5D2 0xE01 tailmerge 100000 2 {"tail":400}
+W5D3 0xE01 tailmerge 100000 7 {"tail":100}
+W5D4 0xE01 tailmerge 100000 7 {"tail":400}
+W5E1 0xE01 rawsplit 20000 1
+W5E2 0xE01 rawsplit 100000 1
+W5E3 0xE01 rawsplit 200000 1

@@ -1,0 +1,6 @@
+MERGE cells=21 flips=3 flipmatch=21/21 prebytes_nonF5=18/18 pinok=21/21 self=21/21 o_dec_p=21/21 p_dec_o=21/21 ident=21 identmatch=21/21 nondet=0
+OPIN P32-n39-e01 otag=COMP/32 ptag=COMP/32 ident=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS phex=012700000015001500414242424343434307c0160400000200020008000000ff ohex=012700000015001500414242424343434307c0160400000200020008000000ff
+OPIN P32-n39-e05 otag=COMP/32 opinok=True ochecks={'tag': True, 'ds': True, 'bo': True, 'fo': True, 'lit': True, 'tok': True, 'len': True, 'footer': True, 'end': True, 'hex': True, 'len32': True} ptag=COMP/32 ppinok=True pchecks={'tag': True, 'ds': True, 'bo': True, 'fo': True, 'lit': True, 'tok': True, 'len': True, 'footer': True, 'end': True, 'hex': True, 'len32': True} ident=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS phex=012700000015001500414242424343434307c0160400000200020008000000ff
+OPIN P32-n39-e09 otag=COMP/32 ptag=COMP/32 ident=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS phex=012700000015001500414242424343434307c0160400000200020008000000ff ohex=012700000015001500414242424343434307c0160400000200020008000000ff
+RSWEEP comp=6/7 ident=6/7 legs3=7/7
+wrote 36 rows

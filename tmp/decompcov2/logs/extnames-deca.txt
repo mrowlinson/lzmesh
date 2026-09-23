@@ -1,0 +1,3 @@
+slide=0x4bbc000
+stub_unslid=0x1980edf94 -> 0x185453a90 _platform_memset
+stub_unslid=0x1980ec184 -> 0x185453d60 _platform_memmove

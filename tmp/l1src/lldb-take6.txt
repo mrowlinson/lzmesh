@@ -1,0 +1,25 @@
+target create ./l1probe
+breakpoint set --address 0x196310678
+br modify 1 -c '$x28 >= 496 && $x28 <= 504'
+br com add 1
+p/x $w28
+p/x $w26
+p/x $w9
+continue
+DONE
+breakpoint set --address 0x196310660
+br modify 2 -c '$x28 >= 496 && $x28 <= 504'
+br com add 2
+p/x $w28
+p/x $w9
+continue
+DONE
+breakpoint set --address 0x1963105a0
+br modify 3 -c '$x28 >= 496 && $x28 <= 504'
+br com add 3
+p/x $w28
+p/x $w21
+p/x $w26
+continue
+DONE
+run 6

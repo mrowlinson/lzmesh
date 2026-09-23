@@ -1,0 +1,59 @@
+Q q=2 FAIL-sym
+Q q=3 FAIL-sym
+Q q=4 qm=1 FAIL-meta
+L q=4 qm=2 S: 65:4 66:2 91:2 106:4 128:4 140:3 184:4 214:4 228:4 M: 0:2 2:2 3:2 4:2
+Q q=4 qm=2 data=707 meta=128 ctot=900 tot=143 maxlen=4 nd=3 nz=4 pads=28 idxsz=5
+L q=4 qm=3 S: 65:4 66:2 91:2 106:4 128:4 140:3 184:4 214:4 228:4 M: 0:1 2:3 3:3 4:2
+Q q=4 qm=3 data=707 meta=76 ctot=848 tot=136 maxlen=4 nd=3 nz=4 pads=24 idxsz=5
+L q=4 qm=4 S: 65:4 66:2 91:2 106:4 128:4 140:3 184:4 214:4 228:4 M: 0:1 2:3 3:3 4:2
+Q q=4 qm=4 data=707 meta=76 ctot=848 tot=136 maxlen=4 nd=3 nz=4 pads=24 idxsz=5
+L q=4 qm=5 S: 65:4 66:2 91:2 106:4 128:4 140:3 184:4 214:4 228:4 M: 0:1 2:3 3:3 4:2
+Q q=4 qm=5 data=707 meta=76 ctot=848 tot=136 maxlen=4 nd=3 nz=4 pads=24 idxsz=5
+Q q=5 qm=1 FAIL-meta
+Q q=5 qm=2 FAIL-meta
+L q=5 qm=3 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=5 qm=3 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=5 qm=4 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=5 qm=4 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=5 qm=5 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=5 qm=5 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+Q q=6 qm=1 FAIL-meta
+Q q=6 qm=2 FAIL-meta
+L q=6 qm=3 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=6 qm=3 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=6 qm=4 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=6 qm=4 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=6 qm=5 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=6 qm=5 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+Q q=7 qm=1 FAIL-meta
+Q q=7 qm=2 FAIL-meta
+L q=7 qm=3 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=7 qm=3 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=7 qm=4 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=7 qm=4 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=7 qm=5 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=7 qm=5 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+Q q=8 qm=1 FAIL-meta
+Q q=8 qm=2 FAIL-meta
+L q=8 qm=3 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=8 qm=3 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=8 qm=4 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=8 qm=4 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=8 qm=5 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=8 qm=5 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+Q q=9 qm=1 FAIL-meta
+Q q=9 qm=2 FAIL-meta
+L q=9 qm=3 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=9 qm=3 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=9 qm=4 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=9 qm=4 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=9 qm=5 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=9 qm=5 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+Q q=10 qm=1 FAIL-meta
+Q q=10 qm=2 FAIL-meta
+L q=10 qm=3 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=10 qm=3 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=10 qm=4 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=10 qm=4 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5
+L q=10 qm=5 S: 65:4 66:2 91:2 106:5 128:5 140:3 184:4 214:3 228:4 M: 0:1 2:3 3:3 4:3 5:3
+Q q=10 qm=5 data=687 meta=82 ctot=834 tot=135 maxlen=5 nd=4 nz=5 pads=30 idxsz=5

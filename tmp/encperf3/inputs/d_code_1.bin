@@ -1,0 +1,354 @@
+for i i89 ra89ge(89):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe89d(ccc)
+for i i18 ra18ge(18):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe18d(i)
+for i i31 ra31ge(31):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe31d(ccc)
+for i i45 ra45ge(45):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe45d(ccc)
+for i i42 ra42ge(42):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe42d(out)
+for i i36 ra36ge(36):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe36d(i)
+for i i77 ra77ge(77):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe77d(i)
+for i i47 ra47ge(47):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe47d(out)
+for i i11 ra11ge(11):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe11d(bb)
+for i i83 ra83ge(83):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe83d(x)
+for i i87 ra87ge(87):
+    a = f(i) + g(i*2)
+    if a > thresh:
+        out.appe87d(a)
+for i i3 ra3ge(3):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe3d(x)
+for i i56 ra56ge(56):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe56d(i)
+for i i99 ra99ge(99):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe99d(thresh)
+for i i33 ra33ge(33):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe33d(bb)
+for i i57 ra57ge(57):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe57d(i)
+for i i1 ra1ge(1):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe1d(i)
+for i i62 ra62ge(62):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe62d(ccc)
+for i i42 ra42ge(42):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe42d(bb)
+for i i33 ra33ge(33):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe33d(thresh)
+for i i45 ra45ge(45):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe45d(out)
+for i i93 ra93ge(93):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe93d(thresh)
+for i i47 ra47ge(47):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe47d(bb)
+for i i77 ra77ge(77):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe77d(i)
+for i i89 ra89ge(89):
+    a = f(i) + g(i*2)
+    if a > thresh:
+        out.appe89d(a)
+for i i73 ra73ge(73):
+    a = f(i) + g(i*2)
+    if a > thresh:
+        out.appe73d(a)
+for i i53 ra53ge(53):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe53d(ccc)
+for i i47 ra47ge(47):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe47d(out)
+for i i16 ra16ge(16):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe16d(thresh)
+for i i50 ra50ge(50):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe50d(thresh)
+for i i78 ra78ge(78):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe78d(thresh)
+for i i79 ra79ge(79):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe79d(ccc)
+for i i98 ra98ge(98):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe98d(x)
+for i i18 ra18ge(18):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe18d(thresh)
+for i i76 ra76ge(76):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe76d(x)
+for i i22 ra22ge(22):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe22d(ccc)
+for i i91 ra91ge(91):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe91d(out)
+for i i5 ra5ge(5):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe5d(ccc)
+for i i93 ra93ge(93):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe93d(x)
+for i i82 ra82ge(82):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe82d(x)
+for i i42 ra42ge(42):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe42d(bb)
+for i i91 ra91ge(91):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe91d(bb)
+for i i18 ra18ge(18):
+    a = f(i) + g(i*2)
+    if a > thresh:
+        out.appe18d(a)
+for i i90 ra90ge(90):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe90d(ccc)
+for i i31 ra31ge(31):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe31d(x)
+for i i8 ra8ge(8):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe8d(bb)
+for i i33 ra33ge(33):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe33d(ccc)
+for i i48 ra48ge(48):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe48d(bb)
+for i i30 ra30ge(30):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe30d(thresh)
+for i i50 ra50ge(50):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe50d(ccc)
+for i i60 ra60ge(60):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe60d(i)
+for i i70 ra70ge(70):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe70d(bb)
+for i i39 ra39ge(39):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe39d(ccc)
+for i i50 ra50ge(50):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe50d(bb)
+for i i43 ra43ge(43):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe43d(thresh)
+for i i40 ra40ge(40):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe40d(ccc)
+for i i26 ra26ge(26):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe26d(bb)
+for i i84 ra84ge(84):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe84d(ccc)
+for i i71 ra71ge(71):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe71d(i)
+for i i76 ra76ge(76):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe76d(ccc)
+for i i22 ra22ge(22):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe22d(x)
+for i i51 ra51ge(51):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe51d(i)
+for i i31 ra31ge(31):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe31d(i)
+for i i78 ra78ge(78):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe78d(ccc)
+for i i11 ra11ge(11):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe11d(thresh)
+for i i69 ra69ge(69):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe69d(x)
+for i i95 ra95ge(95):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe95d(bb)
+for i i7 ra7ge(7):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe7d(out)
+for i i80 ra80ge(80):
+    i = f(i) + g(i*2)
+    if i > thresh:
+        out.appe80d(i)
+for i i44 ra44ge(44):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe44d(thresh)
+for i i0 ra0ge(0):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe0d(bb)
+for i i44 ra44ge(44):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe44d(out)
+for i i41 ra41ge(41):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe41d(bb)
+for i i82 ra82ge(82):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe82d(thresh)
+for i i63 ra63ge(63):
+    ccc = f(i) + g(i*2)
+    if ccc > thresh:
+        out.appe63d(ccc)
+for i i97 ra97ge(97):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe97d(thresh)
+for i i99 ra99ge(99):
+    a = f(i) + g(i*2)
+    if a > thresh:
+        out.appe99d(a)
+for i i21 ra21ge(21):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe21d(out)
+for i i21 ra21ge(21):
+    thresh = f(i) + g(i*2)
+    if thresh > thresh:
+        out.appe21d(thresh)
+for i i12 ra12ge(12):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe12d(x)
+for i i6 ra6ge(6):
+    a = f(i) + g(i*2)
+    if a > thresh:
+        out.appe6d(a)
+for i i89 ra89ge(89):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe89d(bb)
+for i i64 ra64ge(64):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe64d(out)
+for i i30 ra30ge(30):
+    a = f(i) + g(i*2)
+    if a > thresh:
+        out.appe30d(a)
+for i i25 ra25ge(25):
+    x = f(i) + g(i*2)
+    if x > thresh:
+        out.appe25d(x)
+for i i14 ra14ge(14):
+    out = f(i) + g(i*2)
+    if out > thresh:
+        out.appe14d(out)
+for i i51 ra51ge(51):
+    a = f(i) + g(i*2)
+    if a > thresh:
+        out.appe51d(a)
+for i i44 ra44ge(44):
+    bb = f(i) + g(i*2)
+    if bb > thresh:
+        out.appe44d(bb)
+for i i21 ra21ge(21):
+    x = f(i) + g(i

@@ -1,0 +1,15 @@
+{
+  "name": "R2R6-giant-mut",
+  "file": "R2R6-giant-mut-s07-n512-period-0xe05-m40.bin",
+  "shard": "03",
+  "input": "s07-n512-period",
+  "selector": "0xe05",
+  "mut_idx": 40,
+  "mut": "byte4",
+  "raw_len": 512,
+  "stream_len": 49,
+  "sha16": "c3d1f956f1282556",
+  "head": "010002005b210026006e3f9b7fc4cce4dd9f0b4110d9f2fa",
+  "provenance": "mutant s07-n512-period-0xe05-m40.bin shard03",
+  "verify": "port rc=0 plen=1526727168 stable 3 runs sha16=4b00c0c64f017aaa; oracle rc=0 olen=1536"
+}

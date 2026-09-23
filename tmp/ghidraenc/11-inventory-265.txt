@@ -1,0 +1,905 @@
+# EncInventory program=libcompression-265.dylib lang=AARCH64:LE:64:AppleSilicon imagebase=00000000
+# total_functions=510
+## ALL-FUNCS name entry end bodysz source
+FUNC _zero_coder_decode 00000640 0000073b 252 IMPORTED
+FUNC _zero_coder_encode 0000073c 0000087b 320 IMPORTED
+FUNC _zero_coder_init_luts 0000087c 0000092f 180 IMPORTED
+FUNC _BrotliBuildCodeLengthsHuffmanTable 00000930 00000afb 460 IMPORTED
+FUNC _BrotliBuildHuffmanTable 00000afc 00000d43 584 IMPORTED
+FUNC _BrotliBuildSimpleHuffmanTable 00000d44 00000f7f 572 IMPORTED
+FUNC _zcalloc 00000f80 00000f87 8 IMPORTED
+FUNC _zcfree 00000f88 00000f8f 8 IMPORTED
+FUNC _lzvnDecode 00000f90 000013c7 680 IMPORTED
+FUNC _lzvn_decode_buffer 00001400 0000170f 748 IMPORTED
+FUNC _lz4_encode_buffer 00001940 00001b03 452 IMPORTED
+FUNC _BrotliEncoderSetParameter 00001b04 00001baf 172 IMPORTED
+FUNC _BrotliEncoderCreateInstance 00001bb0 00001ccf 288 IMPORTED
+FUNC _BrotliEncoderDestroyInstance 00001cd0 00001d9b 204 IMPORTED
+FUNC _BrotliEncoderCompress 00001d9c 00003587 6124 IMPORTED
+FUNC _BrotliEncoderCompressStream 00003588 000042ff 3448 IMPORTED
+FUNC _BrotliEncoderIsFinished 00004300 00004323 36 IMPORTED
+FUNC _InjectFlushOrPushOutput 00004324 00004457 308 IMPORTED
+FUNC _EncodeData 00004458 00005e27 6608 IMPORTED
+FUNC _ChooseDistanceParams 00005e28 00005e7f 88 IMPORTED
+FUNC _ShouldCompress 00005e80 00006067 488 IMPORTED
+FUNC _InitializeH5 00006068 000060a7 64 IMPORTED
+FUNC _InitializeH6 000060a8 000060ff 88 IMPORTED
+FUNC _PrepareH4 00006100 0000615f 96 IMPORTED
+FUNC _PrepareH5 00006160 000061af 80 IMPORTED
+FUNC _PrepareH6 000061b0 0000620f 96 IMPORTED
+FUNC _PrepareH41 00006210 000062a7 152 IMPORTED
+FUNC _PrepareH42 000062a8 00006343 156 IMPORTED
+FUNC _PrepareH54 00006344 000063a7 100 IMPORTED
+FUNC _PrepareH35 000063a8 000064b3 268 IMPORTED
+FUNC _PrepareH55 000064b4 00006567 180 IMPORTED
+FUNC _PrepareH65 00006568 00006687 288 IMPORTED
+FUNC _GetBrotliStorage 00006688 000066f3 108 IMPORTED
+FUNC _GetHashTable 000066f4 000067d7 228 IMPORTED
+FUNC _UpdateLastProcessedPos 000067d8 0000681f 72 IMPORTED
+FUNC _ExtendLastCommand 00006820 00006a5f 576 IMPORTED
+FUNC _WriteMetaBlockInternal 00006a60 00006ea3 1092 IMPORTED
+FUNC _DecideOverLiteralContextModeling 00006ea4 00007627 1924 IMPORTED
+FUNC _lzx_huffman_tree_compute_lookup_from_code_len 00007628 000077eb 452 IMPORTED
+FUNC _lzx_huffman_tree_read_code 000077ec 000078f7 268 IMPORTED
+FUNC _lzx_huffman_tree_update_tree_using_pre_tree_encoding 000078f8 00007bdf 744 IMPORTED
+FUNC _lzx_huffman_create_pre_tree 00007be0 00007cd7 248 IMPORTED
+FUNC _BrotliCompressFragmentFast 00007cd8 00007e6f 408 IMPORTED
+FUNC _BrotliCompressFragmentFastImpl9 00007e70 0000910f 4768 IMPORTED
+FUNC _BrotliCompressFragmentFastImpl11 00009110 0000a3af 4768 IMPORTED
+FUNC _BrotliCompressFragmentFastImpl13 0000a3b0 0000b64f 4768 IMPORTED
+FUNC _BrotliCompressFragmentFastImpl15 0000b650 0000c8ef 4768 IMPORTED
+FUNC _EmitUncompressedMetaBlock 0000c8f0 0000c987 152 IMPORTED
+FUNC _BrotliStoreMetaBlockHeader 0000c988 0000ca2f 168 IMPORTED
+FUNC _BuildAndStoreLiteralPrefixCode 0000ca30 0000cc37 520 IMPORTED
+FUNC _ShouldMergeBlock 0000cc38 0000cd8b 340 IMPORTED
+FUNC _UpdateBits 0000cd8c 0000cdeb 96 IMPORTED
+FUNC _BuildAndStoreCommandPrefixCode 0000cdec 0000cf97 428 IMPORTED
+FUNC _lzma_encode_scratch_size 0000cf98 0000cf9f 8 IMPORTED
+FUNC _BrotliInitMemoryManager 0000cfa0 0000cfd7 56 IMPORTED
+FUNC _BrotliAllocate 0000cfd8 0000d03f 104 IMPORTED
+FUNC _CollectGarbagePointers 0000d040 0000d0ff 192 IMPORTED
+FUNC _BrotliFree 0000d100 0000d153 84 IMPORTED
+FUNC _BrotliWipeOutMemoryManager 0000d154 0000d1ab 88 IMPORTED
+FUNC _SortPointers 0000d1ac 0000d233 136 IMPORTED
+FUNC _Annihilate 0000d234 0000d2fb 200 IMPORTED
+FUNC _lz4_encode_2gb 0000d300 0000d6d7 984 IMPORTED
+FUNC _BrotliGetDictionary 0000d6e0 0000d6eb 12 IMPORTED
+FUNC _BrotliBuildHistogramsWithContext 0000d6ec 0000d95b 624 IMPORTED
+FUNC _lzvnStreamDecodeStateSize 0000d95c 0000d967 12 IMPORTED
+FUNC _lzvnStreamDecodeInit 0000d968 0000da07 160 IMPORTED
+FUNC _lzvnStreamDecode 0000da08 0000dc47 576 IMPORTED
+FUNC _touchpadCodecDecodeImage 0000dc48 0000e19b 1364 IMPORTED
+FUNC _zlib_encode_scratch_size 0000e19c 0000e1a7 12 IMPORTED
+FUNC _zlib_encode_buffer 0000e1a8 0000e2e3 316 IMPORTED
+FUNC _BrotliInitBlockSplit 0000e2e4 0000e2f3 16 IMPORTED
+FUNC _BrotliDestroyBlockSplit 0000e2f4 0000e32f 60 IMPORTED
+FUNC _BrotliSplitBlock 0000e330 000119af 13952 IMPORTED
+FUNC _lzvnStreamEncodeStateSize 000119b0 000119cb 28 IMPORTED
+FUNC _lzvnStreamEncodeInit 000119cc 00011a87 188 IMPORTED
+FUNC _lzvnStreamEncode 00011a88 00012113 1676 IMPORTED
+FUNC _lz24_decode_buffer 00012114 0001239f 652 IMPORTED
+FUNC _BrotliDefaultAllocFunc 000123a0 000123af 16 IMPORTED
+FUNC _BrotliDefaultFreeFunc 000123b0 000123b7 8 IMPORTED
+FUNC _BrotliInitBitReader 000123b8 000123c7 16 IMPORTED
+FUNC _BrotliWarmupBitReader 000123c8 00012417 80 IMPORTED
+FUNC _BrotliDecoderSetParameter 00012418 0001246f 88 IMPORTED
+FUNC _BrotliDecoderCreateInstance 00012470 0001253b 204 IMPORTED
+FUNC _BrotliDecoderDestroyInstance 0001253c 00012587 76 IMPORTED
+FUNC _BrotliDecoderDecompress 00012588 0001268f 264 IMPORTED
+FUNC _BrotliDecoderDecompressStream 00012690 000135ff 3952 IMPORTED
+FUNC _SaveErrorCode 00013600 00013613 20 IMPORTED
+FUNC _WriteRingBuffer 00013614 0001375b 328 IMPORTED
+FUNC _DecodeMetaBlockLength 0001375c 00013c2b 1232 IMPORTED
+FUNC _BrotliCalculateRingBufferSize 00013c2c 00013c97 108 IMPORTED
+FUNC _DecodeVarLenUint8 00013c98 00013e47 432 IMPORTED
+FUNC _ReadHuffmanCode 00013e48 00014763 2332 IMPORTED
+FUNC _CopyUncompressedBlockToOutput 00014764 0001490b 424 IMPORTED
+FUNC _DecodeContextMap 0001490c 00014d2b 1056 IMPORTED
+FUNC _BrotliEnsureRingBuffer 00014d2c 00014ddb 176 IMPORTED
+FUNC _ProcessCommands 00014ddc 0001577b 2464 IMPORTED
+FUNC _SafeProcessCommands 0001577c 00016273 2808 IMPORTED
+FUNC _WrapRingBuffer 00016274 000162b3 64 IMPORTED
+FUNC _SafeDecodeSymbol 000162b4 00016353 160 IMPORTED
+FUNC _InverseMoveToFrontTransform 00016354 00016413 192 IMPORTED
+FUNC _SafeDecodeCommandBlockSwitch 00016414 00016727 788 IMPORTED
+FUNC _DecodeCommandBlockSwitch 00016728 000168d7 432 IMPORTED
+FUNC _SafeDecodeLiteralBlockSwitch 000168d8 00016c37 864 IMPORTED
+FUNC _DecodeLiteralBlockSwitch 00016c38 00016e2b 500 IMPORTED
+FUNC _SafeDecodeDistanceBlockSwitch 00016e2c 00017153 808 IMPORTED
+FUNC _DecodeDistanceBlockSwitch 00017154 00017317 452 IMPORTED
+FUNC _lzfse_decode_lmd 00017320 000175c3 676 IMPORTED
+FUNC _lzbitmap_decode 000175c4 00017e63 2208 IMPORTED
+FUNC _BrotliDecoderStateInit 00017e64 00017f3b 216 IMPORTED
+FUNC _BrotliDecoderStateMetablockBegin 00017f3c 00017f87 76 IMPORTED
+FUNC _BrotliDecoderStateCleanupAfterMetablock 00017f88 00018003 124 IMPORTED
+FUNC _BrotliDecoderStateCleanup 00018004 00018043 64 IMPORTED
+FUNC _BrotliDecoderHuffmanTreeGroupInit 00018044 000180af 108 IMPORTED
+FUNC _smb_lznt1_decode_buffer 000180b0 000182af 512 IMPORTED
+FUNC _smb_lznt1_encode_buffer 000182b0 0001861b 876 IMPORTED
+FUNC _adler32 0001861c 00018757 316 IMPORTED
+FUNC _get_max_payload_size 00018758 00018797 64 IMPORTED
+FUNC _get_plane_max_rice_size 00018798 000187ab 20 IMPORTED
+FUNC _get_slice_width 000187ac 000187c7 28 IMPORTED
+FUNC _get_slice_height 000187c8 000187e3 28 IMPORTED
+FUNC _yzip_jobs_worker_entry 000187e4 0001884f 108 IMPORTED
+FUNC _yzip_jobs_create_encoder_list 00018850 00018a5b 524 IMPORTED
+FUNC _yzip_jobs_create_empty_list 00018a5c 00018b47 236 IMPORTED
+FUNC _yzip_jobs_create_decoder_list 00018b48 00018fef 1192 IMPORTED
+FUNC _yzip_jobs_encode 00018ff0 000194af 1216 IMPORTED
+FUNC _yzip_jobs_process 000194b0 0001956b 188 IMPORTED
+FUNC _yzip_jobs_decode 0001956c 000195cb 96 IMPORTED
+FUNC ___yzip_jobs_process_block_invoke 000195cc 000195eb 32 IMPORTED
+FUNC _lzbitmap_fast_encode_state_size 000195ec 0001960b 32 IMPORTED
+FUNC _lzbitmap_fast_encode 0001960c 0001a40b 3584 IMPORTED
+FUNC _lzfse_decode_literals 0001a410 0001a52b 284 IMPORTED
+FUNC _compression_stream_init 0001a738 0001a7b7 128 IMPORTED
+FUNC _compression_stream_init_with_state_buffer 0001a7b8 0001a7f7 64 IMPORTED
+FUNC _compression_stream_reinit 0001a7f8 0001a857 96 IMPORTED
+FUNC _compression_stream_process 0001a858 0001a983 300 IMPORTED
+FUNC _compression_stream_destroy 0001a984 0001a9ff 124 IMPORTED
+FUNC _compression_stream_identify_algorithm 0001aa00 0001aa8f 144 IMPORTED
+FUNC _compression_stream_get_state_size 0001aa90 0001aadf 80 IMPORTED
+FUNC _compression_stream_get_encode_state_size 0001aae0 0001ab2f 80 IMPORTED
+FUNC _compression_stream_get_decode_state_size 0001ab30 0001ab7f 80 IMPORTED
+FUNC _compression_stream_is_state_valid 0001ab80 0001abaf 48 IMPORTED
+FUNC _realloc_stream_state_typed 0001abb0 0001ac47 152 IMPORTED
+FUNC _pal_decode_scratch_size 0001ac48 0001ac4f 8 IMPORTED
+FUNC _pal_decode_buffer 0001ac50 0001ba4f 3584 IMPORTED
+FUNC _PalDecoderFetchStream 0001ba50 0001bb2f 224 IMPORTED
+FUNC _pal_encode_scratch_size 0001bb30 0001bb67 56 IMPORTED
+FUNC _pal_encode_buffer 0001bb68 0001da43 7900 IMPORTED
+FUNC _PalEncoderFlush 0001da44 0001e2cb 2184 IMPORTED
+FUNC _PalEncoderAppendStream 0001e2cc 0001e383 184 IMPORTED
+FUNC _HuffmanBufferEncodeIO 0001e384 0001e67f 764 IMPORTED
+FUNC _CountsCreateWithBuffer 0001e680 0001e7ff 384 IMPORTED
+FUNC _HuffmanCreateTreeWithCounts 0001e800 0001ee13 1556 IMPORTED
+FUNC _HuffmanBufferEncodeWithLenghts 0001ee14 0001f877 2660 IMPORTED
+FUNC _HuffmanBufferDecodeIO 0001f878 0001fa7b 516 IMPORTED
+FUNC _HuffmanBufferDecodeWithLengths 0001fa7c 000202cf 2132 IMPORTED
+FUNC _lzfse_stream_init 000202d0 000202fb 44 IMPORTED
+FUNC _lzfse_stream_process 000202fc 0002031f 36 IMPORTED
+FUNC _lzvn_stream_end 00020320 0002034b 44 IMPORTED
+FUNC _lzfse_stream_identify_algorithm 0002034c 000203af 100 IMPORTED
+FUNC _lzfse_stream_get_encode_state_size 000203b0 000203b3 4 IMPORTED
+FUNC _lzfse_stream_get_decode_state_size 000203b4 000203b7 4 IMPORTED
+FUNC _BrotliEstimateBitCostsForLiterals 000203b8 000208db 1316 IMPORTED
+FUNC _lz24_encode_scratch_buffer_size 000208dc 000208e7 12 IMPORTED
+FUNC _lz24_encode_buffer 000208e8 00020f3f 1624 IMPORTED
+FUNC _lz4raw_encode_buffer 00020f40 0002103f 256 IMPORTED
+FUNC _lz4raw_decode_buffer 00021040 000210db 156 IMPORTED
+FUNC _BrotliSetDepth 000210dc 00021193 184 IMPORTED
+FUNC _BrotliCreateHuffmanTree 00021194 0002144b 696 IMPORTED
+FUNC _BrotliOptimizeHuffmanCountsForRle 0002144c 00021727 732 IMPORTED
+FUNC _BrotliWriteHuffmanTree 00021728 00021b1b 1012 IMPORTED
+FUNC _BrotliConvertBitDepthsToSymbols 00021b1c 00021c37 284 IMPORTED
+FUNC _lzfseDecodeV1 00021c38 00021de3 428 IMPORTED
+FUNC _lzfse_decode_buffer_scratch_size_iboot 00021de4 00021deb 8 IMPORTED
+FUNC _lzfse_decode_buffer_iboot 00021dec 00022977 2956 IMPORTED
+FUNC _lzfse_decode_lzvn_block_iboot 00022978 00022b1b 132 IMPORTED
+FUNC _LZFSEIBootBufferPushN 00022b3c 00022c13 216 IMPORTED
+FUNC _LZFSEIBootBufferPush 00022c14 00022c63 80 IMPORTED
+FUNC _LZFSEIBootBufferCopy 00022c64 00022d1f 188 IMPORTED
+FUNC _is_format_msb_layout 00022d20 00022d43 36 IMPORTED
+FUNC _get_format_bytes_per_pixel 00022d44 00022d73 48 IMPORTED
+FUNC _get_format_components 00022d74 00022dd7 100 IMPORTED
+FUNC _get_format_convert_at_once 00022dd8 00022df3 28 IMPORTED
+FUNC _get_format_process_at_once 00022df4 00022e07 20 IMPORTED
+FUNC _is_format_invalid 00022e08 00022f17 272 IMPORTED
+FUNC _get_format_bits 00022f18 00022f73 92 IMPORTED
+FUNC _yzip_image_create 00022f74 000230c3 336 IMPORTED
+FUNC _get_format_plane_count 000230c4 000230e3 32 IMPORTED
+FUNC _yzip_image_create_with_payload 000230e4 00023117 52 IMPORTED
+FUNC _header_fetch_from_payload 00023118 0002325f 328 IMPORTED
+FUNC _yzip_image_destroy 00023260 00023263 4 IMPORTED
+FUNC _yzip_image_encode 00023264 0002375b 1272 IMPORTED
+FUNC _is_image_valid 0002375c 000237db 128 IMPORTED
+FUNC _create_rectangle_within_image 000237dc 00023913 312 IMPORTED
+FUNC _yzip_image_decode 00023914 00023b03 496 IMPORTED
+FUNC _yzip_image_get_descriptor 00023b04 00023b6f 108 IMPORTED
+FUNC _yzip_image_get_plane_descriptor 00023b70 00023bbf 80 IMPORTED
+FUNC _yzip_image_get_max_payload_size 00023bc0 00023c43 132 IMPORTED
+FUNC _yzip_image_set_data 00023c44 00023cb3 112 IMPORTED
+FUNC _yzip_image_set_plane_data 00023cb4 00023d73 192 IMPORTED
+FUNC _yzip_image_set_identifier 00023d74 00023d7f 12 IMPORTED
+FUNC _smb_lz77h_decode_buffer 00023d80 00024287 1288 IMPORTED
+FUNC _smb_lz77h_encode_buffer 00024288 00024cf3 2668 IMPORTED
+FUNC _convert_row_to_msb 00024cf4 00024d53 96 IMPORTED
+FUNC _convert_row_to_lsb 00024d54 00024db7 100 IMPORTED
+FUNC _get_conversion_set 00024db8 00024ec7 272 IMPORTED
+FUNC _convert_rows_from_quadra8 00024ec8 00025107 576 IMPORTED
+FUNC _convert_rows_to_quadra8 00025108 00025337 560 IMPORTED
+FUNC _convert_rows_from_bayer8 00025338 00025443 268 IMPORTED
+FUNC _convert_rows_to_bayer8 00025444 0002554f 268 IMPORTED
+FUNC _convert_rows_from_bayer16 00025550 0002563f 240 IMPORTED
+FUNC _convert_rows_to_bayer16 00025640 0002572f 240 IMPORTED
+FUNC _convert_row_RGB888toGUV 00025730 00025893 356 IMPORTED
+FUNC _convert_row_GUVtoRGB888 00025894 00025a2b 408 IMPORTED
+FUNC _convert_row_RGBA8888toGUVA 00025a2c 00025b8f 356 IMPORTED
+FUNC _convert_row_GUVAtoRGBA8888 00025b90 00025cef 352 IMPORTED
+FUNC _convert_row_8to16 00025cf0 00025d67 120 IMPORTED
+FUNC _convert_row_16to8 00025d68 00025ddf 120 IMPORTED
+FUNC _convert_row_copy16 00025de0 00025de7 8 IMPORTED
+FUNC _convert_row_RG88toRG 00025de8 00025ea7 192 IMPORTED
+FUNC _convert_row_RGtoRG88 00025ea8 00025f67 192 IMPORTED
+FUNC _convert_row_RGtoPlanarRG 00025f68 00026017 176 IMPORTED
+FUNC _convert_row_PlanarRGtoRG 00026018 000260c7 176 IMPORTED
+FUNC _BrotliCompareAndPushToQueueLiteral 000260c8 000262e7 544 IMPORTED
+FUNC _BrotliHistogramCombineLiteral 000262e8 000265af 712 IMPORTED
+FUNC _BrotliHistogramBitCostDistanceLiteral 000265b0 0002663f 144 IMPORTED
+FUNC _BrotliHistogramRemapLiteral 00026640 000267b3 372 IMPORTED
+FUNC _BrotliHistogramReindexLiteral 000267b4 0002692f 380 IMPORTED
+FUNC _BrotliClusterHistogramsLiteral 00026930 00026bdb 684 IMPORTED
+FUNC _BrotliCompareAndPushToQueueCommand 00026bdc 00026dfb 544 IMPORTED
+FUNC _BrotliHistogramCombineCommand 00026dfc 000270c3 712 IMPORTED
+FUNC _BrotliHistogramBitCostDistanceCommand 000270c4 00027153 144 IMPORTED
+FUNC _BrotliCompareAndPushToQueueDistance 00027154 00027373 544 IMPORTED
+FUNC _BrotliHistogramCombineDistance 00027374 0002763b 712 IMPORTED
+FUNC _BrotliHistogramBitCostDistanceDistance 0002763c 000276cb 144 IMPORTED
+FUNC _BrotliHistogramRemapDistance 000276cc 0002783f 372 IMPORTED
+FUNC _BrotliHistogramReindexDistance 00027840 000279bb 380 IMPORTED
+FUNC _BrotliClusterHistogramsDistance 000279bc 00027c67 684 IMPORTED
+FUNC _lzfseStreamDecodeStateSize 00027c68 00027c73 12 IMPORTED
+FUNC _lzfseStreamDecodeInit 00027c74 00027d2b 184 IMPORTED
+FUNC _lzfseStreamDecode 00027d2c 00027feb 704 IMPORTED
+FUNC _lzbitmap_fast_decode 00027fec 0002850b 1312 IMPORTED
+FUNC _lzma1_model_reset 0002850c 0002853f 52 IMPORTED
+FUNC _OUTLINED_FUNCTION_0 00028540 00028563 36 IMPORTED
+FUNC _BrotliInitZopfliNodes 00028564 00028593 48 IMPORTED
+FUNC _BrotliZopfliCreateCommands 00028594 00028893 768 IMPORTED
+FUNC _BrotliZopfliComputeShortestPath 00028894 0002930b 2680 IMPORTED
+FUNC _InitZopfliCostModel 0002930c 00029383 120 IMPORTED
+FUNC _ZopfliCostModelSetFromLiteralCosts 00029384 0002949b 280 IMPORTED
+FUNC _UpdateNodes 0002949c 00029bab 1808 IMPORTED
+FUNC _EvaluateNode 00029bac 00029d4b 416 IMPORTED
+FUNC _ComputeShortestPathFromNodes 00029d4c 00029dc3 120 IMPORTED
+FUNC _BrotliCreateZopfliBackwardReferences 00029dc4 00029f0f 332 IMPORTED
+FUNC _BrotliCreateHqZopfliBackwardReferences 00029f10 0002aed7 4040 IMPORTED
+FUNC _SetCost 0002aed8 0002b00f 312 IMPORTED
+FUNC _lzbitmap_encode_state_size 0002b010 0002b05f 80 IMPORTED
+FUNC _lzbitmap_init_encode_state 0002b060 0002b13b 220 IMPORTED
+FUNC _lzbitmap_encode 0002b13c 0002b277 316 IMPORTED
+FUNC _lzbitmap_process_block 0002b278 0002cedb 7268 IMPORTED
+FUNC _lzvn_stream_init 0002cedc 0002cf07 44 IMPORTED
+FUNC _lzvn_stream_process 0002cf08 0002cf2b 36 IMPORTED
+FUNC _lzvn_stream_identify_algorithm 0002cf2c 0002cf67 60 IMPORTED
+FUNC _lzvn_stream_get_encode_state_size 0002cf68 0002cf6b 4 IMPORTED
+FUNC _lzvn_stream_get_decode_state_size 0002cf6c 0002cf6f 4 IMPORTED
+FUNC _lzma_decode_buffer 0002cf70 0002cfc7 88 IMPORTED
+FUNC _lzma_encode_buffer 0002cfc8 0002d013 76 IMPORTED
+FUNC _lz4_decode_buffer 0002d014 0002d1bf 428 IMPORTED
+FUNC _lzbitmap_encode_rle_unsafe 0002d1c0 0002d2bb 252 IMPORTED
+FUNC _lzbitmap_decode_rle_unsafe 0002d2bc 0002d377 188 IMPORTED
+FUNC _BrotliInitEncoderDictionary 0002d378 0002d3e7 112 IMPORTED
+FUNC _BrotliGetTransforms 0002d3e8 0002d3f3 12 IMPORTED
+FUNC _BrotliTransformDictionaryWord 0002d3f4 0002d64b 600 IMPORTED
+FUNC _Shift 0002d64c 0002d787 316 IMPORTED
+FUNC _lzvnEncodeInitState 0002d788 0002d7e3 92 IMPORTED
+FUNC _lzvnEncode 0002d7e4 0002df67 1924 IMPORTED
+FUNC _emitMatch 0002df68 0002e1e3 636 IMPORTED
+FUNC _lzvn_encode_scratch_size 0002e1e4 0002e1f7 20 IMPORTED
+FUNC _lzvn_encode_buffer 0002e1f8 0002e23b 68 IMPORTED
+FUNC _lzvn_encode_partial 0002e23c 0002e3f7 444 IMPORTED
+FUNC _zlib_malloc 0002e3f8 0002e423 44 IMPORTED
+FUNC _zlib_free 0002e424 0002e427 4 IMPORTED
+FUNC _smb_encode_scratch_size 0002e428 0002e453 44 IMPORTED
+FUNC _smb_decode_scratch_size 0002e454 0002e463 16 IMPORTED
+FUNC _smb_encode_buffer 0002e464 0002e4cb 104 IMPORTED
+FUNC _smb_decode_buffer 0002e4cc 0002e4fb 48 IMPORTED
+FUNC _lzbitmap_fast_decode_buffer 0002e4fc 0002e527 44 IMPORTED
+FUNC _lzbitmap_fast_encode_buffer 0002e528 0002e55b 52 IMPORTED
+FUNC _lzbitmap_fast_encode_scratch_size 0002e55c 0002e573 24 IMPORTED
+FUNC _lzbitmap_decode_buffer 0002e574 0002e59f 44 IMPORTED
+FUNC _lzbitmap_encode_buffer 0002e5a0 0002e5d3 52 IMPORTED
+FUNC _lzbitmap_decode_scratch_size 0002e5d4 0002e5db 8 IMPORTED
+FUNC _lzbitmap_encode_scratch_size 0002e5dc 0002e5f3 24 IMPORTED
+FUNC _lzbitmap_stream_identify_algorithm 0002e5f4 0002e60b 24 IMPORTED
+FUNC _lz4_decode_asm 0002e640 0002e827 488 IMPORTED
+FUNC _BrotliStoreHuffmanTree 0002ea50 0002ecfb 684 IMPORTED
+FUNC _BrotliBuildAndStoreHuffmanTreeFast 0002ecfc 0002f40b 1808 IMPORTED
+FUNC _BrotliStoreMetaBlock 0002f40c 0002fd97 2444 IMPORTED
+FUNC _StoreCompressedMetaBlockHeader 0002fd98 0002fecf 312 IMPORTED
+FUNC _BuildAndStoreBlockSwitchEntropyCodes 0002fed0 0003014f 640 IMPORTED
+FUNC _StoreTrivialContextMap 00030150 00030367 536 IMPORTED
+FUNC _EncodeContextMap 00030368 000307b7 1104 IMPORTED
+FUNC _BuildAndStoreEntropyCodesDistance 000307b8 00030897 224 IMPORTED
+FUNC _StoreSymbol 00030898 00030a23 396 IMPORTED
+FUNC _StoreSymbolWithContext 00030a24 00030bb7 404 IMPORTED
+FUNC _BrotliStoreMetaBlockTrivial 00030bb8 00030dff 584 IMPORTED
+FUNC _BuildHistograms 00030e00 00030ea3 164 IMPORTED
+FUNC _BuildAndStoreHuffmanTree 00030ea4 00031273 976 IMPORTED
+FUNC _StoreDataWithHuffmanCodes 00031274 000314f7 644 IMPORTED
+FUNC _BrotliStoreMetaBlockFast 000314f8 000318a3 940 IMPORTED
+FUNC _BrotliStoreUncompressedMetaBlock 000318a4 00031a2f 396 IMPORTED
+FUNC _StoreVarLenUint8 00031a30 00031acb 156 IMPORTED
+FUNC _lz4_stream_init 00031acc 00031b9f 212 IMPORTED
+FUNC _lz4_stream_process 00031ba0 0003219b 1532 IMPORTED
+FUNC _lz4_stream_identify_algorithm 0003219c 000321cf 52 IMPORTED
+FUNC _lz4_stream_get_decode_state_size 000321d0 000321db 12 IMPORTED
+FUNC _smb_lz77_decode_buffer 000321dc 000323b7 476 IMPORTED
+FUNC _smb_lz77_encode_buffer 000323b8 00032733 892 IMPORTED
+FUNC _BrotliPopulationCostLiteral 00032734 00032aff 972 IMPORTED
+FUNC _BrotliPopulationCostCommand 00032b00 00032ee3 996 IMPORTED
+FUNC _BrotliPopulationCostDistance 00032ee4 000332c7 996 IMPORTED
+FUNC _cosmix_model_update 000332c8 00033863 1436 IMPORTED
+FUNC _cosmix_codec_encode 00033864 00034057 2036 IMPORTED
+FUNC _cosmix_codec_get_decoded_size 00034058 00034143 236 IMPORTED
+FUNC _cosmix_codec_decode 00034144 0003460f 1228 IMPORTED
+FUNC _cosmix_model_create 00034610 0003475f 336 IMPORTED
+FUNC _cosmix_model_destroy 00034760 00034793 52 IMPORTED
+FUNC _cosmix_model_save_codec 00034794 000349f7 612 IMPORTED
+FUNC _cosmix_codec_map 000349f8 00034b57 352 IMPORTED
+FUNC _cosmix_codec_unmap 00034b58 00034ba3 76 IMPORTED
+FUNC _cosmix_codec_get_id 00034ba4 00034baf 12 IMPORTED
+FUNC _zlib_decode_scratch_size 00034bb0 00034bbb 12 IMPORTED
+FUNC _zlib_decode_buffer 00034bbc 00034d1f 356 IMPORTED
+FUNC _zlibDecodeBuffer 00034d20 00035607 2280 IMPORTED
+FUNC _zlibDecodeBufferSafe 00035608 00035fcf 2504 IMPORTED
+FUNC _readHuffmanTable 00035fd0 00036767 1944 IMPORTED
+FUNC _zlib_stream_init 00036768 00036837 208 IMPORTED
+FUNC _zlib_stream_process 00036838 00036b77 832 IMPORTED
+FUNC _zlib_stream_identify_algorithm 00036b78 00036b7f 8 IMPORTED
+FUNC _zlib_stream_get_decode_state_size 00036b80 00036b8b 12 IMPORTED
+FUNC _lzx_decode_scratch_size 00036b8c 00036b97 12 IMPORTED
+FUNC _lzx_decode_buffer 00036b98 000374ab 2324 IMPORTED
+FUNC _lzfse_encode_scratch_size 000374ac 000374e7 60 IMPORTED
+FUNC _lzfse_encode_buffer 000374e8 000376eb 516 IMPORTED
+FUNC _BrotliCreateBackwardReferences 000376ec 00037897 428 IMPORTED
+FUNC _CreateBackwardReferencesNH2 00037898 0003852b 3220 IMPORTED
+FUNC _CreateBackwardReferencesNH3 0003852c 00038fbf 2708 IMPORTED
+FUNC _CreateBackwardReferencesNH4 00038fc0 00039df7 3640 IMPORTED
+FUNC _CreateBackwardReferencesNH5 00039df8 0003af43 4428 IMPORTED
+FUNC _CreateBackwardReferencesNH6 0003af44 0003c12f 4588 IMPORTED
+FUNC _CreateBackwardReferencesNH40 0003c130 0003d207 4312 IMPORTED
+FUNC _CreateBackwardReferencesNH41 0003d208 0003e31b 4372 IMPORTED
+FUNC _CreateBackwardReferencesNH42 0003e31c 0003f557 4668 IMPORTED
+FUNC _CreateBackwardReferencesNH54 0003f558 00040017 2752 IMPORTED
+FUNC _CreateBackwardReferencesNH35 00040018 00040d5f 3400 IMPORTED
+FUNC _CreateBackwardReferencesNH55 00040d60 00041b0f 3504 IMPORTED
+FUNC _CreateBackwardReferencesNH65 00041b10 00042fbf 5296 IMPORTED
+FUNC _BrotliFindAllStaticDictionaryMatches 00042fc0 000445c3 5636 IMPORTED
+FUNC _lzfseStreamEncodeStateSize 000445c4 000445df 28 IMPORTED
+FUNC _lzfseStreamEncodeInit 000445e0 0004467b 156 IMPORTED
+FUNC _lzfseStreamEncode 0004467c 00044ae7 1132 IMPORTED
+FUNC _yzip_codec_create 00044ae8 00044b2f 72 IMPORTED
+FUNC _yzip_codec_destroy 00044b30 00044bbb 140 IMPORTED
+FUNC _BrotliIsMostlyUTF8 00044bbc 00044d33 376 IMPORTED
+FUNC _compression_decode_scratch_buffer_size 00044d34 00044e63 304 IMPORTED
+FUNC _compression_encode_scratch_buffer_size 00044e64 00044fe7 388 IMPORTED
+FUNC _compression_encode_buffer 00044fe8 00045393 940 IMPORTED
+FUNC _compression_decode_buffer 00045394 0004573f 940 IMPORTED
+FUNC _BrotliCompressFragmentTwoPass 00045740 000459e3 676 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl8 000459e4 00046217 2100 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl9 00046218 00046a4b 2100 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl10 00046a4c 0004727f 2100 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl11 00047280 00047ab3 2100 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl12 00047ab4 000482e7 2100 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl13 000482e8 00048b1b 2100 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl14 00048b1c 0004934f 2100 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl15 00049350 00049b83 2100 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl16 00049b84 0004a4bf 2364 IMPORTED
+FUNC _BrotliCompressFragmentTwoPassImpl17 0004a4c0 0004adfb 2364 IMPORTED
+FUNC _ShouldCompress 0004adfc 0004afa3 424 IMPORTED
+FUNC _StoreCommands 0004afa4 0004b3a7 1028 IMPORTED
+FUNC _crc32 0004b3a8 0004b633 652 IMPORTED
+FUNC _touchpadGetInfoWithCompressedBuffer 0004b634 0004b67f 76 IMPORTED
+FUNC _codecReadHeader 0004b680 0004bb17 1176 IMPORTED
+FUNC _codecWriteHeader 0004bb18 0004be93 892 IMPORTED
+FUNC _touchpadCodecCreate 0004be94 0004bf7b 232 IMPORTED
+FUNC _codecResetModel 0004bf7c 0004bfcf 84 IMPORTED
+FUNC _touchpadCodecDestroy 0004bfd0 0004bfff 48 IMPORTED
+FUNC _codecGetFooterID 0004c000 0004c02f 48 IMPORTED
+FUNC _lzx_decoder_init 0004c030 0004c09b 108 IMPORTED
+FUNC _brotli_decode_buffer 0004c09c 0004c0df 68 IMPORTED
+FUNC _brotli_encode_buffer 0004c0e0 0004c127 72 IMPORTED
+FUNC _brotli_stream_process 0004c128 0004c1e3 188 IMPORTED
+FUNC _brotli_stream_init 0004c1e4 0004c2c3 224 IMPORTED
+FUNC _brotli_stream_end 0004c2c4 0004c30f 76 IMPORTED
+FUNC _yzip_plane_encoder_allocate 0004c310 0004c3f7 232 IMPORTED
+FUNC _yzip_plane_decoder_allocate 0004c3f8 0004c45f 104 IMPORTED
+FUNC _yzip_plane_encoder_phase1 0004c460 0004cb9f 1856 IMPORTED
+FUNC _init_quantization_lut 0004cba0 0004ccbf 288 IMPORTED
+FUNC _yzip_plane_encoder_phase2 0004ccc0 0004d36f 1712 IMPORTED
+FUNC _yzip_plane_decoder 0004d370 0004d983 1556 IMPORTED
+FUNC __tr_init 0004d984 0004d9d3 80 IMPORTED
+FUNC _init_block 0004d9d4 0004da37 100 IMPORTED
+FUNC __tr_stored_block 0004da38 0004db7b 324 IMPORTED
+FUNC __tr_align 0004db7c 0004dd5b 480 IMPORTED
+FUNC _bi_flush 0004dd5c 0004ddeb 144 IMPORTED
+FUNC __tr_flush_block 0004ddec 0004e31f 1332 IMPORTED
+FUNC _build_tree 0004e320 0004e7af 1168 IMPORTED
+FUNC _compress_block 0004e7b0 0004eb67 952 IMPORTED
+FUNC _bi_windup 0004eb68 0004ebcb 100 IMPORTED
+FUNC _pqdownheap 0004ebcc 0004ecaf 228 IMPORTED
+FUNC _scan_tree 0004ecb0 0004edb3 260 IMPORTED
+FUNC _send_tree 0004edb4 0004f247 1172 IMPORTED
+FUNC _BrotliInitDistanceParams 0004f248 0004f363 284 IMPORTED
+FUNC _BrotliBuildMetaBlock 0004f364 0004f9f7 1684 IMPORTED
+FUNC _ComputeDistanceCost 0004f9f8 0004fbd7 480 IMPORTED
+FUNC _BrotliBuildMetaBlockGreedy 0004fbd8 000501ef 1560 IMPORTED
+FUNC _BrotliOptimizeHistograms 000501f0 000502ff 272 IMPORTED
+FUNC _InitBlockSplitterLiteral 00050300 0005049f 416 IMPORTED
+FUNC _InitBlockSplitterCommand 000504a0 00050643 420 IMPORTED
+FUNC _InitBlockSplitterDistance 00050644 000507e3 416 IMPORTED
+FUNC _BlockSplitterAddSymbolCommand 000507e4 0005082b 72 IMPORTED
+FUNC _BlockSplitterAddSymbolLiteral 0005082c 00050873 72 IMPORTED
+FUNC _BlockSplitterAddSymbolDistance 00050874 000508bb 72 IMPORTED
+FUNC _BlockSplitterFinishBlockLiteral 000508bc 00050e83 1480 IMPORTED
+FUNC _ContextBlockSplitterFinishBlock 00050e84 0005168b 2056 IMPORTED
+FUNC _BlockSplitterFinishBlockCommand 0005168c 00051c5b 1488 IMPORTED
+FUNC _BlockSplitterFinishBlockDistance 00051c5c 0005222b 1488 IMPORTED
+FUNC _MapStaticContexts 0005222c 000522c7 156 IMPORTED
+FUNC _lzfse_decode_scratch_size 000522c8 000522db 20 IMPORTED
+FUNC _lzfse_decode_buffer 000522dc 0005237b 160 IMPORTED
+FUNC _lzfseEncodeGetScratchSize 0005237c 000523a3 40 IMPORTED
+FUNC _lzfseEncodeSetStateScratch 000523a4 000523d3 48 IMPORTED
+FUNC _lzfseEncodeInitState 000523d4 0005247f 172 IMPORTED
+FUNC _lzfseEncodeTranslateState 00052480 000524ff 128 IMPORTED
+FUNC _lzfseEncodeBase 00052500 000527ff 768 IMPORTED
+FUNC _lzfseBackendMatch 00052800 0005284b 76 IMPORTED
+FUNC _lzfseEncodeFinish 0005284c 000528f3 168 IMPORTED
+FUNC _lzfsePushMatch 000528f4 00052bdf 748 IMPORTED
+FUNC _lzfseEncodeMatches 00052be0 00053a07 3624 IMPORTED
+FUNC _fse_adjust_freqs 00053a08 00053a5f 88 IMPORTED
+FUNC _deflateInit2_ 00053a60 00053d7b 796 IMPORTED
+FUNC _deflateEnd 00053d7c 00053e67 236 IMPORTED
+FUNC _deflateReset 00053e68 00053f9b 308 IMPORTED
+FUNC _deflate 00053f9c 00054abb 2848 IMPORTED
+FUNC _flush_pending 00054abc 00054b4b 144 IMPORTED
+FUNC _deflate_huff 00054b4c 00054cb3 360 IMPORTED
+FUNC _deflate_rle 00054cb4 00055007 852 IMPORTED
+FUNC _deflate_stored 00055008 000551af 424 IMPORTED
+FUNC _deflate_fast 000551b0 000554f7 840 IMPORTED
+FUNC _deflate_slow 000554f8 00055947 1104 IMPORTED
+FUNC _fill_window 00055948 00055b93 588 IMPORTED
+FUNC _longest_match 00055b94 00055da3 528 IMPORTED
+FUNC _adler32_vec 00055db0 00055f1b 364 IMPORTED
+FUNC _lzma_xz_buffer_decode 00055f48 0005627b 820 IMPORTED
+FUNC _lzma_xz_buffer_decode_scratch_size 0005627c 00056283 8 IMPORTED
+FUNC _xz_simple_crc32 00056284 000562d3 80 IMPORTED
+FUNC _xz_read_multi_byte 000562d4 00056343 112 IMPORTED
+FUNC _lzma_stream_init 00056344 000563f3 176 IMPORTED
+FUNC _lzma_stream_process 000563f4 000564a3 176 IMPORTED
+FUNC _lzma_stream_end 000564a4 000564d7 52 IMPORTED
+FUNC _lzma_stream_identify_algorithm 000564d8 000564ef 24 IMPORTED
+FUNC _touchpadCodecEncodeImage 000564f0 00056b27 1592 IMPORTED
+FUNC _lzma2_block_decode 00056b28 00056d43 540 IMPORTED
+FUNC _lzfseDecode 00056d44 000577c7 2692 IMPORTED
+FUNC _cosl_model_update 000577c8 00057baf 1000 IMPORTED
+FUNC _cosl_codec_encode 00057bb0 000583bf 2064 IMPORTED
+FUNC _cosl_codec_get_decoded_size 000583c0 000584c3 260 IMPORTED
+FUNC _cosl_codec_decode 000584c4 000589a7 1252 IMPORTED
+FUNC _cosl_model_create 000589a8 00058aef 328 IMPORTED
+FUNC _cosl_model_destroy 00058af0 00058b23 52 IMPORTED
+FUNC _cosl_model_save_codec 00058b24 00058e1b 760 IMPORTED
+FUNC _cosl_codec_map 00058e1c 0005902b 528 IMPORTED
+FUNC _cosl_codec_unmap 0005902c 0005907b 80 IMPORTED
+FUNC _cosl_codec_get_id 0005907c 00059087 12 IMPORTED
+FUNC _lzma1_chunk_decode 00059088 0005adab 7460 IMPORTED
+FUNC _lz4_decode 0005adac 0005af5f 436 IMPORTED
+FUNC _BrotliFindAllStaticDictionaryMatches.cold.2 0005af60 0005affb 156 IMPORTED
+FUNC ___stack_chk_fail 0005affc 0005b007 12 IMPORTED
+FUNC _bzero 0005b008 0005b013 12 IMPORTED
+FUNC _close 0005b014 0005b01f 12 IMPORTED
+FUNC _dispatch_apply 0005b020 0005b02b 12 IMPORTED
+FUNC _fclose 0005b02c 0005b037 12 IMPORTED
+FUNC _fopen 0005b038 0005b043 12 IMPORTED
+FUNC _free 0005b044 0005b04f 12 IMPORTED
+FUNC _fstat 0005b050 0005b05b 12 IMPORTED
+FUNC _fwrite 0005b05c 0005b067 12 IMPORTED
+FUNC _log2 0005b068 0005b073 12 IMPORTED
+FUNC _lzma_auto_decoder 0005b074 0005b07f 12 IMPORTED
+FUNC _lzma_code 0005b080 0005b08b 12 IMPORTED
+FUNC _lzma_easy_buffer_encode 0005b08c 0005b097 12 IMPORTED
+FUNC _lzma_easy_encoder 0005b098 0005b0a3 12 IMPORTED
+FUNC _lzma_end 0005b0a4 0005b0af 12 IMPORTED
+FUNC _lzma_stream_buffer_decode 0005b0b0 0005b0bb 12 IMPORTED
+FUNC _malloc_type_calloc 0005b0bc 0005b0c7 12 IMPORTED
+FUNC _malloc_type_malloc 0005b0c8 0005b0d3 12 IMPORTED
+FUNC _memcpy 0005b0d4 0005b0df 12 IMPORTED
+FUNC _memmove 0005b0e0 0005b0eb 12 IMPORTED
+FUNC _memset 0005b0ec 0005b0f7 12 IMPORTED
+FUNC _memset_pattern16 0005b0f8 0005b103 12 IMPORTED
+FUNC _memset_pattern8 0005b104 0005b10f 12 IMPORTED
+FUNC _memset_s 0005b110 0005b11b 12 IMPORTED
+FUNC _mmap 0005b11c 0005b127 12 IMPORTED
+FUNC _munmap 0005b128 0005b133 12 IMPORTED
+FUNC _open 0005b134 0005b13f 12 IMPORTED
+FUNC _reallocf 0005b140 0005b14b 12 IMPORTED
+FUNC _stat 0005b14c 0005b157 12 IMPORTED
+FUNC PalCopyFirst16 0007b46c 0007b46c 1 ANALYSIS
+FUNC PalCopyFirst16 0007b47c 0007b47c 1 ANALYSIS
+FUNC PalCopyFirst16 0007b48c 0007b48c 1 ANALYSIS
+FUNC lzma_copy_with_pattern 0007bb50 0007bb50 1 ANALYSIS
+FUNC lzma_copy_with_pattern 0007bc40 0007bc40 1 ANALYSIS
+## MSH-FUNCS name entry end bodysz insns callsites callees
+MSH _pal_decode_scratch_size 0001ac48 0001ac4f 8 2 src=IMPORTED callees=[]
+MSH _pal_decode_buffer 0001ac50 0001ba4f 3584 896 src=IMPORTED callees=[_memcpy@0005b0d4;___stack_chk_fail@0005affc;_PalDecoderFetchStream@0001ba50;]
+MSH _PalDecoderFetchStream 0001ba50 0001bb2f 224 56 src=IMPORTED callees=[_memset@0005b0ec;_HuffmanBufferDecodeIO@0001f878;_memcpy@0005b0d4;]
+MSH _pal_encode_scratch_size 0001bb30 0001bb67 56 14 src=IMPORTED callees=[]
+MSH _pal_encode_buffer 0001bb68 0001da43 7900 1975 src=IMPORTED callees=[_bzero@0005b008;_memcpy@0005b0d4;_PalEncoderFlush@0001da44;]
+MSH _PalEncoderFlush 0001da44 0001e2cb 2184 546 src=IMPORTED callees=[_memcpy@0005b0d4;_PalEncoderAppendStream@0001e2cc;___stack_chk_fail@0005affc;_memmove@0005b0e0;]
+MSH _PalEncoderAppendStream 0001e2cc 0001e383 184 46 src=IMPORTED callees=[_HuffmanBufferEncodeIO@0001e384;_memcpy@0005b0d4;]
+MSH PalCopyFirst16 0007b46c 0007b46c 1 0 src=ANALYSIS callees=[]
+MSH PalCopyFirst16 0007b47c 0007b47c 1 0 src=ANALYSIS callees=[]
+MSH PalCopyFirst16 0007b48c 0007b48c 1 0 src=ANALYSIS callees=[]
+# msh_totals funcs=10 bytes=14143 insns=3535 span=0001ac48..0007b48c
+## IN-SPAN-EXTRAS
+EXTRA _HuffmanBufferEncodeIO 0001e384 764 IMPORTED
+EXTRA _CountsCreateWithBuffer 0001e680 384 IMPORTED
+EXTRA _HuffmanCreateTreeWithCounts 0001e800 1556 IMPORTED
+EXTRA _HuffmanBufferEncodeWithLenghts 0001ee14 2660 IMPORTED
+EXTRA _HuffmanBufferDecodeIO 0001f878 516 IMPORTED
+EXTRA _HuffmanBufferDecodeWithLengths 0001fa7c 2132 IMPORTED
+EXTRA _lzfse_stream_init 000202d0 44 IMPORTED
+EXTRA _lzfse_stream_process 000202fc 36 IMPORTED
+EXTRA _lzvn_stream_end 00020320 44 IMPORTED
+EXTRA _lzfse_stream_identify_algorithm 0002034c 100 IMPORTED
+EXTRA _lzfse_stream_get_encode_state_size 000203b0 4 IMPORTED
+EXTRA _lzfse_stream_get_decode_state_size 000203b4 4 IMPORTED
+EXTRA _BrotliEstimateBitCostsForLiterals 000203b8 1316 IMPORTED
+EXTRA _lz24_encode_scratch_buffer_size 000208dc 12 IMPORTED
+EXTRA _lz24_encode_buffer 000208e8 1624 IMPORTED
+EXTRA _lz4raw_encode_buffer 00020f40 256 IMPORTED
+EXTRA _lz4raw_decode_buffer 00021040 156 IMPORTED
+EXTRA _BrotliSetDepth 000210dc 184 IMPORTED
+EXTRA _BrotliCreateHuffmanTree 00021194 696 IMPORTED
+EXTRA _BrotliOptimizeHuffmanCountsForRle 0002144c 732 IMPORTED
+EXTRA _BrotliWriteHuffmanTree 00021728 1012 IMPORTED
+EXTRA _BrotliConvertBitDepthsToSymbols 00021b1c 284 IMPORTED
+EXTRA _lzfseDecodeV1 00021c38 428 IMPORTED
+EXTRA _lzfse_decode_buffer_scratch_size_iboot 00021de4 8 IMPORTED
+EXTRA _lzfse_decode_buffer_iboot 00021dec 2956 IMPORTED
+EXTRA _lzfse_decode_lzvn_block_iboot 00022978 132 IMPORTED
+EXTRA _LZFSEIBootBufferPushN 00022b3c 216 IMPORTED
+EXTRA _LZFSEIBootBufferPush 00022c14 80 IMPORTED
+EXTRA _LZFSEIBootBufferCopy 00022c64 188 IMPORTED
+EXTRA _is_format_msb_layout 00022d20 36 IMPORTED
+EXTRA _get_format_bytes_per_pixel 00022d44 48 IMPORTED
+EXTRA _get_format_components 00022d74 100 IMPORTED
+EXTRA _get_format_convert_at_once 00022dd8 28 IMPORTED
+EXTRA _get_format_process_at_once 00022df4 20 IMPORTED
+EXTRA _is_format_invalid 00022e08 272 IMPORTED
+EXTRA _get_format_bits 00022f18 92 IMPORTED
+EXTRA _yzip_image_create 00022f74 336 IMPORTED
+EXTRA _get_format_plane_count 000230c4 32 IMPORTED
+EXTRA _yzip_image_create_with_payload 000230e4 52 IMPORTED
+EXTRA _header_fetch_from_payload 00023118 328 IMPORTED
+EXTRA _yzip_image_destroy 00023260 4 IMPORTED
+EXTRA _yzip_image_encode 00023264 1272 IMPORTED
+EXTRA _is_image_valid 0002375c 128 IMPORTED
+EXTRA _create_rectangle_within_image 000237dc 312 IMPORTED
+EXTRA _yzip_image_decode 00023914 496 IMPORTED
+EXTRA _yzip_image_get_descriptor 00023b04 108 IMPORTED
+EXTRA _yzip_image_get_plane_descriptor 00023b70 80 IMPORTED
+EXTRA _yzip_image_get_max_payload_size 00023bc0 132 IMPORTED
+EXTRA _yzip_image_set_data 00023c44 112 IMPORTED
+EXTRA _yzip_image_set_plane_data 00023cb4 192 IMPORTED
+EXTRA _yzip_image_set_identifier 00023d74 12 IMPORTED
+EXTRA _smb_lz77h_decode_buffer 00023d80 1288 IMPORTED
+EXTRA _smb_lz77h_encode_buffer 00024288 2668 IMPORTED
+EXTRA _convert_row_to_msb 00024cf4 96 IMPORTED
+EXTRA _convert_row_to_lsb 00024d54 100 IMPORTED
+EXTRA _get_conversion_set 00024db8 272 IMPORTED
+EXTRA _convert_rows_from_quadra8 00024ec8 576 IMPORTED
+EXTRA _convert_rows_to_quadra8 00025108 560 IMPORTED
+EXTRA _convert_rows_from_bayer8 00025338 268 IMPORTED
+EXTRA _convert_rows_to_bayer8 00025444 268 IMPORTED
+EXTRA _convert_rows_from_bayer16 00025550 240 IMPORTED
+EXTRA _convert_rows_to_bayer16 00025640 240 IMPORTED
+EXTRA _convert_row_RGB888toGUV 00025730 356 IMPORTED
+EXTRA _convert_row_GUVtoRGB888 00025894 408 IMPORTED
+EXTRA _convert_row_RGBA8888toGUVA 00025a2c 356 IMPORTED
+EXTRA _convert_row_GUVAtoRGBA8888 00025b90 352 IMPORTED
+EXTRA _convert_row_8to16 00025cf0 120 IMPORTED
+EXTRA _convert_row_16to8 00025d68 120 IMPORTED
+EXTRA _convert_row_copy16 00025de0 8 IMPORTED
+EXTRA _convert_row_RG88toRG 00025de8 192 IMPORTED
+EXTRA _convert_row_RGtoRG88 00025ea8 192 IMPORTED
+EXTRA _convert_row_RGtoPlanarRG 00025f68 176 IMPORTED
+EXTRA _convert_row_PlanarRGtoRG 00026018 176 IMPORTED
+EXTRA _BrotliCompareAndPushToQueueLiteral 000260c8 544 IMPORTED
+EXTRA _BrotliHistogramCombineLiteral 000262e8 712 IMPORTED
+EXTRA _BrotliHistogramBitCostDistanceLiteral 000265b0 144 IMPORTED
+EXTRA _BrotliHistogramRemapLiteral 00026640 372 IMPORTED
+EXTRA _BrotliHistogramReindexLiteral 000267b4 380 IMPORTED
+EXTRA _BrotliClusterHistogramsLiteral 00026930 684 IMPORTED
+EXTRA _BrotliCompareAndPushToQueueCommand 00026bdc 544 IMPORTED
+EXTRA _BrotliHistogramCombineCommand 00026dfc 712 IMPORTED
+EXTRA _BrotliHistogramBitCostDistanceCommand 000270c4 144 IMPORTED
+EXTRA _BrotliCompareAndPushToQueueDistance 00027154 544 IMPORTED
+EXTRA _BrotliHistogramCombineDistance 00027374 712 IMPORTED
+EXTRA _BrotliHistogramBitCostDistanceDistance 0002763c 144 IMPORTED
+EXTRA _BrotliHistogramRemapDistance 000276cc 372 IMPORTED
+EXTRA _BrotliHistogramReindexDistance 00027840 380 IMPORTED
+EXTRA _BrotliClusterHistogramsDistance 000279bc 684 IMPORTED
+EXTRA _lzfseStreamDecodeStateSize 00027c68 12 IMPORTED
+EXTRA _lzfseStreamDecodeInit 00027c74 184 IMPORTED
+EXTRA _lzfseStreamDecode 00027d2c 704 IMPORTED
+EXTRA _lzbitmap_fast_decode 00027fec 1312 IMPORTED
+EXTRA _lzma1_model_reset 0002850c 52 IMPORTED
+EXTRA _OUTLINED_FUNCTION_0 00028540 36 IMPORTED
+EXTRA _BrotliInitZopfliNodes 00028564 48 IMPORTED
+EXTRA _BrotliZopfliCreateCommands 00028594 768 IMPORTED
+EXTRA _BrotliZopfliComputeShortestPath 00028894 2680 IMPORTED
+EXTRA _InitZopfliCostModel 0002930c 120 IMPORTED
+EXTRA _ZopfliCostModelSetFromLiteralCosts 00029384 280 IMPORTED
+EXTRA _UpdateNodes 0002949c 1808 IMPORTED
+EXTRA _EvaluateNode 00029bac 416 IMPORTED
+EXTRA _ComputeShortestPathFromNodes 00029d4c 120 IMPORTED
+EXTRA _BrotliCreateZopfliBackwardReferences 00029dc4 332 IMPORTED
+EXTRA _BrotliCreateHqZopfliBackwardReferences 00029f10 4040 IMPORTED
+EXTRA _SetCost 0002aed8 312 IMPORTED
+EXTRA _lzbitmap_encode_state_size 0002b010 80 IMPORTED
+EXTRA _lzbitmap_init_encode_state 0002b060 220 IMPORTED
+EXTRA _lzbitmap_encode 0002b13c 316 IMPORTED
+EXTRA _lzbitmap_process_block 0002b278 7268 IMPORTED
+EXTRA _lzvn_stream_init 0002cedc 44 IMPORTED
+EXTRA _lzvn_stream_process 0002cf08 36 IMPORTED
+EXTRA _lzvn_stream_identify_algorithm 0002cf2c 60 IMPORTED
+EXTRA _lzvn_stream_get_encode_state_size 0002cf68 4 IMPORTED
+EXTRA _lzvn_stream_get_decode_state_size 0002cf6c 4 IMPORTED
+EXTRA _lzma_decode_buffer 0002cf70 88 IMPORTED
+EXTRA _lzma_encode_buffer 0002cfc8 76 IMPORTED
+EXTRA _lz4_decode_buffer 0002d014 428 IMPORTED
+EXTRA _lzbitmap_encode_rle_unsafe 0002d1c0 252 IMPORTED
+EXTRA _lzbitmap_decode_rle_unsafe 0002d2bc 188 IMPORTED
+EXTRA _BrotliInitEncoderDictionary 0002d378 112 IMPORTED
+EXTRA _BrotliGetTransforms 0002d3e8 12 IMPORTED
+EXTRA _BrotliTransformDictionaryWord 0002d3f4 600 IMPORTED
+EXTRA _Shift 0002d64c 316 IMPORTED
+EXTRA _lzvnEncodeInitState 0002d788 92 IMPORTED
+EXTRA _lzvnEncode 0002d7e4 1924 IMPORTED
+EXTRA _emitMatch 0002df68 636 IMPORTED
+EXTRA _lzvn_encode_scratch_size 0002e1e4 20 IMPORTED
+EXTRA _lzvn_encode_buffer 0002e1f8 68 IMPORTED
+EXTRA _lzvn_encode_partial 0002e23c 444 IMPORTED
+EXTRA _zlib_malloc 0002e3f8 44 IMPORTED
+EXTRA _zlib_free 0002e424 4 IMPORTED
+EXTRA _smb_encode_scratch_size 0002e428 44 IMPORTED
+EXTRA _smb_decode_scratch_size 0002e454 16 IMPORTED
+EXTRA _smb_encode_buffer 0002e464 104 IMPORTED
+EXTRA _smb_decode_buffer 0002e4cc 48 IMPORTED
+EXTRA _lzbitmap_fast_decode_buffer 0002e4fc 44 IMPORTED
+EXTRA _lzbitmap_fast_encode_buffer 0002e528 52 IMPORTED
+EXTRA _lzbitmap_fast_encode_scratch_size 0002e55c 24 IMPORTED
+EXTRA _lzbitmap_decode_buffer 0002e574 44 IMPORTED
+EXTRA _lzbitmap_encode_buffer 0002e5a0 52 IMPORTED
+EXTRA _lzbitmap_decode_scratch_size 0002e5d4 8 IMPORTED
+EXTRA _lzbitmap_encode_scratch_size 0002e5dc 24 IMPORTED
+EXTRA _lzbitmap_stream_identify_algorithm 0002e5f4 24 IMPORTED
+EXTRA _lz4_decode_asm 0002e640 488 IMPORTED
+EXTRA _BrotliStoreHuffmanTree 0002ea50 684 IMPORTED
+EXTRA _BrotliBuildAndStoreHuffmanTreeFast 0002ecfc 1808 IMPORTED
+EXTRA _BrotliStoreMetaBlock 0002f40c 2444 IMPORTED
+EXTRA _StoreCompressedMetaBlockHeader 0002fd98 312 IMPORTED
+EXTRA _BuildAndStoreBlockSwitchEntropyCodes 0002fed0 640 IMPORTED
+EXTRA _StoreTrivialContextMap 00030150 536 IMPORTED
+EXTRA _EncodeContextMap 00030368 1104 IMPORTED
+EXTRA _BuildAndStoreEntropyCodesDistance 000307b8 224 IMPORTED
+EXTRA _StoreSymbol 00030898 396 IMPORTED
+EXTRA _StoreSymbolWithContext 00030a24 404 IMPORTED
+EXTRA _BrotliStoreMetaBlockTrivial 00030bb8 584 IMPORTED
+EXTRA _BuildHistograms 00030e00 164 IMPORTED
+EXTRA _BuildAndStoreHuffmanTree 00030ea4 976 IMPORTED
+EXTRA _StoreDataWithHuffmanCodes 00031274 644 IMPORTED
+EXTRA _BrotliStoreMetaBlockFast 000314f8 940 IMPORTED
+EXTRA _BrotliStoreUncompressedMetaBlock 000318a4 396 IMPORTED
+EXTRA _StoreVarLenUint8 00031a30 156 IMPORTED
+EXTRA _lz4_stream_init 00031acc 212 IMPORTED
+EXTRA _lz4_stream_process 00031ba0 1532 IMPORTED
+EXTRA _lz4_stream_identify_algorithm 0003219c 52 IMPORTED
+EXTRA _lz4_stream_get_decode_state_size 000321d0 12 IMPORTED
+EXTRA _smb_lz77_decode_buffer 000321dc 476 IMPORTED
+EXTRA _smb_lz77_encode_buffer 000323b8 892 IMPORTED
+EXTRA _BrotliPopulationCostLiteral 00032734 972 IMPORTED
+EXTRA _BrotliPopulationCostCommand 00032b00 996 IMPORTED
+EXTRA _BrotliPopulationCostDistance 00032ee4 996 IMPORTED
+EXTRA _cosmix_model_update 000332c8 1436 IMPORTED
+EXTRA _cosmix_codec_encode 00033864 2036 IMPORTED
+EXTRA _cosmix_codec_get_decoded_size 00034058 236 IMPORTED
+EXTRA _cosmix_codec_decode 00034144 1228 IMPORTED
+EXTRA _cosmix_model_create 00034610 336 IMPORTED
+EXTRA _cosmix_model_destroy 00034760 52 IMPORTED
+EXTRA _cosmix_model_save_codec 00034794 612 IMPORTED
+EXTRA _cosmix_codec_map 000349f8 352 IMPORTED
+EXTRA _cosmix_codec_unmap 00034b58 76 IMPORTED
+EXTRA _cosmix_codec_get_id 00034ba4 12 IMPORTED
+EXTRA _zlib_decode_scratch_size 00034bb0 12 IMPORTED
+EXTRA _zlib_decode_buffer 00034bbc 356 IMPORTED
+EXTRA _zlibDecodeBuffer 00034d20 2280 IMPORTED
+EXTRA _zlibDecodeBufferSafe 00035608 2504 IMPORTED
+EXTRA _readHuffmanTable 00035fd0 1944 IMPORTED
+EXTRA _zlib_stream_init 00036768 208 IMPORTED
+EXTRA _zlib_stream_process 00036838 832 IMPORTED
+EXTRA _zlib_stream_identify_algorithm 00036b78 8 IMPORTED
+EXTRA _zlib_stream_get_decode_state_size 00036b80 12 IMPORTED
+EXTRA _lzx_decode_scratch_size 00036b8c 12 IMPORTED
+EXTRA _lzx_decode_buffer 00036b98 2324 IMPORTED
+EXTRA _lzfse_encode_scratch_size 000374ac 60 IMPORTED
+EXTRA _lzfse_encode_buffer 000374e8 516 IMPORTED
+EXTRA _BrotliCreateBackwardReferences 000376ec 428 IMPORTED
+EXTRA _CreateBackwardReferencesNH2 00037898 3220 IMPORTED
+EXTRA _CreateBackwardReferencesNH3 0003852c 2708 IMPORTED
+EXTRA _CreateBackwardReferencesNH4 00038fc0 3640 IMPORTED
+EXTRA _CreateBackwardReferencesNH5 00039df8 4428 IMPORTED
+EXTRA _CreateBackwardReferencesNH6 0003af44 4588 IMPORTED
+EXTRA _CreateBackwardReferencesNH40 0003c130 4312 IMPORTED
+EXTRA _CreateBackwardReferencesNH41 0003d208 4372 IMPORTED
+EXTRA _CreateBackwardReferencesNH42 0003e31c 4668 IMPORTED
+EXTRA _CreateBackwardReferencesNH54 0003f558 2752 IMPORTED
+EXTRA _CreateBackwardReferencesNH35 00040018 3400 IMPORTED
+EXTRA _CreateBackwardReferencesNH55 00040d60 3504 IMPORTED
+EXTRA _CreateBackwardReferencesNH65 00041b10 5296 IMPORTED
+EXTRA _BrotliFindAllStaticDictionaryMatches 00042fc0 5636 IMPORTED
+EXTRA _lzfseStreamEncodeStateSize 000445c4 28 IMPORTED
+EXTRA _lzfseStreamEncodeInit 000445e0 156 IMPORTED
+EXTRA _lzfseStreamEncode 0004467c 1132 IMPORTED
+EXTRA _yzip_codec_create 00044ae8 72 IMPORTED
+EXTRA _yzip_codec_destroy 00044b30 140 IMPORTED
+EXTRA _BrotliIsMostlyUTF8 00044bbc 376 IMPORTED
+EXTRA _compression_decode_scratch_buffer_size 00044d34 304 IMPORTED
+EXTRA _compression_encode_scratch_buffer_size 00044e64 388 IMPORTED
+EXTRA _compression_encode_buffer 00044fe8 940 IMPORTED
+EXTRA _compression_decode_buffer 00045394 940 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPass 00045740 676 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl8 000459e4 2100 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl9 00046218 2100 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl10 00046a4c 2100 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl11 00047280 2100 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl12 00047ab4 2100 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl13 000482e8 2100 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl14 00048b1c 2100 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl15 00049350 2100 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl16 00049b84 2364 IMPORTED
+EXTRA _BrotliCompressFragmentTwoPassImpl17 0004a4c0 2364 IMPORTED
+EXTRA _ShouldCompress 0004adfc 424 IMPORTED
+EXTRA _StoreCommands 0004afa4 1028 IMPORTED
+EXTRA _crc32 0004b3a8 652 IMPORTED
+EXTRA _touchpadGetInfoWithCompressedBuffer 0004b634 76 IMPORTED
+EXTRA _codecReadHeader 0004b680 1176 IMPORTED
+EXTRA _codecWriteHeader 0004bb18 892 IMPORTED
+EXTRA _touchpadCodecCreate 0004be94 232 IMPORTED
+EXTRA _codecResetModel 0004bf7c 84 IMPORTED
+EXTRA _touchpadCodecDestroy 0004bfd0 48 IMPORTED
+EXTRA _codecGetFooterID 0004c000 48 IMPORTED
+EXTRA _lzx_decoder_init 0004c030 108 IMPORTED
+EXTRA _brotli_decode_buffer 0004c09c 68 IMPORTED
+EXTRA _brotli_encode_buffer 0004c0e0 72 IMPORTED
+EXTRA _brotli_stream_process 0004c128 188 IMPORTED
+EXTRA _brotli_stream_init 0004c1e4 224 IMPORTED
+EXTRA _brotli_stream_end 0004c2c4 76 IMPORTED
+EXTRA _yzip_plane_encoder_allocate 0004c310 232 IMPORTED
+EXTRA _yzip_plane_decoder_allocate 0004c3f8 104 IMPORTED
+EXTRA _yzip_plane_encoder_phase1 0004c460 1856 IMPORTED
+EXTRA _init_quantization_lut 0004cba0 288 IMPORTED
+EXTRA _yzip_plane_encoder_phase2 0004ccc0 1712 IMPORTED
+EXTRA _yzip_plane_decoder 0004d370 1556 IMPORTED
+EXTRA __tr_init 0004d984 80 IMPORTED
+EXTRA _init_block 0004d9d4 100 IMPORTED
+EXTRA __tr_stored_block 0004da38 324 IMPORTED
+EXTRA __tr_align 0004db7c 480 IMPORTED
+EXTRA _bi_flush 0004dd5c 144 IMPORTED
+EXTRA __tr_flush_block 0004ddec 1332 IMPORTED
+EXTRA _build_tree 0004e320 1168 IMPORTED
+EXTRA _compress_block 0004e7b0 952 IMPORTED
+EXTRA _bi_windup 0004eb68 100 IMPORTED
+EXTRA _pqdownheap 0004ebcc 228 IMPORTED
+EXTRA _scan_tree 0004ecb0 260 IMPORTED
+EXTRA _send_tree 0004edb4 1172 IMPORTED
+EXTRA _BrotliInitDistanceParams 0004f248 284 IMPORTED
+EXTRA _BrotliBuildMetaBlock 0004f364 1684 IMPORTED
+EXTRA _ComputeDistanceCost 0004f9f8 480 IMPORTED
+EXTRA _BrotliBuildMetaBlockGreedy 0004fbd8 1560 IMPORTED
+EXTRA _BrotliOptimizeHistograms 000501f0 272 IMPORTED
+EXTRA _InitBlockSplitterLiteral 00050300 416 IMPORTED
+EXTRA _InitBlockSplitterCommand 000504a0 420 IMPORTED
+EXTRA _InitBlockSplitterDistance 00050644 416 IMPORTED
+EXTRA _BlockSplitterAddSymbolCommand 000507e4 72 IMPORTED
+EXTRA _BlockSplitterAddSymbolLiteral 0005082c 72 IMPORTED
+EXTRA _BlockSplitterAddSymbolDistance 00050874 72 IMPORTED
+EXTRA _BlockSplitterFinishBlockLiteral 000508bc 1480 IMPORTED
+EXTRA _ContextBlockSplitterFinishBlock 00050e84 2056 IMPORTED
+EXTRA _BlockSplitterFinishBlockCommand 0005168c 1488 IMPORTED
+EXTRA _BlockSplitterFinishBlockDistance 00051c5c 1488 IMPORTED
+EXTRA _MapStaticContexts 0005222c 156 IMPORTED
+EXTRA _lzfse_decode_scratch_size 000522c8 20 IMPORTED
+EXTRA _lzfse_decode_buffer 000522dc 160 IMPORTED
+EXTRA _lzfseEncodeGetScratchSize 0005237c 40 IMPORTED
+EXTRA _lzfseEncodeSetStateScratch 000523a4 48 IMPORTED
+EXTRA _lzfseEncodeInitState 000523d4 172 IMPORTED
+EXTRA _lzfseEncodeTranslateState 00052480 128 IMPORTED
+EXTRA _lzfseEncodeBase 00052500 768 IMPORTED
+EXTRA _lzfseBackendMatch 00052800 76 IMPORTED
+EXTRA _lzfseEncodeFinish 0005284c 168 IMPORTED
+EXTRA _lzfsePushMatch 000528f4 748 IMPORTED
+EXTRA _lzfseEncodeMatches 00052be0 3624 IMPORTED
+EXTRA _fse_adjust_freqs 00053a08 88 IMPORTED
+EXTRA _deflateInit2_ 00053a60 796 IMPORTED
+EXTRA _deflateEnd 00053d7c 236 IMPORTED
+EXTRA _deflateReset 00053e68 308 IMPORTED
+EXTRA _deflate 00053f9c 2848 IMPORTED
+EXTRA _flush_pending 00054abc 144 IMPORTED
+EXTRA _deflate_huff 00054b4c 360 IMPORTED
+EXTRA _deflate_rle 00054cb4 852 IMPORTED
+EXTRA _deflate_stored 00055008 424 IMPORTED
+EXTRA _deflate_fast 000551b0 840 IMPORTED
+EXTRA _deflate_slow 000554f8 1104 IMPORTED
+EXTRA _fill_window 00055948 588 IMPORTED
+EXTRA _longest_match 00055b94 528 IMPORTED
+EXTRA _adler32_vec 00055db0 364 IMPORTED
+EXTRA _lzma_xz_buffer_decode 00055f48 820 IMPORTED
+EXTRA _lzma_xz_buffer_decode_scratch_size 0005627c 8 IMPORTED
+EXTRA _xz_simple_crc32 00056284 80 IMPORTED
+EXTRA _xz_read_multi_byte 000562d4 112 IMPORTED
+EXTRA _lzma_stream_init 00056344 176 IMPORTED
+EXTRA _lzma_stream_process 000563f4 176 IMPORTED
+EXTRA _lzma_stream_end 000564a4 52 IMPORTED
+EXTRA _lzma_stream_identify_algorithm 000564d8 24 IMPORTED
+EXTRA _touchpadCodecEncodeImage 000564f0 1592 IMPORTED
+EXTRA _lzma2_block_decode 00056b28 540 IMPORTED
+EXTRA _lzfseDecode 00056d44 2692 IMPORTED
+EXTRA _cosl_model_update 000577c8 1000 IMPORTED
+EXTRA _cosl_codec_encode 00057bb0 2064 IMPORTED
+EXTRA _cosl_codec_get_decoded_size 000583c0 260 IMPORTED
+EXTRA _cosl_codec_decode 000584c4 1252 IMPORTED
+EXTRA _cosl_model_create 000589a8 328 IMPORTED
+EXTRA _cosl_model_destroy 00058af0 52 IMPORTED
+EXTRA _cosl_model_save_codec 00058b24 760 IMPORTED
+EXTRA _cosl_codec_map 00058e1c 528 IMPORTED
+EXTRA _cosl_codec_unmap 0005902c 80 IMPORTED
+EXTRA _cosl_codec_get_id 0005907c 12 IMPORTED
+EXTRA _lzma1_chunk_decode 00059088 7460 IMPORTED
+EXTRA _lz4_decode 0005adac 436 IMPORTED
+EXTRA _BrotliFindAllStaticDictionaryMatches.cold.2 0005af60 156 IMPORTED
+EXTRA ___stack_chk_fail 0005affc 12 IMPORTED
+EXTRA _bzero 0005b008 12 IMPORTED
+EXTRA _close 0005b014 12 IMPORTED
+EXTRA _dispatch_apply 0005b020 12 IMPORTED
+EXTRA _fclose 0005b02c 12 IMPORTED
+EXTRA _fopen 0005b038 12 IMPORTED
+EXTRA _free 0005b044 12 IMPORTED
+EXTRA _fstat 0005b050 12 IMPORTED
+EXTRA _fwrite 0005b05c 12 IMPORTED
+EXTRA _log2 0005b068 12 IMPORTED
+EXTRA _lzma_auto_decoder 0005b074 12 IMPORTED
+EXTRA _lzma_code 0005b080 12 IMPORTED
+EXTRA _lzma_easy_buffer_encode 0005b08c 12 IMPORTED
+EXTRA _lzma_easy_encoder 0005b098 12 IMPORTED
+EXTRA _lzma_end 0005b0a4 12 IMPORTED
+EXTRA _lzma_stream_buffer_decode 0005b0b0 12 IMPORTED
+EXTRA _malloc_type_calloc 0005b0bc 12 IMPORTED
+EXTRA _malloc_type_malloc 0005b0c8 12 IMPORTED
+EXTRA _memcpy 0005b0d4 12 IMPORTED
+EXTRA _memmove 0005b0e0 12 IMPORTED
+EXTRA _memset 0005b0ec 12 IMPORTED
+EXTRA _memset_pattern16 0005b0f8 12 IMPORTED
+EXTRA _memset_pattern8 0005b104 12 IMPORTED
+EXTRA _memset_s 0005b110 12 IMPORTED
+EXTRA _mmap 0005b11c 12 IMPORTED
+EXTRA _munmap 0005b128 12 IMPORTED
+EXTRA _open 0005b134 12 IMPORTED
+EXTRA _reallocf 0005b140 12 IMPORTED
+EXTRA _stat 0005b14c 12 IMPORTED
+# extra_count=356
+## MSH-LABELS name addr type source
+LABEL __ZL14PalCopyFirst16Phj.rep_distance 0007b46c Label IMPORTED
+LABEL __ZL14PalCopyFirst16Phj.rep_distance4 0007b47c Label IMPORTED
+LABEL __ZL14PalCopyFirst16Phj.rep_distance8 0007b48c Label IMPORTED
+LABEL __ZL14PalFilterMatchjj.maxDistance 0007b4c0 Label IMPORTED
+LABEL s__pal_decode_scratch_size_000e1f5f 000e1f5f Label DEFAULT
+LABEL s__pal_decode_buffer_000e1f78 000e1f78 Label DEFAULT
+LABEL s__PalDecoderFetchStream_000e1f8b 000e1f8b Label DEFAULT
+LABEL s__pal_encode_scratch_size_000e1fa2 000e1fa2 Label DEFAULT
+LABEL s__pal_encode_buffer_000e1fbb 000e1fbb Label DEFAULT
+LABEL s__PalEncoderFlush_000e1fce 000e1fce Label DEFAULT
+LABEL s__PalEncoderAppendStream_000e1fdf 000e1fdf Label DEFAULT
+LABEL s___ZL14PalCopyFirst16Phj.rep_dist_000e3dee 000e3dee Label DEFAULT
+LABEL s___ZL14PalCopyFirst16Phj.rep_dist_000e3e13 000e3e13 Label DEFAULT
+LABEL s___ZL14PalCopyFirst16Phj.rep_dist_000e3e39 000e3e39 Label DEFAULT
+LABEL s___ZL14PalFilterMatchjj.maxDistan_000e3e5f 000e3e5f Label DEFAULT
+## ENCODER-CALLERS func caller@addr
+CALLER _pal_encode_scratch_size _compression_encode_scratch_buffer_size@00044e64
+CALLER _pal_encode_buffer _compression_encode_buffer@00044fe8
+CALLER _PalEncoderFlush _pal_encode_buffer@0001bb68
+CALLER _PalEncoderAppendStream _PalEncoderFlush@0001da44
+# done

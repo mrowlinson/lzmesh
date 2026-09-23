@@ -1,0 +1,368 @@
+KEY E_DET 0 3
+  port={'t': 'port', 'c': 'E_DET', 'a': '0,3,', 'ret': '0', 'errno': '0->0', 'src': '831a7a8baa64915b/831a7a8baa64915b:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '0,3,', 'ret': '38', 'errno': '0->0', 'src': '831a7a8baa64915b/831a7a8baa64915b:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob5/5_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=38
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=5 clob2=5 resdet=1
+KEY E_DET 0 4
+  port={'t': 'port', 'c': 'E_DET', 'a': '0,4,', 'ret': '0', 'errno': '0->0', 'src': '61b6d09524082ab0/61b6d09524082ab0:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '0,4,', 'ret': '628', 'errno': '0->0', 'src': '61b6d09524082ab0/61b6d09524082ab0:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=628
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=0 clob2=0 resdet=1
+KEY E_DET 0 5
+  port={'t': 'port', 'c': 'E_DET', 'a': '0,5,', 'ret': '0', 'errno': '0->0', 'src': '4bacfc1657893175/4bacfc1657893175:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '0,5,', 'ret': '4102', 'errno': '0->0', 'src': '4bacfc1657893175/4bacfc1657893175:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob8/8_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=4102
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=8 clob2=8 resdet=1
+KEY E_DET 0 6
+  port={'t': 'port', 'c': 'E_DET', 'a': '0,6,', 'ret': '0', 'errno': '0->0', 'src': 'fe72814514a90383/fe72814514a90383:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '0,6,', 'ret': '79', 'errno': '0->0', 'src': 'fe72814514a90383/fe72814514a90383:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=79
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=0 clob2=0 resdet=1
+KEY E_DET 1 3
+  port={'t': 'port', 'c': 'E_DET', 'a': '1,3,', 'ret': '0', 'errno': '0->0', 'src': '831a7a8baa64915b/831a7a8baa64915b:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '1,3,', 'ret': '38', 'errno': '0->0', 'src': '831a7a8baa64915b/831a7a8baa64915b:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob5/5_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=38
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=5 clob2=5 resdet=1
+KEY E_DET 1 4
+  port={'t': 'port', 'c': 'E_DET', 'a': '1,4,', 'ret': '0', 'errno': '0->0', 'src': '61b6d09524082ab0/61b6d09524082ab0:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '1,4,', 'ret': '81', 'errno': '0->0', 'src': '61b6d09524082ab0/61b6d09524082ab0:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=81
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=0 clob2=0 resdet=1
+KEY E_DET 1 5
+  port={'t': 'port', 'c': 'E_DET', 'a': '1,5,', 'ret': '0', 'errno': '0->0', 'src': '4bacfc1657893175/4bacfc1657893175:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '1,5,', 'ret': '4102', 'errno': '0->0', 'src': '4bacfc1657893175/4bacfc1657893175:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob8/8_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=4102
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=8 clob2=8 resdet=1
+KEY E_DET 1 6
+  port={'t': 'port', 'c': 'E_DET', 'a': '1,6,', 'ret': '0', 'errno': '0->0', 'src': 'fe72814514a90383/fe72814514a90383:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '1,6,', 'ret': '27', 'errno': '0->0', 'src': 'fe72814514a90383/fe72814514a90383:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=27
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=0 clob2=0 resdet=1
+KEY E_DET 5 3
+  port={'t': 'port', 'c': 'E_DET', 'a': '5,3,', 'ret': '0', 'errno': '0->0', 'src': '831a7a8baa64915b/831a7a8baa64915b:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '5,3,', 'ret': '38', 'errno': '0->0', 'src': '831a7a8baa64915b/831a7a8baa64915b:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob5/5_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=38
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=5 clob2=5 resdet=1
+KEY E_DET 5 4
+  port={'t': 'port', 'c': 'E_DET', 'a': '5,4,', 'ret': '0', 'errno': '0->0', 'src': '61b6d09524082ab0/61b6d09524082ab0:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '5,4,', 'ret': '81', 'errno': '0->0', 'src': '61b6d09524082ab0/61b6d09524082ab0:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=81
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=0 clob2=0 resdet=1
+KEY E_DET 5 5
+  port={'t': 'port', 'c': 'E_DET', 'a': '5,5,', 'ret': '0', 'errno': '0->0', 'src': '4bacfc1657893175/4bacfc1657893175:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '5,5,', 'ret': '4102', 'errno': '0->0', 'src': '4bacfc1657893175/4bacfc1657893175:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob8/8_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=4102
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=8 clob2=8 resdet=1
+KEY E_DET 5 6
+  port={'t': 'port', 'c': 'E_DET', 'a': '5,6,', 'ret': '0', 'errno': '0->0', 'src': 'fe72814514a90383/fe72814514a90383:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '5,6,', 'ret': '27', 'errno': '0->0', 'src': 'fe72814514a90383/fe72814514a90383:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=27
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=0 clob2=0 resdet=1
+KEY E_DET 9 3
+  port={'t': 'port', 'c': 'E_DET', 'a': '9,3,', 'ret': '0', 'errno': '0->0', 'src': '831a7a8baa64915b/831a7a8baa64915b:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '9,3,', 'ret': '38', 'errno': '0->0', 'src': '831a7a8baa64915b/831a7a8baa64915b:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob5/5_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=38
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=5 clob2=5 resdet=1
+KEY E_DET 9 4
+  port={'t': 'port', 'c': 'E_DET', 'a': '9,4,', 'ret': '0', 'errno': '0->0', 'src': '61b6d09524082ab0/61b6d09524082ab0:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '9,4,', 'ret': '81', 'errno': '0->0', 'src': '61b6d09524082ab0/61b6d09524082ab0:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=81
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=0 clob2=0 resdet=1
+KEY E_DET 9 5
+  port={'t': 'port', 'c': 'E_DET', 'a': '9,5,', 'ret': '0', 'errno': '0->0', 'src': '4bacfc1657893175/4bacfc1657893175:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '9,5,', 'ret': '4102', 'errno': '0->0', 'src': '4bacfc1657893175/4bacfc1657893175:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob8/8_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=4102
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=8 clob2=8 resdet=1
+KEY E_DET 9 6
+  port={'t': 'port', 'c': 'E_DET', 'a': '9,6,', 'ret': '0', 'errno': '0->0', 'src': 'fe72814514a90383/fe72814514a90383:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'E_DET', 'a': '9,6,', 'ret': '27', 'errno': '0->0', 'src': 'fe72814514a90383/fe72814514a90383:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'clob0/0_resdet1', 'status': 'OK'}
+  class=DIVERGE ret port=0 apple=27
+  DETAIL t=port c=E_DET clob1=0 clob2=0 resdet=1
+  DETAIL t=apple c=E_DET clob1=0 clob2=0 resdet=1
+KEY D_DET 1
+  port={'t': 'port', 'c': 'D_DET', 'a': '1,', 'ret': '1', 'errno': '0->0', 'src': 'f2e803bb1ef7470c/f2e803bb1ef7470c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'D_DET', 'a': '1,', 'ret': '1', 'errno': '0->0', 'src': 'f2e803bb1ef7470c/f2e803bb1ef7470c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  class=MATCH
+KEY D_DET 3
+  port={'t': 'port', 'c': 'D_DET', 'a': '3,', 'ret': '32', 'errno': '0->0', 'src': '892a767120b5052/892a767120b5052:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'D_DET', 'a': '3,', 'ret': '32', 'errno': '0->0', 'src': '892a767120b5052/892a767120b5052:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  class=MATCH
+KEY D_DET 14
+  port={'t': 'port', 'c': 'D_DET', 'a': '14,', 'ret': '1024', 'errno': '0->0', 'src': 'e20be8e63950f9af/e20be8e63950f9af:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'D_DET', 'a': '14,', 'ret': '1024', 'errno': '0->0', 'src': 'e20be8e63950f9af/e20be8e63950f9af:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  class=MATCH
+KEY D_DET 15
+  port={'t': 'port', 'c': 'D_DET', 'a': '15,', 'ret': '4096', 'errno': '0->0', 'src': '5428c962c48ed21c/5428c962c48ed21c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'D_DET', 'a': '15,', 'ret': '4096', 'errno': '0->0', 'src': '5428c962c48ed21c/5428c962c48ed21c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  class=MATCH
+KEY D_DET 104
+  port={'t': 'port', 'c': 'D_DET', 'a': '104,', 'ret': '1024', 'errno': '0->0', 'src': 'da11f22ed3ba4a17/da11f22ed3ba4a17:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'D_DET', 'a': '104,', 'ret': '1024', 'errno': '0->0', 'src': 'da11f22ed3ba4a17/da11f22ed3ba4a17:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'det', 'status': 'OK'}
+  class=MATCH
+KEY D_PAST 1
+  port={'t': 'port', 'c': 'D_PAST', 'a': '1,', 'ret': '1', 'errno': '5->5', 'src': 'f2e803bb1ef7470c/f2e803bb1ef7470c:0', 'dstcan': '1', 'ref': 'NA', 'wall': '0', 'note': 'past0', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'D_PAST', 'a': '1,', 'ret': '1', 'errno': '5->5', 'src': 'f2e803bb1ef7470c/f2e803bb1ef7470c:0', 'dstcan': '1', 'ref': 'NA', 'wall': '0', 'note': 'past0', 'status': 'OK'}
+  class=MATCH
+  DETAIL t=port c=D_PAST past_ret_clobbered=0
+  DETAIL t=apple c=D_PAST past_ret_clobbered=0
+KEY D_PAST 14
+  port={'t': 'port', 'c': 'D_PAST', 'a': '14,', 'ret': '1024', 'errno': '5->5', 'src': 'e20be8e63950f9af/e20be8e63950f9af:0', 'dstcan': '1', 'ref': 'NA', 'wall': '0', 'note': 'past0', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'D_PAST', 'a': '14,', 'ret': '1024', 'errno': '5->5', 'src': 'e20be8e63950f9af/e20be8e63950f9af:0', 'dstcan': '1', 'ref': 'NA', 'wall': '0', 'note': 'past0', 'status': 'OK'}
+  class=MATCH
+  DETAIL t=port c=D_PAST past_ret_clobbered=0
+  DETAIL t=apple c=D_PAST past_ret_clobbered=0
+KEY D_PAST 15
+  port={'t': 'port', 'c': 'D_PAST', 'a': '15,', 'ret': '4096', 'errno': '5->5', 'src': '5428c962c48ed21c/5428c962c48ed21c:0', 'dstcan': '1', 'ref': 'NA', 'wall': '0', 'note': 'past0', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'D_PAST', 'a': '15,', 'ret': '4096', 'errno': '5->5', 'src': '5428c962c48ed21c/5428c962c48ed21c:0', 'dstcan': '1', 'ref': 'NA', 'wall': '0', 'note': 'past0', 'status': 'OK'}
+  class=MATCH
+  DETAIL t=port c=D_PAST past_ret_clobbered=0
+  DETAIL t=apple c=D_PAST past_ret_clobbered=0
+KEY D_PAST 104
+  port={'t': 'port', 'c': 'D_PAST', 'a': '104,', 'ret': '1024', 'errno': '5->5', 'src': 'da11f22ed3ba4a17/da11f22ed3ba4a17:0', 'dstcan': '1', 'ref': 'NA', 'wall': '0', 'note': 'past0', 'status': 'OK'}
+  apple={'t': 'apple', 'c': 'D_PAST', 'a': '104,', 'ret': '1024', 'errno': '5->5', 'src': 'da11f22ed3ba4a17/da11f22ed3ba4a17:0', 'dstcan': '1', 'ref': 'NA', 'wall': '0', 'note': 'past0', 'status': 'OK'}
+  class=MATCH
+  DETAIL t=port c=D_PAST past_ret_clobbered=0
+  DETAIL t=apple c=D_PAST past_ret_clobbered=0
+KEY W_VALID 0
+  port={'t': 'port', 'c': 'W_VALID', 'a': '0,', 'ret': '0', 'errno': '5->5', 'src': '44bd24d473ccebb4/44bd24d473ccebb4:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 1
+  port={'t': 'port', 'c': 'W_VALID', 'a': '1,', 'ret': '1', 'errno': '5->5', 'src': 'f2e803bb1ef7470c/f2e803bb1ef7470c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 2
+  port={'t': 'port', 'c': 'W_VALID', 'a': '2,', 'ret': '7', 'errno': '5->5', 'src': 'a93269dac8af88e7/a93269dac8af88e7:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 3
+  port={'t': 'port', 'c': 'W_VALID', 'a': '3,', 'ret': '32', 'errno': '5->5', 'src': '892a767120b5052/892a767120b5052:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 4
+  port={'t': 'port', 'c': 'W_VALID', 'a': '4,', 'ret': '1024', 'errno': '5->5', 'src': 'e20be8e63950f9af/e20be8e63950f9af:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 5
+  port={'t': 'port', 'c': 'W_VALID', 'a': '5,', 'ret': '4096', 'errno': '5->5', 'src': '5428c962c48ed21c/5428c962c48ed21c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 6
+  port={'t': 'port', 'c': 'W_VALID', 'a': '6,', 'ret': '65536', 'errno': '5->5', 'src': '42cf053fad1819cd/42cf053fad1819cd:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 10
+  port={'t': 'port', 'c': 'W_VALID', 'a': '10,', 'ret': '0', 'errno': '5->5', 'src': '44bd24d473ccebb4/44bd24d473ccebb4:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 11
+  port={'t': 'port', 'c': 'W_VALID', 'a': '11,', 'ret': '1', 'errno': '5->5', 'src': 'f2e803bb1ef7470c/f2e803bb1ef7470c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 12
+  port={'t': 'port', 'c': 'W_VALID', 'a': '12,', 'ret': '7', 'errno': '5->5', 'src': 'a93269dac8af88e7/a93269dac8af88e7:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 13
+  port={'t': 'port', 'c': 'W_VALID', 'a': '13,', 'ret': '32', 'errno': '5->5', 'src': '892a767120b5052/892a767120b5052:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 14
+  port={'t': 'port', 'c': 'W_VALID', 'a': '14,', 'ret': '1024', 'errno': '5->5', 'src': 'e20be8e63950f9af/e20be8e63950f9af:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 15
+  port={'t': 'port', 'c': 'W_VALID', 'a': '15,', 'ret': '4096', 'errno': '5->5', 'src': '5428c962c48ed21c/5428c962c48ed21c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 16
+  port={'t': 'port', 'c': 'W_VALID', 'a': '16,', 'ret': '65536', 'errno': '5->5', 'src': '7febd6e80c1ed979/7febd6e80c1ed979:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 20
+  port={'t': 'port', 'c': 'W_VALID', 'a': '20,', 'ret': '0', 'errno': '5->5', 'src': '44bd24d473ccebb4/44bd24d473ccebb4:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 21
+  port={'t': 'port', 'c': 'W_VALID', 'a': '21,', 'ret': '1', 'errno': '5->5', 'src': 'f2e803bb1ef7470c/f2e803bb1ef7470c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 22
+  port={'t': 'port', 'c': 'W_VALID', 'a': '22,', 'ret': '7', 'errno': '5->5', 'src': 'a93269dac8af88e7/a93269dac8af88e7:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 23
+  port={'t': 'port', 'c': 'W_VALID', 'a': '23,', 'ret': '32', 'errno': '5->5', 'src': '892a767120b5052/892a767120b5052:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 24
+  port={'t': 'port', 'c': 'W_VALID', 'a': '24,', 'ret': '1024', 'errno': '5->5', 'src': 'e20be8e63950f9af/e20be8e63950f9af:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 25
+  port={'t': 'port', 'c': 'W_VALID', 'a': '25,', 'ret': '4096', 'errno': '5->5', 'src': '5428c962c48ed21c/5428c962c48ed21c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 26
+  port={'t': 'port', 'c': 'W_VALID', 'a': '26,', 'ret': '65536', 'errno': '5->5', 'src': '7febd6e80c1ed979/7febd6e80c1ed979:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 30
+  port={'t': 'port', 'c': 'W_VALID', 'a': '30,', 'ret': '0', 'errno': '5->5', 'src': '44bd24d473ccebb4/44bd24d473ccebb4:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 31
+  port={'t': 'port', 'c': 'W_VALID', 'a': '31,', 'ret': '1', 'errno': '5->5', 'src': 'f2e803bb1ef7470c/f2e803bb1ef7470c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 32
+  port={'t': 'port', 'c': 'W_VALID', 'a': '32,', 'ret': '7', 'errno': '5->5', 'src': 'a93269dac8af88e7/a93269dac8af88e7:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 33
+  port={'t': 'port', 'c': 'W_VALID', 'a': '33,', 'ret': '32', 'errno': '5->5', 'src': '892a767120b5052/892a767120b5052:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 34
+  port={'t': 'port', 'c': 'W_VALID', 'a': '34,', 'ret': '1024', 'errno': '5->5', 'src': 'e20be8e63950f9af/e20be8e63950f9af:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 35
+  port={'t': 'port', 'c': 'W_VALID', 'a': '35,', 'ret': '4096', 'errno': '5->5', 'src': '5428c962c48ed21c/5428c962c48ed21c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 36
+  port={'t': 'port', 'c': 'W_VALID', 'a': '36,', 'ret': '65536', 'errno': '5->5', 'src': '7febd6e80c1ed979/7febd6e80c1ed979:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 100
+  port={'t': 'port', 'c': 'W_VALID', 'a': '100,', 'ret': '0', 'errno': '5->5', 'src': '44bd24d473ccebb4/44bd24d473ccebb4:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 101
+  port={'t': 'port', 'c': 'W_VALID', 'a': '101,', 'ret': '1', 'errno': '5->5', 'src': 'f2e803bb1ef7470c/f2e803bb1ef7470c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 102
+  port={'t': 'port', 'c': 'W_VALID', 'a': '102,', 'ret': '7', 'errno': '5->5', 'src': 'a93269dac8af88e7/a93269dac8af88e7:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 103
+  port={'t': 'port', 'c': 'W_VALID', 'a': '103,', 'ret': '32', 'errno': '5->5', 'src': '892a767120b5052/892a767120b5052:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 104
+  port={'t': 'port', 'c': 'W_VALID', 'a': '104,', 'ret': '1024', 'errno': '5->5', 'src': 'da11f22ed3ba4a17/da11f22ed3ba4a17:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 105
+  port={'t': 'port', 'c': 'W_VALID', 'a': '105,', 'ret': '4096', 'errno': '5->5', 'src': '5428c962c48ed21c/5428c962c48ed21c:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_VALID 106
+  port={'t': 'port', 'c': 'W_VALID', 'a': '106,', 'ret': '65536', 'errno': '5->5', 'src': '7febd6e80c1ed979/7febd6e80c1ed979:0', 'dstcan': '1', 'ref': 'EQ', 'wall': '0', 'note': 'walker-valid', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 1 0
+  port={'t': 'port', 'c': 'W_GARB', 'a': '1,0,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed1_len0', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 1 1
+  port={'t': 'port', 'c': 'W_GARB', 'a': '1,1,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed1_len1', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 1 7
+  port={'t': 'port', 'c': 'W_GARB', 'a': '1,7,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed1_len7', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 1 37
+  port={'t': 'port', 'c': 'W_GARB', 'a': '1,37,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed1_len37', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 1 1030
+  port={'t': 'port', 'c': 'W_GARB', 'a': '1,1030,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed1_len1030', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 2 0
+  port={'t': 'port', 'c': 'W_GARB', 'a': '2,0,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed2_len0', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 2 1
+  port={'t': 'port', 'c': 'W_GARB', 'a': '2,1,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed2_len1', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 2 7
+  port={'t': 'port', 'c': 'W_GARB', 'a': '2,7,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed2_len7', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 2 37
+  port={'t': 'port', 'c': 'W_GARB', 'a': '2,37,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed2_len37', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_GARB 2 1030
+  port={'t': 'port', 'c': 'W_GARB', 'a': '2,1030,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'seed2_len1030', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 14 0
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '14,0,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre0_of1030', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 14 1
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '14,1,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre1_of1030', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 14 5
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '14,5,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre5_of1030', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 14 6
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '14,6,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre6_of1030', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 14 7
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '14,7,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre7_of1030', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 14 100
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '14,100,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre100_of1030', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 104 0
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '104,0,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre0_of81', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 104 1
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '104,1,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre1_of81', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 104 5
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '104,5,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre5_of81', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 104 6
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '104,6,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre6_of81', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 104 7
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '104,7,', 'ret': '0', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'R0', 'wall': '0', 'note': 'pre7_of81', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK
+KEY W_TRUNC 104 100
+  port={'t': 'port', 'c': 'W_TRUNC', 'a': '104,100,', 'ret': '1024', 'errno': '5->5', 'src': '0/0:0', 'dstcan': '1', 'ref': 'NONZERO', 'wall': '0', 'note': 'pre81_of81', 'status': 'OK'}
+  apple=None
+  class=PORT-ONLY-OK

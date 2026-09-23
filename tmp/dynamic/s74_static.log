@@ -1,0 +1,6 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/s74_static.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/s74_static.lldb'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe' (arm64).
+(lldb) image list libcompression
+error: no modules found that match 'libcompression'

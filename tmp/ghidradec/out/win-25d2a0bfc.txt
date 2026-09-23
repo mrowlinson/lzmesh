@@ -1,0 +1,61 @@
+   25d2a0b84 adrp | adrp x12,0x25d300000
+   25d2a0b88 add | add x12,x12,#0x33c
+   25d2a0b8c ldrb | ldrb w12,[x12, x23, LSL ]
+   25d2a0b90 sub | sub x14,x11,x23
+   25d2a0b94 ldr | ldr x15,[x14]
+   25d2a0b98 str | str x15,[x11]
+   25d2a0b9c cmp | cmp w23,#0x7
+   25d2a0ba0 b.hi | b.hi 0x25d2a0be0
+   25d2a0ba4 adrp | adrp x15,0x25d300000
+   25d2a0ba8 add | add x15,x15,#0x34c
+   25d2a0bac ldrb | ldrb w15,[x15, x23, LSL ]
+   25d2a0bb0 cmp | cmp w23,#0x3
+   25d2a0bb4 b.hi | b.hi 0x25d2a0bd0
+   25d2a0bb8 ldrb | ldrb w16,[x14, #0x1]
+   25d2a0bbc strb | strb w16,[x11, #0x1]
+   25d2a0bc0 ldrb | ldrb w16,[x14, #0x2]
+   25d2a0bc4 strb | strb w16,[x11, #0x2]
+   25d2a0bc8 ldrb | ldrb w14,[x14, #0x3]
+   25d2a0bcc strb | strb w14,[x11, #0x3]
+   25d2a0bd0 add | add x14,x11,#0x4
+   25d2a0bd4 sub | sub x14,x14,x15
+   25d2a0bd8 ldr | ldr w14,[x14]
+   25d2a0bdc str | str w14,[x11, #0x4]
+   25d2a0be0 add | add x14,x11,#0x8
+   25d2a0be4 sub | sub x13,x14,x13
+   25d2a0be8 ldr | ldr x13,[x13]
+   25d2a0bec str | str x13,[x11, #0x8]
+   25d2a0bf0 mov | mov x23,x12
+   25d2a0bf4 b | b 0x25d2a0c28
+   25d2a0bf8 mov | mov x12,#0x0
+=> 25d2a0bfc add | add x11,x10,x27
+   25d2a0c00 add | add x10,x10,#0x10
+   25d2a0c04 sub | sub x12,x12,w23, UXTW 
+   25d2a0c08 ldr | ldr q0,[x10,x12]
+   25d2a0c0c str | str q0,[x10], #0x10
+   25d2a0c10 cmp | cmp x10,x11
+   25d2a0c14 b.cc | b.cc 0x25d2a0c08
+   25d2a0c18 b | b 0x25d2a0aa0
+   25d2a0c1c sub | sub x12,x11,x23
+   25d2a0c20 ldr | ldr q0,[x12]
+   25d2a0c24 str | str q0,[x11]
+   25d2a0c28 add | add x11,x11,#0x10
+   25d2a0c2c cmp | cmp w9,#0x20
+   25d2a0c30 b.cs | b.cs 0x25d2a0c70
+   25d2a0c34 cmp | cmp x11,x10
+   25d2a0c38 b.cs | b.cs 0x25d2a0c54
+   25d2a0c3c mov | mov x12,#0x0
+   25d2a0c40 sub | sub x12,x12,w23, UXTW 
+   25d2a0c44 ldrb | ldrb w13,[x11, x12, LSL ]
+   25d2a0c48 strb | strb w13,[x11], #0x1
+   25d2a0c4c cmp | cmp x11,x10
+   25d2a0c50 b.cc | b.cc 0x25d2a0c44
+   25d2a0c54 add | add w25,w9,w8
+   25d2a0c58 cmp | cmp w25,w6
+   25d2a0c5c b.eq | b.eq 0x25d2a0cb0
+   25d2a0c60 ldr | ldr x16,[sp, #0x20]
+   25d2a0c64 add | add x17,sp,#0x90
+   25d2a0c68 ldr | ldr x2,[sp]
+   25d2a0c6c b | b 0x25d2a0aa8
+   25d2a0c70 mov | mov x12,#0x0
+   25d2a0c74 sub | sub x12,x12,w23, UXTW 

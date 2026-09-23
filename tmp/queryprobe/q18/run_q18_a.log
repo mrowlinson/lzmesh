@@ -1,0 +1,5 @@
+a1: n=256 u=44 alg=0xe01 out=76 modes=8 m=0100 tc=2 lc=4 litc=44 dc=2 bo=60 fo=65 ib=1 idx=4 laneB=5 rt=ok ident=True 2b372ad89d76
+a2: n=510 u=44 alg=0xe01 out=80 modes=8 m=0100 tc=2 lc=8 litc=44 dc=2 bo=64 fo=69 ib=1 idx=4 laneB=5 rt=ok ident=True 7294a0f509c2
+a3: n=1024 u=44 alg=0xe01 out=80 modes=8 m=0100 tc=2 lc=8 litc=44 dc=2 bo=64 fo=69 ib=1 idx=4 laneB=5 rt=ok ident=True 397911b62484
+a4: n=2048 u=44 alg=0xe01 out=80 modes=8 m=0100 tc=2 lc=8 litc=44 dc=2 bo=64 fo=69 ib=1 idx=4 laneB=5 rt=ok ident=True e520d19c3f46
+LEG-a FILED res_q18_a.json

@@ -1,0 +1,77 @@
+265 data syms=105 270=118 union norms=111
+only265 (0): []
+only270 (7): ['ZL14RavUpdateStatehh.lut', 'ZL18RavCopyMatchUnsafePhS_j.rep_distance', 'ZL18RavCopyMatchUnsafePhS_j.repeat_perm', 'ZL19RavGetLitLamContexth.lut', 'ZL20RavModelInitCommandsP8RavModel.lit_state_count', 'ZL20RavModelInitCommandsP8RavModel.mat_state_count', 'rav_cost_lut']
+  270 ('_ZL14RavUpdateStatehh.lut', 10153488270, 's', 242)
+  270 ('_ZL18RavCopyMatchUnsafePhS_j.rep_distance', 10153488768, 's', 16)
+  270 ('_ZL18RavCopyMatchUnsafePhS_j.repeat_perm', 10153488512, 's', 256)
+  270 ('_ZL19RavGetLitLamContexth.lut', 10153488256, 's', 14)
+  270 ('_ZL20RavModelInitCommandsP8RavModel.lit_state_count', 10153488784, 's', 16)
+  270 ('_ZL20RavModelInitCommandsP8RavModel.mat_state_count', 10153488800, 's', 174)
+  270 ('_rav_cost_lut', 10344601888, 'd', 1024)
+== common ==
+DIFF ChooseContextMap.kStaticContextMapSimpleUTF8 sizes 388/380 addrs 0x5b68c/0x25d3008e4 fo 0x5b68c/0x618e4
+  first diff at +340: 265=00 270=40
+  265[332:364]=00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 40 00 00 00 40 00 00 00 04 00 00 00 0b 00 00 00
+  270[332:364]=00 00 00 00 00 00 00 00 40 00 00 00 40 00 00 00 04 00 00 00 0b 00 00 00 0f 00 00 00 10 00 00 00
+InitCommandPrefixCodes.kDefaultCommandCode: HUGE size (cross-seg?) 265 9820 270 119308676 addrs 0xd1a9c/0x25d3771bc -- skip byte compare
+DIFF ZL14MshCopyFirst16Phj.rep_distance8 sizes 52/72 addrs 0x7b48c/0x25d30035c fo 0x7b48c/0x6135c
+  first diff at +16: 265=01 270=00
+  265[8:40]=10 09 0a 0b 0c 0d 0e 0f 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
+  270[8:40]=10 09 0a 0b 0c 0d 0e 0f 00 00 00 00 00 00 00 00 01 00 00 00 02 00 00 00 03 00 00 00 01 00 00 00
+SAME-BYTES-DIFF-SIZE ZL14MshFilterMatchjj.maxDistance sizes 72/28 addrs 0x7b4c0/0x25d3003a4 fo 0x7b4c0/0x613a4
+DIFF block_descriptor_tmp sizes 32/32 addrs 0xd49f8/0x26453fc40 fo 0xd49f8/0xd9900
+  first diff at +16: 265=d5 270=f5
+  265[8:32]=28 00 00 00 00 00 00 00 d5 1a 0d 00 00 00 20 00 00 00 00 00 00 00 00 00
+  270[8:32]=28 00 00 00 00 00 00 00 f5 71 37 5d 02 00 00 00 00 00 00 00 00 00 00 00
+configuration_table: HUGE size (cross-seg?) 265 11680 270 71439448 addrs 0xd5260/0x2645404a8 -- skip byte compare
+DIFF kBrotliContextLookupTable sizes 2060/2084 addrs 0xafe68/0x25d355568 fo 0xafe68/0xb6568
+  first diff at +2049: 265=36 270=00
+  265[2041:2060]=06 06 06 06 06 06 07 00 36 1b 24 09 3f 48 2d 51 12 00 00
+  270[2041:2060]=06 06 06 06 06 06 07 00 00 00 00 00 00 00 00 d8 00 00 00
+DIFF kBrotliDictionary sizes 176/176 addrs 0xd4948/0x26453fb90 fo 0xd4948/0xd9850
+  first diff at +168: 265=98 270=e8
+  265[160:176]=a0 df 01 00 00 00 00 00 98 ba 05 00 00 00 30 00
+  270[160:176]=a0 df 01 00 00 00 00 00 e8 0c 30 5d 02 00 00 00
+SAME-BYTES-DIFF-SIZE kBrotliDictionaryData sizes 122950/122784 addrs 0x5ba98/0x25d300ce8 fo 0x5ba98/0x61ce8
+DIFF kBrotliTransforms sizes 72/72 addrs 0xd5218/0x264540460 fo 0xd5218/0xda120
+  first diff at +9: 265=ad 270=04
+  265[1:33]=00 00 00 00 00 00 00 04 ad 0a 00 00 00 10 00 de ad 0a 00 00 00 20 00 79 00 00 00 00 00 00 00 42
+  270[1:33]=00 00 00 00 00 00 00 04 04 35 5d 02 00 00 00 de 04 35 5d 02 00 00 00 79 00 00 00 00 00 00 00 42
+DIFF kCmdLut sizes 6492/6496 addrs 0x79b10/0x25d31f280 fo 0x79b10/0x80280
+  first diff at +6456: 265=01 270=3a
+  265[6448:6480]=00 00 01 00 00 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
+  270[6448:6480]=00 00 01 00 00 00 00 00 3a 92 cb 7f 48 bf 9d 3f 00 00 00 00 00 40 9f c0 66 66 66 66 66 66 e6 3f
+DIFF kDistanceCacheOffset sizes 260/244 addrs 0x7bc9c/0x25d3213ac fo 0x7bc9c/0x823ac
+  first diff at +132: 265=00 270=01
+  265[124:156]=06 00 00 00 07 00 00 00 00 00 00 00 01 00 00 00 02 00 00 00 03 00 00 00 01 02 04 08 10 20 40 80
+  270[124:156]=06 00 00 00 07 00 00 00 01 02 04 08 10 20 40 80 01 02 04 08 10 20 40 80 00 01 02 03 04 05 06 07
+SAME-BYTES-DIFF-SIZE lut_rle sizes 68/76 addrs 0xb48fc/0x25d35a014 fo 0xb48fc/0xbb014
+DIFF lzfse_decode_lzvn_block_iboot.opc_tbl sizes 2048/2048 addrs 0xd4a18/0x26453fc60 fo 0xd4a18/0xd9920
+  first diff at +0: 265=dc 270=78
+  265[0:24]=dc 29 02 00 00 00 10 00 dc 29 02 00 00 00 10 00 dc 29 02 00 00 00 10 00
+  270[0:24]=78 63 2c 5d 02 00 00 00 78 63 2c 5d 02 00 00 00 78 63 2c 5d 02 00 00 00
+DIFF lzvnDecode.opc_tbl sizes 2048/2048 addrs 0xd4148/0x26453f390 fo 0xd4148/0xd9050
+  first diff at +0: 265=b8 270=00
+  265[0:24]=b8 10 00 00 00 00 10 00 b8 10 00 00 00 00 10 00 b8 10 00 00 00 00 10 00
+  270[0:24]=00 59 2a 5d 02 00 00 00 00 59 2a 5d 02 00 00 00 00 59 2a 5d 02 00 00 00
+DIFF static_bl_desc sizes 160/160 addrs 0xd8060/0x268961d60 fo 0xd8060/0xdb460
+  first diff at +8: 265=2c 270=4c
+  265[0:32]=00 00 00 00 00 00 00 00 2c 82 0b 00 00 00 00 00 00 00 00 00 13 00 00 00 07 00 00 00 00 00 00 00
+  270[0:32]=00 00 00 00 00 00 00 00 4c d9 35 5d 02 00 00 00 00 00 00 00 13 00 00 00 07 00 00 00 00 00 00 00
+DIFF static_d_desc sizes 32/32 addrs 0xd8040/0x268961d40 fo 0xd8040/0xdb440
+  first diff at +0: 265=c8 270=e8
+  265[0:24]=c8 80 0b 00 00 00 10 00 b4 81 0b 00 00 00 40 00 00 00 00 00 1e 00 00 00
+  270[0:24]=e8 d7 35 5d 02 00 00 00 d4 d8 35 5d 02 00 00 00 00 00 00 00 1e 00 00 00
+DIFF static_l_desc sizes 32/32 addrs 0xd8020/0x268961d20 fo 0xd8020/0xdb420
+  first diff at +0: 265=48 270=68
+  265[0:24]=48 7c 0b 00 00 00 10 00 40 81 0b 00 00 00 30 00 01 01 00 00 1e 01 00 00
+  270[0:24]=68 d3 35 5d 02 00 00 00 60 d8 35 5d 02 00 00 00 01 01 00 00 1e 01 00 00
+DIFF z_errmsg sizes 80/80 addrs 0xd40f8/0x26453f340 fo 0xd40f8/0xd9000
+  first diff at +0: 265=21 270=41
+  265[0:24]=21 1a 0d 00 00 00 10 00 31 1a 0d 00 00 00 10 00 3c 1a 0d 00 00 00 10 00
+  270[0:24]=41 71 37 5d 02 00 00 00 51 71 37 5d 02 00 00 00 5c 71 37 5d 02 00 00 00
+zero_coder_lut_popcount: zerofill/no-file (265 fo=None 270 fo=None) sizes 256/256
+zero_coder_lut_read: zerofill/no-file (265 fo=None 270 fo=None) sizes 2048/2048
+zero_coder_lut_write: zerofill/no-file (265 fo=None 270 fo=None) sizes 0/0
+zero_coder_luts_ok: zerofill/no-file (265 fo=None 270 fo=None) sizes 256/256
+common same=81 diff=17 (size-diff among diff=8)

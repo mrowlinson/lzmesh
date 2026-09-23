@@ -1,0 +1,658 @@
+   • objc optimization header version 4 is newer than supported (max 2); parsing may be incomplete
+Symtab
+------
+0x25d29f890:  (__TEXT,__text) private	_zero_coder_init_luts	
+0x25d29f944:  (__TEXT,__text) non-external (was a private external)	_BrotliBuildCodeLengthsHuffmanTable	
+0x25d29fb10:  (__TEXT,__text) non-external (was a private external)	_BrotliBuildHuffmanTable	
+0x25d29fd58:  (__TEXT,__text) non-external (was a private external)	_BrotliBuildSimpleHuffmanTable	
+0x25d29ff94:  (__TEXT,__text) non-external (was a private external)	_zcalloc	
+0x25d29ff9c:  (__TEXT,__text) non-external (was a private external)	_zcfree	
+0x25d29ffa4:  (__TEXT,__text) non-external (was a private external)	_msh_decode_scratch_size	
+0x25d29ffac:  (__TEXT,__text) non-external (was a private external)	_msh_decode_buffer	
+0x25d2a0dc8:  (__TEXT,__text) private	_MshDecoderFetchStream	
+0x25d2a0ea8:  (__TEXT,__text) non-external (was a private external)	_msh_encode_scratch_size	
+0x25d2a0edc:  (__TEXT,__text) non-external (was a private external)	_msh_encode_buffer	
+0x25d2a2dc0:  (__TEXT,__text) private	_MshEncoderFlush	
+0x25d2a36e8:  (__TEXT,__text) private	_MshEncoderAppendStream	
+0x25d2a37a0:  (__TEXT,__text) non-external (was a private external)	_HuffmanBufferEncodeIO	
+0x25d2a3b08:  (__TEXT,__text) private	_CountsCreateWithBuffer	
+0x25d2a3c88:  (__TEXT,__text) private	_HuffmanCreateTreeWithCounts	
+0x25d2a429c:  (__TEXT,__text) private	_HuffmanBufferEncodeWithLenghts	
+0x25d2a4d74:  (__TEXT,__text) non-external (was a private external)	_HuffmanBufferDecodeIO	
+0x25d2a4f78:  (__TEXT,__text) private	_HuffmanBufferDecodeWithLengths	
+0x25d2a57d8:  (__TEXT,__text) non-external (was a private external)	_lzvnDecode	
+0x25d2a5c40:  (__TEXT,__text) non-external (was a private external)	_lzvn_decode_buffer	
+0x25d2a6180:  (__TEXT,__text) non-external (was a private external)	_lz4_encode_buffer	
+0x25d2a6340:  (__TEXT,__text) non-external (was a private external)	_BrotliEncoderSetParameter	
+0x25d2a63ec:  (__TEXT,__text) non-external (was a private external)	_BrotliEncoderCreateInstance	
+0x25d2a650c:  (__TEXT,__text) non-external (was a private external)	_BrotliEncoderDestroyInstance	
+0x25d2a65d8:  (__TEXT,__text) non-external (was a private external)	_BrotliEncoderCompress	
+0x25d2a7e08:  (__TEXT,__text) non-external (was a private external)	_BrotliEncoderCompressStream	
+0x25d2a8bd0:  (__TEXT,__text) non-external (was a private external)	_BrotliEncoderIsFinished	
+0x25d2a8bf4:  (__TEXT,__text) private	_InjectFlushOrPushOutput	
+0x25d2a8d28:  (__TEXT,__text) private	_EncodeData	
+0x25d2aa72c:  (__TEXT,__text) private	_ChooseDistanceParams	
+0x25d2aa784:  (__TEXT,__text) private	_ShouldCompress	
+0x25d2aa96c:  (__TEXT,__text) private	_InitializeH5	
+0x25d2aa9ac:  (__TEXT,__text) private	_InitializeH6	
+0x25d2aaa04:  (__TEXT,__text) private	_PrepareH4	
+0x25d2aaa64:  (__TEXT,__text) private	_PrepareH5	
+0x25d2aaab4:  (__TEXT,__text) private	_PrepareH6	
+0x25d2aab14:  (__TEXT,__text) private	_PrepareH41	
+0x25d2aab14:  (__TEXT,__text) private	_PrepareH40	
+0x25d2aabac:  (__TEXT,__text) private	_PrepareH42	
+0x25d2aac48:  (__TEXT,__text) private	_PrepareH54	
+0x25d2aacac:  (__TEXT,__text) private	_PrepareH35	
+0x25d2aadb8:  (__TEXT,__text) private	_PrepareH55	
+0x25d2aae6c:  (__TEXT,__text) private	_PrepareH65	
+0x25d2aaf8c:  (__TEXT,__text) private	_GetBrotliStorage	
+0x25d2ab008:  (__TEXT,__text) private	_GetHashTable	
+0x25d2ab0fc:  (__TEXT,__text) private	_UpdateLastProcessedPos	
+0x25d2ab144:  (__TEXT,__text) private	_ExtendLastCommand	
+0x25d2ab37c:  (__TEXT,__text) private	_WriteMetaBlockInternal	
+0x25d2ab7b8:  (__TEXT,__text) private	_DecideOverLiteralContextModeling	
+0x25d2abf38:  (__TEXT,__text) non-external (was a private external)	_lzx_huffman_tree_compute_lookup_from_code_len	
+0x25d2ac0fc:  (__TEXT,__text) non-external (was a private external)	_lzx_huffman_tree_read_code	
+0x25d2ac208:  (__TEXT,__text) non-external (was a private external)	_lzx_huffman_tree_update_tree_using_pre_tree_encoding	
+0x25d2ac4f0:  (__TEXT,__text) non-external (was a private external)	_lzx_huffman_create_pre_tree	
+0x25d2ac5e8:  (__TEXT,__text) non-external (was a private external)	_BrotliCompressFragmentFast	
+0x25d2ac780:  (__TEXT,__text) private	_BrotliCompressFragmentFastImpl9	
+0x25d2ada20:  (__TEXT,__text) private	_BrotliCompressFragmentFastImpl11	
+0x25d2aecc0:  (__TEXT,__text) private	_BrotliCompressFragmentFastImpl13	
+0x25d2aff60:  (__TEXT,__text) private	_BrotliCompressFragmentFastImpl15	
+0x25d2b1200:  (__TEXT,__text) private	_EmitUncompressedMetaBlock	
+0x25d2b1298:  (__TEXT,__text) private	_BrotliStoreMetaBlockHeader	
+0x25d2b1340:  (__TEXT,__text) private	_BuildAndStoreLiteralPrefixCode	
+0x25d2b1548:  (__TEXT,__text) private	_ShouldMergeBlock	
+0x25d2b169c:  (__TEXT,__text) private	_UpdateBits	
+0x25d2b16fc:  (__TEXT,__text) private	_BuildAndStoreCommandPrefixCode	
+0x25d2b18a8:  (__TEXT,__text) non-external (was a private external)	_lzma_encode_scratch_size	
+0x25d2b18a8:  (__TEXT,__text) non-external (was a private external)	_zlib_stream_get_encode_state_size	
+0x25d2b18a8:  (__TEXT,__text) non-external (was a private external)	_lzvn_decode_scratch_size	
+0x25d2b18b0:  (__TEXT,__text) non-external (was a private external)	_BrotliInitMemoryManager	
+0x25d2b18e8:  (__TEXT,__text) non-external (was a private external)	_BrotliAllocateTyped	
+0x25d2b1950:  (__TEXT,__text) private	_CollectGarbagePointers	
+0x25d2b1a10:  (__TEXT,__text) non-external (was a private external)	_BrotliFree	
+0x25d2b1a64:  (__TEXT,__text) non-external (was a private external)	_BrotliWipeOutMemoryManager	
+0x25d2b1abc:  (__TEXT,__text) private	_SortPointers	
+0x25d2b1b44:  (__TEXT,__text) private	_Annihilate	
+0x25d2b1c10:  (__TEXT,__text) non-external (was a private external)	_lz4_encode_2gb	
+0x25d2b1ff0:  (__TEXT,__text) non-external (was a private external)	_BrotliGetDictionary	
+0x25d2b1ffc:  (__TEXT,__text) non-external (was a private external)	_BrotliBuildHistogramsWithContext	
+0x25d2b226c:  (__TEXT,__text) non-external (was a private external)	_rav_decode_scratch_size	
+0x25d2b2274:  (__TEXT,__text) non-external (was a private external)	_rav_encode_scratch_size	
+0x25d2b2280:  (__TEXT,__text) non-external (was a private external)	_zlib_stream_identify_algorithm	
+0x25d2b2280:  (__TEXT,__text) non-external (was a private external)	_rav_stream_identify_algorithm	
+0x25d2b2288:  (__TEXT,__text) non-external (was a private external)	_RavSelectParser	
+0x25d2b22c0:  (__TEXT,__text) private	_RavGetOptimal	
+0x25d2b35d4:  (__TEXT,__text) private	_RavInitOptimal	
+0x25d2b35e8:  (__TEXT,__text) private	__ZL16RavCreateParsingP6RavOptj	
+0x25d2b3700:  (__TEXT,__text) non-external (was a private external)	_RavEncodeBlock	
+0x25d2b4850:  (__TEXT,__text) non-external (was a private external)	_rav_encode_buffer	
+0x25d2b5340:  (__TEXT,__text) non-external (was a private external)	_RavMatchFinderSearch	
+0x25d2b5470:  (__TEXT,__text) non-external (was a private external)	_RavMatchFinderDestroy	
+0x25d2b5480:  (__TEXT,__text) non-external (was a private external)	_RavMatchFinderCreateTree	
+0x25d2b5558:  (__TEXT,__text) private	_RavMatchFinderSearchTree	
+0x25d2b59e4:  (__TEXT,__text) private	__ZL22RavMatchFinderSkipTreeP20RavMatchFinderStructj	
+0x25d2b5c4c:  (__TEXT,__text) non-external (was a private external)	_RavRefreshRecentLengthCache	
+0x25d2b5d64:  (__TEXT,__text) non-external (was a private external)	_RavRefreshMatchLengthCache	
+0x25d2b5e90:  (__TEXT,__text) non-external (was a private external)	_RavRefreshCostCache	
+0x25d2b5efc:  (__TEXT,__text) non-external (was a private external)	_rav_decode_buffer	
+0x25d2b6488:  (__TEXT,__text) non-external (was a private external)	_lzvnStreamDecodeStateSize	
+0x25d2b6494:  (__TEXT,__text) non-external (was a private external)	_lzvnStreamDecodeInit	
+0x25d2b6534:  (__TEXT,__text) non-external (was a private external)	_lzvnStreamDecode	
+0x25d2b6ccc:  (__TEXT,__text) non-external (was a private external)	_zlib_encode_scratch_size	
+0x25d2b6cd8:  (__TEXT,__text) non-external (was a private external)	_zlib_encode_buffer	
+0x25d2b6e14:  (__TEXT,__text) non-external (was a private external)	_BrotliInitBlockSplit	
+0x25d2b6e24:  (__TEXT,__text) non-external (was a private external)	_BrotliDestroyBlockSplit	
+0x25d2b6e60:  (__TEXT,__text) non-external (was a private external)	_BrotliSplitBlock	
+0x25d2ba924:  (__TEXT,__text) non-external (was a private external)	_lzvnStreamEncodeStateSize	
+0x25d2ba940:  (__TEXT,__text) non-external (was a private external)	_lzvnStreamEncodeInit	
+0x25d2ba9fc:  (__TEXT,__text) non-external (was a private external)	_lzvnStreamEncode	
+0x25d2bb088:  (__TEXT,__text) non-external (was a private external)	_lz24_decode_buffer	
+0x25d2bb33c:  (__TEXT,__text) non-external (was a private external)	_BrotliDefaultAllocFunc	
+0x25d2bb344:  (__TEXT,__text) non-external (was a private external)	_BrotliDefaultFreeFunc	
+0x25d2bb34c:  (__TEXT,__text) non-external (was a private external)	_BrotliInitBitReader	
+0x25d2bb35c:  (__TEXT,__text) non-external (was a private external)	_BrotliWarmupBitReader	
+0x25d2bb3ac:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderSetParameter	
+0x25d2bb404:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderCreateInstance	
+0x25d2bb4d0:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderDestroyInstance	
+0x25d2bb51c:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderDecompress	
+0x25d2bb624:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderDecompressStream	
+0x25d2bc5b4:  (__TEXT,__text) private	_SaveErrorCode	
+0x25d2bc5cc:  (__TEXT,__text) private	_WriteRingBuffer	
+0x25d2bc714:  (__TEXT,__text) private	_DecodeMetaBlockLength	
+0x25d2bcbe4:  (__TEXT,__text) private	_BrotliCalculateRingBufferSize	
+0x25d2bcc50:  (__TEXT,__text) private	_DecodeVarLenUint8	
+0x25d2bce14:  (__TEXT,__text) private	_ReadHuffmanCode	
+0x25d2bd740:  (__TEXT,__text) private	_CopyUncompressedBlockToOutput	
+0x25d2bd8e8:  (__TEXT,__text) private	_DecodeContextMap	
+0x25d2bdd38:  (__TEXT,__text) private	_BrotliEnsureRingBuffer	
+0x25d2bddec:  (__TEXT,__text) private	_ProcessCommands	
+0x25d2be78c:  (__TEXT,__text) private	_SafeProcessCommands	
+0x25d2bf28c:  (__TEXT,__text) private	_WrapRingBuffer	
+0x25d2bf2cc:  (__TEXT,__text) private	_SafeDecodeSymbol	
+0x25d2bf36c:  (__TEXT,__text) private	_InverseMoveToFrontTransform	
+0x25d2bf42c:  (__TEXT,__text) private	_SafeDecodeCommandBlockSwitch	
+0x25d2bf744:  (__TEXT,__text) private	_DecodeCommandBlockSwitch	
+0x25d2bf8f4:  (__TEXT,__text) private	_SafeDecodeLiteralBlockSwitch	
+0x25d2bfc58:  (__TEXT,__text) private	_DecodeLiteralBlockSwitch	
+0x25d2bfe4c:  (__TEXT,__text) private	_SafeDecodeDistanceBlockSwitch	
+0x25d2c0178:  (__TEXT,__text) private	_DecodeDistanceBlockSwitch	
+0x25d2c0340:  (__TEXT,__text) non-external (was a private external)	_lzfse_decode_lmd	
+0x25d2c05f8:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_decode	
+0x25d2c0eb0:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderStateInit	
+0x25d2c0f8c:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderStateMetablockBegin	
+0x25d2c0fd8:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderStateCleanupAfterMetablock	
+0x25d2c103c:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderStateCleanup	
+0x25d2c1074:  (__TEXT,__text) non-external (was a private external)	_BrotliDecoderHuffmanTreeGroupInit	
+0x25d2c10e8:  (__TEXT,__text) non-external (was a private external)	_smb_lznt1_decode_buffer	
+0x25d2c12e4:  (__TEXT,__text) non-external (was a private external)	_smb_lznt1_encode_buffer	
+0x25d2c1650:  (__TEXT,__text) non-external (was a private external)	_adler32	
+0x25d2c178c:  (__TEXT,__text) non-external (was a private external)	_get_max_payload_size	
+0x25d2c17cc:  (__TEXT,__text) non-external (was a private external)	_get_plane_max_rice_size	
+0x25d2c17e0:  (__TEXT,__text) non-external (was a private external)	_get_slice_width	
+0x25d2c17fc:  (__TEXT,__text) non-external (was a private external)	_get_slice_height	
+0x25d2c1818:  (__TEXT,__text) non-external (was a private external)	_yzip_jobs_worker_entry	
+0x25d2c1884:  (__TEXT,__text) non-external (was a private external)	_yzip_jobs_create_encoder_list	
+0x25d2c1a90:  (__TEXT,__text) private	_yzip_jobs_create_empty_list	
+0x25d2c1b7c:  (__TEXT,__text) non-external (was a private external)	_yzip_jobs_create_decoder_list	
+0x25d2c2024:  (__TEXT,__text) non-external (was a private external)	_yzip_jobs_encode	
+0x25d2c24e4:  (__TEXT,__text) private	_yzip_jobs_process	
+0x25d2c25a0:  (__TEXT,__text) non-external (was a private external)	_yzip_jobs_decode	
+0x25d2c2600:  (__TEXT,__text) private	___yzip_jobs_process_block_invoke	
+0x25d2c2620:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_fast_encode_state_size	
+0x25d2c2640:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_fast_encode	
+0x25d2c3440:  (__TEXT,__text) non-external (was a private external)	_lzfse_decode_literals	
+0x25d2c3bf4:  (__TEXT,__text) non-external (was a private external)	_realloc_stream_state_typed	
+0x25d2c3c8c:  (__TEXT,__text) non-external (was a private external)	_lzfse_stream_init	
+0x25d2c3cb8:  (__TEXT,__text) non-external (was a private external)	_lzfse_stream_process	
+0x25d2c3cdc:  (__TEXT,__text) non-external (was a private external)	_lzvn_stream_end	
+0x25d2c3cdc:  (__TEXT,__text) non-external (was a private external)	_lz4_stream_end	
+0x25d2c3cdc:  (__TEXT,__text) non-external (was a private external)	_zlib_stream_end	
+0x25d2c3cdc:  (__TEXT,__text) non-external (was a private external)	_lzfse_stream_end	
+0x25d2c3d08:  (__TEXT,__text) non-external (was a private external)	_lzfse_stream_identify_algorithm	
+0x25d2c3d70:  (__TEXT,__text) non-external (was a private external)	_lzfse_stream_get_encode_state_size	
+0x25d2c3d74:  (__TEXT,__text) non-external (was a private external)	_lzfse_stream_get_decode_state_size	
+0x25d2c3d78:  (__TEXT,__text) non-external (was a private external)	_BrotliEstimateBitCostsForLiterals	
+0x25d2c429c:  (__TEXT,__text) non-external (was a private external)	_lz24_encode_scratch_buffer_size	
+0x25d2c42a8:  (__TEXT,__text) non-external (was a private external)	_lz24_encode_buffer	
+0x25d2c4908:  (__TEXT,__text) non-external (was a private external)	_lz4raw_encode_buffer	
+0x25d2c4a08:  (__TEXT,__text) non-external (was a private external)	_lz4raw_decode_buffer	
+0x25d2c4aa4:  (__TEXT,__text) non-external (was a private external)	_BrotliSetDepth	
+0x25d2c4b5c:  (__TEXT,__text) non-external (was a private external)	_BrotliCreateHuffmanTree	
+0x25d2c4e14:  (__TEXT,__text) non-external (was a private external)	_BrotliOptimizeHuffmanCountsForRle	
+0x25d2c50f0:  (__TEXT,__text) non-external (was a private external)	_BrotliWriteHuffmanTree	
+0x25d2c54e4:  (__TEXT,__text) non-external (was a private external)	_BrotliConvertBitDepthsToSymbols	
+0x25d2c5600:  (__TEXT,__text) private	_lzfseDecodeV1	
+0x25d2c57a8:  (__TEXT,__text) non-external (was a private external)	_lzfse_decode_buffer_scratch_size_iboot	
+0x25d2c57b0:  (__TEXT,__text) non-external (was a private external)	_lzfse_decode_buffer_iboot	
+0x25d2c6314:  (__TEXT,__text) private	_lzfse_decode_lzvn_block_iboot	
+0x25d2c64dc:  (__TEXT,__text) private	_LZFSEIBootBufferPushN	
+0x25d2c65b4:  (__TEXT,__text) private	_LZFSEIBootBufferPush	
+0x25d2c6604:  (__TEXT,__text) private	_LZFSEIBootBufferCopy	
+0x25d2c66c0:  (__TEXT,__text) non-external (was a private external)	_is_format_msb_layout	
+0x25d2c66e4:  (__TEXT,__text) non-external (was a private external)	_get_format_bytes_per_pixel	
+0x25d2c6714:  (__TEXT,__text) non-external (was a private external)	_get_format_components	
+0x25d2c6778:  (__TEXT,__text) non-external (was a private external)	_get_format_convert_at_once	
+0x25d2c6794:  (__TEXT,__text) non-external (was a private external)	_get_format_process_at_once	
+0x25d2c67a8:  (__TEXT,__text) non-external (was a private external)	_is_format_invalid	
+0x25d2c68b8:  (__TEXT,__text) private	_get_format_bits	
+0x25d2c6a64:  (__TEXT,__text) private	_get_format_plane_count	
+0x25d2c6ab8:  (__TEXT,__text) private	_header_fetch_from_payload	
+0x25d2c70fc:  (__TEXT,__text) private	_is_image_valid	
+0x25d2c717c:  (__TEXT,__text) private	_create_rectangle_within_image	
+0x25d2c7724:  (__TEXT,__text) non-external (was a private external)	_smb_lz77h_decode_buffer	
+0x25d2c7c2c:  (__TEXT,__text) non-external (was a private external)	_smb_lz77h_encode_buffer	
+0x25d2c8698:  (__TEXT,__text) non-external (was a private external)	_convert_row_to_msb	
+0x25d2c86f8:  (__TEXT,__text) non-external (was a private external)	_convert_row_to_lsb	
+0x25d2c875c:  (__TEXT,__text) non-external (was a private external)	_get_conversion_set	
+0x25d2c886c:  (__TEXT,__text) private	_convert_rows_from_quadra8	
+0x25d2c8aac:  (__TEXT,__text) private	_convert_rows_to_quadra8	
+0x25d2c8cdc:  (__TEXT,__text) private	_convert_rows_from_bayer8	
+0x25d2c8de8:  (__TEXT,__text) private	_convert_rows_to_bayer8	
+0x25d2c8ef4:  (__TEXT,__text) private	_convert_rows_from_bayer16	
+0x25d2c8fe4:  (__TEXT,__text) private	_convert_rows_to_bayer16	
+0x25d2c90d4:  (__TEXT,__text) private	_convert_row_RGB888toGUV	
+0x25d2c9238:  (__TEXT,__text) private	_convert_row_GUVtoRGB888	
+0x25d2c93d0:  (__TEXT,__text) private	_convert_row_RGBA8888toGUVA	
+0x25d2c9534:  (__TEXT,__text) private	_convert_row_GUVAtoRGBA8888	
+0x25d2c9694:  (__TEXT,__text) private	_convert_row_8to16	
+0x25d2c970c:  (__TEXT,__text) private	_convert_row_16to8	
+0x25d2c9784:  (__TEXT,__text) private	_convert_row_copy16	
+0x25d2c978c:  (__TEXT,__text) private	_convert_row_RG88toRG	
+0x25d2c984c:  (__TEXT,__text) private	_convert_row_RGtoRG88	
+0x25d2c9910:  (__TEXT,__text) private	_convert_row_RGtoPlanarRG	
+0x25d2c99c0:  (__TEXT,__text) private	_convert_row_PlanarRGtoRG	
+0x25d2c9a70:  (__TEXT,__text) non-external (was a private external)	_BrotliCompareAndPushToQueueLiteral	
+0x25d2c9c90:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramCombineLiteral	
+0x25d2c9f64:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramBitCostDistanceLiteral	
+0x25d2c9ff4:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramRemapLiteral	
+0x25d2ca168:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramReindexLiteral	
+0x25d2ca304:  (__TEXT,__text) non-external (was a private external)	_BrotliClusterHistogramsLiteral	
+0x25d2ca5f0:  (__TEXT,__text) non-external (was a private external)	_BrotliCompareAndPushToQueueCommand	
+0x25d2ca810:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramCombineCommand	
+0x25d2caae4:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramBitCostDistanceCommand	
+0x25d2cab74:  (__TEXT,__text) non-external (was a private external)	_BrotliCompareAndPushToQueueDistance	
+0x25d2cad94:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramCombineDistance	
+0x25d2cb068:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramBitCostDistanceDistance	
+0x25d2cb0f8:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramRemapDistance	
+0x25d2cb26c:  (__TEXT,__text) non-external (was a private external)	_BrotliHistogramReindexDistance	
+0x25d2cb408:  (__TEXT,__text) non-external (was a private external)	_BrotliClusterHistogramsDistance	
+0x25d2cb6f4:  (__TEXT,__text) non-external (was a private external)	_lzfseStreamDecodeStateSize	
+0x25d2cb700:  (__TEXT,__text) non-external (was a private external)	_lzfseStreamDecodeInit	
+0x25d2cb7c0:  (__TEXT,__text) non-external (was a private external)	_lzfseStreamDecode	
+0x25d2cba94:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_fast_decode	
+0x25d2cc080:  (__TEXT,__text) non-external (was a private external)	_lzma1_model_reset	
+0x25d2cc0b4:  (__TEXT,__text) private	_OUTLINED_FUNCTION_0	
+0x25d2cc0d8:  (__TEXT,__text) non-external (was a private external)	_BrotliInitZopfliNodes	
+0x25d2cc108:  (__TEXT,__text) non-external (was a private external)	_BrotliZopfliCreateCommands	
+0x25d2cc3fc:  (__TEXT,__text) non-external (was a private external)	_BrotliZopfliComputeShortestPath	
+0x25d2cce74:  (__TEXT,__text) private	_InitZopfliCostModel	
+0x25d2ccf04:  (__TEXT,__text) private	_ZopfliCostModelSetFromLiteralCosts	
+0x25d2cd01c:  (__TEXT,__text) private	_UpdateNodes	
+0x25d2cd728:  (__TEXT,__text) private	_EvaluateNode	
+0x25d2cd8c8:  (__TEXT,__text) private	_ComputeShortestPathFromNodes	
+0x25d2cd940:  (__TEXT,__text) non-external (was a private external)	_BrotliCreateZopfliBackwardReferences	
+0x25d2cda9c:  (__TEXT,__text) non-external (was a private external)	_BrotliCreateHqZopfliBackwardReferences	
+0x25d2ceaa4:  (__TEXT,__text) private	_SetCost	
+0x25d2cebdc:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_encode_state_size	
+0x25d2cec2c:  (__TEXT,__text) private	_lzbitmap_init_encode_state	
+0x25d2ced08:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_encode	
+0x25d2cee44:  (__TEXT,__text) private	_lzbitmap_process_block	
+0x25d2d0a84:  (__TEXT,__text) non-external (was a private external)	_lzvn_stream_init	
+0x25d2d0ab0:  (__TEXT,__text) non-external (was a private external)	_lzvn_stream_process	
+0x25d2d0ad4:  (__TEXT,__text) non-external (was a private external)	_lzvn_stream_identify_algorithm	
+0x25d2d0b10:  (__TEXT,__text) non-external (was a private external)	_lzvn_stream_get_encode_state_size	
+0x25d2d0b14:  (__TEXT,__text) non-external (was a private external)	_lzvn_stream_get_decode_state_size	
+0x25d2d0b18:  (__TEXT,__text) non-external (was a private external)	_lzma_decode_buffer	
+0x25d2d0b70:  (__TEXT,__text) non-external (was a private external)	_lzma_encode_buffer	
+0x25d2d0bbc:  (__TEXT,__text) non-external (was a private external)	_lz4_decode_buffer	
+0x25d2d0d68:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_encode_rle_unsafe	
+0x25d2d0e64:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_decode_rle_unsafe	
+0x25d2d0f20:  (__TEXT,__text) non-external (was a private external)	_BrotliInitEncoderDictionary	
+0x25d2d0f90:  (__TEXT,__text) non-external (was a private external)	_BrotliGetTransforms	
+0x25d2d0f9c:  (__TEXT,__text) non-external (was a private external)	_BrotliTransformDictionaryWord	
+0x25d2d11f8:  (__TEXT,__text) private	_Shift	
+0x25d2d1334:  (__TEXT,__text) non-external (was a private external)	_lzvnEncodeInitState	
+0x25d2d1390:  (__TEXT,__text) non-external (was a private external)	_lzvnEncode	
+0x25d2d1b00:  (__TEXT,__text) private	_emitMatch	
+0x25d2d1d7c:  (__TEXT,__text) non-external (was a private external)	_lzvn_encode_scratch_size	
+0x25d2d1d90:  (__TEXT,__text) non-external (was a private external)	_lzvn_encode_buffer	
+0x25d2d1dd4:  (__TEXT,__text) non-external (was a private external)	_lzvn_encode_partial	
+0x25d2d1f90:  (__TEXT,__text) non-external (was a private external)	_zlib_malloc	
+0x25d2d1fbc:  (__TEXT,__text) non-external (was a private external)	_zlib_free	
+0x25d2d1fc0:  (__TEXT,__text) non-external (was a private external)	_smb_encode_scratch_size	
+0x25d2d1fec:  (__TEXT,__text) non-external (was a private external)	_smb_decode_scratch_size	
+0x25d2d1ffc:  (__TEXT,__text) non-external (was a private external)	_smb_encode_buffer	
+0x25d2d2064:  (__TEXT,__text) non-external (was a private external)	_smb_decode_buffer	
+0x25d2d2094:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_fast_decode_buffer	
+0x25d2d20c0:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_fast_encode_buffer	
+0x25d2d20f4:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_fast_encode_scratch_size	
+0x25d2d210c:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_decode_buffer	
+0x25d2d2138:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_encode_buffer	
+0x25d2d216c:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_decode_scratch_size	
+0x25d2d2174:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_encode_scratch_size	
+0x25d2d218c:  (__TEXT,__text) non-external (was a private external)	_lzbitmap_stream_identify_algorithm	
+0x25d2d21c0:  (__TEXT,__text) non-external (was a private external)	_lz4_decode_asm	
+0x25d2d25d0:  (__TEXT,__text) non-external (was a private external)	_BrotliStoreHuffmanTree	
+0x25d2d287c:  (__TEXT,__text) non-external (was a private external)	_BrotliBuildAndStoreHuffmanTreeFast	
+0x25d2d2f9c:  (__TEXT,__text) non-external (was a private external)	_BrotliStoreMetaBlock	
+0x25d2d3968:  (__TEXT,__text) private	_StoreCompressedMetaBlockHeader	
+0x25d2d3aa0:  (__TEXT,__text) private	_BuildAndStoreBlockSwitchEntropyCodes	
+0x25d2d3d18:  (__TEXT,__text) private	_StoreTrivialContextMap	
+0x25d2d3f30:  (__TEXT,__text) private	_EncodeContextMap	
+0x25d2d4390:  (__TEXT,__text) private	_BuildAndStoreEntropyCodesDistance	
+0x25d2d4494:  (__TEXT,__text) private	_StoreSymbol	
+0x25d2d461c:  (__TEXT,__text) private	_StoreSymbolWithContext	
+0x25d2d47ac:  (__TEXT,__text) non-external (was a private external)	_BrotliStoreMetaBlockTrivial	
+0x25d2d4a04:  (__TEXT,__text) private	_BuildHistograms	
+0x25d2d4aa8:  (__TEXT,__text) private	_BuildAndStoreHuffmanTree	
+0x25d2d4e78:  (__TEXT,__text) private	_StoreDataWithHuffmanCodes	
+0x25d2d50fc:  (__TEXT,__text) non-external (was a private external)	_BrotliStoreMetaBlockFast	
+0x25d2d54a8:  (__TEXT,__text) non-external (was a private external)	_BrotliStoreUncompressedMetaBlock	
+0x25d2d5634:  (__TEXT,__text) private	_StoreVarLenUint8	
+0x25d2d56d0:  (__TEXT,__text) non-external (was a private external)	_lz4_stream_init	
+0x25d2d57a4:  (__TEXT,__text) non-external (was a private external)	_lz4_stream_process	
+0x25d2d5dd0:  (__TEXT,__text) non-external (was a private external)	_lz4_stream_identify_algorithm	
+0x25d2d5e04:  (__TEXT,__text) non-external (was a private external)	_lz4_stream_get_decode_state_size	
+0x25d2d5e04:  (__TEXT,__text) non-external (was a private external)	_lz4_stream_get_encode_state_size	
+0x25d2d5e10:  (__TEXT,__text) non-external (was a private external)	_smb_lz77_decode_buffer	
+0x25d2d5fe8:  (__TEXT,__text) non-external (was a private external)	_smb_lz77_encode_buffer	
+0x25d2d6364:  (__TEXT,__text) non-external (was a private external)	_BrotliPopulationCostLiteral	
+0x25d2d6738:  (__TEXT,__text) non-external (was a private external)	_BrotliPopulationCostCommand	
+0x25d2d6b24:  (__TEXT,__text) non-external (was a private external)	_BrotliPopulationCostDistance	
+0x25d2d87fc:  (__TEXT,__text) non-external (was a private external)	_zlib_decode_scratch_size	
+0x25d2d8804:  (__TEXT,__text) non-external (was a private external)	_zlib_decode_buffer	
+0x25d2d8978:  (__TEXT,__text) non-external (was a private external)	_zlibDecodeBuffer	
+0x25d2d925c:  (__TEXT,__text) non-external (was a private external)	_zlibDecodeBufferSafe	
+0x25d2d9c20:  (__TEXT,__text) private	_readHuffmanTable	
+0x25d2da3a4:  (__TEXT,__text) non-external (was a private external)	_zlib_stream_init	
+0x25d2da474:  (__TEXT,__text) non-external (was a private external)	_zlib_stream_process	
+0x25d2da814:  (__TEXT,__text) non-external (was a private external)	_zlib_stream_get_decode_state_size	
+0x25d2da820:  (__TEXT,__text) non-external (was a private external)	_lzx_decode_scratch_size	
+0x25d2da82c:  (__TEXT,__text) non-external (was a private external)	_lzx_decode_buffer	
+0x25d2db140:  (__TEXT,__text) non-external (was a private external)	_lzfse_encode_scratch_size	
+0x25d2db17c:  (__TEXT,__text) non-external (was a private external)	_lzfse_encode_buffer	
+0x25d2db380:  (__TEXT,__text) non-external (was a private external)	_BrotliCreateBackwardReferences	
+0x25d2db52c:  (__TEXT,__text) private	_CreateBackwardReferencesNH2	
+0x25d2dc1b0:  (__TEXT,__text) private	_CreateBackwardReferencesNH3	
+0x25d2dcc2c:  (__TEXT,__text) private	_CreateBackwardReferencesNH4	
+0x25d2dda60:  (__TEXT,__text) private	_CreateBackwardReferencesNH5	
+0x25d2debac:  (__TEXT,__text) private	_CreateBackwardReferencesNH6	
+0x25d2dfd84:  (__TEXT,__text) private	_CreateBackwardReferencesNH40	
+0x25d2e0e74:  (__TEXT,__text) private	_CreateBackwardReferencesNH41	
+0x25d2e1f94:  (__TEXT,__text) private	_CreateBackwardReferencesNH42	
+0x25d2e3150:  (__TEXT,__text) private	_CreateBackwardReferencesNH54	
+0x25d2e3c04:  (__TEXT,__text) private	_CreateBackwardReferencesNH35	
+0x25d2e4984:  (__TEXT,__text) private	_CreateBackwardReferencesNH55	
+0x25d2e5760:  (__TEXT,__text) private	_CreateBackwardReferencesNH65	
+0x25d2e6bd0:  (__TEXT,__text) non-external (was a private external)	_BrotliFindAllStaticDictionaryMatches	
+0x25d2e81c8:  (__TEXT,__text) non-external (was a private external)	_lzfseStreamEncodeStateSize	
+0x25d2e81e4:  (__TEXT,__text) non-external (was a private external)	_lzfseStreamEncodeInit	
+0x25d2e8290:  (__TEXT,__text) non-external (was a private external)	_lzfseStreamEncode	
+0x25d2e87c8:  (__TEXT,__text) non-external (was a private external)	_BrotliIsMostlyUTF8	
+0x25d2e940c:  (__TEXT,__text) non-external (was a private external)	_BrotliCompressFragmentTwoPass	
+0x25d2e96b0:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl8	
+0x25d2e9f08:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl9	
+0x25d2ea760:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl10	
+0x25d2eafb8:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl11	
+0x25d2eb810:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl12	
+0x25d2ec068:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl13	
+0x25d2ec8c0:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl14	
+0x25d2ed118:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl15	
+0x25d2ed970:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl16	
+0x25d2ee2c4:  (__TEXT,__text) private	_BrotliCompressFragmentTwoPassImpl17	
+0x25d2eec18:  (__TEXT,__text) private	_ShouldCompress	
+0x25d2eedc0:  (__TEXT,__text) private	_StoreCommands	
+0x25d2ef1c4:  (__TEXT,__text) non-external (was a private external)	_crc32	
+0x25d2ef49c:  (__TEXT,__text) non-external (was a private external)	_codecReadHeader	
+0x25d2ef934:  (__TEXT,__text) non-external (was a private external)	_codecWriteHeader	
+0x25d2efd98:  (__TEXT,__text) non-external (was a private external)	_codecResetModel	
+0x25d2efe1c:  (__TEXT,__text) non-external (was a private external)	_codecGetFooterID	
+0x25d2efe4c:  (__TEXT,__text) non-external (was a private external)	_lzx_decoder_init	
+0x25d2efeb8:  (__TEXT,__text) non-external (was a private external)	_brotli_decode_buffer	
+0x25d2efefc:  (__TEXT,__text) non-external (was a private external)	_brotli_encode_buffer	
+0x25d2eff44:  (__TEXT,__text) non-external (was a private external)	_brotli_stream_process	
+0x25d2f0000:  (__TEXT,__text) non-external (was a private external)	_brotli_stream_init	
+0x25d2f00e0:  (__TEXT,__text) non-external (was a private external)	_brotli_stream_end	
+0x25d2f012c:  (__TEXT,__text) non-external (was a private external)	_yzip_plane_encoder_allocate	
+0x25d2f0214:  (__TEXT,__text) non-external (was a private external)	_yzip_plane_decoder_allocate	
+0x25d2f027c:  (__TEXT,__text) non-external (was a private external)	_yzip_plane_encoder_phase1	
+0x25d2f09c0:  (__TEXT,__text) private	_init_quantization_lut	
+0x25d2f0ae0:  (__TEXT,__text) non-external (was a private external)	_yzip_plane_encoder_phase2	
+0x25d2f118c:  (__TEXT,__text) non-external (was a private external)	_yzip_plane_decoder	
+0x25d2f17a0:  (__TEXT,__text) non-external (was a private external)	__tr_init	
+0x25d2f17f0:  (__TEXT,__text) private	_init_block	
+0x25d2f1854:  (__TEXT,__text) non-external (was a private external)	__tr_stored_block	
+0x25d2f1998:  (__TEXT,__text) non-external (was a private external)	__tr_align	
+0x25d2f1b78:  (__TEXT,__text) private	_bi_flush	
+0x25d2f1c08:  (__TEXT,__text) non-external (was a private external)	__tr_flush_block	
+0x25d2f213c:  (__TEXT,__text) private	_build_tree	
+0x25d2f25cc:  (__TEXT,__text) private	_compress_block	
+0x25d2f2984:  (__TEXT,__text) private	_bi_windup	
+0x25d2f29e8:  (__TEXT,__text) private	_pqdownheap	
+0x25d2f2acc:  (__TEXT,__text) private	_scan_tree	
+0x25d2f2bd0:  (__TEXT,__text) private	_send_tree	
+0x25d2f3064:  (__TEXT,__text) non-external (was a private external)	_BrotliInitDistanceParams	
+0x25d2f3180:  (__TEXT,__text) non-external (was a private external)	_BrotliBuildMetaBlock	
+0x25d2f3894:  (__TEXT,__text) private	_ComputeDistanceCost	
+0x25d2f3a6c:  (__TEXT,__text) non-external (was a private external)	_BrotliBuildMetaBlockGreedy	
+0x25d2f40bc:  (__TEXT,__text) non-external (was a private external)	_BrotliOptimizeHistograms	
+0x25d2f41cc:  (__TEXT,__text) private	_InitBlockSplitterLiteral	
+0x25d2f439c:  (__TEXT,__text) private	_InitBlockSplitterCommand	
+0x25d2f4570:  (__TEXT,__text) private	_InitBlockSplitterDistance	
+0x25d2f4740:  (__TEXT,__text) private	_BlockSplitterAddSymbolCommand	
+0x25d2f4788:  (__TEXT,__text) private	_BlockSplitterAddSymbolLiteral	
+0x25d2f47d0:  (__TEXT,__text) private	_BlockSplitterAddSymbolDistance	
+0x25d2f4818:  (__TEXT,__text) private	_BlockSplitterFinishBlockLiteral	
+0x25d2f4de0:  (__TEXT,__text) private	_ContextBlockSplitterFinishBlock	
+0x25d2f5600:  (__TEXT,__text) private	_BlockSplitterFinishBlockCommand	
+0x25d2f5bd0:  (__TEXT,__text) private	_BlockSplitterFinishBlockDistance	
+0x25d2f61a0:  (__TEXT,__text) private	_MapStaticContexts	
+0x25d2f624c:  (__TEXT,__text) non-external (was a private external)	_lzfse_decode_scratch_size	
+0x25d2f6260:  (__TEXT,__text) non-external (was a private external)	_lzfse_decode_buffer	
+0x25d2f6300:  (__TEXT,__text) non-external (was a private external)	_lzfseEncodeGetScratchSize	
+0x25d2f6328:  (__TEXT,__text) non-external (was a private external)	_lzfseEncodeSetStateScratch	
+0x25d2f6358:  (__TEXT,__text) non-external (was a private external)	_lzfseEncodeInitState	
+0x25d2f6404:  (__TEXT,__text) non-external (was a private external)	_lzfseEncodeTranslateState	
+0x25d2f6484:  (__TEXT,__text) non-external (was a private external)	_lzfseEncodeBase	
+0x25d2f6788:  (__TEXT,__text) private	_lzfseBackendMatch	
+0x25d2f67d4:  (__TEXT,__text) non-external (was a private external)	_lzfseEncodeFinish	
+0x25d2f687c:  (__TEXT,__text) private	_lzfsePushMatch	
+0x25d2f6b68:  (__TEXT,__text) private	_lzfseEncodeMatches	
+0x25d2f7990:  (__TEXT,__text) private	_fse_adjust_freqs	
+0x25d2f79e8:  (__TEXT,__text) non-external (was a private external)	_deflateInit2_	
+0x25d2f7d04:  (__TEXT,__text) non-external (was a private external)	_deflateEnd	
+0x25d2f7df0:  (__TEXT,__text) non-external (was a private external)	_deflateReset	
+0x25d2f7f24:  (__TEXT,__text) non-external (was a private external)	_deflate	
+0x25d2f8a44:  (__TEXT,__text) private	_flush_pending	
+0x25d2f8ad4:  (__TEXT,__text) private	_deflate_huff	
+0x25d2f8c3c:  (__TEXT,__text) private	_deflate_rle	
+0x25d2f8f90:  (__TEXT,__text) private	_deflate_stored	
+0x25d2f9138:  (__TEXT,__text) private	_deflate_fast	
+0x25d2f9480:  (__TEXT,__text) private	_deflate_slow	
+0x25d2f98cc:  (__TEXT,__text) private	_fill_window	
+0x25d2f9b18:  (__TEXT,__text) private	_longest_match	
+0x25d2f9d30:  (__TEXT,__text) non-external (was a private external)	_adler32_vec	
+0x25d2f9ea0:  (__TEXT,__text) private	vec_table	
+0x25d2f9ec8:  (__TEXT,__text) non-external (was a private external)	_lzma_xz_buffer_decode	
+0x25d2fa1fc:  (__TEXT,__text) non-external (was a private external)	_lzma_xz_buffer_decode_scratch_size	
+0x25d2fa204:  (__TEXT,__text) private	_xz_simple_crc32	
+0x25d2fa254:  (__TEXT,__text) private	_xz_read_multi_byte	
+0x25d2fa2e4:  (__TEXT,__text) non-external (was a private external)	_lzma_stream_init	
+0x25d2fa394:  (__TEXT,__text) non-external (was a private external)	_lzma_stream_process	
+0x25d2fa444:  (__TEXT,__text) non-external (was a private external)	_lzma_stream_end	
+0x25d2fa478:  (__TEXT,__text) non-external (was a private external)	_lzma_stream_identify_algorithm	
+0x25d2faac8:  (__TEXT,__text) non-external (was a private external)	_lzma2_block_decode	
+0x25d2face4:  (__TEXT,__text) non-external (was a private external)	_lzfseDecode	
+0x25d2fd02c:  (__TEXT,__text) non-external (was a private external)	_RavDecodeBlock	
+0x25d2fe324:  (__TEXT,__text) non-external (was a private external)	_lzma1_chunk_decode	
+0x25d30007c:  (__TEXT,__text) non-external (was a private external)	_lz4_decode	
+0x25d300268:  (__TEXT,__text) private	BrotliFindAllStaticDictionaryMatches.cold.2	
+0x25d300268:  (__TEXT,__text) private	BrotliFindAllStaticDictionaryMatches.cold.1	
+0x25d30033c:  (__TEXT,__const) private	_ZL14MshCopyFirst16Phj.rep_distance	
+0x25d30034c:  (__TEXT,__const) private	_ZL14MshCopyFirst16Phj.rep_distance4	
+0x25d30035c:  (__TEXT,__const) private	_ZL14MshCopyFirst16Phj.rep_distance8	
+0x25d3003a4:  (__TEXT,__const) private	_ZL14MshFilterMatchjj.maxDistance	
+0x25d3003c0:  (__TEXT,__const) non-external (was a private external)	_kBrotliInsBase	
+0x25d300420:  (__TEXT,__const) non-external (was a private external)	_kBrotliInsExtra	
+0x25d300480:  (__TEXT,__const) non-external (was a private external)	_kBrotliCopyBase	
+0x25d3004e0:  (__TEXT,__const) non-external (was a private external)	_kBrotliCopyExtra	
+0x25d300552:  (__TEXT,__const) private	InitCommandPrefixCodes.kDefaultCommandDepths	
+0x25d3005d2:  (__TEXT,__const) private	InitCommandPrefixCodes.kDefaultCommandBits	
+0x25d3006d4:  (__TEXT,__const) private	DecideOverLiteralContextModeling.lut	
+0x25d3006e4:  (__TEXT,__const) private	ShouldUseComplexStaticContextMap.kStaticContextMapComplexUTF8	
+0x25d3007e4:  (__TEXT,__const) private	ChooseContextMap.kStaticContextMapContinuation	
+0x25d3008e4:  (__TEXT,__const) private	ChooseContextMap.kStaticContextMapSimpleUTF8	
+0x25d300a60:  (__TEXT,__const) non-external (was a private external)	__kBrotliPrefixCodeRanges	
+0x25d300ac8:  (__TEXT,__const) private	_kCmdHistoSeed	
+0x25d300cc8:  (__TEXT,__const) private	SortPointers.gaps	
+0x25d300ce8:  (__TEXT,__const) private	_kBrotliDictionaryData	
+0x25d31ec88:  (__TEXT,__const) private	_ZL14RavUpdateStatehh.lut	
+0x25d31ed76:  (__TEXT,__const) private	_ZL19RavGetLitLamContexth.lut	
+0x25d31ee60:  (__TEXT,__const) private	_ZL19RavGetLitLamContexth.lut	
+0x25d31ee6e:  (__TEXT,__const) private	_ZL14RavUpdateStatehh.lut	
+0x25d31ef5c:  (__TEXT,__const) private	_ZL20RavModelInitCommandsP8RavModel.lit_state_count	
+0x25d31ef6c:  (__TEXT,__const) private	_ZL20RavModelInitCommandsP8RavModel.mat_state_count	
+0x25d31ef80:  (__TEXT,__const) private	_ZL19RavGetLitLamContexth.lut	
+0x25d31ef8e:  (__TEXT,__const) private	_ZL14RavUpdateStatehh.lut	
+0x25d31f080:  (__TEXT,__const) private	_ZL18RavCopyMatchUnsafePhS_j.repeat_perm	
+0x25d31f180:  (__TEXT,__const) private	_ZL18RavCopyMatchUnsafePhS_j.rep_distance	
+0x25d31f190:  (__TEXT,__const) private	_ZL20RavModelInitCommandsP8RavModel.lit_state_count	
+0x25d31f1a0:  (__TEXT,__const) private	_ZL20RavModelInitCommandsP8RavModel.mat_state_count	
+0x25d31f24e:  (__TEXT,__const) private	_kCodeLengthCodeOrder	
+0x25d31f260:  (__TEXT,__const) private	_kCodeLengthPrefixLength	
+0x25d31f270:  (__TEXT,__const) private	_kCodeLengthPrefixValue	
+0x25d31f280:  (__TEXT,__const) private	_kCmdLut	
+0x25d320be0:  (__TEXT,__const) non-external (was a private external)	_kLSymbolVBits	
+0x25d320bf4:  (__TEXT,__const) non-external (was a private external)	_kLSymbolVBase	
+0x25d320c44:  (__TEXT,__const) non-external (was a private external)	_kMSymbolVBits	
+0x25d320c58:  (__TEXT,__const) non-external (was a private external)	_kMSymbolVBase	
+0x25d320ca8:  (__TEXT,__const) non-external (was a private external)	_kDSymbolVBits	
+0x25d320ce8:  (__TEXT,__const) non-external (was a private external)	_kDSymbolVBase	
+0x25d320de8:  (__TEXT,__const) non-external (was a private external)	_lzfse_freq_nbits_table	
+0x25d320e08:  (__TEXT,__const) non-external (was a private external)	_lzfse_freq_value_table	
+0x25d320e28:  (__TEXT,__const) non-external (was a private external)	_kBrotliShellGaps	
+0x25d320e58:  (__TEXT,__const) private	BrotliReverseBits.kLut	
+0x25d320ed8:  (__TEXT,__const) private	FSE_mask_lsb64.mtable	
+0x25d321220:  (__TEXT,__const) non-external (was a private external)	_lzma_fsm_lut	
+0x25d321260:  (__TEXT,__const) private	_ZL22lzma_copy_with_patternPhjj.repeat_perm	
+0x25d321350:  (__TEXT,__const) private	_ZL22lzma_copy_with_patternPhjj.repeat_off	
+0x25d32136c:  (__TEXT,__const) private	_kDistanceCacheIndex	
+0x25d3213ac:  (__TEXT,__const) private	_kDistanceCacheOffset	
+0x25d3214a0:  (__TEXT,__const) private	_kStaticDictionaryBuckets	
+0x25d3314a0:  (__TEXT,__const) private	_kStaticDictionaryWords	
+0x25d350404:  (__TEXT,__const) private	_kPrefixSuffix	
+0x25d3504de:  (__TEXT,__const) private	_kPrefixSuffixMap	
+0x25d350542:  (__TEXT,__const) private	_kTransformsData	
+0x25d3506c0:  (__TEXT,__const) private	_kZeroRepsDepth	
+0x25d3511c0:  (__TEXT,__const) private	_kZeroRepsBits	
+0x25d3527c0:  (__TEXT,__const) private	_kCodeLengthDepth	
+0x25d3527d4:  (__TEXT,__const) private	_kCodeLengthBits	
+0x25d35281c:  (__TEXT,__const) private	_kNonZeroRepsDepth	
+0x25d353320:  (__TEXT,__const) private	_kNonZeroRepsBits	
+0x25d354920:  (__TEXT,__const) private	_kStaticCommandCodeDepth	
+0x25d354be0:  (__TEXT,__const) private	_kStaticCommandCodeBits	
+0x25d355160:  (__TEXT,__const) private	_kStaticDistanceCodeDepth	
+0x25d3551a0:  (__TEXT,__const) private	_kStaticDistanceCodeBits	
+0x25d355220:  (__TEXT,__const) private	BrotliStoreHuffmanTreeOfHuffmanTreeToBitMask.kStorageOrder	
+0x25d355232:  (__TEXT,__const) private	BrotliStoreHuffmanTreeOfHuffmanTreeToBitMask.kHuffmanBitLengthHuffmanCodeSymbols	
+0x25d355238:  (__TEXT,__const) private	BrotliStoreHuffmanTreeOfHuffmanTreeToBitMask.kHuffmanBitLengthHuffmanCodeBitLengths	
+0x25d35528c:  (__TEXT,__const) private	zlibDecodeBufferSafe.litlen_base	
+0x25d3552c8:  (__TEXT,__const) private	zlibDecodeBufferSafe.distance_base	
+0x25d355304:  (__TEXT,__const) private	breverse.brev8	
+0x25d355418:  (__TEXT,__const) private	_position_slot_extra_bits	
+0x25d355490:  (__TEXT,__const) private	_position_slot_base_position	
+0x25d355568:  (__TEXT,__const) non-external (was a private external)	__kBrotliContextLookupTable	
+0x25d355d8c:  (__TEXT,__const) private	StoreCommands.kNumExtraBits	
+0x25d355f8c:  (__TEXT,__const) private	StoreCommands.kInsertOffset	
+0x25d356000:  (__TEXT,__const) private	_crc_table	
+0x25d35a014:  (__TEXT,__const) non-external (was a private external)	_lut_rle	
+0x25d35a060:  (__TEXT,__const) non-external (was a private external)	_lzbitmap_unpack_perm_table	
+0x25d35a860:  (__TEXT,__const) non-external (was a private external)	_lzbitmap_pack_perm_table	
+0x25d35b060:  (__TEXT,__const) non-external (was a private external)	_lzbitmap_fast_unpack_dist	
+0x25d35c060:  (__TEXT,__const) non-external (was a private external)	_lzbitmap_unpack_dist_perm_table	
+0x25d35d068:  (__TEXT,__const) non-external (was a private external)	__dist_code	
+0x25d35d268:  (__TEXT,__const) non-external (was a private external)	__length_code	
+0x25d35d368:  (__TEXT,__const) private	_static_ltree	
+0x25d35d7e8:  (__TEXT,__const) private	_static_dtree	
+0x25d35d860:  (__TEXT,__const) private	_extra_lbits	
+0x25d35d8d4:  (__TEXT,__const) private	_extra_dbits	
+0x25d35d94c:  (__TEXT,__const) private	_extra_blbits	
+0x25d35d998:  (__TEXT,__const) private	_bl_order	
+0x25d35d9ac:  (__TEXT,__const) private	_base_length	
+0x25d35da20:  (__TEXT,__const) private	_base_dist	
+0x25d35dae0:  (__TEXT,__const) private	getLSymbolFromValue.sym	
+0x25d35dc1c:  (__TEXT,__const) private	getMSymbolFromValue.sym	
+0x25d35e554:  (__TEXT,__const) private	getDSymbolFromValue.sym	
+0x25d35e658:  (__TEXT,__const) private	FSE_mask_lsb64.mtable	
+0x25d35e8a8:  (__TEXT,__const) private	_crc32_lut4	
+0x25d35e8e8:  (__TEXT,__const) non-external (was a private external)	_kBrotliLog2Table	
+0x25d35f0f0:  (__TEXT,__const) non-external (was a private external)	_kStaticDictionaryHashWords	
+0x25d36f0f0:  (__TEXT,__const) non-external (was a private external)	_kStaticDictionaryHashLengths	
+0x25d377100:  (__TEXT,__const) private	_ZL21counter_get_quantizerPK12cosl_counter.lut	
+0x25d3771bc:  (__TEXT,__cstring) private	InitCommandPrefixCodes.kDefaultCommandCode	
+0x26453f340:  (__DATA_CONST,__const) non-external (was a private external)	_z_errmsg	
+0x26453f390:  (__DATA_CONST,__const) private	lzvnDecode.opc_tbl	
+0x26453fb90:  (__DATA_CONST,__const) private	_kBrotliDictionary	
+0x26453fc40:  (__DATA_CONST,__const) private	___block_descriptor_tmp	
+0x26453fc60:  (__DATA_CONST,__const) private	lzfse_decode_lzvn_block_iboot.opc_tbl	
+0x264540460:  (__DATA_CONST,__const) private	_kBrotliTransforms	
+0x2645404a8:  (__DATA_CONST,__const) private	_configuration_table	
+0x268961900:  (__DATA,__data) non-external (was a private external)	_tc_quant16	
+0x268961920:  (__DATA,__data) non-external (was a private external)	_rav_cost_lut	
+0x268961d20:  (__DATA,__data) private	_static_l_desc	
+0x268961d40:  (__DATA,__data) private	_static_d_desc	
+0x268961d60:  (__DATA,__data) private	_static_bl_desc	
+0x268961e00:  (__DATA,__common) non-external (was a private external)	_zero_coder_luts_ok	
+0x268961f00:  (__DATA,__common) non-external (was a private external)	_zero_coder_lut_popcount	
+0x268962000:  (__DATA,__common) non-external (was a private external)	_zero_coder_lut_read	
+0x268962800:  (__DATA,__common) non-external (was a private external)	_zero_coder_lut_write	
+0x25d2e9024:  (__TEXT,__text) external	_compression_decode_buffer	
+0x25d2e8940:  (__TEXT,__text) external	_compression_decode_scratch_buffer_size	
+0x25d2e8c3c:  (__TEXT,__text) external	_compression_encode_buffer	
+0x25d2e8a8c:  (__TEXT,__text) external	_compression_encode_scratch_buffer_size	
+0x25d2c39b4:  (__TEXT,__text) external	_compression_stream_destroy	
+0x25d2c3b74:  (__TEXT,__text) external	_compression_stream_get_decode_state_size	
+0x25d2c3b24:  (__TEXT,__text) external	_compression_stream_get_encode_state_size	
+0x25d2c3ad4:  (__TEXT,__text) external	_compression_stream_get_state_size	
+0x25d2c3a30:  (__TEXT,__text) external	_compression_stream_identify_algorithm	
+0x25d2c3768:  (__TEXT,__text) external	_compression_stream_init	
+0x25d2c37e8:  (__TEXT,__text) external	_compression_stream_init_with_state_buffer	
+0x25d2c3bc4:  (__TEXT,__text) external	_compression_stream_is_state_valid	
+0x25d2c3888:  (__TEXT,__text) external	_compression_stream_process	
+0x25d2c3828:  (__TEXT,__text) external	_compression_stream_reinit	
+0x25d2fc460:  (__TEXT,__text) external	_cosl_codec_decode	
+0x25d2fbb5c:  (__TEXT,__text) external	_cosl_codec_encode	
+0x25d2fc35c:  (__TEXT,__text) external	_cosl_codec_get_decoded_size	
+0x25d2fd020:  (__TEXT,__text) external	_cosl_codec_get_id	
+0x25d2fcdb8:  (__TEXT,__text) external	_cosl_codec_map	
+0x25d2fcfd0:  (__TEXT,__text) external	_cosl_codec_unmap	
+0x25d2fc93c:  (__TEXT,__text) external	_cosl_model_create	
+0x25d2fca8c:  (__TEXT,__text) external	_cosl_model_destroy	
+0x25d2fcac0:  (__TEXT,__text) external	_cosl_model_save_codec	
+0x25d2fb7a8:  (__TEXT,__text) external	_cosl_model_update	
+0x25d2d7d8c:  (__TEXT,__text) external	_cosmix_codec_decode	
+0x25d2d74ac:  (__TEXT,__text) external	_cosmix_codec_encode	
+0x25d2d7ca0:  (__TEXT,__text) external	_cosmix_codec_get_decoded_size	
+0x25d2d87f0:  (__TEXT,__text) external	_cosmix_codec_get_id	
+0x25d2d8644:  (__TEXT,__text) external	_cosmix_codec_map	
+0x25d2d87a4:  (__TEXT,__text) external	_cosmix_codec_unmap	
+0x25d2d825c:  (__TEXT,__text) external	_cosmix_model_create	
+0x25d2d83ac:  (__TEXT,__text) external	_cosmix_model_destroy	
+0x25d2d83e0:  (__TEXT,__text) external	_cosmix_model_save_codec	
+0x25d2d6f10:  (__TEXT,__text) external	_cosmix_model_update	
+0x25d2efcb0:  (__TEXT,__text) external	_touchpadCodecCreate	
+0x25d2b6774:  (__TEXT,__text) external	_touchpadCodecDecodeImage	
+0x25d2efdec:  (__TEXT,__text) external	_touchpadCodecDestroy	
+0x25d2fa490:  (__TEXT,__text) external	_touchpadCodecEncodeImage	
+0x25d2ef450:  (__TEXT,__text) external	_touchpadGetInfoWithCompressedBuffer	
+0x25d2e86f4:  (__TEXT,__text) external	_yzip_codec_create	
+0x25d2e873c:  (__TEXT,__text) external	_yzip_codec_destroy	
+0x25d2c6914:  (__TEXT,__text) external	_yzip_image_create	
+0x25d2c6a84:  (__TEXT,__text) external	_yzip_image_create_with_payload	
+0x25d2c72b8:  (__TEXT,__text) external	_yzip_image_decode	
+0x25d2c6c00:  (__TEXT,__text) external	_yzip_image_destroy	
+0x25d2c6c04:  (__TEXT,__text) external	_yzip_image_encode	
+0x25d2c74a8:  (__TEXT,__text) external	_yzip_image_get_descriptor	
+0x25d2c7564:  (__TEXT,__text) external	_yzip_image_get_max_payload_size	
+0x25d2c7514:  (__TEXT,__text) external	_yzip_image_get_plane_descriptor	
+0x25d2c75e8:  (__TEXT,__text) external	_yzip_image_set_data	
+0x25d2c7718:  (__TEXT,__text) external	_yzip_image_set_identifier	
+0x25d2c7658:  (__TEXT,__text) external	_yzip_image_set_plane_data	
+0x25d29f640:  (__TEXT,__text) external	_zero_coder_decode	
+0x25d29f750:  (__TEXT,__text) external	_zero_coder_encode	
+              (undefined) external	__NSConcreteStackBlock	 (from libSystem.B.dylib)
+              (undefined) external	___stack_chk_fail	 (from libSystem.B.dylib)
+              (undefined) external	___stack_chk_guard	 (from libSystem.B.dylib)
+              (undefined) external	_bzero	 (from libSystem.B.dylib)
+              (undefined) external	_close	 (from libSystem.B.dylib)
+              (undefined) external	_dispatch_apply	 (from libSystem.B.dylib)
+              (undefined) external	_fclose	 (from libSystem.B.dylib)
+              (undefined) external	_fopen	 (from libSystem.B.dylib)
+              (undefined) external	_free	 (from libSystem.B.dylib)
+              (undefined) external	_fstat	 (from libSystem.B.dylib)
+              (undefined) external	_fwrite	 (from libSystem.B.dylib)
+              (undefined) external	_log2	 (from libSystem.B.dylib)
+              (undefined) external	_lzma_auto_decoder	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_code	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_easy_buffer_encode	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_easy_encoder	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_end	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_stream_buffer_decode	 (from liblzma.5.dylib)
+              (undefined) external	_malloc_type_calloc	 (from libSystem.B.dylib)
+              (undefined) external	_malloc_type_malloc	 (from libSystem.B.dylib)
+              (undefined) external	_memcmp	 (from libSystem.B.dylib)
+              (undefined) external	_memcpy	 (from libSystem.B.dylib)
+              (undefined) external	_memmove	 (from libSystem.B.dylib)
+              (undefined) external	_memset	 (from libSystem.B.dylib)
+              (undefined) external	_memset_pattern16	 (from libSystem.B.dylib)
+              (undefined) external	_memset_pattern8	 (from libSystem.B.dylib)
+              (undefined) external	_memset_s	 (from libSystem.B.dylib)
+              (undefined) external	_mmap	 (from libSystem.B.dylib)
+              (undefined) external	_munmap	 (from libSystem.B.dylib)
+              (undefined) external	_open	 (from libSystem.B.dylib)
+              (undefined) external	_reallocf	 (from libSystem.B.dylib)
+              (undefined) external	_stat	 (from libSystem.B.dylib)
+

@@ -1,0 +1,462 @@
+
+ulong sym._PalEncoderFlush(int64_t arg1,int64_t arg2)
+
+{
+    uint16_t *puVar1;
+    int iVar2;
+    uint32_t uVar3;
+    uchar uVar4;
+    uint16_t uVar5;
+    int16_t iVar6;
+    int16_t iVar7;
+    int16_t iVar8;
+    int iVar9;
+    ulong uVar10;
+    ulong *puVar11;
+    uint32_t uVar12;
+    ulong *puVar14;
+    ulong *puVar13;
+    uint64_t uVar15;
+    uchar *in_x2;
+    uint64_t uVar16;
+    uint32_t uVar17;
+    uint32_t uVar18;
+    uint32_t uVar19;
+    uint32_t uVar20;
+    char cVar21;
+    uint32_t uVar22;
+    int iVar23;
+    int64_t iVar24;
+    uint32_t *puVar25;
+    uint32_t uVar26;
+    int *piVar27;
+    int64_t iVar28;
+    uint64_t uVar29;
+    uint32_t *puVar30;
+    uint32_t uVar31;
+    uchar *puVar32;
+    uint32_t uVar33;
+    uint32_t uVar34;
+    uint32_t uVar35;
+    uchar auVar36 [16];
+    ulong uStack_150;
+    uint32_t auStack_148 [6];
+    uint64_t uStack_130;
+    ulong uStack_128;
+    ulong uStack_120;
+    ulong uStack_118;
+    ulong uStack_110;
+    ulong uStack_108;
+    ulong uStack_100;
+    ulong uStack_f8;
+    ulong uStack_f0;
+    ulong uStack_e8;
+    ulong uStack_e0;
+    ulong uStack_d8;
+    ulong uStack_d0;
+    ulong uStack_c8;
+    ulong uStack_c0;
+    ulong uStack_b8;
+    ulong uStack_b0;
+    ulong uStack_a8;
+    ulong uStack_a0;
+    ulong uStack_98;
+    uint32_t auStack_90 [8];
+    int64_t iStack_70;
+    
+    uVar12 = arg2;
+    iStack_70 = **0x2acc6dbe0;
+    uVar22 = *(arg1 + 0xd8);
+    if (uVar22 < uVar12) {
+        *(arg1 + 0xa0) = 0;
+        *(arg1 + 0x8c) = *(arg1 + 0x88);
+        *(arg1 + 0x84) = *(arg1 + 0x80);
+        *(arg1 + 0x90) = *(arg1 + 0x90);
+        uVar26 = uVar12 - uVar22;
+        puVar32 = uVar26;
+        if (uVar26 == 0) {
+code_r0x0002a2d5beb0:
+            *(arg1 + 0xd8) = uVar22 + 2;
+            cVar21 = uVar26 * '@';
+            puVar32 = in_x2;
+        }
+        else {
+            if (uVar26 == 1) {
+                *(arg1 + 0xd8) = uVar22 + 1;
+                uVar4 = *(*arg1 + uVar22);
+                uVar22 = *(arg1 + 0x40);
+                *(arg1 + 0x40) = uVar22 + 1;
+                *(*(arg1 + 0x38) + uVar22) = uVar4;
+                *(arg1 + 0xcc) = *(arg1 + 0xcc) + -1;
+                uVar22 = *(arg1 + 0xd8);
+                goto code_r0x0002a2d5beb0;
+            }
+            iVar24 = *arg1;
+            if (*(arg1 + 8) < uVar12 + 0xf) {
+                func_0x0002a2d903e0();
+            }
+            else {
+                puVar11 = *(arg1 + 0x38) + *(arg1 + 0x40);
+                puVar13 = iVar24 + uVar22;
+                do {
+                    puVar14 = puVar13 + 2;
+                    uVar10 = *puVar13;
+                    puVar11[1] = puVar13[1];
+                    *puVar11 = uVar10;
+                    puVar11 = puVar11 + 2;
+                    puVar13 = puVar14;
+                    puVar32 = in_x2;
+                } while (puVar14 < iVar24 + (arg2 & 0xffffffffU));
+            }
+            *(arg1 + 0x40) = *(arg1 + 0x40) + uVar26;
+            *(arg1 + 0xcc) = *(arg1 + 0xcc) - uVar26;
+            *(arg1 + 0xd8) = *(arg1 + 0xd8) + uVar26 + 2;
+            uVar22 = uVar26 - 3;
+            if (uVar26 < 3) {
+                cVar21 = -0x80;
+            }
+            else {
+                uVar26 = uVar22;
+                if (0xfe < uVar22) {
+                    uVar26 = 0xff;
+                }
+                uVar33 = *(arg1 + 0x50);
+                *(arg1 + 0x50) = uVar33 + 1;
+                *(*(arg1 + 0x48) + uVar33) = uVar26;
+                *(arg1 + 0xcc) = *(arg1 + 0xcc) + -1;
+                if (0xfe < uVar22) {
+                    *(*(arg1 + 0x48) + *(arg1 + 0x50)) = uVar22;
+                    *(arg1 + 0x50) = *(arg1 + 0x50) + 4;
+                    *(arg1 + 0xcc) = *(arg1 + 0xcc) + -4;
+                }
+                cVar21 = -0x40;
+            }
+        }
+        uVar22 = *(arg1 + 0x60);
+        *(arg1 + 0x60) = uVar22 + 1;
+        *(*(arg1 + 0x58) + uVar22) = cVar21;
+        iVar9 = *(arg1 + 0xcc) + -1;
+        *(arg1 + 0xcc) = iVar9;
+        uVar22 = *(arg1 + 0x60);
+        uVar26 = *(arg1 + 0x50);
+        uVar33 = uVar22;
+        if (uVar22 <= uVar26) {
+            uVar33 = uVar26;
+        }
+        if (0x3fff < uVar33) {
+            iVar9 = 0;
+        }
+        *(arg1 + 0xd4) = *(arg1 + 0xd8) + iVar9;
+        in_x2 = puVar32;
+    }
+    else {
+        uVar26 = *(arg1 + 0x50);
+        uVar22 = *(arg1 + 0x60);
+    }
+    uVar16 = *(arg1 + 0x40);
+    if (uVar26 + *(arg1 + 0x40) + uVar22 + *(arg1 + 0x70) * 5 >> 4 < 0xf41) {
+        iVar24 = *(arg1 + 0x10);
+        uVar22 = *(arg1 + 0x18);
+        uVar26 = *(arg1 + 0x1c);
+        *(arg1 + 0x18) = uVar22 + 9;
+        if (uVar22 + 9 <= uVar26 && iVar24 != 0) {
+            puVar32 = iVar24 + uVar22;
+            *puVar32 = 1;
+            *(puVar32 + 1) = uVar12 - *(arg1 + 0xd0);
+            uStack_a8 = 0;
+            uStack_b0 = 0;
+            uStack_98 = 0;
+            uStack_a0 = 0;
+            uStack_c8 = 0;
+            uStack_d0 = 0;
+            uStack_b8 = 0;
+            uStack_c0 = 0;
+            uStack_e8 = 0;
+            uStack_f0 = 0;
+            uStack_d8 = 0;
+            uStack_e0 = 0;
+            uStack_108 = 0;
+            uStack_110 = 0;
+            uStack_f8 = 0;
+            uStack_100 = 0;
+            uStack_128 = 0;
+            uStack_130 = 0;
+            uStack_118 = 0;
+            uStack_120 = 0;
+            auStack_148[0] = 0;
+            auStack_148[1] = 0;
+            uStack_150 = 0;
+            auStack_148[4] = 0;
+            auStack_148[5] = 0;
+            auStack_148[2] = 0;
+            auStack_148[3] = 0;
+            if (*(arg1 + 0x30) < 0x100) {
+code_r0x0002a2d5bfc8:
+                *(arg1 + 0x88) = *(arg1 + 0xac);
+                *(arg1 + 0x80) = *(arg1 + 0xa4);
+                *(arg1 + 0x98) = *(arg1 + 0xbc);
+                *(arg1 + 0x90) = *(arg1 + 0xb4);
+                *(arg1 + 0xa0) = *(arg1 + 0xc4);
+                *puVar32 = 0;
+                in_x2 = *(puVar32 + 1);
+                uVar33 = *(puVar32 + 1) + uVar22 + 5;
+                *(arg1 + 0x18) = uVar33;
+                uVar10 = 0xffffffff;
+                if ((uVar26 < uVar33) || (iVar24 == 0)) goto code_r0x0002a2d5bf50;
+                func_0x0002a2d903e0(iVar24 + uVar22 + 5,*arg1 + *(arg1 + 0xd0));
+            }
+            else {
+                iVar23 = 0;
+                iVar24 = 0;
+                iVar9 = 0;
+                uVar26 = *(arg1 + 0x30) - 0x20 >> 3;
+                do {
+                    *(auStack_148 + iVar24) = iVar23;
+                    *(auStack_148 + iVar24 + 4) = iVar9;
+                    iVar2 = (uVar26 - 0x10) + iVar9;
+                    iVar9 = iVar9 + uVar26;
+                    *(auStack_148 + iVar24 + 8) = iVar2;
+                    iVar24 = iVar24 + 0x18;
+                    iVar23 = iVar23 + uVar26 * 8;
+                } while (iVar24 != 0xc0);
+                uVar5 = sym._PalEncoderAppendStream(arg1,&uStack_150,*(arg1 + 0x38));
+                iVar6 = sym._PalEncoderAppendStream(arg1,&uStack_150,*(arg1 + 0x58),*(arg1 + 0x60));
+                iVar7 = sym._PalEncoderAppendStream(arg1,&uStack_150,*(arg1 + 0x48),*(arg1 + 0x50));
+                in_x2 = *(arg1 + 0x68);
+                uVar16 = *(arg1 + 0x70);
+                iVar8 = sym._PalEncoderAppendStream(arg1,&uStack_150);
+                iVar24 = *(arg1 + 0x78);
+                uVar26 = *(arg1 + 0x70);
+                if (uVar26 < 8) {
+                    uVar33 = 0;
+                }
+                else {
+                    uVar29 = 0;
+                    iVar28 = *(arg1 + 0x28);
+                    uVar15 = uStack_130 & 0xffffffff;
+                    in_x2 = iVar24 + 0x18;
+                    uVar16 = iVar24 + 0x1c;
+                    uVar31 = auStack_148[0];
+                    uVar17 = uStack_118;
+                    uVar18 = uStack_100;
+                    uVar19 = uStack_e8;
+                    uVar20 = uStack_d0;
+                    uVar34 = uStack_b8;
+                    uVar35 = uStack_a0;
+                    do {
+                        uVar33 = *(iVar24 + uVar29 * 4);
+                        *(iVar28 + (uVar31 >> 3)) =
+                             (uVar33 << (uVar31 & 7)) + (*(iVar28 + (uVar31 >> 3)) & (-1 << (uVar31 & 7) ^ 0xffffffffU))
+                        ;
+                        uVar31 = uVar31 + (0x1fU - LZCOUNT(uVar33) & 0xff);
+                        auStack_148[0] = uVar31;
+                        uVar3 = *(iVar24 + 4 + uVar29 * 4);
+                        uVar33 = uVar15 & 7;
+                        *(iVar28 + (uVar15 >> 3)) =
+                             (uVar3 << uVar33) + (*(iVar28 + (uVar15 >> 3)) & (-1 << uVar33 ^ 0xffffffffU));
+                        uVar33 = uVar15 + (0x1fU - LZCOUNT(uVar3) & 0xff);
+                        uVar15 = uVar33;
+                        uStack_130 = CONCAT44(uStack_130._4_4_,uVar33);
+                        uVar33 = *(iVar24 + 8 + uVar29 * 4);
+                        *(iVar28 + (uVar17 >> 3)) =
+                             (uVar33 << (uVar17 & 7)) + (*(iVar28 + (uVar17 >> 3)) & (-1 << (uVar17 & 7) ^ 0xffffffffU))
+                        ;
+                        uVar17 = uVar17 + (0x1fU - LZCOUNT(uVar33) & 0xff);
+                        uStack_118 = CONCAT44(uStack_118._4_4_,uVar17);
+                        uVar33 = *(iVar24 + 0xc + uVar29 * 4);
+                        *(iVar28 + (uVar18 >> 3)) =
+                             (uVar33 << (uVar18 & 7)) + (*(iVar28 + (uVar18 >> 3)) & (-1 << (uVar18 & 7) ^ 0xffffffffU))
+                        ;
+                        uVar18 = uVar18 + (0x1fU - LZCOUNT(uVar33) & 0xff);
+                        uStack_100 = CONCAT44(uStack_100._4_4_,uVar18);
+                        uVar33 = *(iVar24 + 0x10 + uVar29 * 4);
+                        *(iVar28 + (uVar19 >> 3)) =
+                             (uVar33 << (uVar19 & 7)) + (*(iVar28 + (uVar19 >> 3)) & (-1 << (uVar19 & 7) ^ 0xffffffffU))
+                        ;
+                        uVar19 = uVar19 + (0x1fU - LZCOUNT(uVar33) & 0xff);
+                        uStack_e8 = CONCAT44(uStack_e8._4_4_,uVar19);
+                        uVar33 = *(iVar24 + 0x14 + uVar29 * 4);
+                        *(iVar28 + (uVar20 >> 3)) =
+                             (uVar33 << (uVar20 & 7)) + (*(iVar28 + (uVar20 >> 3)) & (-1 << (uVar20 & 7) ^ 0xffffffffU))
+                        ;
+                        uVar20 = uVar20 + (0x1fU - LZCOUNT(uVar33) & 0xff);
+                        uStack_d0 = CONCAT44(uStack_d0._4_4_,uVar20);
+                        uVar33 = *(in_x2 + uVar29 * 4);
+                        *(iVar28 + (uVar34 >> 3)) =
+                             (uVar33 << (uVar34 & 7)) + (*(iVar28 + (uVar34 >> 3)) & (-1 << (uVar34 & 7) ^ 0xffffffffU))
+                        ;
+                        uVar34 = uVar34 + (0x1fU - LZCOUNT(uVar33) & 0xff);
+                        uStack_b8 = CONCAT44(uStack_b8._4_4_,uVar34);
+                        uVar33 = *(uVar16 + uVar29 * 4);
+                        *(iVar28 + (uVar35 >> 3)) =
+                             (uVar33 << (uVar35 & 7)) + (*(iVar28 + (uVar35 >> 3)) & (-1 << (uVar35 & 7) ^ 0xffffffffU))
+                        ;
+                        uVar35 = uVar35 + (0x1fU - LZCOUNT(uVar33) & 0xff);
+                        uStack_a0 = CONCAT44(uStack_a0._4_4_,uVar35);
+                        iVar9 = uVar29;
+                        uVar33 = iVar9 + 8;
+                        uVar29 = uVar33;
+                    } while (iVar9 + 0x10U <= uVar26);
+                }
+                uVar15 = uVar26 - uVar33;
+                if (uVar33 <= uVar26 && uVar26 - uVar33 != 0) {
+                    iVar28 = *(arg1 + 0x28);
+                    puVar25 = iVar24 + uVar33 * 4;
+                    puVar30 = &uStack_150 | 8;
+                    do {
+                        uVar33 = *puVar25;
+                        uVar26 = *puVar30;
+                        uVar16 = uVar26 & 7;
+                        in_x2 = *(iVar28 + (uVar26 >> 3)) & (-1 << uVar16 ^ 0xffffffffU);
+                        *(iVar28 + (uVar26 >> 3)) = in_x2 + (uVar33 << uVar16);
+                        *puVar30 = uVar26 + (0x1fU - LZCOUNT(uVar33) & 0xff);
+                        uVar15 = uVar15 - 1;
+                        puVar25 = puVar25 + 1;
+                        puVar30 = puVar30 + 6;
+                    } while (uVar15 != 0);
+                }
+                iVar9 = 0;
+                uVar33 = *(arg1 + 0x18);
+                uVar31 = uVar33 - uVar22;
+                *(puVar32 + 5) = uVar31;
+                piVar27 = &uStack_150 | 0xc;
+                iVar24 = 8;
+                do {
+                    iVar9 = piVar27[-1] + iVar9 + *piVar27 * -8;
+                    piVar27 = piVar27 + 6;
+                    iVar24 = iVar24 + -1;
+                } while (iVar24 != 0);
+                if (iVar9 != 0) {
+                    iVar24 = 0;
+                    uVar26 = 0;
+                    iVar28 = *(arg1 + 0x28);
+                    puVar25 = auStack_148 + 2;
+                    do {
+                        uVar33 = puVar25[-2] + 7 >> 3;
+                        uVar31 = uVar33 - puVar25[-1];
+                        if ((uVar33 < puVar25[-1]) || (*puVar25 < uVar33)) goto code_r0x0002a2d5bf4c;
+                        *(auStack_90 + iVar24) = uVar31;
+                        uVar26 = uVar31 | uVar26;
+                        puVar25 = puVar25 + 6;
+                        iVar24 = iVar24 + 4;
+                    } while (iVar24 != 0x20);
+                    if (uVar26 != 0) {
+                        iVar24 = 0;
+                        uVar33 = 0;
+                        puVar25 = &uStack_150 | 0xc;
+                        do {
+                            if (uVar33 < *puVar25) {
+                                iVar9 = *(auStack_90 + iVar24);
+                                func_0x0002a2d903f0(iVar28 + uVar33,iVar28 + *puVar25,iVar9);
+                            }
+                            else {
+                                iVar9 = *(auStack_90 + iVar24);
+                            }
+                            uVar33 = iVar9 + uVar33;
+                            iVar24 = iVar24 + 4;
+                            puVar25 = puVar25 + 6;
+                        } while (iVar24 != 0x20);
+                        iVar24 = 0;
+                        iVar9 = 0x20 - LZCOUNT(uVar26);
+                        uVar26 = uVar33 * 8;
+                        do {
+                            *(iVar28 + (uVar26 >> 3)) =
+                                 (*(iVar28 + (uVar26 >> 3)) & (-1 << (uVar26 & 7) ^ 0xffffffffU)) +
+                                 (*(auStack_90 + iVar24) << (uVar26 & 7));
+                            uVar26 = uVar26 + iVar9;
+                            iVar24 = iVar24 + 4;
+                        } while (iVar24 != 0x1c);
+                        uVar26 = iVar9 * 7 + 0xcU >> 3;
+                        if (uVar26 < 5) {
+                            uVar26 = 4;
+                        }
+                        uVar33 = uVar33 + uVar26;
+                        in_x2 = uVar33;
+                        *(iVar28 + (uVar33 - 1)) = *(iVar28 + (uVar33 - 1)) | iVar9 * '\b';
+                        if (uVar33 != 0) {
+                            iVar24 = *(arg1 + 0x10);
+                            uVar31 = *(arg1 + 0x18);
+                            uVar26 = *(arg1 + 0x1c);
+                            uVar33 = uVar31 + uVar33;
+                            *(arg1 + 0x18) = uVar33;
+                            if ((uVar26 < uVar33) || (iVar24 == 0)) goto code_r0x0002a2d5bfc8;
+                            func_0x0002a2d903e0(iVar24 + uVar31,*(arg1 + 0x28));
+                            uVar33 = *(arg1 + 0x18);
+                            uVar31 = uVar33 - uVar22;
+                            goto code_r0x0002a2d5c5b0;
+                        }
+                    }
+                    goto code_r0x0002a2d5bf4c;
+                }
+code_r0x0002a2d5c5b0:
+                *(puVar32 + 7) = uVar31;
+                iVar24 = *(arg1 + 0x10);
+                *(arg1 + 0x18) = uVar33 + 10;
+                uVar26 = *(arg1 + 0x1c);
+                if ((uVar26 < uVar33 + 10 || iVar24 == 0) || (*(puVar32 + 1) <= (uVar31 & 0xffff)))
+                goto code_r0x0002a2d5bfc8;
+                puVar1 = iVar24 + uVar33;
+                *puVar1 = uVar5 | iVar6 << 3 | iVar7 << 6 | iVar8 << 9;
+                puVar1[1] = *(arg1 + 0x60);
+                puVar1[2] = *(arg1 + 0x50);
+                puVar1[3] = *(arg1 + 0x40);
+                puVar1[4] = *(arg1 + 0x70);
+                *(arg1 + 0xbc) = *(arg1 + 0x98);
+                *(arg1 + 0xb4) = *(arg1 + 0x90);
+                *(arg1 + 0xc4) = *(arg1 + 0xa0);
+                *(arg1 + 0xac) = *(arg1 + 0x88);
+                *(arg1 + 0xa4) = *(arg1 + 0x80);
+            }
+            uVar10 = 0;
+            uVar22 = *(arg1 + 200) << 1;
+            if (0xf3ef < uVar22) {
+                uVar22 = 0xf3f0;
+            }
+            *(arg1 + 0x60) = 0;
+            *(arg1 + 0x50) = 0;
+            *(arg1 + 0x70) = 0;
+            *(arg1 + 0x40) = 0;
+            *(arg1 + 200) = uVar22;
+            *(arg1 + 0xcc) = uVar22;
+            *(arg1 + 0xd0) = uVar12;
+            *(arg1 + 0xd4) = uVar22 + uVar12;
+            *(arg1 + 0xd8) = uVar12;
+            goto code_r0x0002a2d5bf50;
+        }
+    }
+code_r0x0002a2d5bf4c:
+    uVar10 = 0xffffffff;
+code_r0x0002a2d5bf50:
+    if (**0x2acc6dbe0 == iStack_70) {
+        return uVar10;
+    }
+    auVar36 = func_0x0002a9ae6a40(uVar10);
+    iVar24 = auVar36._0_8_;
+    if (uVar16 != 0) {
+        iVar9 = sym._HuffmanBufferEncodeIO(*(iVar24 + 0x20),auVar36._8_8_,*(iVar24 + 0x28),in_x2,uVar16);
+        if (iVar9 < 0) {
+            uVar12 = *(iVar24 + 0x18);
+            uVar22 = uVar12 + uVar16;
+            *(iVar24 + 0x18) = uVar22;
+            if (uVar22 <= *(iVar24 + 0x1c) && *(iVar24 + 0x10) != 0) {
+                func_0x0002a2d903e0(*(iVar24 + 0x10) + uVar12,in_x2,uVar16 & 0xffffffff);
+            }
+            uVar10 = 0;
+        }
+        else if (iVar9 == 0) {
+            uVar10 = 2;
+        }
+        else {
+            uVar12 = *(iVar24 + 0x18);
+            uVar22 = uVar12 + 1;
+            *(iVar24 + 0x18) = uVar22;
+            if (uVar22 <= *(iVar24 + 0x1c) && *(iVar24 + 0x10) != 0) {
+                *(*(iVar24 + 0x10) + uVar12) = *in_x2;
+            }
+            uVar10 = 1;
+        }
+        return uVar10;
+    }
+    return 0;
+}
+

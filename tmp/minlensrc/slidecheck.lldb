@@ -1,0 +1,7 @@
+target create ./minlen_probe
+br set -n compression_encode_buffer
+process launch -- T1 E05 1
+reg read pc
+image list libcompression
+continue
+quit

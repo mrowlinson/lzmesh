@@ -1,0 +1,20 @@
+--- carried-key transitions (R3->R4) ---
+   417 DEC_ZERO_ASYM -> DEC_ZERO_ASYM
+   145 DEC_ZERO_ASYM -> DEC_DIFF
+     8 REVERSE_ASYM -> REVERSE_ASYM
+R4 REV rows: 1976
+REV R4-port plen: {'plen==raw': 239, 'plen==1024': 1736, 'plen<raw-other': 1}
+REV R3-port rc: {10: 1968, 0: 8}
+DIFF60 R3-provenance: {'R3-both-ok-equal': 57, 'R3-o0/p10': 3}
+DIFF60 R4-prefix: {'port-is-oracle-prefix': 60}
+--- odd DIFFs ---
+ 01 s02-n4095-period 0xe01 m=30 op=splice_ins raw=4095 R4:o0/4095B p0/1024B prefix=True R3:o0/p0
+ 01 s03-n1025-period 0xe09 m=22 op=byte4 raw=1025 R4:o0/2049B p0/1024B prefix=True R3:o0/p10
+ 02 s04-n1000-run 0xe01 m=22 op=byte4 raw=1000 R4:o0/2024B p0/1024B prefix=True R3:o0/p0
+ 02 s04-n9999-run 0xe01 m=30 op=splice_ins raw=9999 R4:o0/9999B p0/1024B prefix=True R3:o0/p0
+ 03 s07-n4095-run 0xe00 m=12 op=splice_ins raw=4095 R4:o0/4095B p0/1024B prefix=True R3:o0/p0
+ 04 s08-n1025-run 0xe00 m=30 op=splice_ins raw=1025 R4:o0/1025B p0/1024B prefix=True R3:o0/p0
+ 04 s08-n65536-run 0xe05 m=2 op=bit3 raw=65536 R4:o0/66560B p0/1024B prefix=True R3:o0/p0
+ 04 s09-n65536-period 0xe00 m=12 op=splice_ins raw=65536 R4:o0/65536B p0/1024B prefix=True R3:o0/p0
+ 06 s13-n1025-sparse 0xe09 m=12 op=splice_ins raw=1025 R4:o0/1025B p0/1024B prefix=True R3:o0/p0
+ 07 s14-n4095-period 0xe09 m=30 op=splice_ins raw=4095 R4:o0/4095B p0/1024B prefix=True R3:o0/p0

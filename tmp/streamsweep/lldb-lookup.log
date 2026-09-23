@@ -1,0 +1,4 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/streamsweep/s1_dlsym
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/streamsweep/s1_dlsym' (arm64).
+(lldb) image list libcompression
+error: no modules found that match 'libcompression'

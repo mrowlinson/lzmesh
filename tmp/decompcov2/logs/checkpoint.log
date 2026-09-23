@@ -1,0 +1,30 @@
+2026-09-16T21:41:00Z
+CKPT1 dirs created
+CKPT2 2026-09-16T21:42:44Z own-targets:
+265sim sha=5b66dd28 size=961088 syms=621 pal_decode=0x1ac50 pal_encode=0x1bb68 gates=PASS
+ipsw-host sha=1eb30353 size=6549504 MALFORMED-repro-U-DC3 (offset-past-EOF,nm=2)
+probe sizes dec=65536 enc=1388428 MATCH
+CKPT3 2026-09-16T21:43:22Z codec-bounds-own:
+codec 0x1ac48-0x1e384 =14140B (8+3584+224+56+7900+2184+184)
+helpers HuffEncIO@0x1e384 HuffCounts@0x1e680 HuffTree@0x1e800 HuffEncLen@0x1ee14 HuffDecIO@0x1f878 HuffDecLen@0x1fa7c
+amx-sym-hunt=0 (posctl _compression_decode_buffer=1)
+__text addr=0x640 size=371132 off=1600; __const addr=0x5b160 off=373088
+CKPT4 2026-09-16T21:46:10Z isa265-own:
+full nwords=92783 fails=238 SVE=5(all 0x04030201 lz4_decode_asm) SME=1(0x80808081 lz4_encode_2gb dead-after-b) BTI=11 TRAP=8 NEONldst=46
+codec+6helpers: ADRP/B/BL only, ZERO SVE/SME/MOPS/CRYPTO/SYSREG/TRAP/BTI/TBL/NEON/BLR/fails
+CKPT5 2026-09-16T21:50:32Z host-live-own:
+dump text=414668 const=487057 cstring=748 slide=0x4BBC000 (2 ways)
+full: fails=238 IDENT-hist SVE=5(0x04030201) SME=1(0x80808081) BTI=11 TRAP=115-brk-only PAC=902 NEON=92 SYSREG/MOPS/CRYPTO=0
+codec 0x191751BD8-0x5500=14632B: BL=29 NEON=16(4Flush+12Append) PAC=10 fails=0 SYSREG=0
+helpers: encio NEON=24 tree brk@0x191756090 declen clean
+tables: rep@const+0x2c=0x1917ACBBC +2ndcopy@+0x1ee60 rep4@+0x3c rep8@+0x4c
+CKPT6 2026-09-16T21:52:38Z cfg-host-own:
+BL=49 shape-ident (dec>fetchx4>decio>declen; enc>flushx2>appendx4>encio>countsx2/treex2/enclenx2)
+ext5: 184=memmove(17) 044=stackchk(6,epilogue-positional) 094=bzero(4) F84=memmove-dup(1) F94=memset(1)
+CKPT7 2026-09-16T21:55:01Z decomp-26/26: 265sim 13 (dec788 enc1609 flush419 tree509) + host-raw 13 (dec396 enc1594 enclen1052 decio613), 0 errors
+CKPT8 2026-09-16T21:55:38Z udc1-closed:
+amx: syms=0 (265sim nm + host lldb-scoped), cstring=0, sysreg=0 (both texts), BLext=5-libc-only, ADRP=16const+12got, otool.long=0+llvm.unknown=0+capstone.fail=0 (codec, 3 tools)
+only amx Cupertino-wide: pthread_prefer_alternate_amx_self (libsystem_pthread, uncalled by codec)
+CKPT9 2026-09-16T21:58:23Z udc3-cells: 37/38 + forged-quirk INVERTED (true-1->true-1, true+1->0) + silent-corrupt confirmed
+CKPT10 2026-09-16T22:00:14Z missed7-closed: hits 20jobs + 56blk scaling (flush1/blk append4 decio~1 declen2x) encio-speculative tree/enclen-asym-OPEN
+CKPT11 2026-09-16T22:01:05Z done: DECOMPCOV2.md written, intermediates cleaned

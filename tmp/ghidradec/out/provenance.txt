@@ -1,0 +1,6 @@
+target=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage0/libcompression-ios270-sim.dylib
+date=2026-09-16T19:18:45Z
+010fdddf09ee96d7fe28434cfbb60dec412cc03db428e13968617f579ab75ae3  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage0/libcompression-ios270-sim.dylib
+-rwxr-xr-x  1 mrowlinson  staff  6377472 Sep 16 11:41 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage0/libcompression-ios270-sim.dylib
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage0/libcompression-ios270-sim.dylib: Mach-O 64-bit dynamically linked shared library arm64
+arm64

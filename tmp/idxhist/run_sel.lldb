@@ -1,0 +1,4 @@
+target create probe_sel
+command script import idxhist_lldb.py
+script idxhist_lldb.LAUNCH_ARGS=["0xE09"]; idxhist_lldb.setup_and_run(lldb.debugger)
+quit

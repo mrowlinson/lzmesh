@@ -1,0 +1,5 @@
+00000000000e8020 d _rav_cost_lut
+00000000000e8460 d _static_bl_desc
+00000000000e8440 d _static_d_desc
+00000000000e8420 d _static_l_desc
+00000000000e8000 d _tc_quant16

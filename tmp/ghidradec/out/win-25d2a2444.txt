@@ -1,0 +1,61 @@
+   25d2a23cc mov | mov w21,#0x4
+   25d2a23d0 add | add w11,w21,#0x8
+   25d2a23d4 cmp | cmp w11,w10
+   25d2a23d8 b.hi | b.hi 0x25d2a20f0
+   25d2a23dc add | add x13,x20,w21, UXTW 
+   25d2a23e0 mov | mov x21,x11
+   25d2a23e4 ldr | ldr x12,[x13, x9, LSL #0x0]
+   25d2a23e8 ldr | ldr x13,[x13, x8, LSL #0x0]
+   25d2a23ec cmp | cmp x12,x13
+   25d2a23f0 b.eq | b.eq 0x25d2a23d0
+   25d2a23f4 eor | eor x8,x13,x12
+   25d2a23f8 rbit | rbit x8,x8
+   25d2a23fc clz | clz x8,x8
+   25d2a2400 add | add w8,w11,w8, LSR #0x3
+   25d2a2404 sub | sub w21,w8,#0x8
+   25d2a2408 mov | mov w19,#0xffffffff
+   25d2a240c b | b 0x25d2a24b0
+   25d2a2410 sub | sub w10,w3,w28
+   25d2a2414 mov | mov w21,#0x2
+   25d2a2418 add | add w11,w21,#0x8
+   25d2a241c cmp | cmp w11,w10
+   25d2a2420 b.hi | b.hi 0x25d2a20b8
+   25d2a2424 add | add x13,x20,w21, UXTW 
+   25d2a2428 mov | mov x21,x11
+   25d2a242c ldr | ldr x12,[x13, x9, LSL #0x0]
+   25d2a2430 ldr | ldr x13,[x13, x8, LSL #0x0]
+   25d2a2434 cmp | cmp x12,x13
+   25d2a2438 b.eq | b.eq 0x25d2a2418
+   25d2a243c mov | mov w19,#0x0
+   25d2a2440 eor | eor x8,x13,x12
+=> 25d2a2444 rbit | rbit x8,x8
+   25d2a2448 clz | clz x8,x8
+   25d2a244c add | add w8,w11,w8, LSR #0x3
+   25d2a2450 sub | sub w21,w8,#0x8
+   25d2a2454 b | b 0x25d2a24b0
+   25d2a2458 ldr | ldr w8,[sp, #0xd0]
+   25d2a245c sub | sub w8,w28,w8
+   25d2a2460 ldr | ldr w11,[x20, w8, UXTW #0x0]
+   25d2a2464 cmp | cmp w10,w11
+   25d2a2468 b.ne | b.ne 0x25d2a2528
+   25d2a246c sub | sub w10,w3,w28
+   25d2a2470 mov | mov w21,#0x4
+   25d2a2474 add | add w11,w21,#0x8
+   25d2a2478 cmp | cmp w11,w10
+   25d2a247c b.hi | b.hi 0x25d2a2168
+   25d2a2480 add | add x13,x20,w21, UXTW 
+   25d2a2484 mov | mov x21,x11
+   25d2a2488 ldr | ldr x12,[x13, x9, LSL #0x0]
+   25d2a248c ldr | ldr x13,[x13, x8, LSL #0x0]
+   25d2a2490 cmp | cmp x12,x13
+   25d2a2494 b.eq | b.eq 0x25d2a2474
+   25d2a2498 eor | eor x8,x13,x12
+   25d2a249c rbit | rbit x8,x8
+   25d2a24a0 clz | clz x8,x8
+   25d2a24a4 add | add w8,w11,w8, LSR #0x3
+   25d2a24a8 sub | sub w21,w8,#0x8
+   25d2a24ac mov | mov w19,#0xfffffffe
+   25d2a24b0 cbz | cbz w21,0x25d2a2528
+   25d2a24b4 mov | mov x27,x28
+   25d2a24b8 cmp | cmp w19,#0x0
+   25d2a24bc mov | mov w8,#0x4

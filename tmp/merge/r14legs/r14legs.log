@@ -1,0 +1,85 @@
+DUT enc sha256=0a4122e04d3229afc0cd30ae90c6c779025b6c8a874aa52e56cf1dc18fbd5f59 bytes=262577
+DUT expect  sha256=0a4122e04d3229afc0cd30ae90c6c779025b6c8a874aa52e56cf1dc18fbd5f59 bytes=262577
+B0 re-confirm: GREEN
+cli_merged sha256=7dcf41edca95152e262700798456c83da9b9d475c627fcde42ac1d4b72252d21
+cli_pre    sha256=4685bac2056f97092099662362545c2d6820a4f9ad16879a690b31f0f343fcb1
+
+goldens loaded: 13 vectors; all recipe/JSON integrity asserts passed
+t5b pinned sha256=33deeada8eaac3f426397a01d2d1a61153f673ecf07c4cd16793b9f9e4b55431 (ex res_q15_t.json; == corrected md per L106 erratum)
+
+== IDENT-13 @e01 (merged vs oracle bytes) ==
+d06  out=23/23 sha=2e7b4d29283b want=2e7b4d29283b rc=0/0 se=0/0 IDENT
+f1   out=29/29 sha=b051e6a0b878 want=b051e6a0b878 rc=0/0 se=0/0 IDENT
+f2   out=32/32 sha=5953dad21fb7 want=5953dad21fb7 rc=0/0 se=0/0 IDENT
+f3   out=49/49 sha=b5298c616f96 want=b5298c616f96 rc=0/0 se=0/0 IDENT
+f4   out=25/25 sha=e82fe3a49931 want=e82fe3a49931 rc=0/0 se=0/0 IDENT
+r43  out=30/30 sha=b8b3f3e11de0 want=b8b3f3e11de0 rc=0/0 se=0/0 IDENT
+d8   out=36/36 sha=c8f23ec5b45a want=c8f23ec5b45a rc=0/0 se=0/0 IDENT
+d9   out=42/42 sha=ce84bc6ac758 want=ce84bc6ac758 rc=0/0 se=0/0 IDENT
+t5a  out=57/57 sha=534a39706ee9 want=534a39706ee9 rc=0/0 se=0/0 IDENT
+t5b  out=84/84 sha=33deeada8eaa want=33deeada8eaa rc=0/0 se=0/0 IDENT
+h6   out=84/84 sha=ffdbbf4f339f want=ffdbbf4f339f rc=0/0 se=0/0 IDENT
+e5   out=80/80 sha=7294a0f509c2 want=7294a0f509c2 rc=0/0 se=0/0 IDENT
+h1   out=402/402 sha=71f3b152e01f want=71f3b152e01f rc=0/0 se=0/0 IDENT
+IDENT-13: 13/13
+
+== WATCH-2 (sizes + shas vs pins) ==
+e5   out=80==80 sha=7294a0f509c2 CLOSED
+h1   out=402==402 sha=71f3b152e01f CLOSED
+WATCH-2: 2/2
+
+== GOLDEN-7 (merged bytes match filed goldens) ==
+e5   in=510 out=80 sha=7294a0f509c2156d src=Q15-JSON MATCH
+h1   in=510 out=402 sha=71f3b152e01f5b8c src=Q15-JSON MATCH
+r43  in=43 out=30 sha=b8b3f3e11de0ea99 src=Q15-JSON MATCH
+d8   in=504 out=36 sha=c8f23ec5b45a2967 src=Q15-JSON MATCH
+d9   in=504 out=42 sha=ce84bc6ac7587695 src=Q15-JSON MATCH
+t5a  in=51 out=57 sha=534a39706ee985ba src=Q15-JSON MATCH
+t5b  in=510 out=84 sha=33deeada8eaac3f4 src=Q15-JSON MATCH
+GOLDEN-7: 7/7 (6/7 md-sha + t5b JSON-sha 33deeada8eaac3f4)
+
+== ENC-18 (merged vs M38-CLI, 6 inputs x e01/e05/e09) ==
+d06 @e01 mlen=23 plen=23 msha=2e7b4d29283b psha=2e7b4d29283b rc=0/0/0 se=0/0/0 IDENT
+d06 @e05 mlen=23 plen=23 msha=2e7b4d29283b psha=2e7b4d29283b rc=0/0/0 se=0/0/0 IDENT
+d06 @e09 mlen=23 plen=23 msha=2e7b4d29283b psha=2e7b4d29283b rc=0/0/0 se=0/0/0 IDENT
+f1  @e01 mlen=29 plen=29 msha=b051e6a0b878 psha=b051e6a0b878 rc=0/0/0 se=0/0/0 IDENT
+f1  @e05 mlen=29 plen=29 msha=b051e6a0b878 psha=b051e6a0b878 rc=0/0/0 se=0/0/0 IDENT
+f1  @e09 mlen=29 plen=29 msha=b051e6a0b878 psha=b051e6a0b878 rc=0/0/0 se=0/0/0 IDENT
+f2  @e01 mlen=32 plen=32 msha=5953dad21fb7 psha=5953dad21fb7 rc=0/0/0 se=0/0/0 IDENT
+f2  @e05 mlen=32 plen=32 msha=5953dad21fb7 psha=5953dad21fb7 rc=0/0/0 se=0/0/0 IDENT
+f2  @e09 mlen=32 plen=32 msha=5953dad21fb7 psha=5953dad21fb7 rc=0/0/0 se=0/0/0 IDENT
+f3  @e01 mlen=49 plen=49 msha=b5298c616f96 psha=b5298c616f96 rc=0/0/0 se=0/0/0 IDENT
+f3  @e05 mlen=49 plen=49 msha=b5298c616f96 psha=b5298c616f96 rc=0/0/0 se=0/0/0 IDENT
+f3  @e09 mlen=49 plen=49 msha=b5298c616f96 psha=b5298c616f96 rc=0/0/0 se=0/0/0 IDENT
+f4  @e01 mlen=25 plen=25 msha=e82fe3a49931 psha=e82fe3a49931 rc=0/0/0 se=0/0/0 IDENT
+f4  @e05 mlen=25 plen=25 msha=e82fe3a49931 psha=e82fe3a49931 rc=0/0/0 se=0/0/0 IDENT
+f4  @e09 mlen=25 plen=25 msha=e82fe3a49931 psha=e82fe3a49931 rc=0/0/0 se=0/0/0 IDENT
+h6  @e01 mlen=84 plen=516 msha=ffdbbf4f339f psha=55a08765c0f5 rc=0/0/0 se=0/0/0 MISS
+h6  @e05 mlen=84 plen=516 msha=ffdbbf4f339f psha=55a08765c0f5 rc=0/0/0 se=0/0/0 MISS
+h6  @e09 mlen=84 plen=516 msha=ffdbbf4f339f psha=55a08765c0f5 rc=0/0/0 se=0/0/0 MISS
+ENC-18: 15/18
+
+== INFO (non-gating): merged-vs-pre on other vectors ==
+r43 @e01 mlen=30 plen=30 same
+r43 @e05 mlen=30 plen=30 same
+r43 @e09 mlen=30 plen=30 same
+d8  @e01 mlen=36 plen=36 same
+d8  @e05 mlen=36 plen=36 same
+d8  @e09 mlen=36 plen=36 same
+d9  @e01 mlen=42 plen=42 same
+d9  @e05 mlen=42 plen=42 same
+d9  @e09 mlen=42 plen=42 same
+t5a @e01 mlen=57 plen=57 same
+t5a @e05 mlen=57 plen=57 same
+t5a @e09 mlen=57 plen=57 same
+t5b @e01 mlen=84 plen=516 DIFF
+t5b @e05 mlen=84 plen=516 DIFF
+t5b @e09 mlen=84 plen=516 DIFF
+e5  @e01 mlen=80 plen=516 DIFF
+e5  @e05 mlen=80 plen=516 DIFF
+e5  @e09 mlen=80 plen=516 DIFF
+h1  @e01 mlen=402 plen=516 DIFF
+h1  @e05 mlen=516 plen=516 same
+h1  @e09 mlen=516 plen=516 same
+
+VERDICT: RED (IDENT 13/13, WATCH 2/2, GOLDEN 7/7, ENC 15/18)

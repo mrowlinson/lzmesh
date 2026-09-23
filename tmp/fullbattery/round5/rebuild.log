@@ -1,0 +1,7 @@
+rm -f src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o src/port_cli.o liblzmesh.a port_cli tests/unit/test_boundary tests/unit/test_comp_roundtrip tests/unit/test_e00_vectors tests/unit/test_framing tests/unit/test_huff_suffix tests/unit/test_m16_db7 tests/unit/test_m16_mtf_za tests/unit/test_m16_shapep_eb4 tests/unit/test_m19_c21 tests/unit/test_m19_cli_cap tests/unit/test_m19_m12 tests/unit/test_m19_shapep_long tests/unit/test_m21_shapep_suf tests/unit/test_m21_wrap_split tests/unit/test_mtf tests/unit/test_roundtrip
+rm -rf results tmp-selftest-*
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/lzmesh_dec.o src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/lzmesh_enc.o src/lzmesh_enc.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/port_cli.o src/port_cli.c
+ar rcs liblzmesh.a src/lzmesh_dec.o src/lzmesh_enc.o
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o port_cli src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o

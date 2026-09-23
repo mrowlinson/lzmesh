@@ -1,0 +1,116 @@
+(lldb) target create "./probe"
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/rep3src/probe' (arm64).
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_encode_buffer, address = 0x00000001917989d8
+(lldb) run enc 5 rot.bin rotK.lz
+Process 13058 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/rep3src/probe' (arm64)
+Process 13058 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (probe) stopped.
+(lldb) dis -s 0x19630fc7c -c 30
+libcompression.dylib`msh_encode_buffer:
+    0x19630fc7c <+4412>: sub    w21, w8, #0x8
+    0x19630fc80 <+4416>: mov    w26, #-0x2                ; =-2 
+    0x19630fc84 <+4420>: cbz    w21, 0x19630fd00          ; <+4544>
+    0x19630fc88 <+4424>: mov    x27, x28
+    0x19630fc8c <+4428>: cmp    w26, #0x0
+    0x19630fc90 <+4432>: csneg  w28, w2, w26, gt
+    0x19630fc94 <+4436>: str    w26, [sp, #0xd8]
+    0x19630fc98 <+4440>: add    w8, w28, #0x4
+    0x19630fc9c <+4444>: ldr    w8, [x6, w8, uxtw #2]
+    0x19630fca0 <+4448>: add    x9, x6, w28, uxtw #2
+    0x19630fca4 <+4452>: ldr    q0, [x9]
+    0x19630fca8 <+4456>: stur   q0, [x9, #0x4]
+    0x19630fcac <+4460>: str    w8, [sp, #0xc8]
+    0x19630fcb0 <+4464>: ldr    w8, [sp, #0x110]
+    0x19630fcb4 <+4468>: subs   w24, w27, w8
+    0x19630fcb8 <+4472>: b.eq   0x19630fe6c               ; <+4908>
+    0x19630fcbc <+4476>: cmp    w24, #0x1
+    0x19630fcc0 <+4480>: b.ne   0x19630fe0c               ; <+4812>
+    0x19630fcc4 <+4484>: add    w9, w8, #0x1
+    0x19630fcc8 <+4488>: str    w9, [sp, #0x110]
+    0x19630fccc <+4492>: ldr    x9, [sp, #0x38]
+    0x19630fcd0 <+4496>: ldr    x10, [sp, #0x70]
+    0x19630fcd4 <+4500>: ldrb   w8, [x9, x8]
+    0x19630fcd8 <+4504>: ldr    w9, [sp, #0x78]
+    0x19630fcdc <+4508>: add    w11, w9, #0x1
+    0x19630fce0 <+4512>: str    w11, [sp, #0x78]
+    0x19630fce4 <+4516>: add    x9, x10, x9
+    0x19630fce8 <+4520>: strb   w8, [x9]
+    0x19630fcec <+4524>: ldr    w9, [sp, #0x104]
+    0x19630fcf0 <+4528>: ldr    w8, [sp, #0x110]
+(lldb) dis -s 0x196310c00 -c 26
+libcompression.dylib`MshEncoderFlush:
+    0x196310c00 <+356>: stp    q0, q0, [sp, #0xa0]
+    0x196310c04 <+360>: stp    q0, q0, [sp, #0x80]
+    0x196310c08 <+364>: stp    q0, q0, [sp, #0x60]
+    0x196310c0c <+368>: stp    q0, q0, [sp, #0x40]
+    0x196310c10 <+372>: ldr    w10, [x19, #0x30]
+    0x196310c14 <+376>: stp    q0, q0, [sp, #0x20]
+    0x196310c18 <+380>: cmp    w10, #0x100
+    0x196310c1c <+384>: b.hs   0x196310d08               ; <+620>
+    0x196310c20 <+388>: ldur   q0, [x19, #0xa4]
+    0x196310c24 <+392>: ldur   q1, [x19, #0xb4]
+    0x196310c28 <+396>: stp    q0, q1, [x19, #0x80]
+    0x196310c2c <+400>: ldr    w9, [x19, #0xc4]
+    0x196310c30 <+404>: str    w9, [x19, #0xa0]
+    0x196310c34 <+408>: add    w9, w26, #0x5
+    0x196310c38 <+412>: strb   wzr, [x27]
+    0x196310c3c <+416>: ldr    x10, [x19]
+    0x196310c40 <+420>: ldr    w12, [x19, #0xd0]
+    0x196310c44 <+424>: ldur   w2, [x27, #0x1]
+    0x196310c48 <+428>: add    w13, w2, w9
+    0x196310c4c <+432>: cmp    w13, w11
+    0x196310c50 <+436>: str    w13, [x19, #0x18]
+    0x196310c54 <+440>: ccmp   x8, #0x0, #0x4, ls
+    0x196310c58 <+444>: b.ne   0x196311378               ; <+2268>
+    0x196310c5c <+448>: mov    w0, #-0x1                 ; =-1 
+    0x196310c60 <+452>: ldur   x8, [x29, #-0x60]
+    0x196310c64 <+456>: adrp   x9, 322252
+(lldb) dis -s 0x19630eb40 -c 8
+libcompression.dylib`msh_encode_buffer:
+    0x19630eb40 <+0>:  lsr    x8, x3, #31
+    0x19630eb44 <+4>:  cbz    x8, 0x19630eb50           ; <+16>
+    0x19630eb48 <+8>:  mov    w0, #0x0                  ; =0 
+    0x19630eb4c <+12>: ret    
+    0x19630eb50 <+16>: pacibsp 
+    0x19630eb54 <+20>: sub    sp, sp, #0x180
+    0x19630eb58 <+24>: stp    x28, x27, [sp, #0x120]
+    0x19630eb5c <+28>: stp    x26, x25, [sp, #0x130]
+(lldb) dis -s 0x19631053c -c 26
+libcompression.dylib`msh_encode_buffer:
+    0x19631053c <+6652>: ldr    w8, [sp, #0xc8]
+    0x196310540 <+6656>: sub    w9, w28, w8
+    0x196310544 <+6660>: mov    w8, w28
+    0x196310548 <+6664>: ldrh   w10, [x20, w28, uxtw]
+    0x19631054c <+6668>: ldrh   w11, [x20, w9, uxtw]
+    0x196310550 <+6672>: cmp    w10, w11
+    0x196310554 <+6676>: b.ne   0x196310610               ; <+6864>
+    0x196310558 <+6680>: sub    w10, w3, w28
+    0x19631055c <+6684>: mov    w21, #0x2                 ; =2 
+    0x196310560 <+6688>: add    w11, w21, #0x8
+    0x196310564 <+6692>: cmp    w11, w10
+    0x196310568 <+6696>: b.hi   0x196310480               ; <+6464>
+    0x19631056c <+6700>: add    x13, x20, w21, uxtw
+    0x196310570 <+6704>: mov    x21, x11
+    0x196310574 <+6708>: ldr    x12, [x13, x8]
+    0x196310578 <+6712>: ldr    x13, [x13, x9]
+    0x19631057c <+6716>: cmp    x12, x13
+    0x196310580 <+6720>: b.eq   0x196310560               ; <+6688>
+    0x196310584 <+6724>: eor    x9, x13, x12
+    0x196310588 <+6728>: rbit   x9, x9
+    0x19631058c <+6732>: clz    x9, x9
+    0x196310590 <+6736>: add    w9, w11, w9, lsr #3
+    0x196310594 <+6740>: sub    w21, w9, #0x8
+    0x196310598 <+6744>: cbz    w21, 0x196310610          ; <+6864>
+    0x19631059c <+6748>: mov    w26, #0x0                 ; =0 
+    0x1963105a0 <+6752>: cmp    w26, #0x0
+(lldb) kill
+Process 13058 exited with status = 9 (0x00000009) killed
+(lldb) quit

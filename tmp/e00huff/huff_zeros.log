@@ -1,0 +1,41 @@
+FILE outputs/zeros64k.e00 size=79
+  blk0 COMP @file0 D=16385 bitstream_off=16 footer_off=16 total=26
+    footer@file16: flags=0x0009 tok=1 len=5 lit=16385 dist=0
+      modes lit=REPEAT tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 01 40 00 00 10 00 10 00
+      lit REPEAT file[9] val=0x00 x16385
+      tok REPEAT file[10] val=0xc0 x1
+      len RAW file[11:16] (5B)
+      byteregion file[9:16] (7B) cursor_end=file16 overrun=False
+      bitstream EMPTY
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=16384 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file10 lenbytes=file11..
+  blk1 COMP @file26 D=32768 bitstream_off=16 footer_off=16 total=26
+    footer@file42: flags=0x0009 tok=1 len=5 lit=32768 dist=0
+      modes lit=REPEAT tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 00 80 00 00 10 00 10 00
+      lit REPEAT file[35] val=0x00 x32768
+      tok REPEAT file[36] val=0xc0 x1
+      len RAW file[37:42] (5B)
+      byteregion file[35:42] (7B) cursor_end=file42 overrun=False
+      bitstream EMPTY
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=32768 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file36 lenbytes=file37..
+  blk2 COMP @file52 D=16383 bitstream_off=16 footer_off=16 total=26
+    footer@file68: flags=0x0009 tok=1 len=5 lit=16383 dist=0
+      modes lit=REPEAT tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 ff 3f 00 00 10 00 10 00
+      lit REPEAT file[61] val=0x00 x16383
+      tok REPEAT file[62] val=0xc0 x1
+      len RAW file[63:68] (5B)
+      byteregion file[61:68] (7B) cursor_end=file68 overrun=False
+      bitstream EMPTY
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=16383 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file62 lenbytes=file63..
+  END at 78 (file size 79, trailing 0)

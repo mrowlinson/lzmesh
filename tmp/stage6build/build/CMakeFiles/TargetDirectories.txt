@@ -1,0 +1,8 @@
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage6build/build/CMakeFiles/lzmesh.dir
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage6build/build/CMakeFiles/lzmesh_cli.dir
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage6build/build/CMakeFiles/lzmesh_replay.dir
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage6build/build/CMakeFiles/lzmesh_oracle.dir
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage6build/build/CMakeFiles/audit.dir
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage6build/build/CMakeFiles/test.dir
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage6build/build/CMakeFiles/edit_cache.dir
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage6build/build/CMakeFiles/rebuild_cache.dir

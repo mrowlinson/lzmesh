@@ -1,0 +1,584 @@
+vec done
+== prior 4/4 (nvec e05 sizes pinned 33/33/59) ==
+PASS: ascii60e00 sim roundtrip (66 B enc)
+PASS: ascii60e00 sim==host enc bytes
+PASS: n001000 sim roundtrip (33 B enc)
+PASS: n001000 sim==host enc bytes
+PASS: n004096 sim roundtrip (33 B enc)
+PASS: n004096 sim==host enc bytes
+PASS: n032768 sim roundtrip (59 B enc)
+PASS: n032768 sim==host enc bytes
+== boundary spot (M14) + M21 ascii60-COMP ==
+PASS: ascii60e01 sim roundtrip (39 B enc)
+PASS: ascii60e01 sim==host enc bytes
+PASS: ascii60e05 sim roundtrip (39 B enc)
+PASS: ascii60e05 sim==host enc bytes
+PASS: ascii60e09 sim roundtrip (39 B enc)
+PASS: ascii60e09 sim==host enc bytes
+PASS: bare5 reject exit-10 zero-stdout
+PASS: e02 reject exit-10 zero-stdout
+PASS: empty e05 enc 0 + 1B
+== M16 periodic pins ==
+PASS: p2n35 sim roundtrip (25 B enc)
+PASS: p2n35 sim==host enc bytes
+PASS: p7n100 sim roundtrip (31 B enc)
+PASS: p7n100 sim==host enc bytes
+PASS: zeros100e05 sim roundtrip (23 B enc)
+PASS: zeros100e05 sim==host enc bytes
+== M24 E2a u22 slivers (M22 27/53 pins SUPERSEDED -> 41/42/43/44 + 67/68/69/70) ==
+PASS: z16393 sim roundtrip (27 B enc)
+PASS: z16393 sim==host enc bytes
+PASS: z16394 sim roundtrip (41 B enc)
+PASS: z16394 sim==host enc bytes
+PASS: z16395 sim roundtrip (42 B enc)
+PASS: z16395 sim==host enc bytes
+PASS: z16396 sim roundtrip (43 B enc)
+PASS: z16396 sim==host enc bytes
+PASS: z16397 sim roundtrip (44 B enc)
+PASS: z16397 sim==host enc bytes
+PASS: z16398 sim roundtrip (49 B enc)
+PASS: z16398 sim==host enc bytes
+PASS: z16399 sim roundtrip (49 B enc)
+PASS: z16399 sim==host enc bytes
+PASS: z22027 sim roundtrip (53 B enc)
+PASS: z22027 sim==host enc bytes
+PASS: z32768 sim roundtrip (53 B enc)
+PASS: z32768 sim==host enc bytes
+PASS: z49153 sim roundtrip (53 B enc)
+PASS: z49153 sim==host enc bytes
+PASS: z49154 sim roundtrip (53 B enc)
+PASS: z49154 sim==host enc bytes
+PASS: z49162 sim roundtrip (67 B enc)
+PASS: z49162 sim==host enc bytes
+PASS: z49163 sim roundtrip (68 B enc)
+PASS: z49163 sim==host enc bytes
+PASS: z49164 sim roundtrip (69 B enc)
+PASS: z49164 sim==host enc bytes
+PASS: z49165 sim roundtrip (70 B enc)
+PASS: z49165 sim==host enc bytes
+PASS: z49166 sim roundtrip (75 B enc)
+PASS: z49166 sim==host enc bytes
+PASS: z49167 sim roundtrip (75 B enc)
+PASS: z49167 sim==host enc bytes
+PASS: z62880 sim roundtrip (79 B enc)
+PASS: z62880 sim==host enc bytes
+PASS: z62881 sim roundtrip (79 B enc)
+PASS: z62881 sim==host enc bytes
+PASS: z62882 sim roundtrip (79 B enc)
+PASS: z62882 sim==host enc bytes
+PASS: z65535 sim roundtrip (79 B enc)
+PASS: z65535 sim==host enc bytes
+PASS: z22027blk1 hexpin fffd3f
+PASS: z62881blk1 hexpin fffd3f
+PASS: z62881blk2 hexpin fffd7f
+== M24 U10-CNT frozen (n>65535 RAW n+6) ==
+PASS: z65536 sim roundtrip (65542 B enc)
+PASS: z65536 sim==host enc bytes
+PASS: z70000 sim roundtrip (70006 B enc)
+PASS: z70000 sim==host enc bytes
+== run22 e05 base (ZA-unused source, 23B pin) ==
+PASS: run22e05 sim roundtrip (23 B enc)
+PASS: run22e05 sim==host enc bytes
+== M22 SHAPE-R k-run rep-chain (M27 E2c: r4x8 rlast8 -> RAW38) ==
+PASS: r24e00 sim roundtrip (30 B enc)
+PASS: r24e00 sim==host enc bytes
+PASS: r24e01 sim roundtrip (25 B enc)
+PASS: r24e01 sim==host enc bytes
+PASS: r24e05 sim roundtrip (25 B enc)
+PASS: r24e05 sim==host enc bytes
+PASS: r24e09 sim roundtrip (25 B enc)
+PASS: r24e09 sim==host enc bytes
+PASS: r24layout hexpin 0e000e00414207470240
+PASS: r30e05 sim roundtrip (27 B enc)
+PASS: r30e05 sim==host enc bytes
+PASS: r30e00 sim roundtrip (36 B enc)
+PASS: r30e00 sim==host enc bytes
+PASS: r1220e05 sim roundtrip (26 B enc)
+PASS: r1220e05 sim==host enc bytes
+PASS: r1220e00 sim roundtrip (38 B enc)
+PASS: r1220e00 sim==host enc bytes
+PASS: r4x8e01 sim roundtrip (38 B enc)
+PASS: r4x8e01 sim==host enc bytes
+PASS: r4x8e05 sim roundtrip (38 B enc)
+PASS: r4x8e05 sim==host enc bytes
+PASS: r4x8e09 sim roundtrip (38 B enc)
+PASS: r4x8e09 sim==host enc bytes
+PASS: r4x8e00 sim roundtrip (38 B enc)
+PASS: r4x8e00 sim==host enc bytes
+== M27 E2c witness r6x6 (rlast6 -> RAW42 all sels) ==
+PASS: r6x6e01 sim roundtrip (42 B enc)
+PASS: r6x6e01 sim==host enc bytes
+PASS: r6x6e05 sim roundtrip (42 B enc)
+PASS: r6x6e05 sim==host enc bytes
+PASS: r6x6e09 sim roundtrip (42 B enc)
+PASS: r6x6e09 sim==host enc bytes
+PASS: r6x6e00 sim roundtrip (42 B enc)
+PASS: r6x6e00 sim==host enc bytes
+== M29 E2b-TERM (u28 rework ACCEPTED: 9B-blocked trailing takes -> oracle-32B COMP) ==
+PASS: term39e01 sim roundtrip (32 B enc)
+PASS: term39e01 sim==host enc bytes
+PASS: term39e05 sim roundtrip (32 B enc)
+PASS: term39e05 sim==host enc bytes
+PASS: term39e09 sim roundtrip (32 B enc)
+PASS: term39e09 sim==host enc bytes
+PASS: term39e00 sim roundtrip (45 B enc)
+PASS: term39e00 sim==host enc bytes
+PASS: term39bofo hexpin 012700000015001500
+PASS: term39termlen hexpin 07c01604
+PASS: term19e05 sim roundtrip (25 B enc)
+PASS: term19e05 sim==host enc bytes
+PASS: term27e05 sim roundtrip (33 B enc)
+PASS: term27e05 sim==host enc bytes
+PASS: term107e01 sim roundtrip (32 B enc)
+PASS: term107e01 sim==host enc bytes
+PASS: term107e05 sim roundtrip (32 B enc)
+PASS: term107e05 sim==host enc bytes
+PASS: term107e09 sim roundtrip (32 B enc)
+PASS: term107e09 sim==host enc bytes
+PASS: term307e01 sim roundtrip (36 B enc)
+PASS: term307e01 sim==host enc bytes
+PASS: term307e05 sim roundtrip (36 B enc)
+PASS: term307e05 sim==host enc bytes
+PASS: term307e09 sim roundtrip (36 B enc)
+PASS: term307e09 sim==host enc bytes
+PASS: term39 determinism sim 2x identical
+PASS: term_o32 sim-dec exact
+PASS: term_o32 agree exact
+== M29 E2b-TERM ABC family (T5 B: 32x41+3x42+4x43 -> 32B COMP) ==
+PASS: termABC39e01 sim roundtrip (32 B enc)
+PASS: termABC39e01 sim==host enc bytes
+PASS: termABC39e05 sim roundtrip (32 B enc)
+PASS: termABC39e05 sim==host enc bytes
+PASS: termABC39e09 sim roundtrip (32 B enc)
+PASS: termABC39e09 sim==host enc bytes
+PASS: termABC39e00 sim roundtrip (45 B enc)
+PASS: termABC39e00 sim==host enc bytes
+PASS: termABClayout hexpin 414242424343434307c01604
+PASS: termABC39 determinism sim 2x identical
+== M30 SHAPE-R12CD COMP-exact (u27; full-hex == oracle bytes per M30 T5) ==
+PASS: cdA1e01 sim roundtrip (27 B enc)
+PASS: cdA1e01 sim==host enc bytes
+PASS: cdA1e05 sim roundtrip (27 B enc)
+PASS: cdA1e05 sim==host enc bytes
+PASS: cdA1e09 sim roundtrip (27 B enc)
+PASS: cdA1e09 sim==host enc bytes
+PASS: cdA1e00 sim roundtrip (39 B enc)
+PASS: cdA1e00 sim==host enc bytes
+PASS: cdA1exact hexpin 01210000001000100058595a41c7001408000100020004000000ff
+PASS: cdBe01 sim roundtrip (30 B enc)
+PASS: cdBe01 sim==host enc bytes
+PASS: cdBe05 sim roundtrip (30 B enc)
+PASS: cdBe05 sim==host enc bytes
+PASS: cdBe09 sim roundtrip (30 B enc)
+PASS: cdBe09 sim==host enc bytes
+PASS: cdBe00 sim roundtrip (41 B enc)
+PASS: cdBe00 sim==host enc bytes
+PASS: cdBexact hexpin 0123000000130013004158595a4207c70a010200000200030005000000ff
+PASS: cdCe01 sim roundtrip (31 B enc)
+PASS: cdCe01 sim==host enc bytes
+PASS: cdCe05 sim roundtrip (31 B enc)
+PASS: cdCe05 sim==host enc bytes
+PASS: cdCe09 sim roundtrip (31 B enc)
+PASS: cdCe09 sim==host enc bytes
+PASS: cdCe00 sim roundtrip (42 B enc)
+PASS: cdCe00 sim==host enc bytes
+PASS: cdCexact hexpin 0124000000140014005841595a574247c70a010200000200030006000000ff
+PASS: cdLRe01 sim roundtrip (30 B enc)
+PASS: cdLRe01 sim==host enc bytes
+PASS: cdLRe05 sim roundtrip (30 B enc)
+PASS: cdLRe05 sim==host enc bytes
+PASS: cdLRe09 sim roundtrip (30 B enc)
+PASS: cdLRe09 sim==host enc bytes
+PASS: cdLRe00 sim roundtrip (39 B enc)
+PASS: cdLRe00 sim==host enc bytes
+PASS: cdLRexact hexpin 01210000001300130058595a414243c747470040000300040006000000ff
+PASS: cdEe01 sim roundtrip (34 B enc)
+PASS: cdEe01 sim==host enc bytes
+PASS: cdEe05 sim roundtrip (34 B enc)
+PASS: cdEe05 sim==host enc bytes
+PASS: cdEe09 sim roundtrip (34 B enc)
+PASS: cdEe09 sim==host enc bytes
+PASS: cdEe00 sim roundtrip (321 B enc)
+PASS: cdEe00 sim==host enc bytes
+PASS: cdEexact hexpin 013b010000170017004158595a4207c7ff22010000010200000200070005000000ff
+PASS: cdG3e01 sim roundtrip (30 B enc)
+PASS: cdG3e01 sim==host enc bytes
+PASS: cdG3e05 sim roundtrip (30 B enc)
+PASS: cdG3e05 sim==host enc bytes
+PASS: cdG3e09 sim roundtrip (30 B enc)
+PASS: cdG3e09 sim==host enc bytes
+PASS: cdG3e00 sim roundtrip (37 B enc)
+PASS: cdG3e00 sim==host enc bytes
+PASS: cdG3exact hexpin 011f00000013001300415859594207c704010400000200030005000000ff
+PASS: cdA1 determinism sim 2x identical
+PASS: cdE determinism sim 2x identical
+PASS: cdG3 determinism sim 2x identical
+== M30 SHAPE-R12CD vetoes + m26-veto-hold guards (RAW n+6 x e01/e05/e09) ==
+PASS: cdvTIERe01 sim roundtrip (21 B enc)
+PASS: cdvTIERe01 sim==host enc bytes
+PASS: cdvTIERe05 sim roundtrip (21 B enc)
+PASS: cdvTIERe05 sim==host enc bytes
+PASS: cdvTIERe09 sim roundtrip (21 B enc)
+PASS: cdvTIERe09 sim==host enc bytes
+PASS: cdvHUFe01 sim roundtrip (48 B enc)
+PASS: cdvHUFe01 sim==host enc bytes
+PASS: cdvHUFe05 sim roundtrip (48 B enc)
+PASS: cdvHUFe05 sim==host enc bytes
+PASS: cdvHUFe09 sim roundtrip (48 B enc)
+PASS: cdvHUFe09 sim==host enc bytes
+PASS: cdvREM8e01 sim roundtrip (37 B enc)
+PASS: cdvREM8e01 sim==host enc bytes
+PASS: cdvREM8e05 sim roundtrip (37 B enc)
+PASS: cdvREM8e05 sim==host enc bytes
+PASS: cdvREM8e09 sim roundtrip (37 B enc)
+PASS: cdvREM8e09 sim==host enc bytes
+PASS: cdvREM9e01 sim roundtrip (38 B enc)
+PASS: cdvREM9e01 sim==host enc bytes
+PASS: cdvREM9e05 sim roundtrip (38 B enc)
+PASS: cdvREM9e05 sim==host enc bytes
+PASS: cdvREM9e09 sim roundtrip (38 B enc)
+PASS: cdvREM9e09 sim==host enc bytes
+PASS: cdvTRe01 sim roundtrip (21 B enc)
+PASS: cdvTRe01 sim==host enc bytes
+PASS: cdvTRe05 sim roundtrip (21 B enc)
+PASS: cdvTRe05 sim==host enc bytes
+PASS: cdvTRe09 sim roundtrip (21 B enc)
+PASS: cdvTRe09 sim==host enc bytes
+PASS: cdvTR2e01 sim roundtrip (41 B enc)
+PASS: cdvTR2e01 sim==host enc bytes
+PASS: cdvTR2e05 sim roundtrip (41 B enc)
+PASS: cdvTR2e05 sim==host enc bytes
+PASS: cdvTR2e09 sim roundtrip (41 B enc)
+PASS: cdvTR2e09 sim==host enc bytes
+PASS: cdvG3111e01 sim roundtrip (33 B enc)
+PASS: cdvG3111e01 sim==host enc bytes
+PASS: cdvG3111e05 sim roundtrip (33 B enc)
+PASS: cdvG3111e05 sim==host enc bytes
+PASS: cdvG3111e09 sim roundtrip (33 B enc)
+PASS: cdvG3111e09 sim==host enc bytes
+PASS: cdvL3111e01 sim roundtrip (33 B enc)
+PASS: cdvL3111e01 sim==host enc bytes
+PASS: cdvL3111e05 sim roundtrip (33 B enc)
+PASS: cdvL3111e05 sim==host enc bytes
+PASS: cdvL3111e09 sim roundtrip (33 B enc)
+PASS: cdvL3111e09 sim==host enc bytes
+PASS: cdvL312e01 sim roundtrip (33 B enc)
+PASS: cdvL312e01 sim==host enc bytes
+PASS: cdvL312e05 sim roundtrip (33 B enc)
+PASS: cdvL312e05 sim==host enc bytes
+PASS: cdvL312e09 sim roundtrip (33 B enc)
+PASS: cdvL312e09 sim==host enc bytes
+PASS: cdvREM9 determinism sim 2x identical
+== M25 SHAPE-R12 (M27 u24 TOKREPEAT: lead1-family 26/28/27/29 -> 25/26/26/26) ==
+PASS: r12ae01 sim roundtrip (25 B enc)
+PASS: r12ae01 sim==host enc bytes
+PASS: r12ae05 sim roundtrip (25 B enc)
+PASS: r12ae05 sim==host enc bytes
+PASS: r12ae09 sim roundtrip (25 B enc)
+PASS: r12ae09 sim==host enc bytes
+PASS: r12ae00 sim roundtrip (31 B enc)
+PASS: r12ae00 sim==host enc bytes
+PASS: r12be01 sim roundtrip (26 B enc)
+PASS: r12be01 sim==host enc bytes
+PASS: r12be05 sim roundtrip (26 B enc)
+PASS: r12be05 sim==host enc bytes
+PASS: r12be09 sim roundtrip (26 B enc)
+PASS: r12be09 sim==host enc bytes
+PASS: r12be00 sim roundtrip (37 B enc)
+PASS: r12be00 sim==host enc bytes
+PASS: r12ce01 sim roundtrip (26 B enc)
+PASS: r12ce01 sim==host enc bytes
+PASS: r12ce05 sim roundtrip (26 B enc)
+PASS: r12ce05 sim==host enc bytes
+PASS: r12ce09 sim roundtrip (26 B enc)
+PASS: r12ce09 sim==host enc bytes
+PASS: r12ce00 sim roundtrip (39 B enc)
+PASS: r12ce00 sim==host enc bytes
+PASS: r12de01 sim roundtrip (26 B enc)
+PASS: r12de01 sim==host enc bytes
+PASS: r12de05 sim roundtrip (26 B enc)
+PASS: r12de05 sim==host enc bytes
+PASS: r12de09 sim roundtrip (26 B enc)
+PASS: r12de09 sim==host enc bytes
+PASS: r12de00 sim roundtrip (39 B enc)
+PASS: r12de00 sim==host enc bytes
+PASS: r12ee01 sim roundtrip (27 B enc)
+PASS: r12ee01 sim==host enc bytes
+PASS: r12ee05 sim roundtrip (27 B enc)
+PASS: r12ee05 sim==host enc bytes
+PASS: r12ee09 sim roundtrip (27 B enc)
+PASS: r12ee09 sim==host enc bytes
+PASS: r12ee00 sim roundtrip (32 B enc)
+PASS: r12ee00 sim==host enc bytes
+PASS: r12fe01 sim roundtrip (26 B enc)
+PASS: r12fe01 sim==host enc bytes
+PASS: r12fe05 sim roundtrip (26 B enc)
+PASS: r12fe05 sim==host enc bytes
+PASS: r12fe09 sim roundtrip (26 B enc)
+PASS: r12fe09 sim==host enc bytes
+PASS: r12fe00 sim roundtrip (31 B enc)
+PASS: r12fe00 sim==host enc bytes
+PASS: r12ge01 sim roundtrip (31 B enc)
+PASS: r12ge01 sim==host enc bytes
+PASS: r12ge05 sim roundtrip (31 B enc)
+PASS: r12ge05 sim==host enc bytes
+PASS: r12ge09 sim roundtrip (31 B enc)
+PASS: r12ge09 sim==host enc bytes
+PASS: r12ge00 sim roundtrip (45 B enc)
+PASS: r12ge00 sim==host enc bytes
+PASS: r12 lit2 determinism sim 2x identical
+PASS: r12amodes hexpin 43470248
+== M26 SHAPE-R12B interior-G2 / adjacent-lead-shorts (u23; e00 stays RAW n+6) ==
+PASS: r12Bae01 sim roundtrip (27 B enc)
+PASS: r12Bae01 sim==host enc bytes
+PASS: r12Bae05 sim roundtrip (27 B enc)
+PASS: r12Bae05 sim==host enc bytes
+PASS: r12Bae09 sim roundtrip (27 B enc)
+PASS: r12Bae09 sim==host enc bytes
+PASS: r12Bae00 sim roundtrip (32 B enc)
+PASS: r12Bae00 sim==host enc bytes
+PASS: r12Bbe01 sim roundtrip (29 B enc)
+PASS: r12Bbe01 sim==host enc bytes
+PASS: r12Bbe05 sim roundtrip (29 B enc)
+PASS: r12Bbe05 sim==host enc bytes
+PASS: r12Bbe09 sim roundtrip (29 B enc)
+PASS: r12Bbe09 sim==host enc bytes
+PASS: r12Bbe00 sim roundtrip (35 B enc)
+PASS: r12Bbe00 sim==host enc bytes
+PASS: r12Bce01 sim roundtrip (29 B enc)
+PASS: r12Bce01 sim==host enc bytes
+PASS: r12Bce05 sim roundtrip (29 B enc)
+PASS: r12Bce05 sim==host enc bytes
+PASS: r12Bce09 sim roundtrip (29 B enc)
+PASS: r12Bce09 sim==host enc bytes
+PASS: r12Bce00 sim roundtrip (40 B enc)
+PASS: r12Bce00 sim==host enc bytes
+PASS: r12Bde01 sim roundtrip (29 B enc)
+PASS: r12Bde01 sim==host enc bytes
+PASS: r12Bde05 sim roundtrip (29 B enc)
+PASS: r12Bde05 sim==host enc bytes
+PASS: r12Bde09 sim roundtrip (29 B enc)
+PASS: r12Bde09 sim==host enc bytes
+PASS: r12Bde00 sim roundtrip (38 B enc)
+PASS: r12Bde00 sim==host enc bytes
+PASS: r12Bee01 sim roundtrip (31 B enc)
+PASS: r12Bee01 sim==host enc bytes
+PASS: r12Bee05 sim roundtrip (31 B enc)
+PASS: r12Bee05 sim==host enc bytes
+PASS: r12Bee09 sim roundtrip (31 B enc)
+PASS: r12Bee09 sim==host enc bytes
+PASS: r12Bee00 sim roundtrip (40 B enc)
+PASS: r12Bee00 sim==host enc bytes
+PASS: r12Bfe01 sim roundtrip (35 B enc)
+PASS: r12Bfe01 sim==host enc bytes
+PASS: r12Bfe05 sim roundtrip (35 B enc)
+PASS: r12Bfe05 sim==host enc bytes
+PASS: r12Bfe09 sim roundtrip (35 B enc)
+PASS: r12Bfe09 sim==host enc bytes
+PASS: r12Bfe00 sim roundtrip (46 B enc)
+PASS: r12Bfe00 sim==host enc bytes
+PASS: r12Bge01 sim roundtrip (28 B enc)
+PASS: r12Bge01 sim==host enc bytes
+PASS: r12Bge05 sim roundtrip (28 B enc)
+PASS: r12Bge05 sim==host enc bytes
+PASS: r12Bge09 sim roundtrip (28 B enc)
+PASS: r12Bge09 sim==host enc bytes
+PASS: r12Bge00 sim roundtrip (35 B enc)
+PASS: r12Bge00 sim==host enc bytes
+PASS: r12b lit3 determinism sim 2x identical
+== M21 SHAPE-P-SUF e05 sweep p9..32 n100 (exact p+29 pins) ==
+PASS: sufp09n100e05 sim roundtrip (38 B enc)
+PASS: sufp09n100e05 sim==host enc bytes
+PASS: sufp10n100e05 sim roundtrip (39 B enc)
+PASS: sufp10n100e05 sim==host enc bytes
+PASS: sufp11n100e05 sim roundtrip (40 B enc)
+PASS: sufp11n100e05 sim==host enc bytes
+PASS: sufp12n100e05 sim roundtrip (41 B enc)
+PASS: sufp12n100e05 sim==host enc bytes
+PASS: sufp13n100e05 sim roundtrip (42 B enc)
+PASS: sufp13n100e05 sim==host enc bytes
+PASS: sufp14n100e05 sim roundtrip (43 B enc)
+PASS: sufp14n100e05 sim==host enc bytes
+PASS: sufp15n100e05 sim roundtrip (44 B enc)
+PASS: sufp15n100e05 sim==host enc bytes
+PASS: sufp16n100e05 sim roundtrip (45 B enc)
+PASS: sufp16n100e05 sim==host enc bytes
+PASS: sufp17n100e05 sim roundtrip (46 B enc)
+PASS: sufp17n100e05 sim==host enc bytes
+PASS: sufp18n100e05 sim roundtrip (47 B enc)
+PASS: sufp18n100e05 sim==host enc bytes
+PASS: sufp19n100e05 sim roundtrip (48 B enc)
+PASS: sufp19n100e05 sim==host enc bytes
+PASS: sufp20n100e05 sim roundtrip (49 B enc)
+PASS: sufp20n100e05 sim==host enc bytes
+PASS: sufp21n100e05 sim roundtrip (50 B enc)
+PASS: sufp21n100e05 sim==host enc bytes
+PASS: sufp22n100e05 sim roundtrip (51 B enc)
+PASS: sufp22n100e05 sim==host enc bytes
+PASS: sufp23n100e05 sim roundtrip (52 B enc)
+PASS: sufp23n100e05 sim==host enc bytes
+PASS: sufp24n100e05 sim roundtrip (53 B enc)
+PASS: sufp24n100e05 sim==host enc bytes
+PASS: sufp25n100e05 sim roundtrip (54 B enc)
+PASS: sufp25n100e05 sim==host enc bytes
+PASS: sufp26n100e05 sim roundtrip (55 B enc)
+PASS: sufp26n100e05 sim==host enc bytes
+PASS: sufp27n100e05 sim roundtrip (56 B enc)
+PASS: sufp27n100e05 sim==host enc bytes
+PASS: sufp28n100e05 sim roundtrip (57 B enc)
+PASS: sufp28n100e05 sim==host enc bytes
+PASS: sufp29n100e05 sim roundtrip (58 B enc)
+PASS: sufp29n100e05 sim==host enc bytes
+PASS: sufp30n100e05 sim roundtrip (59 B enc)
+PASS: sufp30n100e05 sim==host enc bytes
+PASS: sufp31n100e05 sim roundtrip (60 B enc)
+PASS: sufp31n100e05 sim==host enc bytes
+PASS: sufp32n100e05 sim roundtrip (61 B enc)
+PASS: sufp32n100e05 sim==host enc bytes
+== M21 SUF e01/e09 spot ==
+PASS: sufp09n100e01 sim roundtrip (38 B enc)
+PASS: sufp09n100e01 sim==host enc bytes
+PASS: sufp16n100e01 sim roundtrip (45 B enc)
+PASS: sufp16n100e01 sim==host enc bytes
+PASS: sufp24n100e01 sim roundtrip (53 B enc)
+PASS: sufp24n100e01 sim==host enc bytes
+PASS: sufp31n100e01 sim roundtrip (60 B enc)
+PASS: sufp31n100e01 sim==host enc bytes
+PASS: sufp32n100e01 sim roundtrip (61 B enc)
+PASS: sufp32n100e01 sim==host enc bytes
+PASS: sufp09n100e09 sim roundtrip (38 B enc)
+PASS: sufp09n100e09 sim==host enc bytes
+PASS: sufp16n100e09 sim roundtrip (45 B enc)
+PASS: sufp16n100e09 sim==host enc bytes
+PASS: sufp24n100e09 sim roundtrip (53 B enc)
+PASS: sufp24n100e09 sim==host enc bytes
+PASS: sufp32n100e09 sim roundtrip (61 B enc)
+PASS: sufp32n100e09 sim==host enc bytes
+== M21 SUF boundaries + e00-RAW pins ==
+PASS: sufp09n35e05 sim roundtrip (41 B enc)
+PASS: sufp09n35e05 sim==host enc bytes
+PASS: sufp09n36e05 sim roundtrip (37 B enc)
+PASS: sufp09n36e05 sim==host enc bytes
+PASS: sufp32n58e05 sim roundtrip (64 B enc)
+PASS: sufp32n58e05 sim==host enc bytes
+PASS: sufp32n59e05 sim roundtrip (65 B enc)
+PASS: sufp32n59e05 sim==host enc bytes
+PASS: sufp09n100e00 sim roundtrip (106 B enc)
+PASS: sufp09n100e00 sim==host enc bytes
+PASS: sufp32n100e00 sim roundtrip (106 B enc)
+PASS: sufp32n100e00 sim==host enc bytes
+== e00 unit vectors (all 10, sizes pinned) ==
+PASS: v_n000000_e00 sim roundtrip (7 B enc)
+PASS: v_n000000_e00 sim==host enc bytes
+PASS: v_n000001_e00 sim roundtrip (13 B enc)
+PASS: v_n000001_e00 sim==host enc bytes
+PASS: v_n000008_e00 sim roundtrip (20 B enc)
+PASS: v_n000008_e00 sim==host enc bytes
+PASS: v_n000021_e00 sim roundtrip (33 B enc)
+PASS: v_n000021_e00 sim==host enc bytes
+PASS: v_n000022_e00 sim roundtrip (29 B enc)
+PASS: v_n000022_e00 sim==host enc bytes
+PASS: v_n000032_e00 sim roundtrip (29 B enc)
+PASS: v_n000032_e00 sim==host enc bytes
+PASS: v_n000100_e00 sim roundtrip (29 B enc)
+PASS: v_n000100_e00 sim==host enc bytes
+PASS: v_n001000_e00 sim roundtrip (33 B enc)
+PASS: v_n001000_e00 sim==host enc bytes
+PASS: v_n004096_e00 sim roundtrip (33 B enc)
+PASS: v_n004096_e00 sim==host enc bytes
+PASS: v_n032768_e00 sim roundtrip (59 B enc)
+PASS: v_n032768_e00 sim==host enc bytes
+== e00 L0 zeros sweep (sizes pinned) ==
+PASS: z21e00 sim roundtrip (27 B enc)
+PASS: z21e00 sim==host enc bytes
+PASS: z22e00 sim roundtrip (23 B enc)
+PASS: z22e00 sim==host enc bytes
+PASS: z100e00 sim roundtrip (23 B enc)
+PASS: z100e00 sim==host enc bytes
+PASS: z258e00 sim roundtrip (23 B enc)
+PASS: z258e00 sim==host enc bytes
+PASS: z259e00 sim roundtrip (27 B enc)
+PASS: z259e00 sim==host enc bytes
+PASS: z300e00 sim roundtrip (27 B enc)
+PASS: z300e00 sim==host enc bytes
+PASS: z4096e00 sim roundtrip (27 B enc)
+PASS: z4096e00 sim==host enc bytes
+PASS: z8192e00 sim roundtrip (27 B enc)
+PASS: z8192e00 sim==host enc bytes
+PASS: z16384e00 sim roundtrip (27 B enc)
+PASS: z16384e00 sim==host enc bytes
+== M16 ZA vectors (V1/V2 + fo==bo flats + refuses, sim-exact) ==
+PASS: za_v1 sim-dec exact
+PASS: za_v1 agree exact
+PASS: za_v2 sim-dec exact
+PASS: za_v2 agree exact
+PASS: za_v1flat sim-dec exact
+PASS: za_v1flat agree exact
+PASS: za_v2flat sim-dec exact
+PASS: za_v2flat agree exact
+PASS: za_sb8 sim-dec refuse rc=10
+PASS: za_sb8 agree refuse
+== mutant agreement (trunc + flip, no-env; z62881 src still 79B) ==
+mut done: 51
+PASS: m_p9n36e05_fl00 agree rc=10
+PASS: m_p9n36e05_fl18 agree rc=10
+PASS: m_p9n36e05_fl36 agree rc=10
+PASS: m_p9n36e05_tr00 agree rc=10
+PASS: m_p9n36e05_tr01 agree rc=10
+PASS: m_p9n36e05_tr02 agree rc=10
+PASS: m_p9n36e05_tr03 agree rc=10
+PASS: m_p9n36e05_tr04 agree rc=10
+PASS: m_p9n36e05_tr05 agree rc=10
+PASS: m_p9n36e05_tr08 agree rc=10
+PASS: m_p9n36e05_tr12 agree rc=10
+PASS: m_p9n36e05_tr16 agree rc=10
+PASS: m_p9n36e05_tr20 agree rc=10
+PASS: m_p9n36e05_tr24 agree rc=10
+PASS: m_p9n36e05_tr28 agree rc=10
+PASS: m_p9n36e05_tr32 agree rc=10
+PASS: m_p9n36e05_tr35 agree rc=10
+PASS: m_p9n36e05_tr36 agree rc=10
+PASS: m_z62881e00_fl00 agree rc=10
+PASS: m_z62881e00_fl39 agree rc=10
+PASS: m_z62881e00_fl78 agree rc=0
+PASS: m_z62881e00_tr00 agree rc=10
+PASS: m_z62881e00_tr01 agree rc=10
+PASS: m_z62881e00_tr02 agree rc=10
+PASS: m_z62881e00_tr03 agree rc=10
+PASS: m_z62881e00_tr04 agree rc=10
+PASS: m_z62881e00_tr05 agree rc=10
+PASS: m_z62881e00_tr08 agree rc=10
+PASS: m_z62881e00_tr12 agree rc=10
+PASS: m_z62881e00_tr16 agree rc=10
+PASS: m_z62881e00_tr20 agree rc=10
+PASS: m_z62881e00_tr24 agree rc=10
+PASS: m_z62881e00_tr28 agree rc=0
+PASS: m_z62881e00_tr32 agree rc=0
+PASS: m_z62881e00_tr77 agree rc=0
+PASS: m_z62881e00_tr78 agree rc=0
+PASS: m_p2n35e05_fl00 agree rc=10
+PASS: m_p2n35e05_fl12 agree rc=10
+PASS: m_p2n35e05_fl24 agree rc=10
+PASS: m_p2n35e05_tr00 agree rc=10
+PASS: m_p2n35e05_tr01 agree rc=10
+PASS: m_p2n35e05_tr02 agree rc=10
+PASS: m_p2n35e05_tr03 agree rc=10
+PASS: m_p2n35e05_tr04 agree rc=10
+PASS: m_p2n35e05_tr05 agree rc=10
+PASS: m_p2n35e05_tr08 agree rc=10
+PASS: m_p2n35e05_tr12 agree rc=10
+PASS: m_p2n35e05_tr16 agree rc=10
+PASS: m_p2n35e05_tr20 agree rc=10
+PASS: m_p2n35e05_tr23 agree rc=10
+PASS: m_p2n35e05_tr24 agree rc=10
+== ZA unused-nonempty (run22 base + lanes, 28B) ==
+PASS: za_unused sim-dec exact
+PASS: za_unused agree exact
+PASS: za_unused_ib0 sim-dec refuse rc=10
+PASS: za_unused_ib0 agree refuse
+== M20 CLI-cap on sim (SIMCTL_CHILD_) ==
+PASS: cap_ascii60_10 agree rc=0 cap=10
+PASS: cap_p9n36_5 agree rc=0 cap=5
+PASS: cap_mut_tr04_100 agree rc=10 cap=100
+PASS: cap_mut_tr00_64 agree rc=10 cap=64
+== TOTAL 558 pass / 0 fail ==

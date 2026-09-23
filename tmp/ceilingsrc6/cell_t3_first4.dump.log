@@ -1,0 +1,18 @@
+dlopen OK enc=0x1963549d8 dec=0x1963095a4 enc_scratch=1388428 dec_scratch=65536 alg=0xe05 n=107835
+n=107835 enc=81713 dec=107835 match=1
+b0 COMP pos=0 ds=16008 bo=140 fo=12147 blen=12157 flags=0x0412 tc=90 lc=131 litc=15746 dc=84 sum=16387 tot=19056 modes=2/2/0/2
+  byte_region [9..140) cur_end=140 OK
+  toks HUFFMAN count=90 (no dump)
+  lens mode=RAW count=131 bytes: ff 2f 0c 00 00 8c 5b b6 40 ff 33 02 00 00 94 6c 44 64 12 3d ae 91 85 9b ff 09 04 00 00 79 5b 00 ...
+  lens_raw: [ff+3119] [140] [91] [182] [64] [ff+563] [148] [108] [68] [100] [18] [61] [174] [145] [133] [155] [ff+1033] [121] [91] [0] [117] [57] [2] [76] [69] [226] [57] [87] [63] [49] [79] [171] [94] [64] [78] [101] [70] [45] [10] [42] [26] [88] [13] [ff+524] [ff+955] [16] [85] [50] [103] [118] [45] [68] [202] [180] [33] [79] [96] [93] [83] [14] [84] [49] [70] [43] [ff+731] [ff+299] [ff+325] [ff+632] [ff+357] [ff+441] [82] [14] [45] [115] [12] [236] [117] [81] [190] [197] [13] [66] [16] [2] [151] [126] [44]
+b1 COMP pos=12157 ds=31575 bo=9 fo=23937 blen=23947 flags=0x0492 tc=287 lc=362 litc=30711 dc=282 sum=32770 tot=35408 modes=2/2/2/2
+  byte_region [12166..12166) cur_end=12166 OK
+  toks HUFFMAN count=287 (no dump)
+  lens HUFFMAN count=362
+b2 COMP pos=36104 ds=60243 bo=9 fo=45584 blen=45594 flags=0x0492 tc=547 lc=684 litc=58599 dc=524 sum=62450 tot=65136 modes=2/2/2/2
+  byte_region [36113..36113) cur_end=36113 OK
+  toks HUFFMAN count=547 (no dump)
+  lens HUFFMAN count=684
+b3 RAW pos=81698 ds=9 len=14
+END pos=81712 OK
+dssum=107835 OK nblocks=4

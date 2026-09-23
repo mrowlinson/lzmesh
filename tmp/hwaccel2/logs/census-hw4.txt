@@ -1,0 +1,62 @@
+=== libcomp-265-sim: 92783 insn lines, 7 codec syms ===
+FULL-TEXT: SVE_p_regs=0 SVE_z_regs=0 SVE_sme_mnem=120 SVE_bare_mnem=0 CRYPTO=0 PAC=0 BTI=0 SYSREG=0 TRAP=8 EVENT=0 BARRIER=0 CACHE=0 UNKNOWN=118 NEON_ldst=22 HINT=11
+-- _pal_decode_scratch_size [0x1ac48..0x1ac50) n=2
+   clean: no HW patterns
+-- _pal_decode_buffer [0x1ac50..0x1ba50) n=896
+   SVE_sme_mnem x2:
+     0x1ac74 1ac74:	08 21 40 f9	ldr	x8, [x8, #0x40] ; literal pool symbol address: ___stack_chk_guard
+     0x1b9fc 1b9fc:	29 21 40 f9	ldr	x9, [x9, #0x40] ; literal pool symbol address: ___stack_chk_guard
+-- _PalDecoderFetchStream [0x1ba50..0x1bb30) n=56
+   clean: no HW patterns
+-- _pal_encode_scratch_size [0x1bb30..0x1bb68) n=14
+   clean: no HW patterns
+-- _pal_encode_buffer [0x1bb68..0x1da44) n=1975
+   clean: no HW patterns
+-- _PalEncoderFlush [0x1da44..0x1e2cc) n=546
+   SVE_sme_mnem x2:
+     0x1da70 1da70:	08 21 40 f9	ldr	x8, [x8, #0x40] ; literal pool symbol address: ___stack_chk_guard
+     0x1db88 1db88:	29 21 40 f9	ldr	x9, [x9, #0x40] ; literal pool symbol address: ___stack_chk_guard
+-- _PalEncoderAppendStream [0x1e2cc..0x1e384) n=46
+   clean: no HW patterns
+
+=== libcomp-270-host: 103671 insn lines, 7 codec syms ===
+FULL-TEXT: SVE_p_regs=6 SVE_z_regs=6 SVE_sme_mnem=1 SVE_bare_mnem=0 CRYPTO=0 PAC=902 BTI=11 SYSREG=0 TRAP=115 EVENT=0 BARRIER=0 CACHE=0 UNKNOWN=413 NEON_ldst=68 HINT=0
+-- _msh_decode_scratch_size[22m [0x19630dbd8..0x19630dbe0) n=2
+   clean: no HW patterns
+-- _msh_decode_buffer[22m [0x19630dbe0..0x19630ea28) n=914
+   PAC x2:
+     0x19630dbe0 0x19630dbe0 <+0>:     pacibsp
+     0x19630ea00 0x19630ea00 <+3616>:  retab
+-- _MshDecoderFetchStream[22m [0x19630ea28..0x19630eb0c) n=57
+   PAC x2:
+     0x19630ea28 0x19630ea28 <+0>:     pacibsp
+     0x19630eae8 0x19630eae8 <+192>:   retab
+-- _msh_encode_scratch_size[22m [0x19630eb0c..0x19630eb40) n=13
+   clean: no HW patterns
+-- _msh_encode_buffer[22m [0x19630eb40..0x196310a9c) n=2007
+   PAC x2:
+     0x19630eb50 0x19630eb50 <+16>:    pacibsp
+     0x196310a84 0x196310a84 <+8004>:  autibsp
+-- _MshEncoderFlush[22m [0x196310a9c..0x196311440) n=617
+   PAC x2:
+     0x196310a9c 0x196310a9c <+0>:     pacibsp
+     0x196310c94 0x196310c94 <+504>:   retab
+   NEON_ldst x16:
+     0x196310d98 0x196310d98 <+764>:   st1.s  { v3 }[2], [x16]
+     0x196310d9c 0x196310d9c <+768>:   st1.s  { v3 }[3], [x7]
+     0x196310dc8 0x196310dc8 <+812>:   st1.s  { v3 }[2], [x16]
+     0x196310dcc 0x196310dcc <+816>:   st1.s  { v3 }[3], [x0]
+     0x19631110c 0x19631110c <+1648>:  ld1.s  { v0 }[1], [x11]
+     0x196311110 0x196311110 <+1652>:  ld1.s  { v0 }[2], [x12]
+     0x196311114 0x196311114 <+1656>:  ld1.s  { v0 }[3], [x13]
+     0x196311124 0x196311124 <+1672>:  ld1.s  { v1 }[1], [x11]
+     0x196311128 0x196311128 <+1676>:  ld1.s  { v1 }[2], [x12]
+     0x19631112c 0x19631112c <+1680>:  ld1.s  { v1 }[3], [x13]
+     0x19631113c 0x19631113c <+1696>:  ld1.s  { v2 }[1], [x11]
+     0x196311144 0x196311144 <+1704>:  ld1.s  { v2 }[2], [x12]
+     ... +4 more
+-- _MshEncoderAppendStream[22m [0x196311440..0x196311500) n=48
+   PAC x2:
+     0x196311444 0x196311444 <+4>:     pacibsp
+     0x1963114f8 0x1963114f8 <+184>:   autibsp
+

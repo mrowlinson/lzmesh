@@ -1,0 +1,20 @@
+FUZZDEC crash log (decode differential fuzz, frozen DUT f1169ae2)
+===============================================================
+Real crashes (signal / nonzero-non10 exit / timeout), 8 verdict shards: 0
+Timeouts: 0. NONDET: 0.
+
+Artifact incident (NOT a port crash):
+- First shard00 run (live DUT path, later quarantined to shard00.mixed/)
+  recorded 62 CRASH rows, all detail:
+    spawn-fail: [Errno 2] No such file or directory: '.../portrepo/port_cli'
+  clustered on 2 adjacent pool rows (s01-n255-random e09, s01-n256-textlike e00).
+- Cause: lane rebuilt port_cli mid-shard (src mtime 04:26:08, relink
+  04:26:10-11 inside shard window); linker window deleted the binary briefly.
+- Invalidation: all 62 inputs re-driven vs frozen DUT via crash_harness
+  (repro_artifact/manifest.jsonl): 50 refused + 12 ok, 0 crash/timeout
+  -> verdict PASS. See repro_artifact/out/summary.json.
+- Corrective: DUT snapshotted to bin/port_cli.frozen (sha f1169ae2...);
+  shard00 re-ran clean (0 crash); all verdict shards use the snapshot.
+
+Live binary changed again 04:58:07 (sha ceec549f) during campaign; verdict
+repros re-checked vs new HEAD: still refused (rc=10 x3). Class persists.

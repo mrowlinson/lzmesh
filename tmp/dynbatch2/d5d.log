@@ -1,0 +1,101 @@
+(lldb) command source -s 0 'd5d.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/d5d.lldb'.
+(lldb) # d5d: rand16 suffix remainder-14 path
+(lldb) target create ./mesh_r16
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/mesh_r16' (arm64).
+(lldb) br set -n msh_decode_buffer -R 996 -G true -C "p/x $w8"
+Breakpoint 1: where = libcompression.dylib`msh_decode_buffer + 996, address = 0x0000000191751fc4
+(lldb) br set -n msh_decode_buffer -R 1104 -G true
+Breakpoint 2: where = libcompression.dylib`msh_decode_buffer + 1104, address = 0x0000000191752030
+(lldb) br set -n msh_decode_buffer -R 1440 -G true
+Breakpoint 3: where = libcompression.dylib`msh_decode_buffer + 1440, address = 0x0000000191752180
+(lldb) br set -n msh_decode_buffer -R 1836 -G true
+Breakpoint 4: where = libcompression.dylib`msh_decode_buffer + 1836, address = 0x000000019175230c
+(lldb) br set -n msh_decode_buffer -R 2248 -G true
+Breakpoint 5: where = libcompression.dylib`msh_decode_buffer + 2248, address = 0x00000001917524a8
+(lldb) br set -n msh_decode_buffer -R 2372 -G true -C "p/x $x9" -C "p/x $x10"
+Breakpoint 6: where = libcompression.dylib`msh_decode_buffer + 2372, address = 0x0000000191752524
+(lldb) run
+n=40000 enc=23173
+blk1 ds=9898 flags=0x0492 tok=2135 len=389 lit=3297 dist=2113 dist%16=1
+blk2 ds=19162 flags=0x0492 tok=4651 len=564 lit=4502 dist=4611 dist%16=3
+blk3 ds=10940 flags=0x0492 tok=2645 len=320 lit=2519 dist=2622 dist%16=14
+end@23172
+BEFORE-DECODE
+(lldb)  p/x $w8
+(unsigned int) 0x00000841
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000000
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000000840
+(lldb)  p/x $w8
+(unsigned int) 0x00001203
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000000
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000001200
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000001
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000001201
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000002
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000001202
+(lldb)  p/x $w8
+(unsigned int) 0x00000a3e
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000000
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000000a38
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000001
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000000a39
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000002
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000000a3a
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000003
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000000a3b
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000004
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000000a3c
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000000005
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000000a3d
+AFTER-DECODE dec=40000 match=1
+Process 19224 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/mesh_r16' (arm64)
+Process 19224 exited with status = 0 (0x00000000)
+(lldb) br list
+Current breakpoints:
+1: name = 'msh_decode_buffer', locations = 1, resolved = 1, hit count = 3 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $w8
+
+  1.1: where = libcompression.dylib`msh_decode_buffer + 996, address = 0x000000019630dfc4, resolved, hit count = 3 
+
+2: name = 'msh_decode_buffer', locations = 1, resolved = 1, hit count = 586 Options: enabled auto-continue 
+  2.1: where = libcompression.dylib`msh_decode_buffer + 1104, address = 0x000000019630e030, resolved, hit count = 586 
+
+3: name = 'msh_decode_buffer', locations = 1, resolved = 1, hit count = 586 Options: enabled auto-continue 
+  3.1: where = libcompression.dylib`msh_decode_buffer + 1440, address = 0x000000019630e180, resolved, hit count = 586 
+
+4: name = 'msh_decode_buffer', locations = 1, resolved = 1, hit count = 584 Options: enabled auto-continue 
+  4.1: where = libcompression.dylib`msh_decode_buffer + 1836, address = 0x000000019630e30c, resolved, hit count = 584 
+
+5: name = 'msh_decode_buffer', locations = 1, resolved = 1, hit count = 583 Options: enabled auto-continue 
+  5.1: where = libcompression.dylib`msh_decode_buffer + 2248, address = 0x000000019630e4a8, resolved, hit count = 583 
+
+6: name = 'msh_decode_buffer', locations = 1, resolved = 1, hit count = 10 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x9
+      p/x $x10
+
+  6.1: where = libcompression.dylib`msh_decode_buffer + 2372, address = 0x000000019630e524, resolved, hit count = 10 
+
+(lldb) quit

@@ -1,0 +1,38 @@
+(lastL,k,pad)->n:
+   (7, 6, 32) 14
+   (7, 7, 96) 8
+   (9, 4, 8) 5
+   (9, 5, 8) 7
+   (9, 6, 8) 3
+   (9, 7, 72) 4
+   (10, 4, 8) 6
+   (10, 5, 8) 2
+   (10, 6, 40) 4
+   (10, 7, 40) 5
+== rows with lastL=7,k=7 and lastL=10,k=6 (multi-P?) ==
+  corp=MIX N=30000 S=1 bi=0 lane=6 lastL=10 lastS=0x4d C=10218 L=1278 k=6 fin=0xa1 pad=40
+  corp=MIX N=30000 S=2 bi=0 lane=2 lastL=7 lastS=0x7a C=10138 L=1268 k=6 fin=0x81 pad=32
+  corp=MIX N=30000 S=2 bi=0 lane=4 lastL=7 lastS=0x76 C=10266 L=1284 k=6 fin=0x83 pad=32
+  corp=MIX N=30000 S=2 bi=0 lane=5 lastL=10 lastS=0xb4 C=10178 L=1273 k=6 fin=0xa3 pad=40
+  corp=MIX N=30000 S=4 bi=0 lane=5 lastL=10 lastS=0xcf C=10250 L=1282 k=6 fin=0xa3 pad=40
+  corp=MIX N=30000 S=4 bi=0 lane=7 lastL=10 lastS=0x47 C=10226 L=1279 k=6 fin=0xa0 pad=40
+  corp=MIX N=60000 S=1 bi=0 lane=2 lastL=7 lastS=0x6b C=8721 L=1091 k=7 fin=0xc0 pad=96
+  corp=MIX N=60000 S=2 bi=0 lane=4 lastL=7 lastS=0x71 C=8706 L=1089 k=6 fin=0x83 pad=32
+  corp=MIX N=100000 S=1 bi=0 lane=2 lastL=7 lastS=0x6b C=8721 L=1091 k=7 fin=0xc0 pad=96
+  corp=MIX N=100000 S=2 bi=0 lane=4 lastL=7 lastS=0x71 C=8706 L=1089 k=6 fin=0x83 pad=32
+  corp=MIX N=100000 S=4 bi=1 lane=6 lastL=7 lastS=0x76 C=17330 L=2167 k=6 fin=0x80 pad=32
+  corp=MIX N=100000 S=5 bi=1 lane=0 lastL=7 lastS=0x76 C=17322 L=2166 k=6 fin=0x82 pad=32
+  corp=TEXT N=30000 S=1 bi=0 lane=2 lastL=7 lastS=0x6b C=8721 L=1091 k=7 fin=0xc0 pad=96
+  corp=TEXT N=30000 S=2 bi=0 lane=4 lastL=7 lastS=0x71 C=8706 L=1089 k=6 fin=0x83 pad=32
+  corp=TEXT N=30000 S=2 bi=1 lane=0 lastL=7 lastS=0x62 C=7305 L=914 k=7 fin=0xc0 pad=96
+  corp=TEXT N=60000 S=1 bi=0 lane=2 lastL=7 lastS=0x6b C=8721 L=1091 k=7 fin=0xc0 pad=96
+  corp=TEXT N=60000 S=2 bi=0 lane=4 lastL=7 lastS=0x71 C=8706 L=1089 k=6 fin=0x83 pad=32
+  corp=TEXT N=60000 S=2 bi=2 lane=0 lastL=7 lastS=0x70 C=5761 L=721 k=7 fin=0xc1 pad=96
+  corp=TEXT N=60000 S=4 bi=1 lane=6 lastL=7 lastS=0x76 C=17330 L=2167 k=6 fin=0x80 pad=32
+  corp=TEXT N=60000 S=5 bi=1 lane=0 lastL=7 lastS=0x76 C=17322 L=2166 k=6 fin=0x82 pad=32
+  corp=TEXT N=100000 S=1 bi=0 lane=2 lastL=7 lastS=0x6b C=8721 L=1091 k=7 fin=0xc0 pad=96
+  corp=TEXT N=100000 S=2 bi=0 lane=4 lastL=7 lastS=0x71 C=8706 L=1089 k=6 fin=0x83 pad=32
+  corp=TEXT N=100000 S=2 bi=2 lane=5 lastL=7 lastS=0x66 C=26761 L=3346 k=7 fin=0xc1 pad=96
+  corp=TEXT N=100000 S=4 bi=1 lane=6 lastL=7 lastS=0x76 C=17330 L=2167 k=6 fin=0x80 pad=32
+  corp=TEXT N=100000 S=5 bi=1 lane=0 lastL=7 lastS=0x76 C=17322 L=2166 k=6 fin=0x82 pad=32
+  corp=TEXT N=100000 S=5 bi=2 lane=6 lastL=7 lastS=0x6b C=26770 L=3347 k=6 fin=0x81 pad=32

@@ -1,0 +1,61 @@
+   25d2a2c6c add | add w9,w28,#0x9
+   25d2a2c70 cmp | cmp w28,w10
+   25d2a2c74 ccmp | ccmp w9,w3,#0x2,cc
+   25d2a2c78 b.ls | b.ls 0x25d2a2394
+   25d2a2c7c cmp | cmp w9,w3
+   25d2a2c80 b.hi | b.hi 0x25d2a2cdc
+   25d2a2c84 ldr | ldr w9,[sp, #0x98]
+   25d2a2c88 ldr | ldr w10,[sp, #0x88]
+   25d2a2c8c cmp | cmp w9,w10
+   25d2a2c90 csel | csel w9,w9,w10,hi
+   25d2a2c94 ldr | ldr w10,[sp, #0x104]
+   25d2a2c98 cmp | cmp w10,#0x27
+   25d2a2c9c mov | mov w11,#0x4000
+   25d2a2ca0 ccmp | ccmp w9,w11,#0x2,gt
+   25d2a2ca4 csel | csel w9,w10,wzr,cc
+   25d2a2ca8 add | add x0,sp,#0x38
+   25d2a2cac add | add w1,w9,w8
+   25d2a2cb0 mov | mov x19,x6
+   25d2a2cb4 mov | mov x21,x7
+   25d2a2cb8 mov | mov x22,x30
+   25d2a2cbc bl | bl 0x25d2a2dc0
+   25d2a2cc0 mov | mov x30,x22
+   25d2a2cc4 mov | mov x7,x21
+   25d2a2cc8 mov | mov x6,x19
+   25d2a2ccc ldr | ldr w5,[sp, #0x2c]
+   25d2a2cd0 ldr | ldr x3,[sp, #0x30]
+   25d2a2cd4 tbz | tbz w0,#0x1f,0x25d2a10fc
+   25d2a2cd8 b | b 0x25d2a2d00
+   25d2a2cdc add | add x0,sp,#0x38
+   25d2a2ce0 mov | mov x1,x3
+=> 25d2a2ce4 bl | bl 0x25d2a2dc0
+   25d2a2ce8 ldr | ldr x3,[sp, #0x30]
+   25d2a2cec lsr | lsr w9,w0,#0x1f
+   25d2a2cf0 ldr | ldr w8,[sp, #0x50]
+   25d2a2cf4 tbnz | tbnz w9,#0x0,0x25d2a2d00
+   25d2a2cf8 cmp | cmp w8,w3
+   25d2a2cfc b.ls | b.ls 0x25d2a2d64
+   25d2a2d00 add | add w8,w3,#0x5
+   25d2a2d04 ldr | ldr x9,[sp, #0x8]
+   25d2a2d08 cmp | cmp w8,w9
+   25d2a2d0c b.hi | b.hi 0x25d2a2d8c
+   25d2a2d10 ldr | ldr x9,[sp, #0x48]
+   25d2a2d14 mov | mov w10,#0x5
+   25d2a2d18 str | str w10,[sp, #0x50]
+   25d2a2d1c ldr | ldr w11,[sp, #0x54]
+   25d2a2d20 cmp | cmp w11,#0x5
+   25d2a2d24 b.cc | b.cc 0x25d2a2d40
+   25d2a2d28 cbz | cbz x9,0x25d2a2d40
+   25d2a2d2c strb | strb wzr,[x9]
+   25d2a2d30 stur | stur w3,[x9, #0x1]
+   25d2a2d34 ldr | ldr x9,[sp, #0x48]
+   25d2a2d38 ldp | ldp w10,w11,[sp, #0x50]
+   25d2a2d3c add | add w8,w10,w3
+   25d2a2d40 str | str w8,[sp, #0x50]
+   25d2a2d44 cmp | cmp w8,w11
+   25d2a2d48 b.hi | b.hi 0x25d2a2d64
+   25d2a2d4c cbz | cbz x9,0x25d2a2d64
+   25d2a2d50 add | add x0,x9,x10
+   25d2a2d54 mov | mov x1,x20
+   25d2a2d58 mov | mov x2,x3
+   25d2a2d5c bl | bl 0x25d377e54

@@ -1,0 +1,6 @@
+H-y4096: n=4096 u=44 alg=0xe01 out=162 modes=1168 m=0222 tc=32 lc=57 litc=46 dc=31 bo=55 fo=151 ib=6 idx=6 laneB=96 rt=ok ident=True 673f193f9767
+H-h1: n=510 u=44 alg=0xe01 out=402 modes=10 m=2100 tc=1 lc=5 litc=510 dc=0 bo=15 fo=391 ib=6 idx=6 laneB=376 rt=ok ident=True 71f3b152e01f
+H-h4: n=510 u=44 alg=0xe01 out=227 modes=658 m=2221 tc=36 lc=53 litc=213 dc=1 bo=10 fo=216 ib=6 idx=6 laneB=206 rt=ok ident=True ec679754485f
+H-j1: n=255 u=44 alg=0xe01 out=223 modes=74 m=2110 tc=1 lc=1 litc=255 dc=0 bo=11 fo=212 ib=5 idx=5 laneB=201 rt=ok ident=True c6fc1ebf06e0
+H-j2: n=1020 u=44 alg=0xe01 out=750 modes=10 m=2100 tc=2 lc=6 litc=1018 dc=0 bo=16 fo=739 ib=7 idx=7 laneB=723 rt=ok ident=True 6ed16103c2ba
+LEG-h FILED res_q19_h.json

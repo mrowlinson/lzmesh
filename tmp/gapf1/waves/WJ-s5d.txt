@@ -1,0 +1,7 @@
+# WJ-s5d compact: cell pred auto_E05 mok enc_len modes counts term
+F1-L04       pred=REP?/NEW?(T-hunt) auto=LAZY+1 ml=7 d=60 nd=0 rep=0 lit=57 tok=c5 mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=4/lit=174/dc=1 term=n(95,0,1) walk=True
+F1-L05       pred=REP?/NEW?(T-hunt) auto=LAZY+1 ml=8 d=60 nd=0 rep=0 lit=56 tok=c6 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=4/lit=173/dc=1 term=n(95,0,1) walk=True
+F1-L06       pred=REP?/NEW?(T-hunt) auto=LAZY+1 ml=9 d=60 nd=0 rep=0 lit=55 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=5/lit=172/dc=1 term=n(95,0,1) walk=True
+F1-L07       pred=REP?/NEW?(T-hunt) auto=LAZY+1 ml=10 d=60 nd=0 rep=0 lit=54 tok=c7 mok=1 enc=206 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=5/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-L08       pred=REP?/NEW?(T-hunt) auto=LAZY+1 ml=11 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=205 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=5/lit=170/dc=1 term=n(95,0,1) walk=True
+F1-M03       pred=NEW?(T=4)/REP?(rival-gate) auto=LAZY+1 ml=6 d=60 nd=0 rep=0 lit=58 tok=c4 mok=1 enc=209 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=4/lit=175/dc=1 term=n(95,0,1) walk=True

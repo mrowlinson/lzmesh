@@ -1,0 +1,30 @@
+# entry.lldb — log-only public-entry + dispatch mapping, host.
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/equivdiff/lldb_mini
+image list libcompression
+image lookup -rn '^_?compression_(en|de)code_buffer$'
+image lookup -rn '^_?compression_(en|de)code_scratch_buffer_size$'
+breakpoint set -n compression_encode_buffer
+breakpoint set -n compression_decode_buffer
+breakpoint command add 1
+p/x $x0
+p/x $x1
+p/x $x2
+p/x $x3
+p/x $x4
+p/x $x5
+bt 2
+continue
+DONE
+breakpoint command add 2
+p/x $x0
+p/x $x1
+p/x $x2
+p/x $x3
+p/x $x4
+p/x $x5
+bt 2
+continue
+DONE
+run
+image lookup -a $pc
+quit

@@ -1,0 +1,9 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe
+br set -n main
+run 1
+dis -s 0x19cca8180 -c 4
+dis -s 0x19cca8040 -c 4
+dis -s 0x19cca8090 -c 4
+dis -s 0x19cca9f90 -c 4
+dis -s 0x19cca9f80 -c 4
+quit

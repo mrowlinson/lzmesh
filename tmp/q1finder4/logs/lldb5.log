@@ -1,0 +1,5 @@
+(lldb) command source -s 0 'logs/lldb5.cmd'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/logs/lldb5.cmd'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/qh4
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/qh4' (arm64).
+(lldb) image lookup -rn msh_encode_buffer

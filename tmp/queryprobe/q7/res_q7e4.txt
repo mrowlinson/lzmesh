@@ -1,0 +1,30 @@
+u=2 n=85 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=86 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=87 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=88 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=89 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=90 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=91 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=92 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=93 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=94 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=95 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=96 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=97 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=98 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=99 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=100 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=101 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=102 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=103 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=104 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=105 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=106 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=107 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=108 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=109 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=110 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=111 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+u=2 n=112 L08=02 low2=[3, 0, 2, 0, 2, 0, 2] nact=3 has11=True
+s01-signatures: 0
+Q7e4 oracle decodes: 0

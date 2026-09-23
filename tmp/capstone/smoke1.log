@@ -1,0 +1,11 @@
+=== 1 func_dump dylib (bare name) ===
+func_dump: symbol 'bitpump' not found in libprobe.dylib
+func_dump: positive control: nm -a 'libprobe.dylib' | grep -E ' T _' | head
+=== 2 func_dump dylib (underscore) ===
+func_dump: symbol '_bitpump' not found in libprobe.dylib
+func_dump: positive control: nm -a 'libprobe.dylib' | grep -E ' T _' | head
+=== 3 func_dump exe ===
+OUT=bitpump.exe.disasm SYM=bitpump INSNS=63 MODE=disassemble-symbols
+=== 4 negative control ===
+OUT=_no_such_symbol_xyz.disasm SYM=_no_such_symbol_xyz INSNS=63 MODE=disassemble-symbols
+neg-exit=0

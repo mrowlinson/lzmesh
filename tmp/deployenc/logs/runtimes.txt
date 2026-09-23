@@ -1,0 +1,48 @@
+== Disk Images ==
+-- iOS --
+iOS 27.0 (24A434) - 41D21872-B3FC-43EA-81E8-072C88ECAAE6
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Unknown
+    Deletable: YES
+    Last Used At: 2026-09-17 05:27:46 +0000
+    Mounting Mode: Cryptex
+    Mount Policy: Automatic
+    Mount Path: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/3e800c38767f9f2c5fc86acdad7adf44565e051a.asset/AssetData
+    Size: 7.5G
+    Bundle Path: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime
+    Supported Architectures: arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/3e800c38767f9f2c5fc86acdad7adf44565e051a.asset/AssetData
+iOS 26.5 (23F77) - 3E813BD8-3B12-4B74-97B9-51A198AC0AAA
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Last Used At: 2026-09-17 05:25:27 +0000
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_23F77
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/26c9174130fa5962f3e60f2a49963194dadbae4c.asset/AssetData/Restore/094-56039-099.dmg
+    Size: 7.9G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime
+    Supported Architectures: arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/26c9174130fa5962f3e60f2a49963194dadbae4c.asset/AssetData
+-- tvOS --
+tvOS 27.0 (24J360) - D385E400-1932-4410-BC86-6EB2E259A1E7
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Unknown
+    Deletable: YES
+    Last Used At: 2026-09-17 05:10:53 +0000
+    Mounting Mode: Cryptex
+    Mount Policy: Automatic
+    Mount Path: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.AppleTVOS.SimulatorRuntime-v24.10.360.0.8eL9dm
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/f6a3a9321156c52c0d245f50953d9867b2b139ab.asset/AssetData
+    Size: 3.4G
+    Bundle Path: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.AppleTVOS.SimulatorRuntime-v24.10.360.0.8eL9dm/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 27.0.simruntime
+    Supported Architectures: arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/f6a3a9321156c52c0d245f50953d9867b2b139ab.asset/AssetData
+
+Total Disk Images: 3 (18.9G)
+ls: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib: No such file or directory

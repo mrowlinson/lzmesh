@@ -1,0 +1,8 @@
+# d1: symbol resolution + refill-site disassembly (own session)
+target create ./mesh_batch
+settings set target.run-args text
+image lookup -n msh_decode_buffer
+image lookup -n MshDecoderFetchStream
+image lookup -rn HuffmanBufferDecode
+dis -n HuffmanBufferDecodeWithLengths
+quit

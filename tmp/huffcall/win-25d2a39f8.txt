@@ -1,0 +1,37 @@
+# window around 0x25d2a39f8: bl _HuffmanBufferEncodeWithLenghts
+    0x25d2a3978	mov	w13, w8
+    0x25d2a397c	lsr	x13, x13, #3
+    0x25d2a3980	ldr	w14, [x23, x13]
+    0x25d2a3984	and	w15, w8, #0x7
+    0x25d2a3988	lsl	w16, w11, w15
+    0x25d2a398c	bic	w14, w14, w16
+    0x25d2a3990	lsl	x12, x12, x15
+    0x25d2a3994	add	x12, x12, x14
+    0x25d2a3998	str	x12, [x23, x13]
+    0x25d2a399c	add	w8, w8, #0x3
+    0x25d2a39a0	add	x9, x9, #0x1
+    0x25d2a39a4	cmp	x9, #0xb
+    0x25d2a39a8	b.ne	0x25d2a3974
+    0x25d2a39ac	lsr	x9, x8, #3
+    0x25d2a39b0	ldr	w10, [x23, x9]
+    0x25d2a39b4	and	w11, w8, #0x7
+    0x25d2a39b8	mov	w12, #-0x1
+    0x25d2a39bc	lsl	w12, w12, w11
+    0x25d2a39c0	bic	w10, w10, w12
+    0x25d2a39c4	mov	w12, w28
+    0x25d2a39c8	lsl	x11, x12, x11
+    0x25d2a39cc	add	x10, x11, x10
+    0x25d2a39d0	str	x10, [x23, x9]
+    0x25d2a39d4	add	w8, w8, #0x20
+    0x25d2a39d8	str	w8, [x19, #0x8]
+    0x25d2a39dc	sub	x5, x29, #0x70
+    0x25d2a39e0	mov	x0, x22
+    0x25d2a39e4	mov	x1, x19
+    0x25d2a39e8	mov	x2, x23
+    0x25d2a39ec	mov	x3, x26
+    0x25d2a39f0	mov	x4, x25
+    0x25d2a39f4	mov	w6, #0xb
+>>> 0x25d2a39f8	bl	_HuffmanBufferEncodeWithLenghts
+    0x25d2a39fc	cbnz	w0, 0x25d2a3a98
+    0x25d2a3a00	mov	x0, x22
+    0x25d2a3a04	mov	x1, x19

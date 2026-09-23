@@ -1,0 +1,5 @@
+dec_scratch=65536 enc_scratch=1388428
+A64k n=65536 enc=27 dec=65536 match=1
+rand64k n=65536 enc=65542 dec=65536 match=1
+pat4k n=4096 enc=32 dec=4096 match=1
+alpha4 n=65536 enc=19879 dec=65536 match=1

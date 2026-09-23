@@ -1,0 +1,19 @@
+r01-flip-rep clen=35 rawlen=31 sha16=44d4c1b3c67187f4 :: replica FLIP/u=4 frozen-count
+r02-u19-rep clen=29 rawlen=24 sha16=12e05bc736c4c254 :: replica u19n24/u=2 frozen-count REPEAT-lane
+r03-ol-u02 clen=35 rawlen=31 sha16=cb9d33487c5ea50f :: twin-OL FLIP/u=2 frozen-count
+r04-ol-u03 clen=35 rawlen=31 sha16=81e7b79154d5542d :: twin-OL FLIP/u=3 frozen-count
+r05-ol-u04 clen=35 rawlen=31 sha16=44d4c1b3c67187f4 :: twin-OL FLIP/u=4 frozen-count
+r06-ol-u18 clen=35 rawlen=31 sha16=850faf53d60880af :: twin-OL FLIP/u=18 frozen-count
+r07-tw1b-u00 clen=31 rawlen=31 sha16=500f9677125ca010 :: spot-twin1B FLIP/u=0 minimal-form
+r08-tw1b-u01 clen=31 rawlen=31 sha16=a068e2add4b847f5 :: spot-twin1B FLIP/u=1 minimal-form
+r09-tw1b-u05 clen=31 rawlen=31 sha16=1fb55e6135c75aaf :: spot-twin1B FLIP/u=5 minimal-form
+r10-tw1b-u27 clen=31 rawlen=31 sha16=ff106ab66bdd9d77 :: spot-twin1B FLIP/u=27 minimal-form
+r11-tw1b-u254 clen=31 rawlen=31 sha16=6186e4a61f4d92f7 :: spot-twin1B FLIP/u=254 minimal-form
+r12-ol-u00 clen=35 rawlen=31 sha16=35cd9a2173e1b0e5 :: spot-OL FLIP/u=0 frozen-count
+r13-ol-u01 clen=35 rawlen=31 sha16=dbdac46c15b4e89e :: spot-OL FLIP/u=1 frozen-count
+r14-ol-u05 clen=35 rawlen=31 sha16=a1acecbc6553b88d :: spot-OL FLIP/u=5 frozen-count
+r15-ol-u27 clen=35 rawlen=31 sha16=8da48378d6159c66 :: spot-OL FLIP/u=27 frozen-count
+r16-ol-u254 clen=35 rawlen=31 sha16=b6341e79e87d3adf :: spot-OL FLIP/u=254 frozen-count
+r17-lit-ol clen=35 rawlen=31 sha16=7d4a1d8eec4fd5d1 :: lit-pos OL FLIP/len-pos1 u=0 frozen-count
+r18-n44-ol clen=36 rawlen=44 sha16=2e909965cbeb842c :: n44-analog OL A18X2B22Y2/u=8 frozen-count
+u18-tw1b clen=31 rawlen=31 sha16=37278abf5c7d4907 :: twin1B FLIP/u=18

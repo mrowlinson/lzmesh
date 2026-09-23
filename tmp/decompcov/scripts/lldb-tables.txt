@@ -1,0 +1,6 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe
+br set -n main
+run 1
+image lookup -rn 'rep_distance'
+image lookup -rn 'maxDistance'
+quit

@@ -1,0 +1,40 @@
+
+=== enc_multi_C_16xSb3.bin ===
+ lane0 sum=6 hits=28 cands=[(117, 'leading1+zeros')]
+ lane1 sum=6 hits=2 cands=[(45, 'leading1+zeros')]
+ lane2 sum=6 hits=3 cands=[(53, 'leading1+zeros')]
+ lane3 sum=6 hits=3 cands=[(39, 'leading1+zeros')]
+ lane4 sum=6 hits=2 cands=[(49, 'leading1+zeros')]
+ lane5 sum=6 hits=1 cands=[(44, 'leading1+zeros')]
+ lane6 sum=6 hits=1 cands=[(54, 'leading1+zeros')]
+ lane7 sum=6 hits=3 cands=[]
+
+=== enc_multi_D_var8.bin ===
+ lane0 sum=2 hits=53 cands=[(107, 'leading1+zeros')]
+ lane1 sum=3 hits=13 cands=[]
+ lane2 sum=3 hits=3 cands=[(48, 'leading1+zeros')]
+ lane3 sum=4 hits=4 cands=[(40, 'leading1+zeros')]
+ lane4 sum=6 hits=2 cands=[(36, 'leading1+zeros')]
+ lane5 sum=6 hits=1 cands=[(38, 'leading1+zeros')]
+ lane6 sum=7 hits=1 cands=[(44, 'leading1+zeros')]
+ lane7 sum=3 hits=4 cands=[(38, 'leading1+zeros')]
+
+=== enc_multi_G_8xSb3_4xSb5.bin ===
+ lane0 sum=8 hits=20 cands=[(124, 'leading1+zeros')]
+ lane1 sum=8 hits=2 cands=[(55, 'leading1+zeros')]
+ lane2 sum=8 hits=1 cands=[(64, 'zeros-no-leading')]
+ lane3 sum=8 hits=1 cands=[(54, 'leading1+zeros')]
+ lane4 sum=3 hits=7 cands=[(51, 'leading1+zeros')]
+ lane5 sum=3 hits=3 cands=[(48, 'leading1+zeros')]
+ lane6 sum=3 hits=6 cands=[(58, 'leading1+zeros')]
+ lane7 sum=3 hits=6 cands=[(50, 'leading1+zeros')]
+
+=== enc_multi_F_12xSb4.bin ===
+ lane0 sum=8 hits=2 cands=[(197, 'leading1+zeros')]
+ lane1 sum=8 hits=1 cands=[(57, 'leading1+zeros')]
+ lane2 sum=8 hits=1 cands=[(74, 'leading1+zeros')]
+ lane3 sum=8 hits=1 cands=[(58, 'leading1+zeros')]
+ lane4 sum=8 hits=1 cands=[(59, 'leading1+zeros')]
+ lane5 sum=4 hits=3 cands=[(59, 'leading1+zeros')]
+ lane6 sum=4 hits=9 cands=[(69, 'leading1+zeros')]
+ lane7: unknown, skip

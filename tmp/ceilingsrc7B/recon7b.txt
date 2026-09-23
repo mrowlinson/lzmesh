@@ -1,0 +1,67 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc7B/harness7b
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc7B/harness7b' (arm64).
+(lldb) br set -n main
+Breakpoint 1: where = harness7b`main + 44 at harness7b.c:49:12, address = 0x00000001000005b4
+(lldb) run 250000
+Process 38273 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc7B/harness7b' (arm64)
+Process 38273 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000005b4 harness7b`main(argc=2, argv=0x000000016fdff218) at harness7b.c:49:12
+   46  	}
+   47  	
+   48  	int main(int argc, char **argv) {
+-> 49  	    size_t big = 300000;
+    	           ^
+   50  	    in = malloc(big); enc = malloc(big + 70000); dec = malloc(big);
+   51  	    /* default sweep: T1/T2/T3 bands + big chain */
+   52  	    size_t list[] = {
+Target 0: (harness7b) stopped.
+(lldb) command script import /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc7B/drive7b.py
+(lldb) script drive7b.setup()
+DRIVE7B host __text base=0x1963037c0 size=414668 (0x653cc)
+DRIVE7B P-B2(mov f3f0) hits=1 ['0x196311388']
+DRIVE7B P-B2FULL(12B) hits=1 ['0x196311388']
+DRIVE7B P-B0PAIR hits=0 []
+DRIVE7B P-MOVI count=1 ['0x19630ec74']
+DRIVE7B verify B2 @ 0x196311388:
+libcompression.dylib`MshEncoderFlush:
+    0x196311388 <+2284>: mov    w8, #0xf3f0               ; =62448 
+    0x19631138c <+2288>: ldr    w9, [x19, #0xc8]
+    0x196311390 <+2292>: lsl    w9, w9, #1
+    0x196311394 <+2296>: cmp    w9, w8
+    0x196311398 <+2300>: csel   w8, w9, w8, lo
+    0x19631139c <+2304>: str    wzr, [x19, #0x60]
+    0x1963113a0 <+2308>: str    wzr, [x19, #0x50]
+    0x1963113a4 <+2312>: str    wzr, [x19, #0x70]
+    0x1963113a8 <+2316>: str    wzr, [x19, #0x40]
+    0x1963113ac <+2320>: stp    w8, w8, [x19, #0xc8]
+    0x1963113b0 <+2324>: add    w8, w8, w20
+    0x1963113b4 <+2328>: str    w20, [x19, #0xd0]
+    0x1963113b8 <+2332>: stp    w8, w20, [x19, #0xd4]
+    0x1963113bc <+2336>: b      0x196310c60               ; <+452>
+
+DRIVE7B raw16 @B2: 08 7e 9e 52 69 ca 40 b9 29 79 1f 53 3f 01 08 6b
+DRIVE7B raw16 @B2+16: 28 31 88 1a 7f 62 00 b9 7f 52 00 b9 7f 72 00 b9
+DRIVE7B raw16 @B2+32: 7f 42 00 b9 68 22 19 29 08 01 14 0b 74 d2 00 b9
+DRIVE7B bpB2 id=2 addr=0x19631139c (M+20)
+DRIVE7B B0 pair absent on host: frame layout differs; fallback: dis around UNIQUE movi
+DRIVE7B movi-ctx @ 0x19630ec74:
+libcompression.dylib`msh_encode_buffer:
+    0x19630ec5c <+284>: str    w9, [sp, #0xd8]
+    0x19630ec60 <+288>: str    w9, [sp, #0xfc]
+    0x19630ec64 <+292>: stur   q0, [x21, #0xa4]
+    0x19630ec68 <+296>: stur   q1, [x21, #0xb4]
+    0x19630ec6c <+300>: mov    w9, #0x4000               ; =16384 
+    0x19630ec70 <+304>: str    w9, [sp, #0x10c]
+    0x19630ec74 <+308>: movi.2s v0, #0x40, lsl #8
+    0x19630ec78 <+312>: str    d0, [sp, #0x100]
+    0x19630ec7c <+316>: mov    w9, #0x15                 ; =21 
+    0x19630ec80 <+320>: mov    w10, #0x12                ; =18 
+    0x19630ec84 <+324>: cmp    w5, #0x9
+    0x19630ec88 <+328>: csel   w9, w10, w9, lo
+    0x19630ec8c <+332>: add    w10, w3, #0x1
+    0x19630ec90 <+336>: clz    w10, w10
+
+DRIVE7B raw32 @movi-16: a0 42 8a 3c a1 42 8b 3c 09 00 88 52 e9 0f 01 b9 00 24 02 0f e0 83 00 fd a9 02 80 52 4a 02 80 52
+DRIVE7B msh_encode_buffer load=0x19630eb40
+(lldb) quit

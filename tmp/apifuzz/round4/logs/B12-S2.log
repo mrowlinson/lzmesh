@@ -1,0 +1,208 @@
+KEY e00-empty slen=0
+  new={'status': 'OK', 'exit': 0, 'outlen': 1, 'sha': 'a8100ae6aa1940d0'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1, 'sha': 'a8100ae6aa1940d0'}
+  rt=RT-FAIL walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-one-A slen=1
+  new={'status': 'OK', 'exit': 0, 'outlen': 7, 'sha': '12350ded0afb8066'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 7, 'sha': '12350ded0afb8066'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-seven slen=7
+  new={'status': 'OK', 'exit': 0, 'outlen': 13, 'sha': 'e0da6652cc3d113c'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 13, 'sha': 'e0da6652cc3d113c'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-pat32 slen=32
+  new={'status': 'OK', 'exit': 0, 'outlen': 38, 'sha': 'ea77cf9cf23d1d87'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 38, 'sha': 'ea77cf9cf23d1d87'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-text1K slen=1024
+  new={'status': 'OK', 'exit': 0, 'outlen': 1030, 'sha': '22de7a53533b20c7'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1030, 'sha': '22de7a53533b20c7'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-rand4K slen=4096
+  new={'status': 'OK', 'exit': 0, 'outlen': 4102, 'sha': 'f78b66d9ed447583'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 4102, 'sha': 'f78b66d9ed447583'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-zeros64K slen=65536
+  new={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': 'aa1ad628af24d806'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': 'aa1ad628af24d806'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-rand64K slen=65536
+  new={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': '13edaa54e259ab1f'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': '13edaa54e259ab1f'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-zeros1M slen=1048576
+  new={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': 'b1ab565035ea65f4'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': 'b1ab565035ea65f4'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-rand1M slen=1048576
+  new={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': '34c69ba10e0d511b'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': '34c69ba10e0d511b'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-alt256 slen=256
+  new={'status': 'OK', 'exit': 0, 'outlen': 262, 'sha': 'c6c980ce8d7c36a3'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 262, 'sha': 'c6c980ce8d7c36a3'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-text70K slen=70000
+  new={'status': 'OK', 'exit': 0, 'outlen': 70006, 'sha': '2cca38b834a1f118'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 70006, 'sha': '2cca38b834a1f118'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e00-zeros5 slen=5
+  new={'status': 'OK', 'exit': 0, 'outlen': 11, 'sha': '5ace086173a797fa'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 11, 'sha': '5ace086173a797fa'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-empty slen=0
+  new={'status': 'OK', 'exit': 0, 'outlen': 1, 'sha': 'a8100ae6aa1940d0'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1, 'sha': 'a8100ae6aa1940d0'}
+  rt=RT-FAIL walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-one-A slen=1
+  new={'status': 'OK', 'exit': 0, 'outlen': 7, 'sha': '12350ded0afb8066'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 7, 'sha': '12350ded0afb8066'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-seven slen=7
+  new={'status': 'OK', 'exit': 0, 'outlen': 13, 'sha': 'e0da6652cc3d113c'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 13, 'sha': 'e0da6652cc3d113c'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-pat32 slen=32
+  new={'status': 'OK', 'exit': 0, 'outlen': 38, 'sha': 'ea77cf9cf23d1d87'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 38, 'sha': 'ea77cf9cf23d1d87'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-text1K slen=1024
+  new={'status': 'OK', 'exit': 0, 'outlen': 1030, 'sha': '22de7a53533b20c7'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1030, 'sha': '22de7a53533b20c7'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-rand4K slen=4096
+  new={'status': 'OK', 'exit': 0, 'outlen': 4102, 'sha': 'f78b66d9ed447583'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 4102, 'sha': 'f78b66d9ed447583'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-zeros64K slen=65536
+  new={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': '82b7c0e271bf9187'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': '82b7c0e271bf9187'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-rand64K slen=65536
+  new={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': '13edaa54e259ab1f'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': '13edaa54e259ab1f'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-zeros1M slen=1048576
+  new={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': 'c5a0ec3b8ab9830c'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': 'c5a0ec3b8ab9830c'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-rand1M slen=1048576
+  new={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': '34c69ba10e0d511b'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': '34c69ba10e0d511b'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-alt256 slen=256
+  new={'status': 'OK', 'exit': 0, 'outlen': 25, 'sha': '7d17e18881186c2d'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 25, 'sha': '7d17e18881186c2d'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-text70K slen=70000
+  new={'status': 'OK', 'exit': 0, 'outlen': 70006, 'sha': '2cca38b834a1f118'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 70006, 'sha': '2cca38b834a1f118'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e01-zeros5 slen=5
+  new={'status': 'OK', 'exit': 0, 'outlen': 11, 'sha': '5ace086173a797fa'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 11, 'sha': '5ace086173a797fa'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-empty slen=0
+  new={'status': 'OK', 'exit': 0, 'outlen': 1, 'sha': 'a8100ae6aa1940d0'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1, 'sha': 'a8100ae6aa1940d0'}
+  rt=RT-FAIL walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-one-A slen=1
+  new={'status': 'OK', 'exit': 0, 'outlen': 7, 'sha': '12350ded0afb8066'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 7, 'sha': '12350ded0afb8066'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-seven slen=7
+  new={'status': 'OK', 'exit': 0, 'outlen': 13, 'sha': 'e0da6652cc3d113c'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 13, 'sha': 'e0da6652cc3d113c'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-pat32 slen=32
+  new={'status': 'OK', 'exit': 0, 'outlen': 38, 'sha': 'ea77cf9cf23d1d87'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 38, 'sha': 'ea77cf9cf23d1d87'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-text1K slen=1024
+  new={'status': 'OK', 'exit': 0, 'outlen': 1030, 'sha': '22de7a53533b20c7'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1030, 'sha': '22de7a53533b20c7'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-rand4K slen=4096
+  new={'status': 'OK', 'exit': 0, 'outlen': 4102, 'sha': 'f78b66d9ed447583'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 4102, 'sha': 'f78b66d9ed447583'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-zeros64K slen=65536
+  new={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': '82b7c0e271bf9187'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': '82b7c0e271bf9187'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-rand64K slen=65536
+  new={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': '13edaa54e259ab1f'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': '13edaa54e259ab1f'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-zeros1M slen=1048576
+  new={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': 'c5a0ec3b8ab9830c'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': 'c5a0ec3b8ab9830c'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-rand1M slen=1048576
+  new={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': '34c69ba10e0d511b'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': '34c69ba10e0d511b'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-alt256 slen=256
+  new={'status': 'OK', 'exit': 0, 'outlen': 25, 'sha': '7d17e18881186c2d'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 25, 'sha': '7d17e18881186c2d'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-text70K slen=70000
+  new={'status': 'OK', 'exit': 0, 'outlen': 70006, 'sha': '2cca38b834a1f118'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 70006, 'sha': '2cca38b834a1f118'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e05-zeros5 slen=5
+  new={'status': 'OK', 'exit': 0, 'outlen': 11, 'sha': '5ace086173a797fa'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 11, 'sha': '5ace086173a797fa'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-empty slen=0
+  new={'status': 'OK', 'exit': 0, 'outlen': 1, 'sha': 'a8100ae6aa1940d0'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1, 'sha': 'a8100ae6aa1940d0'}
+  rt=RT-FAIL walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-one-A slen=1
+  new={'status': 'OK', 'exit': 0, 'outlen': 7, 'sha': '12350ded0afb8066'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 7, 'sha': '12350ded0afb8066'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-seven slen=7
+  new={'status': 'OK', 'exit': 0, 'outlen': 13, 'sha': 'e0da6652cc3d113c'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 13, 'sha': 'e0da6652cc3d113c'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-pat32 slen=32
+  new={'status': 'OK', 'exit': 0, 'outlen': 38, 'sha': 'ea77cf9cf23d1d87'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 38, 'sha': 'ea77cf9cf23d1d87'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-text1K slen=1024
+  new={'status': 'OK', 'exit': 0, 'outlen': 1030, 'sha': '22de7a53533b20c7'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1030, 'sha': '22de7a53533b20c7'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-rand4K slen=4096
+  new={'status': 'OK', 'exit': 0, 'outlen': 4102, 'sha': 'f78b66d9ed447583'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 4102, 'sha': 'f78b66d9ed447583'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-zeros64K slen=65536
+  new={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': '82b7c0e271bf9187'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': '82b7c0e271bf9187'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-rand64K slen=65536
+  new={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': '13edaa54e259ab1f'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 65542, 'sha': '13edaa54e259ab1f'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-zeros1M slen=1048576
+  new={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': 'c5a0ec3b8ab9830c'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': 'c5a0ec3b8ab9830c'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-rand1M slen=1048576
+  new={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': '34c69ba10e0d511b'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1048582, 'sha': '34c69ba10e0d511b'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-alt256 slen=256
+  new={'status': 'OK', 'exit': 0, 'outlen': 25, 'sha': '7d17e18881186c2d'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 25, 'sha': '7d17e18881186c2d'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-text70K slen=70000
+  new={'status': 'OK', 'exit': 0, 'outlen': 70006, 'sha': '2cca38b834a1f118'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 70006, 'sha': '2cca38b834a1f118'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ
+KEY e09-zeros5 slen=5
+  new={'status': 'OK', 'exit': 0, 'outlen': 11, 'sha': '5ace086173a797fa'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 11, 'sha': '5ace086173a797fa'}
+  rt=RT-OK walk=W-EQ dec=D-MATCH3 class=SHAPE-EQ

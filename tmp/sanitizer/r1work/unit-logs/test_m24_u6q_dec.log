@@ -1,0 +1,22 @@
+exit=0
+PASS  m24 match overlong u8 accept
+PASS  m24 match 1B u8 accept
+PASS  m24 match overlong u254 accept
+PASS  m24 match 1B u254 accept
+PASS  m24 match 5B u255 accept
+PASS  m24 match 1B u254 clamp accept
+PASS  m24 match 5B u254 short accept
+PASS  m24 lit overlong u16 accept
+PASS  m24 lit 1B u16 accept
+PASS  m24 lit overlong u254 accept
+PASS  m24 lit 1B u254 accept
+PASS  m24 lit 5B u255 accept
+PASS  m24 slack L0 exact accept
+PASS  m24 slack L0 pad00 accept
+PASS  m24 slack L0 padFF accept
+PASS  m24 slack L0 pad2 accept
+PASS  m24 slack rep pad accept
+PASS  m24 underlong L0 refuse
+PASS  m24 underlong rep refuse
+---
+m24-u6q-dec: pass=19 fail=0

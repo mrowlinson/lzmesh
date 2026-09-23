@@ -1,0 +1,55 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/streamsweep/s1_dlsym
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/streamsweep/s1_dlsym' (arm64).
+(lldb) br set -n dlsym
+Breakpoint 1: where = libdyld.dylib`dlsym, address = 0x00000001804619bc
+(lldb) run
+handle /usr/lib/libcompression.dylib 0x3642cd048
+Process 31515 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/streamsweep/s1_dlsym' (arm64)
+Process 31515 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x000000018501d9bc libdyld.dylib`dlsym
+libdyld.dylib`dlsym:
+->  0x18501d9bc <+0>:  mov    x2, x1
+    0x18501d9c0 <+4>:  mov    x1, x0
+    0x18501d9c4 <+8>:  adrp   x9, 409487
+    0x18501d9c8 <+12>: ldr    x8, [x9, #0x8a8]
+Target 0: (s1_dlsym) stopped.
+(lldb) image lookup -n compression_stream_init
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x00000001917477c0] (libcompression.dylib.__TEXT.__text + 0)
+        Summary: libcompression.dylib`compression_stream_init
+(lldb) dis -n compression_stream_init
+libcompression.dylib`compression_stream_init:
+    0x1963037c0 <+0>:   cmp    w2, #0x890
+    0x1963037c4 <+4>:   b.gt   0x1963037ec               ; <+44>
+    0x1963037c8 <+8>:   cmp    w2, #0x800
+    0x1963037cc <+12>:  b.gt   0x196303810               ; <+80>
+    0x1963037d0 <+16>:  cmp    w2, #0x100
+    0x1963037d4 <+20>:  b.eq   0x196303830               ; <+112>
+    0x1963037d8 <+24>:  cmp    w2, #0x205
+    0x1963037dc <+28>:  b.eq   0x196303838               ; <+120>
+    0x1963037e0 <+32>:  cmp    w2, #0x306
+    0x1963037e4 <+36>:  b.ne   0x196303808               ; <+72>
+    0x1963037e8 <+40>:  b      0x196307038               ; lzma_stream_init
+    0x1963037ec <+44>:  sub    w8, w2, #0x900
+    0x1963037f0 <+48>:  cmp    w8, #0x2
+    0x1963037f4 <+52>:  b.lo   0x196303824               ; <+100>
+    0x1963037f8 <+56>:  cmp    w2, #0xb02
+    0x1963037fc <+60>:  b.eq   0x19630382c               ; <+108>
+    0x196303800 <+64>:  cmp    w2, #0x891
+    0x196303804 <+68>:  b.eq   0x19630381c               ; <+92>
+    0x196303808 <+72>:  mov    w0, #-0x1                 ; =-1 
+    0x19630380c <+76>:  ret    
+    0x196303810 <+80>:  sub    w8, w2, #0x801
+    0x196303814 <+84>:  cmp    w8, #0x2
+    0x196303818 <+88>:  b.hs   0x196303808               ; <+72>
+    0x19630381c <+92>:  mov    w3, #0x0                  ; =0 
+    0x196303820 <+96>:  b      0x1963071c8               ; lzfse_stream_init
+    0x196303824 <+100>: mov    w3, #0x0                  ; =0 
+    0x196303828 <+104>: b      0x19633e4d0               ; lzvn_stream_init
+    0x19630382c <+108>: b      0x19635bf28               ; brotli_stream_init
+    0x196303830 <+112>: mov    w2, #0x0                  ; =0 
+    0x196303834 <+116>: b      0x196342c50               ; lz4_stream_init
+    0x196303838 <+120>: mov    w2, #0x0                  ; =0 
+    0x19630383c <+124>: b      0x196303840               ; zlib_stream_init
+(lldb) quit

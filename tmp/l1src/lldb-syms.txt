@@ -1,0 +1,6 @@
+target create ./l1probe
+br set -n compression_encode_buffer
+run 7
+image list
+image lookup -n compression_encode_buffer
+image lookup -n msh_encode_buffer

@@ -1,0 +1,530 @@
+{
+ "cell": 34,
+ "corp": "P8",
+ "seed": 3,
+ "level": "L01",
+ "alg": "0xe01",
+ "n": 60000,
+ "enc_len": 111,
+ "dec_ret": 60000,
+ "reenc_ident": true,
+ "walk_ok": true,
+ "walk_why": "",
+ "nblocks": 1,
+ "sum_ds": 60000,
+ "blocks": [
+  {
+   "bi": 0,
+   "tag": 1,
+   "ds": 60000,
+   "bso": 25,
+   "fto": 100,
+   "flags": 1168,
+   "modes": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "tok": 26,
+   "lenc": 51,
+   "litc": 16,
+   "distc": 18,
+   "ib": 5,
+   "region": 75,
+   "lanes": [
+    31,
+    7,
+    5,
+    6,
+    5,
+    5,
+    5,
+    6
+   ],
+   "decode": "ok",
+   "footprint": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "lanes_detail": [
+    {
+     "lane": 0,
+     "L": 31,
+     "C": 241,
+     "k": 7,
+     "final": 2,
+     "pad": 1,
+     "blkoff": 55,
+     "event": true
+    },
+    {
+     "lane": 1,
+     "L": 7,
+     "C": 54,
+     "k": 2,
+     "final": 124,
+     "pad": 1,
+     "blkoff": 62,
+     "event": true
+    },
+    {
+     "lane": 2,
+     "L": 5,
+     "C": 35,
+     "k": 5,
+     "final": 8,
+     "pad": 1,
+     "blkoff": 67,
+     "event": true
+    },
+    {
+     "lane": 3,
+     "L": 6,
+     "C": 43,
+     "k": 5,
+     "final": 8,
+     "pad": 1,
+     "blkoff": 73,
+     "event": true
+    },
+    {
+     "lane": 4,
+     "L": 5,
+     "C": 35,
+     "k": 5,
+     "final": 8,
+     "pad": 1,
+     "blkoff": 78,
+     "event": true
+    },
+    {
+     "lane": 5,
+     "L": 5,
+     "C": 36,
+     "k": 4,
+     "final": 17,
+     "pad": 1,
+     "blkoff": 83,
+     "event": true
+    },
+    {
+     "lane": 6,
+     "L": 5,
+     "C": 34,
+     "k": 6,
+     "final": 4,
+     "pad": 1,
+     "blkoff": 88,
+     "event": true
+    },
+    {
+     "lane": 7,
+     "L": 6,
+     "C": 45,
+     "k": 3,
+     "final": 34,
+     "pad": 1,
+     "blkoff": 94,
+     "event": true
+    }
+   ],
+   "snaps": {
+    "1": [
+     [
+      "header",
+      [
+       65,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "packed",
+      [
+       69,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ]
+     ],
+     [
+      "symbols",
+      [
+       77,
+       12,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10
+      ]
+     ]
+    ],
+    "2": [
+     [
+      "header",
+      [
+       142,
+       12,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10
+      ]
+     ],
+     [
+      "packed",
+      [
+       149,
+       19,
+       15,
+       18,
+       18,
+       15,
+       15,
+       17
+      ]
+     ],
+     [
+      "symbols",
+      [
+       170,
+       34,
+       30,
+       34,
+       30,
+       27,
+       29,
+       33
+      ]
+     ]
+    ],
+    "3": [
+     [
+      "header",
+      [
+       235,
+       34,
+       30,
+       34,
+       30,
+       27,
+       29,
+       33
+      ]
+     ],
+     [
+      "packed",
+      [
+       238,
+       37,
+       33,
+       37,
+       33,
+       30,
+       32,
+       39
+      ]
+     ],
+     [
+      "symbols",
+      [
+       241,
+       43,
+       35,
+       41,
+       35,
+       34,
+       34,
+       43
+      ]
+     ]
+    ],
+    "suf": [
+     241,
+     54,
+     35,
+     43,
+     35,
+     36,
+     34,
+     45
+    ]
+   }
+  }
+ ],
+ "events": [
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L01",
+   "corp": "P8",
+   "seed": 3,
+   "lane": 0,
+   "L": 31,
+   "C": 241,
+   "k": 7,
+   "final": 2,
+   "pad": 1,
+   "blkoff": 55,
+   "modes": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "tok": 26,
+   "lenc": 51,
+   "litc": 16,
+   "distc": 18,
+   "footprint": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L01",
+   "corp": "P8",
+   "seed": 3,
+   "lane": 1,
+   "L": 7,
+   "C": 54,
+   "k": 2,
+   "final": 124,
+   "pad": 1,
+   "blkoff": 62,
+   "modes": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "tok": 26,
+   "lenc": 51,
+   "litc": 16,
+   "distc": 18,
+   "footprint": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L01",
+   "corp": "P8",
+   "seed": 3,
+   "lane": 2,
+   "L": 5,
+   "C": 35,
+   "k": 5,
+   "final": 8,
+   "pad": 1,
+   "blkoff": 67,
+   "modes": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "tok": 26,
+   "lenc": 51,
+   "litc": 16,
+   "distc": 18,
+   "footprint": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L01",
+   "corp": "P8",
+   "seed": 3,
+   "lane": 3,
+   "L": 6,
+   "C": 43,
+   "k": 5,
+   "final": 8,
+   "pad": 1,
+   "blkoff": 73,
+   "modes": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "tok": 26,
+   "lenc": 51,
+   "litc": 16,
+   "distc": 18,
+   "footprint": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L01",
+   "corp": "P8",
+   "seed": 3,
+   "lane": 4,
+   "L": 5,
+   "C": 35,
+   "k": 5,
+   "final": 8,
+   "pad": 1,
+   "blkoff": 78,
+   "modes": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "tok": 26,
+   "lenc": 51,
+   "litc": 16,
+   "distc": 18,
+   "footprint": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L01",
+   "corp": "P8",
+   "seed": 3,
+   "lane": 5,
+   "L": 5,
+   "C": 36,
+   "k": 4,
+   "final": 17,
+   "pad": 1,
+   "blkoff": 83,
+   "modes": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "tok": 26,
+   "lenc": 51,
+   "litc": 16,
+   "distc": 18,
+   "footprint": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L01",
+   "corp": "P8",
+   "seed": 3,
+   "lane": 6,
+   "L": 5,
+   "C": 34,
+   "k": 6,
+   "final": 4,
+   "pad": 1,
+   "blkoff": 88,
+   "modes": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "tok": 26,
+   "lenc": 51,
+   "litc": 16,
+   "distc": 18,
+   "footprint": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L01",
+   "corp": "P8",
+   "seed": 3,
+   "lane": 7,
+   "L": 6,
+   "C": 45,
+   "k": 3,
+   "final": 34,
+   "pad": 1,
+   "blkoff": 94,
+   "modes": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "tok": 26,
+   "lenc": 51,
+   "litc": 16,
+   "distc": 18,
+   "footprint": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  }
+ ],
+ "lanes_total": 8,
+ "lanes_nonempty": 8,
+ "comp_nonempty_bs": 1,
+ "replay": "match",
+ "overshoot": [
+  0
+ ],
+ "mok": true,
+ "eshat": "3f56e7613511a165"
+}

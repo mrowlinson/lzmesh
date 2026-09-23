@@ -1,0 +1,37 @@
+== natives (expect ACCEPT byte-exact) ==
+  FLIP/e01: ACCEPT ret=31 exact=True
+  FLIP/e05: ACCEPT ret=31 exact=True
+  FLIP/e09: ACCEPT ret=31 exact=True
+  L2R5/e01: ACCEPT ret=31 exact=False ***
+  L2R5/e05: ACCEPT ret=31 exact=False ***
+  L2R5/e09: ACCEPT ret=31 exact=False ***
+  T0/e01: ACCEPT ret=28 exact=True
+  T0/e05: ACCEPT ret=28 exact=True
+  T0/e09: ACCEPT ret=28 exact=True
+  u19n24/e01: ACCEPT ret=24 exact=True
+  u19n24/e05: ACCEPT ret=24 exact=True
+  u19n24/e09: ACCEPT ret=24 exact=True
+NATIVE-VERDICT: 9/12 byte-exact
+== replicas (R20: 0/9 on M36-port; R19-record: 6/6 on M35) ==
+  FLIP/e01/u=4: REFUSE ret=0 exact=False ***
+  FLIP/e05/u=4: REFUSE ret=0 exact=False ***
+  FLIP/e09/u=4: REFUSE ret=0 exact=False ***
+  L2R5/e01/u=2: REFUSE ret=0 exact=False ***
+  L2R5/e05/u=2: REFUSE ret=0 exact=False ***
+  L2R5/e09/u=2: REFUSE ret=0 exact=False ***
+  u19n24/e01/u=2: REFUSE ret=0 exact=False ***
+  u19n24/e05/u=2: REFUSE ret=0 exact=False ***
+  u19n24/e09/u=2: REFUSE ret=0 exact=False ***
+REPLICA-VERDICT: 0/9 byte-exact
+== twins (over-long vs 1B-twin must AGREE) ==
+  u=2: DIVERGE twin1B=ACCEPT ol=REFUSE ***
+  u=3: DIVERGE twin1B=ACCEPT ol=REFUSE ***
+  u=4: DIVERGE twin1B=ACCEPT ol=REFUSE ***
+  u=18: DIVERGE twin1B=ACCEPT ol=REFUSE ***
+TWIN-VERDICT: 25/29 agree (0 accept-pairs + 25 both-refuse)
+== floors u>=255 ==
+  u=0x100: REFUSE ret=0
+  u=0x10000: REFUSE ret=0
+  u=0xff: REFUSE ret=0
+  u=0xfffffff6: REFUSE ret=0
+CHECK-DONE

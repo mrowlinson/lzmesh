@@ -1,0 +1,10 @@
+=== forge R6C3b cap=64 expect=1 enclen=7 ===
+--- L0 ---
+dec enclen=7 cap=64 scratch=null ret=1
+--- L1 ---
+STATUS: dec enclen=7 cap=64 scratch=null ret=1
+--- L2 ---
+STATUS: dec enclen=7 cap=64 scratch=null ret=1
+declen L0=1 L1=1 L2=1
+CROSSLEG=SAME
+EXPECT=PASS

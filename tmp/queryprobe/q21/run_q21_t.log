@@ -1,0 +1,4 @@
+T-sk2s: n=1610 u=44 alg=0xe01 out=182 modes=146 m=2220 tc=59 lc=43 litc=65 dc=18 bo=27 fo=171 ib=6 idx=6 laneB=144 rt=ok ident=True 8cca581d7ade
+T-sk3s: n=1230 u=44 alg=0xe01 out=185 modes=146 m=2220 tc=51 lc=39 litc=89 dc=16 bo=25 fo=174 ib=6 idx=6 laneB=149 rt=ok ident=True 92554bfab2a3
+T-sk2b: n=1610 u=44 alg=0xe01 out=805 modes=18 m=2200 tc=71 lc=60 litc=1354 dc=26 bo=95 fo=794 ib=7 idx=7 laneB=699 rt=ok ident=True 4a06ad2d7083
+LEG-t FILED res_q21_t.json

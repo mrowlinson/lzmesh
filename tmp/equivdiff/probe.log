@@ -1,0 +1,6 @@
+scratch_dec=65536 scratch_enc=1388428
+selectors: 0xE00(e=23) 0xE01(e=23) 0xE05(e=23) 0xE09(e=23)
+SELFTEST passes=82 failures=0
+ROUNDTRIP pass=6033 fail=0
+UNALIGNED pass=289 fail=0
+TOTAL passes=6404 failures=0

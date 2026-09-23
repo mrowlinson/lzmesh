@@ -1,0 +1,72 @@
+# lldb batch: IO/driver audit + image list. Own process only.
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel/hwprobe
+# image list first (after launch, libs loaded) — do at entry breakpoint
+br set -n compression_decode_buffer
+br set -n mmap
+br set -n munmap
+br set -n open
+br set -n close
+br set -n read
+br set -n write
+br set -n ioctl
+br set -n sysctlbyname
+br set -n dlopen
+br set -n dlsym
+br set -n socket
+br set -n connect
+# log+continue on all IO breakpoints (ids 2..13), stop only on decode entry (id 1)
+br command add 2
+bt 4
+continue
+DONE
+br command add 3
+bt 4
+continue
+DONE
+br command add 4
+bt 4
+continue
+DONE
+br command add 5
+bt 4
+continue
+DONE
+br command add 6
+bt 4
+continue
+DONE
+br command add 7
+bt 4
+continue
+DONE
+br command add 8
+bt 4
+continue
+DONE
+br command add 9
+bt 4
+continue
+DONE
+br command add 10
+bt 4
+continue
+DONE
+br command add 11
+bt 4
+continue
+DONE
+br command add 12
+bt 4
+continue
+DONE
+br command add 13
+bt 4
+continue
+DONE
+run 1048576 1
+# stopped at decode entry:
+image list
+p/x $x5
+bt 3
+continue
+quit

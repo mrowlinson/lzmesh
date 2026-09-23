@@ -1,0 +1,11 @@
+(lldb) command source -s 0 'logs/H/h1.cmds'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/u11closer/logs/H/h1.cmds'.
+(lldb) target create u11probe_host
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/u11closer/u11probe_host' (arm64).
+(lldb) breakpoint set -a 0x19630ef84
+Breakpoint 1: address = 0x000000019630ef84
+(lldb) breakpoint command add 1
+(lldb) process launch -- enc inputs/h1cal.bin work/h1cal.lz 5
+enc=2006
+Process 15352 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/u11closer/u11probe_host' (arm64)
+Process 15352 exited with status = 0 (0x00000000)

@@ -1,0 +1,5 @@
+target create ./l1probe
+breakpoint set --address 0x196310678
+run 6
+bt 2
+register read w28 w26 w9

@@ -1,0 +1,39 @@
+gap-far ds=[12, 28, 40, 52] enc=7862 min_ns=39000 med_ns=41000 v=S tb=15 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+gap-far ds=[12, 28, 44, 60] enc=7864 min_ns=40000 med_ns=40000 v=S tb=42 d=28 ml=12 {'v': 'S', 'd': 28, 'ml': 12, 'tb': 42, 'ti': 3, 'new': 1, 'eff': 12}
+CHECKPOINT gap-far
+mod P=1504 enc=7902 min_ns=39000 med_ns=39000 v=S tb=234 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12}
+mod P=1552 enc=8006 min_ns=32000 med_ns=34000 v=RAW tb= d= ml= {'v': 'RAW'}
+mod P=1792 enc=7889 min_ns=40000 med_ns=47000 v=S tb=42 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12}
+mod P=1800 enc=7877 min_ns=39000 med_ns=40000 v=S tb=42 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12}
+mod P=2048 enc=7897 min_ns=39000 med_ns=39000 v=S tb=234 d=40 ml=12 {'v': 'S', 'd': 40, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12}
+mod P=2064 enc=8006 min_ns=33000 med_ns=35000 v=RAW tb= d= ml= {'v': 'RAW'}
+CHECKPOINT mod
+island isl=1 enc=7860 min_ns=40000 med_ns=47000 v=NEED-CAP-tot14 tb= d= ml= {'v': 'NEED-CAP-tot14'}
+island isl=2 enc=7862 min_ns=40000 med_ns=53000 v=S tb=15 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+island isl=101 enc=7862 min_ns=91000 med_ns=120000 v=S tb=15 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+island isl=102 enc=7862 min_ns=41000 med_ns=45000 v=S tb=15 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+CHECKPOINT island
+inter base enc=7891 min_ns=39000 med_ns=40000 v=S tb=234 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12}
+inter same-far enc=7882 min_ns=38000 med_ns=38000 v=S tb=42 d=500 ml=12 {'v': 'S', 'd': 500, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12}
+inter diff1-far enc=7884 min_ns=38000 med_ns=39000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+inter diff1-near enc=7883 min_ns=38000 med_ns=39000 v=S tb=42 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12}
+inter same-near enc=7882 min_ns=40000 med_ns=47000 v=S tb=42 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12}
+inter rand-far enc=7891 min_ns=38000 med_ns=39000 v=S tb=234 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12}
+CHECKPOINT inter
+coll val=00 enc=7884 min_ns=38000 med_ns=39000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=01 enc=7884 min_ns=38000 med_ns=45000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=02 enc=7884 min_ns=39000 med_ns=39000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=04 enc=7884 min_ns=38000 med_ns=42000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=12 enc=7884 min_ns=41000 med_ns=48000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=26 enc=7884 min_ns=38000 med_ns=39000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=35 enc=7884 min_ns=39000 med_ns=40000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=3a enc=7884 min_ns=38000 med_ns=47000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=6f enc=7884 min_ns=39000 med_ns=41000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=ac enc=7884 min_ns=39000 med_ns=39000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=ae enc=7884 min_ns=38000 med_ns=38000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=cd enc=7882 min_ns=39000 med_ns=40000 v=S tb=42 d=500 ml=12 {'v': 'S', 'd': 500, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12}
+coll val=f5 enc=7884 min_ns=54000 med_ns=98000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=fe enc=7884 min_ns=38000 med_ns=39000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=ff enc=7884 min_ns=39000 med_ns=49000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+coll val=62 enc=7884 min_ns=38000 med_ns=39000 v=LIT tb= d= ml= {'v': 'LIT', 'lit_pos': 1000, 'lit_len': 1, 'next': (1001, 11, 500, 105)}
+CHECKPOINT coll-sample (full 256 in prior stdout: 256/256 flip, 255 LIT + 1 S d500)

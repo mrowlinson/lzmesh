@@ -1,0 +1,55 @@
+(lldb) command script import ./copyloops.py
+copyloops: command installed
+(lldb) copyloops
+
+Watchpoint 1 hit:
+old value: 0
+new value: 65
+
+Watchpoint 1 hit:
+old value: 65
+new value: 16705
+
+Watchpoint 1 hit:
+old value: 16705
+new value: 4276545
+
+Watchpoint 1 hit:
+old value: 4276545
+new value: 1094795585
+
+Watchpoint 1 hit:
+old value: 1094795585
+new value: 280267669825
+
+Watchpoint 1 hit:
+old value: 280267669825
+new value: 4702111234474983745
+run e=27 d=10000 ok=1
+
+Watchpoint 1 hit:
+old value: 4702111234474983745
+new value: 4702111234474983764
+
+Watchpoint 1 hit:
+old value: 4702111234474983764
+new value: 7163385811044755540
+text e=79 d=50000 ok=1
+scratch d=65536 e=1388428
+copyloops: no target; creating
+copyloops: decode bp 1 locs
+copyloops: decode entry dst=0x100038000 dsz=65536 src=0x100018000 ssz=27 alg=0xe05
+copyloops: watchpoint 1 on dst 0x100038000
+copyloops: hit 1 store_pc=0x19630e570 caller=0x1963097b0
+copyloops: hit 2 store_pc=0x19630e804 caller=0x1963097b0
+copyloops: hit 3 store_pc=0x19630e828 caller=0x1963097b0
+copyloops: hit 4 store_pc=0x19630e830 caller=0x1963097b0
+copyloops: hit 5 store_pc=0x19630e838 caller=0x1963097b0
+copyloops: hit 6 store_pc=0x19630e848 caller=0x1963097b0
+copyloops: hit 7 store_pc=0x19630e570 caller=0x1963097b0
+copyloops: hit 8 store_pc=0x19630e668 caller=0x1963097b0
+copyloops: process exited
+copyloops: total_hits=8 distinct_callers=1
+copyloops: caller 0x1963097b0 x8 sym=compression_decode_buffer
+copyloops: done
+(lldb) quit

@@ -1,0 +1,46 @@
+25d2a36e8:	43 03 00 34	cbz	w3, 0x25d2a3750
+25d2a36ec:	f6 57 bd a9	stp	x22, x21, [sp, #-0x30]!
+25d2a36f0:	f4 4f 01 a9	stp	x20, x19, [sp, #0x10]
+25d2a36f4:	fd 7b 02 a9	stp	x29, x30, [sp, #0x20]
+25d2a36f8:	fd 83 00 91	add	x29, sp, #0x20
+25d2a36fc:	f5 03 03 aa	mov	x21, x3
+25d2a3700:	f3 03 02 aa	mov	x19, x2
+25d2a3704:	f4 03 00 aa	mov	x20, x0
+25d2a3708:	00 10 40 f9	ldr	x0, [x0, #0x20]
+25d2a370c:	82 16 40 f9	ldr	x2, [x20, #0x28]
+25d2a3710:	e3 03 13 aa	mov	x3, x19
+25d2a3714:	e4 03 15 aa	mov	x4, x21
+25d2a3718:	22 00 00 94	bl	_HuffmanBufferEncodeIO
+25d2a371c:	e0 01 f8 37	tbnz	w0, #0x1f, 0x25d2a3758
+25d2a3720:	60 03 00 34	cbz	w0, 0x25d2a378c
+25d2a3724:	88 0a 40 f9	ldr	x8, [x20, #0x10]
+25d2a3728:	89 2a 43 29	ldp	w9, w10, [x20, #0x18]
+25d2a372c:	2b 05 00 11	add	w11, w9, #0x1
+25d2a3730:	8b 1a 00 b9	str	w11, [x20, #0x18]
+25d2a3734:	7f 01 0a 6b	cmp	w11, w10
+25d2a3738:	04 99 40 fa	ccmp	x8, #0x0, #0x4, ls
+25d2a373c:	60 00 00 54	b.eq	0x25d2a3748
+25d2a3740:	6a 02 40 39	ldrb	w10, [x19]
+25d2a3744:	0a 69 29 38	strb	w10, [x8, x9]
+25d2a3748:	20 00 80 52	mov	w0, #0x1
+25d2a374c:	11 00 00 14	b	0x25d2a3790
+25d2a3750:	00 00 80 52	mov	w0, #0x0
+25d2a3754:	c0 03 5f d6	ret
+25d2a3758:	88 0a 40 f9	ldr	x8, [x20, #0x10]
+25d2a375c:	89 2a 43 29	ldp	w9, w10, [x20, #0x18]
+25d2a3760:	2b 01 15 0b	add	w11, w9, w21
+25d2a3764:	7f 01 0a 6b	cmp	w11, w10
+25d2a3768:	8b 1a 00 b9	str	w11, [x20, #0x18]
+25d2a376c:	04 99 40 fa	ccmp	x8, #0x0, #0x4, ls
+25d2a3770:	a0 00 00 54	b.eq	0x25d2a3784
+25d2a3774:	e2 03 15 2a	mov	w2, w21
+25d2a3778:	00 01 09 8b	add	x0, x8, x9
+25d2a377c:	e1 03 13 aa	mov	x1, x19
+25d2a3780:	b5 51 03 94	bl	0x25d377e54 ; symbol stub for: _memcpy
+25d2a3784:	00 00 80 52	mov	w0, #0x0
+25d2a3788:	02 00 00 14	b	0x25d2a3790
+25d2a378c:	40 00 80 52	mov	w0, #0x2
+25d2a3790:	fd 7b 42 a9	ldp	x29, x30, [sp, #0x20]
+25d2a3794:	f4 4f 41 a9	ldp	x20, x19, [sp, #0x10]
+25d2a3798:	f6 57 c3 a8	ldp	x22, x21, [sp], #0x30
+25d2a379c:	c0 03 5f d6	ret

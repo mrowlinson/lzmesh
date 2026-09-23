@@ -1,0 +1,21 @@
+__text addr 0x0000000000000460
+__text size 0x0000000000000080
+__text offset 1120
+__stubs addr 0x00000000000004e0
+__stubs size 0x000000000000000c
+__stubs offset 1248
+__const addr 0x00000000000004ec
+__const size 0x000000000000004c
+__const offset 1260
+__cstring addr 0x0000000000000538
+__cstring size 0x0000000000000008
+__cstring offset 1336
+__unwind_info addr 0x0000000000000540
+__unwind_info size 0x0000000000000060
+__unwind_info offset 1344
+__got addr 0x0000000000004000
+__got size 0x0000000000000008
+__got offset 16384
+--- data-symbols (s/S/d): ---
+00000000000004ec S _hello_lut
+000000000000052c S _hello_name

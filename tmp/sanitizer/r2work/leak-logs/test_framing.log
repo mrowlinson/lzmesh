@@ -1,0 +1,46 @@
+exit=0
+PASS  tag-reject 02
+PASS  tag-reject 03
+PASS  tag-reject 7f
+PASS  tag-reject 80
+PASS  tag-reject fe
+PASS  raw-1000
+PASS  raw-1A
+PASS  trail raw+1
+PASS  trail raw+5
+PASS  trail comp+2
+PASS  hdr C5 bo>fo
+PASS  hdr C4 bo<9
+PASS  hdr C2 ds0
+PASS  hdr C6 fo==ds
+PASS  hdr C6 fo>ds
+PASS  trunc raw-noEND
+PASS  trunc empty
+PASS  trunc comp-noEND
+---
+framing: pass=18 fail=0
+Process:         test_framing [40690]
+Path:            /Users/USER/*/test_framing
+Load Address:    0x100314000
+Identifier:      test_framing
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [40688]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:05:57.801 -0400
+Launch Time:     2026-09-17 15:05:57.792 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2320K
+Physical footprint (peak):  2320K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 40690: 189 nodes malloced for 30 KB
+Process 40690: 0 leaks for 0 total leaked bytes.
+

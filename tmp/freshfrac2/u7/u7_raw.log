@@ -1,0 +1,82 @@
+3 ctrl ds0=32984
+3 r0 ds0=32982 plant=[32982,32985) MOVED-BEFORE(match in blk1+)
+    tok2801=27/n/d298/lit0=32973/m32973+9
+    tok0=21/n/d62/lit0=32982/m32982+3
+3 r1 ds0=32980 plant=[32980,32983) MOVED-BEFORE(match in blk1+)
+    tok2801=25/n/d298/lit0=32973/m32973+7
+    tok0=21/n/d62/lit0=32980/m32980+3
+3 r2 ds0=32978 plant=[32978,32981) MOVED-BEFORE(match in blk1+)
+    tok2801=23/n/d39/lit0=32973/m32973+5
+    tok0=21/n/d100/lit0=32978/m32978+3
+3 r3 ds0=32976 plant=[32976,32979) MOVED-BEFORE(match in blk1+)
+    tok2801=21/n/d39/lit0=32973/m32973+3
+    tok0=21/n/d100/lit0=32976/m32976+3
+3 r4 ds0=32977 plant=[32974,32977) MOVED-AFTER(match in blk0)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=61/n/d100/lit0=32973/m32974+3
+3 r5 ds0=32978 plant=[32975,32978) MOVED-AFTER(match in blk0)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=a1/n/d100/lit0=32973/m32975+3
+5 ctrl ds0=32984
+5 r0 ds0=32982 plant=[32982,32987) MOVED-BEFORE(match in blk1+)
+    tok2801=27/n/d298/lit0=32973/m32973+9
+    tok0=23/n/d62/lit0=32982/m32982+5
+5 r1 ds0=32980 plant=[32980,32985) MOVED-BEFORE(match in blk1+)
+    tok2801=25/n/d298/lit0=32973/m32973+7
+    tok0=23/n/d62/lit0=32980/m32980+5
+5 r2 ds0=32978 plant=[32978,32983) MOVED-BEFORE(match in blk1+)
+    tok2801=23/n/d39/lit0=32973/m32973+5
+    tok0=23/n/d100/lit0=32978/m32978+5
+5 r3 ds0=32976 plant=[32976,32981) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=21/n/d39/lit0=32973/m32973+3
+    tok0=23/n/d100/lit0=32976/m32976+5
+5 r4 ds0=32979 plant=[32974,32979) MOVED-AFTER(match in blk0)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=63/n/d100/lit0=32973/m32974+5
+5 r5 ds0=32977 plant=[32977,32982) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=22/n/d39/lit0=32973/m32973+4
+    tok0=23/n/d100/lit0=32977/m32977+5
+8 ctrl ds0=32984
+8 r0 ds0=32982 plant=[32982,32990) MOVED-BEFORE(match in blk1+)
+    tok2801=27/n/d298/lit0=32973/m32973+9
+    tok0=26/n/d62/lit0=32982/m32982+8
+8 r1 ds0=32980 plant=[32980,32988) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=25/n/d298/lit0=32973/m32973+7
+    tok0=26/n/d62/lit0=32980/m32980+8
+8 r2 ds0=32978 plant=[32978,32986) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=23/n/d39/lit0=32973/m32973+5
+    tok0=26/n/d100/lit0=32978/m32978+8
+8 r3 ds0=32976 plant=[32976,32984) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=21/n/d39/lit0=32973/m32973+3
+    tok0=26/n/d100/lit0=32976/m32976+8
+8 r4 ds0=32982 plant=[32974,32982) MOVED-AFTER(match in blk0)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=66/n/d100/lit0=32973/m32974+8
+8 r5 ds0=32980 plant=[32980,32988) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=25/n/d298/lit0=32973/m32973+7
+    tok0=26/n/d62/lit0=32980/m32980+8
+20 ctrl ds0=32984
+20 r0 ds0=32982 plant=[32982,33002) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=27/n/d298/lit0=32973/m32973+9
+    tok0=28/n/d62/lit0=32982/m32982+10
+    tok1=28/n/d30/lit0=32992/m32992+10
+20 r1 ds0=32980 plant=[32980,33000) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=25/n/d298/lit0=32973/m32973+7
+    tok0=2a/n/d62/lit0=32980/m32980+12
+    tok1=26/n/d30/lit0=32992/m32992+8
+20 r2 ds0=32978 plant=[32978,32998) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=23/n/d39/lit0=32973/m32973+5
+    tok0=32/n/d100/lit0=32978/m32978+20
+20 r3 ds0=32976 plant=[32976,32996) MOVED-BEFORE(match in blk1+)
+    tok2800=2f/n/d243/lit0=32956/m32956+17
+    tok2801=21/n/d39/lit0=32973/m32973+3
+    tok0=32/n/d100/lit0=32976/m32976+20

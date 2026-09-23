@@ -1,0 +1,8 @@
+(lldb) command source -s 0 'lldb4.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/lldb4.txt'.
+(lldb) settings set auto-confirm true
+(lldb) target create ./g34
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34' (arm64).
+(lldb) # --- context disasm (static, TEXT only)
+(lldb) dis -s 0x19630de98 -c 8
+error: Failed to disassemble memory at 0x19630de98.

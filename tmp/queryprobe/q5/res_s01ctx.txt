@@ -1,0 +1,14 @@
+s01ctx n100 len=51 ds=100 L0=09000000020010000208 heads=02 00 00 00 00 00 00 RT=True
+H1 nat=02: 00=R 01=D 10=S 11=R
+H2 nat=00: 00=S 01=R 10=R 11=R
+H3 nat=00: 00=S 01=R 10=R 11=R
+H4 nat=00: 00=S 01=R 10=R 11=R
+H5 nat=00: 00=S 01=R 10=R 11=R
+H6 nat=00: 00=S 01=R 10=R 11=R
+H7 nat=00: 00=S 01=R 10=R 11=R
+L0[4] nat=02 accept=13: 02 04 08 10 20 40 80 06 0c 22 44 88 fe
+L0[8] nat=02 accept=14 lo=23459ac hi1=23459ac
+L0[6] nat=10 accept=11: 01 02 04 08 10 20 40 80 03 06 ff
+actives=[1]
+REV-analog N-kill H1->00: REF
+REV-analog s02 L0[8]->00: REF

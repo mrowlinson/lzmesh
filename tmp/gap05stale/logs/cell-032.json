@@ -1,0 +1,344 @@
+{
+ "cell": 32,
+ "corp": "P8",
+ "seed": 2,
+ "level": "L09",
+ "alg": "0xe09",
+ "n": 60000,
+ "enc_len": 99,
+ "dec_ret": 60000,
+ "reenc_ident": true,
+ "walk_ok": true,
+ "walk_why": "",
+ "nblocks": 1,
+ "sum_ds": 60000,
+ "blocks": [
+  {
+   "bi": 0,
+   "tag": 1,
+   "ds": 60000,
+   "bso": 11,
+   "fto": 88,
+   "flags": 146,
+   "modes": [
+    2,
+    2,
+    2,
+    0
+   ],
+   "tok": 18,
+   "lenc": 47,
+   "litc": 24,
+   "distc": 2,
+   "ib": 5,
+   "region": 77,
+   "lanes": [
+    31,
+    7,
+    5,
+    6,
+    6,
+    6,
+    5,
+    6
+   ],
+   "decode": "ok",
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "lanes_detail": [
+    {
+     "lane": 0,
+     "L": 31,
+     "C": 241,
+     "k": 7,
+     "final": 2,
+     "pad": 1,
+     "blkoff": 41,
+     "event": true
+    },
+    {
+     "lane": 1,
+     "L": 7,
+     "C": 54,
+     "k": 2,
+     "final": 124,
+     "pad": 1,
+     "blkoff": 48,
+     "event": true
+    },
+    {
+     "lane": 2,
+     "L": 5,
+     "C": 39,
+     "k": 1,
+     "final": 50,
+     "pad": 0,
+     "blkoff": 53,
+     "event": false
+    },
+    {
+     "lane": 3,
+     "L": 6,
+     "C": 45,
+     "k": 3,
+     "final": 23,
+     "pad": 0,
+     "blkoff": 59,
+     "event": false
+    },
+    {
+     "lane": 4,
+     "L": 6,
+     "C": 42,
+     "k": 6,
+     "final": 3,
+     "pad": 0,
+     "blkoff": 65,
+     "event": false
+    },
+    {
+     "lane": 5,
+     "L": 6,
+     "C": 41,
+     "k": 7,
+     "final": 0,
+     "pad": 0,
+     "blkoff": 71,
+     "event": false
+    },
+    {
+     "lane": 6,
+     "L": 5,
+     "C": 37,
+     "k": 3,
+     "final": 10,
+     "pad": 0,
+     "blkoff": 76,
+     "event": false
+    },
+    {
+     "lane": 7,
+     "L": 6,
+     "C": 45,
+     "k": 3,
+     "final": 5,
+     "pad": 0,
+     "blkoff": 82,
+     "event": false
+    }
+   ],
+   "snaps": {
+    "0": [
+     [
+      "header",
+      [
+       65,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "packed",
+      [
+       69,
+       2,
+       2,
+       2,
+       4,
+       4,
+       4,
+       4
+      ]
+     ],
+     [
+      "symbols",
+      [
+       79,
+       13,
+       13,
+       12,
+       14,
+       14,
+       14,
+       13
+      ]
+     ]
+    ],
+    "1": [
+     [
+      "header",
+      [
+       144,
+       13,
+       13,
+       12,
+       14,
+       14,
+       14,
+       13
+      ]
+     ],
+     [
+      "packed",
+      [
+       147,
+       16,
+       16,
+       15,
+       17,
+       19,
+       17,
+       20
+      ]
+     ],
+     [
+      "symbols",
+      [
+       152,
+       23,
+       18,
+       19,
+       19,
+       23,
+       19,
+       24
+      ]
+     ]
+    ],
+    "2": [
+     [
+      "header",
+      [
+       217,
+       23,
+       18,
+       19,
+       19,
+       23,
+       19,
+       24
+      ]
+     ],
+     [
+      "packed",
+      [
+       225,
+       29,
+       25,
+       29,
+       26,
+       29,
+       25,
+       34
+      ]
+     ],
+     [
+      "symbols",
+      [
+       241,
+       45,
+       39,
+       45,
+       42,
+       41,
+       37,
+       45
+      ]
+     ]
+    ],
+    "suf": [
+     241,
+     54,
+     39,
+     45,
+     42,
+     41,
+     37,
+     45
+    ]
+   }
+  }
+ ],
+ "events": [
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L09",
+   "corp": "P8",
+   "seed": 2,
+   "lane": 0,
+   "L": 31,
+   "C": 241,
+   "k": 7,
+   "final": 2,
+   "pad": 1,
+   "blkoff": 41,
+   "modes": [
+    2,
+    2,
+    2,
+    0
+   ],
+   "tok": 18,
+   "lenc": 47,
+   "litc": 24,
+   "distc": 2,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 60000,
+   "level": "L09",
+   "corp": "P8",
+   "seed": 2,
+   "lane": 1,
+   "L": 7,
+   "C": 54,
+   "k": 2,
+   "final": 124,
+   "pad": 1,
+   "blkoff": 48,
+   "modes": [
+    2,
+    2,
+    2,
+    0
+   ],
+   "tok": 18,
+   "lenc": 47,
+   "litc": 24,
+   "distc": 2,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  }
+ ],
+ "lanes_total": 8,
+ "lanes_nonempty": 8,
+ "comp_nonempty_bs": 1,
+ "replay": "match",
+ "overshoot": [
+  0
+ ],
+ "mok": true,
+ "eshat": "957eb4021beabdbe"
+}

@@ -1,0 +1,14 @@
+block#0 COMP pos=0 ds=114324 sA=9 sB=8566 blen=8576 out_off=0 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 92 04 ed 14 6e 0d ad 07 66 04 | u16le: 1170 5357 3438 1965 1126
+  bytereg=0 bitreg=8557
+block#1 COMP pos=8576 ds=229209 sA=9 sB=15965 blen=15975 out_off=114324 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 92 04 73 28 50 18 2e 07 37 0b | u16le: 1170 10355 6224 1838 2871
+  bytereg=0 bitreg=15956
+block#2 COMP pos=24551 ds=395540 sA=9 sB=25324 blen=25334 out_off=343533 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 92 04 00 40 b9 28 9a 08 ee 11 | u16le: 1170 16384 10425 2202 4590
+  bytereg=0 bitreg=25315
+block#3 COMP pos=49885 ds=309503 sA=9 sB=13557 blen=13567 out_off=739073 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 92 04 27 29 a4 1f 24 02 c8 06 | u16le: 1170 10535 8100 548 1736
+  bytereg=0 bitreg=13548
+TERM ok at 63452 enc_n=63453
+SUMMARY in_n=1048576 enc_n=63453 nblocks=4 nstored=0 ncomp=4 sum_dec=1048576 sum_ok=1 walk_ok=1 final_pos=63453

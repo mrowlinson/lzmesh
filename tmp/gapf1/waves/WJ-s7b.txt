@@ -1,0 +1,11 @@
+# WJ-s7b compact: cell pred auto_E05 mok enc_len modes counts term
+F1-K17       pred=record         auto=LAZY+2 ml=10 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=6/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-K18       pred=record         auto=LAZY+2 ml=11 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=6/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-K19       pred=record         auto=LAZY+2 ml=12 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=6/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-K20       pred=record         auto=LAZY+2 ml=13 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=6/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-K21       pred=record         auto=LAZY+2 ml=15 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=6/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-K22       pred=record         auto=LAZY+2 ml=17 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=6/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-K23       pred=record         auto=LAZY+2 ml=18 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=6/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-K24       pred=record         auto=LAZY+2 ml=19 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=6/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-L02       pred=TAKE           auto=LAZY+2 ml=9 d=60 nd=0 rep=0 lit=53 tok=c7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=4/lc=6/lit=171/dc=1 term=n(95,0,1) walk=True
+F1-L03       pred=TAKE           auto=TAKE ml=9 d=120 nd=1 rep=None lit=51 tok=e7 mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=5/lit=170/dc=2 term=n(95,0,2) walk=True

@@ -1,0 +1,609 @@
+[
+ {
+  "cell": "s4-triple-12-40-64-L09",
+  "phase": "supp3-tri",
+  "P": 200,
+  "dlist": [
+   12,
+   40,
+   64
+  ],
+  "L": 9,
+  "seed": 4660,
+  "N": 300,
+  "helpers": [
+   [
+    222,
+    8,
+    16
+   ],
+   [
+    250,
+    8,
+    16
+   ]
+  ],
+  "actual": {
+   "12": 9,
+   "40": 9,
+   "64": 9
+  },
+  "ties_at_L": [
+   12,
+   40,
+   64
+  ],
+  "ties_at_9": [
+   12,
+   40,
+   64
+  ],
+  "n_inc": 0,
+  "incidentals": [],
+  "earliest_ties": [
+   [
+    188,
+    [
+     28,
+     52
+    ],
+    2
+   ],
+   [
+    200,
+    [
+     12,
+     40,
+     64
+    ],
+    3
+   ]
+  ],
+  "enc_len": 285,
+  "blocks": [
+   "COMP(dec=300 modes=RAW,RAW,RAW,RAW t=6 l=7 lit=241 d=4 bs=7)"
+  ],
+  "accept": "ACCEPT",
+  "roundtrip": true,
+  "solved": true,
+  "solve_detail": {
+   "combo": [
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "per_block": [
+    {
+     "block": 0,
+     "suf": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "recent_out": [
+      8,
+      12,
+      28,
+      24
+     ],
+     "ntok": 6
+    }
+   ],
+   "recent_final": [
+    8,
+    12,
+    28,
+    24
+   ],
+   "ncomb_searched": 16
+  },
+  "matches_in_span": [
+   {
+    "pos": 160,
+    "len": 9,
+    "nom": 9,
+    "clamp": 0,
+    "d": 24,
+    "via": "new",
+    "byte": "0xe7",
+    "sym": "0x0f",
+    "suf": 1,
+    "blk": 0,
+    "recent_after": [
+     24,
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "pos": 188,
+    "len": 9,
+    "nom": 9,
+    "clamp": 0,
+    "d": 28,
+    "via": "new",
+    "byte": "0xe7",
+    "sym": "0x13",
+    "suf": 0,
+    "blk": 0,
+    "recent_after": [
+     28,
+     24,
+     1,
+     1
+    ]
+   },
+   {
+    "pos": 200,
+    "len": 9,
+    "nom": 9,
+    "clamp": 0,
+    "d": 12,
+    "via": "new",
+    "byte": "0xe7",
+    "sym": "0x0b",
+    "suf": 0,
+    "blk": 0,
+    "recent_after": [
+     12,
+     28,
+     24,
+     1
+    ]
+   }
+  ],
+  "winner_at_P": {
+   "at": "MATCH-START",
+   "pos": 200,
+   "len": 9,
+   "nom": 9,
+   "d": 12,
+   "via": "new",
+   "byte": "0xe7",
+   "sym": "0x0b",
+   "suf": 0,
+   "blk": 0,
+   "tok_i": 2,
+   "lit_run": 3,
+   "mcode": 7,
+   "recent_after": [
+    12,
+    28,
+    24,
+    1
+   ]
+  },
+  "first_match_in_span": {
+   "pos": 160,
+   "d": 24,
+   "via": "new",
+   "len": 9,
+   "byte": "0xe7"
+  }
+ },
+ {
+  "cell": "s4-triple-12-40-64-L12",
+  "phase": "supp3-tri",
+  "P": 200,
+  "dlist": [
+   12,
+   40,
+   64
+  ],
+  "L": 12,
+  "seed": 4660,
+  "N": 300,
+  "helpers": [
+   [
+    225,
+    8,
+    16
+   ],
+   [
+    253,
+    8,
+    16
+   ]
+  ],
+  "actual": {
+   "12": 12,
+   "40": 12,
+   "64": 12
+  },
+  "ties_at_L": [
+   12,
+   40,
+   64
+  ],
+  "ties_at_9": [
+   12,
+   40,
+   64
+  ],
+  "n_inc": 0,
+  "incidentals": [],
+  "earliest_ties": [
+   [
+    188,
+    [
+     28,
+     52
+    ],
+    2
+   ],
+   [
+    189,
+    [
+     28,
+     52
+    ],
+    2
+   ],
+   [
+    190,
+    [
+     28,
+     52
+    ],
+    2
+   ],
+   [
+    191,
+    [
+     28,
+     52
+    ],
+    2
+   ],
+   [
+    200,
+    [
+     12,
+     40,
+     64
+    ],
+    3
+   ]
+  ],
+  "enc_len": 275,
+  "blocks": [
+   "COMP(dec=300 modes=RAW,RAW,RAW,RAW t=6 l=6 lit=232 d=4 bs=7)"
+  ],
+  "accept": "ACCEPT",
+  "roundtrip": true,
+  "solved": true,
+  "solve_detail": {
+   "combo": [
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "per_block": [
+    {
+     "block": 0,
+     "suf": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "recent_out": [
+      8,
+      12,
+      28,
+      24
+     ],
+     "ntok": 6
+    }
+   ],
+   "recent_final": [
+    8,
+    12,
+    28,
+    24
+   ],
+   "ncomb_searched": 16
+  },
+  "matches_in_span": [
+   {
+    "pos": 160,
+    "len": 12,
+    "nom": 12,
+    "clamp": 0,
+    "d": 24,
+    "via": "new",
+    "byte": "0xea",
+    "sym": "0x0f",
+    "suf": 1,
+    "blk": 0,
+    "recent_after": [
+     24,
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "pos": 188,
+    "len": 12,
+    "nom": 12,
+    "clamp": 0,
+    "d": 28,
+    "via": "new",
+    "byte": "0xea",
+    "sym": "0x13",
+    "suf": 0,
+    "blk": 0,
+    "recent_after": [
+     28,
+     24,
+     1,
+     1
+    ]
+   },
+   {
+    "pos": 200,
+    "len": 12,
+    "nom": 12,
+    "clamp": 0,
+    "d": 12,
+    "via": "new",
+    "byte": "0x2a",
+    "sym": "0x0b",
+    "suf": 0,
+    "blk": 0,
+    "recent_after": [
+     12,
+     28,
+     24,
+     1
+    ]
+   }
+  ],
+  "winner_at_P": {
+   "at": "MATCH-START",
+   "pos": 200,
+   "len": 12,
+   "nom": 12,
+   "d": 12,
+   "via": "new",
+   "byte": "0x2a",
+   "sym": "0x0b",
+   "suf": 0,
+   "blk": 0,
+   "tok_i": 2,
+   "lit_run": 0,
+   "mcode": 10,
+   "recent_after": [
+    12,
+    28,
+    24,
+    1
+   ]
+  },
+  "first_match_in_span": {
+   "pos": 160,
+   "d": 24,
+   "via": "new",
+   "len": 12,
+   "byte": "0xea"
+  }
+ },
+ {
+  "cell": "s4-triple-16-48-80-L12",
+  "phase": "supp3-tri",
+  "P": 200,
+  "dlist": [
+   16,
+   48,
+   80
+  ],
+  "L": 12,
+  "seed": 4660,
+  "N": 300,
+  "helpers": [
+   [
+    225,
+    8,
+    16
+   ],
+   [
+    253,
+    8,
+    16
+   ]
+  ],
+  "actual": {
+   "16": 12,
+   "48": 12,
+   "80": 12
+  },
+  "ties_at_L": [
+   16,
+   48,
+   80
+  ],
+  "ties_at_9": [
+   16,
+   48,
+   80
+  ],
+  "n_inc": 0,
+  "incidentals": [],
+  "earliest_ties": [
+   [
+    184,
+    [
+     32,
+     64
+    ],
+    2
+   ],
+   [
+    185,
+    [
+     32,
+     64
+    ],
+    2
+   ],
+   [
+    186,
+    [
+     32,
+     64
+    ],
+    2
+   ],
+   [
+    187,
+    [
+     32,
+     64
+    ],
+    2
+   ],
+   [
+    200,
+    [
+     16,
+     48,
+     80
+    ],
+    3
+   ]
+  ],
+  "enc_len": 275,
+  "blocks": [
+   "COMP(dec=300 modes=RAW,RAW,RAW,RAW t=6 l=8 lit=232 d=3 bs=6)"
+  ],
+  "accept": "ACCEPT",
+  "roundtrip": true,
+  "solved": true,
+  "solve_detail": {
+   "combo": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "per_block": [
+    {
+     "block": 0,
+     "suf": [
+      0,
+      0,
+      0
+     ],
+     "recent_out": [
+      8,
+      16,
+      32,
+      1
+     ],
+     "ntok": 6
+    }
+   ],
+   "recent_final": [
+    8,
+    16,
+    32,
+    1
+   ],
+   "ncomb_searched": 8
+  },
+  "matches_in_span": [
+   {
+    "pos": 152,
+    "len": 12,
+    "nom": 12,
+    "clamp": 0,
+    "d": 32,
+    "via": "new",
+    "byte": "0xea",
+    "sym": "0x17",
+    "suf": 0,
+    "blk": 0,
+    "recent_after": [
+     32,
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "pos": 184,
+    "len": 12,
+    "nom": 12,
+    "clamp": 0,
+    "d": 32,
+    "via": "rep0",
+    "byte": "0xc7",
+    "sym": null,
+    "suf": null,
+    "blk": 0,
+    "recent_after": [
+     32,
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "pos": 200,
+    "len": 12,
+    "nom": 12,
+    "clamp": 0,
+    "d": 16,
+    "via": "new",
+    "byte": "0xea",
+    "sym": "0x0f",
+    "suf": 0,
+    "blk": 0,
+    "recent_after": [
+     16,
+     32,
+     1,
+     1
+    ]
+   }
+  ],
+  "winner_at_P": {
+   "at": "MATCH-START",
+   "pos": 200,
+   "len": 12,
+   "nom": 12,
+   "d": 16,
+   "via": "new",
+   "byte": "0xea",
+   "sym": "0x0f",
+   "suf": 0,
+   "blk": 0,
+   "tok_i": 2,
+   "lit_run": 4,
+   "mcode": 10,
+   "recent_after": [
+    16,
+    32,
+    1,
+    1
+   ]
+  },
+  "first_match_in_span": {
+   "pos": 152,
+   "d": 32,
+   "via": "new",
+   "len": 12,
+   "byte": "0xea"
+  }
+ }
+]

@@ -1,0 +1,61 @@
+   25d2a09a8 ldr | ldr q0,[x8]
+   25d2a09ac stur | stur q0,[x8, #0x4]
+   25d2a09b0 str | str w23,[sp, #0xa0]
+   25d2a09b4 add | add x8,x26,w11, UXTW 
+   25d2a09b8 cmp | cmp x8,x22
+   25d2a09bc b.cs | b.cs 0x25d2a0d60
+   25d2a09c0 add | add x24,x24,x9, LSR #0x3
+   25d2a09c4 add | add w9,w10,w12
+   25d2a09c8 add | add w27,w9,#0x2
+   25d2a09cc add | add w9,w11,w25
+   25d2a09d0 add | add x10,x9,w27, UXTW 
+   25d2a09d4 add | add x0,x16,w25, UXTW 
+   25d2a09d8 ldr | ldr x12,[sp, #0x88]
+   25d2a09dc cmp | cmp x10,x12
+   25d2a09e0 b.cs | b.cs 0x25d2a0ae8
+   25d2a09e4 ldr | ldr q0,[x26]
+   25d2a09e8 str | str q0,[x0], #0x10
+   25d2a09ec add | add x10,x16,x9
+   25d2a09f0 cmp | cmp x0,x10
+   25d2a09f4 b.cc | b.cc 0x25d2a0ad0
+   25d2a09f8 sub | sub w11,w23,#0x1
+   25d2a09fc cmp | cmp w9,w11
+   25d2a0a00 b.ls | b.ls 0x25d2a0d60
+   25d2a0a04 cmp | cmp w23,#0xf
+   25d2a0a08 b.hi | b.hi 0x25d2a0a8c
+   25d2a0a0c adrp | adrp x11,0x25d300000
+   25d2a0a10 add | add x11,x11,#0x35c
+   25d2a0a14 ldrb | ldrb w12,[x11, x23, LSL ]
+   25d2a0a18 adrp | adrp x11,0x25d300000
+   25d2a0a1c add | add x11,x11,#0x33c
+=> 25d2a0a20 ldrb | ldrb w11,[x11, x23, LSL ]
+   25d2a0a24 sub | sub x13,x10,x23
+   25d2a0a28 ldr | ldr x14,[x13]
+   25d2a0a2c str | str x14,[x10]
+   25d2a0a30 cmp | cmp w23,#0x7
+   25d2a0a34 b.hi | b.hi 0x25d2a0a74
+   25d2a0a38 adrp | adrp x14,0x25d300000
+   25d2a0a3c add | add x14,x14,#0x34c
+   25d2a0a40 ldrb | ldrb w14,[x14, x23, LSL ]
+   25d2a0a44 cmp | cmp w23,#0x3
+   25d2a0a48 b.hi | b.hi 0x25d2a0a64
+   25d2a0a4c ldrb | ldrb w15,[x13, #0x1]
+   25d2a0a50 strb | strb w15,[x10, #0x1]
+   25d2a0a54 ldrb | ldrb w15,[x13, #0x2]
+   25d2a0a58 strb | strb w15,[x10, #0x2]
+   25d2a0a5c ldrb | ldrb w13,[x13, #0x3]
+   25d2a0a60 strb | strb w13,[x10, #0x3]
+   25d2a0a64 add | add x13,x10,#0x4
+   25d2a0a68 sub | sub x13,x13,x14
+   25d2a0a6c ldr | ldr w13,[x13]
+   25d2a0a70 str | str w13,[x10, #0x4]
+   25d2a0a74 add | add x13,x10,#0x8
+   25d2a0a78 sub | sub x12,x13,x12
+   25d2a0a7c ldr | ldr x12,[x12]
+   25d2a0a80 str | str x12,[x10, #0x8]
+   25d2a0a84 mov | mov x23,x11
+   25d2a0a88 b | b 0x25d2a0a98
+   25d2a0a8c sub | sub x11,x10,x23
+   25d2a0a90 ldr | ldr q0,[x11]
+   25d2a0a94 str | str q0,[x10]
+   25d2a0a98 cmp | cmp w27,#0x11

@@ -1,0 +1,83 @@
+ENC-001 AGREE | SPEC-MATCH
+ENC-002 AGREE | SPEC-MATCH
+ENC-003 AGREE | SPEC-MATCH
+ENC-004 AGREE | SPEC-MATCH
+ENC-005 AGREE | SPEC-MATCH
+ENC-007 AGREE | SPEC-MATCH
+ENC-008 AGREE | SPEC-MATCH
+ENC-009 AGREE | SPEC-MATCH
+ENC-010 AGREE | SPEC-MATCH
+ENC-011 AGREE | SPEC-MATCH
+ENC-012 AGREE | SPEC-MATCH
+ENC-013 AGREE | SPEC-MATCH
+ENC-016 AGREE | SPEC-MATCH
+ENC-006 AGREE
+ENC-014 AGREE
+ENC-015 AGREE
+ENC-017 AGREE [(1, 27), (5, 27), (9, 27)]
+ENC-018 AGREE ['SPEC-MATCH', 'SPEC-MATCH', 'SPEC-MATCH']
+ENC-019 AGREE
+ENC-020 AGREE {0: 2176, 1: 457, 5: 480, 9: 480}
+ENC-021 AGREE {0: 49313, 1: 97, 5: 97, 9: 97}
+ENC-022 AGREE [(1048576, 5, 1048582), (1048576, 9, 1048582), (262144, 5, 556), (262144, 9, 556)]
+ENC-023 AGREE {0: 2099, 1: 2971, 5: 2904, 9: 2903}
+ENC-024 AGREE
+ENC-025 AGREE N+6: True
+ENC-026 AGREE
+ENC-027 AGREE
+   walk: # blk offset tag raw_size sA sB step |   0      0 01    16742    12  5361 5371 |   1   5371 01    39346     9 11839 11849 |   2  17220 01    13912    10  4178 4188 | END 3 @21408 total=70000
+   walk: # blk offset tag raw_size sA sB step |   0      0 01    65536     9   548 558 | END 1 @558 total=65536
+   walk: # blk offset tag raw_size sA sB step |   0      0 01    18259     9  6080 6090 |   1   6090 01    42430     9 13168 13178 |   2  19268 01     4847    10  1530 1540 | END 3 @20808 total=65536
+   walk: # blk offset tag raw_size sA sB step |   0      0 01    18673     9  6147 6157 |   1   6157 01    41894     9 12706 12716 |   2  18873 01     4969     9  1594 1604 | END 3 @20477 total=65536
+ENC-028 AGREE
+ENC-029 UNRESOLVED-PORT (no CLI cap); apple: full=50006; c50006->50006; c50005->0; c50004->0; c50003->0; c50002->0; c46921->0; c100->0; 
+ENC-030 AGREE [(1, 2, '40'), (2, 2, '80'), (3, 2, 'c0'), (4, 2, 'c0'), (5, 2, 'c0'), (6, 2, 'c0'), (7, 2, 'c0'), (8, 2, 'c0'), (9, 2, 'c0')]
+ENC-031 UNRESOLVED (input unknown)
+ENC-032 AGREE [(263, True), (264, True), (265, True), (266, True), (310, True), (65536, True), (1000000, True), (1048576, True)]
+ENC-033 AGREE [('A35', '4107194900'), ('A36', '41071a4900'), ('A60', '4107324900'), ('P4', '30313233ff007b'), ('P5', '3031323334ff01'), ('P10', '30313233343536'), ('P4-200', '30313233ff00a303')]
+ENC-034 UNRESOLVED (inputs unknown)
+ENC-035 AGREE [(1, 25, '414207405a'), (2, 26, '41424207805a'), (3, 28, '4142424207c05a00'), (4, 29, '414242424207c05a01'), (5, 30, '41424242424207c05a02'), (6, 31, '4142424242424207c05a03'), (7, 32, '414242424242424207c05a04'), (8, 33, '41424242424242424207c05a'), (9, 34, '4142424242424242424207c0'), (10, 26, '414207475a00'), (11, 26, '414207475a01'), (20, 26, '414207475a0a')]
+ENC-036 AGREE [(1, 2055), (5, 2059), (8, 2062), (9, 2063), (13, 2067), (14, 2068), (15, 2069), (16, 2070), (20, 2074)]
+ENC-037 AGREE
+ENC-038 AGREE determ: True
+ENC-039 AGREE
+ENC-040 AGREE stored-prop: True
+ENC-041 AGREE
+ENC-042 AGREE
+ENC-043 CENSUS nblk= 430 f0s= [0, 8, 9, 10, 18, 64, 73, 74, 130, 146, 520, 530, 584, 1042, 1106, 1168, 1170] hinib-bad= 0 E00=42/42
+ENC-044 CENSUS modes= [0, 1, 2] combos= 17
+ENC-045/046 UNRESOLVED (parse unavailable)
+ENC-047 UNRESOLVED (input unknown)
+ENC-048 AGREE
+DEC-001 AGREE
+DEC-002 AGREE
+DEC-003 AGREE
+DEC-004 AGREE | smallc0->0; smallc1->1; smallc2->2; smallc50->50; smallc99->99; smallc100->100; smallc110->100; abc0->0; abc1->1; abc2->2; abc500->500; abc999->999; abc1000->1000; abc1010->1000; storedc0->0; storedc1->1; storedc2->2; storedc10->10; storedc20->20; storedc21->21; storedc31->21; multic0->0; multic1->1; multic2->2; multic75000->75000; multic149999->149999; multic150000->150000; multic150010->150000; 
+DEC-005 AGREE nblks=3 blk1raw=80800 aret=80800
+DEC-006 AGREE
+DEC-007 AGREE
+DEC-008 AGREE
+DEC-009 AGREE
+DEC-010 AGREE | dsMAX-cap1000 -> ret=0 (record: exact-dst ACCEPT-clamped; big-dst -> 0); bigcap -> ret=0
+DEC-011 AGREE
+   apple-caps: smallp1c100->100; smallp1c101->0; smallp1000c100->100; smallp1000c1100->0; smallmaxc100->100; smallmaxc100->100; abp1c1000->1000; abp1c1001->0; abp1000c1000->1000; abp1000c2000->0; abmaxc1000->1000; abmaxc1000->1000; 
+DEC-013 AGREE | f2=5; 0->0; 1->0; 2->0; 3->0; 4->0; 5->0; 6->0; 7->0; 8->0; 9->0; 10->0; 11->0; 12->0; 13->0; 14->0; 15->0; 16->0; 17->0; 18->0; 100->0; 1000->0; 5000->0; 9999->0; 
+DEC-012 AGREE
+   regimes: [('small', -5, 95, '41414141'), ('small', -4, 96, '41414141'), ('small', -3, 97, '41414141'), ('small', -2, 98, '41414141'), ('small', -1, 99, '41414141'), ('small', 0, 100, '41414141'), ('small', 1, 0, ''), ('small', 2, 0, ''), ('small', 3, 0, ''), ('small', 4, 0, ''), ('small', 5, 0, ''), ('small', -50, 50, '41414141'), ('small', -10, 90, '41414141'), ('small', 10, 0, ''), ('small', 50, 0, ''), ('small', 100, 0, ''), ('small', 500, 0, ''), ('small', 1000, 0, ''), ('ab', -5, 995, '41424142'), ('ab', -4, 996, '41424142'), ('ab', -3, 997, '41424142'), ('ab', -2, 998, '41424142'), ('ab', -1, 999, '41424142'), ('ab', 0, 1000, '41424142'), ('ab', 1, 0, ''), ('ab', 2, 0, ''), ('ab', 3, 0, ''), ('ab', 4, 0, ''), ('ab', 5, 0, ''), ('ab', -500, 500, '41424142'), ('ab', -100, 900, '41424142'), ('ab', -50, 950, '41424142'), ('ab', -10, 990, '41424142'), ('ab', 10, 0, ''), ('ab', 50, 0, ''), ('ab', 100, 0, ''), ('ab', 500, 0, ''), ('ab', 1000, 0, ''), ('multi', -2, 0, ''), ('multi', -1, 0, ''), ('multi', 1, 150001, ''), ('multi', 2, 150002, '')]
+DEC-014 AGREE small:sA=12,sB=12; ab:sA=18,sB=18; 
+DEC-015 AGREE
+DEC-016 AGREE | small:ret=100 head=424242424242; ab:ret=1000 head=434243424342; p3:ret=1000 head=41595a41595a; 
+DEC-017 AGREE | ab:0x0->ret=1000 head=41424242; ab:0x2->ret=0 head=; ab:0x7->ret=0 head=; ab12:0x0->ret=24 head=41424242; ab12:0x2->ret=0 head=; ab12:0x7->ret=0 head=; 
+DEC-018 AGREE
+DEC-019 AGREE | carve-cap50 -> ret=50 prefix-ok=True
+DEC-020 AGREE | 99->99; 95->95; 90->90; 80->80; 70->70; 60->60; 50->50; 48->48; 40->40; 30->30; 20->20; 15->15; 101->0; 200->0; 
+DEC-021 AGREE | len5b->ret=100 is100A=True; len5b+ds101->ret=101 is101A=True; ab-d1->ret=1000 head=414242424242; ab-d3->ret=0 head=; 
+DEC-022 AGREE | small:bad=0; ab:bad=0; 
+DEC-023 AGREE | dist-REPEAT:aret=0; lit-HUFFMAN:aret=0; len-HUFFMAN:aret=0; 
+DEC-024 AGREE | nblks=3; b2litc0->aret=0 (record: prefix-exact, litc>=1 only @off0); 
+DEC-025 AGREE | f0:REJECT; f1:REJECT; mid:REJECT; footer:REJECT; lit:SILENT fd=0; len:REJECT; 
+DEC-026 AGREE bad=0
+DEC-027 AGREE
+DEC-028 UNRESOLVED-PORT; stored-small:en=16 zret=0 outhead=; comp-small:en=23 zret=18 outhead=0c000c0041075a49; comp-ab:en=29 zret=24 outhead=1200120041427fff; 
+DEC-029 AGREE
+SEEDS=77/77 AGREE=68 DIVERGE-ROWS=0 UNRESOLVED-ROWS=9

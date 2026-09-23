@@ -1,0 +1,5 @@
+CELL C07 N 49500 PAT base8 LVL 6 SEL 0xe06 DLOPEN /usr/lib/libcompression.dylib
+SCRATCH dec=65536 enc=1388428
+ENC 0 DEC 0 MOK -1 NB 0 WALK NOENC
+HEAD 
+XDEC viaE05 0

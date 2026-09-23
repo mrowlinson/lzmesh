@@ -1,0 +1,22 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-dumpconst.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-dumpconst.txt'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin' (arm64).
+(lldb) breakpoint set --name main
+Breakpoint 1: where = encspin`main, address = 0x00000001000004a0
+(lldb) run 1
+Process 67724 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin' (arm64)
+Process 67724 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000004a0 encspin`main
+encspin`main:
+->  0x1000004a0 <+0>:  sub    sp, sp, #0x70
+    0x1000004a4 <+4>:  stp    x24, x23, [sp, #0x30]
+    0x1000004a8 <+8>:  stp    x22, x21, [sp, #0x40]
+    0x1000004ac <+12>: stp    x20, x19, [sp, #0x50]
+Target 0: (encspin) stopped.
+(lldb) memory read --binary --outfile /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/logs/host-const.bin --count 487057 0x196368b90
+487057 bytes written to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/logs/host-const.bin'
+(lldb) memory read --binary --outfile /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/logs/host-common.bin --count 4608 0x1e9315400
+4608 bytes written to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/logs/host-common.bin'
+(lldb) quit

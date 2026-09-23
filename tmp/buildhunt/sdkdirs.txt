@@ -1,0 +1,27 @@
+=== SDK parent dir symlink check ===
+lrwxr-xr-x  1 root  wheel  14 Sep 14 16:23 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -> MacOSX27.0.sdk
+lrwxr-xr-x  1 root  wheel  14 Sep 14 16:13 /Library/Developer/CommandLineTools/SDKs/MacOSX27.sdk -> MacOSX27.0.sdk
+drwxr-xr-x  7 root  wheel  224 Aug 30 13:49 /Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk
+lrwxr-xr-x  1 root  wheel  14 Sep 14 16:22 /Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk -> MacOSX26.5.sdk
+drwxr-xr-x  7 root  wheel  224 May 12 18:29 /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk
+drwxrwxr-x  8 root  wheel  256 Sep 15 08:25 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk
+lrwxr-xr-x  1 root  wheel  13 Sep 15 08:06 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk -> AppleTVOS.sdk
+drwxrwxr-x  9 root  wheel  288 Sep 15 08:25 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk
+lrwxr-xr-x  1 root  wheel  20 Sep 15 08:15 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk -> AppleTVSimulator.sdk
+drwxr-xr-x  6 root  wheel  192 Sep 15 08:25 /Applications/Xcode.app/Contents/Developer/Platforms/DriverKit.platform/Developer/SDKs/DriverKit.sdk
+lrwxr-xr-x  1 root  wheel  13 Sep 15 08:08 /Applications/Xcode.app/Contents/Developer/Platforms/DriverKit.platform/Developer/SDKs/DriverKit27.0.sdk -> DriverKit.sdk
+drwxr-xr-x  7 root  wheel  224 Sep 15 08:26 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
+lrwxr-xr-x  1 root  wheel  10 Sep 15 08:13 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -> MacOSX.sdk
+lrwxr-xr-x  1 root  wheel  10 Sep 15 08:13 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.sdk -> MacOSX.sdk
+drwxrwxr-x  9 root  wheel  288 Sep 15 08:28 /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS.sdk
+lrwxr-xr-x  1 root  wheel  11 Sep 15 08:10 /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk -> WatchOS.sdk
+drwxrwxr-x  10 root  wheel  320 Sep 15 08:28 /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk
+lrwxr-xr-x  1 root  wheel  18 Sep 15 08:15 /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk -> WatchSimulator.sdk
+drwxrwxr-x  8 root  wheel  256 Sep 15 08:28 /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS.sdk
+lrwxr-xr-x  1 root  wheel  8 Sep 15 08:12 /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS27.0.sdk -> XROS.sdk
+drwxrwxr-x  9 root  wheel  288 Sep 15 08:29 /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk
+lrwxr-xr-x  1 root  wheel  15 Sep 15 08:13 /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator27.0.sdk -> XRSimulator.sdk
+drwxrwxr-x  8 root  wheel  256 Sep 15 08:29 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk
+lrwxr-xr-x  1 root  wheel  12 Sep 15 08:08 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk -> iPhoneOS.sdk
+drwxrwxr-x  9 root  wheel  288 Sep 15 08:30 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk
+lrwxr-xr-x  1 root  wheel  19 Sep 15 08:16 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -> iPhoneSimulator.sdk

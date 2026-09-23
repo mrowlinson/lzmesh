@@ -1,0 +1,52 @@
+(lldb) command source -s 0 'expG2C.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2gate/expG2C.lldb'.
+(lldb) # expG2C.lldb — L3' shared b.hi, len 31528. expect 2 hits: N then T.
+(lldb) target create ./t2gate_lldb
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2gate/t2gate_lldb' (arm64).
+(lldb) br set -n main
+Breakpoint 1: where = t2gate_lldb`main + 24 at t2gate_lldb.c:18:14, address = 0x0000000100000550
+(lldb) run 31528
+Process 37697 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2gate/t2gate_lldb' (arm64)
+Process 37697 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000550 t2gate_lldb`main(argc=2, argv=0x000000016fdff1d8) at t2gate_lldb.c:18:14
+   15  	static uint16_t u16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
+   16  	static uint32_t u32(const uint8_t *p) { return (uint32_t)(p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24)); }
+   17  	int main(int argc, char **argv) {
+-> 18  	  long len = argc > 1 ? atol(argv[1]) : 31560;
+    	             ^
+   19  	  long mutpos = argc > 2 ? atol(argv[2]) : -1;
+   20  	  uint8_t *in = malloc(len ? (size_t)len : 1);
+   21  	  uint8_t *enc = malloc((size_t)len + 4096);
+Target 0: (t2gate_lldb) stopped.
+(lldb) memory read -c 8 -f x 0x19631093C
+0x19631093c: 0x6b03013f 0x540003a8 0xb9409be9 0xb9408bea
+0x19631094c: 0x6b0a013f 0x1a8a8129 0xb94107ea 0x71009d5f
+(lldb) br set -a 0x196310940
+Breakpoint 2: where = libcompression.dylib`msh_encode_buffer + 7680, address = 0x0000000196310940
+(lldb) br command add 2
+(lldb) br delete 1
+1 breakpoints deleted; 0 breakpoint locations disabled.
+(lldb) run 31528
+Process 37697 exited with status = 9 (0x00000009) killed
+(lldb)  register read w9 w3 w28 w10 cpsr
+      w9 = 0x000024d4
+      w3 = 0x00007b28
+     w28 = 0x000024cb
+     w10 = 0x000024c6
+    cpsr = 0x80001000
+(lldb)  continue
+Process 37702 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w9 w3 w28 w10 cpsr
+      w9 = 0x00007b29
+      w3 = 0x00007b28
+     w28 = 0x00007b20
+     w10 = 0x00007b1e
+    cpsr = 0x20001000
+(lldb)  continue
+Process 37702 resuming
+Command #2 'continue' continued the target.
+len=31528 enc=14806 dec=31528 mok=1 nb=2
+Process 37702 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2gate/t2gate_lldb' (arm64)
+Process 37702 exited with status = 0 (0x00000000)

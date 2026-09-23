@@ -1,0 +1,16 @@
+{
+  "input": "s09-n64-sparse",
+  "selector": "0xe00",
+  "raw_len": 64,
+  "stream_len": 51,
+  "stream_sha": "9a8979acf045381e",
+  "mut": "dup_concat",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 5,
+  "mut_len": 102,
+  "mut_sha": "263b4b85a88fa12d",
+  "vector": "s09-n64-sparse-0xe00-m5.bin"
+}

@@ -1,0 +1,38 @@
+exit=0
+PASS  e00 n000000.bin n=0
+PASS  e00 n000001.bin n=1
+PASS  e00 n000008.bin n=8
+PASS  e00 n000021.bin n=21
+XPASS e00 n000022.bin n=22 :: comp decode exact; COMP landed
+XPASS e00 n000032.bin n=32 :: comp decode exact; COMP landed
+XPASS e00 n000100.bin n=100 :: comp decode exact; COMP landed
+XPASS e00 n001000.bin n=1000 :: comp decode exact; COMP landed
+XPASS e00 n004096.bin n=4096 :: comp decode exact; COMP landed
+XPASS e00 n032768.bin n=32768 :: comp decode exact; COMP landed
+---
+e00-vectors: pass=4 fail=0 xfail=0 xpass=6
+Process:         test_e00_vectors [45546]
+Path:            /Users/USER/*/test_e00_vectors
+Load Address:    0x100e64000
+Identifier:      test_e00_vectors
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [45543]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:31:25.617 -0400
+Launch Time:     2026-09-17 15:31:25.602 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2672K
+Physical footprint (peak):  2672K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 45546: 189 nodes malloced for 30 KB
+Process 45546: 0 leaks for 0 total leaked bytes.
+

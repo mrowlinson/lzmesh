@@ -1,0 +1,9 @@
+R=1 native: ok ret=36 len=29
+  modes=0x0000: ok ret=36 SAME
+  modes=0x0040: ok ret=36 SAME
+  modes=0x0080: refused ret=0
+R=2 native: ok ret=37 len=30
+  modes=0x0000: ok ret=37 SAME
+  modes=0x0040: ok ret=37 SAME
+  modes=0x0080: refused ret=0
+TOTAL oracle decodes: 8

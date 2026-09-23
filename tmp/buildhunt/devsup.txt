@@ -1,0 +1,14 @@
+=== DeviceSupport 26.5.1 top ===
+total 16
+drwxr-xr-x  8 mrowlinson  staff  256 Jun 10 11:25 .
+drwxr-xr-x  3 mrowlinson  staff   96 Jun 22 09:00 ..
+-rw-r--r--  1 mrowlinson  staff    0 Jun 10 11:13 .copying_lock
+-rw-r--r--  1 mrowlinson  staff  181 Jun 10 11:25 .finalized
+-rw-r--r--  1 mrowlinson  staff    0 Jun 10 11:24 .processed_dyld_shared_cache_arm64e
+-rw-r--r--  1 mrowlinson  staff    0 Jun 10 11:13 .processing_lock
+-rw-r--r--  1 mrowlinson  staff  357 Jun 10 11:25 Info.plist
+drwxr-xr-x  4 mrowlinson  staff  128 Jun 10 11:25 Symbols
+=== find caches/symbols/libcompression ===
+/Users/mrowlinson/Library/Developer/Xcode/iOS DeviceSupport/iPhone18,2 26.5.1 (23F81)/.processed_dyld_shared_cache_arm64e
+/Users/mrowlinson/Library/Developer/Xcode/iOS DeviceSupport/iPhone18,2 26.5.1 (23F81)/Symbols/usr/lib/libcompression.dylib
+5.7G	/Users/mrowlinson/Library/Developer/Xcode/iOS DeviceSupport/iPhone18,2 26.5.1 (23F81)

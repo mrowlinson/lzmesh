@@ -1,0 +1,27 @@
+CELL len=1048576 mut=-1
+DS 65536 ES 1388428
+ENC 474472 DEC 1048576 MOK 1
+NB 22 TRAIL 0
+B0 tag=01 raw=9419 bitoff=9 footoff=4479 enclen=4489 flags=0492 tok=2702 len=26 lit=392 dist=2654 spend=16390 fnv=29732b85db0d2edc
+B1 tag=01 raw=22101 bitoff=10 footoff=10292 enclen=10302 flags=0452 tok=5501 len=1 lit=218 dist=5410 spend=32770 fnv=5faebaf73fa4ba95
+B2 tag=01 raw=48521 bitoff=9 footoff=22039 enclen=22049 flags=0412 tok=10483 len=0 lit=427 dist=10308 spend=62450 fnv=474b9958109198ac
+B3 tag=01 raw=51402 bitoff=9 footoff=23131 enclen=23141 flags=0412 tok=10443 len=0 lit=463 dist=10309 spend=62451 fnv=137daaa16a9562d2
+B4 tag=01 raw=52195 bitoff=9 footoff=23456 enclen=23466 flags=0412 tok=10449 len=0 lit=529 dist=10295 spend=62453 fnv=9e79ff97327a9371
+B5 tag=01 raw=52786 bitoff=9 footoff=23684 enclen=23694 flags=0412 tok=10432 len=0 lit=588 dist=10286 spend=62450 fnv=c6f26d2656adbd35
+B6 tag=01 raw=53011 bitoff=9 footoff=23913 enclen=23923 flags=0412 tok=10420 len=0 lit=610 dist=10284 spend=62450 fnv=2ebbf852b6bd8a5f
+B7 tag=01 raw=53580 bitoff=9 footoff=24108 enclen=24118 flags=0412 tok=10418 len=0 lit=700 dist=10267 spend=62453 fnv=5e7c925fbd7d4451
+B8 tag=01 raw=53596 bitoff=9 footoff=24153 enclen=24163 flags=0412 tok=10415 len=0 lit=680 dist=10271 spend=62450 fnv=c78d51973a54bd6f
+B9 tag=01 raw=53684 bitoff=9 footoff=24219 enclen=24229 flags=0412 tok=10420 len=0 lit=708 dist=10264 spend=62448 fnv=d0875eac45549af8
+B10 tag=01 raw=53860 bitoff=9 footoff=24320 enclen=24330 flags=0412 tok=10405 len=0 lit=696 dist=10270 spend=62451 fnv=a324cdee8b551a07
+B11 tag=01 raw=53645 bitoff=9 footoff=24326 enclen=24336 flags=0412 tok=10412 len=0 lit=751 dist=10257 spend=62448 fnv=628ed1c4bdb64bae
+B12 tag=01 raw=53918 bitoff=9 footoff=24439 enclen=24449 flags=0412 tok=10398 len=0 lit=710 dist=10269 spend=62453 fnv=1a2c54a3c561f825
+B13 tag=01 raw=53931 bitoff=9 footoff=24422 enclen=24432 flags=0412 tok=10410 len=0 lit=709 dist=10266 spend=62449 fnv=ebddd77a6690d148
+B14 tag=01 raw=54078 bitoff=9 footoff=24478 enclen=24488 flags=0412 tok=10412 len=0 lit=736 dist=10261 spend=62453 fnv=3992c796d7e1d6b7
+B15 tag=01 raw=54063 bitoff=9 footoff=24455 enclen=24465 flags=0412 tok=10407 len=0 lit=695 dist=10270 spend=62452 fnv=deadfad8908cd19a
+B16 tag=01 raw=54196 bitoff=9 footoff=24531 enclen=24541 flags=0412 tok=10408 len=0 lit=754 dist=10258 spend=62452 fnv=b1efecf36894d098
+B17 tag=01 raw=54306 bitoff=9 footoff=24587 enclen=24597 flags=0412 tok=10398 len=0 lit=709 dist=10269 spend=62452 fnv=e567205569a29ee6
+B18 tag=01 raw=54495 bitoff=9 footoff=24601 enclen=24611 flags=0412 tok=10395 len=0 lit=751 dist=10261 spend=62451 fnv=f69543b570cb37fb
+B19 tag=01 raw=54402 bitoff=9 footoff=24608 enclen=24618 flags=0412 tok=10407 len=0 lit=765 dist=10256 spend=62452 fnv=93aecb6d17d5d3c0
+B20 tag=01 raw=54560 bitoff=10 footoff=24674 enclen=24684 flags=0452 tok=10399 len=1 lit=801 dist=10250 spend=62451 fnv=3ab6d38b1964b596
+B21 tag=01 raw=2827 bitoff=10 footoff=1336 enclen=1346 flags=0452 tok=526 len=1 lit=49 dist=519 spend=3171 fnv=879234d39e2e36a4
+F0 29732b85db0d2edc F1 5faebaf73fa4ba95

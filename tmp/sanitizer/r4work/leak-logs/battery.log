@@ -1,0 +1,40 @@
+ok selftest_pack1=0
+ok d06 counts
+ok f1 counts
+ok f2 counts
+ok f3 counts
+ok f4 counts
+ok f3 S3.3 region round-trip
+ok d06/f1/f2/f4 bo==fo empty-region
+ok dist-formula 7/7 filed pairs
+ok h6 63B lit-freq shape
+ok h6 len-chain mc457/ml459
+ok h6 totals 510=ds
+ok h6 dist d51
+ok h6 region bytes (idx head; ib in tail)
+BATTERY ALL-OK
+Process:         battery_plain [50931]
+Path:            /Users/USER/*/battery_plain
+Load Address:    0x104bac000
+Identifier:      battery_plain
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [50927]
+Target Type:     live task
+
+Date/Time:       2026-09-17 16:34:12.008 -0400
+Launch Time:     2026-09-17 16:34:11.997 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2272K
+Physical footprint (peak):  2272K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 50931: 189 nodes malloced for 15 KB
+Process 50931: 0 leaks for 0 total leaked bytes.
+

@@ -1,0 +1,62 @@
+{
+  "cells": 59752,
+  "fail_findings": 30432,
+  "buckets": {
+    "DEC_ZERO_ASYM": 30432
+  },
+  "agree_cells": 29320,
+  "oracle_enc_refused": 0,
+  "apple_tag_hist": {
+    "0xff": 616,
+    "0x00": 28704,
+    "0x01": 30432
+  },
+  "asym_by_apple_tag": {
+    "0x01": 30432
+  },
+  "seconds": 1305.9,
+  "tier": "dec-enc-merged",
+  "parts": [
+    {
+      "ch0": {
+        "DEC_ZERO_ASYM": 3923
+      }
+    },
+    {
+      "ch1": {
+        "DEC_ZERO_ASYM": 3928
+      }
+    },
+    {
+      "ch2": {
+        "DEC_ZERO_ASYM": 3932
+      }
+    },
+    {
+      "ch3": {
+        "DEC_ZERO_ASYM": 4046
+      }
+    },
+    {
+      "ch4": {
+        "DEC_ZERO_ASYM": 3895
+      }
+    },
+    {
+      "ch5": {
+        "DEC_ZERO_ASYM": 3947
+      }
+    },
+    {
+      "ch6": {
+        "DEC_ZERO_ASYM": 3989
+      }
+    },
+    {
+      "ch7": {
+        "DEC_ZERO_ASYM": 2772
+      }
+    }
+  ],
+  "verdict": "FAIL"
+}

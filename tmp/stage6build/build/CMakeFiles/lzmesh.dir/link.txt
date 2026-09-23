@@ -1,0 +1,2 @@
+/usr/bin/ar qc liblzmesh.a CMakeFiles/lzmesh.dir/src/lzmesh.c.o
+/usr/bin/ranlib liblzmesh.a

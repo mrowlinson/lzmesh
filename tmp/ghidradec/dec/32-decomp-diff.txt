@@ -1,0 +1,81 @@
+lines pal=669 msh=673 difflines=1172
+--- pal265-decomp
++++ msh27-decomp
+@@ -3,3 +3,3 @@
+ 
+-ulong _pal_decode_buffer(byte *param_1,ulong param_2,long param_3,ulong param_4,long param_5)
++ulong _msh_decode_buffer(byte *param_1,ulong param_2,long param_3,ulong param_4,long param_5)
+ 
+@@ -8,20 +8,20 @@
+ ushort *puVar2;
+-uint uVar3;
+-uint *puVar4;
+-byte *pbVar5;
+-byte bVar6;
+-char cVar7;
+-code cVar8;
++byte *pbVar3;
++uint uVar4;
++uint *puVar5;
++byte *pbVar6;
++byte bVar7;
++char cVar8;
+ code cVar9;
+ code cVar10;
+-ushort uVar11;
++code cVar11;
+ ushort uVar12;
+ ushort uVar13;
+-byte bVar14;
+-uint uVar15;
+-bool bVar16;
+-int iVar17;
+-ulong uVar18;
+-uint uVar19;
+-ulong uVar20;
++ushort uVar14;
++byte bVar15;
++uint uVar16;
++bool bVar17;
++int iVar18;
++ulong uVar19;
++uint uVar20;
+ ulong uVar21;
+@@ -30,9 +30,9 @@
+ ulong uVar24;
+-uint uVar25;
+-ulong uVar26;
+-ulong uVar27;
+-uint uVar28;
+-ulong uVar29;
++ulong uVar25;
++uint uVar26;
++uint *puVar27;
++ulong uVar28;
++uint uVar29;
+ ulong uVar30;
+-uint *puVar31;
++undefined8 *puVar31;
+ uint *puVar32;
+@@ -40,22 +40,23 @@
+ long lVar34;
+-uint uVar35;
+-byte *pbVar36;
+-uint uVar37;
++uint *puVar35;
++uint uVar36;
++byte *pbVar37;
+ uint uVar38;
+ uint uVar39;
+-ulong *puVar40;
+-uint uVar41;
+-byte *pbVar42;
+-uint *puVar43;
+-ulong uVar44;
+-ulong uVar45;
+-uint *puVar46;
++uint uVar40;
++ulong uVar41;
++ulong *puVar42;
++uint uVar43;
++byte *pbVar44;

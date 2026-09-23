@@ -1,0 +1,91 @@
+# LZMESH Cleanroom — Session Resume
+
+Owner order 2026-09-18: previous session handed off here. New session starts here.
+Repo root: `/Users/mrowlinson/Projects/LZMESH-cleanroom/`
+Standing owner orders: EVERY agent at MAX effort; hold 6+ agents running at all times;
+don't stop until complete. Do NOT spawn agents until the owner says resume.
+
+## Lane positions (latest LANDED, verified first-hand at cutoff)
+
+| Lane | Landed | Key facts |
+|---|---|---|
+| Triage | R297 FULL 377L `tmp/triage/REFRESH297-NOTES.md` | 0+114, STAGE-1..114, A293 1st-NEW scope-CONFIRMED, V215 HOLD cited |
+| Audit | A382 SOUND `tmp/audit/AUDIT-R382.md` | A381-only, 115L shape, 2 carried minors, 0 new, 0 forks, split 0+39 |
+| Verdict | V223 HOLD 11/21 NO-GO ~98% 0 flips `tmp/verdict/VERDICT-R223.md` | 385L, pins-1..223, G21-96/20; R11-29TH + Q100-FULL + R296/R297 folded |
+| Publish | P344 NO-GO 0 flips `tmp/publish/PUBLISH-R344.md` | 45L; R297-FULL-377L + Q100-FULL-1766L folded HERE |
+| XWall | X294 FULL 422L `tmp/derivation/XWALL-R294.md` | Completed via PARTIAL-adopt after 5 infra deaths; shorter than X293-939L, chain by reference intact |
+| Hunter | Q100 FULL 1766L `tmp/u34/U34-Q100-LOG.md` | 2630 probes / 5260 encodes, 1+63+3 clean sweep, HUNT44 CLOSED (gap-38-x5, STALL-71-x6), HUNT45-TOE intake |
+| EncBatt | ENC-R11 COMPLETE 195L `tmp/encbatt/ENC-BATT-R11.md` | DIFF 3,957; FIXED-1 (s58 e01) / REGRESSED-0; FIX-L + FIX-M landed UNCOMMITTED in `tmp/portrepo/src/lzmesh_enc.c`; T2 NEGATIVE final |
+| Spec | SPEC-VERIFY-R74 `tmp/specfinal/SPEC-VERIFY-R74.md` | 308L; v12 UNCHANGED (1363L, sha `210edec0…cea44b`); V223 folded; cert STAYS R9 |
+
+Global: verdict HOLD 11/21, 0 flips all session; publish NO-GO, 0 flips all
+session. Mailbox `MAILBOX.md` ends L5310, R167 latest, zero new rows all session.
+Completion (HOLD→GO + publish GO) is NOT close — see note at bottom.
+
+## In-flight at cutoff (die with old session — VERIFY each file before treating as landed)
+
+- triage-r298-retry → `tmp/triage/REFRESH298-NOTES.md` PRESENT 380L, tail looks
+  FULL (377+3 shape, first-stage-carry line). Verify Split+Gaps + no further
+  growth: if FULL, next is R299; else R298-retry (adopt partial).
+- verdict-v224-retry2 → `tmp/verdict/VERDICT-R224.md` PRESENT 354L, tail cut
+  mid-sentence → PARTIAL likely (V223 was 385L). Verify: if FULL 0-flips, next
+  is V225; else V224-retry (adopt partial).
+- publish-p345-retry2 → `tmp/publish/PUBLISH-R345.md` ABSENT. Dispatch P345 fresh.
+- spec-r75-retry → `tmp/specfinal/SPEC-VERIFY-R75.md` ABSENT. Dispatch R75 fresh.
+- audit-r383 → `tmp/audit/AUDIT-R383.md` ABSENT. Dispatch A383 fresh.
+- hunter-q101 → `tmp/u34/U34-Q101-LOG.md` PRESENT 728L. Header claims FULL but
+  length says PARTIAL (Q100 was 1766L). Verify tail + probe tally: if truly
+  FULL, next is Q102; else Q101-retry (adopt partial, re-grade ONLY completed
+  probes).
+- encbatt-r12 → `tmp/encbatt/ENC-BATT-R12.md` PRESENT 76L INTERIM header
+  (QM-GAP3 + PAD-L5/L9 + T2 multi-parse). Adopt-and-complete as R12-retry,
+  NOT R13.
+- xwall-r295 → NEVER SPAWNED (X294 landed at cutoff). Dispatch X295 fresh
+  (basis: X294 422L FULL + triage R297/R298 + mailbox tail).
+
+## Resume order
+
+1. `ls` + head/tail each in-flight file above. FULL-shape + closed tail =
+   landed; absent/partial = re-dispatch that SAME number as RETRY with
+   adopt-partial brief (never a duplicate number).
+2. Refill every lane to next: R298/R299, V224/V225, P345, R75, A383,
+   Q101/Q102, R12, X295.
+3. Target 8/8 slots, 6+ minimum at all times. `root_capacity_exhausted` means
+   a stale just-finished slot — retry with a NEW command_id on next landing.
+   Trust the registry over the owner's UI on live counts (disagreed before).
+4. First verification: re-read this file's "latest LANDED" row per lane and
+   confirm each file still matches (wc -l + tail) before dispatching.
+
+## Standing conventions (do not renegotiate)
+
+- Sibling-project cleanroom wall: agents get read_file-ONLY allow-lists, NEVER
+  base search, NO main LZMESH source, NO evidence, NO .c files (exceptions:
+  enc-batt edits `tmp/portrepo/src/lzmesh_enc.c` only; U34 uses `oq.py --batch`
+  only). Zero main-LZMESH contact, all lanes, every round.
+- Adopt-wholesale + carry-+1 + never-pre-grade + never-fault-a-race
+  (PARTIAL/ABSENT reads are restraint, supersede-not-flip, never flips).
+- Hunter-grade-ONLY Q folds; intake-verify-only claims NEVER graded.
+- Flush FAST; storm kills long turns — keep judge flushs SMALL; xwall/hunter
+  flush progressive PARTIALs first, then FULL. If the file tool wedges, flush
+  via shell heredoc (Q76 precedent).
+- NO commits from lane agents. No exceptions.
+- Each lane carries its own mailbox tail watermark; mailbox EOF L5310 R167.
+- BACKOFF-ON-INSTANT-DEATH (adopted 2026-09-18): a `runtime_turn_task_lost`
+  cluster killed ~10 children in an hour across xwall/verdict/publish/triage/
+  spec (X294 needed 6 attempts). A lane that dies instantly parks ~2 min
+  before respawn; hold 6+ with healthy lanes meanwhile. Retry briefs always
+  check the target file for a PARTIAL first and adopt-and-complete it.
+- Owner correction 2026-09-18: NO prior session ever claimed "almost done"
+  (verified by grepping all Muse session logs 09/16–09/18). The `~98%` stamped
+  on every verdict is standing text, not a progress metric. Do not report
+  round counters (R/V/P/A/Q numbers) as progress toward GO.
+
+## Completion note (for the owner's question "how close?")
+
+Terminal condition is verdict HOLD→GO + publish GO (needs B1+B5 CLOSED, P0
+GREEN, H2/H3 resolved). Across 60+ rounds 09/18: HOLD 11/21 every round, 0
+flips; NO-GO every round, 0 flips; blockers static; mailbox zero-new;
+enc-r11 took 29 SAME re-reads to complete. Only novelty is hunter law-moves
+(HUNT44 closed, gap-law 37→38), which verdict folds as record-only. The loop
+is steady-state with no convergence trend — round numbers are iterations, not
+progress. Do not tell the owner completion is near unless a gate actually moves.

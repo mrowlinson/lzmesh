@@ -1,0 +1,44 @@
+===== decscratch: sizes 265=2 270=2 dev=2 host=2 =====
+  265vs270: ratio=1.0000
+  265vsdev: ratio=1.0000
+  270vshost: ratio=1.0000
+===== decode: sizes 265=896 270=903 dev=897 host=914 =====
+  265vs270: ratio=0.7626
+    mnemonic-delta: add:114->110 adrp:11->9 b:17->16 b.eq:7->6 b.hi:24->25 b.lo:14->12 b.ls:6->7 b.ne:8->9 cbz:5->4 ccmp:1->2 ldp:15->14 ldr:72->75 mov:61->66 orr:10->13 stp:20->23 str:51->48 stur:47->49 sub:42->44
+  265vsdev: ratio=0.9916
+    mnemonic-delta: pacibsp:0->1 ret:1->0 retab:0->1
+  270vshost: ratio=0.5074
+    mnemonic-delta: b.hs:9->10 b.lo:12->10 cbz:4->5 ccmp:2->1 ldp:14->17 ldr:75->64 ldrb:28->36 ldurb:8->0 lsl:39->40 lsr:56->57 mov:66->72 neg:0->8 orr:13->28 pacibsp:0->1 ret:1->0 retab:0->1 str:48->53 stur:49->40 sub:44->36
+===== fetch: sizes 265=56 270=56 dev=57 host=57 =====
+  265vs270: ratio=1.0000
+  265vsdev: ratio=0.9204
+    mnemonic-delta: pacibsp:0->1 ret:1->0 retab:0->1
+  270vshost: ratio=0.8850
+    mnemonic-delta: pacibsp:0->1 ret:1->0 retab:0->1
+===== encscratch: sizes 265=14 270=13 dev=14 host=13 =====
+  265vs270: ratio=0.5185
+    mnemonic-delta: mov:4->2 orr:1->2
+  265vsdev: ratio=0.8571
+    mnemonic-delta: 
+  270vshost: ratio=1.0000
+===== encode: sizes 265=1975 270=1977 dev=1957 host=2007 =====
+  265vs270: ratio=0.9276
+    mnemonic-delta: add:302->300 and:8->12 mov:228->229 movk:25->24
+  265vsdev: ratio=0.9832
+    mnemonic-delta: add:302->299 adrp:7->4 autibsp:0->1 b.lo:20->19 cmp:206->202 csel:33->30 ldr:278->275 mov:228->225 pacibsp:0->1
+  270vshost: ratio=0.5648
+    mnemonic-delta: add:300->319 and:12->9 autibsp:0->1 b:82->80 bfi:0->3 cbnz:2->4 cbz:24->22 cmp:206->209 ldr:278->275 mov:229->234 movk:24->36 mvn:3->0 orr:6->3 pacibsp:0->1 str:119->122 subs:13->10
+===== flush: sizes 265=546 270=586 dev=547 host=617 =====
+  265vs270: ratio=0.6767
+    mnemonic-delta: add:88->99 addv:0->1 adrp:2->3 b.eq:2->3 b.hi:5->3 b.ne:9->10 cbz:5->3 ccmp:2->4 dup:0->3 fmov:0->1 ld1:0->6 ldr:106->107 lsl:25->26 movi:1->2 mul:0->1 orr:8->7 shl:0->2 st1:0->4 stp:16->15 str:56->63 sub:27->29
+  265vsdev: ratio=0.9899
+    mnemonic-delta: pacibsp:0->1 ret:1->0 retab:0->1
+  270vshost: ratio=0.4306
+    mnemonic-delta: add:99->116 b:9->8 b.hi:3->4 b.ne:10->8 cbz:3->4 ccmp:4->3 cmp:26->22 ld1:6->12 ldp:12->13 ldr:107->105 mov:46->52 movi:2->1 orr:7->15 pacibsp:0->1 ret:1->0 retab:0->1 stp:15->16 str:63->61 sub:29->27 subs:6->9 ubfiz:0->1
+===== append: sizes 265=46 270=46 dev=48 host=48 =====
+  265vs270: ratio=1.0000
+  265vsdev: ratio=0.9574
+    mnemonic-delta: autibsp:0->1 pacibsp:0->1
+  270vshost: ratio=0.9574
+    mnemonic-delta: autibsp:0->1 pacibsp:0->1
+done

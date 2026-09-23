@@ -1,0 +1,5 @@
+cc -O1 -g -std=c11 -Wall -Wextra -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer -c -o src/lzmesh_dec.o src/lzmesh_dec.c
+cc -O1 -g -std=c11 -Wall -Wextra -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer -c -o src/lzmesh_enc.o src/lzmesh_enc.c
+cc -O1 -g -std=c11 -Wall -Wextra -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer -c -o src/port_cli.o src/port_cli.c
+ar rcs liblzmesh.a src/lzmesh_dec.o src/lzmesh_enc.o
+cc -O1 -g -std=c11 -Wall -Wextra -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer -o port_cli src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o

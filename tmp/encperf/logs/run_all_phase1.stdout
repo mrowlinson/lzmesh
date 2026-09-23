@@ -1,0 +1,224 @@
+=== (a) LEVEL CENSUS L0..L15 x 6 std ===
+0xE00 std_empty.bin: out=1 sha=a8100ae6aa1940d0 min=3000 med=3000 VALID nb=0
+0xE00 std_1B.bin: out=7 sha=12350ded0afb8066 min=3000 med=4000 VALID nb=1
+0xE00 std_100B_text.bin: out=106 sha=90b5627d02b475fc min=5000 med=6000 VALID nb=1
+0xE00 std_4K_rand.bin: out=4102 sha=4c49a5b3792f081b min=11000 med=12000 VALID nb=1
+0xE00 std_64K_zeros.bin: out=79 sha=8a649a08b4fa1ed2 min=36000 med=37000 VALID nb=3
+0xE00 std_1M_mixed.bin: out=782068 sha=cc45c230a9725302 min=1081000 med=1105000 VALID nb=19
+0xE01 std_empty.bin: out=1 sha=a8100ae6aa1940d0 min=12000 med=13000 VALID nb=0
+0xE01 std_1B.bin: out=7 sha=12350ded0afb8066 min=13000 med=13000 VALID nb=1
+0xE01 std_100B_text.bin: out=74 sha=b42c0422495c9155 min=15000 med=16000 VALID nb=1
+0xE01 std_4K_rand.bin: out=4102 sha=4c49a5b3792f081b min=26000 med=27000 VALID nb=1
+0xE01 std_64K_zeros.bin: out=27 sha=82b7c0e271bf9187 min=27000 med=28000 VALID nb=1
+0xE01 std_1M_mixed.bin: out=62352 sha=efd91b02c6ff5a1c min=324000 med=379000 VALID nb=3
+0xE02 std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE02 std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE02 std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE02 std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE02 std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE02 std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE03 std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE03 std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE03 std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE03 std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE03 std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE03 std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE04 std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE04 std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE04 std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE04 std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE04 std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE04 std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE05 std_empty.bin: out=1 sha=a8100ae6aa1940d0 min=13000 med=14000 VALID nb=0
+0xE05 std_1B.bin: out=7 sha=12350ded0afb8066 min=13000 med=13000 VALID nb=1
+0xE05 std_100B_text.bin: out=75 sha=451efaab493b8229 min=15000 med=16000 VALID nb=1
+0xE05 std_4K_rand.bin: out=4102 sha=4c49a5b3792f081b min=27000 med=28000 VALID nb=1
+0xE05 std_64K_zeros.bin: out=27 sha=82b7c0e271bf9187 min=26000 med=27000 VALID nb=1
+0xE05 std_1M_mixed.bin: out=62323 sha=e1dfe5b640551357 min=525000 med=590000 VALID nb=3
+0xE06 std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE06 std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE06 std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE06 std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE06 std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE06 std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE07 std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE07 std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE07 std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE07 std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE07 std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE07 std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE08 std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE08 std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE08 std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE08 std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE08 std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE08 std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE09 std_empty.bin: out=1 sha=a8100ae6aa1940d0 min=81000 med=119000 VALID nb=0
+0xE09 std_1B.bin: out=7 sha=12350ded0afb8066 min=79000 med=80000 VALID nb=1
+0xE09 std_100B_text.bin: out=75 sha=451efaab493b8229 min=81000 med=83000 VALID nb=1
+0xE09 std_4K_rand.bin: out=4102 sha=4c49a5b3792f081b min=94000 med=98000 VALID nb=1
+0xE09 std_64K_zeros.bin: out=27 sha=82b7c0e271bf9187 min=180000 med=411000 VALID nb=1
+0xE09 std_1M_mixed.bin: out=62323 sha=e1dfe5b640551357 min=779000 med=979000 VALID nb=3
+0xE0A std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0A std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0A std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0A std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0A std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0A std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0B std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0B std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0B std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0B std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0B std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0B std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0C std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0C std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0C std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0C std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0C std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0C std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0D std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0D std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0D std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0D std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0D std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0D std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0E std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0E std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0E std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0E std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0E std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0E std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0F std_empty.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0F std_1B.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0F std_100B_text.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0F std_4K_rand.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0F std_64K_zeros.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+0xE0F std_1M_mixed.bin: out=0 sha=e3b0c44298fc1c14 min=0 med=0 INVALID nb=0
+=== (c) TIME ANATOMY sweep 1K..8M x valid ===
+0xE00 sweep_1K_mixed.bin: out=634 min=6000 perB=5.859ns nb=1
+0xE00 sweep_2K_mixed.bin: out=1212 min=7000 perB=3.418ns nb=1
+0xE00 sweep_4K_mixed.bin: out=2370 min=9000 perB=2.197ns nb=1
+0xE00 sweep_8K_mixed.bin: out=3395 min=13000 perB=1.587ns nb=1
+0xE00 sweep_16K_mixed.bin: out=12172 min=25000 perB=1.526ns nb=1
+0xE00 sweep_32K_mixed.bin: out=24325 min=46000 perB=1.404ns nb=2
+0xE00 sweep_64K_mixed.bin: out=48598 min=83000 perB=1.266ns nb=3
+0xE00 sweep_128K_mixed.bin: out=97057 min=152000 perB=1.160ns nb=4
+0xE00 sweep_256K_mixed.bin: out=195270 min=294000 perB=1.122ns nb=6
+0xE00 sweep_512K_mixed.bin: out=390521 min=647000 perB=1.234ns nb=10
+0xE00 sweep_1024K_mixed.bin: out=782068 min=1094000 perB=1.043ns nb=19
+0xE00 sweep_2048K_mixed.bin: out=1563776 min=2917000 perB=1.391ns nb=35
+0xE00 sweep_4096K_mixed.bin: out=3130674 min=6094000 perB=1.453ns nb=69
+0xE00 sweep_8192K_mixed.bin: out=6263036 min=8766000 perB=1.045ns nb=136
+0xE01 sweep_1K_mixed.bin: out=78 min=16000 perB=15.625ns nb=1
+0xE01 sweep_2K_mixed.bin: out=78 min=17000 perB=8.301ns nb=1
+0xE01 sweep_4K_mixed.bin: out=78 min=20000 perB=4.883ns nb=1
+0xE01 sweep_8K_mixed.bin: out=86 min=29000 perB=3.540ns nb=1
+0xE01 sweep_16K_mixed.bin: out=4472 min=37000 perB=2.258ns nb=1
+0xE01 sweep_32K_mixed.bin: out=8617 min=50000 perB=1.526ns nb=1
+0xE01 sweep_64K_mixed.bin: out=16903 min=84000 perB=1.282ns nb=2
+0xE01 sweep_128K_mixed.bin: out=33421 min=137000 perB=1.045ns nb=2
+0xE01 sweep_256K_mixed.bin: out=62350 min=260000 perB=0.992ns nb=3
+0xE01 sweep_512K_mixed.bin: out=62350 min=287000 perB=0.547ns nb=3
+0xE01 sweep_1024K_mixed.bin: out=62352 min=280000 perB=0.267ns nb=3
+0xE01 sweep_2048K_mixed.bin: out=62353 min=349000 perB=0.166ns nb=3
+0xE01 sweep_4096K_mixed.bin: out=62353 min=490000 perB=0.117ns nb=3
+0xE01 sweep_8192K_mixed.bin: out=62353 min=754000 perB=0.090ns nb=3
+0xE05 sweep_1K_mixed.bin: out=79 min=17000 perB=16.602ns nb=1
+0xE05 sweep_2K_mixed.bin: out=79 min=18000 perB=8.789ns nb=1
+0xE05 sweep_4K_mixed.bin: out=79 min=21000 perB=5.127ns nb=1
+0xE05 sweep_8K_mixed.bin: out=86 min=29000 perB=3.540ns nb=1
+0xE05 sweep_16K_mixed.bin: out=4472 min=42000 perB=2.563ns nb=1
+0xE05 sweep_32K_mixed.bin: out=8612 min=52000 perB=1.587ns nb=1
+0xE05 sweep_64K_mixed.bin: out=16898 min=95000 perB=1.450ns nb=2
+0xE05 sweep_128K_mixed.bin: out=33406 min=152000 perB=1.160ns nb=2
+0xE05 sweep_256K_mixed.bin: out=62324 min=277000 perB=1.057ns nb=3
+0xE05 sweep_512K_mixed.bin: out=62325 min=333000 perB=0.635ns nb=3
+0xE05 sweep_1024K_mixed.bin: out=62323 min=356000 perB=0.340ns nb=3
+0xE05 sweep_2048K_mixed.bin: out=62325 min=565000 perB=0.269ns nb=3
+0xE05 sweep_4096K_mixed.bin: out=62326 min=580000 perB=0.138ns nb=3
+0xE05 sweep_8192K_mixed.bin: out=62326 min=904000 perB=0.108ns nb=3
+0xE09 sweep_1K_mixed.bin: out=79 min=85000 perB=83.008ns nb=1
+0xE09 sweep_2K_mixed.bin: out=79 min=88000 perB=42.969ns nb=1
+0xE09 sweep_4K_mixed.bin: out=79 min=89000 perB=21.729ns nb=1
+0xE09 sweep_8K_mixed.bin: out=86 min=98000 perB=11.963ns nb=1
+0xE09 sweep_16K_mixed.bin: out=4472 min=115000 perB=7.019ns nb=1
+0xE09 sweep_32K_mixed.bin: out=8612 min=147000 perB=4.486ns nb=1
+0xE09 sweep_64K_mixed.bin: out=16898 min=295000 perB=4.501ns nb=2
+0xE09 sweep_128K_mixed.bin: out=33406 min=317000 perB=2.419ns nb=2
+0xE09 sweep_256K_mixed.bin: out=62324 min=483000 perB=1.842ns nb=3
+0xE09 sweep_512K_mixed.bin: out=62325 min=448000 perB=0.854ns nb=3
+0xE09 sweep_1024K_mixed.bin: out=62323 min=420000 perB=0.401ns nb=3
+0xE09 sweep_2048K_mixed.bin: out=62325 min=625000 perB=0.298ns nb=3
+0xE09 sweep_4096K_mixed.bin: out=62326 min=998000 perB=0.238ns nb=3
+0xE09 sweep_8192K_mixed.bin: out=62326 min=1438000 perB=0.171ns nb=3
+=== (d1) CROWD + PERIOD x valid ===
+0xE00 crowd_K1_256K.bin: out=98644 min=253000 perB=0.965 nb=6
+0xE00 crowd_K2_256K.bin: out=127342 min=254000 perB=0.969 nb=6
+0xE00 crowd_K4_256K.bin: out=156096 min=255000 perB=0.973 nb=6
+0xE00 crowd_K8_256K.bin: out=183297 min=266000 perB=1.015 nb=6
+0xE00 crowd_K16_256K.bin: out=210491 min=264000 perB=1.007 nb=6
+0xE00 crowd_K64_256K.bin: out=249012 min=270000 perB=1.030 nb=6
+0xE00 crowd_K256_256K.bin: out=260858 min=307000 perB=1.171 nb=6
+0xE00 crowd_K1024_256K.bin: out=262150 min=275000 perB=1.049 nb=1
+0xE00 crowd_K4096_256K.bin: out=262150 min=275000 perB=1.049 nb=1
+0xE00 crowd_rand_256K.bin: out=262150 min=264000 perB=1.007 nb=1
+0xE00 period_P1_256K.bin: out=157 min=133000 perB=0.507 nb=6
+0xE00 period_P2_256K.bin: out=33049 min=258000 perB=0.984 nb=6
+0xE00 period_P4_256K.bin: out=65831 min=249000 perB=0.950 nb=6
+0xE00 period_P8_256K.bin: out=98611 min=251000 perB=0.957 nb=6
+0xE00 period_P16_256K.bin: out=131388 min=317000 perB=1.209 nb=6
+0xE00 period_P64_256K.bin: out=154949 min=246000 perB=0.938 nb=6
+0xE00 period_P256_256K.bin: out=156479 min=257000 perB=0.980 nb=6
+0xE01 crowd_K1_256K.bin: out=36 min=37000 perB=0.141 nb=1
+0xE01 crowd_K2_256K.bin: out=49 min=40000 perB=0.153 nb=1
+0xE01 crowd_K4_256K.bin: out=65 min=39000 perB=0.149 nb=1
+0xE01 crowd_K8_256K.bin: out=97 min=42000 perB=0.160 nb=1
+0xE01 crowd_K16_256K.bin: out=161 min=43000 perB=0.164 nb=1
+0xE01 crowd_K64_256K.bin: out=550 min=42000 perB=0.160 nb=1
+0xE01 crowd_K256_256K.bin: out=2092 min=43000 perB=0.164 nb=1
+0xE01 crowd_K1024_256K.bin: out=8252 min=48000 perB=0.183 nb=1
+0xE01 crowd_K4096_256K.bin: out=32814 min=73000 perB=0.278 nb=2
+0xE01 crowd_rand_256K.bin: out=262150 min=304000 perB=1.160 nb=1
+0xE01 period_P1_256K.bin: out=27 min=39000 perB=0.149 nb=1
+0xE01 period_P2_256K.bin: out=29 min=38000 perB=0.145 nb=1
+0xE01 period_P4_256K.bin: out=32 min=38000 perB=0.145 nb=1
+0xE01 period_P8_256K.bin: out=36 min=38000 perB=0.145 nb=1
+0xE01 period_P16_256K.bin: out=49 min=39000 perB=0.149 nb=1
+0xE01 period_P64_256K.bin: out=67 min=39000 perB=0.149 nb=1
+0xE01 period_P256_256K.bin: out=67 min=40000 perB=0.153 nb=1
+0xE05 crowd_K1_256K.bin: out=36 min=44000 perB=0.168 nb=1
+0xE05 crowd_K2_256K.bin: out=49 min=39000 perB=0.149 nb=1
+0xE05 crowd_K4_256K.bin: out=65 min=44000 perB=0.168 nb=1
+0xE05 crowd_K8_256K.bin: out=97 min=43000 perB=0.164 nb=1
+0xE05 crowd_K16_256K.bin: out=161 min=42000 perB=0.160 nb=1
+0xE05 crowd_K64_256K.bin: out=550 min=42000 perB=0.160 nb=1
+0xE05 crowd_K256_256K.bin: out=2092 min=48000 perB=0.183 nb=1
+0xE05 crowd_K1024_256K.bin: out=8252 min=48000 perB=0.183 nb=1
+0xE05 crowd_K4096_256K.bin: out=32814 min=78000 perB=0.298 nb=2
+0xE05 crowd_rand_256K.bin: out=262150 min=328000 perB=1.251 nb=1
+0xE05 period_P1_256K.bin: out=27 min=39000 perB=0.149 nb=1
+0xE05 period_P2_256K.bin: out=29 min=42000 perB=0.160 nb=1
+0xE05 period_P4_256K.bin: out=32 min=40000 perB=0.153 nb=1
+0xE05 period_P8_256K.bin: out=36 min=41000 perB=0.156 nb=1
+0xE05 period_P16_256K.bin: out=49 min=41000 perB=0.156 nb=1
+0xE05 period_P64_256K.bin: out=2681 min=96000 perB=0.366 nb=2
+0xE05 period_P256_256K.bin: out=722 min=52000 perB=0.198 nb=1
+0xE09 crowd_K1_256K.bin: out=36 min=191000 perB=0.729 nb=1
+0xE09 crowd_K2_256K.bin: out=49 min=180000 perB=0.687 nb=1
+0xE09 crowd_K4_256K.bin: out=65 min=187000 perB=0.713 nb=1
+0xE09 crowd_K8_256K.bin: out=97 min=185000 perB=0.706 nb=1
+0xE09 crowd_K16_256K.bin: out=161 min=185000 perB=0.706 nb=1
+0xE09 crowd_K64_256K.bin: out=550 min=180000 perB=0.687 nb=1
+0xE09 crowd_K256_256K.bin: out=2092 min=177000 perB=0.675 nb=1
+0xE09 crowd_K1024_256K.bin: out=8252 min=180000 perB=0.687 nb=1
+0xE09 crowd_K4096_256K.bin: out=32814 min=201000 perB=0.767 nb=2
+0xE09 crowd_rand_256K.bin: out=262150 min=440000 perB=1.678 nb=1
+0xE09 period_P1_256K.bin: out=27 min=174000 perB=0.664 nb=1
+0xE09 period_P2_256K.bin: out=29 min=179000 perB=0.683 nb=1
+0xE09 period_P4_256K.bin: out=32 min=184000 perB=0.702 nb=1
+0xE09 period_P8_256K.bin: out=36 min=175000 perB=0.668 nb=1
+0xE09 period_P16_256K.bin: out=49 min=171000 perB=0.652 nb=1
+0xE09 period_P64_256K.bin: out=2681 min=222000 perB=0.847 nb=2
+0xE09 period_P256_256K.bin: out=722 min=184000 perB=0.702 nb=1
+ALL PHASE1 DONE

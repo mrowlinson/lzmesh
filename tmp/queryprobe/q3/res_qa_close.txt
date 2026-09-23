@@ -1,0 +1,6 @@
+L0[8]=0x06: base=refused L2even=ok pred=N=1 got=N=1 HIT
+L0[8]=0x07: base=refused L2even=refused pred=N=1 got=? MISS
+L0[8]=0x20: base=ok L2even=refused pred=N=2 got=N=2 HIT
+runs100+L0[8]=02 L1=02(10)+L2even: refused (ok=>class01+10; ref=>class01)
+R8R1+L0[8]=00 L1=01+L2=03: refused (ok=>cls01/N=1; ref=>bit0/N=1)
+TOTAL oracle decodes: 8

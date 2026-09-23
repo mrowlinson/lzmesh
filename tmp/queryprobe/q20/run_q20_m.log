@@ -1,0 +1,4 @@
+M-sk1: n=1770 u=44 alg=0xe01 out=972 modes=2 m=2000 tc=10 lc=14 litc=1751 dc=0 bo=33 fo=961 ib=8 idx=8 laneB=928 rt=ok ident=True b2d3d149a731
+M-sk2: n=1610 u=44 alg=0xe01 out=807 modes=146 m=2220 tc=74 lc=64 litc=1304 dc=33 bo=42 fo=796 ib=7 idx=7 laneB=754 rt=ok ident=True 872e1321a033
+M-sk3: n=1230 u=44 alg=0xe01 out=613 modes=146 m=2220 tc=125 lc=76 litc=687 dc=56 bo=65 fo=602 ib=7 idx=7 laneB=537 rt=ok ident=True 8f6188d1a68c
+LEG-m FILED res_q20_m.json

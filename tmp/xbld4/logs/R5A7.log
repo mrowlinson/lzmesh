@@ -1,0 +1,41 @@
+=== R5A7 sel=e09 inlen=262144 full=0 scr=0 ===
+--- encode L0 ---
+enc in=262144 sel=0xe09 scratch=null ret=198273
+--- encode L1 ---
+STATUS: enc in=262144 sel=0xe09 scratch=null ret=198273
+--- encode L2 ---
+STATUS: enc in=262144 sel=0xe09 scratch=null ret=198273
+--- sha ---
+a8d7a9fa0a4d7258b854f9be6926c163fe228af482bb0ff7983ff10e68585c7c  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5A7/L0.enc
+a8d7a9fa0a4d7258b854f9be6926c163fe228af482bb0ff7983ff10e68585c7c  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5A7/L1.enc
+a8d7a9fa0a4d7258b854f9be6926c163fe228af482bb0ff7983ff10e68585c7c  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5A7/L2.enc
+SAME_L0_L1=SAME SAME_L0_L2=SAME
+--- walk ---
+walk blocks=7 total=262144 orig=262144 sumok=True fffinal=True trailing=0 ok=True 
+  ('comp', 0, 16357, 38, 12329)
+  ('comp', 12339, 31676, 9, 24009)
+  ('comp', 36358, 61437, 9, 46330)
+  ('comp', 82698, 60645, 9, 45843)
+  ('comp', 128551, 60296, 9, 45636)
+  ('comp', 174197, 31733, 9, 24065)
+  ('END', 198272)
+walkL0=0
+walkL1=0
+walkL2=0
+--- foot L0 ---
+b0 comp @0 ds=16357 bo=38 fo=12329 flags=0x0002 modes=['HUFFMAN', 'RAW', 'RAW', 'RAW'] tok=6 len=18 lit=16342 dist=5 rsv=0x0
+b1 comp @12339 ds=31676 bo=9 fo=24009 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=263 len=343 lit=30882 dist=257 rsv=0x0
+b2 comp @36358 ds=61437 bo=9 fo=46330 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=237 len=337 lit=60730 dist=230 rsv=0x0
+b3 comp @82698 ds=60645 bo=9 fo=45843 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=441 len=571 lit=59312 dist=426 rsv=0x0
+b4 comp @128551 ds=60296 bo=9 fo=45636 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=505 len=694 lit=58755 dist=500 rsv=0x0
+b5 comp @174197 ds=31733 bo=9 fo=24065 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=315 len=371 lit=30777 dist=312 rsv=0x0
+END @198272
+--- MOK ---
+MOK E0D0 dec enclen=198273 cap=262144 scratch=null ret=262144
+MOK E0D1 STATUS: dec enclen=198273 cap=262144 scratch=null ret=262144
+MOK E0D2 STATUS: dec enclen=198273 cap=262144 scratch=null ret=262144
+MOK E1D0 dec enclen=198273 cap=262144 scratch=null ret=262144
+MOK E1D1 STATUS: dec enclen=198273 cap=262144 scratch=null ret=262144
+MOK E2D0 dec enclen=198273 cap=262144 scratch=null ret=262144
+MOK E2D2 STATUS: dec enclen=198273 cap=262144 scratch=null ret=262144
+MOK_FAIL=0 SAME01=SAME SAME02=SAME

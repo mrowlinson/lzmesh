@@ -1,0 +1,13 @@
+# bounds from /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraxref/01-nm-27.txt needles=['Msh', 'msh_']
+0x025d29ffa4 +8      t _msh_decode_scratch_size  next=0x025d29ffac
+0x025d29ffac +3612   t _msh_decode_buffer  next=0x025d2a0dc8
+0x025d2a0dc8 +224    t _MshDecoderFetchStream  next=0x025d2a0ea8
+0x025d2a0ea8 +52     t _msh_encode_scratch_size  next=0x025d2a0edc
+0x025d2a0edc +7908   t _msh_encode_buffer  next=0x025d2a2dc0
+0x025d2a2dc0 +2344   t _MshEncoderFlush  next=0x025d2a36e8
+0x025d2a36e8 +184    t _MshEncoderAppendStream  next=0x025d2a37a0
+0x025d30033c +16     s _ZL14MshCopyFirst16Phj.rep_distance  next=0x025d30034c
+0x025d30034c +16     s _ZL14MshCopyFirst16Phj.rep_distance4  next=0x025d30035c
+0x025d30035c +72     s _ZL14MshCopyFirst16Phj.rep_distance8  next=0x025d3003a4
+0x025d3003a4 +28     s _ZL14MshFilterMatchjj.maxDistance  next=0x025d3003c0
+# TOTAL-TEXT 14332

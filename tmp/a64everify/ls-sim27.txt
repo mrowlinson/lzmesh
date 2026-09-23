@@ -1,0 +1,1 @@
+-rwxr-xr-x  1 mrowlinson  staff  6377472 Sep 16 11:41 /Users/mrowlinson/Projects/LZMESH/tmp/re/stage0/libcompression-ios270-sim.dylib

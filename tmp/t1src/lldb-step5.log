@@ -1,0 +1,46 @@
+(lldb) command source -s 0 'lldb-step5.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/lldb-step5.txt'.
+(lldb) settings set auto-confirm true
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64).
+(lldb) b main
+Breakpoint 1: where = t1src`main + 56 at t1src.c:54:10, address = 0x0000000100000570
+(lldb) process launch
+warning: t1src was compiled with optimization - stepping may behave oddly; variables may not be available.
+Process 7084 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64)
+Process 7084 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000570 t1src`main(argc=1, argv=0x000000016fdff1f8) at t1src.c:54:10 [opt]
+   51  	
+   52  	int main(int argc, char **argv) {
+   53  	    size_t cap = 1 << 20;
+-> 54  	    in = malloc(cap); enc = malloc(cap + 65536); dec = malloc(cap);
+    	         ^
+   55  	    if (!in || !enc || !dec) return 2;
+   56  	    if (argc >= 2 && !strcmp(argv[1], "sweep")) {
+   57  	        int level = atoi(argv[2]); size_t lo = atol(argv[3]), hi = atol(argv[4]);
+Target 0: (t1src) stopped.
+(lldb) image lookup -n msh_encode_buffer
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191752b40] (libcompression.dylib.__TEXT.__text + 45952)
+        Summary: libcompression.dylib`msh_encode_buffer
+(lldb) image lookup -n MshEncoderFlush
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191754a9c] (libcompression.dylib.__TEXT.__text + 53980)
+        Summary: libcompression.dylib`MshEncoderFlush
+(lldb) image lookup -n MshEncoderAppendStream
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191755440] (libcompression.dylib.__TEXT.__text + 56448)
+        Summary: libcompression.dylib`MshEncoderAppendStream
+(lldb) image lookup -n msh_encode_scratch_size
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191752b0c] (libcompression.dylib.__TEXT.__text + 45900)
+        Summary: libcompression.dylib`msh_encode_scratch_size
+(lldb) dis -s 0x196311389 -c 6
+libcompression.dylib`MshEncoderFlush:
+    0x196311389 <+2285>: ldpsw  x30, x7, [x19, #0x94]
+    0x19631138d <+2289>: stp    w10, w16, [x6, #-0x38]!
+    0x196311391 <+2293>: <unknown> 
+    0x196311395 <+2297>: ldnp   w1, w2, [x0, #-0xa8]
+    0x196311399 <+2301>: <unknown> 
+    0x19631139d <+2305>: <unknown> 

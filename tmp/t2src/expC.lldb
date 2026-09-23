@@ -1,0 +1,22 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2src/t2src_probe_lldb
+settings set auto-confirm true
+br set -n main
+run 31560
+br set -a 0x196310478
+br command add 2
+continue
+DONE
+br set -a 0x19630FB68 -c '$x28 > 31000'
+br command add 3
+p/x $x28
+continue
+DONE
+br set -a 0x19631047C -c '$x28 > 31000'
+br command add 4
+p/x $x28
+p/x $x10
+continue
+DONE
+continue
+br list
+quit

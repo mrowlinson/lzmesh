@@ -1,0 +1,16 @@
+KEY enc-1Gp1 slen=1073741825
+  new={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': '44b2f92dccd0e1e9', 'rss': 1076805632, 'wall': 15.228044033050537, 'cls': 'CAP-OK'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': '44b2f92dccd0e1e9', 'rss': 1076789248, 'wall': 14.496060848236084, 'cls': 'CAP-OK'}
+  diff=False
+KEY dec-1Gp1 slen=27
+  new={'status': 'OK', 'exit': 0, 'outlen': 1073741825, 'sha': '6d9bfe50425f2dfe', 'rss': 1075527680, 'wall': 4.168460130691528, 'cls': 'CAP-OK'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1073741825, 'sha': '6d9bfe50425f2dfe', 'rss': 1075511296, 'wall': 4.087337970733643, 'cls': 'CAP-OK'}
+  diff=False
+KEY enc-1.75G slen=1879048192
+  new={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': 'af1a743da23535da', 'rss': 1880342528, 'wall': 30.378956079483032, 'cls': 'CAP-OK'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 27, 'sha': 'af1a743da23535da', 'rss': 1881735168, 'wall': 27.55422592163086, 'cls': 'CAP-OK'}
+  diff=False
+KEY dec-1.75G slen=27
+  new={'status': 'OK', 'exit': 0, 'outlen': 1879048192, 'sha': '54641c20687dda9b', 'rss': 1880834048, 'wall': 6.361111164093018, 'cls': 'CAP-OK'}
+  old={'status': 'OK', 'exit': 0, 'outlen': 1879048192, 'sha': '54641c20687dda9b', 'rss': 1799503872, 'wall': 6.905153036117554, 'cls': 'CAP-OK'}
+  diff=False

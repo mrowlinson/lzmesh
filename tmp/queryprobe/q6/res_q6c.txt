@@ -1,0 +1,389 @@
+ROW C1u2 8 RAW len=14 RAW ds=8 len=14 huf=
+ROW C1u2 9 RAW len=15 RAW ds=9 len=15 huf=
+ROW C1u2 10 RAW len=16 RAW ds=10 len=16 huf=
+ROW C1u2 11 RAW len=17 RAW ds=11 len=17 huf=
+ROW C1u2 12 RAW len=18 RAW ds=12 len=18 huf=
+ROW C1u2 13 RAW len=19 RAW ds=13 len=19 huf=
+ROW C1u2 14 RAW len=20 RAW ds=14 len=20 huf=
+ROW C1u2 15 RAW len=21 RAW ds=15 len=21 huf=
+ROW C1u2 16 RAW len=22 RAW ds=16 len=22 huf=
+ROW C1u2 17 RAW len=23 RAW ds=17 len=23 huf=
+ROW C1u2 18 RAW len=24 RAW ds=18 len=24 huf=
+ROW C1u2 19 RAW len=25 RAW ds=19 len=25 huf=
+ROW C1u2 20 RAW len=26 RAW ds=20 len=26 huf=
+ROW C1u2 21 RAW len=27 RAW ds=21 len=27 huf=
+ROW C1u2 22 RAW len=28 RAW ds=22 len=28 huf=
+ROW C1u2 23 RAW len=29 RAW ds=23 len=29 huf=
+ROW C1u2 24 RAW len=30 RAW ds=24 len=30 huf=
+ROW C1u2 25 RAW len=31 RAW ds=25 len=31 huf=
+ROW C1u2 26 RAW len=32 RAW ds=26 len=32 huf=
+ROW C1u2 27 RAW len=33 RAW ds=27 len=33 huf=
+ROW C1u2 28 RAW len=34 RAW ds=28 len=34 huf=
+ROW C1u2 29 RAW len=35 RAW ds=29 len=35 huf=
+ROW C1u2 30 RAW len=36 RAW ds=30 len=36 huf=
+ROW C1u2 31 RAW len=37 RAW ds=31 len=37 huf=
+ROW C1u2 32 RAW len=38 RAW ds=32 len=38 huf=
+ROW C1u2 33 RAW len=39 RAW ds=33 len=39 huf=
+ROW C1u2 34 RAW len=40 RAW ds=34 len=40 huf=
+ROW C1u2 35 RAW len=41 RAW ds=35 len=41 huf=
+ROW C1u2 36 RAW len=42 RAW ds=36 len=42 huf=
+ROW C1u2 37 RAW len=43 RAW ds=37 len=43 huf=
+ROW C1u2 38 RAW len=44 RAW ds=38 len=44 huf=
+ROW C1u2 39 RAW len=45 RAW ds=39 len=45 huf=
+ROW C1u2 40 RAW len=46 RAW ds=40 len=46 huf=
+ROW C1u2 41 RAW len=47 RAW ds=41 len=47 huf=
+ROW C1u2 42 HUF len=43 COMP m=004a tc=1 lc=1 lic=42 dc=0 bo=11 fo=32 len=43 huf=lit
+ROW C1u2 43 HUF len=43 COMP m=004a tc=1 lc=1 lic=43 dc=0 bo=11 fo=32 len=43 huf=lit
+ROW C1u2 44 HUF len=43 COMP m=004a tc=1 lc=1 lic=44 dc=0 bo=11 fo=32 len=43 huf=lit
+ROW C1u2 45 HUF len=43 COMP m=004a tc=1 lc=1 lic=45 dc=0 bo=11 fo=32 len=43 huf=lit
+ROW C1u2 46 HUF len=43 COMP m=004a tc=1 lc=1 lic=46 dc=0 bo=11 fo=32 len=43 huf=lit
+ROW C1u2 47 HUF len=43 COMP m=004a tc=1 lc=1 lic=47 dc=0 bo=11 fo=32 len=43 huf=lit
+ROW C1u2 48 HUF len=43 COMP m=004a tc=1 lc=1 lic=48 dc=0 bo=11 fo=32 len=43 huf=lit
+ROW C1u2 49 HUF len=44 COMP m=004a tc=1 lc=1 lic=49 dc=0 bo=11 fo=33 len=44 huf=lit
+ROW C1u2 50 HUF len=44 COMP m=004a tc=1 lc=1 lic=50 dc=0 bo=11 fo=33 len=44 huf=lit
+ROW C1u2 51 HUF len=44 COMP m=004a tc=1 lc=1 lic=51 dc=0 bo=11 fo=33 len=44 huf=lit
+ROW C1u2 52 HUF len=44 COMP m=004a tc=1 lc=1 lic=52 dc=0 bo=11 fo=33 len=44 huf=lit
+ROW C1u2 53 HUF len=44 COMP m=004a tc=1 lc=1 lic=53 dc=0 bo=11 fo=33 len=44 huf=lit
+ROW C1u2 54 HUF len=44 COMP m=004a tc=1 lc=1 lic=54 dc=0 bo=11 fo=33 len=44 huf=lit
+ROW C1u2 55 HUF len=44 COMP m=004a tc=1 lc=1 lic=55 dc=0 bo=11 fo=33 len=44 huf=lit
+ROW C1u2 56 HUF len=44 COMP m=004a tc=1 lc=1 lic=56 dc=0 bo=11 fo=33 len=44 huf=lit
+ROW C1u2 57 HUF len=44 COMP m=004a tc=1 lc=1 lic=57 dc=0 bo=11 fo=33 len=44 huf=lit
+ROW C1u2 58 HUF len=45 COMP m=004a tc=1 lc=1 lic=58 dc=0 bo=11 fo=34 len=45 huf=lit
+ROW C1u2 59 HUF len=46 COMP m=004a tc=1 lc=1 lic=59 dc=0 bo=11 fo=35 len=46 huf=lit
+ROW C1u2 60 HUF len=47 COMP m=004a tc=1 lc=1 lic=60 dc=0 bo=11 fo=36 len=47 huf=lit
+ROW C1u2 61 HUF len=48 COMP m=004a tc=1 lc=1 lic=61 dc=0 bo=11 fo=37 len=48 huf=lit
+ROW C1u2 62 HUF len=49 COMP m=004a tc=1 lc=1 lic=62 dc=0 bo=11 fo=38 len=49 huf=lit
+ROW C1u2 63 HUF len=50 COMP m=004a tc=1 lc=1 lic=63 dc=0 bo=11 fo=39 len=50 huf=lit
+ROW C1u2 64 HUF len=51 COMP m=004a tc=1 lc=1 lic=64 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 65 HUF len=51 COMP m=004a tc=1 lc=1 lic=65 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 66 HUF len=51 COMP m=004a tc=1 lc=1 lic=66 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 67 HUF len=51 COMP m=004a tc=1 lc=1 lic=67 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 68 HUF len=51 COMP m=004a tc=1 lc=1 lic=68 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 69 HUF len=51 COMP m=004a tc=1 lc=1 lic=69 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 70 HUF len=51 COMP m=004a tc=1 lc=1 lic=70 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 71 HUF len=51 COMP m=004a tc=1 lc=1 lic=71 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 72 HUF len=51 COMP m=004a tc=1 lc=1 lic=72 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 73 HUF len=51 COMP m=004a tc=1 lc=1 lic=73 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 74 HUF len=51 COMP m=004a tc=1 lc=1 lic=74 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 75 HUF len=51 COMP m=004a tc=1 lc=1 lic=75 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 76 HUF len=51 COMP m=004a tc=1 lc=1 lic=76 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 77 HUF len=51 COMP m=004a tc=1 lc=1 lic=77 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 78 HUF len=51 COMP m=004a tc=1 lc=1 lic=78 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 79 HUF len=51 COMP m=004a tc=1 lc=1 lic=79 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 80 HUF len=51 COMP m=004a tc=1 lc=1 lic=80 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 81 HUF len=51 COMP m=004a tc=1 lc=1 lic=81 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 82 HUF len=51 COMP m=004a tc=1 lc=1 lic=82 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 83 HUF len=51 COMP m=004a tc=1 lc=1 lic=83 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 84 HUF len=51 COMP m=004a tc=1 lc=1 lic=84 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 85 HUF len=51 COMP m=004a tc=1 lc=1 lic=85 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 86 HUF len=51 COMP m=004a tc=1 lc=1 lic=86 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 87 HUF len=51 COMP m=004a tc=1 lc=1 lic=87 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 88 HUF len=51 COMP m=004a tc=1 lc=1 lic=88 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 89 HUF len=51 COMP m=004a tc=1 lc=1 lic=89 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 90 HUF len=51 COMP m=004a tc=1 lc=1 lic=90 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 91 HUF len=51 COMP m=004a tc=1 lc=1 lic=91 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 92 HUF len=51 COMP m=004a tc=1 lc=1 lic=92 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 93 HUF len=51 COMP m=004a tc=1 lc=1 lic=93 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 94 HUF len=51 COMP m=004a tc=1 lc=1 lic=94 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 95 HUF len=51 COMP m=004a tc=1 lc=1 lic=95 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 96 HUF len=51 COMP m=004a tc=1 lc=1 lic=96 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 97 HUF len=51 COMP m=004a tc=1 lc=1 lic=97 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 98 HUF len=51 COMP m=004a tc=1 lc=1 lic=98 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 99 HUF len=51 COMP m=004a tc=1 lc=1 lic=99 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u2 100 HUF len=51 COMP m=004a tc=1 lc=1 lic=100 dc=0 bo=11 fo=40 len=51 huf=lit
+ROW C1u5 8 RAW len=14 RAW ds=8 len=14 huf=
+ROW C1u5 9 RAW len=15 RAW ds=9 len=15 huf=
+ROW C1u5 10 RAW len=16 RAW ds=10 len=16 huf=
+ROW C1u5 11 RAW len=17 RAW ds=11 len=17 huf=
+ROW C1u5 12 RAW len=18 RAW ds=12 len=18 huf=
+ROW C1u5 13 RAW len=19 RAW ds=13 len=19 huf=
+ROW C1u5 14 RAW len=20 RAW ds=14 len=20 huf=
+ROW C1u5 15 RAW len=21 RAW ds=15 len=21 huf=
+ROW C1u5 16 RAW len=22 RAW ds=16 len=22 huf=
+ROW C1u5 17 RAW len=23 RAW ds=17 len=23 huf=
+ROW C1u5 18 RAW len=24 RAW ds=18 len=24 huf=
+ROW C1u5 19 RAW len=25 RAW ds=19 len=25 huf=
+ROW C1u5 20 RAW len=26 RAW ds=20 len=26 huf=
+ROW C1u5 21 RAW len=27 RAW ds=21 len=27 huf=
+ROW C1u5 22 RAW len=28 RAW ds=22 len=28 huf=
+ROW C1u5 23 RAW len=29 RAW ds=23 len=29 huf=
+ROW C1u5 24 RAW len=30 RAW ds=24 len=30 huf=
+ROW C1u5 25 RAW len=31 RAW ds=25 len=31 huf=
+ROW C1u5 26 RAW len=32 RAW ds=26 len=32 huf=
+ROW C1u5 27 RAW len=33 RAW ds=27 len=33 huf=
+ROW C1u5 28 RAW len=34 RAW ds=28 len=34 huf=
+ROW C1u5 29 RAW len=35 RAW ds=29 len=35 huf=
+ROW C1u5 30 RAW len=36 RAW ds=30 len=36 huf=
+ROW C1u5 31 RAW len=37 RAW ds=31 len=37 huf=
+ROW C1u5 32 RAW len=38 RAW ds=32 len=38 huf=
+ROW C1u5 33 RAW len=39 RAW ds=33 len=39 huf=
+ROW C1u5 34 RAW len=40 RAW ds=34 len=40 huf=
+ROW C1u5 35 RAW len=41 RAW ds=35 len=41 huf=
+ROW C1u5 36 RAW len=42 RAW ds=36 len=42 huf=
+ROW C1u5 37 RAW len=43 RAW ds=37 len=43 huf=
+ROW C1u5 38 RAW len=44 RAW ds=38 len=44 huf=
+ROW C1u5 39 RAW len=45 RAW ds=39 len=45 huf=
+ROW C1u5 40 RAW len=46 RAW ds=40 len=46 huf=
+ROW C1u5 41 RAW len=47 RAW ds=41 len=47 huf=
+ROW C1u5 42 RAW len=48 RAW ds=42 len=48 huf=
+ROW C1u5 43 RAW len=49 RAW ds=43 len=49 huf=
+ROW C1u5 44 RAW len=50 RAW ds=44 len=50 huf=
+ROW C1u5 45 RAW len=51 RAW ds=45 len=51 huf=
+ROW C1u5 46 RAW len=52 RAW ds=46 len=52 huf=
+ROW C1u5 47 RAW len=53 RAW ds=47 len=53 huf=
+ROW C1u5 48 RAW len=54 RAW ds=48 len=54 huf=
+ROW C1u5 49 RAW len=55 RAW ds=49 len=55 huf=
+ROW C1u5 50 RAW len=56 RAW ds=50 len=56 huf=
+ROW C1u5 51 RAW len=57 RAW ds=51 len=57 huf=
+ROW C1u5 52 RAW len=58 RAW ds=52 len=58 huf=
+ROW C1u5 53 RAW len=59 RAW ds=53 len=59 huf=
+ROW C1u5 54 RAW len=60 RAW ds=54 len=60 huf=
+ROW C1u5 55 RAW len=61 RAW ds=55 len=61 huf=
+ROW C1u5 56 RAW len=62 RAW ds=56 len=62 huf=
+ROW C1u5 57 RAW len=63 RAW ds=57 len=63 huf=
+ROW C1u5 58 HUF len=59 COMP m=004a tc=1 lc=1 lic=58 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 59 HUF len=59 COMP m=004a tc=1 lc=1 lic=59 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 60 HUF len=59 COMP m=004a tc=1 lc=1 lic=60 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 61 HUF len=59 COMP m=004a tc=1 lc=1 lic=61 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 62 HUF len=59 COMP m=004a tc=1 lc=1 lic=62 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 63 HUF len=59 COMP m=004a tc=1 lc=1 lic=63 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 64 HUF len=59 COMP m=004a tc=1 lc=1 lic=64 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 65 HUF len=60 COMP m=004a tc=1 lc=1 lic=65 dc=0 bo=11 fo=49 len=60 huf=lit
+ROW C1u5 66 HUF len=59 COMP m=004a tc=1 lc=1 lic=66 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 67 HUF len=59 COMP m=004a tc=1 lc=1 lic=67 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 68 HUF len=59 COMP m=004a tc=1 lc=1 lic=68 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 69 HUF len=60 COMP m=004a tc=1 lc=1 lic=69 dc=0 bo=11 fo=49 len=60 huf=lit
+ROW C1u5 70 HUF len=60 COMP m=004a tc=1 lc=1 lic=70 dc=0 bo=11 fo=49 len=60 huf=lit
+ROW C1u5 71 HUF len=59 COMP m=004a tc=1 lc=1 lic=71 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 72 HUF len=59 COMP m=004a tc=1 lc=1 lic=72 dc=0 bo=11 fo=48 len=59 huf=lit
+ROW C1u5 73 HUF len=60 COMP m=004a tc=1 lc=1 lic=73 dc=0 bo=11 fo=49 len=60 huf=lit
+ROW C1u5 74 HUF len=61 COMP m=004a tc=1 lc=1 lic=74 dc=0 bo=11 fo=50 len=61 huf=lit
+ROW C1u5 75 HUF len=62 COMP m=004a tc=1 lc=1 lic=75 dc=0 bo=11 fo=51 len=62 huf=lit
+ROW C1u5 76 HUF len=63 COMP m=004a tc=1 lc=1 lic=76 dc=0 bo=11 fo=52 len=63 huf=lit
+ROW C1u5 77 HUF len=64 COMP m=004a tc=1 lc=1 lic=77 dc=0 bo=11 fo=53 len=64 huf=lit
+ROW C1u5 78 HUF len=65 COMP m=004a tc=1 lc=1 lic=78 dc=0 bo=11 fo=54 len=65 huf=lit
+ROW C1u5 79 HUF len=66 COMP m=004a tc=1 lc=1 lic=79 dc=0 bo=11 fo=55 len=66 huf=lit
+ROW C1u5 80 HUF len=67 COMP m=004a tc=1 lc=1 lic=80 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 81 HUF len=67 COMP m=004a tc=1 lc=1 lic=81 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 82 HUF len=67 COMP m=004a tc=1 lc=1 lic=82 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 83 HUF len=67 COMP m=004a tc=1 lc=1 lic=83 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 84 HUF len=67 COMP m=004a tc=1 lc=1 lic=84 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 85 HUF len=67 COMP m=004a tc=1 lc=1 lic=85 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 86 HUF len=67 COMP m=004a tc=1 lc=1 lic=86 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 87 HUF len=67 COMP m=004a tc=1 lc=1 lic=87 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 88 HUF len=67 COMP m=004a tc=1 lc=1 lic=88 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 89 HUF len=67 COMP m=004a tc=1 lc=1 lic=89 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 90 HUF len=67 COMP m=004a tc=1 lc=1 lic=90 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 91 HUF len=67 COMP m=004a tc=1 lc=1 lic=91 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 92 HUF len=67 COMP m=004a tc=1 lc=1 lic=92 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 93 HUF len=67 COMP m=004a tc=1 lc=1 lic=93 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 94 HUF len=67 COMP m=004a tc=1 lc=1 lic=94 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 95 HUF len=67 COMP m=004a tc=1 lc=1 lic=95 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 96 HUF len=67 COMP m=004a tc=1 lc=1 lic=96 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u5 97 HUF len=68 COMP m=004a tc=1 lc=1 lic=97 dc=0 bo=11 fo=57 len=68 huf=lit
+ROW C1u5 98 HUF len=68 COMP m=004a tc=1 lc=1 lic=98 dc=0 bo=11 fo=57 len=68 huf=lit
+ROW C1u5 99 HUF len=68 COMP m=004a tc=1 lc=1 lic=99 dc=0 bo=11 fo=57 len=68 huf=lit
+ROW C1u5 100 HUF len=69 COMP m=004a tc=1 lc=1 lic=100 dc=0 bo=11 fo=58 len=69 huf=lit
+ROW C1u8 8 RAW len=14 RAW ds=8 len=14 huf=
+ROW C1u8 9 RAW len=15 RAW ds=9 len=15 huf=
+ROW C1u8 10 RAW len=16 RAW ds=10 len=16 huf=
+ROW C1u8 11 RAW len=17 RAW ds=11 len=17 huf=
+ROW C1u8 12 RAW len=18 RAW ds=12 len=18 huf=
+ROW C1u8 13 RAW len=19 RAW ds=13 len=19 huf=
+ROW C1u8 14 RAW len=20 RAW ds=14 len=20 huf=
+ROW C1u8 15 RAW len=21 RAW ds=15 len=21 huf=
+ROW C1u8 16 RAW len=22 RAW ds=16 len=22 huf=
+ROW C1u8 17 RAW len=23 RAW ds=17 len=23 huf=
+ROW C1u8 18 RAW len=24 RAW ds=18 len=24 huf=
+ROW C1u8 19 RAW len=25 RAW ds=19 len=25 huf=
+ROW C1u8 20 RAW len=26 RAW ds=20 len=26 huf=
+ROW C1u8 21 RAW len=27 RAW ds=21 len=27 huf=
+ROW C1u8 22 RAW len=28 RAW ds=22 len=28 huf=
+ROW C1u8 23 RAW len=29 RAW ds=23 len=29 huf=
+ROW C1u8 24 RAW len=30 RAW ds=24 len=30 huf=
+ROW C1u8 25 RAW len=31 RAW ds=25 len=31 huf=
+ROW C1u8 26 RAW len=32 RAW ds=26 len=32 huf=
+ROW C1u8 27 RAW len=33 RAW ds=27 len=33 huf=
+ROW C1u8 28 RAW len=34 RAW ds=28 len=34 huf=
+ROW C1u8 29 RAW len=35 RAW ds=29 len=35 huf=
+ROW C1u8 30 RAW len=36 RAW ds=30 len=36 huf=
+ROW C1u8 31 RAW len=37 RAW ds=31 len=37 huf=
+ROW C1u8 32 RAW len=38 RAW ds=32 len=38 huf=
+ROW C1u8 33 RAW len=39 RAW ds=33 len=39 huf=
+ROW C1u8 34 RAW len=40 RAW ds=34 len=40 huf=
+ROW C1u8 35 RAW len=41 RAW ds=35 len=41 huf=
+ROW C1u8 36 RAW len=42 RAW ds=36 len=42 huf=
+ROW C1u8 37 RAW len=43 RAW ds=37 len=43 huf=
+ROW C1u8 38 RAW len=44 RAW ds=38 len=44 huf=
+ROW C1u8 39 RAW len=45 RAW ds=39 len=45 huf=
+ROW C1u8 40 RAW len=46 RAW ds=40 len=46 huf=
+ROW C1u8 41 RAW len=47 RAW ds=41 len=47 huf=
+ROW C1u8 42 RAW len=48 RAW ds=42 len=48 huf=
+ROW C1u8 43 RAW len=49 RAW ds=43 len=49 huf=
+ROW C1u8 44 RAW len=50 RAW ds=44 len=50 huf=
+ROW C1u8 45 RAW len=51 RAW ds=45 len=51 huf=
+ROW C1u8 46 RAW len=52 RAW ds=46 len=52 huf=
+ROW C1u8 47 RAW len=53 RAW ds=47 len=53 huf=
+ROW C1u8 48 RAW len=54 RAW ds=48 len=54 huf=
+ROW C1u8 49 RAW len=55 RAW ds=49 len=55 huf=
+ROW C1u8 50 RAW len=56 RAW ds=50 len=56 huf=
+ROW C1u8 51 RAW len=57 RAW ds=51 len=57 huf=
+ROW C1u8 52 RAW len=58 RAW ds=52 len=58 huf=
+ROW C1u8 53 RAW len=59 RAW ds=53 len=59 huf=
+ROW C1u8 54 RAW len=60 RAW ds=54 len=60 huf=
+ROW C1u8 55 RAW len=61 RAW ds=55 len=61 huf=
+ROW C1u8 56 RAW len=62 RAW ds=56 len=62 huf=
+ROW C1u8 57 RAW len=63 RAW ds=57 len=63 huf=
+ROW C1u8 58 RAW len=64 RAW ds=58 len=64 huf=
+ROW C1u8 59 RAW len=65 RAW ds=59 len=65 huf=
+ROW C1u8 60 RAW len=66 RAW ds=60 len=66 huf=
+ROW C1u8 61 RAW len=67 RAW ds=61 len=67 huf=
+ROW C1u8 62 RAW len=68 RAW ds=62 len=68 huf=
+ROW C1u8 63 RAW len=69 RAW ds=63 len=69 huf=
+ROW C1u8 64 RAW len=70 RAW ds=64 len=70 huf=
+ROW C1u8 65 RAW len=71 RAW ds=65 len=71 huf=
+ROW C1u8 66 HUF len=67 COMP m=004a tc=1 lc=1 lic=66 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 67 HUF len=67 COMP m=004a tc=1 lc=1 lic=67 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 68 HUF len=67 COMP m=004a tc=1 lc=1 lic=68 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 69 HUF len=67 COMP m=004a tc=1 lc=1 lic=69 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 70 HUF len=67 COMP m=004a tc=1 lc=1 lic=70 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 71 HUF len=67 COMP m=004a tc=1 lc=1 lic=71 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 72 HUF len=67 COMP m=004a tc=1 lc=1 lic=72 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 73 HUF len=67 COMP m=004a tc=1 lc=1 lic=73 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 74 HUF len=67 COMP m=004a tc=1 lc=1 lic=74 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 75 HUF len=67 COMP m=004a tc=1 lc=1 lic=75 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 76 HUF len=67 COMP m=004a tc=1 lc=1 lic=76 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 77 HUF len=67 COMP m=004a tc=1 lc=1 lic=77 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 78 HUF len=67 COMP m=004a tc=1 lc=1 lic=78 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 79 HUF len=67 COMP m=004a tc=1 lc=1 lic=79 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 80 HUF len=67 COMP m=004a tc=1 lc=1 lic=80 dc=0 bo=11 fo=56 len=67 huf=lit
+ROW C1u8 81 HUF len=68 COMP m=004a tc=1 lc=1 lic=81 dc=0 bo=11 fo=57 len=68 huf=lit
+ROW C1u8 82 HUF len=69 COMP m=004a tc=1 lc=1 lic=82 dc=0 bo=11 fo=58 len=69 huf=lit
+ROW C1u8 83 HUF len=70 COMP m=004a tc=1 lc=1 lic=83 dc=0 bo=11 fo=59 len=70 huf=lit
+ROW C1u8 84 HUF len=71 COMP m=004a tc=1 lc=1 lic=84 dc=0 bo=11 fo=60 len=71 huf=lit
+ROW C1u8 85 HUF len=72 COMP m=004a tc=1 lc=1 lic=85 dc=0 bo=11 fo=61 len=72 huf=lit
+ROW C1u8 86 HUF len=73 COMP m=004a tc=1 lc=1 lic=86 dc=0 bo=11 fo=62 len=73 huf=lit
+ROW C1u8 87 HUF len=74 COMP m=004a tc=1 lc=1 lic=87 dc=0 bo=11 fo=63 len=74 huf=lit
+ROW C1u8 88 HUF len=75 COMP m=004a tc=1 lc=1 lic=88 dc=0 bo=11 fo=64 len=75 huf=lit
+ROW C1u8 89 HUF len=75 COMP m=004a tc=1 lc=1 lic=89 dc=0 bo=11 fo=64 len=75 huf=lit
+ROW C1u8 90 HUF len=75 COMP m=004a tc=1 lc=1 lic=90 dc=0 bo=11 fo=64 len=75 huf=lit
+ROW C1u8 91 HUF len=75 COMP m=004a tc=1 lc=1 lic=91 dc=0 bo=11 fo=64 len=75 huf=lit
+ROW C1u8 92 HUF len=75 COMP m=004a tc=1 lc=1 lic=92 dc=0 bo=11 fo=64 len=75 huf=lit
+ROW C1u8 93 HUF len=75 COMP m=004a tc=1 lc=1 lic=93 dc=0 bo=11 fo=64 len=75 huf=lit
+ROW C1u8 94 HUF len=75 COMP m=004a tc=1 lc=1 lic=94 dc=0 bo=11 fo=64 len=75 huf=lit
+ROW C1u8 95 HUF len=75 COMP m=004a tc=1 lc=1 lic=95 dc=0 bo=11 fo=64 len=75 huf=lit
+ROW C1u8 96 HUF len=75 COMP m=004a tc=1 lc=1 lic=96 dc=0 bo=11 fo=64 len=75 huf=lit
+ROW C1u8 97 HUF len=76 COMP m=004a tc=1 lc=1 lic=97 dc=0 bo=11 fo=65 len=76 huf=lit
+ROW C1u8 98 HUF len=76 COMP m=004a tc=1 lc=1 lic=98 dc=0 bo=11 fo=65 len=76 huf=lit
+ROW C1u8 99 HUF len=76 COMP m=004a tc=1 lc=1 lic=99 dc=0 bo=11 fo=65 len=76 huf=lit
+ROW C1u8 100 HUF len=76 COMP m=004a tc=1 lc=1 lic=100 dc=0 bo=11 fo=65 len=76 huf=lit
+ROW C1u14 8 RAW len=14 RAW ds=8 len=14 huf=
+ROW C1u14 9 RAW len=15 RAW ds=9 len=15 huf=
+ROW C1u14 10 RAW len=16 RAW ds=10 len=16 huf=
+ROW C1u14 11 RAW len=17 RAW ds=11 len=17 huf=
+ROW C1u14 12 RAW len=18 RAW ds=12 len=18 huf=
+ROW C1u14 13 RAW len=19 RAW ds=13 len=19 huf=
+ROW C1u14 14 RAW len=20 RAW ds=14 len=20 huf=
+ROW C1u14 15 RAW len=21 RAW ds=15 len=21 huf=
+ROW C1u14 16 RAW len=22 RAW ds=16 len=22 huf=
+ROW C1u14 17 RAW len=23 RAW ds=17 len=23 huf=
+ROW C1u14 18 RAW len=24 RAW ds=18 len=24 huf=
+ROW C1u14 19 RAW len=25 RAW ds=19 len=25 huf=
+ROW C1u14 20 RAW len=26 RAW ds=20 len=26 huf=
+ROW C1u14 21 RAW len=27 RAW ds=21 len=27 huf=
+ROW C1u14 22 RAW len=28 RAW ds=22 len=28 huf=
+ROW C1u14 23 RAW len=29 RAW ds=23 len=29 huf=
+ROW C1u14 24 RAW len=30 RAW ds=24 len=30 huf=
+ROW C1u14 25 RAW len=31 RAW ds=25 len=31 huf=
+ROW C1u14 26 RAW len=32 RAW ds=26 len=32 huf=
+ROW C1u14 27 RAW len=33 RAW ds=27 len=33 huf=
+ROW C1u14 28 RAW len=34 RAW ds=28 len=34 huf=
+ROW C1u14 29 RAW len=35 RAW ds=29 len=35 huf=
+ROW C1u14 30 RAW len=36 RAW ds=30 len=36 huf=
+ROW C1u14 31 RAW len=37 RAW ds=31 len=37 huf=
+ROW C1u14 32 RAW len=38 RAW ds=32 len=38 huf=
+ROW C1u14 33 RAW len=39 RAW ds=33 len=39 huf=
+ROW C1u14 34 RAW len=40 RAW ds=34 len=40 huf=
+ROW C1u14 35 RAW len=41 RAW ds=35 len=41 huf=
+ROW C1u14 36 RAW len=42 RAW ds=36 len=42 huf=
+ROW C1u14 37 RAW len=43 RAW ds=37 len=43 huf=
+ROW C1u14 38 RAW len=44 RAW ds=38 len=44 huf=
+ROW C1u14 39 RAW len=45 RAW ds=39 len=45 huf=
+ROW C1u14 40 RAW len=46 RAW ds=40 len=46 huf=
+ROW C1u14 41 RAW len=47 RAW ds=41 len=47 huf=
+ROW C1u14 42 RAW len=48 RAW ds=42 len=48 huf=
+ROW C1u14 43 RAW len=49 RAW ds=43 len=49 huf=
+ROW C1u14 44 RAW len=50 RAW ds=44 len=50 huf=
+ROW C1u14 45 RAW len=51 RAW ds=45 len=51 huf=
+ROW C1u14 46 RAW len=52 RAW ds=46 len=52 huf=
+ROW C1u14 47 RAW len=53 RAW ds=47 len=53 huf=
+ROW C1u14 48 RAW len=54 RAW ds=48 len=54 huf=
+ROW C1u14 49 RAW len=55 RAW ds=49 len=55 huf=
+ROW C1u14 50 RAW len=56 RAW ds=50 len=56 huf=
+ROW C1u14 51 RAW len=57 RAW ds=51 len=57 huf=
+ROW C1u14 52 RAW len=58 RAW ds=52 len=58 huf=
+ROW C1u14 53 RAW len=59 RAW ds=53 len=59 huf=
+ROW C1u14 54 RAW len=60 RAW ds=54 len=60 huf=
+ROW C1u14 55 RAW len=61 RAW ds=55 len=61 huf=
+ROW C1u14 56 RAW len=62 RAW ds=56 len=62 huf=
+ROW C1u14 57 RAW len=63 RAW ds=57 len=63 huf=
+ROW C1u14 58 RAW len=64 RAW ds=58 len=64 huf=
+ROW C1u14 59 RAW len=65 RAW ds=59 len=65 huf=
+ROW C1u14 60 RAW len=66 RAW ds=60 len=66 huf=
+ROW C1u14 61 RAW len=67 RAW ds=61 len=67 huf=
+ROW C1u14 62 RAW len=68 RAW ds=62 len=68 huf=
+ROW C1u14 63 RAW len=69 RAW ds=63 len=69 huf=
+ROW C1u14 64 RAW len=70 RAW ds=64 len=70 huf=
+ROW C1u14 65 RAW len=71 RAW ds=65 len=71 huf=
+ROW C1u14 66 RAW len=72 RAW ds=66 len=72 huf=
+ROW C1u14 67 RAW len=73 RAW ds=67 len=73 huf=
+ROW C1u14 68 RAW len=74 RAW ds=68 len=74 huf=
+ROW C1u14 69 RAW len=75 RAW ds=69 len=75 huf=
+ROW C1u14 70 RAW len=76 RAW ds=70 len=76 huf=
+ROW C1u14 71 RAW len=77 RAW ds=71 len=77 huf=
+ROW C1u14 72 RAW len=78 RAW ds=72 len=78 huf=
+ROW C1u14 73 RAW len=79 RAW ds=73 len=79 huf=
+ROW C1u14 74 RAW len=80 RAW ds=74 len=80 huf=
+ROW C1u14 75 HUF len=76 COMP m=004a tc=1 lc=1 lic=75 dc=0 bo=11 fo=65 len=76 huf=lit
+ROW C1u14 76 HUF len=77 COMP m=004a tc=1 lc=1 lic=76 dc=0 bo=11 fo=66 len=77 huf=lit
+ROW C1u14 77 HUF len=78 COMP m=004a tc=1 lc=1 lic=77 dc=0 bo=11 fo=67 len=78 huf=lit
+ROW C1u14 78 HUF len=79 COMP m=004a tc=1 lc=1 lic=78 dc=0 bo=11 fo=68 len=79 huf=lit
+ROW C1u14 79 RAW len=85 RAW ds=79 len=85 huf=
+ROW C1u14 80 RAW len=86 RAW ds=80 len=86 huf=
+ROW C1u14 81 RAW len=87 RAW ds=81 len=87 huf=
+ROW C1u14 82 HUF len=83 COMP m=004a tc=1 lc=1 lic=82 dc=0 bo=11 fo=72 len=83 huf=lit
+ROW C1u14 83 HUF len=83 COMP m=004a tc=1 lc=1 lic=83 dc=0 bo=11 fo=72 len=83 huf=lit
+ROW C1u14 84 HUF len=83 COMP m=004a tc=1 lc=1 lic=84 dc=0 bo=11 fo=72 len=83 huf=lit
+ROW C1u14 85 HUF len=83 COMP m=004a tc=1 lc=1 lic=85 dc=0 bo=11 fo=72 len=83 huf=lit
+ROW C1u14 86 HUF len=83 COMP m=004a tc=1 lc=1 lic=86 dc=0 bo=11 fo=72 len=83 huf=lit
+ROW C1u14 87 HUF len=83 COMP m=004a tc=1 lc=1 lic=87 dc=0 bo=11 fo=72 len=83 huf=lit
+ROW C1u14 88 HUF len=83 COMP m=004a tc=1 lc=1 lic=88 dc=0 bo=11 fo=72 len=83 huf=lit
+ROW C1u14 89 HUF len=84 COMP m=004a tc=1 lc=1 lic=89 dc=0 bo=11 fo=73 len=84 huf=lit
+ROW C1u14 90 HUF len=84 COMP m=004a tc=1 lc=1 lic=90 dc=0 bo=11 fo=73 len=84 huf=lit
+ROW C1u14 91 HUF len=84 COMP m=004a tc=1 lc=1 lic=91 dc=0 bo=11 fo=73 len=84 huf=lit
+ROW C1u14 92 HUF len=85 COMP m=004a tc=1 lc=1 lic=92 dc=0 bo=11 fo=74 len=85 huf=lit
+ROW C1u14 93 HUF len=86 COMP m=004a tc=1 lc=1 lic=93 dc=0 bo=11 fo=75 len=86 huf=lit
+ROW C1u14 94 HUF len=87 COMP m=004a tc=1 lc=1 lic=94 dc=0 bo=11 fo=76 len=87 huf=lit
+ROW C1u14 95 HUF len=89 COMP m=004a tc=1 lc=1 lic=95 dc=0 bo=11 fo=78 len=89 huf=lit
+ROW C1u14 96 HUF len=90 COMP m=004a tc=1 lc=1 lic=96 dc=0 bo=11 fo=79 len=90 huf=lit
+ROW C1u14 97 HUF len=89 COMP m=004a tc=1 lc=1 lic=97 dc=0 bo=11 fo=78 len=89 huf=lit
+ROW C1u14 98 HUF len=89 COMP m=004a tc=1 lc=1 lic=98 dc=0 bo=11 fo=78 len=89 huf=lit
+ROW C1u14 99 HUF len=89 COMP m=004a tc=1 lc=1 lic=99 dc=0 bo=11 fo=78 len=89 huf=lit
+ROW C1u14 100 HUF len=89 COMP m=004a tc=1 lc=1 lic=100 dc=0 bo=11 fo=78 len=89 huf=lit
+ROW C2 0 n=60 COMP len=32 COMP m=0208 tc=1 lc=2 lic=8 dc=1 bo=21 fo=21 len=32 huf= RT-OK
+ROW C2 1 n=61 COMP len=34 COMP m=0200 tc=2 lc=2 lic=9 dc=1 bo=23 fo=23 len=34 huf= RT-OK
+ROW C2 2 n=62 COMP len=35 COMP m=0200 tc=2 lc=2 lic=10 dc=1 bo=24 fo=24 len=35 huf= RT-OK
+ROW C2 3 n=63 COMP len=37 COMP m=0200 tc=2 lc=3 lic=11 dc=1 bo=26 fo=26 len=37 huf= RT-OK
+ROW C2 4 n=64 COMP len=38 COMP m=0200 tc=2 lc=3 lic=12 dc=1 bo=27 fo=27 len=38 huf= RT-OK
+ROW C2 5 n=65 COMP len=39 COMP m=0200 tc=2 lc=3 lic=13 dc=1 bo=28 fo=28 len=39 huf= RT-OK
+ROW C2 6 n=66 COMP len=40 COMP m=0200 tc=2 lc=3 lic=14 dc=1 bo=29 fo=29 len=40 huf= RT-OK
+ROW C2 7 n=67 COMP len=41 COMP m=0200 tc=2 lc=3 lic=15 dc=1 bo=30 fo=30 len=41 huf= RT-OK
+ROW C2 8 n=68 COMP len=42 COMP m=0200 tc=2 lc=3 lic=16 dc=1 bo=31 fo=31 len=42 huf= RT-OK
+ROW C2 9 n=69 COMP len=43 COMP m=0200 tc=2 lc=3 lic=17 dc=1 bo=32 fo=32 len=43 huf= RT-OK
+ROW C2 10 n=70 COMP len=44 COMP m=0200 tc=2 lc=3 lic=18 dc=1 bo=33 fo=33 len=44 huf= RT-OK
+ROW C2 11 n=71 COMP len=45 COMP m=0200 tc=2 lc=3 lic=19 dc=1 bo=34 fo=34 len=45 huf= RT-OK
+ROW C2 12 n=72 COMP len=46 COMP m=0200 tc=2 lc=3 lic=20 dc=1 bo=35 fo=35 len=46 huf= RT-OK
+ROW C2 13 n=73 COMP len=47 COMP m=0200 tc=2 lc=3 lic=21 dc=1 bo=36 fo=36 len=47 huf= RT-OK
+ROW C2 14 n=74 COMP len=48 COMP m=0200 tc=2 lc=3 lic=22 dc=1 bo=37 fo=37 len=48 huf= RT-OK
+ROW C2 15 n=75 COMP len=49 COMP m=0200 tc=2 lc=3 lic=23 dc=1 bo=38 fo=38 len=49 huf= RT-OK
+ROW C2 16 n=76 COMP len=50 COMP m=0200 tc=2 lc=3 lic=24 dc=1 bo=39 fo=39 len=50 huf= RT-OK

@@ -1,0 +1,27 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc7B/harness7b
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc7B/harness7b' (arm64).
+(lldb) br set -n main
+Breakpoint 1: where = harness7b`main + 44 at harness7b.c:49:12, address = 0x00000001000005b4
+(lldb) run 250000
+Process 34504 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc7B/harness7b' (arm64)
+Process 34504 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000005b4 harness7b`main(argc=2, argv=0x000000016fdff218) at harness7b.c:49:12
+   46  	}
+   47  	
+   48  	int main(int argc, char **argv) {
+-> 49  	    size_t big = 300000;
+    	           ^
+   50  	    in = malloc(big); enc = malloc(big + 70000); dec = malloc(big);
+   51  	    /* default sweep: T1/T2/T3 bands + big chain */
+   52  	    size_t list[] = {
+Target 0: (harness7b) stopped.
+(lldb) image lookup -r -n msh_encode_buffer
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191752b40] (libcompression.dylib.__TEXT.__text + 45952)
+        Summary: libcompression.dylib`msh_encode_buffer
+(lldb) image lookup -r -n MshEncoderFlush
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191754a9c] (libcompression.dylib.__TEXT.__text + 53980)
+        Summary: libcompression.dylib`MshEncoderFlush
+(lldb) quit

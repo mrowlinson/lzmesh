@@ -1,0 +1,35 @@
+FAMA sweep72: cells=69 port_COMP=69 self=69/69 o_dec_p=69/69 p_dec_o=69/69 ident=68/69 nondet=0
+  NONIDENT p31-n100-e01-famA ptag=COMP otag=COMP plen=60 olen=61 phdr=(100, 44, 49) ohdr=(100, 45, 50)
+FAMB sweep72: cells=69 port_COMP=69 self=69/69 o_dec_p=69/69 p_dec_o=69/69 ident=69/69 nondet=0
+AUX p9-n35-e05-famA ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=41 olen=41 phdr=None ohdr=None expect=RAW?
+AUX p9-n36-e05-famA ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=37 olen=37 phdr=(36, 21, 26) ohdr=(36, 21, 26) expect=COMP?
+AUX p32-n58-e05-famA ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=64 olen=64 phdr=None ohdr=None expect=RAW?
+AUX p32-n59-e05-famA ptag=RAW otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=False plen=65 olen=60 phdr=None ohdr=(59, 44, 49) expect=input-dep
+AUX p9-n35-e01-famA ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=41 olen=41 phdr=None ohdr=None expect=RAW?
+AUX p9-n36-e01-famA ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=37 olen=37 phdr=(36, 21, 26) ohdr=(36, 21, 26) expect=COMP?
+AUX p9-n35-e09-famA ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=41 olen=41 phdr=None ohdr=None expect=RAW?
+AUX p9-n36-e09-famA ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=37 olen=37 phdr=(36, 21, 26) ohdr=(36, 21, 26) expect=COMP?
+AUX p9-n35-e05-famB ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=41 olen=41 phdr=None ohdr=None expect=RAW?
+AUX p9-n36-e05-famB ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=37 olen=37 phdr=(36, 21, 26) ohdr=(36, 21, 26) expect=COMP?
+AUX p32-n58-e05-famB ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=64 olen=64 phdr=None ohdr=None expect=RAW?
+AUX p32-n59-e05-famB ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=60 olen=60 phdr=(59, 44, 49) ohdr=(59, 44, 49) expect=input-dep
+AUX p9-n35-e01-famB ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=41 olen=41 phdr=None ohdr=None expect=RAW?
+AUX p9-n36-e01-famB ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=37 olen=37 phdr=(36, 21, 26) ohdr=(36, 21, 26) expect=COMP?
+AUX p9-n35-e09-famB ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=41 olen=41 phdr=None ohdr=None expect=RAW?
+AUX p9-n36-e09-famB ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=37 olen=37 phdr=(36, 21, 26) ohdr=(36, 21, 26) expect=COMP?
+AUX p12-n200-e05-famA ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=41 olen=41 phdr=(200, 25, 30) ohdr=(200, 25, 30) expect=COMP-lc2?
+AUX p9-n400-e05-famA ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=42 olen=42 phdr=(400, 26, 31) ohdr=(400, 26, 31) expect=COMP-lc6?
+AUX p12-n200-e05-famB ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=41 olen=41 phdr=(200, 25, 30) ohdr=(200, 25, 30) expect=COMP-lc2?
+AUX p9-n400-e05-famB ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=42 olen=42 phdr=(400, 26, 31) ohdr=(400, 26, 31) expect=COMP-lc6?
+AUX p9-n100-e00-famA ptag=RAW otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=False plen=106 olen=83 phdr=None ohdr=(100, 11, 72) expect=RAW
+AUX p32-n100-e00-famA ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=106 olen=106 phdr=None ohdr=None expect=RAW
+AUX p9-n100-e00-famB ptag=RAW otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=False plen=106 olen=87 phdr=None ohdr=(100, 11, 76) expect=RAW
+AUX p32-n100-e00-famB ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=106 olen=106 phdr=None ohdr=None expect=RAW
+AUX g4short-p9-n40-e05 ptag=RAW otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=False plen=46 olen=38 phdr=None ohdr=(40, 22, 27) expect=RAW
+AUX g4short-p9-n40-e01 ptag=RAW otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=False plen=46 olen=38 phdr=None ohdr=(40, 22, 27) expect=RAW
+AUX harm-p2-n100-e05 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=25 olen=25 phdr=(100, 14, 14) ohdr=(100, 14, 14) expect=u12:fo==bo
+AUX harm-p4-n100-e05 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=28 olen=28 phdr=(100, 17, 17) ohdr=(100, 17, 17) expect=u12:fo==bo
+AUX harm-p6-n100-e05 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=30 olen=30 phdr=(100, 19, 19) ohdr=(100, 19, 19) expect=u12:fo==bo
+AUX harm-p12-n100-e05 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True plen=41 olen=41 phdr=(100, 25, 30) ohdr=(100, 25, 30) expect=u18:fo==bo+5
+AUX pin-p31-n100-e01-famA ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=False plen=60 olen=61 phdr=(100, 44, 49) ohdr=(100, 45, 50) expect=None
+TOTAL cells=175 nondet=0 crash=0

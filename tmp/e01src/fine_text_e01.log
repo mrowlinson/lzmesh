@@ -1,0 +1,9 @@
+E01 text n=71 enc=77 tag=00 dec=71 match=1
+E01 text n=72 enc=78 tag=00 dec=72 match=1
+E01 text n=73 enc=79 tag=00 dec=73 match=1
+E01 text n=74 enc=80 tag=00 dec=74 match=1
+E01 text n=75 enc=76 tag=01 dec=75 match=1
+E01 text n=76 enc=76 tag=01 dec=76 match=1
+E01 text n=77 enc=76 tag=01 dec=77 match=1
+E01 text n=78 enc=77 tag=01 dec=78 match=1
+E01 text n=79 enc=77 tag=01 dec=79 match=1

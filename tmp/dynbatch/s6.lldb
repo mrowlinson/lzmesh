@@ -1,0 +1,4 @@
+# s6: dump HuffmanBufferDecodeWithLengths (the 40-symbol batch loop)
+target create ./mesh_batch
+dis -n HuffmanBufferDecodeWithLengths
+quit

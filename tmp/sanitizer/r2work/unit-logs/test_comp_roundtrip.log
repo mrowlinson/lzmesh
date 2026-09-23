@@ -1,0 +1,95 @@
+exit=0
+PASS  run Le00 n=0
+PASS  run Le00 n=1
+PASS  run Le00 n=8
+PASS  run Le00 n=21
+PASS  run Le00 n=22
+PASS  run Le00 n=23
+PASS  run Le00 n=32
+PASS  run Le00 n=100
+PASS  run Le00 n=264
+PASS  run Le00 n=265
+PASS  run Le00 n=300
+PASS  run Le00 n=1000
+PASS  run Le00 n=4096
+PASS  run Le00 n=8192
+PASS  run Le00 n=16384
+PASS  run Le00 n=32768
+PASS  run Le01 n=0
+PASS  run Le01 n=1
+PASS  run Le01 n=8
+PASS  run Le01 n=21
+PASS  run Le01 n=22
+PASS  run Le01 n=23
+PASS  run Le01 n=32
+PASS  run Le01 n=100
+PASS  run Le01 n=264
+PASS  run Le01 n=265
+PASS  run Le01 n=300
+PASS  run Le01 n=1000
+PASS  run Le01 n=4096
+PASS  run Le01 n=8192
+PASS  run Le01 n=16384
+PASS  run Le01 n=32768
+PASS  run Le05 n=0
+PASS  run Le05 n=1
+PASS  run Le05 n=8
+PASS  run Le05 n=21
+PASS  run Le05 n=22
+PASS  run Le05 n=23
+PASS  run Le05 n=32
+PASS  run Le05 n=100
+PASS  run Le05 n=264
+PASS  run Le05 n=265
+PASS  run Le05 n=300
+PASS  run Le05 n=1000
+PASS  run Le05 n=4096
+PASS  run Le05 n=8192
+PASS  run Le05 n=16384
+PASS  run Le05 n=32768
+PASS  run Le09 n=0
+PASS  run Le09 n=1
+PASS  run Le09 n=8
+PASS  run Le09 n=21
+PASS  run Le09 n=22
+PASS  run Le09 n=23
+PASS  run Le09 n=32
+PASS  run Le09 n=100
+PASS  run Le09 n=264
+PASS  run Le09 n=265
+PASS  run Le09 n=300
+PASS  run Le09 n=1000
+PASS  run Le09 n=4096
+PASS  run Le09 n=8192
+PASS  run Le09 n=16384
+PASS  run Le09 n=32768
+PASS  pin Le00 n=21
+PASS  pin Le00 n=22
+PASS  pin Le00 n=265
+PASS  pin Le01 n=21
+PASS  pin Le01 n=22
+PASS  pin Le01 n=265
+PASS  pin Le05 n=21
+PASS  pin Le05 n=22
+PASS  pin Le05 n=265
+PASS  pin Le09 n=21
+PASS  pin Le09 n=22
+PASS  pin Le09 n=265
+PASS  pin Le00 n=264
+PASS  pin Le01 n=264
+PASS  pin Le05 n=264
+PASS  pin Le09 n=264
+PASS  L0cap n=62880
+PASS  L0cap n=62881
+PASS  L0cap n=62882
+PASS  run Le05 n=62881
+XFAIL nonrun-emit Le00 fib20 n=28655 :: outlen=28661 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le00 text-like n=2048 :: outlen=2054 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le01 fib20 n=28655 :: outlen=28661 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le01 text-like n=2048 :: outlen=2054 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le05 fib20 n=28655 :: outlen=28661 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le05 text-like n=2048 :: outlen=2054 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le09 fib20 n=28655 :: outlen=28661 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le09 text-like n=2048 :: outlen=2054 >= n (E-B2 general COMP pending)
+---
+comp-roundtrip: pass=84 fail=0 xfail=8

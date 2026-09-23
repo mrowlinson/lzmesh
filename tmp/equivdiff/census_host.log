@@ -1,0 +1,36 @@
+(lldb) command script import ./census_host.py
+census_host: command installed
+(lldb) census_host
+Process 55121 exited with status = 9 (0x00000009) killed
+census: msh_decode_scratch_size runtime=0x19630dbd8
+census: msh_decode_buffer runtime=0x19630dbe0
+census: MshDecoderFetchStream runtime=0x19630ea28
+census: msh_encode_scratch_size runtime=0x19630eb0c
+census: msh_encode_buffer runtime=0x19630eb40
+census: MshEncoderFlush runtime=0x196310a9c
+census: MshEncoderAppendStream runtime=0x196311440
+census: HuffmanBufferEncodeIO runtime=0x196311500
+census: HuffmanBufferDecodeIO runtime=0x196312bf4
+census: msh_decode_scratch_size size=8 (0x8) nins_read=2 expect_n=2 distinct=2
+census: msh_decode_scratch_size fam=ret=1
+census: msh_decode_scratch_size vec=[]
+census: msh_decode_buffer size=3656 (0xe48) nins_read=914 expect_n=914 distinct=44
+census: msh_decode_buffer fam=clz=8 add=110 sub=36 movi=2 bl=7 adrp=9 ldr=64 str=53 ldp=17 stp=23 ldrb=36 strb=8 ldrh=19 ldur=20 stur=40
+census: msh_decode_buffer vec=[b.eqx6, b.gtx1, b.hix25, b.hsx10, b.lox10, b.lsx7, b.ltx1, b.nex9, movi.2dx2]
+census: MshDecoderFetchStream size=228 (0xe4) nins_read=57 expect_n=57 distinct=18
+census: MshDecoderFetchStream fam=add=5 bl=3 ldr=12 str=2 ldp=2 stp=2 ldrb=1
+census: MshDecoderFetchStream vec=[b.eqx2, b.hix1, b.hsx1, b.nex1]
+census: msh_encode_scratch_size size=52 (0x34) nins_read=13 expect_n=13 distinct=7
+census: msh_encode_scratch_size fam=add=1 ret=1
+census: msh_encode_scratch_size vec=[]
+census: msh_encode_buffer size=8028 (0x1f5c) nins_read=2007 expect_n=2007 distinct=50
+census: msh_encode_buffer fam=rbit=22 clz=33 mul=21 add=319 sub=129 movi=2 bl=8 ret=2 adrp=7 ldr=275 str=122 ldp=12 stp=10 ldrb=48 strb=18 ldrh=6 stur=15
+census: msh_encode_buffer vec=[b.eqx37, b.gex5, b.gtx1, b.hix29, b.hsx30, b.lex2, b.lox20, b.lsx4, b.ltx7, b.nex64, movi.2dx1, movi.2sx1]
+census: MshEncoderFlush size=2468 (0x9a4) nins_read=617 expect_n=617 distinct=47
+census: MshEncoderFlush fam=clz=10 dup=3 mul=1 add=116 sub=27 shl=2 addv=1 fmov=1 movi=1 ld1=12 st1=4 bl=9 adrp=3 ldr=105 str=61 ldp=13 stp=16 ldrb=2 strb=6 strh=5 ldur=5 stur=5
+census: MshEncoderFlush vec=[add.4sx4, addv.4sx1, b.eqx3, b.hix4, b.hsx3, b.lex1, b.lox4, b.lsx3, b.nex8, dup.4sx3, ld1.sx12, movi.2dx1, mul.4sx1, shl.4sx2, st1.sx4, sub.4sx1]
+census: MshEncoderAppendStream size=192 (0xc0) nins_read=48 expect_n=48 distinct=18
+census: MshEncoderAppendStream fam=add=4 bl=2 ret=2 ldr=4 str=2 ldp=5 stp=3 ldrb=1 strb=1
+census: MshEncoderAppendStream vec=[b.eqx2]
+census: done
+(lldb) quit

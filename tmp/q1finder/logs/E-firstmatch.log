@@ -1,0 +1,62 @@
+E-d4-20-L20-P5000 s=1 enc=7876 ns=39000 verdict=S(d12,new,0xf2,L20,t0) ties9=[4, 8, 12, 16, 20] nties=5
+    d=4 lmax=20
+    d=8 lmax=20
+    d=12 lmax=20
+    d=16 lmax=20
+    d=20 lmax=20
+E-d4-20-L20-P5000 s=2 enc=7876 ns=41000 verdict=S(d12,new,0xf2,L20,t0) ties9=[4, 8, 12, 16, 20] nties=5
+    d=4 lmax=20
+    d=8 lmax=20
+    d=12 lmax=20
+    d=16 lmax=20
+    d=20 lmax=20
+CHECKPOINT E E-d4-20-L20-P5000 done
+E-d8-40-L12-P5000 s=1 enc=7884 ns=39000 verdict=S(d40,new,0xea,L12,t0) ties9=[8, 40] nties=2
+    d=8 lmax=12
+    d=40 lmax=12
+E-d8-40-L12-P5000 s=2 enc=7884 ns=41000 verdict=S(d40,new,0xea,L12,t0) ties9=[8, 40] nties=2
+    d=8 lmax=12
+    d=40 lmax=12
+CHECKPOINT E E-d8-40-L12-P5000 done
+E-d8-40-L20-P5000 s=1 enc=7876 ns=39000 verdict=S(d40,new,0xf2,L20,t0) ties9=[8, 32, 40] nties=3
+    d=8 lmax=20
+    d=32 lmax=12
+    d=40 lmax=20
+E-d8-40-L20-P5000 s=2 enc=7876 ns=39000 verdict=S(d40,new,0xf2,L20,t0) ties9=[8, 32, 40] nties=3
+    d=8 lmax=20
+    d=32 lmax=12
+    d=40 lmax=20
+CHECKPOINT E E-d8-40-L20-P5000 done
+E-d8-40-L32-P5000 s=1 enc=7868 ns=41000 verdict=S(d32,new,0xfe,L32,t0) ties9=[8, 16, 24, 32, 40] nties=5
+    d=8 lmax=32
+    d=16 lmax=32
+    d=24 lmax=32
+    d=32 lmax=32
+    d=40 lmax=32
+E-d8-40-L32-P5000 s=2 enc=7868 ns=40000 verdict=S(d32,new,0xfe,L32,t0) ties9=[8, 16, 24, 32, 40] nties=5
+    d=8 lmax=32
+    d=16 lmax=32
+    d=24 lmax=32
+    d=32 lmax=32
+    d=40 lmax=32
+CHECKPOINT E E-d8-40-L32-P5000 done
+E-d4-20-L12-P5000 s=1 enc=7884 ns=39000 verdict=S(d20,new,0xea,L12,t0) ties9=[4, 20] nties=2
+    d=4 lmax=12
+    d=20 lmax=12
+E-d4-20-L12-P5000 s=2 enc=7884 ns=39000 verdict=S(d20,new,0xea,L12,t0) ties9=[4, 20] nties=2
+    d=4 lmax=12
+    d=20 lmax=12
+CHECKPOINT E E-d4-20-L12-P5000 done
+E-d4-20-L16-P5000 s=1 enc=7884 ns=42000 verdict=S(d12,new,0xee,L16,t0) ties9=[4, 8, 12, 16, 20] nties=5
+    d=4 lmax=16
+    d=8 lmax=16
+    d=12 lmax=16
+    d=16 lmax=16
+    d=20 lmax=16
+E-d4-20-L16-P5000 s=2 enc=7884 ns=40000 verdict=S(d12,new,0xee,L16,t0) ties9=[4, 8, 12, 16, 20] nties=5
+    d=4 lmax=16
+    d=8 lmax=16
+    d=12 lmax=16
+    d=16 lmax=16
+    d=20 lmax=16
+CHECKPOINT E E-d4-20-L16-P5000 done

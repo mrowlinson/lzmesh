@@ -1,0 +1,13 @@
+target create ./decprobe
+br set -n compression_decode_buffer
+run 65536 alpha4
+expr unsigned long $dst = $x0
+expr unsigned long $scr = $x4
+watchpoint set expression -w write -s 1 -- (char *)$dst
+continue
+memory read -f x -s 1 -c 32 $scr
+memory read -f x -s 4 -c 8 $scr
+memory read -f x -s 1 -c 64 $scr+32
+continue
+memory read -f x -s 1 -c 32 $scr
+kill

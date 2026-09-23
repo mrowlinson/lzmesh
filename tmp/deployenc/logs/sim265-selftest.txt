@@ -1,0 +1,2 @@
+COMPILE COMPRESSION_LZMESH defined=3589
+SELFTEST host build ok

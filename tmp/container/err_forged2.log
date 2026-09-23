@@ -1,0 +1,46 @@
+forged=1 cap=100000 dec=0 dec0
+forged=1 cap=101000 dec=0 dec0
+forged=2 cap=100000 dec=0 dec0
+forged=2 cap=101000 dec=0 dec0
+forged=10 cap=100000 dec=0 dec0
+forged=10 cap=101000 dec=0 dec0
+forged=100 cap=100000 dec=100 dout=100 prefix_ok=True
+forged=100 cap=101000 dec=100 dout=100 prefix_ok=True
+forged=1000 cap=100000 dec=1000 dout=1000 prefix_ok=True
+forged=1000 cap=101000 dec=1000 dout=1000 prefix_ok=True
+forged=10000 cap=100000 dec=10000 dout=10000 prefix_ok=True
+forged=10000 cap=101000 dec=10000 dout=10000 prefix_ok=True
+forged=50000 cap=100000 dec=50000 dout=50000 prefix_ok=True
+forged=50000 cap=101000 dec=50000 dout=50000 prefix_ok=True
+forged=90000 cap=100000 dec=90000 dout=90000 prefix_ok=True
+forged=90000 cap=101000 dec=90000 dout=90000 prefix_ok=True
+forged=99990 cap=100000 dec=99990 dout=99990 prefix_ok=True
+forged=99990 cap=101000 dec=99990 dout=99990 prefix_ok=True
+forged=99999 cap=100000 dec=99999 dout=99999 prefix_ok=True
+forged=99999 cap=101000 dec=99999 dout=99999 prefix_ok=True
+forged=99999 cap=100000 dec=99999 dout=99999 prefix_ok=True
+forged=99999 cap=101000 dec=99999 dout=99999 prefix_ok=True
+forged=100000 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=100000 cap=101000 dec=100000 dout=100000 prefix_ok=True
+forged=100001 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=100001 cap=101000 dec=0 dec0
+forged=100001 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=100001 cap=101000 dec=0 dec0
+forged=100010 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=100010 cap=101000 dec=0 dec0
+forged=100100 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=100100 cap=101000 dec=0 dec0
+forged=101000 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=101000 cap=101000 dec=0 dec0
+forged=110000 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=110000 cap=101000 dec=0 dec0
+forged=200000 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=200000 cap=101000 dec=0 dec0
+forged=1000000 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=1000000 cap=101000 dec=0 dec0
+forged=2147483647 cap=100000 dec=100000 dout=100000 prefix_ok=True
+forged=2147483647 cap=101000 dec=0 dec0
+forged=2147483648 cap=100000 dec=0 dec0
+forged=2147483648 cap=101000 dec=0 dec0
+forged=4294967295 cap=100000 dec=0 dec0
+forged=4294967295 cap=101000 dec=0 dec0

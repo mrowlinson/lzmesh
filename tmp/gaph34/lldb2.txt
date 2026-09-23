@@ -1,0 +1,8 @@
+settings set auto-confirm true
+target create ./g34
+br set -n compression_decode_buffer
+run dec /usr/lib/libcompression.dylib 0xe05 21 vec/t_10.bin out/lldb.out aligned
+p/x $pc
+dis -s $pc -c 260
+image list
+quit

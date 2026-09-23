@@ -1,0 +1,25 @@
+e scr.color=false
+s 0x25d2a0ea8
+af
+s 0x25d2a0edc
+af
+s 0x25d2a2dc0
+af
+s 0x25d2a36e8
+af
+afl
+afi @ 0x25d2a0ea8
+afi @ 0x25d2a0edc
+afi @ 0x25d2a2dc0
+afi @ 0x25d2a36e8
+pdf @ 0x25d2a0ea8
+pdf @ 0x25d2a0edc
+pdf @ 0x25d2a2dc0
+pdf @ 0x25d2a36e8
+axf @ 0x25d2a0edc
+axt @ 0x25d2a0edc
+axf @ 0x25d2a2dc0
+axt @ 0x25d2a2dc0
+axf @ 0x25d2a36e8
+axt @ 0x25d2a36e8
+q

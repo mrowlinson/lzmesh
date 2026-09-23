@@ -1,0 +1,6 @@
+T1 len 64 expect P2 matches P1 at D= 20
+[T1] in=64 encode algo=0xE05 in=64 out=70 loaded=/usr/lib/libcompression.dylib out=70
+file=out_T1.bin size=70
+  block0 pos=0 RAW decoded_size=64 total_len=69
+  pos=69: END (0xFF), total_dec=64, trailing=0
+

@@ -1,0 +1,61 @@
+   25d2a02a4 mov | mov w16,w12
+   25d2a02a8 lsr | lsr x16,x16,#0x3
+   25d2a02ac ldr | ldr w16,[x9, x16, LSL #0x0]
+   25d2a02b0 and | and w17,w12,#0x7
+   25d2a02b4 lsr | lsr w16,w16,w17
+   25d2a02b8 and | and w16,w16,w13
+   25d2a02bc add | add w8,w16,w8
+   25d2a02c0 cmp | cmp w8,w11
+   25d2a02c4 b.hi | b.hi 0x25d2a0d60
+   25d2a02c8 add | add w12,w12,w10
+   25d2a02cc stur | stur x0,[x15, #-0x8]
+   25d2a02d0 lsl | lsl w16,w8,#0x3
+   25d2a02d4 str | str w16,[x15], #0x10
+   25d2a02d8 subs | subs x14,x14,#0x1
+   25d2a02dc b.ne | b.ne 0x25d2a02a4
+   25d2a02e0 mov | mov x21,x6
+   25d2a02e4 mov | mov x19,x1
+   25d2a02e8 str | str x5,[sp, #0x58]
+   25d2a02ec mov | mov x16,x4
+   25d2a02f0 mov | mov x14,x7
+   25d2a02f4 tbnz | tbnz w11,#0x1f,0x25d2a0d60
+   25d2a02f8 str | str w22,[sp, #0x54]
+   25d2a02fc stp | stp x14,x2,[sp, #0x28]
+   25d2a0300 str | str w11,[sp, #0xfc]
+   25d2a0304 ldrh | ldrh w8,[x16]
+   25d2a0308 add | add x0,sp,#0x90
+   25d2a030c sub | sub x1,x29,#0xe0
+   25d2a0310 and | and w4,w8,#0x7
+   25d2a0314 mov | mov x2,x14
+   25d2a0318 mov | mov x22,x16
+=> 25d2a031c bl | bl 0x25d2a0dc8
+   25d2a0320 tbnz | tbnz w0,#0x1f,0x25d2a0d60
+   25d2a0324 ldr | ldr x2,[sp, #0xb8]
+   25d2a0328 ldrh | ldrh w3,[x22, #0x2]
+   25d2a032c ldrh | ldrh w8,[x22]
+   25d2a0330 ubfx | ubfx w4,w8,#0x3,#0x3
+   25d2a0334 add | add x0,sp,#0x90
+   25d2a0338 sub | sub x1,x29,#0xe0
+   25d2a033c bl | bl 0x25d2a0dc8
+   25d2a0340 tbnz | tbnz w0,#0x1f,0x25d2a0d60
+   25d2a0344 ldr | ldr x2,[sp, #0xc0]
+   25d2a0348 ldrh | ldrh w3,[x22, #0x4]
+   25d2a034c ldrh | ldrh w8,[x22]
+   25d2a0350 ubfx | ubfx w4,w8,#0x6,#0x3
+   25d2a0354 add | add x0,sp,#0x90
+   25d2a0358 sub | sub x1,x29,#0xe0
+   25d2a035c bl | bl 0x25d2a0dc8
+   25d2a0360 tbnz | tbnz w0,#0x1f,0x25d2a0d60
+   25d2a0364 ldr | ldr x2,[sp, #0xd0]
+   25d2a0368 ldrh | ldrh w3,[x22, #0x8]
+   25d2a036c ldrh | ldrh w8,[x22]
+   25d2a0370 ubfx | ubfx w4,w8,#0x9,#0x3
+   25d2a0374 add | add x0,sp,#0x90
+   25d2a0378 sub | sub x1,x29,#0xe0
+   25d2a037c bl | bl 0x25d2a0dc8
+   25d2a0380 tbnz | tbnz w0,#0x1f,0x25d2a0d60
+   25d2a0384 str | str x22,[sp, #0x48]
+   25d2a0388 ldrh | ldrh w8,[x22, #0x8]
+   25d2a038c mov | mov x1,x19
+   25d2a0390 mov | mov x16,x21
+   25d2a0394 add | add x17,sp,#0x90

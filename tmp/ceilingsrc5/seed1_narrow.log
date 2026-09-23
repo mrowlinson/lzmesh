@@ -1,0 +1,8 @@
+in=111505 enc=92923 dssum=111505 in=111505 SUMOK nblocks=3 <- 111505
+in=111510 enc=92926 dssum=111510 in=111510 SUMOK nblocks=3 <- 111510
+in=111515 enc=92931 dssum=111515 in=111515 SUMOK nblocks=3 <- 111515
+in=111520 enc=92936 dssum=111520 in=111520 SUMOK nblocks=3 <- 111520
+in=111525 enc=92941 dssum=111525 in=111525 SUMOK nblocks=3 <- 111525
+in=111530 enc=92943 dssum=111530 in=111530 SUMOK nblocks=3 <- 111530
+in=111535 enc=111541 dssum=111535 in=111535 SUMOK nblocks=1 <- 111535
+in=111540 enc=111546 dssum=111540 in=111540 SUMOK nblocks=1 <- 111540

@@ -1,0 +1,112 @@
+2026-09-16 15:18:46 INFO  (LoggingInitialization) Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
+2026-09-16 15:18:46 INFO  (LoggingInitialization) Using log file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidradec/out/analyzeHeadless-import.log  
+2026-09-16 15:18:46 INFO  (Preferences) Loading user preferences: /Users/mrowlinson/Library/ghidra/ghidra_12.0.4_PUBLIC/preferences  
+2026-09-16 15:18:46 INFO  (ClassSearcher) Searching for classes...  
+2026-09-16 15:18:47 INFO  (ClassSearcher) Class search complete (1043 ms)  
+2026-09-16 15:18:47 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
+2026-09-16 15:18:47 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
+2026-09-16 15:18:47 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
+2026-09-16 15:18:47 INFO  (DefaultTrustManagerFactory) Trust manager disabled, cacerts have not been set  
+2026-09-16 15:18:48 INFO  (AnalyzeHeadless) Headless startup complete (2275 ms)  
+2026-09-16 15:18:48 INFO  (ClassSearcher) Class searcher loaded 58 extension points (18 false positives)  
+2026-09-16 15:18:48 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Jython/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Base/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FileFormats/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/DATA/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FunctionID/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PyGhidra/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BSim/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/8051/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PDB/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/JVM/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BytePatterns/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/Atmel/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Decompiler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/VersionTracking/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/PIC/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger/ghidra_scripts  
+2026-09-16 15:18:48 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
+2026-09-16 15:18:48 INFO  (HeadlessAnalyzer) Creating project: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidradec/projects/ghidradec  
+2026-09-16 15:18:48 INFO  (DefaultProject) Creating project: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidradec/projects/ghidradec  
+2026-09-16 15:18:48 INFO  (HeadlessAnalyzer) REPORT: Processing input files:   
+2026-09-16 15:18:48 INFO  (HeadlessAnalyzer)      project: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidradec/projects/ghidradec  
+2026-09-16 15:18:48 INFO  (HeadlessAnalyzer) IMPORTING: file:///Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage0/libcompression-ios270-sim.dylib  
+2026-09-16 15:18:49 INFO  (ProgramLoader) Using Loader: Mac OS X Mach-O  
+2026-09-16 15:18:49 INFO  (ProgramLoader) Using Language/Compiler: AARCH64:LE:64:AppleSilicon:default  
+2026-09-16 15:18:49 INFO  (ProgramLoader) Using Library Search Path: [., /System/Library/dyld/dyld_shared_cache_arm64e, /System/Library/dyld/dyld_shared_cache_x86_64, /System/Library/dyld/dyld_shared_cache_x86_64h, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64h, /Users/mrowlinson/Library/Java/Extensions, /Library/Java/Extensions, /Network/Library/Java/Extensions, /System/Library/Java/Extensions, /usr/lib/java]  
+2026-09-16 15:18:50 INFO  (ProgramLoader) Additional info:
+Loading file:///Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage0/libcompression-ios270-sim.dylib?MD5=b32a865b68c496a8c6450ea23f553c4c...
+------------------------------------------------
+
+Linking the External Programs of 'libcompression-ios270-sim.dylib' to imported libraries...
+  [/usr/lib/liblzma.5.dylib] -> not found in project
+  [/usr/lib/libSystem.B.dylib] -> not found in project
+------------------------------------------------
+
+  
+2026-09-16 15:18:50 INFO  (HeadlessAnalyzer) IMPORTING: Loaded 0 additional files  
+2026-09-16 15:18:50 INFO  (HeadlessAnalyzer) ANALYZING all memory and code: file:///Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage0/libcompression-ios270-sim.dylib  
+2026-09-16 15:18:54 INFO  (DecompilerSwitchAnalyzer) hit non-returning function, restarting decompiler switch analyzer later  
+2026-09-16 15:19:00 DEBUG (FidAnalyzer) No FID Libraries apply for language AARCH64:LE:64:AppleSilicon  
+2026-09-16 15:19:00 INFO  (PackedDatabaseCache) Packed database cache: /var/tmp/mrowlinson-ghidra/packed-db-cache  
+2026-09-16 15:19:00 DEBUG (PackedDatabaseCache) Using cached packed database: /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Base/data/typeinfo/mac_10.9/mac_osx.gdt  
+2026-09-16 15:19:01 INFO  (ApplyDataArchiveAnalyzer) Applied data type archive: mac_osx  
+2026-09-16 15:19:02 WARN  (DecompileCallback) Decompiling 25d30034c, pcode error at 25d30034c: Unable to resolve constructor at 25d30034c  
+2026-09-16 15:19:02 WARN  (DecompileCallback) Decompiling 25d31ee6e, pcode error at 25d31ee6e: Invalid instruction address (improperly aligned)  
+2026-09-16 15:19:03 WARN  (DecompileCallback) Decompiling 25d31ef8e, pcode error at 25d31ef8e: Invalid instruction address (improperly aligned)  
+2026-09-16 15:19:03 WARN  (DecompileCallback) Decompiling 25d31ec88, pcode error at 25d31ec90: Unable to resolve constructor at 25d31ec90  
+2026-09-16 15:19:03 WARN  (DecompileCallback) Decompiling 25d31ee60, pcode error at 25d31ee60: Unable to resolve constructor at 25d31ee60  
+2026-09-16 15:19:03 WARN  (DecompileCallback) Decompiling 25d31ef80, pcode error at 25d31ef80: Unable to resolve constructor at 25d31ef80  
+2026-09-16 15:19:04 WARN  (DecompileCallback) Decompiling 25d31f180, pcode error at 2617a41d4: Could not follow disassembly flow into non-existing memory at 2617a41d4  
+2026-09-16 15:19:04 WARN  (DecompileCallback) Decompiling 25d31ed76, pcode error at 25d31ed76: Invalid instruction address (improperly aligned)  
+2026-09-16 15:19:04 WARN  (DecompileCallback) Decompiling 25d30035c, pcode error at 25d30035c: Unable to resolve constructor at 25d30035c  
+2026-09-16 15:19:04 WARN  (DecompileCallback) Decompiling 25d30033c, pcode error at 261785390: Could not follow disassembly flow into non-existing memory at 261785390  
+2026-09-16 15:19:04 WARN  (DecompileCallback) Decompiling 25d321350, pcode error at 25d321350: Unable to resolve constructor at 25d321350  
+2026-09-16 15:19:09 INFO  (AutoAnalysisManager) -----------------------------------------------------
+    AARCH64 ELF PLT Thunks                     0.000 secs
+    ASCII Strings                              0.627 secs
+    Apply Data Archives                        0.493 secs
+    Basic Constant Reference Analyzer          3.204 secs
+    Call Convention ID                         2.844 secs
+    Call-Fixup Installer                       0.007 secs
+    Create Address Tables                      0.123 secs
+    Create Address Tables - One Time           0.735 secs
+    Create Function                            0.275 secs
+    Data Reference                             0.068 secs
+    Decompiler Switch Analysis                 1.094 secs
+    Decompiler Switch Analysis - One Time      2.297 secs
+    Demangler GNU                              0.161 secs
+    Disassemble                                0.058 secs
+    Disassemble Entry Points                   2.885 secs
+    Disassemble Entry Points - One Time        0.098 secs
+    Embedded Media                             0.079 secs
+    External Entry References                  0.001 secs
+    Function ID                                0.062 secs
+    Function Start Search                      0.052 secs
+    Function Start Search After Code           0.027 secs
+    Function Start Search After Data           0.030 secs
+    Function Start Search delayed - One Time   0.006 secs
+    Mach-O Function Starts                     0.185 secs
+    Non-Returning Functions - Discovered       0.049 secs
+    Non-Returning Functions - Known            0.006 secs
+    Reference                                  0.079 secs
+    Shared Return Calls                        0.129 secs
+    Stack                                      3.434 secs
+    Subroutine References                      0.048 secs
+    Subroutine References - One Time           0.001 secs
+-----------------------------------------------------
+     Total Time   19 secs
+-----------------------------------------------------
+  
+2026-09-16 15:19:09 INFO  (HeadlessAnalyzer) REPORT: Analysis succeeded for file: file:///Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/stage0/libcompression-ios270-sim.dylib  
+2026-09-16 15:19:09 INFO  (LocalFileSystem) /libcompression-ios270-sim.dylib: file created (mrowlinson)  
+2026-09-16 15:19:09 INFO  (HeadlessAnalyzer) REPORT: Save succeeded for: /libcompression-ios270-sim.dylib (ghidradec:/libcompression-ios270-sim.dylib)  
+2026-09-16 15:19:09 INFO  (HeadlessAnalyzer) REPORT: Import succeeded  

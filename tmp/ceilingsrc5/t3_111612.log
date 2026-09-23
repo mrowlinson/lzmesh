@@ -1,0 +1,8 @@
+dylib=/usr/lib/libcompression.dylib enc=0x1963549d8 dec=0x1963095a4 sel=0xe05
+enc_scratch=1388428 dec_scratch=65536
+in=111612 enc=111618
+wrote=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc5/t3_111612.bin.lz
+block=0 tag=RAW pos=0 ds=111612 blen=111617 out_off=0
+block=END pos=111617
+dssum=111612 in=111612 SUMOK nblocks=1
+dec=111612 match=1 LENOK

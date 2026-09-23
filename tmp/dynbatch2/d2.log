@@ -1,0 +1,620 @@
+(lldb) command source -s 0 'd2.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/d2.lldb'.
+(lldb) # d2: text lit110 — refill counts + store counts + entry separation
+(lldb) target create ./mesh_batch
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/mesh_batch' (arm64).
+(lldb) settings set target.run-args text
+(lldb) # entry: x3=count, w7=alphabet (11=meta, 256=main)
+(lldb) br set -n HuffmanBufferDecodeWithLengths -G true -C "p/x $x3" -C "p/x $w7"
+Breakpoint 1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths, address = 0x0000000191756e00
+(lldb) # refill-new sites (after orr): L0..L7
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 900 -G true -C "p/x $x2" -C "p/x $w8"
+Breakpoint 2: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 900, address = 0x0000000191757184
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 936 -G true -C "p/x $x3" -C "p/x $w9"
+Breakpoint 3: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 936, address = 0x00000001917571a8
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 972 -G true -C "p/x $x4" -C "p/x $w10"
+Breakpoint 4: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 972, address = 0x00000001917571cc
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1008 -G true -C "p/x $x5" -C "p/x $w11"
+Breakpoint 5: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1008, address = 0x00000001917571f0
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1044 -G true -C "p/x $x6" -C "p/x $w12"
+Breakpoint 6: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1044, address = 0x0000000191757214
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1080 -G true -C "p/x $x7" -C "p/x $w20"
+Breakpoint 7: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1080, address = 0x0000000191757238
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1120 -G true -C "p/x $x25" -C "p/x $w14"
+Breakpoint 8: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1120, address = 0x0000000191757260
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1156 -G true -C "p/x $x20" -C "p/x $w15"
+Breakpoint 9: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1156, address = 0x0000000191757284
+(lldb) # fast 8-byte stores: offsets
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1304 -G true -C "p/x $w17"
+Breakpoint 10: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1304, address = 0x0000000191757318
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1444 -G true -C "p/x $w20"
+Breakpoint 11: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1444, address = 0x00000001917573a4
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1588 -G true -C "p/x $w21"
+Breakpoint 12: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1588, address = 0x0000000191757434
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1728 -G true -C "p/x $w15"
+Breakpoint 13: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1728, address = 0x00000001917574c0
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1876 -G true -C "p/x $w24"
+Breakpoint 14: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1876, address = 0x0000000191757554
+(lldb) # tail single-symbol store: x11=lane, x14=out_idx, w1=symbol
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 2184 -G true -C "p/x $x11" -C "p/x $x14" -C "p/x $w1"
+Breakpoint 15: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 2184, address = 0x0000000191757688
+(lldb) run
+input=text n=60102 enc=145
+blk1 comp ds=60102 bo=29 fo=134 region=105 flags=0x0002 tok=5 len=10 lit=110 dist=5
+end@144
+BEFORE-DECODE
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000000058
+(lldb)  p/x $w7
+(unsigned int) 0x0000000b
+(lldb)  p/x $x2
+(unsigned long) 0xb9b827437dad2287
+(lldb)  p/x $w8
+(unsigned int) 0x00000041
+(lldb)  p/x $x3
+(unsigned long) 0x99d47ae2a135ff80
+(lldb)  p/x $w9
+(unsigned int) 0x000000a0
+(lldb)  p/x $x4
+(unsigned long) 0x82ef9ea3d794bac0
+(lldb)  p/x $w10
+(unsigned int) 0x00000100
+(lldb)  p/x $x5
+(unsigned long) 0x8f75cf1fc340b260
+(lldb)  p/x $w11
+(unsigned int) 0x00000160
+(lldb)  p/x $x6
+(unsigned long) 0x9177f61fabf79230
+(lldb)  p/x $w12
+(unsigned int) 0x000001c0
+(lldb)  p/x $x7
+(unsigned long) 0xd4bead1f6313e366
+(lldb)  p/x $w20
+(unsigned int) 0x00000220
+(lldb)  p/x $x25
+(unsigned long) 0xb74e17105a23f20a
+(lldb)  p/x $w14
+(unsigned int) 0x00000280
+(lldb)  p/x $x20
+(unsigned long) 0xbc8e84f2d8729214
+(lldb)  p/x $w15
+(unsigned int) 0x000002d0
+(lldb)  p/x $w17
+(unsigned int) 0x00000000
+(lldb)  p/x $w20
+(unsigned int) 0x00000008
+(lldb)  p/x $w21
+(unsigned int) 0x00000010
+(lldb)  p/x $w15
+(unsigned int) 0x00000018
+(lldb)  p/x $w24
+(unsigned int) 0x00000020
+(lldb)  p/x $x2
+(unsigned long) 0x92ce6e09d0df6b48
+(lldb)  p/x $w8
+(unsigned int) 0x0000004b
+(lldb)  p/x $x3
+(unsigned long) 0x84cea3d71509affc
+(lldb)  p/x $w9
+(unsigned int) 0x000000a5
+(lldb)  p/x $x4
+(unsigned long) 0x80177cf51ebca5d6
+(lldb)  p/x $w10
+(unsigned int) 0x00000105
+(lldb)  p/x $x5
+(unsigned long) 0x847bae78fe1a0593
+(lldb)  p/x $w11
+(unsigned int) 0x00000165
+(lldb)  p/x $x6
+(unsigned long) 0x8022efec3f57ef24
+(lldb)  p/x $w12
+(unsigned int) 0x000001c7
+(lldb)  p/x $x7
+(unsigned long) 0x925a97d5a3ec627c
+(lldb)  p/x $w20
+(unsigned int) 0x0000022b
+(lldb)  p/x $x25
+(unsigned long) 0x806e9c2e20b447e4
+(lldb)  p/x $w14
+(unsigned int) 0x00000287
+(lldb)  p/x $x20
+(unsigned long) 0x81791d09e5b0e524
+(lldb)  p/x $w15
+(unsigned int) 0x000002d7
+(lldb)  p/x $w17
+(unsigned int) 0x00000028
+(lldb)  p/x $w20
+(unsigned int) 0x00000030
+(lldb)  p/x $w21
+(unsigned int) 0x00000038
+(lldb)  p/x $w15
+(unsigned int) 0x00000040
+(lldb)  p/x $w24
+(unsigned int) 0x00000048
+(lldb)  p/x $x2
+(unsigned long) 0x8a19673704e86fb5
+(lldb)  p/x $w8
+(unsigned int) 0x00000054
+(lldb)  p/x $x3
+(unsigned long) 0xa212e6751eb8a84d
+(lldb)  p/x $w9
+(unsigned int) 0x000000b2
+(lldb)  p/x $x4
+(unsigned long) 0x802540bbe7a8f5e5
+(lldb)  p/x $w10
+(unsigned int) 0x00000112
+(lldb)  p/x $x5
+(unsigned long) 0xb215a3dd73c7f0d0
+(lldb)  p/x $w11
+(unsigned int) 0x00000172
+(lldb)  p/x $x6
+(unsigned long) 0x9a4c622efec3f57e
+(lldb)  p/x $w12
+(unsigned int) 0x000001d3
+(lldb)  p/x $x7
+(unsigned long) 0x80af25a97d5a3ec6
+(lldb)  p/x $w20
+(unsigned int) 0x00000237
+(lldb)  p/x $x25
+(unsigned long) 0x8d8f06e9c2e20b44
+(lldb)  p/x $w14
+(unsigned int) 0x00000293
+(lldb)  p/x $x20
+(unsigned long) 0x84422f23a13cb61c
+(lldb)  p/x $w15
+(unsigned int) 0x000002e2
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000000
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000050
+(lldb)  p/x $w1
+(unsigned int) 0x00000006
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000001
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000051
+(lldb)  p/x $w1
+(unsigned int) 0x00000006
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000002
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000052
+(lldb)  p/x $w1
+(unsigned int) 0x00000006
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000003
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000053
+(lldb)  p/x $w1
+(unsigned int) 0x00000000
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000004
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000054
+(lldb)  p/x $w1
+(unsigned int) 0x00000000
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000005
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000055
+(lldb)  p/x $w1
+(unsigned int) 0x00000000
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000006
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000056
+(lldb)  p/x $w1
+(unsigned int) 0x00000000
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000007
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000057
+(lldb)  p/x $w1
+(unsigned int) 0x00000000
+(lldb)  p/x $x3
+(unsigned long) 0x000000000000006e
+(lldb)  p/x $w7
+(unsigned int) 0x00000100
+(lldb)  p/x $x2
+(unsigned long) 0x81432ce6e09d0df6
+(lldb)  p/x $w8
+(unsigned int) 0x00000057
+(lldb)  p/x $x3
+(unsigned long) 0x84425ccea3d71509
+(lldb)  p/x $w9
+(unsigned int) 0x000000b5
+(lldb)  p/x $x4
+(unsigned long) 0x8004a8177cf51ebc
+(lldb)  p/x $w10
+(unsigned int) 0x00000115
+(lldb)  p/x $x5
+(unsigned long) 0x990ad1eeb9e3f868
+(lldb)  p/x $w11
+(unsigned int) 0x00000173
+(lldb)  p/x $x6
+(unsigned long) 0x8d2631177f61fabf
+(lldb)  p/x $w12
+(unsigned int) 0x000001d4
+(lldb)  p/x $x7
+(unsigned long) 0x8f5792d4bead1f63
+(lldb)  p/x $w20
+(unsigned int) 0x00000238
+(lldb)  p/x $x25
+(unsigned long) 0x86c78374e17105a2
+(lldb)  p/x $w14
+(unsigned int) 0x00000294
+(lldb)  p/x $x20
+(unsigned long) 0x82211791d09e5b0e
+(lldb)  p/x $w15
+(unsigned int) 0x000002e3
+(lldb)  p/x $w17
+(unsigned int) 0x00000000
+(lldb)  p/x $w20
+(unsigned int) 0x00000008
+(lldb)  p/x $w21
+(unsigned int) 0x00000010
+(lldb)  p/x $w15
+(unsigned int) 0x00000018
+(lldb)  p/x $w24
+(unsigned int) 0x00000020
+(lldb)  p/x $x2
+(unsigned long) 0xff8011a5a1967370
+(lldb)  p/x $w8
+(unsigned int) 0x00000070
+(lldb)  p/x $x3
+(unsigned long) 0x9800ba9109733a8f
+(lldb)  p/x $w9
+(unsigned int) 0x000000cb
+(lldb)  p/x $x4
+(unsigned long) 0xb2600363009502ef
+(lldb)  p/x $w10
+(unsigned int) 0x00000130
+(lldb)  p/x $x5
+(unsigned long) 0xb004b5c8568f75cf
+(lldb)  p/x $w11
+(unsigned int) 0x00000188
+(lldb)  p/x $x6
+(unsigned long) 0xe3664134d2631177
+(lldb)  p/x $w12
+(unsigned int) 0x000001f0
+(lldb)  p/x $x7
+(unsigned long) 0xbc828003d5e4b52f
+(lldb)  p/x $w20
+(unsigned int) 0x00000252
+(lldb)  p/x $x25
+(unsigned long) 0xb9490a363c1ba70b
+(lldb)  p/x $w14
+(unsigned int) 0x000002a9
+(lldb)  p/x $x20
+(unsigned long) 0x8c631941108bc8e8
+(lldb)  p/x $w15
+(unsigned int) 0x000002fc
+(lldb)  p/x $w17
+(unsigned int) 0x00000028
+(lldb)  p/x $w20
+(unsigned int) 0x00000030
+(lldb)  p/x $w21
+(unsigned int) 0x00000038
+(lldb)  p/x $w15
+(unsigned int) 0x00000040
+(lldb)  p/x $w24
+(unsigned int) 0x00000048
+(lldb)  p/x $x2
+(unsigned long) 0x81426bff00234b43
+(lldb)  p/x $w8
+(unsigned int) 0x00000087
+(lldb)  p/x $x3
+(unsigned long) 0x835e52eb00175221
+(lldb)  p/x $w9
+(unsigned int) 0x000000e6
+(lldb)  p/x $x4
+(unsigned long) 0x81868164c006c601
+(lldb)  p/x $w10
+(unsigned int) 0x00000147
+(lldb)  p/x $x5
+(unsigned long) 0x8abf7923004b5c85
+(lldb)  p/x $w11
+(unsigned int) 0x000001a4
+(lldb)  p/x $x6
+(unsigned long) 0x80c627c6cc8269a4
+(lldb)  p/x $w12
+(unsigned int) 0x00000207
+(lldb)  p/x $x7
+(unsigned long) 0x820b447e414001ea
+(lldb)  p/x $w20
+(unsigned int) 0x0000026b
+(lldb)  p/x $x25
+(unsigned long) 0xa13cb61ca4851b1e
+(lldb)  p/x $w14
+(unsigned int) 0x000002c2
+(lldb)  p/x $x20
+(unsigned long) 0x808aa6318c650442
+(lldb)  p/x $w15
+(unsigned int) 0x00000312
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000000
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000050
+(lldb)  p/x $w1
+(unsigned int) 0x00000075
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000001
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000051
+(lldb)  p/x $w1
+(unsigned int) 0x00000066
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000002
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000052
+(lldb)  p/x $w1
+(unsigned int) 0x00000066
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000003
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000053
+(lldb)  p/x $w1
+(unsigned int) 0x0000006d
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000004
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000054
+(lldb)  p/x $w1
+(unsigned int) 0x00000061
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000005
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000055
+(lldb)  p/x $w1
+(unsigned int) 0x0000006e
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000006
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000056
+(lldb)  p/x $w1
+(unsigned int) 0x00000064
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000007
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000057
+(lldb)  p/x $w1
+(unsigned int) 0x00000069
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000000
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000058
+(lldb)  p/x $w1
+(unsigned int) 0x0000006e
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000001
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000059
+(lldb)  p/x $w1
+(unsigned int) 0x00000067
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000002
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000005a
+(lldb)  p/x $w1
+(unsigned int) 0x00000020
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000003
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000005b
+(lldb)  p/x $w1
+(unsigned int) 0x00000061
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000004
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000005c
+(lldb)  p/x $w1
+(unsigned int) 0x0000006e
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000005
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000005d
+(lldb)  p/x $w1
+(unsigned int) 0x00000064
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000006
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000005e
+(lldb)  p/x $w1
+(unsigned int) 0x00000020
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000007
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000005f
+(lldb)  p/x $w1
+(unsigned int) 0x00000061
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000000
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000060
+(lldb)  p/x $w1
+(unsigned int) 0x0000006d
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000001
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000061
+(lldb)  p/x $w1
+(unsigned int) 0x00000061
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000002
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000062
+(lldb)  p/x $w1
+(unsigned int) 0x00000074
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000003
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000063
+(lldb)  p/x $w1
+(unsigned int) 0x00000063
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000004
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000064
+(lldb)  p/x $w1
+(unsigned int) 0x00000068
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000005
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000065
+(lldb)  p/x $w1
+(unsigned int) 0x00000020
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000006
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000066
+(lldb)  p/x $w1
+(unsigned int) 0x00000070
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000007
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000067
+(lldb)  p/x $w1
+(unsigned int) 0x00000061
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000000
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000068
+(lldb)  p/x $w1
+(unsigned int) 0x00000072
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000001
+(lldb)  p/x $x14
+(unsigned long) 0x0000000000000069
+(lldb)  p/x $w1
+(unsigned int) 0x00000073
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000002
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000006a
+(lldb)  p/x $w1
+(unsigned int) 0x00000065
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000003
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000006b
+(lldb)  p/x $w1
+(unsigned int) 0x00000072
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000004
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000006c
+(lldb)  p/x $w1
+(unsigned int) 0x0000002e
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000005
+(lldb)  p/x $x14
+(unsigned long) 0x000000000000006d
+(lldb)  p/x $w1
+(unsigned int) 0x00000020
+AFTER-DECODE dec=60102 match=1
+Process 15188 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/mesh_batch' (arm64)
+Process 15188 exited with status = 0 (0x00000000)
+(lldb) br list
+Current breakpoints:
+1: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 2 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x3
+      p/x $w7
+
+  1.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths, address = 0x0000000196312e00, resolved, hit count = 2 
+
+2: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x2
+      p/x $w8
+
+  2.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 900, address = 0x0000000196313184, resolved, hit count = 6 
+
+3: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x3
+      p/x $w9
+
+  3.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 936, address = 0x00000001963131a8, resolved, hit count = 6 
+
+4: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x4
+      p/x $w10
+
+  4.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 972, address = 0x00000001963131cc, resolved, hit count = 6 
+
+5: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x5
+      p/x $w11
+
+  5.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1008, address = 0x00000001963131f0, resolved, hit count = 6 
+
+6: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x6
+      p/x $w12
+
+  6.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1044, address = 0x0000000196313214, resolved, hit count = 6 
+
+7: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x7
+      p/x $w20
+
+  7.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1080, address = 0x0000000196313238, resolved, hit count = 6 
+
+8: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x25
+      p/x $w14
+
+  8.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1120, address = 0x0000000196313260, resolved, hit count = 6 
+
+9: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x20
+      p/x $w15
+
+  9.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1156, address = 0x0000000196313284, resolved, hit count = 6 
+
+10: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 4 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $w17
+
+  10.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1304, address = 0x0000000196313318, resolved, hit count = 4 
+
+11: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 4 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $w20
+
+  11.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1444, address = 0x00000001963133a4, resolved, hit count = 4 
+
+12: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 4 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $w21
+
+  12.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1588, address = 0x0000000196313434, resolved, hit count = 4 
+
+13: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 4 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $w15
+
+  13.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1728, address = 0x00000001963134c0, resolved, hit count = 4 
+
+14: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 4 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $w24
+
+  14.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1876, address = 0x0000000196313554, resolved, hit count = 4 
+
+15: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 38 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x11
+      p/x $x14
+      p/x $w1
+
+  15.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 2184, address = 0x0000000196313688, resolved, hit count = 38 
+
+(lldb) quit

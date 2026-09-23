@@ -1,0 +1,13 @@
+INFO D1 len=140002 lenc=3 litc=5 replica-size=35
+INFO D2 len=140002 lenc=3 litc=6 replica-size=36
+INFO D3 len=0a000a02 lenc=4 litc=9 replica-size=40
+INFO D4 len=14001402 lenc=4 litc=10 replica-size=41
+INFO D5 len=140014 lenc=3 litc=7 replica-size=37
+INFO FLIP len=040004 lenc=3 litc=5 replica-size=35
+REPLICAS accept-exact 6/6
+TWINS identical 13/13 (accept-pairs=3 refuse-pairs=10)
+INFO FLOOR u=255 rc=10 outlen=0 (mc-overrun structural, no-twin)
+INFO FLOOR u=256 rc=10 outlen=0 (mc-overrun structural, no-twin)
+INFO FLOOR u=300 rc=10 outlen=0 (mc-overrun structural, no-twin)
+INFO B1-interior 97:R 100:R 110:R 120:R 124:R (u6v replay-widen gap, c19-unreachable 1B path)
+TALLY pass=42 fail=0 total=42

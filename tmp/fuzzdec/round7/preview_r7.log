@@ -1,0 +1,10 @@
+R6 finding rows: 425
+{'was-DEC_ZERO_ASYM/now-ZA': 417, 'was-REVERSE_ASYM/now-REV': 8}
+EX ('00', 's01-n100-sparse', '0xe00', 13, 'now-REV o=refused p=ok plen=100 raw=100')
+EX ('01', 's02-n65-sparse', '0xe00', 31, 'now-REV o=refused p=ok plen=65 raw=65')
+EX ('02', 's04-n63-sparse', '0xe00', 31, 'now-REV o=refused p=ok plen=63 raw=63')
+EX ('03', 's07-n100-sparse', '0xe00', 39, 'now-REV o=refused p=ok plen=100 raw=100')
+EX ('03', 's07-n128-period', '0xe00', 13, 'now-REV o=refused p=ok plen=128 raw=128')
+EX ('04', 's09-n64-sparse', '0xe00', 31, 'now-REV o=refused p=ok plen=64 raw=64')
+EX ('05', 's11-n256-alphabet', '0xe00', 38, 'now-REV o=refused p=ok plen=256 raw=256')
+EX ('07', 's15-n64-sparse', '0xe00', 38, 'now-REV o=refused p=ok plen=64 raw=64')

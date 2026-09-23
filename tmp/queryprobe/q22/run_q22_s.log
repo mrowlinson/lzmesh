@@ -1,0 +1,6 @@
+S-sk1f3: n=1770 u=44 alg=0xe01 out=976 modes=530 m=2201 tc=19 lc=23 litc=1730 dc=1 bo=33 fo=965 ib=7 idx=7 laneB=932 rt=ok ident=True 6ccfebb9d8ea
+S-sk1f17: n=1770 u=44 alg=0xe01 out=974 modes=18 m=2200 tc=16 lc=20 litc=1738 dc=0 bo=29 fo=963 ib=8 idx=8 laneB=934 rt=ok ident=True 8d69f8969ad8
+S-sk1f42: n=1770 u=44 alg=0xe01 out=976 modes=18 m=2200 tc=22 lc=26 litc=1724 dc=0 bo=35 fo=965 ib=7 idx=7 laneB=930 rt=ok ident=True e2d40bb0fb5f
+S-sk1f777: n=1770 u=44 alg=0xe01 out=976 modes=530 m=2201 tc=16 lc=20 litc=1735 dc=1 bo=30 fo=965 ib=7 idx=7 laneB=935 rt=ok ident=True f8cd0c197815
+S-sk1f31337: n=1770 u=44 alg=0xe01 out=975 modes=18 m=2200 tc=22 lc=22 litc=1719 dc=2 bo=33 fo=964 ib=8 idx=8 laneB=931 rt=ok ident=True e9498cd6a39f
+LEG-s FILED res_q22_s.json

@@ -1,0 +1,57 @@
+cell 01 init op0 0E00 ret -1 state 0x0
+cell 02 destroy after-fail op0 0E00 ret -1
+cell 03 init op1 0E00 ret -1 state 0x0
+cell 04 destroy after-fail op1 0E00 ret -1
+cell 05 init op0 0E01 ret -1 state 0x0
+cell 06 destroy after-fail op0 0E01 ret -1
+cell 07 init op1 0E01 ret -1 state 0x0
+cell 08 destroy after-fail op1 0E01 ret -1
+cell 09 init op0 0E05 ret -1 state 0x0
+cell 10 destroy after-fail op0 0E05 ret -1
+cell 11 init op1 0E05 ret -1 state 0x0
+cell 12 destroy after-fail op1 0E05 ret -1
+cell 13 init op0 0E09 ret -1 state 0x0
+cell 14 destroy after-fail op0 0E09 ret -1
+cell 15 init op1 0E09 ret -1 state 0x0
+cell 16 destroy after-fail op1 0E09 ret -1
+cell 17 init enc 0100 ret 0 state 0x75d6800000 gss 295228 valid 1
+cell 18 destroy enc 0100 ret 0
+cell 19 init enc 0205 ret 0 state 0x10444d220 gss 136 valid 1
+cell 20 destroy enc 0205 ret 0
+cell 21 init enc 0306 ret 0 state 0x10444d220 gss 0 valid 1
+cell 22 destroy enc 0306 ret 0
+cell 23 init enc 0801 ret 0 state 0x71e2c10000 gss 2257368 valid 1
+cell 24 destroy enc 0801 ret 0
+cell 25 init enc 0802 ret 0 state 0x75d6400000 gss 1637848 valid 1
+cell 26 destroy enc 0802 ret 0
+cell 27 init enc 0891 ret 0 state 0x71e2c10000 gss 2157368 valid 1
+cell 28 destroy enc 0891 ret 0
+cell 29 init enc 0900 ret 0 state 0x75d6400000 gss 0 valid 1
+cell 30 destroy enc 0900 ret 0
+cell 31 init enc 0901 ret 0 state 0x75d6400000 gss 0 valid 1
+cell 32 destroy enc 0901 ret 0
+cell 33 init enc 0B02 ret 0 state 0x10444d3d0 gss 0 valid 0
+cell 34 destroy enc 0B02 ret 0
+cell 35 init dec 0100 ret 0 state 0x75d6400000
+cell 36 init dec 0801 ret 0 state 0x75d6400000
+cell 37 init dec 0900 ret 0 state 0x75d6400000
+cell 38 init rej 0E02 ret -1
+cell 39 init rej 0D05 ret -1
+cell 40 init rej 0000 ret -1
+cell 41 init rej FFFF ret -1
+cell 42 init rej 0E05 ret -1
+cell 43 ges/gds 0E00 0/0
+cell 44 ges/gds 0E01 0/0
+cell 45 ges/gds 0E05 0/0
+cell 46 ges/gds 0E09 0/0
+cell 47 ges/gds 0100 295228/295228
+cell 48 ges/gds 0205 0/459080
+cell 49 ges/gds 0801 2257368/1620288
+cell 50 ges/gds 0900 1048832/524544
+cell 51 ges/gds 0306 0/0
+cell 52 ges/gds 0B02 0/0
+cell 53 reinit fresh E05 ret -1
+cell 54 reinit fresh 0801 ret 0 state 0x71e2c10000
+cell 55 reinit live 0801->E05 init 0 reinit -1 st0 0x71e2c10000 st1 0x71e2c10000
+cell 56 initbuf E05 ret -1
+cell 57 initbuf 0801 need 2257368 ret 0 state 0x104320000

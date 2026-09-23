@@ -1,0 +1,54 @@
+exit=0
+PASS  b1 ds20 exact L16 accept
+XFAIL b1 ds20 L17 clamp-xfail :: walk 20 ok, C18-refused 0 (B1 accept-leg GAP; Apple clamps, P1 B1)
+XFAIL b1 ds20 L20 clamp-xfail :: walk 20 ok, C18-refused 0 (B1 accept-leg GAP; Apple clamps, P1 B1)
+XFAIL b1 ds20 L28 top-xfail :: walk 20 ok, C18-refused 0 (B1 accept-leg GAP; Apple clamps, P1 B1)
+PASS  b1 ds20 L29 over refuse
+PASS  b1 ds20 L40 over refuse
+PASS  b1 ds20 L254 over refuse
+PASS  b1 ds20 L15 under refuse
+PASS  b1 ds20 L8 under refuse
+PASS  b1 ds20 L0 under refuse
+PASS  b1 ds33 exact L29 accept
+XFAIL b1 ds33 L30 R8R2-xfail :: walk 33 ok, C18-refused 0 (B1 accept-leg GAP; Apple clamps, P1 B1)
+XFAIL b1 ds33 L60 top-xfail :: walk 33 ok, C18-refused 0 (B1 accept-leg GAP; Apple clamps, P1 B1)
+PASS  b1 ds33 L61 over refuse
+PASS  b1 ds33 L28 under refuse
+PASS  b1 ds64 exact L60 accept
+PASS  b1 ds64 L61 over refuse
+PASS  b1 ds64 L59 under refuse
+PASS  b1 ds259 ext L255 accept
+XFAIL b1 ds259 ext L256 xfail :: walk 259 ok, C18-refused 0 (B1 accept-leg GAP; Apple clamps, P1 B1)
+XFAIL b1 ds259 ext L284 top-xfail :: walk 259 ok, C18-refused 0 (B1 accept-leg GAP; Apple clamps, P1 B1)
+PASS  b1 ds259 ext L285 over refuse
+PASS  b1 ds259 ext L300 over refuse
+PASS  b1 ds259 ext L254 nonmin refuse
+PASS  b1 tok C1 lowbit accept
+PASS  b1 tok C6 lowbit accept
+---
+m31-b1-len: pass=19 fail=0 xfail=7
+Process:         test_m31_b1_len [39345]
+Path:            /Users/USER/*/test_m31_b1_len
+Load Address:    0x1001d0000
+Identifier:      test_m31_b1_len
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [39342]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:05:49.386 -0400
+Launch Time:     2026-09-17 15:05:49.377 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2288K
+Physical footprint (peak):  2288K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 39345: 189 nodes malloced for 30 KB
+Process 39345: 0 leaks for 0 total leaked bytes.
+

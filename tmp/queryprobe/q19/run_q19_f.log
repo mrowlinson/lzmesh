@@ -1,0 +1,2 @@
+S-ct3072: n=3072 u=44 alg=0xe01 out=153 modes=1168 m=0222 tc=23 lc=44 litc=49 dc=22 bo=58 fo=142 ib=6 idx=6 laneB=84 rt=ok ident=True 65fd09891a80
+LEG-f FILED res_q19_f.json

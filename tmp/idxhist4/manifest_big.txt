@@ -1,0 +1,4 @@
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist4/big/b_p4_1M.bin
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist4/big/b_p4_64k_rand64.bin
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist4/big/b_rand128k.bin
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist4/big/b_rand64_p4_64k.bin

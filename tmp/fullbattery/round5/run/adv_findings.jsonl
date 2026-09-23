@@ -1,0 +1,4 @@
+{"input": "dec-s313-maxlen", "size": 27, "selector": "0xe00", "tier": "adv", "expect": "refused", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
+{"input": "dec-s313-maxlen", "size": 27, "selector": "0xe01", "tier": "adv", "expect": "refused", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
+{"input": "dec-s313-maxlen", "size": 27, "selector": "0xe05", "tier": "adv", "expect": "refused", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
+{"input": "dec-s313-maxlen", "size": 27, "selector": "0xe09", "tier": "adv", "expect": "refused", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}

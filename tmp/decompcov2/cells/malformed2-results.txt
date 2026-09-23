@@ -1,0 +1,43 @@
+PASS sanity-a16k: dec=16384 expect=16384 len(got)=%d all-A=%s
+PASS sanity-text: dec=16384 expect=16384 
+INFO text-roundtrip match=True
+PASS badtag-02: dec=0 expect=0 [C-tag]
+PASS badtag-fe: dec=0 expect=0 [C-tag]
+PASS trunc-1: dec=0 expect=0 [C-trunc]
+PASS trunc-5: dec=0 expect=0 [C-trunc]
+PASS trunc-9: dec=0 expect=0 [C-trunc]
+PASS trunc-16: dec=0 expect=0 [C-trunc]
+PASS trunc-20: dec=0 expect=0 [C-trunc]
+PASS trunc-24: dec=0 expect=0 [C-trunc]
+PASS trunc-25: dec=0 expect=0 [C-trunc]
+PASS trunc-26: dec=0 expect=0 [C-trunc]
+PASS C4-bitsoff8: dec=0 expect=0 
+PASS C5-bitsoff17: dec=0 expect=0 
+PASS C6-footbig: dec=0 expect=0 
+PASS C7-foot25: dec=0 expect=0 
+PASS C2-dec0: dec=0 expect=0 
+PASS C8-tok0: dec=0 expect=0 
+PASS C9-tokbig: dec=0 expect=0 
+PASS C10-lenbig: dec=0 expect=0 
+PASS C11-litbig: dec=0 expect=0 
+PASS C12-distbig: dec=0 expect=0 
+PASS mode3-lit: dec=0 expect=0 mode_literals=3
+PASS mode7-tok: dec=0 expect=0 mode_tokens=7
+PASS flags-high: dec=16384 expect=16384 ignored=>full decode
+INFO flags-high content-match=True
+INFO text16k bo=20 fo=70 len=81 lastb=0x20
+PASS idxbits-0: dec=0 expect=0 
+PASS idxbits-24: dec=0 expect=0 
+PASS kraft-flip: dec=0 expect=0 expect-reject
+FAIL forged-plus1: dec=0 expect=16385 odd-true+1
+PASS empty: dec=0 expect=0 
+PASS lone-ff: dec=0 expect=0 0 bytes decoded
+PASS lencount-4: dec=0 expect=0 [C16/C20]
+PASS litcount-0: dec=0 expect=0 [S4.1b]
+PASS tok-newdist: dec=0 expect=0 [C14]
+PASS smallcap: dec=100 expect=100 prefix-ok?
+INFO smallcap prefix-match=True
+PASS foreign: dec=0 expect=0 
+PASS foreign-zeros: dec=0 expect=0 tag0 dec0=>reject
+INFO silent-flip@45: dec=16384 prefix-match-bytes=16020 (expect 16384 + partial)
+PASS raw-trunc: dec=0 expect=0 

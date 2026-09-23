@@ -1,0 +1,28 @@
+rows: 16782
+buckets: Counter({'ENC_DIFF': 16782})
+checks: Counter({'ENC': 16782})
+enc per-sel: Counter({'0xe00': 4515, '0xe01': 4391, '0xe09': 3946, '0xe05': 3930})
+enc sizes: min 25 max 262145
+   ('0xe00', 'n100-999') 514
+   ('0xe00', 'n16k+') 1801
+   ('0xe00', 'n1k-16k') 1354
+   ('0xe00', 'n22-99') 846
+   ('0xe01', 'n100-999') 488
+   ('0xe01', 'n16k+') 1595
+   ('0xe01', 'n1k-16k') 1282
+   ('0xe01', 'n22-99') 1026
+   ('0xe05', 'n100-999') 450
+   ('0xe05', 'n16k+') 1595
+   ('0xe05', 'n1k-16k') 1282
+   ('0xe05', 'n22-99') 603
+   ('0xe09', 'n100-999') 451
+   ('0xe09', 'n16k+') 1595
+   ('0xe09', 'n1k-16k') 1282
+   ('0xe09', 'n22-99') 618
+plen-vs-olen: Counter({'p>o': 16032, 'p<o': 723, 'p==o': 27})
+port RAW-shaped (p==n+6): 16020 / 16782
+  smallest 0xe00 n=43 s01-n000043-zeros o=44 p=49
+  smallest 0xe01 n=25 s00-n000025-zeros-v1 o=31 p=26
+  smallest 0xe05 n=25 s12-n000025-zeros-v1 o=31 p=26
+  smallest 0xe09 n=25 s12-n000025-zeros-v1 o=31 p=26
+non-ENC rows: 0

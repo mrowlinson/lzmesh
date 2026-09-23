@@ -1,0 +1,13 @@
+25d2a0ea8:	mov	w8, #0x4000             ; =16384
+25d2a0eac:	cmp	w0, #0x1
+25d2a0eb0:	csel	w8, w8, wzr, hi
+25d2a0eb4:	mov	w9, #0xef8c             ; =61324
+25d2a0eb8:	movk	w9, #0x4, lsl #16
+25d2a0ebc:	orr	w10, w9, #0x100000
+25d2a0ec0:	orr	w11, w9, #0x800000
+25d2a0ec4:	cmp	w0, #0x9
+25d2a0ec8:	csel	w10, w10, w11, lo
+25d2a0ecc:	add	w8, w10, w8
+25d2a0ed0:	cmp	w0, #0x0
+25d2a0ed4:	csel	w0, w9, w8, eq
+25d2a0ed8:	ret	

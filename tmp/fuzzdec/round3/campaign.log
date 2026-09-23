@@ -1,0 +1,133 @@
+# R3 campaign.log
+--- shard00
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 184,
+    "DEC_DIFF": 1,
+    "REVERSE_ASYM": 2
+  },
+  "agree": {
+    "both_ok_equal": 3338,
+    "both_refused": 10195
+  },
+  "rechecks": 187,
+  "seconds": 49.0,
+  "verdict": "FAIL"
+}
+--- shard01
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "REVERSE_ASYM": 1,
+    "DEC_ZERO_ASYM": 192
+  },
+  "agree": {
+    "both_ok_equal": 3328,
+    "both_refused": 10199
+  },
+  "rechecks": 193,
+  "seconds": 48.4,
+  "verdict": "FAIL"
+}
+--- shard02
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 194,
+    "REVERSE_ASYM": 6,
+    "DEC_DIFF": 1
+  },
+  "agree": {
+    "both_ok_equal": 3382,
+    "both_refused": 10137
+  },
+  "rechecks": 201,
+  "seconds": 46.9,
+  "verdict": "FAIL"
+}
+--- shard03
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 224,
+    "REVERSE_ASYM": 3,
+    "DEC_DIFF": 1
+  },
+  "agree": {
+    "both_ok_equal": 3260,
+    "both_refused": 10232
+  },
+  "rechecks": 228,
+  "seconds": 58.3,
+  "verdict": "FAIL"
+}
+--- shard04
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 206,
+    "REVERSE_ASYM": 2,
+    "DEC_DIFF": 1
+  },
+  "agree": {
+    "both_ok_equal": 3321,
+    "both_refused": 10190
+  },
+  "rechecks": 209,
+  "seconds": 49.5,
+  "verdict": "FAIL"
+}
+--- shard05
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 157,
+    "DEC_DIFF": 1,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3339,
+    "both_refused": 10222
+  },
+  "rechecks": 159,
+  "seconds": 50.9,
+  "verdict": "FAIL"
+}
+--- shard06
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 186
+  },
+  "agree": {
+    "both_ok_equal": 3419,
+    "both_refused": 10115
+  },
+  "rechecks": 186,
+  "seconds": 55.4,
+  "verdict": "FAIL"
+}
+--- shard07
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 263,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3204,
+    "both_refused": 10252
+  },
+  "rechecks": 264,
+  "seconds": 50.0,
+  "verdict": "FAIL"
+}

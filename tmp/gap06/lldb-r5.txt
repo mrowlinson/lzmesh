@@ -1,0 +1,21 @@
+# lldb TEXT-only census script. No disassembly, no memory reads of Apple regions.
+# Breakpoints + hit counts + register/framing only.
+target create gap06_lldb
+# positive control + wall-needle checks (symbol names only, no code)
+image lookup -n compression_decode_buffer
+image lookup -rn Msh_decode_buffer
+image lookup -rn msh_decode_buffer
+# dispatch confirm: stop at public entry, print algorithm selector, continue
+br set -n compression_decode_buffer
+br command add 1
+p/x $x5
+continue
+DONE
+# copy-routine census: which fires during raw5 + V0 decodes
+br set -n memcpy
+br set -n memmove
+br set -n __memmove
+run
+# report hit counts (no backtrace text beyond counts: use list-free summary)
+br list
+quit

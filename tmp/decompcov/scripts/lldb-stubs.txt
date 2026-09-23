@@ -1,0 +1,9 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe
+br set -n main
+run 1
+image lookup -a 0x19cca8180
+image lookup -a 0x19cca8040
+image lookup -a 0x19cca8090
+image lookup -a 0x19cca9f90
+image lookup -a 0x19cca9f80
+quit

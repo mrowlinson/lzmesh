@@ -1,0 +1,50 @@
+== lad2_F000 IDENT d=0 trat=6.464
+  E05: e05 65536 27 82b7c0e271bf9187 28000 40000 62571 150000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F000.bin nb=1 tds=65536 out=27 term=ok :: C@0 ds=65536 bl=26 bo=16 fo=16 flags=0009 modes=REP/REP/RAW/RAW tok=1 len=5 lit=1 dis=0
+  E09: e09 65536 27 82b7c0e271bf9187 181000 360000 367142 584000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F000.bin nb=1 tds=65536 out=27 term=ok :: C@0 ds=65536 bl=26 bo=16 fo=16 flags=0009 modes=REP/REP/RAW/RAW tok=1 len=5 lit=1 dis=0
+== lad2_F001 IDENT d=0 trat=2.56
+  E05: e05 65536 1406 ababa074699b41b6 84000 101000 173142 511000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F001.bin nb=1 tds=65536 out=1406 term=ok :: C@0 ds=65536 bl=1405 bo=293 fo=1395 flags=0490 modes=RAW/HUF/HUF/HUF tok=656 len=655 lit=284 dis=417
+  E09: e09 65536 1406 ababa074699b41b6 215000 221000 239428 328000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F001.bin nb=1 tds=65536 out=1406 term=ok :: C@0 ds=65536 bl=1405 bo=293 fo=1395 flags=0490 modes=RAW/HUF/HUF/HUF tok=656 len=655 lit=284 dis=417
+== lad2_F002 IDENT d=0 trat=2.534
+  E05: e05 65536 2726 00a5b7bd4385c600 88000 89000 112428 218000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F002.bin nb=1 tds=65536 out=2726 term=ok :: C@0 ds=65536 bl=2725 bo=306 fo=2715 flags=0490 modes=RAW/HUF/HUF/HUF tok=1307 len=1306 lit=297 dis=1039
+  E09: e09 65536 2726 00a5b7bd4385c600 223000 232000 231285 241000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F002.bin nb=1 tds=65536 out=2726 term=ok :: C@0 ds=65536 bl=2725 bo=306 fo=2715 flags=0490 modes=RAW/HUF/HUF/HUF tok=1307 len=1306 lit=297 dis=1039
+== lad2_F005 IDENT d=0 trat=0.98
+  E05: e05 65536 4270 69ef0402b33c8ee7 247000 326000 417571 697000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F005.bin nb=1 tds=65536 out=4270 term=ok :: C@0 ds=65536 bl=4269 bo=3308 fo=4259 flags=0090 modes=RAW/HUF/HUF/RAW tok=3260 len=3223 lit=3257 dis=42
+  E09: e09 65536 4270 69ef0402b33c8ee7 242000 247000 252428 272000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F005.bin nb=1 tds=65536 out=4270 term=ok :: C@0 ds=65536 bl=4269 bo=3308 fo=4259 flags=0090 modes=RAW/HUF/HUF/RAW tok=3260 len=3223 lit=3257 dis=42
+== lad2_F010 IDENT d=0 trat=1.756
+  E05: e05 65536 8293 44a4187d1915370d 164000 366000 320428 478000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F010.bin nb=2 tds=65536 out=8293 term=ok :: C@0 ds=54885 bl=6913 bo=5433 fo=6903 flags=0090 modes=RAW/HUF/HUF/RAW tok=5435 len=5368 lit=5384 dis=40 + C@6913 ds=10651 bl=1379 bo=1059 fo=1369 flags=0090 modes=RAW/HUF/HUF/RAW tok=1058 len=1050 lit=1043 dis=7
+  E09: e09 65536 8293 44a4187d1915370d 288000 289000 327571 448000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F010.bin nb=2 tds=65536 out=8293 term=ok :: C@0 ds=54885 bl=6913 bo=5433 fo=6903 flags=0090 modes=RAW/HUF/HUF/RAW tok=5435 len=5368 lit=5384 dis=40 + C@6913 ds=10651 bl=1379 bo=1059 fo=1369 flags=0090 modes=RAW/HUF/HUF/RAW tok=1058 len=1050 lit=1043 dis=7
+== lad2_F020 DIFFER d=69 trat=1.529
+  E05: e05 65536 14888 a0c5c406a7c28e09 225000 226000 227142 234000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F020.bin nb=2 tds=65536 out=14888 term=ok :: C@0 ds=38905 bl=8834 bo=6917 fo=8824 flags=0450 modes=RAW/HUF/REP/HUF tok=7353 len=30 lit=6907 dis=419 + C@8834 ds=26631 bl=6053 bo=3960 fo=6043 flags=0490 modes=RAW/HUF/HUF/HUF tok=4642 len=19 lit=3951 dis=671
+  E09: e09 65536 14957 8f4ac55d1a0009b7 344000 372000 457000 969000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F020.bin nb=2 tds=65536 out=14957 term=ok :: C@0 ds=38940 bl=8872 bo=6928 fo=8862 flags=0450 modes=RAW/HUF/REP/HUF tok=7329 len=33 lit=6918 dis=421 + C@8872 ds=26596 bl=6084 bo=3949 fo=6074 flags=0490 modes=RAW/HUF/HUF/HUF tok=4612 len=16 lit=3940 dis=687
+== lad2_F040 DIFFER d=-472 trat=1.385
+  E05: e05 65536 37373 12b694b082a34cd3 408000 410000 412571 421000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F040.bin nb=3 tds=65536 out=37373 term=ok :: C@0 ds=11025 bl=6369 bo=9 fo=6359 flags=0492 modes=HUF/HUF/HUF/HUF tok=2753 len=107 lit=2314 dis=2242 + C@6369 ds=22387 bl=12688 bo=3849 fo=12678 flags=0490 modes=RAW/HUF/HUF/HUF tok=5562 len=36 lit=3840 dis=4667 + C@19057 ds=32124 bl=18315 bo=5310 fo=18305 flags=0490 modes=RAW/HUF/HUF/HUF tok=7668 len=62 lit=5301 dis=6307
+  E09: e09 65536 36901 1d7b266b85345811 565000 656000 674857 947000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F040.bin nb=3 tds=65536 out=36901 term=ok :: C@0 ds=11255 bl=6442 bo=9 fo=6432 flags=0492 modes=HUF/HUF/HUF/HUF tok=2788 len=104 lit=2433 dis=2212 + C@6442 ds=22983 bl=12907 bo=4124 fo=12897 flags=0490 modes=RAW/HUF/HUF/HUF tok=5625 len=37 lit=4115 dis=4599 + C@19349 ds=31298 bl=17551 bo=5397 fo=17541 flags=0490 modes=RAW/HUF/HUF/HUF tok=7279 len=61 lit=5388 dis=5815
+== lad2_F060 DIFFER d=1 trat=2.199
+  E05: e05 65536 48967 51c41029e54180b8 423000 427000 436000 477000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F060.bin nb=3 tds=65536 out=48967 term=ok :: C@0 ds=11240 bl=8474 bo=9 fo=8464 flags=0492 modes=HUF/HUF/HUF/HUF tok=1604 len=436 lit=6407 dis=1588 + C@8474 ds=21787 bl=16255 bo=9 fo=16245 flags=0492 modes=HUF/HUF/HUF/HUF tok=3488 len=788 lit=11232 dis=3453 + C@24729 ds=32509 bl=24237 bo=9 fo=24227 flags=0492 modes=HUF/HUF/HUF/HUF tok=5186 len=1187 lit=16801 dis=5140
+  E09: e09 65536 48968 a7b41aeeee72d541 930000 1488000 1459857 2175000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F060.bin nb=3 tds=65536 out=48968 term=ok :: C@0 ds=11240 bl=8474 bo=9 fo=8464 flags=0492 modes=HUF/HUF/HUF/HUF tok=1604 len=436 lit=6407 dis=1588 + C@8474 ds=21787 bl=16256 bo=9 fo=16246 flags=0492 modes=HUF/HUF/HUF/HUF tok=3488 len=789 lit=11231 dis=3453 + C@24730 ds=32509 bl=24237 bo=9 fo=24227 flags=0492 modes=HUF/HUF/HUF/HUF tok=5185 len=1184 lit=16802 dis=5139
+== lad2_F080 IDENT d=0 trat=2.146
+  E05: e05 65536 58958 dde6e7448ca492ed 212000 340000 333428 456000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F080.bin nb=3 tds=65536 out=58958 term=ok :: C@0 ds=16174 bl=14598 bo=46 fo=14588 flags=0092 modes=HUF/HUF/HUF/RAW tok=47 len=115 lit=16044 dis=37 + C@14598 ds=32724 bl=29366 bo=46 fo=29356 flags=0012 modes=HUF/HUF/RAW/RAW tok=13 len=29 lit=32692 dis=8 + C@43964 ds=16638 bl=14993 bo=38 fo=14983 flags=0092 modes=HUF/HUF/HUF/RAW tok=42 len=97 lit=16526 dis=29
+  E09: e09 65536 58958 dde6e7448ca492ed 455000 610000 613428 734000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F080.bin nb=3 tds=65536 out=58958 term=ok :: C@0 ds=16174 bl=14598 bo=46 fo=14588 flags=0092 modes=HUF/HUF/HUF/RAW tok=47 len=115 lit=16044 dis=37 + C@14598 ds=32724 bl=29366 bo=46 fo=29356 flags=0012 modes=HUF/HUF/RAW/RAW tok=13 len=29 lit=32692 dis=8 + C@43964 ds=16638 bl=14993 bo=38 fo=14983 flags=0092 modes=HUF/HUF/HUF/RAW tok=42 len=97 lit=16526 dis=29
+== lad2_F100 IDENT d=0 trat=2.33
+  E05: e05 65536 65542 ef6d146006a91b65 100000 102000 102857 110000 1 65536 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e05_lad2_F100.bin nb=1 tds=65536 out=65542 term=ok :: R@0 ds=65536 bl=65541
+  E09: e09 65536 65542 ef6d146006a91b65 233000 251000 259571 301000 1 65536 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/ladder2_e09_lad2_F100.bin nb=1 tds=65536 out=65542 term=ok :: R@0 ds=65536 bl=65541

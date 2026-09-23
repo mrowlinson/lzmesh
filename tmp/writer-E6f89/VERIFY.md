@@ -1,0 +1,13 @@
+# writer-E6f89 tail-verify
+- new-N: 2219 (old 2207 + 12)
+- header: line 2209 ### L1fast-B evidence (L1FASTBE)
+- CR-896: line 2211
+- CR-897: line 2213
+- CR-898: line 2215
+- CR-899: line 2217
+- CR-900: line 2219 (last)
+- CR-895 intact at 2207
+- no overwrite, no renumber
+- FIRST_CR: CR-896
+- LAST_CR: CR-900
+- CLAUSES: 5

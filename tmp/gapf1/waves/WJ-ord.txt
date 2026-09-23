@@ -1,0 +1,5 @@
+# WJ-ord compact: cell pred auto_E05 mok enc_len modes counts term
+F1-J19       pred=rep-wins?      auto=LAZY+1 ml=14 d=60 nd=0 rep=0 lit=46 tok=c7 mok=1 enc=193 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=6/lit=155/dc=2 term=n(95,0,2) walk=True
+F1-J20       pred=fresh-wins-if-probe? auto=LAZY+1 ml=14 d=20 nd=1 rep=None lit=6 tok=ec mok=1 enc=198 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=5/lit=155/dc=5 term=n(95,1,None) walk=True
+F1-J21       pred=LAZY+1-fresh   auto=LAZY+1 ml=14 d=130 nd=1 rep=None lit=122 tok=ec mok=1 enc=215 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=4/lit=180/dc=2 term=n(95,0,2) walk=True
+F1-J22       pred=LAZY+1-fresh   auto=LAZY+1 ml=14 d=20 nd=1 rep=None lit=12 tok=ec mok=1 enc=215 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=4/lit=180/dc=2 term=n(95,0,2) walk=True

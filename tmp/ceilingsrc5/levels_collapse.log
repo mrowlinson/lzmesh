@@ -1,0 +1,75 @@
+== sel 0xe00 n=111612 ==
+in=111612 enc=92962
+block=0 tag=COMP pos=0 ds=16385 bo=15 fo=13647 blen=13657 out_off=0
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=16385 dc=0 tot=19056 sum=16391 budget=16384 sum-bud=7 brlen=6 bslen=13632
+block=1 tag=COMP pos=13657 ds=32768 bo=15 fo=27278 blen=27288 out_off=16385
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=32768 dc=0 tot=35408 sum=32774 budget=32768 sum-bud=6 brlen=6 bslen=27263
+block=2 tag=COMP pos=40945 ds=62448 bo=15 fo=51990 blen=52000 out_off=49153
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=62448 dc=0 tot=65104 sum=62454 budget=62448 sum-bud=6 brlen=6 bslen=51975
+block=3 tag=RAW pos=92945 ds=11 blen=16 out_off=111601
+block=END pos=92961
+dssum=111612 in=111612 SUMOK nblocks=4
+== sel 0xe00 n=111695 ==
+in=111695 enc=93045
+block=0 tag=COMP pos=0 ds=16385 bo=15 fo=13647 blen=13657 out_off=0
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=16385 dc=0 tot=19056 sum=16391 budget=16384 sum-bud=7 brlen=6 bslen=13632
+block=1 tag=COMP pos=13657 ds=32768 bo=15 fo=27278 blen=27288 out_off=16385
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=32768 dc=0 tot=35408 sum=32774 budget=32768 sum-bud=6 brlen=6 bslen=27263
+block=2 tag=COMP pos=40945 ds=62448 bo=15 fo=51990 blen=52000 out_off=49153
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=62448 dc=0 tot=65104 sum=62454 budget=62448 sum-bud=6 brlen=6 bslen=51975
+block=3 tag=RAW pos=92945 ds=94 blen=99 out_off=111601
+block=END pos=93044
+dssum=111695 in=111695 SUMOK nblocks=4
+== sel 0xe01 n=111612 ==
+in=111612 enc=92957
+block=0 tag=COMP pos=0 ds=16385 bo=15 fo=13647 blen=13657 out_off=0
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=16385 dc=0 tot=19056 sum=16391 budget=16384 sum-bud=7 brlen=6 bslen=13632
+block=1 tag=COMP pos=13657 ds=32768 bo=15 fo=27278 blen=27288 out_off=16385
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=32768 dc=0 tot=35408 sum=32774 budget=32768 sum-bud=6 brlen=6 bslen=27263
+block=2 tag=COMP pos=40945 ds=62459 bo=20 fo=52001 blen=52011 out_off=49153
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=2 lc=10 litc=62457 dc=0 tot=65104 sum=62469 budget=62448 sum-bud=21 brlen=11 bslen=51981
+block=END pos=92956
+dssum=111612 in=111612 SUMOK nblocks=3
+== sel 0xe01 n=111695 ==
+in=111695 enc=93049
+block=0 tag=COMP pos=0 ds=16385 bo=15 fo=13647 blen=13657 out_off=0
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=16385 dc=0 tot=19056 sum=16391 budget=16384 sum-bud=7 brlen=6 bslen=13632
+block=1 tag=COMP pos=13657 ds=32768 bo=15 fo=27278 blen=27288 out_off=16385
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=32768 dc=0 tot=35408 sum=32774 budget=32768 sum-bud=6 brlen=6 bslen=27263
+block=2 tag=COMP pos=40945 ds=62444 bo=20 fo=51990 blen=52000 out_off=49153
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=2 lc=10 litc=62442 dc=0 tot=65104 sum=62454 budget=62448 sum-bud=6 brlen=11 bslen=51970
+block=3 tag=RAW pos=92945 ds=98 blen=103 out_off=111597
+block=END pos=93048
+dssum=111695 in=111695 SUMOK nblocks=4
+== sel 0xe05 n=111612 ==
+in=111612 enc=111618
+block=0 tag=RAW pos=0 ds=111612 blen=111617 out_off=0
+block=END pos=111617
+dssum=111612 in=111612 SUMOK nblocks=1
+== sel 0xe05 n=111695 ==
+in=111695 enc=93057
+block=0 tag=COMP pos=0 ds=16370 bo=29 fo=13642 blen=13652 out_off=0
+  footer flags=0x0002(m2/0/0/0 rsv0) tc=3 lc=15 litc=16363 dc=2 tot=19088 sum=16391 budget=16384 sum-bud=7 brlen=20 bslen=13613
+block=1 tag=COMP pos=13652 ds=32768 bo=15 fo=27280 blen=27290 out_off=16370
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=32768 dc=0 tot=35408 sum=32774 budget=32768 sum-bud=6 brlen=6 bslen=27265
+block=2 tag=COMP pos=40942 ds=62448 bo=15 fo=51990 blen=52000 out_off=49138
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=62448 dc=0 tot=65104 sum=62454 budget=62448 sum-bud=6 brlen=6 bslen=51975
+block=3 tag=RAW pos=92942 ds=109 blen=114 out_off=111586
+block=END pos=93056
+dssum=111695 in=111695 SUMOK nblocks=4
+== sel 0xe09 n=111612 ==
+in=111612 enc=111618
+block=0 tag=RAW pos=0 ds=111612 blen=111617 out_off=0
+block=END pos=111617
+dssum=111612 in=111612 SUMOK nblocks=1
+== sel 0xe09 n=111695 ==
+in=111695 enc=93057
+block=0 tag=COMP pos=0 ds=16370 bo=29 fo=13642 blen=13652 out_off=0
+  footer flags=0x0002(m2/0/0/0 rsv0) tc=3 lc=15 litc=16363 dc=2 tot=19088 sum=16391 budget=16384 sum-bud=7 brlen=20 bslen=13613
+block=1 tag=COMP pos=13652 ds=32768 bo=15 fo=27280 blen=27290 out_off=16370
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=32768 dc=0 tot=35408 sum=32774 budget=32768 sum-bud=6 brlen=6 bslen=27265
+block=2 tag=COMP pos=40942 ds=62448 bo=15 fo=51990 blen=52000 out_off=49138
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=62448 dc=0 tot=65104 sum=62454 budget=62448 sum-bud=6 brlen=6 bslen=51975
+block=3 tag=RAW pos=92942 ds=109 blen=114 out_off=111586
+block=END pos=93056
+dssum=111695 in=111695 SUMOK nblocks=4

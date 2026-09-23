@@ -1,0 +1,20 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/idx3_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/idx3_probe' (arm64).
+(lldb) settings set target.run-args scratch
+(lldb) br set -f idx3_probe.c -l 94
+Breakpoint 1: where = idx3_probe`main + 596 at idx3_probe.c:94:67, address = 0x000000010000074c
+(lldb) run
+Process 93712 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/idx3_probe' (arm64)
+Process 93712 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x000000010000074c idx3_probe`main(argc=2, argv=0x000000016fdff210) at idx3_probe.c:94:67
+   91  	        Dl_info ei, di;
+   92  	        dladdr((void*)p_enc, &ei);
+   93  	        dladdr((void*)p_dec, &di);
+-> 94  	        printf("dec_scratch=%zu enc_scratch=%zu enc=%p dec=%p\n", ds, es, (void*)p_enc, (void*)p_dec);
+    	                                                                  ^
+   95  	        return 0;
+   96  	    }
+   97  	    if (strcmp(argv[1], "round") == 0) {
+Target 0: (idx3_probe) stopped.
+(lldb) image lookup -n __ZL14MshCopyFirst16Phj

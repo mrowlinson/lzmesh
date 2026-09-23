@@ -1,0 +1,17 @@
+Segment __PAGEZERO: 4294967296 (zero fill) 
+Segment __TEXT: 98304
+	Section __text: 64868
+	Section __stubs: 180
+	Section __stub_helper: 204
+	Section __const: 508
+	Section __cstring: 20
+	Section __unwind_info: 328
+	Section __eh_frame: 248
+	total 66356
+Segment __DATA: 16384
+	Section __la_symbol_ptr: 120
+	Section __data: 8
+	Section __got: 32
+	total 160
+Segment __LINKEDIT: 16384
+total 4295098368

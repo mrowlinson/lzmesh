@@ -1,0 +1,44 @@
+== B2 replicas (native-u over-long, expect ACCEPT byte-exact) ==
+  FLIP e01: u=0x04 FAIL rc=10 outlen=0 rawlen=31 ***
+  FLIP e05: u=0x04 FAIL rc=10 outlen=0 rawlen=31 ***
+  FLIP e09: u=0x04 FAIL rc=10 outlen=0 rawlen=31 ***
+  T0 e01: lenc=0 (skip)
+  T0 e05: lenc=0 (skip)
+  T0 e09: lenc=0 (skip)
+  L2R5 e01: u=0x02 FAIL rc=10 outlen=0 rawlen=44 ***
+  L2R5 e05: u=0x02 FAIL rc=10 outlen=0 rawlen=44 ***
+  L2R5 e09: u=0x02 FAIL rc=10 outlen=0 rawlen=44 ***
+  u19n24 e01: u=0x02 FAIL rc=10 outlen=0 rawlen=24 ***
+  u19n24 e05: u=0x02 FAIL rc=10 outlen=0 rawlen=24 ***
+  u19n24 e09: u=0x02 FAIL rc=10 outlen=0 rawlen=24 ***
+REPLICA-VERDICT: 0/9 byte-exact
+== B2 twins FLIP-pos0 (over-long vs 1B-twin must AGREE) ==
+  native first-len u=0x04, comp 31B
+  u=  2: DIVERGE twin_rc=0 ol_rc=10 ***
+  u=  3: DIVERGE twin_rc=0 ol_rc=10 ***
+  u=  4: DIVERGE twin_rc=0 ol_rc=10 ***
+  u= 18: DIVERGE twin_rc=0 ol_rc=10 ***
+TWIN-VERDICT: 25/29 agree (0 accept-pairs + 25 both-refuse)
+== floors u>=255 ==
+  u=0x000000ff: rc=10 outlen=0
+  u=0x00000100: rc=10 outlen=0
+  u=0x00010000: rc=10 outlen=0
+  u=0xfffffff6: rc=10 outlen=0
+== B1 trio + edge map (single-L0 zeros-100) ==
+  zeros-100 e00: rc=0 size=23 hex=01640000000c000c0000c06049000100010064000000ff
+  parse: tag=1 ds=100 bo=12 fo=12 modes=0x0049 tok=1 len=1 lit=100 dist=0
+  tok@10=0xc0 confirmed, L@11=96 (expect 96)
+  base L=96: rc=0 outlen=100 exact=True
+  trio L=96: rc=0 outlen=100 exact=True
+  trio L=95 lo-1: rc=10 outlen=0
+  trio L=125 hi+1: rc=10 outlen=0
+  edge 94..131: accept-Ls=[(96, 100, True)]
+  R19-M35 port-side: ONLY 96 accepted. M36 port-side: [96]
+== P0 legs ==
+  trunc: rc=10 outlen=0 (expect refuse rc=10)
+  badEND: rc=10 outlen=0 (expect refuse rc=10)
+  garbage: rc=10 outlen=0 (expect refuse rc=10)
+  spot run22: SELF-exact=True
+  spot u19n24: SELF-exact=True
+  spot flip: SELF-exact=True
+B2-DURABLE-DONE

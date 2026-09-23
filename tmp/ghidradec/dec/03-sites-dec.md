@@ -1,0 +1,18 @@
+# 03-sites-dec — checkpoint 3 (site confirmations)
+- entry-gate: 25d29ffdc orr x8,x3,x1 (680001aa); ffe0 lsr #0x1f (08fd5fd3); ffe4 cbnz ->d18 (a86900b5). Both sizes < 2^31.
+- check order: loop-top b.cs 0060 -> END b.eq 0070 -> +5 b.cc 0080 -> C2-signed b.lt 008c -> raw-cbz 0090 / C1 b.hi 009c -> tag b.ne 00c0 -> C7 b.hi 00d4 -> C4 b.cc 00e0 -> C5 b.hi 00e8 -> C6 b.ls 00f0 -> C8 cbz 00fc -> C9+C12 ccmp/cc 0104-010c -> C10 cc 0118 -> C11 cc 0124 -> scratch b.gt 0188 (SIGNED).
+- SIGNED branches in decode: exactly 2 (008c b.lt, 0188 b.gt bytes 6b640054/8c5c0054).
+- CEIL-1 index: 0248 ldrb last; 024c lsr#3 ib; 0250 lsl#3; 0254 sub (7ib); 0258 +0xc; 025c lsr#3; 0260 cmp#4; 0264 csel hi = +696 CONFIRMED (8c818f1a); 0268 sub#8; 026c cmp#0xb7; 0270 b.hi; 0274 subs; 0278 b.ls.
+- S-11 +2884: 0af0 sub w8,w6,w25 (c800194b) = clamp-seq head; csel min @0af8 (+2892, 02318b1a); memcpy bl @0b10.
+- S-SC +456: UNRESOLVED. decode+456=0174 str (no ceil); disp+456=91ec cmp #0xa18; fetch+456 OOR; scratchsize+456 OOR; span+456=016c align-and (candidate, weak); no udiv/sdiv in span; csel census recorded (16 in decode, 8 in dispatches).
+- 0xC0: REFUTED as mask (zero #0xc0 immediates in decode). lit_short = bare lsr#6 @095c (8b7d0653); escape ladder 095c-0970, u32 @0ac0; len ladder 097c-0998, u32 @0ac8.
+- token fields: new_dist and#0x20 @0944; rep ubfx#3:2 @0948; len and w10 @097c; +2 @09c8; dist-cursor add LSR#3 @09c0; MTF q0 @09a8/09ac.
+- C13 fast b.ls @0a00 (091b0054), slow b.ls @0b50 (89100054). C16 b.cs @0940 (02210054), C15 b.cs @09bc (221d0054) — both vs x22=token_end (0910 add x22,x19,x2). Loop-exit b.cs @0ab0, back-edge b.cc @0ab8.
+- rep tables ground truth: fast rep8 0a0c/0a10->35c, rep 0a18/0a1c->33c, rep4 0a38/0a3c->34c; slow rep8 0b78/0b7c, rep 0b84/0b88, rep4 0ba4/0ba8. r2 naming correct x6, headless ambiguous x6.
+- success: exact C17tok b.ne @0cd8, C20 b.ne @0cec, C18 b.ne @0d00, C19 b.eq->0230 @0d14; trunc-path token/len/lit b.hi @0d2c/0d44 + dist-csel @0dbc; END->0d20; block-advance 0230-023c; fails d18/d60/d64; epilogue ret @0da0; stkfail bl @0dc4.
+- stubs (otool-annotated): memcpy 25d377e54, memset 25d377e6c, stkfail 25d377d70, malloc 25d377e3c, memset_s 25d377e90, free 25d377db8. Huffman in-image 25d2a4d74.
+- dispatch: range/mask 9130-914c, LZMESH bl @9230 (5fdbfe97), level->w5 @9218, w-mask @9234. scratch-disp: 89dc/89ec/bl @8a08 (67ddfe97).
+- fetch: mode2->0e68, mode1->0e30, cbnz-reserved->0e78(-1); RAW memcpy @0e18; REPEAT memset @0e5c; HUFFMAN nonempty b.ne @0e74, bl Huffman @0e98, csetm @0ea0.
+- 26.5v27.0: fetch IDENTICAL (25/25 consts). decode: tables-first 0xa20 (ace0/ae4, H=A+0xa20) vs tables-last 0xa10 (0180, end+0xa10); 26.5 token-end unaligned (ae1c); |0x1c idiom == align32 (1408/1408 numeric). +28B/+7i, regalloc churn.
+- no jump tables: 0 br/blr in span; 5 rets; 5 tbnz#31 mapped (02f4 payload-sign + 4 fetch-ret checks).
+- lldb live: x5=0xe05 at dispatch breakpoint; native probe dec_scratch=65536 enc=27 dec=4096 match=1 tag=01.

@@ -1,0 +1,6 @@
+# WJ-code compact: cell pred auto_E05 mok enc_len modes counts term
+F1-K25       pred=rep-REP?       auto=LAZY+1 ml=14 d=60 nd=1 rep=None lit=46 tok=ec mok=1 enc=202 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=163/dc=4 term=n(95,1,None) walk=True
+F1-K26       pred=fresh-NEW?     auto=LAZY+1 ml=14 d=20 nd=1 rep=None lit=6 tok=ec mok=1 enc=203 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=5/lit=163/dc=4 term=n(95,1,None) walk=True
+F1-K27       pred=rep-?          auto=LAZY+1 ml=14 d=60 nd=1 rep=None lit=50 tok=ec mok=1 enc=206 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=167/dc=4 term=n(95,1,None) walk=True
+F1-N01       pred=NEW?(rival-gate)/REP?(d-cap) auto=TAKE ml=3 d=150 nd=1 rep=None lit=53 tok=e1 mok=1 enc=210 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=4/lit=170/dc=4 term=n(95,1,None) walk=True
+F1-N09       pred=TAKE?(rival-bar)/LAZY?(no-bar) auto=LAZY+1 ml=12 d=60 nd=0 rep=0 lit=48 tok=c7 mok=1 enc=195 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=6/lit=157/dc=2 term=n(95,0,2) walk=True

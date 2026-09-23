@@ -1,0 +1,5735 @@
+/* lzmesh_enc.c — clean-room LZMESH encoder (Stage-6 blind build).
+ * Behavior source: SPECFINAL.md only. No Apple code seen.
+ * Layout: scratch/levels/dispatch, finder, lazy, budgets/splits,
+ * gates, Huffman encode, API glue. Subsystem owners append in
+ * marked sections; keep -Wall -Wextra clean, C11. Encode must be
+ * as fast as decode: honor PERF appendix MUSTs.
+ */
+#include "lzmesh.h"
+
+/* === scratch sizes + level dispatch + RAW fallback (owner: u1) === */
+#include <string.h> /* memmove for RAW copy (u1-owned include; hoist at merge) */
+
+/* S1.5 encode scratch sizes. Boundary takes FULL 0xE00-form ONLY
+ * (S1.3/Q20 PROVEN; flips GAPLOG-u1.md G1 bare-only choice). Interior
+ * strips to bare below (S5.3/CONST#23); strip point is merge work. */
+#define LZMESH_U1_SCRATCH_E00 323468u /* 0x4ef8c */
+#define LZMESH_U1_SCRATCH_E01 1372044u /* 0x14ef8c */
+#define LZMESH_U1_SCRATCH_E05 1388428u /* 0x152f8c */
+#define LZMESH_U1_SCRATCH_E09 8728460u /* 0x852f8c */
+
+/* S2.1 tags; S6.5 per-block ds ceiling (CONST-TABLE #22). */
+#define LZMESH_U1_TAG_RAW 0x00
+#define LZMESH_U1_TAG_END 0xff
+#define LZMESH_U1_DS_MAX 0x7fffffffu
+#define LZMESH_U1_RAW_OVERHEAD 6u /* tag + u32 ds + END */
+
+/* Boundary level dispatch: plain cmp on FULL-form per S1.3/Q20 (entry
+ * matches full-form; bare lives below the strip point per S5.3 /
+ * CONST-TABLE #23). Single source of truth: nonzero scratch == valid
+ * (S1.2 reject => encode 0, scratch 0). Wide/negative/bare values all
+ * reject via default (S1.3 full-integer match, no low-byte masking). */
+static size_t lzmesh_u1_scratch_for(int level) {
+    switch (level) {
+    case 0xE00: return (size_t)LZMESH_U1_SCRATCH_E00;
+    case 0xE01: return (size_t)LZMESH_U1_SCRATCH_E01;
+    case 0xE05: return (size_t)LZMESH_U1_SCRATCH_E05;
+    case 0xE09: return (size_t)LZMESH_U1_SCRATCH_E09;
+    default: return 0;
+    }
+}
+
+static int lzmesh_u1_level_ok(int level) {
+    return lzmesh_u1_scratch_for(level) != 0;
+}
+
+/* S1.3/Q20: strip FULL-form entry level to BARE interior value
+ * (sub-0xE00). Returns 0/1/5/9, or -1 for anything else. Entry
+ * callers validate full-form first (level_ok above); everything
+ * below the strip point dispatches on bare (S5.3/CONST #23). */
+static int lzmesh_u1_strip(int level) {
+    switch (level) {
+    case 0xE00: return 0;
+    case 0xE01: return 1;
+    case 0xE05: return 5;
+    case 0xE09: return 9;
+    default: return -1;
+    }
+}
+
+/* === finder 6B/4B/3B + skip-parity (owner: u2) === */
+/* --- S5.7/S5.8 match finder (heads 7B/5B/3B per S5.8; the "6B/4B/3B"
+ * lane label is shorthand -- see GAPLOG-u2 G-FLEN). Tables: big 2^hb u32
+ * shared by h1+h2 probes + small 2^12 u32 for h3 (layout identity vs
+ * u1 scratch sizes in GAPLOG-u2 G-TAB). L1: h1 + rep0 only, no small
+ * table. PERF: O(1) probes, head-verify before extend, no per-symbol
+ * refill; caller gates pos+9<=size (S5.4 loop floor). Byte-identity
+ * BLOCKED by R-002 (F5 stub below). */
+#define LZMESH_U2_C1 0x995D97CB4C1DB100ULL /* CONST-TABLE #1 */
+#define LZMESH_U2_C2 0x97CB4C1DB1000000ULL /* CONST-TABLE #2 */
+#define LZMESH_U2_C3 0x3779B100U /* CONST-TABLE #3 */
+#define LZMESH_U2_H3BITS 12u
+#define LZMESH_U2_H3SIZE (1u << LZMESH_U2_H3BITS) /* h3: (w32*C3)>>20 */
+#define LZMESH_U2_EMPTY 0xFFFFFFFFu
+#define LZMESH_U2_HEAD1 7u
+#define LZMESH_U2_HEAD2 5u
+#define LZMESH_U2_HEAD3 3u
+
+static const uint32_t lzmesh_u2_maxd[7] = /* S6.7 */
+    { 0u, 0u, 0u, 16u, 65536u, 1048576u, 134217728u };
+
+/* Take code (S5.8): rep0=0 rep1=-1 rep2=-2 fresh=dist>0; never sel3. */
+typedef struct { int code; uint32_t dist; uint32_t len; } lzmesh_u2_cand;
+
+typedef struct {
+    uint32_t *big;   /* 2^hb u32 entries, carved by caller */
+    uint32_t *small; /* 2^12 u32 (L5/L9); NULL on L1 */
+    unsigned hb;
+    int level;       /* bare 1/5/9; L0 never constructs (S5.7c) */
+} lzmesh_u2_finder;
+
+static unsigned lzmesh_u2_log2_u64(uint64_t v) {
+    unsigned r = 0;
+    while ((v >>= 1) != 0)
+        r++;
+    return r;
+}
+
+/* S5.7d: hb = min(cap, floor(log2(size+1))+5), cap 18 (L1/L5) / 21 (L9). */
+unsigned lzmesh_u2_hash_bits(size_t size, int level) {
+    unsigned cap, hb;
+    if (level == 0)
+        return 0;
+    cap = (level == 9) ? 21u : 18u;
+    hb = lzmesh_u2_log2_u64((uint64_t)size + 1u) + 5u;
+    return hb < cap ? hb : cap;
+}
+
+size_t lzmesh_u2_table_bytes(unsigned hb, int level) {
+    size_t n = (size_t)1 << hb;
+    if (level == 1)
+        return n * sizeof(uint32_t);
+    return n * sizeof(uint32_t) + (size_t)LZMESH_U2_H3SIZE * sizeof(uint32_t);
+}
+
+void lzmesh_u2_init(lzmesh_u2_finder *f, uint32_t *big, uint32_t *small,
+                    unsigned hb, int level) {
+    size_t n, i;
+    if (f == NULL || big == NULL || hb == 0 || hb > 21)
+        return;
+    f->big = big;
+    f->small = (level == 1) ? NULL : small;
+    f->hb = hb;
+    f->level = level;
+    n = (size_t)1 << hb;
+    for (i = 0; i < n; i++)
+        big[i] = LZMESH_U2_EMPTY;
+    if (f->small != NULL)
+        for (i = 0; i < (size_t)LZMESH_U2_H3SIZE; i++)
+            f->small[i] = LZMESH_U2_EMPTY;
+}
+
+static uint64_t lzmesh_u2_load_n(const uint8_t *p, unsigned n) {
+    uint64_t w = 0;
+    unsigned i;
+    for (i = 0; i < n; i++)
+        w |= (uint64_t)p[i] << (8u * i); /* LE load (GAPLOG-u2 G-END) */
+    return w;
+}
+
+static uint32_t lzmesh_u2_h1(uint64_t w, unsigned hb) {
+    return (uint32_t)((w * LZMESH_U2_C1) >> (64u - hb));
+}
+
+static uint32_t lzmesh_u2_h2(uint64_t w, unsigned hb) {
+    return (uint32_t)((w * LZMESH_U2_C2) >> (64u - hb));
+}
+
+static uint32_t lzmesh_u2_h3(uint32_t w) {
+    return (w * LZMESH_U2_C3) >> 20u;
+}
+
+static int lzmesh_u2_head_eq(const uint8_t *a, const uint8_t *b, unsigned n) {
+    unsigned i;
+    for (i = 0; i < n; i++)
+        if (a[i] != b[i])
+            return 0;
+    return 1;
+}
+
+static uint32_t lzmesh_u2_extend(const uint8_t *s, size_t size, size_t pos,
+                                 uint32_t dist, uint32_t start) {
+    uint32_t len = start;
+    uint32_t max = (uint32_t)(size - pos);
+    size_t src = pos - (size_t)dist;
+    while (len < max && s[pos + len] == s[src + len])
+        len++;
+    return len;
+}
+
+/* S6.7: idx=min(truelen,6), reject iff dist>=cap (strict <). H2/H3 only. */
+static int lzmesh_u2_maxd_ok(uint32_t dist, uint32_t len) {
+    unsigned idx = len < 6u ? len : 6u;
+    return dist < lzmesh_u2_maxd[idx];
+}
+
+/* Insert-at-visited: store pos at every loadable hash slot. Skipped
+ * positions are never inserted (caller schedule owns skips; S5.7c L1
+ * miss-gaps NOT filled). h1 slot written last so it wins h1/h2
+ * same-slot collisions (Q26 OPEN-guess INTERIM: h1-last-write stands;
+ * flip to h2 on collision-cell mismatch; no conformance claim meanwhile). */
+void lzmesh_u2_insert(lzmesh_u2_finder *f, const uint8_t *s, size_t size,
+                      size_t pos) {
+    unsigned hb;
+    if (f == NULL || s == NULL || pos > 0x7fffffffu)
+        return;
+    if (f->hb == 0 || f->hb > 21)
+        return;
+    hb = f->hb;
+    if (f->level != 1 && f->small != NULL && pos + LZMESH_U2_HEAD3 <= size)
+        f->small[lzmesh_u2_h3((uint32_t)lzmesh_u2_load_n(s + pos,
+                                                        LZMESH_U2_HEAD3))]
+            = (uint32_t)pos;
+    if (f->level != 1 && pos + LZMESH_U2_HEAD2 <= size)
+        f->big[lzmesh_u2_h2(lzmesh_u2_load_n(s + pos, LZMESH_U2_HEAD2), hb)]
+            = (uint32_t)pos;
+    if (pos + LZMESH_U2_HEAD1 <= size)
+        f->big[lzmesh_u2_h1(lzmesh_u2_load_n(s + pos, LZMESH_U2_HEAD1), hb)]
+            = (uint32_t)pos;
+}
+
+/* Query at pos (lazy unit probes p/p+1/p+2 explicitly = stride).
+ * Order: rep probes (2B/4B/4B heads, codes 0/-1/-2; L1 rep0-only)
+ * then hash lookup (7B/5B/3B heads; L1 h1-only). H2/H3 pass maxD.
+ * Candidacy by probe-recency: hash dist matching a live recent codes
+ * REP (lowest slot wins ties); else NEW (code=dist). No floors here
+ * (u3 owns economic floors S7.3). Returns count in out[6]. */
+int lzmesh_u2_query(lzmesh_u2_finder *f, const uint8_t *s, size_t size,
+                    size_t pos, const uint32_t recent[4],
+                    lzmesh_u2_cand *out) {
+    static const unsigned heads[3] =
+        { LZMESH_U2_HEAD1, LZMESH_U2_HEAD2, LZMESH_U2_HEAD3 };
+    int n = 0;
+    int nrep, nh, i;
+    if (f == NULL || s == NULL || out == NULL || recent == NULL)
+        return 0;
+    if (size > 0x7fffffffu || pos >= size || f->hb == 0 || f->hb > 21)
+        return 0;
+    nrep = (f->level == 1) ? 1 : 3;
+    for (i = 0; i < nrep; i++) {
+        uint32_t r = recent[i];
+        unsigned need = (i == 0) ? 2u : 4u;
+        if (r == 0 || (size_t)r > pos || pos + need > size)
+            continue;
+        if (!lzmesh_u2_head_eq(s + pos, s + pos - r, need))
+            continue;
+        out[n].code = -i;
+        out[n].dist = r;
+        out[n].len = lzmesh_u2_extend(s, size, pos, r, need);
+        n++;
+    }
+    nh = (f->level == 1) ? 1 : 3;
+    for (i = 0; i < nh; i++) {
+        unsigned hd = heads[i];
+        uint32_t q, dist, len;
+        int j, code;
+        if (pos + hd > size)
+            continue;
+        if (i == 0)
+            q = f->big[lzmesh_u2_h1(lzmesh_u2_load_n(s + pos, hd), f->hb)];
+        else if (i == 1)
+            q = f->big[lzmesh_u2_h2(lzmesh_u2_load_n(s + pos, hd), f->hb)];
+        else if (f->small != NULL)
+            q = f->small[lzmesh_u2_h3(
+                (uint32_t)lzmesh_u2_load_n(s + pos, hd))];
+        else
+            continue;
+        if (q == LZMESH_U2_EMPTY || (size_t)q >= pos)
+            continue;
+        dist = (uint32_t)pos - q;
+        if (!lzmesh_u2_head_eq(s + pos, s + q, hd))
+            continue;
+        len = lzmesh_u2_extend(s, size, pos, dist, hd);
+        if (i > 0 && !lzmesh_u2_maxd_ok(dist, len))
+            continue;
+        code = (int)dist;
+        for (j = 0; j < nrep; j++) /* R==H REP-codes (GAPLOG-u2 G-REC) */
+            if (recent[j] == dist) {
+                code = -j;
+                break;
+            }
+        out[n].code = code;
+        out[n].dist = dist;
+        out[n].len = len;
+        n++;
+    }
+    return n;
+}
+
+/* L1 VIS stride (S5.7c/Q28): step = 1+(pos-anchor)>>8, anchor init 1,
+ * 1-based chain (v0=1: 1..257, odds to 511, 513,516,519...).
+ * Scheduler probes with pos+1; P-VIS/S-VIS gate + anchor update
+ * caller-owned (GAPLOG G-VIS). */
+uint32_t lzmesh_u2_l1_step(uint32_t pos, uint32_t anchor) {
+    return 1u + ((pos - anchor) >> 8);
+}
+
+/* R-002 MAJOR OPEN: F5 finder-skip +1..+5 trigger unknown (NOT run
+ * length; corr far-probe). Stub returns 0; NO byte-identity claim on
+ * skip-affected cells until R-002 closes. */
+unsigned lzmesh_u2_f5_skip(const uint8_t *s, size_t size, size_t pos) {
+    (void)s;
+    (void)size;
+    (void)pos;
+    return 0;
+}
+
+/* === lazy + budgets/splits + gates (owner: u3) === */
+/* S5.4 budget machine. B1 by doubling, never immediate (CONST #19). */
+#define LZMESH_U3_B0 0x4000u
+#define LZMESH_U3_BCLAMP 0xF3F0u
+#define LZMESH_U3_PRECHECK 0xF40u
+#define LZMESH_U3_TOKCAP 16384u
+#define LZMESH_U3_LENCAP 16384u
+#define LZMESH_U3_REM39 39u
+#define LZMESH_U3_SCANFLOOR 9u
+/* S5.8 lazy: observed 38->39 flip per R-026 (text says >39). */
+#define LZMESH_U3_LONG38 38u
+#define LZMESH_U3_P_NOMINAL 12u
+#define LZMESH_U3_P_MIN 10u
+#define LZMESH_U3_L5_THRESH6 6u
+
+uint32_t lzmesh_u3_budget_for(unsigned blk) {
+    if (blk == 0)
+        return LZMESH_U3_B0;
+    if (blk == 1)
+        return (uint32_t)(LZMESH_U3_B0 << 1); /* doubling per S5.4 */
+    return LZMESH_U3_BCLAMP; /* B2+ sticky */
+}
+
+uint32_t lzmesh_u3_stop_after(uint32_t lit, uint32_t rem) {
+    return lit + rem; /* recomputed AFTER every token; frozen on no-match */
+}
+
+int lzmesh_u3_loop_live(size_t pos, uint32_t stop, size_t size) {
+    if (pos >= size)
+        return 0;
+    return pos < (size_t)stop && size - pos >= LZMESH_U3_SCANFLOOR;
+}
+
+unsigned lzmesh_u3_lenbytes(int extra_ge255) {
+    return extra_ge255 ? 5u : 1u; /* 1, or 1+4 iff extra>=255 */
+}
+
+uint32_t lzmesh_u3_spend(uint32_t run, int extra_ge255, int is_new) {
+    /* run + lenbytes + 1 + (5 iff new-dist); first byte FREE (caller). */
+    return run + lzmesh_u3_lenbytes(extra_ge255) + 1u
+        + (is_new ? 5u : 0u);
+}
+
+int lzmesh_u3_test2_absorb(uint32_t pos_or_stop, uint32_t E) {
+    return (uint64_t)pos_or_stop + 9u > (uint64_t)E; /* 9B scan floor */
+}
+
+uint32_t lzmesh_u3_test2_x1(uint32_t E, uint32_t lpos, uint32_t rem,
+                            uint32_t tc, uint32_t lc, int absorb) {
+    uint32_t mx;
+    if (absorb)
+        return E;
+    mx = tc > lc ? tc : lc;
+    if (rem <= LZMESH_U3_REM39 || mx < LZMESH_U3_B0)
+        return lpos + rem;
+    return lpos; /* +0 branch (R-057 static-certain, dynamic unobserved) */
+}
+
+int lzmesh_u3_tail_absorb(size_t tail) {
+    return tail <= 8u; /* <=8 absorbs, >=9 splits */
+}
+
+int lzmesh_u3_tok_interior_ok(uint32_t tok) {
+    return tok <= LZMESH_U3_TOKCAP; /* tail race 16385 emissible (dec rejects) */
+}
+
+int lzmesh_u3_len_end(uint32_t len) {
+    return len >= LZMESH_U3_LENCAP; /* post-account: ends after tok w/ len>=cap */
+}
+
+int lzmesh_u3_precheck_fail(uint32_t len, uint32_t lit, uint32_t tok,
+                            uint32_t dist) {
+    uint64_t sum = (uint64_t)len + (uint64_t)lit + (uint64_t)tok
+        + (uint64_t)5 * (uint64_t)dist;
+    return (sum >> 4) > (uint64_t)LZMESH_U3_PRECHECK; /* fail -1, not raw */
+}
+
+/* S5.3 TIER-1 / TIER-2 gates. No COMP-vs-RAW size compare anywhere. */
+int lzmesh_u3_tier1_comp(uint32_t D, uint32_t fo) {
+    return D > fo; /* D==fo -> RAW */
+}
+
+int lzmesh_u3_tier2_keep(size_t outpos, size_t n) {
+    return outpos <= n; /* pre-ff outpos; <= keeps */
+}
+
+/* S5.3.a terminator: rep0 len-2 token + class + lc. */
+uint8_t lzmesh_u3_term_token(unsigned run) {
+    unsigned m = run < 3u ? run : 3u;
+    return (uint8_t)((m << 6) | 0x00u);
+}
+
+uint32_t lzmesh_u3_term_class(unsigned R, unsigned lit) {
+    if (R == 0u)
+        return 0x00u;
+    if (R == 1u)
+        return (uint32_t)lit + 40u;
+    if (R == 2u)
+        return 0x80u;
+    return 0xC0u; /* escape base; payload u4-owned (G-TERM) */
+}
+
+unsigned lzmesh_u3_term_lc(unsigned R, int first) {
+    unsigned base = (R >= 3u && R - 3u >= 255u) ? 5u : 1u;
+    return base + (first ? 1u : 0u);
+}
+
+/* S5.7c level parse rows. */
+int lzmesh_u3_level_parse_ok(int level) {
+    return level == 0 || level == 1 || level == 5 || level == 9;
+}
+
+int lzmesh_u3_lazy_on(int level) {
+    return level == 5 || level == 9; /* L0/L1 no lazy */
+}
+
+int lzmesh_u3_nrep(int level) {
+    if (level == 1)
+        return 1;
+    if (level == 5 || level == 9)
+        return 3;
+    return 0; /* L0: no finding */
+}
+
+int lzmesh_u3_nhash(int level) {
+    if (level == 1)
+        return 1;
+    if (level == 5 || level == 9)
+        return 3;
+    return 0;
+}
+
+int lzmesh_u3_fresh_floor(int level) {
+    if (level == 5 || level == 9)
+        return 3;
+    if (level == 1)
+        return 6; /* S5.7c; S7.3 (3,7] window noted in GAPLOG */
+    return -1; /* L0 never takes */
+}
+
+int lzmesh_u3_rep_floor(int level) {
+    if (level == 1 || level == 5 || level == 9)
+        return 2;
+    return -1;
+}
+
+int lzmesh_u3_take_floor_ok(int level, int is_rep, uint32_t len) {
+    int fl;
+    if (level == 0)
+        return 0;
+    fl = is_rep ? lzmesh_u3_rep_floor(level) : lzmesh_u3_fresh_floor(level);
+    if (fl < 0)
+        return 0;
+    return len >= (uint32_t)fl;
+}
+
+/* L1 VIS: take iff P-VIS AND S-VIS; predicates caller-owned (G-VIS open). */
+int lzmesh_u3_l1_vis_take(int p_vis, int s_vis) {
+    return p_vis && s_vis;
+}
+
+uint32_t lzmesh_u3_l1_anchor_init(uint32_t start) {
+    (void)start;
+    /* Q28 PROVEN: anchor init 1 (absolute, 1-based VIS chain: v0=1
+     * gives 1..257, odds to 511, then 513,516,519... exactly as
+     * specified; start-1 fails both step-1 and step-3 shapes).
+     * Multiblock carry-vs-reset OPEN; scheduler owns. (u7 flip) */
+    return 1u;
+}
+
+/* S5.8 lazy primitives. */
+unsigned lzmesh_u3_bitlen(uint32_t v) {
+    unsigned n = 0;
+    while (v != 0) {
+        n++;
+        v >>= 1;
+    }
+    return n;
+}
+
+/* sb(dist) inverse of S3.11 d=(8<<sb)+low+8*suf-7, suf width=sb (G-SB).
+ * max(sb)=2^(sb+4)-8; min(sb)=2^(sb+3)-7. d==0 -> 0 (no dist). */
+unsigned lzmesh_u3_sb_of(uint32_t d) {
+    unsigned sb;
+    if (d <= 8u)
+        return 0u;
+    for (sb = 1u; sb <= 28u; sb++) {
+        uint64_t mx = ((uint64_t)1 << (sb + 4u)) - 8u;
+        if ((uint64_t)d <= mx)
+            return sb;
+    }
+    return 28u;
+}
+
+int64_t lzmesh_u3_score(uint32_t len, uint32_t dist, uint32_t extralits) {
+    return (int64_t)4 * (int64_t)len
+        - (int64_t)(lzmesh_u3_bitlen(dist) + 5u)
+        - (int64_t)4 * (int64_t)extralits;
+}
+
+int lzmesh_u3_long_take(uint32_t len) {
+    return len > LZMESH_U3_LONG38; /* observed; text >39 is off-by-one */
+}
+
+/* L5 short (S5.8/Q33): caller gates len_next<=6 and dl>0. Dlen/Dsb are
+ * SIGNED next-minus-cur diffs; Dsb<0 (next closer than current) must
+ * flow raw into 4*Dlen>Dsb+4+P, never clamp >=0 (E-B4). */
+int lzmesh_u3_l5_skip(int32_t Dlen, int32_t Dsb, unsigned P) {
+    return (int64_t)4 * (int64_t)Dlen
+        > (int64_t)Dsb + 4 + (int64_t)P;
+}
+
+/* L9 short H0-exact: L<=4 short-blocked TAKE; else strict >. */
+int lzmesh_u3_l9_skip(int32_t L, int32_t sb_diff) {
+    if (L <= 4)
+        return 0;
+    return (int64_t)4 * ((int64_t)L - 7) > (int64_t)sb_diff + 4;
+}
+
+/* Backext extend-to-mismatch (cap-7 DEAD, no cap). 0 == N/A. */
+uint32_t lzmesh_u3_backext(const uint8_t *s, size_t pos, uint32_t dist) {
+    uint32_t n = 0;
+    size_t base;
+    if (s == NULL || dist == 0u || (size_t)dist >= pos || pos == 0u)
+        return 0u;
+    base = pos - (size_t)dist;
+    while (n < base && s[pos - 1u - n] == s[base - 1u - n])
+        n++;
+    return n;
+}
+
+int lzmesh_u3_p1_hash_wins(int64_t cur, int64_t nxt) {
+    return nxt > cur; /* strict >; ties stay */
+}
+
+int lzmesh_u3_rep_tie_pick(int a_slot, int b_slot) {
+    return a_slot < b_slot ? a_slot : b_slot; /* lowest-slot-wins */
+}
+
+/* R-002: F5 trigger unknown; forward u2 stub, never invent (G-F5). */
+unsigned lzmesh_u3_f5_delay(const uint8_t *s, size_t size, size_t pos) {
+    return lzmesh_u2_f5_skip(s, size, pos);
+}
+
+/* Lazy decide: 0 take-cur/emit-lit, 1 skip to +1, 2 skip to +2.
+ * Order: floors -> backext -> long -> E01-nolazy -> short-gates ->
+ * +1 true-rep0 -> +1 cost -> +2 rep0-only. +1 search scope (single vs
+ * full) is caller finder work; cost model identical (S5.9).
+ * No byte-identity claim on order-sensitive cells: Q36 leaves
+ * cost-vs-+1rep0 fine order OPEN (R-020/R-039/R-044); interim order
+ * (rep0-check before cost) stands until those close (E-B5). */
+int lzmesh_u3_lazy_decide(int level, uint32_t cur_len, uint32_t cur_dist,
+                          int cur_is_rep, uint32_t n1_len, uint32_t n1_dist,
+                          int n1_is_true_rep0, int n1_is_rep,
+                          uint32_t n2_rep0_len, int n2_rep0_live,
+                          uint32_t extralits, unsigned P, int backext_applies,
+                          int n1_recency_wins_tie) {
+    int64_t sc, sn;
+    int n1_live;
+    if (!lzmesh_u3_take_floor_ok(level, cur_is_rep, cur_len))
+        return 0;
+    if (backext_applies)
+        return 0; /* take immediately, +1 ignored */
+    if (lzmesh_u3_long_take(cur_len))
+        return 0;
+    if (!lzmesh_u3_lazy_on(level))
+        return 0; /* E01 no lazy */
+    n1_live = n1_len != 0u
+        && lzmesh_u3_take_floor_ok(level, n1_is_rep, n1_len);
+    if (n1_live && level == 5 && n1_len <= LZMESH_U3_L5_THRESH6) {
+        /* Signed next-minus-cur diffs (G-SHORTDIR). */
+        int64_t dl = (int64_t)n1_len - (int64_t)cur_len;
+        int64_t ds = (int64_t)lzmesh_u3_sb_of(n1_dist)
+            - (int64_t)lzmesh_u3_sb_of(cur_dist);
+        unsigned pp = P < LZMESH_U3_P_MIN ? LZMESH_U3_P_MIN : P;
+        /* Raw signed ds per S5.8/Q33 (4*Dlen>Dsb+4+P); clamping ds>=0
+         * takes where the spec skips when next-sb < cur-sb (E-B4). */
+        if (!(dl > 0
+                && (int64_t)4 * dl > ds + 4 + (int64_t)pp))
+            return 0;
+    }
+    if (n1_live && level == 9) {
+        int32_t diff = (int32_t)lzmesh_u3_sb_of(n1_dist)
+            - (int32_t)lzmesh_u3_sb_of(cur_dist);
+        if (!lzmesh_u3_l9_skip((int32_t)n1_len, diff))
+            return 0; /* L<=4 blocked or H0 loses -> TAKE */
+        if (n1_len <= 4u)
+            return 0;
+    }
+    if (n1_live && n1_is_true_rep0)
+        return 1; /* TRUE-rep0 wins, REP-coded d>=-1 */
+    if (n1_live) {
+        sc = lzmesh_u3_score(cur_len, cur_dist, extralits);
+        sn = lzmesh_u3_score(n1_len, n1_dist, extralits + 1u);
+        if (sn > sc)
+            return 1;
+        if (sn == sc && n1_recency_wins_tie)
+            return 1; /* duel-ties to recency; else incumbent stays */
+    }
+    if (n2_rep0_live
+        && lzmesh_u3_take_floor_ok(level, 1, n2_rep0_len))
+        return 2; /* +2 rep0-ONLY; rep1@+2 never (caller filters) */
+    return 0;
+}
+
+/* === Huffman encode + block writer (owner: u4) === */
+/* S2.3/S2.5/S3.1-S3.12/S5.3.a/S5.5/S5.6. Pure helpers + Huffman core +
+ * footer/COMP emit + lzmesh_encode COMP seam. Byte-identity BLOCKED by
+ * R-002 (u2 F5 stub), R-100 (fo model), G-BOFO/G-HDRBIT (see GAPLOG-u4d);
+ * S5.9 non-parity labeling applies (u1 G10). PERF: one-shot table build
+ * per substream, O(n) table-driven emit, no per-symbol alloc/refill. */
+#define LZMESH_U4_MODE_RAW 0u
+#define LZMESH_U4_MODE_REPEAT 1u
+#define LZMESH_U4_MODE_HUFFMAN 2u
+#define LZMESH_U4_HDR73 73u /* S5.5 const73 header cost */
+#define LZMESH_U4_MAXLEN_SYM 10u /* S3.7 symbols */
+#define LZMESH_U4_MAXLEN_META 5u /* S3.7 meta */
+#define LZMESH_U4_KRAFT16 0x10000u /* S3.7 exact gate, 2^16 units */
+#define LZMESH_U4_KRAFT_META 1024u /* S3.8 exact gate both levels */
+#define LZMESH_U4_TAG_COMP 0x01
+
+/* S2.5 footer pack (Q2): mode lanes ascend lit,tok,len,dist in bits
+ * 2:0/5:3/8:6/11:9; count slots stay footer order (tok,len,lit,dist). */
+uint32_t lzmesh_u4_modes_pack(unsigned m_tok, unsigned m_len,
+                              unsigned m_lit, unsigned m_dist) {
+    return (m_lit & 7u) | ((m_tok & 7u) << 3) | ((m_len & 7u) << 6)
+        | ((m_dist & 7u) << 9);
+}
+
+int lzmesh_u4_mode_ok(unsigned m) {
+    return m <= LZMESH_U4_MODE_HUFFMAN; /* 3-7 reject (S3.2/S7.2) */
+}
+
+/* S2.6: count0 MUST be RAW. */
+int lzmesh_u4_empty_mode_ok(unsigned m, uint32_t count) {
+    if (count == 0u)
+        return m == LZMESH_U4_MODE_RAW;
+    return lzmesh_u4_mode_ok(m);
+}
+
+/* S3.9 token = (lit<<6)|(sel<<3)|len; sel = new?4:rep.
+ * u9: new-dist callers with len_short>=8 MUST use lzmesh_u7_new_sel
+ * or lzmesh_u7_token_new (Q17 len-hi in bits 4:3); this returns 4
+ * (correct only for short<8). Rep path unchanged. */
+uint32_t lzmesh_u4_sel(int is_new, unsigned rep) {
+    return is_new ? 4u : (rep & 7u);
+}
+
+uint8_t lzmesh_u4_token(unsigned lit, uint32_t sel, unsigned len) {
+    /* lit is 2-bit (0..3, escape 3 per S3.10); &7 overflows into sel. */
+    return (uint8_t)(((lit & 3u) << 6) | ((sel & 7u) << 3) | (len & 7u));
+}
+
+int lzmesh_u4_rep_emittable(unsigned rep) {
+    return rep <= 2u; /* never sel 3 (S3.9); dec still accepts (P-D9) */
+}
+
+/* S3.10: value>=0xff takes ff + full u32 (5B); inline 3/7|0x1f map = G-LENENC. */
+int lzmesh_u4_len_is_long(uint32_t v) {
+    return v >= 0xffu;
+}
+
+unsigned lzmesh_u4_len_nbytes(uint32_t v) {
+    return lzmesh_u4_len_is_long(v) ? 5u : 1u;
+}
+
+uint32_t lzmesh_u4_lit_run(unsigned lit) {
+    return (uint32_t)lit - 1u; /* lit_run = lit-1; L195 step at 258 */
+}
+
+/* S3.11 inverse: d=(8<<sb)+low+8*suf-7 -> (sb,low,suf). sb via u3 (G-SB);
+ * (8<<sb) in u32, 0 for sb>=29 (S6.3). */
+void lzmesh_u4_dist_split(uint32_t d, unsigned *sb, unsigned *low,
+                          uint32_t *suf) {
+    unsigned s;
+    uint32_t base, t;
+    if (sb == NULL || low == NULL || suf == NULL)
+        return;
+    s = lzmesh_u3_sb_of(d);
+    base = (s >= 29u) ? 0u : (8u << s);
+    t = d + 7u - base; /* u32 wrap per S6.3 */
+    *sb = s;
+    *low = (unsigned)(t & 7u);
+    *suf = t >> 3;
+}
+
+int lzmesh_u4_dist_has_suffix(uint32_t d) {
+    return d >= 9u; /* d<=8 sb=0 no lane bits; d=9 first suffix bit */
+}
+
+/* S3.12 recents: init {1,1,1,1}, MTF-dedup update (G-MTF), save/restore.
+ * OPEN E-B8: v2 silent on dedup-vs-plain-shift; decode lane uses
+ * plain-shift (G-u3-1). Stands interim; needs spec-query (rep-token
+ * recents trace) before byte-identity claims on repeat-dist cells. */
+void lzmesh_u4_recents_init(uint32_t r[4]) {
+    if (r == NULL)
+        return;
+    r[0] = 1u;
+    r[1] = 1u;
+    r[2] = 1u;
+    r[3] = 1u;
+}
+
+void lzmesh_u4_recents_update(uint32_t r[4], uint32_t dist) {
+    uint32_t v[4];
+    unsigned i, o;
+    if (r == NULL)
+        return;
+    v[0] = r[0];
+    v[1] = r[1];
+    v[2] = r[2];
+    v[3] = r[3];
+    r[0] = dist;
+    o = 1u;
+    for (i = 0; i < 4u && o < 4u; i++) {
+        if (v[i] == dist)
+            continue;
+        r[o++] = v[i];
+    }
+}
+
+void lzmesh_u4_recents_save(const uint32_t r[4], uint32_t out[4]) {
+    unsigned i;
+    if (r == NULL || out == NULL)
+        return;
+    for (i = 0; i < 4u; i++)
+        out[i] = r[i]; /* RAW path save/restore (S3.12); encoder restores */
+}
+
+/* S5.5 mode tests. Order: 0->RAW; all-equal->REPEAT; n<=10 (8n<=n+73)->RAW;
+ * else HUF candidate subject to speculative rollback (bits>=8n restores).
+ * tok (13,14] step is a consistency consequence, not a separate rule. */
+unsigned lzmesh_u4_mode_trivial(uint32_t n, int all_equal) {
+    if (n == 0u)
+        return LZMESH_U4_MODE_RAW;
+    if (all_equal)
+        return LZMESH_U4_MODE_REPEAT;
+    if ((uint64_t)8 * (uint64_t)n <= (uint64_t)n + LZMESH_U4_HDR73)
+        return LZMESH_U4_MODE_RAW;
+    return LZMESH_U4_MODE_HUFFMAN; /* candidate; rollback gate below */
+}
+
+int lzmesh_u4_huff_rollback(uint64_t bits, uint32_t n) {
+    return bits >= (uint64_t)8 * (uint64_t)n; /* counts restored, bytes stay */
+}
+
+/* S5.6 RULE-PAD1: pad bit0 = 1 iff lane suffix-assigned. */
+int lzmesh_u4_pad0_one(uint32_t distc, unsigned lane) {
+    return (distc >= 8u) || (lane < distc);
+}
+
+/* S5.6 RULE-PADHI B-TAB(lastL,k); unlisted -> 0 (G-PADTAB). */
+uint32_t lzmesh_u4_btab(unsigned lastL, unsigned k) {
+    if (lastL == 7u && k == 6u)
+        return 32u;
+    if (lastL == 7u && k == 7u)
+        return 96u;
+    if (lastL == 9u && (k == 4u || k == 5u || k == 6u))
+        return 8u;
+    if (lastL == 9u && k == 7u)
+        return 72u;
+    if (lastL == 10u && (k == 4u || k == 5u))
+        return 8u;
+    if (lastL == 10u && (k == 6u || k == 7u))
+        return 40u;
+    return 0u;
+}
+
+int lzmesh_u4_k_in_range(unsigned k) {
+    return k <= 7u; /* k MUST stay in 0..7 */
+}
+
+uint8_t lzmesh_u4_lane_final(uint8_t data, uint32_t P, unsigned m) {
+    return (uint8_t)(data | (uint8_t)((P << (m & 7u)) & 0xffu));
+}
+
+/* S5.3.a u4-owned remainder (G-TERM): escape payload past C0 + overhang-2. */
+int lzmesh_u4_term_is_escape(unsigned R) {
+    return R >= 3u;
+}
+
+uint32_t lzmesh_u4_term_clamp(uint32_t end, uint32_t ds) {
+    return end > ds ? ds : end; /* overhang +2 clamps to ds, never rejects */
+}
+
+/* S2.3 COMP header gates (C2/C3/C4/C5/C6). */
+int lzmesh_u4_comp_gates_ok(uint32_t ds, uint32_t bo, uint32_t fo) {
+    if (ds == 0u)
+        return 0; /* C2 */
+    if (ds > LZMESH_U1_DS_MAX)
+        return 0; /* C3 per-block ds ceiling (S6.5) */
+    if (bo < 9u)
+        return 0; /* C4 */
+    if (bo > fo)
+        return 0; /* C5 */
+    if (fo >= ds)
+        return 0; /* C6 strict */
+    return 1;
+}
+
+/* --- Huffman core (S3.7): package-merge + w23 + Kraft + canonical rbit --- */
+static uint32_t lzmesh_u4_clz32(uint32_t v) {
+    uint32_t n = 0;
+    uint32_t bit = 1u << 31;
+    if (v == 0u)
+        return 32u;
+    while ((v & bit) == 0u) {
+        n++;
+        bit >>= 1;
+    }
+    return n;
+}
+
+unsigned lzmesh_u4_w23(unsigned nsym, unsigned maxlen) {
+    unsigned w;
+    if (nsym == 0u)
+        return 0u;
+    w = 34u - lzmesh_u4_clz32((uint32_t)nsym);
+    return w < maxlen ? w : maxlen;
+}
+
+/* One package-merge pass at limit L (KMT with parent pointers).
+ * Caller scratch: idx[nsym] + items[9*L*nsym u32] + sel[2*L*nsym B]
+ * (see lzmesh_u4_build_items_u32/sel_bytes; PERF: no alloc).
+ * Item triple: (weight, childA, childB); childA==EMPTY => singleton
+ * with symbol in childB. Returns 1 on usable lengths. */
+#define LZMESH_U4_PM_EMPTY 0xffffffffu
+
+static int lzmesh_u4_pm_pass(const uint32_t *freq, unsigned nsym, unsigned L,
+                             unsigned char *lens, unsigned *idx,
+                             uint32_t *items, unsigned char *sel) {
+    unsigned i, d, m, n;
+    if (L == 0u || L > 32u || freq == NULL || lens == NULL || idx == NULL
+        || items == NULL || sel == NULL)
+        return 0;
+    for (i = 0; i < nsym; i++)
+        idx[i] = i;
+    for (i = 1; i < nsym; i++) { /* insertion sort by (freq, sym) */
+        unsigned t = idx[i];
+        unsigned j = i;
+        while (j > 0u
+               && (freq[idx[j - 1u]] > freq[t]
+                   || (freq[idx[j - 1u]] == freq[t] && idx[j - 1u] > t))) {
+            idx[j] = idx[j - 1u];
+            j--;
+        }
+        idx[j] = t;
+    }
+    m = 0u;
+    while (m < nsym && freq[idx[m]] == 0u)
+        m++;
+    n = nsym - m; /* live symbols */
+    if (n == 0u)
+        return 0;
+    /* Degenerate n==1: single len-1 code (Kraft 0x8000). The S3.8 two-1-bit
+     * shape is meta-level (needs a dummy symbol); symbol-level n==1 fails
+     * the exact Kraft gate in build -> caller rolls back to RAW (S5.5).
+     * Unreachable via mode_trivial all-equal->REPEAT in any case. */
+    if (n == 1u) {
+        for (i = 0; i < nsym; i++)
+            lens[i] = 0u;
+        lens[idx[m]] = 1u;
+        return 1;
+    }
+    for (i = 0; i < nsym; i++)
+        lens[i] = 0u;
+    if (nsym > 256u)
+        return 0;
+    {
+        /* KMT lists with parent pointers; strides sized by nsym. */
+        unsigned ss = 3u * nsym; /* triples per level (cap + stage) */
+        unsigned bs = 2u * nsym; /* sel bytes per level */
+        unsigned nlc[32];
+        unsigned cap = 2u * n - 2u;
+        unsigned dcur, k;
+        for (dcur = 0; dcur < L; dcur++)
+            nlc[dcur] = 0u;
+        for (i = 0; i < n; i++) { /* lists[0] = sorted singletons */
+            items[3u * i] = freq[idx[m + i]];
+            items[3u * i + 1u] = LZMESH_U4_PM_EMPTY;
+            items[3u * i + 2u] = idx[m + i];
+        }
+        nlc[0] = n;
+        for (dcur = 1; dcur < L; dcur++) {
+            uint32_t *pv = items + 3u * ss * (dcur - 1u);
+            uint32_t *cu = items + 3u * ss * dcur;
+            unsigned nl = nlc[dcur - 1u];
+            unsigned np = 0u;
+            unsigned a, b, c;
+            for (a = 0; a + 1u < nl; a += 2u) { /* package pairs */
+                cu[3u * (cap + np)] = pv[3u * a] + pv[3u * (a + 1u)];
+                cu[3u * (cap + np) + 1u] = a;
+                cu[3u * (cap + np) + 2u] = a + 1u;
+                np++;
+            }
+            a = 0u; /* merge packages with singletons, keep cap */
+            b = 0u;
+            c = 0u;
+            while (c < cap && (a < np || b < n)) {
+                uint32_t wa =
+                    (a < np) ? cu[3u * (cap + a)] : 0xffffffffu;
+                uint32_t wb = (b < n) ? freq[idx[m + b]] : 0xffffffffu;
+                if (wa <= wb) {
+                    cu[3u * c] = wa;
+                    cu[3u * c + 1u] = cu[3u * (cap + a) + 1u];
+                    cu[3u * c + 2u] = cu[3u * (cap + a) + 2u];
+                    a++;
+                } else {
+                    cu[3u * c] = wb;
+                    cu[3u * c + 1u] = LZMESH_U4_PM_EMPTY;
+                    cu[3u * c + 2u] = idx[m + b];
+                    b++;
+                }
+                c++;
+            }
+            nlc[dcur] = c;
+        }
+        for (d = 0; d < L; d++) /* selection bitmaps clear */
+            for (k = 0; k < bs; k++)
+                sel[bs * d + k] = 0u;
+        for (k = 0; k < nlc[L - 1u]; k++) /* top level: all selected */
+            sel[bs * (L - 1u) + k] = 1u;
+        d = L;
+        while (d-- > 1u) { /* packages pull children down */
+            uint32_t *cu = items + 3u * ss * d;
+            for (k = 0; k < nlc[d]; k++) {
+                if (sel[bs * d + k] != 0u
+                    && cu[3u * k + 1u] != LZMESH_U4_PM_EMPTY) {
+                    sel[bs * (d - 1u) + cu[3u * k + 1u]] = 1u;
+                    sel[bs * (d - 1u) + cu[3u * k + 2u]] = 1u;
+                }
+            }
+        }
+        for (d = 0; d < L; d++) /* len = selected-singleton levels */
+            for (k = 0; k < nlc[d]; k++) {
+                uint32_t *cu = items + 3u * ss * d;
+                if (sel[bs * d + k] != 0u
+                    && cu[3u * k + 1u] == LZMESH_U4_PM_EMPTY)
+                    lens[cu[3u * k + 2u]]++;
+            }
+    }
+    return 1;
+}
+
+/* Forward: Kraft gate used by build below, defined after (C11, no implicits). */
+uint32_t lzmesh_u4_kraft16(const unsigned char *lens, unsigned nsym);
+
+/* Caller scratch sizes for lzmesh_u4_build (PERF: carve from u1 scratch;
+ * idx needs nsym u32 on top). */
+size_t lzmesh_u4_build_items_u32(unsigned nsym, unsigned maxlen) {
+    return (size_t)9 * (size_t)nsym * (size_t)maxlen;
+}
+
+size_t lzmesh_u4_build_sel_bytes(unsigned nsym, unsigned maxlen) {
+    return (size_t)2 * (size_t)nsym * (size_t)maxlen;
+}
+
+/* Full build: w23 limit, doubling rebuild on overflow (S3.7). Kraft gate
+ * is EXACT (==0x10000 else fail per S3.7); infeasible returns 0 and the
+ * caller rolls back to RAW (S5.5). Correct PM output is complete for n>=2
+ * so the exact gate passes; n==1 degenerate fails here by design. */
+int lzmesh_u4_build(const uint32_t *freq, unsigned nsym, unsigned maxlen,
+                    unsigned char *lens, unsigned *idx,
+                    uint32_t *items, unsigned char *sel) {
+    unsigned lim;
+    if (freq == NULL || lens == NULL || nsym == 0u || nsym > 256u
+        || maxlen == 0u || maxlen > 32u || idx == NULL || items == NULL
+        || sel == NULL)
+        return 0;
+    lim = lzmesh_u4_w23(nsym, maxlen);
+    if (lim == 0u)
+        lim = 1u;
+    for (;;) {
+        if (lzmesh_u4_pm_pass(freq, nsym, lim, lens, idx, items, sel)
+            && lzmesh_u4_kraft16(lens, nsym) == LZMESH_U4_KRAFT16)
+            return 1;
+        if (lim >= maxlen)
+            return 0;
+        lim *= 2u; /* overflow doubles quantum and rebuilds */
+        if (lim > maxlen)
+            lim = maxlen;
+    }
+}
+
+uint32_t lzmesh_u4_kraft16(const unsigned char *lens, unsigned nsym) {
+    uint64_t sum = 0u;
+    unsigned i;
+    if (lens == NULL)
+        return 0u;
+    for (i = 0; i < nsym; i++)
+        if (lens[i] != 0u && lens[i] <= 16u)
+            sum += (uint64_t)1 << (16u - lens[i]);
+    return sum > 0xffffffffu ? 0xffffffffu : (uint32_t)sum;
+}
+
+int lzmesh_u4_kraft_ok(const unsigned char *lens, unsigned nsym) {
+    return lzmesh_u4_kraft16(lens, nsym) == LZMESH_U4_KRAFT16;
+}
+
+uint32_t lzmesh_u4_rbit(uint32_t code, unsigned len) {
+    uint32_t r = 0u;
+    unsigned i;
+    for (i = 0; i < len; i++) {
+        r = (r << 1) | (code & 1u);
+        code >>= 1;
+    }
+    return r;
+}
+
+/* Canonical ascending per-length, stored bit-reversed LSB-first (S3.7).
+ * Caller gates Kraft-exact via lzmesh_u4_kraft_ok (P-D4/P-E3). */
+void lzmesh_u4_canon(const unsigned char *lens, unsigned nsym,
+                     uint32_t *codes) {
+    uint32_t count[33];
+    uint32_t nextcode[33];
+    uint32_t code;
+    unsigned i, l;
+    if (lens == NULL || codes == NULL)
+        return;
+    for (l = 0; l < 33u; l++)
+        count[l] = 0u;
+    for (i = 0; i < nsym; i++)
+        if (lens[i] != 0u && lens[i] < 33u)
+            count[lens[i]]++;
+    code = 0u;
+    nextcode[0] = 0u;
+    for (l = 1; l < 33u; l++) {
+        code = (code + count[l - 1u]) << 1;
+        nextcode[l] = code;
+    }
+    for (i = 0; i < nsym; i++)
+        codes[i] = 0u;
+    for (i = 0; i < nsym; i++) {
+        if (lens[i] != 0u && lens[i] < 33u) {
+            codes[i] = lzmesh_u4_rbit(nextcode[lens[i]], lens[i]);
+            nextcode[lens[i]]++;
+        }
+    }
+}
+
+/* S3.8 meta-degenerate emit-time shape (E-B6): a single distinct meta
+ * value MUST map to two 1-bit codes (value + dummy). lzmesh_u4_build
+ * rejects n==1 via the exact Kraft gate by design (symbol level rolls
+ * back to RAW per S5.5; no meta rollback exists), so merge emit MUST
+ * call this instead of build when the 11 meta values are all equal.
+ * Dummy = lowest unused index (byte-identity of the pick is merge /
+ * battery work). Resulting Kraft: 2*2^15 == 0x10000 exact. */
+void lzmesh_u4_meta_single_lens(unsigned value, unsigned nsym,
+                                unsigned char *lens) {
+    unsigned i;
+    if (lens == NULL || nsym < 2u || value >= nsym)
+        return;
+    for (i = 0; i < nsym; i++)
+        lens[i] = 0u;
+    lens[value] = 1u;
+    for (i = 0; i < nsym; i++)
+        if (i != value) {
+            lens[i] = 1u;
+            break;
+        }
+}
+
+/* Bit cost of a Huffman candidate over counts (rollback input, S5.5). */
+uint64_t lzmesh_u4_huff_bits(const uint32_t *freq,
+                             const unsigned char *lens, unsigned nsym) {
+    uint64_t bits = 0u;
+    unsigned i;
+    if (freq == NULL || lens == NULL)
+        return 0u;
+    bits = LZMESH_U4_HDR73; /* const73 header cost */
+    for (i = 0; i < nsym; i++)
+        bits += (uint64_t)freq[i] * (uint64_t)lens[i];
+    return bits;
+}
+
+/* S2.5 footer emit: five u16 LE (endianness G-FOOTEND). */
+void lzmesh_u4_footer_emit(uint8_t *p, uint32_t modes, uint32_t tok,
+                           uint32_t len, uint32_t lit, uint32_t dist) {
+    uint32_t v[5];
+    unsigned i;
+    if (p == NULL)
+        return;
+    v[0] = modes;
+    v[1] = tok;
+    v[2] = len;
+    v[3] = lit;
+    v[4] = dist;
+    for (i = 0; i < 5u; i++) {
+        p[2u * i] = (uint8_t)(v[i] & 0xffu);
+        p[2u * i + 1u] = (uint8_t)((v[i] >> 8) & 0xffu);
+    }
+}
+
+/* u9 forward decls (defined below/after; C11 needs decls before
+ * want_comp/encode use them). */
+int lzmesh_u7_comp_keep(uint32_t D, uint32_t fo, size_t outpos, size_t n,
+                        uint32_t ds, uint32_t bo, uint32_t litc,
+                        int first_block);
+int lzmesh_u9_is_run(const uint8_t *src, size_t size);
+int lzmesh_u9_run_layout(size_t size, uint32_t *lenB, uint32_t *modes,
+                         uint32_t *bo, uint32_t *fo);
+size_t lzmesh_u9_run_emit(uint8_t *dst, size_t dst_capacity, size_t size,
+                          uint8_t value);
+int lzmesh_u10_l0_layout(size_t size, uint32_t *lenB, uint32_t *modes,
+                         uint32_t *bo, uint32_t *fo);
+size_t lzmesh_u10_l0_emit(uint8_t *dst, size_t dst_capacity, size_t size,
+                          uint8_t value);
+int lzmesh_u12_want(const uint8_t *src, size_t size, int level);
+size_t lzmesh_u12_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
+/* u15 fwd decl (SHAPE-P-LONG G4-relaxed; defined at end, reuses u12 emit). */
+int lzmesh_u15_want(const uint8_t *src, size_t size, int level);
+/* u18 fwd decls (SHAPE-P-SUF p9..32 + suffix lanes; defined at end). */
+int lzmesh_u18_want(const uint8_t *src, size_t size, int level);
+size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
+/* u19 fwd decls (SHAPE-R k-run rep-chain; defined at end). */
+int lzmesh_u19_want(const uint8_t *src, size_t size, int level);
+size_t lzmesh_u19_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
+/* u25 fwd decls (E2b 9B-blocked terminator; defined at end). */
+int lzmesh_u25_term_layout(const uint8_t *src, size_t size,
+                           uint32_t *tokc, uint32_t *litc,
+                           uint32_t *lenC, uint32_t *lenB,
+                           uint32_t *modes, uint32_t *bo,
+                           uint32_t *fo);
+size_t lzmesh_u25_term_emit(uint8_t *dst, size_t dst_capacity,
+                            const uint8_t *src, size_t size);
+/* u21 fwd decls (SHAPE-R12 lead-short/singleton rep-chain; defined at end). */
+int lzmesh_u21_want(const uint8_t *src, size_t size, int level);
+size_t lzmesh_u21_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
+/* u23 fwd decls (SHAPE-R12B G==2-gap rep-chain; defined at end). */
+int lzmesh_u23_want(const uint8_t *src, size_t size, int level);
+size_t lzmesh_u23_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
+/* u27 fwd decls (SHAPE-R12CD wide-gap rep-chain; defined at end). */
+int lzmesh_u27_want(const uint8_t *src, size_t size, int level);
+size_t lzmesh_u27_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
+/* u29 fwd decls (SHAPE-R-TRAIL trailing-short terminator; defined at end). */
+int lzmesh_u29_want(const uint8_t *src, size_t size, int level);
+size_t lzmesh_u29_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
+/* u30 fwd decls (SHAPE-R-TC1 short-live + trailing term; defined at end). */
+int lzmesh_u30_want(const uint8_t *src, size_t size, int level);
+size_t lzmesh_u30_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
+/* u32 fwd decls (SHAPE-R-TC2 r2-live + trailing term; defined at end). */
+int lzmesh_u32_want(const uint8_t *src, size_t size, int level);
+size_t lzmesh_u32_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
+/* u16 fwd decls (M12 multi-block L0; defined at end). */
+#define LZMESH_U16_LITMAX 62880u /* S4.2 REPEAT-lit ceiling exact */
+int lzmesh_u16_l0_nblocks(size_t size);
+size_t lzmesh_u16_l0_blocksize(size_t size, unsigned k, unsigned i);
+int lzmesh_u16_l0_want(const uint8_t *src, size_t size);
+size_t lzmesh_u16_l0_emit(uint8_t *dst, size_t dst_capacity, size_t size,
+                          uint8_t value);
+/* COMP-attempt seam for lzmesh_encode (u9: run-shape live).
+ * v2 CLOSES: G-BOFO (Q1) / G-MAP (Q2) / G-LENENC-long (Q5+Q6) /
+ * G-SB (Q32) / G-END (Q25) / G-H2W (Q31) / G-SHORT (Q30) / entry
+ * (Q20 full-form; `level` here is BARE post-strip) / anchor (Q28).
+ * LIVE: all-equal runs n>=22 at levels 1/5/9 emit single-token
+ * rep0 no-H COMP (TIER-1+TIER-2+Q1+Q18 via comp_keep; no size
+ * compare); level 0 runs n>=22 emit L0 litonly COMP (u10: tc1/
+ * dc0/litc==ds, tok 0xC0 per S3.13+S5.7c, n<=65535 u16-count
+ * ceiling U10-CNT); p-periodic non-runs (p 2..8) at levels 1/5/9
+ * emit single-token new-dist no-H COMP (u12 SHAPE-P, same gates);
+ * p-periodic 9..32 emit single-token new-dist + suffix lanes (u18
+ * SHAPE-P-SUF, same gates + S3.3/S3.11/S5.6 lane pack); k-run
+ * non-runs (k>=2, r_i>=3) at levels 1/5/9 emit k-token rep0
+ * no-H COMP (u19 SHAPE-R, same gates); k-run non-runs with
+ * lead-short/singleton shorts emit rep0 no-H COMP (u21
+ * SHAPE-R12, same gates); k-run non-runs with G==2 interior
+ * short-gaps emit rep0 no-H COMP (u23 SHAPE-R12B, same gates
+ * + S4.3 lit-extra order); k-run non-runs with wide short-gaps
+ * (lead L>=3 / interior G>=3) emit rep0 no-H COMP (u27
+ * SHAPE-R12CD, same gates + lit esc3 rest + U27-REM9); k-run
+ * non-runs with trailing shorts (R in [1,9]) emit rep0 +
+ * terminator no-H COMP (u29 SHAPE-R-TRAIL, same gates); k-run
+ * non-runs with short-bearing live + trailing R emit rep0 +
+ * terminator no-H COMP (u30 SHAPE-R-TC1, same gates); k-run
+ * non-runs with r2-bearing live + trailing R emit rep0 +
+ * terminator no-H COMP (u32 SHAPE-R-TC2, same gates + esc3).
+ * STILL RAW fail-safe (S5.9.a): non-run/non-periodic/non-repchain,
+ * n<22 (TIER-2 veto),
+ * general COMP (scheduler, R-100 general fo, R-002 F5, Huffman
+ * lane/bit packer). U9-R1/R2/R3 need oracle cells at merge. */
+int lzmesh_u4_want_comp(const uint8_t *src, size_t size, int level,
+                        void *scratch) {
+    uint32_t lenB, modes, bo, fo;
+    (void)scratch; /* run path is scratch-free (scan + O(1) layout). */
+    if (!lzmesh_u3_level_parse_ok(level))
+        return 0;
+    if (src == NULL || size <= 1u)
+        return 0;
+    if (size > (size_t)LZMESH_U1_DS_MAX)
+        return 0; /* Q23: >MAX rejects (RAW path agrees). */
+    if (!lzmesh_u9_is_run(src, size)) {
+        if (lzmesh_u12_want(src, size, level))
+            return 1; /* u12 SHAPE-P (frozen). */
+        if (lzmesh_u15_want(src, size, level))
+            return 1; /* u15 SHAPE-P-LONG (frozen). */
+        if (lzmesh_u18_want(src, size, level))
+            return 1; /* u18 P-SUF (frozen). */
+        if (lzmesh_u19_want(src, size, level))
+            return 1; /* u19 SHAPE-R (frozen). */
+        if (lzmesh_u21_want(src, size, level))
+            return 1; /* u21 SHAPE-R12 (frozen). */
+        if (lzmesh_u23_want(src, size, level))
+            return 1; /* u23 SHAPE-R12B (frozen). */
+        if (lzmesh_u27_want(src, size, level))
+            return 1; /* u27 SHAPE-R12CD (frozen). */
+        if (lzmesh_u29_want(src, size, level))
+            return 1; /* u29 SHAPE-R-TRAIL (frozen). */
+        if (lzmesh_u30_want(src, size, level))
+            return 1; /* u30 SHAPE-R-TC1 (frozen). */
+        return lzmesh_u32_want(src, size, level); /* u32 SHAPE-R-TC2 or 0. */
+    }
+    if (level == 0) {
+        /* u10 L0 litonly run (S5.7c tc1/dc0/litc==ds, S3.13 tok
+         * 0xC0): same measure-then-gate, litc=size (Q18).
+         * u16: size>LITMAX single litc breaches S4.2 (M12 both
+         * reject) -> multi-block path (n<=65535; above stays RAW).
+         * u20: E00 budget-cap split (S5.4/P-E2, R4-E2a) -> multi
+         * iff schedule says k>=2 (n>=16398; u22: slivers multi +
+         * RAW tail, TEST2-only absorb). */
+        if (lzmesh_u16_l0_nblocks(size) >= 2)
+            return lzmesh_u16_l0_want(src, size);
+        if (!lzmesh_u10_l0_layout(size, &lenB, &modes, &bo, &fo))
+            return 0;
+        (void)lenB;
+        (void)modes;
+        return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                                   size, (uint32_t)size, bo,
+                                   (uint32_t)size, 1);
+    }
+    if (!lzmesh_u9_run_layout(size, &lenB, &modes, &bo, &fo))
+        return 0; /* size<10: no run shape (TIER-2 vetoes anyway). */
+    (void)lenB;
+    (void)modes;
+    /* u9 measure-then-gate (R-100 sidestep for runs): D=ds single
+     * block (U9-R3); outpos=fo+10 pre-ff; no size compare (S5.3). */
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u, size,
+                               (uint32_t)size, bo, 1u, 1);
+}
+
+/* u7 v2 wiring: Q1 header emit + Q17 new-sel + S5.3/Q18 keep-decision.
+ * Pure helpers for the merge scheduler; no behavior change (fail-safe
+ * RAW stands until parse + lane/bit packer land; u9 run-COMP live). */
+void lzmesh_u7_comp_header_emit(uint8_t *p, uint32_t ds, uint32_t bo,
+                               uint32_t fo) {
+    if (p == NULL)
+        return;
+    p[0] = 0x01; /* COMP tag (S2.1); header Q1: ds u32LE @1, bo u16LE
+                  * @5, fo u16LE @7; block len = fo+10. Caller gates
+                  * C2/C4/C5/C6 via lzmesh_u4_comp_gates_ok first. */
+    p[1] = (uint8_t)(ds & 0xffu);
+    p[2] = (uint8_t)((ds >> 8) & 0xffu);
+    p[3] = (uint8_t)((ds >> 16) & 0xffu);
+    p[4] = (uint8_t)((ds >> 24) & 0xffu);
+    p[5] = (uint8_t)(bo & 0xffu);
+    p[6] = (uint8_t)((bo >> 8) & 0xffu);
+    p[7] = (uint8_t)(fo & 0xffu);
+    p[8] = (uint8_t)((fo >> 8) & 0xffu);
+}
+
+uint32_t lzmesh_u7_new_sel(unsigned len_short) {
+    /* Q17 (S3.9): new-dist len_short 0..31 -> sel 4..7 (bits 4:3 are
+     * len-hi; no sel field for new). Caller packs via
+     * lzmesh_u4_token(lit, sel, len_short & 7), gates len_short<=31
+     * (Q6: 0..30 direct, 31 escape). */
+    return 4u + ((len_short >> 3) & 3u);
+}
+
+int lzmesh_u7_comp_keep(uint32_t D, uint32_t fo, size_t outpos, size_t n,
+                       uint32_t ds, uint32_t bo, uint32_t litc,
+                       int first_block) {
+    /* S5.3 + Q1 + Q18: TIER-1 D>fo (D==fo->RAW) + TIER-2 pre-ff
+     * outpos<=n + Q1/C6 validity + Q18 first-block litc!=0. Returns 1
+     * iff COMP kept, 0 takes RAW. Scheduler supplies D/fo/outpos from
+     * speculative emit (R-100 sidestepped by measure-then-gate); no
+     * COMP-vs-RAW size compare anywhere. */
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if (!lzmesh_u3_tier1_comp(D, fo))
+        return 0;
+    if (!lzmesh_u3_tier2_keep(outpos, n))
+        return 0;
+    if (first_block && litc == 0u)
+        return 0;
+    return 1;
+}
+
+/* === API glue (owner: u1) === */
+size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
+                     const uint8_t *src, size_t src_size,
+                     void *scratch, int level) {
+    (void)scratch; /* RAW fallback is scratch-free; NULL==explicit identical. */
+
+    /* Pre-S0 dispatch: entry matches FULL-form only (S1.2/S1.3/Q20);
+     * invalid levels fail 0 before zero-handling (Q21). NOTE: header
+     * still documents bare levels (O4 pre-freeze); coordinator must
+     * update lzmesh.h. Bare/wide/negative all fail 0 (no masking). */
+    if (!lzmesh_u1_level_ok(level))
+        return 0;
+    level = lzmesh_u1_strip(level); /* bare below strip point (S5.3) */
+    if (level < 0)
+        return 0;
+
+    /* NULL gates (S1.7/API-SAFETY M1): src NULL legal iff len 0; dst NULL
+     * returns 0 (Apple SIGSEGVs when cap suffices; port stays safe, G5). */
+    if (src == NULL && src_size != 0)
+        return 0;
+    if (dst == NULL)
+        return 0;
+
+    /* Empty input -> single END byte (S1.7/S2.7). */
+    if (src_size == 0) {
+        if (dst_capacity < 1)
+            return 0;
+        dst[0] = (uint8_t)LZMESH_U1_TAG_END;
+        return 1;
+    }
+
+    /* u9/u10/u12/u18/u19/u21/u23/u27/u29 COMP seam: want_comp is nonzero only
+     * for kept run-shape COMP (levels 0/1/5/9, all-equal,
+     * TIER-1+TIER-2+Q1+Q18) or kept u12 SHAPE-P (levels 1/5/9,
+     * p-periodic 2..8 non-run) or kept u18 SHAPE-P-SUF (levels
+     * 1/5/9, p-periodic 9..32 non-run + suffix lanes) or kept u19
+     * SHAPE-R (levels 1/5/9, k-run rep-chain) or kept u21
+     * SHAPE-R12 (levels 1/5/9, short-bearing rep-chain) or kept u23
+     * SHAPE-R12B (levels 1/5/9, G==2-gap rep-chain) or kept u27
+     * SHAPE-R12CD (levels 1/5/9, wide-gap rep-chain) or kept u29
+     * SHAPE-R-TRAIL (levels 1/5/9, trailing-short rep-chain) or kept u30
+     * SHAPE-R-TC1 (levels 1/5/9, short-live + trailing term) or kept u32
+     * SHAPE-R-TC2 (levels 1/5/9, r2-live + trailing term). Emit below;
+     * everything else falls through to u1 RAW (S5.9.a). General
+     * COMP still blocked (scheduler/R-100/R-002/HDRBIT). */
+    if (lzmesh_u4_want_comp(src, src_size, level, scratch)) {
+        size_t w;
+        if (level == 0) {
+            if (lzmesh_u16_l0_nblocks(src_size) >= 2) /* u20: k>=2 (n>=16398) */
+                w = lzmesh_u16_l0_emit(dst, dst_capacity, src_size,
+                                       src[0]);
+            else
+                w = lzmesh_u10_l0_emit(dst, dst_capacity, src_size,
+                                       src[0]);
+        } else if (lzmesh_u9_is_run(src, src_size))
+            w = lzmesh_u9_run_emit(dst, dst_capacity, src_size, src[0]);
+        else if (lzmesh_u12_want(src, src_size, level)
+            || lzmesh_u15_want(src, src_size, level))
+            w = lzmesh_u12_emit(dst, dst_capacity, src, src_size);
+        else if (lzmesh_u18_want(src, src_size, level))
+            w = lzmesh_u18_emit(dst, dst_capacity, src, src_size);
+        else if (lzmesh_u19_want(src, src_size, level))
+            w = lzmesh_u19_emit(dst, dst_capacity, src, src_size);
+        else if (lzmesh_u21_want(src, src_size, level))
+            w = lzmesh_u21_emit(dst, dst_capacity, src, src_size);
+        else if (lzmesh_u23_want(src, src_size, level))
+            w = lzmesh_u23_emit(dst, dst_capacity, src, src_size);
+        else if (lzmesh_u27_want(src, src_size, level))
+            w = lzmesh_u27_emit(dst, dst_capacity, src, src_size);
+        else if (lzmesh_u29_want(src, src_size, level))
+            w = lzmesh_u29_emit(dst, dst_capacity, src, src_size);
+        else if (lzmesh_u30_want(src, src_size, level))
+            w = lzmesh_u30_emit(dst, dst_capacity, src, src_size);
+        else
+            w = lzmesh_u32_emit(dst, dst_capacity, src, src_size);
+        return w; /* 0 iff cap short (S4.5 no-trunc); never partial. */
+    }
+
+    /* Single-RAW-block ceiling: ds must fit u32 LE and ds <= MAX (S6.5 C3). */
+    if (src_size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+
+    /* Framing needs tag + u32 + payload + END = n+6; encode never
+     * truncates (S4.5). n+6 cannot wrap: n <= MAX checked above. */
+    if (dst_capacity < src_size + (size_t)LZMESH_U1_RAW_OVERHEAD)
+        return 0;
+
+    /* u32 LE layout derived from S1.7 enc1 vector (G7). */
+    dst[0] = (uint8_t)LZMESH_U1_TAG_RAW;
+    dst[1] = (uint8_t)(src_size & 0xffu);
+    dst[2] = (uint8_t)((src_size >> 8) & 0xffu);
+    dst[3] = (uint8_t)((src_size >> 16) & 0xffu);
+    dst[4] = (uint8_t)((src_size >> 24) & 0xffu);
+    memmove(dst + 5, src, src_size); /* memmove: alias-safe (G12). */
+    dst[5 + src_size] = (uint8_t)LZMESH_U1_TAG_END;
+    return src_size + (size_t)LZMESH_U1_RAW_OVERHEAD;
+}
+
+size_t lzmesh_encode_scratch_size(int level) {
+    return lzmesh_u1_scratch_for(level);
+}
+
+/* === v2 wiring: COMP header/token/escape/mode helpers (owner: u7) === */
+/* Applies Q1 (header widths), Q6/Q17 (token len fields), Q5 (escape
+ * chain), Q18 (first-block litc), S5.5 (mode order). Q2 verified in
+ * u4 pack/emit (no change). R-100/R-002/scheduler/lane-bit packer
+ * still block COMP bytes; want_comp stays fail-safe. */
+
+/* NOTE: lzmesh_u7_comp_header_emit lives in the seam section above
+ * (sibling u7-racer copy, Q1-identical bytes); kept once to avoid a
+ * duplicate definition. This section holds the rest. */
+
+/* Q1 PROVEN: COMP block length = fo+10. */
+uint32_t lzmesh_u7_comp_block_len(uint32_t fo) {
+    return fo + 10u;
+}
+
+/* Q6 PROVEN rep token: (lit<<6)|(rep<<3)|len_short, rep in {0,1,2}
+ * (never 3; caller gates via lzmesh_u4_rep_emittable), len_short
+ * 0..6 direct, 7 -> escape (payload via len_escape_write below). */
+uint8_t lzmesh_u7_token_rep(unsigned lit, unsigned rep,
+                            unsigned len_short) {
+    /* u9: lit is 2-bit (S3.9/Q17); &3 matches u4_token (was &7,
+     * overflowed into sel for lit>=4). */
+    return (uint8_t)(((lit & 3u) << 6) | ((rep & 7u) << 3)
+        | (len_short & 7u));
+}
+
+/* Q17 PROVEN: new-dist tokens carry 5-bit len_short in token bits
+ * 4:0 (bit5 = new flag; bits 4:3 = len-hi, NOT sel). len_short
+ * 0..30 direct, 31 -> escape (Q6). u4_sel(new)=4 alone drops
+ * len-hi for len_short >= 8; this constructor keeps it. */
+uint8_t lzmesh_u7_token_new(unsigned lit, unsigned len_short) {
+    /* u9: lit &3 (2-bit grammar; was &7, bit8 silently dropped). */
+    return (uint8_t)(((lit & 3u) << 6) | (1u << 5)
+        | (len_short & 0x1fu));
+}
+
+/* Q5/Q6 PROVEN escape payload: rest = value - escape; rest <= 254
+ * -> 1B; rest >= 255 -> marker 0xFF + u32LE(rest). Returns bytes
+ * written (1 or 5); out must hold 5B. S3.13 check: mc 16777213,
+ * escape 7 -> rest 16777206 -> ff f6 ff ff 00. */
+unsigned lzmesh_u7_len_escape_write(uint32_t rest, uint8_t *out) {
+    if (out == NULL)
+        return 0u;
+    if (rest <= 254u) {
+        out[0] = (uint8_t)rest;
+        return 1u;
+    }
+    out[0] = 0xffu;
+    out[1] = (uint8_t)(rest & 0xffu);
+    out[2] = (uint8_t)((rest >> 8) & 0xffu);
+    out[3] = (uint8_t)((rest >> 16) & 0xffu);
+    out[4] = (uint8_t)((rest >> 24) & 0xffu);
+    return 5u;
+}
+
+/* Q18 PROVEN: first COMP block with literal_count == 0 MUST reject
+ * on decode. Encoder MUST NOT emit it. Later blocks: any litc
+ * legal at this gate (replay gates are decoder-side). */
+int lzmesh_u7_first_block_litc_ok(uint32_t litc, int is_first) {
+    if (is_first && litc == 0u)
+        return 0;
+    return 1;
+}
+
+/* S5.5 mode order per stream: 0 -> RAW; all-equal -> REPEAT;
+ * 8n <= n+73 (n <= 10) -> RAW; else HUFFMAN candidate (caller
+ * runs speculative HUF, rolls back iff bits >= 8n via
+ * lzmesh_u4_huff_rollback). Streams in Q2 lane order:
+ * [lit,tok,len,dist]. litc==0 + is_first MUST NOT reach COMP
+ * at all (first_block_litc_ok above, Q18). */
+void lzmesh_u7_block_modes(const uint32_t count[4], const int all_eq[4],
+                           unsigned modes[4]) {
+    unsigned i;
+    if (count == NULL || all_eq == NULL || modes == NULL)
+        return;
+    for (i = 0u; i < 4u; i++)
+        modes[i] = lzmesh_u4_mode_trivial(count[i], all_eq[i]);
+}
+
+/* === run-shape no-H COMP (owner: u9) === */
+/* Single-token rep0 run COMP for all-equal inputs (levels 1/5/9).
+ * Shape: lit[B]/c1/REPEAT, tok[0x07]/c1/REPEAT, len escape
+ * c1-REPEAT (n<=264) or c5-RAW (n>=265), dist/c0/RAW; bo==fo
+ * (no-H lane region empty, S3.3/S3.13); footer + END. Gates via
+ * lzmesh_u7_comp_keep (S5.3, no size compare). S5.9.a non-parity
+ * single parse; byte-identity NOT claimed (U9-R1 order / U9-R2 LE /
+ * U9-R3 D-def need oracle cells). PERF: one early-exit O(n) scan +
+ * O(1) emit; scratch-free; alias-safe (scan completes before any
+ * dst write). */
+int lzmesh_u9_is_run(const uint8_t *src, size_t size) {
+    size_t i;
+    uint8_t v;
+    if (src == NULL || size == 0u)
+        return 0;
+    v = src[0];
+    for (i = 1u; i < size; i++)
+        if (src[i] != v)
+            return 0;
+    return 1;
+}
+
+int lzmesh_u9_run_layout(size_t size, uint32_t *lenB, uint32_t *modes,
+                         uint32_t *bo, uint32_t *fo) {
+    uint32_t rest, lb, m;
+    int len_eq;
+    if (size < 10u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (lenB == NULL || modes == NULL || bo == NULL || fo == NULL)
+        return 0;
+    rest = (uint32_t)size - 10u; /* ml=size-1, mc=size-3, esc 7 */
+    lb = rest <= 254u ? 1u : 5u;
+    if (lb == 1u) {
+        len_eq = 1; /* single value trivially all-equal */
+    } else {
+        uint8_t b0 = 0xffu;
+        uint8_t b1 = (uint8_t)(rest & 0xffu);
+        uint8_t b2 = (uint8_t)((rest >> 8) & 0xffu);
+        uint8_t b3 = (uint8_t)((rest >> 16) & 0xffu);
+        uint8_t b4 = (uint8_t)((rest >> 24) & 0xffu);
+        len_eq = (b0 == b1 && b1 == b2 && b2 == b3 && b3 == b4);
+    }
+    m = lzmesh_u4_mode_trivial(lb, len_eq);
+    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_REPEAT, m,
+                                  LZMESH_U4_MODE_REPEAT,
+                                  LZMESH_U4_MODE_RAW);
+    *bo = 9u + 1u + 1u + lb; /* hdr + lit1B + tok1B + len + dist0B */
+    *fo = *bo;
+    *lenB = lb;
+    return 1;
+}
+
+size_t lzmesh_u9_run_emit(uint8_t *dst, size_t dst_capacity, size_t size,
+                          uint8_t value) {
+    uint32_t lenB, modes, bo, fo, ds;
+    uint8_t tok, lenb[5];
+    size_t need, s;
+    if (dst == NULL)
+        return 0;
+    if (!lzmesh_u9_run_layout(size, &lenB, &modes, &bo, &fo))
+        return 0;
+    need = (size_t)fo + 10u + 1u; /* block + END */
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0; /* belt-and-braces; comp_keep already gated */
+    if (9u + 2u + lenB != bo)
+        return 0; /* layout invariant; emit nothing */
+    tok = lzmesh_u4_token(0u, 0u, 7u); /* lit0/rep0/esc = 0x07 (Q6+Q18; U7-LIT0: lit field 0 for litc==1, first byte pre-token per MERGE-M7) */
+    if (lzmesh_u7_len_escape_write((uint32_t)size - 10u, lenb) != lenB)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    /* Payload in [9,bo): fetch order lit,tok,len (U9-R1 flip site:
+     * reorder these stores if the oracle cell rejects). */
+    s = 9u;
+    dst[s++] = value; /* LIT (REPEAT 1B = first byte, Q18) */
+    dst[s++] = tok; /* TOK (REPEAT 1B) */
+    if (lenB == 1u) {
+        dst[s++] = lenb[0]; /* LEN (REPEAT 1B) */
+    } else {
+        dst[s++] = lenb[0]; /* LEN (RAW 5B) */
+        dst[s++] = lenb[1];
+        dst[s++] = lenb[2];
+        dst[s++] = lenb[3];
+        dst[s++] = lenb[4];
+    }
+    /* DIST c0: 0 bytes. */
+    lzmesh_u4_footer_emit(dst + fo, modes, 1u, lenB, 1u, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === L0 litonly run-shape no-H COMP (owner: u10) === */
+/* Single-token L0 COMP for all-equal inputs at level 0 (S5.7c L0
+ * row: no match finding, tc1 dc0 litc==ds; S3.13 E00-'A'22 pin).
+ * Shape: lit[B]/cn/REPEAT, tok[0xC0]/c1/REPEAT, len escape
+ * c1-REPEAT (n<=258) or c5-RAW (n>=259), dist/c0/RAW; bo==fo
+ * (no-H lane region empty, S3.3/S3.13); footer + END. Token 0xC0
+ * = lit3-esc/rep0/ml2 (Q6/Q16/Q17); lit_run=n-1 via extra=n-4
+ * (Q5; C18-forced), rep0 ml2 overhangs exactly 2 -> truncate to
+ * ds (Q14/S4.4). Gates via lzmesh_u7_comp_keep (S5.3, no size
+ * compare; litc=n passes Q18). n<=65535 u16-count ceiling
+ * (U10-CNT); shares U9-R1/R2/R3 assumptions. S5.9.a non-parity
+ * single parse. PERF: O(1) past u9 is_run scan; scratch-free. */
+int lzmesh_u10_l0_layout(size_t size, uint32_t *lenB, uint32_t *modes,
+                         uint32_t *bo, uint32_t *fo) {
+    uint32_t rest, lb, m;
+    int len_eq;
+    if (size < 10u || size > 65535u)
+        return 0; /* TIER-2 vetoes <22 anyway; u16 litc (U10-CNT) */
+    if (lenB == NULL || modes == NULL || bo == NULL || fo == NULL)
+        return 0;
+    rest = (uint32_t)size - 4u; /* lit_run=size-1, esc 3 (Q5) */
+    lb = rest <= 254u ? 1u : 5u;
+    if (lb == 1u) {
+        len_eq = 1; /* single value trivially all-equal */
+    } else {
+        uint8_t b0 = 0xffu;
+        uint8_t b1 = (uint8_t)(rest & 0xffu);
+        uint8_t b2 = (uint8_t)((rest >> 8) & 0xffu);
+        uint8_t b3 = (uint8_t)((rest >> 16) & 0xffu);
+        uint8_t b4 = (uint8_t)((rest >> 24) & 0xffu);
+        len_eq = (b0 == b1 && b1 == b2 && b2 == b3 && b3 == b4);
+    }
+    m = lzmesh_u4_mode_trivial(lb, len_eq);
+    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_REPEAT, m,
+                                  LZMESH_U4_MODE_REPEAT,
+                                  LZMESH_U4_MODE_RAW);
+    *bo = 9u + 1u + 1u + lb; /* hdr + lit1B + tok1B + len + dist0B */
+    *fo = *bo;
+    *lenB = lb;
+    return 1;
+}
+
+size_t lzmesh_u10_l0_emit(uint8_t *dst, size_t dst_capacity, size_t size,
+                          uint8_t value) {
+    uint32_t lenB, modes, bo, fo, ds;
+    uint8_t tok, lenb[5];
+    size_t need, s;
+    if (dst == NULL)
+        return 0;
+    if (!lzmesh_u10_l0_layout(size, &lenB, &modes, &bo, &fo))
+        return 0;
+    need = (size_t)fo + 10u + 1u; /* block + END */
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0; /* belt-and-braces; comp_keep already gated */
+    if (9u + 2u + lenB != bo)
+        return 0; /* layout invariant; emit nothing */
+    tok = lzmesh_u4_token(3u, 0u, 0u); /* lit3-esc/rep0/ml2 = 0xC0 (S3.13) */
+    if (lzmesh_u7_len_escape_write((uint32_t)size - 4u, lenb) != lenB)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    /* Payload in [9,bo): fetch order lit,tok,len (U9-R1 CONFIRMED). */
+    s = 9u;
+    dst[s++] = value; /* LIT (REPEAT 1B = first byte, Q18) */
+    dst[s++] = tok; /* TOK (REPEAT 1B) */
+    if (lenB == 1u) {
+        dst[s++] = lenb[0]; /* LEN (REPEAT 1B) */
+    } else {
+        dst[s++] = lenb[0]; /* LEN (RAW 5B) */
+        dst[s++] = lenb[1];
+        dst[s++] = lenb[2];
+        dst[s++] = lenb[3];
+        dst[s++] = lenb[4];
+    }
+    /* DIST c0: 0 bytes. */
+    lzmesh_u4_footer_emit(dst + fo, modes, 1u, lenB, (uint32_t)size, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === periodic single-new-dist no-H COMP, levels 1/5/9 (owner: u12) === */
+/* SHAPE-P: p-periodic non-run input (smallest p in 2..8) emits one
+ * new-dist token: lit = first p bytes (c-p RAW), tok =
+ * token_new(V1=p-1, mc=n-p-2) c1 REPEAT, len = lit-extra? +
+ * len-extra? (c-lc RAW/REPEAT), dist = [p-1] sb0 (d=p) c1 REPEAT;
+ * bo==fo (no suffix bits, d<=8), footer (1,lc,p,1) + END. S3.10
+ * N35 `7f`+`00` (mc31 ml33) pins this class (period-2 n=35).
+ * First token consumes V+1=p lits (M10/M11-forced); total n exact.
+ * Parse: single take at p (backext none; +1hash cost always stays;
+ * +1/+2rep0 gated dead; floors via u3_take_floor_ok); finder
+ * determinism via exact per-table slot check (Q26/Q31, dual-hb).
+ * Gates via comp_keep (S5.3, no size compare). S5.9.a single parse;
+ * byte-identity NOT claimed (U12-P0/U12-L1VIS/U12-HB/R-002/L9-low-
+ * alpha gaps). PERF: early-exit scans + O(1) emit; scratch-free. */
+#define LZMESH_U12_PMIN 2u
+#define LZMESH_U12_PMAX 8u /* d=p<=8 -> sb0, no suffix (S3.11) */
+#define LZMESH_U12_C1 0x995D97CB4C1DB100ULL /* CONST-TABLE #1 (u2-dup) */
+#define LZMESH_U12_C2 0x97CB4C1DB1000000ULL /* CONST-TABLE #2 (u2-dup) */
+#define LZMESH_U12_C3 0x3779B100U /* CONST-TABLE #3 (u2-dup) */
+
+/* Smallest p in 2..8 with s[i]==s[i-p] for all i>=p; 0 if none.
+ * Runs never reach here (want_comp is_run arm first). */
+int lzmesh_u12_period(const uint8_t *src, size_t size) {
+    unsigned p;
+    size_t i;
+    if (src == NULL)
+        return 0;
+    for (p = LZMESH_U12_PMIN; p <= LZMESH_U12_PMAX; p++) {
+        if (size < (size_t)p + 2u)
+            continue; /* FORMAT min ml>=2 (S3.9.b) */
+        for (i = (size_t)p; i < size; i++)
+            if (src[i] != src[i - (size_t)p])
+                break;
+        if (i == size)
+            return (int)p;
+    }
+    return 0;
+}
+
+/* 2B rep-d1 head live at q (S5.8 slot0)? Unloadable/pos0 -> 0. */
+int lzmesh_u12_rep2_live(const uint8_t *s, size_t n, size_t q) {
+    if (s == NULL || q == 0u || q + 2u > n)
+        return 0;
+    return s[q] == s[q - 1u] && s[q + 1u] == s[q];
+}
+
+static uint64_t lzmesh_u12_load(const uint8_t *p, unsigned n) {
+    uint64_t w = 0u;
+    unsigned i;
+    for (i = 0u; i < n; i++)
+        w |= (uint64_t)p[i] << (8u * i); /* LE (S5.7/Q25) */
+    return w;
+}
+
+static uint32_t lzmesh_u12_h1(uint64_t w, unsigned hb) {
+    return (uint32_t)((w * LZMESH_U12_C1) >> (64u - hb));
+}
+
+static uint32_t lzmesh_u12_h2(uint64_t w, unsigned hb) {
+    return (uint32_t)((w * LZMESH_U12_C2) >> (64u - hb));
+}
+
+static uint32_t lzmesh_u12_h3(uint32_t w) {
+    return (w * LZMESH_U12_C3) >> 20u;
+}
+
+/* Exact finder-slot agreement at take pos p (S5.7/S5.8, Q26/Q31).
+ * Inserts at 0..p-1 (dense, pos0 visited U12-P0); query at p must
+ * read q=0 (d=p) on every live hash. Any insert (i,H) with i>=1
+ * aliasing a live query slot -> outcome differs -> reject (RAW).
+ * Big table (h1/h2) and small table (h3) scoped separately.
+ * Checked under hb(n) AND hb(n-p) (S5.7d size-input OPEN U12-HB).
+ * L1 (h1-only) needs h1 live: n>=p+7; L5/L9 h3 live via floor. */
+int lzmesh_u12_slots_clean(const uint8_t *s, size_t n, size_t p,
+                           int level) {
+    static const unsigned bigL[2] = { 7u, 5u };
+    unsigned hbv[2];
+    int hbi, q, h;
+    size_t i;
+    if (s == NULL || p < 2u || p > 8u || n < p + 2u)
+        return 0;
+    if (level == 1 && p + 7u > n)
+        return 0; /* G6: L1 h1 must be loadable at p */
+    hbv[0] = lzmesh_u2_hash_bits(n, level);
+    hbv[1] = lzmesh_u2_hash_bits(n - p, level);
+    for (hbi = 0; hbi < 2; hbi++) {
+        unsigned hb = hbv[hbi];
+        if (hb == 0u || hb > 21u)
+            return 0;
+        for (q = 0; q < 2; q++) { /* big-table queries h1,h2 */
+            unsigned Lq = bigL[q];
+            uint64_t hqp;
+            uint32_t S;
+            if (level == 1 && q > 0)
+                break; /* L1 h1-only */
+            if (p + Lq > n)
+                continue; /* dead query */
+            hqp = lzmesh_u12_load(s + p, Lq);
+            S = (q == 0) ? lzmesh_u12_h1(hqp, hb)
+                : lzmesh_u12_h2(hqp, hb);
+            for (i = 0u; i < p; i++) {
+                for (h = 0; h < 2; h++) { /* big-table inserts */
+                    unsigned Lh = bigL[h];
+                    uint32_t T;
+                    if (level == 1 && h > 0)
+                        break;
+                    if (i + Lh > n)
+                        continue;
+                    T = (h == 0)
+                        ? lzmesh_u12_h1(lzmesh_u12_load(s + i, Lh), hb)
+                        : lzmesh_u12_h2(lzmesh_u12_load(s + i, Lh), hb);
+                    if (T == S && i != 0u)
+                        return 0;
+                }
+            }
+        }
+        if (level != 1) { /* small-table query h3 */
+            uint32_t S, T;
+            if (p + 3u > n)
+                return 0; /* h3 must be live */
+            S = lzmesh_u12_h3((uint32_t)lzmesh_u12_load(s + p, 3u));
+            for (i = 0u; i < p; i++) {
+                if (i + 3u > n)
+                    continue;
+                T = lzmesh_u12_h3((uint32_t)lzmesh_u12_load(s + i, 3u));
+                if (T == S && i != 0u)
+                    return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+int lzmesh_u12_layout(size_t size, unsigned p, uint32_t *lenB,
+                      uint32_t *lenC, uint32_t *modes, uint32_t *bo,
+                      uint32_t *fo) {
+    uint32_t mc, lc, mlen, lenb;
+    uint8_t lb[6];
+    unsigned li = 0u, i;
+    int all_eq = 1;
+    if (p < LZMESH_U12_PMIN || p > LZMESH_U12_PMAX
+        || size < (size_t)p + 2u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (lenB == NULL || lenC == NULL || modes == NULL || bo == NULL
+        || fo == NULL)
+        return 0;
+    if (p - 1u > 2u) /* V1=p-1>2 -> lit esc3, extra p-4 1B */
+        lb[li++] = (uint8_t)(p - 4u);
+    mc = (uint32_t)size - (uint32_t)p - 2u;
+    if (mc > 30u) { /* new-len esc31 (Q6); rest<=254->1B else 5B */
+        uint8_t eb[5];
+        unsigned eb_n = lzmesh_u7_len_escape_write(mc - 31u, eb);
+        for (i = 0u; i < eb_n; i++)
+            lb[li++] = eb[i];
+    }
+    lc = li;
+    for (i = 1u; i < li; i++)
+        if (lb[i] != lb[0])
+            all_eq = 0;
+    mlen = lzmesh_u4_mode_trivial(lc, all_eq);
+    if (mlen == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* lc<=6: unreachable; no-H only */
+    lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
+    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_REPEAT, mlen,
+                                  LZMESH_U4_MODE_RAW,
+                                  LZMESH_U4_MODE_REPEAT);
+    *bo = 9u + (uint32_t)p + 1u + lenb + 1u; /* hdr+lit+tok+len+dist */
+    *fo = *bo;
+    *lenB = lenb;
+    *lenC = lc;
+    return 1;
+}
+
+int lzmesh_u12_want(const uint8_t *src, size_t size, int level) {
+    int p;
+    size_t pp;
+    uint32_t ml, lenB, lenC, modes, bo, fo;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded: no finding (S5.7c) */
+    p = lzmesh_u12_period(src, size);
+    if (p < 2 || p > 8)
+        return 0;
+    pp = (size_t)p;
+    ml = (uint32_t)size - (uint32_t)p;
+    if (!lzmesh_u3_take_floor_ok(level, 0, ml))
+        return 0; /* L1 fresh6 nominal (Q34), L5/L9 fresh3 */
+    if (lzmesh_u12_rep2_live(src, size, pp)
+        || lzmesh_u12_rep2_live(src, size, pp + 1u)
+        || lzmesh_u12_rep2_live(src, size, pp + 2u))
+        return 0; /* G4: +1/+2 rep0 + candidacy (S5.8) */
+    if (!lzmesh_u12_slots_clean(src, size, pp, level))
+        return 0; /* finder agreement (Q26/Q31/U12-HB) */
+    if (!lzmesh_u12_layout(size, (unsigned)p, &lenB, &lenC, &modes,
+                           &bo, &fo))
+        return 0;
+    (void)lenB;
+    (void)lenC;
+    (void)modes;
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, (uint32_t)p,
+                               1);
+}
+
+size_t lzmesh_u12_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    int p;
+    uint32_t lenB, lenC, modes, bo, fo, ds, mc;
+    uint8_t tok, lb[6];
+    size_t need, s;
+    unsigned li = 0u, i;
+    if (dst == NULL || src == NULL)
+        return 0;
+    p = lzmesh_u12_period(src, size);
+    if (p < 2 || p > 8)
+        return 0;
+    if (!lzmesh_u12_layout(size, (unsigned)p, &lenB, &lenC, &modes,
+                           &bo, &fo))
+        return 0;
+    need = (size_t)fo + 10u + 1u; /* block + END */
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if (9u + (uint32_t)p + 1u + lenB + 1u != bo)
+        return 0;
+    mc = ds - (uint32_t)p - 2u;
+    tok = lzmesh_u7_token_new(
+        ((unsigned)p - 1u > 2u) ? 3u : (unsigned)p - 1u,
+        (mc > 30u) ? 31u : mc);
+    if ((unsigned)p - 1u > 2u)
+        lb[li++] = (uint8_t)((unsigned)p - 4u);
+    if (mc > 30u) {
+        uint8_t eb[5];
+        unsigned eb_n = lzmesh_u7_len_escape_write(mc - 31u, eb);
+        for (i = 0u; i < eb_n; i++)
+            lb[li++] = eb[i];
+    }
+    if (li != lenC)
+        return 0;
+    if (lenC == 0u && lenB != 0u)
+        return 0;
+    if (lenC > 0u && lenB != 1u && lenB != li)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    for (i = 0u; i < (unsigned)p; i++)
+        dst[s++] = src[i]; /* LIT (RAW pB) */
+    dst[s++] = tok; /* TOK (REPEAT 1B) */
+    if (lenC > 0u) {
+        if (lenB == 1u) {
+            dst[s++] = lb[0]; /* LEN (REPEAT 1B) */
+        } else {
+            for (i = 0u; i < li; i++)
+                dst[s++] = lb[i]; /* LEN (RAW lcB) */
+        }
+    }
+    dst[s++] = (uint8_t)((unsigned)p - 1u); /* DIST sym sb0 (d=p) */
+    if (s != bo)
+        return 0; /* layout invariant; emit nothing */
+    lzmesh_u4_footer_emit(dst + fo, modes, 1u, lenC, (uint32_t)p, 1u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === L0 multi-block run COMP, E00 budget-cap split (owner: u16/u20) === */
+/* M12 closer (u16): L0 runs n in (62880,65535] emit multi-block
+ * COMP + single END. u20 (R4-E2a): even-split REPLACED by S5.4
+ * budget schedule (P-E2): ds0=16385 (B0+1, first byte free;
+ * R4 o53 pin), ds1=32768 (B1, U20-B1 PROBABLE = px1 min),
+ * ds2+=62448 cap (unreachable n<=65535); TEST2 absorb
+ * (next<9 -> extend to E; S5.4/S2.9 tails<=8 absorb, >=9 split).
+ * u22 (COMP-R7): U20-TAIL13 absorb FALSIFIED - oracle splits
+ * tails 9..12 with a RAW tiny-tail block (tail COMP impossible:
+ * L0 shape fo12 needs fo<ds strict). n<=16393 single
+ * (u10, frozen); slivers r1/r2 in 9..12 multi + RAW tail;
+ * n>=16398 multi (<=3 blocks). First block u10-identical
+ * (litc=ds0 REPEAT, tok 0xC0, extra=ds0-4, footer
+ * 1/lenB/ds0/0). Later blocks no-pre-emit shape (u17 fix for
+ * M18 legs 1+2 C18 underuse): litc=ds_i REPEAT, tok 0xC0,
+ * extra=ds_i-3, footer 1/lenB_i/ds_i/0. S4.1/Q18 + S3.10
+ * first?1:0 read stream-first-only (Entry singular;
+ * first-block-only lit0 gate): first 1+lit_run+2 trunc2,
+ * later 0+lit_run+2 trunc2; Q14 C18 consumed==litc.
+ * Per-block TIER-1 D=ds_i>fo (U16-R3); TIER-2 total
+ * pre-ff outpos<=n; S2.8 walk sum==n; S4.2 per-block<=32780.
+ * RAW tiny-tail (u22): no TIER-1 (COMP-only gate), bytes in TIER-2.
+ * n>65535 stays RAW (U10-CNT). S5.9.a single parse. PERF: O(n)
+ * is_run scan (once, in want) + O(k) layout/emit; scratch-free. */
+#define LZMESH_U20_B0DS 16385u /* block0 ds = B0+1 (S5.4; R4 o53 pin) */
+#define LZMESH_U20_B1DS 32768u /* block1 ds = B1 (S5.4 px1 min; U20-B1) */
+#define LZMESH_U22_SPLITMIN 9u /* TEST2 floor: tail>=9 splits (S5.4/S2.9) */
+#define LZMESH_U22_RAWMAX 12u /* tail ds<=12 -> RAW tiny-tail (COMP-R7) */
+
+/* Budget-cap split schedule (u20/u22). Returns block count 0/1/2/3 and
+ * fills ds[0..k). S5.4 stops (consumed): 16385, 49153, ...;
+ * TEST2 absorb iff next-block bytes < 9 (u22: TAIL13 absorb
+ * removed per COMP-R7 - tails 9..12 split + RAW tail).
+ * n<=65535 -> <=3 blocks. */
+static int lzmesh_u20_sched(size_t size, size_t ds[3]) {
+    size_t r1, r2;
+    if (ds == NULL)
+        return 0;
+    if (size < 10u || size > 65535u)
+        return 0;
+    if (size <= 16393u) { /* TEST2: tail<9 absorbs -> single */
+        ds[0] = size;
+        return 1;
+    }
+    r1 = size - (size_t)LZMESH_U20_B0DS;
+    if (r1 < (size_t)LZMESH_U22_SPLITMIN) { /* TEST2: tail<=8 -> single */
+        ds[0] = size;
+        return 1;
+    }
+    if (r1 <= (size_t)LZMESH_U20_B1DS) { /* fits block1 -> 2 blocks */
+        ds[0] = (size_t)LZMESH_U20_B0DS;
+        ds[1] = r1;
+        return 2;
+    }
+    r2 = r1 - (size_t)LZMESH_U20_B1DS; /* == size-49153 */
+    if (r2 < (size_t)LZMESH_U22_SPLITMIN) { /* TEST2: absorb at S1 -> 2 */
+        ds[0] = (size_t)LZMESH_U20_B0DS;
+        ds[1] = r1;
+        return 2;
+    }
+    ds[0] = (size_t)LZMESH_U20_B0DS; /* 3 blocks; r2<=16382<cap */
+    ds[1] = (size_t)LZMESH_U20_B1DS;
+    ds[2] = r2;
+    return 3;
+}
+
+/* RAW tiny-tail predicate (u22): last scheduled block is RAW iff
+ * multi-block with last ds<=12 (post-TEST2 tails are >=9, so
+ * exactly 9..12; L0-COMP needs fo12<ds strict). */
+static int lzmesh_u22_tail_raw(size_t size) {
+    size_t ds[3];
+    int k = lzmesh_u20_sched(size, ds);
+    if (k < 2)
+        return 0;
+    return ds[(unsigned)k - 1u] <= (size_t)LZMESH_U22_RAWMAX;
+}
+
+int lzmesh_u16_l0_nblocks(size_t size) {
+    size_t ds[3];
+    return lzmesh_u20_sched(size, ds);
+}
+
+size_t lzmesh_u16_l0_blocksize(size_t size, unsigned k, unsigned i) {
+    size_t ds[3];
+    int kk = lzmesh_u20_sched(size, ds);
+    if (kk < 1 || k != (unsigned)kk || i >= k)
+        return 0u;
+    return ds[i];
+}
+
+/* Later-block L0 layout (u17): mirrors u10_l0_layout but rest = bs-3
+ * (no pre-emit: 0 + lit_run + ml2 trunc2 == ds; lit_run = extra+3).
+ * First block keeps u10 rest = bs-4 (1 + lit_run + ml2 trunc2).
+ * Guards + mode order identical to u10 (S5.5 trivial, S2.6). */
+int lzmesh_u16_l0_later_layout(size_t size, uint32_t *lenB,
+                               uint32_t *modes, uint32_t *bo,
+                               uint32_t *fo) {
+    uint32_t rest, lb, m;
+    int len_eq;
+    if (size < 10u || size > 65535u)
+        return 0;
+    if (lenB == NULL || modes == NULL || bo == NULL || fo == NULL)
+        return 0;
+    rest = (uint32_t)size - 3u; /* later: no +1 (S4.1/Q18/S3.10) */
+    lb = rest <= 254u ? 1u : 5u;
+    if (lb == 1u) {
+        len_eq = 1;
+    } else {
+        uint8_t b0 = 0xffu;
+        uint8_t b1 = (uint8_t)(rest & 0xffu);
+        uint8_t b2 = (uint8_t)((rest >> 8) & 0xffu);
+        uint8_t b3 = (uint8_t)((rest >> 16) & 0xffu);
+        uint8_t b4 = (uint8_t)((rest >> 24) & 0xffu);
+        len_eq = (b0 == b1 && b1 == b2 && b2 == b3 && b3 == b4);
+    }
+    m = lzmesh_u4_mode_trivial(lb, len_eq);
+    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_REPEAT, m,
+                                  LZMESH_U4_MODE_REPEAT,
+                                  LZMESH_U4_MODE_RAW);
+    *bo = 9u + 1u + 1u + lb;
+    *fo = *bo;
+    *lenB = lb;
+    return 1;
+}
+
+int lzmesh_u16_l0_want(const uint8_t *src, size_t size) {
+    int k;
+    unsigned i;
+    size_t outpos = 0u;
+    if (src == NULL || !lzmesh_u9_is_run(src, size))
+        return 0;
+    k = lzmesh_u16_l0_nblocks(size);
+    if (k < 2)
+        return 0; /* single-block owned by frozen u10 path */
+    for (i = 0u; i < (unsigned)k; i++) {
+        size_t bs = lzmesh_u16_l0_blocksize(size, (unsigned)k, i);
+        if (i == (unsigned)k - 1u && lzmesh_u22_tail_raw(size)) {
+            if (bs == 0u || bs > (size_t)LZMESH_U1_DS_MAX)
+                return 0;
+            outpos += bs + 5u; /* RAW tiny-tail: tag + u32 + payload */
+            continue;
+        }
+        uint32_t lenB, modes, bo, fo;
+        int ok = (i == 0u)
+            ? lzmesh_u10_l0_layout(bs, &lenB, &modes, &bo, &fo)
+            : lzmesh_u16_l0_later_layout(bs, &lenB, &modes, &bo, &fo);
+        if (!ok)
+            return 0;
+        (void)lenB;
+        (void)modes;
+        if (!lzmesh_u4_comp_gates_ok((uint32_t)bs, bo, fo))
+            return 0;
+        if (!lzmesh_u3_tier1_comp((uint32_t)bs, fo))
+            return 0;
+        outpos += (size_t)fo + 10u;
+    }
+    if (!lzmesh_u3_tier2_keep(outpos, size))
+        return 0;
+    return 1; /* Q18: first litc=bs0!=0 */
+}
+
+size_t lzmesh_u16_l0_emit(uint8_t *dst, size_t dst_capacity, size_t size,
+                          uint8_t value) {
+    int k;
+    unsigned i;
+    size_t s = 0u, need = 1u; /* +END */
+    uint8_t tok, lenb[5];
+    if (dst == NULL)
+        return 0;
+    k = lzmesh_u16_l0_nblocks(size);
+    if (k < 2)
+        return 0;
+    for (i = 0u; i < (unsigned)k; i++) { /* validate-all pass */
+        size_t bs = lzmesh_u16_l0_blocksize(size, (unsigned)k, i);
+        if (i == (unsigned)k - 1u && lzmesh_u22_tail_raw(size)) {
+            if (bs == 0u || bs > (size_t)LZMESH_U1_DS_MAX)
+                return 0;
+            need += bs + 5u; /* RAW tiny-tail: tag + u32 + payload */
+            continue;
+        }
+        uint32_t lenB, modes, bo, fo, rest;
+        int ok = (i == 0u)
+            ? lzmesh_u10_l0_layout(bs, &lenB, &modes, &bo, &fo)
+            : lzmesh_u16_l0_later_layout(bs, &lenB, &modes, &bo, &fo);
+        if (!ok)
+            return 0;
+        if (!lzmesh_u4_comp_gates_ok((uint32_t)bs, bo, fo))
+            return 0;
+        if (9u + 2u + lenB != bo)
+            return 0;
+        rest = (uint32_t)bs - (i == 0u ? 4u : 3u);
+        if (lzmesh_u7_len_escape_write(rest, lenb) != lenB)
+            return 0;
+        need += (size_t)fo + 10u;
+    }
+    if (dst_capacity < need)
+        return 0;
+    tok = lzmesh_u4_token(3u, 0u, 0u); /* 0xC0 */
+    for (i = 0u; i < (unsigned)k; i++) { /* write pass */
+        size_t bs = lzmesh_u16_l0_blocksize(size, (unsigned)k, i);
+        if (i == (unsigned)k - 1u && lzmesh_u22_tail_raw(size)) {
+            uint32_t rds; /* RAW tiny-tail: tag00 + u32LE + payload */
+            size_t j;
+            if (bs == 0u || bs > (size_t)LZMESH_U1_DS_MAX)
+                return 0;
+            rds = (uint32_t)bs;
+            dst[s++] = (uint8_t)LZMESH_U1_TAG_RAW;
+            dst[s++] = (uint8_t)(rds & 0xffu);
+            dst[s++] = (uint8_t)((rds >> 8) & 0xffu);
+            dst[s++] = (uint8_t)((rds >> 16) & 0xffu);
+            dst[s++] = (uint8_t)((rds >> 24) & 0xffu);
+            for (j = 0u; j < bs; j++)
+                dst[s++] = value;
+            continue;
+        }
+        uint32_t lenB, modes, bo, fo, ds;
+        size_t t;
+        int ok = (i == 0u)
+            ? lzmesh_u10_l0_layout(bs, &lenB, &modes, &bo, &fo)
+            : lzmesh_u16_l0_later_layout(bs, &lenB, &modes, &bo, &fo);
+        if (!ok)
+            return 0;
+        ds = (uint32_t)bs;
+        if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+            return 0;
+        if (9u + 2u + lenB != bo)
+            return 0;
+        if (lzmesh_u7_len_escape_write(ds - (i == 0u ? 4u : 3u), lenb)
+            != lenB)
+            return 0;
+        lzmesh_u7_comp_header_emit(dst + s, ds, bo, fo);
+        t = s + 9u;
+        dst[t++] = value; /* LIT (REPEAT 1B) */
+        dst[t++] = tok; /* TOK (REPEAT 1B) */
+        if (lenB == 1u) {
+            dst[t++] = lenb[0];
+        } else {
+            dst[t++] = lenb[0];
+            dst[t++] = lenb[1];
+            dst[t++] = lenb[2];
+            dst[t++] = lenb[3];
+            dst[t++] = lenb[4];
+        }
+        if (t != s + bo)
+            return 0;
+        lzmesh_u4_footer_emit(dst + s + fo, modes, 1u, lenB, ds, 0u);
+        s += (size_t)fo + 10u;
+    }
+    dst[s++] = (uint8_t)LZMESH_U1_TAG_END;
+    return s == need ? need : 0;
+}
+
+/* === G4-relaxed periodic single-new-dist no-H COMP, levels 1/5/9 (owner: u15) === */
+/* SHAPE-P-LONG: SAME bytes as u12 SHAPE-P (p-periodic 2..8 non-run
+ * single-token new-dist no-H COMP, bo==fo, footer 1/lc/p/1 + END;
+ * emit reuses u12_emit). Gate diff: SKIP u12 G4 (rep2-live at
+ * p/p+1/p+2) iff long-take (ml>38, R-026 observed via
+ * u3_long_take). S5.8 lazy order backext->long->cost->+1rep0->
+ * +1hash->+2rep0: long takes immediately, +1 ignored, so +1/+2
+ * rep0 candidacy cannot divert a long period match. u12 G4
+ * over-conservative for long. u15 fires ONLY where u12_want==0
+ * (want_comp checks u12 first) AND long AND period/floors/slots/
+ * layout/comp_keep. Short-G4 stays RAW. Targets G4-class
+ * periodics (AABA100). seq/text (Huffman) + L0-periodic + P9/10
+ * (suffix lanes) stay RAW. S5.9.a posture; byte-identity NOT
+ * claimed (inherit u12 gaps U12-P0/U12-L1VIS/U12-HB/R-002/
+ * L9-low-alpha + U15-G4LONG order Q36 + L1 floor Q34). PERF: O(n)
+ * period scan (once, after u12 fail) + O(1) gates; scratch-free. */
+int lzmesh_u15_want(const uint8_t *src, size_t size, int level) {
+    int p;
+    size_t pp;
+    uint32_t ml, lenB, lenC, modes, bo, fo;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0;
+    p = lzmesh_u12_period(src, size);
+    if (p < 2 || p > 8)
+        return 0;
+    pp = (size_t)p;
+    ml = (uint32_t)size - (uint32_t)p;
+    if (!lzmesh_u3_take_floor_ok(level, 0, ml))
+        return 0;
+    if (!lzmesh_u3_long_take(ml))
+        return 0; /* short: u12 owns G4-clean; G4-shorts stay RAW. */
+    /* SKIP G4: long-take short-circuits +1/+2 (S5.8, R-026). */
+    if (!lzmesh_u12_slots_clean(src, size, pp, level))
+        return 0;
+    if (!lzmesh_u12_layout(size, (unsigned)p, &lenB, &lenC, &modes,
+                           &bo, &fo))
+        return 0;
+    (void)lenB;
+    (void)lenC;
+    (void)modes;
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, (uint32_t)p,
+                               1);
+}
+
+/* === periodic single-new-dist + suffix lanes no-H COMP, levels 1/5/9 (owner: u18) === */
+/* SHAPE-P-SUF: p-periodic non-run input (smallest p in 9..32) emits one
+ * new-dist token + suffix via lanes: lit = first p bytes (c-p RAW,
+ * forced S5.9.a), tok = token_new(V1=p-1 esc3, mc=n-p-2 [esc31 iff
+ * >30]) c1 REPEAT, len = lit-extra (p-4, 1B) + len-extra? (c-lc, lc
+ * 1/2/6) REPEAT iff all-equal else RAW, dist = [(sb<<3)|low] c1
+ * REPEAT (Q32/S3.11 via u4_dist_split); lane0 = 1B (suf sb-bits
+ * LSB-first + PAD1 + B-TAB hi), lanes1-7 empty; index 4B ib=1
+ * (01 00 00 08); fo=bo+5; footer (1,lc,p,1) + END. S3.3/S3.6/S6.1
+ * (suffix via lanes iff d>=9), S5.6 pads, S2.5/Q2 + C8-C12, S2.6.
+ * Gates mirror u12+u15 (floors; G4 iff short, skip iff long R-026;
+ * exact slots; comp_keep). Parse inherits u12 bundle (S5.9.a;
+ * U12-* gaps + U18-HUF/U18-PADHI/U18-PMAX). PERF: early-exit scans
+ * + O(1) emit; scratch-free. */
+#define LZMESH_U18_PMIN 9u
+#define LZMESH_U18_PMAX 32u /* sb<=2, 1 lane byte, bounded lit-RAW */
+#define LZMESH_U18_C1 0x995D97CB4C1DB100ULL /* CONST-TABLE #1 (u2-dup) */
+#define LZMESH_U18_C2 0x97CB4C1DB1000000ULL /* CONST-TABLE #2 (u2-dup) */
+#define LZMESH_U18_C3 0x3779B100U /* CONST-TABLE #3 (u2-dup) */
+#define LZMESH_U18_LANEB 1u /* lane0 payload bytes (sb<=7 fits) */
+#define LZMESH_U18_IDXB 4u /* index bytes at ib=1 */
+#define LZMESH_U18_IB 1u
+
+/* Smallest p in 9..32 with s[i]==s[i-p] for all i>=p; 0 if none.
+ * Runs never reach here (want_comp is_run arm first). p<=8 inputs
+ * are rejected by the u18_want guard (u12/u15 class), so a hit here
+ * is the global smallest period. */
+int lzmesh_u18_period(const uint8_t *src, size_t size) {
+    unsigned p;
+    size_t i;
+    if (src == NULL)
+        return 0;
+    for (p = LZMESH_U18_PMIN; p <= LZMESH_U18_PMAX; p++) {
+        if (size < (size_t)p + 2u)
+            continue; /* FORMAT min ml>=2 (S3.9.b) */
+        for (i = (size_t)p; i < size; i++)
+            if (src[i] != src[i - (size_t)p])
+                break;
+        if (i == size)
+            return (int)p;
+    }
+    return 0;
+}
+
+static uint64_t lzmesh_u18_load(const uint8_t *p, unsigned n) {
+    uint64_t w = 0u;
+    unsigned i;
+    for (i = 0u; i < n; i++)
+        w |= (uint64_t)p[i] << (8u * i); /* LE (S5.7/Q25) */
+    return w;
+}
+
+static uint32_t lzmesh_u18_h1(uint64_t w, unsigned hb) {
+    return (uint32_t)((w * LZMESH_U18_C1) >> (64u - hb));
+}
+
+static uint32_t lzmesh_u18_h2(uint64_t w, unsigned hb) {
+    return (uint32_t)((w * LZMESH_U18_C2) >> (64u - hb));
+}
+
+static uint32_t lzmesh_u18_h3(uint32_t w) {
+    return (w * LZMESH_U18_C3) >> 20u;
+}
+
+/* Exact finder-slot agreement at take pos p (S5.7/S5.8, Q26/Q31).
+ * u12_slots_clean verbatim for p in 9..32 (u12 func frozen; dup).
+ * Inserts at 0..p-1 (dense, pos0 visited U12-P0); query at p must
+ * read q=0 (d=p) on every live hash. Any insert (i,H) with i>=1
+ * aliasing a live query slot -> RAW. Dual-hb (U12-HB). L1 h1-only
+ * needs h1 live: n>=p+7 (G6). Also kills harmonic fallthrough: a
+ * true sub-period q<p aliases insert 0's slots at i=q (U18-HARM). */
+int lzmesh_u18_slots_clean(const uint8_t *s, size_t n, size_t p,
+                           int level) {
+    static const unsigned bigL[2] = { 7u, 5u };
+    unsigned hbv[2];
+    int hbi, q, h;
+    size_t i;
+    if (s == NULL || p < (size_t)LZMESH_U18_PMIN
+        || p > (size_t)LZMESH_U18_PMAX || n < p + 2u)
+        return 0;
+    if (level == 1 && p + 7u > n)
+        return 0; /* G6: L1 h1 must be loadable at p */
+    hbv[0] = lzmesh_u2_hash_bits(n, level);
+    hbv[1] = lzmesh_u2_hash_bits(n - p, level);
+    for (hbi = 0; hbi < 2; hbi++) {
+        unsigned hb = hbv[hbi];
+        if (hb == 0u || hb > 21u)
+            return 0;
+        for (q = 0; q < 2; q++) { /* big-table queries h1,h2 */
+            unsigned Lq = bigL[q];
+            uint64_t hqp;
+            uint32_t S;
+            if (level == 1 && q > 0)
+                break; /* L1 h1-only */
+            if (p + Lq > n)
+                continue; /* dead query */
+            hqp = lzmesh_u18_load(s + p, Lq);
+            S = (q == 0) ? lzmesh_u18_h1(hqp, hb)
+                : lzmesh_u18_h2(hqp, hb);
+            for (i = 0u; i < p; i++) {
+                for (h = 0; h < 2; h++) { /* big-table inserts */
+                    unsigned Lh = bigL[h];
+                    uint32_t T;
+                    if (level == 1 && h > 0)
+                        break;
+                    if (i + Lh > n)
+                        continue;
+                    T = (h == 0)
+                        ? lzmesh_u18_h1(lzmesh_u18_load(s + i, Lh), hb)
+                        : lzmesh_u18_h2(lzmesh_u18_load(s + i, Lh), hb);
+                    if (T == S && i != 0u)
+                        return 0;
+                }
+            }
+        }
+        if (level != 1) { /* small-table query h3 */
+            uint32_t S, T;
+            if (p + 3u > n)
+                return 0; /* h3 must be live */
+            S = lzmesh_u18_h3((uint32_t)lzmesh_u18_load(s + p, 3u));
+            for (i = 0u; i < p; i++) {
+                if (i + 3u > n)
+                    continue;
+                T = lzmesh_u18_h3((uint32_t)lzmesh_u18_load(s + i, 3u));
+                if (T == S && i != 0u)
+                    return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+/* SHAPE-P-SUF layout: len extras [lit-extra p-4 1B]+[len-extra?],
+ * modes (lit RAW, tok REPEAT, len trivial, dist REPEAT), bo = header
+ * + lit + tok + len + dist-sym, fo = bo + lane1B + index4B. */
+int lzmesh_u18_layout(size_t size, unsigned p, uint32_t *lenB,
+                      uint32_t *lenC, uint32_t *modes, uint32_t *bo,
+                      uint32_t *fo) {
+    uint32_t mc, lc, mlen, lenb;
+    unsigned sb, low;
+    uint32_t suf;
+    uint8_t lb[6];
+    unsigned li = 0u, i;
+    int all_eq = 1;
+    if (p < LZMESH_U18_PMIN || p > LZMESH_U18_PMAX
+        || size < (size_t)p + 2u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (lenB == NULL || lenC == NULL || modes == NULL || bo == NULL
+        || fo == NULL)
+        return 0;
+    lzmesh_u4_dist_split((uint32_t)p, &sb, &low, &suf);
+    if (sb == 0u || sb > 7u)
+        return 0; /* d>=9 => sb>=1; 1 lane byte fits sb<=7 */
+    if (suf >= (1u << sb))
+        return 0; /* suf width invariant (S3.11) */
+    (void)low;
+    lb[li++] = (uint8_t)(p - 4u); /* V1=p-1>2 always: lit esc3 */
+    mc = (uint32_t)size - (uint32_t)p - 2u;
+    if (mc > 30u) { /* new-len esc31 (Q6); rest<=254->1B else 5B */
+        uint8_t eb[5];
+        unsigned eb_n = lzmesh_u7_len_escape_write(mc - 31u, eb);
+        for (i = 0u; i < eb_n; i++)
+            lb[li++] = eb[i];
+    }
+    lc = li;
+    for (i = 1u; i < li; i++)
+        if (lb[i] != lb[0])
+            all_eq = 0;
+    mlen = lzmesh_u4_mode_trivial(lc, all_eq);
+    if (mlen == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* lc<=6: unreachable; no-H only */
+    lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
+    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_REPEAT, mlen,
+                                  LZMESH_U4_MODE_RAW,
+                                  LZMESH_U4_MODE_REPEAT);
+    *bo = 9u + (uint32_t)p + 1u + lenb + 1u; /* hdr+lit+tok+len+dist */
+    *fo = *bo + LZMESH_U18_LANEB + LZMESH_U18_IDXB; /* +lane+index */
+    *lenB = lenb;
+    *lenC = lc;
+    return 1;
+}
+
+int lzmesh_u18_want(const uint8_t *src, size_t size, int level) {
+    int p;
+    size_t pp;
+    uint32_t ml, lenB, lenC, modes, bo, fo;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded: no finding (S5.7c) */
+    if (lzmesh_u12_period(src, size) != 0)
+        return 0; /* p<=8 class owned by u12/u15 (G4-shorts stay RAW) */
+    p = lzmesh_u18_period(src, size);
+    if (p < 9 || p > 32)
+        return 0;
+    pp = (size_t)p;
+    ml = (uint32_t)size - (uint32_t)p;
+    if (!lzmesh_u3_take_floor_ok(level, 0, ml))
+        return 0; /* L1 fresh6 nominal (Q34), L5/L9 fresh3 */
+    if (!lzmesh_u3_long_take(ml)
+        && (lzmesh_u12_rep2_live(src, size, pp)
+            || lzmesh_u12_rep2_live(src, size, pp + 1u)
+            || lzmesh_u12_rep2_live(src, size, pp + 2u)))
+        return 0; /* G4 iff short (u12); long skips (u15/R-026) */
+    if (!lzmesh_u18_slots_clean(src, size, pp, level))
+        return 0; /* finder agreement (Q26/Q31/U12-HB) */
+    if (!lzmesh_u18_layout(size, (unsigned)p, &lenB, &lenC, &modes,
+                           &bo, &fo))
+        return 0;
+    (void)lenB;
+    (void)lenC;
+    (void)modes;
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, (uint32_t)p,
+                               1);
+}
+
+size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    int p;
+    uint32_t lenB, lenC, modes, bo, fo, ds, mc;
+    uint8_t tok, lb[6], dsym, lane0, idx[4];
+    size_t need, s;
+    unsigned li = 0u, i, sb, low;
+    uint32_t suf;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (lzmesh_u12_period(src, size) != 0)
+        return 0; /* p<=8 class owned by u12/u15 */
+    p = lzmesh_u18_period(src, size);
+    if (p < 9 || p > 32)
+        return 0;
+    if (!lzmesh_u18_layout(size, (unsigned)p, &lenB, &lenC, &modes,
+                           &bo, &fo))
+        return 0;
+    need = (size_t)fo + 10u + 1u; /* block + END */
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if (9u + (uint32_t)p + 1u + lenB + 1u != bo)
+        return 0;
+    if (fo != bo + LZMESH_U18_LANEB + LZMESH_U18_IDXB)
+        return 0;
+    mc = ds - (uint32_t)p - 2u;
+    tok = lzmesh_u7_token_new(3u, (mc > 30u) ? 31u : mc);
+    lb[li++] = (uint8_t)((unsigned)p - 4u); /* lit esc3 extra */
+    if (mc > 30u) {
+        uint8_t eb[5];
+        unsigned eb_n = lzmesh_u7_len_escape_write(mc - 31u, eb);
+        for (i = 0u; i < eb_n; i++)
+            lb[li++] = eb[i];
+    }
+    if (li != lenC)
+        return 0;
+    if (lenC == 0u && lenB != 0u)
+        return 0;
+    if (lenC > 0u && lenB != 1u && lenB != li)
+        return 0;
+    lzmesh_u4_dist_split((uint32_t)p, &sb, &low, &suf);
+    if (sb == 0u || sb > 7u)
+        return 0;
+    if (suf >= (1u << sb))
+        return 0;
+    dsym = (uint8_t)((sb << 3) | (low & 7u)); /* S3.11 symbol */
+    { /* lane0: suf sb-bits LSB-first + PAD1 + B-TAB hi (S5.6) */
+        unsigned m = sb & 7u; /* C=sb bits, m=C mod 8 */
+        unsigned k = 8u - sb; /* L=1 byte */
+        uint8_t data;
+        uint32_t P;
+        if (!lzmesh_u4_k_in_range(k))
+            return 0;
+        data = (uint8_t)(suf & ((1u << sb) - 1u));
+        if (lzmesh_u4_pad0_one(1u, 0u))
+            data |= (uint8_t)(1u << m);
+        P = lzmesh_u4_btab(1u, k); /* lastL = lane0 byte-len 1 */
+        lane0 = lzmesh_u4_lane_final(data, P, m);
+    }
+    { /* index at END (S3.3): 7 LSB-first fields = lane0..6 byte
+       * lens ([1,0,0,0,0,0,0]), lane7 = remainder 0; ib=last>>3;
+       * size = max(4,(7*ib+12)>>3) = 4 -> bytes 01 00 00 08. */
+        unsigned f[7] = { 1u, 0u, 0u, 0u, 0u, 0u, 0u };
+        unsigned ib = LZMESH_U18_IB;
+        unsigned idxsz = (7u * ib + 12u) >> 3;
+        if (idxsz < 4u)
+            idxsz = 4u;
+        if (idxsz != LZMESH_U18_IDXB || ib < 1u || ib > 23u)
+            return 0;
+        idx[0] = 0u;
+        idx[1] = 0u;
+        idx[2] = 0u;
+        idx[3] = 0u;
+        for (i = 0u; i < 7u; i++)
+            idx[i * ib / 8u] |= (uint8_t)((f[i] & ((1u << ib) - 1u))
+                << (i * ib % 8u));
+        idx[idxsz - 1u] |= (uint8_t)(ib << 3);
+    }
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    for (i = 0u; i < (unsigned)p; i++)
+        dst[s++] = src[i]; /* LIT (RAW pB) */
+    dst[s++] = tok; /* TOK (REPEAT 1B) */
+    if (lenC > 0u) {
+        if (lenB == 1u) {
+            dst[s++] = lb[0]; /* LEN (REPEAT 1B) */
+        } else {
+            for (i = 0u; i < li; i++)
+                dst[s++] = lb[i]; /* LEN (RAW lcB) */
+        }
+    }
+    dst[s++] = dsym; /* DIST (REPEAT 1B) */
+    if (s != bo)
+        return 0; /* layout invariant; emit nothing */
+    dst[s++] = lane0; /* lane0 payload (suffix + pads) */
+    for (i = 0u; i < LZMESH_U18_IDXB; i++)
+        dst[s++] = idx[i]; /* index at END (S3.3) */
+    if (s != fo)
+        return 0;
+    lzmesh_u4_footer_emit(dst + fo, modes, 1u, lenC, (uint32_t)p, 1u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === k-run rep-chain no-H COMP, levels 1/5/9 (owner: u19) === */
+/* SHAPE-R: k-run input (k>=2, every run r_i>=3) emits k-token rep0
+ * chain: lit = run heads (c-k RAW), tok = rep tokens (c-k RAW),
+ * len = len extras (c-lc RAW/REPEAT, mc=r_i-3 esc7 iff >6),
+ * dist c0 (all rep, like u9); bo==fo (no suffix, d=1 sb0);
+ * footer (k,lc,k,0) + END. Token0 lit0 (first-byte pre-emit),
+ * token i>0 lit1. Total 1+0+(r0-1)+1+(r1-1)+..==n exact; C13 d1;
+ * C18 consumed k==litc; exact end, no terminator. Takes at 1 and
+ * each s_i+1 (rep probe table-free; hash NEW always loses cost vs
+ * d1-rep; S5.9.a single parse, u9 precedent); takes need rem>=9
+ * (S5.4 9B gate, u26 E2c veto: r_last<10 -> RAW). Gates via comp_keep
+ * (S5.3, no size compare). Gaps: U19-R12 (runs<3), U19-REP1
+ * (+1-true-rep0 order), U19-L9S (L9-short divergence, valid COMP),
+ * U12-L1VIS/R-002 inherit. e00-E1 needs Huffman lit (open).
+ * PERF: O(n) scans + O(1) emit; scratch-free. */
+#define LZMESH_U19_RMIN 3u /* every run >=3 (rep2 floor + 2B head) */
+
+/* Count runs + min run. Returns k (0 on NULL/empty/>MAX). */
+unsigned lzmesh_u19_runs(const uint8_t *src, size_t size, unsigned *minr) {
+    unsigned k, cur, mn;
+    size_t i;
+    if (minr != NULL)
+        *minr = 0u;
+    if (src == NULL || size == 0u)
+        return 0u;
+    if (size > (size_t)LZMESH_U1_DS_MAX)
+        return 0u; /* >MAX rejects (Q23); caller agrees */
+    k = 1u;
+    cur = 1u;
+    mn = (unsigned)size; /* <=MAX, fits */
+    for (i = 1u; i < size; i++) {
+        if (src[i] == src[i - 1u]) {
+            cur++;
+        } else {
+            k++;
+            if (cur < mn)
+                mn = cur;
+            cur = 1u;
+        }
+    }
+    if (cur < mn)
+        mn = cur;
+    if (minr != NULL)
+        *minr = mn;
+    return k;
+}
+
+int lzmesh_u19_layout(const uint8_t *src, size_t size, uint32_t *k,
+                      uint32_t *lenC, uint32_t *lenB, uint32_t *modes,
+                      uint32_t *bo, uint32_t *fo) {
+    unsigned kk, mn, cur;
+    size_t i;
+    uint32_t lc, mlen, lenb;
+    uint64_t b;
+    uint8_t first;
+    int have_first, all_eq;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (k == NULL || lenC == NULL || lenB == NULL || modes == NULL
+        || bo == NULL || fo == NULL)
+        return 0;
+    kk = lzmesh_u19_runs(src, size, &mn);
+    if (kk < 2u || mn < LZMESH_U19_RMIN)
+        return 0;
+    lc = 0u;
+    have_first = 0;
+    all_eq = 1;
+    first = 0u;
+    cur = 1u;
+    for (i = 1u; i <= size; i++) {
+        if (i < size && src[i] == src[i - 1u]) {
+            cur++;
+            continue;
+        }
+        if (cur < LZMESH_U19_RMIN)
+            return 0; /* belt-and-braces; mn gate covers */
+        if ((uint32_t)cur - 3u > 6u) { /* mc=r-3 esc7 (Q6) */
+            uint8_t eb[5];
+            unsigned eb_n, j;
+            eb_n = lzmesh_u7_len_escape_write((uint32_t)cur - 3u - 7u,
+                                              eb);
+            for (j = 0u; j < eb_n; j++) {
+                if (!have_first) {
+                    first = eb[j];
+                    have_first = 1;
+                } else if (eb[j] != first) {
+                    all_eq = 0;
+                }
+                lc++;
+            }
+        }
+        cur = 1u;
+    }
+    mlen = lzmesh_u4_mode_trivial(lc, all_eq);
+    if (mlen == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* no-H only */
+    /* lit/tok: k>=2 heads/tokens differ => never all-equal. */
+    if (lzmesh_u4_mode_trivial((uint32_t)kk, 0)
+        == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* k>10 => Huffman lit/tok (open) */
+    lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
+    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_RAW, mlen,
+                                  LZMESH_U4_MODE_RAW,
+                                  LZMESH_U4_MODE_RAW);
+    b = (uint64_t)9 + (uint64_t)kk + (uint64_t)kk + (uint64_t)lenb;
+    if (b > (uint64_t)LZMESH_U1_DS_MAX)
+        return 0; /* u32-unsafe huge (TIER-2 vetoes anyway) */
+    *bo = (uint32_t)b;
+    *fo = (uint32_t)b;
+    *k = (uint32_t)kk;
+    *lenC = lc;
+    *lenB = lenb;
+    return 1;
+}
+
+int lzmesh_u19_want(const uint8_t *src, size_t size, int level) {
+    unsigned kk, mn;
+    uint32_t k, lenC, lenB, modes, bo, fo;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded: no finding (S5.7c) */
+    kk = lzmesh_u19_runs(src, size, &mn);
+    if (kk < 2u || mn < LZMESH_U19_RMIN)
+        return 0; /* k==1 owned by u9; short runs U19-R12 */
+    { /* u25 E2b: 9B-blocked? terminator/RAW : exact (frozen).
+       * u26 E2c veto (rlast<10->RAW) removed (too broad, E2b->E1);
+       * blocked+HUF-veto -> RAW (E2c preserved), blocked+keep ->
+       * COMP (E2b close). Never exact-end when blocked (9B). */
+        unsigned _kk, _mn, _t;
+        size_t _pos, _q;
+        int _blocked = 0;
+        _kk = lzmesh_u19_runs(src, size, &_mn);
+        if (_kk >= 2u && _mn >= LZMESH_U19_RMIN) {
+            _pos = 0u;
+            for (_t = 0u; _t < _kk; _t++) {
+                size_t _st = _pos;
+                size_t _pt = (_t == 0u) ? 1u : _st + 1u;
+                _q = _pos + 1u;
+                while (_q < size && src[_q] == src[_pos])
+                    _q++;
+                _pos = _q;
+                if (_pt + 9u > size) {
+                    _blocked = 1;
+                    break;
+                }
+            }
+        }
+        if (_blocked) {
+            uint32_t t_tokc, t_litc, t_lenC, t_lenB, t_modes, t_bo,
+                t_fo;
+            if (!lzmesh_u25_term_layout(src, size, &t_tokc, &t_litc,
+                                        &t_lenC, &t_lenB, &t_modes,
+                                        &t_bo, &t_fo))
+                return 0;
+            (void)t_tokc;
+            (void)t_lenC;
+            (void)t_lenB;
+            (void)t_modes;
+            return lzmesh_u7_comp_keep((uint32_t)size, t_fo,
+                                       (size_t)t_fo + 10u, size,
+                                       (uint32_t)size, t_bo, t_litc, 1);
+        }
+    }
+    if (!lzmesh_u3_take_floor_ok(level, 1, mn - 1u))
+        return 0; /* rep floor on shortest take (min implies all) */
+    if (!lzmesh_u19_layout(src, size, &k, &lenC, &lenB, &modes, &bo,
+                           &fo))
+        return 0;
+    (void)k;
+    (void)lenC;
+    (void)lenB;
+    (void)modes;
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, k, 1);
+}
+
+size_t lzmesh_u19_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    uint32_t k, lenC, lenB, modes, bo, fo, ds;
+    size_t need, s, pos;
+    unsigned i;
+    if (dst == NULL || src == NULL)
+        return 0;
+    { /* u25 E2b: 9B-blocked routes to terminator emit. */
+        unsigned _kk, _mn, _t;
+        size_t _pos, _q;
+        int _blocked = 0;
+        _kk = lzmesh_u19_runs(src, size, &_mn);
+        if (_kk >= 2u && _mn >= LZMESH_U19_RMIN) {
+            _pos = 0u;
+            for (_t = 0u; _t < _kk; _t++) {
+                size_t _st = _pos;
+                size_t _pt = (_t == 0u) ? 1u : _st + 1u;
+                _q = _pos + 1u;
+                while (_q < size && src[_q] == src[_pos])
+                    _q++;
+                _pos = _q;
+                if (_pt + 9u > size) {
+                    _blocked = 1;
+                    break;
+                }
+            }
+        }
+        if (_blocked)
+            return lzmesh_u25_term_emit(dst, dst_capacity, src, size);
+    }
+    if (!lzmesh_u19_layout(src, size, &k, &lenC, &lenB, &modes, &bo,
+                           &fo))
+        return 0;
+    need = (size_t)fo + 10u + 1u; /* block + END */
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if ((size_t)9 + (size_t)k + (size_t)k + (size_t)lenB
+        != (size_t)bo)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    pos = 0u; /* LIT: run heads in order. */
+    for (i = 0u; i < k; i++) {
+        size_t j;
+        if (pos >= size)
+            return 0;
+        dst[s++] = src[pos];
+        j = pos + 1u;
+        while (j < size && src[j] == src[pos])
+            j++;
+        pos = j;
+    }
+    if (pos != size)
+        return 0; /* run count mismatch; emit nothing */
+    pos = 0u; /* TOK: rep0 tokens (lit0 first, lit1 rest). */
+    for (i = 0u; i < k; i++) {
+        size_t j;
+        unsigned r, litf;
+        uint32_t mc;
+        if (pos >= size)
+            return 0;
+        j = pos + 1u;
+        while (j < size && src[j] == src[pos])
+            j++;
+        r = (unsigned)(j - pos);
+        if (r < LZMESH_U19_RMIN)
+            return 0;
+        mc = (uint32_t)r - 3u;
+        litf = (i == 0u) ? 0u : 1u;
+        dst[s++] = lzmesh_u7_token_rep(litf, 0u, mc > 6u ? 7u : mc);
+        pos = j;
+    }
+    if (lenC > 0u) { /* LEN: extras in token order. */
+        if (lenB == 1u) { /* REPEAT: common byte once. */
+            int done = 0;
+            pos = 0u;
+            for (i = 0u; i < k && !done; i++) {
+                size_t j;
+                unsigned r;
+                uint32_t mc;
+                if (pos >= size)
+                    return 0;
+                j = pos + 1u;
+                while (j < size && src[j] == src[pos])
+                    j++;
+                r = (unsigned)(j - pos);
+                if (r < LZMESH_U19_RMIN)
+                    return 0;
+                mc = (uint32_t)r - 3u;
+                if (mc > 6u) {
+                    uint8_t eb[5];
+                    lzmesh_u7_len_escape_write(mc - 7u, eb);
+                    dst[s++] = eb[0];
+                    done = 1;
+                }
+                pos = j;
+            }
+            if (!done)
+                return 0;
+        } else {
+            if (lenB != lenC)
+                return 0;
+            pos = 0u;
+            for (i = 0u; i < k; i++) {
+                size_t j;
+                unsigned r;
+                uint32_t mc;
+                if (pos >= size)
+                    return 0;
+                j = pos + 1u;
+                while (j < size && src[j] == src[pos])
+                    j++;
+                r = (unsigned)(j - pos);
+                if (r < LZMESH_U19_RMIN)
+                    return 0;
+                mc = (uint32_t)r - 3u;
+                if (mc > 6u) {
+                    uint8_t eb[5];
+                    unsigned eb_n, t;
+                    eb_n = lzmesh_u7_len_escape_write(mc - 7u, eb);
+                    for (t = 0u; t < eb_n; t++)
+                        dst[s++] = eb[t];
+                }
+                pos = j;
+            }
+        }
+    }
+    /* DIST c0: 0 bytes. */
+    if (s != bo)
+        return 0; /* layout invariant; emit nothing */
+    lzmesh_u4_footer_emit(dst + fo, modes, k, lenC, k, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === short-bearing k-run rep-chain no-H COMP, levels 1/5/9 (owner: u21) === */
+/* SHAPE-R12 (U19-R12 partial close): k-run input (k>=2, last run
+ * r>=3, >=1 short run) emits rep0 chain over LONG runs only: each
+ * long run takes at its 2nd byte (rep d1, ml=r-1); short bytes are
+ * literals of the following token. Run0 short (r0 in {1,2}) ->
+ * first-token lit r0 (u12 p=2/p=3 rule: literals = lit+1, proven);
+ * interior singletons (r==1) -> non-first lit2 (U21-LIT2: 1-step
+ * extrapolation, formula-consistent, oracle decides per S5.9.a);
+ * other tokens u19-verbatim (lit0 first / lit1 rest). Interior
+ * r==2, adjacent shorts, trailing shorts -> 0 (need non-first
+ * lit-esc / terminator: open U21-R12B). tokc = #long runs;
+ * litc = short bytes + tokc; len = per-long-run mc=r-3 esc7 iff
+ * >6 (shorts add NO len bytes); dist c0 (all rep); bo==fo;
+ * footer (tokc,lenC,litc,0) + END. Total litc+sum ml == n exact;
+ * C18 consumed litc; exact end, no terminator. Gates via
+ * comp_keep (S5.3, no size compare). Disjoint from u19 (u19 =
+ * zero shorts) so u19 bytes freeze by construction. Inherits
+ * U19-REP1 (+1-true-rep0 order), U19-L9S (L9-short, valid COMP),
+ * U12-L1VIS (L1 VIS assumed; first take P=r0+1 in {1,2,3} is
+ * step-1 chain-clean), R-002 (F5 none). PERF: O(n) scans + O(1)
+ * emit; scratch-free. */
+#define LZMESH_U21_RMIN 3u /* long-run floor (rep2 floor + 2B head) */
+
+/* Validate + measure. Returns 1 with counts; 0 outside shape. */
+int lzmesh_u21_layout(const uint8_t *src, size_t size, uint32_t *tokc,
+                      uint32_t *litc, uint32_t *lenC, uint32_t *lenB,
+                      uint32_t *modes, uint32_t *bo, uint32_t *fo,
+                      uint32_t *minLong) {
+    size_t pos, j;
+    unsigned tc, lc_lit, nshort, pend, mnL;
+    uint32_t lc, lenb, mlen, mtok, tokb;
+    uint64_t b;
+    uint8_t first, first_tb;
+    int have_first, all_eq, first_tok, have_tb, tok_eq;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
+        || modes == NULL || bo == NULL || fo == NULL
+        || minLong == NULL)
+        return 0;
+    tc = 0u;
+    lc_lit = 0u;
+    nshort = 0u;
+    pend = 0u;
+    mnL = (unsigned)size; /* <=MAX, fits */
+    lc = 0u;
+    have_first = 0;
+    all_eq = 1;
+    first = 0u;
+    first_tok = 1;
+    have_tb = 0;
+    tok_eq = 1;
+    first_tb = 0u;
+    pos = 0u;
+    while (pos < size) {
+        unsigned r, litf;
+        int is_last;
+        j = pos + 1u;
+        while (j < size && src[j] == src[pos])
+            j++;
+        r = (unsigned)(j - pos);
+        is_last = (j == size);
+        if (r < LZMESH_U21_RMIN) {
+            if (is_last)
+                return 0; /* trailing short: terminator open */
+            if (!first_tok && r != 1u)
+                return 0; /* interior r==2: non-first lit-esc open */
+            if (pend > 0u)
+                return 0; /* adjacent shorts: lit-esc open */
+            pend = r; /* 1..2 (run0) or 1 (interior) */
+            nshort++;
+        } else {
+            if (r < mnL)
+                mnL = r;
+            if (first_tok)
+                litf = pend; /* 0..2 direct (u12 rule) */
+            else
+                litf = pend + 1u; /* 1..2 direct (U21-LIT2 at 2) */
+            if (litf > 2u)
+                return 0; /* belt-and-braces */
+            { /* tok all-eq fold (S5.5; byte-identical formula to emit) */
+                uint8_t tb;
+                uint32_t mc0 = (uint32_t)r - 3u;
+                tb = lzmesh_u7_token_rep(litf, 0u,
+                                         mc0 > 6u ? 7u : mc0);
+                if (!have_tb) {
+                    first_tb = tb;
+                    have_tb = 1;
+                } else if (tb != first_tb) {
+                    tok_eq = 0;
+                }
+            }
+            tc++;
+            lc_lit += pend + 1u;
+            if ((uint32_t)r - 3u > 6u) { /* mc=r-3 esc7 (Q6) */
+                uint8_t eb[5];
+                unsigned eb_n, t;
+                eb_n = lzmesh_u7_len_escape_write((uint32_t)r - 3u - 7u,
+                                                  eb);
+                for (t = 0u; t < eb_n; t++) {
+                    if (!have_first) {
+                        first = eb[t];
+                        have_first = 1;
+                    } else if (eb[t] != first) {
+                        all_eq = 0;
+                    }
+                    lc++;
+                }
+            }
+            pend = 0u;
+            first_tok = 0;
+        }
+        pos = j;
+    }
+    if (tc == 0u || nshort == 0u)
+        return 0; /* k==1 u9-owned; zero-short u19-owned */
+    mlen = lzmesh_u4_mode_trivial(lc, all_eq);
+    if (mlen == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* no-H only */
+    mtok = lzmesh_u4_mode_trivial(tc, tok_eq); /* S5.5 all-eq->REPEAT */
+    if (mtok == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* tok HUF (large-k open) */
+    if (lzmesh_u4_mode_trivial(lc_lit, 0) == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* lit HUF (open) */
+    lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
+    tokb = (mtok == LZMESH_U4_MODE_REPEAT) ? 1u : tc;
+    *modes = lzmesh_u4_modes_pack(mtok, mlen,
+                                  LZMESH_U4_MODE_RAW,
+                                  LZMESH_U4_MODE_RAW);
+    b = (uint64_t)9 + (uint64_t)lc_lit + (uint64_t)tokb
+        + (uint64_t)lenb;
+    if (b > (uint64_t)LZMESH_U1_DS_MAX)
+        return 0; /* u32-unsafe huge (TIER-2 vetoes anyway) */
+    *bo = (uint32_t)b;
+    *fo = (uint32_t)b;
+    *tokc = tc;
+    *litc = lc_lit;
+    *lenC = lc;
+    *lenB = lenb;
+    *minLong = mnL;
+    return 1;
+}
+
+int lzmesh_u21_want(const uint8_t *src, size_t size, int level) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, mnL;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded: no finding (S5.7c) */
+    if (!lzmesh_u21_layout(src, size, &tokc, &litc, &lenC, &lenB,
+                           &modes, &bo, &fo, &mnL))
+        return 0;
+    (void)tokc;
+    (void)lenC;
+    (void)lenB;
+    (void)modes;
+    if (!lzmesh_u3_take_floor_ok(level, 1, mnL - 1u))
+        return 0; /* rep floor on shortest long take */
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, litc, 1);
+}
+
+size_t lzmesh_u21_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, mnL, ds;
+    uint32_t mtok, tokB;
+    size_t need, s, pos, j;
+    unsigned ti, lit_w;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_u21_layout(src, size, &tokc, &litc, &lenC, &lenB,
+                           &modes, &bo, &fo, &mnL))
+        return 0;
+    (void)mnL;
+    mtok = (modes >> 3) & 7u; /* S2.5 tok lane (pack order tok,len,..) */
+    tokB = (mtok == LZMESH_U4_MODE_REPEAT) ? 1u : tokc;
+    need = (size_t)fo + 10u + 1u; /* block + END */
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if ((size_t)9 + (size_t)litc + (size_t)tokB + (size_t)lenB
+        != (size_t)bo)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    pos = 0u; /* LIT: per long run, pending short bytes then head. */
+    ti = 0u;
+    lit_w = 0u;
+    {
+        size_t pend_pos = 0u;
+        unsigned pend = 0u;
+        while (pos < size) {
+            unsigned r, t;
+            j = pos + 1u;
+            while (j < size && src[j] == src[pos])
+                j++;
+            r = (unsigned)(j - pos);
+            if (r < LZMESH_U21_RMIN) {
+                pend_pos = pos;
+                pend = r;
+            } else {
+                for (t = 0u; t < pend; t++) {
+                    dst[s++] = src[pend_pos + t];
+                    lit_w++;
+                }
+                dst[s++] = src[pos]; /* head */
+                lit_w++;
+                pend = 0u;
+                ti++;
+            }
+            pos = j;
+        }
+        if (ti != tokc || lit_w != litc)
+            return 0;
+    }
+    pos = 0u; /* TOK: rep0 tokens (first lit=pend, rest lit=pend+1). */
+    ti = 0u;
+    {
+        unsigned pend = 0u;
+        int first_tok = 1;
+        while (pos < size) {
+            unsigned r, litf;
+            uint32_t mc;
+            j = pos + 1u;
+            while (j < size && src[j] == src[pos])
+                j++;
+            r = (unsigned)(j - pos);
+            if (r < LZMESH_U21_RMIN) {
+                pend = r;
+            } else {
+                if (first_tok)
+                    litf = pend;
+                else
+                    litf = pend + 1u;
+                if (litf > 2u)
+                    return 0;
+                mc = (uint32_t)r - 3u;
+                if (mtok != LZMESH_U4_MODE_REPEAT || ti == 0u)
+                    dst[s++] = lzmesh_u7_token_rep(litf, 0u,
+                                                   mc > 6u ? 7u : mc);
+                pend = 0u;
+                first_tok = 0;
+                ti++;
+            }
+            pos = j;
+        }
+        if (ti != tokc)
+            return 0;
+    }
+    if (lenC > 0u) { /* LEN: extras per long run, token order. */
+        if (lenB == 1u) { /* REPEAT: common byte once. */
+            int done = 0;
+            pos = 0u;
+            while (pos < size && !done) {
+                unsigned r;
+                uint32_t mc;
+                j = pos + 1u;
+                while (j < size && src[j] == src[pos])
+                    j++;
+                r = (unsigned)(j - pos);
+                if (r >= LZMESH_U21_RMIN) {
+                    mc = (uint32_t)r - 3u;
+                    if (mc > 6u) {
+                        uint8_t eb[5];
+                        lzmesh_u7_len_escape_write(mc - 7u, eb);
+                        dst[s++] = eb[0];
+                        done = 1;
+                    }
+                }
+                pos = j;
+            }
+            if (!done)
+                return 0;
+        } else {
+            unsigned lw = 0u;
+            if (lenB != lenC)
+                return 0;
+            pos = 0u;
+            while (pos < size) {
+                unsigned r;
+                uint32_t mc;
+                j = pos + 1u;
+                while (j < size && src[j] == src[pos])
+                    j++;
+                r = (unsigned)(j - pos);
+                if (r >= LZMESH_U21_RMIN) {
+                    mc = (uint32_t)r - 3u;
+                    if (mc > 6u) {
+                        uint8_t eb[5];
+                        unsigned eb_n, t;
+                        eb_n = lzmesh_u7_len_escape_write(mc - 7u,
+                                                          eb);
+                        for (t = 0u; t < eb_n; t++) {
+                            dst[s++] = eb[t];
+                            lw++;
+                        }
+                    }
+                }
+                pos = j;
+            }
+            if (lw != lenC)
+                return 0;
+        }
+    }
+    /* DIST c0: 0 bytes. */
+    if (s != bo)
+        return 0; /* layout invariant; emit nothing */
+    lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenC, litc, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === G==2-gap k-run rep-chain no-H COMP, levels 1/5/9 (owner: u23) === */
+/* SHAPE-R12B (U21-R12B partial close): k-run input (k>=2, last run
+ * r>=3, >=1 u23-feature) emits rep0 chain over LONG runs only: each
+ * long run takes at its 2nd byte (rep d1, ml=r-1); gap bytes are
+ * literals of the following token. Lead total L<=2 (direct litL,
+ * u12 p=2/p=3 alphabet EXACT; adjacent [1,1] newly allowed);
+ * interior gaps G==1 (non-first lit2, U21-LIT2 inherit) or G==2
+ * ([r2] or [r1,r1]: non-first lit3 + len-lane extra 0x00 per S3.10
+ * esc3, lit_run 3); G>=3 -> 0 (U23-R12C); lead L>=3 -> 0
+ * (U23-R12D); trailing short -> 0 (terminator open). Len lane per
+ * token [lit-extra?]+[len-extra?] in S4.3 intra-token order (u12
+ * layout + u18 emit precedent; oracle-confirmed M16 p=7 which
+ * carries both extras); mc=r-3 esc7 iff >6 (1B or 5B); dist c0
+ * (all rep); bo==fo; footer (tokc,lenC,litc,0) + END. Total
+ * litc+sum ml == n exact; C18 consumed litc; exact end, no
+ * terminator. Gates via comp_keep (S5.3, no size compare).
+ * Disjoint from u19 (zero shorts) + u21 (rejects G==2 + adjacent
+ * shorts) by construction + feat gate. Inherits U19-REP1
+ * (+1-true-rep0 order), U19-L9S (L9-short, valid COMP),
+ * U12-L1VIS (L1 VIS assumed), R-002 (F5 none). PERF: O(n) scans
+ * + O(1) emit; scratch-free. */
+#define LZMESH_U23_RMIN 3u /* long-run floor (rep2 floor + 2B head) */
+
+/* Validate + measure. Returns 1 with counts; 0 outside shape. */
+int lzmesh_u23_layout(const uint8_t *src, size_t size, uint32_t *tokc,
+                      uint32_t *litc, uint32_t *lenC, uint32_t *lenB,
+                      uint32_t *modes, uint32_t *bo, uint32_t *fo,
+                      uint32_t *minLong) {
+    size_t pos, j;
+    unsigned tc, lc_lit, mnL;
+    unsigned pend, pend_runs;
+    uint32_t lc, lenb, mlen;
+    uint64_t b;
+    uint8_t first;
+    int have_first, all_eq, first_tok, feat;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
+        || modes == NULL || bo == NULL || fo == NULL
+        || minLong == NULL)
+        return 0;
+    tc = 0u;
+    lc_lit = 0u;
+    pend = 0u;
+    pend_runs = 0u;
+    mnL = (unsigned)size; /* <=MAX, fits */
+    lc = 0u;
+    have_first = 0;
+    all_eq = 1;
+    first = 0u;
+    first_tok = 1;
+    feat = 0;
+    pos = 0u;
+    while (pos < size) {
+        unsigned r, litf;
+        int is_last;
+        j = pos + 1u;
+        while (j < size && src[j] == src[pos])
+            j++;
+        r = (unsigned)(j - pos);
+        is_last = (j == size);
+        if (r < LZMESH_U23_RMIN) {
+            if (is_last)
+                return 0; /* trailing short: terminator open */
+            pend += r;
+            pend_runs++;
+            if (pend > 2u)
+                return 0; /* G>=3 (U23-R12C) / lead L>=3 (U23-R12D) */
+        } else {
+            if (r < mnL)
+                mnL = r;
+            if (first_tok) {
+                litf = pend; /* 0..2 direct (u12 rule) */
+                if (pend_runs >= 2u)
+                    feat = 1; /* adjacent lead shorts: u21 rejects */
+            } else if (pend == 2u) {
+                litf = 3u; /* G==2 NEW: lit3 + extra 0 */
+                feat = 1;
+            } else {
+                litf = pend + 1u; /* 1..2 (U21-LIT2 at 2) */
+            }
+            tc++;
+            lc_lit += pend + 1u;
+            if (litf == 3u) {
+                /* lit_run = pend+1 = 3 -> esc3 rest 0 -> 1B 0x00
+                 * (Q5/S3.10); first in token order (S4.3). */
+                if (!have_first) {
+                    first = 0u;
+                    have_first = 1;
+                } else if (first != 0u) {
+                    all_eq = 0;
+                }
+                lc++;
+            }
+            if ((uint32_t)r - 3u > 6u) { /* mc=r-3 esc7 (Q6) */
+                uint8_t eb[5];
+                unsigned eb_n, t;
+                eb_n = lzmesh_u7_len_escape_write((uint32_t)r - 3u - 7u,
+                                                  eb);
+                for (t = 0u; t < eb_n; t++) {
+                    if (!have_first) {
+                        first = eb[t];
+                        have_first = 1;
+                    } else if (eb[t] != first) {
+                        all_eq = 0;
+                    }
+                    lc++;
+                }
+            }
+            pend = 0u;
+            pend_runs = 0u;
+            first_tok = 0;
+        }
+        pos = j;
+    }
+    if (tc == 0u || !feat)
+        return 0; /* k==1 u9-owned; no-feature u19/u21-owned */
+    mlen = lzmesh_u4_mode_trivial(lc, all_eq);
+    if (mlen == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* no-H only */
+    if (lzmesh_u4_mode_trivial(tc, 0) == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* tok HUF (large-k open) */
+    if (lzmesh_u4_mode_trivial(lc_lit, 0) == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* lit HUF (open) */
+    lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
+    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_RAW, mlen,
+                                  LZMESH_U4_MODE_RAW,
+                                  LZMESH_U4_MODE_RAW);
+    b = (uint64_t)9 + (uint64_t)lc_lit + (uint64_t)tc + (uint64_t)lenb;
+    if (b > (uint64_t)LZMESH_U1_DS_MAX)
+        return 0; /* u32-unsafe huge (TIER-2 vetoes anyway) */
+    *bo = (uint32_t)b;
+    *fo = (uint32_t)b;
+    *tokc = tc;
+    *litc = lc_lit;
+    *lenC = lc;
+    *lenB = lenb;
+    *minLong = mnL;
+    return 1;
+}
+
+int lzmesh_u23_want(const uint8_t *src, size_t size, int level) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, mnL;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded: no finding (S5.7c) */
+    if (!lzmesh_u23_layout(src, size, &tokc, &litc, &lenC, &lenB,
+                           &modes, &bo, &fo, &mnL))
+        return 0;
+    (void)tokc;
+    (void)lenC;
+    (void)lenB;
+    (void)modes;
+    if (!lzmesh_u3_take_floor_ok(level, 1, mnL - 1u))
+        return 0; /* rep floor on shortest long take */
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, litc, 1);
+}
+
+size_t lzmesh_u23_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, mnL, ds;
+    size_t need, s, pos, j;
+    unsigned ti, lit_w;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_u23_layout(src, size, &tokc, &litc, &lenC, &lenB,
+                           &modes, &bo, &fo, &mnL))
+        return 0;
+    (void)mnL;
+    need = (size_t)fo + 10u + 1u; /* block + END */
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if ((size_t)9 + (size_t)litc + (size_t)tokc + (size_t)lenB
+        != (size_t)bo)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    pos = 0u; /* LIT: per long run, pending gap bytes then head. */
+    ti = 0u;
+    lit_w = 0u;
+    {
+        size_t gap_start = 0u;
+        unsigned pend = 0u;
+        unsigned pend_runs = 0u;
+        while (pos < size) {
+            unsigned r, t;
+            j = pos + 1u;
+            while (j < size && src[j] == src[pos])
+                j++;
+            r = (unsigned)(j - pos);
+            if (r < LZMESH_U23_RMIN) {
+                if (pend_runs == 0u)
+                    gap_start = pos;
+                pend += r;
+                pend_runs++;
+            } else {
+                for (t = 0u; t < pend; t++) {
+                    dst[s++] = src[gap_start + t];
+                    lit_w++;
+                }
+                dst[s++] = src[pos]; /* head */
+                lit_w++;
+                pend = 0u;
+                pend_runs = 0u;
+                ti++;
+            }
+            pos = j;
+        }
+        if (ti != tokc || lit_w != litc)
+            return 0;
+    }
+    pos = 0u; /* TOK: rep0 tokens (first lit=L, rest lit=G+1/3-esc). */
+    ti = 0u;
+    {
+        unsigned pend = 0u;
+        int first_tok = 1;
+        while (pos < size) {
+            unsigned r, litf;
+            uint32_t mc;
+            j = pos + 1u;
+            while (j < size && src[j] == src[pos])
+                j++;
+            r = (unsigned)(j - pos);
+            if (r < LZMESH_U23_RMIN) {
+                pend += r;
+            } else {
+                if (first_tok)
+                    litf = pend;
+                else if (pend == 2u)
+                    litf = 3u;
+                else
+                    litf = pend + 1u;
+                if (litf == 3u && (first_tok || pend != 2u))
+                    return 0;
+                mc = (uint32_t)r - 3u;
+                dst[s++] = lzmesh_u7_token_rep(litf, 0u,
+                                               mc > 6u ? 7u : mc);
+                pend = 0u;
+                first_tok = 0;
+                ti++;
+            }
+            pos = j;
+        }
+        if (ti != tokc)
+            return 0;
+    }
+    if (lenC > 0u) { /* LEN: per-token [lit-extra?]+[len-extra?] (S4.3). */
+        if (lenB == 1u) { /* REPEAT: common byte once. */
+            int done = 0;
+            pos = 0u;
+            {
+                unsigned pend = 0u;
+                int first_tok = 1;
+                while (pos < size && !done) {
+                    unsigned r, litf;
+                    uint32_t mc;
+                    j = pos + 1u;
+                    while (j < size && src[j] == src[pos])
+                        j++;
+                    r = (unsigned)(j - pos);
+                    if (r < LZMESH_U23_RMIN) {
+                        pend += r;
+                    } else {
+                        if (first_tok)
+                            litf = pend;
+                        else if (pend == 2u)
+                            litf = 3u;
+                        else
+                            litf = pend + 1u;
+                        mc = (uint32_t)r - 3u;
+                        if (litf == 3u) {
+                            dst[s++] = 0u; /* lit esc3 rest 0 */
+                            done = 1;
+                        } else if (mc > 6u) {
+                            uint8_t eb[5];
+                            lzmesh_u7_len_escape_write(mc - 7u, eb);
+                            dst[s++] = eb[0];
+                            done = 1;
+                        }
+                        pend = 0u;
+                        first_tok = 0;
+                    }
+                    pos = j;
+                }
+            }
+            if (!done)
+                return 0;
+        } else {
+            unsigned lw = 0u;
+            if (lenB != lenC)
+                return 0;
+            pos = 0u;
+            {
+                unsigned pend = 0u;
+                int first_tok = 1;
+                while (pos < size) {
+                    unsigned r, litf;
+                    uint32_t mc;
+                    j = pos + 1u;
+                    while (j < size && src[j] == src[pos])
+                        j++;
+                    r = (unsigned)(j - pos);
+                    if (r < LZMESH_U23_RMIN) {
+                        pend += r;
+                    } else {
+                        if (first_tok)
+                            litf = pend;
+                        else if (pend == 2u)
+                            litf = 3u;
+                        else
+                            litf = pend + 1u;
+                        if (litf == 3u) {
+                            if (first_tok || pend != 2u)
+                                return 0;
+                            dst[s++] = 0u; /* lit esc3 rest 0 */
+                            lw++;
+                        }
+                        mc = (uint32_t)r - 3u;
+                        if (mc > 6u) {
+                            uint8_t eb[5];
+                            unsigned eb_n, t;
+                            eb_n = lzmesh_u7_len_escape_write(mc - 7u,
+                                                              eb);
+                            for (t = 0u; t < eb_n; t++) {
+                                dst[s++] = eb[t];
+                                lw++;
+                            }
+                        }
+                        pend = 0u;
+                        first_tok = 0;
+                    }
+                    pos = j;
+                }
+            }
+            if (lw != lenC)
+                return 0;
+        }
+    }
+    /* DIST c0: 0 bytes. */
+    if (s != bo)
+        return 0; /* layout invariant; emit nothing */
+    lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenC, litc, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === wide-gap k-run rep-chain no-H COMP, levels 1/5/9 (owner: u27) === */
+/* SHAPE-R12CD (U23-R12C + U23-R12D close): k-run input (last run
+ * r>=3, >=1 wide gap: lead L>=3 or interior G>=3) emits rep0 chain
+ * over LONG runs only: each long run takes at its 2nd byte (rep d1,
+ * ml=r-1, mc=r-3); gap bytes are literals of the following token.
+ * First token lit_run = lead L (direct L<=2 per u12 rule; esc3 +
+ * rest L-3 for L>=3, the u12 p4..8 first-token pattern); non-first
+ * lit_run = G+1 (direct 1..2; esc3 + rest G-2 for G>=2; G==2 rest
+ * 0 is u23-verbatim). Rest bytes via len_escape_write 255-chain
+ * (S3.10, shared by all escapes). Len lane per token
+ * [lit-extra?]+[len-extra?] in S4.3 intra-token order; mc esc7 iff
+ * >6 (1B or 5B); dist c0 (all rep); bo==fo; footer (tokc,lenC,
+ * litc,0) + END. Tok lane all-eq->REPEAT incl tc==1 (S5.5 + u24
+ * solo-0x48 pin); lit always RAW (varied-proof: every head differs
+ * from the byte before it; litc==1 impossible under feat gate);
+ * len REPEAT iff all extra bytes equal. Total litc+sum ml == n
+ * exact; C18 consumed litc; exact end, no terminator. Gates via
+ * comp_keep (S5.3, no size compare) + U27-REM9 (last-long r<10 ->
+ * 0: S5.4 Q30 9B gate, last-take rem<9 never happens; u26/R11
+ * precedent, native to u27; u21/u23 analogs sibling-owned).
+ * Disjoint from u19 (zero shorts) + u21 (wide veto) + u23 (pend>2
+ * veto) by the feat gate; u25-term never fires on shorts.
+ * Inherits U19-REP1 (+1-true-rep0 order), U19-L9S (L9-short, valid
+ * COMP), U12-L1VIS (+ u23 far-take e01 precedent), R-002 (F5 none).
+ * PERF: O(n) scans + O(1) emit; scratch-free. */
+#define LZMESH_U27_RMIN 3u /* long-run floor (rep2 floor + 2B head) */
+#define LZMESH_U27_REM9_MIN 10u /* U27-REM9: last-long r>=10 (rem>=9) */
+
+/* Validate + measure. Returns 1 with counts; 0 outside shape. */
+int lzmesh_u27_layout(const uint8_t *src, size_t size, uint32_t *tokc,
+                      uint32_t *litc, uint32_t *lenC, uint32_t *lenB,
+                      uint32_t *modes, uint32_t *bo, uint32_t *fo,
+                      uint32_t *minLong) {
+    size_t pos, j;
+    unsigned tc, lc_lit, mnL;
+    unsigned pend, lastR;
+    uint32_t lc, lenb, mlen, mtok, tokb;
+    uint64_t b;
+    uint8_t first, first_tb;
+    int have_first, all_eq, first_tok, feat, have_tb, tok_eq;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
+        || modes == NULL || bo == NULL || fo == NULL
+        || minLong == NULL)
+        return 0;
+    tc = 0u;
+    lc_lit = 0u;
+    pend = 0u;
+    mnL = (unsigned)size; /* <=MAX, fits */
+    lastR = 0u;
+    lc = 0u;
+    have_first = 0;
+    all_eq = 1;
+    first = 0u;
+    first_tok = 1;
+    feat = 0;
+    have_tb = 0;
+    tok_eq = 1;
+    first_tb = 0u;
+    pos = 0u;
+    while (pos < size) {
+        unsigned r, litf, lit_run;
+        uint32_t mc0;
+        uint8_t tb;
+        int is_last;
+        j = pos + 1u;
+        while (j < size && src[j] == src[pos])
+            j++;
+        r = (unsigned)(j - pos);
+        is_last = (j == size);
+        if (r < LZMESH_U27_RMIN) {
+            if (is_last)
+                return 0; /* trailing short: terminator open (u28) */
+            pend += r;
+        } else {
+            if (r < mnL)
+                mnL = r;
+            lastR = r;
+            if (first_tok) {
+                lit_run = pend; /* lead L */
+                litf = (pend <= 2u) ? pend : 3u;
+                if (pend >= 3u)
+                    feat = 1; /* R12D: wide lead */
+            } else {
+                lit_run = pend + 1u; /* gap G + head */
+                litf = (lit_run <= 2u) ? lit_run : 3u;
+                if (pend >= 3u)
+                    feat = 1; /* R12C: wide interior gap */
+            }
+            /* tok all-eq fold (S5.5; byte-identical formula to emit) */
+            mc0 = (uint32_t)r - 3u;
+            tb = lzmesh_u7_token_rep(litf, 0u, mc0 > 6u ? 7u : mc0);
+            if (!have_tb) {
+                first_tb = tb;
+                have_tb = 1;
+            } else if (tb != first_tb) {
+                tok_eq = 0;
+            }
+            tc++;
+            lc_lit += pend + 1u;
+            if (litf == 3u) {
+                /* lit esc3 rest = lit_run-3, 255-chain (Q5/S3.10);
+                 * first in token order (S4.3). lit_run>=3 here. */
+                uint8_t eb[5];
+                unsigned eb_n, t;
+                eb_n = lzmesh_u7_len_escape_write(lit_run - 3u, eb);
+                for (t = 0u; t < eb_n; t++) {
+                    if (!have_first) {
+                        first = eb[t];
+                        have_first = 1;
+                    } else if (eb[t] != first) {
+                        all_eq = 0;
+                    }
+                    lc++;
+                }
+            }
+            if ((uint32_t)r - 3u > 6u) { /* mc=r-3 esc7 (Q6) */
+                uint8_t eb[5];
+                unsigned eb_n, t;
+                eb_n = lzmesh_u7_len_escape_write((uint32_t)r - 3u - 7u,
+                                                  eb);
+                for (t = 0u; t < eb_n; t++) {
+                    if (!have_first) {
+                        first = eb[t];
+                        have_first = 1;
+                    } else if (eb[t] != first) {
+                        all_eq = 0;
+                    }
+                    lc++;
+                }
+            }
+            pend = 0u;
+            first_tok = 0;
+        }
+        pos = j;
+    }
+    if (tc == 0u || !feat)
+        return 0; /* k==1 u9-owned; no-wide-gap u19/u21/u23-owned */
+    if (lastR < LZMESH_U27_REM9_MIN)
+        return 0; /* U27-REM9: last take rem<9 (S5.4 Q30) */
+    mlen = lzmesh_u4_mode_trivial(lc, all_eq);
+    if (mlen == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* no-H only */
+    mtok = lzmesh_u4_mode_trivial(tc, tok_eq); /* S5.5 all-eq->REPEAT */
+    if (mtok == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* tok HUF (large-k open) */
+    if (lzmesh_u4_mode_trivial(lc_lit, 0) == LZMESH_U4_MODE_HUFFMAN)
+        return 0; /* lit HUF (open) */
+    lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
+    tokb = (mtok == LZMESH_U4_MODE_REPEAT) ? 1u : tc;
+    *modes = lzmesh_u4_modes_pack(mtok, mlen,
+                                  LZMESH_U4_MODE_RAW,
+                                  LZMESH_U4_MODE_RAW);
+    b = (uint64_t)9 + (uint64_t)lc_lit + (uint64_t)tokb
+        + (uint64_t)lenb;
+    if (b > (uint64_t)LZMESH_U1_DS_MAX)
+        return 0; /* u32-unsafe huge (TIER-2 vetoes anyway) */
+    *bo = (uint32_t)b;
+    *fo = (uint32_t)b;
+    *tokc = tc;
+    *litc = lc_lit;
+    *lenC = lc;
+    *lenB = lenb;
+    *minLong = mnL;
+    return 1;
+}
+
+int lzmesh_u27_want(const uint8_t *src, size_t size, int level) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, mnL;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded: no finding (S5.7c) */
+    if (!lzmesh_u27_layout(src, size, &tokc, &litc, &lenC, &lenB,
+                           &modes, &bo, &fo, &mnL))
+        return 0;
+    (void)tokc;
+    (void)lenC;
+    (void)lenB;
+    (void)modes;
+    if (!lzmesh_u3_take_floor_ok(level, 1, mnL - 1u))
+        return 0; /* rep floor on shortest long take */
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, litc, 1);
+}
+
+size_t lzmesh_u27_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, mnL, ds;
+    uint32_t mtok, tokB;
+    size_t need, s, pos, j;
+    unsigned ti, lit_w;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_u27_layout(src, size, &tokc, &litc, &lenC, &lenB,
+                           &modes, &bo, &fo, &mnL))
+        return 0;
+    (void)mnL;
+    mtok = (modes >> 3) & 7u; /* S2.5 tok lane (pack tok,len,..) */
+    tokB = (mtok == LZMESH_U4_MODE_REPEAT) ? 1u : tokc;
+    need = (size_t)fo + 10u + 1u; /* block + END */
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if ((size_t)9 + (size_t)litc + (size_t)tokB + (size_t)lenB
+        != (size_t)bo)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    pos = 0u; /* LIT: per long run, pending gap bytes then head. */
+    ti = 0u;
+    lit_w = 0u;
+    {
+        size_t gap_start = 0u;
+        unsigned pend = 0u;
+        while (pos < size) {
+            unsigned r, t;
+            j = pos + 1u;
+            while (j < size && src[j] == src[pos])
+                j++;
+            r = (unsigned)(j - pos);
+            if (r < LZMESH_U27_RMIN) {
+                if (pend == 0u)
+                    gap_start = pos;
+                pend += r;
+            } else {
+                for (t = 0u; t < pend; t++) {
+                    dst[s++] = src[gap_start + t];
+                    lit_w++;
+                }
+                dst[s++] = src[pos]; /* head */
+                lit_w++;
+                pend = 0u;
+                ti++;
+            }
+            pos = j;
+        }
+        if (ti != tokc || lit_w != litc)
+            return 0;
+    }
+    pos = 0u; /* TOK: rep0 (first lit=L/3-esc, rest lit=G+1/3-esc). */
+    ti = 0u;
+    {
+        unsigned pend = 0u;
+        int first_tok = 1;
+        while (pos < size) {
+            unsigned r, litf;
+            uint32_t mc;
+            j = pos + 1u;
+            while (j < size && src[j] == src[pos])
+                j++;
+            r = (unsigned)(j - pos);
+            if (r < LZMESH_U27_RMIN) {
+                pend += r;
+            } else {
+                if (first_tok)
+                    litf = (pend <= 2u) ? pend : 3u;
+                else
+                    litf = (pend + 1u <= 2u) ? pend + 1u : 3u;
+                if (litf > 3u)
+                    return 0;
+                mc = (uint32_t)r - 3u;
+                if (mtok != LZMESH_U4_MODE_REPEAT || ti == 0u)
+                    dst[s++] = lzmesh_u7_token_rep(litf, 0u,
+                                                   mc > 6u ? 7u : mc);
+                pend = 0u;
+                first_tok = 0;
+                ti++;
+            }
+            pos = j;
+        }
+        if (ti != tokc)
+            return 0;
+    }
+    if (lenC > 0u) { /* LEN: per-token [lit-extra?]+[len-extra?] (S4.3). */
+        if (lenB == 1u) { /* REPEAT: common byte once. */
+            int done = 0;
+            pos = 0u;
+            {
+                unsigned pend = 0u;
+                int first_tok = 1;
+                while (pos < size && !done) {
+                    unsigned r, lit_run;
+                    uint32_t mc;
+                    int lit_esc;
+                    j = pos + 1u;
+                    while (j < size && src[j] == src[pos])
+                        j++;
+                    r = (unsigned)(j - pos);
+                    if (r < LZMESH_U27_RMIN) {
+                        pend += r;
+                    } else {
+                        if (first_tok)
+                            lit_run = pend;
+                        else
+                            lit_run = pend + 1u;
+                        lit_esc = (lit_run >= 3u);
+                        mc = (uint32_t)r - 3u;
+                        if (lit_esc) {
+                            uint8_t eb[5];
+                            lzmesh_u7_len_escape_write(lit_run - 3u,
+                                                       eb);
+                            dst[s++] = eb[0];
+                            done = 1;
+                        } else if (mc > 6u) {
+                            uint8_t eb[5];
+                            lzmesh_u7_len_escape_write(mc - 7u, eb);
+                            dst[s++] = eb[0];
+                            done = 1;
+                        }
+                        pend = 0u;
+                        first_tok = 0;
+                    }
+                    pos = j;
+                }
+            }
+            if (!done)
+                return 0;
+        } else {
+            unsigned lw = 0u;
+            if (lenB != lenC)
+                return 0;
+            pos = 0u;
+            {
+                unsigned pend = 0u;
+                int first_tok = 1;
+                while (pos < size) {
+                    unsigned r, lit_run;
+                    uint32_t mc;
+                    j = pos + 1u;
+                    while (j < size && src[j] == src[pos])
+                        j++;
+                    r = (unsigned)(j - pos);
+                    if (r < LZMESH_U27_RMIN) {
+                        pend += r;
+                    } else {
+                        if (first_tok)
+                            lit_run = pend;
+                        else
+                            lit_run = pend + 1u;
+                        if (lit_run >= 3u) {
+                            uint8_t eb[5];
+                            unsigned eb_n, t;
+                            eb_n = lzmesh_u7_len_escape_write(
+                                lit_run - 3u, eb);
+                            for (t = 0u; t < eb_n; t++) {
+                                dst[s++] = eb[t];
+                                lw++;
+                            }
+                        }
+                        mc = (uint32_t)r - 3u;
+                        if (mc > 6u) {
+                            uint8_t eb[5];
+                            unsigned eb_n, t;
+                            eb_n = lzmesh_u7_len_escape_write(mc - 7u,
+                                                              eb);
+                            for (t = 0u; t < eb_n; t++) {
+                                dst[s++] = eb[t];
+                                lw++;
+                            }
+                        }
+                        pend = 0u;
+                        first_tok = 0;
+                    }
+                    pos = j;
+                }
+            }
+            if (lw != lenC)
+                return 0;
+        }
+    }
+    /* DIST c0: 0 bytes. */
+    if (s != bo)
+        return 0; /* layout invariant; emit nothing */
+    lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenC, litc, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === E1 trailing-short terminator SHAPE-R, levels 1/5/9 (owner: u29) === */
+/* SHAPE-R-TRAIL: k-run input with all-long live prefix (nl>=1 runs
+ * r>=3) + trailing short suffix (1+ runs r<=2, total R in [1,9]).
+ * Live takes at 1 + s_i+1 (u19-verbatim rep0/ml=r-1/lit0-first/
+ * lit1-rest; every live take rem>=9 via single last-take check,
+ * S5.4 Q30); trailing R via S5.3.a terminator: R==1 tok 0x40 /
+ * R==2 tok 0x80 (direct lit, ZERO term len bytes, ml2 truncate
+ * S4.4) / R>=3 tok 0xC0 + ONE len extra R-3 (u28-oracle-proven,
+ * ZERO overhang). Counts: tokc=nl+1, litc=nl+R, lenC=live+
+ * (R>=3); distc=0; bo==fo; TIER via comp_keep. Disjoint: R==0
+ * exact-end + blocked-live + interior-shorts all 0 here
+ * (sibling-owned / future combo); u19-u28 all 0 on trailing-
+ * short inputs by construction. S5.9.a: U29-R1ABS (R==1 separate
+ * 0x40 vs live-absorb), U29-CLASS (class wording vs token formula
+ * -- formula wins); inherits U19-REP1/L9S, U12-L1VIS, R-002.
+ * PERF: O(n) scans + O(1) emit; scratch-free. */
+int lzmesh_u29_trail_layout(const uint8_t *src, size_t size,
+                            uint32_t *tokc, uint32_t *litc,
+                            uint32_t *lenC, uint32_t *lenB,
+                            uint32_t *modes, uint32_t *bo,
+                            uint32_t *fo) {
+    unsigned kk, nl, e, t;
+    size_t suf, R;
+    uint32_t live_lc, lit_c, tok_c, len_c, lenb, tokb, litb;
+    uint32_t m_lit, m_tok, m_len;
+    uint64_t b;
+    uint8_t first_len, first_tok, first_lit, term_tok;
+    int have_llen, have_tok, have_lit;
+    int len_eq, tok_eq, lit_eq;
+    size_t buf[21846];
+    unsigned nb;
+    size_t pos, q;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
+        || modes == NULL || bo == NULL || fo == NULL)
+        return 0;
+    kk = lzmesh_u19_runs(src, size, NULL);
+    if (kk < 2u)
+        return 0;
+    if (kk > 21845u)
+        return 0;
+    nb = 0u;
+    pos = 0u;
+    while (pos < size && nb < kk) {
+        buf[nb++] = pos;
+        q = pos + 1u;
+        while (q < size && src[q] == src[pos])
+            q++;
+        pos = q;
+    }
+    if (nb != kk)
+        return 0;
+    /* trailing suffix = maximal short-run tail; live = runs[0..nl). */
+    nl = kk;
+    while (nl > 0u) {
+        size_t rs = buf[nl - 1u];
+        size_t re = (nl < kk) ? buf[nl] : size;
+        if (re - rs >= LZMESH_U19_RMIN)
+            break;
+        nl--;
+    }
+    if (nl == 0u || nl >= kk)
+        return 0; /* all-short (no live) / exact-end (no trailing) */
+    e = nl - 1u;
+    for (t = 0u; t < nl; t++) {
+        size_t rs = buf[t];
+        size_t re = buf[t + 1u];
+        if (re - rs < LZMESH_U19_RMIN)
+            return 0; /* interior/lead short: future combo */
+    }
+    suf = buf[nl];
+    R = size - suf;
+    if (R < 1u || R >= 10u)
+        return 0;
+    { /* every live take rem>=9 (rem decreases -> last-take check). */
+        size_t plast = (e == 0u) ? 1u : buf[e] + 1u;
+        if (plast + 9u > size)
+            return 0; /* blocked live take: future combo */
+    }
+    if (R == 1u)
+        term_tok = 0x40u; /* S5.3.a token min(R,3)<<6|0 (U29-R1ABS) */
+    else if (R == 2u)
+        term_tok = 0x80u; /* token formula + class agree */
+    else
+        term_tok = 0xC0u; /* u28-oracle-proven */
+    live_lc = 0u;
+    have_llen = 0;
+    len_eq = 1;
+    first_len = 0u;
+    for (t = 0u; t < nl; t++) {
+        size_t rs = buf[t];
+        size_t re = buf[t + 1u];
+        unsigned r = (unsigned)(re - rs);
+        uint32_t mc;
+        if (r < LZMESH_U19_RMIN)
+            return 0;
+        mc = (uint32_t)r - 3u;
+        if (mc > 6u) {
+            uint8_t eb[5];
+            unsigned eb_n, u;
+            eb_n = lzmesh_u7_len_escape_write(mc - 7u, eb);
+            for (u = 0u; u < eb_n; u++) {
+                if (!have_llen) {
+                    first_len = eb[u];
+                    have_llen = 1;
+                } else if (eb[u] != first_len) {
+                    len_eq = 0;
+                }
+                live_lc++;
+            }
+        }
+    }
+    if (R >= 3u) { /* ONE term len byte R-3 (u28 pin verbatim) */
+        uint8_t tb0 = (uint8_t)(R - 3u);
+        if (!have_llen) {
+            first_len = tb0;
+            have_llen = 1;
+        } else if (tb0 != first_len) {
+            len_eq = 0;
+        }
+        live_lc++;
+    }
+    len_c = live_lc;
+    have_tok = 0;
+    tok_eq = 1;
+    first_tok = 0u;
+    for (t = 0u; t < nl; t++) {
+        size_t rs = buf[t];
+        size_t re = buf[t + 1u];
+        unsigned r = (unsigned)(re - rs);
+        unsigned litf = (t == 0u) ? 0u : 1u;
+        uint32_t mc = (uint32_t)r - 3u;
+        uint8_t tb = lzmesh_u7_token_rep(litf, 0u, mc > 6u ? 7u : mc);
+        if (!have_tok) {
+            first_tok = tb;
+            have_tok = 1;
+        } else if (tb != first_tok) {
+            tok_eq = 0;
+        }
+    }
+    if (!have_tok) {
+        first_tok = term_tok;
+        have_tok = 1;
+    } else if (term_tok != first_tok) {
+        tok_eq = 0;
+    }
+    tok_c = nl + 1u;
+    have_lit = 0;
+    lit_eq = 1;
+    first_lit = 0u;
+    for (t = 0u; t < nl; t++) {
+        uint8_t lb = src[buf[t]];
+        if (!have_lit) {
+            first_lit = lb;
+            have_lit = 1;
+        } else if (lb != first_lit) {
+            lit_eq = 0;
+        }
+    }
+    for (q = suf; q < size; q++) {
+        if (!have_lit) {
+            first_lit = src[q];
+            have_lit = 1;
+        } else if (src[q] != first_lit) {
+            lit_eq = 0;
+        }
+    }
+    /* ZERO overhang: lit = nl live heads + R trailing. */
+    lit_c = nl + (uint32_t)R;
+    m_lit = lzmesh_u4_mode_trivial(lit_c, lit_eq);
+    if (m_lit == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    m_tok = lzmesh_u4_mode_trivial(tok_c, tok_eq);
+    if (m_tok == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    m_len = lzmesh_u4_mode_trivial(len_c, len_eq);
+    if (m_len == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    litb = (m_lit == LZMESH_U4_MODE_REPEAT) ? 1u : lit_c;
+    tokb = (m_tok == LZMESH_U4_MODE_REPEAT) ? 1u : tok_c;
+    lenb = (m_len == LZMESH_U4_MODE_REPEAT) ? 1u : len_c;
+    *modes = lzmesh_u4_modes_pack(m_tok, m_len, m_lit,
+                                  LZMESH_U4_MODE_RAW);
+    b = (uint64_t)9 + (uint64_t)litb + (uint64_t)tokb
+        + (uint64_t)lenb;
+    if (b > (uint64_t)LZMESH_U1_DS_MAX)
+        return 0;
+    *bo = (uint32_t)b;
+    *fo = (uint32_t)b;
+    *tokc = tok_c;
+    *litc = lit_c;
+    *lenC = len_c;
+    *lenB = lenb;
+    return 1;
+}
+
+int lzmesh_u29_want(const uint8_t *src, size_t size, int level) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded: no finding (S5.7c) */
+    if (!lzmesh_u29_trail_layout(src, size, &tokc, &litc, &lenC,
+                                 &lenB, &modes, &bo, &fo))
+        return 0;
+    { /* rep floor on shortest LIVE take (shape already validated). */
+        size_t p = 0u;
+        unsigned mnl = 0u;
+        while (p < size) {
+            size_t q = p + 1u;
+            unsigned r;
+            while (q < size && src[q] == src[p])
+                q++;
+            r = (unsigned)(q - p);
+            if (r < LZMESH_U19_RMIN)
+                break; /* trailing suffix starts */
+            if (mnl == 0u || r < mnl)
+                mnl = r;
+            p = q;
+        }
+        if (mnl < LZMESH_U19_RMIN)
+            return 0;
+        if (!lzmesh_u3_take_floor_ok(level, 1, mnl - 1u))
+            return 0;
+    }
+    (void)tokc;
+    (void)lenC;
+    (void)lenB;
+    (void)modes;
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, litc, 1);
+}
+
+size_t lzmesh_u29_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, ds;
+    size_t need, s, suf, R, pos, q;
+    unsigned nl, t, u;
+    uint8_t term_tok;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_u29_trail_layout(src, size, &tokc, &litc, &lenC,
+                                 &lenB, &modes, &bo, &fo))
+        return 0;
+    need = (size_t)fo + 10u + 1u;
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    /* re-derive live runs + suffix (same scan as layout). */
+    nl = 0u;
+    pos = 0u;
+    while (pos < size) {
+        size_t rs = pos;
+        unsigned r;
+        q = pos + 1u;
+        while (q < size && src[q] == src[pos])
+            q++;
+        r = (unsigned)(q - rs);
+        if (r < LZMESH_U19_RMIN)
+            break;
+        nl++;
+        pos = q;
+    }
+    suf = pos;
+    if (nl == 0u || suf >= size)
+        return 0;
+    R = size - suf;
+    if (R < 1u || R >= 10u)
+        return 0;
+    if (R == 1u)
+        term_tok = 0x40u;
+    else if (R == 2u)
+        term_tok = 0x80u;
+    else
+        term_tok = 0xC0u;
+    if (tokc != nl + 1u)
+        return 0;
+    if (litc != nl + (uint32_t)R)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    /* LIT: live heads (nl) + trailing R, ZERO overhang (or REPEAT). */
+    if ((modes & 7u) == LZMESH_U4_MODE_REPEAT) {
+        dst[s++] = src[0];
+    } else {
+        pos = 0u;
+        for (t = 0u; t < nl; t++) {
+            size_t st = pos;
+            if (st >= size)
+                return 0;
+            dst[s++] = src[st];
+            q = pos + 1u;
+            while (q < size && src[q] == src[pos])
+                q++;
+            pos = q;
+        }
+        for (q = suf; q < size; q++)
+            dst[s++] = src[q];
+    }
+    /* TOK: live rep toks (nl) + term_tok (or REPEAT 1B). */
+    if (((modes >> 3) & 7u) == LZMESH_U4_MODE_REPEAT) {
+        uint32_t mc0;
+        size_t re0;
+        unsigned r0;
+        pos = 0u;
+        q = 1u;
+        while (q < size && src[q] == src[0])
+            q++;
+        re0 = q;
+        r0 = (unsigned)(re0 - 0u);
+        if (r0 < LZMESH_U19_RMIN)
+            return 0;
+        mc0 = (uint32_t)r0 - 3u;
+        dst[s++] = lzmesh_u7_token_rep(0u, 0u, mc0 > 6u ? 7u : mc0);
+    } else {
+        pos = 0u;
+        for (t = 0u; t < nl; t++) {
+            size_t rs = pos;
+            size_t re;
+            unsigned r, litf;
+            uint32_t mc;
+            q = pos + 1u;
+            while (q < size && src[q] == src[pos])
+                q++;
+            re = q;
+            pos = q;
+            if (rs >= size || re > size || re <= rs)
+                return 0;
+            r = (unsigned)(re - rs);
+            if (r < LZMESH_U19_RMIN)
+                return 0;
+            litf = (t == 0u) ? 0u : 1u;
+            mc = (uint32_t)r - 3u;
+            dst[s++] = lzmesh_u7_token_rep(litf, 0u,
+                                           mc > 6u ? 7u : mc);
+        }
+        dst[s++] = term_tok;
+    }
+    /* LEN: live extras (token order) + [R-3] iff R>=3 (or REPEAT). */
+    if (lenC > 0u) {
+        if (((modes >> 6) & 7u) == LZMESH_U4_MODE_REPEAT) {
+            /* REPEAT single byte: first len byte in stream order. */
+            int done = 0;
+            pos = 0u;
+            for (t = 0u; t < nl && !done; t++) {
+                size_t rs = pos;
+                size_t re;
+                unsigned r;
+                uint32_t mc;
+                q = pos + 1u;
+                while (q < size && src[q] == src[pos])
+                    q++;
+                re = q;
+                pos = q;
+                r = (unsigned)(re - rs);
+                mc = (uint32_t)r - 3u;
+                if (mc > 6u) {
+                    uint8_t eb[5];
+                    lzmesh_u7_len_escape_write(mc - 7u, eb);
+                    dst[s++] = eb[0];
+                    done = 1;
+                }
+            }
+            if (!done && R >= 3u) {
+                dst[s++] = (uint8_t)(R - 3u);
+                done = 1;
+            }
+            if (!done)
+                return 0;
+            for (u = 1u; u < lenB; u++)
+                (void)u;
+            if (lenB != 1u)
+                return 0;
+        } else {
+            unsigned lw = 0u;
+            if (lenB != lenC)
+                return 0;
+            pos = 0u;
+            for (t = 0u; t < nl; t++) {
+                size_t rs = pos;
+                size_t re;
+                unsigned r;
+                uint32_t mc;
+                q = pos + 1u;
+                while (q < size && src[q] == src[pos])
+                    q++;
+                re = q;
+                pos = q;
+                r = (unsigned)(re - rs);
+                mc = (uint32_t)r - 3u;
+                if (mc > 6u) {
+                    uint8_t eb[5];
+                    unsigned eb_n, w;
+                    eb_n = lzmesh_u7_len_escape_write(mc - 7u, eb);
+                    for (w = 0u; w < eb_n; w++) {
+                        dst[s++] = eb[w];
+                        lw++;
+                    }
+                }
+            }
+            if (R >= 3u) {
+                dst[s++] = (uint8_t)(R - 3u);
+                lw++;
+            }
+            if (lw != lenC)
+                return 0;
+        }
+    }
+    /* DIST c0: 0 bytes. */
+    if (s != bo)
+        return 0;
+    lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenC, litc, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === E1 short-live + trailing-term combo SHAPE-R, levels 1/5/9 (owner: u30) === */
+/* SHAPE-R-TC1: k-run input (kk>=2) with short-bearing live prefix +
+ * trailing short suffix (total R in [1,9]). Live = runs[0..nl):
+ * >=1 long run (r>=3, takes) + >=1 short run (u21-legal: run0
+ * r in {1,2}, interior r==1 non-adjacent); live takes at long-run
+ * 2nd bytes (u21-verbatim: shorts are pending lits, no takes;
+ * every take rem>=9 via single last-take check, S5.4 Q30).
+ * Trailing R via S5.3.a terminator (u29-verbatim): R==1 tok 0x40
+ * / R==2 tok 0x80 (ZERO term len bytes, S4.4 trunc) / R>=3 tok
+ * 0xC0 + ONE len extra R-3 (ZERO overhang). Counts: tokc=nLong+1,
+ * litc=liveLits+R, lenC=live+(R>=3); distc=0; bo==fo; TIER via
+ * comp_keep. Disjoint: trailing vetoes u21/u23/u27; mn<3 vetoes
+ * u19/u28; live shorts veto u29. Inherits U29-R1ABS/U29-CLASS,
+ * U19-REP1/L9S, U12-L1VIS, R-002. No new grammar (u21-live +
+ * u29-term glue). PERF: O(n) scans + O(1) emit; scratch-free. */
+int lzmesh_u30_tc1_layout(const uint8_t *src, size_t size,
+                          uint32_t *tokc, uint32_t *litc,
+                          uint32_t *lenC, uint32_t *lenB,
+                          uint32_t *modes, uint32_t *bo,
+                          uint32_t *fo) {
+    unsigned kk, nl, t;
+    size_t suf, R;
+    uint32_t live_lc, lit_c, tok_c, len_c, lenb, tokb, litb;
+    uint32_t m_lit, m_tok, m_len;
+    uint64_t b;
+    uint8_t first_len, first_tok, first_lit, term_tok;
+    int have_llen, have_tok, have_lit;
+    int len_eq, tok_eq, lit_eq;
+    size_t buf[21846];
+    unsigned nb;
+    size_t pos, q;
+    unsigned tc, nshort, pend, live_lits;
+    int first_tokf;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
+        || modes == NULL || bo == NULL || fo == NULL)
+        return 0;
+    kk = lzmesh_u19_runs(src, size, NULL);
+    if (kk < 2u)
+        return 0;
+    if (kk > 21845u)
+        return 0;
+    nb = 0u;
+    pos = 0u;
+    while (pos < size && nb < kk) {
+        buf[nb++] = pos;
+        q = pos + 1u;
+        while (q < size && src[q] == src[pos])
+            q++;
+        pos = q;
+    }
+    if (nb != kk)
+        return 0;
+    /* trailing suffix = maximal short-run tail; live = runs[0..nl). */
+    nl = kk;
+    while (nl > 0u) {
+        size_t rs = buf[nl - 1u];
+        size_t re = (nl < kk) ? buf[nl] : size;
+        if (re - rs >= LZMESH_U19_RMIN)
+            break;
+        nl--;
+    }
+    if (nl == 0u || nl >= kk)
+        return 0; /* all-short (no live) / exact-end (no trailing) */
+    /* live prefix: u21-legal shorts + >=1 long + >=1 short. */
+    tc = 0u;
+    nshort = 0u;
+    pend = 0u;
+    live_lits = 0u;
+    first_tokf = 1;
+    live_lc = 0u;
+    have_llen = 0;
+    len_eq = 1;
+    first_len = 0u;
+    have_tok = 0;
+    tok_eq = 1;
+    first_tok = 0u;
+    for (t = 0u; t < nl; t++) {
+        size_t rs = buf[t];
+        size_t re = buf[t + 1u];
+        unsigned r = (unsigned)(re - rs);
+        if (r < LZMESH_U19_RMIN) {
+            if (t > 0u && r != 1u)
+                return 0; /* interior r==2: lit-esc open */
+            if (t > 0u && pend > 0u)
+                return 0; /* adjacent shorts: lit-esc open */
+            pend = r; /* 1..2 (run0) or 1 (interior) */
+            nshort++;
+        } else {
+            unsigned litf = first_tokf ? pend : pend + 1u;
+            uint32_t mc = (uint32_t)r - 3u;
+            uint8_t tb;
+            if (litf > 2u)
+                return 0; /* belt-and-braces */
+            tb = lzmesh_u7_token_rep(litf, 0u, mc > 6u ? 7u : mc);
+            if (!have_tok) {
+                first_tok = tb;
+                have_tok = 1;
+            } else if (tb != first_tok) {
+                tok_eq = 0;
+            }
+            tc++;
+            live_lits += pend + 1u;
+            if (mc > 6u) {
+                uint8_t eb[5];
+                unsigned eb_n, u;
+                eb_n = lzmesh_u7_len_escape_write(mc - 7u, eb);
+                for (u = 0u; u < eb_n; u++) {
+                    if (!have_llen) {
+                        first_len = eb[u];
+                        have_llen = 1;
+                    } else if (eb[u] != first_len) {
+                        len_eq = 0;
+                    }
+                    live_lc++;
+                }
+            }
+            pend = 0u;
+            first_tokf = 0;
+        }
+    }
+    if (tc == 0u || nshort == 0u)
+        return 0; /* no takes / no shorts (u29-owned) */
+    if (pend != 0u)
+        return 0; /* live ends short: impossible (maximal tail) */
+    suf = buf[nl];
+    R = size - suf;
+    if (R < 1u || R >= 10u)
+        return 0;
+    { /* last live take rem>=9 (takes monotonic; run[nl-1] long). */
+        size_t plast = buf[nl - 1u] + 1u;
+        if (plast + 9u > size)
+            return 0; /* blocked live take: future combo */
+    }
+    if (R == 1u)
+        term_tok = 0x40u; /* S5.3.a token min(R,3)<<6|0 (U29-R1ABS) */
+    else if (R == 2u)
+        term_tok = 0x80u; /* token formula + class agree */
+    else
+        term_tok = 0xC0u; /* u28-oracle-proven */
+    if (R >= 3u) { /* ONE term len byte R-3 (u28 pin verbatim) */
+        uint8_t tb0 = (uint8_t)(R - 3u);
+        if (!have_llen) {
+            first_len = tb0;
+            have_llen = 1;
+        } else if (tb0 != first_len) {
+            len_eq = 0;
+        }
+        live_lc++;
+    }
+    len_c = live_lc;
+    if (!have_tok) {
+        first_tok = term_tok;
+        have_tok = 1;
+    } else if (term_tok != first_tok) {
+        tok_eq = 0;
+    }
+    tok_c = tc + 1u;
+    /* LIT fold in stream order: live (pending + heads) + trailing R. */
+    have_lit = 0;
+    lit_eq = 1;
+    first_lit = 0u;
+    for (t = 0u; t < nl; t++) {
+        size_t rs = buf[t];
+        size_t re = buf[t + 1u];
+        unsigned r = (unsigned)(re - rs);
+        if (r < LZMESH_U19_RMIN) {
+            for (q = rs; q < re; q++) {
+                if (!have_lit) {
+                    first_lit = src[q];
+                    have_lit = 1;
+                } else if (src[q] != first_lit) {
+                    lit_eq = 0;
+                }
+            }
+        } else {
+            if (!have_lit) {
+                first_lit = src[rs];
+                have_lit = 1;
+            } else if (src[rs] != first_lit) {
+                lit_eq = 0;
+            }
+        }
+    }
+    for (q = suf; q < size; q++) {
+        if (!have_lit) {
+            first_lit = src[q];
+            have_lit = 1;
+        } else if (src[q] != first_lit) {
+            lit_eq = 0;
+        }
+    }
+    /* ZERO overhang: lit = live (pending + heads) + R trailing. */
+    lit_c = live_lits + (uint32_t)R;
+    m_lit = lzmesh_u4_mode_trivial(lit_c, lit_eq);
+    if (m_lit == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    m_tok = lzmesh_u4_mode_trivial(tok_c, tok_eq);
+    if (m_tok == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    m_len = lzmesh_u4_mode_trivial(len_c, len_eq);
+    if (m_len == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    litb = (m_lit == LZMESH_U4_MODE_REPEAT) ? 1u : lit_c;
+    tokb = (m_tok == LZMESH_U4_MODE_REPEAT) ? 1u : tok_c;
+    lenb = (m_len == LZMESH_U4_MODE_REPEAT) ? 1u : len_c;
+    *modes = lzmesh_u4_modes_pack(m_tok, m_len, m_lit,
+                                  LZMESH_U4_MODE_RAW);
+    b = (uint64_t)9 + (uint64_t)litb + (uint64_t)tokb
+        + (uint64_t)lenb;
+    if (b > (uint64_t)LZMESH_U1_DS_MAX)
+        return 0;
+    *bo = (uint32_t)b;
+    *fo = (uint32_t)b;
+    *tokc = tok_c;
+    *litc = lit_c;
+    *lenC = len_c;
+    *lenB = lenb;
+    return 1;
+}
+
+int lzmesh_u30_want(const uint8_t *src, size_t size, int level) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded: no finding (S5.7c) */
+    if (!lzmesh_u30_tc1_layout(src, size, &tokc, &litc, &lenC,
+                               &lenB, &modes, &bo, &fo))
+        return 0;
+    { /* rep floor on shortest LONG live take (u21 rule). */
+        size_t buf[21846];
+        unsigned kk, nl, t, nb, mnl;
+        size_t pos, q;
+        kk = lzmesh_u19_runs(src, size, NULL);
+        if (kk < 2u || kk > 21845u)
+            return 0;
+        nb = 0u;
+        pos = 0u;
+        while (pos < size && nb < kk) {
+            buf[nb++] = pos;
+            q = pos + 1u;
+            while (q < size && src[q] == src[pos])
+                q++;
+            pos = q;
+        }
+        if (nb != kk)
+            return 0;
+        nl = kk;
+        while (nl > 0u) {
+            size_t rs = buf[nl - 1u];
+            size_t re = (nl < kk) ? buf[nl] : size;
+            if (re - rs >= LZMESH_U19_RMIN)
+                break;
+            nl--;
+        }
+        if (nl == 0u || nl >= kk)
+            return 0;
+        mnl = 0u;
+        for (t = 0u; t < nl; t++) {
+            size_t rs = buf[t];
+            size_t re = buf[t + 1u];
+            unsigned r = (unsigned)(re - rs);
+            if (r < LZMESH_U19_RMIN)
+                continue; /* shorts have no takes */
+            if (mnl == 0u || r < mnl)
+                mnl = r;
+        }
+        if (mnl < LZMESH_U19_RMIN)
+            return 0;
+        if (!lzmesh_u3_take_floor_ok(level, 1, mnl - 1u))
+            return 0;
+    }
+    (void)tokc;
+    (void)lenC;
+    (void)lenB;
+    (void)modes;
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, litc, 1);
+}
+
+size_t lzmesh_u30_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, ds;
+    size_t need, s, suf, R;
+    unsigned kk, nl, t, u, tc, live_lits;
+    size_t buf[21846];
+    unsigned nb;
+    size_t pos, q;
+    uint8_t term_tok;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_u30_tc1_layout(src, size, &tokc, &litc, &lenC,
+                               &lenB, &modes, &bo, &fo))
+        return 0;
+    need = (size_t)fo + 10u + 1u;
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    /* re-derive live runs + suffix (same scan as layout). */
+    kk = lzmesh_u19_runs(src, size, NULL);
+    if (kk < 2u || kk > 21845u)
+        return 0;
+    nb = 0u;
+    pos = 0u;
+    while (pos < size && nb < kk) {
+        buf[nb++] = pos;
+        q = pos + 1u;
+        while (q < size && src[q] == src[pos])
+            q++;
+        pos = q;
+    }
+    if (nb != kk)
+        return 0;
+    nl = kk;
+    while (nl > 0u) {
+        size_t rs = buf[nl - 1u];
+        size_t re = (nl < kk) ? buf[nl] : size;
+        if (re - rs >= LZMESH_U19_RMIN)
+            break;
+        nl--;
+    }
+    if (nl == 0u || nl >= kk)
+        return 0;
+    tc = 0u;
+    live_lits = 0u;
+    {
+        unsigned pend = 0u;
+        for (t = 0u; t < nl; t++) {
+            size_t rs = buf[t];
+            size_t re = buf[t + 1u];
+            unsigned r = (unsigned)(re - rs);
+            if (r < LZMESH_U19_RMIN) {
+                pend = r;
+            } else {
+                tc++;
+                live_lits += pend + 1u;
+                pend = 0u;
+            }
+        }
+    }
+    suf = buf[nl];
+    if (suf >= size)
+        return 0;
+    R = size - suf;
+    if (R < 1u || R >= 10u)
+        return 0;
+    if (tc == 0u)
+        return 0;
+    if (R == 1u)
+        term_tok = 0x40u;
+    else if (R == 2u)
+        term_tok = 0x80u;
+    else
+        term_tok = 0xC0u;
+    if (tokc != tc + 1u)
+        return 0;
+    if (litc != live_lits + (uint32_t)R)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    /* LIT: live (pending + heads) + trailing R (or REPEAT 1B). */
+    if ((modes & 7u) == LZMESH_U4_MODE_REPEAT) {
+        dst[s++] = src[0];
+    } else {
+        pos = 0u;
+        while (pos < suf) {
+            unsigned r;
+            size_t v;
+            q = pos + 1u;
+            while (q < suf && src[q] == src[pos])
+                q++;
+            r = (unsigned)(q - pos);
+            if (r < LZMESH_U19_RMIN) {
+                for (v = pos; v < q; v++)
+                    dst[s++] = src[v];
+            } else {
+                dst[s++] = src[pos];
+            }
+            pos = q;
+        }
+        for (q = suf; q < size; q++)
+            dst[s++] = src[q];
+    }
+    /* TOK: live rep toks + term_tok (or REPEAT first-tok 1B). */
+    {
+        unsigned pend = 0u;
+        int first_tokf = 1;
+        unsigned ti = 0u;
+        pos = 0u;
+        while (pos < suf) {
+            unsigned r, litf;
+            uint32_t mc;
+            q = pos + 1u;
+            while (q < suf && src[q] == src[pos])
+                q++;
+            r = (unsigned)(q - pos);
+            if (r < LZMESH_U19_RMIN) {
+                pend = r;
+            } else {
+                litf = first_tokf ? pend : pend + 1u;
+                if (litf > 2u)
+                    return 0;
+                mc = (uint32_t)r - 3u;
+                if (((modes >> 3) & 7u) != LZMESH_U4_MODE_REPEAT
+                    || ti == 0u)
+                    dst[s++] = lzmesh_u7_token_rep(litf, 0u,
+                                                   mc > 6u ? 7u : mc);
+                pend = 0u;
+                first_tokf = 0;
+                ti++;
+            }
+            pos = q;
+        }
+        if (((modes >> 3) & 7u) != LZMESH_U4_MODE_REPEAT)
+            dst[s++] = term_tok;
+        if (ti + 1u != tokc)
+            return 0;
+    }
+    /* LEN: live extras (token order) + [R-3] iff R>=3 (or REPEAT). */
+    if (lenC > 0u) {
+        if (((modes >> 6) & 7u) == LZMESH_U4_MODE_REPEAT) {
+            /* REPEAT single byte: first len byte in stream order. */
+            int done = 0;
+            pos = 0u;
+            while (pos < suf && !done) {
+                unsigned r;
+                uint32_t mc;
+                q = pos + 1u;
+                while (q < suf && src[q] == src[pos])
+                    q++;
+                r = (unsigned)(q - pos);
+                if (r >= LZMESH_U19_RMIN) {
+                    mc = (uint32_t)r - 3u;
+                    if (mc > 6u) {
+                        uint8_t eb[5];
+                        lzmesh_u7_len_escape_write(mc - 7u, eb);
+                        dst[s++] = eb[0];
+                        done = 1;
+                    }
+                }
+                pos = q;
+            }
+            if (!done && R >= 3u) {
+                dst[s++] = (uint8_t)(R - 3u);
+                done = 1;
+            }
+            if (!done)
+                return 0;
+            for (u = 1u; u < lenB; u++)
+                (void)u;
+            if (lenB != 1u)
+                return 0;
+        } else {
+            unsigned lw = 0u;
+            if (lenB != lenC)
+                return 0;
+            pos = 0u;
+            while (pos < suf) {
+                unsigned r;
+                uint32_t mc;
+                q = pos + 1u;
+                while (q < suf && src[q] == src[pos])
+                    q++;
+                r = (unsigned)(q - pos);
+                if (r >= LZMESH_U19_RMIN) {
+                    mc = (uint32_t)r - 3u;
+                    if (mc > 6u) {
+                        uint8_t eb[5];
+                        unsigned eb_n, w;
+                        eb_n = lzmesh_u7_len_escape_write(mc - 7u, eb);
+                        for (w = 0u; w < eb_n; w++) {
+                            dst[s++] = eb[w];
+                            lw++;
+                        }
+                    }
+                }
+                pos = q;
+            }
+            if (R >= 3u) {
+                dst[s++] = (uint8_t)(R - 3u);
+                lw++;
+            }
+            if (lw != lenC)
+                return 0;
+        }
+    }
+    /* DIST c0: 0 bytes. */
+    if (s != bo)
+        return 0;
+    lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenC, litc, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === E1 r2-live + trailing-term combo SHAPE-R, levels 1/5/9 (owner: u32) === */
+/* SHAPE-R-TC2: k-run input (kk>=2) with r2-bearing live prefix +
+ * trailing short suffix (total R in [1,9]). Live = runs[0..nl):
+ * >=1 long run (r>=3, takes) + EXACTLY ONE interior r==2 run
+ * (u23-esc3: non-first lit3 + len extra 0x00, S3.10/S4.3) + other
+ * shorts u30-legal (run0 r in {1,2}, interior r==1, non-adjacent);
+ * live takes at long-run 2nd bytes (shorts are pending lits, no
+ * takes; every take rem>=9 via single last-take check, S5.4 Q30).
+ * Trailing R via S5.3.a terminator (u29-verbatim): R==1 tok 0x40
+ * / R==2 tok 0x80 (ZERO term len bytes, S4.4 trunc) / R>=3 tok
+ * 0xC0 + ONE len extra R-3 (ZERO overhang). Counts: tokc=nLong+1,
+ * litc=liveLits+R, lenC=live+esc3+(R>=3); distc=0; bo==fo; TIER
+ * via comp_keep. Disjoint: interior-r2 vetoes u30 (V-interior2);
+ * trailing vetoes u21/u23/u27; mn<3 vetoes u19/u28; live shorts
+ * veto u29. Inherits U29-R1ABS/U29-CLASS, U19-REP1/L9S,
+ * U12-L1VIS, R-002. No new grammar (u23-esc3 + u30-live +
+ * u29-term glue). PERF: O(n) scans + O(1) emit; scratch-free. */
+int lzmesh_u32_tc2_layout(const uint8_t *src, size_t size,
+                          uint32_t *tokc, uint32_t *litc,
+                          uint32_t *lenC, uint32_t *lenB,
+                          uint32_t *modes, uint32_t *bo,
+                          uint32_t *fo) {
+    unsigned kk, nl, t;
+    size_t suf, R;
+    uint32_t live_lc, lit_c, tok_c, len_c, lenb, tokb, litb;
+    uint32_t m_lit, m_tok, m_len;
+    uint64_t b;
+    uint8_t first_len, first_tok, first_lit, term_tok;
+    int have_llen, have_tok, have_lit;
+    int len_eq, tok_eq, lit_eq;
+    size_t buf[21846];
+    unsigned nb;
+    size_t pos, q;
+    unsigned tc, nshort, n2, pend, live_lits;
+    int first_tokf;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
+        || modes == NULL || bo == NULL || fo == NULL)
+        return 0;
+    kk = lzmesh_u19_runs(src, size, NULL);
+    if (kk < 2u)
+        return 0;
+    if (kk > 21845u)
+        return 0;
+    nb = 0u;
+    pos = 0u;
+    while (pos < size && nb < kk) {
+        buf[nb++] = pos;
+        q = pos + 1u;
+        while (q < size && src[q] == src[pos])
+            q++;
+        pos = q;
+    }
+    if (nb != kk)
+        return 0;
+    /* trailing suffix = maximal short-run tail; live = runs[0..nl). */
+    nl = kk;
+    while (nl > 0u) {
+        size_t rs = buf[nl - 1u];
+        size_t re = (nl < kk) ? buf[nl] : size;
+        if (re - rs >= LZMESH_U19_RMIN)
+            break;
+        nl--;
+    }
+    if (nl == 0u || nl >= kk)
+        return 0; /* all-short (no live) / exact-end (no trailing) */
+    /* live prefix: u30-legal shorts + EXACTLY ONE interior r==2. */
+    tc = 0u;
+    nshort = 0u;
+    n2 = 0u;
+    pend = 0u;
+    live_lits = 0u;
+    first_tokf = 1;
+    live_lc = 0u;
+    have_llen = 0;
+    len_eq = 1;
+    first_len = 0u;
+    have_tok = 0;
+    tok_eq = 1;
+    first_tok = 0u;
+    for (t = 0u; t < nl; t++) {
+        size_t rs = buf[t];
+        size_t re = buf[t + 1u];
+        unsigned r = (unsigned)(re - rs);
+        if (r < LZMESH_U19_RMIN) {
+            if (t > 0u && pend > 0u)
+                return 0; /* adjacent shorts: lit-esc open */
+            if (t > 0u && r == 2u)
+                n2++; /* THE interior r2 (esc3 on its token) */
+            else if (t > 0u && r != 1u)
+                return 0; /* belt-and-braces (r<RMIN) */
+            pend = r; /* 1..2 (run0) or 1..2 (interior, r2 once) */
+            nshort++;
+        } else {
+            unsigned litf;
+            uint32_t mc = (uint32_t)r - 3u;
+            uint8_t tb;
+            if (first_tokf)
+                litf = pend; /* 0..2 direct (u21 run0 rule) */
+            else if (pend == 2u)
+                litf = 3u; /* interior r2: esc3 (u23 rule) */
+            else
+                litf = pend + 1u; /* 1..2 */
+            if (litf == 3u && (first_tokf || pend != 2u))
+                return 0; /* esc3 only non-first pend2 */
+            if (litf > 3u)
+                return 0; /* belt-and-braces */
+            tb = lzmesh_u7_token_rep(litf, 0u, mc > 6u ? 7u : mc);
+            if (!have_tok) {
+                first_tok = tb;
+                have_tok = 1;
+            } else if (tb != first_tok) {
+                tok_eq = 0;
+            }
+            tc++;
+            live_lits += pend + 1u;
+            if (litf == 3u) {
+                /* lit_run = pend+1 = 3 -> esc3 rest 0 -> 1B 0x00
+                 * (Q5/S3.10); first in token order (S4.3). */
+                if (!have_llen) {
+                    first_len = 0u;
+                    have_llen = 1;
+                } else if (first_len != 0u) {
+                    len_eq = 0;
+                }
+                live_lc++;
+            }
+            if (mc > 6u) {
+                uint8_t eb[5];
+                unsigned eb_n, u;
+                eb_n = lzmesh_u7_len_escape_write(mc - 7u, eb);
+                for (u = 0u; u < eb_n; u++) {
+                    if (!have_llen) {
+                        first_len = eb[u];
+                        have_llen = 1;
+                    } else if (eb[u] != first_len) {
+                        len_eq = 0;
+                    }
+                    live_lc++;
+                }
+            }
+            pend = 0u;
+            first_tokf = 0;
+        }
+    }
+    if (tc == 0u || nshort == 0u)
+        return 0; /* no takes / no shorts (u29-owned) */
+    if (n2 != 1u)
+        return 0; /* zero r2 (u30-owned) / multi r2 (future) */
+    if (pend != 0u)
+        return 0; /* live ends short: impossible (maximal tail) */
+    suf = buf[nl];
+    R = size - suf;
+    if (R < 1u || R >= 10u)
+        return 0;
+    { /* last live take rem>=9 (takes monotonic; run[nl-1] long). */
+        size_t plast = buf[nl - 1u] + 1u;
+        if (plast + 9u > size)
+            return 0; /* blocked live take: future combo */
+    }
+    if (R == 1u)
+        term_tok = 0x40u; /* S5.3.a token min(R,3)<<6|0 (U29-R1ABS) */
+    else if (R == 2u)
+        term_tok = 0x80u; /* token formula + class agree */
+    else
+        term_tok = 0xC0u; /* u28-oracle-proven */
+    if (R >= 3u) { /* ONE term len byte R-3 (u28 pin verbatim) */
+        uint8_t tb0 = (uint8_t)(R - 3u);
+        if (!have_llen) {
+            first_len = tb0;
+            have_llen = 1;
+        } else if (tb0 != first_len) {
+            len_eq = 0;
+        }
+        live_lc++;
+    }
+    len_c = live_lc;
+    if (!have_tok) {
+        first_tok = term_tok;
+        have_tok = 1;
+    } else if (term_tok != first_tok) {
+        tok_eq = 0;
+    }
+    tok_c = tc + 1u;
+    /* LIT fold in stream order: live (pending + heads) + trailing R. */
+    have_lit = 0;
+    lit_eq = 1;
+    first_lit = 0u;
+    for (t = 0u; t < nl; t++) {
+        size_t rs = buf[t];
+        size_t re = buf[t + 1u];
+        unsigned r = (unsigned)(re - rs);
+        if (r < LZMESH_U19_RMIN) {
+            for (q = rs; q < re; q++) {
+                if (!have_lit) {
+                    first_lit = src[q];
+                    have_lit = 1;
+                } else if (src[q] != first_lit) {
+                    lit_eq = 0;
+                }
+            }
+        } else {
+            if (!have_lit) {
+                first_lit = src[rs];
+                have_lit = 1;
+            } else if (src[rs] != first_lit) {
+                lit_eq = 0;
+            }
+        }
+    }
+    for (q = suf; q < size; q++) {
+        if (!have_lit) {
+            first_lit = src[q];
+            have_lit = 1;
+        } else if (src[q] != first_lit) {
+            lit_eq = 0;
+        }
+    }
+    /* ZERO overhang: lit = live (pending + heads) + R trailing. */
+    lit_c = live_lits + (uint32_t)R;
+    m_lit = lzmesh_u4_mode_trivial(lit_c, lit_eq);
+    if (m_lit == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    m_tok = lzmesh_u4_mode_trivial(tok_c, tok_eq);
+    if (m_tok == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    m_len = lzmesh_u4_mode_trivial(len_c, len_eq);
+    if (m_len == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    litb = (m_lit == LZMESH_U4_MODE_REPEAT) ? 1u : lit_c;
+    tokb = (m_tok == LZMESH_U4_MODE_REPEAT) ? 1u : tok_c;
+    lenb = (m_len == LZMESH_U4_MODE_REPEAT) ? 1u : len_c;
+    *modes = lzmesh_u4_modes_pack(m_tok, m_len, m_lit,
+                                  LZMESH_U4_MODE_RAW);
+    b = (uint64_t)9 + (uint64_t)litb + (uint64_t)tokb
+        + (uint64_t)lenb;
+    if (b > (uint64_t)LZMESH_U1_DS_MAX)
+        return 0;
+    *bo = (uint32_t)b;
+    *fo = (uint32_t)b;
+    *tokc = tok_c;
+    *litc = lit_c;
+    *lenC = len_c;
+    *lenB = lenb;
+    return 1;
+}
+
+int lzmesh_u32_want(const uint8_t *src, size_t size, int level) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded: no finding (S5.7c) */
+    if (!lzmesh_u32_tc2_layout(src, size, &tokc, &litc, &lenC,
+                               &lenB, &modes, &bo, &fo))
+        return 0;
+    { /* rep floor on shortest LONG live take (u21 rule). */
+        size_t buf[21846];
+        unsigned kk, nl, t, nb, mnl;
+        size_t pos, q;
+        kk = lzmesh_u19_runs(src, size, NULL);
+        if (kk < 2u || kk > 21845u)
+            return 0;
+        nb = 0u;
+        pos = 0u;
+        while (pos < size && nb < kk) {
+            buf[nb++] = pos;
+            q = pos + 1u;
+            while (q < size && src[q] == src[pos])
+                q++;
+            pos = q;
+        }
+        if (nb != kk)
+            return 0;
+        nl = kk;
+        while (nl > 0u) {
+            size_t rs = buf[nl - 1u];
+            size_t re = (nl < kk) ? buf[nl] : size;
+            if (re - rs >= LZMESH_U19_RMIN)
+                break;
+            nl--;
+        }
+        if (nl == 0u || nl >= kk)
+            return 0;
+        mnl = 0u;
+        for (t = 0u; t < nl; t++) {
+            size_t rs = buf[t];
+            size_t re = buf[t + 1u];
+            unsigned r = (unsigned)(re - rs);
+            if (r < LZMESH_U19_RMIN)
+                continue; /* shorts have no takes */
+            if (mnl == 0u || r < mnl)
+                mnl = r;
+        }
+        if (mnl < LZMESH_U19_RMIN)
+            return 0;
+        if (!lzmesh_u3_take_floor_ok(level, 1, mnl - 1u))
+            return 0;
+    }
+    (void)tokc;
+    (void)lenC;
+    (void)lenB;
+    (void)modes;
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                               size, (uint32_t)size, bo, litc, 1);
+}
+
+size_t lzmesh_u32_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, ds;
+    size_t need, s, suf, R;
+    unsigned kk, nl, t, u, tc, live_lits;
+    size_t buf[21846];
+    unsigned nb;
+    size_t pos, q;
+    uint8_t term_tok;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_u32_tc2_layout(src, size, &tokc, &litc, &lenC,
+                               &lenB, &modes, &bo, &fo))
+        return 0;
+    need = (size_t)fo + 10u + 1u;
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    /* re-derive live runs + suffix (same scan as layout). */
+    kk = lzmesh_u19_runs(src, size, NULL);
+    if (kk < 2u || kk > 21845u)
+        return 0;
+    nb = 0u;
+    pos = 0u;
+    while (pos < size && nb < kk) {
+        buf[nb++] = pos;
+        q = pos + 1u;
+        while (q < size && src[q] == src[pos])
+            q++;
+        pos = q;
+    }
+    if (nb != kk)
+        return 0;
+    nl = kk;
+    while (nl > 0u) {
+        size_t rs = buf[nl - 1u];
+        size_t re = (nl < kk) ? buf[nl] : size;
+        if (re - rs >= LZMESH_U19_RMIN)
+            break;
+        nl--;
+    }
+    if (nl == 0u || nl >= kk)
+        return 0;
+    tc = 0u;
+    live_lits = 0u;
+    {
+        unsigned pend = 0u;
+        for (t = 0u; t < nl; t++) {
+            size_t rs = buf[t];
+            size_t re = buf[t + 1u];
+            unsigned r = (unsigned)(re - rs);
+            if (r < LZMESH_U19_RMIN) {
+                pend = r;
+            } else {
+                tc++;
+                live_lits += pend + 1u;
+                pend = 0u;
+            }
+        }
+    }
+    suf = buf[nl];
+    if (suf >= size)
+        return 0;
+    R = size - suf;
+    if (R < 1u || R >= 10u)
+        return 0;
+    if (tc == 0u)
+        return 0;
+    if (R == 1u)
+        term_tok = 0x40u;
+    else if (R == 2u)
+        term_tok = 0x80u;
+    else
+        term_tok = 0xC0u;
+    if (tokc != tc + 1u)
+        return 0;
+    if (litc != live_lits + (uint32_t)R)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    /* LIT: live (pending + heads) + trailing R (or REPEAT 1B). */
+    if ((modes & 7u) == LZMESH_U4_MODE_REPEAT) {
+        dst[s++] = src[0];
+    } else {
+        pos = 0u;
+        while (pos < suf) {
+            unsigned r;
+            size_t v;
+            q = pos + 1u;
+            while (q < suf && src[q] == src[pos])
+                q++;
+            r = (unsigned)(q - pos);
+            if (r < LZMESH_U19_RMIN) {
+                for (v = pos; v < q; v++)
+                    dst[s++] = src[v];
+            } else {
+                dst[s++] = src[pos];
+            }
+            pos = q;
+        }
+        for (q = suf; q < size; q++)
+            dst[s++] = src[q];
+    }
+    /* TOK: live rep toks + term_tok (or REPEAT first-tok 1B). */
+    {
+        unsigned pend = 0u;
+        int first_tokf = 1;
+        unsigned ti = 0u;
+        pos = 0u;
+        while (pos < suf) {
+            unsigned r, litf;
+            uint32_t mc;
+            q = pos + 1u;
+            while (q < suf && src[q] == src[pos])
+                q++;
+            r = (unsigned)(q - pos);
+            if (r < LZMESH_U19_RMIN) {
+                pend = r;
+            } else {
+                if (first_tokf)
+                    litf = pend;
+                else if (pend == 2u)
+                    litf = 3u;
+                else
+                    litf = pend + 1u;
+                if (litf == 3u && (first_tokf || pend != 2u))
+                    return 0;
+                if (litf > 3u)
+                    return 0;
+                mc = (uint32_t)r - 3u;
+                if (((modes >> 3) & 7u) != LZMESH_U4_MODE_REPEAT
+                    || ti == 0u)
+                    dst[s++] = lzmesh_u7_token_rep(litf, 0u,
+                                                   mc > 6u ? 7u : mc);
+                pend = 0u;
+                first_tokf = 0;
+                ti++;
+            }
+            pos = q;
+        }
+        if (((modes >> 3) & 7u) != LZMESH_U4_MODE_REPEAT)
+            dst[s++] = term_tok;
+        if (ti + 1u != tokc)
+            return 0;
+    }
+    /* LEN: live extras in S4.3 token order + [R-3] iff R>=3 (or REPEAT). */
+    if (lenC > 0u) {
+        if (((modes >> 6) & 7u) == LZMESH_U4_MODE_REPEAT) {
+            /* REPEAT single byte: first len byte in stream order. */
+            int done = 0;
+            pos = 0u;
+            {
+                unsigned pend = 0u;
+                int first_tokf = 1;
+                while (pos < suf && !done) {
+                    unsigned r, litf;
+                    uint32_t mc;
+                    q = pos + 1u;
+                    while (q < suf && src[q] == src[pos])
+                        q++;
+                    r = (unsigned)(q - pos);
+                    if (r < LZMESH_U19_RMIN) {
+                        pend = r;
+                    } else {
+                        if (first_tokf)
+                            litf = pend;
+                        else if (pend == 2u)
+                            litf = 3u;
+                        else
+                            litf = pend + 1u;
+                        mc = (uint32_t)r - 3u;
+                        if (litf == 3u) {
+                            dst[s++] = 0u; /* lit esc3 rest 0 */
+                            done = 1;
+                        } else if (mc > 6u) {
+                            uint8_t eb[5];
+                            lzmesh_u7_len_escape_write(mc - 7u, eb);
+                            dst[s++] = eb[0];
+                            done = 1;
+                        }
+                        pend = 0u;
+                        first_tokf = 0;
+                    }
+                    pos = q;
+                }
+            }
+            if (!done && R >= 3u) {
+                dst[s++] = (uint8_t)(R - 3u);
+                done = 1;
+            }
+            if (!done)
+                return 0;
+            for (u = 1u; u < lenB; u++)
+                (void)u;
+            if (lenB != 1u)
+                return 0;
+        } else {
+            unsigned lw = 0u;
+            if (lenB != lenC)
+                return 0;
+            pos = 0u;
+            {
+                unsigned pend = 0u;
+                int first_tokf = 1;
+                while (pos < suf) {
+                    unsigned r, litf;
+                    uint32_t mc;
+                    q = pos + 1u;
+                    while (q < suf && src[q] == src[pos])
+                        q++;
+                    r = (unsigned)(q - pos);
+                    if (r < LZMESH_U19_RMIN) {
+                        pend = r;
+                    } else {
+                        if (first_tokf)
+                            litf = pend;
+                        else if (pend == 2u)
+                            litf = 3u;
+                        else
+                            litf = pend + 1u;
+                        if (litf == 3u) {
+                            dst[s++] = 0u; /* lit esc3 rest 0 */
+                            lw++;
+                        }
+                        mc = (uint32_t)r - 3u;
+                        if (mc > 6u) {
+                            uint8_t eb[5];
+                            unsigned eb_n, w;
+                            eb_n = lzmesh_u7_len_escape_write(mc - 7u, eb);
+                            for (w = 0u; w < eb_n; w++) {
+                                dst[s++] = eb[w];
+                                lw++;
+                            }
+                        }
+                        pend = 0u;
+                        first_tokf = 0;
+                    }
+                    pos = q;
+                }
+            }
+            if (R >= 3u) {
+                dst[s++] = (uint8_t)(R - 3u);
+                lw++;
+            }
+            if (lw != lenC)
+                return 0;
+        }
+    }
+    /* DIST c0: 0 bytes. */
+    if (s != bo)
+        return 0;
+    lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenC, litc, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* === E2b 9B-blocked terminator SHAPE-R, levels 1/5/9 (owner: u25, rework u28) === */
+/* SHAPE-R-TERM: k-run input (k>=2, r_i>=3) with 9B-blocked trailing
+ * takes (S5.4 pos+9<=size gate, Q30: rem<9 never happen). Live
+ * takes at 1 + s_i+1 while pos+9<=size (prefix runs exact-end,
+ * u19-verbatim rep0/ml=r-1/lit0-first-lit1-rest); first blocked
+ * take at s_j+1 (rem R-1<9, R=size-s_j in [3,9]) SKIPPED, trailing
+ * R bytes via S5.3.a terminator: rep0 len-2 tok 0xC0 (lit3 esc;
+ * S5.3.a "escape+C0" names this TOKEN, not len bytes), ONE len
+ * extra R-3 -> decoded lit R -> lit_run R covers trailing R
+ * exact (S3.10 lit esc3; ZERO overhang), ml=2 (S4.4 match
+ * truncate). Counts: tokc=j+1, litc=j+R, lenC=live_lc+1,
+ * distc=0; bo==fo (no suffix, d=1 sb0); footer + END. TIER via
+ * comp_keep (keep->COMP E2b close, veto->RAW E2c preserved).
+ * Exact-end inputs (no blocked takes, rlast>=10 typical) return
+ * 0 here (u19-owned, byte-frozen). Gaps CLOSED at merge (M28):
+ * U25-OVH + U25-LENORD REFUTED (35B refused both sides; oracle
+ * 32B pin lit=R len=[live,R-3] verified by real decoders both
+ * sides). Overhang-2 covers non-final terms only. U19-REP1/L9S/
+ * VIS/R-002 inherit. PERF: O(n) scans + O(1) emit; scratch-free. */
+int lzmesh_u25_term_layout(const uint8_t *src, size_t size,
+                           uint32_t *tokc, uint32_t *litc,
+                           uint32_t *lenC, uint32_t *lenB,
+                           uint32_t *modes, uint32_t *bo,
+                           uint32_t *fo) {
+    unsigned kk, mn, j, t;
+    size_t sj, R;
+    uint32_t live_lc, lit_c, tok_c, len_c, lenb, tokb, litb;
+    uint32_t m_lit, m_tok, m_len;
+    uint64_t b;
+    uint8_t first_len, first_tok, first_lit;
+    int have_llen, have_tok, have_lit;
+    int len_eq, tok_eq, lit_eq;
+    size_t buf[21846];
+    unsigned nb;
+    size_t pos, q;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
+        || modes == NULL || bo == NULL || fo == NULL)
+        return 0;
+    kk = lzmesh_u19_runs(src, size, &mn);
+    if (kk < 2u || mn < LZMESH_U19_RMIN)
+        return 0;
+    if (kk > 21845u)
+        return 0;
+    nb = 0u;
+    pos = 0u;
+    while (pos < size && nb < kk) {
+        buf[nb++] = pos;
+        q = pos + 1u;
+        while (q < size && src[q] == src[pos])
+            q++;
+        pos = q;
+    }
+    if (nb != kk)
+        return 0;
+    sj = 0u;
+    j = kk;
+    for (t = 0u; t < kk; t++) {
+        size_t pt = (t == 0u) ? 1u : buf[t] + 1u;
+        if (pt + 9u > size) {
+            j = t;
+            sj = buf[t];
+            break;
+        }
+    }
+    if (j >= kk)
+        return 0;
+    if (j == 0u)
+        return 0;
+    R = size - sj;
+    if (R < 3u || R >= 10u)
+        return 0;
+    live_lc = 0u;
+    have_llen = 0;
+    len_eq = 1;
+    first_len = 0u;
+    for (t = 0u; t < j; t++) {
+        size_t rs = buf[t];
+        size_t re = (t + 1u < kk) ? buf[t + 1u] : size;
+        unsigned r = (unsigned)(re - rs);
+        uint32_t mc;
+        if (r < LZMESH_U19_RMIN)
+            return 0;
+        mc = (uint32_t)r - 3u;
+        if (mc > 6u) {
+            uint8_t eb[5];
+            unsigned eb_n, u;
+            eb_n = lzmesh_u7_len_escape_write(mc - 7u, eb);
+            for (u = 0u; u < eb_n; u++) {
+                if (!have_llen) {
+                    first_len = eb[u];
+                    have_llen = 1;
+                } else if (eb[u] != first_len) {
+                    len_eq = 0;
+                }
+                live_lc++;
+            }
+        }
+    }
+    { /* term adds ONE len byte: extra R-3 (M28 oracle pin; u25 [R-1,C0] refuted) */
+        uint8_t tb0 = (uint8_t)(R - 3u);
+        if (!have_llen) {
+            first_len = tb0;
+            have_llen = 1;
+        } else if (tb0 != first_len) {
+            len_eq = 0;
+        }
+        live_lc++;
+    }
+    len_c = live_lc;
+    have_tok = 0;
+    tok_eq = 1;
+    first_tok = 0u;
+    for (t = 0u; t < j; t++) {
+        size_t rs = buf[t];
+        size_t re = (t + 1u < kk) ? buf[t + 1u] : size;
+        unsigned r = (unsigned)(re - rs);
+        unsigned litf = (t == 0u) ? 0u : 1u;
+        uint32_t mc = (uint32_t)r - 3u;
+        uint8_t tb = lzmesh_u7_token_rep(litf, 0u, mc > 6u ? 7u : mc);
+        if (!have_tok) {
+            first_tok = tb;
+            have_tok = 1;
+        } else if (tb != first_tok) {
+            tok_eq = 0;
+        }
+    }
+    if (!have_tok) {
+        first_tok = 0xC0u;
+        have_tok = 1;
+    } else if ((uint8_t)0xC0u != first_tok) {
+        tok_eq = 0;
+    }
+    tok_c = j + 1u;
+    have_lit = 0;
+    lit_eq = 1;
+    first_lit = 0u;
+    for (t = 0u; t < j; t++) {
+        uint8_t lb = src[buf[t]];
+        if (!have_lit) {
+            first_lit = lb;
+            have_lit = 1;
+        } else if (lb != first_lit) {
+            lit_eq = 0;
+        }
+    }
+    for (q = sj; q < size; q++) {
+        if (!have_lit) {
+            first_lit = src[q];
+            have_lit = 1;
+        } else if (src[q] != first_lit) {
+            lit_eq = 0;
+        }
+    }
+    /* ZERO overhang: lit = j live heads + R trailing (u25 +2 zeros refuted M28) */
+    lit_c = j + (uint32_t)R;
+    m_lit = lzmesh_u4_mode_trivial(lit_c, lit_eq);
+    if (m_lit == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    m_tok = lzmesh_u4_mode_trivial(tok_c, tok_eq);
+    if (m_tok == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    m_len = lzmesh_u4_mode_trivial(len_c, len_eq);
+    if (m_len == LZMESH_U4_MODE_HUFFMAN)
+        return 0;
+    litb = (m_lit == LZMESH_U4_MODE_REPEAT) ? 1u : lit_c;
+    tokb = (m_tok == LZMESH_U4_MODE_REPEAT) ? 1u : tok_c;
+    lenb = (m_len == LZMESH_U4_MODE_REPEAT) ? 1u : len_c;
+    *modes = lzmesh_u4_modes_pack(m_tok, m_len, m_lit,
+                                  LZMESH_U4_MODE_RAW);
+    b = (uint64_t)9 + (uint64_t)litb + (uint64_t)tokb
+        + (uint64_t)lenb;
+    if (b > (uint64_t)LZMESH_U1_DS_MAX)
+        return 0;
+    *bo = (uint32_t)b;
+    *fo = (uint32_t)b;
+    *tokc = tok_c;
+    *litc = lit_c;
+    *lenC = len_c;
+    *lenB = lenb;
+    return 1;
+}
+
+size_t lzmesh_u25_term_emit(uint8_t *dst, size_t dst_capacity,
+                            const uint8_t *src, size_t size) {
+    uint32_t tokc, litc, lenC, lenB, modes, bo, fo, ds;
+    size_t need, s, sj, R, pos, q;
+    unsigned kk, mn, j, t, u;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_u25_term_layout(src, size, &tokc, &litc, &lenC, &lenB,
+                                &modes, &bo, &fo))
+        return 0;
+    need = (size_t)fo + 10u + 1u;
+    if (dst_capacity < need)
+        return 0;
+    ds = (uint32_t)size;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    kk = lzmesh_u19_runs(src, size, &mn);
+    if (kk < 2u)
+        return 0;
+    /* re-find first blocked take j/sj (same scan as layout) */
+    sj = 0u;
+    j = kk;
+    pos = 0u;
+    for (t = 0u; t < kk; t++) {
+        size_t st = pos;
+        size_t pt = (t == 0u) ? 1u : st + 1u;
+        q = pos + 1u;
+        while (q < size && src[q] == src[pos])
+            q++;
+        pos = q;
+        if (pt + 9u > size) {
+            j = t;
+            sj = st;
+            break;
+        }
+    }
+    if (j >= kk || j == 0u)
+        return 0;
+    R = size - sj;
+    if (R < 3u || R >= 10u)
+        return 0;
+    if (tokc != j + 1u)
+        return 0;
+    if (litc != j + (uint32_t)R)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    /* LIT: live heads (j) + trailing R, ZERO overhang (or REPEAT 1B). */
+    if ((modes & 7u) == LZMESH_U4_MODE_REPEAT) {
+        dst[s++] = src[0];
+    } else {
+        pos = 0u;
+        for (t = 0u; t < j; t++) {
+            size_t st = pos;
+            if (st >= size)
+                return 0;
+            dst[s++] = src[st];
+            q = pos + 1u;
+            while (q < size && src[q] == src[pos])
+                q++;
+            pos = q;
+        }
+        for (q = sj; q < size; q++)
+            dst[s++] = src[q];
+    }
+    /* TOK: live rep toks (j) + 0xC0 (or REPEAT 1B). */
+    if (((modes >> 3) & 7u) == LZMESH_U4_MODE_REPEAT) {
+        uint32_t mc0;
+        size_t re0;
+        unsigned r0;
+        pos = 0u;
+        q = 1u;
+        while (q < size && src[q] == src[0])
+            q++;
+        re0 = q;
+        r0 = (unsigned)(re0 - 0u);
+        if (r0 < LZMESH_U19_RMIN)
+            return 0;
+        mc0 = (uint32_t)r0 - 3u;
+        dst[s++] = lzmesh_u7_token_rep(0u, 0u, mc0 > 6u ? 7u : mc0);
+    } else {
+        pos = 0u;
+        for (t = 0u; t < j; t++) {
+            size_t rs = pos;
+            size_t re;
+            unsigned r, litf;
+            uint32_t mc;
+            q = pos + 1u;
+            while (q < size && src[q] == src[pos])
+                q++;
+            re = q;
+            pos = q;
+            if (rs >= size || re > size || re <= rs)
+                return 0;
+            r = (unsigned)(re - rs);
+            if (r < LZMESH_U19_RMIN)
+                return 0;
+            litf = (t == 0u) ? 0u : 1u;
+            mc = (uint32_t)r - 3u;
+            dst[s++] = lzmesh_u7_token_rep(litf, 0u,
+                                           mc > 6u ? 7u : mc);
+        }
+        dst[s++] = 0xC0u;
+    }
+    /* LEN: live extras (token order) + [R-3] (or REPEAT 1B). */
+    if (lenC > 0u) {
+        if (((modes >> 6) & 7u) == LZMESH_U4_MODE_REPEAT) {
+            /* REPEAT single byte: first len byte in stream order. */
+            int done = 0;
+            pos = 0u;
+            for (t = 0u; t < j && !done; t++) {
+                size_t rs = pos;
+                size_t re;
+                unsigned r;
+                uint32_t mc;
+                q = pos + 1u;
+                while (q < size && src[q] == src[pos])
+                    q++;
+                re = q;
+                pos = q;
+                r = (unsigned)(re - rs);
+                mc = (uint32_t)r - 3u;
+                if (mc > 6u) {
+                    uint8_t eb[5];
+                    lzmesh_u7_len_escape_write(mc - 7u, eb);
+                    dst[s++] = eb[0];
+                    done = 1;
+                }
+            }
+            if (!done) {
+                dst[s++] = (uint8_t)(R - 3u);
+                done = 1;
+            }
+            if (!done)
+                return 0;
+            for (u = 1u; u < lenB; u++)
+                (void)u;
+            if (lenB != 1u)
+                return 0;
+        } else {
+            unsigned lw = 0u;
+            if (lenB != lenC)
+                return 0;
+            pos = 0u;
+            for (t = 0u; t < j; t++) {
+                size_t rs = pos;
+                size_t re;
+                unsigned r;
+                uint32_t mc;
+                q = pos + 1u;
+                while (q < size && src[q] == src[pos])
+                    q++;
+                re = q;
+                pos = q;
+                r = (unsigned)(re - rs);
+                mc = (uint32_t)r - 3u;
+                if (mc > 6u) {
+                    uint8_t eb[5];
+                    unsigned eb_n, w;
+                    eb_n = lzmesh_u7_len_escape_write(mc - 7u, eb);
+                    for (w = 0u; w < eb_n; w++) {
+                        dst[s++] = eb[w];
+                        lw++;
+                    }
+                }
+            }
+            dst[s++] = (uint8_t)(R - 3u);
+            lw++;
+            if (lw != lenC)
+                return 0;
+        }
+    }
+    /* DIST c0: 0 bytes. */
+    if (s != bo)
+        return 0;
+    lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenC, litc, 0u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}

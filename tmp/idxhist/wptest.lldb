@@ -1,0 +1,10 @@
+target create probe_host
+br set -n main
+run
+image lookup -a 0x19630dbe0
+memory read -c 16 -f x 0x196368bbc
+watchpoint set expression -w read -s 4 -- (char*)0x196368bbc
+watchpoint list
+continue
+watchpoint list
+quit

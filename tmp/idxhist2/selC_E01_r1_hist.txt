@@ -1,0 +1,16 @@
+A-T3 n=0
+A-T1 n=0
+A-T2 n=0
+B-T3 n=0
+B-T1 n=0
+B-T2 n=0
+T4-1 n=0
+T4-2 n=0
+T4-3 n=0
+T4-4 n=0
+T4-5 n=0
+T4-6 n=0
+WP-D3a n=0 pcs=
+WP-D3b n=0 pcs=
+WP-D3c n=0 pcs=
+WP-CTRL-T1 n=0 pcs=

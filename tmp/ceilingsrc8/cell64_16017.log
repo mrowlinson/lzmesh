@@ -1,0 +1,9 @@
+n=16017 level=5 enc=12172 roundtrip=1
+b0 COMP ds=16008 bo=140 fo=12147 blen=12157 flags=0x0412 modes=2202 tc=90 lc=131 litc=15746 dc=84 sum=16387 tot=19056
+  brlen=131 used=131 ok
+  toks: HUFFMAN tc=90
+  lens[131]: ff 2f 0c 00 00 8c 5b b6 ... c5 0d 42 10 02 97 7e 2c
+b1 RAW ds=9 blen=14
+end pos=12171 trail=0
+dssum=16017 OK walkerr=0
+over b0 ci0 sum=16387 budget=16384 over=+3 full

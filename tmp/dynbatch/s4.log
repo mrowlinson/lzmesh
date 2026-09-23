@@ -1,0 +1,88 @@
+(lldb) command source -s 0 's4.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch/s4.lldb'.
+(lldb) # s4: dump MshDecoderFetchStream + symbol inventory for msh/Msh
+(lldb) target create ./mesh_batch
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch/mesh_batch' (arm64).
+(lldb) image lookup -rn MshDecoderFetchStream
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191752a28] (libcompression.dylib.__TEXT.__text + 45672)
+        Summary: libcompression.dylib`MshDecoderFetchStream
+(lldb) image lookup -rn msh_
+4 matches found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191751bd8] (libcompression.dylib.__TEXT.__text + 42008)
+        Summary: libcompression.dylib`msh_decode_scratch_size
+        Address: libcompression.dylib[0x0000000191751be0] (libcompression.dylib.__TEXT.__text + 42016)
+        Summary: libcompression.dylib`msh_decode_buffer
+        Address: libcompression.dylib[0x0000000191752b0c] (libcompression.dylib.__TEXT.__text + 45900)
+        Summary: libcompression.dylib`msh_encode_scratch_size
+        Address: libcompression.dylib[0x0000000191752b40] (libcompression.dylib.__TEXT.__text + 45952)
+        Summary: libcompression.dylib`msh_encode_buffer
+(lldb) image lookup -rn Msh
+3 matches found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191752a28] (libcompression.dylib.__TEXT.__text + 45672)
+        Summary: libcompression.dylib`MshDecoderFetchStream
+        Address: libcompression.dylib[0x0000000191754a9c] (libcompression.dylib.__TEXT.__text + 53980)
+        Summary: libcompression.dylib`MshEncoderFlush
+        Address: libcompression.dylib[0x0000000191755440] (libcompression.dylib.__TEXT.__text + 56448)
+        Summary: libcompression.dylib`MshEncoderAppendStream
+(lldb) dis -n MshDecoderFetchStream
+libcompression.dylib`MshDecoderFetchStream:
+libcompression.dylib[0x191752a28] <+0>:   pacibsp 
+libcompression.dylib[0x191752a2c] <+4>:   stp    x20, x19, [sp, #-0x20]!
+libcompression.dylib[0x191752a30] <+8>:   stp    x29, x30, [sp, #0x10]
+libcompression.dylib[0x191752a34] <+12>:  add    x29, sp, #0x10
+libcompression.dylib[0x191752a38] <+16>:  mov    x19, x3
+libcompression.dylib[0x191752a3c] <+20>:  mov    x20, x0
+libcompression.dylib[0x191752a40] <+24>:  cmp    w4, #0x2
+libcompression.dylib[0x191752a44] <+28>:  b.eq   0x191752acc               ; <+164>
+libcompression.dylib[0x191752a48] <+32>:  cmp    w4, #0x1
+libcompression.dylib[0x191752a4c] <+36>:  b.eq   0x191752a94               ; <+108>
+libcompression.dylib[0x191752a50] <+40>:  cbnz   w4, 0x191752adc           ; <+180>
+libcompression.dylib[0x191752a54] <+44>:  ldr    w8, [x20, #0x58]
+libcompression.dylib[0x191752a58] <+48>:  ldr    w9, [x20, #0x68]
+libcompression.dylib[0x191752a5c] <+52>:  add    w10, w8, w19
+libcompression.dylib[0x191752a60] <+56>:  cmp    w10, w9
+libcompression.dylib[0x191752a64] <+60>:  b.hi   0x191752adc               ; <+180>
+libcompression.dylib[0x191752a68] <+64>:  ldr    x9, [x20, #0x50]
+libcompression.dylib[0x191752a6c] <+68>:  add    x1, x9, x8
+libcompression.dylib[0x191752a70] <+72>:  mov    w8, w19
+libcompression.dylib[0x191752a74] <+76>:  mov    x0, x2
+libcompression.dylib[0x191752a78] <+80>:  mov    x2, x8
+libcompression.dylib[0x191752a7c] <+84>:  bl     0x1980ec180
+libcompression.dylib[0x191752a80] <+88>:  mov    w0, #0x0                  ; =0 
+libcompression.dylib[0x191752a84] <+92>:  ldr    w8, [x20, #0x58]
+libcompression.dylib[0x191752a88] <+96>:  add    w8, w8, w19
+libcompression.dylib[0x191752a8c] <+100>: str    w8, [x20, #0x58]
+libcompression.dylib[0x191752a90] <+104>: b      0x191752ae0               ; <+184>
+libcompression.dylib[0x191752a94] <+108>: ldr    w9, [x20, #0x58]
+libcompression.dylib[0x191752a98] <+112>: ldr    w8, [x20, #0x68]
+libcompression.dylib[0x191752a9c] <+116>: cmp    w9, w8
+libcompression.dylib[0x191752aa0] <+120>: b.hs   0x191752adc               ; <+180>
+libcompression.dylib[0x191752aa4] <+124>: ldr    x10, [x20, #0x50]
+libcompression.dylib[0x191752aa8] <+128>: add    w8, w9, #0x1
+libcompression.dylib[0x191752aac] <+132>: str    w8, [x20, #0x58]
+libcompression.dylib[0x191752ab0] <+136>: mov    w8, w19
+libcompression.dylib[0x191752ab4] <+140>: ldrb   w1, [x10, x9]
+libcompression.dylib[0x191752ab8] <+144>: mov    x0, x2
+libcompression.dylib[0x191752abc] <+148>: mov    x2, x8
+libcompression.dylib[0x191752ac0] <+152>: bl     0x1980edf90
+libcompression.dylib[0x191752ac4] <+156>: mov    w0, #0x0                  ; =0 
+libcompression.dylib[0x191752ac8] <+160>: b      0x191752ae0               ; <+184>
+libcompression.dylib[0x191752acc] <+164>: ldr    w8, [x20, #0x68]
+libcompression.dylib[0x191752ad0] <+168>: ldr    w9, [x20, #0x5c]
+libcompression.dylib[0x191752ad4] <+172>: cmp    w8, w9
+libcompression.dylib[0x191752ad8] <+176>: b.ne   0x191752aec               ; <+196>
+libcompression.dylib[0x191752adc] <+180>: mov    w0, #-0x1                 ; =-1 
+libcompression.dylib[0x191752ae0] <+184>: ldp    x29, x30, [sp, #0x10]
+libcompression.dylib[0x191752ae4] <+188>: ldp    x20, x19, [sp], #0x20
+libcompression.dylib[0x191752ae8] <+192>: retab  
+libcompression.dylib[0x191752aec] <+196>: ldr    x0, [x20, #0x70]
+libcompression.dylib[0x191752af0] <+200>: ldr    x4, [x20, #0x60]
+libcompression.dylib[0x191752af4] <+204>: ldr    w5, [x20, #0x6c]
+libcompression.dylib[0x191752af8] <+208>: mov    x3, x19
+libcompression.dylib[0x191752afc] <+212>: bl     0x191756bf4               ; HuffmanBufferDecodeIO
+libcompression.dylib[0x191752b00] <+216>: cmp    w0, #0x0
+libcompression.dylib[0x191752b04] <+220>: csetm  w0, eq
+libcompression.dylib[0x191752b08] <+224>: b      0x191752ae0               ; <+184>
+(lldb) process kill
+error: Command requires a current process.

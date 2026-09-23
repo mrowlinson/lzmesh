@@ -1,0 +1,18 @@
+Segment __TEXT: 868352
+	Section __text: 371132
+	Section __stubs: 348
+	Section __const: 485569
+	Section __cstring: 311
+	Section __unwind_info: 1640
+	Section __eh_frame: 1096
+	total 860096
+Segment __DATA_CONST: 16384
+	Section __got: 248
+	Section __const: 4616
+	total 4864
+Segment __DATA: 16384
+	Section __data: 128
+	Section __common: 4608 (zerofill)
+	total 4736
+Segment __LINKEDIT: 65536
+total 966656

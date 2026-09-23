@@ -1,0 +1,14 @@
+U5-P1000-rand-s1 P1000 rand s1 enc7882 ns27000/65000 S d12 new tb=2a L12 t?t sb1 suf0 tc7 blk@0 tag1 g[0,8000) off1000 nb=1
+U5-P1000-rand-s2 P1000 rand s2 enc7882 ns27000/68000 S d12 new tb=2a L12 t?t sb1 suf0 tc7 blk@0 tag1 g[0,8000) off1000 nb=1
+U5-P1000-zeros-s1 P1000 zeros s1 enc6912 ns24000/24000 S d12 new tb=2a L12 t?t sb1 suf0 tc9 blk@0 tag1 g[0,8000) off1000 nb=1
+U5-P1000-zeros-s2 P1000 zeros s2 enc6912 ns23000/24000 S d12 new tb=2a L12 t?t sb1 suf0 tc9 blk@0 tag1 g[0,8000) off1000 nb=1
+U5-P1000-period4-s1 P1000 period4 s1 enc6918 ns24000/24000 S d12 new tb=2a L12 t?t sb1 suf0 tc10 blk@0 tag1 g[0,8000) off1000 nb=1
+U5-P1000-period4-s2 P1000 period4 s2 enc6918 ns24000/24000 S d12 new tb=2a L12 t?t sb1 suf0 tc10 blk@0 tag1 g[0,8000) off1000 nb=1
+U5-P1188-rand-s1 P1188 rand s1 enc7895 ns26000/26000 S d40 new tb=ea L12 t?t sb2 suf1 tc6 blk@0 tag1 g[0,8000) off1188 nb=1
+U5-P1188-rand-s2 P1188 rand s2 enc7895 ns26000/34000 S d40 new tb=ea L12 t?t sb2 suf1 tc6 blk@0 tag1 g[0,8000) off1188 nb=1
+U5-P1188-zeros-s1 P1188 zeros s1 enc6728 ns24000/24000 S d12 new tb=2a L12 t?t sb1 suf0 tc9 blk@0 tag1 g[0,8000) off1188 nb=1
+U5-P1188-zeros-s2 P1188 zeros s2 enc6728 ns25000/26000 S d12 new tb=2a L12 t?t sb1 suf0 tc9 blk@0 tag1 g[0,8000) off1188 nb=1
+U5-P1188-period4-s1 P1188 period4 s1 enc6734 ns24000/25000 S d12 new tb=2a L12 t?t sb1 suf0 tc10 blk@0 tag1 g[0,8000) off1188 nb=1
+U5-P1188-period4-s2 P1188 period4 s2 enc6734 ns24000/24000 S d12 new tb=2a L12 t?t sb1 suf0 tc10 blk@0 tag1 g[0,8000) off1188 nb=1
+U5-multi-P50000 P50000 rand s1 enc99926 ns280000/355000 S d12 new tb=2a L12 t?t sb1 suf0 tc8 blk@49163 tag1 g[49153,100000) off847 nb=3
+U5-multi-P50188 P50188 rand s1 enc99923 ns134000/141000 S d12 new tb=2a L12 t?t sb1 suf0 tc8 blk@49163 tag1 g[49153,100000) off1035 nb=3

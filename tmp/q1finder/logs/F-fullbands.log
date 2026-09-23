@@ -1,0 +1,98 @@
+P= 100 TAKE       S(d12,new,0x2a,L12,t1) enc=7987
+P= 140 TAKE       S(d12,new,0x2a,L12,t1) enc=7987
+P= 180 TAKE       S(d12,new,0x2a,L12,t1) enc=7987
+P= 220 TAKE       S(d12,new,0x2a,L12,t1) enc=7987
+P= 260 TAKE       S(d12,new,0x2a,L12,t1) enc=7987
+P= 300 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 340 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 380 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 420 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 460 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 500 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 540 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 580 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P= 620 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P= 660 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P= 700 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P= 740 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P= 780 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 820 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 860 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 900 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 940 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P= 980 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P=1020 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P=1060 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=1100 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=1140 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=1180 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=1220 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=1260 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=1300 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=1340 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=1380 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=1420 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=1460 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=1500 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=1540 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=1580 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P=1620 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P=1660 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P=1700 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P=1740 TAKE       S(d12,new,0x2a,L12,t1) enc=7992
+P=1780 TAKE       S(d12,new,0x2a,L12,t1) enc=7992
+P=1820 INSIDE-RAW INSIDE-RAW enc=8006
+P=1860 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=1900 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=1940 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=1980 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=2020 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=2060 INSIDE-RAW INSIDE-RAW enc=8006
+P=2100 INSIDE-RAW INSIDE-RAW enc=8006
+P=2140 INSIDE-RAW INSIDE-RAW enc=8006
+P=2180 INSIDE-RAW INSIDE-RAW enc=8006
+P=2220 INSIDE-RAW INSIDE-RAW enc=8006
+P=2260 INSIDE-RAW INSIDE-RAW enc=8006
+P=2300 INSIDE-RAW INSIDE-RAW enc=8006
+P=2340 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=2380 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=2420 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=2460 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=2500 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=2540 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=2580 INSIDE-RAW INSIDE-RAW enc=8006
+P=2620 INSIDE-RAW INSIDE-RAW enc=8006
+P=2660 INSIDE-RAW INSIDE-RAW enc=8006
+P=2700 INSIDE-RAW INSIDE-RAW enc=8006
+P=2740 INSIDE-RAW INSIDE-RAW enc=8006
+P=2780 INSIDE-RAW INSIDE-RAW enc=8006
+P=2820 INSIDE-RAW INSIDE-RAW enc=8006
+P=2860 LIT        LIT(t0) enc=8001
+P=2900 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=2940 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=2980 LIT        LIT(t0) enc=8001
+P=3020 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=3060 TAKE       S(d12,new,0xea,L12,t0) enc=8000
+P=3100 INSIDE-RAW INSIDE-RAW enc=8006
+P=3140 INSIDE-RAW INSIDE-RAW enc=8006
+P=3180 INSIDE-RAW INSIDE-RAW enc=8006
+P=3220 INSIDE-RAW INSIDE-RAW enc=8006
+P=3260 INSIDE-RAW INSIDE-RAW enc=8006
+P=3300 INSIDE-RAW INSIDE-RAW enc=8006
+P=3340 SKIP       S(d40,new,0xea,L12,t0) enc=8000
+P=3380 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P=3420 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P=3460 LIT        LIT(t1) enc=7995
+P=3500 INSIDE-RAW INSIDE-RAW enc=8006
+P=3540 INSIDE-RAW INSIDE-RAW enc=8006
+P=3580 TAKE       S(d12,new,0x2a,L12,t1) enc=7991
+P=3620 INSIDE-RAW INSIDE-RAW enc=8006
+P=3660 INSIDE-RAW INSIDE-RAW enc=8006
+P=3700 INSIDE-RAW INSIDE-RAW enc=8006
+P=3740 INSIDE-RAW INSIDE-RAW enc=8006
+P=3780 INSIDE-RAW INSIDE-RAW enc=8006
+P=3820 INSIDE-RAW INSIDE-RAW enc=8006
+P=3860 INSIDE-RAW INSIDE-RAW enc=8006
+P=3900 INSIDE-RAW INSIDE-RAW enc=8006
+P=3940 INSIDE-RAW INSIDE-RAW enc=8006
+P=3980 INSIDE-RAW INSIDE-RAW enc=8006

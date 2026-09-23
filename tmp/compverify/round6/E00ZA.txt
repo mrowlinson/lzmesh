@@ -1,0 +1,25 @@
+M-base: enc rc=0 len=42 off20:25=ff66010000
+M0-control: prc=0 plen=400 orc=0 olen=400 agree=True expect=accept -> PASS
+M1-wrap-FE: prc=0 plen=400 orc=10 olen=0 agree=False expect=accept -> CHECK
+M2-mcMAX-1: prc=0 plen=400 orc=10 olen=0 agree=False expect=accept -> CHECK
+M3-wrap-FF: prc=0 plen=400 orc=10 olen=0 agree=False expect=accept -> CHECK
+M-base-e01: enc rc=0 len=42 off20:25=ff66010000
+M4-e01-wrap-FE: prc=0 plen=400 orc=10 olen=0 agree=False expect=accept -> CHECK
+L-base: enc rc=0 len=53 off11:16=ffcd7a0000
+L0-control: prc=0 plen=62881 orc=0 olen=62881 agree=True expect=accept -> PASS
+L1-litwrap-FF: prc=10 plen=0 orc=10 olen=0 agree=True expect=refuse -> PASS
+L2-litwrap-FE: prc=10 plen=0 orc=10 olen=0 agree=True expect=refuse -> PASS
+OVERALL: NEEDS-TRIAGE
+M5-overhang1: prc=0 plen=400 orc=0 olen=400 agree=True expect=accept -> PASS
+M6-giant-nowwrap: prc=0 plen=400 orc=0 olen=400 agree=True expect=accept -> PASS
+M7-short: prc=10 plen=0 orc=10 olen=0 agree=True expect=refuse -> PASS
+R1-repwrap-FE: prc=0 plen=5000 orc=10 olen=0 agree=False expect=accept(per-lane) -> DIVERGE
+N1-newwrap-FE: prc=0 plen=1000 orc=10 olen=0 agree=False expect=accept(per-lane) -> DIVERGE
+TRIAGE: S4.4 term-clamp live both sides incl 2G no-wrap giant (M5/M6 agree-accept)
++ C21 short-total (M7 agree-refuse). Apple refuses ONLY on 32-bit overflow
+(escape+extra or mc+2) = u32-wrap-then-C21, i.e. pre-fix port behavior.
+u6p lit-FAIL leg aligns (L1/L2 both-refuse); u6p match-SATURATE leg diverges
+(M1/M2/M3/M4/R1/N1 port-accept/oracle-refuse; pre-fix agreed-refuse).
+Lane P2/P4 "both-ok-equal" rerun prediction FALSIFIED for this class.
+Spec note: S4.4 "MUST truncate" evidence covers overhang 1..3+ only; wrap-derived
+lengths refuse on Apple — rule over-generalizes, needs a wrap carve-out.

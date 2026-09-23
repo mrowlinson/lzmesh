@@ -1,0 +1,5 @@
+M-sk21: n=1840 u=44 alg=0xe01 out=1004 modes=514 m=2001 tc=11 lc=19 litc=1814 dc=1 bo=40 fo=993 ib=7 idx=7 laneB=953 rt=ok ident=True dfa1c6d0fac1
+M-sk22: n=1910 u=44 alg=0xe01 out=1036 modes=530 m=2201 tc=18 lc=25 litc=1871 dc=1 bo=35 fo=1025 ib=8 idx=8 laneB=990 rt=ok ident=True bf69a0279987
+M-sk23: n=1980 u=44 alg=0xe01 out=1074 modes=530 m=2201 tc=15 lc=27 litc=1946 dc=1 bo=37 fo=1063 ib=8 idx=8 laneB=1026 rt=ok ident=True b48a4409e74e
+M-sk24: n=2050 u=44 alg=0xe01 out=1097 modes=18 m=2200 tc=19 lc=27 litc=2011 dc=0 bo=36 fo=1086 ib=8 idx=8 laneB=1050 rt=ok ident=True ad4ae0bfdb87
+LEG-m FILED res_q22_m.json

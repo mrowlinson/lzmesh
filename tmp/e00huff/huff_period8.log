@@ -1,0 +1,686 @@
+FILE outputs/period8_1m.e00 size=394177
+  blk0 COMP @file0 D=16385 bitstream_off=15 footer_off=6185 total=6195
+    footer@file6185: flags=0x000a tok=1 len=5 lit=16385 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 01 40 00 00 0f 00 29 18
+      tok REPEAT file[9] val=0xc0 x1
+      len RAW file[10:15] (5B)
+      byteregion file[9:15] (6B) cursor_end=file15 overrun=False
+      bitstream region 6170B: index_bits=10 index_size=10 payload=6160B
+      lane lens(bytes)=[777, 769, 769, 769, 769, 769, 769, 769] starts=[0, 777, 1546, 2315, 3084, 3853, 4622, 5391] sum=6160 payload=6160 l7_implicit=769
+      index bytes: 09 07 1c 70 c0 01 07 1c 30 50 (last byte 0x50)
+      HUFF literals: count=16385 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[1] lane1 bit@ 6218 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[2] lane2 bit@ 12370 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[3] lane3 bit@ 18522 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[4] lane4 bit@ 24674 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[5] lane5 bit@ 30826 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[6] lane6 bit@ 36978 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[7] lane7 bit@ 43130 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[8] lane0 bit@ 70 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[9] lane1 bit@ 6221 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[10] lane2 bit@ 12373 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[11] lane3 bit@ 18525 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[12] lane4 bit@ 24677 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[13] lane5 bit@ 30829 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[14] lane6 bit@ 36981 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[15] lane7 bit@ 43133 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+      lane bitpos end=[6214, 12362, 18514, 24666, 30818, 36970, 43122, 49274] (payload bits=49280)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=16384 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file9 lenbytes=file10..
+  blk1 COMP @file6195 D=32768 bitstream_off=15 footer_off=12330 total=12340
+    footer@file18525: flags=0x000a tok=1 len=5 lit=32768 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 00 80 00 00 0f 00 2a 30
+      tok REPEAT file[6204] val=0xc0 x1
+      len RAW file[6205:6210] (5B)
+      byteregion file[6204:6210] (6B) cursor_end=file6210 overrun=False
+      bitstream region 12315B: index_bits=11 index_size=11 payload=12304B
+      lane lens(bytes)=[1545, 1537, 1537, 1537, 1537, 1537, 1537, 1537] starts=[0, 1545, 3082, 4619, 6156, 7693, 9230, 10767] sum=12304 payload=12304 l7_implicit=1537
+      index bytes: 09 0e 70 80 03 1c e0 00 07 18 58 (last byte 0x58)
+      HUFF literals: count=32768 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 12362 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 24658 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 36954 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 49250 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 61546 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 73842 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 86138 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 12365 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 24661 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 36957 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 49253 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 61549 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 73845 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 86141 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[12355, 24650, 36946, 49242, 61538, 73834, 86130, 98426] (payload bits=98432)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=32768 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file6204 lenbytes=file6205..
+  blk2 COMP @file18535 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file41994: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[18544] val=0xc0 x1
+      len RAW file[18545:18550] (5B)
+      byteregion file[18544:18550] (6B) cursor_end=file18550 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file18544 lenbytes=file18545..
+  blk3 COMP @file42004 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file65463: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[42013] val=0xc0 x1
+      len RAW file[42014:42019] (5B)
+      byteregion file[42013:42019] (6B) cursor_end=file42019 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file42013 lenbytes=file42014..
+  blk4 COMP @file65473 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file88932: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[65482] val=0xc0 x1
+      len RAW file[65483:65488] (5B)
+      byteregion file[65482:65488] (6B) cursor_end=file65488 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file65482 lenbytes=file65483..
+  blk5 COMP @file88942 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file112401: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[88951] val=0xc0 x1
+      len RAW file[88952:88957] (5B)
+      byteregion file[88951:88957] (6B) cursor_end=file88957 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file88951 lenbytes=file88952..
+  blk6 COMP @file112411 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file135870: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[112420] val=0xc0 x1
+      len RAW file[112421:112426] (5B)
+      byteregion file[112420:112426] (6B) cursor_end=file112426 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file112420 lenbytes=file112421..
+  blk7 COMP @file135880 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file159339: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[135889] val=0xc0 x1
+      len RAW file[135890:135895] (5B)
+      byteregion file[135889:135895] (6B) cursor_end=file135895 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file135889 lenbytes=file135890..
+  blk8 COMP @file159349 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file182808: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[159358] val=0xc0 x1
+      len RAW file[159359:159364] (5B)
+      byteregion file[159358:159364] (6B) cursor_end=file159364 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file159358 lenbytes=file159359..
+  blk9 COMP @file182818 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file206277: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[182827] val=0xc0 x1
+      len RAW file[182828:182833] (5B)
+      byteregion file[182827:182833] (6B) cursor_end=file182833 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file182827 lenbytes=file182828..
+  blk10 COMP @file206287 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file229746: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[206296] val=0xc0 x1
+      len RAW file[206297:206302] (5B)
+      byteregion file[206296:206302] (6B) cursor_end=file206302 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file206296 lenbytes=file206297..
+  blk11 COMP @file229756 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file253215: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[229765] val=0xc0 x1
+      len RAW file[229766:229771] (5B)
+      byteregion file[229765:229771] (6B) cursor_end=file229771 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file229765 lenbytes=file229766..
+  blk12 COMP @file253225 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file276684: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[253234] val=0xc0 x1
+      len RAW file[253235:253240] (5B)
+      byteregion file[253234:253240] (6B) cursor_end=file253240 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file253234 lenbytes=file253235..
+  blk13 COMP @file276694 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file300153: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[276703] val=0xc0 x1
+      len RAW file[276704:276709] (5B)
+      byteregion file[276703:276709] (6B) cursor_end=file276709 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file276703 lenbytes=file276704..
+  blk14 COMP @file300163 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file323622: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[300172] val=0xc0 x1
+      len RAW file[300173:300178] (5B)
+      byteregion file[300172:300178] (6B) cursor_end=file300178 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file300172 lenbytes=file300173..
+  blk15 COMP @file323632 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file347091: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[323641] val=0xc0 x1
+      len RAW file[323642:323647] (5B)
+      byteregion file[323641:323647] (6B) cursor_end=file323647 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file323641 lenbytes=file323642..
+  blk16 COMP @file347101 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file370560: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[347110] val=0xc0 x1
+      len RAW file[347111:347116] (5B)
+      byteregion file[347110:347116] (6B) cursor_end=file347116 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file347110 lenbytes=file347111..
+  blk17 COMP @file370570 D=62448 bitstream_off=15 footer_off=23459 total=23469
+    footer@file394029: flags=0x000a tok=1 len=5 lit=62448 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=RAW dist=RAW res_hi=0
+      header bytes: 01 f0 f3 00 00 0f 00 a3 5b
+      tok REPEAT file[370579] val=0xc0 x1
+      len RAW file[370580:370585] (5B)
+      byteregion file[370579:370585] (6B) cursor_end=file370585 overrun=False
+      bitstream region 23444B: index_bits=12 index_size=12 payload=23432B
+      lane lens(bytes)=[2936, 2928, 2928, 2928, 2928, 2928, 2928, 2928] starts=[0, 2936, 5864, 8792, 11720, 14648, 17576, 20504] sum=23432 payload=23432 l7_implicit=2928
+      index bytes: 78 0b b7 70 0b b7 70 0b b7 70 0b 60 (last byte 0x60)
+      HUFF literals: count=62448 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 23490 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 46914 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 70338 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 93762 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 117186 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 140610 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 164034 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 23493 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 46917 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 70341 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 93765 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 117189 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 140613 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 164037 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[23485, 46908, 70332, 93756, 117180, 140604, 164028, 187452] (payload bits=187456)
+      token decode (1 toks, 5 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=62448 match_code=0 match_len=2
+      length cursor end=5/5 exact=True
+      OFFSETS: tokbyte0=file370579 lenbytes=file370580..
+  blk18 COMP @file394039 D=255 bitstream_off=11 footer_off=127 total=137
+    footer@file394166: flags=0x004a tok=1 len=1 lit=255 dist=0
+      modes lit=HUFFMAN tok=REPEAT len=REPEAT dist=RAW res_hi=0
+      header bytes: 01 ff 00 00 00 0b 00 7f 00
+      tok REPEAT file[394048] val=0xc0 x1
+      len REPEAT file[394049] val=0xfc x1
+      byteregion file[394048:394050] (2B) cursor_end=file394050 overrun=False
+      bitstream region 116B: index_bits=5 index_size=5 payload=111B
+      lane lens(bytes)=[21, 13, 13, 13, 13, 13, 13, 12] starts=[0, 21, 34, 47, 60, 73, 86, 99] sum=111 payload=111 l7_implicit=12
+      index bytes: b5 b5 d6 5a 2b (last byte 0x2b)
+      HUFF literals: count=255 meta=[1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] maxlen=1 kraft=1024 OK
+        groups set=2 [8, 9] used=16
+        sym maxlen=3 kraft=1024 OK alphabet_sz=8
+        alphabet[0:32]=['41', '42', '43', '44', '45', '46', '47', '48']
+        codelens sample=[('41', 3), ('42', 3), ('43', 3), ('44', 3), ('45', 3), ('46', 3), ('47', 3), ('48', 3)]
+        lit[0] lane0 bit@ 67 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[1] lane1 bit@ 170 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[2] lane2 bit@ 274 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[3] lane3 bit@ 378 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[4] lane4 bit@ 482 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[5] lane5 bit@ 586 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[6] lane6 bit@ 690 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[7] lane7 bit@ 794 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+        lit[8] lane0 bit@ 70 L=3 rawbits=100(lsb-first val 0x4) canon=0b001 sym=0x42
+        lit[9] lane1 bit@ 173 L=3 rawbits=010(lsb-first val 0x2) canon=0b010 sym=0x43
+        lit[10] lane2 bit@ 277 L=3 rawbits=110(lsb-first val 0x6) canon=0b011 sym=0x44
+        lit[11] lane3 bit@ 381 L=3 rawbits=001(lsb-first val 0x1) canon=0b100 sym=0x45
+        lit[12] lane4 bit@ 485 L=3 rawbits=101(lsb-first val 0x5) canon=0b101 sym=0x46
+        lit[13] lane5 bit@ 589 L=3 rawbits=011(lsb-first val 0x3) canon=0b110 sym=0x47
+        lit[14] lane6 bit@ 693 L=3 rawbits=111(lsb-first val 0x7) canon=0b111 sym=0x48
+        lit[15] lane7 bit@ 797 L=3 rawbits=000(lsb-first val 0x0) canon=0b000 sym=0x41
+      lane bitpos end=[163, 266, 370, 474, 578, 682, 786, 887] (payload bits=888)
+      token decode (1 toks, 1 lenbytes):
+        tok[0]=0xc0 lit_short=3 rep0 len_short=0 -> lit_run=255 match_code=0 match_len=2
+      length cursor end=1/1 exact=True
+      OFFSETS: tokbyte0=file394048 lenbytes=file394049..
+  END at 394176 (file size 394177, trailing 0)

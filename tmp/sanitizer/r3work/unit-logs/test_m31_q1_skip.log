@@ -1,0 +1,20 @@
+exit=0
+PASS  skip Le00 seq RAW n=45
+PASS  skip Le00 seq RAW n=53
+PASS  skip Le00 seq RAW n=69
+PASS  skip Le00 run COMP n=100
+PASS  skip Le01 seq RAW n=45
+PASS  skip Le01 seq RAW n=53
+PASS  skip Le01 seq RAW n=69
+PASS  skip Le01 run COMP n=100
+PASS  skip Le05 seq RAW n=45
+PASS  skip Le05 seq RAW n=53
+PASS  skip Le05 seq RAW n=69
+PASS  skip Le05 run COMP n=100
+PASS  skip Le09 seq RAW n=45
+PASS  skip Le09 seq RAW n=53
+PASS  skip Le09 seq RAW n=69
+PASS  skip Le09 run COMP n=100
+PASS  skip chain51 COMP+RAW
+---
+m31-q1-skip: pass=17 fail=0

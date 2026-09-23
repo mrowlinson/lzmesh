@@ -1,0 +1,7 @@
+[33mINFO:[0m Analyze all flags starting with sym. and entry0 (aa)
+[33mINFO:[0m Analyze imports (af@@@i)
+[33mINFO:[0m Name local plt stubs from their got relocs (anal.plt)
+[33mINFO:[0m Analyze symbols (af@@@s)
+[33mINFO:[0m Recovering variables (afva@@F)
+[33mINFO:[0m Running plugin pre-analysis hooks
+[33mINFO:[0m Analyze all functions arguments/locals (afva@@F)

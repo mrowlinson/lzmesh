@@ -1,0 +1,38 @@
+(lldb) command source -s 0 'runB.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/huffsrc/runB.lldb'.
+(lldb) target create huffsrc_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/huffsrc/huffsrc_probe' (arm64).
+(lldb) br set -n HuffmanBufferEncodeWithLenghts
+Breakpoint 1: where = libcompression.dylib`HuffmanBufferEncodeWithLenghts, address = 0x0000000191756098
+(lldb) br command add 1
+(lldb) run
+enc_scratch_E00=323468 dec_scratch=65536 enc_scratch_E05=1388428
+(lldb)  register read x0 x3 x4 x5 w6
+      x0 = 0x00000077e904c000
+      x3 = 0x00000077e904c100
+      x4 = 0x0000000000000010
+      x5 = 0x000000016fdfe610
+      w6 = 0x0000000b
+(lldb)  memory read -f x -s 1 -c 64 $x5
+0x16fdfe610: 0x01 0x00 0x00 0x01 0x00 0x00 0x00 0x00
+0x16fdfe618: 0x00 0x00 0x00 0x85 0x01 0x00 0x00 0x00
+0x16fdfe620: 0x46 0x00 0xba 0x15 0xc5 0xb7 0x86 0x82
+0x16fdfe628: 0x00 0x00 0x00 0x00 0x01 0x00 0x00 0x00
+0x16fdfe630: 0x01 0x40 0x00 0x00 0x00 0x00 0x00 0x00
+0x16fdfe638: 0x00 0x40 0x01 0xe9 0x77 0x00 0x00 0x00
+0x16fdfe640: 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+0x16fdfe648: 0x32 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+(lldb)  expr unsigned long $wb = $x0
+(lldb)  finish
+error: Aborting reading of commands after command #4: 'finish' continued the target.
+Process 36104 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/huffsrc/huffsrc_probe' (arm64)
+Process 36104 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = step out
+       frame #0: 0x0000000196311790 libcompression.dylib`HuffmanBufferEncodeIO + 656
+libcompression.dylib`HuffmanBufferEncodeIO:
+->  0x196311790 <+656>: cbnz   w0, 0x196311850           ; <+848>
+    0x196311794 <+660>: mov    x0, x22
+    0x196311798 <+664>: mov    x1, x19
+    0x19631179c <+668>: mov    x2, x23
+Target 0: (huffsrc_probe) stopped.
+(lldb) quit

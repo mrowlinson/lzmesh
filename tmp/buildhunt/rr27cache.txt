@@ -1,0 +1,151 @@
+=== find dyld caches in RR27 ===
+=== RR27 System/Library ===
+total 0
+drwxr-xr-x   106 root  wheel   3392 Sep  3 05:58 .
+drwxr-xr-x     6 root  wheel    192 Sep  3 05:58 ..
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 AWD
+drwxr-xr-x   490 root  wheel  15680 Sep  3 05:58 AccessibilityBundles
+drwxr-xr-x     8 root  wheel    256 Sep  3 05:58 Accounts
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 AppIntents
+drwxr-xr-x    17 root  wheel    544 Sep  3 05:58 AppRemovalServices
+drwxr-xr-x     5 root  wheel    160 Sep  3 05:58 AppleMediaServices
+drwxr-xr-x    21 root  wheel    672 Sep  3 05:58 AssetTypeDescriptors
+drwxr-xr-x     9 root  wheel    288 Sep  3 05:58 Assistant
+drwxr-xr-x     6 root  wheel    192 Sep  3 05:58 Audio
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 BackBoard
+drwxr-xr-x     5 root  wheel    160 Sep  3 05:58 BridgeManifests
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 BulletinDistributor
+drwxr-xr-x    25 root  wheel    800 Sep  3 05:58 CacheDelete
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Caches
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 CardKit
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 CardServices
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 CloudRecommendations
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 ColorSync
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 ControlCenter
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 CoreDuet
+drwxr-xr-x     9 root  wheel    288 Sep  3 05:58 CoreImage
+drwxr-xr-x    42 root  wheel   1344 Sep  3 05:58 CoreServices
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 CryptoTokenKit
+drwxr-xr-x    37 root  wheel   1184 Sep  3 05:58 DataClassMigrators
+drwxr-xr-x     9 root  wheel    288 Sep  3 05:58 DefaultsConfigurations
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 DeviceConfiguration
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 DigitalSeparation
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 DistributedEvaluation
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 DoNotDisturb
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 DuetExpertCenter
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 DuetKnowledgeBase
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 ExtensionKit
+drwxr-xr-x     5 root  wheel    160 Sep  3 05:58 Extensions
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 FamilyCircle
+drwxr-xr-x     6 root  wheel    192 Sep  3 05:58 FeatureFlags
+drwxr-xr-x     5 root  wheel    160 Sep  3 05:58 Filesystems
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Fitness
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 FlowTools
+drwxr-xr-x    10 root  wheel    320 Sep  3 05:58 Fonts
+drwxr-xr-x   299 root  wheel   9568 Sep  3 05:58 Frameworks
+drwxr-xr-x     6 root  wheel    192 Sep  3 05:58 HIDPlugins
+drwxr-xr-x     7 root  wheel    224 Sep  3 05:58 Health
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 IdentityServices
+drwxr-xr-x    10 root  wheel    320 Sep  3 05:58 Jet
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 KerberosPlugins
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 KeyboardLayouts
+drwxr-xr-x    11 root  wheel    352 Sep  3 05:58 LaunchAgents
+drwxr-xr-x    27 root  wheel    864 Sep  3 05:58 LaunchAngels
+drwxr-xr-x   331 root  wheel  10592 Sep  3 05:58 LaunchDaemons
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 LifecyclePolicy
+drwxr-xr-x    91 root  wheel   2912 Sep  3 05:58 LinguisticData
+drwxr-xr-x    48 root  wheel   1536 Sep  3 05:58 LocationBundles
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Lockdown
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 MLHost
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 MediaStreamPlugins
+drwxr-xr-x     6 root  wheel    192 Sep  3 05:58 Messages
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 ModelManager
+drwxr-xr-x    16 root  wheel    512 Sep  3 05:58 NanoLaunchDaemons
+drwxr-xr-x     5 root  wheel    160 Sep  3 05:58 NanoLaunchDaemonsAltAccount
+drwxr-xr-x     8 root  wheel    256 Sep  3 05:58 NanoPreferenceBundles
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 NanoTimeKit
+drwxr-xr-x   117 root  wheel   3744 Sep  3 05:58 OnBoardingBundles
+drwxr-xr-x     9 root  wheel    288 Sep  3 05:58 PairedSyncServices
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 PerfPowerTelemetry
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Posters
+drwxr-xr-x   169 root  wheel   5408 Sep  3 05:58 PreferenceBundles
+drwxr-xr-x    14 root  wheel    448 Sep  3 05:58 PreferenceManifests
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 PreferenceManifestsInternal
+drwxr-xr-x     5 root  wheel    160 Sep  3 05:58 Preferences
+drwxr-xr-x    62 root  wheel   1984 Sep  3 05:58 PreferencesSyncBundles
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Previews
+drwxr-xr-x  2471 root  wheel  79072 Sep  3 05:58 PrivateFrameworks
+drwxr-xr-x     6 root  wheel    192 Sep  3 05:58 ProductDocuments
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Recents
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 RelevanceEngine
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 RemoteUI
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 RunningBoard
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 ScreenReader
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 ScreenTime
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 SecureAssetTypeDescriptors
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Security
+drwxr-xr-x    14 root  wheel    448 Sep  3 05:58 Settings
+drwxr-xr-x     7 root  wheel    224 Sep  3 05:58 SetupAssistantBundles
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Siri
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Snippets
+drwxr-xr-x    22 root  wheel    704 Sep  3 05:58 SpaceAttribution
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 Spotlight
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 SpringBoardPlugins
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 StreamingExtractorPlugins
+drwxr-xr-x    10 root  wheel    320 Sep  3 05:58 SubFrameworks
+drwxr-xr-x     5 root  wheel    160 Sep  3 05:58 SyncBundles
+drwxr-xr-x     6 root  wheel    192 Sep  3 05:58 SystemConfiguration
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 SystemStatus
+drwxr-xr-x   102 root  wheel   3264 Sep  3 05:58 TextInput
+drwxr-xr-x     6 root  wheel    192 Sep  3 05:58 Trial
+drwxr-xr-x     7 root  wheel    224 Sep  3 05:58 UnifiedAssetFramework
+drwxr-xr-x    11 root  wheel    352 Sep  3 05:58 UsageBundles
+drwxr-xr-x    17 root  wheel    544 Sep  3 05:58 UserEventPlugins
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 UserNotifications
+drwxr-xr-x     4 root  wheel    128 Sep  3 05:58 VideoCodecs
+drwxr-xr-x     5 root  wheel    160 Sep  3 05:58 VideoDecoders
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 VideoEncoders
+drwxr-xr-x     3 root  wheel     96 Sep  3 05:58 replicatord
+drwxr-xr-x     7 root  wheel    224 Sep  3 05:58 xpc
+=== RR27 Library/Caches ===
+ls: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Library/Caches/: No such file or directory
+total 0
+drwxr-xr-x    3 root  wheel    96 Sep  3 05:58 .
+drwxr-xr-x  106 root  wheel  3392 Sep  3 05:58 ..
+drwxr-xr-x    6 root  wheel   192 Sep  3 05:58 com.apple.dyld
+=== RR27 usr/lib/system ===
+total 3936
+drwxr-xr-x   7 root  wheel      224 Sep  3 05:58 .
+drwxr-xr-x  48 root  wheel     1536 Sep  3 05:58 ..
+drwxr-xr-x   3 root  wheel       96 Sep  3 05:58 host
+drwxr-xr-x   3 root  wheel       96 Sep  3 05:58 introspection
+-rwxr-xr-x   1 root  wheel   950960 Sep  3 05:58 libcorecrypto_noasm.dylib
+-rwxr-xr-x   1 root  wheel  1011024 Sep  3 05:58 libcorecrypto_trace.dylib
+-rwxr-xr-x   1 root  wheel    45568 Sep  3 05:58 liblaunch.dylib
+=== RestoreVersion both ===
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>RestoreBuildGroup</key>
+	<string>0</string>
+	<key>RestoreLongVersion</key>
+	<string>30.999.999.0.0,0</string>
+	<key>RestoreVersion</key>
+	<string>30.999.999.0.0</string>
+</dict>
+</plist>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>RestoreBuildGroup</key>
+	<string>0</string>
+	<key>RestoreLongVersion</key>
+	<string>29.999.999.0.0,0</string>
+	<key>RestoreVersion</key>
+	<string>29.999.999.0.0</string>
+</dict>
+</plist>
+=== find dyld caches in RR265 ===
+ls: /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/dyld/: No such file or directory

@@ -1,0 +1,6 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+breakpoint set --name main
+run 1
+image list
+image lookup -n _get_default_nthreads
+quit

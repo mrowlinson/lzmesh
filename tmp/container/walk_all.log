@@ -1,0 +1,123 @@
+=== c00_empty.bin ===
+in=0 enc=1
+
+block 0 @0: END terminator lands_final=yes trailing=0
+walk: blocks=0 sum_ds=0 elen=1 consumed=1 ok=1 orig=0 sum_match=yes
+exit=0
+enc_len=1 head=ff tail=
+=== c01_1B.bin ===
+in=1 enc=7
+
+block 0 @0: RAW ds=1 blen=6 end=6
+block 1 @6: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=1 elen=7 consumed=7 ok=1 orig=1 sum_match=yes
+exit=0
+enc_len=7 head=00 01 00 00 00 41 ff tail=
+=== c02_2B.bin ===
+in=2 enc=8
+
+block 0 @0: RAW ds=2 blen=7 end=7
+block 1 @7: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=2 elen=8 consumed=8 ok=1 orig=2 sum_match=yes
+exit=0
+enc_len=8 head=00 02 00 00 00 41 42 ff tail=
+=== c03_zeros64.bin ===
+in=64 enc=23
+
+block 0 @0: COMP ds=64 f0=12 f1=12 blen=22 end=22
+block 1 @22: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=64 elen=23 consumed=23 ok=1 orig=64 sum_match=yes
+exit=0
+enc_len=23 head=01 40 00 00 00 0c 00 0c 00 00 07 36 49 00 01 00 01 00 01 00 00 00 ff tail=0c 00 00 07 36 49 00 01 00 01 00 01 00 00 00 ff
+=== c04_run64k.bin ===
+in=65536 enc=27
+
+block 0 @0: COMP ds=65536 f0=16 f1=16 blen=26 end=26
+block 1 @26: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=65536 elen=27 consumed=27 ok=1 orig=65536 sum_match=yes
+exit=0
+enc_len=27 head=01 00 00 01 00 10 00 10 00 41 07 ff f6 ff 00 00 09 00 01 00 05 00 01 00 00 00 ff tail=ff f6 ff 00 00 09 00 01 00 05 00 01 00 00 00 ff
+=== c05_text100k.bin ===
+in=100000 enc=79
+
+block 0 @0: COMP ds=100000 f0=62 f1=68 blen=78 end=78
+block 1 @78: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=100000 elen=79 consumed=79 ok=1 orig=100000 sum_match=yes
+exit=0
+enc_len=79 head=01 a0 86 01 00 3e 00 44 00 54 68 65 20 71 75 69 63 6b 20 62 72 6f 77 6e 20 66 6f 78 20 6a 75 6d tail=06 03 00 00 08 00 00 02 00 07 00 2a 00 02 00 ff
+=== c06_rand100k.bin ===
+in=100000 enc=100006
+
+block 0 @0: RAW ds=100000 blen=100005 end=100005
+block 1 @100005: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=100000 elen=100006 consumed=100006 ok=1 orig=100000 sum_match=yes
+exit=0
+enc_len=100006 head=00 a0 86 01 00 e1 3b 03 2e 11 2a 32 b5 79 08 0f 08 b1 f7 ed 4c 2e 5d 3a 07 f9 7f 21 ee 23 2d 17 tail=88 1d 7c 54 3f 70 20 82 80 5d a5 d3 6a 20 46 ff
+=== c07_seq102k.bin ===
+in=102400 enc=289
+
+block 0 @0: COMP ds=102400 f0=273 f1=278 blen=288 end=288
+block 1 @288: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=102400 elen=289 consumed=289 ok=1 orig=102400 sum_match=yes
+exit=0
+enc_len=289 head=01 00 90 01 00 11 01 16 01 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 tail=20 01 00 00 08 08 02 01 00 06 00 00 01 01 00 ff
+=== c08_mixed200k.bin ===
+in=200000 enc=50137
+
+block 0 @0: COMP ds=66324 f0=16392 f1=16398 blen=16408 end=16408
+block 1 @16408: RAW ds=32768 blen=32773 end=49181
+block 2 @49181: COMP ds=100908 f0=939 f1=945 blen=955 end=50136
+block 3 @50136: END terminator lands_final=yes trailing=0
+walk: blocks=3 sum_ds=200000 elen=50137 consumed=50137 ok=1 orig=200000 sum_match=yes
+exit=0
+enc_len=50137 head=01 14 03 01 00 08 40 0e 40 54 68 65 20 71 75 69 63 6b 20 62 72 6f 77 6e 20 66 6f 78 20 6a 75 6d tail=30 02 00 00 10 00 02 03 00 10 00 8e 03 01 00 ff
+=== c09_text1M.bin ===
+in=1000000 enc=84
+
+block 0 @0: COMP ds=1000000 f0=17 f1=73 blen=83 end=83
+block 1 @83: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=1000000 elen=84 consumed=84 ok=1 orig=1000000 sum_match=yes
+exit=0
+enc_len=84 head=01 40 42 0f 00 11 00 49 00 ff 35 ff e6 41 0f 00 18 01 b6 0d 00 60 e4 00 00 02 fb ba dc c7 06 02 tail=5f 55 56 05 20 0a 02 01 00 06 00 39 00 01 00 ff
+=== c10_mixed2M.bin ===
+in=2097152 enc=1050785
+
+block 0 @0: COMP ds=49125 f0=16392 f1=16397 blen=16407 end=16407
+block 1 @16407: COMP ds=65478 f0=32783 f1=32783 blen=32793 end=49200
+block 2 @49200: COMP ds=127863 f0=62463 f1=62463 blen=62473 end=111673
+block 3 @111673: COMP ds=127878 f0=62463 f1=62463 blen=62473 end=174146
+block 4 @174146: COMP ds=127903 f0=62463 f1=62463 blen=62473 end=236619
+block 5 @236619: COMP ds=127911 f0=62459 f1=62465 blen=62475 end=299094
+block 6 @299094: COMP ds=127827 f0=62463 f1=62463 blen=62473 end=361567
+block 7 @361567: COMP ds=95095 f0=62463 f1=62463 blen=62473 end=424040
+block 8 @424040: COMP ds=127912 f0=62463 f1=62463 blen=62473 end=486513
+block 9 @486513: COMP ds=127846 f0=62463 f1=62463 blen=62473 end=548986
+block 10 @548986: COMP ds=127897 f0=62463 f1=62463 blen=62473 end=611459
+block 11 @611459: COMP ds=127870 f0=62463 f1=62463 blen=62473 end=673932
+block 12 @673932: COMP ds=127869 f0=62463 f1=62463 blen=62473 end=736405
+block 13 @736405: COMP ds=127874 f0=62459 f1=62464 blen=62474 end=798879
+block 14 @798879: COMP ds=127877 f0=62463 f1=62463 blen=62473 end=861352
+block 15 @861352: COMP ds=127823 f0=62463 f1=62463 blen=62473 end=923825
+block 16 @923825: COMP ds=127911 f0=62463 f1=62463 blen=62473 end=986298
+block 17 @986298: COMP ds=95185 f0=62463 f1=62463 blen=62473 end=1048771
+block 18 @1048771: RAW ds=2008 blen=2013 end=1050784
+block 19 @1050784: END terminator lands_final=yes trailing=0
+walk: blocks=19 sum_ds=2097152 elen=1050785 consumed=1050785 ok=1 orig=2097152 sum_match=yes
+exit=0
+enc_len=1050785 head=01 e5 bf 00 00 08 40 0d 40 41 42 43 44 45 46 47 48 d4 43 0e c7 c2 a4 8c 5e fc 0c f0 50 4f f3 3d tail=98 aa ac 0d 26 3b 90 bd d4 06 36 69 7f 6c f7 ff
+=== c11_period16_256k.bin ===
+in=262144 enc=49
+
+block 0 @0: COMP ds=262144 f0=33 f1=38 blen=48 end=48
+block 1 @48: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=262144 elen=49 consumed=49 ok=1 orig=262144 sum_match=yes
+exit=0
+enc_len=49 head=01 00 00 04 00 21 00 26 00 30 31 32 33 34 35 36 37 38 39 41 42 43 44 45 46 ff 0c ff cf ff 03 00 tail=02 01 00 00 08 08 02 01 00 06 00 10 00 01 00 ff
+=== c12_zeros1M.bin ===
+in=1000000 enc=27
+
+block 0 @0: COMP ds=1000000 f0=16 f1=16 blen=26 end=26
+block 1 @26: END terminator lands_final=yes trailing=0
+walk: blocks=1 sum_ds=1000000 elen=27 consumed=27 ok=1 orig=1000000 sum_match=yes
+exit=0
+enc_len=27 head=01 40 42 0f 00 10 00 10 00 00 07 ff 36 42 0f 00 09 00 01 00 05 00 01 00 00 00 ff tail=ff 36 42 0f 00 09 00 01 00 05 00 01 00 00 00 ff

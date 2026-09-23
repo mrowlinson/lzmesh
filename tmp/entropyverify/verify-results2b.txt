@@ -1,0 +1,101 @@
+=== part 2b: adrp adjudication + load census ===
+--- full context of 4 off-image adrp ---
+== 0x25d29ffcc _msh_decode_buffer ==
+  0x25d29ffc4: add x29, sp, #0x50
+  0x25d29ffc8: sub sp, sp, #0x1a0
+  0x25d29ffcc: adrp x8, 17976 ; 0x2618d7000
+  0x25d29ffd0: ldr x8, [x8, #0xaf8]
+  0x25d29ffd4: ldr x8, [x8]
+  0x25d29ffd8: stur x8, [x29, #-0x60]
+  0x25d29ffdc: orr x8, x3, x1
+  0x25d29ffe0: lsr x8, x8, #31
+  0x25d29ffe4: cbnz x8, 0x25d2a0d18
+  0x25d29ffe8: movi.2d v0, #0000000000000000
+  0x25d29ffec: stur q0, [sp, #0xe4]
+  0x25d29fff0: stur q0, [sp, #0xd4]
+  0x25d29fff4: str q0, [sp, #0xf0]
+  0x25d29fff8: stur q0, [sp, #0xc4]
+== 0x25d2a0d6c _msh_decode_buffer ==
+  0x25d2a0d64: mov x7, x8
+  0x25d2a0d68: ldur x8, [x29, #-0x60]
+  0x25d2a0d6c: adrp x9, 17975 ; 0x2618d7000
+  0x25d2a0d70: ldr x9, [x9, #0xaf8]
+  0x25d2a0d74: ldr x9, [x9]
+  0x25d2a0d78: cmp x9, x8
+  0x25d2a0d7c: b.ne 0x25d2a0dc4
+  0x25d2a0d80: mov x0, x7
+  0x25d2a0d84: add sp, sp, #0x1a0
+  0x25d2a0d88: ldp x29, x30, [sp, #0x50]
+  0x25d2a0d8c: ldp x20, x19, [sp, #0x40]
+  0x25d2a0d90: ldp x22, x21, [sp, #0x30]
+  0x25d2a0d94: ldp x24, x23, [sp, #0x20]
+  0x25d2a0d98: ldp x26, x25, [sp, #0x10]
+== 0x25d2a2de8 _MshEncoderFlush ==
+  0x25d2a2de0: mov x20, x1
+  0x25d2a2de4: mov x19, x0
+  0x25d2a2de8: adrp x8, 17973 ; 0x2618d7000
+  0x25d2a2dec: ldr x8, [x8, #0xaf8]
+  0x25d2a2df0: ldr x8, [x8]
+  0x25d2a2df4: stur x8, [x29, #-0x60]
+  0x25d2a2df8: ldr w8, [x0, #0xd8]
+  0x25d2a2dfc: cmp w1, w8
+  0x25d2a2e00: b.ls 0x25d2a2eb0
+  0x25d2a2e04: str wzr, [x19, #0xa0]
+  0x25d2a2e08: ldr w9, [x19, #0x90]
+  0x25d2a2e0c: ldr q0, [x19, #0x80]
+  0x25d2a2e10: stur q0, [x19, #0x84]
+  0x25d2a2e14: str w9, [x19, #0x90]
+== 0x25d2a2f7c _MshEncoderFlush ==
+  0x25d2a2f74: mov w0, #-0x1
+  0x25d2a2f78: ldur x8, [x29, #-0x60]
+  0x25d2a2f7c: adrp x9, 17973 ; 0x2618d7000
+  0x25d2a2f80: ldr x9, [x9, #0xaf8]
+  0x25d2a2f84: ldr x9, [x9]
+  0x25d2a2f88: cmp x9, x8
+  0x25d2a2f8c: b.ne 0x25d2a36e4
+  0x25d2a2f90: ldp x29, x30, [sp, #0x160]
+  0x25d2a2f94: ldp x20, x19, [sp, #0x150]
+  0x25d2a2f98: ldp x22, x21, [sp, #0x140]
+  0x25d2a2f9c: ldp x24, x23, [sp, #0x130]
+  0x25d2a2fa0: ldp x26, x25, [sp, #0x120]
+  0x25d2a2fa4: ldp x28, x27, [sp, #0x110]
+  0x25d2a2fa8: add sp, sp, #0x170
+
+--- 0x2618d7af8 identity ---
+  segments: TEXT 0x25d29f000, DATA_CONST 0x26453f340, DATA 0x268961900 -> 0x2618d7af8 off-image
+  direct 0x2618d7af8 mentions in Msh: 0
+
+--- const-load census per adrp base ---
+  1x _msh_decode_buffer ldp base-> 0x25d300318
+      0x25d2a0010: ldp q0, q1, [x8]
+  2x _msh_decode_buffer ldrb base-> 0x25d30033c
+      0x25d2a0a20: ldrb w11, [x11, x23]
+      0x25d2a0b8c: ldrb w12, [x12, x23]
+  2x _msh_decode_buffer ldrb base-> 0x25d30034c
+      0x25d2a0a40: ldrb w14, [x14, x23]
+      0x25d2a0bac: ldrb w15, [x15, x23]
+  2x _msh_decode_buffer ldrb base-> 0x25d30035c
+      0x25d2a0a14: ldrb w12, [x11, x23]
+      0x25d2a0b80: ldrb w13, [x12, x23]
+  1x _msh_encode_buffer ldp base-> 0x25d300380
+      0x25d2a0fe8: ldp q0, q1, [x10]
+  6x _msh_encode_buffer ldr base-> 0x25d3003a4
+      0x25d2a18b8: ldr w9, [x11, w9, uxtw #2]
+      0x25d2a1b58: ldr w9, [x10, w9, uxtw #2]
+      0x25d2a2638: ldr w9, [x12, w9, uxtw #2]
+      0x25d2a28d8: ldr w9, [x11, w9, uxtw #2]
+      0x25d2a2afc: ldr w12, [x12, w10, uxtw #2]
+      0x25d2a2bdc: ldr w11, [x11, w10, uxtw #2]
+  5x _MshEncoderFlush ldr base-> UNRESOLVED-page?
+      0x25d2a2dec: ldr x8, [x8, #0xaf8]
+      0x25d2a2df0: ldr x8, [x8]
+      0x25d2a2f80: ldr x9, [x9, #0xaf8]
+      0x25d2a2f84: ldr x9, [x9]
+      0x25d2a3040: ldr q2, [x11, #0x370]
+  4x _msh_decode_buffer ldr base-> UNRESOLVED-page?
+      0x25d29ffd0: ldr x8, [x8, #0xaf8]
+      0x25d29ffd4: ldr x8, [x8]
+      0x25d2a0d70: ldr x9, [x9, #0xaf8]
+      0x25d2a0d74: ldr x9, [x9]
+
+=== END part 2b ===

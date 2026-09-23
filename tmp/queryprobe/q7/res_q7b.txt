@@ -1,0 +1,99 @@
+== B1 C2 novel-trail e05 (expect ALL COMP non-HUF) ==
+R=0 COMP ds=60 bo=21 fo=21 m=0208 tc=1 lc=2 lic=8 dc=1 len=32 end=True RT=True
+R=1 COMP ds=61 bo=23 fo=23 m=0200 tc=2 lc=2 lic=9 dc=1 len=34 end=True RT=True
+R=2 COMP ds=62 bo=24 fo=24 m=0200 tc=2 lc=2 lic=10 dc=1 len=35 end=True RT=True
+R=3 COMP ds=63 bo=26 fo=26 m=0200 tc=2 lc=3 lic=11 dc=1 len=37 end=True RT=True
+R=4 COMP ds=64 bo=27 fo=27 m=0200 tc=2 lc=3 lic=12 dc=1 len=38 end=True RT=True
+R=5 COMP ds=65 bo=28 fo=28 m=0200 tc=2 lc=3 lic=13 dc=1 len=39 end=True RT=True
+R=6 COMP ds=66 bo=29 fo=29 m=0200 tc=2 lc=3 lic=14 dc=1 len=40 end=True RT=True
+R=7 COMP ds=67 bo=30 fo=30 m=0200 tc=2 lc=3 lic=15 dc=1 len=41 end=True RT=True
+R=8 COMP ds=68 bo=31 fo=31 m=0200 tc=2 lc=3 lic=16 dc=1 len=42 end=True RT=True
+R=9 COMP ds=69 bo=32 fo=32 m=0200 tc=2 lc=3 lic=17 dc=1 len=43 end=True RT=True
+R=10 COMP ds=70 bo=33 fo=33 m=0200 tc=2 lc=3 lic=18 dc=1 len=44 end=True RT=True
+R=11 COMP ds=71 bo=34 fo=34 m=0200 tc=2 lc=3 lic=19 dc=1 len=45 end=True RT=True
+R=12 COMP ds=72 bo=35 fo=35 m=0200 tc=2 lc=3 lic=20 dc=1 len=46 end=True RT=True
+R=13 COMP ds=73 bo=36 fo=36 m=0200 tc=2 lc=3 lic=21 dc=1 len=47 end=True RT=True
+R=14 COMP ds=74 bo=37 fo=37 m=0200 tc=2 lc=3 lic=22 dc=1 len=48 end=True RT=True
+R=15 COMP ds=75 bo=38 fo=38 m=0200 tc=2 lc=3 lic=23 dc=1 len=49 end=True RT=True
+R=16 COMP ds=76 bo=39 fo=39 m=0200 tc=2 lc=3 lic=24 dc=1 len=50 end=True RT=True
+R=17 COMP ds=77 bo=40 fo=40 m=0200 tc=2 lc=3 lic=25 dc=1 len=51 end=True RT=True
+R=18 COMP ds=78 bo=41 fo=41 m=0200 tc=2 lc=3 lic=26 dc=1 len=52 end=True RT=True
+R=19 COMP ds=79 bo=42 fo=42 m=0200 tc=2 lc=3 lic=27 dc=1 len=53 end=True RT=True
+R=20 COMP ds=80 bo=43 fo=43 m=0200 tc=2 lc=3 lic=28 dc=1 len=54 end=True RT=True
+R=21 COMP ds=81 bo=44 fo=44 m=0200 tc=2 lc=3 lic=29 dc=1 len=55 end=True RT=True
+R=22 COMP ds=82 bo=45 fo=45 m=0200 tc=2 lc=3 lic=30 dc=1 len=56 end=True RT=True
+R=23 COMP ds=83 bo=46 fo=46 m=0200 tc=2 lc=3 lic=31 dc=1 len=57 end=True RT=True
+R=24 COMP ds=84 bo=47 fo=47 m=0200 tc=2 lc=3 lic=32 dc=1 len=58 end=True RT=True
+== B2 C2b cycling-trail e05 (Q6: R7/litc15 HUF47B, R9+ absorb) ==
+R=0 COMP ds=60 bo=21 fo=21 m=0208 tc=1 lc=2 lic=8 dc=1 len=32 end=True RT=True
+R=1 COMP ds=61 bo=23 fo=23 m=0200 tc=2 lc=2 lic=9 dc=1 len=34 end=True RT=True
+R=2 COMP ds=62 bo=24 fo=24 m=0200 tc=2 lc=2 lic=10 dc=1 len=35 end=True RT=True
+R=3 COMP ds=63 bo=26 fo=26 m=0200 tc=2 lc=3 lic=11 dc=1 len=37 end=True RT=True
+R=4 COMP ds=64 bo=27 fo=27 m=0200 tc=2 lc=3 lic=12 dc=1 len=38 end=True RT=True
+R=5 COMP ds=65 bo=28 fo=28 m=0200 tc=2 lc=3 lic=13 dc=1 len=39 end=True RT=True
+R=6 COMP ds=66 bo=29 fo=29 m=0200 tc=2 lc=3 lic=14 dc=1 len=40 end=True RT=True
+R=7 COMP ds=67 bo=15 fo=36 m=0202 tc=2 lc=3 lic=15 dc=1 len=47 end=True RT=True
+R=8 COMP ds=68 bo=15 fo=36 m=0202 tc=2 lc=3 lic=16 dc=1 len=47 end=True RT=True
+R=9 COMP ds=69 bo=23 fo=28 m=0000 tc=2 lc=2 lic=8 dc=2 len=39 end=True RT=True
+R=10 COMP ds=70 bo=23 fo=28 m=0000 tc=2 lc=2 lic=8 dc=2 len=39 end=True RT=True
+R=11 COMP ds=71 bo=23 fo=28 m=0000 tc=2 lc=2 lic=8 dc=2 len=39 end=True RT=True
+R=12 COMP ds=72 bo=23 fo=28 m=0000 tc=2 lc=2 lic=8 dc=2 len=39 end=True RT=True
+R=13 COMP ds=73 bo=23 fo=28 m=0000 tc=2 lc=2 lic=8 dc=2 len=39 end=True RT=True
+R=14 COMP ds=74 bo=23 fo=28 m=0000 tc=2 lc=2 lic=8 dc=2 len=39 end=True RT=True
+R=15 COMP ds=75 bo=23 fo=28 m=0000 tc=2 lc=2 lic=8 dc=2 len=39 end=True RT=True
+R=16 COMP ds=76 bo=23 fo=28 m=0000 tc=2 lc=2 lic=8 dc=2 len=39 end=True RT=True
+== B3 C4 lead12+body30+novel e05 (Q4b: litc12..18, absorb R12+) ==
+R=0 COMP ds=42 bo=25 fo=25 m=0008 tc=1 lc=2 lic=13 dc=0 len=36 end=True RT=True
+R=1 COMP ds=43 bo=27 fo=27 m=0000 tc=2 lc=2 lic=14 dc=0 len=38 end=True RT=True
+R=2 COMP ds=44 bo=28 fo=28 m=0000 tc=2 lc=2 lic=15 dc=0 len=39 end=True RT=True
+R=3 COMP ds=45 bo=30 fo=30 m=0000 tc=2 lc=3 lic=16 dc=0 len=41 end=True RT=True
+R=4 COMP ds=46 bo=31 fo=31 m=0000 tc=2 lc=3 lic=17 dc=0 len=42 end=True RT=True
+R=5 COMP ds=47 bo=32 fo=32 m=0000 tc=2 lc=3 lic=18 dc=0 len=43 end=True RT=True
+R=6 COMP ds=48 bo=33 fo=33 m=0000 tc=2 lc=3 lic=19 dc=0 len=44 end=True RT=True
+R=7 COMP ds=49 bo=34 fo=34 m=0000 tc=2 lc=3 lic=20 dc=0 len=45 end=True RT=True
+R=8 COMP ds=50 bo=35 fo=35 m=0000 tc=2 lc=3 lic=21 dc=0 len=46 end=True RT=True
+R=9 COMP ds=51 bo=36 fo=36 m=0000 tc=2 lc=3 lic=22 dc=0 len=47 end=True RT=True
+R=10 COMP ds=52 bo=37 fo=37 m=0000 tc=2 lc=3 lic=23 dc=0 len=48 end=True RT=True
+R=11 COMP ds=53 bo=38 fo=38 m=0000 tc=2 lc=3 lic=24 dc=0 len=49 end=True RT=True
+R=12 COMP ds=54 bo=39 fo=39 m=0000 tc=2 lc=3 lic=25 dc=0 len=50 end=True RT=True
+R=13 COMP ds=55 bo=40 fo=40 m=0000 tc=2 lc=3 lic=26 dc=0 len=51 end=True RT=True
+R=14 COMP ds=56 bo=41 fo=41 m=0000 tc=2 lc=3 lic=27 dc=0 len=52 end=True RT=True
+R=15 COMP ds=57 bo=42 fo=42 m=0000 tc=2 lc=3 lic=28 dc=0 len=53 end=True RT=True
+R=16 COMP ds=58 bo=43 fo=43 m=0000 tc=2 lc=3 lic=29 dc=0 len=54 end=True RT=True
+R=17 COMP ds=59 bo=44 fo=44 m=0000 tc=2 lc=3 lic=30 dc=0 len=55 end=True RT=True
+R=18 COMP ds=60 bo=45 fo=45 m=0000 tc=2 lc=3 lic=31 dc=0 len=56 end=True RT=True
+R=19 COMP ds=61 bo=46 fo=46 m=0000 tc=2 lc=3 lic=32 dc=0 len=57 end=True RT=True
+R=20 COMP ds=62 bo=47 fo=47 m=0000 tc=2 lc=3 lic=33 dc=0 len=58 end=True RT=True
+R=21 COMP ds=63 bo=48 fo=48 m=0000 tc=2 lc=3 lic=34 dc=0 len=59 end=True RT=True
+R=22 COMP ds=64 bo=49 fo=49 m=0000 tc=2 lc=3 lic=35 dc=0 len=60 end=True RT=True
+R=23 COMP ds=65 bo=50 fo=50 m=0000 tc=2 lc=3 lic=36 dc=0 len=61 end=True RT=True
+R=24 COMP ds=66 bo=51 fo=51 m=0000 tc=2 lc=3 lic=37 dc=0 len=62 end=True RT=True
+== B4 C4 + cycling-trail(lead-vals) e05 ==
+R=0 COMP ds=42 bo=25 fo=25 m=0008 tc=1 lc=2 lic=13 dc=0 len=36 end=True RT=True
+R=1 COMP ds=43 bo=27 fo=27 m=0000 tc=2 lc=2 lic=14 dc=0 len=38 end=True RT=True
+R=2 COMP ds=44 bo=28 fo=28 m=0000 tc=2 lc=2 lic=15 dc=0 len=39 end=True RT=True
+R=3 COMP ds=45 bo=30 fo=30 m=0000 tc=2 lc=3 lic=16 dc=0 len=41 end=True RT=True
+R=4 COMP ds=46 bo=31 fo=31 m=0000 tc=2 lc=3 lic=17 dc=0 len=42 end=True RT=True
+R=5 COMP ds=47 bo=32 fo=32 m=0000 tc=2 lc=3 lic=18 dc=0 len=43 end=True RT=True
+R=6 COMP ds=48 bo=33 fo=33 m=0000 tc=2 lc=3 lic=19 dc=0 len=44 end=True RT=True
+R=7 COMP ds=49 bo=34 fo=34 m=0000 tc=2 lc=3 lic=20 dc=0 len=45 end=True RT=True
+R=8 COMP ds=50 bo=35 fo=35 m=0000 tc=2 lc=3 lic=21 dc=0 len=46 end=True RT=True
+R=9 COMP ds=51 bo=27 fo=32 m=0200 tc=2 lc=2 lic=13 dc=1 len=43 end=True RT=True
+R=10 COMP ds=52 bo=27 fo=32 m=0200 tc=2 lc=2 lic=13 dc=1 len=43 end=True RT=True
+R=11 COMP ds=53 bo=27 fo=32 m=0200 tc=2 lc=2 lic=13 dc=1 len=43 end=True RT=True
+R=12 COMP ds=54 bo=27 fo=32 m=0200 tc=2 lc=2 lic=13 dc=1 len=43 end=True RT=True
+R=13 COMP ds=55 bo=29 fo=34 m=0200 tc=3 lc=2 lic=14 dc=1 len=45 end=True RT=True
+R=14 COMP ds=56 bo=30 fo=35 m=0200 tc=3 lc=2 lic=15 dc=1 len=46 end=True RT=True
+R=15 COMP ds=57 bo=32 fo=37 m=0200 tc=3 lc=3 lic=16 dc=1 len=48 end=True RT=True
+R=16 COMP ds=58 bo=33 fo=38 m=0200 tc=3 lc=3 lic=17 dc=1 len=49 end=True RT=True
+== B5 e00 k-sweep n=51 (T5 case) + n=60 ==
+n=51 k=2 HUF COMP ds=51 bo=11 fo=35 m=004a tc=1 lc=1 lic=51 dc=0 len=46 end=True RT=True
+n=51 k=4 RAW RAW ds=51 len=57 end=True RT=True
+n=60 k=2 HUF COMP ds=60 bo=11 fo=40 m=004a tc=1 lc=1 lic=60 dc=0 len=51 end=True RT=True
+n=60 k=5 RAW RAW ds=60 len=66 end=True RT=True
+== B6 core-len variants + novel R8 e05 ==
+L=40 COMP ds=48 bo=30 fo=30 m=0200 tc=2 lc=2 lic=16 dc=1 len=41 end=True RT=True
+L=60 COMP ds=68 bo=31 fo=31 m=0200 tc=2 lc=3 lic=16 dc=1 len=42 end=True RT=True
+L=80 COMP ds=88 bo=31 fo=31 m=0200 tc=2 lc=3 lic=16 dc=1 len=42 end=True RT=True
+L=100 COMP ds=108 bo=31 fo=31 m=0200 tc=2 lc=3 lic=16 dc=1 len=42 end=True RT=True
+Q7b oracle decodes: 197

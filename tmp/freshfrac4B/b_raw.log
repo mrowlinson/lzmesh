@@ -1,0 +1,34 @@
+# task b
+L6_d2097152: in=2097358 enc=46 rt=True replay=True verdict=MATCH found=[(0, 1, 36, 6, 2097152, 1)] anyd=[(0, 1, 36, 6, 2097152, 1)] matches=[(0, 0, 199, 2097145, 1, 0), (0, 1, 36, 6, 2097152, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=8 dc=1 flags=0x0200 toks=['0xc7', '0x24', '0x4f'] dsyms=['0x97'] dists=[2097152] sbs=[18] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=2097358 out=46 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=46 cap=2097358 out=2097358 dylib=system
+L6_d8388608: in=8388814 enc=46 rt=True replay=True verdict=MATCH found=[(0, 1, 36, 6, 8388608, 1)] anyd=[(0, 1, 36, 6, 8388608, 1)] matches=[(0, 0, 199, 8388601, 1, 0), (0, 1, 36, 6, 8388608, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=8 dc=1 flags=0x0200 toks=['0xc7', '0x24', '0x4f'] dsyms=['0xa7'] dists=[8388608] sbs=[20] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=8388814 out=46 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=46 cap=8388814 out=8388814 dylib=system
+L6_d16777216: in=16777422 enc=46 rt=True replay=True verdict=MATCH found=[(0, 1, 36, 6, 16777216, 1)] anyd=[(0, 1, 36, 6, 16777216, 1)] matches=[(0, 0, 199, 16777209, 1, 0), (0, 1, 36, 6, 16777216, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=8 dc=1 flags=0x0200 toks=['0xc7', '0x24', '0x4f'] dsyms=['0xaf'] dists=[16777216] sbs=[21] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=16777422 out=46 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=46 cap=16777422 out=16777422 dylib=system
+L8_d2097152: in=2097360 enc=48 rt=True replay=True verdict=MATCH found=[(0, 1, 38, 8, 2097152, 1)] anyd=[(0, 1, 38, 8, 2097152, 1)] matches=[(0, 0, 199, 2097143, 1, 0), (0, 1, 38, 8, 2097152, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=10 dc=1 flags=0x0200 toks=['0xc7', '0x26', '0x4f'] dsyms=['0x97'] dists=[2097152] sbs=[18] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=2097360 out=48 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=48 cap=2097360 out=2097360 dylib=system
+L8_d8388608: in=8388816 enc=48 rt=True replay=True verdict=MATCH found=[(0, 1, 38, 8, 8388608, 1)] anyd=[(0, 1, 38, 8, 8388608, 1)] matches=[(0, 0, 199, 8388599, 1, 0), (0, 1, 38, 8, 8388608, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=10 dc=1 flags=0x0200 toks=['0xc7', '0x26', '0x4f'] dsyms=['0xa7'] dists=[8388608] sbs=[20] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=8388816 out=48 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=48 cap=8388816 out=8388816 dylib=system
+L8_d16777216: in=16777424 enc=48 rt=True replay=True verdict=MATCH found=[(0, 1, 38, 8, 16777216, 1)] anyd=[(0, 1, 38, 8, 16777216, 1)] matches=[(0, 0, 199, 16777207, 1, 0), (0, 1, 38, 8, 16777216, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=10 dc=1 flags=0x0200 toks=['0xc7', '0x26', '0x4f'] dsyms=['0xaf'] dists=[16777216] sbs=[21] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=16777424 out=48 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=48 cap=16777424 out=16777424 dylib=system
+L16_d2097152: in=2097368 enc=56 rt=True replay=True verdict=MATCH found=[(0, 1, 46, 16, 2097152, 1)] anyd=[(0, 1, 46, 16, 2097152, 1)] matches=[(0, 0, 199, 2097135, 1, 0), (0, 1, 46, 16, 2097152, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=18 dc=1 flags=0x0200 toks=['0xc7', '0x2e', '0x4f'] dsyms=['0x97'] dists=[2097152] sbs=[18] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=2097368 out=56 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=56 cap=2097368 out=2097368 dylib=system
+L16_d8388608: in=8388824 enc=56 rt=True replay=True verdict=MATCH found=[(0, 1, 46, 16, 8388608, 1)] anyd=[(0, 1, 46, 16, 8388608, 1)] matches=[(0, 0, 199, 8388591, 1, 0), (0, 1, 46, 16, 8388608, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=18 dc=1 flags=0x0200 toks=['0xc7', '0x2e', '0x4f'] dsyms=['0xa7'] dists=[8388608] sbs=[20] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=8388824 out=56 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=56 cap=8388824 out=8388824 dylib=system
+L16_d16777216: in=16777432 enc=56 rt=True replay=True verdict=MATCH found=[(0, 1, 46, 16, 16777216, 1)] anyd=[(0, 1, 46, 16, 16777216, 1)] matches=[(0, 0, 199, 16777199, 1, 0), (0, 1, 46, 16, 16777216, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=18 dc=1 flags=0x0200 toks=['0xc7', '0x2e', '0x4f'] dsyms=['0xaf'] dists=[16777216] sbs=[21] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=16777432 out=56 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=56 cap=16777432 out=16777432 dylib=system
+L8_d33554432: in=33554640 enc=48 rt=True replay=True verdict=MATCH found=[(0, 1, 38, 8, 33554432, 1)] anyd=[(0, 1, 38, 8, 33554432, 1)] matches=[(0, 0, 199, 33554423, 1, 0), (0, 1, 38, 8, 33554432, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=10 dc=1 flags=0x0200 toks=['0xc7', '0x26', '0x4f'] dsyms=['0xb7'] dists=[33554432] sbs=[22] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=33554640 out=48 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=48 cap=33554640 out=33554640 dylib=system
+L8_d67108864: in=67109072 enc=48 rt=True replay=True verdict=MATCH found=[(0, 1, 38, 8, 67108864, 1)] anyd=[(0, 1, 38, 8, 67108864, 1)] matches=[(0, 0, 199, 67108855, 1, 0), (0, 1, 38, 8, 67108864, 1), (0, 2, 79, 199, 1, 0)] | nblk=1 tc=3 lc=7 litc=10 dc=1 flags=0x0200 toks=['0xc7', '0x26', '0x4f'] dsyms=['0xbf'] dists=[67108864] sbs=[23] sufs=[0] lanes=[3, 0, 0, 0, 0, 0, 0, 0] ib=2
+  enc: enc in=67109072 out=48 sel=0xe05 dylib=system enc_scratch=1388428 dec_scratch=65536
+  dec: dec in=48 cap=67109072 out=67109072 dylib=system

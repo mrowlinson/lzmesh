@@ -1,0 +1,46 @@
+exit=0
+PASS  shaper12-veto Le01 trailing-short n=25
+PASS  shaper12-veto Le01 interior-r2 n=26
+PASS  shaper12-veto Le01 adjacent-shorts n=26
+PASS  shaper12-veto Le01 tier1 n=13
+PASS  shaper12-veto Le01 tier2 n=24
+PASS  shaper12-veto Le01 lit-huf n=130
+PASS  shaper12-veto Le05 trailing-short n=25
+PASS  shaper12-veto Le05 interior-r2 n=26
+PASS  shaper12-veto Le05 adjacent-shorts n=26
+PASS  shaper12-veto Le05 tier1 n=13
+PASS  shaper12-veto Le05 tier2 n=24
+PASS  shaper12-veto Le05 lit-huf n=130
+PASS  shaper12-veto Le09 trailing-short n=25
+PASS  shaper12-veto Le09 interior-r2 n=26
+PASS  shaper12-veto Le09 adjacent-shorts n=26
+PASS  shaper12-veto Le09 tier1 n=13
+PASS  shaper12-veto Le09 tier2 n=24
+PASS  shaper12-veto Le09 lit-huf n=130
+---
+m25-shaper12-veto: pass=18 fail=0
+Process:         test_m25_shaper12_veto [38522]
+Path:            /Users/USER/*/test_m25_shaper12_veto
+Load Address:    0x102d5c000
+Identifier:      test_m25_shaper12_veto
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [38520]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:05:44.984 -0400
+Launch Time:     2026-09-17 15:05:44.972 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2576K
+Physical footprint (peak):  2576K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 38522: 189 nodes malloced for 30 KB
+Process 38522: 0 leaks for 0 total leaked bytes.
+

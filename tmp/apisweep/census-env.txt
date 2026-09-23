@@ -1,0 +1,6 @@
+Thu Sep 17 02:08:04 UTC 2026
+arm64
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+Target: arm64-apple-darwin27.0.0
+nm-g exit=1
+nm-a exit=1

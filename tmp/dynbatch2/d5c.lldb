@@ -1,0 +1,18 @@
+# d5c: rand4 suffix counts — 2658+3204 distances
+target create ./mesh_batch
+settings set target.run-args rand4
+br set -n msh_decode_buffer -R 996 -G true -C "p/x $w8"
+br set -n msh_decode_buffer -R 1104 -G true
+br set -n msh_decode_buffer -R 1152 -G true
+br set -n msh_decode_buffer -R 1200 -G true
+br set -n msh_decode_buffer -R 1248 -G true
+br set -n msh_decode_buffer -R 1296 -G true
+br set -n msh_decode_buffer -R 1344 -G true
+br set -n msh_decode_buffer -R 1392 -G true
+br set -n msh_decode_buffer -R 1440 -G true
+br set -n msh_decode_buffer -R 1836 -G true
+br set -n msh_decode_buffer -R 2248 -G true
+br set -n msh_decode_buffer -R 2372 -G true
+run
+br list
+quit

@@ -1,0 +1,131 @@
+(lldb) command source -s 0 'logs/lldb17.cmd'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/logs/lldb17.cmd'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/qh4
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/qh4' (arm64).
+(lldb) br set -n msh_encode_buffer
+Breakpoint 1: no locations (pending).
+WARNING:  Unable to resolve breakpoint to any actual locations.
+(lldb) run enc inputs/SCR-U2gap0-far40.bin out/LLDB.lz out/LLDB.dec 0xE05 1
+1 location added to breakpoint 1
+Process 59603 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/q1finder4/qh4' (arm64)
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x000000019630eb40 libcompression.dylib`msh_encode_buffer
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb40 <+0>:  lsr    x8, x3, #31
+    0x19630eb44 <+4>:  cbz    x8, 0x19630eb50           ; <+16>
+    0x19630eb48 <+8>:  mov    w0, #0x0                  ; =0 
+    0x19630eb4c <+12>: ret    
+Target 0: (qh4) stopped.
+(lldb) br set -a 0x19630ef70
+Breakpoint 2: where = libcompression.dylib`msh_encode_buffer + 1072, address = 0x000000019630ef70
+(lldb) br modify -c "$x28 == 1000" 2
+(lldb) continue
+Process 59603 resuming
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x000000019630eb40 libcompression.dylib`msh_encode_buffer
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb40 <+0>:  lsr    x8, x3, #31
+    0x19630eb44 <+4>:  cbz    x8, 0x19630eb50           ; <+16>
+    0x19630eb48 <+8>:  mov    w0, #0x0                  ; =0 
+    0x19630eb4c <+12>: ret    
+Target 0: (qh4) stopped.
+(lldb) thread step-inst
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630eb44 libcompression.dylib`msh_encode_buffer + 4
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb44 <+4>:  cbz    x8, 0x19630eb50           ; <+16>
+    0x19630eb48 <+8>:  mov    w0, #0x0                  ; =0 
+    0x19630eb4c <+12>: ret    
+    0x19630eb50 <+16>: pacibsp 
+Target 0: (qh4) stopped.
+(lldb) thread step-inst
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630eb50 libcompression.dylib`msh_encode_buffer + 16
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb50 <+16>: pacibsp 
+    0x19630eb54 <+20>: sub    sp, sp, #0x180
+    0x19630eb58 <+24>: stp    x28, x27, [sp, #0x120]
+    0x19630eb5c <+28>: stp    x26, x25, [sp, #0x130]
+Target 0: (qh4) stopped.
+(lldb) thread step-inst
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630eb54 libcompression.dylib`msh_encode_buffer + 20
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb54 <+20>: sub    sp, sp, #0x180
+    0x19630eb58 <+24>: stp    x28, x27, [sp, #0x120]
+    0x19630eb5c <+28>: stp    x26, x25, [sp, #0x130]
+    0x19630eb60 <+32>: stp    x24, x23, [sp, #0x140]
+Target 0: (qh4) stopped.
+(lldb) thread step-inst
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630eb58 libcompression.dylib`msh_encode_buffer + 24
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb58 <+24>: stp    x28, x27, [sp, #0x120]
+    0x19630eb5c <+28>: stp    x26, x25, [sp, #0x130]
+    0x19630eb60 <+32>: stp    x24, x23, [sp, #0x140]
+    0x19630eb64 <+36>: stp    x22, x21, [sp, #0x150]
+Target 0: (qh4) stopped.
+(lldb) thread step-inst
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630eb5c libcompression.dylib`msh_encode_buffer + 28
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb5c <+28>: stp    x26, x25, [sp, #0x130]
+    0x19630eb60 <+32>: stp    x24, x23, [sp, #0x140]
+    0x19630eb64 <+36>: stp    x22, x21, [sp, #0x150]
+    0x19630eb68 <+40>: stp    x20, x19, [sp, #0x160]
+Target 0: (qh4) stopped.
+(lldb) register read x13 x14
+     x13 = 0x0000000000000505
+     x14 = 0x0000000000000000
+(lldb) thread step-inst
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630eb60 libcompression.dylib`msh_encode_buffer + 32
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb60 <+32>: stp    x24, x23, [sp, #0x140]
+    0x19630eb64 <+36>: stp    x22, x21, [sp, #0x150]
+    0x19630eb68 <+40>: stp    x20, x19, [sp, #0x160]
+    0x19630eb6c <+44>: stp    x29, x30, [sp, #0x170]
+Target 0: (qh4) stopped.
+(lldb) thread step-inst
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630eb64 libcompression.dylib`msh_encode_buffer + 36
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb64 <+36>: stp    x22, x21, [sp, #0x150]
+    0x19630eb68 <+40>: stp    x20, x19, [sp, #0x160]
+    0x19630eb6c <+44>: stp    x29, x30, [sp, #0x170]
+    0x19630eb70 <+48>: add    x29, sp, #0x170
+Target 0: (qh4) stopped.
+(lldb) thread step-inst
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630eb68 libcompression.dylib`msh_encode_buffer + 40
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb68 <+40>: stp    x20, x19, [sp, #0x160]
+    0x19630eb6c <+44>: stp    x29, x30, [sp, #0x170]
+    0x19630eb70 <+48>: add    x29, sp, #0x170
+    0x19630eb74 <+52>: mov    x20, x2
+Target 0: (qh4) stopped.
+(lldb) thread step-inst
+Process 59603 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630eb6c libcompression.dylib`msh_encode_buffer + 44
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb6c <+44>: stp    x29, x30, [sp, #0x170]
+    0x19630eb70 <+48>: add    x29, sp, #0x170
+    0x19630eb74 <+52>: mov    x20, x2
+    0x19630eb78 <+56>: add    x21, sp, #0x38
+Target 0: (qh4) stopped.
+(lldb) register read x12 x11 x10
+     x12 = 0x0000000000000e05
+     x11 = 0x000000000084ef8c
+     x10 = 0x000000000014ef8c
+(lldb) quit

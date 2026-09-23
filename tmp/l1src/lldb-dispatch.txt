@@ -1,0 +1,5 @@
+target create ./l1probe
+br set -n compression_encode_buffer
+run 7
+register read x0 x1 x2 x3 x4 x5
+dis -n compression_encode_buffer

@@ -1,0 +1,145 @@
+# depth Wed Sep 16 18:50:25 2026 trials=7
+== d_code_0 ==
+E05 sel=e05 in=8000 out=909 rt=1 trials=7 min=41000 med=79000 mean=84714 max=148000 sha=6e2983988192143f
+E09 sel=e09 in=8000 out=909 rt=1 trials=7 min=115000 med=199000 mean=212857 max=494000 sha=6e2983988192143f
+verdict=IDENT delta=0 trat=2.805 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=908 bo=9 fo=898 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=394 len=151 lit=471 dis=156 breg=0 Breg=889 | END pos=908 n=909 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=908 bo=9 fo=898 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=394 len=151 lit=471 dis=156 breg=0 Breg=889 | END pos=908 n=909 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 909v909 | blk0 ds=8000 ntok=394 IDENT-TOKENS
+
+== d_code_1 ==
+E05 sel=e05 in=8000 out=910 rt=1 trials=7 min=40000 med=70000 mean=96000 max=292000 sha=b83e334b482b4d86
+E09 sel=e09 in=8000 out=910 rt=1 trials=7 min=120000 med=152000 mean=275571 max=868000 sha=b83e334b482b4d86
+verdict=IDENT delta=0 trat=3.000 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=909 bo=9 fo=899 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=388 len=152 lit=467 dis=166 breg=0 Breg=890 | END pos=909 n=910 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=909 bo=9 fo=899 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=388 len=152 lit=467 dis=166 breg=0 Breg=890 | END pos=909 n=910 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 910v910 | blk0 ds=8000 ntok=388 IDENT-TOKENS
+
+== d_code_2 ==
+E05 sel=e05 in=8000 out=950 rt=1 trials=7 min=53000 med=170000 mean=173857 max=506000 sha=6dd998b43b73a597
+E09 sel=e09 in=8000 out=950 rt=1 trials=7 min=106000 med=111000 mean=135000 max=219000 sha=6dd998b43b73a597
+verdict=IDENT delta=0 trat=2.000 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=949 bo=9 fo=939 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=386 len=144 lit=469 dis=187 breg=0 Breg=930 | END pos=949 n=950 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=949 bo=9 fo=939 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=386 len=144 lit=469 dis=187 breg=0 Breg=930 | END pos=949 n=950 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 950v950 | blk0 ds=8000 ntok=386 IDENT-TOKENS
+
+== d_code_3 ==
+E05 sel=e05 in=8000 out=941 rt=1 trials=7 min=41000 med=80000 mean=162286 max=432000 sha=fbbb132b00114428
+E09 sel=e09 in=8000 out=941 rt=1 trials=7 min=106000 med=108000 mean=111000 max=132000 sha=fbbb132b00114428
+verdict=IDENT delta=0 trat=2.585 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=940 bo=9 fo=930 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=392 len=151 lit=451 dis=186 breg=0 Breg=921 | END pos=940 n=941 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=940 bo=9 fo=930 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=392 len=151 lit=451 dis=186 breg=0 Breg=921 | END pos=940 n=941 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 941v941 | blk0 ds=8000 ntok=392 IDENT-TOKENS
+
+== d_code_4 ==
+E05 sel=e05 in=8000 out=918 rt=1 trials=7 min=37000 med=38000 mean=40714 max=51000 sha=ba4d506cdd9b1701
+E09 sel=e09 in=8000 out=918 rt=1 trials=7 min=105000 med=107000 mean=109000 max=122000 sha=ba4d506cdd9b1701
+verdict=IDENT delta=0 trat=2.838 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=917 bo=9 fo=907 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=399 len=159 lit=504 dis=154 breg=0 Breg=898 | END pos=917 n=918 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=917 bo=9 fo=907 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=399 len=159 lit=504 dis=154 breg=0 Breg=898 | END pos=917 n=918 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 918v918 | blk0 ds=8000 ntok=399 IDENT-TOKENS
+
+== d_code_5 ==
+E05 sel=e05 in=8000 out=942 rt=1 trials=7 min=40000 med=56000 mean=77571 max=147000 sha=34fa885404e59097
+E09 sel=e09 in=8000 out=942 rt=1 trials=7 min=106000 med=109000 mean=141429 max=255000 sha=34fa885404e59097
+verdict=IDENT delta=0 trat=2.650 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=941 bo=9 fo=931 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=401 len=156 lit=485 dis=173 breg=0 Breg=922 | END pos=941 n=942 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=941 bo=9 fo=931 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=401 len=156 lit=485 dis=173 breg=0 Breg=922 | END pos=941 n=942 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 942v942 | blk0 ds=8000 ntok=401 IDENT-TOKENS
+
+== d_a16_0 ==
+E05 sel=e05 in=8000 out=4630 rt=1 trials=7 min=78000 med=80000 mean=114000 max=317000 sha=11dc4de365b78a72
+E09 sel=e09 in=8000 out=4638 rt=1 trials=7 min=150000 med=152000 mean=185286 max=374000 sha=95c9f291477947d8
+verdict=DIFFER delta=8 trat=1.923 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=4629 bo=9 fo=4619 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=1670 len=345 lit=2861 dis=1644 breg=0 Breg=4610 | END pos=4629 n=4630 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=4637 bo=9 fo=4627 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=1656 len=346 lit=2876 dis=1630 breg=0 Breg=4618 | END pos=4637 n=4638 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 4630v4638 | blk0 ds=8000 ntok 1670v1656 firstdiff t48/1670v1656 E05 raw=0x21 lr=0 ND44 d=247 len=3 | E09 raw=0x63 lr=1 ND44 d=713 len=5 class=M1-cand(p+1 deferral)
+
+== d_a16_1 ==
+E05 sel=e05 in=8000 out=4624 rt=1 trials=7 min=84000 med=180000 mean=202429 max=328000 sha=d56c3609056e73cf
+E09 sel=e09 in=8000 out=4641 rt=1 trials=7 min=164000 med=261000 mean=254714 max=389000 sha=0f68c08a08d98d8a
+verdict=DIFFER delta=17 trat=1.952 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=4623 bo=9 fo=4613 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=1681 len=332 lit=2832 dis=1667 breg=0 Breg=4604 | END pos=4623 n=4624 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=4640 bo=9 fo=4630 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=1668 len=337 lit=2848 dis=1654 breg=0 Breg=4621 | END pos=4640 n=4641 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 4624v4641 | blk0 ds=8000 ntok 1681v1668 firstdiff t218/1681v1668 E05 raw=0xe1 lr=5 ND216 d=1024 len=3 | E09 raw=0xe2 lr=6 ND216 d=514 len=4 class=M1-cand(p+1 deferral)
+
+== d_a16_2 ==
+E05 sel=e05 in=8000 out=4623 rt=1 trials=7 min=81000 med=113000 mean=111714 max=153000 sha=84e91375931d835f
+E09 sel=e09 in=8000 out=4635 rt=1 trials=7 min=154000 med=180000 mean=179429 max=229000 sha=7e5b281582ce5cdb
+verdict=DIFFER delta=12 trat=1.901 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=4622 bo=9 fo=4612 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=1684 len=348 lit=2821 dis=1673 breg=0 Breg=4603 | END pos=4622 n=4623 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=4634 bo=9 fo=4624 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=1662 len=352 lit=2860 dis=1650 breg=0 Breg=4615 | END pos=4634 n=4635 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 4623v4635 | blk0 ds=8000 ntok 1684v1662 firstdiff t96/1684v1662 E05 raw=0xe1 lr=3 ND95 d=226 len=3 | E09 raw=0xe3 lr=4 ND95 d=321 len=5 class=M1-cand(p+1 deferral)
+
+== d_a16_3 ==
+E05 sel=e05 in=8000 out=4635 rt=1 trials=7 min=98000 med=143000 mean=167286 max=285000 sha=f299979f1dc9170a
+E09 sel=e09 in=8000 out=4641 rt=1 trials=7 min=179000 med=265000 mean=268714 max=390000 sha=11f4928fc2617ad6
+verdict=DIFFER delta=6 trat=1.827 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=4634 bo=9 fo=4624 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=1658 len=367 lit=2895 dis=1641 breg=0 Breg=4615 | END pos=4634 n=4635 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=4640 bo=9 fo=4630 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=1638 len=376 lit=2923 dis=1620 breg=0 Breg=4621 | END pos=4640 n=4641 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 4635v4641 | blk0 ds=8000 ntok 1658v1638 firstdiff t187/1658v1638 E05 raw=0x61 lr=1 ND179 d=680 len=3 | E09 raw=0xa2 lr=2 ND179 d=267 len=4 class=M1-cand(p+1 deferral)
+
+== d_a32_0 ==
+E05 sel=e05 in=8000 out=5237 rt=1 trials=7 min=65000 med=77000 mean=122714 max=372000 sha=d68f1f25c74870c6
+E09 sel=e09 in=8000 out=5237 rt=1 trials=7 min=154000 med=330000 mean=304714 max=487000 sha=d68f1f25c74870c6
+verdict=IDENT delta=0 trat=2.369 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=5236 bo=9 fo=5226 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=366 len=308 lit=6897 dis=357 breg=0 Breg=5217 | END pos=5236 n=5237 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=5236 bo=9 fo=5226 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=366 len=308 lit=6897 dis=357 breg=0 Breg=5217 | END pos=5236 n=5237 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 5237v5237 | blk0 ds=8000 ntok=366 IDENT-TOKENS
+
+== d_a32_1 ==
+E05 sel=e05 in=8000 out=5264 rt=1 trials=7 min=69000 med=95000 mean=129143 max=265000 sha=9027b072ab00d736
+E09 sel=e09 in=8000 out=5263 rt=1 trials=7 min=215000 med=332000 mean=329143 max=415000 sha=6729c73ca838ff27
+verdict=DIFFER delta=-1 trat=3.116 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=5263 bo=9 fo=5253 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=438 len=361 lit=6673 dis=432 breg=0 Breg=5244 | END pos=5263 n=5264 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=5262 bo=9 fo=5252 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=438 len=361 lit=6673 dis=432 breg=0 Breg=5243 | END pos=5262 n=5263 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 5264v5263 | blk0 ds=8000 ntok=438 firstdiff t175/438v438 E05 raw=0xe1 lr=23 ND170 d=2058 len=3 | E09 raw=0xe1 lr=24 ND170 d=19 len=3 class=M1-cand(p+1 deferral)
+
+== d_a32_2 ==
+E05 sel=e05 in=8000 out=5263 rt=1 trials=7 min=68000 med=69000 mean=78429 max=129000 sha=f368abfeb94c321b
+E09 sel=e09 in=8000 out=5263 rt=1 trials=7 min=214000 med=320000 mean=373857 max=519000 sha=167309364ba3dc5b
+verdict=DIFFER delta=0 trat=3.147 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=5262 bo=9 fo=5252 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=429 len=346 lit=6706 dis=423 breg=0 Breg=5243 | END pos=5262 n=5263 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=5262 bo=9 fo=5252 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=429 len=346 lit=6706 dis=423 breg=0 Breg=5243 | END pos=5262 n=5263 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 5263v5263 | blk0 ds=8000 ntok=429 firstdiff t159/429v429 E05 raw=0xe1 lr=5 ND158 d=3032 len=3 | E09 raw=0xe1 lr=6 ND158 d=18 len=3 class=M1-cand(p+1 deferral)
+
+== d_a32_3 ==
+E05 sel=e05 in=8000 out=5257 rt=1 trials=7 min=80000 med=231000 mean=250000 max=415000 sha=74edea9f35d6b316
+E09 sel=e09 in=8000 out=5257 rt=1 trials=7 min=142000 med=282000 mean=415143 max=948000 sha=88e4009ed54cffa7
+verdict=DIFFER delta=0 trat=1.775 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=5256 bo=9 fo=5246 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=412 len=339 lit=6754 dis=407 breg=0 Breg=5237 | END pos=5256 n=5257 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=5256 bo=9 fo=5246 f=0x0492 HUFFMAN/HUFFMAN/HUFFMAN/HUFFMAN res=0 tok=411 len=339 lit=6757 dis=406 breg=0 Breg=5237 | END pos=5256 n=5257 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 5257v5257 | blk0 ds=8000 ntok 412v411 firstdiff t200/412v411 E05 raw=0x21 lr=0 ND198 d=2303 len=3 | E09 raw=0x61 lr=1 ND198 d=12 len=3 class=M1-cand(p+1 deferral)
+
+== d_a4_0 ==
+E05 sel=e05 in=8000 out=2691 rt=1 trials=7 min=54000 med=91000 mean=101857 max=156000 sha=8bc990437c3780ee
+E09 sel=e09 in=8000 out=2667 rt=1 trials=7 min=135000 med=177000 mean=184000 max=283000 sha=58d82917ccfc07a6
+verdict=DIFFER delta=-24 trat=2.500 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=2690 bo=15 fo=2680 f=0x0412 HUFFMAN/HUFFMAN/RAW/HUFFMAN res=0 tok=1441 len=6 lit=186 dis=1405 breg=6 Breg=2665 | END pos=2690 n=2691 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=2666 bo=15 fo=2656 f=0x0412 HUFFMAN/HUFFMAN/RAW/HUFFMAN res=0 tok=1399 len=6 lit=273 dis=1365 breg=6 Breg=2641 | END pos=2666 n=2667 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 2691v2667 | blk0 ds=8000 ntok 1441v1399 firstdiff t22/1441v1399 E05 raw=0x61 lr=1 ND19 d=65 len=3 | E09 raw=0xa2 lr=2 ND19 d=4 len=4 class=M1-cand(p+1 deferral)
+
+== d_a4_1 ==
+E05 sel=e05 in=8000 out=2714 rt=1 trials=7 min=134000 med=198000 mean=249143 max=441000 sha=de405f6272c59b59
+E09 sel=e09 in=8000 out=2629 rt=1 trials=7 min=122000 med=133000 mean=183571 max=478000 sha=cf9453e8e568b0bb
+verdict=DIFFER delta=-85 trat=0.910 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=2713 bo=13 fo=2703 f=0x0412 HUFFMAN/HUFFMAN/RAW/HUFFMAN res=0 tok=1442 len=4 lit=178 dis=1407 breg=4 Breg=2690 | END pos=2713 n=2714 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=2628 bo=13 fo=2618 f=0x0412 HUFFMAN/HUFFMAN/RAW/HUFFMAN res=0 tok=1384 len=4 lit=289 dis=1346 breg=4 Breg=2605 | END pos=2628 n=2629 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 2714v2629 | blk0 ds=8000 ntok 1442v1384 firstdiff t33/1442v1384 E05 raw=0x21 lr=0 ND27 d=142 len=3 | E09 raw=0x63 lr=1 ND27 d=7 len=5 class=M1-cand(p+1 deferral)
+
+== d_a4_2 ==
+E05 sel=e05 in=8000 out=2668 rt=1 trials=7 min=52000 med=55000 mean=58286 max=75000 sha=d656d63fb66dcf00
+E09 sel=e09 in=8000 out=2631 rt=1 trials=7 min=131000 med=264000 mean=287143 max=459000 sha=53236c63b057fa3f
+verdict=DIFFER delta=-37 trat=2.519 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=2667 bo=15 fo=2657 f=0x0412 HUFFMAN/HUFFMAN/RAW/HUFFMAN res=0 tok=1434 len=6 lit=191 dis=1393 breg=6 Breg=2642 | END pos=2667 n=2668 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=2630 bo=15 fo=2620 f=0x0412 HUFFMAN/HUFFMAN/RAW/HUFFMAN res=0 tok=1373 len=6 lit=303 dis=1335 breg=6 Breg=2605 | END pos=2630 n=2631 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 2668v2631 | blk0 ds=8000 ntok 1434v1373 firstdiff t12/1434v1373 E05 raw=0x21 lr=0 ND7 d=24 len=3 | E09 raw=0x63 lr=1 ND7 d=40 len=5 class=M1-cand(p+1 deferral)
+
+== d_a4_3 ==
+E05 sel=e05 in=8000 out=2660 rt=1 trials=7 min=57000 med=115000 mean=127571 max=205000 sha=97bf2984a24ee817
+E09 sel=e09 in=8000 out=2669 rt=1 trials=7 min=148000 med=265000 mean=402000 max=1044000 sha=3b86a89edd33150d
+verdict=DIFFER delta=9 trat=2.596 replay=True/True
+W5: blk0 COMP pos=0 ds=8000 bl=2659 bo=16 fo=2649 f=0x0412 HUFFMAN/HUFFMAN/RAW/HUFFMAN res=0 tok=1428 len=7 lit=204 dis=1392 breg=7 Breg=2633 | END pos=2659 n=2660 trailing=0 total_ds=8000
+W9: blk0 COMP pos=0 ds=8000 bl=2668 bo=16 fo=2658 f=0x0412 HUFFMAN/HUFFMAN/RAW/HUFFMAN res=0 tok=1381 len=7 lit=307 dis=1341 breg=7 Breg=2642 | END pos=2668 n=2669 trailing=0 total_ds=8000
+DIFF: blocks E05=1 E09=1 sizes 2660v2669 | blk0 ds=8000 ntok 1428v1381 firstdiff t23/1428v1381 E05 raw=0x21 lr=0 ND20 d=73 len=3 | E09 raw=0x62 lr=1 ND20 d=30 len=4 class=M1-cand(p+1 deferral)
+

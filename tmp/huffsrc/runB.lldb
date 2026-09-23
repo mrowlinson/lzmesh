@@ -1,0 +1,12 @@
+target create huffsrc_probe
+br set -n HuffmanBufferEncodeWithLenghts
+br command add 1
+register read x0 x3 x4 x5 w6
+memory read -f x -s 1 -c 64 $x5
+expr unsigned long $wb = $x0
+finish
+memory read -f x -s 2 -c 80 ($wb+0x200)
+continue
+DONE
+run
+quit

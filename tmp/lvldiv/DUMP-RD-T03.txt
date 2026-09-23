@@ -1,0 +1,27 @@
+--- RD-T03 0E00 len=628 fnv8ish=974220d2
+walk=ok end=627 nblk=1
+  raw@0 dec=622 adv=627
+--- RD-T03 0E01 len=581 fnv8ish=8d28c2b7
+walk=ok end=580 nblk=1
+  cmp@0 dec=622 bit=563 foot=570 region=7 flags=0000 modes={'lit': 0, 'tok': 0, 'len': 0, 'dst': 0} tc=4 lc=9 litc=538 dc=3 curok=True
+    lit: n=538 head=52c3d5521457b9620084d9f408ad470d
+    tok raw=ffff25c0 n=4
+      t0=ff {'t': 255, 'lit': 3, 'new': 1, 'len5': 31}
+      t1=ff {'t': 255, 'lit': 3, 'new': 1, 'len5': 31}
+      t2=25 {'t': 37, 'lit': 0, 'new': 1, 'len5': 5}
+      t3=c0 {'t': 192, 'lit': 3, 'new': 0, 'rep': 0, 'len3': 0}
+    len: ff29010000053a06ad n=9
+    dst syms: 232f1b n=3
+--- RD-T03 0E05 len=579 fnv8ish=26e6b347
+walk=ok end=578 nblk=1
+  cmp@0 dec=622 bit=562 foot=568 region=6 flags=0000 modes={'lit': 0, 'tok': 0, 'len': 0, 'dst': 0} tc=3 lc=9 litc=539 dc=2 curok=True
+    lit: n=539 head=52c3d5521457b9620084d9f408ad470d
+    tok raw=ffffc0 n=3
+      t0=ff {'t': 255, 'lit': 3, 'new': 1, 'len5': 31}
+      t1=ff {'t': 255, 'lit': 3, 'new': 1, 'len5': 31}
+      t2=c0 {'t': 192, 'lit': 3, 'new': 0, 'rep': 0, 'len3': 0}
+    len: ff29010000053b0cad n=9
+    dst syms: 231b n=2
+first-diff 0E00-vs-0E01: off=0 00 6e 02 00 00 52 c3 d5 52 14 57 b9 62 00 84 d9 VS 01 6e 02 00 00 33 02 3a 02 52 c3 d5 52 14 57 b9
+first-diff 0E00-vs-0E05: off=0 00 6e 02 00 00 52 c3 d5 52 14 57 b9 62 00 84 d9 VS 01 6e 02 00 00 32 02 38 02 52 c3 d5 52 14 57 b9
+first-diff 0E01-vs-0E05: off=5 6e 02 00 00 33 02 3a 02 52 c3 d5 52 14 57 b9 62 VS 6e 02 00 00 32 02 38 02 52 c3 d5 52 14 57 b9 62

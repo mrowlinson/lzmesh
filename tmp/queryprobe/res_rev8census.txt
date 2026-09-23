@@ -1,0 +1,49 @@
+REV rows: 8
+
+s01-n100-sparse swap2 m13 raw=100 len=51 oracle=refused
+  parse: {'ds': 100, 'bo': 11, 'fo': 40, 'len': 51, 'blklen': 50, 'end_ok': True, 'modes': 74, 'tc': 1, 'lc': 1, 'litc': 100, 'dc': 0, 'm1': 2, 'm2': 1, 'm3': 1, 'm4': 0, 'hibits': 0, 'ib': 4, 'idx_size': 5}
+  lanes: ib=4 idxs=5 fields=[10, 2, 2, 2, 2, 2, 2] L7=2 payload=[11,35)
+  bounds: [('L0', 11, 21), ('L1', 21, 23), ('L2', 23, 25), ('L3', 25, 27), ('L4', 27, 29), ('L5', 29, 31), ('L6', 31, 33), ('L7', 33, 35)]
+  swap@28: mutant[28,29]=0200 (base was 0002)
+
+s02-n65-sparse swap2 m31 raw=65 len=51 oracle=refused
+  parse: {'ds': 65, 'bo': 11, 'fo': 40, 'len': 51, 'blklen': 50, 'end_ok': True, 'modes': 74, 'tc': 1, 'lc': 1, 'litc': 65, 'dc': 0, 'm1': 2, 'm2': 1, 'm3': 1, 'm4': 0, 'hibits': 0, 'ib': 4, 'idx_size': 5}
+  lanes: ib=4 idxs=5 fields=[10, 2, 2, 2, 2, 2, 2] L7=2 payload=[11,35)
+  bounds: [('L0', 11, 21), ('L1', 21, 23), ('L2', 23, 25), ('L3', 25, 27), ('L4', 27, 29), ('L5', 29, 31), ('L6', 31, 33), ('L7', 33, 35)]
+  swap@19: mutant[19,20]=0002 (base was 0200)
+
+s04-n63-sparse swap2 m31 raw=63 len=51 oracle=refused
+  parse: {'ds': 63, 'bo': 11, 'fo': 40, 'len': 51, 'blklen': 50, 'end_ok': True, 'modes': 74, 'tc': 1, 'lc': 1, 'litc': 63, 'dc': 0, 'm1': 2, 'm2': 1, 'm3': 1, 'm4': 0, 'hibits': 0, 'ib': 4, 'idx_size': 5}
+  lanes: ib=4 idxs=5 fields=[10, 2, 2, 2, 2, 2, 2] L7=2 payload=[11,35)
+  bounds: [('L0', 11, 21), ('L1', 21, 23), ('L2', 23, 25), ('L3', 25, 27), ('L4', 27, 29), ('L5', 29, 31), ('L6', 31, 33), ('L7', 33, 35)]
+  swap@27: mutant[27,28]=0002 (base was 0200)
+
+s07-n100-sparse byte1 m39 raw=100 len=51 oracle=refused
+  parse: {'ds': 100, 'bo': 11, 'fo': 40, 'len': 51, 'blklen': 50, 'end_ok': True, 'modes': 74, 'tc': 1, 'lc': 1, 'litc': 100, 'dc': 0, 'm1': 2, 'm2': 1, 'm3': 1, 'm4': 0, 'hibits': 0, 'ib': 4, 'idx_size': 5}
+  lanes: ib=4 idxs=5 fields=[10, 2, 2, 2, 2, 2, 2] L7=2 payload=[11,35)
+  bounds: [('L0', 11, 21), ('L1', 21, 23), ('L2', 23, 25), ('L3', 25, 27), ('L4', 27, 29), ('L5', 29, 31), ('L6', 31, 33), ('L7', 33, 35)]
+  byte1@25: mutant=0xd8 (seed-val 0xd8)
+
+s07-n128-period swap2 m13 raw=128 len=59 oracle=refused
+  parse: {'ds': 128, 'bo': 11, 'fo': 48, 'len': 59, 'blklen': 58, 'end_ok': True, 'modes': 74, 'tc': 1, 'lc': 1, 'litc': 128, 'dc': 0, 'm1': 2, 'm2': 1, 'm3': 1, 'm4': 0, 'hibits': 0, 'ib': 4, 'idx_size': 5}
+  lanes: ib=4 idxs=5 fields=[11, 3, 3, 3, 3, 3, 3] L7=3 payload=[11,43)
+  bounds: [('L0', 11, 22), ('L1', 22, 25), ('L2', 25, 28), ('L3', 28, 31), ('L4', 31, 34), ('L5', 34, 37), ('L6', 37, 40), ('L7', 40, 43)]
+  swap@36: mutant[36,37]=fd00 (base was 00fd)
+
+s09-n64-sparse swap2 m31 raw=64 len=51 oracle=refused
+  parse: {'ds': 64, 'bo': 11, 'fo': 40, 'len': 51, 'blklen': 50, 'end_ok': True, 'modes': 74, 'tc': 1, 'lc': 1, 'litc': 64, 'dc': 0, 'm1': 2, 'm2': 1, 'm3': 1, 'm4': 0, 'hibits': 0, 'ib': 4, 'idx_size': 5}
+  lanes: ib=4 idxs=5 fields=[10, 2, 2, 2, 2, 2, 2] L7=2 payload=[11,35)
+  bounds: [('L0', 11, 21), ('L1', 21, 23), ('L2', 23, 25), ('L3', 25, 27), ('L4', 27, 29), ('L5', 29, 31), ('L6', 31, 33), ('L7', 33, 35)]
+  swap@26: mutant[26,27]=0200 (base was 0002)
+
+s11-n256-alphabet bit3 m38 raw=256 len=75 oracle=refused
+  parse: {'ds': 256, 'bo': 11, 'fo': 64, 'len': 75, 'blklen': 74, 'end_ok': True, 'modes': 74, 'tc': 1, 'lc': 1, 'litc': 256, 'dc': 0, 'm1': 2, 'm2': 1, 'm3': 1, 'm4': 0, 'hibits': 0, 'ib': 4, 'idx_size': 5}
+  lanes: ib=4 idxs=5 fields=[13, 5, 5, 5, 5, 5, 5] L7=5 payload=[11,59)
+  bounds: [('L0', 11, 24), ('L1', 24, 29), ('L2', 29, 34), ('L3', 34, 39), ('L4', 39, 44), ('L5', 44, 49), ('L6', 49, 54), ('L7', 54, 59)]
+  bit3 sites [238, 433, 500] -> bytes [29, 54, 62]
+
+s15-n64-sparse bit3 m38 raw=64 len=51 oracle=refused
+  parse: {'ds': 64, 'bo': 11, 'fo': 40, 'len': 51, 'blklen': 50, 'end_ok': True, 'modes': 74, 'tc': 1, 'lc': 1, 'litc': 64, 'dc': 0, 'm1': 2, 'm2': 1, 'm3': 1, 'm4': 0, 'hibits': 0, 'ib': 4, 'idx_size': 5}
+  lanes: ib=4 idxs=5 fields=[10, 2, 2, 2, 2, 2, 2] L7=2 payload=[11,35)
+  bounds: [('L0', 11, 21), ('L1', 21, 23), ('L2', 23, 25), ('L3', 25, 27), ('L4', 27, 29), ('L5', 29, 31), ('L6', 31, 33), ('L7', 33, 35)]
+  bit3 sites [233, 279, 314] -> bytes [29, 34, 39]

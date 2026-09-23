@@ -1,0 +1,76 @@
+(lldb) settings set auto-confirm true
+(lldb) target create ./ceil_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc/ceil_probe' (arm64).
+(lldb) br set -n main
+Breakpoint 1: where = ceil_probe`main + 44 at ceil_probe.c:25:9, address = 0x00000001000004cc
+(lldb) run 100 100 1
+Process 1623 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc/ceil_probe' (arm64)
+Process 1623 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000004cc ceil_probe`main(argc=4, argv=0x000000016fdff1c0) at ceil_probe.c:25:9
+   22  	}
+   23  	
+   24  	int main(int argc, char **argv) {
+-> 25  	    if (argc != 4) { fprintf(stderr, "usage: %s R M newdist\n", argv[0]); return 2; }
+    	        ^
+   26  	    long R = atol(argv[1]), M = atol(argv[2]);
+   27  	    int nd = atoi(argv[3]);
+   28  	    if (R < 3 || M < 2) { fprintf(stderr, "need R>=3 M>=2\n"); return 2; }
+Target 0: (ceil_probe) stopped.
+(lldb) command script import ./sitefind.py
+ANCHOR compression_decode_buffer=0x1963095a4
+HOST TEXT base=0x1963037c0
+PATTERN HITS: ['0x19630dda8']
+HOST SITE cmp=0x19630ddac bgt=0x19630ddb0
+BP 2 @ 0x19630ddac
+(lldb) br disable 1
+1 breakpoints disabled.
+(lldb) run 62816 100 1
+Process 1623 exited with status = 9 (0x00000009) killed
+Process 1627 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc/ceil_probe' (arm64)
+Process 1627 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x000000019630ddac libcompression.dylib`msh_decode_buffer + 460
+libcompression.dylib`msh_decode_buffer:
+->  0x19630ddac <+460>: cmp    x11, #0x10, lsl #12       ; =0x10000 
+    0x19630ddb0 <+464>: b.gt   0x19630e978               ; <+3480>
+    0x19630ddb4 <+468>: subs   w11, w9, w8
+    0x19630ddb8 <+472>: csel   x12, xzr, x10, eq
+Target 0: (ceil_probe) stopped.
+(lldb) register read x11 x12
+     x11 = 0x0000000000010010
+     x12 = 0x0000007c70c20000
+(lldb) p/x $x11
+(unsigned long) 0x0000000000010010
+(lldb) x/i $pc
+->  0x19630ddac: cmp    x11, #0x10, lsl #12       ; =0x10000 
+(lldb) si
+Process 1627 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630ddb0 libcompression.dylib`msh_decode_buffer + 464
+libcompression.dylib`msh_decode_buffer:
+->  0x19630ddb0 <+464>: b.gt   0x19630e978               ; <+3480>
+    0x19630ddb4 <+468>: subs   w11, w9, w8
+    0x19630ddb8 <+472>: csel   x12, xzr, x10, eq
+    0x19630ddbc <+476>: add    x10, x2, x12
+Target 0: (ceil_probe) stopped.
+(lldb) x/i $pc
+->  0x19630ddb0: b.gt   0x19630e978               ; <+3480>
+(lldb) si
+Process 1627 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x000000019630e978 libcompression.dylib`msh_decode_buffer + 3480
+libcompression.dylib`msh_decode_buffer:
+->  0x19630e978 <+3480>: mov    w7, #0x0                  ; =0 
+    0x19630e97c <+3484>: b      0x19630e9c8               ; <+3560>
+    0x19630e980 <+3488>: mov    x7, x25
+    0x19630e984 <+3492>: b      0x19630e9c8               ; <+3560>
+Target 0: (ceil_probe) stopped.
+(lldb) register read pc
+      pc = 0x000000019630e978  libcompression.dylib`msh_decode_buffer + 3480
+(lldb) x/i $pc
+->  0x19630e978: mov    w7, #0x0                  ; =0 
+(lldb) continue
+R=62816 M=100 nd=1 ds=62917 bo=62834 lc=6 ret=0 accept=0 match=1
+Process 1627 resuming
+Process 1627 exited with status = 0 (0x00000000)

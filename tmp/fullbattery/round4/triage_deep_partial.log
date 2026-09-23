@@ -1,0 +1,43 @@
+enc_rows: 12880 uniq: 12880
+oracle first-tag on FAIL cells: {'01': 12880}
+  kind ('0xe00', 'edge') 485
+  kind ('0xe00', 'mixed') 458
+  kind ('0xe00', 'random') 494
+  kind ('0xe00', 'runs') 505
+  kind ('0xe00', 'text') 480
+  kind ('0xe00', 'zeros') 541
+  kind ('0xe01', 'edge') 797
+  kind ('0xe01', 'mixed') 476
+  kind ('0xe01', 'random') 458
+  kind ('0xe01', 'runs') 543
+  kind ('0xe01', 'text') 481
+  kind ('0xe01', 'zeros') 559
+  kind ('0xe05', 'edge') 798
+  kind ('0xe05', 'mixed') 477
+  kind ('0xe05', 'random') 417
+  kind ('0xe05', 'runs') 543
+  kind ('0xe05', 'text') 479
+  kind ('0xe05', 'zeros') 583
+  kind ('0xe09', 'edge') 798
+  kind ('0xe09', 'mixed') 477
+  kind ('0xe09', 'random') 425
+  kind ('0xe09', 'runs') 543
+  kind ('0xe09', 'text') 480
+  kind ('0xe09', 'zeros') 583
+p<o count: 143
+  p<o s21-n000037-mixed e01 n=37 o=32[01] p=30[01] firstdiff@5
+  p<o s01-n022027-zeros e00 n=22027 o=53[01] p=27[01] firstdiff@1
+  p<o s14-n022027-runs e00 n=22027 o=53[01] p=27[01] firstdiff@1
+  p<o s20-n022027-runs e00 n=22027 o=53[01] p=27[01] firstdiff@1
+  p<o s26-n022027-runs e00 n=22027 o=53[01] p=27[01] firstdiff@1
+  p<o s31-n022027-zeros e00 n=22027 o=53[01] p=27[01] firstdiff@1
+  p<o s32-n022027-runs e00 n=22027 o=53[01] p=27[01] firstdiff@1
+  p<o s37-n022027-zeros e00 n=22027 o=53[01] p=27[01] firstdiff@1
+  p<o s38-n022027-runs e00 n=22027 o=53[01] p=27[01] firstdiff@1
+  p<o s44-n022027-runs e00 n=22027 o=53[01] p=27[01] firstdiff@1
+  p<o s07-n022028-runs e00 n=22028 o=53[01] p=27[01] firstdiff@1
+  p<o s12-n022028-zeros e00 n=22028 o=53[01] p=27[01] firstdiff@1
+p<o (oracle-tag,port-tag): {('01', '01'): 60}
+RAW-shaped fails: 12737
+port tag on RAW-shape sample(40): {('ok', '00'): 40}
+port RAW-shape == stored-form bytes: 40 /40

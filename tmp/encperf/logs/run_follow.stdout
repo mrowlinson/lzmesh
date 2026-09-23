@@ -1,0 +1,54 @@
+=== small-D gain L32 ===
+D1 skip (src8191)
+D8 skip (src8184)
+D64: 0xE01 base4151 ext4156 gain27 0xE05 base4145 ext4148 gain29 0xE09 base4145 ext4148 gain29 
+D256: 0xE01 base4152 ext4157 gain27 0xE05 base4145 ext4148 gain29 0xE09 base4145 ext4148 gain29 
+D1024: 0xE01 base4156 ext4161 gain27 0xE05 base4149 ext4152 gain29 0xE09 base4149 ext4152 gain29 
+D2048: 0xE01 base4156 ext4161 gain27 0xE05 base4149 ext4152 gain29 0xE09 base4149 ext4152 gain29 
+D4096: 0xE01 base4142 ext4151 gain23 0xE05 base4142 ext4145 gain29 0xE09 base4142 ext4145 gain29 
+=== TRUE Q1 competition (crafted overlap) ===
+trial0 0xE01: base4139 A20->4148(d9) B40->4148(d9) BOTH41->4149(d10)
+trial0 0xE05: base4139 A20->4148(d9) B40->4148(d9) BOTH41->4149(d10)
+trial0 0xE09: base4139 A20->4148(d9) B40->4148(d9) BOTH41->4149(d10)
+trial1 0xE01: base4139 A20->4148(d9) B40->4148(d9) BOTH41->4149(d10)
+trial1 0xE05: base4139 A20->4148(d9) B40->4148(d9) BOTH41->4149(d10)
+trial1 0xE09: base4139 A20->4148(d9) B40->4148(d9) BOTH41->4149(d10)
+trial2 0xE01: base4139 A20->4148(d9) B40->4148(d9) BOTH41->4149(d10)
+trial2 0xE05: base4139 A20->4148(d9) B40->4148(d9) BOTH41->4149(d10)
+trial2 0xE09: base4139 A20->4148(d9) B40->4148(d9) BOTH41->4149(d10)
+=== PREFIX multiblock hash test ===
+0xE05 n32768: out6714 nb2 b0{'tag': 1, 'pos': 0, 'ds': 27965, 'bo': 23, 'fo': 5686, 'blen': 5696, 'flags': 1042, 'tok': 2695, 'lenc': 14, 'litc': 465, 'distc': 2643, 'm_lit': 2, 'm_tok': 2, 'm_len': 0, 'm_dis': 2, 'hi': 0} fbse840edcb8786a285
+0xE05 n65536: out12967 nb2 b0{'tag': 1, 'pos': 0, 'ds': 27965, 'bo': 23, 'fo': 5686, 'blen': 5696, 'flags': 1042, 'tok': 2695, 'lenc': 14, 'litc': 465, 'distc': 2643, 'm_lit': 2, 'm_tok': 2, 'm_len': 0, 'm_dis': 2, 'hi': 0} fbse840edcb8786a285
+0xE05 n49152: out9834 nb2 b0{'tag': 1, 'pos': 0, 'ds': 27965, 'bo': 23, 'fo': 5686, 'blen': 5696, 'flags': 1042, 'tok': 2695, 'lenc': 14, 'litc': 465, 'distc': 2643, 'm_lit': 2, 'm_tok': 2, 'm_len': 0, 'm_dis': 2, 'hi': 0} fbse840edcb8786a285
+0xE05 n81920: out16120 nb2 b0{'tag': 1, 'pos': 0, 'ds': 27965, 'bo': 23, 'fo': 5686, 'blen': 5696, 'flags': 1042, 'tok': 2695, 'lenc': 14, 'litc': 465, 'distc': 2643, 'm_lit': 2, 'm_tok': 2, 'm_len': 0, 'm_dis': 2, 'hi': 0} fbse840edcb8786a285
+0xE05 fb(32768)vsfb(65536): ds 27965 vs 27965 blen 5696 vs 5696 IDENT=True
+0xE05 fb(49152)vsfb(81920): ds 27965 vs 27965 blen 5696 vs 5696 IDENT=True
+0xE09 n32768: out6709 nb2 b0{'tag': 1, 'pos': 0, 'ds': 27990, 'bo': 23, 'fo': 5685, 'blen': 5695, 'flags': 1042, 'tok': 2695, 'lenc': 14, 'litc': 465, 'distc': 2643, 'm_lit': 2, 'm_tok': 2, 'm_len': 0, 'm_dis': 2, 'hi': 0} fbs4ee7bec9b6cc1e54
+0xE09 n65536: out12953 nb2 b0{'tag': 1, 'pos': 0, 'ds': 27990, 'bo': 23, 'fo': 5685, 'blen': 5695, 'flags': 1042, 'tok': 2695, 'lenc': 14, 'litc': 465, 'distc': 2643, 'm_lit': 2, 'm_tok': 2, 'm_len': 0, 'm_dis': 2, 'hi': 0} fbs4ee7bec9b6cc1e54
+0xE09 n49152: out9824 nb2 b0{'tag': 1, 'pos': 0, 'ds': 27990, 'bo': 23, 'fo': 5685, 'blen': 5695, 'flags': 1042, 'tok': 2695, 'lenc': 14, 'litc': 465, 'distc': 2643, 'm_lit': 2, 'm_tok': 2, 'm_len': 0, 'm_dis': 2, 'hi': 0} fbs4ee7bec9b6cc1e54
+0xE09 n81920: out16104 nb2 b0{'tag': 1, 'pos': 0, 'ds': 27990, 'bo': 23, 'fo': 5685, 'blen': 5695, 'flags': 1042, 'tok': 2695, 'lenc': 14, 'litc': 465, 'distc': 2643, 'm_lit': 2, 'm_tok': 2, 'm_len': 0, 'm_dis': 2, 'hi': 0} fbs4ee7bec9b6cc1e54
+0xE09 fb(32768)vsfb(65536): ds 27990 vs 27990 blen 5695 vs 5695 IDENT=True
+0xE09 fb(49152)vsfb(81920): ds 27990 vs 27990 blen 5695 vs 5695 IDENT=True
+=== THREAD retest (sleep control + repeats) ===
+empty sample0: base1 maxEnc2 maxDec0
+empty sample1: base1 maxEnc2 maxDec2
+empty sample2: base1 maxEnc2 maxDec3
+rep0 0xE01 8Mmixed: maxEnc2 maxDec2 enc796000 dec309000
+rep0 0xE05 8Mmixed: maxEnc2 maxDec2 enc1464000 dec564000
+rep0 0xE09 8Mmixed: maxEnc2 maxDec2 enc2635000 dec948000
+rep1 0xE01 8Mmixed: maxEnc2 maxDec2 enc1102000 dec443000
+rep1 0xE05 8Mmixed: maxEnc2 maxDec2 enc1277000 dec610000
+rep1 0xE09 8Mmixed: maxEnc2 maxDec2 enc1037000 dec328000
+rep2 0xE01 8Mmixed: maxEnc2 maxDec2 enc2182000 dec306000
+rep2 0xE05 8Mmixed: maxEnc2 maxDec2 enc1145000 dec392000
+rep2 0xE09 8Mmixed: maxEnc2 maxDec3 enc1429000 dec331000
+rep3 0xE01 8Mmixed: maxEnc2 maxDec2 enc1303000 dec734000
+rep3 0xE05 8Mmixed: maxEnc2 maxDec0 enc1827000 dec483000
+rep3 0xE09 8Mmixed: maxEnc2 maxDec2 enc1178000 dec333000
+rep4 0xE01 8Mmixed: maxEnc2 maxDec2 enc938000 dec433000
+rep4 0xE05 8Mmixed: maxEnc2 maxDec2 enc1232000 dec400000
+rep4 0xE09 8Mmixed: maxEnc2 maxDec2 enc1376000 dec474000
+rep5 0xE01 8Mmixed: maxEnc2 maxDec2 enc767000 dec434000
+rep5 0xE05 8Mmixed: maxEnc2 maxDec2 enc1059000 dec665000
+rep5 0xE09 8Mmixed: maxEnc2 maxDec0 enc1842000 dec649000
+FOLLOW DONE

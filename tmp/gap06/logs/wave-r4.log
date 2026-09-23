@@ -1,0 +1,13 @@
+lib: /usr/lib/libcompression.dylib
+dec_scratch=65536
+R4-01: enc=81 dec=900000 roundtrip=OK
+R4-02: enc=10246 expect=10246 single-raw=True head=00 00 28 00 00 a5 4d ca
+R4-03: enc=27 dec=10000 rt=OK bytes=01 10 27 00 00 10 00 10 00 41 07 ff 06 27 00 00 09 00 01 00 05 00 01 00 00 00 ff (len 27)
+R4-04: pred=0 meas=0 OK srclen=38 cap=64 outlen=0 sha=- 
+R4-05: pred=7 meas=7 OK srclen=23 cap=7 outlen=7 sha=0f0cf9286f065a2f 
+R4-06: pred=60000 meas=60000 OK srclen=27 cap=60000 outlen=60000 sha=f7c65dd635741ecb 
+R4-07: enc=29 dec=10000 rt=OK
+R4-08: enc=1 bytes=ff pred='ff'
+R4-09: enc=7 bytes=00 01 00 00 00 41 ff pred='00 01 00 00 00 41 ff'
+R4-10: enc=289 dec=10240 rt=OK
+SUMMARY: 10 cells, 0 miss

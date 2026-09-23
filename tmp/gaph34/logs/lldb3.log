@@ -1,0 +1,158 @@
+(lldb) command source -s 0 'lldb3.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/lldb3.txt'.
+(lldb) settings set auto-confirm true
+(lldb) target create ./g34
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34' (arm64).
+(lldb) br set -n msh_decode_buffer
+Breakpoint 1: no locations (pending).
+WARNING:  Unable to resolve breakpoint to any actual locations.
+(lldb) run dec /usr/lib/libcompression.dylib 0xe05 21 vec/t_10.bin out/lldb.out aligned
+1 location added to breakpoint 1
+Process 75735 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34' (arm64)
+Process 75735 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x000000019630dbe0 libcompression.dylib`msh_decode_buffer
+libcompression.dylib`msh_decode_buffer:
+->  0x19630dbe0 <+0>:  pacibsp 
+    0x19630dbe4 <+4>:  sub    sp, sp, #0x1f0
+    0x19630dbe8 <+8>:  stp    x28, x27, [sp, #0x190]
+    0x19630dbec <+12>: stp    x26, x25, [sp, #0x1a0]
+Target 0: (g34) stopped.
+(lldb) register read x0 x1 x2 x3 x4 x5
+      x0 = 0x00000001005b5070
+      x1 = 0x0000000000000015
+      x2 = 0x00000001005b4f30
+      x3 = 0x0000000000000016
+      x4 = 0x0000007930800040
+      x5 = 0x0000000000000005
+(lldb) p/x $x5
+(unsigned long) 0x0000000000000005
+(lldb) image lookup -a $pc
+      Address: libcompression.dylib[0x0000000191751be0] (libcompression.dylib.__TEXT.__text + 42016)
+      Summary: libcompression.dylib`msh_decode_buffer
+(lldb) dis -s $pc -c 120
+libcompression.dylib`msh_decode_buffer:
+->  0x19630dbe0 <+0>:   pacibsp 
+    0x19630dbe4 <+4>:   sub    sp, sp, #0x1f0
+    0x19630dbe8 <+8>:   stp    x28, x27, [sp, #0x190]
+    0x19630dbec <+12>:  stp    x26, x25, [sp, #0x1a0]
+    0x19630dbf0 <+16>:  stp    x24, x23, [sp, #0x1b0]
+    0x19630dbf4 <+20>:  stp    x22, x21, [sp, #0x1c0]
+    0x19630dbf8 <+24>:  stp    x20, x19, [sp, #0x1d0]
+    0x19630dbfc <+28>:  stp    x29, x30, [sp, #0x1e0]
+    0x19630dc00 <+32>:  add    x29, sp, #0x1e0
+    0x19630dc04 <+36>:  adrp   x8, 322255
+    0x19630dc08 <+40>:  ldr    x8, [x8, #0x5c0]
+    0x19630dc0c <+44>:  ldr    x8, [x8]
+    0x19630dc10 <+48>:  stur   x8, [x29, #-0x60]
+    0x19630dc14 <+52>:  orr    x8, x3, x1
+    0x19630dc18 <+56>:  lsr    x8, x8, #31
+    0x19630dc1c <+60>:  cbnz   x8, 0x19630e978           ; <+3480>
+    0x19630dc20 <+64>:  mov    x5, x1
+    0x19630dc24 <+68>:  movi.2d v0, #0000000000000000
+    0x19630dc28 <+72>:  stur   q0, [sp, #0xd4]
+    0x19630dc2c <+76>:  stur   q0, [sp, #0xc4]
+    0x19630dc30 <+80>:  str    q0, [sp, #0xe0]
+    0x19630dc34 <+84>:  stur   q0, [sp, #0xb4]
+    0x19630dc38 <+88>:  stur   q0, [sp, #0xa4]
+    0x19630dc3c <+92>:  mov    w8, #0x1                  ; =1 
+    0x19630dc40 <+96>:  str    w8, [sp, #0xa0]
+    0x19630dc44 <+100>: adrp   x8, 91
+    0x19630dc48 <+104>: add    x8, x8, #0xb98
+    0x19630dc4c <+108>: ldp    q0, q1, [x8]
+    0x19630dc50 <+112>: stp    q0, q1, [sp, #0x80]
+    0x19630dc54 <+116>: str    x2, [sp, #0xd0]
+    0x19630dc58 <+120>: cbz    x1, 0x19630e978           ; <+3480>
+    0x19630dc5c <+124>: mov    x15, x3
+    0x19630dc60 <+128>: mov    x6, x0
+    0x19630dc64 <+132>: mov    w30, #0x0                 ; =0 
+    0x19630dc68 <+136>: mov    w25, #0x0                 ; =0 
+    0x19630dc6c <+140>: add    x8, x4, #0x1f
+    0x19630dc70 <+144>: and    x9, x8, #0xffffffffffffffe0
+    0x19630dc74 <+148>: stp    x4, x9, [sp, #0x68]
+    0x19630dc78 <+152>: orr    x8, x8, #0x1c
+    0x19630dc7c <+156>: stp    x3, x8, [sp, #0x58]
+    0x19630dc80 <+160>: mov    w28, #0x8                 ; =8 
+    0x19630dc84 <+164>: mov    w20, #-0x1                ; =-1 
+    0x19630dc88 <+168>: str    x2, [sp, #0x50]
+    0x19630dc8c <+172>: cmp    w30, w15
+    0x19630dc90 <+176>: b.hs   0x19630e978               ; <+3480>
+    0x19630dc94 <+180>: add    x26, x2, w30, uxtw
+    0x19630dc98 <+184>: ldrb   w12, [x26]
+    0x19630dc9c <+188>: cmp    w12, #0xff
+    0x19630dca0 <+192>: b.eq   0x19630e980               ; <+3488>
+    0x19630dca4 <+196>: mov    w13, w30
+    0x19630dca8 <+200>: add    w19, w13, #0x5
+    0x19630dcac <+204>: subs   w8, w15, w19
+    0x19630dcb0 <+208>: b.lo   0x19630e978               ; <+3480>
+    0x19630dcb4 <+212>: ldur   w11, [x26, #0x1]
+    0x19630dcb8 <+216>: cmp    w11, #0x1
+    0x19630dcbc <+220>: b.lt   0x19630e978               ; <+3480>
+    0x19630dcc0 <+224>: cbz    w12, 0x19630de18          ; <+568>
+    0x19630dcc4 <+228>: add    x14, x13, #0x9
+    0x19630dcc8 <+232>: cmp    x14, x15
+    0x19630dccc <+236>: b.hi   0x19630e978               ; <+3480>
+    0x19630dcd0 <+240>: mov    w7, #0x0                  ; =0 
+    0x19630dcd4 <+244>: ldurh  w8, [x26, #0x5]
+    0x19630dcd8 <+248>: add    w10, w13, w8
+    0x19630dcdc <+252>: str    w10, [sp, #0xe8]
+    0x19630dce0 <+256>: ldurh  w9, [x26, #0x7]
+    0x19630dce4 <+260>: add    w1, w13, w9
+    0x19630dce8 <+264>: stp    w14, w1, [sp, #0xd8]
+    0x19630dcec <+268>: cmp    w12, #0x1
+    0x19630dcf0 <+272>: b.ne   0x19630e9c8               ; <+3560>
+    0x19630dcf4 <+276>: add    w12, w1, #0xb
+    0x19630dcf8 <+280>: cmp    w12, w15
+    0x19630dcfc <+284>: b.hi   0x19630e9c8               ; <+3560>
+    0x19630dd00 <+288>: mov    w7, #0x0                  ; =0 
+    0x19630dd04 <+292>: cmp    w8, #0x9
+    0x19630dd08 <+296>: b.lo   0x19630e9c8               ; <+3560>
+    0x19630dd0c <+300>: cmp    w8, w9
+    0x19630dd10 <+304>: b.hi   0x19630e9c8               ; <+3560>
+    0x19630dd14 <+308>: cmp    w11, w9
+    0x19630dd18 <+312>: b.ls   0x19630e9c8               ; <+3560>
+    0x19630dd1c <+316>: add    x17, x2, w1, uxtw
+    0x19630dd20 <+320>: ldrh   w12, [x17, #0x2]
+    0x19630dd24 <+324>: cbz    w12, 0x19630e978          ; <+3480>
+    0x19630dd28 <+328>: ldrh   w14, [x17, #0x8]
+    0x19630dd2c <+332>: cmp    w11, w12
+    0x19630dd30 <+336>: ccmp   w12, w14, #0x0, hs
+    0x19630dd34 <+340>: b.lo   0x19630e978               ; <+3480>
+    0x19630dd38 <+344>: ldrh   w13, [x17, #0x4]
+    0x19630dd3c <+348>: cmp    w11, w13
+    0x19630dd40 <+352>: b.lo   0x19630e978               ; <+3480>
+    0x19630dd44 <+356>: ldrh   w3, [x17, #0x6]
+    0x19630dd48 <+360>: cmp    w11, w3
+    0x19630dd4c <+364>: b.lo   0x19630e978               ; <+3480>
+    0x19630dd50 <+368>: ldr    x11, [sp, #0x60]
+    0x19630dd54 <+372>: add    x11, x11, x14, lsl #2
+    0x19630dd58 <+376>: and    x11, x11, #0xffffffffffffffe0
+    0x19630dd5c <+380>: add    x14, x14, x11
+    0x19630dd60 <+384>: add    x14, x14, #0x1f
+    0x19630dd64 <+388>: and    x0, x14, #0xffffffffffffffe0
+    0x19630dd68 <+392>: orr    x14, x14, #0x1f
+    0x19630dd6c <+396>: add    x13, x14, x13
+    0x19630dd70 <+400>: and    x14, x13, #0xffffffffffffffe0
+    0x19630dd74 <+404>: stp    x14, x11, [sp, #0xb8]
+    0x19630dd78 <+408>: str    x14, [sp, #0x48]
+    0x19630dd7c <+412>: orr    x11, x13, #0x1f
+    0x19630dd80 <+416>: add    x11, x11, w3, uxtw
+    0x19630dd84 <+420>: and    x4, x11, #0xffffffffffffffe0
+    0x19630dd88 <+424>: stp    x4, x0, [sp, #0xa8]
+    0x19630dd8c <+428>: add    x11, x12, x4
+    0x19630dd90 <+432>: add    x11, x11, #0x1f
+    0x19630dd94 <+436>: and    x11, x11, #0xffffffffffffffe0
+    0x19630dd98 <+440>: ldp    x12, x13, [sp, #0x68]
+    0x19630dd9c <+444>: str    x13, [sp, #0xc8]
+    0x19630dda0 <+448>: str    x11, [sp, #0xf0]
+    0x19630dda4 <+452>: sub    x11, x11, x12
+    0x19630dda8 <+456>: add    x11, x11, #0xa10
+    0x19630ddac <+460>: cmp    x11, #0x10, lsl #12       ; =0x10000 
+    0x19630ddb0 <+464>: b.gt   0x19630e978               ; <+3480>
+    0x19630ddb4 <+468>: subs   w11, w9, w8
+    0x19630ddb8 <+472>: csel   x12, xzr, x10, eq
+    0x19630ddbc <+476>: add    x10, x2, x12
+(lldb) image list libcompression.dylib
+[  0] C25CA2C2-8DE6-3DBB-A03F-B81A9A0DAF50 0x0000000196303000 /usr/lib/libcompression.dylib 
+(lldb) memory read --binary true --outfile ./text_msh.bin --count 65536 --force $pc
+error: specify either the end address (0x19630dbe0) or the count (--count 65536), not both.

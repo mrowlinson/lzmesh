@@ -1,0 +1,29 @@
+== L2 nm anchor ==
+     621
+ 431 t
+ 101 s
+  54 T
+   4 d
+   1 _stat
+   1 _reallocf
+   1 _open
+   1 _munmap
+   1 _mmap
+   1 _memset_s
+local-func-t:
+430
+local-data-s:
+101
+Pal-needle:
+000000000001ba50 t _PalDecoderFetchStream
+000000000001e2cc t _PalEncoderAppendStream
+000000000001da44 t _PalEncoderFlush
+000000000001ac50 t _pal_decode_buffer
+000000000001ac48 t _pal_decode_scratch_size
+000000000001bb68 t _pal_encode_buffer
+000000000001bb30 t _pal_encode_scratch_size
+pos-control:
+1
+== S4 27.0 standalone search ==
+0
+(0 = no standalone dylib)

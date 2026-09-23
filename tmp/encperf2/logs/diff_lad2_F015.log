@@ -1,0 +1,25 @@
+verify E05=True E09=True total_ok=True nblocks=2v2 out=11922v11924
+blk0: ds=52202v52135 bl=9450v9441 counts(7743, 23, 7524, 219)v(7733, 22, 7506, 225) symsha('27eee221', 'dc511d04', '3932fa18', '398b784d')v('1c826e6c', '4f9d49a3', '31e02c79', '766e880c') -> diff
+  rows 7743v7733, differing rows: 1072
+  E05: t999: tok=83 lr=2 rep0 d=7 ml=5(c3)
+  E09: t999: tok=63 lr=1 ND d=6(sym=05/0b) ml=5(c3)
+     E05 t997: tok=44 lr=1 rep0 d=2040 ml=6(c4)
+     E09 t997: tok=44 lr=1 rep0 d=2040 ml=6(c4)
+     E05 t998: tok=24 lr=0 ND d=7(sym=06/0b) ml=6(c4)
+     E09 t998: tok=24 lr=0 ND d=7(sym=06/0b) ml=6(c4)
+   > E05 t999: tok=83 lr=2 rep0 d=7 ml=5(c3)
+   > E09 t999: tok=63 lr=1 ND d=6(sym=05/0b) ml=5(c3)
+     E05 t1000: tok=44 lr=1 rep0 d=7 ml=6(c4)
+     E09 t1000: tok=26 lr=0 ND d=1027(sym=3a/7b) ml=8(c6)
+     E05 t1001: tok=43 lr=1 rep0 d=7 ml=5(c3)
+     E09 t1001: tok=43 lr=1 rep0 d=1027 ml=5(c3)
+blk1: ds=13334v13401 bl=2471v2482 counts(1962, 10, 1888, 77)v(1972, 10, 1898, 77) symsha('aaf953ff', '70822e6a', '6fbd4f02', 'c99fbdb4')v('a502e686', '9bec2f4b', '6fbd4f02', 'c99fbdb4') -> diff
+  rows 1962v1972, differing rows: 1492
+  E05: t0: tok=43 lr=1 rep0 d=14974 ml=5(c3)
+  E09: t0: tok=44 lr=1 rep0 d=14974 ml=6(c4)
+   > E05 t0: tok=43 lr=1 rep0 d=14974 ml=5(c3)
+   > E09 t0: tok=44 lr=1 rep0 d=14974 ml=6(c4)
+     E05 t1: tok=44 lr=1 rep0 d=14974 ml=6(c4)
+     E09 t1: tok=43 lr=1 rep0 d=14974 ml=5(c3)
+     E05 t2: tok=44 lr=1 rep0 d=14974 ml=6(c4)
+     E09 t2: tok=44 lr=1 rep0 d=14974 ml=6(c4)

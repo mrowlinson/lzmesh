@@ -1,0 +1,14 @@
+# expG2D.lldb — L4' shared b.hi, len 31529. expect 3 hits: N,N,T.
+target create ./t2gate_lldb
+br set -n main
+run 31529
+memory read -c 8 -f x 0x19631093C
+br set -a 0x196310940
+br command add 2
+register read w9 w3 w28 w10 cpsr
+continue
+DONE
+br delete 1
+run 31529
+br list
+quit

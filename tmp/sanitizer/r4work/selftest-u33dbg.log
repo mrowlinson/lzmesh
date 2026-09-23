@@ -1,0 +1,10 @@
+e1=70 e2=396 stop1=1 end2=1
+floors=1,1 long=1,1 backext=1
+lenbytes=8 alleq=0 mode=0
+pack1lit=1 bm=1 used=48 meta=1 bits=381 rb=1
+slots1=1
+hb=13,13
+take2 COLLIDE hb=13 i=0
+take2=0
+layout=1 lenB=8 lenC=8 modes=0x8 bo=64 fo=69
+keep=1

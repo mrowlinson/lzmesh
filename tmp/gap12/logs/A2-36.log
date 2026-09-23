@@ -1,0 +1,30 @@
+A2-36 CTRL enclen=32
+A2-36 THR dec alg=0xe05 OK nthr=8 iters=50 shared=0 alleq=1 ret0=4096 h0=34f07dc5
+A2-36 THR th0 ret=4096 h=34f07dc5
+A2-36 THR th1 ret=4096 h=34f07dc5
+A2-36 THR th2 ret=4096 h=34f07dc5
+A2-36 THR th3 ret=4096 h=34f07dc5
+A2-36 THR th4 ret=4096 h=34f07dc5
+A2-36 THR th5 ret=4096 h=34f07dc5
+A2-36 THR th6 ret=4096 h=34f07dc5
+A2-36 THR th7 ret=4096 h=34f07dc5
+A2-36 CTRL enclen=32
+A2-36 THR dec alg=0xe05 OK nthr=8 iters=50 shared=0 alleq=1 ret0=4096 h0=34f07dc5
+A2-36 THR th0 ret=4096 h=34f07dc5
+A2-36 THR th1 ret=4096 h=34f07dc5
+A2-36 THR th2 ret=4096 h=34f07dc5
+A2-36 THR th3 ret=4096 h=34f07dc5
+A2-36 THR th4 ret=4096 h=34f07dc5
+A2-36 THR th5 ret=4096 h=34f07dc5
+A2-36 THR th6 ret=4096 h=34f07dc5
+A2-36 THR th7 ret=4096 h=34f07dc5
+A2-36 CTRL enclen=32
+A2-36 THR dec alg=0xe05 OK nthr=8 iters=50 shared=0 alleq=1 ret0=4096 h0=34f07dc5
+A2-36 THR th0 ret=4096 h=34f07dc5
+A2-36 THR th1 ret=4096 h=34f07dc5
+A2-36 THR th2 ret=4096 h=34f07dc5
+A2-36 THR th3 ret=4096 h=34f07dc5
+A2-36 THR th4 ret=4096 h=34f07dc5
+A2-36 THR th5 ret=4096 h=34f07dc5
+A2-36 THR th6 ret=4096 h=34f07dc5
+A2-36 THR th7 ret=4096 h=34f07dc5

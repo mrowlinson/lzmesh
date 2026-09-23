@@ -1,0 +1,29 @@
+CELL=R1C1-L9-t16384 IN=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/r1c1-t16384.bin ALGO=0xE09 SM=null
+orig_len=16384
+--- encode L0
+op=enc algo=0xe09 in_len=16384 out_cap=81984 ret=3252 enc_scratch=8728460 dec_scratch=65536 scratchmode=null
+--- encode L1
+op=enc algo=0xe09 in_len=16384 out_cap=81984 ret=3252 enc_scratch=8728460 dec_scratch=65536 scratchmode=null
+--- encode L2
+op=enc algo=0xe09 in_len=16384 out_cap=81984 ret=3252 enc_scratch=8728460 dec_scratch=65536 scratchmode=null
+--- sha
+c2f10e103d50933b2dbc57015ba1e95fae6a01954134fc9e6c084872e9cb5d14  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/R1C1-L9-t16384.L0.enc
+c2f10e103d50933b2dbc57015ba1e95fae6a01954134fc9e6c084872e9cb5d14  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/R1C1-L9-t16384.L1.enc
+c2f10e103d50933b2dbc57015ba1e95fae6a01954134fc9e6c084872e9cb5d14  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/R1C1-L9-t16384.L2.enc
+--- cmp L0/L1
+SAME_L0_L1
+--- cmp L0/L2
+SAME_L0_L2
+--- walk L0
+nblocks=1 tags=comp decoded_sizes=16384 sum_ds=16384 want=16384 sum_ok=True ff_final=True trailing=0 walk_ok=True why=ok enc_len=3252
+--- walk L1
+nblocks=1 tags=comp decoded_sizes=16384 sum_ds=16384 want=16384 sum_ok=True ff_final=True trailing=0 walk_ok=True why=ok enc_len=3252
+--- walk L2
+nblocks=1 tags=comp decoded_sizes=16384 sum_ds=16384 want=16384 sum_ok=True ff_final=True trailing=0 walk_ok=True why=ok enc_len=3252
+MOK encL0-decL0=1
+MOK encL1-decL1=1
+MOK encL2-decL2=1
+MOK encL0-decL1=1
+MOK encL0-decL2=1
+MOK encL1-decL0=1
+MOK encL2-decL0=1

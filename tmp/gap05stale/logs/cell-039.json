@@ -1,0 +1,1059 @@
+{
+ "cell": 39,
+ "corp": "MIX",
+ "seed": 1,
+ "level": "L05",
+ "alg": "0xe05",
+ "n": 60000,
+ "enc_len": 48865,
+ "dec_ret": 60000,
+ "reenc_ident": true,
+ "walk_ok": true,
+ "walk_why": "",
+ "nblocks": 3,
+ "sum_ds": 60000,
+ "blocks": [
+  {
+   "bi": 0,
+   "tag": 1,
+   "ds": 10371,
+   "bso": 9,
+   "fto": 6278,
+   "flags": 1170,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 1951,
+   "lenc": 579,
+   "litc": 4260,
+   "distc": 1919,
+   "ib": 10,
+   "region": 6269,
+   "lanes": [
+    820,
+    772,
+    784,
+    777,
+    775,
+    777,
+    776,
+    778
+   ],
+   "decode": "ok",
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "lanes_detail": [
+    {
+     "lane": 0,
+     "L": 820,
+     "C": 6557,
+     "k": 3,
+     "final": 55,
+     "pad": 1,
+     "blkoff": 828,
+     "event": true
+    },
+    {
+     "lane": 1,
+     "L": 772,
+     "C": 6169,
+     "k": 7,
+     "final": 2,
+     "pad": 1,
+     "blkoff": 1600,
+     "event": true
+    },
+    {
+     "lane": 2,
+     "L": 784,
+     "C": 6269,
+     "k": 3,
+     "final": 34,
+     "pad": 1,
+     "blkoff": 2384,
+     "event": true
+    },
+    {
+     "lane": 3,
+     "L": 777,
+     "C": 6213,
+     "k": 3,
+     "final": 54,
+     "pad": 1,
+     "blkoff": 3161,
+     "event": true
+    },
+    {
+     "lane": 4,
+     "L": 775,
+     "C": 6200,
+     "k": 0,
+     "final": 246,
+     "pad": 0,
+     "blkoff": 3936,
+     "event": false
+    },
+    {
+     "lane": 5,
+     "L": 777,
+     "C": 6215,
+     "k": 1,
+     "final": 196,
+     "pad": 1,
+     "blkoff": 4713,
+     "event": true
+    },
+    {
+     "lane": 6,
+     "L": 776,
+     "C": 6206,
+     "k": 2,
+     "final": 76,
+     "pad": 1,
+     "blkoff": 5489,
+     "event": true
+    },
+    {
+     "lane": 7,
+     "L": 778,
+     "C": 6221,
+     "k": 3,
+     "final": 62,
+     "pad": 1,
+     "blkoff": 6267,
+     "event": true
+    }
+   ],
+   "snaps": {
+    "0": [
+     [
+      "header",
+      [
+       65,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "packed",
+      [
+       75,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10
+      ]
+     ],
+     [
+      "symbols",
+      [
+       2547,
+       2440,
+       2493,
+       2484,
+       2447,
+       2466,
+       2462,
+       2475
+      ]
+     ]
+    ],
+    "1": [
+     [
+      "header",
+      [
+       2612,
+       2440,
+       2493,
+       2484,
+       2447,
+       2466,
+       2462,
+       2475
+      ]
+     ],
+     [
+      "packed",
+      [
+       2625,
+       2463,
+       2510,
+       2499,
+       2456,
+       2473,
+       2469,
+       2482
+      ]
+     ],
+     [
+      "symbols",
+      [
+       3315,
+       3115,
+       3192,
+       3126,
+       3113,
+       3113,
+       3139,
+       3140
+      ]
+     ]
+    ],
+    "2": [
+     [
+      "header",
+      [
+       3380,
+       3115,
+       3192,
+       3126,
+       3113,
+       3113,
+       3139,
+       3140
+      ]
+     ],
+     [
+      "packed",
+      [
+       3396,
+       3127,
+       3206,
+       3138,
+       3123,
+       3125,
+       3150,
+       3150
+      ]
+     ],
+     [
+      "symbols",
+      [
+       3636,
+       3351,
+       3440,
+       3366,
+       3342,
+       3372,
+       3377,
+       3388
+      ]
+     ]
+    ],
+    "3": [
+     [
+      "header",
+      [
+       3701,
+       3351,
+       3440,
+       3366,
+       3342,
+       3372,
+       3377,
+       3388
+      ]
+     ],
+     [
+      "packed",
+      [
+       3726,
+       3378,
+       3470,
+       3391,
+       3369,
+       3398,
+       3406,
+       3416
+      ]
+     ],
+     [
+      "symbols",
+      [
+       5095,
+       4749,
+       4874,
+       4793,
+       4761,
+       4794,
+       4794,
+       4812
+      ]
+     ]
+    ],
+    "suf": [
+     6557,
+     6169,
+     6269,
+     6213,
+     6200,
+     6215,
+     6206,
+     6221
+    ]
+   }
+  },
+  {
+   "bi": 1,
+   "tag": 1,
+   "ds": 20976,
+   "bso": 9,
+   "fto": 13908,
+   "flags": 1170,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 4001,
+   "lenc": 1001,
+   "litc": 8032,
+   "distc": 3948,
+   "ib": 11,
+   "region": 13899,
+   "lanes": [
+    1769,
+    1726,
+    1728,
+    1729,
+    1728,
+    1733,
+    1734,
+    1741
+   ],
+   "decode": "ok",
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "lanes_detail": [
+    {
+     "lane": 0,
+     "L": 1769,
+     "C": 14151,
+     "k": 1,
+     "final": 220,
+     "pad": 1,
+     "blkoff": 8065,
+     "event": true
+    },
+    {
+     "lane": 1,
+     "L": 1726,
+     "C": 13803,
+     "k": 5,
+     "final": 14,
+     "pad": 1,
+     "blkoff": 9791,
+     "event": true
+    },
+    {
+     "lane": 2,
+     "L": 1728,
+     "C": 13821,
+     "k": 3,
+     "final": 40,
+     "pad": 1,
+     "blkoff": 11519,
+     "event": true
+    },
+    {
+     "lane": 3,
+     "L": 1729,
+     "C": 13831,
+     "k": 1,
+     "final": 246,
+     "pad": 1,
+     "blkoff": 13248,
+     "event": true
+    },
+    {
+     "lane": 4,
+     "L": 1728,
+     "C": 13823,
+     "k": 1,
+     "final": 242,
+     "pad": 1,
+     "blkoff": 14976,
+     "event": true
+    },
+    {
+     "lane": 5,
+     "L": 1733,
+     "C": 13864,
+     "k": 0,
+     "final": 106,
+     "pad": 0,
+     "blkoff": 16709,
+     "event": false
+    },
+    {
+     "lane": 6,
+     "L": 1734,
+     "C": 13865,
+     "k": 7,
+     "final": 3,
+     "pad": 1,
+     "blkoff": 18443,
+     "event": true
+    },
+    {
+     "lane": 7,
+     "L": 1741,
+     "C": 13921,
+     "k": 7,
+     "final": 2,
+     "pad": 1,
+     "blkoff": 20184,
+     "event": true
+    }
+   ],
+   "snaps": {
+    "0": [
+     [
+      "header",
+      [
+       65,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "packed",
+      [
+       108,
+       42,
+       43,
+       38,
+       39,
+       45,
+       44,
+       46
+      ]
+     ],
+     [
+      "symbols",
+      [
+       5936,
+       5877,
+       5823,
+       5834,
+       5856,
+       5851,
+       5882,
+       5910
+      ]
+     ]
+    ],
+    "1": [
+     [
+      "header",
+      [
+       6001,
+       5877,
+       5823,
+       5834,
+       5856,
+       5851,
+       5882,
+       5910
+      ]
+     ],
+     [
+      "packed",
+      [
+       6013,
+       5900,
+       5844,
+       5851,
+       5869,
+       5861,
+       5892,
+       5919
+      ]
+     ],
+     [
+      "symbols",
+      [
+       7525,
+       7336,
+       7296,
+       7309,
+       7318,
+       7305,
+       7381,
+       7375
+      ]
+     ]
+    ],
+    "2": [
+     [
+      "header",
+      [
+       7590,
+       7336,
+       7296,
+       7309,
+       7318,
+       7305,
+       7381,
+       7375
+      ]
+     ],
+     [
+      "packed",
+      [
+       7600,
+       7345,
+       7305,
+       7318,
+       7328,
+       7314,
+       7391,
+       7385
+      ]
+     ],
+     [
+      "symbols",
+      [
+       7956,
+       7703,
+       7645,
+       7676,
+       7689,
+       7658,
+       7745,
+       7735
+      ]
+     ]
+    ],
+    "3": [
+     [
+      "header",
+      [
+       8021,
+       7703,
+       7645,
+       7676,
+       7689,
+       7658,
+       7745,
+       7735
+      ]
+     ],
+     [
+      "packed",
+      [
+       8050,
+       7732,
+       7672,
+       7706,
+       7719,
+       7687,
+       7773,
+       7765
+      ]
+     ],
+     [
+      "symbols",
+      [
+       10972,
+       10676,
+       10573,
+       10622,
+       10601,
+       10563,
+       10676,
+       10698
+      ]
+     ]
+    ],
+    "suf": [
+     14151,
+     13803,
+     13821,
+     13831,
+     13823,
+     13864,
+     13865,
+     13921
+    ]
+   }
+  },
+  {
+   "bi": 2,
+   "tag": 0,
+   "ds": 28653
+  }
+ ],
+ "events": [
+  {
+   "bi": 0,
+   "ds": 10371,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 0,
+   "L": 820,
+   "C": 6557,
+   "k": 3,
+   "final": 55,
+   "pad": 1,
+   "blkoff": 828,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 1951,
+   "lenc": 579,
+   "litc": 4260,
+   "distc": 1919,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 10371,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 1,
+   "L": 772,
+   "C": 6169,
+   "k": 7,
+   "final": 2,
+   "pad": 1,
+   "blkoff": 1600,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 1951,
+   "lenc": 579,
+   "litc": 4260,
+   "distc": 1919,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 10371,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 2,
+   "L": 784,
+   "C": 6269,
+   "k": 3,
+   "final": 34,
+   "pad": 1,
+   "blkoff": 2384,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 1951,
+   "lenc": 579,
+   "litc": 4260,
+   "distc": 1919,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 10371,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 3,
+   "L": 777,
+   "C": 6213,
+   "k": 3,
+   "final": 54,
+   "pad": 1,
+   "blkoff": 3161,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 1951,
+   "lenc": 579,
+   "litc": 4260,
+   "distc": 1919,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 10371,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 5,
+   "L": 777,
+   "C": 6215,
+   "k": 1,
+   "final": 196,
+   "pad": 1,
+   "blkoff": 4713,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 1951,
+   "lenc": 579,
+   "litc": 4260,
+   "distc": 1919,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 10371,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 6,
+   "L": 776,
+   "C": 6206,
+   "k": 2,
+   "final": 76,
+   "pad": 1,
+   "blkoff": 5489,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 1951,
+   "lenc": 579,
+   "litc": 4260,
+   "distc": 1919,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 0,
+   "ds": 10371,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 7,
+   "L": 778,
+   "C": 6221,
+   "k": 3,
+   "final": 62,
+   "pad": 1,
+   "blkoff": 6267,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 1951,
+   "lenc": 579,
+   "litc": 4260,
+   "distc": 1919,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 1,
+   "ds": 20976,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 0,
+   "L": 1769,
+   "C": 14151,
+   "k": 1,
+   "final": 220,
+   "pad": 1,
+   "blkoff": 8065,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 4001,
+   "lenc": 1001,
+   "litc": 8032,
+   "distc": 3948,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 1,
+   "ds": 20976,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 1,
+   "L": 1726,
+   "C": 13803,
+   "k": 5,
+   "final": 14,
+   "pad": 1,
+   "blkoff": 9791,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 4001,
+   "lenc": 1001,
+   "litc": 8032,
+   "distc": 3948,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 1,
+   "ds": 20976,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 2,
+   "L": 1728,
+   "C": 13821,
+   "k": 3,
+   "final": 40,
+   "pad": 1,
+   "blkoff": 11519,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 4001,
+   "lenc": 1001,
+   "litc": 8032,
+   "distc": 3948,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 1,
+   "ds": 20976,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 3,
+   "L": 1729,
+   "C": 13831,
+   "k": 1,
+   "final": 246,
+   "pad": 1,
+   "blkoff": 13248,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 4001,
+   "lenc": 1001,
+   "litc": 8032,
+   "distc": 3948,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 1,
+   "ds": 20976,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 4,
+   "L": 1728,
+   "C": 13823,
+   "k": 1,
+   "final": 242,
+   "pad": 1,
+   "blkoff": 14976,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 4001,
+   "lenc": 1001,
+   "litc": 8032,
+   "distc": 3948,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 1,
+   "ds": 20976,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 6,
+   "L": 1734,
+   "C": 13865,
+   "k": 7,
+   "final": 3,
+   "pad": 1,
+   "blkoff": 18443,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 4001,
+   "lenc": 1001,
+   "litc": 8032,
+   "distc": 3948,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  },
+  {
+   "bi": 1,
+   "ds": 20976,
+   "level": "L05",
+   "corp": "MIX",
+   "seed": 1,
+   "lane": 7,
+   "L": 1741,
+   "C": 13921,
+   "k": 7,
+   "final": 2,
+   "pad": 1,
+   "blkoff": 20184,
+   "modes": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "tok": 4001,
+   "lenc": 1001,
+   "litc": 8032,
+   "distc": 3948,
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "decode": "ok"
+  }
+ ],
+ "lanes_total": 16,
+ "lanes_nonempty": 16,
+ "comp_nonempty_bs": 2,
+ "replay": "match",
+ "overshoot": [
+  0,
+  2,
+  0
+ ],
+ "mok": true,
+ "eshat": "7811f70e804e1a8a"
+}

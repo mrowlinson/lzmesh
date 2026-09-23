@@ -1,0 +1,34 @@
+boundary: pass=64 fail=0
+comp-roundtrip: pass=84 fail=0 xfail=8
+e00-vectors: pass=4 fail=0 xfail=0 xpass=6
+framing: pass=18 fail=0
+huff-suffix: pass=18 fail=0
+m16-db7: pass=3 fail=0
+m16-mtf-za: pass=7 fail=0
+m16-shapep-eb4: pass=47 fail=0
+m19-c21: pass=17 fail=0
+m19-cli-cap: pass=16 fail=0
+m19-m12: pass=9 fail=0
+m19-shapep-long: pass=55 fail=0
+m21-shapep-suf: pass=91 fail=0
+m21-wrap-split: pass=8 fail=0
+m22-e2a: pass=27 fail=0
+m22-shaper: pass=42 fail=0
+m23-match-wrap: pass=12 fail=0
+m24-e2a-tail: pass=18 fail=0
+m24-u6q-dec: pass=19 fail=0
+m25-shaper12-veto: pass=18 fail=0
+m25-shaper12: pass=15 fail=0
+m26-shaper12b-veto: pass=24 fail=0
+m26-shaper12b: pass=16 fail=0
+m27-e2c-veto: pass=21 fail=0
+m27-tokrepeat: pass=25 fail=0
+m29-e2b-term: pass=20 fail=0
+m30-shaper12cd-veto: pass=18 fail=0
+m30-shaper12cd: pass=21 fail=0
+m31-b1-len: pass=19 fail=0 xfail=7
+m31-b3-index: pass=8 fail=0
+m31-q1-gate: pass=20 fail=0
+m31-q1-skip: pass=17 fail=0
+mtf: pass=5 fail=0 xfail=2
+roundtrip: pass=127 fail=0 xfail=4

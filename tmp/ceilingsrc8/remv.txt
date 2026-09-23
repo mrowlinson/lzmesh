@@ -1,0 +1,19 @@
+target create probe
+br set -n compression_encode_buffer
+run 5 f2_168400.bin lldb_exp.lz
+image lookup -vn msh_encode_buffer
+image lookup -vn MshEncoderFlush
+br set -a 0x196310a9c
+br command add 2
+register read x1
+p/d *(int *)($x0+0xd8)
+p/d *(int *)($x0+0xcc)
+p/d *(int *)($x0+0xd4)
+continue
+DONE
+continue
+run 0 eL0_16394.bin lldb_exp.lz
+continue
+run 1 eL1_16403.bin lldb_exp.lz
+continue
+quit

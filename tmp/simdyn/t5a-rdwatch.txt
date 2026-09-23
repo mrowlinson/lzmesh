@@ -1,0 +1,10 @@
+br set -n compression_decode_buffer
+continue
+register read x0 x1 x2 x3 x4 x5
+watchpoint set expression -w read -s 8 -- (char *)$x2 + 19000
+continue
+register read pc
+bt 5
+image lookup -a $pc
+process kill
+quit

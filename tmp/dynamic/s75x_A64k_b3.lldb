@@ -1,0 +1,10 @@
+target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
+br set -n compression_decode_buffer
+run A64k
+watchpoint set expression -w write -s 1 -- (char *)$x0 + 3
+watchpoint command add 1
+bt 4
+continue
+DONE
+continue
+quit

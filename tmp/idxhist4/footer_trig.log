@@ -1,0 +1,21 @@
+file nblocks ds0 bo fo flags tc lc lic dc
+t_1B.enc 1 raw ds=1
+t_2B.enc 1 raw ds=2
+t_C64_64k.enc 1 comp ds=65536 bo=760 fo=1135 flags=0490 tc=730 lc=731 lic=751 dc=41
+t_D32_64k.enc 3 comp ds=13372 bo=9 fo=8733 flags=0492 tc=808 lc=655 lic=10931 dc=798
+t_alpha2_4k.enc 1 comp ds=4096 bo=13 fo=788 flags=0412 tc=508 lc=4 lic=103 dc=441
+t_alpha32_4k.enc 1 comp ds=4096 bo=9 fo=2716 flags=0492 tc=165 lc=137 lic=3606 dc=158
+t_alpha4_4k.enc 1 comp ds=4096 bo=13 fo=1413 flags=0412 tc=790 lc=4 lic=112 dc=768
+t_empty.enc empty
+t_p4_1024.enc 1 comp ds=1024 bo=21 fo=21 flags=0208 tc=1 lc=6 lic=4 dc=1
+t_p4_16384.enc 1 comp ds=16384 bo=21 fo=21 flags=0208 tc=1 lc=6 lic=4 dc=1
+t_p4_1Bnoise_4k.enc 1 comp ds=4096 bo=30 fo=30 flags=0200 tc=3 lc=11 lic=6 dc=1
+t_p4_1pct_4k.enc 1 comp ds=4096 bo=12 fo=147 flags=0092 tc=76 lc=42 lic=78 dc=3
+t_p4_4096.enc 1 comp ds=4096 bo=21 fo=21 flags=0208 tc=1 lc=6 lic=4 dc=1
+t_p4_65536.enc 1 comp ds=65536 bo=21 fo=21 flags=0208 tc=1 lc=6 lic=4 dc=1
+t_p4p8_4k.enc 1 comp ds=4096 bo=32 fo=32 flags=0008 tc=2 lc=12 lic=8 dc=2
+t_plant_D1000_L256.enc 1 comp ds=8192 bo=9 fo=5197 flags=0492 tc=376 lc=312 lic=6813 dc=362
+t_plant_D100_L64.enc 1 comp ds=4096 bo=9 fo=2668 flags=0492 tc=130 lc=119 lic=3647 dc=124
+t_pure_p4_4k.enc 1 comp ds=4096 bo=21 fo=21 flags=0208 tc=1 lc=6 lic=4 dc=1
+t_runA_1Bnoise_4k.enc 1 comp ds=4096 bo=24 fo=24 flags=0000 tc=2 lc=10 lic=3 dc=0
+t_runA_4k.enc 1 comp ds=4096 bo=16 fo=16 flags=0009 tc=1 lc=5 lic=1 dc=0

@@ -1,0 +1,12 @@
+-n M01 n=31589 enc=14901 nb=3 mok=1 
+B2 tag=01 raw=100 bo=38 fo=83 flags=0x0050 modes=0210 tok=23 len=1 lit=7 dist=21
+-n M02 n=31689 enc=14952 nb=3 mok=1 
+B2 tag=01 raw=200 bo=60 fo=134 flags=0x0050 modes=0210 tok=43 len=1 lit=9 dist=41
+-n M03 n=31989 enc=15103 nb=3 mok=1 
+B2 tag=01 raw=500 bo=19 fo=285 flags=0x0450 modes=0212 tok=114 len=1 lit=9 dist=112
+-n M04 n=32489 enc=15342 nb=3 mok=1 
+B2 tag=01 raw=1000 bo=10 fo=524 flags=0x0452 modes=2212 tok=232 len=1 lit=17 dist=226
+-n M05 n=33489 enc=15815 nb=3 mok=1 
+B2 tag=01 raw=2000 bo=10 fo=997 flags=0x0452 modes=2212 tok=466 len=1 lit=28 dist=454
+-n M06 n=34489 enc=16273 nb=3 mok=1 
+B2 tag=01 raw=3000 bo=10 fo=1455 flags=0x0452 modes=2212 tok=692 len=1 lit=36 dist=679

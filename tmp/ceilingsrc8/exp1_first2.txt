@@ -1,0 +1,34 @@
+target create probe
+br set -n compression_encode_buffer
+run 5 t16404.bin lldb_exp.lz
+br set -a 0x19630f280
+br set -a 0x196310014
+br set -a 0x196310924
+br set -a 0x19631093c
+br set -a 0x196310a9c
+br command add 2
+register read x8 x9 x10
+continue
+DONE
+br command add 3
+register read x8 x9 x10
+continue
+DONE
+br command add 4
+register read x8 x9 x10
+continue
+DONE
+br command add 5
+register read x28 x9 x3 x8 x10
+continue
+DONE
+br command add 6
+register read x0 x1
+p/d *(int *)($x0+0xd8)
+p/d *(int *)($x0+0xcc)
+p/d *(int *)($x0+0xd4)
+continue
+DONE
+continue
+image list libcompression
+quit

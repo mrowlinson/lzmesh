@@ -1,0 +1,28 @@
+battery=B11b diffs=1
+  dec-1G+1G-new-CAP-OK         1
+  dec-1G+1G-old-CAP-OK         1
+  dec-1G+garb-new-CAP-OK       1
+  dec-1G+garb-old-CAP-OK       1
+  dec-1G-endcut-new-CAP-OK     1
+  dec-1G-endcut-old-CAP-OK     1
+  dec-MAX+garb-new-CAP-OK      1
+  dec-MAX+garb-old-CAP-OK      1
+  dec-MAX-endcut-new-CAP-OK    1
+  dec-MAX-endcut-old-CAP-OK    1
+  dec-comp1G-new-CAP-OK        1
+  dec-comp1G-old-CAP-OK        1
+  dec-compMAX-new-CAP-OK       1
+  dec-compMAX-old-CAP-OK       1
+  dec-garb+1G-new-CAP-OK       1
+  dec-garb+1G-old-CAP-OK       1
+  dec-garb+MAX-new-CAP-OK      1
+  dec-garb+MAX-old-CAP-OK      1
+  enc-zeros1G-new-CAP-OK       1
+  enc-zeros1G-old-CAP-OK       1
+  enc-zeros2G-new-CAP-OK       1
+  enc-zeros2G-old-CAP-OK       1
+  enc-zeros3G-new-CAP-OK       1
+  enc-zeros3G-old-CAP-OK       1
+  enc-zerosMAX-new-CAP-OK      1
+  enc-zerosMAX-old-CAP-OK      1
+  DIFF mids: dec-compMAX

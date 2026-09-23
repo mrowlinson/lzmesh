@@ -1,0 +1,17 @@
+target create ./minlen_probe
+br set -n compression_encode_buffer
+process launch -- T1 E05 1
+memory read -s4 -fu -c1 0x19630ede8
+memory read -s4 -fu -c1 0x19630edfc
+memory read -s4 -fu -c1 0x19630eea0
+memory read -s4 -fu -c1 0x19630eff8
+memory read -s4 -fu -c1 0x19630f004
+memory read -s4 -fu -c1 0x19630f010
+memory read -s4 -fu -c1 0x19630f330
+memory read -s4 -fu -c1 0x19630eef4
+memory read -s4 -fu -c1 0x19630f504
+memory read -s4 -fu -c1 0x19630f01c
+memory read -s4 -fu -c7 0x196368c24
+memory read -s4 -fu -c1 0x196310658
+memory read -s4 -fu -c1 0x1963105a0
+quit

@@ -1,0 +1,61 @@
+   25d2a283c sub | sub w19,w28,w13
+   25d2a2840 sub | sub w11,w3,w28
+   25d2a2844 mov | mov w8,#0x7
+   25d2a2848 add | add w12,w8,#0x8
+   25d2a284c cmp | cmp w12,w11
+   25d2a2850 b.hi | b.hi 0x25d2a2130
+   25d2a2854 add | add x15,x20,w8, UXTW 
+   25d2a2858 mov | mov x8,x12
+   25d2a285c ldr | ldr x14,[x15, x9, LSL #0x0]
+   25d2a2860 ldr | ldr x15,[x15, x13, LSL #0x0]
+   25d2a2864 cmp | cmp x14,x15
+   25d2a2868 b.eq | b.eq 0x25d2a2848
+   25d2a286c eor | eor x8,x15,x14
+   25d2a2870 rbit | rbit x8,x8
+   25d2a2874 clz | clz x8,x8
+   25d2a2878 add | add w8,w12,w8, LSR #0x3
+   25d2a287c sub | sub w8,w8,#0x8
+   25d2a2880 b | b 0x25d2a28e8
+   25d2a2884 sub | sub w11,w3,w28
+   25d2a2888 mov | mov w8,#0x5
+   25d2a288c add | add w13,w8,#0x8
+   25d2a2890 cmp | cmp w13,w11
+   25d2a2894 b.hi | b.hi 0x25d2a21a4
+   25d2a2898 add | add x15,x20,w8, UXTW 
+   25d2a289c mov | mov x8,x13
+   25d2a28a0 ldr | ldr x14,[x15, x9, LSL #0x0]
+   25d2a28a4 ldr | ldr x15,[x15, x12, LSL #0x0]
+   25d2a28a8 cmp | cmp x14,x15
+   25d2a28ac b.eq | b.eq 0x25d2a288c
+   25d2a28b0 eor | eor x8,x15,x14
+=> 25d2a28b4 rbit | rbit x8,x8
+   25d2a28b8 clz | clz x8,x8
+   25d2a28bc add | add w8,w13,w8, LSR #0x3
+   25d2a28c0 sub | sub w8,w8,#0x8
+   25d2a28c4 cmp | cmp w8,#0x6
+   25d2a28c8 mov | mov w9,#0x6
+   25d2a28cc csel | csel w9,w8,w9,cc
+   25d2a28d0 adrp | adrp x11,0x25d300000
+   25d2a28d4 add | add x11,x11,#0x3a4
+   25d2a28d8 ldr | ldr w9,[x11, w9, UXTW #0x2]
+   25d2a28dc sub | sub w19,w28,w12
+   25d2a28e0 cmp | cmp w19,w9
+   25d2a28e4 b.cs | b.cs 0x25d2a2c58
+   25d2a28e8 cbz | cbz w8,0x25d2a2c58
+   25d2a28ec add | add w9,w19,#0x8
+   25d2a28f0 cmp | cmp w28,w9
+   25d2a28f4 b.cc | b.cc 0x25d2a2928
+   25d2a28f8 ldr | ldr w9,[sp, #0x110]
+   25d2a28fc sub | sub w9,w28,w9
+   25d2a2900 cmp | cmp w9,#0x1
+   25d2a2904 b.lt | b.lt 0x25d2a2928
+   25d2a2908 sub | sub w11,w28,#0x8
+   25d2a290c add | add x11,x20,x11
+   25d2a2910 sub | sub x12,x11,w19, UXTW 
+   25d2a2914 ldr | ldr x11,[x11]
+   25d2a2918 ldr | ldr x12,[x12]
+   25d2a291c eor | eor x11,x12,x11
+   25d2a2920 lsr | lsr x12,x11,#0x38
+   25d2a2924 cbz | cbz x12,0x25d2a2b10
+   25d2a2928 cmp | cmp w8,#0x27
+   25d2a292c b.le | b.le 0x25d2a2940

@@ -1,0 +1,686 @@
+(lldb) command source -s 0 'exp1_f2last.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/exp1_f2last.txt'.
+(lldb) target create probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/probe' (arm64).
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_encode_buffer, address = 0x00000001917989d8
+(lldb) run 5 f2_16016.bin lldb_exp.lz
+Process 59397 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/probe' (arm64)
+Process 59397 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (probe) stopped.
+(lldb) br set -a 0x19630f280
+Breakpoint 2: where = libcompression.dylib`msh_encode_buffer + 1856, address = 0x000000019630f280
+(lldb) br set -a 0x196310014
+Breakpoint 3: where = libcompression.dylib`msh_encode_buffer + 5332, address = 0x0000000196310014
+(lldb) br set -a 0x196310924
+Breakpoint 4: where = libcompression.dylib`msh_encode_buffer + 7652, address = 0x0000000196310924
+(lldb) br set -a 0x19631093c
+Breakpoint 5: where = libcompression.dylib`msh_encode_buffer + 7676, address = 0x000000019631093c
+(lldb) br set -a 0x196310a9c
+Breakpoint 6: where = libcompression.dylib`MshEncoderFlush, address = 0x0000000196310a9c
+(lldb) br command add 2
+(lldb) br command add 3
+(lldb) br command add 4
+(lldb) br command add 5
+(lldb) br command add 6
+(lldb) continue
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000000c36
+      x9 = 0x00000000000033c3
+     x10 = 0x0000000000003ff9
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000000cc8
+      x9 = 0x000000000000332d
+     x10 = 0x0000000000003ff5
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000000d29
+      x9 = 0x00000000000032c8
+     x10 = 0x0000000000003ff1
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000000de5
+      x9 = 0x0000000000003208
+     x10 = 0x0000000000003fed
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000000e2b
+      x9 = 0x00000000000031be
+     x10 = 0x0000000000003fe9
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001064
+      x9 = 0x0000000000002f7d
+     x10 = 0x0000000000003fe1
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000010fe
+      x9 = 0x0000000000002edf
+     x10 = 0x0000000000003fdd
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001170
+      x9 = 0x0000000000002e69
+     x10 = 0x0000000000003fd9
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000011ba
+      x9 = 0x0000000000002e1b
+     x10 = 0x0000000000003fd5
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001224
+      x9 = 0x0000000000002dad
+     x10 = 0x0000000000003fd1
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000123c
+      x9 = 0x0000000000002d91
+     x10 = 0x0000000000003fcd
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000127f
+      x9 = 0x0000000000002d4a
+     x10 = 0x0000000000003fc9
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001332
+      x9 = 0x0000000000002c97
+     x10 = 0x0000000000003fc9
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000013c9
+      x9 = 0x0000000000002bfc
+     x10 = 0x0000000000003fc5
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001454
+      x9 = 0x0000000000002b6d
+     x10 = 0x0000000000003fc1
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000014f5
+      x9 = 0x0000000000002ac8
+     x10 = 0x0000000000003fbd
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001904
+      x9 = 0x00000000000026b1
+     x10 = 0x0000000000003fb5
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001983
+      x9 = 0x000000000000262e
+     x10 = 0x0000000000003fb1
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000019e4
+      x9 = 0x00000000000025c9
+     x10 = 0x0000000000003fad
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000019ea
+      x9 = 0x00000000000025bf
+     x10 = 0x0000000000003fa9
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001a65
+      x9 = 0x0000000000002540
+     x10 = 0x0000000000003fa5
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001a69
+      x9 = 0x0000000000002539
+     x10 = 0x0000000000003fa2
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001aa8
+      x9 = 0x00000000000024f6
+     x10 = 0x0000000000003f9e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001ab0
+      x9 = 0x00000000000024ea
+     x10 = 0x0000000000003f9a
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001b01
+      x9 = 0x0000000000002499
+     x10 = 0x0000000000003f9a
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001b4c
+      x9 = 0x000000000000244a
+     x10 = 0x0000000000003f96
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001c34
+      x9 = 0x000000000000235e
+     x10 = 0x0000000000003f92
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001c73
+      x9 = 0x000000000000231b
+     x10 = 0x0000000000003f8e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001cd0
+      x9 = 0x00000000000022ba
+     x10 = 0x0000000000003f8a
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001d15
+      x9 = 0x0000000000002271
+     x10 = 0x0000000000003f86
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001d4c
+      x9 = 0x0000000000002236
+     x10 = 0x0000000000003f82
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001da1
+      x9 = 0x00000000000021dd
+     x10 = 0x0000000000003f7e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001e52
+      x9 = 0x0000000000002128
+     x10 = 0x0000000000003f7a
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001eb6
+      x9 = 0x00000000000020c0
+     x10 = 0x0000000000003f76
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001efc
+      x9 = 0x0000000000002076
+     x10 = 0x0000000000003f72
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001f50
+      x9 = 0x000000000000201e
+     x10 = 0x0000000000003f6e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000001fbb
+      x9 = 0x0000000000001faf
+     x10 = 0x0000000000003f6a
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002007
+      x9 = 0x0000000000001f5f
+     x10 = 0x0000000000003f66
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000203a
+      x9 = 0x0000000000001f28
+     x10 = 0x0000000000003f62
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000204a
+      x9 = 0x0000000000001f14
+     x10 = 0x0000000000003f5e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000207a
+      x9 = 0x0000000000001ee0
+     x10 = 0x0000000000003f5a
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000209a
+      x9 = 0x0000000000001ebc
+     x10 = 0x0000000000003f56
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000020f8
+      x9 = 0x0000000000001e5a
+     x10 = 0x0000000000003f52
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000210b
+      x9 = 0x0000000000001e43
+     x10 = 0x0000000000003f4e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000231d
+      x9 = 0x0000000000001c29
+     x10 = 0x0000000000003f46
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000026de
+      x9 = 0x0000000000001860
+     x10 = 0x0000000000003f3e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000026f3
+      x9 = 0x000000000000184b
+     x10 = 0x0000000000003f3e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000274d
+      x9 = 0x00000000000017f1
+     x10 = 0x0000000000003f3e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002785
+      x9 = 0x00000000000017b5
+     x10 = 0x0000000000003f3a
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000027f2
+      x9 = 0x0000000000001744
+     x10 = 0x0000000000003f36
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000286e
+      x9 = 0x00000000000016c4
+     x10 = 0x0000000000003f32
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000028a1
+      x9 = 0x000000000000168d
+     x10 = 0x0000000000003f2e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000028eb
+      x9 = 0x000000000000163f
+     x10 = 0x0000000000003f2a
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000029bb
+      x9 = 0x000000000000156b
+     x10 = 0x0000000000003f26
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002a75
+      x9 = 0x00000000000014ad
+     x10 = 0x0000000000003f22
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002a9c
+      x9 = 0x0000000000001482
+     x10 = 0x0000000000003f1e
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002aa0
+      x9 = 0x000000000000147b
+     x10 = 0x0000000000003f1b
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002af5
+      x9 = 0x0000000000001422
+     x10 = 0x0000000000003f17
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002b5b
+      x9 = 0x00000000000013b8
+     x10 = 0x0000000000003f13
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002bbe
+      x9 = 0x0000000000001351
+     x10 = 0x0000000000003f0f
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002c17
+      x9 = 0x00000000000012f4
+     x10 = 0x0000000000003f0b
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002c2b
+      x9 = 0x00000000000012dc
+     x10 = 0x0000000000003f07
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002c85
+      x9 = 0x000000000000127e
+     x10 = 0x0000000000003f03
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002cbc
+      x9 = 0x0000000000001243
+     x10 = 0x0000000000003eff
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002d08
+      x9 = 0x00000000000011f3
+     x10 = 0x0000000000003efb
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000002d39
+      x9 = 0x00000000000011be
+     x10 = 0x0000000000003ef7
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000301a
+      x9 = 0x0000000000000ed5
+     x10 = 0x0000000000003eef
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000314b
+      x9 = 0x0000000000000d9c
+     x10 = 0x0000000000003ee7
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003296
+      x9 = 0x0000000000000c49
+     x10 = 0x0000000000003edf
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003514
+      x9 = 0x00000000000009c3
+     x10 = 0x0000000000003ed7
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000367f
+      x9 = 0x0000000000000850
+     x10 = 0x0000000000003ecf
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000383e
+      x9 = 0x0000000000000689
+     x10 = 0x0000000000003ec7
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003896
+      x9 = 0x000000000000062d
+     x10 = 0x0000000000003ec3
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000389a
+      x9 = 0x000000000000062a
+     x10 = 0x0000000000003ec4
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000038ae
+      x9 = 0x0000000000000612
+     x10 = 0x0000000000003ec0
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000038e1
+      x9 = 0x00000000000005db
+     x10 = 0x0000000000003ebc
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000395a
+      x9 = 0x000000000000055e
+     x10 = 0x0000000000003eb8
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000396c
+      x9 = 0x0000000000000548
+     x10 = 0x0000000000003eb4
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003a5e
+      x9 = 0x0000000000000452
+     x10 = 0x0000000000003eb0
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003ad9
+      x9 = 0x00000000000003d3
+     x10 = 0x0000000000003eac
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003b30
+      x9 = 0x0000000000000378
+     x10 = 0x0000000000003ea8
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003bf4
+      x9 = 0x00000000000002b0
+     x10 = 0x0000000000003ea4
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003cbf
+      x9 = 0x00000000000001e1
+     x10 = 0x0000000000003ea0
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003cd2
+      x9 = 0x00000000000001ca
+     x10 = 0x0000000000003e9c
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003d1a
+      x9 = 0x000000000000017e
+     x10 = 0x0000000000003e98
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003d30
+      x9 = 0x0000000000000164
+     x10 = 0x0000000000003e94
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003d38
+      x9 = 0x0000000000000158
+     x10 = 0x0000000000003e90
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003dd5
+      x9 = 0x00000000000000b7
+     x10 = 0x0000000000003e8c
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x0000000000003e59
+      x9 = 0x000000000000002f
+     x10 = 0x0000000000003e88
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x28 x9 x3 x8 x10
+     x28 = 0x0000000000003e88
+      x9 = 0x0000000000003e91
+      x3 = 0x0000000000003e90
+      x8 = 0x0000000000003e59
+     x10 = 0x0000000000003e88
+(lldb)  continue
+Process 59397 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x0 x1
+      x0 = 0x000000016fdfe5c8
+      x1 = 0x0000000000003e90
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 15961
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 47
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 16008
+(lldb)  continue
+Process 59397 resuming
+Command #5 'continue' continued the target.
+n=16016 level=5 enc=12163 roundtrip=1
+b0 COMP ds=16016 bo=140 fo=12152 blen=12162 flags=0x0412 modes=2202 tc=90 lc=131 litc=15754 dc=84 sum=16395 tot=19056
+end pos=12162 trail=0
+dssum=16016 OK walkerr=0
+over b0 ci0 sum=16395 budget=16384 over=+11 FINAL
+Process 59397 resuming
+Process 59397 exited with status = 0 (0x00000000)
+(lldb) image list libcompression
+error: no modules found that match 'libcompression'

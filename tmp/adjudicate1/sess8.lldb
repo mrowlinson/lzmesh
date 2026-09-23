@@ -1,0 +1,7 @@
+target create ./decprobe
+br set -n compression_decode_buffer
+run 65536 alpha4
+watchpoint set expression -w write -s 1 -- (char *)$x0
+continue
+# first-output stop: dump scratch HEAD (x4 lost; find scratch: it's static scr[]; use addresses from breakpoint? re-derive: break again? just read x4 saved? use memory find via register dump)
+register read x0 x1 x2 x3 x4

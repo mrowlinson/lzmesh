@@ -1,0 +1,6 @@
+B1 per16 lane0 1->0 ACCEPT-SAME same=True | ctl0: REJECT
+B2 text8k lane0 1->0 ACCEPT-SAME same=True | ctl0: REJECT
+B3 randA2 lane3 1->0 ACCEPT-SAME same=True | ctl0: ACCEPT-DIFFER(fd=4086)
+B4 text8k lane4 0->1 ACCEPT-SAME same=True | ctl0: ACCEPT-DIFFER(fd=40)
+B5 e00randA64 blk1lane0 0->1 ACCEPT-SAME True
+B6 e00alpha4 blk0lane2 0->1 ACCEPT-SAME True

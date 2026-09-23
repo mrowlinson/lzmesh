@@ -1,0 +1,46 @@
+== period150 base=ok ds=150 bo=11 fo=86 ib=5 idx=102184d029 L0=16 lanes=[8, 8, 8, 8, 8, 7, 7]
+  L1[0]@27 base=0x91 pat=0110
+  L2[0]@35 base=0x49 pat=0110
+  L3[0]@43 base=0xd9 pat=0110
+  L4[0]@51 base=0x25 pat=0110
+  L5[0]@59 base=0xb5 pat=0110
+  L6[0]@67 base=0x6d pat=0110
+  L7[0]@74 base=0xfd pat=0110
+== period200 base=ok ds=200 bo=11 fo=104 ib=5 idx=5229a5942a L0=18 lanes=[10, 10, 10, 10, 10, 10, 10]
+  L1[0]@29 base=0x91 pat=0110
+  L2[0]@39 base=0x49 pat=0110
+  L3[0]@49 base=0xd9 pat=0110
+  L4[0]@59 base=0x25 pat=0110
+  L5[0]@69 base=0xb5 pat=0110
+  L6[0]@79 base=0x6d pat=0110
+  L7[0]@89 base=0xfd pat=0110
+== period12-120 base=ok ds=120 bo=11 fo=88 ib=5 idx=102184102a L0=16 lanes=[8, 8, 8, 8, 8, 8, 8]
+  L1[0]@27 base=0x4e pat=0010
+  L2[0]@35 base=0x2e pat=0010
+  L3[0]@43 base=0x6e pat=0010
+  L4[0]@51 base=0x9e pat=0010
+  L5[0]@59 base=0xda pat=0110
+  L6[0]@67 base=0xba pat=0110
+  L7[0]@75 base=0xfa pat=0110
+== period16-128 base=ok ds=128 bo=11 fo=96 ib=5 idx=31a594522a L0=17 lanes=[9, 9, 9, 9, 9, 9, 9]
+  L1[0]@28 base=0xc3 pat=0001
+  L2[0]@37 base=0xa3 pat=0001
+  L3[0]@46 base=0xe3 pat=0001
+  L4[0]@55 base=0x93 pat=0001
+  L5[0]@64 base=0xd3 pat=0001
+  L6[0]@73 base=0xb3 pat=0001
+  L7[0]@82 base=0xf3 pat=0001
+== period128 base=ok ds=128 bo=11 fo=80 ib=4 idx=7f77770720 L0=15 lanes=[7, 7, 7, 7, 7, 7, 7]
+  L1[0]@26 base=0x91 pat=0110
+  L2[0]@33 base=0x49 pat=0110
+  L3[0]@40 base=0xd9 pat=0110
+  L4[0]@47 base=0x25 pat=0110
+  L5[0]@54 base=0xb5 pat=0110
+  L6[0]@61 base=0x6d pat=0110
+  L7[0]@68 base=0xfd pat=0110
+runs100 L0=0900000000020000007e R8R1 L0=09000000020008000200
+wholesale L0[1..9] R8R1->runs100: refused ret=0
+  +L2even (1 active left): ok ret=100
+  +L1even+L2even (0 actives): refused
+  sanity runs100+L2even (1 odd): refused
+TOTAL oracle decodes: 149

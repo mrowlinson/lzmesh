@@ -1,0 +1,5 @@
+    iPhone Air (B95AD375-AA12-4167-B24D-41F3A9D20B09) (Shutdown) 
+    iPhone 17 (17DE65A2-7DB1-4CA9-92DC-101C5A51E372) (Shutdown) 
+    cleanroom-re (5AA8FDFD-343E-4478-B090-3C2FCC6DA0A1) (Booted) 
+    iPad Pro 13-inch (M5) (1252089C-31CD-4E2C-87C7-C88DB22C6776) (Shutdown) 
+    iPad Pro 11-inch (M5) (C566B9C2-15C3-4741-BBEC-0A38AEBD1534) (Shutdown) 

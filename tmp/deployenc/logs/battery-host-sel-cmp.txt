@@ -1,0 +1,4 @@
+== host E05 vs E01 vs E09 (within-host sanity) ==
+MATCH size 85
+DIFF same-size 85 firstdiff @5: 13 vs 11
+MATCH size 29

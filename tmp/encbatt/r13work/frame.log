@@ -1,0 +1,47 @@
+G3 n=220 DN=65
+table-replica exact lanes: 0/220
+table-argmin correct: 146/220
+  MISS r12 seed=117 n=1000 k=256 oracle=5 d4=90 d5=90 gap=13
+  MISS r12 seed=123 n=1000 k=256 oracle=4 d4=90 d5=89 gap=10
+  MISS r12 seed=125 n=1024 k=256 oracle=4 d4=85 d5=84 gap=7
+  MISS r12 seed=130 n=2048 k=256 oracle=4 d4=86 d5=86 gap=3
+  MISS r12 seed=133 n=1025 k=256 oracle=4 d4=86 d5=85 gap=5
+  MISS r12 seed=136 n=4096 k=256 oracle=4 d4=86 d5=84 gap=6
+  MISS r12 seed=138 n=1000 k=256 oracle=5 d4=91 d5=91 gap=13
+  MISS r12 seed=138 n=2048 k=256 oracle=4 d4=86 d5=85 gap=7
+  MISS r12 seed=140 n=1000 k=256 oracle=4 d4=89 d5=89 gap=11
+  MISS r12 seed=144 n=2048 k=256 oracle=4 d4=85 d5=84 gap=6
+data-argmin correct: 155/220
+  MISS r12 seed=123 n=1000 k=256 oracle=4 d4=588 d5=578 gap=10
+  MISS r12 seed=125 n=1024 k=256 oracle=4 d4=560 d5=553 gap=7
+  MISS r12 seed=130 n=2048 k=256 oracle=4 d4=556 d5=553 gap=3
+  MISS r12 seed=132 n=2048 k=256 oracle=4 d4=556 d5=553 gap=3
+  MISS r12 seed=133 n=1025 k=256 oracle=4 d4=550 d5=545 gap=5
+  MISS r12 seed=136 n=4096 k=256 oracle=4 d4=551 d5=545 gap=6
+  MISS r12 seed=137 n=1000 k=256 oracle=4 d4=596 d5=587 gap=9
+  MISS r12 seed=138 n=1024 k=256 oracle=4 d4=568 d5=563 gap=5
+  MISS r12 seed=138 n=2048 k=256 oracle=4 d4=550 d5=543 gap=7
+  MISS r12 seed=140 n=1000 k=256 oracle=4 d4=586 d5=575 gap=11
+total-argmin correct: 158/220
+  MISS r12 seed=123 n=1000 k=256 oracle=4 d4=164 d5=162 gap=10
+  MISS r12 seed=125 n=1024 k=256 oracle=4 d4=155 d5=154 gap=7
+  MISS r12 seed=130 n=2048 k=256 oracle=4 d4=156 d5=156 gap=3
+  MISS r12 seed=133 n=1025 k=256 oracle=4 d4=155 d5=154 gap=5
+  MISS r12 seed=136 n=4096 k=256 oracle=4 d4=155 d5=153 gap=6
+  MISS r12 seed=138 n=2048 k=256 oracle=4 d4=155 d5=153 gap=7
+  MISS r12 seed=140 n=1000 k=256 oracle=4 d4=163 d5=161 gap=11
+  MISS r12 seed=144 n=2048 k=256 oracle=4 d4=155 d5=153 gap=6
+  MISS r12 seed=146 n=1000 k=256 oracle=4 d4=156 d5=156 gap=3
+  MISS r12 seed=148 n=1000 k=256 oracle=4 d4=160 d5=158 gap=11
+totalbits-argmin correct: 162/220
+  MISS r12 seed=123 n=1000 k=256 oracle=4 d4=1308 d5=1290 gap=10
+  MISS r12 seed=125 n=1024 k=256 oracle=4 d4=1240 d5=1225 gap=7
+  MISS r12 seed=130 n=2048 k=256 oracle=4 d4=1244 d5=1241 gap=3
+  MISS r12 seed=133 n=1025 k=256 oracle=4 d4=1238 d5=1225 gap=5
+  MISS r12 seed=136 n=4096 k=256 oracle=4 d4=1239 d5=1217 gap=6
+  MISS r12 seed=138 n=2048 k=256 oracle=4 d4=1238 d5=1223 gap=7
+  MISS r12 seed=140 n=1000 k=256 oracle=4 d4=1298 d5=1287 gap=11
+  MISS r12 seed=144 n=2048 k=256 oracle=4 d4=1234 d5=1220 gap=6
+  MISS r12 seed=146 n=1000 k=256 oracle=4 d4=1248 d5=1245 gap=3
+  MISS r12 seed=148 n=1000 k=256 oracle=4 d4=1280 d5=1261 gap=11
+(c4-c5, tot4-tot5) dist: {(-2, -2): 1, (-2, -1): 2, (-1, -1): 4, (-1, 0): 6, (0, 0): 6, (0, 1): 21, (0, 2): 4, (1, 1): 10, (1, 2): 34, (1, 3): 19, (1, 4): 4, (2, 2): 3, (2, 3): 21, (2, 4): 24, (2, 5): 9, (3, 4): 6, (3, 5): 14, (3, 6): 12, (3, 7): 1, (4, 6): 6, (4, 7): 3, (4, 8): 1, (5, 7): 2, (5, 8): 2, (5, 9): 1, (6, 10): 1, (6, 11): 1, (7, 11): 1, (8, 12): 1}

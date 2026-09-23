@@ -1,0 +1,5 @@
+DYLD_ROOT_PATH=/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+stat /usr/lib/libcompression.dylib -> FAIL
+stat /usr/lib/libSystem.B.dylib -> FAIL
+stat /usr/lib/system/libsystem_c.dylib -> FAIL
+stat /System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64 -> FAIL

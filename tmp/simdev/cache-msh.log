@@ -1,0 +1,11 @@
+0x25d29ffa4: (private|__TEXT.__text)        _msh_decode_scratch_size
+0x25d29ffac: (private|__TEXT.__text)        _msh_decode_buffer
+0x25d2a0dc8: (__TEXT.__text)                _MshDecoderFetchStream
+0x25d2a0ea8: (private|__TEXT.__text)        _msh_encode_scratch_size
+0x25d2a0edc: (private|__TEXT.__text)        _msh_encode_buffer
+0x25d2a2dc0: (__TEXT.__text)                _MshEncoderFlush
+0x25d2a36e8: (__TEXT.__text)                _MshEncoderAppendStream
+0x25d30033c: (__TEXT.__const)               _ZL14MshCopyFirst16Phj.rep_distance
+0x25d30034c: (__TEXT.__const)               _ZL14MshCopyFirst16Phj.rep_distance4
+0x25d30035c: (__TEXT.__const)               _ZL14MshCopyFirst16Phj.rep_distance8
+0x25d3003a4: (__TEXT.__const)               _ZL14MshFilterMatchjj.maxDistance

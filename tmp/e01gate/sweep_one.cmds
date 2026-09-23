@@ -1,0 +1,9 @@
+settings set auto-confirm true
+target create ./gate_probe
+br set -n gate_ready
+run z 1 1 Z04
+command script import ./findbps.py
+script findbps.setup("Z04")
+continue
+script findbps.report()
+quit

@@ -1,0 +1,21 @@
+R=62813 M=100 nd=1 ds=62914 bo=62831 lc=6 ret=62914 accept=1 match=1
+R=62814 M=100 nd=1 ds=62915 bo=62832 lc=6 ret=62915 accept=1 match=1
+R=62815 M=100 nd=1 ds=62916 bo=62833 lc=6 ret=62916 accept=1 match=1
+R=62816 M=100 nd=1 ds=62917 bo=62834 lc=6 ret=0 accept=0 match=1
+R=62817 M=100 nd=1 ds=62918 bo=62835 lc=6 ret=0 accept=0 match=1
+R=62813 M=1000 nd=1 ds=63814 bo=62835 lc=10 ret=63814 accept=1 match=1
+R=62814 M=1000 nd=1 ds=63815 bo=62836 lc=10 ret=63815 accept=1 match=1
+R=62815 M=1000 nd=1 ds=63816 bo=62837 lc=10 ret=63816 accept=1 match=1
+R=62816 M=1000 nd=1 ds=63817 bo=62838 lc=10 ret=0 accept=0 match=1
+R=62817 M=1000 nd=1 ds=63818 bo=62839 lc=10 ret=0 accept=0 match=1
+R=62813 M=5000 nd=1 ds=67814 bo=62835 lc=10 ret=67814 accept=1 match=1
+R=62814 M=5000 nd=1 ds=67815 bo=62836 lc=10 ret=67815 accept=1 match=1
+R=62815 M=5000 nd=1 ds=67816 bo=62837 lc=10 ret=67816 accept=1 match=1
+R=62816 M=5000 nd=1 ds=67817 bo=62838 lc=10 ret=0 accept=0 match=1
+R=62817 M=5000 nd=1 ds=67818 bo=62839 lc=10 ret=0 accept=0 match=1
+--- nd=0 ---
+R=62877 M=100 nd=0 ds=62978 bo=62894 lc=6 ret=62978 accept=1 match=1
+R=62878 M=100 nd=0 ds=62979 bo=62895 lc=6 ret=62979 accept=1 match=1
+R=62879 M=100 nd=0 ds=62980 bo=62896 lc=6 ret=62980 accept=1 match=1
+R=62880 M=100 nd=0 ds=62981 bo=62897 lc=6 ret=0 accept=0 match=1
+R=62881 M=100 nd=0 ds=62982 bo=62898 lc=6 ret=0 accept=0 match=1

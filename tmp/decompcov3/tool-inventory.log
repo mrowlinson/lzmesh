@@ -1,0 +1,382 @@
+=== decompcov3 tool inventory 2026-09-17T02:24:38Z ===
+--- PATH ---
+/Users/mrowlinson/.local/bin:/opt/homebrew/opt/node@22/bin:/Users/mrowlinson/.local/bin:/Users/mrowlinson/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin://Applications/Topaz Photo AI.app/Contents/Resources/bin:/Library/Apple/usr/bin:/usr/local/MacGPG2/bin:/Users/mrowlinson/.local/bin:/opt/homebrew/opt/node@22/bin:/Users/mrowlinson/.cargo/bin
+--- command -v ---
+r2: /opt/homebrew/bin/r2
+radare2: /opt/homebrew/bin/radare2
+rizin: MISSING
+rz-asm: MISSING
+rz-bin: MISSING
+rz-ghidra: MISSING
+ghidra: MISSING
+ghidraRun: /opt/homebrew/bin/ghidraRun
+ida: MISSING
+ida64: MISSING
+idafree: MISSING
+binary-ninja: MISSING
+hopper: MISSING
+otool: /usr/bin/otool
+nm: /usr/bin/nm
+dyld_info: /usr/bin/dyld_info
+objdump: /usr/bin/objdump
+llvm-objdump: MISSING
+vtool: /usr/bin/vtool
+xxd: /usr/bin/xxd
+strings: /usr/bin/strings
+python3: /opt/homebrew/bin/python3
+lldb: /usr/bin/lldb
+ipswotool: MISSING
+ipsw: /opt/homebrew/bin/ipsw
+capstone: MISSING
+cstool: MISSING
+rabin2: /opt/homebrew/bin/rabin2
+rasm2: /opt/homebrew/bin/rasm2
+--- versions ---
+=== versions detail ===
+--- r2 -v ---
+radare2 6.2.2 +0 abi:142 @ darwin-arm_64
+birth: git.6.2.2 2026-09-06__16:30:03
+commit: 6.2.2
+options: gpl release -Os cs:5 cl:2 make
+--- radare2 -v ---
+radare2 6.2.2 +0 abi:142 @ darwin-arm_64
+birth: git.6.2.2 2026-09-06__16:30:03
+commit: 6.2.2
+options: gpl release -Os cs:5 cl:2 make
+--- rabin2 -v ---
+rabin2 6.2.2 +0 abi:142 @ darwin-arm_64
+birth: git.6.2.2 2026-09-06__16:30:03
+commit: 6.2.2
+options: gpl release -Os cs:5 cl:2 make
+--- rasm2 -v ---
+rasm2 6.2.2 +0 abi:142 @ darwin-arm_64
+birth: git.6.2.2 2026-09-06__16:30:03
+commit: 6.2.2
+options: gpl release -Os cs:5 cl:2 make
+--- r2 plugins (r2 -L / dec) ---
+rw_  ar       Open ar/lib files. ar://,lib://,arall://,liball://
+rw_  bfdbg    Attach to brainfuck debugger instance. bfdbg://
+rwd  bochs    Attach to a BOCHS debugger instance. bochs://
+rw_  cyclic   Cyclic memory, infinite file containing the given size in loop. cyclic://
+r_d  debug    Attach to native debugger instance. dbg://,pidof://,waitfor://
+rw_  default  Open local files. file://,nocache://,stdio://
+r__  dsc      Open dyld shared library caches. dsc://
+rw_  fd       Local process filedescriptor IO. fd://
+rwd  gdb      Attach to gdbserver instance. gdb://
+rw_  gprobe   Open gprobe connection. gprobe://
+rw_  gzip     Read/write gzipped files. gzip://
+rw_  http     Make http get requests. http://
+rw_  ihex     Open intel HEX file (R2_IHEX_IGNCSUM=1). ihex://
+r__  isotp    shared memory resources (not for this platform).
+rwd  mach     Attach to mach debugger instance. attach://,mach://,smach://
+rw_  malloc   Memory allocation plugin. malloc://,hex://,slurp://,stdin://,hexfile://
+rw_  mmap     Open files using mmap. mmap://
+rw_  null     Null plugin. null://
+rwd  qnx      Attach to QNX pdebug instance. qnx://
+rw_  r2k      Client side to comunicate with the r2k kernel module. r2k://
+rw_  r2pipe   r2pipe io plugin. r2pipe://
+rw_  r2web    r2web io client plugin. r2web://
+rw_  rap      Remote binary protocol plugin. rap://,raps://
+rw_  rbuf     Unsafe RBuffer IO plugin. rbuf://
+rw_  reg      read and write the register arena. reg://
+rw_  self     Read memory from self. self://
+rw_  serial   Connect to a serial port (serial:///dev/ttyS0:115200:1). serial://
+rw_  socket   Connect or listen via TCP on a growing io. socket://
+rw_  sparse   Sparse buffer allocation plugin. sparse://
+r__  srec     Open Motorola SREC file (R2_SREC_IGNCSUM=1). srec://
+rwd  sysgdb   spawn gdb/lldb and use the program instead of the protocol. sysgdb://
+rw_  tap      SIMH .tap file IO plugin. tap://
+rw_  tcp      Slurp/load remote files via TCP (tcp-slurp://:9999 or tcp-slurp://host:port). tcp-slurp://
+rw_  treebuf  Dynamic sparse like buffer without size restriction. treebuf://
+rw_  uf2      Open UF2 files. uf2://
+rwd  winedbg  Wine-dbg io and debug.io plugin. winedbg://
+rwd  winkd    Attach to a KD debugger via UDP or socket file. winkd://
+rw_  xalz     XAmarin LZ4 assemblies. xalz://
+rw_  xattr    access extended file attribute. xattr://
+rw_  zip      Open zip files. zip://,apk://,ipa://,jar://,zip0://,zipall://,apkall://,ipaall://,jarall://
+--- rz-ghidra check: r2 -H, ls plugins ---
+R2_VERSION=6.2.2
+R2_VERSION_ABI=142
+R2_VERSION_MAJOR=6
+R2_VERSION_MINOR=2
+R2_VERSION_PATCH=2
+R2_ABIVERSION=142
+R2_PREFIX=/opt/homebrew/Cellar/radare2/6.2.2
+R2_MAGICPATH=/opt/homebrew/Cellar/radare2/6.2.2/share/radare2/6.2.2/magic
+R2_INCDIR=/opt/homebrew/Cellar/radare2/6.2.2/include/libr
+R2_BINDIR=/opt/homebrew/Cellar/radare2/6.2.2/bin
+R2_MANDIR=/opt/homebrew/Cellar/radare2/6.2.2/share/man
+R2_DOCDIR=/opt/homebrew/Cellar/radare2/6.2.2/share/doc/radare2
+R2_RCFILE=/Users/mrowlinson/.radare2rc
+R2_LIBDIR=/opt/homebrew/Cellar/radare2/6.2.2/lib
+R2_LIBEXT=dylib
+R2_DATA_HOME=/Users/mrowlinson/.local/share
+R2_RDATAHOME=/Users/mrowlinson/.local/share
+R2_HISTORY=/Users/mrowlinson/.cache/radare2/history
+R2_CONFIG_HOME=/Users/mrowlinson/.config
+R2_CACHE_HOME=/Users/mrowlinson/.cache
+R2_LIBR_PLUGINS=/opt/homebrew/Cellar/radare2/6.2.2/lib/radare2/6.2.2
+R2_USER_PLUGINS=/Users/mrowlinson/.local/share/radare2/plugins
+R2_USER_DOCDIR=/Users/mrowlinson/.local/share/radare2/doc
+R2_USER_ZIGNS=/Users/mrowlinson/.local/share/radare2/zigns
+R2_ZIGNS_HOME=/Users/mrowlinson/.local/share/radare2/zigns
+R2_CFLAGS=-I/opt/homebrew/Cellar/radare2/6.2.2/include/libr
+R2_LDFLAGS=-L/opt/homebrew/Cellar/radare2/6.2.2/lib
+R2_LIBS=-lr_core -lr_config -lr_debug -lr_bin -lr_lang -lr_anal -lr_bp -lr_egg -lr_asm -lr_flag -lr_search -lr_syscall -lr_fs -lr_io -lr_socket -lr_cons -lr_magic -lr_muta -lr_arch -lr_esil -lr_reg -lr_util
+R2_ARGS=
+R2_COLOR=
+--- r2 decompiler plugins ---
+no grep hit in r2 -L
+--- r2 plugins dir ---
+total 104
+drwxr-xr-x  3 mrowlinson  admin     96 Sep  6 12:30 .
+drwxr-xr-x  4 mrowlinson  admin    128 Sep  6 12:30 ..
+-r--r--r--  1 mrowlinson  admin  50880 Sep 16 16:59 io_shm.dylib
+--- user plugins ---
+total 46304
+drwxr-xr-x    5 mrowlinson  staff       160 Sep 16 17:06 .
+drwxr-xr-x    5 mrowlinson  staff       160 Sep 16 17:03 ..
+-rwxr-xr-x    1 mrowlinson  staff  13438352 Sep 16 17:06 core_ghidra.dylib
+drwxrwxr-x  294 mrowlinson  staff      9408 May 10 11:01 r2ghidra_sleigh
+-rw-r--r--    1 mrowlinson  staff  10265748 Sep 16 17:03 r2ghidra_sleigh-6.1.4.zip
+--- brew list ghidra/rz-ghidra/rizin ---
+ghidra 12.0.4
+radare2 6.2.2
+ghidra
+radare2
+--- ghidra version ---
+12.0.4
+application.revision.ghidra-Ghidra_12.0.4_build=
+application.build.date=2026-Mar-04 1130 GMT
+application.build.date.short=20260304
+application.version=12.0.4
+application.layout.version=3
+--- r2ghidra pdg smoke (no binary) ---
+/bin/sh: timeout: command not found
+--- ipsw ---
+Version: 3.1.666, BuildCommit: fc3a83c65b23edba60c75e950e369e60a926cc5b
+--- otool/nm/llvm ---
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/otool: at least one file must be specified
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/otool [-arch arch_type] [-fahlLDtdorSTMRIHGvVcXmqQjCP] [-mcpu=arg] [--version] <object file> ...
+	-f print the fat headers
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/llvm-objdump
+Apple LLVM version 21.0.0
+  Optimized build.
+
+
+  Registered Targets:
+Apple LLVM version 21.0.0
+  Optimized build.
+
+llvm-nm, compatible with GNU nm
+Apple LLVM version 21.0.0
+  Optimized build.
+--- r2ghidra version probes ---
+total 25808
+drwxrwxr-x  294 mrowlinson  staff    9408 May 10 11:01 .
+drwxr-xr-x    5 mrowlinson  staff     160 Sep 16 17:06 ..
+-rw-rw-r--    1 mrowlinson  staff     893 May 10 11:01 6502.cspec
+-rw-rw-r--    1 mrowlinson  staff    1049 May 10 11:01 6502.ldefs
+-rw-rw-r--    1 mrowlinson  staff     604 May 10 11:01 6502.pspec
+-rw-rw-r--    1 mrowlinson  staff    5072 May 10 11:01 6502.sla
+-rw-rw-r--    1 mrowlinson  staff    7023 May 10 11:01 65c02.sla
+moveRangeToIV is registered by r2ghidra
+r2ghidra moveRangeToIV
+r2ghidra
+r2ghidra.varargs.formats
+r2ghidra.roprop
+r2ghidra.vars
+__r2ghidra_t_
+r2ghidra.compiler
+No languages available, make sure r2ghidra.sleighhome is set properly
+r2ghidra.sleighhome
+plugins/r2ghidra_sleigh
+/opt/homebrew/Cellar/radare2/6.2.2/lib/radare2/6.2.2/r2ghidra_sleigh
+/Users/mrowlinson/.local/share/radare2/plugins/r2ghidra_sleigh
+Cannot find the sleigh home at '%s'. Fix it with `r2pm -ci r2ghidra-sleigh`
+Missing r2ghidra_sleigh
+--- capstone python ---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import capstone; print(capstone.__version__ if hasattr(capstone,'__version__') else 'present'); print(capstone.cs_version(0))
+                                                                                                          ~~~~~~~~~~~~~~~~~~~^^^
+TypeError: cs_version() takes 0 positional arguments but 1 was given
+5.0.7
+Name: capstone
+Version: 5.0.9
+Summary: Capstone disassembly engine
+Home-page: https://www.capstone-engine.org
+Author: Nguyen Anh Quynh
+Author-email: aquynh@gmail.com
+--- /Applications RE tools ---
+no RE app match
+/Applications/JDownloader2.app
+
+/Applications/1Blocker (Old).app:
+Contents
+
+/Applications/1Password 7.app:
+Contents
+
+/Applications/ANEReader.app:
+Contents
+
+/Applications/Adguard.app:
+Contents
+
+/Applications/Aerial.app:
+Contents
+
+/Applications/Air Video Server HD.app:
+Contents
+
+/Applications/Aliwangwang.app:
+Contents
+
+/Applications/AltServer.app:
+Contents
+
+/Applications/Amphetamine Enhancer.app:
+Contents
+
+/Applications/Amphetamine.app:
+Contents
+
+/Applications/App Tamer.app:
+Contents
+
+/Applications/App UninstalIer.app:
+Contents
+
+/Applications/AppCleaner.app:
+Contents
+--- capstone fix ---
+py-capstone 5.0.7
+engine (5, 0, 1280)
+--- r2pm r2ghidra ---
+/opt/homebrew/bin/r2pm
+r2ghidra
+r2ghidra-sleigh
+--- full /Applications grep ---
+none matched
+--- count apps ---
+     184
+--- otool/llvm/lldb/dyld_info versions ---
+llvm-otool(1): Apple Inc. version cctools-1040
+otool(1): Apple Inc. version cctools-1040
+disassembler: LLVM version 21.0.0
+Apple LLVM version 21.0.0
+  Optimized build.
+
+
+  Registered Targets:
+    aarch64    - AArch64 (little endian)
+    aarch64_32 - AArch64 (little endian ILP32)
+    aarch64_be - AArch64 (big endian)
+lldb-2103.0.34.103
+Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+dyld_info: unknown option: --version
+usage: vtool [-arch <arch>] ... <show_command> <file>
+       vtool [-arch <arch>] ... <set_command> ... [-replace] [-output <output>] <file>
+       vtool [-arch <arch>] ... <remove_command> ... [-output <output>] <file>
+       vtool -help
+  show_command is exactly one of:
+--- r2pm detail ---
+r2ghidra
+r2ghidra-sleigh
+r2pm 6.2.2 +0 abi:142 @ darwin-arm_64
+birth: git.6.2.2 2026-09-06__16:30:03
+commit: 6.2.2
+--- r2ghidra sleigh zip ---
+-rw-r--r--  1 mrowlinson  staff  10265748 Sep 16 17:03 /Users/mrowlinson/.local/share/radare2/plugins/r2ghidra_sleigh-6.1.4.zip
+(zip name suggests r2ghidra-sleigh 6.1.4)
+--- ghidra headless ---
+analyzeHeadless
+analyzeHeadlessREADME.html
+analyzeHeadlessREADME.md
+--- home Applications ---
+AppleNewsExtractor.app
+ArticleKit Pro Save Tool.app
+Chrome Apps.localized
+Chromeless Apps
+Chromium Apps.localized
+Claude Code URL Handler.app
+Edge Apps.localized
+JDownloader2.app
+Teams (PWA).app
+WebCatalog Apps
+--- extra disasm tools ---
+cutter: MISSING
+ghidraRun: /opt/homebrew/bin/ghidraRun
+analyzeHeadless: MISSING
+llvm-mc: MISSING
+llvm-dis: MISSING
+otool-classic: MISSING
+jtool: MISSING
+dyld-shared-cache-extractor: MISSING
+dsc_extractor.bundle: MISSING
+--- python RE libs ---
+3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+unicorn ok
+--- unicorn version ---
+2.1.4
+arm64 ok
+Name: unicorn
+Version: 2.1.4
+Summary: Unicorn CPU emulator engine
+--- analyzeHeadless path+version ---
+-rwxr-xr-x  1 mrowlinson  admin  1685 Mar 31 04:15 /opt/homebrew/Cellar/ghidra/12.0.4/libexec/support/analyzeHeadless
+openjdk version "25.0.2" 2026-01-20 LTS
+OpenJDK Runtime Environment Temurin-25.0.2+10 (build 25.0.2+10-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.2+10 (build 25.0.2+10-LTS, mixed mode)
+Headless Analyzer Usage: analyzeHeadless
+           <project_location> <project_name>[/<folder_path>]
+             | ghidra://<server>[:<port>]/<repository_name>[/<folder_path>]
+           [[-import [<directory>|<file>]+] | [-process [<project_file>]]]
+           [-preScript <ScriptName>]
+--- xcrun llvm-mc ---
+xcrun: error: sh -c '/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -find llvm-mc 2> /dev/null' failed with exit code 17664: (null) (errno=Undefined error: 0)
+xcrun: error: unable to find utility "llvm-mc", not a developer tool or in PATH
+xcrun: error: sh -c '/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -find llvm-mc 2> /dev/null' failed with exit code 17664: (null) (errno=Undefined error: 0)
+xcrun: error: unable to find utility "llvm-mc", not a developer tool or in PATH
+--- r2 pdg availability (empty) ---
+[?1000;1002;1006;1015l[?1000;1002;1006;1015lUsage:[38;2;193;156;0m pdg  # Native Ghidra decompiler plugin[0m
+| [38;2;204;204;204mpd:g[38;2;193;156;0m[?]       [38;2;19;161;14m# Decompile current function with the Ghidra decompiler[0m
+| [38;2;204;204;204mpd:g*[38;2;193;156;0m         [38;2;19;161;14m# Decompiled code is returned to r2 as comment[0m
+| [38;2;204;204;204mpd:ga[38;2;193;156;0m         [38;2;19;161;14m# Side by side two column disasm and decompilation[0m
+| [38;2;204;204;204mpd:gd[38;2;193;156;0m         [38;2;19;161;14m# Dump the debug XML Dump[0m
+| [38;2;204;204;204mpd:gj[38;2;193;156;0m         [38;2;19;161;14m# Dump the current decompiled function as JSON[0m
+| [38;2;204;204;204mpd:go[38;2;193;156;0m         [38;2;19;161;14m# Decompile current function side by side with offsets[0m
+| [38;2;204;204;204mpd:gp[38;2;193;156;0m         [38;2;19;161;14m# Switch to RAsm and RAnal plugins driven by SLEIGH from Ghidra[0m
+| [38;2;204;204;204mpd:gs[38;2;193;156;0m         [38;2;19;161;14m# Display loaded Sleigh Languages (alias for pdgL)[0m
+| [38;2;204;204;204mpd:gsd[38;2;193;156;0m N      [38;2;19;161;14m# Disassemble N instructions with Sleigh and print pcode[0m
+--- r2ghidra version strings ---
+ deflate 1.3.1 Copyright 1995-2024 Jean-loup Gailly and Mark Adler 
+ inflate 1.3.1 Copyright 1995-2024 Mark Adler 
+/opt/homebrew/Cellar/radare2/6.2.2/lib/radare2/6.2.2/r2ghidra_sleigh
+1.3.1
+6.2.2
+--- r2ghidra sleigh langs ---
+AARCH64:BE:32:ilp32
+AARCH64:BE:64:v8A
+AARCH64:LE:32:ilp32
+AARCH64:LE:64:AppleSilicon
+AARCH64:LE:64:v8A
+ARM:BE:32:Cortex
+ARM:BE:32:v4
+ARM:BE:32:v4t
+ARM:BE:32:v5
+ARM:BE:32:v5t
+--- /opt + /usr/local RE check ---
+heywatchit
+homebrew
+local
+no RE match in /usr/local/bin
+--- xcode version ---
+Xcode 27.0
+Build version 27A266a
+ProductName:		macOS
+ProductVersion:		27.0
+BuildVersion:		26A428

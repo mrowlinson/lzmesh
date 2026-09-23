@@ -1,0 +1,19 @@
+== rep_distance ==
+  a64e fileoff 415164 (0x655bc) addr 0x655bc: 00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+  sim27 fileoff 398140 (0x6133c) addr 0x25d30033c: 00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+  VERDICT: SAME
+== rep_distance4 ==
+  a64e fileoff 415180 (0x655cc) addr 0x655cc: 00 05 06 06 08 05 06 07 08 09 0a 0b 0c 0d 0e 0f
+  sim27 fileoff 398156 (0x6134c) addr 0x25d30034c: 00 05 06 06 08 05 06 07 08 09 0a 0b 0c 0d 0e 0f
+  VERDICT: SAME
+== rep_distance8 ==
+  a64e fileoff 415196 (0x655dc) addr 0x655dc: 00 09 0a 09 0c 0a 0c 0e 10 09 0a 0b 0c 0d 0e 0f
+  sim27 fileoff 398172 (0x6135c) addr 0x25d30035c: 00 09 0a 09 0c 0a 0c 0e 10 09 0a 0b 0c 0d 0e 0f
+  VERDICT: SAME
+== maxDistance ==
+  a64e fileoff 415248 (0x65610) addr 0x65610: 00 00 00 00 00 00 00 00 00 00 00 00 00 10 00 00 00 00 01 00 00 00 10 00 00 00 00 80
+  sim27 fileoff 398244 (0x613a4) addr 0x25d3003a4: 00 00 00 00 00 00 00 00 00 00 00 00 00 10 00 00 00 00 01 00 00 00 10 00 00 00 00 80
+  VERDICT: SAME
+  a64e u32le: [0, 0, 0, 4096, 65536, 1048576, 2147483648]
+  sim27 u32le: [0, 0, 0, 4096, 65536, 1048576, 2147483648]
+  note: 28B is upper bound (next sym _kBrotliInsBase); trailing zeros may be padding

@@ -1,0 +1,26 @@
+LINUX-SAN-UNIT-EXIT: 2
+907
+1050:==1458==ERROR: LeakSanitizer: detected memory leaks
+1052:Direct leak of 28655 byte(s) in 1 object(s) allocated from:
+1060:Direct leak of 4096 byte(s) in 1 object(s) allocated from:
+1067:Direct leak of 4096 byte(s) in 1 object(s) allocated from:
+1074:Direct leak of 4096 byte(s) in 1 object(s) allocated from:
+1081:Direct leak of 4080 byte(s) in 1 object(s) allocated from:
+1089:Direct leak of 3000 byte(s) in 1 object(s) allocated from:
+1096:Direct leak of 2048 byte(s) in 1 object(s) allocated from:
+1103:Direct leak of 2048 byte(s) in 1 object(s) allocated from:
+1111:Direct leak of 1000 byte(s) in 1 object(s) allocated from:
+1118:Direct leak of 544 byte(s) in 1 object(s) allocated from:
+1126:Direct leak of 512 byte(s) in 1 object(s) allocated from:
+1134:Direct leak of 320 byte(s) in 1 object(s) allocated from:
+1142:Direct leak of 256 byte(s) in 1 object(s) allocated from:
+1150:Direct leak of 256 byte(s) in 1 object(s) allocated from:
+1157:Direct leak of 192 byte(s) in 1 object(s) allocated from:
+1165:Direct leak of 128 byte(s) in 1 object(s) allocated from:
+1173:Direct leak of 22 byte(s) in 1 object(s) allocated from:
+1180:Direct leak of 21 byte(s) in 1 object(s) allocated from:
+1187:Direct leak of 1 byte(s) in 1 object(s) allocated from:
+GREP-DONE
+---
+roundtrip: pass=127 fail=0 xfail=4
+ROUNDTRIP-NOLEAK-EXIT: 0

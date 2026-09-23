@@ -1,0 +1,141 @@
+{
+ "leg": "L4",
+ "cap_rule": "rawlen+1024",
+ "vectors": [
+  {
+   "vec": "r012",
+   "name": "FZ-rep D1/u20",
+   "clen": 35,
+   "rawlen": 45,
+   "hex": "012d00000018001800415858425907c740ff14000000000200000300030005000000ff",
+   "sha": "97cc8965485b4c7d",
+   "frame": {
+    "ds": 45,
+    "bo": 24,
+    "fo": 24,
+    "modes": 0,
+    "tokc": 3,
+    "lenc": 3,
+    "litc": 5,
+    "distc": 0,
+    "lenhex": "ff140000000002",
+    "lenok": false
+   },
+   "cap": 1069,
+   "legs": [
+    {
+     "rc": 10,
+     "outlen": 0,
+     "sha": "e3b0c44298fc1c14",
+     "exact": false,
+     "outhex": ""
+    },
+    {
+     "rc": 10,
+     "outlen": 0,
+     "sha": "e3b0c44298fc1c14",
+     "exact": false,
+     "outhex": ""
+    },
+    {
+     "rc": 10,
+     "outlen": 0,
+     "sha": "e3b0c44298fc1c14",
+     "exact": false,
+     "outhex": ""
+    }
+   ],
+   "verdict": "ACC0/3 EXACT0/3"
+  },
+  {
+   "vec": "r017",
+   "name": "FZ-rep FLIP/u4",
+   "clen": 35,
+   "rawlen": 31,
+   "hex": "011f00000018001800415858425907c740ff04000000000400000300030005000000ff",
+   "sha": "44d4c1b3c67187f4",
+   "frame": {
+    "ds": 31,
+    "bo": 24,
+    "fo": 24,
+    "modes": 0,
+    "tokc": 3,
+    "lenc": 3,
+    "litc": 5,
+    "distc": 0,
+    "lenhex": "ff040000000004",
+    "lenok": false
+   },
+   "cap": 1055,
+   "legs": [
+    {
+     "rc": 10,
+     "outlen": 0,
+     "sha": "e3b0c44298fc1c14",
+     "exact": false,
+     "outhex": ""
+    },
+    {
+     "rc": 10,
+     "outlen": 0,
+     "sha": "e3b0c44298fc1c14",
+     "exact": false,
+     "outhex": ""
+    },
+    {
+     "rc": 10,
+     "outlen": 0,
+     "sha": "e3b0c44298fc1c14",
+     "exact": false,
+     "outhex": ""
+    }
+   ],
+   "verdict": "ACC0/3 EXACT0/3"
+  },
+  {
+   "vec": "r063",
+   "name": "FZ-twinOL u20",
+   "clen": 35,
+   "rawlen": 45,
+   "hex": "012d00000018001800415858425907c740ff14000000000200000300030005000000ff",
+   "sha": "97cc8965485b4c7d",
+   "frame": {
+    "ds": 45,
+    "bo": 24,
+    "fo": 24,
+    "modes": 0,
+    "tokc": 3,
+    "lenc": 3,
+    "litc": 5,
+    "distc": 0,
+    "lenhex": "ff140000000002",
+    "lenok": false
+   },
+   "cap": 1069,
+   "legs": [
+    {
+     "rc": 10,
+     "outlen": 0,
+     "sha": "e3b0c44298fc1c14",
+     "exact": false,
+     "outhex": ""
+    },
+    {
+     "rc": 10,
+     "outlen": 0,
+     "sha": "e3b0c44298fc1c14",
+     "exact": false,
+     "outhex": ""
+    },
+    {
+     "rc": 10,
+     "outlen": 0,
+     "sha": "e3b0c44298fc1c14",
+     "exact": false,
+     "outhex": ""
+    }
+   ],
+   "verdict": "ACC0/3 EXACT0/3"
+  }
+ ]
+}

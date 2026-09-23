@@ -1,0 +1,4 @@
+sel=0xE00 enc_scratch=323468 dec_scratch=65536
+sel=0xE01 enc_scratch=1372044 dec_scratch=65536
+sel=0xE05 enc_scratch=1388428 dec_scratch=65536
+sel=0xE09 enc_scratch=8728460 dec_scratch=65536

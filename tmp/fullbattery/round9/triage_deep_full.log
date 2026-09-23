@@ -1,0 +1,62 @@
+enc_rows: 16782 uniq: 16782
+oracle first-tag on FAIL cells: {'00': 108, '01': 16674}
+  kind ('0xe00', 'edge') 780
+  kind ('0xe00', 'mixed') 736
+  kind ('0xe00', 'random') 797
+  kind ('0xe00', 'runs') 679
+  kind ('0xe00', 'text') 770
+  kind ('0xe00', 'zeros') 753
+  kind ('0xe01', 'edge') 1154
+  kind ('0xe01', 'mixed') 701
+  kind ('0xe01', 'random') 744
+  kind ('0xe01', 'runs') 182
+  kind ('0xe01', 'text') 772
+  kind ('0xe01', 'zeros') 838
+  kind ('0xe05', 'edge') 1161
+  kind ('0xe05', 'mixed') 704
+  kind ('0xe05', 'random') 669
+  kind ('0xe05', 'runs') 180
+  kind ('0xe05', 'text') 769
+  kind ('0xe05', 'zeros') 447
+  kind ('0xe09', 'edge') 1161
+  kind ('0xe09', 'mixed') 704
+  kind ('0xe09', 'random') 684
+  kind ('0xe09', 'runs') 180
+  kind ('0xe09', 'text') 770
+  kind ('0xe09', 'zeros') 447
+p<o count: 723
+  p<o s00-n000025-zeros-v1 e01 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s12-n000025-zeros-v1 e01 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s12-n000025-zeros-v1 e05 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s12-n000025-zeros-v1 e09 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s13-n000025-zeros e01 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s13-n000025-zeros e05 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s13-n000025-zeros e09 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s19-n000025-zeros e01 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s19-n000025-zeros e05 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s19-n000025-zeros e09 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s42-n000025-zeros-v1 e01 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s43-n000025-zeros e01 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s43-n000025-zeros e05 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s43-n000025-zeros e09 n=25 o=31[00] p=26[01] firstdiff@0
+  p<o s48-n000025-zeros-v1 e01 n=25 o=31[00] p=26[01] firstdiff@0
+p<o (oracle-tag,port-tag): {('00', '01'): 56, ('01', '01'): 4}
+p==o count: 27
+  p==o s53-n000026-zeros-v1 e01 n=26 o=25[01] p=25[01] firstdiff@14
+  p==o s53-n000026-zeros-v1 e05 n=26 o=25[01] p=25[01] firstdiff@14
+  p==o s53-n000026-zeros-v1 e09 n=26 o=25[01] p=25[01] firstdiff@14
+  p==o s04-n000027-zeros-v1 e01 n=27 o=25[01] p=25[01] firstdiff@14
+  p==o s04-n000027-zeros-v1 e05 n=27 o=25[01] p=25[01] firstdiff@14
+  p==o s04-n000027-zeros-v1 e09 n=27 o=25[01] p=25[01] firstdiff@14
+  p==o s35-n000027-zeros e01 n=27 o=25[01] p=25[01] firstdiff@14
+  p==o s35-n000027-zeros e05 n=27 o=25[01] p=25[01] firstdiff@14
+  p==o s35-n000027-zeros e09 n=27 o=25[01] p=25[01] firstdiff@14
+  p==o s31-n000031-runs-v1 e01 n=31 o=25[01] p=25[01] firstdiff@14
+  p==o s31-n000031-runs-v1 e05 n=31 o=25[01] p=25[01] firstdiff@14
+  p==o s31-n000031-runs-v1 e09 n=31 o=25[01] p=25[01] firstdiff@14
+  p==o s36-n000032-zeros e01 n=32 o=25[01] p=25[01] firstdiff@14
+  p==o s36-n000032-zeros e05 n=32 o=25[01] p=25[01] firstdiff@14
+  p==o s36-n000032-zeros e09 n=32 o=25[01] p=25[01] firstdiff@14
+RAW-shaped fails: 16020
+port tag on RAW-shape sample(40): {('ok', '00'): 40}
+port RAW-shape == stored-form bytes: 40 /40

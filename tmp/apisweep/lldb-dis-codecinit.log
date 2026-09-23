@@ -1,0 +1,85 @@
+(lldb) target create ./h1_linkcheck
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apisweep/h1_linkcheck' (arm64).
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: no locations (pending).
+WARNING:  Unable to resolve breakpoint to any actual locations.
+(lldb) run
+sysname=Darwin release=27.0.0 machine=arm64
+1 location added to breakpoint 1
+dlopen rc=0x3642cd048 err=-
+dlsym compression_encode_buffer = 0x1963549d8
+dlsym compression_decode_buffer = 0x1963095a4
+dlsym compression_encode_scratch_buffer_size = 0x1963547b4
+dlsym compression_decode_scratch_buffer_size = 0x1963093d0
+enc_scratch(0xE05)=1388428 dec_scratch(0xE05)=65536
+Process 28084 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apisweep/h1_linkcheck' (arm64)
+Process 28084 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (h1_linkcheck) stopped.
+(lldb) dis -n lzfse_stream_init
+libcompression.dylib`lzfse_stream_init:
+    0x1963071c8 <+0>:  cmp    w1, #0x1
+    0x1963071cc <+4>:  b.eq   0x1963071e0               ; <+24>
+    0x1963071d0 <+8>:  cbnz   w1, 0x1963071ec           ; <+36>
+    0x1963071d4 <+12>: mov    x1, x2
+    0x1963071d8 <+16>: mov    x2, x3
+    0x1963071dc <+20>: b      0x19635404c               ; lzfseStreamEncodeInit
+    0x1963071e0 <+24>: mov    x1, x2
+    0x1963071e4 <+28>: mov    x2, x3
+    0x1963071e8 <+32>: b      0x1963071f4               ; lzfseStreamDecodeInit
+    0x1963071ec <+36>: mov    w0, #-0x1                 ; =-1 
+    0x1963071f0 <+40>: ret    
+(lldb) dis -n lz4_stream_init
+libcompression.dylib`lz4_stream_init:
+    0x196342c50 <+0>:   pacibsp 
+    0x196342c54 <+4>:   stp    x20, x19, [sp, #-0x20]!
+    0x196342c58 <+8>:   stp    x29, x30, [sp, #0x10]
+    0x196342c5c <+12>:  add    x29, sp, #0x10
+    0x196342c60 <+16>:  mov    x19, x0
+    0x196342c64 <+20>:  cbnz   w2, 0x196342c74           ; <+36>
+    0x196342c68 <+24>:  str    xzr, [x19, #0x20]
+    0x196342c6c <+28>:  movi.2d v0, #0000000000000000
+    0x196342c70 <+32>:  stp    q0, q0, [x19]
+    0x196342c74 <+36>:  cmp    w1, #0x1
+    0x196342c78 <+40>:  b.eq   0x196342cc4               ; <+116>
+    0x196342c7c <+44>:  cbnz   w1, 0x196342cf8           ; <+168>
+    0x196342c80 <+48>:  ldr    x0, [x19, #0x20]
+    0x196342c84 <+52>:  mov    w2, #0x100                ; =256 
+    0x196342c88 <+56>:  mov    w3, #0x813c               ; =33084 
+    0x196342c8c <+60>:  movk   w3, #0x4, lsl #16
+    0x196342c90 <+64>:  mov    w4, #0x0                  ; =0 
+    0x196342c94 <+68>:  bl     0x1963038f0               ; realloc_stream_state
+    0x196342c98 <+72>:  str    x0, [x19, #0x20]
+    0x196342c9c <+76>:  cbz    x0, 0x196342cf8           ; <+168>
+    0x196342ca0 <+80>:  str    wzr, [x0, #0x10]
+    0x196342ca4 <+84>:  adrp   x1, 38
+    0x196342ca8 <+88>:  add    x1, x1, #0xdc0            ; kBrotliCopyExtra + 96
+    0x196342cac <+92>:  add    x8, x0, #0x40, lsl #12    ; =0x40000 
+    0x196342cb0 <+96>:  add    x0, x8, #0x13c
+    0x196342cb4 <+100>: mov    w2, #0x8000               ; =32768 
+    0x196342cb8 <+104>: bl     0x19cca81b0
+    0x196342cbc <+108>: mov    w0, #0x0                  ; =0 
+    0x196342cc0 <+112>: b      0x196342cfc               ; <+172>
+    0x196342cc4 <+116>: ldr    x0, [x19, #0x20]
+    0x196342cc8 <+120>: mov    w2, #0x100                ; =256 
+    0x196342ccc <+124>: mov    w3, #0x813c               ; =33084 
+    0x196342cd0 <+128>: movk   w3, #0x4, lsl #16
+    0x196342cd4 <+132>: mov    w4, #0x0                  ; =0 
+    0x196342cd8 <+136>: bl     0x1963038f0               ; realloc_stream_state
+    0x196342cdc <+140>: str    x0, [x19, #0x20]
+    0x196342ce0 <+144>: cbz    x0, 0x196342cf8           ; <+168>
+    0x196342ce4 <+148>: mov    x8, x0
+    0x196342ce8 <+152>: mov    w0, #0x0                  ; =0 
+    0x196342cec <+156>: mov    w9, #0x5                  ; =5 
+    0x196342cf0 <+160>: str    w9, [x8, #0x10]
+    0x196342cf4 <+164>: b      0x196342cfc               ; <+172>
+    0x196342cf8 <+168>: mov    w0, #-0x1                 ; =-1 
+    0x196342cfc <+172>: ldp    x29, x30, [sp, #0x10]
+    0x196342d00 <+176>: ldp    x20, x19, [sp], #0x20
+    0x196342d04 <+180>: retab  

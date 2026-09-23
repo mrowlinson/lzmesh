@@ -1,0 +1,138 @@
+== REFCLASS ==
+CONST27 23
+MSHSPAN 472
+STACK 539
+TEXT27-other 19
+UNCLASS 4
+== DATAREFS (non-stack, non-internal-span) ==
+25d2a37a0 TEXT27-other UNCONDITIONAL_CALL n=1 label=_HuffmanBufferEncodeIO/IMPORTED
+    from _MshEncoderAppendStream 25d2a3718
+25d2a4d74 TEXT27-other UNCONDITIONAL_CALL n=1 label=_HuffmanBufferDecodeIO/IMPORTED
+    from _MshDecoderFetchStream 25d2a0e98
+25d300318 CONST27 READ n=1 label=DAT_25d300318/DEFAULT
+    from _msh_decode_buffer 25d2a0010
+25d300328 CONST27 READ n=1 label=DAT_25d300328/DEFAULT
+    from _msh_decode_buffer 25d2a0010
+25d30033c CONST27 DATA n=2 label=MshCopyFirst16/ANALYSIS
+    from _msh_decode_buffer 25d2a0a20
+    from _msh_decode_buffer 25d2a0b8c
+25d30034c CONST27 DATA n=2 label=MshCopyFirst16/ANALYSIS
+    from _msh_decode_buffer 25d2a0a40
+    from _msh_decode_buffer 25d2a0bac
+25d30035c CONST27 DATA n=2 label=MshCopyFirst16/ANALYSIS
+    from _msh_decode_buffer 25d2a0a14
+    from _msh_decode_buffer 25d2a0b80
+25d300370 CONST27 READ n=1 label=DAT_25d300370/DEFAULT
+    from _MshEncoderFlush 25d2a3040
+25d300380 CONST27 READ n=1 label=DAT_25d300380/DEFAULT
+    from _msh_encode_buffer 25d2a0fe8
+25d300390 CONST27 READ n=1 label=DAT_25d300390/DEFAULT
+    from _msh_encode_buffer 25d2a0fe8
+25d3003a4 CONST27 DATA n=6 label=_ZL14MshFilterMatchjj.maxDistance/IMPORTED
+    from _msh_encode_buffer 25d2a18b8
+    from _msh_encode_buffer 25d2a1b58
+    from _msh_encode_buffer 25d2a2638
+    from _msh_encode_buffer 25d2a28d8
+    from _msh_encode_buffer 25d2a2afc
+    from _msh_encode_buffer 25d2a2bdc
+25d3003bc CONST27 READ n=6 label=DAT_25d3003bc/DEFAULT
+    from _msh_encode_buffer 25d2a18b8
+    from _msh_encode_buffer 25d2a1b58
+    from _msh_encode_buffer 25d2a2638
+    from _msh_encode_buffer 25d2a28d8
+    from _msh_encode_buffer 25d2a2afc
+    from _msh_encode_buffer 25d2a2bdc
+25d377d70 TEXT27-other UNCONDITIONAL_CALL n=2 label=___stack_chk_fail/IMPORTED
+    from _MshEncoderFlush 25d2a36e4
+    from _msh_decode_buffer 25d2a0dc4
+25d377d7c TEXT27-other UNCONDITIONAL_CALL n=2 label=_bzero/IMPORTED
+    from _msh_encode_buffer 25d2a1088
+    from _msh_encode_buffer 25d2a10a8
+25d377e54 TEXT27-other UNCONDITIONAL_CALL n=11 label=_memcpy/IMPORTED
+    from _MshDecoderFetchStream 25d2a0e18
+    from _MshEncoderAppendStream 25d2a3780
+    from _MshEncoderFlush 25d2a35ac
+    from _MshEncoderFlush 25d2a3650
+    from _MshEncoderFlush 25d2a36dc
+    from _msh_decode_buffer 25d2a0214
+    from _msh_decode_buffer 25d2a0b10
+    from _msh_encode_buffer 25d2a11e8
+    from _msh_encode_buffer 25d2a2004
+    from _msh_encode_buffer 25d2a2350
+    from _msh_encode_buffer 25d2a2d5c
+25d377e60 TEXT27-other UNCONDITIONAL_CALL n=1 label=_memmove/IMPORTED
+    from _MshEncoderFlush 25d2a34d8
+25d377e6c TEXT27-other UNCONDITIONAL_CALL n=1 label=_memset/IMPORTED
+    from _MshDecoderFetchStream 25d2a0e5c
+2618d7af8 UNCLASS READ n=4 label=DAT_2618d7af8/DEFAULT
+    from _MshEncoderFlush 25d2a2dec
+    from _MshEncoderFlush 25d2a2f80
+    from _msh_decode_buffer 25d29ffd0
+    from _msh_decode_buffer 25d2a0d70
+== INSN mnemonic census (top 40) ==
+add 519
+ldr 476
+mov 365
+cmp 313
+str 234
+sub 202
+b 112
+lsr 102
+b.ne 84
+ldrb 80
+lsl 79
+stur 69
+b.hi 58
+csel 56
+stp 53
+clz 51
+b.eq 50
+ldp 45
+b.cs 43
+and 42
+eor 40
+b.cc 36
+cbz 33
+strb 33
+subs 30
+bic 30
+bl 29
+orr 28
+ldur 25
+ldrh 25
+movk 25
+rbit 22
+mul 22
+adrp 19
+bfxil 17
+tst 15
+b.ls 14
+ccmp 12
+ret 9
+b.lt 8
+== MOVZ/MOVK (64-bit const builds) ==
+_msh_encode_scratch_size 25d2a0eb8 8900a072 movk w9, #0x4, LSL #16
+_msh_encode_buffer 25d2a0f68 4800a072 movk w8, #0x2, LSL #16
+_msh_encode_buffer 25d2a10cc a783a9f2 movk x7, #0x4c1d, LSL #16
+_msh_encode_buffer 25d2a10d0 67f9d2f2 movk x7, #0x97cb, LSL #32
+_msh_encode_buffer 25d2a10d4 a72bf3f2 movk x7, #0x995d, LSL #48
+_msh_encode_buffer 25d2a10dc be83c9f2 movk x30, #0x4c1d, LSL #32
+_msh_encode_buffer 25d2a10e0 7ef9f2f2 movk x30, #0x97cb, LSL #48
+_msh_encode_buffer 25d2a11f4 a783a9f2 movk x7, #0x4c1d, LSL #16
+_msh_encode_buffer 25d2a11f8 67f9d2f2 movk x7, #0x97cb, LSL #32
+_msh_encode_buffer 25d2a11fc a72bf3f2 movk x7, #0x995d, LSL #48
+_msh_encode_buffer 25d2a1280 9069d9f2 movk x16, #0xcb4c, LSL #32
+_msh_encode_buffer 25d2a1284 f0b2ebf2 movk x16, #0x5d97, LSL #48
+_msh_encode_buffer 25d2a17c0 21efa672 movk w1, #0x3779, LSL #16
+_msh_encode_buffer 25d2a200c be83c9f2 movk x30, #0x4c1d, LSL #32
+_msh_encode_buffer 25d2a2010 7ef9f2f2 movk x30, #0x97cb, LSL #48
+_msh_encode_buffer 25d2a2018 a783a9f2 movk x7, #0x4c1d, LSL #16
+_msh_encode_buffer 25d2a201c 67f9d2f2 movk x7, #0x97cb, LSL #32
+_msh_encode_buffer 25d2a2020 a72bf3f2 movk x7, #0x995d, LSL #48
+_msh_encode_buffer 25d2a2358 be83c9f2 movk x30, #0x4c1d, LSL #32
+_msh_encode_buffer 25d2a235c 7ef9f2f2 movk x30, #0x97cb, LSL #48
+_msh_encode_buffer 25d2a2364 a783a9f2 movk x7, #0x4c1d, LSL #16
+_msh_encode_buffer 25d2a2368 67f9d2f2 movk x7, #0x97cb, LSL #32
+_msh_encode_buffer 25d2a236c a72bf3f2 movk x7, #0x995d, LSL #48
+_msh_encode_buffer 25d2a2540 33efa672 movk w19, #0x3779, LSL #16
+_msh_encode_buffer 25d2a2a00 35efa672 movk w21, #0x3779, LSL #16

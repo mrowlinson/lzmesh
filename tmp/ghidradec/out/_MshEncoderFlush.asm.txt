@@ -1,0 +1,586 @@
+25d2a2dc0 sub | sub sp,sp,#0x170
+25d2a2dc4 stp | stp x28,x27,[sp, #0x110]
+25d2a2dc8 stp | stp x26,x25,[sp, #0x120]
+25d2a2dcc stp | stp x24,x23,[sp, #0x130]
+25d2a2dd0 stp | stp x22,x21,[sp, #0x140]
+25d2a2dd4 stp | stp x20,x19,[sp, #0x150]
+25d2a2dd8 stp | stp x29,x30,[sp, #0x160]
+25d2a2ddc add | add x29,sp,#0x160
+25d2a2de0 mov | mov x20,x1
+25d2a2de4 mov | mov x19,x0
+25d2a2de8 adrp | adrp x8,0x2618d7000
+25d2a2dec ldr | ldr x8,[x8, #0xaf8]
+25d2a2df0 ldr | ldr x8,[x8]
+25d2a2df4 stur | stur x8,[x29, #-0x60]
+25d2a2df8 ldr | ldr w8,[x0, #0xd8]
+25d2a2dfc cmp | cmp w1,w8
+25d2a2e00 b.ls | b.ls 0x25d2a2eb0
+25d2a2e04 str | str wzr,[x19, #0xa0]
+25d2a2e08 ldr | ldr w9,[x19, #0x90]
+25d2a2e0c ldr | ldr q0,[x19, #0x80]
+25d2a2e10 stur | stur q0,[x19, #0x84]
+25d2a2e14 str | str w9,[x19, #0x90]
+25d2a2e18 subs | subs w21,w20,w8
+25d2a2e1c b.eq | b.eq 0x25d2a2e5c
+25d2a2e20 cmp | cmp w21,#0x1
+25d2a2e24 b.ne | b.ne 0x25d2a2fb0
+25d2a2e28 ldr | ldr x9,[x19]
+25d2a2e2c add | add w10,w8,#0x1
+25d2a2e30 str | str w10,[x19, #0xd8]
+25d2a2e34 ldrb | ldrb w8,[x9, x8, LSL ]
+25d2a2e38 ldr | ldr x9,[x19, #0x38]
+25d2a2e3c ldr | ldr w10,[x19, #0x40]
+25d2a2e40 add | add w11,w10,#0x1
+25d2a2e44 str | str w11,[x19, #0x40]
+25d2a2e48 strb | strb w8,[x9, x10, LSL ]
+25d2a2e4c ldr | ldr w8,[x19, #0xcc]
+25d2a2e50 sub | sub w8,w8,#0x1
+25d2a2e54 str | str w8,[x19, #0xcc]
+25d2a2e58 ldr | ldr w8,[x19, #0xd8]
+25d2a2e5c add | add w8,w8,#0x2
+25d2a2e60 str | str w8,[x19, #0xd8]
+25d2a2e64 lsl | lsl w8,w21,#0x6
+25d2a2e68 ldr | ldr x9,[x19, #0x58]
+25d2a2e6c ldr | ldr w10,[x19, #0x60]
+25d2a2e70 add | add w11,w10,#0x1
+25d2a2e74 str | str w11,[x19, #0x60]
+25d2a2e78 strb | strb w8,[x9, x10, LSL ]
+25d2a2e7c ldr | ldr w8,[x19, #0xcc]
+25d2a2e80 sub | sub w10,w8,#0x1
+25d2a2e84 str | str w10,[x19, #0xcc]
+25d2a2e88 ldr | ldr w8,[x19, #0x60]
+25d2a2e8c ldr | ldr w9,[x19, #0x50]
+25d2a2e90 cmp | cmp w8,w9
+25d2a2e94 csel | csel w11,w8,w9,hi
+25d2a2e98 ldr | ldr w12,[x19, #0xd8]
+25d2a2e9c cmp | cmp w11,#0x4, LSL #12
+25d2a2ea0 csel | csel w10,w10,wzr,cc
+25d2a2ea4 add | add w10,w12,w10
+25d2a2ea8 str | str w10,[x19, #0xd4]
+25d2a2eac b | b 0x25d2a2eb8
+25d2a2eb0 ldr | ldr w9,[x19, #0x50]
+25d2a2eb4 ldr | ldr w8,[x19, #0x60]
+25d2a2eb8 ldr | ldr w3,[x19, #0x40]
+25d2a2ebc add | add w9,w9,w3
+25d2a2ec0 add | add w8,w9,w8
+25d2a2ec4 ldr | ldr w9,[x19, #0x70]
+25d2a2ec8 add | add w9,w9,w9, LSL #0x2
+25d2a2ecc add | add w8,w8,w9
+25d2a2ed0 lsr | lsr w8,w8,#0x4
+25d2a2ed4 cmp | cmp w8,#0xf40
+25d2a2ed8 b.hi | b.hi 0x25d2a2f74
+25d2a2edc ldr | ldr x8,[x19, #0x10]
+25d2a2ee0 ldp | ldp w22,w10,[x19, #0x18]
+25d2a2ee4 add | add w9,w22,#0x9
+25d2a2ee8 str | str w9,[x19, #0x18]
+25d2a2eec cmp | cmp w9,w10
+25d2a2ef0 ccmp | ccmp x8,#0x0,#0x4,ls
+25d2a2ef4 b.eq | b.eq 0x25d2a2f74
+25d2a2ef8 add | add x4,x8,x22
+25d2a2efc mov | mov w9,#0x1
+25d2a2f00 strb | strb w9,[x4]
+25d2a2f04 ldr | ldr w9,[x19, #0xd0]
+25d2a2f08 sub | sub w9,w20,w9
+25d2a2f0c stur | stur w9,[x4, #0x1]
+25d2a2f10 movi | movi v0.2D,#0x0
+25d2a2f14 stp | stp q0,q0,[sp, #0xc0]
+25d2a2f18 stp | stp q0,q0,[sp, #0xa0]
+25d2a2f1c stp | stp q0,q0,[sp, #0x80]
+25d2a2f20 stp | stp q0,q0,[sp, #0x60]
+25d2a2f24 stp | stp q0,q0,[sp, #0x40]
+25d2a2f28 ldr | ldr w11,[x19, #0x30]
+25d2a2f2c stp | stp q0,q0,[sp, #0x20]
+25d2a2f30 cmp | cmp w11,#0x100
+25d2a2f34 b.cs | b.cs 0x25d2a3020
+25d2a2f38 ldur | ldur q0,[x19, #0xa4]
+25d2a2f3c ldur | ldur q1,[x19, #0xb4]
+25d2a2f40 stp | stp q0,q1,[x19, #0x80]
+25d2a2f44 ldr | ldr w9,[x19, #0xc4]
+25d2a2f48 str | str w9,[x19, #0xa0]
+25d2a2f4c add | add w9,w22,#0x5
+25d2a2f50 strb | strb wzr,[x4]
+25d2a2f54 ldr | ldr x11,[x19]
+25d2a2f58 ldr | ldr w12,[x19, #0xd0]
+25d2a2f5c ldur | ldur w2,[x4, #0x1]
+25d2a2f60 add | add w13,w2,w9
+25d2a2f64 cmp | cmp w13,w10
+25d2a2f68 str | str w13,[x19, #0x18]
+25d2a2f6c ccmp | ccmp x8,#0x0,#0x4,ls
+25d2a2f70 b.ne | b.ne 0x25d2a35a4
+25d2a2f74 mov | mov w0,#0xffffffff
+25d2a2f78 ldur | ldur x8,[x29, #-0x60]
+25d2a2f7c adrp | adrp x9,0x2618d7000
+25d2a2f80 ldr | ldr x9,[x9, #0xaf8]
+25d2a2f84 ldr | ldr x9,[x9]
+25d2a2f88 cmp | cmp x9,x8
+25d2a2f8c b.ne | b.ne 0x25d2a36e4
+25d2a2f90 ldp | ldp x29,x30,[sp, #0x160]
+25d2a2f94 ldp | ldp x20,x19,[sp, #0x150]
+25d2a2f98 ldp | ldp x22,x21,[sp, #0x140]
+25d2a2f9c ldp | ldp x24,x23,[sp, #0x130]
+25d2a2fa0 ldp | ldp x26,x25,[sp, #0x120]
+25d2a2fa4 ldp | ldp x28,x27,[sp, #0x110]
+25d2a2fa8 add | add sp,sp,#0x170
+25d2a2fac ret | ret
+25d2a2fb0 ldr | ldr x9,[x19]
+25d2a2fb4 add | add x1,x9,x8
+25d2a2fb8 ldr | ldr x8,[x19, #0x38]
+25d2a2fbc ldr | ldr w10,[x19, #0x40]
+25d2a2fc0 add | add x0,x8,x10
+25d2a2fc4 add | add w8,w20,#0xf
+25d2a2fc8 ldr | ldr w10,[x19, #0x8]
+25d2a2fcc cmp | cmp w8,w10
+25d2a2fd0 b.hi | b.hi 0x25d2a36d8
+25d2a2fd4 add | add x8,x9,w20, UXTW 
+25d2a2fd8 ldr | ldr q0,[x1], #0x10
+25d2a2fdc str | str q0,[x0], #0x10
+25d2a2fe0 cmp | cmp x1,x8
+25d2a2fe4 b.cc | b.cc 0x25d2a2fd8
+25d2a2fe8 ldr | ldr w8,[x19, #0x40]
+25d2a2fec add | add w8,w8,w21
+25d2a2ff0 str | str w8,[x19, #0x40]
+25d2a2ff4 ldr | ldr w8,[x19, #0xd8]
+25d2a2ff8 add | add w8,w8,w21
+25d2a2ffc ldr | ldr w9,[x19, #0xcc]
+25d2a3000 sub | sub w9,w9,w21
+25d2a3004 str | str w9,[x19, #0xcc]
+25d2a3008 add | add w8,w8,#0x2
+25d2a300c str | str w8,[x19, #0xd8]
+25d2a3010 subs | subs w8,w21,#0x3
+25d2a3014 b.cs | b.cs 0x25d2a35ec
+25d2a3018 mov | mov w8,#0x80
+25d2a301c b | b 0x25d2a2e68
+25d2a3020 mov | mov x8,#0x0
+25d2a3024 mov | mov w9,#0x0
+25d2a3028 sub | sub w13,w11,#0x20
+25d2a302c lsr | lsr w10,w13,#0x3
+25d2a3030 sub | sub w11,w10,#0x10
+25d2a3034 dup | dup v0.4S,w11
+25d2a3038 dup | dup v1.4S,w10
+25d2a303c adrp | adrp x11,0x25d300000
+25d2a3040 ldr | ldr q2,[x11, #0x370]
+25d2a3044 mul | mul v1.4S,v1.4S,v2.4S
+25d2a3048 lsl | lsl w11,w10,#0x2
+25d2a304c dup | dup v2.4S,w11
+25d2a3050 lsl | lsl w12,w10,#0x1
+25d2a3054 add | add w13,w12,w13, LSR #0x3
+25d2a3058 add | add x14,sp,#0x20
+25d2a305c add | add w15,w10,w9
+25d2a3060 add | add w16,w12,w9
+25d2a3064 add | add w17,w13,w9
+25d2a3068 shl | shl v3.4S,v1.4S,0x3
+25d2a306c add | add x0,x14,x8
+25d2a3070 add | add x1,x0,#0x38
+25d2a3074 add | add x2,x0,#0x50
+25d2a3078 str | str s3,[x0, #0x8]
+25d2a307c dup | dup s4,v3.S[0x1]
+25d2a3080 str | str s4,[x0, #0x20]
+25d2a3084 st1 | st1 {v3.S}[2],[x1]
+25d2a3088 st1 | st1 {v3.S}[3],[x2]
+25d2a308c str | str w9,[x0, #0xc]
+25d2a3090 str | str w15,[x0, #0x24]
+25d2a3094 str | str w16,[x0, #0x3c]
+25d2a3098 str | str w17,[x0, #0x54]
+25d2a309c add | add v3.4S,v1.4S,v0.4S
+25d2a30a0 add | add x15,x0,#0x40
+25d2a30a4 add | add x16,x0,#0x58
+25d2a30a8 str | str s3,[x0, #0x10]
+25d2a30ac dup | dup s4,v3.S[0x1]
+25d2a30b0 str | str s4,[x0, #0x28]
+25d2a30b4 st1 | st1 {v3.S}[2],[x15]
+25d2a30b8 add | add v1.4S,v1.4S,v2.4S
+25d2a30bc add | add w9,w9,w11
+25d2a30c0 add | add x8,x8,#0x60
+25d2a30c4 st1 | st1 {v3.S}[3],[x16]
+25d2a30c8 cmp | cmp x8,#0xc0
+25d2a30cc b.ne | b.ne 0x25d2a305c
+25d2a30d0 str | str x4,[sp, #0x18]
+25d2a30d4 str | str x22,[sp, #0x8]
+25d2a30d8 str | str w20,[sp, #0x14]
+25d2a30dc ldr | ldr x2,[x19, #0x38]
+25d2a30e0 add | add x1,sp,#0x20
+25d2a30e4 mov | mov x0,x19
+25d2a30e8 bl | bl 0x25d2a36e8
+25d2a30ec mov | mov x21,x0
+25d2a30f0 ldr | ldr x2,[x19, #0x58]
+25d2a30f4 ldr | ldr w3,[x19, #0x60]
+25d2a30f8 add | add x1,sp,#0x20
+25d2a30fc mov | mov x0,x19
+25d2a3100 bl | bl 0x25d2a36e8
+25d2a3104 orr | orr w8,w21,w0, LSL #0x3
+25d2a3108 str | str w8,[sp, #0x4]
+25d2a310c ldr | ldr x2,[x19, #0x48]
+25d2a3110 ldr | ldr w3,[x19, #0x50]
+25d2a3114 add | add x1,sp,#0x20
+25d2a3118 mov | mov x0,x19
+25d2a311c bl | bl 0x25d2a36e8
+25d2a3120 str | str w0,[sp]
+25d2a3124 ldr | ldr x2,[x19, #0x68]
+25d2a3128 ldr | ldr w3,[x19, #0x70]
+25d2a312c add | add x1,sp,#0x20
+25d2a3130 mov | mov x0,x19
+25d2a3134 bl | bl 0x25d2a36e8
+25d2a3138 ldr | ldr x8,[x19, #0x78]
+25d2a313c ldr | ldr w9,[x19, #0x70]
+25d2a3140 cmp | cmp w9,#0x8
+25d2a3144 b.cc | b.cc 0x25d2a36d0
+25d2a3148 mov | mov w11,#0x0
+25d2a314c add | add x10,x8,#0x4
+25d2a3150 ldr | ldr x12,[x19, #0x28]
+25d2a3154 add | add x13,x8,#0x8
+25d2a3158 add | add x14,x8,#0xc
+25d2a315c add | add x15,x8,#0x10
+25d2a3160 add | add x16,x8,#0x14
+25d2a3164 add | add x17,x8,#0x18
+25d2a3168 add | add x1,x8,#0x1c
+25d2a316c ldr | ldr w2,[sp, #0x28]
+25d2a3170 ldr | ldr w3,[sp, #0x40]
+25d2a3174 ldr | ldr w4,[sp, #0x58]
+25d2a3178 ldr | ldr w5,[sp, #0x70]
+25d2a317c ldr | ldr w6,[sp, #0x88]
+25d2a3180 ldr | ldr w7,[sp, #0xa0]
+25d2a3184 mov | mov w25,#0x1f
+25d2a3188 mov | mov w26,#0xffffffff
+25d2a318c ldr | ldr w27,[sp, #0xb8]
+25d2a3190 ldr | ldr w28,[sp, #0xd0]
+25d2a3194 ldr | ldr w23,[x8, w11, UXTW #0x2]
+25d2a3198 clz | clz w30,w23
+25d2a319c sub | sub w30,w25,w30
+25d2a31a0 mov | mov w24,w2
+25d2a31a4 lsr | lsr x24,x24,#0x3
+25d2a31a8 ldr | ldr w21,[x12, x24, LSL #0x0]
+25d2a31ac and | and w22,w2,#0x7
+25d2a31b0 lsl | lsl w20,w26,w22
+25d2a31b4 bic | bic w20,w21,w20
+25d2a31b8 lsl | lsl x21,x23,x22
+25d2a31bc add | add x20,x21,x20
+25d2a31c0 str | str x20,[x12, x24, LSL #0x0]
+25d2a31c4 add | add w2,w2,w30, UXTB 
+25d2a31c8 str | str w2,[sp, #0x28]
+25d2a31cc ldr | ldr w20,[x10, w11, UXTW #0x2]
+25d2a31d0 clz | clz w21,w20
+25d2a31d4 sub | sub w21,w25,w21
+25d2a31d8 mov | mov w22,w3
+25d2a31dc lsr | lsr x22,x22,#0x3
+25d2a31e0 ldr | ldr w23,[x12, x22, LSL #0x0]
+25d2a31e4 and | and w24,w3,#0x7
+25d2a31e8 lsl | lsl w30,w26,w24
+25d2a31ec bic | bic w23,w23,w30
+25d2a31f0 lsl | lsl x20,x20,x24
+25d2a31f4 add | add x20,x20,x23
+25d2a31f8 str | str x20,[x12, x22, LSL #0x0]
+25d2a31fc add | add w3,w3,w21, UXTB 
+25d2a3200 str | str w3,[sp, #0x40]
+25d2a3204 ldr | ldr w20,[x13, w11, UXTW #0x2]
+25d2a3208 clz | clz w21,w20
+25d2a320c sub | sub w21,w25,w21
+25d2a3210 mov | mov w22,w4
+25d2a3214 lsr | lsr x22,x22,#0x3
+25d2a3218 ldr | ldr w23,[x12, x22, LSL #0x0]
+25d2a321c and | and w24,w4,#0x7
+25d2a3220 lsl | lsl w30,w26,w24
+25d2a3224 bic | bic w23,w23,w30
+25d2a3228 lsl | lsl x20,x20,x24
+25d2a322c add | add x20,x20,x23
+25d2a3230 str | str x20,[x12, x22, LSL #0x0]
+25d2a3234 add | add w4,w4,w21, UXTB 
+25d2a3238 str | str w4,[sp, #0x58]
+25d2a323c ldr | ldr w20,[x14, w11, UXTW #0x2]
+25d2a3240 clz | clz w21,w20
+25d2a3244 sub | sub w21,w25,w21
+25d2a3248 mov | mov w22,w5
+25d2a324c lsr | lsr x22,x22,#0x3
+25d2a3250 ldr | ldr w23,[x12, x22, LSL #0x0]
+25d2a3254 and | and w24,w5,#0x7
+25d2a3258 lsl | lsl w30,w26,w24
+25d2a325c bic | bic w23,w23,w30
+25d2a3260 lsl | lsl x20,x20,x24
+25d2a3264 add | add x20,x20,x23
+25d2a3268 str | str x20,[x12, x22, LSL #0x0]
+25d2a326c add | add w5,w5,w21, UXTB 
+25d2a3270 str | str w5,[sp, #0x70]
+25d2a3274 ldr | ldr w20,[x15, w11, UXTW #0x2]
+25d2a3278 clz | clz w21,w20
+25d2a327c sub | sub w21,w25,w21
+25d2a3280 mov | mov w22,w6
+25d2a3284 lsr | lsr x22,x22,#0x3
+25d2a3288 ldr | ldr w23,[x12, x22, LSL #0x0]
+25d2a328c and | and w24,w6,#0x7
+25d2a3290 lsl | lsl w30,w26,w24
+25d2a3294 bic | bic w23,w23,w30
+25d2a3298 lsl | lsl x20,x20,x24
+25d2a329c add | add x20,x20,x23
+25d2a32a0 str | str x20,[x12, x22, LSL #0x0]
+25d2a32a4 add | add w6,w6,w21, UXTB 
+25d2a32a8 str | str w6,[sp, #0x88]
+25d2a32ac ldr | ldr w20,[x16, w11, UXTW #0x2]
+25d2a32b0 clz | clz w21,w20
+25d2a32b4 sub | sub w21,w25,w21
+25d2a32b8 mov | mov w22,w7
+25d2a32bc lsr | lsr x22,x22,#0x3
+25d2a32c0 ldr | ldr w23,[x12, x22, LSL #0x0]
+25d2a32c4 and | and w24,w7,#0x7
+25d2a32c8 lsl | lsl w30,w26,w24
+25d2a32cc bic | bic w23,w23,w30
+25d2a32d0 lsl | lsl x20,x20,x24
+25d2a32d4 add | add x20,x20,x23
+25d2a32d8 str | str x20,[x12, x22, LSL #0x0]
+25d2a32dc add | add w7,w7,w21, UXTB 
+25d2a32e0 str | str w7,[sp, #0xa0]
+25d2a32e4 ldr | ldr w20,[x17, w11, UXTW #0x2]
+25d2a32e8 clz | clz w21,w20
+25d2a32ec sub | sub w21,w25,w21
+25d2a32f0 mov | mov w22,w27
+25d2a32f4 lsr | lsr x22,x22,#0x3
+25d2a32f8 ldr | ldr w23,[x12, x22, LSL #0x0]
+25d2a32fc and | and w24,w27,#0x7
+25d2a3300 lsl | lsl w30,w26,w24
+25d2a3304 bic | bic w23,w23,w30
+25d2a3308 lsl | lsl x20,x20,x24
+25d2a330c add | add x20,x20,x23
+25d2a3310 str | str x20,[x12, x22, LSL #0x0]
+25d2a3314 add | add w27,w27,w21, UXTB 
+25d2a3318 str | str w27,[sp, #0xb8]
+25d2a331c ldr | ldr w20,[x1, w11, UXTW #0x2]
+25d2a3320 clz | clz w21,w20
+25d2a3324 sub | sub w21,w25,w21
+25d2a3328 mov | mov w22,w28
+25d2a332c lsr | lsr x22,x22,#0x3
+25d2a3330 ldr | ldr w23,[x12, x22, LSL #0x0]
+25d2a3334 and | and w24,w28,#0x7
+25d2a3338 lsl | lsl w30,w26,w24
+25d2a333c bic | bic w23,w23,w30
+25d2a3340 lsl | lsl x20,x20,x24
+25d2a3344 add | add x20,x20,x23
+25d2a3348 str | str x20,[x12, x22, LSL #0x0]
+25d2a334c add | add w28,w28,w21, UXTB 
+25d2a3350 str | str w28,[sp, #0xd0]
+25d2a3354 add | add w23,w11,#0x8
+25d2a3358 add | add w20,w11,#0x10
+25d2a335c mov | mov x11,x23
+25d2a3360 cmp | cmp w20,w9
+25d2a3364 b.ls | b.ls 0x25d2a3194
+25d2a3368 ldp | ldp w11,w10,[sp]
+25d2a336c orr | orr w10,w10,w11, LSL #0x6
+25d2a3370 subs | subs w9,w9,w23
+25d2a3374 b.ls | b.ls 0x25d2a33d0
+25d2a3378 ldr | ldr x11,[x19, #0x28]
+25d2a337c add | add x12,sp,#0x20
+25d2a3380 orr | orr x12,x12,#0x8
+25d2a3384 add | add x8,x8,w23, UXTW  #0x2
+25d2a3388 mov | mov w13,#0x1f
+25d2a338c mov | mov w14,#0xffffffff
+25d2a3390 ldr | ldr w15,[x8], #0x4
+25d2a3394 clz | clz w16,w15
+25d2a3398 sub | sub w16,w13,w16
+25d2a339c ldr | ldr w17,[x12]
+25d2a33a0 lsr | lsr x1,x17,#0x3
+25d2a33a4 ldr | ldr w2,[x11, x1, LSL #0x0]
+25d2a33a8 and | and x3,x17,#0x7
+25d2a33ac lsl | lsl w4,w14,w3
+25d2a33b0 bic | bic w2,w2,w4
+25d2a33b4 lsl | lsl x15,x15,x3
+25d2a33b8 add | add x15,x15,x2
+25d2a33bc str | str x15,[x11, x1, LSL #0x0]
+25d2a33c0 add | add w15,w17,w16, UXTB 
+25d2a33c4 str | str w15,[x12], #0x18
+25d2a33c8 subs | subs x9,x9,#0x1
+25d2a33cc b.ne | b.ne 0x25d2a3390
+25d2a33d0 orr | orr w14,w10,w0, LSL #0x9
+25d2a33d4 ldr | ldr w9,[x19, #0x18]
+25d2a33d8 ldr | ldr x22,[sp, #0x8]
+25d2a33dc sub | sub w11,w9,w22
+25d2a33e0 ldr | ldr x4,[sp, #0x18]
+25d2a33e4 sturh | sturh w11,[x4, #0x5]
+25d2a33e8 add | add x8,sp,#0x20
+25d2a33ec add | add x8,x8,#0x38
+25d2a33f0 movi | movi v0.2D,#0x0
+25d2a33f4 mov | mov w10,#0x8
+25d2a33f8 sub | sub x12,x8,#0x18
+25d2a33fc add | add x13,x8,#0x18
+25d2a3400 ldp | ldp s1,s2,[x8, #-0x30]
+25d2a3404 ld1 | ld1 {v1.S}[1],[x12]
+25d2a3408 mov | mov x12,x8
+25d2a340c ld1 | ld1 {v1.S}[2],[x12], #0x4
+25d2a3410 ld1 | ld1 {v1.S}[3],[x13]
+25d2a3414 sub | sub x13,x8,#0x14
+25d2a3418 ld1 | ld1 {v2.S}[1],[x13]
+25d2a341c add | add x13,x8,#0x1c
+25d2a3420 ld1 | ld1 {v2.S}[2],[x12]
+25d2a3424 ld1 | ld1 {v2.S}[3],[x13]
+25d2a3428 add | add v0.4S,v1.4S,v0.4S
+25d2a342c shl | shl v1.4S,v2.4S,0x3
+25d2a3430 sub | sub v0.4S,v0.4S,v1.4S
+25d2a3434 add | add x8,x8,#0x60
+25d2a3438 subs | subs x10,x10,#0x4
+25d2a343c b.ne | b.ne 0x25d2a33f8
+25d2a3440 addv | addv s0,v0.4S
+25d2a3444 fmov | fmov w8,s0
+25d2a3448 ldr | ldr w20,[sp, #0x14]
+25d2a344c cbz | cbz w8,0x25d2a3664
+25d2a3450 mov | mov x8,#0x0
+25d2a3454 mov | mov w26,#0x0
+25d2a3458 add | add x9,sp,#0x20
+25d2a345c add | add x9,x9,#0x10
+25d2a3460 ldr | ldr x25,[x19, #0x28]
+25d2a3464 sub | sub x10,x29,#0x80
+25d2a3468 ldp | ldp w11,w13,[x9, #-0x8]
+25d2a346c add | add w11,w11,#0x7
+25d2a3470 lsr | lsr w12,w11,#0x3
+25d2a3474 subs | subs w11,w12,w13
+25d2a3478 b.cc | b.cc 0x25d2a2f74
+25d2a347c ldr | ldr w13,[x9]
+25d2a3480 cmp | cmp w12,w13
+25d2a3484 b.hi | b.hi 0x25d2a2f74
+25d2a3488 str | str w11,[x10, x8, LSL #0x0]
+25d2a348c orr | orr w26,w11,w26
+25d2a3490 add | add x9,x9,#0x18
+25d2a3494 add | add x8,x8,#0x4
+25d2a3498 cmp | cmp x8,#0x20
+25d2a349c b.ne | b.ne 0x25d2a3468
+25d2a34a0 cbz | cbz w26,0x25d2a2f74
+25d2a34a4 str | str w14,[sp, #0x4]
+25d2a34a8 mov | mov x28,#0x0
+25d2a34ac mov | mov w27,#0x0
+25d2a34b0 add | add x8,sp,#0x20
+25d2a34b4 orr | orr x24,x8,#0xc
+25d2a34b8 sub | sub x23,x29,#0x80
+25d2a34bc ldr | ldr w8,[x24], #0x18
+25d2a34c0 cmp | cmp w27,w8
+25d2a34c4 b.cs | b.cs 0x25d2a34e0
+25d2a34c8 add | add x0,x25,w27, UXTW 
+25d2a34cc ldr | ldr w21,[x23, x28, LSL #0x0]
+25d2a34d0 add | add x1,x25,x8
+25d2a34d4 mov | mov x2,x21
+25d2a34d8 bl | bl 0x25d377e60
+25d2a34dc b | b 0x25d2a34e4
+25d2a34e0 ldr | ldr w21,[x23, x28, LSL #0x0]
+25d2a34e4 add | add w27,w21,w27
+25d2a34e8 add | add x28,x28,#0x4
+25d2a34ec cmp | cmp x28,#0x20
+25d2a34f0 b.ne | b.ne 0x25d2a34bc
+25d2a34f4 mov | mov x9,#0x0
+25d2a34f8 clz | clz w8,w26
+25d2a34fc mov | mov w10,#0x20
+25d2a3500 sub | sub w8,w10,w8
+25d2a3504 lsl | lsl w10,w27,#0x3
+25d2a3508 sub | sub x11,x29,#0x80
+25d2a350c mov | mov w12,#0xffffffff
+25d2a3510 ldr | ldr w13,[x11, x9, LSL #0x0]
+25d2a3514 mov | mov w14,w10
+25d2a3518 lsr | lsr x14,x14,#0x3
+25d2a351c ldr | ldr w15,[x25, x14, LSL #0x0]
+25d2a3520 and | and w16,w10,#0x7
+25d2a3524 lsl | lsl w17,w12,w16
+25d2a3528 bic | bic w15,w15,w17
+25d2a352c lsl | lsl w13,w13,w16
+25d2a3530 add | add w13,w15,w13
+25d2a3534 str | str w13,[x25, x14, LSL #0x0]
+25d2a3538 add | add w10,w10,w8
+25d2a353c add | add x9,x9,#0x4
+25d2a3540 cmp | cmp x9,#0x1c
+25d2a3544 b.ne | b.ne 0x25d2a3510
+25d2a3548 lsl | lsl w9,w8,#0x3
+25d2a354c sub | sub w9,w9,w8
+25d2a3550 add | add w9,w9,#0xc
+25d2a3554 lsr | lsr w9,w9,#0x3
+25d2a3558 mov | mov w10,#0x4
+25d2a355c cmp | cmp w9,#0x4
+25d2a3560 csel | csel w9,w9,w10,hi
+25d2a3564 add | add w2,w27,w9
+25d2a3568 sub | sub w9,w2,#0x1
+25d2a356c ldrb | ldrb w10,[x25, w9, UXTW ]
+25d2a3570 orr | orr w8,w10,w8, LSL #0x3
+25d2a3574 strb | strb w8,[x25, w9, UXTW ]
+25d2a3578 cbz | cbz w2,0x25d2a2f74
+25d2a357c ldr | ldr x1,[x19, #0x28]
+25d2a3580 ldr | ldr x8,[x19, #0x10]
+25d2a3584 ldp | ldp w9,w10,[x19, #0x18]
+25d2a3588 add | add w11,w9,w2
+25d2a358c cmp | cmp w11,w10
+25d2a3590 str | str w11,[x19, #0x18]
+25d2a3594 ccmp | ccmp x8,#0x0,#0x4,ls
+25d2a3598 b.ne | b.ne 0x25d2a364c
+25d2a359c ldr | ldr x4,[sp, #0x18]
+25d2a35a0 b | b 0x25d2a2f38
+25d2a35a4 add | add x0,x8,w9, UXTW 
+25d2a35a8 add | add x1,x11,x12
+25d2a35ac bl | bl 0x25d377e54
+25d2a35b0 mov | mov w0,#0x0
+25d2a35b4 mov | mov w8,#0xf3f0
+25d2a35b8 ldr | ldr w9,[x19, #0xc8]
+25d2a35bc lsl | lsl w9,w9,#0x1
+25d2a35c0 cmp | cmp w9,w8
+25d2a35c4 csel | csel w8,w9,w8,cc
+25d2a35c8 str | str wzr,[x19, #0x60]
+25d2a35cc str | str wzr,[x19, #0x50]
+25d2a35d0 str | str wzr,[x19, #0x70]
+25d2a35d4 str | str wzr,[x19, #0x40]
+25d2a35d8 stp | stp w8,w8,[x19, #0xc8]
+25d2a35dc add | add w8,w8,w20
+25d2a35e0 str | str w20,[x19, #0xd0]
+25d2a35e4 stp | stp w8,w20,[x19, #0xd4]
+25d2a35e8 b | b 0x25d2a2f78
+25d2a35ec mov | mov w9,#0xff
+25d2a35f0 cmp | cmp w8,#0xff
+25d2a35f4 csel | csel w9,w8,w9,cc
+25d2a35f8 ldr | ldr x10,[x19, #0x48]
+25d2a35fc ldr | ldr w11,[x19, #0x50]
+25d2a3600 add | add w12,w11,#0x1
+25d2a3604 str | str w12,[x19, #0x50]
+25d2a3608 strb | strb w9,[x10, x11, LSL ]
+25d2a360c ldr | ldr w9,[x19, #0xcc]
+25d2a3610 sub | sub w9,w9,#0x1
+25d2a3614 str | str w9,[x19, #0xcc]
+25d2a3618 cmp | cmp w8,#0xff
+25d2a361c b.cc | b.cc 0x25d2a3644
+25d2a3620 ldr | ldr x9,[x19, #0x48]
+25d2a3624 ldr | ldr w10,[x19, #0x50]
+25d2a3628 str | str w8,[x9, x10, LSL #0x0]
+25d2a362c ldr | ldr w8,[x19, #0x50]
+25d2a3630 add | add w8,w8,#0x4
+25d2a3634 str | str w8,[x19, #0x50]
+25d2a3638 ldr | ldr w8,[x19, #0xcc]
+25d2a363c sub | sub w8,w8,#0x4
+25d2a3640 str | str w8,[x19, #0xcc]
+25d2a3644 mov | mov w8,#0xc0
+25d2a3648 b | b 0x25d2a2e68
+25d2a364c add | add x0,x8,x9
+25d2a3650 bl | bl 0x25d377e54
+25d2a3654 ldr | ldr w9,[x19, #0x18]
+25d2a3658 sub | sub w11,w9,w22
+25d2a365c ldr | ldr x4,[sp, #0x18]
+25d2a3660 ldr | ldr w14,[sp, #0x4]
+25d2a3664 sturh | sturh w11,[x4, #0x7]
+25d2a3668 ldr | ldr x8,[x19, #0x10]
+25d2a366c add | add w12,w9,#0xa
+25d2a3670 str | str w12,[x19, #0x18]
+25d2a3674 ldr | ldr w10,[x19, #0x1c]
+25d2a3678 cmp | cmp w12,w10
+25d2a367c ccmp | ccmp x8,#0x0,#0x4,ls
+25d2a3680 b.eq | b.eq 0x25d2a2f38
+25d2a3684 ldur | ldur w12,[x4, #0x1]
+25d2a3688 cmp | cmp w12,w11, UXTH 
+25d2a368c b.le | b.le 0x25d2a2f38
+25d2a3690 add | add x8,x8,w9, UXTW 
+25d2a3694 strh | strh w14,[x8]
+25d2a3698 ldr | ldr w9,[x19, #0x60]
+25d2a369c strh | strh w9,[x8, #0x2]
+25d2a36a0 ldr | ldr w9,[x19, #0x50]
+25d2a36a4 strh | strh w9,[x8, #0x4]
+25d2a36a8 ldr | ldr w9,[x19, #0x40]
+25d2a36ac strh | strh w9,[x8, #0x6]
+25d2a36b0 ldr | ldr w9,[x19, #0x70]
+25d2a36b4 strh | strh w9,[x8, #0x8]
+25d2a36b8 ldp | ldp q1,q0,[x19, #0x80]
+25d2a36bc stur | stur q0,[x19, #0xb4]
+25d2a36c0 ldr | ldr w8,[x19, #0xa0]
+25d2a36c4 str | str w8,[x19, #0xc4]
+25d2a36c8 stur | stur q1,[x19, #0xa4]
+25d2a36cc b | b 0x25d2a35b0
+25d2a36d0 mov | mov w23,#0x0
+25d2a36d4 b | b 0x25d2a3368
+25d2a36d8 mov | mov x2,x21
+25d2a36dc bl | bl 0x25d377e54
+25d2a36e0 b | b 0x25d2a2fe8
+25d2a36e4 bl | bl 0x25d377d70

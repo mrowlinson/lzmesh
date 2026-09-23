@@ -1,0 +1,10 @@
+exit=0
+PASS  mtf V1 rep1->rep2
+PASS  mtf V2 rep0->rep3
+PASS  za V1 fo==bo
+PASS  za V2 fo==bo
+PASS  za fo==bo sb>0 reject
+PASS  za unused-nonempty accept
+PASS  za unused ib0 reject
+---
+m16-mtf-za: pass=7 fail=0

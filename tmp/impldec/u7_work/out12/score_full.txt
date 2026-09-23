@@ -1,0 +1,98 @@
+== B1 refuse set: 26 files ==
+OK   B1-refuse-both-r01-flip-rep.bin live=0 recon=0 sha=44d4c1b3c67187f4
+OK   B1-refuse-both-r02-u19-rep.bin live=0 recon=0 sha=12e05bc736c4c254
+OK   B1-refuse-both-r03-ol-u02.bin live=0 recon=0 sha=cb9d33487c5ea50f
+OK   B1-refuse-both-r04-ol-u03.bin live=0 recon=0 sha=81e7b79154d5542d
+OK   B1-refuse-both-r05-ol-u04.bin live=0 recon=0 sha=44d4c1b3c67187f4
+OK   B1-refuse-both-r06-ol-u18.bin live=0 recon=0 sha=850faf53d60880af
+OK   B1-refuse-both-r07-tw1b-u0.bin live=0 recon=0 sha=500f9677125ca010
+OK   B1-refuse-both-r08-tw1b-u1.bin live=0 recon=0 sha=a068e2add4b847f5
+OK   B1-refuse-both-r09-tw1b-u5.bin live=0 recon=0 sha=1fb55e6135c75aaf
+OK   B1-refuse-both-r10-tw1b-u27.bin live=0 recon=0 sha=ff106ab66bdd9d77
+OK   B1-refuse-both-r11-tw1b-u254.bin live=0 recon=0 sha=6186e4a61f4d92f7
+OK   B1-refuse-both-r12-ol-u0.bin live=0 recon=0 sha=35cd9a2173e1b0e5
+OK   B1-refuse-both-r13-ol-u1.bin live=0 recon=0 sha=dbdac46c15b4e89e
+OK   B1-refuse-both-r14-ol-u5.bin live=0 recon=0 sha=a1acecbc6553b88d
+OK   B1-refuse-both-r15-ol-u27.bin live=0 recon=0 sha=8da48378d6159c66
+OK   B1-refuse-both-r16-ol-u254.bin live=0 recon=0 sha=b6341e79e87d3adf
+OK   B1-refuse-both-r17-lit-ol.bin live=0 recon=0 sha=7d4a1d8eec4fd5d1
+OK   B1-refuse-both-r18-n44-ol.bin live=0 recon=0 sha=2e909965cbeb842c
+OK   B1-refuse-both-v01-s01-n100-sparse-0xe00-m13.bin live=0 recon=0 sha=b6dd395739a94a12
+OK   B1-refuse-both-v02-s02-n65-sparse-0xe00-m31.bin live=0 recon=0 sha=3e933d30f85d5e27
+OK   B1-refuse-both-v03-s04-n63-sparse-0xe00-m31.bin live=0 recon=0 sha=e3d348934e3fa591
+OK   B1-refuse-both-v04-s07-n100-sparse-0xe00-m39.bin live=0 recon=0 sha=ff03f277b256eb44
+OK   B1-refuse-both-v05-s07-n128-period-0xe00-m13.bin live=0 recon=0 sha=9073936a440dc406
+OK   B1-refuse-both-v06-s09-n64-sparse-0xe00-m31.bin live=0 recon=0 sha=28e61a033d7167c6
+OK   B1-refuse-both-v07-s11-n256-alphabet-0xe00-m38.bin live=0 recon=0 sha=15c220689bb9478a
+OK   B1-refuse-both-v08-s15-n64-sparse-0xe00-m38.bin live=0 recon=0 sha=211247a38696e2a9
+== B2a cc set: 64 files ==
+OK   B2a-cc-rep-exact-c000 ret=31/31 rawlen=31 sha=2714f8e5f960122d
+OK   B2a-cc-rep-exact-c001 ret=31/31 rawlen=31 sha=2714f8e5f960122d
+OK   B2a-cc-rep-exact-c002 ret=31/31 rawlen=31 sha=2714f8e5f960122d
+OK   B2a-cc-rep-exact-c003 ret=44/44 rawlen=44 sha=e08932c22faf6f89
+OK   B2a-cc-rep-exact-c004 ret=44/44 rawlen=44 sha=e08932c22faf6f89
+OK   B2a-cc-rep-exact-c005 ret=44/44 rawlen=44 sha=e08932c22faf6f89
+OK   B2a-cc-twin-agree-u0 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u1 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u2 1B=31/31 OL=31/31 eq=True
+OK   B2a-cc-twin-agree-u3 1B=31/31 OL=31/31 eq=True
+OK   B2a-cc-twin-agree-u4 1B=31/31 OL=31/31 eq=True
+OK   B2a-cc-twin-agree-u5 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u6 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u7 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u8 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u9 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u10 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u11 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u12 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u13 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u14 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u15 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u16 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u17 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u18 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u19 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u20 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u21 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u22 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u23 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u24 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u25 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u26 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u27 1B=0/0 OL=0/0 eq=True
+OK   B2a-cc-twin-agree-u254 1B=0/0 OL=0/0 eq=True
+B2a-cc-accept-pairs: [2, 3, 4]
+OK   B2a-cc-accept-exactly-u234 [2, 3, 4]
+== B2b r19cc set: 32 files ==
+OK   B2b-r19cc-rep-exact-r006 ret=45/45 rawlen=45 sha=0c490cca0fbe3cc9
+OK   B2b-r19cc-rep-exact-r007 ret=46/46 rawlen=46 sha=4445135171a5d934
+OK   B2b-r19cc-rep-exact-r008 ret=47/47 rawlen=47 sha=cde24450c2682d86
+OK   B2b-r19cc-rep-exact-r009 ret=68/68 rawlen=68 sha=0250de67d1e8d0e3
+OK   B2b-r19cc-rep-exact-r010 ret=65/65 rawlen=65 sha=2b7fca0e29e13e64
+OK   B2b-r19cc-rep-exact-r011 ret=31/31 rawlen=31 sha=2714f8e5f960122d
+OK   B2b-r19cc-twin-agree-u0 1B=0/0 OL=0/0
+OK   B2b-r19cc-twin-agree-u1 1B=0/0 OL=0/0
+OK   B2b-r19cc-twin-agree-u2 1B=0/0 OL=0/0
+OK   B2b-r19cc-twin-agree-u7 1B=0/0 OL=0/0
+OK   B2b-r19cc-twin-agree-u8 1B=0/0 OL=0/0
+OK   B2b-r19cc-twin-agree-u14 1B=0/0 OL=0/0
+OK   B2b-r19cc-twin-agree-u16 1B=0/0 OL=0/0
+OK   B2b-r19cc-twin-agree-u18 1B=45/45 OL=45/45
+OK   B2b-r19cc-twin-agree-u19 1B=45/45 OL=45/45
+OK   B2b-r19cc-twin-agree-u20 1B=45/45 OL=45/45
+OK   B2b-r19cc-twin-agree-u21 1B=0/0 OL=0/0
+OK   B2b-r19cc-twin-agree-u27 1B=0/0 OL=0/0
+OK   B2b-r19cc-twin-agree-u254 1B=0/0 OL=0/0
+B2b-r19cc-accept-pairs: [18, 19, 20]
+OK   B2b-r19cc-accept-exactly-u181920 [18, 19, 20]
+OK   B2b-r19cc-u20-D1-exact outlen=45 d1raw=45
+OK   B2b-r19cc-acclen-u18 ret=45
+OK   B2b-r19cc-acclen-u19 ret=45
+OK   B2b-r19cc-acclen-u20 ret=45
+== B3 u18 twin ==
+OK   B3-u18-cap31-acc-both live=31 recon=31
+OK   B3-u18-cap31-out-ident sha=7fe76d376d783fcd
+OK   B3-u18-cap70k-refuse-both live=0 recon=0
+OK   B3-u18-bin-sha sha=37278abf5c7d49072cc9927138880d64bc15449fc4a28177edaa9e1c06f756bf
+B3-u18-cap31-out-sha256: 7fe76d376d783fcd874a82fae9c3c48528aa28a3699201d047c374b94a414a81
+fails=0

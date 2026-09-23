@@ -1,0 +1,37 @@
+U6short-P1000-d1024-K6-s1-h1 OOB OOB Q-24 P1000 K6 N8000
+U6short-P1000-d1024-K12-s1-h1 OOB OOB Q-24 P1000 K12 N8000
+CHECKPOINT U6short-P1000
+U6short-P2000-d1024-K6-s1-h1 enc=8006 min_ns=32000 v=RAW tb= ml= tc= {'v': 'RAW'}
+U6short-P2000-d1024-K12-s1-h1 enc=7887 min_ns=39000 v=S tb=234 ml=12 tc=6 {'v': 'S', 'd': 1024, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12}
+CHECKPOINT U6short-P2000
+U6short-P3000-d1024-K6-s1-h1 enc=8006 min_ns=32000 v=RAW tb= ml= tc= {'v': 'RAW'}
+U6short-P3000-d1024-K12-s1-h1 enc=8006 min_ns=32000 v=RAW tb= ml= tc= {'v': 'RAW'}
+CHECKPOINT U6short-P3000
+U6short-P5000-d1024-K6-s1-h1 enc=8006 min_ns=33000 v=RAW tb= ml= tc= {'v': 'RAW'}
+U6short-P5000-d1024-K12-s1-h1 enc=8006 min_ns=32000 v=RAW tb= ml= tc= {'v': 'RAW'}
+CHECKPOINT U6short-P5000
+U6d512-P1000-d512-K12-s1-h1 enc=7891 min_ns=128000 v=S tb=234 ml=12 tc=6 {'v': 'S', 'd': 512, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12}
+CHECKPOINT U6d512-P1000
+U6d512-P2000-d512-K12-s1-h1 enc=8006 min_ns=32000 v=RAW tb= ml= tc= {'v': 'RAW'}
+CHECKPOINT U6d512-P2000
+U6d512-P3000-d512-K12-s1-h1 enc=8006 min_ns=31000 v=RAW tb= ml= tc= {'v': 'RAW'}
+CHECKPOINT U6d512-P3000
+U6d512-P5000-d512-K12-s1-h1 enc=7888 min_ns=39000 v=S tb=234 ml=12 tc=6 {'v': 'S', 'd': 512, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12}
+CHECKPOINT U6d512-P5000
+U6strong-P2000-d1024-K6 enc=8006 min_ns=32000 v={'v': 'RAW'}
+U6strong-P2000-d1024-K12 enc=7856 min_ns=39000 v={'v': 'S', 'd': 1024, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12}
+CHECKPOINT U6strong
+U7-rep1-d20 enc=7877 min_ns=40000 v={'v': 'LIT', 'lit_pos': 812, 'lit_len': 252, 'next': (1064, 16, 8, 238)} priors=[(400, 10, 12), (600, 20, 12), (800, 30, 12)]
+  matches=[(400, 10, 10, 0, 232, 1, 10), (600, 12, 20, 1, 234, 1, 12), (800, 12, 30, 2, 234, 1, 12), (1064, 16, 8, 3, 238, 1, 16), (1128, 16, 8, 4, 199, 0, 16), (7009, 55, 8, 5, 199, 0, 55), (7200, 64, 8, 6, 199, 0, 64), (8000, 2, 8, 7, 192, 0, 0)]
+U7-rep2-d10 enc=7877 min_ns=40000 v={'v': 'LIT', 'lit_pos': 812, 'lit_len': 252, 'next': (1064, 16, 8, 238)} priors=[(400, 10, 12), (600, 20, 12), (800, 30, 12)]
+  matches=[(400, 10, 10, 0, 232, 1, 10), (600, 12, 20, 1, 234, 1, 12), (800, 12, 30, 2, 234, 1, 12), (1064, 16, 8, 3, 238, 1, 16), (1128, 16, 8, 4, 199, 0, 16), (7009, 55, 8, 5, 199, 0, 55), (7200, 64, 8, 6, 199, 0, 64), (8000, 2, 8, 7, 192, 0, 0)]
+U7-rep3-d1 enc=7877 min_ns=40000 v={'v': 'LIT', 'lit_pos': 812, 'lit_len': 252, 'next': (1064, 16, 8, 238)} priors=[(400, 10, 12), (600, 20, 12), (800, 30, 12)]
+  matches=[(400, 10, 10, 0, 232, 1, 10), (600, 12, 20, 1, 234, 1, 12), (800, 12, 30, 2, 234, 1, 12), (1064, 16, 8, 3, 238, 1, 16), (1128, 16, 8, 4, 199, 0, 16), (7009, 55, 8, 5, 199, 0, 55), (7200, 64, 8, 6, 199, 0, 64), (8000, 2, 8, 7, 192, 0, 0)]
+CHECKPOINT U7
+U8-P996-cap12 enc=7878 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12} msg=ok
+U8-P996-cap16 enc=7878 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12} msg=ok
+U8-P1020-cap12 enc=7879 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12} msg=ok
+U8-P1020-cap16 enc=7879 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12} msg=ok
+U8-P1044-cap12 enc=7889 v={'v': 'S', 'd': 40, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12} msg=ok
+U8-P1044-cap16 enc=7889 v={'v': 'S', 'd': 40, 'ml': 12, 'tb': 234, 'ti': 0, 'new': 1, 'eff': 12} msg=ok
+CHECKPOINT U8

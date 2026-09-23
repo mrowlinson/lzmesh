@@ -1,0 +1,9 @@
+settings set auto-confirm true
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
+b main
+process launch
+command script import lldb_scan2.py
+dis -s 0x19630f254 -c 18
+dis -s 0x19630f518 -c 10
+dis -s 0x19631093c -c 20
+dis -s 0x196310bbc -c 8

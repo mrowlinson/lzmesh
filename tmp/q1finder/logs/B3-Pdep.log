@@ -1,0 +1,35 @@
+P=200 K=3 lmax=3 enc=7887 verdict=S(d8,new,0xe1,L3,t0)
+P=200 K=4 lmax=4 enc=7887 verdict=S(d8,new,0xe2,L4,t0)
+P=200 K=5 lmax=5 enc=7880 verdict=S(d8,new,0xe3,L5,t0)
+P=200 K=6 lmax=6 enc=7880 verdict=S(d8,new,0xe4,L6,t0)
+CHECKPOINT B3P P=200 done
+P=400 K=3 lmax=3 enc=7888 verdict=LIT(t0)
+P=400 K=4 lmax=4 enc=7888 verdict=S(d8,new,0xe2,L4,t0)
+P=400 K=5 lmax=5 enc=7888 verdict=S(d8,new,0xe3,L5,t0)
+P=400 K=6 lmax=6 enc=7888 verdict=S(d8,new,0xe4,L6,t0)
+CHECKPOINT B3P P=400 done
+P=600 K=3 lmax=3 enc=7909 verdict=LIT(t0)
+P=600 K=4 lmax=4 enc=7909 verdict=LIT(t0)
+P=600 K=5 lmax=5 enc=7909 verdict=LIT(t0)
+P=600 K=6 lmax=6 enc=7909 verdict=LIT(t0)
+CHECKPOINT B3P P=600 done
+P=800 K=3 lmax=3 enc=7889 verdict=LIT(t0)
+P=800 K=4 lmax=4 enc=7890 verdict=LIT(t0)
+P=800 K=5 lmax=5 enc=7886 verdict=LIT(t0)
+P=800 K=6 lmax=6 enc=7884 verdict=S(d8,new,0xe4,L6,t0)
+CHECKPOINT B3P P=800 done
+P=1000 K=3 lmax=3 enc=7909 verdict=LIT(t0)
+P=1000 K=4 lmax=4 enc=7909 verdict=LIT(t0)
+P=1000 K=5 lmax=5 enc=7909 verdict=LIT(t0)
+P=1000 K=6 lmax=6 enc=7883 verdict=S(d8,new,0xe4,L6,t0)
+CHECKPOINT B3P P=1000 done
+P=1500 K=3 lmax=3 enc=7909 verdict=LIT(t0)
+P=1500 K=4 lmax=4 enc=7909 verdict=LIT(t0)
+P=1500 K=5 lmax=5 enc=7909 verdict=LIT(t0)
+P=1500 K=6 lmax=6 enc=7909 verdict=LIT(t0)
+CHECKPOINT B3P P=1500 done
+P=2000 K=3 lmax=3 enc=8006 verdict=INSIDE-RAW
+P=2000 K=4 lmax=4 enc=8006 verdict=INSIDE-RAW
+P=2000 K=5 lmax=5 enc=8006 verdict=INSIDE-RAW
+P=2000 K=6 lmax=6 enc=8006 verdict=INSIDE-RAW
+CHECKPOINT B3P P=2000 done

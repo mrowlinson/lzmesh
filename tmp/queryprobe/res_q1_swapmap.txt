@@ -1,0 +1,62 @@
+base: ok 100
+
+== swap map (pos: status ret outlen same-as-base?)
+swap@00 (0164->6401): refused ret=0 refused
+swap@01 (6400->0064): refused ret=0 refused
+swap@02 (0000->0000): ok ret=100 SAME
+swap@03 (0000->0000): ok ret=100 SAME
+swap@04 (000b->0b00): refused ret=0 refused
+swap@05 (0b00->000b): refused ret=0 refused
+swap@06 (0028->2800): refused ret=0 refused
+swap@07 (2800->0028): refused ret=0 refused
+swap@08 (00c0->c000): refused ret=0 refused
+swap@09 (c060->60c0): refused ret=0 refused
+swap@10 (6009->0960): refused ret=0 refused
+swap@11 (0900->0009): refused ret=0 refused
+swap@12 (0000->0000): ok ret=100 SAME
+swap@13 (0000->0000): ok ret=100 SAME
+swap@14 (0002->0200): refused ret=0 refused
+swap@15 (0200->0002): ok ret=100 DIFF-100B
+swap@16 (0008->0800): ok ret=100 DIFF-100B
+swap@17 (0800->0008): ok ret=100 DIFF-100B
+swap@18 (0002->0200): ok ret=100 DIFF-100B
+swap@19 (0200->0002): refused ret=0 refused
+swap@20 (0000->0000): ok ret=100 SAME
+swap@21 (0000->0000): ok ret=100 SAME
+swap@22 (0004->0400): ok ret=100 DIFF-100B
+swap@23 (0400->0004): ok ret=100 DIFF-100B
+swap@24 (0000->0000): ok ret=100 SAME
+swap@25 (0000->0000): ok ret=100 SAME
+swap@26 (0000->0000): ok ret=100 SAME
+swap@27 (0000->0000): ok ret=100 SAME
+swap@28 (0002->0200): refused ret=0 refused
+swap@29 (0200->0002): refused ret=0 refused
+swap@30 (0000->0000): ok ret=100 SAME
+swap@31 (0000->0000): ok ret=100 SAME
+swap@32 (0000->0000): ok ret=100 SAME
+swap@33 (0000->0000): ok ret=100 SAME
+swap@34 (002a->2a00): refused ret=0 refused
+swap@35 (2a22->222a): refused ret=0 refused
+swap@36 (2222->2222): ok ret=100 SAME
+swap@37 (2202->0222): refused ret=0 refused
+swap@38 (0220->2002): refused ret=0 refused
+swap@39 (204a->4a20): refused ret=0 refused
+swap@40 (4a00->004a): refused ret=0 refused
+swap@41 (0001->0100): refused ret=0 refused
+swap@42 (0100->0001): refused ret=0 refused
+swap@43 (0001->0100): refused ret=0 refused
+swap@44 (0100->0001): refused ret=0 refused
+swap@45 (0064->6400): refused ret=0 refused
+swap@46 (6400->0064): refused ret=0 refused
+swap@47 (0000->0000): ok ret=100 SAME
+swap@48 (0000->0000): ok ret=100 SAME
+swap@49 (00ff->ff00): refused ret=0 refused
+refused swaps: [0, 1, 4, 5, 6, 7, 8, 9, 10, 11, 14, 19, 28, 29, 34, 35, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 49]
+
+== byte28 sweep (base 0x00)
+byte28: accept=256 refused=0 accept-but-diff-output=252
+refused vals:  
+
+== byte29 sweep (base 0x02)
+byte29: accept=128 refused=128 accept-but-diff-output=127
+refused vals: 0x00 0x03 0x04 0x07 0x08 0x0b 0x0c 0x0f 0x10 0x13 0x14 0x17 0x18 0x1b 0x1c 0x1f 0x20 0x23 0x24 0x27 0x28 0x2b 0x2c 0x2f 0x30 0x33 0x34 0x37 0x38 0x3b 0x3c 0x3f 0x40 0x43 0x44 0x47 0x48 0x4b 0x4c 0x4f 0x50 0x53 0x54 0x57 0x58 0x5b 0x5c 0x5f 0x60 0x63 0x64 0x67 0x68 0x6b 0x6c 0x6f 0x70 0x73 0x74 0x77 0x78 0x7b 0x7c 0x7f ...

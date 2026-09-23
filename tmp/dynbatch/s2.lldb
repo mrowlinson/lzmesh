@@ -1,0 +1,10 @@
+# s2: full dispatcher disassembly + module list
+target create ./mesh_batch
+settings set target.run-args text
+br set -n compression_decode_buffer
+run
+register read x0 x1 x2 x3 x4 x5
+image list
+dis -n compression_decode_buffer
+process kill
+quit

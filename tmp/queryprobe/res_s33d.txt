@@ -1,0 +1,15 @@
+== scan self-encodes for fo>bo + dc==0 + m1 in {0,1}
+
+== ib=1 byte0 roles {02,7F,80}
+  ('s02-n4095-period', '0xe01'):
+    idx[34]=0x02: ok/4095 SAME
+    idx[34]=0x7f: refused/0
+    idx[34]=0x80: ok/4095 SAME
+  ('s03-n257-period', '0xe09'):
+    idx[30]=0x02: ok/257 SAME
+    idx[30]=0x7f: refused/0
+    idx[30]=0x80: ok/257 SAME
+
+== n=520 ext-ALIGN discriminator (lo-range [04,FF] vs [04,1C])
+  ds=520 bo=16 fo=16 rep=[65, 192, 255, 4, 2, 0, 0]
+  byte12 n=25 [4,28]

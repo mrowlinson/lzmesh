@@ -1,0 +1,132 @@
+L1 p= 1 n=10 ml= 9: o=('RAW',) p=('RAW',) pred=agree@1(rep) MISS
+L1 p= 2 n=12 ml=10: o=('RAW',) p=('RAW',) pred=p=2/p+1 MISS
+L1 p= 3 n=14 ml=11: o=('RAW',) p=('RAW',) pred=p=3/p+1 MISS
+L1 p= 4 n=16 ml=12: o=('RAW',) p=('RAW',) pred=p=4/p+1 MISS
+L1 p= 5 n=18 ml=13: o=('RAW',) p=('RAW',) pred=p=5/p+1 MISS
+L1 p= 6 n=20 ml=14: o=('RAW',) p=('RAW',) pred=p=6/p+1 MISS
+L1 p= 7 n=22 ml=15: o=('RAW',) p=('RAW',) pred=p=7/p+1 MISS
+L1 p= 8 n=24 ml=16: o=('RAW',) p=('RAW',) pred=p=8/p+1 MISS
+L1 p= 9 n=26 ml=17: o=('RAW',) p=('RAW',) pred=p=9/p+1 MISS
+L1 p=10 n=28 ml=18: o=('RAW',) p=('RAW',) pred=p=10/p+1 MISS
+L1 p=11 n=30 ml=19: o=('RAW',) p=('RAW',) pred=p=11/p+1 MISS
+L1 p=12 n=32 ml=20: o=('RAW',) p=('RAW',) pred=p=12/p+1 MISS
+L1 p=13 n=34 ml=21: o=('RAW',) p=('RAW',) pred=p=13/p+1 MISS
+L1 p=14 n=36 ml=22: o=('RAW',) p=('RAW',) pred=p=14/p+1 MISS
+L1 p=15 n=38 ml=23: o=('RAW',) p=('RAW',) pred=p=15/p+1 MISS
+L1 p=16 n=40 ml=24: o=('RAW',) p=('RAW',) pred=p=16/p+1 MISS
+L1 p=17 n=42 ml=25: o=('RAW',) p=('RAW',) pred=p=17/p+1 MISS
+L1 p=18 n=44 ml=26: o=('RAW',) p=('RAW',) pred=p=18/p+1 MISS
+L1 p=19 n=46 ml=27: o=(19, 249) p=(19, 249) pred=p=19/p+1 MISS
+L1 p=20 n=48 ml=28: o=(20, 250) p=(20, 250) pred=p=20/p+1 MISS
+L1 p=21 n=50 ml=29: o=(21, 251) p=(21, 251) pred=p=21/p+1 MISS
+L1 p=22 n=52 ml=30: o=(22, 252) p=(22, 252) pred=p=22/p+1 MISS
+L1 p=23 n=54 ml=31: o=(23, 253) p=(23, 253) pred=p=23/p+1 MISS
+L1 p=24 n=56 ml=32: o=(24, 254) p=(24, 254) pred=p=24/p+1 MISS
+L5 p= 4 n=16 ml=7: o=('RAW',) p=('RAW',) pred=p/p+1 MISS
+L5 p= 8 n=24 ml=7: o=('RAW',) p=('RAW',) pred=p/p+1 MISS
+L5 p=12 n=32 ml=7: o=('RAW',) p=('RAW',) pred=p/p+1 MISS
+L5 p=16 n=40 ml=7: o=('RAW',) p=('RAW',) pred=p/p+1 MISS
+L9 p= 4 n=16 ml=7: o=('RAW',) p=('RAW',) pred=p/p+1 MISS
+L9 p= 8 n=24 ml=7: o=('RAW',) p=('RAW',) pred=p/p+1 MISS
+L9 p=12 n=32 ml=7: o=('RAW',) p=('RAW',) pred=p/p+1 MISS
+L9 p=16 n=40 ml=7: o=('RAW',) p=('RAW',) pred=p/p+1 MISS
+=== v2 ===
+A L1 p= 1 n=64: o=(1, 7) p=(1, 7) agree@1 pow2=False
+A L1 p= 2 n=64: o=(2, 127) p=(2, 127) agree@2 pow2=True
+A L1 p= 3 n=64: o=(3, 191) p=(3, 191) agree@3 pow2=False
+A L1 p= 4 n=64: o=(4, 255) p=(4, 255) agree@4 pow2=True
+A L1 p= 5 n=64: o=(5, 255) p=(5, 255) agree@5 pow2=False
+A L1 p= 6 n=64: o=(6, 255) p=(6, 255) agree@6 pow2=False
+A L1 p= 7 n=64: o=(7, 255) p=(7, 255) agree@7 pow2=False
+A L1 p= 8 n=64: o=(8, 255) p=(8, 255) agree@8 pow2=True
+A L1 p= 9 n=64: o=(9, 255) p=(9, 255) agree@9 pow2=False
+A L1 p=10 n=64: o=(10, 255) p=(10, 255) agree@10 pow2=False
+A L1 p=11 n=64: o=(11, 255) p=(11, 255) agree@11 pow2=False
+A L1 p=12 n=64: o=(12, 255) p=(12, 255) agree@12 pow2=False
+A L1 p=13 n=64: o=(13, 255) p=(13, 255) agree@13 pow2=False
+A L1 p=14 n=64: o=(14, 255) p=(14, 255) agree@14 pow2=False
+A L1 p=15 n=64: o=(15, 255) p=(15, 255) agree@15 pow2=False
+A L1 p=16 n=64: o=(16, 255) p=(16, 255) agree@16 pow2=True
+A L1 p=17 n=64: o=(17, 255) p=(17, 255) agree@17 pow2=False
+A L1 p=18 n=64: o=(18, 255) p=(18, 255) agree@18 pow2=False
+A L1 p=19 n=64: o=(19, 255) p=(19, 255) agree@19 pow2=False
+A L1 p=20 n=64: o=(20, 255) p=(20, 255) agree@20 pow2=False
+A L1 p=21 n=64: o=(21, 255) p=(21, 255) agree@21 pow2=False
+A L1 p=22 n=64: o=(22, 255) p=(22, 255) agree@22 pow2=False
+A L1 p=23 n=64: o=(23, 255) p=(23, 255) agree@23 pow2=False
+A L1 p=24 n=64: o=(24, 255) p=(24, 255) agree@24 pow2=False
+=== v2 ===
+A L1 p= 1 n=64: o=(1, 7) p=(1, 7) agree@1 pow2=False
+A L1 p= 2 n=64: o=(2, 127) p=(2, 127) agree@2 pow2=True
+A L1 p= 3 n=64: o=(3, 191) p=(3, 191) agree@3 pow2=False
+A L1 p= 4 n=64: o=(4, 255) p=(4, 255) agree@4 pow2=True
+A L1 p= 5 n=64: o=(5, 255) p=(5, 255) agree@5 pow2=False
+A L1 p= 6 n=64: o=(6, 255) p=(6, 255) agree@6 pow2=False
+A L1 p= 7 n=64: o=(7, 255) p=(7, 255) agree@7 pow2=False
+A L1 p= 8 n=64: o=(8, 255) p=(8, 255) agree@8 pow2=True
+A L1 p= 9 n=64: o=(9, 255) p=(9, 255) agree@9 pow2=False
+A L1 p=10 n=64: o=(10, 255) p=(10, 255) agree@10 pow2=False
+A L1 p=11 n=64: o=(11, 255) p=(11, 255) agree@11 pow2=False
+A L1 p=12 n=64: o=(12, 255) p=(12, 255) agree@12 pow2=False
+A L1 p=13 n=64: o=(13, 255) p=(13, 255) agree@13 pow2=False
+A L1 p=14 n=64: o=(14, 255) p=(14, 255) agree@14 pow2=False
+A L1 p=15 n=64: o=(15, 255) p=(15, 255) agree@15 pow2=False
+A L1 p=16 n=64: o=(16, 255) p=(16, 255) agree@16 pow2=True
+A L1 p=17 n=64: o=(17, 255) p=(17, 255) agree@17 pow2=False
+A L1 p=18 n=64: o=(18, 255) p=(18, 255) agree@18 pow2=False
+A L1 p=19 n=64: o=(19, 255) p=(19, 255) agree@19 pow2=False
+A L1 p=20 n=64: o=(20, 255) p=(20, 255) agree@20 pow2=False
+A L1 p=21 n=64: o=(21, 255) p=(21, 255) agree@21 pow2=False
+A L1 p=22 n=64: o=(22, 255) p=(22, 255) agree@22 pow2=False
+A L1 p=23 n=64: o=(23, 255) p=(23, 255) agree@23 pow2=False
+A L1 p=24 n=64: o=(24, 255) p=(24, 255) agree@24 pow2=False
+=== v2 ===
+A L1 p= 1 n=64: o=(1, 7) p=(1, 7) agree@1 pow2=False
+A L1 p= 2 n=64: o=(2, 127) p=(2, 127) agree@2 pow2=True
+A L1 p= 3 n=64: o=(3, 191) p=(3, 191) agree@3 pow2=False
+A L1 p= 4 n=64: o=(4, 255) p=(4, 255) agree@4 pow2=True
+A L1 p= 5 n=64: o=(5, 255) p=(5, 255) agree@5 pow2=False
+A L1 p= 6 n=64: o=(6, 255) p=(6, 255) agree@6 pow2=False
+A L1 p= 7 n=64: o=(7, 255) p=(7, 255) agree@7 pow2=False
+A L1 p= 8 n=64: o=(8, 255) p=(8, 255) agree@8 pow2=True
+A L1 p= 9 n=64: o=(9, 255) p=(9, 255) agree@9 pow2=False
+A L1 p=10 n=64: o=(10, 255) p=(10, 255) agree@10 pow2=False
+A L1 p=11 n=64: o=(11, 255) p=(11, 255) agree@11 pow2=False
+A L1 p=12 n=64: o=(12, 255) p=(12, 255) agree@12 pow2=False
+A L1 p=13 n=64: o=(13, 255) p=(13, 255) agree@13 pow2=False
+A L1 p=14 n=64: o=(14, 255) p=(14, 255) agree@14 pow2=False
+A L1 p=15 n=64: o=(15, 255) p=(15, 255) agree@15 pow2=False
+A L1 p=16 n=64: o=(16, 255) p=(16, 255) agree@16 pow2=True
+A L1 p=17 n=64: o=(17, 255) p=(17, 255) agree@17 pow2=False
+A L1 p=18 n=64: o=(18, 255) p=(18, 255) agree@18 pow2=False
+A L1 p=19 n=64: o=(19, 255) p=(19, 255) agree@19 pow2=False
+A L1 p=20 n=64: o=(20, 255) p=(20, 255) agree@20 pow2=False
+A L1 p=21 n=64: o=(21, 255) p=(21, 255) agree@21 pow2=False
+A L1 p=22 n=64: o=(22, 255) p=(22, 255) agree@22 pow2=False
+A L1 p=23 n=64: o=(23, 255) p=(23, 255) agree@23 pow2=False
+A L1 p=24 n=64: o=(24, 255) p=(24, 255) agree@24 pow2=False
+B L1 p=16 n=40 (n>=48:False): o=('RAW',) p=('RAW',) NOCOMP(RAW/RAW)
+B L1 p=16 n=42 (n>=48:False): o=('RAW',) p=('RAW',) NOCOMP(RAW/RAW)
+B L1 p=16 n=44 (n>=48:False): o=(16, 250) p=(16, 250) agree@16
+B L1 p=16 n=46 (n>=48:False): o=(16, 252) p=(16, 252) agree@16
+B L1 p=16 n=48 (n>=48:True): o=(16, 254) p=(16, 254) agree@16
+B L1 p=16 n=50 (n>=48:True): o=(16, 255) p=(16, 255) agree@16
+B L1 p=16 n=52 (n>=48:True): o=(16, 255) p=(16, 255) agree@16
+B L1 p=16 n=54 (n>=48:True): o=(16, 255) p=(16, 255) agree@16
+B L1 p=16 n=56 (n>=48:True): o=(16, 255) p=(16, 255) agree@16
+B L1 p=16 n=58 (n>=48:True): o=(16, 255) p=(16, 255) agree@16
+B L1 p=16 n=60 (n>=48:True): o=(16, 255) p=(16, 255) agree@16
+C L1 p= 8 n=48 seed=0: o=(8, 255) p=(8, 255) agree@8
+C L1 p= 8 n=48 seed=1: o=(8, 255) p=(8, 255) agree@8
+C L1 p= 8 n=48 seed=2: o=(8, 255) p=(8, 255) agree@8
+C L1 p=20 n=48 seed=0: o=(20, 250) p=(20, 250) agree@20
+C L1 p=20 n=48 seed=1: o=(20, 250) p=(20, 250) agree@20
+C L1 p=20 n=48 seed=2: o=(20, 250) p=(20, 250) agree@20
+D L5 p= 4 ml=7: o=(4, 229) p=('RAW',) NOCOMP(4/RAW)
+D L5 p= 8 ml=7: o=(8, 229) p=('RAW',) NOCOMP(8/RAW)
+D L5 p=12 ml=7: o=(12, 229) p=('RAW',) NOCOMP(12/RAW)
+D L5 p=16 ml=7: o=(16, 229) p=('RAW',) NOCOMP(16/RAW)
+D L9 p= 4 ml=7: o=(4, 229) p=('RAW',) NOCOMP(4/RAW)
+D L9 p= 8 ml=7: o=(8, 229) p=('RAW',) NOCOMP(8/RAW)
+D L9 p=12 ml=7: o=(12, 229) p=('RAW',) NOCOMP(12/RAW)
+D L9 p=16 ml=7: o=(16, 229) p=('RAW',) NOCOMP(16/RAW)

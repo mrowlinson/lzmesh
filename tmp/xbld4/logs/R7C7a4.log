@@ -1,0 +1,78 @@
+=== R7C7a4 sel=e09 inlen=1048576 full=0 scr=0 ===
+--- encode L0 ---
+enc in=1048576 sel=0xe09 scratch=null ret=592120
+--- encode L1 ---
+STATUS: enc in=1048576 sel=0xe09 scratch=null ret=592120
+--- encode L2 ---
+STATUS: enc in=1048576 sel=0xe09 scratch=null ret=592120
+--- sha ---
+b1688873d8216c084339451a736723f5c02a94ec56dee20c7f69d8a3154a6764  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R7C7a4/L0.enc
+b1688873d8216c084339451a736723f5c02a94ec56dee20c7f69d8a3154a6764  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R7C7a4/L1.enc
+b1688873d8216c084339451a736723f5c02a94ec56dee20c7f69d8a3154a6764  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R7C7a4/L2.enc
+SAME_L0_L1=SAME SAME_L0_L2=SAME
+--- walk ---
+walk blocks=26 total=1048576 orig=1048576 sumok=True fffinal=True trailing=0 ok=True 
+  ('comp', 0, 9726, 9, 5466)
+  ('comp', 5476, 19154, 9, 10769)
+  ('comp', 16255, 37775, 9, 21320)
+  ('comp', 37585, 39246, 9, 22642)
+  ('comp', 60237, 40464, 9, 23194)
+  ('comp', 83441, 41644, 9, 23732)
+  ('comp', 107183, 42573, 9, 24162)
+  ('comp', 131355, 43141, 9, 24465)
+  ('comp', 155830, 44080, 9, 24946)
+  ('comp', 180786, 44607, 9, 25265)
+  ('comp', 206061, 45130, 9, 25592)
+  ('comp', 231663, 46002, 9, 26140)
+  ('comp', 257813, 46260, 9, 26229)
+  ('comp', 284052, 46826, 9, 26467)
+  ('comp', 310529, 47109, 9, 26848)
+  ('comp', 337387, 47298, 9, 26652)
+  ('comp', 364049, 47593, 9, 26763)
+  ('comp', 390822, 47801, 9, 26838)
+  ('comp', 417670, 48290, 9, 27001)
+  ('comp', 444681, 48263, 9, 27005)
+  ('comp', 471696, 48507, 9, 27128)
+  ('comp', 498834, 48611, 9, 27133)
+  ('comp', 525977, 48782, 9, 27252)
+  ('comp', 553239, 48822, 9, 27204)
+  ('comp', 580453, 20872, 9, 11656)
+  ('END', 592119)
+walkL0=0
+walkL1=0
+walkL2=0
+--- foot L0 ---
+b0 comp @0 ds=9726 bo=9 fo=5466 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=2272 len=280 lit=2583 dist=2251 rsv=0x0
+b1 comp @5476 ds=19154 bo=9 fo=10769 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=4912 len=283 lit=3241 dist=4867 rsv=0x0
+b2 comp @16255 ds=37775 bo=9 fo=21320 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9437 len=515 lit=5683 dist=9362 rsv=0x0
+b3 comp @37585 ds=39246 bo=9 fo=22642 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9490 len=440 lit=5414 dist=9421 rsv=0x0
+b4 comp @60237 ds=40464 bo=9 fo=23194 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9605 len=340 lit=4860 dist=9529 rsv=0x0
+b5 comp @83441 ds=41644 bo=9 fo=23732 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9691 len=278 lit=4428 dist=9611 rsv=0x0
+b6 comp @107183 ds=42573 bo=9 fo=24162 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9698 len=256 lit=4304 dist=9638 rsv=0x0
+b7 comp @131355 ds=43141 bo=9 fo=24465 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9742 len=225 lit=3972 dist=9702 rsv=0x0
+b8 comp @155830 ds=44080 bo=9 fo=24946 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9802 len=194 lit=3785 dist=9734 rsv=0x0
+b9 comp @180786 ds=44607 bo=9 fo=25265 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9878 len=146 lit=3291 dist=9827 rsv=0x0
+b10 comp @206061 ds=45130 bo=9 fo=25592 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9905 len=128 lit=3247 dist=9834 rsv=0x0
+b11 comp @231663 ds=46002 bo=9 fo=26140 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9941 len=123 lit=3045 dist=9868 rsv=0x0
+b12 comp @257813 ds=46260 bo=9 fo=26229 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9962 len=111 lit=3007 dist=9874 rsv=0x0
+b13 comp @284052 ds=46826 bo=9 fo=26467 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=9996 len=86 lit=2741 dist=9925 rsv=0x0
+b14 comp @310529 ds=47109 bo=9 fo=26848 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10009 len=70 lit=2654 dist=9943 rsv=0x0
+b15 comp @337387 ds=47298 bo=9 fo=26652 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10024 len=67 lit=2588 dist=9954 rsv=0x0
+b16 comp @364049 ds=47593 bo=9 fo=26763 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10044 len=54 lit=2450 dist=9980 rsv=0x0
+b17 comp @390822 ds=47801 bo=9 fo=26838 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10045 len=49 lit=2369 dist=9998 rsv=0x0
+b18 comp @417670 ds=48290 bo=9 fo=27001 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10063 len=47 lit=2313 dist=10006 rsv=0x0
+b19 comp @444681 ds=48263 bo=9 fo=27005 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10087 len=44 lit=2217 dist=10020 rsv=0x0
+b20 comp @471696 ds=48507 bo=9 fo=27128 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10074 len=51 lit=2240 dist=10017 rsv=0x0
+b21 comp @498834 ds=48611 bo=9 fo=27133 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10087 len=40 lit=2162 dist=10032 rsv=0x0
+b22 comp @525977 ds=48782 bo=9 fo=27252 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10093 len=46 lit=2144 dist=10033 rsv=0x0
+b23 comp @553239 ds=48822 bo=9 fo=27204 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=10102 len=50 lit=2076 dist=10044 rsv=0x0
+b24 comp @580453 ds=20872 bo=9 fo=11656 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=4313 len=13 lit=862 dist=4284 rsv=0x0
+--- MOK ---
+MOK E0D0 dec enclen=592120 cap=1048576 scratch=null ret=1048576
+MOK E0D1 STATUS: dec enclen=592120 cap=1048576 scratch=null ret=1048576
+MOK E0D2 STATUS: dec enclen=592120 cap=1048576 scratch=null ret=1048576
+MOK E1D0 dec enclen=592120 cap=1048576 scratch=null ret=1048576
+MOK E1D1 STATUS: dec enclen=592120 cap=1048576 scratch=null ret=1048576
+MOK E2D0 dec enclen=592120 cap=1048576 scratch=null ret=1048576
+MOK E2D2 STATUS: dec enclen=592120 cap=1048576 scratch=null ret=1048576
+MOK_FAIL=0 SAME01=SAME SAME02=SAME

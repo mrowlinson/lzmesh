@@ -1,0 +1,61 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-trigger.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-trigger.txt'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/trigger
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/trigger' (arm64).
+(lldb) breakpoint set -a 0x1963398bc
+Breakpoint 1: address = 0x00000001963398bc
+(lldb) breakpoint set -n sysctlbyname
+Breakpoint 2: where = libsystem_c.dylib`sysctlbyname, address = 0x000000018071acc8
+(lldb) run
+Process 69037 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/trigger' (arm64)
+Process 69037 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+libsystem_c.dylib`sysctlbyname:
+->  0x1852d6cc8 <+0>:  pacibsp 
+    0x1852d6ccc <+4>:  sub    sp, sp, #0x90
+    0x1852d6cd0 <+8>:  stp    x24, x23, [sp, #0x50]
+    0x1852d6cd4 <+12>: stp    x22, x21, [sp, #0x60]
+Target 0: (trigger) stopped.
+(lldb) continue
+Process 69037 resuming
+Process 69037 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+libsystem_c.dylib`sysctlbyname:
+->  0x1852d6cc8 <+0>:  pacibsp 
+    0x1852d6ccc <+4>:  sub    sp, sp, #0x90
+    0x1852d6cd0 <+8>:  stp    x24, x23, [sp, #0x50]
+    0x1852d6cd4 <+12>: stp    x22, x21, [sp, #0x60]
+Target 0: (trigger) stopped.
+(lldb) continue
+Process 69037 resuming
+Process 69037 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+libsystem_c.dylib`sysctlbyname:
+->  0x1852d6cc8 <+0>:  pacibsp 
+    0x1852d6ccc <+4>:  sub    sp, sp, #0x90
+    0x1852d6cd0 <+8>:  stp    x24, x23, [sp, #0x50]
+    0x1852d6cd4 <+12>: stp    x22, x21, [sp, #0x60]
+Target 0: (trigger) stopped.
+(lldb) continue
+Process 69037 resuming
+Process 69037 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+libsystem_c.dylib`sysctlbyname:
+->  0x1852d6cc8 <+0>:  pacibsp 
+    0x1852d6ccc <+4>:  sub    sp, sp, #0x90
+    0x1852d6cd0 <+8>:  stp    x24, x23, [sp, #0x50]
+    0x1852d6cd4 <+12>: stp    x22, x21, [sp, #0x60]
+Target 0: (trigger) stopped.
+(lldb) breakpoint list
+Current breakpoints:
+1: address = 0x00000001963398bc, locations = 1
+  1.1: address = 0x00000001963398bc, unresolved, hit count = 0 
+
+2: name = 'sysctlbyname', locations = 1, resolved = 1, hit count = 4
+  2.1: where = libsystem_c.dylib`sysctlbyname, address = 0x00000001852d6cc8, resolved, hit count = 4 
+
+(lldb) quit

@@ -1,0 +1,10 @@
+variants/ab_len_62.bin: patched ['10:62']
+dec sel=0xe05 in=51 cap=200 out=100
+P1 len62 ACCEPT-EXACT
+variants/p8_over.bin: patched ['6206:FE']
+decode returned 0
+dec sel=0xe05 in=394177 cap=1048576 out=0
+P2 p8-blk1-over REJECT-or-diff(see ret)
+variants/z64_blk0_over.bin: patched ['12:FE']
+dec sel=0xe05 in=79 cap=65536 out=65536
+P3 z64-blk0-over ACCEPT-EXACT

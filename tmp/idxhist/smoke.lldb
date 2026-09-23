@@ -1,0 +1,11 @@
+target create probe_host
+br set -n msh_decode_buffer
+br set -a 0x191752698
+br command add 2
+register read x23
+continue
+DONE
+br modify --auto-continue true 2
+run
+bt 3
+quit

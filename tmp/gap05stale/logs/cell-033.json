@@ -1,0 +1,545 @@
+{
+ "cell": 33,
+ "corp": "P8",
+ "seed": 3,
+ "level": "L00",
+ "alg": "0xe00",
+ "n": 60000,
+ "enc_len": 23603,
+ "dec_ret": 60000,
+ "reenc_ident": true,
+ "walk_ok": true,
+ "walk_why": "",
+ "nblocks": 3,
+ "sum_ds": 60000,
+ "blocks": [
+  {
+   "bi": 0,
+   "tag": 1,
+   "ds": 16385,
+   "bso": 15,
+   "fto": 6446,
+   "flags": 10,
+   "modes": [
+    2,
+    1,
+    0,
+    0
+   ],
+   "tok": 1,
+   "lenc": 5,
+   "litc": 16385,
+   "distc": 0,
+   "ib": 11,
+   "region": 6431,
+   "lanes": [
+    777,
+    1025,
+    769,
+    769,
+    770,
+    770,
+    770,
+    770
+   ],
+   "decode": "ok",
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "lanes_detail": [
+    {
+     "lane": 0,
+     "L": 777,
+     "C": 6216,
+     "k": 0,
+     "final": 0,
+     "pad": 0,
+     "blkoff": 791,
+     "event": false
+    },
+    {
+     "lane": 1,
+     "L": 1025,
+     "C": 8193,
+     "k": 7,
+     "final": 0,
+     "pad": 0,
+     "blkoff": 1816,
+     "event": false
+    },
+    {
+     "lane": 2,
+     "L": 769,
+     "C": 6149,
+     "k": 3,
+     "final": 18,
+     "pad": 0,
+     "blkoff": 2585,
+     "event": false
+    },
+    {
+     "lane": 3,
+     "L": 769,
+     "C": 6147,
+     "k": 5,
+     "final": 2,
+     "pad": 0,
+     "blkoff": 3354,
+     "event": false
+    },
+    {
+     "lane": 4,
+     "L": 770,
+     "C": 6156,
+     "k": 4,
+     "final": 13,
+     "pad": 0,
+     "blkoff": 4124,
+     "event": false
+    },
+    {
+     "lane": 5,
+     "L": 770,
+     "C": 6154,
+     "k": 6,
+     "final": 0,
+     "pad": 0,
+     "blkoff": 4894,
+     "event": false
+    },
+    {
+     "lane": 6,
+     "L": 770,
+     "C": 6154,
+     "k": 6,
+     "final": 2,
+     "pad": 0,
+     "blkoff": 5664,
+     "event": false
+    },
+    {
+     "lane": 7,
+     "L": 770,
+     "C": 6154,
+     "k": 6,
+     "final": 1,
+     "pad": 0,
+     "blkoff": 6434,
+     "event": false
+    }
+   ],
+   "snaps": {
+    "0": [
+     [
+      "header",
+      [
+       65,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "packed",
+      [
+       69,
+       3,
+       5,
+       3,
+       3,
+       4,
+       4,
+       4
+      ]
+     ],
+     [
+      "symbols",
+      [
+       6216,
+       8193,
+       6149,
+       6147,
+       6156,
+       6154,
+       6154,
+       6154
+      ]
+     ]
+    ],
+    "suf": [
+     6216,
+     8193,
+     6149,
+     6147,
+     6156,
+     6154,
+     6154,
+     6154
+    ]
+   }
+  },
+  {
+   "bi": 1,
+   "tag": 1,
+   "ds": 32768,
+   "bso": 15,
+   "fto": 12846,
+   "flags": 10,
+   "modes": [
+    2,
+    1,
+    0,
+    0
+   ],
+   "tok": 1,
+   "lenc": 5,
+   "litc": 32768,
+   "distc": 0,
+   "ib": 12,
+   "region": 12831,
+   "lanes": [
+    1545,
+    1537,
+    1537,
+    1538,
+    1538,
+    1538,
+    1538,
+    2048
+   ],
+   "decode": "ok",
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "lanes_detail": [
+    {
+     "lane": 0,
+     "L": 1545,
+     "C": 12357,
+     "k": 3,
+     "final": 0,
+     "pad": 0,
+     "blkoff": 8015,
+     "event": false
+    },
+    {
+     "lane": 1,
+     "L": 1537,
+     "C": 12293,
+     "k": 3,
+     "final": 18,
+     "pad": 0,
+     "blkoff": 9552,
+     "event": false
+    },
+    {
+     "lane": 2,
+     "L": 1537,
+     "C": 12291,
+     "k": 5,
+     "final": 2,
+     "pad": 0,
+     "blkoff": 11089,
+     "event": false
+    },
+    {
+     "lane": 3,
+     "L": 1538,
+     "C": 12303,
+     "k": 1,
+     "final": 109,
+     "pad": 0,
+     "blkoff": 12627,
+     "event": false
+    },
+    {
+     "lane": 4,
+     "L": 1538,
+     "C": 12303,
+     "k": 1,
+     "final": 18,
+     "pad": 0,
+     "blkoff": 14165,
+     "event": false
+    },
+    {
+     "lane": 5,
+     "L": 1538,
+     "C": 12304,
+     "k": 0,
+     "final": 182,
+     "pad": 0,
+     "blkoff": 15703,
+     "event": false
+    },
+    {
+     "lane": 6,
+     "L": 1538,
+     "C": 12304,
+     "k": 0,
+     "final": 109,
+     "pad": 0,
+     "blkoff": 17241,
+     "event": false
+    },
+    {
+     "lane": 7,
+     "L": 2048,
+     "C": 16384,
+     "k": 0,
+     "final": 119,
+     "pad": 0,
+     "blkoff": 19289,
+     "event": false
+    }
+   ],
+   "snaps": {
+    "0": [
+     [
+      "header",
+      [
+       65,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "packed",
+      [
+       69,
+       5,
+       3,
+       3,
+       3,
+       4,
+       4,
+       4
+      ]
+     ],
+     [
+      "symbols",
+      [
+       12357,
+       12293,
+       12291,
+       12303,
+       12303,
+       12304,
+       12304,
+       16384
+      ]
+     ]
+    ],
+    "suf": [
+     12357,
+     12293,
+     12291,
+     12303,
+     12303,
+     12304,
+     12304,
+     16384
+    ]
+   }
+  },
+  {
+   "bi": 2,
+   "tag": 1,
+   "ds": 10847,
+   "bso": 15,
+   "fto": 4280,
+   "flags": 10,
+   "modes": [
+    2,
+    1,
+    0,
+    0
+   ],
+   "tok": 1,
+   "lenc": 5,
+   "litc": 10847,
+   "distc": 0,
+   "ib": 10,
+   "region": 4265,
+   "lanes": [
+    518,
+    510,
+    509,
+    510,
+    510,
+    510,
+    510,
+    678
+   ],
+   "decode": "ok",
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "lanes_detail": [
+    {
+     "lane": 0,
+     "L": 518,
+     "C": 4137,
+     "k": 7,
+     "final": 0,
+     "pad": 0,
+     "blkoff": 19844,
+     "event": false
+    },
+    {
+     "lane": 1,
+     "L": 510,
+     "C": 4073,
+     "k": 7,
+     "final": 1,
+     "pad": 0,
+     "blkoff": 20354,
+     "event": false
+    },
+    {
+     "lane": 2,
+     "L": 509,
+     "C": 4071,
+     "k": 1,
+     "final": 36,
+     "pad": 0,
+     "blkoff": 20863,
+     "event": false
+    },
+    {
+     "lane": 3,
+     "L": 510,
+     "C": 4074,
+     "k": 6,
+     "final": 3,
+     "pad": 0,
+     "blkoff": 21373,
+     "event": false
+    },
+    {
+     "lane": 4,
+     "L": 510,
+     "C": 4074,
+     "k": 6,
+     "final": 0,
+     "pad": 0,
+     "blkoff": 21883,
+     "event": false
+    },
+    {
+     "lane": 5,
+     "L": 510,
+     "C": 4078,
+     "k": 2,
+     "final": 45,
+     "pad": 0,
+     "blkoff": 22393,
+     "event": false
+    },
+    {
+     "lane": 6,
+     "L": 510,
+     "C": 4075,
+     "k": 5,
+     "final": 3,
+     "pad": 0,
+     "blkoff": 22903,
+     "event": false
+    },
+    {
+     "lane": 7,
+     "L": 678,
+     "C": 5423,
+     "k": 1,
+     "final": 59,
+     "pad": 0,
+     "blkoff": 23581,
+     "event": false
+    }
+   ],
+   "snaps": {
+    "0": [
+     [
+      "header",
+      [
+       65,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "packed",
+      [
+       69,
+       5,
+       3,
+       3,
+       3,
+       4,
+       4,
+       4
+      ]
+     ],
+     [
+      "symbols",
+      [
+       4137,
+       4073,
+       4071,
+       4074,
+       4074,
+       4078,
+       4075,
+       5423
+      ]
+     ]
+    ],
+    "suf": [
+     4137,
+     4073,
+     4071,
+     4074,
+     4074,
+     4078,
+     4075,
+     5423
+    ]
+   }
+  }
+ ],
+ "events": [],
+ "lanes_total": 24,
+ "lanes_nonempty": 24,
+ "comp_nonempty_bs": 3,
+ "replay": "match",
+ "overshoot": [
+  2,
+  2,
+  2
+ ],
+ "mok": true,
+ "eshat": "1846ee4a8ebdd0a9"
+}

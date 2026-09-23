@@ -1,0 +1,40 @@
+# apple_ref_blob=857 port_ref_blob=4102
+case	apple	port	verdict
+enc_empty_n0	rc=1 sha=44bd24d473ccebb4	rc=1 sha=44bd24d473ccebb4	AGREE
+enc_nullsrc_len0	rc=1 sha=44bd24d473ccebb4	rc=1 sha=44bd24d473ccebb4	AGREE
+enc_nullsrc_lenN	CRASH-SIGSEGV	rc=0 sha=-	DIFF
+enc_nulldst_cap0	rc=0 sha=-	rc=0 sha=-	AGREE
+enc_nulldst_capN	rc=0 sha=-	rc=0 sha=-	AGREE
+enc_cap0	rc=0 sha=-	rc=0 sha=-	AGREE
+enc_tiny1	rc=0 sha=-	rc=0 sha=-	AGREE
+enc_tiny7	rc=0 sha=-	rc=0 sha=-	AGREE
+enc_badlevel_E02	rc=0 sha=-	rc=0 sha=-	AGREE
+enc_neglevel	rc=0 sha=-	rc=0 sha=-	AGREE
+enc_inplace	rc=90 sha=87346fa7148b1851	rc=106 sha=c92a6c723651895e	DIFF
+enc_overlap	rc=90 sha=87346fa7148b1851	rc=106 sha=3c79c715c95cab74	DIFF
+enc_null_vs_sized_scratch	rc=1 sha=SELFOK	rc=1 sha=SELFOK	AGREE
+enc_normal_100	rc=90 sha=87346fa7148b1851	rc=106 sha=820f6d01e585a801	DIFF
+enc_normal_4096	rc=857 sha=b893f3a1f88d6178	rc=4102 sha=3b79b5b67d48a9de	DIFF
+enc_level0_4096	rc=2012 sha=faa88e0c51d31a9b	rc=4102 sha=3b79b5b67d48a9de	DIFF
+enc_level1_4096	rc=921 sha=9ae13b757b2a498b	rc=4102 sha=3b79b5b67d48a9de	DIFF
+enc_level9_4096	rc=855 sha=3f3a1220b1bc8caa	rc=4102 sha=3b79b5b67d48a9de	DIFF
+dec_apple_blob_full	rc=4096 sha=e8e75f55c897940b	rc=0 sha=-	DIFF
+dec_port_blob_full	rc=4096 sha=e8e75f55c897940b	rc=4096 sha=e8e75f55c897940b	AGREE
+dec_empty_n0	rc=0 sha=-	rc=0 sha=-	AGREE
+dec_nullsrc_len0	rc=0 sha=-	rc=0 sha=-	AGREE
+dec_nullsrc_lenN	CRASH-SIGSEGV	rc=0 sha=-	DIFF
+dec_nulldst_cap0	rc=0 sha=-	rc=0 sha=-	AGREE
+dec_nulldst_capN	CRASH-SIGSEGV	rc=0 sha=-	DIFF
+dec_cap0	rc=0 sha=-	rc=0 sha=-	AGREE
+dec_tiny1_valid	rc=1 sha=44bd96d473cdad6a	rc=0 sha=-	DIFF
+dec_tiny100_valid	rc=100 sha=d519a3b528ee0a26	rc=0 sha=-	DIFF
+dec_garbage	rc=0 sha=-	rc=0 sha=-	AGREE
+dec_trunc_half	rc=0 sha=-	rc=0 sha=-	AGREE
+dec_1byte_00	rc=0 sha=-	rc=0 sha=-	AGREE
+dec_1byte_FF	rc=0 sha=-	rc=0 sha=-	AGREE
+dec_inplace	rc=0 sha=-	rc=0 sha=-	AGREE
+sizer_valid	rc=4096 sha=-	rc=4096 sha=-	AGREE
+sizer_garbage	rc=0 sha=N/A	rc=0 sha=-	AGREE
+sizer_empty	rc=0 sha=N/A	rc=0 sha=-	AGREE
+scratch_sizes	rc=11222576 sha=11812400/65536	rc=11222576 sha=11812400/65536	AGREE
+# agree=24 total=37

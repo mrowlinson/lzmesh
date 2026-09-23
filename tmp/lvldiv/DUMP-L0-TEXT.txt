@@ -1,0 +1,49 @@
+--- L0-TEXT 0E01 len=129 fnv8ish=696220ee
+walk=ok end=128 nblk=1
+  cmp@0 dec=344 bit=36 foot=118 region=82 flags=0402 modes={'lit': 2, 'tok': 0, 'len': 0, 'dst': 2} tc=17 lc=10 litc=61 dc=16 curok=True
+    lit: HUF
+    tok raw=e53f24253f24253fe63f24253fe63fe580 n=17
+      t0=e5 {'t': 229, 'lit': 3, 'new': 1, 'len5': 5}
+      t1=3f {'t': 63, 'lit': 0, 'new': 1, 'len5': 31}
+      t2=24 {'t': 36, 'lit': 0, 'new': 1, 'len5': 4}
+      t3=25 {'t': 37, 'lit': 0, 'new': 1, 'len5': 5}
+      t4=3f {'t': 63, 'lit': 0, 'new': 1, 'len5': 31}
+      t5=24 {'t': 36, 'lit': 0, 'new': 1, 'len5': 4}
+      t6=25 {'t': 37, 'lit': 0, 'new': 1, 'len5': 5}
+      t7=3f {'t': 63, 'lit': 0, 'new': 1, 'len5': 31}
+      t8=e6 {'t': 230, 'lit': 3, 'new': 1, 'len5': 6}
+      t9=3f {'t': 63, 'lit': 0, 'new': 1, 'len5': 31}
+      t10=24 {'t': 36, 'lit': 0, 'new': 1, 'len5': 4}
+      t11=25 {'t': 37, 'lit': 0, 'new': 1, 'len5': 5}
+      t12=3f {'t': 63, 'lit': 0, 'new': 1, 'len5': 31}
+      t13=e6 {'t': 230, 'lit': 3, 'new': 1, 'len5': 6}
+      t14=3f {'t': 63, 'lit': 0, 'new': 1, 'len5': 31}
+      t15=e5 {'t': 229, 'lit': 3, 'new': 1, 'len5': 5}
+      … +1 more
+    len: 2c020204000203010301 n=10
+    dst: HUF
+--- L0-TEXT 0E05 len=120 fnv8ish=3c4eb644
+walk=ok end=119 nblk=1
+  cmp@0 dec=344 bit=45 foot=109 region=64 flags=0002 modes={'lit': 2, 'tok': 0, 'len': 0, 'dst': 0} tc=19 lc=8 litc=57 dc=9 curok=True
+    lit: HUF
+    tok raw=e53f24151714157f22153f24153f23151713c0 n=19
+      t0=e5 {'t': 229, 'lit': 3, 'new': 1, 'len5': 5}
+      t1=3f {'t': 63, 'lit': 0, 'new': 1, 'len5': 31}
+      t2=24 {'t': 36, 'lit': 0, 'new': 1, 'len5': 4}
+      t3=15 {'t': 21, 'lit': 0, 'new': 0, 'rep': 2, 'len3': 5}
+      t4=17 {'t': 23, 'lit': 0, 'new': 0, 'rep': 2, 'len3': 7}
+      t5=14 {'t': 20, 'lit': 0, 'new': 0, 'rep': 2, 'len3': 4}
+      t6=15 {'t': 21, 'lit': 0, 'new': 0, 'rep': 2, 'len3': 5}
+      t7=7f {'t': 127, 'lit': 1, 'new': 1, 'len5': 31}
+      t8=22 {'t': 34, 'lit': 0, 'new': 1, 'len5': 2}
+      t9=15 {'t': 21, 'lit': 0, 'new': 0, 'rep': 2, 'len3': 5}
+      t10=3f {'t': 63, 'lit': 0, 'new': 1, 'len5': 31}
+      t11=24 {'t': 36, 'lit': 0, 'new': 1, 'len5': 4}
+      t12=15 {'t': 21, 'lit': 0, 'new': 0, 'rep': 2, 'len3': 5}
+      t13=3f {'t': 63, 'lit': 0, 'new': 1, 'len5': 31}
+      t14=23 {'t': 35, 'lit': 0, 'new': 1, 'len5': 3}
+      t15=15 {'t': 21, 'lit': 0, 'new': 0, 'rep': 2, 'len3': 5}
+      … +3 more
+    len: 2c021a0302031b05 n=8
+    dst syms: 17111a131c111a121b n=9
+first-diff 0E01-vs-0E05: off=5 58 01 00 00 24 00 76 00 e5 3f 24 25 3f 24 25 3f VS 58 01 00 00 2d 00 6d 00 e5 3f 24 15 17 14 15 7f

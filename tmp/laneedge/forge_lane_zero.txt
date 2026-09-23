@@ -1,0 +1,10 @@
+FORGE_LANE base kind=4 n=50000 enc=10650 target=0 bpos=0 ib=10 isz=10 pay=5662 lanes=[725,703,710,705,707,708,698] s7=4956
+FLANE mode=0 trial=0 zero-one fields=[0,703,710,705,707,708,698] s7=4231 pay=5662 s7_gt_pay=0 dec_ret=0 REJECT
+FLANE mode=0 trial=1 zero-one fields=[725,0,710,705,707,708,698] s7=4253 pay=5662 s7_gt_pay=0 dec_ret=0 REJECT
+FLANE mode=0 trial=2 zero-one fields=[725,703,0,705,707,708,698] s7=4246 pay=5662 s7_gt_pay=0 dec_ret=0 REJECT
+FLANE mode=0 trial=3 zero-one fields=[725,703,710,0,707,708,698] s7=4251 pay=5662 s7_gt_pay=0 dec_ret=0 REJECT
+FLANE mode=0 trial=4 zero-one fields=[725,703,710,705,0,708,698] s7=4249 pay=5662 s7_gt_pay=0 dec_ret=0 REJECT
+FLANE mode=0 trial=5 zero-one fields=[725,703,710,705,707,0,698] s7=4248 pay=5662 s7_gt_pay=0 dec_ret=0 REJECT
+FLANE mode=0 trial=6 zero-one fields=[725,703,710,705,707,708,0] s7=4258 pay=5662 s7_gt_pay=0 dec_ret=0 REJECT
+FORGE_LANE base kind=4 n=50000 enc=10650 target=0 bpos=0 ib=10 isz=10 pay=5662 lanes=[725,703,710,705,707,708,698] s7=4956
+FLANE mode=1 trial=0 all-zero-07 fields=[0,0,0,0,0,0,0] s7=0 pay=5662 s7_gt_pay=0 dec_ret=0 REJECT

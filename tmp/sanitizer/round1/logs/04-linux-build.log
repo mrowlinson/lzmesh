@@ -1,0 +1,6 @@
+APT-EXIT: 0
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+GNU Make 4.3
+2
+LINUX-BUILD-EXIT: 0
+sh: 1: xxd: not found

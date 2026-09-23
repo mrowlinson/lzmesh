@@ -1,0 +1,7 @@
+ORD-1 run2+D8bad: ret=0 dst=41 42 43 cc cc cc cc cc cc cc cc cc cc cc cc cc
+ORD-1b run2+D1ok(ds20→C17): ret=0 dst=41 42 43 43 43 cc cc cc cc cc cc cc cc cc cc cc
+ORD-2 R1-16: ret=0 dst=41 00 00 cc cc cc cc cc cc cc cc cc cc cc cc cc
+ORD-3 R1-08: ret=0 dst=41 cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc
+ORD-4 R1-11: ret=0 dst=41 00 00 00 00 cc cc cc cc cc cc cc cc cc cc cc
+ORD-5 R1-13: ret=0 dst=41 cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc
+ORD-6 tok1ok+tok2(run2+D8): ret=0 dst=41 41 41 42 43 00 00 00 00 00 00 00 00 00 00 00 00 00 00 cc cc cc cc cc cc cc cc cc cc cc cc cc

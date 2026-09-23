@@ -1,0 +1,58 @@
+(lldb) command source -s 0 'run_cut_4.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/run_cut_4.txt'.
+(lldb) settings set auto-confirm true
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64).
+(lldb) settings set target.run-args 5 16403 64 4
+(lldb) b main
+Breakpoint 1: where = t1src`main + 56 at t1src.c:54:10, address = 0x0000000100000570
+(lldb) process launch
+warning: t1src was compiled with optimization - stepping may behave oddly; variables may not be available.
+Process 11764 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64)
+Process 11764 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000570 t1src`main(argc=5, argv=0x000000016fdff1c8) at t1src.c:54:10 [opt]
+   51  	
+   52  	int main(int argc, char **argv) {
+   53  	    size_t cap = 1 << 20;
+-> 54  	    in = malloc(cap); enc = malloc(cap + 65536); dec = malloc(cap);
+    	         ^
+   55  	    if (!in || !enc || !dec) return 2;
+   56  	    if (argc >= 2 && !strcmp(argv[1], "sweep")) {
+   57  	        int level = atoi(argv[2]); size_t lo = atol(argv[3]), hi = atol(argv[4]);
+Target 0: (t1src) stopped.
+(lldb) script t=lldb.debugger.GetSelectedTarget();B0=t.FindSymbols('msh_encode_buffer')[0].GetSymbol().GetStartAddress().GetLoadAddress(t);[t.BreakpointCreateByAddress(B0+o) for o in (7676,7740)]
+[SBBreakpoint: id = 2, address = libcompression.dylib[0x000000019175493c], locations = 1, SBBreakpoint: id = 3, address = libcompression.dylib[0x000000019175497c], locations = 1]
+(lldb) br command add 2
+(lldb) br command add 3
+(lldb) continue
+(lldb)  register read w9 w3 w28 w8 w10
+      w9 = 0x00004013
+      w3 = 0x00004013
+     w28 = 0x0000400a
+      w8 = 0x00000001
+     w10 = 0x00004000
+(lldb)  continue
+Process 11764 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w1 w8 w10 w9
+      w1 = 0x00004001
+      w8 = 0x00000001
+     w10 = 0x00004000
+      w9 = 0x00004000
+(lldb)  continue
+Process 11764 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w9 w3 w28 w8 w10
+      w9 = 0x00004014
+      w3 = 0x00004013
+     w28 = 0x0000400b
+      w8 = 0x00004001
+     w10 = 0x0000c001
+(lldb)  continue
+Process 11764 resuming
+Command #2 'continue' continued the target.
+lvl=5 n=16403 enc=12365 nblocks=2 walk=1 dec=16403 mok=1 raws=[16385/01,18/00]
+  blk0: bo=15 fo=12331 flags=000a tok=1 len=5 lit=16385 dist=0 spend=16391
+Process 11764 resuming
+Process 11764 exited with status = 0 (0x00000000)

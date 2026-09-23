@@ -1,0 +1,54 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+breakpoint set --name main
+run 1
+memory region 0x1ecbad9f8
+memory read -c 1 -f x -g 8 0x1ecbad9f8
+memory read -c 1 -f x -g 8 0x1ecbadd08
+memory read -c 1 -f x -g 8 0x1ecbb1018
+memory read -c 1 -f x -g 8 0x1ecbb0f00
+memory read -c 1 -f x -g 8 0x1ecbae230
+memory read -c 1 -f x -g 8 0x1ecbae250
+memory read -c 1 -f x -g 8 0x1ecbae260
+memory read -c 1 -f x -g 8 0x1ecbaf6e8
+memory read -c 1 -f x -g 8 0x1ecbade58
+memory read -c 1 -f x -g 8 0x1ecbadf08
+memory read -c 1 -f x -g 8 0x1ecbaf8b8
+memory read -c 1 -f x -g 8 0x1ecbadfd8
+memory read -c 1 -f x -g 8 0x1ecbae080
+memory read -c 1 -f x -g 8 0x1ecbae228
+memory read -c 1 -f x -g 8 0x1ecbae240
+memory read -c 1 -f x -g 8 0x1ecbae248
+memory read -c 1 -f x -g 8 0x1ecbae268
+memory read -c 1 -f x -g 8 0x1ecbaff00
+memory read -c 1 -f x -g 8 0x1ecbaff30
+memory read -c 1 -f x -g 8 0x1ecbaff70
+memory read -c 1 -f x -g 8 0x1ecbb1900
+memory read -c 1 -f x -g 8 0x1ecbb1908
+memory read -c 1 -f x -g 8 0x1ecbb1948
+memory read -c 1 -f x -g 8 0x1ecbb19d8
+memory read -c 1 -f x -g 8 0x1ecbb1a18
+memory read -c 1 -f x -g 8 0x1ecbb1a20
+memory read -c 1 -f x -g 8 0x1ecbb1a28
+memory read -c 1 -f x -g 8 0x1ecbb1a38
+memory read -c 1 -f x -g 8 0x1ecbb04d0
+memory read -c 1 -f x -g 8 0x1ecbb0700
+memory read -c 1 -f x -g 8 0x1ecbae640
+memory read -c 1 -f x -g 8 0x1ecbae7d0
+memory read -c 1 -f x -g 8 0x1ecbb0a00
+memory read -c 1 -f x -g 8 0x1ecbb11d0
+memory read -c 1 -f x -g 8 0x1ecbacae0
+memory read -c 1 -f x -g 8 0x1ecbae738
+memory read -c 1 -f x -g 8 0x1ecbb1010
+memory read -c 1 -f x -g 8 0x1ecbb1020
+memory read -c 1 -f x -g 8 0x1ecba2e00
+memory read -c 1 -f x -g 8 0x1ecba2e20
+memory read -c 1 -f x -g 8 0x1ecba2df8
+memory read -c 1 -f x -g 8 0x1ecba2e10
+memory read -c 1 -f x -g 8 0x1ecba2e18
+memory read -c 1 -f x -g 8 0x1ecba2e68
+memory read -c 1 -f x -g 8 0x1ecbb1868
+memory read -c 1 -f x -g 8 0x1ecbb1898
+memory read -c 1 -f x -g 8 0x1ecbb18e0
+memory read -c 1 -f x -g 8 0x1ecbb18f8
+memory read -c 1 -f x -g 8 0x1ecbb1928
+quit

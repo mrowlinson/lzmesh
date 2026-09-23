@@ -1,0 +1,15 @@
+in=inputs/v5_p21_4k_e05.bin sel=0xE05 slide=0x4bbc000 load=0x196303000 file=0x191747000
+locs_ok=True hits=1 wall=0.4s maxhits=60000
+A_c15=0
+A_T3=0
+A_T1=0
+A_c7=0
+A_T2=0
+B_c15=1 21:1
+B_T3=0
+B_T1=0
+B_c7=0
+B_T2=0
+invA_T3eqT1eqc7=True invB_T3eqT1eqc7=True invA_T2leT3lec15=True invB_T2leT3lec15=True
+OOB_A_T3=[] OOB_A_T2=[] OOB_B_T3=[] OOB_B_T2=[]
+zero_A_T3=0 zero_A_T2=0 zero_B_T3=0 zero_B_T2=0

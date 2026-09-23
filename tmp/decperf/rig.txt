@@ -1,0 +1,20 @@
+== date ==
+2026-09-17T04:39:55Z
+== uname ==
+Darwin MacBook-Pro.lan 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:22:49 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6000 arm64
+== sw_vers ==
+ProductName:		macOS
+ProductVersion:		27.0
+BuildVersion:		26A428
+== sysctl ==
+hw.model: MacBookPro18,4
+hw.ncpu: 10
+hw.physicalcpu: 10
+hw.logicalcpu: 10
+hw.memsize: 34359738368
+hw.pagesize: 16384
+machdep.cpu.brand_string: Apple M1 Max
+kern.osrelease: 27.0.0
+== dylib stat (metadata only) ==
+== predictions mtime (must predate probe log) ==
+PREDICTIONS.md mtime=Sep 17 00:39:05 2026

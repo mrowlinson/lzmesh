@@ -1,0 +1,51 @@
+table VM guess 0x1917acc24
+disassembled 103667 insns
+--- site head 0x191753314 ---
+  0x191753314: cmp w8, #6
+  0x191753318: mov w9, #6
+  0x19175331c: csel w9, w8, w9, lo
+  0x191753320: adrp x10, #0x1917ac000
+  0x191753324: add x10, x10, #0xc24
+  0x191753328: ldr w9, [x10, w9, uxtw #2]
+  0x19175332c: sub w21, w28, w11
+  0x191753330: cmp w21, w9
+  0x191753334: b.hs #0x191753504
+  0x191753338: cbz w8, #0x191753504
+  INFO: {'cmp': 6735344432, 'load': 6735344424, 'dreg': 'w21', 'breg': 'w9', 'idxreg': 'w9', 'br8': 'b.hs #0x191753504', 'skip': '#0x191753504', 'br9': 'cbz w8, #0x191753504', 'take': 'fallthrough 0x19175333c'}
+--- site head 0x1917540a8 ---
+  0x1917540a8: cmp w8, #6
+  0x1917540ac: mov w9, #6
+  0x1917540b0: csel w9, w8, w9, lo
+  0x1917540b4: adrp x10, #0x1917ac000
+  0x1917540b8: add x10, x10, #0xc24
+  0x1917540bc: ldr w9, [x10, w9, uxtw #2]
+  0x1917540c0: sub w26, w28, w11
+  0x1917540c4: cmp w26, w9
+  0x1917540c8: b.hs #0x191754458
+  0x1917540cc: cbz w8, #0x191754458
+  INFO: {'cmp': 6735347908, 'load': 6735347900, 'dreg': 'w26', 'breg': 'w9', 'idxreg': 'w9', 'br8': 'b.hs #0x191754458', 'skip': '#0x191754458', 'br9': 'cbz w8, #0x191754458', 'take': 'fallthrough 0x1917540d0'}
+--- site head 0x1917542d4 ---
+  0x1917542d4: cmp w21, #6
+  0x1917542d8: mov w12, #6
+  0x1917542dc: csel w12, w21, w12, lo
+  0x1917542e0: adrp x13, #0x1917ac000
+  0x1917542e4: add x13, x13, #0xc24
+  0x1917542e8: ldr w12, [x13, w12, uxtw #2]
+  0x1917542ec: sub w11, w27, w11
+  0x1917542f0: cmp w11, w12
+  0x1917542f4: b.lo #0x1917543ec
+  0x1917542f8: b #0x191754428
+  INFO: {'cmp': 6735348464, 'load': 6735348456, 'dreg': 'w11', 'breg': 'w12', 'idxreg': 'w12', 'br8': 'b.lo #0x1917543ec', 'take': '#0x1917543ec', 'br9': 'b #0x191754428', 'skip': '#0x191754428'}
+--- site head 0x1917543c8 ---
+  0x1917543c8: cmp w21, #6
+  0x1917543cc: mov w11, #6
+  0x1917543d0: csel w11, w21, w11, lo
+  0x1917543d4: adrp x13, #0x1917ac000
+  0x1917543d8: add x13, x13, #0xc24
+  0x1917543dc: ldr w13, [x13, w11, uxtw #2]
+  0x1917543e0: sub w11, w27, w12
+  0x1917543e4: cmp w11, w13
+  0x1917543e8: b.hs #0x191754428
+  0x1917543ec: cbz w21, #0x191754428
+  INFO: {'cmp': 6735348708, 'load': 6735348700, 'dreg': 'w11', 'breg': 'w13', 'idxreg': 'w11', 'br8': 'b.hs #0x191754428', 'skip': '#0x191754428', 'br9': 'cbz w21, #0x191754428', 'take': 'fallthrough 0x1917543f0'}
+total sites: 4

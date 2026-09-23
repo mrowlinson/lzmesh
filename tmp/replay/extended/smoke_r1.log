@@ -1,0 +1,18 @@
+python3 tests/battery/battery.py --oracle ./oracle_probe --port ./port_cli \
+		--out results/smoke --tier smoke
+{
+  "cells": 1232,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 72.1,
+  "tier": "smoke",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe05"
+  ],
+  "verdict": "PASS"
+}

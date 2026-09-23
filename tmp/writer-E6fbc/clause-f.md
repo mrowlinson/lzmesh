@@ -1,0 +1,12 @@
+CR-1224 gap07b9 port-harness MUSTs + unresolved carried. [INFERRED from CR-1219..CR-1223]
+- port MUST insert take starts+interiors (F1): V01 probe dist 4026 sb8 sym41; K01 dist 111 sym1e.
+- port MUST NOT implement SP1 parity (F2): S odd takes identical even modulo take1 (S02 take2 p46 mlen12 dist14 new).
+- port MUST H7* token-only spend + defer over-budget token (F3/D2): 20K/60K/100K random SINGLE RAW; K08 exact [16385,31644] deferral.
+- port MUST rep-min gate (F4, exact value U2): NO rep-2/3/4 takes (M04 terminator+5lits); rep-19 taken.
+- port MUST reproduce F5 delays byte-exact once mechanism known (BLOCKER): V01+4 V09+2 V11+3 C11+4 K03+2 K04+1 K05+3 K07+5; K01/02/06 +0. MUST NOT fake via run length.
+- port MUST real S5.5-test4 attempt-and-compare (F6): C1060 enc=1034 COMP; threshold in (0.003,0.056).
+- port MUST terminator accounting (F7): tc includes len2-rep0 iff trailing lits>0.
+- port MUST P 16/16 + S-even 8/8 + V-ctrl 8/8 + threshold 21/22 + runs 27B + S3.11 sb0/sb1 exact vectors.
+- harness MUST assert killers: P16 + Seven8 + Vctrl8 + Sodd0/8 (expect FAIL until F2 applied = pass) + Vdisc0/8 + C-fails + K08 + M01 + MOK 76/76 + walk-exact 76/76; MUST flag absolute-number porting outside host27 leg as variant-confusion.
+- unresolved carried U1 skip trigger (F5 shift-map battery) + U2 rep-min exact + dist (k x dist matrix) + U3 backext (B2-lite + crafted cell) + U4 hash_bits observability (hb-step byte-compare multi-size same-prefix) + U5 lazy margins (LAZY2 traps) + U6 H8 replacement (real estimator).
+- Part A verdict: CONFIRM enforceable limbs as port MUSTs; behavior-pinned wording-residual OPEN U1-U6 per GAP07B9 unresolved.

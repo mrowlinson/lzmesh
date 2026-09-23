@@ -1,0 +1,301 @@
+# win 1525..1555 step1 sz38
+P1525 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=474a986594179497
+P1526 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=c2419afd1c1a1dae
+P1527 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=2402a465774b43b0
+P1528 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=f06addb0b0c2a2e8
+P1529 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=aec43569c0810f32
+P1530 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=6e665fe2007a6973
+P1531 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=8f60e2b414b9dbcc
+P1532 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=19be1c3f83ab26e2
+P1533 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=7ec9c528c79ac46f
+P1534 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=443522fa0f33a6a7
+P1535 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=24d148eb0a1ad559
+P1536 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=7144d4d855c54107
+P1537 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=cfe4c6b13f24e2d4
+P1538 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=66054bd7cb9a37ee
+P1539 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=6f0f0edb706bd711
+P1540 R enc=8198  sha=b57fb784793e9bdd
+P1541 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=ee51bcee6e6323dc
+P1542 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=54cd6f994a84fe38
+P1543 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=0ac2d89ae5b0648e
+P1544 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=14bc4d7364763e95
+P1545 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=c6a4c85753ce2c04
+P1546 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=c06883aaa4a66520
+P1547 R enc=8198  sha=0268b5d2c6c3f108
+P1548 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=1c2dd826008f3905
+P1549 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=97d0b5ec8e3bc797
+P1550 R enc=8198  sha=36fa1f0607888b06
+P1551 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=310d35075bc27186
+P1552 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=4bb252d632c034db
+P1553 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=9b40a66bb5fa4b48
+P1554 R enc=8198  sha=54eff4f1891abf5a
+P1555 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=349c8f37f3113822
+# win 1570..1605 step1 sz38
+P1570 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=7217f722f2528c9c
+P1571 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=07b737972cf3dfa9
+P1572 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=9d6df487189c999d
+P1573 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=caf05c1de583fb68
+P1574 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=2b631e8504e1e16a
+P1575 R enc=8198  sha=b87fc47e6f628c6f
+P1576 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=e35a55e6df9262af
+P1577 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=ec5d99931882ba89
+P1578 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=708d55b166d8816f
+P1579 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=d55d69b93efaf8ef
+P1580 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=17c89b25731b6b9f
+P1581 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=d6441e2467d977c3
+P1582 R enc=8198  sha=00e34025a2b2b55a
+P1583 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=e0d9f6d23c5a812a
+P1584 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=1f94099c112376cc
+P1585 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=c5fa25667a4a42fd
+P1586 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=65e9d92bca5be771
+P1587 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=e3da5bd5b58de0fd
+P1588 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=ddee269e1f5201c2
+P1589 R enc=8198  sha=7aae2c35a54140b0
+P1590 R enc=8198  sha=37513f4a96a8fae9
+P1591 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=4162698f0de0fc8a
+P1592 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=ba74e60894dc44dc
+P1593 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=26c3c2adf42201cc
+P1594 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=72debe83471f841d
+P1595 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=c74aae40970e14ba
+P1596 R enc=8198  sha=a99b9d9371036edd
+P1597 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=afeed4ef3babe363
+P1598 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=c676e1ac7e3c2e67
+P1599 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=64ce87950e0b040d
+P1600 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=e0903b35ea46c003
+P1601 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=8f5f84895ff661e0
+P1602 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=5e0bdfd4d2d9b212
+P1603 R enc=8198  sha=6c533be3c3c50476
+P1604 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=73883c67e36530d2
+P1605 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=18cf94299a727ed5
+# win 1720..1780 step1 sz38
+P1720 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=9745961086422b7a
+P1721 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=b5fe86827d57ecd6
+P1722 R enc=8198  sha=4a96c40605952b2e
+P1723 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=c06c483dbb029901
+P1724 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=18b3b231c8d4921b
+P1725 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=f764748df7fe1950
+P1726 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=4746b7d4187247ca
+P1727 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=7ee9221b4f4cb4c7
+P1728 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=997e44de81864767
+P1729 R enc=8198  sha=81c9d230e24fcc82
+P1730 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=f5f67bb52a4d5b2e
+P1731 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=74642c9fb84296da
+P1732 R enc=8198  sha=dae680a4fa19ebc8
+P1733 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=d0223706994b579f
+P1734 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=c9f8edbe788cc82f
+P1735 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=fc2cf499416b9f9a
+P1736 R enc=8198  sha=62fb4d684432b1fe
+P1737 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=ac5b9afe4d01a3b2
+P1738 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=bfa238999c7b107c
+P1739 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=7b1a2a52a08287d2
+P1740 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=40eb3869ea48de4f
+P1741 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=1d9ad4c4bab4c8d2
+P1742 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=02814108be882c7a
+P1743 R enc=8198  sha=9ee987446a007a7a
+P1744 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=c7b0771ecbeff0d1
+P1745 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=35fc0aa303087517
+P1746 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=1c58e99b70a181d7
+P1747 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=fa74e2ae47c95e3a
+P1748 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=668935560d49404a
+P1749 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=8fc0153ac7670f6a
+P1750 R enc=8198  sha=3cfbf71e2e49b56a
+P1751 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=d99c5fcbea3a74aa
+P1752 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=06c1050c78969330
+P1753 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=1e3096eb7e9d1685
+P1754 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=8d6b42c95fdbae2c
+P1755 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=fd7f498b0132aad8
+P1756 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=0b134195fc4da2f0
+P1757 R enc=8198  sha=8562bc0594e85646
+P1758 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=020bba8617258c16
+P1759 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=2a515bd4ab144aef
+P1760 R enc=8198  sha=782e926d680e1ff1
+P1761 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=1544667ef013b42c
+P1762 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=cb714d027568d159
+P1763 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=941d5cab7d802cf7
+P1764 R enc=8198  sha=63e8c532a203d271
+P1765 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=3fa0d0da5e301c21
+P1766 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=6806f9c83cfe0517
+P1767 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=da8edd854639c7d9
+P1768 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=f9a1c23496c9dce5
+P1769 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=cdaffd5781fa6e18
+P1770 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=f98e2f87fae03048
+P1771 R enc=8198  sha=14c9eb0657f2d098
+P1772 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=25e9e4e42a09ef87
+P1773 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=2cb4e016ee699932
+P1774 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=4efc36f0cc1ea81a
+P1775 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=d002a99d5bf141dd
+P1776 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=8a58fe0efb1b2c75
+P1777 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=525d590a05e2f050
+P1778 R enc=8198  sha=64c348ffbee0158b
+P1779 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=62de1b48d02ac0b6
+P1780 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=d69afe93df8c5e74
+# win 1795..1830 step1 sz38
+P1795 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=f5920933cfd7f3bd
+P1796 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=7f9305ab6c3adc76
+P1797 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=ec7a510f44c7f692
+P1798 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=85ebd7f2563d3fdc
+P1799 R enc=8198  sha=91366aa0ed25fb39
+P1800 R enc=8198  sha=5adcc21ee6417bac
+P1801 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=e637431947035c17
+P1802 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=d2909bd61a9a0270
+P1803 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=93befd1ec25516b5
+P1804 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=45b1d64ef4577504
+P1805 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=fa55e313955053dc
+P1806 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=e9dd799ed367d014
+P1807 R enc=8198  sha=67caa56ead7c6b39
+P1808 R enc=8198  sha=b6c8ccb43e7dbef5
+P1809 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=a2b20bb721b3455d
+P1810 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=05661cc47c389c74
+P1811 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=ff106bed5b530a41
+P1812 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=1fa592b9de183556
+P1813 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=cd582489103c9da0
+P1814 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=4ba617fb45c025af
+P1815 R enc=8198  sha=0c163877490ca627
+P1816 R enc=8198  sha=39d9a51d6391a9c9
+P1817 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=8d5a26d1ff0e53bf
+P1818 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=03223b9de22567aa
+P1819 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=c06c37a55385f744
+P1820 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=d5870d6982250337
+P1821 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=950263a0bb13dc44
+P1822 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=afe02a0e17e17119
+P1823 R enc=8198  sha=0ee170da678ca360
+P1824 R enc=8198  sha=1cb8509fd16f9177
+P1825 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=2f4b401203e02f57
+P1826 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=870c9eb505f1f27b
+P1827 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=1deab849e34a9cec
+P1828 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=53587978bc7c22e8
+P1829 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=ee5113e4b8a7422f
+P1830 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=a968c0f83243b78b
+# win 1920..1960 step1 sz38
+P1920 R enc=8198  sha=f3ed35dbba44602b
+P1921 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=a5d6a6cf772a6782
+P1922 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=cd99748afa170144
+P1923 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=b8c2e6ead95f40af
+P1924 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=6d06a9d6132217ac
+P1925 R enc=8198  sha=d8368042296bc392
+P1926 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=18c85e7ef89f0366
+P1927 R enc=8198  sha=fbc4fb22a27411a6
+P1928 R enc=8198  sha=dee254284f6fd76e
+P1929 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=e315c87e971fe922
+P1930 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=459924667628c93c
+P1931 R enc=8198  sha=600fbdb447a67052
+P1932 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=7e4e9370c0f828a4
+P1933 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=67809b7928fe040b
+P1934 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=b2babb08458661fb
+P1935 R enc=8198  sha=fe18a75a88dde154
+P1936 R enc=8198  sha=b4395966d30b1427
+P1937 R enc=8198  sha=f5392a99df0a35f8
+P1938 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=e3d91cd7bf2ea678
+P1939 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=2a5951056cd813b1
+P1940 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=080edc3339393cb2
+P1941 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=2ff10a7075082671
+P1942 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=db0bcb5a74dd97fc
+P1943 R enc=8198  sha=e4e0d215a417fd66
+P1944 R enc=8198  sha=9dcd206e99c9e373
+P1945 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=366508d101c1626f
+P1946 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=75a15255190b0b60
+P1947 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=ae6e6239ab16406f
+P1948 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=c7f93885ce9c2537
+P1949 R enc=8198  sha=d17788f234e2ea10
+P1950 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=827b7722c6a998c6
+P1951 R enc=8198  sha=81aa249dd6bc2b29
+P1952 R enc=8198  sha=04b2f52f96561ce6
+P1953 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=593e4807735bb132
+P1954 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=09758d95ac20f342
+P1955 R enc=8198  sha=dbe42e15974dea31
+P1956 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=7c2b7c66e6d8fea5
+P1957 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=8d202b2c8ff7add7
+P1958 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=055d0b07a3b77789
+P1959 R enc=8198  sha=8ce7420bef1144a7
+P1960 R enc=8198  sha=084ce4e95d4d6f55
+# win 1970..2030 step1 sz38
+P1970 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=ffe8724161ebbf73
+P1971 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=862e8dcf96556b84
+P1972 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=31a9f01afc8fdbae
+P1973 R enc=8198  sha=90590ad7aa4e9e46
+P1974 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=a5a4319edfc7850e
+P1975 R enc=8198  sha=d883fdd82c7827a8
+P1976 R enc=8198  sha=9778e255d4bca879
+P1977 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=11aef622c036f4ed
+P1978 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=2fc544a68065f0df
+P1979 R enc=8198  sha=d8c927cbf5e8d409
+P1980 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=89de02d0581eb409
+P1981 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=2a4bac7fd9c61bcd
+P1982 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=a90655db64db9573
+P1983 R enc=8198  sha=713bdd8bc0db107c
+P1984 R enc=8198  sha=16165b563e32d6c2
+P1985 R enc=8198  sha=3261fa137987215e
+P1986 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=a40981cf54d93619
+P1987 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=1231e54821f4bea1
+P1988 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=3d01713eb0e14ed0
+P1989 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=5e43c95034b89128
+P1990 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=d8345b7c81efd8ad
+P1991 R enc=8198  sha=fa4bd275a7ab0234
+P1992 R enc=8198  sha=6d582645a388f175
+P1993 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=9c95c8c5265bcd65
+P1994 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=0b1e1bcaa55f430d
+P1995 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=3dc574e86a8317fa
+P1996 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=c272e79ac39dbb5a
+P1997 R enc=8198  sha=2c5e47765f7dc49e
+P1998 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=4621c38cdc80a49b
+P1999 R enc=8198  sha=c04a2c1954ac21b5
+P2000 R enc=8198  sha=11689d5630fcc4db
+P2001 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=74095592e1c6866e
+P2002 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=52cb28a085256818
+P2003 R enc=8198  sha=8688ef24f64cf627
+P2004 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=c14def4034329030
+P2005 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=8ff1d62cd5093fd2
+P2006 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=3cbcb6afbbee9f9f
+P2007 R enc=8198  sha=d2643b66a5f71d6e
+P2008 R enc=8198  sha=5dce79b655dd2f34
+P2009 R enc=8198  sha=00235714131eaa9a
+P2010 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=396fd1dc6d1227cc
+P2011 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=4d7c687632bc6ba2
+P2012 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=99f7f45669310292
+P2013 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=89c5654b061f2ff4
+P2014 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=4efb639f5fa341fe
+P2015 R enc=8198  sha=f45c75462eedc11a
+P2016 R enc=8198  sha=cb41b68d521eab24
+P2017 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=2fce427097128066
+P2018 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=205f648d0f05757d
+P2019 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=fcfe5d4295d5b3fa
+P2020 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=edaa7ef8cbd82105
+P2021 R enc=8198  sha=1af04309617ce253
+P2022 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=423151579d20f5eb
+P2023 R enc=8198  sha=e28285fc78a780ad
+P2024 R enc=8198  sha=918a9b87dc1e716a
+P2025 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=326dd91a8b21f7a7
+P2026 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=f90e2a7082e720a9
+P2027 R enc=8198  sha=816bcdaec638759c
+P2028 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=5c23d01850223c25
+P2029 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=c90945cbc1d0bf0f
+P2030 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=e59a74c024eb1678
+# win 2045..2080 step1 sz38
+P2045 R enc=8198  sha=e15ee25a6e27c2ad
+P2046 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=6feecb3e819c0508
+P2047 R enc=8198  sha=2d13b2d7c6f91fdb
+P2048 R enc=8198  sha=c6b18a2cc7c4ffb9
+P2049 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=d23547c83e72ece0
+P2050 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=361573e2ba4498cb
+P2051 R enc=8198  sha=e65e3a5194359283
+P2052 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=9a5cce0a27c9a3a4
+P2053 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=924d3cf763b0de4d
+P2054 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=1155a48bdc4c2690
+P2055 R enc=8198  sha=c39332089a038e05
+P2056 R enc=8198  sha=cc7ed3b4203d1c10
+P2057 R enc=8198  sha=9cc6f64d91170cab
+P2058 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=484d7640222da82f
+P2059 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=d85ae7cf6041a9df
+P2060 C enc=8191 flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192 sha=00f4369ec4cfd76d
+P2061 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=583d4372c6dc0e28
+P2062 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=c529d6110f1a9945
+P2063 R enc=8198  sha=d5e23858f417687f
+P2064 R enc=8198  sha=0e46ff71507d3dc7
+P2065 R enc=8198  sha=2e109c672ec9bed0
+P2066 R enc=8198  sha=711ffe875bf13353
+P2067 C enc=8193 flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192 sha=66e9bb915dc409b9
+P2068 C enc=8192 flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192 sha=a878d5d43089867a
+P2069 R enc=8198  sha=37d44e0012314908
+P2070 C enc=8190 flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192 sha=a56fedc63cd9dc6d
+P2071 C enc=8189 flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192 sha=5c1accb5acff9674
+P2072 C enc=8188 flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192 sha=f9a5dff325786e5d

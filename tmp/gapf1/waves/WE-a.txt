@@ -1,0 +1,17 @@
+# WE-a compact: cell pred auto_E05 mok enc_len modes counts term
+F1-043       pred=L5==L9 LAZY    auto=LAZY+1 ml=22 d=60 nd=1 rep=None lit=45 tok=f4 mok=1 enc=246 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=4/lit=204/dc=5 term=n(95,1,None) walk=True
+  E09: S=171 ml=22 d=60
+  E09: mok=1 enc=246 toks=[(0, 100, 99, 11, 60, 1, 'e9', None, 0), (1, 111, 0, 15, 90, 1, '2d', None, 4), (2, 171, 45, 22, 60, 1, 'f4', None, 0), (3, 251, 58, 6, 251, 1, 'e4', None, 0), (4, 258, 1, 95, 1, 1, '7f', None, 0)]
+F1-044       pred=L5==L9 LAZY    auto=LAZY+1 ml=22 d=60 nd=1 rep=None lit=45 tok=f4 mok=1 enc=245 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=7/lc=5/lit=196/dc=7 term=n(95,1,None) walk=True
+  E09: S=171 ml=22 d=60
+  E09: mok=1 enc=245 toks=[(0, 56, 55, 8, 35, 1, 'e6', None, 1), (1, 100, 36, 11, 60, 1, 'e9', None, 0), (2, 111, 0, 8, 55, 1, '26', None, 3), (3, 119, 0, 7, 90, 1, '25', None, 4), (4, 171, 45, 22, 60, 1, 'f4', None, 0), (5, 251, 58, 6, 251, 1, 'e4', None, 0), (6, 258, 1, 95, 1, 1, '7f', None, 0)]
+F1-045       pred=L5TAKE/L9LAZY  auto=LAZY+1 ml=22 d=60 nd=1 rep=None lit=45 tok=f4 mok=1 enc=241 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=8/lc=6/lit=188/dc=8 term=n(95,1,None) walk=True
+  E09: S=171 ml=22 d=60
+  E09: mok=1 enc=241 toks=[(0, 56, 55, 8, 35, 1, 'e6', None, 1), (1, 68, 4, 8, 12, 1, 'e6', None, 0), (2, 100, 24, 11, 60, 1, 'e9', None, 0), (3, 111, 0, 8, 43, 1, '26', None, 2), (4, 119, 0, 7, 90, 1, '25', None, 4), (5, 171, 45, 22, 60, 1, 'f4', None, 0), (6, 251, 58, 6, 251, 1, 'e4', None, 0), (7, 258, 1, 95, 1, 1, '7f', None, 0)]
+F1-046       pred=L5TAKE/L9LAZY  auto=LAZY+1 ml=22 d=60 nd=1 rep=None lit=45 tok=f4 mok=1 enc=235 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=9/lc=7/lit=180/dc=8 term=n(95,1,None) walk=True
+  E09: S=171 ml=22 d=60
+  E09: mok=1 enc=235 toks=[(0, 56, 55, 8, 35, 1, 'e6', None, 1), (1, 68, 4, 8, 12, 1, 'e6', None, 0), (2, 80, 4, 8, 12, 0, 'c6', 0, None), (3, 100, 12, 11, 60, 1, 'e9', None, 0), (4, 111, 0, 8, 31, 1, '26', None, 0), (5, 119, 0, 7, 90, 1, '25', None, 4), (6, 171, 45, 22, 60, 1, 'f4', None, 0), (7, 251, 58, 6, 251, 1, 'e4', None, 0), (8, 258, 1, 95, 1, 1, '7f', None, 0)]
+F1-047       pred=L5==L9 LAZY    auto=LAZY+1 ml=22 d=60 nd=1 rep=None lit=45 tok=f4 mok=1 enc=236 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=7/lc=6/lit=188/dc=6 term=n(95,1,None) walk=True
+  E09: S=171 ml=22 d=60
+  E09: mok=1 enc=236 toks=[(0, 100, 99, 11, 60, 1, 'e9', None, 0), (1, 111, 0, 15, 90, 1, '2d', None, 4), (2, 171, 45, 22, 60, 1, 'f4', None, 0), (3, 201, 8, 8, 90, 0, 'ce', 1, None), (4, 217, 8, 8, 16, 1, 'e6', None, 0), (5, 251, 26, 6, 251, 1, 'e4', None, 0), (6, 258, 1, 95, 1, 1, '7f', None, 0)]
+F1-048       pred=determinism    auto=-                                  mok=? enc=? modes=? tc=?/lc=?/lit=?/dc=? term=? walk=?

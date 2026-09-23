@@ -1,0 +1,10 @@
+# Q4e seq/text classes
+text240 0xe00 tag=01 len=190 modes=0x004a m=2110 tc=1 lc=1 litc=240 dc=0 bo=11 fo=179 dec=ok RT-OK
+text240 0xe01 tag=01 len=103 modes=0x020a m=2101 tc=1 lc=2 litc=86 dc=1 bo=13 fo=92 dec=ok RT-OK
+text240 0xe05 tag=01 len=112 modes=0x0002 m=2000 tc=7 lc=7 litc=69 dc=6 bo=29 fo=101 dec=ok RT-OK
+text240 0xe09 tag=01 len=112 modes=0x0002 m=2000 tc=7 lc=7 litc=69 dc=6 bo=29 fo=101 dec=ok RT-OK
+seq256 0xe00 tag=00 len=262 dec=ok RT-OK
+seq256 0xe01 tag=00 len=262 dec=ok RT-OK
+seq256 0xe05 tag=00 len=262 dec=ok RT-OK
+seq256 0xe09 tag=00 len=262 dec=ok RT-OK
+# decodes=8

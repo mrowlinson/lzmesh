@@ -1,0 +1,400 @@
+=== VERIFY stage2: sigs.py re-run of S6.4-6.9 ===
+sigs.py file: /Users/mrowlinson/Projects/LZMESH/tmp/re/sigscripts/sigs.py
+target size=6377472 (expect 6377472)
+u16 entries __const = 243480 (expect 243480)
+
+--- S6.3 geometry (own size -m/otool -l) ---
+  __text=396484 __const=486961 __cstring=311 __DATA_CONST.__const=4616 __DATA.__data=1152 __common=4608zerofill
+  verdict: MATCH sibling S6.3
+
+--- S6.4 bl_order via sigs.bl_order_scan (whole file) ---
+  hits=2 (sibling: 2) dt=0.0s
+  fileoff=746500 (0xb6404) owner=breverse.brev8+256
+  fileoff=780696 (0xbe998) owner=_bl_order+0
+  needle==DEF_BL_ORDER: True
+
+--- S6.4 find_permutations via sigs (Msh span) ---
+  Msh-span runs=3 (sibling: 3)
+  fileoff=398149 (0x61345) len=10 vals=[18, 20, 22, 24, 26, 28, 30, 0, 5, 6]
+  fileoff=398161 (0x61351) len=12 vals=[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0]
+  fileoff=398180 (0x61364) len=9 vals=[16, 9, 10, 11, 12, 13, 14, 15, 0]
+--- S6.4 find_permutations via sigs (FULL __const) ---
+  full-__const runs=195 (sibling: 195)
+  top-25 by length:
+  fileoff=746856 (0xb6568) len=40 owner=__kBrotliContextLookupTable+0
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+  fileoff=746920 (0xb65a8) len=40 owner=__kBrotliContextLookupTable+64
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+  fileoff=746984 (0xb65e8) len=40 owner=__kBrotliContextLookupTable+128
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+  fileoff=747048 (0xb6628) len=40 owner=__kBrotliContextLookupTable+192
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+  fileoff=765995 (0xbb02b) len=26 owner=_lut_rle+23
+    vals=[7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0]
+  fileoff=532896 (0x821a0) len=24 owner=FSE_mask_lsb64.mtable+712
+    vals=[0, 3, 6, 9, 12, 15, 18, 21, 1, 4, 7, 10, 13, 16, 19, 22, 2, 5, 8, 11, 14, 17, 20, 23]
+  fileoff=746500 (0xb6404) len=19 owner=breverse.brev8+256
+    vals=[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+  fileoff=780696 (0xbe998) len=19 owner=_bl_order+0
+    vals=[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+  fileoff=524878 (0x8024e) len=18 owner=_kCodeLengthCodeOrder+0
+    vals=[1, 2, 3, 4, 0, 5, 17, 6, 16, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  fileoff=533615 (0x8246f) len=18 owner=_kDistanceCacheOffset+195
+    vals=[0, 16, 1, 17, 3, 18, 5, 19, 7, 20, 9, 21, 11, 22, 13, 23, 15, 12]
+  fileoff=746016 (0xb6220) len=18 owner=BrotliStoreHuffmanTreeOfHuffmanTreeToBitMask.kStorageOrder+0
+    vals=[1, 2, 3, 4, 0, 5, 17, 6, 16, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  fileoff=781339 (0xbec1b) len=18 owner=getLSymbolFromValue.sym+315
+    vals=[19, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+  fileoff=781024 (0xbeae0) len=17 owner=getLSymbolFromValue.sym+0
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+  fileoff=444512 (0x6c860) len=16 owner=_kBrotliDictionaryData+43896
+    vals=[7, 6, 5, 4, 3, 2, 1, 0, 8, 9, 10, 11, 12, 13, 14, 15]
+  fileoff=444528 (0x6c870) len=16 owner=_kBrotliDictionaryData+43912
+    vals=[15, 14, 13, 12, 11, 10, 9, 8, 16, 17, 18, 19, 20, 21, 22, 23]
+  fileoff=444544 (0x6c880) len=16 owner=_kBrotliDictionaryData+43928
+    vals=[23, 22, 21, 20, 19, 18, 17, 16, 24, 25, 26, 27, 28, 29, 30, 31]
+  fileoff=531152 (0x81ad0) len=16 owner=_kCmdLut+6224
+    vals=[0, 4, 16, 20, 1, 5, 17, 21, 2, 6, 18, 22, 3, 7, 19, 23]
+  fileoff=532928 (0x821c0) len=16 owner=FSE_mask_lsb64.mtable+744
+    vals=[0, 8, 16, 1, 9, 17, 2, 10, 18, 3, 11, 19, 4, 12, 20, 5]
+  fileoff=533568 (0x82440) len=16 owner=_kDistanceCacheOffset+148
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  fileoff=774224 (0xbd050) len=16 owner=_lzbitmap_fast_unpack_dist+4080
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  fileoff=524656 (0x80170) len=15 owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+240
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  fileoff=531088 (0x81a90) len=15 owner=_kCmdLut+6160
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  fileoff=531103 (0x81a9f) len=15 owner=_kCmdLut+6175
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  fileoff=533312 (0x82340) len=15 owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+224
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  fileoff=524640 (0x80160) len=14 owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+224
+    vals=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+  deflate-order perms: 2 at ['0xb6404', '0xbe998'] (sibling: 2)
+  runs touching fileoff<398272 (head-gap+Msh span): 3 (sibling Msh-span: 3)
+    fileoff=398149 len=10 owner=_ZL14MshCopyFirst16Phj.rep_distance+9
+    fileoff=398161 len=12 owner=_ZL14MshCopyFirst16Phj.rep_distance4+5
+    fileoff=398180 len=9 owner=_ZL14MshCopyFirst16Phj.rep_distance8+8
+
+--- S6.4 Kraft via sigs (synthetic + Msh) ---
+  kraft_ok([1,2,3,3])=True (expect True)
+  kraft_sum([2,2])=1/2 (expect 1/2)
+  rep_distance: max=30 zeros=1 kraft=28565/1073741824 ==1? False vals=[0, 17, 18, 18, 20, 20, 18, 21, 24, 18, 20, 22, 24, 26, 28, 30]
+  rep_distance4: max=15 zeros=1 kraft=4223/32768 ==1? False vals=[0, 5, 6, 6, 8, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  rep_distance8: max=16 zeros=1 kraft=675/65536 ==1? False vals=[0, 9, 10, 9, 12, 10, 12, 14, 16, 9, 10, 11, 12, 13, 14, 15]
+--- S6.4 Kraft extras (upper-bound regions, hunt completion) ---
+  rep_distance8_full72: max=16 zeros=45 kraft=352931/65536 ==1? False
+  maxDistance_bytes28: max=128 zeros=24 kraft=170151568054186301386944364708542545921/340282366920938463463374607431768211456 ==1? False
+  head_gap44: max=128 zeros=27 kraft=1809084494639357200382421021205131689985/340282366920938463463374607431768211456 ==1? False
+--- S6.4 Kraft scan: maximal runs bytes<=15 len>=16 full __const ---
+  maximal runs=2347 (sibling: 2347)
+  Kraft-exact runs=6 (sibling: 6)
+  fileoff=533599 (0x8245f) len=17 max=7 owner=_kDistanceCacheOffset+179 vals=[7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0, 0, 0, 0, 0, 0]
+  fileoff=799723 (0xc33eb) len=19 max=2 owner=_kStaticDictionaryHashWords+13051 vals=[2, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  fileoff=804923 (0xc483b) len=19 max=2 owner=_kStaticDictionaryHashWords+18251 vals=[2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0]
+  fileoff=817637 (0xc79e5) len=35 max=2 owner=_kStaticDictionaryHashWords+30965 vals=[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  fileoff=840511 (0xcd33f) len=21 max=1 owner=_kStaticDictionaryHashWords+53839 vals=[1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  fileoff=843699 (0xcdfb3) len=23 max=1 owner=_kStaticDictionaryHashWords+57027 vals=[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+--- S6.4 length limit ---
+  rep_distance: max=30 (sibling: 30/15/16)
+  rep_distance4: max=15 (sibling: 30/15/16)
+  rep_distance8: max=16 (sibling: 30/15/16)
+
+--- S6.4 LUT hunt via sigs.lut_runs (sibling grid) ---
+  u16 entries=243480 (sibling: 243480)
+  LUT candidate windows=0 (sibling: 0)
+--- S6.4 LUT controls via sigs.lut_runs (R3.30 full histograms) ---
+  _lzbitmap_fast_unpack_dist: entries=2048 pow2=False nruns=1145 lows=[0, 2, 4, 6, 8, 10, 12, 14, 15] hist=[(1, 638), (2, 286), (3, 126), (4, 54), (5, 22), (6, 8), (7, 2), (8, 9)]
+  _lzbitmap_unpack_perm_table: entries=1024 pow2=False nruns=959 lows=[0, 1, 2, 3, 4, 5, 6, 15] hist=[(1, 910), (2, 37), (3, 8), (4, 4)]
+  _lzbitmap_pack_perm_table: entries=1024 pow2=False nruns=823 lows=[0, 1, 2, 3, 4, 5, 6, 7, 15] hist=[(1, 660), (2, 126), (3, 36), (4, 1)]
+  _lzbitmap_unpack_dist_perm_table: entries=2052 pow2=True nruns=2051 lows=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] hist=[(1, 2050), (2, 1)]
+--- S6.4 LUT synthetic positive control via sigs.lut_runs ---
+  synthetic 512sym/10bit x2: pow2=True (expect True) hist=[(1, 1024)]
+
+--- S6.5 sigs.bucket_scan w=4/2/1 full __const (minrun=8) ---
+  [w=4] sigs hits=13 dt=0.0s
+    fileoff=398272 (0x613c0) entries=24 first=0 last=22594 owner=_kBrotliInsBase+0
+    fileoff=398464 (0x61480) entries=24 first=2 last=2118 owner=_kBrotliCopyBase+0
+    fileoff=403816 (0x62968) entries=10 first=808595506 last=959590450 owner=_kBrotliDictionaryData+3200
+    fileoff=531444 (0x81bf4) entries=20 first=0 last=60 owner=_kLSymbolVBase+0
+    fileoff=531544 (0x81c58) entries=20 first=0 last=312 owner=_kMSymbolVBase+0
+    fileoff=531688 (0x81ce8) entries=64 first=0 last=229372 owner=_kDSymbolVBase+0
+    fileoff=616012 (0x9664c) entries=13 first=63373324 last=64290828 owner=_kStaticDictionaryWords+16812
+    fileoff=616128 (0x966c0) entries=10 first=65798156 last=66453516 owner=_kStaticDictionaryWords+16928
+    fileoff=616216 (0x96718) entries=24 first=31588366 last=33161230 owner=_kStaticDictionaryWords+17016
+    fileoff=746640 (0xb6490) entries=30 first=0 last=24576 owner=_position_slot_base_position+0
+    fileoff=749452 (0xb6f8c) entries=24 first=0 last=22594 owner=StoreCommands.kInsertOffset+0
+    fileoff=780716 (0xbe9ac) entries=28 first=0 last=224 owner=_base_length+0
+    fileoff=780832 (0xbea20) entries=30 first=0 last=24576 owner=_base_dist+0
+  [w=2] sigs hits=4 dt=0.1s
+    fileoff=523664 (0x7fd90) entries=16 first=1 last=16 owner=_ZL19RavGetLitLamContexth.lut+26
+    fileoff=523792 (0x7fe10) entries=16 first=16031 last=16511 owner=_ZL19RavGetLitLamContexth.lut+154
+    fileoff=746126 (0xb628e) entries=28 first=3 last=227 owner=zlibDecodeBufferSafe.litlen_base+2
+    fileoff=746184 (0xb62c8) entries=30 first=1 last=24577 owner=zlibDecodeBufferSafe.distance_base+0
+  [w=1] sigs hits=86 dt=0.1s
+    fileoff=398161 (0x61351) entries=11 first=5 last=15 owner=_ZL14MshCopyFirst16Phj.rep_distance4+5
+    fileoff=524560 (0x80110) entries=9 first=0 last=8 owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+144
+    fileoff=524576 (0x80120) entries=10 first=0 last=9 owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+160
+    fileoff=524592 (0x80130) entries=11 first=0 last=10 owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+176
+    fileoff=524608 (0x80140) entries=12 first=0 last=11 owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+192
+    fileoff=524624 (0x80150) entries=13 first=0 last=12 owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+208
+    fileoff=524640 (0x80160) entries=14 first=0 last=13 owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+224
+    fileoff=524656 (0x80170) entries=15 first=0 last=14 owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+240
+    fileoff=524887 (0x80257) entries=9 first=7 last=15 owner=_kCodeLengthCodeOrder+9
+    fileoff=530863 (0x819af) entries=9 first=255 last=7 owner=_kCmdLut+5935
+    fileoff=530896 (0x819d0) entries=9 first=0 last=8 owner=_kCmdLut+5968
+    fileoff=530905 (0x819d9) entries=9 first=0 last=8 owner=_kCmdLut+5977
+    fileoff=530914 (0x819e2) entries=9 first=0 last=8 owner=_kCmdLut+5986
+    fileoff=530927 (0x819ef) entries=11 first=255 last=9 owner=_kCmdLut+5999
+    fileoff=530938 (0x819fa) entries=10 first=0 last=9 owner=_kCmdLut+6010
+    fileoff=530948 (0x81a04) entries=10 first=0 last=9 owner=_kCmdLut+6020
+    fileoff=530959 (0x81a0f) entries=12 first=255 last=10 owner=_kCmdLut+6031
+    fileoff=530971 (0x81a1b) entries=11 first=0 last=10 owner=_kCmdLut+6043
+    fileoff=530991 (0x81a2f) entries=13 first=255 last=11 owner=_kCmdLut+6063
+    fileoff=531004 (0x81a3c) entries=12 first=0 last=11 owner=_kCmdLut+6076
+    fileoff=531023 (0x81a4f) entries=14 first=255 last=12 owner=_kCmdLut+6095
+    fileoff=531037 (0x81a5d) entries=13 first=0 last=12 owner=_kCmdLut+6109
+    fileoff=531055 (0x81a6f) entries=15 first=255 last=13 owner=_kCmdLut+6127
+    fileoff=531070 (0x81a7e) entries=14 first=0 last=13 owner=_kCmdLut+6142
+    fileoff=531087 (0x81a8f) entries=16 first=255 last=14 owner=_kCmdLut+6159
+    fileoff=531103 (0x81a9f) entries=15 first=0 last=14 owner=_kCmdLut+6175
+    fileoff=533216 (0x822e0) entries=9 first=0 last=8 owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+128
+    fileoff=533232 (0x822f0) entries=10 first=0 last=9 owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+144
+    fileoff=533248 (0x82300) entries=11 first=0 last=10 owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+160
+    fileoff=533264 (0x82310) entries=12 first=0 last=11 owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+176
+    fileoff=533280 (0x82320) entries=13 first=0 last=12 owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+192
+    fileoff=533296 (0x82330) entries=14 first=0 last=13 owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+208
+    fileoff=533312 (0x82340) entries=15 first=0 last=14 owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+224
+    fileoff=533551 (0x8242f) entries=9 first=0 last=128 owner=_kDistanceCacheOffset+131
+    fileoff=533560 (0x82438) entries=9 first=1 last=0 owner=_kDistanceCacheOffset+140
+    fileoff=533568 (0x82440) entries=16 first=0 last=15 owner=_kDistanceCacheOffset+148
+    fileoff=746025 (0xb6229) entries=9 first=7 last=15 owner=BrotliStoreHuffmanTreeOfHuffmanTreeToBitMask.kStorageOrder+9
+    fileoff=746856 (0xb6568) entries=64 first=0 last=63 owner=__kBrotliContextLookupTable+0
+    fileoff=746920 (0xb65a8) entries=64 first=0 last=63 owner=__kBrotliContextLookupTable+64
+    fileoff=746984 (0xb65e8) entries=64 first=0 last=63 owner=__kBrotliContextLookupTable+128
+    fileoff=747048 (0xb6628) entries=64 first=0 last=63 owner=__kBrotliContextLookupTable+192
+    fileoff=765995 (0xbb02b) entries=25 first=7 last=31 owner=_lut_rle+23
+    fileoff=770135 (0xbc057) entries=9 first=255 last=7 owner=_lzbitmap_pack_perm_table+2039
+    fileoff=770625 (0xbc241) entries=9 first=255 last=7 owner=_lzbitmap_fast_unpack_dist+481
+    fileoff=770640 (0xbc250) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+496
+    fileoff=771107 (0xbc423) entries=9 first=255 last=7 owner=_lzbitmap_fast_unpack_dist+963
+    fileoff=771122 (0xbc432) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+978
+    fileoff=771137 (0xbc441) entries=11 first=255 last=9 owner=_lzbitmap_fast_unpack_dist+993
+    fileoff=771152 (0xbc450) entries=12 first=0 last=11 owner=_lzbitmap_fast_unpack_dist+1008
+    fileoff=771649 (0xbc641) entries=9 first=255 last=7 owner=_lzbitmap_fast_unpack_dist+1505
+    fileoff=771664 (0xbc650) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+1520
+    fileoff=772069 (0xbc7e5) entries=9 first=255 last=7 owner=_lzbitmap_fast_unpack_dist+1925
+    fileoff=772084 (0xbc7f4) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+1940
+    fileoff=772100 (0xbc804) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+1956
+    fileoff=772116 (0xbc814) entries=10 first=2 last=11 owner=_lzbitmap_fast_unpack_dist+1972
+    fileoff=772131 (0xbc823) entries=11 first=255 last=9 owner=_lzbitmap_fast_unpack_dist+1987
+    fileoff=772146 (0xbc832) entries=12 first=0 last=11 owner=_lzbitmap_fast_unpack_dist+2002
+    fileoff=772161 (0xbc841) entries=13 first=255 last=11 owner=_lzbitmap_fast_unpack_dist+2017
+    fileoff=772176 (0xbc850) entries=14 first=0 last=13 owner=_lzbitmap_fast_unpack_dist+2032
+    fileoff=772673 (0xbca41) entries=9 first=255 last=7 owner=_lzbitmap_fast_unpack_dist+2529
+    fileoff=772688 (0xbca50) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+2544
+    fileoff=773155 (0xbcc23) entries=9 first=255 last=7 owner=_lzbitmap_fast_unpack_dist+3011
+    fileoff=773170 (0xbcc32) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+3026
+    fileoff=773185 (0xbcc41) entries=11 first=255 last=9 owner=_lzbitmap_fast_unpack_dist+3041
+    fileoff=773200 (0xbcc50) entries=12 first=0 last=11 owner=_lzbitmap_fast_unpack_dist+3056
+    fileoff=773697 (0xbce41) entries=9 first=255 last=7 owner=_lzbitmap_fast_unpack_dist+3553
+    fileoff=773712 (0xbce50) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+3568
+    fileoff=773991 (0xbcf67) entries=9 first=255 last=7 owner=_lzbitmap_fast_unpack_dist+3847
+    fileoff=774006 (0xbcf76) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+3862
+    fileoff=774022 (0xbcf86) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+3878
+    fileoff=774038 (0xbcf96) entries=10 first=2 last=11 owner=_lzbitmap_fast_unpack_dist+3894
+    fileoff=774054 (0xbcfa6) entries=10 first=0 last=9 owner=_lzbitmap_fast_unpack_dist+3910
+    fileoff=774070 (0xbcfb6) entries=10 first=2 last=11 owner=_lzbitmap_fast_unpack_dist+3926
+    fileoff=774086 (0xbcfc6) entries=10 first=2 last=11 owner=_lzbitmap_fast_unpack_dist+3942
+    fileoff=774102 (0xbcfd6) entries=10 first=4 last=13 owner=_lzbitmap_fast_unpack_dist+3958
+    fileoff=774117 (0xbcfe5) entries=11 first=255 last=9 owner=_lzbitmap_fast_unpack_dist+3973
+    fileoff=774132 (0xbcff4) entries=12 first=0 last=11 owner=_lzbitmap_fast_unpack_dist+3988
+    fileoff=774148 (0xbd004) entries=12 first=0 last=11 owner=_lzbitmap_fast_unpack_dist+4004
+    fileoff=774164 (0xbd014) entries=12 first=2 last=13 owner=_lzbitmap_fast_unpack_dist+4020
+    fileoff=774179 (0xbd023) entries=13 first=255 last=11 owner=_lzbitmap_fast_unpack_dist+4035
+    fileoff=774194 (0xbd032) entries=14 first=0 last=13 owner=_lzbitmap_fast_unpack_dist+4050
+    fileoff=774209 (0xbd041) entries=15 first=255 last=13 owner=_lzbitmap_fast_unpack_dist+4065
+    fileoff=774224 (0xbd050) entries=16 first=0 last=15 owner=_lzbitmap_fast_unpack_dist+4080
+    fileoff=778856 (0xbe268) entries=9 first=0 last=8 owner=__length_code+0
+    fileoff=781024 (0xbeae0) entries=17 first=0 last=16 owner=getLSymbolFromValue.sym+0
+    fileoff=781340 (0xbec1c) entries=17 first=0 last=16 owner=getMSymbolFromValue.sym+0
+--- S6.5 sibling-algorithm replication (pow2 deltas, nondecr reported) ---
+  [w=4] sib-algo runs=14 (sibling: 14) nondecr=True subset=10
+    fileoff=398272 entries=24 first=0 last=22594 nondecr=True owner=_kBrotliInsBase+0
+    fileoff=398464 entries=24 first=2 last=2118 nondecr=True owner=_kBrotliCopyBase+0
+    fileoff=403816 entries=10 first=808595506 last=959590450 nondecr=True owner=_kBrotliDictionaryData+3200
+    fileoff=531444 entries=20 first=0 last=60 nondecr=True owner=_kLSymbolVBase+0
+    fileoff=531544 entries=20 first=0 last=312 nondecr=True owner=_kMSymbolVBase+0
+    fileoff=531688 entries=64 first=0 last=229372 nondecr=True owner=_kDSymbolVBase+0
+    fileoff=615988 entries=30 first=62849036 last=65208332 nondecr=False owner=_kStaticDictionaryWords+16788
+    fileoff=616108 entries=20 first=65404940 last=66781196 nondecr=False owner=_kStaticDictionaryWords+16908
+    fileoff=616196 entries=34 first=31129614 last=33488910 nondecr=False owner=_kStaticDictionaryWords+16996
+    fileoff=616332 entries=13 first=7405584 last=8323088 nondecr=False owner=_kStaticDictionaryWords+17132
+    fileoff=746640 entries=30 first=0 last=24576 nondecr=True owner=_position_slot_base_position+0
+    fileoff=749452 entries=24 first=0 last=22594 nondecr=True owner=StoreCommands.kInsertOffset+0
+    fileoff=780716 entries=28 first=0 last=224 nondecr=True owner=_base_length+0
+    fileoff=780832 entries=30 first=0 last=24576 nondecr=True owner=_base_dist+0
+  [w=2] sib-algo runs=4 (sibling: 4) nondecr=True subset=4
+    fileoff=523664 entries=16 first=1 last=16 nondecr=True owner=_ZL19RavGetLitLamContexth.lut+26
+    fileoff=523792 entries=16 first=16031 last=16511 nondecr=True owner=_ZL19RavGetLitLamContexth.lut+154
+    fileoff=746126 entries=28 first=3 last=227 nondecr=True owner=zlibDecodeBufferSafe.litlen_base+2
+    fileoff=746184 entries=30 first=1 last=24577 nondecr=True owner=zlibDecodeBufferSafe.distance_base+0
+  [w=1] sib-algo runs=78 (sibling: 78) nondecr=True subset=75
+    fileoff=398161 entries=11 first=5 last=15 nondecr=True owner=_ZL14MshCopyFirst16Phj.rep_distance4+5
+    fileoff=444519 entries=9 first=0 last=15 nondecr=False owner=_kBrotliDictionaryData+43903
+    fileoff=444535 entries=9 first=8 last=23 nondecr=False owner=_kBrotliDictionaryData+43919
+    fileoff=444551 entries=9 first=16 last=31 nondecr=False owner=_kBrotliDictionaryData+43935
+    fileoff=524560 entries=9 first=0 last=8 nondecr=True owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+144
+    fileoff=524576 entries=10 first=0 last=9 nondecr=True owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+160
+    fileoff=524592 entries=11 first=0 last=10 nondecr=True owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+176
+    fileoff=524608 entries=12 first=0 last=11 nondecr=True owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+192
+    fileoff=524624 entries=13 first=0 last=12 nondecr=True owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+208
+    fileoff=524640 entries=14 first=0 last=13 nondecr=True owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+224
+    fileoff=524656 entries=15 first=0 last=14 nondecr=True owner=_ZL18RavCopyMatchUnsafePhS_j.repeat_perm+240
+    fileoff=524887 entries=9 first=7 last=15 nondecr=True owner=_kCodeLengthCodeOrder+9
+    fileoff=530896 entries=9 first=0 last=8 nondecr=True owner=_kCmdLut+5968
+    fileoff=530905 entries=9 first=0 last=8 nondecr=True owner=_kCmdLut+5977
+    fileoff=530914 entries=9 first=0 last=8 nondecr=True owner=_kCmdLut+5986
+    fileoff=530928 entries=10 first=0 last=9 nondecr=True owner=_kCmdLut+6000
+    fileoff=530938 entries=10 first=0 last=9 nondecr=True owner=_kCmdLut+6010
+    fileoff=530948 entries=10 first=0 last=9 nondecr=True owner=_kCmdLut+6020
+    fileoff=530960 entries=11 first=0 last=10 nondecr=True owner=_kCmdLut+6032
+    fileoff=530971 entries=11 first=0 last=10 nondecr=True owner=_kCmdLut+6043
+    fileoff=530992 entries=12 first=0 last=11 nondecr=True owner=_kCmdLut+6064
+    fileoff=531004 entries=12 first=0 last=11 nondecr=True owner=_kCmdLut+6076
+    fileoff=531024 entries=13 first=0 last=12 nondecr=True owner=_kCmdLut+6096
+    fileoff=531037 entries=13 first=0 last=12 nondecr=True owner=_kCmdLut+6109
+    fileoff=531056 entries=14 first=0 last=13 nondecr=True owner=_kCmdLut+6128
+    fileoff=531070 entries=14 first=0 last=13 nondecr=True owner=_kCmdLut+6142
+    fileoff=531088 entries=15 first=0 last=14 nondecr=True owner=_kCmdLut+6160
+    fileoff=531103 entries=15 first=0 last=14 nondecr=True owner=_kCmdLut+6175
+    fileoff=533216 entries=9 first=0 last=8 nondecr=True owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+128
+    fileoff=533232 entries=10 first=0 last=9 nondecr=True owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+144
+    fileoff=533248 entries=11 first=0 last=10 nondecr=True owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+160
+    fileoff=533264 entries=12 first=0 last=11 nondecr=True owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+176
+    fileoff=533280 entries=13 first=0 last=12 nondecr=True owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+192
+    fileoff=533296 entries=14 first=0 last=13 nondecr=True owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+208
+    fileoff=533312 entries=15 first=0 last=14 nondecr=True owner=_ZL22lzma_copy_with_patternPhjj.repeat_perm+224
+    fileoff=533551 entries=9 first=0 last=128 nondecr=True owner=_kDistanceCacheOffset+131
+    fileoff=533568 entries=16 first=0 last=15 nondecr=True owner=_kDistanceCacheOffset+148
+    fileoff=746025 entries=9 first=7 last=15 nondecr=True owner=BrotliStoreHuffmanTreeOfHuffmanTreeToBitMask.kStorageOrder+9
+    fileoff=746856 entries=64 first=0 last=63 nondecr=True owner=__kBrotliContextLookupTable+0
+    fileoff=746920 entries=64 first=0 last=63 nondecr=True owner=__kBrotliContextLookupTable+64
+    fileoff=746984 entries=64 first=0 last=63 nondecr=True owner=__kBrotliContextLookupTable+128
+    fileoff=747048 entries=64 first=0 last=63 nondecr=True owner=__kBrotliContextLookupTable+192
+    fileoff=765995 entries=25 first=7 last=31 nondecr=True owner=_lut_rle+23
+    fileoff=770640 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+496
+    fileoff=771122 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+978
+    fileoff=771138 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+994
+    fileoff=771152 entries=12 first=0 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+1008
+    fileoff=771664 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+1520
+    fileoff=772084 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+1940
+    fileoff=772100 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+1956
+    fileoff=772116 entries=10 first=2 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+1972
+    fileoff=772132 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+1988
+    fileoff=772146 entries=12 first=0 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+2002
+    fileoff=772162 entries=12 first=0 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+2018
+    fileoff=772176 entries=14 first=0 last=13 nondecr=True owner=_lzbitmap_fast_unpack_dist+2032
+    fileoff=772688 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+2544
+    fileoff=773170 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+3026
+    fileoff=773186 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+3042
+    fileoff=773200 entries=12 first=0 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+3056
+    fileoff=773712 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+3568
+    fileoff=774006 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+3862
+    fileoff=774022 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+3878
+    fileoff=774038 entries=10 first=2 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+3894
+    fileoff=774054 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+3910
+    fileoff=774070 entries=10 first=2 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+3926
+    fileoff=774086 entries=10 first=2 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+3942
+    fileoff=774102 entries=10 first=4 last=13 nondecr=True owner=_lzbitmap_fast_unpack_dist+3958
+    fileoff=774118 entries=10 first=0 last=9 nondecr=True owner=_lzbitmap_fast_unpack_dist+3974
+    fileoff=774132 entries=12 first=0 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+3988
+    fileoff=774148 entries=12 first=0 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+4004
+    fileoff=774164 entries=12 first=2 last=13 nondecr=True owner=_lzbitmap_fast_unpack_dist+4020
+    fileoff=774180 entries=12 first=0 last=11 nondecr=True owner=_lzbitmap_fast_unpack_dist+4036
+    fileoff=774194 entries=14 first=0 last=13 nondecr=True owner=_lzbitmap_fast_unpack_dist+4050
+    fileoff=774210 entries=14 first=0 last=13 nondecr=True owner=_lzbitmap_fast_unpack_dist+4066
+    fileoff=774224 entries=16 first=0 last=15 nondecr=True owner=_lzbitmap_fast_unpack_dist+4080
+    fileoff=778856 entries=9 first=0 last=8 nondecr=True owner=__length_code+0
+    fileoff=781024 entries=17 first=0 last=16 nondecr=True owner=getLSymbolFromValue.sym+0
+    fileoff=781340 entries=17 first=0 last=16 nondecr=True owner=getMSymbolFromValue.sym+0
+--- S6.5 cross-checks: first==9? top~2^24? ---
+  w4 runs starting at 9: 0 (sibling: 0)
+  w4 run tops: [60, 224, 312, 2118, 22594, 24576, 229372, 8323088, 33488910, 65208332, 66781196, 959590450]
+  any top within [2^23,2^25]: [33488910] (dict-data only per sibling)
+--- S6.5 maxDistance words ---
+  7x u32 @398244 = ['0x0', '0x0', '0x0', '0x1000', '0x10000', '0x100000', '0x80000000']
+  sibling: ['0x0','0x0','0x0','0x1000','0x10000','0x100000','0x80000000']
+  deltas=[0, 0, 4096, 61440, 983040, 2146435072] pow2=[False, False, True, False, False, False] any==16777216: False
+
+--- S6.6 sigs.fse_freq_scan k=256 full __const ---
+  hits=0 (sibling: 0) dt=1.6s
+--- S6.6 synthetic FSE control ---
+  sum=4096 fires=True (expect True)
+  FSE_SUMS=(256, 1024, 4096, 16384, 65536)
+--- S6.6 VBase/VBits relation control (_kDSymbolVBase/VBits) ---
+  VBase[i+1]==VBase[i]+(1<<VBits[i]): 63/63 True (sibling: 63)
+  VBits=[0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7]
+  VBase[:16]=[0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 28, 36, 44, 52]
+--- S6.6 Msh-span VBits-shape check ---
+  Msh span+tail bytes @398241..398258: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16]
+  sibling: zero-run+boundary artifact [0]*16+[16]
+
+--- S6.7 CDF scans with sigs.is_cdf ---
+  __TEXT,__const w=2: CDF runs=0 (sibling: 0)
+  __TEXT,__const w=4: CDF runs=0 (sibling: 0)
+  __DATA_CONST,__const w=2: CDF runs=0 (sibling: 0)
+  __DATA_CONST,__const w=4: CDF runs=0 (sibling: 0)
+  __DATA,__data w=2: CDF runs=0 (sibling: 0)
+  __DATA,__data w=4: CDF runs=0 (sibling: 0)
+  CDF_TERMS=(4096, 16384, 65536) (sibling scan terms: 4096/65536 only)
+--- S6.7 synthetic CDF control ---
+  is_cdf(synthetic)=True (expect True)
+  is_cdf(16384-term)=True (sigs accepts 16384; sibling scan did NOT test it)
+
+--- S6.8 u16==1024 runs ---
+  __TEXT,__const: n=572 maxlen=2 total=580 hist=[(1, 564), (2, 8)]
+  whole file: n=664 maxlen=2 total=672 hist=[(1, 656), (2, 8)]
+  sibling: __const n=572 maxlen=2 total=580; whole n=664 maxlen=2 total=672
+  (text-pattern + call-site checks run in disasm-checks.py over own otool output)
+
+--- S6.9 stretch: prefilter + sigs.is_stretch full test ---
+  prefilter survivors=2938 (of 119692 windows step=2)
+  sigs.is_stretch full-test fires=0 (sibling: 0)
+--- S6.9 synthetic stretch control ---
+  is_stretch(synthetic)=True (expect True)
+--- S6.9 squash monotonic scan ---
+  squash candidates=0 (sibling: 0)
+--- S6.9 cosl lut + Msh-span capacity ---
+  cosl lut @fileoff=884992: u8[0:64]=[0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12, 12, 13, 13, 14, 15]
+  Msh-owned span bytes=132 (need >=256 for quantiser LUT: impossible)
+
+--- anchors from nm-270.txt ---
+  Huffman x6: {'_HuffmanBufferDecodeWithLengths': 1, '_readHuffmanTable': 1, '_HuffmanCreateTreeWithCounts': 1, '_BrotliBuildHuffmanTable': 1, '_lzx_huffman_tree_read_code': 1, '_lzx_huffman_tree_compute_lookup_from_code_len': 1}
+  Huffman IO pair: {'_HuffmanBufferDecodeIO': 1, '_HuffmanBufferEncodeIO': 1}
+  FSE: {'_lzfse_decode_lmd': 1, 'getDSymbolFromValue.sym': 1, '_kDSymbolVBase': 1, '_kDSymbolVBits': 1, '_fse_adjust_freqs': 1, 'FSE_mask_lsb64.mtable': 2}
+  Msh code 7: {'_msh_decode_buffer': 1, '_msh_encode_buffer': 1, '_msh_decode_scratch_size': 1, '_msh_encode_scratch_size': 1, '_MshDecoderFetchStream': 1, '_MshEncoderAppendStream': 1, '_MshEncoderFlush': 1}
+  Msh data 4: {'MshCopyFirst16Phj.rep_distance ': 0, 'MshCopyFirst16Phj.rep_distance4': 1, 'MshCopyFirst16Phj.rep_distance8': 1, 'MshFilterMatchjj.maxDistance': 1}
+  imports: {'_memset_pattern16': 1, '_compression_decode_buffer': 1}
+  Msh-family lines=11 (sibling: 11) cosl/cosmix lines=21 (sibling: 21)
+
+--- sigs.table_sizes on data-syms.txt vs inventory ---
+  rows=118 inv=118 mismatches=0 (expect 0)
+
+--- extras: __const head gap + Msh span bytes ---
+  head gap 44B hex: 01 02 04 08 10 20 40 80 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
+  sibling: 01 02 04 08 10 20 40 80 + u32 1 x9
+  u32 x9 @398104 = [1, 1, 1, 1, 1, 1, 1, 1, 1]
+  Msh span 398140..398272 (132B) sha-prefix: 12859508ac85bc86
+  398140: 00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+  398156: 00 05 06 06 08 05 06 07 08 09 0a 0b 0c 0d 0e 0f
+  398172: 00 09 0a 09 0c 0a 0c 0e 10 09 0a 0b 0c 0d 0e 0f
+  398188: 00 00 00 00 00 00 00 00 01 00 00 00 02 00 00 00
+  398204: 03 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
+  398220: 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
+  398236: 01 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00
+  398244: 00 00 00 00 00 00 00 00 00 00 00 00 00 10 00 00
+  398260: 00 00 01 00 00 00 10 00 00 00 00 80
+
+=== END verify (part 1: byte sweeps) ===

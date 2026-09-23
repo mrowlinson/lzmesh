@@ -1,0 +1,7 @@
+battery_r4.c:62:15: warning: variable 'w' set but not used [-Wunused-but-set-variable]
+   62 |     size_t i, w;
+      |               ^
+battery_r4.c:36:20: warning: unused variable 'G_f3' [-Wunused-variable]
+   36 | static const char *G_f3 = "010002000021002600000102030405060708090a0b0c0d0e0fff0cffcf0100000f020100000808020100060010000100ff";
+      |                    ^~~~
+2 warnings generated.

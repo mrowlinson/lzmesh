@@ -1,0 +1,16 @@
+target create probe_host
+br set -n main
+run
+watchpoint set expression -w read -s 4 -- (char*)0x196368bb8
+watchpoint set expression -w read -s 4 -- (char*)0x196368bec
+watchpoint set expression -w read -s 4 -- (char*)0x196368c20
+watchpoint set expression -w read -s 4 -- (char*)0x196368bbc
+watchpoint list
+watchpoint command add -o 'bt 3' -o 'continue' 1
+watchpoint command add -o 'bt 3' -o 'continue' 2
+watchpoint command add -o 'bt 3' -o 'continue' 3
+watchpoint command add -o 'bt 3' -o 'continue' 4
+watchpoint list
+continue
+watchpoint list
+quit

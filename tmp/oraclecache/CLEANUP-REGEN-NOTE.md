@@ -1,0 +1,1 @@
+CLEANUP-R1 2026-09-17: e00/e01/e05/e09.zip deleted (224MB) after byte-identical regen proof (59752/59752 cells, manifest identical). Regen: python3 oracle_cache_run.py (~40s). Next battery run must regen first.

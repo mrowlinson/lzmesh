@@ -1,0 +1,19 @@
+lib: /usr/lib/libcompression.dylib
+dec_scratch=65536
+R3-01: pred=15 meas=15 OK srclen=23 cap=64 outlen=15 sha=6f9f84c09a5950e1 
+R3-02: pred=0 meas=0 OK srclen=22 cap=64 outlen=0 sha=- 
+R3-03: pred=0 meas=0 OK srclen=23 cap=64 outlen=0 sha=- 
+R3-04: pred=0 meas=0 OK srclen=23 cap=64 outlen=0 sha=- 
+R3-05: pred=5 meas=5 OK srclen=11 cap=64 outlen=5 sha=f0393febe8baaa55 
+R3-06: pred=0 meas=0 OK srclen=6 cap=64 outlen=0 sha=- 
+R3-07: pred=0 meas=0 OK srclen=11 cap=64 outlen=0 sha=- 
+R3-08: pred=100 meas=100 OK srclen=106 cap=256 outlen=100 sha=1f12a65ec33e4e94 
+R3-09: pred=0 meas=0 OK srclen=105 cap=256 outlen=0 sha=- 
+R3-10: pred=0 meas=0 OK srclen=43 cap=64 outlen=0 sha=- 
+R3-11: pred=5 meas=5 OK srclen=16 cap=5 outlen=5 sha=11770b3ea657fe68 
+R3-12: pred=0 meas=0 OK srclen=16 cap=20 outlen=0 sha=- 
+R3-13: pred=5 meas=5 OK srclen=23 cap=5 outlen=5 sha=11770b3ea657fe68 
+R3-14: pred=0 meas=0 OK srclen=23 cap=64 outlen=0 sha=- 
+R3-15: pred=0 meas=0 OK srclen=23 cap=64 outlen=0 sha=- 
+R3-16: pred=0 meas=0 OK srclen=23 cap=64 outlen=0 sha=- 
+SUMMARY: 16 cells, 0 miss

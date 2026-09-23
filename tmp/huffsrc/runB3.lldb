@@ -1,0 +1,18 @@
+target create huffsrc_probe
+br set -n HuffmanBufferEncodeWithLenghts
+run
+br set -a `$pc-0x908`
+br command add 2
+register read x22 w0
+memory read -f x -s 2 -c 80 ($x22+0x200)
+continue
+DONE
+br set -a `$pc-0x8CC`
+br command add 3
+register read x22 w0
+memory read -f x -s 2 -c 80 ($x22+0x200)
+continue
+DONE
+br delete 1
+continue
+quit

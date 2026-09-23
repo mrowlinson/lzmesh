@@ -1,0 +1,61 @@
+   25d2a339c ldr | ldr w17,[x12]
+   25d2a33a0 lsr | lsr x1,x17,#0x3
+   25d2a33a4 ldr | ldr w2,[x11, x1, LSL #0x0]
+   25d2a33a8 and | and x3,x17,#0x7
+   25d2a33ac lsl | lsl w4,w14,w3
+   25d2a33b0 bic | bic w2,w2,w4
+   25d2a33b4 lsl | lsl x15,x15,x3
+   25d2a33b8 add | add x15,x15,x2
+   25d2a33bc str | str x15,[x11, x1, LSL #0x0]
+   25d2a33c0 add | add w15,w17,w16, UXTB 
+   25d2a33c4 str | str w15,[x12], #0x18
+   25d2a33c8 subs | subs x9,x9,#0x1
+   25d2a33cc b.ne | b.ne 0x25d2a3390
+   25d2a33d0 orr | orr w14,w10,w0, LSL #0x9
+   25d2a33d4 ldr | ldr w9,[x19, #0x18]
+   25d2a33d8 ldr | ldr x22,[sp, #0x8]
+   25d2a33dc sub | sub w11,w9,w22
+   25d2a33e0 ldr | ldr x4,[sp, #0x18]
+   25d2a33e4 sturh | sturh w11,[x4, #0x5]
+   25d2a33e8 add | add x8,sp,#0x20
+   25d2a33ec add | add x8,x8,#0x38
+   25d2a33f0 movi | movi v0.2D,#0x0
+   25d2a33f4 mov | mov w10,#0x8
+   25d2a33f8 sub | sub x12,x8,#0x18
+   25d2a33fc add | add x13,x8,#0x18
+   25d2a3400 ldp | ldp s1,s2,[x8, #-0x30]
+   25d2a3404 ld1 | ld1 {v1.S}[1],[x12]
+   25d2a3408 mov | mov x12,x8
+   25d2a340c ld1 | ld1 {v1.S}[2],[x12], #0x4
+   25d2a3410 ld1 | ld1 {v1.S}[3],[x13]
+=> 25d2a3414 sub | sub x13,x8,#0x14
+   25d2a3418 ld1 | ld1 {v2.S}[1],[x13]
+   25d2a341c add | add x13,x8,#0x1c
+   25d2a3420 ld1 | ld1 {v2.S}[2],[x12]
+   25d2a3424 ld1 | ld1 {v2.S}[3],[x13]
+   25d2a3428 add | add v0.4S,v1.4S,v0.4S
+   25d2a342c shl | shl v1.4S,v2.4S,0x3
+   25d2a3430 sub | sub v0.4S,v0.4S,v1.4S
+   25d2a3434 add | add x8,x8,#0x60
+   25d2a3438 subs | subs x10,x10,#0x4
+   25d2a343c b.ne | b.ne 0x25d2a33f8
+   25d2a3440 addv | addv s0,v0.4S
+   25d2a3444 fmov | fmov w8,s0
+   25d2a3448 ldr | ldr w20,[sp, #0x14]
+   25d2a344c cbz | cbz w8,0x25d2a3664
+   25d2a3450 mov | mov x8,#0x0
+   25d2a3454 mov | mov w26,#0x0
+   25d2a3458 add | add x9,sp,#0x20
+   25d2a345c add | add x9,x9,#0x10
+   25d2a3460 ldr | ldr x25,[x19, #0x28]
+   25d2a3464 sub | sub x10,x29,#0x80
+   25d2a3468 ldp | ldp w11,w13,[x9, #-0x8]
+   25d2a346c add | add w11,w11,#0x7
+   25d2a3470 lsr | lsr w12,w11,#0x3
+   25d2a3474 subs | subs w11,w12,w13
+   25d2a3478 b.cc | b.cc 0x25d2a2f74
+   25d2a347c ldr | ldr w13,[x9]
+   25d2a3480 cmp | cmp w12,w13
+   25d2a3484 b.hi | b.hi 0x25d2a2f74
+   25d2a3488 str | str w11,[x10, x8, LSL #0x0]
+   25d2a348c orr | orr w26,w11,w26

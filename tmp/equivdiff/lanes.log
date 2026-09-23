@@ -1,0 +1,84 @@
+(lldb) command script import ./lanes.py
+lanes: command installed
+(lldb) lanes
+text1K e=115 d=1000 ok=1
+rnd16-5K e=2891 d=5000 ok=1
+lanes: flush_base=0x196310a9c addv_ret_bp=0x196311178
+lanes: A1 caller=0x196310df4 E=0x16fdfe8b8 lanes=0x16fdfe730 count=69 E+0x30=0x2156c(136556)
+lanes:   lane0 w0=0 w1=0 bitpos=0 base=0 cap=17049 w5=0
+lanes:   lane1 w0=0 w1=0 bitpos=136520 base=17065 cap=34114 w5=0
+lanes:   lane2 w0=0 w1=0 bitpos=273040 base=34130 cap=51179 w5=0
+lanes:   lane3 w0=0 w1=0 bitpos=409560 base=51195 cap=68244 w5=0
+lanes:   lane4 w0=0 w1=0 bitpos=546080 base=68260 cap=85309 w5=0
+lanes:   lane5 w0=0 w1=0 bitpos=682600 base=85325 cap=102374 w5=0
+lanes:   lane6 w0=0 w1=0 bitpos=819120 base=102390 cap=119439 w5=0
+lanes:   lane7 w0=0 w1=0 bitpos=955640 base=119455 cap=136504 w5=0
+lanes:   E+0x80..0xC3 = [1, 1, 1, 1, 86, 60, 27, 37, 40, 1, 1, 1, 1, 1, 1, 1, 1]
+lanes: A2 caller=0x196310e0c E=0x16fdfe8b8 lanes=0x16fdfe730 count=7 E+0x30=0x2156c(136556)
+lanes:   lane0 w0=0 w1=0 bitpos=128 base=0 cap=17049 w5=0
+lanes:   lane1 w0=0 w1=0 bitpos=136570 base=17065 cap=34114 w5=0
+lanes:   lane2 w0=0 w1=0 bitpos=273095 base=34130 cap=51179 w5=0
+lanes:   lane3 w0=0 w1=0 bitpos=409614 base=51195 cap=68244 w5=0
+lanes:   lane4 w0=0 w1=0 bitpos=546131 base=68260 cap=85309 w5=0
+lanes:   lane5 w0=0 w1=0 bitpos=682651 base=85325 cap=102374 w5=0
+lanes:   lane6 w0=0 w1=0 bitpos=819164 base=102390 cap=119439 w5=0
+lanes:   lane7 w0=0 w1=0 bitpos=955691 base=119455 cap=136504 w5=0
+lanes: A3 caller=0x196310e24 E=0x16fdfe8b8 lanes=0x16fdfe730 count=11 E+0x30=0x2156c(136556)
+lanes:   lane0 w0=0 w1=0 bitpos=128 base=0 cap=17049 w5=0
+lanes:   lane1 w0=0 w1=0 bitpos=136570 base=17065 cap=34114 w5=0
+lanes:   lane2 w0=0 w1=0 bitpos=273095 base=34130 cap=51179 w5=0
+lanes:   lane3 w0=0 w1=0 bitpos=409614 base=51195 cap=68244 w5=0
+lanes:   lane4 w0=0 w1=0 bitpos=546131 base=68260 cap=85309 w5=0
+lanes:   lane5 w0=0 w1=0 bitpos=682651 base=85325 cap=102374 w5=0
+lanes:   lane6 w0=0 w1=0 bitpos=819164 base=102390 cap=119439 w5=0
+lanes:   lane7 w0=0 w1=0 bitpos=955691 base=119455 cap=136504 w5=0
+lanes: A4 caller=0x196310e3c E=0x16fdfe8b8 lanes=0x16fdfe730 count=6 E+0x30=0x2156c(136556)
+lanes:   lane0 w0=0 w1=0 bitpos=128 base=0 cap=17049 w5=0
+lanes:   lane1 w0=0 w1=0 bitpos=136570 base=17065 cap=34114 w5=0
+lanes:   lane2 w0=0 w1=0 bitpos=273095 base=34130 cap=51179 w5=0
+lanes:   lane3 w0=0 w1=0 bitpos=409614 base=51195 cap=68244 w5=0
+lanes:   lane4 w0=0 w1=0 bitpos=546131 base=68260 cap=85309 w5=0
+lanes:   lane5 w0=0 w1=0 bitpos=682651 base=85325 cap=102374 w5=0
+lanes:   lane6 w0=0 w1=0 bitpos=819164 base=102390 cap=119439 w5=0
+lanes:   lane7 w0=0 w1=0 bitpos=955691 base=119455 cap=136504 w5=0
+lanes: F2 sum w8=1876944688 s0=0
+lanes: A5 caller=0x196310df4 E=0x16fdfe8b8 lanes=0x16fdfe730 count=2125 E+0x30=0x2156c(136556)
+lanes:   lane0 w0=0 w1=0 bitpos=0 base=0 cap=17049 w5=0
+lanes:   lane1 w0=0 w1=0 bitpos=136520 base=17065 cap=34114 w5=0
+lanes:   lane2 w0=0 w1=0 bitpos=273040 base=34130 cap=51179 w5=0
+lanes:   lane3 w0=0 w1=0 bitpos=409560 base=51195 cap=68244 w5=0
+lanes:   lane4 w0=0 w1=0 bitpos=546080 base=68260 cap=85309 w5=0
+lanes:   lane5 w0=0 w1=0 bitpos=682600 base=85325 cap=102374 w5=0
+lanes:   lane6 w0=0 w1=0 bitpos=819120 base=102390 cap=119439 w5=0
+lanes:   lane7 w0=0 w1=0 bitpos=955640 base=119455 cap=136504 w5=0
+lanes:   E+0x80..0xC3 = [1, 1, 1, 1, 1688, 3251, 2528, 682, 0, 1, 1, 1, 1, 1, 1, 1, 1]
+lanes: A6 caller=0x196310e0c E=0x16fdfe8b8 lanes=0x16fdfe730 count=941 E+0x30=0x2156c(136556)
+lanes:   lane0 w0=0 w1=0 bitpos=1131 base=0 cap=17049 w5=0
+lanes:   lane1 w0=0 w1=0 bitpos=137586 base=17065 cap=34114 w5=0
+lanes:   lane2 w0=0 w1=0 bitpos=274106 base=34130 cap=51179 w5=0
+lanes:   lane3 w0=0 w1=0 bitpos=410626 base=51195 cap=68244 w5=0
+lanes:   lane4 w0=0 w1=0 bitpos=547146 base=68260 cap=85309 w5=0
+lanes:   lane5 w0=0 w1=0 bitpos=683662 base=85325 cap=102374 w5=0
+lanes:   lane6 w0=0 w1=0 bitpos=820182 base=102390 cap=119439 w5=0
+lanes:   lane7 w0=0 w1=0 bitpos=956702 base=119455 cap=136504 w5=0
+lanes: A7 caller=0x196310e24 E=0x16fdfe8b8 lanes=0x16fdfe730 count=243 E+0x30=0x2156c(136556)
+lanes:   lane0 w0=0 w1=0 bitpos=1516 base=0 cap=17049 w5=0
+lanes:   lane1 w0=0 w1=0 bitpos=137887 base=17065 cap=34114 w5=0
+lanes:   lane2 w0=0 w1=0 bitpos=274441 base=34130 cap=51179 w5=0
+lanes:   lane3 w0=0 w1=0 bitpos=410943 base=51195 cap=68244 w5=0
+lanes:   lane4 w0=0 w1=0 bitpos=547469 base=68260 cap=85309 w5=0
+lanes:   lane5 w0=0 w1=0 bitpos=683950 base=85325 cap=102374 w5=0
+lanes:   lane6 w0=0 w1=0 bitpos=820503 base=102390 cap=119439 w5=0
+lanes:   lane7 w0=0 w1=0 bitpos=956990 base=119455 cap=136504 w5=0
+lanes: A8 caller=0x196310e3c E=0x16fdfe8b8 lanes=0x16fdfe730 count=916 E+0x30=0x2156c(136556)
+lanes:   lane0 w0=0 w1=0 bitpos=1707 base=0 cap=17049 w5=0
+lanes:   lane1 w0=0 w1=0 bitpos=137986 base=17065 cap=34114 w5=0
+lanes:   lane2 w0=0 w1=0 bitpos=274552 base=34130 cap=51179 w5=0
+lanes:   lane3 w0=0 w1=0 bitpos=411041 base=51195 cap=68244 w5=0
+lanes:   lane4 w0=0 w1=0 bitpos=547584 base=68260 cap=85309 w5=0
+lanes:   lane5 w0=0 w1=0 bitpos=684059 base=85325 cap=102374 w5=0
+lanes:   lane6 w0=0 w1=0 bitpos=820600 base=102390 cap=119439 w5=0
+lanes:   lane7 w0=0 w1=0 bitpos=957097 base=119455 cap=136504 w5=0
+lanes: F2 sum w8=1876944688 s0=0
+lanes: done
+(lldb) quit

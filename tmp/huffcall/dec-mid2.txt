@@ -1,0 +1,64 @@
+0x25d2a0200	add	x1, x2, w19, uxtw
+0x25d2a0204	mov	x22, x2
+0x25d2a0208	mov	x2, x24
+0x25d2a020c	mov	x21, x5
+0x25d2a0210	mov	x26, x6
+0x25d2a0214	bl	0x25d377e54 ; symbol stub for: _memcpy
+0x25d2a0218	mov	x6, x26
+0x25d2a021c	mov	x1, x23
+0x25d2a0220	mov	x2, x22
+0x25d2a0224	mov	x5, x21
+0x25d2a0228	add	w30, w24, w19
+0x25d2a022c	add	w7, w24, w25
+0x25d2a0230	mov	x25, x7
+0x25d2a0234	cmp	w7, w1
+0x25d2a0238	b.lo	0x25d2a005c
+0x25d2a023c	b	0x25d2a0d68
+0x25d2a0240	mov	w8, #0x0
+0x25d2a0244	sub	w10, w11, #0x1
+0x25d2a0248	ldrb	w13, [x9, w10, uxtw]
+0x25d2a024c	lsr	w10, w13, #3
+0x25d2a0250	lsl	w12, w10, #3
+0x25d2a0254	sub	w12, w12, w13, lsr #3
+0x25d2a0258	add	w12, w12, #0xc
+0x25d2a025c	lsr	w12, w12, #3
+0x25d2a0260	cmp	w12, #0x4
+0x25d2a0264	csel	w12, w12, w15, hi
+0x25d2a0268	sub	w13, w13, #0x8
+0x25d2a026c	cmp	w13, #0xb7
+0x25d2a0270	b.hi	0x25d2a0d64
+0x25d2a0274	subs	w11, w11, w12
+0x25d2a0278	b.ls	0x25d2a0d64
+0x25d2a027c	mov	x7, x14
+0x25d2a0280	mov	x4, x16
+0x25d2a0284	mov	w8, #0x0
+0x25d2a0288	lsl	w12, w11, #3
+0x25d2a028c	lsl	w13, w20, w10
+0x25d2a0290	mvn	w13, w13
+0x25d2a0294	stur	x0, [x29, #-0xe0]
+0x25d2a0298	stur	wzr, [x29, #-0xd8]
+0x25d2a029c	mov	w14, #0x7
+0x25d2a02a0	ldr	x15, [sp, #0x60]
+0x25d2a02a4	mov	w16, w12
+0x25d2a02a8	lsr	x16, x16, #3
+0x25d2a02ac	ldr	w16, [x9, x16]
+0x25d2a02b0	and	w17, w12, #0x7
+0x25d2a02b4	lsr	w16, w16, w17
+0x25d2a02b8	and	w16, w16, w13
+0x25d2a02bc	add	w8, w16, w8
+0x25d2a02c0	cmp	w8, w11
+0x25d2a02c4	b.hi	0x25d2a0d60
+0x25d2a02c8	add	w12, w12, w10
+0x25d2a02cc	stur	x0, [x15, #-0x8]
+0x25d2a02d0	lsl	w16, w8, #3
+0x25d2a02d4	str	w16, [x15], #0x10
+0x25d2a02d8	subs	x14, x14, #0x1
+0x25d2a02dc	b.ne	0x25d2a02a4
+0x25d2a02e0	mov	x21, x6
+0x25d2a02e4	mov	x19, x1
+0x25d2a02e8	str	x5, [sp, #0x58]
+0x25d2a02ec	mov	x16, x4
+0x25d2a02f0	mov	x14, x7
+0x25d2a02f4	tbnz	w11, #0x1f, 0x25d2a0d60
+0x25d2a02f8	str	w22, [sp, #0x54]
+0x25d2a02fc	stp	x14, x2, [sp, #0x28]

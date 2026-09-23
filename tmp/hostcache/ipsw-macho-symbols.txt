@@ -1,0 +1,735 @@
+Symtab
+------
+[2m0x191747840[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_stream_init[22m	[2;35m[22;0m
+[2m0x1917478f0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_realloc_stream_state[22m	[2;35m[22;0m
+[2m0x191747984[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateInit2_[22m	[2;35m[22;0m
+[2m0x191747cb8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zcalloc[22m	[2;35m[22;0m
+[2m0x191747cc0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateReset[22m	[2;35m[22;0m
+[2m0x191747dfc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_adler32[22m	[2;35m[22;0m
+[2m0x191747f30[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m__tr_init[22m	[2;35m[22;0m
+[2m0x1917480b4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_stream_process[22m	[2;35m[22;0m
+[2m0x19174844c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflate[22m	[2;35m[22;0m
+[2m0x191749010[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_deflate_slow[22m	[2;35m[22;0m
+[2m0x19174947c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fill_window[22m	[2;35m[22;0m
+[2m0x1917496bc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_longest_match[22m	[2;35m[22;0m
+[2m0x1917498a0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m__tr_flush_block[22m	[2;35m[22;0m
+[2m0x191749e34[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_build_tree[22m	[2;35m[22;0m
+[2m0x19174a2d4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_pqdownheap[22m	[2;35m[22;0m
+[2m0x19174a3b8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_scan_tree[22m	[2;35m[22;0m
+[2m0x19174a4c4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_send_tree[22m	[2;35m[22;0m
+[2m0x19174a9a0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_compress_block[22m	[2;35m[22;0m
+[2m0x19174ad90[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_bi_windup[22m	[2;35m[22;0m
+[2m0x19174adfc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_flush_pending[22m	[2;35m[22;0m
+[2m0x19174ae90[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateEnd[22m	[2;35m[22;0m
+[2m0x19174af84[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zcfree[22m	[2;35m[22;0m
+[2m0x19174b008[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_stream_end[22m	[2;35m[22;0m
+[2m0x19174b008[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_stream_end[22m	[2;35m[22;0m
+[2m0x19174b008[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_stream_end[22m	[2;35m[22;0m
+[2m0x19174b008[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_stream_end[22m	[2;35m[22;0m
+[2m0x19174b038[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_stream_init[22m	[2;35m[22;0m
+[2m0x19174b0dc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_stream_process[22m	[2;35m[22;0m
+[2m0x19174b190[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_stream_end[22m	[2;35m[22;0m
+[2m0x19174b1c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_stream_init[22m	[2;35m[22;0m
+[2m0x19174b1f4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseStreamDecodeInit[22m	[2;35m[22;0m
+[2m0x19174b4b4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_stream_process[22m	[2;35m[22;0m
+[2m0x19174b4d8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseStreamDecode[22m	[2;35m[22;0m
+[2m0x19174bbc0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseDecode[22m	[2;35m[22;0m
+[2m0x19174cf64[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvnDecode[22m	[2;35m[22;0m
+[2m0x19174d590[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x19174d988[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_decode_buffer[22m	[2;35m[22;0m
+[2m0x19174db20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x19174db20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_encode_scratch_size[22m	[2;35m[22;0m
+[2m0x19174db20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_stream_get_encode_state_size[22m	[2;35m[22;0m
+[2m0x19174db20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x19174db40[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_decode_buffer[22m	[2;35m[22;0m
+[2m0x19174e0e0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlibDecodeBuffer[22m	[2;35m[22;0m
+[2m0x19174ea3c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlibDecodeBufferSafe[22m	[2;35m[22;0m
+[2m0x19174f48c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_readHuffmanTable[22m	[2;35m[22;0m
+[2m0x19174fc90[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_decode_buffer[22m	[2;35m[22;0m
+[2m0x19174fe80[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_decode_asm[22m	[2;35m[22;0m
+[2m0x191750290[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_decode[22m	[2;35m[22;0m
+[2m0x191750464[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_lzfseDecodeV1[22m	[2;35m[22;0m
+[2m0x191750640[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_encode_2gb[22m	[2;35m[22;0m
+[2m0x191750a90[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_decode_lmd[22m	[2;35m[22;0m
+[2m0x191750d50[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_decode_literals[22m	[2;35m[22;0m
+[2m0x1917510a0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_adler32_vec[22m	[2;35m[22;0m
+[2m0x191751210[22m:  [2;36m(__TEXT,__text) private[22;0m	[1mvec_table[22m	[2;35m[22;0m
+[2m0x191751498[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_zero_coder_init_luts[22m	[2;35m[22;0m
+[2m0x19175155c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliBuildCodeLengthsHuffmanTable[22m	[2;35m[22;0m
+[2m0x191751728[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliBuildHuffmanTable[22m	[2;35m[22;0m
+[2m0x191751960[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliBuildSimpleHuffmanTable[22m	[2;35m[22;0m
+[2m0x191751bac[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlibVersion[22m	[2;35m[22;0m
+[2m0x191751bb8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlibCompileFlags[22m	[2;35m[22;0m
+[2m0x191751bc0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zError[22m	[2;35m[22;0m
+[2m0x191751bd8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_msh_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x191751be0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_msh_decode_buffer[22m	[2;35m[22;0m
+[2m0x191752a28[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_MshDecoderFetchStream[22m	[2;35m[22;0m
+[2m0x191752b0c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_msh_encode_scratch_size[22m	[2;35m[22;0m
+[2m0x191752b40[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_msh_encode_buffer[22m	[2;35m[22;0m
+[2m0x191754a9c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_MshEncoderFlush[22m	[2;35m[22;0m
+[2m0x191755440[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_MshEncoderAppendStream[22m	[2;35m[22;0m
+[2m0x191755500[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_HuffmanBufferEncodeIO[22m	[2;35m[22;0m
+[2m0x1917558c0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CountsCreateWithBuffer[22m	[2;35m[22;0m
+[2m0x191755a50[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_HuffmanCreateTreeWithCounts[22m	[2;35m[22;0m
+[2m0x191756098[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_HuffmanBufferEncodeWithLenghts[22m	[2;35m[22;0m
+[2m0x191756bf4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_HuffmanBufferDecodeIO[22m	[2;35m[22;0m
+[2m0x191756e00[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_HuffmanBufferDecodeWithLengths[22m	[2;35m[22;0m
+[2m0x1917576e4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_encode_buffer[22m	[2;35m[22;0m
+[2m0x1917578b0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderSetParameter[22m	[2;35m[22;0m
+[2m0x191757964[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderCreateInstance[22m	[2;35m[22;0m
+[2m0x191757a78[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderDestroyInstance[22m	[2;35m[22;0m
+[2m0x191757b58[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderMaxCompressedSize[22m	[2;35m[22;0m
+[2m0x191757b7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderCompress[22m	[2;35m[22;0m
+[2m0x19175938c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderCompressStream[22m	[2;35m[22;0m
+[2m0x19175a108[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderIsFinished[22m	[2;35m[22;0m
+[2m0x19175a12c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InjectFlushOrPushOutput[22m	[2;35m[22;0m
+[2m0x19175a264[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_EncodeData[22m	[2;35m[22;0m
+[2m0x19175bc80[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderHasMoreOutput[22m	[2;35m[22;0m
+[2m0x19175bc90[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderTakeOutput[22m	[2;35m[22;0m
+[2m0x19175bcf4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderVersion[22m	[2;35m[22;0m
+[2m0x19175bcf4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEncoderVersion[22m	[2;35m[22;0m
+[2m0x19175bd00[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ChooseDistanceParams[22m	[2;35m[22;0m
+[2m0x19175bd58[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ShouldCompress[22m	[2;35m[22;0m
+[2m0x19175bf48[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InitializeH5[22m	[2;35m[22;0m
+[2m0x19175bf88[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InitializeH6[22m	[2;35m[22;0m
+[2m0x19175bfe0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH4[22m	[2;35m[22;0m
+[2m0x19175c040[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH5[22m	[2;35m[22;0m
+[2m0x19175c098[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH6[22m	[2;35m[22;0m
+[2m0x19175c100[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH41[22m	[2;35m[22;0m
+[2m0x19175c100[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH40[22m	[2;35m[22;0m
+[2m0x19175c1a4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH42[22m	[2;35m[22;0m
+[2m0x19175c25c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH54[22m	[2;35m[22;0m
+[2m0x19175c2c0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH35[22m	[2;35m[22;0m
+[2m0x19175c3dc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH55[22m	[2;35m[22;0m
+[2m0x19175c49c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_PrepareH65[22m	[2;35m[22;0m
+[2m0x19175c5c8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_GetBrotliStorage[22m	[2;35m[22;0m
+[2m0x19175c638[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_GetHashTable[22m	[2;35m[22;0m
+[2m0x19175c720[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_UpdateLastProcessedPos[22m	[2;35m[22;0m
+[2m0x19175c768[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ExtendLastCommand[22m	[2;35m[22;0m
+[2m0x19175c9a8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_WriteMetaBlockInternal[22m	[2;35m[22;0m
+[2m0x19175cdf8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_DecideOverLiteralContextModeling[22m	[2;35m[22;0m
+[2m0x19175d5c4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzx_huffman_tree_compute_lookup_from_code_len[22m	[2;35m[22;0m
+[2m0x19175d798[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzx_huffman_tree_read_code[22m	[2;35m[22;0m
+[2m0x19175d8ac[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzx_huffman_tree_update_tree_using_pre_tree_encoding[22m	[2;35m[22;0m
+[2m0x19175db98[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzx_huffman_create_pre_tree[22m	[2;35m[22;0m
+[2m0x19175dc98[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliCompressFragmentFast[22m	[2;35m[22;0m
+[2m0x19175de34[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentFastImpl9[22m	[2;35m[22;0m
+[2m0x19175f130[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentFastImpl11[22m	[2;35m[22;0m
+[2m0x19176042c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentFastImpl13[22m	[2;35m[22;0m
+[2m0x191761728[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentFastImpl15[22m	[2;35m[22;0m
+[2m0x191762a24[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_EmitUncompressedMetaBlock[22m	[2;35m[22;0m
+[2m0x191762ac4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliStoreMetaBlockHeader[22m	[2;35m[22;0m
+[2m0x191762b6c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BuildAndStoreLiteralPrefixCode[22m	[2;35m[22;0m
+[2m0x191762d94[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ShouldMergeBlock[22m	[2;35m[22;0m
+[2m0x191762ef0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_UpdateBits[22m	[2;35m[22;0m
+[2m0x191762f50[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BuildAndStoreCommandPrefixCode[22m	[2;35m[22;0m
+[2m0x1917631ec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliInitMemoryManager[22m	[2;35m[22;0m
+[2m0x191763230[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliAllocate[22m	[2;35m[22;0m
+[2m0x1917632a4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CollectGarbagePointers[22m	[2;35m[22;0m
+[2m0x191763378[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliFree[22m	[2;35m[22;0m
+[2m0x1917633dc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliWipeOutMemoryManager[22m	[2;35m[22;0m
+[2m0x191763438[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SortPointers[22m	[2;35m[22;0m
+[2m0x1917634b0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_Annihilate[22m	[2;35m[22;0m
+[2m0x191763578[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliGetDictionary[22m	[2;35m[22;0m
+[2m0x191763584[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavInitCostTable[22m	[2;35m[22;0m
+[2m0x191763584[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliSetDictionaryData[22m	[2;35m[22;0m
+[2m0x191763588[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliBuildHistogramsWithContext[22m	[2;35m[22;0m
+[2m0x191763800[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_thread_pool_send_task[22m	[2;35m[22;0m
+[2m0x1917638f8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_thread_pool_sync[22m	[2;35m[22;0m
+[2m0x191763990[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_thread_pool_create[22m	[2;35m[22;0m
+[2m0x191763ac0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_thread_pool_entry[22m	[2;35m[22;0m
+[2m0x191763b98[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_thread_pool_destroy[22m	[2;35m[22;0m
+[2m0x191763c5c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rav_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x191763c64[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rav_encode_scratch_size[22m	[2;35m[22;0m
+[2m0x191763c70[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_stream_identify_algorithm[22m	[2;35m[22;0m
+[2m0x191763c70[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rav_stream_identify_algorithm[22m	[2;35m[22;0m
+[2m0x191763c78[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavSelectParser[22m	[2;35m[22;0m
+[2m0x191763cb8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_RavGetOptimal[22m	[2;35m[22;0m
+[2m0x191765000[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_RavInitOptimal[22m	[2;35m[22;0m
+[2m0x191765014[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m__ZL16RavCreateParsingP6RavOptj[22m	[2;35m[22;0m
+[2m0x191765148[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavEncodeBlock[22m	[2;35m[22;0m
+[2m0x1917662c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rav_encode_buffer[22m	[2;35m[22;0m
+[2m0x191766e04[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavMatchFinderSearch[22m	[2;35m[22;0m
+[2m0x191766f40[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavMatchFinderDestroy[22m	[2;35m[22;0m
+[2m0x191766f50[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavMatchFinderCreateTree[22m	[2;35m[22;0m
+[2m0x191767024[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_RavMatchFinderSearchTree[22m	[2;35m[22;0m
+[2m0x1917674cc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m__ZL22RavMatchFinderSkipTreeP20RavMatchFinderStructj[22m	[2;35m[22;0m
+[2m0x19176774c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavRefreshRecentLengthCache[22m	[2;35m[22;0m
+[2m0x191767868[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavRefreshMatchLengthCache[22m	[2;35m[22;0m
+[2m0x1917679a8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavRefreshCostCache[22m	[2;35m[22;0m
+[2m0x191767a18[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rav_decode_buffer[22m	[2;35m[22;0m
+[2m0x191767ff0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_OUTLINED_FUNCTION_0[22m	[2;35m[22;0m
+[2m0x191768008[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvnStreamDecodeStateSize[22m	[2;35m[22;0m
+[2m0x191768014[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvnStreamDecodeInit[22m	[2;35m[22;0m
+[2m0x1917680b0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvnStreamDecode[22m	[2;35m[22;0m
+[2m0x191768850[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_encode_scratch_size[22m	[2;35m[22;0m
+[2m0x19176885c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_encode_buffer[22m	[2;35m[22;0m
+[2m0x1917689a8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliInitBlockSplit[22m	[2;35m[22;0m
+[2m0x1917689b8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDestroyBlockSplit[22m	[2;35m[22;0m
+[2m0x1917689f8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliSplitBlock[22m	[2;35m[22;0m
+[2m0x19176c078[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvnStreamEncodeStateSize[22m	[2;35m[22;0m
+[2m0x19176c098[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvnStreamEncodeInit[22m	[2;35m[22;0m
+[2m0x19176c14c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvnStreamEncode[22m	[2;35m[22;0m
+[2m0x19176c828[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz24_decode_buffer[22m	[2;35m[22;0m
+[2m0x19176cae0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDefaultAllocFunc[22m	[2;35m[22;0m
+[2m0x19176cae8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDefaultFreeFunc[22m	[2;35m[22;0m
+[2m0x19176caf0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_create_thread[22m	[2;35m[22;0m
+[2m0x19176cb90[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_join_thread[22m	[2;35m[22;0m
+[2m0x19176cbb8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliInitBitReader[22m	[2;35m[22;0m
+[2m0x19176cbc8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliWarmupBitReader[22m	[2;35m[22;0m
+[2m0x19176cc18[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliSafeReadBits32Slow[22m	[2;35m[22;0m
+[2m0x19176cd48[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderSetParameter[22m	[2;35m[22;0m
+[2m0x19176cda0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderCreateInstance[22m	[2;35m[22;0m
+[2m0x19176ce60[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderDestroyInstance[22m	[2;35m[22;0m
+[2m0x19176cec0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderDecompress[22m	[2;35m[22;0m
+[2m0x19176cfe0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderDecompressStream[22m	[2;35m[22;0m
+[2m0x19176df88[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SaveErrorCode[22m	[2;35m[22;0m
+[2m0x19176dfa0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_WriteRingBuffer[22m	[2;35m[22;0m
+[2m0x19176e0ec[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_DecodeMetaBlockLength[22m	[2;35m[22;0m
+[2m0x19176e5bc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCalculateRingBufferSize[22m	[2;35m[22;0m
+[2m0x19176e628[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_DecodeVarLenUint8[22m	[2;35m[22;0m
+[2m0x19176e7e4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ReadHuffmanCode[22m	[2;35m[22;0m
+[2m0x19176f118[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CopyUncompressedBlockToOutput[22m	[2;35m[22;0m
+[2m0x19176f2c8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_DecodeContextMap[22m	[2;35m[22;0m
+[2m0x19176f70c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliEnsureRingBuffer[22m	[2;35m[22;0m
+[2m0x19176f7c4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ProcessCommands[22m	[2;35m[22;0m
+[2m0x1917701b0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SafeProcessCommands[22m	[2;35m[22;0m
+[2m0x191770cbc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_WrapRingBuffer[22m	[2;35m[22;0m
+[2m0x191770d04[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderHasMoreOutput[22m	[2;35m[22;0m
+[2m0x191770d3c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderTakeOutput[22m	[2;35m[22;0m
+[2m0x191770de8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderIsUsed[22m	[2;35m[22;0m
+[2m0x191770e08[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderIsFinished[22m	[2;35m[22;0m
+[2m0x191770e54[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderGetErrorCode[22m	[2;35m[22;0m
+[2m0x191770e5c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderErrorString[22m	[2;35m[22;0m
+[2m0x191770e84[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SafeDecodeSymbol[22m	[2;35m[22;0m
+[2m0x191770f30[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InverseMoveToFrontTransform[22m	[2;35m[22;0m
+[2m0x191771008[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SafeDecodeCommandBlockSwitch[22m	[2;35m[22;0m
+[2m0x191771328[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_DecodeCommandBlockSwitch[22m	[2;35m[22;0m
+[2m0x1917714e4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SafeDecodeLiteralBlockSwitch[22m	[2;35m[22;0m
+[2m0x191771854[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_DecodeLiteralBlockSwitch[22m	[2;35m[22;0m
+[2m0x191771a5c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SafeDecodeDistanceBlockSwitch[22m	[2;35m[22;0m
+[2m0x191771d94[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_DecodeDistanceBlockSwitch[22m	[2;35m[22;0m
+[2m0x191771f68[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_decode[22m	[2;35m[22;0m
+[2m0x19177280c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderStateInit[22m	[2;35m[22;0m
+[2m0x1917728f8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderStateMetablockBegin[22m	[2;35m[22;0m
+[2m0x191772944[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderStateCleanupAfterMetablock[22m	[2;35m[22;0m
+[2m0x1917729c4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderStateCleanup[22m	[2;35m[22;0m
+[2m0x191772a08[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliDecoderHuffmanTreeGroupInit[22m	[2;35m[22;0m
+[2m0x191772a78[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_lznt1_decode_buffer[22m	[2;35m[22;0m
+[2m0x191772c80[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_lznt1_encode_buffer[22m	[2;35m[22;0m
+[2m0x191773000[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_max_payload_size[22m	[2;35m[22;0m
+[2m0x191773044[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_plane_max_rice_size[22m	[2;35m[22;0m
+[2m0x191773058[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_slice_width[22m	[2;35m[22;0m
+[2m0x191773074[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_slice_height[22m	[2;35m[22;0m
+[2m0x191773090[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_jobs_worker_entry[22m	[2;35m[22;0m
+[2m0x191773100[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_jobs_create_encoder_list[22m	[2;35m[22;0m
+[2m0x191773314[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_yzip_jobs_create_empty_list[22m	[2;35m[22;0m
+[2m0x19177341c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_jobs_create_decoder_list[22m	[2;35m[22;0m
+[2m0x1917738ec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_jobs_encode[22m	[2;35m[22;0m
+[2m0x191773de8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_yzip_jobs_process[22m	[2;35m[22;0m
+[2m0x191773eb4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_jobs_decode[22m	[2;35m[22;0m
+[2m0x191773f24[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m___yzip_jobs_process_block_invoke[22m	[2;35m[22;0m
+[2m0x191773f44[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_fast_encode_state_size[22m	[2;35m[22;0m
+[2m0x191773f64[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_fast_encode[22m	[2;35m[22;0m
+[2m0x191774fb4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_stream_identify_algorithm[22m	[2;35m[22;0m
+[2m0x19177501c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_stream_get_state_size[22m	[2;35m[22;0m
+[2m0x191775048[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_stream_get_encode_state_size[22m	[2;35m[22;0m
+[2m0x19177504c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_stream_get_decode_state_size[22m	[2;35m[22;0m
+[2m0x191775050[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliEstimateBitCostsForLiterals[22m	[2;35m[22;0m
+[2m0x1917755a0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz24_encode_scratch_buffer_size[22m	[2;35m[22;0m
+[2m0x1917755ac[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz24_encode_buffer[22m	[2;35m[22;0m
+[2m0x191775c1c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4raw_encode_buffer[22m	[2;35m[22;0m
+[2m0x191775d20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4raw_decode_buffer[22m	[2;35m[22;0m
+[2m0x191775dc0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliSetDepth[22m	[2;35m[22;0m
+[2m0x191775e80[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliCreateHuffmanTree[22m	[2;35m[22;0m
+[2m0x191776120[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliOptimizeHuffmanCountsForRle[22m	[2;35m[22;0m
+[2m0x191776434[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliWriteHuffmanTree[22m	[2;35m[22;0m
+[2m0x191776860[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliConvertBitDepthsToSymbols[22m	[2;35m[22;0m
+[2m0x19177698c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_decode_buffer_output_size[22m	[2;35m[22;0m
+[2m0x191776b84[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_decode_buffer_scratch_size_iboot[22m	[2;35m[22;0m
+[2m0x191776b8c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_decode_buffer_iboot[22m	[2;35m[22;0m
+[2m0x19177772c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_lzfse_decode_lzvn_block_iboot[22m	[2;35m[22;0m
+[2m0x1917778fc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_LZFSEIBootBufferPushN[22m	[2;35m[22;0m
+[2m0x1917779d0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_LZFSEIBootBufferPush[22m	[2;35m[22;0m
+[2m0x191777a20[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_LZFSEIBootBufferCopy[22m	[2;35m[22;0m
+[2m0x191777ae4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_is_format_msb_layout[22m	[2;35m[22;0m
+[2m0x191777b08[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_format_bytes_per_pixel[22m	[2;35m[22;0m
+[2m0x191777b3c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_format_components[22m	[2;35m[22;0m
+[2m0x191777ba0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_format_convert_at_once[22m	[2;35m[22;0m
+[2m0x191777bbc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_format_process_at_once[22m	[2;35m[22;0m
+[2m0x191777bd0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_is_format_invalid[22m	[2;35m[22;0m
+[2m0x191777ce4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_get_format_bits[22m	[2;35m[22;0m
+[2m0x191777e90[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_get_format_plane_count[22m	[2;35m[22;0m
+[2m0x191777ef8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_header_fetch_from_payload[22m	[2;35m[22;0m
+[2m0x191778540[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_is_image_valid[22m	[2;35m[22;0m
+[2m0x1917785d0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_create_rectangle_within_image[22m	[2;35m[22;0m
+[2m0x191778bdc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_lz77h_decode_buffer[22m	[2;35m[22;0m
+[2m0x1917790f8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_lz77h_encode_buffer[22m	[2;35m[22;0m
+[2m0x191779b6c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_convert_row_to_msb[22m	[2;35m[22;0m
+[2m0x191779bcc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_convert_row_to_lsb[22m	[2;35m[22;0m
+[2m0x191779c30[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_conversion_set[22m	[2;35m[22;0m
+[2m0x191779da4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_rows_from_quadra8[22m	[2;35m[22;0m
+[2m0x191779fb8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_rows_to_quadra8[22m	[2;35m[22;0m
+[2m0x19177a1e0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_rows_from_bayer8[22m	[2;35m[22;0m
+[2m0x19177a2ac[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_rows_to_bayer8[22m	[2;35m[22;0m
+[2m0x19177a37c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_rows_from_bayer16[22m	[2;35m[22;0m
+[2m0x19177a440[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_rows_to_bayer16[22m	[2;35m[22;0m
+[2m0x19177a504[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_RGB888toGUV[22m	[2;35m[22;0m
+[2m0x19177a65c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_GUVtoRGB888[22m	[2;35m[22;0m
+[2m0x19177a7e0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_RGBA8888toGUVA[22m	[2;35m[22;0m
+[2m0x19177a92c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_GUVAtoRGBA8888[22m	[2;35m[22;0m
+[2m0x19177aa78[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_8to16[22m	[2;35m[22;0m
+[2m0x19177aaec[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_16to8[22m	[2;35m[22;0m
+[2m0x19177ab64[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_copy16[22m	[2;35m[22;0m
+[2m0x19177ab6c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_RG88toRG[22m	[2;35m[22;0m
+[2m0x19177ac1c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_RGtoRG88[22m	[2;35m[22;0m
+[2m0x19177acd0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_RGtoPlanarRG[22m	[2;35m[22;0m
+[2m0x19177ad74[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_row_PlanarRGtoRG[22m	[2;35m[22;0m
+[2m0x19177ae20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliCompareAndPushToQueueLiteral[22m	[2;35m[22;0m
+[2m0x19177b054[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramCombineLiteral[22m	[2;35m[22;0m
+[2m0x19177b33c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramBitCostDistanceLiteral[22m	[2;35m[22;0m
+[2m0x19177b3dc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramRemapLiteral[22m	[2;35m[22;0m
+[2m0x19177b55c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramReindexLiteral[22m	[2;35m[22;0m
+[2m0x19177b6f8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliClusterHistogramsLiteral[22m	[2;35m[22;0m
+[2m0x19177b9b0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliCompareAndPushToQueueCommand[22m	[2;35m[22;0m
+[2m0x19177bbe8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramCombineCommand[22m	[2;35m[22;0m
+[2m0x19177bed4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramBitCostDistanceCommand[22m	[2;35m[22;0m
+[2m0x19177bf74[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramRemapCommand[22m	[2;35m[22;0m
+[2m0x19177c0fc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramReindexCommand[22m	[2;35m[22;0m
+[2m0x19177c29c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliClusterHistogramsCommand[22m	[2;35m[22;0m
+[2m0x19177c558[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliCompareAndPushToQueueDistance[22m	[2;35m[22;0m
+[2m0x19177c790[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramCombineDistance[22m	[2;35m[22;0m
+[2m0x19177ca7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramBitCostDistanceDistance[22m	[2;35m[22;0m
+[2m0x19177cb1c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramRemapDistance[22m	[2;35m[22;0m
+[2m0x19177cca4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliHistogramReindexDistance[22m	[2;35m[22;0m
+[2m0x19177ce44[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliClusterHistogramsDistance[22m	[2;35m[22;0m
+[2m0x19177d100[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseStreamDecodeStateSize[22m	[2;35m[22;0m
+[2m0x19177d10c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_fast_decode[22m	[2;35m[22;0m
+[2m0x19177d708[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_read_expected[22m	[2;35m[22;0m
+[2m0x19177d770[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_write_expected[22m	[2;35m[22;0m
+[2m0x19177d7d8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_parse_size[22m	[2;35m[22;0m
+[2m0x19177d874[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_real_time[22m	[2;35m[22;0m
+[2m0x19177d8bc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_default_nthreads[22m	[2;35m[22;0m
+[2m0x19177d90c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma1_model_reset[22m	[2;35m[22;0m
+[2m0x19177d948[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_OUTLINED_FUNCTION_0[22m	[2;35m[22;0m
+[2m0x19177d958[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_OUTLINED_FUNCTION_1[22m	[2;35m[22;0m
+[2m0x19177d968[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_OUTLINED_FUNCTION_2[22m	[2;35m[22;0m
+[2m0x19177d974[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_OUTLINED_FUNCTION_3[22m	[2;35m[22;0m
+[2m0x19177d990[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_OUTLINED_FUNCTION_4[22m	[2;35m[22;0m
+[2m0x19177d9a8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_OUTLINED_FUNCTION_5[22m	[2;35m[22;0m
+[2m0x19177d9b4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliInitZopfliNodes[22m	[2;35m[22;0m
+[2m0x19177d9e8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliZopfliCreateCommands[22m	[2;35m[22;0m
+[2m0x19177dce4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliZopfliComputeShortestPath[22m	[2;35m[22;0m
+[2m0x19177e7f4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InitZopfliCostModel[22m	[2;35m[22;0m
+[2m0x19177e870[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ZopfliCostModelSetFromLiteralCosts[22m	[2;35m[22;0m
+[2m0x19177e9a0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_UpdateNodes[22m	[2;35m[22;0m
+[2m0x19177f0b0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_EvaluateNode[22m	[2;35m[22;0m
+[2m0x19177f254[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ComputeShortestPathFromNodes[22m	[2;35m[22;0m
+[2m0x19177f2bc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliCreateZopfliBackwardReferences[22m	[2;35m[22;0m
+[2m0x19177f420[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliCreateHqZopfliBackwardReferences[22m	[2;35m[22;0m
+[2m0x19178048c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SetCost[22m	[2;35m[22;0m
+[2m0x1917805d8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_encode_state_size[22m	[2;35m[22;0m
+[2m0x19178062c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_lzbitmap_init_encode_state[22m	[2;35m[22;0m
+[2m0x191780708[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_encode[22m	[2;35m[22;0m
+[2m0x19178084c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_lzbitmap_process_block[22m	[2;35m[22;0m
+[2m0x1917824d0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_stream_init[22m	[2;35m[22;0m
+[2m0x1917824fc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_stream_process[22m	[2;35m[22;0m
+[2m0x191782520[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_stream_identify_algorithm[22m	[2;35m[22;0m
+[2m0x19178255c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_stream_get_state_size[22m	[2;35m[22;0m
+[2m0x191782588[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_stream_get_encode_state_size[22m	[2;35m[22;0m
+[2m0x19178258c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_stream_get_decode_state_size[22m	[2;35m[22;0m
+[2m0x191782590[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_decode_buffer[22m	[2;35m[22;0m
+[2m0x1917825ec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_encode_buffer[22m	[2;35m[22;0m
+[2m0x19178263c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_encode_rle_unsafe[22m	[2;35m[22;0m
+[2m0x191782738[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_decode_rle_unsafe[22m	[2;35m[22;0m
+[2m0x1917827f4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliInitEncoderDictionary[22m	[2;35m[22;0m
+[2m0x191782868[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliGetTransforms[22m	[2;35m[22;0m
+[2m0x191782874[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliTransformDictionaryWord[22m	[2;35m[22;0m
+[2m0x191782b28[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_Shift[22m	[2;35m[22;0m
+[2m0x191782c64[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvnEncodeInitState[22m	[2;35m[22;0m
+[2m0x191782cc0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvnEncode[22m	[2;35m[22;0m
+[2m0x191783450[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_emitMatch[22m	[2;35m[22;0m
+[2m0x1917836f4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_encode_scratch_size[22m	[2;35m[22;0m
+[2m0x191783708[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_encode_buffer[22m	[2;35m[22;0m
+[2m0x191783750[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzvn_encode_partial[22m	[2;35m[22;0m
+[2m0x191783930[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_malloc[22m	[2;35m[22;0m
+[2m0x19178395c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_free[22m	[2;35m[22;0m
+[2m0x191783960[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_encode_scratch_size[22m	[2;35m[22;0m
+[2m0x19178398c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x19178399c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_encode_buffer[22m	[2;35m[22;0m
+[2m0x191783a04[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_decode_buffer[22m	[2;35m[22;0m
+[2m0x191783a34[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_fast_decode_buffer[22m	[2;35m[22;0m
+[2m0x191783a68[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_fast_encode_buffer[22m	[2;35m[22;0m
+[2m0x191783aa4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_fast_encode_scratch_size[22m	[2;35m[22;0m
+[2m0x191783ac0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_decode_buffer[22m	[2;35m[22;0m
+[2m0x191783af4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_encode_buffer[22m	[2;35m[22;0m
+[2m0x191783b30[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x191783b38[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_encode_scratch_size[22m	[2;35m[22;0m
+[2m0x191783b54[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzbitmap_stream_identify_algorithm[22m	[2;35m[22;0m
+[2m0x191783b6c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliStoreHuffmanTree[22m	[2;35m[22;0m
+[2m0x191783e2c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliBuildAndStoreHuffmanTreeFast[22m	[2;35m[22;0m
+[2m0x191784524[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliStoreMetaBlock[22m	[2;35m[22;0m
+[2m0x191784ebc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_StoreCompressedMetaBlockHeader[22m	[2;35m[22;0m
+[2m0x191784ff4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BuildAndStoreBlockSwitchEntropyCodes[22m	[2;35m[22;0m
+[2m0x191785270[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_StoreTrivialContextMap[22m	[2;35m[22;0m
+[2m0x19178548c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_EncodeContextMap[22m	[2;35m[22;0m
+[2m0x1917858ec[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BuildAndStoreEntropyCodesDistance[22m	[2;35m[22;0m
+[2m0x1917859d8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_StoreSymbol[22m	[2;35m[22;0m
+[2m0x191785b60[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_StoreSymbolWithContext[22m	[2;35m[22;0m
+[2m0x191785cf0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliStoreMetaBlockTrivial[22m	[2;35m[22;0m
+[2m0x191785f50[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BuildHistograms[22m	[2;35m[22;0m
+[2m0x191785ff4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BuildAndStoreHuffmanTree[22m	[2;35m[22;0m
+[2m0x1917863d0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_StoreDataWithHuffmanCodes[22m	[2;35m[22;0m
+[2m0x191786664[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliStoreMetaBlockFast[22m	[2;35m[22;0m
+[2m0x191786a28[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliStoreUncompressedMetaBlock[22m	[2;35m[22;0m
+[2m0x191786bb4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_StoreVarLenUint8[22m	[2;35m[22;0m
+[2m0x191786c50[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_stream_init[22m	[2;35m[22;0m
+[2m0x191786d08[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_stream_process[22m	[2;35m[22;0m
+[2m0x191787344[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_stream_identify_algorithm[22m	[2;35m[22;0m
+[2m0x191787378[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_stream_get_encode_state_size[22m	[2;35m[22;0m
+[2m0x191787378[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_stream_get_decode_state_size[22m	[2;35m[22;0m
+[2m0x191787378[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lz4_stream_get_state_size[22m	[2;35m[22;0m
+[2m0x191787384[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_lz77_decode_buffer[22m	[2;35m[22;0m
+[2m0x19178755c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_smb_lz77_encode_buffer[22m	[2;35m[22;0m
+[2m0x1917878e0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliPopulationCostLiteral[22m	[2;35m[22;0m
+[2m0x191787cd0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliPopulationCostCommand[22m	[2;35m[22;0m
+[2m0x1917880d0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliPopulationCostDistance[22m	[2;35m[22;0m
+[2m0x191789df4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x191789dfc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_decode_buffer[22m	[2;35m[22;0m
+[2m0x191789f74[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_stream_get_decode_state_size[22m	[2;35m[22;0m
+[2m0x191789f80[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_zlib_stream_get_state_size[22m	[2;35m[22;0m
+[2m0x191789f9c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzx_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x191789fa8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzx_decode_buffer[22m	[2;35m[22;0m
+[2m0x19178a89c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_encode_scratch_size[22m	[2;35m[22;0m
+[2m0x19178a8dc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfse_encode_buffer[22m	[2;35m[22;0m
+[2m0x19178aae4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliCreateBackwardReferences[22m	[2;35m[22;0m
+[2m0x19178ac90[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH2[22m	[2;35m[22;0m
+[2m0x19178ba34[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH3[22m	[2;35m[22;0m
+[2m0x19178c520[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH4[22m	[2;35m[22;0m
+[2m0x19178d3d4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH5[22m	[2;35m[22;0m
+[2m0x19178e610[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH6[22m	[2;35m[22;0m
+[2m0x19178f878[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH40[22m	[2;35m[22;0m
+[2m0x1917909f4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH41[22m	[2;35m[22;0m
+[2m0x191791bac[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH42[22m	[2;35m[22;0m
+[2m0x191792e04[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH54[22m	[2;35m[22;0m
+[2m0x19179391c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH35[22m	[2;35m[22;0m
+[2m0x191794758[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH55[22m	[2;35m[22;0m
+[2m0x191795578[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CreateBackwardReferencesNH65[22m	[2;35m[22;0m
+[2m0x191796a6c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliFindAllStaticDictionaryMatches[22m	[2;35m[22;0m
+[2m0x19179802c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseStreamEncodeStateSize[22m	[2;35m[22;0m
+[2m0x19179804c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseStreamEncodeInit[22m	[2;35m[22;0m
+[2m0x1917980f4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseStreamEncode[22m	[2;35m[22;0m
+[2m0x19179863c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliIsMostlyUTF8[22m	[2;35m[22;0m
+[2m0x191798dbc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliCompressFragmentTwoPass[22m	[2;35m[22;0m
+[2m0x191799070[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl8[22m	[2;35m[22;0m
+[2m0x191799920[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl9[22m	[2;35m[22;0m
+[2m0x19179a1d0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl10[22m	[2;35m[22;0m
+[2m0x19179aa80[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl11[22m	[2;35m[22;0m
+[2m0x19179b330[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl12[22m	[2;35m[22;0m
+[2m0x19179bbe0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl13[22m	[2;35m[22;0m
+[2m0x19179c490[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl14[22m	[2;35m[22;0m
+[2m0x19179cd40[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl15[22m	[2;35m[22;0m
+[2m0x19179d5f0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl16[22m	[2;35m[22;0m
+[2m0x19179df90[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BrotliCompressFragmentTwoPassImpl17[22m	[2;35m[22;0m
+[2m0x19179e930[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ShouldCompress[22m	[2;35m[22;0m
+[2m0x19179eae0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_StoreCommands[22m	[2;35m[22;0m
+[2m0x19179eff0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_get_crc_table[22m	[2;35m[22;0m
+[2m0x19179effc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_crc32[22m	[2;35m[22;0m
+[2m0x19179f388[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_codecReadHeader[22m	[2;35m[22;0m
+[2m0x19179f820[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_codecWriteHeader[22m	[2;35m[22;0m
+[2m0x19179fc7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_codecResetModel[22m	[2;35m[22;0m
+[2m0x19179fd20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_codecGetFooterID[22m	[2;35m[22;0m
+[2m0x19179fd5c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzx_decoder_init[22m	[2;35m[22;0m
+[2m0x19179fdd4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_brotli_decode_buffer[22m	[2;35m[22;0m
+[2m0x19179fe1c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_brotli_encode_buffer[22m	[2;35m[22;0m
+[2m0x19179fe68[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_brotli_stream_process[22m	[2;35m[22;0m
+[2m0x19179ff28[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_brotli_stream_init[22m	[2;35m[22;0m
+[2m0x19179fff8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_brotli_stream_end[22m	[2;35m[22;0m
+[2m0x1917a0048[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_plane_encoder_allocate[22m	[2;35m[22;0m
+[2m0x1917a0134[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_plane_decoder_allocate[22m	[2;35m[22;0m
+[2m0x1917a01a0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_plane_encoder_phase1[22m	[2;35m[22;0m
+[2m0x1917a0904[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_init_quantization_lut[22m	[2;35m[22;0m
+[2m0x1917a0a24[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_plane_encoder_phase2[22m	[2;35m[22;0m
+[2m0x1917a10e0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yzip_plane_decoder[22m	[2;35m[22;0m
+[2m0x1917a16e8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_init_block[22m	[2;35m[22;0m
+[2m0x1917a176c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m__tr_stored_block[22m	[2;35m[22;0m
+[2m0x1917a18d0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m__tr_align[22m	[2;35m[22;0m
+[2m0x1917a1ad4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_bi_flush[22m	[2;35m[22;0m
+[2m0x1917a1b70[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m__tr_tally[22m	[2;35m[22;0m
+[2m0x1917a1c28[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliInitDistanceParams[22m	[2;35m[22;0m
+[2m0x1917a1d3c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliBuildMetaBlock[22m	[2;35m[22;0m
+[2m0x1917a2434[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ComputeDistanceCost[22m	[2;35m[22;0m
+[2m0x1917a2618[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliBuildMetaBlockGreedy[22m	[2;35m[22;0m
+[2m0x1917a2c58[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BrotliOptimizeHistograms[22m	[2;35m[22;0m
+[2m0x1917a2d68[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InitBlockSplitterLiteral[22m	[2;35m[22;0m
+[2m0x1917a2f0c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InitBlockSplitterCommand[22m	[2;35m[22;0m
+[2m0x1917a30b4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InitBlockSplitterDistance[22m	[2;35m[22;0m
+[2m0x1917a3258[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BlockSplitterAddSymbolCommand[22m	[2;35m[22;0m
+[2m0x1917a32a4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BlockSplitterAddSymbolLiteral[22m	[2;35m[22;0m
+[2m0x1917a32ec[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BlockSplitterAddSymbolDistance[22m	[2;35m[22;0m
+[2m0x1917a3338[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BlockSplitterFinishBlockLiteral[22m	[2;35m[22;0m
+[2m0x1917a3918[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ContextBlockSplitterFinishBlock[22m	[2;35m[22;0m
+[2m0x1917a4108[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BlockSplitterFinishBlockCommand[22m	[2;35m[22;0m
+[2m0x1917a4728[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BlockSplitterFinishBlockDistance[22m	[2;35m[22;0m
+[2m0x1917a4d48[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_MapStaticContexts[22m	[2;35m[22;0m
+[2m0x1917a4df0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseEncodeGetScratchSize[22m	[2;35m[22;0m
+[2m0x1917a4e18[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseEncodeSetStateScratch[22m	[2;35m[22;0m
+[2m0x1917a4e4c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseEncodeInitState[22m	[2;35m[22;0m
+[2m0x1917a4ef8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseEncodeTranslateState[22m	[2;35m[22;0m
+[2m0x1917a4f78[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseEncodeBase[22m	[2;35m[22;0m
+[2m0x1917a5290[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_lzfseBackendMatch[22m	[2;35m[22;0m
+[2m0x1917a52f0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzfseEncodeFinish[22m	[2;35m[22;0m
+[2m0x1917a539c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_lzfsePushMatch[22m	[2;35m[22;0m
+[2m0x1917a5684[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_lzfseEncodeMatches[22m	[2;35m[22;0m
+[2m0x1917a6554[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fse_adjust_freqs[22m	[2;35m[22;0m
+[2m0x1917a65ac[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateInit_[22m	[2;35m[22;0m
+[2m0x1917a65c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateSetDictionary[22m	[2;35m[22;0m
+[2m0x1917a66f4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateSetHeader[22m	[2;35m[22;0m
+[2m0x1917a6720[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflatePrime[22m	[2;35m[22;0m
+[2m0x1917a6750[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateParams[22m	[2;35m[22;0m
+[2m0x1917a6838[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateTune[22m	[2;35m[22;0m
+[2m0x1917a685c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateBound[22m	[2;35m[22;0m
+[2m0x1917a697c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_deflate_huff[22m	[2;35m[22;0m
+[2m0x1917a6af8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_deflate_rle[22m	[2;35m[22;0m
+[2m0x1917a6e40[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_deflateCopy[22m	[2;35m[22;0m
+[2m0x1917a70ac[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_deflate_stored[22m	[2;35m[22;0m
+[2m0x1917a7264[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_deflate_fast[22m	[2;35m[22;0m
+[2m0x1917a75c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_xz_buffer_decode[22m	[2;35m[22;0m
+[2m0x1917a7904[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_xz_buffer_decode_scratch_size[22m	[2;35m[22;0m
+[2m0x1917a790c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_xz_simple_crc32[22m	[2;35m[22;0m
+[2m0x1917a7964[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_xz_read_multi_byte[22m	[2;35m[22;0m
+[2m0x1917a79f4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma_stream_identify_algorithm[22m	[2;35m[22;0m
+[2m0x1917a802c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma2_block_decode[22m	[2;35m[22;0m
+[2m0x1917a9b1c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RavDecodeBlock[22m	[2;35m[22;0m
+[2m0x1917aae14[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_lzma1_chunk_decode[22m	[2;35m[22;0m
+[2m0x1917acae4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1mBrotliFindAllStaticDictionaryMatches.cold.2[22m	[2;35m[22;0m
+[2m0x1917acae4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1mBrotliFindAllStaticDictionaryMatches.cold.1[22m	[2;35m[22;0m
+[2m0x1917acbbc[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL14MshCopyFirst16Phj.rep_distance[22m	[2;35m[22;0m
+[2m0x1917acbcc[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL14MshCopyFirst16Phj.rep_distance4[22m	[2;35m[22;0m
+[2m0x1917acbdc[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL14MshCopyFirst16Phj.rep_distance8[22m	[2;35m[22;0m
+[2m0x1917acc24[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL14MshFilterMatchjj.maxDistance[22m	[2;35m[22;0m
+[2m0x1917acc40[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kBrotliInsBase[22m	[2;35m[22;0m
+[2m0x1917acca0[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kBrotliInsExtra[22m	[2;35m[22;0m
+[2m0x1917acd00[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kBrotliCopyBase[22m	[2;35m[22;0m
+[2m0x1917acd60[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kBrotliCopyExtra[22m	[2;35m[22;0m
+[2m0x1917ace30[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mInitCommandPrefixCodes.kDefaultCommandDepths[22m	[2;35m[22;0m
+[2m0x1917aceb0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mInitCommandPrefixCodes.kDefaultCommandBits[22m	[2;35m[22;0m
+[2m0x1917acfb0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mDecideOverLiteralContextModeling.lut[22m	[2;35m[22;0m
+[2m0x1917acfc0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mShouldUseComplexStaticContextMap.kStaticContextMapComplexUTF8[22m	[2;35m[22;0m
+[2m0x1917ad0c0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mChooseContextMap.kStaticContextMapContinuation[22m	[2;35m[22;0m
+[2m0x1917ad1c0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mChooseContextMap.kStaticContextMapSimpleUTF8[22m	[2;35m[22;0m
+[2m0x1917ad2d0[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m__kBrotliPrefixCodeRanges[22m	[2;35m[22;0m
+[2m0x1917ad338[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kCmdHistoSeed[22m	[2;35m[22;0m
+[2m0x1917ad538[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mSortPointers.gaps[22m	[2;35m[22;0m
+[2m0x1917ad558[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kBrotliDictionaryData[22m	[2;35m[22;0m
+[2m0x1917cb4f8[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL14RavUpdateStatehh.lut[22m	[2;35m[22;0m
+[2m0x1917cb5e6[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL19RavGetLitLamContexth.lut[22m	[2;35m[22;0m
+[2m0x1917cb6d0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL19RavGetLitLamContexth.lut[22m	[2;35m[22;0m
+[2m0x1917cb6de[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL14RavUpdateStatehh.lut[22m	[2;35m[22;0m
+[2m0x1917cb7cc[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL20RavModelInitCommandsP8RavModel.lit_state_count[22m	[2;35m[22;0m
+[2m0x1917cb7dc[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL20RavModelInitCommandsP8RavModel.mat_state_count[22m	[2;35m[22;0m
+[2m0x1917cb7f0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL19RavGetLitLamContexth.lut[22m	[2;35m[22;0m
+[2m0x1917cb7fe[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL14RavUpdateStatehh.lut[22m	[2;35m[22;0m
+[2m0x1917cb8f0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL18RavCopyMatchUnsafePhS_j.repeat_perm[22m	[2;35m[22;0m
+[2m0x1917cb9f0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL18RavCopyMatchUnsafePhS_j.rep_distance[22m	[2;35m[22;0m
+[2m0x1917cba00[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL20RavModelInitCommandsP8RavModel.lit_state_count[22m	[2;35m[22;0m
+[2m0x1917cba10[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL20RavModelInitCommandsP8RavModel.mat_state_count[22m	[2;35m[22;0m
+[2m0x1917cba68[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kBrotliBitMask[22m	[2;35m[22;0m
+[2m0x1917cbb40[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kCodeLengthCodeOrder[22m	[2;35m[22;0m
+[2m0x1917cbb52[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kCodeLengthPrefixLength[22m	[2;35m[22;0m
+[2m0x1917cbb62[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kCodeLengthPrefixValue[22m	[2;35m[22;0m
+[2m0x1917cbb72[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kCmdLut[22m	[2;35m[22;0m
+[2m0x1917cd4b0[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kLSymbolVBits[22m	[2;35m[22;0m
+[2m0x1917cd4c4[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kLSymbolVBase[22m	[2;35m[22;0m
+[2m0x1917cd514[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kMSymbolVBits[22m	[2;35m[22;0m
+[2m0x1917cd528[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kMSymbolVBase[22m	[2;35m[22;0m
+[2m0x1917cd578[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kDSymbolVBits[22m	[2;35m[22;0m
+[2m0x1917cd5b8[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kDSymbolVBase[22m	[2;35m[22;0m
+[2m0x1917cd6b8[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_lzfse_freq_nbits_table[22m	[2;35m[22;0m
+[2m0x1917cd6d8[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_lzfse_freq_value_table[22m	[2;35m[22;0m
+[2m0x1917cd6f8[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kBrotliShellGaps[22m	[2;35m[22;0m
+[2m0x1917cd728[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mBrotliReverseBits.kLut[22m	[2;35m[22;0m
+[2m0x1917cd7a8[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mFSE_mask_lsb64.mtable[22m	[2;35m[22;0m
+[2m0x1917cdae0[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_lzma_fsm_lut[22m	[2;35m[22;0m
+[2m0x1917cdb20[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL22lzma_copy_with_patternPhjj.repeat_perm[22m	[2;35m[22;0m
+[2m0x1917cdc10[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL22lzma_copy_with_patternPhjj.repeat_off[22m	[2;35m[22;0m
+[2m0x1917cdc2c[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kDistanceCacheIndex[22m	[2;35m[22;0m
+[2m0x1917cdc6c[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kDistanceCacheOffset[22m	[2;35m[22;0m
+[2m0x1917cdd60[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kStaticDictionaryBuckets[22m	[2;35m[22;0m
+[2m0x1917ddd60[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kStaticDictionaryWords[22m	[2;35m[22;0m
+[2m0x1917fccc4[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kPrefixSuffix[22m	[2;35m[22;0m
+[2m0x1917fcd9e[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kPrefixSuffixMap[22m	[2;35m[22;0m
+[2m0x1917fce02[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kTransformsData[22m	[2;35m[22;0m
+[2m0x1917fcf80[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kZeroRepsDepth[22m	[2;35m[22;0m
+[2m0x1917fda80[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kZeroRepsBits[22m	[2;35m[22;0m
+[2m0x1917ff080[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kCodeLengthDepth[22m	[2;35m[22;0m
+[2m0x1917ff094[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kCodeLengthBits[22m	[2;35m[22;0m
+[2m0x1917ff0dc[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kNonZeroRepsDepth[22m	[2;35m[22;0m
+[2m0x1917ffbe0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kNonZeroRepsBits[22m	[2;35m[22;0m
+[2m0x1918011e0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kStaticCommandCodeDepth[22m	[2;35m[22;0m
+[2m0x1918014a0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kStaticCommandCodeBits[22m	[2;35m[22;0m
+[2m0x191801a20[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kStaticDistanceCodeDepth[22m	[2;35m[22;0m
+[2m0x191801a60[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_kStaticDistanceCodeBits[22m	[2;35m[22;0m
+[2m0x191801ae0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mBrotliStoreHuffmanTreeOfHuffmanTreeToBitMask.kStorageOrder[22m	[2;35m[22;0m
+[2m0x191801af2[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mBrotliStoreHuffmanTreeOfHuffmanTreeToBitMask.kHuffmanBitLengthHuffmanCodeSymbols[22m	[2;35m[22;0m
+[2m0x191801af8[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mBrotliStoreHuffmanTreeOfHuffmanTreeToBitMask.kHuffmanBitLengthHuffmanCodeBitLengths[22m	[2;35m[22;0m
+[2m0x191801b20[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mzlibDecodeBufferSafe.litlen_base[22m	[2;35m[22;0m
+[2m0x191801b5c[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mzlibDecodeBufferSafe.distance_base[22m	[2;35m[22;0m
+[2m0x191801b98[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mbreverse.brev8[22m	[2;35m[22;0m
+[2m0x191801cac[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_position_slot_extra_bits[22m	[2;35m[22;0m
+[2m0x191801d24[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_position_slot_base_position[22m	[2;35m[22;0m
+[2m0x191801df8[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m__kBrotliContextLookupTable[22m	[2;35m[22;0m
+[2m0x191802620[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mStoreCommands.kNumExtraBits[22m	[2;35m[22;0m
+[2m0x191802820[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mStoreCommands.kInsertOffset[22m	[2;35m[22;0m
+[2m0x191802880[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_crc_table[22m	[2;35m[22;0m
+[2m0x191806894[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_lut_rle[22m	[2;35m[22;0m
+[2m0x1918068e0[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_lzbitmap_unpack_perm_table[22m	[2;35m[22;0m
+[2m0x1918070e0[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_lzbitmap_pack_perm_table[22m	[2;35m[22;0m
+[2m0x1918078e0[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_lzbitmap_fast_unpack_dist[22m	[2;35m[22;0m
+[2m0x1918088e0[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_lzbitmap_unpack_dist_perm_table[22m	[2;35m[22;0m
+[2m0x1918098e8[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m__dist_code[22m	[2;35m[22;0m
+[2m0x191809ae8[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m__length_code[22m	[2;35m[22;0m
+[2m0x191809be8[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_static_ltree[22m	[2;35m[22;0m
+[2m0x19180a068[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_static_dtree[22m	[2;35m[22;0m
+[2m0x19180a0e0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_extra_lbits[22m	[2;35m[22;0m
+[2m0x19180a154[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_extra_dbits[22m	[2;35m[22;0m
+[2m0x19180a1cc[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_extra_blbits[22m	[2;35m[22;0m
+[2m0x19180a218[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_bl_order[22m	[2;35m[22;0m
+[2m0x19180a22c[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_base_length[22m	[2;35m[22;0m
+[2m0x19180a2a0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_base_dist[22m	[2;35m[22;0m
+[2m0x19180a360[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mgetLSymbolFromValue.sym[22m	[2;35m[22;0m
+[2m0x19180a49c[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mgetMSymbolFromValue.sym[22m	[2;35m[22;0m
+[2m0x19180add4[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mgetDSymbolFromValue.sym[22m	[2;35m[22;0m
+[2m0x19180aed8[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mFSE_mask_lsb64.mtable[22m	[2;35m[22;0m
+[2m0x19180b128[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_deflate_copyright[22m	[2;35m[22;0m
+[2m0x19180b16c[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_xz_header_magic[22m	[2;35m[22;0m
+[2m0x19180b172[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_xz_footer_magic[22m	[2;35m[22;0m
+[2m0x19180b174[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_crc32_lut4[22m	[2;35m[22;0m
+[2m0x19180b1b8[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kBrotliLog2Table[22m	[2;35m[22;0m
+[2m0x19180b9c0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mlzma_stream_identify_algorithm.XZ_HEADER_MAGIC[22m	[2;35m[22;0m
+[2m0x19180b9c6[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kStaticDictionaryHashWords[22m	[2;35m[22;0m
+[2m0x19181b9c6[22m:  [2;36m(__TEXT,__const) non-external (was a private external)[22;0m	[1m_kStaticDictionaryHashLengths[22m	[2;35m[22;0m
+[2m0x1918239e0[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ZL21counter_get_quantizerPK12cosl_counter.lut[22m	[2;35m[22;0m
+[2m0x191823a9c[22m:  [2;36m(__TEXT,__cstring) private[22;0m	[1mInitCommandPrefixCodes.kDefaultCommandCode[22m	[2;35m[22;0m
+[2m0x1e0d04648[22m:  [2;36m(__DATA_CONST,__const) non-external (was a private external)[22;0m	[1m_z_errmsg[22m	[2;35m[22;0m
+[2m0x1e0d04698[22m:  [2;36m(__DATA_CONST,__const) private[22;0m	[1m_kBrotliDictionary[22m	[2;35m[22;0m
+[2m0x1e0d04860[22m:  [2;36m(__DATA_CONST,__const) private[22;0m	[1m___block_descriptor_tmp[22m	[2;35m[22;0m
+[2m0x1e0d04880[22m:  [2;36m(__DATA_CONST,__const) private[22;0m	[1m_kBrotliTransforms[22m	[2;35m[22;0m
+[2m0x1e8fe6530[22m:  [2;36m(__AUTH_CONST,__const) private[22;0m	[1mlzvnDecode.opc_tbl[22m	[2;35m[22;0m
+[2m0x1e8fe6d30[22m:  [2;36m(__AUTH_CONST,__const) private[22;0m	[1mlzfse_decode_lzvn_block_iboot.opc_tbl[22m	[2;35m[22;0m
+[2m0x1e8fe7530[22m:  [2;36m(__AUTH_CONST,__const) private[22;0m	[1m_configuration_table[22m	[2;35m[22;0m
+[2m0x1e4758f00[22m:  [2;36m(__DATA,__data) non-external (was a private external)[22;0m	[1m_tc_quant16[22m	[2;35m[22;0m
+[2m0x1e4758f20[22m:  [2;36m(__DATA,__data) non-external (was a private external)[22;0m	[1m_rav_cost_lut[22m	[2;35m[22;0m
+[2m0x1e4759320[22m:  [2;36m(__DATA,__data) private[22;0m	[1m_static_l_desc[22m	[2;35m[22;0m
+[2m0x1e4759340[22m:  [2;36m(__DATA,__data) private[22;0m	[1m_static_d_desc[22m	[2;35m[22;0m
+[2m0x1e4759360[22m:  [2;36m(__DATA,__data) private[22;0m	[1m_static_bl_desc[22m	[2;35m[22;0m
+[2m0x1e4759400[22m:  [2;36m(__DATA,__common) non-external (was a private external)[22;0m	[1m_zero_coder_luts_ok[22m	[2;35m[22;0m
+[2m0x1e4759500[22m:  [2;36m(__DATA,__common) non-external (was a private external)[22;0m	[1m_zero_coder_lut_popcount[22m	[2;35m[22;0m
+[2m0x1e4759600[22m:  [2;36m(__DATA,__common) non-external (was a private external)[22;0m	[1m_zero_coder_lut_read[22m	[2;35m[22;0m
+[2m0x1e4759e00[22m:  [2;36m(__DATA,__common) non-external (was a private external)[22;0m	[1m_zero_coder_lut_write[22m	[2;35m[22;0m
+[2m0x19174d5a4[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_decode_buffer[22m	[2;35m[22;0m
+[2m0x19174d3d0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_decode_scratch_buffer_size[22m	[2;35m[22;0m
+[2m0x1917989d8[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_encode_buffer[22m	[2;35m[22;0m
+[2m0x1917987b4[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_encode_scratch_buffer_size[22m	[2;35m[22;0m
+[2m0x19174af8c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_destroy[22m	[2;35m[22;0m
+[2m0x191774f34[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_get_decode_state_size[22m	[2;35m[22;0m
+[2m0x191774ee4[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_get_encode_state_size[22m	[2;35m[22;0m
+[2m0x191774e94[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_get_state_size[22m	[2;35m[22;0m
+[2m0x191774dec[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_identify_algorithm[22m	[2;35m[22;0m
+[2m0x1917477c0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_init[22m	[2;35m[22;0m
+[2m0x191774dac[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_init_with_state_buffer[22m	[2;35m[22;0m
+[2m0x191774f84[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_is_state_valid[22m	[2;35m[22;0m
+[2m0x191747f80[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_process[22m	[2;35m[22;0m
+[2m0x19174e080[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_compression_stream_reinit[22m	[2;35m[22;0m
+[2m0x1917a8f3c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_codec_decode[22m	[2;35m[22;0m
+[2m0x1917a862c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_codec_encode[22m	[2;35m[22;0m
+[2m0x1917a8e38[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_codec_get_decoded_size[22m	[2;35m[22;0m
+[2m0x1917a9b10[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_codec_get_id[22m	[2;35m[22;0m
+[2m0x1917a98b0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_codec_map[22m	[2;35m[22;0m
+[2m0x1917a9aac[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_codec_unmap[22m	[2;35m[22;0m
+[2m0x1917a941c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_model_create[22m	[2;35m[22;0m
+[2m0x1917a954c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_model_destroy[22m	[2;35m[22;0m
+[2m0x1917a9594[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_model_save_codec[22m	[2;35m[22;0m
+[2m0x1917a8270[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosl_model_update[22m	[2;35m[22;0m
+[2m0x191789370[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_codec_decode[22m	[2;35m[22;0m
+[2m0x191788a80[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_codec_encode[22m	[2;35m[22;0m
+[2m0x191789284[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_codec_get_decoded_size[22m	[2;35m[22;0m
+[2m0x191789de8[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_codec_get_id[22m	[2;35m[22;0m
+[2m0x191789c40[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_codec_map[22m	[2;35m[22;0m
+[2m0x191789d88[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_codec_unmap[22m	[2;35m[22;0m
+[2m0x191789844[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_model_create[22m	[2;35m[22;0m
+[2m0x191789974[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_model_destroy[22m	[2;35m[22;0m
+[2m0x1917899bc[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_model_save_codec[22m	[2;35m[22;0m
+[2m0x1917884d0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_cosmix_model_update[22m	[2;35m[22;0m
+[2m0x19179fb9c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_touchpadCodecCreate[22m	[2;35m[22;0m
+[2m0x1917682f4[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_touchpadCodecDecodeImage[22m	[2;35m[22;0m
+[2m0x19179fcdc[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_touchpadCodecDestroy[22m	[2;35m[22;0m
+[2m0x1917a7a0c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_touchpadCodecEncodeImage[22m	[2;35m[22;0m
+[2m0x19179f338[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_touchpadGetInfoWithCompressedBuffer[22m	[2;35m[22;0m
+[2m0x191798564[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_codec_create[22m	[2;35m[22;0m
+[2m0x1917985a0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_codec_destroy[22m	[2;35m[22;0m
+[2m0x191777d40[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_create[22m	[2;35m[22;0m
+[2m0x191777eb0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_create_with_payload[22m	[2;35m[22;0m
+[2m0x191778720[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_decode[22m	[2;35m[22;0m
+[2m0x191778048[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_destroy[22m	[2;35m[22;0m
+[2m0x19177804c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_encode[22m	[2;35m[22;0m
+[2m0x191778924[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_get_descriptor[22m	[2;35m[22;0m
+[2m0x1917789f0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_get_max_payload_size[22m	[2;35m[22;0m
+[2m0x19177899c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_get_plane_descriptor[22m	[2;35m[22;0m
+[2m0x191778a84[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_set_data[22m	[2;35m[22;0m
+[2m0x191778bd0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_set_identifier[22m	[2;35m[22;0m
+[2m0x191778b04[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_yzip_image_set_plane_data[22m	[2;35m[22;0m
+[2m0x191751238[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_zero_coder_decode[22m	[2;35m[22;0m
+[2m0x19175134c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_zero_coder_encode[22m	[2;35m[22;0m
+              [2;36m(undefined) external[22;0m	[1m__NSConcreteStackBlock[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___chkstk_darwin[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___stack_chk_fail[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___stack_chk_guard[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_bzero[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_calloc[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_close[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_dispatch_apply[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fclose[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fopen[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_free[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fstat[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fwrite[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_gettimeofday[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_log2[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_auto_decoder[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_code[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_easy_buffer_encode[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_easy_encoder[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_end[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_stream_buffer_decode[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_malloc[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memcmp[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memcpy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memmove[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memset[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memset_pattern16[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memset_pattern8[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memset_s[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mmap[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_munmap[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_open[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_attr_destroy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_attr_init[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_attr_setstacksize[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_cond_broadcast[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_cond_destroy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_cond_init[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_cond_wait[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_create[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_join[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_mutex_destroy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_mutex_init[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_mutex_lock[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_mutex_unlock[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_read[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_reallocf[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_stat[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strlen[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strtoll[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_sysctlbyname[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_write[22m	[2;35m (from libSystem.B.dylib)[22;0m

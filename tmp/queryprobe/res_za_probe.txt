@@ -1,0 +1,43 @@
+== multiblock check on 8 trailer-site rows (relabel?)
+s00-n65536-textlike 0xe09 swap2 sites=[5671, 5672] len=11643 blocks=[('COMP', 0, 5330), ('COMP', 5330, 11643)]
+s01-n65536-sparse 0xe00 bit1 sites=[9062] len=9444 blocks=[('COMP', 0, 2394), ('COMP', 2394, 7056), ('COMP', 7056, 9444)]
+s01-n65536-sparse 0xe00 bit3 sites=[4267, 4889, 6232] len=9444 blocks=[('COMP', 0, 2394), ('COMP', 2394, 7056), ('COMP', 7056, 9444)]
+s01-n65536-sparse 0xe00 bit1 sites=[8567] len=9444 blocks=[('COMP', 0, 2394), ('COMP', 2394, 7056), ('COMP', 7056, 9444)]
+s01-n65536-sparse 0xe00 bit3 sites=[423, 1715, 8732] len=9444 blocks=[('COMP', 0, 2394), ('COMP', 2394, 7056), ('COMP', 7056, 9444)]
+s01-n65536-sparse 0xe00 bit1 sites=[8226] len=9444 blocks=[('COMP', 0, 2394), ('COMP', 2394, 7056), ('COMP', 7056, 9444)]
+s01-n65536-sparse 0xe00 bit3 sites=[604, 4816, 4909] len=9444 blocks=[('COMP', 0, 2394), ('COMP', 2394, 7056), ('COMP', 7056, 9444)]
+s04-n65536-alphabet 0xe09 swap2 sites=[18634, 18635] len=19803 blocks=[('COMP', 0, 5406), ('COMP', 5406, 17205), ('COMP', 17205, 19803)]
+
+== base-vs-mutant output compare (invertible ops, small sites first)
+s06-n100-textlike 0xe05 bit1 sites=[11] len=93 base=ok/100 mut=ok/100 DIFF ndiff=7 :: rep-pre[11]
+s08-n512-alphabet 0xe01 bit1 sites=[11] len=214 base=ok/512 mut=ok/512 DIFF ndiff=61 :: rep-pre[11]
+s05-n513-run 0xe00 bit1 sites=[12] len=27 base=ok/513 mut=ok/513 SAME :: bo==fo[12]
+s06-n100-textlike 0xe09 bit1 sites=[13] len=93 base=ok/100 mut=ok/100 DIFF ndiff=4 :: rep-pre[13]
+s09-n127-alphabet 0xe01 bit1 sites=[15] len=78 base=ok/127 mut=ok/127 DIFF ndiff=13 :: rep-pre[15]
+s05-n127-textlike 0xe05 bit1 sites=[15] len=108 base=ok/127 mut=ok/127 DIFF ndiff=6 :: rep-pre[15]
+s08-n128-alphabet 0xe09 bit1 sites=[15] len=116 base=ok/128 mut=ok/128 DIFF ndiff=2 :: rep-pre[15]
+s15-n127-alphabet 0xe05 bit1 sites=[15] len=121 base=ok/127 mut=ok/127 DIFF ndiff=11 :: rep-pre[15]
+s04-n512-textlike 0xe09 bit1 sites=[15] len=217 base=ok/512 mut=ok/512 DIFF ndiff=54 :: rep-pre[15]
+s13-n100-sparse 0xe00 bit1 sites=[16] len=51 base=ok/100 mut=ok/100 DIFF ndiff=2 :: payload[16]-bo11-fo40-ib4
+s07-n256-textlike 0xe05 bit1 sites=[17] len=150 base=ok/256 mut=ok/256 DIFF ndiff=31 :: rep-pre[17]
+s05-n65-alphabet 0xe01 swap2 sites=[18, 19] len=61 base=ok/65 mut=ok/65 DIFF ndiff=6 :: rep-pre[18]
+s14-n255-textlike 0xe05 bit1 sites=[19] len=151 base=ok/255 mut=ok/255 DIFF ndiff=52 :: rep-pre[19]
+s05-n127-textlike 0xe00 bit1 sites=[21] len=110 base=ok/127 mut=ok/127 DIFF ndiff=14 :: payload[21]-bo11-fo99-ib5
+s12-n100-textlike 0xe05 swap2 sites=[21, 22] len=86 base=ok/100 mut=ok/100 DIFF ndiff=20 :: rep-pre[21]
+s02-n65-sparse 0xe01 bit1 sites=[23] len=36 base=ok/65 mut=ok/65 SAME :: bo==fo[23]
+SAME=2 DIFF=14
+
+== litc-vs-ds: n=33 base litc 33->34, re-sweep byte11
+litc34 mutant: refused ret=0 out==A*33?False
+
+== n=258..262 shapes (0xFF reserved test)
+n=258: {'ds': '0x102', 'bo': '0xc', 'fo': '0xc', 'len': '0x17', 'blklen': '0x16', 'end_ok': '0x1', 'modes': '0x49', 'tc': '0x1', 'lc': '0x1', 'litc': '0x102', 'dc': '0x0', 'm1': '0x1', 'm2': '0x1', 'm3': '0x1', 'm4': '0x0', 'hibits': '0x0'}
+   repbytes: [65, 192, 254]
+n=259: {'ds': '0x103', 'bo': '0x10', 'fo': '0x10', 'len': '0x1b', 'blklen': '0x1a', 'end_ok': '0x1', 'modes': '0x9', 'tc': '0x1', 'lc': '0x5', 'litc': '0x103', 'dc': '0x0', 'm1': '0x1', 'm2': '0x1', 'm3': '0x0', 'm4': '0x0', 'hibits': '0x0'}
+   repbytes: [65, 192, 255, 255, 0, 0, 0]
+n=260: {'ds': '0x104', 'bo': '0x10', 'fo': '0x10', 'len': '0x1b', 'blklen': '0x1a', 'end_ok': '0x1', 'modes': '0x9', 'tc': '0x1', 'lc': '0x5', 'litc': '0x104', 'dc': '0x0', 'm1': '0x1', 'm2': '0x1', 'm3': '0x0', 'm4': '0x0', 'hibits': '0x0'}
+   repbytes: [65, 192, 255, 0, 1, 0, 0]
+n=261: {'ds': '0x105', 'bo': '0x10', 'fo': '0x10', 'len': '0x1b', 'blklen': '0x1a', 'end_ok': '0x1', 'modes': '0x9', 'tc': '0x1', 'lc': '0x5', 'litc': '0x105', 'dc': '0x0', 'm1': '0x1', 'm2': '0x1', 'm3': '0x0', 'm4': '0x0', 'hibits': '0x0'}
+   repbytes: [65, 192, 255, 1, 1, 0, 0]
+n=262: {'ds': '0x106', 'bo': '0x10', 'fo': '0x10', 'len': '0x1b', 'blklen': '0x1a', 'end_ok': '0x1', 'modes': '0x9', 'tc': '0x1', 'lc': '0x5', 'litc': '0x106', 'dc': '0x0', 'm1': '0x1', 'm2': '0x1', 'm3': '0x0', 'm4': '0x0', 'hibits': '0x0'}
+   repbytes: [65, 192, 255, 2, 1, 0, 0]

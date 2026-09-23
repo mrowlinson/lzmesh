@@ -1,0 +1,21 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2
+settings set auto-confirm true
+br set -n compression_encode_buffer
+run enc e05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/cells2/SH-T03-3.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/f.E05.enc /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/f.E05.dec
+br set -a `$pc+560`
+continue
+dis -s $pc -c 32
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+dis -s $pc -c 12
+image lookup -a $pc
+continue
+quit

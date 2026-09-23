@@ -1,0 +1,61 @@
+   25d2a15fc add | add w28,w9,w8
+   25d2a1600 add | add w9,w28,#0x9
+   25d2a1604 b | b 0x25d2a2c7c
+   25d2a1608 ldp | ldp x2,x4,[sp, #0x10]
+   25d2a160c ldr | ldr x5,[sp, #0x20]
+   25d2a1610 ldr | ldr w8,[sp, #0xc8]
+   25d2a1614 sub | sub w8,w28,w8
+   25d2a1618 mov | mov w9,w28
+   25d2a161c ldr | ldr w10,[x20, w28, UXTW #0x0]
+   25d2a1620 ldr | ldr w11,[x20, w8, UXTW #0x0]
+   25d2a1624 eor | eor w11,w11,w10
+   25d2a1628 tst | tst w11,#0xffff
+   25d2a162c b.eq | b.eq 0x25d2a168c
+   25d2a1630 ldr | ldr w8,[sp, #0xcc]
+   25d2a1634 sub | sub w8,w28,w8
+   25d2a1638 ldr | ldr w11,[x20, w8, UXTW #0x0]
+   25d2a163c cmp | cmp w10,w11
+   25d2a1640 b.ne | b.ne 0x25d2a16d4
+   25d2a1644 sub | sub w10,w3,w28
+   25d2a1648 mov | mov w22,#0x4
+   25d2a164c add | add w11,w22,#0x8
+   25d2a1650 cmp | cmp w11,w10
+   25d2a1654 b.hi | b.hi 0x25d2a1e14
+   25d2a1658 add | add x13,x20,w22, UXTW 
+   25d2a165c mov | mov x22,x11
+   25d2a1660 ldr | ldr x12,[x13, x9, LSL #0x0]
+   25d2a1664 ldr | ldr x13,[x13, x8, LSL #0x0]
+   25d2a1668 cmp | cmp x12,x13
+   25d2a166c b.eq | b.eq 0x25d2a164c
+   25d2a1670 eor | eor x8,x13,x12
+=> 25d2a1674 rbit | rbit x8,x8
+   25d2a1678 clz | clz x8,x8
+   25d2a167c add | add w8,w11,w8, LSR #0x3
+   25d2a1680 sub | sub w22,w8,#0x8
+   25d2a1684 mov | mov w21,#0xffffffff
+   25d2a1688 b | b 0x25d2a172c
+   25d2a168c sub | sub w10,w3,w28
+   25d2a1690 mov | mov w22,#0x2
+   25d2a1694 add | add w11,w22,#0x8
+   25d2a1698 cmp | cmp w11,w10
+   25d2a169c b.hi | b.hi 0x25d2a1ddc
+   25d2a16a0 add | add x13,x20,w22, UXTW 
+   25d2a16a4 mov | mov x22,x11
+   25d2a16a8 ldr | ldr x12,[x13, x9, LSL #0x0]
+   25d2a16ac ldr | ldr x13,[x13, x8, LSL #0x0]
+   25d2a16b0 cmp | cmp x12,x13
+   25d2a16b4 b.eq | b.eq 0x25d2a1694
+   25d2a16b8 mov | mov w21,#0x0
+   25d2a16bc eor | eor x8,x13,x12
+   25d2a16c0 rbit | rbit x8,x8
+   25d2a16c4 clz | clz x8,x8
+   25d2a16c8 add | add w8,w11,w8, LSR #0x3
+   25d2a16cc sub | sub w22,w8,#0x8
+   25d2a16d0 b | b 0x25d2a172c
+   25d2a16d4 ldr | ldr w8,[sp, #0xd0]
+   25d2a16d8 sub | sub w8,w28,w8
+   25d2a16dc ldr | ldr w11,[x20, w8, UXTW #0x0]
+   25d2a16e0 cmp | cmp w10,w11
+   25d2a16e4 b.ne | b.ne 0x25d2a17a8
+   25d2a16e8 sub | sub w10,w3,w28
+   25d2a16ec mov | mov w22,#0x4

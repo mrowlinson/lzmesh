@@ -1,0 +1,61 @@
+   25d29ff98 ret | ret
+   25d29ff9c mov | mov x0,x1
+   25d29ffa0 b | b 0x25d377db8
+   25d29ffa4 mov | mov w0,#0x10000
+   25d29ffa8 ret | ret
+   25d29ffac stp | stp x28,x27,[sp, #-0x60]!
+   25d29ffb0 stp | stp x26,x25,[sp, #0x10]
+   25d29ffb4 stp | stp x24,x23,[sp, #0x20]
+   25d29ffb8 stp | stp x22,x21,[sp, #0x30]
+   25d29ffbc stp | stp x20,x19,[sp, #0x40]
+   25d29ffc0 stp | stp x29,x30,[sp, #0x50]
+   25d29ffc4 add | add x29,sp,#0x50
+   25d29ffc8 sub | sub sp,sp,#0x1a0
+   25d29ffcc adrp | adrp x8,0x2618d7000
+   25d29ffd0 ldr | ldr x8,[x8, #0xaf8]
+   25d29ffd4 ldr | ldr x8,[x8]
+   25d29ffd8 stur | stur x8,[x29, #-0x60]
+   25d29ffdc orr | orr x8,x3,x1
+   25d29ffe0 lsr | lsr x8,x8,#0x1f
+   25d29ffe4 cbnz | cbnz x8,0x25d2a0d18
+   25d29ffe8 movi | movi v0.2D,#0x0
+   25d29ffec stur | stur q0,[sp, #0xe4]
+   25d29fff0 stur | stur q0,[sp, #0xd4]
+   25d29fff4 str | str q0,[sp, #0xf0]
+   25d29fff8 stur | stur q0,[sp, #0xc4]
+   25d29fffc stur | stur q0,[sp, #0xb4]
+   25d2a0000 mov | mov w8,#0x1
+   25d2a0004 str | str w8,[sp, #0xb0]
+   25d2a0008 adrp | adrp x8,0x25d300000
+   25d2a000c add | add x8,x8,#0x318
+=> 25d2a0010 ldp | ldp q0,q1,[x8]
+   25d2a0014 stp | stp q0,q1,[sp, #0x90]
+   25d2a0018 str | str x2,[sp, #0xe0]
+   25d2a001c cbz | cbz x1,0x25d2a0d18
+   25d2a0020 mov | mov x5,x3
+   25d2a0024 mov | mov x6,x0
+   25d2a0028 mov | mov w30,#0x0
+   25d2a002c mov | mov w25,#0x0
+   25d2a0030 add | add x8,x4,#0x1f
+   25d2a0034 and | and x9,x8,#-0x20
+   25d2a0038 stp | stp x4,x9,[sp, #0x78]
+   25d2a003c orr | orr x10,x8,#0x1c
+   25d2a0040 sub | sub x8,x29,#0xe0
+   25d2a0044 add | add x9,x8,#0x8
+   25d2a0048 stp | stp x9,x10,[sp, #0x68]
+   25d2a004c add | add x8,x8,#0x18
+   25d2a0050 str | str x8,[sp, #0x60]
+   25d2a0054 mov | mov w28,#0x8
+   25d2a0058 mov | mov w20,#0xffffffff
+   25d2a005c cmp | cmp w30,w5
+   25d2a0060 b.cs | b.cs 0x25d2a0d18
+   25d2a0064 add | add x17,x2,w30, UXTW 
+   25d2a0068 ldrb | ldrb w12,[x17]
+   25d2a006c cmp | cmp w12,#0xff
+   25d2a0070 b.eq | b.eq 0x25d2a0d20
+   25d2a0074 mov | mov w13,w30
+   25d2a0078 add | add w19,w13,#0x5
+   25d2a007c subs | subs w8,w5,w19
+   25d2a0080 b.cc | b.cc 0x25d2a0d18
+   25d2a0084 ldur | ldur w11,[x17, #0x1]
+   25d2a0088 cmp | cmp w11,#0x1

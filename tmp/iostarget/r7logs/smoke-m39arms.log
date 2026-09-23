@@ -1,0 +1,7 @@
+synth4k e05 ROUNDTRIP-OK SIM-HOST-IDENT sim_enc=    4102B tag=00
+per40n69 e05 ROUNDTRIP-OK SIM-HOST-IDENT sim_enc=      75B tag=00
+per40n69 e01 ROUNDTRIP-OK SIM-HOST-IDENT sim_enc=      68B tag=01
+text2k e01 ROUNDTRIP-OK SIM-HOST-IDENT sim_enc=      78B tag=01
+text2k e05 ROUNDTRIP-OK SIM-HOST-IDENT sim_enc=      78B tag=01
+zeros4k e05 ROUNDTRIP-OK SIM-HOST-IDENT sim_enc=      27B tag=01
+TOTALS sim-roundtrip pass=6 fail=0 sim-host-agree=6 diff=0

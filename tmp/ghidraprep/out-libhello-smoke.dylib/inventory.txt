@@ -1,0 +1,35 @@
+wall_secs=44
+ghidra_import_rc=0 ghidra_const_rc=0
+--- files ---
+total 200
+-rw-r-----  1 mrowlinson  staff  13139 Sep 16 12:23 analyzeHeadless-const.log
+-rw-r-----  1 mrowlinson  staff  27658 Sep 16 12:23 analyzeHeadless-import.log
+-rw-r-----  1 mrowlinson  staff  16376 Sep 16 12:23 const-__DATA_CONST.bin
+-rw-r-----  1 mrowlinson  staff     76 Sep 16 12:23 const-__const.bin
+-rw-r-----  1 mrowlinson  staff      8 Sep 16 12:23 const-__cstring.bin
+-rw-r-----  1 mrowlinson  staff    271 Sep 16 12:23 const-layout-ghidra.txt
+-rw-r--r--  1 mrowlinson  staff    611 Sep 16 12:22 const-layout-native.txt
+-rw-r--r--  1 mrowlinson  staff     64 Sep 16 12:23 inventory.txt
+-rw-r--r--  1 mrowlinson  staff    528 Sep 16 12:22 provenance.txt
+-rw-r-----  1 mrowlinson  staff      0 Sep 16 12:21 script-const.log
+-rw-r-----  1 mrowlinson  staff      0 Sep 16 12:20 script-list.log
+-rw-r--r--  1 mrowlinson  staff   3786 Sep 16 12:22 sections-otool.txt
+-rw-r--r--  1 mrowlinson  staff    238 Sep 16 12:22 sections-size.txt
+-rw-r-----  1 mrowlinson  staff    862 Sep 16 12:23 symbols-ghidra.txt
+-rw-r--r--  1 mrowlinson  staff    150 Sep 16 12:22 symbols-nm.txt
+--- sha256 ---
+a20860f40a435885ab2a7b578c4dc187d5d3336572c4e5c53fb7d6c6b593e101  analyzeHeadless-const.log
+5914c360ade87b97c4b5bf3c73dd08883b74b5680f1058d053c3323a0c9fd4b8  analyzeHeadless-import.log
+31ab5e4bb0eec078d0eec7b9c1b696d01d9b9a34493ec15f7dbd382549d13793  const-__DATA_CONST.bin
+6579405d3a80d04c9923bde675fda15ef307afebfc3e14876f41378b2851d33b  const-__const.bin
+13677a1776d2a87140ac7ba831a1ee6848018bf2c11a589fee2461e9e99b4f6b  const-__cstring.bin
+fe16192f370c6363d89a3f9b705c0189de48aae326283c6fdb8d15c1f084975d  const-layout-ghidra.txt
+1a8ab9c2e898fd2fc5ab2cd4591953eade384781fbb2a1080dbd460860f64382  const-layout-native.txt
+bd8942137124364a5078db988ff302dcad59fd9ab14481efba14a1445a79ff2a  provenance.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  script-const.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  script-list.log
+2912bb277557f666305e71a81449a18aeb8e2515dcf8b26da922fb7276e88ec9  sections-otool.txt
+ed9831cd2ead61eb1e3e47a0c50bf21833e36aa622769d02ac499fa66447d10f  sections-size.txt
+ce0c404432766a54ceef4392468e44e1a1fdf7ca9a0c00d9a8a7116053bb1219  symbols-ghidra.txt
+d4835cc033f5e9e613c971816e9d98b23e01afce78e9aaa538ee9fc49959a492  symbols-nm.txt
+ghidra_maps=present ghidra_symbols=17 const_bins=3

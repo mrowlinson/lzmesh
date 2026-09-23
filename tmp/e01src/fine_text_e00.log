@@ -1,0 +1,12 @@
+E00 text n=111 enc=111 tag=01 dec=111 match=1
+E00 text n=112 enc=112 tag=01 dec=112 match=1
+E00 text n=113 enc=112 tag=01 dec=113 match=1
+E00 text n=114 enc=112 tag=01 dec=114 match=1
+E00 text n=115 enc=116 tag=01 dec=115 match=1
+E00 text n=116 enc=114 tag=01 dec=116 match=1
+E00 text n=117 enc=114 tag=01 dec=117 match=1
+E00 text n=118 enc=116 tag=01 dec=118 match=1
+E00 text n=119 enc=117 tag=01 dec=119 match=1
+E00 text n=108 enc=114 tag=00 dec=108 match=1
+E00 text n=109 enc=115 tag=00 dec=109 match=1
+E00 text n=110 enc=116 tag=00 dec=110 match=1

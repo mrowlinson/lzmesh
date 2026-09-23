@@ -1,0 +1,21 @@
+# d5b: text suffix pass — dist RAW/5, does suffix loop run?
+target create ./mesh_batch
+settings set target.run-args text
+# suffix entry count: +996 after cbz (w8=dist count)
+br set -n msh_decode_buffer -R 996 -G true -C "p/x $w8"
+# 8 suffix refill-new sites (stur after orr)
+br set -n msh_decode_buffer -R 1104 -G true -C "p/x $x5"
+br set -n msh_decode_buffer -R 1152 -G true -C "p/x $x6"
+br set -n msh_decode_buffer -R 1200 -G true -C "p/x $x7"
+br set -n msh_decode_buffer -R 1248 -G true -C "p/x $x19"
+br set -n msh_decode_buffer -R 1296 -G true -C "p/x $x21"
+br set -n msh_decode_buffer -R 1344 -G true -C "p/x $x22"
+br set -n msh_decode_buffer -R 1392 -G true -C "p/x $x23"
+br set -n msh_decode_buffer -R 1440 -G true -C "p/x $x24"
+# first-8 last store +1840? use +1836 (8th) and +2248 (16th) and tail +2372
+br set -n msh_decode_buffer -R 1836 -G true -C "p/x $x10"
+br set -n msh_decode_buffer -R 2248 -G true -C "p/x $x10"
+br set -n msh_decode_buffer -R 2372 -G true -C "p/x $x9" -C "p/x $x10"
+run
+br list
+quit

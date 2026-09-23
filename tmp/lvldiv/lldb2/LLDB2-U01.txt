@@ -1,0 +1,418 @@
+(lldb) command source -s 0 'lldb2_U01.cmds'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2_U01.cmds'.
+(lldb) # lldb2 SH-T03-3 E01 vs E05 — fixed order (br+run first)
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2' (arm64).
+(lldb) settings set auto-confirm true
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: no locations (pending).
+WARNING:  Unable to resolve breakpoint to any actual locations.
+(lldb) run enc e01 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/cells2/SH-T03-3.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/u.E01.enc /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/u.E01.dec
+1 location added to breakpoint 1
+Process 28006 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2' (arm64)
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (divprobe2) stopped.
+(lldb) image lookup -n compression_encode_buffer
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x00000001917989d8] (libcompression.dylib.__TEXT.__text + 332312)
+        Summary: libcompression.dylib`compression_encode_buffer
+(lldb) register read x0 x1 x2 x3 x4 x5
+      x0 = 0x00000001005d56f0
+      x1 = 0x0000000000001000
+      x2 = 0x00000001005d4ef0
+      x3 = 0x000000000000012c
+      x4 = 0x0000000000000000
+      x5 = 0x0000000000000e01
+(lldb) p/x $x5
+(unsigned long) 0x0000000000000e01
+(lldb) bt 3
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+     frame #1: 0x0000000100000808 divprobe2`main(argc=6, argv=0x000000016fdff0e0) at divprobe2.c:85:20
+     frame #2: 0x0000000185073e80 dyld`start + 6688
+(lldb) dis -n compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:   pacibsp 
+    0x1963549dc <+4>:   sub    sp, sp, #0x70
+    0x1963549e0 <+8>:   stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>:  stp    x26, x25, [sp, #0x20]
+    0x1963549e8 <+16>:  stp    x24, x23, [sp, #0x30]
+    0x1963549ec <+20>:  stp    x22, x21, [sp, #0x40]
+    0x1963549f0 <+24>:  stp    x20, x19, [sp, #0x50]
+    0x1963549f4 <+28>:  stp    x29, x30, [sp, #0x60]
+    0x1963549f8 <+32>:  add    x29, sp, #0x60
+    0x1963549fc <+36>:  mov    x27, x5
+    0x196354a00 <+40>:  mov    x19, x4
+    0x196354a04 <+44>:  str    x3, [sp, #0x8]
+    0x196354a08 <+48>:  mov    x22, x2
+    0x196354a0c <+52>:  mov    x23, x1
+    0x196354a10 <+56>:  mov    x24, x0
+    0x196354a14 <+60>:  mov    w8, #0xd00                ; =3328 
+    0x196354a18 <+64>:  eor    w8, w5, w8
+    0x196354a1c <+68>:  mov    w9, #0xd05                ; =3333 
+    0x196354a20 <+72>:  cmp    w8, #0x100
+    0x196354a24 <+76>:  csel   w8, w9, w5, lo
+    0x196354a28 <+80>:  mov    w9, #0xa00                ; =2560 
+    0x196354a2c <+84>:  eor    w9, w8, w9
+    0x196354a30 <+88>:  mov    w10, #0xa18               ; =2584 
+    0x196354a34 <+92>:  cmp    w9, #0x100
+    0x196354a38 <+96>:  csel   w8, w10, w8, lo
+    0x196354a3c <+100>: sub    w9, w8, #0xb00
+    0x196354a40 <+104>: and    w10, w8, #0xf
+    0x196354a44 <+108>: mov    w11, #0x2                 ; =2 
+    0x196354a48 <+112>: cmp    w9, #0xa
+    0x196354a4c <+116>: csel   w21, w10, w11, lo
+    0x196354a50 <+120>: mov    w9, #0xb02                ; =2818 
+    0x196354a54 <+124>: csel   w8, w9, w8, lo
+    0x196354a58 <+128>: sub    w9, w8, #0x200
+    0x196354a5c <+132>: and    w10, w8, #0xf
+    0x196354a60 <+136>: mov    w11, #0x5                 ; =5 
+    0x196354a64 <+140>: cmp    w9, #0xa
+    0x196354a68 <+144>: csel   w9, w10, w11, lo
+    0x196354a6c <+148>: mov    w10, #0x205               ; =517 
+    0x196354a70 <+152>: csel   w8, w10, w8, lo
+    0x196354a74 <+156>: sub    w10, w8, #0x500
+    0x196354a78 <+160>: and    w11, w8, #0xf
+    0x196354a7c <+164>: cmp    w10, #0xa
+    0x196354a80 <+168>: csel   w28, w11, w9, lo
+    0x196354a84 <+172>: mov    w9, #0x505                ; =1285 
+    0x196354a88 <+176>: csel   w26, w9, w8, lo
+    0x196354a8c <+180>: mov    x0, x26
+    0x196354a90 <+184>: bl     0x1963547b4               ; compression_encode_scratch_buffer_size
+    0x196354a94 <+188>: mov    x20, x0
+    0x196354a98 <+192>: cmp    x19, #0x0
+    0x196354a9c <+196>: ccmp   x0, #0x0, #0x4, eq
+    0x196354aa0 <+200>: cset   w25, eq
+    0x196354aa4 <+204>: b.eq   0x196354ab8               ; <+224>
+    0x196354aa8 <+208>: mov    x0, x20
+    0x196354aac <+212>: bl     0x19ccb3190
+    0x196354ab0 <+216>: mov    x19, x0
+    0x196354ab4 <+220>: cbz    x0, 0x196354b7c           ; <+420>
+    0x196354ab8 <+224>: str    w25, [sp, #0x4]
+    0x196354abc <+228>: mov    x25, #0x0                 ; =0 
+    0x196354ac0 <+232>: cmp    w26, #0x8a0
+    0x196354ac4 <+236>: b.gt   0x196354b10               ; <+312>
+    0x196354ac8 <+240>: cmp    w26, #0x6ff
+    0x196354acc <+244>: b.gt   0x196354b84               ; <+428>
+    0x196354ad0 <+248>: cmp    w26, #0x305
+    0x196354ad4 <+252>: b.gt   0x196354bdc               ; <+516>
+    0x196354ad8 <+256>: cmp    w26, #0x100
+    0x196354adc <+260>: b.eq   0x196354ccc               ; <+756>
+    0x196354ae0 <+264>: cmp    w26, #0x101
+    0x196354ae4 <+268>: b.eq   0x196354cb0               ; <+728>
+    0x196354ae8 <+272>: cmp    w26, #0x205
+    0x196354aec <+276>: b.ne   0x196354d74               ; <+924>
+    0x196354af0 <+280>: mov    x0, x24
+    0x196354af4 <+284>: mov    x1, x23
+    0x196354af8 <+288>: mov    x2, x22
+    0x196354afc <+292>: ldr    x3, [sp, #0x8]
+    0x196354b00 <+296>: mov    x4, x19
+    0x196354b04 <+300>: mov    x5, x28
+    0x196354b08 <+304>: mov    w6, #0x0                  ; =0 
+    0x196354b0c <+308>: b      0x196354ca8               ; <+720>
+    0x196354b10 <+312>: cmp    w26, #0xbff
+    0x196354b14 <+316>: b.le   0x196354ba8               ; <+464>
+    0x196354b18 <+320>: sub    w8, w26, #0xe00
+    0x196354b1c <+324>: cmp    w8, #0x9
+    0x196354b20 <+328>: mov    w9, #0x1                  ; =1 
+    0x196354b24 <+332>: lsl    w8, w9, w8
+    0x196354b28 <+336>: mov    w9, #0x223                ; =547 
+    0x196354b2c <+340>: and    w8, w8, w9
+    0x196354b30 <+344>: ccmp   w8, #0x0, #0x4, ls
+    0x196354b34 <+348>: b.ne   0x196354c08               ; <+560>
+    0x196354b38 <+352>: sub    w8, w26, #0xc00
+    0x196354b3c <+356>: cmp    w8, #0x20
+    0x196354b40 <+360>: mov    w9, #0x1                  ; =1 
+    0x196354b44 <+364>: lsl    x8, x9, x8
+    0x196354b48 <+368>: mov    x9, #0x100000001          ; =4294967297 
+    0x196354b4c <+372>: movk   x9, #0x1, lsl #16
+    0x196354b50 <+376>: and    x8, x8, x9
+    0x196354b54 <+380>: ccmp   x8, #0x0, #0x4, ls
+    0x196354b58 <+384>: b.eq   0x196354ce8               ; <+784>
+    0x196354b5c <+388>: mov    x0, x24
+    0x196354b60 <+392>: mov    x1, x23
+    0x196354b64 <+396>: mov    x2, x22
+    0x196354b68 <+400>: ldr    x3, [sp, #0x8]
+    0x196354b6c <+404>: mov    x4, x19
+    0x196354b70 <+408>: mov    x5, x26
+    0x196354b74 <+412>: bl     0x19633f99c               ; smb_encode_buffer
+    0x196354b78 <+416>: b      0x196354d70               ; <+920>
+    0x196354b7c <+420>: mov    x25, #0x0                 ; =0 
+    0x196354b80 <+424>: b      0x196354d98               ; <+960>
+    0x196354b84 <+428>: sub    w8, w26, #0x700
+    0x196354b88 <+432>: cmp    w8, #0x3
+    0x196354b8c <+436>: b.lo   0x196354c2c               ; <+596>
+    0x196354b90 <+440>: sub    w8, w26, #0x801
+    0x196354b94 <+444>: cmp    w8, #0x2
+    0x196354b98 <+448>: b.lo   0x196354d18               ; <+832>
+    0x196354b9c <+452>: cmp    w26, #0x891
+    0x196354ba0 <+456>: b.eq   0x196354d18               ; <+832>
+    0x196354ba4 <+460>: b      0x196354d74               ; <+924>
+    0x196354ba8 <+464>: cmp    w26, #0xa17
+    0x196354bac <+468>: b.gt   0x196354c4c               ; <+628>
+    0x196354bb0 <+472>: sub    w8, w26, #0x900
+    0x196354bb4 <+476>: cmp    w8, #0x2
+    0x196354bb8 <+480>: b.hs   0x196354d10               ; <+824>
+    0x196354bbc <+484>: mov    x0, x24
+    0x196354bc0 <+488>: mov    x1, x23
+    0x196354bc4 <+492>: mov    x2, x22
+    0x196354bc8 <+496>: ldr    x3, [sp, #0x8]
+    0x196354bcc <+500>: mov    x4, x19
+    0x196354bd0 <+504>: mov    x5, x26
+    0x196354bd4 <+508>: bl     0x19633f708               ; lzvn_encode_buffer
+    0x196354bd8 <+512>: b      0x196354d70               ; <+920>
+    0x196354bdc <+516>: sub    w8, w26, #0x600
+    0x196354be0 <+520>: cmp    w8, #0x3
+    0x196354be4 <+524>: b.hs   0x196354c7c               ; <+676>
+    0x196354be8 <+528>: and    w5, w26, #0xf
+    0x196354bec <+532>: mov    x0, x24
+    0x196354bf0 <+536>: mov    x1, x23
+    0x196354bf4 <+540>: mov    x2, x22
+    0x196354bf8 <+544>: ldr    x3, [sp, #0x8]
+    0x196354bfc <+548>: mov    x4, x19
+    0x196354c00 <+552>: bl     0x19633fa68               ; lzbitmap_fast_encode_buffer
+    0x196354c04 <+556>: b      0x196354d70               ; <+920>
+    0x196354c08 <+560>: and    w5, w26, #0xff
+    0x196354c0c <+564>: mov    x0, x24
+    0x196354c10 <+568>: mov    x1, x23
+    0x196354c14 <+572>: mov    x2, x22
+    0x196354c18 <+576>: ldr    x3, [sp, #0x8]
+    0x196354c1c <+580>: mov    x4, x19
+    0x196354c20 <+584>: bl     0x19630eb40               ; msh_encode_buffer
+    0x196354c24 <+588>: mov    w25, w0
+    0x196354c28 <+592>: b      0x196354d74               ; <+924>
+    0x196354c2c <+596>: and    w5, w26, #0xf
+    0x196354c30 <+600>: mov    x0, x24
+    0x196354c34 <+604>: mov    x1, x23
+    0x196354c38 <+608>: mov    x2, x22
+    0x196354c3c <+612>: ldr    x3, [sp, #0x8]
+    0x196354c40 <+616>: mov    x4, x19
+    0x196354c44 <+620>: bl     0x19633faf4               ; lzbitmap_encode_buffer
+    0x196354c48 <+624>: b      0x196354d70               ; <+920>
+    0x196354c4c <+628>: cmp    w26, #0xa18
+    0x196354c50 <+632>: b.eq   0x196354d38               ; <+864>
+    0x196354c54 <+636>: cmp    w26, #0xb02
+    0x196354c58 <+640>: b.ne   0x196354d74               ; <+924>
+    0x196354c5c <+644>: mov    x0, x24
+    0x196354c60 <+648>: mov    x1, x23
+    0x196354c64 <+652>: mov    x2, x22
+    0x196354c68 <+656>: ldr    x3, [sp, #0x8]
+    0x196354c6c <+660>: mov    x4, x19
+    0x196354c70 <+664>: mov    x5, x21
+    0x196354c74 <+668>: bl     0x19635be1c               ; brotli_encode_buffer
+    0x196354c78 <+672>: b      0x196354d70               ; <+920>
+    0x196354c7c <+676>: cmp    w26, #0x306
+    0x196354c80 <+680>: b.eq   0x196354d58               ; <+896>
+    0x196354c84 <+684>: cmp    w26, #0x505
+    0x196354c88 <+688>: b.ne   0x196354d74               ; <+924>
+    0x196354c8c <+692>: mov    x0, x24
+    0x196354c90 <+696>: mov    x1, x23
+    0x196354c94 <+700>: mov    x2, x22
+    0x196354c98 <+704>: ldr    x3, [sp, #0x8]
+    0x196354c9c <+708>: mov    x4, x19
+    0x196354ca0 <+712>: mov    x5, x28
+    0x196354ca4 <+716>: mov    w6, #0x1                  ; =1 
+    0x196354ca8 <+720>: bl     0x19632485c               ; zlib_encode_buffer
+    0x196354cac <+724>: b      0x196354d70               ; <+920>
+    0x196354cb0 <+728>: mov    x0, x24
+    0x196354cb4 <+732>: mov    x1, x23
+    0x196354cb8 <+736>: mov    x2, x22
+    0x196354cbc <+740>: ldr    x3, [sp, #0x8]
+    0x196354cc0 <+744>: mov    x4, x19
+    0x196354cc4 <+748>: bl     0x196331c1c               ; lz4raw_encode_buffer
+    0x196354cc8 <+752>: b      0x196354d70               ; <+920>
+    0x196354ccc <+756>: mov    x0, x24
+    0x196354cd0 <+760>: mov    x1, x23
+    0x196354cd4 <+764>: mov    x2, x22
+    0x196354cd8 <+768>: ldr    x3, [sp, #0x8]
+    0x196354cdc <+772>: mov    x4, x19
+    0x196354ce0 <+776>: bl     0x1963136e4               ; lz4_encode_buffer
+    0x196354ce4 <+780>: b      0x196354d70               ; <+920>
+    0x196354ce8 <+784>: cmp    w26, #0xd05
+    0x196354cec <+788>: b.ne   0x196354d74               ; <+924>
+    0x196354cf0 <+792>: and    w5, w27, #0xff
+    0x196354cf4 <+796>: mov    x0, x24
+    0x196354cf8 <+800>: mov    x1, x23
+    0x196354cfc <+804>: mov    x2, x22
+    0x196354d00 <+808>: ldr    x3, [sp, #0x8]
+    0x196354d04 <+812>: mov    x4, x19
+    0x196354d08 <+816>: bl     0x1963222c8               ; rav_encode_buffer
+    0x196354d0c <+820>: b      0x196354d70               ; <+920>
+    0x196354d10 <+824>: cmp    w26, #0x8a1
+    0x196354d14 <+828>: b.ne   0x196354d74               ; <+924>
+    0x196354d18 <+832>: mov    x0, x24
+    0x196354d1c <+836>: mov    x1, x23
+    0x196354d20 <+840>: mov    x2, x22
+    0x196354d24 <+844>: ldr    x3, [sp, #0x8]
+    0x196354d28 <+848>: mov    x4, x19
+    0x196354d2c <+852>: mov    x5, x26
+    0x196354d30 <+856>: bl     0x1963468dc               ; lzfse_encode_buffer
+    0x196354d34 <+860>: b      0x196354d70               ; <+920>
+    0x196354d38 <+864>: and    w5, w27, #0xff
+    0x196354d3c <+868>: mov    x0, x24
+    0x196354d40 <+872>: mov    x1, x23
+    0x196354d44 <+876>: mov    x2, x22
+    0x196354d48 <+880>: ldr    x3, [sp, #0x8]
+    0x196354d4c <+884>: mov    x4, x19
+    0x196354d50 <+888>: bl     0x1963315ac               ; lz24_encode_buffer
+    0x196354d54 <+892>: b      0x196354d70               ; <+920>
+    0x196354d58 <+896>: mov    x0, x24
+    0x196354d5c <+900>: mov    x1, x23
+    0x196354d60 <+904>: mov    x2, x22
+    0x196354d64 <+908>: ldr    x3, [sp, #0x8]
+    0x196354d68 <+912>: mov    x4, x19
+    0x196354d6c <+916>: bl     0x19633e5ec               ; lzma_encode_buffer
+    0x196354d70 <+920>: mov    x25, x0
+    0x196354d74 <+924>: ldr    w8, [sp, #0x4]
+    0x196354d78 <+928>: tbnz   w8, #0x0, 0x196354d98     ; <+960>
+    0x196354d7c <+932>: mov    x0, x19
+    0x196354d80 <+936>: mov    x1, x20
+    0x196354d84 <+940>: mov    w2, #0x0                  ; =0 
+    0x196354d88 <+944>: mov    x3, x20
+    0x196354d8c <+948>: bl     0x19cca9fa0
+    0x196354d90 <+952>: mov    x0, x19
+    0x196354d94 <+956>: bl     0x19cca80e0
+    0x196354d98 <+960>: mov    x0, x25
+    0x196354d9c <+964>: ldp    x29, x30, [sp, #0x60]
+    0x196354da0 <+968>: ldp    x20, x19, [sp, #0x50]
+    0x196354da4 <+972>: ldp    x22, x21, [sp, #0x40]
+    0x196354da8 <+976>: ldp    x24, x23, [sp, #0x30]
+    0x196354dac <+980>: ldp    x26, x25, [sp, #0x20]
+    0x196354db0 <+984>: ldp    x28, x27, [sp, #0x10]
+    0x196354db4 <+988>: add    sp, sp, #0x70
+    0x196354db8 <+992>: retab  
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x00000001963549dc libcompression.dylib`compression_encode_buffer + 4
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+    0x1963549e8 <+16>: stp    x24, x23, [sp, #0x30]
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549dc
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x00000001963549e0 libcompression.dylib`compression_encode_buffer + 8
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+    0x1963549e8 <+16>: stp    x24, x23, [sp, #0x30]
+    0x1963549ec <+20>: stp    x22, x21, [sp, #0x40]
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549e0
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x00000001963549e4 libcompression.dylib`compression_encode_buffer + 12
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+    0x1963549e8 <+16>: stp    x24, x23, [sp, #0x30]
+    0x1963549ec <+20>: stp    x22, x21, [sp, #0x40]
+    0x1963549f0 <+24>: stp    x20, x19, [sp, #0x50]
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549e4
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x00000001963549e8 libcompression.dylib`compression_encode_buffer + 16
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549e8 <+16>: stp    x24, x23, [sp, #0x30]
+    0x1963549ec <+20>: stp    x22, x21, [sp, #0x40]
+    0x1963549f0 <+24>: stp    x20, x19, [sp, #0x50]
+    0x1963549f4 <+28>: stp    x29, x30, [sp, #0x60]
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549e8
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x00000001963549ec libcompression.dylib`compression_encode_buffer + 20
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549ec <+20>: stp    x22, x21, [sp, #0x40]
+    0x1963549f0 <+24>: stp    x20, x19, [sp, #0x50]
+    0x1963549f4 <+28>: stp    x29, x30, [sp, #0x60]
+    0x1963549f8 <+32>: add    x29, sp, #0x60
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549ec
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x00000001963549f0 libcompression.dylib`compression_encode_buffer + 24
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549f0 <+24>: stp    x20, x19, [sp, #0x50]
+    0x1963549f4 <+28>: stp    x29, x30, [sp, #0x60]
+    0x1963549f8 <+32>: add    x29, sp, #0x60
+    0x1963549fc <+36>: mov    x27, x5
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549f0
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x00000001963549f4 libcompression.dylib`compression_encode_buffer + 28
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549f4 <+28>: stp    x29, x30, [sp, #0x60]
+    0x1963549f8 <+32>: add    x29, sp, #0x60
+    0x1963549fc <+36>: mov    x27, x5
+    0x196354a00 <+40>: mov    x19, x4
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549f4
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x00000001963549f8 libcompression.dylib`compression_encode_buffer + 32
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549f8 <+32>: add    x29, sp, #0x60
+    0x1963549fc <+36>: mov    x27, x5
+    0x196354a00 <+40>: mov    x19, x4
+    0x196354a04 <+44>: str    x3, [sp, #0x8]
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549f8
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x00000001963549fc libcompression.dylib`compression_encode_buffer + 36
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549fc <+36>: mov    x27, x5
+    0x196354a00 <+40>: mov    x19, x4
+    0x196354a04 <+44>: str    x3, [sp, #0x8]
+    0x196354a08 <+48>: mov    x22, x2
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549fc
+(lldb) si
+Process 28006 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x0000000196354a00 libcompression.dylib`compression_encode_buffer + 40
+libcompression.dylib`compression_encode_buffer:
+->  0x196354a00 <+40>: mov    x19, x4
+    0x196354a04 <+44>: str    x3, [sp, #0x8]
+    0x196354a08 <+48>: mov    x22, x2
+    0x196354a0c <+52>: mov    x23, x1
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x0000000196354a00
+(lldb) image lookup -a $pc
+      Address: libcompression.dylib[0x0000000191798a00] (libcompression.dylib.__TEXT.__text + 332352)
+      Summary: libcompression.dylib`compression_encode_buffer + 40
+(lldb) continue
+enc=255 dec=300 mok=1 in=300
+Process 28006 resuming
+Process 28006 exited with status = 0 (0x00000000)
+(lldb) quit

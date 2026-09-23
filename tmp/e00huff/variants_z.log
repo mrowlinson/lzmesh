@@ -1,0 +1,53 @@
+== zeros blk0/1 token variants ==
+variants/z64_blk0_C1.bin: patched ['10:C1']
+dec sel=0xe05 in=79 cap=65536 out=65536
+blk0_C1 ACCEPT-EXACT
+variants/z64_blk0_C8.bin: patched ['10:C8']
+dec sel=0xe05 in=79 cap=65536 out=65536
+blk0_C8 ACCEPT-EXACT
+variants/z64_blk0_C7.bin: patched ['10:C7']
+decode returned 0
+dec sel=0xe05 in=79 cap=65536 out=0
+blk0_C7 NONEXACT(see ret)
+variants/z64_blk0_80.bin: patched ['10:80']
+decode returned 0
+dec sel=0xe05 in=79 cap=65536 out=0
+blk0_80 NONEXACT(see ret)
+variants/z64_blk1_C1.bin: patched ['36:C1']
+dec sel=0xe05 in=79 cap=65536 out=65536
+blk1_C1 ACCEPT-EXACT
+variants/z64_blk1_C6.bin: patched ['36:C6']
+dec sel=0xe05 in=79 cap=65536 out=65536
+blk1_C6 ACCEPT-EXACT
+variants/z64_blk1_C7.bin: patched ['36:C7']
+decode returned 0
+dec sel=0xe05 in=79 cap=65536 out=0
+blk1_C7 NONEXACT(see ret)
+variants/z64_blk1_87.bin: patched ['36:87']
+decode returned 0
+dec sel=0xe05 in=79 cap=65536 out=0
+blk1_87 NONEXACT(see ret)
+== zeros blk1 len over/under (u32 lo @38) ==
+variants/z64_under_fc.bin: patched ['38:FC']
+decode returned 0
+dec sel=0xe05 in=79 cap=65536 out=0
+under_fc NONEXACT(see ret)
+variants/z64_over_fe.bin: patched ['38:FE']
+decode returned 0
+dec sel=0xe05 in=79 cap=65536 out=0
+over_fe NONEXACT(see ret)
+== ab100 match-clamp probe (len 5F + litc 99 @46) ==
+variants/ab_clamp.bin: patched ['10:5F', '46:63']
+dec sel=0xe05 in=51 cap=100 out=100
+clamp NONEXACT
+inputs/trig_ab100.bin variants/ab_clamp.out differ: char 100, line 1
+-rw-r--r--  1 mrowlinson  staff  100 Sep 16 20:41 variants/ab_clamp.out
+== E00-selector parity ==
+dec sel=0xe00 in=51 cap=100 out=100
+ab_tok_C1 @E00 ACCEPT-EXACT
+decode returned 0
+dec sel=0xe00 in=51 cap=100 out=0
+ab_tok_C7 @E00 NONEXACT(see ret)
+decode returned 0
+dec sel=0xe00 in=51 cap=100 out=0
+ab_tok_80 @E00 NONEXACT(see ret)

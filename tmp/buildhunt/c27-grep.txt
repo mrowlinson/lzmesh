@@ -1,0 +1,11 @@
+=== binary grep needles C27 primary ===
+_msh_decode_buffer primary= subcache01=_msh_decode_buffer
+_msh_encode_buffer primary= subcache01=_msh_encode_buffer
+_MshDecoderFetchStream primary= subcache01=_MshDecoderFetchStream
+_MshEncoderAppendStream primary= subcache01=_MshEncoderAppendStream
+_MshEncoderFlush primary= subcache01=_MshEncoderFlush
+MshCopyFirst16 primary= subcache01=MshCopyFirst16
+MshFilterMatch primary= subcache01=MshFilterMatch
+_pal_decode_buffer primary= subcache01=
+_PalDecoderFetchStream primary= subcache01=
+PalCopyFirst16 primary= 

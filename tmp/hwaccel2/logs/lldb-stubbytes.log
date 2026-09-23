@@ -1,0 +1,116 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-stubbytes.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-stubbytes.txt'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin' (arm64).
+(lldb) breakpoint set --name main
+Breakpoint 1: where = encspin`main, address = 0x00000001000004a0
+(lldb) run 1
+Process 55581 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin' (arm64)
+Process 55581 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000004a0 encspin`main
+encspin`main:
+->  0x1000004a0 <+0>:  sub    sp, sp, #0x70
+    0x1000004a4 <+4>:  stp    x24, x23, [sp, #0x30]
+    0x1000004a8 <+8>:  stp    x22, x21, [sp, #0x40]
+    0x1000004ac <+12>: stp    x20, x19, [sp, #0x50]
+Target 0: (encspin) stopped.
+(lldb) memory read -c 4 -f x -s 4 0x19cca8040
+0x19cca8040: 0xb027f831 0x9127e231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca8090
+0x19cca8090: 0xb027f831 0x91342231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca80e0
+0x19cca80e0: 0xb027f851 0x91006231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca8120
+0x19cca8120: 0x9027f851 0x913c0231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca8180
+0x19cca8180: 0xd027f831 0x9108c231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca8190
+0x19cca8190: 0xd027f831 0x91094231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca81b0
+0x19cca81b0: 0xd027f831 0x91098231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9980
+0x19cca9980: 0xd027f831 0x911ba231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9c50
+0x19cca9c50: 0x9027f831 0x91396231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9cb0
+0x19cca9cb0: 0x9027f831 0x913c2231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9d30
+0x19cca9d30: 0xd027f831 0x9122e231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9d50
+0x19cca9d50: 0x9027f831 0x913f6231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9e30
+0x19cca9e30: 0xb027f831 0x91020231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9f70
+0x19cca9f70: 0xb027f831 0x9108a231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9f80
+0x19cca9f80: 0xb027f831 0x91090231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9f90
+0x19cca9f90: 0xb027f831 0x91092231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9fa0
+0x19cca9fa0: 0xb027f831 0x9109a231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9fd0
+0x19cca9fd0: 0xd027f831 0x913c0231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19cca9ff0
+0x19cca9ff0: 0xd027f831 0x913cc231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa3d0
+0x19ccaa3d0: 0xb027f831 0x913dc231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa530
+0x19ccaa530: 0xf027f831 0x91240231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa540
+0x19ccaa540: 0xf027f831 0x91242231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa570
+0x19ccaa570: 0xf027f831 0x91252231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa5a0
+0x19ccaa5a0: 0xf027f831 0x91276231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa5c0
+0x19ccaa5c0: 0xf027f831 0x91286231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa5d0
+0x19ccaa5d0: 0xf027f831 0x91288231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa5e0
+0x19ccaa5e0: 0xf027f831 0x9128a231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa5f0
+0x19ccaa5f0: 0xf027f831 0x9128e231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa630
+0x19ccaa630: 0xd027f831 0x91134231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa780
+0x19ccaa780: 0xd027f831 0x911c0231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa810
+0x19ccaa810: 0x9027f831 0x91190231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa8d0
+0x19ccaa8d0: 0x9027f831 0x911f4231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaa990
+0x19ccaa990: 0xd027f831 0x91280231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccad6f0
+0x19ccad6f0: 0x9027f831 0x91074231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccad7a0
+0x19ccad7a0: 0xf027f7f1 0x912b8231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccaf8a0
+0x19ccaf8a0: 0xf027f7f1 0x911ce231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb3180
+0x19ccb3180: 0xd027f7f1 0x91004231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb3190
+0x19ccb3190: 0xd027f7f1 0x91008231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb37d0
+0x19ccb37d0: 0xf027f771 0x91380231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb37f0
+0x19ccb37f0: 0xf027f771 0x91388231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb4720
+0x19ccb4720: 0xd027f771 0x9137e231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb4730
+0x19ccb4730: 0xd027f771 0x91384231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb4740
+0x19ccb4740: 0xd027f771 0x91386231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb4750
+0x19ccb4750: 0xd027f771 0x9139a231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb4760
+0x19ccb4760: 0xb027f7f1 0x9121a231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb4770
+0x19ccb4770: 0xb027f7f1 0x91226231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb4780
+0x19ccb4780: 0xb027f7f1 0x91238231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb4790
+0x19ccb4790: 0xb027f7f1 0x9123e231 0xf9400230 0xd71f0a11
+(lldb) memory read -c 4 -f x -s 4 0x19ccb47a0
+0x19ccb47a0: 0xb027f7f1 0x9124a231 0xf9400230 0xd71f0a11
+(lldb) quit

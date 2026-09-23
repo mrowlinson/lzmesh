@@ -1,0 +1,10 @@
+in=111684 enc=93038
+block=0 tag=COMP pos=0 ds=16385 bo=15 fo=13647 blen=13657 out_off=0
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=16385 dc=0 tot=19056 sum=16391 budget=16384 sum-bud=7 brlen=6 bslen=13632
+block=1 tag=COMP pos=13657 ds=32768 bo=15 fo=27278 blen=27288 out_off=16385
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=1 lc=5 litc=32768 dc=0 tot=35408 sum=32774 budget=32768 sum-bud=6 brlen=6 bslen=27263
+block=2 tag=COMP pos=40945 ds=62444 bo=20 fo=51990 blen=52000 out_off=49153
+  footer flags=0x000a(m2/1/0/0 rsv0) tc=2 lc=10 litc=62442 dc=0 tot=65104 sum=62454 budget=62448 sum-bud=6 brlen=11 bslen=51970
+block=3 tag=RAW pos=92945 ds=87 blen=92 out_off=111597
+block=END pos=93037
+dssum=111684 in=111684 SUMOK nblocks=4

@@ -1,0 +1,13 @@
+target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
+br set -n msh_decode_buffer
+br set -n msh_encode_buffer
+run A64k
+bt 6
+register read x0 x1 x2 x3 x4 x5
+p/x $pc
+continue
+bt 6
+register read x0 x1 x2 x3 x4 x5
+p/x $pc
+image lookup -a $pc
+quit

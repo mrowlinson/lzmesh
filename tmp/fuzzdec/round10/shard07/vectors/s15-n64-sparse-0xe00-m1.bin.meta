@@ -1,0 +1,16 @@
+{
+  "input": "s15-n64-sparse",
+  "selector": "0xe00",
+  "raw_len": 64,
+  "stream_len": 51,
+  "stream_sha": "5b2a4fa66f95e87f",
+  "mut": "bit1",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 1,
+  "mut_len": 51,
+  "mut_sha": "839ff0d82bc817b6",
+  "vector": "s15-n64-sparse-0xe00-m1.bin"
+}

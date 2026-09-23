@@ -1,0 +1,122 @@
+[15:25:09] cache-audit: live spot re-encodes per seed per selector...
+[15:25:16] cache-audit: 112/112 live==cache
+[15:25:16] resume: 0 seeds already done
+[15:27:18] seed 00 done cells=776 findings=214 buckets={'ENC_DIFF': 214} elapsed=122s
+[15:28:02] seed 01 done cells=776 findings=243 buckets={'ENC_DIFF': 457} elapsed=166s
+[15:28:55] seed 02 done cells=776 findings=204 buckets={'ENC_DIFF': 661} elapsed=219s
+[15:30:43] seed 03 done cells=776 findings=215 buckets={'ENC_DIFF': 876} elapsed=327s
+[15:31:38] seed 04 done cells=776 findings=237 buckets={'ENC_DIFF': 1113} elapsed=382s
+[15:32:27] seed 05 done cells=776 findings=228 buckets={'ENC_DIFF': 1341} elapsed=431s
+[15:33:14] seed 06 done cells=776 findings=245 buckets={'ENC_DIFF': 1586} elapsed=478s
+[15:33:19] adv done cells=180
+[15:33:19] SUMMARY {"cells": 5432, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 1586, "buckets": {"ENC_DIFF": 1586}, "seconds": 482.7, "tier": "full-batterycorpus", "seeds": [0, 6, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": 0, "verdict": "FAIL"}
+[15:34:30] cache-audit: reused existing (resume)
+[15:34:30] resume: 7 seeds already done
+[15:35:19] seed 07 done cells=776 findings=224 buckets={'ENC_DIFF': 1810} elapsed=48s
+[15:35:52] seed 08 done cells=776 findings=197 buckets={'ENC_DIFF': 2007} elapsed=82s
+[15:36:30] seed 09 done cells=776 findings=208 buckets={'ENC_DIFF': 2215} elapsed=120s
+[15:37:06] seed 10 done cells=776 findings=234 buckets={'ENC_DIFF': 2449} elapsed=156s
+[15:37:47] seed 11 done cells=776 findings=232 buckets={'ENC_DIFF': 2681} elapsed=197s
+[15:38:31] seed 12 done cells=776 findings=221 buckets={'ENC_DIFF': 2902} elapsed=241s
+[15:40:16] seed 13 done cells=776 findings=228 buckets={'ENC_DIFF': 3130} elapsed=345s
+[15:40:16] adv reused (resume) cells=180
+[15:40:16] SUMMARY {"cells": 10864, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 3130, "buckets": {"ENC_DIFF": 3130}, "seconds": 345.3, "tier": "full-batterycorpus", "seeds": [7, 13, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -5432, "verdict": "FAIL"}
+[15:41:17] cache-audit: reused existing (resume)
+[15:41:17] resume: 14 seeds already done
+[15:42:11] seed 14 done cells=776 findings=209 buckets={'ENC_DIFF': 3339} elapsed=54s
+[15:42:58] seed 15 done cells=776 findings=221 buckets={'ENC_DIFF': 3560} elapsed=102s
+[15:43:54] seed 16 done cells=776 findings=210 buckets={'ENC_DIFF': 3770} elapsed=157s
+[15:44:38] seed 17 done cells=776 findings=233 buckets={'ENC_DIFF': 4003} elapsed=202s
+[15:45:14] seed 18 done cells=776 findings=227 buckets={'ENC_DIFF': 4230} elapsed=238s
+[15:45:46] seed 19 done cells=776 findings=197 buckets={'ENC_DIFF': 4427} elapsed=269s
+[15:46:18] seed 20 done cells=776 findings=213 buckets={'ENC_DIFF': 4640} elapsed=302s
+[15:46:18] adv reused (resume) cells=180
+[15:46:18] SUMMARY {"cells": 16296, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 4640, "buckets": {"ENC_DIFF": 4640}, "seconds": 301.7, "tier": "full-batterycorpus", "seeds": [14, 20, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -10864, "verdict": "FAIL"}
+[15:47:44] cache-audit: reused existing (resume)
+[15:47:44] resume: 21 seeds already done
+[15:48:40] seed 21 done cells=776 findings=241 buckets={'ENC_DIFF': 4881} elapsed=56s
+[15:49:19] seed 22 done cells=776 findings=197 buckets={'ENC_DIFF': 5078} elapsed=95s
+[15:49:57] seed 23 done cells=776 findings=220 buckets={'ENC_DIFF': 5298} elapsed=133s
+[15:51:48] seed 24 done cells=776 findings=229 buckets={'ENC_DIFF': 5527} elapsed=244s
+[15:53:03] seed 25 done cells=776 findings=235 buckets={'ENC_DIFF': 5762} elapsed=318s
+[15:53:39] seed 26 done cells=776 findings=207 buckets={'ENC_DIFF': 5969} elapsed=354s
+[15:54:08] seed 27 done cells=776 findings=202 buckets={'ENC_DIFF': 6171} elapsed=384s
+[15:54:08] adv reused (resume) cells=180
+[15:54:08] SUMMARY {"cells": 21728, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 6171, "buckets": {"ENC_DIFF": 6171}, "seconds": 383.6, "tier": "full-batterycorpus", "seeds": [21, 27, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -16296, "verdict": "FAIL"}
+[15:56:15] cache-audit: reused existing (resume)
+[15:56:15] resume: 28 seeds already done
+[15:56:41] seed 28 done cells=776 findings=196 buckets={'ENC_DIFF': 6367} elapsed=26s
+[15:57:09] seed 29 done cells=776 findings=208 buckets={'ENC_DIFF': 6575} elapsed=53s
+[15:57:37] seed 30 done cells=776 findings=220 buckets={'ENC_DIFF': 6795} elapsed=81s
+[15:58:06] seed 31 done cells=776 findings=229 buckets={'ENC_DIFF': 7024} elapsed=111s
+[15:58:36] seed 32 done cells=776 findings=225 buckets={'ENC_DIFF': 7249} elapsed=141s
+[15:59:06] seed 33 done cells=776 findings=227 buckets={'ENC_DIFF': 7476} elapsed=171s
+[15:59:39] seed 34 done cells=776 findings=228 buckets={'ENC_DIFF': 7704} elapsed=203s
+[15:59:39] adv reused (resume) cells=180
+[15:59:39] SUMMARY {"cells": 27160, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 7704, "buckets": {"ENC_DIFF": 7704}, "seconds": 203.3, "tier": "full-batterycorpus", "seeds": [28, 34, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -21728, "verdict": "FAIL"}
+[16:00:04] cache-audit: reused existing (resume)
+[16:00:04] resume: 35 seeds already done
+[16:01:02] seed 35 done cells=776 findings=220 buckets={'ENC_DIFF': 7924} elapsed=58s
+[16:04:03] seed 36 done cells=776 findings=224 buckets={'ENC_DIFF': 8148} elapsed=239s
+[16:04:32] seed 37 done cells=776 findings=225 buckets={'ENC_DIFF': 8373} elapsed=268s
+[16:05:03] seed 38 done cells=776 findings=230 buckets={'ENC_DIFF': 8603} elapsed=299s
+[16:05:56] seed 39 done cells=776 findings=221 buckets={'ENC_DIFF': 8824} elapsed=352s
+[16:06:25] seed 40 done cells=776 findings=229 buckets={'ENC_DIFF': 9053} elapsed=381s
+[16:06:54] seed 41 done cells=776 findings=221 buckets={'ENC_DIFF': 9274} elapsed=410s
+[16:06:54] adv reused (resume) cells=180
+[16:06:54] SUMMARY {"cells": 32592, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 9274, "buckets": {"ENC_DIFF": 9274}, "seconds": 409.9, "tier": "full-batterycorpus", "seeds": [35, 41, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -27160, "verdict": "FAIL"}
+[16:10:00] cache-audit: reused existing (resume)
+[16:10:00] resume: 42 seeds already done
+[16:12:31] seed 42 done cells=776 findings=198 buckets={'ENC_DIFF': 9472} elapsed=150s
+[16:13:14] seed 43 done cells=776 findings=206 buckets={'ENC_DIFF': 9678} elapsed=194s
+[16:13:45] seed 44 done cells=776 findings=202 buckets={'ENC_DIFF': 9880} elapsed=225s
+[16:14:15] seed 45 done cells=776 findings=216 buckets={'ENC_DIFF': 10096} elapsed=254s
+[16:14:49] seed 46 done cells=776 findings=219 buckets={'ENC_DIFF': 10315} elapsed=288s
+[16:15:22] seed 47 done cells=776 findings=189 buckets={'ENC_DIFF': 10504} elapsed=322s
+[16:15:56] seed 48 done cells=776 findings=216 buckets={'ENC_DIFF': 10720} elapsed=356s
+[16:15:56] adv reused (resume) cells=180
+[16:15:56] SUMMARY {"cells": 38024, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 10720, "buckets": {"ENC_DIFF": 10720}, "seconds": 355.7, "tier": "full-batterycorpus", "seeds": [42, 48, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -32592, "verdict": "FAIL"}
+[16:17:36] cache-audit: reused existing (resume)
+[16:17:36] resume: 49 seeds already done
+[16:18:13] seed 49 done cells=776 findings=226 buckets={'ENC_DIFF': 10946} elapsed=37s
+[16:18:48] seed 50 done cells=776 findings=204 buckets={'ENC_DIFF': 11150} elapsed=73s
+[16:19:31] seed 51 done cells=776 findings=193 buckets={'ENC_DIFF': 11343} elapsed=115s
+[16:20:18] seed 52 done cells=776 findings=214 buckets={'ENC_DIFF': 11557} elapsed=162s
+[16:20:52] seed 53 done cells=776 findings=220 buckets={'ENC_DIFF': 11777} elapsed=196s
+[16:21:25] seed 54 done cells=776 findings=207 buckets={'ENC_DIFF': 11984} elapsed=230s
+[16:21:56] seed 55 done cells=776 findings=198 buckets={'ENC_DIFF': 12182} elapsed=261s
+[16:21:56] adv reused (resume) cells=180
+[16:21:56] SUMMARY {"cells": 43456, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 12182, "buckets": {"ENC_DIFF": 12182}, "seconds": 260.7, "tier": "full-batterycorpus", "seeds": [49, 55, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -38024, "verdict": "FAIL"}
+[16:22:03] cache-audit: reused existing (resume)
+[16:22:03] resume: 56 seeds already done
+[16:22:39] seed 56 done cells=776 findings=228 buckets={'ENC_DIFF': 12410} elapsed=35s
+[16:23:20] seed 57 done cells=776 findings=230 buckets={'ENC_DIFF': 12640} elapsed=77s
+[16:23:59] seed 58 done cells=776 findings=223 buckets={'ENC_DIFF': 12863} elapsed=116s
+[16:24:39] seed 59 done cells=776 findings=236 buckets={'ENC_DIFF': 13099} elapsed=156s
+[16:25:13] seed 60 done cells=776 findings=201 buckets={'ENC_DIFF': 13300} elapsed=190s
+[16:25:58] seed 61 done cells=776 findings=222 buckets={'ENC_DIFF': 13522} elapsed=235s
+[16:26:39] seed 62 done cells=776 findings=238 buckets={'ENC_DIFF': 13760} elapsed=276s
+[16:26:39] adv reused (resume) cells=180
+[16:26:39] SUMMARY {"cells": 48888, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 13760, "buckets": {"ENC_DIFF": 13760}, "seconds": 275.7, "tier": "full-batterycorpus", "seeds": [56, 62, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -43456, "verdict": "FAIL"}
+[16:26:46] cache-audit: reused existing (resume)
+[16:26:46] resume: 63 seeds already done
+[16:27:36] seed 63 done cells=776 findings=217 buckets={'ENC_DIFF': 13977} elapsed=50s
+[16:28:28] seed 64 done cells=776 findings=227 buckets={'ENC_DIFF': 14204} elapsed=102s
+[16:29:26] seed 65 done cells=776 findings=219 buckets={'ENC_DIFF': 14423} elapsed=160s
+[16:30:36] seed 66 done cells=776 findings=218 buckets={'ENC_DIFF': 14641} elapsed=231s
+[16:33:37] seed 67 done cells=776 findings=212 buckets={'ENC_DIFF': 14853} elapsed=411s
+[16:34:02] seed 68 done cells=776 findings=212 buckets={'ENC_DIFF': 15065} elapsed=436s
+[16:34:26] seed 69 done cells=776 findings=209 buckets={'ENC_DIFF': 15274} elapsed=460s
+[16:34:26] adv reused (resume) cells=180
+[16:34:26] SUMMARY {"cells": 54320, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 15274, "buckets": {"ENC_DIFF": 15274}, "seconds": 460.2, "tier": "full-batterycorpus", "seeds": [63, 69, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -48888, "verdict": "FAIL"}
+[16:36:20] cache-audit: reused existing (resume)
+[16:36:20] resume: 70 seeds already done
+[16:39:05] seed 70 done cells=776 findings=187 buckets={'ENC_DIFF': 15461} elapsed=164s
+[16:39:46] seed 71 done cells=776 findings=230 buckets={'ENC_DIFF': 15691} elapsed=206s
+[16:40:25] seed 72 done cells=776 findings=207 buckets={'ENC_DIFF': 15898} elapsed=244s
+[16:41:18] seed 73 done cells=776 findings=225 buckets={'ENC_DIFF': 16123} elapsed=298s
+[16:41:55] seed 74 done cells=776 findings=227 buckets={'ENC_DIFF': 16350} elapsed=335s
+[16:42:41] seed 75 done cells=776 findings=217 buckets={'ENC_DIFF': 16567} elapsed=380s
+[16:43:21] seed 76 done cells=776 findings=227 buckets={'ENC_DIFF': 16794} elapsed=420s
+[16:43:21] adv reused (resume) cells=180
+[16:43:21] SUMMARY {"cells": 59752, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 16794, "buckets": {"ENC_DIFF": 16794}, "seconds": 420.4, "tier": "full-batterycorpus", "seeds": [70, 76, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": -54320, "verdict": "FAIL"}

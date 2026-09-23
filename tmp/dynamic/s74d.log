@@ -1,0 +1,7 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/s74d.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/s74d.lldb'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe' (arm64).
+(lldb) settings set auto-confirm true
+(lldb) settings set error-stop false
+error: invalid value path 'error-stop'

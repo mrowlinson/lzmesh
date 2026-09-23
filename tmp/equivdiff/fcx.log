@@ -1,0 +1,84 @@
+(lldb) command script import ./fcx.py
+fcx: command installed
+(lldb) fcx /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/equivdiff/lldb_multi
+multi500K e=296902 d=500000 ok=1
+blocks=15
+fcx: tgt=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/equivdiff/lldb_multi fb=0x196310a9c
+fcx: V3 v2 bytes=455252202753424461746127206f626a65637420686173206e6f20617474726962757465202747657442797465537472696e6727 expect=00000000010000000200000003000000
+fcx: A1 lanes=0x16fdfe770
+fcx: A2 lanes=0x16fdfe770
+fcx: A3 lanes=0x16fdfe770
+fcx: A4 lanes=0x16fdfe770
+fcx: F2 w11=45543 scalar_sum=45543 match=True taken=False
+fcx: A5 lanes=0x16fdfe770
+fcx: A6 lanes=0x16fdfe770
+fcx: A7 lanes=0x16fdfe770
+fcx: A8 lanes=0x16fdfe770
+fcx: F2 w11=88806 scalar_sum=88806 match=True taken=False
+fcx: A9 lanes=0x16fdfe770
+fcx: A10 lanes=0x16fdfe770
+fcx: A11 lanes=0x16fdfe770
+fcx: A12 lanes=0x16fdfe770
+fcx: F2 w11=172713 scalar_sum=172713 match=True taken=False
+fcx: A13 lanes=0x16fdfe770
+fcx: A14 lanes=0x16fdfe770
+fcx: A15 lanes=0x16fdfe770
+fcx: A16 lanes=0x16fdfe770
+fcx: F2 w11=175481 scalar_sum=175481 match=True taken=False
+fcx: A17 lanes=0x16fdfe770
+fcx: A18 lanes=0x16fdfe770
+fcx: A19 lanes=0x16fdfe770
+fcx: A20 lanes=0x16fdfe770
+fcx: F2 w11=180316 scalar_sum=180316 match=True taken=False
+fcx: A21 lanes=0x16fdfe770
+fcx: A22 lanes=0x16fdfe770
+fcx: A23 lanes=0x16fdfe770
+fcx: A24 lanes=0x16fdfe770
+fcx: F2 w11=181554 scalar_sum=181554 match=True taken=False
+fcx: A25 lanes=0x16fdfe770
+fcx: A26 lanes=0x16fdfe770
+fcx: A27 lanes=0x16fdfe770
+fcx: A28 lanes=0x16fdfe770
+fcx: F2 w11=183126 scalar_sum=183126 match=True taken=False
+fcx: A29 lanes=0x16fdfe770
+fcx: A30 lanes=0x16fdfe770
+fcx: A31 lanes=0x16fdfe770
+fcx: A32 lanes=0x16fdfe770
+fcx: F2 w11=184125 scalar_sum=184125 match=True taken=False
+fcx: A33 lanes=0x16fdfe770
+fcx: A34 lanes=0x16fdfe770
+fcx: A35 lanes=0x16fdfe770
+fcx: A36 lanes=0x16fdfe770
+fcx: F2 w11=184943 scalar_sum=184943 match=True taken=False
+fcx: A37 lanes=0x16fdfe770
+fcx: A38 lanes=0x16fdfe770
+fcx: A39 lanes=0x16fdfe770
+fcx: A40 lanes=0x16fdfe770
+fcx: F2 w11=185232 scalar_sum=185232 match=True taken=False
+fcx: A41 lanes=0x16fdfe770
+fcx: A42 lanes=0x16fdfe770
+fcx: A43 lanes=0x16fdfe770
+fcx: A44 lanes=0x16fdfe770
+fcx: F2 w11=186534 scalar_sum=186534 match=True taken=False
+fcx: A45 lanes=0x16fdfe770
+fcx: A46 lanes=0x16fdfe770
+fcx: A47 lanes=0x16fdfe770
+fcx: A48 lanes=0x16fdfe770
+fcx: F2 w11=186093 scalar_sum=186093 match=True taken=False
+fcx: A49 lanes=0x16fdfe770
+fcx: A50 lanes=0x16fdfe770
+fcx: A51 lanes=0x16fdfe770
+fcx: A52 lanes=0x16fdfe770
+fcx: F2 w11=186922 scalar_sum=186922 match=True taken=False
+fcx: A53 lanes=0x16fdfe770
+fcx: A54 lanes=0x16fdfe770
+fcx: A55 lanes=0x16fdfe770
+fcx: A56 lanes=0x16fdfe770
+fcx: F2 w11=187142 scalar_sum=187142 match=True taken=False
+fcx: A57 lanes=0x16fdfe770
+fcx: A58 lanes=0x16fdfe770
+fcx: A59 lanes=0x16fdfe770
+fcx: A60 lanes=0x16fdfe770
+fcx: F2 w11=42567 scalar_sum=42567 match=True taken=False
+fcx: done
+(lldb) quit

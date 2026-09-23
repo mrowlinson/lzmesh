@@ -1,0 +1,53 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+breakpoint set --name main
+run 1
+memory read -c 4 -f x -s 4 0x19cca8040
+memory read -c 4 -f x -s 4 0x19cca8090
+memory read -c 4 -f x -s 4 0x19cca80e0
+memory read -c 4 -f x -s 4 0x19cca8120
+memory read -c 4 -f x -s 4 0x19cca8180
+memory read -c 4 -f x -s 4 0x19cca8190
+memory read -c 4 -f x -s 4 0x19cca81b0
+memory read -c 4 -f x -s 4 0x19cca9980
+memory read -c 4 -f x -s 4 0x19cca9c50
+memory read -c 4 -f x -s 4 0x19cca9cb0
+memory read -c 4 -f x -s 4 0x19cca9d30
+memory read -c 4 -f x -s 4 0x19cca9d50
+memory read -c 4 -f x -s 4 0x19cca9e30
+memory read -c 4 -f x -s 4 0x19cca9f70
+memory read -c 4 -f x -s 4 0x19cca9f80
+memory read -c 4 -f x -s 4 0x19cca9f90
+memory read -c 4 -f x -s 4 0x19cca9fa0
+memory read -c 4 -f x -s 4 0x19cca9fd0
+memory read -c 4 -f x -s 4 0x19cca9ff0
+memory read -c 4 -f x -s 4 0x19ccaa3d0
+memory read -c 4 -f x -s 4 0x19ccaa530
+memory read -c 4 -f x -s 4 0x19ccaa540
+memory read -c 4 -f x -s 4 0x19ccaa570
+memory read -c 4 -f x -s 4 0x19ccaa5a0
+memory read -c 4 -f x -s 4 0x19ccaa5c0
+memory read -c 4 -f x -s 4 0x19ccaa5d0
+memory read -c 4 -f x -s 4 0x19ccaa5e0
+memory read -c 4 -f x -s 4 0x19ccaa5f0
+memory read -c 4 -f x -s 4 0x19ccaa630
+memory read -c 4 -f x -s 4 0x19ccaa780
+memory read -c 4 -f x -s 4 0x19ccaa810
+memory read -c 4 -f x -s 4 0x19ccaa8d0
+memory read -c 4 -f x -s 4 0x19ccaa990
+memory read -c 4 -f x -s 4 0x19ccad6f0
+memory read -c 4 -f x -s 4 0x19ccad7a0
+memory read -c 4 -f x -s 4 0x19ccaf8a0
+memory read -c 4 -f x -s 4 0x19ccb3180
+memory read -c 4 -f x -s 4 0x19ccb3190
+memory read -c 4 -f x -s 4 0x19ccb37d0
+memory read -c 4 -f x -s 4 0x19ccb37f0
+memory read -c 4 -f x -s 4 0x19ccb4720
+memory read -c 4 -f x -s 4 0x19ccb4730
+memory read -c 4 -f x -s 4 0x19ccb4740
+memory read -c 4 -f x -s 4 0x19ccb4750
+memory read -c 4 -f x -s 4 0x19ccb4760
+memory read -c 4 -f x -s 4 0x19ccb4770
+memory read -c 4 -f x -s 4 0x19ccb4780
+memory read -c 4 -f x -s 4 0x19ccb4790
+memory read -c 4 -f x -s 4 0x19ccb47a0
+quit

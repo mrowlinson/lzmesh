@@ -1,0 +1,4 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/idx3_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/idx3_probe' (arm64).
+(lldb) image list libcompression
+error: no modules found that match 'libcompression'

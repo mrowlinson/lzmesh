@@ -1,0 +1,9 @@
+settings set auto-confirm true
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
+b main
+process launch
+image lookup -n msh_encode_buffer
+image lookup -n MshEncoderFlush
+image lookup -n MshEncoderAppendStream
+image lookup -n msh_encode_scratch_size
+dis -s 0x196311389 -c 6

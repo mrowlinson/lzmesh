@@ -1,0 +1,17 @@
+=== walk from _pal_decode_buffer ===
+reachable internal funcs: 4
+  _pal_decode_buffer size=3588 BL#=7 int={'_PalDecoderFetchStream': 4} ext={'_memcpy': 2, '___stack_chk_fail(direct)': 1}
+  _PalDecoderFetchStream size=228 BL#=3 int={'_HuffmanBufferDecodeIO': 1} ext={'_memcpy': 1, '_memset': 1}
+  _HuffmanBufferDecodeIO size=520 BL#=4 int={'_HuffmanBufferDecodeWithLengths': 2} ext={'_memcpy': 1, '___stack_chk_fail(direct)': 1}
+  _HuffmanBufferDecodeWithLengths size=2136 BL#=2 int={} ext={'_memcpy': 1, '___stack_chk_fail(direct)': 1}
+
+=== walk from _pal_encode_buffer ===
+reachable internal funcs: 7
+  _pal_encode_buffer size=7828 BL#=8 int={'_PalEncoderFlush': 2} ext={'_bzero(direct)': 2, '_memcpy': 4}
+  _PalEncoderFlush size=2188 BL#=9 int={'_PalEncoderAppendStream': 4} ext={'_memcpy': 3, '_memmove': 1, '___stack_chk_fail(direct)': 1}
+  _PalEncoderAppendStream size=192 BL#=2 int={'_HuffmanBufferEncodeIO': 1} ext={'_memcpy': 1}
+  _HuffmanBufferEncodeIO size=768 BL#=7 int={'_CountsCreateWithBuffer': 2, '_HuffmanCreateTreeWithCounts': 2, '_HuffmanBufferEncodeWithLenghts': 2} ext={'___stack_chk_fail(direct)': 1}
+  _HuffmanBufferEncodeWithLenghts size=2664 BL#=1 int={} ext={'___stack_chk_fail(direct)': 1}
+  _HuffmanCreateTreeWithCounts size=1576 BL#=5 int={} ext={'_memcpy': 4, '_bzero(direct)': 1}
+  _CountsCreateWithBuffer size=388 BL#=1 int={} ext={'_bzero(direct)': 1}
+

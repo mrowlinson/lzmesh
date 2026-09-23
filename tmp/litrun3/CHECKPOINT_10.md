@@ -1,0 +1,4 @@
+# LITRUN3 checkpoint edge 10K/20K
+- R10000 ds10019 ret10019 ACCEPT-EXACT fnvbf25828d36ae7ba2 sha-outc5e4c2a1fad191f3d3241ea54965a29fde84b9fbc7d17b71c70a7ae2b5be12d9
+- R20000 ds20019 ret20019 ACCEPT-EXACT fnvf262a358d976a492 sha-outa37711b9139ff6154a173687652bb46d959f77e5323b128b0d94105fa6e5faa8
+- cumulative ACCEPT 9 (grid7+edge2). rejects 0.

@@ -1,0 +1,16 @@
+H1a-e00-pub: COMP ds=42 bo=11 fo=32 m=004a tc=1 lc=1 lic=42 dc=0 len=43 end=True end=True RT=True outlen=42 sha=dca62eb1
+  tol-XOR01: [(16, 'DIFF'), (17, 'DIFF'), (18, 'DIFF'), (19, 'DIFF'), (27, 'DIFF'), (29, 'DIFF'), (30, 'SAME'), (31, 'SAME')] (n=8/31 swept)
+  ib|07=SAME litc{41: 'REF', 43: 'REF', 40: 'REF', 44: 'REF'} tc{0: 'REF', 2: 'REF'} m1{0: 'REF', 1: 'REF'}
+H1b-e00-uc2: COMP ds=42 bo=11 fo=32 m=004a tc=1 lc=1 lic=42 dc=0 len=43 end=True end=True RT=True outlen=42 sha=52a52cd2
+  tol-XOR01: [(27, 'DIFF'), (28, 'DIFF'), (29, 'DIFF'), (30, 'DIFF'), (31, 'SAME')] (n=5/31 swept)
+  ib|07=SAME litc{41: 'REF', 43: 'REF', 40: 'REF', 44: 'REF'} tc{0: 'REF', 2: 'REF'} m1{0: 'REF', 1: 'REF'}
+H1c-e05-w63: COMP ds=62 bo=12 fo=52 m=000a tc=2 lc=2 lic=60 dc=0 len=63 end=True end=True RT=True outlen=62 sha=61a83dd4
+  tol-XOR01: [(21, 'DIFF'), (22, 'DIFF'), (23, 'DIFF'), (25, 'DIFF'), (26, 'DIFF'), (28, 'DIFF'), (29, 'DIFF'), (30, 'DIFF'), (32, 'DIFF'), (33, 'DIFF'), (35, 'DIFF'), (36, 'DIFF'), (38, 'DIFF'), (39, 'DIFF'), (41, 'DIFF'), (42, 'DIFF'), (43, 'DIFF'), (45, 'DIFF'), (46, 'DIFF'), (49, 'DIFF'), (50, 'DIFF'), (51, 'SAME')] (n=22/50 swept)
+  ib|07=SAME litc{59: 'REF', 61: 'REF', 58: 'REF', 62: 'REF'} tc{0: 'REF', 1: 'REF', 3: 'REF'} m1{0: 'REF', 1: 'REF'}
+H2a-e05-R7: COMP ds=67 bo=15 fo=36 m=0202 tc=2 lc=3 lic=15 dc=1 len=47 end=True end=True RT=True outlen=67 sha=e96355c8
+  tol-XOR01: [(32, 'DIFF'), (33, 'DIFF'), (34, 'DIFF'), (35, 'SAME')] (n=4/31 swept)
+  ib|07=SAME litc{14: 'REF', 16: 'REF', 13: 'REF', 17: 'REF'} tc{0: 'REF', 1: 'REF', 3: 'REF'} m1{0: 'REF', 1: 'REF'}
+H2b-e05-R8: COMP ds=68 bo=15 fo=36 m=0202 tc=2 lc=3 lic=16 dc=1 len=47 end=True end=True RT=True outlen=68 sha=603e8292
+  tol-XOR01: [(32, 'DIFF'), (33, 'DIFF'), (34, 'DIFF'), (35, 'SAME')] (n=4/31 swept)
+  ib|07=SAME litc{15: 'REF', 17: 'REF', 14: 'REF', 18: 'REF'} tc{0: 'REF', 1: 'REF', 3: 'REF'} m1{0: 'REF', 1: 'REF'}
+Q7c oracle decodes: 227

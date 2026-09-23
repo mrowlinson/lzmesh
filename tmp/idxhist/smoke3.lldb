@@ -1,0 +1,12 @@
+target create probe_host
+br set -n main
+run
+br set -a 'msh_decode_buffer+2744'
+br list 3
+br command add 3
+p/x $x23
+continue
+DONE
+br modify --auto-continue true 3
+continue
+quit

@@ -1,0 +1,43 @@
+2026-09-16 15:19:11 INFO  (LoggingInitialization) Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
+2026-09-16 15:19:11 INFO  (LoggingInitialization) Using log file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidradec/out/analyzeHeadless-decomp.log  
+2026-09-16 15:19:11 INFO  (Preferences) Loading user preferences: /Users/mrowlinson/Library/ghidra/ghidra_12.0.4_PUBLIC/preferences  
+2026-09-16 15:19:11 INFO  (ClassSearcher) Searching for classes...  
+2026-09-16 15:19:12 INFO  (ClassSearcher) Class search complete (956 ms)  
+2026-09-16 15:19:12 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
+2026-09-16 15:19:12 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
+2026-09-16 15:19:12 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
+2026-09-16 15:19:12 INFO  (DefaultTrustManagerFactory) Trust manager disabled, cacerts have not been set  
+2026-09-16 15:19:12 INFO  (AnalyzeHeadless) Headless startup complete (1880 ms)  
+2026-09-16 15:19:12 INFO  (ClassSearcher) Class searcher loaded 58 extension points (18 false positives)  
+2026-09-16 15:19:12 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Base/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FileFormats/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BSim/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/8051/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BytePatterns/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/Atmel/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Jython/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/DATA/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FunctionID/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PyGhidra/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PDB/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/JVM/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Decompiler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidradec
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/VersionTracking/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/PIC/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger/ghidra_scripts  
+2026-09-16 15:19:12 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
+2026-09-16 15:19:12 INFO  (HeadlessAnalyzer) Opening existing project: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidradec/projects/ghidradec  
+2026-09-16 15:19:12 INFO  (HeadlessProject) Opening project: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidradec/projects/ghidradec  
+2026-09-16 15:19:14 INFO  (HeadlessAnalyzer) REPORT: Processing project file: /libcompression-ios270-sim.dylib  
+2026-09-16 15:19:14 INFO  (HeadlessAnalyzer) REPORT: Execute script: DecompRegions.java   
+2026-09-16 15:19:15 INFO  (HeadlessAnalyzer) SCRIPT: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidradec/DecompRegions.java  
+2026-09-16 15:19:16 INFO  (HeadlessAnalyzer) REPORT: Save succeeded for processed file: /libcompression-ios270-sim.dylib  

@@ -1,0 +1,28 @@
+CELL F1-e01 n=29 pre=RAW/35 post=RAW/35 ora=RAW/35 flip=False prebytes=True pin=35 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F1-e05 n=29 pre=RAW/35 post=RAW/35 ora=RAW/35 flip=False prebytes=True pin=35 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F1-e09 n=29 pre=RAW/35 post=RAW/35 ora=RAW/35 flip=False prebytes=True pin=35 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F2-4x8-e01 n=32 pre=RAW/38 post=RAW/38 ora=RAW/38 flip=False prebytes=True pin=38 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F2-4x8-e05 n=32 pre=RAW/38 post=RAW/38 ora=RAW/38 flip=False prebytes=True pin=38 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F2-4x8-e09 n=32 pre=RAW/38 post=RAW/38 ora=RAW/38 flip=False prebytes=True pin=38 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F3-e01 n=24 pre=RAW/30 post=RAW/30 ora=RAW/30 flip=False prebytes=True pin=30 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F3-e05 n=24 pre=RAW/30 post=RAW/30 ora=RAW/30 flip=False prebytes=True pin=30 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F3-e09 n=24 pre=RAW/30 post=RAW/30 ora=RAW/30 flip=False prebytes=True pin=30 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F4-e01 n=33 pre=RAW/39 post=RAW/39 ora=RAW/39 flip=False prebytes=True pin=39 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F4-e05 n=33 pre=RAW/39 post=RAW/39 ora=RAW/39 flip=False prebytes=True pin=39 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F4-e09 n=33 pre=RAW/39 post=RAW/39 ora=RAW/39 flip=False prebytes=True pin=39 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F6-keep-e01 n=33 pre=COMP/27 post=COMP/27 ora=COMP/27 flip=False prebytes=True pin=27 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F6-keep-e05 n=33 pre=COMP/27 post=COMP/27 ora=COMP/27 flip=False prebytes=True pin=27 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F6-keep-e09 n=33 pre=COMP/27 post=COMP/27 ora=COMP/27 flip=False prebytes=True pin=27 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL F5-n39-e01 n=39 pre=RAW/45 post=RAW/45 ora=COMP/32 flip=False prebytes=True pin=45 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=False iexp=False nondet=False
+CELL F5-n39-e05 n=39 pre=RAW/45 post=RAW/45 ora=COMP/32 flip=False prebytes=True pin=45 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=False iexp=False nondet=False
+CELL F5-n39-e09 n=39 pre=RAW/45 post=RAW/45 ora=COMP/32 flip=False prebytes=True pin=45 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=False iexp=False nondet=False
+CELL W-6x6-e01 n=36 pre=RAW/42 post=RAW/42 ora=RAW/42 flip=False prebytes=True pin=42 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL W-6x6-e05 n=36 pre=RAW/42 post=RAW/42 ora=RAW/42 flip=False prebytes=True pin=42 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+CELL W-6x6-e09 n=36 pre=RAW/42 post=RAW/42 ora=RAW/42 flip=False prebytes=True pin=42 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True iexp=True nondet=False
+REVERT cells=21 flips=0 prebytes=21/21 pinok=21/21 self=21/21 o_dec_p=21/21 p_dec_o=21/21 ident=18 identmatch=21/21 nondet=0
+OPIN O32-n39-e05 otag=COMP/32 pinok=True checks={'tag': True, 'ds': True, 'bo': True, 'fo': True, 'lit': True, 'tok': True, 'len': True, 'footer': True, 'end': True, 'hex': True, 'len32': True} ptag=RAW/45 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS hex=012700000015001500414242424343434307c0160400000200020008000000ff
+SWEEP sw-12-3-4 n=19 pre=RAW post=RAW/25 ora=RAW/25 flip=False ident=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS
+SWEEP sw-20-3-4 n=27 pre=RAW post=RAW/33 ora=RAW/33 flip=False ident=True self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS
+SWEEP sw-32-3-4 n=39 pre=RAW post=RAW/45 ora=COMP/32 flip=False ident=False self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS
+SWEEP sw-100-3-4 n=107 pre=RAW post=RAW/113 ora=COMP/32 flip=False ident=False self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS
+SWEEP sw-300-3-4 n=307 pre=RAW post=RAW/313 ora=COMP/36 flip=False ident=False self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS

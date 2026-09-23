@@ -1,0 +1,45 @@
+read base=0x196368b80 ok=True
++000: 41 ff ff 54 ea 03 0c aa f1 ff ff 17 00 00 00 00
++010: 01 02 04 08 10 20 40 80 01 00 00 00 01 00 00 00
++020: 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
++030: 01 00 00 00 01 00 00 00 01 00 00 00 00 11 12 12
++040: 14 14 12 15 18 12 14 16 18 1a 1c 1e 00 05 06 06
++050: 08 05 06 07 08 09 0a 0b 0c 0d 0e 0f 00 09 0a 09
++060: 0c 0a 0c 0e 10 09 0a 0b 0c 0d 0e 0f 00 00 00 00
++070: 00 00 00 00 01 00 00 00 02 00 00 00 03 00 00 00
++080: 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
++090: 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
++0a0: 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+--- find rep ---
+error: Expression evaluation failed:
+error: Falling back to default language. Ran expression as 'Objective C++'.
+error: <user expression 0>:1:3: expected ';' after expression
+    1 | 00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+      |   ^
+      |   ;
+error: <user expression 0>:1:6: expected ';' after expression
+    1 | 00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+      |      ^
+      |      ;
+error: <user expression 0>:1:9: expected ';' after expression
+    1 | 00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+      |         ^
+      |         ;
+error: <user expression 0>:1:12: expected ';' after expression
+    1 | 00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+      |            ^
+      |            ;
+error: <user expression 0>:1:15: expected ';' after expression
+    1 | 00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+      |               ^
+      |               ;
+error: fatal error: too many errors emitted, stopping now
+fixed expression suggested:
+  00; 11; 12; 12; 14; 14; 12; 15; 18; 12; 14 16 18 1a 1c 1e
+--- memread ---
+0x196368b80: 0x41 0xff 0xff 0x54 0xea 0x03 0x0c 0xaa
+0x196368b88: 0xf1 0xff 0xff 0x17 0x00 0x00 0x00 0x00
+0x196368b90: 0x01 0x02 0x04 0x08 0x10 0x20 0x40 0x80
+0x196368b98: 0x01 0x00 0x00 0x00 0x01 0x00 0x00 0x00
+0x196368ba0: 0x01 0x00 0x00 0x00 0x01 0x00 0x00 0x00
+0x196368ba8: 0x01 0x00 0x00 0x00 0x01 0x00 0x00 0x00

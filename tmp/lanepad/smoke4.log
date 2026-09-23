@@ -1,0 +1,5 @@
+{'ds': 8000, 'bo': 20, 'fo': 70, 'flags': 2, 'tokc': 2, 'lenc': 7, 'litc': 41, 'disc': 2, 'modes': [2, 0, 0, 0], 'ib': 4, 'region_size': 50, 'pay': 45, 'isz': 5}
+lanes [14, 4, 4, 4, 5, 5, 4, 5]
+br e2 ff 1b 07 ff f2 1e 00 00 16 14
+footer 02 00 02 00 07 00 29 00 02 00
+region last 12 64 58 e5 92 a8 89 01 4e 44 55 04 20

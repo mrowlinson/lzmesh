@@ -1,0 +1,4 @@
+# LIT-01 empty verification
+enc LIT-01 all accepted levels: 1 byte: ff (xxd transcript in LVLPARITY.md T-EMPTY)
+decode cap16 of ff with 0xE05 -> 0 (written 0, correct; empty has no bytes)
+MOK empty: TRUE (dec_len 0 == in_len 0, zero-byte memcmp vacuous). runs.log mok=0 rows for LIT-01 are harness artifact (decoded with dst cap 0, return 0 misread as failure). corrected MOK: 256/256 accepted cells pass.

@@ -1,0 +1,51 @@
+# dst=0x7c0a80c000
+Watchpoint created: Watchpoint 1: addr = 0x7c0a80d000 size = 8 state = enabled type = w
+    watchpoint spec = '(char *)0x7c0a80d000'
+    watchpoint resources:
+       #0: addr = 0x7c0a80d000 size = 8
+Watchpoint 1 hit:
+    
+new value: 0x0000000000000000
+Watchpoint created: Watchpoint 2: addr = 0x7c0a814000 size = 8 state = enabled type = w
+    watchpoint spec = '(char *)0x7c0a814000'
+    watchpoint resources:
+       #1: addr = 0x7c0a814000 size = 8
+Watchpoint 2 hit:
+    
+new value: 0x0000000000000000
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+hit pc=0x19630e724 compression_decode_buffer
+hit pc=0x19630e668 compression_decode_buffer
+# end state=10
+# distinct=2
+site 0x19630e668 compression_decode_buffer
+      Address: libcompression.dylib[0x0000000191752668] (libcompression.dylib.__TEXT.__text + 44712)
+      Summary: libcompression.dylib`msh_decode_buffer + 2696
+
+site 0x19630e724 compression_decode_buffer
+      Address: libcompression.dylib[0x0000000191752724] (libcompression.dylib.__TEXT.__text + 44900)
+      Summary: libcompression.dylib`msh_decode_buffer + 2884
+

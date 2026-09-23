@@ -1,0 +1,15 @@
+# d6: text fast-path lane-order exemplar — 8 entries vs 8 stored bytes
+target create ./mesh_batch
+settings set target.run-args text
+br set -n HuffmanBufferDecodeWithLengths -R 1176 -G true -C "p/x $w24" -C "p/x $w17"
+br set -n HuffmanBufferDecodeWithLengths -R 1188 -G true -C "p/x $w27"
+br set -n HuffmanBufferDecodeWithLengths -R 1200 -G true -C "p/x $w28"
+br set -n HuffmanBufferDecodeWithLengths -R 1212 -G true -C "p/x $w19"
+br set -n HuffmanBufferDecodeWithLengths -R 1224 -G true -C "p/x $x30"
+br set -n HuffmanBufferDecodeWithLengths -R 1232 -G true -C "p/x $w23"
+br set -n HuffmanBufferDecodeWithLengths -R 1248 -G true -C "p/x $w21"
+br set -n HuffmanBufferDecodeWithLengths -R 1256 -G true -C "p/x $w26"
+br set -n HuffmanBufferDecodeWithLengths -R 1308 -G true -C "p/x $w17" -C "p/x *(uint64_t *)($x14 + $w17)"
+run
+br list
+quit

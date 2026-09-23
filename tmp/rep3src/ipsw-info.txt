@@ -1,0 +1,20 @@
+[37m[1m   •[22m Parsing Cache            [0m [37mcache[0m=/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64
+Header
+======
+Magic          = "dyld_v1   arm64"
+Platform       = iOsSimulator
+OS Version     = 27
+Format         = 0 (Simulator|NewFormatTLVs)
+Num Images     = 1826
+Num SubCaches  = 1
+
+Shared Region:                 3GB, address: 0x1C0000000 -> 0x2ABCCC000
+ImagesText Info:              57KB, offset:  0x000000468 -> 0x00000E8A8
+Patch Info:                   73MB, address: 0x26B02C010 -> 0x26F9A1A74
+Prebuilt Loader Set:           1MB, address: 0x26F9A3A80 -> 0x00015ED90
+Prebuilt Loader Pool:          0MB, address: 0x26FB02810 -> 0x26FB02810
+Dynamic Config:               16kB, address: 0x2ABCC8000 -> 0x2ABCCC000
+ObjC Opts:                    136B, offset:  0x078794E80 -> 0x078794F08
+Swift Opts:                    0kB, offset:  0x076090000 -> 0x076090068
+
+dyld MachO:    address: 0x000000000

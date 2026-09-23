@@ -1,0 +1,9 @@
+(lldb) command source -s 0 'lldb-step1.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/lldb-step1.txt'.
+(lldb) settings set auto-confirm true
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64).
+(lldb) process launch --stop-at-entry
+Process 6664 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64)
+(lldb) image list libcompression
+error: no modules found that match 'libcompression'

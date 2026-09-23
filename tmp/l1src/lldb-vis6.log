@@ -1,0 +1,80 @@
+(lldb) command source -s 0 'lldb-vis6.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/l1src/lldb-vis6.txt'.
+(lldb) target create ./l1probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/l1src/l1probe' (arm64).
+(lldb) br set -n msh_encode_buffer
+Breakpoint 1: where = libcompression.dylib`msh_encode_buffer, address = 0x0000000191752b40
+(lldb) run 6
+L=6 d=28 P=500 n=1506 occ=2 src8=0xa9 test8=0x00 back=1
+Process 88039 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/l1src/l1probe' (arm64)
+Process 88039 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x000000019630eb40 libcompression.dylib`msh_encode_buffer
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb40 <+0>:  lsr    x8, x3, #31
+    0x19630eb44 <+4>:  cbz    x8, 0x19630eb50           ; <+16>
+    0x19630eb48 <+8>:  mov    w0, #0x0                  ; =0 
+    0x19630eb4c <+12>: ret    
+Target 0: (l1probe) stopped.
+(lldb) breakpoint set --address 0x19631053c
+Breakpoint 2: where = libcompression.dylib`msh_encode_buffer + 6652, address = 0x000000019631053c
+(lldb) br modify 2 -c '$x28 >= 494 && $x28 <= 512'
+(lldb) br com add 2
+(lldb) breakpoint set --address 0x196310678
+Breakpoint 3: where = libcompression.dylib`msh_encode_buffer + 6968, address = 0x0000000196310678
+(lldb) br com add 3
+(lldb) breakpoint set --address 0x1963105a0
+Breakpoint 4: where = libcompression.dylib`msh_encode_buffer + 6752, address = 0x00000001963105a0
+(lldb) br com add 4
+(lldb) br del 1
+1 breakpoints deleted; 0 breakpoint locations disabled.
+(lldb) continue
+(lldb)  p/x $w28
+(unsigned int) 0x000001ef
+(lldb)  continue
+Process 88039 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $w28
+(unsigned int) 0x000001f1
+(lldb)  continue
+Process 88039 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $w28
+(unsigned int) 0x000001f3
+(lldb)  continue
+Process 88039 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $w28
+(unsigned int) 0x000001f5
+(lldb)  continue
+Process 88039 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $w28
+(unsigned int) 0x000001f7
+(lldb)  continue
+Process 88039 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $w28
+(unsigned int) 0x000001f9
+(lldb)  continue
+Process 88039 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $w28
+(unsigned int) 0x000001fb
+(lldb)  continue
+Process 88039 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $w28
+(unsigned int) 0x000001fb
+(lldb)  p/x $w21
+(unsigned int) 0x000003e7
+(lldb)  p/x $w26
+(unsigned int) 0x00000000
+(lldb)  continue
+Process 88039 resuming
+Command #4 'continue' continued the target.
+L1 enc=538 fnv=be74b1ecc2a8c0db dec=1506 roundtrip=1
+L5 enc=539 fnv=d1ea49180bed8a6a dec=1506 roundtrip=1
+DS=65536 ES-L1=1372044 ES-L5=1388428
+Process 88039 resuming
+Process 88039 exited with status = 0 (0x00000000)

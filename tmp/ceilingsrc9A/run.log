@@ -1,0 +1,37 @@
+# ceilingsrc9A run log (incremental checkpoints every 2 cells)
+- harness: probe.c dlopen /usr/lib/libcompression.dylib, alg e00. Built OK.
+- gen: fa alph4/s777, fb alph8/s555, prefix-sliced (head fa=0103030202020003 fb=0304020201020406).
+- predictions: CEILINGSRC9_A.md pre-run (blocks/splits/tot/over + bonus flags0x0002).
+
+## CKPT1 T1 pair (fa1 fb1 n=16393)
+- fa1: enc=4148 dec=16393 match=1. walk blocks=1 splits=[] ds=[16393] OK.
+  b0 COMP len4147 bo15 fo4137 flags0x000a tc1 lc5 lit16393 dc0 sum16399 B16384 over+15 tot19056.
+  PRED: 1/[]/[16393]/tc1 lc5 lit16393 dc0 sum16399 over+15 tot19056 flags0x0002.
+  REQUIRED 4/4 EXACT (blocks/splits/tot/over). Bonus flags MISS (0x000a vs 0x0002; S5.5 test2
+  REPEAT beats test3 RAW for tc=1 single distinct value — my misread, not split-machine).
+  CELL PASS (required criteria).
+- fb1: enc=6196 match=1. blocks=1 splits=[] ds=[16393] OK.
+  b0 COMP len6195 bo15 fo6185 flags0x000a tc1 lc5 lit16393 dc0 sum16399 over+15 tot19056.
+  Same: REQUIRED EXACT. CELL PASS.
+- CKPT1 score: 2/2. Corrected flags expectation 0x000a for all L0 single-token blocks.
+
+## CKPT2 T3 pair (fa2 fb2 n=111609)
+- fa2: enc=28052 match=1. blocks=3 splits=[16385,49153] ds=[16385,32768,62456] OK.
+  b0 sum16391 over+7 tot19056. b1 sum32774 B32768 over+6 tot35408. b2 sum62462 over+14 tot65104.
+  flags all 0x000a. REQUIRED ALL EXACT. CELL PASS.
+- fb2: enc=42005 match=1. blocks=3 splits=[16385,49153] ds=[16385,32768,62456] OK.
+  b0 +7/19056. b1 +6/35408. b2 +14/65104. flags 0x000a. REQUIRED ALL EXACT. CELL PASS.
+- CKPT2 cumulative: 4/4.
+
+## CKPT3 collapse pair (fa3 fb3 n=174057, inside F1-T4 collapse window)
+- fa3: enc=43712 match=1 (<<174063 whole-RAW). blocks=4 splits=[16385,49153,111601]
+  ds=[16385,32768,62448,62456] OK.
+  b0 +7/19056. b1 +6/35408. b2 sum62454 over+6 tot65104. b3 sum62462 over+14 tot65104.
+  flags 0x000a. NO collapse. REQUIRED ALL EXACT. CELL PASS.
+- fb3: enc=65474 match=1. blocks=4 splits=[16385,49153,111601] ds same OK.
+  b0 +7/19056. b1 +6/35408. b2 +6/65104. b3 +14/65104. NO collapse. CELL PASS.
+- CKPT3 cumulative: 6/6.
+- Bonus obs: leading-block bytes frozen (fa b0 len4147/b1 len8244 all cells; fb 6195/12340).
+  Prefix-causal confirmed. b2/b3 COMP len equal per family (fa 15660/15660, fb 23469/23469)
+  despite ds+8 — lane-padding absorption, not predicted, not required.
+- VERDICT: SPLIT-MACHINE-CONFIRMED (6/6 required exact; bonus flags 0/6 my S5.5 misread).

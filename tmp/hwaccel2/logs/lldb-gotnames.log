@@ -1,0 +1,162 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-gotnames.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-gotnames.txt'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin' (arm64).
+(lldb) breakpoint set --name main
+Breakpoint 1: where = encspin`main, address = 0x00000001000004a0
+(lldb) run 1
+Process 59478 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin' (arm64)
+Process 59478 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000004a0 encspin`main
+encspin`main:
+->  0x1000004a0 <+0>:  sub    sp, sp, #0x70
+    0x1000004a4 <+4>:  stp    x24, x23, [sp, #0x30]
+    0x1000004a8 <+8>:  stp    x22, x21, [sp, #0x40]
+    0x1000004ac <+12>: stp    x20, x19, [sp, #0x50]
+Target 0: (encspin) stopped.
+(lldb) image lookup -a 0x185231ce8
+      Address: libsystem_malloc.dylib[0x0000000180675ce8] (libsystem_malloc.dylib.__TEXT.__text + 0)
+      Summary: libsystem_malloc.dylib`malloc
+(lldb) image lookup -a 0x1852326f0
+      Address: libsystem_malloc.dylib[0x00000001806766f0] (libsystem_malloc.dylib.__TEXT.__text + 2568)
+      Summary: libsystem_malloc.dylib`free
+(lldb) image lookup -a 0x1852338f8
+      Address: libsystem_malloc.dylib[0x00000001806778f8] (libsystem_malloc.dylib.__TEXT.__text + 7184)
+      Summary: libsystem_malloc.dylib`calloc
+(lldb) image lookup -a 0x185271390
+      Address: libsystem_malloc.dylib[0x00000001806b5390] (libsystem_malloc.dylib.__TEXT.__text + 259752)
+      Summary: libsystem_malloc.dylib`reallocf
+(lldb) image lookup -a 0x18529cb88
+      Address: libdispatch.dylib[0x00000001806e0b88] (libdispatch.dylib.__TEXT.__text + 84552)
+      Summary: libdispatch.dylib`dispatch_apply
+(lldb) image lookup -a 0x1852d22a4
+      Address: libsystem_c.dylib[0x00000001807162a4] (libsystem_c.dylib.__TEXT.__text + 924)
+      Summary: libsystem_c.dylib`memset_s
+(lldb) image lookup -a 0x1852d2318
+      Address: libsystem_c.dylib[0x0000000180716318] (libsystem_c.dylib.__TEXT.__text + 1040)
+      Summary: libsystem_c.dylib`strtoll
+(lldb) image lookup -a 0x1852d6cc8
+      Address: libsystem_c.dylib[0x000000018071acc8] (libsystem_c.dylib.__TEXT.__text + 19904)
+      Summary: libsystem_c.dylib`sysctlbyname
+(lldb) image lookup -a 0x1852d7ec4
+      Address: libsystem_c.dylib[0x000000018071bec4] (libsystem_c.dylib.__TEXT.__text + 24508)
+      Summary: libsystem_c.dylib`gettimeofday
+(lldb) image lookup -a 0x1852e1a90
+      Address: libsystem_c.dylib[0x0000000180725a90] (libsystem_c.dylib.__TEXT.__text + 64392)
+      Summary: libsystem_c.dylib`fopen
+(lldb) image lookup -a 0x1852f0414
+      Address: libsystem_c.dylib[0x0000000180734414] (libsystem_c.dylib.__TEXT.__text + 124172)
+      Summary: libsystem_c.dylib`fclose
+(lldb) image lookup -a 0x1852f24ec
+      Address: libsystem_c.dylib[0x00000001807364ec] (libsystem_c.dylib.__TEXT.__text + 132580)
+      Summary: libsystem_c.dylib`fwrite
+(lldb) image lookup -a 0x18534c574
+      Address: libsystem_c.dylib[0x0000000180790574] (libsystem_c.dylib.__TEXT.__text + 501356)
+      Summary: libsystem_c.dylib`__stack_chk_fail
+(lldb) image lookup -a 0x1854058dc
+      Address: libsystem_kernel.dylib[0x00000001808498dc] (libsystem_kernel.dylib.__TEXT.__text + 4380)
+      Summary: libsystem_kernel.dylib`close
+(lldb) image lookup -a 0x185405908
+      Address: libsystem_kernel.dylib[0x0000000180849908] (libsystem_kernel.dylib.__TEXT.__text + 4424)
+      Summary: libsystem_kernel.dylib`read
+(lldb) image lookup -a 0x185405960
+      Address: libsystem_kernel.dylib[0x0000000180849960] (libsystem_kernel.dylib.__TEXT.__text + 4512)
+      Summary: libsystem_kernel.dylib`mmap
+(lldb) image lookup -a 0x1854086b8
+      Address: libsystem_kernel.dylib[0x000000018084c6b8] (libsystem_kernel.dylib.__TEXT.__text + 16120)
+      Summary: libsystem_kernel.dylib`munmap
+(lldb) image lookup -a 0x185408830
+      Address: libsystem_kernel.dylib[0x000000018084c830] (libsystem_kernel.dylib.__TEXT.__text + 16496)
+      Summary: libsystem_kernel.dylib`write
+(lldb) image lookup -a 0x1854108f4
+      Address: libsystem_kernel.dylib[0x00000001808548f4] (libsystem_kernel.dylib.__TEXT.__text + 49460)
+      Summary: libsystem_kernel.dylib`stat
+(lldb) image lookup -a 0x185410920
+      Address: libsystem_kernel.dylib[0x0000000180854920] (libsystem_kernel.dylib.__TEXT.__text + 49504)
+      Summary: libsystem_kernel.dylib`open
+(lldb) image lookup -a 0x185413434
+      Address: libsystem_kernel.dylib[0x0000000180857434] (libsystem_kernel.dylib.__TEXT.__text + 60532)
+      Summary: libsystem_kernel.dylib`fstat
+(lldb) image lookup -a 0x1854444d8
+      Address: libsystem_pthread.dylib[0x00000001808884d8] (libsystem_pthread.dylib.__TEXT.__text + 2944)
+      Summary: libsystem_pthread.dylib`pthread_mutex_lock
+(lldb) image lookup -a 0x185444a1c
+      Address: libsystem_pthread.dylib[0x0000000180888a1c] (libsystem_pthread.dylib.__TEXT.__text + 4292)
+      Summary: libsystem_pthread.dylib`pthread_mutex_unlock
+(lldb) image lookup -a 0x185444dd8
+      Address: libsystem_pthread.dylib[0x0000000180888dd8] (libsystem_pthread.dylib.__TEXT.__text + 5248)
+      Summary: libsystem_pthread.dylib`pthread_cond_broadcast
+(lldb) image lookup -a 0x185445254
+      Address: libsystem_pthread.dylib[0x0000000180889254] (libsystem_pthread.dylib.__TEXT.__text + 6396)
+      Summary: libsystem_pthread.dylib`pthread_mutex_destroy
+(lldb) image lookup -a 0x1854454e8
+      Address: libsystem_pthread.dylib[0x00000001808894e8] (libsystem_pthread.dylib.__TEXT.__text + 7056)
+      Summary: libsystem_pthread.dylib`pthread_mutex_init
+(lldb) image lookup -a 0x185445848
+      Address: libsystem_pthread.dylib[0x0000000180889848] (libsystem_pthread.dylib.__TEXT.__text + 7920)
+      Summary: libsystem_pthread.dylib`pthread_attr_init
+(lldb) image lookup -a 0x185446848
+      Address: libsystem_pthread.dylib[0x000000018088a848] (libsystem_pthread.dylib.__TEXT.__text + 12016)
+      Summary: libsystem_pthread.dylib`pthread_create
+(lldb) image lookup -a 0x185446aa0
+      Address: libsystem_pthread.dylib[0x000000018088aaa0] (libsystem_pthread.dylib.__TEXT.__text + 12616)
+      Summary: libsystem_pthread.dylib`pthread_cond_wait
+(lldb) image lookup -a 0x185447a94
+      Address: libsystem_pthread.dylib[0x000000018088ba94] (libsystem_pthread.dylib.__TEXT.__text + 16700)
+      Summary: libsystem_pthread.dylib`pthread_cond_init
+(lldb) image lookup -a 0x185447b44
+      Address: libsystem_pthread.dylib[0x000000018088bb44] (libsystem_pthread.dylib.__TEXT.__text + 16876)
+      Summary: libsystem_pthread.dylib`pthread_attr_setstacksize
+(lldb) image lookup -a 0x185447bb4
+      Address: libsystem_pthread.dylib[0x000000018088bbb4] (libsystem_pthread.dylib.__TEXT.__text + 16988)
+      Summary: libsystem_pthread.dylib`pthread_attr_destroy
+(lldb) image lookup -a 0x185447fd4
+      Address: libsystem_pthread.dylib[0x000000018088bfd4] (libsystem_pthread.dylib.__TEXT.__text + 18044)
+      Summary: libsystem_pthread.dylib`pthread_cond_destroy
+(lldb) image lookup -a 0x1854496e0
+      Address: libsystem_pthread.dylib[0x000000018088d6e0] (libsystem_pthread.dylib.__TEXT.__text + 23944)
+      Summary: libsystem_pthread.dylib`pthread_join
+(lldb) image lookup -a 0x185450b40
+      Address: libsystem_platform.dylib[0x0000000180894b40] (libsystem_platform.dylib.__TEXT.__text + 544)
+      Summary: libsystem_platform.dylib`_platform_strlen
+(lldb) image lookup -a 0x185451170
+      Address: libsystem_platform.dylib[0x0000000180895170] (libsystem_platform.dylib.__TEXT.__text + 2128)
+      Summary: libsystem_platform.dylib`_platform_memcmp
+(lldb) image lookup -a 0x1854517e0
+      Address: libsystem_platform.dylib[0x00000001808957e0] (libsystem_platform.dylib.__TEXT.__text + 3776)
+      Summary: libsystem_platform.dylib`_platform_memset_pattern8
+(lldb) image lookup -a 0x185451800
+      Address: libsystem_platform.dylib[0x0000000180895800] (libsystem_platform.dylib.__TEXT.__text + 3808)
+      Summary: libsystem_platform.dylib`_platform_memset_pattern16
+(lldb) image lookup -a 0x185453a30
+      Address: libsystem_platform.dylib[0x0000000180897a30] (libsystem_platform.dylib.__TEXT.__text + 12560)
+      Summary: libsystem_platform.dylib`__bzero
+(lldb) image lookup -a 0x185453a90
+      Address: libsystem_platform.dylib[0x0000000180897a90] (libsystem_platform.dylib.__TEXT.__text + 12656)
+      Summary: libsystem_platform.dylib`_platform_memset
+(lldb) image lookup -a 0x185453d60
+      Address: libsystem_platform.dylib[0x0000000180897d60] (libsystem_platform.dylib.__TEXT.__text + 13376)
+      Summary: libsystem_platform.dylib`_platform_memmove
+(lldb) image lookup -a 0x195fb8160
+      Address: libsystem_m.dylib[0x00000001913fc160] (libsystem_m.dylib.__TEXT.__text + 7072)
+      Summary: libsystem_m.dylib`log2
+(lldb) image lookup -a 0x1976fe5f0
+      Address: liblzma.5.dylib[0x0000000192b425f0] (liblzma.5.dylib.__TEXT.__text + 0)
+      Summary: liblzma.5.dylib`lzma_easy_encoder
+(lldb) image lookup -a 0x19770029c
+      Address: liblzma.5.dylib[0x0000000192b4429c] (liblzma.5.dylib.__TEXT.__text + 7340)
+      Summary: liblzma.5.dylib`lzma_code
+(lldb) image lookup -a 0x197704e00
+      Address: liblzma.5.dylib[0x0000000192b48e00] (liblzma.5.dylib.__TEXT.__text + 26640)
+      Summary: liblzma.5.dylib`lzma_end
+(lldb) image lookup -a 0x197706a80
+      Address: liblzma.5.dylib[0x0000000192b4aa80] (liblzma.5.dylib.__TEXT.__text + 33936)
+      Summary: liblzma.5.dylib`lzma_easy_buffer_encode
+(lldb) image lookup -a 0x197707bcc
+      Address: liblzma.5.dylib[0x0000000192b4bbcc] (liblzma.5.dylib.__TEXT.__text + 38364)
+      Summary: liblzma.5.dylib`lzma_auto_decoder
+(lldb) image lookup -a 0x1977097a0
+      Address: liblzma.5.dylib[0x0000000192b4d7a0] (liblzma.5.dylib.__TEXT.__text + 45488)
+      Summary: liblzma.5.dylib`lzma_stream_buffer_decode
+(lldb) quit

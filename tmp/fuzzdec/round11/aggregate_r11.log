@@ -1,0 +1,58 @@
+R10 findings: 884 R11 findings: 415
+--- R11 classes (bucket, check) ---
+   415 ('DEC_ZERO_ASYM', 'DEC_MUT')
+R11 valid rows with findings: 0 Counter()
+--- DEC_ZERO_ASYM: R10=884 R11=415 added=0 removed=469
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 0) DEC_MUT append_garbage 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 13) DEC_MUT swap2 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 18) DEC_MUT append_garbage 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 19) DEC_MUT bit1 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 21) DEC_MUT byte1 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 23) DEC_MUT dup_concat 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 31) DEC_MUT swap2 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 36) DEC_MUT append_garbage 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 41) DEC_MUT dup_concat 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 5) DEC_MUT dup_concat 
+  REMOVED ('00', 's00-n127-sparse', '0xe00', 'valid') DEC_VALID valid 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 0) DEC_MUT append_garbage 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 13) DEC_MUT swap2 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 18) DEC_MUT append_garbage 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 21) DEC_MUT byte1 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 23) DEC_MUT dup_concat 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 3) DEC_MUT byte1 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 31) DEC_MUT swap2 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 36) DEC_MUT append_garbage 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 41) DEC_MUT dup_concat 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 5) DEC_MUT dup_concat 
+  REMOVED ('00', 's01-n129-alphabet', '0xe00', 'valid') DEC_VALID valid 
+  REMOVED ('00', 's01-n257-sparse', '0xe00', 0) DEC_MUT append_garbage 
+  REMOVED ('00', 's01-n257-sparse', '0xe00', 18) DEC_MUT append_garbage 
+  REMOVED ('00', 's01-n257-sparse', '0xe00', 23) DEC_MUT dup_concat 
+  REMOVED ('00', 's01-n257-sparse', '0xe00', 3) DEC_MUT byte1 
+  REMOVED ('00', 's01-n257-sparse', '0xe00', 36) DEC_MUT append_garbage 
+  REMOVED ('00', 's01-n257-sparse', '0xe00', 41) DEC_MUT dup_concat 
+  REMOVED ('00', 's01-n257-sparse', '0xe00', 5) DEC_MUT dup_concat 
+  REMOVED ('00', 's01-n257-sparse', '0xe00', 'valid') DEC_VALID valid 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 0) DEC_MUT append_garbage 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 13) DEC_MUT swap2 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 18) DEC_MUT append_garbage 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 21) DEC_MUT byte1 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 23) DEC_MUT dup_concat 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 36) DEC_MUT append_garbage 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 37) DEC_MUT bit1 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 41) DEC_MUT dup_concat 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 5) DEC_MUT dup_concat 
+  REMOVED ('00', 's01-n31-sparse', '0xe05', 'valid') DEC_VALID valid 
+--- DEC_DIFF: R10=0 R11=0 added=0 removed=0
+--- REVERSE_ASYM: R10=0 R11=0 added=0 removed=0
+--- CRASH: R10=0 R11=0 added=0 removed=0
+--- NONDET: R10=0 R11=0 added=0 removed=0
+carried mut rows: stable=415 moved=0
+--- ZA remainder by check --- Counter({'DEC_MUT': 415})
+--- ZA valid by selector --- Counter()
+--- ZA mut by op --- [('byte1', 108), ('bit3', 96), ('bit1', 87), ('byte4', 83), ('swap2', 41)]
+--- ZA mut by selector --- Counter({'0xe00': 288, '0xe01': 49, '0xe05': 44, '0xe09': 34})
+--- DEC_DIFF rows (any) ---
+--- REVERSE_ASYM rows ---
+--- smallest per class ---
+  ('DEC_ZERO_ASYM', 'DEC_MUT') (23, '03', 's06-n33-run', '0xe00', 39, 'byte1')

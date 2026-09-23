@@ -1,0 +1,29 @@
+--- c05_text100k.bin orig=100000 elen=79 caps=[0, 1, 50000, 99999, 100000, 100001, 100100]
+cap=0 dec=0 dout_len=0 dec0
+cap=1 dec=1 dout_len=1 prefix_ok
+cap=50000 dec=50000 dout_len=50000 prefix_ok
+cap=99999 dec=99999 dout_len=99999 prefix_ok
+cap=100000 dec=100000 dout_len=100000 prefix_ok
+cap=100001 dec=100000 dout_len=100000 prefix_ok
+cap=100100 dec=100000 dout_len=100000 prefix_ok
+--- c04_run64k.bin orig=65536 elen=27 caps=[0, 1, 32768, 65535, 65536, 65537, 65636]
+cap=0 dec=0 dout_len=0 dec0
+cap=1 dec=1 dout_len=1 prefix_ok
+cap=32768 dec=32768 dout_len=32768 prefix_ok
+cap=65535 dec=65535 dout_len=65535 prefix_ok
+cap=65536 dec=65536 dout_len=65536 prefix_ok
+cap=65537 dec=65536 dout_len=65536 prefix_ok
+cap=65636 dec=65536 dout_len=65536 prefix_ok
+--- c01_1B.bin orig=1 elen=7 caps=[0, 1, 2, 101]
+cap=0 dec=0 dout_len=0 dec0
+cap=1 dec=1 dout_len=1 prefix_ok
+cap=2 dec=1 dout_len=1 prefix_ok
+cap=101 dec=1 dout_len=1 prefix_ok
+--- c08_mixed200k.bin orig=200000 elen=50137 caps=[0, 1, 100000, 199999, 200000, 200001, 200100]
+cap=0 dec=0 dout_len=0 dec0
+cap=1 dec=1 dout_len=1 prefix_ok
+cap=100000 dec=100000 dout_len=100000 prefix_ok
+cap=199999 dec=199999 dout_len=199999 prefix_ok
+cap=200000 dec=200000 dout_len=200000 prefix_ok
+cap=200001 dec=200000 dout_len=200000 prefix_ok
+cap=200100 dec=200000 dout_len=200000 prefix_ok

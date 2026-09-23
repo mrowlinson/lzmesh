@@ -1,0 +1,14 @@
+dylib=/usr/lib/libcompression.dylib enc=0x1963549d8 dec=0x1963095a4 sel=0xe05
+enc_scratch=1388428 dec_scratch=65536
+in=16404 enc=13692
+wrote=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc5/t1_16404.bin.lz
+block=0 tag=COMP pos=0 ds=16370 bo=29 fo=13642 blen=13652 out_off=0
+  footer flags=0x0002(m2/0/0/0 rsv0) tc=3 lc=15 litc=16363 dc=2 tot=19088 sum=16391 budget=16384 sum-bud=7 brlen=20 bslen=13613
+  bs index_bits=11 index_size=11 payload=13602
+  br_cursor_end=20 brlen=20 OK
+  toks_RAW n=3 hex: e2 e1 c0
+  lens_RAW n=15 hex: ff 54 01 00 00 ff 45 16 00 00 ff 48 28 00 00
+block=1 tag=RAW pos=13652 ds=34 blen=39 out_off=16370
+block=END pos=13691
+dssum=16404 in=16404 SUMOK nblocks=2
+dec=16404 match=1 LENOK

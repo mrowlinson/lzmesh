@@ -1,0 +1,18 @@
+G3 n=220 DN=65
+features=43
+--- best 1D (err, feat, thr, dir) ---
+  err=55 d_lbmin >= 2 -> UP
+  err=57 d_lanesum >= 1 -> UP
+  err=57 q5_lanesum >= 81 -> DN
+  err=58 q5_lanesum >= 82 -> DN
+  err=59 q5_lbmin >= 65 -> DN
+  err=60 d_lanesum >= 0 -> UP
+  err=60 q4_lbspan >= 74 -> DN
+  err=60 q5_lbmin >= 66 -> DN
+  err=61 d_lbmin >= 1 -> UP
+  err=61 dlmax >= 5 -> UP
+  err=61 dlspan >= 6 -> UP
+  err=61 q5_lbmax >= 142 -> DN
+--- best 2D (err<8) ---
+  none <8
+pad-waste-argmin correct: 105/220

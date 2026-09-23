@@ -1,0 +1,51 @@
+(lldb) command source -s 0 'run_sel.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist/run_sel.lldb'.
+(lldb) target create probe_sel
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist/probe_sel' (arm64).
+(lldb) command script import idxhist_lldb.py
+idxhist_lldb loaded
+(lldb) script idxhist_lldb.LAUNCH_ARGS=["0xE00"]; idxhist_lldb.setup_and_run(lldb.debugger)
+SEL 0xe00 n=1048576 enc=787499 dec=1048576 ok=1
+SLIDE 0x4bbc000 dec_rt 0x19630dbe0 enc_rt 0x19630eb40
+BP 2 A-T3 file 0x191752698 rt 0x19630e698 reg w23 locs 1
+BP 3 A-T1 file 0x1917526a4 rt 0x19630e6a4 reg w23 locs 1
+BP 4 A-T2 file 0x1917526c8 rt 0x19630e6c8 reg w23 locs 1
+BP 5 B-T3 file 0x1917527e4 rt 0x19630e7e4 reg w23 locs 1
+BP 6 B-T1 file 0x1917527f0 rt 0x19630e7f0 reg w23 locs 1
+BP 7 B-T2 file 0x191752814 rt 0x19630e814 reg w23 locs 1
+BP 8 T4-1 file 0x19175306c rt 0x19630f06c reg w9 locs 1
+BP 9 T4-2 file 0x191753328 rt 0x19630f328 reg w9 locs 1
+BP 10 T4-3 file 0x191753e00 rt 0x19630fe00 reg w9 locs 1
+BP 11 T4-4 file 0x1917540bc rt 0x1963100bc reg w9 locs 1
+BP 12 T4-5 file 0x1917542e8 rt 0x1963102e8 reg w12 locs 1
+BP 13 T4-6 file 0x1917543dc rt 0x1963103dc reg w11 locs 1
+WP 1 D3a-headgap file 0x1917acbb8 rt 0x196368bb8
+WP 2 D3b-tailgap file 0x1917acbec rt 0x196368bec
+WP 3 D3c-t4gap file 0x1917acc20 rt 0x196368c20
+EXIT state=10 status=0 wpstops=0
+HIST A-T3 n=0 distinct=0 range=-
+  
+HIST A-T1 n=0 distinct=0 range=-
+  
+HIST A-T2 n=0 distinct=0 range=-
+  
+HIST B-T3 n=0 distinct=0 range=-
+  
+HIST B-T1 n=0 distinct=0 range=-
+  
+HIST B-T2 n=0 distinct=0 range=-
+  
+HIST T4-1 n=0 distinct=0 range=-
+  
+HIST T4-2 n=0 distinct=0 range=-
+  
+HIST T4-3 n=0 distinct=0 range=-
+  
+HIST T4-4 n=0 distinct=0 range=-
+  
+HIST T4-5 n=0 distinct=0 range=-
+  
+HIST T4-6 n=0 distinct=0 range=-
+  
+WPHITS n=0
+(lldb) quit

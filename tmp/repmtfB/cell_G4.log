@@ -1,0 +1,16 @@
+SRC=80400 ENC=71989 DEC=80400 MATCH=1 FNV=7165e945bcdb29dd ENCSCR=1388428 DECSCR=65536 ALG=0xe05
+HEAD16: 00 01 40 00 00 27 cc 14 75 4d 10 0f 23 a3 1b 0f
+TAIL16: f0 18 63 8c 29 80 00 0e 00 31 00 be 58 0a 00 ff
+BLK0 RAW pos0 raw16385 tot16390
+BLK1 RAW pos16390 raw32768 tot32773
+BLK2 COMP pos49163 dec31247 f1=22751 f2=22815 blklen22825 bytereg22742 bitreg64
+  FOOT flags=0x0080 tc=14 lc=49 litc=22718 dc=10 modes=0/0/2/0 rsv=0
+  lit: RAW cnt22718 @9: 2c 00 22 f7 b3 5a e5 4b 9f 31 9c 6e 8a cd 54 6e dc 0d 33 d5 19 67 88 2c be 8a f5 59 ac fe f4 2e ...(+22686) ...
+  tok: RAW cnt14 @22727: ff ff 3f 0f 3f 17 0f 3f 3f 17 3f 3f 3f ff
+  tokdec: [0xff L3 N1 len31] [0xff L3 N1 len31] [0x3f L0 N1 len31] [0x0f L0 R1 len7] [0x3f L0 N1 len31] [0x17 L0 R2 len7] [0x0f L0 R1 len7] [0x3f L0 N1 len31] [0x3f L0 N1 len31] [0x17 L0 R2 len7] [0x3f L0 N1 len31] [0x3f L0 N1 len31] [0x3f L0 N1 len31] [0xff L3 N1 len31]
+  len: HUF cnt49 (lanes)
+  dist: RAW cnt10 @22741: 67 37 43 3f 43 37 3b 13 33 67
+  bytecur_end=71914 bend=71914 leftover=0
+  BITREG len64: 01 39 01 00 4e 3a 49 04 0f 0a a1 87 9c d1 fb 54 01 81 9e 39 18 d0 fb 01 c0 40 81 72 10 59 49 09 18 8a 80 01 00 2d 51 75 14 00 e0 8b e2 2f 10 01 c0 3a 88 7c 08 05 90 97 9b 1b 0e f0 18 63 8c 29
+  idxbits=5
+WALK blocks4 rawsum80400 term@71988 ok1

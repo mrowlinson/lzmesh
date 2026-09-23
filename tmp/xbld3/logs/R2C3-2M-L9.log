@@ -1,0 +1,29 @@
+CELL=R2C3-2M-L9 IN=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/r2c3-2M.bin ALGO=0xE09 SM=null
+orig_len=2097152
+--- encode L0
+op=enc algo=0xe09 in_len=2097152 out_cap=2162752 ret=1837370 enc_scratch=8728460 dec_scratch=65536 scratchmode=null
+--- encode L1
+op=enc algo=0xe09 in_len=2097152 out_cap=2162752 ret=1837370 enc_scratch=8728460 dec_scratch=65536 scratchmode=null
+--- encode L2
+op=enc algo=0xe09 in_len=2097152 out_cap=2162752 ret=1837370 enc_scratch=8728460 dec_scratch=65536 scratchmode=null
+--- sha
+3413ba5246098fdf58744405349f587db0b88bd507c1fc4349edf5887a3ebf70  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/R2C3-2M-L9.L0.enc
+3413ba5246098fdf58744405349f587db0b88bd507c1fc4349edf5887a3ebf70  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/R2C3-2M-L9.L1.enc
+3413ba5246098fdf58744405349f587db0b88bd507c1fc4349edf5887a3ebf70  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/R2C3-2M-L9.L2.enc
+--- cmp L0/L1
+SAME_L0_L1
+--- cmp L0/L2
+SAME_L0_L2
+--- walk L0
+nblocks=35 tags=comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp decoded_sizes=16385,32768,62448,62448,62440,62448,62448,62448,62448,62448,62448,62448,62448,62432,62448,62448,62448,62448,62448,62440,62448,62448,62448,62448,62448,62448,62448,62448,62448,62444,62444,62448,62444,62448,49707 sum_ds=2097152 want=2097152 sum_ok=True ff_final=True trailing=0 walk_ok=True why=ok enc_len=1837370
+--- walk L1
+nblocks=35 tags=comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp decoded_sizes=16385,32768,62448,62448,62440,62448,62448,62448,62448,62448,62448,62448,62448,62432,62448,62448,62448,62448,62448,62440,62448,62448,62448,62448,62448,62448,62448,62448,62448,62444,62444,62448,62444,62448,49707 sum_ds=2097152 want=2097152 sum_ok=True ff_final=True trailing=0 walk_ok=True why=ok enc_len=1837370
+--- walk L2
+nblocks=35 tags=comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp decoded_sizes=16385,32768,62448,62448,62440,62448,62448,62448,62448,62448,62448,62448,62448,62432,62448,62448,62448,62448,62448,62440,62448,62448,62448,62448,62448,62448,62448,62448,62448,62444,62444,62448,62444,62448,49707 sum_ds=2097152 want=2097152 sum_ok=True ff_final=True trailing=0 walk_ok=True why=ok enc_len=1837370
+MOK encL0-decL0=1
+MOK encL1-decL1=1
+MOK encL2-decL2=1
+MOK encL0-decL1=1
+MOK encL0-decL2=1
+MOK encL1-decL0=1
+MOK encL2-decL0=1

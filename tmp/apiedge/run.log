@@ -1,0 +1,248 @@
+scratch_sizes: rc=0 ret=None dt=0.066s
+enc_baseline_A: rc=0 ret=27 dt=0.073s
+enc_baseline_B: rc=0 ret=79 dt=0.09s
+enc_baseline_R: rc=0 ret=4102 dt=0.183s
+exact_A=27 exact_B=79 exact_R=4102
+dec_baseline_A: rc=0 ret=4096 dt=0.093s
+dec_baseline_B: rc=0 ret=4096 dt=0.134s
+enc_dst_null_big: rc=-11 SIG=11 ret=None dt=0.12s
+  out: 
+enc_dst_null_0src: rc=-11 SIG=11 ret=None dt=0.049s
+  out: 
+enc_dst_null_d0: rc=0 ret=0 dt=0.177s
+enc_dst_null_d0s0: rc=0 ret=0 dt=0.142s
+enc_src_null_big: rc=-11 SIG=11 ret=None dt=0.022s
+  out: 
+enc_src_null_s0: rc=0 ret=1 dt=0.014s
+enc_src_null_d0: rc=-11 SIG=11 ret=None dt=0.061s
+  out: 
+enc_src_null_s0d0: rc=0 ret=0 dt=0.27s
+enc_srcsize0_e00_null_d65536: rc=0 ret=1 dt=0.086s
+enc_srcsize0_e00_null_d0: rc=0 ret=0 dt=0.139s
+enc_srcsize0_e00_valid_d65536: rc=0 ret=1 dt=0.099s
+enc_srcsize0_e00_valid_d0: rc=0 ret=0 dt=0.032s
+enc_srcsize0_e01_null_d65536: rc=0 ret=1 dt=0.16s
+enc_srcsize0_e01_null_d0: rc=0 ret=0 dt=0.026s
+enc_srcsize0_e01_valid_d65536: rc=0 ret=1 dt=0.031s
+enc_srcsize0_e01_valid_d0: rc=0 ret=0 dt=0.005s
+enc_srcsize0_e05_null_d65536: rc=0 ret=1 dt=0.326s
+enc_srcsize0_e05_null_d0: rc=0 ret=0 dt=0.119s
+enc_srcsize0_e05_valid_d65536: rc=0 ret=1 dt=0.084s
+enc_srcsize0_e05_valid_d0: rc=0 ret=0 dt=0.049s
+enc_srcsize0_e09_null_d65536: rc=0 ret=1 dt=0.106s
+enc_srcsize0_e09_null_d0: rc=0 ret=0 dt=0.035s
+enc_srcsize0_e09_valid_d65536: rc=0 ret=1 dt=0.275s
+enc_srcsize0_e09_valid_d0: rc=0 ret=0 dt=0.05s
+enc_dstsize0_valid_4k: rc=0 ret=0 dt=0.151s
+enc_dstsize0_null_4k: rc=0 ret=0 dt=0.101s
+enc_dstsize0_valid_0: rc=0 ret=0 dt=0.066s
+enc_dstsize0_null_0: rc=0 ret=0 dt=0.111s
+enc_scratch_A_null: rc=0 ret=27 dt=0.03s
+enc_scratch_A_explicit: rc=0 ret=27 dt=0.012s
+enc_scratch_B_null: rc=0 ret=79 dt=0.042s
+enc_scratch_B_explicit: rc=0 ret=79 dt=0.024s
+enc_scratch_R_null: rc=0 ret=4102 dt=0.01s
+enc_scratch_R_explicit: rc=0 ret=4102 dt=0.021s
+enc_ladder_A_0: rc=0 ret=0 dt=0.029s
+enc_ladder_A_1: rc=0 ret=0 dt=0.064s
+enc_ladder_A_13: rc=0 ret=0 dt=0.01s
+enc_ladder_A_26: rc=0 ret=0 dt=0.016s
+enc_ladder_A_27: rc=0 ret=27 dt=0.056s
+enc_ladder_A_28: rc=0 ret=27 dt=0.048s
+enc_ladder_A_91: rc=0 ret=27 dt=0.014s
+enc_ladder_A_65536: rc=0 ret=27 dt=0.022s
+enc_ladder_B_78: rc=0 ret=0 dt=0.016s
+enc_ladder_B_79: rc=0 ret=79 dt=0.012s
+enc_ladder_B_80: rc=0 ret=79 dt=0.021s
+enc_overlap_same: rc=0 ret=27 dt=0.015s
+enc_overlap_dst_plus1024: rc=0 ret=27 dt=0.021s
+enc_overlap_dst_plus1: rc=0 ret=27 dt=0.005s
+enc_overlap_src_plus1024: rc=0 ret=27 dt=0.013s
+enc_unaligned_src1: rc=0 ret=27 dt=0.016s
+enc_unaligned_dst1: rc=0 ret=27 dt=0.022s
+enc_unaligned_both1: rc=0 ret=27 dt=0.026s
+enc_unaligned_src3dst7: rc=0 ret=27 dt=0.017s
+enc_selector_B_e00: rc=0 ret=4680 dt=0.013s
+enc_selector_B_e01: rc=0 ret=78 dt=0.011s
+enc_selector_B_e05: rc=0 ret=79 dt=0.036s
+enc_selector_B_e09: rc=0 ret=79 dt=0.017s
+enc_selector_R_e00: rc=0 ret=8198 dt=0.062s
+enc_selector_R_e01: rc=0 ret=8198 dt=0.01s
+enc_selector_R_e05: rc=0 ret=8198 dt=0.042s
+enc_selector_R_e09: rc=0 ret=8198 dt=0.019s
+enc_selector_A_e00: rc=0 ret=27 dt=0.008s
+enc_selector_A_e01: rc=0 ret=27 dt=0.014s
+enc_selector_A_e05: rc=0 ret=27 dt=0.033s
+enc_selector_A_e09: rc=0 ret=27 dt=0.02s
+dec_dst_null_big: rc=-11 SIG=11 ret=None dt=0.012s
+  out: 
+dec_dst_null_0: rc=0 ret=0 dt=0.016s
+dec_src_null_fs27_d65536: rc=-11 SIG=11 ret=None dt=0.167s
+  out: 
+dec_src_null_fs0_d65536: rc=0 ret=0 dt=0.216s
+dec_src_null_fs27_d0: rc=0 ret=0 dt=0.021s
+dec_src_null_fs0_d0: rc=0 ret=0 dt=0.058s
+dec_srcsize0_e00_null_d65536: rc=0 ret=0 dt=0.043s
+dec_srcsize0_e00_null_d0: rc=0 ret=0 dt=0.016s
+dec_srcsize0_e00_valid_d65536: rc=0 ret=0 dt=0.011s
+dec_srcsize0_e00_valid_d0: rc=0 ret=0 dt=0.007s
+dec_srcsize0_e01_null_d65536: rc=0 ret=0 dt=0.008s
+dec_srcsize0_e01_null_d0: rc=0 ret=0 dt=0.035s
+dec_srcsize0_e01_valid_d65536: rc=0 ret=0 dt=0.014s
+dec_srcsize0_e01_valid_d0: rc=0 ret=0 dt=0.008s
+dec_srcsize0_e05_null_d65536: rc=0 ret=0 dt=0.005s
+dec_srcsize0_e05_null_d0: rc=0 ret=0 dt=0.024s
+dec_srcsize0_e05_valid_d65536: rc=0 ret=0 dt=0.044s
+dec_srcsize0_e05_valid_d0: rc=0 ret=0 dt=0.01s
+dec_srcsize0_e09_null_d65536: rc=0 ret=0 dt=0.078s
+dec_srcsize0_e09_null_d0: rc=0 ret=0 dt=0.051s
+dec_srcsize0_e09_valid_d65536: rc=0 ret=0 dt=0.056s
+dec_srcsize0_e09_valid_d0: rc=0 ret=0 dt=0.011s
+dec_dstsize0_valid: rc=0 ret=0 dt=0.005s
+dec_dstsize0_null: rc=0 ret=0 dt=0.019s
+dec_scratch_null: rc=0 ret=4096 dt=0.026s
+dec_scratch_explicit: rc=0 ret=4096 dt=0.011s
+dec_ladder_A_0: rc=0 ret=0 dt=0.052s
+dec_ladder_A_1: rc=0 ret=1 dt=0.051s
+dec_ladder_A_2048: rc=0 ret=2048 dt=0.035s
+dec_ladder_A_4095: rc=0 ret=4095 dt=0.015s
+dec_ladder_A_4096: rc=0 ret=4096 dt=0.006s
+dec_ladder_A_4097: rc=0 ret=4096 dt=0.052s
+dec_ladder_A_8192: rc=0 ret=4096 dt=0.012s
+dec_ladder_A_65536: rc=0 ret=4096 dt=0.017s
+dec_overlap_same: rc=0 ret=0 dt=0.036s
+dec_overlap_dst_plus1: rc=0 ret=0 dt=0.013s
+dec_unaligned_src1: rc=0 ret=4096 dt=0.024s
+dec_unaligned_dst1: rc=0 ret=4096 dt=0.031s
+dec_unaligned_both1: rc=0 ret=4096 dt=0.011s
+dec_selector_e00: rc=0 ret=4096 dt=0.012s
+dec_selector_e01: rc=0 ret=4096 dt=0.024s
+dec_selector_e05: rc=0 ret=4096 dt=0.012s
+dec_selector_e09: rc=0 ret=4096 dt=0.028s
+dec_garbage_000: rc=0 ret=0 dt=0.011s
+dec_garbage_001: rc=0 ret=0 dt=0.031s
+dec_garbage_002: rc=0 ret=0 dt=0.01s
+dec_garbage_003: rc=0 ret=0 dt=0.007s
+dec_garbage_004: rc=0 ret=0 dt=0.023s
+dec_garbage_005: rc=0 ret=0 dt=0.012s
+dec_garbage_006: rc=0 ret=0 dt=0.015s
+dec_garbage_007: rc=0 ret=0 dt=0.01s
+dec_garbage_008: rc=0 ret=0 dt=0.016s
+dec_garbage_009: rc=0 ret=0 dt=0.008s
+dec_garbage_010: rc=0 ret=0 dt=0.008s
+dec_garbage_011: rc=0 ret=0 dt=0.03s
+dec_garbage_012: rc=0 ret=0 dt=0.02s
+dec_garbage_013: rc=0 ret=0 dt=0.01s
+dec_garbage_014: rc=0 ret=0 dt=0.013s
+dec_garbage_015: rc=0 ret=0 dt=0.011s
+dec_garbage_016: rc=0 ret=0 dt=0.014s
+dec_garbage_017: rc=0 ret=0 dt=0.021s
+dec_garbage_018: rc=0 ret=0 dt=0.011s
+dec_garbage_019: rc=0 ret=0 dt=0.022s
+dec_garbage_020: rc=0 ret=0 dt=0.01s
+dec_garbage_021: rc=0 ret=0 dt=0.005s
+dec_garbage_022: rc=0 ret=0 dt=0.016s
+dec_garbage_023: rc=0 ret=0 dt=0.019s
+dec_garbage_024: rc=0 ret=0 dt=0.012s
+dec_garbage_025: rc=0 ret=0 dt=0.035s
+dec_garbage_026: rc=0 ret=0 dt=0.027s
+dec_garbage_027: rc=0 ret=0 dt=0.133s
+dec_garbage_028: rc=0 ret=0 dt=0.063s
+dec_garbage_029: rc=0 ret=0 dt=0.007s
+dec_garbage_030: rc=0 ret=0 dt=0.101s
+dec_garbage_031: rc=0 ret=0 dt=0.064s
+dec_garbage_032: rc=0 ret=0 dt=0.039s
+dec_garbage_033: rc=0 ret=0 dt=0.047s
+dec_garbage_034: rc=0 ret=0 dt=0.024s
+dec_garbage_035: rc=0 ret=0 dt=0.015s
+dec_garbage_036: rc=0 ret=0 dt=0.011s
+dec_garbage_037: rc=0 ret=0 dt=0.023s
+dec_garbage_038: rc=0 ret=0 dt=0.016s
+dec_garbage_039: rc=0 ret=0 dt=0.014s
+dec_garbage_040: rc=0 ret=0 dt=0.015s
+dec_garbage_041: rc=0 ret=0 dt=0.02s
+dec_garbage_042: rc=0 ret=0 dt=0.007s
+dec_garbage_043: rc=0 ret=0 dt=0.006s
+dec_garbage_044: rc=0 ret=0 dt=0.016s
+dec_garbage_045: rc=0 ret=0 dt=0.006s
+dec_garbage_046: rc=0 ret=0 dt=0.046s
+dec_garbage_047: rc=0 ret=0 dt=0.043s
+dec_garbage_048: rc=0 ret=0 dt=0.006s
+dec_garbage_049: rc=0 ret=0 dt=0.014s
+dec_garbage_050: rc=0 ret=0 dt=0.008s
+dec_garbage_051: rc=0 ret=0 dt=0.009s
+dec_garbage_052: rc=0 ret=0 dt=0.026s
+dec_garbage_053: rc=0 ret=0 dt=0.032s
+dec_garbage_054: rc=0 ret=0 dt=0.025s
+dec_garbage_055: rc=0 ret=0 dt=0.071s
+dec_garbage_056: rc=0 ret=0 dt=0.028s
+dec_garbage_057: rc=0 ret=0 dt=0.071s
+dec_garbage_058: rc=0 ret=0 dt=0.103s
+dec_garbage_059: rc=0 ret=0 dt=0.315s
+dec_garbage_060: rc=0 ret=0 dt=0.055s
+dec_garbage_061: rc=0 ret=0 dt=0.109s
+dec_garbage_062: rc=0 ret=0 dt=0.01s
+dec_garbage_063: rc=0 ret=0 dt=0.108s
+dec_garbage_064: rc=0 ret=0 dt=0.041s
+dec_garbage_065: rc=0 ret=0 dt=0.142s
+dec_garbage_066: rc=0 ret=0 dt=0.225s
+dec_garbage_067: rc=0 ret=0 dt=0.638s
+dec_garbage_068: rc=0 ret=0 dt=0.185s
+dec_garbage_069: rc=0 ret=0 dt=0.049s
+dec_garbage_070: rc=0 ret=0 dt=0.417s
+dec_garbage_071: rc=0 ret=0 dt=0.129s
+dec_garbage_072: rc=0 ret=0 dt=0.135s
+dec_garbage_073: rc=0 ret=0 dt=0.114s
+dec_garbage_074: rc=0 ret=0 dt=0.065s
+dec_garbage_075: rc=0 ret=0 dt=0.08s
+dec_garbage_076: rc=0 ret=0 dt=0.065s
+dec_garbage_077: rc=0 ret=0 dt=0.038s
+dec_garbage_078: rc=0 ret=0 dt=0.007s
+dec_garbage_079: rc=0 ret=0 dt=0.055s
+dec_garbage_080: rc=0 ret=0 dt=0.007s
+dec_garbage_081: rc=0 ret=0 dt=0.056s
+dec_garbage_082: rc=0 ret=0 dt=0.083s
+dec_garbage_083: rc=0 ret=0 dt=0.028s
+dec_garbage_084: rc=0 ret=0 dt=0.027s
+dec_garbage_085: rc=0 ret=0 dt=0.098s
+dec_garbage_086: rc=0 ret=0 dt=0.166s
+dec_garbage_087: rc=0 ret=0 dt=0.068s
+dec_garbage_088: rc=0 ret=0 dt=0.043s
+dec_garbage_089: rc=0 ret=0 dt=0.077s
+dec_garbage_090: rc=0 ret=0 dt=0.015s
+dec_garbage_091: rc=0 ret=0 dt=0.011s
+dec_garbage_092: rc=0 ret=0 dt=0.008s
+dec_garbage_093: rc=0 ret=0 dt=0.03s
+dec_garbage_094: rc=0 ret=0 dt=0.025s
+dec_garbage_095: rc=0 ret=0 dt=0.027s
+dec_garbage_096: rc=0 ret=0 dt=0.083s
+dec_garbage_097: rc=0 ret=0 dt=0.034s
+dec_garbage_098: rc=0 ret=0 dt=0.007s
+dec_garbage_099: rc=0 ret=0 dt=0.05s
+WROTE /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/results.csv rows=214
+=== BYTE-COMPARE ===
+enc_scratch_A null-vs-explicit: IDENTICAL
+enc_scratch_B null-vs-explicit: IDENTICAL
+enc_scratch_R null-vs-explicit: IDENTICAL
+dec_scratch null-vs-explicit: IDENTICAL
+enc_unaligned_src1 vs baseline_A: IDENTICAL
+enc_unaligned_dst1 vs baseline_A: IDENTICAL
+enc_unaligned_both1 vs baseline_A: IDENTICAL
+enc_unaligned_src3dst7 vs baseline_A: IDENTICAL
+dec_unaligned_src1 vs dec_A_full: IDENTICAL
+dec_unaligned_dst1 vs dec_A_full: IDENTICAL
+dec_unaligned_both1 vs dec_A_full: IDENTICAL
+enc_ladder_A_exact vs baseline_A: IDENTICAL
+enc_ladder_A_exact+1 vs baseline_A: IDENTICAL
+dec_ladder_A_4095 prefix-of-full: True len=4095
+dec_ladder_A_4096 prefix-of-full: True len=4096
+dec_ladder_A_4097 prefix-of-full: True len=4096
+dec_ladder_A_8192 prefix-of-full: True len=4096
+enc_s0_e00_null size=1 hex=ff
+enc_s0_e00_valid size=1 hex=ff
+enc_s0_e01_null size=1 hex=ff
+enc_s0_e01_valid size=1 hex=ff
+enc_s0_e05_null size=1 hex=ff
+enc_s0_e05_valid size=1 hex=ff
+enc_s0_e09_null size=1 hex=ff
+enc_s0_e09_valid size=1 hex=ff

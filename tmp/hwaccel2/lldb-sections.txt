@@ -1,0 +1,6 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+breakpoint set --name main
+run 1
+image list libcompression
+image dump sections libcompression.dylib
+quit

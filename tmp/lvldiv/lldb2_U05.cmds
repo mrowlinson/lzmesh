@@ -1,0 +1,33 @@
+# lldb2 SH-T03-3 E05
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2
+settings set auto-confirm true
+br set -n compression_encode_buffer
+run enc e05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/cells2/SH-T03-3.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/u.E05.enc /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/u.E05.dec
+image lookup -n compression_encode_buffer
+register read x0 x1 x2 x3 x4 x5
+p/x $x5
+bt 3
+dis -n compression_encode_buffer
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+si
+p/x $pc
+image lookup -a $pc
+continue
+quit

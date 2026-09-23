@@ -1,0 +1,36 @@
+===== lv0 (d_alph16_100k)
+  [0] pos=0 tag=01 COMP ds=16385 bo=15 fo=8234 blen=8244 rem=51358
+    footer flags=0x000a modes=2/1/0/0 res=0 tc=1 lc=5 litc=16385 dc=0
+    budget r4dc=0 rdc=0 rlc=32 rlitc=16416 rtc=32 +2576 tot=19056 ok
+  [1] pos=8244 tag=01 COMP ds=32768 bo=15 fo=16427 blen=16437 rem=43114
+    footer flags=0x000a modes=2/1/0/0 res=0 tc=1 lc=5 litc=32768 dc=0
+    budget r4dc=0 rdc=0 rlc=32 rlitc=32768 rtc=32 +2576 tot=35408 ok
+  [2] pos=24681 tag=01 COMP ds=53247 bo=15 fo=26666 blen=26676 rem=26677
+    footer flags=0x000a modes=2/1/0/0 res=0 tc=1 lc=5 litc=53247 dc=0
+    budget r4dc=0 rdc=0 rlc=32 rlitc=53248 rtc=32 +2576 tot=55888 ok
+  blocks=3 sum=102400
+===== lv1 (d_alph16_100k)
+  [0] pos=0 tag=01 COMP ds=16321 bo=13 fo=8267 blen=8277 rem=51591
+    footer flags=0x0092 modes=2/2/2/0 res=0 tc=48 lc=116 litc=16207 dc=4
+    budget r4dc=32 rdc=32 rlc=128 rlitc=16224 rtc=64 +2576 tot=19056 ok
+  [1] pos=8277 tag=01 COMP ds=32737 bo=82 fo=16453 blen=16463 rem=43314
+    footer flags=0x0012 modes=2/2/0/0 res=0 tc=32 lc=68 litc=32649 dc=5
+    budget r4dc=32 rdc=32 rlc=96 rlitc=32672 rtc=32 +2576 tot=35440 ok
+  [2] pos=24740 tag=01 COMP ds=53342 bo=47 fo=26840 blen=26850 rem=26851
+    footer flags=0x0092 modes=2/2/2/0 res=0 tc=120 lc=215 litc=52950 dc=38
+    budget r4dc=160 rdc=64 rlc=224 rlitc=52960 rtc=128 +2576 tot=56112 ok
+  blocks=3 sum=102400
+===== lv9 (d_alph16_100k)
+  [0] pos=0 tag=01 COMP ds=9953 bo=9 fo=5775 blen=5785 rem=59721
+    footer flags=0x0492 modes=2/2/2/2 res=0 tc=2105 lc=411 litc=3406 dc=2093
+    budget r4dc=8384 rdc=2112 rlc=416 rlitc=3424 rtc=2112 +2576 tot=19024 ok
+  [1] pos=5785 tag=01 COMP ds=19369 bo=9 fo=11177 blen=11187 rem=53936
+    footer flags=0x0492 modes=2/2/2/2 res=0 tc=4618 lc=596 litc=4653 dc=4581
+    budget r4dc=18336 rdc=4608 rlc=608 rlitc=4672 rtc=4640 +2576 tot=35440 ok
+  [2] pos=16972 tag=01 COMP ds=37689 bo=9 fo=21880 blen=21890 rem=42749
+    footer flags=0x0492 modes=2/2/2/2 res=0 tc=8849 lc=1058 litc=8636 dc=8782
+    budget r4dc=35136 rdc=8800 rlc=1088 rlitc=8640 rtc=8864 +2576 tot=65104 ok
+  [3] pos=38862 tag=01 COMP ds=35389 bo=9 fo=20848 blen=20858 rem=20859
+    footer flags=0x0492 modes=2/2/2/2 res=0 tc=8199 lc=930 litc=7586 dc=8143
+    budget r4dc=32576 rdc=8160 rlc=960 rlitc=7616 rtc=8224 +2576 tot=60112 ok
+  blocks=4 sum=102400

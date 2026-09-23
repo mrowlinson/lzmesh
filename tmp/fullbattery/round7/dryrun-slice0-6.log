@@ -1,0 +1,13 @@
+[12:14:34] cache-audit: live spot re-encodes per seed per selector...
+[12:14:36] cache-audit: 112/112 live==cache
+[12:14:36] resume: 0 seeds already done
+[12:15:17] seed 00 done cells=776 findings=231 buckets={'ENC_DIFF': 214, 'DEC_ZERO_ASYM': 17} elapsed=40s
+[12:16:03] seed 01 done cells=776 findings=272 buckets={'ENC_DIFF': 457, 'DEC_ZERO_ASYM': 46} elapsed=87s
+[12:16:54] seed 02 done cells=776 findings=222 buckets={'ENC_DIFF': 661, 'DEC_ZERO_ASYM': 64} elapsed=137s
+[12:17:54] seed 03 done cells=776 findings=230 buckets={'ENC_DIFF': 876, 'DEC_ZERO_ASYM': 79} elapsed=198s
+[12:18:29] seed 04 done cells=776 findings=261 buckets={'ENC_DIFF': 1113, 'DEC_ZERO_ASYM': 103} elapsed=232s
+[12:19:02] seed 05 done cells=776 findings=256 buckets={'ENC_DIFF': 1341, 'DEC_ZERO_ASYM': 131} elapsed=265s
+[12:19:34] seed 06 done cells=776 findings=267 buckets={'ENC_DIFF': 1586, 'DEC_ZERO_ASYM': 153} elapsed=297s
+[12:19:37] adv done cells=180
+[12:19:37] SUMMARY {"cells": 5432, "expected_cells": 5432, "adv_cells": 180, "expected_adv": 180, "fail_rows": 1739, "buckets": {"ENC_DIFF": 1586, "DEC_ZERO_ASYM": 153}, "seconds": 300.8, "tier": "full-batterycorpus", "seeds": [0, 6, 7], "selectors": ["0xe00", "0xe01", "0xe05", "0xe09"], "skipped": 0, "verdict": "FAIL"}
+DRYRUN-RC=1

@@ -1,0 +1,2 @@
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/libcomp-270-host.dylib: truncated or malformed object (offset field of section 0 in LC_SEGMENT_64 command 0 extends past the end of the file)
+

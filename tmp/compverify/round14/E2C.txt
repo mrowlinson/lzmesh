@@ -1,0 +1,26 @@
+CELL F1-e01 n=29 pre=COMP/27 post=RAW/35 ora=RAW/35 flip=True pin=35 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F1-e05 n=29 pre=COMP/27 post=RAW/35 ora=RAW/35 flip=True pin=35 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F1-e09 n=29 pre=COMP/27 post=RAW/35 ora=RAW/35 flip=True pin=35 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F2-4x8-e01 n=32 pre=COMP/28 post=RAW/38 ora=RAW/38 flip=True pin=38 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F2-4x8-e05 n=32 pre=COMP/28 post=RAW/38 ora=RAW/38 flip=True pin=38 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F2-4x8-e09 n=32 pre=COMP/28 post=RAW/38 ora=RAW/38 flip=True pin=38 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F3-e01 n=24 pre=COMP/25 post=RAW/30 ora=RAW/30 flip=True pin=30 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F3-e05 n=24 pre=COMP/25 post=RAW/30 ora=RAW/30 flip=True pin=30 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F3-e09 n=24 pre=COMP/25 post=RAW/30 ora=RAW/30 flip=True pin=30 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F4-e01 n=33 pre=COMP/27 post=RAW/39 ora=RAW/39 flip=True pin=39 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F4-e05 n=33 pre=COMP/27 post=RAW/39 ora=RAW/39 flip=True pin=39 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F4-e09 n=33 pre=COMP/27 post=RAW/39 ora=RAW/39 flip=True pin=39 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F6-keep-e01 n=33 pre=COMP/27 post=COMP/27 ora=COMP/27 flip=False pin=27 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F6-keep-e05 n=33 pre=COMP/27 post=COMP/27 ora=COMP/27 flip=False pin=27 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F6-keep-e09 n=33 pre=COMP/27 post=COMP/27 ora=COMP/27 flip=False pin=27 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL F5-e2bmove-e01 n=39 pre=COMP/27 post=COMP/32 ora=COMP/32 flip=False pin=45 pinok=False self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=False nondet=False
+CELL F5-e2bmove-e05 n=39 pre=COMP/27 post=COMP/32 ora=COMP/32 flip=False pin=45 pinok=False self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=False nondet=False
+CELL F5-e2bmove-e09 n=39 pre=COMP/27 post=COMP/32 ora=COMP/32 flip=False pin=45 pinok=False self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=False nondet=False
+CELL W-6x6-e01 n=36 pre=COMP/32 post=RAW/42 ora=RAW/42 flip=True pin=42 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL W-6x6-e05 n=36 pre=COMP/32 post=RAW/42 ora=RAW/42 flip=True pin=42 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+CELL W-6x6-e09 n=36 pre=COMP/32 post=RAW/42 ora=RAW/42 flip=True pin=42 pinok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True iexp=True nondet=False
+WIT cells=21 pinok=18/21 flip=15 self=21/21 o_dec_p=21/21 p_dec_o=21/21 ident=21 identmatch=18/21 nondet=0
+SWEEP cells=2132 preCOMP=316 postCOMP=143 flips=173 flip2raw=173 flipident=173/173 fliplegs=173/173
+FLIPBAND nmin=24 nmax=32 rlastmax=9 inband=173/173 rlastlt10=173/173 oraRAW=173/173
+KEPT minrlast=10 badkept=0 keptident=143/143
+VETOEXACT preCOMP-rlastlt10-inband=173 flipped=173

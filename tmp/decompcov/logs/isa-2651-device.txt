@@ -1,0 +1,110 @@
+[isa2651] base=0x2a2d33780 size=379696 words=94924
+decoded=94686 fails=238
+SVE: 6
+  0x2a2d348d0 0x80808081 fmopa za1.s, p0/m, p4/m, z4.s, z0.s
+  0x2a2d371b0 0x04030201 subr z1.b, p0/m, z1.b, z16.b
+  0x2a2d371e8 0x04030201 subr z1.b, p0/m, z1.b, z16.b
+  0x2a2d3723c 0x04030201 subr z1.b, p0/m, z1.b, z16.b
+  0x2a2d3726c 0x04030201 subr z1.b, p0/m, z1.b, z16.b
+  0x2a2d372f0 0x04030201 subr z1.b, p0/m, z1.b, z16.b
+SME: 1
+  0x2a2d348d0 0x80808081 fmopa za1.s, p0/m, p4/m, z4.s, z0.s
+CRYPTO: 0
+MOPS: 0
+SYSREG: 0
+TRAP: 44
+  0x2a2d33dfc 0xd4388e20 brk #0xc471
+  0x2a2d33e58 0xd4388e20 brk #0xc471
+  0x2a2d33ecc 0xd4388e20 brk #0xc471
+  0x2a2d33edc 0xd4388e20 brk #0xc471
+  0x2a2d33ef8 0xd4388e20 brk #0xc471
+  0x2a2d33f40 0xd4388e20 brk #0xc471
+  0x2a2d33f5c 0xd4388e20 brk #0xc471
+  0x2a2d33f74 0xd4388e20 brk #0xc471
+  0x2a2d37374 0xd4388e20 brk #0xc471
+  0x2a2d373c0 0xd4388e20 brk #0xc471
+  0x2a2d373e8 0xd4388e20 brk #0xc471
+  0x2a2d37440 0xd4388e20 brk #0xc471
+  0x2a2d37454 0xd4388e20 brk #0xc471
+  0x2a2d37474 0xd4388e20 brk #0xc471
+  0x2a2d3748c 0xd4388e20 brk #0xc471
+  ... +29 more
+EVENT: 0
+BARRIER: 0
+CACHE: 0
+NEON_ldst: 32
+  0x2a2d3adc8 ld4 {v0.16b, v1.16b, v2.16b, v3.16b}, [x10]
+  0x2a2d458a8 ld1 {v0.4s, v1.4s}, [x7], #32
+  0x2a2d458b8 ld1 {v2.4s}, [x2]
+  0x2a2d458e4 ld1 {v2.4s, v3.4s}, [x2]
+  0x2a2d45948 ld1 {v2.4s, v3.4s}, [x2]
+  0x2a2d45990 ld1 {v2.4s}, [x2]
+  0x2a2d5049c st2 {v0.2d, v1.2d}, [x8]
+  0x2a2d565f4 st2 {v1.16b, v2.16b}, [x11], #32
+  0x2a2d5667c st2 {v1.16b, v2.16b}, [x11], #32
+  0x2a2d62464 st2 {v1.16b, v2.16b}, [x10]
+  0x2a2d62f54 ld2 {v0.16b, v1.16b}, [x10]
+  0x2a2d63854 st2 {v0.4h, v1.4h}, [x11]
+  0x2a2d6385c st2 {v2.4h, v3.4h}, [x11]
+  0x2a2d63864 st2 {v4.4h, v5.4h}, [x11]
+  0x2a2d6386c st2 {v6.4h, v7.4h}, [x11]
+  ... +17 more
+TBL: 72
+  0x2a2d34ab8 tbl v0.16b, {v2.16b}, v0.16b
+  0x2a2d34abc tbl v1.16b, {v2.16b}, v1.16b
+  0x2a2d3700c tbl v0.16b, {v0.16b}, v1.16b
+  0x2a2d37054 tbl v0.16b, {v1.16b}, v2.16b
+  0x2a2d37058 tbl v1.16b, {v1.16b}, v3.16b
+  0x2a2d45a98 tbl v0.8b, {v0.16b}, v1.8b
+  0x2a2d45bc8 tbl v1.8b, {v1.16b}, v2.8b
+  0x2a2d566d0 tbl v2.8b, {v28.16b}, v0.8b
+  0x2a2d566d8 tbl v0.8b, {v26.16b}, v0.8b
+  0x2a2d566e8 tbl v1.8b, {v2.16b}, v1.8b
+  0x2a2d56770 tbl v0.16b, {v0.16b, v1.16b}, v23.16b
+  0x2a2d56794 tbl v2.16b, {v1.16b}, v2.16b
+  0x2a2d567a4 tbl v0.16b, {v0.16b}, v1.16b
+  0x2a2d5686c tbl v20.16b, {v20.16b}, v16.16b
+  0x2a2d568ac tbl v16.16b, {v21.16b}, v18.16b
+  ... +57 more
+PAC: 725
+  0x2a2d3382c pacibsp 
+  0x2a2d338dc retab 
+  0x2a2d338e0 pacibsp 
+  0x2a2d33970 retab 
+  0x2a2d33998 pacibsp 
+  0x2a2d33c3c retab 
+  0x2a2d33c64 pacibsp 
+  0x2a2d33d74 autibsp 
+  0x2a2d33e9c pacibsp 
+  0x2a2d33eb8 autibsp 
+  0x2a2d33f7c pacibsp 
+  0x2a2d34140 retab 
+  0x2a2d34144 pacibsp 
+  0x2a2d344e8 retab 
+  0x2a2d344f0 pacibsp 
+  ... +710 more
+HINT: 0
+BLR: 0
+BL-external: 710
+  tgt=0x2a2d903e0 n=227
+  tgt=0x2a9ae6a50 n=136
+  tgt=0x2a9ae6af0 n=101
+  tgt=0x2a9ae6a40 n=59
+  tgt=0x2a2d90320 n=30
+  tgt=0x2a2d90400 n=21
+  tgt=0x2a2d902d0 n=20
+  tgt=0x2a2d903f0 n=18
+  tgt=0x2a2d903d0 n=15
+  tgt=0x2a9ae6ba0 n=10
+  tgt=0x2a9ae6ad0 n=7
+  tgt=0x2a2d90520 n=5
+  tgt=0x2a2d90530 n=5
+  tgt=0x2a9ae6ce0 n=5
+  tgt=0x2a9ae6bb0 n=3
+  tgt=0x2a2d904d0 n=3
+  tgt=0x2a9ae6bc0 n=2
+  tgt=0x2a2d904a0 n=2
+  tgt=0x2a9ae6ca0 n=2
+  tgt=0x2a9ae6c50 n=2
+FAILS: 238
+0x2a2d348cc 0x2a2d35c08 0x2a2d35c10 0x2a2d35c18 0x2a2d35c20 0x2a2d35c28 0x2a2d35c30 0x2a2d35c38 0x2a2d35c40 0x2a2d35c48 0x2a2d35c50 0x2a2d35c58 0x2a2d35c60 0x2a2d35c70 0x2a2d35c78 0x2a2d35c80 0x2a2d35c88 0x2a2d35c90 0x2a2d35c98 0x2a2d35ca0 0x2a2d35ca8 0x2a2d35cb0 0x2a2d35cb8 0x2a2d35cc0 0x2a2d35cc8 0x2a2d35cd0 0x2a2d35cd8 0x2a2d35ce0 0x2a2d35ce8 0x2a2d35cf0

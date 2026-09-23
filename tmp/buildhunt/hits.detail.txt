@@ -1,0 +1,228 @@
+=== per-hit: ls-ld | stat | file | size | shasum | inode ===
+
+--- [1] /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib
+-rwxr-xr-x  1 root  wheel  961088 May  6 18:45 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib
+SYMLINK=no
+inode=758801 size=961088 links=1 mode=-rwxr-xr-x
+target: inode=758801 size=961088
+/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib: Mach-O 64-bit dynamically linked shared library arm64
+5b66dd288f0b1e03206ae5cb5c2b76401c0cf38c6dbaff8b1893df8f25f7d54e  /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib
+
+--- [2] /Library/Developer/CommandLineTools/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2499 Aug  8 16:33 /Library/Developer/CommandLineTools/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713205751 size=2499 links=1 mode=-rw-r--r--
+target: inode=713205751 size=2499
+/Library/Developer/CommandLineTools/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd: ASCII text
+ab81ee502a75719f238d4e11a70d5b76987ec7931ef15477afe7d4ce2e4a5662  /Library/Developer/CommandLineTools/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd
+
+--- [3] /Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2375 Apr 18 20:09 /Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713266465 size=2375 links=1 mode=-rw-r--r--
+target: inode=713266465 size=2375
+/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/usr/lib/libcompression.tbd: ASCII text
+3f140e6185d7414bf87042a07906a2cee1cc0348c0de5fa5da3718715b0296ca  /Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/usr/lib/libcompression.tbd
+
+--- [4] /Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2499 Aug  8 16:33 /Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713205751 size=2499 links=1 mode=-rw-r--r--
+target: inode=713205751 size=2499
+/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+ab81ee502a75719f238d4e11a70d5b76987ec7931ef15477afe7d4ce2e4a5662  /Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd
+
+--- [5] /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2499 Aug  8 16:33 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713205751 size=2499 links=1 mode=-rw-r--r--
+target: inode=713205751 size=2499
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd: ASCII text
+ab81ee502a75719f238d4e11a70d5b76987ec7931ef15477afe7d4ce2e4a5662  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd
+
+--- [6] /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2375 Apr 18 20:09 /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713266465 size=2375 links=1 mode=-rw-r--r--
+target: inode=713266465 size=2375
+/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/usr/lib/libcompression.tbd: ASCII text
+3f140e6185d7414bf87042a07906a2cee1cc0348c0de5fa5da3718715b0296ca  /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/usr/lib/libcompression.tbd
+
+--- [7] /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2109 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714030224 size=2109 links=1 mode=-rw-r--r--
+target: inode=714030224 size=2109
+/Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+bf736c66a83235e9d22575479d5796650a70d090f524dd3fdc42eeba69b5c5f3  /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk/usr/lib/libcompression.tbd
+
+--- [8] /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2109 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714030224 size=2109 links=1 mode=-rw-r--r--
+target: inode=714030224 size=2109
+/Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/libcompression.tbd: ASCII text
+bf736c66a83235e9d22575479d5796650a70d090f524dd3fdc42eeba69b5c5f3  /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/libcompression.tbd
+
+--- [9] /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2135 Aug  8 17:07 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713928800 size=2135 links=1 mode=-rw-r--r--
+target: inode=713928800 size=2135
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+6b9ee2fbdfb61f5da1de6c6db566debc966a4f43104900dc454d561d836eff2b  /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/libcompression.tbd
+
+--- [10] /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2135 Aug  8 17:07 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713928800 size=2135 links=1 mode=-rw-r--r--
+target: inode=713928800 size=2135
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/libcompression.tbd: ASCII text
+6b9ee2fbdfb61f5da1de6c6db566debc966a4f43104900dc454d561d836eff2b  /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/libcompression.tbd
+
+--- [11] /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2271 Aug  8 16:26 /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713936528 size=2271 links=1 mode=-rw-r--r--
+target: inode=713936528 size=2271
+/Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+855ffae69d3b7ae89d785a8c1ddd3573ad4397892eb76a57821de6f27865f390  /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk/usr/lib/libcompression.tbd
+
+--- [12] /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2271 Aug  8 16:26 /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713936528 size=2271 links=1 mode=-rw-r--r--
+target: inode=713936528 size=2271
+/Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/libcompression.tbd: ASCII text
+855ffae69d3b7ae89d785a8c1ddd3573ad4397892eb76a57821de6f27865f390  /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/libcompression.tbd
+
+--- [13] /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2109 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714096655 size=2109 links=1 mode=-rw-r--r--
+target: inode=714096655 size=2109
+/Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS.sdk/usr/lib/libcompression.tbd: ASCII text
+31c97e8c4da889fb84e063013d93184c9d78b6c48b4ffdf8db60a6e50b1f355f  /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS.sdk/usr/lib/libcompression.tbd
+
+--- [14] /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2109 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714096655 size=2109 links=1 mode=-rw-r--r--
+target: inode=714096655 size=2109
+/Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+31c97e8c4da889fb84e063013d93184c9d78b6c48b4ffdf8db60a6e50b1f355f  /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS27.0.sdk/usr/lib/libcompression.tbd
+
+--- [15] /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2149 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714104548 size=2149 links=1 mode=-rw-r--r--
+target: inode=714104548 size=2149
+/Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+25440388ef05677028a0a93b309fc09ebf31db38427b97972fd9652cd0adcc61  /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator27.0.sdk/usr/lib/libcompression.tbd
+
+--- [16] /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2149 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714104548 size=2149 links=1 mode=-rw-r--r--
+target: inode=714104548 size=2149
+/Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk/usr/lib/libcompression.tbd: ASCII text
+25440388ef05677028a0a93b309fc09ebf31db38427b97972fd9652cd0adcc61  /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk/usr/lib/libcompression.tbd
+
+--- [17] /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2499 Aug  8 16:33 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713953081 size=2499 links=1 mode=-rw-r--r--
+target: inode=713953081 size=2499
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd: ASCII text
+ab81ee502a75719f238d4e11a70d5b76987ec7931ef15477afe7d4ce2e4a5662  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd
+
+--- [18] /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2499 Aug  8 16:33 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713953081 size=2499 links=1 mode=-rw-r--r--
+target: inode=713953081 size=2499
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+ab81ee502a75719f238d4e11a70d5b76987ec7931ef15477afe7d4ce2e4a5662  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd
+
+--- [19] /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2499 Aug  8 16:33 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=713953081 size=2499 links=1 mode=-rw-r--r--
+target: inode=713953081 size=2499
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd: ASCII text
+ab81ee502a75719f238d4e11a70d5b76987ec7931ef15477afe7d4ce2e4a5662  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd
+
+--- [20] /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2209 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714089437 size=2209 links=1 mode=-rw-r--r--
+target: inode=714089437 size=2209
+/Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk/usr/lib/libcompression.tbd: ASCII text
+6dc5a8f36586e780e5ffa723b93ce2e8e0b70f4f240f783ba07a2dc339800a71  /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk/usr/lib/libcompression.tbd
+
+--- [21] /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2209 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714089437 size=2209 links=1 mode=-rw-r--r--
+target: inode=714089437 size=2209
+/Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+6dc5a8f36586e780e5ffa723b93ce2e8e0b70f4f240f783ba07a2dc339800a71  /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk/usr/lib/libcompression.tbd
+
+--- [22] /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2149 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714036986 size=2149 links=1 mode=-rw-r--r--
+target: inode=714036986 size=2149
+/Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/libcompression.tbd: ASCII text
+7e37544ed1cd0fda724030ffddc83ca406b11fddfc0f1e1fcfa3dfbd166afe3c  /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/libcompression.tbd
+
+--- [23] /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2149 Mar  5  2026 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714036986 size=2149 links=1 mode=-rw-r--r--
+target: inode=714036986 size=2149
+/Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+7e37544ed1cd0fda724030ffddc83ca406b11fddfc0f1e1fcfa3dfbd166afe3c  /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk/usr/lib/libcompression.tbd
+
+--- [24] /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2145 Mar  6  2026 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714119973 size=2145 links=1 mode=-rw-r--r--
+target: inode=714119973 size=2145
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/libcompression.tbd: ASCII text
+58a901d4b51d50011719a3c07688fb688b25e15fd73aaf76ca40c00f2dfad736  /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/libcompression.tbd
+
+--- [25] /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/usr/lib/libcompression.tbd
+-rw-r--r--  1 root  wheel  2145 Mar  6  2026 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/usr/lib/libcompression.tbd
+SYMLINK=no
+inode=714119973 size=2145 links=1 mode=-rw-r--r--
+target: inode=714119973 size=2145
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/usr/lib/libcompression.tbd: ASCII text
+58a901d4b51d50011719a3c07688fb688b25e15fd73aaf76ca40c00f2dfad736  /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/usr/lib/libcompression.tbd
+=== dedup by sha256 ===
+=== dedup by inode ===
+758801 961088 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib
+713205751 2499 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd
+713205751 2499 /Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd
+713205751 2499 /Library/Developer/CommandLineTools/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd
+713266465 2375 /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/usr/lib/libcompression.tbd
+713266465 2375 /Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/usr/lib/libcompression.tbd
+713928800 2135 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/libcompression.tbd
+713928800 2135 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/libcompression.tbd
+713936528 2271 /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/libcompression.tbd
+713936528 2271 /Applications/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk/usr/lib/libcompression.tbd
+713953081 2499 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libcompression.tbd
+713953081 2499 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/libcompression.tbd
+713953081 2499 /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.sdk/usr/lib/libcompression.tbd
+714030224 2109 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/libcompression.tbd
+714030224 2109 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk/usr/lib/libcompression.tbd
+714036986 2149 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/libcompression.tbd
+714036986 2149 /Applications/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk/usr/lib/libcompression.tbd
+714089437 2209 /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk/usr/lib/libcompression.tbd
+714089437 2209 /Applications/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk/usr/lib/libcompression.tbd
+714096655 2109 /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS.sdk/usr/lib/libcompression.tbd
+714096655 2109 /Applications/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS27.0.sdk/usr/lib/libcompression.tbd
+714104548 2149 /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk/usr/lib/libcompression.tbd
+714104548 2149 /Applications/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator27.0.sdk/usr/lib/libcompression.tbd
+714119973 2145 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/libcompression.tbd
+714119973 2145 /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/usr/lib/libcompression.tbd

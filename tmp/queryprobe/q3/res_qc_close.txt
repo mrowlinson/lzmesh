@@ -1,0 +1,4 @@
+u32=0xff000000: ok ret=16777216 pred=ref-topbyte
+u32=0xfe000000: ok ret=16777216 pred=ok-topbyte
+u32=0x01ffffff: ok ret=16777216 pred=ok-topbyte
+TOTAL oracle decodes: 3

@@ -1,0 +1,58 @@
+G2a-N8000-P1000-L12-d12-28-40-52-s1-h1 enc=7862 min_ns=39000 verdict=S tb=15 ml=12 tc=8 match=1 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12} ds=[12, 28, 40, 52]
+CHECKPOINT row G2a-gap0-ds[12, 28, 40, 52]
+G2a-N8000-P1000-L12-d13-28-40-52-s1-h1 enc=7862 min_ns=38000 verdict=S tb=106 ml=12 tc=8 match=1 {'v': 'S', 'd': 13, 'ml': 12, 'tb': 106, 'ti': 2, 'new': 1, 'eff': 12} ds=[13, 28, 40, 52]
+CHECKPOINT row G2a-gap1-ds[13, 28, 40, 52]
+G2a-N8000-P1000-L12-d14-28-40-52-s1-h1 enc=7860 min_ns=39000 verdict=S tb=135 ml=12 tc=8 match=1 {'v': 'S', 'd': 14, 'ml': 12, 'tb': 135, 'ti': 2, 'new': 0, 'eff': 12} ds=[14, 28, 40, 52]
+CHECKPOINT row G2a-gap2-ds[14, 28, 40, 52]
+G2a-N8000-P1000-L12-d16-28-40-52-s1-h1 enc=7860 min_ns=39000 verdict=S tb=234 ml=12 tc=7 match=1 {'v': 'S', 'd': 16, 'ml': 12, 'tb': 234, 'ti': 1, 'new': 1, 'eff': 12} ds=[16, 28, 40, 52]
+CHECKPOINT row G2a-gap4-ds[16, 28, 40, 52]
+G2a-N8000-P1000-L12-d20-28-40-52-s1-h1 enc=7865 min_ns=41000 verdict=S tb=234 ml=12 tc=8 match=1 {'v': 'S', 'd': 28, 'ml': 12, 'tb': 234, 'ti': 2, 'new': 1, 'eff': 12} ds=[20, 28, 40, 52]
+CHECKPOINT row G2a-gap8-ds[20, 28, 40, 52]
+G2a-N8000-P1000-L12-d28-40-52-64-s1-h1 enc=7860 min_ns=39000 verdict=S tb=234 ml=12 tc=7 match=1 {'v': 'S', 'd': 28, 'ml': 12, 'tb': 234, 'ti': 1, 'new': 1, 'eff': 12} ds=[28, 40, 52, 64]
+CHECKPOINT row G2a-gap16-ds[28, 40, 52, 64]
+G2a-N8000-P1000-L12-d28-40-44-52-s1-h1 enc=7875 min_ns=40000 verdict=S tb=234 ml=12 tc=9 match=1 {'v': 'S', 'd': 28, 'ml': 12, 'tb': 234, 'ti': 3, 'new': 1, 'eff': 12} ds=[28, 40, 44, 52]
+CHECKPOINT row G2a-gap32-ds[28, 40, 44, 52]
+G2a-N8000-P1000-L12-d28-40-52-100-s1-h1 enc=7862 min_ns=41000 verdict=S tb=234 ml=12 tc=8 match=1 {'v': 'S', 'd': 28, 'ml': 12, 'tb': 234, 'ti': 2, 'new': 1, 'eff': 12} ds=[28, 40, 52, 100]
+CHECKPOINT row G2a-gap88-ds[28, 40, 52, 100]
+G2b-N8000-P1000-L12-d12-28-s1-h1 enc=7882 min_ns=40000 verdict=S tb=42 ml=12 tc=7 match=1 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 42, 'ti': 1, 'new': 1, 'eff': 12} ds=[12, 28]
+CHECKPOINT row G2b-N2
+G2b-N8000-P1000-L12-d12-28-40-s1-h1 enc=7874 min_ns=38000 verdict=S tb=15 ml=12 tc=8 match=1 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12} ds=[12, 28, 40]
+CHECKPOINT row G2b-N3
+G2b-N8000-P1000-L12-d12-28-40-52-s1-h1 enc=7862 min_ns=37000 verdict=S tb=15 ml=12 tc=8 match=1 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12} ds=[12, 28, 40, 52]
+CHECKPOINT row G2b-N4
+G2b-N8000-P1000-L12-d12-28-40-52-64-s1-h1 enc=7851 min_ns=37000 verdict=S tb=15 ml=12 tc=8 match=1 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12} ds=[12, 28, 40, 52, 64]
+CHECKPOINT row G2b-N5
+G2b-N8000-P1000-L12-d12-28-40-52-64-76-s1-h1 enc=7839 min_ns=38000 verdict=S tb=15 ml=12 tc=8 match=1 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12} ds=[12, 28, 40, 52, 64, 76]
+CHECKPOINT row G2b-N6
+G2cap0-N300-P200-L12-d12-28-44-60-76-92-108-s1-h0 enc=264 min_ns=20000 verdict=S tb=42 ml=12 tc=8 match=1 {'v': 'S', 'd': 28, 'ml': 12, 'tb': 42, 'ti': 6, 'new': 1, 'eff': 12} ds=[12, 28, 44, 60, 76, 92, 108]
+CHECKPOINT row G2cap0-N7-ds[12, 28, 44, 60, 76, 92, 108]
+G2cap0-N300-P200-L12-d12-28-44-60-76-92-108-124-s1-h0 enc=255 min_ns=20000 verdict=S tb=42 ml=12 tc=9 match=1 {'v': 'S', 'd': 28, 'ml': 12, 'tb': 42, 'ti': 7, 'new': 1, 'eff': 12} ds=[12, 28, 44, 60, 76, 92, 108, 124]
+CHECKPOINT row G2cap0-N8-ds[12, 28, 44, 60, 76, 92, 108, 124]
+G2cap0-N300-P200-L12-d12-28-44-60-76-92-108-124-140-s1-h0 enc=248 min_ns=20000 verdict=HUFFMAN tc=10 msg=HUFFMAN ds=[12, 28, 44, 60, 76, 92, 108, 124, 140]
+CHECKPOINT row G2cap0-N9-ds[12, 28, 44, 60, 76, 92, 108, 124, 140]
+G2cap0-N300-P200-L12-d12-28-44-60-76-92-108-124-140-156-s1-h0 enc=237 min_ns=26000 verdict=HUFFMAN tc=11 msg=HUFFMAN ds=[12, 28, 44, 60, 76, 92, 108, 124, 140, 156]
+CHECKPOINT row G2cap0-N10-ds[12, 28, 44, 60, 76, 92, 108, 124, 140, 156]
+G2cap0-N300-P200-L12-d12-28-44-60-76-92-108-124-140-156-172-s1-h0 enc=226 min_ns=21000 verdict=HUFFMAN tc=12 msg=HUFFMAN ds=[12, 28, 44, 60, 76, 92, 108, 124, 140, 156, 172]
+CHECKPOINT row G2cap0-N11-ds[12, 28, 44, 60, 76, 92, 108, 124, 140, 156, 172]
+G2cap0-N300-P200-L12-d12-28-44-60-76-92-108-124-140-156-172-188-s1-h0 enc=216 min_ns=21000 verdict=HUFFMAN tc=13 msg=HUFFMAN ds=[12, 28, 44, 60, 76, 92, 108, 124, 140, 156, 172, 188]
+CHECKPOINT row G2cap0-N12-ds[12, 28, 44, 60, 76, 92, 108, 124, 140, 156, 172, 188]
+G2cap0-N300-P200-L12-d12-20-28-44-60-76-92-108-124-140-156-172-188-s1-h0 enc=213 min_ns=21000 verdict=HUFFMAN tc=13 msg=HUFFMAN ds=[12, 20, 28, 44, 60, 76, 92, 108, 124, 140, 156, 172, 188]
+CHECKPOINT row G2cap0-N13-ds[12, 20, 28, 44, 60, 76, 92, 108, 124, 140, 156, 172, 188]
+G2cap0-N300-P200-L12-d12-20-28-36-44-60-76-92-108-124-140-156-172-188-s1-h0 enc=208 min_ns=21000 verdict=HUFFMAN tc=12 msg=HUFFMAN ds=[12, 20, 28, 36, 44, 60, 76, 92, 108, 124, 140, 156, 172, 188]
+CHECKPOINT row G2cap0-N14-ds[12, 20, 28, 36, 44, 60, 76, 92, 108, 124, 140, 156, 172, 188]
+G2cap0-N300-P200-L12-d12-20-28-36-44-60-68-76-92-108-124-140-156-172-188-s1-h0 enc=204 min_ns=21000 verdict=S tb=42 ml=12 tc=12 match=1 {'v': 'S', 'd': 76, 'ml': 12, 'tb': 42, 'ti': 10, 'new': 1, 'eff': 12} ds=[12, 20, 28, 36, 44, 60, 68, 76, 92, 108, 124, 140, 156, 172, 188]
+CHECKPOINT row G2cap0-N15-ds[12, 20, 28, 36, 44, 60, 68, 76, 92, 108, 124, 140, 156, 172, 188]
+G2cap0-N300-P200-L12-d12-20-28-36-44-60-68-76-84-92-108-124-140-156-172-188-s1-h0 enc=196 min_ns=20000 verdict=S tb=42 ml=12 tc=10 match=1 {'v': 'S', 'd': 92, 'ml': 12, 'tb': 42, 'ti': 8, 'new': 1, 'eff': 12} ds=[12, 20, 28, 36, 44, 60, 68, 76, 84, 92, 108, 124, 140, 156, 172, 188]
+CHECKPOINT row G2cap0-N16-ds[12, 20, 28, 36, 44, 60, 68, 76, 84, 92, 108, 124, 140, 156, 172, 188]
+G2cap0b-N8000-P1000-L12-d12-28-44-60-76-92-108-s1-h0 enc=7972 min_ns=35000 verdict=S tb=42 ml=12 tc=8 match=1 {'v': 'S', 'd': 28, 'ml': 12, 'tb': 42, 'ti': 6, 'new': 1, 'eff': 12} ds=[12, 28, 44, 60, 76, 92, 108]
+CHECKPOINT row G2cap0b-N7
+G2cap0b-N8000-P1000-L12-d12-28-44-60-76-92-108-124-s1-h0 enc=7966 min_ns=36000 verdict=HUFFMAN tc=9 msg=HUFFMAN ds=[12, 28, 44, 60, 76, 92, 108, 124]
+CHECKPOINT row G2cap0b-N8
+G2cap0b-N8000-P1000-L12-d12-28-44-60-76-92-108-124-140-s1-h0 enc=7955 min_ns=36000 verdict=HUFFMAN tc=10 msg=HUFFMAN ds=[12, 28, 44, 60, 76, 92, 108, 124, 140]
+CHECKPOINT row G2cap0b-N9
+G2cap0b-N8000-P1000-L12-d12-28-44-60-76-92-108-124-140-156-s1-h0 enc=7944 min_ns=37000 verdict=HUFFMAN tc=11 msg=HUFFMAN ds=[12, 28, 44, 60, 76, 92, 108, 124, 140, 156]
+CHECKPOINT row G2cap0b-N10
+G2cap0b-N8000-P1000-L12-d12-28-44-60-76-92-108-124-140-156-172-s1-h0 enc=7933 min_ns=37000 verdict=HUFFMAN tc=12 msg=HUFFMAN ds=[12, 28, 44, 60, 76, 92, 108, 124, 140, 156, 172]
+CHECKPOINT row G2cap0b-N11
+G2cap0b-N8000-P1000-L12-d12-28-44-60-76-92-108-124-140-156-172-188-s1-h0 enc=7923 min_ns=37000 verdict=HUFFMAN tc=13 msg=HUFFMAN ds=[12, 28, 44, 60, 76, 92, 108, 124, 140, 156, 172, 188]
+CHECKPOINT row G2cap0b-N12

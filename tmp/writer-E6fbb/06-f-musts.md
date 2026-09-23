@@ -1,0 +1,13 @@
+CR-1218 gap10 port-harness MUSTs + OF-08 row + unresolved carried. [INFERRED from CR-1213..CR-1217]
+- port MUST hb formula floor(log2(size+1))+5 + clamp 18 L1/L5 / 21 L9 + L0-exempt no-matcher + level-scope (bytes depend on total size per S5.7.d caution).
+- port MUST reproduce W2Xb discriminator byte-exact: L9 DIV @16383 7762v7776B / @32767 15346v15344 / @65535 29851v29892; L5 AGREE all three fb sha 57725d02; fb-by-hb hb19 2c3e6fb0 hb21 8b096309.
+- port MUST reproduce W2b clamp vectors: AGREE @131071/262143/524287 + ctrls R8 s3, fb sha 8b096309a639bc7e, nblk 4/7/11.
+- port MUST keep sub-16K steps unobservable: FLAT ladders @2047/4095/8191 M60/R8MIX all levels (votes <=2/6); single-block PX nblk=(1,1) all W1 cells.
+- port MUST onset 465 T s3: 464 AGREE 340/340, 465 DIV 341/339 firstdiv byte 7; P64 97B constant AGREE 1K-4M both levels.
+- port MUST delta curve +3/-6/-8/-14/+62 @16K/64K/256K/1M/4M + nblk equality every N; MUST NOT emit any 16384-scale size step 128B-4M.
+- port MUST encsz table E00 323468 E01 1372044 E05 1388428 E09 8728460 + decsz 65536 + NULL-identical-to-explicit byte-identical.
+- harness MUST assert killers: W2Xb 6/6 + W2b 6/6 + 18-ladder nulls + onset pair + delta/nblk + encsz + MOK 103/103; MUST flag any absolute-number porting outside host27 leg as variant-confusion.
+- unresolved carried U1 micro-cause sub-16K null (token-level diff needs GAP-07 B2; same-len DIV bounds ladder-blind flips to no-len-effect); U2 +16384 CR-322/323 absent host27 (XBLD3 row GAP-03 or owner-lane spec-query; encsz coincidence flagged not claimed); U3 second-build breadth (all claims host27-only); U4 T@16383-L9 2/6 content-dependent (rerun w/ GAP-07 tokdump); U5 onset monotonicity assumed (464/465/466 checked; flicker above not excluded).
+- files tmp/gap10/ per GAP10.md: GAP10.md GAP10-pred.md GAP10-pred-X.md GAP10-pred-X2.md GAP10-pred-X3.md g10_codec.c g10_run.py g10_run.log g10_cells.jsonl w3_lldb.L5/L9.log w3_scratch.* cell_*.* (162MB).
+- S5.7.d wording: formula + clamp 18/21 + L0-exempt + unobservable-below-16K note + level-scope. Evidence lines: W2Xb 6/6, W2b 6/6, W1X/W1W nulls 18 ladders, onset 465, delta curve, encsz table.
+- Part A verdict: CONFIRM S5.7.d enforceable limbs as port MUSTs; behavior-pinned wording-residual CLOSED host27 leg; OPEN U1-U5 per GAP10 unresolved.

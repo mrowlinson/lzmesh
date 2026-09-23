@@ -1,0 +1,15 @@
+{
+  "name": "R9R2-za-mut",
+  "file": "R9R2-za-mut-s06-n33-run-0xe00-m39.bin",
+  "shard": "03",
+  "input": "s06-n33-run",
+  "selector": "0xe00",
+  "mut": "byte1",
+  "mut_idx": 39,
+  "raw_len": 33,
+  "stream_len": 23,
+  "sha16": "8337d04257057c31",
+  "head": "01210000000c000c0041c01e49000100010021000000ff",
+  "bucket": "DEC_ZERO_ASYM",
+  "verify": "oracle=ok port=refused"
+}

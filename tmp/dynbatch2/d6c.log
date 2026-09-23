@@ -1,0 +1,57 @@
+(lldb) command source -s 0 'd6c.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/d6c.lldb'.
+(lldb) target create ./mesh_batch
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/mesh_batch' (arm64).
+(lldb) settings set target.run-args text
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1236 -G true -C "p/x $w23" -C "p/x $w17"
+Breakpoint 1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1236, address = 0x00000001917572d4
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 1308 -G true -C "p/x *(uint64_t *)($x14 + $w17)"
+Breakpoint 2: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1308, address = 0x000000019175731c
+(lldb) run
+input=text n=60102 enc=145
+blk1 comp ds=60102 bo=29 fo=134 region=105 flags=0x0002 tok=5 len=10 lit=110 dist=5
+end@144
+BEFORE-DECODE
+(lldb)  p/x $w23
+(unsigned int) 0x00000001
+(lldb)  p/x $w17
+(unsigned int) 0x00000000
+(lldb)  p/x *(uint64_t *)($x14 + $w17)
+(uint64_t) 0x0000000000000003
+(lldb)  p/x $w23
+(unsigned int) 0x00000001
+(lldb)  p/x $w17
+(unsigned int) 0x00000028
+(lldb)  p/x *(uint64_t *)($x14 + $w17)
+(uint64_t) 0x0000000007000000
+(lldb)  p/x $w23
+(unsigned int) 0x00007505
+(lldb)  p/x $w17
+(unsigned int) 0x00000000
+(lldb)  p/x *(uint64_t *)($x14 + $w17)
+(uint64_t) 0x6369757120656874
+(lldb)  p/x $w23
+(unsigned int) 0x00005307
+(lldb)  p/x $w17
+(unsigned int) 0x00000028
+(lldb)  p/x *(uint64_t *)($x14 + $w17)
+(uint64_t) 0x204853454d5a4c20
+AFTER-DECODE dec=60102 match=1
+Process 20583 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/mesh_batch' (arm64)
+Process 20583 exited with status = 0 (0x00000000)
+(lldb) br list
+Current breakpoints:
+1: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 4 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $w23
+      p/x $w17
+
+  1.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1236, address = 0x00000001963132d4, resolved, hit count = 4 
+
+2: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 4 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x *(uint64_t *)($x14 + $w17)
+
+  2.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 1308, address = 0x000000019631331c, resolved, hit count = 4 
+
+(lldb) quit

@@ -1,0 +1,18 @@
+e01=1821 O35=30 P35=1 both=1 O35-only=29 P35-only=0
+O35-only n: [58, 59, 60, 61, 64, 100, 128, 128, 129, 255, 255, 256, 511, 511, 512, 1025, 4095, 4095, 4095, 4095]
+O35-only inputs: ['s00-n4096-alphabet', 's01-n4095-alphabet', 's02-n1025-alphabet', 's02-n59-alphabet', 's04-n255-alphabet', 's06-n4096-alphabet', 's07-n60-alphabet', 's12-n128-alphabet', 's13-n4095-alphabet', 's17-n4097-alphabet', 's19-n511-alphabet', 's20-n100-alphabet', 's21-n256-alphabet', 's22-n58-alphabet', 's24-n4096-alphabet', 's30-n4096-alphabet', 's31-n4095-alphabet', 's40-n9999-alphabet', 's46-n255-alphabet', 's47-n129-alphabet']
+P35-only inputs: []
+both inputs: ['s63-n1024-alphabet']
+O35-only p-tags: [((('RAW', None, None),), 29)]
+OVER=125
+OVER by sel: Counter({'0xe01': 71, '0xe05': 27, '0xe09': 27})
+OVER n range: 25..33
+OVER p-shape(tok,len,lit,dist,modes): [((2, 1, 3, 0, 64), 99), ((2, 2, 3, 0, 0), 26)]
+OVER p bo/fo: [((15, 15), 99), ((16, 16), 26)]
+OVER inputs sample: ['s00-n29-sparse', 's00-n29-sparse', 's00-n29-sparse', 's01-n28-sparse', 's02-n32-sparse', 's03-n26-sparse', 's03-n32-sparse', 's04-n25-sparse', 's04-n30-sparse', 's05-n29-sparse', 's05-n30-sparse', 's08-n27-sparse', 's08-n27-sparse', 's08-n27-sparse', 's09-n25-sparse']
+bothCOMP1=1136
+bothCOMP1 p-dist0=1131 n: 26..16384 sels: Counter({'0xe01': 821, '0xe05': 125, '0xe09': 125, '0xe00': 60})
+p-dist0 p-shape: [((2, 2, 3, 0), 528), ((2, 1, 3, 0), 467), ((3, 3, 5, 0), 14), ((5, 4, 9, 0), 14), ((1, 5, 16384, 0), 13), ((5, 5, 9, 0), 13), ((4, 4, 7, 0), 9), ((3, 2, 5, 0), 9), ((1, 1, 127, 0), 7), ((1, 5, 4095, 0), 7)]
+p-dist0 o-dist>0: 708
+MISS=708 n: 26..257
+MISS n>257: 0 []

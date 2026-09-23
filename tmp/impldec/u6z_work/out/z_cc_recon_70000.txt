@@ -1,0 +1,14 @@
+== cc-replicas (expect ACCEPT byte-exact) ==
+  FLIP/e01/u=4: ACCEPT ret=31 exact=True
+  FLIP/e05/u=4: ACCEPT ret=31 exact=True
+  FLIP/e09/u=4: ACCEPT ret=31 exact=True
+  L2R5/e01/u=2: ACCEPT ret=44 exact=True
+  L2R5/e05/u=2: ACCEPT ret=44 exact=True
+  L2R5/e09/u=2: ACCEPT ret=44 exact=True
+CC-REPLICA-VERDICT: 6/6 byte-exact
+== cc-twins (1B vs OL must AGREE + byte-identical outputs) ==
+  u=2: ACCEPT-pair 31B exact1B=False exactOL=False
+  u=3: ACCEPT-pair 31B exact1B=False exactOL=False
+  u=4: ACCEPT-pair 31B exact1B=True exactOL=True
+CC-TWIN-VERDICT: 29/29 agree (3 accept-pairs + 26 both-refuse)
+CC-CHECK-DONE

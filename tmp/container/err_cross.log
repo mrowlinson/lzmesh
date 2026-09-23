@@ -1,0 +1,15 @@
+--- c05_text100k.bin lzmesh_len=79 ---
+zlib-dec(lzmesh_c05_text100k.bin)=74
+lzfse-dec(lzmesh_c05_text100k.bin)=0
+lz4-dec(lzmesh_c05_text100k.bin)=0
+lzma-dec(lzmesh_c05_text100k.bin)=0
+--- c04_run64k.bin lzmesh_len=27 ---
+zlib-dec(lzmesh_c04_run64k.bin)=0
+lzfse-dec(lzmesh_c04_run64k.bin)=0
+lz4-dec(lzmesh_c04_run64k.bin)=0
+lzma-dec(lzmesh_c04_run64k.bin)=0
+--- c06_rand100k.bin lzmesh_len=100006 ---
+zlib-dec(lzmesh_c06_rand100k.bin)=200000
+lzfse-dec(lzmesh_c06_rand100k.bin)=0
+lz4-dec(lzmesh_c06_rand100k.bin)=0
+lzma-dec(lzmesh_c06_rand100k.bin)=0

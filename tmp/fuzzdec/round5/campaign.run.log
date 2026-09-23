@@ -1,0 +1,49 @@
+=== START shard00 11:17:28 ===
+shard00: 70/280 rows find=1 {'DEC_ZERO_ASYM': 1} (17.0s)
+shard00: 140/280 rows find=18 {'DEC_ZERO_ASYM': 18} (27.3s)
+shard00: 210/280 rows find=23 {'DEC_ZERO_ASYM': 22, 'REVERSE_ASYM': 1} (37.9s)
+shard00: 280/280 rows find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} (47.8s)
+shard00 DONE rows=280 mutants=13440 find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3468, 'both_refused': 10196} sec=47.8 FAIL
+=== START shard01 11:18:16 ===
+shard01: 70/280 rows find=2 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 1} (16.7s)
+shard01: 140/280 rows find=20 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 19} (28.1s)
+shard01: 210/280 rows find=31 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 30} (38.1s)
+shard01: 280/280 rows find=56 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 55} (47.9s)
+shard01 DONE rows=280 mutants=13440 find=56 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 55} agree={'both_ok_equal': 3465, 'both_refused': 10199} sec=47.9 FAIL
+=== START shard02 11:19:04 ===
+shard02: 70/280 rows find=2 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 1} (16.0s)
+shard02: 140/280 rows find=25 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 24} (26.8s)
+shard02: 210/280 rows find=33 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 32} (37.9s)
+shard02: 280/280 rows find=48 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 47} (48.3s)
+shard02 DONE rows=280 mutants=13440 find=48 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 47} agree={'both_ok_equal': 3530, 'both_refused': 10142} sec=48.4 FAIL
+=== START shard03 11:19:53 ===
+shard03: 70/280 rows find=4 {'DEC_ZERO_ASYM': 4} (18.7s)
+shard03: 140/280 rows find=28 {'DEC_ZERO_ASYM': 28} (29.2s)
+shard03: 210/280 rows find=34 {'DEC_ZERO_ASYM': 33, 'REVERSE_ASYM': 1} (40.4s)
+shard03: 280/280 rows find=64 {'DEC_ZERO_ASYM': 62, 'REVERSE_ASYM': 2} (50.7s)
+shard03 DONE rows=280 mutants=13440 find=64 {'DEC_ZERO_ASYM': 62, 'REVERSE_ASYM': 2} agree={'both_ok_equal': 3423, 'both_refused': 10233} sec=50.7 FAIL
+=== START shard04 11:20:44 ===
+shard04: 70/280 rows find=0 {} (18.7s)
+shard04: 140/280 rows find=18 {'DEC_ZERO_ASYM': 18} (31.1s)
+shard04: 210/280 rows find=31 {'DEC_ZERO_ASYM': 30, 'REVERSE_ASYM': 1} (41.3s)
+shard04: 280/280 rows find=62 {'DEC_ZERO_ASYM': 61, 'REVERSE_ASYM': 1} (50.4s)
+shard04 DONE rows=280 mutants=13440 find=62 {'DEC_ZERO_ASYM': 61, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3467, 'both_refused': 10191} sec=50.4 FAIL
+=== START shard05 11:21:34 ===
+shard05: 70/280 rows find=1 {'DEC_ZERO_ASYM': 1} (14.5s)
+shard05: 140/280 rows find=17 {'DEC_ZERO_ASYM': 17} (24.2s)
+shard05: 210/280 rows find=17 {'DEC_ZERO_ASYM': 17} (34.5s)
+shard05: 280/280 rows find=36 {'DEC_ZERO_ASYM': 35, 'REVERSE_ASYM': 1} (43.9s)
+shard05 DONE rows=280 mutants=13440 find=36 {'DEC_ZERO_ASYM': 35, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3462, 'both_refused': 10222} sec=43.9 FAIL
+=== START shard06 11:22:18 ===
+shard06: 70/280 rows find=1 {'DEC_ZERO_ASYM': 1} (15.1s)
+shard06: 140/280 rows find=18 {'DEC_ZERO_ASYM': 18} (25.6s)
+shard06: 210/280 rows find=23 {'DEC_ZERO_ASYM': 23} (36.3s)
+shard06: 280/280 rows find=47 {'DEC_ZERO_ASYM': 47} (48.0s)
+shard06 DONE rows=280 mutants=13440 find=47 {'DEC_ZERO_ASYM': 47} agree={'both_ok_equal': 3558, 'both_refused': 10115} sec=48.1 FAIL
+=== START shard07 11:23:07 ===
+shard07: 70/280 rows find=0 {} (19.2s)
+shard07: 140/280 rows find=11 {'DEC_ZERO_ASYM': 11} (30.9s)
+shard07: 210/280 rows find=26 {'DEC_ZERO_ASYM': 25, 'REVERSE_ASYM': 1} (43.1s)
+shard07: 280/280 rows find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} (54.1s)
+shard07 DONE rows=280 mutants=13440 find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3412, 'both_refused': 10252} sec=54.1 FAIL
+=== CAMPAIGN DONE 11:24:01 ===

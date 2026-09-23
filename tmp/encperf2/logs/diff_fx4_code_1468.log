@@ -1,0 +1,13 @@
+verify E05=True E09=True total_ok=True nblocks=1v1 out=732v733
+blk0: ds=1468v1468 bl=731v732 counts(173, 49, 405, 160)v(173, 49, 405, 160) symsha('4f738dac', '775c1761', '2b7cbe78', 'de45ef6e')v('08975d7d', '775c1761', '198909f7', '26e757f0') -> diff
+  rows 173v173, differing rows: 2
+  E05: t171: tok=e2 lr=4 ND d=1166(sym=3d/7b) ml=4(c2)
+  E09: t171: tok=e2 lr=5 ND d=8(sym=07/0b) ml=4(c2)
+     E05 t169: tok=24 lr=0 ND d=553(sym=30/6b) ml=6(c4)
+     E09 t169: tok=24 lr=0 ND d=553(sym=30/6b) ml=6(c4)
+     E05 t170: tok=21 lr=0 ND d=51(sym=12/2b) ml=3(c1)
+     E09 t170: tok=21 lr=0 ND d=51(sym=12/2b) ml=3(c1)
+   > E05 t171: tok=e2 lr=4 ND d=1166(sym=3d/7b) ml=4(c2)
+   > E09 t171: tok=e2 lr=5 ND d=8(sym=07/0b) ml=4(c2)
+     E05 t172: tok=c0 lr=5 rep0 d=1166 ml=2(c0)
+     E09 t172: tok=c0 lr=4 rep0 d=8 ml=2(c0)

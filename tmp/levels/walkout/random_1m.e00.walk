@@ -1,0 +1,3 @@
+block#0 STORED pos=0 rs=1048576 blen=1048581 out_off=0 payload_match=1
+TERM ok at 1048581 enc_n=1048582
+SUMMARY in_n=1048576 enc_n=1048582 nblocks=1 nstored=1 ncomp=0 sum_dec=1048576 sum_ok=1 walk_ok=1 final_pos=1048582

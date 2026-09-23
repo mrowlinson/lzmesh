@@ -1,0 +1,1113 @@
+PROG name=libcompression.dylib lang=AARCH64:LE:64:AppleSilicon compiler=default imagebase=25d29f000 min=25d29f000 max=26b54800f
+FUNC-TOTAL 537
+MSH-NAMED-COUNT 10
+MSH-FUNC name=_msh_decode_scratch_size entry=25d29ffa4 bodybytes=8 bodymin=25d29ffa4 bodymax=25d29ffab insns=2 thunk=false external=false
+MSH-FUNC name=_msh_decode_buffer entry=25d29ffac bodybytes=3612 bodymin=25d29ffac bodymax=25d2a0dc7 insns=903 thunk=false external=false
+MSH-FUNC name=_MshDecoderFetchStream entry=25d2a0dc8 bodybytes=224 bodymin=25d2a0dc8 bodymax=25d2a0ea7 insns=56 thunk=false external=false
+MSH-FUNC name=_msh_encode_scratch_size entry=25d2a0ea8 bodybytes=52 bodymin=25d2a0ea8 bodymax=25d2a0edb insns=13 thunk=false external=false
+MSH-FUNC name=_msh_encode_buffer entry=25d2a0edc bodybytes=7908 bodymin=25d2a0edc bodymax=25d2a2dbf insns=1977 thunk=false external=false
+MSH-FUNC name=_MshEncoderFlush entry=25d2a2dc0 bodybytes=2344 bodymin=25d2a2dc0 bodymax=25d2a36e7 insns=586 thunk=false external=false
+MSH-FUNC name=_MshEncoderAppendStream entry=25d2a36e8 bodybytes=184 bodymin=25d2a36e8 bodymax=25d2a379f insns=46 thunk=false external=false
+MSH-FUNC name=MshCopyFirst16 entry=25d30033c bodybytes=1 bodymin=25d30033c bodymax=25d30033c insns=0 thunk=false external=false
+MSH-FUNC name=MshCopyFirst16 entry=25d30034c bodybytes=1 bodymin=25d30034c bodymax=25d30034c insns=0 thunk=false external=false
+MSH-FUNC name=MshCopyFirst16 entry=25d30035c bodybytes=1 bodymin=25d30035c bodymax=25d30035c insns=0 thunk=false external=false
+MSH-TOTALS bodybytes=14335 insns=3583 span=25d29ffa4..25d30035c
+--- IN-SPAN NON-MSH FUNCS ---
+EXTRA name=_HuffmanBufferEncodeIO entry=25d2a37a0 bodybytes=872 bodymin=25d2a37a0 bodymax=25d2a3b07 insns=218 thunk=false
+EXTRA name=_CountsCreateWithBuffer entry=25d2a3b08 bodybytes=384 bodymin=25d2a3b08 bodymax=25d2a3c87 insns=96 thunk=false
+EXTRA name=_HuffmanCreateTreeWithCounts entry=25d2a3c88 bodybytes=1556 bodymin=25d2a3c88 bodymax=25d2a429b insns=389 thunk=false
+EXTRA name=_HuffmanBufferEncodeWithLenghts entry=25d2a429c bodybytes=2776 bodymin=25d2a429c bodymax=25d2a4d73 insns=694 thunk=false
+EXTRA name=_HuffmanBufferDecodeIO entry=25d2a4d74 bodybytes=516 bodymin=25d2a4d74 bodymax=25d2a4f77 insns=129 thunk=false
+EXTRA name=_HuffmanBufferDecodeWithLengths entry=25d2a4f78 bodybytes=2144 bodymin=25d2a4f78 bodymax=25d2a57d7 insns=536 thunk=false
+EXTRA name=_lzvnDecode entry=25d2a57d8 bodybytes=680 bodymin=25d2a57d8 bodymax=25d2a5c0f insns=170 thunk=false
+EXTRA name=_lzvn_decode_buffer entry=25d2a5c40 bodybytes=748 bodymin=25d2a5c40 bodymax=25d2a5f4f insns=187 thunk=false
+EXTRA name=_lz4_encode_buffer entry=25d2a6180 bodybytes=448 bodymin=25d2a6180 bodymax=25d2a633f insns=112 thunk=false
+EXTRA name=_BrotliEncoderSetParameter entry=25d2a6340 bodybytes=172 bodymin=25d2a6340 bodymax=25d2a63eb insns=43 thunk=false
+EXTRA name=_BrotliEncoderCreateInstance entry=25d2a63ec bodybytes=288 bodymin=25d2a63ec bodymax=25d2a650b insns=72 thunk=false
+EXTRA name=_BrotliEncoderDestroyInstance entry=25d2a650c bodybytes=204 bodymin=25d2a650c bodymax=25d2a65d7 insns=51 thunk=false
+EXTRA name=_BrotliEncoderCompress entry=25d2a65d8 bodybytes=6192 bodymin=25d2a65d8 bodymax=25d2a7e07 insns=1548 thunk=false
+EXTRA name=_BrotliEncoderCompressStream entry=25d2a7e08 bodybytes=3528 bodymin=25d2a7e08 bodymax=25d2a8bcf insns=882 thunk=false
+EXTRA name=_BrotliEncoderIsFinished entry=25d2a8bd0 bodybytes=36 bodymin=25d2a8bd0 bodymax=25d2a8bf3 insns=9 thunk=false
+EXTRA name=_InjectFlushOrPushOutput entry=25d2a8bf4 bodybytes=308 bodymin=25d2a8bf4 bodymax=25d2a8d27 insns=77 thunk=false
+EXTRA name=_EncodeData entry=25d2a8d28 bodybytes=6660 bodymin=25d2a8d28 bodymax=25d2aa72b insns=1665 thunk=false
+EXTRA name=_ChooseDistanceParams entry=25d2aa72c bodybytes=88 bodymin=25d2aa72c bodymax=25d2aa783 insns=22 thunk=false
+EXTRA name=_ShouldCompress entry=25d2aa784 bodybytes=488 bodymin=25d2aa784 bodymax=25d2aa96b insns=122 thunk=false
+EXTRA name=_InitializeH5 entry=25d2aa96c bodybytes=64 bodymin=25d2aa96c bodymax=25d2aa9ab insns=16 thunk=false
+EXTRA name=_InitializeH6 entry=25d2aa9ac bodybytes=88 bodymin=25d2aa9ac bodymax=25d2aaa03 insns=22 thunk=false
+EXTRA name=_PrepareH4 entry=25d2aaa04 bodybytes=96 bodymin=25d2aaa04 bodymax=25d2aaa63 insns=24 thunk=false
+EXTRA name=_PrepareH5 entry=25d2aaa64 bodybytes=80 bodymin=25d2aaa64 bodymax=25d2aaab3 insns=20 thunk=false
+EXTRA name=_PrepareH6 entry=25d2aaab4 bodybytes=96 bodymin=25d2aaab4 bodymax=25d2aab13 insns=24 thunk=false
+EXTRA name=_PrepareH41 entry=25d2aab14 bodybytes=152 bodymin=25d2aab14 bodymax=25d2aabab insns=38 thunk=false
+EXTRA name=_PrepareH42 entry=25d2aabac bodybytes=156 bodymin=25d2aabac bodymax=25d2aac47 insns=39 thunk=false
+EXTRA name=_PrepareH54 entry=25d2aac48 bodybytes=100 bodymin=25d2aac48 bodymax=25d2aacab insns=25 thunk=false
+EXTRA name=_PrepareH35 entry=25d2aacac bodybytes=268 bodymin=25d2aacac bodymax=25d2aadb7 insns=67 thunk=false
+EXTRA name=_PrepareH55 entry=25d2aadb8 bodybytes=180 bodymin=25d2aadb8 bodymax=25d2aae6b insns=45 thunk=false
+EXTRA name=_PrepareH65 entry=25d2aae6c bodybytes=288 bodymin=25d2aae6c bodymax=25d2aaf8b insns=72 thunk=false
+EXTRA name=_GetBrotliStorage entry=25d2aaf8c bodybytes=124 bodymin=25d2aaf8c bodymax=25d2ab007 insns=31 thunk=false
+EXTRA name=_GetHashTable entry=25d2ab008 bodybytes=244 bodymin=25d2ab008 bodymax=25d2ab0fb insns=61 thunk=false
+EXTRA name=_UpdateLastProcessedPos entry=25d2ab0fc bodybytes=72 bodymin=25d2ab0fc bodymax=25d2ab143 insns=18 thunk=false
+EXTRA name=_ExtendLastCommand entry=25d2ab144 bodybytes=568 bodymin=25d2ab144 bodymax=25d2ab37b insns=142 thunk=false
+EXTRA name=_WriteMetaBlockInternal entry=25d2ab37c bodybytes=1084 bodymin=25d2ab37c bodymax=25d2ab7b7 insns=271 thunk=false
+EXTRA name=_DecideOverLiteralContextModeling entry=25d2ab7b8 bodybytes=1920 bodymin=25d2ab7b8 bodymax=25d2abf37 insns=480 thunk=false
+EXTRA name=_lzx_huffman_tree_compute_lookup_from_code_len entry=25d2abf38 bodybytes=452 bodymin=25d2abf38 bodymax=25d2ac0fb insns=113 thunk=false
+EXTRA name=_lzx_huffman_tree_read_code entry=25d2ac0fc bodybytes=268 bodymin=25d2ac0fc bodymax=25d2ac207 insns=67 thunk=false
+EXTRA name=_lzx_huffman_tree_update_tree_using_pre_tree_encoding entry=25d2ac208 bodybytes=744 bodymin=25d2ac208 bodymax=25d2ac4ef insns=186 thunk=false
+EXTRA name=_lzx_huffman_create_pre_tree entry=25d2ac4f0 bodybytes=248 bodymin=25d2ac4f0 bodymax=25d2ac5e7 insns=62 thunk=false
+EXTRA name=_BrotliCompressFragmentFast entry=25d2ac5e8 bodybytes=408 bodymin=25d2ac5e8 bodymax=25d2ac77f insns=102 thunk=false
+EXTRA name=_BrotliCompressFragmentFastImpl9 entry=25d2ac780 bodybytes=4768 bodymin=25d2ac780 bodymax=25d2ada1f insns=1192 thunk=false
+EXTRA name=_BrotliCompressFragmentFastImpl11 entry=25d2ada20 bodybytes=4768 bodymin=25d2ada20 bodymax=25d2aecbf insns=1192 thunk=false
+EXTRA name=_BrotliCompressFragmentFastImpl13 entry=25d2aecc0 bodybytes=4768 bodymin=25d2aecc0 bodymax=25d2aff5f insns=1192 thunk=false
+EXTRA name=_BrotliCompressFragmentFastImpl15 entry=25d2aff60 bodybytes=4768 bodymin=25d2aff60 bodymax=25d2b11ff insns=1192 thunk=false
+EXTRA name=_EmitUncompressedMetaBlock entry=25d2b1200 bodybytes=152 bodymin=25d2b1200 bodymax=25d2b1297 insns=38 thunk=false
+EXTRA name=_BrotliStoreMetaBlockHeader entry=25d2b1298 bodybytes=168 bodymin=25d2b1298 bodymax=25d2b133f insns=42 thunk=false
+EXTRA name=_BuildAndStoreLiteralPrefixCode entry=25d2b1340 bodybytes=520 bodymin=25d2b1340 bodymax=25d2b1547 insns=130 thunk=false
+EXTRA name=_ShouldMergeBlock entry=25d2b1548 bodybytes=340 bodymin=25d2b1548 bodymax=25d2b169b insns=85 thunk=false
+EXTRA name=_UpdateBits entry=25d2b169c bodybytes=96 bodymin=25d2b169c bodymax=25d2b16fb insns=24 thunk=false
+EXTRA name=_BuildAndStoreCommandPrefixCode entry=25d2b16fc bodybytes=428 bodymin=25d2b16fc bodymax=25d2b18a7 insns=107 thunk=false
+EXTRA name=_lzma_encode_scratch_size entry=25d2b18a8 bodybytes=8 bodymin=25d2b18a8 bodymax=25d2b18af insns=2 thunk=false
+EXTRA name=_BrotliInitMemoryManager entry=25d2b18b0 bodybytes=56 bodymin=25d2b18b0 bodymax=25d2b18e7 insns=14 thunk=false
+EXTRA name=_BrotliAllocateTyped entry=25d2b18e8 bodybytes=104 bodymin=25d2b18e8 bodymax=25d2b194f insns=26 thunk=false
+EXTRA name=_CollectGarbagePointers entry=25d2b1950 bodybytes=192 bodymin=25d2b1950 bodymax=25d2b1a0f insns=48 thunk=false
+EXTRA name=_BrotliFree entry=25d2b1a10 bodybytes=84 bodymin=25d2b1a10 bodymax=25d2b1a63 insns=21 thunk=false
+EXTRA name=_BrotliWipeOutMemoryManager entry=25d2b1a64 bodybytes=88 bodymin=25d2b1a64 bodymax=25d2b1abb insns=22 thunk=false
+EXTRA name=_SortPointers entry=25d2b1abc bodybytes=136 bodymin=25d2b1abc bodymax=25d2b1b43 insns=34 thunk=false
+EXTRA name=_Annihilate entry=25d2b1b44 bodybytes=200 bodymin=25d2b1b44 bodymax=25d2b1c0b insns=50 thunk=false
+EXTRA name=_lz4_encode_2gb entry=25d2b1c10 bodybytes=984 bodymin=25d2b1c10 bodymax=25d2b1fe7 insns=246 thunk=false
+EXTRA name=_BrotliGetDictionary entry=25d2b1ff0 bodybytes=12 bodymin=25d2b1ff0 bodymax=25d2b1ffb insns=3 thunk=false
+EXTRA name=_BrotliBuildHistogramsWithContext entry=25d2b1ffc bodybytes=624 bodymin=25d2b1ffc bodymax=25d2b226b insns=156 thunk=false
+EXTRA name=_rav_decode_scratch_size entry=25d2b226c bodybytes=8 bodymin=25d2b226c bodymax=25d2b2273 insns=2 thunk=false
+EXTRA name=_rav_encode_scratch_size entry=25d2b2274 bodybytes=12 bodymin=25d2b2274 bodymax=25d2b227f insns=3 thunk=false
+EXTRA name=_zlib_stream_identify_algorithm entry=25d2b2280 bodybytes=8 bodymin=25d2b2280 bodymax=25d2b2287 insns=2 thunk=false
+EXTRA name=_RavSelectParser entry=25d2b2288 bodybytes=56 bodymin=25d2b2288 bodymax=25d2b22bf insns=14 thunk=false
+EXTRA name=_RavGetOptimal entry=25d2b22c0 bodybytes=4884 bodymin=25d2b22c0 bodymax=25d2b35d3 insns=1221 thunk=false
+EXTRA name=_RavInitOptimal entry=25d2b35d4 bodybytes=20 bodymin=25d2b35d4 bodymax=25d2b35e7 insns=5 thunk=false
+EXTRA name=RavCreateParsing entry=25d2b35e8 bodybytes=280 bodymin=25d2b35e8 bodymax=25d2b36ff insns=70 thunk=false
+EXTRA name=_RavEncodeBlock entry=25d2b3700 bodybytes=4432 bodymin=25d2b3700 bodymax=25d2b484f insns=1108 thunk=false
+EXTRA name=_rav_encode_buffer entry=25d2b4850 bodybytes=2800 bodymin=25d2b4850 bodymax=25d2b533f insns=700 thunk=false
+EXTRA name=_RavMatchFinderSearch entry=25d2b5340 bodybytes=304 bodymin=25d2b5340 bodymax=25d2b546f insns=76 thunk=false
+EXTRA name=_RavMatchFinderDestroy entry=25d2b5470 bodybytes=16 bodymin=25d2b5470 bodymax=25d2b547f insns=4 thunk=false
+EXTRA name=_RavMatchFinderCreateTree entry=25d2b5480 bodybytes=216 bodymin=25d2b5480 bodymax=25d2b5557 insns=54 thunk=false
+EXTRA name=_RavMatchFinderSearchTree entry=25d2b5558 bodybytes=1164 bodymin=25d2b5558 bodymax=25d2b59e3 insns=291 thunk=false
+EXTRA name=RavMatchFinderSkipTree entry=25d2b59e4 bodybytes=616 bodymin=25d2b59e4 bodymax=25d2b5c4b insns=154 thunk=false
+EXTRA name=_RavRefreshRecentLengthCache entry=25d2b5c4c bodybytes=280 bodymin=25d2b5c4c bodymax=25d2b5d63 insns=70 thunk=false
+EXTRA name=_RavRefreshMatchLengthCache entry=25d2b5d64 bodybytes=300 bodymin=25d2b5d64 bodymax=25d2b5e8f insns=75 thunk=false
+EXTRA name=_RavRefreshCostCache entry=25d2b5e90 bodybytes=108 bodymin=25d2b5e90 bodymax=25d2b5efb insns=27 thunk=false
+EXTRA name=_rav_decode_buffer entry=25d2b5efc bodybytes=1420 bodymin=25d2b5efc bodymax=25d2b6487 insns=355 thunk=false
+EXTRA name=_lzvnStreamDecodeStateSize entry=25d2b6488 bodybytes=12 bodymin=25d2b6488 bodymax=25d2b6493 insns=3 thunk=false
+EXTRA name=_lzvnStreamDecodeInit entry=25d2b6494 bodybytes=160 bodymin=25d2b6494 bodymax=25d2b6533 insns=40 thunk=false
+EXTRA name=_lzvnStreamDecode entry=25d2b6534 bodybytes=576 bodymin=25d2b6534 bodymax=25d2b6773 insns=144 thunk=false
+EXTRA name=_touchpadCodecDecodeImage entry=25d2b6774 bodybytes=1368 bodymin=25d2b6774 bodymax=25d2b6ccb insns=342 thunk=false
+EXTRA name=_zlib_encode_scratch_size entry=25d2b6ccc bodybytes=12 bodymin=25d2b6ccc bodymax=25d2b6cd7 insns=3 thunk=false
+EXTRA name=_zlib_encode_buffer entry=25d2b6cd8 bodybytes=316 bodymin=25d2b6cd8 bodymax=25d2b6e13 insns=79 thunk=false
+EXTRA name=_BrotliInitBlockSplit entry=25d2b6e14 bodybytes=16 bodymin=25d2b6e14 bodymax=25d2b6e23 insns=4 thunk=false
+EXTRA name=_BrotliDestroyBlockSplit entry=25d2b6e24 bodybytes=60 bodymin=25d2b6e24 bodymax=25d2b6e5f insns=15 thunk=false
+EXTRA name=_BrotliSplitBlock entry=25d2b6e60 bodybytes=15044 bodymin=25d2b6e60 bodymax=25d2ba923 insns=3761 thunk=false
+EXTRA name=_lzvnStreamEncodeStateSize entry=25d2ba924 bodybytes=28 bodymin=25d2ba924 bodymax=25d2ba93f insns=7 thunk=false
+EXTRA name=_lzvnStreamEncodeInit entry=25d2ba940 bodybytes=188 bodymin=25d2ba940 bodymax=25d2ba9fb insns=47 thunk=false
+EXTRA name=_lzvnStreamEncode entry=25d2ba9fc bodybytes=1676 bodymin=25d2ba9fc bodymax=25d2bb087 insns=419 thunk=false
+EXTRA name=_lz24_decode_buffer entry=25d2bb088 bodybytes=692 bodymin=25d2bb088 bodymax=25d2bb33b insns=173 thunk=false
+EXTRA name=_BrotliDefaultAllocFunc entry=25d2bb33c bodybytes=8 bodymin=25d2bb33c bodymax=25d2bb343 insns=2 thunk=false
+EXTRA name=_BrotliDefaultFreeFunc entry=25d2bb344 bodybytes=8 bodymin=25d2bb344 bodymax=25d2bb34b insns=2 thunk=false
+EXTRA name=_BrotliInitBitReader entry=25d2bb34c bodybytes=16 bodymin=25d2bb34c bodymax=25d2bb35b insns=4 thunk=false
+EXTRA name=_BrotliWarmupBitReader entry=25d2bb35c bodybytes=80 bodymin=25d2bb35c bodymax=25d2bb3ab insns=20 thunk=false
+EXTRA name=_BrotliDecoderSetParameter entry=25d2bb3ac bodybytes=88 bodymin=25d2bb3ac bodymax=25d2bb403 insns=22 thunk=false
+EXTRA name=_BrotliDecoderCreateInstance entry=25d2bb404 bodybytes=204 bodymin=25d2bb404 bodymax=25d2bb4cf insns=51 thunk=false
+EXTRA name=_BrotliDecoderDestroyInstance entry=25d2bb4d0 bodybytes=76 bodymin=25d2bb4d0 bodymax=25d2bb51b insns=19 thunk=false
+EXTRA name=_BrotliDecoderDecompress entry=25d2bb51c bodybytes=264 bodymin=25d2bb51c bodymax=25d2bb623 insns=66 thunk=false
+EXTRA name=_BrotliDecoderDecompressStream entry=25d2bb624 bodybytes=3984 bodymin=25d2bb624 bodymax=25d2bc5b3 insns=996 thunk=false
+EXTRA name=_SaveErrorCode entry=25d2bc5b4 bodybytes=24 bodymin=25d2bc5b4 bodymax=25d2bc5cb insns=6 thunk=false
+EXTRA name=_WriteRingBuffer entry=25d2bc5cc bodybytes=328 bodymin=25d2bc5cc bodymax=25d2bc713 insns=82 thunk=false
+EXTRA name=_DecodeMetaBlockLength entry=25d2bc714 bodybytes=1232 bodymin=25d2bc714 bodymax=25d2bcbe3 insns=308 thunk=false
+EXTRA name=_BrotliCalculateRingBufferSize entry=25d2bcbe4 bodybytes=108 bodymin=25d2bcbe4 bodymax=25d2bcc4f insns=27 thunk=false
+EXTRA name=_DecodeVarLenUint8 entry=25d2bcc50 bodybytes=452 bodymin=25d2bcc50 bodymax=25d2bce13 insns=113 thunk=false
+EXTRA name=_ReadHuffmanCode entry=25d2bce14 bodybytes=2348 bodymin=25d2bce14 bodymax=25d2bd73f insns=587 thunk=false
+EXTRA name=_CopyUncompressedBlockToOutput entry=25d2bd740 bodybytes=424 bodymin=25d2bd740 bodymax=25d2bd8e7 insns=106 thunk=false
+EXTRA name=_DecodeContextMap entry=25d2bd8e8 bodybytes=1104 bodymin=25d2bd8e8 bodymax=25d2bdd37 insns=276 thunk=false
+EXTRA name=_BrotliEnsureRingBuffer entry=25d2bdd38 bodybytes=180 bodymin=25d2bdd38 bodymax=25d2bddeb insns=45 thunk=false
+EXTRA name=_ProcessCommands entry=25d2bddec bodybytes=2464 bodymin=25d2bddec bodymax=25d2be78b insns=616 thunk=false
+EXTRA name=_SafeProcessCommands entry=25d2be78c bodybytes=2816 bodymin=25d2be78c bodymax=25d2bf28b insns=704 thunk=false
+EXTRA name=_WrapRingBuffer entry=25d2bf28c bodybytes=64 bodymin=25d2bf28c bodymax=25d2bf2cb insns=16 thunk=false
+EXTRA name=_SafeDecodeSymbol entry=25d2bf2cc bodybytes=160 bodymin=25d2bf2cc bodymax=25d2bf36b insns=40 thunk=false
+EXTRA name=_InverseMoveToFrontTransform entry=25d2bf36c bodybytes=192 bodymin=25d2bf36c bodymax=25d2bf42b insns=48 thunk=false
+EXTRA name=_SafeDecodeCommandBlockSwitch entry=25d2bf42c bodybytes=792 bodymin=25d2bf42c bodymax=25d2bf743 insns=198 thunk=false
+EXTRA name=_DecodeCommandBlockSwitch entry=25d2bf744 bodybytes=432 bodymin=25d2bf744 bodymax=25d2bf8f3 insns=108 thunk=false
+EXTRA name=_SafeDecodeLiteralBlockSwitch entry=25d2bf8f4 bodybytes=868 bodymin=25d2bf8f4 bodymax=25d2bfc57 insns=217 thunk=false
+EXTRA name=_DecodeLiteralBlockSwitch entry=25d2bfc58 bodybytes=500 bodymin=25d2bfc58 bodymax=25d2bfe4b insns=125 thunk=false
+EXTRA name=_SafeDecodeDistanceBlockSwitch entry=25d2bfe4c bodybytes=812 bodymin=25d2bfe4c bodymax=25d2c0177 insns=203 thunk=false
+EXTRA name=_DecodeDistanceBlockSwitch entry=25d2c0178 bodybytes=452 bodymin=25d2c0178 bodymax=25d2c033b insns=113 thunk=false
+EXTRA name=_lzfse_decode_lmd entry=25d2c0340 bodybytes=696 bodymin=25d2c0340 bodymax=25d2c05f7 insns=174 thunk=false
+EXTRA name=_lzbitmap_decode entry=25d2c05f8 bodybytes=2232 bodymin=25d2c05f8 bodymax=25d2c0eaf insns=558 thunk=false
+EXTRA name=_BrotliDecoderStateInit entry=25d2c0eb0 bodybytes=220 bodymin=25d2c0eb0 bodymax=25d2c0f8b insns=55 thunk=false
+EXTRA name=_BrotliDecoderStateMetablockBegin entry=25d2c0f8c bodybytes=76 bodymin=25d2c0f8c bodymax=25d2c0fd7 insns=19 thunk=false
+EXTRA name=_BrotliDecoderStateCleanupAfterMetablock entry=25d2c0fd8 bodybytes=100 bodymin=25d2c0fd8 bodymax=25d2c103b insns=25 thunk=false
+EXTRA name=_BrotliDecoderStateCleanup entry=25d2c103c bodybytes=56 bodymin=25d2c103c bodymax=25d2c1073 insns=14 thunk=false
+EXTRA name=_BrotliDecoderHuffmanTreeGroupInit entry=25d2c1074 bodybytes=116 bodymin=25d2c1074 bodymax=25d2c10e7 insns=29 thunk=false
+EXTRA name=_smb_lznt1_decode_buffer entry=25d2c10e8 bodybytes=508 bodymin=25d2c10e8 bodymax=25d2c12e3 insns=127 thunk=false
+EXTRA name=_smb_lznt1_encode_buffer entry=25d2c12e4 bodybytes=876 bodymin=25d2c12e4 bodymax=25d2c164f insns=219 thunk=false
+EXTRA name=_adler32 entry=25d2c1650 bodybytes=316 bodymin=25d2c1650 bodymax=25d2c178b insns=79 thunk=false
+EXTRA name=_get_max_payload_size entry=25d2c178c bodybytes=64 bodymin=25d2c178c bodymax=25d2c17cb insns=16 thunk=false
+EXTRA name=_get_plane_max_rice_size entry=25d2c17cc bodybytes=20 bodymin=25d2c17cc bodymax=25d2c17df insns=5 thunk=false
+EXTRA name=_get_slice_width entry=25d2c17e0 bodybytes=28 bodymin=25d2c17e0 bodymax=25d2c17fb insns=7 thunk=false
+EXTRA name=_get_slice_height entry=25d2c17fc bodybytes=28 bodymin=25d2c17fc bodymax=25d2c1817 insns=7 thunk=false
+EXTRA name=_yzip_jobs_worker_entry entry=25d2c1818 bodybytes=108 bodymin=25d2c1818 bodymax=25d2c1883 insns=27 thunk=false
+EXTRA name=_yzip_jobs_create_encoder_list entry=25d2c1884 bodybytes=524 bodymin=25d2c1884 bodymax=25d2c1a8f insns=131 thunk=false
+EXTRA name=_yzip_jobs_create_empty_list entry=25d2c1a90 bodybytes=236 bodymin=25d2c1a90 bodymax=25d2c1b7b insns=59 thunk=false
+EXTRA name=_yzip_jobs_create_decoder_list entry=25d2c1b7c bodybytes=1192 bodymin=25d2c1b7c bodymax=25d2c2023 insns=298 thunk=false
+EXTRA name=_yzip_jobs_encode entry=25d2c2024 bodybytes=1216 bodymin=25d2c2024 bodymax=25d2c24e3 insns=304 thunk=false
+EXTRA name=_yzip_jobs_process entry=25d2c24e4 bodybytes=188 bodymin=25d2c24e4 bodymax=25d2c259f insns=47 thunk=false
+EXTRA name=_yzip_jobs_decode entry=25d2c25a0 bodybytes=96 bodymin=25d2c25a0 bodymax=25d2c25ff insns=24 thunk=false
+EXTRA name=___yzip_jobs_process_block_invoke entry=25d2c2600 bodybytes=32 bodymin=25d2c2600 bodymax=25d2c261f insns=8 thunk=false
+EXTRA name=_lzbitmap_fast_encode_state_size entry=25d2c2620 bodybytes=32 bodymin=25d2c2620 bodymax=25d2c263f insns=8 thunk=false
+EXTRA name=_lzbitmap_fast_encode entry=25d2c2640 bodybytes=3584 bodymin=25d2c2640 bodymax=25d2c343f insns=896 thunk=false
+EXTRA name=_lzfse_decode_literals entry=25d2c3440 bodybytes=284 bodymin=25d2c3440 bodymax=25d2c355b insns=71 thunk=false
+EXTRA name=_compression_stream_init entry=25d2c3768 bodybytes=128 bodymin=25d2c3768 bodymax=25d2c37e7 insns=32 thunk=false
+EXTRA name=_compression_stream_init_with_state_buffer entry=25d2c37e8 bodybytes=64 bodymin=25d2c37e8 bodymax=25d2c3827 insns=16 thunk=false
+EXTRA name=_compression_stream_reinit entry=25d2c3828 bodybytes=96 bodymin=25d2c3828 bodymax=25d2c3887 insns=24 thunk=false
+EXTRA name=_compression_stream_process entry=25d2c3888 bodybytes=300 bodymin=25d2c3888 bodymax=25d2c39b3 insns=75 thunk=false
+EXTRA name=_compression_stream_destroy entry=25d2c39b4 bodybytes=124 bodymin=25d2c39b4 bodymax=25d2c3a2f insns=31 thunk=false
+EXTRA name=_compression_stream_identify_algorithm entry=25d2c3a30 bodybytes=164 bodymin=25d2c3a30 bodymax=25d2c3ad3 insns=41 thunk=false
+EXTRA name=_compression_stream_get_state_size entry=25d2c3ad4 bodybytes=80 bodymin=25d2c3ad4 bodymax=25d2c3b23 insns=20 thunk=false
+EXTRA name=_compression_stream_get_encode_state_size entry=25d2c3b24 bodybytes=80 bodymin=25d2c3b24 bodymax=25d2c3b73 insns=20 thunk=false
+EXTRA name=_compression_stream_get_decode_state_size entry=25d2c3b74 bodybytes=80 bodymin=25d2c3b74 bodymax=25d2c3bc3 insns=20 thunk=false
+EXTRA name=_compression_stream_is_state_valid entry=25d2c3bc4 bodybytes=48 bodymin=25d2c3bc4 bodymax=25d2c3bf3 insns=12 thunk=false
+EXTRA name=_realloc_stream_state_typed entry=25d2c3bf4 bodybytes=152 bodymin=25d2c3bf4 bodymax=25d2c3c8b insns=38 thunk=false
+EXTRA name=_lzfse_stream_init entry=25d2c3c8c bodybytes=44 bodymin=25d2c3c8c bodymax=25d2c3cb7 insns=11 thunk=false
+EXTRA name=_lzfse_stream_process entry=25d2c3cb8 bodybytes=36 bodymin=25d2c3cb8 bodymax=25d2c3cdb insns=9 thunk=false
+EXTRA name=_lzvn_stream_end entry=25d2c3cdc bodybytes=44 bodymin=25d2c3cdc bodymax=25d2c3d07 insns=11 thunk=false
+EXTRA name=_lzfse_stream_identify_algorithm entry=25d2c3d08 bodybytes=104 bodymin=25d2c3d08 bodymax=25d2c3d6f insns=26 thunk=false
+EXTRA name=_lzfse_stream_get_encode_state_size entry=25d2c3d70 bodybytes=4 bodymin=25d2c3d70 bodymax=25d2c3d73 insns=1 thunk=true
+EXTRA name=_lzfse_stream_get_decode_state_size entry=25d2c3d74 bodybytes=4 bodymin=25d2c3d74 bodymax=25d2c3d77 insns=1 thunk=true
+EXTRA name=_BrotliEstimateBitCostsForLiterals entry=25d2c3d78 bodybytes=1316 bodymin=25d2c3d78 bodymax=25d2c429b insns=329 thunk=false
+EXTRA name=_lz24_encode_scratch_buffer_size entry=25d2c429c bodybytes=12 bodymin=25d2c429c bodymax=25d2c42a7 insns=3 thunk=false
+EXTRA name=_lz24_encode_buffer entry=25d2c42a8 bodybytes=1632 bodymin=25d2c42a8 bodymax=25d2c4907 insns=408 thunk=false
+EXTRA name=_lz4raw_encode_buffer entry=25d2c4908 bodybytes=256 bodymin=25d2c4908 bodymax=25d2c4a07 insns=64 thunk=false
+EXTRA name=_lz4raw_decode_buffer entry=25d2c4a08 bodybytes=156 bodymin=25d2c4a08 bodymax=25d2c4aa3 insns=39 thunk=false
+EXTRA name=_BrotliSetDepth entry=25d2c4aa4 bodybytes=184 bodymin=25d2c4aa4 bodymax=25d2c4b5b insns=46 thunk=false
+EXTRA name=_BrotliCreateHuffmanTree entry=25d2c4b5c bodybytes=696 bodymin=25d2c4b5c bodymax=25d2c4e13 insns=174 thunk=false
+EXTRA name=_BrotliOptimizeHuffmanCountsForRle entry=25d2c4e14 bodybytes=732 bodymin=25d2c4e14 bodymax=25d2c50ef insns=183 thunk=false
+EXTRA name=_BrotliWriteHuffmanTree entry=25d2c50f0 bodybytes=1012 bodymin=25d2c50f0 bodymax=25d2c54e3 insns=253 thunk=false
+EXTRA name=_BrotliConvertBitDepthsToSymbols entry=25d2c54e4 bodybytes=284 bodymin=25d2c54e4 bodymax=25d2c55ff insns=71 thunk=false
+EXTRA name=_lzfseDecodeV1 entry=25d2c5600 bodybytes=424 bodymin=25d2c5600 bodymax=25d2c57a7 insns=106 thunk=false
+EXTRA name=_lzfse_decode_buffer_scratch_size_iboot entry=25d2c57a8 bodybytes=8 bodymin=25d2c57a8 bodymax=25d2c57af insns=2 thunk=false
+EXTRA name=_lzfse_decode_buffer_iboot entry=25d2c57b0 bodybytes=2916 bodymin=25d2c57b0 bodymax=25d2c6313 insns=729 thunk=false
+EXTRA name=_lzfse_decode_lzvn_block_iboot entry=25d2c6314 bodybytes=132 bodymin=25d2c6314 bodymax=25d2c64bb insns=33 thunk=false
+EXTRA name=_LZFSEIBootBufferPushN entry=25d2c64dc bodybytes=216 bodymin=25d2c64dc bodymax=25d2c65b3 insns=54 thunk=false
+EXTRA name=_LZFSEIBootBufferPush entry=25d2c65b4 bodybytes=80 bodymin=25d2c65b4 bodymax=25d2c6603 insns=20 thunk=false
+EXTRA name=_LZFSEIBootBufferCopy entry=25d2c6604 bodybytes=188 bodymin=25d2c6604 bodymax=25d2c66bf insns=47 thunk=false
+EXTRA name=_is_format_msb_layout entry=25d2c66c0 bodybytes=36 bodymin=25d2c66c0 bodymax=25d2c66e3 insns=9 thunk=false
+EXTRA name=_get_format_bytes_per_pixel entry=25d2c66e4 bodybytes=48 bodymin=25d2c66e4 bodymax=25d2c6713 insns=12 thunk=false
+EXTRA name=_get_format_components entry=25d2c6714 bodybytes=100 bodymin=25d2c6714 bodymax=25d2c6777 insns=25 thunk=false
+EXTRA name=_get_format_convert_at_once entry=25d2c6778 bodybytes=28 bodymin=25d2c6778 bodymax=25d2c6793 insns=7 thunk=false
+EXTRA name=_get_format_process_at_once entry=25d2c6794 bodybytes=20 bodymin=25d2c6794 bodymax=25d2c67a7 insns=5 thunk=false
+EXTRA name=_is_format_invalid entry=25d2c67a8 bodybytes=272 bodymin=25d2c67a8 bodymax=25d2c68b7 insns=68 thunk=false
+EXTRA name=_get_format_bits entry=25d2c68b8 bodybytes=92 bodymin=25d2c68b8 bodymax=25d2c6913 insns=23 thunk=false
+EXTRA name=_yzip_image_create entry=25d2c6914 bodybytes=336 bodymin=25d2c6914 bodymax=25d2c6a63 insns=84 thunk=false
+EXTRA name=_get_format_plane_count entry=25d2c6a64 bodybytes=32 bodymin=25d2c6a64 bodymax=25d2c6a83 insns=8 thunk=false
+EXTRA name=_yzip_image_create_with_payload entry=25d2c6a84 bodybytes=52 bodymin=25d2c6a84 bodymax=25d2c6ab7 insns=13 thunk=false
+EXTRA name=_header_fetch_from_payload entry=25d2c6ab8 bodybytes=328 bodymin=25d2c6ab8 bodymax=25d2c6bff insns=82 thunk=false
+EXTRA name=_yzip_image_destroy entry=25d2c6c00 bodybytes=4 bodymin=25d2c6c00 bodymax=25d2c6c03 insns=1 thunk=true
+EXTRA name=_yzip_image_encode entry=25d2c6c04 bodybytes=1272 bodymin=25d2c6c04 bodymax=25d2c70fb insns=318 thunk=false
+EXTRA name=_is_image_valid entry=25d2c70fc bodybytes=128 bodymin=25d2c70fc bodymax=25d2c717b insns=32 thunk=false
+EXTRA name=_create_rectangle_within_image entry=25d2c717c bodybytes=316 bodymin=25d2c717c bodymax=25d2c72b7 insns=79 thunk=false
+EXTRA name=_yzip_image_decode entry=25d2c72b8 bodybytes=496 bodymin=25d2c72b8 bodymax=25d2c74a7 insns=124 thunk=false
+EXTRA name=_yzip_image_get_descriptor entry=25d2c74a8 bodybytes=108 bodymin=25d2c74a8 bodymax=25d2c7513 insns=27 thunk=false
+EXTRA name=_yzip_image_get_plane_descriptor entry=25d2c7514 bodybytes=80 bodymin=25d2c7514 bodymax=25d2c7563 insns=20 thunk=false
+EXTRA name=_yzip_image_get_max_payload_size entry=25d2c7564 bodybytes=132 bodymin=25d2c7564 bodymax=25d2c75e7 insns=33 thunk=false
+EXTRA name=_yzip_image_set_data entry=25d2c75e8 bodybytes=112 bodymin=25d2c75e8 bodymax=25d2c7657 insns=28 thunk=false
+EXTRA name=_yzip_image_set_plane_data entry=25d2c7658 bodybytes=192 bodymin=25d2c7658 bodymax=25d2c7717 insns=48 thunk=false
+EXTRA name=_yzip_image_set_identifier entry=25d2c7718 bodybytes=12 bodymin=25d2c7718 bodymax=25d2c7723 insns=3 thunk=false
+EXTRA name=_smb_lz77h_decode_buffer entry=25d2c7724 bodybytes=1288 bodymin=25d2c7724 bodymax=25d2c7c2b insns=322 thunk=false
+EXTRA name=_smb_lz77h_encode_buffer entry=25d2c7c2c bodybytes=2668 bodymin=25d2c7c2c bodymax=25d2c8697 insns=667 thunk=false
+EXTRA name=_convert_row_to_msb entry=25d2c8698 bodybytes=96 bodymin=25d2c8698 bodymax=25d2c86f7 insns=24 thunk=false
+EXTRA name=_convert_row_to_lsb entry=25d2c86f8 bodybytes=100 bodymin=25d2c86f8 bodymax=25d2c875b insns=25 thunk=false
+EXTRA name=_get_conversion_set entry=25d2c875c bodybytes=272 bodymin=25d2c875c bodymax=25d2c886b insns=68 thunk=false
+EXTRA name=_convert_rows_from_quadra8 entry=25d2c886c bodybytes=576 bodymin=25d2c886c bodymax=25d2c8aab insns=144 thunk=false
+EXTRA name=_convert_rows_to_quadra8 entry=25d2c8aac bodybytes=560 bodymin=25d2c8aac bodymax=25d2c8cdb insns=140 thunk=false
+EXTRA name=_convert_rows_from_bayer8 entry=25d2c8cdc bodybytes=268 bodymin=25d2c8cdc bodymax=25d2c8de7 insns=67 thunk=false
+EXTRA name=_convert_rows_to_bayer8 entry=25d2c8de8 bodybytes=268 bodymin=25d2c8de8 bodymax=25d2c8ef3 insns=67 thunk=false
+EXTRA name=_convert_rows_from_bayer16 entry=25d2c8ef4 bodybytes=240 bodymin=25d2c8ef4 bodymax=25d2c8fe3 insns=60 thunk=false
+EXTRA name=_convert_rows_to_bayer16 entry=25d2c8fe4 bodybytes=240 bodymin=25d2c8fe4 bodymax=25d2c90d3 insns=60 thunk=false
+EXTRA name=_convert_row_RGB888toGUV entry=25d2c90d4 bodybytes=356 bodymin=25d2c90d4 bodymax=25d2c9237 insns=89 thunk=false
+EXTRA name=_convert_row_GUVtoRGB888 entry=25d2c9238 bodybytes=408 bodymin=25d2c9238 bodymax=25d2c93cf insns=102 thunk=false
+EXTRA name=_convert_row_RGBA8888toGUVA entry=25d2c93d0 bodybytes=356 bodymin=25d2c93d0 bodymax=25d2c9533 insns=89 thunk=false
+EXTRA name=_convert_row_GUVAtoRGBA8888 entry=25d2c9534 bodybytes=352 bodymin=25d2c9534 bodymax=25d2c9693 insns=88 thunk=false
+EXTRA name=_convert_row_8to16 entry=25d2c9694 bodybytes=120 bodymin=25d2c9694 bodymax=25d2c970b insns=30 thunk=false
+EXTRA name=_convert_row_16to8 entry=25d2c970c bodybytes=120 bodymin=25d2c970c bodymax=25d2c9783 insns=30 thunk=false
+EXTRA name=_convert_row_copy16 entry=25d2c9784 bodybytes=8 bodymin=25d2c9784 bodymax=25d2c978b insns=2 thunk=false
+EXTRA name=_convert_row_RG88toRG entry=25d2c978c bodybytes=192 bodymin=25d2c978c bodymax=25d2c984b insns=48 thunk=false
+EXTRA name=_convert_row_RGtoRG88 entry=25d2c984c bodybytes=196 bodymin=25d2c984c bodymax=25d2c990f insns=49 thunk=false
+EXTRA name=_convert_row_RGtoPlanarRG entry=25d2c9910 bodybytes=176 bodymin=25d2c9910 bodymax=25d2c99bf insns=44 thunk=false
+EXTRA name=_convert_row_PlanarRGtoRG entry=25d2c99c0 bodybytes=176 bodymin=25d2c99c0 bodymax=25d2c9a6f insns=44 thunk=false
+EXTRA name=_BrotliCompareAndPushToQueueLiteral entry=25d2c9a70 bodybytes=544 bodymin=25d2c9a70 bodymax=25d2c9c8f insns=136 thunk=false
+EXTRA name=_BrotliHistogramCombineLiteral entry=25d2c9c90 bodybytes=724 bodymin=25d2c9c90 bodymax=25d2c9f63 insns=181 thunk=false
+EXTRA name=_BrotliHistogramBitCostDistanceLiteral entry=25d2c9f64 bodybytes=144 bodymin=25d2c9f64 bodymax=25d2c9ff3 insns=36 thunk=false
+EXTRA name=_BrotliHistogramRemapLiteral entry=25d2c9ff4 bodybytes=372 bodymin=25d2c9ff4 bodymax=25d2ca167 insns=93 thunk=false
+EXTRA name=_BrotliHistogramReindexLiteral entry=25d2ca168 bodybytes=412 bodymin=25d2ca168 bodymax=25d2ca303 insns=103 thunk=false
+EXTRA name=_BrotliClusterHistogramsLiteral entry=25d2ca304 bodybytes=748 bodymin=25d2ca304 bodymax=25d2ca5ef insns=187 thunk=false
+EXTRA name=_BrotliCompareAndPushToQueueCommand entry=25d2ca5f0 bodybytes=544 bodymin=25d2ca5f0 bodymax=25d2ca80f insns=136 thunk=false
+EXTRA name=_BrotliHistogramCombineCommand entry=25d2ca810 bodybytes=724 bodymin=25d2ca810 bodymax=25d2caae3 insns=181 thunk=false
+EXTRA name=_BrotliHistogramBitCostDistanceCommand entry=25d2caae4 bodybytes=144 bodymin=25d2caae4 bodymax=25d2cab73 insns=36 thunk=false
+EXTRA name=_BrotliCompareAndPushToQueueDistance entry=25d2cab74 bodybytes=544 bodymin=25d2cab74 bodymax=25d2cad93 insns=136 thunk=false
+EXTRA name=_BrotliHistogramCombineDistance entry=25d2cad94 bodybytes=724 bodymin=25d2cad94 bodymax=25d2cb067 insns=181 thunk=false
+EXTRA name=_BrotliHistogramBitCostDistanceDistance entry=25d2cb068 bodybytes=144 bodymin=25d2cb068 bodymax=25d2cb0f7 insns=36 thunk=false
+EXTRA name=_BrotliHistogramRemapDistance entry=25d2cb0f8 bodybytes=372 bodymin=25d2cb0f8 bodymax=25d2cb26b insns=93 thunk=false
+EXTRA name=_BrotliHistogramReindexDistance entry=25d2cb26c bodybytes=412 bodymin=25d2cb26c bodymax=25d2cb407 insns=103 thunk=false
+EXTRA name=_BrotliClusterHistogramsDistance entry=25d2cb408 bodybytes=748 bodymin=25d2cb408 bodymax=25d2cb6f3 insns=187 thunk=false
+EXTRA name=_lzfseStreamDecodeStateSize entry=25d2cb6f4 bodybytes=12 bodymin=25d2cb6f4 bodymax=25d2cb6ff insns=3 thunk=false
+EXTRA name=_lzfseStreamDecodeInit entry=25d2cb700 bodybytes=192 bodymin=25d2cb700 bodymax=25d2cb7bf insns=48 thunk=false
+EXTRA name=_lzfseStreamDecode entry=25d2cb7c0 bodybytes=724 bodymin=25d2cb7c0 bodymax=25d2cba93 insns=181 thunk=false
+EXTRA name=_lzbitmap_fast_decode entry=25d2cba94 bodybytes=1516 bodymin=25d2cba94 bodymax=25d2cc07f insns=379 thunk=false
+EXTRA name=_lzma1_model_reset entry=25d2cc080 bodybytes=52 bodymin=25d2cc080 bodymax=25d2cc0b3 insns=13 thunk=false
+EXTRA name=_OUTLINED_FUNCTION_0 entry=25d2cc0b4 bodybytes=36 bodymin=25d2cc0b4 bodymax=25d2cc0d7 insns=9 thunk=false
+EXTRA name=_BrotliInitZopfliNodes entry=25d2cc0d8 bodybytes=48 bodymin=25d2cc0d8 bodymax=25d2cc107 insns=12 thunk=false
+EXTRA name=_BrotliZopfliCreateCommands entry=25d2cc108 bodybytes=756 bodymin=25d2cc108 bodymax=25d2cc3fb insns=189 thunk=false
+EXTRA name=_BrotliZopfliComputeShortestPath entry=25d2cc3fc bodybytes=2680 bodymin=25d2cc3fc bodymax=25d2cce73 insns=670 thunk=false
+EXTRA name=_InitZopfliCostModel entry=25d2cce74 bodybytes=144 bodymin=25d2cce74 bodymax=25d2ccf03 insns=36 thunk=false
+EXTRA name=_ZopfliCostModelSetFromLiteralCosts entry=25d2ccf04 bodybytes=280 bodymin=25d2ccf04 bodymax=25d2cd01b insns=70 thunk=false
+EXTRA name=_UpdateNodes entry=25d2cd01c bodybytes=1804 bodymin=25d2cd01c bodymax=25d2cd727 insns=451 thunk=false
+EXTRA name=_EvaluateNode entry=25d2cd728 bodybytes=416 bodymin=25d2cd728 bodymax=25d2cd8c7 insns=104 thunk=false
+EXTRA name=_ComputeShortestPathFromNodes entry=25d2cd8c8 bodybytes=120 bodymin=25d2cd8c8 bodymax=25d2cd93f insns=30 thunk=false
+EXTRA name=_BrotliCreateZopfliBackwardReferences entry=25d2cd940 bodybytes=348 bodymin=25d2cd940 bodymax=25d2cda9b insns=87 thunk=false
+EXTRA name=_BrotliCreateHqZopfliBackwardReferences entry=25d2cda9c bodybytes=4104 bodymin=25d2cda9c bodymax=25d2ceaa3 insns=1026 thunk=false
+EXTRA name=_SetCost entry=25d2ceaa4 bodybytes=312 bodymin=25d2ceaa4 bodymax=25d2cebdb insns=78 thunk=false
+EXTRA name=_lzbitmap_encode_state_size entry=25d2cebdc bodybytes=80 bodymin=25d2cebdc bodymax=25d2cec2b insns=20 thunk=false
+EXTRA name=_lzbitmap_init_encode_state entry=25d2cec2c bodybytes=220 bodymin=25d2cec2c bodymax=25d2ced07 insns=55 thunk=false
+EXTRA name=_lzbitmap_encode entry=25d2ced08 bodybytes=316 bodymin=25d2ced08 bodymax=25d2cee43 insns=79 thunk=false
+EXTRA name=_lzbitmap_process_block entry=25d2cee44 bodybytes=7232 bodymin=25d2cee44 bodymax=25d2d0a83 insns=1808 thunk=false
+EXTRA name=_lzvn_stream_init entry=25d2d0a84 bodybytes=44 bodymin=25d2d0a84 bodymax=25d2d0aaf insns=11 thunk=false
+EXTRA name=_lzvn_stream_process entry=25d2d0ab0 bodybytes=36 bodymin=25d2d0ab0 bodymax=25d2d0ad3 insns=9 thunk=false
+EXTRA name=_lzvn_stream_identify_algorithm entry=25d2d0ad4 bodybytes=60 bodymin=25d2d0ad4 bodymax=25d2d0b0f insns=15 thunk=false
+EXTRA name=_lzvn_stream_get_encode_state_size entry=25d2d0b10 bodybytes=4 bodymin=25d2d0b10 bodymax=25d2d0b13 insns=1 thunk=false
+EXTRA name=_lzvn_stream_get_decode_state_size entry=25d2d0b14 bodybytes=4 bodymin=25d2d0b14 bodymax=25d2d0b17 insns=1 thunk=false
+EXTRA name=_lzma_decode_buffer entry=25d2d0b18 bodybytes=88 bodymin=25d2d0b18 bodymax=25d2d0b6f insns=22 thunk=false
+EXTRA name=_lzma_encode_buffer entry=25d2d0b70 bodybytes=76 bodymin=25d2d0b70 bodymax=25d2d0bbb insns=19 thunk=false
+EXTRA name=_lz4_decode_buffer entry=25d2d0bbc bodybytes=428 bodymin=25d2d0bbc bodymax=25d2d0d67 insns=107 thunk=false
+EXTRA name=_lzbitmap_encode_rle_unsafe entry=25d2d0d68 bodybytes=252 bodymin=25d2d0d68 bodymax=25d2d0e63 insns=63 thunk=false
+EXTRA name=_lzbitmap_decode_rle_unsafe entry=25d2d0e64 bodybytes=188 bodymin=25d2d0e64 bodymax=25d2d0f1f insns=47 thunk=false
+EXTRA name=_BrotliInitEncoderDictionary entry=25d2d0f20 bodybytes=112 bodymin=25d2d0f20 bodymax=25d2d0f8f insns=28 thunk=false
+EXTRA name=_BrotliGetTransforms entry=25d2d0f90 bodybytes=12 bodymin=25d2d0f90 bodymax=25d2d0f9b insns=3 thunk=false
+EXTRA name=_BrotliTransformDictionaryWord entry=25d2d0f9c bodybytes=604 bodymin=25d2d0f9c bodymax=25d2d11f7 insns=151 thunk=false
+EXTRA name=_Shift entry=25d2d11f8 bodybytes=316 bodymin=25d2d11f8 bodymax=25d2d1333 insns=79 thunk=false
+EXTRA name=_lzvnEncodeInitState entry=25d2d1334 bodybytes=92 bodymin=25d2d1334 bodymax=25d2d138f insns=23 thunk=false
+EXTRA name=_lzvnEncode entry=25d2d1390 bodybytes=1904 bodymin=25d2d1390 bodymax=25d2d1aff insns=476 thunk=false
+EXTRA name=_emitMatch entry=25d2d1b00 bodybytes=636 bodymin=25d2d1b00 bodymax=25d2d1d7b insns=159 thunk=false
+EXTRA name=_lzvn_encode_scratch_size entry=25d2d1d7c bodybytes=20 bodymin=25d2d1d7c bodymax=25d2d1d8f insns=5 thunk=false
+EXTRA name=_lzvn_encode_buffer entry=25d2d1d90 bodybytes=68 bodymin=25d2d1d90 bodymax=25d2d1dd3 insns=17 thunk=false
+EXTRA name=_lzvn_encode_partial entry=25d2d1dd4 bodybytes=444 bodymin=25d2d1dd4 bodymax=25d2d1f8f insns=111 thunk=false
+EXTRA name=_zlib_malloc entry=25d2d1f90 bodybytes=44 bodymin=25d2d1f90 bodymax=25d2d1fbb insns=11 thunk=false
+EXTRA name=_zlib_free entry=25d2d1fbc bodybytes=4 bodymin=25d2d1fbc bodymax=25d2d1fbf insns=1 thunk=false
+EXTRA name=_smb_encode_scratch_size entry=25d2d1fc0 bodybytes=44 bodymin=25d2d1fc0 bodymax=25d2d1feb insns=11 thunk=false
+EXTRA name=_smb_decode_scratch_size entry=25d2d1fec bodybytes=16 bodymin=25d2d1fec bodymax=25d2d1ffb insns=4 thunk=false
+EXTRA name=_smb_encode_buffer entry=25d2d1ffc bodybytes=104 bodymin=25d2d1ffc bodymax=25d2d2063 insns=26 thunk=false
+EXTRA name=_smb_decode_buffer entry=25d2d2064 bodybytes=48 bodymin=25d2d2064 bodymax=25d2d2093 insns=12 thunk=false
+EXTRA name=_lzbitmap_fast_decode_buffer entry=25d2d2094 bodybytes=44 bodymin=25d2d2094 bodymax=25d2d20bf insns=11 thunk=false
+EXTRA name=_lzbitmap_fast_encode_buffer entry=25d2d20c0 bodybytes=52 bodymin=25d2d20c0 bodymax=25d2d20f3 insns=13 thunk=false
+EXTRA name=_lzbitmap_fast_encode_scratch_size entry=25d2d20f4 bodybytes=24 bodymin=25d2d20f4 bodymax=25d2d210b insns=6 thunk=false
+EXTRA name=_lzbitmap_decode_buffer entry=25d2d210c bodybytes=44 bodymin=25d2d210c bodymax=25d2d2137 insns=11 thunk=false
+EXTRA name=_lzbitmap_encode_buffer entry=25d2d2138 bodybytes=52 bodymin=25d2d2138 bodymax=25d2d216b insns=13 thunk=false
+EXTRA name=_lzbitmap_decode_scratch_size entry=25d2d216c bodybytes=8 bodymin=25d2d216c bodymax=25d2d2173 insns=2 thunk=false
+EXTRA name=_lzbitmap_encode_scratch_size entry=25d2d2174 bodybytes=24 bodymin=25d2d2174 bodymax=25d2d218b insns=6 thunk=false
+EXTRA name=_lzbitmap_stream_identify_algorithm entry=25d2d218c bodybytes=24 bodymin=25d2d218c bodymax=25d2d21a3 insns=6 thunk=false
+EXTRA name=_lz4_decode_asm entry=25d2d21c0 bodybytes=488 bodymin=25d2d21c0 bodymax=25d2d23a7 insns=122 thunk=false
+EXTRA name=_BrotliStoreHuffmanTree entry=25d2d25d0 bodybytes=684 bodymin=25d2d25d0 bodymax=25d2d287b insns=171 thunk=false
+EXTRA name=_BrotliBuildAndStoreHuffmanTreeFast entry=25d2d287c bodybytes=1824 bodymin=25d2d287c bodymax=25d2d2f9b insns=456 thunk=false
+EXTRA name=_BrotliStoreMetaBlock entry=25d2d2f9c bodybytes=2508 bodymin=25d2d2f9c bodymax=25d2d3967 insns=627 thunk=false
+EXTRA name=_StoreCompressedMetaBlockHeader entry=25d2d3968 bodybytes=312 bodymin=25d2d3968 bodymax=25d2d3a9f insns=78 thunk=false
+EXTRA name=_BuildAndStoreBlockSwitchEntropyCodes entry=25d2d3aa0 bodybytes=632 bodymin=25d2d3aa0 bodymax=25d2d3d17 insns=158 thunk=false
+EXTRA name=_StoreTrivialContextMap entry=25d2d3d18 bodybytes=536 bodymin=25d2d3d18 bodymax=25d2d3f2f insns=134 thunk=false
+EXTRA name=_EncodeContextMap entry=25d2d3f30 bodybytes=1120 bodymin=25d2d3f30 bodymax=25d2d438f insns=280 thunk=false
+EXTRA name=_BuildAndStoreEntropyCodesDistance entry=25d2d4390 bodybytes=260 bodymin=25d2d4390 bodymax=25d2d4493 insns=65 thunk=false
+EXTRA name=_StoreSymbol entry=25d2d4494 bodybytes=392 bodymin=25d2d4494 bodymax=25d2d461b insns=98 thunk=false
+EXTRA name=_StoreSymbolWithContext entry=25d2d461c bodybytes=400 bodymin=25d2d461c bodymax=25d2d47ab insns=100 thunk=false
+EXTRA name=_BrotliStoreMetaBlockTrivial entry=25d2d47ac bodybytes=600 bodymin=25d2d47ac bodymax=25d2d4a03 insns=150 thunk=false
+EXTRA name=_BuildHistograms entry=25d2d4a04 bodybytes=164 bodymin=25d2d4a04 bodymax=25d2d4aa7 insns=41 thunk=false
+EXTRA name=_BuildAndStoreHuffmanTree entry=25d2d4aa8 bodybytes=976 bodymin=25d2d4aa8 bodymax=25d2d4e77 insns=244 thunk=false
+EXTRA name=_StoreDataWithHuffmanCodes entry=25d2d4e78 bodybytes=644 bodymin=25d2d4e78 bodymax=25d2d50fb insns=161 thunk=false
+EXTRA name=_BrotliStoreMetaBlockFast entry=25d2d50fc bodybytes=940 bodymin=25d2d50fc bodymax=25d2d54a7 insns=235 thunk=false
+EXTRA name=_BrotliStoreUncompressedMetaBlock entry=25d2d54a8 bodybytes=396 bodymin=25d2d54a8 bodymax=25d2d5633 insns=99 thunk=false
+EXTRA name=_StoreVarLenUint8 entry=25d2d5634 bodybytes=156 bodymin=25d2d5634 bodymax=25d2d56cf insns=39 thunk=false
+EXTRA name=_lz4_stream_init entry=25d2d56d0 bodybytes=212 bodymin=25d2d56d0 bodymax=25d2d57a3 insns=53 thunk=false
+EXTRA name=_lz4_stream_process entry=25d2d57a4 bodybytes=1580 bodymin=25d2d57a4 bodymax=25d2d5dcf insns=395 thunk=false
+EXTRA name=_lz4_stream_identify_algorithm entry=25d2d5dd0 bodybytes=52 bodymin=25d2d5dd0 bodymax=25d2d5e03 insns=13 thunk=false
+EXTRA name=_lz4_stream_get_decode_state_size entry=25d2d5e04 bodybytes=12 bodymin=25d2d5e04 bodymax=25d2d5e0f insns=3 thunk=false
+EXTRA name=_smb_lz77_decode_buffer entry=25d2d5e10 bodybytes=472 bodymin=25d2d5e10 bodymax=25d2d5fe7 insns=118 thunk=false
+EXTRA name=_smb_lz77_encode_buffer entry=25d2d5fe8 bodybytes=892 bodymin=25d2d5fe8 bodymax=25d2d6363 insns=223 thunk=false
+EXTRA name=_BrotliPopulationCostLiteral entry=25d2d6364 bodybytes=980 bodymin=25d2d6364 bodymax=25d2d6737 insns=245 thunk=false
+EXTRA name=_BrotliPopulationCostCommand entry=25d2d6738 bodybytes=1004 bodymin=25d2d6738 bodymax=25d2d6b23 insns=251 thunk=false
+EXTRA name=_BrotliPopulationCostDistance entry=25d2d6b24 bodybytes=1004 bodymin=25d2d6b24 bodymax=25d2d6f0f insns=251 thunk=false
+EXTRA name=_cosmix_model_update entry=25d2d6f10 bodybytes=1436 bodymin=25d2d6f10 bodymax=25d2d74ab insns=359 thunk=false
+EXTRA name=_cosmix_codec_encode entry=25d2d74ac bodybytes=2036 bodymin=25d2d74ac bodymax=25d2d7c9f insns=509 thunk=false
+EXTRA name=_cosmix_codec_get_decoded_size entry=25d2d7ca0 bodybytes=236 bodymin=25d2d7ca0 bodymax=25d2d7d8b insns=59 thunk=false
+EXTRA name=_cosmix_codec_decode entry=25d2d7d8c bodybytes=1232 bodymin=25d2d7d8c bodymax=25d2d825b insns=308 thunk=false
+EXTRA name=_cosmix_model_create entry=25d2d825c bodybytes=336 bodymin=25d2d825c bodymax=25d2d83ab insns=84 thunk=false
+EXTRA name=_cosmix_model_destroy entry=25d2d83ac bodybytes=52 bodymin=25d2d83ac bodymax=25d2d83df insns=13 thunk=false
+EXTRA name=_cosmix_model_save_codec entry=25d2d83e0 bodybytes=612 bodymin=25d2d83e0 bodymax=25d2d8643 insns=153 thunk=false
+EXTRA name=_cosmix_codec_map entry=25d2d8644 bodybytes=352 bodymin=25d2d8644 bodymax=25d2d87a3 insns=88 thunk=false
+EXTRA name=_cosmix_codec_unmap entry=25d2d87a4 bodybytes=76 bodymin=25d2d87a4 bodymax=25d2d87ef insns=19 thunk=false
+EXTRA name=_cosmix_codec_get_id entry=25d2d87f0 bodybytes=12 bodymin=25d2d87f0 bodymax=25d2d87fb insns=3 thunk=false
+EXTRA name=_zlib_decode_scratch_size entry=25d2d87fc bodybytes=8 bodymin=25d2d87fc bodymax=25d2d8803 insns=2 thunk=false
+EXTRA name=_zlib_decode_buffer entry=25d2d8804 bodybytes=372 bodymin=25d2d8804 bodymax=25d2d8977 insns=93 thunk=false
+EXTRA name=_zlibDecodeBuffer entry=25d2d8978 bodybytes=2276 bodymin=25d2d8978 bodymax=25d2d925b insns=569 thunk=false
+EXTRA name=_zlibDecodeBufferSafe entry=25d2d925c bodybytes=2500 bodymin=25d2d925c bodymax=25d2d9c1f insns=625 thunk=false
+EXTRA name=_readHuffmanTable entry=25d2d9c20 bodybytes=1924 bodymin=25d2d9c20 bodymax=25d2da3a3 insns=481 thunk=false
+EXTRA name=_zlib_stream_init entry=25d2da3a4 bodybytes=208 bodymin=25d2da3a4 bodymax=25d2da473 insns=52 thunk=false
+EXTRA name=_zlib_stream_process entry=25d2da474 bodybytes=928 bodymin=25d2da474 bodymax=25d2da813 insns=232 thunk=false
+EXTRA name=_zlib_stream_get_decode_state_size entry=25d2da814 bodybytes=12 bodymin=25d2da814 bodymax=25d2da81f insns=3 thunk=false
+EXTRA name=_lzx_decode_scratch_size entry=25d2da820 bodybytes=12 bodymin=25d2da820 bodymax=25d2da82b insns=3 thunk=false
+EXTRA name=_lzx_decode_buffer entry=25d2da82c bodybytes=2324 bodymin=25d2da82c bodymax=25d2db13f insns=581 thunk=false
+EXTRA name=_lzfse_encode_scratch_size entry=25d2db140 bodybytes=60 bodymin=25d2db140 bodymax=25d2db17b insns=15 thunk=false
+EXTRA name=_lzfse_encode_buffer entry=25d2db17c bodybytes=516 bodymin=25d2db17c bodymax=25d2db37f insns=129 thunk=false
+EXTRA name=_BrotliCreateBackwardReferences entry=25d2db380 bodybytes=428 bodymin=25d2db380 bodymax=25d2db52b insns=107 thunk=false
+EXTRA name=_CreateBackwardReferencesNH2 entry=25d2db52c bodybytes=3204 bodymin=25d2db52c bodymax=25d2dc1af insns=801 thunk=false
+EXTRA name=_CreateBackwardReferencesNH3 entry=25d2dc1b0 bodybytes=2684 bodymin=25d2dc1b0 bodymax=25d2dcc2b insns=671 thunk=false
+EXTRA name=_CreateBackwardReferencesNH4 entry=25d2dcc2c bodybytes=3636 bodymin=25d2dcc2c bodymax=25d2dda5f insns=909 thunk=false
+EXTRA name=_CreateBackwardReferencesNH5 entry=25d2dda60 bodybytes=4428 bodymin=25d2dda60 bodymax=25d2debab insns=1107 thunk=false
+EXTRA name=_CreateBackwardReferencesNH6 entry=25d2debac bodybytes=4568 bodymin=25d2debac bodymax=25d2dfd83 insns=1142 thunk=false
+EXTRA name=_CreateBackwardReferencesNH40 entry=25d2dfd84 bodybytes=4336 bodymin=25d2dfd84 bodymax=25d2e0e73 insns=1084 thunk=false
+EXTRA name=_CreateBackwardReferencesNH41 entry=25d2e0e74 bodybytes=4384 bodymin=25d2e0e74 bodymax=25d2e1f93 insns=1096 thunk=false
+EXTRA name=_CreateBackwardReferencesNH42 entry=25d2e1f94 bodybytes=4540 bodymin=25d2e1f94 bodymax=25d2e314f insns=1135 thunk=false
+EXTRA name=_CreateBackwardReferencesNH54 entry=25d2e3150 bodybytes=2740 bodymin=25d2e3150 bodymax=25d2e3c03 insns=685 thunk=false
+EXTRA name=_CreateBackwardReferencesNH35 entry=25d2e3c04 bodybytes=3456 bodymin=25d2e3c04 bodymax=25d2e4983 insns=864 thunk=false
+EXTRA name=_CreateBackwardReferencesNH55 entry=25d2e4984 bodybytes=3548 bodymin=25d2e4984 bodymax=25d2e575f insns=887 thunk=false
+EXTRA name=_CreateBackwardReferencesNH65 entry=25d2e5760 bodybytes=5232 bodymin=25d2e5760 bodymax=25d2e6bcf insns=1308 thunk=false
+EXTRA name=_BrotliFindAllStaticDictionaryMatches entry=25d2e6bd0 bodybytes=5624 bodymin=25d2e6bd0 bodymax=25d2e81c7 insns=1406 thunk=false
+EXTRA name=_lzfseStreamEncodeStateSize entry=25d2e81c8 bodybytes=28 bodymin=25d2e81c8 bodymax=25d2e81e3 insns=7 thunk=false
+EXTRA name=_lzfseStreamEncodeInit entry=25d2e81e4 bodybytes=172 bodymin=25d2e81e4 bodymax=25d2e828f insns=43 thunk=false
+EXTRA name=_lzfseStreamEncode entry=25d2e8290 bodybytes=1124 bodymin=25d2e8290 bodymax=25d2e86f3 insns=281 thunk=false
+EXTRA name=_yzip_codec_create entry=25d2e86f4 bodybytes=72 bodymin=25d2e86f4 bodymax=25d2e873b insns=18 thunk=false
+EXTRA name=_yzip_codec_destroy entry=25d2e873c bodybytes=140 bodymin=25d2e873c bodymax=25d2e87c7 insns=35 thunk=false
+EXTRA name=_BrotliIsMostlyUTF8 entry=25d2e87c8 bodybytes=376 bodymin=25d2e87c8 bodymax=25d2e893f insns=94 thunk=false
+EXTRA name=_compression_decode_scratch_buffer_size entry=25d2e8940 bodybytes=332 bodymin=25d2e8940 bodymax=25d2e8a8b insns=83 thunk=false
+EXTRA name=_compression_encode_scratch_buffer_size entry=25d2e8a8c bodybytes=432 bodymin=25d2e8a8c bodymax=25d2e8c3b insns=108 thunk=false
+EXTRA name=_compression_encode_buffer entry=25d2e8c3c bodybytes=1000 bodymin=25d2e8c3c bodymax=25d2e9023 insns=250 thunk=false
+EXTRA name=_compression_decode_buffer entry=25d2e9024 bodybytes=1000 bodymin=25d2e9024 bodymax=25d2e940b insns=250 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPass entry=25d2e940c bodybytes=676 bodymin=25d2e940c bodymax=25d2e96af insns=169 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl8 entry=25d2e96b0 bodybytes=2136 bodymin=25d2e96b0 bodymax=25d2e9f07 insns=534 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl9 entry=25d2e9f08 bodybytes=2136 bodymin=25d2e9f08 bodymax=25d2ea75f insns=534 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl10 entry=25d2ea760 bodybytes=2136 bodymin=25d2ea760 bodymax=25d2eafb7 insns=534 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl11 entry=25d2eafb8 bodybytes=2136 bodymin=25d2eafb8 bodymax=25d2eb80f insns=534 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl12 entry=25d2eb810 bodybytes=2136 bodymin=25d2eb810 bodymax=25d2ec067 insns=534 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl13 entry=25d2ec068 bodybytes=2136 bodymin=25d2ec068 bodymax=25d2ec8bf insns=534 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl14 entry=25d2ec8c0 bodybytes=2136 bodymin=25d2ec8c0 bodymax=25d2ed117 insns=534 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl15 entry=25d2ed118 bodybytes=2136 bodymin=25d2ed118 bodymax=25d2ed96f insns=534 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl16 entry=25d2ed970 bodybytes=2388 bodymin=25d2ed970 bodymax=25d2ee2c3 insns=597 thunk=false
+EXTRA name=_BrotliCompressFragmentTwoPassImpl17 entry=25d2ee2c4 bodybytes=2388 bodymin=25d2ee2c4 bodymax=25d2eec17 insns=597 thunk=false
+EXTRA name=_ShouldCompress entry=25d2eec18 bodybytes=424 bodymin=25d2eec18 bodymax=25d2eedbf insns=106 thunk=false
+EXTRA name=_StoreCommands entry=25d2eedc0 bodybytes=1028 bodymin=25d2eedc0 bodymax=25d2ef1c3 insns=257 thunk=false
+EXTRA name=_crc32 entry=25d2ef1c4 bodybytes=652 bodymin=25d2ef1c4 bodymax=25d2ef44f insns=163 thunk=false
+EXTRA name=_touchpadGetInfoWithCompressedBuffer entry=25d2ef450 bodybytes=76 bodymin=25d2ef450 bodymax=25d2ef49b insns=19 thunk=false
+EXTRA name=_codecReadHeader entry=25d2ef49c bodybytes=1176 bodymin=25d2ef49c bodymax=25d2ef933 insns=294 thunk=false
+EXTRA name=_codecWriteHeader entry=25d2ef934 bodybytes=892 bodymin=25d2ef934 bodymax=25d2efcaf insns=223 thunk=false
+EXTRA name=_touchpadCodecCreate entry=25d2efcb0 bodybytes=232 bodymin=25d2efcb0 bodymax=25d2efd97 insns=58 thunk=false
+EXTRA name=_codecResetModel entry=25d2efd98 bodybytes=84 bodymin=25d2efd98 bodymax=25d2efdeb insns=21 thunk=false
+EXTRA name=_touchpadCodecDestroy entry=25d2efdec bodybytes=48 bodymin=25d2efdec bodymax=25d2efe1b insns=12 thunk=false
+EXTRA name=_codecGetFooterID entry=25d2efe1c bodybytes=48 bodymin=25d2efe1c bodymax=25d2efe4b insns=12 thunk=false
+EXTRA name=_lzx_decoder_init entry=25d2efe4c bodybytes=108 bodymin=25d2efe4c bodymax=25d2efeb7 insns=27 thunk=false
+EXTRA name=_brotli_decode_buffer entry=25d2efeb8 bodybytes=68 bodymin=25d2efeb8 bodymax=25d2efefb insns=17 thunk=false
+EXTRA name=_brotli_encode_buffer entry=25d2efefc bodybytes=72 bodymin=25d2efefc bodymax=25d2eff43 insns=18 thunk=false
+EXTRA name=_brotli_stream_process entry=25d2eff44 bodybytes=188 bodymin=25d2eff44 bodymax=25d2effff insns=47 thunk=false
+EXTRA name=_brotli_stream_init entry=25d2f0000 bodybytes=224 bodymin=25d2f0000 bodymax=25d2f00df insns=56 thunk=false
+EXTRA name=_brotli_stream_end entry=25d2f00e0 bodybytes=76 bodymin=25d2f00e0 bodymax=25d2f012b insns=19 thunk=false
+EXTRA name=_yzip_plane_encoder_allocate entry=25d2f012c bodybytes=232 bodymin=25d2f012c bodymax=25d2f0213 insns=58 thunk=false
+EXTRA name=_yzip_plane_decoder_allocate entry=25d2f0214 bodybytes=104 bodymin=25d2f0214 bodymax=25d2f027b insns=26 thunk=false
+EXTRA name=_yzip_plane_encoder_phase1 entry=25d2f027c bodybytes=1860 bodymin=25d2f027c bodymax=25d2f09bf insns=465 thunk=false
+EXTRA name=_init_quantization_lut entry=25d2f09c0 bodybytes=288 bodymin=25d2f09c0 bodymax=25d2f0adf insns=72 thunk=false
+EXTRA name=_yzip_plane_encoder_phase2 entry=25d2f0ae0 bodybytes=1708 bodymin=25d2f0ae0 bodymax=25d2f118b insns=427 thunk=false
+EXTRA name=_yzip_plane_decoder entry=25d2f118c bodybytes=1556 bodymin=25d2f118c bodymax=25d2f179f insns=389 thunk=false
+EXTRA name=__tr_init entry=25d2f17a0 bodybytes=80 bodymin=25d2f17a0 bodymax=25d2f17ef insns=20 thunk=false
+EXTRA name=_init_block entry=25d2f17f0 bodybytes=100 bodymin=25d2f17f0 bodymax=25d2f1853 insns=25 thunk=false
+EXTRA name=__tr_stored_block entry=25d2f1854 bodybytes=324 bodymin=25d2f1854 bodymax=25d2f1997 insns=81 thunk=false
+EXTRA name=__tr_align entry=25d2f1998 bodybytes=480 bodymin=25d2f1998 bodymax=25d2f1b77 insns=120 thunk=false
+EXTRA name=_bi_flush entry=25d2f1b78 bodybytes=144 bodymin=25d2f1b78 bodymax=25d2f1c07 insns=36 thunk=false
+EXTRA name=__tr_flush_block entry=25d2f1c08 bodybytes=1332 bodymin=25d2f1c08 bodymax=25d2f213b insns=333 thunk=false
+EXTRA name=_build_tree entry=25d2f213c bodybytes=1168 bodymin=25d2f213c bodymax=25d2f25cb insns=292 thunk=false
+EXTRA name=_compress_block entry=25d2f25cc bodybytes=952 bodymin=25d2f25cc bodymax=25d2f2983 insns=238 thunk=false
+EXTRA name=_bi_windup entry=25d2f2984 bodybytes=100 bodymin=25d2f2984 bodymax=25d2f29e7 insns=25 thunk=false
+EXTRA name=_pqdownheap entry=25d2f29e8 bodybytes=228 bodymin=25d2f29e8 bodymax=25d2f2acb insns=57 thunk=false
+EXTRA name=_scan_tree entry=25d2f2acc bodybytes=260 bodymin=25d2f2acc bodymax=25d2f2bcf insns=65 thunk=false
+EXTRA name=_send_tree entry=25d2f2bd0 bodybytes=1172 bodymin=25d2f2bd0 bodymax=25d2f3063 insns=293 thunk=false
+EXTRA name=_BrotliInitDistanceParams entry=25d2f3064 bodybytes=284 bodymin=25d2f3064 bodymax=25d2f317f insns=71 thunk=false
+EXTRA name=_BrotliBuildMetaBlock entry=25d2f3180 bodybytes=1812 bodymin=25d2f3180 bodymax=25d2f3893 insns=453 thunk=false
+EXTRA name=_ComputeDistanceCost entry=25d2f3894 bodybytes=472 bodymin=25d2f3894 bodymax=25d2f3a6b insns=118 thunk=false
+EXTRA name=_BrotliBuildMetaBlockGreedy entry=25d2f3a6c bodybytes=1616 bodymin=25d2f3a6c bodymax=25d2f40bb insns=404 thunk=false
+EXTRA name=_BrotliOptimizeHistograms entry=25d2f40bc bodybytes=272 bodymin=25d2f40bc bodymax=25d2f41cb insns=68 thunk=false
+EXTRA name=_InitBlockSplitterLiteral entry=25d2f41cc bodybytes=464 bodymin=25d2f41cc bodymax=25d2f439b insns=116 thunk=false
+EXTRA name=_InitBlockSplitterCommand entry=25d2f439c bodybytes=468 bodymin=25d2f439c bodymax=25d2f456f insns=117 thunk=false
+EXTRA name=_InitBlockSplitterDistance entry=25d2f4570 bodybytes=464 bodymin=25d2f4570 bodymax=25d2f473f insns=116 thunk=false
+EXTRA name=_BlockSplitterAddSymbolCommand entry=25d2f4740 bodybytes=72 bodymin=25d2f4740 bodymax=25d2f4787 insns=18 thunk=false
+EXTRA name=_BlockSplitterAddSymbolLiteral entry=25d2f4788 bodybytes=72 bodymin=25d2f4788 bodymax=25d2f47cf insns=18 thunk=false
+EXTRA name=_BlockSplitterAddSymbolDistance entry=25d2f47d0 bodybytes=72 bodymin=25d2f47d0 bodymax=25d2f4817 insns=18 thunk=false
+EXTRA name=_BlockSplitterFinishBlockLiteral entry=25d2f4818 bodybytes=1480 bodymin=25d2f4818 bodymax=25d2f4ddf insns=370 thunk=false
+EXTRA name=_ContextBlockSplitterFinishBlock entry=25d2f4de0 bodybytes=2080 bodymin=25d2f4de0 bodymax=25d2f55ff insns=520 thunk=false
+EXTRA name=_BlockSplitterFinishBlockCommand entry=25d2f5600 bodybytes=1488 bodymin=25d2f5600 bodymax=25d2f5bcf insns=372 thunk=false
+EXTRA name=_BlockSplitterFinishBlockDistance entry=25d2f5bd0 bodybytes=1488 bodymin=25d2f5bd0 bodymax=25d2f619f insns=372 thunk=false
+EXTRA name=_MapStaticContexts entry=25d2f61a0 bodybytes=172 bodymin=25d2f61a0 bodymax=25d2f624b insns=43 thunk=false
+EXTRA name=_lzfse_decode_scratch_size entry=25d2f624c bodybytes=20 bodymin=25d2f624c bodymax=25d2f625f insns=5 thunk=false
+EXTRA name=_lzfse_decode_buffer entry=25d2f6260 bodybytes=160 bodymin=25d2f6260 bodymax=25d2f62ff insns=40 thunk=false
+EXTRA name=_lzfseEncodeGetScratchSize entry=25d2f6300 bodybytes=40 bodymin=25d2f6300 bodymax=25d2f6327 insns=10 thunk=false
+EXTRA name=_lzfseEncodeSetStateScratch entry=25d2f6328 bodybytes=48 bodymin=25d2f6328 bodymax=25d2f6357 insns=12 thunk=false
+EXTRA name=_lzfseEncodeInitState entry=25d2f6358 bodybytes=172 bodymin=25d2f6358 bodymax=25d2f6403 insns=43 thunk=false
+EXTRA name=_lzfseEncodeTranslateState entry=25d2f6404 bodybytes=128 bodymin=25d2f6404 bodymax=25d2f6483 insns=32 thunk=false
+EXTRA name=_lzfseEncodeBase entry=25d2f6484 bodybytes=772 bodymin=25d2f6484 bodymax=25d2f6787 insns=193 thunk=false
+EXTRA name=_lzfseBackendMatch entry=25d2f6788 bodybytes=76 bodymin=25d2f6788 bodymax=25d2f67d3 insns=19 thunk=false
+EXTRA name=_lzfseEncodeFinish entry=25d2f67d4 bodybytes=168 bodymin=25d2f67d4 bodymax=25d2f687b insns=42 thunk=false
+EXTRA name=_lzfsePushMatch entry=25d2f687c bodybytes=748 bodymin=25d2f687c bodymax=25d2f6b67 insns=187 thunk=false
+EXTRA name=_lzfseEncodeMatches entry=25d2f6b68 bodybytes=3624 bodymin=25d2f6b68 bodymax=25d2f798f insns=906 thunk=false
+EXTRA name=_fse_adjust_freqs entry=25d2f7990 bodybytes=88 bodymin=25d2f7990 bodymax=25d2f79e7 insns=22 thunk=false
+EXTRA name=_deflateInit2_ entry=25d2f79e8 bodybytes=796 bodymin=25d2f79e8 bodymax=25d2f7d03 insns=199 thunk=false
+EXTRA name=_deflateEnd entry=25d2f7d04 bodybytes=236 bodymin=25d2f7d04 bodymax=25d2f7def insns=59 thunk=false
+EXTRA name=_deflateReset entry=25d2f7df0 bodybytes=308 bodymin=25d2f7df0 bodymax=25d2f7f23 insns=77 thunk=false
+EXTRA name=_deflate entry=25d2f7f24 bodybytes=2848 bodymin=25d2f7f24 bodymax=25d2f8a43 insns=712 thunk=false
+EXTRA name=_flush_pending entry=25d2f8a44 bodybytes=144 bodymin=25d2f8a44 bodymax=25d2f8ad3 insns=36 thunk=false
+EXTRA name=_deflate_huff entry=25d2f8ad4 bodybytes=360 bodymin=25d2f8ad4 bodymax=25d2f8c3b insns=90 thunk=false
+EXTRA name=_deflate_rle entry=25d2f8c3c bodybytes=852 bodymin=25d2f8c3c bodymax=25d2f8f8f insns=213 thunk=false
+EXTRA name=_deflate_stored entry=25d2f8f90 bodybytes=424 bodymin=25d2f8f90 bodymax=25d2f9137 insns=106 thunk=false
+EXTRA name=_deflate_fast entry=25d2f9138 bodybytes=840 bodymin=25d2f9138 bodymax=25d2f947f insns=210 thunk=false
+EXTRA name=_deflate_slow entry=25d2f9480 bodybytes=1100 bodymin=25d2f9480 bodymax=25d2f98cb insns=275 thunk=false
+EXTRA name=_fill_window entry=25d2f98cc bodybytes=588 bodymin=25d2f98cc bodymax=25d2f9b17 insns=147 thunk=false
+EXTRA name=_longest_match entry=25d2f9b18 bodybytes=528 bodymin=25d2f9b18 bodymax=25d2f9d27 insns=132 thunk=false
+EXTRA name=_adler32_vec entry=25d2f9d30 bodybytes=364 bodymin=25d2f9d30 bodymax=25d2f9e9b insns=91 thunk=false
+EXTRA name=_lzma_xz_buffer_decode entry=25d2f9ec8 bodybytes=820 bodymin=25d2f9ec8 bodymax=25d2fa1fb insns=205 thunk=false
+EXTRA name=_lzma_xz_buffer_decode_scratch_size entry=25d2fa1fc bodybytes=8 bodymin=25d2fa1fc bodymax=25d2fa203 insns=2 thunk=false
+EXTRA name=_xz_simple_crc32 entry=25d2fa204 bodybytes=80 bodymin=25d2fa204 bodymax=25d2fa253 insns=20 thunk=false
+EXTRA name=_xz_read_multi_byte entry=25d2fa254 bodybytes=144 bodymin=25d2fa254 bodymax=25d2fa2e3 insns=36 thunk=false
+EXTRA name=_lzma_stream_init entry=25d2fa2e4 bodybytes=176 bodymin=25d2fa2e4 bodymax=25d2fa393 insns=44 thunk=false
+EXTRA name=_lzma_stream_process entry=25d2fa394 bodybytes=176 bodymin=25d2fa394 bodymax=25d2fa443 insns=44 thunk=false
+EXTRA name=_lzma_stream_end entry=25d2fa444 bodybytes=52 bodymin=25d2fa444 bodymax=25d2fa477 insns=13 thunk=false
+EXTRA name=_lzma_stream_identify_algorithm entry=25d2fa478 bodybytes=24 bodymin=25d2fa478 bodymax=25d2fa48f insns=6 thunk=false
+EXTRA name=_touchpadCodecEncodeImage entry=25d2fa490 bodybytes=1592 bodymin=25d2fa490 bodymax=25d2faac7 insns=398 thunk=false
+EXTRA name=_lzma2_block_decode entry=25d2faac8 bodybytes=540 bodymin=25d2faac8 bodymax=25d2face3 insns=135 thunk=false
+EXTRA name=_lzfseDecode entry=25d2face4 bodybytes=2756 bodymin=25d2face4 bodymax=25d2fb7a7 insns=689 thunk=false
+EXTRA name=_cosl_model_update entry=25d2fb7a8 bodybytes=948 bodymin=25d2fb7a8 bodymax=25d2fbb5b insns=237 thunk=false
+EXTRA name=_cosl_codec_encode entry=25d2fbb5c bodybytes=2048 bodymin=25d2fbb5c bodymax=25d2fc35b insns=512 thunk=false
+EXTRA name=_cosl_codec_get_decoded_size entry=25d2fc35c bodybytes=260 bodymin=25d2fc35c bodymax=25d2fc45f insns=65 thunk=false
+EXTRA name=_cosl_codec_decode entry=25d2fc460 bodybytes=1244 bodymin=25d2fc460 bodymax=25d2fc93b insns=311 thunk=false
+EXTRA name=_cosl_model_create entry=25d2fc93c bodybytes=336 bodymin=25d2fc93c bodymax=25d2fca8b insns=84 thunk=false
+EXTRA name=_cosl_model_destroy entry=25d2fca8c bodybytes=52 bodymin=25d2fca8c bodymax=25d2fcabf insns=13 thunk=false
+EXTRA name=_cosl_model_save_codec entry=25d2fcac0 bodybytes=760 bodymin=25d2fcac0 bodymax=25d2fcdb7 insns=190 thunk=false
+EXTRA name=_cosl_codec_map entry=25d2fcdb8 bodybytes=536 bodymin=25d2fcdb8 bodymax=25d2fcfcf insns=134 thunk=false
+EXTRA name=_cosl_codec_unmap entry=25d2fcfd0 bodybytes=80 bodymin=25d2fcfd0 bodymax=25d2fd01f insns=20 thunk=false
+EXTRA name=_cosl_codec_get_id entry=25d2fd020 bodybytes=12 bodymin=25d2fd020 bodymax=25d2fd02b insns=3 thunk=false
+EXTRA name=_RavDecodeBlock entry=25d2fd02c bodybytes=4856 bodymin=25d2fd02c bodymax=25d2fe323 insns=1214 thunk=false
+EXTRA name=_lzma1_chunk_decode entry=25d2fe324 bodybytes=7512 bodymin=25d2fe324 bodymax=25d30007b insns=1878 thunk=false
+EXTRA name=_lz4_decode entry=25d30007c bodybytes=492 bodymin=25d30007c bodymax=25d300267 insns=123 thunk=false
+EXTRA name=BrotliFindAllStaticDictionaryMatches.cold.2 entry=25d300268 bodybytes=156 bodymin=25d300268 bodymax=25d300303 insns=39 thunk=false
+EXTRA-COUNT 479
+--- MSH SYMBOLS (all types) ---
+MSH-SYM name=_msh_decode_scratch_size addr=25d29ffa4 type=Function src=IMPORTED
+MSH-SYM name=_msh_decode_buffer addr=25d29ffac type=Function src=IMPORTED
+MSH-SYM name=_MshDecoderFetchStream addr=25d2a0dc8 type=Function src=IMPORTED
+MSH-SYM name=_msh_encode_scratch_size addr=25d2a0ea8 type=Function src=IMPORTED
+MSH-SYM name=_msh_encode_buffer addr=25d2a0edc type=Function src=IMPORTED
+MSH-SYM name=_MshEncoderFlush addr=25d2a2dc0 type=Function src=IMPORTED
+MSH-SYM name=_MshEncoderAppendStream addr=25d2a36e8 type=Function src=IMPORTED
+MSH-SYM name=MshCopyFirst16 addr=25d30033c type=Function src=ANALYSIS
+MSH-SYM name=_ZL14MshCopyFirst16Phj.rep_distance addr=25d30033c type=Label src=IMPORTED
+MSH-SYM name=MshCopyFirst16 addr=25d30034c type=Function src=ANALYSIS
+MSH-SYM name=_ZL14MshCopyFirst16Phj.rep_distance4 addr=25d30034c type=Label src=IMPORTED
+MSH-SYM name=MshCopyFirst16 addr=25d30035c type=Function src=ANALYSIS
+MSH-SYM name=_ZL14MshCopyFirst16Phj.rep_distance8 addr=25d30035c type=Label src=IMPORTED
+MSH-SYM name=_ZL14MshFilterMatchjj.maxDistance addr=25d3003a4 type=Label src=IMPORTED
+MSH-SYM name=s__msh_decode_scratch_size_26b464264 addr=26b464264 type=Label src=DEFAULT
+MSH-SYM name=s__msh_decode_buffer_26b46427d addr=26b46427d type=Label src=DEFAULT
+MSH-SYM name=s__MshDecoderFetchStream_26b464290 addr=26b464290 type=Label src=DEFAULT
+MSH-SYM name=s__msh_encode_scratch_size_26b4642a7 addr=26b4642a7 type=Label src=DEFAULT
+MSH-SYM name=s__msh_encode_buffer_26b4642c0 addr=26b4642c0 type=Label src=DEFAULT
+MSH-SYM name=s__MshEncoderFlush_26b4642d3 addr=26b4642d3 type=Label src=DEFAULT
+MSH-SYM name=s__MshEncoderAppendStream_26b4642e4 addr=26b4642e4 type=Label src=DEFAULT
+MSH-SYM name=s__ZL14MshCopyFirst16Phj.rep_dista_26b466c36 addr=26b466c36 type=Label src=DEFAULT
+MSH-SYM name=s__ZL14MshCopyFirst16Phj.rep_dista_26b466c5a addr=26b466c5a type=Label src=DEFAULT
+MSH-SYM name=s__ZL14MshCopyFirst16Phj.rep_dista_26b466c7f addr=26b466c7f type=Label src=DEFAULT
+MSH-SYM name=s__ZL14MshFilterMatchjj.maxDistanc_26b466ca4 addr=26b466ca4 type=Label src=DEFAULT
+MSH-SYM-COUNT 25
+--- MNEMONIC CENSUS PER MSH FUNC ---
+CENSUS _msh_decode_scratch_size distinct=2 total=2
+  MN mov 1
+  MN ret 1
+VECDETAIL _msh_decode_scratch_size count=1
+  V 25d29ffa4 2000a052 mov w0,#0x10000 |[w0] |[0x10000]
+CENSUS _msh_decode_buffer distinct=43 total=903
+  MN add 110
+  MN adrp 9
+  MN and 20
+  MN b 16
+  MN b.cc 12
+  MN b.cs 9
+  MN b.eq 6
+  MN b.gt 1
+  MN b.hi 25
+  MN b.ls 7
+  MN b.lt 1
+  MN b.ne 9
+  MN bfxil 17
+  MN bic 17
+  MN bl 7
+  MN cbnz 2
+  MN cbz 4
+  MN ccmp 2
+  MN clz 8
+  MN cmp 70
+  MN csel 15
+  MN ldp 14
+  MN ldr 75
+  MN ldrb 28
+  MN ldrh 19
+  MN ldur 20
+  MN ldurb 8
+  MN ldurh 2
+  MN lsl 39
+  MN lsr 56
+  MN mov 66
+  MN movi 2
+  MN mvn 1
+  MN orr 13
+  MN ret 1
+  MN stp 23
+  MN str 48
+  MN strb 8
+  MN stur 49
+  MN sub 44
+  MN subs 11
+  MN tbnz 5
+  MN ubfx 4
+VECDETAIL _msh_decode_buffer count=68
+  V 25d29ffe8 00e4006f movi v0.2D,#0x0 |[] |[0x0]
+  V 25d2a0000 28008052 mov w8,#0x1 |[w8] |[0x1]
+  V 25d2a0020 e50303aa mov x5,x3 |[x5] |[x3]
+  V 25d2a0024 e60300aa mov x6,x0 |[x6] |[x0]
+  V 25d2a0028 1e008052 mov w30,#0x0 |[w30] |[0x0]
+  V 25d2a002c 19008052 mov w25,#0x0 |[w25] |[0x0]
+  V 25d2a0054 1c018052 mov w28,#0x8 |[w28] |[0x8]
+  V 25d2a0058 14008012 mov w20,#0xffffffff |[w20] |[0xffffffff]
+  V 25d2a0074 ed031e2a mov w13,w30 |[w13] |[w30]
+  V 25d2a00a0 07008052 mov w7,#0x0 |[w7] |[0x0]
+  V 25d2a00cc 00008092 mov x0,#-0x1 |[x0] |[-0x1]
+  V 25d2a00d0 8f008052 mov w15,#0x4 |[w15] |[0x4]
+  V 25d2a00d8 07008052 mov w7,#0x0 |[w7] |[0x0]
+  V 25d2a018c 00e4006f movi v0.2D,#0x0 |[] |[0x0]
+  V 25d2a01b8 f50306aa mov x21,x6 |[x21] |[x6]
+  V 25d2a01bc f30301aa mov x19,x1 |[x19] |[x1]
+  V 25d2a01c8 09018052 mov w9,#0x8 |[w9] |[0x8]
+  V 25d2a01dc 0b008052 mov w11,#0x0 |[w11] |[0x0]
+  V 25d2a01fc f70301aa mov x23,x1 |[x23] |[x1]
+  V 25d2a0204 f60302aa mov x22,x2 |[x22] |[x2]
+  V 25d2a0208 e20318aa mov x2,x24 |[x2] |[x24]
+  V 25d2a020c f50305aa mov x21,x5 |[x21] |[x5]
+  V 25d2a0210 fa0306aa mov x26,x6 |[x26] |[x6]
+  V 25d2a0218 e6031aaa mov x6,x26 |[x6] |[x26]
+  V 25d2a021c e10317aa mov x1,x23 |[x1] |[x23]
+  V 25d2a0220 e20316aa mov x2,x22 |[x2] |[x22]
+  V 25d2a0224 e50315aa mov x5,x21 |[x5] |[x21]
+  V 25d2a0230 f90307aa mov x25,x7 |[x25] |[x7]
+  V 25d2a0240 08008052 mov w8,#0x0 |[w8] |[0x0]
+  V 25d2a027c e7030eaa mov x7,x14 |[x7] |[x14]
+  V 25d2a0280 e40310aa mov x4,x16 |[x4] |[x16]
+  V 25d2a0284 08008052 mov w8,#0x0 |[w8] |[0x0]
+  V 25d2a029c ee008052 mov w14,#0x7 |[w14] |[0x7]
+  V 25d2a02a4 f0030c2a mov w16,w12 |[w16] |[w12]
+  V 25d2a02e0 f50306aa mov x21,x6 |[x21] |[x6]
+  V 25d2a02e4 f30301aa mov x19,x1 |[x19] |[x1]
+  V 25d2a02ec f00304aa mov x16,x4 |[x16] |[x4]
+  V 25d2a02f0 ee0307aa mov x14,x7 |[x14] |[x7]
+  V 25d2a0314 e2030eaa mov x2,x14 |[x2] |[x14]
+  V 25d2a0318 f60310aa mov x22,x16 |[x22] |[x16]
+  V 25d2a038c e10313aa mov x1,x19 |[x1] |[x19]
+  V 25d2a0390 f00315aa mov x16,x21 |[x16] |[x21]
+  V 25d2a0398 83008052 mov w3,#0x4 |[w3] |[0x4]
+  V 25d2a039c e4038052 mov w4,#0x1f |[w4] |[0x1f]
+  V 25d2a03f4 0e018052 mov w14,#0x8 |[w14] |[0x8]
+  V 25d2a0874 83008052 mov w3,#0x4 |[w3] |[0x4]
+  V 25d2a0878 e4038052 mov w4,#0x1f |[w4] |[0x1f]
+  V 25d2a0904 39008052 mov w25,#0x1 |[w25] |[0x1]
+  V 25d2a0954 ea008052 mov w10,#0x7 |[w10] |[0x7]
+  V 25d2a0964 ed0315aa mov x13,x21 |[x13] |[x21]
+  V 25d2a0984 ee030daa mov x14,x13 |[x14] |[x13]
+  V 25d2a0a84 f7030baa mov x23,x11 |[x23] |[x11]
+  V 25d2a0aa4 fa0308aa mov x26,x8 |[x26] |[x8]
+  V 25d2a0aa8 08008052 mov w8,#0x0 |[w8] |[0x0]
+  V 25d2a0b00 e1031aaa mov x1,x26 |[x1] |[x26]
+  V 25d2a0b1c e4038052 mov w4,#0x1f |[w4] |[0x1f]
+  V 25d2a0b20 83008052 mov w3,#0x4 |[w3] |[0x4]
+  V 25d2a0bf0 f7030caa mov x23,x12 |[x23] |[x12]
+  V 25d2a0bf8 0c0080d2 mov x12,#0x0 |[x12] |[0x0]
+  V 25d2a0c3c 0c0080d2 mov x12,#0x0 |[x12] |[0x0]
+  V 25d2a0c70 0c0080d2 mov x12,#0x0 |[x12] |[0x0]
+  V 25d2a0c98 83008052 mov w3,#0x4 |[w3] |[0x4]
+  V 25d2a0c9c e4038052 mov w4,#0x1f |[w4] |[0x1f]
+  V 25d2a0d18 07008052 mov w7,#0x0 |[w7] |[0x0]
+  V 25d2a0d20 e70319aa mov x7,x25 |[x7] |[x25]
+  V 25d2a0d60 08008052 mov w8,#0x0 |[w8] |[0x0]
+  V 25d2a0d64 e70308aa mov x7,x8 |[x7] |[x8]
+  V 25d2a0d80 e00307aa mov x0,x7 |[x0] |[x7]
+CENSUS _MshDecoderFetchStream distinct=17 total=56
+  MN add 5
+  MN b 3
+  MN b.cs 1
+  MN b.eq 2
+  MN b.hi 1
+  MN b.ne 1
+  MN bl 3
+  MN cbnz 1
+  MN cmp 6
+  MN csetm 1
+  MN ldp 2
+  MN ldr 12
+  MN ldrb 1
+  MN mov 12
+  MN ret 1
+  MN stp 2
+  MN str 2
+VECDETAIL _MshDecoderFetchStream count=12
+  V 25d2a0dd4 f30303aa mov x19,x3 |[x19] |[x3]
+  V 25d2a0dd8 f40300aa mov x20,x0 |[x20] |[x0]
+  V 25d2a0e08 e803132a mov w8,w19 |[w8] |[w19]
+  V 25d2a0e10 e00302aa mov x0,x2 |[x0] |[x2]
+  V 25d2a0e14 e20308aa mov x2,x8 |[x2] |[x8]
+  V 25d2a0e1c 00008052 mov w0,#0x0 |[w0] |[0x0]
+  V 25d2a0e4c e803132a mov w8,w19 |[w8] |[w19]
+  V 25d2a0e54 e00302aa mov x0,x2 |[x0] |[x2]
+  V 25d2a0e58 e20308aa mov x2,x8 |[x2] |[x8]
+  V 25d2a0e60 00008052 mov w0,#0x0 |[w0] |[0x0]
+  V 25d2a0e78 00008012 mov w0,#0xffffffff |[w0] |[0xffffffff]
+  V 25d2a0e94 e30313aa mov x3,x19 |[x3] |[x19]
+CENSUS _msh_encode_scratch_size distinct=7 total=13
+  MN add 1
+  MN cmp 3
+  MN csel 3
+  MN mov 2
+  MN movk 1
+  MN orr 2
+  MN ret 1
+VECDETAIL _msh_encode_scratch_size count=2
+  V 25d2a0ea8 08008852 mov w8,#0x4000 |[w8] |[0x4000]
+  V 25d2a0eb4 89f19d52 mov w9,#0xef8c |[w9] |[0xef8c]
+CENSUS _msh_encode_buffer distinct=47 total=1977
+  MN add 300
+  MN adrp 7
+  MN and 12
+  MN b 82
+  MN b.cc 20
+  MN b.cs 30
+  MN b.eq 37
+  MN b.ge 5
+  MN b.gt 1
+  MN b.hi 29
+  MN b.le 2
+  MN b.ls 4
+  MN b.lt 7
+  MN b.ne 64
+  MN bic 3
+  MN bl 8
+  MN cbnz 2
+  MN cbz 24
+  MN ccmp 4
+  MN clz 33
+  MN cmp 206
+  MN csel 33
+  MN csneg 3
+  MN eor 40
+  MN ldp 12
+  MN ldr 278
+  MN ldrb 48
+  MN ldrh 6
+  MN lsl 14
+  MN lsr 32
+  MN mov 229
+  MN movi 2
+  MN movk 24
+  MN mul 21
+  MN mvn 3
+  MN orr 6
+  MN rbit 22
+  MN ret 2
+  MN stp 10
+  MN str 119
+  MN strb 18
+  MN stur 15
+  MN sub 129
+  MN subs 13
+  MN tbnz 1
+  MN tbz 2
+  MN tst 15
+VECDETAIL _msh_encode_buffer count=231
+  V 25d2a0ee4 00008052 mov w0,#0x0 |[w0] |[0x0]
+  V 25d2a0f0c f40302aa mov x20,x2 |[x20] |[x2]
+  V 25d2a0f14 0800b012 mov w8,#0x7fffffff |[w8] |[0x7fffffff]
+  V 25d2a0f20 00e4006f movi v0.2D,#0x0 |[] |[0x0]
+  V 25d2a0f64 88ad8252 mov w8,#0x156c |[w8] |[0x156c]
+  V 25d2a0f7c ea438452 mov w10,#0x221f |[w10] |[0x221f]
+  V 25d2a0f8c e9c19e52 mov w9,#0xf60f |[w9] |[0xf60f]
+  V 25d2a0f9c ea038852 mov w10,#0x401f |[w10] |[0x401f]
+  V 25d2a0fac eb058852 mov w11,#0x402f |[w11] |[0x402f]
+  V 25d2a0fdc 29008052 mov w9,#0x1 |[w9] |[0x1]
+  V 25d2a1004 09008852 mov w9,#0x4000 |[w9] |[0x4000]
+  V 25d2a100c 0024020f movi v0.2S,#0x40, LSL #8 |[] |[0x40]
+  V 25d2a1014 a9028052 mov w9,#0x15 |[w9] |[0x15]
+  V 25d2a1018 4a028052 mov w10,#0x12 |[w10] |[0x12]
+  V 25d2a102c 8b048052 mov w11,#0x24 |[w11] |[0x24]
+  V 25d2a1084 01008852 mov w1,#0x4000 |[w1] |[0x4000]
+  V 25d2a109c 88008052 mov w8,#0x4 |[w8] |[0x4]
+  V 25d2a10a4 e00317aa mov x0,x23 |[x0] |[x23]
+  V 25d2a10b8 1a008052 mov w26,#0x0 |[w26] |[0x0]
+  V 25d2a10c0 08088052 mov w8,#0x40 |[w8] |[0x40]
+  V 25d2a10c8 072096d2 mov x7,#0xb100 |[x7] |[0xb100]
+  V 25d2a10d8 1e20b6d2 mov x30,#0xb1000000 |[x30] |[0xb1000000]
+  V 25d2a10e4 29008052 mov w9,#0x1 |[w9] |[0x1]
+  V 25d2a10f8 3c008052 mov w28,#0x1 |[w28] |[0x1]
+  V 25d2a1158 fa0309aa mov x26,x9 |[x26] |[x9]
+  V 25d2a1170 f303132a mov w19,w19 |[w19] |[w19]
+  V 25d2a1198 f3030aaa mov x19,x10 |[x19] |[x10]
+  V 25d2a11a8 f303132a mov w19,w19 |[w19] |[w19]
+  V 25d2a11d0 f3030baa mov x19,x11 |[x19] |[x11]
+  V 25d2a11dc e20318aa mov x2,x24 |[x2] |[x24]
+  V 25d2a11e4 fb031eaa mov x27,x30 |[x27] |[x30]
+  V 25d2a11ec fe031baa mov x30,x27 |[x30] |[x27]
+  V 25d2a11f0 072096d2 mov x7,#0xb100 |[x7] |[0xb100]
+  V 25d2a1218 e8031c2a mov w8,w28 |[w8] |[w28]
+  V 25d2a1230 53008052 mov w19,#0x2 |[w19] |[0x2]
+  V 25d2a1244 f3030baa mov x19,x11 |[x19] |[x11]
+  V 25d2a1270 15008052 mov w21,#0x0 |[w21] |[0x0]
+  V 25d2a127c 30b6a3d2 mov x16,#0x1db10000 |[x16] |[0x1db10000]
+  V 25d2a12c4 e9031caa mov x9,x28 |[x9] |[x28]
+  V 25d2a12fc d3008052 mov w19,#0x6 |[w19] |[0x6]
+  V 25d2a1310 f3030caa mov x19,x12 |[x19] |[x12]
+  V 25d2a1378 fa0309aa mov x26,x9 |[x26] |[x9]
+  V 25d2a1380 88008052 mov w8,#0x4 |[w8] |[0x4]
+  V 25d2a145c 8a038052 mov w10,#0x1c |[w10] |[0x1c]
+  V 25d2a147c 0a008012 mov w10,#0xffffffff |[w10] |[0xffffffff]
+  V 25d2a1488 2a008052 mov w10,#0x1 |[w10] |[0x1]
+  V 25d2a14b4 e8038052 mov w8,#0x1f |[w8] |[0x1f]
+  V 25d2a14bc e8008052 mov w8,#0x7 |[w8] |[0x7]
+  V 25d2a14cc ea1f8052 mov w10,#0xff |[w10] |[0xff]
+  V 25d2a1520 78008052 mov w24,#0x3 |[w24] |[0x3]
+  V 25d2a1534 ea1f8052 mov w10,#0xff |[w10] |[0xff]
+  V 25d2a1588 ea0308aa mov x10,x8 |[x10] |[x8]
+  V 25d2a1618 e9031c2a mov w9,w28 |[w9] |[w28]
+  V 25d2a1648 96008052 mov w22,#0x4 |[w22] |[0x4]
+  V 25d2a165c f6030baa mov x22,x11 |[x22] |[x11]
+  V 25d2a1684 15008012 mov w21,#0xffffffff |[w21] |[0xffffffff]
+  V 25d2a1690 56008052 mov w22,#0x2 |[w22] |[0x2]
+  V 25d2a16a4 f6030baa mov x22,x11 |[x22] |[x11]
+  V 25d2a16b8 15008052 mov w21,#0x0 |[w21] |[0x0]
+  V 25d2a16ec 96008052 mov w22,#0x4 |[w22] |[0x4]
+  V 25d2a1700 f6030baa mov x22,x11 |[x22] |[x11]
+  V 25d2a1728 35008012 mov w21,#0xfffffffe |[w21] |[0xfffffffe]
+  V 25d2a1730 fb031caa mov x27,x28 |[x27] |[x28]
+  V 25d2a1734 f3031aaa mov x19,x26 |[x19] |[x26]
+  V 25d2a173c 88008052 mov w8,#0x4 |[w8] |[0x4]
+  V 25d2a17bc 01209652 mov w1,#0xb100 |[w1] |[0xb100]
+  V 25d2a1824 f3031caa mov x19,x28 |[x19] |[x28]
+  V 25d2a1868 68008052 mov w8,#0x3 |[w8] |[0x3]
+  V 25d2a187c e8030caa mov x8,x12 |[x8] |[x12]
+  V 25d2a18a8 c9008052 mov w9,#0x6 |[w9] |[0x6]
+  V 25d2a1934 8a038052 mov w10,#0x1c |[w10] |[0x1c]
+  V 25d2a1954 0a008012 mov w10,#0xffffffff |[w10] |[0xffffffff]
+  V 25d2a1960 2a008052 mov w10,#0x1 |[w10] |[0x1]
+  V 25d2a198c e8038052 mov w8,#0x1f |[w8] |[0x1f]
+  V 25d2a1994 e8008052 mov w8,#0x7 |[w8] |[0x7]
+  V 25d2a19a4 ea1f8052 mov w10,#0xff |[w10] |[0xff]
+  V 25d2a19f8 78008052 mov w24,#0x3 |[w24] |[0x3]
+  V 25d2a1a0c ea1f8052 mov w10,#0xff |[w10] |[0xff]
+  V 25d2a1a60 ea0308aa mov x10,x8 |[x10] |[x8]
+  V 25d2a1ac4 e8008052 mov w8,#0x7 |[w8] |[0x7]
+  V 25d2a1ad8 e8030baa mov x8,x11 |[x8] |[x11]
+  V 25d2a1b08 a8008052 mov w8,#0x5 |[w8] |[0x5]
+  V 25d2a1b1c e8030caa mov x8,x12 |[x8] |[x12]
+  V 25d2a1b48 c9008052 mov w9,#0x6 |[w9] |[0x6]
+  V 25d2a1bb0 fb031caa mov x27,x28 |[x27] |[x28]
+  V 25d2a1bb4 f60308aa mov x22,x8 |[x22] |[x8]
+  V 25d2a1bc4 8a048052 mov w10,#0x24 |[w10] |[0x24]
+  V 25d2a1bfc 56008052 mov w22,#0x2 |[w22] |[0x2]
+  V 25d2a1c20 f6030faa mov x22,x15 |[x22] |[x15]
+  V 25d2a1ca0 76008052 mov w22,#0x3 |[w22] |[0x3]
+  V 25d2a1cc4 f6030eaa mov x22,x14 |[x22] |[x14]
+  V 25d2a1cfc 15008052 mov w21,#0x0 |[w21] |[0x0]
+  V 25d2a1d20 fb031caa mov x27,x28 |[x27] |[x28]
+  V 25d2a1d24 f60308aa mov x22,x8 |[x22] |[x8]
+  V 25d2a1d4c fa0313aa mov x26,x19 |[x26] |[x19]
+  V 25d2a1d64 f6008052 mov w22,#0x7 |[w22] |[0x7]
+  V 25d2a1d84 f6030faa mov x22,x15 |[x22] |[x15]
+  V 25d2a1db4 8e048052 mov w14,#0x24 |[w14] |[0x24]
+  V 25d2a1dd4 f5030baa mov x21,x11 |[x21] |[x11]
+  V 25d2a1de4 f603162a mov w22,w22 |[w22] |[w22]
+  V 25d2a1e0c 15008052 mov w21,#0x0 |[w21] |[0x0]
+  V 25d2a1e1c f603162a mov w22,w22 |[w22] |[w22]
+  V 25d2a1e44 15008012 mov w21,#0xffffffff |[w21] |[0xffffffff]
+  V 25d2a1e4c 15008052 mov w21,#0x0 |[w21] |[0x0]
+  V 25d2a1e5c e803082a mov w8,w8 |[w8] |[w8]
+  V 25d2a1e84 e8030aaa mov x8,x10 |[x8] |[x10]
+  V 25d2a1e94 f603162a mov w22,w22 |[w22] |[w22]
+  V 25d2a1ebc 35008012 mov w21,#0xfffffffe |[w21] |[0xfffffffe]
+  V 25d2a1ec0 f6030aaa mov x22,x10 |[x22] |[x10]
+  V 25d2a1ed0 e803082a mov w8,w8 |[w8] |[w8]
+  V 25d2a1ef8 e8030aaa mov x8,x10 |[x8] |[x10]
+  V 25d2a1f00 15008012 mov w21,#0xffffffff |[w21] |[0xffffffff]
+  V 25d2a1f10 e803082a mov w8,w8 |[w8] |[w8]
+  V 25d2a1f38 e8030baa mov x8,x11 |[x8] |[x11]
+  V 25d2a1f44 35008012 mov w21,#0xfffffffe |[w21] |[0xfffffffe]
+  V 25d2a1f54 f603162a mov w22,w22 |[w22] |[w22]
+  V 25d2a1f7c f6030baa mov x22,x11 |[x22] |[x11]
+  V 25d2a1f8c f603162a mov w22,w22 |[w22] |[w22]
+  V 25d2a1fb4 f6030daa mov x22,x13 |[x22] |[x13]
+  V 25d2a1fc8 f603162a mov w22,w22 |[w22] |[w22]
+  V 25d2a1ff0 f6030baa mov x22,x11 |[x22] |[x11]
+  V 25d2a1ffc e20318aa mov x2,x24 |[x2] |[x24]
+  V 25d2a2000 fc0306aa mov x28,x6 |[x28] |[x6]
+  V 25d2a2008 1e20b6d2 mov x30,#0xb1000000 |[x30] |[0xb1000000]
+  V 25d2a2014 072096d2 mov x7,#0xb100 |[x7] |[0xb100]
+  V 25d2a2024 e6031caa mov x6,x28 |[x6] |[x28]
+  V 25d2a2040 fa0313aa mov x26,x19 |[x26] |[x19]
+  V 25d2a2054 75008052 mov w21,#0x3 |[w21] |[0x3]
+  V 25d2a2078 f5030eaa mov x21,x14 |[x21] |[x14]
+  V 25d2a20b0 13008052 mov w19,#0x0 |[w19] |[0x0]
+  V 25d2a20c0 f503152a mov w21,w21 |[w21] |[w21]
+  V 25d2a20e8 13008052 mov w19,#0x0 |[w19] |[0x0]
+  V 25d2a20f8 f503152a mov w21,w21 |[w21] |[w21]
+  V 25d2a2120 13008012 mov w19,#0xffffffff |[w19] |[0xffffffff]
+  V 25d2a2128 13008052 mov w19,#0x0 |[w19] |[0x0]
+  V 25d2a2138 e803082a mov w8,w8 |[w8] |[w8]
+  V 25d2a2160 e8030baa mov x8,x11 |[x8] |[x11]
+  V 25d2a2170 f503152a mov w21,w21 |[w21] |[w21]
+  V 25d2a2198 33008012 mov w19,#0xfffffffe |[w19] |[0xfffffffe]
+  V 25d2a219c f5030aaa mov x21,x10 |[x21] |[x10]
+  V 25d2a21ac e803082a mov w8,w8 |[w8] |[w8]
+  V 25d2a21d4 e8030baa mov x8,x11 |[x8] |[x11]
+  V 25d2a21dc 13008012 mov w19,#0xffffffff |[w19] |[0xffffffff]
+  V 25d2a21ec e803082a mov w8,w8 |[w8] |[w8]
+  V 25d2a2214 e8030caa mov x8,x12 |[x8] |[x12]
+  V 25d2a2220 33008012 mov w19,#0xfffffffe |[w19] |[0xfffffffe]
+  V 25d2a2230 f503152a mov w21,w21 |[w21] |[w21]
+  V 25d2a2258 f5030baa mov x21,x11 |[x21] |[x11]
+  V 25d2a2268 f503152a mov w21,w21 |[w21] |[w21]
+  V 25d2a2290 f5030baa mov x21,x11 |[x21] |[x11]
+  V 25d2a22a4 f503152a mov w21,w21 |[w21] |[w21]
+  V 25d2a22cc f5030aaa mov x21,x10 |[x21] |[x10]
+  V 25d2a22dc f503152a mov w21,w21 |[w21] |[w21]
+  V 25d2a2304 f5030aaa mov x21,x10 |[x21] |[x10]
+  V 25d2a2318 f503152a mov w21,w21 |[w21] |[w21]
+  V 25d2a2340 f5030aaa mov x21,x10 |[x21] |[x10]
+  V 25d2a2348 e20318aa mov x2,x24 |[x2] |[x24]
+  V 25d2a234c fc0306aa mov x28,x6 |[x28] |[x6]
+  V 25d2a2354 1e20b6d2 mov x30,#0xb1000000 |[x30] |[0xb1000000]
+  V 25d2a2360 072096d2 mov x7,#0xb100 |[x7] |[0xb100]
+  V 25d2a2370 e6031caa mov x6,x28 |[x6] |[x28]
+  V 25d2a239c e9031c2a mov w9,w28 |[w9] |[w28]
+  V 25d2a23cc 95008052 mov w21,#0x4 |[w21] |[0x4]
+  V 25d2a23e0 f5030baa mov x21,x11 |[x21] |[x11]
+  V 25d2a2408 13008012 mov w19,#0xffffffff |[w19] |[0xffffffff]
+  V 25d2a2414 55008052 mov w21,#0x2 |[w21] |[0x2]
+  V 25d2a2428 f5030baa mov x21,x11 |[x21] |[x11]
+  V 25d2a243c 13008052 mov w19,#0x0 |[w19] |[0x0]
+  V 25d2a2470 95008052 mov w21,#0x4 |[w21] |[0x4]
+  V 25d2a2484 f5030baa mov x21,x11 |[x21] |[x11]
+  V 25d2a24ac 33008012 mov w19,#0xfffffffe |[w19] |[0xfffffffe]
+  V 25d2a24b4 fb031caa mov x27,x28 |[x27] |[x28]
+  V 25d2a24bc 88008052 mov w8,#0x4 |[w8] |[0x4]
+  V 25d2a253c 13209652 mov w19,#0xb100 |[w19] |[0xb100]
+  V 25d2a25a4 ea031caa mov x10,x28 |[x10] |[x28]
+  V 25d2a25e8 68008052 mov w8,#0x3 |[w8] |[0x3]
+  V 25d2a25fc e8030daa mov x8,x13 |[x8] |[x13]
+  V 25d2a2628 c9008052 mov w9,#0x6 |[w9] |[0x6]
+  V 25d2a26b4 8a038052 mov w10,#0x1c |[w10] |[0x1c]
+  V 25d2a26d4 0a008012 mov w10,#0xffffffff |[w10] |[0xffffffff]
+  V 25d2a26e0 2a008052 mov w10,#0x1 |[w10] |[0x1]
+  V 25d2a270c e8038052 mov w8,#0x1f |[w8] |[0x1f]
+  V 25d2a2714 e8008052 mov w8,#0x7 |[w8] |[0x7]
+  V 25d2a2724 ea1f8052 mov w10,#0xff |[w10] |[0xff]
+  V 25d2a2778 78008052 mov w24,#0x3 |[w24] |[0x3]
+  V 25d2a278c ea1f8052 mov w10,#0xff |[w10] |[0xff]
+  V 25d2a27e0 ea0308aa mov x10,x8 |[x10] |[x8]
+  V 25d2a2844 e8008052 mov w8,#0x7 |[w8] |[0x7]
+  V 25d2a2858 e8030caa mov x8,x12 |[x8] |[x12]
+  V 25d2a2888 a8008052 mov w8,#0x5 |[w8] |[0x5]
+  V 25d2a289c e8030daa mov x8,x13 |[x8] |[x13]
+  V 25d2a28c8 c9008052 mov w9,#0x6 |[w9] |[0x6]
+  V 25d2a2930 fb031caa mov x27,x28 |[x27] |[x28]
+  V 25d2a2934 fa030aaa mov x26,x10 |[x26] |[x10]
+  V 25d2a2938 f50308aa mov x21,x8 |[x21] |[x8]
+  V 25d2a2948 8b048052 mov w11,#0x24 |[w11] |[0x24]
+  V 25d2a2980 55008052 mov w21,#0x2 |[w21] |[0x2]
+  V 25d2a29a4 f5030faa mov x21,x15 |[x21] |[x15]
+  V 25d2a29dc 13008052 mov w19,#0x0 |[w19] |[0x0]
+  V 25d2a29e0 fa030aaa mov x26,x10 |[x26] |[x10]
+  V 25d2a29fc 15209652 mov w21,#0xb100 |[w21] |[0xb100]
+  V 25d2a2a60 fa031baa mov x26,x27 |[x26] |[x27]
+  V 25d2a2aa8 75008052 mov w21,#0x3 |[w21] |[0x3]
+  V 25d2a2ac8 f5030daa mov x21,x13 |[x21] |[x13]
+  V 25d2a2aec ca008052 mov w10,#0x6 |[w10] |[0x6]
+  V 25d2a2b3c f5008052 mov w21,#0x7 |[w21] |[0x7]
+  V 25d2a2b5c f5030eaa mov x21,x14 |[x21] |[x14]
+  V 25d2a2b88 b5008052 mov w21,#0x5 |[w21] |[0x5]
+  V 25d2a2ba8 f5030daa mov x21,x13 |[x21] |[x13]
+  V 25d2a2bcc ca008052 mov w10,#0x6 |[w10] |[0x6]
+  V 25d2a2bfc 8d048052 mov w13,#0x24 |[w13] |[0x24]
+  V 25d2a2c1c f3030aaa mov x19,x10 |[x19] |[x10]
+  V 25d2a2c44 ea031aaa mov x10,x26 |[x10] |[x26]
+  V 25d2a2c48 fb031caa mov x27,x28 |[x27] |[x28]
+  V 25d2a2c4c fa030aaa mov x26,x10 |[x26] |[x10]
+  V 25d2a2c50 f50308aa mov x21,x8 |[x21] |[x8]
+  V 25d2a2c9c 0b008852 mov w11,#0x4000 |[w11] |[0x4000]
+  V 25d2a2cb0 f30306aa mov x19,x6 |[x19] |[x6]
+  V 25d2a2cb4 f50307aa mov x21,x7 |[x21] |[x7]
+  V 25d2a2cb8 f6031eaa mov x22,x30 |[x22] |[x30]
+  V 25d2a2cc0 fe0316aa mov x30,x22 |[x30] |[x22]
+  V 25d2a2cc4 e70315aa mov x7,x21 |[x7] |[x21]
+  V 25d2a2cc8 e60313aa mov x6,x19 |[x6] |[x19]
+  V 25d2a2ce0 e10303aa mov x1,x3 |[x1] |[x3]
+  V 25d2a2d14 aa008052 mov w10,#0x5 |[w10] |[0x5]
+  V 25d2a2d54 e10314aa mov x1,x20 |[x1] |[x20]
+  V 25d2a2d58 e20303aa mov x2,x3 |[x2] |[x3]
+  V 25d2a2d7c ea1f8052 mov w10,#0xff |[w10] |[0xff]
+  V 25d2a2d8c 00008052 mov w0,#0x0 |[w0] |[0x0]
+  V 25d2a2db0 08008052 mov w8,#0x0 |[w8] |[0x0]
+  V 25d2a2db4 09008052 mov w9,#0x0 |[w9] |[0x0]
+CENSUS _MshEncoderFlush distinct=43 total=586
+  MN add 99
+  MN addv 1
+  MN adrp 3
+  MN and 10
+  MN b 9
+  MN b.cc 4
+  MN b.cs 3
+  MN b.eq 3
+  MN b.hi 3
+  MN b.le 1
+  MN b.ls 3
+  MN b.ne 10
+  MN bic 10
+  MN bl 9
+  MN cbz 3
+  MN ccmp 4
+  MN clz 10
+  MN cmp 26
+  MN csel 5
+  MN dup 5
+  MN fmov 1
+  MN ld1 6
+  MN ldp 12
+  MN ldr 107
+  MN ldrb 2
+  MN ldur 5
+  MN lsl 26
+  MN lsr 14
+  MN mov 44
+  MN movi 2
+  MN mul 1
+  MN orr 7
+  MN ret 1
+  MN shl 2
+  MN st1 4
+  MN stp 15
+  MN str 63
+  MN strb 6
+  MN strh 5
+  MN stur 5
+  MN sturh 2
+  MN sub 29
+  MN subs 6
+VECDETAIL _MshEncoderFlush count=70
+  V 25d2a2de0 f40301aa mov x20,x1 |[x20] |[x1]
+  V 25d2a2de4 f30300aa mov x19,x0 |[x19] |[x0]
+  V 25d2a2efc 29008052 mov w9,#0x1 |[w9] |[0x1]
+  V 25d2a2f10 00e4006f movi v0.2D,#0x0 |[] |[0x0]
+  V 25d2a2f74 00008012 mov w0,#0xffffffff |[w0] |[0xffffffff]
+  V 25d2a3018 08108052 mov w8,#0x80 |[w8] |[0x80]
+  V 25d2a3020 080080d2 mov x8,#0x0 |[x8] |[0x0]
+  V 25d2a3024 09008052 mov w9,#0x0 |[w9] |[0x0]
+  V 25d2a3034 600d044e dup v0.4S,w11 |[] |[w11]
+  V 25d2a3038 410d044e dup v1.4S,w10 |[] |[w10]
+  V 25d2a3044 219ca24e mul v1.4S,v1.4S,v2.4S |[] |[] |[]
+  V 25d2a304c 620d044e dup v2.4S,w11 |[] |[w11]
+  V 25d2a3068 2354234f shl v3.4S,v1.4S,0x3 |[] |[] |[0x3]
+  V 25d2a307c 64040c5e dup s4,v3.S[0x1] |[s4] |[0x1]
+  V 25d2a3084 2380004d st1 {v3.S}[2],[x1] |[] |[x1] |[]
+  V 25d2a3088 4390004d st1 {v3.S}[3],[x2] |[] |[x2] |[]
+  V 25d2a309c 2384a04e add v3.4S,v1.4S,v0.4S |[] |[] |[]
+  V 25d2a30ac 64040c5e dup s4,v3.S[0x1] |[s4] |[0x1]
+  V 25d2a30b4 e381004d st1 {v3.S}[2],[x15] |[] |[x15] |[]
+  V 25d2a30b8 2184a24e add v1.4S,v1.4S,v2.4S |[] |[] |[]
+  V 25d2a30c4 0392004d st1 {v3.S}[3],[x16] |[] |[x16] |[]
+  V 25d2a30e4 e00313aa mov x0,x19 |[x0] |[x19]
+  V 25d2a30ec f50300aa mov x21,x0 |[x21] |[x0]
+  V 25d2a30fc e00313aa mov x0,x19 |[x0] |[x19]
+  V 25d2a3118 e00313aa mov x0,x19 |[x0] |[x19]
+  V 25d2a3130 e00313aa mov x0,x19 |[x0] |[x19]
+  V 25d2a3148 0b008052 mov w11,#0x0 |[w11] |[0x0]
+  V 25d2a3184 f9038052 mov w25,#0x1f |[w25] |[0x1f]
+  V 25d2a3188 1a008012 mov w26,#0xffffffff |[w26] |[0xffffffff]
+  V 25d2a31a0 f803022a mov w24,w2 |[w24] |[w2]
+  V 25d2a31d8 f603032a mov w22,w3 |[w22] |[w3]
+  V 25d2a3210 f603042a mov w22,w4 |[w22] |[w4]
+  V 25d2a3248 f603052a mov w22,w5 |[w22] |[w5]
+  V 25d2a3280 f603062a mov w22,w6 |[w22] |[w6]
+  V 25d2a32b8 f603072a mov w22,w7 |[w22] |[w7]
+  V 25d2a32f0 f6031b2a mov w22,w27 |[w22] |[w27]
+  V 25d2a3328 f6031c2a mov w22,w28 |[w22] |[w28]
+  V 25d2a335c eb0317aa mov x11,x23 |[x11] |[x23]
+  V 25d2a3388 ed038052 mov w13,#0x1f |[w13] |[0x1f]
+  V 25d2a338c 0e008012 mov w14,#0xffffffff |[w14] |[0xffffffff]
+  V 25d2a33f0 00e4006f movi v0.2D,#0x0 |[] |[0x0]
+  V 25d2a33f4 0a018052 mov w10,#0x8 |[w10] |[0x8]
+  V 25d2a3404 8191400d ld1 {v1.S}[1],[x12] |[] |[x12] |[]
+  V 25d2a3408 ec0308aa mov x12,x8 |[x12] |[x8]
+  V 25d2a340c 8181df4d ld1 {v1.S}[2],[x12], #0x4 |[] |[x12] |[0x4]
+  V 25d2a3410 a191404d ld1 {v1.S}[3],[x13] |[] |[x13] |[]
+  V 25d2a3418 a291400d ld1 {v2.S}[1],[x13] |[] |[x13] |[]
+  V 25d2a3420 8281404d ld1 {v2.S}[2],[x12] |[] |[x12] |[]
+  V 25d2a3424 a291404d ld1 {v2.S}[3],[x13] |[] |[x13] |[]
+  V 25d2a3428 2084a04e add v0.4S,v1.4S,v0.4S |[] |[] |[]
+  V 25d2a342c 4154234f shl v1.4S,v2.4S,0x3 |[] |[] |[0x3]
+  V 25d2a3430 0084a16e sub v0.4S,v0.4S,v1.4S |[] |[] |[]
+  V 25d2a3440 00b8b14e addv s0,v0.4S |[s0] |[]
+  V 25d2a3444 0800261e fmov w8,s0 |[w8] |[s0]
+  V 25d2a3450 080080d2 mov x8,#0x0 |[x8] |[0x0]
+  V 25d2a3454 1a008052 mov w26,#0x0 |[w26] |[0x0]
+  V 25d2a34a8 1c0080d2 mov x28,#0x0 |[x28] |[0x0]
+  V 25d2a34ac 1b008052 mov w27,#0x0 |[w27] |[0x0]
+  V 25d2a34d4 e20315aa mov x2,x21 |[x2] |[x21]
+  V 25d2a34f4 090080d2 mov x9,#0x0 |[x9] |[0x0]
+  V 25d2a34fc 0a048052 mov w10,#0x20 |[w10] |[0x20]
+  V 25d2a350c 0c008012 mov w12,#0xffffffff |[w12] |[0xffffffff]
+  V 25d2a3514 ee030a2a mov w14,w10 |[w14] |[w10]
+  V 25d2a3558 8a008052 mov w10,#0x4 |[w10] |[0x4]
+  V 25d2a35b0 00008052 mov w0,#0x0 |[w0] |[0x0]
+  V 25d2a35b4 087e9e52 mov w8,#0xf3f0 |[w8] |[0xf3f0]
+  V 25d2a35ec e91f8052 mov w9,#0xff |[w9] |[0xff]
+  V 25d2a3644 08188052 mov w8,#0xc0 |[w8] |[0xc0]
+  V 25d2a36d0 17008052 mov w23,#0x0 |[w23] |[0x0]
+  V 25d2a36d8 e20315aa mov x2,x21 |[x2] |[x21]
+CENSUS _MshEncoderAppendStream distinct=16 total=46
+  MN add 4
+  MN b 2
+  MN b.eq 2
+  MN bl 2
+  MN cbz 2
+  MN ccmp 2
+  MN cmp 2
+  MN ldp 5
+  MN ldr 4
+  MN ldrb 1
+  MN mov 11
+  MN ret 2
+  MN stp 3
+  MN str 2
+  MN strb 1
+  MN tbnz 1
+VECDETAIL _MshEncoderAppendStream count=11
+  V 25d2a36fc f50303aa mov x21,x3 |[x21] |[x3]
+  V 25d2a3700 f30302aa mov x19,x2 |[x19] |[x2]
+  V 25d2a3704 f40300aa mov x20,x0 |[x20] |[x0]
+  V 25d2a3710 e30313aa mov x3,x19 |[x3] |[x19]
+  V 25d2a3714 e40315aa mov x4,x21 |[x4] |[x21]
+  V 25d2a3748 20008052 mov w0,#0x1 |[w0] |[0x1]
+  V 25d2a3750 00008052 mov w0,#0x0 |[w0] |[0x0]
+  V 25d2a3774 e203152a mov w2,w21 |[w2] |[w21]
+  V 25d2a377c e10313aa mov x1,x19 |[x1] |[x19]
+  V 25d2a3784 00008052 mov w0,#0x0 |[w0] |[0x0]
+  V 25d2a378c 40008052 mov w0,#0x2 |[w0] |[0x2]
+CENSUS MshCopyFirst16 distinct=0 total=0
+VECDETAIL MshCopyFirst16 count=0
+CENSUS MshCopyFirst16 distinct=0 total=0
+VECDETAIL MshCopyFirst16 count=0
+CENSUS MshCopyFirst16 distinct=0 total=0
+VECDETAIL MshCopyFirst16 count=0

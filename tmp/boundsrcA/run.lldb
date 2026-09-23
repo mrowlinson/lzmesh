@@ -1,0 +1,8 @@
+settings set auto-confirm true
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/boundsrcA/harness
+command script import /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/boundsrcA/confirm.py
+breakpoint set -n mark
+breakpoint command add -s python -F confirm.mark_cb 1
+run
+script import confirm; confirm.confirm_summary()
+quit

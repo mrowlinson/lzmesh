@@ -1,0 +1,19 @@
+batchA batch ok=71 fail=0 sel=0xE05
+batchB batch ok=66 fail=0 sel=0xE05
+selC E00 batch ok=4 fail=0 sel=0xE00
+selD E00 batch ok=4 fail=0 sel=0xE00
+selC E01 batch ok=4 fail=0 sel=0xE01
+selD E01 batch ok=4 fail=0 sel=0xE01
+selC E05 batch ok=4 fail=0 sel=0xE05
+selD E05 batch ok=4 fail=0 sel=0xE05
+selC E09 batch ok=4 fail=0 sel=0xE09
+selD E09 batch ok=4 fail=0 sel=0xE09
+selA E05 batch ok=4 fail=0 sel=0xE05
+selB E05 batch ok=4 fail=0 sel=0xE05
+walk manifestA.txt clean=71 dirty=0
+walk manifestB.txt clean=66 dirty=0
+walk manifest_tiny2.txt clean=3 dirty=0
+walk manifest_selC.txt E05 clean=4 dirty=0
+walk manifest_selD.txt E05 clean=4 dirty=0
+det per16_4096 7c271e7406f1f736 7c271e7406f1f736 7c271e7406f1f736 match=True
+det C0 34362bbae7a4e594 34362bbae7a4e594 34362bbae7a4e594 match=True

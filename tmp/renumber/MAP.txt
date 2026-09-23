@@ -1,0 +1,101 @@
+# RENUMBER MAP — GAP-01 (tail was CR-1338; fresh block CR-1339..CR-1385, 47 IDs)
+# Format: <file-line> <old-label> <sense> <new-label> <section>
+# Footnote target (1st-use row line) listed per ID.
+# Triples (485..489): 2nd sense = AM3C, 3rd sense = CHNEL.
+# AM3C 490..492 unique but moved for block contiguity (old IDs vacated, no footnote).
+
+## DROPE 2nd use (11): old CR-347..357 -> new CR-1339..1349
+926 CR-347 ii CR-1339 DROPE §0 | foot@866
+928 CR-348 ii CR-1340 DROPE notail | foot@868
+930 CR-349 ii CR-1341 DROPE k-rows | foot@870
+932 CR-350 ii CR-1342 DROPE §3 | foot@872
+934 CR-351 ii CR-1343 DROPE §4-E2/E3 | foot@874
+936 CR-352 ii CR-1344 DROPE §4-E4/E5/E6 | foot@876
+938 CR-353 ii CR-1345 DROPE §5-R1 | foot@878
+940 CR-354 ii CR-1346 DROPE §5-R2/R3/R4 | foot@880
+942 CR-355 ii CR-1347 DROPE §5-R5 | foot@882
+944 CR-356 ii CR-1348 DROPE §6 | foot@884
+946 CR-357 ii CR-1349 DROPE §7 | foot@886
+
+## HUFFM 2nd use (6): old CR-358..363 -> new CR-1350..1355
+950 CR-358 ii CR-1350 HUFFM §0 | foot@888
+952 CR-359 ii CR-1351 HUFFM §1-maxbits | foot@890
+954 CR-360 ii CR-1352 HUFFM §1-len>10 | foot@892
+956 CR-361 ii CR-1353 HUFFM §2-Kraft | foot@894
+958 CR-362 ii CR-1354 HUFFM §3-meta67 | foot@896
+960 CR-363 ii CR-1355 HUFFM harness | foot@898
+
+## TABSP 2nd use (6): old CR-376..381 -> new CR-1356..1361
+982 CR-376 ii CR-1356 TABSP §0+§1 | foot@964
+984 CR-377 ii CR-1357 TABSP §3-LUT | foot@966
+986 CR-378 ii CR-1358 TABSP §3-fixed512 | foot@968
+988 CR-379 ii CR-1359 TABSP §2-shared | foot@970
+990 CR-380 ii CR-1360 TABSP §1+§4 | foot@972
+992 CR-381 ii CR-1361 TABSP harness | foot@974
+
+## HASHM 2nd use (2): old CR-382/383 -> new CR-1362/1363
+996 CR-382 ii CR-1362 HASHM walk-first | foot@976
+998 CR-383 ii CR-1363 HASHM min-match | foot@978
+
+## CHAIN 2nd use (7): old CR-411..417 -> new CR-1364..1370
+1090 CR-411 ii CR-1364 CHAIN global | foot@1062
+1092 CR-412 ii CR-1365 CHAIN §a | foot@1064
+1094 CR-413 ii CR-1366 CHAIN §b | foot@1066
+1096 CR-414 ii CR-1367 CHAIN §c | foot@1068
+1098 CR-415 ii CR-1368 CHAIN §d | foot@1070
+1100 CR-416 ii CR-1369 CHAIN §e | foot@1072
+1102 CR-417 ii CR-1370 CHAIN harness | foot@1074
+
+## HUF2 2nd use (2): old CR-463/464 -> new CR-1371/1372
+1215 CR-463 ii CR-1371 HUF2 Kraft-gate | foot@1194
+1217 CR-464 ii CR-1372 HUF2 harness | foot@1196
+
+## AM3C (8): old CR-485..492 -> new CR-1373..1380
+1263 CR-485 ii CR-1373 AM3C provenance | foot@1251 (triple: 2nd=1373 3rd=1381)
+1265 CR-486 ii CR-1374 AM3C sweep | foot@1253 (triple: 2nd=1374 3rd=1382)
+1267 CR-487 ii CR-1375 AM3C near-far | foot@1255 (triple: 2nd=1375 3rd=1383)
+1269 CR-488 ii CR-1376 AM3C triple | foot@1257 (triple: 2nd=1376 3rd=1384)
+1271 CR-489 ii CR-1377 AM3C start-mid | foot@1259 (triple: 2nd=1377 3rd=1385)
+1273 CR-490 -- CR-1378 AM3C roundtrip (unique, moved contiguous; old ID vacated)
+1275 CR-491 -- CR-1379 AM3C near-wins (unique, moved contiguous; old ID vacated)
+1277 CR-492 -- CR-1380 AM3C port-harness (unique, moved contiguous; old ID vacated)
+
+## CHNEL 3rd use (5): old CR-485..489 -> new CR-1381..1385
+1281 CR-485 iii CR-1381 CHNEL design | (foot@1251)
+1283 CR-486 iii CR-1382 CHNEL headline | (foot@1253)
+1285 CR-487 iii CR-1383 CHNEL confirm | (foot@1255)
+1287 CR-488 iii CR-1384 CHNEL harness | (foot@1257)
+1289 CR-489 iii CR-1385 CHNEL lit_run-DOES | (foot@1259)
+
+## AMB rewrites
+L1243 CR-482: "closes CR-417 far-cross-block" -> "closes CR-417ii CHAIN far-cross-block"
+L1251 CR-485i: "closes CR-417 mid-C13" -> "closes CR-417ii CHAIN mid-C13" (+ triple footnote same line)
+L1255 CR-487i: "closes CR-417 HUFFMAN-chains" -> "closes CR-417ii CHAIN HUFFMAN-chains" (AMB-1 missed by opensweep)
+L1247 CR-484: NO numeric CR-417 ref found (opensweep listed 482/484; 484 has none) — no edit
+L1287 CR-488iii: AMB-2 "AMEND CR-411 + CR-417 CHAIN" KEPT as-is (explicit tags per task)
+L1299 CR-496: "AMENDS CR-488 max-extra-37" -> "AMENDS CR-489iii/CR-488iii CHNEL max-extra-37"
+AMB-4 (L900/916/918/920/922): i-sense self-narrows KEPT as-is
+
+## Inbound-ref fixes (step 5)
+L1295 CR-494: "extends CR-486 0..40" -> "extends CR-1382 CHNEL 0..40" (CHNEL iii-sense)
+L1321 CR-505: "consistent CR-491." -> "consistent CR-1379."
+L1327 CR-508: "+ CR-491 s4-short" -> "+ CR-1379 s4-short"
+L1335 CR-512: "Closes CR-492 U5" -> "Closes CR-1380 U5"
+L1405 CR-542: "closes CR-492-U7" -> "closes CR-1380-U7"
+L1415 CR-547: "Closes CR-492 U7" -> "Closes CR-1380 U7"
+L1475 CR-574: "(CR-492-U6" -> "(CR-1380-U6"
+L3196: "CR-359/360/461" -> "CR-1351/1352/461" (HUFFM ii, >10-limb)
+L3204: "CR-332/348/351/353/448" -> "CR-332/1340/1343/1345/448" (DROPE ii, S1 u16le)
+L3205: "CR-376..383/435" -> "CR-376..383/1356..1363/435" (BOTH senses cited S2)
+L3206: "CR-358..363/392" -> "CR-1350..1355/392" (HUFFM ii)
+L3206: "CR-457..464/435" -> "CR-457..462/1371..1372/435" (HUF2; 457..462 unique stay)
+L3206: "/379/901" -> "/1359/901" (TABSP shared-slot ii)
+L3206: "non-fire CR-378/426" -> "non-fire CR-1358/426" (TABSP ii; C14ADJ i is lane-accounting, cannot be non-fire/MSB-LUT gloss)
+L3206: "/615/377;" -> "/615/1357;" (TABSP LUT ii; MSB-contiguous-LUT falsified is tablespace-static)
+L3207: "/411..417/480" -> "/1364..1370/480" (CHAIN ii, S4)
+L3207: "/480..489/493" -> "/480..489/1373..1385/493" (i-senses stay; AM3C+CHNEL appended contiguous)
+L3209: KEEP "CR-376..383" (S6 gloss names C14 read-write split = i-sense only)
+L3212: KEEP "415" (M2 table attribution = IDXH 415i host table bytes)
+L3235: "906/464/399" -> "906/1372/399" (HUF2 ii per GAPTABLE GAP-04 CR-464-U-H2; COPYE 464i is L-sweep, no H2)
+L3254: "(CR-359/360/461)" -> "(CR-1351/1352/461)" (HUFFM ii, >10-limb)
+RECORDS KEPT (audit history, not live citations): L3221-3228, L3232, L5160

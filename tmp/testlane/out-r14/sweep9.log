@@ -1,0 +1,26 @@
+selftest_pack1=0
+== d06 in=22 gold=23 emit=23 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== f1 in=512 gold=29 emit=29 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== f2 in=512 gold=32 emit=32 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== f3 in=512 gold=49 emit=49 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== f4 in=512 gold=25 emit=25 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== e5 in=510 gold=80 emit=80 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== h1 in=510 gold=402 emit=402 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== r43 in=43 gold=30 emit=30 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== d8 in=504 gold=36 emit=36 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== d9 in=504 gold=42 emit=42 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== t5a in=51 gold=57 emit=57 tag_g=00 tag_e=00: IDENT
+selftest_pack1=0
+== t5b in=510 gold=84 emit=84 tag_g=01 tag_e=01: IDENT
+selftest_pack1=0
+== h6 in=510 gold=84 emit=84 tag_g=01 tag_e=01: IDENT

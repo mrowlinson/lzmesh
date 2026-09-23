@@ -1,0 +1,106 @@
+(lldb) command source -s 0 'd4.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/d4.lldb'.
+(lldb) # d4: text L0 sentinel detail — old/new/reload per round
+(lldb) target create ./mesh_batch
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/mesh_batch' (arm64).
+(lldb) settings set target.run-args text
+(lldb) # L0 old: +872 before clz (x2=old window, w8=old bitpos)
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 872 -G true -C "p/x $x2" -C "p/x $w8"
+Breakpoint 1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 872, address = 0x0000000191757168
+(lldb) # L0 reload: +888 before and (x1=loaded 8B, w8=new bitpos)
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 888 -G true -C "p/x $x1" -C "p/x $w8"
+Breakpoint 2: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 888, address = 0x0000000191757178
+(lldb) # L0 new: +900 after orr (x2=new window)
+(lldb) br set -n HuffmanBufferDecodeWithLengths -R 900 -G true -C "p/x $x2"
+Breakpoint 3: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 900, address = 0x0000000191757184
+(lldb) run
+input=text n=60102 enc=145
+blk1 comp ds=60102 bo=29 fo=134 region=105 flags=0x0002 tok=5 len=10 lit=110 dist=5
+end@144
+BEFORE-DECODE
+(lldb)  p/x $x2
+(unsigned long) 0x00000000fdad2287
+(lldb)  p/x $w8
+(unsigned int) 0x00000021
+(lldb)  p/x $x1
+(unsigned long) 0x73704e86fb5a450e
+(lldb)  p/x $w8
+(unsigned int) 0x00000041
+(lldb)  p/x $x2
+(unsigned long) 0xb9b827437dad2287
+(lldb)  p/x $x2
+(unsigned long) 0x002e6e09d0df6b48
+(lldb)  p/x $w8
+(unsigned int) 0x00000041
+(lldb)  p/x $x1
+(unsigned long) 0x9673704e86fb5a45
+(lldb)  p/x $w8
+(unsigned int) 0x0000004b
+(lldb)  p/x $x2
+(unsigned long) 0x92ce6e09d0df6b48
+(lldb)  p/x $x2
+(unsigned long) 0x0049673704e86fb5
+(lldb)  p/x $w8
+(unsigned int) 0x0000004b
+(lldb)  p/x $x1
+(unsigned long) 0xa19673704e86fb5a
+(lldb)  p/x $w8
+(unsigned int) 0x00000054
+(lldb)  p/x $x2
+(unsigned long) 0x8a19673704e86fb5
+(lldb)  p/x $x2
+(unsigned long) 0x11432ce6e09d0df6
+(lldb)  p/x $w8
+(unsigned int) 0x00000054
+(lldb)  p/x $x1
+(unsigned long) 0xa19673704e86fb5a
+(lldb)  p/x $w8
+(unsigned int) 0x00000057
+(lldb)  p/x $x2
+(unsigned long) 0x81432ce6e09d0df6
+(lldb)  p/x $x2
+(unsigned long) 0x00000040a1967370
+(lldb)  p/x $w8
+(unsigned int) 0x00000057
+(lldb)  p/x $x1
+(unsigned long) 0xff8011a5a1967370
+(lldb)  p/x $w8
+(unsigned int) 0x00000070
+(lldb)  p/x $x2
+(unsigned long) 0xff8011a5a1967370
+(lldb)  p/x $x2
+(unsigned long) 0x000001ff00234b43
+(lldb)  p/x $w8
+(unsigned int) 0x00000070
+(lldb)  p/x $x1
+(unsigned long) 0xa135ff8011a5a196
+(lldb)  p/x $w8
+(unsigned int) 0x00000087
+(lldb)  p/x $x2
+(unsigned long) 0x81426bff00234b43
+AFTER-DECODE dec=60102 match=1
+Process 17087 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch2/mesh_batch' (arm64)
+Process 17087 exited with status = 0 (0x00000000)
+(lldb) br list
+Current breakpoints:
+1: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x2
+      p/x $w8
+
+  1.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 872, address = 0x0000000196313168, resolved, hit count = 6 
+
+2: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x1
+      p/x $w8
+
+  2.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 888, address = 0x0000000196313178, resolved, hit count = 6 
+
+3: name = 'HuffmanBufferDecodeWithLengths', locations = 1, resolved = 1, hit count = 6 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $x2
+
+  3.1: where = libcompression.dylib`HuffmanBufferDecodeWithLengths + 900, address = 0x0000000196313184, resolved, hit count = 6 
+
+(lldb) quit

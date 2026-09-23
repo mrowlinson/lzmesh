@@ -1,0 +1,17 @@
+G3 n=220 DN=65
+features=30
+--- best 1D (err, feat, thr, dir) ---
+  err=49 sfrac_max >= 0.078125 -> DN
+  err=51 sfrac_max >= 0.0703125 -> DN
+  err=58 sfrac_max >= 0.0859375 -> DN
+  err=58 sndist >= 7 -> DN
+  err=58 vndist >= 7 -> DN
+  err=59 sgt8 >= 19 -> DN
+  err=59 sgt8 >= 20 -> DN
+  err=59 sle8 >= 237 -> UP
+  err=59 sle8 >= 238 -> UP
+  err=62 vent >= 2.055341193209107 -> DN
+  err=62 vfrac_top >= 0.3515625 -> UP
+  err=62 vfrac_top >= 0.35546875 -> UP
+--- best 2D (err<8) ---
+  none <8

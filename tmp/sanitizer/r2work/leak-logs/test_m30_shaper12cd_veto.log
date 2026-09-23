@@ -1,0 +1,46 @@
+exit=0
+PASS  shaper12cd-veto Le01 tier1-D15-fo16 n=15
+PASS  shaper12cd-veto Le01 lit-huf-litc13 n=42
+PASS  shaper12cd-veto Le01 rem9-rlast8 n=31
+PASS  shaper12cd-veto Le01 rem9-rlast9 n=32
+PASS  shaper12cd-veto Le01 trailing-short n=15
+PASS  shaper12cd-veto Le01 trailing-r2 n=35
+PASS  shaper12cd-veto Le05 tier1-D15-fo16 n=15
+PASS  shaper12cd-veto Le05 lit-huf-litc13 n=42
+PASS  shaper12cd-veto Le05 rem9-rlast8 n=31
+PASS  shaper12cd-veto Le05 rem9-rlast9 n=32
+PASS  shaper12cd-veto Le05 trailing-short n=15
+PASS  shaper12cd-veto Le05 trailing-r2 n=35
+PASS  shaper12cd-veto Le09 tier1-D15-fo16 n=15
+PASS  shaper12cd-veto Le09 lit-huf-litc13 n=42
+PASS  shaper12cd-veto Le09 rem9-rlast8 n=31
+PASS  shaper12cd-veto Le09 rem9-rlast9 n=32
+PASS  shaper12cd-veto Le09 trailing-short n=15
+PASS  shaper12cd-veto Le09 trailing-r2 n=35
+---
+m30-shaper12cd-veto: pass=18 fail=0
+Process:         test_m30_shaper12cd_veto [43050]
+Path:            /Users/USER/*/test_m30_shaper12cd_veto
+Load Address:    0x1024f8000
+Identifier:      test_m30_shaper12cd_veto
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [43047]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:06:12.750 -0400
+Launch Time:     2026-09-17 15:06:12.743 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2592K
+Physical footprint (peak):  2592K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 43050: 189 nodes malloced for 30 KB
+Process 43050: 0 leaks for 0 total leaked bytes.
+

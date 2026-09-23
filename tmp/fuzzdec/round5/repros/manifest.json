@@ -1,0 +1,32 @@
+[
+  {
+    "name": "R5R1-rev-carried-e00",
+    "file": "R5R1-rev-carried-e00-s01-n100-sparse-0xe00-m13.bin",
+    "shard": "00",
+    "input": "s01-n100-sparse",
+    "selector": "0xe00",
+    "mut": "swap2",
+    "mut_idx": 13,
+    "raw_len": 100,
+    "stream_len": 51,
+    "sha16": "b6dd395739a94a12",
+    "head": "01640000000b002800c06009000000020008000200000004",
+    "bucket": "REVERSE_ASYM",
+    "verify": "oracle=refused port=ok plen=100"
+  },
+  {
+    "name": "R5R2-za-mut",
+    "file": "R5R2-za-mut-s06-n33-run-0xe00-m39.bin",
+    "shard": "03",
+    "input": "s06-n33-run",
+    "selector": "0xe00",
+    "mut": "byte1",
+    "mut_idx": 39,
+    "raw_len": 33,
+    "stream_len": 23,
+    "sha16": "8337d04257057c31",
+    "head": "01210000000c000c0041c01e49000100010021000000ff",
+    "bucket": "DEC_ZERO_ASYM",
+    "verify": "oracle=ok port=refused"
+  }
+]

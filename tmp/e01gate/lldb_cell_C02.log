@@ -1,0 +1,179 @@
+(lldb) command source -s 0 'sweep_one.cmds'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01gate/sweep_one.cmds'.
+(lldb) settings set auto-confirm true
+(lldb) target create ./gate_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01gate/gate_probe' (arm64).
+(lldb) br set -n gate_ready
+Breakpoint 1: where = gate_probe`gate_ready at gate_probe.c:25:77, address = 0x0000000100001070
+(lldb) run r 100 1 C02
+Process 18565 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01gate/gate_probe' (arm64)
+Process 18565 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100001070 gate_probe`gate_ready at gate_probe.c:25:77
+   22  	
+   23  	static uint32_t u32le(uint8_t *p) { return (uint32_t)p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16)|((uint32_t)p[3]<<24); }
+   24  	static uint32_t u16le(uint8_t *p) { return (uint32_t)p[0]|((uint32_t)p[1]<<8); }
+-> 25  	static void gate_ready(void) { /* lldb stop: lib loaded, about to encode */ }
+    	                                                                            ^
+   26  	
+   27  	int main(int argc, char **argv) {
+   28  	    if (argc < 4) { fprintf(stderr, "usage: %s <z|r> <n> <level> [id]\n", argv[0]); return 2; }
+Target 0: (gate_probe) stopped.
+(lldb) command script import ./findbps.py
+(lldb) script findbps.setup("C02")
+MOD /usr/lib/libcompression.dylib
+TEXT start=0x1963037c0 size=414668
+FIND S0=['0x19630ed84'] L0=['0x19630edb8'] L1=['0x19631053c'] T1=['0x196311318'] T2=['0x1963109d0']
+CHECK L0 computed=0x19630edb8 found=['0x19630edb8'] OK
+CHECK L1 computed=0x19631053c found=['0x19631053c'] OK
+CHECK T2 computed=0x1963109d0 found=['0x1963109d0'] OK
+BASE Enc=0x19630eb40 Flu=0x196310a9c
+BP DISP id=2 addr=0x19630ed84
+BP L0 id=3 addr=0x19630edb8
+BP L1 id=4 addr=0x19631053c
+BP Fpre id=5 addr=0x196310c18
+BP T1cmp id=6 addr=0x19631131c
+BP T1COMP id=7 addr=0x196311324
+BP T1RAW id=8 addr=0x196310c20
+BP Fneg1 id=9 addr=0x196310c5c
+BP T2cmp id=10 addr=0x1963109d0
+BP T2RAW id=11 addr=0x1963109d8
+BP T2keep id=12 addr=0x196310a3c
+DIS DISP:
+libcompression.dylib`msh_encode_buffer:
+    0x19630ed84 <+580>: cmp    w5, #0x4
+    0x19630ed88 <+584>: b.gt   0x19630eda0               ; <+608>
+    0x19630ed8c <+588>: cbz    w5, 0x19630edb8           ; <+632>
+    0x19630ed90 <+592>: cmp    w5, #0x1
+
+DIS T1cmp:
+libcompression.dylib`MshEncoderFlush:
+    0x19631131c <+2176>: cmp    w12, w10, uxth
+    0x196311320 <+2180>: b.le   0x196310c20               ; <+388>
+    0x196311324 <+2184>: ldp    w11, w10, [sp, #0x18]
+    0x196311328 <+2188>: orr    w10, w28, w10, lsl #3
+
+DIS T2cmp:
+libcompression.dylib`msh_encode_buffer:
+    0x1963109d0 <+7824>: cmp    w8, w3
+    0x1963109d4 <+7828>: b.ls   0x196310a3c               ; <+7932>
+    0x1963109d8 <+7832>: add    w8, w3, #0x5
+    0x1963109dc <+7836>: ldr    x9, [sp, #0x10]
+
+(lldb) continue
+HIT DISP #1 w5=0x00000001
+HIT L1 #1 
+HIT L1 #2 
+HIT L1 #3 
+HIT L1 #4 
+HIT L1 #5 
+HIT L1 #6 
+HIT L1 #7 
+HIT L1 #8 
+HIT L1 #9 
+HIT L1 #10 
+HIT L1 #11 
+HIT L1 #12 
+HIT L1 #13 
+HIT L1 #14 
+HIT L1 #15 
+HIT L1 #16 
+HIT L1 #17 
+HIT L1 #18 
+HIT L1 #19 
+HIT L1 #20 
+HIT L1 #21 
+HIT L1 #22 
+HIT L1 #23 
+HIT L1 #24 
+HIT L1 #25 
+HIT L1 #26 
+HIT L1 #27 
+HIT L1 #28 
+HIT L1 #29 
+HIT L1 #30 
+HIT L1 #31 
+HIT L1 #32 
+HIT L1 #33 
+HIT L1 #34 
+HIT L1 #35 
+HIT L1 #36 
+HIT L1 #37 
+HIT L1 #38 
+HIT L1 #39 
+HIT L1 #40 
+HIT L1 #41 
+HIT L1 #42 
+HIT L1 #43 
+HIT L1 #44 
+HIT L1 #45 
+HIT L1 #46 
+HIT L1 #47 
+HIT L1 #48 
+HIT L1 #49 
+HIT L1 #50 
+HIT L1 #51 
+HIT L1 #52 
+HIT L1 #53 
+HIT L1 #54 
+HIT L1 #55 
+HIT L1 #56 
+HIT L1 #57 
+HIT L1 #58 
+HIT L1 #59 
+HIT L1 #60 
+HIT L1 #61 
+HIT L1 #62 
+HIT L1 #63 
+HIT L1 #64 
+HIT L1 #65 
+HIT L1 #66 
+HIT L1 #67 
+HIT L1 #68 
+HIT L1 #69 
+HIT L1 #70 
+HIT L1 #71 
+HIT L1 #72 
+HIT L1 #73 
+HIT L1 #74 
+HIT L1 #75 
+HIT L1 #76 
+HIT L1 #77 
+HIT L1 #78 
+HIT L1 #79 
+HIT L1 #80 
+HIT L1 #81 
+HIT L1 #82 
+HIT L1 #83 
+HIT L1 #84 
+HIT L1 #85 
+HIT L1 #86 
+HIT L1 #87 
+HIT L1 #88 
+HIT L1 #89 
+HIT L1 #90 
+HIT L1 #91 
+HIT Fpre #1 w10=0x0002156c
+HIT T1cmp #1 w12(D)=0x00000064 w10(fo)=0x0000006f
+HIT T1RAW #1 
+HIT T2cmp #1 w8(outpos)=0x00000069 w3(n)=0x00000064
+HIT T2RAW #1 
+HIT T2keep #1 
+CELL id=C02 corp=r n=100 lvl=1 alg=0xE01 enc=106 dec=100 mok=1 nblk=1 sumD=100 walkok=1 termok=1
+WALK id=C02 [R D=100][END@105]
+Process 18565 resuming
+Process 18565 exited with status = 0 (0x00000000)
+(lldb) script findbps.report()
+REPORT cell=C02
+COUNT DISP = 1
+COUNT L0 = 0
+COUNT L1 = 91
+COUNT Fpre = 1
+COUNT T1cmp = 1
+COUNT T1COMP = 0
+COUNT T1RAW = 1
+COUNT Fneg1 = 0
+COUNT T2cmp = 1
+COUNT T2RAW = 1
+COUNT T2keep = 1
+(lldb) quit

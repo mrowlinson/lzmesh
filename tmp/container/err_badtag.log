@@ -1,0 +1,13 @@
+single-block invalid tags: reject 253/253
+2nd-block tag->02 dec=0
+2nd-block tag->03 dec=0
+2nd-block tag->7f dec=0
+2nd-block tag->80 dec=0
+2nd-block tag->fe dec=0
+--- single-byte streams ---
+single byte 00 dec=0
+single byte 01 dec=0
+single byte 02 dec=0
+single byte 7f dec=0
+single byte fe dec=0
+single byte ff dec=0

@@ -1,0 +1,45 @@
+# H1: P1540(R) alone vs after C(1539) vs after R(1547)
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1540_S38.bin enc=8198 tag=00 h8=3eefcc90
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1539_S38.bin enc=8188 tag=01 h8=1cb3125b
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1540_S38.bin enc=8198 tag=00 h8=3eefcc90
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1547_S38.bin enc=8198 tag=00 h8=219084d3
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1540_S38.bin enc=8198 tag=00 h8=3eefcc90
+# H2: P1539(C) alone vs after R(1540) vs after C(1541)
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1539_S38.bin enc=8188 tag=01 h8=1cb3125b
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1540_S38.bin enc=8198 tag=00 h8=3eefcc90
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1539_S38.bin enc=8188 tag=01 h8=1cb3125b
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1541_S38.bin enc=8193 tag=01 h8=7905b165
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1539_S38.bin enc=8188 tag=01 h8=1cb3125b
+# H3: ascending vs descending 1539..1546 in one process
+ASC:
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1539_S38.bin enc=8188 tag=01 h8=1cb3125b
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1540_S38.bin enc=8198 tag=00 h8=3eefcc90
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1541_S38.bin enc=8193 tag=01 h8=7905b165
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1542_S38.bin enc=8192 tag=01 h8=865b0884
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1543_S38.bin enc=8191 tag=01 h8=ebd3c3a8
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1544_S38.bin enc=8190 tag=01 h8=f6c12b33
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1545_S38.bin enc=8189 tag=01 h8=79650af7
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1546_S38.bin enc=8188 tag=01 h8=d88aae12
+DESC:
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1546_S38.bin enc=8188 tag=01 h8=d88aae12
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1545_S38.bin enc=8189 tag=01 h8=79650af7
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1544_S38.bin enc=8190 tag=01 h8=f6c12b33
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1543_S38.bin enc=8191 tag=01 h8=ebd3c3a8
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1542_S38.bin enc=8192 tag=01 h8=865b0884
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1541_S38.bin enc=8193 tag=01 h8=7905b165
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1540_S38.bin enc=8198 tag=00 h8=3eefcc90
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1539_S38.bin enc=8188 tag=01 h8=1cb3125b
+# H4: repeat P1540 x3 + P1539 x3 same process
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1540_S38.bin enc=8198 tag=00 h8=3eefcc90
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1540_S38.bin enc=8198 tag=00 h8=3eefcc90
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1540_S38.bin enc=8198 tag=00 h8=3eefcc90
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1539_S38.bin enc=8188 tag=01 h8=1cb3125b
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1539_S38.bin enc=8188 tag=01 h8=1cb3125b
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/b_fine_P1539_S38.bin enc=8188 tag=01 h8=1cb3125b
+# H5: size-flip P2000 sz40(C) vs sz41(R) predecessor swap
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/a_full_sz40_P2000.bin enc=8192 tag=01 h8=26f025cd
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/a_full_sz41_P2000.bin enc=8198 tag=00 h8=19518ed0
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/a_full_sz41_P2000.bin enc=8198 tag=00 h8=19518ed0
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/a_full_sz40_P2000.bin enc=8192 tag=01 h8=26f025cd
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/a_full_sz41_P2000.bin enc=8198 tag=00 h8=19518ed0
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/compraw2/logs/a_full_sz40_P2000.bin enc=8192 tag=01 h8=26f025cd

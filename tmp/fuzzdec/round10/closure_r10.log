@@ -1,0 +1,33 @@
+R9-only rows to redrive: 8
+{'was-REVERSE_ASYM/DEC_MUT/now-both-refused': 8}
+R10-only rows: 469
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 0) DEC_ZERO_ASYM append_garbage
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 13) DEC_ZERO_ASYM swap2
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 18) DEC_ZERO_ASYM append_garbage
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 19) DEC_ZERO_ASYM bit1
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 21) DEC_ZERO_ASYM byte1
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 23) DEC_ZERO_ASYM dup_concat
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 31) DEC_ZERO_ASYM swap2
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 36) DEC_ZERO_ASYM append_garbage
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 41) DEC_ZERO_ASYM dup_concat
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 5) DEC_ZERO_ASYM dup_concat
+ONLY8 ('00', 's00-n127-sparse', '0xe00', 'valid') DEC_ZERO_ASYM valid
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 0) DEC_ZERO_ASYM append_garbage
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 13) DEC_ZERO_ASYM swap2
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 18) DEC_ZERO_ASYM append_garbage
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 21) DEC_ZERO_ASYM byte1
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 23) DEC_ZERO_ASYM dup_concat
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 3) DEC_ZERO_ASYM byte1
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 31) DEC_ZERO_ASYM swap2
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 36) DEC_ZERO_ASYM append_garbage
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 41) DEC_ZERO_ASYM dup_concat
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 5) DEC_ZERO_ASYM dup_concat
+ONLY8 ('00', 's01-n129-alphabet', '0xe00', 'valid') DEC_ZERO_ASYM valid
+ONLY8 ('00', 's01-n257-sparse', '0xe00', 0) DEC_ZERO_ASYM append_garbage
+ONLY8 ('00', 's01-n257-sparse', '0xe00', 18) DEC_ZERO_ASYM append_garbage
+ONLY8 ('00', 's01-n257-sparse', '0xe00', 23) DEC_ZERO_ASYM dup_concat
+ONLY8 ('00', 's01-n257-sparse', '0xe00', 3) DEC_ZERO_ASYM byte1
+ONLY8 ('00', 's01-n257-sparse', '0xe00', 36) DEC_ZERO_ASYM append_garbage
+ONLY8 ('00', 's01-n257-sparse', '0xe00', 41) DEC_ZERO_ASYM dup_concat
+ONLY8 ('00', 's01-n257-sparse', '0xe00', 5) DEC_ZERO_ASYM dup_concat
+ONLY8 ('00', 's01-n257-sparse', '0xe00', 'valid') DEC_ZERO_ASYM valid

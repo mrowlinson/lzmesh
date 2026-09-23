@@ -1,0 +1,6 @@
+=== sd=4398 pos=61 ntok=15
+  clean_n=255
+  oracle_clean_n=45 runmax=50 overhangmax=44 runs=[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+=== sd=4343 pos=70 ntok=17
+  clean_n=255
+  oracle_clean_n=19 runmax=24 overhangmax=18 runs=[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]

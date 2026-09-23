@@ -1,0 +1,8 @@
+# U6 host build record (single-build caveat stays)
+sw_vers: macOS 27.0 build 26A428
+uname: Darwin 27.0.0 xnu-13432.1.9 RELEASE_ARM64_T6000 arm64
+TARGET_DYLIB: /usr/lib/libcompression.dylib (dyld shared-cache resident; no on-disk file; dlopen OK)
+Xcode: /Applications/Xcode.app/Contents/Developer ; SDK MacOSX27.0.sdk
+scratch: dec 65536 x4 sels; enc e00=323468 e01=1372044 e05=1388428 e09=8728460
+oracle: Apple compression_decode_buffer via tmp/copyedge/copydec (dlopen CLI, built from copydec.c)
+builds validated: 1 (this host only). second-build cross-check: NOT DONE (open).

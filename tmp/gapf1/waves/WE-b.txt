@@ -1,0 +1,5 @@
+# WE-b compact: cell pred auto_E05 mok enc_len modes counts term
+F1-049       pred=E01rep/E05lazy? auto=LAZY+1 ml=20 d=60 nd=1 rep=None lit=49 tok=f2 mok=1 enc=205 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=166/dc=4 term=n(95,1,None) walk=True
+  E01: mok=1 enc=207 toks=[(0, 100, 99, 11, 60, 1, 'e9', None, 0), (1, 111, 0, 11, 90, 1, '29', None, 4), (2, 170, 48, 12, 150, 1, 'ea', None, 3), (3, 182, 0, 9, 60, 1, '27', None, 0), (4, 208, 17, 95, 1, 1, 'ff', None, 0)]
+F1-050       pred=E05flips/E01same? auto=TAKE ml=12 d=150 nd=1 rep=None lit=48 tok=ea mok=1 enc=206 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=4/lit=166/dc=4 term=n(95,1,None) walk=True
+  E01: mok=1 enc=208 toks=[(0, 100, 99, 11, 60, 1, 'e9', None, 0), (1, 111, 0, 11, 90, 1, '29', None, 4), (2, 170, 48, 12, 150, 1, 'ea', None, 3), (3, 183, 1, 8, 60, 1, '66', None, 0), (4, 208, 17, 95, 1, 1, 'ff', None, 0)]

@@ -1,0 +1,12 @@
+HTTP/1.1 302 Redirect
+Date: Wed, 16 Sep 2026 16:51:51 GMT
+Connection: keep-alive
+Via: http/1.1 usewr1-edge-bx-020.ts.apple.com (acdn/331.16659)
+Cache-Control: no-store
+Location: https://github.com/apple-oss-distributions/LZFSE/archive/refs/tags/index.html
+Content-Type: text/html
+Content-Language: en
+X-Cache: none
+CDNUUID: 5b120ce3-b6fe-4416-a810-67c6b4f210b7-17708751571
+Content-Length: 257
+

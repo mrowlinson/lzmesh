@@ -1,0 +1,12 @@
+CR-1223 gap07b9 ruled-out. [MEASURED+INFERRED]
+- NO insert-at-visited-only (F1: interiors found p3; starts+interiors inserted).
+- NO SP1 parity skip (F2: S odd 8/8 identical even modulo take1).
+- NO per-literal budget spend (F3: 20K/60K/100K single RAW; S5.4b token-only survives).
+- NO rep-2/3/4 takes (F4: M02/M03/M04 + V03/C15 accidentals all no-take).
+- NO litrun-gated rep (P01 litrun0 taken refutes).
+- NO H8 ratio gate 0.15 (F6: 0.056 COMP; threshold in (0.003,0.056)).
+- NO run-length skip trigger (F5: L100/0 L700/2 L6000/0 uncorrelated).
+- NO single-block sensitivity for 21/22 threshold (C03/C04 CONFIRMED 21/22 exact).
+- NO transmitted-table cost fear for P-group (16/16 incl lic/tc/dsb finder core sound).
+- NO backext proof either way (F8: ambiguous, not disproven).
+- Part A verdict: CORRECT any contrary S5.4/S5.8/H8 reading per above.

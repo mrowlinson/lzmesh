@@ -1,0 +1,10 @@
+flip=3 P2=a0a1a2a3a4a0a1a2 tail-neighbors=cccca0a1a2a3a4a0a1a2dddddddd
+  enc=47 dec=16777424 match=1 enc_cap=16781520 in=16777424 sel=0xe05 dylib=/usr/lib/libcompression.dylib
+  hex: 01d000000124002400a0a1a2a3a4a5a6a7cca0a1a2a3a4ddc7e14f05ffeeffff0002be040002030008000f000100ff
+  OK-EXACT [('comp', 16777424, 36, 36, 512, 3, 8, 15, 1, [0, 0, 0, 1])]
+  byte_region[9:36] = a0a1a2a3a4a5a6a7cca0a1a2a3a4ddc7e14f05ffeeffff0002be04
+flip=-3 P2=a0a1a2a3a4cccccc tail-neighbors=cccca0a1a2a3a4ccccccdddddddd
+  enc=47 dec=16777424 match=1 enc_cap=16781520 in=16777424 sel=0xe05 dylib=/usr/lib/libcompression.dylib
+  hex: 01d000000124002400a0a1a2a3a4a5a6a7cca0a1a2a3a4ddc7e14f05ffeeffff0002be070002030008000f000100ff
+  OK-EXACT [('comp', 16777424, 36, 36, 512, 3, 8, 15, 1, [0, 0, 0, 1])]
+  byte_region[9:36] = a0a1a2a3a4a5a6a7cca0a1a2a3a4ddc7e14f05ffeeffff0002be07

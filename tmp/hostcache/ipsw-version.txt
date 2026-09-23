@@ -1,0 +1,2 @@
+Version: 3.1.666, BuildCommit: fc3a83c65b23edba60c75e950e369e60a926cc5b
+lrwxr-xr-x  1 mrowlinson  admin  31 Mar 31 04:39 /opt/homebrew/bin/ipsw -> ../Cellar/ipsw/3.1.666/bin/ipsw

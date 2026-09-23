@@ -1,0 +1,16 @@
+U1 d=1610612736 L=8 tail=200 n=1610612944 algo=0xe05 dylib=/usr/lib/libcompression.dylib
+scratch enc=1388428 dec=65536
+enc=49
+wrote=49 enc_b3_1610M.bin
+dec=1610612944 expect=1610612944
+RT=OK
+EXIT=0
+file=enc_b3_1610M.bin len=49 nblk=1
+ b0 COMP pos=0 ds=1610612944 bo=30 fo=38 blen=48
+  flags=0200 tc=3 lc=7 litc=10 dc=1 ml=0 mt=0 mlen=0 md=1
+  lit[10]=a0a1a2a3a4a5a6a7ccdd
+  tok[3]=c7264f
+  len[7]=05ffeeffff5fbe
+  dist[1]=df
+  region=8 ib=3 idx=4 payload=4 lanes=[4, 0, 0, 0, 0, 0, 0, 0]
+  d0 sym=0xdf sb=27 low3=7 suf=67108864 dist=1610612736

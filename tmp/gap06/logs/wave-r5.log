@@ -1,0 +1,9 @@
+lib: /usr/lib/libcompression.dylib
+dec_scratch=65536
+R5-01: pred=5 meas=5 OK out=41 42 43 44 45
+R5-02: pred=5 meas=5 OK out=41 42 43 44 45
+R5-03: pred=5 meas=0 MISS out=
+R5-04: pred=15 meas=15 OK out=41 41 41 41 41 41 41 41 41 41 41 41 41 41 41
+R5-07: pred=5 meas=5 OK srclen=11 cap=64 outlen=5 sha=f0393febe8baaa55 
+R5-08: pred=0 meas=0 OK srclen=100 cap=1024 outlen=0 sha=- 
+SUMMARY: 6 cells, 1 miss

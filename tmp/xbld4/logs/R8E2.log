@@ -1,0 +1,10 @@
+=== forge R8E2 cap=1000 expect=1000 enclen=151327 ===
+--- L0 ---
+dec enclen=151327 cap=1000 scratch=null ret=1000
+--- L1 ---
+STATUS: dec enclen=151327 cap=1000 scratch=null ret=1000
+--- L2 ---
+STATUS: dec enclen=151327 cap=1000 scratch=null ret=1000
+declen L0=1000 L1=1000 L2=1000
+CROSSLEG=SAME
+EXPECT=PASS

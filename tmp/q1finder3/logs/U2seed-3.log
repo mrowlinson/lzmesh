@@ -1,0 +1,13 @@
+G2seed-1000-4-1-561 ds=[12, 28, 40, 52] Ls=None s=1 enc=7862 min_ns=38000 v=S tb=15 ml=12 tc=8 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+G2seed-1000-4-2-561 ds=[12, 28, 40, 52] Ls=None s=2 enc=7862 min_ns=38000 v=S tb=15 ml=12 tc=8 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+G2seed-1000-4-3-561 ds=[12, 28, 40, 52] Ls=None s=3 enc=7862 min_ns=38000 v=S tb=15 ml=12 tc=8 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+G2seed-1000-4-4-561 ds=[12, 28, 40, 52] Ls=None s=4 enc=7862 min_ns=38000 v=S tb=15 ml=12 tc=8 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+G2seed-1000-4-5-561 ds=[12, 28, 40, 52] Ls=None s=5 enc=7862 min_ns=38000 v=S tb=15 ml=12 tc=8 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+G2seed-1000-4-6-561 ds=[12, 28, 40, 52] Ls=None s=6 enc=7862 min_ns=38000 v=S tb=15 ml=12 tc=8 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+G2seed-1000-4-7-561 ds=[12, 28, 40, 52] Ls=None s=7 enc=7862 min_ns=39000 v=S tb=15 ml=12 tc=8 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+G2seed-1000-4-8-561 ds=[12, 28, 40, 52] Ls=None s=8 enc=7868 min_ns=39000 v=S tb=15 ml=12 tc=9 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+CHECKPOINT seed-gap0
+G2seed0-1000-4-1-561 ds=[12, 28, 40, 52] Ls=None s=1 enc=7997 min_ns=36000 v=S tb=15 ml=12 tc=4 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+G2seed0-1000-4-2-561 ds=[12, 28, 40, 52] Ls=None s=2 enc=7997 min_ns=36000 v=S tb=15 ml=12 tc=4 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+G2stag-1000-4-1-898 ds=[16, 28, 40, 52] Ls=[8, 12, 12, 12] s=1 enc=7866 min_ns=39000 v=S tb=230 ml=8 tc=8 {'v': 'S', 'd': 16, 'ml': 8, 'tb': 230, 'ti': 1, 'new': 1, 'eff': 8}
+G2stag-1000-4-1-898 ds=[16, 28, 40, 52] Ls=[12, 8, 12, 12] s=1 enc=7868 min_ns=40000 v=S tb=234 ml=12 tc=9 {'v': 'S', 'd': 16, 'ml': 12, 'tb': 234, 'ti': 3, 'new': 1, 'eff': 12}

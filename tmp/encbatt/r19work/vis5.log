@@ -1,0 +1,13 @@
+N=65 base-o=9 rest-o=8
+--- single-feature separators (base value vs all-mutant exclusion) ---
+separators=0
+--- parity details ---
+par0: base=1 mutants-ones=37/64
+par1: base=1 mutants-ones=38/64
+par2: base=0 mutants-ones=26/64
+par3: base=1 mutants-ones=40/64
+par4: base=1 mutants-ones=38/64
+par5: base=1 mutants-ones=38/64
+par6: base=1 mutants-ones=40/64
+par7: base=1 mutants-ones=38/64
+par8: base=1 mutants-ones=37/64

@@ -1,0 +1,11 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/s74b.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/s74b.lldb'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe' (arm64).
+(lldb) settings set auto-confirm true
+(lldb) br set -n main
+Breakpoint 1: where = dyn_probe`main + 28 at dyn_probe.c:18:24, address = 0x00000001000005a4
+(lldb) process launch --stop-at-entry
+Process 59975 launched: '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe' (arm64)
+(lldb) image list libcompression
+error: no modules found that match 'libcompression'

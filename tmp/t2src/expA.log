@@ -1,0 +1,268 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2src/expA.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2src/expA.lldb'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2src/t2src_probe_lldb
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2src/t2src_probe_lldb' (arm64).
+(lldb) settings set auto-confirm true
+(lldb) br set -n main
+Breakpoint 1: where = t2src_probe_lldb`main + 44 at t2src_probe.c:75:15, address = 0x0000000100000564
+(lldb) run 31560
+Process 23401 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2src/t2src_probe_lldb' (arm64)
+Process 23401 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000564 t2src_probe_lldb`main(argc=2, argv=0x000000016fdff218) at t2src_probe.c:75:15
+   72  	}
+   73  	
+   74  	int main(int argc, char **argv) {
+-> 75  	    void *h = dlopen("/usr/lib/libcompression.dylib", RTLD_NOW);
+    	              ^
+   76  	    if (!h) { fprintf(stderr, "dlopen fail %s\n", dlerror()); return 2; }
+   77  	    p_enc = dlsym(h, "compression_encode_buffer");
+   78  	    p_dec = dlsym(h, "compression_decode_buffer");
+Target 0: (t2src_probe_lldb) stopped.
+(lldb) br set -a 0x19630EB40
+Breakpoint 2: where = libcompression.dylib`msh_encode_buffer, address = 0x000000019630eb40
+(lldb) br command add 2
+(lldb) br set -a 0x19631093C
+Breakpoint 3: where = libcompression.dylib`msh_encode_buffer + 7676, address = 0x000000019631093c
+(lldb) br command add 3
+(lldb) br set -a 0x1963109B4
+Breakpoint 4: where = libcompression.dylib`msh_encode_buffer + 7796, address = 0x00000001963109b4
+(lldb) br command add 4
+(lldb) br set -a 0x196310944
+Breakpoint 5: where = libcompression.dylib`msh_encode_buffer + 7684, address = 0x0000000196310944
+(lldb) br command add 5
+(lldb) br set -a 0x196311394
+Breakpoint 6: where = libcompression.dylib`MshEncoderFlush + 2296, address = 0x0000000196311394
+(lldb) br command add 6
+(lldb) br set -a 0x1963113AC
+Breakpoint 7: where = libcompression.dylib`MshEncoderFlush + 2320, address = 0x00000001963113ac
+(lldb) br command add 7
+(lldb) br set -a 0x196310B84
+Breakpoint 8: where = libcompression.dylib`MshEncoderFlush + 232, address = 0x0000000196310b84
+(lldb) br command add 8
+(lldb) br set -a 0x196310BBC
+Breakpoint 9: where = libcompression.dylib`MshEncoderFlush + 288, address = 0x0000000196310bbc
+(lldb) br command add 9
+(lldb) continue
+(lldb)  p/x $x5
+(unsigned long) 0x0000000000000005
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b48
+(lldb)  continue
+Process 23401 resuming
+Command #3 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x00000000000024d5
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b48
+(lldb)  p/x $x28
+(unsigned long) 0x00000000000024cc
+(lldb)  continue
+Process 23401 resuming
+Command #4 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x00000000000024d5
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b48
+(lldb)  p/x $x10
+(unsigned long) 0x00000000000024cb
+(lldb)  continue
+Process 23401 resuming
+Command #4 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x0000000000000400
+(lldb)  continue
+Process 23401 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000008000
+(lldb)  p/x $x8
+(unsigned long) 0x000000000000f3f0
+(lldb)  continue
+Process 23401 resuming
+Command #3 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x0000000000008000
+(lldb)  continue
+Process 23401 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000007b49
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b48
+(lldb)  p/x $x28
+(unsigned long) 0x0000000000007b40
+(lldb)  continue
+Process 23401 resuming
+Command #4 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000007b49
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b48
+(lldb)  continue
+Process 23401 resuming
+Command #3 'continue' continued the target.
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000001587
+(lldb)  continue
+Process 23401 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x0000000000000800
+(lldb)  continue
+Process 23401 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000010000
+(lldb)  p/x $x8
+(unsigned long) 0x000000000000f3f0
+(lldb)  continue
+Process 23401 resuming
+Command #3 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x000000000000f3f0
+(lldb)  continue
+Process 23401 resuming
+Command #2 'continue' continued the target.
+CELL n=31560 enc=14842 dec=31560 mok=1 nb=2 walk=OK ds=65536 es=1388428
+  b0 tag01 raw=9420 fo=9 blen=4490 modes=1170 tok=2697 len=29 lit=395 dist=2653
+  b1 tag01 raw=22140 fo=10 blen=10331 modes=1106 tok=5511 len=1 lit=237 dist=5406
+Process 23401 resuming
+Process 23401 exited with status = 0 (0x00000000)
+(lldb) run 31561
+Process 23406 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2src/t2src_probe_lldb' (arm64)
+Process 23406 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000564 t2src_probe_lldb`main(argc=2, argv=0x000000016fdff218) at t2src_probe.c:75:15
+   72  	}
+   73  	
+   74  	int main(int argc, char **argv) {
+-> 75  	    void *h = dlopen("/usr/lib/libcompression.dylib", RTLD_NOW);
+    	              ^
+   76  	    if (!h) { fprintf(stderr, "dlopen fail %s\n", dlerror()); return 2; }
+   77  	    p_enc = dlsym(h, "compression_encode_buffer");
+   78  	    p_dec = dlsym(h, "compression_decode_buffer");
+Target 0: (t2src_probe_lldb) stopped.
+(lldb) continue
+(lldb)  p/x $x5
+(unsigned long) 0x0000000000000005
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b49
+(lldb)  continue
+Process 23406 resuming
+Command #3 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x00000000000024d5
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b49
+(lldb)  p/x $x28
+(unsigned long) 0x00000000000024cc
+(lldb)  continue
+Process 23406 resuming
+Command #4 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x00000000000024d5
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b49
+(lldb)  p/x $x10
+(unsigned long) 0x00000000000024cb
+(lldb)  continue
+Process 23406 resuming
+Command #4 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x0000000000000400
+(lldb)  continue
+Process 23406 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000008000
+(lldb)  p/x $x8
+(unsigned long) 0x000000000000f3f0
+(lldb)  continue
+Process 23406 resuming
+Command #3 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x0000000000008000
+(lldb)  continue
+Process 23406 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000007b49
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b49
+(lldb)  p/x $x28
+(unsigned long) 0x0000000000007b40
+(lldb)  continue
+Process 23406 resuming
+Command #4 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000007b49
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b49
+(lldb)  p/x $x10
+(unsigned long) 0x0000000000007b3f
+(lldb)  continue
+Process 23406 resuming
+Command #4 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x0000000000000800
+(lldb)  continue
+Process 23406 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000010000
+(lldb)  p/x $x8
+(unsigned long) 0x000000000000f3f0
+(lldb)  continue
+Process 23406 resuming
+Command #3 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x000000000000f3f0
+(lldb)  continue
+Process 23406 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000007b4e
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b49
+(lldb)  p/x $x28
+(unsigned long) 0x0000000000007b45
+(lldb)  continue
+Process 23406 resuming
+Command #4 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x0000000000007b4e
+(lldb)  p/x $x3
+(unsigned long) 0x0000000000007b49
+(lldb)  continue
+Process 23406 resuming
+Command #3 'continue' continued the target.
+(lldb)  p/x $x11
+(unsigned long) 0x0000000000000002
+(lldb)  continue
+Process 23406 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x0000000000000000
+(lldb)  continue
+Process 23406 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $x9
+(unsigned long) 0x000000000001e7e0
+(lldb)  p/x $x8
+(unsigned long) 0x000000000000f3f0
+(lldb)  continue
+Process 23406 resuming
+Command #3 'continue' continued the target.
+(lldb)  p/x $x8
+(unsigned long) 0x000000000000f3f0
+(lldb)  continue
+Process 23406 resuming
+Command #2 'continue' continued the target.
+CELL n=31561 enc=14843 dec=31561 mok=1 nb=3 walk=OK ds=65536 es=1388428
+  b0 tag01 raw=9420 fo=9 blen=4490 modes=1170 tok=2697 len=29 lit=395 dist=2653
+  b1 tag01 raw=22132 fo=9 blen=10318 modes=1042 tok=5510 len=0 lit=229 dist=5406
+  b2 raw tag00 raw=9
+Process 23406 resuming
+Process 23406 exited with status = 0 (0x00000000)
+(lldb) quit

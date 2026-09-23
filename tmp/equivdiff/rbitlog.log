@@ -1,0 +1,37 @@
+(lldb) command script import ./rbitlog.py
+rbitlog: command installed
+(lldb) rbitlog
+      v2 = {0x00 0x00 0x00 0x00 0x01 0x00 0x00 0x00 0x02 0x00 0x00 0x00 0x03 0x00 0x00 0x00}
+ovlp100 e=105 d=20100 ok=1
+per45 e=92 d=100000 ok=1
+rbitk e=375 d=16384 ok=1
+rbitlog: eb=0x19630eb40 rbit=0x19630ee34 mul=0x196310d2c
+rbitlog: V3 at mul:
+rbitlog: xor=0x0000000200000000 ctz=33(exp33) extra=4(exp4) base=w11=236 w8=240 len=w27=232 ok=True
+rbitlog: xor=0x0000000200000000 ctz=33(exp33) extra=4(exp4) base=w11=12 w8=16 len=w27=8 ok=True
+rbitlog: xor=0x0000000400000000 ctz=34(exp34) extra=4(exp4) base=w11=236 w8=240 len=w27=232 ok=True
+rbitlog: xor=0x0000000400000000 ctz=34(exp34) extra=4(exp4) base=w11=12 w8=16 len=w27=8 ok=True
+rbitlog: xor=0x0000000800000000 ctz=35(exp35) extra=4(exp4) base=w11=236 w8=240 len=w27=232 ok=True
+rbitlog: xor=0x0000000800000000 ctz=35(exp35) extra=4(exp4) base=w11=12 w8=16 len=w27=8 ok=True
+rbitlog: xor=0x0000001000000000 ctz=36(exp36) extra=4(exp4) base=w11=236 w8=240 len=w27=232 ok=True
+rbitlog: xor=0x88888888eac2b89e ctz=1(exp1) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: xor=0x0000060000000000 ctz=41(exp41) extra=5(exp5) base=w11=244 w8=249 len=w27=241 ok=True
+rbitlog: xor=0x88888888fd8bbf8a ctz=1(exp1) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: xor=0x00000c0000000000 ctz=42(exp42) extra=5(exp5) base=w11=244 w8=249 len=w27=241 ok=True
+rbitlog: xor=0x88888888a892f5d8 ctz=3(exp3) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: xor=0x0000180000000000 ctz=43(exp43) extra=5(exp5) base=w11=244 w8=249 len=w27=241 ok=True
+rbitlog: xor=0x88888888fcc1ed97 ctz=0(exp0) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: xor=0x0d0e1e4245030003 ctz=0(exp0) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: xor=0x2000000000000000 ctz=61(exp61) extra=7(exp7) base=w11=252 w8=259 len=w27=251 ok=True
+rbitlog: xor=0x5a04047446280006 ctz=1(exp1) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: xor=0x4000000000000000 ctz=62(exp62) extra=7(exp7) base=w11=252 w8=259 len=w27=251 ok=True
+rbitlog: xor=0x560a4827532d000c ctz=2(exp2) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: xor=0x8000000000000000 ctz=63(exp63) extra=7(exp7) base=w11=252 w8=259 len=w27=251 ok=True
+rbitlog: xor=0x405a1440425c0018 ctz=3(exp3) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: xor=0x0000000020000001 ctz=0(exp0) extra=0(exp0) base=w11=260 w8=260 len=w27=252 ok=True
+rbitlog: xor=0x2855194a52405a03 ctz=0(exp0) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: xor=0x2000000000000000 ctz=61(exp61) extra=7(exp7) base=w11=252 w8=259 len=w27=251 ok=True
+rbitlog: xor=0x2d5453184f595306 ctz=1(exp1) extra=0(exp0) base=w11=12 w8=12 len=w27=4 ok=True
+rbitlog: chains=30 extras_hist={0: 14, 4: 7, 5: 3, 7: 6} v3done=True
+rbitlog: done
+(lldb) quit

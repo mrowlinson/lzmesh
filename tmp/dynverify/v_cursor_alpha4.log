@@ -1,0 +1,108 @@
+(lldb) command source -s 0 'v_cursor_alpha4.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynverify/v_cursor_alpha4.lldb'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynverify/dynverify_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynverify/dynverify_probe' (arm64).
+(lldb) br set -n compression_decode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_decode_buffer, address = 0x000000019174d5a4
+(lldb) run alpha4
+Process 20473 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynverify/dynverify_probe' (arm64)
+Process 20473 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963095a4 libcompression.dylib`compression_decode_buffer
+libcompression.dylib`compression_decode_buffer:
+->  0x1963095a4 <+0>:  pacibsp 
+    0x1963095a8 <+4>:  stp    x28, x27, [sp, #-0x60]!
+    0x1963095ac <+8>:  stp    x26, x25, [sp, #0x10]
+    0x1963095b0 <+12>: stp    x24, x23, [sp, #0x20]
+Target 0: (dynverify_probe) stopped.
+(lldb) register read x2 x3
+      x2 = 0x0000000100018008  dynverify_probe`enc
+      x3 = 0x0000000000004dc5
+(lldb) watchpoint set expression -w read -s 4 -- (char *)$x2
+Watchpoint created: Watchpoint 1: addr = 0x100018008 size = 4 state = enabled type = r
+    watchpoint spec = '(char *)$x2'
+    watchpoint resources:
+       #0: addr = 0x100018008 size = 4
+(lldb) watchpoint set expression -w read -s 4 -- (char *)$x2 + 4096
+Watchpoint created: Watchpoint 2: addr = 0x100019008 size = 4 state = enabled type = r
+    watchpoint spec = '(char *)$x2 + 4096'
+    watchpoint resources:
+       #1: addr = 0x100019008 size = 4
+(lldb) watchpoint command add 1
+(lldb) watchpoint command add 2
+(lldb) continue
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 1
+   * frame #0: 0x000000019630dc9c libcompression.dylib`msh_decode_buffer + 188
+     frame #1: 0x00000001963097b0 libcompression.dylib`compression_decode_buffer + 524
+     frame #2: 0x0000000100000868 dynverify_probe`main(argc=2, argv=0x000000016fdff1c8) at dynverify_probe.c:44:16
+     frame #3: 0x0000000185073e80 dyld`start + 6688
+Process 20473 resuming
+Command #2 'continue' continued the target.
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 1
+   * frame #0: 0x000000019630dcb8 libcompression.dylib`msh_decode_buffer + 216
+     frame #1: 0x00000001963097b0 libcompression.dylib`compression_decode_buffer + 524
+     frame #2: 0x0000000100000868 dynverify_probe`main(argc=2, argv=0x000000016fdff1c8) at dynverify_probe.c:44:16
+     frame #3: 0x0000000185073e80 dyld`start + 6688
+Process 20473 resuming
+Command #2 'continue' continued the target.
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 2
+   * frame #0: 0x0000000196313254 libcompression.dylib`HuffmanBufferDecodeWithLengths + 1108
+     frame #1: 0x0000000196312db8 libcompression.dylib`HuffmanBufferDecodeIO + 452
+     frame #2: 0x000000019630eb00 libcompression.dylib`MshDecoderFetchStream + 216
+     frame #3: 0x000000019630df64 libcompression.dylib`msh_decode_buffer + 900
+Process 20473 resuming
+Command #2 'continue' continued the target.
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 2
+   * frame #0: 0x0000000196313254 libcompression.dylib`HuffmanBufferDecodeWithLengths + 1108
+     frame #1: 0x0000000196312db8 libcompression.dylib`HuffmanBufferDecodeIO + 452
+     frame #2: 0x000000019630eb00 libcompression.dylib`MshDecoderFetchStream + 216
+     frame #3: 0x000000019630df64 libcompression.dylib`msh_decode_buffer + 900
+Process 20473 resuming
+Command #2 'continue' continued the target.
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 2
+   * frame #0: 0x0000000196313254 libcompression.dylib`HuffmanBufferDecodeWithLengths + 1108
+     frame #1: 0x0000000196312db8 libcompression.dylib`HuffmanBufferDecodeIO + 452
+     frame #2: 0x000000019630eb00 libcompression.dylib`MshDecoderFetchStream + 216
+     frame #3: 0x000000019630df64 libcompression.dylib`msh_decode_buffer + 900
+Process 20473 resuming
+Command #2 'continue' continued the target.
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 2
+   * frame #0: 0x0000000196313254 libcompression.dylib`HuffmanBufferDecodeWithLengths + 1108
+     frame #1: 0x0000000196312db8 libcompression.dylib`HuffmanBufferDecodeIO + 452
+     frame #2: 0x000000019630eb00 libcompression.dylib`MshDecoderFetchStream + 216
+     frame #3: 0x000000019630df64 libcompression.dylib`msh_decode_buffer + 900
+Process 20473 resuming
+Command #2 'continue' continued the target.
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 2
+   * frame #0: 0x0000000196313254 libcompression.dylib`HuffmanBufferDecodeWithLengths + 1108
+     frame #1: 0x0000000196312db8 libcompression.dylib`HuffmanBufferDecodeIO + 452
+     frame #2: 0x000000019630eb00 libcompression.dylib`MshDecoderFetchStream + 216
+     frame #3: 0x000000019630df64 libcompression.dylib`msh_decode_buffer + 900
+Process 20473 resuming
+Command #2 'continue' continued the target.
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 2
+   * frame #0: 0x0000000196313254 libcompression.dylib`HuffmanBufferDecodeWithLengths + 1108
+     frame #1: 0x0000000196312db8 libcompression.dylib`HuffmanBufferDecodeIO + 452
+     frame #2: 0x000000019630eb00 libcompression.dylib`MshDecoderFetchStream + 216
+     frame #3: 0x000000019630df64 libcompression.dylib`msh_decode_buffer + 900
+Process 20473 resuming
+Command #2 'continue' continued the target.
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 2
+   * frame #0: 0x0000000196313254 libcompression.dylib`HuffmanBufferDecodeWithLengths + 1108
+     frame #1: 0x0000000196312db8 libcompression.dylib`HuffmanBufferDecodeIO + 452
+     frame #2: 0x000000019630eb00 libcompression.dylib`MshDecoderFetchStream + 216
+     frame #3: 0x000000019630df64 libcompression.dylib`msh_decode_buffer + 900
+Process 20473 resuming
+Command #2 'continue' continued the target.
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 1
+   * frame #0: 0x000000019630e544 libcompression.dylib`msh_decode_buffer + 2404
+     frame #1: 0x00000001963097b0 libcompression.dylib`compression_decode_buffer + 524
+     frame #2: 0x0000000100000868 dynverify_probe`main(argc=2, argv=0x000000016fdff1c8) at dynverify_probe.c:44:16
+     frame #3: 0x0000000185073e80 dyld`start + 6688
+Process 20473 resuming
+Command #2 'continue' continued the target.
+mode=alpha4 enc=19909 dec=65536 match=1 dec_scratch=65536 enc_scratch=1388428
+enc_ptr=0x100018008 dec_ptr=0x10019af94 src_ptr=0x100018008 scratch_ptr=0x10018af94
+Process 20473 resuming
+Process 20473 exited with status = 0 (0x00000000)
+(lldb) quit

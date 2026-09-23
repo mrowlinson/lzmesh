@@ -1,0 +1,11 @@
+n=16394 level=0 enc=13672 roundtrip=1
+b0 COMP ds=16385 bo=15 fo=13647 blen=13657 flags=0x000a modes=2100 tc=1 lc=5 litc=16385 dc=0 sum=16391 tot=19056
+  brlen=6 used=6 ok
+  toks: c0
+  lens: ff fd 3f 00 00
+  t0 c0 lit=16384 lc1=5 mc=0(len2) lc2=0 rep cost=16390
+  lencur=5/5
+b1 RAW ds=9 blen=14
+end pos=13671 trail=0
+dssum=16394 OK walkerr=0
+over b0 ci0 sum=16391 budget=16384 over=+7 full

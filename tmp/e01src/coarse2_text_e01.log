@@ -1,0 +1,8 @@
+E01 text n=20 enc=26 tag=00 dec=20 match=1
+E01 text n=30 enc=36 tag=00 dec=30 match=1
+E01 text n=40 enc=46 tag=00 dec=40 match=1
+E01 text n=50 enc=56 tag=00 dec=50 match=1
+E01 text n=60 enc=66 tag=00 dec=60 match=1
+E01 text n=70 enc=76 tag=00 dec=70 match=1
+E01 text n=80 enc=77 tag=01 dec=80 match=1
+E01 text n=90 enc=77 tag=01 dec=90 match=1

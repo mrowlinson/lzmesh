@@ -1,0 +1,2 @@
+selftest=0 seeds=510,510,22,512,512,512,512
+FUZZDONE iters=400000 acc=97702 refused=102388 raw=67862 comp=29651 solve=20353/199910 anom=0

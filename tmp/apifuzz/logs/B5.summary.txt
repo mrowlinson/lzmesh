@@ -1,0 +1,6 @@
+battery=B5 cases=78
+  DIVERGE apple-CRASH-port-ret1030             8
+  DIVERGE ret port=0 apple=1024                13
+  DIVERGE ret port=1030 apple=628              11
+  DIVERGE ret port=1030 apple=81               21
+  MATCH                                        25

@@ -1,0 +1,4 @@
+z1 n=510 u=44 tag=01 out=83 rt=True modes=0x0000 m=0000 tc=3 lc=8 litc=45 dc=2 bo=67 fo=72 body=62 blklen=82 multi=False sha=918ee147f386
+z2 n=510 u=45 tag=01 out=81 rt=True modes=0x0008 m=0100 tc=2 lc=8 litc=45 dc=2 bo=65 fo=70 body=60 blklen=80 multi=False sha=eb648b276ebd
+wrote /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/queryprobe/q17/res_q17_z.json
+encodes this call: 4

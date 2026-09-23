@@ -1,0 +1,48 @@
+(lldb) command source -s 0 'dbg2.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/dbg2.txt'.
+(lldb) settings set auto-confirm true
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64).
+(lldb) settings set target.run-args 5 16201 64 0xC0FFEE
+(lldb) b main
+Breakpoint 1: where = t1src`main + 56 at t1src.c:54:10, address = 0x0000000100000570
+(lldb) process launch
+warning: t1src was compiled with optimization - stepping may behave oddly; variables may not be available.
+Process 9470 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64)
+Process 9470 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000570 t1src`main(argc=5, argv=0x000000016fdff1c0) at t1src.c:54:10 [opt]
+   51  	
+   52  	int main(int argc, char **argv) {
+   53  	    size_t cap = 1 << 20;
+-> 54  	    in = malloc(cap); enc = malloc(cap + 65536); dec = malloc(cap);
+    	         ^
+   55  	    if (!in || !enc || !dec) return 2;
+   56  	    if (argc >= 2 && !strcmp(argv[1], "sweep")) {
+   57  	        int level = atoi(argv[2]); size_t lo = atol(argv[3]), hi = atol(argv[4]);
+Target 0: (t1src) stopped.
+(lldb) script t=lldb.debugger.GetSelectedTarget(); b=t.BreakpointCreateByAddress(t.FindSymbols('msh_encode_buffer')[0].GetSymbol().GetStartAddress().GetLoadAddress(t)+7676); print("bp:", b, "locs:", b.GetNumLocations())
+bp: SBBreakpoint: id = 2, address = libcompression.dylib[0x000000019175493c], locations = 1 locs: 1
+(lldb) br list
+Current breakpoints:
+1: name = 'main', locations = 1, resolved = 1, hit count = 1
+  1.1: where = t1src`main + 56 at t1src.c:54:10, address = 0x0000000100000570, resolved, hit count = 1 
+
+2: address = libcompression.dylib[0x000000019175493c], locations = 1, resolved = 1, hit count = 0
+  2.1: where = libcompression.dylib`msh_encode_buffer + 7676, address = 0x000000019631093c, resolved, hit count = 0 
+
+(lldb) continue
+Process 9470 resuming
+Process 9470 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x000000019631093c libcompression.dylib`msh_encode_buffer + 7676
+libcompression.dylib`msh_encode_buffer:
+->  0x19631093c <+7676>: cmp    w9, w3
+    0x196310940 <+7680>: b.hi   0x1963109b4               ; <+7796>
+    0x196310944 <+7684>: ldr    w9, [sp, #0x98]
+    0x196310948 <+7688>: ldr    w10, [sp, #0x88]
+Target 0: (t1src) stopped.
+(lldb) register read w9 w3 w28
+      w9 = 0x00003f49
+      w3 = 0x00003f49
+     w28 = 0x00003f40

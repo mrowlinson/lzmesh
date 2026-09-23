@@ -1,0 +1,10 @@
+n=513 base rep: [65, 192, 255, 253, 1, 0, 0] (L=0x01FD=509=ds-4, ALIGNcap=540=0x21C)
+predict: (02,00..1C)->OK  (02,1D+)->ref  (03,00)->ref
+  L=0x0200(512) byte13=0x02 byte12=0x00: ok/513
+  L=0x0204(516) byte13=0x02 byte12=0x04: ok/513
+  L=0x021c(540) byte13=0x02 byte12=0x1c: ok/513
+  L=0x021d(541) byte13=0x02 byte12=0x1d: refused/0
+  L=0x02fd(765) byte13=0x02 byte12=0xfd: refused/0
+  L=0x0300(768) byte13=0x03 byte12=0x00: refused/0
+  L=0x0100(256) byte13=0x01 byte12=0x00: refused/0
+  L=0x00fd(253) byte13=0x00 byte12=0xfd: refused/0

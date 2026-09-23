@@ -1,0 +1,23 @@
+file=post_A64k.bin len=65536
+== LUT sweep (u16 packed (sym<<4)|len) ==
+n=2048: tested=3841 step=16 FIRES=0
+n=4096: tested=3585 step=16 FIRES=0
+n=8192: tested=3073 step=16 FIRES=0
+== bucket sweep (base[i+1]-base[i] pow2, non-decr deltas) ==
+w=4: tables=0
+w=2: tables=0
+w=1: tables=0
+== FSE freq-sum sweep (expect NO fire) ==
+k=64: FIRES=0 []
+k=128: FIRES=0 []
+k=256: FIRES=0 []
+k=512: FIRES=0 []
+== CDF sweep (monotonic run ending 4096/65536, expect NO fire) ==
+longest monotonic run ending at 4096/65536: len=0 end=None
+longest monotonic run anywhere: 32730
+== range-coder 1024-init sweep (expect NO fire) ==
+u16==1024 count=0/32768 longest_run=0
+== stretch antisymmetry sweep (expect NO fire) ==
+best antisymmetric pairs=0/2048 at off=None (fire needs 4096/4096)
+== permutation sweep (distinct bytes <40, len>=8) ==
+candidates=0

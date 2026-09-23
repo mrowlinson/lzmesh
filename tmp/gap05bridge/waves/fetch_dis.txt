@@ -1,0 +1,76 @@
+(lldb) target create "./dec"
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gap05bridge/dec' (arm64).
+(lldb) br set -n msh_decode_buffer
+Breakpoint 1: where = libcompression.dylib`msh_decode_buffer, address = 0x0000000191751be0
+(lldb) run cells/w1/K01.bin cells/w1/K01.exp
+Process 32768 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gap05bridge/dec' (arm64)
+Process 32768 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x000000019630dbe0 libcompression.dylib`msh_decode_buffer
+libcompression.dylib`msh_decode_buffer:
+->  0x19630dbe0 <+0>:  pacibsp 
+    0x19630dbe4 <+4>:  sub    sp, sp, #0x1f0
+    0x19630dbe8 <+8>:  stp    x28, x27, [sp, #0x190]
+    0x19630dbec <+12>: stp    x26, x25, [sp, #0x1a0]
+Target 0: (dec) stopped.
+(lldb) dis -n MshDecoderFetchStream
+libcompression.dylib`MshDecoderFetchStream:
+    0x19630ea28 <+0>:   pacibsp 
+    0x19630ea2c <+4>:   stp    x20, x19, [sp, #-0x20]!
+    0x19630ea30 <+8>:   stp    x29, x30, [sp, #0x10]
+    0x19630ea34 <+12>:  add    x29, sp, #0x10
+    0x19630ea38 <+16>:  mov    x19, x3
+    0x19630ea3c <+20>:  mov    x20, x0
+    0x19630ea40 <+24>:  cmp    w4, #0x2
+    0x19630ea44 <+28>:  b.eq   0x19630eacc               ; <+164>
+    0x19630ea48 <+32>:  cmp    w4, #0x1
+    0x19630ea4c <+36>:  b.eq   0x19630ea94               ; <+108>
+    0x19630ea50 <+40>:  cbnz   w4, 0x19630eadc           ; <+180>
+    0x19630ea54 <+44>:  ldr    w8, [x20, #0x58]
+    0x19630ea58 <+48>:  ldr    w9, [x20, #0x68]
+    0x19630ea5c <+52>:  add    w10, w8, w19
+    0x19630ea60 <+56>:  cmp    w10, w9
+    0x19630ea64 <+60>:  b.hi   0x19630eadc               ; <+180>
+    0x19630ea68 <+64>:  ldr    x9, [x20, #0x50]
+    0x19630ea6c <+68>:  add    x1, x9, x8
+    0x19630ea70 <+72>:  mov    w8, w19
+    0x19630ea74 <+76>:  mov    x0, x2
+    0x19630ea78 <+80>:  mov    x2, x8
+    0x19630ea7c <+84>:  bl     0x19cca8180
+    0x19630ea80 <+88>:  mov    w0, #0x0                  ; =0 
+    0x19630ea84 <+92>:  ldr    w8, [x20, #0x58]
+    0x19630ea88 <+96>:  add    w8, w8, w19
+    0x19630ea8c <+100>: str    w8, [x20, #0x58]
+    0x19630ea90 <+104>: b      0x19630eae0               ; <+184>
+    0x19630ea94 <+108>: ldr    w9, [x20, #0x58]
+    0x19630ea98 <+112>: ldr    w8, [x20, #0x68]
+    0x19630ea9c <+116>: cmp    w9, w8
+    0x19630eaa0 <+120>: b.hs   0x19630eadc               ; <+180>
+    0x19630eaa4 <+124>: ldr    x10, [x20, #0x50]
+    0x19630eaa8 <+128>: add    w8, w9, #0x1
+    0x19630eaac <+132>: str    w8, [x20, #0x58]
+    0x19630eab0 <+136>: mov    w8, w19
+    0x19630eab4 <+140>: ldrb   w1, [x10, x9]
+    0x19630eab8 <+144>: mov    x0, x2
+    0x19630eabc <+148>: mov    x2, x8
+    0x19630eac0 <+152>: bl     0x19cca9f90
+    0x19630eac4 <+156>: mov    w0, #0x0                  ; =0 
+    0x19630eac8 <+160>: b      0x19630eae0               ; <+184>
+    0x19630eacc <+164>: ldr    w8, [x20, #0x68]
+    0x19630ead0 <+168>: ldr    w9, [x20, #0x5c]
+    0x19630ead4 <+172>: cmp    w8, w9
+    0x19630ead8 <+176>: b.ne   0x19630eaec               ; <+196>
+    0x19630eadc <+180>: mov    w0, #-0x1                 ; =-1 
+    0x19630eae0 <+184>: ldp    x29, x30, [sp, #0x10]
+    0x19630eae4 <+188>: ldp    x20, x19, [sp], #0x20
+    0x19630eae8 <+192>: retab  
+    0x19630eaec <+196>: ldr    x0, [x20, #0x70]
+    0x19630eaf0 <+200>: ldr    x4, [x20, #0x60]
+    0x19630eaf4 <+204>: ldr    w5, [x20, #0x6c]
+    0x19630eaf8 <+208>: mov    x3, x19
+    0x19630eafc <+212>: bl     0x196312bf4               ; HuffmanBufferDecodeIO
+    0x19630eb00 <+216>: cmp    w0, #0x0
+    0x19630eb04 <+220>: csetm  w0, eq
+    0x19630eb08 <+224>: b      0x19630eae0               ; <+184>
+(lldb) process kill
+Process 32768 exited with status = 9 (0x00000009) killed

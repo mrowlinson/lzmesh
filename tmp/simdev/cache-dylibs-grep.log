@@ -1,0 +1,4 @@
+1600:1548: (32.0.0.0.0)         /System/Library/PrivateFrameworks/SignalCompression.framework/SignalCompression
+1759:1707: (469.0.0.0.0)        /usr/lib/libParallelCompression.dylib
+1774:1722: (212.0.1.0.0)        /usr/lib/libcompression.dylib
+1806:1754: (18.0.0.0.0)         /usr/lib/swift/libswiftCompression.dylib

@@ -1,0 +1,13 @@
+# CHECKPOINT 3 — 9 cells task-b core done
+- L6/d2M MATCH 0x24 dsym0x97 sb18 in2097358 enc46
+- L6/d8M MATCH 0x24 dsym0xa7 sb20 in8388814 enc46
+- L6/d16M MATCH 0x24 dsym0xaf sb21 in16777422 enc46
+- L8/d2M MATCH 0x26 dsym0x97 sb18 in2097360 enc48
+- L8/d8M MATCH 0x26 dsym0xa7 sb20 in8388816 enc48
+- L8/d16M MATCH 0x26 dsym0xaf sb21 in16777424 enc48
+- L16/d2M MATCH 0x2e dsym0x97 sb18 in2097368 enc56
+- L16/d8M MATCH 0x2e dsym0xa7 sb20 in8388824 enc56
+- L16/d16M MATCH 0x2e dsym0xaf sb21 in16777432 enc56
+- All nblk1 tc3 lc7 dc1 flags0200 lanes[3,0..] ib2. Replay 9/9. RT 9/9.
+- Larger-d syms YES beyond 0x97: 0xa7/sb20 @8M, 0xaf/sb21 @16M.
+- Next: 2 cells d>2^24 (32M/64M).

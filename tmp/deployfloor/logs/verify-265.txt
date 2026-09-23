@@ -1,0 +1,32 @@
+### A2-deccmp-e05-v1
+deccmp alg=0xe05 in=1 exprc=0 rc=0 MATCH
+### A2-deccmp-e05-v2
+deccmp alg=0xe05 in=7 exprc=1 rc=1 MATCH
+### A2-deccmp-e05-v3
+deccmp alg=0xe05 in=95 exprc=4096 rc=4096 MATCH
+### A2-deccmp-e05-v4
+deccmp alg=0xe05 in=27 exprc=65536 rc=65536 MATCH
+### A2-deccmp-e05-v5
+deccmp alg=0xe05 in=4102 exprc=4096 rc=4096 MATCH
+### A2-deccmp-e05-v6
+deccmp alg=0xe05 in=29 exprc=4096 rc=4096 MATCH
+### B2-deccmp-0xe00-v4
+deccmp alg=0xe00 in=27 exprc=65536 rc=65536 MATCH
+### B2-deccmp-0xe01-v4
+deccmp alg=0xe01 in=27 exprc=65536 rc=65536 MATCH
+### B2-deccmp-0xe09-v4
+deccmp alg=0xe09 in=27 exprc=65536 rc=65536 MATCH
+### S2-enc-0x205-v3raw
+enc alg=0x205 in=4096 rc=90
+### S2-enc-0x801-v3raw
+enc alg=0x801 in=4096 rc=223
+### S2-enc-0x306-v3raw
+enc alg=0x306 in=4096 rc=156
+### S2-enc-0x100-v3raw
+enc alg=0x100 in=4096 rc=242
+### S2-enc-0xb02-v3raw
+enc alg=0xb02 in=4096 rc=86
+### S2-enc-0xd05-v3raw
+enc alg=0xd05 in=4096 rc=0
+### S2-enc-d05-v4raw
+enc alg=0xd05 in=65536 rc=0

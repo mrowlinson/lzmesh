@@ -1,0 +1,225 @@
+===TARGET: iOS 26.5 sim libcompression===
+PATH=/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib
+/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib: Mach-O 64-bit dynamically linked shared library arm64
+arm64
+-rwxr-xr-x  1 root  wheel  961088 May  6 18:45 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib
+5b66dd288f0b1e03206ae5cb5c2b76401c0cf38c6dbaff8b1893df8f25f7d54e  /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib
+===SIZE===
+Segment __TEXT: 868352
+	Section __text: 371132
+	Section __stubs: 348
+	Section __const: 485569
+	Section __cstring: 311
+	Section __unwind_info: 1640
+	Section __eh_frame: 1096
+	total 860096
+Segment __DATA_CONST: 16384
+	Section __got: 248
+	Section __const: 4616
+	total 4864
+Segment __DATA: 16384
+	Section __data: 128
+	Section __common: 4608 (zerofill)
+	total 4736
+Segment __LINKEDIT: 65536
+total 966656
+===NM-COUNT===
+     621
+===NM-TYPES===
+ 431 t
+ 101 s
+  54 T
+   4 d
+   1 _stat
+   1 _reallocf
+   1 _open
+   1 _munmap
+   1 _mmap
+   1 _memset_s
+   1 _memset_pattern8
+   1 _memset_pattern16
+   1 _memset
+   1 _memmove
+   1 _memcpy
+   1 _malloc_type_malloc
+   1 _malloc_type_calloc
+   1 _lzma_stream_buffer_decode
+   1 _lzma_end
+   1 _lzma_easy_encoder
+   1 _lzma_easy_buffer_encode
+   1 _lzma_code
+   1 _lzma_auto_decoder
+   1 _log2
+   1 _fwrite
+   1 _fstat
+   1 _free
+   1 _fopen
+   1 _fclose
+   1 _dispatch_apply
+   1 _close
+   1 _bzero
+   1 ___stack_chk_guard
+   1 ___stack_chk_fail
+   1 __NSConcreteStackBlock
+===POSITIVE-CONTROL===
+1
+===NEEDLE-Msh-msh_(expect-0)===
+rc=0
+===NEEDLE-Pal-pal_===
+000000000001ac48 t _pal_decode_scratch_size
+000000000001ac50 t _pal_decode_buffer
+000000000001ba50 t _PalDecoderFetchStream
+000000000001bb30 t _pal_encode_scratch_size
+000000000001bb68 t _pal_encode_buffer
+000000000001da44 t _PalEncoderFlush
+000000000001e2cc t _PalEncoderAppendStream
+===NEEDLE-mesh-lzmesh(case-insens, expect-0)===
+0
+===NEEDLE-lzraven-raven===
+0
+
+===NEEDLE-RECOUNT(unanchored, grep-c)===
+Msh:           0
+msh_:          0
+Pal:           7
+pal_:          4
+mesh:          0
+MESH:          0
+lzmesh:        0
+LZMESH:        0
+raven:         0
+RAVEN:         0
+cosmix:        10
+cosl_:         11
+lzfse:         35
+lzma:          21
+Brotli:        114
+compression_:  14
+===PAL-LINES-UNANCHORED===
+000000000001ba50 t _PalDecoderFetchStream
+000000000001da44 t _PalEncoderFlush
+000000000001e2cc t _PalEncoderAppendStream
+000000000007b46c s __ZL14PalCopyFirst16Phj.rep_distance
+000000000007b47c s __ZL14PalCopyFirst16Phj.rep_distance4
+000000000007b48c s __ZL14PalCopyFirst16Phj.rep_distance8
+000000000007b4c0 s __ZL14PalFilterMatchjj.maxDistance
+===MSH-LINES-UNANCHORED(expect-empty)===
+(end-msh)
+===EXPORTS(nm-g)===
+                 U __NSConcreteStackBlock
+                 U ___stack_chk_fail
+                 U ___stack_chk_guard
+                 U _bzero
+                 U _close
+                 U _dispatch_apply
+                 U _fclose
+                 U _fopen
+                 U _free
+                 U _fstat
+                 U _fwrite
+                 U _log2
+                 U _lzma_auto_decoder
+                 U _lzma_code
+                 U _lzma_easy_buffer_encode
+                 U _lzma_easy_encoder
+                 U _lzma_end
+                 U _lzma_stream_buffer_decode
+                 U _malloc_type_calloc
+                 U _malloc_type_malloc
+                 U _memcpy
+                 U _memmove
+                 U _memset
+                 U _memset_pattern16
+                 U _memset_pattern8
+                 U _memset_s
+                 U _mmap
+                 U _munmap
+                 U _open
+                 U _reallocf
+                 U _stat
+0000000000000640 T _zero_coder_decode
+000000000000073c T _zero_coder_encode
+000000000000dc48 T _touchpadCodecDecodeImage
+000000000001a738 T _compression_stream_init
+000000000001a7b8 T _compression_stream_init_with_state_buffer
+000000000001a7f8 T _compression_stream_reinit
+000000000001a858 T _compression_stream_process
+000000000001a984 T _compression_stream_destroy
+000000000001aa00 T _compression_stream_identify_algorithm
+000000000001aa90 T _compression_stream_get_state_size
+000000000001aae0 T _compression_stream_get_encode_state_size
+000000000001ab30 T _compression_stream_get_decode_state_size
+000000000001ab80 T _compression_stream_is_state_valid
+0000000000022f74 T _yzip_image_create
+00000000000230e4 T _yzip_image_create_with_payload
+0000000000023260 T _yzip_image_destroy
+0000000000023264 T _yzip_image_encode
+0000000000023914 T _yzip_image_decode
+0000000000023b04 T _yzip_image_get_descriptor
+0000000000023b70 T _yzip_image_get_plane_descriptor
+0000000000023bc0 T _yzip_image_get_max_payload_size
+0000000000023c44 T _yzip_image_set_data
+0000000000023cb4 T _yzip_image_set_plane_data
+0000000000023d74 T _yzip_image_set_identifier
+00000000000332c8 T _cosmix_model_update
+0000000000033864 T _cosmix_codec_encode
+0000000000034058 T _cosmix_codec_get_decoded_size
+0000000000034144 T _cosmix_codec_decode
+0000000000034610 T _cosmix_model_create
+0000000000034760 T _cosmix_model_destroy
+0000000000034794 T _cosmix_model_save_codec
+00000000000349f8 T _cosmix_codec_map
+0000000000034b58 T _cosmix_codec_unmap
+0000000000034ba4 T _cosmix_codec_get_id
+0000000000044ae8 T _yzip_codec_create
+0000000000044b30 T _yzip_codec_destroy
+0000000000044d34 T _compression_decode_scratch_buffer_size
+0000000000044e64 T _compression_encode_scratch_buffer_size
+0000000000044fe8 T _compression_encode_buffer
+0000000000045394 T _compression_decode_buffer
+000000000004b634 T _touchpadGetInfoWithCompressedBuffer
+000000000004be94 T _touchpadCodecCreate
+000000000004bfd0 T _touchpadCodecDestroy
+00000000000564f0 T _touchpadCodecEncodeImage
+00000000000577c8 T _cosl_model_update
+0000000000057bb0 T _cosl_codec_encode
+00000000000583c0 T _cosl_codec_get_decoded_size
+00000000000584c4 T _cosl_codec_decode
+00000000000589a8 T _cosl_model_create
+0000000000058af0 T _cosl_model_destroy
+0000000000058b24 T _cosl_model_save_codec
+0000000000058e1c T _cosl_codec_map
+000000000005902c T _cosl_codec_unmap
+000000000005907c T _cosl_codec_get_id
+===OTOOL-LC===
+    flags 0x0
+Load command 4
+          cmd LC_ID_DYLIB
+      cmdsize 56
+         name /usr/lib/libcompression.dylib (offset 24)
+   time stamp 1 Wed Dec 31 19:00:01 1969
+      current version 1.0.0
+compatibility version 1.0.0
+Load command 5
+--
+        nlocrel 0
+Load command 9
+     cmd LC_UUID
+ cmdsize 24
+    uuid FB37CBA8-EE5B-3937-91D0-6CB3112F7D7F
+Load command 10
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 7
+    minos 26.5
+      sdk 26.5
+   ntools 1
+     tool 3
+===PAC-COUNT(expect-0)===
+0
+===SEGS===
+	Section __text: 371132
+	Section __const: 485569
+	Section __cstring: 311
+Segment __DATA_CONST: 16384
+	Section __const: 4616

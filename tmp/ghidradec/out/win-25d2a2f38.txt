@@ -1,0 +1,61 @@
+   25d2a2ec0 add | add w8,w9,w8
+   25d2a2ec4 ldr | ldr w9,[x19, #0x70]
+   25d2a2ec8 add | add w9,w9,w9, LSL #0x2
+   25d2a2ecc add | add w8,w8,w9
+   25d2a2ed0 lsr | lsr w8,w8,#0x4
+   25d2a2ed4 cmp | cmp w8,#0xf40
+   25d2a2ed8 b.hi | b.hi 0x25d2a2f74
+   25d2a2edc ldr | ldr x8,[x19, #0x10]
+   25d2a2ee0 ldp | ldp w22,w10,[x19, #0x18]
+   25d2a2ee4 add | add w9,w22,#0x9
+   25d2a2ee8 str | str w9,[x19, #0x18]
+   25d2a2eec cmp | cmp w9,w10
+   25d2a2ef0 ccmp | ccmp x8,#0x0,#0x4,ls
+   25d2a2ef4 b.eq | b.eq 0x25d2a2f74
+   25d2a2ef8 add | add x4,x8,x22
+   25d2a2efc mov | mov w9,#0x1
+   25d2a2f00 strb | strb w9,[x4]
+   25d2a2f04 ldr | ldr w9,[x19, #0xd0]
+   25d2a2f08 sub | sub w9,w20,w9
+   25d2a2f0c stur | stur w9,[x4, #0x1]
+   25d2a2f10 movi | movi v0.2D,#0x0
+   25d2a2f14 stp | stp q0,q0,[sp, #0xc0]
+   25d2a2f18 stp | stp q0,q0,[sp, #0xa0]
+   25d2a2f1c stp | stp q0,q0,[sp, #0x80]
+   25d2a2f20 stp | stp q0,q0,[sp, #0x60]
+   25d2a2f24 stp | stp q0,q0,[sp, #0x40]
+   25d2a2f28 ldr | ldr w11,[x19, #0x30]
+   25d2a2f2c stp | stp q0,q0,[sp, #0x20]
+   25d2a2f30 cmp | cmp w11,#0x100
+   25d2a2f34 b.cs | b.cs 0x25d2a3020
+=> 25d2a2f38 ldur | ldur q0,[x19, #0xa4]
+   25d2a2f3c ldur | ldur q1,[x19, #0xb4]
+   25d2a2f40 stp | stp q0,q1,[x19, #0x80]
+   25d2a2f44 ldr | ldr w9,[x19, #0xc4]
+   25d2a2f48 str | str w9,[x19, #0xa0]
+   25d2a2f4c add | add w9,w22,#0x5
+   25d2a2f50 strb | strb wzr,[x4]
+   25d2a2f54 ldr | ldr x11,[x19]
+   25d2a2f58 ldr | ldr w12,[x19, #0xd0]
+   25d2a2f5c ldur | ldur w2,[x4, #0x1]
+   25d2a2f60 add | add w13,w2,w9
+   25d2a2f64 cmp | cmp w13,w10
+   25d2a2f68 str | str w13,[x19, #0x18]
+   25d2a2f6c ccmp | ccmp x8,#0x0,#0x4,ls
+   25d2a2f70 b.ne | b.ne 0x25d2a35a4
+   25d2a2f74 mov | mov w0,#0xffffffff
+   25d2a2f78 ldur | ldur x8,[x29, #-0x60]
+   25d2a2f7c adrp | adrp x9,0x2618d7000
+   25d2a2f80 ldr | ldr x9,[x9, #0xaf8]
+   25d2a2f84 ldr | ldr x9,[x9]
+   25d2a2f88 cmp | cmp x9,x8
+   25d2a2f8c b.ne | b.ne 0x25d2a36e4
+   25d2a2f90 ldp | ldp x29,x30,[sp, #0x160]
+   25d2a2f94 ldp | ldp x20,x19,[sp, #0x150]
+   25d2a2f98 ldp | ldp x22,x21,[sp, #0x140]
+   25d2a2f9c ldp | ldp x24,x23,[sp, #0x130]
+   25d2a2fa0 ldp | ldp x26,x25,[sp, #0x120]
+   25d2a2fa4 ldp | ldp x28,x27,[sp, #0x110]
+   25d2a2fa8 add | add sp,sp,#0x170
+   25d2a2fac ret | ret
+   25d2a2fb0 ldr | ldr x9,[x19]

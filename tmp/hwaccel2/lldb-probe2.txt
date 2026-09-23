@@ -1,0 +1,7 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+breakpoint set --name main
+run 1
+memory region 0x19cca8040
+memory read -c 4 -f x -s 4 0x19cca8040
+image list
+quit

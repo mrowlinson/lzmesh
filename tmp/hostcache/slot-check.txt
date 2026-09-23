@@ -1,0 +1,12 @@
+slots_found= 79
+min= 1 max= 79
+missing= []
+plain= 72
+suffixed= 7
+25 dyld_shared_cache_arm64e.25.dylddata
+26 dyld_shared_cache_arm64e.26.dyldreadonly
+56 dyld_shared_cache_arm64e.56.dylddata
+57 dyld_shared_cache_arm64e.57.dyldreadonly
+77 dyld_shared_cache_arm64e.77.dylddata
+78 dyld_shared_cache_arm64e.78.dyldreadonly
+79 dyld_shared_cache_arm64e.79.dyldlinkedit

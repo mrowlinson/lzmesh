@@ -1,0 +1,28 @@
+{
+  "cells": 59752,
+  "expected_cells": 59752,
+  "adv_cells": 180,
+  "expected_adv": 180,
+  "fail_rows": 29297,
+  "buckets": {
+    "ENC_DIFF": 21040,
+    "DEC_ZERO_ASYM": 1713,
+    "DEC_DIFF": 3272,
+    "CROSS_FAIL": 3272
+  },
+  "seconds": 2990.1,
+  "tier": "full-batterycorpus",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "skipped": 0,
+  "verdict": "FAIL"
+}

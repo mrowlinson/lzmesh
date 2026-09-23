@@ -1,0 +1,1271 @@
+{
+ "C01": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R1"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 0,
+  "trail": 0
+ },
+ "C02": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R2"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 2,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 0,
+  "trail": 1
+ },
+ "C03": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R21"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "C04": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 1,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C22"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "C05": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R1000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1000,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 0,
+  "trail": 999
+ },
+ "C06": {
+  "cr_ok": false,
+  "exact": 1,
+  "lat_ok": false,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R20000"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 20000,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 0,
+  "trail": 19999
+ },
+ "C07": {
+  "cr_ok": false,
+  "exact": 1,
+  "lat_ok": false,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R60000"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 60000,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 0,
+  "trail": 59999
+ },
+ "C08": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 1,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C9503"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "C09": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 1,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C22028"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "C10": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 1,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C53000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "C11": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 9005,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C29000"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 9001,
+  "strict_tc_ok": true,
+  "takes_ok": false,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "C12": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 9001,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C29000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 9001,
+  "strict_tc_ok": false,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 2,
+  "trail": 9000
+ },
+ "C13": {
+  "cr_ok": false,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 1001,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C1060"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 1001,
+  "strict_tc_ok": false,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 2,
+  "trail": 500
+ },
+ "C14": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 12,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C44000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 12,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "C15": {
+  "cr_ok": false,
+  "exact": 1,
+  "lat_ok": false,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R100000"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 99996,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 2,
+  "trail": 35895
+ },
+ "C16": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   5
+  ],
+  "meas_lic": 256,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C102400"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 256,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P01": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 1,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C5000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P02": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   0
+  ],
+  "meas_lic": 2,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C5000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 2,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P03": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   0
+  ],
+  "meas_lic": 4,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C5000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 4,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P04": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   0
+  ],
+  "meas_lic": 8,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C5000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 8,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P05": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 1,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C20000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P06": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   0
+  ],
+  "meas_lic": 8,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C20000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 8,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P07": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   3
+  ],
+  "meas_lic": 64,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C20000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 64,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P08": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 16,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C60000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 16,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P09": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 1,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C60000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P10": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   0
+  ],
+  "meas_lic": 8,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C60000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 8,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P11": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   0
+  ],
+  "meas_lic": 3,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C60000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 3,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P12": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   3
+  ],
+  "meas_lic": 64,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C60000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 64,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P13": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": 1,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C200000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P14": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   0
+  ],
+  "meas_lic": 8,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C200000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 8,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P15": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   3
+  ],
+  "meas_lic": 64,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C200000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 64,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "P16": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   0
+  ],
+  "meas_lic": 5,
+  "meas_tc": 1,
+  "meas_walk": [
+   "C200000"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 5,
+  "strict_tc_ok": true,
+  "takes_ok": true,
+  "takes_via": "footer",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "S01": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C59"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 27,
+  "takes_ok": true,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S02": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C58"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 28,
+  "takes_ok": false,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S03": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C59"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 27,
+  "takes_ok": true,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S04": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C58"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 28,
+  "takes_ok": false,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S05": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C59"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 27,
+  "takes_ok": true,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S06": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C58"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 28,
+  "takes_ok": false,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S07": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C59"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 27,
+  "takes_ok": true,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S08": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C58"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 28,
+  "takes_ok": false,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S09": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 28,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C60"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 28,
+  "takes_ok": true,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S10": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 28,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C59"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 29,
+  "takes_ok": false,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S11": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C59"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 27,
+  "takes_ok": true,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S12": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C58"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 28,
+  "takes_ok": false,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S13": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C59"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 27,
+  "takes_ok": true,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S14": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C58"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 28,
+  "takes_ok": false,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S15": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C59"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 27,
+  "takes_ok": true,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "S16": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   1
+  ],
+  "meas_lic": 27,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C58"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 28,
+  "takes_ok": false,
+  "takes_via": "tokens",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "V01": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   8,
+   8
+  ],
+  "meas_lic": 4030,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C12086"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 4026,
+  "strict_tc_ok": true,
+  "takes_ok": false,
+  "takes_via": "footer",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "V02": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R4038"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 4026,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "V03": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   8,
+   8
+  ],
+  "meas_lic": 4030,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C12086"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 4024,
+  "strict_tc_ok": false,
+  "takes_ok": false,
+  "takes_via": "footer",
+  "tc_adj": 3,
+  "trail": 0
+ },
+ "V04": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R4038"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 4024,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "V05": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   8,
+   8
+  ],
+  "meas_lic": 4030,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C12086"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 4026,
+  "strict_tc_ok": true,
+  "takes_ok": false,
+  "takes_via": "footer",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "V06": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R4038"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 4026,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "V07": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   8,
+   8
+  ],
+  "meas_lic": 4030,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C12086"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 4026,
+  "strict_tc_ok": true,
+  "takes_ok": false,
+  "takes_via": "footer",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "V08": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R4038"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 4026,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "V09": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   7,
+   7
+  ],
+  "meas_lic": 1021,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C3066"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 1019,
+  "strict_tc_ok": true,
+  "takes_ok": false,
+  "takes_via": "footer",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "V10": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R1032"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1019,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "V11": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   6,
+   7
+  ],
+  "meas_lic": 1021,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C3062"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 1018,
+  "strict_tc_ok": true,
+  "takes_ok": false,
+  "takes_via": "footer",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "V12": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R1030"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1018,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "V13": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   6,
+   7
+  ],
+  "meas_lic": 1021,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C3062"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 1018,
+  "strict_tc_ok": true,
+  "takes_ok": false,
+  "takes_via": "footer",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "V14": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R1030"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1018,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 1,
+  "trail": 0
+ },
+ "V15": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [
+   6,
+   7
+  ],
+  "meas_lic": 1021,
+  "meas_tc": 2,
+  "meas_walk": [
+   "C3062"
+  ],
+  "mok": 1,
+  "pass": false,
+  "pred_lits": 1018,
+  "strict_tc_ok": true,
+  "takes_ok": false,
+  "takes_via": "footer",
+  "tc_adj": 2,
+  "trail": 0
+ },
+ "V16": {
+  "cr_ok": true,
+  "exact": 1,
+  "lat_ok": true,
+  "meas_dsb": [],
+  "meas_lic": null,
+  "meas_tc": null,
+  "meas_walk": [
+   "R1030"
+  ],
+  "mok": 1,
+  "pass": true,
+  "pred_lits": 1018,
+  "takes_ok": null,
+  "takes_via": "na",
+  "tc_adj": 1,
+  "trail": 0
+ }
+}

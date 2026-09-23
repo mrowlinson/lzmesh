@@ -1,0 +1,6 @@
+adrp total=685
+refs to _get_default_nthreads (0x1963398bc): 0
+refs to hw.physicalcpu (0x1963dfcfb): 1
+  user@0x1963398d8 (unslid 0x19177d8d8) func=0x1963398bc (unslid 0x19177d8bc)
+refs to msh_decode_buffer (0x19630dbe0): 0
+refs to msh_encode_buffer (0x19630eb40): 0

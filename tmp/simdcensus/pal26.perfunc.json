@@ -1,0 +1,1197 @@
+{
+ "_pal_decode_scratch_size": {
+  "range": [
+   "0x1ac48",
+   "0x1ac50"
+  ],
+  "nins": 2,
+  "inv": {
+   "mov": 1,
+   "ret": 1
+  },
+  "feats": {},
+  "adrps": [],
+  "vt": []
+ },
+ "_pal_decode_buffer": {
+  "range": [
+   "0x1ac50",
+   "0x1ba50"
+  ],
+  "nins": 896,
+  "inv": {
+   "stp": 20,
+   "add": 114,
+   "sub": 42,
+   "adrp": 11,
+   "ldr": 72,
+   "stur": 47,
+   "orr": 10,
+   "lsr": 56,
+   "cbnz": 2,
+   "movi.2d": 2,
+   "str": 51,
+   "mov": 61,
+   "ldp": 15,
+   "cbz": 5,
+   "and": 20,
+   "cmp": 70,
+   "b.hs": 9,
+   "ldrb": 28,
+   "b.eq": 7,
+   "subs": 11,
+   "b.lo": 14,
+   "ldur": 20,
+   "b.lt": 1,
+   "b.hi": 24,
+   "ldurh": 2,
+   "b.ne": 8,
+   "b.ls": 6,
+   "ldrh": 19,
+   "ccmp": 1,
+   "b.gt": 1,
+   "csel": 15,
+   "b": 17,
+   "bl": 7,
+   "lsl": 39,
+   "mvn": 1,
+   "tbnz": 5,
+   "ubfx": 4,
+   "clz": 8,
+   "ldurb": 8,
+   "bic": 17,
+   "bfxil": 17,
+   "strb": 8,
+   "ret": 1
+  },
+  "feats": {
+   "clz/gpr": [
+    [
+     "0x1b084",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1b0b4",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1b0e4",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1b114",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1b144",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1b174",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1b1a4",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1b1d4",
+     "clz",
+     "clz G64,G64"
+    ]
+   ]
+  },
+  "adrps": [
+   [
+    "0x1ac70",
+    "x8",
+    "0xd4040",
+    "ldr-off"
+   ],
+   [
+    "0x1aca8",
+    "x9",
+    "0x7b448",
+    "add"
+   ],
+   [
+    "0x1b028",
+    "x6",
+    "0x7b48c",
+    "add"
+   ],
+   [
+    "0x1b508",
+    "x6",
+    "0x7b48c",
+    "add"
+   ],
+   [
+    "0x1b6a8",
+    "x11",
+    "0x7b46c",
+    "add"
+   ],
+   [
+    "0x1b6c8",
+    "x14",
+    "0x7b47c",
+    "add"
+   ],
+   [
+    "0x1b7a8",
+    "x6",
+    "0x7b48c",
+    "add"
+   ],
+   [
+    "0x1b80c",
+    "x12",
+    "0x7b46c",
+    "add"
+   ],
+   [
+    "0x1b82c",
+    "x15",
+    "0x7b47c",
+    "add"
+   ],
+   [
+    "0x1b930",
+    "x6",
+    "0x7b48c",
+    "add"
+   ],
+   [
+    "0x1b9f8",
+    "x9",
+    "0xd4040",
+    "ldr-off"
+   ]
+  ],
+  "vt": [
+   [
+    "0x1ac98",
+    "str",
+    "str V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "sub"
+    ]
+   ],
+   [
+    "0x1acb4",
+    "ldp",
+    "ldp V,V,MEM[G]",
+    "x9",
+    [
+     "const",
+     "0x7b448"
+    ]
+   ],
+   [
+    "0x1acb8",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "sub"
+    ]
+   ],
+   [
+    "0x1ae34",
+    "stp",
+    "stp V,V,MEM[G+#]",
+    "x29",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1ae38",
+    "stp",
+    "stp V,V,MEM[G+#]",
+    "x29",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1ae3c",
+    "stp",
+    "stp V,V,MEM[G+#]",
+    "x29",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1ae40",
+    "stp",
+    "stp V,V,MEM[G+#]",
+    "x29",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b644",
+    "ldr",
+    "ldr V,MEM[G]",
+    "x8",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b680",
+    "ldr",
+    "ldr V,MEM[G]",
+    "x26",
+    [
+     "dyn",
+     "mov"
+    ]
+   ],
+   [
+    "0x1b684",
+    "str",
+    "str V,MEM[G],IMM",
+    "x0",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b720",
+    "ldr",
+    "ldr V,MEM[G]",
+    "x11",
+    [
+     "dyn",
+     "sub"
+    ]
+   ],
+   [
+    "0x1b724",
+    "str",
+    "str V,MEM[G]",
+    "x10",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b764",
+    "ldr",
+    "ldr V,MEM[G],IMM",
+    "x11",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b768",
+    "str",
+    "str V,MEM[G],IMM",
+    "x0",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b890",
+    "ldr",
+    "ldr V,MEM[G+G]",
+    "x10",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b894",
+    "str",
+    "str V,MEM[G],IMM",
+    "x10",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b8a8",
+    "ldr",
+    "ldr V,MEM[G]",
+    "x12",
+    [
+     "dyn",
+     "sub"
+    ]
+   ],
+   [
+    "0x1b8ac",
+    "str",
+    "str V,MEM[G]",
+    "x11",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b904",
+    "ldr",
+    "ldr V,MEM[G+G]",
+    "x11",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1b908",
+    "str",
+    "str V,MEM[G]",
+    "x11",
+    [
+     "dyn",
+     "add"
+    ]
+   ]
+  ]
+ },
+ "_PalDecoderFetchStream": {
+  "range": [
+   "0x1ba50",
+   "0x1bb30"
+  ],
+  "nins": 56,
+  "inv": {
+   "stp": 2,
+   "add": 5,
+   "mov": 12,
+   "cmp": 6,
+   "b.eq": 2,
+   "cbnz": 1,
+   "ldr": 12,
+   "b.hi": 1,
+   "bl": 3,
+   "str": 2,
+   "b": 3,
+   "b.hs": 1,
+   "ldrb": 1,
+   "b.ne": 1,
+   "ldp": 2,
+   "ret": 1,
+   "csetm": 1
+  },
+  "feats": {},
+  "adrps": [],
+  "vt": []
+ },
+ "_pal_encode_scratch_size": {
+  "range": [
+   "0x1bb30",
+   "0x1bb68"
+  ],
+  "nins": 14,
+  "inv": {
+   "mov": 4,
+   "cmp": 3,
+   "csel": 3,
+   "orr": 1,
+   "movk": 1,
+   "add": 1,
+   "ret": 1
+  },
+  "feats": {},
+  "adrps": [],
+  "vt": []
+ },
+ "_pal_encode_buffer": {
+  "range": [
+   "0x1bb68",
+   "0x1da44"
+  ],
+  "nins": 1975,
+  "inv": {
+   "lsr": 32,
+   "cbz": 24,
+   "mov": 228,
+   "ret": 2,
+   "sub": 129,
+   "stp": 10,
+   "add": 302,
+   "movi.2d": 1,
+   "cmp": 206,
+   "csel": 33,
+   "str": 119,
+   "stur": 15,
+   "movk": 25,
+   "and": 8,
+   "adrp": 7,
+   "movi.2s": 1,
+   "ldp": 12,
+   "clz": 33,
+   "ldr": 278,
+   "bl": 8,
+   "lsl": 14,
+   "ldrb": 48,
+   "strb": 18,
+   "b.hi": 29,
+   "b.gt": 1,
+   "b.ne": 64,
+   "b": 82,
+   "b.eq": 37,
+   "orr": 6,
+   "b.hs": 30,
+   "ldrh": 6,
+   "eor": 40,
+   "rbit": 22,
+   "mul": 21,
+   "mvn": 3,
+   "subs": 13,
+   "tst": 15,
+   "b.lo": 20,
+   "b.lt": 7,
+   "csneg": 3,
+   "bic": 3,
+   "ccmp": 4,
+   "b.ls": 4,
+   "b.le": 2,
+   "b.ge": 5,
+   "cbnz": 2,
+   "tbz": 2,
+   "tbnz": 1
+  },
+  "feats": {
+   "clz/gpr": [
+    [
+     "0x1bc80",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1bdc8",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1bee4",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1bfb0",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1c0dc",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1c304",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1c350",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1c3a8",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1c51c",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1c5b4",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1c780",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1c7c4",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1c84c",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1c8c0",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1c964",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1c994",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1ca24",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1ca3c",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1cd18",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d088",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d0d4",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d12c",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d29c",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d334",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1d500",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d544",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d5d0",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1d644",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d760",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d798",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d7f4",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d840",
+     "clz",
+     "clz G64,G64"
+    ],
+    [
+     "0x1d87c",
+     "clz",
+     "clz G32,G32"
+    ]
+   ],
+   "rbit/gpr": [
+    [
+     "0x1bee0",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1bfac",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1c300",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1c34c",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1c3a4",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1c518",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1c77c",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1c7c0",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1c8bc",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1c960",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1ca20",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1cd14",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d084",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d0d0",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d128",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d298",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d4fc",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d540",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d640",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d75c",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d7f0",
+     "rbit",
+     "rbit G64,G64"
+    ],
+    [
+     "0x1d83c",
+     "rbit",
+     "rbit G64,G64"
+    ]
+   ]
+  },
+  "adrps": [
+   [
+    "0x1bc4c",
+    "x10",
+    "0x7b49c",
+    "add"
+   ],
+   [
+    "0x1c534",
+    "x11",
+    "0x7b4c0",
+    "add"
+   ],
+   [
+    "0x1c7dc",
+    "x10",
+    "0x7b4c0",
+    "add"
+   ],
+   [
+    "0x1d2b4",
+    "x12",
+    "0x7b4c0",
+    "add"
+   ],
+   [
+    "0x1d55c",
+    "x11",
+    "0x7b4c0",
+    "add"
+   ],
+   [
+    "0x1d778",
+    "x12",
+    "0x7b4c0",
+    "add"
+   ],
+   [
+    "0x1d858",
+    "x11",
+    "0x7b4c0",
+    "add"
+   ]
+  ],
+  "vt": [
+   [
+    "0x1bba0",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "sub"
+    ]
+   ],
+   [
+    "0x1bbb4",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "sub"
+    ]
+   ],
+   [
+    "0x1bbb8",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "sub"
+    ]
+   ],
+   [
+    "0x1bc60",
+    "ldp",
+    "ldp V,V,MEM[G]",
+    "x10",
+    [
+     "const",
+     "0x7b49c"
+    ]
+   ],
+   [
+    "0x1c01c",
+    "ldr",
+    "ldr V,MEM[G]",
+    "x9",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1c098",
+    "ldr",
+    "ldr V,MEM[G],IMM",
+    "x1",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1c09c",
+    "str",
+    "str V,MEM[G],IMM",
+    "x0",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1c3e0",
+    "ldr",
+    "ldr V,MEM[G]",
+    "x9",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1c570",
+    "ldr",
+    "ldr V,MEM[G],IMM",
+    "x1",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1c574",
+    "str",
+    "str V,MEM[G],IMM",
+    "x0",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1d160",
+    "ldr",
+    "ldr V,MEM[G]",
+    "x9",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1d2f0",
+    "ldr",
+    "ldr V,MEM[G],IMM",
+    "x1",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1d2f4",
+    "str",
+    "str V,MEM[G],IMM",
+    "x0",
+    [
+     "dyn",
+     "add"
+    ]
+   ]
+  ]
+ },
+ "_PalEncoderFlush": {
+  "range": [
+   "0x1da44",
+   "0x1e2cc"
+  ],
+  "nins": 546,
+  "inv": {
+   "sub": 27,
+   "stp": 16,
+   "add": 88,
+   "mov": 46,
+   "adrp": 2,
+   "ldr": 106,
+   "stur": 5,
+   "cmp": 26,
+   "b.ls": 3,
+   "str": 56,
+   "subs": 6,
+   "b.eq": 2,
+   "b.ne": 9,
+   "ldrb": 2,
+   "strb": 6,
+   "lsl": 25,
+   "csel": 5,
+   "b": 9,
+   "lsr": 14,
+   "b.hi": 5,
+   "ldp": 12,
+   "ccmp": 2,
+   "ldur": 5,
+   "ret": 1,
+   "movi.2d": 1,
+   "b.hs": 3,
+   "cbz": 5,
+   "bl": 9,
+   "b.lo": 4,
+   "orr": 8,
+   "clz": 10,
+   "and": 10,
+   "bic": 10,
+   "sturh": 2,
+   "b.le": 1,
+   "strh": 5
+  },
+  "feats": {
+   "clz/gpr": [
+    [
+     "0x1ddfc",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1de34",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1de6c",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1dea4",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1dedc",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1df14",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1df4c",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1df84",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1dff8",
+     "clz",
+     "clz G32,G32"
+    ],
+    [
+     "0x1e124",
+     "clz",
+     "clz G32,G32"
+    ]
+   ]
+  },
+  "adrps": [
+   [
+    "0x1da6c",
+    "x8",
+    "0xd4040",
+    "ldr-off"
+   ],
+   [
+    "0x1db84",
+    "x9",
+    "0xd4040",
+    "ldr-off"
+   ]
+  ],
+  "vt": [
+   [
+    "0x1da90",
+    "ldr",
+    "ldr V,MEM[G+#]",
+    "x19",
+    [
+     "dyn",
+     "mov"
+    ]
+   ],
+   [
+    "0x1dbd4",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1dbd8",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1dbdc",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1dbe0",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1dbe4",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1dbe8",
+    "stp",
+    "stp V,V,MEM[SP+#]",
+    "sp",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1dc00",
+    "stp",
+    "stp V,V,MEM[G+#]",
+    "x19",
+    [
+     "dyn",
+     "mov"
+    ]
+   ],
+   [
+    "0x1dca8",
+    "ldr",
+    "ldr V,MEM[G],IMM",
+    "x1",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1dcac",
+    "str",
+    "str V,MEM[G],IMM",
+    "x0",
+    [
+     "dyn",
+     "add"
+    ]
+   ],
+   [
+    "0x1e234",
+    "ldp",
+    "ldp V,V,MEM[G+#]",
+    "x19",
+    [
+     "dyn",
+     "mov"
+    ]
+   ]
+  ]
+ },
+ "_PalEncoderAppendStream": {
+  "range": [
+   "0x1e2cc",
+   "0x1e384"
+  ],
+  "nins": 46,
+  "inv": {
+   "cbz": 2,
+   "stp": 3,
+   "add": 4,
+   "mov": 11,
+   "ldr": 4,
+   "bl": 2,
+   "tbnz": 1,
+   "ldp": 5,
+   "str": 2,
+   "cmp": 2,
+   "ccmp": 2,
+   "b.eq": 2,
+   "ldrb": 1,
+   "strb": 1,
+   "b": 2,
+   "ret": 2
+  },
+  "feats": {},
+  "adrps": [],
+  "vt": []
+ }
+}

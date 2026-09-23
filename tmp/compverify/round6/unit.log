@@ -1,0 +1,523 @@
+set -e; for t in tests/unit/test_boundary tests/unit/test_comp_roundtrip tests/unit/test_e00_vectors tests/unit/test_framing tests/unit/test_huff_suffix tests/unit/test_m16_db7 tests/unit/test_m16_mtf_za tests/unit/test_m16_shapep_eb4 tests/unit/test_m19_c21 tests/unit/test_m19_cli_cap tests/unit/test_m19_m12 tests/unit/test_m19_shapep_long tests/unit/test_mtf tests/unit/test_roundtrip; do ./$t; done
+PASS  scratch decode
+PASS  scratch Le00
+PASS  scratch Le01
+PASS  scratch Le05
+PASS  scratch Le09
+PASS  valid Le00
+PASS  valid Le01
+PASS  valid Le05
+PASS  valid Le09
+PASS  invalid 0x0
+PASS  invalid 0x1
+PASS  invalid 0x2
+PASS  invalid 0x3
+PASS  invalid 0x4
+PASS  invalid 0x5
+PASS  invalid 0x6
+PASS  invalid 0x7
+PASS  invalid 0x8
+PASS  invalid 0x9
+PASS  invalid 0xa
+PASS  invalid 0xb
+PASS  invalid 0xc
+PASS  invalid 0xd
+PASS  invalid 0xe
+PASS  invalid 0xf
+PASS  invalid 0xe02
+PASS  invalid 0xe03
+PASS  invalid 0xe04
+PASS  invalid 0xe06
+PASS  invalid 0xe07
+PASS  invalid 0xe08
+PASS  invalid 0xe0a
+PASS  invalid 0xe0b
+PASS  invalid 0xe0c
+PASS  invalid 0xe0d
+PASS  invalid 0xe0e
+PASS  invalid 0xe0f
+PASS  invalid 0x100
+PASS  invalid 0x1e00
+PASS  invalid 0x10000
+PASS  invalid 0x1e05
+PASS  invalid 0x100e05
+PASS  invalid 0xdff
+PASS  invalid 0xe10
+PASS  invalid 0xf00
+PASS  invalid 0xffffffff
+PASS  invalid 0xfffffffb
+PASS  invalid 0xffffff00
+PASS  invalid 0x80000000
+PASS  invalid 0x7fffffff
+PASS  invalid 0x7fffffff
+PASS  invalid 0x80000e05
+PASS  enc1 Le00
+PASS  enc1 Le01
+PASS  enc1 Le05
+PASS  enc1 Le09
+PASS  dec-ff
+PASS  null enc-dst-cap0
+PASS  null enc-src-len0
+PASS  null dec-dst-cap0
+PASS  null dec-src-len0
+PASS  null sizer-len0
+PASS  enc tiny-caps
+PASS  dec big-dst
+---
+boundary: pass=64 fail=0
+PASS  run Le00 n=0
+PASS  run Le00 n=1
+PASS  run Le00 n=8
+PASS  run Le00 n=21
+PASS  run Le00 n=22
+PASS  run Le00 n=23
+PASS  run Le00 n=32
+PASS  run Le00 n=100
+PASS  run Le00 n=264
+PASS  run Le00 n=265
+PASS  run Le00 n=300
+PASS  run Le00 n=1000
+PASS  run Le00 n=4096
+PASS  run Le00 n=8192
+PASS  run Le00 n=16384
+PASS  run Le00 n=32768
+PASS  run Le01 n=0
+PASS  run Le01 n=1
+PASS  run Le01 n=8
+PASS  run Le01 n=21
+PASS  run Le01 n=22
+PASS  run Le01 n=23
+PASS  run Le01 n=32
+PASS  run Le01 n=100
+PASS  run Le01 n=264
+PASS  run Le01 n=265
+PASS  run Le01 n=300
+PASS  run Le01 n=1000
+PASS  run Le01 n=4096
+PASS  run Le01 n=8192
+PASS  run Le01 n=16384
+PASS  run Le01 n=32768
+PASS  run Le05 n=0
+PASS  run Le05 n=1
+PASS  run Le05 n=8
+PASS  run Le05 n=21
+PASS  run Le05 n=22
+PASS  run Le05 n=23
+PASS  run Le05 n=32
+PASS  run Le05 n=100
+PASS  run Le05 n=264
+PASS  run Le05 n=265
+PASS  run Le05 n=300
+PASS  run Le05 n=1000
+PASS  run Le05 n=4096
+PASS  run Le05 n=8192
+PASS  run Le05 n=16384
+PASS  run Le05 n=32768
+PASS  run Le09 n=0
+PASS  run Le09 n=1
+PASS  run Le09 n=8
+PASS  run Le09 n=21
+PASS  run Le09 n=22
+PASS  run Le09 n=23
+PASS  run Le09 n=32
+PASS  run Le09 n=100
+PASS  run Le09 n=264
+PASS  run Le09 n=265
+PASS  run Le09 n=300
+PASS  run Le09 n=1000
+PASS  run Le09 n=4096
+PASS  run Le09 n=8192
+PASS  run Le09 n=16384
+PASS  run Le09 n=32768
+PASS  pin Le00 n=21
+PASS  pin Le00 n=22
+PASS  pin Le00 n=265
+PASS  pin Le01 n=21
+PASS  pin Le01 n=22
+PASS  pin Le01 n=265
+PASS  pin Le05 n=21
+PASS  pin Le05 n=22
+PASS  pin Le05 n=265
+PASS  pin Le09 n=21
+PASS  pin Le09 n=22
+PASS  pin Le09 n=265
+PASS  pin Le00 n=264
+PASS  pin Le01 n=264
+PASS  pin Le05 n=264
+PASS  pin Le09 n=264
+PASS  L0cap n=62880
+PASS  L0cap n=62881
+PASS  L0cap n=62882
+PASS  run Le05 n=62881
+XFAIL nonrun-emit Le00 fib20 n=28655 :: outlen=28661 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le00 text-like n=2048 :: outlen=2054 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le01 fib20 n=28655 :: outlen=28661 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le01 text-like n=2048 :: outlen=2054 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le05 fib20 n=28655 :: outlen=28661 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le05 text-like n=2048 :: outlen=2054 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le09 fib20 n=28655 :: outlen=28661 >= n (E-B2 general COMP pending)
+XFAIL nonrun-emit Le09 text-like n=2048 :: outlen=2054 >= n (E-B2 general COMP pending)
+---
+comp-roundtrip: pass=84 fail=0 xfail=8
+PASS  e00 n000000.bin n=0
+PASS  e00 n000001.bin n=1
+PASS  e00 n000008.bin n=8
+PASS  e00 n000021.bin n=21
+XPASS e00 n000022.bin n=22 :: comp decode exact; COMP landed
+XPASS e00 n000032.bin n=32 :: comp decode exact; COMP landed
+XPASS e00 n000100.bin n=100 :: comp decode exact; COMP landed
+XPASS e00 n001000.bin n=1000 :: comp decode exact; COMP landed
+XPASS e00 n004096.bin n=4096 :: comp decode exact; COMP landed
+XPASS e00 n032768.bin n=32768 :: comp decode exact; COMP landed
+---
+e00-vectors: pass=4 fail=0 xfail=0 xpass=6
+PASS  tag-reject 02
+PASS  tag-reject 03
+PASS  tag-reject 7f
+PASS  tag-reject 80
+PASS  tag-reject fe
+PASS  raw-1000
+PASS  raw-1A
+PASS  trail raw+1
+PASS  trail raw+5
+PASS  trail comp+2
+PASS  hdr C5 bo>fo
+PASS  hdr C4 bo<9
+PASS  hdr C2 ds0
+PASS  hdr C6 fo==ds
+PASS  hdr C6 fo>ds
+PASS  trunc raw-noEND
+PASS  trunc empty
+PASS  trunc comp-noEND
+---
+framing: pass=18 fail=0
+PASS  base shape
+PASS  huf lit
+PASS  huf tok
+PASS  huf len
+PASS  res lit3
+PASS  res lit7
+PASS  res tok3
+PASS  res len5
+PASS  res dist3-c0
+PASS  c0 dist-repeat
+PASS  c0 dist-huf
+PASS  C8 tok0
+PASS  C9 tok>ds
+PASS  C10 len>ds
+PASS  C11 lit>ds
+PASS  C12 dist>tok
+PASS  modes hibits
+PASS  C13 d>w
+---
+huff-suffix: pass=18 fail=0
+PASS  db7 T10 accept
+PASS  db7 T62912 accept
+PASS  db7 T62913 reject
+---
+m16-db7: pass=3 fail=0
+PASS  mtf V1 rep1->rep2
+PASS  mtf V2 rep0->rep3
+PASS  za V1 fo==bo
+PASS  za V2 fo==bo
+PASS  za fo==bo sb>0 reject
+PASS  za unused-nonempty accept
+PASS  za unused ib0 reject
+---
+m16-mtf-za: pass=7 fail=0
+PASS  shapep Le01 altAB n=22
+PASS  shapep Le01 altAB n=23
+PASS  shapep Le01 altAB n=35
+PASS  shapep Le01 altAB n=100
+PASS  shapep Le01 altAB n=1000
+PASS  shapep Le05 altAB n=22
+PASS  shapep Le05 altAB n=23
+PASS  shapep Le05 altAB n=35
+PASS  shapep Le05 altAB n=100
+PASS  shapep Le05 altAB n=1000
+PASS  shapep Le09 altAB n=22
+PASS  shapep Le09 altAB n=23
+PASS  shapep Le09 altAB n=35
+PASS  shapep Le09 altAB n=100
+PASS  shapep Le09 altAB n=1000
+PASS  shapep Le01 period7 n=28
+PASS  shapep Le01 period7 n=29
+PASS  shapep Le01 period7 n=100
+PASS  shapep Le05 period7 n=28
+PASS  shapep Le05 period7 n=29
+PASS  shapep Le05 period7 n=100
+PASS  shapep Le09 period7 n=28
+PASS  shapep Le09 period7 n=29
+PASS  shapep Le09 period7 n=100
+PASS  shapep Le05 p3 n=100
+PASS  shapep Le05 p4 n=100
+PASS  shapep Le05 p5 n=100
+PASS  shapep Le05 p6 n=100
+PASS  shapep Le05 p8 n=100
+PASS  shapep Le01 p8-alpha n=100
+PASS  shapep Le09 p8-alpha n=100
+PASS  shapep Le01 p3 n=100
+PASS  shapep Le09 p3 n=100
+PASS  shapep-any Le05 p8-iota-fallback n=100
+PASS  shapep Le00 altAB n=100
+PASS  shapep Le00 period7 n=100
+PASS  shapep Le01 AABA400 pin
+PASS  shapep Le05 AABA400 pin
+PASS  shapep Le09 AABA400 pin
+PASS  shapep N35 pin
+PASS  shapep p7-100 pin
+PASS  shapep-det Le05 altAB35 n=35
+PASS  shapep-det Le05 period7-100 n=100
+PASS  eb4 Le05 short-near n=256
+PASS  eb4 Le05 far-then-near n=640
+PASS  eb4 Le05 run-B-run n=81
+PASS  eb4 Le05 altAB-break n=101
+---
+m16-shapep-eb4: pass=47 fail=0
+PASS  c21 mc11-P2 reject D=14
+PASS  c21 mc11-P2 control D=16
+PASS  c21 mc13 reject D=16
+PASS  c21 mc13 control D=18
+PASS  c21 mc19-fresh22 reject D=22
+PASS  c21 mc19-fresh22 control D=24
+PASS  c21 mc100 reject D=103
+PASS  c21 mc100 control D=105
+PASS  c21 mc261-max1B reject D=264
+PASS  c21 mc261-max1B control D=266
+PASS  c21 mc262-ffu32 reject D=265
+PASS  c21 mc262-ffu32 control D=267
+PASS  c21 mc19-t1rep3 reject D=22
+PASS  c21 mc19-t1rep3 control D=24
+PASS  c21 mc19-t1newdist reject D=22
+PASS  c21 mc19-t1newdist control D=24
+PASS  c21 clamp match-overhang accept
+---
+m19-c21: pass=17 fail=0
+PASS  cap-api ds=65536 cap=1536
+PASS  cap-api ds=65536 cap=64
+PASS  cap-api ds=65536 cap=1
+PASS  cap-api ds=65536 cap=0
+PASS  cap-api ds=65536 big-dst
+PASS  cap-api ds=1526727168 cap=1536
+PASS  cap-api ds=1526727168 cap=1024
+PASS  cli enc e05
+PASS  cli dec full roundtrip
+PASS  cli dec env-unset full
+PASS  cli dec small-env prefix
+PASS  cli dec env0 walk-full
+PASS  cli dec giant-1536
+PASS  cli dec corrupt exit10
+PASS  cli enc bare-0 exit10
+PASS  cli enc e02 exit10
+---
+m19-cli-cap: pass=16 fail=0
+PASS  m12 L0 n=62880
+PASS  m12 L0 n=62881
+PASS  m12 L0 n=62882
+PASS  m12 L0 n=65535
+PASS  m12 L0-raw n=65536
+PASS  m12 L0-raw n=100000
+PASS  m12 run Le01 n=62881
+PASS  m12 run Le05 n=62881
+PASS  m12 run Le09 n=62881
+---
+m19-m12: pass=9 fail=0
+PASS  plong Le01 AABA100 28B pin
+PASS  plong Le05 AABA100 28B pin
+PASS  plong Le09 AABA100 28B pin
+PASS  plong-raw Le00 AABA n=100
+PASS  plong-raw Le01 AABA n=42
+PASS  plong-comp Le01 AABA n=43
+PASS  plong-raw Le05 AABA n=42
+PASS  plong-comp Le05 AABA n=43
+PASS  plong-raw Le09 AABA n=42
+PASS  plong-comp Le09 AABA n=43
+PASS  plong-raw Le01 AABA n=40
+PASS  plong-raw Le01 AAAB n=40
+PASS  plong-raw Le01 AABABA n=40
+PASS  plong-raw Le05 AABA n=40
+PASS  plong-raw Le05 AAAB n=40
+PASS  plong-raw Le05 AABABA n=40
+PASS  plong-raw Le09 AABA n=40
+PASS  plong-raw Le09 AAAB n=40
+PASS  plong-raw Le09 AABABA n=40
+PASS  plong-comp Le01 AABA n=64
+PASS  plong-comp Le05 AABA n=64
+PASS  plong-comp Le09 AABA n=64
+PASS  plong-comp Le01 AABA n=100
+PASS  plong-comp Le05 AABA n=100
+PASS  plong-comp Le09 AABA n=100
+PASS  plong-comp Le01 AABA n=200
+PASS  plong-comp Le05 AABA n=200
+PASS  plong-comp Le09 AABA n=200
+PASS  plong-comp Le01 AABA n=300
+PASS  plong-comp Le05 AABA n=300
+PASS  plong-comp Le09 AABA n=300
+PASS  plong-comp Le01 AAAB n=64
+PASS  plong-comp Le05 AAAB n=64
+PASS  plong-comp Le09 AAAB n=64
+PASS  plong-comp Le01 AAAB n=100
+PASS  plong-comp Le05 AAAB n=100
+PASS  plong-comp Le09 AAAB n=100
+PASS  plong-comp Le01 AAAB n=200
+PASS  plong-comp Le05 AAAB n=200
+PASS  plong-comp Le09 AAAB n=200
+PASS  plong-comp Le01 AAAB n=300
+PASS  plong-comp Le05 AAAB n=300
+PASS  plong-comp Le09 AAAB n=300
+PASS  plong-comp Le01 AABABA n=64
+PASS  plong-comp Le05 AABABA n=64
+PASS  plong-comp Le09 AABABA n=64
+PASS  plong-comp Le01 AABABA n=100
+PASS  plong-comp Le05 AABABA n=100
+PASS  plong-comp Le09 AABABA n=100
+PASS  plong-comp Le01 AABABA n=200
+PASS  plong-comp Le05 AABABA n=200
+PASS  plong-comp Le09 AABABA n=200
+PASS  plong-comp Le01 AABABA n=300
+PASS  plong-comp Le05 AABABA n=300
+PASS  plong-comp Le09 AABABA n=300
+---
+m19-shapep-long: pass=55 fail=0
+PASS  rep3 Le05 match-run n=22
+PASS  rep3 Le00 L0-run n=22
+PASS  multi RAW+RAW
+PASS  multi 3xRAW
+PASS  multi COMP+RAW
+XFAIL multi RAW+COMP :: walk 23 ok, decode fail-closed 0 (non-first COMP with match pending; no misdecode)
+XFAIL multi COMP+COMP :: walk 44 ok, decode fail-closed 0 (non-first COMP with match pending; no misdecode)
+---
+mtf: pass=5 fail=0 xfail=2
+PASS  invalid-level 0x0
+PASS  invalid-level 0x1
+PASS  invalid-level 0x5
+PASS  invalid-level 0x9
+PASS  invalid-level 0xe02
+PASS  invalid-level 0xe0f
+PASS  invalid-level 0x100
+PASS  invalid-level 0x1e05
+PASS  invalid-level 0x100e05
+PASS  invalid-level 0xffffffff
+PASS  invalid-level 0xfffffffb
+PASS  roundtrip Le00 empty n=0
+PASS  roundtrip Le00 n1-zero n=1
+PASS  roundtrip Le00 n1-ff n=1
+PASS  roundtrip Le00 arun-1000 n=1000
+PASS  roundtrip Le00 uni-2 n=128
+PASS  roundtrip Le00 uni-3 n=192
+PASS  roundtrip Le00 uni-4 n=256
+PASS  roundtrip Le00 uni-5 n=320
+PASS  roundtrip Le00 uni-16 n=512
+PASS  roundtrip Le00 uni-17 n=544
+PASS  roundtrip Le00 uni-256 n=2048
+PASS  roundtrip Le00 skew-exp64 n=4080
+PASS  roundtrip Le00 fib20 n=28655
+PASS  roundtrip Le00 rare1 n=4096
+PASS  roundtrip Le00 full256x16 n=4096
+PASS  roundtrip Le00 text-like n=2048
+PASS  roundtrip Le00 xorshift-3000 n=3000
+PASS  roundtrip Le00 zeros-21 n=21
+PASS  roundtrip Le00 zeros-22 n=22
+PASS  roundtrip Le00 zeros-256 n=256
+PASS  roundtrip Le00 zeros-4096 n=4096
+PASS  determinism Le00 skew-exp64 n=4080
+PASS  determinism Le00 fib20 n=28655
+PASS  determinism Le00 xorshift-3000 n=3000
+PASS  scratch Le00 skew-exp64 n=4080
+PASS  scratch Le00 text-like n=2048
+PASS  undersize Le00 text-like n=2048
+PASS  refusal Le00 text-like n=2048
+PASS  comp-emit Le00 zeros-4096 n=4096
+XFAIL comp-emit Le00 fib20 n=28655 :: outlen=28661 >= n (raw-only); comp emission pending
+PASS  roundtrip Le01 empty n=0
+PASS  roundtrip Le01 n1-zero n=1
+PASS  roundtrip Le01 n1-ff n=1
+PASS  roundtrip Le01 arun-1000 n=1000
+PASS  roundtrip Le01 uni-2 n=128
+PASS  roundtrip Le01 uni-3 n=192
+PASS  roundtrip Le01 uni-4 n=256
+PASS  roundtrip Le01 uni-5 n=320
+PASS  roundtrip Le01 uni-16 n=512
+PASS  roundtrip Le01 uni-17 n=544
+PASS  roundtrip Le01 uni-256 n=2048
+PASS  roundtrip Le01 skew-exp64 n=4080
+PASS  roundtrip Le01 fib20 n=28655
+PASS  roundtrip Le01 rare1 n=4096
+PASS  roundtrip Le01 full256x16 n=4096
+PASS  roundtrip Le01 text-like n=2048
+PASS  roundtrip Le01 xorshift-3000 n=3000
+PASS  roundtrip Le01 zeros-21 n=21
+PASS  roundtrip Le01 zeros-22 n=22
+PASS  roundtrip Le01 zeros-256 n=256
+PASS  roundtrip Le01 zeros-4096 n=4096
+PASS  determinism Le01 skew-exp64 n=4080
+PASS  determinism Le01 fib20 n=28655
+PASS  determinism Le01 xorshift-3000 n=3000
+PASS  scratch Le01 skew-exp64 n=4080
+PASS  scratch Le01 text-like n=2048
+PASS  undersize Le01 text-like n=2048
+PASS  refusal Le01 text-like n=2048
+PASS  comp-emit Le01 zeros-4096 n=4096
+XFAIL comp-emit Le01 fib20 n=28655 :: outlen=28661 >= n (raw-only); comp emission pending
+PASS  roundtrip Le05 empty n=0
+PASS  roundtrip Le05 n1-zero n=1
+PASS  roundtrip Le05 n1-ff n=1
+PASS  roundtrip Le05 arun-1000 n=1000
+PASS  roundtrip Le05 uni-2 n=128
+PASS  roundtrip Le05 uni-3 n=192
+PASS  roundtrip Le05 uni-4 n=256
+PASS  roundtrip Le05 uni-5 n=320
+PASS  roundtrip Le05 uni-16 n=512
+PASS  roundtrip Le05 uni-17 n=544
+PASS  roundtrip Le05 uni-256 n=2048
+PASS  roundtrip Le05 skew-exp64 n=4080
+PASS  roundtrip Le05 fib20 n=28655
+PASS  roundtrip Le05 rare1 n=4096
+PASS  roundtrip Le05 full256x16 n=4096
+PASS  roundtrip Le05 text-like n=2048
+PASS  roundtrip Le05 xorshift-3000 n=3000
+PASS  roundtrip Le05 zeros-21 n=21
+PASS  roundtrip Le05 zeros-22 n=22
+PASS  roundtrip Le05 zeros-256 n=256
+PASS  roundtrip Le05 zeros-4096 n=4096
+PASS  determinism Le05 skew-exp64 n=4080
+PASS  determinism Le05 fib20 n=28655
+PASS  determinism Le05 xorshift-3000 n=3000
+PASS  scratch Le05 skew-exp64 n=4080
+PASS  scratch Le05 text-like n=2048
+PASS  undersize Le05 text-like n=2048
+PASS  refusal Le05 text-like n=2048
+PASS  comp-emit Le05 zeros-4096 n=4096
+XFAIL comp-emit Le05 fib20 n=28655 :: outlen=28661 >= n (raw-only); comp emission pending
+PASS  roundtrip Le09 empty n=0
+PASS  roundtrip Le09 n1-zero n=1
+PASS  roundtrip Le09 n1-ff n=1
+PASS  roundtrip Le09 arun-1000 n=1000
+PASS  roundtrip Le09 uni-2 n=128
+PASS  roundtrip Le09 uni-3 n=192
+PASS  roundtrip Le09 uni-4 n=256
+PASS  roundtrip Le09 uni-5 n=320
+PASS  roundtrip Le09 uni-16 n=512
+PASS  roundtrip Le09 uni-17 n=544
+PASS  roundtrip Le09 uni-256 n=2048
+PASS  roundtrip Le09 skew-exp64 n=4080
+PASS  roundtrip Le09 fib20 n=28655
+PASS  roundtrip Le09 rare1 n=4096
+PASS  roundtrip Le09 full256x16 n=4096
+PASS  roundtrip Le09 text-like n=2048
+PASS  roundtrip Le09 xorshift-3000 n=3000
+PASS  roundtrip Le09 zeros-21 n=21
+PASS  roundtrip Le09 zeros-22 n=22
+PASS  roundtrip Le09 zeros-256 n=256
+PASS  roundtrip Le09 zeros-4096 n=4096
+PASS  determinism Le09 skew-exp64 n=4080
+PASS  determinism Le09 fib20 n=28655
+PASS  determinism Le09 xorshift-3000 n=3000
+PASS  scratch Le09 skew-exp64 n=4080
+PASS  scratch Le09 text-like n=2048
+PASS  undersize Le09 text-like n=2048
+PASS  refusal Le09 text-like n=2048
+PASS  comp-emit Le09 zeros-4096 n=4096
+XFAIL comp-emit Le09 fib20 n=28655 :: outlen=28661 >= n (raw-only); comp emission pending
+---
+roundtrip: pass=127 fail=0 xfail=4

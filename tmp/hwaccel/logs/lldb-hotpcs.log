@@ -1,0 +1,127 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel/lldb-hotpcs.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel/lldb-hotpcs.txt'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel/hwprobe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel/hwprobe' (arm64).
+(lldb) attach -p 84803
+Process 84803 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = signal SIGSTOP
+       frame #0: 0x000000019630e5e4 libcompression.dylib`msh_decode_buffer + 2564
+libcompression.dylib`msh_decode_buffer:
+->  0x19630e5e4 <+2564>: ldrb   w13, [x12], #0x1
+    0x19630e5e8 <+2568>: csel   w10, w13, w10, eq
+    0x19630e5ec <+2572>: csel   x12, x21, x12, ne
+    0x19630e5f0 <+2576>: cmp    w10, #0xff
+Target 0: (hwprobe) stopped.
+(lldb) dis -s 0x19630e5e4 -c 14
+libcompression.dylib`msh_decode_buffer:
+->  0x19630e5e4 <+2564>: ldrb   w13, [x12], #0x1
+    0x19630e5e8 <+2568>: csel   w10, w13, w10, eq
+    0x19630e5ec <+2572>: csel   x12, x21, x12, ne
+    0x19630e5f0 <+2576>: cmp    w10, #0xff
+    0x19630e5f4 <+2580>: b.eq   0x19630e74c               ; <+2924>
+    0x19630e5f8 <+2584>: and    w11, w9, w11
+    0x19630e5fc <+2588>: subs   w11, w11, w9
+    0x19630e600 <+2592>: mov    x13, x12
+    0x19630e604 <+2596>: ldrb   w14, [x13], #0x1
+    0x19630e608 <+2600>: csel   w11, w14, w11, eq
+    0x19630e60c <+2604>: csel   x21, x12, x13, ne
+    0x19630e610 <+2608>: cmp    w11, #0xff
+    0x19630e614 <+2612>: b.eq   0x19630e754               ; <+2932>
+    0x19630e618 <+2616>: add    w10, w10, #0x3
+(lldb) dis -s 0x19630e604 -c 8
+libcompression.dylib`msh_decode_buffer:
+    0x19630e604 <+2596>: ldrb   w14, [x13], #0x1
+    0x19630e608 <+2600>: csel   w11, w14, w11, eq
+    0x19630e60c <+2604>: csel   x21, x12, x13, ne
+    0x19630e610 <+2608>: cmp    w11, #0xff
+    0x19630e614 <+2612>: b.eq   0x19630e754               ; <+2932>
+    0x19630e618 <+2616>: add    w10, w10, #0x3
+    0x19630e61c <+2620>: add    w12, w8, #0x4
+    0x19630e620 <+2624>: ldr    w23, [x1, w12, uxtw #2]
+(lldb) dis -s 0x19630df64 -c 8
+libcompression.dylib`msh_decode_buffer:
+    0x19630df64 <+900>: tbnz   w0, #0x1f, 0x19630e9c0    ; <+3552>
+    0x19630df68 <+904>: ldr    x2, [sp, #0xb0]
+    0x19630df6c <+908>: ldrh   w3, [x19, #0x4]
+    0x19630df70 <+912>: ldrh   w8, [x19]
+    0x19630df74 <+916>: ubfx   w4, w8, #6, #3
+    0x19630df78 <+920>: add    x0, sp, #0x80
+    0x19630df7c <+924>: sub    x1, x29, #0xe0
+    0x19630df80 <+928>: bl     0x19630ea28               ; MshDecoderFetchStream
+(lldb) dis -s 0x19630df84 -c 8
+libcompression.dylib`msh_decode_buffer:
+    0x19630df84 <+932>: tbnz   w0, #0x1f, 0x19630e9c0    ; <+3552>
+    0x19630df88 <+936>: ldr    x2, [sp, #0xc0]
+    0x19630df8c <+940>: ldrh   w3, [x19, #0x8]
+    0x19630df90 <+944>: ldrh   w8, [x19]
+    0x19630df94 <+948>: ubfx   w4, w8, #9, #3
+    0x19630df98 <+952>: add    x0, sp, #0x80
+    0x19630df9c <+956>: sub    x1, x29, #0xe0
+    0x19630dfa0 <+960>: bl     0x19630ea28               ; MshDecoderFetchStream
+(lldb) dis -s 0x19630df44 -c 8
+libcompression.dylib`msh_decode_buffer:
+    0x19630df44 <+868>: tbnz   w0, #0x1f, 0x19630e9c0    ; <+3552>
+    0x19630df48 <+872>: ldr    x2, [sp, #0xa8]
+    0x19630df4c <+876>: ldrh   w3, [x19, #0x2]
+    0x19630df50 <+880>: ldrh   w8, [x19]
+    0x19630df54 <+884>: ubfx   w4, w8, #3, #3
+    0x19630df58 <+888>: add    x0, sp, #0x80
+    0x19630df5c <+892>: sub    x1, x29, #0xe0
+    0x19630df60 <+896>: bl     0x19630ea28               ; MshDecoderFetchStream
+(lldb) dis -s 0x19630eb00 -c 8
+libcompression.dylib`MshDecoderFetchStream:
+    0x19630eb00 <+216>: cmp    w0, #0x0
+    0x19630eb04 <+220>: csetm  w0, eq
+    0x19630eb08 <+224>: b      0x19630eae0               ; <+184>
+
+libcompression.dylib`msh_encode_scratch_size:
+    0x19630eb0c <+0>:   mov    w8, #0x4000               ; =16384 
+    0x19630eb10 <+4>:   cmp    w0, #0x1
+    0x19630eb14 <+8>:   csel   w8, w8, wzr, hi
+    0x19630eb18 <+12>:  mov    w9, #0xef8c               ; =61324 
+    0x19630eb1c <+16>:  movk   w9, #0x4, lsl #16
+(lldb) dis -s 0x196312db8 -c 8
+libcompression.dylib`HuffmanBufferDecodeIO:
+    0x196312db8 <+452>: cbz    w0, 0x196312dc0           ; <+460>
+    0x196312dbc <+456>: mov    w19, #0x0                 ; =0 
+    0x196312dc0 <+460>: ldr    x8, [sp, #0x28]
+    0x196312dc4 <+464>: adrp   x9, 322250
+    0x196312dc8 <+468>: ldr    x9, [x9, #0x5c0]
+    0x196312dcc <+472>: ldr    x9, [x9]
+    0x196312dd0 <+476>: cmp    x9, x8
+    0x196312dd4 <+480>: b.ne   0x196312dfc               ; <+520>
+(lldb) dis -s 0x19631300c -c 10
+libcompression.dylib`HuffmanBufferDecodeWithLengths:
+    0x19631300c <+524>: strb   w9, [x11]
+    0x196313010 <+528>: add    x9, x9, #0x1
+    0x196313014 <+532>: cmp    x8, x9
+    0x196313018 <+536>: b.ne   0x196312ff8               ; <+504>
+    0x19631301c <+540>: ldurh  w8, [x29, #-0x64]
+    0x196313020 <+544>: sub    x8, x8, #0x1
+    0x196313024 <+548>: ldrb   w8, [x25, x8]
+    0x196313028 <+552>: add    x8, x6, x8
+    0x19631302c <+556>: ldrb   w27, [x8]
+    0x196313030 <+560>: sub    w8, w27, #0xb
+(lldb) dis -s 0x196313228 -c 8
+libcompression.dylib`HuffmanBufferDecodeWithLengths:
+    0x196313228 <+1064>: ldr    x1, [x23, x1]
+    0x19631322c <+1068>: and    w7, w20, #0x7
+    0x196313230 <+1072>: lsr    x1, x1, x7
+    0x196313234 <+1076>: orr    x7, x1, #0x8000000000000000
+    0x196313238 <+1080>: cmp    w14, w0
+    0x19631323c <+1084>: b.hi   0x1963135b0               ; <+1968>
+    0x196313240 <+1088>: str    x20, [sp, #0x38]
+    0x196313244 <+1092>: clz    x20, x25
+(lldb) dis -s 0x196313564 -c 8
+libcompression.dylib`HuffmanBufferDecodeWithLengths:
+    0x196313564 <+1892>: ldp    x14, x20, [sp, #0x30]
+    0x196313568 <+1896>: b.ls   0x196313168               ; <+872>
+    0x19631356c <+1900>: b      0x1963135b0               ; <+1968>
+    0x196313570 <+1904>: mov    w0, #-0x1                 ; =-1 
+    0x196313574 <+1908>: ldur   x8, [x29, #-0x60]
+    0x196313578 <+1912>: adrp   x9, 322249
+    0x19631357c <+1916>: ldr    x9, [x9, #0x5c0]
+    0x196313580 <+1920>: ldr    x9, [x9]
+(lldb) detach
+Process 84803 detached
+(lldb) quit

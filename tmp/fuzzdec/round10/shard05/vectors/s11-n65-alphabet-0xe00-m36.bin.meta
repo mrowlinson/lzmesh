@@ -1,0 +1,16 @@
+{
+  "input": "s11-n65-alphabet",
+  "selector": "0xe00",
+  "raw_len": 65,
+  "stream_len": 51,
+  "stream_sha": "a99d560cea3f03cc",
+  "mut": "append_garbage",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 36,
+  "mut_len": 82,
+  "mut_sha": "9c536f13e4ef7b55",
+  "vector": "s11-n65-alphabet-0xe00-m36.bin"
+}

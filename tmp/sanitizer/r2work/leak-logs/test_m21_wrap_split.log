@@ -1,0 +1,36 @@
+exit=0
+PASS  wrap P1 lit-wrap refuse
+PASS  wrap P3 lit-max refuse
+PASS  wrap P2 match-wrap refuse
+PASS  wrap P4 match-mcmax refuse
+PASS  wrap P6 match-min2 accept
+PASS  wrap P2b exact-fill accept
+PASS  wrap P2c C21 refuse
+PASS  wrap P5 L0-run accept
+---
+m21-wrap-split: pass=8 fail=0
+Process:         test_m21_wrap_split [41711]
+Path:            /Users/USER/*/test_m21_wrap_split
+Load Address:    0x1046dc000
+Identifier:      test_m21_wrap_split
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [41708]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:06:04.479 -0400
+Launch Time:     2026-09-17 15:06:04.471 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2288K
+Physical footprint (peak):  2288K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 41711: 189 nodes malloced for 30 KB
+Process 41711: 0 leaks for 0 total leaked bytes.
+

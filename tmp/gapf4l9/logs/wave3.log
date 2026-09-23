@@ -1,0 +1,110 @@
+CK5 wave3 start 2026-09-17T05:14:05Z
+d5000 sb9
+d10000 sb10
+d100000 sb13
+d200000 sb14
+d300000 sb15
+d1500000 sb17
+d1048576 sb17
+d3000000 sb18
+d8 sb0
+d10 sb1
+L9-21 L=6 far=5000 near=8 n=5032 p=5000
+enc=51 dec=5032 mok=1 level=9 algo=0xe09 in_n=5032
+walk=ok blocks=2 sum=5032 n=5032 sumok=1
+ block@0 ds=5032 flags=0000 modes=[0, 0, 0, 0] tok=4 len=7 lit=12 dis=2
+   tidx0 d=1 len=4985 new=0 lit=7 tok=c7
+   tidx1 d=4992 len=6 new=1 lit=0 tok=24
+   tidx2 d=8 len=6 new=1 lit=2 tok=a4
+   tidx3 d=4992 len=23 new=0 lit=2 tok=8f
+intended far=5000/7 near=8/6 take=[] skip=[(0, 2)] VERDICT=SKIP
+--- L9-21 done ---
+L9-22 L=6 far=10000 near=8 n=10032 p=10000
+enc=51 dec=10032 mok=1 level=9 algo=0xe09 in_n=10032
+walk=ok blocks=2 sum=10032 n=10032 sumok=1
+ block@0 ds=10032 flags=0000 modes=[0, 0, 0, 0] tok=4 len=7 lit=12 dis=2
+   tidx0 d=1 len=9985 new=0 lit=7 tok=c7
+   tidx1 d=9992 len=6 new=1 lit=0 tok=24
+   tidx2 d=8 len=6 new=1 lit=2 tok=a4
+   tidx3 d=9992 len=23 new=0 lit=2 tok=8f
+intended far=10000/7 near=8/6 take=[] skip=[(0, 2)] VERDICT=SKIP
+--- L9-22 done ---
+L9-23 L=5 far=100000 near=8 n=100032 p=100000
+enc=55 dec=100032 mok=1 level=9 algo=0xe09 in_n=100032
+walk=ok blocks=2 sum=100032 n=100032 sumok=1
+ block@0 ds=100032 flags=0000 modes=[0, 0, 0, 0] tok=4 len=9 lit=14 dis=2
+   tidx0 d=1 len=99985 new=0 lit=7 tok=c7
+   tidx1 d=99992 len=5 new=1 lit=0 tok=23
+   tidx2 d=8 len=5 new=1 lit=3 tok=e3
+   tidx3 d=99992 len=23 new=0 lit=3 tok=cf
+intended far=100000/7 near=8/5 take=[] skip=[(0, 2)] VERDICT=SKIP
+--- L9-23 done ---
+L9-24 L=5 far=200000 near=8 n=200032 p=200000
+enc=55 dec=200032 mok=1 level=9 algo=0xe09 in_n=200032
+walk=ok blocks=2 sum=200032 n=200032 sumok=1
+ block@0 ds=200032 flags=0000 modes=[0, 0, 0, 0] tok=4 len=9 lit=14 dis=2
+   tidx0 d=1 len=199985 new=0 lit=7 tok=c7
+   tidx1 d=199992 len=5 new=1 lit=0 tok=23
+   tidx2 d=8 len=5 new=1 lit=3 tok=e3
+   tidx3 d=199992 len=23 new=0 lit=3 tok=cf
+intended far=200000/7 near=8/5 take=[] skip=[(0, 2)] VERDICT=SKIP
+--- L9-24 done ---
+L9-25 L=4 far=1500000 near=8 n=1500032 p=1500000
+enc=56 dec=1500032 mok=1 level=9 algo=0xe09 in_n=1500032
+walk=ok blocks=2 sum=1500032 n=1500032 sumok=1
+ block@0 ds=1500032 flags=0200 modes=[0, 0, 0, 1] tok=3 len=8 lit=17 dis=1
+   tidx0 d=1 len=1499985 new=0 lit=7 tok=c7
+   tidx1 d=1500000 len=7 new=1 lit=7 tok=e5
+   tidx2 d=1500000 len=23 new=0 lit=2 tok=87
+intended far=1500000/7 near=8/4 take=[(0, 1)] skip=[] VERDICT=TAKE
+--- L9-25 done ---
+L9-26 L=4 far=1048576 near=8 n=1048608 p=1048576
+enc=56 dec=1048608 mok=1 level=9 algo=0xe09 in_n=1048608
+walk=ok blocks=2 sum=1048608 n=1048608 sumok=1
+ block@0 ds=1048608 flags=0200 modes=[0, 0, 0, 1] tok=3 len=8 lit=17 dis=1
+   tidx0 d=1 len=1048561 new=0 lit=7 tok=c7
+   tidx1 d=1048576 len=7 new=1 lit=7 tok=e5
+   tidx2 d=1048576 len=23 new=0 lit=2 tok=87
+intended far=1048576/7 near=8/4 take=[(0, 1)] skip=[] VERDICT=TAKE
+--- L9-26 done ---
+L9-28 L=3 far=3000000 near=8 n=3000032 p=3000000
+enc=55 dec=3000032 mok=1 level=9 algo=0xe09 in_n=3000032
+walk=ok blocks=2 sum=3000032 n=3000032 sumok=1
+ block@0 ds=3000032 flags=0000 modes=[0, 0, 0, 0] tok=4 len=8 lit=14 dis=2
+   tidx0 d=1 len=2999985 new=0 lit=7 tok=c7
+   tidx1 d=6 len=3 new=1 lit=3 tok=e1
+   tidx2 d=3000000 len=7 new=1 lit=1 tok=65
+   tidx3 d=3000000 len=23 new=0 lit=2 tok=87
+intended far=3000000/7 near=8/3 take=[(0, 2)] skip=[] VERDICT=TAKE
+--- L9-28 done ---
+L9-29 L=5 far=300000 near=8 n=300032 p=300000
+enc=55 dec=300032 mok=1 level=9 algo=0xe09 in_n=300032
+walk=ok blocks=2 sum=300032 n=300032 sumok=1
+ block@0 ds=300032 flags=0000 modes=[0, 0, 0, 0] tok=4 len=9 lit=14 dis=2
+   tidx0 d=1 len=299985 new=0 lit=7 tok=c7
+   tidx1 d=299992 len=5 new=1 lit=0 tok=23
+   tidx2 d=8 len=5 new=1 lit=3 tok=e3
+   tidx3 d=299992 len=23 new=0 lit=3 tok=cf
+intended far=300000/7 near=8/5 take=[] skip=[(0, 2)] VERDICT=SKIP
+--- L9-29 done ---
+L9-30 L=6 far=5000 near=8 n=5032 p=5000
+enc=51 dec=5032 mok=1 level=5 algo=0xe05 in_n=5032
+walk=ok blocks=2 sum=5032 n=5032 sumok=1
+ block@0 ds=5032 flags=0200 modes=[0, 0, 0, 1] tok=4 len=7 lit=11 dis=2
+   tidx0 d=1 len=4985 new=0 lit=7 tok=c7
+   tidx1 d=4992 len=6 new=1 lit=0 tok=24
+   tidx2 d=5000 len=7 new=1 lit=1 tok=65
+   tidx3 d=5000 len=23 new=0 lit=2 tok=87
+intended far=5000/7 near=8/6 take=[(0, 2)] skip=[] VERDICT=TAKE
+--- L9-30 done ---
+L9-27 single L=3 d=10 n=45
+enc=37 dec=45 mok=1 level=9 algo=0xe09 in_n=45
+walk=ok blocks=2 sum=45 n=45 sumok=1
+ block@0 ds=45 flags=0200 modes=[0, 0, 0, 1] tok=4 len=2 lit=5 dis=1
+   tidx0 d=1 len=6 new=0 lit=3 tok=c4
+   tidx1 d=10 len=3 new=1 lit=0 tok=21
+   tidx2 d=10 len=6 new=0 lit=1 tok=44
+   tidx3 d=1 len=25 new=0 lit=0 tok=0f
+intended far=10/7 near=10/3 take=[] skip=[(0, 1)] VERDICT=SKIP
+--- L9-27 done ---
+CK6 wave3 done 2026-09-17T05:14:08Z

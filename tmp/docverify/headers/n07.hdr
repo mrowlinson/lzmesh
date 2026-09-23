@@ -1,0 +1,20 @@
+HTTP/1.1 301 Moved Permanently
+Server: Apple
+Date: Wed, 16 Sep 2026 16:48:01 GMT
+Content-Type: text/html; charset=iso-8859-1
+Content-Length: 282
+X-Frame-Options: SAMEORIGIN
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+Location: https://developer.apple.com/reference/compression/1665429-data_compression
+Host: developer.apple.com
+X-Frame-Options: SAMEORIGIN
+rqId: 39583a2ec1eed0414b53e405c97180c3
+Strict-Transport-Security: max-age=31536000
+Age: 0
+Via: https/1.1 usnyc3-edge-mx-008.ts.apple.com (acdn/331.16659), https/1.1 usnyc3-edge-fx-041.ts.apple.com (acdn/331.16659)
+X-Cache: hit-stale, miss
+CDNUUID: 0585d29e-c854-4815-bbb5-d9ce71fe1ea2-7755730812
+vary: Accept-Encoding
+Connection: keep-alive
+

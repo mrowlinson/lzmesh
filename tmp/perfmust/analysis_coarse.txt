@@ -1,0 +1,139 @@
+cells=288
+apple OK=288 port OK=288
+apple status: {'OK': 288}
+port status: {'OK': 288}
+enc parity=90/288 xAP=288/288 xPA=114/288
+nondet apple=0 port=0
+
+== ENC text A/P/ratio (ratio=A_time/P_time, >1 port faster) ==
+1024 | 233/0/0 | 235/0/0 | 54/0/0 | 57/0/0
+16384 | 950/65536/69 | 1192/65536/55 | 898/65536/73 | 122/65536/538
+65536 | 361/65536/182 | 2260/43691/19 | 2789/43691/16 | 272/43691/160
+262144 | 459/52429/114 | 4443/23831/5 | 7085/52429/7 | 1713/52429/31
+
+== DEC text A/P/ratio (own bytes) ==
+1024 | 759/0/0 | 1024/0/0 | 975/0/0 | 975/0/0
+16384 | 1285/65536/51 | 10923/65536/6 | 10923/65536/6 | 10923/65536/6
+65536 | 1579/65536/42 | 18725/65536/3 | 18725/65536/3 | 18725/65536/3
+262144 | 1659/43691/26 | 21845/43691/2 | 23831/43691/2 | 23831/43691/2
+
+== ENC @262144 by fam: A/P per level ==
+text | 459/52429 | 4443/23831 | 7085/52429 | 1713/52429
+random | 388/52429 | 376/52429 | 507/52429 | 308/52429
+zeros | 1489/2849 | 10082/2913 | 9709/2731 | 1214/3013
+runs | 904/52429 | 707/52429 | 923/52429 | 343/52429
+mixed | 332/52429 | 526/52429 | 232/65536 | 107/52429
+edge | 926/65536 | 1425/52429 | 1020/65536 | 832/52429
+
+== DEC @262144 by fam: A/P per level ==
+text | 1659/43691 | 21845/43691 | 23831/43691 | 23831/43691
+random | 52429/43691 | 52429/43691 | 52429/43691 | 52429/43691
+zeros | 32768/43691 | 5578/337 | 5461/438 | 5041/365
+runs | 2341/43691 | 4855/43691 | 7282/43691 | 6899/43691
+mixed | 2300/43691 | 10923/43691 | 13797/43691 | 13797/43691
+edge | 2362/43691 | 9709/43691 | 9709/43691 | 10082/43691
+
+== enc/dec time ratio @262144 (enc_med/dec_med; <1 enc faster) ==
+text | 3.61/0.83 | 3.28/0.83 | 3.36/0.71 | 13.91/0.83
+random | 135.20/0.67 | 139.60/0.83 | 103.40/0.83 | 170.20/0.83
+zeros | 22.00/15.33 | 0.55/0.12 | 0.54/0.21 | 4.15/0.12
+runs | 2.59/0.83 | 8.83/0.83 | 7.89/0.83 | 9.74/0.83
+mixed | 3.34/0.83 | 21.65/0.83 | 59.37/0.67 | 128.42/0.83
+edge | 2.53/0.67 | 7.08/0.83 | 9.76/0.67 | 12.12/0.83
+
+== A1 no-inv (apple L9 vs L5 bytes) ==
+pairs=72 inv=0 eq=69 norm=3 maxinv=0 (MUST-NOT: never fail)
+
+== A5 ratio (port MB/s / apple MB/s), warn <0.5 ==
+cells=475 below_0.5x=49 worst=(0.0032412626832018037, 's0-n65536-zeros-L1', 'dec')
+
+== cells where port SLOWER than apple (ratio<1) ==
+s0-n1024-zeros-L0 dec A=10240MB/s P=1862MB/s r=0.182 pB=27 aB=27 p_st=OK
+s0-n1024-zeros-L1 dec A=6827MB/s P=621MB/s r=0.091 pB=27 aB=27 p_st=OK
+s0-n1024-zeros-L5 dec A=6827MB/s P=621MB/s r=0.091 pB=27 aB=27 p_st=OK
+s0-n1024-zeros-L9 dec A=6827MB/s P=126MB/s r=0.018 pB=27 aB=27 p_st=OK
+s38-n1024-zeros-L0 dec A=6827MB/s P=1862MB/s r=0.273 pB=27 aB=27 p_st=OK
+s38-n1024-zeros-L1 dec A=6827MB/s P=336MB/s r=0.049 pB=27 aB=27 p_st=OK
+s38-n1024-zeros-L5 dec A=6827MB/s P=386MB/s r=0.057 pB=27 aB=27 p_st=OK
+s38-n1024-zeros-L9 dec A=3413MB/s P=253MB/s r=0.074 pB=27 aB=27 p_st=OK
+s76-n1024-zeros-L0 dec A=10240MB/s P=1862MB/s r=0.182 pB=27 aB=27 p_st=OK
+s76-n1024-zeros-L1 dec A=6827MB/s P=177MB/s r=0.026 pB=27 aB=27 p_st=OK
+s76-n1024-zeros-L5 dec A=6827MB/s P=683MB/s r=0.100 pB=27 aB=27 p_st=OK
+s76-n1024-zeros-L9 dec A=6827MB/s P=621MB/s r=0.091 pB=27 aB=27 p_st=OK
+s0-n16384-zeros-L0 dec A=32768MB/s P=1130MB/s r=0.034 pB=27 aB=27 p_st=OK
+s0-n16384-zeros-L1 enc A=1456MB/s P=1040MB/s r=0.714 pB=27 aB=27 p_st=OK
+s0-n16384-zeros-L1 dec A=5958MB/s P=386MB/s r=0.065 pB=27 aB=27 p_st=OK
+s0-n16384-zeros-L5 dec A=1872MB/s P=676MB/s r=0.361 pB=27 aB=27 p_st=OK
+s0-n16384-zeros-L9 dec A=5958MB/s P=643MB/s r=0.108 pB=27 aB=27 p_st=OK
+s38-n16384-zeros-L0 dec A=32768MB/s P=1986MB/s r=0.061 pB=27 aB=27 p_st=OK
+s38-n16384-zeros-L1 dec A=5958MB/s P=662MB/s r=0.111 pB=27 aB=27 p_st=OK
+s38-n16384-zeros-L5 dec A=4681MB/s P=662MB/s r=0.141 pB=27 aB=27 p_st=OK
+s38-n16384-zeros-L9 dec A=5958MB/s P=655MB/s r=0.110 pB=27 aB=27 p_st=OK
+s76-n16384-zeros-L0 dec A=32768MB/s P=1986MB/s r=0.061 pB=27 aB=27 p_st=OK
+s76-n16384-zeros-L1 dec A=5958MB/s P=590MB/s r=0.099 pB=27 aB=27 p_st=OK
+s76-n16384-zeros-L5 dec A=5958MB/s P=390MB/s r=0.065 pB=27 aB=27 p_st=OK
+s76-n16384-zeros-L9 dec A=5958MB/s P=676MB/s r=0.113 pB=27 aB=27 p_st=OK
+s0-n65536-zeros-L1 enc A=4520MB/s P=1111MB/s r=0.246 pB=27 aB=27 p_st=OK
+s0-n65536-zeros-L1 dec A=5699MB/s P=18MB/s r=0.003 pB=27 aB=27 p_st=OK
+s0-n65536-zeros-L5 enc A=4369MB/s P=3048MB/s r=0.698 pB=27 aB=27 p_st=OK
+s0-n65536-zeros-L5 dec A=5699MB/s P=643MB/s r=0.113 pB=27 aB=27 p_st=OK
+s0-n65536-zeros-L9 dec A=3361MB/s P=135MB/s r=0.040 pB=27 aB=27 p_st=OK
+s38-n65536-zeros-L0 enc A=1260MB/s P=1225MB/s r=0.972 pB=65542 aB=79 p_st=OK
+s38-n65536-zeros-L0 dec A=32768MB/s P=18725MB/s r=0.571 pB=65542 aB=79 p_st=OK
+s38-n65536-zeros-L1 dec A=5699MB/s P=604MB/s r=0.106 pB=27 aB=27 p_st=OK
+s38-n65536-zeros-L5 enc A=4520MB/s P=2979MB/s r=0.659 pB=27 aB=27 p_st=OK
+s38-n65536-zeros-L5 dec A=5243MB/s P=621MB/s r=0.118 pB=27 aB=27 p_st=OK
+s38-n65536-zeros-L9 dec A=5699MB/s P=498MB/s r=0.087 pB=27 aB=27 p_st=OK
+s76-n65536-zeros-L0 dec A=32768MB/s P=18725MB/s r=0.571 pB=65542 aB=79 p_st=OK
+s76-n65536-zeros-L1 enc A=2570MB/s P=1659MB/s r=0.646 pB=27 aB=27 p_st=OK
+s76-n65536-zeros-L1 dec A=5461MB/s P=643MB/s r=0.118 pB=27 aB=27 p_st=OK
+s76-n65536-zeros-L5 enc A=4228MB/s P=2913MB/s r=0.689 pB=27 aB=27 p_st=OK
+s76-n65536-zeros-L5 dec A=1489MB/s P=510MB/s r=0.342 pB=27 aB=27 p_st=OK
+s76-n65536-zeros-L9 dec A=5699MB/s P=621MB/s r=0.109 pB=27 aB=27 p_st=OK
+s0-n262144-random-L0 dec A=52429MB/s P=43691MB/s r=0.833 pB=262150 aB=262150 p_st=OK
+s0-n262144-random-L1 dec A=52429MB/s P=43691MB/s r=0.833 pB=262150 aB=262150 p_st=OK
+s0-n262144-random-L5 dec A=65536MB/s P=43691MB/s r=0.667 pB=262150 aB=262150 p_st=OK
+s0-n262144-random-L9 dec A=52429MB/s P=43691MB/s r=0.833 pB=262150 aB=262150 p_st=OK
+s38-n262144-random-L0 dec A=65536MB/s P=43691MB/s r=0.667 pB=262150 aB=262150 p_st=OK
+s38-n262144-random-L1 dec A=65536MB/s P=37449MB/s r=0.571 pB=262150 aB=262150 p_st=OK
+s38-n262144-random-L5 dec A=52429MB/s P=43691MB/s r=0.833 pB=262150 aB=262150 p_st=OK
+s38-n262144-random-L9 dec A=52429MB/s P=43691MB/s r=0.833 pB=262150 aB=262150 p_st=OK
+s76-n262144-random-L0 dec A=52429MB/s P=32768MB/s r=0.625 pB=262150 aB=262150 p_st=OK
+s76-n262144-random-L1 dec A=52429MB/s P=43691MB/s r=0.833 pB=262150 aB=262150 p_st=OK
+s76-n262144-random-L5 dec A=52429MB/s P=43691MB/s r=0.833 pB=262150 aB=262150 p_st=OK
+s76-n262144-random-L9 dec A=52429MB/s P=43691MB/s r=0.833 pB=262150 aB=262150 p_st=OK
+s0-n262144-zeros-L1 enc A=10082MB/s P=2521MB/s r=0.250 pB=27 aB=27 p_st=OK
+s0-n262144-zeros-L1 dec A=5578MB/s P=454MB/s r=0.081 pB=27 aB=27 p_st=OK
+s0-n262144-zeros-L5 enc A=10082MB/s P=2731MB/s r=0.271 pB=27 aB=27 p_st=OK
+s0-n262144-zeros-L5 dec A=5461MB/s P=570MB/s r=0.104 pB=27 aB=27 p_st=OK
+s0-n262144-zeros-L9 dec A=5578MB/s P=306MB/s r=0.055 pB=27 aB=27 p_st=OK
+s38-n262144-zeros-L1 enc A=10082MB/s P=2913MB/s r=0.289 pB=27 aB=27 p_st=OK
+s38-n262144-zeros-L1 dec A=2945MB/s P=337MB/s r=0.115 pB=27 aB=27 p_st=OK
+s38-n262144-zeros-L5 enc A=9709MB/s P=3013MB/s r=0.310 pB=27 aB=27 p_st=OK
+s38-n262144-zeros-L5 dec A=5461MB/s P=278MB/s r=0.051 pB=27 aB=27 p_st=OK
+s38-n262144-zeros-L9 dec A=5041MB/s P=365MB/s r=0.072 pB=27 aB=27 p_st=OK
+s76-n262144-zeros-L1 enc A=9709MB/s P=3013MB/s r=0.310 pB=27 aB=27 p_st=OK
+s76-n262144-zeros-L1 dec A=5578MB/s P=248MB/s r=0.044 pB=27 aB=27 p_st=OK
+s76-n262144-zeros-L5 enc A=4766MB/s P=558MB/s r=0.117 pB=27 aB=27 p_st=OK
+s76-n262144-zeros-L5 dec A=1533MB/s P=438MB/s r=0.285 pB=27 aB=27 p_st=OK
+s76-n262144-zeros-L9 dec A=4369MB/s P=627MB/s r=0.144 pB=27 aB=27 p_st=OK
+
+== enc parity by fam ==
+text 0/48
+random 48/48
+zeros 42/48
+runs 0/48
+mixed 0/48
+edge 0/48
+== xPA (port dec apple bytes) by fam ==
+text 0/48
+random 48/48
+zeros 48/48
+runs 9/48
+mixed 9/48
+edge 0/48
+== port non-OK cells ==
+== apple non-OK cells ==
+
+== port level-blind enc (same input, L0==L1==L5==L9 bytes?) ==
+identical=66/72 groups

@@ -1,0 +1,13 @@
+# errcodes checkpoint 3
+- run-host-02 done, 217 lines
+- VALID-B 27B full captured, VALID-T 79B full, VALID-1 7B raw
+- CUT-B/T all 8+8 ret0 chg0 untouched (C7 pre-check, no partial)
+- NOEND all dst ret0 chg0 (C7 fails before replay)
+- TRAIL1 +00 with dst==ds ret10000 ok (trailing ignored when capped)
+- TRAIL2 END->00 dst==ds ret10000 (loop exits, END unread)
+- FLIP-T 24 reject / 10 ok / 45 silent (57% silent, no checksum)
+- FLIP-T0 tag01->00 ret0 chg74 (raw-trunc partial vs compressed untouched)
+- FLIP-T53 ret0 chg50000 (full-write-then-reject, post-check)
+- ERRNO preset9999 after9999 all (codec never touches errno)
+- ENC-PREFIX want-1 is_prefix1, TINY cap1/5 chg0, cap10 chg10 head 00... (not 01, need full dump)
+- next: trailing+oversize, END-flip+oversize, enc tiny sweep 0..27 full dumps

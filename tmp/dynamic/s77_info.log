@@ -1,0 +1,51 @@
+[37m[1m   •[22m Parsing Cache            [0m [37mcache[0m=/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64
+Header
+======
+Magic          = "dyld_v1   arm64"
+Platform       = iOsSimulator
+OS Version     = 27
+Format         = 0 (Simulator|NewFormatTLVs)
+Num Images     = 1826
+Num SubCaches  = 1
+
+Shared Region:                 3GB, address: 0x1C0000000 -> 0x2ABCCC000
+ImagesText Info:              57KB, offset:  0x000000468 -> 0x00000E8A8
+Patch Info:                   73MB, address: 0x26B02C010 -> 0x26F9A1A74
+Prebuilt Loader Set:           1MB, address: 0x26F9A3A80 -> 0x00015ED90
+Prebuilt Loader Pool:          0MB, address: 0x26FB02810 -> 0x26FB02810
+Dynamic Config:               16kB, address: 0x2ABCC8000 -> 0x2ABCCC000
+ObjC Opts:                    136B, offset:  0x078794E80 -> 0x078794F08
+Swift Opts:                    0kB, offset:  0x076090000 -> 0x076090068
+
+dyld MachO:    address: 0x000000000
+_dyld_start:   address: 0x000000000
+
+> Cache UUID: 5827BB56-52E1-3D0B-AC02-7A3201246563
+
+Mappings
+--------
+
+ Seg          | InitProt | MaxProt | Size                | Address                    | File Offset              | Slide Info (v0) Offset | Flags                             
+--------------+----------+---------+---------------------+----------------------------+--------------------------+------------------------+-----------------------------------
+ __TEXT       | r-x (5)  | r-x (5) | 0x62270000 (1.6 GB) | 0x1c0000000 -> 0x222270000 | 0x00000000 -> 0x62270000 |                        |  (0)                              
+ __DATA_CONST | r-- (1)  | rw- (3) | 0x0a204000 (170 MB) | 0x222270000 -> 0x22c474000 | 0x62270000 -> 0x6c474000 |                        | CONST_DATA (4)                    
+ __TPRO_CONST | r-- (1)  | rw- (3) | 0x00004000 (16 kB)  | 0x22e474000 -> 0x22e478000 | 0x6c474000 -> 0x6c478000 |                        | CONST_TPRO_DATA | CONST_DATA (68) 
+ __DATA       | rw- (3)  | rw- (3) | 0x05c18000 (97 MB)  | 0x22e478000 -> 0x234090000 | 0x6c478000 -> 0x72090000 |                        |  (0)                              
+ __LINKEDIT   | r-- (1)  | r-- (1) | 0x07844000 (126 MB) | 0x236090000 -> 0x23d8d4000 | 0x72090000 -> 0x798d4000 |                        | READ_ONLY_DATA (32)               
+Code Signature:   3MB, offset:  0x0798D4000 -> 0x079CA4000
+
+> Cache (.01) UUID: D944612D-F32D-3C56-A003-D678EE4F6076
+
+Mappings
+--------
+
+ Seg          | InitProt | MaxProt | Size                | Address                    | File Offset              | Slide Info (v0) Offset | Flags                             
+--------------+----------+---------+---------------------+----------------------------+--------------------------+------------------------+-----------------------------------
+ __TEXT       | r-x (5)  | r-x (5) | 0x23f48000 (603 MB) | 0x23d8d4000 -> 0x26181c000 | 0x00000000 -> 0x23f48000 |                        |  (0)                              
+ __DATA_CONST | r-- (1)  | rw- (3) | 0x03308000 (54 MB)  | 0x26181c000 -> 0x264b24000 | 0x23f48000 -> 0x27250000 |                        | CONST_DATA (4)                    
+ __TPRO_CONST | r-- (1)  | rw- (3) | 0x00004000 (16 kB)  | 0x266b24000 -> 0x266b28000 | 0x27250000 -> 0x27254000 |                        | CONST_TPRO_DATA | CONST_DATA (68) 
+ __DATA       | rw- (3)  | rw- (3) | 0x02340000 (37 MB)  | 0x266b28000 -> 0x268e68000 | 0x27254000 -> 0x29594000 |                        |  (0)                              
+ __LINKEDIT   | r-- (1)  | r-- (1) | 0x001a8000 (1.7 MB) | 0x26ae68000 -> 0x26b010000 | 0x29594000 -> 0x2973c000 |                        | READ_ONLY_DATA (32)               
+ __LINKEDIT   | r-- (1)  | r-- (1) | 0x40cb8000 (1.1 GB) | 0x26b010000 -> 0x2abcc8000 | 0x2973c000 -> 0x6a3f4000 |                        |  (0)                              
+Code Signature:   3MB, offset:  0x06A3F4000 -> 0x06A748000
+

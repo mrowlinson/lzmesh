@@ -1,0 +1,70 @@
+(lldb) target create ./harness
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/rep3dead/harness' (arm64).
+(lldb) settings set target.run-args cells/R3D-056.bin cells/lldb.enc cells/lldb.dec e05
+(lldb) br set -f harness.c -l 51
+Breakpoint 1: where = harness`main + 844 at harness.c:51:15, address = 0x00000001000007ac
+(lldb) run
+Process 93807 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/rep3dead/harness' (arm64)
+Process 93807 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000007ac harness`main(argc=5, argv=0x000000016fdff190) at harness.c:51:15
+   48  	  size_t ds = dec_scratch?dec_scratch((compression_algorithm)algo):0;
+   49  	  size_t es = enc_scratch?enc_scratch((compression_algorithm)algo):0;
+   50  	
+-> 51  	  size_t e1 = enc(encb, enc_cap, in, in_n, NULL, (compression_algorithm)algo);
+    	              ^
+   52  	  /* determinism: second encode */
+   53  	  uint8_t *encb2=malloc(enc_cap);
+   54  	  size_t e2 = enc(encb2, enc_cap, in, in_n, NULL, (compression_algorithm)algo);
+Target 0: (harness) stopped.
+(lldb) dis -n MshEncoderAppendStream
+libcompression.dylib`MshEncoderAppendStream:
+    0x196311440 <+0>:   cbz    w3, 0x1963114ac           ; <+108>
+    0x196311444 <+4>:   pacibsp 
+    0x196311448 <+8>:   stp    x22, x21, [sp, #-0x30]!
+    0x19631144c <+12>:  stp    x20, x19, [sp, #0x10]
+    0x196311450 <+16>:  stp    x29, x30, [sp, #0x20]
+    0x196311454 <+20>:  add    x29, sp, #0x20
+    0x196311458 <+24>:  mov    x21, x3
+    0x19631145c <+28>:  mov    x19, x2
+    0x196311460 <+32>:  mov    x20, x0
+    0x196311464 <+36>:  ldr    x0, [x0, #0x20]
+    0x196311468 <+40>:  ldr    x2, [x20, #0x28]
+    0x19631146c <+44>:  mov    x3, x19
+    0x196311470 <+48>:  mov    x4, x21
+    0x196311474 <+52>:  bl     0x196311500               ; HuffmanBufferEncodeIO
+    0x196311478 <+56>:  tbnz   w0, #0x1f, 0x1963114b4    ; <+116>
+    0x19631147c <+60>:  cbz    w0, 0x1963114e8           ; <+168>
+    0x196311480 <+64>:  ldr    x8, [x20, #0x10]
+    0x196311484 <+68>:  ldp    w9, w10, [x20, #0x18]
+    0x196311488 <+72>:  add    w11, w9, #0x1
+    0x19631148c <+76>:  str    w11, [x20, #0x18]
+    0x196311490 <+80>:  cmp    w11, w10
+    0x196311494 <+84>:  ccmp   x8, #0x0, #0x4, ls
+    0x196311498 <+88>:  b.eq   0x1963114a4               ; <+100>
+    0x19631149c <+92>:  ldrb   w10, [x19]
+    0x1963114a0 <+96>:  strb   w10, [x8, x9]
+    0x1963114a4 <+100>: mov    w0, #0x1                  ; =1 
+    0x1963114a8 <+104>: b      0x1963114ec               ; <+172>
+    0x1963114ac <+108>: mov    w0, #0x0                  ; =0 
+    0x1963114b0 <+112>: ret    
+    0x1963114b4 <+116>: ldr    x8, [x20, #0x10]
+    0x1963114b8 <+120>: ldp    w9, w10, [x20, #0x18]
+    0x1963114bc <+124>: add    w11, w9, w21
+    0x1963114c0 <+128>: cmp    w11, w10
+    0x1963114c4 <+132>: str    w11, [x20, #0x18]
+    0x1963114c8 <+136>: ccmp   x8, #0x0, #0x4, ls
+    0x1963114cc <+140>: b.eq   0x1963114e0               ; <+160>
+    0x1963114d0 <+144>: add    x0, x8, x9
+    0x1963114d4 <+148>: mov    w2, w21
+    0x1963114d8 <+152>: mov    x1, x19
+    0x1963114dc <+156>: bl     0x19cca8180
+    0x1963114e0 <+160>: mov    w0, #0x0                  ; =0 
+    0x1963114e4 <+164>: b      0x1963114ec               ; <+172>
+    0x1963114e8 <+168>: mov    w0, #0x2                  ; =2 
+    0x1963114ec <+172>: ldp    x29, x30, [sp, #0x20]
+    0x1963114f0 <+176>: ldp    x20, x19, [sp, #0x10]
+    0x1963114f4 <+180>: ldp    x22, x21, [sp], #0x30
+    0x1963114f8 <+184>: autibsp 
+    0x1963114fc <+188>: ret    
+(lldb) quit

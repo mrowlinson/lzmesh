@@ -1,0 +1,16 @@
+{
+  "cells": 160,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 1313.3,
+  "tier": "smoke",
+  "seeds": [
+    40,
+    49,
+    10
+  ],
+  "selectors": [
+    "0xe05"
+  ],
+  "verdict": "PASS"
+}

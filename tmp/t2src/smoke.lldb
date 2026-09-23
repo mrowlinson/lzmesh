@@ -1,0 +1,9 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2src/t2src_probe_lldb
+settings set auto-confirm true
+br set -n main
+run 31560
+br set -a 0x19631093C
+br command add -o 'p/x $x9' -o 'p/x $x3' -o 'p/x $x28' -o 'continue' 2
+br list
+continue
+quit

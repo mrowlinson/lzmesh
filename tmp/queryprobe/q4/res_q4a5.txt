@@ -1,0 +1,6 @@
+# Q4a5 u=26 edge (e00)
+u=26 n=106 tag=00 len=112 RT-OK
+u=26 n=107 tag=01 len=108 m1=2 litc=107 bo=11 fo=97 RT-OK
+u=26 n=108 tag=01 len=108 m1=2 litc=108 bo=11 fo=97 RT-OK
+u=26 n=109 tag=01 len=107 m1=2 litc=109 bo=11 fo=96 RT-OK
+# decodes=4

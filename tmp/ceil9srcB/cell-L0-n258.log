@@ -1,0 +1,119 @@
+(lldb) target create ./probe9b
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceil9srcB/probe9b' (arm64).
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_encode_buffer, address = 0x00000001917989d8
+(lldb) run 0 258 zero
+Process 6498 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceil9srcB/probe9b' (arm64)
+Process 6498 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (probe9b) stopped.
+(lldb) br set -a 0x19630ed78
+Breakpoint 2: where = libcompression.dylib`msh_encode_buffer + 568, address = 0x000000019630ed78
+(lldb) br command add 2
+(lldb) br set -a 0x19630edc4
+Breakpoint 3: where = libcompression.dylib`msh_encode_buffer + 644, address = 0x000000019630edc4
+(lldb) br command add 3
+(lldb) br set -a 0x19630f518
+Breakpoint 4: where = libcompression.dylib`msh_encode_buffer + 2520, address = 0x000000019630f518
+(lldb) br command add 4
+(lldb) br set -a 0x19631046c
+Breakpoint 5: where = libcompression.dylib`msh_encode_buffer + 6444, address = 0x000000019631046c
+(lldb) br command add 5
+(lldb) br set -a 0x19631092c
+Breakpoint 6: where = libcompression.dylib`msh_encode_buffer + 7660, address = 0x000000019631092c
+(lldb) br command add 6
+(lldb) br set -a 0x19631093c
+Breakpoint 7: where = libcompression.dylib`msh_encode_buffer + 7676, address = 0x000000019631093c
+(lldb) br command add 7
+(lldb) br set -a 0x196310944
+Breakpoint 8: where = libcompression.dylib`msh_encode_buffer + 7684, address = 0x0000000196310944
+(lldb) br command add 8
+(lldb) br set -a 0x1963109b4
+Breakpoint 9: where = libcompression.dylib`msh_encode_buffer + 7796, address = 0x00000001963109b4
+(lldb) br command add 9
+(lldb) br set -a 0x19631097c
+Breakpoint 10: where = libcompression.dylib`msh_encode_buffer + 7740, address = 0x000000019631097c
+(lldb) br command add 10
+(lldb) br set -a 0x1963109bc
+Breakpoint 11: where = libcompression.dylib`msh_encode_buffer + 7804, address = 0x00000001963109bc
+(lldb) br command add 11
+(lldb) br set -a 0x1963113c4
+Breakpoint 12: where = libcompression.dylib`MshEncoderFlush + 2344, address = 0x00000001963113c4
+(lldb) br command add 12
+(lldb) br set -a 0x1963113f0
+Breakpoint 13: where = libcompression.dylib`MshEncoderFlush + 2388, address = 0x00000001963113f0
+(lldb) br command add 13
+(lldb) br set -a 0x196311420
+Breakpoint 14: where = libcompression.dylib`MshEncoderFlush + 2436, address = 0x0000000196311420
+(lldb) br command add 14
+(lldb) br set -a 0x1963113f8
+Breakpoint 15: where = libcompression.dylib`MshEncoderFlush + 2396, address = 0x00000001963113f8
+(lldb) br command add 15
+(lldb) br set -a 0x196310bcc
+Breakpoint 16: where = libcompression.dylib`MshEncoderFlush + 304, address = 0x0000000196310bcc
+(lldb) br command add 16
+(lldb) br disable 1
+1 breakpoints disabled.
+(lldb) continue
+(lldb)  register read w28 pc
+     w28 = 0x00000001
+      pc = 0x000000019630ed78  libcompression.dylib`msh_encode_buffer + 568
+(lldb)  continue
+Process 6498 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w28 pc
+     w28 = 0x00004001
+      pc = 0x000000019630edc4  libcompression.dylib`msh_encode_buffer + 644
+(lldb)  continue
+Process 6498 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w9 w3
+      w9 = 0x0000400a
+      w3 = 0x00000102
+(lldb)  continue
+Process 6498 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read pc
+      pc = 0x00000001963109b4  libcompression.dylib`msh_encode_buffer + 7796
+(lldb)  continue
+Process 6498 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w1
+      w1 = 0x00000102
+(lldb)  continue
+Process 6498 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w8
+      w8 = 0x000000fe
+(lldb)  continue
+Process 6498 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w8
+      w8 = 0x000000fe
+(lldb)  continue
+Process 6498 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read pc
+      pc = 0x0000000196311420  libcompression.dylib`MshEncoderFlush + 2436
+(lldb)  continue
+Process 6498 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w26 w11
+     w26 = 0x00000000
+     w11 = 0x00011102
+(lldb)  continue
+Process 6498 resuming
+Command #2 'continue' continued the target.
+sel=0xe00 n=258 enc=23
+b0 COMP ds=258 bo=12 fo=12 flags=0x0049 tc=1 lc=1 litc=258 dc=0 sum=260 B=16384 over=-16124 tot=2928
+END@22 trail=0
+dsum=258 walkend=23
+dec=258 match=1
+Process 6498 resuming
+Process 6498 exited with status = 0 (0x00000000)

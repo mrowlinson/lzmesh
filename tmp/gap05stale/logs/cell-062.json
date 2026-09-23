@@ -1,0 +1,57 @@
+{
+ "cell": 62,
+ "corp": "RUN",
+ "seed": 0,
+ "level": "L01",
+ "alg": "0xe01",
+ "n": 60000,
+ "enc_len": 27,
+ "dec_ret": 60000,
+ "reenc_ident": true,
+ "walk_ok": true,
+ "walk_why": "",
+ "nblocks": 1,
+ "sum_ds": 60000,
+ "blocks": [
+  {
+   "bi": 0,
+   "tag": 1,
+   "ds": 60000,
+   "bso": 16,
+   "fto": 16,
+   "flags": 9,
+   "modes": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "tok": 1,
+   "lenc": 5,
+   "litc": 1,
+   "distc": 0,
+   "ib": null,
+   "region": 0,
+   "lanes": [],
+   "decode": "ok-empty",
+   "footprint": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "lanes_detail": [],
+   "snaps": null
+  }
+ ],
+ "events": [],
+ "lanes_total": 0,
+ "lanes_nonempty": 0,
+ "comp_nonempty_bs": 0,
+ "replay": "match",
+ "overshoot": [
+  0
+ ],
+ "mok": true,
+ "eshat": "c108e628ce6d7c86"
+}

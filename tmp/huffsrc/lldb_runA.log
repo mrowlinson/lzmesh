@@ -1,0 +1,175 @@
+(lldb) command source -s 0 'runA.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/huffsrc/runA.lldb'.
+(lldb) target create huffsrc_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/huffsrc/huffsrc_probe' (arm64).
+(lldb) br set -n HuffmanCreateTreeWithCounts
+Breakpoint 1: where = libcompression.dylib`HuffmanCreateTreeWithCounts, address = 0x0000000191755a50
+(lldb) br command add 1
+(lldb) run
+enc_scratch_E00=323468 dec_scratch=65536 enc_scratch_E05=1388428
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b04c000
+      x1 = 0x0000007b4b04c000
+      w2 = 0x00000100
+      w3 = 0x0000000a
+      x4 = 0x00000000000003e8
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963115a0 libcompression.dylib`HuffmanBufferEncodeIO + 160
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b04c000
+      x1 = 0x000000016fdfe610
+      w2 = 0x0000000b
+      w3 = 0x00000005
+      x4 = 0x0000000000000010
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963116f4 libcompression.dylib`HuffmanBufferEncodeIO + 500
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+cell=alpha8_1k alg=0xe00 n=1000 enc=424 dec=1000 match=1
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b400000
+      x1 = 0x0000007b4b400000
+      w2 = 0x00000100
+      w3 = 0x0000000a
+      x4 = 0x0000000000000101
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963115a0 libcompression.dylib`HuffmanBufferEncodeIO + 160
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b400000
+      x1 = 0x000000016fdfe610
+      w2 = 0x0000000b
+      w3 = 0x00000005
+      x4 = 0x0000000000000010
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963116f4 libcompression.dylib`HuffmanBufferEncodeIO + 500
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+cell=tail257 alg=0xe00 n=257 enc=139 dec=257 match=1
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b04c000
+      x1 = 0x0000007b4b04c000
+      w2 = 0x00000100
+      w3 = 0x0000000a
+      x4 = 0x0000000000000102
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963115a0 libcompression.dylib`HuffmanBufferEncodeIO + 160
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b04c000
+      x1 = 0x000000016fdfe610
+      w2 = 0x0000000b
+      w3 = 0x00000005
+      x4 = 0x0000000000000010
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963116f4 libcompression.dylib`HuffmanBufferEncodeIO + 500
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+cell=tail258 alg=0xe00 n=258 enc=139 dec=258 match=1
+cell=zeros64k alg=0xe00 n=65536 enc=79 dec=65536 match=1
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b400000
+      x1 = 0x0000007b4b400000
+      w2 = 0x00000100
+      w3 = 0x0000000a
+      x4 = 0x0000000000004001
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963115a0 libcompression.dylib`HuffmanBufferEncodeIO + 160
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b400000
+      x1 = 0x000000016fdfe610
+      w2 = 0x0000000b
+      w3 = 0x00000005
+      x4 = 0x0000000000000038
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963116f4 libcompression.dylib`HuffmanBufferEncodeIO + 500
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+cell=mixed16385 alg=0xe00 n=16385 enc=9301 dec=16385 match=1
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b04c000
+      x1 = 0x0000007b4b04c000
+      w2 = 0x00000100
+      w3 = 0x0000000a
+      x4 = 0x0000000000001388
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963115a0 libcompression.dylib`HuffmanBufferEncodeIO + 160
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b04c000
+      x1 = 0x000000016fdfe610
+      w2 = 0x0000000b
+      w3 = 0x00000005
+      x4 = 0x0000000000000008
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963116f4 libcompression.dylib`HuffmanBufferEncodeIO + 500
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+cell=ab5k alg=0xe00 n=5000 enc=673 dec=5000 match=1
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b400000
+      x1 = 0x0000007b4b400000
+      w2 = 0x00000100
+      w3 = 0x0000000a
+      x4 = 0x000000000000002a
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963115a0 libcompression.dylib`HuffmanBufferEncodeIO + 160
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+(lldb)  register read x0 x1 w2 w3 x4
+      x0 = 0x0000007b4b400000
+      x1 = 0x000000016fdfe610
+      w2 = 0x0000000b
+      w3 = 0x00000005
+      x4 = 0x0000000000000038
+(lldb)  bt 2
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * frame #0: 0x0000000196311a50 libcompression.dylib`HuffmanCreateTreeWithCounts
+     frame #1: 0x00000001963116f4 libcompression.dylib`HuffmanBufferEncodeIO + 500
+(lldb)  continue
+Process 35900 resuming
+Command #3 'continue' continued the target.
+cell=mixed16385 alg=0xe05 n=16385 enc=79 dec=16385 match=1
+Process 35900 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/huffsrc/huffsrc_probe' (arm64)
+Process 35900 exited with status = 0 (0x00000000)
+(lldb) quit

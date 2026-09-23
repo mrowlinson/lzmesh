@@ -1,0 +1,44 @@
+# WE-c compact: cell pred auto_E05 mok enc_len modes counts term
+F1-051-L2    pred=notake?        auto=OTHER@129 ml=95 d=1 nd=0 rep=0 lit=128 tok=c7 mok=1 enc=152 modes=['RAW', 'REPEAT', 'RAW', 'RAW'] tc=1/lc=2/lit=129/dc=0 term=n(95,0,0) walk=True
+  E09: S=129 ml=95 d=1
+  E01: mok=1 enc=152 toks=[(0, 129, 128, 95, 1, 0, 'c7', 0, None)]
+  E00: mok=1 enc=196 toks=[(0, 224, 223, 2, 1, 0, 'c0', 0, None)]
+  E09: mok=1 enc=152 toks=[(0, 129, 128, 95, 1, 0, 'c7', 0, None)]
+F1-051-L3    pred=notake?        auto=TAKE ml=3 d=40 nd=1 rep=None lit=47 tok=e1 mok=1 enc=157 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=126/dc=1 term=n(95,0,1) walk=True
+  E09: S=48 ml=3 d=40
+  E01: mok=1 enc=152 toks=[(0, 129, 128, 95, 1, 0, 'c7', 0, None)]
+  E00: mok=1 enc=196 toks=[(0, 224, 223, 2, 1, 0, 'c0', 0, None)]
+  E09: mok=1 enc=157 toks=[(0, 48, 47, 3, 40, 1, 'e1', None, 1), (1, 129, 78, 95, 1, 0, 'cf', 1, None)]
+F1-051-L4    pred=notake?        auto=TAKE ml=4 d=40 nd=1 rep=None lit=47 tok=e2 mok=1 enc=156 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=125/dc=1 term=n(95,0,1) walk=True
+  E09: S=48 ml=4 d=40
+  E01: mok=1 enc=152 toks=[(0, 129, 128, 95, 1, 0, 'c7', 0, None)]
+  E00: mok=1 enc=196 toks=[(0, 224, 223, 2, 1, 0, 'c0', 0, None)]
+  E09: mok=1 enc=156 toks=[(0, 48, 47, 4, 40, 1, 'e2', None, 1), (1, 129, 77, 95, 1, 0, 'cf', 1, None)]
+F1-051-L5    pred=notake?        auto=TAKE ml=5 d=40 nd=1 rep=None lit=47 tok=e3 mok=1 enc=155 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=124/dc=1 term=n(95,0,1) walk=True
+  E09: S=48 ml=5 d=40
+  E01: mok=1 enc=152 toks=[(0, 129, 128, 95, 1, 0, 'c7', 0, None)]
+  E00: mok=1 enc=196 toks=[(0, 224, 223, 2, 1, 0, 'c0', 0, None)]
+  E09: mok=1 enc=155 toks=[(0, 48, 47, 5, 40, 1, 'e3', None, 1), (1, 129, 76, 95, 1, 0, 'cf', 1, None)]
+F1-051-L6    pred=notake?        auto=TAKE ml=6 d=40 nd=1 rep=None lit=47 tok=e4 mok=1 enc=154 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=123/dc=1 term=n(95,0,1) walk=True
+  E09: S=48 ml=6 d=40
+  E01: mok=1 enc=155 toks=[(0, 48, 47, 6, 40, 1, 'e4', None, 1), (1, 129, 75, 95, 1, 1, 'ff', None, 0)]
+  E00: mok=1 enc=196 toks=[(0, 224, 223, 2, 1, 0, 'c0', 0, None)]
+  E09: mok=1 enc=154 toks=[(0, 48, 47, 6, 40, 1, 'e4', None, 1), (1, 129, 75, 95, 1, 0, 'cf', 1, None)]
+F1-051-L7    pred=notake?        auto=TAKE ml=7 d=40 nd=1 rep=None lit=47 tok=e5 mok=1 enc=153 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=122/dc=1 term=n(95,0,1) walk=True
+  E09: S=48 ml=7 d=40
+  E01: mok=1 enc=154 toks=[(0, 48, 47, 7, 40, 1, 'e5', None, 1), (1, 129, 74, 95, 1, 1, 'ff', None, 0)]
+  E00: mok=1 enc=196 toks=[(0, 224, 223, 2, 1, 0, 'c0', 0, None)]
+  E09: mok=1 enc=153 toks=[(0, 48, 47, 7, 40, 1, 'e5', None, 1), (1, 129, 74, 95, 1, 0, 'cf', 1, None)]
+F1-051-L8    pred=notake?        auto=TAKE ml=8 d=40 nd=1 rep=None lit=47 tok=e6 mok=1 enc=152 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=121/dc=1 term=n(95,0,1) walk=True
+  E09: S=48 ml=8 d=40
+  E01: mok=1 enc=153 toks=[(0, 48, 47, 8, 40, 1, 'e6', None, 1), (1, 129, 73, 95, 1, 1, 'ff', None, 0)]
+  E00: mok=1 enc=196 toks=[(0, 224, 223, 2, 1, 0, 'c0', 0, None)]
+  E09: mok=1 enc=152 toks=[(0, 48, 47, 8, 40, 1, 'e6', None, 1), (1, 129, 73, 95, 1, 0, 'cf', 1, None)]
+F1-051-L9    pred=take?          auto=TAKE ml=9 d=40 nd=1 rep=None lit=47 tok=e7 mok=1 enc=151 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=120/dc=1 term=n(95,0,1) walk=True
+  E09: S=48 ml=9 d=40
+  E01: mok=1 enc=152 toks=[(0, 48, 47, 9, 40, 1, 'e7', None, 1), (1, 129, 72, 95, 1, 1, 'ff', None, 0)]
+  E00: mok=1 enc=196 toks=[(0, 224, 223, 2, 1, 0, 'c0', 0, None)]
+  E09: mok=1 enc=151 toks=[(0, 48, 47, 9, 40, 1, 'e7', None, 1), (1, 129, 72, 95, 1, 0, 'cf', 1, None)]
+F1-052       pred=L9==L5 takes   auto=-                                  mok=? enc=? modes=? tc=?/lc=?/lit=?/dc=? term=? walk=?
+F1-053       pred=E00 lit-only   auto=-                                  mok=? enc=? modes=? tc=?/lc=?/lit=?/dc=? term=? walk=?
+F1-054       pred=E00vsE01 differ auto=-                                  mok=? enc=? modes=? tc=?/lc=?/lit=?/dc=? term=? walk=?

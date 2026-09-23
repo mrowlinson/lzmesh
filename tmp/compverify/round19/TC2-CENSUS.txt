@@ -1,0 +1,11 @@
+D1 e01 lit=4158584259 tok=07c740 len=140002 modes=0x0 tokc=3 lenc=3 litc=5 bo=20
+D1 e05 lit=4158584259 tok=07c740 len=140002 modes=0x0 tokc=3 lenc=3 litc=5 bo=20
+D1 e09 lit=4158584259 tok=07c740 len=140002 modes=0x0 tokc=3 lenc=3 litc=5 bo=20
+NOTE V-exact e01 COMP size=29 modes=0x0 tokc=2 lenc=3 litc=4
+NOTE V-exact e05 COMP size=29 modes=0x0 tokc=2 lenc=3 litc=4
+NOTE V-exact e09 COMP size=29 modes=0x0 tokc=2 lenc=3 litc=4
+NOTE V-u30shape e01 COMP size=29 modes=0x0 tokc=3 lenc=2 litc=4
+NOTE V-u30shape e05 COMP size=29 modes=0x0 tokc=3 lenc=2 litc=4
+NOTE V-u30shape e09 COMP size=29 modes=0x0 tokc=3 lenc=2 litc=4
+SWEEP flips=126 raws=90 mixed=0 (216 cells x3 legs)
+TALLY pass=915 fail=0 total=915

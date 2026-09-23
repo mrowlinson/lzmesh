@@ -1,0 +1,32 @@
+F1 S4 swap H3->01,H5->11: DIFF
+F1 S4 swap H4->01,H6->11: DIFF
+F1 S4 H3->10: REF
+F1 S4 H5->11: REF
+F1 S4 H1->11,H3->00: DIFF
+F1 S5 swap H2->01,H6->11: DIFF
+F1 S5 H2->10: REF
+F2 S7 H3->00 (5->4): DIFF
+F2 S7 H1->11 (5->6): DIFF
+F2 S7 H1->11,H3->00 (5->5): DIFF
+F2 S7 H2->01 (00->01): DIFF
+F2 S7 H1->01: REF
+F2 S7 H3->01: REF
+F3 S8 H2->00,H1->11 (11:4->5): REF
+F3 S8 H4->01,H2->11 (11:4->4): DIFF
+F3 S8 H4->10,H2->11 (11:4->4): REF
+F3 S8 H1->11,H2->00,H4->01 (11:4->4,non00:6): DIFF
+F6 S2 H2->00,H3->11: DIFF
+F6 S2 H2->00,H3->01: REF
+F6 S2 H1->00,H3->11: REF
+F6 S2 H1->11 (bit1 flip in place): REF
+F6 S2 H2->01 (bit1 flip in place): REF
+F4 S1 L0[4] FULL n=21: 06 0a 0c 12 14 18 22 24 28 30 42 44 48 50 60 82 84 88 90 a0 c0
+F5 mint_cyc7-u14-n79-51B L0[8] FULL n=64
+los=24ac his=0123456789abcdef
+vals=02 04 0a 0c 12 14 1a 1c 22 24 2a 2c 32 34 3a 3c 42 44 4a 4c 52 54 5a 5c 62 64 6a 6c 72 74 7a 7c 82 84 8a 8c 92 94 9a 9c a2 a4 aa ac b2 b4 ba bc c2 c4 ca cc d2 d4 da dc e2 e4 ea ec f2 f4 fa fc
+F5 mint_cyc0-u3-n50-51B L0[8] FULL n=32
+los=6e his=0123456789abcdef
+vals=06 0e 16 1e 26 2e 36 3e 46 4e 56 5e 66 6e 76 7e 86 8e 96 9e a6 ae b6 be c6 ce d6 de e6 ee f6 fe
+F5 mint_cyc0-u5-n58-59B L0[8] FULL n=64
+los=048c his=0123456789abcdef
+vals=00 04 08 0c 10 14 18 1c 20 24 28 2c 30 34 38 3c 40 44 48 4c 50 54 58 5c 60 64 68 6c 70 74 78 7c 80 84 88 8c 90 94 98 9c a0 a4 a8 ac b0 b4 b8 bc c0 c4 c8 cc d0 d4 d8 dc e0 e4 e8 ec f0 f4 f8 fc

@@ -1,0 +1,45 @@
+exit=0
+PASS  shaper-comp Le01 12+12 n=24
+PASS  shaper-comp Le01 3x10 n=30
+PASS  shaper-comp Le01 12+20 n=32
+PASS  shaper-comp Le01 4x8-E2c n=32
+PASS  shaper-comp Le01 300+12 n=312
+PASS  shaper-comp Le05 12+12 n=24
+PASS  shaper-comp Le05 3x10 n=30
+PASS  shaper-comp Le05 12+20 n=32
+PASS  shaper-comp Le05 4x8-E2c n=32
+PASS  shaper-comp Le05 300+12 n=312
+PASS  shaper-comp Le09 12+12 n=24
+PASS  shaper-comp Le09 3x10 n=30
+PASS  shaper-comp Le09 12+20 n=32
+PASS  shaper-comp Le09 4x8-E2c n=32
+PASS  shaper-comp Le09 300+12 n=312
+PASS  shaper-comp Le05 5x11 n=55
+PASS  shaper-comp Le05 2x100 n=200
+PASS  shaper-comp Le05 6x6-E2c n=36
+PASS  shaper-raw Le01 tier1 n=6
+PASS  shaper-raw Le01 tier2 n=20
+PASS  shaper-raw Le01 deqfo n=15
+PASS  shaper-raw Le01 shortrun n=26
+PASS  shaper-raw Le01 boundary n=22
+PASS  shaper-raw Le01 tier2-long n=30
+PASS  shaper-raw Le01 huf-k11 n=55
+PASS  shaper-raw Le05 tier1 n=6
+PASS  shaper-raw Le05 tier2 n=20
+PASS  shaper-raw Le05 deqfo n=15
+PASS  shaper-raw Le05 shortrun n=26
+PASS  shaper-raw Le05 boundary n=22
+PASS  shaper-raw Le05 tier2-long n=30
+PASS  shaper-raw Le05 huf-k11 n=55
+PASS  shaper-raw Le09 tier1 n=6
+PASS  shaper-raw Le09 tier2 n=20
+PASS  shaper-raw Le09 deqfo n=15
+PASS  shaper-raw Le09 shortrun n=26
+PASS  shaper-raw Le09 boundary n=22
+PASS  shaper-raw Le09 tier2-long n=30
+PASS  shaper-raw Le09 huf-k11 n=55
+PASS  shaper-raw Le00 L0-norun n=24
+PASS  shaper-raw Le00 L0-norun n=30
+PASS  shaper-cap
+---
+m22-shaper: pass=42 fail=0

@@ -1,0 +1,14 @@
+algo=lzfse in=10000 enc=213
+algo=zlib in=10000 enc=91
+algo=lz4 in=10000 enc=233
+algo=lzma in=10000 enc=152
+algo=lzmesh in=10000 enc=79
+lzfse payload head: 62 76 78 32 10 27 00 00 34 00 e0 01 00 06 00 00
+LZMESH-dec(lzfse_payload)=0
+zlib payload head: ed ca cb 01 82 30 14 00 b0 55 de 04 4c d3 05 40
+LZMESH-dec(zlib_payload)=0
+lz4 payload head: 62 76 34 31 10 27 00 00 d9 00 00 00 ff 1e 54 68
+LZMESH-dec(lz4_payload)=0
+lzma payload head: fd 37 7a 58 5a 00 00 00 ff 12 d9 41 03 c0 61 90
+LZMESH-dec(lzma_payload)=0
+LZMESH-dec(lzmesh_payload)=10000 match=True

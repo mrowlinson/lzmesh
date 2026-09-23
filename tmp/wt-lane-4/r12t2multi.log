@@ -1,0 +1,5 @@
+inputs=80 multi-HUF-frames=40 blocks=5
+first: n=3 rule-hit=3 miss=0
+  (gap,oqm): {(24, 5): 1, (25, 5): 1, (28, 5): 1}
+nonfirst: n=2 rule-hit=2 miss=0
+  (gap,oqm): {(16, 5): 2}

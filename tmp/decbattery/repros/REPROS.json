@@ -1,0 +1,63 @@
+{
+  "R1-enc-DEC_ZERO_ASYM": {
+    "input": "s00-n000022-mixed",
+    "seed": 0,
+    "size": 22,
+    "family": "mixed",
+    "selector": "0xe05",
+    "input_sha256": "6a4875ddaceaa91fb3369f0f6d962f77442daf1b1d97733457d12bcabdf79441",
+    "input_hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+    "apple_len": 23,
+    "apple_sha256": "853762f3d68478f3ec86860780bd7850879932c43dcb0e55577d05e36fcbe81b",
+    "apple_hex": "01 16 00 00 00 0c 00 0c 00 00 07 0c 49 00 01 00 01 00 01 00 00 00 ff",
+    "oracle_dec": {
+      "exit": 0,
+      "len": 22,
+      "sha256": "6a4875ddaceaa91fb3369f0f6d962f77442daf1b1d97733457d12bcabdf79441",
+      "equals_input": true
+    },
+    "port_dec": {
+      "exit": 10,
+      "len": 0
+    },
+    "bucket": "DEC_ZERO_ASYM",
+    "replay": [
+      "./oracle_probe enc e05 < R1-input.bin > a.bin",
+      "DECODE_SIZE=1046 ./oracle_probe dec e05 < a.bin | sha256sum",
+      "DECODE_SIZE=1046 ./port_cli dec e05 < a.bin; echo $?  # 10"
+    ]
+  },
+  "R2-adv-DEC_ZERO_ASYM-control": {
+    "input": "dec-s313-control",
+    "size": 27,
+    "selector": "0xe05",
+    "expect": "bounded",
+    "blob_sha256": "4a6f552581c6b2122581e7627477b751a0650749800b9a2b42d868af0ac46b4b",
+    "blob_hex": "01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff",
+    "oracle_dec": {
+      "exit": 0,
+      "len": 16777216,
+      "sha16": "e6c907c2d418fa03",
+      "is_A_run_16M": true
+    },
+    "port_dec": {
+      "exit": 10,
+      "len": 0
+    },
+    "bucket": "DEC_ZERO_ASYM",
+    "replay": [
+      "DECODE_SIZE=16778240 ./oracle_probe dec e05 < R2-s313-control.bin | sha256sum  # A-run 16M",
+      "DECODE_SIZE=16778240 ./port_cli dec e05 < R2-s313-control.bin; echo $?  # 10"
+    ]
+  },
+  "R3-adv-agree-refused-sample": {
+    "input": "dec-raw-size0",
+    "size": 6,
+    "selector": "0xe05",
+    "expect": "refused",
+    "blob_hex": "00 00 00 00 00 ff",
+    "oracle_exit": 10,
+    "port_exit": 10,
+    "bucket": "(agree)"
+  }
+}

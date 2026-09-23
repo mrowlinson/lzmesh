@@ -1,0 +1,70 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t2src/t2src_probe_lldb
+settings set auto-confirm true
+# br1 entry: level + len
+br set -a 0x19630EB40
+br command add 1
+p/x $x5
+p/x $x3
+continue
+DONE
+# br2 L5 loop-back b.ls (taken/not-taken via br3/br4)
+br set -a 0x196310478 -c '$x28 > 31000'
+br command add 2
+p/x $x28
+p/x $x10
+p/x $x9
+p/x $x3
+register read cpsr
+continue
+DONE
+# br3 loop-back target = TAKEN (+4136 loop top)
+br set -a 0x19630FB68 -c '$x28 > 31000'
+br command add 3
+p/x $x28
+continue
+DONE
+# br4 loop-back fallthrough = NOT-TAKEN (+6460)
+br set -a 0x19631047C -c '$x28 > 31000'
+br command add 4
+p/x $x28
+continue
+DONE
+# br5 shared-exit cmp
+br set -a 0x19631093C
+br command add 5
+p/x $x9
+p/x $x3
+p/x $x28
+continue
+DONE
+# br6 shared b.hi target = TAIL<9 FINAL-FLUSH (+7796)
+br set -a 0x1963109B4
+br command add 6
+p/x $x9
+p/x $x3
+continue
+DONE
+# br7 shared fallthrough = TAIL>=9 MID-FLUSH (+7684)
+br set -a 0x196310944
+br command add 7
+p/x $x9
+p/x $x3
+p/x $x10
+continue
+DONE
+# br8 doubling cmp: w9=budget<<1 w8=0xf3f0
+br set -a 0x196311394
+br command add 8
+p/x $x9
+p/x $x8
+continue
+DONE
+# br9 doubling stp: w8=new budget
+br set -a 0x1963113AC
+br command add 9
+p/x $x8
+continue
+DONE
+run 31560
+run 31561
+quit

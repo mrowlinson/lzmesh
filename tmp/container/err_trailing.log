@@ -1,0 +1,20 @@
+c01_1B.bin +1B trail 00 dec=1 (full_ok=True)
+    prefix_ok=True
+c01_1B.bin +1B trail ff dec=1 (full_ok=True)
+    prefix_ok=True
+c01_1B.bin +4B trail 41424344 dec=1 (full_ok=True)
+    prefix_ok=True
+c01_1B.bin +10B trail 00000000 dec=1 (full_ok=True)
+    prefix_ok=True
+c05_text100k.bin +1B trail 00 dec=100000 (full_ok=True)
+    prefix_ok=True
+c05_text100k.bin +1B trail ff dec=100000 (full_ok=True)
+    prefix_ok=True
+c05_text100k.bin +4B trail 41424344 dec=100000 (full_ok=True)
+    prefix_ok=True
+c05_text100k.bin +10B trail 00000000 dec=100000 (full_ok=True)
+    prefix_ok=True
+c00_empty.bin +1B trail 00 dec=0 (full_ok=True)
+c00_empty.bin +1B trail ff dec=0 (full_ok=True)
+c00_empty.bin +4B trail 41424344 dec=0 (full_ok=True)
+c00_empty.bin +10B trail 00000000 dec=0 (full_ok=True)

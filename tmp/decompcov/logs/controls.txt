@@ -1,0 +1,53 @@
+CONTROL SVE      ptrue p0.b                             word=0x2518e3e0 -march=armv8.2-a+sve
+CONTROL SVE      whilelo p1.b, xzr, x0                  word=0x25201fe1 -march=armv8.2-a+sve
+CONTROL SVE      ld1b { z0.b }, p0/z, [x0]              word=0xa400a000 -march=armv8.2-a+sve
+CONTROL SVE2     eor3 z0.d, z0.d, z1.d, z2.d            word=0x04213840 -march=armv8.2-a+sve2
+CONTROL SME      smstart                                word=0xd503477f -march=armv8.2-a+sme
+CONTROL SME      zero { za }                            word=0xc00800ff -march=armv8.2-a+sme
+CONTROL CRYPTO   aese v0.16b, v1.16b                    word=0x4e284820 -march=armv8-a+crypto
+CONTROL CRYPTO   sha256h q0, q1, v2.4s                  word=0x5e024020 -march=armv8-a+crypto
+CONTROL CRYPTO   pmull v0.1q, v1.1d, v2.1d              word=0x0ee2e020 -march=armv8-a+crypto
+CONTROL CRYPTO   eor3 v0.16b, v1.16b, v2.16b, v3.16b    word=0xce020c20 -march=armv8.2-a+sha3
+CONTROL MOPS     cpyp [x0]!, [x1]!, x2!                 word=0x1d010440 -march=armv8.8-a+mops
+CONTROL MOPS     setp [x0]!, x1!, x2                    word=0x19c20420 -march=armv8.8-a+mops
+CONTROL SYSREG   mrs x0, midr_el1                       word=0xd5380000 -march=armv8-a
+CONTROL SYSREG   msr nzcv, x0                           word=0xd51b4200 -march=armv8-a
+CONTROL TRAP     svc #0x80                              word=0xd4001001 -march=armv8-a
+CONTROL TRAP     hvc #0                                 word=0xd4000002 -march=armv8-a
+CONTROL TRAP     smc #0                                 word=0xd4000003 -march=armv8-a
+CONTROL EVENT    wfe                                    word=0xd503205f -march=armv8-a
+CONTROL EVENT    wfi                                    word=0xd503207f -march=armv8-a
+CONTROL BARRIER  dmb ish                                word=0xd5033bbf -march=armv8-a
+CONTROL CACHE    dc civac, x0                           word=0xd50b7e20 -march=armv8-a
+CONTROL NEON     ld1 { v0.4s }, [x0]                    word=0x4c407800 -march=armv8-a
+CONTROL TBL      tbl v0.8b, { v1.16b }, v2.8b           word=0x0e020020 -march=armv8-a
+CONTROL PAC      pacibsp                                word=0xd503237f -march=armv8.3-a
+
+assembled=24 failed=1
+  FAIL SME smopa za0.s, p0/m, p1/m, z0.s, z1.s :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/logs/ctl.s:4:27: error: invalid element wi
+  FIRE SVE      capstone='ptrue p0.b' sets=['SVE'] 
+  FIRE SVE      capstone='whilelo p1.b, xzr, x0' sets=['SVE'] 
+  FIRE SVE      capstone='ld1b {z0.b}, p0/z, [x0]' sets=['SVE'] 
+  FIRE SVE2     capstone='eor3 z0.d, z0.d, z1.d, z2.d' sets=['CRYPTO'] 
+  FIRE SME      capstone='smstart ' sets=['SME'] 
+  FIRE SME      capstone='zero {za}' sets=['SME'] 
+  FIRE CRYPTO   capstone='aese v0.16b, v1.16b' sets=['CRYPTO'] 
+  FIRE CRYPTO   capstone='sha256h q0, q1, v2.4s' sets=['CRYPTO'] 
+  FIRE CRYPTO   capstone='pmull v0.1q, v1.1d, v2.1d' sets=['CRYPTO'] 
+  FIRE CRYPTO   capstone='eor3 v0.16b, v1.16b, v2.16b, v3.16b' sets=['CRYPTO'] 
+  FIRE MOPS     capstone='cpyp [x0]!, [x1]!, x2!' sets=['MOPS'] 
+  FIRE MOPS     capstone='setp [x0]!, x1!, x2' sets=['MOPS'] 
+  FIRE SYSREG   capstone='mrs x0, midr_el1' sets=['SYSREG'] 
+  FIRE SYSREG   capstone='msr nzcv, x0' sets=['SYSREG'] 
+  FIRE TRAP     capstone='svc #0x80' sets=['TRAP'] 
+  FIRE TRAP     capstone='hvc #0' sets=['TRAP'] 
+  FIRE TRAP     capstone='smc #0' sets=['TRAP'] 
+  FIRE EVENT    capstone='wfe ' sets=['EVENT'] 
+  FIRE EVENT    capstone='wfi ' sets=['EVENT'] 
+  FIRE BARRIER  capstone='dmb ish' sets=['BARRIER'] 
+  FIRE CACHE    capstone='dc civac, x0' sets=['CACHE'] 
+  FIRE NEON     capstone='ld1 {v0.4s}, [x0]' sets=[] NEON_ldst
+  FIRE TBL      capstone='tbl v0.8b, {v1.16b}, v2.8b' sets=['SVE'] TBL
+  FIRE PAC      capstone='pacibsp ' sets=[] PAC
+
+controls-miss=0

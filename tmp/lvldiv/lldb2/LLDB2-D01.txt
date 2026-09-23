@@ -1,0 +1,146 @@
+(lldb) command source -s 0 'lldb2_D01.cmds'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2_D01.cmds'.
+(lldb) # lldb2 deep dispatch E01 SH-T03-3
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2' (arm64).
+(lldb) settings set auto-confirm true
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: no locations (pending).
+WARNING:  Unable to resolve breakpoint to any actual locations.
+(lldb) run enc e01 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/cells2/SH-T03-3.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/d.E01.enc /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/d.E01.dec
+1 location added to breakpoint 1
+Process 28150 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2' (arm64)
+Process 28150 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (divprobe2) stopped.
+(lldb) p/x $x5
+(unsigned long) 0x0000000000000e01
+(lldb) p/x $pc
+(unsigned long) 0x00000001963549d8
+(lldb) br set -a `$pc+320`
+Breakpoint 2: where = libcompression.dylib`compression_encode_buffer + 320, address = 0x0000000196354b18
+(lldb) continue
+Process 28150 resuming
+Process 28150 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x0000000196354b18 libcompression.dylib`compression_encode_buffer + 320
+libcompression.dylib`compression_encode_buffer:
+->  0x196354b18 <+320>: sub    w8, w26, #0xe00
+    0x196354b1c <+324>: cmp    w8, #0x9
+    0x196354b20 <+328>: mov    w9, #0x1                  ; =1 
+    0x196354b24 <+332>: lsl    w8, w9, w8
+Target 0: (divprobe2) stopped.
+(lldb) register read w26 w8 x5
+     w26 = 0x00000e01
+      w8 = 0x002a8000
+      x5 = 0x0000000000000001
+(lldb) p/x $w26
+(unsigned int) 0x00000e01
+(lldb) p/x $w8
+(unsigned int) 0x002a8000
+(lldb) dis -s $pc -c 24
+libcompression.dylib`compression_encode_buffer:
+->  0x196354b18 <+320>: sub    w8, w26, #0xe00
+    0x196354b1c <+324>: cmp    w8, #0x9
+    0x196354b20 <+328>: mov    w9, #0x1                  ; =1 
+    0x196354b24 <+332>: lsl    w8, w9, w8
+    0x196354b28 <+336>: mov    w9, #0x223                ; =547 
+    0x196354b2c <+340>: and    w8, w8, w9
+    0x196354b30 <+344>: ccmp   w8, #0x0, #0x4, ls
+    0x196354b34 <+348>: b.ne   0x196354c08               ; <+560>
+    0x196354b38 <+352>: sub    w8, w26, #0xc00
+    0x196354b3c <+356>: cmp    w8, #0x20
+    0x196354b40 <+360>: mov    w9, #0x1                  ; =1 
+    0x196354b44 <+364>: lsl    x8, x9, x8
+    0x196354b48 <+368>: mov    x9, #0x100000001          ; =4294967297 
+    0x196354b4c <+372>: movk   x9, #0x1, lsl #16
+    0x196354b50 <+376>: and    x8, x8, x9
+    0x196354b54 <+380>: ccmp   x8, #0x0, #0x4, ls
+    0x196354b58 <+384>: b.eq   0x196354ce8               ; <+784>
+    0x196354b5c <+388>: mov    x0, x24
+    0x196354b60 <+392>: mov    x1, x23
+    0x196354b64 <+396>: mov    x2, x22
+    0x196354b68 <+400>: ldr    x3, [sp, #0x8]
+    0x196354b6c <+404>: mov    x4, x19
+    0x196354b70 <+408>: mov    x5, x26
+    0x196354b74 <+412>: bl     0x19633f99c               ; smb_encode_buffer
+(lldb) si
+Process 28150 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x0000000196354b1c libcompression.dylib`compression_encode_buffer + 324
+libcompression.dylib`compression_encode_buffer:
+->  0x196354b1c <+324>: cmp    w8, #0x9
+    0x196354b20 <+328>: mov    w9, #0x1                  ; =1 
+    0x196354b24 <+332>: lsl    w8, w9, w8
+    0x196354b28 <+336>: mov    w9, #0x223                ; =547 
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x0000000196354b1c
+(lldb) si
+Process 28150 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x0000000196354b20 libcompression.dylib`compression_encode_buffer + 328
+libcompression.dylib`compression_encode_buffer:
+->  0x196354b20 <+328>: mov    w9, #0x1                  ; =1 
+    0x196354b24 <+332>: lsl    w8, w9, w8
+    0x196354b28 <+336>: mov    w9, #0x223                ; =547 
+    0x196354b2c <+340>: and    w8, w8, w9
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x0000000196354b20
+(lldb) si
+Process 28150 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x0000000196354b24 libcompression.dylib`compression_encode_buffer + 332
+libcompression.dylib`compression_encode_buffer:
+->  0x196354b24 <+332>: lsl    w8, w9, w8
+    0x196354b28 <+336>: mov    w9, #0x223                ; =547 
+    0x196354b2c <+340>: and    w8, w8, w9
+    0x196354b30 <+344>: ccmp   w8, #0x0, #0x4, ls
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x0000000196354b24
+(lldb) si
+Process 28150 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+       frame #0: 0x0000000196354b28 libcompression.dylib`compression_encode_buffer + 336
+libcompression.dylib`compression_encode_buffer:
+->  0x196354b28 <+336>: mov    w9, #0x223                ; =547 
+    0x196354b2c <+340>: and    w8, w8, w9
+    0x196354b30 <+344>: ccmp   w8, #0x0, #0x4, ls
+    0x196354b34 <+348>: b.ne   0x196354c08               ; <+560>
+Target 0: (divprobe2) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x0000000196354b28
+(lldb) dis -s $pc -c 16
+libcompression.dylib`compression_encode_buffer:
+->  0x196354b28 <+336>: mov    w9, #0x223                ; =547 
+    0x196354b2c <+340>: and    w8, w8, w9
+    0x196354b30 <+344>: ccmp   w8, #0x0, #0x4, ls
+    0x196354b34 <+348>: b.ne   0x196354c08               ; <+560>
+    0x196354b38 <+352>: sub    w8, w26, #0xc00
+    0x196354b3c <+356>: cmp    w8, #0x20
+    0x196354b40 <+360>: mov    w9, #0x1                  ; =1 
+    0x196354b44 <+364>: lsl    x8, x9, x8
+    0x196354b48 <+368>: mov    x9, #0x100000001          ; =4294967297 
+    0x196354b4c <+372>: movk   x9, #0x1, lsl #16
+    0x196354b50 <+376>: and    x8, x8, x9
+    0x196354b54 <+380>: ccmp   x8, #0x0, #0x4, ls
+    0x196354b58 <+384>: b.eq   0x196354ce8               ; <+784>
+    0x196354b5c <+388>: mov    x0, x24
+    0x196354b60 <+392>: mov    x1, x23
+    0x196354b64 <+396>: mov    x2, x22
+(lldb) image lookup -a $pc
+      Address: libcompression.dylib[0x0000000191798b28] (libcompression.dylib.__TEXT.__text + 332648)
+      Summary: libcompression.dylib`compression_encode_buffer + 336
+(lldb) continue
+enc=255 dec=300 mok=1 in=300
+Process 28150 resuming
+Process 28150 exited with status = 0 (0x00000000)
+(lldb) quit

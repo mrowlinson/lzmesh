@@ -1,0 +1,29 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/idx3_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/idx3_probe' (arm64).
+(lldb) settings set target.run-args round E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/tiny2/t3
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: no locations (pending).
+WARNING:  Unable to resolve breakpoint to any actual locations.
+(lldb) run
+1 location added to breakpoint 1
+Process 96853 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/idx3_probe' (arm64)
+Process 96853 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (idx3_probe) stopped.
+(lldb) watchpoint set expression -w read -s 4 -- (unsigned char*)0x196368bc4
+Watchpoint created: Watchpoint 1: addr = 0x196368bc4 size = 4 state = enabled type = r
+    watchpoint spec = '(unsigned char*)0x196368bc4'
+    watchpoint resources:
+       #0: addr = 0x196368bc4 size = 4
+(lldb) watchpoint command add -o "bt 1" -o continue 1
+(lldb) continue
+sel=0xE05 enc_ret=16390 dec_ret=16384 match=1
+Process 96853 resuming
+Process 96853 exited with status = 0 (0x00000000)
+(lldb) quit

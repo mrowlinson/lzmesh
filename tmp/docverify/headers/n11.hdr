@@ -1,0 +1,20 @@
+HTTP/1.1 200 OK
+x-amz-id-2: dLTQWLz8Y86VJfRBA6HfJXDVtUXEf0loeselLCz7vF1H9s+R0lxaPoBT33ToOgyebr4vaKgrbJ5E57rQ+WEu2o0kpff4LscQ
+x-amz-request-id: RFC6EDKJPZ0APNT5
+Date: Wed, 16 Sep 2026 16:48:06 GMT
+Last-Modified: Tue, 08 Sep 2026 21:51:57 GMT
+Content-Type: text/html
+Content-Length: 8017
+Server: AmazonS3
+Cache-Control: max-age=3600, public
+Vary: Accept-Encoding
+Etag: "24503c853c2b834db5fb3c1cb71bf771"
+Age: 0
+Connection: keep-alive
+Via: http/1.1 usewr1-edge-bx-017.ts.apple.com (acdn/331.16659)
+X-Cache: hit-stale
+CDNUUID: 496327f2-41a2-4afc-9635-5831c89f1618-16078668213
+Content-Security-Policy: default-src 'self' blob: data: *.akamaized.net *.apple.com *.apple-mapkit.com *.cdn-apple.com *.organicfruitapps.com; child-src blob: embed.music.apple.com embed.podcasts.apple.com swdlp.apple.com www.apple.com www.instagram.com platform.twitter.com www.youtube-nocookie.com; img-src 'unsafe-inline' blob: data: *.apple.com *.apple-mapkit.com *.cdn-apple.com *.mzstatic.com; script-src 'unsafe-inline' 'unsafe-eval' blob: *.apple.com *.apple-mapkit.com www.instagram.com platform.twitter.com; style-src 'unsafe-inline' *.apple.com
+Strict-Transport-Security: max-age=31536000
+X-Frame-Options: SAMEORIGIN
+

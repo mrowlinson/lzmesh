@@ -1,0 +1,8 @@
+Header
+======
+Magic          = "dyld_v1   arm64"
+Platform       = iOsSimulator
+OS Version     = 27
+Format         = 0 (Simulator|NewFormatTLVs)
+Num Images     = 1826
+Num SubCaches  = 1

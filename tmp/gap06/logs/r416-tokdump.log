@@ -1,0 +1,5 @@
+blk3: ds=48783 bo=32833 fo=32833 flags=0008 tok=1 len=10 lit=32813 dist=0
+  tok=c7 len=ff 2a 80 00 00 ff 59 3e 00 00 lit_tail=43 44 41 42 43 44 41 42
+  lit_short=3 new=0 rep=0 len_short=7
+  run=32813 match_code=15968 match_len=15970 out=48783 ds=48783
+blk1: tok=ff c0 dist=03 (D=4)

@@ -1,0 +1,93 @@
+(lldb) target create ./idx2_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/idx2_probe' (arm64).
+(lldb) command script import ./idx2_count.py
+(lldb) br set -n printf
+Breakpoint 1: where = libsystem_c.dylib`printf, address = 0x0000000180742d6c
+(lldb) run batch wpselC0.man
+Process 58532 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/idx2_probe' (arm64)
+Process 58532 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001852fed6c libsystem_c.dylib`printf
+libsystem_c.dylib`printf:
+->  0x1852fed6c <+0>:  pacibsp 
+    0x1852fed70 <+4>:  sub    sp, sp, #0x20
+    0x1852fed74 <+8>:  stp    x29, x30, [sp, #0x10]
+    0x1852fed78 <+12>: add    x29, sp, #0x10
+Target 0: (idx2_probe) stopped.
+(lldb) script print(idx2_count.setup_all())
+A-T3 id=2 addr=0x19630e698 en=True
+A-T1 id=3 addr=0x19630e6a4 en=True
+A-T2 id=4 addr=0x19630e6c8 en=True
+B-T3 id=5 addr=0x19630e7e4 en=True
+B-T1 id=6 addr=0x19630e7f0 en=True
+B-T2 id=7 addr=0x19630e814 en=True
+T4-1 id=8 addr=0x19630f06c en=True
+T4-2 id=9 addr=0x19630f328 en=True
+T4-3 id=10 addr=0x19630fe00 en=True
+T4-4 id=11 addr=0x1963100bc en=True
+T4-5 id=12 addr=0x1963102e8 en=True
+T4-6 id=13 addr=0x1963103dc en=True
+(lldb) script print(idx2_count.setup_watch())
+D3a wpid=1 addr=0x196368bb8
+D3b wpid=2 addr=0x196368bec
+D3c wpid=3 addr=0x196368c20
+CTRL-T1 wpid=4 addr=0x196368bbc
+(lldb) watchpoint command add -s python -F idx2_count.wpcb_D3a 1
+(lldb) watchpoint command add -s python -F idx2_count.wpcb_D3b 2
+(lldb) watchpoint command add -s python -F idx2_count.wpcb_D3c 3
+(lldb) watchpoint command add -s python -F idx2_count.wpcb_CTRL_T1 4
+(lldb) br del 1
+1 breakpoints deleted; 0 breakpoint locations disabled.
+(lldb) continue
+idx2 ready /usr/lib/libcompression.dylib
+batch done ok=1 fail=0 total=1
+Process 58532 resuming
+Process 58532 exited with status = 0 (0x00000000)
+(lldb) watchpoint list -v
+Current watchpoints:
+Watchpoint 1: addr = 0x196368bb8 size = 4 state = enabled type = r
+    watchpoint resources:
+       #0: addr = 0x196368bb8 size = 4
+    watchpoint commands:
+      idx2_count.wpcb_D3a(frame, wp, internal_dict)
+
+    hit_count = 0     ignore_count = 0   
+Watchpoint 2: addr = 0x196368bec size = 4 state = enabled type = r
+    watchpoint resources:
+       #2: addr = 0x196368bec size = 4
+    watchpoint commands:
+      idx2_count.wpcb_D3b(frame, wp, internal_dict)
+
+    hit_count = 0     ignore_count = 0   
+Watchpoint 3: addr = 0x196368c20 size = 4 state = enabled type = r
+    watchpoint resources:
+       #3: addr = 0x196368c20 size = 4
+    watchpoint commands:
+      idx2_count.wpcb_D3c(frame, wp, internal_dict)
+
+    hit_count = 0     ignore_count = 0   
+Watchpoint 4: addr = 0x196368bbc size = 4 state = enabled type = r
+    watchpoint resources:
+       #1: addr = 0x196368bbc size = 4
+    watchpoint commands:
+      idx2_count.wpcb_CTRL_T1(frame, wp, internal_dict)
+
+    hit_count = 0     ignore_count = 0   
+(lldb) script print(idx2_count.dump("wpSelC_E00_hist.txt"))
+A-T3 n=0
+A-T1 n=0
+A-T2 n=0
+B-T3 n=0
+B-T1 n=0
+B-T2 n=0
+T4-1 n=0
+T4-2 n=0
+T4-3 n=0
+T4-4 n=0
+T4-5 n=0
+T4-6 n=0
+WP-D3a n=0 pcs=
+WP-D3b n=0 pcs=
+WP-D3c n=0 pcs=
+WP-CTRL-T1 n=0 pcs=
+(lldb) quit

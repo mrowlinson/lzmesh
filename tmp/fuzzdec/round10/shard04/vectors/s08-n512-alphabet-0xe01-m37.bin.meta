@@ -1,0 +1,16 @@
+{
+  "input": "s08-n512-alphabet",
+  "selector": "0xe01",
+  "raw_len": 512,
+  "stream_len": 214,
+  "stream_sha": "65c467dec6f01711",
+  "mut": "bit1",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 37,
+  "mut_len": 214,
+  "mut_sha": "1d02456dbf9bef39",
+  "vector": "s08-n512-alphabet-0xe01-m37.bin"
+}

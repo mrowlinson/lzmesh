@@ -1,0 +1,22 @@
+file=out_T2.bin size=100
+  block0 pos=0 COMP ds=108 bo=82 fo=89 len=99
+    flags=0x0000 res=0 L=RAW T=RAW Len=RAW D=RAW
+    counts tok=6 len=3 lit=60 dist=4
+    byte_region len=73 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 50 41 54 54 45 52 4e 2d 4f 4e 45 2d 31 32 33 34 77 78 79 7a 54 57 4f 2d 35 36 37 38 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 aa ab ac ad ae af ee 26 ca 22
+    bitstream len=7 ib=1 lens=[1, 1, 0, 1, 0, 0, 0, 0] payload=03 02 03
+    lit: RAW 60 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 50 41 54 54 45 52 4e 2d 4f 4e 45 2d 31 32 33 34 77 78 79 7a 54 57 4f 2d 35 36 37 38 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 aa ab ac ad ae af
+    tok: RAW 6 ee 26 ca 22 2e c0
+    len: RAW 3 20 05 0d
+    dist: RAW 4 0b 0f 07 0f
+    byte_cursor=73/73
+    dist_full: [20, 16, 8, 24] suffixes=[1, 0, 0, 1]
+    replay init [1, 1, 1, 1]:
+      tok[0]=0xee lit_s=3 new=1 rep=None len_s=14 -> lit=35 mlen=16 new D=20 len_used=[32]
+      tok[1]=0x26 lit_s=0 new=1 rep=None len_s=6 -> lit=0 mlen=8 new D=16 len_used=[]
+      tok[2]=0xca lit_s=3 new=0 rep=1 len_s=2 -> lit=8 mlen=4 rep1 D=20 len_used=[5]
+      tok[3]=0x22 lit_s=0 new=1 rep=None len_s=2 -> lit=0 mlen=4 new D=8 len_used=[]
+      tok[4]=0x2e lit_s=0 new=1 rep=None len_s=14 -> lit=0 mlen=16 new D=24 len_used=[]
+      tok[5]=0xc0 lit_s=3 new=0 rep=0 len_s=0 -> lit=16 mlen=2 rep0 D=24 len_used=[13]
+    end recent=[24, 8, 20, 16] lcur=3/3 dcur=4 litlen=60
+    lit: 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 50 41 54 54 45 52 4e 2d 4f 4e 45 2d 31 32 33 34 77 78 79 7a 54 57 4f 2d 35 36 37 38 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 aa ab ac ad ae af
+  pos=99: END total_dec=108 trailing=0

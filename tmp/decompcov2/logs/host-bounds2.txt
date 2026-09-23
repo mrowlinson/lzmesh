@@ -1,0 +1,10 @@
+lib=/usr/lib/libcompression.dylib
+__text load=0x1963037c0 size=414668
+  wrote host-text2.bin 414668B
+__const load=0x196368b90 size=487057
+  wrote host-const2.bin 487057B
+__cstring load=0x1963dfa21 size=748
+  wrote host-cstring2.bin 748B
+__unwind_info load=0x1963dfd10 size=1792
+__eh_frame load=0x1963e0410 size=1104
+__auth_stubs load=0x1963e0860 size=0

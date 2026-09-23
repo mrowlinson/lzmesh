@@ -1,0 +1,14 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel/hwprobe
+attach -p 84803
+dis -s 0x19630e5e4 -c 14
+dis -s 0x19630e604 -c 8
+dis -s 0x19630df64 -c 8
+dis -s 0x19630df84 -c 8
+dis -s 0x19630df44 -c 8
+dis -s 0x19630eb00 -c 8
+dis -s 0x196312db8 -c 8
+dis -s 0x19631300c -c 10
+dis -s 0x196313228 -c 8
+dis -s 0x196313564 -c 8
+detach
+quit

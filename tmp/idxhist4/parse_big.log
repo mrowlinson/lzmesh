@@ -1,0 +1,4 @@
+b_p4_1M.enc c(ds=1048576,tc=1,dc=1) nblocks=1_tottc=1
+b_p4_64k_rand64.enc c(ds=78858,tc=818,dc=807) c(ds=26256,tc=1791,dc=1758) c(ds=25958,tc=1777,dc=1742) nblocks=3_tottc=4386
+b_rand128k.enc c(ds=13372,tc=808,dc=798) c(ds=26238,tc=1791,dc=1758) c(ds=49969,tc=3389,dc=3330) c(ds=41493,tc=2794,dc=2762) nblocks=4_tottc=8782
+b_rand64_p4_64k.enc c(ds=13372,tc=808,dc=798) c(ds=26238,tc=1791,dc=1758) c(ds=91462,tc=1775,dc=1741) nblocks=3_tottc=4374

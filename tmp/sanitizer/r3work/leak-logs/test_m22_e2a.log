@@ -1,0 +1,55 @@
+exit=0
+PASS  e2a L0 n=16384
+PASS  e2a L0 n=16385
+PASS  e2a L0 n=16393
+PASS  e2a L0 n=16394
+PASS  e2a L0 n=16395
+PASS  e2a L0 n=16396
+PASS  e2a L0 n=16397
+PASS  e2a L0 n=16398
+PASS  e2a L0 n=16399
+PASS  e2a L0 n=22027
+PASS  e2a L0 n=22027-41
+PASS  e2a L0 n=32768
+PASS  e2a L0 n=49153
+PASS  e2a L0 n=49154
+PASS  e2a L0 n=49165
+PASS  e2a L0 n=49166
+PASS  e2a L0 n=49167
+PASS  e2a L0 n=62880
+PASS  e2a L0 n=62881
+PASS  e2a L0 n=62882
+PASS  e2a L0 n=65535
+PASS  e2a-nosplit Le01 n=22027
+PASS  e2a-nosplit Le01 n=49166
+PASS  e2a-nosplit Le05 n=22027
+PASS  e2a-nosplit Le05 n=49166
+PASS  e2a-nosplit Le09 n=22027
+PASS  e2a-nosplit Le09 n=49166
+---
+m22-e2a: pass=27 fail=0
+Process:         test_m22_e2a [46752]
+Path:            /Users/USER/*/test_m22_e2a
+Load Address:    0x100bbc000
+Identifier:      test_m22_e2a
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [46749]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:31:34.013 -0400
+Launch Time:     2026-09-17 15:31:33.998 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         3744K
+Physical footprint (peak):  3744K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 46752: 189 nodes malloced for 30 KB
+Process 46752: 0 leaks for 0 total leaked bytes.
+

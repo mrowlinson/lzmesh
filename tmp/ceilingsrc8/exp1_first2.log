@@ -1,0 +1,99 @@
+(lldb) command source -s 0 'exp1_first2.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/exp1_first2.txt'.
+(lldb) target create probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/probe' (arm64).
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_encode_buffer, address = 0x00000001917989d8
+(lldb) run 5 t16404.bin lldb_exp.lz
+Process 56757 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/probe' (arm64)
+Process 56757 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (probe) stopped.
+(lldb) br set -a 0x19630f280
+Breakpoint 2: where = libcompression.dylib`msh_encode_buffer + 1856, address = 0x000000019630f280
+(lldb) br set -a 0x196310014
+Breakpoint 3: where = libcompression.dylib`msh_encode_buffer + 5332, address = 0x0000000196310014
+(lldb) br set -a 0x196310924
+Breakpoint 4: where = libcompression.dylib`msh_encode_buffer + 7652, address = 0x0000000196310924
+(lldb) br set -a 0x19631093c
+Breakpoint 5: where = libcompression.dylib`msh_encode_buffer + 7676, address = 0x000000019631093c
+(lldb) br set -a 0x196310a9c
+Breakpoint 6: where = libcompression.dylib`MshEncoderFlush, address = 0x0000000196310a9c
+(lldb) br command add 2
+(lldb) br command add 3
+(lldb) br command add 4
+(lldb) br command add 5
+(lldb) br command add 6
+(lldb) continue
+(lldb)  register read x8 x9 x10
+      x8 = 0x000000000000015c
+      x9 = 0x0000000000003e9e
+     x10 = 0x0000000000003ffa
+(lldb)  continue
+Process 56757 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x8 x9 x10
+      x8 = 0x00000000000017a7
+      x9 = 0x000000000000284b
+     x10 = 0x0000000000003ff2
+(lldb)  continue
+Process 56757 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x28 x9 x3 x8 x10
+     x28 = 0x000000000000400b
+      x9 = 0x0000000000004014
+      x3 = 0x0000000000004014
+      x8 = 0x00000000000017a7
+     x10 = 0x0000000000003ff2
+(lldb)  continue
+Process 56757 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x0 x1
+      x0 = 0x000000016fdfe5c8
+      x1 = 0x0000000000003ff2
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 6055
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 10315
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 16370
+(lldb)  continue
+Process 56757 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read x28 x9 x3 x8 x10
+     x28 = 0x000000000000400c
+      x9 = 0x0000000000004015
+      x3 = 0x0000000000004014
+      x8 = 0x0000000000003ff2
+     x10 = 0x000000000000bff2
+(lldb)  continue
+Process 56757 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x0 x1
+      x0 = 0x000000016fdfe5c8
+      x1 = 0x0000000000004014
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 16370
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 32768
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 49138
+(lldb)  continue
+Process 56757 resuming
+Command #5 'continue' continued the target.
+n=16404 level=5 enc=13692 roundtrip=1
+b0 COMP ds=16370 bo=29 fo=13642 blen=13652 flags=0x0002 modes=2000 tc=3 lc=15 litc=16363 dc=2 sum=16391 tot=19088
+b1 RAW ds=34 blen=39
+end pos=13691 trail=0
+dssum=16404 OK walkerr=0
+over b0 ci0 sum=16391 budget=16384 over=+7 full
+Process 56757 resuming
+Process 56757 exited with status = 0 (0x00000000)
+(lldb) image list libcompression
+error: no modules found that match 'libcompression'

@@ -1,0 +1,2 @@
+battery=B12-S1 cases=28
+  SHAPE-EQ         28

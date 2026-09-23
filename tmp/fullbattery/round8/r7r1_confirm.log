@@ -1,0 +1,32 @@
+s00-n000057-runs n=57 oracle=ok:57 port=ok:57 FLIP-ACC-EXACT
+s01-n000063-edge-v1 n=63 oracle=ok:63 port=ok:63 FLIP-ACC-EXACT
+s02-n000059-zeros-v1 n=59 oracle=ok:59 port=ok:59 FLIP-ACC-EXACT
+s05-n000064-runs n=64 oracle=ok:64 port=ok:64 FLIP-ACC-EXACT
+s06-n000074-random n=74 oracle=ok:74 port=ok:74 FLIP-ACC-EXACT
+s06-n000100-zeros n=100 oracle=ok:100 port=ok:100 FLIP-ACC-EXACT
+s08-n000060-zeros n=60 oracle=ok:60 port=ok:60 FLIP-ACC-EXACT
+s10-n000056-random-v1 n=56 oracle=ok:56 port=ok:56 FLIP-ACC-EXACT
+s12-n000057-runs n=57 oracle=ok:57 port=ok:57 FLIP-ACC-EXACT
+s12-n000100-zeros n=100 oracle=ok:100 port=ok:100 FLIP-ACC-EXACT
+s16-n000054-edge-v1 n=54 oracle=ok:54 port=ok:54 FLIP-ACC-EXACT
+s17-n000063-runs-v1 n=63 oracle=ok:63 port=ok:63 FLIP-ACC-EXACT
+s22-n000058-zeros n=58 oracle=ok:58 port=ok:58 FLIP-ACC-EXACT
+s25-n000060-random n=60 oracle=ok:60 port=ok:60 FLIP-ACC-EXACT
+s27-n000056-edge n=56 oracle=ok:56 port=ok:56 FLIP-ACC-EXACT
+s30-n000062-runs-v1 n=62 oracle=ok:62 port=ok:62 FLIP-ACC-EXACT
+s32-n000058-random-v1 n=58 oracle=ok:58 port=ok:58 FLIP-ACC-EXACT
+s36-n000100-zeros n=100 oracle=ok:100 port=ok:100 FLIP-ACC-EXACT
+s37-n000050-runs n=50 oracle=ok:50 port=ok:50 FLIP-ACC-EXACT
+s37-n000060-random n=60 oracle=ok:60 port=ok:60 FLIP-ACC-EXACT
+s38-n000073-zeros n=73 oracle=ok:73 port=ok:73 FLIP-ACC-EXACT
+s40-n000064-zeros n=64 oracle=ok:64 port=ok:64 FLIP-ACC-EXACT
+s51-n000058-random n=58 oracle=ok:58 port=ok:58 FLIP-ACC-EXACT
+s52-n000059-runs n=59 oracle=ok:59 port=ok:59 FLIP-ACC-EXACT
+s55-n000058-edge n=58 oracle=ok:58 port=ok:58 FLIP-ACC-EXACT
+s57-n000059-zeros n=59 oracle=ok:59 port=ok:59 FLIP-ACC-EXACT
+s57-n000064-random n=64 oracle=ok:64 port=ok:64 FLIP-ACC-EXACT
+s58-n000055-edge n=55 oracle=ok:55 port=ok:55 FLIP-ACC-EXACT
+s59-n000057-zeros n=57 oracle=ok:57 port=ok:57 FLIP-ACC-EXACT
+R7R1-29 on M38: 29/29 flip REF->ACC-exact
+e00-51B census: total=470 port-acc=470 port-ref=0
+CLOSE-VERDICT: CLOSED

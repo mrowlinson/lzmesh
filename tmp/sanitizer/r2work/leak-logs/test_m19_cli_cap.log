@@ -1,0 +1,44 @@
+exit=0
+PASS  cap-api ds=65536 cap=1536
+PASS  cap-api ds=65536 cap=64
+PASS  cap-api ds=65536 cap=1
+PASS  cap-api ds=65536 cap=0
+PASS  cap-api ds=65536 big-dst
+PASS  cap-api ds=1526727168 cap=1536
+PASS  cap-api ds=1526727168 cap=1024
+PASS  cli enc e05
+PASS  cli dec full roundtrip
+PASS  cli dec env-unset full
+PASS  cli dec small-env prefix
+PASS  cli dec env0 walk-full
+PASS  cli dec giant-1536
+PASS  cli dec corrupt exit10
+PASS  cli enc bare-0 exit10
+PASS  cli enc e02 exit10
+---
+m19-cli-cap: pass=16 fail=0
+Process:         test_m19_cli_cap [41237]
+Path:            /Users/USER/*/test_m19_cli_cap
+Load Address:    0x104368000
+Identifier:      test_m19_cli_cap
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [41234]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:06:02.058 -0400
+Launch Time:     2026-09-17 15:06:01.782 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2832K
+Physical footprint (peak):  2832K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 41237: 189 nodes malloced for 30 KB
+Process 41237: 0 leaks for 0 total leaked bytes.
+

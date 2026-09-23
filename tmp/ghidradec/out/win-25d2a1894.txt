@@ -1,0 +1,61 @@
+   25d2a181c subs | subs w16,w16,#0x1
+   25d2a1820 b.ne | b.ne 0x25d2a17ec
+   25d2a1824 mov | mov x19,x28
+   25d2a1828 ldr | ldr x0,[x20, x12, LSL #0x0]
+   25d2a182c ldr | ldr x17,[x20, x11, LSL #0x0]
+   25d2a1830 ldr | ldr x16,[x20, x10, LSL #0x0]
+   25d2a1834 str | str w28,[x4, w15, UXTW #0x2]
+   25d2a1838 str | str w28,[x5, x14, LSL #0x2]
+   25d2a183c str | str w28,[x5, x13, LSL #0x2]
+   25d2a1840 eor | eor x13,x0,x8
+   25d2a1844 tst | tst x13,#0xffffffffffffff
+   25d2a1848 b.eq | b.eq 0x25d2a1abc
+   25d2a184c eor | eor x12,x17,x8
+   25d2a1850 tst | tst x12,#0xffffffffff
+   25d2a1854 b.eq | b.eq 0x25d2a1b04
+   25d2a1858 eor | eor w8,w16,w8
+   25d2a185c tst | tst x8,#0xffffff
+   25d2a1860 b.ne | b.ne 0x25d2a1d2c
+   25d2a1864 sub | sub w11,w3,w28
+   25d2a1868 mov | mov w8,#0x3
+   25d2a186c add | add w12,w8,#0x8
+   25d2a1870 cmp | cmp w12,w11
+   25d2a1874 b.hi | b.hi 0x25d2a1f08
+   25d2a1878 add | add x14,x20,w8, UXTW 
+   25d2a187c mov | mov x8,x12
+   25d2a1880 ldr | ldr x13,[x14, x9, LSL #0x0]
+   25d2a1884 ldr | ldr x14,[x14, x10, LSL #0x0]
+   25d2a1888 cmp | cmp x13,x14
+   25d2a188c b.eq | b.eq 0x25d2a186c
+   25d2a1890 eor | eor x8,x14,x13
+=> 25d2a1894 rbit | rbit x8,x8
+   25d2a1898 clz | clz x8,x8
+   25d2a189c add | add w8,w12,w8, LSR #0x3
+   25d2a18a0 sub | sub w8,w8,#0x8
+   25d2a18a4 cmp | cmp w8,#0x6
+   25d2a18a8 mov | mov w9,#0x6
+   25d2a18ac csel | csel w9,w8,w9,cc
+   25d2a18b0 adrp | adrp x11,0x25d300000
+   25d2a18b4 add | add x11,x11,#0x3a4
+   25d2a18b8 ldr | ldr w9,[x11, w9, UXTW #0x2]
+   25d2a18bc sub | sub w21,w28,w10
+   25d2a18c0 b | b 0x25d2a1b60
+   25d2a18c4 ldr | ldr x9,[sp, #0x38]
+   25d2a18c8 add | add x1,x9,x8
+   25d2a18cc ldr | ldr x8,[sp, #0x70]
+   25d2a18d0 ldr | ldr w10,[sp, #0x78]
+   25d2a18d4 add | add x0,x8,x10
+   25d2a18d8 add | add w8,w27,#0xf
+   25d2a18dc ldr | ldr w10,[sp, #0x40]
+   25d2a18e0 cmp | cmp w8,w10
+   25d2a18e4 b.hi | b.hi 0x25d2a1ffc
+   25d2a18e8 add | add x8,x9,w27, UXTW 
+   25d2a18ec ldr | ldr q0,[x1], #0x10
+   25d2a18f0 str | str q0,[x0], #0x10
+   25d2a18f4 cmp | cmp x1,x8
+   25d2a18f8 b.cc | b.cc 0x25d2a18ec
+   25d2a18fc ldr | ldr w8,[sp, #0x78]
+   25d2a1900 ldr | ldr w9,[sp, #0x104]
+   25d2a1904 add | add w10,w8,w24
+   25d2a1908 ldr | ldr w8,[sp, #0x110]
+   25d2a190c add | add w8,w8,w24

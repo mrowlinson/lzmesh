@@ -1,0 +1,778 @@
+WARN: Relocs has not been applied. Please use `-e bin.relocs.apply=true` or `-e bin.cache=true` next time
+
+//WARNING: Variable defined which should be unmapped: var_60h
+
+uint64_t sym._msh_decode_buffer(int64_t arg1,int64_t arg2,int64_t arg3,int64_t arg4,int64_t arg5)
+
+{
+    char *pcVar1;
+    uint16_t *puVar2;
+    ulong *puVar3;
+    uint32_t uVar4;
+    uint32_t *puVar5;
+    ulong *puVar6;
+    uint8_t uVar7;
+    char cVar8;
+    code cVar9;
+    code cVar10;
+    code cVar11;
+    uint16_t uVar12;
+    uint16_t uVar13;
+    uint16_t uVar14;
+    uint32_t uVar15;
+    uint8_t uVar16;
+    bool bVar17;
+    int iVar18;
+    uint64_t uVar19;
+    uint32_t uVar20;
+    uint64_t uVar21;
+    uint64_t uVar22;
+    uint64_t uVar23;
+    uint64_t uVar24;
+    uint64_t uVar25;
+    uint32_t uVar26;
+    uint32_t *puVar27;
+    uint64_t uVar28;
+    uint32_t uVar29;
+    uint64_t uVar30;
+    uint32_t *puVar31;
+    uint32_t *puVar32;
+    int64_t iVar33;
+    uint32_t uVar34;
+    uint8_t *puVar35;
+    uint32_t uVar36;
+    uint64_t uVar37;
+    uint64_t *puVar38;
+    uint32_t uVar39;
+    uint32_t *puVar40;
+    uint32_t *puVar41;
+    ulong *puVar42;
+    uint32_t uVar43;
+    uint32_t *puVar44;
+    ulong *puVar45;
+    uint32_t uVar46;
+    int *piVar47;
+    uint64_t uVar48;
+    uint64_t uVar49;
+    uint64_t uVar50;
+    uint32_t *puVar51;
+    uint64_t uVar52;
+    uint32_t *puVar53;
+    int iVar54;
+    uint64_t uVar55;
+    uint32_t *puVar56;
+    ulong uVar57;
+    uchar auStack_170 [8];
+    uchar auStack_168 [8];
+    ulong uStack_160;
+    ulong uStack_158;
+    uint32_t uStack_150;
+    uint uStack_14c;
+    ulong uStack_148;
+    uint uStack_140;
+    uint uStack_13c;
+    ulong uStack_138;
+    uint uStack_130;
+    uint uStack_12c;
+    ulong uStack_128;
+    ulong uStack_120;
+    uint uStack_118;
+    uint32_t uStack_114;
+    ulong uStack_110;
+    ulong uStack_108;
+    uint64_t uStack_100;
+    uint64_t uStack_f0;
+    ulong uStack_e8;
+    int64_t var_bp_e0h;
+    int32_t var_bp_d8h;
+    uint uStack_d4;
+    int64_t var_bp_d0h;
+    int32_t var_bp_c8h;
+    uint uStack_c4;
+    int64_t var_c0h;
+    int32_t var_bp_b8h;
+    uint uStack_b4;
+    int64_t var_bp_b0h;
+    int32_t var_a8h;
+    uint uStack_a4;
+    int64_t var_a0h;
+    int32_t var_98h;
+    uint uStack_94;
+    int64_t var_bp_90h;
+    int32_t var_bp_88h;
+    uint uStack_84;
+    int64_t var_80h;
+    int32_t var_bp_78h;
+    uint uStack_74;
+    int64_t var_bp_70h;
+    int32_t var_bp_68h;
+    int64_t var_60h;
+    
+    var_bp_70h = **0x2618d7af8;
+    uStack_120 = CONCAT44(uStack_120._4_4_,uStack_120);
+    uStack_138 = CONCAT44(uStack_138._4_4_,uStack_138);
+    uStack_148 = CONCAT44(uStack_148._4_4_,uStack_148);
+    uStack_128 = CONCAT44(uStack_128._4_4_,uStack_128);
+    if ((arg4 | arg2) >> 0x1f == 0) {
+        uStack_114 = 0;
+        uStack_118 = 0;
+        uStack_12c = 0;
+        uStack_108 = 0;
+        uStack_110 = 0;
+        uStack_130 = 0;
+        uStack_13c = 0;
+        uStack_140 = 0;
+        uStack_14c = 0;
+        uStack_150 = 1;
+        auStack_168 = *0x25d300320;
+        auStack_170 = *0x25d300318;
+        uStack_158 = *0x25d300330;
+        uStack_160 = *0x25d300328;
+        uStack_120 = arg3;
+        uStack_138 = NULL;
+        uStack_148 = NULL;
+        uStack_128 = NULL;
+        if (arg2 != 0) {
+            uVar34 = 0;
+            puVar32 = arg5 + 0x1fU & 0xffffffffffffffe0;
+            uVar55 = 0;
+            uStack_148 = NULL;
+            uStack_138 = NULL;
+            uStack_128 = NULL;
+code_r0x00025d2a005c:
+            uVar29 = arg4;
+            if (uVar29 <= uVar34) goto code_r0x00025d2a0d18;
+            pcVar1 = arg3 + uVar34;
+            cVar8 = *pcVar1;
+            if (cVar8 == -1) {
+                uVar30 = uVar55;
+            }
+            else {
+                uVar36 = uVar34 + 5;
+                if (uVar29 < uVar36) goto code_r0x00025d2a0d18;
+                uVar39 = *(pcVar1 + 1);
+                if (uVar39 < 1) goto code_r0x00025d2a0d18;
+                iVar54 = uVar55;
+                uVar20 = arg2;
+                if (cVar8 == '\0') {
+                    uVar34 = uVar29 - uVar36;
+                    if (uVar20 - iVar54 <= uVar29 - uVar36) {
+                        uVar34 = uVar20 - iVar54;
+                    }
+                    if (uVar34 <= uVar39) {
+                        uVar39 = uVar34;
+                    }
+                    sym.imp.memcpy(arg1 + uVar55,arg3 + uVar36,uVar39);
+                    uVar34 = uVar39 + uVar36;
+                    uVar39 = uVar39 + iVar54;
+                    goto code_r0x00025d2a0230;
+                }
+                if (arg4 < uVar34 + 9) goto code_r0x00025d2a0d18;
+                uVar13 = *(pcVar1 + 5);
+                uVar36 = uVar34 + uVar13;
+                uStack_108 = CONCAT44(uStack_108._4_4_,uVar36);
+                uVar14 = *(pcVar1 + 7);
+                uVar4 = uVar34 + uVar14;
+                uStack_118 = uVar34 + 9;
+                uVar30 = 0;
+                uStack_114 = uVar4;
+                if ((cVar8 == '\x01') && (uVar4 + 0xb <= uVar29)) {
+                    uVar30 = 0;
+                    if (8 < uVar13) {
+                        uVar29 = uVar13;
+                        uVar34 = uVar14;
+                        if ((uVar29 < uVar14 || uVar29 == uVar34) && (uVar34 < uVar39)) {
+                            puVar2 = arg3 + uVar4;
+                            uVar13 = puVar2[1];
+                            if (uVar13 != 0) {
+                                uVar14 = puVar2[4];
+                                if (uVar13 <= uVar39 && uVar14 <= uVar13) {
+                                    if (puVar2[2] <= uVar39) {
+                                        uVar12 = puVar2[3];
+                                        if (uVar12 <= uVar39) {
+                                            uVar37 = (arg5 + 0x1fU | 0x1c) + uVar14 * 4 & 0xffffffffffffffe0;
+                                            uVar30 = uVar14 + uVar37 + 0x1f;
+                                            uVar49 = uVar30 & 0xffffffffffffffe0;
+                                            uVar30 = (uVar30 | 0x1f) + puVar2[2];
+                                            puVar44 = uVar30 & 0xffffffffffffffe0;
+                                            uStack_130 = uVar37;
+                                            uStack_12c = uVar37 >> 0x20;
+                                            puVar27 = (uVar30 | 0x1f) + uVar12 & 0xffffffffffffffe0;
+                                            uStack_140 = uVar49;
+                                            uStack_13c = uVar49 >> 0x20;
+                                            uStack_100 = puVar27 + uVar13 + 0x1f & 0xffffffffffffffe0;
+                                            uStack_138 = puVar44;
+                                            uStack_148 = puVar27;
+                                            uStack_128 = puVar32;
+                                            if ((uStack_100 - arg5) + 0xa10 < 0x10001) {
+                                                _var_bp_88h = 0;
+                                                var_bp_90h = 0;
+                                                _var_bp_78h = 0;
+                                                var_80h = 0;
+                                                _var_a8h = 0;
+                                                var_bp_b0h = 0;
+                                                _var_98h = 0;
+                                                var_a0h = 0;
+                                                _var_bp_c8h = 0;
+                                                var_bp_d0h = 0;
+                                                _var_bp_b8h = 0;
+                                                var_c0h = 0;
+                                                uStack_e8 = 0;
+                                                uStack_f0 = 0;
+                                                _var_bp_d8h = 0;
+                                                var_bp_e0h = 0;
+                                                uVar34 = uVar34 - uVar29;
+                                                uVar30 = 0;
+                                                if (uVar34 != 0) {
+                                                    uVar30 = uVar36;
+                                                }
+                                                uStack_110 = arg3 + uVar30;
+                                                if (uVar34 == 0) {
+                                                    iVar33 = 8;
+                                                    puVar42 = &uStack_e8;
+                                                    do {
+                                                        puVar42[-1] = 0xffffffffffffffff;
+                                                        *puVar42 = 0;
+                                                        puVar42 = puVar42 + 2;
+                                                        iVar33 = iVar33 + -1;
+                                                    } while (iVar33 != 0);
+                                                    uVar29 = 0;
+code_r0x00025d2a02f8:
+                                                    uStack_e8 = 0;
+                                                    uStack_108 = CONCAT44(uVar29,uVar36);
+                                                    iVar18 = sym._MshDecoderFetchStream
+                                                                       (auStack_170,&uStack_f0,puVar44,uVar12,
+                                                                        *puVar2 & 7);
+                                                    if (-1 < iVar18) {
+                                                        iVar18 = sym._MshDecoderFetchStream
+                                                                           (auStack_170,&uStack_f0,uStack_148,
+                                                                            puVar2[1],*puVar2 >> 3 & 7);
+                                                        if (-1 < iVar18) {
+                                                            iVar18 = sym._MshDecoderFetchStream
+                                                                               (auStack_170,&uStack_f0,
+                                                                                CONCAT44(uStack_13c,uStack_140),
+                                                                                puVar2[2],*puVar2 >> 6 & 7);
+                                                            if (-1 < iVar18) {
+                                                                iVar18 = sym._MshDecoderFetchStream
+                                                                                   (auStack_170,&uStack_f0,
+                                                                                    CONCAT44(uStack_12c,uStack_130),
+                                                                                    puVar2[4],*puVar2 >> 9 & 7);
+                                                                if (-1 < iVar18) {
+                                                                    uVar13 = puVar2[4];
+                                                                    if (uVar13 != 0) {
+                                                                        if (uStack_108._4_4_ * 8 < uStack_e8)
+                                                                        goto code_r0x00025d2a0d60;
+                                                                        uVar29 = uStack_108._4_4_ * 8;
+                                                                        uVar36 = uVar13 & 0xfff0 | 8;
+                                                                        puVar31 = uStack_128 + 8;
+                                                                        uVar30 = 8;
+                                                                        uVar34 = uStack_e8;
+                                                                        while( true ) {
+                                                                            uVar34 = uVar34 + LZCOUNT(uStack_f0);
+                                                                            uStack_e8 = CONCAT44(uStack_e8._4_4_,uVar34
+                                                                                                );
+                                                                            uVar37 = *(uStack_110 + (uVar34 >> 3)) >>
+                                                                                     (uVar34 & 7);
+                                                                            uStack_f0 = uVar37 | 0x8000000000000000;
+                                                                            if (uVar29 < var_bp_d8h)
+                                                                            goto code_r0x00025d2a0d60;
+                                                                            uVar39 = var_bp_d8h + LZCOUNT(var_bp_e0h);
+                                                                            _var_bp_d8h = CONCAT44(uStack_d4,uVar39);
+                                                                            uVar24 = *(uStack_110 + (uVar39 >> 3)) >>
+                                                                                     (uVar39 & 7);
+                                                                            var_bp_e0h = uVar24 | 0x8000000000000000;
+                                                                            if (uVar29 < var_bp_c8h)
+                                                                            goto code_r0x00025d2a0d60;
+                                                                            uVar39 = var_bp_c8h + LZCOUNT(var_bp_d0h);
+                                                                            _var_bp_c8h = CONCAT44(uStack_c4,uVar39);
+                                                                            uVar22 = *(uStack_110 + (uVar39 >> 3)) >>
+                                                                                     (uVar39 & 7);
+                                                                            var_bp_d0h = uVar22 | 0x8000000000000000;
+                                                                            if (uVar29 < var_bp_b8h)
+                                                                            goto code_r0x00025d2a0d60;
+                                                                            uVar39 = var_bp_b8h + LZCOUNT(var_c0h);
+                                                                            _var_bp_b8h = CONCAT44(uStack_b4,uVar39);
+                                                                            uVar21 = *(uStack_110 + (uVar39 >> 3)) >>
+                                                                                     (uVar39 & 7);
+                                                                            var_c0h = uVar21 | 0x8000000000000000;
+                                                                            if (uVar29 < var_a8h)
+                                                                            goto code_r0x00025d2a0d60;
+                                                                            uVar39 = var_a8h + LZCOUNT(var_bp_b0h);
+                                                                            _var_a8h = CONCAT44(uStack_a4,uVar39);
+                                                                            uVar19 = *(uStack_110 + (uVar39 >> 3)) >>
+                                                                                     (uVar39 & 7);
+                                                                            var_bp_b0h = uVar19 | 0x8000000000000000;
+                                                                            if (uVar29 < var_98h)
+                                                                            goto code_r0x00025d2a0d60;
+                                                                            uVar39 = var_98h + LZCOUNT(var_a0h);
+                                                                            _var_98h = CONCAT44(uStack_94,uVar39);
+                                                                            uVar50 = *(uStack_110 + (uVar39 >> 3)) >>
+                                                                                     (uVar39 & 7);
+                                                                            var_a0h = uVar50 | 0x8000000000000000;
+                                                                            if (uVar29 < var_bp_88h)
+                                                                            goto code_r0x00025d2a0d60;
+                                                                            uVar39 = var_bp_88h + LZCOUNT(var_bp_90h);
+                                                                            _var_bp_88h = CONCAT44(uStack_84,uVar39);
+                                                                            uVar48 = *(uStack_110 + (uVar39 >> 3)) >>
+                                                                                     (uVar39 & 7);
+                                                                            var_bp_90h = uVar48 | 0x8000000000000000;
+                                                                            if (uVar29 < var_bp_78h)
+                                                                            goto code_r0x00025d2a0d60;
+                                                                            uVar39 = var_bp_78h + LZCOUNT(var_80h);
+                                                                            _var_bp_78h = CONCAT44(uStack_74,uVar39);
+                                                                            uVar52 = *(uStack_110 + (uVar39 >> 3)) >>
+                                                                                     (uVar39 & 7);
+                                                                            var_80h = uVar52 | 0x8000000000000000;
+                                                                            if (uVar13 < uVar30) break;
+                                                                            puVar35 = CONCAT44(uStack_12c,uStack_130) +
+                                                                                      uVar30;
+                                                                            uVar7 = puVar35[-8] >> 3;
+                                                                            uVar28 = uStack_f0 >> uVar7;
+                                                                            uStack_f0 = uVar28;
+                                                                            puVar31[-8] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                           puVar35[-8] & 7) +
+                                                                                          (uVar37 & (-1 << uVar7 ^
+                                                                                                    0xffffffffU)) * 8) -
+                                                                                          7;
+                                                                            uVar7 = puVar35[-7] >> 3;
+                                                                            uVar25 = var_bp_e0h >> uVar7;
+                                                                            var_bp_e0h = uVar25;
+                                                                            puVar31[-7] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                           puVar35[-7] & 7) +
+                                                                                          (uVar24 & (-1 << uVar7 ^
+                                                                                                    0xffffffffU)) * 8) -
+                                                                                          7;
+                                                                            uVar7 = puVar35[-6] >> 3;
+                                                                            uVar23 = var_bp_d0h >> uVar7;
+                                                                            var_bp_d0h = uVar23;
+                                                                            puVar31[-6] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                           puVar35[-6] & 7) +
+                                                                                          (uVar22 & (-1 << uVar7 ^
+                                                                                                    0xffffffffU)) * 8) -
+                                                                                          7;
+                                                                            uVar7 = puVar35[-5] >> 3;
+                                                                            uVar24 = var_c0h >> uVar7;
+                                                                            var_c0h = uVar24;
+                                                                            puVar31[-5] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                           puVar35[-5] & 7) +
+                                                                                          (uVar21 & (-1 << uVar7 ^
+                                                                                                    0xffffffffU)) * 8) -
+                                                                                          7;
+                                                                            uVar7 = puVar35[-4] >> 3;
+                                                                            uVar37 = var_bp_b0h >> uVar7;
+                                                                            var_bp_b0h = uVar37;
+                                                                            puVar31[-4] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                           puVar35[-4] & 7) +
+                                                                                          (uVar19 & (-1 << uVar7 ^
+                                                                                                    0xffffffffU)) * 8) -
+                                                                                          7;
+                                                                            uVar7 = puVar35[-3] >> 3;
+                                                                            uVar19 = var_a0h >> uVar7;
+                                                                            var_a0h = uVar19;
+                                                                            puVar31[-3] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                           puVar35[-3] & 7) +
+                                                                                          (uVar50 & (-1 << uVar7 ^
+                                                                                                    0xffffffffU)) * 8) -
+                                                                                          7;
+                                                                            uVar7 = puVar35[-2] >> 3;
+                                                                            uVar21 = var_bp_90h >> uVar7;
+                                                                            var_bp_90h = uVar21;
+                                                                            puVar31[-2] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                           puVar35[-2] & 7) +
+                                                                                          (uVar48 & (-1 << uVar7 ^
+                                                                                                    0xffffffffU)) * 8) -
+                                                                                          7;
+                                                                            uVar7 = puVar35[-1] >> 3;
+                                                                            uVar22 = var_80h >> uVar7;
+                                                                            var_80h = uVar22;
+                                                                            puVar31[-1] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                           puVar35[-1] & 7) +
+                                                                                          (uVar52 & (-1 << uVar7 ^
+                                                                                                    0xffffffffU)) * 8) -
+                                                                                          7;
+                                                                            if (uVar13 < uVar30 + 8)
+                                                                            goto code_r0x00025d2a0868;
+                                                                            uVar7 = *puVar35 >> 3;
+                                                                            uStack_f0 = uVar28 >> uVar7;
+                                                                            *puVar31 = ((8 << uVar7 & 0xfffffff8U |
+                                                                                        *puVar35 & 7) +
+                                                                                       (uVar28 & (-1 << uVar7 ^
+                                                                                                 0xffffffffU)) * 8) - 7;
+                                                                            uVar7 = puVar35[1] >> 3;
+                                                                            var_bp_e0h = uVar25 >> uVar7;
+                                                                            puVar31[1] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                          puVar35[1] & 7) +
+                                                                                         (uVar25 & (-1 << uVar7 ^
+                                                                                                   0xffffffffU)) * 8) -
+                                                                                         7;
+                                                                            uVar7 = puVar35[2] >> 3;
+                                                                            var_bp_d0h = uVar23 >> uVar7;
+                                                                            puVar31[2] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                          puVar35[2] & 7) +
+                                                                                         (uVar23 & (-1 << uVar7 ^
+                                                                                                   0xffffffffU)) * 8) -
+                                                                                         7;
+                                                                            uVar7 = puVar35[3] >> 3;
+                                                                            var_c0h = uVar24 >> uVar7;
+                                                                            puVar31[3] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                          puVar35[3] & 7) +
+                                                                                         (uVar24 & (-1 << uVar7 ^
+                                                                                                   0xffffffffU)) * 8) -
+                                                                                         7;
+                                                                            uVar7 = puVar35[4] >> 3;
+                                                                            var_bp_b0h = uVar37 >> uVar7;
+                                                                            puVar31[4] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                          puVar35[4] & 7) +
+                                                                                         (uVar37 & (-1 << uVar7 ^
+                                                                                                   0xffffffffU)) * 8) -
+                                                                                         7;
+                                                                            uVar7 = puVar35[5] >> 3;
+                                                                            var_a0h = uVar19 >> uVar7;
+                                                                            puVar31[5] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                          puVar35[5] & 7) +
+                                                                                         (uVar19 & (-1 << uVar7 ^
+                                                                                                   0xffffffffU)) * 8) -
+                                                                                         7;
+                                                                            uVar7 = puVar35[6] >> 3;
+                                                                            var_bp_90h = uVar21 >> uVar7;
+                                                                            puVar31[6] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                          puVar35[6] & 7) +
+                                                                                         (uVar21 & (-1 << uVar7 ^
+                                                                                                   0xffffffffU)) * 8) -
+                                                                                         7;
+                                                                            uVar7 = puVar35[7] >> 3;
+                                                                            var_80h = uVar22 >> uVar7;
+                                                                            puVar31[7] = ((8 << uVar7 & 0xfffffff8U |
+                                                                                          puVar35[7] & 7) +
+                                                                                         (uVar22 & (-1 << uVar7 ^
+                                                                                                   0xffffffffU)) * 8) -
+                                                                                         7;
+                                                                            uVar30 = uVar30 + 0x10;
+                                                                            puVar31 = puVar31 + 0x10;
+                                                                            if (uVar29 < uVar34)
+                                                                            goto code_r0x00025d2a0d60;
+                                                                        }
+                                                                        uVar36 = uVar30 - 8;
+code_r0x00025d2a0868:
+                                                                        uVar34 = uVar13 - uVar36;
+                                                                        uVar30 = uVar34;
+                                                                        if (uVar36 <= uVar13 && uVar34 != 0) {
+                                                                            puVar31 = uStack_128 + uVar36;
+                                                                            puVar35 = CONCAT44(uStack_12c,uStack_130) +
+                                                                                      uVar36;
+                                                                            puVar38 = &uStack_f0;
+                                                                            do {
+                                                                                uVar7 = *puVar35;
+                                                                                uVar16 = uVar7 >> 3;
+                                                                                uVar37 = *puVar38;
+                                                                                *puVar38 = uVar37 >> uVar16;
+                                                                                *puVar31 = ((8 << uVar16 & 0xfffffff8U |
+                                                                                            uVar7 & 7) +
+                                                                                           (uVar37 & (-1 << uVar16 ^
+                                                                                                     0xffffffffU)) * 8)
+                                                                                           - 7;
+                                                                                uVar30 = uVar30 - 1;
+                                                                                puVar31 = puVar31 + 1;
+                                                                                puVar35 = puVar35 + 1;
+                                                                                puVar38 = puVar38 + 2;
+                                                                            } while (uVar30 != 0);
+                                                                        }
+                                                                    }
+                                                                    uVar13 = puVar2[1];
+                                                                    uVar39 = *(pcVar1 + 1) + iVar54;
+                                                                    uVar29 = uVar39;
+                                                                    if (uVar20 <= uVar39) {
+                                                                        uVar29 = uVar20;
+                                                                    }
+                                                                    uVar36 = 0;
+                                                                    if (0xe < uVar29) {
+                                                                        uVar36 = uVar29 - 0xf;
+                                                                    }
+                                                                    puVar31 = uStack_138;
+                                                                    if (iVar54 == 0) {
+                                                                        puVar31 = uStack_138 + 1;
+                                                                        uVar34 = *uStack_138;
+                                                                        uStack_138._0_4_ = SUB84(puVar31,0);
+                                                                        uStack_138._4_4_ = puVar31 >> 0x20;
+                                                                        *arg1 = uVar34;
+                                                                        uVar55 = 1;
+                                                                    }
+                                                                    puVar5 = uStack_148 + uVar13;
+                                                                    uStack_138 = puVar31;
+                                                                    if (uVar13 != 0 && uStack_128 < puVar5) {
+                                                                        uVar34 = uVar4 + 10;
+                                                                        puVar41 = CONCAT44(uStack_13c,uStack_140);
+                                                                        puVar40 = uStack_148;
+                                                                        puVar53 = uStack_128;
+                                                                        do {
+                                                                            puVar51 = puVar40 + 1;
+                                                                            uVar7 = *puVar40;
+                                                                            uStack_150 = *puVar53;
+                                                                            if (puVar5 <= puVar41) break;
+                                                                            uVar4 = uVar7 >> 3 & 3;
+                                                                            bVar17 = (uVar7 & 0x20) != 0;
+                                                                            if (bVar17) {
+                                                                                uVar4 = 4;
+                                                                            }
+                                                                            uVar26 = 7;
+                                                                            if (bVar17) {
+                                                                                uVar26 = 0x1f;
+                                                                            }
+                                                                            uVar46 = (uVar7 >> 6) - 3;
+                                                                            puVar40 = puVar41 + 1;
+                                                                            uVar43 = *puVar41;
+                                                                            if (uVar46 != 0) {
+                                                                                puVar40 = puVar41;
+                                                                                uVar43 = uVar46;
+                                                                            }
+                                                                            puVar41 = puVar40;
+                                                                            if (uVar43 == 0xff) {
+                                                                                puVar41 = puVar40 + 1;
+                                                                                uVar43 = *puVar40;
+                                                                            }
+                                                                            uVar15 = (uVar26 & uVar7) - uVar26;
+                                                                            puVar40 = puVar41 + 1;
+                                                                            uVar46 = *puVar41;
+                                                                            if (uVar15 != 0) {
+                                                                                puVar40 = puVar41;
+                                                                                uVar46 = uVar15;
+                                                                            }
+                                                                            puVar41 = puVar40;
+                                                                            if (uVar46 == 0xff) {
+                                                                                puVar41 = puVar40 + 1;
+                                                                                uVar46 = *puVar40;
+                                                                            }
+                                                                            uVar43 = uVar43 + 3;
+                                                                            iVar33 = uVar4 * 4;
+                                                                            uVar4 = *(&uStack_160 + iVar33);
+                                                                            uVar30 = uVar4;
+                                                                            uVar57 = *(auStack_170 + iVar33);
+                                                                            *(auStack_168 + iVar33 + 4) =
+                                                                                 *(auStack_168 + iVar33);
+                                                                            *(auStack_170 + iVar33 + 4) = uVar57;
+                                                                            uStack_160 = CONCAT44(uStack_160._4_4_,
+                                                                                                  uVar4);
+                                                                            puVar56 = puVar31 + uVar43;
+                                                                            if (puVar5 <= puVar56) break;
+                                                                            puVar53 = puVar53 + ((uVar7 & 0x20) >> 3);
+                                                                            uVar26 = uVar26 + uVar46 + 2;
+                                                                            iVar54 = uVar55;
+                                                                            uVar46 = uVar43 + iVar54;
+                                                                            puVar42 = arg1 + uVar55;
+                                                                            if (uVar46 + uVar26 < uVar36) {
+                                                                                uVar57 = *puVar31;
+                                                                                puVar42[1] = *(puVar31 + 2);
+                                                                                *puVar42 = uVar57;
+                                                                                puVar6 = arg1 + uVar46;
+                                                                                while (puVar42 = puVar42 + 2,
+                                                                                      puVar42 < puVar6) {
+                                                                                    uVar57 = *(puVar31 + 4);
+                                                                                    puVar42[1] = *(puVar31 + 6);
+                                                                                    *puVar42 = uVar57;
+                                                                                    puVar31 = puVar31 + 4;
+                                                                                }
+                                                                                if (uVar46 <= uVar4 - 1) break;
+                                                                                if (uVar4 < 0x10) {
+                                                                                    cVar9 = 
+                                                            sym.MshCopyFirst16_unsigned_char__unsigned_int___clone_rep_distance8_
+                                                            [uVar30];
+                                                            cVar10 = 
+                                                            sym.MshCopyFirst16_unsigned_char__unsigned_int___clone_rep_distance_
+                                                            [uVar30];
+                                                            puVar42 = puVar6 - uVar30;
+                                                            *puVar6 = *puVar42;
+                                                            if (uVar4 < 8) {
+                                                                cVar11 = 
+                                                            sym.MshCopyFirst16_unsigned_char__unsigned_int___clone_rep_distance4_
+                                                            [uVar30];
+                                                            if (uVar4 < 4) {
+                                                                *(puVar6 + 1) = *(puVar42 + 1);
+                                                                *(puVar6 + 2) = *(puVar42 + 2);
+                                                                *(puVar6 + 3) = *(puVar42 + 3);
+                                                            }
+                                                            *(puVar6 + 4) = *(puVar6 + (4 - cVar11));
+                                                            }
+                                                            puVar6[1] = *(puVar6 + (8 - cVar9));
+                                                            uVar30 = cVar10;
+                                                            }
+                                                            else {
+                                                                uVar57 = *(puVar6 - uVar30);
+                                                                puVar6[1] = (puVar6 - uVar30)[1];
+                                                                *puVar6 = uVar57;
+                                                            }
+                                                            if (0x10 < uVar26) {
+                                                                puVar42 = puVar6 + 2;
+                                                                do {
+                                                                    uVar57 = *(puVar42 - uVar30);
+                                                                    puVar45 = puVar42 + 2;
+                                                                    puVar42[1] = (puVar42 - uVar30)[1];
+                                                                    *puVar42 = uVar57;
+                                                                    puVar42 = puVar45;
+                                                                } while (puVar45 < puVar6 + uVar26);
+                                                            }
+                                                            uVar26 = uVar26 + uVar46;
+                                                            }
+                                                            else {
+                                                                uVar46 = uVar29 - iVar54;
+                                                                if (uVar43 <= uVar29 - iVar54) {
+                                                                    uVar46 = uVar43;
+                                                                }
+                                                                sym.imp.memcpy(puVar42,puVar31);
+                                                                puVar56 = puVar31 + uVar46;
+                                                                uVar46 = uVar46 + iVar54;
+                                                                uVar43 = uVar29 - uVar46;
+                                                                if (uVar43 == 0) goto code_r0x00025d2a0cb0;
+                                                                if (uVar46 <= uVar4 - 1) break;
+                                                                if (uVar26 <= uVar43) {
+                                                                    uVar43 = uVar26;
+                                                                }
+                                                                puVar42 = arg1 + uVar46;
+                                                                puVar6 = puVar42 + uVar43;
+                                                                if (0xf < uVar43) {
+                                                                    if (uVar4 < 0x10) {
+                                                                        cVar9 = 
+                                                            sym.MshCopyFirst16_unsigned_char__unsigned_int___clone_rep_distance8_
+                                                            [uVar30];
+                                                            cVar10 = 
+                                                            sym.MshCopyFirst16_unsigned_char__unsigned_int___clone_rep_distance_
+                                                            [uVar30];
+                                                            puVar45 = puVar42 - uVar30;
+                                                            *puVar42 = *puVar45;
+                                                            if (uVar4 < 8) {
+                                                                cVar11 = 
+                                                            sym.MshCopyFirst16_unsigned_char__unsigned_int___clone_rep_distance4_
+                                                            [uVar30];
+                                                            if (uVar4 < 4) {
+                                                                *(puVar42 + 1) = *(puVar45 + 1);
+                                                                *(puVar42 + 2) = *(puVar45 + 2);
+                                                                *(puVar42 + 3) = *(puVar45 + 3);
+                                                            }
+                                                            *(puVar42 + 4) = *(puVar42 + (4 - cVar11));
+                                                            }
+                                                            puVar42[1] = *(puVar42 + (8 - cVar9));
+                                                            uVar30 = cVar10;
+                                                            }
+                                                            else {
+                                                                uVar57 = *(puVar42 - uVar30);
+                                                                puVar42[1] = (puVar42 - uVar30)[1];
+                                                                *puVar42 = uVar57;
+                                                            }
+                                                            puVar42 = puVar42 + 2;
+                                                            if (0x1f < uVar43) {
+                                                                puVar45 = puVar42;
+                                                                do {
+                                                                    puVar3 = puVar45 + 4;
+                                                                    uVar57 = *(puVar45 - uVar30);
+                                                                    puVar42 = puVar45 + 2;
+                                                                    puVar45[1] = (puVar45 - uVar30)[1];
+                                                                    *puVar45 = uVar57;
+                                                                    puVar45 = puVar42;
+                                                                } while (puVar3 <= puVar6);
+                                                            }
+                                                            }
+                                                            if (puVar42 < puVar6) {
+                                                                do {
+                                                                    puVar45 = puVar42 + 1;
+                                                                    *puVar42 = *(puVar42 - uVar30);
+                                                                    puVar42 = puVar45;
+                                                                } while (puVar45 < puVar6);
+                                                            }
+                                                            uVar26 = uVar43 + uVar46;
+                                                            if (uVar26 == uVar29) goto code_r0x00025d2a0cb0;
+                                                            }
+                                                            uVar55 = uVar26;
+                                                            uVar30 = 0;
+                                                            if (puVar5 <= puVar51) goto code_r0x00025d2a0d64;
+                                                            puVar40 = puVar51;
+                                                            puVar31 = puVar56;
+                                                            if (puVar5 <= puVar53) goto code_r0x00025d2a0d64;
+                                                            } while( true );
+                                                            }
+                                                            }
+                                                            }
+                                                        }
+                                                    }
+                                                    goto code_r0x00025d2a0d60;
+                                                }
+                                                uVar30 = 0;
+                                                uVar7 = *(uStack_110 + (uVar34 - 1));
+                                                uVar16 = uVar7 >> 3;
+                                                uVar39 = (uVar16 * 8 - (uVar7 >> 3)) + 0xc >> 3;
+                                                if (uVar39 < 5) {
+                                                    uVar39 = 4;
+                                                }
+                                                if ((uVar7 - 8 < 0xb8) &&
+                                                   (uVar29 = uVar34 - uVar39, uVar39 <= uVar34 && uVar29 != 0)) {
+                                                    uVar34 = 0;
+                                                    uVar39 = uVar29 * 8;
+                                                    uStack_f0 = 0xffffffffffffffff;
+                                                    uStack_e8 = 0;
+                                                    iVar33 = 7;
+                                                    piVar47 = &var_bp_d8h;
+                                                    do {
+                                                        uVar34 = (*(uStack_110 + (uVar39 >> 3)) >> (uVar39 & 7) &
+                                                                 ~(-1 << uVar16)) + uVar34;
+                                                        if (uVar29 < uVar34) goto code_r0x00025d2a0d60;
+                                                        uVar39 = uVar39 + uVar16;
+                                                        piVar47[-2] = -1;
+                                                        piVar47[-1] = -1;
+                                                        *piVar47 = uVar34 * 8;
+                                                        iVar33 = iVar33 + -1;
+                                                        piVar47 = piVar47 + 4;
+                                                    } while (iVar33 != 0);
+                                                    if (-1 < uVar29) goto code_r0x00025d2a02f8;
+                                                    goto code_r0x00025d2a0d60;
+                                                }
+                                                goto code_r0x00025d2a0d64;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            goto code_r0x00025d2a0d18;
+                        }
+                    }
+                }
+            }
+            goto code_r0x00025d2a0d68;
+        }
+    }
+code_r0x00025d2a0d18:
+    uVar30 = 0;
+code_r0x00025d2a0d68:
+    if (**0x2618d7af8 == var_bp_70h) {
+        return uVar30;
+    }
+    //WARNING: Subroutine does not return
+    sym.imp.__stack_chk_fail();
+code_r0x00025d2a0cb0:
+    uStack_140 = SUB84(puVar41,0);
+    uStack_13c = puVar41 >> 0x20;
+    puVar27 = puVar27 + uVar13;
+    uStack_138 = puVar56;
+    uStack_148 = puVar51;
+    uStack_128 = puVar53;
+    if (uVar20 < uVar39) {
+        if (((puVar51 <= puVar27) && (puVar41 <= uVar49 + puVar2[2])) && (puVar56 <= puVar44 + puVar2[3])) {
+            uVar34 = 0;
+            if (puVar53 <= puVar32 + puVar2[4]) {
+                uVar34 = uVar29;
+            }
+            uVar30 = uVar34;
+            goto code_r0x00025d2a0d64;
+        }
+    }
+    else if (((puVar51 == puVar27) && (puVar41 == uVar49 + puVar2[2])) && (puVar56 == puVar44 + puVar2[3])) {
+        if (puVar53 != puVar32 + puVar2[4]) goto code_r0x00025d2a0d18;
+code_r0x00025d2a0230:
+        uVar30 = uVar39;
+        uVar55 = uVar30;
+        if (uVar20 <= uVar39) goto code_r0x00025d2a0d68;
+        goto code_r0x00025d2a005c;
+    }
+code_r0x00025d2a0d60:
+    uVar30 = 0;
+code_r0x00025d2a0d64:
+    goto code_r0x00025d2a0d68;
+}
+

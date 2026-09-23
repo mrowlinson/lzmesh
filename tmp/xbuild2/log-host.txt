@@ -1,0 +1,144 @@
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/A100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_smoke_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=100 out=23 enc_min=14000 enc_med=14000 enc_mean=15333 enc_max=18000 dec=100 dec_ns=2000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E00 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/text100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_census-text100_E00.bin 3 0
+STDOUT: RESULT sel=E00 in=100 out=106 enc_min=5000 enc_med=10000 enc_mean=16000 enc_max=33000 dec=100 dec_ns=2000 rt=1 det=1 escratch=323468 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/text100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_census-text100_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=100 out=70 enc_min=16000 enc_med=17000 enc_mean=27666 enc_max=50000 dec=100 dec_ns=2000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/text100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_census-text100_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=100 out=70 enc_min=104000 enc_med=118000 enc_mean=115333 enc_max=124000 dec=100 dec_ns=10000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E00 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed1M.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_census-mixed1M_E00.bin 3 0
+STDOUT: RESULT sel=E00 in=1048576 out=842295 enc_min=1540000 enc_med=1676000 enc_mean=1679333 enc_max=1822000 dec=1048576 dec_ns=610000 rt=1 det=1 escratch=323468 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed1M.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_census-mixed1M_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=1048576 out=264485 enc_min=1156000 enc_med=1164000 enc_mean=1163666 enc_max=1171000 dec=1048576 dec_ns=83000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed1M.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_census-mixed1M_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=1048576 out=264485 enc_min=1638000 enc_med=2164000 enc_mean=2300666 enc_max=3100000 dec=1048576 dec_ns=426000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/textwords64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-textwords64K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=65536 out=16748 enc_min=464000 enc_med=500000 enc_mean=524000 enc_max=608000 dec=65536 dec_ns=128000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/textwords64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-textwords64K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=65536 out=16717 enc_min=397000 enc_med=528000 enc_mean=647666 enc_max=1018000 dec=65536 dec_ns=57000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/textwords256K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-textwords256K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=262144 out=64538 enc_min=1235000 enc_med=1326000 enc_mean=1387000 enc_max=1600000 dec=262144 dec_ns=146000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/textwords256K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-textwords256K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=262144 out=64449 enc_min=1152000 enc_med=1566000 enc_mean=1592000 enc_max=2058000 dec=262144 dec_ns=484000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/code64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-code64K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=65536 out=25601 enc_min=433000 enc_med=435000 enc_mean=594333 enc_max=915000 dec=65536 dec_ns=66000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/code64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-code64K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=65536 out=25477 enc_min=663000 enc_med=691000 enc_mean=810333 enc_max=1077000 dec=65536 dec_ns=76000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/code256K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-code256K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=262144 out=99739 enc_min=2450000 enc_med=2947000 enc_mean=2871333 enc_max=3217000 dec=262144 dec_ns=277000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/code256K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-code256K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=262144 out=98767 enc_min=3270000 enc_med=4659000 enc_mean=4216666 enc_max=4721000 dec=262144 dec_ns=1039000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/sparse256K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-sparse256K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=262144 out=2695 enc_min=271000 enc_med=423000 enc_mean=410666 enc_max=538000 dec=262144 dec_ns=23000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/sparse256K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-sparse256K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=262144 out=2695 enc_min=360000 enc_med=459000 enc_mean=426333 enc_max=460000 dec=262144 dec_ns=51000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/sparse1M.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-sparse1M_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=1048576 out=10429 enc_min=804000 enc_med=823000 enc_mean=818000 enc_max=827000 dec=1048576 dec_ns=69000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/sparse1M.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-sparse1M_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=1048576 out=10429 enc_min=914000 enc_med=934000 enc_mean=945000 enc_max=987000 dec=1048576 dec_ns=167000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha2_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha2_64K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=65536 out=11396 enc_min=242000 enc_med=256000 enc_mean=287333 enc_max=364000 dec=65536 dec_ns=53000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha2_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha2_64K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=65536 out=11390 enc_min=404000 enc_med=412000 enc_mean=491333 enc_max=658000 dec=65536 dec_ns=66000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha4_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha4_64K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=65536 out=19870 enc_min=457000 enc_med=505000 enc_mean=629000 enc_max=925000 dec=65536 dec_ns=217000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha4_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha4_64K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=65536 out=19781 enc_min=535000 enc_med=632000 enc_mean=658000 enc_max=807000 dec=65536 dec_ns=239000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha8_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha8_64K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=65536 out=30387 enc_min=607000 enc_med=685000 enc_mean=679666 enc_max=747000 dec=65536 dec_ns=103000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha8_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha8_64K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=65536 out=29982 enc_min=900000 enc_med=1184000 enc_mean=1153000 enc_max=1375000 dec=65536 dec_ns=701000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha16_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha16_64K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=65536 out=38054 enc_min=815000 enc_med=913000 enc_mean=950000 enc_max=1122000 dec=65536 dec_ns=95000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha16_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha16_64K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=65536 out=37977 enc_min=1435000 enc_med=1903000 enc_mean=1825333 enc_max=2138000 dec=65536 dec_ns=108000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha32_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha32_64K_E05.bin 3 0
+STDOUT: RESULT sel=E05 in=65536 out=42734 enc_min=734000 enc_med=885000 enc_mean=859666 enc_max=960000 dec=65536 dec_ns=69000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/alpha32_64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_diff-alpha32_64K_E09.bin 3 0
+STDOUT: RESULT sel=E09 in=65536 out=42736 enc_min=1243000 enc_med=1612000 enc_mean=1827000 enc_max=2626000 dec=65536 dec_ns=128000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=0 max_th=0 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed1K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_knee-mixed1K_E05.bin 5 0
+STDOUT: RESULT sel=E05 in=1024 out=116 enc_min=20000 enc_med=20000 enc_mean=48200 enc_max=156000 dec=1024 dec_ns=4000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=5
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed8K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_knee-mixed8K_E05.bin 5 0
+STDOUT: RESULT sel=E05 in=8192 out=124 enc_min=31000 enc_med=32000 enc_mean=35200 enc_max=50000 dec=8192 dec_ns=5000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=5
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed16K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_knee-mixed16K_E05.bin 5 0
+STDOUT: RESULT sel=E05 in=16384 out=4517 enc_min=38000 enc_med=44000 enc_mean=109800 enc_max=268000 dec=16384 dec_ns=4000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=5
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed64K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_knee-mixed64K_E05.bin 5 0
+STDOUT: RESULT sel=E05 in=65536 out=16946 enc_min=100000 enc_med=101000 enc_mean=102600 enc_max=111000 dec=65536 dec_ns=10000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=5
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed256K.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_knee-mixed256K_E05.bin 5 0
+STDOUT: RESULT sel=E05 in=262144 out=66500 enc_min=315000 enc_med=339000 enc_mean=366600 enc_max=472000 dec=262144 dec_ns=26000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=0 max_th=0 trials=5
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed8M.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_thread-mixed8M_E05.bin 3 1
+STDOUT: RESULT sel=E05 in=8388608 out=2112499 enc_min=18336000 enc_med=18510000 enc_mean=18728666 enc_max=19340000 dec=8388608 dec_ns=1762000 rt=1 det=1 escratch=1388428 dscratch=65536 base_th=1 max_th=2 trials=3
+STDERR: 
+
+$ /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/xharness-host E09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/inputs/mixed8M.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbuild2/out/host_thread-mixed8M_E09.bin 3 1
+STDOUT: RESULT sel=E09 in=8388608 out=2112499 enc_min=22365000 enc_med=27876000 enc_mean=26960000 enc_max=30639000 dec=8388608 dec_ns=1941000 rt=1 det=1 escratch=8728460 dscratch=65536 base_th=1 max_th=2 trials=3
+STDERR: 
+

@@ -1,0 +1,25 @@
+0x25d2a0fc8 91404129 :: add	x9, x9, #0x10, lsl #12  ; =0x10000 :: <_msh_encode_buffer> :: SHL12-bound+1
+0x25d2a14c8 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a14cc 52801fea :: mov	w10, #0xff              ; =255 :: <_msh_encode_buffer> :: 0xff,MOVZ/K-frag
+0x25d2a14f4 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a1530 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a1534 52801fea :: mov	w10, #0xff              ; =255 :: <_msh_encode_buffer> :: 0xff,MOVZ/K-frag
+0x25d2a155c 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a1628 72003d7f :: tst	w11, #0xffff :: <_msh_encode_buffer> :: 0xffff
+0x25d2a19a0 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a19a4 52801fea :: mov	w10, #0xff              ; =255 :: <_msh_encode_buffer> :: 0xff,MOVZ/K-frag
+0x25d2a19cc 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a1a08 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a1a0c 52801fea :: mov	w10, #0xff              ; =255 :: <_msh_encode_buffer> :: 0xff,MOVZ/K-frag
+0x25d2a1a34 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a23ac 72003d7f :: tst	w11, #0xffff :: <_msh_encode_buffer> :: 0xffff
+0x25d2a2720 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a2724 52801fea :: mov	w10, #0xff              ; =255 :: <_msh_encode_buffer> :: 0xff,MOVZ/K-frag
+0x25d2a274c 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a2788 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a278c 52801fea :: mov	w10, #0xff              ; =255 :: <_msh_encode_buffer> :: 0xff,MOVZ/K-frag
+0x25d2a27b4 7103fd3f :: cmp	w9, #0xff :: <_msh_encode_buffer> :: 0xff
+0x25d2a2d7c 52801fea :: mov	w10, #0xff              ; =255 :: <_msh_encode_buffer> :: 0xff,MOVZ/K-frag
+0x25d2a35ec 52801fe9 :: mov	w9, #0xff               ; =255 :: <_MshEncoderFlush> :: 0xff,MOVZ/K-frag
+0x25d2a35f0 7103fd1f :: cmp	w8, #0xff :: <_MshEncoderFlush> :: 0xff
+0x25d2a3618 7103fd1f :: cmp	w8, #0xff :: <_MshEncoderFlush> :: 0xff

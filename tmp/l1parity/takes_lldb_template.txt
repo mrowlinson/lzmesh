@@ -1,0 +1,5 @@
+# lldb take-trace for single cell. Usage: lldb -s takes.lldb -- l1single P L d e
+settings set auto-confirm true
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/l1parity/l1single
+process launch --stop-at-entry -- 516 6 28 0
+# slide calc done by driver; placeholder breaks set by driver via -o

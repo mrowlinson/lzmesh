@@ -1,0 +1,41 @@
+{
+ "vec": "F3",
+ "name": "floor u300 OL",
+ "clen": 35,
+ "hex": "012d00000018001800415858425907c740ff2c010000000200000300070005000000ff",
+ "sha": "1fc2e34afb4e1d2b",
+ "frame": {
+  "ds": 45,
+  "bo": 24,
+  "fo": 24,
+  "modes": 0,
+  "tokc": 3,
+  "lenc": 7,
+  "litc": 5,
+  "distc": 0,
+  "lenhex": "ff2c0100000002",
+  "lenok": true
+ },
+ "cap": 1069,
+ "legs": [
+  {
+   "rc": 10,
+   "outlen": 0,
+   "sha": "e3b0c44298fc1c14",
+   "outhex": ""
+  },
+  {
+   "rc": 10,
+   "outlen": 0,
+   "sha": "e3b0c44298fc1c14",
+   "outhex": ""
+  },
+  {
+   "rc": 10,
+   "outlen": 0,
+   "sha": "e3b0c44298fc1c14",
+   "outhex": ""
+  }
+ ],
+ "verdict": "ACC0/3"
+}

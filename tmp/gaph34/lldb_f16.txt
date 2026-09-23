@@ -1,0 +1,18 @@
+settings set auto-confirm true
+target create ./g34
+br set -n msh_decode_buffer
+run dec /usr/lib/libcompression.dylib 0xe05 35 vec/len16first.bin out/lldb_f16.out aligned
+br set -a 0x19630e724
+br set -a 0x19630e860
+br command add 2
+p/x $w9
+p/x $w19
+continue
+DONE
+br command add 3
+continue
+DONE
+br disable 1
+continue
+br list
+quit

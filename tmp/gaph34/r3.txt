@@ -1,0 +1,6 @@
+settings set auto-confirm true
+target create ./g34
+br set -n msh_decode_buffer
+run dec /usr/lib/libcompression.dylib 0xe05 21 vec/t_10.bin out/r3.out aligned
+dis -s 0x19630dbe0 -c 120
+quit

@@ -1,0 +1,384 @@
+
+=== enc_single_D100.bin walk=True nblk=1 ===
+blk ds=400 flags=0x0208 modes=L0T1N0D1 tok=1 len=6 lit=100 dis=1 br=108 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x1b sb=3 low=3 count=1
+  lane0: len1 pay=0d bits=10110000
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D1000.bin walk=True nblk=1 ===
+blk ds=2000 flags=0x0208 modes=L0T1N0D1 tok=1 len=10 lit=1003 dis=1 br=1015 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x37 sb=6 low=7 count=1
+  lane0: len1 pay=7d bits=10111110
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=6 obs=1 U=1 R=1 -> both-ok
+      bit@6=1 padR(sum+1..)=[0] padU(sum..)=[1, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D16.bin walk=True nblk=1 ===
+blk ds=256 flags=0x0208 modes=L0T1N0D1 tok=1 len=2 lit=16 dis=1 br=20 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x0f sb=1 low=7 count=1
+  lane0: len1 pay=02 bits=01000000
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=1 obs=1 U=1 R=1 -> both-ok
+      bit@1=1 padR(sum+1..)=[0, 0, 0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0, 0, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D2.bin walk=True nblk=1 ===
+blk ds=242 flags=0x0248 modes=L0T1N1D1 tok=1 len=1 lit=2 dis=1 br=5 bs=0 ib=None lanes=None err=[]
+  dis-REPEAT sym=0x01 sb=0 low=1 count=1
+
+=== enc_single_D200.bin walk=True nblk=1 ===
+blk ds=400 flags=0x0208 modes=L0T1N0D1 tok=1 len=2 lit=200 dis=1 br=204 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x27 sb=4 low=7 count=1
+  lane0: len1 pay=19 bits=10011000
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=4 obs=1 U=1 R=1 -> both-ok
+      bit@4=1 padR(sum+1..)=[0, 0, 0] padU(sum..)=[1, 0, 0, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D2000.bin walk=True nblk=1 ===
+blk ds=4000 flags=0x0208 modes=L0T1N0D1 tok=1 len=10 lit=2007 dis=1 br=2019 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x3f sb=7 low=7 count=1
+  lane0: len1 pay=fa bits=01011111
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=7 obs=1 U=1 R=1 -> both-ok
+      bit@7=1 padR(sum+1..)=[] padU(sum..)=[1]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D25.bin walk=True nblk=1 ===
+blk ds=250 flags=0x0208 modes=L0T1N0D1 tok=1 len=2 lit=25 dis=1 br=29 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x10 sb=2 low=0 count=1
+  lane0: len1 pay=04 bits=00100000
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=2 obs=1 U=1 R=1 -> both-ok
+      bit@2=1 padR(sum+1..)=[0, 0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D3.bin walk=True nblk=1 ===
+blk ds=243 flags=0x0248 modes=L0T1N1D1 tok=1 len=1 lit=3 dis=1 br=6 bs=0 ib=None lanes=None err=[]
+  dis-REPEAT sym=0x02 sb=0 low=2 count=1
+
+=== enc_single_D3000.bin walk=True nblk=1 ===
+blk ds=6000 flags=0x0208 modes=L0T1N0D1 tok=1 len=10 lit=3000 dis=1 br=3012 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x47 sb=8 low=7 count=1
+  lane0: len1 pay=77 bits=11101110
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=8 obs=1 U=1 R=2 -> UCLOSER-only
+      bit@8=oob padR(sum+1..)=[] padU(sum..)=[]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D5000.bin walk=True nblk=1 ===
+blk ds=10000 flags=0x0208 modes=L0T1N0D1 tok=1 len=10 lit=5001 dis=1 br=5013 bs=6 ib=2 lanes=[2, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x4f sb=9 low=7 count=1
+  lane0: len2 pay=71 02 bits=1000111001000000
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=9 obs=2 U=2 R=2 -> both-ok
+      bit@9=1 padR(sum+1..)=[0, 0, 0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0, 0, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D57.bin walk=True nblk=1 ===
+blk ds=285 flags=0x0208 modes=L0T1N0D1 tok=1 len=2 lit=57 dis=1 br=61 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x18 sb=3 low=0 count=1
+  lane0: len1 pay=08 bits=00010000
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D600.bin walk=True nblk=1 ===
+blk ds=1200 flags=0x0208 modes=L0T1N0D1 tok=1 len=10 lit=600 dis=1 br=612 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x37 sb=6 low=7 count=1
+  lane0: len1 pay=4b bits=11010010
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=6 obs=1 U=1 R=1 -> both-ok
+      bit@6=1 padR(sum+1..)=[0] padU(sum..)=[1, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D9.bin walk=True nblk=1 ===
+blk ds=243 flags=0x0208 modes=L0T1N0D1 tok=1 len=2 lit=9 dis=1 br=13 bs=5 ib=1 lanes=[1, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x08 sb=1 low=0 count=1
+  lane0: len1 pay=02 bits=01000000
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=1 obs=1 U=1 R=1 -> both-ok
+      bit@1=1 padR(sum+1..)=[0, 0, 0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0, 0, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_single_D9000.bin walk=True nblk=1 ===
+blk ds=16000 flags=0x0208 modes=L0T1N0D1 tok=1 len=10 lit=9005 dis=1 br=9017 bs=6 ib=2 lanes=[2, 0, 0, 0, 0, 0, 0, 0] err=[]
+  dis-REPEAT sym=0x57 sb=10 low=7 count=1
+  lane0: len2 pay=65 04 bits=1010011000100000
+  lane1: len0
+  lane2: len0
+  lane3: len0
+  lane4: len0
+  lane5: len0
+  lane6: len0
+  lane7: len0
+    lane0: k=1 sum=10 obs=2 U=2 R=2 -> both-ok
+      bit@10=1 padR(sum+1..)=[0, 0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0, 0]
+    lane1: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane2: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane3: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane4: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane5: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane6: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+    lane7: k=0 sum=0 obs=0 U=0 R=0 -> both-ok
+
+=== enc_multi_A_8xSb3.bin walk=True nblk=1 ===
+blk ds=2720 flags=0x0208 modes=L0T1N0D1 tok=8 len=28 lit=680 dis=8 br=710 bs=12 ib=1 lanes=[1, 1, 1, 1, 1, 1, 1, 1] err=[]
+  dis-REPEAT sym=0x18 sb=3 low=0 count=8
+  lane0: len1 pay=08 bits=00010000
+  lane1: len1 pay=09 bits=10010000
+  lane2: len1 pay=0a bits=01010000
+  lane3: len1 pay=0b bits=11010000
+  lane4: len1 pay=0c bits=00110000
+  lane5: len1 pay=0d bits=10110000
+  lane6: len1 pay=0e bits=01110000
+  lane7: len1 pay=0f bits=11110000
+    lane0: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane1: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane2: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane3: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane4: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane5: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane6: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane7: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+
+=== enc_multi_B_12xSb3.bin walk=True nblk=1 ===
+blk ds=3824 flags=0x0208 modes=L0T1N0D1 tok=12 len=36 lit=956 dis=12 br=994 bs=12 ib=1 lanes=[1, 1, 1, 1, 1, 1, 1, 1] err=[]
+  dis-REPEAT sym=0x18 sb=3 low=0 count=12
+  lane0: len1 pay=40 bits=00000010
+  lane1: len1 pay=49 bits=10010010
+  lane2: len1 pay=52 bits=01001010
+  lane3: len1 pay=5b bits=11011010
+  lane4: len1 pay=0c bits=00110000
+  lane5: len1 pay=0d bits=10110000
+  lane6: len1 pay=0e bits=01110000
+  lane7: len1 pay=0f bits=11110000
+    lane0: k=2 sum=6 obs=1 U=1 R=1 -> both-ok
+      bit@6=1 padR(sum+1..)=[0] padU(sum..)=[1, 0]
+    lane1: k=2 sum=6 obs=1 U=1 R=1 -> both-ok
+      bit@6=1 padR(sum+1..)=[0] padU(sum..)=[1, 0]
+    lane2: k=2 sum=6 obs=1 U=1 R=1 -> both-ok
+      bit@6=1 padR(sum+1..)=[0] padU(sum..)=[1, 0]
+    lane3: k=2 sum=6 obs=1 U=1 R=1 -> both-ok
+      bit@6=1 padR(sum+1..)=[0] padU(sum..)=[1, 0]
+    lane4: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane5: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane6: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+    lane7: k=1 sum=3 obs=1 U=1 R=1 -> both-ok
+      bit@3=1 padR(sum+1..)=[0, 0, 0, 0] padU(sum..)=[1, 0, 0, 0, 0]
+
+=== enc_multi_C_16xSb3.bin walk=True nblk=1 ===
+blk ds=5440 flags=0x0288 modes=L0T1N2D1 tok=16 len=56 lit=1360 dis=16 br=1362 bs=70 ib=5 lanes=[16, 7, 8, 6, 7, 7, 8, 6] err=[]
+  dis-REPEAT sym=0x18 sb=3 low=0 count=16
+  lane0: len16 pay=01 09 0d 00 92 7f 24 49 0f 00 f0 b5 91 4a 00 08 bits=100000001001000010110000
+  lane1: len7 pay=0f 00 58 cf 3a 22 09 bits=111100000000000000011010
+  lane2: len8 pay=15 a0 2a b9 47 2a 53 0a bits=101010000000010101010100
+  lane3: len6 pay=00 00 db e2 e2 2d bits=000000000000000011011011
+  lane4: len7 pay=00 00 25 f0 b7 91 c8 bits=000000000000000010100100
+  lane5: len7 pay=0c 00 1c b1 9e d5 06 bits=001100000000000000111000
+  lane6: len8 pay=ac aa 02 2a 33 f7 88 1d bits=001101010101010101000000
+  lane7: len6 pay=00 80 bf 78 5b fc bits=000000000000000111111101
+    lane0: k=2 sum=6 obs=16 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0] padU(sum..)=[0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+    lane1: k=2 sum=6 obs=7 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0] padU(sum..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0]
+    lane2: k=2 sum=6 obs=8 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0] padU(sum..)=[0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0]
+    lane3: k=2 sum=6 obs=6 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 0] padU(sum..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 0]
+    lane4: k=2 sum=6 obs=7 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1] padU(sum..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1]
+    lane5: k=2 sum=6 obs=7 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0] padU(sum..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0]
+    lane6: k=2 sum=6 obs=8 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0] padU(sum..)=[0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0]
+    lane7: k=2 sum=6 obs=6 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1] padU(sum..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1]
+
+=== enc_multi_D_var8.bin walk=True nblk=1 ===
+blk ds=9180 flags=0x0088 modes=L0T1N2D0 tok=8 len=52 lit=4095 dis=8 br=4104 bs=63 ib=4 lanes=[14, 6, 7, 6, 6, 6, 7, 6] err=[]
+  dis-RAW syms=8: ['0x10(sb=2,low=0)', '0x18(sb=3,low=0)', '0x1b(sb=3,low=3)', '0x27(sb=4,low=7)', '0x37(sb=6,low=7)', '0x37(sb=6,low=7)', '0x3f(sb=7,low=7)', '0x18(sb=3,low=0)']
+  lane0: len14 pay=01 41 0d 00 ce 68 44 26 0f 00 9c c8 e4 26 bits=100000001000001010110000
+  lane1: len6 pay=81 01 2e 5e b2 09 bits=100000011000000001110100
+  lane2: len7 pay=cf 86 c0 33 42 3a 0d bits=111100110110000100000011
+  lane3: len6 pay=0d 00 9a 6c 0a 19 bits=101100000000000001011001
+  lane4: len6 pay=00 c0 57 c9 b2 04 bits=000000000000001111101010
+  lane5: len6 pay=8c 41 c5 90 45 1f bits=001100011000001010100011
+  lane6: len7 pay=30 06 1c 54 ca af 0f bits=000011000110000000111000
+  lane7: len6 pay=21 28 2e 11 e2 03 bits=100001000001010001110100
+    lane0: k=1 sum=2 obs=14 U=1 R=1 -> NEITHER!
+      bit@2=0 padR(sum+1..)=[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0] padU(sum..)=[0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0]
+    lane1: k=1 sum=3 obs=6 U=1 R=1 -> NEITHER!
+      bit@3=0 padR(sum+1..)=[0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0] padU(sum..)=[0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0]
+    lane2: k=1 sum=3 obs=7 U=1 R=1 -> NEITHER!
+      bit@3=1 padR(sum+1..)=[0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0] padU(sum..)=[1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0]
+    lane3: k=1 sum=4 obs=6 U=1 R=1 -> NEITHER!
+      bit@4=0 padR(sum+1..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0] padU(sum..)=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0]
+    lane4: k=1 sum=6 obs=6 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0] padU(sum..)=[0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0]
+    lane5: k=1 sum=6 obs=6 U=1 R=1 -> NEITHER!
+      bit@6=0 padR(sum+1..)=[1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0] padU(sum..)=[0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0]
+    lane6: k=1 sum=7 obs=7 U=1 R=1 -> NEITHER!
+      bit@7=0 padR(sum+1..)=[0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0] padU(sum..)=[0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0]
+    lane7: k=1 sum=3 obs=6 U=1 R=1 -> NEITHER!
+      bit@3=0 padR(sum+1..)=[0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0] padU(sum..)=[0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+
+=== enc_multi_E_16xSmall.bin walk=True nblk=1 ===
+blk ds=5520 flags=0x0408 modes=L0T1N0D2 tok=16 len=48 lit=1380 dis=16 br=1429 bs=31 ib=4 lanes=[11, 2, 2, 2, 2, 2, 2, 3] err=[]
+  dis-HUFFMAN count=16 (symbols in lanes, need decode)
+  lane0: len11 pay=d9 04 00 00 38 00 00 00 9a 0d 02 bits=100110110010000000000000
+  lane1: len2 pay=00 08 bits=0000000000010000
+  lane2: len2 pay=20 09 bits=0000010010010000
+  lane3: len2 pay=82 14 bits=0100000100101000
+  lane4: len2 pay=60 0b bits=0000011011010000
+  lane5: len2 pay=80 0c bits=0000000100110000
+  lane6: len2 pay=f8 db bits=0001111111011011
+  lane7: len3 pay=bc 32 03 bits=001111010100110011000000

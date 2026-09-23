@@ -1,0 +1,31 @@
+exit=0
+PASS  db7 T10 accept
+PASS  db7 T62912 accept
+PASS  db7 T62913 reject
+---
+m16-db7: pass=3 fail=0
+Process:         test_m16_db7 [40858]
+Path:            /Users/USER/*/test_m16_db7
+Load Address:    0x100b74000
+Identifier:      test_m16_db7
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [40855]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:05:58.992 -0400
+Launch Time:     2026-09-17 15:05:58.983 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2624K
+Physical footprint (peak):  2624K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 40858: 189 nodes malloced for 30 KB
+Process 40858: 0 leaks for 0 total leaked bytes.
+

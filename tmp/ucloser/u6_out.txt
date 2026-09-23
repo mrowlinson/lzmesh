@@ -1,0 +1,53 @@
+== U6a single bad+FF at pos0 (all 02-FE) ==
+U6a 253 tags bad+FF cap0/1: fails=0
+U6a ALL 253 tags reject ret0 mlen0 cap0+cap1 [MEASURED]
+== U6b single bad alone (no END) sample ==
+tag 02 alone cap0:DEC enclen=1 cap=0 ret=0 pok=1 mlen=0 cap1:DEC enclen=1 cap=1 ret=0 pok=1 mlen=0
+tag 03 alone cap0:DEC enclen=1 cap=0 ret=0 pok=1 mlen=0 cap1:DEC enclen=1 cap=1 ret=0 pok=1 mlen=0
+tag 7f alone cap0:DEC enclen=1 cap=0 ret=0 pok=1 mlen=0 cap1:DEC enclen=1 cap=1 ret=0 pok=1 mlen=0
+tag 80 alone cap0:DEC enclen=1 cap=0 ret=0 pok=1 mlen=0 cap1:DEC enclen=1 cap=1 ret=0 pok=1 mlen=0
+tag fe alone cap0:DEC enclen=1 cap=0 ret=0 pok=1 mlen=0 cap1:DEC enclen=1 cap=1 ret=0 pok=1 mlen=0
+== U6c valid-raw prefix + bad + FF ==
+raw1+02+FF cap0: DEC enclen=8 cap=0 ret=0 pok=1 mlen=0
+raw1+02+FF cap1: DEC enclen=8 cap=1 ret=1 pok=1 mlen=1
+raw1+02+FF cap2: DEC enclen=8 cap=2 ret=0 pok=1 mlen=1
+raw1+02+FF cap1028: DEC enclen=8 cap=1028 ret=0 pok=1 mlen=1
+raw1+03+FF cap0: DEC enclen=8 cap=0 ret=0 pok=1 mlen=0
+raw1+03+FF cap1: DEC enclen=8 cap=1 ret=1 pok=1 mlen=1
+raw1+03+FF cap2: DEC enclen=8 cap=2 ret=0 pok=1 mlen=1
+raw1+03+FF cap1028: DEC enclen=8 cap=1028 ret=0 pok=1 mlen=1
+raw1+7f+FF cap0: DEC enclen=8 cap=0 ret=0 pok=1 mlen=0
+raw1+7f+FF cap1: DEC enclen=8 cap=1 ret=1 pok=1 mlen=1
+raw1+7f+FF cap2: DEC enclen=8 cap=2 ret=0 pok=1 mlen=1
+raw1+7f+FF cap1028: DEC enclen=8 cap=1028 ret=0 pok=1 mlen=1
+raw1+fe+FF cap0: DEC enclen=8 cap=0 ret=0 pok=1 mlen=0
+raw1+fe+FF cap1: DEC enclen=8 cap=1 ret=1 pok=1 mlen=1
+raw1+fe+FF cap2: DEC enclen=8 cap=2 ret=0 pok=1 mlen=1
+raw1+fe+FF cap1028: DEC enclen=8 cap=1028 ret=0 pok=1 mlen=1
+== U6d 3-raw craft, bad at block1 tag ==
+craft3 full: DEC enclen=366 cap=350 ret=350 pok=1 mlen=350 DEC enclen=366 cap=2000 ret=350 pok=1 mlen=350
+craft3 bad1=02 cap100: DEC enclen=366 cap=100 ret=100 pok=1 mlen=100
+craft3 bad1=02 cap350: DEC enclen=366 cap=350 ret=0 pok=1 mlen=100
+craft3 bad1=02 cap2000: DEC enclen=366 cap=2000 ret=0 pok=1 mlen=100
+craft3 bad1=02 cap50: DEC enclen=366 cap=50 ret=50 pok=1 mlen=50
+craft3 bad1=fe cap100: DEC enclen=366 cap=100 ret=100 pok=1 mlen=100
+craft3 bad1=fe cap350: DEC enclen=366 cap=350 ret=0 pok=1 mlen=100
+craft3 bad1=fe cap2000: DEC enclen=366 cap=2000 ret=0 pok=1 mlen=100
+craft3 bad1=fe cap50: DEC enclen=366 cap=50 ret=50 pok=1 mlen=50
+== U6e 3-raw craft, bad at block2 tag ==
+craft3 bad2 cap300: DEC enclen=366 cap=300 ret=300 pok=1 mlen=300
+craft3 bad2 cap350: DEC enclen=366 cap=350 ret=0 pok=1 mlen=300
+craft3 bad2 cap2000: DEC enclen=366 cap=2000 ret=0 pok=1 mlen=300
+craft3 bad2 cap100: DEC enclen=366 cap=100 ret=100 pok=1 mlen=100
+== U6f multi-cmp M8, bad at block1 tag ==
+M8 block ends: [5429, 17207, 40005]... total 8
+M8 bad1=02 cap16573: DEC enclen=149343 cap=16573 ret=16573 pok=1 mlen=16573
+M8 bad1=02 cap500000: DEC enclen=149343 cap=500000 ret=0 pok=1 mlen=16573
+M8 bad1=02 cap2000000: DEC enclen=149343 cap=2000000 ret=0 pok=1 mlen=16573
+M8 bad1=02 cap1000: DEC enclen=149343 cap=1000 ret=1000 pok=1 mlen=1000
+M8 bad1=fe cap16573: DEC enclen=149343 cap=16573 ret=16573 pok=1 mlen=16573
+M8 bad1=fe cap500000: DEC enclen=149343 cap=500000 ret=0 pok=1 mlen=16573
+M8 bad1=fe cap2000000: DEC enclen=149343 cap=2000000 ret=0 pok=1 mlen=16573
+M8 bad1=fe cap1000: DEC enclen=149343 cap=1000 ret=1000 pok=1 mlen=1000
+== U6g bad after END already covered U5 (ignore) confirm 1 ==
+A1+02-trail cap1: DEC enclen=8 cap=1 ret=1 pok=1 mlen=1

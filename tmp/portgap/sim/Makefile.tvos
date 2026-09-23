@@ -1,0 +1,70 @@
+# Makefile.tvos — tvOS cross-build for the standalone clean-room LZMESH port.
+# (gap4 scratch wiring; mirrors tmp/portrepo/ios/Makefile.ios structure.
+# Reads portrepo src/include; all outputs under OUTDIR — never portrepo.)
+#
+# Floor: tvOS 9.0 (first tvOS; code is pure C11 + libc, zero Apple API).
+# Sim arm64: ld bumps (no arm64-sim runtime below 14, Apple Silicon era).
+#
+# Usage:
+#   make -f Makefile.tvos all
+#   make -f Makefile.tvos verify
+#   make -f Makefile.tvos clean
+TVOS_MIN ?= 9.0
+ROOT := /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/portrepo
+OUTDIR ?= /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/portgap/sim/tvos-build
+INC := -I$(ROOT)/include
+BASEFLAGS := -O2 -std=c11 -Wall -Wextra $(INC)
+CC_DEV   := xcrun --sdk appletvos clang -target arm64-apple-tvos$(TVOS_MIN)
+CC_SIM_A := xcrun --sdk appletvsimulator clang -target arm64-apple-tvos$(TVOS_MIN)-simulator
+CC_SIM_X := xcrun --sdk appletvsimulator clang -target x86_64-apple-tvos$(TVOS_MIN)-simulator
+AR_DEV   := xcrun --sdk appletvos ar
+AR_SIM   := xcrun --sdk appletvsimulator ar
+DEV_DIR  := $(OUTDIR)/device
+SIMA_DIR := $(OUTDIR)/sim-arm64
+SIMX_DIR := $(OUTDIR)/sim-x86_64
+.PHONY: all device sim-arm64 sim-x86_64 verify clean
+all: device sim-arm64 sim-x86_64
+device: $(DEV_DIR)/liblzmesh.a $(DEV_DIR)/port_cli
+sim-arm64: $(SIMA_DIR)/liblzmesh.a $(SIMA_DIR)/port_cli
+sim-x86_64: $(SIMX_DIR)/liblzmesh.a $(SIMX_DIR)/port_cli
+$(DEV_DIR)/liblzmesh.a:
+	@mkdir -p $(DEV_DIR)
+	$(CC_DEV) $(BASEFLAGS) -c -o $(DEV_DIR)/lzmesh_enc.o $(ROOT)/src/lzmesh_enc.c
+	$(CC_DEV) $(BASEFLAGS) -c -o $(DEV_DIR)/lzmesh_dec.o $(ROOT)/src/lzmesh_dec.c
+	$(AR_DEV) rcs $@ $(DEV_DIR)/lzmesh_enc.o $(DEV_DIR)/lzmesh_dec.o
+$(DEV_DIR)/port_cli:
+	@mkdir -p $(DEV_DIR)
+	$(CC_DEV) $(BASEFLAGS) -c -o $(DEV_DIR)/port_cli.o $(ROOT)/src/port_cli.c
+	$(CC_DEV) $(BASEFLAGS) -o $@ \
+	  $(DEV_DIR)/lzmesh_enc.o $(DEV_DIR)/lzmesh_dec.o $(DEV_DIR)/port_cli.o
+$(SIMA_DIR)/liblzmesh.a:
+	@mkdir -p $(SIMA_DIR)
+	$(CC_SIM_A) $(BASEFLAGS) -c -o $(SIMA_DIR)/lzmesh_enc.o $(ROOT)/src/lzmesh_enc.c
+	$(CC_SIM_A) $(BASEFLAGS) -c -o $(SIMA_DIR)/lzmesh_dec.o $(ROOT)/src/lzmesh_dec.c
+	$(AR_SIM) rcs $@ $(SIMA_DIR)/lzmesh_enc.o $(SIMA_DIR)/lzmesh_dec.o
+$(SIMA_DIR)/port_cli:
+	@mkdir -p $(SIMA_DIR)
+	$(CC_SIM_A) $(BASEFLAGS) -c -o $(SIMA_DIR)/port_cli.o $(ROOT)/src/port_cli.c
+	$(CC_SIM_A) $(BASEFLAGS) -o $@ \
+	  $(SIMA_DIR)/lzmesh_enc.o $(SIMA_DIR)/lzmesh_dec.o $(SIMA_DIR)/port_cli.o
+$(SIMX_DIR)/liblzmesh.a:
+	@mkdir -p $(SIMX_DIR)
+	$(CC_SIM_X) $(BASEFLAGS) -c -o $(SIMX_DIR)/lzmesh_enc.o $(ROOT)/src/lzmesh_enc.c
+	$(CC_SIM_X) $(BASEFLAGS) -c -o $(SIMX_DIR)/lzmesh_dec.o $(ROOT)/src/lzmesh_dec.c
+	$(AR_SIM) rcs $@ $(SIMX_DIR)/lzmesh_enc.o $(SIMX_DIR)/lzmesh_dec.o
+$(SIMX_DIR)/port_cli:
+	@mkdir -p $(SIMX_DIR)
+	$(CC_SIM_X) $(BASEFLAGS) -c -o $(SIMX_DIR)/port_cli.o $(ROOT)/src/port_cli.c
+	$(CC_SIM_X) $(BASEFLAGS) -o $@ \
+	  $(SIMX_DIR)/lzmesh_enc.o $(SIMX_DIR)/lzmesh_dec.o $(SIMX_DIR)/port_cli.o
+verify:
+	@echo "== minos =="
+	@vtool -show-build $(DEV_DIR)/port_cli
+	@vtool -show-build $(SIMA_DIR)/port_cli
+	@vtool -show-build $(SIMX_DIR)/port_cli
+	@echo "== forbidden-symbol grep (empty = pass) =="
+	@nm -u $(DEV_DIR)/port_cli $(SIMA_DIR)/port_cli $(SIMX_DIR)/port_cli | \
+	  grep -i -E 'compression|dispatch_|CommonCrypto|_os_|UIKit|Foundation|Security|swift|objc|CF[A-Z]' \
+	  && (echo FORBIDDEN-SYMBOLS-FOUND; exit 1) || echo PASS-no-forbidden-symbols
+clean:
+	rm -rf $(DEV_DIR) $(SIMA_DIR) $(SIMX_DIR)

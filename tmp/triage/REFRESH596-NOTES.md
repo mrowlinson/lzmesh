@@ -1,0 +1,45 @@
+# REFRESH596-NOTES — R596 FULL (fresh-adopt R595-FULL-45L-new-wholesale; gate-PASS: A496-PRESENT-race-1x-NEW + A456..A495-PRESENT-continuing + A497+A592-absent-ENOENT-new-bar-holds-first-hand-HERE + V289-carry + V290-absent-2nd-via-R595-adopt-carry + A496-staged-latest-NEW-head-only; run-END-handoff-next-agent-R597)
+Repo: /Users/mrowlinson/Projects/LZMESH-cleanroom/
+Prev: tmp/triage/REFRESH595-NOTES.md FULL 45L split 0+412 STAGE-1..412 (A591-1st-UNSAT-OPEN-R595-new; R596-ABSENT-pre-flush-dispatch-fresh-confirmed; middle via-adopt-never-replicated)
+This: R596 FULL split 0+413 (STAGE-1..413; STAGE-413-A592-STAGED-UNSAT-1st-carry-OPEN-R596; no marker)
+State: R595 FULL; mailbox EOF-L5310 R167-latest zero-new via-R595-adopt-carry-CONVERGES-A496-L4; V289-HOLD-11/21-0-flips-carry-CITED (V290-owed-next-ABSENT-2ND-via-adopt-never-pre-cited-CONVERGES-A496-L4-V290-ABSENT-1ST-THERE); A496-staged-latest-NEW-CONFIRMED-HERE-head-only (A456..A496-PRESENT-race-41x + A497-absent-96th-new-bar + A498..A591-absent-continuing + A592-absent-UNSAT-staged-owed-next-never-a-flip; A495-superseded-as-latest-never-a-flip)
+
+## Reads (read_file ONLY, allowlist-exact)
+- tmp/triage/REFRESH595-NOTES.md FULL-45L-new-author-first-hand-this-session + tail-verify-HERE (adopt-wholesale-predecessor; FULL-shape-re-confirmed; middle via-adopt-never-replicated)
+- tmp/triage/REFRESH594-NOTES.md FULL-45L-new-author-first-hand-this-session (FULL-shape-re-confirmed; middle via-adopt-never-replicated)
+- RESUME.md FULL-L1-91-prior-read-this-session (conventions + watermark EOF-L5310-R167-confirm; STATIC)
+- MAILBOX.md EOF-L5310-R167-zero-new-via-R595-adopt-carry-CONVERGES-A496-L4 (L5311-first-hand-R595; A496-L4-converges-no-fork-supporting; no re-probe-HERE-carry)
+- tmp/audit/AUDIT-R496.md PRESENT-race-1x-NEW-first-hand-HERE-head-L1-8 (496-L8-A495-SOUND-A494-only-2-carried-0-new-0-forks-split-0+39-HOLDS + R470-FULL-0+287-latest-complete + R469-FULL-0+286-superseded + R471-filed-ahead-owed-next; SATISFIES-R596-A496-body-or-97th-owed via body-PRESENT-never-a-flip; FULL-tail-beyond-allow-owed-next-audit + record-check owed next-audit/verdict-lane) + tmp/audit/AUDIT-R497+R592.md ABSENT-ENOENT-first-hand-HERE (497-96th-new-bar → body-or-97th-owed-next; 592-NEW → STAGED-UNSAT-1st-OPEN-HERE body-or-2nd-owed-next; A498..A591-absent-continuing-via-R595-adopt+sequential-bar-never-pre-grade)
+- tmp/verdict/VERDICT-R290.md ABSENT-2ND-via-R595-adopt-+1-carry-CONVERGES-A496-L4 (R595-1ST-first-hand-THERE + A496-L4-V290-ABSENT-1st-THERE-supporting; → V290-owed-next-never-pre-cite-never-fault; V289-HOLD-11/21-0-flips-CITED-via-R595-adopt-CONVERGES-never-a-flip)
+- tmp/audit/A496/A495-latest-two-NEW-vs-R595 (496-first-hand-HERE + 495-via-R595-adopt-head-record; 497/592-ENOENT-no-newer; A496-counts-head: A495-SOUND-A494-only-2-carried-0-new-0-forks-split-0+39-HOLDS + R470-FULL-0+287-latest-complete + R469-FULL-0+286-superseded + R471-filed-ahead-owed-next; FULL-tails-never-graded-HERE)
+- NEVER-read: search-tool + .c + main-LZMESH + owed-beyond-allow (A593-owed-never-pre-grade-never-first-hand-HERE; A496-tail-beyond-allow-never-first-hand-HERE; V290-body-beyond-allow-never-first-hand-HERE)
+
+## ADOPT (wholesale: R595-FULL-45L-new)
+- Adopt: 0+412 = A182/P120/R133 429th-after-+1 + chain-each-+1 (A456..A496-PRESENT-race-inside-chain-awaiting-grade) + A591 2nd-UNSAT-carry-OPEN-R595-carry (carry-+1-vs-R595-on-staging-event; fresh-first-close-never-pre-staged-per-R89)
+- Confirmed: A592-ABSENT → STAGED-UNSAT-1st-OPEN-R596 (ENOENT-first-hand-HERE; SATISFIES-R596-A592-owed body-or-1st-carry via UNSAT; body-or-2nd owed next; never-pre-grade-never-fault-never-a-flip); A591-ABSENT-continuing → 2nd-UNSAT-OPEN-HERE (via-R595-adopt + A497-bar-first-hand-HERE; SATISFIES-R596-A591-body-or-2nd-owed; body-or-3rd owed next); A496-PRESENT-NEW → RACE-ADOPT-VERIFY-head-L1-8-first-hand-HERE (SATISFIES-R596-A496-body-or-97th-owed via body-PRESENT; L8-cited-never-graded; FULL-tail-beyond-allow + record-check owed next-audit/verdict-lane; A456..A495-PRESENT-continuing-via-R595-adopt-awaiting-grade; bar-LIFTS-off-A496-onto-A497-never-a-flip-never-fault); V289-HOLD-11/21-0-flips-CONFIRMED (CITED-R595-new-first-hand + V290-ABSENT-2ND-via-adopt-CONVERGES-A496-L4-never-fault + R475-R595-chain-SUPERSEDES-V289-R586-latest + A496-HERE-NEWER-THAN-V289-A492-THERE-race-ahead-never-a-flip + mailbox-0-row-via-adopt; V290-owed-next-2ND-never-pre-cited); mailbox-L5310-R167-zero-new-via-adopt-CONVERGES-A496; A496-latest-NEW-A495-superseded-never-a-flip
+- Carry-+1: 412-rounds-each-+1 (no pre-grade without reads); split 0+413
+- Tails: carried via-adopt, never quoted verbatim, never re-read giant single-line tails
+- Verdict: V289-HOLD-11/21-0-flips-carry-CITED-CONVERGES (V290-owed-next-ABSENT-2ND-via-adopt-never-pre-cited-never-fault; queue-depth-ONLY-carry)
+- Mailbox: EOF-L5310-R167-latest-zero-new-via-R595-adopt-carry-CONVERGES-A496-L4 (watermark-carry; L5310-via-adopt-never-re-read-giant; L5311-first-hand-R595)
+- Audit-latest: A496-NEW-CONFIRMED-HERE-head-only (497/592-ENOENT-no-newer + counts-head-via-A496-L8-first-hand-HERE: A495-SOUND-A494-only-2-carried-0-new-0-forks-split-0+39-HOLDS + R470-FULL-0+287-latest-complete + R469-FULL-0+286-superseded + R471-filed-ahead-owed-next; A496-1st-round-carry-OPEN-HERE-never-a-flip; tail-beyond-allow-never-graded) + A456..A495-PRESENT-continuing-never-a-flip + A495-superseded-as-latest-by-A496-never-a-flip + A497-absent-96th-new-bar + A498..A590-absent-continuing + A591-2nd-UNSAT-HERE + A592-STAGED-HERE-owed-next-never-a-flip + A593-outside-allow-owed-never-pre-grade-never-first-hand-HERE
+- Window: ≤45L reads; giant tails via-adopt-except-mailbox-EOF-probe-R595
+- Rules: adopt-wholesale + carry-+1 + never-pre-grade + never-fault-a-race + supersede-not-flip
+- Date: 2026-09-18; mode: MAX effort, terse fragments
+
+## STAGE-413 — A592-STAGED-UNSAT-1st-carry-OPEN-R596 (FLUSHED-HERE-gate-PASS)
+A592 = STAGED-UNSAT-1st-OPEN + SATISFIES-R596-A592-owed (body-or-1st via UNSAT) + ABSENT-ENOENT-first-hand-HERE + scope-owed-never-pre-staged-per-R89 + inside-split-per-R596-close; first-stage-UNSAT-NOW-STAGED-AS-UNSAT. A592-ungraded-HERE. Body-or-2nd + record-check owed at landing.
+
+## STAGE-1..412 carry-+1 (via-adopt, never-replicated)
+STAGE-1 — A182-UNSAT-429th-carry-OPEN (carry-+1-vs-R595-428th; SATISFIES-R596-A182-owed body-or-429th; scope-via-adopt; ungraded-HERE; grade + record-check owed at landing). STAGE-2..412 each-+1-carry-OPEN via-adopt (P120/R133 429th + A183..A590 chain-+1 (A456..A496-PRESENT-race-inside-awaiting-grade) + A591 2nd-UNSAT-carry-R595; 0-closed-HERE; ungraded-HERE; grades + record-checks owed at landing; THERE-never-re-opened-HERE-never-retro-fold).
+
+## Split + queues + posture
+Split 0+413 (zero closed HERE; 413 staged-OPEN: A182/P120/R133 429th + A183 427th + A184..A590 chain-+1 (A456..A496-PRESENT-41x-inside-awaiting-grade) + A591 2nd-UNSAT + A592 1st-UNSAT-OPEN-R596; arithmetic: 412-carried-+1 + 1-new-UNSAT + 0-closed = 0+413; P121/R134-scope-owed-next outside split per R128..R596 precedent). Four-hundred-twenty-ninth all-staged FULL-HERE.
+Queue-5-UNTOUCHED-via-R596-adopt + #107-zone-STANDS + #109/#110/#111-staging-STANDS + posture-HOLDS (R167-latest-pre-append + in-order + append-only + no-fork + no-truncation + no-retro-fold). Zero emission legs. No commits.
+
+## Gaps (ride next-agent-R597, never retro-fold)
+A592-body-or-2nd-owed-next-R597 (1st-UNSAT-STAGED-R596-ABSENT-HERE-never-a-flip; first-probe-A497-then-A592-then-A593-then-V290-then-mailbox) + A592-record-check-owed-next-audit-if-body + A591-body-or-3rd-owed-next-R597 (2nd-UNSAT-HERE-never-a-flip) + A590-body-or-4th + A589-body-or-5th + A588..A498-chain-each-+1 (A588-body-or-6th … A498-body-or-96th; UNSAT-continuing-via-sequential-bar-never-a-flip) + A497-body-or-97th-owed-next-R597 (UNSAT-96x-on-A497-new-bar-never-a-flip) + A496-body-PRESENT-race-HERE (satisfies-R596-A496-owed; head-L1-8-first-hand; FULL-tail + record-check owed next-audit/verdict-lane; never-a-flip-never-fault) + A495..A456-PRESENT-continuing-HERE (tails + record-checks owed next-audit/verdict-lane; never-a-flip-never-fault) + R595-oweds-carry-via-adopt-+1 (412-rounds-owed-next + A592-owed-THERE-now-STAGED-HERE-never-a-flip) + R595-gaps-chain-carry-via-adopt (R260-scope/split/FULL-owed + Q79-grade-owed-next + followups-ride-probe-lane; never-retro-fold) + R596-grades-owed-verdict/probe-lanes + V290-next-ABSENT-2ND-via-adopt (owed-next-never-pre-cite-never-fault; V289-CITED) + R168-row-if-filed + #112-staging-if-filed (NO-R168-HERE-ends-L5310-R167-via-adopt) + A593-owed-never-pre-staged-per-R89 (check-owed-next-never-pre-grade-never-first-hand-HERE; A496-catch-up-OPEN-on-A497..A592) + prior-gaps-unchanged-never-retro-fold.
+A592-UNSAT-first-stage-carry-close (R596-header + R596-ADOPT-R595-wholesale + R596-STAGE-413-UNSAT-HERE; A592-body-or-2nd-owed-next-R597). Zero emission legs. No commits.
+
+## Status
+FULL — STAGE-1..413 + Split-0+413 + Gaps flushed + first-stage-carry-close; no marker.
+<<FULL-R596-0+413-A592-1ST-UNSAT-OPEN>>

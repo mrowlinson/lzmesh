@@ -1,0 +1,24 @@
+T2 len 108 D1=20 D2=24
+[T2] in=108 encode algo=0xE05 in=108 out=100 loaded=/usr/lib/libcompression.dylib
+file=out_T2.bin size=100
+  block0 pos=0 COMP decoded_size=108 bitstream_off=82 footer_off=89 total_len=99
+    footer flags=0x0000 res=0 modes L=RAW T=RAW Len=RAW D=RAW
+    counts tok=6 len=3 lit=60 dist=4
+    byte_region [9:82] len=73 hex=10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 50 41 54 54 45 52 4e 2d 4f 4e 45 2d 31 32 33 34 77 78 79 7a 54 57 4f 2d 35 36 37 38 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 aa ab ac ad ae af ee 26 ca 22
+    bitstream [82:89] len=7 last=0x08 index_bits=1 head=03 02 03 0b 00 00 08
+    lit: RAW count=60 bytes=10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 50 41 54 54 45 52 4e 2d 4f 4e 45 2d 31 32 33 34 77 78 79 7a 54 57 4f 2d 35 36 37 38 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 aa ab ac ad ae af
+    tok: RAW count=6 bytes=ee 26 ca 22 2e c0
+    len: RAW count=3 bytes=20 05 0d
+    dist: RAW count=4 bytes=0b 0f 07 0f
+    byte_cursor=73/73
+    replay (recent init [1, 1, 1, 1]):
+      tok[0]=0xee lit_short=3 new=1 rep=None len_short=14 -> lit_run=35 match_len=16 new sym=0x0b sb=1 NEED-SUFFIX len_used=[32]
+      tok[1]=0x26 lit_short=0 new=1 rep=None len_short=6 -> lit_run=0 match_len=8 new sym=0x0f sb=1 NEED-SUFFIX len_used=[]
+      tok[2]=0xca lit_short=3 new=0 rep=1 len_short=2 -> lit_run=8 match_len=4 rep1 D=1 len_used=[5]
+      tok[3]=0x22 lit_short=0 new=1 rep=None len_short=2 -> lit_run=0 match_len=4 new D=8 sym=0x07 len_used=[]
+      tok[4]=0x2e lit_short=0 new=1 rep=None len_short=14 -> lit_run=0 match_len=16 new sym=0x0f sb=1 NEED-SUFFIX len_used=[]
+      tok[5]=0xc0 lit_short=3 new=0 rep=0 len_short=0 -> lit_run=16 match_len=2 rep0 D=8 len_used=[13]
+    end recent=[8, 1, 1, 1] len_cursor=3/3 dist_cursor=4
+    literals(60): 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 50 41 54 54 45 52 4e 2d 4f 4e 45 2d 31 32 33 34 77 78 79 7a 54 57 4f 2d 35 36 37 38 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 aa ab ac ad ae af
+  pos=99: END (0xFF), total_dec=108, trailing=0
+

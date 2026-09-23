@@ -1,0 +1,7 @@
+dlopen OK enc=0x1963549d8 dec=0x1963095a4 enc_scratch=1388428 dec_scratch=65536 alg=0xe05 n=100000
+n=100000 enc=75798 dec=100000 match=1
+b0 COMP pos=0 ds=16008 bo=140 fo=12147 blen=12157 flags=0x0412 tc=90 lc=131 litc=15746 dc=84 sum=16387 tot=19056 modes=2/2/0/2
+b1 COMP pos=12157 ds=31575 bo=9 fo=23937 blen=23947 flags=0x0492 tc=287 lc=362 litc=30711 dc=282 sum=32770 tot=35408 modes=2/2/2/2
+b2 COMP pos=36104 ds=52417 bo=9 fo=39683 blen=39693 flags=0x0492 tc=481 lc=597 litc=50971 dc=459 sum=54344 tot=57008 modes=2/2/2/2
+END pos=75797 OK
+dssum=100000 OK nblocks=3

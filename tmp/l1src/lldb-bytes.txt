@@ -1,0 +1,15 @@
+target create ./l1probe
+br set -n msh_encode_buffer
+run 7
+image lookup -a 0x196368C24
+memory read --size 4 --format x --count 8 0x196368C24
+memory read --size 4 --format x --count 3 0x196310504
+memory read --size 4 --format x --count 2 0x196310548
+memory read --size 4 --format x --count 4 0x196310610
+memory read --size 4 --format x --count 2 0x196310658
+memory read --size 4 --format x --count 2 0x196310680
+memory read --size 4 --format x --count 2 0x1963106f8
+memory read --size 4 --format x --count 1 0x19630eff8
+memory read --size 4 --format x --count 1 0x19630f004
+memory read --size 4 --format x --count 1 0x19630f010
+memory read --size 4 --format x --count 4 0x19630f058

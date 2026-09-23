@@ -1,0 +1,26 @@
+h6e0 level=0xe00 in=510 emit=516 tag=00
+Process:         smoke_plain [54581]
+Path:            /Users/USER/*/smoke_plain
+Load Address:    0x100d88000
+Identifier:      smoke_plain
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [54578]
+Target Type:     live task
+
+Date/Time:       2026-09-17 16:34:25.815 -0400
+Launch Time:     2026-09-17 16:34:25.809 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2272K
+Physical footprint (peak):  2272K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 54581: 189 nodes malloced for 15 KB
+Process 54581: 0 leaks for 0 total leaked bytes.
+

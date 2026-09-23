@@ -1,0 +1,13 @@
+CR-1217 gap10 ruled-out. [MEASURED+INFERRED]
+- NO observable sub-16K hb step (PX structural-void + 18-ladder nulls W1X/W1W + density-refuted).
+- NO density-gated visibility (R8MIX flat 0/6,1/6,2/6).
+- NO clamp-21 fire 131071-2097151 (W2b 6/6 + multi-block W2 6/10; flat censuses).
+- NO level-blind hb (W2Xb perfect discriminator: L9 DIV all three, L5 AGREE all three).
+- NO first-block-bytes level-only (bytes function of hb: hb19 2c3e6fb0 vs hb21 8b096309).
+- NO +16384 size event 128B-4M T/P64/R8 (delta curve + nblk equality; CR-322 not reproduced).
+- NO block-count growth mechanism (nblk equal L5/L9 every N).
+- NO pre-465 L5/L9 DIV T s3 (onset exact 465, hb=13 both).
+- NO P64 level DIV (5/5 AGREE 97B constant 1K-4M).
+- NO multi-block carrier below 16K on probed gens (M60/M80/R4-R32 all single @8191).
+- NO T single-block sensitivity for ladders (T@16383-L9 2/6 caveat recorded not buried).
+- Part A verdict: CORRECT any contrary S5.7.d/S5.7.b reading per above.

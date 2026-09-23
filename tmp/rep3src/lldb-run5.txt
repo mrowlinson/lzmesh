@@ -1,0 +1,75 @@
+(lldb) target create "./probe"
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/rep3src/probe' (arm64).
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_encode_buffer, address = 0x00000001917989d8
+(lldb) run enc 1 rot.bin rotG.lz
+Process 9898 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/rep3src/probe' (arm64)
+Process 9898 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (probe) stopped.
+(lldb) command script import ./lldb_rep3.py
+lldb_rep3 loaded
+(lldb) rep3setup r
+Breakpoint 14: 3 locations.
+REP3SETUP: mode=r
+REP3SETUP: __text base=0x1963037c0 size=414668 (0x653cc)
+REP3SETUP: rep0-check hits (off): ['0xb610', '0xc3a8']
+REP3SETUP: rep0 @0x19630edd0 +32B: e8cb40b98803084be9031c2a8a4a7cb88b4a68b86b010a4a7f3d007200030054
+REP3SETUP: rep0 @0x19630edd0 +0x130: f5db00b988130011
+REP3SETUP: rep0 @0x19630fb68 +32B: e8cb40b98803084be9031c2a8a4a7cb88b4a68b86b010a4a7f3d007200030054
+REP3SETUP: rep0 @0x19630fb68 +0x130: 88130011c85868b8
+REP3SETUP: upd-L5 hits (off): []
+REP3SETUP: upd-L1 hits (off): []
+REP3SETUP: upd-L9 hits (off): []
+REP3SETUP: csneg-gt candidates: 3
+REP3SETUP: csneg @0x19630eefc (off 0xb73c) w=0x5a95c51c next=0xb900dbf5 near_rep0=['0xb610', '0xc3a8']
+REP3SETUP: bp_upd-fuzzy id=2 @ 0x19630ef00
+REP3SETUP: bp_csneg-entry id=3 @ 0x19630eefc
+REP3SETUP: bp_cmp-entry id=4 @ 0x19630eef4
+REP3SETUP: csneg @0x19630fc90 (off 0xc4d0) w=0x5a9ac45c next=0xb900dbfa near_rep0=['0xb610', '0xc3a8']
+REP3SETUP: bp_upd-fuzzy id=5 @ 0x19630fc94
+REP3SETUP: bp_csneg-entry id=6 @ 0x19630fc90
+REP3SETUP: bp_cmp-entry id=7 @ 0x19630fc88
+REP3SETUP: csneg @0x1963105a4 (off 0xcde4) w=0x5a9ac45b next=0xb900dbfa near_rep0=['0xb610', '0xc3a8']
+REP3SETUP: bp_upd-fuzzy id=8 @ 0x1963105a8
+REP3SETUP: bp_csneg-entry id=9 @ 0x1963105a4
+REP3SETUP: bp_cmp-entry id=10 @ 0x19631059c
+REP3SETUP: bp_rep0 id=11 @ 0x19630edd0
+REP3SETUP: bp_rep0 id=12 @ 0x19630fb68
+REP3SETUP: bp_ret one-shot id=13 @ 0x100000708
+(lldb) continue
+CSN#1: pc=0x1963105a4 w21pre=119 w8pre=1
+UPD#1: pc=0x1963105a8 w19=1680 w21=119 w22=-217780832 w26=1152 w27=4 w28=1673 x6=0x16fdfe8c8 recent+temp=[]
+CSN#2: pc=0x1963105a4 w21pre=125 w8pre=1792
+UPD#2: pc=0x1963105a8 w19=3338 w21=125 w22=-217780832 w26=2816 w27=4 w28=3331 x6=0x16fdfe8c8 recent+temp=[]
+CSN#3: pc=0x1963105a4 w21pre=120 w8pre=3456
+UPD#3: pc=0x1963105a8 w19=5519 w21=120 w22=-217780832 w26=2176 w27=4 w28=5512 x6=0x16fdfe8c8 recent+temp=[]
+CSN#4: pc=0x1963105a4 w21pre=128 w8pre=5632
+UPD#4: pc=0x1963105a8 w19=8198 w21=128 w22=-217780832 w26=2688 w27=4 w28=8192 x6=0x16fdfe8c8 recent+temp=[]
+CSN#5: pc=0x1963105a4 w21pre=128 w8pre=8320
+UPD#5: pc=0x1963105a8 w19=9346 w21=128 w22=-217780832 w26=7680 w27=4 w28=9344 x6=0x16fdfe8c8 recent+temp=[]
+RET: disarmed. counts s3r=0 s3w=0 s2r=0 upd=5 csn=5 cmp=0 s2pcs=[]
+enc L=1 in=9472 out=8921 enc_scratch=1372044 dec_scratch=65536
+Process 9898 resuming
+Process 9898 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 14.2
+       frame #0: 0x0000000185022d20 libdyld.dylib`dyld4::LibSystemHelpers::exit(int) const
+libdyld.dylib`dyld4::LibSystemHelpers::exit:
+->  0x185022d20 <+0>:  pacibsp 
+    0x185022d24 <+4>:  stp    x29, x30, [sp, #-0x10]!
+    0x185022d28 <+8>:  mov    x29, sp
+    0x185022d2c <+12>: mov    x0, x1
+Target 0: (probe) stopped.
+(lldb) rep3report
+Number of supported hardware watchpoints: 4
+No watchpoints currently set.
+REPORT: s3r=0 s3w=0 s2r=0 upd=5 armed=False
+(lldb) kill
+Process 9898 exited with status = 9 (0x00000009) killed
+(lldb) quit

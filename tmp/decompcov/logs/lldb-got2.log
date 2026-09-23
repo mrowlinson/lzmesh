@@ -1,0 +1,34 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/lldb-got2.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/lldb-got2.txt'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe' (arm64).
+(lldb) br set -n main
+Breakpoint 1: where = dcprobe`main + 24 at dcprobe.c:12:16, address = 0x0000000100000550
+(lldb) run 1
+Process 2456 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe' (arm64)
+Process 2456 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000550 dcprobe`main(argc=2, argv=0x000000016fdff218) at dcprobe.c:12:16
+   9   	#endif
+   10  	static uint8_t in[1 << 20], enc[1 << 21], dec[1 << 20];
+   11  	int main(int argc, char **argv) {
+-> 12  	    int spin = argc > 1 ? atoi(argv[1]) : 1;
+    	               ^
+   13  	    size_t n = sizeof in;
+   14  	    memset(in, 'A', n);
+   15  	    for (int i = 0; i < n; i += 97) in[i] = (uint8_t)(i * 31 + 7);
+Target 0: (dcprobe) stopped.
+(lldb) memory region 0x19cca8180
+[0x000000019cca4000-0x000000019cce0000) r-x
+Modified memory (dirty) page list provided, 0 entries.
+(lldb) memory read -s 8 -f x -c 1 0x1ecbae230
+0x1ecbae230: 0x0000000185453d60
+(lldb) memory read -s 8 -f x -c 1 0x1ecbad9f8
+0x1ecbad9f8: 0x000000018534c574
+(lldb) memory read -s 8 -f x -c 1 0x1ecbadd08
+0x1ecbadd08: 0x0000000185453a30
+(lldb) memory read -s 8 -f x -c 1 0x1ecbae248
+0x1ecbae248: 0x0000000185453a90
+(lldb) memory read -s 8 -f x -c 1 0x1ecbae240
+0x1ecbae240: 0x0000000185453d60
+(lldb) quit

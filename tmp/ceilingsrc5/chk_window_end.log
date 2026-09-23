@@ -1,0 +1,12 @@
+in=111660 enc=111666
+dssum=111660 in=111660 SUMOK nblocks=1
+in=111670 enc=111676
+dssum=111670 in=111670 SUMOK nblocks=1
+in=111680 enc=111686
+dssum=111680 in=111680 SUMOK nblocks=1
+in=111690 enc=111696
+dssum=111690 in=111690 SUMOK nblocks=1
+in=111700 enc=93062
+dssum=111700 in=111700 SUMOK nblocks=4
+in=111710 enc=93072
+dssum=111710 in=111710 SUMOK nblocks=4

@@ -1,0 +1,441 @@
+
+=== RUN ===
+H3-CMP-09t17 pred=ACCEPT ret=35 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 35 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-09t17.out aligned
+  dec alg=0xe05 src=22 cap=35 scratch=aligned srcoff=0 dstoff=0 ret=35 fnv=a4c619cbb61a4dec
+  srchex: 01 23 00 00 00 0b 00 0b 00 41 00 09 00 11 00 00 00 01 00 00 00 ff
+H3-CMP-09t18 pred=ACCEPT ret=37 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 37 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-09t18.out aligned
+  dec alg=0xe05 src=22 cap=37 scratch=aligned srcoff=0 dstoff=0 ret=37 fnv=a42add4e18706942
+  srchex: 01 25 00 00 00 0b 00 0b 00 41 00 09 00 12 00 00 00 01 00 00 00 ff
+H3-CMP-10t183 pred=ACCEPT ret=367 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 367 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_183.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-10t183.out aligned
+  dec alg=0xe05 src=22 cap=367 scratch=aligned srcoff=0 dstoff=0 ret=367 fnv=e1759708765ed340
+  srchex: 01 6f 01 00 00 0b 00 0b 00 41 00 09 00 b7 00 00 00 01 00 00 00 ff
+H3-CMP-10t184 pred=ACCEPT ret=369 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 369 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_184.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-10t184.out aligned
+  dec alg=0xe05 src=22 cap=369 scratch=aligned srcoff=0 dstoff=0 ret=369 fnv=cfe8430eb04c1936
+  srchex: 01 71 01 00 00 0b 00 0b 00 41 00 09 00 b8 00 00 00 01 00 00 00 ff
+H3-CMP-11a pred=ACCEPT ret=49 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 49 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/ulit_16.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-11a.out aligned
+  dec alg=0xe05 src=22 cap=49 scratch=aligned srcoff=0 dstoff=0 ret=49 fnv=ca6edb5f48e67276
+  srchex: 01 31 00 00 00 0b 00 0b 00 41 40 09 00 10 00 00 00 11 00 00 00 ff
+H3-CMP-11b pred=ACCEPT ret=52 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 52 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/ulit_17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-11b.out aligned
+  dec alg=0xe05 src=22 cap=52 scratch=aligned srcoff=0 dstoff=0 ret=52 fnv=7c25bcb44225c447
+  srchex: 01 34 00 00 00 0b 00 0b 00 41 40 09 00 11 00 00 00 12 00 00 00 ff
+H3-CMP-12a pred=ACCEPT ret=86 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 86 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/lesc_17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-12a.out aligned
+  dec alg=0xe05 src=23 cap=86 scratch=aligned srcoff=0 dstoff=0 ret=86 fnv=34b5942b538d8589
+  srchex: 01 56 00 00 00 0c 00 0c 00 41 c0 00 49 00 11 00 11 00 34 00 00 00 ff
+H3-CMP-12b pred=ACCEPT ret=91 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 91 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/lesc_18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-12b.out aligned
+  dec alg=0xe05 src=23 cap=91 scratch=aligned srcoff=0 dstoff=0 ret=91 fnv=62a9ff1a647293b4
+  srchex: 01 5b 00 00 00 0c 00 0c 00 41 c0 00 49 00 12 00 12 00 37 00 00 00 ff
+H3-CMP-13a pred=ACCEPT ret=35 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 35 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dnew_17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-13a.out aligned
+  dec alg=0xe05 src=23 cap=35 scratch=aligned srcoff=0 dstoff=0 ret=35 fnv=a4c619cbb61a4dec
+  srchex: 01 23 00 00 00 0c 00 0c 00 41 20 00 09 02 11 00 00 00 01 00 11 00 ff
+H3-CMP-13b pred=ACCEPT ret=37 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 37 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dnew_18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-13b.out aligned
+  dec alg=0xe05 src=23 cap=37 scratch=aligned srcoff=0 dstoff=0 ret=37 fnv=a42add4e18706942
+  srchex: 01 25 00 00 00 0c 00 0c 00 41 20 00 09 02 12 00 00 00 01 00 12 00 ff
+H3-CMP-14a pred=ACCEPT ret=183 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 183 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_91.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-14a.out aligned
+  dec alg=0xe05 src=22 cap=183 scratch=aligned srcoff=0 dstoff=0 ret=183 fnv=ccc132a3759ac278
+  srchex: 01 b7 00 00 00 0b 00 0b 00 41 00 09 00 5b 00 00 00 01 00 00 00 ff
+H3-CMP-14b pred=ACCEPT ret=184 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 184 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/ulit_61.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-14b.out aligned
+  dec alg=0xe05 src=22 cap=184 scratch=aligned srcoff=0 dstoff=0 ret=184 fnv=870b44c0d5f806db
+  srchex: 01 b8 00 00 00 0b 00 0b 00 41 40 09 00 3d 00 00 00 3e 00 00 00 ff
+H3-CMP-15a pred=ACCEPT ret=21 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_pad17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-15a.out aligned
+  dec alg=0xe05 src=28 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 11 00 11 00 41 00 00 00 00 00 00 00 09 00 0a 00 00 00 01 00 00 00 ff
+H3-CMP-15b pred=ACCEPT ret=21 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_pad18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-15b.out aligned
+  dec alg=0xe05 src=29 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 12 00 12 00 41 00 00 00 00 00 00 00 00 09 00 0a 00 00 00 01 00 00 00 ff
+H3-PAL-01 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 130815 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_65407.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-01.out aligned
+  dec alg=0xe05 src=22 cap=130815 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 ff fe 01 00 0b 00 0b 00 41 00 09 00 7f ff 00 00 01 00 00 00 ff
+H3-PAL-02 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 130813 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_65406.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-02.out aligned
+  dec alg=0xe05 src=22 cap=130813 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 fd fe 01 00 0b 00 0b 00 41 00 09 00 7e ff 00 00 01 00 00 00 ff
+H3-PAL-03 pred=ACCEPT ret=125633 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 125633 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_62816.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-03.out aligned
+  dec alg=0xe05 src=22 cap=125633 scratch=aligned srcoff=0 dstoff=0 ret=125633 fnv=233c4b78e6654ae6
+  srchex: 01 c1 ea 01 00 0b 00 0b 00 41 00 09 00 60 f5 00 00 01 00 00 00 ff
+H3-PAL-04 pred=0 ret=125635 body_ok=None FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 125635 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_62817.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-04.out aligned
+  dec alg=0xe05 src=22 cap=125635 scratch=aligned srcoff=0 dstoff=0 ret=125635 fnv=ee3960734cb89b4c
+  srchex: 01 c3 ea 01 00 0b 00 0b 00 41 00 09 00 61 f5 00 00 01 00 00 00 ff
+H3-PAL-07 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 196219 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/ulit_65406.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-07.out aligned
+  dec alg=0xe05 src=22 cap=196219 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 7b fe 02 00 0b 00 0b 00 41 40 09 00 7e ff 00 00 7f ff 00 00 ff
+H3-SGH-t32768 pred=ACCEPT ret=65537 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 65537 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_32768.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-t32768.out aligned
+  dec alg=0xe05 src=22 cap=65537 scratch=aligned srcoff=0 dstoff=0 ret=65537 fnv=f22fdd5908c462a6
+  srchex: 01 01 00 01 00 0b 00 0b 00 41 00 09 00 00 80 00 00 01 00 00 00 ff
+H3-SGH-t40000 pred=ACCEPT ret=80001 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 80001 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_40000.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-t40000.out aligned
+  dec alg=0xe05 src=22 cap=80001 scratch=aligned srcoff=0 dstoff=0 ret=80001 fnv=fa271bc396906626
+  srchex: 01 81 38 01 00 0b 00 0b 00 41 00 09 00 40 9c 00 00 01 00 00 00 ff
+H3-SGH-t50000 pred=ACCEPT ret=100001 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 100001 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_50000.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-t50000.out aligned
+  dec alg=0xe05 src=22 cap=100001 scratch=aligned srcoff=0 dstoff=0 ret=100001 fnv=ef2c8e88e28da406
+  srchex: 01 a1 86 01 00 0b 00 0b 00 41 00 09 00 50 c3 00 00 01 00 00 00 ff
+H3-SGH-t60000 pred=ACCEPT ret=120001 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 120001 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_60000.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-t60000.out aligned
+  dec alg=0xe05 src=22 cap=120001 scratch=aligned srcoff=0 dstoff=0 ret=120001 fnv=9cc51c58095210e6
+  srchex: 01 c1 d4 01 00 0b 00 0b 00 41 00 09 00 60 ea 00 00 01 00 00 00 ff
+H3-SGH-05 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131071 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_65535.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-05.out aligned
+  dec alg=0xe05 src=22 cap=131071 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 ff ff 01 00 0b 00 0b 00 41 00 09 00 ff ff 00 00 01 00 00 00 ff
+H3-SGH-10 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 1048576 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_ds80000001.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-10.out aligned
+  dec alg=0xe05 src=22 cap=1048576 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 01 00 00 80 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H3-MIS-01 pred=ACCEPT ret=201 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-01.out null
+  dec alg=0xe05 src=22 cap=201 scratch=null srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-02 pred=ACCEPT ret=201 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-02.out aligned
+  dec alg=0xe05 src=22 cap=201 scratch=aligned srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-off1 pred=ACCEPT ret=201 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-off1.out off1
+  dec alg=0xe05 src=22 cap=201 scratch=off1 srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-off2 pred=ACCEPT ret=201 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-off2.out off2
+  dec alg=0xe05 src=22 cap=201 scratch=off2 srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-off8 pred=ACCEPT ret=201 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-off8.out off8
+  dec alg=0xe05 src=22 cap=201 scratch=off8 srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-off3 pred=ACCEPT ret=201 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-off3.out off3
+  dec alg=0xe05 src=22 cap=201 scratch=off3 srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-06 pred=ACCEPT ret=201 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-06.out aligned 0 1
+  dec alg=0xe05 src=22 cap=201 scratch=aligned srcoff=0 dstoff=1 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-07 pred=ACCEPT ret=0 body_ok=None FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-07.out aligned 1 0
+  dec alg=0xe05 src=22 cap=201 scratch=aligned srcoff=1 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-DR0-01 pred=ACCEPT ret=16777216 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-01.out aligned
+  dec alg=0xe05 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H3-DR0-02 pred=ACCEPT ret=21 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-02.out aligned
+  dec alg=0xe05 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-03 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-03.out aligned
+  dec alg=0xe05 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 20 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-04 pred=ACCEPT ret=21 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok08.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-04.out aligned
+  dec alg=0xe05 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 08 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-05 pred=ACCEPT ret=21 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-05.out aligned
+  dec alg=0xe05 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 10 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-06 pred=ACCEPT ret=21 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-06.out aligned
+  dec alg=0xe05 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 18 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-07 pred=ACCEPT ret=0 body_ok=None FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 10 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dr0_07.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-07.out aligned
+  dec alg=0xe05 src=23 cap=10 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 0a 00 00 00 0c 00 0c 00 41 07 00 09 00 01 00 01 00 01 00 00 00 ff
+H3-DR0-08 pred=ACCEPT ret=0 body_ok=None FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 10 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dr0_08.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-08.out aligned
+  dec alg=0xe05 src=27 cap=10 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 0a 00 00 00 10 00 10 00 41 07 ff 00 00 00 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-01 pred=ACCEPT ret=16777216 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe00 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-01.out aligned
+  dec alg=0xe00 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-02 pred=ACCEPT ret=16777216 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe01 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-02.out aligned
+  dec alg=0xe01 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-03 pred=ACCEPT ret=16777216 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe09 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-03.out aligned
+  dec alg=0xe09 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-04 pred=ACCEPT ret=16777216 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-04.out aligned
+  dec alg=0xe05 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-05 pred=ACCEPT ret=21 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe00 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-05.out aligned
+  dec alg=0xe00 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-06 pred=ACCEPT ret=21 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe01 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-06.out aligned
+  dec alg=0xe01 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-07 pred=ACCEPT ret=21 body_ok=False FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe09 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-07.out aligned
+  dec alg=0xe09 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-08 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe00 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-08.out aligned
+  dec alg=0xe00 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 20 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-09 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe01 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-09.out aligned
+  dec alg=0xe01 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 20 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-10 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe09 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-10.out aligned
+  dec alg=0xe09 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 20 09 00 0a 00 00 00 01 00 00 00 ff
+H4-RC-01 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/trunc20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-01.out aligned
+  dec alg=0xe05 src=20 cap=4096 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00
+H4-RC-02 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/badtag02.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-02.out aligned
+  dec alg=0xe05 src=27 cap=4096 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 02 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-RC-03 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/c13_d8.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-03.out aligned
+  dec alg=0xe05 src=23 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 03 00 00 00 0c 00 0c 00 41 20 07 09 02 01 00 00 00 01 00 01 00 ff
+H4-RC-04 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/c15.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-04.out aligned
+  dec alg=0xe05 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 04 00 00 00 0b 00 0b 00 41 40 09 00 01 00 00 00 01 00 00 00 ff
+H4-RC-05 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok07.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-05.out aligned
+  dec alg=0xe05 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 07 09 00 0a 00 00 00 01 00 00 00 ff
+H4-RC-06 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/c18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-06.out aligned
+  dec alg=0xe05 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 02 00 00 00 ff
+H4-RC-07 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/c19.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-07.out aligned
+  dec alg=0xe05 src=23 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0c 00 0c 00 41 00 00 09 02 0a 00 00 00 01 00 01 00 ff
+HUFF-enc-e05 enc alg=0xe05 ret=998 :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 enc /usr/lib/libcompression.dylib 0xe05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_text.txt /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e05.bin
+  enc alg=0xe05 src=131072 cap=133406 ret=998
+  outhex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87
+HUFF-enc-e00 enc alg=0xe00 ret=76972 :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 enc /usr/lib/libcompression.dylib 0xe00 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_text.txt /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e00.bin
+  enc alg=0xe00 src=131072 cap=133406 ret=76972
+  outhex: 01 01 40 00 00 0f 00 1c 24 c0 ff fd 3f 00 00 01 41 0d 00 64 e0 01 00 1c 55 fe ae 64 4e 22 f5 5f
+HUFF-enc-e01 enc alg=0xe01 ret=998 :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 enc /usr/lib/libcompression.dylib 0xe01 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_text.txt /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e01.bin
+  enc alg=0xe01 src=131072 cap=133406 ret=998
+  outhex: 01 00 00 02 00 11 00 db 03 14 15 14 40 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd d8 2e
+HUFF-enc-e09 enc alg=0xe09 ret=998 :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 enc /usr/lib/libcompression.dylib 0xe09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_text.txt /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e09.bin
+  enc alg=0xe09 src=131072 cap=133406 ret=998
+  outhex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87
+H4-SEL-11 pred=ACCEPT ret=131072 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e00.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-11.out aligned
+  dec alg=0xe05 src=76972 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=131072 fnv=c26690cc2508b7ee
+  srchex: 01 01 40 00 00 0f 00 1c 24 c0 ff fd 3f 00 00 01 41 0d 00 64 e0 01 00 1c 55 fe ae 64 4e 22 f5 5f 1f 67 19 06 45 34 e8 2b 1b 07 3e 23 7b 57 ee d2 ...(+76924)
+H4-SEL-12a pred=ACCEPT ret=131072 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e01.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-12a.out aligned
+  dec alg=0xe05 src=998 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=131072 fnv=c26690cc2508b7ee
+  srchex: 01 00 00 02 00 11 00 db 03 14 15 14 40 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd d8 2e cf 93 d3 ee f2 1a 15 a2 66 1e 59 d5 00 00 00 22 ...(+950)
+H4-SEL-12b pred=ACCEPT ret=131072 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e09.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-12b.out aligned
+  dec alg=0xe05 src=998 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=131072 fnv=c26690cc2508b7ee
+  srchex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd 98 0d a7 9f d5 23 11 55 f3 c8 ac 06 00 ...(+950)
+HUFF-WALK nblocks=2 trail=0
+  blk pos=0 tag=1 ds=131072 bo=22 fo=987
+  blk pos=997 tag=255 ds=None bo=None fo=None
+HUFF-IDXFLIP blkpos=0 fo=987 byteoff=986 40->c0
+H3-CMP-16 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e05_idxflip.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-16.out aligned
+  dec alg=0xe05 src=998 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd 98 0d a7 9f d5 23 11 55 f3 c8 ac 06 00 ...(+950)
+H4-RC-08 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e05_idxflip.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-08.out aligned
+  dec alg=0xe05 src=998 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd 98 0d a7 9f d5 23 11 55 f3 c8 ac 06 00 ...(+950)
+SUMMARY pass=21/63
+
+=== RUN ===
+H3-CMP-09t17 pred=ACCEPT ret=35 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 35 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-09t17.out aligned
+  dec alg=0xe05 src=22 cap=35 scratch=aligned srcoff=0 dstoff=0 ret=35 fnv=a4c619cbb61a4dec
+  srchex: 01 23 00 00 00 0b 00 0b 00 41 00 09 00 11 00 00 00 01 00 00 00 ff
+H3-CMP-09t18 pred=ACCEPT ret=37 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 37 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-09t18.out aligned
+  dec alg=0xe05 src=22 cap=37 scratch=aligned srcoff=0 dstoff=0 ret=37 fnv=a42add4e18706942
+  srchex: 01 25 00 00 00 0b 00 0b 00 41 00 09 00 12 00 00 00 01 00 00 00 ff
+H3-CMP-10t183 pred=ACCEPT ret=367 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 367 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_183.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-10t183.out aligned
+  dec alg=0xe05 src=22 cap=367 scratch=aligned srcoff=0 dstoff=0 ret=367 fnv=e1759708765ed340
+  srchex: 01 6f 01 00 00 0b 00 0b 00 41 00 09 00 b7 00 00 00 01 00 00 00 ff
+H3-CMP-10t184 pred=ACCEPT ret=369 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 369 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_184.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-10t184.out aligned
+  dec alg=0xe05 src=22 cap=369 scratch=aligned srcoff=0 dstoff=0 ret=369 fnv=cfe8430eb04c1936
+  srchex: 01 71 01 00 00 0b 00 0b 00 41 00 09 00 b8 00 00 00 01 00 00 00 ff
+H3-CMP-11a pred=ACCEPT ret=49 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 49 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/ulit_16.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-11a.out aligned
+  dec alg=0xe05 src=22 cap=49 scratch=aligned srcoff=0 dstoff=0 ret=49 fnv=ca6edb5f48e67276
+  srchex: 01 31 00 00 00 0b 00 0b 00 41 40 09 00 10 00 00 00 11 00 00 00 ff
+H3-CMP-11b pred=ACCEPT ret=52 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 52 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/ulit_17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-11b.out aligned
+  dec alg=0xe05 src=22 cap=52 scratch=aligned srcoff=0 dstoff=0 ret=52 fnv=7c25bcb44225c447
+  srchex: 01 34 00 00 00 0b 00 0b 00 41 40 09 00 11 00 00 00 12 00 00 00 ff
+H3-CMP-12a pred=ACCEPT ret=86 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 86 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/lesc_17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-12a.out aligned
+  dec alg=0xe05 src=23 cap=86 scratch=aligned srcoff=0 dstoff=0 ret=86 fnv=34b5942b538d8589
+  srchex: 01 56 00 00 00 0c 00 0c 00 41 c0 00 49 00 11 00 11 00 34 00 00 00 ff
+H3-CMP-12b pred=ACCEPT ret=91 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 91 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/lesc_18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-12b.out aligned
+  dec alg=0xe05 src=23 cap=91 scratch=aligned srcoff=0 dstoff=0 ret=91 fnv=62a9ff1a647293b4
+  srchex: 01 5b 00 00 00 0c 00 0c 00 41 c0 00 49 00 12 00 12 00 37 00 00 00 ff
+H3-CMP-13a pred=ACCEPT ret=35 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 35 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dnew_17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-13a.out aligned
+  dec alg=0xe05 src=23 cap=35 scratch=aligned srcoff=0 dstoff=0 ret=35 fnv=a4c619cbb61a4dec
+  srchex: 01 23 00 00 00 0c 00 0c 00 41 20 00 09 02 11 00 00 00 01 00 11 00 ff
+H3-CMP-13b pred=ACCEPT ret=37 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 37 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dnew_18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-13b.out aligned
+  dec alg=0xe05 src=23 cap=37 scratch=aligned srcoff=0 dstoff=0 ret=37 fnv=a42add4e18706942
+  srchex: 01 25 00 00 00 0c 00 0c 00 41 20 00 09 02 12 00 00 00 01 00 12 00 ff
+H3-CMP-14a pred=ACCEPT ret=183 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 183 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_91.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-14a.out aligned
+  dec alg=0xe05 src=22 cap=183 scratch=aligned srcoff=0 dstoff=0 ret=183 fnv=ccc132a3759ac278
+  srchex: 01 b7 00 00 00 0b 00 0b 00 41 00 09 00 5b 00 00 00 01 00 00 00 ff
+H3-CMP-14b pred=ACCEPT ret=184 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 184 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/ulit_61.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-14b.out aligned
+  dec alg=0xe05 src=22 cap=184 scratch=aligned srcoff=0 dstoff=0 ret=184 fnv=870b44c0d5f806db
+  srchex: 01 b8 00 00 00 0b 00 0b 00 41 40 09 00 3d 00 00 00 3e 00 00 00 ff
+H3-CMP-15a pred=ACCEPT ret=21 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_pad17.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-15a.out aligned
+  dec alg=0xe05 src=28 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 11 00 11 00 41 00 00 00 00 00 00 00 09 00 0a 00 00 00 01 00 00 00 ff
+H3-CMP-15b pred=ACCEPT ret=21 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_pad18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-15b.out aligned
+  dec alg=0xe05 src=29 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 12 00 12 00 41 00 00 00 00 00 00 00 00 09 00 0a 00 00 00 01 00 00 00 ff
+H3-PAL-01 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 130815 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_65407.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-01.out aligned
+  dec alg=0xe05 src=22 cap=130815 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 ff fe 01 00 0b 00 0b 00 41 00 09 00 7f ff 00 00 01 00 00 00 ff
+H3-PAL-02 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 130813 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_65406.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-02.out aligned
+  dec alg=0xe05 src=22 cap=130813 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 fd fe 01 00 0b 00 0b 00 41 00 09 00 7e ff 00 00 01 00 00 00 ff
+H3-PAL-03 pred=ACCEPT ret=125633 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 125633 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_62816.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-03.out aligned
+  dec alg=0xe05 src=22 cap=125633 scratch=aligned srcoff=0 dstoff=0 ret=125633 fnv=233c4b78e6654ae6
+  srchex: 01 c1 ea 01 00 0b 00 0b 00 41 00 09 00 60 f5 00 00 01 00 00 00 ff
+H3-PAL-04 pred=0 ret=125635 body_ok=None FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 125635 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_62817.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-04.out aligned
+  dec alg=0xe05 src=22 cap=125635 scratch=aligned srcoff=0 dstoff=0 ret=125635 fnv=ee3960734cb89b4c
+  srchex: 01 c3 ea 01 00 0b 00 0b 00 41 00 09 00 61 f5 00 00 01 00 00 00 ff
+H3-PAL-07 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 196219 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/ulit_65406.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-PAL-07.out aligned
+  dec alg=0xe05 src=22 cap=196219 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 7b fe 02 00 0b 00 0b 00 41 40 09 00 7e ff 00 00 7f ff 00 00 ff
+H3-SGH-t32768 pred=ACCEPT ret=65537 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 65537 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_32768.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-t32768.out aligned
+  dec alg=0xe05 src=22 cap=65537 scratch=aligned srcoff=0 dstoff=0 ret=65537 fnv=f22fdd5908c462a6
+  srchex: 01 01 00 01 00 0b 00 0b 00 41 00 09 00 00 80 00 00 01 00 00 00 ff
+H3-SGH-t40000 pred=ACCEPT ret=80001 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 80001 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_40000.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-t40000.out aligned
+  dec alg=0xe05 src=22 cap=80001 scratch=aligned srcoff=0 dstoff=0 ret=80001 fnv=fa271bc396906626
+  srchex: 01 81 38 01 00 0b 00 0b 00 41 00 09 00 40 9c 00 00 01 00 00 00 ff
+H3-SGH-t50000 pred=ACCEPT ret=100001 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 100001 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_50000.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-t50000.out aligned
+  dec alg=0xe05 src=22 cap=100001 scratch=aligned srcoff=0 dstoff=0 ret=100001 fnv=ef2c8e88e28da406
+  srchex: 01 a1 86 01 00 0b 00 0b 00 41 00 09 00 50 c3 00 00 01 00 00 00 ff
+H3-SGH-t60000 pred=ACCEPT ret=120001 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 120001 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_60000.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-t60000.out aligned
+  dec alg=0xe05 src=22 cap=120001 scratch=aligned srcoff=0 dstoff=0 ret=120001 fnv=9cc51c58095210e6
+  srchex: 01 c1 d4 01 00 0b 00 0b 00 41 00 09 00 60 ea 00 00 01 00 00 00 ff
+H3-SGH-05 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131071 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_65535.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-05.out aligned
+  dec alg=0xe05 src=22 cap=131071 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 ff ff 01 00 0b 00 0b 00 41 00 09 00 ff ff 00 00 01 00 00 00 ff
+H3-SGH-10 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 1048576 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_ds80000001.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-SGH-10.out aligned
+  dec alg=0xe05 src=22 cap=1048576 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 01 00 00 80 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H3-MIS-01 pred=ACCEPT ret=201 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-01.out null
+  dec alg=0xe05 src=22 cap=201 scratch=null srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-02 pred=ACCEPT ret=201 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-02.out aligned
+  dec alg=0xe05 src=22 cap=201 scratch=aligned srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-off1 pred=ACCEPT ret=201 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-off1.out off1
+  dec alg=0xe05 src=22 cap=201 scratch=off1 srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-off2 pred=ACCEPT ret=201 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-off2.out off2
+  dec alg=0xe05 src=22 cap=201 scratch=off2 srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-off8 pred=ACCEPT ret=201 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-off8.out off8
+  dec alg=0xe05 src=22 cap=201 scratch=off8 srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-off3 pred=ACCEPT ret=201 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-off3.out off3
+  dec alg=0xe05 src=22 cap=201 scratch=off3 srcoff=0 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-06 pred=ACCEPT ret=201 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-06.out aligned 0 1
+  dec alg=0xe05 src=22 cap=201 scratch=aligned srcoff=0 dstoff=1 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-MIS-07 pred=ACCEPT ret=0 body_ok=None FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-MIS-07.out aligned 1 0
+  dec alg=0xe05 src=22 cap=201 scratch=aligned srcoff=1 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+H3-DR0-01 pred=ACCEPT ret=16777216 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-01.out aligned
+  dec alg=0xe05 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H3-DR0-02 pred=ACCEPT ret=21 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-02.out aligned
+  dec alg=0xe05 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-03 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-03.out aligned
+  dec alg=0xe05 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 20 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-04 pred=ACCEPT ret=21 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok08.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-04.out aligned
+  dec alg=0xe05 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 08 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-05 pred=ACCEPT ret=21 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-05.out aligned
+  dec alg=0xe05 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 10 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-06 pred=ACCEPT ret=21 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-06.out aligned
+  dec alg=0xe05 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 18 09 00 0a 00 00 00 01 00 00 00 ff
+H3-DR0-07 pred=ACCEPT ret=0 body_ok=None FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 10 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dr0_07.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-07.out aligned
+  dec alg=0xe05 src=23 cap=10 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 0a 00 00 00 0c 00 0c 00 41 07 00 09 00 01 00 01 00 01 00 00 00 ff
+H3-DR0-08 pred=ACCEPT ret=0 body_ok=None FAIL :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 10 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dr0_08.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-DR0-08.out aligned
+  dec alg=0xe05 src=27 cap=10 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 0a 00 00 00 10 00 10 00 41 07 ff 00 00 00 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-01 pred=ACCEPT ret=16777216 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe00 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-01.out aligned
+  dec alg=0xe00 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-02 pred=ACCEPT ret=16777216 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe01 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-02.out aligned
+  dec alg=0xe01 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-03 pred=ACCEPT ret=16777216 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe09 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-03.out aligned
+  dec alg=0xe09 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-04 pred=ACCEPT ret=16777216 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 16777216 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/carrier_a.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-04.out aligned
+  dec alg=0xe05 src=27 cap=16777216 scratch=aligned srcoff=0 dstoff=0 ret=16777216 fnv=6ff3f706209d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-SEL-05 pred=ACCEPT ret=21 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe00 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-05.out aligned
+  dec alg=0xe00 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-06 pred=ACCEPT ret=21 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe01 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-06.out aligned
+  dec alg=0xe01 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-07 pred=ACCEPT ret=21 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe09 21 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_10.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-07.out aligned
+  dec alg=0xe09 src=22 cap=21 scratch=aligned srcoff=0 dstoff=0 ret=21 fnv=7837f50e6117e4d2
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-08 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe00 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-08.out aligned
+  dec alg=0xe00 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 20 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-09 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe01 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-09.out aligned
+  dec alg=0xe01 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 20 09 00 0a 00 00 00 01 00 00 00 ff
+H4-SEL-10 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe09 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-10.out aligned
+  dec alg=0xe09 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 20 09 00 0a 00 00 00 01 00 00 00 ff
+H4-RC-01 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/trunc20.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-01.out aligned
+  dec alg=0xe05 src=20 cap=4096 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00
+H4-RC-02 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/badtag02.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-02.out aligned
+  dec alg=0xe05 src=27 cap=4096 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 02 00 00 00 01 10 00 10 00 41 07 ff f6 ff ff 00 09 00 01 00 05 00 01 00 00 00 ff
+H4-RC-03 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/c13_d8.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-03.out aligned
+  dec alg=0xe05 src=23 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 03 00 00 00 0c 00 0c 00 41 20 07 09 02 01 00 00 00 01 00 01 00 ff
+H4-RC-04 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/c15.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-04.out aligned
+  dec alg=0xe05 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 04 00 00 00 0b 00 0b 00 41 40 09 00 01 00 00 00 01 00 00 00 ff
+H4-RC-05 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t10_tok07.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-05.out aligned
+  dec alg=0xe05 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 07 09 00 0a 00 00 00 01 00 00 00 ff
+H4-RC-06 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/c18.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-06.out aligned
+  dec alg=0xe05 src=22 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0b 00 0b 00 41 00 09 00 0a 00 00 00 02 00 00 00 ff
+H4-RC-07 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 64 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/c19.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-07.out aligned
+  dec alg=0xe05 src=23 cap=64 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 15 00 00 00 0c 00 0c 00 41 00 00 09 02 0a 00 00 00 01 00 01 00 ff
+HUFF-enc-e05 enc alg=0xe05 ret=998 :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 enc /usr/lib/libcompression.dylib 0xe05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_text.txt /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e05.bin
+  enc alg=0xe05 src=131072 cap=133406 ret=998
+  outhex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87
+HUFF-enc-e00 enc alg=0xe00 ret=76972 :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 enc /usr/lib/libcompression.dylib 0xe00 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_text.txt /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e00.bin
+  enc alg=0xe00 src=131072 cap=133406 ret=76972
+  outhex: 01 01 40 00 00 0f 00 1c 24 c0 ff fd 3f 00 00 01 41 0d 00 64 e0 01 00 1c 55 fe ae 64 4e 22 f5 5f
+HUFF-enc-e01 enc alg=0xe01 ret=998 :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 enc /usr/lib/libcompression.dylib 0xe01 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_text.txt /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e01.bin
+  enc alg=0xe01 src=131072 cap=133406 ret=998
+  outhex: 01 00 00 02 00 11 00 db 03 14 15 14 40 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd d8 2e
+HUFF-enc-e09 enc alg=0xe09 ret=998 :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 enc /usr/lib/libcompression.dylib 0xe09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_text.txt /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e09.bin
+  enc alg=0xe09 src=131072 cap=133406 ret=998
+  outhex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87
+H4-SEL-11 pred=ACCEPT ret=131072 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e00.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-11.out aligned
+  dec alg=0xe05 src=76972 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=131072 fnv=c26690cc2508b7ee
+  srchex: 01 01 40 00 00 0f 00 1c 24 c0 ff fd 3f 00 00 01 41 0d 00 64 e0 01 00 1c 55 fe ae 64 4e 22 f5 5f 1f 67 19 06 45 34 e8 2b 1b 07 3e 23 7b 57 ee d2 ...(+76924)
+H4-SEL-12a pred=ACCEPT ret=131072 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e01.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-12a.out aligned
+  dec alg=0xe05 src=998 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=131072 fnv=c26690cc2508b7ee
+  srchex: 01 00 00 02 00 11 00 db 03 14 15 14 40 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd d8 2e cf 93 d3 ee f2 1a 15 a2 66 1e 59 d5 00 00 00 22 ...(+950)
+H4-SEL-12b pred=ACCEPT ret=131072 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e09.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-SEL-12b.out aligned
+  dec alg=0xe05 src=998 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=131072 fnv=c26690cc2508b7ee
+  srchex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd 98 0d a7 9f d5 23 11 55 f3 c8 ac 06 00 ...(+950)
+HUFF-WALK nblocks=2 trail=0
+  blk pos=0 tag=1 ds=131072 bo=22 fo=987
+  blk pos=997 tag=255 ds=None bo=None fo=None
+HUFF-IDXFLIP blkpos=0 fo=987 byteoff=986 40->c0
+H3-CMP-16 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e05_idxflip.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H3-CMP-16.out aligned
+  dec alg=0xe05 src=998 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd 98 0d a7 9f d5 23 11 55 f3 c8 ac 06 00 ...(+950)
+H4-RC-08 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 131072 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/huff_e05_idxflip.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/H4-RC-08.out aligned
+  dec alg=0xe05 src=998 cap=131072 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 00 00 02 00 16 00 db 03 16 14 15 40 00 15 12 10 19 15 33 4f 67 c2 30 20 00 e4 e1 01 00 92 87 e7 61 fd 98 0d a7 9f d5 23 11 55 f3 c8 ac 06 00 ...(+950)
+SUMMARY pass=59/63
+F1-t62912 pred=ACCEPT ret=125825 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 125825 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_62912.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/F1-t62912.out aligned
+  dec alg=0xe05 src=22 cap=125825 scratch=aligned srcoff=0 dstoff=0 ret=125825 fnv=69dc1f6bc9a11b26
+  srchex: 01 81 eb 01 00 0b 00 0b 00 41 00 09 00 c0 f5 00 00 01 00 00 00 ff
+F1-t62913 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 125827 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_62913.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/F1-t62913.out aligned
+  dec alg=0xe05 src=22 cap=125827 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 83 eb 01 00 0b 00 0b 00 41 00 09 00 c1 f5 00 00 01 00 00 00 ff
+F1-t62944 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 125889 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_62944.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/F1-t62944.out aligned
+  dec alg=0xe05 src=22 cap=125889 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 c1 eb 01 00 0b 00 0b 00 41 00 09 00 e0 f5 00 00 01 00 00 00 ff
+F1-t64000 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 128001 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_64000.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/F1-t64000.out aligned
+  dec alg=0xe05 src=22 cap=128001 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 01 f4 01 00 0b 00 0b 00 41 00 09 00 00 fa 00 00 01 00 00 00 ff
+F1-t65000 pred=0 ret=0 body_ok=None PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 130001 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_65000.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/F1-t65000.out aligned
+  dec alg=0xe05 src=22 cap=130001 scratch=aligned srcoff=0 dstoff=0 ret=0 fnv=14650fb0739d0383
+  srchex: 01 d1 fb 01 00 0b 00 0b 00 41 00 09 00 e8 fd 00 00 01 00 00 00 ff
+F2-MIS-07 pred=ACCEPT ret=201 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 201 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/t_100.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/F2-MIS-07.out aligned 1 0
+  dec alg=0xe05 src=22 cap=201 scratch=aligned srcoff=1 dstoff=0 ret=201 fnv=8786c18bb8564d1e
+  srchex: 01 c9 00 00 00 0b 00 0b 00 41 00 09 00 64 00 00 00 01 00 00 00 ff
+F3-DR0-07b pred=ACCEPT ret=13 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 13 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dr0_07b.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/F3-DR0-07b.out aligned
+  dec alg=0xe05 src=23 cap=13 scratch=aligned srcoff=0 dstoff=0 ret=13 fnv=b2fe0e95b0144a9a
+  srchex: 01 0d 00 00 00 0c 00 0c 00 41 07 03 09 00 01 00 01 00 01 00 00 00 ff
+F3-DR0-08b pred=ACCEPT ret=17 body_ok=True PASS :: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/g34 dec /usr/lib/libcompression.dylib 0xe05 17 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/vec/dr0_08b.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/gaph34/out/F3-DR0-08b.out aligned
+  dec alg=0xe05 src=27 cap=17 scratch=aligned srcoff=0 dstoff=0 ret=17 fnv=a71dda49e9a12516
+  srchex: 01 11 00 00 00 10 00 10 00 41 07 ff 07 00 00 00 09 00 01 00 05 00 01 00 00 00 ff
+FOLLOWUP pass=8/8

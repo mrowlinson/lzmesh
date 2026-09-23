@@ -1,0 +1,20 @@
+P00 P=200 hb=17 h1:idx4892,head188,ml12 h2:idx46980,head188,ml12 h3:idx114,head188,ml12 best=12 src=('h1', 188) ext=True nearVis=True farVis=None take_pred=TAKE
+P01 P=500 hb=17 h1:idx114599,head488,ml12 h2:idx119678,head488,ml12 h3:idx155,head488,ml12 best=12 src=('h1', 488) ext=True nearVis=True farVis=None take_pred=TAKE
+P02 P=800 hb=17 h1:idx81248,headNone,ml0 h2:idx20136,headNone,ml0 h3:idx197,headNone,ml0 best=0 src=None ext=True nearVis=False farVis=None take_pred=TAKE
+P03 P=1040 hb=17 h1:idx59883,headNone,ml0 h2:idx92833,headNone,ml0 h3:idx238,headNone,ml0 best=0 src=None ext=False nearVis=False farVis=None take_pred=SKIP
+P04 P=1300 hb=17 h1:idx58911,headNone,ml0 h2:idx105265,headNone,ml0 h3:idx321,head438,ml0 best=0 src=None ext=False nearVis=False farVis=None take_pred=SKIP
+P05 P=1600 hb=17 h1:idx20733,head1588,ml12 h2:idx118687,head1588,ml12 h3:idx280,head1588,ml12 best=12 src=('h1', 1588) ext=False nearVis=True farVis=None take_pred=TAKE
+P06 P=2000 hb=17 h1:idx4195,headNone,ml0 h2:idx78421,headNone,ml0 h3:idx404,headNone,ml0 best=0 src=None ext=True nearVis=False farVis=None take_pred=TAKE
+P07 P=3000 hb=17 h1:idx97089,headNone,ml0 h2:idx91843,headNone,ml0 h3:idx362,headNone,ml0 best=0 src=None ext=False nearVis=False farVis=None take_pred=SKIP
+D00 P=2000 hb=17 h1:idx35823,headNone,ml0 h2:idx95197,headNone,ml0 h3:idx4069,headNone,ml0 best=0 src=None ext=False nearVis=False farVis=None take_pred=SKIP
+D01 P=2000 hb=17 h1:idx57188,headNone,ml0 h2:idx22499,headNone,ml0 h3:idx4027,headNone,ml0 best=0 src=None ext=False nearVis=False farVis=None take_pred=SKIP
+D02 P=2000 hb=17 h1:idx112179,headNone,ml0 h2:idx68353,headNone,ml0 h3:idx55,headNone,ml0 best=0 src=None ext=False nearVis=False farVis=None take_pred=SKIP
+D03 P=2000 hb=17 h1:idx2471,headNone,ml0 h2:idx126727,headNone,ml0 h3:idx14,headNone,ml0 best=0 src=None ext=False nearVis=False farVis=None take_pred=SKIP
+D04 P=2000 hb=17 h1:idx73029,headNone,ml0 h2:idx94207,headNone,ml0 h3:idx97,headNone,ml0 best=0 src=None ext=False nearVis=False farVis=None take_pred=SKIP
+D05 P=2000 hb=17 h1:idx111207,headNone,ml0 h2:idx80785,headNone,ml0 h3:idx138,headNone,ml0 best=0 src=None ext=True nearVis=False farVis=None take_pred=TAKE
+F00 P=1000 hb=17 h1:idx83427,headNone,ml0 h2:idx125353,headNone,ml0 h3:idx2138,headNone,ml0 best=0 src=None ext=True nearVis=False farVis=False take_pred=TAKE
+F01 P=1000 hb=17 h1:idx45250,headNone,ml0 h2:idx7703,headNone,ml0 h3:idx2097,headNone,ml0 best=0 src=None ext=True nearVis=False farVis=False take_pred=TAKE
+F02 P=1000 hb=17 h1:idx7072,headNone,ml0 h2:idx21125,headNone,ml0 h3:idx2055,headNone,ml0 best=0 src=None ext=True nearVis=False farVis=False take_pred=TAKE
+F03 P=1000 hb=17 h1:idx99966,headNone,ml0 h2:idx34547,headNone,ml0 h3:idx2014,headNone,ml0 best=0 src=None ext=True nearVis=False farVis=False take_pred=TAKE
+F04 P=1000 hb=17 h1:idx29409,headNone,ml0 h2:idx67068,headNone,ml0 h3:idx1931,headNone,ml0 best=0 src=None ext=True nearVis=False farVis=False take_pred=TAKE
+F05 P=1000 hb=17 h1:idx8044,head500,ml104 h2:idx8693,head500,ml104 h3:idx1973,head500,ml104 best=104 src=('h1', 500) ext=True nearVis=False farVis=True take_pred=TAKE

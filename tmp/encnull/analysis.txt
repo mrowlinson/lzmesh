@@ -1,0 +1,252 @@
+rows=456
+
+== scratch-size queries per selector (from iid=4 enc-null) ==
+sel=0xE00 enc_need=323468 dec_need=65536 rc=0
+sel=0xE01 enc_need=1372044 dec_need=65536 rc=0
+sel=0xE05 enc_need=1388428 dec_need=65536 rc=0
+sel=0xE09 enc_need=8728460 dec_need=65536 rc=0
+
+== Q1: NULL vs zero vs poison-aa vs poison-55 (encode) ==
+columns: ret_null/ret_zero/ret_aa/ret_55 | fnv equal? | cmp files identical?
+sE00 i00 rets=1/1/1/1 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i01 rets=7/7/7/7 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i02 rets=8/8/8/8 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i03 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i04 rets=23/23/23/23 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i05 rets=59/59/59/59 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i06 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i07 rets=4102/4102/4102/4102 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i08 rets=9300/9300/9300/9300 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i09 rets=32925/32925/32925/32925 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i10 rets=138489/138489/138489/138489 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE00 i11 rets=491/491/491/491 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i00 rets=1/1/1/1 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i01 rets=7/7/7/7 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i02 rets=8/8/8/8 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i03 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i04 rets=23/23/23/23 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i05 rets=25/25/25/25 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i06 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i07 rets=4102/4102/4102/4102 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i08 rets=78/78/78/78 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i09 rets=49/49/49/49 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i10 rets=131120/131120/131120/131120 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE01 i11 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i00 rets=1/1/1/1 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i01 rets=7/7/7/7 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i02 rets=8/8/8/8 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i03 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i04 rets=23/23/23/23 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i05 rets=25/25/25/25 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i06 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i07 rets=4102/4102/4102/4102 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i08 rets=79/79/79/79 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i09 rets=49/49/49/49 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i10 rets=131120/131120/131120/131120 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE05 i11 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i00 rets=1/1/1/1 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i01 rets=7/7/7/7 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i02 rets=8/8/8/8 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i03 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i04 rets=23/23/23/23 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i05 rets=25/25/25/25 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i06 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i07 rets=4102/4102/4102/4102 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i08 rets=79/79/79/79 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i09 rets=49/49/49/49 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i10 rets=131120/131120/131120/131120 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+sE09 i11 rets=27/27/27/27 fnv_eq=True bytes_ident=True rcs=0/0/0/0
+Q1 mismatches: 0/48
+
+== Q1b: decode NULL vs zero vs poison-aa (sel 0xE05) ==
+i00 rets=0/0/0 fnv_eq=True match=1/1/1 rcs=0/0/0
+i01 rets=1/1/1 fnv_eq=True match=1/1/1 rcs=0/0/0
+i02 rets=2/2/2 fnv_eq=True match=1/1/1 rcs=0/0/0
+i03 rets=21/21/21 fnv_eq=True match=1/1/1 rcs=0/0/0
+i04 rets=22/22/22 fnv_eq=True match=1/1/1 rcs=0/0/0
+i05 rets=128/128/128 fnv_eq=True match=1/1/1 rcs=0/0/0
+i06 rets=1024/1024/1024 fnv_eq=True match=1/1/1 rcs=0/0/0
+i07 rets=4096/4096/4096 fnv_eq=True match=1/1/1 rcs=0/0/0
+i08 rets=16384/16384/16384 fnv_eq=True match=1/1/1 rcs=0/0/0
+i09 rets=65536/65536/65536 fnv_eq=True match=1/1/1 rcs=0/0/0
+i10 rets=262144/262144/262144 fnv_eq=True match=1/1/1 rcs=0/0/0
+i11 rets=1048576/1048576/1048576 fnv_eq=True match=1/1/1 rcs=0/0/0
+
+== Q2: wrong-size encode scratch (half/double/onebyte/zeromalloc) ==
+ret=X match=M rc=R guard=G(+count) fnv_vs_null=(same/DIFF)
+sE00 i00 | half:ret=1/M=1/rc=0/g=0/same | double:ret=1/M=1/rc=0/g=0/same | onebyte:ret=1/M=1/rc=0/g=0/same | zeromalloc:ret=1/M=1/rc=0/g=-2/same
+sE00 i01 | half:ret=7/M=1/rc=0/g=0/same | double:ret=7/M=1/rc=0/g=0/same | onebyte:ret=7/M=1/rc=0/g=7681/same | zeromalloc:ret=7/M=1/rc=0/g=-2/same
+sE00 i02 | half:ret=8/M=1/rc=0/g=0/same | double:ret=8/M=1/rc=0/g=0/same | onebyte:ret=8/M=1/rc=0/g=7681/same | zeromalloc:ret=8/M=1/rc=0/g=-2/same
+sE00 i03 | half:ret=27/M=1/rc=0/g=0/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=1/rc=0/g=-2/same
+sE00 i04 | half:ret=23/M=1/rc=0/g=0/same | double:ret=23/M=1/rc=0/g=0/same | onebyte:ret=23/M=1/rc=0/g=7681/same | zeromalloc:ret=23/M=1/rc=0/g=-2/same
+sE00 i05 | half:ret=59/M=1/rc=0/g=0/same | double:ret=59/M=1/rc=0/g=0/same | onebyte:ret=59/M=1/rc=0/g=7944/same | zeromalloc:ret=59/M=1/rc=0/g=-2/same
+sE00 i06 | half:ret=27/M=1/rc=0/g=0/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=0/rc=0/g=-2/same
+sE00 i07 | half:ret=4102/M=1/rc=0/g=0/same | double:ret=4102/M=1/rc=0/g=0/same | onebyte:ret=4102/M=1/rc=0/g=8192/same | zeromalloc:ret=4102/M=1/rc=0/g=-2/DIFF
+sE00 i08 | half:ret=9300/M=1/rc=0/g=0/same | double:ret=9300/M=1/rc=0/g=0/same | onebyte:ret=9300/M=1/rc=0/g=7992/same | zeromalloc:ret=9300/M=1/rc=0/g=-2/same
+sE00 i09 | half:ret=32925/M=1/rc=0/g=0/same | double:ret=32925/M=1/rc=0/g=0/same | onebyte:ret=32925/M=1/rc=0/g=7960/same | zeromalloc:ret=32925/M=1/rc=0/g=-2/same
+sE00 i10 | half:ret=138489/M=1/rc=0/g=0/same | double:ret=138489/M=1/rc=0/g=0/same | onebyte:ret=138489/M=1/rc=0/g=8192/same | zeromalloc:ret=138489/M=1/rc=0/g=-2/same
+sE00 i11 | half:ret=491/M=1/rc=0/g=0/same | double:ret=491/M=1/rc=0/g=0/same | onebyte:ret=491/M=1/rc=0/g=7681/same | zeromalloc:ret=491/M=1/rc=0/g=-2/same
+sE01 i00 | half:ret=1/M=1/rc=0/g=0/same | double:ret=1/M=1/rc=0/g=0/same | onebyte:ret=1/M=1/rc=0/g=0/same | zeromalloc:ret=1/M=1/rc=0/g=-2/same
+sE01 i01 | half:ret=7/M=1/rc=0/g=0/same | double:ret=7/M=1/rc=0/g=0/same | onebyte:ret=7/M=1/rc=0/g=7681/same | zeromalloc:ret=7/M=1/rc=0/g=-2/same
+sE01 i02 | half:ret=8/M=1/rc=0/g=0/same | double:ret=8/M=1/rc=0/g=0/same | onebyte:ret=8/M=1/rc=0/g=7681/same | zeromalloc:ret=8/M=1/rc=0/g=-2/same
+sE01 i03 | half:ret=27/M=1/rc=0/g=0/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=1/rc=0/g=-2/same
+sE01 i04 | half:ret=23/M=1/rc=0/g=0/same | double:ret=23/M=1/rc=0/g=0/same | onebyte:ret=23/M=1/rc=0/g=7681/same | zeromalloc:ret=23/M=1/rc=0/g=-2/same
+sE01 i05 | half:ret=25/M=1/rc=0/g=0/same | double:ret=25/M=1/rc=0/g=0/same | onebyte:ret=25/M=1/rc=0/g=7681/same | zeromalloc:ret=25/M=1/rc=0/g=-2/same
+sE01 i06 | half:ret=27/M=1/rc=0/g=0/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=0/rc=0/g=-2/same
+sE01 i07 | half:ret=4102/M=1/rc=0/g=8192/same | double:ret=4102/M=1/rc=0/g=0/same | onebyte:ret=4102/M=1/rc=0/g=8192/same | zeromalloc:ret=4102/M=1/rc=0/g=-2/DIFF
+sE01 i08 | half:ret=78/M=1/rc=0/g=8192/same | double:ret=78/M=1/rc=0/g=0/same | onebyte:ret=78/M=1/rc=0/g=7992/same | zeromalloc:ret=78/M=1/rc=0/g=-2/same
+sE01 i09 | half:ret=49/M=1/rc=0/g=8192/same | double:ret=49/M=1/rc=0/g=0/same | onebyte:ret=49/M=1/rc=0/g=7960/same | zeromalloc:ret=49/M=1/rc=0/g=-2/same
+sE01 i10 | half:ret=131120/M=1/rc=0/g=8192/same | double:ret=131120/M=1/rc=0/g=0/same | onebyte:ret=131120/M=1/rc=0/g=8192/same | zeromalloc:ret=131120/M=1/rc=0/g=-2/same
+sE01 i11 | half:ret=27/M=1/rc=0/g=8192/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=1/rc=0/g=-2/same
+sE05 i00 | half:ret=1/M=1/rc=0/g=0/same | double:ret=1/M=1/rc=0/g=0/same | onebyte:ret=1/M=1/rc=0/g=0/same | zeromalloc:ret=1/M=1/rc=0/g=-2/same
+sE05 i01 | half:ret=7/M=1/rc=0/g=0/same | double:ret=7/M=1/rc=0/g=0/same | onebyte:ret=7/M=1/rc=0/g=7681/same | zeromalloc:ret=7/M=1/rc=0/g=-2/same
+sE05 i02 | half:ret=8/M=1/rc=0/g=0/same | double:ret=8/M=1/rc=0/g=0/same | onebyte:ret=8/M=1/rc=0/g=7681/same | zeromalloc:ret=8/M=1/rc=0/g=-2/same
+sE05 i03 | half:ret=27/M=1/rc=0/g=0/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=1/rc=0/g=-2/same
+sE05 i04 | half:ret=23/M=1/rc=0/g=0/same | double:ret=23/M=1/rc=0/g=0/same | onebyte:ret=23/M=1/rc=0/g=7681/same | zeromalloc:ret=23/M=1/rc=0/g=-2/same
+sE05 i05 | half:ret=25/M=1/rc=0/g=0/same | double:ret=25/M=1/rc=0/g=0/same | onebyte:ret=25/M=1/rc=0/g=7681/same | zeromalloc:ret=25/M=1/rc=0/g=-2/same
+sE05 i06 | half:ret=27/M=1/rc=0/g=0/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=0/rc=0/g=-2/same
+sE05 i07 | half:ret=4102/M=1/rc=0/g=8192/same | double:ret=4102/M=1/rc=0/g=0/same | onebyte:ret=4102/M=1/rc=0/g=8192/same | zeromalloc:ret=4102/M=1/rc=0/g=-2/DIFF
+sE05 i08 | half:ret=79/M=1/rc=0/g=8192/same | double:ret=79/M=1/rc=0/g=0/same | onebyte:ret=79/M=1/rc=0/g=7992/same | zeromalloc:ret=79/M=1/rc=0/g=-2/same
+sE05 i09 | half:ret=49/M=1/rc=0/g=8192/same | double:ret=49/M=1/rc=0/g=0/same | onebyte:ret=49/M=1/rc=0/g=7960/same | zeromalloc:ret=49/M=1/rc=0/g=-2/same
+sE05 i10 | half:ret=131120/M=1/rc=0/g=8191/same | double:ret=131120/M=1/rc=0/g=0/same | onebyte:ret=131120/M=1/rc=0/g=8192/same | zeromalloc:ret=131120/M=1/rc=0/g=-2/same
+sE05 i11 | half:ret=27/M=1/rc=0/g=8192/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=1/rc=0/g=-2/same
+sE09 i00 | half:ret=1/M=1/rc=0/g=0/same | double:ret=1/M=1/rc=0/g=0/same | onebyte:ret=1/M=1/rc=0/g=0/same | zeromalloc:ret=1/M=1/rc=0/g=-2/same
+sE09 i01 | half:ret=7/M=1/rc=0/g=0/same | double:ret=7/M=1/rc=0/g=0/same | onebyte:ret=7/M=1/rc=0/g=7681/same | zeromalloc:ret=7/M=1/rc=0/g=-2/same
+sE09 i02 | half:ret=8/M=1/rc=0/g=0/same | double:ret=8/M=1/rc=0/g=0/same | onebyte:ret=8/M=1/rc=0/g=7681/same | zeromalloc:ret=8/M=1/rc=0/g=-2/same
+sE09 i03 | half:ret=27/M=1/rc=0/g=0/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=1/rc=0/g=-2/same
+sE09 i04 | half:ret=23/M=1/rc=0/g=0/same | double:ret=23/M=1/rc=0/g=0/same | onebyte:ret=23/M=1/rc=0/g=7681/same | zeromalloc:ret=23/M=1/rc=0/g=-2/same
+sE09 i05 | half:ret=25/M=1/rc=0/g=0/same | double:ret=25/M=1/rc=0/g=0/same | onebyte:ret=25/M=1/rc=0/g=7681/same | zeromalloc:ret=25/M=1/rc=0/g=-2/same
+sE09 i06 | half:ret=27/M=1/rc=0/g=0/same | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=27/M=0/rc=0/g=-2/same
+sE09 i07 | half:ret=4102/M=1/rc=0/g=0/same | double:ret=4102/M=1/rc=0/g=0/same | onebyte:ret=4102/M=1/rc=0/g=8192/same | zeromalloc:ret=4102/M=1/rc=0/g=-2/DIFF
+sE09 i08 | half:ret=79/M=1/rc=0/g=0/same | double:ret=79/M=1/rc=0/g=0/same | onebyte:ret=79/M=1/rc=0/g=7992/same | zeromalloc:ret=79/M=1/rc=0/g=-2/same
+sE09 i09 | half:ret=CRASH/M=?/rc=-11/g=?/CRASH | double:ret=49/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/DIFF | zeromalloc:ret=CRASH/M=?/rc=-10/g=?/CRASH
+sE09 i10 | half:ret=CRASH/M=?/rc=-11/g=?/CRASH | double:ret=131120/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/DIFF | zeromalloc:ret=CRASH/M=?/rc=-10/g=?/CRASH
+sE09 i11 | half:ret=CRASH/M=?/rc=-11/g=?/CRASH | double:ret=27/M=1/rc=0/g=0/same | onebyte:ret=27/M=1/rc=0/g=7681/same | zeromalloc:ret=CRASH/M=?/rc=-10/g=?/CRASH
+
+== Q2b: wrong-size decode scratch (sel 0xE05) ==
+i00 | half:ret=0/M=1/rc=0/g=0 | double:ret=0/M=1/rc=0/g=0 | onebyte:ret=0/M=1/rc=0/g=0
+i01 | half:ret=1/M=1/rc=0/g=0 | double:ret=1/M=1/rc=0/g=0 | onebyte:ret=1/M=1/rc=0/g=0
+i02 | half:ret=2/M=1/rc=0/g=0 | double:ret=2/M=1/rc=0/g=0 | onebyte:ret=2/M=1/rc=0/g=0
+i03 | half:ret=21/M=1/rc=0/g=0 | double:ret=21/M=1/rc=0/g=0 | onebyte:ret=21/M=1/rc=0/g=0
+i04 | half:ret=22/M=1/rc=0/g=0 | double:ret=22/M=1/rc=0/g=0 | onebyte:ret=22/M=1/rc=0/g=2
+i05 | half:ret=128/M=1/rc=0/g=0 | double:ret=128/M=1/rc=0/g=0 | onebyte:ret=128/M=1/rc=0/g=8
+i06 | half:ret=1024/M=1/rc=0/g=0 | double:ret=1024/M=1/rc=0/g=0 | onebyte:ret=1024/M=1/rc=0/g=6
+i07 | half:ret=4096/M=1/rc=0/g=0 | double:ret=4096/M=1/rc=0/g=0 | onebyte:ret=4096/M=1/rc=0/g=0
+i08 | half:ret=16384/M=1/rc=0/g=0 | double:ret=16384/M=1/rc=0/g=0 | onebyte:ret=16384/M=1/rc=0/g=60
+i09 | half:ret=65536/M=1/rc=0/g=0 | double:ret=65536/M=1/rc=0/g=0 | onebyte:ret=65536/M=1/rc=0/g=27
+i10 | half:ret=262144/M=1/rc=0/g=0 | double:ret=262144/M=1/rc=0/g=0 | onebyte:ret=262144/M=1/rc=0/g=8127
+i11 | half:ret=1048576/M=1/rc=0/g=0 | double:ret=1048576/M=1/rc=0/g=0 | onebyte:ret=1048576/M=1/rc=0/g=6
+
+== Q3: poison clobber (changed bytes / usable) encode correct-size ==
+sE00 i00 usable=323468 aa_changed=0 aa_post=aaaaaaaaaaaaaaaa zero_changed=0 zero_post=0000000000000000 guard=0/0
+sE00 i01 usable=323468 aa_changed=8193 aa_post=aaaaaaaaaaaaaaaa zero_changed=2 zero_post=0000000000000000 guard=0/0
+sE00 i02 usable=323468 aa_changed=8195 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE00 i03 usable=323468 aa_changed=8215 aa_post=aaaaaaaaaaaaaaaa zero_changed=24 zero_post=0000000000000000 guard=0/0
+sE00 i04 usable=323468 aa_changed=8216 aa_post=aaaaaaaaaaaaaaaa zero_changed=25 zero_post=0000000000000000 guard=0/0
+sE00 i05 usable=323468 aa_changed=8695 aa_post=0000000000000000 zero_changed=175 zero_post=0000000000000000 guard=0/0
+sE00 i06 usable=323468 aa_changed=9222 aa_post=aaaaaaaaaaaaaaaa zero_changed=8 zero_post=0000000000000000 guard=0/0
+sE00 i07 usable=323468 aa_changed=16955 aa_post=0808080808080909 zero_changed=8718 zero_post=0808080808080909 guard=0/0
+sE00 i08 usable=323468 aa_changed=42314 aa_post=0000000000000000 zero_changed=33825 zero_post=0000000000000000 guard=0/0
+sE00 i09 usable=323468 aa_changed=72044 aa_post=0000000000000000 zero_changed=63524 zero_post=0000000000000000 guard=0/0
+sE00 i10 usable=323468 aa_changed=159904 aa_post=0808080808080808 zero_changed=149349 zero_post=0808080808080808 guard=0/0
+sE00 i11 usable=323468 aa_changed=70646 aa_post=aaaaaaaaaaaaaaaa zero_changed=62453 zero_post=0000000000000000 guard=0/0
+sE01 i00 usable=1372044 aa_changed=128 aa_post=aaaaaaaaaaaaaaaa zero_changed=0 zero_post=0000000000000000 guard=0/0
+sE01 i01 usable=1372044 aa_changed=8449 aa_post=aaaaaaaaaaaaaaaa zero_changed=2 zero_post=0000000000000000 guard=0/0
+sE01 i02 usable=1372044 aa_changed=8451 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE01 i03 usable=1372044 aa_changed=10243 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE01 i04 usable=1372044 aa_changed=10243 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE01 i05 usable=1372044 aa_changed=24593 aa_post=aaaaaaaaaaaaaaaa zero_changed=10 zero_post=0000000000000000 guard=0/0
+sE01 i06 usable=1372044 aa_changed=139271 aa_post=aaaaaaaaaaaaaaaa zero_changed=8 zero_post=0000000000000000 guard=0/0
+sE01 i07 usable=1372044 aa_changed=541241 aa_post=0808080808080909 zero_changed=10190 zero_post=0808080808080909 guard=0/0
+sE01 i08 usable=1372044 aa_changed=1057243 aa_post=0000000000000000 zero_changed=213 zero_post=0000000000000000 guard=0/0
+sE01 i09 usable=1372044 aa_changed=1057150 aa_post=0000000000000000 zero_changed=100 zero_post=0000000000000000 guard=0/0
+sE01 i10 usable=1372044 aa_changed=1181750 aa_post=0808080808080808 zero_changed=140359 zero_post=0808080808080808 guard=0/0
+sE01 i11 usable=1372044 aa_changed=1056775 aa_post=aaaaaaaaaaaaaaaa zero_changed=10 zero_post=0000000000000000 guard=0/0
+sE05 i00 usable=1388428 aa_changed=16512 aa_post=aaaaaaaaaaaaaaaa zero_changed=0 zero_post=0000000000000000 guard=0/0
+sE05 i01 usable=1388428 aa_changed=24833 aa_post=aaaaaaaaaaaaaaaa zero_changed=2 zero_post=0000000000000000 guard=0/0
+sE05 i02 usable=1388428 aa_changed=24835 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE05 i03 usable=1388428 aa_changed=26627 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE05 i04 usable=1388428 aa_changed=26627 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE05 i05 usable=1388428 aa_changed=40977 aa_post=aaaaaaaaaaaaaaaa zero_changed=14 zero_post=0000000000000000 guard=0/0
+sE05 i06 usable=1388428 aa_changed=155655 aa_post=aaaaaaaaaaaaaaaa zero_changed=8 zero_post=0000000000000000 guard=0/0
+sE05 i07 usable=1388428 aa_changed=557622 aa_post=0808080808080909 zero_changed=12977 zero_post=0808080808080909 guard=0/0
+sE05 i08 usable=1388428 aa_changed=1073629 aa_post=0000000000000000 zero_changed=300 zero_post=0000000000000000 guard=0/0
+sE05 i09 usable=1388428 aa_changed=1073534 aa_post=0000000000000000 zero_changed=132 zero_post=0000000000000000 guard=0/0
+sE05 i10 usable=1388428 aa_changed=1198081 aa_post=0808080808080808 zero_changed=164304 zero_post=0808080808080808 guard=0/0
+sE05 i11 usable=1388428 aa_changed=1073159 aa_post=aaaaaaaaaaaaaaaa zero_changed=10 zero_post=0000000000000000 guard=0/0
+sE09 i00 usable=8728460 aa_changed=16512 aa_post=aaaaaaaaaaaaaaaa zero_changed=0 zero_post=0000000000000000 guard=0/0
+sE09 i01 usable=8728460 aa_changed=24833 aa_post=aaaaaaaaaaaaaaaa zero_changed=2 zero_post=0000000000000000 guard=0/0
+sE09 i02 usable=8728460 aa_changed=24835 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE09 i03 usable=8728460 aa_changed=26627 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE09 i04 usable=8728460 aa_changed=26627 aa_post=aaaaaaaaaaaaaaaa zero_changed=4 zero_post=0000000000000000 guard=0/0
+sE09 i05 usable=8728460 aa_changed=40977 aa_post=aaaaaaaaaaaaaaaa zero_changed=14 zero_post=0000000000000000 guard=0/0
+sE09 i06 usable=8728460 aa_changed=155655 aa_post=aaaaaaaaaaaaaaaa zero_changed=8 zero_post=0000000000000000 guard=0/0
+sE09 i07 usable=8728460 aa_changed=557622 aa_post=0808080808080909 zero_changed=12977 zero_post=0808080808080909 guard=0/0
+sE09 i08 usable=8728460 aa_changed=2122205 aa_post=0000000000000000 zero_changed=300 zero_post=0000000000000000 guard=0/0
+sE09 i09 usable=8728460 aa_changed=8413566 aa_post=0000000000000000 zero_changed=132 zero_post=0000000000000000 guard=0/0
+sE09 i10 usable=8728460 aa_changed=8538113 aa_post=0808080808080808 zero_changed=164799 zero_post=0808080808080808 guard=0/0
+sE09 i11 usable=8728460 aa_changed=8413191 aa_post=aaaaaaaaaaaaaaaa zero_changed=10 zero_post=0000000000000000 guard=0/0
+
+== Q3b: poison clobber decode (sel 0xE05) ==
+i00 usable=65536 aa_changed=0 zero_changed=0 guard=0/0
+i01 usable=65536 aa_changed=0 zero_changed=0 guard=0/0
+i02 usable=65536 aa_changed=0 zero_changed=0 guard=0/0
+i03 usable=65536 aa_changed=0 zero_changed=0 guard=0/0
+i04 usable=65536 aa_changed=3 zero_changed=3 guard=0/0
+i05 usable=65536 aa_changed=9 zero_changed=6 guard=0/0
+i06 usable=65536 aa_changed=7 zero_changed=4 guard=0/0
+i07 usable=65536 aa_changed=0 zero_changed=0 guard=0/0
+i08 usable=65536 aa_changed=61 zero_changed=53 guard=0/0
+i09 usable=65536 aa_changed=28 zero_changed=23 guard=0/0
+i10 usable=65536 aa_changed=16318 zero_changed=16328 guard=0/0
+i11 usable=65536 aa_changed=7 zero_changed=6 guard=0/0
+
+== cross-selector decode check (enc with sel S, decode with same vs 0xE05) ==
+sE00 i00 match_same=1 match_x05=1 ret=1
+sE00 i01 match_same=1 match_x05=1 ret=7
+sE00 i02 match_same=1 match_x05=1 ret=8
+sE00 i03 match_same=1 match_x05=1 ret=27
+sE00 i04 match_same=1 match_x05=1 ret=23
+sE00 i05 match_same=1 match_x05=1 ret=59
+sE00 i06 match_same=1 match_x05=1 ret=27
+sE00 i07 match_same=1 match_x05=1 ret=4102
+sE00 i08 match_same=1 match_x05=1 ret=9300
+sE00 i09 match_same=1 match_x05=1 ret=32925
+sE00 i10 match_same=1 match_x05=1 ret=138489
+sE00 i11 match_same=1 match_x05=1 ret=491
+sE01 i00 match_same=1 match_x05=1 ret=1
+sE01 i01 match_same=1 match_x05=1 ret=7
+sE01 i02 match_same=1 match_x05=1 ret=8
+sE01 i03 match_same=1 match_x05=1 ret=27
+sE01 i04 match_same=1 match_x05=1 ret=23
+sE01 i05 match_same=1 match_x05=1 ret=25
+sE01 i06 match_same=1 match_x05=1 ret=27
+sE01 i07 match_same=1 match_x05=1 ret=4102
+sE01 i08 match_same=1 match_x05=1 ret=78
+sE01 i09 match_same=1 match_x05=1 ret=49
+sE01 i10 match_same=1 match_x05=1 ret=131120
+sE01 i11 match_same=1 match_x05=1 ret=27
+sE05 i00 match_same=1 match_x05=1 ret=1
+sE05 i01 match_same=1 match_x05=1 ret=7
+sE05 i02 match_same=1 match_x05=1 ret=8
+sE05 i03 match_same=1 match_x05=1 ret=27
+sE05 i04 match_same=1 match_x05=1 ret=23
+sE05 i05 match_same=1 match_x05=1 ret=25
+sE05 i06 match_same=1 match_x05=1 ret=27
+sE05 i07 match_same=1 match_x05=1 ret=4102
+sE05 i08 match_same=1 match_x05=1 ret=79
+sE05 i09 match_same=1 match_x05=1 ret=49
+sE05 i10 match_same=1 match_x05=1 ret=131120
+sE05 i11 match_same=1 match_x05=1 ret=27
+sE09 i00 match_same=1 match_x05=1 ret=1
+sE09 i01 match_same=1 match_x05=1 ret=7
+sE09 i02 match_same=1 match_x05=1 ret=8
+sE09 i03 match_same=1 match_x05=1 ret=27
+sE09 i04 match_same=1 match_x05=1 ret=23
+sE09 i05 match_same=1 match_x05=1 ret=25
+sE09 i06 match_same=1 match_x05=1 ret=27
+sE09 i07 match_same=1 match_x05=1 ret=4102
+sE09 i08 match_same=1 match_x05=1 ret=79
+sE09 i09 match_same=1 match_x05=1 ret=49
+sE09 i10 match_same=1 match_x05=1 ret=131120
+sE09 i11 match_same=1 match_x05=1 ret=27

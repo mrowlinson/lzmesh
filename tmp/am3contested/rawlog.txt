@@ -1,0 +1,33 @@
+HARNESS encode rc=0 out=in=300 enc=306 loaded_via=/usr/lib/libcompression.dylib
+00 2c 01 00 00 cb be d3 a6 81 10 58 df 34 43 a6 76 c6 21 d1 e6 b4 44 4f cc 13 64 52 0d 4c 61 e7 
+c7 97 0f d3 f8 38 c5 28 f0 7c a4 ab 78 72 a8 e5 c0 6a 70 0b 09 2f cd 8f 17 04 0c 82 54 5f 04 b0 
+c4 67 de 7a ad 2f a7 71 02 b0 97 b7 93 88 1f 16 f7 75 b4 dd 35 90 5e 7f 35 49 ff e9 e9 26 64 a6 
+3a 3b 0d b5 b5 68 bc 26 f2 55 c0 77 c8 2e fe b0 32 1f c4 40 00 8f 4e 96 3d 1c 14 7f 63 59 d9 42 ...(+178) err=
+HARNESS decode rc=0 out=enc=306 cap=300 dec=300 loaded_via=/usr/lib/libcompression.dylib
+cb be d3 a6 81 10 58 df 34 43 a6 76 c6 21 d1 e6 b4 44 4f cc 13 64 52 0d 4c 61 e7 c7 97 0f d3 f8 
+38 c5 28 f0 7c a4 ab 78 72 a8 e5 c0 6a 70 0b 09 2f cd 8f 17 04 0c 82 54 5f 04 b0 c4 67 de 7a ad 
+2f a7 71 02 b0 97 b7 93 88 1f 16 f7 75 b4 dd 35 90 5e 7f 35 49 ff e9 e9 26 64 a6 3a 3b 0d b5 b5 
+68 bc 26 f2 55 c0 77 c8 2e fe b0 32 1f c4 40 00 8f 4e 96 3d 1c 14 7f 63 59 d9 42 41 49 74 7d a8 ...(+172) err=
+CELL pilot-4-20-L12 ACCEPT rt=True blocks=['RAW(dec=300)'] winner={'at': 'INSIDE-RAW', 'cover_start': 0, 'cover_len': 300, 'block': 0}
+HARNESS encode rc=0 out=in=300 enc=295 loaded_via=/usr/lib/libcompression.dylib
+01 2c 01 00 00 17 01 1c 01 cb be d3 a6 81 10 58 df 34 43 a6 76 c6 21 d1 e6 b4 44 4f cc 13 64 52 
+0d 4c 61 e7 c7 97 0f d3 f8 38 c5 28 f0 7c a4 ab 78 72 a8 e5 c0 6a 70 0b 09 2f cd 8f 17 04 0c 82 
+54 5f 04 b0 c4 67 de 7a ad 2f a7 71 02 b0 97 b7 93 88 1f 16 f7 75 b4 dd 35 90 5e 7f 35 49 ff e9 
+e9 26 64 a6 3a 3b 0d b5 b5 68 bc 26 f2 55 c0 77 c8 2e fe b0 32 1f c4 40 00 8f 4e 96 3d 1c 14 7f ...(+167) err=
+HARNESS decode rc=0 out=enc=295 cap=300 dec=300 loaded_via=/usr/lib/libcompression.dylib
+cb be d3 a6 81 10 58 df 34 43 a6 76 c6 21 d1 e6 b4 44 4f cc 13 64 52 0d 4c 61 e7 c7 97 0f d3 f8 
+38 c5 28 f0 7c a4 ab 78 72 a8 e5 c0 6a 70 0b 09 2f cd 8f 17 04 0c 82 54 5f 04 b0 c4 67 de 7a ad 
+2f a7 71 02 b0 97 b7 93 88 1f 16 f7 75 b4 dd 35 90 5e 7f 35 49 ff e9 e9 26 64 a6 3a 3b 0d b5 b5 
+68 bc 26 f2 55 c0 77 c8 2e fe b0 32 1f c4 40 00 8f 4e 96 3d 1c 14 7f 63 59 d9 42 41 49 74 7d a8 ...(+172) err=
+CELL pilot-8-40-L20 ACCEPT rt=True blocks=['COMP(dec=300 modes=RAW,RAW,RAW,RAW tok=4 len=4 lit=260 dis=2 bs=5)'] winner={'at': 'UNPARSED', 'why': [(0, "SUFFIX-NEEDED sbs=[0, 1] syms=['0x7', '0xf']")]}
+HARNESS encode rc=0 out=in=300 enc=306 loaded_via=/usr/lib/libcompression.dylib
+00 2c 01 00 00 cb be d3 a6 81 10 58 df 34 43 a6 76 c6 21 d1 e6 b4 44 4f cc 13 64 52 0d 4c 61 e7 
+c7 97 0f d3 f8 38 c5 28 f0 7c a4 ab 78 72 a8 e5 c0 6a 70 0b 09 2f cd 8f 17 04 0c 82 54 5f 04 b0 
+c4 67 de 7a ad 2f a7 71 02 b0 97 b7 93 88 1f 16 f7 75 b4 dd 35 90 5e 7f 35 49 ff e9 e9 26 64 a6 
+3a 3b 0d b5 b5 68 bc 26 f2 55 c0 77 c8 2e fe b0 32 1f c4 40 00 8f 4e 96 3d 1c 14 7f 63 59 d9 42 ...(+178) err=
+HARNESS decode rc=0 out=enc=306 cap=300 dec=300 loaded_via=/usr/lib/libcompression.dylib
+cb be d3 a6 81 10 58 df 34 43 a6 76 c6 21 d1 e6 b4 44 4f cc 13 64 52 0d 4c 61 e7 c7 97 0f d3 f8 
+38 c5 28 f0 7c a4 ab 78 72 a8 e5 c0 6a 70 0b 09 2f cd 8f 17 04 0c 82 54 5f 04 b0 c4 67 de 7a ad 
+2f a7 71 02 b0 97 b7 93 88 1f 16 f7 75 b4 dd 35 90 5e 7f 35 49 ff e9 e9 26 64 a6 3a 3b 0d b5 b5 
+68 bc 26 f2 55 c0 77 c8 2e fe b0 32 1f c4 40 00 8f 4e 96 3d 1c 14 7f 63 59 d9 42 41 49 74 7d a8 ...(+172) err=
+CELL pilot-4-20-L05 ACCEPT rt=True blocks=['RAW(dec=300)'] winner={'at': 'INSIDE-RAW', 'cover_start': 0, 'cover_len': 300, 'block': 0}

@@ -1,0 +1,21 @@
+=== M35 DUT identity 2026-09-17T16:55:35Z ===
+merge state: M35 (enc-u32 TC2 + dec-c19 B2; DECISIONS.md M35, COMPVERIFY-R19 DUT=M35)
+src/lzmesh_enc.c lines=5735 sha256=c605ad416aee0503a3c08c3c2ecc1713111d7dc5fcb63986965aab5dc278eeaf
+src/lzmesh_dec.c lines=1767 sha256=e181dbf0b36613121544eb676a89b8885aa9faecda0c37877352f67dfba79c96
+src/port_cli.c lines=226 sha256=c1d663cb60b9116701537153af1969be4e948be959a776874ca20b870d62236f
+include/lzmesh.h lines=70 sha256=c5f464596d9e55e30d37cf6e46ede77a19f22a0210ef741def08b44a9daa4937
+Makefile lines=73 sha256=f8d0906383277e1438b75bc4b00c289b0957287b48f625e373be114fe2124d5d
+include/:
+total 8
+drwxr-xr-x   3 mrowlinson  staff    96 Sep 17 12:55 .
+drwxr-xr-x  19 mrowlinson  staff   608 Sep 17 12:55 ..
+-rw-r--r--   1 mrowlinson  staff  2920 Sep 17 12:55 lzmesh.h
+
+src/:
+total 560
+drwxr-xr-x   6 mrowlinson  staff     192 Sep 17 12:55 .
+drwxr-xr-x  19 mrowlinson  staff     608 Sep 17 12:55 ..
+-rw-r--r--   1 mrowlinson  staff     625 Sep 17 12:55 README.md
+-rw-r--r--   1 mrowlinson  staff   63544 Sep 17 12:55 lzmesh_dec.c
+-rw-r--r--   1 mrowlinson  staff  206343 Sep 17 12:55 lzmesh_enc.c
+-rw-r--r--   1 mrowlinson  staff    5652 Sep 17 12:55 port_cli.c

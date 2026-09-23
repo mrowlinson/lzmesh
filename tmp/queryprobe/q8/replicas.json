@@ -1,0 +1,145 @@
+{
+ "FLIP": {
+  "e01": {
+   "nat_hex": "011f00000014001400415858425907c74004000400000300030005000000ff",
+   "nat_len": 31,
+   "ds": 31,
+   "bo": 20,
+   "fo": 20,
+   "modes": 0,
+   "counts": [
+    3,
+    3,
+    5,
+    0
+   ],
+   "tok": "07c740",
+   "lenlane": "040004",
+   "nat_first_u": 4,
+   "ctrl_rc": 0,
+   "ctrl_exact": true,
+   "rep_hex": "011f00000018001800415858425907c740ff04000000000400000300030005000000ff",
+   "rep_rc": 10,
+   "rep_exact": false,
+   "rep_outlen": 0
+  },
+  "e05": {
+   "nat_hex": "011f00000014001400415858425907c74004000400000300030005000000ff",
+   "nat_len": 31,
+   "ds": 31,
+   "bo": 20,
+   "fo": 20,
+   "modes": 0,
+   "counts": [
+    3,
+    3,
+    5,
+    0
+   ],
+   "tok": "07c740",
+   "lenlane": "040004",
+   "nat_first_u": 4,
+   "ctrl_rc": 0,
+   "ctrl_exact": true,
+   "rep_hex": "011f00000018001800415858425907c740ff04000000000400000300030005000000ff",
+   "rep_rc": 10,
+   "rep_exact": false,
+   "rep_outlen": 0
+  },
+  "e09": {
+   "nat_hex": "011f00000014001400415858425907c74004000400000300030005000000ff",
+   "nat_len": 31,
+   "ds": 31,
+   "bo": 20,
+   "fo": 20,
+   "modes": 0,
+   "counts": [
+    3,
+    3,
+    5,
+    0
+   ],
+   "tok": "07c740",
+   "lenlane": "040004",
+   "nat_first_u": 4,
+   "ctrl_rc": 0,
+   "ctrl_exact": true,
+   "rep_hex": "011f00000018001800415858425907c740ff04000000000400000300030005000000ff",
+   "rep_rc": 10,
+   "rep_exact": false,
+   "rep_outlen": 0
+  }
+ },
+ "u19n24": {
+  "e01": {
+   "nat_hex": "01180000000e000e00414207470240000200020002000000ff",
+   "nat_len": 25,
+   "ds": 24,
+   "bo": 14,
+   "fo": 14,
+   "modes": 64,
+   "counts": [
+    2,
+    2,
+    2,
+    0
+   ],
+   "tok": "0747",
+   "lenlane": "02",
+   "nat_first_u": 2,
+   "ctrl_rc": 0,
+   "ctrl_exact": true,
+   "rep_hex": "01180000001200120041420747ff0200000040000200020002000000ff",
+   "rep_rc": 10,
+   "rep_exact": false,
+   "rep_outlen": 0
+  },
+  "e05": {
+   "nat_hex": "01180000000e000e00414207470240000200020002000000ff",
+   "nat_len": 25,
+   "ds": 24,
+   "bo": 14,
+   "fo": 14,
+   "modes": 64,
+   "counts": [
+    2,
+    2,
+    2,
+    0
+   ],
+   "tok": "0747",
+   "lenlane": "02",
+   "nat_first_u": 2,
+   "ctrl_rc": 0,
+   "ctrl_exact": true,
+   "rep_hex": "01180000001200120041420747ff0200000040000200020002000000ff",
+   "rep_rc": 10,
+   "rep_exact": false,
+   "rep_outlen": 0
+  },
+  "e09": {
+   "nat_hex": "01180000000e000e00414207470240000200020002000000ff",
+   "nat_len": 25,
+   "ds": 24,
+   "bo": 14,
+   "fo": 14,
+   "modes": 64,
+   "counts": [
+    2,
+    2,
+    2,
+    0
+   ],
+   "tok": "0747",
+   "lenlane": "02",
+   "nat_first_u": 2,
+   "ctrl_rc": 0,
+   "ctrl_exact": true,
+   "rep_hex": "01180000001200120041420747ff0200000040000200020002000000ff",
+   "rep_rc": 10,
+   "rep_exact": false,
+   "rep_outlen": 0
+  }
+ },
+ "oracle_decodes": 12
+}

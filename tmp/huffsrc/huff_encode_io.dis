@@ -1,0 +1,197 @@
+
+pal26.dylib:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+000000000001e384 <_HuffmanBufferEncodeIO>:
+   1e384: d10543ff     	sub	sp, sp, #0x150
+   1e388: a90f6ffc     	stp	x28, x27, [sp, #0xf0]
+   1e38c: a91067fa     	stp	x26, x25, [sp, #0x100]
+   1e390: a9115ff8     	stp	x24, x23, [sp, #0x110]
+   1e394: a91257f6     	stp	x22, x21, [sp, #0x120]
+   1e398: a9134ff4     	stp	x20, x19, [sp, #0x130]
+   1e39c: a9147bfd     	stp	x29, x30, [sp, #0x140]
+   1e3a0: 910503fd     	add	x29, sp, #0x140
+   1e3a4: aa0403f4     	mov	x20, x4
+   1e3a8: aa0303f5     	mov	x21, x3
+   1e3ac: aa0203f7     	mov	x23, x2
+   1e3b0: aa0103f3     	mov	x19, x1
+   1e3b4: aa0003f6     	mov	x22, x0
+   1e3b8: d00005a8     	adrp	x8, 0xd4000 <_stat+0xd4000>
+   1e3bc: f9402108     	ldr	x8, [x8, #0x40]
+   1e3c0: f9400108     	ldr	x8, [x8]
+   1e3c4: f81a03a8     	stur	x8, [x29, #-0x60]
+   1e3c8: 9108001a     	add	x26, x0, #0x200
+   1e3cc: aa1a03e0     	mov	x0, x26
+   1e3d0: aa0303e1     	mov	x1, x3
+   1e3d4: aa0403e2     	mov	x2, x4
+   1e3d8: 52802003     	mov	w3, #0x100              ; =256
+   1e3dc: 940000a9     	bl	0x1e680 <_CountsCreateWithBuffer>
+   1e3e0: 394002a8     	ldrb	w8, [x21]
+   1e3e4: b8687b48     	ldr	w8, [x26, x8, lsl #2]
+   1e3e8: 6b14011f     	cmp	w8, w20
+   1e3ec: 54000061     	b.ne	0x1e3f8 <_HuffmanBufferEncodeIO+0x74>
+   1e3f0: 52800020     	mov	w0, #0x1                ; =1
+   1e3f4: 14000094     	b	0x1e644 <_HuffmanBufferEncodeIO+0x2c0>
+   1e3f8: 531d7289     	lsl	w9, w20, #3
+   1e3fc: 11012688     	add	w8, w20, #0x49
+   1e400: 6b08013f     	cmp	w9, w8
+   1e404: 540011e9     	b.ls	0x1e640 <_HuffmanBufferEncodeIO+0x2bc>
+   1e408: b9000fe9     	str	w9, [sp, #0xc]
+   1e40c: aa1603e0     	mov	x0, x22
+   1e410: aa1603e1     	mov	x1, x22
+   1e414: 52802002     	mov	w2, #0x100              ; =256
+   1e418: 52800143     	mov	w3, #0xa                ; =10
+   1e41c: aa1403e4     	mov	x4, x20
+   1e420: 940000f8     	bl	0x1e800 <_HuffmanCreateTreeWithCounts>
+   1e424: d2800008     	mov	x8, #0x0                ; =0
+   1e428: 5280001c     	mov	w28, #0x0               ; =0
+   1e42c: ad440660     	ldp	q0, q1, [x19, #0x80]
+   1e430: ad0487e0     	stp	q0, q1, [sp, #0x90]
+   1e434: ad450660     	ldp	q0, q1, [x19, #0xa0]
+   1e438: ad0587e0     	stp	q0, q1, [sp, #0xb0]
+   1e43c: ad420660     	ldp	q0, q1, [x19, #0x40]
+   1e440: ad0287e0     	stp	q0, q1, [sp, #0x50]
+   1e444: ad430660     	ldp	q0, q1, [x19, #0x60]
+   1e448: ad0387e0     	stp	q0, q1, [sp, #0x70]
+   1e44c: ad400660     	ldp	q0, q1, [x19]
+   1e450: ad0087e0     	stp	q0, q1, [sp, #0x10]
+   1e454: ad410660     	ldp	q0, q1, [x19, #0x20]
+   1e458: ad0187e0     	stp	q0, q1, [sp, #0x30]
+   1e45c: 8b080269     	add	x9, x19, x8
+   1e460: 2941252a     	ldp	w10, w9, [x9, #0x8]
+   1e464: 0b1c014a     	add	w10, w10, w28
+   1e468: 4b090d5c     	sub	w28, w10, w9, lsl #3
+   1e46c: 91006108     	add	x8, x8, #0x18
+   1e470: f103011f     	cmp	x8, #0xc0
+   1e474: 54ffff41     	b.ne	0x1e45c <_HuffmanBufferEncodeIO+0xd8>
+   1e478: d2800008     	mov	x8, #0x0                ; =0
+   1e47c: 5280001b     	mov	w27, #0x0               ; =0
+   1e480: 52800018     	mov	w24, #0x0               ; =0
+   1e484: 910402d9     	add	x25, x22, #0x100
+   1e488: 52800029     	mov	w9, #0x1                ; =1
+   1e48c: f8686aca     	ldr	x10, [x22, x8]
+   1e490: b400008a     	cbz	x10, 0x1e4a0 <_HuffmanBufferEncodeIO+0x11c>
+   1e494: f8384b2a     	str	x10, [x25, w24, uxtw]
+   1e498: 11002318     	add	w24, w24, #0x8
+   1e49c: 2a09037b     	orr	w27, w27, w9
+   1e4a0: 531f7929     	lsl	w9, w9, #1
+   1e4a4: f103e11f     	cmp	x8, #0xf8
+   1e4a8: 91002108     	add	x8, x8, #0x8
+   1e4ac: 54ffff03     	b.lo	0x1e48c <_HuffmanBufferEncodeIO+0x108>
+   1e4b0: 34000b1b     	cbz	w27, 0x1e610 <_HuffmanBufferEncodeIO+0x28c>
+   1e4b4: aa1a03e0     	mov	x0, x26
+   1e4b8: aa1903e1     	mov	x1, x25
+   1e4bc: aa1803e2     	mov	x2, x24
+   1e4c0: 52800163     	mov	w3, #0xb                ; =11
+   1e4c4: 9400006f     	bl	0x1e680 <_CountsCreateWithBuffer>
+   1e4c8: 39400328     	ldrb	w8, [x25]
+   1e4cc: b8687b49     	ldr	w9, [x26, x8, lsl #2]
+   1e4d0: 6b18013f     	cmp	w9, w24
+   1e4d4: 54000141     	b.ne	0x1e4fc <_HuffmanBufferEncodeIO+0x178>
+   1e4d8: b81973bf     	stur	wzr, [x29, #-0x69]
+   1e4dc: f81903bf     	stur	xzr, [x29, #-0x70]
+   1e4e0: d101c3a9     	sub	x9, x29, #0x70
+   1e4e4: 5280002a     	mov	w10, #0x1               ; =1
+   1e4e8: 3828692a     	strb	w10, [x9, x8]
+   1e4ec: 7100011f     	cmp	w8, #0x0
+   1e4f0: 9a891528     	cinc	x8, x9, eq
+   1e4f4: 3900010a     	strb	w10, [x8]
+   1e4f8: 14000007     	b	0x1e514 <_HuffmanBufferEncodeIO+0x190>
+   1e4fc: d101c3a1     	sub	x1, x29, #0x70
+   1e500: aa1603e0     	mov	x0, x22
+   1e504: 52800162     	mov	w2, #0xb                ; =11
+   1e508: 528000a3     	mov	w3, #0x5                ; =5
+   1e50c: aa1803e4     	mov	x4, x24
+   1e510: 940000bc     	bl	0x1e800 <_HuffmanCreateTreeWithCounts>
+   1e514: d2800009     	mov	x9, #0x0                ; =0
+   1e518: b9400a68     	ldr	w8, [x19, #0x8]
+   1e51c: d101c3aa     	sub	x10, x29, #0x70
+   1e520: 1280000b     	mov	w11, #-0x1              ; =-1
+   1e524: 3869694c     	ldrb	w12, [x10, x9]
+   1e528: 2a0803ed     	mov	w13, w8
+   1e52c: d343fdad     	lsr	x13, x13, #3
+   1e530: b86d6aee     	ldr	w14, [x23, x13]
+   1e534: 1200090f     	and	w15, w8, #0x7
+   1e538: 1acf2170     	lsl	w16, w11, w15
+   1e53c: 0a3001ce     	bic	w14, w14, w16
+   1e540: 9acf218c     	lsl	x12, x12, x15
+   1e544: 8b0e018c     	add	x12, x12, x14
+   1e548: f82d6aec     	str	x12, [x23, x13]
+   1e54c: 11000d08     	add	w8, w8, #0x3
+   1e550: 91000529     	add	x9, x9, #0x1
+   1e554: f1002d3f     	cmp	x9, #0xb
+   1e558: 54fffe61     	b.ne	0x1e524 <_HuffmanBufferEncodeIO+0x1a0>
+   1e55c: d343fd09     	lsr	x9, x8, #3
+   1e560: b8696aea     	ldr	w10, [x23, x9]
+   1e564: 1200090b     	and	w11, w8, #0x7
+   1e568: 1280000c     	mov	w12, #-0x1              ; =-1
+   1e56c: 1acb218c     	lsl	w12, w12, w11
+   1e570: 0a2c014a     	bic	w10, w10, w12
+   1e574: 2a1b03ec     	mov	w12, w27
+   1e578: 9acb218b     	lsl	x11, x12, x11
+   1e57c: 8b0a016a     	add	x10, x11, x10
+   1e580: f8296aea     	str	x10, [x23, x9]
+   1e584: 11008108     	add	w8, w8, #0x20
+   1e588: b9000a68     	str	w8, [x19, #0x8]
+   1e58c: d101c3a5     	sub	x5, x29, #0x70
+   1e590: aa1603e0     	mov	x0, x22
+   1e594: aa1303e1     	mov	x1, x19
+   1e598: aa1703e2     	mov	x2, x23
+   1e59c: aa1903e3     	mov	x3, x25
+   1e5a0: aa1803e4     	mov	x4, x24
+   1e5a4: 52800166     	mov	w6, #0xb                ; =11
+   1e5a8: 9400021b     	bl	0x1ee14 <_HuffmanBufferEncodeWithLenghts>
+   1e5ac: 35000320     	cbnz	w0, 0x1e610 <_HuffmanBufferEncodeIO+0x28c>
+   1e5b0: aa1603e0     	mov	x0, x22
+   1e5b4: aa1303e1     	mov	x1, x19
+   1e5b8: aa1703e2     	mov	x2, x23
+   1e5bc: aa1503e3     	mov	x3, x21
+   1e5c0: aa1403e4     	mov	x4, x20
+   1e5c4: aa1603e5     	mov	x5, x22
+   1e5c8: 52802006     	mov	w6, #0x100              ; =256
+   1e5cc: 94000212     	bl	0x1ee14 <_HuffmanBufferEncodeWithLenghts>
+   1e5d0: 35000200     	cbnz	w0, 0x1e610 <_HuffmanBufferEncodeIO+0x28c>
+   1e5d4: 52800008     	mov	w8, #0x0                ; =0
+   1e5d8: 91003269     	add	x9, x19, #0xc
+   1e5dc: 5280010a     	mov	w10, #0x8               ; =8
+   1e5e0: 297fb12b     	ldp	w11, w12, [x9, #-0x4]
+   1e5e4: 0b080168     	add	w8, w11, w8
+   1e5e8: 4b0c0d08     	sub	w8, w8, w12, lsl #3
+   1e5ec: 91006129     	add	x9, x9, #0x18
+   1e5f0: f100054a     	subs	x10, x10, #0x1
+   1e5f4: 54ffff61     	b.ne	0x1e5e0 <_HuffmanBufferEncodeIO+0x25c>
+   1e5f8: 4b1c0108     	sub	w8, w8, w28
+   1e5fc: b9400fe9     	ldr	w9, [sp, #0xc]
+   1e600: 6b09011f     	cmp	w8, w9
+   1e604: 54000062     	b.hs	0x1e610 <_HuffmanBufferEncodeIO+0x28c>
+   1e608: 52800000     	mov	w0, #0x0                ; =0
+   1e60c: 1400000e     	b	0x1e644 <_HuffmanBufferEncodeIO+0x2c0>
+   1e610: ad4487e0     	ldp	q0, q1, [sp, #0x90]
+   1e614: ad040660     	stp	q0, q1, [x19, #0x80]
+   1e618: ad4587e0     	ldp	q0, q1, [sp, #0xb0]
+   1e61c: ad050660     	stp	q0, q1, [x19, #0xa0]
+   1e620: ad4287e0     	ldp	q0, q1, [sp, #0x50]
+   1e624: ad020660     	stp	q0, q1, [x19, #0x40]
+   1e628: ad4387e0     	ldp	q0, q1, [sp, #0x70]
+   1e62c: ad030660     	stp	q0, q1, [x19, #0x60]
+   1e630: ad4087e0     	ldp	q0, q1, [sp, #0x10]
+   1e634: ad000660     	stp	q0, q1, [x19]
+   1e638: ad4187e0     	ldp	q0, q1, [sp, #0x30]
+   1e63c: ad010660     	stp	q0, q1, [x19, #0x20]
+   1e640: 12800000     	mov	w0, #-0x1               ; =-1
+   1e644: f85a03a8     	ldur	x8, [x29, #-0x60]
+   1e648: d00005a9     	adrp	x9, 0xd4000 <_stat+0xd4000>
+   1e64c: f9402129     	ldr	x9, [x9, #0x40]
+   1e650: f9400129     	ldr	x9, [x9]
+   1e654: eb08013f     	cmp	x9, x8
+   1e658: 54000121     	b.ne	0x1e67c <_HuffmanBufferEncodeIO+0x2f8>
+   1e65c: a9547bfd     	ldp	x29, x30, [sp, #0x140]
+   1e660: a9534ff4     	ldp	x20, x19, [sp, #0x130]
+   1e664: a95257f6     	ldp	x22, x21, [sp, #0x120]
+   1e668: a9515ff8     	ldp	x24, x23, [sp, #0x110]
+   1e66c: a95067fa     	ldp	x26, x25, [sp, #0x100]
+   1e670: a94f6ffc     	ldp	x28, x27, [sp, #0xf0]
+   1e674: 910543ff     	add	sp, sp, #0x150
+   1e678: d65f03c0     	ret
+   1e67c: 9400f260     	bl	0x5affc <_stat+0x5affc>

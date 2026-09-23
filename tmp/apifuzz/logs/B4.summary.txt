@@ -1,0 +1,5 @@
+battery=B4 cases=111
+  DIVERGE ret port=0 apple=1024                7
+  DIVERGE ret port=0 apple=108                 1
+  DIVERGE ret port=0 apple=17                  1
+  MATCH                                        102

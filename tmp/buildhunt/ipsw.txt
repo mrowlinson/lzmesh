@@ -1,0 +1,11 @@
+=== scoped IPSW/ramdisk hunt (excludes Projects, cryptex mnts) ===
+--- root: /Library
+--- root: /Applications
+--- root: /Users/mrowlinson/Library
+--- root: /opt
+--- root: /private/var/db
+--- root: /private/var/mobile
+--- root: /private/var/containers
+--- root: /Volumes/Media
+--- root: /Volumes/Macintosh HD/Users/Shared
+=== done ===

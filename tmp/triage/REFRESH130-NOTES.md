@@ -1,0 +1,57 @@
+# REFRESH130-NOTES — triage (A148-CLOSED + P82-CLOSED-DIRECT + XWALL-R96-INTAKE-CLOSED; A149 scope-owed)
+
+Date: 2026-09-18. Lane: triage (BIG REFRESH130).
+Reads (4 items, read-allow ONLY): AUDIT-R148 FULL DIRECT (104L) + PUBLISH-R82 FULL DIRECT (1028L) + XWALL-R96 FULL DIRECT (92L) + MAILBOX tail first-hand (L5130-5173: R118-content-tail + R119/R120/R121/R122/R123/R124/R125/R126/R128-rows + #109-staging-L5159-5167 + R127-row-L5169-5170 + R129-row-L5172-5173; file ends L5173). FORBID honored: no base search, no main LZMESH, no evidence, no .c. No commits.
+
+## 1. Closes (3+0; zero unsat — all LANDED)
+
+### A148-CLOSED (RESOLVES-R129-A148-UNSAT-1st-round)
+- R128-SOUND-R128-only, 0 faults, 6 INFO (dual-record-A146 / row-vs-notes-P77-P78 / P79-filed / P59-multi-resolve / R127-owed-superseded / #109-staging-new).
+- A146-CLOSED-verify (R126-SOUND-R126-only + split-3+0+1unsat + A144+P78+R92-3-close + A145-TIMING-ARTIFACT + 98L-DIRECT + first-close-per-R89; dual-record-R127-converge-same-body-no-fork).
+- P80-CLOSED-DIRECT-verify (NO-GO + NO-11/21-zero-flips-vs-P78 + P78-ADOPTED + XWALL-R77-448L + R120-NEW-intake + G21-80/20-HOLD + ~98%-HOLD + 55L-DIRECT-FULL + ends-L5136-SUPERSEDED-by-ends-L5154; P79-slot-owed-correct-at-R128 + P79-NOW-FILED-via-R127-1193L; P80-vs-P79-sibling-UNASSERTED).
+- XWALL-R94-INTAKE-CLOSED-verify (R91-scope-floor + P59-CLOSED-DIRECT-HERE-819L-RESOLVES-R90/R91-P59-unsat + R91-row-intake + R92/R93-filed-or-flight-scope + ends-L5049-SUPERSEDED-by-ends-L5154 + R92-via-R126-row + R93-via-row-record-L5054-5055; P59-multi-resolve-converging; P59-grade-via-R94 owed-next).
+- A147-SCOPE-OWED-correct-at-R128 (R127-A147/P80-owed-next SUPERSEDED-by-R128-filed-first timing-no-fault).
+- Queue-5/5 + #107-zone + R70-R126-splits verify (second-hand via R125/R126 + A146; R122-R126 spot-MATCH; #109-staging ABSENT-at-R128-correct + NOW-FILED-L5159-5167 clerk-intake).
+- R127-row-filed-L5169-5170 (split-4+0; A145-CLOSED-via-R127-27L-RESOLVES-R126-unsat; A146-dual-converge; P79-FILED; R93-INTAKE-CLOSED-converges).
+- A146/A145-record-checks DONE-HERE. 104 lines DIRECT. A148-correct-at-A148.
+
+### P82-CLOSED-DIRECT (RESOLVES-R129-P82-triage-DIRECT-intake-owed-next)
+- NO-GO; NO-11/21-zero-flips-vs-P79 (11 GO + wall/iOS GO; 10 NO-GO).
+- Gate1-P79-ADOPTED-wholesale (P79-1193L-DIRECT-basis: NO-11/21-zero-flips-vs-P74 + XWALL-R76-fold + #108-R118/R119-NEW-INTAKE + P70/P71-FILED + R37-NEW-BASIS + #108-STAGED-CARRIED + #107-CARRIED + G21-80/20 + ~98%-HOLD + tree-UNMOVED; never re-graded-HERE).
+- Gate2a-XWALL-R79-fold-DIRECT-545L-HERE-NEW-vs-P79 (R76-carry-basis + P56-LANDED-DIRECT-FIRST-NEW-RESOLVES-P79-R76-P56-scope + R82-NEW-A83/A84-CLOSED + R34-carry-3rd + XWALL-R44-STAGED + R77/R78-scope + R34-in-flight-3rd + #107-INTACT-TAIL + #108-queue-5-UNTOUCHED + R70..R82-carries + P55/P54/P56-postdated + H-queue + refresh-R68..R79-absent + staleness + owes + checklist-1-8 + carries; ends-L5022; R113-row-545L-two-way-converge-no-fork) + H-QUEUE-CONVERGES-P79-H (H53 + H65 + H60 + H61 + H62 + H63; H62-vs-H63-sequential + H64-vs-H65-UNASSERTED; merger-additive-union).
+- Gate2b-mailbox-zone-fold #108-R120/R121/R122/R123/R124-NEW-INTAKE (A138-CLOSED-RESOLVES-R119-A138-UNSAT-2nd + P72-CLOSED-DIRECT + XWALL-R86-INTAKE-CLOSED + A139-UNSAT-1st-L5135-5136 + A139-CLOSED + A140-CLOSED + P73-CLOSED-DIRECT + XWALL-R87-INTAKE-CLOSED-L5138-5139 + P74-CLOSED-DIRECT + XWALL-R88-INTAKE-CLOSED + A141-UNSAT-1st-L5141-5142 + A141-CLOSED + P75-CLOSED-DIRECT + XWALL-R89-INTAKE-CLOSED + A142-UNSAT-1st-L5144-5145 + A142-CLOSED + A143-UNSAT-1st + P76-CLOSED-DIRECT + XWALL-R90-INTAKE-CLOSED-L5147-5148 + R113-R119-overlap-INTACT + R70-R112-via-P79; ends-L5148-+15-vs-P79; closes-ride-NEXT; intake-verify-ONLY).
+- R38-record-only-via-R121 (DEF-2-EXTENDED-publish-carry-UNCHANGED; never R38-graded-HERE) — converges #109-staging R38-NEW-BASIS-joins-inform-not-close.
+- P72/P73/P74/P75/P76-FILED-resolve-scope (bodies-second-hand-via-rows-ONLY; never graded-HERE; rows-assert-P72-adopts-P71 + P73-adopts-P70 + P74-adopts-P72 + P75-adopts-P73 + P76-adopts-P75).
+- #108-STAGED-DIRECT (L4969-4983 INTACT) + #107-DIRECT (L4923-4967 INTACT) + G21-80/20-HOLDS + tree-UNMOVED (M39-freeze per #109-staging-converge).
+- Never-cite ledger (no R76/R79-count-bare — R120..R124 splits join-as-recorded; no P56-unsat-as-current; no P79-graded-HERE; no P77/P78/P80/P81-beyond-filed-or-flight-scope; no #107/#108-graded-HERE; no audit-graded-HERE; no R86..R90-graded-HERE; no orderings-beyond-rows merger-owns).
+- READS 3/3 (P79-1193L + R79-545L + MAILBOX-L5114-5148; R118-partial-866B-gaps-tail; R124-mid-read-L5145→L5148; #106-zone-via-P79). Ends-L5148-SUPERSEDED-by-ends-L5173 (R125/R126/R128/#109/R127/R129 filed between) timing-no-fault. 1028 lines DIRECT-FULL. P82-correct-at-P82.
+
+### XWALL-R96-INTAKE-CLOSED (intake-verify-ONLY-never-re-fold)
+- Basis XWALL-R94 FULL (L1-90 scope-floor) + MAILBOX tail (#107-tail-L4960-4967 + READS-L4967 + #108-staging-L4969-4983 + R70-R92-rows-L4985-5052; R92-row-L5051-5052-NEW) + PUBLISH-R59 RE-READ FULL DIRECT (L1-1572 ends-READS; record-check vs R94-fold converge).
+- §R92-intake split-4+0+1unsat-FILED: A97-CLOSED (R89+R90-SOUND + R35-HOLDS + 0-faults-6-INFO + R34-window-CLOSED + #108-PASS-5/5+20/20; RESOLVES-R91-A97-UNSAT; 159L) + A98-CLOSED (R90-SOUND-R90-only + R91-scoped-out-SUPERSEDED-by-R91-FILED + R35-HOLDS + 0-faults-6-INFO + R34-CLOSED + #108-PASS-5/5+21/21; 167L) + P59-CLOSED-DIRECT (NO-GO + NO-11/21-zero-flips-vs-P58 + XWALL-R56-fold + #108-AUDIT-R88 + #108-STAGED-REVERIFIED + #107-RECONFIRMED + P58-ADOPTED + P58-FILED-via-R86 + G21-80/20; RESOLVES-R90/R91-P59-UNSAT-2nd; 494L-recorded-there; ends-L5040) + XWALL-R54-INTAKE-CLOSED (R50-adopt + P52-supersede-via-R77 + #107/#108-intake-ends-L4986 + 58L) + A99-STAGED-UNSAT-1st-round (absent-3x; audit-lane-relaunch).
+- §R93/R95-filed-or-flight-scope (R93 absent-mailbox; R95 unknown-via-allowed-reads; never pre-stage).
+- §XWALL-SCOPE-P59 RECORD-CHECK UPHELD: P59-FILED (on-disk FULL L1-1572 READS-close ends-L5040-intact; RESOLVES-R90-1st + R91-2nd + R92-3rd; triple-converge R94-fold + R92-row + on-disk no-fork) + P59-NO reconfirmed (11 GO + wall/iOS GO; 10 NO-GO; ZERO flips vs P58; L317-319) + fold-record-check cell-by-cell (XWALL-R56-L498-554 + #108-AUDIT-R88-L555-608 + #108-STAGED-L609-633 + #107-L634-655 + P58-ADOPTED-L45-47/L656-692 + P58-FILED-SCOPE + G21-80/20-L489-494; R94 fold stands verbatim) + COUNT-NOTE (819/R94 vs 494/R92 vs 1572/disk; substance identical; count-check rides next-verdict; never cite any count as graded) + window P59-ends-L5040 upheld.
+- Staleness (R91-carry + R92/R93-partial-resolved + P59-record-checked + A97-chain-resolved-A99-new + R52/R53-carry + R48-R53-extended-resolved + H65-holds-extended + G21-holds + open-28/0P0/1P1-holds + queue-5-untouched + #107-present).
+- Owes: verdict (R35-check + R47-R54-grades + R56-check + P59-grade + P59-COUNT-CHECK + P58-grade + P59-vs-P58-ordering + P57/P56 + R46-R43-tails + R34-5th-via-R84) + audit (A99-2nd-carry + A98/A97 + A96..A77-checks + A72/A73 + R92..R76-notes + R72-R77 + R93-if-filed + #108/#107 re-verify) + publish (P60-owns-next + P59-vs-P57-ordering-rides-P60) + probe/derivation/merger + gaps-tail + checklist-1-8.
+- R97-scope-next (A99-landed vs absent-3x; R93-filed vs absent; P60-slot; R96-check; R54-tail; R95-status).
+- READS 3/3 (R94-FULL + P59-FULL + MAILBOX-tail-L4960-5052). Ends-L5052-SUPERSEDED-by-ends-L5173 timing-no-fault. 92 lines DIRECT. R96-correct-at-R96.
+
+### A149-SCOPE-OWED
+- Unspawned-per-brief-scope-only-never-pre-staged-per-R89; body-or-1st-round-carry-owed-next (R128-A147-precedent).
+
+## 2. Verifies
+- Queue-count-verify DONE-second-hand (5: P35-CLOSED + P36-CLOSED + R33-CLOSED + XWALL-R31-STAGED + A72-STAGED-UNSAT; L4971-4979, no truncation; via R128/R129-row-records-first-hand-HERE + A148-record converging per lane-read-window).
+- #107-zone-verify DONE-second-hand (PRESENT L4923-4967; via R128/R129 + A148 converging same-substance-no-fork; #107-REMAINS-latest-refresh; intake-verify-ONLY never re-fold).
+- #109-staging-verify DONE (PRESENT L5159-5167 first-hand-HERE: P82-CLOSED-DIRECT-NEW + R38-NEW-BASIS + v6-scope + Q29-hunt + #108-CARRY; clerk intake NOT a refresh; staging-untouched; no split impact; no fork; P82-grade + R38-record-check ride next).
+- R128-audit-verify DONE (PRESENT L5156-5157 first-hand-HERE, split-3+0 intact; filed-BEFORE-R127 out-of-order timing-no-fault-no-fork; supersessions-per-R129-stand).
+- R129-audit-verify DONE (PRESENT L5172-5173 first-hand-HERE, split-3+0+1unsat intact; A148-unsat RESOLVED-HERE).
+- R70-R127 splits DONE-second-hand (R70-R94 + R95-R127 intact per R128/R129-row-records; R119-R126-rows-ALSO-first-hand-HERE-L5132-5154-converging-no-fork + R127-row-ALSO-first-hand-HERE-L5169-5170-converging-no-fork; no fork anywhere).
+- Cross-convergence: P82-R120..R124-splits + L5135-5148-numbers converge row-chain no-fork; A148-R122..R126-spot-MATCH converges; R96-R92-record split-4+0+1unsat converges R92-row; P82-#107/#108-INTACT converges; R96-queue-5-UNTOUCHED + #107-PRESENT converges; A148-#109-staging-new-L5159-5167 converges #109-row.
+
+## 3. Split + grades + gaps
+- Split 3+0 (zero unsat — all LANDED; A149/P83-body-or-1st-round-carry-owed-next-never-pre-staged-per-R89-precedent).
+- Grades: A148-record-owed-next-audit-check; P82-owed-next-verdict; R96-owed-next-verdict/audit/probe.
+- Gaps front: A149-body-or-1st-round-carry-next + P83-body-or-1st-round-carry-next + A148-record-check + P82-grade + R96-grade + P59-count-check-via-R96 + R38-record-check + R129-chain-carry-from-A147 (A147-record-check + P81-grade + R95-grade + R94-grade + P80-grade + A146-record-check + P79-grade + R93-grade + A145-record-check + A144-record-check + P78-grade + R92-grade + A143-record-check + P77-grade + R91-grade + A142-record-check + P76-grade + R90-grade + A141-record-check + P75-grade + R89-grade + P74-grade + R88-grade + A140/A139-record-checks + P73-grade + R87-grade + A138-record-check + P72-grade + R86-grade + P70/P71-grades + R85-grade + A135/A136/A137-record-checks + R84-grade + P69-grade + R83-grade + P68-grade + R82-grade + R81-grade + P67-grade + R80-grade + A132/A131-record-checks + P66-grade + R79/R78-grades + A128-record-check + R77-grade + A127/A126/A125-record-checks + P65-grade + R76-grade + A124/A123-record-checks + A122-record-check + P64-grade + R75/R74-grades + A121/A120-record-checks + R73-grade + A119/A118-record-checks + R72/R71-grades + R70-grade + P63-grade + A116/A115-record-checks + R69-grade + A114/A113-record-checks + R68-grade + R67/R66-grades + R65/R64/R63/R62-grades + R61/R60/R59-record-checks + A111/A110/A109-record-checks + P62-grade + R58/R57/R55/R56-grades + R54..R47-grades + R46/R45/R44/R43-tails + R37-record-check + R35-record-check + R34-41st-round-via-R38 + P59/P58/P57/P56-grades + A108..A77-record-checks + A72-body-via-relaunch + A73-slot-if-filed + R52-body-or-carry + R130/R129..R76-notes-DIRECT + R72-R77-DIRECT-grades + R56/R55/R54/R53/P83..P39-bodies + Q20-APPLY/Q20-bytes + R9-beyond-record + HUFTABLE-proofs + Q19-apply + DEFS-cert-half + G-table/solver + sealed-vector-legs + budget-cap + LONG-run + N4-bodies-A71 + R56-section/relocation + below-L7460).
+- REFRESH130-closes ride NEXT staging (never retro-fold into #108-queue-5).
+
+READS: 4/4 hit (AUDIT-R148-104L + PUBLISH-R82-1028L + XWALL-R96-92L + MAILBOX-tail-L5130-5173). Writes: 2 (this file + MAILBOX R130-row append post-L5173). Zero emission legs. No commits.

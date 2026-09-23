@@ -1,0 +1,31 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01src/e01src_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01src/e01src_probe' (arm64).
+(lldb) breakpoint set --name main
+Breakpoint 1: where = e01src_probe`main + 24 at e01src_probe.c:33:9, address = 0x00000001000005a0
+(lldb) run E00 zeros 22
+Process 2057 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01src/e01src_probe' (arm64)
+Process 2057 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000005a0 e01src_probe`main(argc=4, argv=0x000000016fdff208) at e01src_probe.c:33:9
+   30  	
+   31  	int main(int argc, char **argv) {
+   32  	    /* usage: probe ALG KIND n [n2 ...]  (each n one encode) */
+-> 33  	    if (argc < 4) { fprintf(stderr, "usage: probe E00|E01 kind n...\n"); return 1; }
+    	        ^
+   34  	    compression_algorithm alg = !strcmp(argv[1], "E00") ? E00 : E01;
+   35  	    const char *kind = argv[2];
+   36  	    for (int a = 3; a < argc; a++) {
+Target 0: (e01src_probe) stopped.
+(lldb) command script import /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01src/lldb_find.py
+mod: libcompression.dylib uuid=C25CA2C2-8DE6-3DBB-A03F-B81A9A0DAF50
+__text load=0x1963037c0 size=0x653cc end=0x196368b8c
+chooser-ldur-cmp: 0 hits
+cmp-w5-4: 1 hits
+  0x19630ed84
+cmp-w5-1: 3 hits
+  0x19630ecb0
+  0x19630ed90
+  0x196363a68
+cmp-w5-5: 1 hits
+  0x19630eda0
+(lldb) quit

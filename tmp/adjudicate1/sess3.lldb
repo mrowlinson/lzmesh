@@ -1,0 +1,4 @@
+target create ./decprobe
+br set -n compression_decode_buffer
+run 65536 A
+dis -s 0x1963096cc -c 120

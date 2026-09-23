@@ -1,0 +1,14 @@
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 123
+  },
+  "agree": {
+    "both_ok_equal": 3374,
+    "both_refused": 10223
+  },
+  "rechecks": 123,
+  "seconds": 80.8,
+  "verdict": "FAIL"
+}

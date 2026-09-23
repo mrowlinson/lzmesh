@@ -1,0 +1,43 @@
+== truncations (cap 16777216, expect ret 0) ==
+trunc1 L0:ret=0
+trunc1 L1:ret=0
+trunc1 L2:ret=0
+trunc5 L0:ret=0
+trunc5 L1:ret=0
+trunc5 L2:ret=0
+trunc9 L0:ret=0
+trunc9 L1:ret=0
+trunc9 L2:ret=0
+trunc16 L0:ret=0
+trunc16 L1:ret=0
+trunc16 L2:ret=0
+trunc20 L0:ret=0
+trunc20 L1:ret=0
+trunc20 L2:ret=0
+trunc24 L0:ret=0
+trunc24 L1:ret=0
+trunc24 L2:ret=0
+trunc26 L0:ret=0
+trunc26 L1:ret=0
+trunc26 L2:ret=0
+== bad tags (cap 1024, expect ret 0) ==
+tag02 L0:ret=0
+tag02 L1:ret=0
+tag02 L2:ret=0
+tag7f L0:ret=0
+tag7f L1:ret=0
+tag7f L2:ret=0
+tagfe L0:ret=0
+tagfe L1:ret=0
+tagfe L2:ret=0
+== tok27 C14 (cap 16777216, expect ret 0) ==
+tok27 L0:ret=0
+tok27 L1:ret=0
+tok27 L2:ret=0
+== undersized cap=100 (expect ret 100 + A-prefix) ==
+op=dec algo=0xe05 in_len=27 out_cap=100 ret=100 enc_scratch=1388428 dec_scratch=65536 scratchmode=null
+op=dec algo=0xe05 in_len=27 out_cap=100 ret=100 enc_scratch=1388428 dec_scratch=65536 scratchmode=null
+op=dec algo=0xe05 in_len=27 out_cap=100 ret=100 enc_scratch=1388428 dec_scratch=65536 scratchmode=null
+L0: len=100 allA=True
+L1: len=100 allA=True
+L2: len=100 allA=True

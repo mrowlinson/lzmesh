@@ -1,0 +1,6 @@
+# CHECKPOINT-R2-runs1.done
+runs2.log: 160 rows (39 cells x4=156 + header + 3 GENFAIL). pred 22:08:34, runs 22:12:05. MOK 156/156 so far.
+diverge E01-vs-E05: SH-T03-1, SH-T03-3, SH-C06-0, CH-20-20, CH-20-21 (5 fork/lazy). all rep ladders collapse 2-way (periodic single-D). RD-T03/RD-C06/RD-R02/R03/R05/R10 all fail replicate (2-way or 1-way).
+diverge E05-vs-E09: RD-LIT08, SH-LIT-1/2/3, L9-A4-2048, L9-A2-1024 (6 low-alpha, incl alpha-8 surprise).
+GENFAIL: CH-20-25/26/28 (p_src neg, D300 > p260). fix: base 300 total 500.
+next: fix CH, search rep1+ geometry, block-parse, lldb.

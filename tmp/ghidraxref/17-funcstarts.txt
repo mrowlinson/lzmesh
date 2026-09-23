@@ -1,0 +1,6 @@
+libcompression.dylib nfunc=495 first=640 last=61268
+  set-has-msh/pal-entries:
+  
+libcompression-265.dylib nfunc=477 first=640 last=5af60
+  set-has-msh/pal-entries:
+  1ac48:True 1ac50:True 1ba50:True 1bb30:True 1bb68:True 1da44:True 1e2cc:True

@@ -1,0 +1,5 @@
+FIRST_CR=CR-1163 LAST_CR=CR-1170 CLAUSES=8
+HDR=### Gap07B6 evidence (G07B6E) x1
+TAIL: 4344->4413 (+69). CR-1162 intact x1. tail=files-manifest-1170.
+WALL: KICKOFF-1win 03-3win 02-2win(1-1001) 10-once(133/166) GAP07B6-1win FINDINGS-tail60. zero-forbidden. no-commits.
+DONE E6fb5

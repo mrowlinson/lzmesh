@@ -1,0 +1,7 @@
+# W3X overflow bisect
+W3X1 0xE00 text 120 1
+W3X2 0xE00 text 136 1
+W3X3 0xE00 text 144 1
+W3X4 0xE00 text 152 1
+W3X5 0xE00 text 160 1
+W3X6 0xE00 text 176 1

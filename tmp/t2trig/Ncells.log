@@ -1,0 +1,6 @@
+-n N01 trail=70 enc=14887 
+B2 tag=01 raw=70 bo=47 fo=69 flags=0x0040 modes=0010 tok=16 len=1 lit=7 dist=14
+-n N02 trail=80 enc=14893 
+B2 tag=01 raw=80 bo=35 fo=75 flags=0x0050 modes=0210 tok=18 len=1 lit=9 dist=16
+-n N03 trail=90 enc=14897 
+B2 tag=01 raw=90 bo=37 fo=79 flags=0x0050 modes=0210 tok=20 len=1 lit=9 dist=18

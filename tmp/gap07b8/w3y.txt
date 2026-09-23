@@ -1,0 +1,4 @@
+# W3Y bisect2
+W3Y1 0xE00 text 124 1
+W3Y2 0xE00 text 128 1
+W3Y3 0xE00 text 132 1

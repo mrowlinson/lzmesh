@@ -1,0 +1,122 @@
+# Q4a lit-edge: u x n -> oracle emission (e00). fmt: u n tex tag len modes m1 tc lc litc dc bo fo dec rt
+u=1 n=8 tex=0 tag=00 len=14 dec=ok ret=8 RT-OK
+u=2 n=8 tex=0 tag=00 len=14 dec=ok ret=8 RT-OK
+u=2 n=8 tex=1 tag=00 len=14 dec=ok ret=8 RT-OK
+u=4 n=8 tex=0 tag=00 len=14 dec=ok ret=8 RT-OK
+u=4 n=8 tex=1 tag=00 len=14 dec=ok ret=8 RT-OK
+u=8 n=8 tex=0 tag=00 len=14 dec=ok ret=8 RT-OK
+u=1 n=9 tex=0 tag=00 len=15 dec=ok ret=9 RT-OK
+u=2 n=9 tex=0 tag=00 len=15 dec=ok ret=9 RT-OK
+u=2 n=9 tex=1 tag=00 len=15 dec=ok ret=9 RT-OK
+u=4 n=9 tex=0 tag=00 len=15 dec=ok ret=9 RT-OK
+u=4 n=9 tex=1 tag=00 len=15 dec=ok ret=9 RT-OK
+u=9 n=9 tex=0 tag=00 len=15 dec=ok ret=9 RT-OK
+u=1 n=10 tex=0 tag=00 len=16 dec=ok ret=10 RT-OK
+u=2 n=10 tex=0 tag=00 len=16 dec=ok ret=10 RT-OK
+u=2 n=10 tex=1 tag=00 len=16 dec=ok ret=10 RT-OK
+u=4 n=10 tex=0 tag=00 len=16 dec=ok ret=10 RT-OK
+u=4 n=10 tex=1 tag=00 len=16 dec=ok ret=10 RT-OK
+u=10 n=10 tex=0 tag=00 len=16 dec=ok ret=10 RT-OK
+u=1 n=11 tex=0 tag=00 len=17 dec=ok ret=11 RT-OK
+u=2 n=11 tex=0 tag=00 len=17 dec=ok ret=11 RT-OK
+u=2 n=11 tex=1 tag=00 len=17 dec=ok ret=11 RT-OK
+u=4 n=11 tex=0 tag=00 len=17 dec=ok ret=11 RT-OK
+u=4 n=11 tex=1 tag=00 len=17 dec=ok ret=11 RT-OK
+u=11 n=11 tex=0 tag=00 len=17 dec=ok ret=11 RT-OK
+u=11 n=11 tex=0 tag=00 len=17 dec=ok ret=11 RT-OK
+u=1 n=12 tex=0 tag=00 len=18 dec=ok ret=12 RT-OK
+u=2 n=12 tex=0 tag=00 len=18 dec=ok ret=12 RT-OK
+u=2 n=12 tex=1 tag=00 len=18 dec=ok ret=12 RT-OK
+u=4 n=12 tex=0 tag=00 len=18 dec=ok ret=12 RT-OK
+u=4 n=12 tex=1 tag=00 len=18 dec=ok ret=12 RT-OK
+u=11 n=12 tex=0 tag=00 len=18 dec=ok ret=12 RT-OK
+u=11 n=12 tex=1 tag=00 len=18 dec=ok ret=12 RT-OK
+u=12 n=12 tex=0 tag=00 len=18 dec=ok ret=12 RT-OK
+u=1 n=13 tex=0 tag=00 len=19 dec=ok ret=13 RT-OK
+u=2 n=13 tex=0 tag=00 len=19 dec=ok ret=13 RT-OK
+u=2 n=13 tex=1 tag=00 len=19 dec=ok ret=13 RT-OK
+u=4 n=13 tex=0 tag=00 len=19 dec=ok ret=13 RT-OK
+u=4 n=13 tex=1 tag=00 len=19 dec=ok ret=13 RT-OK
+u=11 n=13 tex=0 tag=00 len=19 dec=ok ret=13 RT-OK
+u=11 n=13 tex=1 tag=00 len=19 dec=ok ret=13 RT-OK
+u=13 n=13 tex=0 tag=00 len=19 dec=ok ret=13 RT-OK
+u=1 n=14 tex=0 tag=00 len=20 dec=ok ret=14 RT-OK
+u=2 n=14 tex=0 tag=00 len=20 dec=ok ret=14 RT-OK
+u=2 n=14 tex=1 tag=00 len=20 dec=ok ret=14 RT-OK
+u=4 n=14 tex=0 tag=00 len=20 dec=ok ret=14 RT-OK
+u=4 n=14 tex=1 tag=00 len=20 dec=ok ret=14 RT-OK
+u=11 n=14 tex=0 tag=00 len=20 dec=ok ret=14 RT-OK
+u=11 n=14 tex=1 tag=00 len=20 dec=ok ret=14 RT-OK
+u=14 n=14 tex=0 tag=00 len=20 dec=ok ret=14 RT-OK
+u=14 n=14 tex=0 tag=00 len=20 dec=ok ret=14 RT-OK
+u=1 n=15 tex=0 tag=00 len=21 dec=ok ret=15 RT-OK
+u=2 n=15 tex=0 tag=00 len=21 dec=ok ret=15 RT-OK
+u=2 n=15 tex=1 tag=00 len=21 dec=ok ret=15 RT-OK
+u=4 n=15 tex=0 tag=00 len=21 dec=ok ret=15 RT-OK
+u=4 n=15 tex=1 tag=00 len=21 dec=ok ret=15 RT-OK
+u=11 n=15 tex=0 tag=00 len=21 dec=ok ret=15 RT-OK
+u=11 n=15 tex=1 tag=00 len=21 dec=ok ret=15 RT-OK
+u=14 n=15 tex=0 tag=00 len=21 dec=ok ret=15 RT-OK
+u=14 n=15 tex=1 tag=00 len=21 dec=ok ret=15 RT-OK
+u=15 n=15 tex=0 tag=00 len=21 dec=ok ret=15 RT-OK
+u=1 n=16 tex=0 tag=00 len=22 dec=ok ret=16 RT-OK
+u=2 n=16 tex=0 tag=00 len=22 dec=ok ret=16 RT-OK
+u=2 n=16 tex=1 tag=00 len=22 dec=ok ret=16 RT-OK
+u=4 n=16 tex=0 tag=00 len=22 dec=ok ret=16 RT-OK
+u=4 n=16 tex=1 tag=00 len=22 dec=ok ret=16 RT-OK
+u=11 n=16 tex=0 tag=00 len=22 dec=ok ret=16 RT-OK
+u=11 n=16 tex=1 tag=00 len=22 dec=ok ret=16 RT-OK
+u=14 n=16 tex=0 tag=00 len=22 dec=ok ret=16 RT-OK
+u=14 n=16 tex=1 tag=00 len=22 dec=ok ret=16 RT-OK
+u=16 n=16 tex=0 tag=00 len=22 dec=ok ret=16 RT-OK
+u=1 n=20 tex=0 tag=00 len=26 dec=ok ret=20 RT-OK
+u=2 n=20 tex=0 tag=00 len=26 dec=ok ret=20 RT-OK
+u=2 n=20 tex=1 tag=00 len=26 dec=ok ret=20 RT-OK
+u=4 n=20 tex=0 tag=00 len=26 dec=ok ret=20 RT-OK
+u=4 n=20 tex=1 tag=00 len=26 dec=ok ret=20 RT-OK
+u=11 n=20 tex=0 tag=00 len=26 dec=ok ret=20 RT-OK
+u=11 n=20 tex=1 tag=00 len=26 dec=ok ret=20 RT-OK
+u=14 n=20 tex=0 tag=00 len=26 dec=ok ret=20 RT-OK
+u=14 n=20 tex=1 tag=00 len=26 dec=ok ret=20 RT-OK
+u=20 n=20 tex=0 tag=00 len=26 dec=ok ret=20 RT-OK
+u=1 n=26 tex=0 tag=01 len=23 modes=0x0049 m1=1 tc=1 lc=1 litc=26 dc=0 bo=12 fo=12 dec=ok ret=26 RT-OK
+u=2 n=26 tex=0 tag=00 len=32 dec=ok ret=26 RT-OK
+u=2 n=26 tex=1 tag=00 len=32 dec=ok ret=26 RT-OK
+u=4 n=26 tex=0 tag=00 len=32 dec=ok ret=26 RT-OK
+u=4 n=26 tex=1 tag=00 len=32 dec=ok ret=26 RT-OK
+u=11 n=26 tex=0 tag=00 len=32 dec=ok ret=26 RT-OK
+u=11 n=26 tex=1 tag=00 len=32 dec=ok ret=26 RT-OK
+u=14 n=26 tex=0 tag=00 len=32 dec=ok ret=26 RT-OK
+u=14 n=26 tex=1 tag=00 len=32 dec=ok ret=26 RT-OK
+u=26 n=26 tex=0 tag=00 len=32 dec=ok ret=26 RT-OK
+u=1 n=30 tex=0 tag=01 len=23 modes=0x0049 m1=1 tc=1 lc=1 litc=30 dc=0 bo=12 fo=12 dec=ok ret=30 RT-OK
+u=2 n=30 tex=0 tag=00 len=36 dec=ok ret=30 RT-OK
+u=2 n=30 tex=1 tag=00 len=36 dec=ok ret=30 RT-OK
+u=4 n=30 tex=0 tag=00 len=36 dec=ok ret=30 RT-OK
+u=4 n=30 tex=1 tag=00 len=36 dec=ok ret=30 RT-OK
+u=11 n=30 tex=0 tag=00 len=36 dec=ok ret=30 RT-OK
+u=11 n=30 tex=1 tag=00 len=36 dec=ok ret=30 RT-OK
+u=14 n=30 tex=0 tag=00 len=36 dec=ok ret=30 RT-OK
+u=14 n=30 tex=1 tag=00 len=36 dec=ok ret=30 RT-OK
+u=30 n=30 tex=0 tag=00 len=36 dec=ok ret=30 RT-OK
+u=1 n=44 tex=0 tag=01 len=23 modes=0x0049 m1=1 tc=1 lc=1 litc=44 dc=0 bo=12 fo=12 dec=ok ret=44 RT-OK
+u=2 n=44 tex=0 tag=01 len=43 modes=0x004a m1=2 tc=1 lc=1 litc=44 dc=0 bo=11 fo=32 dec=ok ret=44 RT-OK
+u=2 n=44 tex=1 tag=01 len=43 modes=0x004a m1=2 tc=1 lc=1 litc=44 dc=0 bo=11 fo=32 dec=ok ret=44 RT-OK
+u=4 n=44 tex=0 tag=00 len=50 dec=ok ret=44 RT-OK
+u=4 n=44 tex=1 tag=00 len=50 dec=ok ret=44 RT-OK
+u=11 n=44 tex=0 tag=00 len=50 dec=ok ret=44 RT-OK
+u=11 n=44 tex=1 tag=00 len=50 dec=ok ret=44 RT-OK
+u=14 n=44 tex=0 tag=00 len=50 dec=ok ret=44 RT-OK
+u=14 n=44 tex=1 tag=00 len=50 dec=ok ret=44 RT-OK
+u=44 n=44 tex=0 tag=00 len=50 dec=ok ret=44 RT-OK
+u=1 n=51 tex=0 tag=01 len=23 modes=0x0049 m1=1 tc=1 lc=1 litc=51 dc=0 bo=12 fo=12 dec=ok ret=51 RT-OK
+u=2 n=51 tex=0 tag=01 len=44 modes=0x004a m1=2 tc=1 lc=1 litc=51 dc=0 bo=11 fo=33 dec=ok ret=51 RT-OK
+u=2 n=51 tex=1 tag=01 len=44 modes=0x004a m1=2 tc=1 lc=1 litc=51 dc=0 bo=11 fo=33 dec=ok ret=51 RT-OK
+u=4 n=51 tex=0 tag=01 len=51 modes=0x004a m1=2 tc=1 lc=1 litc=51 dc=0 bo=11 fo=40 dec=ok ret=51 RT-OK
+u=4 n=51 tex=1 tag=01 len=51 modes=0x004a m1=2 tc=1 lc=1 litc=51 dc=0 bo=11 fo=40 dec=ok ret=51 RT-OK
+u=11 n=51 tex=0 tag=00 len=57 dec=ok ret=51 RT-OK
+u=11 n=51 tex=1 tag=00 len=57 dec=ok ret=51 RT-OK
+u=14 n=51 tex=0 tag=00 len=57 dec=ok ret=51 RT-OK
+u=14 n=51 tex=1 tag=00 len=57 dec=ok ret=51 RT-OK
+u=51 n=51 tex=0 tag=00 len=57 dec=ok ret=51 RT-OK
+# decodes=120

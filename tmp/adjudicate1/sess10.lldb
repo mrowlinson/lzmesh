@@ -1,0 +1,14 @@
+target create ./decprobe
+br set -n compression_decode_buffer
+run 65536 alpha4
+expr unsigned long $dst = $x0
+expr unsigned long $scr = $x4
+watchpoint set expression -w write -s 1 -- (char *)$dst
+continue
+# at first-output stop: now watch scratch HEAD for further writes
+watchpoint set expression -w write -s 4 -- (char *)$scr
+watchpoint command add 2
+bt 1
+continue
+DONE
+continue

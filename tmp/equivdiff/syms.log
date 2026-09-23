@@ -1,0 +1,56 @@
+(lldb) command script import ./syms.py
+syms: command installed
+(lldb) syms
+4 matches found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191751bd8] (libcompression.dylib.__TEXT.__text + 42008)
+        Summary: libcompression.dylib`msh_decode_scratch_size
+        Address: libcompression.dylib[0x0000000191751be0] (libcompression.dylib.__TEXT.__text + 42016)
+        Summary: libcompression.dylib`msh_decode_buffer
+        Address: libcompression.dylib[0x0000000191752b0c] (libcompression.dylib.__TEXT.__text + 45900)
+        Summary: libcompression.dylib`msh_encode_scratch_size
+        Address: libcompression.dylib[0x0000000191752b40] (libcompression.dylib.__TEXT.__text + 45952)
+        Summary: libcompression.dylib`msh_encode_buffer
+3 matches found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191752a28] (libcompression.dylib.__TEXT.__text + 45672)
+        Summary: libcompression.dylib`MshDecoderFetchStream
+        Address: libcompression.dylib[0x0000000191754a9c] (libcompression.dylib.__TEXT.__text + 53980)
+        Summary: libcompression.dylib`MshEncoderFlush
+        Address: libcompression.dylib[0x0000000191755440] (libcompression.dylib.__TEXT.__text + 56448)
+        Summary: libcompression.dylib`MshEncoderAppendStream
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x000000019174d5a4] (libcompression.dylib.__TEXT.__text + 24036)
+        Summary: libcompression.dylib`compression_decode_buffer
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x00000001917989d8] (libcompression.dylib.__TEXT.__text + 332312)
+        Summary: libcompression.dylib`compression_encode_buffer
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191756bf4] (libcompression.dylib.__TEXT.__text + 62516)
+        Summary: libcompression.dylib`HuffmanBufferDecodeIO
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191755500] (libcompression.dylib.__TEXT.__text + 56640)
+        Summary: libcompression.dylib`HuffmanBufferEncodeIO
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191754a9c] (libcompression.dylib.__TEXT.__text + 53980)
+        Summary: libcompression.dylib`MshEncoderFlush
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191752a28] (libcompression.dylib.__TEXT.__text + 45672)
+        Summary: libcompression.dylib`MshDecoderFetchStream
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191755440] (libcompression.dylib.__TEXT.__text + 56448)
+        Summary: libcompression.dylib`MshEncoderAppendStream
+Process 54595 exited with status = 9 (0x00000009) killed
+--- pattern ^_?msh_ ---
+--- pattern ^_?Msh ---
+--- pattern ^_?pal_ ---
+--- pattern ^_?Pal ---
+--- pattern ^_?compression_decode_buffer$ ---
+--- pattern ^_?compression_encode_buffer$ ---
+--- pattern HuffmanBufferDecodeIO ---
+--- pattern HuffmanBufferEncodeIO ---
+--- pattern MshEncoderFlush ---
+--- pattern MshDecoderFetchStream ---
+--- pattern MshEncoderAppendStream ---
+--- pattern rep_distance ---
+--- pattern maxDistance ---
+syms: done
+(lldb) quit

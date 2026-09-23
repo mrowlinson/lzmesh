@@ -1,0 +1,81 @@
+== F1 pad1zero x30 (expect IDENTICAL if pad) ==
+  TEXT-S1-L01 bi=0 lane=0 k=4 -> IDENTICAL
+  TEXT-S1-L01 bi=0 lane=2 k=1 -> IDENTICAL
+  TEXT-S1-L05 bi=0 lane=0 k=3 -> IDENTICAL
+  TEXT-S1-L05 bi=0 lane=1 k=7 -> IDENTICAL
+  TEXT-S1-L09 bi=0 lane=2 k=3 -> IDENTICAL
+  TEXT-S1-L09 bi=0 lane=3 k=2 -> IDENTICAL
+  R8-S1-L01 bi=0 lane=0 k=1 -> IDENTICAL
+  R8-S1-L01 bi=0 lane=1 k=3 -> IDENTICAL
+  R8-S1-L05 bi=0 lane=0 k=7 -> IDENTICAL
+  R8-S1-L05 bi=0 lane=1 k=5 -> IDENTICAL
+  R8-S1-L09 bi=0 lane=0 k=3 -> IDENTICAL
+  R8-S1-L09 bi=0 lane=1 k=7 -> IDENTICAL
+  P8-S1-L01 bi=0 lane=0 k=4 -> IDENTICAL
+  P8-S1-L01 bi=0 lane=1 k=3 -> IDENTICAL
+  P8-S2-L05 bi=0 lane=0 k=7 -> IDENTICAL
+  P8-S2-L05 bi=0 lane=1 k=2 -> IDENTICAL
+  P8-S2-L09 bi=0 lane=0 k=7 -> IDENTICAL
+  P8-S2-L09 bi=0 lane=1 k=2 -> IDENTICAL
+  MIX-S1-L01 bi=0 lane=0 k=4 -> IDENTICAL
+  MIX-S1-L01 bi=0 lane=2 k=1 -> IDENTICAL
+  MIX-S1-L05 bi=0 lane=0 k=3 -> IDENTICAL
+  MIX-S1-L05 bi=0 lane=1 k=7 -> IDENTICAL
+  MIX-S1-L09 bi=0 lane=2 k=3 -> IDENTICAL
+  MIX-S1-L09 bi=0 lane=3 k=2 -> IDENTICAL
+  BIN-S1-L01 bi=0 lane=0 k=2 -> IDENTICAL
+  BIN-S1-L01 bi=0 lane=1 k=7 -> IDENTICAL
+  BIN-S1-L05 bi=0 lane=0 k=6 -> IDENTICAL
+  BIN-S1-L05 bi=0 lane=1 k=5 -> IDENTICAL
+  BIN-S1-L09 bi=0 lane=1 k=3 -> IDENTICAL
+  BIN-S1-L09 bi=0 lane=2 k=1 -> IDENTICAL
+F1 census: {'IDENTICAL': 30}
+== F2 padzero-multibit x19 (expect IDENTICAL) ==
+  TEXT-S1-L00 bi=0 lane=2 k=7 pad=96 -> IDENTICAL
+  TEXT-S2-L00 bi=0 lane=4 k=6 pad=32 -> IDENTICAL
+  TEXT-S2-L00 bi=2 lane=0 k=7 pad=96 -> IDENTICAL
+  MIX-S1-L00 bi=0 lane=2 k=7 pad=96 -> IDENTICAL
+  MIX-S1-L00 bi=1 lane=1 k=4 pad=8 -> IDENTICAL
+  MIX-S1-L00 bi=1 lane=5 k=6 pad=8 -> IDENTICAL
+  MIX-S1-L00 bi=1 lane=6 k=7 pad=72 -> IDENTICAL
+  MIX-S1-L00 bi=1 lane=7 k=7 pad=72 -> IDENTICAL
+  MIX-S2-L00 bi=0 lane=4 k=6 pad=32 -> IDENTICAL
+  MIX-S2-L00 bi=1 lane=1 k=5 pad=8 -> IDENTICAL
+  MIX-S2-L00 bi=1 lane=3 k=4 pad=8 -> IDENTICAL
+  MIX-S2-L00 bi=1 lane=5 k=7 pad=72 -> IDENTICAL
+  MIX-S2-L00 bi=1 lane=6 k=4 pad=8 -> IDENTICAL
+  MIX-S2-L00 bi=1 lane=7 k=5 pad=8 -> IDENTICAL
+  MIX-S3-L00 bi=1 lane=0 k=4 pad=8 -> IDENTICAL
+  MIX-S3-L00 bi=1 lane=2 k=5 pad=8 -> IDENTICAL
+  MIX-S3-L00 bi=1 lane=3 k=5 pad=8 -> IDENTICAL
+  MIX-S3-L00 bi=1 lane=5 k=6 pad=8 -> IDENTICAL
+  MIX-S3-L00 bi=1 lane=7 k=4 pad=8 -> IDENTICAL
+F2 census: {'IDENTICAL': 19}
+== F3 dataflip x12 (expect DIFF/REJECT) ==
+  TEXT-S1-L00 bi=0 lane=0 -> DIFF-ret60000-pre16384
+  TEXT-S1-L00 bi=0 lane=1 -> DIFF-ret60000-pre16377
+  TEXT-S1-L00 bi=0 lane=3 -> DIFF-ret60000-pre16379
+  TEXT-S1-L00 bi=0 lane=4 -> DIFF-ret60000-pre16380
+  TEXT-S1-L00 bi=0 lane=5 -> DIFF-ret60000-pre16381
+  TEXT-S1-L00 bi=0 lane=6 -> DIFF-ret60000-pre16382
+  TEXT-S1-L00 bi=0 lane=7 -> DIFF-ret60000-pre16383
+  TEXT-S1-L00 bi=1 lane=0 -> DIFF-ret60000-pre49145
+  TEXT-S1-L00 bi=1 lane=2 -> DIFF-ret60000-pre49147
+  TEXT-S1-L00 bi=1 lane=3 -> DIFF-ret60000-pre49148
+  TEXT-S1-L00 bi=1 lane=4 -> DIFF-ret60000-pre49149
+  TEXT-S1-L00 bi=1 lane=5 -> DIFF-ret60000-pre49150
+F3 census: {'DIFF': 12}
+== F4 padset(0->1) x12 (expect IDENTICAL if decoder ignores pads) ==
+  TEXT-S1-L00 bi=0 lane=0 -> IDENTICAL
+  TEXT-S1-L00 bi=0 lane=1 -> IDENTICAL
+  TEXT-S1-L00 bi=0 lane=3 -> IDENTICAL
+  TEXT-S1-L00 bi=0 lane=4 -> IDENTICAL
+  TEXT-S1-L00 bi=0 lane=5 -> IDENTICAL
+  TEXT-S1-L00 bi=0 lane=6 -> IDENTICAL
+  TEXT-S1-L00 bi=0 lane=7 -> IDENTICAL
+  TEXT-S1-L00 bi=1 lane=0 -> IDENTICAL
+  TEXT-S1-L00 bi=1 lane=2 -> IDENTICAL
+  TEXT-S1-L00 bi=1 lane=3 -> IDENTICAL
+  TEXT-S1-L00 bi=1 lane=4 -> IDENTICAL
+  TEXT-S1-L00 bi=1 lane=5 -> IDENTICAL
+F4 census: {'IDENTICAL': 12}

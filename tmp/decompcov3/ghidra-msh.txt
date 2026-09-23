@@ -1,0 +1,11 @@
+25d29ffa4 _msh_decode_scratch_size size=8
+25d29ffac _msh_decode_buffer size=3612
+25d2a0dc8 _MshDecoderFetchStream size=224
+25d2a0ea8 _msh_encode_scratch_size size=52
+25d2a0edc _msh_encode_buffer size=7908
+25d2a2dc0 _MshEncoderFlush size=2344
+25d2a36e8 _MshEncoderAppendStream size=184
+25d30033c MshCopyFirst16 size=1
+25d30034c MshCopyFirst16 size=1
+25d30035c MshCopyFirst16 size=1
+GHIDRA_TOTAL_FUNCS=537 MSH_FUNCS=10 MSH_BYTES=14335

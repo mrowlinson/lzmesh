@@ -1,0 +1,22 @@
+# WF-b3 compact: cell pred auto_E05 mok enc_len modes counts term
+F1-N02-S1022 pred=tok-SAME?      auto=toks=3 starts=[60, 140, 201]       mok=1 enc=216 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=8/lit=177/dc=2 term=n(821,0,2) walk=True
+  E09: toks=3
+  E09: mok=1 enc=216 toks=[(0, 60, 59, 12, 40, 1, 'ea', None, 1), (1, 140, 68, 12, 50, 1, 'ea', None, 3), (2, 201, 49, 821, 1, 0, 'd7', 2, None)]
+F1-N03-S1023 pred=tok-SAME?      auto=toks=3 starts=[60, 140, 201]       mok=1 enc=216 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=8/lit=177/dc=2 term=n(822,0,2) walk=True
+  E09: toks=3
+  E09: mok=1 enc=216 toks=[(0, 60, 59, 12, 40, 1, 'ea', None, 1), (1, 140, 68, 12, 50, 1, 'ea', None, 3), (2, 201, 49, 822, 1, 0, 'd7', 2, None)]
+F1-N04-S1024 pred=tok-SAME?      auto=toks=3 starts=[60, 140, 201]       mok=1 enc=216 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=8/lit=177/dc=2 term=n(823,0,2) walk=True
+  E09: toks=3
+  E09: mok=1 enc=216 toks=[(0, 60, 59, 12, 40, 1, 'ea', None, 1), (1, 140, 68, 12, 50, 1, 'ea', None, 3), (2, 201, 49, 823, 1, 0, 'd7', 2, None)]
+F1-N05-S1025 pred=tok-SAME?      auto=toks=3 starts=[60, 140, 201]       mok=1 enc=216 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=8/lit=177/dc=2 term=n(824,0,2) walk=True
+  E09: toks=3
+  E09: mok=1 enc=216 toks=[(0, 60, 59, 12, 40, 1, 'ea', None, 1), (1, 140, 68, 12, 50, 1, 'ea', None, 3), (2, 201, 49, 824, 1, 0, 'd7', 2, None)]
+F1-N06-S2046 pred=tok-SAME?      auto=toks=3 starts=[60, 140, 201]       mok=1 enc=216 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=8/lit=177/dc=2 term=n(1845,0,2) walk=True
+  E09: toks=3
+  E09: mok=1 enc=216 toks=[(0, 60, 59, 12, 40, 1, 'ea', None, 1), (1, 140, 68, 12, 50, 1, 'ea', None, 3), (2, 201, 49, 1845, 1, 0, 'd7', 2, None)]
+F1-N07-S2047 pred=tok-SAME?      auto=toks=3 starts=[60, 140, 201]       mok=1 enc=216 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=8/lit=177/dc=2 term=n(1846,0,2) walk=True
+  E09: toks=3
+  E09: mok=1 enc=216 toks=[(0, 60, 59, 12, 40, 1, 'ea', None, 1), (1, 140, 68, 12, 50, 1, 'ea', None, 3), (2, 201, 49, 1846, 1, 0, 'd7', 2, None)]
+F1-N08-S2048 pred=tok-SAME?      auto=toks=3 starts=[60, 140, 201]       mok=1 enc=216 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=8/lit=177/dc=2 term=n(1847,0,2) walk=True
+  E09: toks=3
+  E09: mok=1 enc=216 toks=[(0, 60, 59, 12, 40, 1, 'ea', None, 1), (1, 140, 68, 12, 50, 1, 'ea', None, 3), (2, 201, 49, 1847, 1, 0, 'd7', 2, None)]

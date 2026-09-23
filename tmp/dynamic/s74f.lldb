@@ -1,0 +1,7 @@
+target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
+br set -n main
+run
+image lookup -n compression_decode_buffer
+image lookup -n compression_encode_buffer
+image dump sections libcompression.dylib
+quit

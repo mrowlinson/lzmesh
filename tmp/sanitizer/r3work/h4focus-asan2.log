@@ -1,0 +1,33 @@
+W1 FAILCELL n=0 t11=0 b8=02
+W1 FAILCELL n=0 t11=1 b8=02
+W1 FAILCELL n=1 t11=0 b8=00
+W1 FAILCELL n=1 t11=1 b8=02
+W1 FAILCELL n=2 t11=0 b8=02
+W1 FAILCELL n=2 t11=1 b8=02
+W1 FAILCELL n=3 t11=0 b8=02
+W1 FAILCELL n=3 t11=1 b8=02
+W1 FAILCELL n=4 t11=0 b8=02
+W1 FAILCELL n=4 t11=1 b8=02
+W1 FAILCELL n=5 t11=0 b8=02
+W1 FAILCELL n=5 t11=1 b8=02
+W1 FAILCELL n=6 t11=0 b8=02
+W1 FAILCELL n=6 t11=1 b8=02
+W1 FAILCELL n=7 t11=0 b8=02
+W1 FAILCELL n=7 t11=1 b8=02
+W1 sweep calls=4096 ok=4080 fail=16 spec_bad=0
+W2 nearmiss pairs=2048 flips=2048 fail00_only=1
+W3 len=7 b8=00 N=1 -> OK
+W3 len=8 b8=00 N=1 -> OK
+W3 len=10 b8=00 N=1 -> FAIL
+W3 guards null=1 nohuf=1 dc1=1 (1=OK expected)
+W3 nonsig 030001 -> OK
+W3 nonsig 020701 -> OK
+W3 nonsig 020003 -> OK
+W3 nonsig 000000 -> OK
+W3 keyed09 N=1 -> OK (OK expected)
+W4 fuzz calls=200000 fail=0
+W-TOTAL gate_calls=216402
+B seed0 len=27 tag=01
+B seed1 len=27 tag=01
+B-TOTAL mutants=63824 acc=2913 ref=60911
+H4DONE

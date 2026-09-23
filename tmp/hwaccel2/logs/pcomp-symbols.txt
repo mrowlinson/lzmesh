@@ -1,0 +1,999 @@
+[33m[1m   •[22m objc optimization header version 4 is newer than supported (max 2); parsing may be incomplete[0m
+Symtab
+------
+[2m0x1957218f0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_processEntryThreadProc[22m	[2;35m[22;0m
+[2m0x195722fa8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_resolveSameThreadProc[22m	[2;35m[22;0m
+[2m0x1957253c4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cmpINOEntry[22m	[2;35m[22;0m
+[2m0x1957253dc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_sendFailureEntry[22m	[2;35m[22;0m
+[2m0x195725670[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_aaInSituStreamOpen[22m	[2;35m[22;0m
+[2m0x195725904[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_free_page[22m	[2;35m[22;0m
+[2m0x1957259b8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InSituStreamClose[22m	[2;35m[22;0m
+[2m0x195725b70[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InSituStreamPRead[22m	[2;35m[22;0m
+[2m0x195725ce8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InSituStreamPWrite[22m	[2;35m[22;0m
+[2m0x195725e88[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InSituStreamCancel[22m	[2;35m[22;0m
+[2m0x195725e90[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InSituTruncate[22m	[2;35m[22;0m
+[2m0x195725e98[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_InSituStreamSimulate[22m	[2;35m[22;0m
+[2m0x195726034[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_remap_page[22m	[2;35m[22;0m
+[2m0x195726360[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AATempStreamOpen[22m	[2;35m[22;0m
+[2m0x195726368[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AATempStreamOpenWithDirectory[22m	[2;35m[22;0m
+[2m0x195726538[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_tempStreamClose[22m	[2;35m[22;0m
+[2m0x1957265d0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_tempStreamCancel[22m	[2;35m[22;0m
+[2m0x1957265e4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_tempStreamRead[22m	[2;35m[22;0m
+[2m0x195726614[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_tempStreamPRead[22m	[2;35m[22;0m
+[2m0x1957267d0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_tempStreamSeek[22m	[2;35m[22;0m
+[2m0x195726830[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_tempStreamWrite[22m	[2;35m[22;0m
+[2m0x195726860[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_tempStreamPWrite[22m	[2;35m[22;0m
+[2m0x195726ab4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_tempStreamTruncate[22m	[2;35m[22;0m
+[2m0x195726c28[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_resizeStream[22m	[2;35m[22;0m
+[2m0x195726ffc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeKeyValue_marker[22m	[2;35m[22;0m
+[2m0x19572706c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeKeyValue_uint[22m	[2;35m[22;0m
+[2m0x1957271d8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeKeyValue_blob[22m	[2;35m[22;0m
+[2m0x1957272f4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeKeyValue_cksum[22m	[2;35m[22;0m
+[2m0x195727378[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeKeyValue_sha1[22m	[2;35m[22;0m
+[2m0x195727404[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeKeyValue_sha256[22m	[2;35m[22;0m
+[2m0x19572748c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeKeyValue_path[22m	[2;35m[22;0m
+[2m0x195727534[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeKeyValue_timespec[22m	[2;35m[22;0m
+[2m0x195727614[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeHeaderField[22m	[2;35m[22;0m
+[2m0x19572774c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeHeader[22m	[2;35m[22;0m
+[2m0x195727c20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_encodeACE[22m	[2;35m[22;0m
+[2m0x195727d38[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_decodeHeaderField[22m	[2;35m[22;0m
+[2m0x195728048[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_decodeHeader[22m	[2;35m[22;0m
+[2m0x195728904[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_decodeHeaderInfo[22m	[2;35m[22;0m
+[2m0x195728cd4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_decodeACE[22m	[2;35m[22;0m
+[2m0x195728ed4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_decodeACL[22m	[2;35m[22;0m
+[2m0x195728ff4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_setEntryAttributes[22m	[2;35m[22;0m
+[2m0x195729674[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_setEntryXAT[22m	[2;35m[22;0m
+[2m0x195729840[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_setEntryACL[22m	[2;35m[22;0m
+[2m0x195729e14[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileSessionCreate[22m	[2;35m[22;0m
+[2m0x195729f84[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileSessionDestroy[22m	[2;35m[22;0m
+[2m0x195729fa0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileRequestOpenForWriting[22m	[2;35m[22;0m
+[2m0x19572a098[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileRequestWrite[22m	[2;35m[22;0m
+[2m0x19572a1f4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileRequestCloseAndGetKey[22m	[2;35m[22;0m
+[2m0x19572a668[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileRequestOpenForReading[22m	[2;35m[22;0m
+[2m0x19572a7dc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileRequestRead[22m	[2;35m[22;0m
+[2m0x19572a838[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileRequestPRead[22m	[2;35m[22;0m
+[2m0x19572a8e8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileRequestClose[22m	[2;35m[22;0m
+[2m0x19572a95c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fileSessionClone[22m	[2;35m[22;0m
+[2m0x19572aa70[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_pathFromKey[22m	[2;35m[22;0m
+[2m0x19572abf4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_writeRawEntryHeader[22m	[2;35m[22;0m
+[2m0x19572af94[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BlobBufferStore[22m	[2;35m[22;0m
+[2m0x19572b04c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BlobBufferIncreaseCapacity[22m	[2;35m[22;0m
+[2m0x19572b0ec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_freeDiffSegmentVector[22m	[2;35m[22;0m
+[2m0x19572b0ec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BlobBufferFree[22m	[2;35m[22;0m
+[2m0x19572b11c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZ4Encode[22m	[2;35m[22;0m
+[2m0x19572b144[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZ4Decode[22m	[2;35m[22;0m
+[2m0x19572b16c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BXDiffWithCache[22m	[2;35m[22;0m
+[2m0x19572c0b8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_log_error[22m	[2;35m[22;0m
+[2m0x19572c1c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_log_warning[22m	[2;35m[22;0m
+[2m0x19572c2e0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_log_info[22m	[2;35m[22;0m
+[2m0x19572c3ec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_info[22m	[2;35m[22;0m
+[2m0x19572c4b4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_OUTLINED_FUNCTION_0[22m	[2;35m[22;0m
+[2m0x19572c4c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_filePatchCacheOpen[22m	[2;35m[22;0m
+[2m0x19572c738[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_filePatchCacheClose[22m	[2;35m[22;0m
+[2m0x19572c790[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_filePatchCacheLookup[22m	[2;35m[22;0m
+[2m0x19572cb94[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_loadFileContentsEx[22m	[2;35m[22;0m
+[2m0x19572cd50[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_openEntryTemp[22m	[2;35m[22;0m
+[2m0x19572cf0c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_filePatchCacheUpdate[22m	[2;35m[22;0m
+[2m0x19572d188[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_aaForkOutputStreamOpen[22m	[2;35m[22;0m
+[2m0x19572d488[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ForkOutputStreamWrite[22m	[2;35m[22;0m
+[2m0x19572df84[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ForkOutputStreamPWrite[22m	[2;35m[22;0m
+[2m0x19572e2bc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ForkOutputStreamCancel[22m	[2;35m[22;0m
+[2m0x19572e2c8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ForkOutputStreamClose[22m	[2;35m[22;0m
+[2m0x19572ec94[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_directoryPatchBegin[22m	[2;35m[22;0m
+[2m0x19572f350[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_directoryPatchEnd[22m	[2;35m[22;0m
+[2m0x19572f738[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_directoryPatchBlob[22m	[2;35m[22;0m
+[2m0x19572f798[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_directoryPatchPayload[22m	[2;35m[22;0m
+[2m0x19572f834[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_directoryPatchPadding[22m	[2;35m[22;0m
+[2m0x19572f844[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ECC65537GetParity[22m	[2;35m[22;0m
+[2m0x19572fb20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ECC65537CheckAndFix[22m	[2;35m[22;0m
+[2m0x195730204[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ecc65537PolyEval[22m	[2;35m[22;0m
+[2m0x195730270[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ecc65537Triangulate[22m	[2;35m[22;0m
+[2m0x195730440[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ecc65537Solve[22m	[2;35m[22;0m
+[2m0x1957305a0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ecc65537Inv[22m	[2;35m[22;0m
+[2m0x19573065c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileCreate[22m	[2;35m[22;0m
+[2m0x195730a08[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileDestroy[22m	[2;35m[22;0m
+[2m0x195730b94[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileDump[22m	[2;35m[22;0m
+[2m0x195730e44[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileRetainIn[22m	[2;35m[22;0m
+[2m0x195730ef0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileReleaseIn[22m	[2;35m[22;0m
+[2m0x195731010[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileRetainOut[22m	[2;35m[22;0m
+[2m0x19573113c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_getFreeCachePos[22m	[2;35m[22;0m
+[2m0x195731254[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileReleaseAllIn[22m	[2;35m[22;0m
+[2m0x195731260[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileHasNoIn[22m	[2;35m[22;0m
+[2m0x1957312b0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileHasAllOut[22m	[2;35m[22;0m
+[2m0x19573131c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileReadAndReleaseIn[22m	[2;35m[22;0m
+[2m0x19573153c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PagedFileRetainAndWriteOut[22m	[2;35m[22;0m
+[2m0x195731784[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_storeCachePos[22m	[2;35m[22;0m
+[2m0x195731a60[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_movePage[22m	[2;35m[22;0m
+[2m0x195731e48[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cacheData[22m	[2;35m[22;0m
+[2m0x195731eb4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_enterThreadErrorContext[22m	[2;35m[22;0m
+[2m0x195731f6c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_setThreadErrorContext[22m	[2;35m[22;0m
+[2m0x195731fe4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_leaveThreadErrorContext[22m	[2;35m[22;0m
+[2m0x195732378[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_appendThreadErrorContextString[22m	[2;35m[22;0m
+[2m0x195732418[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_updateThreadErrorContextErrorCode[22m	[2;35m[22;0m
+[2m0x195732460[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_updateThreadErrorContextWarningCode[22m	[2;35m[22;0m
+[2m0x1957324bc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_saveThreadErrorContext[22m	[2;35m[22;0m
+[2m0x195732530[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_restoreThreadErrorContext[22m	[2;35m[22;0m
+[2m0x195732634[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_createThread[22m	[2;35m[22;0m
+[2m0x195732944[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m___createThread_block_invoke[22m	[2;35m[22;0m
+[2m0x195732950[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_threadWrapperProc[22m	[2;35m[22;0m
+[2m0x195732994[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_joinThread[22m	[2;35m[22;0m
+[2m0x195732b80[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_getErrorContextKey[22m	[2;35m[22;0m
+[2m0x195732be8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_createErrorContextKey[22m	[2;35m[22;0m
+[2m0x195732c54[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZMA6Encode[22m	[2;35m[22;0m
+[2m0x195732c7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZMADecode[22m	[2;35m[22;0m
+[2m0x195732ca4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZRavenEncode[22m	[2;35m[22;0m
+[2m0x195732ccc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZRavenDecode[22m	[2;35m[22;0m
+[2m0x195732cf4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressZLIB5Encode[22m	[2;35m[22;0m
+[2m0x195732d3c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressZLIBDecode[22m	[2;35m[22;0m
+[2m0x195732d7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_load_variants[22m	[2;35m[22;0m
+[2m0x195732f0c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_patch_write_controls[22m	[2;35m[22;0m
+[2m0x195734bb8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BXDiff5Data_free[22m	[2;35m[22;0m
+[2m0x195734c34[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_controls_combo_enforce_copy_fork_boundary[22m	[2;35m[22;0m
+[2m0x195734e4c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_SharedBufferCreate[22m	[2;35m[22;0m
+[2m0x1957351dc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SharedArrayPush[22m	[2;35m[22;0m
+[2m0x1957352e8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_SharedBufferDestroy[22m	[2;35m[22;0m
+[2m0x195735364[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_SharedBufferFillFromStream[22m	[2;35m[22;0m
+[2m0x1957355a8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_sendEOF[22m	[2;35m[22;0m
+[2m0x195735628[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_currentWriteBufferFull[22m	[2;35m[22;0m
+[2m0x195735698[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_SharedBufferAbort[22m	[2;35m[22;0m
+[2m0x195735758[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_SharedBufferFlushToStream[22m	[2;35m[22;0m
+[2m0x1957359a0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SharedArrayEnqueue[22m	[2;35m[22;0m
+[2m0x195735ac4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_SharedBufferWrite[22m	[2;35m[22;0m
+[2m0x195735b24[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SharedBufferReadFromBufferProc[22m	[2;35m[22;0m
+[2m0x195735b68[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_SharedBufferRead[22m	[2;35m[22;0m
+[2m0x195735bbc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SharedBufferWriteToBufferProc[22m	[2;35m[22;0m
+[2m0x195736194[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_readProcessData[22m	[2;35m[22;0m
+[2m0x1957372a8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getInstalledMemorySize[22m	[2;35m[22;0m
+[2m0x1957372e8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getRealTime[22m	[2;35m[22;0m
+[2m0x195737330[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getDefaultNThreads[22m	[2;35m[22;0m
+[2m0x1957373ec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getDefaultNThreadsWithBlockSize[22m	[2;35m[22;0m
+[2m0x19573743c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_sha1ToString[22m	[2;35m[22;0m
+[2m0x195737484[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_serializeHexString[22m	[2;35m[22;0m
+[2m0x1957374d8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_sha1cmp[22m	[2;35m[22;0m
+[2m0x195737538[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_sha1xor[22m	[2;35m[22;0m
+[2m0x195737560[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_CC_SHA1_Deprecated_Init[22m	[2;35m[22;0m
+[2m0x195737564[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_CC_SHA1_Deprecated_Update[22m	[2;35m[22;0m
+[2m0x195737568[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_CC_SHA1_Deprecated_Final[22m	[2;35m[22;0m
+[2m0x19573756c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_makePath[22m	[2;35m[22;0m
+[2m0x19573762c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_statPath[22m	[2;35m[22;0m
+[2m0x1957376ac[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_concatPath[22m	[2;35m[22;0m
+[2m0x195737770[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_concatExtractPathEx[22m	[2;35m[22;0m
+[2m0x195737a6c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_concatExtractPath[22m	[2;35m[22;0m
+[2m0x195737a74[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pathIsValid[22m	[2;35m[22;0m
+[2m0x195737b54[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getTempDir[22m	[2;35m[22;0m
+[2m0x195737c20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_loadFileContents[22m	[2;35m[22;0m
+[2m0x195737e30[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_loadFileSegment[22m	[2;35m[22;0m
+[2m0x195737f3c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_storeFileContents[22m	[2;35m[22;0m
+[2m0x195738078[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_copyFileSegment[22m	[2;35m[22;0m
+[2m0x19573821c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_statIsCompressed[22m	[2;35m[22;0m
+[2m0x19573822c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getFileAPFSInternalFlags[22m	[2;35m[22;0m
+[2m0x1957382b4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_areFilesEqual[22m	[2;35m[22;0m
+[2m0x1957385ac[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_areFilesEqual2[22m	[2;35m[22;0m
+[2m0x19573866c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getFilesystemBlockSize[22m	[2;35m[22;0m
+[2m0x195738744[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getFileDiskUsage[22m	[2;35m[22;0m
+[2m0x195738810[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_setFileAPFSInternalFlagsFD[22m	[2;35m[22;0m
+[2m0x1957388dc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getFileProtectionClass[22m	[2;35m[22;0m
+[2m0x19573896c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_clearEntryXAT[22m	[2;35m[22;0m
+[2m0x195738b08[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getBufferSHA1Digest[22m	[2;35m[22;0m
+[2m0x195738ba8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getFileDigests[22m	[2;35m[22;0m
+[2m0x195738dc4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getFileSHA1Digest[22m	[2;35m[22;0m
+[2m0x195738dd4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getFileSegmentSHA1Digest[22m	[2;35m[22;0m
+[2m0x195738e80[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getFileSegmentSHA1DigestFD[22m	[2;35m[22;0m
+[2m0x19573902c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_enumerateTree[22m	[2;35m[22;0m
+[2m0x195739108[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_removeFile[22m	[2;35m[22;0m
+[2m0x1957391b8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_enumerateTree_rec[22m	[2;35m[22;0m
+[2m0x1957394e4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_removeTree[22m	[2;35m[22;0m
+[2m0x195739530[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_removeEntryProc[22m	[2;35m[22;0m
+[2m0x1957395e8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_removeLeaveDirProc[22m	[2;35m[22;0m
+[2m0x195739650[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_statIsDataless[22m	[2;35m[22;0m
+[2m0x19573985c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractSubtreeBegin[22m	[2;35m[22;0m
+[2m0x195739a2c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractSubtreeData[22m	[2;35m[22;0m
+[2m0x195739a8c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_io_hint_static_content[22m	[2;35m[22;0m
+[2m0x195739b18[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_io_preallocate[22m	[2;35m[22;0m
+[2m0x195739cec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_io_set_nocache[22m	[2;35m[22;0m
+[2m0x195739d88[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_aaSegmentStreamOpen[22m	[2;35m[22;0m
+[2m0x19573a028[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SegmentStreamCreate[22m	[2;35m[22;0m
+[2m0x19573a190[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SegmentStreamClose[22m	[2;35m[22;0m
+[2m0x19573a208[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_aaForkInputStreamOpen[22m	[2;35m[22;0m
+[2m0x19573a5c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_aaIntervalInputStreamOpen[22m	[2;35m[22;0m
+[2m0x19573a72c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_IntervalStreamRead[22m	[2;35m[22;0m
+[2m0x19573a734[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_IntervalStreamPRead[22m	[2;35m[22;0m
+[2m0x19573a7ac[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_IntervalStreamSeek[22m	[2;35m[22;0m
+[2m0x19573a7f4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_IntervalStreamCancel[22m	[2;35m[22;0m
+[2m0x19573a7fc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_IntervalStreamClose[22m	[2;35m[22;0m
+[2m0x19573a818[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SegmentStreamPRead[22m	[2;35m[22;0m
+[2m0x19573ae3c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SegmentStreamPWrite[22m	[2;35m[22;0m
+[2m0x19573afcc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SegmentStreamCancel[22m	[2;35m[22;0m
+[2m0x19573afd4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SegmentStreamSimulate[22m	[2;35m[22;0m
+[2m0x19573b0e4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_segment_find[22m	[2;35m[22;0m
+[2m0x19573b150[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_createSearchThread[22m	[2;35m[22;0m
+[2m0x19573b23c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_searchThreadMain[22m	[2;35m[22;0m
+[2m0x19573b608[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_joinSearchThread[22m	[2;35m[22;0m
+[2m0x19573b66c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_appendPayload[22m	[2;35m[22;0m
+[2m0x19573bb30[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_searchBeginProc[22m	[2;35m[22;0m
+[2m0x19573bc6c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_searchPayloadProc[22m	[2;35m[22;0m
+[2m0x19573bcb8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_searchEndProc[22m	[2;35m[22;0m
+[2m0x19573bd7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_apfs_scan_diskimage[22m	[2;35m[22;0m
+[2m0x19573c570[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_archiveTreeUpdateChilds[22m	[2;35m[22;0m
+[2m0x19573c6cc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeCreateWithRootEntry[22m	[2;35m[22;0m
+[2m0x19573c780[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeCreate[22m	[2;35m[22;0m
+[2m0x19573c820[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeAppend[22m	[2;35m[22;0m
+[2m0x19573c928[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeDestroy[22m	[2;35m[22;0m
+[2m0x19573c97c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeCreateFromIndex[22m	[2;35m[22;0m
+[2m0x19573cd70[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeFromIndexBeginProc[22m	[2;35m[22;0m
+[2m0x19573d08c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeSort[22m	[2;35m[22;0m
+[2m0x19573d400[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeNodePath[22m	[2;35m[22;0m
+[2m0x19573d4ec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeCreateFromArchive[22m	[2;35m[22;0m
+[2m0x19573d6ec[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeFromArchiveBeginProc[22m	[2;35m[22;0m
+[2m0x19573d71c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeFromArchiveEndProc[22m	[2;35m[22;0m
+[2m0x19573d9d4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeFromArchiveBlobProc[22m	[2;35m[22;0m
+[2m0x19573da88[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeFromArchivePayloadProc[22m	[2;35m[22;0m
+[2m0x19573db0c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeFromArchivePaddingProc[22m	[2;35m[22;0m
+[2m0x19573db1c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeCreateFromDirectory[22m	[2;35m[22;0m
+[2m0x19573dec8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_expandDirRange[22m	[2;35m[22;0m
+[2m0x19573e2cc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeMergeAndDestroy[22m	[2;35m[22;0m
+[2m0x19573e618[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeAppendTree[22m	[2;35m[22;0m
+[2m0x19573e774[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeSortStringTable[22m	[2;35m[22;0m
+[2m0x19573e83c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeUpdateDepth[22m	[2;35m[22;0m
+[2m0x19573e8f0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreePrune[22m	[2;35m[22;0m
+[2m0x19573eb6c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeInsert[22m	[2;35m[22;0m
+[2m0x19573ed78[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeSize[22m	[2;35m[22;0m
+[2m0x19573ed84[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeYAF[22m	[2;35m[22;0m
+[2m0x19573ee20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeNodeEntryType[22m	[2;35m[22;0m
+[2m0x19573ee4c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeNodeArchiveID[22m	[2;35m[22;0m
+[2m0x19573ee78[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ArchiveTreeNodeSegment[22m	[2;35m[22;0m
+[2m0x19573eed0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeReserve[22m	[2;35m[22;0m
+[2m0x19573ef78[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeFindPath[22m	[2;35m[22;0m
+[2m0x19573f118[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeCompareNodesLexProc[22m	[2;35m[22;0m
+[2m0x19573f124[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeRemapNodes[22m	[2;35m[22;0m
+[2m0x19573f330[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeCompareNodesStrProc[22m	[2;35m[22;0m
+[2m0x19573f344[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeCompareNodesLex[22m	[2;35m[22;0m
+[2m0x19573f4d4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_expandDirRangeThreadProc[22m	[2;35m[22;0m
+[2m0x19573fb8c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeUpdateNodeDepth[22m	[2;35m[22;0m
+[2m0x19573fca8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveTreeCompareNodesStrRec[22m	[2;35m[22;0m
+[2m0x19573fe34[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_aaByteStreamSimulate[22m	[2;35m[22;0m
+[2m0x19573fe4c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAByteStreamWrite[22m	[2;35m[22;0m
+[2m0x19573fe64[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_aaFileStreamGetFD[22m	[2;35m[22;0m
+[2m0x19573fea4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaFileStreamClose[22m	[2;35m[22;0m
+[2m0x19573feec[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaTempFileStreamClose[22m	[2;35m[22;0m
+[2m0x19573ff34[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAByteStreamPWrite[22m	[2;35m[22;0m
+[2m0x19573ff4c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAByteStreamRead[22m	[2;35m[22;0m
+[2m0x19573ff64[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAByteStreamPRead[22m	[2;35m[22;0m
+[2m0x19573ff7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAByteStreamSeek[22m	[2;35m[22;0m
+[2m0x19573ff94[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAByteStreamCancel[22m	[2;35m[22;0m
+[2m0x19573ffa8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAByteStreamClose[22m	[2;35m[22;0m
+[2m0x19573fffc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAByteStreamFlush[22m	[2;35m[22;0m
+[2m0x195740014[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAByteStreamTruncate[22m	[2;35m[22;0m
+[2m0x19574002c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAFileStreamOpenWithFD[22m	[2;35m[22;0m
+[2m0x19574015c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaFileStreamRead[22m	[2;35m[22;0m
+[2m0x1957401e0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaFileStreamWrite[22m	[2;35m[22;0m
+[2m0x195740264[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaFileStreamPRead[22m	[2;35m[22;0m
+[2m0x1957402ec[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaFileStreamPWrite[22m	[2;35m[22;0m
+[2m0x195740374[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaFileStreamAbort[22m	[2;35m[22;0m
+[2m0x195740380[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaFileStreamSeek[22m	[2;35m[22;0m
+[2m0x195740398[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaFileStreamTruncate[22m	[2;35m[22;0m
+[2m0x1957403b0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaFileStreamFlush[22m	[2;35m[22;0m
+[2m0x195740414[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAFileStreamOpenWithPath[22m	[2;35m[22;0m
+[2m0x195740498[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AATempFileStreamOpenWithDirectory[22m	[2;35m[22;0m
+[2m0x195740704[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AADecompressionInputStreamOpen[22m	[2;35m[22;0m
+[2m0x195740708[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AACustomByteStreamSetData[22m	[2;35m[22;0m
+[2m0x195740710[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AACustomByteStreamSetCloseProc[22m	[2;35m[22;0m
+[2m0x195740718[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AACustomByteStreamSetReadProc[22m	[2;35m[22;0m
+[2m0x195740720[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AACustomByteStreamSetPReadProc[22m	[2;35m[22;0m
+[2m0x195740728[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AACustomByteStreamSetWriteProc[22m	[2;35m[22;0m
+[2m0x195740730[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AACustomByteStreamSetPWriteProc[22m	[2;35m[22;0m
+[2m0x195740738[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AACustomByteStreamSetSeekProc[22m	[2;35m[22;0m
+[2m0x195740740[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AACustomByteStreamSetCancelProc[22m	[2;35m[22;0m
+[2m0x195740748[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZBITMAPEncode[22m	[2;35m[22;0m
+[2m0x195740770[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZBITMAPDecode[22m	[2;35m[22;0m
+[2m0x195740798[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IZeroStreamRead[22m	[2;35m[22;0m
+[2m0x1957407c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ONullStreamWrite[22m	[2;35m[22;0m
+[2m0x1957407d0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OSHA1StreamCreate[22m	[2;35m[22;0m
+[2m0x195740868[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OSHA1StreamDestroy[22m	[2;35m[22;0m
+[2m0x1957408b0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OSHA1StreamWrite[22m	[2;35m[22;0m
+[2m0x195740930[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OSHA1StreamAbort[22m	[2;35m[22;0m
+[2m0x195740970[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMagicStreamCreate[22m	[2;35m[22;0m
+[2m0x195740a54[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OMemStreamDestroy[22m	[2;35m[22;0m
+[2m0x195740a54[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMemStreamDestroy[22m	[2;35m[22;0m
+[2m0x195740a54[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMagicStreamDestroy[22m	[2;35m[22;0m
+[2m0x195740a58[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMagicStreamGetMagic[22m	[2;35m[22;0m
+[2m0x195740a60[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMagicStreamGetMagicSize[22m	[2;35m[22;0m
+[2m0x195740a68[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMagicStreamRead[22m	[2;35m[22;0m
+[2m0x195740b4c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMagicStreamAbort[22m	[2;35m[22;0m
+[2m0x195740b8c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IFileStreamCreateWithFilename[22m	[2;35m[22;0m
+[2m0x195740cf8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_clampIfRegularFile[22m	[2;35m[22;0m
+[2m0x195740d78[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_seekTo[22m	[2;35m[22;0m
+[2m0x195740f18[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IFileStreamDestroy[22m	[2;35m[22;0m
+[2m0x195740f70[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IFileStreamRead[22m	[2;35m[22;0m
+[2m0x1957410b0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IFileStreamSetPos[22m	[2;35m[22;0m
+[2m0x195741164[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IFileStreamGetPos[22m	[2;35m[22;0m
+[2m0x195741184[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileStreamCreateWithFilename[22m	[2;35m[22;0m
+[2m0x195741264[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileStreamCreateWithFD[22m	[2;35m[22;0m
+[2m0x1957412e0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileStreamDestroy[22m	[2;35m[22;0m
+[2m0x195741330[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileStreamWrite[22m	[2;35m[22;0m
+[2m0x195741418[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileStreamSetPos[22m	[2;35m[22;0m
+[2m0x195741480[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileStreamGetPos[22m	[2;35m[22;0m
+[2m0x1957414ec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileStreamAbort[22m	[2;35m[22;0m
+[2m0x1957414fc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OArchiveFileStreamCreate[22m	[2;35m[22;0m
+[2m0x1957417c4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OArchiveFileStreamDestroy[22m	[2;35m[22;0m
+[2m0x1957417d4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OArchiveFileStreamDestroyEx[22m	[2;35m[22;0m
+[2m0x1957419b8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OArchiveFileStreamWrite[22m	[2;35m[22;0m
+[2m0x195741cb8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OMemStreamCreate[22m	[2;35m[22;0m
+[2m0x195741d30[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BXDiffMatchesOBuf[22m	[2;35m[22;0m
+[2m0x195741d30[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MappedBufferGetDataPtr[22m	[2;35m[22;0m
+[2m0x195741d30[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OMemStreamGetNWritten[22m	[2;35m[22;0m
+[2m0x195741d38[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OMemStreamWrite[22m	[2;35m[22;0m
+[2m0x195741da4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMemStreamCreate[22m	[2;35m[22;0m
+[2m0x195741e1c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMemStreamRead[22m	[2;35m[22;0m
+[2m0x195741e90[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IMemStreamAbort[22m	[2;35m[22;0m
+[2m0x195741ea0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OBufferedStreamCreate[22m	[2;35m[22;0m
+[2m0x195741f7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OBufferedStreamDestroy[22m	[2;35m[22;0m
+[2m0x195741fd4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OBufferedStreamWrite[22m	[2;35m[22;0m
+[2m0x1957420b8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5Alloc[22m	[2;35m[22;0m
+[2m0x195742110[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5Free[22m	[2;35m[22;0m
+[2m0x195742308[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5Dump[22m	[2;35m[22;0m
+[2m0x1957426a0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5SetIn[22m	[2;35m[22;0m
+[2m0x195742820[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5SetOut[22m	[2;35m[22;0m
+[2m0x195742888[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5SetInPatch[22m	[2;35m[22;0m
+[2m0x195742924[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5ReadInControlsFromInPatch[22m	[2;35m[22;0m
+[2m0x195742cf8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5CreateInControls[22m	[2;35m[22;0m
+[2m0x195742ea4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5CreateComboControls[22m	[2;35m[22;0m
+[2m0x1957430fc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5CreateInPatch[22m	[2;35m[22;0m
+[2m0x19574316c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_bxdiff5CreatePatchBackend[22m	[2;35m[22;0m
+[2m0x1957438d0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_bxdiff5CreateComboPatch[22m	[2;35m[22;0m
+[2m0x195744214[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_bxdiffEncodeBuffer[22m	[2;35m[22;0m
+[2m0x195744380[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_StringTableCreate[22m	[2;35m[22;0m
+[2m0x1957443e0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_stringTableReserve[22m	[2;35m[22;0m
+[2m0x195744480[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_StringTableDestroy[22m	[2;35m[22;0m
+[2m0x1957444cc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_StringTableAppend[22m	[2;35m[22;0m
+[2m0x1957445fc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_StringTableAppendTable[22m	[2;35m[22;0m
+[2m0x195744724[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_StringTableSort[22m	[2;35m[22;0m
+[2m0x1957448a0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_stringTableIndexCompareProc[22m	[2;35m[22;0m
+[2m0x1957448b8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getBXDiffControls[22m	[2;35m[22;0m
+[2m0x195744f28[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_CompressChunkProc[22m	[2;35m[22;0m
+[2m0x195744fe0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_WriteAlignedChunkProc[22m	[2;35m[22;0m
+[2m0x1957450fc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_flushToResourceFork[22m	[2;35m[22;0m
+[2m0x195745504[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ChunkPipelineCreate[22m	[2;35m[22;0m
+[2m0x1957456a8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ChunkPipelineDestroy[22m	[2;35m[22;0m
+[2m0x195747b00[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_fullReplacementBXPatch5[22m	[2;35m[22;0m
+[2m0x195748a54[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BXPatch5WithFlagsBufferStreamPRead[22m	[2;35m[22;0m
+[2m0x195748c08[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BXPatch5WithFlagsFileStreamPRead[22m	[2;35m[22;0m
+[2m0x195748c38[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_copyStream[22m	[2;35m[22;0m
+[2m0x195749948[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_CC_CKSUM_Init[22m	[2;35m[22;0m
+[2m0x19574995c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_CC_CKSUM_Update[22m	[2;35m[22;0m
+[2m0x1957499b4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_CC_CKSUM_Final[22m	[2;35m[22;0m
+[2m0x1957499f4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPipelineCreate[22m	[2;35m[22;0m
+[2m0x195749e7c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_threadPipelineWorkerThreadProc[22m	[2;35m[22;0m
+[2m0x19574a134[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_threadPipelineConsumerThreadProc[22m	[2;35m[22;0m
+[2m0x19574a3b0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPipelineDestroy[22m	[2;35m[22;0m
+[2m0x19574a790[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPipelineGetWorker[22m	[2;35m[22;0m
+[2m0x19574a8c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPipelineRunWorker[22m	[2;35m[22;0m
+[2m0x19574a9c0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPipelineFlush[22m	[2;35m[22;0m
+[2m0x19574aa7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_zero_coder_decode[22m	[2;35m[22;0m
+[2m0x19574abc8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_zero_coder_encode[22m	[2;35m[22;0m
+[2m0x19574ad0c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_compressionWorkerProc[22m	[2;35m[22;0m
+[2m0x19574af1c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_outputStreamProc[22m	[2;35m[22;0m
+[2m0x19574b180[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_pcWrite[22m	[2;35m[22;0m
+[2m0x19574bc10[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_pcRead[22m	[2;35m[22;0m
+[2m0x19574bcc0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_clusterLookup[22m	[2;35m[22;0m
+[2m0x19574be1c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_setEntryAttributes[22m	[2;35m[22;0m
+[2m0x19574c0e4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_inFlightQueueEntry[22m	[2;35m[22;0m
+[2m0x19574c148[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_writeToThread[22m	[2;35m[22;0m
+[2m0x19574c2b0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SemRelease[22m	[2;35m[22;0m
+[2m0x19574c314[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SemAcquire[22m	[2;35m[22;0m
+[2m0x19574cf24[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractThreadProc[22m	[2;35m[22;0m
+[2m0x19574eae0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractBeginProc[22m	[2;35m[22;0m
+[2m0x19574f684[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractBlobProc[22m	[2;35m[22;0m
+[2m0x19574f7a4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractPayloadProc[22m	[2;35m[22;0m
+[2m0x19574f870[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractEndProc[22m	[2;35m[22;0m
+[2m0x19574f9f4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractPaddingProc[22m	[2;35m[22;0m
+[2m0x19574fa04[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SharedArrayPush[22m	[2;35m[22;0m
+[2m0x19574fb10[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_inFlightQueueRetire[22m	[2;35m[22;0m
+[2m0x195750478[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPoolCreate[22m	[2;35m[22;0m
+[2m0x1957506d4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_threadPoolWorkerThreadProc[22m	[2;35m[22;0m
+[2m0x1957508f8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPoolDestroy[22m	[2;35m[22;0m
+[2m0x195750be8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPoolGetWorker[22m	[2;35m[22;0m
+[2m0x195750d20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPoolRunWorker[22m	[2;35m[22;0m
+[2m0x195750dec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ThreadPoolSync[22m	[2;35m[22;0m
+[2m0x195751144[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_RawImagePatchInternal[22m	[2;35m[22;0m
+[2m0x195752d3c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ctrl_reader_get[22m	[2;35m[22;0m
+[2m0x195753324[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_checkAndFixThreadProc[22m	[2;35m[22;0m
+[2m0x1957539f4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_checkAndFixBeginEntry[22m	[2;35m[22;0m
+[2m0x195753a94[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_checkAndFixEndEntry[22m	[2;35m[22;0m
+[2m0x195753b04[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_checkAndFixBlob[22m	[2;35m[22;0m
+[2m0x195753bac[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_checkAndFixPayload[22m	[2;35m[22;0m
+[2m0x195753d5c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_getCompressedSizeCounterProc[22m	[2;35m[22;0m
+[2m0x195753d70[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IDecoderStreamThreadProc[22m	[2;35m[22;0m
+[2m0x195753db8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IDecoderStreamCreate[22m	[2;35m[22;0m
+[2m0x195753f04[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IDecoderStreamDestroy[22m	[2;35m[22;0m
+[2m0x195753ff4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IDecoderStreamRead[22m	[2;35m[22;0m
+[2m0x195754008[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_IDecoderStreamAbort[22m	[2;35m[22;0m
+[2m0x195754018[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OEncoderStreamThreadProc[22m	[2;35m[22;0m
+[2m0x195754060[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OEncoderStreamCreate[22m	[2;35m[22;0m
+[2m0x195754220[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OEncoderStreamDestroy[22m	[2;35m[22;0m
+[2m0x1957542b8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OEncoderStreamWrite[22m	[2;35m[22;0m
+[2m0x19575433c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OEncoderStreamAbort[22m	[2;35m[22;0m
+[2m0x19575434c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileEncoderStreamCreateWithFD[22m	[2;35m[22;0m
+[2m0x195754440[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileEncoderStreamDestroy[22m	[2;35m[22;0m
+[2m0x19575448c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OFileEncoderStreamWrite[22m	[2;35m[22;0m
+[2m0x195754494[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ILowMemoryDecoderStreamCreate[22m	[2;35m[22;0m
+[2m0x195754a24[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ILowMemoryDecoderStreamDestroy[22m	[2;35m[22;0m
+[2m0x195754ab4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ILowMemoryDecoderStreamCreateWithBuffer[22m	[2;35m[22;0m
+[2m0x195754b50[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ILowMemoryDecoderStreamRead[22m	[2;35m[22;0m
+[2m0x19575504c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ILowMemoryDecoderStreamAbort[22m	[2;35m[22;0m
+[2m0x195755098[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressCopyEncode[22m	[2;35m[22;0m
+[2m0x1957550d8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressCopyDecode[22m	[2;35m[22;0m
+[2m0x19575582c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_initBestMatchThreadProc[22m	[2;35m[22;0m
+[2m0x195755c54[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BXDiffMatchesCreate[22m	[2;35m[22;0m
+[2m0x1957568b4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_getProfile[22m	[2;35m[22;0m
+[2m0x195756ccc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BXDiffMatchesDestroy[22m	[2;35m[22;0m
+[2m0x195756d18[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BXDiffMatchesGetBestMatch[22m	[2;35m[22;0m
+[2m0x195756dd8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_bestMatchInRange[22m	[2;35m[22;0m
+[2m0x195756ffc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BXDiffMatchesIBuf[22m	[2;35m[22;0m
+[2m0x195757004[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BXDiffMatchesISize[22m	[2;35m[22;0m
+[2m0x19575700c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BXDiffMatchesOSize[22m	[2;35m[22;0m
+[2m0x195757014[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_GetBXDiffMaxMemoryUsage[22m	[2;35m[22;0m
+[2m0x195757124[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_quicksort64[22m	[2;35m[22;0m
+[2m0x1957576b8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AACompressionOutputStreamOpen[22m	[2;35m[22;0m
+[2m0x195757a40[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CompressionWorkerDataCreate[22m	[2;35m[22;0m
+[2m0x195757b48[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CompressionWorkerProc[22m	[2;35m[22;0m
+[2m0x195757bdc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CompressionConsumerProc[22m	[2;35m[22;0m
+[2m0x195757cc0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCompressionOutputStreamWrite[22m	[2;35m[22;0m
+[2m0x195757df8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCompressionOutputStreamAbort[22m	[2;35m[22;0m
+[2m0x195757e04[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCompressionOutputStreamClose[22m	[2;35m[22;0m
+[2m0x195757f58[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCompressionOutputStreamFlush[22m	[2;35m[22;0m
+[2m0x1957580bc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_CompressionWorkerDataDestroy[22m	[2;35m[22;0m
+[2m0x195758118[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_generateBOM[22m	[2;35m[22;0m
+[2m0x195758e5c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_bomBeginProc[22m	[2;35m[22;0m
+[2m0x1957598ac[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_storeBlock[22m	[2;35m[22;0m
+[2m0x195759a1c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BOMEntryCompareProc[22m	[2;35m[22;0m
+[2m0x195759a5c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_createTree[22m	[2;35m[22;0m
+[2m0x19575a008[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_getPathsPK[22m	[2;35m[22;0m
+[2m0x19575a028[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_getSize64PK[22m	[2;35m[22;0m
+[2m0x19575a044[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_createBomInfo[22m	[2;35m[22;0m
+[2m0x19575a0e4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_createVIndex[22m	[2;35m[22;0m
+[2m0x19575a1d0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cmpBOMPath[22m	[2;35m[22;0m
+[2m0x19575a238[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_getTablePK[22m	[2;35m[22;0m
+[2m0x19575a5d4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractClonesBegin[22m	[2;35m[22;0m
+[2m0x19575a748[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractClonesEnd[22m	[2;35m[22;0m
+[2m0x19575a984[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractClonesBlob[22m	[2;35m[22;0m
+[2m0x19575a9e8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_extractClonesData[22m	[2;35m[22;0m
+[2m0x19575aaa0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_jsonPushLabel[22m	[2;35m[22;0m
+[2m0x19575ab58[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_jsonPushValue[22m	[2;35m[22;0m
+[2m0x19575ac10[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAJSONInputStreamOpen[22m	[2;35m[22;0m
+[2m0x19575acec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAJSONInputStreamClose[22m	[2;35m[22;0m
+[2m0x19575ad48[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAJSONInputStreamRead[22m	[2;35m[22;0m
+[2m0x19575b5d4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_array_compare[22m	[2;35m[22;0m
+[2m0x19575b5e4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m__Z13pc_array_initmm[22m	[2;35m[22;0m
+[2m0x19575b6a0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m__Z13pc_array_initm[22m	[2;35m[22;0m
+[2m0x19575b6a8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_array_free[22m	[2;35m[22;0m
+[2m0x19575b6b8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_array_compact[22m	[2;35m[22;0m
+[2m0x19575b72c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_array_append[22m	[2;35m[22;0m
+[2m0x19575b820[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_array_sort[22m	[2;35m[22;0m
+[2m0x19575b830[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_array_indirect_sort[22m	[2;35m[22;0m
+[2m0x19575b8f0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pc_array_aggregate[22m	[2;35m[22;0m
+[2m0x19575bc38[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convertBegin[22m	[2;35m[22;0m
+[2m0x19575c1b8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convertEnd[22m	[2;35m[22;0m
+[2m0x19575c6a4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convertBlob[22m	[2;35m[22;0m
+[2m0x19575c9cc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convertPayload[22m	[2;35m[22;0m
+[2m0x19575ccdc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convertPadding[22m	[2;35m[22;0m
+[2m0x19575ccf8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_reserveExtraFields[22m	[2;35m[22;0m
+[2m0x19575cd88[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_resolveFields[22m	[2;35m[22;0m
+[2m0x19575d120[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_writeMetadata[22m	[2;35m[22;0m
+[2m0x19575d2dc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_insertUINTField[22m	[2;35m[22;0m
+[2m0x19575d390[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_reserveBlobPayload[22m	[2;35m[22;0m
+[2m0x19575d430[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_readFromDBProc[22m	[2;35m[22;0m
+[2m0x19575d438[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_archiveWriterProc[22m	[2;35m[22;0m
+[2m0x19575d46c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_processDATEnd[22m	[2;35m[22;0m
+[2m0x19575d66c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_insertBLOBField[22m	[2;35m[22;0m
+[2m0x19575ecd4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_patchCacheKeyFromSHA1[22m	[2;35m[22;0m
+[2m0x19575ed1c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_patchCacheOpenFromURL[22m	[2;35m[22;0m
+[2m0x19575edec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_patchCacheClose[22m	[2;35m[22;0m
+[2m0x19575ee08[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_patchCacheLookup[22m	[2;35m[22;0m
+[2m0x19575ef44[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_patchCacheUpdate[22m	[2;35m[22;0m
+[2m0x19575f168[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_aaSequentialDecompressionIStreamOpen[22m	[2;35m[22;0m
+[2m0x19575fa40[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaDecompressionStreamRefill[22m	[2;35m[22;0m
+[2m0x19575fb84[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaDecompressionStreamReadInput[22m	[2;35m[22;0m
+[2m0x19575fc60[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaDecompressionStreamClose[22m	[2;35m[22;0m
+[2m0x19575fd10[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaDecompressionStreamRead[22m	[2;35m[22;0m
+[2m0x19576044c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaDecompressionStreamAbort[22m	[2;35m[22;0m
+[2m0x195760464[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_AAMemoryInputStreamOpen[22m	[2;35m[22;0m
+[2m0x195760590[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_memoryInputStreamClose[22m	[2;35m[22;0m
+[2m0x1957605ac[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_memoryInputStreamCancel[22m	[2;35m[22;0m
+[2m0x1957605c0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_memoryInputStreamRead[22m	[2;35m[22;0m
+[2m0x1957605e0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_memoryInputStreamPRead[22m	[2;35m[22;0m
+[2m0x195760658[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_memoryInputStreamSeek[22m	[2;35m[22;0m
+[2m0x1957606a8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_LargeFileWorker[22m	[2;35m[22;0m
+[2m0x195760cc4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_LargeFileConsumer[22m	[2;35m[22;0m
+[2m0x195760d80[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_GetLargeFileMaxMemoryUsage[22m	[2;35m[22;0m
+[2m0x195760e38[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_GetLargeFileControlsWithStreams[22m	[2;35m[22;0m
+[2m0x195761590[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_add_control[22m	[2;35m[22;0m
+[2m0x1957616bc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_sanitize_internal_controls[22m	[2;35m[22;0m
+[2m0x195761788[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_internal_controls[22m	[2;35m[22;0m
+[2m0x195761810[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_GetLargeFileControls[22m	[2;35m[22;0m
+[2m0x195761908[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_chunk_compare_by_rating[22m	[2;35m[22;0m
+[2m0x195761918[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_chunk_compare_by_position[22m	[2;35m[22;0m
+[2m0x195761930[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_convert_block_controls[22m	[2;35m[22;0m
+[2m0x195761ab0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fingerprint_worker[22m	[2;35m[22;0m
+[2m0x195761dc8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_fingerprint_consumer[22m	[2;35m[22;0m
+[2m0x195761f88[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressGetEncoderFilter[22m	[2;35m[22;0m
+[2m0x195761fa8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressGetDecoderFilter[22m	[2;35m[22;0m
+[2m0x195761fc8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressGetEncoderDescription[22m	[2;35m[22;0m
+[2m0x195761fe8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressGetEncoderDecoder[22m	[2;35m[22;0m
+[2m0x195761ff4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressGetDecoderKey[22m	[2;35m[22;0m
+[2m0x195762020[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressGetDecoderDescription[22m	[2;35m[22;0m
+[2m0x195762040[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_aaCacheStreamOpen[22m	[2;35m[22;0m
+[2m0x195762328[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCacheStreamSeek[22m	[2;35m[22;0m
+[2m0x1957623b4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCacheStreamPRead[22m	[2;35m[22;0m
+[2m0x195762550[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCacheStreamPWrite[22m	[2;35m[22;0m
+[2m0x195762714[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCacheStreamRead[22m	[2;35m[22;0m
+[2m0x19576271c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCacheStreamWrite[22m	[2;35m[22;0m
+[2m0x195762724[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCacheStreamCancel[22m	[2;35m[22;0m
+[2m0x195762730[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCacheStreamClose[22m	[2;35m[22;0m
+[2m0x195762874[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aaCacheStreamTruncate[22m	[2;35m[22;0m
+[2m0x19576291c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cachePageGet[22m	[2;35m[22;0m
+[2m0x195762a90[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cachePageReadFromDisk[22m	[2;35m[22;0m
+[2m0x195762c48[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cachePageEvict[22m	[2;35m[22;0m
+[2m0x195762db8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cacheFlush[22m	[2;35m[22;0m
+[2m0x195762e8c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZVNEncode[22m	[2;35m[22;0m
+[2m0x195762eb4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZVNDecode[22m	[2;35m[22;0m
+[2m0x195762edc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getOLDEntryType[22m	[2;35m[22;0m
+[2m0x195762f0c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getAAEntryType[22m	[2;35m[22;0m
+[2m0x195762f3c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_setAAHeaderFromHeader_v10[22m	[2;35m[22;0m
+[2m0x1957630f8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_setAAHeaderFromHeader_ODC[22m	[2;35m[22;0m
+[2m0x1957633f0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_setAAHeaderFromHeader_NEWC[22m	[2;35m[22;0m
+[2m0x195763964[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_setHeaderFromValues_v10[22m	[2;35m[22;0m
+[2m0x1957639bc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_parseFields[22m	[2;35m[22;0m
+[2m0x195763e38[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_yaa_serializeFields[22m	[2;35m[22;0m
+[2m0x19576441c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ECCGenerateThreadProc[22m	[2;35m[22;0m
+[2m0x195764630[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ECCFixThreadProc[22m	[2;35m[22;0m
+[2m0x1957648f0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveECCGenerateCommon[22m	[2;35m[22;0m
+[2m0x195764f98[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ParallelArchiveECCFixCommon[22m	[2;35m[22;0m
+[2m0x19576594c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ParallelArchiveECCVerifyCommon[22m	[2;35m[22;0m
+[2m0x195765b2c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OECCStreamCreate[22m	[2;35m[22;0m
+[2m0x195765ccc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_checkEOF[22m	[2;35m[22;0m
+[2m0x195765d30[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OECCStreamDestroy[22m	[2;35m[22;0m
+[2m0x195765d7c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OECCStreamGetDataPtr[22m	[2;35m[22;0m
+[2m0x195765d94[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OECCStreamGetDataSize[22m	[2;35m[22;0m
+[2m0x195765dac[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_OECCStreamWrite[22m	[2;35m[22;0m
+[2m0x195766140[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferCreate[22m	[2;35m[22;0m
+[2m0x1957661d4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferIncreaseCapacity[22m	[2;35m[22;0m
+[2m0x195766250[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferDestroy[22m	[2;35m[22;0m
+[2m0x195766294[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferCreateWithData[22m	[2;35m[22;0m
+[2m0x1957662e8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferGetDataSize[22m	[2;35m[22;0m
+[2m0x1957662f0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferGetFreeSize[22m	[2;35m[22;0m
+[2m0x1957662fc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferGetDataPtr[22m	[2;35m[22;0m
+[2m0x19576630c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferGetFreePtr[22m	[2;35m[22;0m
+[2m0x195766358[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferDecreaseSize[22m	[2;35m[22;0m
+[2m0x1957663e0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferIncreaseSize[22m	[2;35m[22;0m
+[2m0x19576645c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferClear[22m	[2;35m[22;0m
+[2m0x195766468[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferIsEmpty[22m	[2;35m[22;0m
+[2m0x195766478[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferFillFromBuffer[22m	[2;35m[22;0m
+[2m0x19576652c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferFillFromBufferWithCapacityIncrease[22m	[2;35m[22;0m
+[2m0x1957665a8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferFlushToBuffer[22m	[2;35m[22;0m
+[2m0x195766650[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferFillFromIStream[22m	[2;35m[22;0m
+[2m0x195766710[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferFlushToOStream[22m	[2;35m[22;0m
+[2m0x1957667f4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemBufferTransmit[22m	[2;35m[22;0m
+[2m0x195766970[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MappedBufferCreateWithFilename[22m	[2;35m[22;0m
+[2m0x195766bc4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MappedBufferDestroy[22m	[2;35m[22;0m
+[2m0x195766c28[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MappedBufferGetDataSize[22m	[2;35m[22;0m
+[2m0x195766c30[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_verifyDirThreadProc[22m	[2;35m[22;0m
+[2m0x19576770c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_verifyDirBeginEntry[22m	[2;35m[22;0m
+[2m0x195767a2c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_verifyDirEndEntry[22m	[2;35m[22;0m
+[2m0x195767bcc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_verifyDirBlob[22m	[2;35m[22;0m
+[2m0x195767c18[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_verifyDirPayload[22m	[2;35m[22;0m
+[2m0x195767c74[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBSessionCreate[22m	[2;35m[22;0m
+[2m0x195767ec8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_isValidAliasOrEngine[22m	[2;35m[22;0m
+[2m0x195767f74[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBSessionDestroy[22m	[2;35m[22;0m
+[2m0x195767fb8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBRequestOpenForWriting[22m	[2;35m[22;0m
+[2m0x195768080[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBRequestWrite[22m	[2;35m[22;0m
+[2m0x19576808c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBRequestCloseAndGetKey[22m	[2;35m[22;0m
+[2m0x1957680c8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBRequestOpenForReading[22m	[2;35m[22;0m
+[2m0x1957681b8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBRequestRead[22m	[2;35m[22;0m
+[2m0x1957681c4[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBRequestClose[22m	[2;35m[22;0m
+[2m0x195768200[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBSetCreate[22m	[2;35m[22;0m
+[2m0x195768400[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBSetDestroy[22m	[2;35m[22;0m
+[2m0x19576852c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBReadRequestOpenWithSet[22m	[2;35m[22;0m
+[2m0x19576866c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBCloneWithSet[22m	[2;35m[22;0m
+[2m0x195769228[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_indexBeginProc[22m	[2;35m[22;0m
+[2m0x195769310[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_indexPayloadAndPaddingProc[22m	[2;35m[22;0m
+[2m0x195769344[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cmpINode[22m	[2;35m[22;0m
+[2m0x19576935c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cmpIndex[22m	[2;35m[22;0m
+[2m0x195769374[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_cmpSortPath[22m	[2;35m[22;0m
+[2m0x195769380[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_toOctal6[22m	[2;35m[22;0m
+[2m0x1957693d4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_toHex8[22m	[2;35m[22;0m
+[2m0x19576972c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SemInit[22m	[2;35m[22;0m
+[2m0x195769778[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_writerReleaseSem[22m	[2;35m[22;0m
+[2m0x195769864[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_writerReceiveData[22m	[2;35m[22;0m
+[2m0x1957699ec[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_ParallelArchiveEncoderProc[22m	[2;35m[22;0m
+[2m0x195769fec[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_writerAcquireEmpty[22m	[2;35m[22;0m
+[2m0x19576a210[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_forceInPlaceControls[22m	[2;35m[22;0m
+[2m0x19576a768[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_initDiffSegmentVector[22m	[2;35m[22;0m
+[2m0x19576a774[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_reserveDiffSegmentVector[22m	[2;35m[22;0m
+[2m0x19576a800[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pushDiffSegment[22m	[2;35m[22;0m
+[2m0x19576a894[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_pushControls[22m	[2;35m[22;0m
+[2m0x19576a994[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_mergeDiffSegmentVectors[22m	[2;35m[22;0m
+[2m0x19576ada8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_mergeDiffSegmentEventCompareProc[22m	[2;35m[22;0m
+[2m0x19576ade0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_getComboControlsFromMergedDiffSegmentVectors[22m	[2;35m[22;0m
+[2m0x19576b034[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rawimg_force_in_place[22m	[2;35m[22;0m
+[2m0x19576bbf0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_merge_controls[22m	[2;35m[22;0m
+[2m0x19576bcd8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SimStreamClose[22m	[2;35m[22;0m
+[2m0x19576be40[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SimStreamPRead[22m	[2;35m[22;0m
+[2m0x19576be48[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SimStreamPWrite[22m	[2;35m[22;0m
+[2m0x19576be50[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_SimStreamSimulate[22m	[2;35m[22;0m
+[2m0x19576bfa8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_compare_extents_by_position[22m	[2;35m[22;0m
+[2m0x19576bfc0[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rawimg_destroy[22m	[2;35m[22;0m
+[2m0x19576c06c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rawimg_show[22m	[2;35m[22;0m
+[2m0x19576c24c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rawimg_create_with_path[22m	[2;35m[22;0m
+[2m0x19576c530[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_rawimg_add_fork[22m	[2;35m[22;0m
+[2m0x19576c69c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_rawimg_add_volume[22m	[2;35m[22;0m
+[2m0x19576c6a4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_rawimg_verify[22m	[2;35m[22;0m
+[2m0x19576cb80[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rawimg_get_digests[22m	[2;35m[22;0m
+[2m0x19576d7e0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_rawimg_free_chunks[22m	[2;35m[22;0m
+[2m0x19576d858[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_rawimg_digest_worker[22m	[2;35m[22;0m
+[2m0x19576d9fc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_compare_digest_tasks[22m	[2;35m[22;0m
+[2m0x19576da2c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rawimg_set_fork_types[22m	[2;35m[22;0m
+[2m0x19576dd90[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_compare_copy_fork_5[22m	[2;35m[22;0m
+[2m0x19576dde8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_compare_copy_fork_4[22m	[2;35m[22;0m
+[2m0x19576de20[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aggregate_copy_fork[22m	[2;35m[22;0m
+[2m0x19576de38[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_compare_copy_fork_3[22m	[2;35m[22;0m
+[2m0x19576deec[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rawimg_save_to_stream[22m	[2;35m[22;0m
+[2m0x19576e364[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_rawimg_create_with_stream[22m	[2;35m[22;0m
+[2m0x19576e8c4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_rawimg_allocate_header_and_footer[22m	[2;35m[22;0m
+[2m0x19576e920[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_compare_forks_by_extent[22m	[2;35m[22;0m
+[2m0x19576e938[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_aggregate_identical_forks[22m	[2;35m[22;0m
+[2m0x19576e95c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_compare_forks_by_position[22m	[2;35m[22;0m
+[2m0x19576ef18[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_BXPatch4[22m	[2;35m[22;0m
+[2m0x19576f62c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BufferDecoderInit[22m	[2;35m[22;0m
+[2m0x19576f694[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BufferDecoderRead[22m	[2;35m[22;0m
+[2m0x19576f7e8[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_BufferDecoderDestroy[22m	[2;35m[22;0m
+[2m0x19576f7f8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_transcodeIThreadProc[22m	[2;35m[22;0m
+[2m0x19576fc00[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_pcFileRead[22m	[2;35m[22;0m
+[2m0x19576fc04[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_transcodeOThreadBeginProc[22m	[2;35m[22;0m
+[2m0x19576fd40[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_transcodeOThreadEndProc[22m	[2;35m[22;0m
+[2m0x19576fd50[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_transcodeOThreadPayloadProc[22m	[2;35m[22;0m
+[2m0x19576fda8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_transcodeOThreadProc[22m	[2;35m[22;0m
+[2m0x195770784[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemGateReserve[22m	[2;35m[22;0m
+[2m0x195770984[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemGateFree[22m	[2;35m[22;0m
+[2m0x195770b60[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemGateDestroy[22m	[2;35m[22;0m
+[2m0x195770d50[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_MemGateInit[22m	[2;35m[22;0m
+[2m0x195770f20[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_loadDirectoryThreadProc[22m	[2;35m[22;0m
+[2m0x1957710fc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_InoTableEntryCmpProc[22m	[2;35m[22;0m
+[2m0x19577113c[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_loadDirectory[22m	[2;35m[22;0m
+[2m0x19577166c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_loadDirectoryProc[22m	[2;35m[22;0m
+[2m0x195771990[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_loadManifest[22m	[2;35m[22;0m
+[2m0x195771f6c[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_loadManifestProc[22m	[2;35m[22;0m
+[2m0x195772828[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_lookupEntry[22m	[2;35m[22;0m
+[2m0x195772908[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_mergeContents[22m	[2;35m[22;0m
+[2m0x195772d68[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_stringCompareProc[22m	[2;35m[22;0m
+[2m0x195772d74[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_applyRules[22m	[2;35m[22;0m
+[2m0x1957732f4[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_markFilesMatchingPrefixArray[22m	[2;35m[22;0m
+[2m0x195773844[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_fixOpsForHardLinkClusters[22m	[2;35m[22;0m
+[2m0x195773bc8[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_initOps[22m	[2;35m[22;0m
+[2m0x195774254[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_updateOps[22m	[2;35m[22;0m
+[2m0x195774afc[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_checkOps[22m	[2;35m[22;0m
+[2m0x195774d14[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_dumpContentsEntries[22m	[2;35m[22;0m
+[2m0x195775040[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_processPatchThreadProc[22m	[2;35m[22;0m
+[2m0x195775630[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_computePatches[22m	[2;35m[22;0m
+[2m0x195776944[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_generatePatch[22m	[2;35m[22;0m
+[2m0x195777448[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_parallelArchiveWrite[22m	[2;35m[22;0m
+[2m0x195777474[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_dumpStringArray[22m	[2;35m[22;0m
+[2m0x1957775b0[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m__ZL17dumpContentsStatsPK17DirectoryContents[22m	[2;35m[22;0m
+[2m0x195777708[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m__ZL17dumpContentsStatsPK21DirectoryDiffContents[22m	[2;35m[22;0m
+[2m0x195777910[22m:  [2;36m(__TEXT,__text) private[22;0m	[1m_DirectoryEntryPathCompareProc[22m	[2;35m[22;0m
+[2m0x195777928[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZFSEEncode[22m	[2;35m[22;0m
+[2m0x195777950[22m:  [2;36m(__TEXT,__text) non-external (was a private external)[22;0m	[1m_PCompressLZFSEDecode[22m	[2;35m[22;0m
+[2m0x195777978[22m:  [2;36m(__TEXT,__text) private[22;0m	[1mpc_log_error.cold.1[22m	[2;35m[22;0m
+[2m0x1957779cc[22m:  [2;36m(__TEXT,__text) private[22;0m	[1mjoinThread.cold.1[22m	[2;35m[22;0m
+[2m0x195777a08[22m:  [2;36m(__TEXT,__text) private[22;0m	[1mgetBXDiffControls.cold.1[22m	[2;35m[22;0m
+[2m0x19577bede[22m:  [2;36m(__TEXT,__cstring) private[22;0m	[1mserializeHexString.digit[22m	[2;35m[22;0m
+[2m0x195784f8f[22m:  [2;36m(__TEXT,__cstring) private[22;0m	[1mtoOctal6.oct[22m	[2;35m[22;0m
+[2m0x195784f98[22m:  [2;36m(__TEXT,__cstring) private[22;0m	[1mtoHex8.hex[22m	[2;35m[22;0m
+[2m0x195787a80[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_ECC65537_G[22m	[2;35m[22;0m
+[2m0x195787b08[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_old_resource_fork_map[22m	[2;35m[22;0m
+[2m0x195787b94[22m:  [2;36m(__TEXT,__const) private[22;0m	[1m_CKSUMTable[22m	[2;35m[22;0m
+[2m0x195788198[22m:  [2;36m(__TEXT,__const) private[22;0m	[1mpatchCacheKeyFromSHA1.hex[22m	[2;35m[22;0m
+[2m0x1e0f2da48[22m:  [2;36m(__DATA_CONST,__const) private[22;0m	[1m___block_descriptor_tmp[22m	[2;35m[22;0m
+[2m0x1e0f2db48[22m:  [2;36m(__DATA_CONST,__const) private[22;0m	[1mrawimg_force_in_place.pass_name[22m	[2;35m[22;0m
+[2m0x1e98d7308[22m:  [2;36m(__AUTH_CONST,__const) non-external (was a private external)[22;0m	[1m_ParallelArchiveDBSession_FILE[22m	[2;35m[22;0m
+[2m0x1e64e1350[22m:  [2;36m(__DATA_DIRTY,__data) private[22;0m	[1mgetErrorContextKey.errorContextOnce[22m	[2;35m[22;0m
+[2m0x1e64e1360[22m:  [2;36m(__DATA_DIRTY,__bss) private[22;0m	[1m_gErrorContextKey[22m	[2;35m[22;0m
+[2m0x195743abc[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_BXDiff5[22m	[2;35m[22;0m
+[2m0x195747dd0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_BXDiff5GetPatchInfo[22m	[2;35m[22;0m
+[2m0x195743ac8[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_BXDiff5WithIndividualPatches[22m	[2;35m[22;0m
+[2m0x195747e34[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_BXPatch5[22m	[2;35m[22;0m
+[2m0x195748abc[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_BXPatch5FileWithFlags[22m	[2;35m[22;0m
+[2m0x195748d78[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_BXPatch5InPlace[22m	[2;35m[22;0m
+[2m0x195747edc[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_BXPatch5StreamWithFlags[22m	[2;35m[22;0m
+[2m0x195747e8c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_BXPatch5WithFlags[22m	[2;35m[22;0m
+[2m0x19576e988[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_BXPatchFile[22m	[2;35m[22;0m
+[2m0x195775a38[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_DirectoryDiff[22m	[2;35m[22;0m
+[2m0x19572e38c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_DirectoryPatch[22m	[2;35m[22;0m
+[2m0x195755118[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ISparseArchiveStreamCreate[22m	[2;35m[22;0m
+[2m0x19575564c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ISparseArchiveStreamDestroy[22m	[2;35m[22;0m
+[2m0x1957556a0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ISparseArchiveStreamRead[22m	[2;35m[22;0m
+[2m0x19574b268[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_PCompressFilter[22m	[2;35m[22;0m
+[2m0x195752ef4[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveCheckAndFix[22m	[2;35m[22;0m
+[2m0x19576fe84[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveCombine[22m	[2;35m[22;0m
+[2m0x19575b9d0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveConvert[22m	[2;35m[22;0m
+[2m0x195764f78[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveECCFixBuffer[22m	[2;35m[22;0m
+[2m0x195764f3c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveECCFixFileSegment[22m	[2;35m[22;0m
+[2m0x195764f58[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveECCGenerateFromBuffer[22m	[2;35m[22;0m
+[2m0x195764f20[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveECCGenerateFromFileSegment[22m	[2;35m[22;0m
+[2m0x195765930[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveECCVerifyBuffer[22m	[2;35m[22;0m
+[2m0x195765b14[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveECCVerifyFileSegment[22m	[2;35m[22;0m
+[2m0x19574c37c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveExtract[22m	[2;35m[22;0m
+[2m0x19575a258[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveExtractClones[22m	[2;35m[22;0m
+[2m0x195739658[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveExtractSubtree[22m	[2;35m[22;0m
+[2m0x195758e54[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveGenerateBOM[22m	[2;35m[22;0m
+[2m0x195758110[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveGenerateMSUBOM[22m	[2;35m[22;0m
+[2m0x195729da0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveGetPayloadSize[22m	[2;35m[22;0m
+[2m0x195769a08[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveOLDWriterAddEntry[22m	[2;35m[22;0m
+[2m0x195769440[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveOLDWriterCreate[22m	[2;35m[22;0m
+[2m0x19576a080[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveOLDWriterDestroy[22m	[2;35m[22;0m
+[2m0x195735bf8[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveRead[22m	[2;35m[22;0m
+[2m0x195736eec[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveReadMetadata[22m	[2;35m[22;0m
+[2m0x19573b72c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveSearch[22m	[2;35m[22;0m
+[2m0x1957687a8[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveSort[22m	[2;35m[22;0m
+[2m0x195767230[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveVerifyDir[22m	[2;35m[22;0m
+[2m0x19572329c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveWriteDirContents[22m	[2;35m[22;0m
+[2m0x19572ae9c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveWriteEntryData[22m	[2;35m[22;0m
+[2m0x19572aca0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveWriteEntryHeader[22m	[2;35m[22;0m
+[2m0x19572ab1c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveWriterCreate[22m	[2;35m[22;0m
+[2m0x19572ab9c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveWriterCreateLegacy[22m	[2;35m[22;0m
+[2m0x19572abc0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelArchiveWriterDestroy[22m	[2;35m[22;0m
+[2m0x19574772c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionAFSCCompress[22m	[2;35m[22;0m
+[2m0x1957476ec[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionAFSCFixupMetadata[22m	[2;35m[22;0m
+[2m0x195746468[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionAFSCFixupMetadataEx[22m	[2;35m[22;0m
+[2m0x195746384[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionAFSCGetMetadata[22m	[2;35m[22;0m
+[2m0x1957460e8[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionAFSCGetMetadataFD[22m	[2;35m[22;0m
+[2m0x19574595c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionAFSCStreamClose[22m	[2;35m[22;0m
+[2m0x195745188[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionAFSCStreamOpen[22m	[2;35m[22;0m
+[2m0x19574577c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionAFSCStreamWrite[22m	[2;35m[22;0m
+[2m0x1957476f4[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionAFSCUseMaxEmbeddedSize[22m	[2;35m[22;0m
+[2m0x195761f30[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionDecode[22m	[2;35m[22;0m
+[2m0x195761ed0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionEncode[22m	[2;35m[22;0m
+[2m0x195732b3c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionEnterThreadErrorContext[22m	[2;35m[22;0m
+[2m0x19575e6ac[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionFileClose[22m	[2;35m[22;0m
+[2m0x19575d724[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionFileOpen[22m	[2;35m[22;0m
+[2m0x19575e888[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionFileRead[22m	[2;35m[22;0m
+[2m0x19575e7ac[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionFileSeek[22m	[2;35m[22;0m
+[2m0x19575e844[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionFileWrite[22m	[2;35m[22;0m
+[2m0x195753c50[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionGetCompressedSize[22m	[2;35m[22;0m
+[2m0x1957660d4[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionIStreamAbort[22m	[2;35m[22;0m
+[2m0x195765fe0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionIStreamCreate[22m	[2;35m[22;0m
+[2m0x1957660f4[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionIStreamDestroy[22m	[2;35m[22;0m
+[2m0x1957660b0[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionIStreamRead[22m	[2;35m[22;0m
+[2m0x195732b40[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionLeaveThreadErrorContext[22m	[2;35m[22;0m
+[2m0x195765fd8[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionOStreamAbort[22m	[2;35m[22;0m
+[2m0x195765f6c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionOStreamCreate[22m	[2;35m[22;0m
+[2m0x195765fdc[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionOStreamDestroy[22m	[2;35m[22;0m
+[2m0x195765fd4[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionOStreamWrite[22m	[2;35m[22;0m
+[2m0x195732b44[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionUpdateError[22m	[2;35m[22;0m
+[2m0x195732b7c[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_ParallelCompressionUpdateWarning[22m	[2;35m[22;0m
+[2m0x195733108[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_RawImageDiff[22m	[2;35m[22;0m
+[2m0x195751008[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_RawImageGetPatchInfo[22m	[2;35m[22;0m
+[2m0x195752d34[22m:  [2;36m(__TEXT,__text) external[22;0m	[1m_RawImagePatch[22m	[2;35m[22;0m
+              [2;36m(undefined) external[22;0m	[1m_BZ2_bzDecompress[22m	[2;35m (from libbz2.1.0.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_BZ2_bzDecompressEnd[22m	[2;35m (from libbz2.1.0.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_BZ2_bzDecompressInit[22m	[2;35m (from libbz2.1.0.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CC_SHA1_Final[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CC_SHA1_Init[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CC_SHA1_Update[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CC_SHA256_Final[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CC_SHA256_Init[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CC_SHA256_Update[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CFArrayGetCount[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CFArrayGetValueAtIndex[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CFErrorCopyDescription[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CFErrorCreateWithUserInfoKeysAndValues[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CFRelease[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CFStringCreateWithCString[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CFStringGetCString[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CFStringGetCStringPtr[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_CFStringGetLength[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m__Block_release[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m__DefaultRuneLocale[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m__NSConcreteStackBlock[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___CFConstantStringClassReference[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___chkstk_darwin[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___error[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___maskrune[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___memcpy_chk[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___memset_chk[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___stack_chk_fail[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___stack_chk_guard[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___stderrp[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___strlcat_chk[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___strlcpy_chk[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___tolower[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m___toupper[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m__os_log_default[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m__os_log_error_impl[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m__os_log_impl[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m__qtn_file_apply_to_path[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_add_flag_np[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_create_entry[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_free[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_get_entry[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_get_file[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_get_flag_np[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_get_flagset_np[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_get_permset_mask_np[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_get_qualifier[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_get_tag_type[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_init[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_set_file[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_set_permset_mask_np[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_set_qualifier[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_acl_set_tag_type[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_bind[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_bsearch[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_bzero[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_calloc[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_chdir[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_chflags[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_chmod[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_chown[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_clonefile[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_close[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_closedir[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_compression_decode_buffer[22m	[2;35m (from libcompression.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_compression_decode_scratch_buffer_size[22m	[2;35m (from libcompression.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_compression_encode_buffer[22m	[2;35m (from libcompression.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_compression_encode_scratch_buffer_size[22m	[2;35m (from libcompression.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_compression_stream_destroy[22m	[2;35m (from libcompression.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_compression_stream_identify_algorithm[22m	[2;35m (from libcompression.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_compression_stream_init[22m	[2;35m (from libcompression.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_compression_stream_process[22m	[2;35m (from libcompression.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_confstr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_ctime_r[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_dispatch_block_create[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fchflags[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fchmod[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fchown[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fclose[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fcntl[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_feof[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_ferror[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_ffsctl[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fgetxattr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fopen[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fpathconf[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fprintf[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fputc[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fread[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_free[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fremovexattr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fsctl[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fsetattrlist[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fsetxattr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fstat[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fsync[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_ftruncate[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_futimes[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_fwrite[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getattrlist[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getcwd[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getenv[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getgrgid_r[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getgrnam_r[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getpagesize[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getpid[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getpwnam_r[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getpwuid_r[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_gettimeofday[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_getxattr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_issetugid[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_kCFAllocatorDefault[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_kCFErrorLocalizedDescriptionKey[22m	[2;35m (from CoreFoundation)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lchflags[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lchmod[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lchown[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_link[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_listxattr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lseek[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lstat[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_auto_decoder[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_code[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_end[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_stream_buffer_bound[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_lzma_stream_decoder[22m	[2;35m (from liblzma.5.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_malloc[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mbr_gid_to_uuid[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mbr_sid_to_string[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mbr_sid_to_uuid[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mbr_string_to_sid[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mbr_uid_to_uuid[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mbr_uuid_to_id[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mbr_uuid_to_sid[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memchr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memcmp[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memcpy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memmem[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memmove[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memset[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memset_pattern16[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_memset_s[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mkdir[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mkdtemp[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mkfifo[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mknod[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mkostemp[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mkstemp[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_mmap[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_munmap[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_open[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_open_dprotected_np[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_opendir[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_os_log_type_enabled[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pclose[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_popen[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pread[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_attr_destroy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_attr_init[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_attr_set_qos_class_np[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_attr_setstacksize[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_cond_destroy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_cond_init[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_cond_signal[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_cond_wait[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_create[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_get_qos_class_np[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_getspecific[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_join[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_key_create[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_mutex_destroy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_mutex_init[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_mutex_lock[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_mutex_unlock[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_once[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_self[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pthread_setspecific[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_pwrite[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_qos_class_self[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_qsort[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_qsort_r[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_rand[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_read[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_readdir_r[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_readlink[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_reallocf[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_realpath$DARWIN_EXTSN[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_removexattr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_rename[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_rmdir[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_setattrlist[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_setxattr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_snprintf[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_socket[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_stat[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_statfs[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strchr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strcmp[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strdup[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strerror[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strlcpy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strlen[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strncasecmp[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strncmp[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strncpy[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strrchr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strstr[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strtol[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_strtoull[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_symlink[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_sysconf[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_sysctlbyname[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_time[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_truncate[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_unlink[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_usleep[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_utimes[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_uuid_parse[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_uuid_unparse_upper[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_valloc[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_vfprintf[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_vsnprintf[22m	[2;35m (from libSystem.B.dylib)[22;0m
+              [2;36m(undefined) external[22;0m	[1m_write[22m	[2;35m (from libSystem.B.dylib)[22;0m
+

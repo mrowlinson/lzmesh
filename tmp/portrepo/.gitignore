@@ -1,0 +1,16 @@
+# Build artifacts
+*.o
+*.a
+port_cli
+oracle_probe
+__pycache__/
+*.pyc
+
+# Results (battery lane output, per-campaign dirs)
+results/
+tmp-selftest-*/
+
+# Provenance hygiene: never commit dirty-side or scratch material.
+# P10.10 — research/ and tmp/ ignored from the very first commit.
+research/
+tmp/

@@ -1,0 +1,13 @@
+U1a-K2: enc=7961 ns=23000 LIT(ti1) tc4 tot2
+U1a-K3: enc=7961 ns=24000 LIT(ti1) tc4 tot2
+U1a-K4: enc=7961 ns=23000 LIT(ti1) tc4 tot2
+U1a-K5: enc=7897 ns=26000 S(ti1,d12,L5,sel4) tc7 tot1
+U1a-K6: enc=7896 ns=26000 S(ti1,d12,L6,sel4) tc7 tot1
+U1a-K8: enc=7894 ns=26000 S(ti2,d12,L8,sel4) tc8 tot1
+U1a-K10: enc=7892 ns=26000 S(ti2,d12,L10,sel4) tc8 tot1
+U1a-K12: enc=7890 ns=26000 S(ti2,d12,L12,sel4) tc8 tot1
+U1bP200-K2: enc=7887 ns=25000 LIT(ti1) tc6 tot0
+U1bP200-K3: enc=7887 ns=25000 S(ti1,d8,L3,sel4) tc7 tot0
+U1bP200-K4: enc=7886 ns=25000 S(ti1,d8,L4,sel4) tc7 tot0
+U1bP200-K5: enc=7885 ns=25000 S(ti1,d8,L5,sel4) tc7 tot0
+U1bP200-K6: enc=7884 ns=25000 S(ti1,d8,L6,sel4) tc7 tot0

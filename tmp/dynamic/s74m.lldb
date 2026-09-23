@@ -1,0 +1,5 @@
+target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
+br set -n main
+run
+image dump symtab libcompression.dylib
+quit

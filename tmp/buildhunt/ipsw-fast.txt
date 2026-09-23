@@ -1,0 +1,10 @@
+=== fast targeted pass ===
+--- /Users/mrowlinson/Library/Caches
+--- /Users/mrowlinson/Downloads
+--- /Library/Caches
+--- /opt
+--- /Volumes/Media
+--- /Users/Shared
+--- /Users/mrowlinson/Library/Application Support
+=== ipsw tool cache? ===
+done

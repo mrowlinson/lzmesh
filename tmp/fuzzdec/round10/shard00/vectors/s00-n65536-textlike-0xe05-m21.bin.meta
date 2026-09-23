@@ -1,0 +1,16 @@
+{
+  "input": "s00-n65536-textlike",
+  "selector": "0xe05",
+  "raw_len": 65536,
+  "stream_len": 11644,
+  "stream_sha": "58cb55de2d395975",
+  "mut": "byte1",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 21,
+  "mut_len": 11644,
+  "mut_sha": "49996ae9fe471772",
+  "vector": "s00-n65536-textlike-0xe05-m21.bin"
+}

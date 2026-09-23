@@ -1,0 +1,16 @@
+{
+  "input": "s06-n64-alphabet",
+  "selector": "0xe00",
+  "raw_len": 64,
+  "stream_len": 51,
+  "stream_sha": "fa43228f50ebb1bb",
+  "mut": "bit1",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 19,
+  "mut_len": 51,
+  "mut_sha": "157b4e2f4ed6f26c",
+  "vector": "s06-n64-alphabet-0xe00-m19.bin"
+}

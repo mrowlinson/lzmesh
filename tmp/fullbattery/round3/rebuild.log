@@ -1,0 +1,10 @@
+rm -f src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o src/port_cli.o liblzmesh.a port_cli tests/unit/test_e00_vectors tests/unit/test_roundtrip
+rm -rf results tmp-selftest-*
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/lzmesh_dec.o src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/lzmesh_enc.o src/lzmesh_enc.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/port_cli.o src/port_cli.c
+ar rcs liblzmesh.a src/lzmesh_dec.o src/lzmesh_enc.o
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o port_cli src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o
+ar rcs liblzmesh.a src/lzmesh_dec.o src/lzmesh_enc.o
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o tests/unit/test_e00_vectors tests/unit/test_e00_vectors.c liblzmesh.a
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o tests/unit/test_roundtrip tests/unit/test_roundtrip.c liblzmesh.a

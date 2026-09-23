@@ -1,0 +1,21 @@
+exit=0
+PASS  shaper12-veto Le01 trailing-short n=25
+PASS  shaper12-veto Le01 interior-r2 n=26
+PASS  shaper12-veto Le01 adjacent-shorts n=26
+PASS  shaper12-veto Le01 tier1 n=13
+PASS  shaper12-veto Le01 tier2 n=24
+PASS  shaper12-veto Le01 lit-huf n=130
+PASS  shaper12-veto Le05 trailing-short n=25
+PASS  shaper12-veto Le05 interior-r2 n=26
+PASS  shaper12-veto Le05 adjacent-shorts n=26
+PASS  shaper12-veto Le05 tier1 n=13
+PASS  shaper12-veto Le05 tier2 n=24
+PASS  shaper12-veto Le05 lit-huf n=130
+PASS  shaper12-veto Le09 trailing-short n=25
+PASS  shaper12-veto Le09 interior-r2 n=26
+PASS  shaper12-veto Le09 adjacent-shorts n=26
+PASS  shaper12-veto Le09 tier1 n=13
+PASS  shaper12-veto Le09 tier2 n=24
+PASS  shaper12-veto Le09 lit-huf n=130
+---
+m25-shaper12-veto: pass=18 fail=0

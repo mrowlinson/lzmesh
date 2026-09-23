@@ -1,0 +1,16 @@
+{
+  "input": "s11-n64-period",
+  "selector": "0xe00",
+  "raw_len": 64,
+  "stream_len": 51,
+  "stream_sha": "cedc7b6d905ba653",
+  "mut": "dup_concat",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 5,
+  "mut_len": 102,
+  "mut_sha": "b206c11733b3f024",
+  "vector": "s11-n64-period-0xe00-m5.bin"
+}

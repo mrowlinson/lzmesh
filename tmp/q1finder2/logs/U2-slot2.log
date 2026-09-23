@@ -1,0 +1,8 @@
+U2d-N300-N7 S d28 new tb=2a L12 t?t sb2 suf0 tc9 enc251 ns7000/7000 lms=[12, 12, 12, 12, 12, 12, 12]
+U2d-N300-N8 S d28 new tb=2a L12 t?t sb2 suf0 tc10 enc242 ns7000/7000 lms=[12, 12, 12, 12, 12, 12, 12, 12]
+U2d-N300-N9 S d28 new tb=2a L12 t?t sb2 suf0 tc11 enc233 ns8000/8000 lms=[12, 12, 12, 12, 12, 12, 12, 12, 12]
+U2d-N300-N10 HUFFMAN enc225 ns7000 lms=[12, 12, 12, 12, 12, 12, 12, 12, 12, 12]
+U2e-base9-N7 S d25 new tb=27 L9 t?t sb2 suf0 tc12 enc7858 ns27000/28000 lms=[9, 9, 9, 9, 9, 9, 9]
+U2e-base9-N8 HUFFMAN enc7855 ns27000 lms=[9, 9, 9, 9, 9, 9, 9, 9]
+U2e-base9-N9 HUFFMAN enc7847 ns27000 lms=[9, 9, 9, 9, 9, 9, 9, 9, 9]
+U2e-base9-N10 HUFFMAN enc7840 ns27000 lms=[9, 9, 9, 9, 9, 9, 9, 9, 9, 9]

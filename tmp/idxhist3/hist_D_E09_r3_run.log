@@ -1,0 +1,9 @@
+(lldb) command script import /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/hist_mod.py
+(lldb) script hist_mod.run('/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/manifest_selD.txt', 'E09', '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/hist_D_E09_r3.txt', 500000, 'B')
+1 location added to breakpoint 1
+batch ok=4 fail=0 sel=0xE09
+totals B_c15=0 B_T3=0 B_T1=0 B_c7=0 B_T2=0
+  B_T3 
+  B_T1 
+  B_T2 
+(lldb) quit

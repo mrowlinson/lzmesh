@@ -1,0 +1,11 @@
+target=/opt/homebrew/opt/python@3.14/bin/python3.14 valid=True
+bp id=1 valid=True locations=0
+launched state=5 (5=stopped)
+pre-stop pc=0x100014bf0 reason=7, continuing
+stop-at pc=0x1963095a4 func=compression_decode_buffer bounds=[0x1963095a4,0x196309988)
+step 37: CALL bl -> entry=0x1963093d0 sym=compression_decode_scratch_buffer_size depth=19
+step 45: CALL bl -> entry=0x19ccb3190 sym=? depth=18
+step 46: LEFT dispatcher -> pc=0x19a8e9050 depth=17
+walk done steps=46 state=5 callees=3
+MAXREF: none in captured prologues
+final state=10

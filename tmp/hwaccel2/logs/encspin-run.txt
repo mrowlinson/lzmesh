@@ -1,0 +1,2 @@
+warmup enc=306497
+iters=560 total_ms=12027.1 ms_per_iter=21.48

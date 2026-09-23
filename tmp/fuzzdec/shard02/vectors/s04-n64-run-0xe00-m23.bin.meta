@@ -1,0 +1,1 @@
+{"input": "s04-n64-run", "selector": "0xe00", "raw_len": 64, "raw_sha": "7280df4723854300", "stream_len": 23, "stream_sha": "8fd3f86b66e7cb5e", "mut": "dup_concat", "mut_idx": 23, "mut_len": 46, "mut_sha": "3f93bf09275f66ac"}

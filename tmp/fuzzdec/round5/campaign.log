@@ -1,0 +1,128 @@
+# R5 campaign.log
+--- shard00
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 55,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3468,
+    "both_refused": 10196
+  },
+  "rechecks": 56,
+  "seconds": 47.8,
+  "verdict": "FAIL"
+}
+--- shard01
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "REVERSE_ASYM": 1,
+    "DEC_ZERO_ASYM": 55
+  },
+  "agree": {
+    "both_ok_equal": 3465,
+    "both_refused": 10199
+  },
+  "rechecks": 56,
+  "seconds": 47.9,
+  "verdict": "FAIL"
+}
+--- shard02
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "REVERSE_ASYM": 1,
+    "DEC_ZERO_ASYM": 47
+  },
+  "agree": {
+    "both_ok_equal": 3530,
+    "both_refused": 10142
+  },
+  "rechecks": 48,
+  "seconds": 48.4,
+  "verdict": "FAIL"
+}
+--- shard03
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 62,
+    "REVERSE_ASYM": 2
+  },
+  "agree": {
+    "both_ok_equal": 3423,
+    "both_refused": 10233
+  },
+  "rechecks": 64,
+  "seconds": 50.7,
+  "verdict": "FAIL"
+}
+--- shard04
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 61,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3467,
+    "both_refused": 10191
+  },
+  "rechecks": 62,
+  "seconds": 50.4,
+  "verdict": "FAIL"
+}
+--- shard05
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 35,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3462,
+    "both_refused": 10222
+  },
+  "rechecks": 36,
+  "seconds": 43.9,
+  "verdict": "FAIL"
+}
+--- shard06
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 47
+  },
+  "agree": {
+    "both_ok_equal": 3558,
+    "both_refused": 10115
+  },
+  "rechecks": 47,
+  "seconds": 48.1,
+  "verdict": "FAIL"
+}
+--- shard07
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 55,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3412,
+    "both_refused": 10252
+  },
+  "rechecks": 56,
+  "seconds": 54.1,
+  "verdict": "FAIL"
+}

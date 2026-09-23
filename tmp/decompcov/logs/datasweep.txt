@@ -1,0 +1,42 @@
+===== 270sim =====
+  _ZL14MshCopyFirst16Phj.rep_distance
+    addr=0x25d30033c size~16 sec=__TEXT.__const hex=00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+  _ZL14MshCopyFirst16Phj.rep_distance4
+    addr=0x25d30034c size~16 sec=__TEXT.__const hex=00 05 06 06 08 05 06 07 08 09 0a 0b 0c 0d 0e 0f
+  _ZL14MshCopyFirst16Phj.rep_distance8
+    addr=0x25d30035c size~72 sec=__TEXT.__const hex=00 09 0a 09 0c 0a 0c 0e 10 09 0a 0b 0c 0d 0e 0f 00 00 00 00 00 00 00 00 01 00 00 00 02 00 00 00 03 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
+  _ZL14MshFilterMatchjj.maxDistance
+    addr=0x25d3003a4 size~28 sec=__TEXT.__const hex=00 00 00 00 00 00 00 00 00 00 00 00 00 10 00 00 00 00 01 00 00 00 10 00 00 00 00 80
+  ADRP pages referenced from codec: 2
+    page=0x25d300000 nrefs=15 <-- CODEC TABLE PAGE e.g.0x25d2a0008 in _msh_decode_buffer owners=['_lz4_decode', 'BrotliFindAllStaticDictionaryMatches.cold.1', 'BrotliFindAllStaticDictionaryMatches.cold.2']
+    page=0x2618d7000 nrefs=4 e.g.0x25d29ffcc in _msh_decode_buffer owners=[]
+  LDR-literal (PC-rel) exact targets from codec:
+
+===== 265sim =====
+  __ZL14PalCopyFirst16Phj.rep_distance
+    addr=0x7b46c size~16 sec=__TEXT.__const hex=00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+  __ZL14PalCopyFirst16Phj.rep_distance4
+    addr=0x7b47c size~16 sec=__TEXT.__const hex=00 05 06 06 08 05 06 07 08 09 0a 0b 0c 0d 0e 0f
+  __ZL14PalCopyFirst16Phj.rep_distance8
+    addr=0x7b48c size~52 sec=__TEXT.__const hex=00 09 0a 09 0c 0a 0c 0e 10 09 0a 0b 0c 0d 0e 0f 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
+  __ZL14PalFilterMatchjj.maxDistance
+    addr=0x7b4c0 size~72 sec=__TEXT.__const hex=00 00 00 00 00 00 00 00 00 00 00 00 00 10 00 00 00 00 01 00 00 00 10 00 00 00 00 80 00 00 00 00 3a 92 cb 7f 48 bf 9d 3f 00 00 00 00 00 40 9f c0 66 66 66 66 66 66 e6 3f 66 66 66 66 66 66 d6 3f
+  ADRP pages referenced from codec: 2
+    page=0x7b000 nrefs=16 <-- CODEC TABLE PAGE e.g.0x1aca8 in _pal_decode_buffer owners=['__ZL14PalCopyFirst16Phj.rep_distance', '__ZL14PalCopyFirst16Phj.rep_distance4', '__ZL14PalCopyFirst16Phj.rep_distance8']
+    page=0xd4000 nrefs=4 e.g.0x1ac70 in _pal_decode_buffer owners=['_z_errmsg', '_lzvnDecode.opc_tbl', '_kBrotliDictionary']
+  LDR-literal (PC-rel) exact targets from codec:
+
+===== 2651dev =====
+  __ZL14PalCopyFirst16Phj.rep_distance
+    addr=0x2a2db090c size~16 sec=__TEXT.__const hex=00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e
+  __ZL14PalCopyFirst16Phj.rep_distance4
+    addr=0x2a2db091c size~16 sec=__TEXT.__const hex=00 05 06 06 08 05 06 07 08 09 0a 0b 0c 0d 0e 0f
+  __ZL14PalCopyFirst16Phj.rep_distance8
+    addr=0x2a2db092c size~52 sec=__TEXT.__const hex=00 09 0a 09 0c 0a 0c 0e 10 09 0a 0b 0c 0d 0e 0f 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00
+  __ZL14PalFilterMatchjj.maxDistance
+    addr=0x2a2db0960 size~72 sec=__TEXT.__const hex=00 00 00 00 00 00 00 00 00 00 00 00 00 10 00 00 00 00 01 00 00 00 10 00 00 00 00 80 00 00 00 00 3a 92 cb 7f 48 bf 9d 3f 00 00 00 00 00 40 9f c0 66 66 66 66 66 66 e6 3f 66 66 66 66 66 66 d6 3f
+  ADRP pages referenced from codec: 2
+    page=0x2a2db0000 nrefs=13 <-- CODEC TABLE PAGE e.g.0x2a2d590b8 in _pal_decode_buffer owners=['__ZL14PalCopyFirst16Phj.rep_distance', '__ZL14PalCopyFirst16Phj.rep_distance4', '__ZL14PalCopyFirst16Phj.rep_distance8']
+    page=0x2acc6d000 nrefs=4 e.g.0x2a2d59080 in _pal_decode_buffer owners=[]
+  LDR-literal (PC-rel) exact targets from codec:
+

@@ -1,0 +1,46 @@
+port dec_scratch=65536 (expect 65536)
+level 0: port enc_scratch=323468 apple enc_scratch=323468 MATCH
+level 1: port enc_scratch=1372044 apple enc_scratch=1372044 MATCH
+level 5: port enc_scratch=1388428 apple enc_scratch=1388428 MATCH
+level 9: port enc_scratch=8728460 apple enc_scratch=8728460 MATCH
+ENC-DIFF lvl=0 kind=0 len=1024 port=1030 apple=658
+P-DEC-A lvl=0 kind=0 len=1024 got=0 walker=1024
+ENC-DIFF lvl=0 kind=0 len=65536 port=65542 apple=39231
+P-DEC-A lvl=0 kind=0 len=65536 got=0 walker=65536
+ENC-DIFF lvl=0 kind=2 len=32 port=38 apple=23
+P-DEC-A lvl=0 kind=2 len=32 got=0 walker=32
+ENC-DIFF lvl=0 kind=2 len=1024 port=1030 apple=27
+P-DEC-A lvl=0 kind=2 len=1024 got=0 walker=1024
+ENC-DIFF lvl=0 kind=2 len=65536 port=65542 apple=79
+P-DEC-A lvl=0 kind=2 len=65536 got=0 walker=65536
+ENC-DIFF lvl=1 kind=0 len=1024 port=1030 apple=59
+P-DEC-A lvl=1 kind=0 len=1024 got=0 walker=1024
+ENC-DIFF lvl=1 kind=0 len=65536 port=65542 apple=59
+P-DEC-A lvl=1 kind=0 len=65536 got=0 walker=65536
+ENC-DIFF lvl=1 kind=2 len=32 port=38 apple=23
+P-DEC-A lvl=1 kind=2 len=32 got=0 walker=32
+ENC-DIFF lvl=1 kind=2 len=1024 port=1030 apple=27
+P-DEC-A lvl=1 kind=2 len=1024 got=0 walker=1024
+ENC-DIFF lvl=1 kind=2 len=65536 port=65542 apple=27
+P-DEC-A lvl=1 kind=2 len=65536 got=0 walker=65536
+ENC-DIFF lvl=5 kind=0 len=1024 port=1030 apple=59
+P-DEC-A lvl=5 kind=0 len=1024 got=0 walker=1024
+ENC-DIFF lvl=5 kind=0 len=65536 port=65542 apple=59
+P-DEC-A lvl=5 kind=0 len=65536 got=0 walker=65536
+ENC-DIFF lvl=5 kind=2 len=32 port=38 apple=23
+P-DEC-A lvl=5 kind=2 len=32 got=0 walker=32
+ENC-DIFF lvl=5 kind=2 len=1024 port=1030 apple=27
+P-DEC-A lvl=5 kind=2 len=1024 got=0 walker=1024
+ENC-DIFF lvl=5 kind=2 len=65536 port=65542 apple=27
+P-DEC-A lvl=5 kind=2 len=65536 got=0 walker=65536
+ENC-DIFF lvl=9 kind=0 len=1024 port=1030 apple=59
+P-DEC-A lvl=9 kind=0 len=1024 got=0 walker=1024
+ENC-DIFF lvl=9 kind=0 len=65536 port=65542 apple=59
+P-DEC-A lvl=9 kind=0 len=65536 got=0 walker=65536
+ENC-DIFF lvl=9 kind=2 len=32 port=38 apple=23
+P-DEC-A lvl=9 kind=2 len=32 got=0 walker=32
+ENC-DIFF lvl=9 kind=2 len=1024 port=1030 apple=27
+P-DEC-A lvl=9 kind=2 len=1024 got=0 walker=1024
+ENC-DIFF lvl=9 kind=2 len=65536 port=65542 apple=27
+P-DEC-A lvl=9 kind=2 len=65536 got=0 walker=65536
+enc_match=52 enc_diff=20 cross_ok=124 cross_fail=20

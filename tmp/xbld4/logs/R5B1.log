@@ -1,0 +1,31 @@
+=== R5B1 sel=e05 inlen=4596 full=0 scr=0 ===
+--- encode L0 ---
+enc in=4596 sel=0xe05 scratch=null ret=4189
+--- encode L1 ---
+STATUS: enc in=4596 sel=0xe05 scratch=null ret=4189
+--- encode L2 ---
+STATUS: enc in=4596 sel=0xe05 scratch=null ret=4189
+--- sha ---
+775992d46fdbf752c5b8b603fd1174229b6d5424179356603b43f2ad75a495ff  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5B1/L0.enc
+775992d46fdbf752c5b8b603fd1174229b6d5424179356603b43f2ad75a495ff  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5B1/L1.enc
+775992d46fdbf752c5b8b603fd1174229b6d5424179356603b43f2ad75a495ff  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5B1/L2.enc
+SAME_L0_L1=SAME SAME_L0_L2=SAME
+--- walk ---
+walk blocks=2 total=4596 orig=4596 sumok=True fffinal=True trailing=0 ok=True 
+  ('comp', 0, 4596, 4173, 4178)
+  ('END', 4188)
+walkL0=0
+walkL1=0
+walkL2=0
+--- foot L0 ---
+b0 comp @0 ds=4596 bo=4173 fo=4178 flags=0x0208 modes=['RAW', 'REPEAT', 'RAW', 'REPEAT'] tok=1 len=10 lit=4152 dist=1 rsv=0x0
+END @4188
+--- MOK ---
+MOK E0D0 dec enclen=4189 cap=4596 scratch=null ret=4596
+MOK E0D1 STATUS: dec enclen=4189 cap=4596 scratch=null ret=4596
+MOK E0D2 STATUS: dec enclen=4189 cap=4596 scratch=null ret=4596
+MOK E1D0 dec enclen=4189 cap=4596 scratch=null ret=4596
+MOK E1D1 STATUS: dec enclen=4189 cap=4596 scratch=null ret=4596
+MOK E2D0 dec enclen=4189 cap=4596 scratch=null ret=4596
+MOK E2D2 STATUS: dec enclen=4189 cap=4596 scratch=null ret=4596
+MOK_FAIL=0 SAME01=SAME SAME02=SAME

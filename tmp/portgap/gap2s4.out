@@ -1,0 +1,6 @@
+total=835
+{('ok', 'ok'): 832, ('ok', 'refused'): 3}
+still_open=3
+('0xe01', 4096, 'alphabet', 16, 4, 'ok', 'refused', 'T ti=4 litf=3 sel=0 lenf=0 run=148 take=148 wblk=1450 litused=1441 lenused=13 ds=4096 litc=4085')
+('0xe01', 4096, 'alphabet', 23, 4, 'ok', 'refused', 'T ti=4 litf=3 sel=0 lenf=0 run=148 take=148 wblk=1450 litused=1441 lenused=13 ds=4096 litc=4085')
+('0xe01', 4096, 'alphabet', 29, 4, 'ok', 'refused', 'T ti=4 litf=3 sel=0 lenf=0 run=148 take=148 wblk=1434 litused=1425 lenused=13 ds=4096 litc=4085')

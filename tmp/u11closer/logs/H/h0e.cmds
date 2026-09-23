@@ -1,0 +1,5 @@
+target create u11probe_host
+breakpoint set -n compression_encode_buffer
+process launch -- enc inputs/h1cal.bin work/h1cal.lz 5
+disassemble -s 0x19630ef70 -c 6
+disassemble -s 0x19630ee80 -c 60

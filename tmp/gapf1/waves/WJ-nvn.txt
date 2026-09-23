@@ -1,0 +1,3 @@
+# WJ-nvn compact: cell pred auto_E05 mok enc_len modes counts term
+F1-J23       pred=LAZY+1         auto=LAZY+1 ml=20 d=130 nd=1 rep=None lit=115 tok=f2 mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=4/lit=173/dc=2 term=n(95,0,2) walk=True
+F1-J24       pred=LAZY+1         auto=LAZY+1 ml=24 d=130 nd=1 rep=None lit=115 tok=f6 mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=4/lit=173/dc=2 term=n(95,0,2) walk=True

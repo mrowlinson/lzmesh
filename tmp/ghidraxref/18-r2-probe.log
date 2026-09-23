@@ -1,0 +1,38 @@
+# cmd: r2 -q -e bin.relocs.apply=true -c i; q /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraverify/out/libcompression.dylib
+# rc=0 completed elapsed=0.4s
+fd       3
+file     /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraverify/out/libcompression.dylib
+size     0x615000
+humansz  6.1M
+mode     r-x
+format   mach064
+iorw     false
+block    0x100
+type     Dynamically bound shared library
+arch     arm
+baddr    0x0
+binsz    6377472
+bintype  mach0
+bits     64
+canary   true
+injprot  false
+class    MACH064
+compiler clang
+crypto   false
+endian   little
+havecode true
+laddr    0x0
+lang     rust
+linenum  false
+lsyms    false
+machine  all
+nx       true
+os       ios
+pic      true
+relocs   false
+sanitize false
+static   false
+stripped true
+uncaps   false
+subsys   darwin
+va       true

@@ -1,0 +1,16 @@
+(lldb) image lookup -rn Msh
+        Address: libcompression.dylib[0x0000000191752a28] (libcompression.dylib.__TEXT.__text + 45672)
+        Summary: libcompression.dylib`MshDecoderFetchStream
+        Address: libcompression.dylib[0x0000000191754a9c] (libcompression.dylib.__TEXT.__text + 53980)
+        Summary: libcompression.dylib`MshEncoderFlush
+        Address: libcompression.dylib[0x0000000191755440] (libcompression.dylib.__TEXT.__text + 56448)
+        Summary: libcompression.dylib`MshEncoderAppendStream
+(lldb) image lookup -rn msh_
+        Address: libcompression.dylib[0x0000000191751bd8] (libcompression.dylib.__TEXT.__text + 42008)
+        Summary: libcompression.dylib`msh_decode_scratch_size
+        Address: libcompression.dylib[0x0000000191751be0] (libcompression.dylib.__TEXT.__text + 42016)
+        Summary: libcompression.dylib`msh_decode_buffer
+        Address: libcompression.dylib[0x0000000191752b0c] (libcompression.dylib.__TEXT.__text + 45900)
+        Summary: libcompression.dylib`msh_encode_scratch_size
+        Address: libcompression.dylib[0x0000000191752b40] (libcompression.dylib.__TEXT.__text + 45952)
+        Summary: libcompression.dylib`msh_encode_buffer

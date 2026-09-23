@@ -1,0 +1,68 @@
+p20p4_4k.E05.bin ok=1 END@62 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=62 bo=46 fo=52 footer=(0, 3, 11, 20, 3)
+p21p3_4k.E05.bin ok=1 END@63 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=63 bo=47 fo=53 footer=(0, 3, 11, 21, 3)
+p21p4_2k.E05.bin ok=1 END@63 trail=0 nblk=1 dssum=2048
+  comp@0 ds=2048 len=63 bo=47 fo=53 footer=(0, 3, 11, 21, 3)
+p21p4_4k.E05.bin ok=1 END@63 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=63 bo=47 fo=53 footer=(0, 3, 11, 21, 3)
+p21p4_8k.E05.bin ok=1 END@63 trail=0 nblk=1 dssum=8192
+  comp@0 ds=8192 len=63 bo=47 fo=53 footer=(0, 3, 11, 21, 3)
+p21p5_4k.E05.bin ok=1 END@63 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=63 bo=47 fo=53 footer=(0, 3, 11, 21, 3)
+p21p6_4k.E05.bin ok=1 END@63 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=63 bo=47 fo=53 footer=(0, 3, 11, 21, 3)
+p22p4_4k.E05.bin ok=1 END@64 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=64 bo=48 fo=54 footer=(0, 3, 11, 22, 3)
+p23p8_8k.E05.bin ok=1 END@65 trail=0 nblk=1 dssum=8192
+  comp@0 ds=8192 len=65 bo=49 fo=55 footer=(0, 3, 11, 23, 3)
+p24p16_8k.E05.bin ok=1 END@64 trail=0 nblk=1 dssum=8192
+  comp@0 ds=8192 len=64 bo=48 fo=54 footer=(512, 2, 11, 25, 2)
+p24p4_8k.E05.bin ok=1 END@66 trail=0 nblk=1 dssum=8192
+  comp@0 ds=8192 len=66 bo=50 fo=56 footer=(0, 3, 11, 24, 3)
+p24p7_8k.E05.bin ok=1 END@66 trail=0 nblk=1 dssum=8192
+  comp@0 ds=8192 len=66 bo=50 fo=56 footer=(0, 3, 11, 24, 3)
+p24p8_16k.E05.bin ok=1 END@64 trail=0 nblk=1 dssum=16384
+  comp@0 ds=16384 len=64 bo=49 fo=54 footer=(0, 2, 11, 25, 2)
+p24p8_4k.E05.bin ok=1 END@64 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=64 bo=49 fo=54 footer=(0, 2, 11, 25, 2)
+p24p8_8k.E05.bin ok=1 END@68 trail=0 nblk=1 dssum=8192
+  comp@0 ds=8192 len=68 bo=51 fo=58 footer=(0, 4, 11, 24, 3)
+p24p9_8k.E05.bin ok=1 END@67 trail=0 nblk=1 dssum=8192
+  comp@0 ds=8192 len=67 bo=50 fo=57 footer=(0, 3, 11, 24, 3)
+p25p8_8k.E05.bin ok=1 END@67 trail=0 nblk=1 dssum=8192
+  comp@0 ds=8192 len=67 bo=51 fo=57 footer=(0, 3, 11, 25, 3)
+pure16_4k.E05.bin ok=1 END@48 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=48 bo=33 fo=38 footer=(520, 1, 6, 16, 1)
+pure21_4k.E05.bin ok=1 END@53 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=53 bo=38 fo=43 footer=(520, 1, 6, 21, 1)
+pure24_4k.E05.bin ok=1 END@56 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=56 bo=41 fo=46 footer=(520, 1, 6, 24, 1)
+pure32_4k.E05.bin ok=1 END@64 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=64 bo=49 fo=54 footer=(520, 1, 6, 32, 1)
+pure4_4k.E05.bin ok=1 END@31 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=31 bo=21 fo=21 footer=(520, 1, 6, 4, 1)
+pure6_4k.E05.bin ok=1 END@33 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=33 bo=23 fo=23 footer=(520, 1, 6, 6, 1)
+pure8_4k.E05.bin ok=1 END@35 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=35 bo=25 fo=25 footer=(520, 1, 6, 8, 1)
+rand1K_p21_3k_s0.E05.bin ok=1 END@1165 trail=0 nblk=1 dssum=3072
+  comp@0 ds=3072 len=1165 bo=1150 fo=1155 footer=(520, 1, 10, 1129, 1)
+rand2K_p20_4k_s0.E05.bin ok=1 END@2264 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=2264 bo=2249 fo=2254 footer=(520, 1, 10, 2228, 1)
+rand2K_p21_4k_s0.E05.bin ok=1 END@2147 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=2147 bo=2132 fo=2137 footer=(520, 1, 10, 2111, 1)
+rand2K_p21_4k_s1.E05.bin ok=1 END@2147 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=2147 bo=2132 fo=2137 footer=(520, 1, 10, 2111, 1)
+rand2K_p21_4k_s2.E05.bin ok=1 END@2147 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=2147 bo=2132 fo=2137 footer=(520, 1, 10, 2111, 1)
+rand2K_p21_4k_s3.E05.bin ok=1 END@2147 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=2147 bo=2132 fo=2137 footer=(520, 1, 10, 2111, 1)
+rand2K_p22_4k_s0.E05.bin ok=1 END@2282 trail=0 nblk=1 dssum=4096
+  comp@0 ds=4096 len=2282 bo=2267 fo=2272 footer=(520, 1, 10, 2246, 1)
+rand3K_p21_5k_s0.E05.bin ok=1 END@3276 trail=0 nblk=1 dssum=5120
+  comp@0 ds=5120 len=3276 bo=3261 fo=3266 footer=(520, 1, 10, 3240, 1)
+p24p8_2k.E05.bin ok=1 END@68 trail=0 nblk=1 dssum=2048
+  comp@0 ds=2048 len=68 bo=51 fo=58 footer=(0, 4, 11, 24, 3)
+p24p8_1k.E05.bin ok=1 END@64 trail=0 nblk=1 dssum=1024
+  comp@0 ds=1024 len=64 bo=49 fo=54 footer=(0, 2, 11, 25, 2)

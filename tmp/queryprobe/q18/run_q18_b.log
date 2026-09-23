@@ -1,0 +1,4 @@
+b1: n=64 u=1 alg=0xe01 out=23 modes=73 m=1110 tc=1 lc=1 litc=1 dc=0 bo=12 fo=12 ib=None idx=None laneB=0 rt=ok ident=True 9455a72fdbb4
+b2: n=128 u=1 alg=0xe01 out=23 modes=73 m=1110 tc=1 lc=1 litc=1 dc=0 bo=12 fo=12 ib=None idx=None laneB=0 rt=ok ident=True 3499fa4663d9
+b3: n=128 u=2 alg=0xe01 out=25 modes=584 m=0111 tc=1 lc=1 litc=2 dc=1 bo=14 fo=14 ib=None idx=None laneB=0 rt=ok ident=True 841a0c16aaa3
+LEG-b FILED res_q18_b.json

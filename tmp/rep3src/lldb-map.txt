@@ -1,0 +1,44 @@
+(lldb) target create "./probe"
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/rep3src/probe' (arm64).
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_encode_buffer, address = 0x00000001917989d8
+(lldb) run enc 5 rot.bin rotA.lz
+Process 6650 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/rep3src/probe' (arm64)
+Process 6650 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (probe) stopped.
+(lldb) image list libcompression.dylib
+[  0] C25CA2C2-8DE6-3DBB-A03F-B81A9A0DAF50 0x0000000196303000 /usr/lib/libcompression.dylib 
+(lldb) image dump sections libcompression.dylib
+Sections for '/usr/lib/libcompression.dylib' (arm64e):
+  SectID             Type                   Load Address                             Perm File Off.  File Size  Flags      Section Name
+  ------------------ ---------------------- ---------------------------------------  ---- ---------- ---------- ---------- ----------------------------
+  0x0000000000000100 container              [0x0000000196303000-0x00000001963e0860)  r-x  0x00000000 0x000dd860 0x00000000 libcompression.dylib.__TEXT
+  0x0000000000000001 code                   [0x00000001963037c0-0x0000000196368b8c)  r-x  0x000007c0 0x000653cc 0x80000400 libcompression.dylib.__TEXT.__text
+  0x0000000000000002 regular                [0x0000000196368b90-0x00000001963dfa21)  r-x  0x00065b90 0x00076e91 0x00000000 libcompression.dylib.__TEXT.__const
+  0x0000000000000003 data-cstr              [0x00000001963dfa21-0x00000001963dfd0d)  r-x  0x000dca21 0x000002ec 0x00000002 libcompression.dylib.__TEXT.__cstring
+  0x0000000000000004 compact-unwind         [0x00000001963dfd10-0x00000001963e0410)  r-x  0x000dcd10 0x00000700 0x00000000 libcompression.dylib.__TEXT.__unwind_info
+  0x0000000000000005 eh-frame               [0x00000001963e0410-0x00000001963e0860)  r-x  0x000dd410 0x00000450 0x6800000b libcompression.dylib.__TEXT.__eh_frame
+  0x0000000000000006 code                                                            r-x  0x000dd860 0x00000000 0x80000408 libcompression.dylib.__TEXT.__auth_stubs
+  0x0000000000000200 container              [0x00000001e58c0648-0x00000001e58c08c8)  rw-  0x4f5bd648 0x00000280 0x00000000 libcompression.dylib.__DATA_CONST
+  0x0000000000000007 regular                [0x00000001e58c0648-0x00000001e58c08c8)  rw-  0x4f5bd648 0x00000280 0x00000000 libcompression.dylib.__DATA_CONST.__const
+  0x0000000000000008 data-ptrs                                                       rw-  0x4f5bd8c8 0x00000000 0x00000006 libcompression.dylib.__DATA_CONST.__got
+  0x0000000000000300 container              [0x00000001edba2530-0x00000001edba3790)  rw-  0x5789f530 0x00001260 0x00000000 libcompression.dylib.__AUTH_CONST
+  0x0000000000000009 regular                [0x00000001edba2530-0x00000001edba35d0)  rw-  0x5789f530 0x000010a0 0x00000000 libcompression.dylib.__AUTH_CONST.__const
+  0x000000000000000a regular                [0x00000001edba35d0-0x00000001edba3758)  rw-  0x578a05d0 0x00000188 0x00000000 libcompression.dylib.__AUTH_CONST.__auth_got
+  0x000000000000000b regular                                                         rw-  0x578a0790 0x00000000 0x00000000 libcompression.dylib.__AUTH_CONST.__auth_ptr
+  0x0000000000000400 container              [0x00000001e9314f00-0x00000001e9316600)  rw-  0x53011f00 0x00001700 0x00000000 libcompression.dylib.__DATA
+  0x000000000000000c data                   [0x00000001e9314f00-0x00000001e9315380)  rw-  0x53011f00 0x00000480 0x00000000 libcompression.dylib.__DATA.__data
+  0x000000000000000d zero-fill              [0x00000001e9315400-0x00000001e9316600)  rw-  0x53012400 0x00001200 0x00000001 libcompression.dylib.__DATA.__common
+  0x0000000000000500 container              [0x00000002dacb8000-0x000000033e6c8000)  r--  0x1449b5000 0x63a10000 0x00000000 libcompression.dylib.__LINKEDIT
+(lldb) register read x5
+      x5 = 0x0000000000000e05
+(lldb) kill
+Process 6650 exited with status = 9 (0x00000009) killed
+(lldb) quit

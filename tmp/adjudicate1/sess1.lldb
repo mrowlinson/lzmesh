@@ -1,0 +1,10 @@
+target create ./decprobe
+br set -n compression_decode_buffer
+run 65536 A
+# at decode entry: x0=dst x1=dstsz x2=src x3=srcsz x4=scratch x5=algo
+p/x $x0
+p/x $x2
+p/x $x4
+p/x $x5
+image list libcompression
+image dump sections libcompression.dylib

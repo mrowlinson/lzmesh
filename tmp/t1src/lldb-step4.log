@@ -1,0 +1,90 @@
+(lldb) command source -s 0 'lldb-step4.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/lldb-step4.txt'.
+(lldb) settings set auto-confirm true
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64).
+(lldb) b main
+Breakpoint 1: where = t1src`main + 56 at t1src.c:54:10, address = 0x0000000100000570
+(lldb) process launch
+warning: t1src was compiled with optimization - stepping may behave oddly; variables may not be available.
+Process 7015 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64)
+Process 7015 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000570 t1src`main(argc=1, argv=0x000000016fdff1f8) at t1src.c:54:10 [opt]
+   51  	
+   52  	int main(int argc, char **argv) {
+   53  	    size_t cap = 1 << 20;
+-> 54  	    in = malloc(cap); enc = malloc(cap + 65536); dec = malloc(cap);
+    	         ^
+   55  	    if (!in || !enc || !dec) return 2;
+   56  	    if (argc >= 2 && !strcmp(argv[1], "sweep")) {
+   57  	        int level = atoi(argv[2]); size_t lo = atol(argv[3]), hi = atol(argv[4]);
+Target 0: (t1src) stopped.
+(lldb) command script import lldb_scan2.py
+f3f0-imm16? nhits= 1
+  text+0xdbc9 w=0x529e7e08
+4000-imm16? nhits= 0
+(lldb) dis -s 0x19630f254 -c 18
+libcompression.dylib`msh_encode_buffer:
+    0x19630f254 <+1812>: ldr    w9, [sp, #0x104]
+    0x19630f258 <+1816>: ldr    w8, [sp, #0x110]
+    0x19630f25c <+1820>: sub    w9, w9, #0x1
+    0x19630f260 <+1824>: ldr    w10, [sp, #0x98]
+    0x19630f264 <+1828>: ldr    w11, [sp, #0x88]
+    0x19630f268 <+1832>: cmp    w10, w11
+    0x19630f26c <+1836>: csel   w10, w10, w11, hi
+    0x19630f270 <+1840>: cmp    w10, #0x4, lsl #12        ; =0x4000 
+    0x19630f274 <+1844>: csel   w10, w9, wzr, lo
+    0x19630f278 <+1848>: add    w10, w10, w8
+    0x19630f27c <+1852>: str    w9, [sp, #0x104]
+    0x19630f280 <+1856>: str    w10, [sp, #0x10c]
+    0x19630f284 <+1860>: add    w28, w27, w26
+    0x19630f288 <+1864>: b      0x19630f518               ; <+2520>
+    0x19630f28c <+1868>: sub    w21, w28, w12
+    0x19630f290 <+1872>: sub    w10, w3, w28
+    0x19630f294 <+1876>: mov    w8, #0x7                  ; =7 
+    0x19630f298 <+1880>: add    w11, w8, #0x8
+(lldb) dis -s 0x19630f518 -c 10
+libcompression.dylib`msh_encode_buffer:
+    0x19630f518 <+2520>: add    w9, w28, #0x9
+    0x19630f51c <+2524>: cmp    w28, w10
+    0x19630f520 <+2528>: ccmp   w9, w3, #0x2, lo
+    0x19630f524 <+2532>: b.ls   0x19630edd0               ; <+656>
+    0x19630f528 <+2536>: b      0x19631047c               ; <+6460>
+    0x19630f52c <+2540>: sub    w11, w26, w12
+    0x19630f530 <+2544>: sub    w13, w3, w26
+    0x19630f534 <+2548>: add    w14, w28, #0x8
+    0x19630f538 <+2552>: mov    w27, #0x7                 ; =7 
+    0x19630f53c <+2556>: add    w15, w27, #0x8
+(lldb) dis -s 0x19631093c -c 20
+libcompression.dylib`msh_encode_buffer:
+    0x19631093c <+7676>: cmp    w9, w3
+    0x196310940 <+7680>: b.hi   0x1963109b4               ; <+7796>
+    0x196310944 <+7684>: ldr    w9, [sp, #0x98]
+    0x196310948 <+7688>: ldr    w10, [sp, #0x88]
+    0x19631094c <+7692>: cmp    w9, w10
+    0x196310950 <+7696>: csel   w9, w9, w10, hi
+    0x196310954 <+7700>: ldr    w10, [sp, #0x104]
+    0x196310958 <+7704>: cmp    w10, #0x27
+    0x19631095c <+7708>: mov    w11, #0x4000              ; =16384 
+    0x196310960 <+7712>: ccmp   w9, w11, #0x2, gt
+    0x196310964 <+7716>: csel   w9, w10, wzr, lo
+    0x196310968 <+7720>: add    x0, sp, #0x38
+    0x19631096c <+7724>: add    w1, w9, w8
+    0x196310970 <+7728>: mov    x21, x6
+    0x196310974 <+7732>: mov    x24, x7
+    0x196310978 <+7736>: mov    x26, x30
+    0x19631097c <+7740>: bl     0x196310a9c               ; MshEncoderFlush
+    0x196310980 <+7744>: mov    w2, #0x4                  ; =4 
+    0x196310984 <+7748>: mov    w1, #0xb100               ; =45312 
+    0x196310988 <+7752>: movk   w1, #0x3779, lsl #16
+(lldb) dis -s 0x196310bbc -c 8
+libcompression.dylib`MshEncoderFlush:
+    0x196310bbc <+288>: cmp    w8, #0xf40
+    0x196310bc0 <+292>: b.hi   0x196310c5c               ; <+448>
+    0x196310bc4 <+296>: ldr    x8, [x19, #0x10]
+    0x196310bc8 <+300>: ldp    w26, w11, [x19, #0x18]
+    0x196310bcc <+304>: add    w9, w26, #0x9
+    0x196310bd0 <+308>: str    w9, [x19, #0x18]
+    0x196310bd4 <+312>: cmp    w9, w11
+    0x196310bd8 <+316>: ccmp   x8, #0x0, #0x4, ls

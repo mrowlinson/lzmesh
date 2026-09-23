@@ -1,0 +1,5 @@
+V-h1e05: n=510 u=44 alg=0xe05 out=402 modes=10 m=2100 tc=1 lc=5 litc=510 dc=0 bo=15 fo=391 ib=6 idx=6 laneB=376 rt=ok ident=True 71f3b152e01f
+V-h1e09: n=510 u=44 alg=0xe09 out=402 modes=10 m=2100 tc=1 lc=5 litc=510 dc=0 bo=15 fo=391 ib=6 idx=6 laneB=376 rt=ok ident=True 71f3b152e01f
+V-j1e05: n=255 u=44 alg=0xe05 out=223 modes=74 m=2110 tc=1 lc=1 litc=255 dc=0 bo=11 fo=212 ib=5 idx=5 laneB=201 rt=ok ident=True c6fc1ebf06e0
+V-j1e09: n=255 u=44 alg=0xe09 out=223 modes=74 m=2110 tc=1 lc=1 litc=255 dc=0 bo=11 fo=212 ib=5 idx=5 laneB=201 rt=ok ident=True c6fc1ebf06e0
+LEG-v FILED res_q20_v.json

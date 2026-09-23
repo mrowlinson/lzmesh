@@ -1,0 +1,27 @@
+enc sel=0xe00 in=65536 out=79
+enc sel=0xe00 in=1048576 out=394177
+enc sel=0xe00 in=1048576 out=630944
+enc sel=0xe00 in=0 out=1
+enc sel=0xe00 in=1 out=7
+enc sel=0xe00 in=100 out=106
+enc sel=0xe00 in=4096 out=4102
+enc sel=0xe00 in=65536 out=79
+enc sel=0xe00 in=65536 out=37716
+enc sel=0xe00 in=1048576 out=1048582
+enc sel=0xe00 in=1048576 out=491
+enc sel=0xe00 in=100 out=51
+enc sel=0xe00 in=65536 out=65542
+total 4360
+-rw-r--r--  1 mrowlinson  staff   630944 Sep 16 20:35 mixed1m.e00
+-rw-r--r--  1 mrowlinson  staff        7 Sep 16 20:35 ov_1b.e00
+-rw-r--r--  1 mrowlinson  staff        1 Sep 16 20:35 ov_empty.e00
+-rw-r--r--  1 mrowlinson  staff  1048582 Sep 16 20:35 ov_rand1m.e00
+-rw-r--r--  1 mrowlinson  staff     4102 Sep 16 20:35 ov_rand4k.e00
+-rw-r--r--  1 mrowlinson  staff      106 Sep 16 20:35 ov_text100.e00
+-rw-r--r--  1 mrowlinson  staff    37716 Sep 16 20:35 ov_text64k.e00
+-rw-r--r--  1 mrowlinson  staff      491 Sep 16 20:35 ov_zeros1m.e00
+-rw-r--r--  1 mrowlinson  staff       79 Sep 16 20:35 ov_zeros64k.e00
+-rw-r--r--  1 mrowlinson  staff   394177 Sep 16 20:35 period8_1m.e00
+-rw-r--r--  1 mrowlinson  staff       51 Sep 16 20:35 trig_ab100.e00
+-rw-r--r--  1 mrowlinson  staff    65542 Sep 16 20:35 trig_dup32k.e00
+-rw-r--r--  1 mrowlinson  staff       79 Sep 16 20:35 zeros64k.e00

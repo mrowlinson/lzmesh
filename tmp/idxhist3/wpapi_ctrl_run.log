@@ -1,0 +1,9 @@
+(lldb) command script import /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/wp_mod.py
+(lldb) script wp_mod.run('REG:x2', 4, 'enc', '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/tiny2/t3', '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/wpapi_ctrl.log', 1000)
+1 location added to breakpoint 1
+Traceback (most recent call last):
+  File "<input>", line 1, in <module>
+  File "/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/wp_mod.py", line 43, in run
+    wp = tgt.WatchpointCreateByAddress(addr, size, True, False, werr)
+TypeError: WatchpointCreateByAddress() takes 5 positional arguments but 6 were given
+(lldb) quit

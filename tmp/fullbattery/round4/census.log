@@ -1,0 +1,11 @@
+per-sel: {'0xe05': 5268, '0xe09': 5284, '0xe01': 5306, '0xe00': 4749}
+sizes: min 24 max 262145
+p<o shapes full: [(('0xe00', 53, 27), 135), (('0xe00', 79, 27), 99), (('0xe01', 32, 30), 1)]
+p<o size range: 37 65535
+smallest 0xe00 n=43 s01-n000043-zeros o=44 p=49
+smallest 0xe01 n=24 s03-n000024-runs o=25 p=30
+smallest 0xe05 n=24 s03-n000024-runs o=25 p=30
+smallest 0xe09 n=24 s03-n000024-runs o=25 p=30
+ocache version: oraclecache-v1 cells: 59752
+4-way (failing,tag): {(False, 'ff'): 616, (False, '00'): 28704, (False, '01'): 9825, (True, '01'): 20607}
+fail per level: {'e01': 5306, 'e05': 5268, 'e09': 5284, 'e00': 4749}

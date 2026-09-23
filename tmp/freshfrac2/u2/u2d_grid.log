@@ -1,0 +1,141 @@
+d L verdict pairs info
+1 3 FAIL-nopair
+1 4 LAZY 5/5 seed=0 P:tok5=69/n/d128/m301+11/l1 N:tok4=22/n/d1/m300+4/l0
+1 5 LAZY 5/5 seed=0 P:tok5=6a/n/d128/m301+12/l1 N:tok4=23/n/d1/m300+5/l0
+1 6 LAZY 5/5 seed=0 P:tok5=6b/n/d128/m301+13/l1 N:tok4=24/n/d1/m300+6/l0
+1 7 LAZY 5/5 seed=0 P:tok5=6c/n/d128/m301+14/l1 N:tok4=25/n/d1/m300+7/l0
+1 8 MIXED LAZY=0 NOLAZY=0 s0:ODD(planted=TAKE/127) s1:ODD(planted=TAKE/127) s2:ODD(planted=TAKE/127) s3:ODD(planted=TAKE/127) s4:ODD(planted=TAKE/127) | eg P:tok5=25/n/d127/m300+7/l0 N:tok4=26/n/d1/m300+8/l0
+1 9 LAZY 5/5 seed=0 P:tok5=66/n/d1/m301+8/l1 N:tok4=27/n/d1/m300+9/l0
+1 10 LAZY 5/5 seed=0 P:tok5=67/n/d1/m301+9/l1 N:tok4=28/n/d1/m300+10/l0
+1 11 LAZY 5/5 seed=0 P:tok5=68/n/d1/m301+10/l1 N:tok4=29/n/d1/m300+11/l0
+1 12 LAZY 5/5 seed=0 P:tok5=69/n/d1/m301+11/l1 N:tok4=2a/n/d1/m300+12/l0
+1 13 LAZY 5/5 seed=0 P:tok5=6a/n/d1/m301+12/l1 N:tok4=2b/n/d1/m300+13/l0
+1 14 LAZY 5/5 seed=0 P:tok5=6b/n/d1/m301+13/l1 N:tok4=2c/n/d1/m300+14/l0
+1 15 LAZY 5/5 seed=0 P:tok5=6c/n/d1/m301+14/l1 N:tok4=2d/n/d1/m300+15/l0
+1 16 LAZY 5/5 seed=0 P:tok5=6d/n/d1/m301+15/l1 N:tok4=2e/n/d1/m300+16/l0
+1 17 LAZY 5/5 seed=0 P:tok5=6e/n/d1/m301+16/l1 N:tok4=2f/n/d1/m300+17/l0
+1 18 LAZY 5/5 seed=0 P:tok5=6f/n/d1/m301+17/l1 N:tok4=30/n/d1/m300+18/l0
+1 19 LAZY 5/5 seed=0 P:tok5=70/n/d1/m301+18/l1 N:tok4=31/n/d1/m300+19/l0
+1 20 LAZY 5/5 seed=0 P:tok5=71/n/d1/m301+19/l1 N:tok4=32/n/d1/m300+20/l0
+1 21 LAZY 5/5 seed=0 P:tok5=72/n/d1/m301+20/l1 N:tok4=33/n/d1/m300+21/l0
+1 22 LAZY 5/5 seed=0 P:tok5=73/n/d1/m301+21/l1 N:tok4=34/n/d1/m300+22/l0
+1 23 LAZY 5/5 seed=0 P:tok5=74/n/d1/m301+22/l1 N:tok4=35/n/d1/m300+23/l0
+1 24 LAZY 5/5 seed=0 P:tok5=75/n/d1/m301+23/l1 N:tok4=36/n/d1/m300+24/l0
+1 25 LAZY 5/5 seed=0 P:tok5=76/n/d1/m301+24/l1 N:tok4=37/n/d1/m300+25/l0
+1 26 LAZY 5/5 seed=0 P:tok5=77/n/d1/m301+25/l1 N:tok4=38/n/d1/m300+26/l0
+1 27 LAZY 5/5 seed=0 P:tok5=78/n/d1/m301+26/l1 N:tok4=39/n/d1/m300+27/l0
+1 28 LAZY 5/5 seed=0 P:tok5=79/n/d1/m301+27/l1 N:tok4=3a/n/d1/m300+28/l0
+1 29 LAZY 5/5 seed=0 P:tok5=7a/n/d1/m301+28/l1 N:tok4=3b/n/d1/m300+29/l0
+1 30 LAZY 5/5 seed=0 P:tok5=7b/n/d1/m301+29/l1 N:tok4=3c/n/d1/m300+30/l0
+1 31 LAZY 5/5 seed=0 P:tok5=7c/n/d1/m301+30/l1 N:tok4=3d/n/d1/m300+31/l0
+1 32 LAZY 5/5 seed=0 P:tok5=7d/n/d1/m301+31/l1 N:tok4=3e/n/d1/m300+32/l0
+1 33 LAZY 5/5 seed=0 P:tok5=7e/n/d1/m301+32/l1 N:tok4=3f/n/d1/m300+33/l0
+1 34 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+33/l1 N:tok4=3f/n/d1/m300+34/l0
+1 35 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+34/l1 N:tok4=3f/n/d1/m300+35/l0
+1 36 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+35/l1 N:tok4=3f/n/d1/m300+36/l0
+1 37 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+36/l1 N:tok4=3f/n/d1/m300+37/l0
+1 38 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+37/l1 N:tok5=3f/n/d1/m300+38/l0
+1 39 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+38/l1 N:tok4=3f/n/d1/m300+39/l0
+1 40 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+39/l1 N:tok4=3f/n/d1/m300+40/l0
+1 41 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+40/l1 N:tok5=3f/n/d1/m300+41/l0
+1 42 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+41/l1 N:tok4=3f/n/d1/m300+42/l0
+1 43 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+42/l1 N:tok4=3f/n/d1/m300+43/l0
+1 44 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+43/l1 N:tok4=3f/n/d1/m300+44/l0
+1 45 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+44/l1 N:tok4=3f/n/d1/m300+45/l0
+1 46 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+45/l1 N:tok4=3f/n/d1/m300+46/l0
+1 47 LAZY 5/5 seed=0 P:tok5=7f/n/d1/m301+46/l1 N:tok4=3f/n/d1/m300+47/l0
+1 48 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+47/l1 N:tok6=3f/n/d1/m300+48/l0
+1 49 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+48/l1 N:tok5=3f/n/d1/m300+49/l0
+1 50 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+49/l1 N:tok5=3f/n/d1/m300+50/l0
+1 51 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+50/l1 N:tok5=3f/n/d1/m300+51/l0
+1 52 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+51/l1 N:tok5=3f/n/d1/m300+52/l0
+1 53 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+52/l1 N:tok5=3f/n/d1/m300+53/l0
+1 54 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+53/l1 N:tok5=3f/n/d1/m300+54/l0
+1 55 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+54/l1 N:tok4=3f/n/d1/m300+55/l0
+1 56 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+55/l1 N:tok4=3f/n/d1/m300+56/l0
+1 57 LAZY 5/5 seed=1 P:tok7=7f/n/d1/m301+56/l1 N:tok4=3f/n/d1/m300+57/l0
+1 58 LAZY 5/5 seed=7 P:tok6=7f/n/d1/m301+57/l1 N:tok4=3f/n/d1/m300+58/l0
+1 59 LAZY 5/5 seed=7 P:tok6=7f/n/d1/m301+58/l1 N:tok4=3f/n/d1/m300+59/l0
+1 60 LAZY 5/5 seed=7 P:tok6=7f/n/d1/m301+59/l1 N:tok4=3f/n/d1/m300+60/l0
+8 3 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=TAKE/48) s1:ODD(nocomp=TAKE/48) s2:ODD(nocomp=TAKE/48) s3:ODD(nocomp=TAKE/48) s4:ODD(nocomp=TAKE/48) | eg P:tok5=69/n/d128/m301+11/l1 N:tok4=21/n/d48/m300+3/l0
+8 4 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=TAKE/48) s1:ODD(nocomp=TAKE/48) s2:ODD(nocomp=TAKE/48) s3:ODD(nocomp=TAKE/48) s4:ODD(nocomp=TAKE/48) | eg P:tok6=6a/n/d128/m301+12/l1 N:tok4=22/n/d48/m300+4/l0
+8 5 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=TAKE/48) s1:ODD(nocomp=TAKE/48) s2:ODD(nocomp=TAKE/48) s3:ODD(nocomp=TAKE/48) s4:ODD(nocomp=TAKE/48) | eg P:tok6=6b/n/d128/m301+13/l1 N:tok4=23/n/d48/m300+5/l0
+8 6 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=TAKE/48) s1:ODD(nocomp=TAKE/48) s2:ODD(nocomp=TAKE/48) s3:ODD(nocomp=TAKE/48) s4:ODD(nocomp=TAKE/48) | eg P:tok6=6c/n/d128/m301+14/l1 N:tok4=24/n/d48/m300+6/l0
+8 7 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=TAKE/48) s1:ODD(nocomp=TAKE/48) s2:ODD(nocomp=TAKE/48) s3:ODD(nocomp=TAKE/48) s4:ODD(nocomp=TAKE/48) | eg P:tok6=6d/n/d128/m301+15/l1 N:tok4=25/n/d48/m300+7/l0
+8 8 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=TAKE/48) s1:ODD(nocomp=TAKE/48) s2:ODD(nocomp=TAKE/48) s3:ODD(nocomp=TAKE/48) s4:ODD(nocomp=TAKE/48) | eg P:tok6=26/n/d48/m300+8/l0 N:tok4=26/n/d48/m300+8/l0
+8 9 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=TAKE/48) s1:ODD(nocomp=TAKE/48) s2:ODD(nocomp=TAKE/48) s3:ODD(nocomp=TAKE/48) s4:ODD(nocomp=TAKE/48) | eg P:tok6=26/n/d48/m300+8/l0 N:tok4=26/n/d48/m300+8/l0
+8 10 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok6=67/n/d8/m301+9/l1 N:tok4=67/n/d8/m301+9/l1
+8 11 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok6=68/n/d8/m301+10/l1 N:tok4=68/n/d8/m301+10/l1
+8 12 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=69/n/d8/m301+11/l1 N:tok4=69/n/d8/m301+11/l1
+8 13 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=6a/n/d8/m301+12/l1 N:tok4=6a/n/d8/m301+12/l1
+8 14 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=6b/n/d8/m301+13/l1 N:tok4=6b/n/d8/m301+13/l1
+8 15 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=6c/n/d8/m301+14/l1 N:tok4=6c/n/d8/m301+14/l1
+8 16 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=6d/n/d8/m301+15/l1 N:tok4=6d/n/d8/m301+15/l1
+8 17 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=6e/n/d8/m301+16/l1 N:tok4=6e/n/d8/m301+16/l1
+8 18 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=6f/n/d8/m301+17/l1 N:tok4=6f/n/d8/m301+17/l1
+8 19 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=70/n/d8/m301+18/l1 N:tok4=70/n/d8/m301+18/l1
+8 20 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=71/n/d8/m301+19/l1 N:tok4=71/n/d8/m301+19/l1
+8 21 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=72/n/d8/m301+20/l1 N:tok4=72/n/d8/m301+20/l1
+8 22 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=73/n/d8/m301+21/l1 N:tok4=73/n/d8/m301+21/l1
+8 23 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=74/n/d8/m301+22/l1 N:tok4=74/n/d8/m301+22/l1
+8 24 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=75/n/d8/m301+23/l1 N:tok4=75/n/d8/m301+23/l1
+8 25 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=76/n/d8/m301+24/l1 N:tok4=76/n/d8/m301+24/l1
+8 26 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=77/n/d8/m301+25/l1 N:tok4=77/n/d8/m301+25/l1
+8 27 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=78/n/d8/m301+26/l1 N:tok4=78/n/d8/m301+26/l1
+8 28 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=79/n/d8/m301+27/l1 N:tok4=79/n/d8/m301+27/l1
+8 29 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7a/n/d8/m301+28/l1 N:tok4=7a/n/d8/m301+28/l1
+8 30 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7b/n/d8/m301+29/l1 N:tok4=7b/n/d8/m301+29/l1
+8 31 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7c/n/d8/m301+30/l1 N:tok4=7c/n/d8/m301+30/l1
+8 32 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7d/n/d8/m301+31/l1 N:tok4=7d/n/d8/m301+31/l1
+8 33 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7e/n/d8/m301+32/l1 N:tok4=7e/n/d8/m301+32/l1
+8 34 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7f/n/d8/m301+33/l1 N:tok4=7f/n/d8/m301+33/l1
+8 35 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7f/n/d8/m301+34/l1 N:tok4=7f/n/d8/m301+34/l1
+8 36 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7f/n/d8/m301+35/l1 N:tok4=7f/n/d8/m301+35/l1
+8 37 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7f/n/d8/m301+36/l1 N:tok4=7f/n/d8/m301+36/l1
+8 38 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7f/n/d8/m301+37/l1 N:tok4=7f/n/d8/m301+37/l1
+8 39 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7f/n/d8/m301+38/l1 N:tok4=7f/n/d8/m301+38/l1
+8 40 MIXED LAZY=0 NOLAZY=0 s0:ODD(nocomp=DEFER/8) s1:ODD(nocomp=DEFER/8) s2:ODD(nocomp=DEFER/8) s3:ODD(nocomp=DEFER/8) s4:ODD(nocomp=DEFER/8) | eg P:tok7=7f/n/d8/m301+39/l1 N:tok4=7f/n/d8/m301+39/l1
+64 3 LAZY 5/5 seed=0 P:tok5=69/n/d200/m301+11/l1 N:tok6=21/n/d64/m300+3/l0
+64 4 LAZY 5/5 seed=0 P:tok6=6a/n/d200/m301+12/l1 N:tok6=22/n/d64/m300+4/l0
+64 5 LAZY 5/5 seed=0 P:tok6=6b/n/d200/m301+13/l1 N:tok6=23/n/d64/m300+5/l0
+64 6 LAZY 5/5 seed=0 P:tok6=6c/n/d200/m301+14/l1 N:tok6=24/n/d64/m300+6/l0
+64 7 LAZY 5/5 seed=0 P:tok6=6d/n/d200/m301+15/l1 N:tok6=25/n/d64/m300+7/l0
+64 8 NOLAZY 5/5 seed=0 P:tok6=26/n/d64/m300+8/l0 N:tok6=26/n/d64/m300+8/l0
+64 9 NOLAZY 5/5 seed=0 P:tok6=27/n/d64/m300+9/l0 N:tok6=27/n/d64/m300+9/l0
+64 10 NOLAZY 5/5 seed=0 P:tok6=28/n/d64/m300+10/l0 N:tok6=28/n/d64/m300+10/l0
+64 11 NOLAZY 5/5 seed=0 P:tok6=29/n/d64/m300+11/l0 N:tok6=29/n/d64/m300+11/l0
+64 12 NOLAZY 5/5 seed=0 P:tok6=2a/n/d64/m300+12/l0 N:tok6=2a/n/d64/m300+12/l0
+64 13 NOLAZY 5/5 seed=0 P:tok6=2b/n/d64/m300+13/l0 N:tok6=2b/n/d64/m300+13/l0
+64 14 NOLAZY 5/5 seed=0 P:tok6=2c/n/d64/m300+14/l0 N:tok6=2c/n/d64/m300+14/l0
+64 15 NOLAZY 5/5 seed=0 P:tok6=2d/n/d64/m300+15/l0 N:tok6=2d/n/d64/m300+15/l0
+64 16 NOLAZY 5/5 seed=0 P:tok6=2e/n/d64/m300+16/l0 N:tok6=2e/n/d64/m300+16/l0
+64 17 NOLAZY 5/5 seed=0 P:tok6=2f/n/d64/m300+17/l0 N:tok6=2f/n/d64/m300+17/l0
+64 18 NOLAZY 5/5 seed=0 P:tok6=30/n/d64/m300+18/l0 N:tok6=30/n/d64/m300+18/l0
+64 19 NOLAZY 5/5 seed=0 P:tok6=31/n/d64/m300+19/l0 N:tok6=31/n/d64/m300+19/l0
+64 20 NOLAZY 5/5 seed=0 P:tok6=32/n/d64/m300+20/l0 N:tok6=32/n/d64/m300+20/l0
+64 21 NOLAZY 5/5 seed=0 P:tok6=33/n/d64/m300+21/l0 N:tok6=33/n/d64/m300+21/l0
+64 22 NOLAZY 5/5 seed=0 P:tok5=34/n/d64/m300+22/l0 N:tok5=34/n/d64/m300+22/l0
+64 23 NOLAZY 5/5 seed=0 P:tok5=35/n/d64/m300+23/l0 N:tok5=35/n/d64/m300+23/l0
+64 24 NOLAZY 5/5 seed=0 P:tok5=36/n/d64/m300+24/l0 N:tok5=36/n/d64/m300+24/l0
+64 25 NOLAZY 5/5 seed=0 P:tok5=37/n/d64/m300+25/l0 N:tok5=37/n/d64/m300+25/l0
+64 26 NOLAZY 5/5 seed=0 P:tok5=38/n/d64/m300+26/l0 N:tok5=38/n/d64/m300+26/l0
+64 27 NOLAZY 5/5 seed=0 P:tok5=39/n/d64/m300+27/l0 N:tok5=39/n/d64/m300+27/l0
+64 28 NOLAZY 5/5 seed=0 P:tok5=3a/n/d64/m300+28/l0 N:tok5=3a/n/d64/m300+28/l0
+64 29 NOLAZY 5/5 seed=0 P:tok5=3b/n/d64/m300+29/l0 N:tok5=3b/n/d64/m300+29/l0
+64 30 NOLAZY 5/5 seed=0 P:tok5=3c/n/d64/m300+30/l0 N:tok5=3c/n/d64/m300+30/l0
+64 31 NOLAZY 5/5 seed=0 P:tok5=3d/n/d64/m300+31/l0 N:tok5=3d/n/d64/m300+31/l0
+64 32 NOLAZY 5/5 seed=0 P:tok5=3e/n/d64/m300+32/l0 N:tok5=3e/n/d64/m300+32/l0
+64 33 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+33/l0 N:tok5=3f/n/d64/m300+33/l0
+64 34 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+34/l0 N:tok5=3f/n/d64/m300+34/l0
+64 35 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+35/l0 N:tok5=3f/n/d64/m300+35/l0
+64 36 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+36/l0 N:tok5=3f/n/d64/m300+36/l0
+64 37 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+37/l0 N:tok5=3f/n/d64/m300+37/l0
+64 38 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+38/l0 N:tok5=3f/n/d64/m300+38/l0
+64 39 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+39/l0 N:tok5=3f/n/d64/m300+39/l0
+64 40 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+40/l0 N:tok5=3f/n/d64/m300+40/l0
+64 41 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+41/l0 N:tok5=3f/n/d64/m300+41/l0
+64 42 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+42/l0 N:tok5=3f/n/d64/m300+42/l0
+64 43 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+43/l0 N:tok5=3f/n/d64/m300+43/l0
+64 44 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+43/l0 N:tok5=3f/n/d64/m300+43/l0
+64 45 NOLAZY 5/5 seed=0 P:tok5=3f/n/d64/m300+43/l0 N:tok5=3f/n/d64/m300+43/l0
+# CORR d64-L44/45 (byte279 S_p-clobber fixed): 44 NOLAZY 5/5 tok5=3f/n/d64/m300+44/l0; 45 NOLAZY 5/5 tok5=3f/n/d64/m300+45/l0

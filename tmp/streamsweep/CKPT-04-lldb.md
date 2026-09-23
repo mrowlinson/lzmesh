@@ -1,0 +1,11 @@
+# CKPT-04 lldb narrow done
+- init dis: 9 ids {100,205,306,801,802,891,900,901,B02}. w2=alg. fail -1. no E0x.
+- process dis: state@0x20, alg@state+4, same 9. (stream,flags). NULL state -> -1.
+- destroy dis: same 9. NULL -> -1.
+- reinit dis: 7 ids (minus 306,B02). matches apisweep.
+- gss(stream): 5 ids {100,205,801,802,891}, else 0. NULL -> 0.
+- ges/gds(alg): 7 ids, else 0. E05 -> 0 confirmed via dis (no arm).
+- identify(buf): 1 arg (x0 only). tries lzfse/zlib/lzma/zlib(D05)/lz4/lzvn/lzbitmap. no msh arm. fail -1.
+- is_valid(state): magic ABCD0005 + op 0/1. NULL safe (ret 0).
+- init_with_state_buffer: 5 args (s,op,alg,buf,size), zeroes 32B, then reinit. E05 -> -1 via reinit.
+- next: s3 behavioral 40+ cells.

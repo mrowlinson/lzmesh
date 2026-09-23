@@ -1,0 +1,35 @@
+verify E05=True E09=True total_ok=True nblocks=3v3 out=18606v18738
+blk0: ds=19433v19525 bl=5840v5856 counts(2597, 82, 764, 2589)v(2594, 90, 781, 2585) symsha('e155acf8', '0c7445a9', '4bb9c550', 'f1e6c371')v('9042c719', 'e08d1d1d', '9f36b8d9', '4e27252e') -> diff
+  rows 2597v2594, differing rows: 2548
+  E05: t46: tok=a1 lr=2 ND d=414(sym=2d/5b) ml=3(c1)
+  E09: t46: tok=e4 lr=3 ND d=280(sym=2f/5b) ml=6(c4)
+     E05 t44: tok=26 lr=0 ND d=334(sym=2d/5b) ml=8(c6)
+     E09 t44: tok=26 lr=0 ND d=334(sym=2d/5b) ml=8(c6)
+     E05 t45: tok=e3 lr=3 ND d=20(sym=0b/1b) ml=5(c3)
+     E09 t45: tok=e3 lr=3 ND d=20(sym=0b/1b) ml=5(c3)
+   > E05 t46: tok=a1 lr=2 ND d=414(sym=2d/5b) ml=3(c1)
+   > E09 t46: tok=e4 lr=3 ND d=280(sym=2f/5b) ml=6(c4)
+     E05 t47: tok=22 lr=0 ND d=280(sym=2f/5b) ml=4(c2)
+     E09 t47: tok=e3 lr=3 ND d=341(sym=2c/5b) ml=5(c3)
+     E05 t48: tok=e3 lr=3 ND d=341(sym=2c/5b) ml=5(c3)
+     E09 t48: tok=e7 lr=3 ND d=420(sym=2b/5b) ml=9(c7)
+blk1: ds=43978v44209 bl=12098v12301 counts(5392, 3, 543, 5366)v(5393, 2, 543, 5366) symsha('030fc18b', 'fe0679c9', '65d27a48', '90e1c4db')v('621ee126', '8be4b11f', '96a296d2', 'ae624bf3') -> diff
+  rows 5392v5393, differing rows: 5392
+  E05: t0: tok=26 lr=0 ND d=14082(sym=51/10b) ml=8(c6)
+  E09: t0: tok=28 lr=0 ND d=39(sym=16/2b) ml=10(c8)
+   > E05 t0: tok=26 lr=0 ND d=14082(sym=51/10b) ml=8(c6)
+   > E09 t0: tok=28 lr=0 ND d=39(sym=16/2b) ml=10(c8)
+     E05 t1: tok=2a lr=0 ND d=220(sym=23/4b) ml=12(c10)
+     E09 t1: tok=23 lr=0 ND d=4241(sym=48/9b) ml=5(c3)
+     E05 t2: tok=25 lr=0 ND d=768(sym=37/6b) ml=7(c5)
+     E09 t2: tok=27 lr=0 ND d=3508(sym=43/8b) ml=9(c7)
+blk2: ds=2125v1802 bl=667v580 counts(256, 1, 32, 254)v(218, 1, 27, 216) symsha('bb458604', '4f3af2c4', 'e52d9c50', 'dcd5d816')v('85b4423d', '63f11cad', 'e52d9c50', '2a9b6622') -> diff
+  rows 256v218, differing rows: 218
+  E05: t0: tok=25 lr=0 ND d=602(sym=31/6b) ml=7(c5)
+  E09: t0: tok=27 lr=0 ND d=42996(sym=63/12b) ml=9(c7)
+   > E05 t0: tok=25 lr=0 ND d=602(sym=31/6b) ml=7(c5)
+   > E09 t0: tok=27 lr=0 ND d=42996(sym=63/12b) ml=9(c7)
+     E05 t1: tok=27 lr=0 ND d=8404(sym=53/10b) ml=9(c7)
+     E09 t1: tok=6a lr=1 ND d=60032(sym=67/12b) ml=12(c10)
+     E05 t2: tok=6c lr=1 ND d=5161(sym=48/9b) ml=14(c12)
+     E09 t2: tok=25 lr=0 ND d=5475(sym=4a/9b) ml=7(c5)

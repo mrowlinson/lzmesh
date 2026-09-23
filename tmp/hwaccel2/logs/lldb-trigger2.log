@@ -1,0 +1,105 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-trigger2.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-trigger2.txt'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/trigger
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/trigger' (arm64).
+(lldb) breakpoint set -a 0x1963398bc
+Breakpoint 1: address = 0x00000001963398bc
+(lldb) breakpoint set -n sysctlbyname
+Breakpoint 2: where = libsystem_c.dylib`sysctlbyname, address = 0x000000018071acc8
+(lldb) run
+Process 69798 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/trigger' (arm64)
+Process 69798 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+libsystem_c.dylib`sysctlbyname:
+->  0x1852d6cc8 <+0>:  pacibsp 
+    0x1852d6ccc <+4>:  sub    sp, sp, #0x90
+    0x1852d6cd0 <+8>:  stp    x24, x23, [sp, #0x50]
+    0x1852d6cd4 <+12>: stp    x22, x21, [sp, #0x60]
+Target 0: (trigger) stopped.
+(lldb) bt 6
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+   * frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+     frame #1: 0x000000018510741c libxpc.dylib`_libxpc_initializer + 188
+     frame #2: 0x000000019605b364 libSystem.B.dylib`libSystem_initializer + 256
+     frame #3: 0x00000001850a5758 dyld`invocation function for block in dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const::$_0::operator()() const + 360
+     frame #4: 0x00000001850d906c dyld`invocation function for block in mach_o::Image::forEachInitializer(void (unsigned int) block_pointer) const + 84
+     frame #5: 0x00000001850d0508 dyld`mach_o::Header::SegmentInfo mach_o::Header::parse_segment_command<true>(mach_o::Header::LoadCommandInfo const&, unsigned short, void (mach_o::Header::SegmentInfo const&, mach_o::Header::SectionInfo const&) block_pointer, mach_o::Error*) const + 580
+(lldb) continue
+Process 69798 resuming
+Process 69798 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+libsystem_c.dylib`sysctlbyname:
+->  0x1852d6cc8 <+0>:  pacibsp 
+    0x1852d6ccc <+4>:  sub    sp, sp, #0x90
+    0x1852d6cd0 <+8>:  stp    x24, x23, [sp, #0x50]
+    0x1852d6cd4 <+12>: stp    x22, x21, [sp, #0x60]
+Target 0: (trigger) stopped.
+(lldb) bt 6
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+   * frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+     frame #1: 0x00000001851074ec libxpc.dylib`_libxpc_initializer + 396
+     frame #2: 0x000000019605b364 libSystem.B.dylib`libSystem_initializer + 256
+     frame #3: 0x00000001850a5758 dyld`invocation function for block in dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const::$_0::operator()() const + 360
+     frame #4: 0x00000001850d906c dyld`invocation function for block in mach_o::Image::forEachInitializer(void (unsigned int) block_pointer) const + 84
+     frame #5: 0x00000001850d0508 dyld`mach_o::Header::SegmentInfo mach_o::Header::parse_segment_command<true>(mach_o::Header::LoadCommandInfo const&, unsigned short, void (mach_o::Header::SegmentInfo const&, mach_o::Header::SectionInfo const&) block_pointer, mach_o::Error*) const + 580
+(lldb) continue
+Process 69798 resuming
+Process 69798 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+libsystem_c.dylib`sysctlbyname:
+->  0x1852d6cc8 <+0>:  pacibsp 
+    0x1852d6ccc <+4>:  sub    sp, sp, #0x90
+    0x1852d6cd0 <+8>:  stp    x24, x23, [sp, #0x50]
+    0x1852d6cd4 <+12>: stp    x22, x21, [sp, #0x60]
+Target 0: (trigger) stopped.
+(lldb) bt 6
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+   * frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+     frame #1: 0x00000001851075b8 libxpc.dylib`_libxpc_initializer + 600
+     frame #2: 0x000000019605b364 libSystem.B.dylib`libSystem_initializer + 256
+     frame #3: 0x00000001850a5758 dyld`invocation function for block in dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const::$_0::operator()() const + 360
+     frame #4: 0x00000001850d906c dyld`invocation function for block in mach_o::Image::forEachInitializer(void (unsigned int) block_pointer) const + 84
+     frame #5: 0x00000001850d0508 dyld`mach_o::Header::SegmentInfo mach_o::Header::parse_segment_command<true>(mach_o::Header::LoadCommandInfo const&, unsigned short, void (mach_o::Header::SegmentInfo const&, mach_o::Header::SectionInfo const&) block_pointer, mach_o::Error*) const + 580
+(lldb) continue
+Process 69798 resuming
+Process 69798 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+libsystem_c.dylib`sysctlbyname:
+->  0x1852d6cc8 <+0>:  pacibsp 
+    0x1852d6ccc <+4>:  sub    sp, sp, #0x90
+    0x1852d6cd0 <+8>:  stp    x24, x23, [sp, #0x50]
+    0x1852d6cd4 <+12>: stp    x22, x21, [sp, #0x60]
+Target 0: (trigger) stopped.
+(lldb) bt 6
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+   * frame #0: 0x00000001852d6cc8 libsystem_c.dylib`sysctlbyname
+     frame #1: 0x00000001895b4610 libsystem_darwin.dylib`___initialize_status_block_invoke + 76
+     frame #2: 0x00000001852a25a0 libdispatch.dylib`_dispatch_client_callout + 16
+     frame #3: 0x000000018528b624 libdispatch.dylib`_dispatch_once_callout + 32
+     frame #4: 0x00000001895b2d28 libsystem_darwin.dylib`os_variant_has_internal_diagnostics + 116
+     frame #5: 0x000000019605b3f4 libSystem.B.dylib`libSystem_initializer + 400
+(lldb) continue
+lzmesh-L1 enc=84
+lzmesh-L5 enc=84
+lzmesh-L9 enc=84
+zlib enc=3117
+lzma enc=336
+lzfse enc=816
+lzvn enc=816
+lz4 enc=6422
+lzbitmap enc=5543
+Process 69798 resuming
+Process 69798 exited with status = 0 (0x00000000)
+(lldb) breakpoint list
+Current breakpoints:
+1: address = 0x00000001963398bc, locations = 1
+  1.1: address = 0x00000001963398bc, unresolved, hit count = 0 
+
+2: name = 'sysctlbyname', locations = 1, resolved = 1, hit count = 4
+  2.1: where = libsystem_c.dylib`sysctlbyname, address = 0x00000001852d6cc8, resolved, hit count = 4 
+
+(lldb) quit

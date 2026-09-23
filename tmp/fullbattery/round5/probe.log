@@ -1,0 +1,37 @@
+PORT: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fullbattery/round5/bin-port-r5-0813-75448
+empty    e00 enc=IDENT                        decA=refused  orcOnP=refused  tags=ff/ff
+empty    e01 enc=IDENT                        decA=refused  orcOnP=refused  tags=ff/ff
+empty    e05 enc=IDENT                        decA=refused  orcOnP=refused  tags=ff/ff
+empty    e09 enc=IDENT                        decA=refused  orcOnP=refused  tags=ff/ff
+A1       e00 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+A1       e01 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+A1       e05 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+A1       e09 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+r21      e00 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+r21      e01 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+r21      e05 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+r21      e09 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+r22      e00 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+r22      e01 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+r22      e05 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+r22      e09 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+run4k    e00 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+run4k    e01 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+run4k    e05 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+run4k    e09 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+period100 e00 enc=DIFF o905/6d02ca201977 p1006/3bc185cdbc32 decA=ok+      orcOnP=ok+      tags=01/00
+period100 e01 enc=DIFF o133/64e5f890dde6 p1006/3bc185cdbc32 decA=ok+      orcOnP=ok+      tags=01/00
+period100 e05 enc=DIFF o133/64e5f890dde6 p1006/3bc185cdbc32 decA=ok+      orcOnP=ok+      tags=01/00
+period100 e09 enc=DIFF o133/64e5f890dde6 p1006/3bc185cdbc32 decA=ok+      orcOnP=ok+      tags=01/00
+text1000 e00 enc=DIFF o609/73add72db2fa p1006/d0605dcb9ade decA=ok+      orcOnP=ok+      tags=01/00
+text1000 e01 enc=DIFF o87/b2387db99948 p1006/d0605dcb9ade decA=ok+      orcOnP=ok+      tags=01/00
+text1000 e05 enc=DIFF o87/b2387db99948 p1006/d0605dcb9ade decA=ok+      orcOnP=ok+      tags=01/00
+text1000 e09 enc=DIFF o87/b2387db99948 p1006/d0605dcb9ade decA=ok+      orcOnP=ok+      tags=01/00
+rand1k   e00 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+rand1k   e01 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+rand1k   e05 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+rand1k   e09 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=00/00
+zeros1k  e00 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+zeros1k  e01 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+zeros1k  e05 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01
+zeros1k  e09 enc=IDENT                        decA=ok+      orcOnP=ok+      tags=01/01

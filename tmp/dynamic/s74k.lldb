@@ -1,0 +1,5 @@
+target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
+br set -n main
+run
+image lookup -rn '^_?(pal_|Pal)' libcompression.dylib
+quit

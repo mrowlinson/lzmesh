@@ -1,0 +1,16 @@
+{
+  "input": "s12-n1000-alphabet",
+  "selector": "0xe00",
+  "raw_len": 1000,
+  "stream_len": 1000,
+  "stream_sha": "b3fa6eaaa51bfc3b",
+  "mut": "bit3",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 20,
+  "mut_len": 1000,
+  "mut_sha": "f140971536e518d6",
+  "vector": "s12-n1000-alphabet-0xe00-m20.bin"
+}

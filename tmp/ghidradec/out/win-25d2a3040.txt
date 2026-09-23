@@ -1,0 +1,61 @@
+   25d2a2fc8 ldr | ldr w10,[x19, #0x8]
+   25d2a2fcc cmp | cmp w8,w10
+   25d2a2fd0 b.hi | b.hi 0x25d2a36d8
+   25d2a2fd4 add | add x8,x9,w20, UXTW 
+   25d2a2fd8 ldr | ldr q0,[x1], #0x10
+   25d2a2fdc str | str q0,[x0], #0x10
+   25d2a2fe0 cmp | cmp x1,x8
+   25d2a2fe4 b.cc | b.cc 0x25d2a2fd8
+   25d2a2fe8 ldr | ldr w8,[x19, #0x40]
+   25d2a2fec add | add w8,w8,w21
+   25d2a2ff0 str | str w8,[x19, #0x40]
+   25d2a2ff4 ldr | ldr w8,[x19, #0xd8]
+   25d2a2ff8 add | add w8,w8,w21
+   25d2a2ffc ldr | ldr w9,[x19, #0xcc]
+   25d2a3000 sub | sub w9,w9,w21
+   25d2a3004 str | str w9,[x19, #0xcc]
+   25d2a3008 add | add w8,w8,#0x2
+   25d2a300c str | str w8,[x19, #0xd8]
+   25d2a3010 subs | subs w8,w21,#0x3
+   25d2a3014 b.cs | b.cs 0x25d2a35ec
+   25d2a3018 mov | mov w8,#0x80
+   25d2a301c b | b 0x25d2a2e68
+   25d2a3020 mov | mov x8,#0x0
+   25d2a3024 mov | mov w9,#0x0
+   25d2a3028 sub | sub w13,w11,#0x20
+   25d2a302c lsr | lsr w10,w13,#0x3
+   25d2a3030 sub | sub w11,w10,#0x10
+   25d2a3034 dup | dup v0.4S,w11
+   25d2a3038 dup | dup v1.4S,w10
+   25d2a303c adrp | adrp x11,0x25d300000
+=> 25d2a3040 ldr | ldr q2,[x11, #0x370]
+   25d2a3044 mul | mul v1.4S,v1.4S,v2.4S
+   25d2a3048 lsl | lsl w11,w10,#0x2
+   25d2a304c dup | dup v2.4S,w11
+   25d2a3050 lsl | lsl w12,w10,#0x1
+   25d2a3054 add | add w13,w12,w13, LSR #0x3
+   25d2a3058 add | add x14,sp,#0x20
+   25d2a305c add | add w15,w10,w9
+   25d2a3060 add | add w16,w12,w9
+   25d2a3064 add | add w17,w13,w9
+   25d2a3068 shl | shl v3.4S,v1.4S,0x3
+   25d2a306c add | add x0,x14,x8
+   25d2a3070 add | add x1,x0,#0x38
+   25d2a3074 add | add x2,x0,#0x50
+   25d2a3078 str | str s3,[x0, #0x8]
+   25d2a307c dup | dup s4,v3.S[0x1]
+   25d2a3080 str | str s4,[x0, #0x20]
+   25d2a3084 st1 | st1 {v3.S}[2],[x1]
+   25d2a3088 st1 | st1 {v3.S}[3],[x2]
+   25d2a308c str | str w9,[x0, #0xc]
+   25d2a3090 str | str w15,[x0, #0x24]
+   25d2a3094 str | str w16,[x0, #0x3c]
+   25d2a3098 str | str w17,[x0, #0x54]
+   25d2a309c add | add v3.4S,v1.4S,v0.4S
+   25d2a30a0 add | add x15,x0,#0x40
+   25d2a30a4 add | add x16,x0,#0x58
+   25d2a30a8 str | str s3,[x0, #0x10]
+   25d2a30ac dup | dup s4,v3.S[0x1]
+   25d2a30b0 str | str s4,[x0, #0x28]
+   25d2a30b4 st1 | st1 {v3.S}[2],[x15]
+   25d2a30b8 add | add v1.4S,v1.4S,v2.4S

@@ -1,0 +1,42 @@
+W1 sweep calls=4096 ok=4080 fail=16 spec_bad=0
+W2 nearmiss pairs=2048 flips=2048 fail00_only=1
+W3 len=7 b8=00 N=1 -> OK
+W3 len=8 b8=00 N=1 -> OK
+W3 len=10 b8=00 N=1 -> FAIL
+W3 guards null=1 nohuf=1 dc1=1 (1=OK expected)
+W3 nonsig 030001 -> OK
+W3 nonsig 020701 -> OK
+W3 nonsig 020003 -> OK
+W3 nonsig 000000 -> OK
+W3 keyed09 N=1 -> OK (OK expected)
+W4 fuzz calls=200000 fail=0
+W-TOTAL gate_calls=216402
+B seed0 len=27 tag=01
+B seed1 len=27 tag=01
+B-TOTAL mutants=63824 acc=2913 ref=60911
+H4DONE
+Process:         h4focus_plain [96164]
+Path:            /Users/USER/*/h4focus_plain
+Load Address:    0x100910000
+Identifier:      h4focus_plain
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [96161]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:37:02.188 -0400
+Launch Time:     2026-09-17 15:37:02.109 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         3408K
+Physical footprint (peak):  3408K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 96164: 189 nodes malloced for 15 KB
+Process 96164: 0 leaks for 0 total leaked bytes.
+

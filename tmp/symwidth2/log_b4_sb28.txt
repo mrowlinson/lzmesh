@@ -1,0 +1,15 @@
+U1 d=2147483641 L=6 tail=0 n=2147483647 algo=0xe05 dylib=/usr/lib/libcompression.dylib
+scratch enc=1388428 dec=65536
+enc=42
+wrote=42 enc_b4_sb28.bin
+dec=2147483647 expect=2147483647
+RT=OK
+EXIT=0
+file=enc_b4_sb28.bin len=42 nblk=1
+ b0 COMP pos=0 ds=2147483647 bo=31 fo=31 blen=41
+  flags=0000 tc=2 lc=7 litc=13 dc=0 ml=0 mt=0 mlen=0 md=0
+  lit[13]=a0a1a2a3a4a5cca0a1a2a3a4a5
+  tok[2]=c7c0
+  len[7]=03ffe9ffff7f03
+  dist[0]=
+  region=0 ib=None idx=0 payload=0 lanes=[0, 0, 0, 0, 0, 0, 0, 0]

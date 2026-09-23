@@ -1,0 +1,30 @@
+R10 findings: 884  R11 findings: 415
+POOL-A todo: 469 (pin 469)
+POOL-A verdicts: {'was-DEC_ZERO_ASYM/DEC_MUT/now-both-ok-equal': 422, 'was-DEC_ZERO_ASYM/DEC_VALID/now-both-ok-equal': 47}
+POOL-A regen-ident: 422  regen-diverge: 0
+R11-only rows: 0 (pin 0)
+POOL-B 00 s01-n100-sparse 0xe00 m=13 op=swap2 raw=100 len=51 sha=b6dd395739a94a12 o=10 p=10 CLOSED-both-refused
+POOL-B 01 s02-n65-sparse 0xe00 m=31 op=swap2 raw=65 len=51 sha=3e933d30f85d5e27 o=10 p=10 CLOSED-both-refused
+POOL-B 02 s04-n63-sparse 0xe00 m=31 op=swap2 raw=63 len=51 sha=e3d348934e3fa591 o=10 p=10 CLOSED-both-refused
+POOL-B 03 s07-n100-sparse 0xe00 m=39 op=byte1 raw=100 len=51 sha=ff03f277b256eb44 o=10 p=10 CLOSED-both-refused
+POOL-B 03 s07-n128-period 0xe00 m=13 op=swap2 raw=128 len=59 sha=9073936a440dc406 o=10 p=10 CLOSED-both-refused
+POOL-B 04 s09-n64-sparse 0xe00 m=31 op=swap2 raw=64 len=51 sha=28e61a033d7167c6 o=10 p=10 CLOSED-both-refused
+POOL-B 05 s11-n256-alphabet 0xe00 m=38 op=bit3 raw=256 len=75 sha=15c220689bb9478a o=10 p=10 CLOSED-both-refused
+POOL-B 07 s15-n64-sparse 0xe00 m=38 op=bit3 raw=64 len=51 sha=211247a38696e2a9 o=10 p=10 CLOSED-both-refused
+POOL-B verdicts: {'both-refused': 8}
+POOL-C 03 s06-n33-run 0xe00 m=39 op=byte1 raw=33 o=0/33B p=10 ZA-CONFIRMED
+POOL-C 02 s05-n513-run 0xe00 m=19 op=bit1 raw=513 o=0/513B p=10 ZA-CONFIRMED
+POOL-C 06 s13-n31-sparse 0xe01 m=2 op=bit3 raw=31 o=0/31B p=10 ZA-CONFIRMED
+POOL-C 01 s02-n65-sparse 0xe01 m=19 op=bit1 raw=65 o=0/65B p=10 ZA-CONFIRMED
+POOL-C 03 s07-n257-sparse 0xe05 m=19 op=bit1 raw=257 o=0/257B p=10 ZA-CONFIRMED
+POOL-C 00 s01-n257-sparse 0xe01 m=1 op=bit1 raw=257 o=0/257B p=10 ZA-CONFIRMED
+POOL-C 01 s03-n257-period 0xe09 m=31 op=swap2 raw=257 o=0/257B p=10 ZA-CONFIRMED
+POOL-C 06 s12-n129-period 0xe05 m=19 op=bit1 raw=129 o=0/129B p=10 ZA-CONFIRMED
+POOL-C 04 s09-n255-sparse 0xe01 m=21 op=byte1 raw=255 o=0/255B p=10 ZA-CONFIRMED
+POOL-C 04 s09-n255-sparse 0xe01 m=31 op=swap2 raw=255 o=0/255B p=10 ZA-CONFIRMED
+POOL-C verdicts: {'ZA': 10}
+POOL-D R10R1-newza-valid sha=OK head=MISMATCH was=DEC_ZERO_ASYM now=o=ok/p=ok-EQUAL31B LINEAGE-EQUAL
+POOL-D R10R2-newza-mut sha=OK head=MISMATCH was=DEC_ZERO_ASYM now=o=ok/p=ok-EQUAL64B LINEAGE-EQUAL
+POOL-D R10R3-newza-valid-e00 sha=OK head=MISMATCH was=DEC_ZERO_ASYM now=o=ok/p=ok-EQUAL63B LINEAGE-EQUAL
+POOL-D verdicts: {'lineage-equal': 3}
+R21-REPLAY-DONE

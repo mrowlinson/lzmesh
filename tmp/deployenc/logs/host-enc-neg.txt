@@ -1,0 +1,4 @@
+ENC alg=0xD05 in=1 cap=1041 rc=17
+HEAD 2b 00 ca ec 00 00 00 00 01 10 00 00 41 00 00 00 00
+ENC alg=0xFFFF in=1 cap=1041 rc=0
+ENC-FAIL rc=0

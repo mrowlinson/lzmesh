@@ -1,0 +1,90 @@
+(lldb) command source -s 0 'lldb2_M.cmds'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2_M.cmds'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2' (arm64).
+(lldb) settings set auto-confirm true
+(lldb) br set -n msh_encode_buffer
+Breakpoint 1: no locations (pending).
+WARNING:  Unable to resolve breakpoint to any actual locations.
+(lldb) run enc e01 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/cells2/SH-T03-3.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/m.E01.enc /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/m.E01.dec
+1 location added to breakpoint 1
+Process 28355 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2' (arm64)
+Process 28355 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x000000019630eb40 libcompression.dylib`msh_encode_buffer
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb40 <+0>:  lsr    x8, x3, #31
+    0x19630eb44 <+4>:  cbz    x8, 0x19630eb50           ; <+16>
+    0x19630eb48 <+8>:  mov    w0, #0x0                  ; =0 
+    0x19630eb4c <+12>: ret    
+Target 0: (divprobe2) stopped.
+(lldb) register read x5 w5
+      x5 = 0x0000000000000001
+      w5 = 0x00000001
+(lldb) dis -s $pc -c 60
+libcompression.dylib`msh_encode_buffer:
+->  0x19630eb40 <+0>:   lsr    x8, x3, #31
+    0x19630eb44 <+4>:   cbz    x8, 0x19630eb50           ; <+16>
+    0x19630eb48 <+8>:   mov    w0, #0x0                  ; =0 
+    0x19630eb4c <+12>:  ret    
+    0x19630eb50 <+16>:  pacibsp 
+    0x19630eb54 <+20>:  sub    sp, sp, #0x180
+    0x19630eb58 <+24>:  stp    x28, x27, [sp, #0x120]
+    0x19630eb5c <+28>:  stp    x26, x25, [sp, #0x130]
+    0x19630eb60 <+32>:  stp    x24, x23, [sp, #0x140]
+    0x19630eb64 <+36>:  stp    x22, x21, [sp, #0x150]
+    0x19630eb68 <+40>:  stp    x20, x19, [sp, #0x160]
+    0x19630eb6c <+44>:  stp    x29, x30, [sp, #0x170]
+    0x19630eb70 <+48>:  add    x29, sp, #0x170
+    0x19630eb74 <+52>:  mov    x20, x2
+    0x19630eb78 <+56>:  add    x21, sp, #0x38
+    0x19630eb7c <+60>:  mov    w8, #0x7fffffff           ; =2147483647 
+    0x19630eb80 <+64>:  cmp    x1, x8
+    0x19630eb84 <+68>:  csel   x8, x1, x8, lo
+    0x19630eb88 <+72>:  movi.2d v0, #0000000000000000
+    0x19630eb8c <+76>:  stp    q0, q0, [sp, #0x40]
+    0x19630eb90 <+80>:  stp    q0, q0, [sp, #0x60]
+    0x19630eb94 <+84>:  stp    q0, q0, [sp, #0x90]
+    0x19630eb98 <+88>:  str    xzr, [sp, #0x110]
+    0x19630eb9c <+92>:  stur   q0, [x21, #0xc8]
+    0x19630eba0 <+96>:  stur   q0, [x21, #0xb8]
+    0x19630eba4 <+100>: stur   q0, [x21, #0xa8]
+    0x19630eba8 <+104>: stur   q0, [x21, #0x98]
+    0x19630ebac <+108>: stur   q0, [x21, #0x88]
+    0x19630ebb0 <+112>: stur   q0, [sp, #0xb0]
+    0x19630ebb4 <+116>: stur   q0, [sp, #0x80]
+    0x19630ebb8 <+120>: str    x2, [sp, #0x38]
+    0x19630ebbc <+124>: str    w3, [sp, #0x40]
+    0x19630ebc0 <+128>: str    x0, [sp, #0x48]
+    0x19630ebc4 <+132>: str    x8, [sp, #0x10]
+    0x19630ebc8 <+136>: str    w8, [sp, #0x54]
+    0x19630ebcc <+140>: mov    w8, #0x156c               ; =5484 
+    0x19630ebd0 <+144>: movk   w8, #0x2, lsl #16
+    0x19630ebd4 <+148>: str    w8, [sp, #0x68]
+    0x19630ebd8 <+152>: add    x9, x4, #0x1f
+    0x19630ebdc <+156>: and    x9, x9, #0xffffffffffffffe0
+    0x19630ebe0 <+160>: str    x9, [sp, #0x58]
+    0x19630ebe4 <+164>: mov    w10, #0x221f              ; =8735 
+    0x19630ebe8 <+168>: add    x9, x9, x10
+    0x19630ebec <+172>: and    x24, x9, #0xffffffffffffffe0
+    0x19630ebf0 <+176>: str    x24, [sp, #0x70]
+    0x19630ebf4 <+180>: mov    w9, #0xf60f               ; =62991 
+    0x19630ebf8 <+184>: add    x9, x24, x9
+    0x19630ebfc <+188>: and    x9, x9, #0xffffffffffffffe0
+    0x19630ec00 <+192>: str    x9, [sp, #0x90]
+    0x19630ec04 <+196>: mov    w10, #0x401f              ; =16415 
+    0x19630ec08 <+200>: add    x9, x9, x10
+    0x19630ec0c <+204>: and    x9, x9, #0xffffffffffffffe0
+    0x19630ec10 <+208>: str    x9, [sp, #0x80]
+    0x19630ec14 <+212>: mov    w11, #0x402f              ; =16431 
+    0x19630ec18 <+216>: add    x9, x9, x11
+    0x19630ec1c <+220>: and    x9, x9, #0xffffffffffffffe0
+    0x19630ec20 <+224>: str    x9, [sp, #0xa0]
+    0x19630ec24 <+228>: add    x9, x9, x10
+    0x19630ec28 <+232>: and    x9, x9, #0xffffffffffffffe0
+    0x19630ec2c <+236>: str    x9, [sp, #0xb0]
+(lldb) continue
+enc=255 dec=300 mok=1 in=300
+Process 28355 resuming
+Process 28355 exited with status = 0 (0x00000000)
+(lldb) quit

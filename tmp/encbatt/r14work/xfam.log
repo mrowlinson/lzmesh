@@ -1,0 +1,16 @@
+seed 309 nonconv=23
+seed 319 nonconv=43
+seed 329 nonconv=65
+seed 339 nonconv=85
+inputs=360 nonconv4v5=85
+  (fam, gap>=3, oqm): {('runs', False, 4): 5, ('runs', True, 4): 4, ('zipf', True, 4): 3, ('zipf', True, 5): 73}
+mix90: gap>=3 DN4=0 UP5=0
+runs: gap>=3 DN4=4 UP5=0
+  DN seed=320 n=1000 gap=5 nz=6 mf=[146, 0, 0, 1, 5, 13, 9, 2, 0, 0, 0] u=176 pqm=5
+  DN seed=321 n=1000 gap=3 nz=6 mf=[117, 0, 0, 1, 6, 13, 5, 2, 0, 0, 0] u=144 pqm=5
+  DN seed=322 n=1000 gap=4 nz=6 mf=[130, 0, 0, 1, 4, 16, 7, 2, 0, 0, 0] u=160 pqm=5
+  DN seed=333 n=1000 gap=4 nz=6 mf=[99, 0, 0, 1, 5, 14, 7, 2, 0, 0, 0] u=128 pqm=5
+zipf: gap>=3 DN4=3 UP5=73
+  DN seed=330 n=1000 gap=41 nz=10 mf=[104, 0, 1, 1, 2, 4, 4, 13, 24, 25, 70] u=248 pqm=5
+  DN seed=331 n=1000 gap=36 nz=10 mf=[103, 0, 1, 1, 2, 3, 8, 11, 24, 17, 70] u=240 pqm=5
+  DN seed=337 n=1000 gap=49 nz=10 mf=[115, 0, 1, 1, 2, 2, 9, 11, 26, 23, 66] u=256 pqm=5

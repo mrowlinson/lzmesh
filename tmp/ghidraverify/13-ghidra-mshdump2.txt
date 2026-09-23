@@ -1,0 +1,37 @@
+FUNC-TOTAL 537
+MSH-CODE-COUNT 7
+ZEROFUNC name=MshCopyFirst16 entry=25d30033c bodybytes=1 src=ANALYSIS-MISFIRE-ON-DATA-LABEL
+ZEROFUNC name=MshCopyFirst16 entry=25d30034c bodybytes=1 src=ANALYSIS-MISFIRE-ON-DATA-LABEL
+ZEROFUNC name=MshCopyFirst16 entry=25d30035c bodybytes=1 src=ANALYSIS-MISFIRE-ON-DATA-LABEL
+MSH-FUNC name=_msh_decode_scratch_size entry=25d29ffa4 bodybytes=8 bodymax=25d29ffab insns=2
+MSH-FUNC name=_msh_decode_buffer entry=25d29ffac bodybytes=3612 bodymax=25d2a0dc7 insns=903
+MSH-FUNC name=_MshDecoderFetchStream entry=25d2a0dc8 bodybytes=224 bodymax=25d2a0ea7 insns=56
+MSH-FUNC name=_msh_encode_scratch_size entry=25d2a0ea8 bodybytes=52 bodymax=25d2a0edb insns=13
+MSH-FUNC name=_msh_encode_buffer entry=25d2a0edc bodybytes=7908 bodymax=25d2a2dbf insns=1977
+MSH-FUNC name=_MshEncoderFlush entry=25d2a2dc0 bodybytes=2344 bodymax=25d2a36e7 insns=586
+MSH-FUNC name=_MshEncoderAppendStream entry=25d2a36e8 bodybytes=184 bodymax=25d2a379f insns=46
+MSH-TOTALS bodybytes=14332 insns=3583 span=25d29ffa4..25d2a379f
+--- IN-SPAN NON-MSH FUNCS (true code span) ---
+EXTRA-COUNT 0
+--- FULL LISTING PER MSH FUNC -> 14 ---
+--- UNDEFINED-BYTE GAPS IN SPAN ---
+UNDEF 25d29ffa5
+UNDEF 25d29ffa6
+UNDEF 25d29ffa7
+UNDEF 25d29ffa9
+UNDEF 25d29ffaa
+UNDEF 25d29ffab
+UNDEF 25d29ffad
+UNDEF 25d29ffae
+UNDEF 25d29ffaf
+UNDEF 25d29ffb1
+UNDEF 25d29ffb2
+UNDEF 25d29ffb3
+UNDEF 25d29ffb5
+UNDEF 25d29ffb6
+UNDEF 25d29ffb7
+UNDEF 25d29ffb9
+UNDEF 25d29ffba
+UNDEF 25d29ffbb
+UNDEF 25d29ffbd
+UNDEF-BYTES-IN-SPAN 10749

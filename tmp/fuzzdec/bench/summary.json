@@ -1,0 +1,19 @@
+{
+  "pool_streams": 35,
+  "pool_oracle_bad": 0,
+  "mutants": 175,
+  "buckets": {
+    "DEC_ZERO_ASYM": 49
+  },
+  "seconds": 2.6,
+  "seeds": [
+    0,
+    0,
+    1
+  ],
+  "selectors": [
+    "0xe05"
+  ],
+  "mode": "differential",
+  "verdict": "FAIL"
+}

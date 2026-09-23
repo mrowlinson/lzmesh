@@ -1,0 +1,45 @@
+V2-01: DIST=32M seed=1 L9 e_hit=33557700 e_miss=33562630 gain=4930 tH=0.1s tM=0.1s pred=HIT meas=HIT -> PASS
+V2-02: DIST=40M seed=1 L9 e_hit=41946626 e_miss=41951238 gain=4612 tH=0.2s tM=0.2s pred=HIT meas=HIT -> PASS
+V2 BATCH SUMMARY: pass=2 fail=0 err=0 total=2
+--- rerun ---
+V2-03: DIST=42M seed=1 L9 e_hit=44043838 e_miss=44048390 gain=4552 tH=0.3s tM=0.3s pred=HIT meas=HIT -> PASS
+V2-04: DIST=44M seed=1 L9 e_hit=46141083 e_miss=46145542 gain=4459 tH=0.3s tM=0.2s pred=MISS meas=HIT -> FAIL
+V2-05: DIST=48M seed=1 L9 e_hit=50335727 e_miss=50339846 gain=4119 tH=0.3s tM=0.2s pred=MISS meas=HIT -> FAIL
+V2-06: DIST=64M seed=1 L9 e_hit=67117062 e_miss=67117062 gain=0 tH=0.4s tM=0.2s pred=MISS meas=MISS -> PASS
+V2-07: DIST=96M seed=1 L9 e_hit=100671426 e_miss=100671494 gain=68 tH=0.6s tM=0.5s pred=MISS meas=MISS -> PASS
+V2-08: DIST=128M seed=1 L9 e_hit=134225926 e_miss=134225926 gain=0 tH=0.6s tM=0.4s pred=MISS meas=MISS -> PASS
+V2-09: DIST=192M seed=1 L9 e_hit=201334790 e_miss=201334790 gain=0 tH=1.2s tM=0.5s pred=MISS meas=MISS -> PASS
+V2-10: DIST=256M seed=1 L9 e_hit=268443654 e_miss=268443654 gain=0 tH=1.1s tM=0.6s pred=MISS meas=MISS -> PASS
+V2-13: DIST=42M seed=2 L9 e_hit=44043788 e_miss=44048390 gain=4602 tH=0.1s tM=0.1s pred=HIT meas=HIT -> PASS
+V2-14: DIST=42M seed=3 L9 e_hit=44043843 e_miss=44048390 gain=4547 tH=0.1s tM=0.1s pred=HIT meas=HIT -> PASS
+V2-15: DIST=44M seed=2 L9 e_hit=46141084 e_miss=46145542 gain=4458 tH=0.2s tM=0.1s pred=MISS meas=HIT -> FAIL
+V2-16: DIST=44M seed=3 L9 e_hit=46141089 e_miss=46145542 gain=4453 tH=0.1s tM=0.1s pred=MISS meas=HIT -> FAIL
+V2-17: DIST=32M seed=1 E01 e_hit=33562630 e_miss=33562630 gain=0 tH=0.0s tM=0.1s pred=HIT meas=MISS -> FAIL
+V2-18: DIST=40M seed=1 E01 e_hit=41951238 e_miss=41951238 gain=0 tH=0.1s tM=0.1s pred=MISS meas=MISS -> PASS
+V2-19: DIST=32M seed=1 E05 e_hit=33562630 e_miss=33562630 gain=0 tH=0.1s tM=0.1s pred=HIT meas=MISS -> FAIL
+V2 BATCH SUMMARY: pass=9 fail=6 err=0 total=15
+V2-B52: DIST=52M seed=1 L9 e_hit=54530368 e_miss=54534150 gain=3782 tH=0.1s tM=0.1s pred=HIT meas=MID -> FAIL
+V2-B56: DIST=56M seed=1 L9 e_hit=58725593 e_miss=58728454 gain=2861 tH=0.1s tM=0.1s pred=HIT meas=MID -> FAIL
+V2-B60: DIST=60M seed=1 L9 e_hit=62920069 e_miss=62922758 gain=2689 tH=0.1s tM=0.1s pred=MISS meas=MID -> FAIL
+V2-B62: DIST=62M seed=1 L9 e_hit=65016967 e_miss=65019910 gain=2943 tH=0.1s tM=0.1s pred=MISS meas=MID -> FAIL
+V2-48s2: DIST=48M seed=2 L9 e_hit=50335724 e_miss=50339846 gain=4122 tH=0.1s tM=0.1s pred=HIT meas=HIT -> PASS
+V2-48s3: DIST=48M seed=3 L9 e_hit=50335733 e_miss=50339846 gain=4113 tH=0.1s tM=0.1s pred=HIT meas=HIT -> PASS
+V2-64s2: DIST=64M seed=2 L9 e_hit=67114708 e_miss=67117062 gain=2354 tH=0.1s tM=0.1s pred=MISS meas=MID -> FAIL
+V2-64s3: DIST=64M seed=3 L9 e_hit=67115090 e_miss=67117062 gain=1972 tH=0.1s tM=0.1s pred=MISS meas=MID -> FAIL
+V2-E05-8M: DIST=8M seed=1 E05 e_hit=8389390 e_miss=8396806 gain=7416 tH=0.0s tM=0.0s pred=HIT meas=HIT -> PASS
+V2-E05-16M: DIST=16M seed=1 E05 e_hit=16785414 e_miss=16785414 gain=0 tH=0.0s tM=0.0s pred=HIT meas=MISS -> FAIL
+V2-E05-24M: DIST=24M seed=1 E05 e_hit=25174022 e_miss=25174022 gain=0 tH=0.0s tM=0.0s pred=HIT meas=MISS -> FAIL
+V2-E05-28M: DIST=28M seed=1 E05 e_hit=29368326 e_miss=29368326 gain=0 tH=0.0s tM=0.0s pred=HIT meas=MISS -> FAIL
+V2-E01-8M: DIST=8M seed=1 E01 e_hit=8389414 e_miss=8396806 gain=7392 tH=0.0s tM=0.0s pred=HIT meas=HIT -> PASS
+V2-E01-16M: DIST=16M seed=1 E01 e_hit=16778882 e_miss=16785414 gain=6532 tH=0.0s tM=0.0s pred=HIT meas=HIT -> PASS
+V2-E01-24M: DIST=24M seed=1 E01 e_hit=25168002 e_miss=25174022 gain=6020 tH=0.0s tM=0.0s pred=HIT meas=HIT -> PASS
+V2-L9-8M: DIST=8M seed=1 L9 e_hit=8389390 e_miss=8396806 gain=7416 tH=0.0s tM=0.0s pred=HIT meas=HIT -> PASS
+V2-L9-16M: DIST=16M seed=1 L9 e_hit=16778678 e_miss=16785414 gain=6736 tH=0.0s tM=0.0s pred=HIT meas=HIT -> PASS
+V2FOLLOW SUMMARY: pass=8 fail=9 total=17
+--- rerun ---
+V2-11: DIST=512M seed=1 L9 e_hit=536879110 e_miss=536879110 gain=0 tH=1.3s tM=1.0s pred=MISS meas=MISS -> PASS
+V2-12: DIST=1024M seed=1 L9 e_hit=1073750022 e_miss=1073750022 gain=0 tH=4.3s tM=3.1s pred=MISS meas=MISS -> PASS
+V2 BATCH SUMMARY: pass=2 fail=0 err=0 total=2
+--- rerun v220 ---
+V2-20-enc: n=1610612736 eret=27 enclen=27 tE=0.6s pred=ACCEPT/enc<1M
+V2-20: pred=ACCEPT/enc<1M+decode meas=HIT-DECODE enclen=27 dret=1610612736 allzero=True tD=0.4s -> PASS

@@ -1,0 +1,30 @@
+    0x196309604 <+96>:  mov    w10, #0xb02               ; =2818 
+    0x196309608 <+100>: cmp    w9, #0xa
+    0x19630960c <+104>: csel   w8, w10, w8, lo
+Target 0: (enc_probe_host) stopped.
+(lldb) thread step-inst-over
+Process 56837 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step over
+       frame #0: 0x0000000196309604 libcompression.dylib`compression_decode_buffer + 96
+libcompression.dylib`compression_decode_buffer:
+->  0x196309604 <+96>:  mov    w10, #0xb02               ; =2818 
+    0x196309608 <+100>: cmp    w9, #0xa
+    0x19630960c <+104>: csel   w8, w10, w8, lo
+    0x196309610 <+108>: sub    w9, w8, #0x200
+Target 0: (enc_probe_host) stopped.
+(lldb) thread step-inst-over
+Process 56837 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = instruction step over
+       frame #0: 0x0000000196309608 libcompression.dylib`compression_decode_buffer + 100
+libcompression.dylib`compression_decode_buffer:
+->  0x196309608 <+100>: cmp    w9, #0xa
+    0x19630960c <+104>: csel   w8, w10, w8, lo
+    0x196309610 <+108>: sub    w9, w8, #0x200
+    0x196309614 <+112>: mov    w10, #0x205               ; =517 
+Target 0: (enc_probe_host) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x0000000196309608
+(lldb) image lookup -a $pc
+      Address: libcompression.dylib[0x000000019174d608] (libcompression.dylib.__TEXT.__text + 24136)
+      Summary: libcompression.dylib`compression_decode_buffer + 100
+(lldb) quit

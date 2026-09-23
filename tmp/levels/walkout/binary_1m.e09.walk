@@ -1,0 +1,17 @@
+block#0 COMP pos=0 ds=95848 sA=9 sB=9080 blen=9090 out_off=0 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 92 04 e8 17 2c 0f 46 11 88 01 | u16le: 1170 6120 3884 4422 392
+  bytereg=0 bitreg=9071
+block#1 COMP pos=9090 ds=211929 sA=9 sB=16741 blen=16751 out_off=95848 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 92 04 a3 33 3f 21 21 1e 99 02 | u16le: 1170 13219 8511 7713 665
+  bytereg=0 bitreg=16732
+block#2 COMP pos=25841 ds=262848 sA=9 sB=20845 blen=20855 out_off=307777 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 92 04 00 40 a2 29 f7 24 28 03 | u16le: 1170 16384 10658 9463 808
+  bytereg=0 bitreg=20836
+block#3 COMP pos=46696 ds=262979 sA=9 sB=20605 blen=20615 out_off=570625 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 92 04 00 40 a9 29 01 25 1f 03 | u16le: 1170 16384 10665 9473 799
+  bytereg=0 bitreg=20596
+block#4 COMP pos=67311 ds=214972 sA=9 sB=16878 blen=16888 out_off=833604 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 92 04 50 34 04 22 4f 1e 93 02 | u16le: 1170 13392 8708 7759 659
+  bytereg=0 bitreg=16869
+TERM ok at 84199 enc_n=84200
+SUMMARY in_n=1048576 enc_n=84200 nblocks=5 nstored=0 ncomp=5 sum_dec=1048576 sum_ok=1 walk_ok=1 final_pos=84200

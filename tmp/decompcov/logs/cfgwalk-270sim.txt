@@ -1,0 +1,17 @@
+=== walk from _msh_decode_buffer ===
+reachable internal funcs: 4
+  _msh_decode_buffer size=3612 BL#=7 int={'_MshDecoderFetchStream': 4} ext={'_memcpy': 2, '___stack_chk_fail': 1}
+  _MshDecoderFetchStream size=224 BL#=3 int={'_HuffmanBufferDecodeIO': 1} ext={'_memcpy': 1, '_memset': 1}
+  _HuffmanBufferDecodeIO size=516 BL#=4 int={'_HuffmanBufferDecodeWithLengths': 2} ext={'_memcpy': 1, '___stack_chk_fail': 1}
+  _HuffmanBufferDecodeWithLengths size=2144 BL#=2 int={} ext={'_memcpy': 1, '___stack_chk_fail': 1}
+
+=== walk from _msh_encode_buffer ===
+reachable internal funcs: 7
+  _msh_encode_buffer size=7908 BL#=8 int={'_MshEncoderFlush': 2} ext={'_bzero': 2, '_memcpy': 4}
+  _MshEncoderFlush size=2344 BL#=9 int={'_MshEncoderAppendStream': 4} ext={'_memmove': 1, '_memcpy': 3, '___stack_chk_fail': 1}
+  _MshEncoderAppendStream size=184 BL#=2 int={'_HuffmanBufferEncodeIO': 1} ext={'_memcpy': 1}
+  _HuffmanBufferEncodeIO size=872 BL#=7 int={'_CountsCreateWithBuffer': 2, '_HuffmanCreateTreeWithCounts': 2, '_HuffmanBufferEncodeWithLenghts': 2} ext={'___stack_chk_fail': 1}
+  _HuffmanBufferEncodeWithLenghts size=2776 BL#=1 int={} ext={'___stack_chk_fail': 1}
+  _HuffmanCreateTreeWithCounts size=1556 BL#=5 int={} ext={'_memcpy': 4, '_bzero': 1}
+  _CountsCreateWithBuffer size=384 BL#=1 int={} ext={'_bzero': 1}
+

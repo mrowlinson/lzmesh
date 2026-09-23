@@ -1,0 +1,27 @@
+# run4 start 2026-09-17T02:47:20Z
+F4-RAND-r1-L03 r=1.0 L=3 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=444 lenM=442 gain=+2 take=True dlit=-3 dtok=1 ddist=1 mok=True
+F4-RAND-r1-L05 r=1.0 L=5 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=455 lenM=452 gain=+3 take=True dlit=-5 dtok=1 ddist=1 mok=True
+F4-RAND-r1-L07 r=1.0 L=7 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=467 lenM=457 gain=+10 take=True dlit=-7 dtok=1 ddist=1 mok=True
+F4-RAND-r1-L09 r=1.0 L=9 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=472 lenM=457 gain=+15 take=True dlit=-9 dtok=1 ddist=1 mok=True
+F4-RAND-r1-L11 r=1.0 L=11 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=482 lenM=463 gain=+19 take=True dlit=-11 dtok=1 ddist=1 mok=True
+F4-RAND-r1-L14 r=1.0 L=14 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=486 lenM=467 gain=+19 take=True dlit=-14 dtok=1 ddist=1 mok=True
+F4-TEXT-r1-L05 r=1.0 L=5 tex=TEXT alg=0xe05 uniq=True cB=1 cM=2 lenB=449 lenM=442 gain=+7 take=True dlit=-5 dtok=1 ddist=1 mok=True
+F4-TEXT-r1-L07 r=1.0 L=7 tex=TEXT alg=0xe05 uniq=True cB=1 cM=2 lenB=457 lenM=444 gain=+13 take=True dlit=-7 dtok=1 ddist=1 mok=True
+F4-TEXT-r1-L09 r=1.0 L=9 tex=TEXT alg=0xe05 uniq=True cB=1 cM=2 lenB=458 lenM=441 gain=+17 take=True dlit=-8 dtok=1 ddist=1 mok=True
+F4-TEXT-r1-L11 r=1.0 L=11 tex=TEXT alg=0xe05 uniq=True cB=1 cM=2 lenB=464 lenM=440 gain=+24 take=True dlit=-11 dtok=1 ddist=1 mok=True
+F4-TEXT-r1-L14 r=1.0 L=14 tex=TEXT alg=0xe05 uniq=True cB=1 cM=2 lenB=470 lenM=442 gain=+28 take=True dlit=-13 dtok=1 ddist=1 mok=True
+F4-RAND-r0.0-L03 r=0.0 L=3 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=4845 lenM=4797 gain=+48 take=False dlit=0 dtok=0 ddist=0 mok=True
+F4-RAND-r0.0-L07 r=0.0 L=7 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=4920 lenM=4849 gain=+71 take=True dlit=-7 dtok=1 ddist=1 mok=True
+F4-RAND-r0.0-L14 r=0.0 L=14 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=4935 lenM=4942 gain=-7 take=True dlit=-18 dtok=2 ddist=2 mok=True
+F4-RAND-r0.5-L03 r=0.5 L=3 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=3238 lenM=3252 gain=-14 take=True dlit=-3 dtok=1 ddist=1 mok=True
+F4-RAND-r0.5-L07 r=0.5 L=7 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=3299 lenM=3240 gain=+59 take=True dlit=-8 dtok=1 ddist=1 mok=True
+F4-RAND-r0.5-L14 r=0.5 L=14 tex=RAND alg=0xe05 uniq=True cB=1 cM=2 lenB=3276 lenM=3258 gain=+18 take=False dlit=-11 dtok=0 ddist=0 mok=True
+F4-TEXT-r05-L07 r=0.5 L=7 tex=TEXT alg=0xe05 uniq=True cB=1 cM=2 lenB=3245 lenM=3242 gain=+3 take=True dlit=-10 dtok=2 ddist=2 mok=True
+F4-TEXT-r05-L11 r=0.5 L=11 tex=TEXT alg=0xe05 uniq=True cB=1 cM=2 lenB=3287 lenM=3241 gain=+46 take=True dlit=-11 dtok=1 ddist=1 mok=True
+F4-RAND-E00-L03 r=1.0 L=3 tex=RAND alg=0xe00 uniq=True cB=1 cM=2 lenB=4413 lenM=4376 gain=+37 take=False dlit=0 dtok=0 ddist=0 mok=True
+F4-RAND-E00-L07 r=1.0 L=7 tex=RAND alg=0xe00 uniq=True cB=1 cM=2 lenB=4404 lenM=4393 gain=+11 take=False dlit=0 dtok=0 ddist=0 mok=True
+F4-RAND-E01-L03 r=1.0 L=3 tex=RAND alg=0xe01 uniq=True cB=1 cM=2 lenB=433 lenM=429 gain=+4 take=False dlit=0 dtok=0 ddist=0 mok=True
+F4-RAND-E01-L07 r=1.0 L=7 tex=RAND alg=0xe01 uniq=True cB=1 cM=2 lenB=456 lenM=443 gain=+13 take=True dlit=-7 dtok=1 ddist=2 mok=True
+F4-RAND-E09-L03 r=1.0 L=3 tex=RAND alg=0xe09 uniq=True cB=1 cM=2 lenB=445 lenM=442 gain=+3 take=True dlit=-3 dtok=1 ddist=1 mok=True
+F4-RAND-E09-L07 r=1.0 L=7 tex=RAND alg=0xe09 uniq=True cB=1 cM=2 lenB=466 lenM=455 gain=+11 take=True dlit=-7 dtok=1 ddist=1 mok=True
+# run4 total=25

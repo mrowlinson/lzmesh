@@ -1,0 +1,96 @@
+/* DECOMPILE 1:1 — T1 budget-cut + tail-rule logic ONLY (host Msh, xnu slide S).
+ * B0 = msh_encode_buffer (file __text+0xB380), F0 = MshEncoderFlush (__text+0xD2DC).
+ * Match-finder/lazy internals OPAQUE (not T1). Slot map (sp-frame in B0, ctx=x19=sp+0x38 in F0):
+ *   rem=[sp+0x104]=[ctx+0xCC]  stop=[sp+0x10C]=[ctx+0xD4]  lit=[sp+0x110]=[ctx+0xD8]
+ *   budget=[sp+0x100]=[ctx+0xC8]  blkstart=[sp+0x108]=[ctx+0xD0]
+ *   tok=[sp+0x98]=[ctx+0x60]  len=[sp+0x88]=[ctx+0x50]  litcnt=[sp+0x78]=[ctx+0x40]  dist=[sp+0xA8]=[ctx+0x70]
+ * pos=w28(size w3, level w5). refs: lldb-step6.log (full dis), host-bytes.log, run_*.log.
+ */
+
+/* --- B0 init (+300..+312) --- */
+stop = 0x4000;                      /* +300 mov w9,0x4000; +304 str [0x10C] */
+budget = rem = 0x4000;              /* +308 movi.2s v0,#0x40,lsl8 (lanes 0x4000); +312 str d0,[0x100] */
+/* first byte (+540..+556): emit in[0] as literals[0]; lit=1; litcnt=1; pos=1 */
+
+/* --- B0 block-loop top (+568), re-entered per block after split (+7788 tbz->+568) --- */
+next_block:
+  if (pos + 9 > size) goto final;   /* +568 add; +572 cmp; +576 b.hi F+7796 */
+  switch (level) {                  /* +580..+628 dispatch; L2,3,4,6,7,8 -> w0=0 reject (+7972) */
+    case 0:  /* +632: no parse */
+      pos = lit + rem;              /* +632..+640 */
+      w9 = pos + 9;  goto cut;      /* +644 add; +648 b CUT+7676 */
+    case 1:  goto L1_top;           /* +604 b +6652 */
+    case 5:  goto L5_top;           /* +612 b.eq +652 */
+    case 9:  goto L9_top;           /* +628 b +4136 */
+  }
+
+/* --- per-token spend (L5 sites; L1/L9 same amounts, own addrs) --- */
+emit_token:
+  if (run == 1)      rem -= 1;      /* +1056 single-literal path */
+  else               rem -= run;    /* +1412 multi-lit (w24=run) */
+  if (new_dist)      rem -= 5;      /* +1536 */
+  /* length escapes, twice (lit-run, then matchlen): */
+  if (escape1) { rem -= 1;          /* +1604 / +1716 */
+    if (extra >= 255) rem -= 4; }  /* +1648 / +1760 (u32 follows 0xFF) */
+  rem -= 1;                        /* +1820 token base */
+  /* PROVEN EXACT: gate2 run922: 922+5+1+5=933 = rem-delta (run_L5split.log) */
+
+/* --- stop recompute (L5 +1812..+1856; L9 +5288..+5332; L1 +7608..+7652; bytes IDENTICAL 48B) --- */
+  maxc = max(tok, len);             /* ldr,ldr,cmp,csel */
+  gate = (maxc < 0x4000) ? rem : 0; /* +1840 cmp #0x4,lsl12; +1844 csel */
+  stop = lit + gate;                /* +1848 add; +1852/+1856 str rem,stop */
+  pos += adv;                       /* L5 +1860 add w28,w27,w26 (w27=mlen,w26=pos_old); L1 +7656 in-place */
+
+/* --- loop check (L5 +2520..+2536; L9 +6444..+6460; L1 +7660..+7676) --- */
+check:
+  p9 = pos + 9;                     /* shared by match + no-match paths (no-match: pos += 1+(pos-lit)/256 first) */
+  if (pos < stop && p9 <= size) goto loop_top;  /* cmp; ccmp #2,lo; b.ls TAKEN */
+  /* else FALLTHROUGH/exit = BUDGET-CUT branch not-taken */
+
+cut: /* +7676 CUTHEAD */
+  /* entry: w9=pos+9, w3=size, w8=lit, w10=stop, w28=pos */
+  if (pos + 9 > size) goto final;   /* +7676 cmp w9,w3; +7680 b.hi +7796 = TAIL-COMPARE (absorb iff tail_at_pos < 9) */
+  /* else SPLIT: */
+  maxc = max(tok, len);             /* +7684..+7696 */
+  gate = (rem > 39 && maxc < 0x4000) ? rem : 0;  /* +7700..+7716: cmp #0x27; ccmp gt; csel */
+  end = lit + gate;                 /* +7724 add w1,w9,w8; C = lit+rem normally, lit if rem<=39/caps */
+  ok = Flush(ctx, end);             /* +7740 bl */
+  /* +7744..+7764: restore hash consts; +7780/+7784 reload level,size */
+  if (ok >= 0) goto next_block;     /* +7788 tbz w0,#31 -> +568 (budget now doubled, see F0 tail) */
+  goto global_raw;                  /* +7792 b +7832 (whole-input raw fallback) */
+
+final: /* +7796 */
+  Flush(ctx, size);                 /* +7796..+7804: end=size (tail absorbed into current block) */
+  /* +7808..: status checks; append 0xFF (END); return outlen; +7972 reject w0=0 */
+
+/* --- F0 = MshEncoderFlush(ctx=x19, end=w1->x20) --- */
+Flush:
+  lit0 = ctx.lit;                                       /* +60 */
+  if (end > lit0) {                                     /* +64 cmp; +68 b.ls +252 */
+    /* terminator token: pending run + len-2 rep0 match (+72..+244): */
+    emit run=(end-lit0) literals (single +108..+156: rem-=1; multi +508..: rem-=run);
+    len-escapes for run (same 1/5 ladder);              /* +2268.. host */
+    tok_byte = min(run,3)<<6 | 0x00;  /* run0/1: +172 lsl w21,6; run2: +612 mov 0x80 skip-shift; run>=3: +2340 escape-ladder then 0xC0. low6=0x00 always = rep0 + matchlen2 */
+    rem -= 1;                                           /* +204 token base */
+    maxc=max(tok,len); stop = lit + ((maxc<0x4000)?rem:0);  /* +212..+244 same caps-gate (dead: stop unused after) */
+  }
+  /* scratch gate (+260..+292): */
+  sum = tok + len + litcnt + 5*dist;                    /* +260..+280 */
+  if (sum/16 > 0xF40) return -1;                        /* +284 lsr4; +288 cmp; +292 b.hi FAIL */
+  /* out-capacity 9B check (+296..+320); write tag 0x01 + raw=end-blkstart (+324..) */
+  /* ... entropy/bit-lane/AppendStream coding (opaque, not T1) ... */
+  /* size fallback: if raw_size <= encoded_len -> RAW block path (+~2180: ldur/cmp/b.le) */
+  /* +2280 common tail (BOTH raw + compressed paths converge): */
+  w0 = 0;
+  newb = min(2*budget, 0xF3F0);                         /* +2284 mov w8,0xf3f0; +2288 ldr; +2292 lsl1; +2296 cmp; +2300 csel */
+  tok=len=dist=litcnt = 0;                              /* +2304..+2316 */
+  budget = rem = newb;                                  /* +2320 stp [0xC8] */
+  stop = end + newb; blkstart = end; lit = end;         /* +2324..+2332 */
+  return 0;
+
+/* --- derived T1 law (16/16 dynamic cells) ---
+ * cut exits parse with (pos_exit, lit, rem). SPLIT iff size - pos_exit >= 9 (b.hi +7680).
+ * C = lit + (rem if rem>39 && max<0x4000 else 0).
+ * TAIL RULE on n-C: T = 9 + (pos_exit - C). overshoot = pos_exit - C >= 0.
+ * rem>39 FAIL (->C=lit) hit 5/12 seeds; caps FAIL (max>=0x4000) never hit (static-only).
+ */

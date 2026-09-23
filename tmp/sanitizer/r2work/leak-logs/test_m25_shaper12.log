@@ -1,0 +1,43 @@
+exit=0
+PASS  shaper12-comp Le01 X1+A12+B12 n=25
+PASS  shaper12-comp Le01 A12+X1+B12-lit2 n=25
+PASS  shaper12-comp Le05 X1+A12+B12 n=25
+PASS  shaper12-comp Le05 A12+X1+B12-lit2 n=25
+PASS  shaper12-comp Le09 X1+A12+B12 n=25
+PASS  shaper12-comp Le09 A12+X1+B12-lit2 n=25
+PASS  shaper12-comp Le05 X2+A12+B12 n=26
+PASS  shaper12-comp Le05 X1+A24 n=25
+PASS  shaper12-comp Le05 X1+A20+B12 n=33
+PASS  shaper12-comp Le05 X1+A300+B12 n=313
+PASS  shaper12-comp Le05 3singleton-lit2 n=39
+PASS  shaper12-L0 X1+A12+B12 n=25
+PASS  shaper12-L0 A12+X1+B12 n=25
+PASS  shaper12-L0 3singleton n=39
+PASS  shaper12-cap
+---
+m25-shaper12: pass=15 fail=0
+Process:         test_m25_shaper12 [42260]
+Path:            /Users/USER/*/test_m25_shaper12
+Load Address:    0x10091c000
+Identifier:      test_m25_shaper12
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [42253]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:06:07.867 -0400
+Launch Time:     2026-09-17 15:06:07.856 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2704K
+Physical footprint (peak):  2704K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 42260: 189 nodes malloced for 30 KB
+Process 42260: 0 leaks for 0 total leaked bytes.
+

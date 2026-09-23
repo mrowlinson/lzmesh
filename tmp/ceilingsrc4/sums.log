@@ -1,0 +1,175 @@
+== a_rand_100k.lz nblocks=1
+   b0 RAW ds=102400 bud=16384 final=1
+== a_rand_60k.lz nblocks=1
+   b0 RAW ds=61440 bud=16384 final=1
+== a_rand_62k.lz nblocks=1
+   b0 RAW ds=63488 bud=16384 final=1
+== a_rand_64k.lz nblocks=1
+   b0 RAW ds=65536 bud=16384 final=1
+== a_rand_70k.lz nblocks=1
+   b0 RAW ds=71680 bud=16384 final=1
+== b_per8_100k.lz nblocks=1
+   b0 COMP ds=102400 tc=1 lc=6 litc=8 dc=1 sum=20 bud=16384 over=-16364 tot=2736 final=1
+== b_zeros_100k.lz nblocks=1
+   b0 COMP ds=102400 tc=1 lc=5 litc=1 dc=0 sum=7 bud=16384 over=-16377 tot=2672 final=1
+== c_adv_N62816_L100.lz nblocks=3
+   b0 RAW ds=16385 bud=16384 final=0
+   b1 RAW ds=32768 bud=32768 final=0
+   b2 COMP ds=13763 tc=1 lc=6 litc=13673 dc=1 sum=13685 bud=62448 over=-48763 tot=16400 final=1
+== c_adv_N62816_L16.lz nblocks=1
+   b0 RAW ds=62832 bud=16384 final=1
+== c_adv_N62816_L9.lz nblocks=1
+   b0 RAW ds=62825 bud=16384 final=1
+== c_adv_N62817_L16.lz nblocks=1
+   b0 RAW ds=62833 bud=16384 final=1
+== c_adv_N62880_L16.lz nblocks=1
+   b0 RAW ds=62896 bud=16384 final=1
+== c_adv_N62881_L16.lz nblocks=1
+   b0 RAW ds=62897 bud=16384 final=1
+== c_adv_N64000_L16.lz nblocks=1
+   b0 RAW ds=64016 bud=16384 final=1
+== c_adv_N70000_L100.lz nblocks=1
+   b0 RAW ds=70100 bud=16384 final=1
+== c_adv_N70000_L16.lz nblocks=1
+   b0 RAW ds=70016 bud=16384 final=1
+== d_alph16_100k.lz nblocks=4
+   b0 COMP ds=9884 tc=2115 lc=407 litc=3353 dc=2103 sum=16390 bud=16384 over=6 tot=19024 final=0
+   b1 COMP ds=19144 tc=4638 lc=580 litc=4538 dc=4602 sum=32766 bud=32768 over=-2 tot=35408 final=0
+   b2 COMP ds=37021 tc=8888 lc=1054 litc=8410 dc=8820 sum=62452 bud=62448 over=4 tot=65072 final=0
+   b3 COMP ds=36351 tc=8637 lc=984 litc=7908 dc=8571 sum=60384 bud=62448 over=-2064 tot=63024 final=1
+== d_alph16_200k.lz nblocks=7
+   b0 COMP ds=9884 tc=2115 lc=407 litc=3353 dc=2103 sum=16390 bud=16384 over=6 tot=19024 final=0
+   b1 COMP ds=19144 tc=4638 lc=580 litc=4538 dc=4602 sum=32766 bud=32768 over=-2 tot=35408 final=0
+   b2 COMP ds=37021 tc=8888 lc=1054 litc=8410 dc=8820 sum=62452 bud=62448 over=4 tot=65072 final=0
+   b3 COMP ds=37595 tc=8935 lc=1016 litc=8162 dc=8868 sum=62453 bud=62448 over=5 tot=65136 final=0
+   b4 COMP ds=37874 tc=9023 lc=886 litc=7789 dc=8950 sum=62448 bud=62448 over=0 tot=65072 final=0
+   b5 COMP ds=38338 tc=8997 lc=935 litc=7812 dc=8941 sum=62449 bud=62448 over=1 tot=65136 final=0
+   b6 COMP ds=24944 tc=5880 lc=574 litc=4937 dc=5831 sum=40546 bud=62448 over=-21902 tot=43184 final=1
+== d_alph4_100k.lz nblocks=3
+   b0 COMP ds=16548 tc=2714 lc=5 litc=404 dc=2653 sum=16388 bud=16384 over=4 tot=19024 final=0
+   b1 COMP ds=39250 tc=5383 lc=0 litc=785 dc=5320 sum=32768 bud=32768 over=0 tot=35408 final=0
+   b2 COMP ds=46602 tc=6236 lc=0 litc=801 dc=6157 sum=37822 bud=62448 over=-24626 tot=40464 final=1
+== d_alph4_200k.lz nblocks=4
+   b0 COMP ds=16548 tc=2714 lc=5 litc=404 dc=2653 sum=16388 bud=16384 over=4 tot=19024 final=0
+   b1 COMP ds=39250 tc=5383 lc=0 litc=785 dc=5320 sum=32768 bud=32768 over=0 tot=35408 final=0
+   b2 COMP ds=76879 tc=10289 lc=0 litc=1320 dc=10168 sum=62449 bud=62448 over=1 tot=65072 final=0
+   b3 COMP ds=72123 tc=9643 lc=1 litc=1305 dc=9527 sum=58584 bud=62448 over=-3864 tot=61232 final=1
+== d_alph64_100k.lz nblocks=3
+   b0 COMP ds=16024 tc=85 lc=122 litc=15770 dc=82 sum=16387 bud=16384 over=3 tot=19024 final=0
+   b1 COMP ds=31990 tc=182 lc=265 litc=31443 dc=176 sum=32770 bud=32768 over=2 tot=35408 final=0
+   b2 COMP ds=54386 tc=465 lc=601 litc=52978 dc=454 sum=56314 bud=62448 over=-6134 tot=58960 final=1
+== d_alph64_200k.lz nblocks=5
+   b0 COMP ds=16024 tc=85 lc=122 litc=15770 dc=82 sum=16387 bud=16384 over=3 tot=19024 final=0
+   b1 COMP ds=31990 tc=182 lc=265 litc=31443 dc=176 sum=32770 bud=32768 over=2 tot=35408 final=0
+   b2 COMP ds=60291 tc=525 lc=672 litc=58703 dc=510 sum=62450 bud=62448 over=2 tot=65072 final=0
+   b3 COMP ds=60345 tc=507 lc=665 litc=58813 dc=493 sum=62450 bud=62448 over=2 tot=65072 final=0
+   b4 COMP ds=36150 tc=287 lc=360 litc=35293 dc=272 sum=37300 bud=62448 over=-25148 tot=39920 final=1
+== d_noise2_100k.lz nblocks=1
+   b0 COMP ds=102400 tc=3291 lc=2471 litc=1378 dc=814 sum=11210 bud=16384 over=-5174 tot=13872 final=1
+== d_per64n5_150k.lz nblocks=2
+   b0 COMP ds=84324 tc=6521 lc=3703 litc=4997 dc=233 sum=16386 bud=16384 over=2 tot=19056 final=0
+   b1 COMP ds=69276 tc=5191 lc=2900 litc=3839 dc=374 sum=13800 bud=32768 over=-18968 tot=16432 final=1
+== e_2seg.lz nblocks=3
+   b0 RAW ds=16385 bud=16384 final=0
+   b1 COMP ds=34748 tc=2 lc=15 litc=32752 dc=1 sum=32774 bud=32768 over=6 tot=35472 final=0
+   b2 COMP ds=12867 tc=1 lc=10 litc=10885 dc=0 sum=10896 bud=62448 over=-51552 tot=13552 final=1
+== e_adv_N50000_L5000.lz nblocks=3
+   b0 RAW ds=16385 bud=16384 final=0
+   b1 RAW ds=32768 bud=32768 final=0
+   b2 COMP ds=5847 tc=1 lc=10 litc=850 dc=1 sum=866 bud=62448 over=-61582 tot=3568 final=1
+== e_adv_N55000_L8000.lz nblocks=3
+   b0 RAW ds=16385 bud=16384 final=0
+   b1 RAW ds=32768 bud=32768 final=0
+   b2 COMP ds=13847 tc=1 lc=10 litc=5858 dc=1 sum=5874 bud=62448 over=-56574 tot=8592 final=1
+== e_adv_N60000_L2000.lz nblocks=3
+   b0 RAW ds=16385 bud=16384 final=0
+   b1 RAW ds=32768 bud=32768 final=0
+   b2 COMP ds=12847 tc=1 lc=10 litc=10878 dc=1 sum=10894 bud=62448 over=-51554 tot=13584 final=1
+== e_adv_N60000_L5000.lz nblocks=3
+   b0 RAW ds=16385 bud=16384 final=0
+   b1 RAW ds=32768 bud=32768 final=0
+   b2 COMP ds=15847 tc=1 lc=10 litc=10878 dc=1 sum=10894 bud=62448 over=-51554 tot=13584 final=1
+== e_adv_N62000_L1000.lz nblocks=3
+   b0 RAW ds=16385 bud=16384 final=0
+   b1 RAW ds=32768 bud=32768 final=0
+   b2 COMP ds=13847 tc=1 lc=10 litc=12889 dc=1 sum=12905 bud=62448 over=-49543 tot=15600 final=1
+== e_adv_N62000_L3000.lz nblocks=3
+   b0 RAW ds=16385 bud=16384 final=0
+   b1 RAW ds=32768 bud=32768 final=0
+   b2 COMP ds=15847 tc=1 lc=10 litc=12889 dc=1 sum=12905 bud=62448 over=-49543 tot=15600 final=1
+== f_3seg.lz nblocks=3
+   b0 RAW ds=16385 bud=16384 final=0
+   b1 COMP ds=34748 tc=2 lc=15 litc=32752 dc=1 sum=32774 bud=32768 over=6 tot=35472 final=0
+   b2 COMP ds=44867 tc=2 lc=20 litc=40991 dc=0 sum=41013 bud=62448 over=-21435 tot=43632 final=1
+== f_alph128_200k.lz nblocks=5
+   b0 COMP ds=16385 tc=1 lc=5 litc=16385 dc=0 sum=16391 bud=16384 over=7 tot=19056 final=0
+   b1 COMP ds=32760 tc=2 lc=10 litc=32757 dc=1 sum=32774 bud=32768 over=6 tot=35472 final=0
+   b2 COMP ds=62448 tc=1 lc=5 litc=62448 dc=0 sum=62454 bud=62448 over=6 tot=65104 final=0
+   b3 COMP ds=62448 tc=1 lc=5 litc=62448 dc=0 sum=62454 bud=62448 over=6 tot=65104 final=0
+   b4 COMP ds=30759 tc=1 lc=5 litc=30759 dc=0 sum=30765 bud=62448 over=-31683 tot=33424 final=1
+== f_alph16_500k.lz nblocks=15
+   b0 COMP ds=9830 tc=2139 lc=388 litc=3267 dc=2119 sum=16389 bud=16384 over=5 tot=19056 final=0
+   b1 COMP ds=19125 tc=4638 lc=562 litc=4548 dc=4605 sum=32773 bud=32768 over=5 tot=35408 final=0
+   b2 COMP ds=36956 tc=8901 lc=1023 litc=8318 dc=8842 sum=62452 bud=62448 over=4 tot=65104 final=0
+   b3 COMP ds=37604 tc=8988 lc=955 litc=7955 dc=8910 sum=62448 bud=62448 over=0 tot=65072 final=0
+   b4 COMP ds=37914 tc=9020 lc=932 litc=7756 dc=8949 sum=62453 bud=62448 over=5 tot=65104 final=0
+   b5 COMP ds=38264 tc=9035 lc=862 litc=7656 dc=8980 sum=62453 bud=62448 over=5 tot=65104 final=0
+   b6 COMP ds=38483 tc=9064 lc=899 litc=7565 dc=8985 sum=62453 bud=62448 over=5 tot=65136 final=0
+   b7 COMP ds=38624 tc=9063 lc=886 litc=7536 dc=8993 sum=62450 bud=62448 over=2 tot=65136 final=0
+   b8 COMP ds=39012 tc=9069 lc=869 litc=7483 dc=9006 sum=62451 bud=62448 over=3 tot=65104 final=0
+   b9 COMP ds=38795 tc=9090 lc=847 litc=7390 dc=9025 sum=62452 bud=62448 over=4 tot=65136 final=0
+   b10 COMP ds=39042 tc=9119 lc=819 litc=7333 dc=9035 sum=62446 bud=62448 over=-2 tot=65104 final=0
+   b11 COMP ds=39014 tc=9112 lc=799 litc=7256 dc=9057 sum=62452 bud=62448 over=4 tot=65104 final=0
+   b12 COMP ds=38924 tc=9090 lc=843 litc=7454 dc=9013 sum=62452 bud=62448 over=4 tot=65104 final=0
+   b13 COMP ds=39153 tc=9099 lc=820 litc=7334 dc=9039 sum=62448 bud=62448 over=0 tot=65104 final=0
+   b14 COMP ds=21260 tc=4906 lc=452 litc=4004 dc=4871 sum=33717 bud=62448 over=-28731 tot=36400 final=1
+== f_alph192_200k.lz nblocks=5
+   b0 COMP ds=16385 tc=1 lc=5 litc=16385 dc=0 sum=16391 bud=16384 over=7 tot=19056 final=0
+   b1 COMP ds=32768 tc=1 lc=5 litc=32768 dc=0 sum=32774 bud=32768 over=6 tot=35408 final=0
+   b2 COMP ds=62448 tc=1 lc=5 litc=62448 dc=0 sum=62454 bud=62448 over=6 tot=65104 final=0
+   b3 COMP ds=62448 tc=1 lc=5 litc=62448 dc=0 sum=62454 bud=62448 over=6 tot=65104 final=0
+   b4 COMP ds=30751 tc=1 lc=5 litc=30751 dc=0 sum=30757 bud=62448 over=-31691 tot=33392 final=1
+== f_alph4_500k.lz nblocks=8
+   b0 COMP ds=16730 tc=2714 lc=6 litc=433 dc=2647 sum=16388 bud=16384 over=4 tot=19024 final=0
+   b1 COMP ds=39324 tc=5387 lc=1 litc=761 dc=5324 sum=32769 bud=32768 over=1 tot=35440 final=0
+   b2 COMP ds=76776 tc=10282 lc=0 litc=1392 dc=10155 sum=62449 bud=62448 over=1 tot=65104 final=0
+   b3 COMP ds=76861 tc=10276 lc=0 litc=1407 dc=10153 sum=62448 bud=62448 over=0 tot=65104 final=0
+   b4 COMP ds=76988 tc=10301 lc=1 litc=1341 dc=10162 sum=62453 bud=62448 over=5 tot=65104 final=0
+   b5 COMP ds=76956 tc=10270 lc=0 litc=1383 dc=10159 sum=62448 bud=62448 over=0 tot=65072 final=0
+   b6 COMP ds=76757 tc=10268 lc=0 litc=1367 dc=10163 sum=62450 bud=62448 over=2 tot=65072 final=0
+   b7 COMP ds=71608 tc=9586 lc=1 litc=1204 dc=9478 sum=58181 bud=62448 over=-4267 tot=60848 final=1
+== f_alph96_200k.lz nblocks=5
+   b0 COMP ds=16385 tc=1 lc=5 litc=16385 dc=0 sum=16391 bud=16384 over=7 tot=19056 final=0
+   b1 COMP ds=32768 tc=1 lc=5 litc=32768 dc=0 sum=32774 bud=32768 over=6 tot=35408 final=0
+   b2 COMP ds=62448 tc=1 lc=5 litc=62448 dc=0 sum=62454 bud=62448 over=6 tot=65104 final=0
+   b3 COMP ds=62440 tc=3 lc=11 litc=62435 dc=1 sum=62454 bud=62448 over=6 tot=65168 final=0
+   b4 COMP ds=30759 tc=2 lc=10 litc=30756 dc=1 sum=30773 bud=62448 over=-31675 tot=33488 final=1
+== f_seed1_200k.lz nblocks=7
+   b0 COMP ds=9890 tc=2120 lc=386 litc=3378 dc=2101 sum=16389 bud=16384 over=5 tot=19056 final=0
+   b1 COMP ds=19133 tc=4614 lc=599 litc=4645 dc=4583 sum=32773 bud=32768 over=5 tot=35440 final=0
+   b2 COMP ds=37030 tc=8897 lc=1051 litc=8368 dc=8827 sum=62451 bud=62448 over=3 tot=65104 final=0
+   b3 COMP ds=37670 tc=8952 lc=951 litc=8124 dc=8885 sum=62452 bud=62448 over=4 tot=65072 final=0
+   b4 COMP ds=38114 tc=9014 lc=921 litc=7778 dc=8947 sum=62448 bud=62448 over=0 tot=65104 final=0
+   b5 COMP ds=38294 tc=9000 lc=933 litc=7835 dc=8936 sum=62448 bud=62448 over=0 tot=65104 final=0
+   b6 COMP ds=24669 tc=5812 lc=550 litc=4799 dc=5773 sum=40026 bud=62448 over=-22422 tot=42672 final=1
+== f_seed2_200k.lz nblocks=7
+   b0 COMP ds=9921 tc=2130 lc=396 litc=3344 dc=2103 sum=16385 bud=16384 over=1 tot=19024 final=0
+   b1 COMP ds=19179 tc=4631 lc=562 litc=4586 dc=4598 sum=32769 bud=32768 over=1 tot=35408 final=0
+   b2 COMP ds=36938 tc=8924 lc=1008 litc=8218 dc=8860 sum=62450 bud=62448 over=2 tot=65072 final=0
+   b3 COMP ds=37626 tc=8983 lc=955 litc=8015 dc=8900 sum=62453 bud=62448 over=5 tot=65104 final=0
+   b4 COMP ds=38068 tc=9028 lc=904 litc=7789 dc=8946 sum=62451 bud=62448 over=3 tot=65136 final=0
+   b5 COMP ds=38259 tc=9011 lc=932 litc=7790 dc=8943 sum=62448 bud=62448 over=0 tot=65104 final=0
+   b6 COMP ds=24809 tc=5835 lc=562 litc=4903 dc=5796 sum=40280 bud=62448 over=-22168 tot=42960 final=1
+== f_seed3_200k.lz nblocks=7
+   b0 COMP ds=9864 tc=2140 lc=392 litc=3267 dc=2118 sum=16389 bud=16384 over=5 tot=19056 final=0
+   b1 COMP ds=19247 tc=4613 lc=613 litc=4651 dc=4578 sum=32767 bud=32768 over=-1 tot=35472 final=0
+   b2 COMP ds=36988 tc=8916 lc=1047 litc=8305 dc=8836 sum=62448 bud=62448 over=0 tot=65104 final=0
+   b3 COMP ds=37607 tc=8967 lc=947 litc=8027 dc=8902 sum=62451 bud=62448 over=3 tot=65104 final=0
+   b4 COMP ds=38041 tc=8975 lc=982 litc=8000 dc=8898 sum=62447 bud=62448 over=-1 tot=65104 final=0
+   b5 COMP ds=38472 tc=9014 lc=901 litc=7792 dc=8948 sum=62447 bud=62448 over=-1 tot=65104 final=0
+   b6 COMP ds=24581 tc=5796 lc=540 litc=4804 dc=5752 sum=39900 bud=62448 over=-22548 tot=42544 final=1
+== f_text_200k.lz nblocks=4
+   b0 COMP ds=19693 tc=2647 lc=32 litc=554 dc=2631 sum=16388 bud=16384 over=4 tot=19024 final=0
+   b1 COMP ds=49077 tc=5386 lc=6 litc=620 dc=5352 sum=32772 bud=32768 over=4 tot=35440 final=0
+   b2 COMP ds=98216 tc=10251 lc=9 litc=1171 dc=10204 sum=62451 bud=62448 over=3 tot=65104 final=0
+   b3 COMP ds=37814 tc=3925 lc=4 litc=484 dc=3900 sum=23913 bud=62448 over=-38535 tot=26576 final=1

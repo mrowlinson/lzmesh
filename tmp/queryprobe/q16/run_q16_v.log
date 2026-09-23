@@ -1,0 +1,4 @@
+sk1 n=510 u=44 tag=01 out=72 rt=True modes=0x0000 m=0000 tc=2 lc=6 litc=44 dc=0 bo=61 fo=61 body=51 sha=a2baf9e69420
+sk2 n=510 u=44 tag=01 out=101 rt=True modes=0x0010 m=0200 tc=44 lc=2 litc=50 dc=0 bo=61 fo=90 body=80 sha=99dc7dda83d6
+wrote /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/queryprobe/q16/res_q16_v.json
+encodes this call: 4

@@ -1,0 +1,61 @@
+   25d2a2424 add | add x13,x20,w21, UXTW 
+   25d2a2428 mov | mov x21,x11
+   25d2a242c ldr | ldr x12,[x13, x9, LSL #0x0]
+   25d2a2430 ldr | ldr x13,[x13, x8, LSL #0x0]
+   25d2a2434 cmp | cmp x12,x13
+   25d2a2438 b.eq | b.eq 0x25d2a2418
+   25d2a243c mov | mov w19,#0x0
+   25d2a2440 eor | eor x8,x13,x12
+   25d2a2444 rbit | rbit x8,x8
+   25d2a2448 clz | clz x8,x8
+   25d2a244c add | add w8,w11,w8, LSR #0x3
+   25d2a2450 sub | sub w21,w8,#0x8
+   25d2a2454 b | b 0x25d2a24b0
+   25d2a2458 ldr | ldr w8,[sp, #0xd0]
+   25d2a245c sub | sub w8,w28,w8
+   25d2a2460 ldr | ldr w11,[x20, w8, UXTW #0x0]
+   25d2a2464 cmp | cmp w10,w11
+   25d2a2468 b.ne | b.ne 0x25d2a2528
+   25d2a246c sub | sub w10,w3,w28
+   25d2a2470 mov | mov w21,#0x4
+   25d2a2474 add | add w11,w21,#0x8
+   25d2a2478 cmp | cmp w11,w10
+   25d2a247c b.hi | b.hi 0x25d2a2168
+   25d2a2480 add | add x13,x20,w21, UXTW 
+   25d2a2484 mov | mov x21,x11
+   25d2a2488 ldr | ldr x12,[x13, x9, LSL #0x0]
+   25d2a248c ldr | ldr x13,[x13, x8, LSL #0x0]
+   25d2a2490 cmp | cmp x12,x13
+   25d2a2494 b.eq | b.eq 0x25d2a2474
+   25d2a2498 eor | eor x8,x13,x12
+=> 25d2a249c rbit | rbit x8,x8
+   25d2a24a0 clz | clz x8,x8
+   25d2a24a4 add | add w8,w11,w8, LSR #0x3
+   25d2a24a8 sub | sub w21,w8,#0x8
+   25d2a24ac mov | mov w19,#0xfffffffe
+   25d2a24b0 cbz | cbz w21,0x25d2a2528
+   25d2a24b4 mov | mov x27,x28
+   25d2a24b8 cmp | cmp w19,#0x0
+   25d2a24bc mov | mov w8,#0x4
+   25d2a24c0 csneg | csneg w22,w8,w19,gt
+   25d2a24c4 str | str w19,[sp, #0xd8]
+   25d2a24c8 add | add w8,w22,#0x4
+   25d2a24cc ldr | ldr w8,[x6, w8, UXTW #0x2]
+   25d2a24d0 add | add x9,x6,w22, UXTW  #0x2
+   25d2a24d4 ldr | ldr q0,[x9]
+   25d2a24d8 stur | stur q0,[x9, #0x4]
+   25d2a24dc str | str w8,[sp, #0xc8]
+   25d2a24e0 ldr | ldr w8,[sp, #0x110]
+   25d2a24e4 subs | subs w24,w27,w8
+   25d2a24e8 b.eq | b.eq 0x25d2a269c
+   25d2a24ec cmp | cmp w24,#0x1
+   25d2a24f0 b.ne | b.ne 0x25d2a2644
+   25d2a24f4 add | add w9,w8,#0x1
+   25d2a24f8 str | str w9,[sp, #0x110]
+   25d2a24fc ldr | ldr x9,[sp, #0x38]
+   25d2a2500 ldr | ldr x10,[sp, #0x70]
+   25d2a2504 ldrb | ldrb w8,[x9, x8, LSL ]
+   25d2a2508 ldr | ldr w9,[sp, #0x78]
+   25d2a250c add | add w11,w9,#0x1
+   25d2a2510 str | str w11,[sp, #0x78]
+   25d2a2514 strb | strb w8,[x10, x9, LSL ]

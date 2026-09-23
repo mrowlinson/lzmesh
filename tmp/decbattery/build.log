@@ -1,0 +1,6 @@
+### oracle_probe build
+exit=0
+### lzmesh_dec.o build (-Wall -Wextra)
+exit=0
+### port_cli build (-Wall -Wextra)
+exit=0

@@ -1,0 +1,7 @@
+battery=B12-S2 cases=52
+  D-MATCH3         52
+  RT-FAIL          4
+  RT-OK            48
+  SHAPE-EQ         52
+  W-EQ             52
+  DELTAS: e00-empty:RT-FAIL/W-EQ/D-MATCH3 e01-empty:RT-FAIL/W-EQ/D-MATCH3 e05-empty:RT-FAIL/W-EQ/D-MATCH3 e09-empty:RT-FAIL/W-EQ/D-MATCH3

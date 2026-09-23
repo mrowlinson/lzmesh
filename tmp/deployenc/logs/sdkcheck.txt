@@ -1,0 +1,11 @@
+== macosx27.0 ==
+IFDEF-UNDEF
+USE 3589
+== iphonesimulator27.0 target26.5 ==
+IFDEF-UNDEF
+USE 3589
+== iphonesimulator27.0 target27.0 ==
+IFDEF-UNDEF
+USE 3589
+== iphoneos27.0 device (compile-only) ==
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/deployenc/bin/sdkcheck-dev: Mach-O 64-bit executable arm64

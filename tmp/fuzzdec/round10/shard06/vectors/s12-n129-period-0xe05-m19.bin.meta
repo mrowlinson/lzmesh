@@ -1,0 +1,16 @@
+{
+  "input": "s12-n129-period",
+  "selector": "0xe05",
+  "raw_len": 129,
+  "stream_len": 45,
+  "stream_sha": "aed0efa6e0266a3f",
+  "mut": "bit1",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 19,
+  "mut_len": 45,
+  "mut_sha": "498ebbcc3d48ffc6",
+  "vector": "s12-n129-period-0xe05-m19.bin"
+}

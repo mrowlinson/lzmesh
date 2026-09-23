@@ -1,0 +1,558 @@
+name	algo	enc	verdict	tags	footer	block_head16	sha16	match	walk
+a_41_rep0	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+a_41_rep1	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+a_41_rep2	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+a_41_rep3	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+a_41_rep4	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+a_fine_sz30_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	8251aa18a05c0b76	1	exact
+a_fine_sz31_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	68d04714a347beca	1	exact
+a_fine_sz32_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	e27d778d1e74879a	1	exact
+a_fine_sz33_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	6414ece469172938	1	exact
+a_fine_sz34_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5f47d394fd853606	1	exact
+a_fine_sz35_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b60d783b062837f9	1	exact
+a_fine_sz36_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	4c411a6fa6ba9784	1	exact
+a_fine_sz37_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	31467bd74f788ae6	1	exact
+a_fine_sz38_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+a_fine_sz39_P2000	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+a_fine_sz40_P2000	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+a_fine_sz41_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+a_fine_sz42_P2000	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	51b33882e4a7fc37	1	exact
+a_full_sz20_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b5439f7665b5e7e6	1	exact
+a_full_sz21_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	2b24c0eb8323c7b4	1	exact
+a_full_sz22_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d7b37df8cb4735c9	1	exact
+a_full_sz23_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	c59665882d99952a	1	exact
+a_full_sz24_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	523318ba60bba9db	1	exact
+a_full_sz25_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	3efe718e0033162f	1	exact
+a_full_sz26_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	85e8247fdf796ae9	1	exact
+a_full_sz27_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	f6cacf953a28f3a2	1	exact
+a_full_sz28_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	757b8f6a52262f53	1	exact
+a_full_sz29_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	47e705b0019db17f	1	exact
+a_full_sz30_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	8251aa18a05c0b76	1	exact
+a_full_sz31_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	68d04714a347beca	1	exact
+a_full_sz32_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	e27d778d1e74879a	1	exact
+a_full_sz33_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	6414ece469172938	1	exact
+a_full_sz34_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5f47d394fd853606	1	exact
+a_full_sz35_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b60d783b062837f9	1	exact
+a_full_sz36_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	4c411a6fa6ba9784	1	exact
+a_full_sz37_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	31467bd74f788ae6	1	exact
+a_full_sz38_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+a_full_sz39_P2000	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+a_full_sz40_P2000	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+a_full_sz41_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+a_full_sz42_P2000	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	51b33882e4a7fc37	1	exact
+a_full_sz43_P2000	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	cd68d7b2464d1366	1	exact
+a_full_sz44_P2000	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	d68160fb3c7fce7d	1	exact
+a_full_sz45_P2000	0xe05	8187	C	COMP+END	flags=0x0000 t=2 l=11 L=8154 d=0 bo=8176 fo=8176 blen=8186 ds=8192	01 00 20 00 00 f0 1f f0 1f f5 95 9e 2c 04 1f a9	1af5f1718730847b	1	exact
+a_full_sz46_P2000	0xe05	8186	C	COMP+END	flags=0x0000 t=2 l=11 L=8153 d=0 bo=8175 fo=8175 blen=8185 ds=8192	01 00 20 00 00 ef 1f ef 1f f5 95 9e 2c 04 1f a9	eab9b2f9a3ec3dcc	1	exact
+a_full_sz47_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	ff263a6ec94ec8e6	1	exact
+a_full_sz48_P2000	0xe05	8184	C	COMP+END	flags=0x0000 t=2 l=11 L=8151 d=0 bo=8173 fo=8173 blen=8183 ds=8192	01 00 20 00 00 ed 1f ed 1f f5 95 9e 2c 04 1f a9	cb2b1d873038f545	1	exact
+a_full_sz49_P2000	0xe05	8183	C	COMP+END	flags=0x0000 t=2 l=11 L=8150 d=0 bo=8172 fo=8172 blen=8182 ds=8192	01 00 20 00 00 ec 1f ec 1f f5 95 9e 2c 04 1f a9	e175efd25d41128c	1	exact
+a_full_sz50_P2000	0xe05	8182	C	COMP+END	flags=0x0000 t=2 l=11 L=8149 d=0 bo=8171 fo=8171 blen=8181 ds=8192	01 00 20 00 00 eb 1f eb 1f f5 95 9e 2c 04 1f a9	b5474a4f7a0f023f	1	exact
+a_full_sz51_P2000	0xe05	8181	C	COMP+END	flags=0x0000 t=2 l=11 L=8148 d=0 bo=8170 fo=8170 blen=8180 ds=8192	01 00 20 00 00 ea 1f ea 1f f5 95 9e 2c 04 1f a9	de0cbc2a41ad72bb	1	exact
+a_full_sz52_P2000	0xe05	8180	C	COMP+END	flags=0x0000 t=2 l=11 L=8147 d=0 bo=8169 fo=8169 blen=8179 ds=8192	01 00 20 00 00 e9 1f e9 1f f5 95 9e 2c 04 1f a9	a2989c2916935b26	1	exact
+a_full_sz53_P2000	0xe05	8188	C	COMP+END	flags=0x0200 t=3 l=16 L=8143 d=1 bo=8172 fo=8177 blen=8187 ds=8192	01 00 20 00 00 ec 1f f1 1f f5 95 9e 2c 04 1f a9	8aad1707e20428a7	1	exact
+a_full_sz54_P2000	0xe05	8178	C	COMP+END	flags=0x0000 t=2 l=11 L=8145 d=0 bo=8167 fo=8167 blen=8177 ds=8192	01 00 20 00 00 e7 1f e7 1f f5 95 9e 2c 04 1f a9	aeaa4c0973fc5a52	1	exact
+a_full_sz55_P2000	0xe05	8177	C	COMP+END	flags=0x0000 t=2 l=11 L=8144 d=0 bo=8166 fo=8166 blen=8176 ds=8192	01 00 20 00 00 e6 1f e6 1f f5 95 9e 2c 04 1f a9	78e7627ccf5b41d4	1	exact
+a_full_sz56_P2000	0xe05	8176	C	COMP+END	flags=0x0000 t=2 l=11 L=8143 d=0 bo=8165 fo=8165 blen=8175 ds=8192	01 00 20 00 00 e5 1f e5 1f f5 95 9e 2c 04 1f a9	70893de03f612181	1	exact
+a_full_sz57_P2000	0xe05	8175	C	COMP+END	flags=0x0000 t=2 l=11 L=8142 d=0 bo=8164 fo=8164 blen=8174 ds=8192	01 00 20 00 00 e4 1f e4 1f f5 95 9e 2c 04 1f a9	31a0844b086bb30f	1	exact
+a_full_sz58_P2000	0xe05	8174	C	COMP+END	flags=0x0000 t=2 l=11 L=8141 d=0 bo=8163 fo=8163 blen=8173 ds=8192	01 00 20 00 00 e3 1f e3 1f f5 95 9e 2c 04 1f a9	58e37ebb4d628d82	1	exact
+a_full_sz59_P2000	0xe05	8182	C	COMP+END	flags=0x0200 t=3 l=16 L=8137 d=1 bo=8166 fo=8171 blen=8181 ds=8192	01 00 20 00 00 e6 1f eb 1f f5 95 9e 2c 04 1f a9	f456581a2e89db3f	1	exact
+a_full_sz60_P2000	0xe05	8172	C	COMP+END	flags=0x0000 t=2 l=11 L=8139 d=0 bo=8161 fo=8161 blen=8171 ds=8192	01 00 20 00 00 e1 1f e1 1f f5 95 9e 2c 04 1f a9	7c91d8fe476439b6	1	exact
+a_odd_sz21_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	2b24c0eb8323c7b4	1	exact
+a_odd_sz23_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	c59665882d99952a	1	exact
+a_odd_sz25_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	3efe718e0033162f	1	exact
+a_odd_sz27_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	f6cacf953a28f3a2	1	exact
+a_odd_sz29_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	47e705b0019db17f	1	exact
+a_odd_sz31_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	68d04714a347beca	1	exact
+a_odd_sz33_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	6414ece469172938	1	exact
+a_odd_sz35_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b60d783b062837f9	1	exact
+a_odd_sz37_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	31467bd74f788ae6	1	exact
+a_odd_sz39_P2000	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+a_odd_sz41_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+a_odd_sz43_P2000	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	cd68d7b2464d1366	1	exact
+a_odd_sz45_P2000	0xe05	8187	C	COMP+END	flags=0x0000 t=2 l=11 L=8154 d=0 bo=8176 fo=8176 blen=8186 ds=8192	01 00 20 00 00 f0 1f f0 1f f5 95 9e 2c 04 1f a9	1af5f1718730847b	1	exact
+a_odd_sz47_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	ff263a6ec94ec8e6	1	exact
+a_odd_sz49_P2000	0xe05	8183	C	COMP+END	flags=0x0000 t=2 l=11 L=8150 d=0 bo=8172 fo=8172 blen=8182 ds=8192	01 00 20 00 00 ec 1f ec 1f f5 95 9e 2c 04 1f a9	e175efd25d41128c	1	exact
+a_odd_sz51_P2000	0xe05	8181	C	COMP+END	flags=0x0000 t=2 l=11 L=8148 d=0 bo=8170 fo=8170 blen=8180 ds=8192	01 00 20 00 00 ea 1f ea 1f f5 95 9e 2c 04 1f a9	de0cbc2a41ad72bb	1	exact
+a_odd_sz53_P2000	0xe05	8188	C	COMP+END	flags=0x0200 t=3 l=16 L=8143 d=1 bo=8172 fo=8177 blen=8187 ds=8192	01 00 20 00 00 ec 1f f1 1f f5 95 9e 2c 04 1f a9	8aad1707e20428a7	1	exact
+a_odd_sz55_P2000	0xe05	8177	C	COMP+END	flags=0x0000 t=2 l=11 L=8144 d=0 bo=8166 fo=8166 blen=8176 ds=8192	01 00 20 00 00 e6 1f e6 1f f5 95 9e 2c 04 1f a9	78e7627ccf5b41d4	1	exact
+a_odd_sz57_P2000	0xe05	8175	C	COMP+END	flags=0x0000 t=2 l=11 L=8142 d=0 bo=8164 fo=8164 blen=8174 ds=8192	01 00 20 00 00 e4 1f e4 1f f5 95 9e 2c 04 1f a9	31a0844b086bb30f	1	exact
+a_odd_sz59_P2000	0xe05	8182	C	COMP+END	flags=0x0200 t=3 l=16 L=8137 d=1 bo=8166 fo=8171 blen=8181 ds=8192	01 00 20 00 00 e6 1f eb 1f f5 95 9e 2c 04 1f a9	f456581a2e89db3f	1	exact
+a_re_sz39_P2000	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+a_re_sz40_P2000	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+a_re_sz41_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+a_re_sz42_P2000	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	51b33882e4a7fc37	1	exact
+a_re_sz43_P2000	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	cd68d7b2464d1366	1	exact
+a_re_sz44_P2000	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	d68160fb3c7fce7d	1	exact
+a_re_sz45_P2000	0xe05	8187	C	COMP+END	flags=0x0000 t=2 l=11 L=8154 d=0 bo=8176 fo=8176 blen=8186 ds=8192	01 00 20 00 00 f0 1f f0 1f f5 95 9e 2c 04 1f a9	1af5f1718730847b	1	exact
+a_sz20_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b5439f7665b5e7e6	1	exact
+a_sz22_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d7b37df8cb4735c9	1	exact
+a_sz24_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	523318ba60bba9db	1	exact
+a_sz26_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	85e8247fdf796ae9	1	exact
+a_sz28_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	757b8f6a52262f53	1	exact
+a_sz30_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	8251aa18a05c0b76	1	exact
+a_sz32_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	e27d778d1e74879a	1	exact
+a_sz34_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5f47d394fd853606	1	exact
+a_sz36_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	4c411a6fa6ba9784	1	exact
+a_sz38_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+a_sz40_P2000	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+a_sz42_P2000	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	51b33882e4a7fc37	1	exact
+a_sz44_P2000	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	d68160fb3c7fce7d	1	exact
+a_sz46_P2000	0xe05	8186	C	COMP+END	flags=0x0000 t=2 l=11 L=8153 d=0 bo=8175 fo=8175 blen=8185 ds=8192	01 00 20 00 00 ef 1f ef 1f f5 95 9e 2c 04 1f a9	eab9b2f9a3ec3dcc	1	exact
+a_sz48_P2000	0xe05	8184	C	COMP+END	flags=0x0000 t=2 l=11 L=8151 d=0 bo=8173 fo=8173 blen=8183 ds=8192	01 00 20 00 00 ed 1f ed 1f f5 95 9e 2c 04 1f a9	cb2b1d873038f545	1	exact
+a_sz50_P2000	0xe05	8182	C	COMP+END	flags=0x0000 t=2 l=11 L=8149 d=0 bo=8171 fo=8171 blen=8181 ds=8192	01 00 20 00 00 eb 1f eb 1f f5 95 9e 2c 04 1f a9	b5474a4f7a0f023f	1	exact
+a_sz52_P2000	0xe05	8180	C	COMP+END	flags=0x0000 t=2 l=11 L=8147 d=0 bo=8169 fo=8169 blen=8179 ds=8192	01 00 20 00 00 e9 1f e9 1f f5 95 9e 2c 04 1f a9	a2989c2916935b26	1	exact
+a_sz54_P2000	0xe05	8178	C	COMP+END	flags=0x0000 t=2 l=11 L=8145 d=0 bo=8167 fo=8167 blen=8177 ds=8192	01 00 20 00 00 e7 1f e7 1f f5 95 9e 2c 04 1f a9	aeaa4c0973fc5a52	1	exact
+a_sz56_P2000	0xe05	8176	C	COMP+END	flags=0x0000 t=2 l=11 L=8143 d=0 bo=8165 fo=8165 blen=8175 ds=8192	01 00 20 00 00 e5 1f e5 1f f5 95 9e 2c 04 1f a9	70893de03f612181	1	exact
+a_sz58_P2000	0xe05	8174	C	COMP+END	flags=0x0000 t=2 l=11 L=8141 d=0 bo=8163 fo=8163 blen=8173 ds=8192	01 00 20 00 00 e3 1f e3 1f f5 95 9e 2c 04 1f a9	58e37ebb4d628d82	1	exact
+a_sz60_P2000	0xe05	8172	C	COMP+END	flags=0x0000 t=2 l=11 L=8139 d=0 bo=8161 fo=8161 blen=8171 ds=8192	01 00 20 00 00 e1 1f e1 1f f5 95 9e 2c 04 1f a9	7c91d8fe476439b6	1	exact
+b_coarse_P1500_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	17731dccd521fc6f	1	exact
+b_coarse_P1600_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	e0903b35ea46c003	1	exact
+b_coarse_P1700_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	df218addbd2e3409	1	exact
+b_coarse_P1800_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5adcc21ee6417bac	1	exact
+b_coarse_P1900_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	17744f90a21824f6	1	exact
+b_coarse_P2000_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+b_coarse_P2100_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	a12f7b5ae9fcbd5e	1	exact
+b_coarse_P2200_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d9aab47f0d91616c	1	exact
+b_coarse_P2300_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	60510bf398593aa1	1	exact
+b_coarse_P2400_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5e6687f500e97601	1	exact
+b_coarse_P2500_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	a6fabf60a71b9989	1	exact
+b_fine_P1525_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	474a986594179497	1	exact
+b_fine_P1526_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	c2419afd1c1a1dae	1	exact
+b_fine_P1527_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	2402a465774b43b0	1	exact
+b_fine_P1528_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	f06addb0b0c2a2e8	1	exact
+b_fine_P1529_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	aec43569c0810f32	1	exact
+b_fine_P1530_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	6e665fe2007a6973	1	exact
+b_fine_P1531_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	8f60e2b414b9dbcc	1	exact
+b_fine_P1532_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	19be1c3f83ab26e2	1	exact
+b_fine_P1533_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	7ec9c528c79ac46f	1	exact
+b_fine_P1534_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	443522fa0f33a6a7	1	exact
+b_fine_P1535_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	24d148eb0a1ad559	1	exact
+b_fine_P1536_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	7144d4d855c54107	1	exact
+b_fine_P1537_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	cfe4c6b13f24e2d4	1	exact
+b_fine_P1538_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	66054bd7cb9a37ee	1	exact
+b_fine_P1539_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	6f0f0edb706bd711	1	exact
+b_fine_P1540_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b57fb784793e9bdd	1	exact
+b_fine_P1541_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	ee51bcee6e6323dc	1	exact
+b_fine_P1542_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	54cd6f994a84fe38	1	exact
+b_fine_P1543_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	0ac2d89ae5b0648e	1	exact
+b_fine_P1544_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	14bc4d7364763e95	1	exact
+b_fine_P1545_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	c6a4c85753ce2c04	1	exact
+b_fine_P1546_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	c06883aaa4a66520	1	exact
+b_fine_P1547_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	0268b5d2c6c3f108	1	exact
+b_fine_P1548_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	1c2dd826008f3905	1	exact
+b_fine_P1549_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	97d0b5ec8e3bc797	1	exact
+b_fine_P1550_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	36fa1f0607888b06	1	exact
+b_fine_P1551_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	310d35075bc27186	1	exact
+b_fine_P1552_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	4bb252d632c034db	1	exact
+b_fine_P1553_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	9b40a66bb5fa4b48	1	exact
+b_fine_P1554_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	54eff4f1891abf5a	1	exact
+b_fine_P1555_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	349c8f37f3113822	1	exact
+b_fine_P1570_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	7217f722f2528c9c	1	exact
+b_fine_P1571_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	07b737972cf3dfa9	1	exact
+b_fine_P1572_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	9d6df487189c999d	1	exact
+b_fine_P1573_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	caf05c1de583fb68	1	exact
+b_fine_P1574_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	2b631e8504e1e16a	1	exact
+b_fine_P1575_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b87fc47e6f628c6f	1	exact
+b_fine_P1576_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	e35a55e6df9262af	1	exact
+b_fine_P1577_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	ec5d99931882ba89	1	exact
+b_fine_P1578_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	708d55b166d8816f	1	exact
+b_fine_P1579_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	d55d69b93efaf8ef	1	exact
+b_fine_P1580_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	17c89b25731b6b9f	1	exact
+b_fine_P1581_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	d6441e2467d977c3	1	exact
+b_fine_P1582_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	00e34025a2b2b55a	1	exact
+b_fine_P1583_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	e0d9f6d23c5a812a	1	exact
+b_fine_P1584_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	1f94099c112376cc	1	exact
+b_fine_P1585_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	c5fa25667a4a42fd	1	exact
+b_fine_P1586_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	65e9d92bca5be771	1	exact
+b_fine_P1587_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	e3da5bd5b58de0fd	1	exact
+b_fine_P1588_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	ddee269e1f5201c2	1	exact
+b_fine_P1589_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	7aae2c35a54140b0	1	exact
+b_fine_P1590_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	37513f4a96a8fae9	1	exact
+b_fine_P1591_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	4162698f0de0fc8a	1	exact
+b_fine_P1592_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	ba74e60894dc44dc	1	exact
+b_fine_P1593_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	26c3c2adf42201cc	1	exact
+b_fine_P1594_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	72debe83471f841d	1	exact
+b_fine_P1595_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	c74aae40970e14ba	1	exact
+b_fine_P1596_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	a99b9d9371036edd	1	exact
+b_fine_P1597_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	afeed4ef3babe363	1	exact
+b_fine_P1598_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	c676e1ac7e3c2e67	1	exact
+b_fine_P1599_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	64ce87950e0b040d	1	exact
+b_fine_P1600_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	e0903b35ea46c003	1	exact
+b_fine_P1601_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	8f5f84895ff661e0	1	exact
+b_fine_P1602_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	5e0bdfd4d2d9b212	1	exact
+b_fine_P1603_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	6c533be3c3c50476	1	exact
+b_fine_P1604_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	73883c67e36530d2	1	exact
+b_fine_P1605_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	18cf94299a727ed5	1	exact
+b_fine_P1720_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	9745961086422b7a	1	exact
+b_fine_P1721_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	b5fe86827d57ecd6	1	exact
+b_fine_P1722_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	4a96c40605952b2e	1	exact
+b_fine_P1723_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	c06c483dbb029901	1	exact
+b_fine_P1724_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	18b3b231c8d4921b	1	exact
+b_fine_P1725_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	f764748df7fe1950	1	exact
+b_fine_P1726_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	4746b7d4187247ca	1	exact
+b_fine_P1727_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	7ee9221b4f4cb4c7	1	exact
+b_fine_P1728_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	997e44de81864767	1	exact
+b_fine_P1729_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	81c9d230e24fcc82	1	exact
+b_fine_P1730_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	f5f67bb52a4d5b2e	1	exact
+b_fine_P1731_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	74642c9fb84296da	1	exact
+b_fine_P1732_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	dae680a4fa19ebc8	1	exact
+b_fine_P1733_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	d0223706994b579f	1	exact
+b_fine_P1734_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	c9f8edbe788cc82f	1	exact
+b_fine_P1735_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	fc2cf499416b9f9a	1	exact
+b_fine_P1736_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	62fb4d684432b1fe	1	exact
+b_fine_P1737_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	ac5b9afe4d01a3b2	1	exact
+b_fine_P1738_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	bfa238999c7b107c	1	exact
+b_fine_P1739_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	7b1a2a52a08287d2	1	exact
+b_fine_P1740_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	40eb3869ea48de4f	1	exact
+b_fine_P1741_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	1d9ad4c4bab4c8d2	1	exact
+b_fine_P1742_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	02814108be882c7a	1	exact
+b_fine_P1743_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	9ee987446a007a7a	1	exact
+b_fine_P1744_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	c7b0771ecbeff0d1	1	exact
+b_fine_P1745_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	35fc0aa303087517	1	exact
+b_fine_P1746_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	1c58e99b70a181d7	1	exact
+b_fine_P1747_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	fa74e2ae47c95e3a	1	exact
+b_fine_P1748_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	668935560d49404a	1	exact
+b_fine_P1749_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	8fc0153ac7670f6a	1	exact
+b_fine_P1750_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	3cfbf71e2e49b56a	1	exact
+b_fine_P1751_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	d99c5fcbea3a74aa	1	exact
+b_fine_P1752_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	06c1050c78969330	1	exact
+b_fine_P1753_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	1e3096eb7e9d1685	1	exact
+b_fine_P1754_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	8d6b42c95fdbae2c	1	exact
+b_fine_P1755_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	fd7f498b0132aad8	1	exact
+b_fine_P1756_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	0b134195fc4da2f0	1	exact
+b_fine_P1757_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	8562bc0594e85646	1	exact
+b_fine_P1758_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	020bba8617258c16	1	exact
+b_fine_P1759_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	2a515bd4ab144aef	1	exact
+b_fine_P1760_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	782e926d680e1ff1	1	exact
+b_fine_P1761_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	1544667ef013b42c	1	exact
+b_fine_P1762_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	cb714d027568d159	1	exact
+b_fine_P1763_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	941d5cab7d802cf7	1	exact
+b_fine_P1764_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	63e8c532a203d271	1	exact
+b_fine_P1765_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	3fa0d0da5e301c21	1	exact
+b_fine_P1766_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	6806f9c83cfe0517	1	exact
+b_fine_P1767_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	da8edd854639c7d9	1	exact
+b_fine_P1768_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	f9a1c23496c9dce5	1	exact
+b_fine_P1769_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	cdaffd5781fa6e18	1	exact
+b_fine_P1770_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	f98e2f87fae03048	1	exact
+b_fine_P1771_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	14c9eb0657f2d098	1	exact
+b_fine_P1772_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	25e9e4e42a09ef87	1	exact
+b_fine_P1773_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	2cb4e016ee699932	1	exact
+b_fine_P1774_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	4efc36f0cc1ea81a	1	exact
+b_fine_P1775_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	d002a99d5bf141dd	1	exact
+b_fine_P1776_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	8a58fe0efb1b2c75	1	exact
+b_fine_P1777_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	525d590a05e2f050	1	exact
+b_fine_P1778_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	64c348ffbee0158b	1	exact
+b_fine_P1779_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	62de1b48d02ac0b6	1	exact
+b_fine_P1780_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	d69afe93df8c5e74	1	exact
+b_fine_P1795_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	f5920933cfd7f3bd	1	exact
+b_fine_P1796_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	7f9305ab6c3adc76	1	exact
+b_fine_P1797_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	ec7a510f44c7f692	1	exact
+b_fine_P1798_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	85ebd7f2563d3fdc	1	exact
+b_fine_P1799_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	91366aa0ed25fb39	1	exact
+b_fine_P1800_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5adcc21ee6417bac	1	exact
+b_fine_P1801_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	e637431947035c17	1	exact
+b_fine_P1802_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	d2909bd61a9a0270	1	exact
+b_fine_P1803_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	93befd1ec25516b5	1	exact
+b_fine_P1804_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	45b1d64ef4577504	1	exact
+b_fine_P1805_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	fa55e313955053dc	1	exact
+b_fine_P1806_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	e9dd799ed367d014	1	exact
+b_fine_P1807_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	67caa56ead7c6b39	1	exact
+b_fine_P1808_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b6c8ccb43e7dbef5	1	exact
+b_fine_P1809_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	a2b20bb721b3455d	1	exact
+b_fine_P1810_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	05661cc47c389c74	1	exact
+b_fine_P1811_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	ff106bed5b530a41	1	exact
+b_fine_P1812_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	1fa592b9de183556	1	exact
+b_fine_P1813_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	cd582489103c9da0	1	exact
+b_fine_P1814_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	4ba617fb45c025af	1	exact
+b_fine_P1815_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	0c163877490ca627	1	exact
+b_fine_P1816_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	39d9a51d6391a9c9	1	exact
+b_fine_P1817_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	8d5a26d1ff0e53bf	1	exact
+b_fine_P1818_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	03223b9de22567aa	1	exact
+b_fine_P1819_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	c06c37a55385f744	1	exact
+b_fine_P1820_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	d5870d6982250337	1	exact
+b_fine_P1821_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	950263a0bb13dc44	1	exact
+b_fine_P1822_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	afe02a0e17e17119	1	exact
+b_fine_P1823_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	0ee170da678ca360	1	exact
+b_fine_P1824_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	1cb8509fd16f9177	1	exact
+b_fine_P1825_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	2f4b401203e02f57	1	exact
+b_fine_P1826_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	870c9eb505f1f27b	1	exact
+b_fine_P1827_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	1deab849e34a9cec	1	exact
+b_fine_P1828_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	53587978bc7c22e8	1	exact
+b_fine_P1829_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	ee5113e4b8a7422f	1	exact
+b_fine_P1830_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	a968c0f83243b78b	1	exact
+b_fine_P1920_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	f3ed35dbba44602b	1	exact
+b_fine_P1921_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	a5d6a6cf772a6782	1	exact
+b_fine_P1922_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	cd99748afa170144	1	exact
+b_fine_P1923_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	b8c2e6ead95f40af	1	exact
+b_fine_P1924_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	6d06a9d6132217ac	1	exact
+b_fine_P1925_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d8368042296bc392	1	exact
+b_fine_P1926_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	18c85e7ef89f0366	1	exact
+b_fine_P1927_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	fbc4fb22a27411a6	1	exact
+b_fine_P1928_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	dee254284f6fd76e	1	exact
+b_fine_P1929_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	e315c87e971fe922	1	exact
+b_fine_P1930_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	459924667628c93c	1	exact
+b_fine_P1931_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	600fbdb447a67052	1	exact
+b_fine_P1932_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	7e4e9370c0f828a4	1	exact
+b_fine_P1933_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	67809b7928fe040b	1	exact
+b_fine_P1934_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	b2babb08458661fb	1	exact
+b_fine_P1935_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	fe18a75a88dde154	1	exact
+b_fine_P1936_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b4395966d30b1427	1	exact
+b_fine_P1937_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	f5392a99df0a35f8	1	exact
+b_fine_P1938_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	e3d91cd7bf2ea678	1	exact
+b_fine_P1939_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	2a5951056cd813b1	1	exact
+b_fine_P1940_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	080edc3339393cb2	1	exact
+b_fine_P1941_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	2ff10a7075082671	1	exact
+b_fine_P1942_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	db0bcb5a74dd97fc	1	exact
+b_fine_P1943_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	e4e0d215a417fd66	1	exact
+b_fine_P1944_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	9dcd206e99c9e373	1	exact
+b_fine_P1945_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	366508d101c1626f	1	exact
+b_fine_P1946_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	75a15255190b0b60	1	exact
+b_fine_P1947_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	ae6e6239ab16406f	1	exact
+b_fine_P1948_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	c7f93885ce9c2537	1	exact
+b_fine_P1949_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d17788f234e2ea10	1	exact
+b_fine_P1950_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	827b7722c6a998c6	1	exact
+b_fine_P1951_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	81aa249dd6bc2b29	1	exact
+b_fine_P1952_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	04b2f52f96561ce6	1	exact
+b_fine_P1953_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	593e4807735bb132	1	exact
+b_fine_P1954_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	09758d95ac20f342	1	exact
+b_fine_P1955_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	dbe42e15974dea31	1	exact
+b_fine_P1956_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	7c2b7c66e6d8fea5	1	exact
+b_fine_P1957_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	8d202b2c8ff7add7	1	exact
+b_fine_P1958_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	055d0b07a3b77789	1	exact
+b_fine_P1959_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	8ce7420bef1144a7	1	exact
+b_fine_P1960_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	084ce4e95d4d6f55	1	exact
+b_fine_P1970_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	ffe8724161ebbf73	1	exact
+b_fine_P1971_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	862e8dcf96556b84	1	exact
+b_fine_P1972_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	31a9f01afc8fdbae	1	exact
+b_fine_P1973_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	90590ad7aa4e9e46	1	exact
+b_fine_P1974_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	a5a4319edfc7850e	1	exact
+b_fine_P1975_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d883fdd82c7827a8	1	exact
+b_fine_P1976_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	9778e255d4bca879	1	exact
+b_fine_P1977_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	11aef622c036f4ed	1	exact
+b_fine_P1978_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	2fc544a68065f0df	1	exact
+b_fine_P1979_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d8c927cbf5e8d409	1	exact
+b_fine_P1980_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	89de02d0581eb409	1	exact
+b_fine_P1981_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	2a4bac7fd9c61bcd	1	exact
+b_fine_P1982_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	a90655db64db9573	1	exact
+b_fine_P1983_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	713bdd8bc0db107c	1	exact
+b_fine_P1984_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	16165b563e32d6c2	1	exact
+b_fine_P1985_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	3261fa137987215e	1	exact
+b_fine_P1986_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	a40981cf54d93619	1	exact
+b_fine_P1987_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	1231e54821f4bea1	1	exact
+b_fine_P1988_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	3d01713eb0e14ed0	1	exact
+b_fine_P1989_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	5e43c95034b89128	1	exact
+b_fine_P1990_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	d8345b7c81efd8ad	1	exact
+b_fine_P1991_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	fa4bd275a7ab0234	1	exact
+b_fine_P1992_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	6d582645a388f175	1	exact
+b_fine_P1993_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	9c95c8c5265bcd65	1	exact
+b_fine_P1994_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	0b1e1bcaa55f430d	1	exact
+b_fine_P1995_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	3dc574e86a8317fa	1	exact
+b_fine_P1996_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	c272e79ac39dbb5a	1	exact
+b_fine_P1997_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	2c5e47765f7dc49e	1	exact
+b_fine_P1998_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	4621c38cdc80a49b	1	exact
+b_fine_P1999_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	c04a2c1954ac21b5	1	exact
+b_fine_P2000_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+b_fine_P2001_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	74095592e1c6866e	1	exact
+b_fine_P2002_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	52cb28a085256818	1	exact
+b_fine_P2003_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	8688ef24f64cf627	1	exact
+b_fine_P2004_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	c14def4034329030	1	exact
+b_fine_P2005_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	8ff1d62cd5093fd2	1	exact
+b_fine_P2006_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	3cbcb6afbbee9f9f	1	exact
+b_fine_P2007_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d2643b66a5f71d6e	1	exact
+b_fine_P2008_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5dce79b655dd2f34	1	exact
+b_fine_P2009_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	00235714131eaa9a	1	exact
+b_fine_P2010_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	396fd1dc6d1227cc	1	exact
+b_fine_P2011_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	4d7c687632bc6ba2	1	exact
+b_fine_P2012_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	99f7f45669310292	1	exact
+b_fine_P2013_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	89c5654b061f2ff4	1	exact
+b_fine_P2014_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	4efb639f5fa341fe	1	exact
+b_fine_P2015_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	f45c75462eedc11a	1	exact
+b_fine_P2016_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	cb41b68d521eab24	1	exact
+b_fine_P2017_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	2fce427097128066	1	exact
+b_fine_P2018_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	205f648d0f05757d	1	exact
+b_fine_P2019_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	fcfe5d4295d5b3fa	1	exact
+b_fine_P2020_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	edaa7ef8cbd82105	1	exact
+b_fine_P2021_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	1af04309617ce253	1	exact
+b_fine_P2022_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	423151579d20f5eb	1	exact
+b_fine_P2023_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	e28285fc78a780ad	1	exact
+b_fine_P2024_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	918a9b87dc1e716a	1	exact
+b_fine_P2025_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	326dd91a8b21f7a7	1	exact
+b_fine_P2026_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	f90e2a7082e720a9	1	exact
+b_fine_P2027_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	816bcdaec638759c	1	exact
+b_fine_P2028_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	5c23d01850223c25	1	exact
+b_fine_P2029_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	c90945cbc1d0bf0f	1	exact
+b_fine_P2030_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	e59a74c024eb1678	1	exact
+b_fine_P2045_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	e15ee25a6e27c2ad	1	exact
+b_fine_P2046_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	6feecb3e819c0508	1	exact
+b_fine_P2047_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	2d13b2d7c6f91fdb	1	exact
+b_fine_P2048_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	c6b18a2cc7c4ffb9	1	exact
+b_fine_P2049_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	d23547c83e72ece0	1	exact
+b_fine_P2050_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	361573e2ba4498cb	1	exact
+b_fine_P2051_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	e65e3a5194359283	1	exact
+b_fine_P2052_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	9a5cce0a27c9a3a4	1	exact
+b_fine_P2053_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	924d3cf763b0de4d	1	exact
+b_fine_P2054_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	1155a48bdc4c2690	1	exact
+b_fine_P2055_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	c39332089a038e05	1	exact
+b_fine_P2056_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	cc7ed3b4203d1c10	1	exact
+b_fine_P2057_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	9cc6f64d91170cab	1	exact
+b_fine_P2058_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	484d7640222da82f	1	exact
+b_fine_P2059_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	d85ae7cf6041a9df	1	exact
+b_fine_P2060_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	00f4369ec4cfd76d	1	exact
+b_fine_P2061_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	583d4372c6dc0e28	1	exact
+b_fine_P2062_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	c529d6110f1a9945	1	exact
+b_fine_P2063_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d5e23858f417687f	1	exact
+b_fine_P2064_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	0e46ff71507d3dc7	1	exact
+b_fine_P2065_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	2e109c672ec9bed0	1	exact
+b_fine_P2066_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	711ffe875bf13353	1	exact
+b_fine_P2067_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	66e9bb915dc409b9	1	exact
+b_fine_P2068_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	a878d5d43089867a	1	exact
+b_fine_P2069_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	37d44e0012314908	1	exact
+b_fine_P2070_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	a56fedc63cd9dc6d	1	exact
+b_fine_P2071_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	5c1accb5acff9674	1	exact
+b_fine_P2072_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	f9a5dff325786e5d	1	exact
+b_fine_P2073_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d40c47d2244c8c3b	1	exact
+b_fine_P2074_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	1ffea570376ffd90	1	exact
+b_fine_P2075_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d1d3a2be6decf4df	1	exact
+b_fine_P2076_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	ffb5e74845470548	1	exact
+b_fine_P2077_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	46429f04fb230caa	1	exact
+b_fine_P2078_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	532f05540553b5a2	1	exact
+b_fine_P2079_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	a5af8ba4d7660282	1	exact
+b_fine_P2080_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	b795bd2f2ea8a13a	1	exact
+b_mid_P1500_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	17731dccd521fc6f	1	exact
+b_mid_P1525_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	474a986594179497	1	exact
+b_mid_P1550_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	36fa1f0607888b06	1	exact
+b_mid_P1575_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b87fc47e6f628c6f	1	exact
+b_mid_P1600_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	e0903b35ea46c003	1	exact
+b_mid_P1625_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	4922c66035b3777e	1	exact
+b_mid_P1650_S38	0xe05	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	0fda5e7c184a7438	1	exact
+b_mid_P1675_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	8184698a6fe003b4	1	exact
+b_mid_P1700_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	df218addbd2e3409	1	exact
+b_mid_P1725_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	f764748df7fe1950	1	exact
+b_mid_P1750_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	3cfbf71e2e49b56a	1	exact
+b_mid_P1775_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	d002a99d5bf141dd	1	exact
+b_mid_P1800_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5adcc21ee6417bac	1	exact
+b_mid_P1825_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	2f4b401203e02f57	1	exact
+b_mid_P1850_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	900966361dfbc8ed	1	exact
+b_mid_P1875_S38	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	aca2dfdf8703fc54	1	exact
+b_mid_P1900_S38	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	17744f90a21824f6	1	exact
+b_mid_P1925_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d8368042296bc392	1	exact
+b_mid_P1950_S38	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	827b7722c6a998c6	1	exact
+b_mid_P1975_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d883fdd82c7827a8	1	exact
+b_mid_P2000_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+b_mid_P2025_S38	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	326dd91a8b21f7a7	1	exact
+b_mid_P2050_S38	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	361573e2ba4498cb	1	exact
+b_mid_P2075_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	d1d3a2be6decf4df	1	exact
+b_mid_P2100_S38	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	a12f7b5ae9fcbd5e	1	exact
+c_A39COMP_P2000_S39_A	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+c_A39COMP_P2000_S39_AB	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	8c4911f6abb115f3	1	exact
+c_A39COMP_P2000_S39_ABC	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	21b90f3ed3df488d	1	exact
+c_A39COMP_P2000_S39_COPY	0xe05	8192	C	COMP+END	flags=0x0200 t=2 l=11 L=8153 d=1 bo=8176 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f0 1f f5 1f f5 95 9e 2c 04 1f a9	714c384504cc8b0d	1	exact
+c_A39COMP_P2000_S39_FF	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	62c0980e28138090	1	exact
+c_A39COMP_P2000_S39_INCR	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	f8a3e1811c052b42	1	exact
+c_A39COMP_P2000_S39_RAND	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	146fc7ec90d2ec7d	1	exact
+c_A39COMP_P2000_S39_ZERO	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	e427572771c5b402	1	exact
+c_A41RAW_P2000_S41_A	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+c_A41RAW_P2000_S41_AB	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	93bfaef3c2fdb00a	1	exact
+c_A41RAW_P2000_S41_ABC	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	9f0093765aea8f89	1	exact
+c_A41RAW_P2000_S41_COPY	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	0dd89a38a5bad5c9	1	exact
+c_A41RAW_P2000_S41_FF	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	09325ab0fb68121f	1	exact
+c_A41RAW_P2000_S41_INCR	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	64629a9c7f9540a5	1	exact
+c_A41RAW_P2000_S41_RAND	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	949525f8e3a439c9	1	exact
+c_A41RAW_P2000_S41_ZERO	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	e91f7b6b8bd82a7f	1	exact
+c_C1539_P1539_S38_A	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	6f0f0edb706bd711	1	exact
+c_C1539_P1539_S38_AB	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	2a21a81ddf4bcd1d	1	exact
+c_C1539_P1539_S38_ABC	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5da28d0f29baec5a	1	exact
+c_C1539_P1539_S38_COPY	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	88306deefb14926f	1	exact
+c_C1539_P1539_S38_FF	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	26980c70fa8c626f	1	exact
+c_C1539_P1539_S38_INCR	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	ba29e1d114c306f5	1	exact
+c_C1539_P1539_S38_RAND	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	784769a5bcccafbc	1	exact
+c_C1539_P1539_S38_ZERO	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	1934449978049cb8	1	exact
+c_R1540_P1540_S38_A	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b57fb784793e9bdd	1	exact
+c_R1540_P1540_S38_AB	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	194865875b9036cb	1	exact
+c_R1540_P1540_S38_ABC	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	4dc5d0ad7699705a	1	exact
+c_R1540_P1540_S38_COPY	0xe05	8193	C	COMP+END	flags=0x0200 t=2 l=11 L=8154 d=1 bo=8177 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f1 1f f6 1f f5 95 9e 2c 04 1f a9	efde461d00b7f131	1	exact
+c_R1540_P1540_S38_FF	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	02e1cc4349cb431d	1	exact
+c_R1540_P1540_S38_INCR	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	20ece476f3a031e0	1	exact
+c_R1540_P1540_S38_RAND	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	0a3734b8b07630ea	1	exact
+c_R1540_P1540_S38_ZERO	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	c8208557322d8cd4	1	exact
+c_flipCOMP_P2001_S38_A	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	74095592e1c6866e	1	exact
+c_flipCOMP_P2001_S38_AB	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	dbbd8018eaac0234	1	exact
+c_flipCOMP_P2001_S38_ABC	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	0fff716b054eb9e2	1	exact
+c_flipCOMP_P2001_S38_COPY	0xe05	8193	C	COMP+END	flags=0x0200 t=2 l=11 L=8154 d=1 bo=8177 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f1 1f f6 1f f5 95 9e 2c 04 1f a9	9c30b9a6694c422d	1	exact
+c_flipCOMP_P2001_S38_FF	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	b2a0c31f45cbb6ac	1	exact
+c_flipCOMP_P2001_S38_INCR	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	845b1add89010aca	1	exact
+c_flipCOMP_P2001_S38_RAND	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	9b9f8855f290ff2c	1	exact
+c_flipCOMP_P2001_S38_ZERO	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	7b1cd9f31ed09a07	1	exact
+c_flipRAW_P2000_S38_A	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+c_flipRAW_P2000_S38_AB	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5e22978dc35c370b	1	exact
+c_flipRAW_P2000_S38_ABC	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	f06570ce85c32c94	1	exact
+c_flipRAW_P2000_S38_COPY	0xe05	8193	C	COMP+END	flags=0x0200 t=2 l=11 L=8154 d=1 bo=8177 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f1 1f f6 1f f5 95 9e 2c 04 1f a9	3543e75f9dfd8b55	1	exact
+c_flipRAW_P2000_S38_FF	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	a402b0caa635769c	1	exact
+c_flipRAW_P2000_S38_INCR	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	62043b310e35f1bf	1	exact
+c_flipRAW_P2000_S38_RAND	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	4e8757b2f3a5cbc0	1	exact
+c_flipRAW_P2000_S38_ZERO	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	46d7a1f2288c444b	1	exact
+d_A39COMP_P2000_S39_e00	0xe00	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	22df429c0eae8aae	1	exact
+d_A39COMP_P2000_S39_e01	0xe01	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+d_A39COMP_P2000_S39_e05	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+d_A39COMP_P2000_S39_e09	0xe09	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+d_A40COMP_P2000_S40_e00	0xe00	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	3d7c193244ddb4d9	1	exact
+d_A40COMP_P2000_S40_e01	0xe01	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+d_A40COMP_P2000_S40_e05	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+d_A40COMP_P2000_S40_e09	0xe09	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+d_A41RAW_P2000_S41_e00	0xe00	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+d_A41RAW_P2000_S41_e01	0xe01	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	10bad5d369117c48	1	exact
+d_A41RAW_P2000_S41_e05	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+d_A41RAW_P2000_S41_e09	0xe09	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+d_A47RAW_P2000_S47_e00	0xe00	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	ff263a6ec94ec8e6	1	exact
+d_A47RAW_P2000_S47_e01	0xe01	8185	C	COMP+END	flags=0x0000 t=2 l=11 L=8152 d=0 bo=8174 fo=8174 blen=8184 ds=8192	01 00 20 00 00 ee 1f ee 1f f5 95 9e 2c 04 1f a9	285268b22f982182	1	exact
+d_A47RAW_P2000_S47_e05	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	ff263a6ec94ec8e6	1	exact
+d_A47RAW_P2000_S47_e09	0xe09	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	ff263a6ec94ec8e6	1	exact
+d_C1539_P1539_S38_e00	0xe00	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	241aabbdb121204f	1	exact
+d_C1539_P1539_S38_e01	0xe01	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	6f0f0edb706bd711	1	exact
+d_C1539_P1539_S38_e05	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	6f0f0edb706bd711	1	exact
+d_C1539_P1539_S38_e09	0xe09	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	6f0f0edb706bd711	1	exact
+d_R1540_P1540_S38_e00	0xe00	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b57fb784793e9bdd	1	exact
+d_R1540_P1540_S38_e01	0xe01	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b57fb784793e9bdd	1	exact
+d_R1540_P1540_S38_e05	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b57fb784793e9bdd	1	exact
+d_R1540_P1540_S38_e09	0xe09	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	b57fb784793e9bdd	1	exact
+d_flipCOMP_P2001_S38_e00	0xe00	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	856b243e678fb193	1	exact
+d_flipCOMP_P2001_S38_e01	0xe01	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	74095592e1c6866e	1	exact
+d_flipCOMP_P2001_S38_e05	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	74095592e1c6866e	1	exact
+d_flipCOMP_P2001_S38_e09	0xe09	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	74095592e1c6866e	1	exact
+d_flipRAW_P2000_S38_e00	0xe00	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+d_flipRAW_P2000_S38_e01	0xe01	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+d_flipRAW_P2000_S38_e05	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+d_flipRAW_P2000_S38_e09	0xe09	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+e01_sz38_P2000	0xe01	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+e01_sz39_P2000	0xe01	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+e01_sz40_P2000	0xe01	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+e01_sz41_P2000	0xe01	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	10bad5d369117c48	1	exact
+e01_sz42_P2000	0xe01	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	51b33882e4a7fc37	1	exact
+e01_sz43_P2000	0xe01	8189	C	COMP+END	flags=0x0000 t=2 l=11 L=8156 d=0 bo=8178 fo=8178 blen=8188 ds=8192	01 00 20 00 00 f2 1f f2 1f f5 95 9e 2c 04 1f a9	cd68d7b2464d1366	1	exact
+e01_sz44_P2000	0xe01	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	d68160fb3c7fce7d	1	exact
+e01_sz45_P2000	0xe01	8187	C	COMP+END	flags=0x0000 t=2 l=11 L=8154 d=0 bo=8176 fo=8176 blen=8186 ds=8192	01 00 20 00 00 f0 1f f0 1f f5 95 9e 2c 04 1f a9	1af5f1718730847b	1	exact
+e01_sz46_P2000	0xe01	8186	C	COMP+END	flags=0x0000 t=2 l=11 L=8153 d=0 bo=8175 fo=8175 blen=8185 ds=8192	01 00 20 00 00 ef 1f ef 1f f5 95 9e 2c 04 1f a9	eab9b2f9a3ec3dcc	1	exact
+e01_sz47_P2000	0xe01	8185	C	COMP+END	flags=0x0000 t=2 l=11 L=8152 d=0 bo=8174 fo=8174 blen=8184 ds=8192	01 00 20 00 00 ee 1f ee 1f f5 95 9e 2c 04 1f a9	285268b22f982182	1	exact
+e01_sz48_P2000	0xe01	8184	C	COMP+END	flags=0x0000 t=2 l=11 L=8151 d=0 bo=8173 fo=8173 blen=8183 ds=8192	01 00 20 00 00 ed 1f ed 1f f5 95 9e 2c 04 1f a9	cb2b1d873038f545	1	exact
+e01_sz49_P2000	0xe01	8183	C	COMP+END	flags=0x0000 t=2 l=11 L=8150 d=0 bo=8172 fo=8172 blen=8182 ds=8192	01 00 20 00 00 ec 1f ec 1f f5 95 9e 2c 04 1f a9	e175efd25d41128c	1	exact
+e01_sz50_P2000	0xe01	8182	C	COMP+END	flags=0x0000 t=2 l=11 L=8149 d=0 bo=8171 fo=8171 blen=8181 ds=8192	01 00 20 00 00 eb 1f eb 1f f5 95 9e 2c 04 1f a9	b5474a4f7a0f023f	1	exact
+e09_sz39_P2000	0xe09	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+e09_sz40_P2000	0xe09	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+e09_sz41_P2000	0xe09	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	50ea3bd9af820d0d	1	exact
+e09_sz42_P2000	0xe09	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	51b33882e4a7fc37	1	exact
+e09_sz46_P2000	0xe09	8186	C	COMP+END	flags=0x0000 t=2 l=11 L=8153 d=0 bo=8175 fo=8175 blen=8185 ds=8192	01 00 20 00 00 ef 1f ef 1f f5 95 9e 2c 04 1f a9	eab9b2f9a3ec3dcc	1	exact
+e09_sz47_P2000	0xe09	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	ff263a6ec94ec8e6	1	exact
+e09_sz48_P2000	0xe09	8184	C	COMP+END	flags=0x0000 t=2 l=11 L=8151 d=0 bo=8173 fo=8173 blen=8183 ds=8192	01 00 20 00 00 ed 1f ed 1f f5 95 9e 2c 04 1f a9	cb2b1d873038f545	1	exact
+repro_A31_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	68d04714a347beca	1	exact
+repro_A38_P0	0xe05	8183	C	COMP+END	flags=0x0000 t=2 l=6 L=8155 d=0 bo=8172 fo=8172 blen=8182 ds=8192	01 00 20 00 00 ec 1f ec 1f 41 3f 6d cb 11 22 88	ff1ec327e38148a3	1	exact
+repro_A38_P1000	0xe05	8190	C	COMP+END	flags=0x0000 t=2 l=11 L=8157 d=0 bo=8179 fo=8179 blen=8189 ds=8192	01 00 20 00 00 f3 1f f3 1f f5 95 9e 2c 04 1f a9	adfe213000d54c20	1	exact
+repro_A38_P1500	0xe05	8191	C	COMP+END	flags=0x0000 t=2 l=11 L=8158 d=0 bo=8180 fo=8180 blen=8190 ds=8192	01 00 20 00 00 f4 1f f4 1f f5 95 9e 2c 04 1f a9	17731dccd521fc6f	1	exact
+repro_A38_P2000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	11689d5630fcc4db	1	exact
+repro_A38_P3000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	5b91f92994a37c78	1	exact
+repro_A38_P4000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	545f1ffb96174e48	1	exact
+repro_A38_P500	0xe05	8188	C	COMP+END	flags=0x0000 t=2 l=11 L=8155 d=0 bo=8177 fo=8177 blen=8187 ds=8192	01 00 20 00 00 f1 1f f1 1f f5 95 9e 2c 04 1f a9	bdf79f0c369c8c26	1	exact
+repro_A38_P6000	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	3e408f7141979d5e	1	exact
+repro_A39_P2000	0xe05	8193	C	COMP+END	flags=0x0000 t=2 l=11 L=8160 d=0 bo=8182 fo=8182 blen=8192 ds=8192	01 00 20 00 00 f6 1f f6 1f f5 95 9e 2c 04 1f a9	104e8831f2ecf3f3	1	exact
+repro_A40_P2000	0xe05	8192	C	COMP+END	flags=0x0000 t=2 l=11 L=8159 d=0 bo=8181 fo=8181 blen=8191 ds=8192	01 00 20 00 00 f5 1f f5 1f f5 95 9e 2c 04 1f a9	9c0d918e2b8c0442	1	exact
+repro_purerand	0xe05	8198	R	RAW+END		00 00 20 00 00 f5 95 9e 2c 04 1f a9 6d 30 4c c4	94842eb883d3e570	1	exact

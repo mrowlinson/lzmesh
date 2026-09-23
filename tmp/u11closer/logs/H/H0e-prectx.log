@@ -1,0 +1,87 @@
+(lldb) command source -s 0 'logs/H/h0e.cmds'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/u11closer/logs/H/h0e.cmds'.
+(lldb) target create u11probe_host
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/u11closer/u11probe_host' (arm64).
+(lldb) breakpoint set -n compression_encode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_encode_buffer, address = 0x00000001917989d8
+(lldb) process launch -- enc inputs/h1cal.bin work/h1cal.lz 5
+Process 15769 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/u11closer/u11probe_host' (arm64)
+Process 15769 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (u11probe_host) stopped.
+(lldb) disassemble -s 0x19630ef70 -c 6
+libcompression.dylib`msh_encode_buffer:
+    0x19630ef70 <+1072>: mul    x10, x8, x7
+    0x19630ef74 <+1076>: lsr    x13, x10, x25
+    0x19630ef78 <+1080>: mul    x10, x8, x30
+    0x19630ef7c <+1084>: lsr    x14, x10, x25
+    0x19630ef80 <+1088>: mul    w10, w8, w1
+    0x19630ef84 <+1092>: lsr    w15, w10, #20
+(lldb) disassemble -s 0x19630ee80 -c 60
+libcompression.dylib`msh_encode_buffer:
+    0x19630ee80 <+832>:  rbit   x8, x8
+    0x19630ee84 <+836>:  clz    x8, x8
+    0x19630ee88 <+840>:  add    w8, w11, w8, lsr #3
+    0x19630ee8c <+844>:  sub    w27, w8, #0x8
+    0x19630ee90 <+848>:  b      0x19630eeec               ; <+940>
+    0x19630ee94 <+852>:  ldr    w8, [sp, #0xd0]
+    0x19630ee98 <+856>:  sub    w8, w28, w8
+    0x19630ee9c <+860>:  ldr    w11, [x20, w8, uxtw]
+    0x19630eea0 <+864>:  cmp    w10, w11
+    0x19630eea4 <+868>:  b.ne   0x19630ef6c               ; <+1068>
+    0x19630eea8 <+872>:  sub    w10, w3, w28
+    0x19630eeac <+876>:  mov    w27, #0x4                 ; =4 
+    0x19630eeb0 <+880>:  add    w11, w27, #0x8
+    0x19630eeb4 <+884>:  cmp    w11, w10
+    0x19630eeb8 <+888>:  b.hi   0x19630f660               ; <+2848>
+    0x19630eebc <+892>:  add    x13, x20, w27, uxtw
+    0x19630eec0 <+896>:  mov    x27, x11
+    0x19630eec4 <+900>:  ldr    x12, [x13, x9]
+    0x19630eec8 <+904>:  ldr    x13, [x13, x8]
+    0x19630eecc <+908>:  cmp    x12, x13
+    0x19630eed0 <+912>:  b.eq   0x19630eeb0               ; <+880>
+    0x19630eed4 <+916>:  eor    x8, x13, x12
+    0x19630eed8 <+920>:  rbit   x8, x8
+    0x19630eedc <+924>:  clz    x8, x8
+    0x19630eee0 <+928>:  add    w8, w11, w8, lsr #3
+    0x19630eee4 <+932>:  sub    w27, w8, #0x8
+    0x19630eee8 <+936>:  mov    w21, #-0x2                ; =-2 
+    0x19630eeec <+940>:  cbz    w27, 0x19630ef6c          ; <+1068>
+    0x19630eef0 <+944>:  mov    x26, x28
+    0x19630eef4 <+948>:  cmp    w21, #0x0
+    0x19630eef8 <+952>:  mov    w8, #0x4                  ; =4 
+    0x19630eefc <+956>:  csneg  w28, w8, w21, gt
+    0x19630ef00 <+960>:  str    w21, [sp, #0xd8]
+    0x19630ef04 <+964>:  add    w8, w28, #0x4
+    0x19630ef08 <+968>:  ldr    w8, [x6, w8, uxtw #2]
+    0x19630ef0c <+972>:  add    x9, x6, w28, uxtw #2
+    0x19630ef10 <+976>:  ldr    q0, [x9]
+    0x19630ef14 <+980>:  stur   q0, [x9, #0x4]
+    0x19630ef18 <+984>:  str    w8, [sp, #0xc8]
+    0x19630ef1c <+988>:  ldr    w8, [sp, #0x110]
+    0x19630ef20 <+992>:  subs   w24, w26, w8
+    0x19630ef24 <+996>:  b.eq   0x19630f0d8               ; <+1432>
+    0x19630ef28 <+1000>: cmp    w24, #0x1
+    0x19630ef2c <+1004>: b.ne   0x19630f078               ; <+1336>
+    0x19630ef30 <+1008>: add    w9, w8, #0x1
+    0x19630ef34 <+1012>: str    w9, [sp, #0x110]
+    0x19630ef38 <+1016>: ldr    x9, [sp, #0x38]
+    0x19630ef3c <+1020>: ldr    x10, [sp, #0x70]
+    0x19630ef40 <+1024>: ldrb   w8, [x9, x8]
+    0x19630ef44 <+1028>: ldr    w9, [sp, #0x78]
+    0x19630ef48 <+1032>: add    w11, w9, #0x1
+    0x19630ef4c <+1036>: str    w11, [sp, #0x78]
+    0x19630ef50 <+1040>: add    x9, x10, x9
+    0x19630ef54 <+1044>: strb   w8, [x9]
+    0x19630ef58 <+1048>: ldr    w9, [sp, #0x104]
+    0x19630ef5c <+1052>: ldr    w8, [sp, #0x110]
+    0x19630ef60 <+1056>: sub    w9, w9, #0x1
+    0x19630ef64 <+1060>: str    w9, [sp, #0x104]
+    0x19630ef68 <+1064>: b      0x19630f0d8               ; <+1432>
+    0x19630ef6c <+1068>: ldr    x8, [x20, x9]

@@ -1,0 +1,35 @@
+=== PILOT sel=e05 inlen=10240 full=1 scr=0 ===
+--- encode L0 ---
+enc in=10240 sel=0xe05 scratch=null ret=5896
+--- encode L1 ---
+STATUS: enc in=10240 sel=0xe05 scratch=null ret=5896
+--- encode L2 ---
+STATUS: enc in=10240 sel=0xe05 scratch=null ret=5896
+--- sha ---
+68fee251975c5b0df82b6d1137963772f34a326c1e92b25c653ecbf16acebced  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/PILOT/L0.enc
+68fee251975c5b0df82b6d1137963772f34a326c1e92b25c653ecbf16acebced  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/PILOT/L1.enc
+68fee251975c5b0df82b6d1137963772f34a326c1e92b25c653ecbf16acebced  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/PILOT/L2.enc
+SAME_L0_L1=SAME SAME_L0_L2=SAME
+--- walk ---
+walk blocks=3 total=10240 orig=10240 sumok=True fffinal=True trailing=0 ok=True 
+  ('comp', 0, 9633, 9, 5461)
+  ('comp', 5471, 607, 13, 414)
+  ('END', 5895)
+walkL0=0
+walkL1=0
+walkL2=0
+--- foot L0 ---
+b0 comp @0 ds=9633 bo=9 fo=5461 flags=0x0492 modes=['HUFFMAN', 'HUFFMAN', 'HUFFMAN', 'HUFFMAN'] tok=2283 len=276 lit=2536 dist=2258 rsv=0x0
+b1 comp @5471 ds=607 bo=13 fo=414 flags=0x0412 modes=['HUFFMAN', 'HUFFMAN', 'RAW', 'HUFFMAN'] tok=164 len=4 lit=98 dist=161 rsv=0x0
+END @5895
+--- MOK ---
+MOK E0D0 dec enclen=5896 cap=10240 scratch=null ret=10240
+MOK E0D1 STATUS: dec enclen=5896 cap=10240 scratch=null ret=10240
+MOK E0D2 STATUS: dec enclen=5896 cap=10240 scratch=null ret=10240
+MOK E1D0 dec enclen=5896 cap=10240 scratch=null ret=10240
+MOK E1D1 STATUS: dec enclen=5896 cap=10240 scratch=null ret=10240
+MOK E2D0 dec enclen=5896 cap=10240 scratch=null ret=10240
+MOK E2D2 STATUS: dec enclen=5896 cap=10240 scratch=null ret=10240
+MOK E1D2 STATUS: dec enclen=5896 cap=10240 scratch=null ret=10240
+MOK E2D1 STATUS: dec enclen=5896 cap=10240 scratch=null ret=10240
+MOK_FAIL=0 SAME01=SAME SAME02=SAME

@@ -1,0 +1,16 @@
+{
+  "input": "s06-n127-sparse",
+  "selector": "0xe00",
+  "raw_len": 127,
+  "stream_len": 59,
+  "stream_sha": "efeb4ae510d3616c",
+  "mut": "append_garbage",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 0,
+  "mut_len": 99,
+  "mut_sha": "d0325898bf8a1872",
+  "vector": "s06-n127-sparse-0xe00-m0.bin"
+}

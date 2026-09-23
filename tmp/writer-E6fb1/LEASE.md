@@ -1,0 +1,13 @@
+# writer-E6fb1 lease + progress
+- sole-writer check: subagent_status → not_found (no peer registry, no other writer observed). No peer-messaging tool available; lease = proceed + report.
+- tail observed: FINDINGS.md 4093 lines; LAST 60 = L4034-4093; tail max = CR-1134 (pre-written Gap08 section). New CRs: CR-1135+.
+- plan: append `### Gap07B34 evidence (G07B34E)` + CR-1135..CR-1141 (7 clauses), one edit per clause.
+- reads: KICKOFF (L1-151 full) + 03 (L1-1200 full) + 02 (L1-1001 one window) + 10 (L133-298 one window ONLY) + gap07b34/GAP07B34.md (L1-132 full, sole GAP07B34*.md) + FINDINGS tail (L4034-4093). Zero forbidden contact.
+- progress:
+  - [x] CR-1135 design
+  - [x] CR-1136 m(P) verdict
+  - [x] CR-1137 B1=TOTAL verdict
+  - [x] CR-1138 B4 prefix/onset/41/mod10/take-rate
+  - [x] CR-1139 B4 E00-thresh/P7000/ln7
+  - [x] CR-1140 ruled-out + opens
+  - [x] CR-1141 port-harness MUSTs

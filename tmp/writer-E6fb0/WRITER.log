@@ -1,0 +1,7 @@
+# Writer E6fb0 lease log
+- sole-writer check: subagent_status not_found, no peer writers. lease held.
+- reads: KICKOFF (1-151); docs/03 (1-1200 full); docs/02 (1-1001); docs/10 ONE window 133-298; gap08 ls + GAP08.md (sole GAP08*.md); FINDINGS tail 3990-4049 (tail max CR-1128).
+- forbidden contact: zero. no search/grep on LZMESH docs. no docs/10 second window. no 02 beyond 1001.
+- plan: CR-1129 design, CR-1130 L1, CR-1131 L2, CR-1132 wrap, CR-1133 ruled-out, CR-1134 MUSTs. append-only, flush per clause.
+- progress: all 6 clauses flushed + tail-verified.
+- FIRST_CR=CR-1129 LAST_CR=CR-1134 CLAUSES=6. file lines 4049->4093. CR-1128 intact. lease released.

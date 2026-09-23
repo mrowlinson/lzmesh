@@ -1,0 +1,5 @@
+U1 d=2147483647 L=8 tail=200 n=2147483855 algo=0xe05 dylib=/usr/lib/libcompression.dylib
+scratch enc=1388428 dec=65536
+enc=0
+REFUSAL encode-returned-0
+EXIT=0

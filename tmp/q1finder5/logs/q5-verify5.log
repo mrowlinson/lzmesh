@@ -1,0 +1,20 @@
+S00 RAW-FALLBACK enc=8006 (unobservable)
+S01 RAW-FALLBACK enc=8006 (unobservable)
+S02 pred=SKIP obs=SKIP LIT HIT enc=7979
+S03 pred=SKIP obs=SKIP LIT HIT enc=7976
+S04 RAW-FALLBACK enc=8006 (unobservable)
+S05 pred=SKIP obs=SKIP LIT HIT enc=8001
+S06 RAW-FALLBACK enc=8006 (unobservable)
+S07 RAW-FALLBACK enc=8006 (unobservable)
+S08 RAW-FALLBACK enc=8006 (unobservable)
+S09 RAW-FALLBACK enc=8006 (unobservable)
+T00 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+T01 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+T02 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+T03 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+T04 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+T05 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7979
+T06 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+T07 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+T08 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+SCORE 12/12 SKIP 3/3

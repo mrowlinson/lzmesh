@@ -1,0 +1,45 @@
+exit=0
+PASS  c21 mc11-P2 reject D=14
+PASS  c21 mc11-P2 control D=16
+PASS  c21 mc13 reject D=16
+PASS  c21 mc13 control D=18
+PASS  c21 mc19-fresh22 reject D=22
+PASS  c21 mc19-fresh22 control D=24
+PASS  c21 mc100 reject D=103
+PASS  c21 mc100 control D=105
+PASS  c21 mc261-max1B reject D=264
+PASS  c21 mc261-max1B control D=266
+PASS  c21 mc262-ffu32 reject D=265
+PASS  c21 mc262-ffu32 control D=267
+PASS  c21 mc19-t1rep3 reject D=22
+PASS  c21 mc19-t1rep3 control D=24
+PASS  c21 mc19-t1newdist reject D=22
+PASS  c21 mc19-t1newdist control D=24
+PASS  c21 clamp match-overhang accept
+---
+m19-c21: pass=17 fail=0
+Process:         test_m19_c21 [46207]
+Path:            /Users/USER/*/test_m19_c21
+Load Address:    0x100588000
+Identifier:      test_m19_c21
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [46204]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:31:29.753 -0400
+Launch Time:     2026-09-17 15:31:29.736 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2336K
+Physical footprint (peak):  2336K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 46207: 189 nodes malloced for 30 KB
+Process 46207: 0 leaks for 0 total leaked bytes.
+

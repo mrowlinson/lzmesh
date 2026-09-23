@@ -1,0 +1,54 @@
+# PASS 2 SCOPE LOG — Pal-rescope 27-only (19 lines edited, notes appended)
+
+## Edited (re-tag + "; Pal leg DISCARDED-per-scope (27-only).")
+### holds-host/sim/Pal -> holds-host/sim27 (13)
+3253 (02-transcription MUST tag set), 3563 (CR-1084 header), 3564 (R1 VERDICT),
+3565 (R2 VERDICT), 3566 (R3 VERDICT), 3567 (R4 VERDICT), 3572 (deviation record*),
+3599 (CR-1084 Part A verdict), 4176/4184/4191/4201 (verdict rows 5-8),
+4212 (deviation record*).
+*Judgment call: deviation records describe run-time tag values; updated for
+consistency with re-tagged verdict tags. 27-side evidence untouched.
+### Holds-claim re-scopes (6)
+1683 XBUILD2 threading: "holds all 3 builds" -> "holds host27+sim27" + note.
+3581 XBLD3: "NO Pal26.5 format drift" verdict + note (record kept, scope fenced).
+3656 U-G1-xbld3: "second-build sim27/Pal26.5" -> "second-build sim27" + note.
+4208 S5 Pal-26.5-API CLOSED + note (closure record kept, scope fenced).
+4223 port MUST: "3-leg-byte-identical" -> "2-leg-byte-identical (L0/L1)" + note.
+  SAME_L0_L2 evidence kept in-line as record; normative scope narrowed to L0/L1.
+5113 U-g8: "sim/Pal legs GAP-03" -> "sim27 legs GAP-03" + note.
+
+## Reviewed, deliberately NOT touched
+- DEPLOYE CR-1322..1329 (L5615-5674+): 26.5 decode-floor verdicts, per-task fenced. Untouched.
+- 26.5-DISCARDED/excluded lines (L5353/5357/5419/5423/5427/5530/5534/5591/5782-5785/5804+): already correct. Untouched.
+- ALREADY-RESCOPED: CR-1319 block (L5584-5609: Pal-leg DISCARDED U11CE, L2 attempted-then-DISCARDED). Untouched.
+- Historical measurement/provenance records (no live holds-claim): acquisition rows
+  (CR-585/586/661/662 builds, CR-1264/5120/5125/3571/4167 provenance), log/build IDs
+  (log-265.txt, B265, 23F77, 26A428-vs-23F77), static same-idiom notes (L3019/3039),
+  CR-285 differential, L2349 structure-only, L4238 resume note, L4250 PAL-05..08 run
+  records (UNRUN/PASS/FAIL-doc outcomes, not scope tags), L2302/L2704/L3018 addrs.
+- Generic/both tags without Pal leg: L122 OPEN-005 holds-on-both (meta-row, CLOSED
+  record), L180 CR-035 HOLDS BOTH = simulator+device Msh builds (27-side, no Pal),
+  L238/L1206 holds-on-both stays OPEN (OPEN, not asserting), L3234 GAP-03 design
+  (3-leg runner already executed; design record kept — see unresolved U-P2-1).
+
+## Unresolved (owner decision needed)
+- U-P2-1: GAP-03 line (L3234) still specifies a 3-leg XBLD3 runner incl Pal26.5.
+  Design record of executed work; future XBLD3-matrix runs need 2-leg brief.
+- U-P2-2: Palverdict-era cross-build equivalence verdicts stand as records WITHOUT
+  scope notes (fencing them = section surgery, beyond holds-tag write-allow):
+  PALPARITY CR-163..165 (L460-464; 23/23 byte-identity Pal-vs-Msh), XBUILD CR-585..
+  CR-593 headline+spots (68/68 SAME / SAME both builds), XBUILD2 CR-661..668
+  (36/36 SAME / SAME across builds / Identical all 3 builds), XB3E CR-913..918
+  (11/11 SAME), CR-285 E1-E12 differential, L2349/L3019/L3039 static parity notes.
+  27-side evidence in these rows preserved; Pal legs NOT individually fenced.
+  If owner wants full-section DISCARDED fencing (GHIDGE CR-1336 pattern), say so.
+- U-P1-1: L3209 S6 keeps "CR-376..383" as C14ADJ i-sense (scope gloss names C14
+  read-write split only). If TABSP sense intended, append /1356..1363.
+- U-P1-2: Audit-record lines keep stale numbers by design: L3221-3228 (C-01..39,
+  AMB catalog, "DO NOT renumber here"), L3232 (GAP-01 "CR-991+"), L5160 (R-001
+  "CR-991+"), L3226 ("CR-490..990" clean — 490..492 now vacated by AM3C move).
+- U-P1-3: L1287 (now CR-1384) keeps "AMEND CR-411 + CR-417 CHAIN" old numbers
+  (AMB-2 explicit tags kept per task). Resolves via MAP.txt (1364/1370).
+- U-P1-4: AMB-1/AMB-3 rewrites use sense-tagged OLD numbers (CR-417ii CHAIN,
+  CR-489iii/CR-488iii CHNEL) per task's literal strings, not fresh IDs.
+  Resolves via MAP.txt (1370; 1385/1384).

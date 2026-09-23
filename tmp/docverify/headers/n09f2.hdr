@@ -1,0 +1,24 @@
+HTTP/1.1 200 OK
+Server: Apple
+Date: Wed, 16 Sep 2026 16:48:41 GMT
+Content-Type: text/html; charset=UTF-8
+Replace-Last-Modified: Wed, 16 Sep 2026 16:48:41 GMT
+X-Frame-Options: SAMEORIGIN
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+Last-Modified: Wed, 16 Sep 2026 16:48:41 GMT
+X-XSS-Protection: 1; mode=block
+Content-Security-Policy: default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval' https://*.apple.com http://*.apple.com https://*.mzstatic.com https://*.apple-mapkit.com https://p-events-delivery.akamaized.net http://p-events-delivery.akamaized.net https://apple-events.akamaized.net https://mediaservices.cdn-apple.com http://mediaservices.cdn-apple.com https://wwdr-aws-dev.apple.com https://bricks.cdn-apple.com https://sfss.cdn-apple.com https://sf-saas.cdn-apple.com https://df-webapp-blue-ausw2.apple.com https://df-webapp-green-ausw2.apple.com https://cdn.captionhub.com https://cdnjs.cloudflare.com
+Cache-Control: max-age=300, public
+Host: developer.apple.com
+X-Frame-Options: SAMEORIGIN
+rqId: 1c6b7ab427ccde049fea67e223d6054b
+Strict-Transport-Security: max-age=31536000
+Vary: Accept-Encoding
+Age: 0
+Via: https/1.1 usewr1-edge-lx-007.ts.apple.com (acdn/331.16659), https/1.1 usewr1-edge-bx-016.ts.apple.com (acdn/331.16659)
+X-Cache: hit-stale, miss
+CDNUUID: edbe81db-e992-47d5-8e0a-86c24f5604d8-2601278721
+Transfer-Encoding: chunked
+Connection: keep-alive
+

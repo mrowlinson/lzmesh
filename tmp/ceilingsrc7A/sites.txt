@@ -1,0 +1,58 @@
+0x25d2a0ea8 [IMM4000] mov	w8, #0x4000  {func: _msh_encode_scratch_size}
+0x25d2a1004 [IMM4000] mov	w9, #0x4000  {func: _msh_encode_buffer}
+0x25d2a1044 [SH4000] add	x9, x10, #0x4, lsl #12  {func: _msh_encode_buffer}
+0x25d2a1084 [IMM4000] mov	w1, #0x4000  {func: _msh_encode_buffer}
+0x25d2a15c8 [SH4000] cmp	w10, #0x4, lsl #12  {func: _msh_encode_buffer}
+0x25d2a1aa0 [SH4000] cmp	w10, #0x4, lsl #12  {func: _msh_encode_buffer}
+0x25d2a2820 [SH4000] cmp	w10, #0x4, lsl #12  {func: _msh_encode_buffer}
+0x25d2a2c9c [IMM4000] mov	w11, #0x4000  {func: _msh_encode_buffer}
+0x25d2a2e9c [SH4000] cmp	w11, #0x4, lsl #12  {func: _MshEncoderFlush}
+0x25d2a35b4 [IMMF3F0] mov	w8, #0xf3f0  {func: _MshEncoderFlush}
+0x25d2a61c4 [IMM8000] mov	w2, #0x8000  {func: _lz4_encode_buffer}
+0x25d2a62bc [SH8000] cmp	x8, #0x8, lsl #12  {func: _lz4_encode_buffer}
+0x25d2a6ee8 [SH8000] cmp	x23, #0x8, lsl #12  {func: _BrotliEncoderCompress}
+0x25d2aac50 [SH8000] cmp	x2, #0x8, lsl #12  {func: _PrepareH54}
+0x25d2ab02c [IMM8000] mov	w9, #0x8000  {func: _GetHashTable}
+0x25d2b139c [SH8000] cmp	x24, #0x8, lsl #12  {func: _BuildAndStoreLiteralPrefixCode}
+0x25d2b2610 [IMM4000] mov	w10, #0x4000  {func: _RavGetOptimal}
+0x25d2b2d1c [IMM4000] mov	w17, #0x4000  {func: _RavGetOptimal}
+0x25d2b32a8 [IMM4000] mov	w13, #0x4000  {func: _RavGetOptimal}
+0x25d2b37dc [IMM8000] orr	w9, w8, #0x8000  {func: _RavEncodeBlock}
+0x25d2b39c0 [IMM4000] mov	w9, #0x4000  {func: _RavEncodeBlock}
+0x25d2b3b38 [IMM4000] mov	w14, #0x4000  {func: _RavEncodeBlock}
+0x25d2b3d48 [IMM4000] mov	w11, #0x4000  {func: _RavEncodeBlock}
+0x25d2b435c [IMM8000] orr	w9, w8, #0x8000  {func: _RavEncodeBlock}
+0x25d2b5d68 [SH4000] add	x9, x0, #0x4, lsl #12  {func: _RavRefreshMatchLengthCache}
+0x25d2bd2b8 [IMM8000] mov	w25, #0x8000  {func: _ReadHuffmanCode}
+0x25d2bd2f4 [IMM8000] mov	w9, #0x8000  {func: _ReadHuffmanCode}
+0x25d2bd4c8 [IMM8000] mov	w10, #0x8000  {func: _ReadHuffmanCode}
+0x25d2c0684 [IMM4000] mov	w30, #0x4000  {func: _lzbitmap_decode}
+0x25d2c068c [IMM8000] mov	w30, #0x8000  {func: _lzbitmap_decode}
+0x25d2c1318 [IMM8000] mov	w1, #0x8000  {func: _smb_lznt1_encode_buffer}
+0x25d2c4968 [IMM8000] mov	w2, #0x8000  {func: _lz4raw_encode_buffer}
+0x25d2c78bc [IMM8000] mov	w9, #0x8000  {func: _smb_lz77h_decode_buffer}
+0x25d2c79ec [SH4000] cmp	w12, #0x4, lsl #12  {func: _smb_lz77h_decode_buffer}
+0x25d2c7b90 [SH4000] cmp	w9, #0x4, lsl #12  {func: _smb_lz77h_decode_buffer}
+0x25d2cc880 [SH4000] cmp	x0, #0x4, lsl #12  {func: _BrotliZopfliComputeShortestPath}
+0x25d2ce8f4 [SH4000] cmp	x0, #0x4, lsl #12  {func: _BrotliCreateHqZopfliBackwardReferences}
+0x25d2cec8c [SH4000] add	x9, x9, #0x4, lsl #12  {func: _lzbitmap_init_encode_state}
+0x25d2d122c [IMM8000] and	w10, w2, #0x8000  {func: _Shift}
+0x25d2d1fc4 [IMM8000] mov	w9, #0x8000  {func: _smb_encode_scratch_size}
+0x25d2d5740 [IMM8000] mov	w2, #0x8000  {func: _lz4_stream_init}
+0x25d2d7bd0 [SH8000] cmp	w12, #0x8, lsl #12  {func: _cosmix_codec_encode}
+0x25d2d8c14 [SH8000] cmp	w8, #0x8, lsl #12  {func: _zlibDecodeBuffer}
+0x25d2d8da0 [SH8000] cmp	w10, #0x8, lsl #12  {func: _zlibDecodeBuffer}
+0x25d2d9570 [SH8000] cmp	w8, #0x8, lsl #12  {func: _zlibDecodeBufferSafe}
+0x25d2d96fc [SH8000] cmp	w10, #0x8, lsl #12  {func: _zlibDecodeBufferSafe}
+0x25d2da8f0 [SH8000] add	x20, x26, #0x8, lsl #12  {func: _lzx_decode_buffer}
+0x25d2da918 [IMM8000] mov	w8, #0x8000  {func: _lzx_decode_buffer}
+0x25d2e8b6c [IMM8000] mov	w0, #0x8000  {func: _compression_encode_scratch_buffer_size}
+0x25d2fbde0 [SH8000] add	x17, x9, #0x8, lsl #12  {func: _cosl_codec_encode}
+0x25d2fc268 [SH8000] cmp	w13, #0x8, lsl #12  {func: _cosl_codec_encode}
+0x25d2fc70c [SH8000] add	x23, x19, #0x8, lsl #12  {func: _cosl_codec_decode}
+0x25d2fccf4 [IMM8000] mov	w2, #0x8000  {func: _cosl_model_save_codec}
+0x25d2fcd00 [SH8000] cmp	x0, #0x8, lsl #12  {func: _cosl_model_save_codec}
+0x25d2fcf98 [SH8000] cmp	x9, #0x8, lsl #12  {func: _cosl_codec_map}
+0x25d2fcfa4 [SH8000] adds	x9, x8, #0x8, lsl #12  {func: _cosl_codec_map}
+0x25d2fd05c [SH4000] add	x8, x0, #0x4, lsl #12  {func: _RavDecodeBlock}
+0x25d2fd44c [IMM4000] mov	w13, #0x4000  {func: _RavDecodeBlock}

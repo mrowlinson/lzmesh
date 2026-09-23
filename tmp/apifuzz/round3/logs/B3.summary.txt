@@ -1,0 +1,11 @@
+battery=B3 cases=70
+  DIVERGE ret port=0 apple=13                  4
+  DIVERGE ret port=0 apple=27                  3
+  DIVERGE ret port=0 apple=38                  18
+  DIVERGE ret port=0 apple=4102                4
+  DIVERGE ret port=0 apple=628                 8
+  DIVERGE ret port=0 apple=7                   4
+  DIVERGE ret port=0 apple=79                  1
+  DIVERGE ret port=0 apple=81                  10
+  DIVERGE ret port=1024 apple=0                2
+  MATCH                                        16

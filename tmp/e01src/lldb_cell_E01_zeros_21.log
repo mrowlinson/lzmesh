@@ -1,0 +1,159 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01src/e01src_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01src/e01src_probe' (arm64).
+(lldb) breakpoint set --name main
+Breakpoint 1: where = e01src_probe`main + 24 at e01src_probe.c:33:9, address = 0x00000001000005a0
+(lldb) run E01 zeros 21
+Process 4500 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01src/e01src_probe' (arm64)
+Process 4500 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000005a0 e01src_probe`main(argc=4, argv=0x000000016fdff208) at e01src_probe.c:33:9
+   30  	
+   31  	int main(int argc, char **argv) {
+   32  	    /* usage: probe ALG KIND n [n2 ...]  (each n one encode) */
+-> 33  	    if (argc < 4) { fprintf(stderr, "usage: probe E00|E01 kind n...\n"); return 1; }
+    	        ^
+   34  	    compression_algorithm alg = !strcmp(argv[1], "E00") ? E00 : E01;
+   35  	    const char *kind = argv[2];
+   36  	    for (int a = 3; a < argc; a++) {
+Target 0: (e01src_probe) stopped.
+(lldb) command script import /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/e01src/lldb_bps.py
+BP DISP msh_encode_buffer+580 = 0x19630ed84 id=2
+BP L0-path msh_encode_buffer+632 = 0x19630edb8 id=3
+BP L1-path msh_encode_buffer+6652 = 0x19631053c id=4
+BP F-pre100 MshEncoderFlush+380 = 0x196310c18 id=5
+BP T1-cmp MshEncoderFlush+2176 = 0x19631131c id=6
+BP T1-COMP MshEncoderFlush+2184 = 0x196311324 id=7
+BP T1-RAW MshEncoderFlush+388 = 0x196310c20 id=8
+BP F-retneg1 MshEncoderFlush+448 = 0x196310c5c id=9
+BP T2-cmp msh_encode_buffer+7824 = 0x1963109d0 id=10
+BP T2-RAW msh_encode_buffer+7832 = 0x1963109d8 id=11
+BP T2-keep? msh_encode_buffer+7932 = 0x196310a3c id=12
+(lldb) continue
+(lldb)  register read w5
+      w5 = 0x00000001
+(lldb)  continue
+Process 4500 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $pc
+(unsigned long) 0x000000019631053c
+(lldb)  continue
+Process 4500 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w10
+     w10 = 0x0002156c
+(lldb)  continue
+Process 4500 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w12 w10
+     w12 = 0x00000015
+     w10 = 0x0000000c
+(lldb)  continue
+Process 4500 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $pc
+(unsigned long) 0x0000000196311324
+(lldb)  continue
+Process 4500 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w8 w3
+      w8 = 0x00000016
+      w3 = 0x00000015
+(lldb)  continue
+Process 4500 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $pc
+(unsigned long) 0x00000001963109d8
+(lldb)  continue
+Process 4500 resuming
+Command #2 'continue' continued the target.
+(lldb)  p/x $pc
+(unsigned long) 0x0000000196310a3c
+(lldb)  continue
+Process 4500 resuming
+Command #2 'continue' continued the target.
+E01 zeros n=21 enc=27 tag=00 dec=21 match=1
+Process 4500 resuming
+Process 4500 exited with status = 0 (0x00000000)
+(lldb) breakpoint list
+Current breakpoints:
+1: name = 'main', locations = 1, resolved = 1, hit count = 1
+  1.1: where = e01src_probe`main + 24 at e01src_probe.c:33:9, address = 0x00000001000005a0, resolved, hit count = 1 
+
+2: address = libcompression.dylib[0x0000000191752d84], locations = 1, resolved = 1, hit count = 1 Options: enabled auto-continue 
+    Breakpoint commands:
+      register read w5
+      continue
+
+  2.1: where = libcompression.dylib`msh_encode_buffer + 580, address = 0x000000019630ed84, resolved, hit count = 1 
+
+3: address = libcompression.dylib[0x0000000191752db8], locations = 1, resolved = 1, hit count = 0 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $pc
+      continue
+
+  3.1: where = libcompression.dylib`msh_encode_buffer + 632, address = 0x000000019630edb8, resolved, hit count = 0 
+
+4: address = libcompression.dylib[0x000000019175453c], locations = 1, resolved = 1, hit count = 1 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $pc
+      continue
+
+  4.1: where = libcompression.dylib`msh_encode_buffer + 6652, address = 0x000000019631053c, resolved, hit count = 1 
+
+5: address = libcompression.dylib[0x0000000191754c18], locations = 1, resolved = 1, hit count = 1 Options: enabled auto-continue 
+    Breakpoint commands:
+      register read w10
+      continue
+
+  5.1: where = libcompression.dylib`MshEncoderFlush + 380, address = 0x0000000196310c18, resolved, hit count = 1 
+
+6: address = libcompression.dylib[0x000000019175531c], locations = 1, resolved = 1, hit count = 1 Options: enabled auto-continue 
+    Breakpoint commands:
+      register read w12 w10
+      continue
+
+  6.1: where = libcompression.dylib`MshEncoderFlush + 2176, address = 0x000000019631131c, resolved, hit count = 1 
+
+7: address = libcompression.dylib[0x0000000191755324], locations = 1, resolved = 1, hit count = 1 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $pc
+      continue
+
+  7.1: where = libcompression.dylib`MshEncoderFlush + 2184, address = 0x0000000196311324, resolved, hit count = 1 
+
+8: address = libcompression.dylib[0x0000000191754c20], locations = 1, resolved = 1, hit count = 0 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $pc
+      continue
+
+  8.1: where = libcompression.dylib`MshEncoderFlush + 388, address = 0x0000000196310c20, resolved, hit count = 0 
+
+9: address = libcompression.dylib[0x0000000191754c5c], locations = 1, resolved = 1, hit count = 0 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $pc
+      continue
+
+  9.1: where = libcompression.dylib`MshEncoderFlush + 448, address = 0x0000000196310c5c, resolved, hit count = 0 
+
+10: address = libcompression.dylib[0x00000001917549d0], locations = 1, resolved = 1, hit count = 1 Options: enabled auto-continue 
+    Breakpoint commands:
+      register read w8 w3
+      continue
+
+  10.1: where = libcompression.dylib`msh_encode_buffer + 7824, address = 0x00000001963109d0, resolved, hit count = 1 
+
+11: address = libcompression.dylib[0x00000001917549d8], locations = 1, resolved = 1, hit count = 1 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $pc
+      continue
+
+  11.1: where = libcompression.dylib`msh_encode_buffer + 7832, address = 0x00000001963109d8, resolved, hit count = 1 
+
+12: address = libcompression.dylib[0x0000000191754a3c], locations = 1, resolved = 1, hit count = 1 Options: enabled auto-continue 
+    Breakpoint commands:
+      p/x $pc
+      continue
+
+  12.1: where = libcompression.dylib`msh_encode_buffer + 7932, address = 0x0000000196310a3c, resolved, hit count = 1 
+
+(lldb) quit

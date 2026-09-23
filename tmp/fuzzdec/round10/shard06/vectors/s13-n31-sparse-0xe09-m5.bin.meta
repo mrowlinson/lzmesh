@@ -1,0 +1,16 @@
+{
+  "input": "s13-n31-sparse",
+  "selector": "0xe09",
+  "raw_len": 31,
+  "stream_len": 26,
+  "stream_sha": "920eed707b63a01d",
+  "mut": "dup_concat",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 5,
+  "mut_len": 52,
+  "mut_sha": "e9ac8af73ca02499",
+  "vector": "s13-n31-sparse-0xe09-m5.bin"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "R2R5-reverse-mut",
+  "file": "R2R5-reverse-mut-s01-n100-sparse-0xe00-m13.bin",
+  "shard": "00",
+  "input": "s01-n100-sparse",
+  "selector": "0xe00",
+  "mut_idx": 13,
+  "raw_len": 100,
+  "stream_len": 51,
+  "sha16": "b6dd395739a94a12",
+  "head": "01640000000b002800c06009000000020008000200000004",
+  "provenance": "mutant s01-n100-sparse-0xe00-m13.bin (op+seed in shard00 vector meta)",
+  "verify": "oracle=refused port=ok"
+}

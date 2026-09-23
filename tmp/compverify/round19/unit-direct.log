@@ -1,0 +1,136 @@
+### tests/unit/test_boundary
+PASS  dec big-dst
+---
+boundary: pass=64 fail=0
+### tests/unit/test_comp_roundtrip
+XFAIL nonrun-emit Le09 text-like n=2048 :: outlen=2054 >= n (E-B2 general COMP pending)
+---
+comp-roundtrip: pass=84 fail=0 xfail=8
+### tests/unit/test_e00_vectors
+XPASS e00 n032768.bin n=32768 :: comp decode exact; COMP landed
+---
+e00-vectors: pass=4 fail=0 xfail=0 xpass=6
+### tests/unit/test_framing
+PASS  trunc comp-noEND
+---
+framing: pass=18 fail=0
+### tests/unit/test_huff_suffix
+PASS  C13 d>w
+---
+huff-suffix: pass=18 fail=0
+### tests/unit/test_m16_db7
+PASS  db7 T62913 reject
+---
+m16-db7: pass=3 fail=0
+### tests/unit/test_m16_mtf_za
+PASS  za unused ib0 reject
+---
+m16-mtf-za: pass=7 fail=0
+### tests/unit/test_m16_shapep_eb4
+PASS  eb4 Le05 altAB-break n=101
+---
+m16-shapep-eb4: pass=47 fail=0
+### tests/unit/test_m19_c21
+PASS  c21 clamp match-overhang accept
+---
+m19-c21: pass=17 fail=0
+### tests/unit/test_m19_cli_cap
+PASS  cli enc e02 exit10
+---
+m19-cli-cap: pass=16 fail=0
+### tests/unit/test_m19_m12
+PASS  m12 run Le09 n=62881
+---
+m19-m12: pass=9 fail=0
+### tests/unit/test_m19_shapep_long
+PASS  plong-comp Le09 AABABA n=300
+---
+m19-shapep-long: pass=55 fail=0
+### tests/unit/test_m21_shapep_suf
+PASS  psuf-shape Le05 suf p12 n=100
+---
+m21-shapep-suf: pass=91 fail=0
+### tests/unit/test_m21_wrap_split
+PASS  wrap P5 L0-run accept
+---
+m21-wrap-split: pass=8 fail=0
+### tests/unit/test_m22_e2a
+PASS  e2a-nosplit Le09 n=49166
+---
+m22-e2a: pass=27 fail=0
+### tests/unit/test_m22_shaper
+PASS  shaper-cap
+---
+m22-shaper: pass=42 fail=0
+### tests/unit/test_m23_match_wrap
+PASS  m23 C21 control accept
+---
+m23-match-wrap: pass=12 fail=0
+### tests/unit/test_m24_e2a_tail
+PASS  m24-e2a-tail L0 n=62881
+---
+m24-e2a-tail: pass=18 fail=0
+### tests/unit/test_m24_u6q_dec
+PASS  m24 underlong rep refuse
+---
+m24-u6q-dec: pass=19 fail=0
+### tests/unit/test_m25_shaper12
+PASS  shaper12-cap
+---
+m25-shaper12: pass=15 fail=0
+### tests/unit/test_m25_shaper12_veto
+PASS  shaper12-veto Le09 lit-huf n=130
+---
+m25-shaper12-veto: pass=18 fail=0
+### tests/unit/test_m26_shaper12b
+PASS  shaper12b-cap
+---
+m26-shaper12b: pass=16 fail=0
+### tests/unit/test_m26_shaper12b_veto
+PASS  shaper12b-veto Le09 lit-huf n=130
+---
+m26-shaper12b-veto: pass=24 fail=0
+### tests/unit/test_m27_e2c_veto
+PASS  e2c-cap
+---
+m27-e2c-veto: pass=21 fail=0
+### tests/unit/test_m27_tokrepeat
+PASS  tokrepeat-L0 lead1esc n=313
+---
+m27-tokrepeat: pass=25 fail=0
+### tests/unit/test_m29_e2b_term
+PASS  e2b-cap
+---
+m29-e2b-term: pass=20 fail=0
+### tests/unit/test_m30_shaper12cd
+PASS  shaper12cd-cap
+---
+m30-shaper12cd: pass=21 fail=0
+### tests/unit/test_m30_shaper12cd_veto
+PASS  shaper12cd-veto Le09 trailing-r2 n=35
+---
+m30-shaper12cd-veto: pass=18 fail=0
+### tests/unit/test_m31_b1_len
+PASS  b1 tok C6 lowbit accept
+---
+m31-b1-len: pass=19 fail=0 xfail=7
+### tests/unit/test_m31_b3_index
+PASS  b3 ib4 sum-break refuse
+---
+m31-b3-index: pass=8 fail=0
+### tests/unit/test_m31_q1_gate
+PASS  q1 75 tag11 refuse
+---
+m31-q1-gate: pass=20 fail=0
+### tests/unit/test_m31_q1_skip
+PASS  skip chain51 COMP+RAW
+---
+m31-q1-skip: pass=17 fail=0
+### tests/unit/test_mtf
+XFAIL multi COMP+COMP :: walk 44 ok, decode fail-closed 0 (non-first COMP with match pending; no misdecode)
+---
+mtf: pass=5 fail=0 xfail=2
+### tests/unit/test_roundtrip
+XFAIL comp-emit Le09 fib20 n=28655 :: outlen=28661 >= n (raw-only); comp emission pending
+---
+roundtrip: pass=127 fail=0 xfail=4

@@ -1,0 +1,4 @@
+# WJ-bx compact: cell pred auto_E05 mok enc_len modes counts term
+F1-J01       pred=CAP-7          auto=OTHER@145 ml=95 d=1 nd=0 rep=1 lit=77 tok=cf mok=1 enc=156 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=125/dc=1 term=n(95,0,1) walk=True
+F1-J02       pred=CAP-7          auto=OTHER@145 ml=95 d=1 nd=0 rep=1 lit=77 tok=cf mok=1 enc=155 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=124/dc=1 term=n(95,0,1) walk=True
+F1-J03       pred=CAP-7          auto=OTHER@145 ml=95 d=1 nd=0 rep=1 lit=77 tok=cf mok=1 enc=154 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=123/dc=1 term=n(95,0,1) walk=True

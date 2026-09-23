@@ -1,0 +1,1 @@
+{"input": "s14-n65536-run", "selector": "0xe05", "raw_len": 65536, "raw_sha": "f405aec1572b2853", "stream_len": 27, "stream_sha": "e03edbee51345cd6", "mut": "append_garbage", "mut_idx": 0, "mut_len": 28, "mut_sha": "8ca1119727511909"}

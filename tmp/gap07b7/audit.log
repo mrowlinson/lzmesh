@@ -1,0 +1,20 @@
+rows files: [('results.jsonl', 60), ('supp.jsonl', 80), ('fine.jsonl', 35)]
+subcell executions (decode+MOK each): 308 ; mokfail(excl B06-pred-reject): []
+F02 single-raw rows=87 bad=[]
+F03 walk bad=[('B01', None, 21, 27), ('B02', None, 20, 27), ('B03', None, 19, 27), ('B04', None, 18, 27), ('B05', None, 17, 27), ('B06', None, 16, 27)] checked=171
+F04 encoder-kept minS=5 at S1-L38; kept S<5 rows=[]
+ B01 ds=21 foff=16 S=0 dec=21 mok=True
+ B02 ds=20 foff=16 S=-1 dec=20 mok=True
+ B03 ds=19 foff=16 S=-2 dec=19 mok=True
+ B04 ds=18 foff=16 S=-3 dec=18 mok=True
+ B05 ds=17 foff=16 S=-4 dec=17 mok=True
+ B06 ds=16 foff=16 S=-5 dec=0 mok=False
+ mtime PREDICT.md 1789617928.5044703
+ mtime harness.py 1789617960.2196617
+ mtime run.log 1789617964.6218932
+ mtime results.jsonl 1789617964.62161
+ mtime supp.log 1789617998.2776155
+ mtime supp.jsonl 1789617998.27239
+ mtime fine.log 1789618039.6219132
+ mtime fine.jsonl 1789618039.6217396
+ mtime audit.log 1789618063.7974224

@@ -1,0 +1,5 @@
+build/
+*.o
+*.a
+port_cli
+tmp/

@@ -1,0 +1,17 @@
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/streamsweep/s1_dlsym
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/streamsweep/s1_dlsym' (arm64).
+(lldb) br set -n main
+Breakpoint 1: where = s1_dlsym`main, address = 0x00000001000004b0
+(lldb) run
+Process 31413 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/streamsweep/s1_dlsym' (arm64)
+Process 31413 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000004b0 s1_dlsym`main
+s1_dlsym`main:
+->  0x1000004b0 <+0>:  stp    x28, x27, [sp, #-0x20]!
+    0x1000004b4 <+4>:  stp    x29, x30, [sp, #0x10]
+    0x1000004b8 <+8>:  add    x29, sp, #0x10
+    0x1000004bc <+12>: sub    sp, sp, #0x220
+Target 0: (s1_dlsym) stopped.
+(lldb) image list libcompression
+error: no modules found that match 'libcompression'

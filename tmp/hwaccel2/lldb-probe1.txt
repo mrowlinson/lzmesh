@@ -1,0 +1,6 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+breakpoint set --name main
+run 1
+image lookup -rn 'msh_encode_buffer'
+memory find -s 'hw.physicalcpu' 0x196303000 0x1963e0860
+quit

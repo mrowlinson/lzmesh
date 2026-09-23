@@ -1,0 +1,19 @@
+# entry2.lldb — log-only public-entry, host. Image queries after launch.
+settings set auto-confirm true
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/equivdiff/lldb_mini
+breakpoint set -n compression_encode_buffer
+breakpoint set -n compression_decode_buffer
+breakpoint command add 1
+p/x $x5
+bt 2
+continue
+DONE
+breakpoint command add 2
+p/x $x5
+bt 2
+continue
+DONE
+process launch
+image list libcompression
+image lookup -rn compression_decode_buffer
+quit

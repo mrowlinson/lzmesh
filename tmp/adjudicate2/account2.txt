@@ -1,0 +1,109 @@
+
+=== enc_single2_D2041.bin ===
+modes L0T1N0D1 tok=1 len=10 lit=2047 dis=1 bs=5 lanes=[1, 0, 0, 0, 0, 0, 0, 0]
+ dis-REPEAT sym=0x40 sb=8 low=0 cnt=1
+  lane0 k=1 sum=8 obs=1 U=1 R=2 U-only pay=00
+    bit@8=oob padR=[]
+  lane1 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane2 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane3 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane4 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane5 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane6 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane7 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+
+=== enc_single2_D2500.bin ===
+modes L0T1N0D1 tok=1 len=10 lit=2507 dis=1 bs=5 lanes=[1, 0, 0, 0, 0, 0, 0, 0]
+ dis-REPEAT sym=0x43 sb=8 low=3 cnt=1
+  lane0 k=1 sum=8 obs=1 U=1 R=2 U-only pay=39
+    bit@8=oob padR=[]
+  lane1 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane2 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane3 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane4 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane5 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane6 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane7 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+
+=== enc_single2_D3500.bin ===
+modes L0T1N0D1 tok=1 len=10 lit=3506 dis=1 bs=5 lanes=[1, 0, 0, 0, 0, 0, 0, 0]
+ dis-REPEAT sym=0x43 sb=8 low=3 cnt=1
+  lane0 k=1 sum=8 obs=1 U=1 R=2 U-only pay=b6
+    bit@8=oob padR=[]
+  lane1 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane2 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane3 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane4 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane5 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane6 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane7 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+
+=== enc_single2_D4000.bin ===
+modes L0T1N0D1 tok=1 len=10 lit=4005 dis=1 bs=5 lanes=[1, 0, 0, 0, 0, 0, 0, 0]
+ dis-REPEAT sym=0x47 sb=8 low=7 cnt=1
+  lane0 k=1 sum=8 obs=1 U=1 R=2 U-only pay=f4
+    bit@8=oob padR=[]
+  lane1 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane2 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane3 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane4 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane5 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane6 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane7 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+
+=== enc_single2_D4088.bin ===
+modes L0T1N0D1 tok=1 len=10 lit=4092 dis=1 bs=5 lanes=[1, 0, 0, 0, 0, 0, 0, 0]
+ dis-REPEAT sym=0x47 sb=8 low=7 cnt=1
+  lane0 k=1 sum=8 obs=1 U=1 R=2 U-only pay=ff
+    bit@8=oob padR=[]
+  lane1 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane2 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane3 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane4 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane5 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane6 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+  lane7 k=0 sum=0 obs=0 U=0 R=0 both-ok pay=-
+
+=== enc_multi_F_12xSb4.bin ===
+modes L0T2N2D0 tok=13 len=73 lit=2236 dis=13 bs=95 lanes=[26, 9, 11, 9, 9, 8, 10, 8]
+ dis-RAW 13: ['0x20/4/0', '0x24/4/4', '0x20/4/0', '0x24/4/4', '0x20/4/0', '0x24/4/4', '0x20/4/0', '0x33/6/3', '0x24/4/4', '0x20/4/0', '0x24/4/4', '0x20/4/0', '0x27/4/7']
+  lane0 len26 pay=09 00 00 00 00 00 00 20... (mixed, skip accounting)
+  lane1 len9 pay=3d 00 00 88 88 b8 66 82... (mixed, skip accounting)
+  lane2 len11 pay=bc 14 29 8f 42 cb 7a 33... (mixed, skip accounting)
+  lane3 len9 pay=0c 00 00 44 44 d3 f1 d1... (mixed, skip accounting)
+  lane4 len9 pay=0c 04 00 30 ef 1c 31 b1... (mixed, skip accounting)
+  lane5 len8 pay=04 01 80 10 91 9a f7 bc (mixed, skip accounting)
+  lane6 len10 pay=24 21 2a 91 a6 85 52 99... (mixed, skip accounting)
+  lane7 len8 pay=02 00 02 8b 88 79 0a 73 (mixed, skip accounting)
+
+=== enc_multi_G_8xSb3_4xSb5.bin ===
+modes L0T1N2D0 tok=12 len=64 lit=2129 dis=12 bs=76 lanes=[17, 8, 9, 8, 7, 7, 8, 7]
+ dis-RAW 12: ['0x18/3/0', '0x18/3/0', '0x18/3/0', '0x18/3/0', '0x18/3/0', '0x18/3/0', '0x18/3/0', '0x18/3/0', '0x28/5/0', '0x2b/5/3', '0x2f/5/7', '0x2b/5/3']
+  lane0 len17 pay=01 89 09 00 d2 7f 24 cd... (mixed, skip accounting)
+  lane1 len8 pay=2f 00 60 ae 6c d1 98 98 (mixed, skip accounting)
+  lane2 len9 pay=4b 80 aa 8d 69 eb 30 0f... (mixed, skip accounting)
+  lane3 len8 pay=01 04 86 d7 a2 a7 f5 7e (mixed, skip accounting)
+  lane4 len7 pay=01 00 30 07 aa 4c 62 (mixed, skip accounting)
+  lane5 len7 pay=08 10 e0 13 e6 46 0d (mixed, skip accounting)
+  lane6 len8 pay=50 55 01 b3 70 fe c8 38 (mixed, skip accounting)
+  lane7 len7 pay=00 08 f8 88 83 29 3c (mixed, skip accounting)
+
+=== enc_multi_H_8xSb4.bin ===
+modes L0T1N0D0 tok=8 len=48 lit=1376 dis=8 bs=12 lanes=[1, 1, 1, 1, 1, 1, 1, 1]
+ dis-RAW 8: ['0x20/4/0', '0x20/4/0', '0x20/4/0', '0x20/4/0', '0x20/4/0', '0x20/4/0', '0x24/4/4', '0x24/4/4']
+  lane0 k=1 sum=4 obs=1 U=1 R=1 both-ok pay=10
+    bit@4=1 padR=[0, 0, 0]
+  lane1 k=1 sum=4 obs=1 U=1 R=1 both-ok pay=13
+    bit@4=1 padR=[0, 0, 0]
+  lane2 k=1 sum=4 obs=1 U=1 R=1 both-ok pay=16
+    bit@4=1 padR=[0, 0, 0]
+  lane3 k=1 sum=4 obs=1 U=1 R=1 both-ok pay=19
+    bit@4=1 padR=[0, 0, 0]
+  lane4 k=1 sum=4 obs=1 U=1 R=1 both-ok pay=1c
+    bit@4=1 padR=[0, 0, 0]
+  lane5 k=1 sum=4 obs=1 U=1 R=1 both-ok pay=1f
+    bit@4=1 padR=[0, 0, 0]
+  lane6 k=1 sum=4 obs=1 U=1 R=1 both-ok pay=11
+    bit@4=1 padR=[0, 0, 0]
+  lane7 k=1 sum=4 obs=1 U=1 R=1 both-ok pay=14
+    bit@4=1 padR=[0, 0, 0]

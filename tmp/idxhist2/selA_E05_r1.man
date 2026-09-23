@@ -1,0 +1,1 @@
+0xE05 ./sel1M_A/sel_E05.bin

@@ -1,0 +1,21 @@
+br set -n compression_decode_buffer
+continue
+register read x2 x3
+watchpoint set expression -w read -s 8 -- (char *)$x2 + 10000
+watchpoint set expression -w read -s 8 -- (char *)$x2 + 19000
+watchpoint set expression -w read -s 8 -- (char *)$x2 + 28000
+continue
+register read pc
+bt 2
+watchpoint delete 1
+continue
+register read pc
+bt 2
+watchpoint delete 2
+continue
+register read pc
+bt 2
+image lookup -rn HuffmanBufferDecodeWithLengths
+image lookup -rn MshDecoderFetchStream
+process kill
+quit

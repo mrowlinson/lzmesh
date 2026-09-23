@@ -1,0 +1,12 @@
+=== sd=4361 bo=22 distc=0 litc=36 tokc=15 lenc=13 final run=9 take=9 w=991 lu=27 litf=3
+  runbyte=21
+  clean_n=255 oracle_n=43 runmax=51 omax=42
+=== sd=4365 bo=74 distc=4 litc=24 tokc=24 lenc=13 final run=8 take=8 w=992 lu=16 litf=3
+  runbyte=69
+  clean_n=255 oracle_n=32 runmax=39 omax=31
+=== sd=4355 bo=72 distc=1 litc=26 tokc=20 lenc=16 final run=7 take=7 w=993 lu=19 litf=3
+  runbyte=70
+  clean_n=255 oracle_n=26 runmax=32 omax=25
+=== sd=4357 bo=74 distc=2 litc=23 tokc=24 lenc=16 final run=8 take=8 w=992 lu=15 litf=3
+  runbyte=71
+  clean_n=255 oracle_n=33 runmax=40 omax=32

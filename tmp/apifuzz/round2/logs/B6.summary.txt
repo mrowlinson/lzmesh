@@ -1,0 +1,9 @@
+battery=B6 cases=82
+  DIVERGE ret port=0 apple=27                  3
+  DIVERGE ret port=0 apple=38                  4
+  DIVERGE ret port=0 apple=4102                4
+  DIVERGE ret port=0 apple=628                 1
+  DIVERGE ret port=0 apple=79                  1
+  DIVERGE ret port=0 apple=81                  3
+  MATCH                                        9
+  PORT-ONLY-OK                                 57

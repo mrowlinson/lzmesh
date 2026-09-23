@@ -1,0 +1,20 @@
+RC full len=132 inlen=1100
+RC cap1100: DEC enclen=132 cap=1100 ret=0 pok=1 mlen=100
+RC cap5000: DEC enclen=132 cap=5000 ret=0 pok=1 mlen=100
+RC cap100: DEC enclen=132 cap=100 ret=100 pok=1 mlen=100
+RC cap50: DEC enclen=132 cap=50 ret=50 pok=1 mlen=50
+CR full len=42 inlen=1010
+CR cap1010: DEC enclen=42 cap=1010 ret=1010 pok=1 mlen=1010
+CR cap5000: DEC enclen=42 cap=5000 ret=1010 pok=1 mlen=1010
+--- r1k dump ---
+b0 CMP pos=0 ds=1000 bo=16 fo=16 tot=26 bytereg=7 bitreg=0
+  footer flags=0x0009 modes L1T1L0D0 res=0 tok=1 len=5 lit=1 dis=0
+  lit mode=1 cnt=1 bytes=41 REPx1
+  tok mode=1 cnt=1 bytes=07 REPx1
+  len mode=0 cnt=5 bytes=ff de 03 00 00
+  dis mode=0 cnt=0 bytes=(huff)
+  bytecur=7/7 OK
+  tok0 07 lit=0 rep0 len=999 (mc=997)
+  lencur=5/5
+  bitstream EMPTY
+END pos=26 trail=0

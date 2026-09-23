@@ -1,0 +1,5 @@
+S-sk1b: n=1770 u=44 alg=0xe01 out=963 modes=10 m=2100 tc=14 lc=18 litc=1744 dc=0 bo=28 fo=952 ib=7 idx=7 laneB=924 rt=ok ident=True e16df848693b
+S-sk1c: n=1770 u=44 alg=0xe01 out=972 modes=530 m=2201 tc=19 lc=19 litc=1729 dc=1 bo=29 fo=961 ib=8 idx=8 laneB=932 rt=ok ident=True 418ba2ccb22e
+S-sk1d: n=2120 u=44 alg=0xe01 out=1124 modes=18 m=2200 tc=21 lc=24 litc=2069 dc=2 bo=35 fo=1113 ib=8 idx=8 laneB=1078 rt=ok ident=True 5188d488db65
+S-sk1e: n=2470 u=44 alg=0xe01 out=1275 modes=18 m=2200 tc=24 lc=32 litc=2411 dc=3 bo=44 fo=1264 ib=8 idx=8 laneB=1220 rt=ok ident=True 943bbc8c27ae
+LEG-s FILED res_q21_s.json

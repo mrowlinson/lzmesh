@@ -1,0 +1,17 @@
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per1_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per2_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per3_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per4_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per5_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per6_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per7_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per8_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per9_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per10_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per11_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per12_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per13_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per14_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per15_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per16_4096
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sweep/sw_per17_4096

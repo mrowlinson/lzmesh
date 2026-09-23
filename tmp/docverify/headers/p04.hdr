@@ -1,0 +1,12 @@
+HTTP/1.1 302 Redirect
+Date: Wed, 16 Sep 2026 16:51:49 GMT
+Connection: keep-alive
+Via: http/1.1 usnyc3-edge-fx-031.ts.apple.com (acdn/331.16659)
+Cache-Control: no-store
+Location: https://github.com/apple-oss-distributions/LibCompression/tags
+Content-Type: text/html
+Content-Language: en
+X-Cache: none
+CDNUUID: aaa93c6d-3b93-4789-aaed-4d609d1fe1c8-32656769996
+Content-Length: 257
+

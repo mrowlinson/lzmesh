@@ -1,0 +1,7 @@
+y4096 n=4096 u=44 tag=01 out=162 rt=True modes=0x0490 m=0222 tc=32 lc=57 litc=46 dc=31 bo=55 fo=151 body=141 blklen=161 multi=False sha=673f193f9767
+y4097 n=4097 u=44 tag=01 out=163 rt=True modes=0x0490 m=0222 tc=32 lc=58 litc=47 dc=31 bo=56 fo=152 body=142 blklen=162 multi=False sha=5b064f7c9398
+y5000 n=5000 u=44 tag=01 out=168 rt=True modes=0x0490 m=0222 tc=38 lc=71 litc=44 dc=38 bo=53 fo=157 body=147 blklen=167 multi=False sha=41e29f04117a
+y65000 n=65000 u=44 tag=01 out=787 rt=True modes=0x0490 m=0222 tc=510 lc=893 litc=44 dc=510 bo=53 fo=776 body=766 blklen=786 multi=False sha=4093160e18d0
+y65536 n=65536 u=44 tag=01 out=795 rt=True modes=0x0490 m=0222 tc=514 lc=900 litc=44 dc=514 bo=53 fo=784 body=774 blklen=794 multi=False sha=2a52aa4ab173
+wrote /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/queryprobe/q17/res_q17_y.json
+encodes this call: 10

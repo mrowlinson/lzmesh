@@ -1,0 +1,61 @@
+   25d2a2010 movk | movk x30,#0x97cb, LSL #48
+   25d2a2014 mov | mov x7,#0xb100
+   25d2a2018 movk | movk x7,#0x4c1d, LSL #16
+   25d2a201c movk | movk x7,#0x97cb, LSL #32
+   25d2a2020 movk | movk x7,#0x995d, LSL #48
+   25d2a2024 mov | mov x6,x28
+   25d2a2028 ldp | ldp x4,x5,[sp, #0x18]
+   25d2a202c ldr | ldr x2,[sp, #0x10]
+   25d2a2030 ldr | ldr x3,[sp, #0x30]
+   25d2a2034 b | b 0x25d2a18fc
+   25d2a2038 b | b 0x25d2a1da4
+   25d2a203c b | b 0x25d2a1ce4
+   25d2a2040 mov | mov x26,x19
+   25d2a2044 b | b 0x25d2a2c7c
+   25d2a2048 sub | sub w10,w3,w27
+   25d2a204c add | add w11,w28,#0x5
+   25d2a2050 sub | sub w12,w11,w12
+   25d2a2054 mov | mov w21,#0x3
+   25d2a2058 add | add w14,w21,#0x8
+   25d2a205c cmp | cmp w14,w10
+   25d2a2060 b.hi | b.hi 0x25d2a229c
+   25d2a2064 add | add x16,x20,w21, UXTW 
+   25d2a2068 ldr | ldr x15,[x16, w27, UXTW #0x0]
+   25d2a206c ldr | ldr x16,[x16, w13, UXTW #0x0]
+   25d2a2070 add | add w12,w12,#0x8
+   25d2a2074 add | add w11,w11,#0x8
+   25d2a2078 mov | mov x21,x14
+   25d2a207c cmp | cmp x15,x16
+   25d2a2080 b.eq | b.eq 0x25d2a2058
+   25d2a2084 eor | eor x10,x16,x15
+=> 25d2a2088 rbit | rbit x10,x10
+   25d2a208c clz | clz x10,x10
+   25d2a2090 add | add w10,w14,w10, LSR #0x3
+   25d2a2094 sub | sub w21,w10,#0x8
+   25d2a2098 cbz | cbz w21,0x25d2a2c44
+   25d2a209c sub | sub w10,w8,w21
+   25d2a20a0 lsl | lsl w10,w10,#0x2
+   25d2a20a4 add | add w10,w10,#0x8
+   25d2a20a8 cmp | cmp w10,w9
+   25d2a20ac b.ge | b.ge 0x25d2a2c44
+   25d2a20b0 mov | mov w19,#0x0
+   25d2a20b4 b | b 0x25d2a24b8
+   25d2a20b8 cmp | cmp w21,w10
+   25d2a20bc b.cs | b.cs 0x25d2a2128
+   25d2a20c0 mov | mov w21,w21
+   25d2a20c4 add | add w11,w9,w21
+   25d2a20c8 ldrb | ldrb w11,[x20, w11, UXTW ]
+   25d2a20cc add | add w12,w8,w21
+   25d2a20d0 ldrb | ldrb w12,[x20, w12, UXTW ]
+   25d2a20d4 cmp | cmp w11,w12
+   25d2a20d8 b.ne | b.ne 0x25d2a2128
+   25d2a20dc add | add x21,x21,#0x1
+   25d2a20e0 cmp | cmp x10,x21
+   25d2a20e4 b.ne | b.ne 0x25d2a20c4
+   25d2a20e8 mov | mov w19,#0x0
+   25d2a20ec b | b 0x25d2a219c
+   25d2a20f0 cmp | cmp w21,w10
+   25d2a20f4 b.cs | b.cs 0x25d2a2408
+   25d2a20f8 mov | mov w21,w21
+   25d2a20fc add | add w11,w9,w21
+   25d2a2100 ldrb | ldrb w11,[x20, w11, UXTW ]

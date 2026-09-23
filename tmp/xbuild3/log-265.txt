@@ -1,0 +1,15 @@
+RESULT a_text100_E00 algo=0xE00 in=100 n=106 sha=e9bb578dbc8b6f4a det-ok rt-ok head=[00 64 00 00 00 50 61 63 6b 20 6d 79 20 62 6f 78]
+RESULT a_zeros64k_E00 algo=0xE00 in=65536 n=79 sha=8a649a08b4fa1ed2 det-ok rt-ok head=[01 01 40 00 00 10 00 10 00 00 c0 ff fd 3f 00 00]
+RESULT a_rand4k_E00 algo=0xE00 in=4096 n=4102 sha=5f7e117f4bafe865 det-ok rt-ok head=[00 00 10 00 00 b9 7f 69 f7 5e df 35 c7 1f da d3]
+RESULT b_tie_E01 algo=0xE01 in=5120 n=78 sha=ccbf3d70517d2559 det-ok rt-ok head=[01 00 14 00 00 22 00 43 00 30 31 32 33 34 35 36]
+RESULT b_tie_E05 algo=0xE05 in=5120 n=77 sha=c10c4c636623d4a0 det-ok rt-ok head=[01 00 14 00 00 21 00 42 00 30 31 32 33 34 35 36]
+RESULT c_L3d4095_E09_WITH algo=0xE09 in=4098 n=4104 sha=c137a5c6fc87ce1a det-ok rt-ok head=[00 02 10 00 00 2f c7 46 72 9a a1 71 2e 5d 21 60]
+RESULT c_L3d4095_E09_WITHOUT algo=0xE09 in=4098 n=4104 sha=08531079dae7ef7c det-ok rt-ok head=[00 02 10 00 00 2f c7 46 72 9a a1 71 2e 5d 21 60]
+RESULT c_L3d4095_E00_WITH algo=0xE00 in=4098 n=4104 sha=c137a5c6fc87ce1a det-ok rt-ok head=[00 02 10 00 00 2f c7 46 72 9a a1 71 2e 5d 21 60]
+RESULT c_L3d4096_E09_WITH algo=0xE09 in=4099 n=4105 sha=03243f52d22cb08e det-ok rt-ok head=[00 03 10 00 00 30 22 90 aa e0 e6 2f 14 9f 31 fd]
+RESULT c_L3d4096_E09_WITHOUT algo=0xE09 in=4099 n=4105 sha=b8ae1570b14ce20f det-ok rt-ok head=[00 03 10 00 00 30 22 90 aa e0 e6 2f 14 9f 31 fd]
+RESULT c_L3d4096_E00_WITH algo=0xE00 in=4099 n=4105 sha=03243f52d22cb08e det-ok rt-ok head=[00 03 10 00 00 30 22 90 aa e0 e6 2f 14 9f 31 fd]
+RESULT c_L3d4095_verdict SKIP(E09==E00) E09W=4104 E00W=4104 E09WO=4104 raw=True
+RESULT c_L3d4096_verdict SKIP(E09==E00) E09W=4105 E00W=4105 E09WO=4105 raw=True
+RESULT scratch_0xE00 dec=65536 enc=323468
+RESULT scratch_0xE09 dec=65536 enc=8728460

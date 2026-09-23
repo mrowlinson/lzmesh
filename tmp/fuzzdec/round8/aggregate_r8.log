@@ -1,0 +1,30 @@
+R7 findings: 425 R8 findings: 423
+--- R8 classes (bucket, check) ---
+   415 ('DEC_ZERO_ASYM', 'DEC_MUT')
+     8 ('REVERSE_ASYM', 'DEC_MUT')
+R8 valid rows with findings: 0 Counter()
+--- DEC_ZERO_ASYM: R7=417 R8=415 added=0 removed=2
+  REMOVED ('03', 's06-n64-alphabet', '0xe09', 2) DEC_MUT bit3 
+  REMOVED ('05', 's10-n63-sparse', '0xe01', 37) DEC_MUT bit1 
+--- DEC_DIFF: R7=0 R8=0 added=0 removed=0
+--- REVERSE_ASYM: R7=8 R8=8 added=0 removed=0
+--- CRASH: R7=0 R8=0 added=0 removed=0
+--- NONDET: R7=0 R8=0 added=0 removed=0
+carried mut rows: stable=423 moved=0
+--- ZA remainder by check --- Counter({'DEC_MUT': 415})
+--- ZA valid by selector --- Counter()
+--- ZA mut by op --- [('byte1', 108), ('bit3', 96), ('bit1', 87), ('byte4', 83), ('swap2', 41)]
+--- ZA mut by selector --- Counter({'0xe00': 288, '0xe01': 49, '0xe05': 44, '0xe09': 34})
+--- DEC_DIFF rows (any) ---
+--- REVERSE_ASYM rows ---
+  00 s01-n100-sparse 0xe00 DEC_MUT swap2 m=13 raw=100 stream=51 mutlen=51
+  01 s02-n65-sparse 0xe00 DEC_MUT swap2 m=31 raw=65 stream=51 mutlen=51
+  02 s04-n63-sparse 0xe00 DEC_MUT swap2 m=31 raw=63 stream=51 mutlen=51
+  03 s07-n100-sparse 0xe00 DEC_MUT byte1 m=39 raw=100 stream=51 mutlen=51
+  03 s07-n128-period 0xe00 DEC_MUT swap2 m=13 raw=128 stream=59 mutlen=59
+  04 s09-n64-sparse 0xe00 DEC_MUT swap2 m=31 raw=64 stream=51 mutlen=51
+  05 s11-n256-alphabet 0xe00 DEC_MUT bit3 m=38 raw=256 stream=75 mutlen=75
+  07 s15-n64-sparse 0xe00 DEC_MUT bit3 m=38 raw=64 stream=51 mutlen=51
+--- smallest per class ---
+  ('DEC_ZERO_ASYM', 'DEC_MUT') (23, '03', 's06-n33-run', '0xe00', 39, 'byte1')
+  ('REVERSE_ASYM', 'DEC_MUT') (51, '00', 's01-n100-sparse', '0xe00', 13, 'swap2')

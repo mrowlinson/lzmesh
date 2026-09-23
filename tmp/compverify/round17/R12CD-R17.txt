@@ -1,0 +1,65 @@
+PIN A1-e01 n=33 pre=COMP/27 post=COMP/27 ora=COMP/27 flip=False pin=27 pinok=True frameok=True modes=8 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN A1-e05 n=33 pre=COMP/27 post=COMP/27 ora=COMP/27 flip=False pin=27 pinok=True frameok=True modes=8 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN A1-e09 n=33 pre=COMP/27 post=COMP/27 ora=COMP/27 flip=False pin=27 pinok=True frameok=True modes=8 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN B-e01 n=35 pre=COMP/30 post=COMP/30 ora=COMP/30 flip=False pin=30 pinok=True frameok=True modes=0 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN B-e05 n=35 pre=COMP/30 post=COMP/30 ora=COMP/30 flip=False pin=30 pinok=True frameok=True modes=0 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN B-e09 n=35 pre=COMP/30 post=COMP/30 ora=COMP/30 flip=False pin=30 pinok=True frameok=True modes=0 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN C-e01 n=36 pre=COMP/31 post=COMP/31 ora=COMP/31 flip=False pin=31 pinok=True frameok=True modes=0 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN C-e05 n=36 pre=COMP/31 post=COMP/31 ora=COMP/31 flip=False pin=31 pinok=True frameok=True modes=0 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN C-e09 n=36 pre=COMP/31 post=COMP/31 ora=COMP/31 flip=False pin=31 pinok=True frameok=True modes=0 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN LR-e01 n=33 pre=COMP/30 post=COMP/30 ora=COMP/30 flip=False pin=30 pinok=True frameok=True modes=64 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN LR-e05 n=33 pre=COMP/30 post=COMP/30 ora=COMP/30 flip=False pin=30 pinok=True frameok=True modes=64 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN LR-e09 n=33 pre=COMP/30 post=COMP/30 ora=COMP/30 flip=False pin=30 pinok=True frameok=True modes=64 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN E-e01 n=315 pre=COMP/34 post=COMP/34 ora=COMP/34 flip=False pin=34 pinok=True frameok=True modes=0 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN E-e05 n=315 pre=COMP/34 post=COMP/34 ora=COMP/34 flip=False pin=34 pinok=True frameok=True modes=0 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PIN E-e09 n=315 pre=COMP/34 post=COMP/34 ora=COMP/34 flip=False pin=34 pinok=True frameok=True modes=0 self=PASS o_dec_p=PASS p_dec_o=PASS o_self=PASS ident=True nondet=False
+PINSEL A1 phex_ident_across_sels=True
+PINSEL B phex_ident_across_sels=True
+PINSEL C phex_ident_across_sels=True
+PINSEL LR phex_ident_across_sels=True
+PINSEL E phex_ident_across_sels=True
+PHEX A1-e05 p=01210000001000100058595a41c7001408000100020004000000ff o=01210000001000100058595a41c7001408000100020004000000ff
+PHEX B-e05 p=0123000000130013004158595a4207c70a010200000200030005000000ff o=0123000000130013004158595a4207c70a010200000200030005000000ff
+PHEX C-e05 p=0124000000140014005841595a574247c70a010200000200030006000000ff o=0124000000140014005841595a574247c70a010200000200030006000000ff
+PHEX LR-e05 p=01210000001300130058595a414243c747470040000300040006000000ff o=01210000001300130058595a414243c747470040000300040006000000ff
+PHEX E-e05 p=013b010000170017004158595a4207c7ff22010000010200000200070005000000ff o=013b010000170017004158595a4207c7ff22010000010200000200070005000000ff
+PINS cells=15 flips=0 pinok=15/15 frameok=15/15 self=15/15 o_dec_p=15/15 p_dec_o=15/15 ident=15 nondet=0
+VETO TIER-e01 n=15 pre=RAW/21 post=RAW/21 ora=RAW/21 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO TIER-e05 n=15 pre=RAW/21 post=RAW/21 ora=RAW/21 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO TIER-e09 n=15 pre=RAW/21 post=RAW/21 ora=RAW/21 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO LITHUF-e01 n=42 pre=RAW/48 post=RAW/48 ora=COMP/27 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=False
+VETO LITHUF-e05 n=42 pre=RAW/48 post=RAW/48 ora=COMP/27 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=False
+VETO LITHUF-e09 n=42 pre=RAW/48 post=RAW/48 ora=COMP/27 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=False
+VETO REM9a-e01 n=31 pre=RAW/37 post=RAW/37 ora=RAW/37 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO REM9a-e05 n=31 pre=RAW/37 post=RAW/37 ora=RAW/37 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO REM9a-e09 n=31 pre=RAW/37 post=RAW/37 ora=RAW/37 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO REM9b-e01 n=32 pre=RAW/38 post=RAW/38 ora=RAW/38 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO REM9b-e05 n=32 pre=RAW/38 post=RAW/38 ora=RAW/38 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO REM9b-e09 n=32 pre=RAW/38 post=RAW/38 ora=RAW/38 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO TRAIL1-e01 n=15 pre=RAW/21 post=RAW/21 ora=RAW/21 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO TRAIL1-e05 n=15 pre=RAW/21 post=RAW/21 ora=RAW/21 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO TRAIL1-e09 n=15 pre=RAW/21 post=RAW/21 ora=RAW/21 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+VETO TRAIL2-e01 n=55 pre=RAW/61 post=RAW/61 ora=COMP/39 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=False
+VETO TRAIL2-e05 n=55 pre=RAW/61 post=RAW/61 ora=COMP/33 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=False
+VETO TRAIL2-e09 n=55 pre=RAW/61 post=RAW/61 ora=COMP/33 flip=False rawok=True prebytes=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=False
+VETOES cells=18 flips=0 rawok=18/18 legs=18/18
+E00 A1-e00 n=33 post=RAW/39 ora=RAW/39 rawok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+E00 B-e00 n=35 post=RAW/41 ora=RAW/41 rawok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+E00 C-e00 n=36 post=RAW/42 ora=RAW/42 rawok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+E00 LR-e00 n=33 post=RAW/39 ora=RAW/39 rawok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=True
+E00 E-e00 n=315 post=RAW/321 ora=COMP/87 rawok=True self=PASS o_dec_p=PASS p_dec_o=PASS ident=False
+SWEEP cells=1172 flips=0 wide_and_r10=0 BADFLIP=0 flip_ident=0/0 flip_self=0/0 flip_o_dec_p=0/0 flip_p_dec_o=0/0 all_self=1172/1172 all_o_dec_p=1172/1172 all_p_dec_o=1172/1172 all_o_self=1172/1172 ident=995/1172 nondet=0 crash=0
+FLIPDIR Counter()
+FLIPNONIDENT 0 otags=Counter() ole_gt_ple=0 ole_eq=0 ole_lt=0
+NONFLIP cells=1172 nonident=177 pretaglen_eq_on_nonident=177 tags=Counter({('COMP', 'RAW'): 87, ('RAW', 'COMP'): 48, ('COMP', 'COMP'): 42})
+FAILSAFE postRAW_oraCOMP=48/1172 legs=48
+FAILSAFE-EX 2L-L0-G5-r12-l12 n=29 wide=True rlast=12 post=RAW/35 ora=COMP/29
+FAILSAFE-EX 2L-L1-G5-r12-l12 n=30 wide=True rlast=12 post=RAW/36 ora=COMP/30
+FAILSAFE-EX 2L-L2-G5-r12-l12 n=31 wide=True rlast=12 post=RAW/37 ora=COMP/31
+FAILSAFE-EX 2L-L4-G5-r20-l10 n=39 wide=True rlast=10 post=RAW/45 ora=COMP/39
+FAILSAFE-EX 2L-L4-G5-r20-l12 n=41 wide=True rlast=12 post=RAW/47 ora=COMP/39
+FAILSAFE-EX 2L-L5-G4-r20-l10 n=39 wide=True rlast=10 post=RAW/45 ora=COMP/38
+FAILSAFE-EX 2L-L5-G4-r20-l12 n=41 wide=True rlast=12 post=RAW/47 ora=COMP/38
+FAILSAFE-EX 2L-L5-G5-r20-l10 n=40 wide=True rlast=10 post=RAW/46 ora=COMP/37
+FAILSAFE-EX 2L-L5-G5-r20-l12 n=42 wide=True rlast=12 post=RAW/48 ora=COMP/37
+FAILSAFE-EX 2L-L6-G0-r12-l12 n=30 wide=True rlast=12 post=RAW/36 ora=COMP/29

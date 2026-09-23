@@ -1,0 +1,31 @@
+=== R6C7 sel=e05 inlen=1048576 full=0 scr=0 ===
+--- encode L0 ---
+enc in=1048576 sel=0xe05 scratch=null ret=1048582
+--- encode L1 ---
+STATUS: enc in=1048576 sel=0xe05 scratch=null ret=1048582
+--- encode L2 ---
+STATUS: enc in=1048576 sel=0xe05 scratch=null ret=1048582
+--- sha ---
+056bcf7eb63926e9d2d3796d688beda9334e4b2a3373fd778741b1d87e09bdae  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R6C7/L0.enc
+056bcf7eb63926e9d2d3796d688beda9334e4b2a3373fd778741b1d87e09bdae  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R6C7/L1.enc
+056bcf7eb63926e9d2d3796d688beda9334e4b2a3373fd778741b1d87e09bdae  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R6C7/L2.enc
+SAME_L0_L1=SAME SAME_L0_L2=SAME
+--- walk ---
+walk blocks=2 total=1048576 orig=1048576 sumok=True fffinal=True trailing=0 ok=True 
+  ('raw', 0, 1048576)
+  ('END', 1048581)
+walkL0=0
+walkL1=0
+walkL2=0
+--- foot L0 ---
+b0 raw @0 ds=1048576
+END @1048581
+--- MOK ---
+MOK E0D0 dec enclen=1048582 cap=1048576 scratch=null ret=1048576
+MOK E0D1 STATUS: dec enclen=1048582 cap=1048576 scratch=null ret=1048576
+MOK E0D2 STATUS: dec enclen=1048582 cap=1048576 scratch=null ret=1048576
+MOK E1D0 dec enclen=1048582 cap=1048576 scratch=null ret=1048576
+MOK E1D1 STATUS: dec enclen=1048582 cap=1048576 scratch=null ret=1048576
+MOK E2D0 dec enclen=1048582 cap=1048576 scratch=null ret=1048576
+MOK E2D2 STATUS: dec enclen=1048582 cap=1048576 scratch=null ret=1048576
+MOK_FAIL=0 SAME01=SAME SAME02=SAME

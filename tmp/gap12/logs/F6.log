@@ -1,0 +1,9 @@
+F6 BISECT S=57344 enclen=7281 nb=1 sum=57344 ds0=57344 w=0 tag0=01
+F6 BISECT S=57856 enclen=7434 nb=1 sum=57856 ds0=57856 w=0 tag0=01
+F6 BISECT S=58368 enclen=7574 nb=2 sum=58368 ds0=57860 w=0 tag0=01
+F6 BISECT S=58880 enclen=7722 nb=2 sum=58880 ds0=57891 w=0 tag0=01
+F6 BISECT S=59392 enclen=7413 nb=1 sum=59392 ds0=59392 w=0 tag0=01
+F6 BISECT S=59904 enclen=7365 nb=1 sum=59904 ds0=59904 w=0 tag0=01
+F6 BISECT S=60416 enclen=7442 nb=1 sum=60416 ds0=60416 w=0 tag0=01
+F6 BISECT S=60928 enclen=7670 nb=2 sum=60928 ds0=60169 w=0 tag0=01
+F6 BISECT S=61440 enclen=8031 nb=2 sum=61440 ds0=57946 w=0 tag0=01

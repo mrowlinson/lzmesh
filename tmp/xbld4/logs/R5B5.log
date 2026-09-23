@@ -1,0 +1,35 @@
+=== R5B5 sel=e05 inlen=50700 full=0 scr=0 ===
+--- encode L0 ---
+enc in=50700 sel=0xe05 scratch=null ret=50339
+--- encode L1 ---
+STATUS: enc in=50700 sel=0xe05 scratch=null ret=50339
+--- encode L2 ---
+STATUS: enc in=50700 sel=0xe05 scratch=null ret=50339
+--- sha ---
+1f832d5b39e029b014e38d0f977bc2a2459f4575cf75fefe8609a6fb6ce0d9a2  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5B5/L0.enc
+1f832d5b39e029b014e38d0f977bc2a2459f4575cf75fefe8609a6fb6ce0d9a2  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5B5/L1.enc
+1f832d5b39e029b014e38d0f977bc2a2459f4575cf75fefe8609a6fb6ce0d9a2  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5B5/L2.enc
+SAME_L0_L1=SAME SAME_L0_L2=SAME
+--- walk ---
+walk blocks=4 total=50700 orig=50700 sumok=True fffinal=True trailing=0 ok=True 
+  ('raw', 0, 16385)
+  ('raw', 16390, 32768)
+  ('comp', 49163, 1547, 1160, 1165)
+  ('END', 50338)
+walkL0=0
+walkL1=0
+walkL2=0
+--- foot L0 ---
+b0 raw @0 ds=16385
+b1 raw @16390 ds=32768
+b2 comp @49163 ds=1547 bo=1160 fo=1165 flags=0x0208 modes=['RAW', 'REPEAT', 'RAW', 'REPEAT'] tok=1 len=10 lit=1139 dist=1 rsv=0x0
+END @50338
+--- MOK ---
+MOK E0D0 dec enclen=50339 cap=50700 scratch=null ret=50700
+MOK E0D1 STATUS: dec enclen=50339 cap=50700 scratch=null ret=50700
+MOK E0D2 STATUS: dec enclen=50339 cap=50700 scratch=null ret=50700
+MOK E1D0 dec enclen=50339 cap=50700 scratch=null ret=50700
+MOK E1D1 STATUS: dec enclen=50339 cap=50700 scratch=null ret=50700
+MOK E2D0 dec enclen=50339 cap=50700 scratch=null ret=50700
+MOK E2D2 STATUS: dec enclen=50339 cap=50700 scratch=null ret=50700
+MOK_FAIL=0 SAME01=SAME SAME02=SAME

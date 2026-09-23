@@ -1,0 +1,260 @@
+e00 blen=188 ds=1000
+e00 full-flip divs=0
+e01 blen=2122 b16orig=0x6f
+v ti0run ti5(litused,run,take,wblk) o f
+0x00 t0r=771 lu=1462 r=2512 t=2512 w=1473 o=refused f=refused
+0x01 t0r=772 lu=1463 r=2512 t=2512 w=1474 o=refused f=refused
+0x02 t0r=773 lu=1464 r=2512 t=2512 w=1475 o=refused f=refused
+0x03 t0r=774 lu=1465 r=2512 t=2512 w=1476 o=refused f=refused
+0x04 t0r=775 lu=1466 r=2512 t=2512 w=1477 o=refused f=refused
+0x05 t0r=776 lu=1467 r=2512 t=2512 w=1478 o=refused f=refused
+0x06 t0r=777 lu=1468 r=2512 t=2512 w=1479 o=refused f=refused
+0x07 t0r=778 lu=1469 r=2512 t=2512 w=1480 o=refused f=refused
+0x08 t0r=779 lu=1470 r=2512 t=2512 w=1481 o=refused f=refused
+0x09 t0r=780 lu=1471 r=2512 t=2512 w=1482 o=refused f=refused
+0x0a t0r=781 lu=1472 r=2512 t=2512 w=1483 o=refused f=refused
+0x0b t0r=782 lu=1473 r=2512 t=2512 w=1484 o=refused f=refused
+0x0c t0r=783 lu=1474 r=2512 t=2512 w=1485 o=refused f=refused
+0x0d t0r=784 lu=1475 r=2512 t=2512 w=1486 o=refused f=refused
+0x0e t0r=785 lu=1476 r=2512 t=2512 w=1487 o=refused f=refused
+0x0f t0r=786 lu=1477 r=2512 t=2512 w=1488 o=refused f=refused
+0x10 t0r=787 lu=1478 r=2512 t=2512 w=1489 o=refused f=refused
+0x11 t0r=788 lu=1479 r=2512 t=2512 w=1490 o=refused f=refused
+0x12 t0r=789 lu=1480 r=2512 t=2512 w=1491 o=refused f=refused
+0x13 t0r=790 lu=1481 r=2512 t=2512 w=1492 o=refused f=refused
+0x14 t0r=791 lu=1482 r=2512 t=2512 w=1493 o=refused f=refused
+0x15 t0r=792 lu=1483 r=2512 t=2512 w=1494 o=refused f=refused
+0x16 t0r=793 lu=1484 r=2512 t=2512 w=1495 o=refused f=refused
+0x17 t0r=794 lu=1485 r=2512 t=2512 w=1496 o=refused f=refused
+0x18 t0r=795 lu=1486 r=2512 t=2512 w=1497 o=refused f=refused
+0x19 t0r=796 lu=1487 r=2512 t=2512 w=1498 o=refused f=refused
+0x1a t0r=797 lu=1488 r=2512 t=2512 w=1499 o=refused f=refused
+0x1b t0r=798 lu=1489 r=2512 t=2512 w=1500 o=refused f=refused
+0x1c t0r=799 lu=1490 r=2512 t=2512 w=1501 o=refused f=refused
+0x1d t0r=800 lu=1491 r=2512 t=2512 w=1502 o=refused f=refused
+0x1e t0r=801 lu=1492 r=2512 t=2512 w=1503 o=refused f=refused
+0x1f t0r=802 lu=1493 r=2512 t=2512 w=1504 o=refused f=refused
+0x20 t0r=803 lu=1494 r=2512 t=2512 w=1505 o=refused f=refused
+0x21 t0r=804 lu=1495 r=2512 t=2512 w=1506 o=refused f=refused
+0x22 t0r=805 lu=1496 r=2512 t=2512 w=1507 o=refused f=refused
+0x23 t0r=806 lu=1497 r=2512 t=2512 w=1508 o=refused f=refused
+0x24 t0r=807 lu=1498 r=2512 t=2512 w=1509 o=refused f=refused
+0x25 t0r=808 lu=1499 r=2512 t=2512 w=1510 o=refused f=refused
+0x26 t0r=809 lu=1500 r=2512 t=2512 w=1511 o=refused f=refused
+0x27 t0r=810 lu=1501 r=2512 t=2512 w=1512 o=refused f=refused
+0x28 t0r=811 lu=1502 r=2512 t=2512 w=1513 o=refused f=refused
+0x29 t0r=812 lu=1503 r=2512 t=2512 w=1514 o=refused f=refused
+0x2a t0r=813 lu=1504 r=2512 t=2512 w=1515 o=refused f=refused
+0x2b t0r=814 lu=1505 r=2512 t=2512 w=1516 o=refused f=refused
+0x2c t0r=815 lu=1506 r=2512 t=2512 w=1517 o=refused f=refused
+0x2d t0r=816 lu=1507 r=2512 t=2512 w=1518 o=refused f=refused
+0x2e t0r=817 lu=1508 r=2512 t=2512 w=1519 o=refused f=refused
+0x2f t0r=818 lu=1509 r=2512 t=2512 w=1520 o=refused f=refused
+0x30 t0r=819 lu=1510 r=2512 t=2512 w=1521 o=refused f=refused
+0x31 t0r=820 lu=1511 r=2512 t=2512 w=1522 o=refused f=refused
+0x32 t0r=821 lu=1512 r=2512 t=2512 w=1523 o=refused f=refused
+0x33 t0r=822 lu=1513 r=2512 t=2512 w=1524 o=refused f=refused
+0x34 t0r=823 lu=1514 r=2512 t=2512 w=1525 o=refused f=refused
+0x35 t0r=824 lu=1515 r=2512 t=2512 w=1526 o=refused f=refused
+0x36 t0r=825 lu=1516 r=2512 t=2512 w=1527 o=refused f=refused
+0x37 t0r=826 lu=1517 r=2512 t=2512 w=1528 o=refused f=refused
+0x38 t0r=827 lu=1518 r=2512 t=2512 w=1529 o=refused f=refused
+0x39 t0r=828 lu=1519 r=2512 t=2512 w=1530 o=refused f=refused
+0x3a t0r=829 lu=1520 r=2512 t=2512 w=1531 o=refused f=refused
+0x3b t0r=830 lu=1521 r=2512 t=2512 w=1532 o=refused f=refused
+0x3c t0r=831 lu=1522 r=2512 t=2512 w=1533 o=refused f=refused
+0x3d t0r=832 lu=1523 r=2512 t=2512 w=1534 o=refused f=refused
+0x3e t0r=833 lu=1524 r=2512 t=2512 w=1535 o=refused f=refused
+0x3f t0r=834 lu=1525 r=2512 t=2512 w=1536 o=refused f=refused
+0x40 t0r=835 lu=1526 r=2512 t=2512 w=1537 o=refused f=refused
+0x41 t0r=836 lu=1527 r=2512 t=2512 w=1538 o=refused f=refused
+0x42 t0r=837 lu=1528 r=2512 t=2512 w=1539 o=refused f=refused
+0x43 t0r=838 lu=1529 r=2512 t=2512 w=1540 o=refused f=refused
+0x44 t0r=839 lu=1530 r=2512 t=2512 w=1541 o=refused f=refused
+0x45 t0r=840 lu=1531 r=2512 t=2512 w=1542 o=refused f=refused
+0x46 t0r=841 lu=1532 r=2512 t=2512 w=1543 o=refused f=refused
+0x47 t0r=842 lu=1533 r=2512 t=2512 w=1544 o=refused f=refused
+0x48 t0r=843 lu=1534 r=2512 t=2512 w=1545 o=refused f=refused
+0x49 t0r=844 lu=1535 r=2512 t=2512 w=1546 o=refused f=refused
+0x4a t0r=845 lu=1536 r=2512 t=2512 w=1547 o=refused f=refused
+0x4b t0r=846 lu=1537 r=2512 t=2512 w=1548 o=refused f=refused
+0x4c t0r=847 lu=1538 r=2512 t=2512 w=1549 o=refused f=refused
+0x4d t0r=848 lu=1539 r=2512 t=2512 w=1550 o=refused f=refused
+0x4e t0r=849 lu=1540 r=2512 t=2512 w=1551 o=refused f=refused
+0x4f t0r=850 lu=1541 r=2512 t=2512 w=1552 o=refused f=refused
+0x50 t0r=851 lu=1542 r=2512 t=2512 w=1553 o=refused f=refused
+0x51 t0r=852 lu=1543 r=2512 t=2512 w=1554 o=refused f=refused
+0x52 t0r=853 lu=1544 r=2512 t=2512 w=1555 o=refused f=refused
+0x53 t0r=854 lu=1545 r=2512 t=2512 w=1556 o=refused f=refused
+0x54 t0r=855 lu=1546 r=2512 t=2512 w=1557 o=refused f=refused
+0x55 t0r=856 lu=1547 r=2512 t=2512 w=1558 o=refused f=refused
+0x56 t0r=857 lu=1548 r=2512 t=2512 w=1559 o=refused f=refused
+0x57 t0r=858 lu=1549 r=2512 t=2512 w=1560 o=refused f=refused
+0x58 t0r=859 lu=1550 r=2512 t=2512 w=1561 o=refused f=refused
+0x59 t0r=860 lu=1551 r=2512 t=2512 w=1562 o=refused f=refused
+0x5a t0r=861 lu=1552 r=2512 t=2512 w=1563 o=refused f=refused
+0x5b t0r=862 lu=1553 r=2512 t=2512 w=1564 o=refused f=refused
+0x5c t0r=863 lu=1554 r=2512 t=2512 w=1565 o=refused f=refused
+0x5d t0r=864 lu=1555 r=2512 t=2512 w=1566 o=refused f=refused
+0x5e t0r=865 lu=1556 r=2512 t=2512 w=1567 o=refused f=refused
+0x5f t0r=866 lu=1557 r=2512 t=2512 w=1568 o=refused f=refused
+0x60 t0r=867 lu=1558 r=2512 t=2512 w=1569 o=refused f=refused
+0x61 t0r=868 lu=1559 r=2512 t=2512 w=1570 o=refused f=refused
+0x62 t0r=869 lu=1560 r=2512 t=2512 w=1571 o=refused f=refused
+0x63 t0r=870 lu=1561 r=2512 t=2512 w=1572 o=refused f=refused
+0x64 t0r=871 lu=1562 r=2512 t=2512 w=1573 o=refused f=refused
+0x65 t0r=872 lu=1563 r=2512 t=2512 w=1574 o=refused f=refused
+0x66 t0r=873 lu=1564 r=2512 t=2512 w=1575 o=refused f=refused
+0x67 t0r=874 lu=1565 r=2512 t=2512 w=1576 o=refused f=refused
+0x68 t0r=875 lu=1566 r=2512 t=2512 w=1577 o=refused f=refused
+0x69 t0r=876 lu=1567 r=2512 t=2512 w=1578 o=refused f=refused
+0x6a t0r=877 lu=1568 r=2512 t=2512 w=1579 o=refused f=refused
+0x6b t0r=878 lu=1569 r=2512 t=2512 w=1580 o=refused f=refused
+0x6c t0r=879 lu=1570 r=2512 t=2512 w=1581 o=refused f=refused
+0x6d t0r=880 lu=1571 r=2512 t=2512 w=1582 o=refused f=refused
+0x6e t0r=881 lu=1572 r=2512 t=2512 w=1583 o=refused f=refused
+0x6f t0r=882 lu=1573 r=2512 t=2512 w=1584 o=ok f=ok
+0x70 t0r=883 lu=1574 r=2512 t=2511 w=1585 o=ok f=ok
+0x71 t0r=884 lu=1575 r=2512 t=2510 w=1586 o=ok f=ok
+0x72 t0r=885 lu=1576 r=2512 t=2509 w=1587 o=ok f=ok
+0x73 t0r=886 lu=1577 r=2512 t=2508 w=1588 o=ok f=ok
+0x74 t0r=887 lu=1578 r=2512 t=2507 w=1589 o=ok f=ok
+0x75 t0r=888 lu=1579 r=2512 t=2506 w=1590 o=ok f=ok
+0x76 t0r=889 lu=1580 r=2512 t=2505 w=1591 o=ok f=ok
+0x77 t0r=890 lu=1581 r=2512 t=2504 w=1592 o=ok f=ok
+0x78 t0r=891 lu=1582 r=2512 t=2503 w=1593 o=ok f=ok
+0x79 t0r=892 lu=1583 r=2512 t=2502 w=1594 o=ok f=ok
+0x7a t0r=893 lu=1584 r=2512 t=2501 w=1595 o=ok f=ok
+0x7b t0r=894 DIED-EARLY o=ok f=refused  <-- DIV
+0x7c t0r=895 DIED-EARLY o=ok f=refused  <-- DIV
+0x7d t0r=896 DIED-EARLY o=ok f=refused  <-- DIV
+0x7e t0r=897 DIED-EARLY o=ok f=refused  <-- DIV
+0x7f t0r=898 DIED-EARLY o=ok f=refused  <-- DIV
+0x80 t0r=899 DIED-EARLY o=refused f=refused
+0x81 t0r=900 DIED-EARLY o=refused f=refused
+0x82 t0r=901 DIED-EARLY o=refused f=refused
+0x83 t0r=902 DIED-EARLY o=refused f=refused
+0x84 t0r=903 DIED-EARLY o=refused f=refused
+0x85 t0r=904 DIED-EARLY o=refused f=refused
+0x86 t0r=905 DIED-EARLY o=refused f=refused
+0x87 t0r=906 DIED-EARLY o=refused f=refused
+0x88 t0r=907 DIED-EARLY o=refused f=refused
+0x89 t0r=908 DIED-EARLY o=refused f=refused
+0x8a t0r=909 DIED-EARLY o=refused f=refused
+0x8b t0r=910 DIED-EARLY o=refused f=refused
+0x8c t0r=911 DIED-EARLY o=refused f=refused
+0x8d t0r=912 DIED-EARLY o=refused f=refused
+0x8e t0r=913 DIED-EARLY o=refused f=refused
+0x8f t0r=914 DIED-EARLY o=refused f=refused
+0x90 t0r=915 DIED-EARLY o=refused f=refused
+0x91 t0r=916 DIED-EARLY o=refused f=refused
+0x92 t0r=917 DIED-EARLY o=refused f=refused
+0x93 t0r=918 DIED-EARLY o=refused f=refused
+0x94 t0r=919 DIED-EARLY o=refused f=refused
+0x95 t0r=920 DIED-EARLY o=refused f=refused
+0x96 t0r=921 DIED-EARLY o=refused f=refused
+0x97 t0r=922 DIED-EARLY o=refused f=refused
+0x98 t0r=923 DIED-EARLY o=refused f=refused
+0x99 t0r=924 DIED-EARLY o=refused f=refused
+0x9a t0r=925 DIED-EARLY o=refused f=refused
+0x9b t0r=926 DIED-EARLY o=refused f=refused
+0x9c t0r=927 DIED-EARLY o=refused f=refused
+0x9d t0r=928 DIED-EARLY o=refused f=refused
+0x9e t0r=929 DIED-EARLY o=refused f=refused
+0x9f t0r=930 DIED-EARLY o=refused f=refused
+0xa0 t0r=931 DIED-EARLY o=refused f=refused
+0xa1 t0r=932 DIED-EARLY o=refused f=refused
+0xa2 t0r=933 DIED-EARLY o=refused f=refused
+0xa3 t0r=934 DIED-EARLY o=refused f=refused
+0xa4 t0r=935 DIED-EARLY o=refused f=refused
+0xa5 t0r=936 DIED-EARLY o=refused f=refused
+0xa6 t0r=937 DIED-EARLY o=refused f=refused
+0xa7 t0r=938 DIED-EARLY o=refused f=refused
+0xa8 t0r=939 DIED-EARLY o=refused f=refused
+0xa9 t0r=940 DIED-EARLY o=refused f=refused
+0xaa t0r=941 DIED-EARLY o=refused f=refused
+0xab t0r=942 DIED-EARLY o=refused f=refused
+0xac t0r=943 DIED-EARLY o=refused f=refused
+0xad t0r=944 DIED-EARLY o=refused f=refused
+0xae t0r=945 DIED-EARLY o=refused f=refused
+0xaf t0r=946 DIED-EARLY o=refused f=refused
+0xb0 t0r=947 DIED-EARLY o=refused f=refused
+0xb1 t0r=948 DIED-EARLY o=refused f=refused
+0xb2 t0r=949 DIED-EARLY o=refused f=refused
+0xb3 t0r=950 DIED-EARLY o=refused f=refused
+0xb4 t0r=951 DIED-EARLY o=refused f=refused
+0xb5 t0r=952 DIED-EARLY o=refused f=refused
+0xb6 t0r=953 DIED-EARLY o=refused f=refused
+0xb7 t0r=954 DIED-EARLY o=refused f=refused
+0xb8 t0r=955 DIED-EARLY o=refused f=refused
+0xb9 t0r=956 DIED-EARLY o=refused f=refused
+0xba t0r=957 DIED-EARLY o=refused f=refused
+0xbb t0r=958 DIED-EARLY o=refused f=refused
+0xbc t0r=959 DIED-EARLY o=refused f=refused
+0xbd t0r=960 DIED-EARLY o=refused f=refused
+0xbe t0r=961 DIED-EARLY o=refused f=refused
+0xbf t0r=962 DIED-EARLY o=refused f=refused
+0xc0 t0r=963 DIED-EARLY o=refused f=refused
+0xc1 t0r=964 DIED-EARLY o=refused f=refused
+0xc2 t0r=965 DIED-EARLY o=refused f=refused
+0xc3 t0r=966 DIED-EARLY o=refused f=refused
+0xc4 t0r=967 DIED-EARLY o=refused f=refused
+0xc5 t0r=968 DIED-EARLY o=refused f=refused
+0xc6 t0r=969 DIED-EARLY o=refused f=refused
+0xc7 t0r=970 DIED-EARLY o=refused f=refused
+0xc8 t0r=971 DIED-EARLY o=refused f=refused
+0xc9 t0r=972 DIED-EARLY o=refused f=refused
+0xca t0r=973 DIED-EARLY o=refused f=refused
+0xcb t0r=974 DIED-EARLY o=refused f=refused
+0xcc t0r=975 DIED-EARLY o=refused f=refused
+0xcd t0r=976 DIED-EARLY o=refused f=refused
+0xce t0r=977 DIED-EARLY o=refused f=refused
+0xcf t0r=978 DIED-EARLY o=refused f=refused
+0xd0 t0r=979 DIED-EARLY o=refused f=refused
+0xd1 t0r=980 DIED-EARLY o=refused f=refused
+0xd2 t0r=981 DIED-EARLY o=refused f=refused
+0xd3 t0r=982 DIED-EARLY o=refused f=refused
+0xd4 t0r=983 DIED-EARLY o=refused f=refused
+0xd5 t0r=984 DIED-EARLY o=refused f=refused
+0xd6 t0r=985 DIED-EARLY o=refused f=refused
+0xd7 t0r=986 DIED-EARLY o=refused f=refused
+0xd8 t0r=987 DIED-EARLY o=refused f=refused
+0xd9 t0r=988 DIED-EARLY o=refused f=refused
+0xda t0r=989 DIED-EARLY o=refused f=refused
+0xdb t0r=990 DIED-EARLY o=refused f=refused
+0xdc t0r=991 DIED-EARLY o=refused f=refused
+0xdd t0r=992 DIED-EARLY o=refused f=refused
+0xde t0r=993 DIED-EARLY o=refused f=refused
+0xdf t0r=994 DIED-EARLY o=refused f=refused
+0xe0 t0r=995 DIED-EARLY o=refused f=refused
+0xe1 t0r=996 DIED-EARLY o=refused f=refused
+0xe2 t0r=997 DIED-EARLY o=refused f=refused
+0xe3 t0r=998 DIED-EARLY o=refused f=refused
+0xe4 t0r=999 DIED-EARLY o=refused f=refused
+0xe5 t0r=1000 DIED-EARLY o=refused f=refused
+0xe6 t0r=1001 DIED-EARLY o=refused f=refused
+0xe7 t0r=1002 DIED-EARLY o=refused f=refused
+0xe8 t0r=1003 DIED-EARLY o=refused f=refused
+0xe9 t0r=1004 DIED-EARLY o=refused f=refused
+0xea t0r=1005 DIED-EARLY o=refused f=refused
+0xeb t0r=1006 DIED-EARLY o=refused f=refused
+0xec t0r=1007 DIED-EARLY o=refused f=refused
+0xed t0r=1008 DIED-EARLY o=refused f=refused
+0xee t0r=1009 DIED-EARLY o=refused f=refused
+0xef t0r=1010 DIED-EARLY o=refused f=refused
+0xf0 t0r=1011 DIED-EARLY o=refused f=refused
+0xf1 t0r=1012 DIED-EARLY o=refused f=refused
+0xf2 t0r=1013 DIED-EARLY o=refused f=refused
+0xf3 t0r=1014 DIED-EARLY o=refused f=refused
+0xf4 t0r=1015 DIED-EARLY o=refused f=refused
+0xf5 t0r=1016 DIED-EARLY o=refused f=refused
+0xf6 t0r=1017 DIED-EARLY o=refused f=refused
+0xf7 t0r=1018 DIED-EARLY o=refused f=refused
+0xf8 t0r=1019 DIED-EARLY o=refused f=refused
+0xf9 t0r=1020 DIED-EARLY o=refused f=refused
+0xfa t0r=1021 DIED-EARLY o=refused f=refused
+0xfb t0r=1022 DIED-EARLY o=refused f=refused
+0xfc t0r=1023 DIED-EARLY o=refused f=refused
+0xfd t0r=1024 DIED-EARLY o=refused f=refused
+0xfe t0r=1025 DIED-EARLY o=refused f=refused
+0xff t0r=1026 DIED-EARLY o=refused f=refused

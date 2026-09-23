@@ -1,0 +1,31 @@
+settings set auto-confirm true
+target create ./g34
+# --- context disasm (static, TEXT only)
+dis -s 0x19630de98 -c 8
+dis -s 0x19630e724 -c 8
+dis -s 0x19630dda8 -c 12
+dis -s 0x196310bbc -c 8
+# --- candidate breaks (auto-continue, count via hitCount)
+br set -a 0x19630de98
+br set -a 0x19630e724
+br set -a 0x196313ef8
+br set -a 0x19630dda8
+br set -a 0x196310bbc
+br command add 1
+continue
+DONE
+br command add 2
+continue
+DONE
+br command add 3
+continue
+DONE
+br command add 4
+continue
+DONE
+br command add 5
+continue
+DONE
+run dec /usr/lib/libcompression.dylib 0xe05 16777216 vec/carrier_a.bin out/lldb_carr.out aligned
+br list
+quit

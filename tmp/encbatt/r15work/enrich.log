@@ -1,0 +1,12 @@
+want xfam=7 t2new-miss=3
+xfam ok seed=320 runs n=1000 gap=5
+xfam ok seed=321 runs n=1000 gap=3
+xfam ok seed=322 runs n=1000 gap=4
+xfam ok seed=330 zipf n=1000 gap=41
+xfam ok seed=331 zipf n=1000 gap=36
+xfam ok seed=333 runs n=1000 gap=4
+xfam ok seed=337 zipf n=1000 gap=49
+t2new ok seed=355 n=20000 gap=12
+t2new ok seed=365 n=20000 gap=7
+t2new ok seed=372 n=20000 gap=5
+g3x=10 g3all=230 DN=75

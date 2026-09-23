@@ -1,0 +1,61 @@
+   25d2a2b40 add | add w14,w21,#0x8
+   25d2a2b44 cmp | cmp w14,w11
+   25d2a2b48 b.hi | b.hi 0x25d2a2260
+   25d2a2b4c add | add x16,x20,w21, UXTW 
+   25d2a2b50 ldr | ldr x15,[x16, w27, UXTW #0x0]
+   25d2a2b54 ldr | ldr x16,[x16, x13, LSL #0x0]
+   25d2a2b58 add | add w12,w12,#0x8
+   25d2a2b5c mov | mov x21,x14
+   25d2a2b60 cmp | cmp x15,x16
+   25d2a2b64 b.eq | b.eq 0x25d2a2b40
+   25d2a2b68 eor | eor x11,x16,x15
+   25d2a2b6c rbit | rbit x11,x11
+   25d2a2b70 clz | clz x11,x11
+   25d2a2b74 add | add w11,w14,w11, LSR #0x3
+   25d2a2b78 sub | sub w21,w11,#0x8
+   25d2a2b7c b | b 0x25d2a2bec
+   25d2a2b80 sub | sub w10,w3,w27
+   25d2a2b84 add | add w11,w28,#0x6
+   25d2a2b88 mov | mov w21,#0x5
+   25d2a2b8c add | add w13,w21,#0x8
+   25d2a2b90 cmp | cmp w13,w10
+   25d2a2b94 b.hi | b.hi 0x25d2a22d4
+   25d2a2b98 add | add x15,x20,w21, UXTW 
+   25d2a2b9c ldr | ldr x14,[x15, w27, UXTW #0x0]
+   25d2a2ba0 ldr | ldr x15,[x15, x12, LSL #0x0]
+   25d2a2ba4 add | add w11,w11,#0x8
+   25d2a2ba8 mov | mov x21,x13
+   25d2a2bac cmp | cmp x14,x15
+   25d2a2bb0 b.eq | b.eq 0x25d2a2b8c
+   25d2a2bb4 eor | eor x10,x15,x14
+=> 25d2a2bb8 rbit | rbit x10,x10
+   25d2a2bbc clz | clz x10,x10
+   25d2a2bc0 add | add w10,w13,w10, LSR #0x3
+   25d2a2bc4 sub | sub w21,w10,#0x8
+   25d2a2bc8 cmp | cmp w21,#0x6
+   25d2a2bcc mov | mov w10,#0x6
+   25d2a2bd0 csel | csel w10,w21,w10,cc
+   25d2a2bd4 adrp | adrp x11,0x25d300000
+   25d2a2bd8 add | add x11,x11,#0x3a4
+   25d2a2bdc ldr | ldr w11,[x11, w10, UXTW #0x2]
+   25d2a2be0 sub | sub w10,w27,w12
+   25d2a2be4 cmp | cmp w10,w11
+   25d2a2be8 b.cs | b.cs 0x25d2a2c24
+   25d2a2bec cbz | cbz w21,0x25d2a2c24
+   25d2a2bf0 sub | sub w11,w8,w21
+   25d2a2bf4 add | add w12,w10,#0x7
+   25d2a2bf8 clz | clz w12,w12
+   25d2a2bfc mov | mov w13,#0x24
+   25d2a2c00 sub | sub w12,w13,w12
+   25d2a2c04 cmp | cmp w10,#0x0
+   25d2a2c08 csel | csel w12,wzr,w12,eq
+   25d2a2c0c add | add w11,w12,w11, LSL #0x2
+   25d2a2c10 add | add w11,w11,#0x4
+   25d2a2c14 cmp | cmp w11,w9
+   25d2a2c18 b.ge | b.ge 0x25d2a2c24
+   25d2a2c1c mov | mov x19,x10
+   25d2a2c20 b | b 0x25d2a24b8
+   25d2a2c24 add | add w27,w28,#0x2
+   25d2a2c28 ldr | ldr w12,[sp, #0xc8]
+   25d2a2c2c sub | sub w13,w27,w12
+   25d2a2c30 ldr | ldr w10,[x20, w27, UXTW #0x0]

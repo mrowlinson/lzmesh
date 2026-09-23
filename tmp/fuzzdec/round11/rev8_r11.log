@@ -1,0 +1,9 @@
+00 s01-n100-sparse 0xe00 m=13 op=swap2 raw=100 o=10 p=10 CLOSED-both-refused
+01 s02-n65-sparse 0xe00 m=31 op=swap2 raw=65 o=10 p=10 CLOSED-both-refused
+02 s04-n63-sparse 0xe00 m=31 op=swap2 raw=63 o=10 p=10 CLOSED-both-refused
+03 s07-n100-sparse 0xe00 m=39 op=byte1 raw=100 o=10 p=10 CLOSED-both-refused
+03 s07-n128-period 0xe00 m=13 op=swap2 raw=128 o=10 p=10 CLOSED-both-refused
+04 s09-n64-sparse 0xe00 m=31 op=swap2 raw=64 o=10 p=10 CLOSED-both-refused
+05 s11-n256-alphabet 0xe00 m=38 op=bit3 raw=256 o=10 p=10 CLOSED-both-refused
+07 s15-n64-sparse 0xe00 m=38 op=bit3 raw=64 o=10 p=10 CLOSED-both-refused
+REV-8 closed: 8/8

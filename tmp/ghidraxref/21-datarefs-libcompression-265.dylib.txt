@@ -1,0 +1,135 @@
+TARGETS 7
+DATAREF from=0001ac50(_pal_decode_buffer) stp to=Stack[-0x60] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac54(_pal_decode_buffer) stp to=Stack[-0x50] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac58(_pal_decode_buffer) stp to=Stack[-0x40] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac5c(_pal_decode_buffer) stp to=Stack[-0x30] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac60(_pal_decode_buffer) stp to=Stack[-0x20] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac64(_pal_decode_buffer) stp to=Stack[-0x10] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac74(_pal_decode_buffer) ldr to=000d4040 blk=__got func=- sym=PTR____stack_chk_guard_000d4040 type=READ bytes=08c00e000000000008b0050000000000
+DATAREF from=0001ac78(_pal_decode_buffer) ldr to=000ec008 blk=EXTERNAL func=- sym=___stack_chk_guard type=READ bytes=-
+DATAREF from=0001ac7c(_pal_decode_buffer) stur to=Stack[-0x70] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac90(_pal_decode_buffer) stur to=Stack[-0x11c] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac94(_pal_decode_buffer) stur to=Stack[-0x12c] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac98(_pal_decode_buffer) str to=Stack[-0x110] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ac9c(_pal_decode_buffer) stur to=Stack[-0x13c] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001aca0(_pal_decode_buffer) stur to=Stack[-0x14c] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001acb0(_pal_decode_buffer) str to=Stack[-0x150] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001acb4(_pal_decode_buffer) ldp to=0007b448 blk=__const func=- sym=DAT_0007b448 type=READ bytes=01000000010000000100000001000000
+DATAREF from=0001acb4(_pal_decode_buffer) ldp to=0007b458 blk=__const func=- sym=DAT_0007b458 type=READ bytes=01000000010000000100000001000000
+DATAREF from=0001acb8(_pal_decode_buffer) stp to=Stack[-0x170] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001acbc(_pal_decode_buffer) str to=Stack[-0x120] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001acdc(_pal_decode_buffer) stp to=Stack[-0x190] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ace8(_pal_decode_buffer) str to=Stack[-0x180] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001acf4(_pal_decode_buffer) str to=Stack[-0x198] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ad50(_pal_decode_buffer) str to=Stack[-0x108] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ad5c(_pal_decode_buffer) stp to=Stack[-0x118] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001adcc(_pal_decode_buffer) str to=Stack[-0x178] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001add0(_pal_decode_buffer) str to=Stack[-0x1ac] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ade0(_pal_decode_buffer) str to=Stack[-0x100] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ade4(_pal_decode_buffer) str to=Stack[-0x128] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ae0c(_pal_decode_buffer) stp to=Stack[-0x138] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ae18(_pal_decode_buffer) stp to=Stack[-0x148] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ae20(_pal_decode_buffer) ldr to=Stack[-0x188] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001ae34(_pal_decode_buffer) stp to=Stack[-0x90] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ae38(_pal_decode_buffer) stp to=Stack[-0xb0] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ae3c(_pal_decode_buffer) stp to=Stack[-0xd0] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ae40(_pal_decode_buffer) stp to=Stack[-0xf0] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ae54(_pal_decode_buffer) str to=Stack[-0x1a8] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ae58(_pal_decode_buffer) stp to=Stack[-0x1c8] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001ae60(_pal_decode_buffer) str to=Stack[-0x1b8] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001aeb4(_pal_decode_buffer) bl to=0005b0d4 blk=__stubs func=_memcpy@0005b0d4[THUNK] sym=_memcpy type=UNCONDITIONAL_CALL bytes=d00300b0105240f900021fd6d00300b0
+DATAREF from=0001af84(_pal_decode_buffer) str to=Stack[-0x1a0] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001af88(_pal_decode_buffer) stp to=Stack[-0x1e0] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001af8c(_pal_decode_buffer) str to=Stack[-0x104] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001afd0(_pal_decode_buffer) ldr to=Stack[-0x140] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001aff0(_pal_decode_buffer) ldr to=Stack[-0x130] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b010(_pal_decode_buffer) str to=Stack[-0x1d0] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001b038(_pal_decode_buffer) ldur to=Stack[-0xe8] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b048(_pal_decode_buffer) ldur to=Stack[-0x80] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b050(_pal_decode_buffer) ldur to=Stack[-0xa0] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b058(_pal_decode_buffer) ldur to=Stack[-0xc0] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b060(_pal_decode_buffer) ldur to=Stack[-0xe0] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b074(_pal_decode_buffer) str to=Stack[-0x1e4] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001b0a8(_pal_decode_buffer) ldur to=Stack[-0xd8] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b0d8(_pal_decode_buffer) ldur to=Stack[-0xc8] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b108(_pal_decode_buffer) ldur to=Stack[-0xb8] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b138(_pal_decode_buffer) ldur to=Stack[-0xa8] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b168(_pal_decode_buffer) ldur to=Stack[-0x98] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b198(_pal_decode_buffer) ldur to=Stack[-0x88] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b1c8(_pal_decode_buffer) ldur to=Stack[-0x78] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b50c(_pal_decode_buffer) add to=0007b48c blk=__const func=PalCopyFirst16@0007b48c sym=PalCopyFirst16 type=PARAM bytes=00090a090c0a0c0e10090a0b0c0d0e0f
+DATAREF from=0001b644(_pal_decode_buffer) ldr to=Stack[-0x160] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b648(_pal_decode_buffer) stur to=Stack[-0x15c] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001b6b0(_pal_decode_buffer) ldrb to=0007b46c blk=__const func=PalCopyFirst16@0007b46c sym=PalCopyFirst16 type=DATA bytes=001112121414121518121416181a1c1e
+DATAREF from=0001b6d0(_pal_decode_buffer) ldrb to=0007b47c blk=__const func=PalCopyFirst16@0007b47c sym=PalCopyFirst16 type=DATA bytes=000506060805060708090a0b0c0d0e0f
+DATAREF from=0001b778(_pal_decode_buffer) str to=Stack[-0x1f8] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001b788(_pal_decode_buffer) str to=Stack[-0x1f0] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001b78c(_pal_decode_buffer) stp to=Stack[-0x1e8] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001b948(_pal_decode_buffer) ldr to=Stack[-0x1c0] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001b9d8(_pal_decode_buffer) ldp to=Stack[-0x1d8] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001ba4c(_pal_decode_buffer) bl to=0005affc blk=__stubs func=___stack_chk_fail@0005affc[THUNK] sym=___stack_chk_fail type=UNCONDITIONAL_CALL bytes=d00300d0101e40f900021fd6d00300b0
+DATAREF from=0001bae4(_PalDecoderFetchStream) bl to=0005b0ec blk=__stubs func=_memset@0005b0ec[THUNK] sym=_memset type=UNCONDITIONAL_CALL bytes=d00300b0105a40f900021fd6d00300b0
+DATAREF from=0001bb20(_PalDecoderFetchStream) bl to=0001f878 blk=__text func=_HuffmanBufferDecodeIO@0001f878 sym=_HuffmanBufferDecodeIO type=UNCONDITIONAL_CALL bytes=ff4302d1fc6f03a9fa6704a9f85f05a9
+DATAREF from=0001bc60(_pal_encode_buffer) ldp to=0007b49c blk=__const func=- sym=DAT_0007b49c type=READ bytes=01000000010000000100000001000000
+DATAREF from=0001bc60(_pal_encode_buffer) ldp to=0007b4ac blk=__const func=- sym=DAT_0007b4ac type=READ bytes=01000000010000000100000001000000
+DATAREF from=0001bc78(_pal_encode_buffer) str to=Stack[-0x84] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001bc9c(_pal_encode_buffer) stur to=Stack[-0xa4] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001bcc0(_pal_encode_buffer) stur to=Stack[-0x94] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001bcd0(_pal_encode_buffer) str to=Stack[-0x74] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001bcec(_pal_encode_buffer) str to=Stack[-0x154] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001bcf4(_pal_encode_buffer) ldr to=Stack[-0x168] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001bd04(_pal_encode_buffer) bl to=0005b008 blk=__stubs func=_bzero@0005b008[THUNK] sym=_bzero type=UNCONDITIONAL_CALL bytes=d00300b0102640f900021fd6d00300b0
+DATAREF from=0001c020(_pal_encode_buffer) stur to=Stack[-0xc4] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001c060(_pal_encode_buffer) ldr to=Stack[-0x7c] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001c15c(_pal_encode_buffer) ldr to=Stack[-0xf8] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001c2bc(_pal_encode_buffer) ldr to=Stack[-0xb4] blk=- func=- sym=- type=READ bytes=-
+DATAREF from=0001c53c(_pal_encode_buffer) ldr to=0007b4d8 blk=__const func=- sym=DAT_0007b4d8 type=READ bytes=00000080000000003a92cb7f48bf9d3f
+DATAREF from=0001c53c(_pal_encode_buffer) ldr to=0007b4c0 blk=__const func=- sym=__ZL14PalFilterMatchjj.maxDistance type=DATA bytes=00000000000000000000000000100000
+DATAREF from=0001dd34(_PalEncoderFlush) str to=Stack[-0x158] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001dd6c(_PalEncoderFlush) str to=Stack[-0x16c] blk=- func=- sym=- type=WRITE bytes=-
+DATAREF from=0001e104(_PalEncoderFlush) bl to=0005b0e0 blk=__stubs func=_memmove@0005b0e0[THUNK] sym=_memmove type=UNCONDITIONAL_CALL bytes=d00300b0105640f900021fd6d00300b0
+DATAREF from=0001e2fc(_PalEncoderAppendStream) bl to=0001e384 blk=__text func=_HuffmanBufferEncodeIO@0001e384 sym=_HuffmanBufferEncodeIO type=UNCONDITIONAL_CALL bytes=ff4305d1fc6f0fa9fa6710a9f85f11a9
+DATAREF-SUMMARY uniqueTargets=90 toData=542 toCode=27
+TABLES 4
+TABLE __ZL14PalCopyFirst16Phj.rep_distance @ 0007b46c
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+0 from=0001b6b0 inSpan=true fromFunc=_pal_decode_buffer@0001ac50 ins=ldrb:6b697738 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+0 from=0001b814 inSpan=true fromFunc=_pal_decode_buffer@0001ac50 ins=ldrb:8c697738 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+16 from=0001b6d0 inSpan=true fromFunc=_pal_decode_buffer@0001ac50 ins=ldrb:ce697738 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+16 from=0001b834 inSpan=true fromFunc=_pal_decode_buffer@0001ac50 ins=ldrb:ef697738 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+32 from=0001b6a4 inSpan=true fromFunc=_pal_decode_buffer@0001ac50 ins=ldrb:cc687738 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+32 from=0001b50c inSpan=true fromFunc=_pal_decode_buffer@0001ac50 ins=add:c6301291 type=PARAM
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+32 from=0001b808 inSpan=true fromFunc=_pal_decode_buffer@0001ac50 ins=ldrb:cd687738 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+32 from=0001b7ac inSpan=true fromFunc=_pal_decode_buffer@0001ac50 ins=add:c6301291 type=PARAM
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+48 from=0001bc60 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldp:410940ad type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+64 from=0001bc60 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldp:410940ad type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+84 from=0001d780 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:8c596ab8 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+84 from=0001d860 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:6b596ab8 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+84 from=0001d2bc inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:895969b8 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+84 from=0001d564 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:695969b8 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+84 from=0001c53c inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:695969b8 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+84 from=0001c7e4 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:495969b8 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+108 from=0001d2bc inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:895969b8 type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+108 from=0001d780 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:8c596ab8 type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+108 from=0001d860 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:6b596ab8 type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+108 from=0001d564 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:695969b8 type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+108 from=0001c53c inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:695969b8 type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+108 from=0001c7e4 inSpan=true fromFunc=_pal_encode_buffer@0001bb68 ins=ldr:495969b8 type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+116 from=00020538 inSpan=false fromFunc=_BrotliEstimateBitCostsForLiterals@000203b8 ins=ldr:097142fd type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance+124 from=00020540 inSpan=false fromFunc=_BrotliEstimateBitCostsForLiterals@000203b8 ins=ldr:0a7542fd type=READ
+TABLE __ZL14PalCopyFirst16Phj.rep_distance4 @ 0007b47c
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance4+116 from=0002054c inSpan=false fromFunc=_BrotliEstimateBitCostsForLiterals@000203b8 ins=ldr:0b7942fd type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance4+124 from=00020554 inSpan=false fromFunc=_BrotliEstimateBitCostsForLiterals@000203b8 ins=ldr:0c7d42fd type=READ
+TABLE __ZL14PalCopyFirst16Phj.rep_distance8 @ 0007b48c
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance8+116 from=000207ac inSpan=false fromFunc=_BrotliEstimateBitCostsForLiterals@000203b8 ins=ldr:298142fd type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance8+124 from=000573a0 inSpan=false fromFunc=_lzfseDecode@00056d44 ins=ldrb:ce696838 type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance8+124 from=00022204 inSpan=false fromFunc=_lzfse_decode_buffer_iboot@00021dec ins=ldrb:ae6a6838 type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance8+124 from=0005389c inSpan=false fromFunc=_lzfseEncodeMatches@00052be0 ins=ldrb:916a7038 type=DATA
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance8+125 from=000573a0 inSpan=false fromFunc=_lzfseDecode@00056d44 ins=ldrb:ce696838 type=READ
+TABLE-USER tbl=__ZL14PalCopyFirst16Phj.rep_distance8+125 from=00022204 inSpan=false fromFunc=_lzfse_decode_buffer_iboot@00021dec ins=ldrb:ae6a6838 type=READ
+TABLE __ZL14PalFilterMatchjj.maxDistance @ 0007b4c0
+TABLE-USER tbl=__ZL14PalFilterMatchjj.maxDistance+92 from=000573ac inSpan=false fromFunc=_lzfseDecode@00056d44 ins=ldr:ef7968b8 type=READ
+TABLE-USER tbl=__ZL14PalFilterMatchjj.maxDistance+92 from=00022208 inSpan=false fromFunc=_lzfse_decode_buffer_iboot@00021dec ins=ldr:4f7b68b8 type=READ
+TABLE-USER tbl=__ZL14PalFilterMatchjj.maxDistance+92 from=000538a0 inSpan=false fromFunc=_lzfseEncodeMatches@00052be0 ins=ldrsw:c07ab0b8 type=DATA
+TABLE-USER tbl=__ZL14PalFilterMatchjj.maxDistance+96 from=000573ac inSpan=false fromFunc=_lzfseDecode@00056d44 ins=ldr:ef7968b8 type=READ
+TABLE-USER tbl=__ZL14PalFilterMatchjj.maxDistance+96 from=00022208 inSpan=false fromFunc=_lzfse_decode_buffer_iboot@00021dec ins=ldr:4f7b68b8 type=READ
+DONE-DATAREFS

@@ -1,0 +1,19 @@
+{"row": "gap0", "cell": ["U2a-gap0", "S", "d28 new tb=2a L12 t?t sb2 suf0 tc9"]}
+{"row": "gap1", "cell": ["U2a-gap1", "S", "d13 new tb=6a L12 t?t sb1 suf0 tc9"]}
+{"row": "gap2", "cell": ["U2a-gap2", "S", "d14 new tb=aa L12 t?t sb1 suf0 tc9"]}
+{"row": "gap4", "cell": ["U2a-gap4", "S", "d16 rep0 tb=c7 L12 t?t sb0 sufNone tc9"]}
+{"row": "gap8", "cell": ["U2a-gap8", "S", "d20 new tb=ea L12 t?t sb1 suf1 tc9"]}
+{"row": "gap16", "cell": ["U2a-gap16", "S", "d28 new tb=ea L12 t?t sb2 suf0 tc9"]}
+{"row": "gap32", "cell": ["U2a-gap32", "S", "d44 new tb=ea L12 t?t sb2 suf2 tc9"]}
+{"row": "gap88", "cell": ["U2a-gap88", "S", "d100 new tb=ea L12 t?t sb3 suf5 tc9"]}
+{"row": "N2", "cell": ["U2b-N2-L12", "S", "d12 new tb=2a L12 t?t sb1 suf0 tc7"]}
+{"row": "N3", "cell": ["U2b-N3-L12", "S", "d12 new tb=2a L12 t?t sb1 suf0 tc8"]}
+{"row": "N4", "cell": ["U2b-N4-L12", "S", "d28 new tb=2a L12 t?t sb2 suf0 tc9"]}
+{"row": "N5", "cell": ["U2b-N5-L12", "S", "d28 new tb=2a L12 t?t sb2 suf0 tc10"]}
+{"row": "N6", "cell": ["U2b-N6-L12", "S", "d28 new tb=2a L12 t?t sb2 suf0 tc11"]}
+{"row": "N7-L9", "cell": ["U2b-N7-L9", "S", "d12 new tb=e7 L9 t?t sb1 suf0 tc12"]}
+{"row": "N8-L9", "cell": ["U2b-N8-L9", "HUFFMAN", "[13]"]}
+{"row": "N9-L9", "cell": ["U2b-N9-L9", "HUFFMAN", "[14]"]}
+{"row": "N10-L9", "cell": ["U2b-N10-L9", "HUFFMAN", "[15]"]}
+{"row": "Q0-8", "cell": ["U2c-Q0-8", "S", "d12 new tb=26 L8 t?t sb1 suf0 tc11"]}
+{"row": "Q1-8", "cell": ["U2c-Q1-8", "S", "d12 new tb=2a L12 t?t sb1 suf0 tc11"]}

@@ -1,0 +1,564 @@
+===== 0xE00 corp/sweepA64-100000.bin =====
+sel=0xe00 in=100000 enc=75182 enc_cap=1149600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=50847 blen=38196 boff=15 foff=38186 flags=0x000a tok=1 lenc=5 lit=50847 dist=0
+block[3] END pos=75181
+walk_blocks=3 sum_dec=100000 in=100000 match=1 walk_ok=1
+decode_same sel=0xe00 d=100000 match=1
+decode_E05 d=100000 match=1
+===== 0xE00 corp/sweepA64-250000.bin =====
+sel=0xe00 in=250000 enc=187852 enc_cap=1299600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=13503 blen=10187 boff=15 foff=10177 flags=0x000a tok=1 lenc=5 lit=13503 dist=0
+block[6] END pos=187851
+walk_blocks=6 sum_dec=250000 in=250000 match=1 walk_ok=1
+decode_same sel=0xe00 d=250000 match=1
+decode_E05 d=250000 match=1
+===== 0xE00 corp/sweepA64-500000.bin =====
+sel=0xe00 in=500000 enc=375576 enc_cap=1549600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[6] COMP pos=224557 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[7] COMP pos=271450 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[8] COMP pos=318343 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[9] COMP pos=365236 ds=13711 blen=10339 boff=15 foff=10329 flags=0x000a tok=1 lenc=5 lit=13711 dist=0
+block[10] END pos=375575
+walk_blocks=10 sum_dec=500000 in=500000 match=1 walk_ok=1
+decode_same sel=0xe00 d=500000 match=1
+decode_E05 d=500000 match=1
+===== 0xE00 corp/sweepA64-1000000.bin =====
+sel=0xe00 in=1000000 enc=751032 enc_cap=2049600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[6] COMP pos=224557 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[7] COMP pos=271450 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[8] COMP pos=318343 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[9] COMP pos=365236 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[10] COMP pos=412129 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[11] COMP pos=459022 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[12] COMP pos=505915 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[13] COMP pos=552808 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[14] COMP pos=599701 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[15] COMP pos=646594 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[16] COMP pos=693487 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[17] COMP pos=740380 ds=14127 blen=10651 boff=15 foff=10641 flags=0x000a tok=1 lenc=5 lit=14127 dist=0
+block[18] END pos=751031
+walk_blocks=18 sum_dec=1000000 in=1000000 match=1 walk_ok=1
+decode_same sel=0xe00 d=1000000 match=1
+decode_E05 d=1000000 match=1
+===== 0xE00 corp/sweepA64-2000000.bin =====
+sel=0xe00 in=2000000 enc=1501944 enc_cap=3049600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[6] COMP pos=224557 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[7] COMP pos=271450 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[8] COMP pos=318343 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[9] COMP pos=365236 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[10] COMP pos=412129 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[11] COMP pos=459022 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[12] COMP pos=505915 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[13] COMP pos=552808 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[14] COMP pos=599701 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[15] COMP pos=646594 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[16] COMP pos=693487 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[17] COMP pos=740380 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[18] COMP pos=787273 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[19] COMP pos=834166 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[20] COMP pos=881059 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[21] COMP pos=927952 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[22] COMP pos=974845 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[23] COMP pos=1021738 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[24] COMP pos=1068631 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[25] COMP pos=1115524 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[26] COMP pos=1162417 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[27] COMP pos=1209310 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[28] COMP pos=1256203 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[29] COMP pos=1303096 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[30] COMP pos=1349989 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[31] COMP pos=1396882 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[32] COMP pos=1443775 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[33] COMP pos=1490668 ds=14959 blen=11275 boff=15 foff=11265 flags=0x000a tok=1 lenc=5 lit=14959 dist=0
+block[34] END pos=1501943
+walk_blocks=34 sum_dec=2000000 in=2000000 match=1 walk_ok=1
+decode_same sel=0xe00 d=2000000 match=1
+decode_E05 d=2000000 match=1
+===== 0xE00 corp/sweepA64-5000000.bin =====
+sel=0xe00 in=5000000 enc=3754680 enc_cap=6049600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[6] COMP pos=224557 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[7] COMP pos=271450 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[8] COMP pos=318343 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[9] COMP pos=365236 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[10] COMP pos=412129 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[11] COMP pos=459022 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[12] COMP pos=505915 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[13] COMP pos=552808 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[14] COMP pos=599701 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[15] COMP pos=646594 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[16] COMP pos=693487 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[17] COMP pos=740380 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[18] COMP pos=787273 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[19] COMP pos=834166 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[20] COMP pos=881059 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[21] COMP pos=927952 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[22] COMP pos=974845 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[23] COMP pos=1021738 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[24] COMP pos=1068631 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[25] COMP pos=1115524 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[26] COMP pos=1162417 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[27] COMP pos=1209310 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[28] COMP pos=1256203 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[29] COMP pos=1303096 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[30] COMP pos=1349989 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[31] COMP pos=1396882 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[32] COMP pos=1443775 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[33] COMP pos=1490668 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[34] COMP pos=1537561 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[35] COMP pos=1584454 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[36] COMP pos=1631347 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[37] COMP pos=1678240 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[38] COMP pos=1725133 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[39] COMP pos=1772026 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[40] COMP pos=1818919 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[41] COMP pos=1865812 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[42] COMP pos=1912705 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[43] COMP pos=1959598 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[44] COMP pos=2006491 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[45] COMP pos=2053384 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[46] COMP pos=2100277 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[47] COMP pos=2147170 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[48] COMP pos=2194063 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[49] COMP pos=2240956 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[50] COMP pos=2287849 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[51] COMP pos=2334742 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[52] COMP pos=2381635 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[53] COMP pos=2428528 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[54] COMP pos=2475421 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[55] COMP pos=2522314 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[56] COMP pos=2569207 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[57] COMP pos=2616100 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[58] COMP pos=2662993 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[59] COMP pos=2709886 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[60] COMP pos=2756779 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[61] COMP pos=2803672 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[62] COMP pos=2850565 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[63] COMP pos=2897458 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[64] COMP pos=2944351 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[65] COMP pos=2991244 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[66] COMP pos=3038137 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[67] COMP pos=3085030 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[68] COMP pos=3131923 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[69] COMP pos=3178816 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[70] COMP pos=3225709 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[71] COMP pos=3272602 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[72] COMP pos=3319495 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[73] COMP pos=3366388 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[74] COMP pos=3413281 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[75] COMP pos=3460174 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[76] COMP pos=3507067 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[77] COMP pos=3553960 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[78] COMP pos=3600853 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[79] COMP pos=3647746 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[80] COMP pos=3694639 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[81] COMP pos=3741532 ds=17455 blen=13147 boff=15 foff=13137 flags=0x000a tok=1 lenc=5 lit=17455 dist=0
+block[82] END pos=3754679
+walk_blocks=82 sum_dec=5000000 in=5000000 match=1 walk_ok=1
+decode_same sel=0xe00 d=5000000 match=1
+decode_E05 d=5000000 match=1
+===== 0xE01 corp/sweepA64-100000.bin =====
+sel=0xe01 in=100000 enc=75182 enc_cap=1149600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=50847 blen=38196 boff=15 foff=38186 flags=0x000a tok=1 lenc=5 lit=50847 dist=0
+block[3] END pos=75181
+walk_blocks=3 sum_dec=100000 in=100000 match=1 walk_ok=1
+decode_same sel=0xe01 d=100000 match=1
+decode_E05 d=100000 match=1
+===== 0xE01 corp/sweepA64-250000.bin =====
+sel=0xe01 in=250000 enc=187852 enc_cap=1299600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=13503 blen=10187 boff=15 foff=10177 flags=0x000a tok=1 lenc=5 lit=13503 dist=0
+block[6] END pos=187851
+walk_blocks=6 sum_dec=250000 in=250000 match=1 walk_ok=1
+decode_same sel=0xe01 d=250000 match=1
+decode_E05 d=250000 match=1
+===== 0xE01 corp/sweepA64-500000.bin =====
+sel=0xe01 in=500000 enc=375586 enc_cap=1549600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[6] COMP pos=224556 ds=62443 blen=46896 boff=24 foff=46886 flags=0x0202 tok=3 lenc=11 lit=62435 dist=1
+block[7] COMP pos=271452 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[8] COMP pos=318345 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[9] COMP pos=365238 ds=13720 blen=10347 boff=17 foff=10337 flags=0x0002 tok=2 lenc=6 lit=13717 dist=0
+block[10] END pos=375585
+walk_blocks=10 sum_dec=500000 in=500000 match=1 walk_ok=1
+decode_same sel=0xe01 d=500000 match=1
+decode_E05 d=500000 match=1
+===== 0xE01 corp/sweepA64-1000000.bin =====
+sel=0xe01 in=1000000 enc=751046 enc_cap=2049600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[6] COMP pos=224556 ds=62443 blen=46896 boff=24 foff=46886 flags=0x0202 tok=3 lenc=11 lit=62435 dist=1
+block[7] COMP pos=271452 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[8] COMP pos=318345 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[9] COMP pos=365238 ds=62445 blen=46893 boff=23 foff=46883 flags=0x0002 tok=3 lenc=11 lit=62440 dist=0
+block[10] COMP pos=412131 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[11] COMP pos=459024 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[12] COMP pos=505917 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[13] COMP pos=552810 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[14] COMP pos=599703 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[15] COMP pos=646596 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[16] COMP pos=693489 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[17] COMP pos=740382 ds=14139 blen=10663 boff=15 foff=10653 flags=0x000a tok=1 lenc=5 lit=14139 dist=0
+block[18] END pos=751045
+walk_blocks=18 sum_dec=1000000 in=1000000 match=1 walk_ok=1
+decode_same sel=0xe01 d=1000000 match=1
+decode_E05 d=1000000 match=1
+===== 0xE01 corp/sweepA64-2000000.bin =====
+sel=0xe01 in=2000000 enc=1501968 enc_cap=3049600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[6] COMP pos=224556 ds=62443 blen=46896 boff=24 foff=46886 flags=0x0202 tok=3 lenc=11 lit=62435 dist=1
+block[7] COMP pos=271452 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[8] COMP pos=318345 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[9] COMP pos=365238 ds=62445 blen=46893 boff=23 foff=46883 flags=0x0002 tok=3 lenc=11 lit=62440 dist=0
+block[10] COMP pos=412131 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[11] COMP pos=459024 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[12] COMP pos=505917 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[13] COMP pos=552810 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[14] COMP pos=599703 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[15] COMP pos=646596 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[16] COMP pos=693489 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[17] COMP pos=740382 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[18] COMP pos=787275 ds=62440 blen=46895 boff=25 foff=46885 flags=0x000a tok=3 lenc=15 lit=62436 dist=0
+block[19] COMP pos=834170 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[20] COMP pos=881063 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[21] COMP pos=927956 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[22] COMP pos=974849 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[23] COMP pos=1021742 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[24] COMP pos=1068635 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[25] COMP pos=1115528 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[26] COMP pos=1162421 ds=62444 blen=46891 boff=21 foff=46881 flags=0x000a tok=3 lenc=11 lit=62440 dist=0
+block[27] COMP pos=1209312 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[28] COMP pos=1256204 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[29] COMP pos=1303097 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[30] COMP pos=1349990 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[31] COMP pos=1396883 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[32] COMP pos=1443775 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[33] COMP pos=1490668 ds=14991 blen=11299 boff=15 foff=11289 flags=0x000a tok=1 lenc=5 lit=14991 dist=0
+block[34] END pos=1501967
+walk_blocks=34 sum_dec=2000000 in=2000000 match=1 walk_ok=1
+decode_same sel=0xe01 d=2000000 match=1
+decode_E05 d=2000000 match=1
+===== 0xE01 corp/sweepA64-5000000.bin =====
+sel=0xe01 in=5000000 enc=3754732 enc_cap=6049600
+block[0] COMP pos=0 ds=16385 blen=12348 boff=15 foff=12338 flags=0x000a tok=1 lenc=5 lit=16385 dist=0
+block[1] COMP pos=12348 ds=32768 blen=24637 boff=15 foff=24627 flags=0x000a tok=1 lenc=5 lit=32768 dist=0
+block[2] COMP pos=36985 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[3] COMP pos=83878 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[4] COMP pos=130771 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[5] COMP pos=177664 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[6] COMP pos=224556 ds=62443 blen=46896 boff=24 foff=46886 flags=0x0202 tok=3 lenc=11 lit=62435 dist=1
+block[7] COMP pos=271452 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[8] COMP pos=318345 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[9] COMP pos=365238 ds=62445 blen=46893 boff=23 foff=46883 flags=0x0002 tok=3 lenc=11 lit=62440 dist=0
+block[10] COMP pos=412131 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[11] COMP pos=459024 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[12] COMP pos=505917 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[13] COMP pos=552810 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[14] COMP pos=599703 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[15] COMP pos=646596 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[16] COMP pos=693489 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[17] COMP pos=740382 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[18] COMP pos=787275 ds=62440 blen=46895 boff=25 foff=46885 flags=0x000a tok=3 lenc=15 lit=62436 dist=0
+block[19] COMP pos=834170 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[20] COMP pos=881063 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[21] COMP pos=927956 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[22] COMP pos=974849 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[23] COMP pos=1021742 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[24] COMP pos=1068635 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[25] COMP pos=1115528 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[26] COMP pos=1162421 ds=62444 blen=46891 boff=21 foff=46881 flags=0x000a tok=3 lenc=11 lit=62440 dist=0
+block[27] COMP pos=1209312 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[28] COMP pos=1256204 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[29] COMP pos=1303097 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[30] COMP pos=1349990 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[31] COMP pos=1396883 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[32] COMP pos=1443775 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[33] COMP pos=1490668 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[34] COMP pos=1537561 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[35] COMP pos=1584454 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[36] COMP pos=1631347 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[37] COMP pos=1678239 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[38] COMP pos=1725132 ds=62440 blen=46895 boff=25 foff=46885 flags=0x000a tok=3 lenc=15 lit=62436 dist=0
+block[39] COMP pos=1772027 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[40] COMP pos=1818920 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[41] COMP pos=1865813 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[42] COMP pos=1912706 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[43] COMP pos=1959598 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[44] COMP pos=2006491 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[45] COMP pos=2053384 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[46] COMP pos=2100277 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[47] COMP pos=2147170 ds=62448 blen=46892 boff=16 foff=46882 flags=0x000a tok=2 lenc=6 lit=62446 dist=0
+block[48] COMP pos=2194062 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[49] COMP pos=2240954 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[50] COMP pos=2287847 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[51] COMP pos=2334740 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[52] COMP pos=2381632 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[53] COMP pos=2428525 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[54] COMP pos=2475418 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[55] COMP pos=2522311 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[56] COMP pos=2569204 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[57] COMP pos=2616097 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[58] COMP pos=2662990 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[59] COMP pos=2709883 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[60] COMP pos=2756775 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[61] COMP pos=2803668 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[62] COMP pos=2850561 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[63] COMP pos=2897454 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[64] COMP pos=2944347 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[65] COMP pos=2991240 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[66] COMP pos=3038133 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[67] COMP pos=3085026 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[68] COMP pos=3131918 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[69] COMP pos=3178811 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[70] COMP pos=3225704 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[71] COMP pos=3272597 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[72] COMP pos=3319489 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[73] COMP pos=3366382 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[74] COMP pos=3413275 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[75] COMP pos=3460168 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[76] COMP pos=3507061 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[77] COMP pos=3553953 ds=62444 blen=46892 boff=20 foff=46882 flags=0x000a tok=2 lenc=10 lit=62442 dist=0
+block[78] COMP pos=3600845 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[79] COMP pos=3647738 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[80] COMP pos=3694631 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[81] COMP pos=3741524 ds=17531 blen=13207 boff=15 foff=13197 flags=0x000a tok=1 lenc=5 lit=17531 dist=0
+block[82] END pos=3754731
+walk_blocks=82 sum_dec=5000000 in=5000000 match=1 walk_ok=1
+decode_same sel=0xe01 d=5000000 match=1
+decode_E05 d=5000000 match=1
+===== 0xE05 corp/sweepA64-100000.bin =====
+sel=0xe05 in=100000 enc=75757 enc_cap=1149600
+block[0] COMP pos=0 ds=15907 blen=12106 boff=172 foff=12096 flags=0x0412 tok=108 lenc=163 lit=15581 dist=105
+block[1] COMP pos=12106 ds=31977 blen=24221 boff=9 foff=24211 flags=0x0492 tok=179 lenc=278 lit=31438 dist=175
+block[2] COMP pos=36327 ds=52116 blen=39429 boff=9 foff=39419 flags=0x0492 tok=348 lenc=485 lit=51071 dist=339
+block[3] END pos=75756
+walk_blocks=3 sum_dec=100000 in=100000 match=1 walk_ok=1
+decode_same sel=0xe05 d=100000 match=1
+===== 0xE05 corp/sweepA64-250000.bin =====
+sel=0xe05 in=250000 enc=189302 enc_cap=1299600
+block[0] COMP pos=0 ds=15907 blen=12106 boff=172 foff=12096 flags=0x0412 tok=108 lenc=163 lit=15581 dist=105
+block[1] COMP pos=12106 ds=31977 blen=24221 boff=9 foff=24211 flags=0x0492 tok=179 lenc=278 lit=31438 dist=175
+block[2] COMP pos=36327 ds=60824 blen=45982 boff=9 foff=45972 flags=0x0492 tok=382 lenc=530 lit=59678 dist=372
+block[3] COMP pos=82309 ds=60431 blen=45732 boff=9 foff=45722 flags=0x0492 tok=479 lenc=660 lit=58986 dist=465
+block[4] COMP pos=128041 ds=60194 blen=45557 boff=9 foff=45547 flags=0x0492 tok=549 lenc=677 lit=58528 dist=540
+block[5] COMP pos=173598 ds=20667 blen=15703 boff=222 foff=15693 flags=0x0412 tok=155 lenc=213 lit=20197 dist=151
+block[6] END pos=189301
+walk_blocks=6 sum_dec=250000 in=250000 match=1 walk_ok=1
+decode_same sel=0xe05 d=250000 match=1
+===== 0xE05 corp/sweepA64-500000.bin =====
+sel=0xe05 in=500000 enc=378505 enc_cap=1549600
+block[0] COMP pos=0 ds=15907 blen=12106 boff=172 foff=12096 flags=0x0412 tok=108 lenc=163 lit=15581 dist=105
+block[1] COMP pos=12106 ds=31977 blen=24221 boff=9 foff=24211 flags=0x0492 tok=179 lenc=278 lit=31438 dist=175
+block[2] COMP pos=36327 ds=60824 blen=45982 boff=9 foff=45972 flags=0x0492 tok=382 lenc=530 lit=59678 dist=372
+block[3] COMP pos=82309 ds=60431 blen=45732 boff=9 foff=45722 flags=0x0492 tok=479 lenc=660 lit=58986 dist=465
+block[4] COMP pos=128041 ds=60194 blen=45557 boff=9 foff=45547 flags=0x0492 tok=549 lenc=677 lit=58528 dist=540
+block[5] COMP pos=173598 ds=60335 blen=45660 boff=9 foff=45650 flags=0x0492 tok=494 lenc=649 lit=58834 dist=487
+block[6] COMP pos=219258 ds=60141 blen=45517 boff=9 foff=45507 flags=0x0492 tok=566 lenc=677 lit=58420 dist=557
+block[7] COMP pos=264775 ds=60464 blen=45757 boff=9 foff=45747 flags=0x0492 tok=464 lenc=651 lit=59059 dist=456
+block[8] COMP pos=310532 ds=60224 blen=45572 boff=9 foff=45562 flags=0x0492 tok=550 lenc=660 lit=58560 dist=536
+block[9] COMP pos=356104 ds=29503 blen=22400 boff=9 foff=22390 flags=0x0492 tok=251 lenc=347 lit=28742 dist=248
+block[10] END pos=378504
+walk_blocks=10 sum_dec=500000 in=500000 match=1 walk_ok=1
+decode_same sel=0xe05 d=500000 match=1
+===== 0xE05 corp/sweepA64-1000000.bin =====
+sel=0xe05 in=1000000 enc=756849 enc_cap=2049600
+block[0] COMP pos=0 ds=15907 blen=12106 boff=172 foff=12096 flags=0x0412 tok=108 lenc=163 lit=15581 dist=105
+block[1] COMP pos=12106 ds=31977 blen=24221 boff=9 foff=24211 flags=0x0492 tok=179 lenc=278 lit=31438 dist=175
+block[2] COMP pos=36327 ds=60824 blen=45982 boff=9 foff=45972 flags=0x0492 tok=382 lenc=530 lit=59678 dist=372
+block[3] COMP pos=82309 ds=60431 blen=45732 boff=9 foff=45722 flags=0x0492 tok=479 lenc=660 lit=58986 dist=465
+block[4] COMP pos=128041 ds=60194 blen=45557 boff=9 foff=45547 flags=0x0492 tok=549 lenc=677 lit=58528 dist=540
+block[5] COMP pos=173598 ds=60335 blen=45660 boff=9 foff=45650 flags=0x0492 tok=494 lenc=649 lit=58834 dist=487
+block[6] COMP pos=219258 ds=60141 blen=45517 boff=9 foff=45507 flags=0x0492 tok=566 lenc=677 lit=58420 dist=557
+block[7] COMP pos=264775 ds=60464 blen=45757 boff=9 foff=45747 flags=0x0492 tok=464 lenc=651 lit=59059 dist=456
+block[8] COMP pos=310532 ds=60224 blen=45572 boff=9 foff=45562 flags=0x0492 tok=550 lenc=660 lit=58560 dist=536
+block[9] COMP pos=356104 ds=60132 blen=45533 boff=9 foff=45523 flags=0x0492 tok=550 lenc=721 lit=58464 dist=543
+block[10] COMP pos=401637 ds=60460 blen=45755 boff=9 foff=45745 flags=0x0492 tok=471 lenc=654 lit=59034 dist=459
+block[11] COMP pos=447392 ds=60692 blen=45909 boff=9 foff=45899 flags=0x0492 tok=418 lenc=581 lit=59425 dist=406
+block[12] COMP pos=493301 ds=60177 blen=45548 boff=9 foff=45538 flags=0x0492 tok=546 lenc=687 lit=58527 dist=535
+block[13] COMP pos=538849 ds=60580 blen=45826 boff=9 foff=45816 flags=0x0492 tok=460 lenc=608 lit=59181 dist=441
+block[14] COMP pos=584675 ds=60402 blen=45715 boff=9 foff=45705 flags=0x0492 tok=479 lenc=652 lit=58960 dist=469
+block[15] COMP pos=630390 ds=60416 blen=45733 boff=9 foff=45723 flags=0x0492 tok=484 lenc=665 lit=58946 dist=471
+block[16] COMP pos=676123 ds=60406 blen=45708 boff=9 foff=45698 flags=0x0492 tok=491 lenc=659 lit=58929 dist=475
+block[17] COMP pos=721831 ds=46238 blen=35017 boff=9 foff=35007 flags=0x0492 tok=410 lenc=503 lit=44999 dist=398
+block[18] END pos=756848
+walk_blocks=18 sum_dec=1000000 in=1000000 match=1 walk_ok=1
+decode_same sel=0xe05 d=1000000 match=1
+===== 0xE05 corp/sweepA64-2000000.bin =====
+sel=0xe05 in=2000000 enc=1513540 enc_cap=3049600
+block[0] COMP pos=0 ds=15907 blen=12106 boff=172 foff=12096 flags=0x0412 tok=108 lenc=163 lit=15581 dist=105
+block[1] COMP pos=12106 ds=31977 blen=24221 boff=9 foff=24211 flags=0x0492 tok=179 lenc=278 lit=31438 dist=175
+block[2] COMP pos=36327 ds=60824 blen=45982 boff=9 foff=45972 flags=0x0492 tok=382 lenc=530 lit=59678 dist=372
+block[3] COMP pos=82309 ds=60431 blen=45732 boff=9 foff=45722 flags=0x0492 tok=479 lenc=660 lit=58986 dist=465
+block[4] COMP pos=128041 ds=60194 blen=45557 boff=9 foff=45547 flags=0x0492 tok=549 lenc=677 lit=58528 dist=540
+block[5] COMP pos=173598 ds=60335 blen=45660 boff=9 foff=45650 flags=0x0492 tok=494 lenc=649 lit=58834 dist=487
+block[6] COMP pos=219258 ds=60141 blen=45517 boff=9 foff=45507 flags=0x0492 tok=566 lenc=677 lit=58420 dist=557
+block[7] COMP pos=264775 ds=60464 blen=45757 boff=9 foff=45747 flags=0x0492 tok=464 lenc=651 lit=59059 dist=456
+block[8] COMP pos=310532 ds=60224 blen=45572 boff=9 foff=45562 flags=0x0492 tok=550 lenc=660 lit=58560 dist=536
+block[9] COMP pos=356104 ds=60132 blen=45533 boff=9 foff=45523 flags=0x0492 tok=550 lenc=721 lit=58464 dist=543
+block[10] COMP pos=401637 ds=60460 blen=45755 boff=9 foff=45745 flags=0x0492 tok=471 lenc=654 lit=59034 dist=459
+block[11] COMP pos=447392 ds=60692 blen=45909 boff=9 foff=45899 flags=0x0492 tok=418 lenc=581 lit=59425 dist=406
+block[12] COMP pos=493301 ds=60177 blen=45548 boff=9 foff=45538 flags=0x0492 tok=546 lenc=687 lit=58527 dist=535
+block[13] COMP pos=538849 ds=60580 blen=45826 boff=9 foff=45816 flags=0x0492 tok=460 lenc=608 lit=59181 dist=441
+block[14] COMP pos=584675 ds=60402 blen=45715 boff=9 foff=45705 flags=0x0492 tok=479 lenc=652 lit=58960 dist=469
+block[15] COMP pos=630390 ds=60416 blen=45733 boff=9 foff=45723 flags=0x0492 tok=484 lenc=665 lit=58946 dist=471
+block[16] COMP pos=676123 ds=60406 blen=45708 boff=9 foff=45698 flags=0x0492 tok=491 lenc=659 lit=58929 dist=475
+block[17] COMP pos=721831 ds=60342 blen=45668 boff=9 foff=45658 flags=0x0492 tok=514 lenc=662 lit=58784 dist=498
+block[18] COMP pos=767499 ds=60445 blen=45756 boff=9 foff=45746 flags=0x0492 tok=472 lenc=664 lit=59019 dist=459
+block[19] COMP pos=813255 ds=61272 blen=46239 boff=9 foff=46229 flags=0x0492 tok=287 lenc=390 lit=60407 dist=274
+block[20] COMP pos=859494 ds=60246 blen=45600 boff=9 foff=45590 flags=0x0492 tok=531 lenc=672 lit=58627 dist=517
+block[21] COMP pos=905094 ds=60510 blen=45791 boff=9 foff=45781 flags=0x0492 tok=456 lenc=645 lit=59118 dist=447
+block[22] COMP pos=950885 ds=60069 blen=45469 boff=9 foff=45459 flags=0x0492 tok=590 lenc=695 lit=58275 dist=578
+block[23] COMP pos=996354 ds=60927 blen=46053 boff=9 foff=46043 flags=0x0492 tok=356 lenc=509 lit=59840 dist=349
+block[24] COMP pos=1042407 ds=60611 blen=45854 boff=9 foff=45844 flags=0x0492 tok=438 lenc=589 lit=59278 dist=429
+block[25] COMP pos=1088261 ds=60321 blen=45660 boff=9 foff=45650 flags=0x0492 tok=518 lenc=681 lit=58755 dist=500
+block[26] COMP pos=1133921 ds=60447 blen=45734 boff=9 foff=45724 flags=0x0492 tok=474 lenc=628 lit=59020 dist=461
+block[27] COMP pos=1179655 ds=60290 blen=45622 boff=9 foff=45612 flags=0x0492 tok=520 lenc=657 lit=58718 dist=511
+block[28] COMP pos=1225277 ds=60309 blen=45648 boff=9 foff=45638 flags=0x0492 tok=515 lenc=683 lit=58742 dist=502
+block[29] COMP pos=1270925 ds=60208 blen=45565 boff=9 foff=45555 flags=0x0492 tok=538 lenc=686 lit=58590 dist=523
+block[30] COMP pos=1316490 ds=60260 blen=45611 boff=9 foff=45601 flags=0x0492 tok=536 lenc=678 lit=58651 dist=517
+block[31] COMP pos=1362101 ds=60271 blen=45628 boff=9 foff=45618 flags=0x0492 tok=519 lenc=678 lit=58698 dist=511
+block[32] COMP pos=1407729 ds=60264 blen=45617 boff=9 foff=45607 flags=0x0492 tok=539 lenc=674 lit=58652 dist=517
+block[33] COMP pos=1453346 ds=60238 blen=45583 boff=9 foff=45573 flags=0x0492 tok=555 lenc=667 lit=58568 dist=532
+block[34] COMP pos=1498929 ds=19208 blen=14610 boff=217 foff=14600 flags=0x0412 tok=151 lenc=208 lit=18749 dist=147
+block[35] END pos=1513539
+walk_blocks=35 sum_dec=2000000 in=2000000 match=1 walk_ok=1
+decode_same sel=0xe05 d=2000000 match=1
+===== 0xE05 corp/sweepA64-5000000.bin =====
+sel=0xe05 in=5000000 enc=3780754 enc_cap=6049600
+block[0] COMP pos=0 ds=15907 blen=12106 boff=172 foff=12096 flags=0x0412 tok=108 lenc=163 lit=15581 dist=105
+block[1] COMP pos=12106 ds=31977 blen=24221 boff=9 foff=24211 flags=0x0492 tok=179 lenc=278 lit=31438 dist=175
+block[2] COMP pos=36327 ds=60824 blen=45982 boff=9 foff=45972 flags=0x0492 tok=382 lenc=530 lit=59678 dist=372
+block[3] COMP pos=82309 ds=60431 blen=45732 boff=9 foff=45722 flags=0x0492 tok=479 lenc=660 lit=58986 dist=465
+block[4] COMP pos=128041 ds=60194 blen=45557 boff=9 foff=45547 flags=0x0492 tok=549 lenc=677 lit=58528 dist=540
+block[5] COMP pos=173598 ds=60335 blen=45660 boff=9 foff=45650 flags=0x0492 tok=494 lenc=649 lit=58834 dist=487
+block[6] COMP pos=219258 ds=60141 blen=45517 boff=9 foff=45507 flags=0x0492 tok=566 lenc=677 lit=58420 dist=557
+block[7] COMP pos=264775 ds=60464 blen=45757 boff=9 foff=45747 flags=0x0492 tok=464 lenc=651 lit=59059 dist=456
+block[8] COMP pos=310532 ds=60224 blen=45572 boff=9 foff=45562 flags=0x0492 tok=550 lenc=660 lit=58560 dist=536
+block[9] COMP pos=356104 ds=60132 blen=45533 boff=9 foff=45523 flags=0x0492 tok=550 lenc=721 lit=58464 dist=543
+block[10] COMP pos=401637 ds=60460 blen=45755 boff=9 foff=45745 flags=0x0492 tok=471 lenc=654 lit=59034 dist=459
+block[11] COMP pos=447392 ds=60692 blen=45909 boff=9 foff=45899 flags=0x0492 tok=418 lenc=581 lit=59425 dist=406
+block[12] COMP pos=493301 ds=60177 blen=45548 boff=9 foff=45538 flags=0x0492 tok=546 lenc=687 lit=58527 dist=535
+block[13] COMP pos=538849 ds=60580 blen=45826 boff=9 foff=45816 flags=0x0492 tok=460 lenc=608 lit=59181 dist=441
+block[14] COMP pos=584675 ds=60402 blen=45715 boff=9 foff=45705 flags=0x0492 tok=479 lenc=652 lit=58960 dist=469
+block[15] COMP pos=630390 ds=60416 blen=45733 boff=9 foff=45723 flags=0x0492 tok=484 lenc=665 lit=58946 dist=471
+block[16] COMP pos=676123 ds=60406 blen=45708 boff=9 foff=45698 flags=0x0492 tok=491 lenc=659 lit=58929 dist=475
+block[17] COMP pos=721831 ds=60342 blen=45668 boff=9 foff=45658 flags=0x0492 tok=514 lenc=662 lit=58784 dist=498
+block[18] COMP pos=767499 ds=60445 blen=45756 boff=9 foff=45746 flags=0x0492 tok=472 lenc=664 lit=59019 dist=459
+block[19] COMP pos=813255 ds=61272 blen=46239 boff=9 foff=46229 flags=0x0492 tok=287 lenc=390 lit=60407 dist=274
+block[20] COMP pos=859494 ds=60246 blen=45600 boff=9 foff=45590 flags=0x0492 tok=531 lenc=672 lit=58627 dist=517
+block[21] COMP pos=905094 ds=60510 blen=45791 boff=9 foff=45781 flags=0x0492 tok=456 lenc=645 lit=59118 dist=447
+block[22] COMP pos=950885 ds=60069 blen=45469 boff=9 foff=45459 flags=0x0492 tok=590 lenc=695 lit=58275 dist=578
+block[23] COMP pos=996354 ds=60927 blen=46053 boff=9 foff=46043 flags=0x0492 tok=356 lenc=509 lit=59840 dist=349
+block[24] COMP pos=1042407 ds=60611 blen=45854 boff=9 foff=45844 flags=0x0492 tok=438 lenc=589 lit=59278 dist=429
+block[25] COMP pos=1088261 ds=60321 blen=45660 boff=9 foff=45650 flags=0x0492 tok=518 lenc=681 lit=58755 dist=500
+block[26] COMP pos=1133921 ds=60447 blen=45734 boff=9 foff=45724 flags=0x0492 tok=474 lenc=628 lit=59020 dist=461
+block[27] COMP pos=1179655 ds=60290 blen=45622 boff=9 foff=45612 flags=0x0492 tok=520 lenc=657 lit=58718 dist=511
+block[28] COMP pos=1225277 ds=60309 blen=45648 boff=9 foff=45638 flags=0x0492 tok=515 lenc=683 lit=58742 dist=502
+block[29] COMP pos=1270925 ds=60208 blen=45565 boff=9 foff=45555 flags=0x0492 tok=538 lenc=686 lit=58590 dist=523
+block[30] COMP pos=1316490 ds=60260 blen=45611 boff=9 foff=45601 flags=0x0492 tok=536 lenc=678 lit=58651 dist=517
+block[31] COMP pos=1362101 ds=60271 blen=45628 boff=9 foff=45618 flags=0x0492 tok=519 lenc=678 lit=58698 dist=511
+block[32] COMP pos=1407729 ds=60264 blen=45617 boff=9 foff=45607 flags=0x0492 tok=539 lenc=674 lit=58652 dist=517
+block[33] COMP pos=1453346 ds=60238 blen=45583 boff=9 foff=45573 flags=0x0492 tok=555 lenc=667 lit=58568 dist=532
+block[34] COMP pos=1498929 ds=60220 blen=45577 boff=9 foff=45567 flags=0x0492 tok=547 lenc=684 lit=58559 dist=532
+block[35] COMP pos=1544506 ds=62282 blen=46819 boff=66 foff=46809 flags=0x0412 tok=43 lenc=57 lit=62159 dist=39
+block[36] COMP pos=1591325 ds=60588 blen=45843 boff=9 foff=45833 flags=0x0492 tok=433 lenc=621 lit=59270 dist=426
+block[37] COMP pos=1637168 ds=60567 blen=45829 boff=9 foff=45819 flags=0x0492 tok=441 lenc=643 lit=59240 dist=426
+block[38] COMP pos=1682997 ds=60679 blen=45899 boff=9 foff=45889 flags=0x0492 tok=419 lenc=581 lit=59405 dist=409
+block[39] COMP pos=1728896 ds=60746 blen=45936 boff=9 foff=45926 flags=0x0492 tok=404 lenc=567 lit=59528 dist=391
+block[40] COMP pos=1774832 ds=60434 blen=45739 boff=9 foff=45729 flags=0x0492 tok=477 lenc=665 lit=58993 dist=463
+block[41] COMP pos=1820571 ds=61841 blen=46569 boff=203 foff=46559 flags=0x0412 tok=147 lenc=194 lit=61398 dist=143
+block[42] COMP pos=1867140 ds=60471 blen=45753 boff=9 foff=45743 flags=0x0492 tok=479 lenc=625 lit=59031 dist=463
+block[43] COMP pos=1912893 ds=60630 blen=45851 boff=9 foff=45841 flags=0x0492 tok=438 lenc=589 lit=59317 dist=422
+block[44] COMP pos=1958744 ds=60617 blen=45864 boff=9 foff=45854 flags=0x0492 tok=441 lenc=608 lit=59282 dist=424
+block[45] COMP pos=2004608 ds=60108 blen=45493 boff=9 foff=45483 flags=0x0492 tok=561 lenc=684 lit=58405 dist=552
+block[46] COMP pos=2050101 ds=60204 blen=45569 boff=9 foff=45559 flags=0x0492 tok=540 lenc=690 lit=58565 dist=531
+block[47] COMP pos=2095670 ds=61106 blen=46165 boff=9 foff=46155 flags=0x0492 tok=317 lenc=465 lit=60152 dist=304
+block[48] COMP pos=2141835 ds=61055 blen=46119 boff=9 foff=46109 flags=0x0492 tok=336 lenc=444 lit=60025 dist=329
+block[49] COMP pos=2187954 ds=60229 blen=45587 boff=9 foff=45577 flags=0x0492 tok=548 lenc=676 lit=58565 dist=533
+block[50] COMP pos=2233541 ds=60407 blen=45705 boff=9 foff=45695 flags=0x0492 tok=497 lenc=635 lit=58908 dist=482
+block[51] COMP pos=2279246 ds=62030 blen=46688 boff=153 foff=46678 flags=0x0412 tok=100 lenc=144 lit=61730 dist=96
+block[52] COMP pos=2325934 ds=61202 blen=46203 boff=407 foff=46193 flags=0x0412 tok=305 lenc=398 lit=60281 dist=294
+block[53] COMP pos=2372137 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[54] COMP pos=2419030 ds=62448 blen=46893 boff=15 foff=46883 flags=0x000a tok=1 lenc=5 lit=62448 dist=0
+block[55] COMP pos=2465923 ds=60359 blen=45697 boff=9 foff=45687 flags=0x0492 tok=498 lenc=692 lit=58839 dist=485
+block[56] COMP pos=2511620 ds=61350 blen=46328 boff=9 foff=46318 flags=0x0492 tok=257 lenc=401 lit=60581 dist=243
+block[57] COMP pos=2557948 ds=62436 blen=46895 boff=25 foff=46885 flags=0x0002 tok=3 lenc=11 lit=62430 dist=2
+block[58] COMP pos=2604843 ds=60658 blen=45859 boff=9 foff=45849 flags=0x0492 tok=431 lenc=573 lit=59361 dist=417
+block[59] COMP pos=2650702 ds=60513 blen=45794 boff=9 foff=45784 flags=0x0492 tok=459 lenc=639 lit=59117 dist=446
+block[60] COMP pos=2696496 ds=60735 blen=45921 boff=9 foff=45911 flags=0x0492 tok=412 lenc=559 lit=59488 dist=399
+block[61] COMP pos=2742417 ds=60390 blen=45703 boff=9 foff=45693 flags=0x0492 tok=500 lenc=649 lit=58871 dist=486
+block[62] COMP pos=2788120 ds=60082 blen=45474 boff=9 foff=45464 flags=0x0492 tok=597 lenc=698 lit=58273 dist=574
+block[63] COMP pos=2833594 ds=60499 blen=45772 boff=9 foff=45762 flags=0x0492 tok=452 lenc=633 lit=59130 dist=442
+block[64] COMP pos=2879366 ds=60246 blen=45607 boff=9 foff=45597 flags=0x0492 tok=527 lenc=698 lit=58646 dist=516
+block[65] COMP pos=2924973 ds=61421 blen=46361 boff=9 foff=46351 flags=0x0492 tok=236 lenc=371 lit=60707 dist=228
+block[66] COMP pos=2971334 ds=60286 blen=45638 boff=9 foff=45628 flags=0x0492 tok=521 lenc=687 lit=58702 dist=508
+block[67] COMP pos=3016972 ds=60651 blen=45881 boff=9 foff=45871 flags=0x0492 tok=426 lenc=583 lit=59355 dist=418
+block[68] COMP pos=3062853 ds=60689 blen=45911 boff=9 foff=45901 flags=0x0492 tok=412 lenc=606 lit=59445 dist=397
+block[69] COMP pos=3108764 ds=60380 blen=45699 boff=9 foff=45689 flags=0x0492 tok=495 lenc=647 lit=58874 dist=483
+block[70] COMP pos=3154463 ds=60641 blen=45855 boff=9 foff=45845 flags=0x0492 tok=430 lenc=588 lit=59342 dist=418
+block[71] COMP pos=3200318 ds=60708 blen=45906 boff=9 foff=45896 flags=0x0492 tok=411 lenc=581 lit=59482 dist=396
+block[72] COMP pos=3246224 ds=60066 blen=45473 boff=9 foff=45463 flags=0x0492 tok=588 lenc=713 lit=58299 dist=570
+block[73] COMP pos=3291697 ds=61781 blen=46554 boff=9 foff=46544 flags=0x0492 tok=151 lenc=232 lit=61327 dist=148
+block[74] COMP pos=3338251 ds=60273 blen=45604 boff=9 foff=45594 flags=0x0492 tok=524 lenc=650 lit=58676 dist=517
+block[75] COMP pos=3383855 ds=60325 blen=45654 boff=9 foff=45644 flags=0x0492 tok=519 lenc=668 lit=58747 dist=501
+block[76] COMP pos=3429509 ds=60386 blen=45687 boff=9 foff=45677 flags=0x0492 tok=501 lenc=649 lit=58875 dist=485
+block[77] COMP pos=3475196 ds=60010 blen=45439 boff=9 foff=45429 flags=0x0492 tok=596 lenc=739 lit=58205 dist=582
+block[78] COMP pos=3520635 ds=60768 blen=45927 boff=9 foff=45917 flags=0x0492 tok=406 lenc=533 lit=59545 dist=394
+block[79] COMP pos=3566562 ds=60435 blen=45739 boff=9 foff=45729 flags=0x0492 tok=486 lenc=658 lit=58961 dist=469
+block[80] COMP pos=3612301 ds=60238 blen=45585 boff=9 foff=45575 flags=0x0492 tok=546 lenc=665 lit=58594 dist=529
+block[81] COMP pos=3657886 ds=60337 blen=45661 boff=9 foff=45651 flags=0x0492 tok=514 lenc=669 lit=58787 dist=496
+block[82] COMP pos=3703547 ds=61620 blen=46457 boff=9 foff=46447 flags=0x0492 tok=198 lenc=275 lit=61016 dist=193
+block[83] COMP pos=3750004 ds=40613 blen=30749 boff=9 foff=30739 flags=0x0492 tok=274 lenc=385 lit=39786 dist=269
+block[84] END pos=3780753
+walk_blocks=84 sum_dec=5000000 in=5000000 match=1 walk_ok=1
+decode_same sel=0xe05 d=5000000 match=1

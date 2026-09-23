@@ -1,0 +1,3 @@
+0xe05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/corpA/deg_empty.bin
+0xe05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/corpA/deg_1A.bin
+0xe05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/corpA/deg_2AB.bin

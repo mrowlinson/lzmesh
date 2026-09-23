@@ -1,0 +1,41 @@
+{
+ "vec": "C2",
+ "name": "FZ-mirror (=r012)",
+ "clen": 35,
+ "hex": "012d00000018001800415858425907c740ff14000000000200000300030005000000ff",
+ "sha": "97cc8965485b4c7d",
+ "frame": {
+  "ds": 45,
+  "bo": 24,
+  "fo": 24,
+  "modes": 0,
+  "tokc": 3,
+  "lenc": 3,
+  "litc": 5,
+  "distc": 0,
+  "lenhex": "ff140000000002",
+  "lenok": false
+ },
+ "cap": 1069,
+ "legs": [
+  {
+   "rc": 10,
+   "outlen": 0,
+   "sha": "e3b0c44298fc1c14",
+   "outhex": ""
+  },
+  {
+   "rc": 10,
+   "outlen": 0,
+   "sha": "e3b0c44298fc1c14",
+   "outhex": ""
+  },
+  {
+   "rc": 10,
+   "outlen": 0,
+   "sha": "e3b0c44298fc1c14",
+   "outhex": ""
+  }
+ ],
+ "verdict": "ACC0/3"
+}

@@ -1,0 +1,26 @@
+DYLIB=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel/libcomp-270-sim.dylib
+__text addr=0x25d29f640 size=396484 (99121 words) fileoff=1600
+nm code syms: 504 (t=450 T=54)
+ranges in __text: 504 covered=396484B (100.00%) uncovered=0B
+gaps (unnamed regions): 0 total=0B
+capstone single-word decode: ok=98883 fail=238
+  first fails: ['0x25d2a5f8c', '0x25d2a5f9c', '0x25d2a5fac', '0x25d2a5fbc', '0x25d2a5fcc', '0x25d2a5fdc', '0x25d2a5fec', '0x25d2a5ffc', '0x25d2a600c', '0x25d2a601c', '0x25d2a602c', '0x25d2a603c', '0x25d2a604c', '0x25d2a605c', '0x25d2a6060', '0x25d2a6064', '0x25d2a6068', '0x25d2a606c', '0x25d2a6070', '0x25d2a6074']
+  fail word values: [(4294967295, 34), (50462976, 30), (4290838464, 16), (4264623664, 16), (117835012, 14), (4260429232, 12), (16777472, 8), (84148994, 8), (4275109584, 7), (4268818032, 7)]
+gap-start mnemonics (prologue scan):
+
+codec syms (msh_,Msh): 7
+  _msh_decode_scratch_size [0x25d29ffa4..0x25d29ffac) size=8 nwords=2 capstone-fail=0
+  _msh_decode_buffer [0x25d29ffac..0x25d2a0dc8) size=3612 nwords=903 capstone-fail=0
+  _MshDecoderFetchStream [0x25d2a0dc8..0x25d2a0ea8) size=224 nwords=56 capstone-fail=0
+  _msh_encode_scratch_size [0x25d2a0ea8..0x25d2a0edc) size=52 nwords=13 capstone-fail=0
+  _msh_encode_buffer [0x25d2a0edc..0x25d2a2dc0) size=7908 nwords=1977 capstone-fail=0
+  _MshEncoderFlush [0x25d2a2dc0..0x25d2a36e8) size=2344 nwords=586 capstone-fail=0
+  _MshEncoderAppendStream [0x25d2a36e8..0x25d2a37a0) size=184 nwords=46 capstone-fail=0
+codec total=14332B (3.61% of __text)
+codec contiguous: True span=[0x25d29ffa4..0x25d2a37a0) spanbytes=14332
+
+codec data syms: 4
+  0x25d30033c s _ZL14MshCopyFirst16Phj.rep_distance
+  0x25d30034c s _ZL14MshCopyFirst16Phj.rep_distance4
+  0x25d30035c s _ZL14MshCopyFirst16Phj.rep_distance8
+  0x25d3003a4 s _ZL14MshFilterMatchjj.maxDistance

@@ -1,0 +1,1 @@
+/Users/mrowlinson/Projects/LZMESH/tmp/re/arm64e/libcompression-ios270-a64e.dylib: Mach-O 64-bit dynamically linked shared library arm64e

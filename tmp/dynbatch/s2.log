@@ -1,0 +1,370 @@
+(lldb) command source -s 0 's2.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch/s2.lldb'.
+(lldb) # s2: full dispatcher disassembly + module list
+(lldb) target create ./mesh_batch
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch/mesh_batch' (arm64).
+(lldb) settings set target.run-args text
+(lldb) br set -n compression_decode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_decode_buffer, address = 0x000000019174d5a4
+(lldb) run
+input=text n=60102 enc=145
+blk1 comp ds=60102 bo=29 fo=134 region=105 flags=0x0002 tok=5 len=10 lit=110 dist=5
+end@144
+BEFORE-DECODE
+Process 9427 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch/mesh_batch' (arm64)
+Process 9427 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963095a4 libcompression.dylib`compression_decode_buffer
+libcompression.dylib`compression_decode_buffer:
+->  0x1963095a4 <+0>:  pacibsp 
+    0x1963095a8 <+4>:  stp    x28, x27, [sp, #-0x60]!
+    0x1963095ac <+8>:  stp    x26, x25, [sp, #0x10]
+    0x1963095b0 <+12>: stp    x24, x23, [sp, #0x20]
+Target 0: (mesh_batch) stopped.
+(lldb) register read x0 x1 x2 x3 x4 x5
+      x0 = 0x0000000100308008  mesh_batch`dec
+      x1 = 0x0000000000100000
+      x2 = 0x0000000100108008  mesh_batch`enc
+      x3 = 0x0000000000000091
+      x4 = 0x0000000000000000
+      x5 = 0x0000000000000e05
+(lldb) image list
+[  0] 37EBFE44-4176-4DFF-AE00-80D387D5769A 0x0000000100000000 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch/mesh_batch 
+      /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/dynbatch/mesh_batch.dSYM/Contents/Resources/DWARF/mesh_batch
+[  1] D341DDCB-7969-3A9C-8E03-0CF4751398A9 0x0000000185042000 /usr/lib/dyld 
+[  2] 4FDC9AA6-B344-37FE-B8C6-A4C94A038F57 0x000000019605a000 /usr/lib/libSystem.B.dylib 
+[  3] 5EC997EF-3ADA-360B-9FCD-5F940C83FA4E 0x000000019604b000 /usr/lib/system/libkeymgr.dylib 
+[  4] 80BAE197-E285-3F6E-A1EE-B77FE37D7E5D 0x0000000196055000 /usr/lib/system/libcache.dylib 
+[  5] C25CA2C2-8DE6-3DBB-A03F-B81A9A0DAF50 0x0000000196303000 /usr/lib/libcompression.dylib 
+[  6] 50DEADEC-3E99-3519-AFC3-4A3FEB3F14C3 0x0000000195ff5000 /usr/lib/system/libmacho.dylib 
+[  7] 7FD4AE22-86EF-382B-83F5-ADF9336C1160 0x00000001952dc000 /usr/lib/system/libquarantine.dylib 
+[  8] E6E6DFCF-6B2C-3F30-A59D-816CAB1190CE 0x0000000196048000 /usr/lib/system/libremovefile.dylib 
+[  9] 6F304731-D95D-3501-B4AD-F2934F7F2446 0x0000000185102000 /usr/lib/system/libsystem_blocks.dylib 
+[ 10] FBA7B23E-AA60-3A90-9AA4-A7A2E0AD63EE 0x00000001852d1000 /usr/lib/system/libsystem_c.dylib 
+[ 11] 1E8022D4-5A37-3A7A-8936-603E6FA88358 0x000000019603f000 /usr/lib/system/libsystem_collections.dylib 
+[ 12] F3EB66A7-7A24-3AE5-B6E8-9A37BB00F119 0x00000001936f3000 /usr/lib/system/libsystem_configuration.dylib 
+[ 13] 08A57205-555D-3792-8931-9D5B585AF326 0x00000001920a0000 /usr/lib/system/libsystem_containermanager.dylib 
+[ 14] 57248E07-11A5-3857-918E-4A3A63B69FE8 0x00000001959ee000 /usr/lib/system/libsystem_coreservices.dylib 
+[ 15] 4E66C888-993C-3E6A-A8DA-A949C01C5B67 0x00000001895b2000 /usr/lib/system/libsystem_darwin.dylib 
+[ 16] 61264923-2AA5-3658-B8C4-550C71E9D4B3 0x00000002b22c5000 /usr/lib/system/libsystem_darwindirectory.dylib 
+[ 17] DE22096F-1E5B-3D6E-8164-771582DD6391 0x000000019604c000 /usr/lib/system/libsystem_dnssd.dylib 
+[ 18] EDDE8E9C-A2CF-3931-BBB3-321CB852EB30 0x00000002b22c9000 /usr/lib/system/libsystem_eligibility.dylib 
+[ 19] 20C1CAB2-1F13-3426-8146-9CAE9FF2A33D 0x00000001852ce000 /usr/lib/system/libsystem_featureflags.dylib 
+[ 20] DFB5CE7F-A36E-36AA-BECE-1392D3D43607 0x000000019603b000 /usr/lib/system/libcompiler_rt.dylib 
+[ 21] 022BF08F-0B3A-3225-9E65-16D1553CE90D 0x0000000185287000 /usr/lib/system/libdispatch.dylib 
+[ 22] 2339CB57-FE5A-3154-A206-A76059C749EB 0x0000000185231000 /usr/lib/system/libsystem_malloc.dylib 
+[ 23] 22E1D190-486F-324F-ABA4-F36AB841BFE9 0x000000018bb69000 /usr/lib/system/libsystem_networkextension.dylib 
+[ 24] 58FD36D8-37A7-311C-80F2-8E64DD8710CF 0x0000000189a0c000 /usr/lib/system/libsystem_notify.dylib 
+[ 25] 72D95AF9-BF5E-3A84-81A6-BCC5BDB99857 0x0000000196030000 /usr/lib/system/libcopyfile.dylib 
+[ 26] DE037464-4C5D-3E96-A33F-2A4557CC6A20 0x0000000196045000 /usr/lib/system/libsystem_secinit.dylib 
+[ 27] B4D449B7-A821-3A9A-8019-E917B291F10A 0x000000018bc11000 /usr/lib/system/libsystem_asl.dylib 
+[ 28] F63BF418-8F75-34A4-AAF1-8CAF2B9B6A05 0x0000000185404000 /usr/lib/system/libsystem_kernel.dylib 
+[ 29] BC387AEB-1CEF-3513-92D7-D7F913596711 0x000000018545a000 /usr/lib/system/libsystem_info.dylib 
+[ 30] 5A1828C3-CBC2-3B85-BD07-C8ED10021A41 0x0000000185443000 /usr/lib/system/libsystem_pthread.dylib 
+[ 31] 41C99F45-C5E6-39DB-B1F2-A1BEA9D242A4 0x0000000196012000 /usr/lib/system/libcommonCrypto.dylib 
+[ 32] 6AE48824-EC44-3A8C-B501-BE57DBE892E7 0x00000002b22de000 /usr/lib/system/libsystem_trial.dylib 
+[ 33] 3070AB81-B082-39E8-8A00-EF88DDE9AC47 0x000000019601f000 /usr/lib/system/libunwind.dylib 
+[ 34] 080E4444-A0FB-3913-9756-4E470015F32F 0x0000000185450000 /usr/lib/system/libsystem_platform.dylib 
+[ 35] 807AA6C9-5D8A-3CA5-B4CE-FACE5296EF6A 0x000000018517c000 /usr/lib/system/libcorecrypto.dylib 
+[ 36] A3FB340F-3ED5-30F4-8B64-9D5860F64D35 0x0000000195fb6000 /usr/lib/system/libsystem_m.dylib 
+[ 37] 62863BCA-DD60-3D32-A9DB-89099BA6F3D7 0x000000018501b000 /usr/lib/system/libdyld.dylib 
+[ 38] 1E892B56-092E-3832-BDE3-DCE356D7A4FA 0x00000001936f8000 /usr/lib/system/libsystem_sandbox.dylib 
+[ 39] 7138ED99-7AA0-34EA-B35B-20EF6ADB1EED 0x00000002b22d4000 /usr/lib/system/libsystem_sanitizers.dylib 
+[ 40] 0791121F-B5FC-3F84-BF04-115E86D2D882 0x0000000185106000 /usr/lib/system/libxpc.dylib 
+[ 41] 60EE7884-9F4E-3184-A6AC-FA40A7A0297D 0x000000018dd08000 /usr/lib/system/libsystem_symptoms.dylib 
+[ 42] E359944B-D230-33F9-A04E-0C3B17C3326E 0x00000002b18d6000 /usr/lib/libRosetta.dylib 
+[ 43] BD27A84B-C9AE-3282-BBEA-3B6119837B5A 0x000000019cbbc000 /usr/lib/objc/libobjcMsgSend2.dylib 
+[ 44] C0680DF6-9900-3C29-A071-95A031686EF8 0x0000000184fc0000 /usr/lib/libobjc.A.dylib 
+[ 45] 2B34F3EF-C505-3D29-9656-E7CEE143585C 0x00000001976fe000 /usr/lib/liblzma.5.dylib 
+[ 46] B48A8E3E-A12A-3342-8321-428B555E965E 0x000000018515c000 /usr/lib/system/libsystem_trace.dylib 
+[ 47] C0860D68-DDFC-3BD7-8B06-DB0645CBBED4 0x00000001a4bbc000 /usr/lib/objc/libobjcMsgSend3.dylib 
+[ 48] B40D9B2A-E1EE-37ED-8004-711A1F263DE1 0x0000000194bbc000 /usr/lib/objc/libobjcMsgSend1.dylib 
+[ 49] 34A67969-21A0-39D6-BB81-8FDA5A2409DB 0x00000001d4bbc000 /usr/lib/objc/libobjcMsgSend9.dylib 
+[ 50] A21743EE-6E1C-3E74-97EA-7AF793DE4BDF 0x00000001853ea000 /usr/lib/libc++abi.dylib 
+[ 51] 248B7BCE-5B4C-34C7-A340-43D5228628C5 0x00000001c4bbc000 /usr/lib/objc/libobjcMsgSend7.dylib 
+[ 52] 117C1ED6-AE11-3D9E-B05B-844F35395552 0x0000000185010000 /usr/lib/libsharedcache.dylib 
+[ 53] 3E041BAD-A8E8-3069-B741-78CD1A45B176 0x00000001ccbbc000 /usr/lib/objc/libobjcMsgSend8.dylib 
+[ 54] 1E9BA4AA-B5DA-3CF3-80AC-4B880049573F 0x0000000185354000 /usr/lib/libc++.1.dylib 
+[ 55] 3913A71C-B29A-3AEA-820B-BEC40AC1861A 0x00000001b4bbc000 /usr/lib/objc/libobjcMsgSend5.dylib 
+[ 56] 9BC523A3-E167-3F6C-8CAE-0F3EBA671791 0x00000001bcbbc000 /usr/lib/objc/libobjcMsgSend6.dylib 
+[ 57] A6153BF5-622B-3B01-81B6-F64A365EF613 0x00000001acbbc000 /usr/lib/objc/libobjcMsgSend4.dylib 
+[ 58] 10AB03AA-FF1F-3FDC-9DFB-BFC40042C501 0x000000020cbbc000 /usr/lib/objc/libobjcMsgSend12.dylib 
+[ 59] 678186C0-8EAD-3B35-8CBB-00285B41E4A0 0x00000001dcbbc000 /usr/lib/objc/libobjcMsgSend10.dylib 
+[ 60] B6C0E14B-53AE-3E22-9ED5-1729C49F46F2 0x000000022cbbc000 /usr/lib/objc/libobjcMsgSend16.dylib 
+[ 61] 41179EDE-DC97-3BBE-8848-6400D12C1436 0x000000018cbbc000 /usr/lib/objc/libobjcMsgSend.dylib 
+[ 62] 07B4CF85-251B-301B-832B-20B315A59E19 0x0000000234bbc000 /usr/lib/objc/libobjcMsgSend17.dylib 
+[ 63] ABF53427-FA6F-3D0D-8F9D-7AD795CA5C92 0x0000000214bbc000 /usr/lib/objc/libobjcMsgSend13.dylib 
+[ 64] 94BBF2D6-722B-350D-8557-4D25A8E8D53A 0x000000026cbbc000 /usr/lib/objc/libobjcMsgSend24.dylib 
+[ 65] 74E67C8B-6BCA-3184-A18E-A97F370052C6 0x000000024cbbc000 /usr/lib/objc/libobjcMsgSend20.dylib 
+[ 66] 85A60286-5DE3-32BA-B18C-2A498B065C88 0x000000025cbbc000 /usr/lib/objc/libobjcMsgSend22.dylib 
+[ 67] 9A844C46-A6DA-34D4-8EBF-2AD775C30684 0x000000021cbbc000 /usr/lib/objc/libobjcMsgSend14.dylib 
+[ 68] 736F4D85-76F7-3B28-8D87-C07E8F7A0EF4 0x0000000244bbc000 /usr/lib/objc/libobjcMsgSend19.dylib 
+[ 69] 35481387-5A8E-3AE4-86A6-94CEB3CC8726 0x0000000274bbc000 /usr/lib/objc/libobjcMsgSend25.dylib 
+[ 70] E05CB08C-E956-36FA-8967-AE8E346A8D2C 0x00000001e4bbc000 /usr/lib/objc/libobjcMsgSend11.dylib 
+[ 71] 43E575B7-04DB-3999-A633-1A3B638BA6E3 0x000000023cbbc000 /usr/lib/objc/libobjcMsgSend18.dylib 
+[ 72] 5452A0D2-6B19-39BE-ADDD-80B7BCDE3A98 0x0000000264bbc000 /usr/lib/objc/libobjcMsgSend23.dylib 
+[ 73] FD424935-55A9-3650-955A-EED3441A1D19 0x0000000294bbc000 /usr/lib/objc/libobjcMsgSend27.dylib 
+[ 74] 6A31F809-BCBE-3E01-A367-E91FDACCE324 0x00000002ccbbc000 /usr/lib/objc/libobjcMsgSend34.dylib 
+[ 75] CC0D732F-98E7-3888-9E15-70984DA2FB04 0x0000000254bbc000 /usr/lib/objc/libobjcMsgSend21.dylib 
+[ 76] 9E0C8664-E7F4-39D1-AAFC-BD92B255E4E8 0x000000028cbbc000 /usr/lib/objc/libobjcMsgSend26.dylib 
+[ 77] 0985E20F-78C3-3466-A2B2-DBB95F7104A3 0x00000002b4bbc000 /usr/lib/objc/libobjcMsgSend31.dylib 
+[ 78] 7C995666-2B2D-3284-AA0A-EBF7C922838E 0x0000000224bbc000 /usr/lib/objc/libobjcMsgSend15.dylib 
+[ 79] 346E0484-48FA-369B-8A64-93B5F5341CFE 0x00000002c4bbc000 /usr/lib/objc/libobjcMsgSend33.dylib 
+[ 80] 9F05564A-9D12-372C-98FC-E9F0E6BE4F04 0x00000002acbbc000 /usr/lib/objc/libobjcMsgSend30.dylib 
+[ 81] 0D309D58-D576-3E5D-AD4B-6D55AB491702 0x00000002bcbbc000 /usr/lib/objc/libobjcMsgSend32.dylib 
+[ 82] 09BA7B97-7DF7-3C7F-932A-B6847662FC49 0x000000029cbbc000 /usr/lib/objc/libobjcMsgSend28.dylib 
+[ 83] 36D5BA3F-2139-30B0-8558-556764BE9813 0x00000002a4bbc000 /usr/lib/objc/libobjcMsgSend29.dylib 
+(lldb) dis -n compression_decode_buffer
+libcompression.dylib`compression_decode_buffer:
+->  0x1963095a4 <+0>:   pacibsp 
+    0x1963095a8 <+4>:   stp    x28, x27, [sp, #-0x60]!
+    0x1963095ac <+8>:   stp    x26, x25, [sp, #0x10]
+    0x1963095b0 <+12>:  stp    x24, x23, [sp, #0x20]
+    0x1963095b4 <+16>:  stp    x22, x21, [sp, #0x30]
+    0x1963095b8 <+20>:  stp    x20, x19, [sp, #0x40]
+    0x1963095bc <+24>:  stp    x29, x30, [sp, #0x50]
+    0x1963095c0 <+28>:  add    x29, sp, #0x50
+    0x1963095c4 <+32>:  mov    x19, x4
+    0x1963095c8 <+36>:  mov    x21, x3
+    0x1963095cc <+40>:  mov    x22, x2
+    0x1963095d0 <+44>:  mov    x23, x1
+    0x1963095d4 <+48>:  mov    x24, x0
+    0x1963095d8 <+52>:  mov    w8, #0xd00                ; =3328 
+    0x1963095dc <+56>:  eor    w8, w5, w8
+    0x1963095e0 <+60>:  mov    w9, #0xd05                ; =3333 
+    0x1963095e4 <+64>:  cmp    w8, #0x100
+    0x1963095e8 <+68>:  csel   w8, w9, w5, lo
+    0x1963095ec <+72>:  mov    w9, #0xa00                ; =2560 
+    0x1963095f0 <+76>:  eor    w9, w8, w9
+    0x1963095f4 <+80>:  mov    w10, #0xa18               ; =2584 
+    0x1963095f8 <+84>:  cmp    w9, #0x100
+    0x1963095fc <+88>:  csel   w8, w10, w8, lo
+    0x196309600 <+92>:  sub    w9, w8, #0xb00
+    0x196309604 <+96>:  mov    w10, #0xb02               ; =2818 
+    0x196309608 <+100>: cmp    w9, #0xa
+    0x19630960c <+104>: csel   w8, w10, w8, lo
+    0x196309610 <+108>: sub    w9, w8, #0x200
+    0x196309614 <+112>: mov    w10, #0x205               ; =517 
+    0x196309618 <+116>: cmp    w9, #0xa
+    0x19630961c <+120>: csel   w8, w10, w8, lo
+    0x196309620 <+124>: sub    w9, w8, #0x500
+    0x196309624 <+128>: mov    w10, #0x505               ; =1285 
+    0x196309628 <+132>: cmp    w9, #0xa
+    0x19630962c <+136>: csel   w26, w10, w8, lo
+    0x196309630 <+140>: mov    x0, x26
+    0x196309634 <+144>: bl     0x1963093d0               ; compression_decode_scratch_buffer_size
+    0x196309638 <+148>: mov    x20, x0
+    0x19630963c <+152>: cmp    x19, #0x0
+    0x196309640 <+156>: ccmp   x0, #0x0, #0x4, eq
+    0x196309644 <+160>: cset   w27, eq
+    0x196309648 <+164>: b.eq   0x19630965c               ; <+184>
+    0x19630964c <+168>: mov    x0, x20
+    0x196309650 <+172>: bl     0x19ccb3190
+    0x196309654 <+176>: mov    x19, x0
+    0x196309658 <+180>: cbz    x0, 0x196309710           ; <+364>
+    0x19630965c <+184>: mov    x25, #0x0                 ; =0 
+    0x196309660 <+188>: cmp    w26, #0x890
+    0x196309664 <+192>: b.gt   0x1963096a4               ; <+256>
+    0x196309668 <+196>: cmp    w26, #0x5ff
+    0x19630966c <+200>: b.le   0x196309718               ; <+372>
+    0x196309670 <+204>: sub    w8, w26, #0x600
+    0x196309674 <+208>: cmp    w8, #0x3
+    0x196309678 <+212>: b.lo   0x1963097f0               ; <+588>
+    0x19630967c <+216>: sub    w8, w26, #0x700
+    0x196309680 <+220>: cmp    w8, #0x3
+    0x196309684 <+224>: b.hs   0x196309808               ; <+612>
+    0x196309688 <+228>: mov    x0, x24
+    0x19630968c <+232>: mov    x1, x23
+    0x196309690 <+236>: mov    x2, x22
+    0x196309694 <+240>: mov    x3, x21
+    0x196309698 <+244>: mov    x4, x19
+    0x19630969c <+248>: bl     0x19633fac0               ; lzbitmap_decode_buffer
+    0x1963096a0 <+252>: b      0x196309944               ; <+928>
+    0x1963096a4 <+256>: cmp    w26, #0xbff
+    0x1963096a8 <+260>: b.le   0x196309754               ; <+432>
+    0x1963096ac <+264>: sub    w8, w26, #0xe00
+    0x1963096b0 <+268>: cmp    w8, #0x9
+    0x1963096b4 <+272>: mov    w9, #0x1                  ; =1 
+    0x1963096b8 <+276>: lsl    w8, w9, w8
+    0x1963096bc <+280>: mov    w9, #0x223                ; =547 
+    0x1963096c0 <+284>: and    w8, w8, w9
+    0x1963096c4 <+288>: ccmp   w8, #0x0, #0x4, ls
+    0x1963096c8 <+292>: b.ne   0x196309794               ; <+496>
+    0x1963096cc <+296>: sub    w8, w26, #0xc00
+    0x1963096d0 <+300>: cmp    w8, #0x20
+    0x1963096d4 <+304>: mov    w9, #0x1                  ; =1 
+    0x1963096d8 <+308>: lsl    x8, x9, x8
+    0x1963096dc <+312>: mov    x9, #0x100000001          ; =4294967297 
+    0x1963096e0 <+316>: movk   x9, #0x1, lsl #16
+    0x1963096e4 <+320>: and    x8, x8, x9
+    0x1963096e8 <+324>: ccmp   x8, #0x0, #0x4, ls
+    0x1963096ec <+328>: b.eq   0x19630987c               ; <+728>
+    0x1963096f0 <+332>: mov    x0, x24
+    0x1963096f4 <+336>: mov    x1, x23
+    0x1963096f8 <+340>: mov    x2, x22
+    0x1963096fc <+344>: mov    x3, x21
+    0x196309700 <+348>: mov    x4, x19
+    0x196309704 <+352>: mov    x5, x26
+    0x196309708 <+356>: bl     0x19633fa04               ; smb_decode_buffer
+    0x19630970c <+360>: b      0x196309944               ; <+928>
+    0x196309710 <+364>: mov    x25, #0x0                 ; =0 
+    0x196309714 <+368>: b      0x196309968               ; <+964>
+    0x196309718 <+372>: cmp    w26, #0x305
+    0x19630971c <+376>: b.gt   0x1963097b8               ; <+532>
+    0x196309720 <+380>: cmp    w26, #0x100
+    0x196309724 <+384>: b.eq   0x1963098f0               ; <+844>
+    0x196309728 <+388>: cmp    w26, #0x101
+    0x19630972c <+392>: b.eq   0x1963098a0               ; <+764>
+    0x196309730 <+396>: cmp    w26, #0x205
+    0x196309734 <+400>: b.ne   0x196309948               ; <+932>
+    0x196309738 <+404>: mov    x0, x24
+    0x19630973c <+408>: mov    x1, x23
+    0x196309740 <+412>: mov    x2, x22
+    0x196309744 <+416>: mov    x3, x21
+    0x196309748 <+420>: mov    x4, x19
+    0x19630974c <+424>: mov    w5, #0x0                  ; =0 
+    0x196309750 <+428>: b      0x1963097e8               ; <+580>
+    0x196309754 <+432>: cmp    w26, #0x8ff
+    0x196309758 <+436>: b.le   0x196309818               ; <+628>
+    0x19630975c <+440>: sub    w8, w26, #0x900
+    0x196309760 <+444>: cmp    w8, #0x2
+    0x196309764 <+448>: b.lo   0x196309864               ; <+704>
+    0x196309768 <+452>: cmp    w26, #0xa18
+    0x19630976c <+456>: b.eq   0x1963098d8               ; <+820>
+    0x196309770 <+460>: cmp    w26, #0xb02
+    0x196309774 <+464>: b.ne   0x196309948               ; <+932>
+    0x196309778 <+468>: mov    x0, x24
+    0x19630977c <+472>: mov    x1, x23
+    0x196309780 <+476>: mov    x2, x22
+    0x196309784 <+480>: mov    x3, x21
+    0x196309788 <+484>: mov    x4, x19
+    0x19630978c <+488>: bl     0x19635bdd4               ; brotli_decode_buffer
+    0x196309790 <+492>: b      0x196309944               ; <+928>
+    0x196309794 <+496>: and    w5, w26, #0xff
+    0x196309798 <+500>: mov    x0, x24
+    0x19630979c <+504>: mov    x1, x23
+    0x1963097a0 <+508>: mov    x2, x22
+    0x1963097a4 <+512>: mov    x3, x21
+    0x1963097a8 <+516>: mov    x4, x19
+    0x1963097ac <+520>: bl     0x19630dbe0               ; msh_decode_buffer
+    0x1963097b0 <+524>: mov    w25, w0
+    0x1963097b4 <+528>: b      0x196309948               ; <+932>
+    0x1963097b8 <+532>: cmp    w26, #0x306
+    0x1963097bc <+536>: b.eq   0x19630990c               ; <+872>
+    0x1963097c0 <+540>: cmp    w26, #0x407
+    0x1963097c4 <+544>: b.eq   0x1963098bc               ; <+792>
+    0x1963097c8 <+548>: cmp    w26, #0x505
+    0x1963097cc <+552>: b.ne   0x196309948               ; <+932>
+    0x1963097d0 <+556>: mov    x0, x24
+    0x1963097d4 <+560>: mov    x1, x23
+    0x1963097d8 <+564>: mov    x2, x22
+    0x1963097dc <+568>: mov    x3, x21
+    0x1963097e0 <+572>: mov    x4, x19
+    0x1963097e4 <+576>: mov    w5, #0x1                  ; =1 
+    0x1963097e8 <+580>: bl     0x196345dfc               ; zlib_decode_buffer
+    0x1963097ec <+584>: b      0x196309944               ; <+928>
+    0x1963097f0 <+588>: mov    x0, x24
+    0x1963097f4 <+592>: mov    x1, x23
+    0x1963097f8 <+596>: mov    x2, x22
+    0x1963097fc <+600>: mov    x3, x21
+    0x196309800 <+604>: bl     0x19633fa34               ; lzbitmap_fast_decode_buffer
+    0x196309804 <+608>: b      0x196309944               ; <+928>
+    0x196309808 <+612>: sub    w8, w26, #0x801
+    0x19630980c <+616>: cmp    w8, #0x2
+    0x196309810 <+620>: b.lo   0x196309844               ; <+672>
+    0x196309814 <+624>: b      0x196309948               ; <+932>
+    0x196309818 <+628>: cmp    w26, #0x891
+    0x19630981c <+632>: b.eq   0x196309844               ; <+672>
+    0x196309820 <+636>: cmp    w26, #0x8a1
+    0x196309824 <+640>: b.ne   0x196309948               ; <+932>
+    0x196309828 <+644>: mov    x0, x24
+    0x19630982c <+648>: mov    x1, x23
+    0x196309830 <+652>: mov    x2, x22
+    0x196309834 <+656>: mov    x3, x21
+    0x196309838 <+660>: mov    x4, x19
+    0x19630983c <+664>: bl     0x196332b8c               ; lzfse_decode_buffer_iboot
+    0x196309840 <+668>: b      0x196309944               ; <+928>
+    0x196309844 <+672>: mov    x0, x24
+    0x196309848 <+676>: mov    x1, x23
+    0x19630984c <+680>: mov    x2, x22
+    0x196309850 <+684>: mov    x3, x21
+    0x196309854 <+688>: mov    x4, x19
+    0x196309858 <+692>: mov    x5, x26
+    0x19630985c <+696>: bl     0x196309988               ; lzfse_decode_buffer
+    0x196309860 <+700>: b      0x196309944               ; <+928>
+    0x196309864 <+704>: mov    x0, x24
+    0x196309868 <+708>: mov    x1, x23
+    0x19630986c <+712>: mov    x2, x22
+    0x196309870 <+716>: mov    x3, x21
+    0x196309874 <+720>: bl     0x196309b40               ; lzvn_decode_buffer
+    0x196309878 <+724>: b      0x196309944               ; <+928>
+    0x19630987c <+728>: cmp    w26, #0xd05
+    0x196309880 <+732>: b.ne   0x196309948               ; <+932>
+    0x196309884 <+736>: mov    x0, x24
+    0x196309888 <+740>: mov    x1, x23
+    0x19630988c <+744>: mov    x2, x22
+    0x196309890 <+748>: mov    x3, x21
+    0x196309894 <+752>: mov    x4, x19
+    0x196309898 <+756>: bl     0x196323a18               ; rav_decode_buffer
+    0x19630989c <+760>: b      0x196309944               ; <+928>
+    0x1963098a0 <+764>: mov    x0, x24
+    0x1963098a4 <+768>: mov    x1, x23
+    0x1963098a8 <+772>: mov    x2, x22
+    0x1963098ac <+776>: mov    x3, x21
+    0x1963098b0 <+780>: mov    x4, x19
+    0x1963098b4 <+784>: bl     0x196331d20               ; lz4raw_decode_buffer
+    0x1963098b8 <+788>: b      0x196309944               ; <+928>
+    0x1963098bc <+792>: mov    x0, x24
+    0x1963098c0 <+796>: mov    x1, x23
+    0x1963098c4 <+800>: mov    x2, x22
+    0x1963098c8 <+804>: mov    x3, x21
+    0x1963098cc <+808>: mov    x4, x19
+    0x1963098d0 <+812>: bl     0x196345fa8               ; lzx_decode_buffer
+    0x1963098d4 <+816>: b      0x196309944               ; <+928>
+    0x1963098d8 <+820>: mov    x0, x24
+    0x1963098dc <+824>: mov    x1, x23
+    0x1963098e0 <+828>: mov    x2, x22
+    0x1963098e4 <+832>: mov    x3, x21
+    0x1963098e8 <+836>: bl     0x196328828               ; lz24_decode_buffer
+    0x1963098ec <+840>: b      0x196309944               ; <+928>
+    0x1963098f0 <+844>: mov    x0, x24
+    0x1963098f4 <+848>: mov    x1, x23
+    0x1963098f8 <+852>: mov    x2, x22
+    0x1963098fc <+856>: mov    x3, x21
+    0x196309900 <+860>: mov    x4, x19
+    0x196309904 <+864>: bl     0x19630bc90               ; lz4_decode_buffer
+    0x196309908 <+868>: b      0x196309944               ; <+928>
+    0x19630990c <+872>: mov    x0, x24
+    0x196309910 <+876>: mov    x1, x23
+    0x196309914 <+880>: mov    x2, x22
+    0x196309918 <+884>: mov    x3, x21
+    0x19630991c <+888>: mov    x4, x19
+    0x196309920 <+892>: bl     0x1963635c8               ; lzma_xz_buffer_decode
+    0x196309924 <+896>: mov    x25, x0
+    0x196309928 <+900>: cbnz   x0, 0x196309948           ; <+932>
+    0x19630992c <+904>: mov    x0, x24
+    0x196309930 <+908>: mov    x1, x23
+    0x196309934 <+912>: mov    x2, x22
+    0x196309938 <+916>: mov    x3, x21
+    0x19630993c <+920>: mov    x4, #0x0                  ; =0 
+    0x196309940 <+924>: bl     0x19633e590               ; lzma_decode_buffer
+    0x196309944 <+928>: mov    x25, x0
+    0x196309948 <+932>: tbnz   w27, #0x0, 0x196309968    ; <+964>
+    0x19630994c <+936>: mov    x0, x19
+    0x196309950 <+940>: mov    x1, x20
+    0x196309954 <+944>: mov    w2, #0x0                  ; =0 
+    0x196309958 <+948>: mov    x3, x20
+    0x19630995c <+952>: bl     0x19cca9fa0
+    0x196309960 <+956>: mov    x0, x19
+    0x196309964 <+960>: bl     0x19cca80e0
+    0x196309968 <+964>: mov    x0, x25
+    0x19630996c <+968>: ldp    x29, x30, [sp, #0x50]
+    0x196309970 <+972>: ldp    x20, x19, [sp, #0x40]
+    0x196309974 <+976>: ldp    x22, x21, [sp, #0x30]
+    0x196309978 <+980>: ldp    x24, x23, [sp, #0x20]
+    0x19630997c <+984>: ldp    x26, x25, [sp, #0x10]
+    0x196309980 <+988>: ldp    x28, x27, [sp], #0x60
+    0x196309984 <+992>: retab  
+(lldb) process kill
+Process 9427 exited with status = 9 (0x00000009) killed
+(lldb) quit

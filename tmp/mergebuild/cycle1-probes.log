@@ -1,0 +1,13 @@
+=== cycle1 direct port_cli probes ===
+date: 2026-09-17T08:31:39Z
+sel=e00 pat=zeros enc_exit=0 enc_bytes=    1030 enc_sha=e09248a193832bc1f4a913bf0490b26c617bf1c8321ca2cef251d5cbe01a4e9d dec_exit=0 roundtrip=OK
+sel=e00 pat=text enc_exit=0 enc_bytes=    1030 enc_sha=8a49fd3924e10a8a45704b6bcbafafda07688a591e3e072ac894d6e82dd50da2 dec_exit=0 roundtrip=OK
+sel=e01 pat=zeros enc_exit=0 enc_bytes=    1030 enc_sha=e09248a193832bc1f4a913bf0490b26c617bf1c8321ca2cef251d5cbe01a4e9d dec_exit=0 roundtrip=OK
+sel=e01 pat=text enc_exit=0 enc_bytes=    1030 enc_sha=8a49fd3924e10a8a45704b6bcbafafda07688a591e3e072ac894d6e82dd50da2 dec_exit=0 roundtrip=OK
+sel=e05 pat=zeros enc_exit=0 enc_bytes=    1030 enc_sha=e09248a193832bc1f4a913bf0490b26c617bf1c8321ca2cef251d5cbe01a4e9d dec_exit=0 roundtrip=OK
+sel=e05 pat=text enc_exit=0 enc_bytes=    1030 enc_sha=8a49fd3924e10a8a45704b6bcbafafda07688a591e3e072ac894d6e82dd50da2 dec_exit=0 roundtrip=OK
+sel=e09 pat=zeros enc_exit=0 enc_bytes=    1030 enc_sha=e09248a193832bc1f4a913bf0490b26c617bf1c8321ca2cef251d5cbe01a4e9d dec_exit=0 roundtrip=OK
+sel=e09 pat=text enc_exit=0 enc_bytes=    1030 enc_sha=8a49fd3924e10a8a45704b6bcbafafda07688a591e3e072ac894d6e82dd50da2 dec_exit=0 roundtrip=OK
+=== determinism re-run (text e05) ===
+8a49fd3924e10a8a45704b6bcbafafda07688a591e3e072ac894d6e82dd50da2  -
+8a49fd3924e10a8a45704b6bcbafafda07688a591e3e072ac894d6e82dd50da2  -

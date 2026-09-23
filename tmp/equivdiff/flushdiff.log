@@ -1,0 +1,42 @@
+(lldb) command script import ./flushdiff.py
+flushdiff: command installed
+(lldb) flushdiff
+Process 55227 exited with status = 9 (0x00000009) killed
+flushdiff: flush fullinv(47): addx112 ldrx105 strx61 movx52 subx26 lslx26 cmpx22 stpx16 orrx15 lsrx14 ldpx13 ld1.sx12 clzx10 andx10 bicx10 subsx9 blx9 b.nex8 bx8 strbx6 sturx5 cselx5 ldurx5 strhx5 b.hix4 b.lox4 st1.sx4 add.4sx4 cbzx4 adrpx3 b.lsx3 b.eqx3 ccmpx3 b.hsx3 dup.4sx3 ldrbx2 shl.4sx2 sturhx2 pacibspx1 movi.2dx1 retabx1 mul.4sx1 ubfizx1 sub.4sx1 addv.4sx1 fmovx1 b.lex1
+flushdiff: flush+0x15c movi.2d v0, #0000000000000000
+flushdiff: flush+0x280 dup.4s v0, w11
+flushdiff: flush+0x284 dup.4s v1, w10
+flushdiff: flush+0x290 mul.4s v1, v1, v2
+flushdiff: flush+0x298 dup.4s v2, w11
+flushdiff: flush+0x2c4 shl.4s v3, v1, #0x3
+flushdiff: flush+0x2fc st1.s { v3 }[2], [x16]
+flushdiff: flush+0x300 st1.s { v3 }[3], [x7]
+flushdiff: flush+0x314 add.4s v3, v1, v0
+flushdiff: flush+0x32c st1.s { v3 }[2], [x16]
+flushdiff: flush+0x330 st1.s { v3 }[3], [x0]
+flushdiff: flush+0x338 add.4s v1, v1, v2
+flushdiff: flush+0x670 ld1.s { v0 }[1], [x11]
+flushdiff: flush+0x674 ld1.s { v0 }[2], [x12]
+flushdiff: flush+0x678 ld1.s { v0 }[3], [x13]
+flushdiff: flush+0x688 ld1.s { v1 }[1], [x11]
+flushdiff: flush+0x68c ld1.s { v1 }[2], [x12]
+flushdiff: flush+0x690 ld1.s { v1 }[3], [x13]
+flushdiff: flush+0x6a0 ld1.s { v2 }[1], [x11]
+flushdiff: flush+0x6a8 ld1.s { v2 }[2], [x12]
+flushdiff: flush+0x6ac ld1.s { v2 }[3], [x11]
+flushdiff: flush+0x6bc ld1.s { v3 }[1], [x11]
+flushdiff: flush+0x6c0 ld1.s { v3 }[2], [x12]
+flushdiff: flush+0x6c4 ld1.s { v3 }[3], [x13]
+flushdiff: flush+0x6c8 add.4s v0, v0, v2
+flushdiff: flush+0x6cc add.4s v1, v1, v3
+flushdiff: flush+0x6d0 shl.4s v1, v1, #0x3
+flushdiff: flush+0x6d4 sub.4s v0, v0, v1
+flushdiff: flush+0x6d8 addv.4s s0, v0
+flushdiff: decode fullinv(44): addx110 movx72 cmpx70 ldrx64 lsrx57 strx53 sturx40 lslx40 subx36 ldrbx36 orrx28 b.hix25 stpx23 andx20 ldurx20 ldrhx19 ldpx17 bicx17 bfxilx17 bx16 cselx15 subsx11 b.hsx10 b.lox10 adrpx9 b.nex9 clzx8 strbx8 negx8 b.lsx7 blx7 b.eqx6 cbzx5 tbnzx5 ubfxx4 cbnzx2 movi.2dx2 ldurhx2 pacibspx1 b.ltx1 ccmpx1 b.gtx1 mvnx1 retabx1
+flushdiff: decode+0x44 movi.2d v0, #0000000000000000
+flushdiff: decode+0x1e0 movi.2d v0, #0000000000000000
+flushdiff: encode fullinv(50): addx319 ldrx275 movx234 cmpx209 subx129 strx122 bx80 b.nex64 ldrbx48 eorx40 b.eqx37 movkx36 cselx33 clzx33 lsrx32 b.hsx30 b.hix29 cbzx22 rbitx22 mulx21 b.lox20 strbx18 sturx15 tstx15 lslx14 ldpx12 stpx10 subsx10 andx9 blx8 adrpx7 b.ltx7 ldrhx6 b.gex5 cbnzx4 ccmpx4 b.lsx4 csnegx3 bfix3 bicx3 orrx3 retx2 b.lex2 tbzx2 pacibspx1 movi.2dx1 movi.2sx1 b.gtx1 tbnzx1 autibspx1
+flushdiff: encode+0x48 movi.2d v0, #0000000000000000
+flushdiff: encode+0x134 movi.2s v0, #0x40, lsl #8
+flushdiff: done
+(lldb) quit

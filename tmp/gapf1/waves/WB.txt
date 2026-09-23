@@ -1,0 +1,23 @@
+# WB compact: cell pred auto_E05 mok enc_len modes counts term
+F1-010       pred=LAZY+1         auto=LAZY+1 ml=41 d=60 nd=1 rep=None lit=26 tok=ff mok=1 enc=185 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=7/lit=143/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 34, 70, 1, 'ff', None, 1), (2, 171, 26, 41, 60, 1, 'ff', None, 0), (3, 229, 17, 95, 1, 1, 'ff', None, 0)]
+F1-011       pred=LAZY+1         auto=LAZY+1 ml=42 d=60 nd=1 rep=None lit=25 tok=ff mok=1 enc=184 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=7/lit=142/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 35, 70, 1, 'ff', None, 1), (2, 171, 25, 42, 60, 1, 'ff', None, 0), (3, 230, 17, 95, 1, 1, 'ff', None, 0)]
+F1-012       pred=LAZY+1         auto=LAZY+1 ml=43 d=60 nd=1 rep=None lit=24 tok=ff mok=1 enc=183 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=7/lit=141/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 36, 70, 1, 'ff', None, 1), (2, 171, 24, 43, 60, 1, 'ff', None, 0), (3, 231, 17, 95, 1, 1, 'ff', None, 0)]
+F1-013       pred=LAZY+1         auto=LAZY+1 ml=44 d=60 nd=1 rep=None lit=23 tok=ff mok=1 enc=182 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=7/lit=140/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 37, 70, 1, 'ff', None, 1), (2, 171, 23, 44, 60, 1, 'ff', None, 0), (3, 232, 17, 95, 1, 1, 'ff', None, 0)]
+F1-014       pred=LAZY+1         auto=LAZY+1 ml=45 d=60 nd=1 rep=None lit=22 tok=ff mok=1 enc=181 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=7/lit=139/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 38, 70, 1, 'ff', None, 1), (2, 171, 22, 45, 60, 1, 'ff', None, 0), (3, 233, 17, 95, 1, 1, 'ff', None, 0)]
+F1-015       pred=TAKE           auto=TAKE ml=40 d=130 nd=1 rep=None lit=20 tok=ff mok=1 enc=180 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=7/lit=137/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 39, 70, 1, 'ff', None, 1), (2, 170, 20, 40, 130, 1, 'ff', None, 1), (3, 210, 0, 7, 60, 0, '15', 2, None), (4, 234, 17, 95, 1, 1, 'ff', None, 0)]
+F1-016       pred=TAKE           auto=TAKE ml=41 d=130 nd=1 rep=None lit=19 tok=ff mok=1 enc=179 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=7/lit=136/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 40, 70, 1, 'ff', None, 1), (2, 170, 19, 41, 130, 1, 'ff', None, 1), (3, 211, 0, 7, 60, 0, '15', 2, None), (4, 235, 17, 95, 1, 1, 'ff', None, 0)]
+F1-017       pred=TAKE           auto=TAKE ml=42 d=130 nd=1 rep=None lit=18 tok=ff mok=1 enc=178 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=7/lit=135/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 41, 70, 1, 'ff', None, 1), (2, 170, 18, 42, 130, 1, 'ff', None, 1), (3, 212, 0, 7, 60, 0, '15', 2, None), (4, 236, 17, 95, 1, 1, 'ff', None, 0)]
+F1-018       pred=TAKE           auto=TAKE ml=43 d=130 nd=1 rep=None lit=17 tok=ff mok=1 enc=177 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=7/lit=134/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 42, 70, 1, 'ff', None, 1), (2, 170, 17, 43, 130, 1, 'ff', None, 1), (3, 213, 0, 7, 60, 0, '15', 2, None), (4, 237, 17, 95, 1, 1, 'ff', None, 0)]
+F1-019       pred=TAKE           auto=TAKE ml=44 d=130 nd=1 rep=None lit=16 tok=ff mok=1 enc=176 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=7/lit=133/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 43, 70, 1, 'ff', None, 1), (2, 170, 16, 44, 130, 1, 'ff', None, 1), (3, 214, 0, 7, 60, 0, '15', 2, None), (4, 238, 17, 95, 1, 1, 'ff', None, 0)]
+F1-020       pred=TAKE           auto=TAKE ml=45 d=130 nd=1 rep=None lit=15 tok=ff mok=1 enc=175 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=7/lit=132/dc=4 term=n(95,1,None) walk=True
+  E05toks: [(0, 80, 79, 11, 60, 1, 'e9', None, 0), (1, 111, 20, 44, 70, 1, 'ff', None, 1), (2, 170, 15, 45, 130, 1, 'ff', None, 1), (3, 215, 0, 7, 60, 0, '15', 2, None), (4, 239, 17, 95, 1, 1, 'ff', None, 0)]

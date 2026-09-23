@@ -1,0 +1,25 @@
+Process:         port_cli [64712]
+Path:            /Users/USER/*/port_cli
+Load Address:    0x102a0c000
+Identifier:      port_cli
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [64709]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:33:10.423 -0400
+Launch Time:     2026-09-17 15:33:10.411 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2432K
+Physical footprint (peak):  2432K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 64712: 189 nodes malloced for 15 KB
+Process 64712: 0 leaks for 0 total leaked bytes.
+

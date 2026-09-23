@@ -1,0 +1,7 @@
+C l1 lead51: 0x09->0x01 ret=5440 ACCEPT (exp accept)
+C l1 suf45: 0x22->0x02 ret=5440 MISDECODE (exp mis/rej)
+D l5 lead44: 0x1f->0x0f ret=9180 ACCEPT (exp accept)
+D l5 suf38: 0x45->0x05 ret=9180 MISDECODE (exp mis/rej)
+G l1 sum8 lead63: 0x98->0x18 ret=7516 ACCEPT (exp accept)
+F l1 sum8 lead65: 0x03->0x01 ret=8956 ACCEPT (exp accept)
+F l1 suf57: 0x82->0x80 ret=8956 MISDECODE (exp mis/rej)

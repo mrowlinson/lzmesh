@@ -1,0 +1,6 @@
+exit=0
+PASS  db7 T10 accept
+PASS  db7 T62912 accept
+PASS  db7 T62913 reject
+---
+m16-db7: pass=3 fail=0

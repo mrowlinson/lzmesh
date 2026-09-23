@@ -1,0 +1,46 @@
+CELL lead1-e01 n=25 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=25 olen=25 pin=25 pinok=True modeok=True modegot=48 phdr=(25, 14, 14) ohdr=(25, 14, 14) fdiff=-1 plast=ff
+CELL lead1-e05 n=25 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=25 olen=25 pin=25 pinok=True modeok=True modegot=48 phdr=(25, 14, 14) ohdr=(25, 14, 14) fdiff=-1 plast=ff
+CELL lead1-e09 n=25 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=25 olen=25 pin=25 pinok=True modeok=True modegot=48 phdr=(25, 14, 14) ohdr=(25, 14, 14) fdiff=-1 plast=ff
+CELL lead2-e01 n=26 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=27 olen=27 pin=27 pinok=True phdr=(26, 16, 16) ohdr=(26, 16, 16) fdiff=-1 plast=ff
+CELL lead2-e05 n=26 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=27 olen=27 pin=27 pinok=True phdr=(26, 16, 16) ohdr=(26, 16, 16) fdiff=-1 plast=ff
+CELL lead2-e09 n=26 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=27 olen=27 pin=27 pinok=True phdr=(26, 16, 16) ohdr=(26, 16, 16) fdiff=-1 plast=ff
+CELL litsingle-e01 n=25 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=26 olen=26 pin=26 pinok=True phdr=(25, 15, 15) ohdr=(25, 15, 15) fdiff=-1 plast=ff
+CELL litsingle-e05 n=25 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=26 olen=26 pin=26 pinok=True phdr=(25, 15, 15) ohdr=(25, 15, 15) fdiff=-1 plast=ff
+CELL litsingle-e09 n=25 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=26 olen=26 pin=26 pinok=True phdr=(25, 15, 15) ohdr=(25, 15, 15) fdiff=-1 plast=ff
+CELL lead1solo-e01 n=25 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=24 olen=24 pin=24 pinok=True modeok=True modegot=48 phdr=(25, 13, 13) ohdr=(25, 13, 13) fdiff=-1 plast=ff
+CELL lead1solo-e05 n=25 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=24 olen=24 pin=24 pinok=True modeok=True modegot=48 phdr=(25, 13, 13) ohdr=(25, 13, 13) fdiff=-1 plast=ff
+CELL lead1solo-e09 n=25 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=24 olen=24 pin=24 pinok=True modeok=True modegot=48 phdr=(25, 13, 13) ohdr=(25, 13, 13) fdiff=-1 plast=ff
+CELL lead1len-e01 n=33 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=26 olen=26 pin=26 pinok=True modeok=True modegot=08 phdr=(33, 15, 15) ohdr=(33, 15, 15) fdiff=-1 plast=ff
+CELL lead1len-e05 n=33 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=26 olen=26 pin=26 pinok=True modeok=True modegot=08 phdr=(33, 15, 15) ohdr=(33, 15, 15) fdiff=-1 plast=ff
+CELL lead1len-e09 n=33 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=26 olen=26 pin=26 pinok=True modeok=True modegot=08 phdr=(33, 15, 15) ohdr=(33, 15, 15) fdiff=-1 plast=ff
+CELL lead1esc-e01 n=313 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=30 olen=30 pin=30 pinok=True modeok=True modegot=08 phdr=(313, 19, 19) ohdr=(313, 19, 19) fdiff=-1 plast=ff
+CELL lead1esc-e05 n=313 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=30 olen=30 pin=30 pinok=True modeok=True modegot=08 phdr=(313, 19, 19) ohdr=(313, 19, 19) fdiff=-1 plast=ff
+CELL lead1esc-e09 n=313 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=30 olen=30 pin=30 pinok=True modeok=True modegot=08 phdr=(313, 19, 19) ohdr=(313, 19, 19) fdiff=-1 plast=ff
+CELL singleton3-e01 n=51 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=32 olen=32 pin=32 pinok=True phdr=(51, 21, 21) ohdr=(51, 21, 21) fdiff=-1 plast=ff
+CELL singleton3-e05 n=51 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=32 olen=32 pin=32 pinok=True phdr=(51, 21, 21) ohdr=(51, 21, 21) fdiff=-1 plast=ff
+CELL singleton3-e09 n=51 cls=merge7 ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=32 olen=32 pin=32 pinok=True phdr=(51, 21, 21) ohdr=(51, 21, 21) fdiff=-1 plast=ff
+CELL lead1-e00 n=25 cls=e00 ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=31 olen=31 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL lead2-e00 n=26 cls=e00 ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=32 olen=32 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL litsingle-e00 n=25 cls=e00 ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=31 olen=31 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL lead1solo-e00 n=25 cls=e00 ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=31 olen=31 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL lead1len-e00 n=33 cls=e00 ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=39 olen=39 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL lead1esc-e00 n=313 cls=e00 ptag=RAW otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=False nondet=False plen=319 olen=87 phdr=None ohdr=(313, 15, 76) fdiff=0 plast=ff
+CELL singleton3-e00 n=51 cls=e00 ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=57 olen=57 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL V-trail-e05 n=25 cls=veto ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=31 olen=31 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL V-intr2-e05 n=26 cls=veto ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=32 olen=32 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL V-adj-e05 n=26 cls=veto ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=32 olen=32 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL V-tier1-e05 n=13 cls=veto ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=19 olen=19 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL V-tier2-e05 n=24 cls=veto ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=30 olen=30 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL V-lithuf-e05 n=131 cls=veto ptag=RAW otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=False nondet=False plen=137 olen=36 phdr=None ohdr=(131, 20, 25) fdiff=0 plast=ff
+CELL E-small-e05 n=16 cls=extra ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=22 olen=22 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL E-tiny-e05 n=8 cls=extra ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=14 olen=14 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL E-long-e05 n=201 cls=extra ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=25 olen=25 phdr=(201, 14, 14) ohdr=(201, 14, 14) fdiff=-1 plast=ff
+CELL E-tinylit2-e05 n=7 cls=extra ptag=RAW otag=RAW self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=13 olen=13 phdr=None ohdr=None fdiff=-1 plast=ff
+CELL E-lead2big-e05 n=202 cls=extra ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=27 olen=27 phdr=(202, 16, 16) ohdr=(202, 16, 16) fdiff=-1 plast=ff
+CELL E-midlit2-e05 n=113 cls=extra ptag=COMP otag=COMP self=PASS o_dec_p=PASS p_dec_o=PASS ident=True nondet=False plen=27 olen=27 phdr=(113, 16, 16) ohdr=(113, 16, 16) fdiff=-1 plast=ff
+MERGE7 cells=21 port_COMP=21 pinok=21/21 modeok=12/12 self=21/21 o_dec_p=21/21 p_dec_o=21/21 ident=21 nondet=0 crash=0
+FLIPS cells=12 ident=12 sizedelta=[0] fdiffs=[-1]
+FROZEN cells=9 ident=9 pinok=9/9
+E00 cells=7 port_RAW=7 self=7/7 o_dec_p=7/7 p_dec_o=7/7
+VETO cells=6 port_RAW=6 self=6/6 o_dec_p=6/6 p_dec_o=6/6
+EXTRA cells=6 port_COMP=3 self=6/6 o_dec_p=6/6 p_dec_o=6/6 ident=6

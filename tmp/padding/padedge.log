@@ -1,0 +1,120 @@
+=== ZERO with dc>0 (expect 2) ===
+=== SINGLE1 with dc=0 (expect 2) ===
+ZERO-dcpos LANE vec_35_mix90kE_SE05.enc blk@13765 lane4 len=3431 off=30953 orig=00 ib=12 pat=PPPPPFFF k=3 contig=True pad=ZERO dc=2 H=1 flags=0002 info=(32756, 25, 27494, 2, 3, 11, 32750, 2)
+ZERO-dcpos LANE vec_35_mix90kE_SE05.enc blk@13765 lane6 len=3425 off=37815 orig=04 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO dc=2 H=1 flags=0002 info=(32756, 25, 27494, 2, 3, 11, 32750, 2)
+SINGLE1-dc0 LANE vec_37_sel32A_E01_SE01.enc blk@0 lane1 len=1280 off=2596 orig=80 ib=11 pat=PFFFFFFF k=7 contig=True pad=NZ orig=80 mask=80 dc=0 H=1 flags=0002 info=(16378, 29, 10288, 2, 4, 16, 16371, 0)
+SINGLE1-dc0 LANE vec_37_sel32A_E01_SE01.enc blk@0 lane2 len=1280 off=3876 orig=88 ib=11 pat=PFFFFFFF k=7 contig=True pad=NZ orig=88 mask=80 dc=0 H=1 flags=0002 info=(16378, 29, 10288, 2, 4, 16, 16371, 0)
+=== FULL lanes: list all for context (dc0 vs pos) ===
+=== ALL dc=0 blocks lanes ===
+vec_20_rndA128_SE05.enc blk@0 lane0 len=1803 off=1817 orig=b7 ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=16385 dc=0
+vec_20_rndA128_SE05.enc blk@0 lane1 len=1794 off=3611 orig=e4 ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=16385 dc=0
+vec_20_rndA128_SE05.enc blk@0 lane2 len=1794 off=5405 orig=63 ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=16385 dc=0
+vec_20_rndA128_SE05.enc blk@0 lane3 len=1794 off=7199 orig=5e ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=16385 dc=0
+vec_20_rndA128_SE05.enc blk@0 lane4 len=1794 off=8993 orig=fa ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=16385 dc=0
+vec_20_rndA128_SE05.enc blk@0 lane5 len=1794 off=10787 orig=41 ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=16385 dc=0
+vec_20_rndA128_SE05.enc blk@0 lane6 len=1794 off=12581 orig=a0 ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=16385 dc=0
+vec_20_rndA128_SE05.enc blk@0 lane7 len=1794 off=14375 orig=2e ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=16385 dc=0
+vec_20_rndA128_SE05.enc blk@14397 lane0 len=3595 off=18006 orig=c0 ib=12 pat=PPPPPPPF k=1 contig=True pad=NZ orig=c0 mask=fe H=1 tc=1 lc=5 litc=32768 dc=0
+vec_20_rndA128_SE05.enc blk@14397 lane1 len=3586 off=21592 orig=de ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=32768 dc=0
+vec_20_rndA128_SE05.enc blk@14397 lane2 len=3586 off=25178 orig=b8 ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=32768 dc=0
+vec_20_rndA128_SE05.enc blk@14397 lane3 len=3586 off=28764 orig=7a ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=32768 dc=0
+vec_20_rndA128_SE05.enc blk@14397 lane4 len=3586 off=32350 orig=84 ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=32768 dc=0
+vec_20_rndA128_SE05.enc blk@14397 lane5 len=3586 off=35936 orig=b1 ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=32768 dc=0
+vec_20_rndA128_SE05.enc blk@14397 lane6 len=3586 off=39522 orig=bc ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=32768 dc=0
+vec_20_rndA128_SE05.enc blk@14397 lane7 len=3586 off=43108 orig=eb ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=32768 dc=0
+vec_20_rndA128_SE05.enc blk@43131 lane0 len=103 off=43248 orig=c0 ib=7 pat=PPPPPPPF k=1 contig=True pad=NZ orig=c0 mask=fe H=1 tc=1 lc=5 litc=847 dc=0
+vec_20_rndA128_SE05.enc blk@43131 lane1 len=96 off=43344 orig=2d ib=7 pat=PFFFFFFF k=7 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_20_rndA128_SE05.enc blk@43131 lane2 len=95 off=43439 orig=23 ib=7 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=847 dc=0
+vec_20_rndA128_SE05.enc blk@43131 lane3 len=96 off=43535 orig=4f ib=7 pat=PFFFFFFF k=7 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_20_rndA128_SE05.enc blk@43131 lane4 len=95 off=43630 orig=0c ib=7 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_20_rndA128_SE05.enc blk@43131 lane5 len=96 off=43726 orig=06 ib=7 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_20_rndA128_SE05.enc blk@43131 lane6 len=94 off=43820 orig=05 ib=7 pat=PPPPPFFF k=3 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_20_rndA128_SE05.enc blk@43131 lane7 len=93 off=43913 orig=05 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_35_mix90kE_SE05.enc blk@0 lane0 len=1722 off=1736 orig=07 ib=11 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_35_mix90kE_SE05.enc blk@0 lane1 len=1713 off=3449 orig=13 ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=16385 dc=0
+vec_35_mix90kE_SE05.enc blk@0 lane2 len=1720 off=5169 orig=06 ib=11 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_35_mix90kE_SE05.enc blk@0 lane3 len=1712 off=6881 orig=2c ib=11 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_35_mix90kE_SE05.enc blk@0 lane4 len=1716 off=8597 orig=c1 ib=11 pat=PPPPPPPF k=1 contig=True pad=NZ orig=c1 mask=fe H=1 tc=1 lc=5 litc=16385 dc=0
+vec_35_mix90kE_SE05.enc blk@0 lane5 len=1715 off=10312 orig=c0 ib=11 pat=PPPPPPPF k=1 contig=True pad=NZ orig=c0 mask=fe H=1 tc=1 lc=5 litc=16385 dc=0
+vec_35_mix90kE_SE05.enc blk@0 lane6 len=1714 off=12026 orig=c1 ib=11 pat=PPPPPPPF k=1 contig=True pad=NZ orig=c1 mask=fe H=1 tc=1 lc=5 litc=16385 dc=0
+vec_35_mix90kE_SE05.enc blk@0 lane7 len=1717 off=13743 orig=02 ib=11 pat=PPPPPFFF k=3 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_35_mix90kE_SE05.enc blk@41269 lane0 len=4287 off=45570 orig=01 ib=13 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=40859 dc=0
+vec_35_mix90kE_SE05.enc blk@41269 lane1 len=4279 off=49849 orig=18 ib=13 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=40859 dc=0
+vec_35_mix90kE_SE05.enc blk@41269 lane2 len=4283 off=54132 orig=13 ib=13 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=40859 dc=0
+vec_35_mix90kE_SE05.enc blk@41269 lane3 len=4285 off=58417 orig=0d ib=13 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=40859 dc=0
+vec_35_mix90kE_SE05.enc blk@41269 lane4 len=4283 off=62700 orig=c0 ib=13 pat=PPPPPPPF k=1 contig=True pad=NZ orig=c0 mask=fe H=1 tc=1 lc=5 litc=40859 dc=0
+vec_35_mix90kE_SE05.enc blk@41269 lane5 len=4282 off=66982 orig=27 ib=13 pat=PFFFFFFF k=7 contig=True pad=ZERO H=1 tc=1 lc=5 litc=40859 dc=0
+vec_35_mix90kE_SE05.enc blk@41269 lane6 len=4285 off=71267 orig=1c ib=13 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=40859 dc=0
+vec_35_mix90kE_SE05.enc blk@41269 lane7 len=4282 off=75549 orig=28 ib=13 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=40859 dc=0
+vec_36_sel32A_E00_SE00.enc blk@0 lane0 len=1290 off=1304 orig=03 ib=11 pat=PPPPPPFF k=2 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_36_sel32A_E00_SE00.enc blk@0 lane1 len=1281 off=2585 orig=01 ib=11 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_36_sel32A_E00_SE00.enc blk@0 lane2 len=1281 off=3866 orig=03 ib=11 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_36_sel32A_E00_SE00.enc blk@0 lane3 len=1281 off=5147 orig=0a ib=11 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_36_sel32A_E00_SE00.enc blk@0 lane4 len=1281 off=6428 orig=08 ib=11 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_36_sel32A_E00_SE00.enc blk@0 lane5 len=1281 off=7709 orig=06 ib=11 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_36_sel32A_E00_SE00.enc blk@0 lane6 len=1281 off=8990 orig=0b ib=11 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_36_sel32A_E00_SE00.enc blk@0 lane7 len=1281 off=10271 orig=0b ib=11 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_36_sel32A_E00_SE00.enc blk@10293 lane0 len=2569 off=12876 orig=09 ib=12 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_36_sel32A_E00_SE00.enc blk@10293 lane1 len=2561 off=15437 orig=09 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_36_sel32A_E00_SE00.enc blk@10293 lane2 len=2561 off=17998 orig=0e ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_36_sel32A_E00_SE00.enc blk@10293 lane3 len=2561 off=20559 orig=03 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_36_sel32A_E00_SE00.enc blk@10293 lane4 len=2561 off=23120 orig=08 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_36_sel32A_E00_SE00.enc blk@10293 lane5 len=2561 off=25681 orig=06 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_36_sel32A_E00_SE00.enc blk@10293 lane6 len=2561 off=28242 orig=02 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_36_sel32A_E00_SE00.enc blk@10293 lane7 len=2561 off=30803 orig=0a ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_36_sel32A_E00_SE00.enc blk@30826 lane0 len=75 off=30915 orig=1c ib=7 pat=PFFFFFFF k=7 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_36_sel32A_E00_SE00.enc blk@30826 lane1 len=67 off=30982 orig=16 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_36_sel32A_E00_SE00.enc blk@30826 lane2 len=67 off=31049 orig=11 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_36_sel32A_E00_SE00.enc blk@30826 lane3 len=67 off=31116 orig=35 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_36_sel32A_E00_SE00.enc blk@30826 lane4 len=67 off=31183 orig=32 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_36_sel32A_E00_SE00.enc blk@30826 lane5 len=67 off=31250 orig=27 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_36_sel32A_E00_SE00.enc blk@30826 lane6 len=67 off=31317 orig=11 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_36_sel32A_E00_SE00.enc blk@30826 lane7 len=67 off=31384 orig=01 ib=7 pat=PPPPPPPF k=1 contig=True pad=ZERO H=1 tc=1 lc=5 litc=847 dc=0
+vec_37_sel32A_E01_SE01.enc blk@0 lane0 len=1288 off=1316 orig=c8 ib=11 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=4 lc=16 litc=16371 dc=0
+vec_37_sel32A_E01_SE01.enc blk@0 lane1 len=1280 off=2596 orig=80 ib=11 pat=PFFFFFFF k=7 contig=True pad=NZ orig=80 mask=80 H=1 tc=4 lc=16 litc=16371 dc=0
+vec_37_sel32A_E01_SE01.enc blk@0 lane2 len=1280 off=3876 orig=88 ib=11 pat=PFFFFFFF k=7 contig=True pad=NZ orig=88 mask=80 H=1 tc=4 lc=16 litc=16371 dc=0
+vec_37_sel32A_E01_SE01.enc blk@0 lane3 len=1280 off=5156 orig=12 ib=11 pat=PPPPPPFF k=2 contig=True pad=NZ orig=12 mask=fc H=1 tc=4 lc=16 litc=16371 dc=0
+vec_37_sel32A_E01_SE01.enc blk@0 lane4 len=1280 off=6436 orig=4a ib=11 pat=PPPPPPFF k=2 contig=True pad=NZ orig=4a mask=fc H=1 tc=4 lc=16 litc=16371 dc=0
+vec_37_sel32A_E01_SE01.enc blk@0 lane5 len=1280 off=7716 orig=03 ib=11 pat=PPPPPPFF k=2 contig=True pad=ZERO H=1 tc=4 lc=16 litc=16371 dc=0
+vec_37_sel32A_E01_SE01.enc blk@0 lane6 len=1280 off=8996 orig=10 ib=11 pat=PPPPPPFF k=2 contig=True pad=NZ orig=10 mask=fc H=1 tc=4 lc=16 litc=16371 dc=0
+vec_37_sel32A_E01_SE01.enc blk@0 lane7 len=1280 off=10276 orig=80 ib=11 pat=PPPPPPFF k=2 contig=True pad=NZ orig=80 mask=fc H=1 tc=4 lc=16 litc=16371 dc=0
+vec_37_sel32A_E01_SE01.enc blk@10298 lane0 len=2569 off=12881 orig=14 ib=12 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_37_sel32A_E01_SE01.enc blk@10298 lane1 len=2561 off=15442 orig=02 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_37_sel32A_E01_SE01.enc blk@10298 lane2 len=2561 off=18003 orig=03 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_37_sel32A_E01_SE01.enc blk@10298 lane3 len=2561 off=20564 orig=0f ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_37_sel32A_E01_SE01.enc blk@10298 lane4 len=2561 off=23125 orig=03 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_37_sel32A_E01_SE01.enc blk@10298 lane5 len=2561 off=25686 orig=05 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_37_sel32A_E01_SE01.enc blk@10298 lane6 len=2561 off=28247 orig=0d ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_37_sel32A_E01_SE01.enc blk@10298 lane7 len=2561 off=30808 orig=04 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_37_sel32A_E01_SE01.enc blk@30831 lane0 len=76 off=30922 orig=0d ib=7 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=2 lc=6 litc=852 dc=0
+vec_37_sel32A_E01_SE01.enc blk@30831 lane1 len=68 off=30990 orig=06 ib=7 pat=PPPPPFFF k=3 contig=True pad=ZERO H=1 tc=2 lc=6 litc=852 dc=0
+vec_37_sel32A_E01_SE01.enc blk@30831 lane2 len=68 off=31058 orig=04 ib=7 pat=PPPPPFFF k=3 contig=True pad=ZERO H=1 tc=2 lc=6 litc=852 dc=0
+vec_37_sel32A_E01_SE01.enc blk@30831 lane3 len=68 off=31126 orig=02 ib=7 pat=PPPPPFFF k=3 contig=True pad=ZERO H=1 tc=2 lc=6 litc=852 dc=0
+vec_37_sel32A_E01_SE01.enc blk@30831 lane4 len=67 off=31193 orig=22 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=2 lc=6 litc=852 dc=0
+vec_37_sel32A_E01_SE01.enc blk@30831 lane5 len=67 off=31260 orig=0e ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=2 lc=6 litc=852 dc=0
+vec_37_sel32A_E01_SE01.enc blk@30831 lane6 len=67 off=31327 orig=16 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=2 lc=6 litc=852 dc=0
+vec_37_sel32A_E01_SE01.enc blk@30831 lane7 len=67 off=31394 orig=11 ib=7 pat=PPFFFFFF k=6 contig=True pad=ZERO H=1 tc=2 lc=6 litc=852 dc=0
+vec_39_selTx_E00_SE00.enc blk@0 lane0 len=1119 off=1133 orig=00 ib=11 pat=PPPPPPFF k=2 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_39_selTx_E00_SE00.enc blk@0 lane1 len=1104 off=2237 orig=01 ib=11 pat=PPPPPPFF k=2 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_39_selTx_E00_SE00.enc blk@0 lane2 len=1119 off=3356 orig=14 ib=11 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_39_selTx_E00_SE00.enc blk@0 lane3 len=1098 off=4454 orig=10 ib=11 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_39_selTx_E00_SE00.enc blk@0 lane4 len=1103 off=5557 orig=00 ib=11 pat=PPPPPPPF k=1 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_39_selTx_E00_SE00.enc blk@0 lane5 len=1115 off=6672 orig=00 ib=11 pat=PPPPPPPF k=1 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_39_selTx_E00_SE00.enc blk@0 lane6 len=1101 off=7773 orig=76 ib=11 pat=PFFFFFFF k=7 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_39_selTx_E00_SE00.enc blk@0 lane7 len=1099 off=8872 orig=02 ib=11 pat=PPPPPPFF k=2 contig=True pad=ZERO H=1 tc=1 lc=5 litc=16385 dc=0
+vec_39_selTx_E00_SE00.enc blk@8894 lane0 len=2202 off=11110 orig=00 ib=12 pat=PFFFFFFF k=7 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_39_selTx_E00_SE00.enc blk@8894 lane1 len=2216 off=13326 orig=03 ib=12 pat=PPPPPPFF k=2 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_39_selTx_E00_SE00.enc blk@8894 lane2 len=2213 off=15539 orig=01 ib=12 pat=PPPPPFFF k=3 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_39_selTx_E00_SE00.enc blk@8894 lane3 len=2205 off=17744 orig=12 ib=12 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_39_selTx_E00_SE00.enc blk@8894 lane4 len=2203 off=19947 orig=03 ib=12 pat=PPPFFFFF k=5 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_39_selTx_E00_SE00.enc blk@8894 lane5 len=2215 off=22162 orig=03 ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=32768 dc=0
+vec_39_selTx_E00_SE00.enc blk@8894 lane6 len=2210 off=24372 orig=00 ib=12 pat=PPPPPPPF k=1 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_39_selTx_E00_SE00.enc blk@8894 lane7 len=2211 off=26583 orig=00 ib=12 pat=PPPPPPPF k=1 contig=True pad=ZERO H=1 tc=1 lc=5 litc=32768 dc=0
+vec_39_selTx_E00_SE00.enc blk@26606 lane0 len=3432 off=30052 orig=9a ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=50847 dc=0
+vec_39_selTx_E00_SE00.enc blk@26606 lane1 len=3440 off=33492 orig=08 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=50847 dc=0
+vec_39_selTx_E00_SE00.enc blk@26606 lane2 len=3412 off=36904 orig=d8 ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=50847 dc=0
+vec_39_selTx_E00_SE00.enc blk@26606 lane3 len=3440 off=40344 orig=6c ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=50847 dc=0
+vec_39_selTx_E00_SE00.enc blk@26606 lane4 len=3413 off=43757 orig=00 ib=12 pat=PPPPPPFF k=2 contig=True pad=ZERO H=1 tc=1 lc=5 litc=50847 dc=0
+vec_39_selTx_E00_SE00.enc blk@26606 lane5 len=3426 off=47183 orig=c1 ib=12 pat=PPPPPPPF k=1 contig=True pad=NZ orig=c1 mask=fe H=1 tc=1 lc=5 litc=50847 dc=0
+vec_39_selTx_E00_SE00.enc blk@26606 lane6 len=3423 off=50606 orig=be ib=12 pat=FFFFFFFF k=8 contig=True pad=FULL(no pad) H=1 tc=1 lc=5 litc=50847 dc=0
+vec_39_selTx_E00_SE00.enc blk@26606 lane7 len=3427 off=54033 orig=01 ib=12 pat=PPPPFFFF k=4 contig=True pad=ZERO H=1 tc=1 lc=5 litc=50847 dc=0

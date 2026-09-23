@@ -1,0 +1,22 @@
+{
+  "cells": 2880,
+  "buckets": {
+    "ENC_DIFF": 1167,
+    "DEC_ZERO_ASYM": 1167,
+    "CRASH": 74
+  },
+  "seconds": 156.1,
+  "seeds": [
+    0,
+    7,
+    8
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "mode": "differential",
+  "verdict": "FAIL"
+}

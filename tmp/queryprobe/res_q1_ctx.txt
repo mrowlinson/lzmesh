@@ -1,0 +1,32 @@
+== b27 (L4[0]) sweeps per 51B base
+s01 ds=100 base27=0x00 n=64 hist=[64, 0, 0, 0] has02=False
+s02 ds=65 base27=0x02 n=128 hist=[0, 64, 64, 0] has02=True
+s04 ds=63 base27=0x02 n=128 hist=[0, 64, 64, 0] has02=True
+s09 ds=64 base27=0x02 n=128 hist=[0, 64, 64, 0] has02=True
+s15 ds=64 base27=0x00 n=64 hist=[64, 0, 0, 0] has02=False
+
+== transplant: s01-base + s04 bytes -> b27 accept-has02?
+L0[11:21): transplant-base=ok transplant+27=02:refused
+lanes[21:35): transplant-base=ok transplant+27=02:ok
+L0+Lanes[11:35): transplant-base=ok transplant+27=02:ok
+single-byte transplants (s01 + s04[i]) with 27=02:
+diffs: [(17, '08->80'), (23, '04->00'), (25, '00->08'), (27, '00->02'), (29, '02->00')]
+  +byte17=80: refused
+  +byte23=00: refused
+  +byte25=08: refused
+  +byte27=02: refused
+  +byte29=00: ok
+
+== s15 site isolation (bits [233,279,314] -> bytes 29,34,39)
+  only-bit233 (byte29 0x02->0x00): refused ret=0
+  only-bit279 (byte34 0x00->0x80): ok ret=64
+  only-bit314 (byte39 0x20->0x24): ok ret=64
+  all3 (orig mutant): refused
+
+== s11 site isolation (bits [238,433,500] -> bytes 29,54,62)
+  only-bit238 (byte29 0x48->0x08): ok ret=256
+  only-bit433 (byte54 0xa2->0xa0): refused ret=0
+  only-bit500 (byte62 0x05->0x15): ok ret=256
+
+== s07-period L6[0]=0xfd context: sweep byte37 on s07p base
+s07p ds=128 base37=0xfd n=128 hist=[0, 64, 64, 0]

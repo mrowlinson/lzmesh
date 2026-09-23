@@ -1,0 +1,32 @@
+# Q4a3 fine edges (e00)
+u=3 n=49 tag=00 len=55 RT-OK
+u=3 n=50 tag=01 len=51 m1=2 litc=50 bo=11 fo=40 RT-OK
+u=5 n=52 tag=00 len=58 RT-OK
+u=5 n=54 tag=00 len=60 RT-OK
+u=5 n=56 tag=00 len=62 RT-OK
+u=5 n=58 tag=01 len=59 m1=2 litc=58 bo=11 fo=48 RT-OK
+u=6 n=52 tag=00 len=58 RT-OK
+u=6 n=54 tag=00 len=60 RT-OK
+u=6 n=56 tag=00 len=62 RT-OK
+u=6 n=58 tag=01 len=59 m1=2 litc=58 bo=11 fo=48 RT-OK
+u=7 n=52 tag=00 len=58 RT-OK
+u=7 n=54 tag=00 len=60 RT-OK
+u=7 n=56 tag=00 len=62 RT-OK
+u=7 n=58 tag=00 len=64 RT-OK
+u=8 n=65 tag=00 len=71 RT-OK
+u=8 n=70 tag=01 len=67 m1=2 litc=70 bo=11 fo=56 RT-OK
+u=8 n=75 tag=01 len=67 m1=2 litc=75 bo=11 fo=56 RT-OK
+u=10 n=65 tag=00 len=71 RT-OK
+u=10 n=70 tag=00 len=76 RT-OK
+u=10 n=75 tag=01 len=75 m1=2 litc=75 bo=11 fo=64 RT-OK
+u=11 n=72 tag=00 len=78 RT-OK
+u=11 n=74 tag=01 len=75 m1=2 litc=74 bo=11 fo=64 RT-OK
+u=11 n=76 tag=01 len=75 m1=2 litc=76 bo=11 fo=64 RT-OK
+u=11 n=78 tag=01 len=75 m1=2 litc=78 bo=11 fo=64 RT-OK
+u=14 n=85 tag=01 len=83 m1=2 litc=85 bo=11 fo=72 RT-OK
+u=14 n=90 tag=01 len=84 m1=2 litc=90 bo=11 fo=73 RT-OK
+u=14 n=95 tag=01 len=89 m1=2 litc=95 bo=11 fo=78 RT-OK
+u=26 n=120 tag=01 len=115 m1=2 litc=120 bo=11 fo=104 RT-OK
+u=26 n=150 tag=01 len=131 m1=2 litc=150 bo=11 fo=120 RT-OK
+u=26 n=200 tag=01 len=163 m1=2 litc=200 bo=11 fo=152 RT-OK
+# decodes=30

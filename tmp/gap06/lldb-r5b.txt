@@ -1,0 +1,13 @@
+target create gap06_lldb
+image lookup -n compression_decode_buffer
+image lookup -n msh_decode_buffer
+br set -n compression_decode_buffer
+br command add 1
+p/x $x5
+continue
+DONE
+br set -n memcpy
+br set -n memmove
+run
+br list
+quit

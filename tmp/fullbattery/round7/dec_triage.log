@@ -1,0 +1,36 @@
+DEC rows: 29
+per-sel: Counter({'0xe00': 29})
+checks: Counter({'DEC_A': 29})
+sizes: min 50 max 100
+size hist: [(50, 1), (54, 1), (55, 1), (56, 2), (57, 3), (58, 4), (59, 3), (60, 3), (62, 1), (63, 2), (64, 3), (73, 1), (74, 1), (100, 3)]
+kind hist: [('edge', 5), ('random', 7), ('runs', 7), ('zeros', 10)]
+s00-n000057-runs 0xe00 n=57 olen=51 tag=01 oracle=ok:57 EXACT port=refused:0 CONFIRM
+s01-n000063-edge-v1 0xe00 n=63 olen=51 tag=01 oracle=ok:63 EXACT port=refused:0 CONFIRM
+s02-n000059-zeros-v1 0xe00 n=59 olen=51 tag=01 oracle=ok:59 EXACT port=refused:0 CONFIRM
+s05-n000064-runs 0xe00 n=64 olen=51 tag=01 oracle=ok:64 EXACT port=refused:0 CONFIRM
+s06-n000074-random 0xe00 n=74 olen=51 tag=01 oracle=ok:74 EXACT port=refused:0 CONFIRM
+s06-n000100-zeros 0xe00 n=100 olen=51 tag=01 oracle=ok:100 EXACT port=refused:0 CONFIRM
+s08-n000060-zeros 0xe00 n=60 olen=51 tag=01 oracle=ok:60 EXACT port=refused:0 CONFIRM
+s10-n000056-random-v1 0xe00 n=56 olen=51 tag=01 oracle=ok:56 EXACT port=refused:0 CONFIRM
+s12-n000057-runs 0xe00 n=57 olen=51 tag=01 oracle=ok:57 EXACT port=refused:0 CONFIRM
+s12-n000100-zeros 0xe00 n=100 olen=51 tag=01 oracle=ok:100 EXACT port=refused:0 CONFIRM
+s16-n000054-edge-v1 0xe00 n=54 olen=51 tag=01 oracle=ok:54 EXACT port=refused:0 CONFIRM
+s17-n000063-runs-v1 0xe00 n=63 olen=51 tag=01 oracle=ok:63 EXACT port=refused:0 CONFIRM
+s22-n000058-zeros 0xe00 n=58 olen=51 tag=01 oracle=ok:58 EXACT port=refused:0 CONFIRM
+s25-n000060-random 0xe00 n=60 olen=51 tag=01 oracle=ok:60 EXACT port=refused:0 CONFIRM
+s27-n000056-edge 0xe00 n=56 olen=51 tag=01 oracle=ok:56 EXACT port=refused:0 CONFIRM
+s30-n000062-runs-v1 0xe00 n=62 olen=51 tag=01 oracle=ok:62 EXACT port=refused:0 CONFIRM
+s32-n000058-random-v1 0xe00 n=58 olen=51 tag=01 oracle=ok:58 EXACT port=refused:0 CONFIRM
+s36-n000100-zeros 0xe00 n=100 olen=51 tag=01 oracle=ok:100 EXACT port=refused:0 CONFIRM
+s37-n000050-runs 0xe00 n=50 olen=51 tag=01 oracle=ok:50 EXACT port=refused:0 CONFIRM
+s37-n000060-random 0xe00 n=60 olen=51 tag=01 oracle=ok:60 EXACT port=refused:0 CONFIRM
+s38-n000073-zeros 0xe00 n=73 olen=51 tag=01 oracle=ok:73 EXACT port=refused:0 CONFIRM
+s40-n000064-zeros 0xe00 n=64 olen=51 tag=01 oracle=ok:64 EXACT port=refused:0 CONFIRM
+s51-n000058-random 0xe00 n=58 olen=51 tag=01 oracle=ok:58 EXACT port=refused:0 CONFIRM
+s52-n000059-runs 0xe00 n=59 olen=51 tag=01 oracle=ok:59 EXACT port=refused:0 CONFIRM
+s55-n000058-edge 0xe00 n=58 olen=51 tag=01 oracle=ok:58 EXACT port=refused:0 CONFIRM
+s57-n000059-zeros 0xe00 n=59 olen=51 tag=01 oracle=ok:59 EXACT port=refused:0 CONFIRM
+s57-n000064-random 0xe00 n=64 olen=51 tag=01 oracle=ok:64 EXACT port=refused:0 CONFIRM
+s58-n000055-edge 0xe00 n=55 olen=51 tag=01 oracle=ok:55 EXACT port=refused:0 CONFIRM
+s59-n000057-zeros 0xe00 n=57 olen=51 tag=01 oracle=ok:57 EXACT port=refused:0 CONFIRM
+redrive: 29/29 oracle-ok-exact + port-refused-empty

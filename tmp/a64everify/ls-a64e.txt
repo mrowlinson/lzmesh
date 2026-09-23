@@ -1,0 +1,1 @@
+-rwxr-xr-x  1 mrowlinson  staff  1033296 Sep 16 12:01 /Users/mrowlinson/Projects/LZMESH/tmp/re/arm64e/libcompression-ios270-a64e.dylib

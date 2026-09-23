@@ -1,0 +1,3 @@
+onlyA20 (len20): 0xE01 out4147 d8 min32000 0xE05 out4147 d8 min36000 0xE09 out4147 d8 min102000 
+onlyB40_at1 (len41): 0xE01 out4149 d10 min31000 0xE05 out4149 d10 min32000 0xE09 out4149 d10 min105000 
+both_A1_B40 (len41): 0xE01 out4149 d10 min33000 0xE05 out4149 d10 min34000 0xE09 out4149 d10 min108000 

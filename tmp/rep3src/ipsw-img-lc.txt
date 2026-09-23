@@ -1,0 +1,25 @@
+[37m[1m   •[22m Parsing Cache            [0m [37mcache[0m=/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64
+Usage:
+  ipsw dyld image <DSC> [DYLIB] [flags]
+
+Aliases:
+  image, img
+
+Examples:
+  # List all the apps
+  ❯ ipsw dyld image DSC
+  # Dump the closure info for a in-cache dylib
+  ❯ ipsw dyld image DSC Foundation
+  # Dump the closure info for an app
+  ❯ ipsw dyld image DSC /usr/libexec/timed
+
+Flags:
+  -h, --help   help for image
+
+Global Flags:
+      --color           colorize output
+      --config string   config file (default is $HOME/.config/ipsw/config.yaml)
+      --no-color        disable colorize output
+  -V, --verbose         verbose output
+
+[31m[1m   ⨯[22m failed parsing launch loader sets: could not find executable libcompression in the ProgramTrie: symbol not in trie[0m

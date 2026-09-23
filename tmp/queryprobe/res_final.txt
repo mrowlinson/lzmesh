@@ -1,0 +1,29 @@
+== SAME-index-swap nontriviality (base bytes at sites)
+  ('s02-n4095-period', '0xe01') swap@34: mut[34,35]=0001 base=[0100] trivial=False
+  ('s03-n257-period', '0xe09') swap@30: mut[30,31]=0001 base=[0100] trivial=False
+
+== s01-base index corruption (S3.3.d skip? dc=0,m=2110)
+  idx[35..38]=FF keep-ib: refused/0
+  idx[35..39]=FF (ib->31): refused/0
+  idx-bit (35 ^= 0x01): refused/0
+  idx-bit (39 ^= 0x04): ok/100 SAME
+
+== n=513 ext-run repbytes sweeps (bytes 12..15)
+  ds=513 bo=16 fo=16 rep=[65, 192, 255, 253, 1, 0, 0]
+  @9 base=0x41 n=256 same-out=1 [0,255]
+  @10 base=0xc0 n=28 same-out=28 [192,222]
+  @11 base=0xff n=1 same-out=1 [255,255]
+  @12 base=0xfd n=3 same-out=3 [253,255]
+  @13 base=0x01 n=1 same-out=1 [1,1]
+  @14 base=0x00 n=1 same-out=1 [0,0]
+  @15 base=0x00 n=1 same-out=1 [0,0]
+
+== s02-e01-bo==fo byte23 sweep (ignored-bit site)
+  base23=0x05 n=25 same=25
+  0x05 0x06 0x07 0x08 0x09 0x0a 0x0b 0x0c 0x0d 0x0e 0x0f 0x10 0x11 0x12 0x13 0x14 0x15 0x16 0x17 0x18 0x19 0x1a 0x1b 0x1c 0x1d
+  (* = decodes-through with different output)
+
+== bit2-trigger confirm + s07-sparse-analog
+  L2=0x44+L0[4]=06: refused (predict refused: bit2 set)
+  L2=0x40+L0[4]=06: ok (predict ok: bit2 clear)
+  active@L3: ok; active@L3+L3=d8: refused (predict ok/refused)

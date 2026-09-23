@@ -1,0 +1,104 @@
+# PROMOTE-R37.log — DERIVATION §2/§3/§4 promote attempt (R37)
+
+Basis: ADDENDUM-R36 (Blocks A/B/C/D) + GAPLOG-u6z FINAL + MAILBOX #46.
+Result: NO EDITS APPLIED — target unreadable/unwritable from this lane (see P0).
+Zero lines changed. This log is the deliverable.
+
+## P0 BLOCKER (applies to every block)
+- `LZMESH-cleanroom/DERIVATION.md` ENOENT at root (verified 2x: absolute + relative
+  read_file, same resolved candidate). No base text → "minimal git-diffable edits"
+  impossible; authoring a fresh file from deltas alone would fabricate the record.
+- ADDENDUM-R36 Block D is anchor-based with ZERO line numbers by design (G1):
+  no line-map exists to verify. Drift-vs-target unassessable from this lane.
+- Per addendum G1, root DERIVATION.md is the other side's; merger with read access
+  maps D1–D5 anchors → lines. This log stages everything the merger needs.
+
+## Per-block status (applied / drifted / blocked)
+- A1 (M35-T5 12/12 SUPERSEDED): BLOCKED (P0). No drift signal in #46; stands.
+- A2 (Q8 30/30 oracle record): BLOCKED (P0). #46 caveat to append at merge: replica
+  census = 6 exact + 1 n44 analog (L2R5-exact out-of-wall for Q8) — cite
+  "6 exact + analog, 30/30 legs", never "all 9 R20 replicas oracle-refused" (A30).
+- A3 (S3.10 answered): BLOCKED (P0). #46 scope note: S3.10 frozen-class; Q17-precedent
+  NARROWED (no over-long).
+- A4 (c19 revised): BLOCKED (P0). #46 re-read stands: oracle-DIVERGENT fail-open,
+  u6x/M36 restored agreement.
+- A5 (R19-question): BLOCKED (P0). ANSWERED by u6z FLUSH2 (see U6Z-ROW): merge as
+  R19-COMPATIBLE (count-consistent), not OPEN. R19-B2-LIVE downgrade stands as
+  record-only history.
+- A6 (u=18 FLAG): BLOCKED (P0). EXPLAINED by u6z FLUSH1 (ds-cap prefix artifact;
+  lane@70000 == oracle both-refuse) + A30-T3 CAP-SUSPECT. Merge as P1 CAP-SUSPECT
+  with cap-controlled re-probe owed; S4.4-C17 bound + (floor,cap) sweep carry.
+- B1 (B2 P0→P1-agreement): BLOCKED (P0). #46 upgrades: R30 triage FORMAL (P0-slot
+  VACANT, open 31 net-0, revision+R19+u18 rows); R20-§3 ADJUDICATED (behavior legs
+  STAND as agree-record; P0-grade classification REFUTED-as-P0).
+- B2 (forge-drift thesis): BLOCKED (P0). TAG CHANGE at merge: PROVISIONAL →
+  PROVEN (u6y FLUSH2 gate-trace 9/9 + 83/83 M35-recon==M36; audit-A30 UPHELD
+  frozen-class; u6z re-confirms live==recon full-file identical). Scope: FROZEN-CLASS
+  ONLY (A30-T1: CC-accept oracle leg MISSING — never bake lane-accept into battery).
+- B3 (R19 pointer): BLOCKED (P0). Fold into A5 answer above.
+- B4 (u=18 pointer): BLOCKED (P0). Fold into A6 above.
+- B5 (G16 qualifier-lift): BLOCKED (P0). #46: R21 formal filed (10/21 ZERO flips,
+  qualifier→P1-note RIGHT CALL); A30: R22 may drop mechanism leg only, keep
+  R19-question + revision + R12 + u18.
+- B6 (compverify-R20 carry): BLOCKED (P0). #46: R20-§3 adjudicated — behavior STANDS,
+  classification REFUTED-as-P0. No change to numbers.
+- C1 (R11 campaign): BLOCKED (P0). #46: audit-R28 T2 process FLAG carries
+  (pre-R11 gate ZERO evidence → T4/T5-FROZEN/q1-gate/pre-gates/sanitizer POST-hoc
+  confirmatory, M31 warning STANDS); T4 T5-FROZEN→hygiene; T5 PAIR-PROV-NEW.
+- C2 (audit-R28): BLOCKED (P0). Stands as written.
+- C3 (R20 verdict): BLOCKED (P0). Stands; R19 demoted SUPERSEDED inline.
+- C4 (R21 verdict): BLOCKED (P0). #46: R21 FILED direct (10/21, zero flips, ~97%
+  HOLD, G21 STALER-9); #44/#45 restatements FAITHFUL.
+- C5 (R12 rescoped): BLOCKED (P0). #46 A30-T2 RESOLUTION binds expectations: R12
+  keeps BOTH legs — (a) frozen-census (Q8 30-shape, expect port==oracle REFUSE) +
+  (b) CC where expressible with ORACLE-FIRST expectations. Never cite u6y
+  count-consistent prescription bare. T1 CC probe still needs a home (Q9-ext vs
+  R12-oracle-leg; coordinator routes).
+- C6 (M37 conditional): BLOCKED (P0). RESOLVED by u6z VERDICT: M37 VACATED
+  (NO-DEFECT; P1-close via R12). Merge as VACATED, not conditional.
+- C7 (carries): BLOCKED (P0). #46 updates: R7 stalled HOLDS (14/77, e00.zip infra,
+  Task3 owed, gates G6); L0-COMP UNBLOCKED-decoder-axis (addendum owed); a13/a14/a10/
+  a11 zero bytes; #53/#58 STANDS (no wrap probes at R11 either); pack2 oracle-gate
+  GREEN + PRECEDENCE AMBIGUOUS (A-vs-B distinguisher 5x'A' → merge battery decides);
+  Q9-REQUEST filed 21/60 (Q9b retry running); T6 enc 6130→6356 +226 unexplained
+  (packer lane to confirm); T5 R30-visibility fork (reconcile at R31); T7 wording
+  fix; S5.13-cite watch (S5.13 ABSENT in SPECFINAL-v2, S5 ends S5.9 — Q8/R30 cite
+  "S5.13 min2"; record hygiene).
+- D1–D5 (merge instructions): NOT EXECUTABLE from this lane (P0). Anchors stand;
+  no drift detectable (addendum is current through #44/R21/R29/Q8; #45/#46 deltas
+  staged above and below).
+- D5 prohibited-cites: EXTEND at merge per #46: "all 9 R20 replicas oracle-refused"
+  (use 6-exact+analog); "G16-GO B2-clean" (use P0-lifted/P1-note-carries); u6y-landed
+  (still partial, u6z owns VERDICT scope); B2-closed (P1-agree, R12 owed).
+
+## U6Z-ROW (§3 append text, staged for merger)
+- u6z NO-DEFECT FINAL (base LIVE 1879/68842B mtime 12:54 + u6y + Q8 + R20/R19):
+  R19-COMPATIBLE — R19 forges were COUNT-CONSISTENT (b2_census.py L51-52 lenc+=4,
+  L68-69 twins OL lenc=7/1B lenc=3); 73-vector rebuild reproduces R19 6/6+13/13
+  EXACTLY on BOTH trees incl M36-live (accepts exactly u=18/19/20, 45B);
+  R20 "REFUTE" = forge-method drift (missing lenc+=4), NOT u6x regression; zero
+  M35→M36 delta on 83 R20 + 64 CC + 73 R19 vectors. u=18-EXPLAINED — twin1B
+  @cap31 ACCEPT 31B byte-ident port_v057.out / @70000 REFUSE = ds-cap prefix
+  artifact; lane@70000 == oracle both-refuse; Q8 §e flag explained (CLI cap
+  semantics out of scope). M37-VACATED — forge-drift confirmed 3 ways
+  (R20-frozen refuses BOTH trees C16/C19-structural; Q8 oracle refuses 30/30
+  lane==oracle==port; R19-CC accepts reproduce BOTH trees); P0 DEAD; forcing
+  frozen-accepts needs fetch/replay/C19 surgery (write-forbidden + fail-open +
+  oracle-divergent). P1-close via R12. ZERO edits (live cmp-identical to u6y
+  dec_m36.c; -fsyntax-only + full -O2 -Wall -Wextra clean). Owed: (i) CC-vs-oracle
+  leg untested (A30-T1; predict oracle-refuse, P0-opposite); (ii) R11 battery MUST
+  use count-consistent forges (reconcile A30-T2 both-legs); (iii) m24/unit rerun
+  needs port repo; (iv) M35-T5 exact re-measure impossible; (v) REPEAT-len
+  over-long inexpressible (carried); (vi) S5.13 absent in v2 (no dependency).
+
+## Gaps (merger / coordinator owned)
+- G1 TARGET: DERIVATION.md ENOENT from this lane — merger with read access applies
+  D1–D5 + U6Z-ROW + #45/#46 deltas (B2→PROVEN, C6→VACATED, A5→COMPATIBLE,
+  A6→CAP-SUSPECT, C5→T2-both-legs, C7/Q9/pack2/T4-split/T5/T6/T7/S5.13 updates).
+- G2 R30-visibility fork (A30-T5): #44/#45/R21 cite REFRESH30 ENOENT yet R30 exists
+  in triage lane — reconcile at R31 (fold #44/#45 + u6y-FLUSH2/3 + pack2 + R21).
+- G3 CC-oracle leg unhomed (A30-T1): Q9-extension vs R12-oracle-leg — coordinator
+  routes before R12 expectations written.
+- G4 Staleness NOT closed by this run: G21 counter now 20 mailbox-rounds / 9 verdict
+  refreshes (per #46) until merger applies Block D. This log stages the promote;
+  it is not the promote.

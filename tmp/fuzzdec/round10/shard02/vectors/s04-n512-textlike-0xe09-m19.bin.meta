@@ -1,0 +1,16 @@
+{
+  "input": "s04-n512-textlike",
+  "selector": "0xe09",
+  "raw_len": 512,
+  "stream_len": 217,
+  "stream_sha": "7ecaf7aeafa59d8a",
+  "mut": "bit1",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 19,
+  "mut_len": 217,
+  "mut_sha": "0a48214bb2c39480",
+  "vector": "s04-n512-textlike-0xe09-m19.bin"
+}

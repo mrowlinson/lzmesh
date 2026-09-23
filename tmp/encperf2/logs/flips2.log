@@ -1,0 +1,30 @@
+== fx2_a64_34K DIFFER d=2 trat=2.061
+  E05: e05 34816 26466 3456f3cfc934dcd7 197000 449000 462857 947000 1 34816 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e05_fx2_a64_34K.bin nb=2 tds=34816 out=26466 term=ok :: C@0 ds=15951 bl=12121 bo=152 fo=12111 flags=0412 modes=HUF/HUF/RAW/HUF tok=101 len=143 lit=15647 dis=97 + C@12121 ds=18865 bl=14344 bo=230 fo=14334 flags=0412 modes=HUF/HUF/RAW/HUF tok=169 len=221 lit=18364 dis=161
+  E09: e09 34816 26468 909f8f6bd7ab4aa2 406000 939000 937285 1680000 1 34816 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e09_fx2_a64_34K.bin nb=2 tds=34816 out=26468 term=ok :: C@0 ds=15951 bl=12121 bo=152 fo=12111 flags=0412 modes=HUF/HUF/RAW/HUF tok=101 len=143 lit=15647 dis=97 + C@12121 ds=18865 bl=14346 bo=231 fo=14336 flags=0412 modes=HUF/HUF/RAW/HUF tok=170 len=222 lit=18359 dis=162
+== fx2_a64_36K DIFFER d=3 trat=3.275
+  E05: e05 36864 28012 0fca336eef90f8fc 207000 979000 902142 1775000 1 36864 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e05_fx2_a64_36K.bin nb=2 tds=36864 out=28012 term=ok :: C@0 ds=15951 bl=12121 bo=152 fo=12111 flags=0412 modes=HUF/HUF/RAW/HUF tok=101 len=143 lit=15647 dis=97 + C@12121 ds=20913 bl=15890 bo=254 fo=15880 flags=0412 modes=HUF/HUF/RAW/HUF tok=190 len=245 lit=20348 dis=182
+  E09: e09 36864 28015 aa64f811b30f287e 678000 1007000 991428 1577000 1 36864 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e09_fx2_a64_36K.bin nb=2 tds=36864 out=28015 term=ok :: C@0 ds=15951 bl=12121 bo=152 fo=12111 flags=0412 modes=HUF/HUF/RAW/HUF tok=101 len=143 lit=15647 dis=97 + C@12121 ds=20913 bl=15893 bo=255 fo=15883 flags=0412 modes=HUF/HUF/RAW/HUF tok=191 len=246 lit=20343 dis=183
+== fx2_a64_38K DIFFER d=4 trat=1.126
+  E05: e05 38912 29565 1db9490a859af484 301000 557000 568857 848000 1 38912 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e05_fx2_a64_38K.bin nb=2 tds=38912 out=29565 term=ok :: C@0 ds=15951 bl=12121 bo=152 fo=12111 flags=0412 modes=HUF/HUF/RAW/HUF tok=101 len=143 lit=15647 dis=97 + C@12121 ds=22961 bl=17443 bo=280 fo=17433 flags=0412 modes=HUF/HUF/RAW/HUF tok=213 len=271 lit=22326 dis=205
+  E09: e09 38912 29569 276e356ed7c90100 339000 701000 642857 1046000 1 38912 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e09_fx2_a64_38K.bin nb=2 tds=38912 out=29569 term=ok :: C@0 ds=15951 bl=12121 bo=152 fo=12111 flags=0412 modes=HUF/HUF/RAW/HUF tok=101 len=143 lit=15647 dis=97 + C@12121 ds=22961 bl=17447 bo=281 fo=17437 flags=0412 modes=HUF/HUF/RAW/HUF tok=214 len=272 lit=22321 dis=206
+== fx2_code_1344 IDENT d=0 trat=3.481
+  E05: e05 1344 699 6b9143579ff4c919 27000 30000 223285 1152000 1 1344 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e05_fx2_code_1344.bin nb=1 tds=1344 out=699 term=ok :: C@0 ds=1344 bl=698 bo=9 fo=688 flags=0492 modes=HUF/HUF/HUF/HUF tok=155 len=48 lit=400 dis=142
+  E09: e09 1344 699 6b9143579ff4c919 94000 102000 103142 120000 1 1344 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e09_fx2_code_1344.bin nb=1 tds=1344 out=699 term=ok :: C@0 ds=1344 bl=698 bo=9 fo=688 flags=0492 modes=HUF/HUF/HUF/HUF tok=155 len=48 lit=400 dis=142
+== fx2_code_1408 IDENT d=0 trat=4.893
+  E05: e05 1408 718 6772d3123269bd59 28000 36000 200285 1182000 1 1408 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e05_fx2_code_1408.bin nb=1 tds=1408 out=718 term=ok :: C@0 ds=1408 bl=717 bo=9 fo=707 flags=0492 modes=HUF/HUF/HUF/HUF tok=163 len=48 lit=404 dis=150
+  E09: e09 1408 718 6772d3123269bd59 137000 222000 236000 363000 1 1408 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e09_fx2_code_1408.bin nb=1 tds=1408 out=718 term=ok :: C@0 ds=1408 bl=717 bo=9 fo=707 flags=0492 modes=HUF/HUF/HUF/HUF tok=163 len=48 lit=404 dis=150
+== fx2_code_1472 DIFFER d=-2 trat=4.852
+  E05: e05 1472 738 e9a6a2a3cf3f601b 27000 28000 55000 206000 1 1472 65536 1388428
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e05_fx2_code_1472.bin nb=1 tds=1472 out=738 term=ok :: C@0 ds=1472 bl=737 bo=9 fo=727 flags=0492 modes=HUF/HUF/HUF/HUF tok=173 len=49 lit=409 dis=160
+  E09: e09 1472 736 0a4ef9debc5d70e1 131000 176000 207571 372000 1 1472 65536 8728460
+  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/encperf2/out/flips2_e09_fx2_code_1472.bin nb=1 tds=1472 out=736 term=ok :: C@0 ds=1472 bl=735 bo=9 fo=725 flags=0492 modes=HUF/HUF/HUF/HUF tok=173 len=49 lit=409 dis=160

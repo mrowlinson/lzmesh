@@ -1,0 +1,81 @@
+FORGED R=261 ds=280 litc=262 lenc=5 extra=258 lb=ff02010000 bo=279 fo=279 blen=289 slen=290
+FORGED R=300 ds=319 litc=301 lenc=5 extra=297 lb=ff29010000 bo=318 fo=318 blen=328 slen=329
+src=r261.bin srclen=290 dstcap=280 ret=280 verdict=ACCEPT-EXACT fnv=6fe18995f0e68c9d match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+src=r300.bin srclen=329 dstcap=319 ret=319 verdict=ACCEPT-EXACT fnv=eaff22b2a64c9f46 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+42623894665dae2bad129fa3a6180dbf4843c18fa69ccf06c55373009f08b39a  r261.out
+f31d0f13b952c05d8e2f8b5370003ac1a772e80845b74ecd390b0ff47905eade  r300.out
+5c49a4f85c8b923401c4ad993f74b04c017191d4f03e820788dad7f3c29747a0  r261.bin
+b4cd5ab2dcd5fa1057169187c91489defa233c1d40dbf9af2ba0038872b9ae42  r300.bin
+FORGED R=511 ds=530 litc=512 lenc=5 extra=508 lb=fffc010000 bo=529 fo=529 blen=539 slen=540
+FORGED R=512 ds=531 litc=513 lenc=5 extra=509 lb=fffd010000 bo=530 fo=530 blen=540 slen=541
+src=r511.bin srclen=540 dstcap=530 ret=530 verdict=ACCEPT-EXACT fnv=40f495d2e069ed47 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+src=r512.bin srclen=541 dstcap=531 ret=531 verdict=ACCEPT-EXACT fnv=c9879b5353fdc132 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+641e7c0dff35f820e346d87a0994e14d95e1ea2ae58db1a27805d8a348919168  r511.out
+7eb1d9a2de74030f594e0ca1df6c58c20c5995429205ed92b26918764d9f5fe2  r512.out
+c884b71da5147cafad5e74f9fca497c364010c6fac201285273902d15ff545aa  r511.bin
+d500da7e1745da21d50424522207f4528b937b0a6bf0fa3d71dad176e69414cc  r512.bin
+FORGED R=1000 ds=1019 litc=1001 lenc=5 extra=997 lb=ffe5030000 bo=1018 fo=1018 blen=1028 slen=1029
+FORGED R=4095 ds=4114 litc=4096 lenc=5 extra=4092 lb=fffc0f0000 bo=4113 fo=4113 blen=4123 slen=4124
+src=r1000.bin srclen=1029 dstcap=1019 ret=1019 verdict=ACCEPT-EXACT fnv=5330b3eb6bf3fa0a match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+src=r4095.bin srclen=4124 dstcap=4114 ret=4114 verdict=ACCEPT-EXACT fnv=5bfc397712844347 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+83d062b75f002d8767193b03bbb7bae26e944b405e09a1e9066fa5e18b33de74  r1000.out
+7394b1175977ebf7a85b5109c7d0459a7ff60c911e51a5312b91f0127ccb7ad9  r4095.out
+7567398009fd6592da7e1feb2d5e6f5e981e57437802e7bc34af167ff948cc2c  r1000.bin
+bde11d8f8c4f582988e6ffa779d60fcc744a8cd6bfc01ec102c1cac27e4ca425  r4095.bin
+FORGED R=4096 ds=4115 litc=4097 lenc=5 extra=4093 lb=fffd0f0000 bo=4114 fo=4114 blen=4124 slen=4125
+src=r4096.bin srclen=4125 dstcap=4115 ret=4115 verdict=ACCEPT-EXACT fnv=d1d8ab5476bde332 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+23ed4eacdba08097fdd07815272d0183818ede928a1b159f44deb2d8d5eead69  r4096.out
+0078aadfc461bf37cc37b9a1466b8232e44dcf08a0140226ba8833ce69678de8  r4096.bin
+FORGE-FAIL R=65535 ds=65554 litc=65536 bo=65553 fo=65553 overflow=litc=65536>65535/fo=65553>65535/bo=65553>65535
+exit=0
+FORGE-FAIL R=65536 ds=65555 litc=65537 bo=65554 fo=65554 overflow=litc=65537>65535/fo=65554>65535/bo=65554>65535
+exit=0
+GRID-9-FORGE-ATTEMPTED
+FORGED R=10000 ds=10019 litc=10001 lenc=5 extra=9997 lb=ff0d270000 bo=10018 fo=10018 blen=10028 slen=10029
+FORGED R=20000 ds=20019 litc=20001 lenc=5 extra=19997 lb=ff1d4e0000 bo=20018 fo=20018 blen=20028 slen=20029
+src=r10000.bin srclen=10029 dstcap=10019 ret=10019 verdict=ACCEPT-EXACT fnv=bf25828d36ae7ba2 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+src=r20000.bin srclen=20029 dstcap=20019 ret=20019 verdict=ACCEPT-EXACT fnv=f262a358d976a492 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+c5e4c2a1fad191f3d3241ea54965a29fde84b9fbc7d17b71c70a7ae2b5be12d9  r10000.out
+a37711b9139ff6154a173687652bb46d959f77e5323b128b0d94105fa6e5faa8  r20000.out
+60cd218736e4af47d9d4e4e4b146be97ff440f72be359869a13042f4249b88cc  r10000.bin
+05fa333425673758e870099c826c89ef57b6360d22564bc032bf0034f26076ab  r20000.bin
+FORGED R=40000 ds=40019 litc=40001 lenc=5 extra=39997 lb=ff3d9c0000 bo=40018 fo=40018 blen=40028 slen=40029
+FORGED R=60000 ds=60019 litc=60001 lenc=5 extra=59997 lb=ff5dea0000 bo=60018 fo=60018 blen=60028 slen=60029
+src=r40000.bin srclen=40029 dstcap=40019 ret=40019 verdict=ACCEPT-EXACT fnv=4637d2488b1a8ef2 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+src=r60000.bin srclen=60029 dstcap=60019 ret=60019 verdict=ACCEPT-EXACT fnv=2e8271e952ffbb52 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+0b4d8730f8e6d63db9c7691acd4d2eb1e0dab2a78df3d58c5f21031484e8f70e  r40000.out
+c1f37249ed6416a39c7aff37d632942d848e804fe3d693246a8935d7cea4dbb3  r60000.out
+02f05d9a04ff310b5f7dab2f5289a650a62221fad4fd20971bf5ea4f290f613a  r40000.bin
+c9390a637006732cc1aaeaf630b277cf594be9aa0aa8bf64a41cf977d317d671  r60000.bin
+FORGED R=62815 ds=62834 litc=62816 lenc=5 extra=62812 lb=ff5cf50000 bo=62833 fo=62833 blen=62843 slen=62844
+FORGED R=62816 ds=62835 litc=62817 lenc=5 extra=62813 lb=ff5df50000 bo=62834 fo=62834 blen=62844 slen=62845
+src=r62815.bin srclen=62844 dstcap=62834 ret=62834 verdict=ACCEPT-EXACT fnv=37eb05ac02765927 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+src=r62816.bin srclen=62845 dstcap=62835 ret=0 verdict=REJECT fnv=cbf29ce484222325 match=1 outhead= dylib=/usr/lib/libcompression.dylib
+e134698c9a1488d4eaade53d03592d705e3f5cd215c75ab935213671987f106a  r62815.out
+e78caaab87ea9c9fed86f5f378ab29ef8146dc6fb9f9ef3d5e558ebaace3c0e3  r62815.bin
+4eda7e8fb99f2f528dbaa6652b14b017b4b8d8e35254e259701c93540d8106b9  r62816.bin
+FORGED R=62813 ds=62832 litc=62814 lenc=5 extra=62810 lb=ff5af50000 bo=62831 fo=62831 blen=62841 slen=62842
+FORGED R=62814 ds=62833 litc=62815 lenc=5 extra=62811 lb=ff5bf50000 bo=62832 fo=62832 blen=62842 slen=62843
+src=r62813.bin srclen=62842 dstcap=62832 ret=62832 verdict=ACCEPT-EXACT fnv=7110daa39b027d55 match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+src=r62814.bin srclen=62843 dstcap=62833 ret=62833 verdict=ACCEPT-EXACT fnv=22209800653a88fc match=1 outhead=41414141414141414141414141414141 dylib=/usr/lib/libcompression.dylib
+9b102ea75374460a4294fe6b499735c1e2fc4807be9091462f43e32c1865b3cb  r62813.out
+ed667180b732369f4e03bbfdd345d1368d51bf0a432ce4200ba72925e817cc48  r62814.out
+887edf2523697a6e4ff0e727d9ef386a32a065a8448d06da4b85ba61c56e17cf  r62813.bin
+1029875608b1d3499cbeee192f9e0717b869f72518a5648b90d85fc76de17c58  r62814.bin
+FORGED R=62817 ds=62836 litc=62818 lenc=5 extra=62814 lb=ff5ef50000 bo=62835 fo=62835 blen=62845 slen=62846
+FORGED R=62818 ds=62837 litc=62819 lenc=5 extra=62815 lb=ff5ff50000 bo=62836 fo=62836 blen=62846 slen=62847
+src=r62817.bin srclen=62846 dstcap=62836 ret=0 verdict=REJECT fnv=cbf29ce484222325 match=1 outhead= dylib=/usr/lib/libcompression.dylib
+src=r62818.bin srclen=62847 dstcap=62837 ret=0 verdict=REJECT fnv=cbf29ce484222325 match=1 outhead= dylib=/usr/lib/libcompression.dylib
+926fca86121c466e2a7b8a1720a5662206e9942166b30da6cf7e418e24338991  r62817.bin
+7db263ee2026a8a270965c24d67bdde7d19e83aafef5db9434ae8da1533cc659  r62818.bin
+ls: r62817.out: No such file or directory
+ls: r62818.out: No such file or directory
+FORGED R=65000 ds=65019 litc=65001 lenc=5 extra=64997 lb=ffe5fd0000 bo=65018 fo=65018 blen=65028 slen=65029
+FORGED R=65517 ds=65536 litc=65518 lenc=5 extra=65514 lb=ffeaff0000 bo=65535 fo=65535 blen=65545 slen=65546
+src=r65000.bin srclen=65029 dstcap=65019 ret=0 verdict=REJECT fnv=cbf29ce484222325 match=1 outhead= dylib=/usr/lib/libcompression.dylib
+src=r65517.bin srclen=65546 dstcap=65536 ret=0 verdict=REJECT fnv=cbf29ce484222325 match=1 outhead= dylib=/usr/lib/libcompression.dylib
+c65a09fbd44f1a241c63c8f64ec0a7db3da2fd02261cd424cd57ce7d36f4239a  r65000.bin
+239868418d84e7ebb2a8bc40919b2e2187421c54e05811a23b07f6c93b5d8f09  r65517.bin
+ls: r65000.out: No such file or directory
+ls: r65517.out: No such file or directory
+FORGE-FAIL R=65518 ds=65537 litc=65519 bo=65536 fo=65536 overflow=fo=65536>65535/bo=65536>65535

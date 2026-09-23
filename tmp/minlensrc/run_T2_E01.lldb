@@ -1,0 +1,41 @@
+target create ./minlen_probe
+br set -n compression_encode_buffer
+process launch -- T2 E01 1
+reg read pc
+br set -a 0x196310550
+br set -a 0x19631055c
+br set -a 0x196310658
+br set -a 0x1963105a0
+br set -a 0x196310660
+br command add 2
+script print('HIT L1_REP0')
+reg read w28 w10 w11
+p/x $pc
+continue
+DONE
+br command add 3
+script print('HIT L1_R0MOV')
+reg read w28
+p/x $pc
+continue
+DONE
+br command add 4
+script print('HIT L1_H6')
+reg read w28 x10
+p/x $pc
+continue
+DONE
+br command add 5
+script print('HIT L1_TAKE')
+reg read w28 w21 w26
+p/x $pc
+continue
+DONE
+br command add 6
+script print('HIT L1_NOMATCH')
+reg read w28
+p/x $pc
+continue
+DONE
+continue
+quit

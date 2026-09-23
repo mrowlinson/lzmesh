@@ -1,0 +1,40 @@
+(lldb) command script import ./hcalls.py
+hcalls: command installed
+(lldb) hcalls
+run e=27 d=10000 ok=1
+text e=79 d=50000 ok=1
+scratch d=65536 e=1388428
+hcalls: MshEncoderFlush x0=0x16fdfe8a8 x1=0x2710 x2=0x75a944eda0 x3=0x2710 x4=0x75a9452da0 w4=2839883168 caller=0x1963109c0
+hcalls: MshEncoderAppendStream x0=0x16fdfe8a8 x1=0x16fdfe720 x2=0x75a9402200 x3=0x1 x4=0x18ff6 w4=102390 caller=0x196310df4
+hcalls: HuffmanBufferEncodeIO x0=0x75a9400000 x1=0x16fdfe720 x2=0x75a942d820 x3=0x75a9402200 x4=0x1 w4=1 caller=0x196311478
+hcalls: MshEncoderAppendStream x0=0x16fdfe8a8 x1=0x16fdfe720 x2=0x75a9411800 x3=0x1 x4=0x75a9400280 w4=2839544448 caller=0x196310e0c
+hcalls: HuffmanBufferEncodeIO x0=0x75a9400000 x1=0x16fdfe720 x2=0x75a942d820 x3=0x75a9411800 x4=0x1 w4=1 caller=0x196311478
+hcalls: MshEncoderAppendStream x0=0x16fdfe8a8 x1=0x16fdfe720 x2=0x75a9415800 x3=0x5 x4=0x75a9400280 w4=2839544448 caller=0x196310e24
+hcalls: HuffmanBufferEncodeIO x0=0x75a9400000 x1=0x16fdfe720 x2=0x75a942d820 x3=0x75a9415800 x4=0x5 w4=5 caller=0x196311478
+hcalls: MshEncoderAppendStream x0=0x16fdfe8a8 x1=0x16fdfe720 x2=0x75a9419820 x3=0x0 x4=0x75a9400280 w4=2839544448 caller=0x196310e3c
+hcalls: MshDecoderFetchStream x0=0x16fdfe890 x1=0x16fdfe910 x2=0x75a9800020 x3=0x1 x4=0x1 w4=1 caller=0x19630df44
+hcalls: MshDecoderFetchStream x0=0x16fdfe890 x1=0x16fdfe910 x2=0x75a9800040 x3=0x1 x4=0x1 w4=1 caller=0x19630df64
+hcalls: MshDecoderFetchStream x0=0x16fdfe890 x1=0x16fdfe910 x2=0x75a9800000 x3=0x5 x4=0x0 w4=0 caller=0x19630df84
+hcalls: MshDecoderFetchStream x0=0x16fdfe890 x1=0x16fdfe910 x2=0x75a9800000 x3=0x0 x4=0x0 w4=0 caller=0x19630dfa4
+hcalls: MshEncoderFlush x0=0x16fdfe8a8 x1=0xc350 x2=0x75a9c4eda0 x3=0xc350 x4=0x75a9c52da0 w4=2848271776 caller=0x1963109c0
+hcalls: MshEncoderAppendStream x0=0x16fdfe8a8 x1=0x16fdfe720 x2=0x75a9c02200 x3=0x2a x4=0x18ff6 w4=102390 caller=0x196310df4
+hcalls: HuffmanBufferEncodeIO x0=0x75a9c00000 x1=0x16fdfe720 x2=0x75a9c2d820 x3=0x75a9c02200 x4=0x2a w4=42 caller=0x196311478
+hcalls: MshEncoderAppendStream x0=0x16fdfe8a8 x1=0x16fdfe720 x2=0x75a9c11800 x3=0x2 x4=0x2a w4=42 caller=0x196310e0c
+hcalls: HuffmanBufferEncodeIO x0=0x75a9c00000 x1=0x16fdfe720 x2=0x75a9c2d820 x3=0x75a9c11800 x4=0x2 w4=2 caller=0x196311478
+hcalls: MshEncoderAppendStream x0=0x16fdfe8a8 x1=0x16fdfe720 x2=0x75a9c15800 x3=0x7 x4=0x75a9c00280 w4=2847933056 caller=0x196310e24
+hcalls: HuffmanBufferEncodeIO x0=0x75a9c00000 x1=0x16fdfe720 x2=0x75a9c2d820 x3=0x75a9c15800 x4=0x7 w4=7 caller=0x196311478
+hcalls: MshEncoderAppendStream x0=0x16fdfe8a8 x1=0x16fdfe720 x2=0x75a9c19820 x3=0x2 x4=0x75a9c00280 w4=2847933056 caller=0x196310e3c
+hcalls: HuffmanBufferEncodeIO x0=0x75a9c00000 x1=0x16fdfe720 x2=0x75a9c2d820 x3=0x75a9c19820 x4=0x2 w4=2 caller=0x196311478
+hcalls: MshDecoderFetchStream x0=0x16fdfe890 x1=0x16fdfe910 x2=0x75a9800060 x3=0x2a x4=0x0 w4=0 caller=0x19630df44
+hcalls: MshDecoderFetchStream x0=0x16fdfe890 x1=0x16fdfe910 x2=0x75a98000a0 x3=0x2 x4=0x0 w4=0 caller=0x19630df64
+hcalls: MshDecoderFetchStream x0=0x16fdfe890 x1=0x16fdfe910 x2=0x75a9800040 x3=0x7 x4=0x0 w4=0 caller=0x19630df84
+hcalls: MshDecoderFetchStream x0=0x16fdfe890 x1=0x16fdfe910 x2=0x75a9800020 x3=0x2 x4=0x0 w4=0 caller=0x19630dfa4
+hcalls: MshDecoderFetchStream total=8 distinct_callers=4 ['0x19630df44', '0x19630df64', '0x19630df84', '0x19630dfa4']
+hcalls: Fetch w4 hist=Counter({0: 6, 1: 2}) x3 hist=Counter({1: 2, 2: 2, 5: 1, 0: 1, 42: 1, 7: 1})
+hcalls: MshEncoderAppendStream total=8 distinct_callers=4 ['0x196310df4', '0x196310e0c', '0x196310e24', '0x196310e3c']
+hcalls: Append x3(count) hist=Counter({1: 2, 2: 2, 5: 1, 0: 1, 42: 1, 7: 1})
+hcalls: MshEncoderFlush total=2 distinct_callers=1 ['0x1963109c0']
+hcalls: HuffmanBufferDecodeIO total=0 distinct_callers=0 []
+hcalls: HuffmanBufferEncodeIO total=7 distinct_callers=1 ['0x196311478']
+hcalls: done
+(lldb) quit

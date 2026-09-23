@@ -1,0 +1,4 @@
+R4-16: enc=82023 inlen=113920 blocks=[('COMP', 0, 32369, (0, 0, 0, 1), (16373, 2, 11, 1)), ('RAW', 16406, 32768), ('COMP', 49179, 48783, (0, 1, 0, 0), (32813, 1, 10, 0)), ('END', 82022)]
+  roundtrip=OK
+R4-15b: ds=32369 bo=16396 fo=16396 flags=0200 tok=2 len=11 lit=16373 dist=1
+  tok=ff c0 len=00 ff 5b 3e 00 00 ff ee 3f 00 00 dist=03 lit0=41 42 43 44 75 e4 e4 bc

@@ -1,0 +1,53 @@
+(lldb) command script import ./resolve.py
+resolve: command installed
+(lldb) resolve
+run e=27 d=10000 ok=1
+
+Watchpoint 1 hit:
+old value: 4702111234474983745
+new value: 7738144537882682728
+
+Watchpoint 2 hit:
+old value: 0
+new value: 2336936577195974763
+text e=79 d=50000 ok=1
+scratch d=65536 e=1388428
+resolve: decode2 dst=0x100038000 src=0x100018000 ssz=79
+resolve: module lldb_mini ASLR-slide-text=0x100000000
+resolve: module libcompression.dylib ASLR-slide-text=0x196303000
+resolve: module libsystem_asl.dylib ASLR-slide-text=0x18bc11000
+resolve: module libsystem_blocks.dylib ASLR-slide-text=0x185102000
+resolve: module libsystem_c.dylib ASLR-slide-text=0x1852d1000
+resolve: module libsystem_collections.dylib ASLR-slide-text=0x19603f000
+resolve: module libsystem_configuration.dylib ASLR-slide-text=0x1936f3000
+resolve: module libsystem_containermanager.dylib ASLR-slide-text=0x1920a0000
+resolve: module libsystem_coreservices.dylib ASLR-slide-text=0x1959ee000
+resolve: module libsystem_darwin.dylib ASLR-slide-text=0x1895b2000
+resolve: module libsystem_dnssd.dylib ASLR-slide-text=0x19604c000
+resolve: module libsystem_eligibility.dylib ASLR-slide-text=0x2b22c9000
+resolve: module libsystem_featureflags.dylib ASLR-slide-text=0x1852ce000
+resolve: module libsystem_info.dylib ASLR-slide-text=0x18545a000
+resolve: module libsystem_m.dylib ASLR-slide-text=0x195fb6000
+resolve: module libsystem_malloc.dylib ASLR-slide-text=0x185231000
+resolve: module libsystem_networkextension.dylib ASLR-slide-text=0x18bb69000
+resolve: module libsystem_notify.dylib ASLR-slide-text=0x189a0c000
+resolve: module libsystem_sandbox.dylib ASLR-slide-text=0x1936f8000
+resolve: module libsystem_sanitizers.dylib ASLR-slide-text=0x2b22d4000
+resolve: module libsystem_secinit.dylib ASLR-slide-text=0x196045000
+resolve: module libsystem_darwindirectory.dylib ASLR-slide-text=0x2b22c5000
+resolve: module libsystem_platform.dylib ASLR-slide-text=0x185450000
+resolve: module libsystem_kernel.dylib ASLR-slide-text=0x185404000
+resolve: module libsystem_pthread.dylib ASLR-slide-text=0x185443000
+resolve: module libsystem_trace.dylib ASLR-slide-text=0x18515c000
+resolve: module libsystem_trial.dylib ASLR-slide-text=0x2b22de000
+resolve: module libsystem_symptoms.dylib ASLR-slide-text=0x18dd08000
+resolve: distinct_pc=7 total=10
+resolve: pc=0x185453f08 file=0x180897f08 mod=libsystem_platform.dylib sec=__text sym=_platform_memmove x3 :: str x6, [x3], #0x8
+resolve: pc=0x19630e8e8 file=0x1917528e8 mod=libcompression.dylib sec=__text sym=msh_decode_buffer x2 :: cmp x11, x10
+resolve: pc=0x19630dc9c file=0x191751c9c mod=libcompression.dylib sec=__text sym=msh_decode_buffer x1 :: cmp w12, #0xff
+resolve: pc=0x19630dcb8 file=0x191751cb8 mod=libcompression.dylib sec=__text sym=msh_decode_buffer x1 :: cmp w11, #0x1
+resolve: pc=0x19630dcd8 file=0x191751cd8 mod=libcompression.dylib sec=__text sym=msh_decode_buffer x1 :: add w10, w13, w8
+resolve: pc=0x19630dce4 file=0x191751ce4 mod=libcompression.dylib sec=__text sym=msh_decode_buffer x1 :: add w1, w13, w9
+resolve: pc=0x19630e544 file=0x191752544 mod=libcompression.dylib sec=__text sym=msh_decode_buffer x1 :: add w7, w8, w25
+resolve: done
+(lldb) quit

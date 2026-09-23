@@ -1,0 +1,9 @@
+target create huffsrc_probe
+br set -n HuffmanCreateTreeWithCounts
+br command add 1
+register read x0 x1 w2 w3 x4
+bt 2
+continue
+DONE
+run
+quit

@@ -1,0 +1,12 @@
+Segment __TEXT: 16384
+	Section __text: 128
+	Section __stubs: 12
+	Section __const: 76
+	Section __cstring: 8
+	Section __unwind_info: 96
+	total 320
+Segment __DATA_CONST: 16384
+	Section __got: 8
+	total 8
+Segment __LINKEDIT: 16384
+total 49152

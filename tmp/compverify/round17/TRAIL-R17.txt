@@ -1,0 +1,69 @@
+TRAIL cells=144 flips=0 flipdir=Counter() ident=102/144 self=144/144 o_dec_p=144/144 p_dec_o=144/144 o_self=144/144 nondet=0 refutes=0
+R1: cells=12 flips=0 postCOMP=0 oraCOMP=6 ident=6
+R2: cells=12 flips=0 postCOMP=0 oraCOMP=6 ident=6
+R3: cells=12 flips=0 postCOMP=3 oraCOMP=6 ident=9
+R4: cells=12 flips=0 postCOMP=3 oraCOMP=6 ident=9
+R5: cells=12 flips=0 postCOMP=0 oraCOMP=6 ident=6
+R6: cells=12 flips=0 postCOMP=3 oraCOMP=6 ident=9
+R7: cells=12 flips=0 postCOMP=3 oraCOMP=6 ident=9
+R8: cells=12 flips=0 postCOMP=0 oraCOMP=6 ident=6
+R9: cells=12 flips=0 postCOMP=0 oraCOMP=6 ident=6
+R10: cells=12 flips=0 postCOMP=12 oraCOMP=12 ident=12
+R11: cells=12 flips=0 postCOMP=12 oraCOMP=12 ident=12
+R12: cells=12 flips=0 postCOMP=12 oraCOMP=12 ident=12
+FAILSAFE n39t-R1-e01 n=40 post=RAW/46 ora=COMP/33 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R1-e05 n=40 post=RAW/46 ora=COMP/33 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R1-e09 n=40 post=RAW/46 ora=COMP/33 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R2-e01 n=41 post=RAW/47 ora=COMP/34 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R2-e05 n=41 post=RAW/47 ora=COMP/34 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R2-e09 n=41 post=RAW/47 ora=COMP/34 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R5-e01 n=44 post=RAW/50 ora=COMP/36 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R5-e05 n=44 post=RAW/50 ora=COMP/36 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R5-e09 n=44 post=RAW/50 ora=COMP/36 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R8-e01 n=47 post=RAW/53 ora=COMP/37 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R8-e05 n=47 post=RAW/53 ora=COMP/37 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R8-e09 n=47 post=RAW/53 ora=COMP/37 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R9-e01 n=48 post=RAW/54 ora=COMP/38 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R9-e05 n=48 post=RAW/54 ora=COMP/38 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE n39t-R9-e09 n=48 post=RAW/54 ora=COMP/38 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R1-e01 n=36 post=RAW/42 ora=COMP/32 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R1-e05 n=36 post=RAW/42 ora=COMP/32 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R1-e09 n=36 post=RAW/42 ora=COMP/32 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R2-e01 n=37 post=RAW/43 ora=COMP/33 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R2-e05 n=37 post=RAW/43 ora=COMP/33 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R2-e09 n=37 post=RAW/43 ora=COMP/33 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R3-e01 n=38 post=RAW/44 ora=COMP/35 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R3-e05 n=38 post=RAW/44 ora=COMP/35 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R3-e09 n=38 post=RAW/44 ora=COMP/35 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R4-e01 n=39 post=RAW/45 ora=COMP/36 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R4-e05 n=39 post=RAW/45 ora=COMP/36 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R4-e09 n=39 post=RAW/45 ora=COMP/36 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R5-e01 n=40 post=RAW/46 ora=COMP/37 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R5-e05 n=40 post=RAW/46 ora=COMP/37 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R5-e09 n=40 post=RAW/46 ora=COMP/37 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R6-e01 n=41 post=RAW/47 ora=COMP/38 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R6-e05 n=41 post=RAW/47 ora=COMP/38 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R6-e09 n=41 post=RAW/47 ora=COMP/38 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R7-e01 n=42 post=RAW/48 ora=COMP/39 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R7-e05 n=42 post=RAW/48 ora=COMP/39 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R7-e09 n=42 post=RAW/48 ora=COMP/39 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R8-e01 n=43 post=RAW/49 ora=COMP/40 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R8-e05 n=43 post=RAW/49 ora=COMP/40 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R8-e09 n=43 post=RAW/49 ora=COMP/40 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R9-e01 n=44 post=RAW/50 ora=COMP/41 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R9-e05 n=44 post=RAW/50 ora=COMP/41 self=PASS o_dec_p=PASS p_dec_o=PASS
+FAILSAFE B35-R9-e09 n=44 post=RAW/50 ora=COMP/41 self=PASS o_dec_p=PASS p_dec_o=PASS
+FREEZE cells=12 flips=0 ident=12/12 legs=12/12
+FRZ run22-base-e01 n=22 pre=COMP/23 post=COMP/23 ora=COMP/23 ident=True
+FRZ run22-base-e05 n=22 pre=COMP/23 post=COMP/23 ora=COMP/23 ident=True
+FRZ run22-base-e09 n=22 pre=COMP/23 post=COMP/23 ora=COMP/23 ident=True
+FRZ n24-base-e01 n=24 pre=COMP/25 post=COMP/25 ora=COMP/25 ident=True
+FRZ n24-base-e05 n=24 pre=COMP/25 post=COMP/25 ora=COMP/25 ident=True
+FRZ n24-base-e09 n=24 pre=COMP/25 post=COMP/25 ora=COMP/25 ident=True
+FRZ n39t-base-e01 n=39 pre=COMP/32 post=COMP/32 ora=COMP/32 ident=True
+FRZ n39t-base-e05 n=39 pre=COMP/32 post=COMP/32 ora=COMP/32 ident=True
+FRZ n39t-base-e09 n=39 pre=COMP/32 post=COMP/32 ora=COMP/32 ident=True
+FRZ B35-base-e01 n=35 pre=COMP/30 post=COMP/30 ora=COMP/30 ident=True
+FRZ B35-base-e05 n=35 pre=COMP/30 post=COMP/30 ora=COMP/30 ident=True
+FRZ B35-base-e09 n=35 pre=COMP/30 post=COMP/30 ora=COMP/30 ident=True
+E00 cells=36 rawok=36/36 legs=36/36

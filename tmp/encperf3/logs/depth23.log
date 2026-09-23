@@ -1,0 +1,17 @@
+# depth23 Wed Sep 16 18:51:13 2026 trials=7
+== t1_p2hash ==
+E05 sel=e05 in=12000 out=185 rt=1 trials=7 min=33000 med=46000 mean=64429 max=130000 sha=b70690a5655e95ba
+E09 sel=e09 in=12000 out=185 rt=1 trials=7 min=101000 med=131000 mean=152429 max=256000 sha=b70690a5655e95ba
+verdict=IDENT delta=0 trat=3.061 replay=True/True
+W5: blk0 COMP pos=0 ds=12000 bl=184 bo=164 fo=174 f=0x0000 RAW/RAW/RAW/RAW res=0 tok=13 len=30 lit=106 dis=6 breg=155 Breg=10 | END pos=184 n=185 trailing=0 total_ds=12000
+W9: blk0 COMP pos=0 ds=12000 bl=184 bo=164 fo=174 f=0x0000 RAW/RAW/RAW/RAW res=0 tok=13 len=30 lit=106 dis=6 breg=155 Breg=10 | END pos=184 n=185 trailing=0 total_ds=12000
+DIFF: blocks E05=1 E09=1 sizes 185v185 | blk0 ds=12000 ntok=13 IDENT-TOKENS
+
+== t1_p3hash ==
+E05 sel=e05 in=12000 out=186 rt=1 trials=7 min=33000 med=33000 mean=34286 max=39000 sha=aae286cdce978193
+E09 sel=e09 in=12000 out=186 rt=1 trials=7 min=104000 med=152000 mean=154143 max=194000 sha=aae286cdce978193
+verdict=IDENT delta=0 trat=3.152 replay=True/True
+W5: blk0 COMP pos=0 ds=12000 bl=185 bo=165 fo=175 f=0x0000 RAW/RAW/RAW/RAW res=0 tok=13 len=30 lit=107 dis=6 breg=156 Breg=10 | END pos=185 n=186 trailing=0 total_ds=12000
+W9: blk0 COMP pos=0 ds=12000 bl=185 bo=165 fo=175 f=0x0000 RAW/RAW/RAW/RAW res=0 tok=13 len=30 lit=107 dis=6 breg=156 Breg=10 | END pos=185 n=186 trailing=0 total_ds=12000
+DIFF: blocks E05=1 E09=1 sizes 186v186 | blk0 ds=12000 ntok=13 IDENT-TOKENS
+

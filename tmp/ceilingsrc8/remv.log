@@ -1,0 +1,189 @@
+(lldb) command source -s 0 'remv.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/remv.txt'.
+(lldb) target create probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/probe' (arm64).
+(lldb) br set -n compression_encode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_encode_buffer, address = 0x00000001917989d8
+(lldb) run 5 f2_168400.bin lldb_exp.lz
+Process 65354 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/probe' (arm64)
+Process 65354 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (probe) stopped.
+(lldb) image lookup -vn msh_encode_buffer
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191752b40] (libcompression.dylib.__TEXT.__text + 45952)
+        Summary: libcompression.dylib`msh_encode_buffer
+         Module: file = "/usr/lib/libcompression.dylib", arch = "arm64e"
+         Symbol: id = {0x00000041}, range = [0x000000019630eb40-0x0000000196310a9c), name="msh_encode_buffer"
+
+(lldb) image lookup -vn MshEncoderFlush
+1 match found in /usr/lib/libcompression.dylib:
+        Address: libcompression.dylib[0x0000000191754a9c] (libcompression.dylib.__TEXT.__text + 53980)
+        Summary: libcompression.dylib`MshEncoderFlush
+         Module: file = "/usr/lib/libcompression.dylib", arch = "arm64e"
+         Symbol: id = {0x00000042}, range = [0x0000000196310a9c-0x0000000196311440), name="MshEncoderFlush"
+
+(lldb) br set -a 0x196310a9c
+Breakpoint 2: where = libcompression.dylib`MshEncoderFlush, address = 0x0000000196310a9c
+(lldb) br command add 2
+(lldb) continue
+(lldb)  register read x1
+      x1 = 0x0000000000003e88
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 15961
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 47
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 16008
+(lldb)  continue
+Process 65354 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read x1
+      x1 = 0x000000000000b9df
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 47444
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 139
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 47583
+(lldb)  continue
+Process 65354 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read x1
+      x1 = 0x000000000001a532
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 107660
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 166
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 107826
+(lldb)  continue
+Process 65354 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read x1
+      x1 = 0x00000000000291b8
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 160203
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 8173
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 168376
+(lldb)  continue
+Process 65354 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read x1
+      x1 = 0x00000000000291d0
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 168376
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 62448
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 230824
+(lldb)  continue
+Process 65354 resuming
+Command #5 'continue' continued the target.
+n=168400 level=5 enc=127507 roundtrip=1
+b0 COMP ds=16008 bo=140 fo=12147 blen=12157 flags=0x0412 modes=2202 tc=90 lc=131 litc=15746 dc=84 sum=16387 tot=19056
+b1 COMP ds=31575 bo=9 fo=23937 blen=23947 flags=0x0492 modes=2222 tc=287 lc=362 litc=30711 dc=282 sum=32770 tot=35408
+b2 COMP ds=60243 bo=9 fo=45584 blen=45594 flags=0x0492 modes=2222 tc=547 lc=684 litc=58599 dc=524 sum=62450 tot=65136
+b3 COMP ds=60550 bo=9 fo=45769 blen=45779 flags=0x0492 modes=2222 tc=458 lc=580 litc=59176 dc=448 sum=62454 tot=65104
+b4 RAW ds=24 blen=29
+end pos=127506 trail=0
+dssum=168400 OK walkerr=0
+over b0 ci0 sum=16387 budget=16384 over=+3 full
+over b1 ci1 sum=32770 budget=32768 over=+2 full
+over b2 ci2 sum=62450 budget=62448 over=+2 full
+over b3 ci3 sum=62454 budget=62448 over=+6 full
+Process 65354 resuming
+Process 65354 exited with status = 0 (0x00000000)
+(lldb) run 0 eL0_16394.bin lldb_exp.lz
+Process 65371 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/probe' (arm64)
+Process 65371 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (probe) stopped.
+(lldb) continue
+(lldb)  register read x1
+      x1 = 0x0000000000004001
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 1
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 16384
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 16384
+(lldb)  continue
+Process 65371 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read x1
+      x1 = 0x000000000000400a
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 16385
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 32768
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 49153
+(lldb)  continue
+Process 65371 resuming
+Command #5 'continue' continued the target.
+n=16394 level=0 enc=13672 roundtrip=1
+b0 COMP ds=16385 bo=15 fo=13647 blen=13657 flags=0x000a modes=2100 tc=1 lc=5 litc=16385 dc=0 sum=16391 tot=19056
+b1 RAW ds=9 blen=14
+end pos=13671 trail=0
+dssum=16394 OK walkerr=0
+over b0 ci0 sum=16391 budget=16384 over=+7 full
+Process 65371 resuming
+Process 65371 exited with status = 0 (0x00000000)
+(lldb) run 1 eL1_16403.bin lldb_exp.lz
+Process 65388 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc8/probe' (arm64)
+Process 65388 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963549d8 libcompression.dylib`compression_encode_buffer
+libcompression.dylib`compression_encode_buffer:
+->  0x1963549d8 <+0>:  pacibsp 
+    0x1963549dc <+4>:  sub    sp, sp, #0x70
+    0x1963549e0 <+8>:  stp    x28, x27, [sp, #0x10]
+    0x1963549e4 <+12>: stp    x26, x25, [sp, #0x20]
+Target 0: (probe) stopped.
+(lldb) continue
+(lldb)  register read x1
+      x1 = 0x0000000000004001
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 1
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 16384
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 16384
+(lldb)  continue
+Process 65388 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read x1
+      x1 = 0x0000000000004013
+(lldb)  p/d *(int *)($x0+0xd8)
+(int) 16385
+(lldb)  p/d *(int *)($x0+0xcc)
+(int) 32768
+(lldb)  p/d *(int *)($x0+0xd4)
+(int) 49153
+(lldb)  continue
+Process 65388 resuming
+Command #5 'continue' continued the target.
+n=16403 level=1 enc=13681 roundtrip=1
+b0 COMP ds=16385 bo=15 fo=13647 blen=13657 flags=0x000a modes=2100 tc=1 lc=5 litc=16385 dc=0 sum=16391 tot=19056
+b1 RAW ds=18 blen=23
+end pos=13680 trail=0
+dssum=16403 OK walkerr=0
+over b0 ci0 sum=16391 budget=16384 over=+7 full
+Process 65388 resuming
+Process 65388 exited with status = 0 (0x00000000)
+(lldb) quit

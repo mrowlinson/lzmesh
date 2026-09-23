@@ -1,0 +1,10 @@
+r1k base len=27 01 e8 03 00 00 10 00 10 00 41 07 ff de 03 00 00 09 00 01 00 05 00 01 00 00 00 ff
+a1 base len=7 00 01 00 00 00 41 ff
+C2-ds0 cap1000: DEC enclen=27 cap=1000 ret=0 pok=1 mlen=0 huge: DEC enclen=27 cap=5000 ret=0 pok=1 mlen=0
+C4-bo8 cap1000: DEC enclen=27 cap=1000 ret=0 pok=1 mlen=0 huge: DEC enclen=27 cap=5000 ret=0 pok=1 mlen=0
+C5-bo17>fo16 cap1000: DEC enclen=27 cap=1000 ret=0 pok=1 mlen=0 huge: DEC enclen=27 cap=5000 ret=0 pok=1 mlen=0
+C7-fo17 cap1000: DEC enclen=27 cap=1000 ret=0 pok=1 mlen=0 huge: DEC enclen=27 cap=5000 ret=0 pok=1 mlen=0
+C8-tok0 cap1000: DEC enclen=27 cap=1000 ret=0 pok=1 mlen=0 huge: DEC enclen=27 cap=5000 ret=0 pok=1 mlen=0
+C12-dis2>tok1 cap1000: DEC enclen=27 cap=1000 ret=0 pok=1 mlen=0 huge: DEC enclen=27 cap=5000 ret=0 pok=1 mlen=0
+modeL3-res cap1000: DEC enclen=27 cap=1000 ret=0 pok=1 mlen=0 huge: DEC enclen=27 cap=5000 ret=0 pok=1 mlen=0
+RAW-ds0 cap1: DEC enclen=7 cap=1 ret=0 pok=1 mlen=0 huge: DEC enclen=7 cap=1028 ret=0 pok=1 mlen=0

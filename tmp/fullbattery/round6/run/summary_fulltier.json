@@ -1,0 +1,26 @@
+{
+  "cells": 59752,
+  "expected_cells": 59752,
+  "adv_cells": 180,
+  "expected_adv": 180,
+  "fail_rows": 17731,
+  "buckets": {
+    "ENC_DIFF": 17731
+  },
+  "seconds": "SLICED",
+  "tier": "full-batterycorpus",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "skipped": 0,
+  "verdict": "FAIL",
+  "note": "recomputed full-tier from 77 checkpoints + counts.json + findings line count (all agree); per-slice summary expected/skipped are slice-relative"
+}

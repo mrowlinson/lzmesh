@@ -1,0 +1,13 @@
+br set -n compression_decode_buffer
+continue
+register read x2 x3
+watchpoint set expression -w read -s 8 -- (char *)$x2 + 10000
+watchpoint set expression -w read -s 8 -- (char *)$x2 + 19000
+watchpoint set expression -w read -s 8 -- (char *)$x2 + 28000
+watchpoint list
+continue
+register read pc
+bt 3
+image lookup -a $pc
+process kill
+quit

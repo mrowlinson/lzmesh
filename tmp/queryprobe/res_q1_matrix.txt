@@ -1,0 +1,20 @@
+== L0[4] in {02,06,04,FE,00} x active@{L1..L7} (others-zeroed heads)
+   cols: 02 06 04 FE 00
+  L1: ['OK', 'OK', 'OK', 'OK', '..']
+  L2: ['OK', 'OK', 'OK', 'OK', '..']
+  L3: ['OK', 'OK', 'OK', 'OK', '..']
+  L4: ['OK', 'OK', 'OK', 'OK', '..']
+  L5: ['OK', 'OK', 'OK', 'OK', '..']
+  L6: ['OK', 'OK', 'OK', 'OK', '..']
+  L7: ['OK', 'OK', 'OK', 'OK', '..']
+
+== L2[0]-value coupling: active@L5 fixed, L2[0] in {00,04,08,0c} x L0[4] in {02,06}
+  L2[0]=0x00: ['OK', 'OK'] (cols 02,06)
+  L2[0]=0x04: ['OK', '..'] (cols 02,06)
+  L2[0]=0x08: ['OK', 'OK'] (cols 02,06)
+  L2[0]=0x0c: ['OK', '..'] (cols 02,06)
+
+== L5[0]-value coupling: active@L2 (L2[0]=02,L5=00), L5[0] in {00,04,08} x L0[4] in {02,06}
+  L5[0]=0x00: ['OK', 'OK'] (cols 02,06)
+  L5[0]=0x04: ['OK', '..'] (cols 02,06)
+  L5[0]=0x08: ['OK', 'OK'] (cols 02,06)

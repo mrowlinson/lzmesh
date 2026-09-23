@@ -1,0 +1,6 @@
+target create probe
+br set -n compression_encode_buffer
+command script import dis_at.py
+run 5 t16403.bin lldb_out.lz
+dumpat 0x196354b10
+quit

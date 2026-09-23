@@ -1,0 +1,50 @@
+===== site 0x25d2a17c8 =====
+    25d2a1794: 38296948    	strb	w8, [x10, x9]
+    25d2a1798: b94107e9    	ldr	w9, [sp, #0x104]
+    25d2a179c: b94113e8    	ldr	w8, [sp, #0x110]
+    25d2a17a0: 51000529    	sub	w9, w9, #0x1
+    25d2a17a4: 1400005d    	b	0x25d2a1918 <_msh_encode_buffer+0xa3c>
+    25d2a17a8: f8696a88    	ldr	x8, [x20, x9]
+    25d2a17ac: 9b077d0a    	mul	x10, x8, x7
+    25d2a17b0: 9ad9254d    	lsr	x13, x10, x25
+    25d2a17b4: 9b1e7d0a    	mul	x10, x8, x30
+    25d2a17b8: 9ad9254e    	lsr	x14, x10, x25
+    25d2a17bc: 52962001    	mov	w1, #0xb100             ; =45312
+    25d2a17c0: 72a6ef21    	movk	w1, #0x3779, lsl #16
+    25d2a17c4: 1b017d0a    	mul	w10, w8, w1
+>>> 25d2a17c8: 53147d4f    	lsr	w15, w10, #20
+    25d2a17cc: b86d78ac    	ldr	w12, [x5, x13, lsl #2]
+    25d2a17d0: b86e78ab    	ldr	w11, [x5, x14, lsl #2]
+    25d2a17d4: b86f588a    	ldr	w10, [x4, w15, uxtw #2]
+    25d2a17d8: 11000753    	add	w19, w26, #0x1
+    25d2a17dc: 6b1c027f    	cmp	w19, w28
+    25d2a17e0: 54000242    	b.hs	0x25d2a1828 <_msh_encode_buffer+0x94c>
+    25d2a17e4: 2a3a03f0    	mvn	w16, w26
+    25d2a17e8: 0b1c0210    	add	w16, w16, w28
+    25d2a17ec: b8736a91    	ldr	w17, [x20, x19]
+    25d2a17f0: 1b017e31    	mul	w17, w17, w1
+===== site 0x25d2a15e8 =====
+    25d2a15b4: 51000529    	sub	w9, w9, #0x1
+    25d2a15b8: b9409bea    	ldr	w10, [sp, #0x98]
+    25d2a15bc: b9408beb    	ldr	w11, [sp, #0x88]
+    25d2a15c0: 6b0b015f    	cmp	w10, w11
+    25d2a15c4: 1a8b814a    	csel	w10, w10, w11, hi
+    25d2a15c8: 7140115f    	cmp	w10, #0x4, lsl #12      ; =0x4000
+    25d2a15cc: 1a9f312a    	csel	w10, w9, wzr, lo
+    25d2a15d0: 0b08014a    	add	w10, w10, w8
+    25d2a15d4: b90107e9    	str	w9, [sp, #0x104]
+    25d2a15d8: b9010fea    	str	w10, [sp, #0x10c]
+    25d2a15dc: 0b1c027c    	add	w28, w19, w28
+    25d2a15e0: 11002789    	add	w9, w28, #0x9
+    25d2a15e4: 6b0a039f    	cmp	w28, w10
+>>> 25d2a15e8: 7a433122    	ccmp	w9, w3, #0x2, lo
+    25d2a15ec: 54ffe129    	b.ls	0x25d2a1210 <_msh_encode_buffer+0x334>
+    25d2a15f0: 140005a3    	b	0x25d2a2c7c <_msh_encode_buffer+0x1da0>
+    25d2a15f4: b94113e8    	ldr	w8, [sp, #0x110]
+    25d2a15f8: b94107e9    	ldr	w9, [sp, #0x104]
+    25d2a15fc: 0b08013c    	add	w28, w9, w8
+    25d2a1600: 11002789    	add	w9, w28, #0x9
+    25d2a1604: 1400059e    	b	0x25d2a2c7c <_msh_encode_buffer+0x1da0>
+    25d2a1608: a94113e2    	ldp	x2, x4, [sp, #0x10]
+    25d2a160c: f94013e5    	ldr	x5, [sp, #0x20]
+    25d2a1610: b940cbe8    	ldr	w8, [sp, #0xc8]

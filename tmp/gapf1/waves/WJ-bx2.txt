@@ -1,0 +1,5 @@
+# WJ-bx2 compact: cell pred auto_E05 mok enc_len modes counts term
+F1-K01       pred=EXT-full?      auto=OTHER@161 ml=95 d=1 nd=0 rep=1 lit=77 tok=cf mok=1 enc=168 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=137/dc=1 term=n(95,0,1) walk=True
+F1-K02       pred=EXT-full?      auto=OTHER@161 ml=95 d=1 nd=0 rep=1 lit=77 tok=cf mok=1 enc=164 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=133/dc=1 term=n(95,0,1) walk=True
+F1-K03       pred=EXT-full?      auto=OTHER@161 ml=95 d=1 nd=0 rep=1 lit=77 tok=cf mok=1 enc=160 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=129/dc=1 term=n(95,0,1) walk=True
+F1-K04       pred=EXT-full?      auto=OTHER@161 ml=95 d=1 nd=0 rep=1 lit=77 tok=cf mok=1 enc=157 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=4/lit=125/dc=1 term=n(95,0,1) walk=True

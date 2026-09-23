@@ -1,0 +1,30 @@
+# AUDIT-R298 — re-grade of A297-verdict-only vs R260-ABSENT-race(R259-FULL-carries) + MAILBOX-tail + Q78-FULL-relevance
+Date: 2026-09-18. Lane: audit. Wall: read_file ONLY the six allowances. No base search. No main LZMESH. No evidence. No .c. No commits.
+Reads: 5/6 DIRECT first-hand + 1 ABSENT-race (A297 30L FULL; R260-NOTES ABSENT-ENOENT-triage-still-flushing-never-pre-grade-never-fault; R259-NOTES 238L FULL header+reads+ADOPT+STAGE-1..76+split+queues+gaps SUPERSEDES-A297-PARTIAL-230L-race-advanced-never-a-flip; A296 30L FULL; MAILBOX L5271-5310 40L + EOF-L5310; Q78-LOG 905L FULL verdicts+letter-L872-first-hand).
+Adopt: A297 marginalia wholesale, 0 flips + FAULT-1/FAULT-2-CARRIED + 0-NEW + 0 forks (NIT-record sub-threshold-THERE; A297-L18-NIT RE-EXAMINED-HOLDS-HERE).
+Scope-note: verdict-ONLY re-grade; R258/A295/A294/Q76/Q75/Q74/Q73 outside read-allow via-A297/A296-records-adopt-ONLY; Q77-record-via-Q78-L873-first-hand-relevance-only; Q78 substance never graded (lanes-disjunct, relevance-ONLY). R260-ABSENT-race-never-fault-R259-carries-latest-complete.
+
+## VERDICT: A297-SOUND-A296-only. 2 carried minors. 0 new. 0 forks. Split-0+39-HOLDS (R259-0+76-FULL-carries-latest-complete; R260-0+77-owed-never-pre-graded; Q78-FULL-ALL-NO-AFFECT-no-split-impact).
+
+## VERIFY-1 — A297-VERDICT-LINE-EXACT
+A297-L7 claims A296-SOUND-A295-only + 2-carried + 0-new + 0-forks + split-0+39-HOLDS. CONFIRMED: A296-L7 first-hand = A295-SOUND-A294-only + same counts; A297-L10 converges via A296-L10 first-hand (A295-L7/L10 strings via-adopt-never-re-opened). R259-L4-reads quotes A255-L7-A254-SOUND-A253-only first-hand-via-A255-body = chain-coherent 37 rungs up, no fork.
+Scope: R260 ABSENT-race-never-fault (triage-still-flushing; scope-owed-next-A256-body-or-1st-per-R89; latest-complete-record=R259-FULL-carries; A297-THERE-PARTIAL-record-correct-as-of-its-read-race-advanced-never-a-flip). R259-L1 ends A254-carried-2nd + A255-1st-NEW-scope-CONFIRMED-R259 + L8-ADOPT-A255-34L + L232-split-0+76-exact (75+1+0) FULL-CONFIRMS-A297-restraint-never-a-flip. R258-0+75 via-A297-adopt-never-re-opened.
+Mailbox: all A297 cites PRESENT (R167-L5309-5310 + R166-L5306-5307 + R160-L5288-5289 + #111-L5271-tail-of-L5263-5271); ends L5310 pre-append UNCHANGED; ZERO new rows; NO R168.
+Cross-lock: R259-L8-ADOPT carries R258-0+75 exact-as-was (no phantom/bleed); R259-L232-split carries 75+1+0 exact; R243/R234 glosses INFO-ONLY-via-adopt-never-re-charged. A297-L3 reads-record converges (THERE-as-flushed-exact; R259-FULL-completed + Q78-FULL-LANDED new-info-never-a-flip).
+
+## VERIFY-2 — FAULTS (0-NEW)
+FAULT-1 CARRIED (A191-gaps A188 R178-vs-R179; A192…A297 never repeat): R259-STAGE-9 A188-scope-CONFIRMED-R178 FULL-exact-per-slot; no consumer; never retro-fold.
+FAULT-2 CARRIED (A192-gaps P122/R135 vs P121/R134; A193…A297 never repeat): R259-L8-ADOPT P121/R134-owed-next-per-R89 stable + R259-L232/gaps stable (gaps-tail-L237-tool-truncated-carried-via-adopt-never-quoted); no consumer; never retro-fold.
+0-NEW: A297-L18 read-cap-NONE correct-THERE (6 DIRECT-as-flushed + R259-PARTIAL-race, never-fault); Q77-carry correctly SATISFIED-CLOSED-via-Q77-L728; A297-L18 NIT-INFO correct — A296-L14 RE-EXAMINED first-hand-HERE clean-no-slip-correct + first-hand-vs-adopt-distinguished, never-repeats-A286-slip, NIT-RE-EXAM-HOLDS. HERE read-cap NONE (5 DIRECT-as-flushed + R260-ABSENT-race-never-fault). NIT-INFO-HERE-sub-threshold (A297-L14 clean-no-slip-correct; recorded-explicit-for-A299-re-exam). R259-L8-ADOPT exact-no-gloss FULL. No new nits on verdict-line/faults/split.
+
+## VERIFY-3 — Q78-RELEVANCE-FULL (1-ADOPT + 47-CONFIRM ALL-NO-AFFECT-fold-nothing; Q77-carry-SATISFIED-CLOSED)
+Q78 probe-lane fresh-law; audit grades record-check + mailbox + docket-shape ONLY. Q78-LOG FULL-HERE (905L: 1582 probes / 3164 encodes, 88 cells, 0 ENCFAIL, verdict-letter-L872-first-hand = 1 ADOPTED Q77-wholesale + 47 CONFIRM + 0 OPEN + 0 NULL clean sweep, HUNT22 CLOSED + KVAL14-value-indep + DC33/DC42-NEW + DCDC16-20). Relevance grade: ALL 48 verdicts probe-lane-internal (RUNLEN/HUNT/PITCH/STALL/SAW/EDGE/MARG/KILL/DC/RATIO/MIXED/UNIFORM/PLATEAU/DUPES/TRIG) — ZERO audit-docket/mailbox/split/verdict-letter claims → ALL NO-AFFECT. Fold NOTHING. Q77-SATISFIED-CLOSED-first-hand-via-Q78-L873 (1 ADOPTED + 42 CONFIRM carried, all majors recur). A297-VERIFY-3 HOLDS (FULL-grade-correct-THERE-as-of-its-read; race-advanced-never-a-flip).
+
+## Split + queues + posture
+Split 0+39 HOLDS (A296-0+39-first-hand + R259-0+76-FULL-carries-latest-complete + R258-0+75-via-adopt; R260-owed-never-pre-graded; Q78-FULL-lanes-disjunct-no-split-impact; no fork). A296/A297/A298-scope-owed exit outside split (A256-body-or-1st-owed-next-R260-per-R89; P121/R134-owed-next outside split per R128…R259 precedent).
+Queue-5 UNTOUCHED (R155..R167 rows converge-no-fork; open legs 0 per R140-RECOUNT-STANDS). #107-zone STANDS. #109/#110-staging STANDS (via-rows). #111-staging STANDS (L5263-5271 + rows).
+In-order + append-only. No pre-staging per R89.
+
+## Gaps (ride next, never retro-fold)
+A298-record-check-owed-next + A297-full-cycle-verify-owed-next (R264/R265-legs-if-intaked + R266-intake-at-flush) + R260-scope-owed-next (A256-body-or-1st-per-R89; ABSENT-HERE-race-never-fault; 0+77-split-owed-never-pre-grade-76+1+0-presumed-never-asserted) + R260-staging-rows-if-filed + R260-substance-grades-owed-verdict/probe + R259-SATISFIED-CLOSED-carry (STAGE-1..76 + 0+76 + queues + gaps first-hand-HERE; A255-scope-SATISFIED-first-stage) + A255-scope-SATISFIED-carry (record-check-owed-next) + R258-SATISFIED-CLOSED-carry-via-A297-adopt (never-re-opened) + A254-scope-carry-via-A297-adopt + Q78-SATISFIED-CLOSED-carry-first-hand (1+47-clean-sweep + 1582/3164-exact + 0-OPEN; relevance-only; followups-ride-Q79) + Q77-SATISFIED-CLOSED-carry-via-Q78-L873-record (1+42 + majors-recur; relevance-only; never-re-opened) + Q76/Q75/Q74-SATISFIED-CLOSED-carry-via-A297-adopt (relevance-only; never-re-opened) + Q79/Q78/Q77-followups-ride-probe-lane + prior-carried-gaps-unchanged-never-retro-fold.
+A297-record-check SATISFIED-HERE-verdict-only. Zero emission legs. No commits.

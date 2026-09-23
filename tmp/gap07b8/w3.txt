@@ -1,0 +1,21 @@
+# W3 sweep
+W3T1 0xE01 per 80 1 {"per":2}
+W3T2 0xE01 text 100 2
+W3T3 0xE01 run 25 1
+W3T4 0xE01 rand 30 1 {"alpha":256}
+W3T5 0xE01 matchdist 200 1 {"dist":50,"mlen":100}
+W3T6 0xE01 text 12 2
+W3L1 0xE01 text 1048576 2
+W3L2 0xE05 text 1048576 2
+W3L3 0xE09 text 1048576 2
+W3L4 0xE01 rand 65536 5 {"alpha":8}
+W3L5 0xE05 rand 65536 5 {"alpha":8}
+W3L6 0xE09 rand 65536 5 {"alpha":8}
+W3B1 0xE01 text 2097152 2
+W3B2 0xE01 text 4194304 2
+W3B3 0xE01 rand 2000000 1 {"alpha":256}
+W3B4 0xE05 text 4194304 2
+W3N1 0xE00 text 100 1
+W3N2 0xE00 text 112 1
+W3N3 0xE00 text 180 1
+W3N4 0xE00 text 192 1

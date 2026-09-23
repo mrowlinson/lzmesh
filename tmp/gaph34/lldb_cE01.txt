@@ -1,0 +1,13 @@
+settings set auto-confirm true
+target create ./g34
+br set -n msh_decode_buffer
+run dec /usr/lib/libcompression.dylib 0xe05 131072 vec/huff_e01.bin out/lldb_cE01.out aligned
+br set -a 0x19630e724
+br command add 2
+continue
+DONE
+
+br disable 1
+continue
+br list
+quit

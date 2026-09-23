@@ -1,0 +1,37 @@
+mint_b1_0xe05-n33-v41-23B hex=01210000000c000c0041071749000100010001000000ff ds=33
+  @11=FF(u32chain): REF
+  nat=@11=17(23) floor-ref=0x16 lowok=(23, 'SAME') cap-ref=none-u8
+  @11=17: ok SAME
+  @11=fe: ok SAME
+mint_b1_0xe05-n65-v41-23B hex=01410000000c000c0041073749000100010001000000ff ds=65
+  @11=FF(u32chain): REF
+  nat=@11=37(55) floor-ref=0x36 lowok=(55, 'SAME') cap-ref=none-u8
+  @11=37: ok SAME
+  @11=fe: ok SAME
+multitok sp3A-n512-35B ds=512 b10=c4 b11=41(hex41=65) P1range=[508,540]: native-L-in-range=False
+  native: ok (confirms valid despite @11=65 out of P1 range)
+  @11=00: ok DIFF
+  @11=01: ok DIFF
+  @11=40: ok DIFF
+  @11=42: ok DIFF
+  @11=80: ok DIFF
+  @11=fe: ok DIFF
+  @11=ff: ok DIFF
+  @11=30: ok DIFF
+B2 mint_b1_0xe05-n33-v41-23B @9 nat=41: 00:ok~ 01:ok~ 7f:ok~ 80:ok~ ff:ok~
+B2 mint_b1_0xe05-n33-v41-23B @12 nat=49: 00:ok= 01:ok= 7f:REF 80:REF ff:REF
+B2 mint_b1c_sp3A-n512-35B @9 nat=41: 00:ok~ 01:ok~ 7f:ok~ 80:ok~ ff:ok~
+B2 mint_b1c_sp3A-n512-35B @12 nat=43: 00:ok~ 01:ok~ 7f:ok~ 80:ok~ ff:ok~
+B2 mint_b1c_sp3A-n512-35B @20 nat=4f: 00:REF 01:REF 7f:ok~ 80:ok~ ff:REF
+B2 mint_cyc7-u14-n79-51B @12 nat=00: 01:REF 7f:REF 80:REF ff:REF
+B2 mint_cyc7-u14-n79-51B @20 nat=00: 01:ok~ 7f:ok~ 80:ok= ff:ok~
+B2 S1 L1-tail@22->00: ok DIFF
+B3 S1 idx@35 flip: REF
+B3 S1 idx@36 flip: REF
+B3 S1 idx@37 flip: REF
+B3 S1 idx@38 flip: REF
+B3 S1 idx@39 flip: REF
+B3 S1 idx-zero (ib kept): REF
+B3 S1 ib-low3-clear: ok SAME
+S7 all-00: ok
+S7 H2->11: REF

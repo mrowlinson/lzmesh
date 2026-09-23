@@ -1,0 +1,206 @@
+=== VERIFY part 2: disassembly checks (own otool -tv) ===
+--- Msh function bounds (next-sym) ---
+  _msh_decode_buffer: 0x25d29ffac..0x25d2a0dc8 size=3612
+  _msh_decode_scratch_size: 0x25d29ffa4..0x25d29ffac size=8
+  _MshDecoderFetchStream: 0x25d2a0dc8..0x25d2a0ea8 size=224
+  _msh_encode_buffer: 0x25d2a0edc..0x25d2a2dc0 size=7908
+  _msh_encode_scratch_size: 0x25d2a0ea8..0x25d2a0edc size=52
+  _MshEncoderFlush: 0x25d2a2dc0..0x25d2a36e8 size=2344
+  _MshEncoderAppendStream: 0x25d2a36e8..0x25d2a37a0 size=184
+  sibling: decode_buffer+3612 FetchStream+224 encode_buffer+7908 Flush+2344 AppendStream+184
+
+  parsed insns=98551
+
+--- S6.8 text patterns (whole-text vs Msh) ---
+  lsr#11: text=72 msh=0 (sibling: 72/0, 209/0, 44/0, 4/0)
+  lsr|asr #5: text=209 msh=0 (sibling: 72/0, 209/0, 44/0, 4/0)
+  #0x800: text=44 msh=0 (sibling: 72/0, 209/0, 44/0, 4/0)
+  #0x1000000: text=4 msh=0 (sibling: 72/0, 209/0, 44/0, 4/0)
+
+--- S6.8 Msh movk lsl#16 + per-register reconstruction ---
+  Msh movk-lsl#16 count=9 (sibling: 9)
+  0x25d2a0eb8 _msh_encode_scratch_size movk w9, #0x4, lsl #16   [reg=w9]
+      0x25d2a0ea0:csetm w0, eq
+      0x25d2a0ea4:b 0x25d2a0e7c
+      0x25d2a0ea8:mov w8, #0x4000
+      0x25d2a0eac:cmp w0, #0x1
+      0x25d2a0eb0:csel w8, w8, wzr, hi
+      0x25d2a0eb4:mov w9, #0xef8c
+      0x25d2a0eb8:movk w9, #0x4, lsl #16
+      0x25d2a0ebc:orr w10, w9, #0x100000
+  0x25d2a0f68 _msh_encode_buffer movk w8, #0x2, lsl #16   [reg=w8]
+      0x25d2a0f50:str x2, [sp, #0x38]
+      0x25d2a0f54:str w3, [sp, #0x40]
+      0x25d2a0f58:str x0, [sp, #0x48]
+      0x25d2a0f5c:str x8, [sp, #0x8]
+      0x25d2a0f60:str w8, [sp, #0x54]
+      0x25d2a0f64:mov w8, #0x156c
+      0x25d2a0f68:movk w8, #0x2, lsl #16
+      0x25d2a0f6c:str w8, [sp, #0x68]
+  0x25d2a10cc _msh_encode_buffer movk x7, #0x4c1d, lsl #16   [reg=x7]
+      0x25d2a10b4:cbz x3, 0x25d2a2db0
+      0x25d2a10b8:mov w26, #0x0
+      0x25d2a10bc:add x6, x19, #0x80
+      0x25d2a10c0:mov w8, #0x40
+      0x25d2a10c4:sub w25, w8, w22
+      0x25d2a10c8:mov x7, #0xb100
+      0x25d2a10cc:movk x7, #0x4c1d, lsl #16
+      0x25d2a10d0:movk x7, #0x97cb, lsl #32
+  0x25d2a11f4 _msh_encode_buffer movk x7, #0x4c1d, lsl #16   [reg=x7]
+      0x25d2a11dc:mov x2, x24
+      0x25d2a11e0:str x6, [sp]
+      0x25d2a11e4:mov x27, x30
+      0x25d2a11e8:bl 0x25d377e54 ; symbol stub for: _memcpy
+      0x25d2a11ec:mov x30, x27
+      0x25d2a11f0:mov x7, #0xb100
+      0x25d2a11f4:movk x7, #0x4c1d, lsl #16
+      0x25d2a11f8:movk x7, #0x97cb, lsl #32
+  0x25d2a17c0 _msh_encode_buffer movk w1, #0x3779, lsl #16   [reg=w1]
+      0x25d2a17a8:ldr x8, [x20, x9]
+      0x25d2a17ac:mul x10, x8, x7
+      0x25d2a17b0:lsr x13, x10, x25
+      0x25d2a17b4:mul x10, x8, x30
+      0x25d2a17b8:lsr x14, x10, x25
+      0x25d2a17bc:mov w1, #0xb100
+      0x25d2a17c0:movk w1, #0x3779, lsl #16
+      0x25d2a17c4:mul w10, w8, w1
+  0x25d2a2018 _msh_encode_buffer movk x7, #0x4c1d, lsl #16   [reg=x7]
+      0x25d2a2000:mov x28, x6
+      0x25d2a2004:bl 0x25d377e54 ; symbol stub for: _memcpy
+      0x25d2a2008:mov x30, #0xb1000000
+      0x25d2a200c:movk x30, #0x4c1d, lsl #32
+      0x25d2a2010:movk x30, #0x97cb, lsl #48
+      0x25d2a2014:mov x7, #0xb100
+      0x25d2a2018:movk x7, #0x4c1d, lsl #16
+      0x25d2a201c:movk x7, #0x97cb, lsl #32
+  0x25d2a2364 _msh_encode_buffer movk x7, #0x4c1d, lsl #16   [reg=x7]
+      0x25d2a234c:mov x28, x6
+      0x25d2a2350:bl 0x25d377e54 ; symbol stub for: _memcpy
+      0x25d2a2354:mov x30, #0xb1000000
+      0x25d2a2358:movk x30, #0x4c1d, lsl #32
+      0x25d2a235c:movk x30, #0x97cb, lsl #48
+      0x25d2a2360:mov x7, #0xb100
+      0x25d2a2364:movk x7, #0x4c1d, lsl #16
+      0x25d2a2368:movk x7, #0x97cb, lsl #32
+  0x25d2a2540 _msh_encode_buffer movk w19, #0x3779, lsl #16   [reg=w19]
+      0x25d2a2528:ldr x8, [x20, x9]
+      0x25d2a252c:mul x10, x8, x7
+      0x25d2a2530:lsr x14, x10, x25
+      0x25d2a2534:mul x10, x8, x30
+      0x25d2a2538:lsr x15, x10, x25
+      0x25d2a253c:mov w19, #0xb100
+      0x25d2a2540:movk w19, #0x3779, lsl #16
+      0x25d2a2544:mul w10, w8, w19
+  0x25d2a2a00 _msh_encode_buffer movk w21, #0x3779, lsl #16   [reg=w21]
+      0x25d2a29e8:ldr x14, [x20, w27, uxtw]
+      0x25d2a29ec:mul x11, x14, x7
+      0x25d2a29f0:lsr x15, x11, x25
+      0x25d2a29f4:mul x11, x14, x30
+      0x25d2a29f8:lsr x16, x11, x25
+      0x25d2a29fc:mov w21, #0xb100
+      0x25d2a2a00:movk w21, #0x3779, lsl #16
+      0x25d2a2a04:mul w11, w14, w21
+  sibling reconstruction: {0x4EF8C(+0x100000 orr), 0x2156C, 0x97CB4C1DB100, 0x3779B100}, none=1<<24
+
+--- S6.8 memset_pattern16 call sites ---
+  sites=11 (sibling: 11)
+  0x25d2ac0bc caller=_lzx_huffman_tree_compute_lookup_from_code_len msh=None
+  0x25d2b4ef0 caller=_rav_encode_buffer msh=None
+  0x25d2b5f84 caller=_rav_decode_buffer msh=None
+  0x25d2b7cd8 caller=_BrotliSplitBlock msh=None
+  0x25d2b8720 caller=_BrotliSplitBlock msh=None
+  0x25d2b98b8 caller=_BrotliSplitBlock msh=None
+  0x25d2ca3c4 caller=_BrotliClusterHistogramsLiteral msh=None
+  0x25d2cb4c8 caller=_BrotliClusterHistogramsDistance msh=None
+  0x25d2cc75c caller=_BrotliZopfliComputeShortestPath msh=None
+  0x25d2cdee8 caller=_BrotliCreateHqZopfliBackwardReferences msh=None
+  0x25d2d3e08 caller=_StoreTrivialContextMap msh=None
+
+--- extras: Msh call graph (all bl in Msh ranges) ---
+  bl count=29 (sibling: 29)
+  0x25d2a0214 _msh_decode_buffer -> import:_memcpy
+  0x25d2a031c _msh_decode_buffer -> direct:_MshDecoderFetchStream
+  0x25d2a033c _msh_decode_buffer -> direct:_MshDecoderFetchStream
+  0x25d2a035c _msh_decode_buffer -> direct:_MshDecoderFetchStream
+  0x25d2a037c _msh_decode_buffer -> direct:_MshDecoderFetchStream
+  0x25d2a0b10 _msh_decode_buffer -> import:_memcpy
+  0x25d2a0dc4 _msh_decode_buffer -> import:___stack_chk_fail
+  0x25d2a0e18 _MshDecoderFetchStream -> import:_memcpy
+  0x25d2a0e5c _MshDecoderFetchStream -> import:_memset
+  0x25d2a0e98 _MshDecoderFetchStream -> direct:_HuffmanBufferDecodeIO
+  0x25d2a1088 _msh_encode_buffer -> import:_bzero
+  0x25d2a10a8 _msh_encode_buffer -> import:_bzero
+  0x25d2a11e8 _msh_encode_buffer -> import:_memcpy
+  0x25d2a2004 _msh_encode_buffer -> import:_memcpy
+  0x25d2a2350 _msh_encode_buffer -> import:_memcpy
+  0x25d2a2cbc _msh_encode_buffer -> direct:_MshEncoderFlush
+  0x25d2a2ce4 _msh_encode_buffer -> direct:_MshEncoderFlush
+  0x25d2a2d5c _msh_encode_buffer -> import:_memcpy
+  0x25d2a30e8 _MshEncoderFlush -> direct:_MshEncoderAppendStream
+  0x25d2a3100 _MshEncoderFlush -> direct:_MshEncoderAppendStream
+  0x25d2a311c _MshEncoderFlush -> direct:_MshEncoderAppendStream
+  0x25d2a3134 _MshEncoderFlush -> direct:_MshEncoderAppendStream
+  0x25d2a34d8 _MshEncoderFlush -> import:_memmove
+  0x25d2a35ac _MshEncoderFlush -> import:_memcpy
+  0x25d2a3650 _MshEncoderFlush -> import:_memcpy
+  0x25d2a36dc _MshEncoderFlush -> import:_memcpy
+  0x25d2a36e4 _MshEncoderFlush -> import:___stack_chk_fail
+  0x25d2a3718 _MshEncoderAppendStream -> direct:_HuffmanBufferEncodeIO
+  0x25d2a3780 _MshEncoderAppendStream -> import:_memcpy
+  distinct targets=10
+      1x direct:_HuffmanBufferDecodeIO
+      1x direct:_HuffmanBufferEncodeIO
+      4x direct:_MshDecoderFetchStream
+      4x direct:_MshEncoderAppendStream
+      2x direct:_MshEncoderFlush
+      2x import:___stack_chk_fail
+      2x import:_bzero
+     11x import:_memcpy
+      1x import:_memmove
+      1x import:_memset
+  sibling: Msh-internal + memcpy/memmove/memset/bzero/stack_chk_fail + HuffmanBufferDecodeIO x1 (FetchStream) + HuffmanBufferEncodeIO x1 (AppendStream); zero FSE/ANS/range/cosmix
+
+--- extras: Msh adrp -> const targets ---
+  Msh adrp count=19 (sibling: 19)
+  0x25d29ffcc _msh_decode_buffer x8, 17976 ; 0x2618d7000 -> 0x2618d7af8
+  0x25d2a0008 _msh_decode_buffer x8, 96 ; 0x25d300000 -> 0x25d300318
+  0x25d2a0a0c _msh_decode_buffer x11, 96 ; 0x25d300000 -> 0x25d30035c
+  0x25d2a0a18 _msh_decode_buffer x11, 96 ; 0x25d300000 -> 0x25d30033c
+  0x25d2a0a38 _msh_decode_buffer x14, 96 ; 0x25d300000 -> 0x25d30034c
+  0x25d2a0b78 _msh_decode_buffer x12, 96 ; 0x25d300000 -> 0x25d30035c
+  0x25d2a0b84 _msh_decode_buffer x12, 96 ; 0x25d300000 -> 0x25d30033c
+  0x25d2a0ba4 _msh_decode_buffer x15, 96 ; 0x25d300000 -> 0x25d30034c
+  0x25d2a0d6c _msh_decode_buffer x9, 17975 ; 0x2618d7000 -> 0x2618d7af8
+  0x25d2a0fe0 _msh_encode_buffer x10, 96 ; 0x25d300000 -> 0x25d300380
+  0x25d2a18b0 _msh_encode_buffer x11, 95 ; 0x25d300000 -> 0x25d3003a4
+  0x25d2a1b50 _msh_encode_buffer x10, 95 ; 0x25d300000 -> 0x25d3003a4
+  0x25d2a2630 _msh_encode_buffer x12, 94 ; 0x25d300000 -> 0x25d3003a4
+  0x25d2a28d0 _msh_encode_buffer x11, 94 ; 0x25d300000 -> 0x25d3003a4
+  0x25d2a2af4 _msh_encode_buffer x12, 94 ; 0x25d300000 -> 0x25d3003a4
+  0x25d2a2bd4 _msh_encode_buffer x11, 94 ; 0x25d300000 -> 0x25d3003a4
+  0x25d2a2de8 _MshEncoderFlush x8, 17973 ; 0x2618d7000 -> 0x2618d7af8
+  0x25d2a2f7c _MshEncoderFlush x9, 17973 ; 0x2618d7000 -> 0x2618d7af8
+  0x25d2a303c _MshEncoderFlush x11, 93 ; 0x25d300000 -> 0x25d300370
+  target histogram:
+    1x 0x25d300318
+    2x 0x25d30033c
+    2x 0x25d30034c
+    2x 0x25d30035c
+    1x 0x25d300370
+    1x 0x25d300380
+    6x 0x25d3003a4
+    4x 0x2618d7af8
+  sibling: 16 -> {0x318,0x33c,0x34c,0x35c,0x370,0x380,0x3a4}(+TC_BASE) + 3 off-image 0x2618d7000
+
+--- extras: Msh loads referencing __const ---
+  1x _MshEncoderFlush ldr -> 0x25d300370 (const+0x60)
+  sibling: Decode ldrb x6 + ldp32B@0x318(ones); Encode maxDistance indexed-u32 x6 + vector @0x370/@0x380
+
+--- Msh data symbols (needle fix) ---
+  MshCopyFirst16Phj.rep_distance: 3 ['000000025d30033c', '000000025d30034c', '000000025d30035c']
+  MshCopyFirst16Phj.rep_distance4: 1 ['000000025d30034c']
+  MshCopyFirst16Phj.rep_distance8: 1 ['000000025d30035c']
+  MshFilterMatchjj.maxDistance: 1 ['000000025d3003a4']
+
+=== END verify part 2 ===
+wrote verify-results2.txt

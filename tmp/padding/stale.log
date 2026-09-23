@@ -1,0 +1,12 @@
+vec_20_rndA128_SE05.enc blk@14397 lane0 cur_len=3595 prev_len=1803
+  prev lane too short (1803 <= 3594), cannot be stale from same offset (would be beyond prev len)
+vec_20_rndA128_SE05.enc blk@43131 lane0 cur_len=103 prev_len=3595
+  cur_abs=43248 val=c0 prev_abs=14514 val=5d match=False
+  cur_lane_bytes around final: fa 94 f5 4e c0
+  prev_lane_bytes same off: af 50 a6 9c 5d
+  cur pad (>>1)=60 prev>>1=2e match=False ; cur bit0=0 prev bit0=1
+vec_35_mix90kE_SE05.enc blk@41269 lane4 cur_len=4283 prev_len=3431
+  prev lane too short (3431 <= 4282), cannot be stale from same offset (would be beyond prev len)
+vec_39_selTx_E00_SE00.enc blk@26606 lane5 cur_len=3426 prev_len=2215
+  prev lane too short (2215 <= 3425), cannot be stale from same offset (would be beyond prev len)
+done

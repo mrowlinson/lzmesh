@@ -1,0 +1,5 @@
+file ret t/o cap el A_c15 A_T3 A_T2 B_c15 B_T3 B_T2 B_c15d B_T3d B_T2d
+hist_big_b_p4_1M.txt 0 0 0 3.5 0 0 0 1 1 1 4:1 4:1 4:1
+hist_big_b_p4_64k_rand64.txt 0 0 0 38.7 4379 31 16 0 0 0   
+hist_big_b_rand128k.txt 0 0 0 78.1 8776 60 31 0 0 0   
+hist_big_b_rand64_p4_64k.txt 0 0 0 34.7 4369 29 14 1 1 1 4:1 4:1 4:1

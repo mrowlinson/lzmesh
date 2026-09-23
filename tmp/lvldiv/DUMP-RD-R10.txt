@@ -1,0 +1,32 @@
+--- RD-R10 0E01 len=711 fnv8ish=1169b2ba
+walk=ok end=710 nblk=1
+  cmp@0 dec=1576 bit=625 foot=700 region=75 flags=0490 modes={'lit': 0, 'tok': 2, 'len': 2, 'dst': 2} tc=30 lc=29 litc=616 dc=30 curok=True
+    lit: n=616 head=98dd978e21b68eb8f8eddcc3bed9c423
+    tok: HUF
+    len: HUF
+    dst: HUF
+--- RD-R10 0E05 len=694 fnv8ish=309f8d6c
+walk=ok end=693 nblk=1
+  cmp@0 dec=1576 bit=648 foot=683 region=35 flags=0080 modes={'lit': 0, 'tok': 0, 'len': 2, 'dst': 0} tc=18 lc=34 litc=616 dc=5 curok=True
+    lit: n=616 head=98dd978e21b68eb8f8eddcc3bed9c423
+    tok raw=ffe62e1736ffd7d7d7d7d7d7d7d7d7d7d7d7 n=18
+      t0=ff {'t': 255, 'lit': 3, 'new': 1, 'len5': 31}
+      t1=e6 {'t': 230, 'lit': 3, 'new': 1, 'len5': 6}
+      t2=2e {'t': 46, 'lit': 0, 'new': 1, 'len5': 14}
+      t3=17 {'t': 23, 'lit': 0, 'new': 0, 'rep': 2, 'len3': 7}
+      t4=36 {'t': 54, 'lit': 0, 'new': 1, 'len5': 22}
+      t5=ff {'t': 255, 'lit': 3, 'new': 1, 'len5': 31}
+      t6=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      t7=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      t8=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      t9=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      t10=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      t11=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      t12=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      t13=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      t14=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      t15=d7 {'t': 215, 'lit': 3, 'new': 0, 'rep': 2, 'len3': 7}
+      … +2 more
+    len: HUF
+    dst syms: 0f17171f2f n=5
+first-diff 0E01-vs-0E05: off=5 28 06 00 00 71 02 bc 02 98 dd 97 8e 21 b6 8e b8 VS 28 06 00 00 88 02 ab 02 98 dd 97 8e 21 b6 8e b8

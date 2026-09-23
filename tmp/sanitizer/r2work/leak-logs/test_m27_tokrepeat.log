@@ -1,0 +1,53 @@
+exit=0
+PASS  tokrepeat-ident Le01 lead1 n=25
+PASS  tokrepeat-ident Le01 lead2 n=26
+PASS  tokrepeat-ident Le01 litsingle n=25
+PASS  tokrepeat-ident Le01 lead1solo n=25
+PASS  tokrepeat-ident Le01 lead1len n=33
+PASS  tokrepeat-ident Le01 lead1esc n=313
+PASS  tokrepeat-ident Le01 singleton3 n=39
+PASS  tokrepeat-ident Le05 lead1 n=25
+PASS  tokrepeat-ident Le05 lead2 n=26
+PASS  tokrepeat-ident Le05 litsingle n=25
+PASS  tokrepeat-ident Le05 lead1solo n=25
+PASS  tokrepeat-ident Le05 lead1len n=33
+PASS  tokrepeat-ident Le05 lead1esc n=313
+PASS  tokrepeat-ident Le05 singleton3 n=39
+PASS  tokrepeat-ident Le09 lead1 n=25
+PASS  tokrepeat-ident Le09 lead2 n=26
+PASS  tokrepeat-ident Le09 litsingle n=25
+PASS  tokrepeat-ident Le09 lead1solo n=25
+PASS  tokrepeat-ident Le09 lead1len n=33
+PASS  tokrepeat-ident Le09 lead1esc n=313
+PASS  tokrepeat-ident Le09 singleton3 n=39
+PASS  tokrepeat-L0 lead2 n=26
+PASS  tokrepeat-L0 lead1solo n=25
+PASS  tokrepeat-L0 lead1len n=33
+PASS  tokrepeat-L0 lead1esc n=313
+---
+m27-tokrepeat: pass=25 fail=0
+Process:         test_m27_tokrepeat [38920]
+Path:            /Users/USER/*/test_m27_tokrepeat
+Load Address:    0x102614000
+Identifier:      test_m27_tokrepeat
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [38917]
+Target Type:     live task
+
+Date/Time:       2026-09-17 15:05:47.102 -0400
+Launch Time:     2026-09-17 15:05:47.089 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2640K
+Physical footprint (peak):  2640K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 38920: 189 nodes malloced for 30 KB
+Process 38920: 0 leaks for 0 total leaked bytes.
+

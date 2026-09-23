@@ -1,0 +1,26 @@
+DYLIB=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel/libcomp-2651-device.dylib
+__text addr=0x2a2d33780 size=379696 (94924 words) fileoff=1920
+nm code syms: 532 (t=478 T=54)
+ranges in __text: 532 covered=379696B (100.00%) uncovered=0B
+gaps (unnamed regions): 0 total=0B
+capstone single-word decode: ok=94686 fail=238
+  first fails: ['0x2a2d348cc', '0x2a2d35c08', '0x2a2d35c10', '0x2a2d35c18', '0x2a2d35c20', '0x2a2d35c28', '0x2a2d35c30', '0x2a2d35c38', '0x2a2d35c40', '0x2a2d35c48', '0x2a2d35c50', '0x2a2d35c58', '0x2a2d35c60', '0x2a2d35c70', '0x2a2d35c78', '0x2a2d35c80', '0x2a2d35c88', '0x2a2d35c90', '0x2a2d35c98', '0x2a2d35ca0']
+  fail word values: [(4294967295, 34), (50462976, 30), (4290838464, 16), (4264623664, 16), (117835012, 14), (4260429232, 12), (16777472, 8), (84148994, 8), (4275109584, 7), (4268818032, 7)]
+gap-start mnemonics (prologue scan):
+
+codec syms (pal_,Pal): 7
+  _pal_decode_scratch_size [0x2a2d59054..0x2a2d5905c) size=8 nwords=2 capstone-fail=0
+  _pal_decode_buffer [0x2a2d5905c..0x2a2d59e60) size=3588 nwords=897 capstone-fail=0
+  _PalDecoderFetchStream [0x2a2d59e60..0x2a2d59f44) size=228 nwords=57 capstone-fail=0
+  _pal_encode_scratch_size [0x2a2d59f44..0x2a2d59f7c) size=56 nwords=14 capstone-fail=0
+  _pal_encode_buffer [0x2a2d59f7c..0x2a2d5be10) size=7828 nwords=1957 capstone-fail=0
+  _PalEncoderFlush [0x2a2d5be10..0x2a2d5c69c) size=2188 nwords=547 capstone-fail=0
+  _PalEncoderAppendStream [0x2a2d5c69c..0x2a2d5c75c) size=192 nwords=48 capstone-fail=0
+codec total=14088B (3.71% of __text)
+codec contiguous: True span=[0x2a2d59054..0x2a2d5c75c) spanbytes=14088
+
+codec data syms: 4
+  0x2a2db090c s __ZL14PalCopyFirst16Phj.rep_distance
+  0x2a2db091c s __ZL14PalCopyFirst16Phj.rep_distance4
+  0x2a2db092c s __ZL14PalCopyFirst16Phj.rep_distance8
+  0x2a2db0960 s __ZL14PalFilterMatchjj.maxDistance

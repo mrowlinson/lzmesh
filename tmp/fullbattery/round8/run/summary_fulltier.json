@@ -1,0 +1,12 @@
+{
+ "cells": 59752,
+ "skipped": 0,
+ "fail_rows": 16794,
+ "buckets": {
+  "ENC_DIFF": 16794
+ },
+ "counts_agree": true,
+ "adv_cells": 180,
+ "adv_findings": 0,
+ "checkpoints": 77
+}

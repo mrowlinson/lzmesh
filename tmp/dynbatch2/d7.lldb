@@ -1,0 +1,8 @@
+target create ./mesh_batch
+settings set target.run-args text
+br set -n msh_decode_buffer -R 2328 -G true -C "p/x $w13" -C "p/x $x10"
+br set -n msh_decode_buffer -R 2364 -G true -C "p/x $w14" -C "p/x $w17"
+br set -n msh_decode_buffer -R 2372 -G true -C "p/x $w13"
+run
+br list
+quit

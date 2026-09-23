@@ -1,0 +1,14 @@
+(lldb) command script import ./rets.py
+rets: command installed
+(lldb) rets
+Process 56539 exited with status = 9 (0x00000009) killed
+rets: MshEncoderFlush x3(count)=1000 w4=3477417376 ret_w0=1876945080 ret_x0=0x16fdfe8b8 caller=0x1963109c0
+rets: HuffmanBufferEncodeIO x3(count)=514578194944 w4=69 ret_w0=0 ret_x0=0x0 caller=0x196311478
+rets: MshEncoderAppendStream x3(count)=7 w4=69 ret_w0=3477078016 ret_x0=0x77cf400000 caller=0x196310e0c
+rets: MshDecoderFetchStream n=0 ret_hist=Counter()
+rets: MshEncoderAppendStream n=1 ret_hist=Counter({3477078016: 1})
+rets: MshEncoderFlush n=1 ret_hist=Counter({1876945080: 1})
+rets: HuffmanBufferDecodeIO n=0 ret_hist=Counter()
+rets: HuffmanBufferEncodeIO n=1 ret_hist=Counter({0: 1})
+rets: done
+(lldb) quit

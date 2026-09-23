@@ -1,0 +1,7 @@
+tok-edge: base=0 edge@175
+  n=174 COMP ds=174 bo=57 fo=125 m=0002 tc=20 lc=12 lic=118 dc=16 len=136 end=True RT=True
+  n=175 COMP ds=175 bo=39 fo=125 m=0012 tc=21 lc=13 lic=116 dc=17 len=136 end=True RT=True
+lendist-edge: base=(0, 0) edge@272
+  n=271 COMP ds=271 bo=61 fo=175 m=0012 tc=38 lc=19 lic=159 dc=33 len=186 end=True RT=True
+  n=272 COMP ds=272 bo=42 fo=177 m=0092 tc=39 lc=20 lic=158 dc=33 len=188 end=True RT=True
+Q7d2 oracle decodes: 4

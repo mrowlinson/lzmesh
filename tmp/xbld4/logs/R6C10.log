@@ -1,0 +1,10 @@
+=== forge R6C10 cap=16777216 expect=16777216 enclen=27 ===
+--- L0 ---
+dec enclen=27 cap=16777216 scratch=null ret=16777216
+--- L1 ---
+STATUS: dec enclen=27 cap=16777216 scratch=null ret=16777216
+--- L2 ---
+STATUS: dec enclen=27 cap=16777216 scratch=null ret=16777216
+declen L0=16777216 L1=16777216 L2=16777216
+CROSSLEG=SAME
+EXPECT=PASS

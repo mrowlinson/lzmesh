@@ -1,0 +1,5 @@
+dlopen ok: /usr/lib/libcompression.dylib
+lib base=0x196303000 fname=/usr/lib/libcompression.dylib
+enc=0x1963549d8 dec=0x1963095a4
+dec_scratch(E05)=65536
+enc_scratch(E05)=1388428

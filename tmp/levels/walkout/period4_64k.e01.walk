@@ -1,0 +1,5 @@
+block#0 COMP pos=0 ds=65536 sA=21 sB=21 blen=31 out_off=0 cA9=1 cAleB=1 cBltD=1 cStrict=1
+  footer: 08 02 01 00 06 00 04 00 01 00 | u16le: 520 1 6 4 1
+  bytereg=12 bitreg=0
+TERM ok at 31 enc_n=32
+SUMMARY in_n=65536 enc_n=32 nblocks=1 nstored=0 ncomp=1 sum_dec=65536 sum_ok=1 walk_ok=1 final_pos=32

@@ -1,0 +1,25 @@
+total 208
+-rw-r--r--  1 mrowlinson  staff      0 Sep 17 02:12 r0.bin
+-rw-r--r--  1 mrowlinson  staff      1 Sep 17 02:12 r1.bin
+-rw-r--r--  1 mrowlinson  staff      2 Sep 17 02:12 r2.bin
+-rw-r--r--  1 mrowlinson  staff     21 Sep 17 02:12 r21.bin
+-rw-r--r--  1 mrowlinson  staff     22 Sep 17 02:12 r22.bin
+-rw-r--r--  1 mrowlinson  staff   4096 Sep 17 02:12 r4k_ab.bin
+-rw-r--r--  1 mrowlinson  staff   4096 Sep 17 02:12 r4k_rand.bin
+-rw-r--r--  1 mrowlinson  staff   4096 Sep 17 02:12 r4k_zero.bin
+-rw-r--r--  1 mrowlinson  staff     64 Sep 17 02:12 r64.bin
+-rw-r--r--  1 mrowlinson  staff  65536 Sep 17 02:12 r64k_a.bin
+-rw-r--r--  1 mrowlinson  staff   7168 Sep 17 02:12 r64k_text.bin
+total 832
+-rw-r--r--  1 mrowlinson  staff       0 Sep 17 02:12 r0.bin
+-rw-r--r--  1 mrowlinson  staff       1 Sep 17 02:12 r1.bin
+-rw-r--r--  1 mrowlinson  staff       2 Sep 17 02:12 r2.bin
+-rw-r--r--  1 mrowlinson  staff      21 Sep 17 02:12 r21.bin
+-rw-r--r--  1 mrowlinson  staff      22 Sep 17 02:12 r22.bin
+-rw-r--r--  1 mrowlinson  staff  262144 Sep 17 02:13 r256k_text.bin
+-rw-r--r--  1 mrowlinson  staff    4096 Sep 17 02:12 r4k_ab.bin
+-rw-r--r--  1 mrowlinson  staff    4096 Sep 17 02:12 r4k_rand.bin
+-rw-r--r--  1 mrowlinson  staff    4096 Sep 17 02:12 r4k_zero.bin
+-rw-r--r--  1 mrowlinson  staff      64 Sep 17 02:12 r64.bin
+-rw-r--r--  1 mrowlinson  staff   65536 Sep 17 02:12 r64k_a.bin
+-rw-r--r--  1 mrowlinson  staff   65536 Sep 17 02:13 r64k_text.bin

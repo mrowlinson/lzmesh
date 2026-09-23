@@ -1,0 +1,9 @@
+--- carried-key transitions (R4->R5) ---
+   417 DEC_ZERO_ASYM -> DEC_ZERO_ASYM
+     8 REVERSE_ASYM -> REVERSE_ASYM
+R5 REV rows: 8
+REV R5-port plen: {'plen==raw': 8}
+REV R4-port rc: {0: 8}
+DIFF60 R4-provenance: {}
+DIFF60 R5-prefix: {}
+--- odd DIFFs ---

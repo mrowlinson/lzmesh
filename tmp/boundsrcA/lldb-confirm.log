@@ -1,0 +1,50 @@
+(lldb) command source -s 0 'run.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/boundsrcA/run.lldb'.
+(lldb) settings set auto-confirm true
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/boundsrcA/harness
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/boundsrcA/harness' (arm64).
+(lldb) command script import /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/boundsrcA/confirm.py
+[init] confirm module loaded
+(lldb) breakpoint set -n mark
+Breakpoint 1: where = harness`mark + 8 at harness.c:19:1, address = 0x0000000100000ca0
+(lldb) breakpoint command add -s python -F confirm.mark_cb 1
+(lldb) run
+dec_scratch=65536 enc_scratch=1388428
+[setup] libcompression TEXT base=0x196303000 slide=0x4bbc000
+[setup] H1 adrp->table PASS
+[setup] H2 adrp->table PASS
+[setup] H3 adrp->table PASS
+[setup] H4 adrp->table PASS
+[setup] H5 adrp->table PASS
+[setup] H6 adrp->table PASS
+[setup] breakpoints armed
+[mark] case=1
+case 1 rnd3       level=0xe05 d=4095 enc=12294 rt=OK
+[mark] case=2
+case 2 rnd3       level=0xe05 d=4096 enc=12294 rt=OK
+[mark] case=3
+case 3 rnd3       level=0xe01 d=4095 enc=12294 rt=OK
+[mark] case=4
+case 4 rnd3       level=0xe01 d=4096 enc=12294 rt=OK
+[mark] case=5
+case 5 rnd3       level=0xe09 d=4095 enc=12294 rt=OK
+[mark] case=6
+case 6 rnd3       level=0xe09 d=4096 enc=12294 rt=OK
+[mark] case=7
+case 7 rnd4ctl    level=0xe05 d=4095 enc=12294 rt=OK
+[mark] case=8
+case 8 rnd4ctl    level=0xe05 d=4096 enc=12294 rt=OK
+[mark] case=9
+[cmp] case=9 H2 via-load=H1 idx_minlen6=3 d=4095 bound=4096 expect=TAKE
+[edge] case=9 H2 d=4095 bound=4096 -> TAKE
+case 9 ab3        level=0xe05 d=4095 enc=56 rt=OK
+[mark] case=10
+[cmp] case=10 H2 via-load=H1 idx_minlen6=3 d=4096 bound=4096 expect=SKIP
+[edge] case=10 H2 d=4096 bound=4096 -> SKIP
+case 10 ab3        level=0xe05 d=4096 enc=51 rt=OK
+Process 38433 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/boundsrcA/harness' (arm64)
+Process 38433 exited with status = 0 (0x00000000)
+(lldb) script import confirm; confirm.confirm_summary()
+=== COUNTS (cmp-site, idx-bucket) ===
+  ('H2', 3): 2
+(lldb) quit

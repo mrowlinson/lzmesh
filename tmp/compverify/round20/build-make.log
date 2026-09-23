@@ -1,0 +1,1 @@
+ar rcs liblzmesh.a src/lzmesh_dec.o src/lzmesh_enc.o

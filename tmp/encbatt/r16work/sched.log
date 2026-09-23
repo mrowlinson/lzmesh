@@ -1,0 +1,9 @@
+oracle-multi N=614
+u20-exact ds-seq: 108/614
+by sel+agree: {('0xe00', True): 77, ('0xe01', False): 172, ('0xe01', True): 13, ('0xe05', False): 167, ('0xe05', True): 9, ('0xe09', False): 167, ('0xe09', True): 9}
+e00 u20-exact: 77/77
+L1/5/9 u20-exact: 31/537
+L1/5/9 ds0==16385: 36/537
+oracle last-ds<9: 0
+oracle mixed COMP/RAW multi: 9/614
+mixed by sel: {'0xe01': 5, '0xe05': 2, '0xe09': 2}

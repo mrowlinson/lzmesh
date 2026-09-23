@@ -1,0 +1,23 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc7B/harness7b
+br set -n main
+run 250000
+command script import /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ceilingsrc7B/drive7b.py
+script drive7b.setup()
+br list
+br command add 2
+p/x $x19
+p/x $w8
+p/x $w9
+memory read -s 4 -f x -c 2 `$x19 + 0xc8`
+bt 3
+continue
+DONE
+br command add 3
+p/x $w9
+p/x $sp
+bt 2
+continue
+DONE
+continue
+br list
+quit

@@ -1,0 +1,15 @@
+{
+  "name": "R4R2-trunc-offbyone",
+  "file": "R4R2-trunc-offbyone-s00-n1025-textlike-0xe00-m0.bin",
+  "shard": "00",
+  "input": "s00-n1025-textlike",
+  "selector": "0xe00",
+  "mut": "append_garbage",
+  "mut_idx": 0,
+  "raw_len": 1025,
+  "stream_len": 564,
+  "sha16": "38e16ea5cfdeb05d",
+  "head": "01010400000f002002c0fffd03000001b90d0020e201009e",
+  "bucket": "DEC_DIFF",
+  "verify": "both-ok DIFF olen=1025 plen=1024 prefix=True"
+}

@@ -1,0 +1,25 @@
+verify E05=True E09=True total_ok=True nblocks=2v2 out=17385v17335
+blk0: ds=23837v23982 bl=6880v6892 counts(2660, 255, 1539, 2387)v(2658, 259, 1555, 2383) symsha('a8bb4d7b', 'dadaa047', 'cf207932', 'b9901597')v('c0a3d1c9', '1f856a3a', '99b0b105', 'ecc0887c') -> diff
+  rows 2660v2658, differing rows: 2424
+  E05: t234: tok=a1 lr=2 ND d=743(sym=36/6b) ml=3(c1)
+  E09: t234: tok=e3 lr=3 ND d=1676(sym=3b/7b) ml=5(c3)
+     E05 t232: tok=22 lr=0 ND d=855(sym=36/6b) ml=4(c2)
+     E09 t232: tok=22 lr=0 ND d=855(sym=36/6b) ml=4(c2)
+     E05 t233: tok=21 lr=0 ND d=19(sym=0a/1b) ml=3(c1)
+     E09 t233: tok=21 lr=0 ND d=19(sym=0a/1b) ml=3(c1)
+   > E05 t234: tok=a1 lr=2 ND d=743(sym=36/6b) ml=3(c1)
+   > E09 t234: tok=e3 lr=3 ND d=1676(sym=3b/7b) ml=5(c3)
+     E05 t235: tok=28 lr=0 ND d=1188(sym=3b/7b) ml=10(c8)
+     E09 t235: tok=47 lr=1 rep0 d=1676 ml=14(c12)
+     E05 t236: tok=26 lr=0 ND d=143(sym=26/4b) ml=8(c6)
+     E09 t236: tok=26 lr=0 ND d=885(sym=34/6b) ml=8(c6)
+blk1: ds=41699v41554 bl=10504v10442 counts(4130, 231, 1463, 3758)v(4102, 228, 1449, 3738) symsha('dcb591d5', 'afcc1e09', '75ab2cae', '5cfb9c51')v('d6c13a12', 'ec78ad94', '316f55fb', 'e93b1517') -> diff
+  rows 4130v4102, differing rows: 4102
+  E05: t0: tok=25 lr=0 ND d=549(sym=34/6b) ml=7(c5)
+  E09: t0: tok=28 lr=0 ND d=2420(sym=43/8b) ml=10(c8)
+   > E05 t0: tok=25 lr=0 ND d=549(sym=34/6b) ml=7(c5)
+   > E09 t0: tok=28 lr=0 ND d=2420(sym=43/8b) ml=10(c8)
+     E05 t1: tok=27 lr=0 ND d=7853(sym=4c/9b) ml=9(c7)
+     E09 t1: tok=28 lr=0 ND d=6216(sym=4f/9b) ml=10(c8)
+     E05 t2: tok=68 lr=1 ND d=3801(sym=40/8b) ml=10(c8)
+     E09 t2: tok=6d lr=1 ND d=2695(sym=46/8b) ml=15(c13)

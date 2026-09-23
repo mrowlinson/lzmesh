@@ -1,0 +1,7 @@
+000000000001ba50 t _PalDecoderFetchStream
+000000000001e2cc t _PalEncoderAppendStream
+000000000001da44 t _PalEncoderFlush
+000000000001ac50 t _pal_decode_buffer
+000000000001ac48 t _pal_decode_scratch_size
+000000000001bb68 t _pal_encode_buffer
+000000000001bb30 t _pal_encode_scratch_size

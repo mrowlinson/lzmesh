@@ -1,0 +1,4 @@
+# WJ-s6 compact: cell pred auto_E05 mok enc_len modes counts term
+F1-J04       pred=TAKE           auto=TAKE ml=20 d=150 nd=1 rep=None lit=40 tok=f2 mok=1 enc=196 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=157/dc=4 term=n(95,1,None) walk=True
+F1-J05       pred=LAZY+1         auto=TAKE ml=20 d=150 nd=1 rep=None lit=40 tok=f2 mok=1 enc=197 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=158/dc=4 term=n(95,1,None) walk=True
+F1-J06       pred=LAZY+1         auto=LAZY+1 ml=21 d=60 nd=1 rep=None lit=41 tok=f3 mok=1 enc=197 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=158/dc=4 term=n(95,1,None) walk=True

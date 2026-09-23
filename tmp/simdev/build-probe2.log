@@ -1,0 +1,7 @@
+/Users/mrowlinson/Projects/LZMESH/tmp/re/simdev/probe2.c:19:25: error: call to undeclared function 'getenv'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+   19 |         const char *v = getenv(keys[i]);
+      |                         ^
+/Users/mrowlinson/Projects/LZMESH/tmp/re/simdev/probe2.c:19:21: error: incompatible integer to pointer conversion initializing 'const char *' with an expression of type 'int' [-Wint-conversion]
+   19 |         const char *v = getenv(keys[i]);
+      |                     ^   ~~~~~~~~~~~~~~~
+2 errors generated.

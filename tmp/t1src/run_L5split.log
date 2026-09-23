@@ -1,0 +1,770 @@
+(lldb) command source -s 0 'run_L5split.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/run_L5split.txt'.
+(lldb) settings set auto-confirm true
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64).
+(lldb) settings set target.run-args 5 16201 64 0xC0FFEE
+(lldb) b main
+Breakpoint 1: where = t1src`main + 56 at t1src.c:54:10, address = 0x0000000100000570
+(lldb) process launch
+warning: t1src was compiled with optimization - stepping may behave oddly; variables may not be available.
+Process 10680 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src' (arm64)
+Process 10680 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000570 t1src`main(argc=5, argv=0x000000016fdff1c0) at t1src.c:54:10 [opt]
+   51  	
+   52  	int main(int argc, char **argv) {
+   53  	    size_t cap = 1 << 20;
+-> 54  	    in = malloc(cap); enc = malloc(cap + 65536); dec = malloc(cap);
+    	         ^
+   55  	    if (!in || !enc || !dec) return 2;
+   56  	    if (argc >= 2 && !strcmp(argv[1], "sweep")) {
+   57  	        int level = atoi(argv[2]); size_t lo = atol(argv[3]), hi = atol(argv[4]);
+Target 0: (t1src) stopped.
+(lldb) script t=lldb.debugger.GetSelectedTarget();B0=t.FindSymbols('msh_encode_buffer')[0].GetSymbol().GetStartAddress().GetLoadAddress(t);[t.BreakpointCreateByAddress(B0+o) for o in (2520,2536,1856,7676,7740,7804)];print('B0=0x%x'%B0)
+[SBBreakpoint: id = 2, address = libcompression.dylib[0x0000000191753518], locations = 1, SBBreakpoint: id = 3, address = libcompression.dylib[0x0000000191753528], locations = 1, SBBreakpoint: id = 4, address = libcompression.dylib[0x0000000191753280], locations = 1, SBBreakpoint: id = 5, address = libcompression.dylib[0x000000019175493c], locations = 1, SBBreakpoint: id = 6, address = libcompression.dylib[0x000000019175497c], locations = 1, SBBreakpoint: id = 7, address = libcompression.dylib[0x00000001917549bc], locations = 1]
+B0=0x19630eb40
+(lldb) br command add 2
+(lldb) br command add 3
+(lldb) br command add 4
+(lldb) br command add 5
+(lldb) br command add 6
+(lldb) br command add 7
+(lldb) br list
+Current breakpoints:
+1: name = 'main', locations = 1, resolved = 1, hit count = 1
+  1.1: where = t1src`main + 56 at t1src.c:54:10, address = 0x0000000100000570, resolved, hit count = 1 
+
+2: address = libcompression.dylib[0x0000000191753518], locations = 1, resolved = 1, hit count = 0
+    Breakpoint commands:
+      register read w28 w10 w9 w3
+      br disable 2
+      continue
+
+  2.1: where = libcompression.dylib`msh_encode_buffer + 2520, address = 0x000000019630f518, resolved, hit count = 0 
+
+3: address = libcompression.dylib[0x0000000191753528], locations = 1, resolved = 1, hit count = 0
+    Breakpoint commands:
+      register read w28 w10 w9 w3
+      continue
+
+  3.1: where = libcompression.dylib`msh_encode_buffer + 2536, address = 0x000000019630f528, resolved, hit count = 0 
+
+4: address = libcompression.dylib[0x0000000191753280], locations = 1, resolved = 1, hit count = 0
+    Breakpoint commands:
+      register read w28 w27 w26 w9 w8 w10
+      p/x *(unsigned *)($sp+0x98)
+      p/x *(unsigned *)($sp+0x88)
+      p/x *(unsigned *)($sp+0xa8)
+      continue
+
+  4.1: where = libcompression.dylib`msh_encode_buffer + 1856, address = 0x000000019630f280, resolved, hit count = 0 
+
+5: address = libcompression.dylib[0x000000019175493c], locations = 1, resolved = 1, hit count = 0
+    Breakpoint commands:
+      register read w9 w3 w28 w8 w10
+      continue
+
+  5.1: where = libcompression.dylib`msh_encode_buffer + 7676, address = 0x000000019631093c, resolved, hit count = 0 
+
+6: address = libcompression.dylib[0x000000019175497c], locations = 1, resolved = 1, hit count = 0
+    Breakpoint commands:
+      register read w1 w8 w10 w9
+      continue
+
+  6.1: where = libcompression.dylib`msh_encode_buffer + 7740, address = 0x000000019631097c, resolved, hit count = 0 
+
+7: address = libcompression.dylib[0x00000001917549bc], locations = 1, resolved = 1, hit count = 0
+    Breakpoint commands:
+      register read x1 x3
+      continue
+
+  7.1: where = libcompression.dylib`msh_encode_buffer + 7804, address = 0x00000001963109bc, resolved, hit count = 0 
+
+(lldb) continue
+(lldb)  register read w28 w10 w9 w3
+     w28 = 0x00000002
+     w10 = 0x00004000
+      w9 = 0x00000000
+      w3 = 0x00003f49
+(lldb)  br disable 2
+1 breakpoints disabled.
+(lldb)  continue
+Process 10680 resuming
+Command #3 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x000000ab
+      w9 = 0x00003f4f
+      w8 = 0x000000ae
+     w10 = 0x00003ffd
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000001
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000001
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000001
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00000448
+      w9 = 0x00003baa
+      w8 = 0x0000044b
+     w10 = 0x00003ff5
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000002
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000006
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000002
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00000471
+      w9 = 0x00003b7d
+      w8 = 0x00000474
+     w10 = 0x00003ff1
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000003
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000007
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000003
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x0000050d
+      w9 = 0x00003add
+      w8 = 0x00000510
+     w10 = 0x00003fed
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000004
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000008
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000004
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x0000060f
+      w9 = 0x000039d7
+      w8 = 0x00000612
+     w10 = 0x00003fe9
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000005
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000009
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000005
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00000698
+      w9 = 0x0000394a
+      w8 = 0x0000069b
+     w10 = 0x00003fe5
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000006
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000000a
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000006
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00001a4b
+      w9 = 0x0000258f
+      w8 = 0x00001a4e
+     w10 = 0x00003fdd
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000007
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000000f
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000007
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00001c46
+      w9 = 0x0000238c
+      w8 = 0x00001c49
+     w10 = 0x00003fd5
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000008
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000014
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000008
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002613
+      w9 = 0x000019b7
+      w8 = 0x00002616
+     w10 = 0x00003fcd
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000009
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000019
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000009
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x0000264f
+      w9 = 0x00001977
+      w8 = 0x00002652
+     w10 = 0x00003fc9
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000000a
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000001a
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000000a
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x000027ae
+      w9 = 0x00001810
+      w8 = 0x000027b1
+     w10 = 0x00003fc1
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000000b
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000001f
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000000b
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002803
+      w9 = 0x000017b7
+      w8 = 0x00002806
+     w10 = 0x00003fbd
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000000c
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000020
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000000c
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x000028d2
+      w9 = 0x000016e4
+      w8 = 0x000028d5
+     w10 = 0x00003fb9
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000000d
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000021
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000000d
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002984
+      w9 = 0x0000162e
+      w8 = 0x00002987
+     w10 = 0x00003fb5
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000000e
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000022
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000000e
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000004
+     w26 = 0x00002991
+      w9 = 0x0000161d
+      w8 = 0x00002995
+     w10 = 0x00003fb2
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000000f
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000023
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000000f
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x000029a1
+      w9 = 0x0000160a
+      w8 = 0x000029a4
+     w10 = 0x00003fae
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000010
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000024
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000010
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002a17
+      w9 = 0x00001590
+      w8 = 0x00002a1a
+     w10 = 0x00003faa
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000011
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000025
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000011
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002b15
+      w9 = 0x0000148e
+      w8 = 0x00002b18
+     w10 = 0x00003fa6
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000012
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000026
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000012
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002bd7
+      w9 = 0x000013c8
+      w8 = 0x00002bda
+     w10 = 0x00003fa2
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000013
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000027
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000013
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002d38
+      w9 = 0x0000125f
+      w8 = 0x00002d3b
+     w10 = 0x00003f9a
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000014
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000002c
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000014
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002d53
+      w9 = 0x00001240
+      w8 = 0x00002d56
+     w10 = 0x00003f96
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000015
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000002d
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000015
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000004
+     w26 = 0x00002e63
+      w9 = 0x00001128
+      w8 = 0x00002e67
+     w10 = 0x00003f8f
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000016
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000032
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000016
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002ec1
+      w9 = 0x000010c7
+      w8 = 0x00002ec4
+     w10 = 0x00003f8b
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000017
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000033
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000017
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002edd
+      w9 = 0x000010a7
+      w8 = 0x00002ee0
+     w10 = 0x00003f87
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000018
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000034
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000018
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002fc7
+      w9 = 0x00000fb9
+      w8 = 0x00002fca
+     w10 = 0x00003f83
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000019
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000035
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000019
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00002fd7
+      w9 = 0x00000fa5
+      w8 = 0x00002fda
+     w10 = 0x00003f7f
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000001a
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000036
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000001a
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x000030b0
+      w9 = 0x00000ec8
+      w8 = 0x000030b3
+     w10 = 0x00003f7b
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000001b
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000037
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000001b
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00003104
+      w9 = 0x00000e70
+      w8 = 0x00003107
+     w10 = 0x00003f77
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000001c
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000038
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000001c
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x0000315f
+      w9 = 0x00000e11
+      w8 = 0x00003162
+     w10 = 0x00003f73
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000001d
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000039
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000001d
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x000031be
+      w9 = 0x00000dae
+      w8 = 0x000031c1
+     w10 = 0x00003f6f
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000001e
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000003a
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000001e
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000004
+     w26 = 0x0000379f
+      w9 = 0x000007c5
+      w8 = 0x000037a3
+     w10 = 0x00003f68
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x0000001f
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000003f
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x0000001f
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x000037c5
+      w9 = 0x0000079c
+      w8 = 0x000037c8
+     w10 = 0x00003f64
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000020
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000040
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000020
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00003869
+      w9 = 0x000006f4
+      w8 = 0x0000386c
+     w10 = 0x00003f60
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000021
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000041
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000021
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00003882
+      w9 = 0x000006d7
+      w8 = 0x00003885
+     w10 = 0x00003f5c
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000022
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000042
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000022
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00003b78
+      w9 = 0x000003d9
+      w8 = 0x00003b7b
+     w10 = 0x00003f54
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000023
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000047
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000023
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00003bbe
+      w9 = 0x0000038f
+      w8 = 0x00003bc1
+     w10 = 0x00003f50
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000024
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000048
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000024
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00003bf3
+      w9 = 0x00000356
+      w8 = 0x00003bf6
+     w10 = 0x00003f4c
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000025
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x00000049
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000025
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00003efc
+      w9 = 0x00000045
+      w8 = 0x00003eff
+     w10 = 0x00003f44
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000026
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000004e
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000026
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w27 w26 w9 w8 w10
+     w28 = 0x00000004
+     w27 = 0x00000003
+     w26 = 0x00003f12
+      w9 = 0x0000002b
+      w8 = 0x00003f15
+     w10 = 0x00003f40
+(lldb)  p/x *(unsigned *)($sp+0x98)
+(unsigned int) 0x00000027
+(lldb)  p/x *(unsigned *)($sp+0x88)
+(unsigned int) 0x0000004f
+(lldb)  p/x *(unsigned *)($sp+0xa8)
+(unsigned int) 0x00000027
+(lldb)  continue
+Process 10680 resuming
+Command #5 'continue' continued the target.
+(lldb)  register read w28 w10 w9 w3
+     w28 = 0x00003f40
+     w10 = 0x00003f40
+      w9 = 0x00003f49
+      w3 = 0x00003f49
+(lldb)  continue
+Process 10680 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w9 w3 w28 w8 w10
+      w9 = 0x00003f49
+      w3 = 0x00003f49
+     w28 = 0x00003f40
+      w8 = 0x00003f15
+     w10 = 0x00003f40
+(lldb)  continue
+Process 10680 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w1 w8 w10 w9
+      w1 = 0x00003f40
+      w8 = 0x00003f15
+     w10 = 0x0000002b
+      w9 = 0x0000002b
+(lldb)  continue
+Process 10680 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w28 w10 w9 w3
+     w28 = 0x00003f41
+     w10 = 0x0000bf40
+      w9 = 0x00003f4a
+      w3 = 0x00003f49
+(lldb)  continue
+Process 10680 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read w9 w3 w28 w8 w10
+      w9 = 0x00003f4a
+      w3 = 0x00003f49
+     w28 = 0x00003f41
+      w8 = 0x00003f40
+     w10 = 0x0000bf40
+(lldb)  continue
+Process 10680 resuming
+Command #2 'continue' continued the target.
+(lldb)  register read x1 x3
+      x1 = 0x0000000000003f49
+      x3 = 0x0000000000003f49
+(lldb)  continue
+Process 10680 resuming
+Command #2 'continue' continued the target.
+lvl=5 n=16201 enc=12285 nblocks=2 walk=1 dec=16201 mok=1 raws=[16192/01,9/00]
+  blk0: bo=128 fo=12260 flags=0012 tok=40 len=80 lit=16072 dist=39 spend=16387
+Process 10680 resuming
+Process 10680 exited with status = 0 (0x00000000)

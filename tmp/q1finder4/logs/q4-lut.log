@@ -1,0 +1,5 @@
+base8032: maxlow=90 distinct_lows=[1, 2, 3, 4, 5, 6, 90] pow2=False nruns=65 hist=[(1, 64), (448, 1)]
+base8064: maxlow=90 distinct_lows=[2, 3, 5, 6, 90] pow2=False nruns=49 hist=[(1, 48), (464, 1)]
+base8096: maxlow=90 distinct_lows=[2, 3, 5, 6, 90] pow2=False nruns=33 hist=[(1, 32), (480, 1)]
+base7900: maxlow=250 distinct_lows=[1, 2, 3, 4, 5, 6, 36, 72, 77, 90, 95, 100] pow2=False nruns=117 hist=[(1, 111), (2, 4), (11, 1), (382, 1)]
+base8000: maxlow=238 distinct_lows=[1, 2, 3, 4, 5, 6, 90, 192, 225, 226, 234, 238] pow2=False nruns=77 hist=[(1, 72), (2, 4), (432, 1)]

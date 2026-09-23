@@ -1,0 +1,4 @@
+enc_big/b_p4_1M.enc clean=1 why=clean total=1048576 nblocks=1 enclen=32
+enc_big/b_p4_64k_rand64.enc clean=1 why=clean total=131072 nblocks=3 enclen=42726
+enc_big/b_rand128k.enc clean=1 why=clean total=131072 nblocks=4 enclen=85239
+enc_big/b_rand64_p4_64k.enc clean=1 why=clean total=131072 nblocks=3 enclen=42719

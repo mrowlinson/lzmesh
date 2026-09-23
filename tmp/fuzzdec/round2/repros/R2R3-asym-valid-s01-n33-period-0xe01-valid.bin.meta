@@ -1,0 +1,14 @@
+{
+  "name": "R2R3-asym-valid",
+  "file": "R2R3-asym-valid-s01-n33-period-0xe01-valid.bin",
+  "shard": "00",
+  "input": "s01-n33-period",
+  "selector": "0xe01",
+  "mut_idx": null,
+  "raw_len": 33,
+  "stream_len": 24,
+  "sha16": "aea0dbb9eed318fd",
+  "head": "01210000000d000d00ab337d0108020100000002000100ff",
+  "provenance": "pool shard00 s01-n33-period 0xe01",
+  "verify": "oracle=ok port=refused"
+}

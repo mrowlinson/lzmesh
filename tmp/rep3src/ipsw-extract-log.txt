@@ -1,0 +1,2 @@
+[33m[1m   •[22m objc optimization header version 4 is newer than supported (max 2); parsing may be incomplete[0m
+[34m[1m   •[22m Created /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/rep3src/out/libcompression.dylib[0m

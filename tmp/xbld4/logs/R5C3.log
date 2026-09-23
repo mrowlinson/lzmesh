@@ -1,0 +1,31 @@
+=== R5C3 sel=e05 inlen=65536 full=0 scr=0 ===
+--- encode L0 ---
+enc in=65536 sel=0xe05 scratch=null ret=65542
+--- encode L1 ---
+STATUS: enc in=65536 sel=0xe05 scratch=null ret=65542
+--- encode L2 ---
+STATUS: enc in=65536 sel=0xe05 scratch=null ret=65542
+--- sha ---
+d66bfbde35a366b4b3b1336c3b03cb42bfb914e90469c6985f9361493359d87b  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5C3/L0.enc
+d66bfbde35a366b4b3b1336c3b03cb42bfb914e90469c6985f9361493359d87b  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5C3/L1.enc
+d66bfbde35a366b4b3b1336c3b03cb42bfb914e90469c6985f9361493359d87b  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/work/R5C3/L2.enc
+SAME_L0_L1=SAME SAME_L0_L2=SAME
+--- walk ---
+walk blocks=2 total=65536 orig=65536 sumok=True fffinal=True trailing=0 ok=True 
+  ('raw', 0, 65536)
+  ('END', 65541)
+walkL0=0
+walkL1=0
+walkL2=0
+--- foot L0 ---
+b0 raw @0 ds=65536
+END @65541
+--- MOK ---
+MOK E0D0 dec enclen=65542 cap=65536 scratch=null ret=65536
+MOK E0D1 STATUS: dec enclen=65542 cap=65536 scratch=null ret=65536
+MOK E0D2 STATUS: dec enclen=65542 cap=65536 scratch=null ret=65536
+MOK E1D0 dec enclen=65542 cap=65536 scratch=null ret=65536
+MOK E1D1 STATUS: dec enclen=65542 cap=65536 scratch=null ret=65536
+MOK E2D0 dec enclen=65542 cap=65536 scratch=null ret=65536
+MOK E2D2 STATUS: dec enclen=65542 cap=65536 scratch=null ret=65536
+MOK_FAIL=0 SAME01=SAME SAME02=SAME

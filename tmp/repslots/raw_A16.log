@@ -1,0 +1,4 @@
+encode algo=0xE05 in=16 out=22 loaded=/usr/lib/libcompression.dylib
+out=22
+00 10 00 00  00 41 41 41  41 41 41 41  41 41 41 41
+41 41 41 41  41 ff 

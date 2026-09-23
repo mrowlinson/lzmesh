@@ -1,0 +1,170 @@
+{
+ "agree_spots": {
+  "0": {
+   "twin_rc": 10,
+   "twin_exact": false,
+   "twin_len": 0,
+   "ol_rc": 10,
+   "ol_exact": false,
+   "ol_len": 0
+  },
+  "1": {
+   "twin_rc": 10,
+   "twin_exact": false,
+   "twin_len": 0,
+   "ol_rc": 10,
+   "ol_exact": false,
+   "ol_len": 0
+  },
+  "5": {
+   "twin_rc": 10,
+   "twin_exact": false,
+   "twin_len": 0,
+   "ol_rc": 10,
+   "ol_exact": false,
+   "ol_len": 0
+  },
+  "27": {
+   "twin_rc": 10,
+   "twin_exact": false,
+   "twin_len": 0,
+   "ol_rc": 10,
+   "ol_exact": false,
+   "ol_len": 0
+  },
+  "254": {
+   "twin_rc": 10,
+   "twin_exact": false,
+   "twin_len": 0,
+   "ol_rc": 10,
+   "ol_exact": false,
+   "ol_len": 0
+  }
+ },
+ "litpos_ol": {
+  "hex": "011f00000018001800415858425907c74004ff000000000400000300030005000000ff",
+  "rc": 10,
+  "exact": false
+ },
+ "l2r5_hunt": [
+  {
+   "nm": "A20X2B20Y2",
+   "len": 32,
+   "ds": 44,
+   "bo": 21,
+   "fo": 21,
+   "modes": "0x0",
+   "counts": [
+    3,
+    3,
+    6,
+    0
+   ],
+   "ln0": "0a",
+   "ln": "0a000a",
+   "hex": "012c0000001500150041585842595907c7800a000a00000300030006000000ff"
+  },
+  {
+   "nm": "A22B22",
+   "len": 25,
+   "ds": 44,
+   "bo": 14,
+   "fo": 14,
+   "modes": "0x40",
+   "counts": [
+    2,
+    2,
+    2,
+    0
+   ],
+   "ln0": "0c",
+   "ln": "0c",
+   "hex": "012c0000000e000e00414207470c40000200020002000000ff"
+  },
+  {
+   "nm": "A18X2B22Y2",
+   "len": 32,
+   "ds": 44,
+   "bo": 21,
+   "fo": 21,
+   "modes": "0x0",
+   "counts": [
+    3,
+    3,
+    6,
+    0
+   ],
+   "ln0": "08",
+   "ln": "08000c",
+   "hex": "012c0000001500150041585842595907c78008000c00000300030006000000ff"
+  },
+  {
+   "nm": "FLIP44",
+   "len": 32,
+   "ds": 44,
+   "bo": 21,
+   "fo": 21,
+   "modes": "0x0",
+   "counts": [
+    3,
+    4,
+    5,
+    0
+   ],
+   "ln0": "06",
+   "ln": "06000600",
+   "hex": "012c00000015001500415858425907c7470600060000000300040005000000ff"
+  }
+ ],
+ "value_hunt": [
+  {
+   "nm": "zeros64",
+   "n": 64,
+   "len": 23,
+   "modes": "0x49",
+   "tok": "07",
+   "ln": "36"
+  },
+  {
+   "nm": "AABA100",
+   "n": 100,
+   "len": 29,
+   "modes": "0x200",
+   "tok": "c03f",
+   "ln": "003d"
+  },
+  {
+   "nm": "AB50",
+   "n": 100,
+   "len": 25,
+   "modes": "0x248",
+   "tok": "7f",
+   "ln": "41"
+  },
+  {
+   "nm": "ABC100",
+   "n": 100,
+   "len": 31,
+   "modes": "0x208",
+   "tok": "ff",
+   "ln": "033c"
+  },
+  {
+   "nm": "run22",
+   "n": 22,
+   "len": 23,
+   "modes": "0x49",
+   "tok": "07",
+   "ln": "0c"
+  },
+  {
+   "nm": "altAB35",
+   "n": 35,
+   "len": 25,
+   "modes": "0x248",
+   "tok": "7f",
+   "ln": "00"
+  }
+ ],
+ "decodes": 11
+}

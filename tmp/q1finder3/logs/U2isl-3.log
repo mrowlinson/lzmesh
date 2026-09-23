@@ -1,0 +1,12 @@
+isl1 enc=7860 min_ns=38000 v={'v': 'FAIL', 'msg': 'NEED-CAP-tot14'}
+isl2 enc=7862 min_ns=36000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl3 enc=7862 min_ns=38000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl4 enc=7862 min_ns=38000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl5 enc=7862 min_ns=38000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl6 enc=7862 min_ns=38000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl7 enc=7862 min_ns=38000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl8 enc=7862 min_ns=38000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl101 enc=7862 min_ns=38000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl102 enc=7862 min_ns=37000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl201 enc=7862 min_ns=38000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}
+isl301 enc=7861 min_ns=38000 v={'v': 'S', 'd': 12, 'ml': 12, 'tb': 15, 'ti': 2, 'new': 0, 'eff': 12}

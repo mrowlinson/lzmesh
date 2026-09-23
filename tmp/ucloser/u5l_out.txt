@@ -1,0 +1,32 @@
+== sel 0xE00 ==
+== sel 0xE01 ==
+== sel 0xE05 ==
+== sel 0xE09 ==
+== sel 0xE00 D12 ==
+L5 encl=80 tok=1 dis=0 NOT MATCH
+L6 encl=82 tok=1 dis=0 NOT MATCH
+L7 encl=81 tok=1 dis=0 NOT MATCH
+L8 encl=81 tok=1 dis=0 NOT MATCH
+L9 encl=79 tok=1 dis=0 NOT MATCH
+L10 encl=80 tok=1 dis=0 NOT MATCH
+== sel 0xE01 D12 ==
+L5 encl=53 tok=3 dis=0 NOT MATCH
+L6 encl=54 tok=3 dis=0 NOT MATCH
+L7 encl=55 tok=4 dis=1 TAKEN MATCH
+L8 encl=55 tok=4 dis=1 TAKEN MATCH
+L9 encl=55 tok=4 dis=1 TAKEN MATCH
+L10 encl=55 tok=4 dis=1 TAKEN MATCH
+== sel 0xE05 D12 ==
+L5 encl=53 tok=3 dis=0 NOT MATCH
+L6 encl=54 tok=3 dis=0 NOT MATCH
+L7 encl=55 tok=4 dis=1 TAKEN MATCH
+L8 encl=55 tok=4 dis=1 TAKEN MATCH
+L9 encl=55 tok=4 dis=1 TAKEN MATCH
+L10 encl=55 tok=4 dis=1 TAKEN MATCH
+== sel 0xE09 D12 ==
+L5 encl=53 tok=3 dis=0 NOT MATCH
+L6 encl=54 tok=3 dis=0 NOT MATCH
+L7 encl=55 tok=4 dis=1 TAKEN MATCH
+L8 encl=55 tok=4 dis=1 TAKEN MATCH
+L9 encl=55 tok=4 dis=1 TAKEN MATCH
+L10 encl=55 tok=4 dis=1 TAKEN MATCH

@@ -1,0 +1,13 @@
+0x1ba50 +224 t _PalDecoderFetchStream
+0x1da44 +2184 t _PalEncoderFlush
+0x1e2cc +184 t _PalEncoderAppendStream
+0x7b46c +16 s __ZL14PalCopyFirst16Phj.rep_distance
+0x7b47c +16 s __ZL14PalCopyFirst16Phj.rep_distance4
+0x7b48c +52 s __ZL14PalCopyFirst16Phj.rep_distance8
+0x7b4c0 +72 s __ZL14PalFilterMatchjj.maxDistance
+TOTAL-CODE-SPAN 2592
+0x1ac48 +8 t _pal_decode_scratch_size
+0x1ac50 +3584 t _pal_decode_buffer
+0x1bb30 +56 t _pal_encode_scratch_size
+0x1bb68 +7900 t _pal_encode_buffer
+TOTAL-CODE-SPAN 11548

@@ -1,0 +1,1 @@
+{"input": "s15-n256-run", "selector": "0xe00", "raw_len": 256, "raw_sha": "67f022195ee40514", "stream_len": 23, "stream_sha": "3fb7558be5fbaca6", "mut": "byte1", "mut_idx": 21, "mut_len": 23, "mut_sha": "b81b34a9cb170bfb"}

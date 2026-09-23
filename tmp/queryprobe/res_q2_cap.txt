@@ -1,0 +1,24 @@
+== cap predictions: accept=[n-4, min(ALIGN32(n)-4, 0xFE)]?
+n=33 base=0x1d(29) obs=[29,60] n=32 pred=[29,60] n=32 HIT
+n=50 base=0x2e(46) obs=[46,60] n=15 pred=[46,60] n=15 HIT
+n=64 base=0x3c(60) obs=[60,60] n=1 pred=[60,60] n=1 HIT
+n=65 base=0x3d(61) obs=[61,92] n=32 pred=[61,92] n=32 HIT
+n=100 base=0x60(96) obs=[96,124] n=29 pred=[96,124] n=29 HIT
+n=200 base=0xc4(196) obs=[196,220] n=25 pred=[196,220] n=25 HIT
+
+== byte10 x byte11 joint (n=33 base)
+b10=0xc0 base-b11-verdict=ok b11-acc n=32 [29,60]
+b10=0xc6 base-b11-verdict=ok b11-acc n=32 [29,60]
+b10=0xc8 base-b11-verdict=ok b11-acc n=32 [29,60]
+b10=0xd0 base-b11-verdict=ok b11-acc n=32 [29,60]
+b10=0xde base-b11-verdict=ok b11-acc n=32 [29,60]
+b10=0xdf base-b11-verdict=refused b11-acc n=0 [-1,-1]
+b10=0xc7 base-b11-verdict=refused b11-acc n=0 [-1,-1]
+b10=0x00 base-b11-verdict=refused b11-acc n=0 [-1,-1]
+b10=0xff base-b11-verdict=refused b11-acc n=0 [-1,-1]
+
+== run-byte variants (n=33)
+run=0x42 repbytes=['0x42', '0xc0', '0x1d'] b11 n=32 [29,60]
+run=0x00 repbytes=['0x0', '0xc0', '0x1d'] b11 n=32 [29,60]
+run=0xff repbytes=['0xff', '0xc0', '0x1d'] b11 n=32 [29,60]
+n=33 b10 full accept set: 0xc0 0xc1 0xc2 0xc3 0xc4 0xc5 0xc6 0xc8 0xc9 0xca 0xcb 0xcc 0xcd 0xce 0xd0 0xd1 0xd2 0xd3 0xd4 0xd5 0xd6 0xd8 0xd9 0xda 0xdb 0xdc 0xdd 0xde

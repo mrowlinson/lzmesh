@@ -1,0 +1,188 @@
+===== a_rand_60k =====
+enc algo=0xe05 in=61440 out=61446 cap=126992 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk a_rand_60k.lz srclen=61446 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=61440 blen=61445 rem=61446
+  [1] pos=61445 tag=FF END sum_decoded=61440 trailing=0
+  blocks=1 sum=61440
+dec in=61446 cap=61440 ret=61440 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP a_rand_60k OK sz=61440
+dec in=61446 cap=61456 ret=61440 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== a_rand_62k =====
+enc algo=0xe05 in=63488 out=63494 cap=129040 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk a_rand_62k.lz srclen=63494 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=63488 blen=63493 rem=63494
+  [1] pos=63493 tag=FF END sum_decoded=63488 trailing=0
+  blocks=1 sum=63488
+dec in=63494 cap=63488 ret=63488 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP a_rand_62k OK sz=63488
+dec in=63494 cap=63504 ret=63488 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== a_rand_64k =====
+enc algo=0xe05 in=65536 out=65542 cap=131088 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk a_rand_64k.lz srclen=65542 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=65536 blen=65541 rem=65542
+  [1] pos=65541 tag=FF END sum_decoded=65536 trailing=0
+  blocks=1 sum=65536
+dec in=65542 cap=65536 ret=65536 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP a_rand_64k OK sz=65536
+dec in=65542 cap=65552 ret=65536 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== a_rand_70k =====
+enc algo=0xe05 in=71680 out=71686 cap=137232 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk a_rand_70k.lz srclen=71686 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=71680 blen=71685 rem=71686
+  [1] pos=71685 tag=FF END sum_decoded=71680 trailing=0
+  blocks=1 sum=71680
+dec in=71686 cap=71680 ret=71680 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP a_rand_70k OK sz=71680
+dec in=71686 cap=71696 ret=71680 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== a_rand_100k =====
+enc algo=0xe05 in=102400 out=102406 cap=167952 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk a_rand_100k.lz srclen=102406 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=102400 blen=102405 rem=102406
+  [1] pos=102405 tag=FF END sum_decoded=102400 trailing=0
+  blocks=1 sum=102400
+dec in=102406 cap=102400 ret=102400 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP a_rand_100k OK sz=102400
+dec in=102406 cap=102416 ret=102400 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== b_zeros_100k =====
+enc algo=0xe05 in=102400 out=27 cap=167952 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk b_zeros_100k.lz srclen=27 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=01 COMP ds=102400 bo=16 fo=16 blen=26 rem=27
+    footer flags=0x0009 modes=1/1/0/0 res=0 tc=1 lc=5 litc=1 dc=0
+    geom byte_region=7 bitstream=0
+    budget r4dc=0 rdc=0 rlc=32 rlitc=32 rtc=32 +2576 tot=2672 ok
+  [1] pos=26 tag=FF END sum_decoded=102400 trailing=0
+  blocks=1 sum=102400
+dec in=27 cap=102400 ret=102400 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP b_zeros_100k OK sz=102400
+dec in=27 cap=102416 ret=102400 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== b_per8_100k =====
+enc algo=0xe05 in=102400 out=36 cap=167952 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk b_per8_100k.lz srclen=36 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=01 COMP ds=102400 bo=25 fo=25 blen=35 rem=36
+    footer flags=0x0208 modes=0/1/0/1 res=0 tc=1 lc=6 litc=8 dc=1
+    geom byte_region=16 bitstream=0
+    budget r4dc=32 rdc=32 rlc=32 rlitc=32 rtc=32 +2576 tot=2736 ok
+  [1] pos=35 tag=FF END sum_decoded=102400 trailing=0
+  blocks=1 sum=102400
+dec in=36 cap=102400 ret=102400 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP b_per8_100k OK sz=102400
+dec in=36 cap=102416 ret=102400 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== c_adv_N62816_L16 =====
+enc algo=0xe05 in=62832 out=62838 cap=128384 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk c_adv_N62816_L16.lz srclen=62838 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=62832 blen=62837 rem=62838
+  [1] pos=62837 tag=FF END sum_decoded=62832 trailing=0
+  blocks=1 sum=62832
+dec in=62838 cap=62832 ret=62832 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP c_adv_N62816_L16 OK sz=62832
+dec in=62838 cap=62848 ret=62832 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== c_adv_N62817_L16 =====
+enc algo=0xe05 in=62833 out=62839 cap=128385 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk c_adv_N62817_L16.lz srclen=62839 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=62833 blen=62838 rem=62839
+  [1] pos=62838 tag=FF END sum_decoded=62833 trailing=0
+  blocks=1 sum=62833
+dec in=62839 cap=62833 ret=62833 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP c_adv_N62817_L16 OK sz=62833
+dec in=62839 cap=62849 ret=62833 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== c_adv_N62880_L16 =====
+enc algo=0xe05 in=62896 out=62902 cap=128448 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk c_adv_N62880_L16.lz srclen=62902 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=62896 blen=62901 rem=62902
+  [1] pos=62901 tag=FF END sum_decoded=62896 trailing=0
+  blocks=1 sum=62896
+dec in=62902 cap=62896 ret=62896 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP c_adv_N62880_L16 OK sz=62896
+dec in=62902 cap=62912 ret=62896 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== c_adv_N62881_L16 =====
+enc algo=0xe05 in=62897 out=62903 cap=128449 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk c_adv_N62881_L16.lz srclen=62903 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=62897 blen=62902 rem=62903
+  [1] pos=62902 tag=FF END sum_decoded=62897 trailing=0
+  blocks=1 sum=62897
+dec in=62903 cap=62897 ret=62897 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP c_adv_N62881_L16 OK sz=62897
+dec in=62903 cap=62913 ret=62897 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== c_adv_N64000_L16 =====
+enc algo=0xe05 in=64016 out=64022 cap=129568 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk c_adv_N64000_L16.lz srclen=64022 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=64016 blen=64021 rem=64022
+  [1] pos=64021 tag=FF END sum_decoded=64016 trailing=0
+  blocks=1 sum=64016
+dec in=64022 cap=64016 ret=64016 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP c_adv_N64000_L16 OK sz=64016
+dec in=64022 cap=64032 ret=64016 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== c_adv_N70000_L16 =====
+enc algo=0xe05 in=70016 out=70022 cap=135568 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk c_adv_N70000_L16.lz srclen=70022 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=70016 blen=70021 rem=70022
+  [1] pos=70021 tag=FF END sum_decoded=70016 trailing=0
+  blocks=1 sum=70016
+dec in=70022 cap=70016 ret=70016 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP c_adv_N70000_L16 OK sz=70016
+dec in=70022 cap=70032 ret=70016 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== c_adv_N62816_L9 =====
+enc algo=0xe05 in=62825 out=62831 cap=128377 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk c_adv_N62816_L9.lz srclen=62831 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=62825 blen=62830 rem=62831
+  [1] pos=62830 tag=FF END sum_decoded=62825 trailing=0
+  blocks=1 sum=62825
+dec in=62831 cap=62825 ret=62825 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP c_adv_N62816_L9 OK sz=62825
+dec in=62831 cap=62841 ret=62825 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== c_adv_N62816_L100 =====
+enc algo=0xe05 in=62916 out=62870 cap=128468 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk c_adv_N62816_L100.lz srclen=62870 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=16385 blen=16390 rem=62870
+  [1] pos=16390 tag=00 RAW ds=32768 blen=32773 rem=46480
+  [2] pos=49163 tag=01 COMP ds=13763 bo=13690 fo=13696 blen=13706 rem=13707
+    footer flags=0x0208 modes=0/1/0/1 res=0 tc=1 lc=6 litc=13673 dc=1
+    geom byte_region=13681 bitstream=6
+    budget r4dc=32 rdc=32 rlc=32 rlitc=13696 rtc=32 +2576 tot=16400 ok
+  [3] pos=62869 tag=FF END sum_decoded=62916 trailing=0
+  blocks=3 sum=62916
+dec in=62870 cap=62916 ret=62916 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP c_adv_N62816_L100 OK sz=62916
+dec in=62870 cap=62932 ret=62916 dylib=/usr/lib/libcompression.dylib BYTES
+
+===== c_adv_N70000_L100 =====
+enc algo=0xe05 in=70100 out=70106 cap=135652 dylib=/usr/lib/libcompression.dylib
+  enc_scratch=1388428 dec_scratch=65536
+walk c_adv_N70000_L100.lz srclen=70106 dylib=/usr/lib/libcompression.dylib
+  [0] pos=0 tag=00 RAW ds=70100 blen=70105 rem=70106
+  [1] pos=70105 tag=FF END sum_decoded=70100 trailing=0
+  blocks=1 sum=70100
+dec in=70106 cap=70100 ret=70100 dylib=/usr/lib/libcompression.dylib BYTES
+ROUNDTRIP c_adv_N70000_L100 OK sz=70100
+dec in=70106 cap=70116 ret=70100 dylib=/usr/lib/libcompression.dylib BYTES
+
+ALLDONE

@@ -1,0 +1,153 @@
+# R7 campaign.log
+=== shard00 12:24:51
+shard00: 210/280 rows find=23 {'DEC_ZERO_ASYM': 22, 'REVERSE_ASYM': 1} (27.5s)
+shard00: 280/280 rows find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} (33.7s)
+shard00 DONE rows=280 mutants=13440 find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3468, 'both_refused': 10196} sec=33.7 FAIL
+--- shard00
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 55,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3468,
+    "both_refused": 10196
+  },
+  "rechecks": 56,
+  "seconds": 33.7,
+  "verdict": "FAIL"
+}=== shard01 12:25:25
+shard01: 210/280 rows find=31 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 30} (26.3s)
+shard01: 280/280 rows find=56 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 55} (33.6s)
+shard01 DONE rows=280 mutants=13440 find=56 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 55} agree={'both_ok_equal': 3465, 'both_refused': 10199} sec=33.6 FAIL
+--- shard01
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "REVERSE_ASYM": 1,
+    "DEC_ZERO_ASYM": 55
+  },
+  "agree": {
+    "both_ok_equal": 3465,
+    "both_refused": 10199
+  },
+  "rechecks": 56,
+  "seconds": 33.6,
+  "verdict": "FAIL"
+}=== shard02 12:25:59
+shard02: 210/280 rows find=31 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 30} (27.7s)
+shard02: 280/280 rows find=48 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 47} (34.4s)
+shard02 DONE rows=280 mutants=13440 find=48 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 47} agree={'both_ok_equal': 3530, 'both_refused': 10142} sec=34.4 FAIL
+--- shard02
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "REVERSE_ASYM": 1,
+    "DEC_ZERO_ASYM": 47
+  },
+  "agree": {
+    "both_ok_equal": 3530,
+    "both_refused": 10142
+  },
+  "rechecks": 48,
+  "seconds": 34.4,
+  "verdict": "FAIL"
+}=== shard03 12:26:33
+shard03: 210/280 rows find=34 {'DEC_ZERO_ASYM': 33, 'REVERSE_ASYM': 1} (22.8s)
+shard03: 280/280 rows find=64 {'DEC_ZERO_ASYM': 62, 'REVERSE_ASYM': 2} (30.7s)
+shard03 DONE rows=280 mutants=13440 find=64 {'DEC_ZERO_ASYM': 62, 'REVERSE_ASYM': 2} agree={'both_ok_equal': 3423, 'both_refused': 10233} sec=30.7 FAIL
+--- shard03
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 62,
+    "REVERSE_ASYM": 2
+  },
+  "agree": {
+    "both_ok_equal": 3423,
+    "both_refused": 10233
+  },
+  "rechecks": 64,
+  "seconds": 30.7,
+  "verdict": "FAIL"
+}=== shard04 12:27:04
+shard04: 210/280 rows find=29 {'DEC_ZERO_ASYM': 28, 'REVERSE_ASYM': 1} (25.0s)
+shard04: 280/280 rows find=62 {'DEC_ZERO_ASYM': 61, 'REVERSE_ASYM': 1} (31.9s)
+shard04 DONE rows=280 mutants=13440 find=62 {'DEC_ZERO_ASYM': 61, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3467, 'both_refused': 10191} sec=31.9 FAIL
+--- shard04
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 61,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3467,
+    "both_refused": 10191
+  },
+  "rechecks": 62,
+  "seconds": 31.9,
+  "verdict": "FAIL"
+}=== shard05 12:27:36
+shard05: 210/280 rows find=17 {'DEC_ZERO_ASYM': 17} (27.1s)
+shard05: 280/280 rows find=36 {'DEC_ZERO_ASYM': 35, 'REVERSE_ASYM': 1} (34.9s)
+shard05 DONE rows=280 mutants=13440 find=36 {'DEC_ZERO_ASYM': 35, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3462, 'both_refused': 10222} sec=35.0 FAIL
+--- shard05
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 35,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3462,
+    "both_refused": 10222
+  },
+  "rechecks": 36,
+  "seconds": 35.0,
+  "verdict": "FAIL"
+}=== shard06 12:28:11
+shard06: 210/280 rows find=23 {'DEC_ZERO_ASYM': 23} (30.7s)
+shard06: 280/280 rows find=47 {'DEC_ZERO_ASYM': 47} (38.3s)
+shard06 DONE rows=280 mutants=13440 find=47 {'DEC_ZERO_ASYM': 47} agree={'both_ok_equal': 3558, 'both_refused': 10115} sec=38.4 FAIL
+--- shard06
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 47
+  },
+  "agree": {
+    "both_ok_equal": 3558,
+    "both_refused": 10115
+  },
+  "rechecks": 47,
+  "seconds": 38.4,
+  "verdict": "FAIL"
+}=== shard07 12:28:50
+shard07: 210/280 rows find=24 {'DEC_ZERO_ASYM': 23, 'REVERSE_ASYM': 1} (35.9s)
+shard07: 280/280 rows find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} (44.2s)
+shard07 DONE rows=280 mutants=13440 find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3412, 'both_refused': 10252} sec=44.3 FAIL
+--- shard07
+{
+  "pool_streams": 280,
+  "mutants": 13440,
+  "buckets": {
+    "DEC_ZERO_ASYM": 55,
+    "REVERSE_ASYM": 1
+  },
+  "agree": {
+    "both_ok_equal": 3412,
+    "both_refused": 10252
+  },
+  "rechecks": 56,
+  "seconds": 44.3,
+  "verdict": "FAIL"
+}

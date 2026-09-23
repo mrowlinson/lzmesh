@@ -1,0 +1,21 @@
+s313 len=27 hex=0100000001100010004107ffffffffff09000100050001000000ff
+exact alg=0xe00: refused ret=0
+exact alg=0xe01: refused ret=0
+exact alg=0xe05: refused ret=0
+exact alg=0xe09: refused ret=0
+u32=0xfffffffe: refused ret=0
+u32=0xfffffffd: refused ret=0
+u32=0xffffff00: ok ret=16777216 outlen=16777216
+u32=0x80000000: ok ret=16777216 outlen=16777216
+u32=0x7fffffff: ok ret=16777216 outlen=16777216
+u32=0x00000010: refused ret=0
+u32=0x00000000: refused ret=0
+extra=0xfe: refused ret=0
+extra=0x01: refused ret=0
+extra=0x00: refused ret=0
+tok=0x06: refused ret=0
+tok=0x0f: refused ret=0
+ds=64 u32=0xffffffff (wrap): refused ret=0
+ds=64 u32=0x00000010 (small): refused ret=0
+ds=16777216 u32=0x00000010 (bigds-small): refused ret=0
+TOTAL oracle decodes: 19

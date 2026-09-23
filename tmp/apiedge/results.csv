@@ -1,0 +1,748 @@
+name,cmd,rc,sig,issig,timeout,dt,ret,out,err
+scratch_sizes,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one scratch_sizes,0,0,False,False,0.066,,"CASE=scratch_sizes
+enc_e00=323468
+enc_e01=1372044
+enc_e05=1388428
+enc_e09=8728460
+dec_e00=65536
+dec_e01=65536
+dec_e05=65536
+dec_e09=65536",
+enc_baseline_A,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_baseline A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin,0,0,False,False,0.073,27,"CASE=enc_baseline pat=A srclen=4096
+RET=27
+HASH=1bdb8dfac8302feb
+HEX16=01 00 10 00 00 10 00 10 00 41 07 ff f6 0f 00 00
+WROTE=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin",
+enc_baseline_B,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_baseline B 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_B.bin,0,0,False,False,0.09,79,"CASE=enc_baseline pat=B srclen=4096
+RET=79
+HASH=5af94b0f81cbb216
+HEX16=01 00 10 00 00 3e 00 44 00 54 68 65 20 71 75 69
+WROTE=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_B.bin",
+enc_baseline_R,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_baseline R 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_R.bin,0,0,False,False,0.183,4102,"CASE=enc_baseline pat=R srclen=4096
+RET=4102
+HASH=5c3d0112d25b472c
+HEX16=00 00 10 00 00 b8 16 00 6a 24 00 00 00 9a 1f 57
+WROTE=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_R.bin",
+dec_baseline_A,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_baseline /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_A_full.bin,0,0,False,False,0.093,4096,"CASE=dec_baseline blob=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin blen=27 dstcap=65536
+RET=4096
+HASH=914b441997857325
+TAILDIRTY=0",
+dec_baseline_B,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_baseline /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_B.bin 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_B_full.bin,0,0,False,False,0.134,4096,"CASE=dec_baseline blob=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_B.bin blen=79 dstcap=65536
+RET=4096
+HASH=d83c1d995a893df0
+TAILDIRTY=0",
+enc_dst_null_big,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dst_null 65536 4096,-11,11,True,False,0.12,,,
+enc_dst_null_0src,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dst_null 65536 0,-11,11,True,False,0.049,,,
+enc_dst_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dst_null 0 4096,0,0,False,False,0.177,0,"CASE=enc_dst_null dstsize=0 srclen=4096
+RET=0",
+enc_dst_null_d0s0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dst_null 0 0,0,0,False,False,0.142,0,"CASE=enc_dst_null dstsize=0 srclen=0
+RET=0",
+enc_src_null_big,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_src_null 4096 65536,-11,11,True,False,0.022,,,
+enc_src_null_s0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_src_null 0 65536,0,0,False,False,0.014,1,"CASE=enc_src_null srclen=0 dstsize=65536
+RET=1
+DIRTY=1
+DIRTY_OFF=0",
+enc_src_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_src_null 4096 0,-11,11,True,False,0.061,,,
+enc_src_null_s0d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_src_null 0 0,0,0,False,False,0.27,0,"CASE=enc_src_null srclen=0 dstsize=0
+RET=0",
+enc_srcsize0_e00_null_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e00 null 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_s0_e00_null_65536.bin,0,0,False,False,0.086,1,"CASE=enc_srcsize0 alg=e00 srcmode=null dstsize=65536
+RET=1
+HASH=af64724c8602eb6e
+HEX=ff
+TAILDIRTY=0",
+enc_srcsize0_e00_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e00 null 0,0,0,False,False,0.139,0,"CASE=enc_srcsize0 alg=e00 srcmode=null dstsize=0
+RET=0",
+enc_srcsize0_e00_valid_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e00 valid 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_s0_e00_valid_65536.bin,0,0,False,False,0.099,1,"CASE=enc_srcsize0 alg=e00 srcmode=valid dstsize=65536
+RET=1
+HASH=af64724c8602eb6e
+HEX=ff
+TAILDIRTY=0",
+enc_srcsize0_e00_valid_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e00 valid 0,0,0,False,False,0.032,0,"CASE=enc_srcsize0 alg=e00 srcmode=valid dstsize=0
+RET=0",
+enc_srcsize0_e01_null_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e01 null 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_s0_e01_null_65536.bin,0,0,False,False,0.16,1,"CASE=enc_srcsize0 alg=e01 srcmode=null dstsize=65536
+RET=1
+HASH=af64724c8602eb6e
+HEX=ff
+TAILDIRTY=0",
+enc_srcsize0_e01_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e01 null 0,0,0,False,False,0.026,0,"CASE=enc_srcsize0 alg=e01 srcmode=null dstsize=0
+RET=0",
+enc_srcsize0_e01_valid_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e01 valid 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_s0_e01_valid_65536.bin,0,0,False,False,0.031,1,"CASE=enc_srcsize0 alg=e01 srcmode=valid dstsize=65536
+RET=1
+HASH=af64724c8602eb6e
+HEX=ff
+TAILDIRTY=0",
+enc_srcsize0_e01_valid_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e01 valid 0,0,0,False,False,0.005,0,"CASE=enc_srcsize0 alg=e01 srcmode=valid dstsize=0
+RET=0",
+enc_srcsize0_e05_null_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e05 null 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_s0_e05_null_65536.bin,0,0,False,False,0.326,1,"CASE=enc_srcsize0 alg=e05 srcmode=null dstsize=65536
+RET=1
+HASH=af64724c8602eb6e
+HEX=ff
+TAILDIRTY=0",
+enc_srcsize0_e05_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e05 null 0,0,0,False,False,0.119,0,"CASE=enc_srcsize0 alg=e05 srcmode=null dstsize=0
+RET=0",
+enc_srcsize0_e05_valid_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e05 valid 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_s0_e05_valid_65536.bin,0,0,False,False,0.084,1,"CASE=enc_srcsize0 alg=e05 srcmode=valid dstsize=65536
+RET=1
+HASH=af64724c8602eb6e
+HEX=ff
+TAILDIRTY=0",
+enc_srcsize0_e05_valid_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e05 valid 0,0,0,False,False,0.049,0,"CASE=enc_srcsize0 alg=e05 srcmode=valid dstsize=0
+RET=0",
+enc_srcsize0_e09_null_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e09 null 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_s0_e09_null_65536.bin,0,0,False,False,0.106,1,"CASE=enc_srcsize0 alg=e09 srcmode=null dstsize=65536
+RET=1
+HASH=af64724c8602eb6e
+HEX=ff
+TAILDIRTY=0",
+enc_srcsize0_e09_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e09 null 0,0,0,False,False,0.035,0,"CASE=enc_srcsize0 alg=e09 srcmode=null dstsize=0
+RET=0",
+enc_srcsize0_e09_valid_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e09 valid 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_s0_e09_valid_65536.bin,0,0,False,False,0.275,1,"CASE=enc_srcsize0 alg=e09 srcmode=valid dstsize=65536
+RET=1
+HASH=af64724c8602eb6e
+HEX=ff
+TAILDIRTY=0",
+enc_srcsize0_e09_valid_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_srcsize0 e09 valid 0,0,0,False,False,0.05,0,"CASE=enc_srcsize0 alg=e09 srcmode=valid dstsize=0
+RET=0",
+enc_dstsize0_valid_4k,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize0 valid 4096,0,0,False,False,0.151,0,"CASE=enc_dstsize0 dstmode=valid srclen=4096
+RET=0",
+enc_dstsize0_null_4k,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize0 null 4096,0,0,False,False,0.101,0,"CASE=enc_dstsize0 dstmode=null srclen=4096
+RET=0",
+enc_dstsize0_valid_0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize0 valid 0,0,0,False,False,0.066,0,"CASE=enc_dstsize0 dstmode=valid srclen=0
+RET=0",
+enc_dstsize0_null_0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize0 null 0,0,0,False,False,0.111,0,"CASE=enc_dstsize0 dstmode=null srclen=0
+RET=0",
+enc_scratch_A_null,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_scratch null A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_scratch_A_null.bin,0,0,False,False,0.03,27,"CASE=enc_scratch mode=null pat=A srclen=4096 scsz=0
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_scratch_A_explicit,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_scratch explicit A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_scratch_A_explicit.bin,0,0,False,False,0.012,27,"CASE=enc_scratch mode=explicit pat=A srclen=4096 scsz=1388428
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_scratch_B_null,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_scratch null B 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_scratch_B_null.bin,0,0,False,False,0.042,79,"CASE=enc_scratch mode=null pat=B srclen=4096 scsz=0
+RET=79
+HASH=5af94b0f81cbb216",
+enc_scratch_B_explicit,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_scratch explicit B 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_scratch_B_explicit.bin,0,0,False,False,0.024,79,"CASE=enc_scratch mode=explicit pat=B srclen=4096 scsz=1388428
+RET=79
+HASH=5af94b0f81cbb216",
+enc_scratch_R_null,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_scratch null R 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_scratch_R_null.bin,0,0,False,False,0.01,4102,"CASE=enc_scratch mode=null pat=R srclen=4096 scsz=0
+RET=4102
+HASH=5c3d0112d25b472c",
+enc_scratch_R_explicit,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_scratch explicit R 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_scratch_R_explicit.bin,0,0,False,False,0.021,4102,"CASE=enc_scratch mode=explicit pat=R srclen=4096 scsz=1388428
+RET=4102
+HASH=5c3d0112d25b472c",
+enc_ladder_A_0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 0 A 4096,0,0,False,False,0.029,0,"CASE=enc_dstsize dstsize=0 pat=A srclen=4096
+RET=0
+DIRTY=0",
+enc_ladder_A_1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 1 A 4096,0,0,False,False,0.064,0,"CASE=enc_dstsize dstsize=1 pat=A srclen=4096
+RET=0
+DIRTY=0",
+enc_ladder_A_13,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 13 A 4096,0,0,False,False,0.01,0,"CASE=enc_dstsize dstsize=13 pat=A srclen=4096
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+enc_ladder_A_26,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 26 A 4096,0,0,False,False,0.016,0,"CASE=enc_dstsize dstsize=26 pat=A srclen=4096
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+enc_ladder_A_27,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 27 A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_ladder_A_27.bin,0,0,False,False,0.056,27,"CASE=enc_dstsize dstsize=27 pat=A srclen=4096
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_ladder_A_28,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 28 A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_ladder_A_28.bin,0,0,False,False,0.048,27,"CASE=enc_dstsize dstsize=28 pat=A srclen=4096
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_ladder_A_91,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 91 A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_ladder_A_91.bin,0,0,False,False,0.014,27,"CASE=enc_dstsize dstsize=91 pat=A srclen=4096
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_ladder_A_65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 65536 A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_ladder_A_65536.bin,0,0,False,False,0.022,27,"CASE=enc_dstsize dstsize=65536 pat=A srclen=4096
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_ladder_B_78,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 78 B 4096,0,0,False,False,0.016,0,"CASE=enc_dstsize dstsize=78 pat=B srclen=4096
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+enc_ladder_B_79,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 79 B 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_ladder_B_79.bin,0,0,False,False,0.012,79,"CASE=enc_dstsize dstsize=79 pat=B srclen=4096
+RET=79
+HASH=5af94b0f81cbb216",
+enc_ladder_B_80,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_dstsize 80 B 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_ladder_B_80.bin,0,0,False,False,0.021,79,"CASE=enc_dstsize dstsize=80 pat=B srclen=4096
+RET=79
+HASH=5af94b0f81cbb216",
+enc_overlap_same,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_overlap same 4096,0,0,False,False,0.015,27,"CASE=enc_overlap kind=same srclen=4096
+RET=27
+PREHASH=914b441997857325
+HASH=1bdb8dfac8302feb",
+enc_overlap_dst_plus1024,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_overlap dst_plus1024 4096,0,0,False,False,0.021,27,"CASE=enc_overlap kind=dst_plus1024 srclen=4096
+RET=27
+PREHASH=914b441997857325
+HASH=1bdb8dfac8302feb",
+enc_overlap_dst_plus1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_overlap dst_plus1 4096,0,0,False,False,0.005,27,"CASE=enc_overlap kind=dst_plus1 srclen=4096
+RET=27
+PREHASH=914b441997857325
+HASH=1bdb8dfac8302feb",
+enc_overlap_src_plus1024,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_overlap src_plus1024 4096,0,0,False,False,0.013,27,"CASE=enc_overlap kind=src_plus1024 srclen=4096
+RET=27
+PREHASH=914b441997857325
+HASH=1bdb8dfac8302feb",
+enc_unaligned_src1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_unaligned src1 A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_unaligned_src1.bin,0,0,False,False,0.016,27,"CASE=enc_unaligned kind=src1 srcmod16=1 dstmod16=0
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_unaligned_dst1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_unaligned dst1 A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_unaligned_dst1.bin,0,0,False,False,0.022,27,"CASE=enc_unaligned kind=dst1 srcmod16=0 dstmod16=1
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_unaligned_both1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_unaligned both1 A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_unaligned_both1.bin,0,0,False,False,0.026,27,"CASE=enc_unaligned kind=both1 srcmod16=1 dstmod16=1
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_unaligned_src3dst7,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_unaligned src3dst7 A 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_unaligned_src3dst7.bin,0,0,False,False,0.017,27,"CASE=enc_unaligned kind=src3dst7 srcmod16=3 dstmod16=7
+RET=27
+HASH=1bdb8dfac8302feb",
+enc_selector_B_e00,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e00 B 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_B_e00.bin,0,0,False,False,0.013,4680,"CASE=enc_selector alg=e00 pat=B srclen=8192
+RET=4680
+HASH=a925d045ecead70f",
+enc_selector_B_e01,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e01 B 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_B_e01.bin,0,0,False,False,0.011,78,"CASE=enc_selector alg=e01 pat=B srclen=8192
+RET=78
+HASH=75d37750a60d5ac3",
+enc_selector_B_e05,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e05 B 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_B_e05.bin,0,0,False,False,0.036,79,"CASE=enc_selector alg=e05 pat=B srclen=8192
+RET=79
+HASH=406d7e9917125f76",
+enc_selector_B_e09,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e09 B 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_B_e09.bin,0,0,False,False,0.017,79,"CASE=enc_selector alg=e09 pat=B srclen=8192
+RET=79
+HASH=406d7e9917125f76",
+enc_selector_R_e00,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e00 R 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_R_e00.bin,0,0,False,False,0.062,8198,"CASE=enc_selector alg=e00 pat=R srclen=8192
+RET=8198
+HASH=1fb725d9c76e8c80",
+enc_selector_R_e01,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e01 R 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_R_e01.bin,0,0,False,False,0.01,8198,"CASE=enc_selector alg=e01 pat=R srclen=8192
+RET=8198
+HASH=1fb725d9c76e8c80",
+enc_selector_R_e05,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e05 R 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_R_e05.bin,0,0,False,False,0.042,8198,"CASE=enc_selector alg=e05 pat=R srclen=8192
+RET=8198
+HASH=1fb725d9c76e8c80",
+enc_selector_R_e09,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e09 R 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_R_e09.bin,0,0,False,False,0.019,8198,"CASE=enc_selector alg=e09 pat=R srclen=8192
+RET=8198
+HASH=1fb725d9c76e8c80",
+enc_selector_A_e00,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e00 A 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_A_e00.bin,0,0,False,False,0.008,27,"CASE=enc_selector alg=e00 pat=A srclen=8192
+RET=27
+HASH=800b618b8c46fd8b",
+enc_selector_A_e01,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e01 A 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_A_e01.bin,0,0,False,False,0.014,27,"CASE=enc_selector alg=e01 pat=A srclen=8192
+RET=27
+HASH=eea3a9fda6b9f8cb",
+enc_selector_A_e05,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e05 A 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_A_e05.bin,0,0,False,False,0.033,27,"CASE=enc_selector alg=e05 pat=A srclen=8192
+RET=27
+HASH=eea3a9fda6b9f8cb",
+enc_selector_A_e09,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one enc_selector e09 A 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/enc_sel_A_e09.bin,0,0,False,False,0.02,27,"CASE=enc_selector alg=e09 pat=A srclen=8192
+RET=27
+HASH=eea3a9fda6b9f8cb",
+dec_dst_null_big,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dst_null /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 65536,-11,11,True,False,0.012,,,
+dec_dst_null_0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dst_null /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 0,0,0,False,False,0.016,0,"CASE=dec_dst_null blen=27 dstsize=0
+RET=0",
+dec_src_null_fs27_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_src_null 27 65536,-11,11,True,False,0.167,,,
+dec_src_null_fs0_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_src_null 0 65536,0,0,False,False,0.216,0,"CASE=dec_src_null fsrclen=0 dstsize=65536
+RET=0
+DIRTY=0",
+dec_src_null_fs27_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_src_null 27 0,0,0,False,False,0.021,0,"CASE=dec_src_null fsrclen=27 dstsize=0
+RET=0",
+dec_src_null_fs0_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_src_null 0 0,0,0,False,False,0.058,0,"CASE=dec_src_null fsrclen=0 dstsize=0
+RET=0",
+dec_srcsize0_e00_null_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e00 null 65536,0,0,False,False,0.043,0,"CASE=dec_srcsize0 alg=e00 srcmode=null dstsize=65536
+RET=0
+DIRTY=0",
+dec_srcsize0_e00_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e00 null 0,0,0,False,False,0.016,0,"CASE=dec_srcsize0 alg=e00 srcmode=null dstsize=0
+RET=0",
+dec_srcsize0_e00_valid_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e00 valid 65536,0,0,False,False,0.011,0,"CASE=dec_srcsize0 alg=e00 srcmode=valid dstsize=65536
+RET=0
+DIRTY=0",
+dec_srcsize0_e00_valid_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e00 valid 0,0,0,False,False,0.007,0,"CASE=dec_srcsize0 alg=e00 srcmode=valid dstsize=0
+RET=0",
+dec_srcsize0_e01_null_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e01 null 65536,0,0,False,False,0.008,0,"CASE=dec_srcsize0 alg=e01 srcmode=null dstsize=65536
+RET=0
+DIRTY=0",
+dec_srcsize0_e01_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e01 null 0,0,0,False,False,0.035,0,"CASE=dec_srcsize0 alg=e01 srcmode=null dstsize=0
+RET=0",
+dec_srcsize0_e01_valid_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e01 valid 65536,0,0,False,False,0.014,0,"CASE=dec_srcsize0 alg=e01 srcmode=valid dstsize=65536
+RET=0
+DIRTY=0",
+dec_srcsize0_e01_valid_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e01 valid 0,0,0,False,False,0.008,0,"CASE=dec_srcsize0 alg=e01 srcmode=valid dstsize=0
+RET=0",
+dec_srcsize0_e05_null_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e05 null 65536,0,0,False,False,0.005,0,"CASE=dec_srcsize0 alg=e05 srcmode=null dstsize=65536
+RET=0
+DIRTY=0",
+dec_srcsize0_e05_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e05 null 0,0,0,False,False,0.024,0,"CASE=dec_srcsize0 alg=e05 srcmode=null dstsize=0
+RET=0",
+dec_srcsize0_e05_valid_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e05 valid 65536,0,0,False,False,0.044,0,"CASE=dec_srcsize0 alg=e05 srcmode=valid dstsize=65536
+RET=0
+DIRTY=0",
+dec_srcsize0_e05_valid_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e05 valid 0,0,0,False,False,0.01,0,"CASE=dec_srcsize0 alg=e05 srcmode=valid dstsize=0
+RET=0",
+dec_srcsize0_e09_null_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e09 null 65536,0,0,False,False,0.078,0,"CASE=dec_srcsize0 alg=e09 srcmode=null dstsize=65536
+RET=0
+DIRTY=0",
+dec_srcsize0_e09_null_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e09 null 0,0,0,False,False,0.051,0,"CASE=dec_srcsize0 alg=e09 srcmode=null dstsize=0
+RET=0",
+dec_srcsize0_e09_valid_d65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e09 valid 65536,0,0,False,False,0.056,0,"CASE=dec_srcsize0 alg=e09 srcmode=valid dstsize=65536
+RET=0
+DIRTY=0",
+dec_srcsize0_e09_valid_d0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_srcsize0 e09 valid 0,0,0,False,False,0.011,0,"CASE=dec_srcsize0 alg=e09 srcmode=valid dstsize=0
+RET=0",
+dec_dstsize0_valid,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin valid,0,0,False,False,0.005,0,"CASE=dec_dstsize0 dstmode=valid blen=27
+RET=0",
+dec_dstsize0_null,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin null,0,0,False,False,0.019,0,"CASE=dec_dstsize0 dstmode=null blen=27
+RET=0",
+dec_scratch_null,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_scratch /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin null 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_scratch_null.bin,0,0,False,False,0.026,4096,"CASE=dec_scratch mode=null blen=27 dstcap=65536 scsz=0
+RET=4096
+HASH=914b441997857325",
+dec_scratch_explicit,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_scratch /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin explicit 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_scratch_explicit.bin,0,0,False,False,0.011,4096,"CASE=dec_scratch mode=explicit blen=27 dstcap=65536 scsz=65536
+RET=4096
+HASH=914b441997857325",
+dec_ladder_A_0,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 0,0,0,False,False,0.052,0,"CASE=dec_dstsize blen=27 dstsize=0
+RET=0",
+dec_ladder_A_1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 1,0,0,False,False,0.051,1,"CASE=dec_dstsize blen=27 dstsize=1
+RET=1
+HASH=af63fc4c860222ec",
+dec_ladder_A_2048,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 2048,0,0,False,False,0.035,2048,"CASE=dec_dstsize blen=27 dstsize=2048
+RET=2048
+HASH=7c7c7cef5353cb25",
+dec_ladder_A_4095,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 4095 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_ladder_A_4095.bin,0,0,False,False,0.015,4095,"CASE=dec_dstsize blen=27 dstsize=4095
+RET=4095
+HASH=fcfc230269b0db86",
+dec_ladder_A_4096,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 4096 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_ladder_A_4096.bin,0,0,False,False,0.006,4096,"CASE=dec_dstsize blen=27 dstsize=4096
+RET=4096
+HASH=914b441997857325",
+dec_ladder_A_4097,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 4097 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_ladder_A_4097.bin,0,0,False,False,0.052,4096,"CASE=dec_dstsize blen=27 dstsize=4097
+RET=4096
+HASH=914b441997857325
+TAILDIRTY=0",
+dec_ladder_A_8192,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 8192 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_ladder_A_8192.bin,0,0,False,False,0.012,4096,"CASE=dec_dstsize blen=27 dstsize=8192
+RET=4096
+HASH=914b441997857325
+TAILDIRTY=0",
+dec_ladder_A_65536,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_dstsize /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin 65536,0,0,False,False,0.017,4096,"CASE=dec_dstsize blen=27 dstsize=65536
+RET=4096
+HASH=914b441997857325
+TAILDIRTY=0",
+dec_overlap_same,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_overlap /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin same,0,0,False,False,0.036,0,"CASE=dec_overlap kind=same blen=27
+RET=0",
+dec_overlap_dst_plus1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_overlap /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin dst_plus1,0,0,False,False,0.013,0,"CASE=dec_overlap kind=dst_plus1 blen=27
+RET=0",
+dec_unaligned_src1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_unaligned /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin src1 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_unaligned_src1.bin,0,0,False,False,0.024,4096,"CASE=dec_unaligned kind=src1 srcmod16=1 dstmod16=0
+RET=4096
+HASH=914b441997857325",
+dec_unaligned_dst1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_unaligned /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin dst1 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_unaligned_dst1.bin,0,0,False,False,0.031,4096,"CASE=dec_unaligned kind=dst1 srcmod16=0 dstmod16=1
+RET=4096
+HASH=914b441997857325",
+dec_unaligned_both1,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_unaligned /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin both1 65536 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/dec_unaligned_both1.bin,0,0,False,False,0.011,4096,"CASE=dec_unaligned kind=both1 srcmod16=1 dstmod16=1
+RET=4096
+HASH=914b441997857325",
+dec_selector_e00,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_selector /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin e00 65536,0,0,False,False,0.012,4096,"CASE=dec_selector alg=e00 blen=27 dstcap=65536
+RET=4096
+HASH=914b441997857325",
+dec_selector_e01,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_selector /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin e01 65536,0,0,False,False,0.024,4096,"CASE=dec_selector alg=e01 blen=27 dstcap=65536
+RET=4096
+HASH=914b441997857325",
+dec_selector_e05,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_selector /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin e05 65536,0,0,False,False,0.012,4096,"CASE=dec_selector alg=e05 blen=27 dstcap=65536
+RET=4096
+HASH=914b441997857325",
+dec_selector_e09,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_selector /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/out/baseline_A.bin e09 65536,0,0,False,False,0.028,4096,"CASE=dec_selector alg=e09 blen=27 dstcap=65536
+RET=4096
+HASH=914b441997857325",
+dec_garbage_000,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 0 65536,0,0,False,False,0.011,0,"CASE=dec_garbage idx=0 blen=323 dstcap=65536
+BLOBHASH=98f186978a113956
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+dec_garbage_001,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 1 65536,0,0,False,False,0.031,0,"CASE=dec_garbage idx=1 blen=134 dstcap=65536
+BLOBHASH=252d4ce0fca6363c
+RET=0
+DIRTY=0",
+dec_garbage_002,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 2 65536,0,0,False,False,0.01,0,"CASE=dec_garbage idx=2 blen=240 dstcap=65536
+BLOBHASH=30d7a8a3183da352
+RET=0
+DIRTY=0",
+dec_garbage_003,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 3 65536,0,0,False,False,0.007,0,"CASE=dec_garbage idx=3 blen=268 dstcap=65536
+BLOBHASH=af57ad0aa225761e
+RET=0
+DIRTY=0",
+dec_garbage_004,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 4 65536,0,0,False,False,0.023,0,"CASE=dec_garbage idx=4 blen=203 dstcap=65536
+BLOBHASH=4a76d2caed93ef91
+RET=0
+DIRTY=0",
+dec_garbage_005,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 5 65536,0,0,False,False,0.012,0,"CASE=dec_garbage idx=5 blen=480 dstcap=65536
+BLOBHASH=3c70548bd9d38b6a
+RET=0
+DIRTY=0",
+dec_garbage_006,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 6 65536,0,0,False,False,0.015,0,"CASE=dec_garbage idx=6 blen=484 dstcap=65536
+BLOBHASH=ae34645fbff0de98
+RET=0
+DIRTY=0",
+dec_garbage_007,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 7 65536,0,0,False,False,0.01,0,"CASE=dec_garbage idx=7 blen=24 dstcap=65536
+BLOBHASH=85704b2b72717e3a
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+dec_garbage_008,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 8 65536,0,0,False,False,0.016,0,"CASE=dec_garbage idx=8 blen=47 dstcap=65536
+BLOBHASH=358caabaea8e7db4
+RET=0
+DIRTY=0",
+dec_garbage_009,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 9 65536,0,0,False,False,0.008,0,"CASE=dec_garbage idx=9 blen=406 dstcap=65536
+BLOBHASH=e866606b067157d6
+RET=0
+DIRTY=0",
+dec_garbage_010,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 10 65536,0,0,False,False,0.008,0,"CASE=dec_garbage idx=10 blen=349 dstcap=65536
+BLOBHASH=f08865d5c9c78a67
+RET=0
+DIRTY=0",
+dec_garbage_011,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 11 65536,0,0,False,False,0.03,0,"CASE=dec_garbage idx=11 blen=447 dstcap=65536
+BLOBHASH=fd7ef104e5ec697c
+RET=0
+DIRTY=0",
+dec_garbage_012,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 12 65536,0,0,False,False,0.02,0,"CASE=dec_garbage idx=12 blen=195 dstcap=65536
+BLOBHASH=d3a891d6f0f2ab83
+RET=0
+DIRTY=0",
+dec_garbage_013,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 13 65536,0,0,False,False,0.01,0,"CASE=dec_garbage idx=13 blen=455 dstcap=65536
+BLOBHASH=c52cbe0c7460cd17
+RET=0
+DIRTY=0",
+dec_garbage_014,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 14 65536,0,0,False,False,0.013,0,"CASE=dec_garbage idx=14 blen=346 dstcap=65536
+BLOBHASH=40d25ef4fa90b2c0
+RET=0
+DIRTY=0",
+dec_garbage_015,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 15 65536,0,0,False,False,0.011,0,"CASE=dec_garbage idx=15 blen=47 dstcap=65536
+BLOBHASH=fc571f6f51a97840
+RET=0
+DIRTY=0",
+dec_garbage_016,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 16 65536,0,0,False,False,0.014,0,"CASE=dec_garbage idx=16 blen=212 dstcap=65536
+BLOBHASH=249f33c3a2b4f3c0
+RET=0
+DIRTY=0",
+dec_garbage_017,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 17 65536,0,0,False,False,0.021,0,"CASE=dec_garbage idx=17 blen=94 dstcap=65536
+BLOBHASH=dc3a29568d7e8db0
+RET=0
+DIRTY=0",
+dec_garbage_018,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 18 65536,0,0,False,False,0.011,0,"CASE=dec_garbage idx=18 blen=29 dstcap=65536
+BLOBHASH=fc61cdf85a28eebf
+RET=0
+DIRTY=0",
+dec_garbage_019,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 19 65536,0,0,False,False,0.022,0,"CASE=dec_garbage idx=19 blen=299 dstcap=65536
+BLOBHASH=79a408ec06786693
+RET=0
+DIRTY=0",
+dec_garbage_020,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 20 65536,0,0,False,False,0.01,0,"CASE=dec_garbage idx=20 blen=116 dstcap=65536
+BLOBHASH=74bd645ef05a91c7
+RET=0
+DIRTY=0",
+dec_garbage_021,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 21 65536,0,0,False,False,0.005,0,"CASE=dec_garbage idx=21 blen=185 dstcap=65536
+BLOBHASH=00c77a81ba6cc678
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+dec_garbage_022,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 22 65536,0,0,False,False,0.016,0,"CASE=dec_garbage idx=22 blen=480 dstcap=65536
+BLOBHASH=2de660d9f15883d1
+RET=0
+DIRTY=0",
+dec_garbage_023,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 23 65536,0,0,False,False,0.019,0,"CASE=dec_garbage idx=23 blen=382 dstcap=65536
+BLOBHASH=848aedcd0e199b63
+RET=0
+DIRTY=0",
+dec_garbage_024,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 24 65536,0,0,False,False,0.012,0,"CASE=dec_garbage idx=24 blen=157 dstcap=65536
+BLOBHASH=e1cd27a6a68efd08
+RET=0
+DIRTY=0",
+dec_garbage_025,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 25 65536,0,0,False,False,0.035,0,"CASE=dec_garbage idx=25 blen=390 dstcap=65536
+BLOBHASH=962f205242d13bc9
+RET=0
+DIRTY=0",
+dec_garbage_026,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 26 65536,0,0,False,False,0.027,0,"CASE=dec_garbage idx=26 blen=200 dstcap=65536
+BLOBHASH=e2938e712e7cdc06
+RET=0
+DIRTY=0",
+dec_garbage_027,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 27 65536,0,0,False,False,0.133,0,"CASE=dec_garbage idx=27 blen=398 dstcap=65536
+BLOBHASH=0d2ce293d55975fe
+RET=0
+DIRTY=0",
+dec_garbage_028,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 28 65536,0,0,False,False,0.063,0,"CASE=dec_garbage idx=28 blen=193 dstcap=65536
+BLOBHASH=e3cbdffa87dcb5bf
+RET=0
+DIRTY=0",
+dec_garbage_029,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 29 65536,0,0,False,False,0.007,0,"CASE=dec_garbage idx=29 blen=180 dstcap=65536
+BLOBHASH=e5f0eabe62276285
+RET=0
+DIRTY=0",
+dec_garbage_030,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 30 65536,0,0,False,False,0.101,0,"CASE=dec_garbage idx=30 blen=219 dstcap=65536
+BLOBHASH=39c23fdf5be7c020
+RET=0
+DIRTY=0",
+dec_garbage_031,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 31 65536,0,0,False,False,0.064,0,"CASE=dec_garbage idx=31 blen=94 dstcap=65536
+BLOBHASH=c3346e65517700f3
+RET=0
+DIRTY=0",
+dec_garbage_032,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 32 65536,0,0,False,False,0.039,0,"CASE=dec_garbage idx=32 blen=173 dstcap=65536
+BLOBHASH=48e51948d2ae2cd7
+RET=0
+DIRTY=0",
+dec_garbage_033,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 33 65536,0,0,False,False,0.047,0,"CASE=dec_garbage idx=33 blen=424 dstcap=65536
+BLOBHASH=a1bf6c8b7f3120bb
+RET=0
+DIRTY=0",
+dec_garbage_034,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 34 65536,0,0,False,False,0.024,0,"CASE=dec_garbage idx=34 blen=505 dstcap=65536
+BLOBHASH=5db9be60216bc019
+RET=0
+DIRTY=0",
+dec_garbage_035,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 35 65536,0,0,False,False,0.015,0,"CASE=dec_garbage idx=35 blen=188 dstcap=65536
+BLOBHASH=f6ad7aa5f8745032
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+dec_garbage_036,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 36 65536,0,0,False,False,0.011,0,"CASE=dec_garbage idx=36 blen=314 dstcap=65536
+BLOBHASH=bdec2699e7105ffd
+RET=0
+DIRTY=0",
+dec_garbage_037,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 37 65536,0,0,False,False,0.023,0,"CASE=dec_garbage idx=37 blen=58 dstcap=65536
+BLOBHASH=25aae5b30df7d63f
+RET=0
+DIRTY=0",
+dec_garbage_038,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 38 65536,0,0,False,False,0.016,0,"CASE=dec_garbage idx=38 blen=329 dstcap=65536
+BLOBHASH=3b6cac61ca74d8b2
+RET=0
+DIRTY=0",
+dec_garbage_039,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 39 65536,0,0,False,False,0.014,0,"CASE=dec_garbage idx=39 blen=85 dstcap=65536
+BLOBHASH=333bd16f05f43016
+RET=0
+DIRTY=0",
+dec_garbage_040,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 40 65536,0,0,False,False,0.015,0,"CASE=dec_garbage idx=40 blen=434 dstcap=65536
+BLOBHASH=0db688967043f4c5
+RET=0
+DIRTY=0",
+dec_garbage_041,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 41 65536,0,0,False,False,0.02,0,"CASE=dec_garbage idx=41 blen=231 dstcap=65536
+BLOBHASH=d36bfac6fb821620
+RET=0
+DIRTY=0",
+dec_garbage_042,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 42 65536,0,0,False,False,0.007,0,"CASE=dec_garbage idx=42 blen=425 dstcap=65536
+BLOBHASH=662e87ac685a38ac
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+dec_garbage_043,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 43 65536,0,0,False,False,0.006,0,"CASE=dec_garbage idx=43 blen=369 dstcap=65536
+BLOBHASH=8536d266ac5e9df6
+RET=0
+DIRTY=0",
+dec_garbage_044,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 44 65536,0,0,False,False,0.016,0,"CASE=dec_garbage idx=44 blen=218 dstcap=65536
+BLOBHASH=dc2b21de51689cd1
+RET=0
+DIRTY=0",
+dec_garbage_045,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 45 65536,0,0,False,False,0.006,0,"CASE=dec_garbage idx=45 blen=448 dstcap=65536
+BLOBHASH=d91da52a7ac336f8
+RET=0
+DIRTY=0",
+dec_garbage_046,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 46 65536,0,0,False,False,0.046,0,"CASE=dec_garbage idx=46 blen=300 dstcap=65536
+BLOBHASH=663500109d9534a7
+RET=0
+DIRTY=0",
+dec_garbage_047,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 47 65536,0,0,False,False,0.043,0,"CASE=dec_garbage idx=47 blen=252 dstcap=65536
+BLOBHASH=5ef8c34016f592f4
+RET=0
+DIRTY=0",
+dec_garbage_048,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 48 65536,0,0,False,False,0.006,0,"CASE=dec_garbage idx=48 blen=430 dstcap=65536
+BLOBHASH=d229393d08307024
+RET=0
+DIRTY=0",
+dec_garbage_049,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 49 65536,0,0,False,False,0.014,0,"CASE=dec_garbage idx=49 blen=313 dstcap=65536
+BLOBHASH=a17bd6c4dfa323ed
+RET=0
+DIRTY=0",
+dec_garbage_050,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 50 65536,0,0,False,False,0.008,0,"CASE=dec_garbage idx=50 blen=226 dstcap=65536
+BLOBHASH=5446035a0d8c115b
+RET=0
+DIRTY=0",
+dec_garbage_051,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 51 65536,0,0,False,False,0.009,0,"CASE=dec_garbage idx=51 blen=267 dstcap=65536
+BLOBHASH=82f552827f22306e
+RET=0
+DIRTY=0",
+dec_garbage_052,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 52 65536,0,0,False,False,0.026,0,"CASE=dec_garbage idx=52 blen=472 dstcap=65536
+BLOBHASH=947669315f891a6c
+RET=0
+DIRTY=0",
+dec_garbage_053,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 53 65536,0,0,False,False,0.032,0,"CASE=dec_garbage idx=53 blen=399 dstcap=65536
+BLOBHASH=a78b15ffcd39299e
+RET=0
+DIRTY=0",
+dec_garbage_054,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 54 65536,0,0,False,False,0.025,0,"CASE=dec_garbage idx=54 blen=430 dstcap=65536
+BLOBHASH=5c60c49c5d3aa9e8
+RET=0
+DIRTY=0",
+dec_garbage_055,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 55 65536,0,0,False,False,0.071,0,"CASE=dec_garbage idx=55 blen=283 dstcap=65536
+BLOBHASH=98cb9d003cc4e4b8
+RET=0
+DIRTY=0",
+dec_garbage_056,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 56 65536,0,0,False,False,0.028,0,"CASE=dec_garbage idx=56 blen=21 dstcap=65536
+BLOBHASH=0f6a0f045d8039b8
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+dec_garbage_057,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 57 65536,0,0,False,False,0.071,0,"CASE=dec_garbage idx=57 blen=386 dstcap=65536
+BLOBHASH=777ed5e05214e54e
+RET=0
+DIRTY=0",
+dec_garbage_058,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 58 65536,0,0,False,False,0.103,0,"CASE=dec_garbage idx=58 blen=241 dstcap=65536
+BLOBHASH=66871e16a3fefc72
+RET=0
+DIRTY=0",
+dec_garbage_059,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 59 65536,0,0,False,False,0.315,0,"CASE=dec_garbage idx=59 blen=359 dstcap=65536
+BLOBHASH=337b83ea0e718451
+RET=0
+DIRTY=0",
+dec_garbage_060,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 60 65536,0,0,False,False,0.055,0,"CASE=dec_garbage idx=60 blen=47 dstcap=65536
+BLOBHASH=f52471201e098485
+RET=0
+DIRTY=0",
+dec_garbage_061,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 61 65536,0,0,False,False,0.109,0,"CASE=dec_garbage idx=61 blen=437 dstcap=65536
+BLOBHASH=00603e84ffd6119f
+RET=0
+DIRTY=0",
+dec_garbage_062,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 62 65536,0,0,False,False,0.01,0,"CASE=dec_garbage idx=62 blen=89 dstcap=65536
+BLOBHASH=4811694fbdd45d3b
+RET=0
+DIRTY=0",
+dec_garbage_063,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 63 65536,0,0,False,False,0.108,0,"CASE=dec_garbage idx=63 blen=187 dstcap=65536
+BLOBHASH=1ec0d8aa06f5a827
+RET=0
+DIRTY=0",
+dec_garbage_064,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 64 65536,0,0,False,False,0.041,0,"CASE=dec_garbage idx=64 blen=197 dstcap=65536
+BLOBHASH=a698149230ffd8f1
+RET=0
+DIRTY=0",
+dec_garbage_065,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 65 65536,0,0,False,False,0.142,0,"CASE=dec_garbage idx=65 blen=346 dstcap=65536
+BLOBHASH=b0777898debbd2a4
+RET=0
+DIRTY=0",
+dec_garbage_066,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 66 65536,0,0,False,False,0.225,0,"CASE=dec_garbage idx=66 blen=260 dstcap=65536
+BLOBHASH=75a10df223d1b77a
+RET=0
+DIRTY=0",
+dec_garbage_067,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 67 65536,0,0,False,False,0.638,0,"CASE=dec_garbage idx=67 blen=335 dstcap=65536
+BLOBHASH=53bc00550f77131e
+RET=0
+DIRTY=0",
+dec_garbage_068,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 68 65536,0,0,False,False,0.185,0,"CASE=dec_garbage idx=68 blen=206 dstcap=65536
+BLOBHASH=a3359812059a3821
+RET=0
+DIRTY=0",
+dec_garbage_069,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 69 65536,0,0,False,False,0.049,0,"CASE=dec_garbage idx=69 blen=497 dstcap=65536
+BLOBHASH=37cba5cffa194354
+RET=0
+DIRTY=0",
+dec_garbage_070,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 70 65536,0,0,False,False,0.417,0,"CASE=dec_garbage idx=70 blen=78 dstcap=65536
+BLOBHASH=fd13d52ab2b0db45
+RET=0
+DIRTY=0",
+dec_garbage_071,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 71 65536,0,0,False,False,0.129,0,"CASE=dec_garbage idx=71 blen=375 dstcap=65536
+BLOBHASH=d9d9460e215c8006
+RET=0
+DIRTY=0",
+dec_garbage_072,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 72 65536,0,0,False,False,0.135,0,"CASE=dec_garbage idx=72 blen=356 dstcap=65536
+BLOBHASH=51828b575b0ad56f
+RET=0
+DIRTY=0",
+dec_garbage_073,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 73 65536,0,0,False,False,0.114,0,"CASE=dec_garbage idx=73 blen=115 dstcap=65536
+BLOBHASH=e9141bf8cc2ca620
+RET=0
+DIRTY=0",
+dec_garbage_074,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 74 65536,0,0,False,False,0.065,0,"CASE=dec_garbage idx=74 blen=154 dstcap=65536
+BLOBHASH=ccd0f18d2e51537a
+RET=0
+DIRTY=0",
+dec_garbage_075,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 75 65536,0,0,False,False,0.08,0,"CASE=dec_garbage idx=75 blen=115 dstcap=65536
+BLOBHASH=83511db32077e3db
+RET=0
+DIRTY=0",
+dec_garbage_076,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 76 65536,0,0,False,False,0.065,0,"CASE=dec_garbage idx=76 blen=382 dstcap=65536
+BLOBHASH=acf3e22919228922
+RET=0
+DIRTY=0",
+dec_garbage_077,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 77 65536,0,0,False,False,0.038,0,"CASE=dec_garbage idx=77 blen=145 dstcap=65536
+BLOBHASH=92d429dbe7b150d6
+RET=0
+DIRTY=0",
+dec_garbage_078,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 78 65536,0,0,False,False,0.007,0,"CASE=dec_garbage idx=78 blen=57 dstcap=65536
+BLOBHASH=06eddd791e56c037
+RET=0
+DIRTY=0",
+dec_garbage_079,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 79 65536,0,0,False,False,0.055,0,"CASE=dec_garbage idx=79 blen=169 dstcap=65536
+BLOBHASH=5df9937344e85453
+RET=0
+DIRTY=0",
+dec_garbage_080,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 80 65536,0,0,False,False,0.007,0,"CASE=dec_garbage idx=80 blen=115 dstcap=65536
+BLOBHASH=9146f4c4b611e9d6
+RET=0
+DIRTY=0",
+dec_garbage_081,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 81 65536,0,0,False,False,0.056,0,"CASE=dec_garbage idx=81 blen=356 dstcap=65536
+BLOBHASH=ef3c8fd7280e15b1
+RET=0
+DIRTY=0",
+dec_garbage_082,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 82 65536,0,0,False,False,0.083,0,"CASE=dec_garbage idx=82 blen=226 dstcap=65536
+BLOBHASH=afeba0d03ea6c442
+RET=0
+DIRTY=0",
+dec_garbage_083,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 83 65536,0,0,False,False,0.028,0,"CASE=dec_garbage idx=83 blen=462 dstcap=65536
+BLOBHASH=d22351e8270912cf
+RET=0
+DIRTY=0",
+dec_garbage_084,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 84 65536,0,0,False,False,0.027,0,"CASE=dec_garbage idx=84 blen=294 dstcap=65536
+BLOBHASH=c30e4a558b898b4d
+RET=0
+DIRTY=1
+DIRTY_OFF=0",
+dec_garbage_085,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 85 65536,0,0,False,False,0.098,0,"CASE=dec_garbage idx=85 blen=338 dstcap=65536
+BLOBHASH=a3b6e5e172148f83
+RET=0
+DIRTY=0",
+dec_garbage_086,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 86 65536,0,0,False,False,0.166,0,"CASE=dec_garbage idx=86 blen=94 dstcap=65536
+BLOBHASH=93c1e831570e2723
+RET=0
+DIRTY=0",
+dec_garbage_087,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 87 65536,0,0,False,False,0.068,0,"CASE=dec_garbage idx=87 blen=226 dstcap=65536
+BLOBHASH=23023b1ac023a72d
+RET=0
+DIRTY=0",
+dec_garbage_088,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 88 65536,0,0,False,False,0.043,0,"CASE=dec_garbage idx=88 blen=339 dstcap=65536
+BLOBHASH=5789ae29434347cb
+RET=0
+DIRTY=0",
+dec_garbage_089,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 89 65536,0,0,False,False,0.077,0,"CASE=dec_garbage idx=89 blen=436 dstcap=65536
+BLOBHASH=ef41f207d5f7fdff
+RET=0
+DIRTY=0",
+dec_garbage_090,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 90 65536,0,0,False,False,0.015,0,"CASE=dec_garbage idx=90 blen=0 dstcap=65536
+BLOBHASH=0000000000000000
+RET=0
+DIRTY=0",
+dec_garbage_091,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 91 65536,0,0,False,False,0.011,0,"CASE=dec_garbage idx=91 blen=1 dstcap=65536
+BLOBHASH=af63bd4c8601b7df
+RET=0
+DIRTY=0",
+dec_garbage_092,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 92 65536,0,0,False,False,0.008,0,"CASE=dec_garbage idx=92 blen=2 dstcap=65536
+BLOBHASH=082f0307b4e85817
+RET=0
+DIRTY=0",
+dec_garbage_093,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 93 65536,0,0,False,False,0.03,0,"CASE=dec_garbage idx=93 blen=5 dstcap=65536
+BLOBHASH=355d9eb819253b15
+RET=0
+DIRTY=0",
+dec_garbage_094,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 94 65536,0,0,False,False,0.025,0,"CASE=dec_garbage idx=94 blen=9 dstcap=65536
+BLOBHASH=3c62c58909938055
+RET=0
+DIRTY=0",
+dec_garbage_095,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 95 65536,0,0,False,False,0.027,0,"CASE=dec_garbage idx=95 blen=10 dstcap=65536
+BLOBHASH=88c6c15f5141d56d
+RET=0
+DIRTY=0",
+dec_garbage_096,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 96 65536,0,0,False,False,0.083,0,"CASE=dec_garbage idx=96 blen=64 dstcap=65536
+BLOBHASH=93150dfe68270a99
+RET=0
+DIRTY=0",
+dec_garbage_097,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 97 65536,0,0,False,False,0.034,0,"CASE=dec_garbage idx=97 blen=1024 dstcap=65536
+BLOBHASH=c1d08a107e39ff08
+RET=0
+DIRTY=0",
+dec_garbage_098,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 98 65536,0,0,False,False,0.007,0,"CASE=dec_garbage idx=98 blen=4096 dstcap=65536
+BLOBHASH=02383b38b94d0c9c
+RET=0
+DIRTY=0",
+dec_garbage_099,/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/apiedge/apiedge_one dec_garbage 99 65536,0,0,False,False,0.05,0,"CASE=dec_garbage idx=99 blen=65536 dstcap=65536
+BLOBHASH=d0b238dc74976492
+RET=0
+DIRTY=0",

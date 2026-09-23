@@ -1,0 +1,129 @@
+# Q25 showcase vectors (full per-lane tables; LIST->B = spec S5.6 B-TAB)
+# format: lane lastL k m P C L class
+
+=== V-L0a U-u128n1770-f14 tc=1 lc=5 litc=1770 dc=0 m=2100 maxl=8 aux=c0ffe6060000
+  l0 lastL=7 k=6 m=2 P=32  C=1642  L=206 LIST->32
+  l1 lastL=7 k=7 m=1 P=96  C=1569  L=197 LIST->96
+  l2 lastL=7 k=1 m=7 P=0   C=1559  L=195 unl
+  l3 lastL=6 k=5 m=3 P=0   C=1555  L=195 unl
+  l4 lastL=7 k=1 m=7 P=0   C=1575  L=197 unl
+  l5 lastL=7 k=2 m=6 P=0   C=1558  L=195 unl
+  l6 lastL=8 k=6 m=2 P=0   C=1554  L=195 unl
+  l7 lastL=7 k=4 m=4 P=0   C=1556  L=195 unl
+=== V-L0b U-u128n1770-f2 tc=1 lc=5 litc=1770 dc=0 m=2100 maxl=8 aux=c0ffe6060000
+  l0 lastL=7 k=7 m=1 P=96  C=1625  L=204 LIST->96
+  l1 lastL=6 k=0 m=0 P=0   C=1568  L=196 unl
+  l2 lastL=7 k=7 m=1 P=96  C=1561  L=196 LIST->96
+  l3 lastL=7 k=4 m=4 P=0   C=1564  L=196 unl
+  l4 lastL=7 k=7 m=1 P=96  C=1569  L=197 LIST->96
+  l5 lastL=7 k=1 m=7 P=0   C=1559  L=195 unl
+  l6 lastL=7 k=3 m=5 P=0   C=1565  L=196 unl
+  l7 lastL=6 k=1 m=7 P=0   C=1559  L=195 unl
+=== V-L0c U-u192n1770-f11 tc=1 lc=5 litc=1770 dc=0 m=2100 maxl=9 aux=c0ffe6060000
+  l0 lastL=9 k=4 m=4 P=8   C=1780  L=223 LIST->8
+  l1 lastL=7 k=4 m=4 P=0   C=1716  L=215 unl
+  l2 lastL=7 k=0 m=0 P=0   C=1712  L=214 unl
+  l3 lastL=7 k=1 m=7 P=0   C=1695  L=212 unl
+  l4 lastL=8 k=5 m=3 P=0   C=1683  L=211 unl
+  l5 lastL=7 k=3 m=5 P=0   C=1701  L=213 unl
+  l6 lastL=7 k=6 m=2 P=32  C=1706  L=214 LIST->32
+  l7 lastL=7 k=1 m=7 P=0   C=1679  L=210 unl
+=== V-L1a U-u128n1770-f1 tc=1 lc=5 litc=1770 dc=0 m=2100 maxl=8 aux=c0ffe6060000
+  l0 lastL=7 k=1 m=7 P=0   C=1631  L=204 unl
+  l1 lastL=7 k=6 m=2 P=32  C=1570  L=197 LIST->32
+  l2 lastL=7 k=5 m=3 P=0   C=1563  L=196 unl
+  l3 lastL=7 k=1 m=7 P=0   C=1559  L=195 unl
+  l4 lastL=7 k=4 m=4 P=0   C=1548  L=194 unl
+  l5 lastL=7 k=3 m=5 P=0   C=1573  L=197 unl
+  l6 lastL=7 k=7 m=1 P=96  C=1561  L=196 LIST->96
+  l7 lastL=7 k=7 m=1 P=96  C=1561  L=196 LIST->96
+=== V-L1b U-u128n1770-f9 tc=1 lc=5 litc=1770 dc=0 m=2100 maxl=8 aux=c0ffe6060000
+  l0 lastL=7 k=3 m=5 P=0   C=1637  L=205 unl
+  l1 lastL=7 k=7 m=1 P=96  C=1577  L=198 LIST->96
+  l2 lastL=7 k=0 m=0 P=0   C=1560  L=195 unl
+  l3 lastL=7 k=7 m=1 P=96  C=1553  L=195 LIST->96
+  l4 lastL=7 k=0 m=0 P=0   C=1560  L=195 unl
+  l5 lastL=7 k=7 m=1 P=96  C=1561  L=196 LIST->96
+  l6 lastL=6 k=0 m=0 P=0   C=1560  L=195 unl
+  l7 lastL=6 k=4 m=4 P=0   C=1564  L=196 unl
+=== V-L1c U-u224n4000-f56 tc=1 lc=5 litc=4000 dc=0 m=2100 maxl=9 aux=c0ff9c0f0000
+  l0 lastL=8 k=3 m=5 P=0   C=3989  L=499 unl
+  l1 lastL=9 k=7 m=1 P=72  C=3937  L=493 LIST->72
+  l2 lastL=8 k=4 m=4 P=0   C=3916  L=490 unl
+  l3 lastL=9 k=2 m=6 P=0   C=3918  L=490 unl
+  l4 lastL=7 k=7 m=1 P=96  C=3929  L=492 LIST->96
+  l5 lastL=7 k=0 m=0 P=0   C=3936  L=492 unl
+  l6 lastL=8 k=5 m=3 P=0   C=3939  L=493 unl
+  l7 lastL=8 k=0 m=0 P=0   C=3944  L=493 unl
+=== V-9a U-u192n1770-f2 tc=1 lc=5 litc=1770 dc=0 m=2100 maxl=9 aux=c0ffe6060000
+  l0 lastL=7 k=5 m=3 P=0   C=1787  L=224 unl
+  l1 lastL=7 k=2 m=6 P=0   C=1718  L=215 unl
+  l2 lastL=8 k=7 m=1 P=0   C=1705  L=214 unl
+  l3 lastL=9 k=7 m=1 P=72  C=1689  L=212 LIST->72
+  l4 lastL=8 k=4 m=4 P=0   C=1700  L=213 unl
+  l5 lastL=9 k=1 m=7 P=0   C=1687  L=211 unl
+  l6 lastL=7 k=0 m=0 P=0   C=1680  L=210 unl
+  l7 lastL=8 k=0 m=0 P=0   C=1704  L=213 unl
+=== V-9b U-u160n1770-f37 tc=1 lc=5 litc=1770 dc=0 m=2100 maxl=9 aux=c0ffe6060000
+  l0 lastL=7 k=2 m=6 P=0   C=1702  L=213 unl
+  l1 lastL=7 k=7 m=1 P=96  C=1641  L=206 LIST->96
+  l2 lastL=8 k=3 m=5 P=0   C=1653  L=207 unl
+  l3 lastL=7 k=7 m=1 P=96  C=1633  L=205 LIST->96
+  l4 lastL=7 k=0 m=0 P=0   C=1632  L=204 unl
+  l5 lastL=8 k=1 m=7 P=0   C=1639  L=205 unl
+  l6 lastL=7 k=5 m=3 P=0   C=1643  L=206 unl
+  l7 lastL=9 k=5 m=3 P=8   C=1643  L=206 LIST->8
+=== V-9c U-u192n4000-f54 tc=1 lc=5 litc=4000 dc=0 m=2100 maxl=9 aux=c0ff9c0f0000
+  l0 lastL=8 k=4 m=4 P=0   C=3884  L=486 unl
+  l1 lastL=7 k=7 m=1 P=96  C=3833  L=480 LIST->96
+  l2 lastL=7 k=7 m=1 P=96  C=3833  L=480 LIST->96
+  l3 lastL=7 k=1 m=7 P=0   C=3823  L=478 unl
+  l4 lastL=7 k=0 m=0 P=0   C=3816  L=477 unl
+  l5 lastL=7 k=6 m=2 P=32  C=3834  L=480 LIST->32
+  l6 lastL=9 k=6 m=2 P=8   C=3834  L=480 LIST->8
+  l7 lastL=8 k=3 m=5 P=0   C=3821  L=478 unl
+=== V-T2 U-u128n1770-f37 tc=2 lc=6 litc=1768 dc=0 m=2100 maxl=8 aux=c0fffa050000e7
+  l0 lastL=7 k=1 m=7 P=0   C=1615  L=202 unl
+  l1 lastL=8 k=3 m=5 P=0   C=1557  L=195 unl
+  l2 lastL=6 k=5 m=3 P=0   C=1555  L=195 unl
+  l3 lastL=7 k=4 m=4 P=0   C=1556  L=195 unl
+  l4 lastL=7 k=7 m=1 P=96  C=1561  L=196 LIST->96
+  l5 lastL=7 k=7 m=1 P=96  C=1561  L=196 LIST->96
+  l6 lastL=7 k=7 m=1 P=96  C=1553  L=195 LIST->96
+  l7 lastL=7 k=7 m=1 P=96  C=1561  L=196 LIST->96
+=== V-T3s U-u32n1770-f400 tc=3 lc=11 litc=1766 dc=0 m=2100 maxl=5 aux=c0d1fff4040000ff17010000
+  l0 lastL=5 k=2 m=6 P=1 C=1174 L=147 unl
+  l1 lastL=5 k=3 m=5 P=3 C=1109 L=139 unl
+  l2 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l3 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l4 lastL=5 k=3 m=5 P=3 C=1109 L=139 unl
+  l5 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l6 lastL=5 k=0 m=0 P=0 C=1104 L=138 unl
+  l7 lastL=5 k=0 m=0 P=0 C=1104 L=138 unl
+=== V-T3c U-u32n1770-f401 tc=3 lc=7 litc=1766 dc=0 m=2100 maxl=5 aux=c05694fff2050000
+  l0 lastL=5 k=2 m=6 P=0 C=1174 L=147 unl
+  l1 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l2 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l3 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l4 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l5 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l6 lastL=5 k=0 m=0 P=0 C=1104 L=138 unl
+  l7 lastL=5 k=0 m=0 P=0 C=1104 L=138 unl
+=== V-T4c U-u32n1770-f425 tc=4 lc=8 litc=1764 dc=0 m=2100 maxl=5 aux=c09ac3d0ffaa040000
+  l0 lastL=5 k=2 m=6 P=0 C=1174 L=147 unl
+  l1 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l2 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l3 lastL=5 k=3 m=5 P=0 C=1109 L=139 unl
+  l4 lastL=5 k=0 m=0 P=0 C=1104 L=138 unl
+  l5 lastL=5 k=0 m=0 P=0 C=1104 L=138 unl
+  l6 lastL=5 k=0 m=0 P=0 C=1104 L=138 unl
+  l7 lastL=5 k=0 m=0 P=0 C=1104 L=138 unl
+=== V-T5 S-sk1f630 tc=15 lc=19 litc=1742 dc=0 m=2100 maxl=8 aux=c015b03d40204bb248d53d1f13c3ff31010000c1
+  l0 lastL=7 k=6 m=2 P=1   C=970   L=122 LIST->32
+  l1 lastL=3 k=6 m=2 P=35  C=930   L=117 unl
+  l2 lastL=3 k=7 m=1 P=0   C=913   L=115 unl
+  l3 lastL=3 k=5 m=3 P=6   C=955   L=120 unl
+  l4 lastL=8 k=4 m=4 P=0   C=820   L=103 unl
+  l5 lastL=3 k=1 m=7 P=0   C=919   L=115 unl
+  l6 lastL=3 k=3 m=5 P=0   C=893   L=112 unl
+  l7 lastL=3 k=3 m=5 P=4   C=909   L=114 unl

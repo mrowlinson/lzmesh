@@ -1,0 +1,76 @@
+ROW Dleg1 A30-R1 n=31 COMP len=25 COMP m=0040 tc=2 lc=1 lic=2 dc=0 bo=14 fo=14 len=25 huf=
+ROW Dleg1 A30-R2 n=32 COMP len=26 COMP m=0040 tc=2 lc=1 lic=3 dc=0 bo=15 fo=15 len=26 huf=
+ROW Dleg1 A30-R3 n=33 COMP len=28 COMP m=0000 tc=2 lc=2 lic=4 dc=0 bo=17 fo=17 len=28 huf=
+ROW Dleg1 A30-R4 n=34 COMP len=29 COMP m=0000 tc=2 lc=2 lic=5 dc=0 bo=18 fo=18 len=29 huf=
+ROW Dleg1 A30-R5 n=35 COMP len=30 COMP m=0000 tc=2 lc=2 lic=6 dc=0 bo=19 fo=19 len=30 huf=
+ROW Dleg1 A30-R6 n=36 COMP len=31 COMP m=0000 tc=2 lc=2 lic=7 dc=0 bo=20 fo=20 len=31 huf=
+ROW Dleg1 A30-R7 n=37 COMP len=32 COMP m=0000 tc=2 lc=2 lic=8 dc=0 bo=21 fo=21 len=32 huf=
+ROW Dleg1 A30-R8 n=38 COMP len=33 COMP m=0000 tc=2 lc=2 lic=9 dc=0 bo=22 fo=22 len=33 huf=
+ROW Dleg1 A30-R9 n=39 COMP len=34 COMP m=0000 tc=2 lc=2 lic=10 dc=0 bo=23 fo=23 len=34 huf=
+ROW Dleg1 A30-R10 n=40 COMP len=35 COMP m=0000 tc=2 lc=2 lic=11 dc=0 bo=24 fo=24 len=35 huf=
+ROW Dleg1 A30-R11 n=41 COMP len=36 COMP m=0000 tc=2 lc=2 lic=12 dc=0 bo=25 fo=25 len=36 huf=
+ROW Dleg1 A30-R12 n=42 COMP len=37 COMP m=0000 tc=2 lc=2 lic=13 dc=0 bo=26 fo=26 len=37 huf=
+ROW Dleg1 A30-R13 n=43 COMP len=38 COMP m=0000 tc=2 lc=2 lic=14 dc=0 bo=27 fo=27 len=38 huf=
+ROW Dleg1 A30-R14 n=44 COMP len=39 COMP m=0000 tc=2 lc=2 lic=15 dc=0 bo=28 fo=28 len=39 huf=
+ROW Dleg1 A30-R15 n=45 COMP len=40 COMP m=0000 tc=2 lc=2 lic=16 dc=0 bo=29 fo=29 len=40 huf=
+ROW Dleg1 A30-R16 n=46 COMP len=41 COMP m=0000 tc=2 lc=2 lic=17 dc=0 bo=30 fo=30 len=41 huf=
+ROW Dleg1 A30-R17 n=47 COMP len=42 COMP m=0000 tc=2 lc=2 lic=18 dc=0 bo=31 fo=31 len=42 huf=
+ROW Dleg1 A30-R18 n=48 COMP len=43 COMP m=0000 tc=2 lc=2 lic=19 dc=0 bo=32 fo=32 len=43 huf=
+ROW Dleg1 A30-R19 n=49 COMP len=44 COMP m=0000 tc=2 lc=2 lic=20 dc=0 bo=33 fo=33 len=44 huf=
+ROW Dleg1 A30-R20 n=50 COMP len=45 COMP m=0000 tc=2 lc=2 lic=21 dc=0 bo=34 fo=34 len=45 huf=
+ROW Dleg1 A30B30-R1 n=61 COMP len=27 COMP m=0040 tc=3 lc=2 lic=3 dc=0 bo=16 fo=16 len=27 huf=
+ROW Dleg1 A30B30-R2 n=62 COMP len=28 COMP m=0040 tc=3 lc=2 lic=4 dc=0 bo=17 fo=17 len=28 huf=
+ROW Dleg1 A30B30-R3 n=63 COMP len=31 COMP m=0000 tc=3 lc=3 lic=5 dc=0 bo=20 fo=20 len=31 huf=
+ROW Dleg1 A30B30-R4 n=64 COMP len=32 COMP m=0000 tc=3 lc=3 lic=6 dc=0 bo=21 fo=21 len=32 huf=
+ROW Dleg1 A30B30-R5 n=65 COMP len=33 COMP m=0000 tc=3 lc=3 lic=7 dc=0 bo=22 fo=22 len=33 huf=
+ROW Dleg1 A30B30-R6 n=66 COMP len=34 COMP m=0000 tc=3 lc=3 lic=8 dc=0 bo=23 fo=23 len=34 huf=
+ROW Dleg1 A30B30-R7 n=67 COMP len=35 COMP m=0000 tc=3 lc=3 lic=9 dc=0 bo=24 fo=24 len=35 huf=
+ROW Dleg1 A30B30-R8 n=68 COMP len=36 COMP m=0000 tc=3 lc=3 lic=10 dc=0 bo=25 fo=25 len=36 huf=
+ROW Dleg1 A30B30-R9 n=69 COMP len=37 COMP m=0000 tc=3 lc=3 lic=11 dc=0 bo=26 fo=26 len=37 huf=
+ROW Dleg1 A30B30-R10 n=70 COMP len=38 COMP m=0000 tc=3 lc=3 lic=12 dc=0 bo=27 fo=27 len=38 huf=
+ROW Dleg1 A30B30-R11 n=71 COMP len=39 COMP m=0000 tc=3 lc=3 lic=13 dc=0 bo=28 fo=28 len=39 huf=
+ROW Dleg1 A30B30-R12 n=72 COMP len=40 COMP m=0000 tc=3 lc=3 lic=14 dc=0 bo=29 fo=29 len=40 huf=
+ROW Dleg1 A30B30-R13 n=73 COMP len=41 COMP m=0000 tc=3 lc=3 lic=15 dc=0 bo=30 fo=30 len=41 huf=
+ROW Dleg1 A30B30-R14 n=74 COMP len=42 COMP m=0000 tc=3 lc=3 lic=16 dc=0 bo=31 fo=31 len=42 huf=
+ROW Dleg1 A30B30-R15 n=75 COMP len=43 COMP m=0000 tc=3 lc=3 lic=17 dc=0 bo=32 fo=32 len=43 huf=
+ROW Dleg1 A30B30-R16 n=76 COMP len=44 COMP m=0000 tc=3 lc=3 lic=18 dc=0 bo=33 fo=33 len=44 huf=
+ROW Dleg1 A30B30-R17 n=77 COMP len=45 COMP m=0000 tc=3 lc=3 lic=19 dc=0 bo=34 fo=34 len=45 huf=
+ROW Dleg1 A30B30-R18 n=78 COMP len=46 COMP m=0000 tc=3 lc=3 lic=20 dc=0 bo=35 fo=35 len=46 huf=
+ROW Dleg1 A30B30-R19 n=79 COMP len=47 COMP m=0000 tc=3 lc=3 lic=21 dc=0 bo=36 fo=36 len=47 huf=
+ROW Dleg1 A30B30-R20 n=80 COMP len=48 COMP m=0000 tc=3 lc=3 lic=22 dc=0 bo=37 fo=37 len=48 huf=
+ROW Dleg1 A30X2B12-R1 n=45 COMP len=31 COMP m=0000 tc=3 lc=3 lic=5 dc=0 bo=20 fo=20 len=31 huf=
+ROW Dleg1 A30X2B12-R2 n=46 COMP len=32 COMP m=0000 tc=3 lc=3 lic=6 dc=0 bo=21 fo=21 len=32 huf=
+ROW Dleg1 A30X2B12-R3 n=47 COMP len=34 COMP m=0000 tc=3 lc=4 lic=7 dc=0 bo=23 fo=23 len=34 huf=
+ROW Dleg1 A30X2B12-R4 n=48 COMP len=35 COMP m=0000 tc=3 lc=4 lic=8 dc=0 bo=24 fo=24 len=35 huf=
+ROW Dleg1 A30X2B12-R5 n=49 COMP len=36 COMP m=0000 tc=3 lc=4 lic=9 dc=0 bo=25 fo=25 len=36 huf=
+ROW Dleg1 A30X2B12-R6 n=50 COMP len=37 COMP m=0000 tc=3 lc=4 lic=10 dc=0 bo=26 fo=26 len=37 huf=
+ROW Dleg1 A30X2B12-R7 n=51 COMP len=38 COMP m=0000 tc=3 lc=4 lic=11 dc=0 bo=27 fo=27 len=38 huf=
+ROW Dleg1 A30X2B12-R8 n=52 COMP len=39 COMP m=0000 tc=3 lc=4 lic=12 dc=0 bo=28 fo=28 len=39 huf=
+ROW Dleg1 A30X2B12-R9 n=53 COMP len=40 COMP m=0000 tc=3 lc=4 lic=13 dc=0 bo=29 fo=29 len=40 huf=
+ROW Dleg1 A30X2B12-R10 n=54 COMP len=41 COMP m=0000 tc=3 lc=4 lic=14 dc=0 bo=30 fo=30 len=41 huf=
+ROW Dleg1 A30X2B12-R11 n=55 COMP len=42 COMP m=0000 tc=3 lc=4 lic=15 dc=0 bo=31 fo=31 len=42 huf=
+ROW Dleg1 A30X2B12-R12 n=56 COMP len=43 COMP m=0000 tc=3 lc=4 lic=16 dc=0 bo=32 fo=32 len=43 huf=
+ROW Dleg1 A30X2B12-R13 n=57 COMP len=44 COMP m=0000 tc=3 lc=4 lic=17 dc=0 bo=33 fo=33 len=44 huf=
+ROW Dleg1 A30X2B12-R14 n=58 COMP len=45 COMP m=0000 tc=3 lc=4 lic=18 dc=0 bo=34 fo=34 len=45 huf=
+ROW Dleg1 A30X2B12-R15 n=59 COMP len=46 COMP m=0000 tc=3 lc=4 lic=19 dc=0 bo=35 fo=35 len=46 huf=
+ROW Dleg1 A30X2B12-R16 n=60 COMP len=47 COMP m=0000 tc=3 lc=4 lic=20 dc=0 bo=36 fo=36 len=47 huf=
+ROW Dleg1 A30X2B12-R17 n=61 COMP len=48 COMP m=0000 tc=3 lc=4 lic=21 dc=0 bo=37 fo=37 len=48 huf=
+ROW Dleg1 A30X2B12-R18 n=62 COMP len=49 COMP m=0000 tc=3 lc=4 lic=22 dc=0 bo=38 fo=38 len=49 huf=
+ROW Dleg1 A30X2B12-R19 n=63 COMP len=50 COMP m=0000 tc=3 lc=4 lic=23 dc=0 bo=39 fo=39 len=50 huf=
+ROW Dleg1 A30X2B12-R20 n=64 COMP len=51 COMP m=0000 tc=3 lc=4 lic=24 dc=0 bo=40 fo=40 len=51 huf=
+BASE T2HUF len=76 COMP m=0002 tc=2 lc=2 lic=41 dc=2 bo=15 fo=65 len=76 huf=lit
+BASE T2HUF fo=65 modes=0002
+BASE C2bR5 len=39 COMP m=0200 tc=2 lc=3 lic=13 dc=1 bo=28 fo=28 len=39 huf=
+ROW Dleg2 T2-m1strip off=65 val=00 -> REFUSE
+ROW Dleg2 T2-litcm1 off=71 val=28 -> REFUSE
+ROW Dleg2 T2-litcp1 off=71 val=2a -> REFUSE
+ROW Dleg2 C2b-m1add off=28 val=02 -> REFUSE
+ROW Dleg3 T2-tcm1 off=67 val=01 -> REFUSE
+ROW Dleg3 T2-tcp1 off=67 val=03 -> REFUSE
+ROW Dleg3 T2-lcm1 off=69 val=01 -> REFUSE
+ROW Dleg3 T2-lcp1 off=69 val=03 -> REFUSE
+ROW Dleg3 T2-licm1 off=71 val=28 -> REFUSE
+ROW Dleg3 T2-licp1 off=71 val=2a -> REFUSE
+ROW Dleg3 T2-dcm1 off=73 val=01 -> REFUSE
+ROW Dleg3 T2-dcp1 off=73 val=03 -> REFUSE
+ROW Dleg3 T2-iblow3 off=64 val=27 -> SAME

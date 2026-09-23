@@ -1,0 +1,47 @@
+===OTOOL-L-negctl-sim===
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/deployfloor/bin/negctl-sim:
+	/usr/lib/libcompression.dylib (compatibility version 1.0.0, current version 1.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+===NM-U-negctl-sim(imports)===
+___memcpy_chk
+___stack_chk_fail
+___stack_chk_guard
+__exit
+_close
+_compression_decode_buffer
+_compression_decode_scratch_buffer_size
+_compression_encode_buffer
+_compression_encode_scratch_buffer_size
+_dladdr
+_dlsym
+_dprintf
+_exit
+_fclose
+_fopen
+_fork
+_fread
+_fseek
+_ftell
+_malloc
+===MINOS-SWEEP-SIM===
+-n sim-min26.5: OK 
+ platform 7     minos 26.5 
+-n sim-min18.0: OK 
+ platform 7     minos 18.0 
+-n sim-min15.0: OK 
+ platform 7     minos 15.0 
+-n sim-min12.0: OK 
+ platform 7     minos 14.0 
+===DEVICE-ARCH-DEFAULT===
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/deployfloor/bin/devdef.o: Mach-O 64-bit object arm64
+===DEVICE-MINOS-SWEEP===
+-n dev-min18.0: OK 
+ platform 2     minos 18.0 
+-n dev-min15.0: OK 
+ platform 2     minos 15.0 
+-n dev-min12.0: OK 
+ platform 2     minos 12.0 
+===DEVICE-ARM64E-TRY===
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/deployfloor/bin/deve.o: Mach-O 64-bit object arm64e
+===LIBC-ONLY-DEMO===
+/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/deployfloor/bin/standalone-demo.o: Mach-O 64-bit object arm64

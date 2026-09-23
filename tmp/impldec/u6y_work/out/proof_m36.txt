@@ -1,0 +1,6 @@
+log valid rows: 47
+VALIDS ret==rawlen: 47/47 bad=0 n=47
+REV-8 refused: 0/0
+O79 rows=6 identical-to-F10b=True vals=[0, 0, 0, 0, 0, 0]
+MUT-SPOT n=43 accept=43
+PROOF-DONE

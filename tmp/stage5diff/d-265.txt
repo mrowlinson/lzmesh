@@ -1,0 +1,4 @@
+00000000000d8060 d _static_bl_desc
+00000000000d8040 d _static_d_desc
+00000000000d8020 d _static_l_desc
+00000000000d8000 d _tc_quant16

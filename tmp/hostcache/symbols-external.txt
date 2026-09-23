@@ -1,0 +1,106 @@
+0x19174d5a4:  (__TEXT,__text) external	_compression_decode_buffer	
+0x19174d3d0:  (__TEXT,__text) external	_compression_decode_scratch_buffer_size	
+0x1917989d8:  (__TEXT,__text) external	_compression_encode_buffer	
+0x1917987b4:  (__TEXT,__text) external	_compression_encode_scratch_buffer_size	
+0x19174af8c:  (__TEXT,__text) external	_compression_stream_destroy	
+0x191774f34:  (__TEXT,__text) external	_compression_stream_get_decode_state_size	
+0x191774ee4:  (__TEXT,__text) external	_compression_stream_get_encode_state_size	
+0x191774e94:  (__TEXT,__text) external	_compression_stream_get_state_size	
+0x191774dec:  (__TEXT,__text) external	_compression_stream_identify_algorithm	
+0x1917477c0:  (__TEXT,__text) external	_compression_stream_init	
+0x191774dac:  (__TEXT,__text) external	_compression_stream_init_with_state_buffer	
+0x191774f84:  (__TEXT,__text) external	_compression_stream_is_state_valid	
+0x191747f80:  (__TEXT,__text) external	_compression_stream_process	
+0x19174e080:  (__TEXT,__text) external	_compression_stream_reinit	
+0x1917a8f3c:  (__TEXT,__text) external	_cosl_codec_decode	
+0x1917a862c:  (__TEXT,__text) external	_cosl_codec_encode	
+0x1917a8e38:  (__TEXT,__text) external	_cosl_codec_get_decoded_size	
+0x1917a9b10:  (__TEXT,__text) external	_cosl_codec_get_id	
+0x1917a98b0:  (__TEXT,__text) external	_cosl_codec_map	
+0x1917a9aac:  (__TEXT,__text) external	_cosl_codec_unmap	
+0x1917a941c:  (__TEXT,__text) external	_cosl_model_create	
+0x1917a954c:  (__TEXT,__text) external	_cosl_model_destroy	
+0x1917a9594:  (__TEXT,__text) external	_cosl_model_save_codec	
+0x1917a8270:  (__TEXT,__text) external	_cosl_model_update	
+0x191789370:  (__TEXT,__text) external	_cosmix_codec_decode	
+0x191788a80:  (__TEXT,__text) external	_cosmix_codec_encode	
+0x191789284:  (__TEXT,__text) external	_cosmix_codec_get_decoded_size	
+0x191789de8:  (__TEXT,__text) external	_cosmix_codec_get_id	
+0x191789c40:  (__TEXT,__text) external	_cosmix_codec_map	
+0x191789d88:  (__TEXT,__text) external	_cosmix_codec_unmap	
+0x191789844:  (__TEXT,__text) external	_cosmix_model_create	
+0x191789974:  (__TEXT,__text) external	_cosmix_model_destroy	
+0x1917899bc:  (__TEXT,__text) external	_cosmix_model_save_codec	
+0x1917884d0:  (__TEXT,__text) external	_cosmix_model_update	
+0x19179fb9c:  (__TEXT,__text) external	_touchpadCodecCreate	
+0x1917682f4:  (__TEXT,__text) external	_touchpadCodecDecodeImage	
+0x19179fcdc:  (__TEXT,__text) external	_touchpadCodecDestroy	
+0x1917a7a0c:  (__TEXT,__text) external	_touchpadCodecEncodeImage	
+0x19179f338:  (__TEXT,__text) external	_touchpadGetInfoWithCompressedBuffer	
+0x191798564:  (__TEXT,__text) external	_yzip_codec_create	
+0x1917985a0:  (__TEXT,__text) external	_yzip_codec_destroy	
+0x191777d40:  (__TEXT,__text) external	_yzip_image_create	
+0x191777eb0:  (__TEXT,__text) external	_yzip_image_create_with_payload	
+0x191778720:  (__TEXT,__text) external	_yzip_image_decode	
+0x191778048:  (__TEXT,__text) external	_yzip_image_destroy	
+0x19177804c:  (__TEXT,__text) external	_yzip_image_encode	
+0x191778924:  (__TEXT,__text) external	_yzip_image_get_descriptor	
+0x1917789f0:  (__TEXT,__text) external	_yzip_image_get_max_payload_size	
+0x19177899c:  (__TEXT,__text) external	_yzip_image_get_plane_descriptor	
+0x191778a84:  (__TEXT,__text) external	_yzip_image_set_data	
+0x191778bd0:  (__TEXT,__text) external	_yzip_image_set_identifier	
+0x191778b04:  (__TEXT,__text) external	_yzip_image_set_plane_data	
+0x191751238:  (__TEXT,__text) external	_zero_coder_decode	
+0x19175134c:  (__TEXT,__text) external	_zero_coder_encode	
+              (undefined) external	__NSConcreteStackBlock	 (from libSystem.B.dylib)
+              (undefined) external	___chkstk_darwin	 (from libSystem.B.dylib)
+              (undefined) external	___stack_chk_fail	 (from libSystem.B.dylib)
+              (undefined) external	___stack_chk_guard	 (from libSystem.B.dylib)
+              (undefined) external	_bzero	 (from libSystem.B.dylib)
+              (undefined) external	_calloc	 (from libSystem.B.dylib)
+              (undefined) external	_close	 (from libSystem.B.dylib)
+              (undefined) external	_dispatch_apply	 (from libSystem.B.dylib)
+              (undefined) external	_fclose	 (from libSystem.B.dylib)
+              (undefined) external	_fopen	 (from libSystem.B.dylib)
+              (undefined) external	_free	 (from libSystem.B.dylib)
+              (undefined) external	_fstat	 (from libSystem.B.dylib)
+              (undefined) external	_fwrite	 (from libSystem.B.dylib)
+              (undefined) external	_gettimeofday	 (from libSystem.B.dylib)
+              (undefined) external	_log2	 (from libSystem.B.dylib)
+              (undefined) external	_lzma_auto_decoder	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_code	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_easy_buffer_encode	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_easy_encoder	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_end	 (from liblzma.5.dylib)
+              (undefined) external	_lzma_stream_buffer_decode	 (from liblzma.5.dylib)
+              (undefined) external	_malloc	 (from libSystem.B.dylib)
+              (undefined) external	_memcmp	 (from libSystem.B.dylib)
+              (undefined) external	_memcpy	 (from libSystem.B.dylib)
+              (undefined) external	_memmove	 (from libSystem.B.dylib)
+              (undefined) external	_memset	 (from libSystem.B.dylib)
+              (undefined) external	_memset_pattern16	 (from libSystem.B.dylib)
+              (undefined) external	_memset_pattern8	 (from libSystem.B.dylib)
+              (undefined) external	_memset_s	 (from libSystem.B.dylib)
+              (undefined) external	_mmap	 (from libSystem.B.dylib)
+              (undefined) external	_munmap	 (from libSystem.B.dylib)
+              (undefined) external	_open	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_attr_destroy	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_attr_init	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_attr_setstacksize	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_cond_broadcast	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_cond_destroy	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_cond_init	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_cond_wait	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_create	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_join	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_mutex_destroy	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_mutex_init	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_mutex_lock	 (from libSystem.B.dylib)
+              (undefined) external	_pthread_mutex_unlock	 (from libSystem.B.dylib)
+              (undefined) external	_read	 (from libSystem.B.dylib)
+              (undefined) external	_reallocf	 (from libSystem.B.dylib)
+              (undefined) external	_stat	 (from libSystem.B.dylib)
+              (undefined) external	_strlen	 (from libSystem.B.dylib)
+              (undefined) external	_strtoll	 (from libSystem.B.dylib)
+              (undefined) external	_sysctlbyname	 (from libSystem.B.dylib)
+              (undefined) external	_write	 (from libSystem.B.dylib)

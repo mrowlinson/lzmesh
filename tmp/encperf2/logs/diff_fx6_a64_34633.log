@@ -1,0 +1,12 @@
+verify E05=True E09=True total_ok=True nblocks=2v2 out=26329v26330
+blk0: ds=15951v15951 bl=12121v12121 counts(101, 143, 15647, 97)v(101, 143, 15647, 97) symsha('dfadabdd', '118ddb67', 'f27ee0e6', '79d502fc')v('dfadabdd', '118ddb67', 'f27ee0e6', '79d502fc') -> SAME
+blk1: ds=18682v18682 bl=14207v14208 counts(168, 220, 18184, 160)v(169, 221, 18179, 161) symsha('af4a106b', 'b41f4dab', '3edfdafb', 'e3a43307')v('527a5f06', 'd61aa1d3', '9f67249d', 'c2ef1d9a') -> diff
+  rows 168v169, differing rows: 1
+  E05: t167: tok=c0 lr=999 rep0 d=560 ml=2(c0)
+  E09: t167: tok=e3 lr=990 ND d=32971(sym=62/12b) ml=5(c3)
+     E05 t165: tok=e1 lr=324 ND d=1641(sym=38/7b) ml=3(c1)
+     E09 t165: tok=e1 lr=324 ND d=1641(sym=38/7b) ml=3(c1)
+     E05 t166: tok=e1 lr=127 ND d=560(sym=37/6b) ml=3(c1)
+     E09 t166: tok=e1 lr=127 ND d=560(sym=37/6b) ml=3(c1)
+   > E05 t167: tok=c0 lr=999 rep0 d=560 ml=2(c0)
+   > E09 t167: tok=e3 lr=990 ND d=32971(sym=62/12b) ml=5(c3)

@@ -1,0 +1,31 @@
+CELL=R3C4-cross3 IN=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/r3c4-cross3.bin ALGO=0xE05 SM=null
+orig_len=908192
+--- encode L0
+op=enc algo=0xe05 in_len=908192 out_cap=973792 ret=793413 enc_scratch=1388428 dec_scratch=65536 scratchmode=null
+--- encode L1
+op=enc algo=0xe05 in_len=908192 out_cap=973792 ret=793413 enc_scratch=1388428 dec_scratch=65536 scratchmode=null
+--- encode L2
+op=enc algo=0xe05 in_len=908192 out_cap=973792 ret=793413 enc_scratch=1388428 dec_scratch=65536 scratchmode=null
+--- sha
+5310ca912339409d1f03a5bf78fc484ffac857ddba32c35d47fddf55cee70e53  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/R3C4-cross3.L0.enc
+5310ca912339409d1f03a5bf78fc484ffac857ddba32c35d47fddf55cee70e53  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/R3C4-cross3.L1.enc
+5310ca912339409d1f03a5bf78fc484ffac857ddba32c35d47fddf55cee70e53  /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld3/work/R3C4-cross3.L2.enc
+--- cmp L0/L1
+SAME_L0_L1
+--- cmp L0/L2
+SAME_L0_L2
+--- walk L0
+nblocks=16 tags=comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp decoded_sizes=16385,32768,62448,62448,62448,62444,62448,62448,62440,62448,62448,62448,62448,62440,62448,47235 sum_ds=908192 want=908192 sum_ok=True ff_final=True trailing=0 walk_ok=True why=ok enc_len=793413
+--- walk L1
+nblocks=16 tags=comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp decoded_sizes=16385,32768,62448,62448,62448,62444,62448,62448,62440,62448,62448,62448,62448,62440,62448,47235 sum_ds=908192 want=908192 sum_ok=True ff_final=True trailing=0 walk_ok=True why=ok enc_len=793413
+--- walk L2
+nblocks=16 tags=comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp,comp decoded_sizes=16385,32768,62448,62448,62448,62444,62448,62448,62440,62448,62448,62448,62448,62440,62448,47235 sum_ds=908192 want=908192 sum_ok=True ff_final=True trailing=0 walk_ok=True why=ok enc_len=793413
+MOK encL0-decL0=1
+MOK encL0-decL1=1
+MOK encL0-decL2=1
+MOK encL1-decL0=1
+MOK encL1-decL1=1
+MOK encL1-decL2=1
+MOK encL2-decL0=1
+MOK encL2-decL1=1
+MOK encL2-decL2=1

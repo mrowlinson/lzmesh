@@ -1,0 +1,9 @@
+settings set auto-confirm true
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
+settings set target.run-args 5 16201 64 0xC0FFEE
+b main
+process launch
+script t=lldb.debugger.GetSelectedTarget(); b=t.BreakpointCreateByAddress(t.FindSymbols('msh_encode_buffer')[0].GetSymbol().GetStartAddress().GetLoadAddress(t)+7676); print("bp:", b, "locs:", b.GetNumLocations())
+br list
+continue
+register read w9 w3 w28

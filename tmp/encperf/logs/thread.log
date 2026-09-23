@@ -1,0 +1,315 @@
+0xE01 sweep_1024K_mixed.bin: out62352 min787000 decns148000 base1 maxEnc2 maxDec2
+sel=0xE01 sel_dec=3585
+dylib=/usr/lib/libcompression.dylib
+in=1048576
+out=62352
+out_last=62352
+ok_trials=3/3
+enc_ns_min=787000
+enc_ns_med=816000
+enc_ns_mean=859333
+enc_ns_max=975000
+enc_scratch=1372044
+dec_scratch=65536
+dec_len=1048576
+dec_ns=148000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=787000,816000,975000
+
+0xE05 sweep_1024K_mixed.bin: out62323 min470000 decns63000 base1 maxEnc2 maxDec2
+sel=0xE05 sel_dec=3589
+dylib=/usr/lib/libcompression.dylib
+in=1048576
+out=62323
+out_last=62323
+ok_trials=3/3
+enc_ns_min=470000
+enc_ns_med=829000
+enc_ns_mean=770666
+enc_ns_max=1013000
+enc_scratch=1388428
+dec_scratch=65536
+dec_len=1048576
+dec_ns=63000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=470000,829000,1013000
+
+0xE09 sweep_1024K_mixed.bin: out62323 min885000 decns100000 base1 maxEnc2 maxDec2
+sel=0xE09 sel_dec=3593
+dylib=/usr/lib/libcompression.dylib
+in=1048576
+out=62323
+out_last=62323
+ok_trials=3/3
+enc_ns_min=885000
+enc_ns_med=1062000
+enc_ns_mean=1040333
+enc_ns_max=1174000
+enc_scratch=8728460
+dec_scratch=65536
+dec_len=1048576
+dec_ns=100000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=885000,1062000,1174000
+
+0xE01 sweep_4096K_mixed.bin: out62353 min738000 decns156000 base1 maxEnc2 maxDec3
+sel=0xE01 sel_dec=3585
+dylib=/usr/lib/libcompression.dylib
+in=4194304
+out=62353
+out_last=62353
+ok_trials=3/3
+enc_ns_min=738000
+enc_ns_med=845000
+enc_ns_mean=948000
+enc_ns_max=1261000
+enc_scratch=1372044
+dec_scratch=65536
+dec_len=4194304
+dec_ns=156000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=3
+trials_ns=738000,845000,1261000
+
+0xE05 sweep_4096K_mixed.bin: out62326 min633000 decns191000 base1 maxEnc2 maxDec2
+sel=0xE05 sel_dec=3589
+dylib=/usr/lib/libcompression.dylib
+in=4194304
+out=62326
+out_last=62326
+ok_trials=3/3
+enc_ns_min=633000
+enc_ns_med=947000
+enc_ns_mean=862333
+enc_ns_max=1007000
+enc_scratch=1388428
+dec_scratch=65536
+dec_len=4194304
+dec_ns=191000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=633000,947000,1007000
+
+0xE09 sweep_4096K_mixed.bin: out62326 min973000 decns196000 base1 maxEnc2 maxDec2
+sel=0xE09 sel_dec=3593
+dylib=/usr/lib/libcompression.dylib
+in=4194304
+out=62326
+out_last=62326
+ok_trials=3/3
+enc_ns_min=973000
+enc_ns_med=1506000
+enc_ns_mean=1385000
+enc_ns_max=1676000
+enc_scratch=8728460
+dec_scratch=65536
+dec_len=4194304
+dec_ns=196000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=973000,1506000,1676000
+
+0xE01 sweep_8192K_mixed.bin: out62353 min1127000 decns623000 base1 maxEnc2 maxDec2
+sel=0xE01 sel_dec=3585
+dylib=/usr/lib/libcompression.dylib
+in=8388608
+out=62353
+out_last=62353
+ok_trials=3/3
+enc_ns_min=1127000
+enc_ns_med=1312000
+enc_ns_mean=1308666
+enc_ns_max=1487000
+enc_scratch=1372044
+dec_scratch=65536
+dec_len=8388608
+dec_ns=623000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=1127000,1312000,1487000
+
+0xE05 sweep_8192K_mixed.bin: out62326 min1195000 decns300000 base1 maxEnc2 maxDec2
+sel=0xE05 sel_dec=3589
+dylib=/usr/lib/libcompression.dylib
+in=8388608
+out=62326
+out_last=62326
+ok_trials=3/3
+enc_ns_min=1195000
+enc_ns_med=1326000
+enc_ns_mean=1287666
+enc_ns_max=1342000
+enc_scratch=1388428
+dec_scratch=65536
+dec_len=8388608
+dec_ns=300000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=1195000,1326000,1342000
+
+0xE09 sweep_8192K_mixed.bin: out62326 min1077000 decns419000 base1 maxEnc2 maxDec3
+sel=0xE09 sel_dec=3593
+dylib=/usr/lib/libcompression.dylib
+in=8388608
+out=62326
+out_last=62326
+ok_trials=3/3
+enc_ns_min=1077000
+enc_ns_med=1382000
+enc_ns_mean=1409000
+enc_ns_max=1768000
+enc_scratch=8728460
+dec_scratch=65536
+dec_len=8388608
+dec_ns=419000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=3
+trials_ns=1077000,1382000,1768000
+
+0xE01 sweepT_8192K_text.bin: out78 min736000 decns976000 base1 maxEnc2 maxDec2
+sel=0xE01 sel_dec=3585
+dylib=/usr/lib/libcompression.dylib
+in=8388608
+out=78
+out_last=78
+ok_trials=3/3
+enc_ns_min=736000
+enc_ns_med=851000
+enc_ns_mean=966000
+enc_ns_max=1311000
+enc_scratch=1372044
+dec_scratch=65536
+dec_len=8388608
+dec_ns=976000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=736000,851000,1311000
+
+0xE05 sweepT_8192K_text.bin: out79 min511000 decns807000 base1 maxEnc2 maxDec2
+sel=0xE05 sel_dec=3589
+dylib=/usr/lib/libcompression.dylib
+in=8388608
+out=79
+out_last=79
+ok_trials=3/3
+enc_ns_min=511000
+enc_ns_med=513000
+enc_ns_mean=517666
+enc_ns_max=529000
+enc_scratch=1388428
+dec_scratch=65536
+dec_len=8388608
+dec_ns=807000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=511000,513000,529000
+
+0xE09 sweepT_8192K_text.bin: out79 min668000 decns856000 base1 maxEnc2 maxDec2
+sel=0xE09 sel_dec=3593
+dylib=/usr/lib/libcompression.dylib
+in=8388608
+out=79
+out_last=79
+ok_trials=3/3
+enc_ns_min=668000
+enc_ns_med=674000
+enc_ns_mean=704333
+enc_ns_max=771000
+enc_scratch=8728460
+dec_scratch=65536
+dec_len=8388608
+dec_ns=856000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=668000,674000,771000
+
+0xE01 sweepR_8192K_rand.bin: out8388614 min14735000 decns198000 base1 maxEnc2 maxDec2
+sel=0xE01 sel_dec=3585
+dylib=/usr/lib/libcompression.dylib
+in=8388608
+out=8388614
+out_last=8388614
+ok_trials=3/3
+enc_ns_min=14735000
+enc_ns_med=15128000
+enc_ns_mean=15646666
+enc_ns_max=17077000
+enc_scratch=1372044
+dec_scratch=65536
+dec_len=8388608
+dec_ns=198000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=14735000,15128000,17077000
+
+0xE05 sweepR_8192K_rand.bin: out8388614 min11915000 decns230000 base1 maxEnc2 maxDec2
+sel=0xE05 sel_dec=3589
+dylib=/usr/lib/libcompression.dylib
+in=8388608
+out=8388614
+out_last=8388614
+ok_trials=3/3
+enc_ns_min=11915000
+enc_ns_med=12910000
+enc_ns_mean=13041000
+enc_ns_max=14298000
+enc_scratch=1388428
+dec_scratch=65536
+dec_len=8388608
+dec_ns=230000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=11915000,12910000,14298000
+
+0xE09 sweepR_8192K_rand.bin: out8388614 min15735000 decns186000 base1 maxEnc2 maxDec2
+sel=0xE09 sel_dec=3593
+dylib=/usr/lib/libcompression.dylib
+in=8388608
+out=8388614
+out_last=8388614
+ok_trials=3/3
+enc_ns_min=15735000
+enc_ns_med=20267000
+enc_ns_mean=18839333
+enc_ns_max=20516000
+enc_scratch=8728460
+dec_scratch=65536
+dec_len=8388608
+dec_ns=186000
+roundtrip=1
+threads_base=1
+threads_max_enc=2
+threads_max_dec=2
+trials_ns=15735000,20267000,20516000
+

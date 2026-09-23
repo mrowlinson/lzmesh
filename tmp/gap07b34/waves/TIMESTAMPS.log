@@ -1,0 +1,23 @@
+-rw-r--r--  1 mrowlinson  staff  2198 Sep 16 23:35:55 2026 CHECKPOINT-B3.md
+-rw-r--r--  1 mrowlinson  staff  9122 Sep 16 23:34:16 2026 PREDICTIONS.md
+-rw-r--r--  1 mrowlinson  staff  2798 Sep 16 23:37:43 2026 fit.py
+-rw-r--r--  1 mrowlinson  staff  6775 Sep 16 23:34:44 2026 harness.py
+-rw-r--r--  1 mrowlinson  staff  2191 Sep 16 23:34:54 2026 run_b3.py
+-rw-r--r--  1 mrowlinson  staff  3086 Sep 16 23:35:09 2026 run_b4.py
+-rw-r--r--  1 mrowlinson  staff  1655 Sep 16 23:37:02 2026 run_fup.py
+
+waves/:
+total 136
+-rw-r--r--  1 mrowlinson  staff  10182 Sep 16 23:35:18 2026 B3.csv
+-rw-r--r--  1 mrowlinson  staff   5774 Sep 16 23:35:18 2026 B3.log
+-rw-r--r--  1 mrowlinson  staff  11806 Sep 16 23:35:59 2026 B4.csv
+-rw-r--r--  1 mrowlinson  staff   8033 Sep 16 23:35:59 2026 B4.log
+-rw-r--r--  1 mrowlinson  staff   4090 Sep 16 23:37:47 2026 FIT.log
+-rw-r--r--  1 mrowlinson  staff   8230 Sep 16 23:37:05 2026 FUP.csv
+-rw-r--r--  1 mrowlinson  staff   6940 Sep 16 23:37:05 2026 FUP.log
+-rw-r--r--  1 mrowlinson  staff   1416 Sep 16 23:35:13 2026 SELFTEST.log
+-rw-r--r--  1 mrowlinson  staff      0 Sep 16 23:38:01 2026 TIMESTAMPS.log
+MD5 (PREDICTIONS.md) = 584a0c36cf7964b9c90badf6d5639377
+MD5 (waves/B3.csv) = 78bcabb77403ac04d34a45c4ce97f192
+MD5 (waves/B4.csv) = 6f9f52d8df0577885aaeb4bcf4070080
+MD5 (waves/FUP.csv) = 1c43fdd60b87af8ee21ecce53e9b8552

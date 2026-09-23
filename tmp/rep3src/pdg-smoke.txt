@@ -1,0 +1,26 @@
+[35mWARN:[0m Relocs has not been applied. Please use `-e bin.relocs.apply=true` or `-e bin.cache=true` next time
+
+[38;2;58;150;221mint[0m [38;2;193;156;0msym._msh_encode_scratch_size[0m([38;2;58;150;221mint64_t[0m [0marg1[0m)
+
+{
+    [38;2;58;150;221mint[0m [0miVar1[0m;
+    [38;2;58;150;221mint[0m [0miVar2[0m;
+    [38;2;58;150;221muint32_t[0m [0muVar3[0m;
+    [38;2;58;150;221mint[0m [0miVar4[0m;
+    
+    [0muVar3[0m = [0marg1[0m;
+    [0miVar4[0m = [38;2;19;161;14m0x4000[0m;
+    [38;2;136;23;152mif[0m ([0muVar3[0m < [38;2;19;161;14m2[0m) {
+        [0miVar4[0m = [38;2;19;161;14m0[0m;
+    }
+    [0miVar1[0m = [38;2;19;161;14m0x14ef8c[0m;
+    [38;2;136;23;152mif[0m ([38;2;19;161;14m8[0m < [0muVar3[0m) {
+        [0miVar1[0m = [38;2;19;161;14m0x84ef8c[0m;
+    }
+    [0miVar2[0m = [38;2;19;161;14m0x4ef8c[0m;
+    [38;2;136;23;152mif[0m ([0muVar3[0m != [38;2;19;161;14m0[0m) {
+        [0miVar2[0m = [0miVar1[0m + [0miVar4[0m;
+    }
+    [38;2;136;23;152mreturn[0m [0miVar2[0m;
+}
+

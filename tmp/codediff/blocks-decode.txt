@@ -1,0 +1,278 @@
+===== 265B[19:21] @1ae30 n=15 vs 270B[19:21] @25d2a018c n=16
+ --replace 265[9:13] 270[9:14]
+   -1ae54: str x15, [sp, #0x58]
+   -1ae58: stp x16, x17, [sp, #0x38]
+   -1ae5c: b.ne 0x1aee0 <_pal_decode_buffer+0x290>
+   -1ae60: str x5, [sp, #0x48]
+   +25d2a01b0: stp x17, x4, [sp, #0x38]
+   +25d2a01b4: b.ne 0x25d2a0240 <_msh_decode_buffer+0x294>
+   +25d2a01b8: mov x21, x6
+   +25d2a01bc: mov x19, x1
+   +25d2a01c0: str x5, [sp, #0x58]
+===== 265B[28:33] @1af1c n=26 vs 270B[28:32] @25d2a027c n=31
+ --replace 265[0:1] 270[0:2]
+   -1af1c: mov x4, x14
+   +25d2a027c: mov x7, x14
+   +25d2a0280: mov x4, x16
+ --replace 265[3:4] 270[4:5]
+   -1af28: lsl w13, w22, w10
+   +25d2a028c: lsl w13, w20, w10
+ --replace 265[5:12] 270[6:10]
+   -1af30: ldr x14, [sp, #0x68]
+   -1af34: mov w15, #0x8
+   -1af38: stur x0, [x14, #-0x8]
+   -1af3c: lsl w16, w8, #3
+   -1af40: str w16, [x14], #0x10
+   -1af44: subs x15, x15, #0x1
+   -1af48: b.eq 0x1af78 <_pal_decode_buffer+0x328>
+   +25d2a0294: stur x0, [x29, #-0xe0]
+   +25d2a0298: stur wzr, [x29, #-0xd8]
+   +25d2a029c: mov w14, #0x7
+   +25d2a02a0: ldr x15, [sp, #0x60]
+ --delete 265[17:18] 270[15:15]
+   -1af60: add w12, w12, w10
+ --replace 265[21:26] 270[18:31]
+   -1af70: b.ls 0x1af38 <_pal_decode_buffer+0x2e8>
+   -1af74: b 0x1b9ec <_pal_decode_buffer+0xd9c>
+   -1af78: str x5, [sp, #0x48]
+   -1af7c: mov x14, x4
+   -1af80: tbnz w11, #0x1f, 0x1b9ec <_pal_decode_buffer+0xd9c>
+   +25d2a02c4: b.hi 0x25d2a0d60 <_msh_decode_buffer+0xdb4>
+   +25d2a02c8: add w12, w12, w10
+   +25d2a02cc: stur x0, [x15, #-0x8]
+   +25d2a02d0: lsl w16, w8, #3
+   +25d2a02d4: str w16, [x15], #0x10
+   +25d2a02d8: subs x14, x14, #0x1
+   +25d2a02dc: b.ne 0x25d2a02a4 <_msh_decode_buffer+0x2f8>
+   +25d2a02e0: mov x21, x6
+   +25d2a02e4: mov x19, x1
+   +25d2a02e8: str x5, [sp, #0x58]
+   +25d2a02ec: mov x16, x4
+   +25d2a02f0: mov x14, x7
+   +25d2a02f4: tbnz w11, #0x1f, 0x25d2a0d60 <_msh_decode_buffer+0xdb4>
+===== 265B[37:38] @1b010 n=9 vs 270B[36:37] @25d2a0384 n=8
+ --replace 265[0:3] 270[0:4]
+   -1b010: str x19, [sp, #0x30]
+   -1b014: ldrh w8, [x19, #0x8]
+   -1b018: ldr x16, [sp, #0x60]
+   +25d2a0384: str x22, [sp, #0x48]
+   +25d2a0388: ldrh w8, [x22, #0x8]
+   +25d2a038c: mov x1, x19
+   +25d2a0390: mov x16, x21
+ --replace 265[6:9] 270[7:8]
+   -1b028: adrp x6, 0x7b000 <_kCmdLut+0x14f0>
+   -1b02c: add x6, x6, #0x48c
+   -1b030: cbz w8, 0x1b55c <_pal_decode_buffer+0x90c>
+   +25d2a03a0: cbz w8, 0x25d2a08c8 <_msh_decode_buffer+0x91c>
+===== 265B[39:40] @1b044 n=16 vs 270B[38:39] @25d2a03b4 n=17
+ --insert 265[0:0] 270[0:1]
+   +25d2a03b4: stp x1, x16, [sp, #0x18]
+ --replace 265[9:10] 270[10:12]
+   -1b068: ldp x11, x12, [sp, #0xd0]
+   +25d2a03dc: ldr x11, [sp, #0xf0]
+   +25d2a03e0: ldp x12, x13, [sp, #0xd0]
+ --replace 265[12:16] 270[14:17]
+   -1b074: str w10, [sp, #0x1c]
+   -1b078: add x12, x12, #0x20
+   -1b07c: mov w13, #0x8
+   -1b080: ldr x14, [sp, #0xf0]
+   +25d2a03ec: str w10, [sp, #0x14]
+   +25d2a03f0: add x13, x13, #0x20
+   +25d2a03f4: mov w14, #0x8
+===== 265B[53:54] @1b4f4 n=8 vs 270B[52:53] @25d2a0868 n=6
+ --replace 265[1:2] 270[1:2]
+   -1b4f8: ldr x16, [sp, #0x60]
+   +25d2a086c: ldp x1, x16, [sp, #0x18]
+ --replace 265[5:8] 270[5:6]
+   -1b508: adrp x6, 0x7b000 <_kCmdLut+0x14f0>
+   -1b50c: add x6, x6, #0x48c
+   -1b510: b.ls 0x1b55c <_pal_decode_buffer+0x90c>
+   +25d2a087c: b.ls 0x25d2a08c8 <_msh_decode_buffer+0x91c>
+===== 265B[56:57] @1b55c n=12 vs 270B[55:56] @25d2a08c8 n=11
+ --replace 265[0:1] 270[0:1]
+   -1b55c: ldr x8, [sp, #0x30]
+   +25d2a08c8: ldr x8, [sp, #0x48]
+ --replace 265[5:8] 270[5:8]
+   -1b570: cmp w7, w16
+   -1b574: csel w1, w7, w16, lo
+   -1b578: subs w8, w1, #0xf
+   +25d2a08dc: cmp w7, w1
+   +25d2a08e0: csel w6, w7, w1, lo
+   +25d2a08e4: subs w8, w6, #0xf
+ --replace 265[10:12] 270[10:11]
+   -1b584: ldr x16, [sp, #0x58]
+   -1b588: cbnz w25, 0x1b5a0 <_pal_decode_buffer+0x950>
+   +25d2a08f0: cbnz w25, 0x25d2a0908 <_msh_decode_buffer+0x95c>
+===== 265B[58:60] @1b5a0 n=8 vs 270B[57:58] @25d2a0908 n=7
+ --delete 265[0:3] 270[0:0]
+   -1b5a0: mov w8, #0x0
+   -1b5a4: ldr x5, [sp, #0x48]
+   -1b5a8: cbz w2, 0x1b9f0 <_pal_decode_buffer+0xda0>
+ --replace 265[5:8] 270[2:7]
+   -1b5b4: add x20, x19, x2
+   -1b5b8: cmp x24, x20
+   -1b5bc: b.hs 0x1b9f0 <_pal_decode_buffer+0xda0>
+   +25d2a0910: add x22, x19, x2
+   +25d2a0914: cmp w2, #0x0
+   +25d2a0918: ccmp x24, x22, #0x2, ne
+   +25d2a091c: ldr x5, [sp, #0x58]
+   +25d2a0920: b.hs 0x25d2a0d60 <_msh_decode_buffer+0xdb4>
+===== 265B[67:68] @1b694 n=2 vs 270B[65:66] @25d2a09f8 n=3
+ --replace 265[0:2] 270[0:3]
+   -1b694: cmp w9, w23
+   -1b698: b.lo 0x1b9ec <_pal_decode_buffer+0xd9c>
+   +25d2a09f8: sub w11, w23, #0x1
+   +25d2a09fc: cmp w9, w11
+   +25d2a0a00: b.ls 0x25d2a0d60 <_msh_decode_buffer+0xdb4>
+===== 265B[69:70] @1b6a4 n=9 vs 270B[67:68] @25d2a0a0c n=11
+ --replace 265[0:3] 270[0:5]
+   -1b6a4: ldrb w12, [x6, x23]
+   -1b6a8: adrp x11, 0x7b000 <_kCmdLut+0x14f0>
+   -1b6ac: add x11, x11, #0x46c
+   +25d2a0a0c: adrp x11, 0x25d300000 <_lzma1_chunk_decode+0x1cdc>
+   +25d2a0a10: add x11, x11, #0x35c
+   +25d2a0a14: ldrb w12, [x11, x23]
+   +25d2a0a18: adrp x11, 0x25d300000 <_lzma1_chunk_decode+0x1cdc>
+   +25d2a0a1c: add x11, x11, #0x33c
+ --replace 265[8:9] 270[10:11]
+   -1b6c4: b.hi 0x1b704 <_pal_decode_buffer+0xab4>
+   +25d2a0a34: b.hi 0x25d2a0a74 <_msh_decode_buffer+0xac8>
+===== 265B[85:87] @1b778 n=27 vs 270B[83:85] @25d2a0ae8 n=27
+ --replace 265[0:2] 270[0:3]
+   -1b778: str x2, [sp, #0x8]
+   -1b77c: sub w8, w1, w25
+   +25d2a0ae8: str x2, [sp]
+   +25d2a0aec: stp x1, x16, [sp, #0x18]
+   +25d2a0af0: sub w8, w6, w25
+ --replace 265[4:6] 270[5:6]
+   -1b788: str x2, [sp, #0x10]
+   -1b78c: stp w1, w30, [sp, #0x18]
+   +25d2a0afc: str x2, [sp, #0x8]
+ --replace 265[7:14] 270[7:13]
+   -1b794: str x5, [sp, #0x48]
+   -1b798: str w7, [sp, #0x54]
+   -1b79c: bl 0x5b0d4 <_stat+0x5b0d4>
+   -1b7a0: ldp w9, w30, [sp, #0x18]
+   -1b7a4: ldr w7, [sp, #0x54]
+   -1b7a8: adrp x6, 0x7b000 <_kCmdLut+0x14f0>
+   -1b7ac: add x6, x6, #0x48c
+   +25d2a0b04: str x5, [sp, #0x58]
+   +25d2a0b08: stp w30, w7, [sp, #0x10]
+   +25d2a0b0c: str w6, [sp, #0x54]
+   +25d2a0b10: bl 0x25d377e54 <_stat+0x25d377e54>
+   +25d2a0b14: ldr w6, [sp, #0x54]
+   +25d2a0b18: ldp w30, w7, [sp, #0x10]
+ --replace 265[16:20] 270[15:19]
+   -1b7b8: ldr x1, [sp, #0x60]
+   -1b7bc: ldp x2, x17, [sp, #0x20]
+   -1b7c0: ldr x5, [sp, #0x48]
+   -1b7c4: ldr x8, [sp, #0x10]
+   +25d2a0b24: ldr x1, [sp, #0x18]
+   +25d2a0b28: ldr x2, [sp, #0x30]
+   +25d2a0b2c: ldr x5, [sp, #0x58]
+   +25d2a0b30: ldr x8, [sp, #0x8]
+ --replace 265[22:27] 270[21:27]
+   -1b7d0: mov x0, x9
+   -1b7d4: subs w9, w9, w8
+   -1b7d8: b.eq 0x1b944 <_pal_decode_buffer+0xcf4>
+   -1b7dc: cmp w8, w23
+   -1b7e0: b.lo 0x1b9ec <_pal_decode_buffer+0xd9c>
+   +25d2a0b3c: subs w9, w6, w8
+   +25d2a0b40: ldr x17, [sp, #0x48]
+   +25d2a0b44: b.eq 0x25d2a0cb0 <_msh_decode_buffer+0xd04>
+   +25d2a0b48: sub w10, w23, #0x1
+   +25d2a0b4c: cmp w8, w10
+   +25d2a0b50: b.ls 0x25d2a0d60 <_msh_decode_buffer+0xdb4>
+===== 265B[89:90] @1b808 n=9 vs 270B[87:88] @25d2a0b78 n=11
+ --replace 265[0:3] 270[0:5]
+   -1b808: ldrb w13, [x6, x23]
+   -1b80c: adrp x12, 0x7b000 <_kCmdLut+0x14f0>
+   -1b810: add x12, x12, #0x46c
+   +25d2a0b78: adrp x12, 0x25d300000 <_lzma1_chunk_decode+0x1cdc>
+   +25d2a0b7c: add x12, x12, #0x35c
+   +25d2a0b80: ldrb w13, [x12, x23]
+   +25d2a0b84: adrp x12, 0x25d300000 <_lzma1_chunk_decode+0x1cdc>
+   +25d2a0b88: add x12, x12, #0x33c
+ --replace 265[8:9] 270[10:11]
+   -1b828: b.hi 0x1b868 <_pal_decode_buffer+0xc18>
+   +25d2a0ba0: b.hi 0x25d2a0be0 <_msh_decode_buffer+0xc34>
+===== 265B[103:104] @1b8e8 n=5 vs 270B[101:102] @25d2a0c60 n=4
+ --replace 265[0:1] 270[0:1]
+   -1b8e8: ldr x16, [sp, #0x58]
+   +25d2a0c60: ldr x16, [sp, #0x20]
+ --replace 265[2:5] 270[2:4]
+   -1b8f0: mov x1, x0
+   -1b8f4: ldr x2, [sp, #0x8]
+   -1b8f8: b 0x1b738 <_pal_decode_buffer+0xae8>
+   +25d2a0c68: ldr x2, [sp]
+   +25d2a0c6c: b 0x25d2a0aa8 <_msh_decode_buffer+0xafc>
+===== 265B[105:107] @1b904 n=16 vs 270B[103:105] @25d2a0c78 n=14
+ --insert 265[0:0] 270[0:1]
+   +25d2a0c78: add x13, x11, #0x20
+ --replace 265[1:4] 270[2:3]
+   -1b908: str q0, [x11]
+   -1b90c: add x13, x11, #0x20
+   -1b910: add x11, x11, #0x10
+   +25d2a0c80: str q0, [x11], #0x10
+ --replace 265[5:9] 270[4:8]
+   -1b918: b.ls 0x1b904 <_pal_decode_buffer+0xcb4>
+   -1b91c: ldr x5, [sp, #0x48]
+   -1b920: ldp x2, x17, [sp, #0x20]
+   -1b924: ldr x1, [sp, #0x60]
+   +25d2a0c88: b.ls 0x25d2a0c78 <_msh_decode_buffer+0xccc>
+   +25d2a0c8c: ldr x5, [sp, #0x58]
+   +25d2a0c90: ldr x2, [sp, #0x30]
+   +25d2a0c94: ldr x1, [sp, #0x18]
+ --replace 265[11:16] 270[10:14]
+   -1b930: adrp x6, 0x7b000 <_kCmdLut+0x14f0>
+   -1b934: add x6, x6, #0x48c
+   -1b938: ldr w7, [sp, #0x54]
+   -1b93c: ldr w30, [sp, #0x1c]
+   -1b940: b 0x1b8bc <_pal_decode_buffer+0xc6c>
+   +25d2a0ca0: ldr x17, [sp, #0x48]
+   +25d2a0ca4: ldp w30, w7, [sp, #0x10]
+   +25d2a0ca8: ldr w6, [sp, #0x54]
+   +25d2a0cac: b 0x25d2a0c34 <_msh_decode_buffer+0xc88>
+===== 265B[108:109] @1b964 n=4 vs 270B[106:107] @25d2a0cd0 n=3
+ --replace 265[1:4] 270[1:3]
+   -1b968: ldr x15, [sp, #0x58]
+   -1b96c: ldr x9, [sp, #0x30]
+   -1b970: b.ne 0x1b9ec <_pal_decode_buffer+0xd9c>
+   +25d2a0cd4: ldr x6, [sp, #0x20]
+   +25d2a0cd8: b.ne 0x25d2a0d60 <_msh_decode_buffer+0xdb4>
+===== 265B[110:111] @1b988 n=4 vs 270B[108:109] @25d2a0cf0 n=5
+ --replace 265[0:2] 270[0:3]
+   -1b988: ldrh w8, [x9, #0x6]
+   -1b98c: add x8, x17, x8
+   +25d2a0cf0: ldrh w8, [x17, #0x6]
+   +25d2a0cf4: ldr x9, [sp, #0x28]
+   +25d2a0cf8: add x8, x9, x8
+ --replace 265[3:4] 270[4:5]
+   -1b994: b.ne 0x1b9ec <_pal_decode_buffer+0xd9c>
+   +25d2a0d00: b.ne 0x25d2a0d60 <_msh_decode_buffer+0xdb4>
+===== 265B[115:117] @1b9c4 n=10 vs 270B[113:115] @25d2a0d30 n=12
+ --replace 265[0:1] 270[0:1]
+   -1b9c4: ldp x8, x9, [sp, #0x30]
+   +25d2a0d30: ldr x8, [sp, #0x48]
+ --insert 265[2:2] 270[2:3]
+   +25d2a0d38: ldr x9, [sp, #0x38]
+ --replace 265[4:6] 270[5:7]
+   -1b9d4: b.hi 0x1b9ec <_pal_decode_buffer+0xd9c>
+   -1b9d8: ldp x9, x8, [sp, #0x28]
+   +25d2a0d44: b.hi 0x25d2a0d60 <_msh_decode_buffer+0xdb4>
+   +25d2a0d48: ldr x8, [sp, #0x48]
+ --insert 265[7:7] 270[8:9]
+   +25d2a0d50: ldr x9, [sp, #0x28]
+ --replace 265[9:10] 270[11:12]
+   -1b9e8: b.ls 0x1ba30 <_pal_decode_buffer+0xde0>
+   +25d2a0d5c: b.ls 0x25d2a0da4 <_msh_decode_buffer+0xdf8>
+===== 265B[121:122] @1ba30 n=7 vs 270B[119:120] @25d2a0da4 n=8
+ --replace 265[0:1] 270[0:1]
+   -1ba30: ldr x8, [sp, #0x30]
+   +25d2a0da4: ldr x8, [sp, #0x48]
+ --replace 265[5:7] 270[5:8]
+   -1ba44: csel w8, wzr, w0, hi
+   -1ba48: b 0x1b9f0 <_pal_decode_buffer+0xda0>
+   +25d2a0db8: ldr w8, [sp, #0x54]
+   +25d2a0dbc: csel w8, wzr, w8, hi
+   +25d2a0dc0: b 0x25d2a0d64 <_msh_decode_buffer+0xdb8>

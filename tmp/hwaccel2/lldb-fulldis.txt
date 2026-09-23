@@ -1,0 +1,5 @@
+target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+breakpoint set --name main
+run 1
+dis -s 0x1963037c0 -e 0x196368b8c
+quit

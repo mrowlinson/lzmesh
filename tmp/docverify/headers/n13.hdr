@@ -1,0 +1,21 @@
+HTTP/1.1 302 Moved Temporarily
+x-amz-error-code: Found
+x-amz-error-message: Resource Found
+x-amz-request-id: 2ZHPGY6RD4RGGF9V
+x-amz-id-2: f/PG5TaFN67A6i+BLezF6cX6qsa4/1zZk1ZaAyqwklezF28ZGiKyEf/NkGmpVSkVZexNi/EmHyZpI1DlYPlBN1vUMWBdIaRO
+Location: /sitemap/
+Content-Type: text/html; charset=utf-8
+Content-Length: 333
+Date: Wed, 16 Sep 2026 16:48:06 GMT
+Server: AmazonS3
+Cache-Control: max-age=3600, public
+Age: 1
+Connection: keep-alive
+Via: http/1.1 usewr1-edge-bx-019.ts.apple.com (acdn/331.16659)
+X-Cache: miss
+CDNUUID: e378e6eb-f510-43dc-9426-6ccc8400863a-16096247852
+vary: Accept-Encoding
+Content-Security-Policy: default-src 'self' blob: data: *.akamaized.net *.apple.com *.apple-mapkit.com *.cdn-apple.com *.organicfruitapps.com; child-src blob: embed.music.apple.com embed.podcasts.apple.com swdlp.apple.com www.apple.com www.instagram.com platform.twitter.com www.youtube-nocookie.com; img-src 'unsafe-inline' blob: data: *.apple.com *.apple-mapkit.com *.cdn-apple.com *.mzstatic.com; script-src 'unsafe-inline' 'unsafe-eval' blob: *.apple.com *.apple-mapkit.com www.instagram.com platform.twitter.com; style-src 'unsafe-inline' *.apple.com
+Strict-Transport-Security: max-age=31536000
+X-Frame-Options: SAMEORIGIN
+

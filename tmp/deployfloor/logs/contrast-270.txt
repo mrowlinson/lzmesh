@@ -1,0 +1,26 @@
+### P-deccmp-e05-v1
+deccmp alg=0xe05 in=1 exprc=0 rc=0 MATCH
+### P-deccmp-e05-v2
+deccmp alg=0xe05 in=7 exprc=1 rc=1 MATCH
+### P-deccmp-e05-v3
+deccmp alg=0xe05 in=95 exprc=4096 rc=4096 MATCH
+### P-deccmp-e05-v4
+deccmp alg=0xe05 in=27 exprc=65536 rc=65536 MATCH
+### P-deccmp-e05-v5
+deccmp alg=0xe05 in=4102 exprc=4096 rc=4096 MATCH
+### P-deccmp-e05-v6
+deccmp alg=0xe05 in=29 exprc=4096 rc=4096 MATCH
+### P-sdec-e05
+sdec alg=0xe05 rc=65536
+### P-senc-e05
+senc alg=0xe05 rc=1388428
+### P-dlsym-msh
+dlsym msh_decode_buffer -> NULL
+### P-dlsym-pal
+dlsym pal_decode_buffer -> NULL
+### P-dlsym-pub
+dlsym compression_decode_buffer -> PRESENT
+### P-sdec-d05
+sdec alg=0xd05 rc=35424
+### P-enc-d05
+enc alg=0xd05 in=4096 rc=148

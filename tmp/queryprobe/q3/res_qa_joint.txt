@@ -1,0 +1,33 @@
+runs100 ds=100 bo=11 fo=40 ib=4 idx=2a22220220 L0=10 lanes=[2, 2, 2, 2, 2, 2, 2]
+  L0=0900000000020000007e
+  L1@[21,23)=013f
+  L2@[23,25)=813f
+  L3@[25,27)=803f
+  L4@[27,29)=801f
+  L5@[29,31)=801f
+  L6@[31,33)=801f
+  L7@[33,35)=801f
+  base: ok ret=100 SAME
+  L1 even (01->00): refused ret=0
+  L3 odd (80->81): refused ret=0
+  swap L1even+L3odd: ok ret=100 DIFF
+  swap L2even+L7odd: ok ret=100 DIFF
+  L1 01->03 (11-tag): ok ret=100 DIFF
+  L1 01->11 (11+bit4): ok ret=100 DIFF
+  L3 80->82 (10-tag): ok ret=100 DIFF
+  L3 80->83 (11-tag): refused ret=0
+  all-odd L1L2L3 (3 odds): refused ret=0
+  one-odd L1only (L2->80): refused ret=0
+  L1 tail candidates: L1=013f L2=813f L3=803f
+R8R1: L1class=00-inactive(N=1,low2) idx=2a22220220 L0=09000000020008000200 L1=0000 L1len=2
+runs100: L1class=odd idx=2a22220220 L0=0900000000020000007e L1=013f L1len=2
+ab100: L1class=odd idx=2a22220220 L0=09000000000200000000 L1=ff3f L1len=2
+sparse128: L1class=even idx=3b33330320 L0=0900000002000000020400 L1=000000 L1len=3
+abc100: L1class=tag=01 idx=3b33330320 L0=910000000002000038e71c L1=e59c73 L1len=3
+mix128: L1class=tag=11 idx=4c44440420 L0=9100000000020000fc5d3400 L1=a7a2fb06 L1len=4
+period4-100: L1class=odd idx=4c44440420 L0=410000000002000000000000 L1=55555505 L1len=4
+period12-120: L1class=bit1=1 idx=102184102a L0=02140000000600001298c00426308101 L1=4e6e72939bdce402 L1len=8
+period16-128: L1class=!=00&bit2=0 idx=31a594522a L0=01100000000e00000c0101010101010101 L1=c3c4c4c4c4c4c4c404 L1len=9
+period100: L1class=active{01,10} idx=6e66550520 L0=0102000000060000040000000000 L1=912449922401 L1len=6
+period150: L1class=active{01,10} idx=102184d029 L0=01020000000600000400000000000000 L1=9124499224499204 L1len=8
+TOTAL oracle decodes: 12

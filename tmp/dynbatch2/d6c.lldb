@@ -1,0 +1,7 @@
+target create ./mesh_batch
+settings set target.run-args text
+br set -n HuffmanBufferDecodeWithLengths -R 1236 -G true -C "p/x $w23" -C "p/x $w17"
+br set -n HuffmanBufferDecodeWithLengths -R 1308 -G true -C "p/x *(uint64_t *)($x14 + $w17)"
+run
+br list
+quit

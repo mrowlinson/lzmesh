@@ -1,0 +1,586 @@
+25d2a2dc0:	sub	sp, sp, #0x170
+25d2a2dc4:	stp	x28, x27, [sp, #0x110]
+25d2a2dc8:	stp	x26, x25, [sp, #0x120]
+25d2a2dcc:	stp	x24, x23, [sp, #0x130]
+25d2a2dd0:	stp	x22, x21, [sp, #0x140]
+25d2a2dd4:	stp	x20, x19, [sp, #0x150]
+25d2a2dd8:	stp	x29, x30, [sp, #0x160]
+25d2a2ddc:	add	x29, sp, #0x160
+25d2a2de0:	mov	x20, x1
+25d2a2de4:	mov	x19, x0
+25d2a2de8:	adrp	x8, 0x2618d7000 <_stat+0x2618d7000>
+25d2a2dec:	ldr	x8, [x8, #0xaf8]
+25d2a2df0:	ldr	x8, [x8]
+25d2a2df4:	stur	x8, [x29, #-0x60]
+25d2a2df8:	ldr	w8, [x0, #0xd8]
+25d2a2dfc:	cmp	w1, w8
+25d2a2e00:	b.ls	0x25d2a2eb0 <_MshEncoderFlush+0xf0>
+25d2a2e04:	str	wzr, [x19, #0xa0]
+25d2a2e08:	ldr	w9, [x19, #0x90]
+25d2a2e0c:	ldr	q0, [x19, #0x80]
+25d2a2e10:	stur	q0, [x19, #0x84]
+25d2a2e14:	str	w9, [x19, #0x90]
+25d2a2e18:	subs	w21, w20, w8
+25d2a2e1c:	b.eq	0x25d2a2e5c <_MshEncoderFlush+0x9c>
+25d2a2e20:	cmp	w21, #0x1
+25d2a2e24:	b.ne	0x25d2a2fb0 <_MshEncoderFlush+0x1f0>
+25d2a2e28:	ldr	x9, [x19]
+25d2a2e2c:	add	w10, w8, #0x1
+25d2a2e30:	str	w10, [x19, #0xd8]
+25d2a2e34:	ldrb	w8, [x9, x8]
+25d2a2e38:	ldr	x9, [x19, #0x38]
+25d2a2e3c:	ldr	w10, [x19, #0x40]
+25d2a2e40:	add	w11, w10, #0x1
+25d2a2e44:	str	w11, [x19, #0x40]
+25d2a2e48:	strb	w8, [x9, x10]
+25d2a2e4c:	ldr	w8, [x19, #0xcc]
+25d2a2e50:	sub	w8, w8, #0x1
+25d2a2e54:	str	w8, [x19, #0xcc]
+25d2a2e58:	ldr	w8, [x19, #0xd8]
+25d2a2e5c:	add	w8, w8, #0x2
+25d2a2e60:	str	w8, [x19, #0xd8]
+25d2a2e64:	lsl	w8, w21, #6
+25d2a2e68:	ldr	x9, [x19, #0x58]
+25d2a2e6c:	ldr	w10, [x19, #0x60]
+25d2a2e70:	add	w11, w10, #0x1
+25d2a2e74:	str	w11, [x19, #0x60]
+25d2a2e78:	strb	w8, [x9, x10]
+25d2a2e7c:	ldr	w8, [x19, #0xcc]
+25d2a2e80:	sub	w10, w8, #0x1
+25d2a2e84:	str	w10, [x19, #0xcc]
+25d2a2e88:	ldr	w8, [x19, #0x60]
+25d2a2e8c:	ldr	w9, [x19, #0x50]
+25d2a2e90:	cmp	w8, w9
+25d2a2e94:	csel	w11, w8, w9, hi
+25d2a2e98:	ldr	w12, [x19, #0xd8]
+25d2a2e9c:	cmp	w11, #0x4, lsl #12      ; =0x4000
+25d2a2ea0:	csel	w10, w10, wzr, lo
+25d2a2ea4:	add	w10, w12, w10
+25d2a2ea8:	str	w10, [x19, #0xd4]
+25d2a2eac:	b	0x25d2a2eb8 <_MshEncoderFlush+0xf8>
+25d2a2eb0:	ldr	w9, [x19, #0x50]
+25d2a2eb4:	ldr	w8, [x19, #0x60]
+25d2a2eb8:	ldr	w3, [x19, #0x40]
+25d2a2ebc:	add	w9, w9, w3
+25d2a2ec0:	add	w8, w9, w8
+25d2a2ec4:	ldr	w9, [x19, #0x70]
+25d2a2ec8:	add	w9, w9, w9, lsl #2
+25d2a2ecc:	add	w8, w8, w9
+25d2a2ed0:	lsr	w8, w8, #4
+25d2a2ed4:	cmp	w8, #0xf40
+25d2a2ed8:	b.hi	0x25d2a2f74 <_MshEncoderFlush+0x1b4>
+25d2a2edc:	ldr	x8, [x19, #0x10]
+25d2a2ee0:	ldp	w22, w10, [x19, #0x18]
+25d2a2ee4:	add	w9, w22, #0x9
+25d2a2ee8:	str	w9, [x19, #0x18]
+25d2a2eec:	cmp	w9, w10
+25d2a2ef0:	ccmp	x8, #0x0, #0x4, ls
+25d2a2ef4:	b.eq	0x25d2a2f74 <_MshEncoderFlush+0x1b4>
+25d2a2ef8:	add	x4, x8, x22
+25d2a2efc:	mov	w9, #0x1                ; =1
+25d2a2f00:	strb	w9, [x4]
+25d2a2f04:	ldr	w9, [x19, #0xd0]
+25d2a2f08:	sub	w9, w20, w9
+25d2a2f0c:	stur	w9, [x4, #0x1]
+25d2a2f10:	movi.2d	v0, #0000000000000000
+25d2a2f14:	stp	q0, q0, [sp, #0xc0]
+25d2a2f18:	stp	q0, q0, [sp, #0xa0]
+25d2a2f1c:	stp	q0, q0, [sp, #0x80]
+25d2a2f20:	stp	q0, q0, [sp, #0x60]
+25d2a2f24:	stp	q0, q0, [sp, #0x40]
+25d2a2f28:	ldr	w11, [x19, #0x30]
+25d2a2f2c:	stp	q0, q0, [sp, #0x20]
+25d2a2f30:	cmp	w11, #0x100
+25d2a2f34:	b.hs	0x25d2a3020 <_MshEncoderFlush+0x260>
+25d2a2f38:	ldur	q0, [x19, #0xa4]
+25d2a2f3c:	ldur	q1, [x19, #0xb4]
+25d2a2f40:	stp	q0, q1, [x19, #0x80]
+25d2a2f44:	ldr	w9, [x19, #0xc4]
+25d2a2f48:	str	w9, [x19, #0xa0]
+25d2a2f4c:	add	w9, w22, #0x5
+25d2a2f50:	strb	wzr, [x4]
+25d2a2f54:	ldr	x11, [x19]
+25d2a2f58:	ldr	w12, [x19, #0xd0]
+25d2a2f5c:	ldur	w2, [x4, #0x1]
+25d2a2f60:	add	w13, w2, w9
+25d2a2f64:	cmp	w13, w10
+25d2a2f68:	str	w13, [x19, #0x18]
+25d2a2f6c:	ccmp	x8, #0x0, #0x4, ls
+25d2a2f70:	b.ne	0x25d2a35a4 <_MshEncoderFlush+0x7e4>
+25d2a2f74:	mov	w0, #-0x1               ; =-1
+25d2a2f78:	ldur	x8, [x29, #-0x60]
+25d2a2f7c:	adrp	x9, 0x2618d7000 <_stat+0x2618d7000>
+25d2a2f80:	ldr	x9, [x9, #0xaf8]
+25d2a2f84:	ldr	x9, [x9]
+25d2a2f88:	cmp	x9, x8
+25d2a2f8c:	b.ne	0x25d2a36e4 <_MshEncoderFlush+0x924>
+25d2a2f90:	ldp	x29, x30, [sp, #0x160]
+25d2a2f94:	ldp	x20, x19, [sp, #0x150]
+25d2a2f98:	ldp	x22, x21, [sp, #0x140]
+25d2a2f9c:	ldp	x24, x23, [sp, #0x130]
+25d2a2fa0:	ldp	x26, x25, [sp, #0x120]
+25d2a2fa4:	ldp	x28, x27, [sp, #0x110]
+25d2a2fa8:	add	sp, sp, #0x170
+25d2a2fac:	ret	
+25d2a2fb0:	ldr	x9, [x19]
+25d2a2fb4:	add	x1, x9, x8
+25d2a2fb8:	ldr	x8, [x19, #0x38]
+25d2a2fbc:	ldr	w10, [x19, #0x40]
+25d2a2fc0:	add	x0, x8, x10
+25d2a2fc4:	add	w8, w20, #0xf
+25d2a2fc8:	ldr	w10, [x19, #0x8]
+25d2a2fcc:	cmp	w8, w10
+25d2a2fd0:	b.hi	0x25d2a36d8 <_MshEncoderFlush+0x918>
+25d2a2fd4:	add	x8, x9, w20, uxtw
+25d2a2fd8:	ldr	q0, [x1], #0x10
+25d2a2fdc:	str	q0, [x0], #0x10
+25d2a2fe0:	cmp	x1, x8
+25d2a2fe4:	b.lo	0x25d2a2fd8 <_MshEncoderFlush+0x218>
+25d2a2fe8:	ldr	w8, [x19, #0x40]
+25d2a2fec:	add	w8, w8, w21
+25d2a2ff0:	str	w8, [x19, #0x40]
+25d2a2ff4:	ldr	w8, [x19, #0xd8]
+25d2a2ff8:	add	w8, w8, w21
+25d2a2ffc:	ldr	w9, [x19, #0xcc]
+25d2a3000:	sub	w9, w9, w21
+25d2a3004:	str	w9, [x19, #0xcc]
+25d2a3008:	add	w8, w8, #0x2
+25d2a300c:	str	w8, [x19, #0xd8]
+25d2a3010:	subs	w8, w21, #0x3
+25d2a3014:	b.hs	0x25d2a35ec <_MshEncoderFlush+0x82c>
+25d2a3018:	mov	w8, #0x80               ; =128
+25d2a301c:	b	0x25d2a2e68 <_MshEncoderFlush+0xa8>
+25d2a3020:	mov	x8, #0x0                ; =0
+25d2a3024:	mov	w9, #0x0                ; =0
+25d2a3028:	sub	w13, w11, #0x20
+25d2a302c:	lsr	w10, w13, #3
+25d2a3030:	sub	w11, w10, #0x10
+25d2a3034:	dup.4s	v0, w11
+25d2a3038:	dup.4s	v1, w10
+25d2a303c:	adrp	x11, 0x25d300000 <_lzma1_chunk_decode+0x1cdc>
+25d2a3040:	ldr	q2, [x11, #0x370]
+25d2a3044:	mul.4s	v1, v1, v2
+25d2a3048:	lsl	w11, w10, #2
+25d2a304c:	dup.4s	v2, w11
+25d2a3050:	lsl	w12, w10, #1
+25d2a3054:	add	w13, w12, w13, lsr #3
+25d2a3058:	add	x14, sp, #0x20
+25d2a305c:	add	w15, w10, w9
+25d2a3060:	add	w16, w12, w9
+25d2a3064:	add	w17, w13, w9
+25d2a3068:	shl.4s	v3, v1, #0x3
+25d2a306c:	add	x0, x14, x8
+25d2a3070:	add	x1, x0, #0x38
+25d2a3074:	add	x2, x0, #0x50
+25d2a3078:	str	s3, [x0, #0x8]
+25d2a307c:	mov	s4, v3[1]
+25d2a3080:	str	s4, [x0, #0x20]
+25d2a3084:	st1.s	{ v3 }[2], [x1]
+25d2a3088:	st1.s	{ v3 }[3], [x2]
+25d2a308c:	str	w9, [x0, #0xc]
+25d2a3090:	str	w15, [x0, #0x24]
+25d2a3094:	str	w16, [x0, #0x3c]
+25d2a3098:	str	w17, [x0, #0x54]
+25d2a309c:	add.4s	v3, v1, v0
+25d2a30a0:	add	x15, x0, #0x40
+25d2a30a4:	add	x16, x0, #0x58
+25d2a30a8:	str	s3, [x0, #0x10]
+25d2a30ac:	mov	s4, v3[1]
+25d2a30b0:	str	s4, [x0, #0x28]
+25d2a30b4:	st1.s	{ v3 }[2], [x15]
+25d2a30b8:	add.4s	v1, v1, v2
+25d2a30bc:	add	w9, w9, w11
+25d2a30c0:	add	x8, x8, #0x60
+25d2a30c4:	st1.s	{ v3 }[3], [x16]
+25d2a30c8:	cmp	x8, #0xc0
+25d2a30cc:	b.ne	0x25d2a305c <_MshEncoderFlush+0x29c>
+25d2a30d0:	str	x4, [sp, #0x18]
+25d2a30d4:	str	x22, [sp, #0x8]
+25d2a30d8:	str	w20, [sp, #0x14]
+25d2a30dc:	ldr	x2, [x19, #0x38]
+25d2a30e0:	add	x1, sp, #0x20
+25d2a30e4:	mov	x0, x19
+25d2a30e8:	bl	0x25d2a36e8 <_MshEncoderAppendStream>
+25d2a30ec:	mov	x21, x0
+25d2a30f0:	ldr	x2, [x19, #0x58]
+25d2a30f4:	ldr	w3, [x19, #0x60]
+25d2a30f8:	add	x1, sp, #0x20
+25d2a30fc:	mov	x0, x19
+25d2a3100:	bl	0x25d2a36e8 <_MshEncoderAppendStream>
+25d2a3104:	orr	w8, w21, w0, lsl #3
+25d2a3108:	str	w8, [sp, #0x4]
+25d2a310c:	ldr	x2, [x19, #0x48]
+25d2a3110:	ldr	w3, [x19, #0x50]
+25d2a3114:	add	x1, sp, #0x20
+25d2a3118:	mov	x0, x19
+25d2a311c:	bl	0x25d2a36e8 <_MshEncoderAppendStream>
+25d2a3120:	str	w0, [sp]
+25d2a3124:	ldr	x2, [x19, #0x68]
+25d2a3128:	ldr	w3, [x19, #0x70]
+25d2a312c:	add	x1, sp, #0x20
+25d2a3130:	mov	x0, x19
+25d2a3134:	bl	0x25d2a36e8 <_MshEncoderAppendStream>
+25d2a3138:	ldr	x8, [x19, #0x78]
+25d2a313c:	ldr	w9, [x19, #0x70]
+25d2a3140:	cmp	w9, #0x8
+25d2a3144:	b.lo	0x25d2a36d0 <_MshEncoderFlush+0x910>
+25d2a3148:	mov	w11, #0x0               ; =0
+25d2a314c:	add	x10, x8, #0x4
+25d2a3150:	ldr	x12, [x19, #0x28]
+25d2a3154:	add	x13, x8, #0x8
+25d2a3158:	add	x14, x8, #0xc
+25d2a315c:	add	x15, x8, #0x10
+25d2a3160:	add	x16, x8, #0x14
+25d2a3164:	add	x17, x8, #0x18
+25d2a3168:	add	x1, x8, #0x1c
+25d2a316c:	ldr	w2, [sp, #0x28]
+25d2a3170:	ldr	w3, [sp, #0x40]
+25d2a3174:	ldr	w4, [sp, #0x58]
+25d2a3178:	ldr	w5, [sp, #0x70]
+25d2a317c:	ldr	w6, [sp, #0x88]
+25d2a3180:	ldr	w7, [sp, #0xa0]
+25d2a3184:	mov	w25, #0x1f              ; =31
+25d2a3188:	mov	w26, #-0x1              ; =-1
+25d2a318c:	ldr	w27, [sp, #0xb8]
+25d2a3190:	ldr	w28, [sp, #0xd0]
+25d2a3194:	ldr	w23, [x8, w11, uxtw #2]
+25d2a3198:	clz	w30, w23
+25d2a319c:	sub	w30, w25, w30
+25d2a31a0:	mov	w24, w2
+25d2a31a4:	lsr	x24, x24, #3
+25d2a31a8:	ldr	w21, [x12, x24]
+25d2a31ac:	and	w22, w2, #0x7
+25d2a31b0:	lsl	w20, w26, w22
+25d2a31b4:	bic	w20, w21, w20
+25d2a31b8:	lsl	x21, x23, x22
+25d2a31bc:	add	x20, x21, x20
+25d2a31c0:	str	x20, [x12, x24]
+25d2a31c4:	add	w2, w2, w30, uxtb
+25d2a31c8:	str	w2, [sp, #0x28]
+25d2a31cc:	ldr	w20, [x10, w11, uxtw #2]
+25d2a31d0:	clz	w21, w20
+25d2a31d4:	sub	w21, w25, w21
+25d2a31d8:	mov	w22, w3
+25d2a31dc:	lsr	x22, x22, #3
+25d2a31e0:	ldr	w23, [x12, x22]
+25d2a31e4:	and	w24, w3, #0x7
+25d2a31e8:	lsl	w30, w26, w24
+25d2a31ec:	bic	w23, w23, w30
+25d2a31f0:	lsl	x20, x20, x24
+25d2a31f4:	add	x20, x20, x23
+25d2a31f8:	str	x20, [x12, x22]
+25d2a31fc:	add	w3, w3, w21, uxtb
+25d2a3200:	str	w3, [sp, #0x40]
+25d2a3204:	ldr	w20, [x13, w11, uxtw #2]
+25d2a3208:	clz	w21, w20
+25d2a320c:	sub	w21, w25, w21
+25d2a3210:	mov	w22, w4
+25d2a3214:	lsr	x22, x22, #3
+25d2a3218:	ldr	w23, [x12, x22]
+25d2a321c:	and	w24, w4, #0x7
+25d2a3220:	lsl	w30, w26, w24
+25d2a3224:	bic	w23, w23, w30
+25d2a3228:	lsl	x20, x20, x24
+25d2a322c:	add	x20, x20, x23
+25d2a3230:	str	x20, [x12, x22]
+25d2a3234:	add	w4, w4, w21, uxtb
+25d2a3238:	str	w4, [sp, #0x58]
+25d2a323c:	ldr	w20, [x14, w11, uxtw #2]
+25d2a3240:	clz	w21, w20
+25d2a3244:	sub	w21, w25, w21
+25d2a3248:	mov	w22, w5
+25d2a324c:	lsr	x22, x22, #3
+25d2a3250:	ldr	w23, [x12, x22]
+25d2a3254:	and	w24, w5, #0x7
+25d2a3258:	lsl	w30, w26, w24
+25d2a325c:	bic	w23, w23, w30
+25d2a3260:	lsl	x20, x20, x24
+25d2a3264:	add	x20, x20, x23
+25d2a3268:	str	x20, [x12, x22]
+25d2a326c:	add	w5, w5, w21, uxtb
+25d2a3270:	str	w5, [sp, #0x70]
+25d2a3274:	ldr	w20, [x15, w11, uxtw #2]
+25d2a3278:	clz	w21, w20
+25d2a327c:	sub	w21, w25, w21
+25d2a3280:	mov	w22, w6
+25d2a3284:	lsr	x22, x22, #3
+25d2a3288:	ldr	w23, [x12, x22]
+25d2a328c:	and	w24, w6, #0x7
+25d2a3290:	lsl	w30, w26, w24
+25d2a3294:	bic	w23, w23, w30
+25d2a3298:	lsl	x20, x20, x24
+25d2a329c:	add	x20, x20, x23
+25d2a32a0:	str	x20, [x12, x22]
+25d2a32a4:	add	w6, w6, w21, uxtb
+25d2a32a8:	str	w6, [sp, #0x88]
+25d2a32ac:	ldr	w20, [x16, w11, uxtw #2]
+25d2a32b0:	clz	w21, w20
+25d2a32b4:	sub	w21, w25, w21
+25d2a32b8:	mov	w22, w7
+25d2a32bc:	lsr	x22, x22, #3
+25d2a32c0:	ldr	w23, [x12, x22]
+25d2a32c4:	and	w24, w7, #0x7
+25d2a32c8:	lsl	w30, w26, w24
+25d2a32cc:	bic	w23, w23, w30
+25d2a32d0:	lsl	x20, x20, x24
+25d2a32d4:	add	x20, x20, x23
+25d2a32d8:	str	x20, [x12, x22]
+25d2a32dc:	add	w7, w7, w21, uxtb
+25d2a32e0:	str	w7, [sp, #0xa0]
+25d2a32e4:	ldr	w20, [x17, w11, uxtw #2]
+25d2a32e8:	clz	w21, w20
+25d2a32ec:	sub	w21, w25, w21
+25d2a32f0:	mov	w22, w27
+25d2a32f4:	lsr	x22, x22, #3
+25d2a32f8:	ldr	w23, [x12, x22]
+25d2a32fc:	and	w24, w27, #0x7
+25d2a3300:	lsl	w30, w26, w24
+25d2a3304:	bic	w23, w23, w30
+25d2a3308:	lsl	x20, x20, x24
+25d2a330c:	add	x20, x20, x23
+25d2a3310:	str	x20, [x12, x22]
+25d2a3314:	add	w27, w27, w21, uxtb
+25d2a3318:	str	w27, [sp, #0xb8]
+25d2a331c:	ldr	w20, [x1, w11, uxtw #2]
+25d2a3320:	clz	w21, w20
+25d2a3324:	sub	w21, w25, w21
+25d2a3328:	mov	w22, w28
+25d2a332c:	lsr	x22, x22, #3
+25d2a3330:	ldr	w23, [x12, x22]
+25d2a3334:	and	w24, w28, #0x7
+25d2a3338:	lsl	w30, w26, w24
+25d2a333c:	bic	w23, w23, w30
+25d2a3340:	lsl	x20, x20, x24
+25d2a3344:	add	x20, x20, x23
+25d2a3348:	str	x20, [x12, x22]
+25d2a334c:	add	w28, w28, w21, uxtb
+25d2a3350:	str	w28, [sp, #0xd0]
+25d2a3354:	add	w23, w11, #0x8
+25d2a3358:	add	w20, w11, #0x10
+25d2a335c:	mov	x11, x23
+25d2a3360:	cmp	w20, w9
+25d2a3364:	b.ls	0x25d2a3194 <_MshEncoderFlush+0x3d4>
+25d2a3368:	ldp	w11, w10, [sp]
+25d2a336c:	orr	w10, w10, w11, lsl #6
+25d2a3370:	subs	w9, w9, w23
+25d2a3374:	b.ls	0x25d2a33d0 <_MshEncoderFlush+0x610>
+25d2a3378:	ldr	x11, [x19, #0x28]
+25d2a337c:	add	x12, sp, #0x20
+25d2a3380:	orr	x12, x12, #0x8
+25d2a3384:	add	x8, x8, w23, uxtw #2
+25d2a3388:	mov	w13, #0x1f              ; =31
+25d2a338c:	mov	w14, #-0x1              ; =-1
+25d2a3390:	ldr	w15, [x8], #0x4
+25d2a3394:	clz	w16, w15
+25d2a3398:	sub	w16, w13, w16
+25d2a339c:	ldr	w17, [x12]
+25d2a33a0:	lsr	x1, x17, #3
+25d2a33a4:	ldr	w2, [x11, x1]
+25d2a33a8:	and	x3, x17, #0x7
+25d2a33ac:	lsl	w4, w14, w3
+25d2a33b0:	bic	w2, w2, w4
+25d2a33b4:	lsl	x15, x15, x3
+25d2a33b8:	add	x15, x15, x2
+25d2a33bc:	str	x15, [x11, x1]
+25d2a33c0:	add	w15, w17, w16, uxtb
+25d2a33c4:	str	w15, [x12], #0x18
+25d2a33c8:	subs	x9, x9, #0x1
+25d2a33cc:	b.ne	0x25d2a3390 <_MshEncoderFlush+0x5d0>
+25d2a33d0:	orr	w14, w10, w0, lsl #9
+25d2a33d4:	ldr	w9, [x19, #0x18]
+25d2a33d8:	ldr	x22, [sp, #0x8]
+25d2a33dc:	sub	w11, w9, w22
+25d2a33e0:	ldr	x4, [sp, #0x18]
+25d2a33e4:	sturh	w11, [x4, #0x5]
+25d2a33e8:	add	x8, sp, #0x20
+25d2a33ec:	add	x8, x8, #0x38
+25d2a33f0:	movi.2d	v0, #0000000000000000
+25d2a33f4:	mov	w10, #0x8               ; =8
+25d2a33f8:	sub	x12, x8, #0x18
+25d2a33fc:	add	x13, x8, #0x18
+25d2a3400:	ldp	s1, s2, [x8, #-0x30]
+25d2a3404:	ld1.s	{ v1 }[1], [x12]
+25d2a3408:	mov	x12, x8
+25d2a340c:	ld1.s	{ v1 }[2], [x12], #4
+25d2a3410:	ld1.s	{ v1 }[3], [x13]
+25d2a3414:	sub	x13, x8, #0x14
+25d2a3418:	ld1.s	{ v2 }[1], [x13]
+25d2a341c:	add	x13, x8, #0x1c
+25d2a3420:	ld1.s	{ v2 }[2], [x12]
+25d2a3424:	ld1.s	{ v2 }[3], [x13]
+25d2a3428:	add.4s	v0, v1, v0
+25d2a342c:	shl.4s	v1, v2, #0x3
+25d2a3430:	sub.4s	v0, v0, v1
+25d2a3434:	add	x8, x8, #0x60
+25d2a3438:	subs	x10, x10, #0x4
+25d2a343c:	b.ne	0x25d2a33f8 <_MshEncoderFlush+0x638>
+25d2a3440:	addv.4s	s0, v0
+25d2a3444:	fmov	w8, s0
+25d2a3448:	ldr	w20, [sp, #0x14]
+25d2a344c:	cbz	w8, 0x25d2a3664 <_MshEncoderFlush+0x8a4>
+25d2a3450:	mov	x8, #0x0                ; =0
+25d2a3454:	mov	w26, #0x0               ; =0
+25d2a3458:	add	x9, sp, #0x20
+25d2a345c:	add	x9, x9, #0x10
+25d2a3460:	ldr	x25, [x19, #0x28]
+25d2a3464:	sub	x10, x29, #0x80
+25d2a3468:	ldp	w11, w13, [x9, #-0x8]
+25d2a346c:	add	w11, w11, #0x7
+25d2a3470:	lsr	w12, w11, #3
+25d2a3474:	subs	w11, w12, w13
+25d2a3478:	b.lo	0x25d2a2f74 <_MshEncoderFlush+0x1b4>
+25d2a347c:	ldr	w13, [x9]
+25d2a3480:	cmp	w12, w13
+25d2a3484:	b.hi	0x25d2a2f74 <_MshEncoderFlush+0x1b4>
+25d2a3488:	str	w11, [x10, x8]
+25d2a348c:	orr	w26, w11, w26
+25d2a3490:	add	x9, x9, #0x18
+25d2a3494:	add	x8, x8, #0x4
+25d2a3498:	cmp	x8, #0x20
+25d2a349c:	b.ne	0x25d2a3468 <_MshEncoderFlush+0x6a8>
+25d2a34a0:	cbz	w26, 0x25d2a2f74 <_MshEncoderFlush+0x1b4>
+25d2a34a4:	str	w14, [sp, #0x4]
+25d2a34a8:	mov	x28, #0x0               ; =0
+25d2a34ac:	mov	w27, #0x0               ; =0
+25d2a34b0:	add	x8, sp, #0x20
+25d2a34b4:	orr	x24, x8, #0xc
+25d2a34b8:	sub	x23, x29, #0x80
+25d2a34bc:	ldr	w8, [x24], #0x18
+25d2a34c0:	cmp	w27, w8
+25d2a34c4:	b.hs	0x25d2a34e0 <_MshEncoderFlush+0x720>
+25d2a34c8:	add	x0, x25, w27, uxtw
+25d2a34cc:	ldr	w21, [x23, x28]
+25d2a34d0:	add	x1, x25, x8
+25d2a34d4:	mov	x2, x21
+25d2a34d8:	bl	0x25d377e60 <_stat+0x25d377e60>
+25d2a34dc:	b	0x25d2a34e4 <_MshEncoderFlush+0x724>
+25d2a34e0:	ldr	w21, [x23, x28]
+25d2a34e4:	add	w27, w21, w27
+25d2a34e8:	add	x28, x28, #0x4
+25d2a34ec:	cmp	x28, #0x20
+25d2a34f0:	b.ne	0x25d2a34bc <_MshEncoderFlush+0x6fc>
+25d2a34f4:	mov	x9, #0x0                ; =0
+25d2a34f8:	clz	w8, w26
+25d2a34fc:	mov	w10, #0x20              ; =32
+25d2a3500:	sub	w8, w10, w8
+25d2a3504:	lsl	w10, w27, #3
+25d2a3508:	sub	x11, x29, #0x80
+25d2a350c:	mov	w12, #-0x1              ; =-1
+25d2a3510:	ldr	w13, [x11, x9]
+25d2a3514:	mov	w14, w10
+25d2a3518:	lsr	x14, x14, #3
+25d2a351c:	ldr	w15, [x25, x14]
+25d2a3520:	and	w16, w10, #0x7
+25d2a3524:	lsl	w17, w12, w16
+25d2a3528:	bic	w15, w15, w17
+25d2a352c:	lsl	w13, w13, w16
+25d2a3530:	add	w13, w15, w13
+25d2a3534:	str	w13, [x25, x14]
+25d2a3538:	add	w10, w10, w8
+25d2a353c:	add	x9, x9, #0x4
+25d2a3540:	cmp	x9, #0x1c
+25d2a3544:	b.ne	0x25d2a3510 <_MshEncoderFlush+0x750>
+25d2a3548:	lsl	w9, w8, #3
+25d2a354c:	sub	w9, w9, w8
+25d2a3550:	add	w9, w9, #0xc
+25d2a3554:	lsr	w9, w9, #3
+25d2a3558:	mov	w10, #0x4               ; =4
+25d2a355c:	cmp	w9, #0x4
+25d2a3560:	csel	w9, w9, w10, hi
+25d2a3564:	add	w2, w27, w9
+25d2a3568:	sub	w9, w2, #0x1
+25d2a356c:	ldrb	w10, [x25, w9, uxtw]
+25d2a3570:	orr	w8, w10, w8, lsl #3
+25d2a3574:	strb	w8, [x25, w9, uxtw]
+25d2a3578:	cbz	w2, 0x25d2a2f74 <_MshEncoderFlush+0x1b4>
+25d2a357c:	ldr	x1, [x19, #0x28]
+25d2a3580:	ldr	x8, [x19, #0x10]
+25d2a3584:	ldp	w9, w10, [x19, #0x18]
+25d2a3588:	add	w11, w9, w2
+25d2a358c:	cmp	w11, w10
+25d2a3590:	str	w11, [x19, #0x18]
+25d2a3594:	ccmp	x8, #0x0, #0x4, ls
+25d2a3598:	b.ne	0x25d2a364c <_MshEncoderFlush+0x88c>
+25d2a359c:	ldr	x4, [sp, #0x18]
+25d2a35a0:	b	0x25d2a2f38 <_MshEncoderFlush+0x178>
+25d2a35a4:	add	x0, x8, w9, uxtw
+25d2a35a8:	add	x1, x11, x12
+25d2a35ac:	bl	0x25d377e54 <_stat+0x25d377e54>
+25d2a35b0:	mov	w0, #0x0                ; =0
+25d2a35b4:	mov	w8, #0xf3f0             ; =62448
+25d2a35b8:	ldr	w9, [x19, #0xc8]
+25d2a35bc:	lsl	w9, w9, #1
+25d2a35c0:	cmp	w9, w8
+25d2a35c4:	csel	w8, w9, w8, lo
+25d2a35c8:	str	wzr, [x19, #0x60]
+25d2a35cc:	str	wzr, [x19, #0x50]
+25d2a35d0:	str	wzr, [x19, #0x70]
+25d2a35d4:	str	wzr, [x19, #0x40]
+25d2a35d8:	stp	w8, w8, [x19, #0xc8]
+25d2a35dc:	add	w8, w8, w20
+25d2a35e0:	str	w20, [x19, #0xd0]
+25d2a35e4:	stp	w8, w20, [x19, #0xd4]
+25d2a35e8:	b	0x25d2a2f78 <_MshEncoderFlush+0x1b8>
+25d2a35ec:	mov	w9, #0xff               ; =255
+25d2a35f0:	cmp	w8, #0xff
+25d2a35f4:	csel	w9, w8, w9, lo
+25d2a35f8:	ldr	x10, [x19, #0x48]
+25d2a35fc:	ldr	w11, [x19, #0x50]
+25d2a3600:	add	w12, w11, #0x1
+25d2a3604:	str	w12, [x19, #0x50]
+25d2a3608:	strb	w9, [x10, x11]
+25d2a360c:	ldr	w9, [x19, #0xcc]
+25d2a3610:	sub	w9, w9, #0x1
+25d2a3614:	str	w9, [x19, #0xcc]
+25d2a3618:	cmp	w8, #0xff
+25d2a361c:	b.lo	0x25d2a3644 <_MshEncoderFlush+0x884>
+25d2a3620:	ldr	x9, [x19, #0x48]
+25d2a3624:	ldr	w10, [x19, #0x50]
+25d2a3628:	str	w8, [x9, x10]
+25d2a362c:	ldr	w8, [x19, #0x50]
+25d2a3630:	add	w8, w8, #0x4
+25d2a3634:	str	w8, [x19, #0x50]
+25d2a3638:	ldr	w8, [x19, #0xcc]
+25d2a363c:	sub	w8, w8, #0x4
+25d2a3640:	str	w8, [x19, #0xcc]
+25d2a3644:	mov	w8, #0xc0               ; =192
+25d2a3648:	b	0x25d2a2e68 <_MshEncoderFlush+0xa8>
+25d2a364c:	add	x0, x8, x9
+25d2a3650:	bl	0x25d377e54 <_stat+0x25d377e54>
+25d2a3654:	ldr	w9, [x19, #0x18]
+25d2a3658:	sub	w11, w9, w22
+25d2a365c:	ldr	x4, [sp, #0x18]
+25d2a3660:	ldr	w14, [sp, #0x4]
+25d2a3664:	sturh	w11, [x4, #0x7]
+25d2a3668:	ldr	x8, [x19, #0x10]
+25d2a366c:	add	w12, w9, #0xa
+25d2a3670:	str	w12, [x19, #0x18]
+25d2a3674:	ldr	w10, [x19, #0x1c]
+25d2a3678:	cmp	w12, w10
+25d2a367c:	ccmp	x8, #0x0, #0x4, ls
+25d2a3680:	b.eq	0x25d2a2f38 <_MshEncoderFlush+0x178>
+25d2a3684:	ldur	w12, [x4, #0x1]
+25d2a3688:	cmp	w12, w11, uxth
+25d2a368c:	b.le	0x25d2a2f38 <_MshEncoderFlush+0x178>
+25d2a3690:	add	x8, x8, w9, uxtw
+25d2a3694:	strh	w14, [x8]
+25d2a3698:	ldr	w9, [x19, #0x60]
+25d2a369c:	strh	w9, [x8, #0x2]
+25d2a36a0:	ldr	w9, [x19, #0x50]
+25d2a36a4:	strh	w9, [x8, #0x4]
+25d2a36a8:	ldr	w9, [x19, #0x40]
+25d2a36ac:	strh	w9, [x8, #0x6]
+25d2a36b0:	ldr	w9, [x19, #0x70]
+25d2a36b4:	strh	w9, [x8, #0x8]
+25d2a36b8:	ldp	q1, q0, [x19, #0x80]
+25d2a36bc:	stur	q0, [x19, #0xb4]
+25d2a36c0:	ldr	w8, [x19, #0xa0]
+25d2a36c4:	str	w8, [x19, #0xc4]
+25d2a36c8:	stur	q1, [x19, #0xa4]
+25d2a36cc:	b	0x25d2a35b0 <_MshEncoderFlush+0x7f0>
+25d2a36d0:	mov	w23, #0x0               ; =0
+25d2a36d4:	b	0x25d2a3368 <_MshEncoderFlush+0x5a8>
+25d2a36d8:	mov	x2, x21
+25d2a36dc:	bl	0x25d377e54 <_stat+0x25d377e54>
+25d2a36e0:	b	0x25d2a2fe8 <_MshEncoderFlush+0x228>
+25d2a36e4:	bl	0x25d377d70 <_stat+0x25d377d70>

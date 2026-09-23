@@ -1,0 +1,9 @@
+settings set auto-confirm true
+target create ./g34
+br set -n msh_decode_buffer
+run dec /usr/lib/libcompression.dylib 0xe05 21 vec/t_10.bin out/lldb.out aligned
+memory read -b -o ./text_msh.bin -c 65536 $pc
+settings set target.run-args dec /usr/lib/libcompression.dylib 0xe00 21 vec/t_10.bin out/lldb2.out aligned
+run
+register read x5
+quit

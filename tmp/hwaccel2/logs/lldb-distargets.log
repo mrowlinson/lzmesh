@@ -1,0 +1,214 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-distargets.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/lldb-distargets.txt'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin' (arm64).
+(lldb) breakpoint set --name main
+Breakpoint 1: where = encspin`main, address = 0x00000001000004a0
+(lldb) run 1
+Process 35552 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin' (arm64)
+Process 35552 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001000004a0 encspin`main
+encspin`main:
+->  0x1000004a0 <+0>:  sub    sp, sp, #0x70
+    0x1000004a4 <+4>:  stp    x24, x23, [sp, #0x30]
+    0x1000004a8 <+8>:  stp    x22, x21, [sp, #0x40]
+    0x1000004ac <+12>: stp    x20, x19, [sp, #0x50]
+Target 0: (encspin) stopped.
+(lldb) dis -s 0x19cca8040 -c 3
+    0x19cca8040: adrp   x17, 327429
+    0x19cca8044: add    x17, x17, #0x9f8
+    0x19cca8048: ldr    x16, [x17]
+(lldb) dis -s 0x19cca8090 -c 3
+    0x19cca8090: adrp   x17, 327429
+    0x19cca8094: add    x17, x17, #0xd08
+    0x19cca8098: ldr    x16, [x17]
+(lldb) dis -s 0x19cca80e0 -c 3
+    0x19cca80e0: adrp   x17, 327433
+    0x19cca80e4: add    x17, x17, #0x18
+    0x19cca80e8: ldr    x16, [x17]
+(lldb) dis -s 0x19cca8120 -c 3
+    0x19cca8120: adrp   x17, 327432
+    0x19cca8124: add    x17, x17, #0xf00
+    0x19cca8128: ldr    x16, [x17]
+(lldb) dis -s 0x19cca8180 -c 3
+    0x19cca8180: adrp   x17, 327430
+    0x19cca8184: add    x17, x17, #0x230
+    0x19cca8188: ldr    x16, [x17]
+(lldb) dis -s 0x19cca8190 -c 3
+    0x19cca8190: adrp   x17, 327430
+    0x19cca8194: add    x17, x17, #0x250
+    0x19cca8198: ldr    x16, [x17]
+(lldb) dis -s 0x19cca81b0 -c 3
+    0x19cca81b0: adrp   x17, 327430
+    0x19cca81b4: add    x17, x17, #0x260
+    0x19cca81b8: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9980 -c 3
+    0x19cca9980: adrp   x17, 327430
+    0x19cca9984: add    x17, x17, #0x6e8
+    0x19cca9988: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9c50 -c 3
+    0x19cca9c50: adrp   x17, 327428
+    0x19cca9c54: add    x17, x17, #0xe58
+    0x19cca9c58: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9cb0 -c 3
+    0x19cca9cb0: adrp   x17, 327428
+    0x19cca9cb4: add    x17, x17, #0xf08
+    0x19cca9cb8: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9d30 -c 3
+    0x19cca9d30: adrp   x17, 327430
+    0x19cca9d34: add    x17, x17, #0x8b8
+    0x19cca9d38: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9d50 -c 3
+    0x19cca9d50: adrp   x17, 327428
+    0x19cca9d54: add    x17, x17, #0xfd8
+    0x19cca9d58: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9e30 -c 3
+    0x19cca9e30: adrp   x17, 327429
+    0x19cca9e34: add    x17, x17, #0x80
+    0x19cca9e38: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9f70 -c 3
+    0x19cca9f70: adrp   x17, 327429
+    0x19cca9f74: add    x17, x17, #0x228
+    0x19cca9f78: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9f80 -c 3
+    0x19cca9f80: adrp   x17, 327429
+    0x19cca9f84: add    x17, x17, #0x240
+    0x19cca9f88: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9f90 -c 3
+    0x19cca9f90: adrp   x17, 327429
+    0x19cca9f94: add    x17, x17, #0x248
+    0x19cca9f98: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9fa0 -c 3
+    0x19cca9fa0: adrp   x17, 327429
+    0x19cca9fa4: add    x17, x17, #0x268
+    0x19cca9fa8: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9fd0 -c 3
+    0x19cca9fd0: adrp   x17, 327430
+    0x19cca9fd4: add    x17, x17, #0xf00
+    0x19cca9fd8: ldr    x16, [x17]
+(lldb) dis -s 0x19cca9ff0 -c 3
+    0x19cca9ff0: adrp   x17, 327430
+    0x19cca9ff4: add    x17, x17, #0xf30
+    0x19cca9ff8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa3d0 -c 3
+    0x19ccaa3d0: adrp   x17, 327429
+    0x19ccaa3d4: add    x17, x17, #0xf70
+    0x19ccaa3d8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa530 -c 3
+    0x19ccaa530: adrp   x17, 327431
+    0x19ccaa534: add    x17, x17, #0x900
+    0x19ccaa538: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa540 -c 3
+    0x19ccaa540: adrp   x17, 327431
+    0x19ccaa544: add    x17, x17, #0x908
+    0x19ccaa548: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa570 -c 3
+    0x19ccaa570: adrp   x17, 327431
+    0x19ccaa574: add    x17, x17, #0x948
+    0x19ccaa578: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa5a0 -c 3
+    0x19ccaa5a0: adrp   x17, 327431
+    0x19ccaa5a4: add    x17, x17, #0x9d8
+    0x19ccaa5a8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa5c0 -c 3
+    0x19ccaa5c0: adrp   x17, 327431
+    0x19ccaa5c4: add    x17, x17, #0xa18
+    0x19ccaa5c8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa5d0 -c 3
+    0x19ccaa5d0: adrp   x17, 327431
+    0x19ccaa5d4: add    x17, x17, #0xa20
+    0x19ccaa5d8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa5e0 -c 3
+    0x19ccaa5e0: adrp   x17, 327431
+    0x19ccaa5e4: add    x17, x17, #0xa28
+    0x19ccaa5e8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa5f0 -c 3
+    0x19ccaa5f0: adrp   x17, 327431
+    0x19ccaa5f4: add    x17, x17, #0xa38
+    0x19ccaa5f8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa630 -c 3
+    0x19ccaa630: adrp   x17, 327430
+    0x19ccaa634: add    x17, x17, #0x4d0
+    0x19ccaa638: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa780 -c 3
+    0x19ccaa780: adrp   x17, 327430
+    0x19ccaa784: add    x17, x17, #0x700
+    0x19ccaa788: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa810 -c 3
+    0x19ccaa810: adrp   x17, 327428
+    0x19ccaa814: add    x17, x17, #0x640
+    0x19ccaa818: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa8d0 -c 3
+    0x19ccaa8d0: adrp   x17, 327428
+    0x19ccaa8d4: add    x17, x17, #0x7d0
+    0x19ccaa8d8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaa990 -c 3
+    0x19ccaa990: adrp   x17, 327430
+    0x19ccaa994: add    x17, x17, #0xa00
+    0x19ccaa998: ldr    x16, [x17]
+(lldb) dis -s 0x19ccad6f0 -c 3
+    0x19ccad6f0: adrp   x17, 327428
+    0x19ccad6f4: add    x17, x17, #0x1d0
+    0x19ccad6f8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccad7a0 -c 3
+    0x19ccad7a0: adrp   x17, 327423
+    0x19ccad7a4: add    x17, x17, #0xae0
+    0x19ccad7a8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccaf8a0 -c 3
+    0x19ccaf8a0: adrp   x17, 327423
+    0x19ccaf8a4: add    x17, x17, #0x738
+    0x19ccaf8a8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb3180 -c 3
+    0x19ccb3180: adrp   x17, 327422
+    0x19ccb3184: add    x17, x17, #0x10
+    0x19ccb3188: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb3190 -c 3
+    0x19ccb3190: adrp   x17, 327422
+    0x19ccb3194: add    x17, x17, #0x20
+    0x19ccb3198: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb37d0 -c 3
+    0x19ccb37d0: adrp   x17, 327407
+    0x19ccb37d4: add    x17, x17, #0xe00
+    0x19ccb37d8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb37f0 -c 3
+    0x19ccb37f0: adrp   x17, 327407
+    0x19ccb37f4: add    x17, x17, #0xe20
+    0x19ccb37f8: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb4720 -c 3
+    0x19ccb4720: adrp   x17, 327406
+    0x19ccb4724: add    x17, x17, #0xdf8
+    0x19ccb4728: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb4730 -c 3
+    0x19ccb4730: adrp   x17, 327406
+    0x19ccb4734: add    x17, x17, #0xe10
+    0x19ccb4738: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb4740 -c 3
+    0x19ccb4740: adrp   x17, 327406
+    0x19ccb4744: add    x17, x17, #0xe18
+    0x19ccb4748: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb4750 -c 3
+    0x19ccb4750: adrp   x17, 327406
+    0x19ccb4754: add    x17, x17, #0xe68
+    0x19ccb4758: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb4760 -c 3
+    0x19ccb4760: adrp   x17, 327421
+    0x19ccb4764: add    x17, x17, #0x868
+    0x19ccb4768: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb4770 -c 3
+    0x19ccb4770: adrp   x17, 327421
+    0x19ccb4774: add    x17, x17, #0x898
+    0x19ccb4778: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb4780 -c 3
+    0x19ccb4780: adrp   x17, 327421
+    0x19ccb4784: add    x17, x17, #0x8e0
+    0x19ccb4788: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb4790 -c 3
+    0x19ccb4790: adrp   x17, 327421
+    0x19ccb4794: add    x17, x17, #0x8f8
+    0x19ccb4798: ldr    x16, [x17]
+(lldb) dis -s 0x19ccb47a0 -c 3
+    0x19ccb47a0: adrp   x17, 327421
+    0x19ccb47a4: add    x17, x17, #0x928
+    0x19ccb47a8: ldr    x16, [x17]
+(lldb) quit

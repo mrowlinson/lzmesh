@@ -1,0 +1,57 @@
+=== simctl runtimes ===
+== Disk Images ==
+-- iOS --
+iOS 27.0 (24A434) - 41D21872-B3FC-43EA-81E8-072C88ECAAE6
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Unknown
+    Deletable: YES
+    Last Used At: 2026-09-16 16:20:01 +0000
+    Mounting Mode: Cryptex
+    Mount Policy: Automatic
+    Mount Path: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/3e800c38767f9f2c5fc86acdad7adf44565e051a.asset/AssetData
+    Size: 7.5G
+    Bundle Path: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime
+    Supported Architectures: arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/3e800c38767f9f2c5fc86acdad7adf44565e051a.asset/AssetData
+iOS 26.5 (23F77) - 3E813BD8-3B12-4B74-97B9-51A198AC0AAA
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Last Used At: 2026-09-16 18:09:31 +0000
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_23F77
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/26c9174130fa5962f3e60f2a49963194dadbae4c.asset/AssetData/Restore/094-56039-099.dmg
+    Size: 7.9G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime
+    Supported Architectures: arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/26c9174130fa5962f3e60f2a49963194dadbae4c.asset/AssetData
+=== Volumes ===
+iOS_23F77
+=== host os ===
+ProductName:		macOS
+ProductVersion:		27.0
+BuildVersion:		26A428
+arm64
+ls: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib: No such file or directory
+-rwxr-xr-x  1 root  wheel  961088 May  6 18:45 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib
+=== sha ===
+shasum: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib: No such file or directory
+5b66dd288f0b1e03206ae5cb5c2b76401c0cf38c6dbaff8b1893df8f25f7d54e  /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib
+=== file ===
+/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib: cannot open `/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib' (No such file or directory)
+/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib:                                                      Mach-O 64-bit dynamically linked shared library arm64
+=== nm counts ===
+       0
+     621
+total 7481264
+drwxr-xr-x  6 root  wheel         192 Sep  3 05:58 .
+drwxr-xr-x  3 root  wheel          96 Sep  3 05:58 ..
+-rwxr-xr-x  1 root  admin  2043297792 Sep  3 05:58 dyld_sim_shared_cache_arm64
+-rwxr-xr-x  1 root  admin  1786019840 Sep  3 05:58 dyld_sim_shared_cache_arm64.01
+-rwxr-xr-x  1 root  admin      625262 Sep  3 05:58 dyld_sim_shared_cache_arm64.atlas
+-rwxr-xr-x  1 root  admin      458923 Sep  3 05:58 dyld_sim_shared_cache_arm64.map
+Version: 3.1.666, BuildCommit: fc3a83c65b23edba60c75e950e369e60a926cc5b

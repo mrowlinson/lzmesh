@@ -1,0 +1,27 @@
+selftest_pack1=0
+== h6 in=510 gold=84 emit=84 tag_g=01 tag_e=01: IDENT
+Process:         one_plain [53101]
+Path:            /Users/USER/*/one_plain
+Load Address:    0x104bf4000
+Identifier:      one_plain
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  leaks [53098]
+Target Type:     live task
+
+Date/Time:       2026-09-17 16:34:19.875 -0400
+Launch Time:     2026-09-17 16:34:19.867 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/leaks
+
+Physical footprint:         2240K
+Physical footprint (peak):  2240K
+Idle exit:                  untracked
+----
+
+leaks Report Version: 4.0, multi-line stacks
+Process 53101: 189 nodes malloced for 15 KB
+Process 53101: 0 leaks for 0 total leaked bytes.
+

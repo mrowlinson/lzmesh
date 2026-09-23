@@ -1,0 +1,16 @@
+{
+  "input": "s08-n127-period",
+  "selector": "0xe00",
+  "raw_len": 127,
+  "stream_len": 75,
+  "stream_sha": "fdbe474f74c38808",
+  "mut": "append_garbage",
+  "check": "DEC_MUT",
+  "bucket": "DEC_ZERO_ASYM",
+  "oracle": "ok",
+  "port": "refused",
+  "mut_idx": 18,
+  "mut_len": 91,
+  "mut_sha": "3c37a1b15aabc1b7",
+  "vector": "s08-n127-period-0xe00-m18.bin"
+}

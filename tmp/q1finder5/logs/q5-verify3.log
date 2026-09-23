@@ -1,0 +1,21 @@
+P00 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7971
+P01 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+P02 pred=SKIP obs=SKIP LIT HIT enc=7979
+P03 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+P04 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7975
+P05 RAW-FALLBACK enc=8006 (unobservable)
+P06 pred=SKIP obs=TAKE S(d64,L64,tokff) MISS enc=7975
+P07 RAW-FALLBACK enc=8006 (unobservable)
+D00 RAW-FALLBACK enc=8006 (unobservable)
+D01 pred=SKIP obs=TAKE S(d64,L64,tokff) MISS enc=7975
+D02 pred=SKIP obs=TAKE S(d128,L70,tokff) MISS enc=7969
+D03 RAW-FALLBACK enc=8006 (unobservable)
+D04 RAW-FALLBACK enc=8006 (unobservable)
+D05 pred=TAKE obs=TAKE S(d1024,L70,tokff) HIT enc=7969
+F00 pred=TAKE obs=TAKE S(d64,L64,tokff) HIT enc=7944
+F01 pred=TAKE obs=TAKE S(d64,L64,tok3f) HIT enc=7912
+F02 pred=TAKE obs=TAKE S(d300,L70,tok3f) HIT enc=7913
+F03 pred=TAKE obs=TAKE S(d500,L70,tok3f) HIT enc=7908
+F04 pred=TAKE obs=TAKE S(d700,L70,tok3f) HIT enc=7908
+F05 pred=TAKE obs=TAKE S(d836,L65,tokff) HIT enc=7908
+SCORE 12/15

@@ -1,0 +1,38 @@
+L0zeros-n32768 L0 aB=    53 pB=    27 par=0 xAP=1 xPA=1 encA=   1909 encP=   3011 decA=  39290 decP=   1997 OK/OK
+L0zeros-n40000 L0 aB=    53 pB=    27 par=0 xAP=1 xPA=1 encA=   1924 encP=   2993 decA=  38388 decP=   2009 OK/OK
+L0zeros-n50000 L0 aB=    79 pB=    27 par=0 xAP=1 xPA=1 encA=   1939 encP=   1364 decA=  36364 decP=   1944 OK/OK
+L0zeros-n60000 L0 aB=    79 pB=    27 par=0 xAP=1 xPA=1 encA=   1965 encP=   2308 decA=  36923 decP=   2009 OK/OK
+L0zeros-n61000 L0 aB=    79 pB=    27 par=0 xAP=1 xPA=1 encA=   1139 encP=   2970 decA=  36615 decP=   1985 OK/OK
+L0zeros-n62000 L0 aB=    79 pB=    27 par=0 xAP=1 xPA=1 encA=   1853 encP=   2976 decA=  36300 decP=   1833 OK/OK
+L0zeros-n62500 L0 aB=    79 pB=    27 par=0 xAP=1 xPA=1 encA=   1906 encP=   2940 decA=  36571 decP=   1981 OK/OK
+L0zeros-n62800 L0 aB=    79 pB=    27 par=0 xAP=1 xPA=1 encA=   1952 encP=   2989 decA=  36768 decP=   1942 OK/OK
+L0zeros-n62879 L0 aB=    79 pB=    27 par=0 xAP=0 xPA=1 encA=   1952 encP=   1305 decA=  34304 decP=    981 OK/OK
+L0zeros-n62880 L0 aB=    79 pB=    27 par=0 xAP=0 xPA=1 encA=   1905 encP=    745 decA=  35089 decP=    720 OK/OK
+L0zeros-n62881 L0 aB=    79 pB=    53 par=0 xAP=1 xPA=1 encA=    638 encP=    509 decA=  35932 decP=   2009 OK/OK
+L0zeros-n62882 L0 aB=    79 pB=    53 par=0 xAP=1 xPA=1 encA=    246 encP=   1514 decA=  19602 decP=   1993 OK/OK
+L0zeros-n63500 L0 aB=    79 pB=    53 par=0 xAP=1 xPA=1 encA=   1971 encP=   1510 decA=  39077 decP=   2004 OK/OK
+L0zeros-n64500 L0 aB=    79 pB=    53 par=0 xAP=1 xPA=1 encA=    549 encP=    365 decA=  36857 decP=    786 OK/OK
+L0zeros-n65535 L0 aB=    79 pB=    53 par=0 xAP=1 xPA=1 encA=   1418 encP=   1328 decA=  36591 decP=   1992 OK/OK
+L0zeros-n65536 L0 aB=    79 pB= 65542 par=0 xAP=1 xPA=1 encA=   1969 encP=   1460 decA=  38370 decP=  51401 OK/OK
+L0zeros-n100000 L0 aB=    79 pB=100006 par=0 xAP=1 xPA=1 encA=   2005 encP=   1433 decA=  35817 decP=  48972 OK/OK
+L0zeros-n262144 L0 aB=   157 pB=262150 par=0 xAP=1 xPA=1 encA=   1829 encP=    942 decA=  31459 decP=  41393 OK/OK
+P9-n100        L1 aB=    38 pB=    38 par=1 xAP=1 xPA=1 encA=     93 encP=    556 decA=   1389 decP=    909 OK/OK
+P9-n100        L5 aB=    38 pB=    38 par=1 xAP=1 xPA=1 encA=     77 encP=    323 decA=   1370 decP=    926 OK/OK
+P9-n100        L9 aB=    38 pB=    38 par=1 xAP=1 xPA=1 encA=     79 encP=    297 decA=   1370 decP=    763 OK/OK
+P16-n100       L1 aB=    45 pB=    45 par=1 xAP=1 xPA=1 encA=     44 encP=    429 decA=   1370 decP=   1111 OK/OK
+P16-n100       L5 aB=    45 pB=    45 par=1 xAP=1 xPA=1 encA=     40 encP=    211 decA=   1389 decP=   1099 OK/OK
+P16-n100       L9 aB=    45 pB=    45 par=1 xAP=1 xPA=1 encA=     40 encP=    216 decA=   1370 decP=   1111 OK/OK
+P27-n100       L1 aB=    56 pB=    56 par=1 xAP=1 xPA=1 encA=     37 encP=    327 decA=   1370 decP=   1064 OK/OK
+P27-n100       L5 aB=    56 pB=    56 par=1 xAP=1 xPA=1 encA=     34 encP=    142 decA=   1389 decP=   1087 OK/OK
+P27-n100       L9 aB=    56 pB=    56 par=1 xAP=1 xPA=1 encA=     34 encP=    144 decA=   1613 decP=   1099 OK/OK
+P31-n100       L1 aB=    61 pB=    60 par=0 xAP=1 xPA=1 encA=     37 encP=    309 decA=   1389 decP=   1075 OK/OK
+P31-n100       L5 aB=    60 pB=    60 par=1 xAP=1 xPA=1 encA=     33 encP=     85 decA=   1613 decP=    990 OK/OK
+P31-n100       L9 aB=    60 pB=    60 par=1 xAP=1 xPA=1 encA=     33 encP=    101 decA=   1370 decP=   1064 OK/OK
+P32-n100       L1 aB=    61 pB=    61 par=1 xAP=1 xPA=1 encA=     39 encP=    293 decA=   1613 decP=   1053 OK/OK
+P32-n100       L5 aB=    61 pB=    61 par=1 xAP=1 xPA=1 encA=     35 encP=     78 decA=   1389 decP=   1064 OK/OK
+P32-n100       L9 aB=    61 pB=    61 par=1 xAP=1 xPA=1 encA=     35 encP=    123 decA=   1389 decP=   1064 OK/OK
+AABA-n100      L5 aB=    29 pB=    28 par=0 xAP=1 xPA=1 encA=     81 encP=    265 decA=   1370 decP=    980 OK/OK
+AABA-n400      L5 aB=    33 pB=    32 par=0 xAP=1 xPA=1 encA=    276 encP=    359 decA=   4819 decP=    993 OK/OK
+altAB-n35      L5 aB=    25 pB=    25 par=1 xAP=1 xPA=1 encA=     31 encP=    227 decA=    565 decP=    522 OK/OK
+P7-n100        L5 aB=    31 pB=    31 par=1 xAP=1 xPA=1 encA=     79 encP=    234 decA=   1613 decP=   1333 OK/OK
+wrote perfmust_extra.tsv (37 cells)

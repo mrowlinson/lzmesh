@@ -1,0 +1,72 @@
+(lldb) command source -s 0 's76_rand64k.lldb'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/s76_rand64k.lldb'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe' (arm64).
+(lldb) br set -n compression_decode_buffer
+Breakpoint 1: where = libcompression.dylib`compression_decode_buffer, address = 0x000000019174d5a4
+(lldb) run rand64k
+Process 66344 launched: '/Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe' (arm64)
+Process 66344 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x00000001963095a4 libcompression.dylib`compression_decode_buffer
+libcompression.dylib`compression_decode_buffer:
+->  0x1963095a4 <+0>:  pacibsp 
+    0x1963095a8 <+4>:  stp    x28, x27, [sp, #-0x60]!
+    0x1963095ac <+8>:  stp    x26, x25, [sp, #0x10]
+    0x1963095b0 <+12>: stp    x24, x23, [sp, #0x20]
+Target 0: (dyn_probe) stopped.
+(lldb) p (unsigned long)compression_decode_scratch_buffer_size(0xe05)
+(unsigned long) 65536
+(lldb) memory region $x4
+[0x000000010000c000-0x00000001001ac000) rw- __DATA
+Modified memory (dirty) page list provided, 95 entries.
+Dirty pages: 0x10000c000, 0x100010000, 0x100014000, 0x100018000, 0x10001c000, 0x100020000, 0x100024000, 0x100028000, 0x100038000, 0x10003c000, 0x100040000, 0x100048000, 0x10004c000, 0x100064000, 0x100068000, 0x10006c000, 0x100070000, 0x100074000, 0x100078000, 0x10007c000, 0x100080000, 0x100084000, 0x100088000, 0x10008c000, 0x100090000, 0x100094000, 0x100098000, 0x10009c000, 0x1000a0000, 0x1000a4000, 0x1000a8000, 0x1000ac000, 0x1000b0000, 0x1000b4000, 0x1000b8000, 0x1000bc000, 0x1000c0000, 0x1000c4000, 0x1000c8000, 0x1000cc000, 0x1000d0000, 0x1000d4000, 0x1000d8000, 0x1000dc000, 0x1000e0000, 0x1000e4000, 0x1000e8000, 0x1000ec000, 0x1000f0000, 0x1000f4000, 0x1000f8000, 0x1000fc000, 0x100100000, 0x100104000, 0x100108000, 0x10010c000, 0x100110000, 0x100114000, 0x100118000, 0x10011c000, 0x100120000, 0x100124000, 0x100128000, 0x10012c000, 0x100130000, 0x100134000, 0x100138000, 0x10013c000, 0x100140000, 0x100144000, 0x100148000, 0x10014c000, 0x100150000, 0x100154000, 0x100158000, 0x10015c000, 0x100160000, 0x100164000, 0x100168000, 0x10016c000, 0x100170000, 0x100174000, 0x100178000, 0x10017c000, 0x100180000, 0x100184000, 0x100188000, 0x10018c000, 0x100190000, 0x100194000, 0x100198000, 0x10019c000, 0x1001a0000, 0x1001a4000, 0x1001a8000.
+(lldb) expr unsigned long $sc = $x4
+(lldb) expr unsigned long $dst = $x0
+(lldb) memory read -b -o ./pre_rand64k.bin -c 65536 $sc
+65536 bytes written to 'pre_rand64k.bin'
+(lldb) memory read -f x -s 2 -c 16 $sc
+0x10018af94: 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5
+0x10018afa4: 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5
+(lldb) memory read -f x -s 4 -c 8 $sc
+0x10018af94: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+0x10018afa4: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+(lldb) watchpoint set expression -w write -s 1 -- (char *)$dst
+Watchpoint created: Watchpoint 1: addr = 0x10019af94 size = 1 state = enabled type = w
+    watchpoint spec = '(char *)$dst'
+    watchpoint resources:
+       #0: addr = 0x10019af94 size = 1
+Watchpoint 1 hit:
+    
+new value: 0x5a5a5a5a5a5a5a5a
+(lldb) watchpoint command add 1
+(lldb) continue
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 1
+   * frame #0: 0x0000000185453db0 libsystem_platform.dylib`_platform_memmove + 80
+     frame #1: 0x000000019630de44 libcompression.dylib`msh_decode_buffer + 612
+     frame #2: 0x00000001963097b0 libcompression.dylib`compression_decode_buffer + 524
+
+Watchpoint 1 hit:
+old value: 0x5a5a5a5a5a5a5a5a
+new value: 0x51d1cbecbad4f9e2
+Process 66344 resuming
+Process 66344 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = watchpoint 1
+       frame #0: 0x0000000185453db0 libsystem_platform.dylib`_platform_memmove + 80
+libsystem_platform.dylib`_platform_memmove:
+->  0x185453db0 <+80>: subs   x2, x2, #0x40
+    0x185453db4 <+84>: b.ls   0x185453dd0               ; <+112>
+    0x185453db8 <+88>: stnp   q0, q1, [x3]
+    0x185453dbc <+92>: add    x3, x3, #0x20
+Target 0: (dyn_probe) stopped.
+(lldb) p/x $pc
+(unsigned long) 0x0000000185453db0
+(lldb) memory read -b -o ./post_rand64k.bin -c 65536 $sc
+65536 bytes written to 'post_rand64k.bin'
+(lldb) memory read -f x -s 2 -c 16 $sc
+0x10018af94: 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5
+0x10018afa4: 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5 0xa5a5
+(lldb) memory read -f x -s 4 -c 8 $sc
+0x10018af94: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+0x10018afa4: 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5 0xa5a5a5a5
+(lldb) quit

@@ -1,0 +1,10 @@
+=== forge R8E1a cap=0 expect=0 enclen=151327 ===
+--- L0 ---
+dec enclen=151327 cap=0 scratch=null ret=0
+--- L1 ---
+STATUS: dec enclen=151327 cap=0 scratch=null ret=0
+--- L2 ---
+STATUS: dec enclen=151327 cap=0 scratch=null ret=0
+declen L0=0 L1=0 L2=0
+CROSSLEG=SAME
+EXPECT=PASS

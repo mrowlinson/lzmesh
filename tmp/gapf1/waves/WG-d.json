@@ -1,0 +1,410 @@
+[
+ {
+  "cell": "F1-078",
+  "meta": {
+   "kill": false,
+   "seed": 0,
+   "wave": "WG-d",
+   "suffix": 96,
+   "cell": "F1-078",
+   "file": "F1-078.bin",
+   "len": 316
+  },
+  "legs": {
+   "E05": {
+    "harness": {
+     "in": "316",
+     "enc": "222",
+     "dec": "316",
+     "mok": "1",
+     "enc_scratch": "1388428",
+     "dec_scratch": "65536"
+    },
+    "enc_len": 222,
+    "enc_head": "013c010000ce00d3000102030405060708090a0b0c0d0e0f1011121314151617",
+    "walk_ok": true,
+    "nblocks": 1,
+    "b0": {
+     "type": "comp",
+     "ds": 316,
+     "bo": 206,
+     "fo": 211,
+     "flags": 512,
+     "tc": 4,
+     "lc": 7,
+     "litc": 185,
+     "dc": 1,
+     "modes": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mode_names": [
+      "RAW",
+      "RAW",
+      "RAW",
+      "REPEAT"
+     ],
+     "region": 5,
+     "br_overrun": false,
+     "replay_note": null,
+     "replay_error": null
+    },
+    "suffix_zero_assumed": false,
+    "len_used": "7/7",
+    "dist_used": "1/1",
+    "toks_abs": [
+     [
+      0,
+      40,
+      39,
+      12,
+      30,
+      1,
+      "ea",
+      null,
+      0
+     ],
+     [
+      1,
+      90,
+      38,
+      12,
+      30,
+      0,
+      "c7",
+      0,
+      null
+     ],
+     [
+      2,
+      140,
+      38,
+      12,
+      30,
+      0,
+      "c7",
+      0,
+      null
+     ],
+     [
+      3,
+      221,
+      69,
+      95,
+      1,
+      0,
+      "cf",
+      1,
+      null
+     ]
+    ],
+    "term": "n(95,0,1)"
+   },
+   "E09": {
+    "harness": {
+     "in": "316",
+     "enc": "222",
+     "dec": "316",
+     "mok": "1",
+     "enc_scratch": "8728460",
+     "dec_scratch": "65536"
+    },
+    "enc_len": 222,
+    "enc_head": "013c010000ce00d3000102030405060708090a0b0c0d0e0f1011121314151617",
+    "walk_ok": true,
+    "nblocks": 1,
+    "b0": {
+     "type": "comp",
+     "ds": 316,
+     "bo": 206,
+     "fo": 211,
+     "flags": 512,
+     "tc": 4,
+     "lc": 7,
+     "litc": 185,
+     "dc": 1,
+     "modes": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mode_names": [
+      "RAW",
+      "RAW",
+      "RAW",
+      "REPEAT"
+     ],
+     "region": 5,
+     "br_overrun": false,
+     "replay_note": null,
+     "replay_error": null
+    },
+    "suffix_zero_assumed": false,
+    "len_used": "7/7",
+    "dist_used": "1/1",
+    "toks_abs": [
+     [
+      0,
+      40,
+      39,
+      12,
+      30,
+      1,
+      "ea",
+      null,
+      0
+     ],
+     [
+      1,
+      90,
+      38,
+      12,
+      30,
+      0,
+      "c7",
+      0,
+      null
+     ],
+     [
+      2,
+      140,
+      38,
+      12,
+      30,
+      0,
+      "c7",
+      0,
+      null
+     ],
+     [
+      3,
+      221,
+      69,
+      95,
+      1,
+      0,
+      "cf",
+      1,
+      null
+     ]
+    ],
+    "term": "n(95,0,1)"
+   }
+  },
+  "auto_E05": "toks=4 starts=[40, 90, 140, 221]",
+  "auto_E09": "toks=4"
+ },
+ {
+  "cell": "F1-079",
+  "meta": {
+   "kill": true,
+   "seed": 0,
+   "wave": "WG-d",
+   "suffix": 96,
+   "cell": "F1-079",
+   "file": "F1-079.bin",
+   "len": 316
+  },
+  "legs": {
+   "E05": {
+    "harness": {
+     "in": "316",
+     "enc": "224",
+     "dec": "316",
+     "mok": "1",
+     "enc_scratch": "1388428",
+     "dec_scratch": "65536"
+    },
+    "enc_len": 224,
+    "enc_head": "013c010000d000d5000102030405060708090a0b0c0d0e0f1011121314151617",
+    "walk_ok": true,
+    "nblocks": 1,
+    "b0": {
+     "type": "comp",
+     "ds": 316,
+     "bo": 208,
+     "fo": 213,
+     "flags": 512,
+     "tc": 4,
+     "lc": 7,
+     "litc": 187,
+     "dc": 1,
+     "modes": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mode_names": [
+      "RAW",
+      "RAW",
+      "RAW",
+      "REPEAT"
+     ],
+     "region": 5,
+     "br_overrun": false,
+     "replay_note": null,
+     "replay_error": null
+    },
+    "suffix_zero_assumed": false,
+    "len_used": "7/7",
+    "dist_used": "1/1",
+    "toks_abs": [
+     [
+      0,
+      40,
+      39,
+      12,
+      30,
+      1,
+      "ea",
+      null,
+      0
+     ],
+     [
+      1,
+      90,
+      38,
+      12,
+      30,
+      0,
+      "c7",
+      0,
+      null
+     ],
+     [
+      2,
+      142,
+      40,
+      10,
+      30,
+      0,
+      "c7",
+      0,
+      null
+     ],
+     [
+      3,
+      221,
+      69,
+      95,
+      1,
+      0,
+      "cf",
+      1,
+      null
+     ]
+    ],
+    "term": "n(95,0,1)"
+   },
+   "E09": {
+    "harness": {
+     "in": "316",
+     "enc": "224",
+     "dec": "316",
+     "mok": "1",
+     "enc_scratch": "8728460",
+     "dec_scratch": "65536"
+    },
+    "enc_len": 224,
+    "enc_head": "013c010000d000d5000102030405060708090a0b0c0d0e0f1011121314151617",
+    "walk_ok": true,
+    "nblocks": 1,
+    "b0": {
+     "type": "comp",
+     "ds": 316,
+     "bo": 208,
+     "fo": 213,
+     "flags": 512,
+     "tc": 4,
+     "lc": 7,
+     "litc": 187,
+     "dc": 1,
+     "modes": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mode_names": [
+      "RAW",
+      "RAW",
+      "RAW",
+      "REPEAT"
+     ],
+     "region": 5,
+     "br_overrun": false,
+     "replay_note": null,
+     "replay_error": null
+    },
+    "suffix_zero_assumed": false,
+    "len_used": "7/7",
+    "dist_used": "1/1",
+    "toks_abs": [
+     [
+      0,
+      40,
+      39,
+      12,
+      30,
+      1,
+      "ea",
+      null,
+      0
+     ],
+     [
+      1,
+      90,
+      38,
+      12,
+      30,
+      0,
+      "c7",
+      0,
+      null
+     ],
+     [
+      2,
+      142,
+      40,
+      10,
+      30,
+      0,
+      "c7",
+      0,
+      null
+     ],
+     [
+      3,
+      221,
+      69,
+      95,
+      1,
+      0,
+      "cf",
+      1,
+      null
+     ]
+    ],
+    "term": "n(95,0,1)"
+   }
+  },
+  "auto_E05": "toks=4 starts=[40, 90, 142, 221]",
+  "auto_E09": "toks=4"
+ },
+ {
+  "cell": "F1-080",
+  "meta": {
+   "cell": "F1-080",
+   "wave": "WG-d",
+   "file": null,
+   "pred": "local@L9",
+   "note": "rerun F1-078/079 @E09"
+  },
+  "legs": {},
+  "auto_E05": "-"
+ }
+]

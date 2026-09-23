@@ -1,0 +1,17 @@
+ab50: nat=['ff', '01', 'fe', '00', 'fe', '00', 'fe'] kill00=['REF', 'REF', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=2
+A50B50: nat=['01', '81', '80', '80', '80', '80', '80'] kill00=['REF', 'REF', 'SAME', 'SAME', 'SAME', 'SAME', 'SAME'] R=2
+uc2-100: nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill00=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
+uc2-90: nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill00=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
+uc2-95: nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill00=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
+uc2-105: nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill00=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
+uc2-110: nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill00=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
+skew2: nat=['01', '01', '00', '00', '00', '00', '00'] kill00=['REF', 'REF', 'SAME', 'SAME', 'SAME', 'SAME', 'SAME'] R=2
+N1-regime base: uc2-100
+  tag11: H1:SAME H2:REF H3:REF H4:REF H5:REF H6:REF H7:REF
+  tag01: H1:DIFF H2:REF H3:REF H4:REF H5:REF H6:REF H7:REF
+  tag10: H1:REF H2:DIFF H3:SAME H4:DIFF H5:SAME H6:DIFF H7:SAME
+ab50 tag11: H1:SAME H2:DIFF H3:REF H4:REF H5:REF H6:REF H7:REF nat=['ff', '01', 'fe', '00', 'fe', '00', 'fe']
+dist-edge: base m4=0 edge@277
+  n=276 COMP ds=276 bo=63 fo=178 m=0012 tc=40 lc=20 lic=159 dc=34 len=189 end=True RT=True
+  n=277 COMP ds=277 bo=9 fo=178 m=0492 tc=41 lc=20 lic=156 dc=35 len=189 end=True RT=True
+Q7e2 oracle decodes: 95

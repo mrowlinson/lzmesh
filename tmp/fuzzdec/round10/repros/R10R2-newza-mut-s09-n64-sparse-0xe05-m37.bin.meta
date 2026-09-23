@@ -1,0 +1,15 @@
+{
+  "name": "R10R2-newza-mut",
+  "file": "R10R2-newza-mut-s09-n64-sparse-0xe05-m37.bin",
+  "shard": "04",
+  "input": "s09-n64-sparse",
+  "selector": "0xe05",
+  "mut": "bit1",
+  "mut_idx": 37,
+  "raw_len": 64,
+  "stream_len": 25,
+  "sha16": "d5737838828bceb1",
+  "head": "01400000000e000e0000cc00873448000100010003000000",
+  "bucket": "DEC_ZERO_ASYM",
+  "verify": "oracle=ok port=refused olen=64"
+}

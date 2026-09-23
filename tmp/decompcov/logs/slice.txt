@@ -1,0 +1,154 @@
+===== 270sim base=0x25d29f640 size=396484 =====
+codec span 0x25d29ffa4..0x25d2a37a0 total=14332B nranges=7
+  codec-SME: 0/1
+  codec-CRYPTO: 0/0
+  codec-MOPS: 0/0
+  codec-SYSREG: 0/0
+  codec-TRAP: 0/8
+  codec-EVENT: 0/0
+  codec-BARRIER: 0/0
+  codec-CACHE: 0/0
+  codec-SVE: 0/6
+  codec-NEON_ldst: 10/59
+    0x25d2a3084 _MshEncoderFlush+0x2c4 :: st1 {v3.s}[2], [x1]
+    0x25d2a3088 _MshEncoderFlush+0x2c8 :: st1 {v3.s}[3], [x2]
+    0x25d2a30b4 _MshEncoderFlush+0x2f4 :: st1 {v3.s}[2], [x15]
+    0x25d2a30c4 _MshEncoderFlush+0x304 :: st1 {v3.s}[3], [x16]
+    0x25d2a3404 _MshEncoderFlush+0x644 :: ld1 {v1.s}[1], [x12]
+    0x25d2a340c _MshEncoderFlush+0x64c :: ld1 {v1.s}[2], [x12], #4
+    0x25d2a3410 _MshEncoderFlush+0x650 :: ld1 {v1.s}[3], [x13]
+    0x25d2a3418 _MshEncoderFlush+0x658 :: ld1 {v2.s}[1], [x13]
+    0x25d2a3420 _MshEncoderFlush+0x660 :: ld1 {v2.s}[2], [x12]
+    0x25d2a3424 _MshEncoderFlush+0x664 :: ld1 {v2.s}[3], [x13]
+  codec-TBL: 0/73
+  codec-PAC: 0/0
+  codec-HINT: 0/0
+  codec-BLR: 0/22
+  codec-BLexternal: 17/682
+    tgt=0x25d377e54 n=11 in:__stubs@__TEXT e.g.callers=['0x25d2a0214', '0x25d2a0b10', '0x25d2a0e18', '0x25d2a11e8', '0x25d2a2004', '0x25d2a2350']
+    tgt=0x25d377d70 n=2 in:__stubs@__TEXT e.g.callers=['0x25d2a0dc4', '0x25d2a36e4']
+    tgt=0x25d377d7c n=2 in:__stubs@__TEXT e.g.callers=['0x25d2a1088', '0x25d2a10a8']
+    tgt=0x25d377e6c n=1 in:__stubs@__TEXT e.g.callers=['0x25d2a0e5c']
+    tgt=0x25d377e60 n=1 in:__stubs@__TEXT e.g.callers=['0x25d2a34d8']
+  codec-FAILS: 0/238 []
+  full-TRAP breakdown:
+    brk: 8
+  full PAC=0 HINT=0 BLR=22 BLext=682
+
+===== 265sim base=0x640 size=371132 =====
+codec span 0x1ac48..0x1e384 total=14140B nranges=7
+  codec-SME: 0/1
+  codec-CRYPTO: 0/0
+  codec-MOPS: 0/0
+  codec-SYSREG: 0/0
+  codec-TRAP: 0/8
+  codec-EVENT: 0/0
+  codec-BARRIER: 0/0
+  codec-CACHE: 0/0
+  codec-SVE: 0/6
+  codec-NEON_ldst: 0/32
+  codec-TBL: 0/72
+  codec-PAC: 0/0
+  codec-HINT: 0/0
+  codec-BLR: 0/33
+  codec-BLexternal: 17/648
+    tgt=0x5b0d4 n=11 in:__stubs@__TEXT e.g.callers=['0x1aeb4', '0x1b79c', '0x1baa0', '0x1be6c', '0x1cc90', '0x1cfdc']
+    tgt=0x5affc n=2 in:__stubs@__TEXT e.g.callers=['0x1ba4c', '0x1e2c8']
+    tgt=0x5b008 n=2 in:__stubs@__TEXT e.g.callers=['0x1bd04', '0x1bd24']
+    tgt=0x5b0ec n=1 in:__stubs@__TEXT e.g.callers=['0x1bae4']
+    tgt=0x5b0e0 n=1 in:__stubs@__TEXT e.g.callers=['0x1e104']
+  codec-FAILS: 0/238 []
+  full-TRAP breakdown:
+    brk: 8
+  full PAC=0 HINT=0 BLR=33 BLext=648
+
+===== 2651dev base=0x2a2d33780 size=379696 =====
+codec span 0x2a2d59054..0x2a2d5c75c total=14088B nranges=7
+  codec-SME: 0/1
+  codec-CRYPTO: 0/0
+  codec-MOPS: 0/0
+  codec-SYSREG: 0/0
+  codec-TRAP: 0/44
+  codec-EVENT: 0/0
+  codec-BARRIER: 0/0
+  codec-CACHE: 0/0
+  codec-SVE: 0/6
+  codec-NEON_ldst: 0/32
+  codec-TBL: 0/72
+  codec-PAC: 10/725
+    0x2a2d5905c _pal_decode_buffer+0x0 :: pacibsp 
+    0x2a2d59e3c _pal_decode_buffer+0xde0 :: retab 
+    0x2a2d59e60 _PalDecoderFetchStream+0x0 :: pacibsp 
+    0x2a2d59f20 _PalDecoderFetchStream+0xc0 :: retab 
+    0x2a2d59f8c _pal_encode_buffer+0x10 :: pacibsp 
+    0x2a2d5bdf8 _pal_encode_buffer+0x1e7c :: autibsp 
+    0x2a2d5be10 _PalEncoderFlush+0x0 :: pacibsp 
+    0x2a2d5bf84 _PalEncoderFlush+0x174 :: retab 
+    0x2a2d5c6a0 _PalEncoderAppendStream+0x4 :: pacibsp 
+    0x2a2d5c754 _PalEncoderAppendStream+0xb8 :: autibsp 
+  codec-HINT: 0/0
+  codec-BLR: 0/0
+  codec-BLexternal: 17/710
+    tgt=0x2a2d903e0 n=11 in:__auth_stubs@__TEXT e.g.callers=['0x2a2d592c4', '0x2a2d59bac', '0x2a2d59eb4', '0x2a2d5a284', '0x2a2d5b090', '0x2a2d5b3dc']
+    tgt=0x2a9ae6a40 n=2 in:? e.g.callers=['0x2a2d59e5c', '0x2a2d5c698']
+    tgt=0x2a9ae6a50 n=2 in:? e.g.callers=['0x2a2d5a11c', '0x2a2d5a13c']
+    tgt=0x2a2d90400 n=1 in:__auth_stubs@__TEXT e.g.callers=['0x2a2d59ef8']
+    tgt=0x2a2d903f0 n=1 in:__auth_stubs@__TEXT e.g.callers=['0x2a2d5c4d4']
+  codec-FAILS: 0/238 []
+  full-TRAP breakdown:
+    brk: 44
+  full PAC=725 HINT=0 BLR=0 BLext=710
+
+===== host base=0x1963037c0 size=414668 =====
+codec span 0x19630dbd8..0x196311500 total=14632B nranges=1
+  codec-SME: 0/1
+  codec-CRYPTO: 0/0
+  codec-MOPS: 0/0
+  codec-SYSREG: 0/0
+  codec-TRAP: 0/115
+  codec-EVENT: 0/0
+  codec-BARRIER: 0/0
+  codec-CACHE: 0/0
+  codec-SVE: 0/6
+  codec-NEON_ldst: 16/78
+    0x196310d98 sub_0x196310a9c :: st1 {v3.s}[2], [x16]
+    0x196310d9c sub_0x196310a9c :: st1 {v3.s}[3], [x7]
+    0x196310dc8 sub_0x196310a9c :: st1 {v3.s}[2], [x16]
+    0x196310dcc sub_0x196310a9c :: st1 {v3.s}[3], [x0]
+    0x19631110c sub_0x196310a9c :: ld1 {v0.s}[1], [x11]
+    0x196311110 sub_0x196310a9c :: ld1 {v0.s}[2], [x12]
+    0x196311114 sub_0x196310a9c :: ld1 {v0.s}[3], [x13]
+    0x196311124 sub_0x196310a9c :: ld1 {v1.s}[1], [x11]
+    0x196311128 sub_0x196310a9c :: ld1 {v1.s}[2], [x12]
+    0x19631112c sub_0x196310a9c :: ld1 {v1.s}[3], [x13]
+    0x19631113c sub_0x196310a9c :: ld1 {v2.s}[1], [x11]
+    0x196311144 sub_0x196310a9c :: ld1 {v2.s}[2], [x12]
+    0x196311148 sub_0x196310a9c :: ld1 {v2.s}[3], [x11]
+    0x196311158 sub_0x196310a9c :: ld1 {v3.s}[1], [x11]
+    0x19631115c sub_0x196310a9c :: ld1 {v3.s}[2], [x12]
+    0x196311160 sub_0x196310a9c :: ld1 {v3.s}[3], [x13]
+  codec-TBL: 0/73
+  codec-PAC: 10/926
+    0x19630dbe0 sub_0x19630dbe0 :: pacibsp 
+    0x19630ea00 sub_0x19630dbe0 :: retab 
+    0x19630ea28 sub_0x19630ea28 :: pacibsp 
+    0x19630eae8 sub_0x19630ea28 :: retab 
+    0x19630eb50 sub_0x19630eb40 :: pacibsp 
+    0x196310a84 sub_0x19630eb40 :: autibsp 
+    0x196310a9c sub_0x196310a9c :: pacibsp 
+    0x196310c94 sub_0x196310a9c :: retab 
+    0x196311444 sub_0x196311440 :: pacibsp 
+    0x1963114f8 sub_0x196311440 :: autibsp 
+  codec-HINT: 0/0
+  codec-BLR: 0/0
+  codec-BLexternal: 17/729
+    tgt=0x19cca8180 n=11 in:? e.g.callers=['0x19630de40', '0x19630e77c', '0x19630ea7c', '0x19630f7d8', '0x19630fb24', '0x1963104fc']
+    tgt=0x19cca8040 n=2 in:? e.g.callers=['0x19630ea24', '0x19631143c']
+    tgt=0x19cca8090 n=2 in:? e.g.callers=['0x19630ecec', '0x19630ed0c']
+    tgt=0x19cca9f90 n=1 in:? e.g.callers=['0x19630eac0']
+    tgt=0x19cca9f80 n=1 in:? e.g.callers=['0x196311214']
+  codec-FAILS: 0/238 []
+  full-TRAP breakdown:
+    brk: 115
+  full PAC=926 HINT=0 BLR=0 BLext=729
+

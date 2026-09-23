@@ -1,0 +1,44 @@
+-n K00 
+ret=42 exp=42 mok=PASS ds=65536
+-n K01 
+ret=42 exp=42 mok=PASS ds=65536
+-n K02 
+ret=42 exp=42 mok=PASS ds=65536
+-n K03 
+ret=0 exp=42 mok=FAIL ds=65536
+-n K04 
+ret=0 exp=42 mok=FAIL ds=65536
+-n K05 
+ret=0 exp=42 mok=FAIL ds=65536
+-n K06 
+ret=0 exp=42 mok=FAIL ds=65536
+-n K07 
+ret=42 exp=42 mok=PASS ds=65536
+-n K08 
+ret=42 exp=42 mok=PASS ds=65536
+-n K09 
+ret=42 exp=42 mok=PASS ds=65536
+-n D00 
+ret=40 exp=40 mok=PASS ds=65536
+-n D01 
+ret=39 exp=39 mok=PASS ds=65536
+-n D02 
+ret=76 exp=76 mok=PASS ds=65536
+-n D03 
+ret=129 exp=129 mok=PASS ds=65536
+-n D04 
+ret=0 exp=42 mok=FAIL ds=65536
+-n D05 
+ret=42 exp=42 mok=PASS ds=65536
+-n D06 
+ret=42 exp=42 mok=PASS ds=65536
+-n D07 
+ret=145 exp=145 mok=PASS ds=65536
+-n M00 
+ret=42 exp=42 mok=PASS ds=65536
+-n M01 
+ret=47 exp=47 mok=PASS ds=65536
+-n M02 
+ret=42 exp=42 mok=PASS ds=65536
+-n M03 
+ret=42 exp=42 mok=PASS ds=65536

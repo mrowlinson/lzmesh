@@ -1,0 +1,105 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraglob/lldb_trace2.cmds'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraglob/lldb_trace2.cmds'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraglob/glob_probe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraglob/glob_probe' (arm64).
+(lldb) br set -n MshEncoderAppendStream
+Breakpoint 1: where = libcompression.dylib`MshEncoderAppendStream, address = 0x0000000191755440
+(lldb) br set -n MshEncoderFlush
+Breakpoint 2: where = libcompression.dylib`MshEncoderFlush, address = 0x0000000191754a9c
+(lldb) run
+Process 88362 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraglob/glob_probe' (arm64)
+Process 88362 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       frame #0: 0x0000000196310a9c libcompression.dylib`MshEncoderFlush
+libcompression.dylib`MshEncoderFlush:
+->  0x196310a9c <+0>:  pacibsp 
+    0x196310aa0 <+4>:  sub    sp, sp, #0x170
+    0x196310aa4 <+8>:  stp    x28, x27, [sp, #0x110]
+    0x196310aa8 <+12>: stp    x26, x25, [sp, #0x120]
+Target 0: (glob_probe) stopped.
+(lldb) bt 3
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+   * frame #0: 0x0000000196310a9c libcompression.dylib`MshEncoderFlush
+     frame #1: 0x00000001963109c0 libcompression.dylib`msh_encode_buffer + 7808
+     frame #2: 0x0000000196354c24 libcompression.dylib`compression_encode_buffer + 588
+(lldb) register read x0 x1 x2 x3 x4 x30
+      x0 = 0x000000016fdfe908
+      x1 = 0x0000000000010000
+      x2 = 0x00000077f284eda0
+      x3 = 0x0000000000010000
+      x4 = 0x00000077f2852da0
+      lr = 0x00000001963109c0  libcompression.dylib`msh_encode_buffer + 7808
+(lldb) c
+Process 88362 resuming
+Process 88362 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000196311440 libcompression.dylib`MshEncoderAppendStream
+libcompression.dylib`MshEncoderAppendStream:
+->  0x196311440 <+0>:  cbz    w3, 0x1963114ac           ; <+108>
+    0x196311444 <+4>:  pacibsp 
+    0x196311448 <+8>:  stp    x22, x21, [sp, #-0x30]!
+    0x19631144c <+12>: stp    x20, x19, [sp, #0x10]
+Target 0: (glob_probe) stopped.
+(lldb) register read x0 x1 x2 x3 x0
+      x0 = 0x000000016fdfe908
+      x1 = 0x000000016fdfe780
+      x2 = 0x00000077f2802200
+      x3 = 0x0000000000000001
+      x0 = 0x000000016fdfe908
+(lldb) c
+Process 88362 resuming
+Process 88362 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000196311440 libcompression.dylib`MshEncoderAppendStream
+libcompression.dylib`MshEncoderAppendStream:
+->  0x196311440 <+0>:  cbz    w3, 0x1963114ac           ; <+108>
+    0x196311444 <+4>:  pacibsp 
+    0x196311448 <+8>:  stp    x22, x21, [sp, #-0x30]!
+    0x19631144c <+12>: stp    x20, x19, [sp, #0x10]
+Target 0: (glob_probe) stopped.
+(lldb) register read x0 x1 x2 x3 x0
+      x0 = 0x000000016fdfe908
+      x1 = 0x000000016fdfe780
+      x2 = 0x00000077f2811800
+      x3 = 0x0000000000000001
+      x0 = 0x000000016fdfe908
+(lldb) c
+Process 88362 resuming
+Process 88362 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000196311440 libcompression.dylib`MshEncoderAppendStream
+libcompression.dylib`MshEncoderAppendStream:
+->  0x196311440 <+0>:  cbz    w3, 0x1963114ac           ; <+108>
+    0x196311444 <+4>:  pacibsp 
+    0x196311448 <+8>:  stp    x22, x21, [sp, #-0x30]!
+    0x19631144c <+12>: stp    x20, x19, [sp, #0x10]
+Target 0: (glob_probe) stopped.
+(lldb) register read x0 x1 x2 x3 x0
+      x0 = 0x000000016fdfe908
+      x1 = 0x000000016fdfe780
+      x2 = 0x00000077f2815800
+      x3 = 0x0000000000000005
+      x0 = 0x000000016fdfe908
+(lldb) c
+Process 88362 resuming
+Process 88362 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000196311440 libcompression.dylib`MshEncoderAppendStream
+libcompression.dylib`MshEncoderAppendStream:
+->  0x196311440 <+0>:  cbz    w3, 0x1963114ac           ; <+108>
+    0x196311444 <+4>:  pacibsp 
+    0x196311448 <+8>:  stp    x22, x21, [sp, #-0x30]!
+    0x19631144c <+12>: stp    x20, x19, [sp, #0x10]
+Target 0: (glob_probe) stopped.
+(lldb) register read x0 x1 x2 x3 x0
+      x0 = 0x000000016fdfe908
+      x1 = 0x000000016fdfe780
+      x2 = 0x00000077f2819820
+      x3 = 0x0000000000000000
+      x0 = 0x000000016fdfe908
+(lldb) c
+dec_scratch=65536 enc_scratch=1388428 enc=27 dec=65536 match=1
+Process 88362 resuming
+Process 88362 exited with status = 0 (0x00000000)
+(lldb) register read x0 x1 x2 x3 x0
+error: Command requires a process which is currently stopped.

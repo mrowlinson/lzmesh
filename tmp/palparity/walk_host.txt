@@ -1,0 +1,66 @@
+c00_empty: in=0 enc=1 blocks=0 (raw=0 comp=0) sum=0 ok=True
+c01_oneA: in=1 enc=7 blocks=1 (raw=1 comp=0) sum=1 ok=True
+    blk0: raw off=0 rs=1
+c02_twoAB: in=2 enc=8 blocks=1 (raw=1 comp=0) sum=2 ok=True
+    blk0: raw off=0 rs=2
+c03_run21: in=21 enc=27 blocks=1 (raw=1 comp=0) sum=21 ok=True
+    blk0: raw off=0 rs=21
+c04_run22: in=22 enc=23 blocks=1 (raw=0 comp=1) sum=22 ok=True
+    blk0: comp off=0 rs=22 bo=12 fo=12 flags=0x0049 tok=1 len=1 lit=1 dist=0
+c05_run1k: in=1024 enc=27 blocks=1 (raw=0 comp=1) sum=1024 ok=True
+    blk0: comp off=0 rs=1024 bo=16 fo=16 flags=0x0009 tok=1 len=5 lit=1 dist=0
+c06_run64k: in=65536 enc=27 blocks=1 (raw=0 comp=1) sum=65536 ok=True
+    blk0: comp off=0 rs=65536 bo=16 fo=16 flags=0x0009 tok=1 len=5 lit=1 dist=0
+c07_text_short: in=68 enc=74 blocks=1 (raw=1 comp=0) sum=68 ok=True
+    blk0: raw off=0 rs=68
+c08_text_64k: in=65536 enc=116 blocks=1 (raw=0 comp=1) sum=65536 ok=True
+    blk0: comp off=0 rs=65536 bo=33 fo=105 flags=0x0002 tok=7 len=11 lit=69 dist=6
+c09_rand1k: in=1024 enc=1030 blocks=1 (raw=1 comp=0) sum=1024 ok=True
+    blk0: raw off=0 rs=1024
+c10_rand64k: in=65536 enc=65542 blocks=1 (raw=1 comp=0) sum=65536 ok=True
+    blk0: raw off=0 rs=65536
+c11_perAB_1k: in=1024 enc=29 blocks=1 (raw=0 comp=1) sum=1024 ok=True
+    blk0: comp off=0 rs=1024 bo=18 fo=18 flags=0x0208 tok=1 len=5 lit=2 dist=1
+c12_per4_4k: in=4096 enc=32 blocks=1 (raw=0 comp=1) sum=4096 ok=True
+    blk0: comp off=0 rs=4096 bo=21 fo=21 flags=0x0208 tok=1 len=6 lit=4 dist=1
+c13_zeros4k: in=4096 enc=27 blocks=1 (raw=0 comp=1) sum=4096 ok=True
+    blk0: comp off=0 rs=4096 bo=16 fo=16 flags=0x0009 tok=1 len=5 lit=1 dist=0
+c14_dupdist: in=12288 enc=8252 blocks=1 (raw=0 comp=1) sum=12288 ok=True
+    blk0: comp off=0 rs=12288 bo=8235 fo=8241 flags=0x0208 tok=1 len=10 lit=8214 dist=1
+c15_text_256k: in=262144 enc=116 blocks=1 (raw=0 comp=1) sum=262144 ok=True
+    blk0: comp off=0 rs=262144 bo=33 fo=105 flags=0x0002 tok=7 len=11 lit=69 dist=6
+c16_rand4alpha16k: in=16384 enc=5264 blocks=1 (raw=0 comp=1) sum=16384 ok=True
+    blk0: comp off=0 rs=16384 bo=16 fo=5253 flags=0x0412 tok=2663 len=7 lit=423 dist=2605
+c17_per64_8k: in=8192 enc=160 blocks=1 (raw=0 comp=1) sum=8192 ok=True
+    blk0: comp off=0 rs=8192 bo=37 fo=149 flags=0x0090 tok=255 len=256 lit=26 dist=2
+c18_run16M: in=16777216 enc=27 blocks=1 (raw=0 comp=1) sum=16777216 ok=True
+    blk0: comp off=0 rs=16777216 bo=16 fo=16 flags=0x0009 tok=1 len=5 lit=1 dist=0
+c19_text_1M: in=1048576 enc=116 blocks=1 (raw=0 comp=1) sum=1048576 ok=True
+    blk0: comp off=0 rs=1048576 bo=33 fo=105 flags=0x0002 tok=7 len=11 lit=69 dist=6
+c20_rand256k: in=262144 enc=262150 blocks=1 (raw=1 comp=0) sum=262144 ok=True
+    blk0: raw off=0 rs=262144
+c21_mixed192k: in=196608 enc=65681 blocks=3 (raw=1 comp=2) sum=196608 ok=True
+    blk0: comp off=0 rs=81852 bo=16396 fo=16401 flags=0x0200 tok=2 len=11 lit=16373 dist=1
+    blk1: raw off=16411 rs=32768
+    blk2: comp off=49184 rs=81988 bo=16478 fo=16486 flags=0x0000 tok=3 len=12 lit=16452 dist=2
+c22_matchfar1M: in=1114112 enc=1048704 blocks=19 (raw=18 comp=1) sum=1114112 ok=True
+    blk0: raw off=0 rs=16385
+    blk1: raw off=16390 rs=32768
+    blk2: raw off=49163 rs=62448
+    blk3: raw off=111616 rs=62448
+    blk4: raw off=174069 rs=62448
+    blk5: raw off=236522 rs=62448
+    blk6: raw off=298975 rs=62448
+    blk7: raw off=361428 rs=62448
+    blk8: raw off=423881 rs=62448
+    blk9: raw off=486334 rs=62448
+    blk10: raw off=548787 rs=62440
+    blk11: raw off=611232 rs=62448
+    blk12: raw off=673685 rs=62448
+    blk13: raw off=736138 rs=62448
+    blk14: raw off=798591 rs=62448
+    blk15: raw off=861044 rs=62448
+    blk16: raw off=923497 rs=62448
+    blk17: raw off=985950 rs=62448
+    blk18: comp off=1048403 rs=65799 bo=284 fo=290 flags=0x0208 tok=1 len=10 lit=263 dist=1
+WALK-EXACT 23/23

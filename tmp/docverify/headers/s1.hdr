@@ -1,0 +1,22 @@
+HTTP/1.1 404 Not Found
+Last-Modified: Tue, 08 Sep 2026 21:51:58 GMT
+ETag: "6cbb0bf749df07800f5cacff9a77bcc7"
+x-amz-error-code: NoSuchKey
+x-amz-error-message: The specified key does not exist.
+x-amz-error-detail-Key: api/releases
+x-amz-request-id: Y4RHXEXZ2KZ5NGAH
+x-amz-id-2: vn3ghmY7f01NwfjWCvB9O2d9gwQymyp7pFy0mctC89cLGOyWSIek1Jx7DD/p1t6jgDEMcvM+oQgmo5i83x/G8df7OOr3k0aP
+Content-Type: text/html
+Content-Length: 6176
+Date: Wed, 16 Sep 2026 16:50:45 GMT
+Server: AmazonS3
+Age: 0
+Connection: keep-alive
+Via: http/1.1 usewr1-edge-bx-017.ts.apple.com (acdn/331.16659)
+X-Cache: miss
+CDNUUID: 496327f2-41a2-4afc-9635-5831c89f1618-16079871178
+vary: Accept-Encoding
+Content-Security-Policy: default-src 'self' blob: data: *.akamaized.net *.apple.com *.apple-mapkit.com *.cdn-apple.com *.organicfruitapps.com; child-src blob: embed.music.apple.com embed.podcasts.apple.com swdlp.apple.com www.apple.com www.instagram.com platform.twitter.com www.youtube-nocookie.com; img-src 'unsafe-inline' blob: data: *.apple.com *.apple-mapkit.com *.cdn-apple.com *.mzstatic.com; script-src 'unsafe-inline' 'unsafe-eval' blob: *.apple.com *.apple-mapkit.com www.instagram.com platform.twitter.com; style-src 'unsafe-inline' *.apple.com
+Strict-Transport-Security: max-age=31536000
+X-Frame-Options: SAMEORIGIN
+

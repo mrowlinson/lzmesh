@@ -1,0 +1,7 @@
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+=== roundtrip LSan=1 ===
+exit=127
+=== leak frames (test vs port) ===
+0
+=== roundtrip LSan=0 ===
+bash: line 1: ./tests/unit/test_roundtrip: No such file or directory

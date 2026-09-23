@@ -1,0 +1,169 @@
+=== C1 tieA L1 2026-09-16T23:48:07Z ===
+algo=0xe01 src=3096 enc=3052 dec_scratch=65536 enc_scratch=1372044
+head16: 01 18 0c 00 00 dc 0b e1 0b 30 d0 94 14 da 48 08 ...
+tail1: ff
+walk10: comp0 raw=3096 f1=3036 f2=3041
+walk10: term@3051 blocks=1 rawsum=3096 OK
+dec=3096 match=1
+wrote tieA-e01.lz
+fnv1a=cc878bfef4d1f0d7
+CKPT C1 exit=0 2026-09-16T23:48:08Z
+=== C2 tieA L5 2026-09-16T23:48:14Z ===
+algo=0xe05 src=3096 enc=3052 dec_scratch=65536 enc_scratch=1388428
+head16: 01 18 0c 00 00 dc 0b e1 0b 30 d0 94 14 da 48 08 ...
+tail1: ff
+walk10: comp0 raw=3096 f1=3036 f2=3041
+walk10: term@3051 blocks=1 rawsum=3096 OK
+dec=3096 match=1
+wrote tieA-e05.lz
+fnv1a=cc878bfef4d1f0d7
+CKPT C2 exit=0 2026-09-16T23:48:15Z
+=== C3 tieA L9 2026-09-16T23:48:25Z ===
+algo=0xe09 src=3096 enc=3052 dec_scratch=65536 enc_scratch=8728460
+head16: 01 18 0c 00 00 dc 0b e1 0b 30 d0 94 14 da 48 08 ...
+tail1: ff
+walk10: comp0 raw=3096 f1=3036 f2=3041
+walk10: term@3051 blocks=1 rawsum=3096 OK
+dec=3096 match=1
+wrote tieA-e09.lz
+fnv1a=cc878bfef4d1f0d7
+CKPT C3 exit=0 2026-09-16T23:48:26Z
+=== C4 tieB L5 2026-09-16T23:48:31Z ===
+algo=0xe05 src=2572 enc=2561 dec_scratch=65536 enc_scratch=1388428
+head16: 01 0c 0a 00 00 f0 09 f6 09 58 7d e8 d3 5b 63 f1 ...
+tail1: ff
+walk10: comp0 raw=2572 f1=2544 f2=2550
+walk10: term@2560 blocks=1 rawsum=2572 OK
+dec=2572 match=1
+wrote tieB-e05.lz
+fnv1a=a38a8c57a3691841
+CKPT C4 exit=0 2026-09-16T23:48:32Z
+=== C5 mtf4 L5 2026-09-16T23:48:41Z ===
+algo=0xe05 src=2660 enc=2564 dec_scratch=65536 enc_scratch=1388428
+head16: 01 64 0a 00 00 f0 09 f9 09 0c 22 4f 1a df 0e 27 ...
+tail1: ff
+walk10: comp0 raw=2660 f1=2544 f2=2553
+walk10: term@2563 blocks=1 rawsum=2660 OK
+dec=2660 match=1
+wrote mtf4-e05.lz
+fnv1a=10d3c34ebe059670
+CKPT C5 exit=0 2026-09-16T23:48:42Z
+=== C6 mtf3 L5 2026-09-16T23:48:45Z ===
+algo=0xe05 src=2660 enc=2602 dec_scratch=65536 enc_scratch=1388428
+head16: 01 64 0a 00 00 18 0a 1f 0a 0c 22 4f 1a df 0e 27 ...
+tail1: ff
+walk10: comp0 raw=2660 f1=2584 f2=2591
+walk10: term@2601 blocks=1 rawsum=2660 OK
+dec=2660 match=1
+wrote mtf3-e05.lz
+fnv1a=33a4f8776c4cf566
+CKPT C6 exit=0 2026-09-16T23:48:46Z
+=== C7 mtf4r L5 2026-09-16T23:49:15Z ===
+algo=0xe05 src=2660 enc=2562 dec_scratch=65536 enc_scratch=1388428
+head16: 01 64 0a 00 00 ef 09 f7 09 0c 22 4f 1a df 0e 27 ...
+tail1: ff
+walk10: comp0 raw=2660 f1=2543 f2=2551
+walk10: term@2561 blocks=1 rawsum=2660 OK
+dec=2660 match=1
+wrote mtf4r-e05.lz
+fnv1a=bdc876adfa47fa6b
+CKPT C7 exit=0 2026-09-16T23:49:16Z
+=== C8 mtf3r L5 2026-09-16T23:49:30Z ===
+algo=0xe05 src=2660 enc=2600 dec_scratch=65536 enc_scratch=1388428
+head16: 01 64 0a 00 00 17 0a 1d 0a 0c 22 4f 1a df 0e 27 ...
+tail1: ff
+walk10: comp0 raw=2660 f1=2583 f2=2589
+walk10: term@2599 blocks=1 rawsum=2660 OK
+dec=2660 match=1
+wrote mtf3r-e05.lz
+fnv1a=19ca77aecd89155f
+CKPT C8 exit=0 2026-09-16T23:49:31Z
+=== C9 mtf4 L1 2026-09-16T23:49:50Z ===
+algo=0xe01 src=2660 enc=2609 dec_scratch=65536 enc_scratch=1372044
+head16: 01 64 0a 00 00 1f 0a 26 0a 0c 22 4f 1a df 0e 27 ...
+tail1: ff
+walk10: comp0 raw=2660 f1=2591 f2=2598
+walk10: term@2608 blocks=1 rawsum=2660 OK
+dec=2660 match=1
+wrote mtf4-e01.lz
+fnv1a=10fb3629a2273205
+CKPT C9 exit=0 2026-09-16T23:49:50Z
+=== C10 mtf3 L1 2026-09-16T23:49:51Z ===
+algo=0xe01 src=2660 enc=2602 dec_scratch=65536 enc_scratch=1372044
+head16: 01 64 0a 00 00 18 0a 1f 0a 0c 22 4f 1a df 0e 27 ...
+tail1: ff
+walk10: comp0 raw=2660 f1=2584 f2=2591
+walk10: term@2601 blocks=1 rawsum=2660 OK
+dec=2660 match=1
+wrote mtf3-e01.lz
+fnv1a=33a4f8776c4cf566
+CKPT C10 exit=0 2026-09-16T23:49:52Z
+=== C11 far2048 L1 ===
+algo=0xe01 src=2532 enc=2532 dec_scratch=65536 enc_scratch=1372044
+head16: 01 e4 09 00 00 d4 09 d9 09 aa df a8 2d 47 22 94 ...
+tail1: ff
+walk10: comp0 raw=2532 f1=2516 f2=2521
+walk10: term@2531 blocks=1 rawsum=2532 OK
+dec=2532 match=1
+wrote far2048-e01.lz
+fnv1a=235299a14d823f3a
+CKPT C11 0
+=== C12 far2048 L5 ===
+algo=0xe05 src=2532 enc=2532 dec_scratch=65536 enc_scratch=1388428
+head16: 01 e4 09 00 00 d4 09 d9 09 aa df a8 2d 47 22 94 ...
+tail1: ff
+walk10: comp0 raw=2532 f1=2516 f2=2521
+walk10: term@2531 blocks=1 rawsum=2532 OK
+dec=2532 match=1
+wrote far2048-e05.lz
+fnv1a=235299a14d823f3a
+CKPT C12 0
+=== C13 tieB L1 ===
+algo=0xe01 src=2572 enc=2561 dec_scratch=65536 enc_scratch=1372044
+head16: 01 0c 0a 00 00 f0 09 f6 09 58 7d e8 d3 5b 63 f1 ...
+tail1: ff
+walk10: comp0 raw=2572 f1=2544 f2=2550
+walk10: term@2560 blocks=1 rawsum=2572 OK
+dec=2572 match=1
+wrote tieB-e01.lz
+fnv1a=a38a8c57a3691841
+CKPT C13 0
+=== C14 tieB L9 ===
+algo=0xe09 src=2572 enc=2561 dec_scratch=65536 enc_scratch=8728460
+head16: 01 0c 0a 00 00 f0 09 f6 09 58 7d e8 d3 5b 63 f1 ...
+tail1: ff
+walk10: comp0 raw=2572 f1=2544 f2=2550
+walk10: term@2560 blocks=1 rawsum=2572 OK
+dec=2572 match=1
+wrote tieB-e09.lz
+fnv1a=a38a8c57a3691841
+CKPT C14 0
+=== CMP ===
+tieA e01==e05
+tieA e05==e09
+tieB e01==e05
+tieB e05==e09
+mtf3 L1==L5
+far L1==L5
+mtf4 L1!=L5 confirmed
+-rw-r--r--  1 mrowlinson  staff  2532 Sep 16 19:50 far2048-e01.lz
+-rw-r--r--  1 mrowlinson  staff  2532 Sep 16 19:50 far2048-e05.lz
+-rw-r--r--  1 mrowlinson  staff  2532 Sep 16 19:50 far2048.bin
+-rw-r--r--  1 mrowlinson  staff  2602 Sep 16 19:49 mtf3-e01.lz
+-rw-r--r--  1 mrowlinson  staff  2602 Sep 16 19:48 mtf3-e05.lz
+-rw-r--r--  1 mrowlinson  staff  2660 Sep 16 19:47 mtf3.bin
+-rw-r--r--  1 mrowlinson  staff  2600 Sep 16 19:49 mtf3r-e05.lz
+-rw-r--r--  1 mrowlinson  staff  2660 Sep 16 19:49 mtf3r.bin
+-rw-r--r--  1 mrowlinson  staff  2609 Sep 16 19:49 mtf4-e01.lz
+-rw-r--r--  1 mrowlinson  staff  2564 Sep 16 19:48 mtf4-e05.lz
+-rw-r--r--  1 mrowlinson  staff  2660 Sep 16 19:47 mtf4.bin
+-rw-r--r--  1 mrowlinson  staff  2562 Sep 16 19:49 mtf4r-e05.lz
+-rw-r--r--  1 mrowlinson  staff  2660 Sep 16 19:49 mtf4r.bin
+-rw-r--r--  1 mrowlinson  staff  3052 Sep 16 19:48 tieA-e01.lz
+-rw-r--r--  1 mrowlinson  staff  3052 Sep 16 19:48 tieA-e05.lz
+-rw-r--r--  1 mrowlinson  staff  3052 Sep 16 19:48 tieA-e09.lz
+-rw-r--r--  1 mrowlinson  staff  3096 Sep 16 19:47 tieA.bin
+-rw-r--r--  1 mrowlinson  staff  2561 Sep 16 19:51 tieB-e01.lz
+-rw-r--r--  1 mrowlinson  staff  2561 Sep 16 19:48 tieB-e05.lz
+-rw-r--r--  1 mrowlinson  staff  2561 Sep 16 19:51 tieB-e09.lz
+-rw-r--r--  1 mrowlinson  staff  2572 Sep 16 19:47 tieB.bin

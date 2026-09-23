@@ -1,0 +1,46 @@
+(lldb) command source -s 0 '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/lldb-got.txt'
+Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/lldb-got.txt'.
+(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe
+Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe' (arm64).
+(lldb) br set -n main
+Breakpoint 1: where = dcprobe`main + 24 at dcprobe.c:12:16, address = 0x0000000100000550
+(lldb) run 1
+Process 607 launched: '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe' (arm64)
+Process 607 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       frame #0: 0x0000000100000550 dcprobe`main(argc=2, argv=0x000000016fdff218) at dcprobe.c:12:16
+   9   	#endif
+   10  	static uint8_t in[1 << 20], enc[1 << 21], dec[1 << 20];
+   11  	int main(int argc, char **argv) {
+-> 12  	    int spin = argc > 1 ? atoi(argv[1]) : 1;
+    	               ^
+   13  	    size_t n = sizeof in;
+   14  	    memset(in, 'A', n);
+   15  	    for (int i = 0; i < n; i += 97) in[i] = (uint8_t)(i * 31 + 7);
+Target 0: (dcprobe) stopped.
+(lldb) dis -s 0x19cca8180 -c 4
+    0x19cca8180: adrp   x17, 327430
+    0x19cca8184: add    x17, x17, #0x230
+    0x19cca8188: ldr    x16, [x17]
+    0x19cca818c: braa   x16, x17
+(lldb) dis -s 0x19cca8040 -c 4
+    0x19cca8040: adrp   x17, 327429
+    0x19cca8044: add    x17, x17, #0x9f8
+    0x19cca8048: ldr    x16, [x17]
+    0x19cca804c: braa   x16, x17
+(lldb) dis -s 0x19cca8090 -c 4
+    0x19cca8090: adrp   x17, 327429
+    0x19cca8094: add    x17, x17, #0xd08
+    0x19cca8098: ldr    x16, [x17]
+    0x19cca809c: braa   x16, x17
+(lldb) dis -s 0x19cca9f90 -c 4
+    0x19cca9f90: adrp   x17, 327429
+    0x19cca9f94: add    x17, x17, #0x248
+    0x19cca9f98: ldr    x16, [x17]
+    0x19cca9f9c: braa   x16, x17
+(lldb) dis -s 0x19cca9f80 -c 4
+    0x19cca9f80: adrp   x17, 327429
+    0x19cca9f84: add    x17, x17, #0x240
+    0x19cca9f88: ldr    x16, [x17]
+    0x19cca9f8c: braa   x16, x17
+(lldb) quit

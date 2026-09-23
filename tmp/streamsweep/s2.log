@@ -1,0 +1,22 @@
+id 0E00 ess 323468 dss 65536
+id 0E01 ess 1372044 dss 65536
+id 0E05 ess 1388428 dss 65536
+id 0E09 ess 8728460 dss 65536
+rej 0E02 ess 0 dss 0
+rej 0E03 ess 0 dss 0
+rej 0E04 ess 0 dss 0
+rej 0E06 ess 0 dss 0
+rej 0E0A ess 0 dss 0
+rej 0E0F ess 0 dss 0
+cell A64 0E00 enc 23 dec 64 match 1 head 01400000
+cell A64 0E01 enc 23 dec 64 match 1 head 01400000
+cell A64 0E05 enc 23 dec 64 match 1 head 01400000
+cell A64 0E09 enc 23 dec 64 match 1 head 01400000
+cell M4K 0E00 enc 4102 dec 4096 match 1
+cell M4K 0E01 enc 353 dec 4096 match 1
+cell M4K 0E05 enc 325 dec 4096 match 1
+cell M4K 0E09 enc 325 dec 4096 match 1
+edge enc0 E05 1 byte0 ff
+edge enc1 E05 7 bytes 000100000041ff
+edge trunc E05 full 23 cut 19 dec 0
+edge tinydst E05 cap8 ret 8 head 4141
