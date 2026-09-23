@@ -9308,151 +9308,217 @@ static int lzmesh_u37_owned(const uint8_t *src, size_t size) {
     return 0;
 }
 
-/* E1 exact-est keep-gate (CLEAN-side behavioral, HINT-BYTEEXACT sec5).
- * Lit-stream Huffman est + table overhead + suffix lanes. Returns COMP
- * total est (fo_est+11) on Huffman path, 0 for RAW (caller uses fo+11).
- * Rollback: n<=10 RAW, all-equal REP, data>=8n RAW, Kraft fail RAW.
- * Meta: 33+32 lane0-first, packed round-robin i%8, degenerate 2x1b.
- * Black-box: bails S/C leaks (table pushes over raw), keeps E2 weak
- * (RAW looser gate total<raw + Huffman savings). P8: never stricter. */
-static size_t lzmesh_e1_est_total(const uint8_t *lit, size_t li,
-                                  uint32_t tokB, uint32_t lenB,
-                                  uint32_t distB,
+/* F2 full 4-stream exact-est keep-gate (CLEAN-side behavioral, KEEPGATE
+ * memo + HINT-BYTEEXACT sec5). Per-stream Huffman est over lit, tok,
+ * len-extra, dist-sym + table overhead + suffix lanes + idx. Returns
+ * COMP total est (fo_est+11) when any stream takes Huffman, 0 when all
+ * streams RAW/REP (caller falls back to TIER-2 fo+11).
+ * Per-stream rollback (E1 rule): n==0 RAW-0B; all-equal REP 1B; n<=10
+ * RAW; Kraft fail RAW; 73+data+packed>=8n RAW. Meta E1/D3 qm ladder.
+ * Pack: per-Huffman-stream meta 65b lane0; packed lens + data continuous
+ * round-robin; suffix slot%8. P8: never stricter than oracle. */
+static size_t lzmesh_f2_est_total(const uint8_t *lit, size_t li,
+                                  const uint8_t *tok, size_t ti,
+                                  const uint8_t *len, size_t eni,
+                                  const uint8_t *dsym, size_t di,
                                   const lzmesh_u37_tok *toks, size_t ntok,
                                   uint32_t distc) {
+    const uint8_t *str[4];
+    size_t strn[4];
+    unsigned char lens[4][256];
+    uint8_t vals[4][256];
+    unsigned char mlens[4][11];
+    unsigned used4[4], mode4[4], s;
     uint32_t freq[256];
-    unsigned char lens[256];
     unsigned idx256[256];
     uint32_t *items256 = NULL;
     unsigned char *sel256 = NULL;
-    uint8_t vals[256];
     uint32_t mfreq[11];
-    unsigned char mlens[11];
     unsigned idx11[11];
     uint32_t *items11 = NULL;
     unsigned char *sel11 = NULL;
     unsigned bitc[8], laneb[8], k;
     uint8_t idxbuf[24];
-    unsigned idxsz, used = 0u, nz = 0u, u;
-    uint64_t data_bits = 0u;
+    unsigned idxsz, u;
     uint32_t bo_est, fo_est, payload = 0u;
-    uint32_t bm = 0u;
+    uint32_t bm = 0u, havesome = 0u;
     size_t i, t;
     uint32_t slot = 0u;
-    if (lit == NULL || toks == NULL || li <= 10u || li > 65535u)
+    uint64_t packphase = 0u, dataphase = 0u;
+    if (lit == NULL || tok == NULL || len == NULL || dsym == NULL
+        || toks == NULL)
         return 0u;
-    for (i = 1u; i < li; i++) {
-        if (lit[i] != lit[0])
-            break;
+    str[0] = lit;
+    str[1] = tok;
+    str[2] = len;
+    str[3] = dsym;
+    strn[0] = li;
+    strn[1] = ti;
+    strn[2] = eni;
+    strn[3] = di;
+    for (s = 0u; s < 4u; s++) {
+        mode4[s] = 0u;
+        used4[s] = 0u;
     }
-    if (i == li)
-        return 0u;
-    for (i = 0u; i < 256u; i++)
-        freq[i] = 0u;
-    for (i = 0u; i < li; i++)
-        freq[lit[i]]++;
     items256 = (uint32_t *)malloc(
         lzmesh_u4_build_items_u32(256u, 10u) * sizeof *items256);
     sel256 = (unsigned char *)malloc(
         lzmesh_u4_build_sel_bytes(256u, 10u) * sizeof *sel256);
-    if (items256 == NULL || sel256 == NULL)
+    items11 = (uint32_t *)malloc(
+        lzmesh_u4_build_items_u32(11u, 5u) * sizeof *items11);
+    sel11 = (unsigned char *)malloc(
+        lzmesh_u4_build_sel_bytes(11u, 5u) * sizeof *sel11);
+    if (items256 == NULL || sel256 == NULL || items11 == NULL
+        || sel11 == NULL)
         goto raw;
-    if (!lzmesh_u4_build(freq, 256u, 10u, lens, idx256, items256, sel256))
-        goto raw;
-    for (i = 0u; i < 256u; i++)
-        data_bits += (uint64_t)freq[i] * (uint64_t)lens[i];
-    if (!lzmesh_pack1_bitmap(lens, &bm))
-        goto raw;
-    used = lzmesh_pack1_gather(lens, bm, vals);
-    if (used == 0u || used > 256u || (used & 7u) != 0u)
-        goto raw;
-    for (u = 0u; u < 11u; u++)
-        mfreq[u] = 0u;
-    for (u = 0u; u < used; u++) {
-        if (vals[u] > 10u)
-            goto raw;
-        mfreq[vals[u]]++;
-    }
-    for (u = 0u; u < 11u; u++) {
-        if (mfreq[u] != 0u)
-            nz++;
-    }
-    if (nz < 2u) {
-        if (nz != 1u)
-            goto raw;
-        lzmesh_u4_meta_single_lens((unsigned)vals[0], 11u, mlens);
-    } else {
-        unsigned char ml3[11], ml4[11], ml5[11];
-        uint64_t m3 = 0u, m4 = 0u, m5 = 0u;
-        unsigned umaxm = 0u, M, wm, qm, ii;
-        uint32_t d67;
-        items11 = (uint32_t *)malloc(
-            lzmesh_u4_build_items_u32(11u, 5u) * sizeof *items11);
-        sel11 = (unsigned char *)malloc(
-            lzmesh_u4_build_sel_bytes(11u, 5u) * sizeof *sel11);
-        if (items11 == NULL || sel11 == NULL)
-            goto raw;
-        if (!lzmesh_u4_build(mfreq, 11u, 3u, ml3, idx11, items11,
-                             sel11))
-            goto raw;
-        if (!lzmesh_u4_build(mfreq, 11u, 4u, ml4, idx11, items11,
-                             sel11))
-            goto raw;
-        if (!lzmesh_u4_build(mfreq, 11u, 5u, ml5, idx11, items11,
-                             sel11))
-            goto raw;
-        for (ii = 0u; ii < 11u; ii++) {
-            m3 += (uint64_t)mfreq[ii] * ml3[ii];
-            m4 += (uint64_t)mfreq[ii] * ml4[ii];
-            m5 += (uint64_t)mfreq[ii] * ml5[ii];
-            if (ml5[ii] > umaxm)
-                umaxm = ml5[ii];
+    for (s = 0u; s < 4u; s++) {
+        const uint8_t *sp = str[s];
+        size_t n = strn[s];
+        unsigned nz = 0u;
+        uint64_t data_bits = 0u, packed_bits = 0u;
+        unsigned used = 0u;
+        if (n == 0u || n > 65535u) {
+            mode4[s] = 0u; /* RAW: 0 bytes (n==0) or bail (huge) */
+            if (n > 65535u)
+                goto raw;
+            continue;
         }
-        wm = lzmesh_u4_w23(nz, 5u);
-        M = (wm < umaxm) ? wm : umaxm;
-        d67 = (mfreq[6] > mfreq[7]) ? (mfreq[6] - mfreq[7])
-                                    : (mfreq[7] - mfreq[6]);
-        if (nz <= 5u) {
-            if (M >= 5u) {
+        for (i = 1u; i < n; i++) {
+            if (sp[i] != sp[0])
+                break;
+        }
+        if (i == n) {
+            mode4[s] = 1u; /* REP 1B */
+            continue;
+        }
+        if (n <= 10u) {
+            mode4[s] = 0u; /* tiny RAW */
+            continue;
+        }
+        for (i = 0u; i < 256u; i++)
+            freq[i] = 0u;
+        for (i = 0u; i < n; i++)
+            freq[sp[i]]++;
+        if (!lzmesh_u4_build(freq, 256u, 10u, lens[s], idx256,
+                             items256, sel256))
+            continue; /* Kraft fail RAW */
+        for (i = 0u; i < 256u; i++)
+            data_bits += (uint64_t)freq[i]
+                * (uint64_t)lens[s][i];
+        if (!lzmesh_pack1_bitmap(lens[s], &bm))
+            continue;
+        used = lzmesh_pack1_gather(lens[s], bm, vals[s]);
+        if (used == 0u || used > 256u || (used & 7u) != 0u)
+            continue;
+        for (u = 0u; u < 11u; u++)
+            mfreq[u] = 0u;
+        for (u = 0u; u < used; u++) {
+            if (vals[s][u] > 10u)
+                break;
+            mfreq[vals[s][u]]++;
+        }
+        if (u != used)
+            continue;
+        for (u = 0u; u < 11u; u++) {
+            if (mfreq[u] != 0u)
+                nz++;
+        }
+        if (nz < 2u) {
+            if (nz != 1u)
+                continue;
+            lzmesh_u4_meta_single_lens((unsigned)vals[s][0], 11u,
+                                       mlens[s]);
+        } else {
+            unsigned char ml3[11], ml4[11], ml5[11];
+            uint64_t m3 = 0u, m4 = 0u, m5 = 0u;
+            unsigned umaxm = 0u, M, wm, qm, ii;
+            uint32_t d67;
+            if (!lzmesh_u4_build(mfreq, 11u, 3u, ml3, idx11, items11,
+                                 sel11))
+                continue;
+            if (!lzmesh_u4_build(mfreq, 11u, 4u, ml4, idx11, items11,
+                                 sel11))
+                continue;
+            if (!lzmesh_u4_build(mfreq, 11u, 5u, ml5, idx11, items11,
+                                 sel11))
+                continue;
+            for (ii = 0u; ii < 11u; ii++) {
+                m3 += (uint64_t)mfreq[ii] * ml3[ii];
+                m4 += (uint64_t)mfreq[ii] * ml4[ii];
+                m5 += (uint64_t)mfreq[ii] * ml5[ii];
+                if (ml5[ii] > umaxm)
+                    umaxm = ml5[ii];
+            }
+            wm = lzmesh_u4_w23(nz, 5u);
+            M = (wm < umaxm) ? wm : umaxm;
+            d67 = (mfreq[6] > mfreq[7]) ? (mfreq[6] - mfreq[7])
+                                        : (mfreq[7] - mfreq[6]);
+            if (nz <= 5u) {
+                if (M >= 5u) {
+                    qm = ((m4 >= m5 + 9u)
+                        || (m4 >= m5 + 4u && d67 >= 10u)
+                        || (m4 == m5 + 4u && d67 <= 1u)
+                        || (m4 == m5 + 3u && d67 >= 2u)
+                        || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u
+                                                                  : 4u;
+                } else if (M == 4u) {
+                    uint64_t gap = (m3 >= m4) ? (m3 - m4) : 0u;
+                    qm = (gap >= 1u) ? 4u : 3u;
+                } else {
+                    qm = 3u;
+                }
+            } else {
                 qm = ((m4 >= m5 + 9u)
                     || (m4 >= m5 + 4u && d67 >= 10u)
                     || (m4 == m5 + 4u && d67 <= 1u)
                     || (m4 == m5 + 3u && d67 >= 2u)
-                    || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u
-                                                              : 4u;
-            } else if (M == 4u) {
-                uint64_t gap = (m3 >= m4) ? (m3 - m4) : 0u;
-                qm = (gap >= 1u) ? 4u : 3u;
-            } else {
-                qm = 3u;
+                    || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u : 4u;
             }
-        } else {
-            qm = ((m4 >= m5 + 9u)
-                || (m4 >= m5 + 4u && d67 >= 10u)
-                || (m4 == m5 + 4u && d67 <= 1u)
-                || (m4 == m5 + 3u && d67 >= 2u)
-                || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u : 4u;
+            for (ii = 0u; ii < 11u; ii++)
+                mlens[s][ii] = (qm == 5u) ? ml5[ii]
+                    : (qm == 4u) ? ml4[ii] : ml3[ii];
         }
-        for (ii = 0u; ii < 11u; ii++)
-            mlens[ii] = (qm == 5u) ? ml5[ii]
-                : (qm == 4u) ? ml4[ii] : ml3[ii];
-    }
-    {
-        uint64_t packed_bits = 0u;
         for (u = 0u; u < used; u++)
-            packed_bits += mlens[vals[u]];
+            packed_bits += mlens[s][vals[s][u]];
         if (lzmesh_u4_huff_rollback(LZMESH_U4_HDR73 + data_bits
                                         + packed_bits,
-                                    (uint32_t)li))
-            goto raw;
+                                    (uint32_t)n))
+            continue; /* rollback RAW */
+        mode4[s] = 2u;
+        used4[s] = used;
+        havesome = 1u;
     }
+    if (!havesome)
+        goto raw;
     for (k = 0u; k < 8u; k++)
         bitc[k] = 0u;
-    bitc[0] = 33u + 32u;
-    for (u = 0u; u < used; u++)
-        bitc[u & 7u] += mlens[vals[u]];
-    for (i = 0u; i < li; i++)
-        bitc[i & 7u] += lens[lit[i]];
+    {
+        uint64_t b = 9u;
+        for (s = 0u; s < 4u; s++) {
+            if (mode4[s] == 2u) {
+                unsigned uu;
+                size_t ii;
+                bitc[0] += 33u + 32u;
+                for (uu = 0u; uu < used4[s]; uu++) {
+                    bitc[packphase & 7u] +=
+                        mlens[s][vals[s][uu]];
+                    packphase++;
+                }
+                for (ii = 0u; ii < strn[s]; ii++) {
+                    bitc[dataphase & 7u] +=
+                        lens[s][str[s][ii]];
+                    dataphase++;
+                }
+            } else if (mode4[s] == 1u) {
+                b += 1u;
+            } else {
+                b += (uint64_t)strn[s];
+            }
+        }
+        if (b > (uint64_t)0xFFFFu)
+            goto raw;
+        bo_est = (uint32_t)b;
+    }
     for (t = 0u; t < ntok; t++) {
         if (!toks[t].is_new)
             continue;
@@ -9464,13 +9530,6 @@ static size_t lzmesh_e1_est_total(const uint8_t *lit, size_t li,
     for (k = 0u; k < 8u; k++) {
         laneb[k] = (bitc[k] + 7u) >> 3;
         payload += laneb[k];
-    }
-    {
-        uint64_t b = (uint64_t)9 + (uint64_t)tokB + (uint64_t)lenB
-            + (uint64_t)distB;
-        if (b > (uint64_t)0xFFFFu)
-            goto raw;
-        bo_est = (uint32_t)b;
     }
     if (payload == 0u) {
         fo_est = bo_est;
@@ -9486,10 +9545,8 @@ static size_t lzmesh_e1_est_total(const uint8_t *lit, size_t li,
     }
     free(items256);
     free(sel256);
-    if (items11 != NULL)
-        free(items11);
-    if (sel11 != NULL)
-        free(sel11);
+    free(items11);
+    free(sel11);
     return (size_t)fo_est + 10u + 1u;
 raw:
     if (items256 != NULL)
@@ -9788,8 +9845,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         goto out;
     {
         size_t raw_total = size + (size_t)LZMESH_U1_RAW_OVERHEAD;
-        size_t est_total = lzmesh_e1_est_total(lit, li, tokB, lenB,
-                                               distB, toks, ntok,
+        size_t est_total = lzmesh_f2_est_total(lit, li, tok, ti, len,
+                                               eni, dsym, di, toks, ntok,
                                                distc);
         if (est_total == 0u) {
             if (!lzmesh_u7_comp_keep(ds, fo, (size_t)fo + 10u, size,
