@@ -8318,6 +8318,14 @@ extern void free(void *p);
 #define LZMESH_U37_LOSSD_L4 16390u /* CR-H3-01 */
 #define LZMESH_U37_LOSSD_L5 16389u /* CR-H3-02 */
 #define LZMESH_U37_LITREPMAX 62880u /* S4.2 REPEAT-lit ceiling */
+/* C3 rollback gate (B4-REVERSE, LANE-C3): oracle e05 bails to STORE where
+ * the u36-litonly fallback still emits COMP (poor-parse Huffman at
+ * small n). LITFLOOR: fallback at e05 needs n>=80 (first litonly
+ * agree-COMP at n=80; oracle e05 COMP below is always GEN/shapes).
+ * GEN-path rows stay for C2: no port-parse est separates them
+ * (same-parse split pairs, e.g. k2n60 COMP vs s24n60 STORE; periodic
+ * agree-COMP shares every port-parse statistic with random REV). */
+#define LZMESH_C3_LITFLOOR 74u
 
 typedef struct {
     uint32_t litrun;
@@ -9034,6 +9042,8 @@ int lzmesh_u37_want(const uint8_t *src, size_t size) {
         return 0;
     if (lzmesh_u37_build(src, size, NULL, 0) != 0)
         return 1;
+    if (size <= (size_t)LZMESH_C3_LITFLOOR)
+        return 0; /* C3: litonly fallback needs n>=80 at e05. */
     if (lzmesh_u36_want(src, size, 0))
         return 1; /* lit-HUF single fallback (L0 bytes) */
     return lzmesh_u36m_want(src, size); /* lit-HUF multi fallback */
@@ -9051,6 +9061,8 @@ size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
     w = lzmesh_u37_build(src, size, dst, dst_capacity);
     if (w != 0u)
         return w;
+    if (size <= (size_t)LZMESH_C3_LITFLOOR)
+        return 0; /* C3: mirrors want() fallback floor. */
     w = lzmesh_u36_emit(dst, dst_capacity, src, size, 0);
     if (w != 0u)
         return w;
