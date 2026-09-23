@@ -48,6 +48,17 @@ SIZES_LARGE = [9999, 16384, 32768, 65535, 65536, 65537, 100000, 262144]
 
 PATTERNS = ("run", "period", "alphabet", "random", "textlike", "sparse")
 
+# F6 E2-class coverage (LANE-E2 / HINT-SPARSEPOS-R1 fact1): deterministic
+# single-outlier vectors. Additive to the full tier only; the smoke tier is
+# untouched (gate stays 1232 cells) and the legacy full-tier rotation is
+# untouched (same seed yields same legacy bytes in same order; F6 vectors
+# append after and consume no rng state).
+E2_FIXED = ((27, 12), (31, 16), (31, 17), (31, 18), (31, 19),
+            (33, 18), (33, 19), (34, 19))
+E2_SWEEP_NS = tuple(range(16, 41))
+E2_SPARSEPOS_BG = (0x00, 0xFF, 0x42)
+E2_SPARSEPOS_POX = (0x01, 0x41, 0xFF, 0x7F)
+
 # --- divergence taxonomy: every bucket is observable-only -------------------
 # FAIL buckets (block ship, threshold 0 — see VERDICT.md):
 #   ENC_DIFF        both encoded, bytes differ
@@ -148,6 +159,13 @@ def gen_input(rng, size, pattern):
     raise ValueError(pattern)
 
 
+def gen_single_pox(size, pos, bg=0x00, pox=0x41):
+    """One outlier at pos over a flat background. Closed form, no rng."""
+    b = bytearray([bg]) * size
+    b[pos] = pox
+    return bytes(b)
+
+
 def corpus_for_seed(seed, tier):
     """Deterministic input list for one seed. Yields (input_id, bytes)."""
     rng = random.Random(seed)
@@ -167,6 +185,23 @@ def corpus_for_seed(seed, tier):
         for j in range(npat):
             pat = patterns[(i + j + seed) % len(patterns)]
             yield (f"s{seed:02d}-n{size}-{pat}", gen_input(rng, size, pat))
+    if tier == "full":
+        # F6-1 singlepox: the 8 E2-fixed cells at memo values (bg00/pox41).
+        # Every seed: gates every run, including single-seed slices.
+        for (n, pos) in E2_FIXED:
+            yield (f"s{seed:02d}-n{n}p{pos}-singlepox",
+                   gen_single_pox(n, pos))
+        # F6-2 sparsepos: per-seed rotating (n,pos,bg,pox) slice over the
+        # memo n16-40 range. Full positional sweeps emerge across seeds;
+        # 25 vectors/seed keep the tier bounded (+33/seed total).
+        for k, n in enumerate(E2_SWEEP_NS):
+            pos = (seed * 7 + k * 13) % n
+            bg = E2_SPARSEPOS_BG[(seed + k) % len(E2_SPARSEPOS_BG)]
+            pox = E2_SPARSEPOS_POX[(seed * 3 + k) % len(E2_SPARSEPOS_POX)]
+            if pox == bg:
+                pox = 0x41 if bg != 0x41 else 0x01
+            yield (f"s{seed:02d}-n{n}p{pos}-sparsepos",
+                   gen_single_pox(n, pos, bg, pox))
 
 
 # --- cell execution -----------------------------------------------------------
