@@ -8967,8 +8967,14 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                          &r0len, &r0dist);
             hhave = lzmesh_u37_hash_best(src, size, pos + 1u, head, prev,
                                          &hlen, &hdist, level);
+            /* F5-F1rep: L5/L9 rep0 challenger with L1>=3 wins
+             * outright (oracle-proven); L1==2 keeps the score duel
+             * (the L2/D0>=9 subrule breaks PARSE-EQ cells). L1 stock. */
             if (r0have
-                && lzmesh_u3_score(r0len, r0dist, litrun + 1u) > sc) {
+                && (level != 1 && r0len >= 3u
+                        ? 1
+                        : lzmesh_u3_score(r0len, r0dist,
+                                          litrun + 1u) > sc)) {
                 litrun++;
                 pos++;
                 clen = r0len;
