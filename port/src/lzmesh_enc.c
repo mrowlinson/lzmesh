@@ -7485,6 +7485,55 @@ static int lzmesh_u35_cert(const uint8_t *s, size_t n) {
     return lzmesh_u35_no_rep_take(s, n);
 }
 
+/* C2b RANK-ASSIGN (30-cell black-box IDENTICAL: s0_0/s0_4/s0_8/s0_23/
+ * min7 exact synth + 25 autoid): solved length multiset is dealt by
+ * (freq desc, sym desc) rank. Larger symbols take shorter lengths
+ * among ties. Pure tie permute: counts per length, mfreq, data bits
+ * unchanged; only straddling ties move (else exact no-op). */
+static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens) {
+    unsigned cnt[11];
+    unsigned i, rank = 0u;
+    uint16_t order[256];
+    unsigned n = 0u, L;
+    if (freq == NULL || lens == NULL)
+        return;
+    for (i = 0u; i < 11u; i++)
+        cnt[i] = 0u;
+    for (i = 0u; i < 256u; i++) {
+        if (freq[i] != 0u) {
+            if (lens[i] == 0u || lens[i] > 10u)
+                return; /* unsolved: leave untouched */
+            order[n++] = (uint16_t)i;
+            cnt[lens[i]]++;
+        } else if (lens[i] != 0u) {
+            return; /* not a solved table: leave untouched */
+        }
+    }
+    if (n < 2u)
+        return;
+    /* insertion sort by (freq desc, sym desc): n<=256, O(n^2) fine */
+    for (i = 1u; i < n; i++) {
+        uint16_t x = order[i];
+        unsigned j = i;
+        while (j > 0u
+            && (freq[x] > freq[order[j - 1u]]
+                || (freq[x] == freq[order[j - 1u]]
+                    && x > order[j - 1u]))) {
+            order[j] = order[j - 1u];
+            j--;
+        }
+        order[j] = x;
+    }
+    for (L = 1u; L <= 10u; L++) {
+        unsigned c;
+        for (c = 0u; c < cnt[L]; c++) {
+            if (rank >= n)
+                return;
+            lens[order[rank++]] = (uint8_t)L;
+        }
+    }
+}
+
 static int lzmesh_u35_layout_inner(size_t n, const unsigned *bitc,
                       uint32_t *lenB, uint32_t *lenC, uint32_t *modes,
                       uint32_t *bo, uint32_t *fo, unsigned *laneb,
@@ -7511,6 +7560,7 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
     uint64_t tot = 0u, dbits = 0u;
     if (lzmesh_pack1_solve(freq, 256u, q, lens) == 0u)
         return 0;
+    lzmesh_u35_rank_assign(freq, lens); /* C2b: oracle tie order */
     if (!lzmesh_pack1_canon(lens, 256u, codes, 10u))
         return 0;
     if (!lzmesh_pack1_bitmap(lens, &bm))
@@ -8444,6 +8494,13 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
     unsigned j, depth;
     int32_t q;
     if (pos + LZMESH_U37_MINREP > size)
+        return 0;
+    /* C2a TRAIL-GATE (black-box: k-ladder T=9, suffix-ladder s=4,
+     * L-ladder T(3)=6, ABCDEFG-new-dist; HINT-BYTEEXACT sec4 "n-9
+     * last eligible start" + "loop guard pos+9 vs len"): matches
+     * starting past size-9 are ineligible (trailing lits +
+     * terminator cover the tail). Applies to rep and hash-new. */
+    if (pos + 9u > size)
         return 0;
     for (j = 0u; j < 3u; j++) {
         uint32_t r = recent[j];
