@@ -8977,7 +8977,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             posb[k] = 0u;
         }
         for (t = 0u; t < payload; t++)
-            dst[bo + t] = 0u; /* zero lanes; pads stay 0 */
+            dst[bo + t] = 0u; /* zero lanes; PAD1 set below */
         for (t = 0u; t < ntok; t++) {
             unsigned sb, low, b;
             uint32_t suf, kk;
@@ -8996,6 +8996,14 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         for (k = 0u; k < 8u; k++) {
             if (posb[k] != bitc[k])
                 goto fail;
+        }
+        for (k = 0u; k < 8u; k++) {
+            if (laneb[k] > 0u) {
+                unsigned m = bitc[k] & 7u;
+                if (m != 0u && lzmesh_u4_pad0_one(distc, k))
+                    dst[bo + start[k] + laneb[k] - 1u] |=
+                        (uint8_t)(1u << m);
+            }
         }
         for (t = 0u; t < idxsz; t++)
             dst[s++] = idx[t];
