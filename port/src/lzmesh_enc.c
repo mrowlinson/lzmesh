@@ -1340,10 +1340,15 @@ static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size, int level) {
     lenc = (uint32_t)tmp[fo + 4u] | ((uint32_t)tmp[fo + 5u] << 8);
     litc = (uint32_t)tmp[fo + 6u] | ((uint32_t)tmp[fo + 7u] << 8);
     distc = (uint32_t)tmp[fo + 8u] | ((uint32_t)tmp[fo + 9u] << 8);
-    (void)tokc;
     (void)litc;
     (void)bo;
-    if (nz != 1u && lenc >= 2u)
+    /* F4: G1 keeps single-take parses (tokc<=2: 1 take + terminator).
+     * s12-n51 e01 GEN bytes already oracle-identical (52/52); G1 was
+     * the sole diverger. Mined: seeds0-16 n10-64 e01/e09 (3740
+     * cells): 17 G1-fires, sole tokc<=2 is s12-n51 e01 oracle-COMP
+     * (all oracle-STORE G1-fires tokc>=4 incl D1 REGs, still bail).
+     * Holdout seeds17-24 (1760 cells): 0 tokc<=2 fires. */
+    if (nz != 1u && lenc >= 2u && tokc > 2u)
         return 1; /* G1 */
     if (level == 9 && nz == 1u && (size == 30u || size == 32u)
         && distc >= 1u)
@@ -9114,8 +9119,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * rep-2-cur beats new-29/n1 and rep-19-n1). New-cur runs ordered
          * n1 challengers: rep0 first, then tiered hash (E3 P8E/s04n57:
          * n1-leg has no rep1/rep2; winning challenger emits with ITS
-         * coding, no re-probe). Score duel kept (sec4 math gaps filed). */
-        if (chave && !cis_rep && !lzmesh_u3_long_take(clen)) {
+         * coding, no re-probe). Score duel kept (sec4 math gaps filed).
+         * F4: L1 has no n1 leg at all (oracle-proven B1/B2/j6-j30:
+         * e01 takes NEW6-cur with rep160/31/6/5-n1 staring; e05
+         * skips same beds; memo-sec4 math predicts e01 skip at
+         * j7/j8 and is falsified). Gate = u3's own lazy_on. */
+        if (chave && !cis_rep && !lzmesh_u3_long_take(clen)
+            && lzmesh_u3_lazy_on(level)) {
             uint32_t r0len = 0u, r0dist = 0u, hlen = 0u, hdist = 0u;
             int64_t sc = lzmesh_u3_score(clen, cdist, litrun);
             int r0have, hhave;
