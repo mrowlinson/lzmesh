@@ -1213,17 +1213,97 @@ size_t lzmesh_u16_l0_emit(uint8_t *dst, size_t dst_capacity, size_t size,
  * general COMP (scheduler, R-100 general fo, R-002 F5, Huffman
  * lane/bit packer). U9-R1/R2/R3 need oracle cells at merge. */
 
+/* E2 SPARSEPOS (black-box: single-outlier positional STORE sets, e01).
+ * Oracle finder misses on exact (n,pos) sets; predicate takes (n,pos)
+ * only (pox value + bg value inert, verified 0x01/0x41/0xFF/0x7F x
+ * bg00/42/FF). Sets: n<=22 all S; n23 1-22; n24 2-22; n25 {2}+6-22;
+ * n26 10-23; n27 12-23; n28 13-23; n29 14-23; n30 15-19+21-23;
+ * n31 16-19+22-23; n32 17-19+23; n33 18-19; n34 {19}; n>=35 none.
+ * Replaces D1 G2/G3 stopgaps (left-prefix/distc proxies) for e01.
+ * e09 keeps D1 stopgaps (subset shape, right-suffix-biased, own lane). */
+static int lzmesh_e2_sparsepos_store(size_t n, size_t pos) {
+    if (pos >= n)
+        return 0;
+    if (n <= 22u)
+        return 1;
+    if (n == 23u)
+        return pos >= 1u ? 1 : 0;
+    if (n == 24u)
+        return (pos >= 2u && pos <= 22u) ? 1 : 0;
+    if (n == 25u)
+        return (pos == 2u || (pos >= 6u && pos <= 22u)) ? 1 : 0;
+    if (n == 26u)
+        return (pos >= 10u && pos <= 23u) ? 1 : 0;
+    if (n == 27u)
+        return (pos >= 12u && pos <= 23u) ? 1 : 0;
+    if (n == 28u)
+        return (pos >= 13u && pos <= 23u) ? 1 : 0;
+    if (n == 29u)
+        return (pos >= 14u && pos <= 23u) ? 1 : 0;
+    if (n == 30u)
+        return ((pos >= 15u && pos <= 19u)
+            || (pos >= 21u && pos <= 23u)) ? 1 : 0;
+    if (n == 31u)
+        return ((pos >= 16u && pos <= 19u)
+            || (pos >= 22u && pos <= 23u)) ? 1 : 0;
+    if (n == 32u)
+        return ((pos >= 17u && pos <= 19u) || pos == 23u) ? 1 : 0;
+    if (n == 33u)
+        return (pos == 18u || pos == 19u) ? 1 : 0;
+    if (n == 34u)
+        return pos == 19u ? 1 : 0;
+    return 0;
+}
+
+/* Single outlier at any bg: all bytes equal except one. Returns 1 with
+ * *ppos = outlier index. All-equal (run) -> 0. Multi -> 0. */
+static int lzmesh_e2_single_outlier(const uint8_t *src, size_t size,
+                                    size_t *ppos) {
+    size_t i, n = 0u, pos = 0u;
+    uint8_t bg;
+    if (src == NULL || size < 2u || ppos == NULL)
+        return 0;
+    if (src[0] == src[1]) {
+        bg = src[0];
+        for (i = 2u; i < size; i++) {
+            if (src[i] != bg) {
+                n++;
+                pos = i;
+                if (n > 1u)
+                    return 0;
+            }
+        }
+        if (n != 1u)
+            return 0;
+        *ppos = pos;
+        return 1;
+    }
+    for (i = 2u; i < size; i++) {
+        if (src[i] != src[1])
+            break;
+    }
+    if (i == size) {
+        *ppos = 0u; /* pos0: head differs, tail uniform */
+        return 1;
+    }
+    for (i = 2u; i < size; i++) {
+        if (src[i] != src[0])
+            return 0;
+    }
+    *ppos = 1u; /* pos1: second differs, rest == head */
+    return 1;
+}
+
 /* D1 GEN-BAIL (black-box: 16 e01/e09 REGs, oracle STORE / port GEN COMP).
  * Bails C1 GEN path where port over-fires. e01/e09 only. n<=62 only
  * (larger GEN untouched: k-ladder/mixed/large keep). Fail-open: decode
  * failure proceeds (never bails on unknown). Rules:
  * G1 non-sparse lenc>=2 (8 alpha/text REGs n50-62; true R1/s04n57 lenc1).
- * G2 sparse n30/32 distc>=1 (4 REGs; true sparse distc0 at those n).
- * G3 sparse n25 pos6-9 / n26 pos10-11 single-pox (4 REGs; value-indep,
- * port parse identical to neighboring true COMP, positional only).
+ * E2 e01 single-outlier positional STORE (replaces G2/G3 stopgaps).
+ * e09 keeps G2/G3 stopgaps (subset shape, own lane).
  * C4/u35 (D3) untouched. C2a/C3/C5 kept. */
-static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size) {
-    size_t i, nz = 0u, ppos = 0u;
+static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size, int level) {
+    size_t i, nz = 0u, ppos = 0u, opos = 0u;
     uint8_t tmp[512];
     size_t w;
     uint32_t ds, bo, fo;
@@ -1236,11 +1316,14 @@ static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size) {
             ppos = i;
         }
     }
-    if (nz == 1u) {
+    if (level == 1 && lzmesh_e2_single_outlier(src, size, &opos)
+        && lzmesh_e2_sparsepos_store(size, opos))
+        return 1; /* E2 true rule */
+    if (level == 9 && nz == 1u) {
         if (size == 25u && ppos >= 6u && ppos <= 9u)
-            return 1; /* G3 */
+            return 1; /* G3 kept for e09 */
         if (size == 26u && ppos >= 10u && ppos <= 11u)
-            return 1; /* G3 */
+            return 1; /* G3 kept for e09 */
     }
     w = lzmesh_u37_emit(tmp, sizeof tmp, src, size);
     if (w < 20u || w > sizeof tmp)
@@ -1262,8 +1345,9 @@ static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size) {
     (void)bo;
     if (nz != 1u && lenc >= 2u)
         return 1; /* G1 */
-    if (nz == 1u && (size == 30u || size == 32u) && distc >= 1u)
-        return 1; /* G2 */
+    if (level == 9 && nz == 1u && (size == 30u || size == 32u)
+        && distc >= 1u)
+        return 1; /* G2 kept for e09 */
     return 0;
 }
 
@@ -1312,8 +1396,8 @@ int lzmesh_u4_want_comp(const uint8_t *src, size_t size, int level,
         if (lzmesh_u35_want(src, size, level))
             return 1; /* u35 SHAPE-H1 (frozen). */
         if ((level == 1 || level == 9) && lzmesh_u37_want(src, size)
-            && !lzmesh_d1_gen_bail(src, size))
-            return 1; /* C1+D1: u37 GEN5 fwd e01/e09 unless D1 bail. */
+            && !lzmesh_d1_gen_bail(src, size, level))
+            return 1; /* C1+D1/E2: u37 GEN5 fwd e01/e09 unless bail. */
         return 0;
     }
     if (level == 0) {
@@ -1488,7 +1572,7 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                                 level);
         else if ((level == 1 || level == 9)
             && lzmesh_u37_want(src, src_size)
-            && !lzmesh_d1_gen_bail(src, src_size))
+            && !lzmesh_d1_gen_bail(src, src_size, level))
             w = lzmesh_u37_emit(dst, dst_capacity, src, src_size);
         else
             w = 0; /* unreachable: want_comp gated entry. */
