@@ -8621,7 +8621,8 @@ size_t lzmesh_u36m_emit(uint8_t *dst, size_t dst_capacity,
 
 /* === general LZ single-COMP, level 5 only (owner: u37) === */
 /* GEN5 closes the e05 full-tier RAW gap (p_len==n+6 on general inputs):
- * hash-chain 3-byte match finder (all distances) + greedy parse with a
+ * match finder (L1 hash-chain 3-byte; L5/L9 F1 exact-key single-slot
+ * 7B/5B/3B strict cascade, LANE-E4 handoff) + greedy parse with a
  * 1-step score-lazy leg (u3_score cost duel, ties stay) + single COMP
  * block via the in-tree token emitters (u7 rep/new tokens, escape
  * codec, dist_split; u4 modes/footer; pack1 index pack). No Huffman:
@@ -8648,7 +8649,8 @@ size_t lzmesh_u36m_emit(uint8_t *dst, size_t dst_capacity,
  * then multi-block (n<=DS_MAX). Covers entropy-only inputs (k=16
  * alphabet) the no-H LZ path cannot TIER-2. Ownership declines gate
  * the fallback too (frozen vetoes stay RAW).
- * PERF: O(n) inserts + O(n*DEPTH) probes + extends; mallocs ~24n+128K
+ * PERF: O(n) inserts + O(n*DEPTH) probes (L1) / O(1) slot probes
+ * (L5/L9) + extends; mallocs ~24n+128K (L1) / ~6M slots (L5/L9)
  * per call (freed before return); deterministic. */
 extern void *malloc(size_t n);
 extern void free(void *p);
@@ -8689,6 +8691,85 @@ static uint32_t lzmesh_u37_hash3(const uint8_t *p) {
     w *= 0x9E3779B1u;
     w ^= w >> 11u;
     return w & (LZMESH_U37_HSIZE - 1u);
+}
+
+/* F1 single-slot cascade (owner: F1; LANE-E4 sec1+6 handoff, LANE-F1).
+ * L5/L9 hash leg: exact-key last-writer slots, 7B then 5B then 3B,
+ * strict (first exact-key hit wins, rest skipped; winner
+ * loss_ok-fail = miss, no fallthrough). Dense inserts (E4: thinning
+ * unverified, not implemented). Exact keys (no slot collisions:
+ * table geometry unverified; E4 verified widths 7/5/3 + strict
+ * cascade only). Shadowed pos emits LIT via the u3 lazy leg (E4 P1:
+ * 7B-B-hit len7 loses to n1 29@42). L1 keeps the chain path
+ * (single-tier >=6 geometry unverified; bit-identical). */
+#define LZMESH_U37_F1_BITS 17u
+#define LZMESH_U37_F1_SIZE (1u << LZMESH_U37_F1_BITS)
+#define LZMESH_U37_F1_MASK (LZMESH_U37_F1_SIZE - 1u)
+#define LZMESH_U37_F1_MIX 0x9E3779B97F4A7C15ULL
+
+typedef struct {
+    uint64_t key;
+    uint32_t pos;
+    uint32_t live;
+} lzmesh_u37_f1slot;
+
+static uint64_t lzmesh_u37_f1_load(const uint8_t *p, unsigned n) {
+    uint64_t w = 0u;
+    unsigned i;
+    for (i = 0u; i < n; i++)
+        w |= (uint64_t)p[i] << (8u * i);
+    return w;
+}
+
+static uint32_t lzmesh_u37_f1_bucket(uint64_t key) {
+    return (uint32_t)((key * LZMESH_U37_F1_MIX)
+        >> (64u - LZMESH_U37_F1_BITS));
+}
+
+static void lzmesh_u37_f1_insert(lzmesh_u37_f1slot *t, uint64_t key,
+                                 uint32_t pos) {
+    uint32_t b = lzmesh_u37_f1_bucket(key);
+    for (;;) {
+        if (!t[b].live) {
+            t[b].key = key;
+            t[b].pos = pos;
+            t[b].live = 1u;
+            return;
+        }
+        if (t[b].key == key) { /* last-writer shadows older */
+            t[b].pos = pos;
+            return;
+        }
+        b = (b + 1u) & LZMESH_U37_F1_MASK;
+    }
+}
+
+static int lzmesh_u37_f1_lookup(const lzmesh_u37_f1slot *t, uint64_t key,
+                                uint32_t *q) {
+    uint32_t b = lzmesh_u37_f1_bucket(key);
+    for (;;) {
+        if (!t[b].live)
+            return 0;
+        if (t[b].key == key) {
+            *q = t[b].pos;
+            return 1;
+        }
+        b = (b + 1u) & LZMESH_U37_F1_MASK;
+    }
+}
+
+static void lzmesh_u37_f1_store(lzmesh_u37_f1slot *t7, lzmesh_u37_f1slot *t5,
+                                lzmesh_u37_f1slot *t3, const uint8_t *src,
+                                size_t size, size_t ins) {
+    if (ins + 7u <= size)
+        lzmesh_u37_f1_insert(t7, lzmesh_u37_f1_load(src + ins, 7u),
+                             (uint32_t)ins);
+    if (ins + 5u <= size)
+        lzmesh_u37_f1_insert(t5, lzmesh_u37_f1_load(src + ins, 5u),
+                             (uint32_t)ins);
+    if (ins + 3u <= size)
+        lzmesh_u37_f1_insert(t3, lzmesh_u37_f1_load(src + ins, 3u),
+                             (uint32_t)ins);
 }
 
 static int lzmesh_u37_loss_ok(uint32_t len, uint32_t dist) {
@@ -8770,9 +8851,9 @@ static int lzmesh_u37_rep_best(const uint8_t *src, size_t size, size_t pos,
     return 0;
 }
 
-/* Tiered most-recent hash pick (codes NEW). L1 single-tier first
- * extends>=6; L5/L9 first >=7, else first >=5, else first >=3.
- * Returns 1 with blen/bdist set. */
+/* Tiered most-recent hash pick (codes NEW). F1: L1-only now
+ * (single-tier first extends>=6, chain; bit-identical); L5/L9 use
+ * lzmesh_u37_slot_best. Returns 1 with blen/bdist set. */
 static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
                                 const int32_t *head, const int32_t *prev,
                                 uint32_t *blen, uint32_t *bdist, int level) {
@@ -8839,10 +8920,72 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
     return 0;
 }
 
+/* F1 strict single-slot cascade (owner: F1; L5/L9 only, codes NEW).
+ * First exact-key hit wins (7B, else 5B, else 3B); winner
+ * loss_ok-fail = miss, no fallthrough (E4 strict). Floors
+ * auto-satisfied (hit at tier hd extends >= hd >= 3). History
+ * [0,pos) must be stored. Returns 1 with blen/bdist set. */
+static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
+                                const lzmesh_u37_f1slot *t7,
+                                const lzmesh_u37_f1slot *t5,
+                                const lzmesh_u37_f1slot *t3,
+                                uint32_t *blen, uint32_t *bdist) {
+    uint32_t q;
+    if (!lzmesh_u37_elig(pos, size))
+        return 0;
+    if (pos + 7u <= size
+        && lzmesh_u37_f1_lookup(t7, lzmesh_u37_f1_load(src + pos, 7u),
+                                &q)) {
+        if ((size_t)q < pos) {
+            uint32_t dist = (uint32_t)pos - q;
+            uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,
+                                            7u);
+            if (ln < 7u || !lzmesh_u37_loss_ok(ln, dist))
+                return 0; /* strict: winner fail = miss */
+            *blen = ln;
+            *bdist = dist;
+            return 1;
+        }
+    }
+    if (pos + 5u <= size
+        && lzmesh_u37_f1_lookup(t5, lzmesh_u37_f1_load(src + pos, 5u),
+                                &q)) {
+        if ((size_t)q < pos) {
+            uint32_t dist = (uint32_t)pos - q;
+            uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,
+                                            5u);
+            if (ln < 5u || !lzmesh_u37_loss_ok(ln, dist))
+                return 0; /* strict: winner fail = miss */
+            *blen = ln;
+            *bdist = dist;
+            return 1;
+        }
+    }
+    if (pos + 3u <= size
+        && lzmesh_u37_f1_lookup(t3, lzmesh_u37_f1_load(src + pos, 3u),
+                                &q)) {
+        if ((size_t)q < pos) {
+            uint32_t dist = (uint32_t)pos - q;
+            uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,
+                                            3u);
+            if (ln < 3u || !lzmesh_u37_loss_ok(ln, dist))
+                return 0;
+            *blen = ln;
+            *bdist = dist;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* Cur-leg best: rep short-circuit (lowest slot, L1 rep0-only), else
- * tiered hash (NEW). *is_rep says rep (1) or new. */
+ * hash (NEW): L1 chain single-tier (bit-identical), L5/L9 F1 strict
+ * single-slot cascade. *is_rep says rep (1) or new. */
 static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
                            const int32_t *head, const int32_t *prev,
+                           const lzmesh_u37_f1slot *t7,
+                           const lzmesh_u37_f1slot *t5,
+                           const lzmesh_u37_f1slot *t3,
                            const uint32_t recent[4], uint32_t *blen,
                            uint32_t *bdist, int *is_rep, int level) {
     unsigned nrep = (level == 1) ? 1u : 3u;
@@ -8850,10 +8993,18 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
         *is_rep = 1;
         return 1;
     }
-    if (lzmesh_u37_hash_best(src, size, pos, head, prev, blen, bdist,
-                             level)) {
-        *is_rep = 0;
-        return 1;
+    if (level == 1) {
+        if (lzmesh_u37_hash_best(src, size, pos, head, prev, blen, bdist,
+                                 level)) {
+            *is_rep = 0;
+            return 1;
+        }
+    } else {
+        if (lzmesh_u37_slot_best(src, size, pos, t7, t5, t3, blen,
+                                 bdist)) {
+            *is_rep = 0;
+            return 1;
+        }
     }
     return 0;
 }
@@ -8924,6 +9075,8 @@ static void lzmesh_u37_recents_rep(uint32_t r[4], unsigned k) {
  * (caller declines). */
 static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int32_t *head, int32_t *prev,
+                               lzmesh_u37_f1slot *t7, lzmesh_u37_f1slot *t5,
+                               lzmesh_u37_f1slot *t3,
                                lzmesh_u37_tok *toks, size_t tokcap,
                                int level) {
     uint32_t recent[4];
@@ -8931,23 +9084,32 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     uint32_t litrun = 0u;
     unsigned j;
     lzmesh_u37_recents_init(recent);
-    for (j = 0u; j < LZMESH_U37_HSIZE; j++)
-        head[j] = -1;
+    if (level == 1) {
+        for (j = 0u; j < LZMESH_U37_HSIZE; j++)
+            head[j] = -1;
+    } else {
+        for (j = 0u; j < LZMESH_U37_F1_SIZE; j++)
+            t7[j].live = t5[j].live = t3[j].live = 0u;
+    }
     while (pos < size) {
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
         while (ins < pos) {
-            if (ins + 3u <= size) {
-                uint32_t h = lzmesh_u37_hash3(src + ins);
-                prev[ins] = head[h];
-                head[h] = (int32_t)ins;
+            if (level == 1) {
+                if (ins + 3u <= size) {
+                    uint32_t h = lzmesh_u37_hash3(src + ins);
+                    prev[ins] = head[h];
+                    head[h] = (int32_t)ins;
+                }
+            } else {
+                lzmesh_u37_f1_store(t7, t5, t3, src, size, ins);
             }
             ins++;
         }
         if (pos + LZMESH_U37_MINREP > size)
             break;
-        chave = lzmesh_u37_best(src, size, pos, head, prev, recent,
-                                &clen, &cdist, &cis_rep, level);
+        chave = lzmesh_u37_best(src, size, pos, head, prev, t7, t5, t3,
+                                recent, &clen, &cdist, &cis_rep, level);
         /* E3: rep-cur takes immediately, no lazy (oracle-proven P8D/P9D:
          * rep-2-cur beats new-29/n1 and rep-19-n1). New-cur runs ordered
          * n1 challengers: rep0 first, then tiered hash (E3 P8E/s04n57:
@@ -8958,15 +9120,23 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             int64_t sc = lzmesh_u3_score(clen, cdist, litrun);
             int r0have, hhave;
             if (ins == pos && pos + 3u <= size) {
-                uint32_t h = lzmesh_u37_hash3(src + pos);
-                prev[pos] = head[h];
-                head[h] = (int32_t)pos;
+                if (level == 1) {
+                    uint32_t h = lzmesh_u37_hash3(src + pos);
+                    prev[pos] = head[h];
+                    head[h] = (int32_t)pos;
+                } else {
+                    lzmesh_u37_f1_store(t7, t5, t3, src, size, pos);
+                }
                 ins = pos + 1u;
             }
             r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent, 1u,
                                          &r0len, &r0dist);
-            hhave = lzmesh_u37_hash_best(src, size, pos + 1u, head, prev,
-                                         &hlen, &hdist, level);
+            if (level == 1)
+                hhave = lzmesh_u37_hash_best(src, size, pos + 1u, head,
+                                             prev, &hlen, &hdist, level);
+            else
+                hhave = lzmesh_u37_slot_best(src, size, pos + 1u, t7, t5,
+                                             t3, &hlen, &hdist);
             if (r0have
                 && lzmesh_u3_score(r0len, r0dist, litrun + 1u) > sc) {
                 litrun++;
@@ -9323,6 +9493,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
                                int level) {
     int32_t *head = NULL, *prev = NULL;
+    lzmesh_u37_f1slot *t7 = NULL, *t5 = NULL, *t3 = NULL;
     lzmesh_u37_tok *toks = NULL;
     uint8_t *lit = NULL, *tok = NULL, *len = NULL, *dsym = NULL;
     size_t ntok, li, ti, eni, di, t;
@@ -9342,17 +9513,35 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         return 0;
     if (level == 1 && lzmesh_u37_e01_sparse_bail(src, size))
         return 0; /* E3: oracle-STORE census shape; TIER-2 over-keeps. */
-    head = (int32_t *)malloc((size_t)LZMESH_U37_HSIZE * sizeof *head);
-    prev = (int32_t *)malloc(size * sizeof *prev);
+    if (level == 1) { /* F1: chain finder stays L1-only */
+        head = (int32_t *)malloc((size_t)LZMESH_U37_HSIZE
+            * sizeof *head);
+        prev = (int32_t *)malloc(size * sizeof *prev);
+    } else { /* F1: single-slot cascade tables (L5/L9) */
+        t7 = (lzmesh_u37_f1slot *)malloc((size_t)LZMESH_U37_F1_SIZE
+            * sizeof *t7);
+        t5 = (lzmesh_u37_f1slot *)malloc((size_t)LZMESH_U37_F1_SIZE
+            * sizeof *t5);
+        t3 = (lzmesh_u37_f1slot *)malloc((size_t)LZMESH_U37_F1_SIZE
+            * sizeof *t3);
+    }
     toks = (lzmesh_u37_tok *)malloc(size * sizeof *toks);
     lit = (uint8_t *)malloc(size);
     tok = (uint8_t *)malloc(size);
     len = (uint8_t *)malloc(size + 8u);
     dsym = (uint8_t *)malloc(size);
-    if (head == NULL || prev == NULL || toks == NULL || lit == NULL
-        || tok == NULL || len == NULL || dsym == NULL)
+    if (toks == NULL || lit == NULL || tok == NULL || len == NULL
+        || dsym == NULL)
         goto out;
-    ntok = lzmesh_u37_parse(src, size, head, prev, toks, size, level);
+    if (level == 1) {
+        if (head == NULL || prev == NULL)
+            goto out;
+    } else {
+        if (t7 == NULL || t5 == NULL || t3 == NULL)
+            goto out;
+    }
+    ntok = lzmesh_u37_parse(src, size, head, prev, t7, t5, t3, toks, size,
+                            level);
     if (ntok == 0u || ntok > size)
         goto out;
     /* E3 WEAK-PARSE KEEP-STOP (L5 only): parses whose every take is <=7
@@ -9695,6 +9884,12 @@ out:
         free(head);
     if (prev != NULL)
         free(prev);
+    if (t7 != NULL)
+        free(t7);
+    if (t5 != NULL)
+        free(t5);
+    if (t3 != NULL)
+        free(t3);
     if (toks != NULL)
         free(toks);
     if (lit != NULL)
