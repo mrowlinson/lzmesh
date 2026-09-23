@@ -9122,6 +9122,201 @@ static int lzmesh_u37_owned(const uint8_t *src, size_t size) {
     return 0;
 }
 
+/* E1 exact-est keep-gate (CLEAN-side behavioral, HINT-BYTEEXACT sec5).
+ * Lit-stream Huffman est + table overhead + suffix lanes. Returns COMP
+ * total est (fo_est+11) on Huffman path, 0 for RAW (caller uses fo+11).
+ * Rollback: n<=10 RAW, all-equal REP, data>=8n RAW, Kraft fail RAW.
+ * Meta: 33+32 lane0-first, packed round-robin i%8, degenerate 2x1b.
+ * Black-box: bails S/C leaks (table pushes over raw), keeps E2 weak
+ * (RAW looser gate total<raw + Huffman savings). P8: never stricter. */
+static size_t lzmesh_e1_est_total(const uint8_t *lit, size_t li,
+                                  uint32_t tokB, uint32_t lenB,
+                                  uint32_t distB,
+                                  const lzmesh_u37_tok *toks, size_t ntok,
+                                  uint32_t distc) {
+    uint32_t freq[256];
+    unsigned char lens[256];
+    unsigned idx256[256];
+    uint32_t *items256 = NULL;
+    unsigned char *sel256 = NULL;
+    uint8_t vals[256];
+    uint32_t mfreq[11];
+    unsigned char mlens[11];
+    unsigned idx11[11];
+    uint32_t *items11 = NULL;
+    unsigned char *sel11 = NULL;
+    unsigned bitc[8], laneb[8], k;
+    uint8_t idxbuf[24];
+    unsigned idxsz, used = 0u, nz = 0u, u;
+    uint64_t data_bits = 0u;
+    uint32_t bo_est, fo_est, payload = 0u;
+    uint32_t bm = 0u;
+    size_t i, t;
+    uint32_t slot = 0u;
+    if (lit == NULL || toks == NULL || li <= 10u || li > 65535u)
+        return 0u;
+    for (i = 1u; i < li; i++) {
+        if (lit[i] != lit[0])
+            break;
+    }
+    if (i == li)
+        return 0u;
+    for (i = 0u; i < 256u; i++)
+        freq[i] = 0u;
+    for (i = 0u; i < li; i++)
+        freq[lit[i]]++;
+    items256 = (uint32_t *)malloc(
+        lzmesh_u4_build_items_u32(256u, 10u) * sizeof *items256);
+    sel256 = (unsigned char *)malloc(
+        lzmesh_u4_build_sel_bytes(256u, 10u) * sizeof *sel256);
+    if (items256 == NULL || sel256 == NULL)
+        goto raw;
+    if (!lzmesh_u4_build(freq, 256u, 10u, lens, idx256, items256, sel256))
+        goto raw;
+    for (i = 0u; i < 256u; i++)
+        data_bits += (uint64_t)freq[i] * (uint64_t)lens[i];
+    if (!lzmesh_pack1_bitmap(lens, &bm))
+        goto raw;
+    used = lzmesh_pack1_gather(lens, bm, vals);
+    if (used == 0u || used > 256u || (used & 7u) != 0u)
+        goto raw;
+    for (u = 0u; u < 11u; u++)
+        mfreq[u] = 0u;
+    for (u = 0u; u < used; u++) {
+        if (vals[u] > 10u)
+            goto raw;
+        mfreq[vals[u]]++;
+    }
+    for (u = 0u; u < 11u; u++) {
+        if (mfreq[u] != 0u)
+            nz++;
+    }
+    if (nz < 2u) {
+        if (nz != 1u)
+            goto raw;
+        lzmesh_u4_meta_single_lens((unsigned)vals[0], 11u, mlens);
+    } else {
+        unsigned char ml3[11], ml4[11], ml5[11];
+        uint64_t m3 = 0u, m4 = 0u, m5 = 0u;
+        unsigned umaxm = 0u, M, wm, qm, ii;
+        uint32_t d67;
+        items11 = (uint32_t *)malloc(
+            lzmesh_u4_build_items_u32(11u, 5u) * sizeof *items11);
+        sel11 = (unsigned char *)malloc(
+            lzmesh_u4_build_sel_bytes(11u, 5u) * sizeof *sel11);
+        if (items11 == NULL || sel11 == NULL)
+            goto raw;
+        if (!lzmesh_u4_build(mfreq, 11u, 3u, ml3, idx11, items11,
+                             sel11))
+            goto raw;
+        if (!lzmesh_u4_build(mfreq, 11u, 4u, ml4, idx11, items11,
+                             sel11))
+            goto raw;
+        if (!lzmesh_u4_build(mfreq, 11u, 5u, ml5, idx11, items11,
+                             sel11))
+            goto raw;
+        for (ii = 0u; ii < 11u; ii++) {
+            m3 += (uint64_t)mfreq[ii] * ml3[ii];
+            m4 += (uint64_t)mfreq[ii] * ml4[ii];
+            m5 += (uint64_t)mfreq[ii] * ml5[ii];
+            if (ml5[ii] > umaxm)
+                umaxm = ml5[ii];
+        }
+        wm = lzmesh_u4_w23(nz, 5u);
+        M = (wm < umaxm) ? wm : umaxm;
+        d67 = (mfreq[6] > mfreq[7]) ? (mfreq[6] - mfreq[7])
+                                    : (mfreq[7] - mfreq[6]);
+        if (nz <= 5u) {
+            if (M >= 5u) {
+                qm = ((m4 >= m5 + 9u)
+                    || (m4 >= m5 + 4u && d67 >= 10u)
+                    || (m4 == m5 + 4u && d67 <= 1u)
+                    || (m4 == m5 + 3u && d67 >= 2u)
+                    || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u
+                                                              : 4u;
+            } else if (M == 4u) {
+                uint64_t gap = (m3 >= m4) ? (m3 - m4) : 0u;
+                qm = (gap >= 1u) ? 4u : 3u;
+            } else {
+                qm = 3u;
+            }
+        } else {
+            qm = ((m4 >= m5 + 9u)
+                || (m4 >= m5 + 4u && d67 >= 10u)
+                || (m4 == m5 + 4u && d67 <= 1u)
+                || (m4 == m5 + 3u && d67 >= 2u)
+                || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u : 4u;
+        }
+        for (ii = 0u; ii < 11u; ii++)
+            mlens[ii] = (qm == 5u) ? ml5[ii]
+                : (qm == 4u) ? ml4[ii] : ml3[ii];
+    }
+    {
+        uint64_t packed_bits = 0u;
+        for (u = 0u; u < used; u++)
+            packed_bits += mlens[vals[u]];
+        if (lzmesh_u4_huff_rollback(LZMESH_U4_HDR73 + data_bits
+                                        + packed_bits,
+                                    (uint32_t)li))
+            goto raw;
+    }
+    for (k = 0u; k < 8u; k++)
+        bitc[k] = 0u;
+    bitc[0] = 33u + 32u;
+    for (u = 0u; u < used; u++)
+        bitc[u & 7u] += mlens[vals[u]];
+    for (i = 0u; i < li; i++)
+        bitc[i & 7u] += lens[lit[i]];
+    for (t = 0u; t < ntok; t++) {
+        if (!toks[t].is_new)
+            continue;
+        bitc[slot % 8u] += lzmesh_u3_sb_of(toks[t].dist);
+        slot++;
+    }
+    if (slot != distc)
+        goto raw;
+    for (k = 0u; k < 8u; k++) {
+        laneb[k] = (bitc[k] + 7u) >> 3;
+        payload += laneb[k];
+    }
+    {
+        uint64_t b = (uint64_t)9 + (uint64_t)tokB + (uint64_t)lenB
+            + (uint64_t)distB;
+        if (b > (uint64_t)0xFFFFu)
+            goto raw;
+        bo_est = (uint32_t)b;
+    }
+    if (payload == 0u) {
+        fo_est = bo_est;
+    } else {
+        idxsz = lzmesh_pack1_index_pack(laneb, idxbuf,
+                                        (unsigned)sizeof idxbuf);
+        if (idxsz == 0u)
+            goto raw;
+        if ((uint64_t)bo_est + (uint64_t)payload + (uint64_t)idxsz
+            > (uint64_t)0xFFFFu)
+            goto raw;
+        fo_est = bo_est + payload + idxsz;
+    }
+    free(items256);
+    free(sel256);
+    if (items11 != NULL)
+        free(items11);
+    if (sel11 != NULL)
+        free(sel11);
+    return (size_t)fo_est + 10u + 1u;
+raw:
+    if (items256 != NULL)
+        free(items256);
+    if (sel256 != NULL)
+        free(sel256);
+    if (items11 != NULL)
+        free(items11);
+    if (sel11 != NULL)
+        free(sel11);
+    return 0u;
+}
+
 /* Parse + layout + gate; emit iff dst != NULL. Returns bytes (need)
  * on success, 0 on decline/fail. */
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
@@ -9386,9 +9581,24 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     }
     if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
         goto out;
-    if (!lzmesh_u7_comp_keep(ds, fo, (size_t)fo + 10u, size, ds, bo,
-                             litc, 1))
-        goto out;
+    {
+        size_t raw_total = size + (size_t)LZMESH_U1_RAW_OVERHEAD;
+        size_t est_total = lzmesh_e1_est_total(lit, li, tokB, lenB,
+                                               distB, toks, ntok,
+                                               distc);
+        if (est_total == 0u) {
+            if (!lzmesh_u7_comp_keep(ds, fo, (size_t)fo + 10u, size,
+                                     ds, bo, litc, 1))
+                goto out;
+        } else {
+            if (!lzmesh_u3_tier1_comp(ds, fo))
+                goto out;
+            if (litc == 0u)
+                goto out;
+            if (est_total >= raw_total)
+                goto out;
+        }
+    }
     if (lzmesh_u37_b1_refuse(ds, bo - 9u, tokc, distc, payload == 0u,
                              modes, litc, lit, tok, len))
         goto out;
