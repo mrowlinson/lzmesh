@@ -10930,13 +10930,31 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     while (pos < size) {
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
-        int pre_stored = 0, chal_win = 0;
+        int pre_stored = 0, chal_win = 0, j4_hit = 0;
         /* H1: no loop-top catch-up (ins advances at takes only). */
         if (pos + LZMESH_U37_MINREP > size)
             break;
         chave = lzmesh_u37_best(src, size, pos, head, prev, big, small,
                                 hb, recent, &clen, &cdist, &cis_rep,
                                 level, last_m, last_end, last_rep);
+        /* J4 backext-1: hash-only backward extension before lazy
+         * (HINT-BYTEEXACT-R1 sec4: dist+8<=pos, litlen>=1, P-1
+         * matches; back capped by litrun; hit skips lazy).
+         * L5 only; short takes (long takes immediate anyway).
+         * s11-n4097 e05: o@1088L4d924 vs p@1089L3d924. LANE-J4. */
+        if (chave && !cis_rep && level == 5 && litrun >= 1u
+            && !lzmesh_u3_long_take(clen)
+            && (size_t)cdist + 8u <= pos) {
+            uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            if (j4back > litrun)
+                j4back = litrun;
+            if (j4back > 0u) {
+                pos -= (size_t)j4back;
+                clen += j4back;
+                litrun -= j4back;
+                j4_hit = 1; /* extended: skip lazy, take now */
+            }
+        }
         /* E3: rep-cur takes immediately, no lazy (oracle-proven P8D/P9D:
          * rep-2-cur beats new-29/n1 and rep-19-n1). New-cur runs ordered
          * n1 challengers: rep0 first, then tiered hash (E3 P8E/s04n57:
@@ -10947,7 +10965,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * skips same beds; memo-sec4 math predicts e01 skip at
          * j7/j8 and is falsified). Gate = u3's own lazy_on. */
         if (chave && !cis_rep && !lzmesh_u3_long_take(clen)
-            && lzmesh_u3_lazy_on(level)) {
+            && lzmesh_u3_lazy_on(level) && !j4_hit) {
             uint32_t r0len = 0u, r0dist = 0u, hlen = 0u, hdist = 0u;
             int64_t sc = lzmesh_u3_score(clen, cdist, litrun);
             int r0have, hhave;

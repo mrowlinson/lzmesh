@@ -1,0 +1,23 @@
+# J4 FILED (not applied): L5 R0 run-leg narrow. REVERTED: regresses
+# s11-n1025 IDENT (oracle skips r0len4-d1 at cdist11, stays at cdist6;
+# hint MATH 8<8 F stay / 8<9 T skip). Force masks MATH gap. Pending
+# J3 MATH replumb. G5 audit: 37 duel lines all r0len>=5/r0d1/lit1.
+# With narrow: 8 R0 first-sites fixed (s05 parse-IDENT + 7 J3-downstream
+# gap1/2), s11-n1025 IDENT->SHIFT regress. DO NOT APPLY without J3 MATH.
+--- a/port/src/lzmesh_enc.c
++++ b/port/src/lzmesh_enc.c
+@@ -11003,7 +11003,7 @@
+              * cur (r0len>=clen) or continues a run (r0dist==1):
+              * all 35 F5-fix duel sites (s04/s08/s09/s10/s14 e05)
+-             * satisfy one leg. LANE-G5. */
++             * satisfy one leg. LANE-G5. J4 narrow filed (LANE-J4). */
+             if (r0have
+                 && (level != 1 && r0len >= 3u
+-                        && (r0len >= clen || r0dist == 1u)
++                        && (r0len >= clen
++                                || (r0dist == 1u
++                                        && (level != 5
++                                                || r0len >= 5u)))
+                         ? 1
+                         : lzmesh_u3_score(r0len, r0dist,
+                                           litrun + 1u) > sc)) {
