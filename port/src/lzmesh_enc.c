@@ -10254,10 +10254,17 @@ static int lzmesh_u37_elig(size_t pos, size_t size) {
 }
 
 /* Lowest-slot rep hit among the first nrep recents (heads 2/4/4,
- * floor 2). Returns 1 with blen/bdist set. */
+ * floor 2). Returns 1 with blen/bdist set.
+ * N2 (LANE-N2): L5 rep path is loss-exempt (loss caps are NEW-path
+ * only; CR-H3 beds are NEW-shaped, hint sec4 never caps reps).
+ * Bedded: oracle takes R0/R1 L3/L4/L5 at cap+1 on all three lens
+ * (39 builds: R0 sweep 37 + R1R2 shape 2; unanimous) while port
+ * declines-then-takes-shorter. 11 real cells (7 R1/R2 + 3 R0/R1 +
+ * 1 R0/NEW) + s14 challenger-leg duel (8<18 strict) ride this.
+ * L1/L9 keep loss_ok (unbedded there; N2 owns e05 slots). */
 static int lzmesh_u37_rep_best(const uint8_t *src, size_t size, size_t pos,
                                const uint32_t recent[4], unsigned nrep,
-                               uint32_t *blen, uint32_t *bdist) {
+                               uint32_t *blen, uint32_t *bdist, int level) {
     unsigned j;
     if (!lzmesh_u37_elig(pos, size))
         return 0;
@@ -10280,7 +10287,7 @@ static int lzmesh_u37_rep_best(const uint8_t *src, size_t size, size_t pos,
         ln = lzmesh_u37_extend(src, size, pos, qq, need);
         if (ln < LZMESH_U37_MINREP)
             continue;
-        if (!lzmesh_u37_loss_ok(ln, r))
+        if (level != 5 && !lzmesh_u37_loss_ok(ln, r))
             continue;
         *blen = ln;
         *bdist = r;
@@ -10501,7 +10508,8 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
                            uint32_t *bdist, int *is_rep, int level,
                            size_t last_m, size_t last_end, int last_rep) {
     unsigned nrep = (level == 1) ? 1u : 3u;
-    if (lzmesh_u37_rep_best(src, size, pos, recent, nrep, blen, bdist)) {
+    if (lzmesh_u37_rep_best(src, size, pos, recent, nrep, blen, bdist,
+                             level)) {
         *is_rep = 1;
         return 1;
     }
@@ -11287,7 +11295,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                       pos, hb, level);
             pre_stored = 1;
             r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent, 1u,
-                                         &r0len, &r0dist);
+                                         &r0len, &r0dist, level);
             if (level == 1)
                 hhave = lzmesh_u37_hash_best(src, size, pos + 1u, head,
                                              prev, &hlen, &hdist, level,
@@ -11366,7 +11374,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (level == 9 && lzmesh_m4_on() && !chal_win) {
                 uint32_t n2len = 0u, n2dist = 0u;
                 if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
-                                        &n2len, &n2dist)
+                                        &n2len, &n2dist, level)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
                     lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
                                      &i5md);
@@ -11387,7 +11395,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (level == 5 && !chal_win) {
                 uint32_t n2len = 0u, n2dist = 0u;
                 if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
-                                        &n2len, &n2dist)
+                                        &n2len, &n2dist, level)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
                     lzmesh_k2_drain(head, prev, big, small, vis, src,
                                     size, hb, &k2q);
