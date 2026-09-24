@@ -10398,6 +10398,18 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     return need;
 }
 
+/* === H5 e05/e09 GEN Huffman emission (owner: H5; LANE-H5) ===
+ * G1's lzmesh_g1_emit is level-agnostic (streams/toks/counts only);
+ * the u37 hook gated L1-only. Oracle Huffman-codes GEN streams at
+ * L5/L9 per the same S5.5 decisions (rescore-g: 44/62 COUNTS_EQ
+ * cells streams-ident, oracle-HUF vs port-RAW; tmp/h5/). H5 hooks
+ * L5/L9 to the same emit; G1's L1 block untouched. want()/gates/B1
+ * unchanged (dst==NULL path untouched); emit 0 falls through to
+ * the proven RAW path, so RAW decisions stay byte-identical. */
+static int lzmesh_h5_genhuff_on(int level) {
+    return level == 5 || level == 9;
+}
+
 /* Parse + layout + gate; emit iff dst != NULL. Returns bytes (need)
  * on success, 0 on decline/fail. */
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
@@ -10703,6 +10715,16 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         goto out;
     if (level == 1 && dst != NULL) {
         /* G1: e01 GEN Huffman emission (RAW fallback inside). */
+        size_t w = lzmesh_g1_emit(dst, dst_capacity, lit, li, tok, ti,
+                                  len, eni, dsym, di, toks, ntok, litc,
+                                  tokc, lenc, distc, ds);
+        if (w != 0u) {
+            need = w;
+            goto out;
+        }
+    }
+    if (lzmesh_h5_genhuff_on(level) && dst != NULL) {
+        /* H5: e05/e09 GEN Huffman emission (same emit, RAW fallback). */
         size_t w = lzmesh_g1_emit(dst, dst_capacity, lit, li, tok, ti,
                                   len, eni, dsym, di, toks, ntok, litc,
                                   tokc, lenc, distc, ds);
