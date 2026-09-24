@@ -11997,14 +11997,30 @@ static int lzmesh_h3_probe(const uint8_t *src,
 }
 
 /* GEN multi validate + emit (RAW-only, global TIER-2). Returns need
- * (outpos+1) on success (keep), 0 on decline/fail. */
+ * (outpos+1) on success (keep), 0 on decline/fail.
+ * I1: REP/recents gate. Decoder recents carry across blocks but RAW
+ * blocks contribute no takes, so a REP after a RAW block resolves
+ * against stale recents (s12-n65536 e01: blk0 RAW discards dist 3283,
+ * blk1 REP0 decodes to 1, 4B corrupt). Simulate decoder-visible
+ * recents (init 1/1/1/1, COMP takes only) and decline (0) on any REP
+ * dist/slot mismatch (*rep_bad=1; caller falls through to
+ * single-block). Other declines leave *rep_bad=0 (caller preserves
+ * pre-I1 behavior: decline u37_build). rep_bad may be NULL. */
 static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                               const lzmesh_u37_tok *toks,
                               const lzmesh_h3_blk *blks, size_t nblocks,
                               uint8_t *lit, uint8_t *tok, uint8_t *len,
                               uint8_t *dsym, size_t bufcap, uint8_t *dst,
-                              size_t dst_capacity) {
+                              size_t dst_capacity, int level,
+                              int *rep_bad) {
     size_t i, outpos = 0u, need = 1u;
+    uint32_t dec_rec[4];
+    dec_rec[0] = 1u;
+    dec_rec[1] = 1u;
+    dec_rec[2] = 1u;
+    dec_rec[3] = 1u;
+    if (rep_bad != NULL)
+        *rep_bad = 0;
     if (src == NULL || toks == NULL || blks == NULL || nblocks == 0u
         || lit == NULL || tok == NULL || len == NULL || dsym == NULL)
         return 0u;
@@ -12012,6 +12028,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
         uint32_t fo, bo, modes, tokc, lenc, litc, distc;
         unsigned laneb[8], idxsz = 0u;
         uint8_t idx[24];
+        size_t t;
         int is_first = (i == 0u) ? 1 : 0;
         int is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
                                       blks[i].end, blks[i].term_run,
@@ -12028,10 +12045,35 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
         (void)laneb;
         (void)idx;
         (void)idxsz;
-        if (is_comp)
+        if (is_comp) {
+            for (t = blks[i].start; t < blks[i].end; t++) {
+                if (toks[t].is_new) {
+                    if (level == 1)
+                        dec_rec[0] = toks[t].dist;
+                    else
+                        lzmesh_u37_recents_push(dec_rec, toks[t].dist);
+                } else {
+                    unsigned slot = toks[t].slot;
+                    if (slot > 3u) {
+                        if (rep_bad != NULL)
+                            *rep_bad = 1;
+                        return 0u;
+                    }
+                    if (toks[t].dist != dec_rec[slot]) {
+                        if (rep_bad != NULL)
+                            *rep_bad = 1;
+                        return 0u;
+                    }
+                    if (level == 1)
+                        dec_rec[0] = toks[t].dist;
+                    else
+                        lzmesh_u37_recents_rep(dec_rec, slot);
+                }
+            }
             outpos += (size_t)fo + 10u;
-        else
+        } else {
             outpos += blks[i].bs + 5u;
+        }
         if (outpos > size + 65536u)
             return 0u;
     }
@@ -12257,14 +12299,25 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             goto out;
         }
         if (h3n > 1u) {
+            int h3_rep_bad = 0;
             size_t h3need = lzmesh_h3_multi(src, size, toks, h3b, h3n,
                                             lit, tok, len, dsym, size,
-                                            dst, dst_capacity);
+                                            dst, dst_capacity, level,
+                                            &h3_rep_bad);
             free(h3b);
-            need = h3need;
-            goto out;
+            if (h3need != 0u) {
+                need = h3need;
+                goto out;
+            }
+            if (!h3_rep_bad) {
+                need = 0u;
+                goto out;
+            }
+            /* I1: H3 REP/recents divergence only. Fall through to
+             * single-block path (decode-correct). */
+        } else {
+            free(h3b);
         }
-        free(h3b);
     }
     /* E3 WEAK-PARSE KEEP-STOP (L5 only): parses whose every take is <=7
      * at 10<=n<=64 are oracle-STORE (keep-bail; D2 exact-est owns the
