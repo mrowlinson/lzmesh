@@ -11117,13 +11117,28 @@ static uint32_t lzmesh_l2_cost(uint32_t dist) {
 static int lzmesh_l2_rep_win(uint32_t clen, uint32_t cdist,
                              uint32_t n1len) {
     int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
-    return lhs <= (int64_t)lzmesh_l2_cost(cdist);
+    /* M1: strict < at ties (HINT-BYTEEXACT-R1 sec4 as written). L2's <=
+     * rested on J3-era take-ties never re-verified on merged-K/L: P8/P6I
+     * are STRICT takes (8<10, 8<9), corpus mine finds 0 agreed take-ties
+     * in 1305 IDENT-COMP e05 cells vs 36 stay-ties. L5-only. */
+    return lhs < (int64_t)lzmesh_l2_cost(cdist);
 }
 static int lzmesh_l2_hash_win(uint32_t clen, uint32_t cdist,
                               uint32_t n1len, uint32_t n1dist) {
     int64_t lhs = (int64_t)lzmesh_l2_cost(n1dist)
         + (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
     return lhs < (int64_t)lzmesh_l2_cost(cdist);
+}
+
+/* === M1 e05 40-gate (owner: M1; LANE-M1) ===
+ * HINT-BYTEEXACT-R1 sec4: len >= 40 takes immediately, no lazy.
+ * Port's shared u3_long_take (>38, i.e. >=39) over-fires at L39 on L5:
+ * bed tmp/m1/m1gatebed.py: L39 cur + winning rep0@+1 -> oracle SKIP1 6/6,
+ * L40 control -> oracle STAY 6/6. L5-only; L1/L9 keep u3_long_take. */
+static int lzmesh_m1_long_take(int level, uint32_t len) {
+    if (level == 5)
+        return len >= 40u;
+    return lzmesh_u3_long_take(len);
 }
 
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
@@ -11193,7 +11208,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * L5 only; short takes (long takes immediate anyway).
          * s11-n4097 e05: o@1088L4d924 vs p@1089L3d924. LANE-J4. */
         if (chave && !cis_rep && level == 5 && litrun >= 1u
-            && !lzmesh_u3_long_take(clen)
+            && !lzmesh_m1_long_take(level, clen)
             && (size_t)cdist + 8u <= pos) {
             uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
             if (j4back > litrun)
@@ -11214,7 +11229,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * e01 takes NEW6-cur with rep160/31/6/5-n1 staring; e05
          * skips same beds; memo-sec4 math predicts e01 skip at
          * j7/j8 and is falsified). Gate = u3's own lazy_on. */
-        if (chave && !cis_rep && !lzmesh_u3_long_take(clen)
+        if (chave && !cis_rep && !lzmesh_m1_long_take(level, clen)
             && lzmesh_u3_lazy_on(level) && !j4_hit) {
             uint32_t r0len = 0u, r0dist = 0u, hlen = 0u, hdist = 0u;
             int64_t sc = lzmesh_u3_score(clen, cdist, litrun);
