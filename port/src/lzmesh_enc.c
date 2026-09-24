@@ -10437,8 +10437,12 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
          * length-independent). Pins tmp/k5/: s16-n255-E96 lits w/
          * rep@97-L3 (flip@43/44 kill->take@96; flip@45 L2 still lits);
          * 4/4 tookH have no rep@P+1; 440/440 tookV keep visible-hash
-         * despite rep@P+1 (deferral is fallback-specific). */
-        if (level == 1 && k5_have) {
+         * despite rep@P+1 (deferral is fallback-specific).
+         * O6 scope (owner: O6; LANE-O6): NEW-last only. FULL-e01 census
+         * (3196 cells, 21566 gap0-NEW rows): (REP,novis,*)=0, all 4
+         * tookH NEW-last. Unverified REP-last half removed; FULL 12784
+         * byte-identical to general (tmp/o6/full.log). */
+        if (level == 1 && k5_have && !last_rep) {
             if (rep0 >= 1u && rep0 <= pos + 1u && pos + 2u < size
                 && src[pos + 1u] == src[pos + 1u - rep0]
                 && src[pos + 2u] == src[pos + 2u - rep0])
