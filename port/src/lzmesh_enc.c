@@ -9149,9 +9149,16 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                              t3, &hlen, &hdist);
             /* F5-F1rep: L5/L9 rep0 challenger with L1>=3 wins
              * outright (oracle-proven); L1==2 keeps the score duel
-             * (the L2/D0>=9 subrule breaks PARSE-EQ cells). L1 stock. */
+             * (the L2/D0>=9 subrule breaks PARSE-EQ cells). L1 stock.
+             * G5: short non-run rep0 keeps the duel (s02-n60 e05:
+             * cur NEW6 d5 vs rep0 L3 d15; force took rep0, kept 65B
+             * COMP vs oracle STORE 66B). Force stays when rep covers
+             * cur (r0len>=clen) or continues a run (r0dist==1):
+             * all 35 F5-fix duel sites (s04/s08/s09/s10/s14 e05)
+             * satisfy one leg. LANE-G5. */
             if (r0have
                 && (level != 1 && r0len >= 3u
+                        && (r0len >= clen || r0dist == 1u)
                         ? 1
                         : lzmesh_u3_score(r0len, r0dist,
                                           litrun + 1u) > sc)) {
