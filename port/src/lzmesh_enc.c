@@ -10319,7 +10319,7 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
                                 const int32_t *head, const int32_t *prev,
                                 uint32_t *blen, uint32_t *bdist, int level,
                                 size_t last_m, size_t last_end,
-                                int last_rep) {
+                                int last_rep, uint32_t rep0) {
     int32_t q;
     unsigned depth;
     uint32_t minfresh = (level == 1) ? 6u : 3u;
@@ -10334,6 +10334,14 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
          * visible>=6 before each; port escorts lit/rep instead).
          * Uncap the L1 walk (L5/L9 untouched: slot path). */
         unsigned j1_cap = (level == 1) ? ~0u : LZMESH_U37_DEPTH;
+        /* === K5 L1 hidden fallback (owner: K5; LANE-K5) ===
+         * Oracle L1 takes hidden-interior newest->=7 iff NO visible>=6
+         * exists (else strict hide). Pins tmp/k5/: 4/4 R1 divs
+         * (novis,hid7-9,tookH) vs 2933/2933 vis->tookV; beds 80/80
+         * (L6 lit, L7/8/9 inspan; WITH-vis always far); litcen clean.
+         * Remember first hidden>=7; use iff walk finds no visible. */
+        uint32_t k5_flen = 0u, k5_fdist = 0u;
+        int k5_have = 0;
         q = head[lzmesh_u37_hash3(src + pos)];
         depth = 0u;
         while (q >= 0 && depth < j1_cap) {
@@ -10346,8 +10354,23 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
             }
             q = prev[qq];
             if (lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end,
-                                       last_rep))
-                continue; /* I3: last-span interior invisible at L1 */
+                                       last_rep)) {
+                /* I3: last-span interior invisible at L1. K5: remember
+                 * first hidden>=7 as fallback (used iff no visible). */
+                if (level == 1 && !k5_have && src[pos] == src[qq]
+                    && src[pos + 1u] == src[qq + 1u]
+                    && src[pos + 2u] == src[qq + 2u]) {
+                    uint32_t fdist = (uint32_t)(pos - qq);
+                    uint32_t fln =
+                        lzmesh_u37_extend(src, size, pos, qq, 3u);
+                    if (fln >= 7u && lzmesh_u37_loss_ok(fln, fdist)) {
+                        k5_flen = fln;
+                        k5_fdist = fdist;
+                        k5_have = 1;
+                    }
+                }
+                continue;
+            }
             if (src[pos] != src[qq] || src[pos + 1u] != src[qq + 1u]
                 || src[pos + 2u] != src[qq + 2u])
                 continue; /* hash collision */
@@ -10377,6 +10400,21 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
                 t5len = ln;
                 t5dist = dist;
             }
+        }
+        /* K5: L1 found no visible>=6; fall back to hidden>=7 (if any).
+         * Rep-deferral: fallback loses to a rep0 hit at P+1 (len>=2,
+         * length-independent). Pins tmp/k5/: s16-n255-E96 lits w/
+         * rep@97-L3 (flip@43/44 kill->take@96; flip@45 L2 still lits);
+         * 4/4 tookH have no rep@P+1; 440/440 tookV keep visible-hash
+         * despite rep@P+1 (deferral is fallback-specific). */
+        if (level == 1 && k5_have) {
+            if (rep0 >= 1u && rep0 <= pos + 1u && pos + 2u < size
+                && src[pos + 1u] == src[pos + 1u - rep0]
+                && src[pos + 2u] == src[pos + 2u - rep0])
+                return 0; /* K5: defer to rep@P+1 */
+            *blen = k5_flen;
+            *bdist = k5_fdist;
+            return 1;
         }
     }
     if (h5) {
@@ -10469,7 +10507,8 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
     }
     if (level == 1) {
         if (lzmesh_u37_hash_best(src, size, pos, head, prev, blen, bdist,
-                                 level, last_m, last_end, last_rep)) {
+                                 level, last_m, last_end, last_rep,
+                                 recent[0])) {
             *is_rep = 0;
             return 1;
         }
@@ -11169,7 +11208,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (level == 1)
                 hhave = lzmesh_u37_hash_best(src, size, pos + 1u, head,
                                              prev, &hlen, &hdist, level,
-                                             last_m, last_end, last_rep);
+                                             last_m, last_end, last_rep,
+                                             recent[0]);
             else
                 hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
                                              small, hb, &hlen, &hdist);
