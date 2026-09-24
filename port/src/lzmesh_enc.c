@@ -7975,14 +7975,86 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
                 if (lfreq[i] != 0u && ll4[i] == 2u)
                     lhas2 = 1u;
             }
-            if (rhas2 && !lhas2) {
-                for (i = 0u; i < 11u; i++) {
-                    if (mfreq[i] == 0u)
-                        continue;
-                    if (mfreq[i] <= 3u)
-                        mfreq[i] += 1u;
-                    else if (mfreq[i] >= 7u)
-                        mfreq[i] -= 3u;
+            { /* J2 FAM-N ext (RSD): fire also when raw and famn
+               * weights agree qm=5 (I6 rule both sides) but the
+               * q0-lifted PM@5 optimum differs from raw PM@5
+               * (lift-unstable @5). Emits famn-shaped @5 tree.
+               * Black-box: 730-sample oracle-meta corpus
+               * (tmp/i6/qmcorp.json): +13 exact mlens+qm, 0 broke
+               * (587->600). Twins s00-n1000-RAW/s02-n4096-SHAPED
+               * (same raw4/raw5) + s09-n65536-RAW/s10-n65535-SHAPED
+               * split exactly on lift5diff. Q-sweep 1..12 kills
+               * FAM-L-with-other-q (no Q hits). Ablation: R,S,D
+               * each load-bearing (drop R: 1 broke; drop S: 1
+               * broke s09-n4095 qm-flip; drop D: 9+ broke).
+               * Residue: s04-n65535-e09-tok (oracle smoo-only,
+               * 1 sample, needs 3rd shape) + s11-n32768-e05-tok
+               * (oracle shaped@4, same signature as s09-RAW).
+               * E6 clause preserved verbatim (fires first). */
+                int j2fire = 0;
+                if (!(rhas2 && !lhas2)) {
+                    uint8_t r5[11], l5[11];
+                    unsigned j;
+                    if (lzmesh_pack1_solve(mfreq, 11u, 5u, r5) == 0u
+                        || lzmesh_pack1_solve(lfreq, 11u, 5u, l5) == 0u)
+                        return 0;
+                    for (j = 0u; j < 11u; j++)
+                        if (r5[j] != l5[j])
+                            break;
+                    if (j < 11u) {
+                        uint32_t fsh[11];
+                        uint8_t f4[11], f5[11];
+                        uint64_t rm4 = 0u, rm5 = 0u;
+                        uint64_t fm4 = 0u, fm5 = 0u;
+                        uint32_t rd67, fd67;
+                        int raw5, shp5;
+                        for (j = 0u; j < 11u; j++) {
+                            rm4 += (uint64_t)mfreq[j] * rl4[j];
+                            rm5 += (uint64_t)mfreq[j] * r5[j];
+                        }
+                        for (j = 0u; j < 11u; j++) {
+                            fsh[j] = mfreq[j];
+                            if (fsh[j] == 0u)
+                                continue;
+                            if (fsh[j] <= 3u)
+                                fsh[j] += 1u;
+                            else if (fsh[j] >= 7u)
+                                fsh[j] -= 3u;
+                        }
+                        if (lzmesh_pack1_solve(fsh, 11u, 4u, f4) == 0u
+                            || lzmesh_pack1_solve(fsh, 11u, 5u, f5)
+                                == 0u)
+                            return 0;
+                        for (j = 0u; j < 11u; j++) {
+                            fm4 += (uint64_t)fsh[j] * f4[j];
+                            fm5 += (uint64_t)fsh[j] * f5[j];
+                        }
+                        rd67 = (mfreq[6] > mfreq[7])
+                            ? (mfreq[6] - mfreq[7])
+                            : (mfreq[7] - mfreq[6]);
+                        fd67 = (fsh[6] > fsh[7]) ? (fsh[6] - fsh[7])
+                            : (fsh[7] - fsh[6]);
+                        raw5 = ((rm4 >= rm5 + 9u)
+                            || (rm4 >= rm5 + 4u && rd67 >= 10u)
+                            || (rm4 > rm5
+                                && lzmesh_u35_liftgap45(mfreq, u,
+                                                        nz)));
+                        shp5 = ((fm4 >= fm5 + 9u)
+                            || (fm4 >= fm5 + 4u && fd67 >= 10u)
+                            || (fm4 > fm5
+                                && lzmesh_u35_liftgap45(fsh, u, nz)));
+                        j2fire = (raw5 && shp5);
+                    }
+                }
+                if ((rhas2 && !lhas2) || j2fire) {
+                    for (i = 0u; i < 11u; i++) {
+                        if (mfreq[i] == 0u)
+                            continue;
+                        if (mfreq[i] <= 3u)
+                            mfreq[i] += 1u;
+                        else if (mfreq[i] >= 7u)
+                            mfreq[i] -= 3u;
+                    }
                 }
             }
         }
@@ -11642,14 +11714,72 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
                 if (lfreq[i] != 0u && ll4[i] == 2u)
                     lhas2 = 1u;
             }
-            if (rhas2 && !lhas2) {
-                for (i = 0u; i < 11u; i++) {
-                    if (mfreq[i] == 0u)
-                        continue;
-                    if (mfreq[i] <= 3u)
-                        mfreq[i] += 1u;
-                    else if (mfreq[i] >= 7u)
-                        mfreq[i] -= 3u;
+            { /* J2 FAM-N ext (RSD): u35_tryq verbatim copy (I6
+               * twin-copy precedent; GEN path fires here). */
+                int j2fire = 0;
+                if (!(rhas2 && !lhas2)) {
+                    uint8_t r5[11], l5[11];
+                    unsigned j;
+                    if (lzmesh_pack1_solve(mfreq, 11u, 5u, r5) == 0u
+                        || lzmesh_pack1_solve(lfreq, 11u, 5u, l5) == 0u)
+                        return 0;
+                    for (j = 0u; j < 11u; j++)
+                        if (r5[j] != l5[j])
+                            break;
+                    if (j < 11u) {
+                        uint32_t fsh[11];
+                        uint8_t f4[11], f5[11];
+                        uint64_t rm4 = 0u, rm5 = 0u;
+                        uint64_t fm4 = 0u, fm5 = 0u;
+                        uint32_t rd67, fd67;
+                        int raw5, shp5;
+                        for (j = 0u; j < 11u; j++) {
+                            rm4 += (uint64_t)mfreq[j] * rl4[j];
+                            rm5 += (uint64_t)mfreq[j] * r5[j];
+                        }
+                        for (j = 0u; j < 11u; j++) {
+                            fsh[j] = mfreq[j];
+                            if (fsh[j] == 0u)
+                                continue;
+                            if (fsh[j] <= 3u)
+                                fsh[j] += 1u;
+                            else if (fsh[j] >= 7u)
+                                fsh[j] -= 3u;
+                        }
+                        if (lzmesh_pack1_solve(fsh, 11u, 4u, f4) == 0u
+                            || lzmesh_pack1_solve(fsh, 11u, 5u, f5)
+                                == 0u)
+                            return 0;
+                        for (j = 0u; j < 11u; j++) {
+                            fm4 += (uint64_t)fsh[j] * f4[j];
+                            fm5 += (uint64_t)fsh[j] * f5[j];
+                        }
+                        rd67 = (mfreq[6] > mfreq[7])
+                            ? (mfreq[6] - mfreq[7])
+                            : (mfreq[7] - mfreq[6]);
+                        fd67 = (fsh[6] > fsh[7]) ? (fsh[6] - fsh[7])
+                            : (fsh[7] - fsh[6]);
+                        raw5 = ((rm4 >= rm5 + 9u)
+                            || (rm4 >= rm5 + 4u && rd67 >= 10u)
+                            || (rm4 > rm5
+                                && lzmesh_u35_liftgap45(mfreq, u,
+                                                        nz)));
+                        shp5 = ((fm4 >= fm5 + 9u)
+                            || (fm4 >= fm5 + 4u && fd67 >= 10u)
+                            || (fm4 > fm5
+                                && lzmesh_u35_liftgap45(fsh, u, nz)));
+                        j2fire = (raw5 && shp5);
+                    }
+                }
+                if ((rhas2 && !lhas2) || j2fire) {
+                    for (i = 0u; i < 11u; i++) {
+                        if (mfreq[i] == 0u)
+                            continue;
+                        if (mfreq[i] <= 3u)
+                            mfreq[i] += 1u;
+                        else if (mfreq[i] >= 7u)
+                            mfreq[i] -= 3u;
+                    }
                 }
             }
         }
