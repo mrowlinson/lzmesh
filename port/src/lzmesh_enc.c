@@ -10533,6 +10533,110 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
     }
 }
 
+/* === I4 e05 bulk: n1 7B-only peek + span/rep-m flush lag (owner: I4; LANE-I4) ===
+ * FIX-A (scope): oracle's n1 hash peek is 7B-only at L5 (black-box beds
+ * tmp/i4/n1bed2.py 12/12: tier5 L5/L6 + tier3 L4 challengers never win in
+ * oracle, tier7 L7 wins; port peeked the full cascade and skipped).
+ * FIX-B (lag): after a take WITH a lit gap [ins, m), oracle
+ * buffers the catch-up (rep-m store + span + gap windows) and
+ * flushes at the next skip-walk or take store -- NOT at the lazy
+ * peek pre-store (beds tmp/i4/lagbed2.py 6/6 + flushbed.py 8/8:
+ * 0-lit next query misses span, >=1 lit sees whole span). Abutting
+ * 0-lit takes (ins == m) catch up immediately (s43n50 vs s12n50
+ * take@8; abutting big-lag overfits -- s02n60/s07n129 paradox,
+ * tmp/i4/e9-superseded.diff);
+ * 35/36 trace-fit on e05 ties + lazy first-divergences). Visits stay
+ * immediate (H1 A4); gap windows stay immediate (no lag evidence;
+ * H1 far evidence unaffected).
+ * Both gates are level 5 only; L0/L1/L9 byte-identical. H1/G6/u37
+ * helpers untouched (hooks below call owned helpers). */
+/* Winning cascade tier at pos (read-only mirror of slot_best). */
+static int lzmesh_i4_tier(const uint8_t *src, size_t size, size_t pos,
+                          const uint32_t *big, const uint32_t *small,
+                          unsigned hb) {
+    uint32_t q;
+    if (pos + 7u <= size) {
+        q = big[lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb)];
+        if (q != LZMESH_U2_EMPTY && (size_t)q < pos
+            && lzmesh_u2_head_eq(src + pos, src + q, 7u))
+            return 7;
+    }
+    if (pos + 5u <= size) {
+        q = big[lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb)];
+        if (q != LZMESH_U2_EMPTY && (size_t)q < pos
+            && lzmesh_u2_head_eq(src + pos, src + q, 5u))
+            return 5;
+    }
+    if (pos + 3u <= size && small != NULL) {
+        q = small[lzmesh_u2_h3(
+            (uint32_t)lzmesh_u2_load_n(src + pos, 3u))];
+        if (q != LZMESH_U2_EMPTY && (size_t)q < pos
+            && lzmesh_u2_head_eq(src + pos, src + q, 3u))
+            return 3;
+    }
+    return 0;
+}
+
+/* Pending take catch-up: rep-m direct store + span range + gap
+ * window range. Flush replays h1_catchup's store ORDER (m, span,
+ * windows); only the TIMING lags one take. */
+typedef struct {
+    size_t plo, phi; /* span [span_lo, end) */
+    size_t pm; /* rep-m direct store */
+    size_t wlo, wm; /* gap windows [ins, m) */
+    int pok, pmok, wok;
+} lzmesh_i4_pend;
+
+/* Immediate gap windows for [ins, m) (mirror of h1_catchup's window
+ * half; H1's function untouched). GEN big-only. L5-only caller. */
+static void lzmesh_i4_windows(int32_t *head, int32_t *prev,
+                              uint32_t *big,
+                              unsigned char *vis,
+                              const uint8_t *src, size_t size,
+                              size_t ins, size_t m, unsigned hb) {
+    size_t v = ins, i, nextv;
+    size_t k;
+    (void)head;
+    (void)prev;
+    for (k = ins; k < m; k++)
+        vis[k] = 0u;
+    while (v < m) {
+        vis[v] = 1u;
+        v += (size_t)1u + ((v - ins) >> 8);
+    }
+    nextv = m;
+    for (i = m; i > ins;) {
+        --i;
+        if (vis[i])
+            nextv = i;
+        else if (nextv - i <= (size_t)(LZMESH_H1_WIN_GEN - 1u))
+            lzmesh_u37_g6_store_big(big, src, size, i, hb);
+    }
+}
+
+/* Drain pending catch-up in base order (rep-m, span, windows). */
+static void lzmesh_i4_flush(int32_t *head, int32_t *prev,
+                            uint32_t *big, uint32_t *small,
+                            unsigned char *vis,
+                            const uint8_t *src, size_t size, unsigned hb,
+                            lzmesh_i4_pend *p) {
+    size_t i;
+    if (p->pmok) {
+        lzmesh_u37_g6_store(big, small, src, size, p->pm, hb);
+        p->pmok = 0;
+    }
+    if (p->pok) {
+        for (i = p->plo; i < p->phi; i++)
+            lzmesh_u37_g6_store(big, small, src, size, i, hb);
+        p->pok = 0;
+    }
+    if (p->wok) {
+        lzmesh_i4_windows(head, prev, big, vis, src, size, p->wlo,
+                          p->wm, hb);
+        p->wok = 0;
+    }
+}
+
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
@@ -10548,6 +10652,15 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     int last_rep = 0; /* I3: most recent take was rep (m-hide iff so) */
     uint32_t litrun = 0u;
     unsigned j;
+    lzmesh_i4_pend i4p; /* I4 lag pending */
+    i4p.plo = 0u;
+    i4p.phi = 0u;
+    i4p.pm = 0u;
+    i4p.wlo = 0u;
+    i4p.wm = 0u;
+    i4p.pok = 0;
+    i4p.pmok = 0;
+    i4p.wok = 0;
     lzmesh_u37_recents_init(recent);
     if (level == 1) {
         for (j = 0u; j < LZMESH_U37_HSIZE; j++)
@@ -10587,6 +10700,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             int r0have, hhave;
             /* H1: visited-direct before n1 peek (A4 36/36 immediate).
              * Peek itself stores nothing (read-only). */
+            /* I4 FIX-B: NO flush here (lagbed2 6/6: 0-lit next query
+             * misses span; the peek pre-store is not a flush
+             * trigger -- only skip-walk and take stores flush). */
             lzmesh_h1_store_visit(head, prev, big, small, src, size, pos,
                                   hb, level);
             pre_stored = 1;
@@ -10599,6 +10715,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             else
                 hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
                                              small, hb, &hlen, &hdist);
+            /* I4 FIX-A: L5 n1 peek is 7B-only (beds 12/12). */
+            if (level == 5 && hhave
+                && lzmesh_i4_tier(src, size, pos + 1u, big, small, hb)
+                    != 7)
+                hhave = 0;
             /* F5-F1rep: L5/L9 rep0 challenger with L1>=3 wins
              * outright (oracle-proven); L1==2 keeps the score duel
              * (the L2/D0>=9 subrule breaks PARSE-EQ cells). L1 stock.
@@ -10633,6 +10754,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         if (!chave) {
             /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
             size_t step = (size_t)1u + (litrun >> 8);
+            /* I4 FIX-B: flush pending catch-up (skip-walk store
+             * IS a trigger: >=1 lit sees span per flushbed 8/8). */
+            if (level == 5)
+                lzmesh_i4_flush(head, prev, big, small, vis, src,
+                                size, hb, &i4p);
             lzmesh_h1_store_visit(head, prev, big, small, src, size, pos,
                                   hb, level);
             if (pos + step > size)
@@ -10671,15 +10797,53 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 lzmesh_u37_recents_push(recent, cdist);
         }
         /* H1: temporal match catch-up (span-forward all tables, then
-         * gap windows backward; chal-win peek pos enters via span). */
+         * gap windows backward; chal-win peek pos enters via span).
+         * I4 FIX-B: at L5 the span + rep-m flush lag one take
+         * (beds 6/6); visits + windows stay immediate. */
         {
             size_t m = pos, end = pos + (size_t)clen;
             size_t span_lo = chal_win ? m : m + 1u;
-            if (!chal_win && !pre_stored)
-                lzmesh_h1_store_visit(head, prev, big, small, src, size,
-                                      m, hb, level);
-            lzmesh_h1_catchup(head, prev, big, small, vis, src, size,
-                              ins, m, end, hb, level, span_lo);
+            if (level == 5) {
+                lzmesh_i4_flush(head, prev, big, small, vis, src,
+                                size, hb, &i4p);
+                if (ins == m) {
+                    /* Abutting 0-lit take: catch-up runs now
+                     * (s43n50 take@16 needs span-small now; the
+                     * abutting span-big lag is unresolvable --
+                     * s02n60 take@50 vs s07n129 take@95 want
+                     * opposite timing -- so abutting takes stay
+                     * fully immediate; see e9-superseded.diff). */
+                    if (!chal_win && !pre_stored)
+                        lzmesh_h1_store_visit(head, prev, big, small,
+                                              src, size, m, hb, level);
+                    lzmesh_h1_catchup(head, prev, big, small, vis,
+                                      src, size, ins, m, end, hb,
+                                      level, span_lo);
+                } else {
+                    if (!chal_win && !pre_stored) {
+                        if (cis_rep) {
+                            i4p.pm = m;
+                            i4p.pmok = 1;
+                        } else {
+                            lzmesh_h1_store_visit(head, prev, big,
+                                                  small, src, size, m,
+                                                  hb, level);
+                        }
+                    }
+                    i4p.plo = span_lo;
+                    i4p.phi = end;
+                    i4p.pok = 1;
+                    i4p.wlo = ins;
+                    i4p.wm = m;
+                    i4p.wok = 1;
+                }
+            } else {
+                if (!chal_win && !pre_stored)
+                    lzmesh_h1_store_visit(head, prev, big, small, src,
+                                          size, m, hb, level);
+                lzmesh_h1_catchup(head, prev, big, small, vis, src, size,
+                                  ins, m, end, hb, level, span_lo);
+            }
             ins = end;
             last_m = m; /* I3: track most recent take span (L1 hide) */
             last_end = end;
@@ -10688,6 +10852,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         litrun = 0u;
         pos += clen;
     }
+    /* I4: flush trailing pending catch-up (table completeness). */
+    if (level == 5)
+        lzmesh_i4_flush(head, prev, big, small, vis, src, size, hb,
+                        &i4p);
     litrun += (uint32_t)(size - pos);
     if (litrun > 0u) {
         if (ntok >= tokcap || ntok + 1u > size)
