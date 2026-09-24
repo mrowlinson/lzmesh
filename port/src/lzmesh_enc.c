@@ -10246,9 +10246,15 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
     if (!lzmesh_u37_elig(pos, size))
         return 0;
     if (pos + 3u <= size && head != NULL && prev != NULL) {
+        /* === J1 L1 deep chain (owner: J1; LANE-J1) ===
+         * Oracle L1 sees candidates deeper than 128 (black-box pins
+         * tmp/j1/: s01 oqq depth-idx 128, s07 129, s00 2728, zero
+         * visible>=6 before each; port escorts lit/rep instead).
+         * Uncap the L1 walk (L5/L9 untouched: slot path). */
+        unsigned j1_cap = (level == 1) ? ~0u : LZMESH_U37_DEPTH;
         q = head[lzmesh_u37_hash3(src + pos)];
         depth = 0u;
-        while (q >= 0 && depth < LZMESH_U37_DEPTH) {
+        while (q >= 0 && depth < j1_cap) {
             size_t qq = (size_t)q;
             uint32_t dist, ln;
             depth++;
