@@ -10711,11 +10711,15 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
 
 /* I5 span (L9): rule selected by LZMESH_I5_SPAN / LZMESH_I5_SSPAN.
  * 0=overwrite (default), 1=keep-old-on-head-eq, 2=+visited, 3=+take-m,
- * 4=current-source (develop). h1 follows h2 verdict iff H1 on. */
+ * 4=current-source (develop), 5=j5 joint (develop). h1 follows h2 verdict
+ * iff H1 on. Rule 5 (J5): h3 skips end-1 run-heads and, mid-span, joint
+ * (h2-miss + take-len 6/7 + direct take + take-dist <= 19) or take-m cur,
+ * all head-eq gated; h2 mirrors the mid joint on empty slots. */
 static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                            const uint8_t *src, size_t size, size_t i,
                            unsigned hb, const unsigned char *i5v,
                            const unsigned char *i5m, uint32_t tdist,
+                           size_t tm, size_t tend, size_t tlo,
                            const lzmesh_i5_mode *md) {
     if (((md->run) & 2) && lzmesh_i5_isrun(src, size, i))
         return;
@@ -10725,7 +10729,26 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
         uint32_t cur = small[s];
         int r = md->rss;
         int skip = 0;
-        if (cur != LZMESH_U2_EMPTY && cur < size) {
+        if (r == 5) {
+            size_t tlen = (tend > tm) ? tend - tm : 0u;
+            int end1 = (tend > 0u && i + 1u == tend);
+            if (end1) {
+                if (i + 1u < size && src[i] == src[i + 1u])
+                    skip = 1;
+            } else if (cur != LZMESH_U2_EMPTY && cur < size
+                && tdist <= 19u
+                && lzmesh_i5_heq(src, size, cur, i, 3u)) {
+                uint32_t c2 = LZMESH_U2_EMPTY;
+                if (i + 5u <= size)
+                    c2 = big[lzmesh_u2_h2(
+                        lzmesh_u2_load_n(src + i, 5u), hb)];
+                if ((c2 == LZMESH_U2_EMPTY
+                        && (tlen == 6u || tlen == 7u)
+                        && tlo == tm + 1u)
+                    || i5m[cur])
+                    skip = 1;
+            }
+        } else if (cur != LZMESH_U2_EMPTY && cur < size) {
             if (r == 1)
                 skip = (cur > 1u)
                     && lzmesh_i5_heq(src, size, cur, i, 3u);
@@ -10748,7 +10771,14 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
         uint32_t cur = big[s];
         int r = md->rsp;
         int skip = 0;
-        if (cur != LZMESH_U2_EMPTY && cur < size) {
+        if (r == 5) {
+            size_t tlen = (tend > tm) ? tend - tm : 0u;
+            int end1 = (tend > 0u && i + 1u == tend);
+            if (!end1 && cur == LZMESH_U2_EMPTY
+                && (tlen == 6u || tlen == 7u) && tlo == tm + 1u
+                && tdist <= 19u)
+                skip = 1;
+        } else if (cur != LZMESH_U2_EMPTY && cur < size) {
             if (r == 1)
                 skip = (cur > 1u)
                     && lzmesh_i5_heq(src, size, cur, i, 5u);
@@ -10849,7 +10879,7 @@ static void lzmesh_i5_catchup(int32_t *head, int32_t *prev,
             }
         } else {
             lzmesh_i5_span(big, small, src, size, i, hb, i5v, i5m,
-                                 tdist, md);
+                                 tdist, m, end, span_lo, md);
         }
     }
     nextv = m;
