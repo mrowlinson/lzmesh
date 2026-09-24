@@ -9364,6 +9364,121 @@ cut:
     *lenc_out = le + te;
     return 1;
 }
+/* I2: reset-walk region scan (LANE-I2; black-box pins tmp/i2/).
+ * Same skip+rep0 query rule as h6_parse, but starts at caller state
+ * (p0, lit0) and records the first visit at/after next_off (0 = none).
+ * Takes with tp<ds are collected; takes at/after next_off are ignored
+ * (next block re-walks). *err on overflow/cap (fail-safe decline). */
+static size_t lzmesh_h6_walk_region(const uint8_t *s, size_t n, size_t off,
+                                    uint32_t ds, size_t p0, size_t lit0,
+                                    size_t next_off, uint32_t *tpos,
+                                    uint32_t *tlen, size_t cap,
+                                    size_t *cross_out, int *err) {
+    size_t p = p0, litpos = lit0, ntok = 0u;
+    if (err == NULL)
+        return 0u;
+    *err = 0;
+    if (cross_out != NULL)
+        *cross_out = 0u;
+    if (s == NULL || tpos == NULL || tlen == NULL || cap == 0u)
+        return 0u;
+    if (off >= n || n > (size_t)LZMESH_U35M6_NMAX || p0 < off
+        || lit0 < off || (size_t)ds > n - off)
+        return 0u;
+    while (p < n) {
+        if (next_off > 0u && p >= next_off) {
+            if (cross_out != NULL)
+                *cross_out = p;
+            break;
+        }
+        if (p + 9u > n)
+            break;
+        if (s[p] == s[p - 1u] && s[p + 1u] == s[p]) {
+            size_t ln = 2u;
+            while (p + ln < n && s[p + ln] == s[p - 1u + ln])
+                ln++;
+            if (p - off > 0xFFFFFFFFu || ln > 0xFFFFFFFFu) {
+                *err = 1;
+                return 0u;
+            }
+            if (p - off < (size_t)ds) {
+                if (ntok >= cap) {
+                    *err = 1;
+                    return 0u;
+                }
+                tpos[ntok] = (uint32_t)(p - off);
+                tlen[ntok] = (uint32_t)ln;
+                ntok++;
+            }
+            p += ln;
+            litpos = p;
+            if (next_off > 0u && p >= next_off) {
+                if (cross_out != NULL)
+                    *cross_out = p;
+                break;
+            }
+        } else {
+            p += (p - litpos) >> 8;
+            p += 1u;
+        }
+    }
+    return ntok;
+}
+/* I2: fresh-vs-reset agreement gate (LANE-I2).
+ * H6 parses every later block fresh at (off+9, litpos=off). Oracle pins
+ * (20 probes, tmp/i2/): the skip-walk carries P across block cuts and
+ * only litpos resets (P floors at off+9). Fresh finds takes the oracle
+ * never visits (s15-n262144 blk5 rel20: fresh takes, oracle tok1).
+ * Rule: re-walk each block from carried P (blk0: (1,1)) and require the
+ * same takes as the fresh plan; else decline (fail-safe). s05/s14 agree
+ * (blk1 floors to +9, identical walks); s15 disagrees (blk5) -> base. */
+static int lzmesh_h6_reset_agree(const uint8_t *s, size_t n,
+                                 const lzmesh_h6_blk *blks, size_t nblocks) {
+    uint32_t ftpos[LZMESH_U35M6_TOKCAP], ftlen[LZMESH_U35M6_TOKCAP];
+    uint32_t rtpos[LZMESH_U35M6_TOKCAP], rtlen[LZMESH_U35M6_TOKCAP];
+    size_t j, pcross = 0u;
+    if (s == NULL || blks == NULL || nblocks < 2u
+        || nblocks > (size_t)LZMESH_U35M6_KCAP)
+        return 0;
+    for (j = 0u; j < nblocks; j++) {
+        size_t off = (size_t)blks[j].off, p0, lit0, rnt, k;
+        uint32_t B = (j == 0u) ? 16384u : (j == 1u ? 32768u : 62448u);
+        uint32_t fds = 0u, fnt = 0u, fle = 0u;
+        size_t nxt = (j + 1u < nblocks) ? (size_t)blks[j + 1u].off : 0u;
+        int err = 0;
+        if (!lzmesh_h6_plan_block(s, n, off, j == 0u, B, &fds, &fnt,
+                                  &fle, ftpos, ftlen))
+            return 0;
+        if (fds != blks[j].ds || fnt != blks[j].nt)
+            return 0;
+        if (j == 0u) {
+            p0 = 1u;
+            lit0 = 1u;
+        } else {
+            if (pcross == 0u)
+                return 0;
+            p0 = pcross;
+            lit0 = off;
+            if (p0 < off + 9u)
+                p0 = off + 9u;
+        }
+        rnt = lzmesh_h6_walk_region(s, n, off, blks[j].ds, p0, lit0,
+                                    nxt, rtpos, rtlen,
+                                    (size_t)LZMESH_U35M6_TOKCAP, &pcross,
+                                    &err);
+        if (err)
+            return 0;
+        if (nxt > 0u && pcross == 0u)
+            return 0;
+        if (rnt != (size_t)fnt)
+            return 0;
+        for (k = 0u; k < rnt; k++) {
+            if (rtpos[k] != ftpos[k] || rtlen[k] != ftlen[k])
+                return 0;
+        }
+    }
+    return 1;
+}
 /* H6: per-block COMP probe (dst NULL) or write. Re-plans the block
  * (must agree with the want-plan) then frames G4-shape: lit-HUF via
  * stock u35_lengths on the lit-only buffer, tok/len RAW/REPEAT (never
@@ -9761,6 +9876,9 @@ int lzmesh_u35m6_want(const uint8_t *src, size_t size, int level) {
     }
     if (bi < 2u || !any)
         return 0;
+    /* I2: decline where fresh takes disagree with the carried-P walk. */
+    if (!lzmesh_h6_reset_agree(src, size, blks, bi))
+        return 0;
     for (i = 0u; i < bi; i++) {
         uint32_t fo = 0u;
         if (!lzmesh_h6_block(src, size, (size_t)blks[i].off,
@@ -9811,6 +9929,9 @@ size_t lzmesh_u35m6_emit(uint8_t *dst, size_t dst_capacity,
         bi++;
     }
     if (bi < 2u || !any)
+        return 0u;
+    /* I2: decline where fresh takes disagree with the carried-P walk. */
+    if (!lzmesh_h6_reset_agree(src, size, blks, bi))
         return 0u;
     for (i = 0u; i < bi; i++) {
         uint32_t fo = 0u;
