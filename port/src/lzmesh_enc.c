@@ -8030,22 +8030,22 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
             m4 += (uint64_t)mfreq[i] * ml4[i];
             m5 += (uint64_t)mfreq[i] * ml5[i];
         }
-        { /* D3: UP(5) iff gap>=9, or gap>=4 with |mf6-mf7|>=10,
-           * or gap==4 with |mf6-mf7|<=1, or gap==3 with
-           * |mf6-mf7|>=2, or gap==2 with mf6>=9. (Same as M>=5
-           * branch; s12-shape gap4/d1 UP, R11 gap4/d2 DOWN,
-           * s01-n129-shape gap3/d2 UP, R8 gap3/d1 DOWN.
-           * E6: gap4/d1 + gap3/d2 need lifted-gap45>=1
-           * proviso (g137/g446 DOWN; s12/s01 UP).) */
+        { /* I6 qm (nz>5): UP(5) iff gap>=9, or gap>=1 with
+           * lifted-gap45>=1 (E6 liftgap45: 5-advantage survives
+           * q0-lift). Replaces D3 5-clause d67/mf6 fit on this
+           * branch (M>=5 branch untouched: zero misses there).
+           * Black-box: gap1-8 UP-iff-lift 148/148 over 730-sample
+           * oracle-meta corpus (tmp/i6/qmall.json); 11 gap2
+           * counter-samples kill mf6>=9 (s09-n511 DOWN mf6=10,
+           * s14-n512 UP mf6=8); gap4/d8 UP (s08-n128) kills d67
+           * window. gap>=9 + gap>=4/d67>=10 (R7-class guard) +
+           * R11/R8/s12/s01 pins + smooth/FAMN gates unchanged. */
             uint32_t d67 = (mfreq[6] > mfreq[7])
                 ? (mfreq[6] - mfreq[7]) : (mfreq[7] - mfreq[6]);
             qm = ((m4 >= m5 + 9u)
                 || (m4 >= m5 + 4u && d67 >= 10u)
-                || (m4 == m5 + 4u && d67 <= 1u
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))
-                || (m4 == m5 + 3u && d67 >= 2u
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))
-                || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u : 4u;
+                || (m4 > m5
+                    && lzmesh_u35_liftgap45(mfreq, u, nz))) ? 5u : 4u;
         }
         for (i = 0u; i < 11u; i++)
             mlens[i] = (qm == 5u) ? ml5[i] : ml4[i];
@@ -11049,16 +11049,16 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
             m4 += (uint64_t)mfreq[i] * ml4[i];
             m5 += (uint64_t)mfreq[i] * ml5[i];
         }
-        {
+        { /* I6 qm (nz>5, G1 copy): UP(5) iff gap>=9, or
+           * gap>=4/d67>=10 (R7 guard), or gap>=1 with
+           * lifted-gap45>=1. Same rule as u35_tryq I6 edit
+           * (gap1-8 UP-iff-lift 148/148, tmp/i6/qmall.json). */
             uint32_t d67 = (mfreq[6] > mfreq[7])
                 ? (mfreq[6] - mfreq[7]) : (mfreq[7] - mfreq[6]);
             qm = ((m4 >= m5 + 9u)
                 || (m4 >= m5 + 4u && d67 >= 10u)
-                || (m4 == m5 + 4u && d67 <= 1u
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))
-                || (m4 == m5 + 3u && d67 >= 2u
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))
-                || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u : 4u;
+                || (m4 > m5
+                    && lzmesh_u35_liftgap45(mfreq, u, nz))) ? 5u : 4u;
         }
         for (i = 0u; i < 11u; i++)
             h->mlens[i] = (qm == 5u) ? ml5[i] : ml4[i];
