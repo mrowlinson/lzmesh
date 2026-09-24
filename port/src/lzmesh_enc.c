@@ -10868,6 +10868,12 @@ static int lzmesh_i5_heq(const uint8_t *src, size_t size, uint32_t cur,
     return 1;
 }
 
+/* O3 narrow opt-outs (default 1 = narrow on; 0 restores pre-O3 bytes). */
+static int lzmesh_o3_env(const char *name) {
+    const char *e = getenv(name);
+    return e == NULL || e[0] == '\0' ? 1 : atoi(e) != 0;
+}
+
 /* I5: trace writes to one big slot (LZMESH_I5_SLOT). */
 static void lzmesh_i5_tr(uint32_t s, size_t pos, const char *op) {
     const char *e = getenv("LZMESH_I5_SLOT");
@@ -10922,7 +10928,10 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
  * take-dist <= 19 + occupant != span-start (L4)) or take-m cur,
  * all head-eq gated; h2 mirrors the mid joint on empty slots with
  * 8 <= take-dist <= 19 (M3; s00 needs td8, s11 over-fires td1).
- * L4: occupant==tlo is own span-start (agreed-fresh) => STORE. */
+ * L4: occupant==tlo is own span-start (agreed-fresh) => STORE.
+ * O3: end-1 skip iff slot EMPTY (s01-n511 stores @74; s02-n257 needs
+ * EMPTY @141); take-m skip iff occupant != tlo (s05-n129 stores @19;
+ * s04-n46 needs cur==tm @4). Both L9-only via i5_span call sites. */
 static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                            const uint8_t *src, size_t size, size_t i,
                            unsigned hb, const unsigned char *i5v,
@@ -10941,7 +10950,9 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
             size_t tlen = (tend > tm) ? tend - tm : 0u;
             int end1 = (tend > 0u && i + 1u == tend);
             if (end1) {
-                if (i + 1u < size && src[i] == src[i + 1u])
+                if (i + 1u < size && src[i] == src[i + 1u]
+                    && (cur == LZMESH_U2_EMPTY
+                        || !lzmesh_o3_env("LZMESH_O3_END1")))
                     skip = 1;
             } else if (cur != LZMESH_U2_EMPTY && cur < size
                 && tdist <= 19u
@@ -10954,7 +10965,9 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                         && (tlen == 6u || tlen == 7u)
                         && tlo == tm + 1u
                         && cur != (uint32_t)tlo)
-                    || i5m[cur])
+                    || (i5m[cur]
+                        && (cur != (uint32_t)tlo
+                            || !lzmesh_o3_env("LZMESH_O3_TMTLO"))))
                     skip = 1;
             }
         } else if (cur != LZMESH_U2_EMPTY && cur < size) {
