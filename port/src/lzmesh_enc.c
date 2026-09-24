@@ -11102,13 +11102,19 @@ static uint32_t lzmesh_j3_cost(uint32_t dist) {
 static int lzmesh_j3_p2_win(uint32_t clen, uint32_t cdist,
                             uint32_t n2len) {
     int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n2len) + 8;
+    /* M2 (LANE-M2): +2 floor n2len>=3 (was any len>=2). Bedded 8/8
+     * oracle-STAY at n2len 2 (margins 1+2); corpus +2 takes min
+     * n2len 3 (47 SKIP2). J3 beds (n2len 19) unaffected. */
+    if (n2len < 3u)
+        return 0;
     return lhs < (int64_t)lzmesh_j3_cost(cdist);
 }
 
 /* === L2 e05 MATH duel (owner: L2; LANE-L2) ===
  * J3 sec4 replumb on K1-keep: L5 ONLY (L1/L9 byte-identical).
  * rep <= / hash < / +2(J3 kept). cost(d)=bitlen(d+7)+4.
- * rep: 4*(clen-n1len)+4 <= cost0 (ties take; s09/s10/s14).
+ * rep: 4*(clen-n1len)+4 < cost0 (ties stay; M1+M2: L2's <= rested
+ * on J3-era take-ties, refuted on merged-L).
  * hash: cost1+4*(clen-n1len)+4 < cost0 (ties stay).
  * s02-SKIP declines via K1 est-margin (margin4). */
 static uint32_t lzmesh_l2_cost(uint32_t dist) {
@@ -11117,10 +11123,10 @@ static uint32_t lzmesh_l2_cost(uint32_t dist) {
 static int lzmesh_l2_rep_win(uint32_t clen, uint32_t cdist,
                              uint32_t n1len) {
     int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
-    /* M1: strict < at ties (HINT-BYTEEXACT-R1 sec4 as written). L2's <=
-     * rested on J3-era take-ties never re-verified on merged-K/L: P8/P6I
-     * are STRICT takes (8<10, 8<9), corpus mine finds 0 agreed take-ties
-     * in 1305 IDENT-COMP e05 cells vs 36 stay-ties. L5-only. */
+    /* M1+M2: strict < at ties (HINT-BYTEEXACT-R1 sec4 as written).
+     * L2's <= rested on J3-era take-ties: P8/P6I are STRICT takes,
+     * corpus mines find 0 agreed take-ties (1305 IDENT-COMP cells;
+     * 29 labeled ties all stay/hashwin) vs 36+27 stay-ties. L5-only. */
     return lhs < (int64_t)lzmesh_l2_cost(cdist);
 }
 static int lzmesh_l2_hash_win(uint32_t clen, uint32_t cdist,
