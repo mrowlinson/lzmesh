@@ -10950,6 +10950,23 @@ static void lzmesh_i5_catchup(int32_t *head, int32_t *prev,
     }
 }
 
+/* === J3 e05 P+2 rep0 leg (owner: J3; LANE-J3) ===
+ * Hint-sec4 third challenger at L5 ONLY (L1/L9 byte-identical by
+ * gate): rep0-only at P+2 (u3_lazy_decide +2 semantics, dead code
+ * wired into the u37 L5 path): 4*(clen-n2len)+8 < cost0,
+ * cost(d) = bitlen(d+7)+4. Cur is NEW here (rep-cur takes
+ * immediately, E3). The +1 MATH replumb (rep/hash cost duel) is
+ * parse-proven but keep-blocked (s02 pin; see LANE-J3) and NOT
+ * shipped; +1 legs keep F5/G5 force + u3_score duel. */
+static uint32_t lzmesh_j3_cost(uint32_t dist) {
+    return lzmesh_u3_bitlen(dist + 7u) + 4u;
+}
+static int lzmesh_j3_p2_win(uint32_t clen, uint32_t cdist,
+                            uint32_t n2len) {
+    int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n2len) + 8;
+    return lhs < (int64_t)lzmesh_j3_cost(cdist);
+}
+
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
@@ -11062,7 +11079,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * COMP vs oracle STORE 66B). Force stays when rep covers
              * cur (r0len>=clen) or continues a run (r0dist==1):
              * all 35 F5-fix duel sites (s04/s08/s09/s10/s14 e05)
-             * satisfy one leg. LANE-G5. */
+             * satisfy one leg. LANE-G5.
+             * J3: +1 legs unchanged (+2 leg appended below, LANE-J3). */
             if (r0have
                 && (level != 1 && r0len >= 3u
                         && (r0len >= clen || r0dist == 1u)
@@ -11083,6 +11101,27 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 cdist = hdist;
                 cis_rep = 0;
                 chal_win = 1;
+            }
+            /* J3 +2 leg (L5 only): both +1 legs lost; rep0-only at P+2
+             * (hint-sec4 third challenger; u3_lazy_decide semantics).
+             * The skipped P+1 is consumed as a literal, mirroring the
+             * skip walk (flush, then immediate visit). */
+            if (level == 5 && !chal_win) {
+                uint32_t n2len = 0u, n2dist = 0u;
+                if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
+                                        &n2len, &n2dist)
+                    && lzmesh_j3_p2_win(clen, cdist, n2len)) {
+                    lzmesh_i4_flush(head, prev, big, small, vis, src,
+                                    size, hb, &i4p);
+                    lzmesh_h1_store_visit(head, prev, big, small, src,
+                                          size, pos + 1u, hb, level);
+                    litrun += 2u;
+                    pos += 2u;
+                    clen = n2len;
+                    cdist = n2dist;
+                    cis_rep = 1;
+                    chal_win = 1;
+                }
             }
         }
         if (!chave) {
