@@ -10779,6 +10779,8 @@ static void lzmesh_i4_flush(int32_t *head, int32_t *prev,
  *   i4_flush (rep-m, span, windows). I4 helpers untouched.
  * - abutting REP queues its own catch-up (s11-n513 natural: @65 own
  *   missed at @71).
+ * - L1: gapped REP stores flush (s14-n100 @21: gap lit, incl
+ *   lazy-consumed, is the drain trigger; abutting REP still queues).
  * OPEN (not shipped): abutting-NEW own span (s02n60 take@50 wants NOW,
  * s06/s10/s01/s07/s14/s09 want LAG; same local shape; hidden variable).
  * Abutting NEW stays fully immediate (I4 E8). L5-only; other levels
@@ -11352,8 +11354,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             size_t span_lo = chal_win ? m : m + 1u;
             if (level == 5) {
                 /* K2: NEW take stores flush the queue (bed I 6/6);
-                 * REP take stores do not (beds E/F 14/14). */
-                if (!cis_rep)
+                 * REP take stores do not (beds E/F 14/14).
+                 * L1: gapped REP stores flush (gap lit drains per
+                 * G/H/V-B incl lazy-consumed lits; s14 @21). Abutting
+                 * REP still queues (s11). */
+                if (!cis_rep || ins != m)
                     lzmesh_k2_drain(head, prev, big, small, vis, src,
                                     size, hb, &k2q);
                 if (ins == m) {
