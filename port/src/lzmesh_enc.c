@@ -10783,8 +10783,9 @@ static void lzmesh_i4_flush(int32_t *head, int32_t *prev,
  *   lazy-consumed, is the drain trigger; abutting REP still queues).
  * OPEN (not shipped): abutting-NEW own span (s02n60 take@50 wants NOW,
  * s06/s10/s01/s07/s14/s09 want LAG; same local shape; hidden variable).
- * Abutting NEW stays fully immediate (I4 E8). L5-only; other levels
- * byte-identical (all hooks level == 5). */
+ * L3 SHIPPED the resolution (LANE-L3): abutting NEW queues (the s02
+ * paradox dissolved on merged-K) and the n1 peek drains (peekbed 6/6).
+ * L5-only; other levels byte-identical (all hooks level == 5). */
 typedef struct {
     lzmesh_i4_pend *v;
     size_t n;
@@ -11219,7 +11220,16 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * Peek itself stores nothing (read-only). */
             /* I4 FIX-B: NO flush here (lagbed2 6/6: 0-lit next query
              * misses span; the peek pre-store is not a flush
-             * trigger -- only skip-walk and take stores flush). */
+             * trigger -- only skip-walk and take stores flush).
+             * L3 (LANE-L3): the n1 peek DOES see pending catch-up
+             * (peekbed 6/6 oracle takes P+1 with the queued span
+             * writer; s11-n57 challenger@48 needs @32-span). Drain
+             * the K2 queue before the peek queries (L5 only). The
+             * cur query above still sees pre-flush tables, so
+             * lagbed2 k=0 (cur-miss) still holds. */
+            if (level == 5)
+                lzmesh_k2_drain(head, prev, big, small, vis, src,
+                                size, hb, &k2q);
             if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
                 lzmesh_i5_direct(big, small, src, size, pos, hb, &i5md);
             else
@@ -11429,20 +11439,35 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                             return 0;
                         }
                     } else {
-                        /* Abutting 0-lit take: catch-up runs now
-                         * (s43n50 take@16 needs span-small now; the
-                         * abutting span-big lag is unresolvable --
-                         * s02n60 take@50 vs s07n129 take@95 want
-                         * opposite timing -- so abutting takes stay
-                         * fully immediate; see e9-superseded.diff).
-                         * K2: NEW-only now (REP queues above); the
-                         * NEW half stays for s02 (LANE-K2 OPEN). */
-                        if (!chal_win && !pre_stored)
-                            lzmesh_h1_store_visit(head, prev, big, small,
-                                                  src, size, m, hb, level);
-                        lzmesh_h1_catchup(head, prev, big, small, vis,
-                                          src, size, ins, m, end, hb,
-                                          level, span_lo);
+                        /* L3 (LANE-L3): abutting NEW queues its own
+                         * catch-up (rep-m + span, no windows), same
+                         * as abutting REP above. The K2 OPEN paradox
+                         * (s02-NOW vs s06-LAG) dissolved on merged-K:
+                         * always-lag keeps s02/s12/s43 RAW; the real
+                         * split is cur (stale) vs n1-peek (flushed),
+                         * pinned by peekbed 6/6 + s11-n57. I4 E8
+                         * abutting-immediate superseded (L5 only). */
+                        lzmesh_i4_pend k2e;
+                        k2e.plo = 0u;
+                        k2e.phi = 0u;
+                        k2e.pm = 0u;
+                        k2e.wlo = 0u;
+                        k2e.wm = 0u;
+                        k2e.pok = 0;
+                        k2e.pmok = 0;
+                        k2e.wok = 0;
+                        if (!chal_win && !pre_stored) {
+                            k2e.pm = m;
+                            k2e.pmok = 1;
+                        }
+                        k2e.plo = span_lo;
+                        k2e.phi = end;
+                        k2e.pok = 1;
+                        if (!lzmesh_k2_append(&k2q, &k2e)) {
+                            lzmesh_k2_free(&k2q);
+                            free(i5v); free(i5m); /* I5 */
+                            return 0;
+                        }
                     }
                 } else {
                     /* K2: gapped own catch-up appends (FIFO); NEW m
