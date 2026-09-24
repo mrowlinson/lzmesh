@@ -9,6 +9,8 @@
 
 /* === scratch sizes + level dispatch + RAW fallback (owner: u1) === */
 #include <string.h> /* memmove for RAW copy (u1-owned include; hoist at merge) */
+#include <stdio.h>
+#include <stdlib.h>
 
 /* S1.5 encode scratch sizes. Boundary takes FULL 0xE00-form ONLY
  * (S1.3/Q20 PROVEN; flips GAPLOG-u1.md G1 bare-only choice). Interior
@@ -10336,6 +10338,239 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
     }
 }
 
+/* === I5 e09 store rules (owner: I5; LANE-I5) ===
+ * U15 (black-box tmp/i5/: 12/12 probes + 21/30 TIE replay, e05+e09 same):
+ * SPAN head-conditional (skip iff slot head == i head, per tier h2/h3),
+ * FLOOD [fup,ins) h2/h3 unconditional at first gap step,
+ * WALK-SKIP backfill [prev_v,v) h1+h2 (BIG-only) when step>1,
+ * H1 mirror (LZMESH_I5_H1=1 default): h1 alongside h2 in
+ * direct/span/flood; FORWARD windows h2-only W8 (H1 shape verbatim).
+ * L9-gated at call sites; other levels byte-identical. */
+static int lzmesh_i5_on(int level) {
+    return level == 9;
+}
+
+/* Head compare: slot content cur vs i over hd bytes. EMPTY/OOB -> differ. */
+static int lzmesh_i5_heq(const uint8_t *src, size_t size, uint32_t cur,
+                         size_t i, unsigned hd) {
+    unsigned k;
+    if (cur == LZMESH_U2_EMPTY || (size_t)cur + hd > size || i + hd > size)
+        return 0;
+    for (k = 0u; k < hd; k++)
+        if (src[cur + k] != src[i + k])
+            return 0;
+    return 1;
+}
+
+/* I5: trace writes to one big slot (LZMESH_I5_SLOT). */
+static void lzmesh_i5_tr(uint32_t s, size_t pos, const char *op) {
+    const char *e = getenv("LZMESH_I5_SLOT");
+    if (e != NULL && (uint32_t)atoi(e) == s)
+        fprintf(stderr, "I5SLOT %s s=%u pos=%u\n", op, s, (unsigned)pos);
+}
+
+/* I5 store-rule modes (env parsed once per encode; I5-GRID-TEMP knobs). */
+typedef struct {
+    int run;   /* LZMESH_I5_RUN bit0=D,bit1=S */
+    int h1;    /* LZMESH_I5_H1: h1 mirror alongside h2 (default 1) */
+    int p0;    /* LZMESH_I5_P0: never overwrite slot 0 (default 0) */
+    int rsp;   /* LZMESH_I5_SPAN: big rule 0..4 (default 0) */
+    int rss;   /* LZMESH_I5_SSPAN: small rule 0..4 (default 0) */
+} lzmesh_i5_mode;
+static int lzmesh_i5_env(const char *name, int dflt) {
+    const char *e = getenv(name);
+    return e != NULL ? atoi(e) : dflt;
+}
+static void lzmesh_i5_mode_init(lzmesh_i5_mode *md) {
+    md->run = lzmesh_i5_env("LZMESH_I5_RUN", 0);
+    md->h1 = lzmesh_i5_env("LZMESH_I5_H1", 1);
+    md->p0 = lzmesh_i5_env("LZMESH_I5_P0", 0);
+    md->rsp = lzmesh_i5_env("LZMESH_I5_SPAN", 0);
+    md->rss = lzmesh_i5_env("LZMESH_I5_SSPAN", 0);
+}
+static int lzmesh_i5_isrun(const uint8_t *src, size_t size, size_t i) {
+    return i + 1u < size && src[i] == src[i + 1u];
+}
+/* I5 direct (L9): h3+h2 unconditional, +h1 iff H1 on. */
+static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
+                             const uint8_t *src, size_t size, size_t pos,
+                             unsigned hb, const lzmesh_i5_mode *md) {
+    if (pos + 3u <= size)
+        small[lzmesh_u2_h3(
+            (uint32_t)lzmesh_u2_load_n(src + pos, 3u))] = (uint32_t)pos;
+    if (pos + 5u <= size) {
+        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
+        lzmesh_i5_tr(s, pos, "direct");
+        big[s] = (uint32_t)pos;
+    }
+    if (md->h1 && pos + 7u <= size)
+        big[lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb)] =
+            (uint32_t)pos;
+}
+
+/* I5 span (L9): rule selected by LZMESH_I5_SPAN / LZMESH_I5_SSPAN.
+ * 0=overwrite (default), 1=keep-old-on-head-eq, 2=+visited, 3=+take-m,
+ * 4=current-source (develop). h1 follows h2 verdict iff H1 on. */
+static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
+                           const uint8_t *src, size_t size, size_t i,
+                           unsigned hb, const unsigned char *i5v,
+                           const unsigned char *i5m, uint32_t tdist,
+                           const lzmesh_i5_mode *md) {
+    if (((md->run) & 2) && lzmesh_i5_isrun(src, size, i))
+        return;
+    if (i + 3u <= size) {
+        uint32_t s = lzmesh_u2_h3(
+            (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+        uint32_t cur = small[s];
+        int r = md->rss;
+        int skip = 0;
+        if (cur != LZMESH_U2_EMPTY && cur < size) {
+            if (r == 1)
+                skip = (cur > 1u)
+                    && lzmesh_i5_heq(src, size, cur, i, 3u);
+            else if (r == 2)
+                skip = (cur > 1u) && i5v[cur]
+                    && lzmesh_i5_heq(src, size, cur, i, 3u);
+            else if (r == 3)
+                skip = i5m[cur]
+                    && lzmesh_i5_heq(src, size, cur, i, 3u);
+            else if (r == 4)
+                skip = (tdist > 0u && cur == i - (size_t)tdist);
+        }
+        if (md->p0 && s == 0u)
+            skip = 1;
+        if (!skip)
+            small[s] = (uint32_t)i;
+    }
+    if (i + 5u <= size) {
+        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u), hb);
+        uint32_t cur = big[s];
+        int r = md->rsp;
+        int skip = 0;
+        if (cur != LZMESH_U2_EMPTY && cur < size) {
+            if (r == 1)
+                skip = (cur > 1u)
+                    && lzmesh_i5_heq(src, size, cur, i, 5u);
+            else if (r == 2)
+                skip = (cur > 1u) && i5v[cur]
+                    && lzmesh_i5_heq(src, size, cur, i, 5u);
+            else if (r == 3)
+                skip = i5m[cur]
+                    && lzmesh_i5_heq(src, size, cur, i, 5u);
+            else if (r == 4)
+                skip = (tdist > 0u && cur == i - (size_t)tdist);
+        }
+        if (md->p0 && s == 0u)
+            skip = 1;
+        if (!skip) {
+            lzmesh_i5_tr(s, i, "span");
+            big[s] = (uint32_t)i;
+            if (md->h1 && i + 7u <= size)
+                big[lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u), hb)] =
+                    (uint32_t)i;
+        } else {
+            lzmesh_i5_tr(s, i, "spanSKIP");
+        }
+    }
+}
+
+/* I5 flood (L9): [fup,ins) h3/h2 unconditional, except init pos0 slots
+ * are never overwritten (s13-n60/s16-n57 pin this). +h1 iff H1 on. Returns ins. */
+static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
+                              const uint8_t *src, size_t size,
+                              size_t fup, size_t ins, unsigned hb,
+                              const lzmesh_i5_mode *md) {
+    size_t i;
+    for (i = fup; i < ins; i++) {
+        if (i + 3u <= size) {
+            uint32_t s = lzmesh_u2_h3(
+                (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+            if (small[s] != 0u)
+                small[s] = (uint32_t)i;
+        }
+        if (i + 5u <= size) {
+            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+                                      hb);
+            if (big[s] != 0u)
+                big[s] = (uint32_t)i;
+        }
+        if (md->h1 && i + 7u <= size) {
+            uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
+                                      hb);
+            if (big[s] != 0u)
+                big[s] = (uint32_t)i;
+        }
+    }
+    return ins;
+}
+
+/* I5 walk-skip backfill (L9): [lo,hi) h1+h2 unconditional (BIG-only). */
+static void lzmesh_i5_skipback(uint32_t *big,
+                               const uint8_t *src, size_t size,
+                               size_t lo, size_t hi, unsigned hb) {
+    size_t i;
+    for (i = lo; i < hi; i++) {
+        if (i + 5u <= size)
+            big[lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+                             hb)] = (uint32_t)i;
+        if (i + 7u <= size)
+            big[lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
+                             hb)] = (uint32_t)i;
+    }
+}
+
+/* I5 catchup (L9): H1 shape, conditional span (h2/h3, no h1),
+ * forward windows h2-only W8. L1 chain path verbatim (unreached at L9). */
+static void lzmesh_i5_catchup(int32_t *head, int32_t *prev,
+                              uint32_t *big, uint32_t *small,
+                              unsigned char *vis,
+                              const uint8_t *src, size_t size,
+                              size_t ins, size_t m, size_t end,
+                              unsigned hb, int level, size_t span_lo,
+                              const unsigned char *i5v,
+                              const unsigned char *i5m, uint32_t tdist,
+                              const lzmesh_i5_mode *md) {
+    size_t v = ins, i, nextv;
+    unsigned w = (level == 1) ? LZMESH_H1_WIN_L1 : LZMESH_H1_WIN_GEN;
+    size_t k;
+    for (k = ins; k < m; k++)
+        vis[k] = 0u;
+    while (v < m) {
+        vis[v] = 1u;
+        v += (size_t)1u + ((v - ins) >> 8);
+    }
+    for (i = span_lo; i < end; i++) {
+        if (level == 1) {
+            if (i + 3u <= size) {
+                uint32_t h = lzmesh_u37_hash3(src + i);
+                prev[i] = head[h];
+                head[h] = (int32_t)i;
+            }
+        } else {
+            lzmesh_i5_span(big, small, src, size, i, hb, i5v, i5m,
+                                 tdist, md);
+        }
+    }
+    nextv = m;
+    for (i = m; i > ins;) {
+        --i;
+        if (vis[i])
+            nextv = i;
+        else if (nextv - i <= (size_t)(w - 1u)) {
+            if (level == 1) {
+                if (i + 3u <= size) {
+                    uint32_t h = lzmesh_u37_hash3(src + i);
+                    prev[i] = head[h];
+                    head[h] = (int32_t)i;
+                }
+            } else if (i + 5u <= size) {
+                big[lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+                                 hb)] = (uint32_t)i;
+            }
+        }
+    }
+}
+
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
@@ -10347,9 +10582,23 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int level) {
     uint32_t recent[4];
     size_t pos = 1u, ntok = 0u, ins = 1u;
+    size_t i5_fup = 1u; /* I5: flood watermark (L9 only) */
+    lzmesh_i5_mode i5md;
+    lzmesh_i5_mode_init(&i5md);
+    unsigned char *i5v = NULL; /* I5: visited bitmap (L9 only) */
+    unsigned char *i5m = NULL; /* I5-GRID-TEMP: take-m bitmap */
     uint32_t litrun = 0u;
     unsigned j;
     lzmesh_u37_recents_init(recent);
+    if (lzmesh_i5_on(level)) { /* I5: visited + take-m bitmaps */
+        i5v = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+        i5m = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+        if (i5v == NULL || i5m == NULL) {
+            free(i5v);
+            free(i5m);
+            return 0;
+        }
+    }
     if (level == 1) {
         for (j = 0u; j < LZMESH_U37_HSIZE; j++)
             head[j] = -1;
@@ -10361,7 +10610,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             small[j] = LZMESH_U2_EMPTY;
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
-    lzmesh_h1_store_visit(head, prev, big, small, src, size, 0u, hb, level);
+    if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+        lzmesh_i5_direct(big, small, src, size, 0u, hb, &i5md);
+    else
+        lzmesh_h1_store_visit(head, prev, big, small, src, size, 0u, hb,
+                              level);
     while (pos < size) {
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
@@ -10372,7 +10625,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         chave = lzmesh_u37_best(src, size, pos, head, prev, big, small,
                                 hb, recent, &clen, &cdist, &cis_rep,
                                 level);
-        /* E3: rep-cur takes immediately, no lazy (oracle-proven P8D/P9D:
+                /* E3: rep-cur takes immediately, no lazy (oracle-proven P8D/P9D:
          * rep-2-cur beats new-29/n1 and rep-19-n1). New-cur runs ordered
          * n1 challengers: rep0 first, then tiered hash (E3 P8E/s04n57:
          * n1-leg has no rep1/rep2; winning challenger emits with ITS
@@ -10388,8 +10641,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             int r0have, hhave;
             /* H1: visited-direct before n1 peek (A4 36/36 immediate).
              * Peek itself stores nothing (read-only). */
-            lzmesh_h1_store_visit(head, prev, big, small, src, size, pos,
-                                  hb, level);
+            if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+                lzmesh_i5_direct(big, small, src, size, pos, hb, &i5md);
+            else
+                lzmesh_h1_store_visit(head, prev, big, small, src, size,
+                                      pos, hb, level);
             pre_stored = 1;
             r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent, 1u,
                                          &r0len, &r0dist);
@@ -10433,16 +10689,36 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         if (!chave) {
             /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
             size_t step = (size_t)1u + (litrun >> 8);
-            lzmesh_h1_store_visit(head, prev, big, small, src, size, pos,
-                                  hb, level);
-            if (pos + step > size)
-                step = size - pos;
+            if (lzmesh_i5_on(level)) {
+                /* I5: flood [fup,ins) h2/h3, direct h2/h3,
+                 * skip-backfill h1+h2. Walk landing is visited. */
+                if (ins > i5_fup)
+                    i5_fup = lzmesh_i5_flood(big, small, src, size,
+                                             i5_fup, ins, hb, &i5md);
+                if (i5v != NULL)
+                    i5v[pos] = 1u;
+                if (!((i5md.run) & 1)
+                    || !lzmesh_i5_isrun(src, size, pos))
+                    lzmesh_i5_direct(big, small, src, size, pos, hb, &i5md);
+                if (pos + step > size)
+                    step = size - pos;
+                if (step > 1u)
+                    lzmesh_i5_skipback(big, src, size, pos + 1u,
+                                       pos + step, hb);
+            } else {
+                lzmesh_h1_store_visit(head, prev, big, small, src, size,
+                                      pos, hb, level);
+                if (pos + step > size)
+                    step = size - pos;
+            }
             litrun += (uint32_t)step;
             pos += step;
             continue;
         }
-        if (ntok >= tokcap)
+        if (ntok >= tokcap) {
+            free(i5v); free(i5m); /* I5 */
             return 0;
+        }
         {
             int rep = cis_rep;
             unsigned slot = 0u;
@@ -10475,11 +10751,24 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         {
             size_t m = pos, end = pos + (size_t)clen;
             size_t span_lo = chal_win ? m : m + 1u;
-            if (!chal_win && !pre_stored)
-                lzmesh_h1_store_visit(head, prev, big, small, src, size,
-                                      m, hb, level);
-            lzmesh_h1_catchup(head, prev, big, small, vis, src, size,
-                              ins, m, end, hb, level, span_lo);
+            if (!chal_win && !pre_stored) {
+                if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+                    lzmesh_i5_direct(big, small, src, size, m, hb, &i5md);
+                else
+                    lzmesh_h1_store_visit(head, prev, big, small, src,
+                                          size, m, hb, level);
+            }
+            if (i5v != NULL) { /* I5: take-m is visited + take-m */
+                i5v[m] = 1u;
+                i5m[m] = 1u;
+            }
+            if (lzmesh_i5_on(level)) /* I5: cond span + h2 windows */
+                lzmesh_i5_catchup(head, prev, big, small, vis, src,
+                                  size, ins, m, end, hb, level, span_lo,
+                                  i5v, i5m, cdist, &i5md);
+            else
+                lzmesh_h1_catchup(head, prev, big, small, vis, src,
+                                  size, ins, m, end, hb, level, span_lo);
             ins = end;
         }
         litrun = 0u;
@@ -10487,8 +10776,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     }
     litrun += (uint32_t)(size - pos);
     if (litrun > 0u) {
-        if (ntok >= tokcap || ntok + 1u > size)
+        if (ntok >= tokcap || ntok + 1u > size) {
+            free(i5v); free(i5m); /* I5 */
             return 0;
+        }
         toks[ntok].litrun = litrun;
         toks[ntok].mlen = 2u; /* overhang-clamped terminator match */
         toks[ntok].dist = recent[0];
@@ -10496,8 +10787,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         toks[ntok].slot = 0u;
         ntok++;
     }
-    if (ntok == 0u || ntok > size)
+    if (ntok == 0u || ntok > size) {
+        free(i5v); free(i5m); /* I5 */
         return 0;
+    }
+    free(i5v); free(i5m); /* I5 */
     return ntok;
 }
 
