@@ -10727,6 +10727,59 @@ static void lzmesh_i4_flush(int32_t *head, int32_t *prev,
     }
 }
 
+/* === K2 T3 queue: multi-pending FIFO + REP-no-flush (owner: K2; LANE-K2) ===
+ * Beds tmp/k2/k2bed*.py (black-box oracle, merged-J base):
+ * - REP take stores do NOT flush pending catch-up (E run-REP 8/8 SPLIT
+ *   oracle-miss; F 2-chain 6/6 oracle-miss; V-A rep-artifact excluded
+ *   by NEW-only guard + boff sweep).
+ * - NEW take stores flush (I abutting-NEW 6/6 AGREE-hit).
+ * - skip-walk (>=1 lit) flushes the whole queue (G 2-chain+k1 4/4
+ *   AGREE; H/V-B 1REP+k 7/7 AGREE).
+ * - queue, not single-slot: G shows T1 span recoverable after 2 REPs
+ *   (overwrite would lose it). FIFO replay; within-entry order reuses
+ *   i4_flush (rep-m, span, windows). I4 helpers untouched.
+ * - abutting REP queues its own catch-up (s11-n513 natural: @65 own
+ *   missed at @71).
+ * OPEN (not shipped): abutting-NEW own span (s02n60 take@50 wants NOW,
+ * s06/s10/s01/s07/s14/s09 want LAG; same local shape; hidden variable).
+ * Abutting NEW stays fully immediate (I4 E8). L5-only; other levels
+ * byte-identical (all hooks level == 5). */
+typedef struct {
+    lzmesh_i4_pend *v;
+    size_t n;
+    size_t cap;
+} lzmesh_k2_q;
+static void lzmesh_k2_free(lzmesh_k2_q *q) {
+    free(q->v);
+    q->v = NULL;
+    q->n = 0u;
+    q->cap = 0u;
+}
+static int lzmesh_k2_append(lzmesh_k2_q *q, const lzmesh_i4_pend *e) {
+    if (q->n == q->cap) {
+        size_t ncap = (q->cap == 0u) ? 16u : q->cap * 2u;
+        lzmesh_i4_pend *nv =
+            (lzmesh_i4_pend *)realloc(q->v, ncap * sizeof *nv);
+        if (nv == NULL)
+            return 0;
+        q->v = nv;
+        q->cap = ncap;
+    }
+    q->v[q->n] = *e;
+    q->n++;
+    return 1;
+}
+static void lzmesh_k2_drain(int32_t *head, int32_t *prev, uint32_t *big,
+                            uint32_t *small, unsigned char *vis,
+                            const uint8_t *src, size_t size, unsigned hb,
+                            lzmesh_k2_q *q) {
+    size_t i;
+    for (i = 0u; i < q->n; i++)
+        lzmesh_i4_flush(head, prev, big, small, vis, src, size, hb,
+                        &q->v[i]);
+    q->n = 0u;
+}
+
 /* === I5 e09 store rules (owner: I5; LANE-I5) ===
  * U15 (black-box tmp/i5/: 12/12 probes + 21/30 TIE replay, e05+e09 same):
  * SPAN head-conditional (skip iff slot head == i head, per tier h2/h3),
@@ -11027,20 +11080,16 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     unsigned char *i5m = NULL; /* I5-GRID-TEMP: take-m bitmap */
     uint32_t litrun = 0u;
     unsigned j;
-    lzmesh_i4_pend i4p; /* I4 lag pending */
-    i4p.plo = 0u;
-    i4p.phi = 0u;
-    i4p.pm = 0u;
-    i4p.wlo = 0u;
-    i4p.wm = 0u;
-    i4p.pok = 0;
-    i4p.pmok = 0;
-    i4p.wok = 0;
+    lzmesh_k2_q k2q; /* K2: T3 multi-pending FIFO (L5 only) */
+    k2q.v = NULL;
+    k2q.n = 0u;
+    k2q.cap = 0u;
     lzmesh_u37_recents_init(recent);
     if (lzmesh_i5_on(level)) { /* I5: visited + take-m bitmaps */
         i5v = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         i5m = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         if (i5v == NULL || i5m == NULL) {
+            lzmesh_k2_free(&k2q);
             free(i5v);
             free(i5m);
             return 0;
@@ -11174,8 +11223,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
                                         &n2len, &n2dist)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
-                    lzmesh_i4_flush(head, prev, big, small, vis, src,
-                                    size, hb, &i4p);
+                    lzmesh_k2_drain(head, prev, big, small, vis, src,
+                                    size, hb, &k2q);
                     lzmesh_h1_store_visit(head, prev, big, small, src,
                                           size, pos + 1u, hb, level);
                     litrun += 2u;
@@ -11191,10 +11240,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
             size_t step = (size_t)1u + (litrun >> 8);
             /* I4 FIX-B: flush pending catch-up (skip-walk store
-             * IS a trigger: >=1 lit sees span per flushbed 8/8). */
+             * IS a trigger: >=1 lit sees span per flushbed 8/8).
+             * K2: drains the FIFO (beds G/H). */
             if (level == 5)
-                lzmesh_i4_flush(head, prev, big, small, vis, src,
-                                size, hb, &i4p);
+                lzmesh_k2_drain(head, prev, big, small, vis, src,
+                                size, hb, &k2q);
             if (lzmesh_i5_on(level)) {
                 /* I5: flood [fup,ins) h2/h3, direct h2/h3,
                  * skip-backfill h1+h2. Walk landing is visited. */
@@ -11222,6 +11272,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             continue;
         }
         if (ntok >= tokcap) {
+            lzmesh_k2_free(&k2q);
             free(i5v); free(i5m); /* I5 */
             return 0;
         }
@@ -11260,38 +11311,80 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             size_t m = pos, end = pos + (size_t)clen;
             size_t span_lo = chal_win ? m : m + 1u;
             if (level == 5) {
-                lzmesh_i4_flush(head, prev, big, small, vis, src,
-                                size, hb, &i4p);
+                /* K2: NEW take stores flush the queue (bed I 6/6);
+                 * REP take stores do not (beds E/F 14/14). */
+                if (!cis_rep)
+                    lzmesh_k2_drain(head, prev, big, small, vis, src,
+                                    size, hb, &k2q);
                 if (ins == m) {
-                    /* Abutting 0-lit take: catch-up runs now
-                     * (s43n50 take@16 needs span-small now; the
-                     * abutting span-big lag is unresolvable --
-                     * s02n60 take@50 vs s07n129 take@95 want
-                     * opposite timing -- so abutting takes stay
-                     * fully immediate; see e9-superseded.diff). */
-                    if (!chal_win && !pre_stored)
-                        lzmesh_h1_store_visit(head, prev, big, small,
-                                              src, size, m, hb, level);
-                    lzmesh_h1_catchup(head, prev, big, small, vis,
-                                      src, size, ins, m, end, hb,
-                                      level, span_lo);
+                    if (cis_rep) {
+                        /* K2: abutting REP queues its own catch-up
+                         * (s11-n513; beds F/G). No windows when
+                         * abutting. OOM declines (established path). */
+                        lzmesh_i4_pend k2e;
+                        k2e.plo = 0u;
+                        k2e.phi = 0u;
+                        k2e.pm = 0u;
+                        k2e.wlo = 0u;
+                        k2e.wm = 0u;
+                        k2e.pok = 0;
+                        k2e.pmok = 0;
+                        k2e.wok = 0;
+                        if (!chal_win && !pre_stored) {
+                            k2e.pm = m;
+                            k2e.pmok = 1;
+                        }
+                        k2e.plo = span_lo;
+                        k2e.phi = end;
+                        k2e.pok = 1;
+                        if (!lzmesh_k2_append(&k2q, &k2e)) {
+                            lzmesh_k2_free(&k2q);
+                            free(i5v); free(i5m); /* I5 */
+                            return 0;
+                        }
+                    } else {
+                        /* Abutting 0-lit take: catch-up runs now
+                         * (s43n50 take@16 needs span-small now; the
+                         * abutting span-big lag is unresolvable --
+                         * s02n60 take@50 vs s07n129 take@95 want
+                         * opposite timing -- so abutting takes stay
+                         * fully immediate; see e9-superseded.diff).
+                         * K2: NEW-only now (REP queues above); the
+                         * NEW half stays for s02 (LANE-K2 OPEN). */
+                        if (!chal_win && !pre_stored)
+                            lzmesh_h1_store_visit(head, prev, big, small,
+                                                  src, size, m, hb, level);
+                        lzmesh_h1_catchup(head, prev, big, small, vis,
+                                          src, size, ins, m, end, hb,
+                                          level, span_lo);
+                    }
                 } else {
-                    if (!chal_win && !pre_stored) {
-                        if (cis_rep) {
-                            i4p.pm = m;
-                            i4p.pmok = 1;
-                        } else {
-                            lzmesh_h1_store_visit(head, prev, big,
-                                                  small, src, size, m,
-                                                  hb, level);
+                    /* K2: gapped own catch-up appends (FIFO); NEW m
+                     * stays immediate (I4). */
+                    if (!chal_win && !pre_stored && !cis_rep)
+                        lzmesh_h1_store_visit(head, prev, big,
+                                              small, src, size, m,
+                                              hb, level);
+                    {
+                        lzmesh_i4_pend k2e;
+                        k2e.plo = span_lo;
+                        k2e.phi = end;
+                        k2e.pm = 0u;
+                        k2e.wlo = ins;
+                        k2e.wm = m;
+                        k2e.pok = 1;
+                        k2e.pmok = 0;
+                        k2e.wok = 1;
+                        if (!chal_win && !pre_stored && cis_rep) {
+                            k2e.pm = m;
+                            k2e.pmok = 1;
+                        }
+                        if (!lzmesh_k2_append(&k2q, &k2e)) {
+                            lzmesh_k2_free(&k2q);
+                            free(i5v); free(i5m); /* I5 */
+                            return 0;
                         }
                     }
-                    i4p.plo = span_lo;
-                    i4p.phi = end;
-                    i4p.pok = 1;
-                    i4p.wlo = ins;
-                    i4p.wm = m;
-                    i4p.wok = 1;
                 }
             } else {
                 if (!chal_win && !pre_stored) {
@@ -11323,13 +11416,15 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         litrun = 0u;
         pos += clen;
     }
-    /* I4: flush trailing pending catch-up (table completeness). */
+    /* I4: flush trailing pending catch-up (table completeness).
+     * K2: drains the FIFO. */
     if (level == 5)
-        lzmesh_i4_flush(head, prev, big, small, vis, src, size, hb,
-                        &i4p);
+        lzmesh_k2_drain(head, prev, big, small, vis, src, size, hb,
+                        &k2q);
     litrun += (uint32_t)(size - pos);
     if (litrun > 0u) {
         if (ntok >= tokcap || ntok + 1u > size) {
+            lzmesh_k2_free(&k2q);
             free(i5v); free(i5m); /* I5 */
             return 0;
         }
@@ -11341,9 +11436,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         ntok++;
     }
     if (ntok == 0u || ntok > size) {
+        lzmesh_k2_free(&k2q);
         free(i5v); free(i5m); /* I5 */
         return 0;
     }
+    lzmesh_k2_free(&k2q);
     free(i5v); free(i5m); /* I5 */
     return ntok;
 }
