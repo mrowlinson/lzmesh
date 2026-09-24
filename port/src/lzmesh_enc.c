@@ -11102,6 +11102,11 @@ static uint32_t lzmesh_j3_cost(uint32_t dist) {
 static int lzmesh_j3_p2_win(uint32_t clen, uint32_t cdist,
                             uint32_t n2len) {
     int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n2len) + 8;
+    /* M2 (LANE-M2): +2 floor n2len>=3 (was any len>=2). Bedded 8/8
+     * oracle-STAY at n2len 2 (margins 1+2); corpus +2 takes min
+     * n2len 3 (47 SKIP2). J3 beds (n2len 19) unaffected. */
+    if (n2len < 3u)
+        return 0;
     return lhs < (int64_t)lzmesh_j3_cost(cdist);
 }
 
@@ -11117,7 +11122,11 @@ static uint32_t lzmesh_l2_cost(uint32_t dist) {
 static int lzmesh_l2_rep_win(uint32_t clen, uint32_t cdist,
                              uint32_t n1len) {
     int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
-    return lhs <= (int64_t)lzmesh_l2_cost(cdist);
+    /* M2 (LANE-M2): strict < (was <=). Corpus-wide duel labeling
+     * (3196 e05 cells, agreeing prefixes): oracle stays 27/29 rep
+     * ties + 2 hash-takes, takes 0/29; strict wins take 1269/1269
+     * incl 4x margin-1. J3 take-tie evidence was desync artifact. */
+    return lhs < (int64_t)lzmesh_l2_cost(cdist);
 }
 static int lzmesh_l2_hash_win(uint32_t clen, uint32_t cdist,
                               uint32_t n1len, uint32_t n1dist) {
