@@ -1324,6 +1324,16 @@ static int lzmesh_h2_huf_modes(uint32_t modes) {
         || (((modes >> 9) & 7u) == LZMESH_U4_MODE_HUFFMAN);
 }
 
+/* === K1 est-margin keep (owner: K1; LANE-K1) ===
+ * GEN keep requires F2-est margin>=5 whenever est engages (L5/L9).
+ * Mined (tmp/k1/phaseB.jsonl, 1462 est-relevant cells, seeds 0-16):
+ * keep-path oS max margin 4 (s12/s15-n55/52-e01 + filed s02-SKIP-m4
+ * L5), oC min margin 5 (s16-n57-e09, parse-clean); gatesfail-path oS
+ * max margin 1 (s01-n60-e09), oC min margin 15 (D0). Two hooks in
+ * u37_build (est-path margin + GATES-fail HUF-fo keep); L1 est-path
+ * untouched (H2-owned); E3STOP/D1/MATH/duel/H3/finder untouched. */
+#define LZMESH_K1_MARGIN 5u
+
 /* D1 GEN-BAIL (black-box: 16 e01/e09 REGs, oracle STORE / port GEN COMP).
  * Bails C1 GEN path where port over-fires. e01/e09 only. n<=62 only
  * (larger GEN untouched: k-ladder/mixed/large keep). Fail-open: decode
@@ -13460,6 +13470,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     goto out;
                 if (est_total >= raw_total)
                     goto out;
+                /* K1 est-margin (L5/L9; L1 unchanged): margin<5 declines.
+                 * s02-MATH unblock (SKIP est margin 4 declines). */
+                if (level != 1
+                    && raw_total - est_total < (size_t)LZMESH_K1_MARGIN)
+                    goto out;
             }
         } else if (level == 1) {
             est_total = lzmesh_f2_est_total(lit, li, tok, ti, len, eni,
@@ -13470,6 +13485,18 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             if (litc == 0u)
                 goto out;
             /* HUF C6/TIER-1 implied: est<raw gives fo_est<n=ds. */
+            h2_huf = 1;
+        } else if (level == 5 || level == 9) {
+            /* K1 HUF-fo keep (L5/L9 H2-analog): RAW-fo C6 fail with F2
+             * est engaged at margin>=5 keeps on HUF-fo (H5/G1 emit via
+             * h2_huf block below; want/emit proved by temp). D0 fix. */
+            est_total = lzmesh_f2_est_total(lit, li, tok, ti, len, eni,
+                                            dsym, di, toks, ntok, distc);
+            if (est_total == 0u || est_total >= raw_total
+                || raw_total - est_total < (size_t)LZMESH_K1_MARGIN)
+                goto out;
+            if (litc == 0u)
+                goto out;
             h2_huf = 1;
         } else {
             goto out;
