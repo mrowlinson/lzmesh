@@ -1391,6 +1391,50 @@ static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size, int level) {
     return 0;
 }
 
+/* === I3 u21 veto (owner: I3; LANE-I3) ===
+ * Port u21 rep-chain over-claims flat-bg + isolated outliers at e01;
+ * oracle goes GEN (13/13 nou21 IDENT on rescore-h STILL-sparse, H4's
+ * 0/13 kill reversed by H1 schedule + I3 gap0-visibility: tmp/i3/).
+ * Veto zone (black-box sweeps tmp/i3/vetosweep*.py, path detected by
+ * base-vs-nou21 behavior): n >= 52 (n51 GEN STOREs, n52+ IDENT),
+ * 2..8 outliers over any flat bg (k1/k0 u21-declines or u9-claims;
+ * k12 churns GEN-unmatched, capped), min outlier gap >= 4 (gap<=3
+ * u21-declines / oracle-other), any values/positions. L1 only.
+ * Gated at BOTH want_comp + dispatch (consistency: vetoed cells fall
+ * to u37 GEN, never w=0). */
+static int lzmesh_i3_u21_bail(const uint8_t *src, size_t size, int level) {
+    size_t counts[256], i;
+    size_t best = 0u, k, prev, gap;
+    int have_prev;
+    if (level != 1 || src == NULL || size < 52u)
+        return 0;
+    for (i = 0u; i < 256u; i++)
+        counts[i] = 0u;
+    for (i = 0u; i < size; i++)
+        counts[src[i]]++;
+    for (i = 0u; i < 256u; i++) {
+        if (counts[i] > best)
+            best = counts[i];
+    }
+    k = size - best;
+    if (k < 2u || k > 8u)
+        return 0;
+    have_prev = 0;
+    prev = 0u;
+    for (i = 0u; i < size; i++) {
+        if (counts[src[i]] == best)
+            continue;
+        if (have_prev) {
+            gap = i - prev;
+            if (gap < 4u)
+                return 0;
+        }
+        have_prev = 1;
+        prev = i;
+    }
+    return 1;
+}
+
 int lzmesh_u4_want_comp(const uint8_t *src, size_t size, int level,
                         void *scratch) {
     uint32_t lenB, modes, bo, fo;
@@ -1429,8 +1473,9 @@ int lzmesh_u4_want_comp(const uint8_t *src, size_t size, int level,
             return 1; /* u19 SHAPE-R (frozen). */
         if (level == 1 && lzmesh_u38_want(src, size, level))
             return 1; /* u38 D2-FD5 e01 single-spike (before u21). */
-        if (lzmesh_u21_want(src, size, level))
-            return 1; /* u21 SHAPE-R12 (frozen). */
+        if (lzmesh_u21_want(src, size, level)
+            && !lzmesh_i3_u21_bail(src, size, level))
+            return 1; /* u21 SHAPE-R12 (frozen; I3 vetoes GEN-zone). */
         if (lzmesh_u23_want(src, size, level))
             return 1; /* u23 SHAPE-R12B (frozen). */
         if (lzmesh_u27_want(src, size, level))
@@ -1608,7 +1653,8 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
             && lzmesh_u38_want(src, src_size, level))
             w = lzmesh_u38_emit(dst, dst_capacity, src, src_size,
                                 level);
-        else if (lzmesh_u21_want(src, src_size, level))
+        else if (lzmesh_u21_want(src, src_size, level)
+            && !lzmesh_i3_u21_bail(src, src_size, level))
             w = lzmesh_u21_emit(dst, dst_capacity, src, src_size,
                                 level);
         else if (lzmesh_u23_want(src, src_size, level))
@@ -10159,12 +10205,37 @@ static int lzmesh_u37_rep_best(const uint8_t *src, size_t size, size_t pos,
     return 0;
 }
 
+/* === I3 L1 last-span invisibility (owner: I3; LANE-I3) ===
+ * Oracle L1 does not see the most recent take's span interior at the
+ * immediate next query ONLY (pos == last_end, gap 0): 71/71 base
+ * TIE-NEW 56 + LENDIFF 15 all gap 0, port-near-IN vs oracle-far.
+ * Gap >= 1: span visible again (76/83 residual oracle-q IN last
+ * span; delay flushed by the intervening lit query). Take-start m
+ * hidden at gap 0 ONLY after a REP take (rep path stores nothing
+ * yet): 26/26 LENDIFF EARLIER/M + s10-n63 TIE all REP-last, oracle
+ * takes short d12/13 over m-candidate len 8-139. After NEW, m stays
+ * visible (hiding it loses 23/32: i3m rescore 10 vs i3n 32). L5/L9
+ * unchanged (H1 probeC 12/12 e05). Query-side skip ==
+ * delayed-by-one-query store (tmp/i3/spanchk_*.py + rescore_i3*.py). */
+static int lzmesh_i3_l1_span_hide(int level, size_t pos, size_t qq,
+                                  size_t last_m, size_t last_end,
+                                  int last_rep) {
+    size_t lo;
+    if (level != 1 || pos != last_end)
+        return 0;
+    lo = last_rep ? last_m : last_m + 1u;
+    return qq >= lo && qq < last_end;
+}
+
 /* Tiered most-recent hash pick (codes NEW). G6: L1-only now
  * (single-tier first extends>=6, chain; bit-identical); L5/L9 use
- * lzmesh_u37_slot_best. Returns 1 with blen/bdist set. */
+ * lzmesh_u37_slot_best. Returns 1 with blen/bdist set.
+ * I3: last_m/last_end/last_rep thread the most recent take (L1 hide). */
 static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
                                 const int32_t *head, const int32_t *prev,
-                                uint32_t *blen, uint32_t *bdist, int level) {
+                                uint32_t *blen, uint32_t *bdist, int level,
+                                size_t last_m, size_t last_end,
+                                int last_rep) {
     int32_t q;
     unsigned depth;
     uint32_t minfresh = (level == 1) ? 6u : 3u;
@@ -10184,6 +10255,9 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
                 break;
             }
             q = prev[qq];
+            if (lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end,
+                                       last_rep))
+                continue; /* I3: last-span interior invisible at L1 */
             if (src[pos] != src[qq] || src[pos + 1u] != src[qq + 1u]
                 || src[pos + 2u] != src[qq + 2u])
                 continue; /* hash collision */
@@ -10289,13 +10363,15 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
 
 /* Cur-leg best: rep short-circuit (lowest slot, L1 rep0-only), else
  * hash (NEW): L1 chain single-tier (bit-identical), L5/L9 G6 hashed
- * single-slot cascade. *is_rep says rep (1) or new. */
+ * single-slot cascade. *is_rep says rep (1) or new.
+ * I3: last_m/last_end/last_rep thread the most recent take (L1 hide). */
 static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
                            const int32_t *head, const int32_t *prev,
                            const uint32_t *big, const uint32_t *small,
                            unsigned hb,
                            const uint32_t recent[4], uint32_t *blen,
-                           uint32_t *bdist, int *is_rep, int level) {
+                           uint32_t *bdist, int *is_rep, int level,
+                           size_t last_m, size_t last_end, int last_rep) {
     unsigned nrep = (level == 1) ? 1u : 3u;
     if (lzmesh_u37_rep_best(src, size, pos, recent, nrep, blen, bdist)) {
         *is_rep = 1;
@@ -10303,7 +10379,7 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
     }
     if (level == 1) {
         if (lzmesh_u37_hash_best(src, size, pos, head, prev, blen, bdist,
-                                 level)) {
+                                 level, last_m, last_end, last_rep)) {
             *is_rep = 0;
             return 1;
         }
@@ -10468,6 +10544,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int level) {
     uint32_t recent[4];
     size_t pos = 1u, ntok = 0u, ins = 1u;
+    size_t last_m = 0u, last_end = 0u; /* I3: most recent take span */
+    int last_rep = 0; /* I3: most recent take was rep (m-hide iff so) */
     uint32_t litrun = 0u;
     unsigned j;
     lzmesh_u37_recents_init(recent);
@@ -10492,7 +10570,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             break;
         chave = lzmesh_u37_best(src, size, pos, head, prev, big, small,
                                 hb, recent, &clen, &cdist, &cis_rep,
-                                level);
+                                level, last_m, last_end, last_rep);
         /* E3: rep-cur takes immediately, no lazy (oracle-proven P8D/P9D:
          * rep-2-cur beats new-29/n1 and rep-19-n1). New-cur runs ordered
          * n1 challengers: rep0 first, then tiered hash (E3 P8E/s04n57:
@@ -10516,7 +10594,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                          &r0len, &r0dist);
             if (level == 1)
                 hhave = lzmesh_u37_hash_best(src, size, pos + 1u, head,
-                                             prev, &hlen, &hdist, level);
+                                             prev, &hlen, &hdist, level,
+                                             last_m, last_end, last_rep);
             else
                 hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
                                              small, hb, &hlen, &hdist);
@@ -10602,6 +10681,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             lzmesh_h1_catchup(head, prev, big, small, vis, src, size,
                               ins, m, end, hb, level, span_lo);
             ins = end;
+            last_m = m; /* I3: track most recent take span (L1 hide) */
+            last_end = end;
+            last_rep = cis_rep;
         }
         litrun = 0u;
         pos += clen;
