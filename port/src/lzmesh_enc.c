@@ -1298,6 +1298,26 @@ static int lzmesh_e2_single_outlier(const uint8_t *src, size_t size,
     return 1;
 }
 
+/* === H2 keep-tag (owner: H2; LANE-H2) ===
+ * TAG-HUF keep-side (LANE-G1 R4): u37 GEN lit-HUF frames the oracle keeps
+ * but the port STOREs via (a) RAW-fo C6/TIER decline in u37_build,
+ * (b) D1 G1-bail. Two narrow keep-additions (never stricter: P8-safe):
+ * K1 (u37_build, L1 only): when RAW-fo fails C6 but F2 est engages with
+ * margin>=5, keep on HUF-fo; G1 must emit (proved at want via temp)
+ * else decline. K2 (d1_gen_bail): pass G1-fires whose emitted frame
+ * carries Huffman with margin>=5 (w==est on HUF emits).
+ * Mined (tmp/h2/sweep.jsonl): 33 G1-fires seeds0-16 n<=64 e01/e09:
+ * 12 oC min-margin 5, 21 oS max-margin 4; est0 fires all oS.
+ * e09 emits never carry HUF (G1 L1-only) so e09 D1 behavior unchanged.
+ * No parse/table change. */
+#define LZMESH_H2_MARGIN 5u
+static int lzmesh_h2_huf_modes(uint32_t modes) {
+    return ((modes & 7u) == LZMESH_U4_MODE_HUFFMAN)
+        || (((modes >> 3) & 7u) == LZMESH_U4_MODE_HUFFMAN)
+        || (((modes >> 6) & 7u) == LZMESH_U4_MODE_HUFFMAN)
+        || (((modes >> 9) & 7u) == LZMESH_U4_MODE_HUFFMAN);
+}
+
 /* D1 GEN-BAIL (black-box: 16 e01/e09 REGs, oracle STORE / port GEN COMP).
  * Bails C1 GEN path where port over-fires. e01/e09 only. n<=62 only
  * (larger GEN untouched: k-ladder/mixed/large keep). Fail-open: decode
@@ -1311,7 +1331,7 @@ static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size, int level) {
     uint8_t tmp[512];
     size_t w;
     uint32_t ds, bo, fo;
-    uint32_t tokc, lenc, litc, distc;
+    uint32_t tokc, lenc, litc, distc, modes;
     if (src == NULL || size == 0u || size > 62u)
         return 0;
     for (i = 0u; i < size; i++) {
@@ -1340,6 +1360,7 @@ static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size, int level) {
     fo = (uint32_t)tmp[7] | ((uint32_t)tmp[8] << 8);
     if (ds != (uint32_t)size || bo < 9u || fo < bo || (size_t)fo + 10u > w)
         return 0; /* fail-open */
+    modes = (uint32_t)tmp[fo] | ((uint32_t)tmp[fo + 1u] << 8);
     tokc = (uint32_t)tmp[fo + 2u] | ((uint32_t)tmp[fo + 3u] << 8);
     lenc = (uint32_t)tmp[fo + 4u] | ((uint32_t)tmp[fo + 5u] << 8);
     litc = (uint32_t)tmp[fo + 6u] | ((uint32_t)tmp[fo + 7u] << 8);
@@ -1352,8 +1373,14 @@ static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size, int level) {
      * cells): 17 G1-fires, sole tokc<=2 is s12-n51 e01 oracle-COMP
      * (all oracle-STORE G1-fires tokc>=4 incl D1 REGs, still bail).
      * Holdout seeds17-24 (1760 cells): 0 tokc<=2 fires. */
-    if (nz != 1u && lenc >= 2u && tokc > 2u)
+    if (nz != 1u && lenc >= 2u && tokc > 2u) {
+        /* H2 K2: HUF-margin pass (keep-additive; bail default kept). */
+        size_t raw = size + (size_t)LZMESH_U1_RAW_OVERHEAD;
+        if (lzmesh_h2_huf_modes(modes) && w < raw
+            && raw - w >= (size_t)LZMESH_H2_MARGIN)
+            return 0; /* HUF frame with margin: keep */
         return 1; /* G1 */
+    }
     if (level == 9 && nz == 1u && (size == 30u || size == 32u)
         && distc >= 1u)
         return 1; /* G2 kept for e09 */
@@ -10678,29 +10705,73 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             goto out;
         fo = bo + payload + idxsz;
     }
-    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
-        goto out;
     {
+        /* H2 K1: HUF-fo keep (L1 only). RAW-fo C6 fail no longer always
+         * declines: F2 est with margin>=5 keeps on HUF-fo (h2_huf);
+         * G1 must then emit (proved below) else decline. est==0 and
+         * non-L1 paths are byte-identical to before. */
+        int h2_huf = 0;
         size_t raw_total = size + (size_t)LZMESH_U1_RAW_OVERHEAD;
-        size_t est_total = lzmesh_f2_est_total(lit, li, tok, ti, len,
-                                               eni, dsym, di, toks, ntok,
-                                               distc);
-        if (est_total == 0u) {
-            if (!lzmesh_u7_comp_keep(ds, fo, (size_t)fo + 10u, size,
-                                     ds, bo, litc, 1))
-                goto out;
-        } else {
-            if (!lzmesh_u3_tier1_comp(ds, fo))
+        size_t est_total;
+        if (lzmesh_u4_comp_gates_ok(ds, bo, fo)) {
+            est_total = lzmesh_f2_est_total(lit, li, tok, ti, len, eni,
+                                            dsym, di, toks, ntok, distc);
+            if (est_total == 0u) {
+                if (!lzmesh_u7_comp_keep(ds, fo, (size_t)fo + 10u, size,
+                                         ds, bo, litc, 1))
+                    goto out;
+            } else {
+                if (!lzmesh_u3_tier1_comp(ds, fo))
+                    goto out;
+                if (litc == 0u)
+                    goto out;
+                if (est_total >= raw_total)
+                    goto out;
+            }
+        } else if (level == 1) {
+            est_total = lzmesh_f2_est_total(lit, li, tok, ti, len, eni,
+                                            dsym, di, toks, ntok, distc);
+            if (est_total == 0u || est_total >= raw_total
+                || raw_total - est_total < (size_t)LZMESH_H2_MARGIN)
                 goto out;
             if (litc == 0u)
                 goto out;
-            if (est_total >= raw_total)
+            /* HUF C6/TIER-1 implied: est<raw gives fo_est<n=ds. */
+            h2_huf = 1;
+        } else {
+            goto out;
+        }
+        if (lzmesh_u37_b1_refuse(ds, bo - 9u, tokc, distc, payload == 0u,
+                                 modes, litc, lit, tok, len))
+            goto out;
+        if (h2_huf) {
+            size_t vw;
+            if (dst == NULL) {
+                /* want(): prove G1 emits via temp (want/emit agree). */
+                uint8_t *vt = (uint8_t *)malloc(est_total);
+                vw = 0u;
+                if (vt != NULL) {
+                    vw = lzmesh_g1_emit(vt, est_total, lit, li, tok, ti,
+                                        len, eni, dsym, di, toks, ntok,
+                                        litc, tokc, lenc, distc, ds);
+                    free(vt);
+                }
+                if (vw == 0u)
+                    goto out;
+                need = vw;
                 goto out;
+            }
+            vw = lzmesh_g1_emit(dst, dst_capacity, lit, li, tok, ti,
+                                len, eni, dsym, di, toks, ntok, litc,
+                                tokc, lenc, distc, ds);
+            if (vw == 0u) {
+                need = 0u;
+                goto out;
+            }
+            need = vw;
+            goto out;
         }
     }
-    if (lzmesh_u37_b1_refuse(ds, bo - 9u, tokc, distc, payload == 0u,
-                             modes, litc, lit, tok, len))
-        goto out;
     if (level == 1 && dst != NULL) {
         /* G1: e01 GEN Huffman emission (RAW fallback inside). */
         size_t w = lzmesh_g1_emit(dst, dst_capacity, lit, li, tok, ti,
