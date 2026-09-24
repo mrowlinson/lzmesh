@@ -9151,6 +9151,19 @@ static void lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
                          hb)] = (uint32_t)ins;
 }
 
+/* H1 big-only store (lit-gap windows never touch small; probeO3 12/12
+ * e05 + 4/4 e09: skipped pos absent from small). */
+static void lzmesh_u37_g6_store_big(uint32_t *big,
+                                    const uint8_t *src, size_t size, size_t ins,
+                                    unsigned hb) {
+    if (ins + 5u <= size)
+        big[lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u),
+                         hb)] = (uint32_t)ins;
+    if (ins + 7u <= size)
+        big[lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u),
+                         hb)] = (uint32_t)ins;
+}
+
 static int lzmesh_u37_loss_ok(uint32_t len, uint32_t dist) {
     if (len == 3u && dist >= LZMESH_U37_LOSSD_L3)
         return 0;
@@ -9449,6 +9462,85 @@ static void lzmesh_u37_recents_rep(uint32_t r[4], unsigned k) {
     r[0] = tmp;
 }
 
+/* H1 store schedule (LANE-H1; black-box pins tmp/h1/, all levels).
+ * Visits thin: skip walk step 1+(litrun>>8), litpos init 1 (probeB
+ * 14/14 EXACT shift8/l1 + e09/e01; same formula as u2_l1_step/Q28).
+ * Stores temporal: visited-direct immediate (A4 36/36); match
+ * catch-up = span-forward all tables (C 12/12 d72, OS d71 span-small,
+ * O6 forward) then lit-gap windows backward (O4 windows-beat-span,
+ * O5 backward) big-only L5/L9 (O3 no-small) / chain L1; skip visited
+ * (C evictors stand). Window W=8 L5/L9 (S1/AH 8/8 blocks), W=5 L1
+ * (AE 5/3 blocks). ins init 1 + pos0 init-stored (B0/B0b 18/18 each).
+ * L1 order/span uniform-with-L5 (residue: gate-validated, unprobed).
+ * Widths/cascade untouched (E4/G6). */
+#define LZMESH_H1_WIN_L1 5u
+#define LZMESH_H1_WIN_GEN 8u
+
+/* Direct store at visited pos (all tables). */
+static void lzmesh_h1_store_visit(int32_t *head, int32_t *prev,
+                                  uint32_t *big, uint32_t *small,
+                                  const uint8_t *src, size_t size, size_t pos,
+                                  unsigned hb, int level) {
+    if (level == 1) {
+        if (pos + 3u <= size) {
+            uint32_t h = lzmesh_u37_hash3(src + pos);
+            prev[pos] = head[h];
+            head[h] = (int32_t)pos;
+        }
+    } else {
+        lzmesh_u37_g6_store(big, small, src, size, pos, hb);
+    }
+}
+
+/* Match catch-up [ins, end), take [m, end): span forward (all tables)
+ * from span_lo (m+1 when m direct-stored, m on challenger-win peek),
+ * then gap backward (unvisited windowed-i only). vis = caller-owned
+ * size bytes; marks visits in [ins, m). */
+static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
+                              uint32_t *big, uint32_t *small,
+                              unsigned char *vis,
+                              const uint8_t *src, size_t size,
+                              size_t ins, size_t m, size_t end,
+                              unsigned hb, int level, size_t span_lo) {
+    size_t v = ins, i, nextv;
+    unsigned w = (level == 1) ? LZMESH_H1_WIN_L1 : LZMESH_H1_WIN_GEN;
+    size_t k;
+    for (k = ins; k < m; k++)
+        vis[k] = 0u;
+    while (v < m) {
+        vis[v] = 1u;
+        v += (size_t)1u + ((v - ins) >> 8);
+    }
+    for (i = span_lo; i < end; i++) {
+        if (level == 1) {
+            if (i + 3u <= size) {
+                uint32_t h = lzmesh_u37_hash3(src + i);
+                prev[i] = head[h];
+                head[h] = (int32_t)i;
+            }
+        } else {
+            lzmesh_u37_g6_store(big, small, src, size, i, hb);
+        }
+    }
+    nextv = m;
+    for (i = m; i > ins;) {
+        --i;
+        if (vis[i])
+            nextv = i;
+        else if (nextv - i <= (size_t)(w - 1u)) {
+            if (level == 1) {
+                if (i + 3u <= size) {
+                    uint32_t h = lzmesh_u37_hash3(src + i);
+                    prev[i] = head[h];
+                    head[h] = (int32_t)i;
+                }
+            } else {
+                lzmesh_u37_g6_store_big(big, src, size, i, hb);
+            }
+        }
+    }
+}
+
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
@@ -9456,9 +9548,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int32_t *head, int32_t *prev,
                                uint32_t *big, uint32_t *small, unsigned hb,
                                lzmesh_u37_tok *toks, size_t tokcap,
+                               unsigned char *vis,
                                int level) {
     uint32_t recent[4];
-    size_t pos = 1u, ntok = 0u, ins = 0u;
+    size_t pos = 1u, ntok = 0u, ins = 1u;
     uint32_t litrun = 0u;
     unsigned j;
     lzmesh_u37_recents_init(recent);
@@ -9472,21 +9565,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         for (j = 0u; j < (unsigned)LZMESH_U2_H3SIZE; j++)
             small[j] = LZMESH_U2_EMPTY;
     }
+    /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
+    lzmesh_h1_store_visit(head, prev, big, small, src, size, 0u, hb, level);
     while (pos < size) {
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
-        while (ins < pos) {
-            if (level == 1) {
-                if (ins + 3u <= size) {
-                    uint32_t h = lzmesh_u37_hash3(src + ins);
-                    prev[ins] = head[h];
-                    head[h] = (int32_t)ins;
-                }
-            } else {
-                lzmesh_u37_g6_store(big, small, src, size, ins, hb);
-            }
-            ins++;
-        }
+        int pre_stored = 0, chal_win = 0;
+        /* H1: no loop-top catch-up (ins advances at takes only). */
         if (pos + LZMESH_U37_MINREP > size)
             break;
         chave = lzmesh_u37_best(src, size, pos, head, prev, big, small,
@@ -9506,16 +9591,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             uint32_t r0len = 0u, r0dist = 0u, hlen = 0u, hdist = 0u;
             int64_t sc = lzmesh_u3_score(clen, cdist, litrun);
             int r0have, hhave;
-            if (ins == pos && pos + 3u <= size) {
-                if (level == 1) {
-                    uint32_t h = lzmesh_u37_hash3(src + pos);
-                    prev[pos] = head[h];
-                    head[h] = (int32_t)pos;
-                } else {
-                    lzmesh_u37_g6_store(big, small, src, size, pos, hb);
-                }
-                ins = pos + 1u;
-            }
+            /* H1: visited-direct before n1 peek (A4 36/36 immediate).
+             * Peek itself stores nothing (read-only). */
+            lzmesh_h1_store_visit(head, prev, big, small, src, size, pos,
+                                  hb, level);
+            pre_stored = 1;
             r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent, 1u,
                                          &r0len, &r0dist);
             if (level == 1)
@@ -9544,6 +9624,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 clen = r0len;
                 cdist = r0dist;
                 cis_rep = 1;
+                chal_win = 1;
             } else if (hhave
                 && lzmesh_u3_score(hlen, hdist, litrun + 1u) > sc) {
                 litrun++;
@@ -9551,11 +9632,18 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 clen = hlen;
                 cdist = hdist;
                 cis_rep = 0;
+                chal_win = 1;
             }
         }
         if (!chave) {
-            litrun++;
-            pos++;
+            /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
+            size_t step = (size_t)1u + (litrun >> 8);
+            lzmesh_h1_store_visit(head, prev, big, small, src, size, pos,
+                                  hb, level);
+            if (pos + step > size)
+                step = size - pos;
+            litrun += (uint32_t)step;
+            pos += step;
             continue;
         }
         if (ntok >= tokcap)
@@ -9586,6 +9674,18 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 recent[0] = cdist; /* 1-deep: single slot */
             else
                 lzmesh_u37_recents_push(recent, cdist);
+        }
+        /* H1: temporal match catch-up (span-forward all tables, then
+         * gap windows backward; chal-win peek pos enters via span). */
+        {
+            size_t m = pos, end = pos + (size_t)clen;
+            size_t span_lo = chal_win ? m : m + 1u;
+            if (!chal_win && !pre_stored)
+                lzmesh_h1_store_visit(head, prev, big, small, src, size,
+                                      m, hb, level);
+            lzmesh_h1_catchup(head, prev, big, small, vis, src, size,
+                              ins, m, end, hb, level, span_lo);
+            ins = end;
         }
         litrun = 0u;
         pos += clen;
@@ -10405,6 +10505,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                int level) {
     int32_t *head = NULL, *prev = NULL;
     uint32_t *big = NULL, *small = NULL;
+    unsigned char *vis = NULL;
     unsigned hb = 0u;
     lzmesh_u37_tok *toks = NULL;
     uint8_t *lit = NULL, *tok = NULL, *len = NULL, *dsym = NULL;
@@ -10440,8 +10541,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     tok = (uint8_t *)malloc(size);
     len = (uint8_t *)malloc(size + 8u);
     dsym = (uint8_t *)malloc(size);
+    vis = (unsigned char *)malloc(size);
     if (toks == NULL || lit == NULL || tok == NULL || len == NULL
-        || dsym == NULL)
+        || dsym == NULL || vis == NULL)
         goto out;
     if (level == 1) {
         if (head == NULL || prev == NULL)
@@ -10451,7 +10553,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             goto out;
     }
     ntok = lzmesh_u37_parse(src, size, head, prev, big, small, hb, toks,
-                            size, level);
+                            size, vis, level);
     if (ntok == 0u || ntok > size)
         goto out;
     /* E3 WEAK-PARSE KEEP-STOP (L5 only): parses whose every take is <=7
@@ -10808,6 +10910,8 @@ out:
         free(big);
     if (small != NULL)
         free(small);
+    if (vis != NULL)
+        free(vis);
     if (toks != NULL)
         free(toks);
     if (lit != NULL)
