@@ -11159,13 +11159,17 @@ static int lzmesh_l2_hash_win(uint32_t clen, uint32_t cdist,
     return lhs < (int64_t)lzmesh_l2_cost(cdist);
 }
 
-/* === M1 e05 40-gate (owner: M1; LANE-M1) ===
+/* === M1 e05 40-gate (owner: M1; LANE-M1) + N4 L9 extension (LANE-N4) ===
  * HINT-BYTEEXACT-R1 sec4: len >= 40 takes immediately, no lazy.
  * Port's shared u3_long_take (>38, i.e. >=39) over-fires at L39 on L5:
  * bed tmp/m1/m1gatebed.py: L39 cur + winning rep0@+1 -> oracle SKIP1 6/6,
- * L40 control -> oracle STAY 6/6. L5-only; L1/L9 keep u3_long_take. */
+ * L40 control -> oracle STAY 6/6. L5-only; L1/L9 keep u3_long_take.
+ * N4: same over-fire at L9 (s13-n100000-sparse e09: port L39-immediate
+ * vs oracle SKIP1 for rep130; bed tmp/n4/n4gatebed.py L39 SKIP1 6/6 +
+ * L40 STAY 6/6; corpus 33 strict-win L40+ agreed stays + 0 L39-live).
+ * L1 keeps u3 (no lazy there anyway). */
 static int lzmesh_m1_long_take(int level, uint32_t len) {
-    if (level == 5)
+    if (level == 5 || level == 9)
         return len >= 40u;
     return lzmesh_u3_long_take(len);
 }
