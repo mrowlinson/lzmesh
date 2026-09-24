@@ -13375,6 +13375,15 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         if (mx <= 7u)
             goto out;
     }
+    /* L6 SECOND-RUN KEEP-STOP (L5 only; owner: L6): parses whose second
+     * take has litrun>=3 at 10<=n<=64 are oracle-STORE (RAW path).
+     * Evidence tmp/l6/: 74/74 corpus fires + 31/31 holdout fires STORED
+     * by oracle; 8/8 scoped keeps have 2nd-run<=2 (max keep 2, min
+     * decline 3, adjacent). L5-only: s16-n57-e09 (2nd-run 4) KEEPS.
+     * n<=64 load-bearing (s00-n128 2nd-run 3 keeps). E3STOP-adjacent. */
+    if (level == 5 && size >= 10u && size <= 64u && ntok >= 2u
+        && toks[1].litrun >= 3u)
+        goto out;
     /* Streams. */
     li = 0u;
     ti = 0u;
