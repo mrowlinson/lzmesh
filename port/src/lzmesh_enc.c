@@ -10985,9 +10985,14 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * cur (r0len>=clen) or continues a run (r0dist==1):
              * all 35 F5-fix duel sites (s04/s08/s09/s10/s14 e05)
              * satisfy one leg. LANE-G5. */
+            /* J6: L9 run-leg off. Oracle keeps NEW cur over rep0 run
+             * (s05-n1025/s07-n9999/s09-n4096/s10-n1000 e09: cur
+             * NEW5 taken, rep0-L3/4-d1 declined). L5 run-leg kept
+             * (G5 C1: non-cover run sites load-bearing). */
             if (r0have
                 && (level != 1 && r0len >= 3u
-                        && (r0len >= clen || r0dist == 1u)
+                        && (r0len >= clen
+                            || (r0dist == 1u && level != 9))
                         ? 1
                         : lzmesh_u3_score(r0len, r0dist,
                                           litrun + 1u) > sc)) {
