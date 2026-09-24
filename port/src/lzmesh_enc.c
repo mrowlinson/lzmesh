@@ -11148,6 +11148,31 @@ static int lzmesh_m1_long_take(int level, uint32_t len) {
     return lzmesh_u3_long_take(len);
 }
 
+/* === M4 L9 duel: +1-rep MATH + +2 leg (owner: M4; LANE-M4) ===
+ * L9 ONLY (L1/L5 byte-identical by gate). Env LZMESH_M4_DUEL=0
+ * restores the old score-duel/no-+2 behavior (opt-out).
+ * +1 rep: 4*(clen-n1len)+4 < cost0 (STRICT: ties stay at L9;
+ * s12-n9999/s15-n1024 e09 agreed-take at 8==8; L2's L5-<= does
+ * NOT transfer). Replaces the u3_score rep fallback; F5/G5/J6
+ * force legs kept (MATH subsumes cover-force: lhs<=4<8<=cost0).
+ * Hash leg untouched (u3_score; s08-n512 contradicts hash-math).
+ * +2: J3's p2_win at L9 (rep0-only; +1 legs lost first). n2 is
+ * table-independent; the consumed P+1 lit is direct-stored. */
+static int lzmesh_m4_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_M4_DUEL");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
+static int lzmesh_m4_rep_win(uint32_t clen, uint32_t cdist,
+                             uint32_t n1len) {
+    int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
+    return lhs < (int64_t)lzmesh_l2_cost(cdist);
+}
+
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
@@ -11315,8 +11340,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         && (r0len >= clen
                             || (r0dist == 1u && level != 9))
                         ? 1
-                        : lzmesh_u3_score(r0len, r0dist,
-                                          litrun + 1u) > sc)) {
+                        : (level == 9 && lzmesh_m4_on()
+                            ? lzmesh_m4_rep_win(clen, cdist, r0len)
+                            : lzmesh_u3_score(r0len, r0dist,
+                                              litrun + 1u) > sc))) {
                 litrun++;
                 pos++;
                 clen = r0len;
@@ -11331,6 +11358,27 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 cdist = hdist;
                 cis_rep = 0;
                 chal_win = 1;
+            }
+            /* M4 +2 leg (L9 only): both +1 legs lost; rep0-only
+             * at P+2 (hint-sec4 third challenger; J3's leg is
+             * L5-only). The skipped P+1 is consumed as a literal
+             * (direct + visited, mirroring the skip walk). */
+            if (level == 9 && lzmesh_m4_on() && !chal_win) {
+                uint32_t n2len = 0u, n2dist = 0u;
+                if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
+                                        &n2len, &n2dist)
+                    && lzmesh_j3_p2_win(clen, cdist, n2len)) {
+                    lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
+                                     &i5md);
+                    if (i5v != NULL)
+                        i5v[pos + 1u] = 1u;
+                    litrun += 2u;
+                    pos += 2u;
+                    clen = n2len;
+                    cdist = n2dist;
+                    cis_rep = 1;
+                    chal_win = 1;
+                }
             }
             /* J3 +2 leg (L5 only): both +1 legs lost; rep0-only at P+2
              * (hint-sec4 third challenger; u3_lazy_decide semantics).
