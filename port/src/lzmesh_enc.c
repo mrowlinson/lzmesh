@@ -11101,6 +11101,27 @@ static int lzmesh_j3_p2_win(uint32_t clen, uint32_t cdist,
     return lhs < (int64_t)lzmesh_j3_cost(cdist);
 }
 
+/* === L2 e05 MATH duel (owner: L2; LANE-L2) ===
+ * J3 sec4 replumb on K1-keep: L5 ONLY (L1/L9 byte-identical).
+ * rep <= / hash < / +2(J3 kept). cost(d)=bitlen(d+7)+4.
+ * rep: 4*(clen-n1len)+4 <= cost0 (ties take; s09/s10/s14).
+ * hash: cost1+4*(clen-n1len)+4 < cost0 (ties stay).
+ * s02-SKIP declines via K1 est-margin (margin4). */
+static uint32_t lzmesh_l2_cost(uint32_t dist) {
+    return lzmesh_u3_bitlen(dist + 7u) + 4u;
+}
+static int lzmesh_l2_rep_win(uint32_t clen, uint32_t cdist,
+                             uint32_t n1len) {
+    int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
+    return lhs <= (int64_t)lzmesh_l2_cost(cdist);
+}
+static int lzmesh_l2_hash_win(uint32_t clen, uint32_t cdist,
+                              uint32_t n1len, uint32_t n1dist) {
+    int64_t lhs = (int64_t)lzmesh_l2_cost(n1dist)
+        + (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
+    return lhs < (int64_t)lzmesh_l2_cost(cdist);
+}
+
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
@@ -11233,8 +11254,28 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             /* J6: L9 run-leg off. Oracle keeps NEW cur over rep0 run
              * (s05-n1025/s07-n9999/s09-n4096/s10-n1000 e09: cur
              * NEW5 taken, rep0-L3/4-d1 declined). L5 run-leg kept
-             * (G5 C1: non-cover run sites load-bearing). */
-            if (r0have
+             * (G5 C1: non-cover run sites load-bearing).
+             * L2: L5 uses MATH duel (rep<=/hash<); L9 keeps legs. */
+            if (level == 5) {
+                if (r0have
+                    && lzmesh_l2_rep_win(clen, cdist, r0len)) {
+                    litrun++;
+                    pos++;
+                    clen = r0len;
+                    cdist = r0dist;
+                    cis_rep = 1;
+                    chal_win = 1;
+                } else if (hhave
+                    && lzmesh_l2_hash_win(clen, cdist, hlen,
+                                          hdist)) {
+                    litrun++;
+                    pos++;
+                    clen = hlen;
+                    cdist = hdist;
+                    cis_rep = 0;
+                    chal_win = 1;
+                }
+            } else if (r0have
                 && (level != 1 && r0len >= 3u
                         && (r0len >= clen
                             || (r0dist == 1u && level != 9))
