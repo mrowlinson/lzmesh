@@ -10136,8 +10136,14 @@ extern void free(void *p);
 #define LZMESH_U37_LOSSD_L3 4096u /* N1: CR-H3-03 (17050, e00-bedded) does
                                  * not transfer to u37; bedded 4096 exact
                                  * (LANE-N1). Hash-NEW only (reps bypass). */
-#define LZMESH_U37_LOSSD_L4 16390u /* CR-H3-01 */
-#define LZMESH_U37_LOSSD_L5 16389u /* CR-H3-02 */
+#define LZMESH_U37_LOSSD_L4 65536u /* O2: CR-H3-01 (16390, e00-bedded)
+                                 * does not transfer to u37; bedded 65536
+                                 * EXACT (65535 TAKE / 65536 LIT, e05+e09;
+                                 * LANE-O2). Hash-NEW only (reps bypass). */
+#define LZMESH_U37_LOSSD_L5 1048576u /* O2: CR-H3-02 (16389, e00-bedded)
+                                 * does not transfer to u37; bedded 1048576
+                                 * EXACT (1048575 TAKE / 1048576 LIT, e05+e09;
+                                 * LANE-O2). Hash-NEW only (reps bypass). */
 #define LZMESH_U37_LITREPMAX 62880u /* S4.2 REPEAT-lit ceiling */
 /* C3 rollback gate (B4-REVERSE, LANE-C3): oracle e05 bails to STORE where
  * the u36-litonly fallback still emits COMP (poor-parse Huffman at
@@ -10221,7 +10227,11 @@ static void lzmesh_u37_g6_store_big(uint32_t *big,
  * for u37; CR-H3-03's 17050 was bedded on e00 COMP-bed (u36 path) and
  * does not transfer to u37 levels). Hash L4/L5 caps kept (bedded take
  * thru 28K = under-take vs oracle, but zero corpus divs: unverifiable,
- * left for a lane with a proving cell). is_rep=1 bypasses all caps. */
+ * left for a lane with a proving cell). is_rep=1 bypasses all caps.
+ * O2 (LANE-O2): N1's proving cells arrived (6 rescore-n e05 EVO-forward
+ * divs: oracle NEW L4@d17-49K + L5@d22608, port loss-rejects; white-box
+ * slot holds exact oracle take). L4 = 65536 EXACT, L5 = 1048576 EXACT
+ * (hint sec2 "4 under 64K / 5 under 1M" CONFIRMED, e05+e09 bedded). */
 static int lzmesh_u37_loss_ok(uint32_t len, uint32_t dist, int is_rep) {
     if (is_rep)
         return 1;
