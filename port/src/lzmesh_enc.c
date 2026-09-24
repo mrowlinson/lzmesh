@@ -11193,6 +11193,16 @@ static int lzmesh_m4_on(void) {
     }
     return on;
 }
+/* O4 rep-M guard opt-out (default on). LANE-O4. */
+static int lzmesh_o4_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_O4_REPM");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
 static int lzmesh_m4_rep_win(uint32_t clen, uint32_t cdist,
                              uint32_t n1len) {
     int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
@@ -11598,10 +11608,36 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 }
             } else {
                 if (!chal_win && !pre_stored) {
-                    if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
-                        lzmesh_i5_direct(big, small, src, size, m, hb,
-                                         &i5md);
-                    else
+                    if (lzmesh_i5_on(level)) { /* I5: h2/h3 only, no h1 */
+                        /* === O4 L9 rep-M joint-h3-head-eq guard (LANE-O4) ===
+                         * Bedded black-box (tmp/o4/o4repbed5.py 22/22):
+                         * oracle stores rep-take-M iff h3-occupant
+                         * empty/head-neq (noQ READ-M 6/6, Qneq READ-M 6/6);
+                         * keeps old on head-eq Q (SKIP+n1 6/6, joint: big
+                         * follows h3 under big-empty gate). NEW-M
+                         * overwrites (NEW-Q READ-M 4/4: rep-only). Bed
+                         * envelope is RL2/run1/nonfirst/lit-Q; corpus
+                         * shows STORE outside it (M/span occupants,
+                         * RL!=2, first-take s15-n1024) so fire only
+                         * inside: RL2 + run1 + nonfirst + lit-occupant
+                         * (i5v, not take-m). L9-only. */
+                        int o4_skip = 0;
+                        if (lzmesh_o4_on() && cis_rep && clen == 2u
+                            && m > ins && (m - ins) == 1u && ins != 1u
+                            && m + 3u <= size) {
+                            uint32_t s = lzmesh_u2_h3(
+                                (uint32_t)lzmesh_u2_load_n(src + m, 3u));
+                            uint32_t cur = small[s];
+                            if (cur != LZMESH_U2_EMPTY && i5v != NULL
+                                && i5m != NULL && (size_t)cur < size
+                                && i5v[cur] && !i5m[cur]
+                                && lzmesh_i5_heq(src, size, cur, m, 3u))
+                                o4_skip = 1;
+                        }
+                        if (!o4_skip)
+                            lzmesh_i5_direct(big, small, src, size, m, hb,
+                                             &i5md);
+                    } else
                         lzmesh_h1_store_visit(head, prev, big, small, src,
                                               size, m, hb, level);
                 }
