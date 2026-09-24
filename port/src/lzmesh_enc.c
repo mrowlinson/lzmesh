@@ -10855,8 +10855,8 @@ typedef struct {
     int run;   /* LZMESH_I5_RUN bit0=D,bit1=S */
     int h1;    /* LZMESH_I5_H1: h1 mirror alongside h2 (default 1) */
     int p0;    /* LZMESH_I5_P0: never overwrite slot 0 (default 0) */
-    int rsp;   /* LZMESH_I5_SPAN: big rule 0..4 (default 0) */
-    int rss;   /* LZMESH_I5_SSPAN: small rule 0..4 (default 0) */
+    int rsp;   /* LZMESH_I5_SPAN: big rule 0..5 (default 0) */
+    int rss;   /* LZMESH_I5_SSPAN: small rule 0..5 (default 5, L4) */
 } lzmesh_i5_mode;
 static int lzmesh_i5_env(const char *name, int dflt) {
     const char *e = getenv(name);
@@ -10867,7 +10867,7 @@ static void lzmesh_i5_mode_init(lzmesh_i5_mode *md) {
     md->h1 = lzmesh_i5_env("LZMESH_I5_H1", 1);
     md->p0 = lzmesh_i5_env("LZMESH_I5_P0", 0);
     md->rsp = lzmesh_i5_env("LZMESH_I5_SPAN", 0);
-    md->rss = lzmesh_i5_env("LZMESH_I5_SSPAN", 0);
+    md->rss = lzmesh_i5_env("LZMESH_I5_SSPAN", 5);
 }
 static int lzmesh_i5_isrun(const uint8_t *src, size_t size, size_t i) {
     return i + 1u < size && src[i] == src[i + 1u];
@@ -10890,11 +10890,13 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
 }
 
 /* I5 span (L9): rule selected by LZMESH_I5_SPAN / LZMESH_I5_SSPAN.
- * 0=overwrite (default), 1=keep-old-on-head-eq, 2=+visited, 3=+take-m,
- * 4=current-source (develop), 5=j5 joint (develop). h1 follows h2 verdict
- * iff H1 on. Rule 5 (J5): h3 skips end-1 run-heads and, mid-span, joint
- * (h2-miss + take-len 6/7 + direct take + take-dist <= 19) or take-m cur,
- * all head-eq gated; h2 mirrors the mid joint on empty slots. */
+ * 0=overwrite (h2 default), 1=keep-old-on-head-eq, 2=+visited, 3=+take-m,
+ * 4=current-source (develop), 5=j5 joint (h3 default since L4).
+ * h1 follows h2 verdict iff H1 on. Rule 5 (J5): h3 skips end-1 run-heads
+ * and, mid-span, joint (h2-miss + take-len 6/7 + direct take +
+ * take-dist <= 19 + occupant != span-start (L4)) or take-m cur,
+ * all head-eq gated; h2 mirrors the mid joint on empty slots (opt-in
+ * only). L4: occupant==tlo is own span-start (agreed-fresh) => STORE. */
 static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                            const uint8_t *src, size_t size, size_t i,
                            unsigned hb, const unsigned char *i5v,
@@ -10924,7 +10926,8 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                         lzmesh_u2_load_n(src + i, 5u), hb)];
                 if ((c2 == LZMESH_U2_EMPTY
                         && (tlen == 6u || tlen == 7u)
-                        && tlo == tm + 1u)
+                        && tlo == tm + 1u
+                        && cur != (uint32_t)tlo)
                     || i5m[cur])
                     skip = 1;
             }
