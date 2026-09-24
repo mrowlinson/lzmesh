@@ -10133,7 +10133,9 @@ extern void free(void *p);
 /* E3: fresh floor is level-aware (L1 6, else 3); rep floor 2 all
  * levels. Slot1/2 rep probes keep 4B heads (oracle-proven: len-3 at
  * a rep dist codes NEW, E3 P9E). */
-#define LZMESH_U37_LOSSD_L3 17050u /* CR-H3-03 */
+#define LZMESH_U37_LOSSD_L3 4096u /* N1: CR-H3-03 (17050, e00-bedded) does
+                                 * not transfer to u37; bedded 4096 exact
+                                 * (LANE-N1). Hash-NEW only (reps bypass). */
 #define LZMESH_U37_LOSSD_L4 16390u /* CR-H3-01 */
 #define LZMESH_U37_LOSSD_L5 16389u /* CR-H3-02 */
 #define LZMESH_U37_LITREPMAX 62880u /* S4.2 REPEAT-lit ceiling */
@@ -10210,7 +10212,19 @@ static void lzmesh_u37_g6_store_big(uint32_t *big,
                          hb)] = (uint32_t)ins;
 }
 
-static int lzmesh_u37_loss_ok(uint32_t len, uint32_t dist) {
+/* === N1 e05 take-loss split (owner: N1; LANE-N1) ===
+ * Bedded black-box (tmp/n1/n1bedN.py, n1bedR2.py; e05+e01+e09):
+ * rep takes are UNCAPPED (R2/R3/R4/R5 take to 200K all slots/levels;
+ * 12 rescore-m e05 cells: port's CR-H3 caps reject R0/R1 L3-5@d17-28K
+ * the oracle takes). Hash-NEW L3 cap is 4096 EXACT (4095 take / 4096
+ * lit, 3 seeds + sweep; HINT-BYTEEXACT-R1 sec2 "3 under 4K" CONFIRMED
+ * for u37; CR-H3-03's 17050 was bedded on e00 COMP-bed (u36 path) and
+ * does not transfer to u37 levels). Hash L4/L5 caps kept (bedded take
+ * thru 28K = under-take vs oracle, but zero corpus divs: unverifiable,
+ * left for a lane with a proving cell). is_rep=1 bypasses all caps. */
+static int lzmesh_u37_loss_ok(uint32_t len, uint32_t dist, int is_rep) {
+    if (is_rep)
+        return 1;
     if (len == 3u && dist >= LZMESH_U37_LOSSD_L3)
         return 0;
     if (len == 4u && dist >= LZMESH_U37_LOSSD_L4)
@@ -10280,7 +10294,7 @@ static int lzmesh_u37_rep_best(const uint8_t *src, size_t size, size_t pos,
         ln = lzmesh_u37_extend(src, size, pos, qq, need);
         if (ln < LZMESH_U37_MINREP)
             continue;
-        if (!lzmesh_u37_loss_ok(ln, r))
+        if (!lzmesh_u37_loss_ok(ln, r, 1))
             continue;
         *blen = ln;
         *bdist = r;
@@ -10363,7 +10377,7 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
                     uint32_t fdist = (uint32_t)(pos - qq);
                     uint32_t fln =
                         lzmesh_u37_extend(src, size, pos, qq, 3u);
-                    if (fln >= 7u && lzmesh_u37_loss_ok(fln, fdist)) {
+                    if (fln >= 7u && lzmesh_u37_loss_ok(fln, fdist, 0)) {
                         k5_flen = fln;
                         k5_fdist = fdist;
                         k5_have = 1;
@@ -10378,7 +10392,7 @@ static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
             ln = lzmesh_u37_extend(src, size, pos, qq, 3u);
             if (ln < minfresh)
                 continue;
-            if (!lzmesh_u37_loss_ok(ln, dist))
+            if (!lzmesh_u37_loss_ok(ln, dist, 0))
                 continue;
             if (level == 1) {
                 *blen = ln;
@@ -10450,7 +10464,7 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
             uint32_t dist = (uint32_t)pos - q;
             uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,
                                             7u);
-            if (ln < 7u || !lzmesh_u37_loss_ok(ln, dist))
+            if (ln < 7u || !lzmesh_u37_loss_ok(ln, dist, 0))
                 return 0; /* strict: winner fail = miss */
             *blen = ln;
             *bdist = dist;
@@ -10464,7 +10478,7 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
             uint32_t dist = (uint32_t)pos - q;
             uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,
                                             5u);
-            if (ln < 5u || !lzmesh_u37_loss_ok(ln, dist))
+            if (ln < 5u || !lzmesh_u37_loss_ok(ln, dist, 0))
                 return 0; /* strict: winner fail = miss */
             *blen = ln;
             *bdist = dist;
@@ -10479,7 +10493,7 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
             uint32_t dist = (uint32_t)pos - q;
             uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,
                                             3u);
-            if (ln < 3u || !lzmesh_u37_loss_ok(ln, dist))
+            if (ln < 3u || !lzmesh_u37_loss_ok(ln, dist, 0))
                 return 0;
             *blen = ln;
             *bdist = dist;
