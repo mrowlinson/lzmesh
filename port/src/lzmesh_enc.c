@@ -77,8 +77,12 @@ static int lzmesh_u1_strip(int level) {
 #define LZMESH_U2_HEAD2 5u
 #define LZMESH_U2_HEAD3 3u
 
-static const uint32_t lzmesh_u2_maxd[7] = /* S6.7 */
-    { 0u, 0u, 0u, 16u, 65536u, 1048576u, 134217728u };
+static const uint32_t lzmesh_u2_maxd[7] = /* S6.7; P3: L3 16->4096 exact
+    * (HINT-FINDER-R1 sec6: 4095 take / 4096 skip, 3 seeds; old 16 was a
+    * stale placeholder), L6+ 134217728->unbounded (takes @40000 all
+    * levels; 2G upper bound unbedded, max probed 40000). Dead code (no
+    * callers; live path is the u37 table below) kept consistent. */
+    { 0u, 0u, 0u, 4096u, 65536u, 1048576u, 0xFFFFFFFFu };
 
 /* Take code (S5.8): rep0=0 rep1=-1 rep2=-2 fresh=dist>0; never sel3. */
 typedef struct { int code; uint32_t dist; uint32_t len; } lzmesh_u2_cand;
@@ -10232,16 +10236,29 @@ static void lzmesh_u37_g6_store_big(uint32_t *big,
  * divs: oracle NEW L4@d17-49K + L5@d22608, port loss-rejects; white-box
  * slot holds exact oracle take). L4 = 65536 EXACT, L5 = 1048576 EXACT
  * (hint sec2 "4 under 64K / 5 under 1M" CONFIRMED, e05+e09 bedded). */
+/* === P3 table-driven NEW filter (owner: P3; LANE-P3) ===
+ * HINT-FINDER-R1 sec6 CONFIRMED exact power-of-2 edges, e05/e09 shared:
+ * L3 take d<=4095 skip d>=4096 (3 seeds), L4 65535|65536 (2-3 seeds),
+ * L5 1048575|1048576 (2 seeds), L6+ unbounded (takes @40000, 12/12).
+ * e01 hard min-6 everywhere (30/30 skip L3/4/5 at d=3000/20000; no
+ * short path; L1 big-only single-hash). e09 shorts = e05 shape.
+ * Table shape mirrors MshFilterMatch.maxDistance 7x u32 (Apple binary
+ * size 28B; contents behavior-derived, never transcribed). idx =
+ * min(len,6); reject iff dist >= cap (strict <). idx0-2 cap 0 =
+ * reject (unreachable: every caller floors len>=3/5/6/7 first;
+ * documents the no-short-path rule). idx6 = 0xFFFFFFFF = unbounded
+ * (2G bound unbedded). Reps bypass (N1/N2). Byte-identical to the
+ * N1/O2 if-chain on all reachable (len,dist). */
+static const uint32_t lzmesh_p3_filt_maxd[7] = { 0u, 0u, 0u,
+    LZMESH_U37_LOSSD_L3, LZMESH_U37_LOSSD_L4, LZMESH_U37_LOSSD_L5,
+    0xFFFFFFFFu };
+
 static int lzmesh_u37_loss_ok(uint32_t len, uint32_t dist, int is_rep) {
+    unsigned idx;
     if (is_rep)
         return 1;
-    if (len == 3u && dist >= LZMESH_U37_LOSSD_L3)
-        return 0;
-    if (len == 4u && dist >= LZMESH_U37_LOSSD_L4)
-        return 0;
-    if (len == 5u && dist >= LZMESH_U37_LOSSD_L5)
-        return 0;
-    return 1;
+    idx = len < 6u ? len : 6u;
+    return dist < lzmesh_p3_filt_maxd[idx];
 }
 
 static uint32_t lzmesh_u37_extend(const uint8_t *src, size_t size,
