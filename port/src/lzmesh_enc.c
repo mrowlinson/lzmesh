@@ -521,7 +521,8 @@ int lzmesh_u3_l9_skip(int32_t L, int32_t sb_diff) {
     return (int64_t)4 * ((int64_t)L - 7) > (int64_t)sb_diff + 4;
 }
 
-/* Backext extend-to-mismatch (cap-7 DEAD, no cap). 0 == N/A. */
+/* Backext extend-to-mismatch (uncapped primitive; callers apply policy
+ * caps: S4 caps at 7 per HINT-SCHED-R1 sec3). 0 == N/A. */
 uint32_t lzmesh_u3_backext(const uint8_t *s, size_t pos, uint32_t dist) {
     uint32_t n = 0;
     size_t base;
@@ -10653,14 +10654,25 @@ static void lzmesh_u37_recents_rep(uint32_t r[4], unsigned k) {
 #define LZMESH_H1_WIN_L1 5u
 #define LZMESH_H1_WIN_GEN 8u
 
-/* Direct store at visited pos (all tables). */
+/* Direct store at visited pos (all tables). stored = S4 L1
+ * once-bitmap (NULL off-L1): re-storing a chained pos links
+ * prev[p]=p (self-loop) or a cycle, hanging the uncapped J1 walk
+ * to ~0u iters (s12-n65536 e01 0.03s -> 415s); J4-shifted take-m
+ * re-hits stored visits, so skip re-stores (first wins, H1 C). */
 static void lzmesh_h1_store_visit(int32_t *head, int32_t *prev,
                                   uint32_t *big, uint32_t *small,
                                   const uint8_t *src, size_t size, size_t pos,
-                                  unsigned hb, int level) {
+                                  unsigned hb, int level,
+                                  unsigned char *stored) {
     if (level == 1) {
         if (pos + 3u <= size) {
-            uint32_t h = lzmesh_u37_hash3(src + pos);
+            uint32_t h;
+            if (stored != NULL) {
+                if (stored[pos])
+                    return;
+                stored[pos] = 1u;
+            }
+            h = lzmesh_u37_hash3(src + pos);
             prev[pos] = head[h];
             head[h] = (int32_t)pos;
         }
@@ -10678,7 +10690,8 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
                               unsigned char *vis,
                               const uint8_t *src, size_t size,
                               size_t ins, size_t m, size_t end,
-                              unsigned hb, int level, size_t span_lo) {
+                              unsigned hb, int level, size_t span_lo,
+                              unsigned char *stored) {
     size_t v = ins, i, nextv;
     unsigned w = (level == 1) ? LZMESH_H1_WIN_L1 : LZMESH_H1_WIN_GEN;
     size_t k;
@@ -10691,7 +10704,13 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
     for (i = span_lo; i < end; i++) {
         if (level == 1) {
             if (i + 3u <= size) {
-                uint32_t h = lzmesh_u37_hash3(src + i);
+                uint32_t h;
+                if (stored != NULL) { /* S4: once-guard (see store_visit) */
+                    if (stored[i])
+                        continue;
+                    stored[i] = 1u;
+                }
+                h = lzmesh_u37_hash3(src + i);
                 prev[i] = head[h];
                 head[h] = (int32_t)i;
             }
@@ -10707,7 +10726,13 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
         else if (nextv - i <= (size_t)(w - 1u)) {
             if (level == 1) {
                 if (i + 3u <= size) {
-                    uint32_t h = lzmesh_u37_hash3(src + i);
+                    uint32_t h;
+                    if (stored != NULL) { /* S4: once-guard */
+                        if (stored[i])
+                            continue;
+                        stored[i] = 1u;
+                    }
+                    h = lzmesh_u37_hash3(src + i);
                     prev[i] = head[h];
                     head[h] = (int32_t)i;
                 }
@@ -11278,6 +11303,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     lzmesh_i5_mode_init(&i5md);
     unsigned char *i5v = NULL; /* I5: visited bitmap (L9 only) */
     unsigned char *i5m = NULL; /* I5-GRID-TEMP: take-m bitmap */
+    unsigned char *stored = NULL; /* S4: L1 chain once-bitmap */
     uint32_t litrun = 0u;
     unsigned j;
     lzmesh_k2_q k2q; /* K2: T3 multi-pending FIFO (L5 only) */
@@ -11285,6 +11311,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     k2q.n = 0u;
     k2q.cap = 0u;
     lzmesh_u37_recents_init(recent);
+    if (level == 1) { /* S4: once-bitmap (calloc fail declines) */
+        stored = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+        if (stored == NULL) {
+            lzmesh_k2_free(&k2q);
+            return 0;
+        }
+    }
     if (lzmesh_i5_on(level)) { /* I5: visited + take-m bitmaps */
         i5v = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         i5m = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
@@ -11310,7 +11343,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         lzmesh_i5_direct(big, small, src, size, 0u, hb, &i5md);
     else
         lzmesh_h1_store_visit(head, prev, big, small, src, size, 0u, hb,
-                              level);
+                              level, stored);
     while (pos < size) {
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
@@ -11325,11 +11358,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * (HINT-BYTEEXACT-R1 sec4: dist+8<=pos, litlen>=1, P-1
          * matches; back capped by litrun; hit skips lazy).
          * L5 only; short takes (long takes immediate anyway).
-         * s11-n4097 e05: o@1088L4d924 vs p@1089L3d924. LANE-J4. */
-        if (chave && !cis_rep && level == 5 && litrun >= 1u
-            && !lzmesh_m1_long_take(level, clen)
+         * s11-n4097 e05: o@1088L4d924 vs p@1089L3d924. LANE-J4.
+         * S4: L1 leg added (same gates) + backlen cap 7 both legs
+         * (HINT-SCHED-R1 sec3: R748 855->848 / R760 867->860 e05+e09,
+         * U32-R748 871->864 e01+e05+e09, 0 over-7 despite natural
+         * room; L1-cap bed tmp/s4/s4_l1cap.py). L9 leg withheld:
+         * oracle backextends there too (848/860/864-class e09) but
+         * port over-stores C (751/763 via skipback) so the leg fires
+         * early and regresses takes (R748-e09 847->844 vs o848);
+         * blocked on backfill-condition (OPEN, QUESTION-S4-1). */
+        if (chave && !cis_rep && (level == 5 || level == 1)
+            && litrun >= 1u && !lzmesh_m1_long_take(level, clen)
             && (size_t)cdist + 8u <= pos) {
             uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            if (j4back > 7u)
+                j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
                 j4back = litrun;
             if (j4back > 0u) {
@@ -11371,7 +11414,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 lzmesh_i5_direct(big, small, src, size, pos, hb, &i5md);
             else
                 lzmesh_h1_store_visit(head, prev, big, small, src, size,
-                                      pos, hb, level);
+                                      pos, hb, level, stored);
             pre_stored = 1;
             r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent, 1u,
                                          &r0len, &r0dist, level);
@@ -11479,7 +11522,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     lzmesh_k2_drain(head, prev, big, small, vis, src,
                                     size, hb, &k2q);
                     lzmesh_h1_store_visit(head, prev, big, small, src,
-                                          size, pos + 1u, hb, level);
+                                          size, pos + 1u, hb, level,
+                                          stored);
                     litrun += 2u;
                     pos += 2u;
                     clen = n2len;
@@ -11516,7 +11560,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                        pos + step, hb);
             } else {
                 lzmesh_h1_store_visit(head, prev, big, small, src, size,
-                                      pos, hb, level);
+                                      pos, hb, level, stored);
                 if (pos + step > size)
                     step = size - pos;
             }
@@ -11527,6 +11571,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         if (ntok >= tokcap) {
             lzmesh_k2_free(&k2q);
             free(i5v); free(i5m); /* I5 */
+            free(stored); /* S4 */
             return 0;
         }
         {
@@ -11635,7 +11680,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     if (!chal_win && !pre_stored && !cis_rep)
                         lzmesh_h1_store_visit(head, prev, big,
                                               small, src, size, m,
-                                              hb, level);
+                                              hb, level, stored);
                     {
                         lzmesh_i4_pend k2e;
                         k2e.plo = span_lo;
@@ -11690,7 +11735,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                              &i5md);
                     } else
                         lzmesh_h1_store_visit(head, prev, big, small, src,
-                                              size, m, hb, level);
+                                              size, m, hb, level, stored);
                 }
                 if (i5v != NULL) { /* I5: take-m is visited + take-m */
                     i5v[m] = 1u;
@@ -11703,7 +11748,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 else
                     lzmesh_h1_catchup(head, prev, big, small, vis, src,
                                       size, ins, m, end, hb, level,
-                                      span_lo);
+                                      span_lo, stored);
             }
             ins = end;
             last_m = m; /* I3: track most recent take span (L1 hide) */
@@ -11723,6 +11768,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         if (ntok >= tokcap || ntok + 1u > size) {
             lzmesh_k2_free(&k2q);
             free(i5v); free(i5m); /* I5 */
+            free(stored); /* S4 */
             return 0;
         }
         toks[ntok].litrun = litrun;
@@ -11735,10 +11781,12 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     if (ntok == 0u || ntok > size) {
         lzmesh_k2_free(&k2q);
         free(i5v); free(i5m); /* I5 */
+        free(stored); /* S4 */
         return 0;
     }
     lzmesh_k2_free(&k2q);
     free(i5v); free(i5m); /* I5 */
+    free(stored); /* S4 */
     return ntok;
 }
 
@@ -13880,6 +13928,23 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
 }
 
 
+/* S4: 32B-aligned table bases (HINT-SCHED-R1 sec4: oracle carves
+ * scratch-partition table bases 32B-aligned in init prologue; layout
+ * only, NO parse-time role -- S2 align sweep flat). Returns aligned
+ * pointer (or NULL), stashing the malloc base in *raw for free. */
+static void *lzmesh_s4_alloc32(void **raw, size_t n) {
+    void *p;
+    uintptr_t a;
+    if (raw == NULL || n == 0u)
+        return NULL;
+    p = malloc(n + 32u);
+    if (p == NULL)
+        return NULL;
+    *raw = p;
+    a = ((uintptr_t)p + 31u) & ~(uintptr_t)31u;
+    return (void *)a;
+}
+
 /* Parse + layout + gate; emit iff dst != NULL. Returns bytes (need)
  * on success, 0 on decline/fail. */
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
@@ -13887,6 +13952,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                int level) {
     int32_t *head = NULL, *prev = NULL;
     uint32_t *big = NULL, *small = NULL;
+    void *head_raw = NULL, *prev_raw = NULL; /* S4: 32B-base owners */
+    void *big_raw = NULL, *small_raw = NULL;
     unsigned char *vis = NULL;
     unsigned hb = 0u;
     lzmesh_u37_tok *toks = NULL;
@@ -13910,14 +13977,16 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     if (level == 1 && lzmesh_u37_e01_sparse_bail(src, size))
         return 0; /* E3: oracle-STORE census shape; TIER-2 over-keeps. */
     if (level == 1) { /* G6: chain finder stays L1-only */
-        head = (int32_t *)malloc((size_t)LZMESH_U37_HSIZE
-            * sizeof *head);
-        prev = (int32_t *)malloc(size * sizeof *prev);
+        head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
+            (size_t)LZMESH_U37_HSIZE * sizeof *head);
+        prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
+            size * sizeof *prev);
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
         hb = lzmesh_u2_hash_bits(size, level);
-        big = (uint32_t *)malloc(((size_t)1u << hb) * sizeof *big);
-        small = (uint32_t *)malloc((size_t)LZMESH_U2_H3SIZE
-            * sizeof *small);
+        big = (uint32_t *)lzmesh_s4_alloc32(&big_raw,
+            ((size_t)1u << hb) * sizeof *big);
+        small = (uint32_t *)lzmesh_s4_alloc32(&small_raw,
+            (size_t)LZMESH_U2_H3SIZE * sizeof *small);
     }
     toks = (lzmesh_u37_tok *)malloc(size * sizeof *toks);
     lit = (uint8_t *)malloc(size);
@@ -14398,13 +14467,13 @@ fail:
     need = 0u;
 out:
     if (head != NULL)
-        free(head);
+        free(head_raw);
     if (prev != NULL)
-        free(prev);
+        free(prev_raw);
     if (big != NULL)
-        free(big);
+        free(big_raw);
     if (small != NULL)
-        free(small);
+        free(small_raw);
     if (vis != NULL)
         free(vis);
     if (toks != NULL)
