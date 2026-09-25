@@ -10864,6 +10864,7 @@ typedef struct {
     int p0;    /* LZMESH_I5_P0: never overwrite slot 0 (default 0) */
     int rsp;   /* LZMESH_I5_SPAN: big rule 0..5 (default 5, M3) */
     int rss;   /* LZMESH_I5_SSPAN: small rule 0..5 (default 5, L4) */
+    uint32_t *f3skip; /* F3: per-h3slot pos skipped by gate (NULL off) */
 } lzmesh_i5_mode;
 static int lzmesh_i5_env(const char *name, int dflt) {
     const char *e = getenv(name);
@@ -10875,6 +10876,7 @@ static void lzmesh_i5_mode_init(lzmesh_i5_mode *md) {
     md->p0 = lzmesh_i5_env("LZMESH_I5_P0", 0);
     md->rsp = lzmesh_i5_env("LZMESH_I5_SPAN", 5);
     md->rss = lzmesh_i5_env("LZMESH_I5_SSPAN", 5);
+    md->f3skip = NULL;
 }
 static int lzmesh_i5_isrun(const uint8_t *src, size_t size, size_t i) {
     return i + 1u < size && src[i] == src[i + 1u];
@@ -10887,10 +10889,26 @@ static int lzmesh_f2_keyed_on(void) {
     const char *e = getenv("LZMESH_F2_KEYED");
     return e != NULL && atoi(e) != 0;
 }
-/* I5 direct (L9): h3+h2 unconditional, +h1 iff H1 on. */
+/* F3 store-gate v2 (ROUND-F3; lane BED-STORECTX + killer-pair narrow).
+ * Skip h3 small-table diff-key overwrite iff incoming is at take-start
+ * (litrun==0: run-start/MSTART-adjacent) or INT-off1 (span/peeked-c cur-win).
+ * v2-broad (litrun<=6) FALSIFIED lane-side: 768-off1 + 269-off2 are
+ * shallow-but-STORED (s08#69/s07#15 breaks); offset/role/content ALL dead
+ * (off1/off2 both ways, INT-1 both ways, no head pattern). K=0 keeps the
+ * s09-9873 skip (take-start) and drops every observed over-skip. Empty
+ * slots always store; same-key untouched; big table untouched. L9-only.
+ * Env LZMESH_F3_STOREG=1 (off default; ON for ship per battery). */
+static int lzmesh_f3_storeg_on(void) {
+    const char *e = getenv("LZMESH_F3_STOREG");
+    return e != NULL && atoi(e) != 0;
+}
+/* I5 direct (L9): h3+h2 unconditional, +h1 iff H1 on. le = last take end
+ * (litrun at pos = pos-le; le>=pos forces litrun 0; le=0 keeps stock for
+ * unknown contexts since pos>0 reads deep). */
 static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
                              const uint8_t *src, size_t size, size_t pos,
-                             unsigned hb, const lzmesh_i5_mode *md) {
+                             unsigned hb, size_t le,
+                             const lzmesh_i5_mode *md) {
     if (pos + 3u <= size) {
         uint32_t s3 = lzmesh_u2_h3(
             (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
@@ -10898,9 +10916,16 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
         int kdskip = lzmesh_f2_keyed_on()
             && cur != LZMESH_U2_EMPTY
             && !lzmesh_i5_heq(src, size, cur, pos, 3u);
-        lzmesh_i5_tr(s3, pos, kdskip ? "direct3KD" : "direct3");
-        if (!kdskip)
+        size_t lr = (pos > le) ? pos - le : 0u;
+        int f3skip = lzmesh_f3_storeg_on() && lr == 0u
+            && cur != LZMESH_U2_EMPTY
+            && !lzmesh_i5_heq(src, size, cur, pos, 3u);
+        lzmesh_i5_tr(s3, pos, kdskip ? "direct3KD"
+                          : f3skip ? "direct3F3" : "direct3");
+        if (!kdskip && !f3skip)
             small[s3] = (uint32_t)pos;
+        else if (f3skip && !kdskip && md->f3skip != NULL)
+            md->f3skip[s3] = (uint32_t)pos;
     }
     if (pos + 5u <= size) {
         uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
@@ -10993,11 +11018,20 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
         int kdskip = lzmesh_f2_keyed_on()
             && cur != LZMESH_U2_EMPTY
             && !lzmesh_i5_heq(src, size, cur, i, 3u);
-        if (!skip && !kdskip) {
+        /* F3 span leg: match-offset<=1 skips diff-key overwrite (i<=tm:
+         * pre-match, stock). */
+        size_t mo = (i > tm) ? i - tm : 0u;
+        int f3skip = lzmesh_f3_storeg_on() && i > tm && mo <= 1u
+            && cur != LZMESH_U2_EMPTY
+            && !lzmesh_i5_heq(src, size, cur, i, 3u);
+        if (!skip && !kdskip && !f3skip) {
             lzmesh_i5_tr(s, i, "span3");
             small[s] = (uint32_t)i;
         } else {
-            lzmesh_i5_tr(s, i, (kdskip && !skip) ? "span3KD" : "span3SKIP");
+            lzmesh_i5_tr(s, i, (kdskip && !skip) ? "span3KD"
+                          : (f3skip && !skip) ? "span3F3" : "span3SKIP");
+            if (f3skip && !skip && !kdskip && md->f3skip != NULL)
+                md->f3skip[s] = (uint32_t)i;
         }
     }
     if (i + 5u <= size) {
@@ -11043,7 +11077,9 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
 }
 
 /* I5 flood (L9): [fup,ins) h3/h2 unconditional, except init pos0 slots
- * are never overwritten (s13-n60/s16-n57 pin this). +h1 iff H1 on. Returns ins. */
+ * are never overwritten (s13-n60/s16-n57 pin this). +h1 iff H1 on. Returns ins.
+ * F3: flood honors direct/span gate verdicts via f3skip (backfill must not
+ * re-store a skipped pos); flood-only positions stay stock. */
 static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
                               const uint8_t *src, size_t size,
                               size_t fup, size_t ins, unsigned hb,
@@ -11057,11 +11093,15 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             int kdskip = lzmesh_f2_keyed_on()
                 && cur != LZMESH_U2_EMPTY
                 && !lzmesh_i5_heq(src, size, cur, i, 3u);
-            if (cur != 0u && !kdskip) {
+            int f3skip = lzmesh_f3_storeg_on() && md->f3skip != NULL
+                && md->f3skip[s] == (uint32_t)i;
+            if (cur != 0u && !kdskip && !f3skip) {
                 lzmesh_i5_tr(s, i, "flood3");
                 small[s] = (uint32_t)i;
             } else if (kdskip) {
                 lzmesh_i5_tr(s, i, "flood3KD");
+            } else if (f3skip) {
+                lzmesh_i5_tr(s, i, "flood3F3");
             }
         }
         if (i + 5u <= size) {
@@ -11283,7 +11323,7 @@ static void lzmesh_t4_drain(int32_t *head, int32_t *prev, uint32_t *big,
     for (k = 0u; k < q->n; k++) {
         lzmesh_t4_pend *p = &q->v[k];
         if (p->pmok)
-            lzmesh_i5_direct(big, small, src, size, p->pm, hb, md);
+            lzmesh_i5_direct(big, small, src, size, p->pm, hb, 0u, md);
         lzmesh_i5_catchup(head, prev, big, small, vis, src, size,
                           p->ins, p->m, p->end, hb, level, p->span_lo,
                           i5v, i5m, p->tdist, md);
@@ -11423,6 +11463,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     size_t i5_fup = 1u; /* I5: flood watermark (L9 only) */
     lzmesh_i5_mode i5md;
     lzmesh_i5_mode_init(&i5md);
+    uint32_t f3arr[LZMESH_U2_H3SIZE]; /* F3 skip record (per-call) */
+    { /* tables are per-call too; init all-EMPTY */
+        unsigned k;
+        for (k = 0u; k < (unsigned)LZMESH_U2_H3SIZE; k++)
+            f3arr[k] = LZMESH_U2_EMPTY;
+        i5md.f3skip = f3arr;
+    }
     unsigned char *i5v = NULL; /* I5: visited bitmap (L9 only) */
     unsigned char *i5m = NULL; /* I5-GRID-TEMP: take-m bitmap */
     unsigned char *stored = NULL; /* S4: L1 chain once-bitmap */
@@ -11467,7 +11514,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
-        lzmesh_i5_direct(big, small, src, size, 0u, hb, &i5md);
+        lzmesh_i5_direct(big, small, src, size, 0u, hb, 0u, &i5md);
     else
         lzmesh_h1_store_visit(head, prev, big, small, src, size, 0u, hb,
                               level, stored);
@@ -11546,7 +11593,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                 size, hb, level, i5v, i5m, &i5md,
                                 &t4q);
             if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
-                lzmesh_i5_direct(big, small, src, size, pos, hb, &i5md);
+                lzmesh_i5_direct(big, small, src, size, pos, hb, 0u,
+                                     &i5md);
             else
                 lzmesh_h1_store_visit(head, prev, big, small, src, size,
                                       pos, hb, level, stored);
@@ -11568,10 +11616,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 && lzmesh_i4_tier(src, size, pos + 1u, big, small, hb)
                     != 7)
                 hhave = 0;
-            /* T4: L9 peek direct-stores peek pos (LANE-T4). */
-            if (level == 9 && lzmesh_t4_peek_on())
-                lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
-                                 &i5md);
+            /* F3: peek pos captured; the peek-store moves below the
+             * lazy duels (outcome-known gating). n2 rep_best is
+             * table-free, so the move is query-neutral. */
+            size_t f3_pp = pos + 1u;
             if (getenv("LZMESH_T4_TRACE") != NULL)
                 fprintf(stderr,
                         "T4PEEK pos=%u cur=%u@%u r0=%d:%u@%u h=%d:%u@%u\n",
@@ -11647,7 +11695,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                         lzmesh_u8_relax_on() ? 1 : 0)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
                     lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
-                                     &i5md);
+                                     last_end, &i5md);
                     if (i5v != NULL)
                         i5v[pos + 1u] = 1u;
                     litrun += 2u;
@@ -11657,6 +11705,17 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     cis_rep = 1;
                     chal_win = 1;
                 }
+            }
+            /* T4: L9 peek direct-stores peek pos (LANE-T4), moved below
+             * the lazy duels for F3 outcome-known gating (query-neutral:
+             * n2 rep_best is table-free; +2leg-direct already covers the
+             * +2-won LIT case with the same predicate). F3: cur-win =>
+             * peek pos is INT-off1 (skip-if-overwrite); r0/h-win => MSTART
+             * (stock); +2-win => already stored above (omit). */
+            if (level == 9 && lzmesh_t4_peek_on() && pos != f3_pp + 1u) {
+                size_t f3_le = chal_win ? 0u : f3_pp;
+                lzmesh_i5_direct(big, small, src, size, f3_pp, hb, f3_le,
+                                 &i5md);
             }
             /* J3 +2 leg (L5 only): both +1 legs lost; rep0-only at P+2
              * (hint-sec4 third challenger; u3_lazy_decide semantics).
@@ -11719,7 +11778,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     i5v[pos] = 1u;
                 if (!((i5md.run) & 1)
                     || !lzmesh_i5_isrun(src, size, pos))
-                    lzmesh_i5_direct(big, small, src, size, pos, hb, &i5md);
+                    lzmesh_i5_direct(big, small, src, size, pos, hb, last_end,
+                                     &i5md);
                 if (pos + step > size)
                     step = size - pos;
                 if (step > 1u)
@@ -11957,7 +12017,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         t4_o4_skip = 1;
                 }
                 if (!chal_win && !pre_stored && !cis_rep)
-                    lzmesh_i5_direct(big, small, src, size, m, hb,
+                    lzmesh_i5_direct(big, small, src, size, m, hb, 0u,
                                      &i5md);
                 if (i5v != NULL) {
                     i5v[m] = 1u;
@@ -12021,7 +12081,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                 o4_skip = 1;
                         }
                         if (!o4_skip)
-                            lzmesh_i5_direct(big, small, src, size, m, hb,
+                            lzmesh_i5_direct(big, small, src, size, m, hb, 0u,
                                              &i5md);
                     } else
                         lzmesh_h1_store_visit(head, prev, big, small, src,
