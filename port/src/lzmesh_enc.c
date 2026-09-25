@@ -12470,8 +12470,9 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
  * dealt q%8 per call, cumulative N from fresh (S0 pre-HUF skipped).
  * Lane bytes = V-OR low bytes; lane0 = 65 meta bits + V-OR.
  * Trust: per-cell all-or-nothing. Every payload bit on all 8 lanes must
- * match the emitted bytes, and lane0's S2 region must be empty (S2-on-lane0
- * handoff is OPEN: QUESTION-S3-1). Any anomaly -> abstain (0), caller keeps
+ * match the emitted bytes. Lane0 S2-on-lane0 allowed only for byte-fill
+ * N1==8 (S2@N1-2, U4/S3-1); wider handoff abstains (OPEN: QUESTION-S3-1).
+ * Any anomaly -> abstain (0), caller keeps
  * PAD1/B-TAB. Never crashes: all loops bounded, all indexes checked. */
 #define LZMESH_S3_MAXLANE 256u
 #define LZMESH_S3_MAXTOK 16u
@@ -12721,6 +12722,14 @@ static int lzmesh_s3_padsim(const uint8_t *str[4], const size_t strn[4],
     for (k = 0u; k < 8u; k++)
         N1[k] = N[k];
     if (have_len) {
+        /* U4 S3-1 lane0-rule: S2-on-lane0 byte-fill (N1==8 -> S2@N1-2;
+         * s12 15/15 FULL, ANSWER-S3-1 + u4_s12bed). Other N1: abstain
+         * (OPEN: QUESTION-S3-1). Self-check below verifies. */
+        if (laneb[0] * 8u - LZMESH_S3_META > N1[0]) {
+            if (N1[0] != 8u)
+                return 0;
+            N[0] = N1[0] - 2u;
+        }
         /* len lens-call. */
         for (q = 0u; q < rused; q++) {
             unsigned v = rvals[q];
@@ -12751,10 +12760,8 @@ static int lzmesh_s3_padsim(const uint8_t *str[4], const size_t strn[4],
                 lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
             N[k] += l;
         }
-        /* lane0-rule: S2-on-lane0 handoff OPEN (QUESTION-S3-1); trust
-         * lane0 only when its V region ends within S1. */
-        if (laneb[0] * 8u - LZMESH_S3_META > N1[0])
-            return 0;
+        /* lane0-rule: V-within-S1 (gate above) or byte-fill N1==8
+         * (S2@N1-2); wider S2-on-lane0 still abstains (OPEN). */
     }
     /* Self-check: every payload bit on every lane must match. */
     for (k = 0u; k < 8u; k++) {
