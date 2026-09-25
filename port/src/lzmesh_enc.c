@@ -11349,6 +11349,23 @@ static int lzmesh_m4_on(void) {
     }
     return on;
 }
+/* U8: L9 challenger peeks see past the +9 tail bar (LANE-U8).
+ * L9 ONLY (L1/L5 byte-identical by gate). Env LZMESH_U8_RELAX=0
+ * restores relax=0 (opt-out). T2 gave L5 peeks relax=1 (J3 +2 leg
+ * already 1; M4's L9 +2 port left 0). KEEP-trio root cause: s09
+ * peek@39/47 + s15 peek@45/53 elig-barred (h=0, oracle len8
+ * invisible); s14 +2 rep@45/53 barred (oracle REP-7 invisible).
+ * Cur probes keep the bar (T2 load-bearing); width safety from
+ * each caller's own guard (rep 2/4, slot 7/5/3). */
+static int lzmesh_u8_relax_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_U8_RELAX");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
 /* O4 rep-M guard opt-out (default on). LANE-O4. */
 static int lzmesh_o4_on(void) {
     static int init = 0, on = 1;
@@ -11511,7 +11528,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             pre_stored = 1;
             r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent, 1u,
                                          &r0len, &r0dist, level,
-                                         level == 5 ? 1 : 0);
+                                         (level == 5 || (level == 9 && lzmesh_u8_relax_on())) ? 1 : 0);
             if (level == 1)
                 hhave = lzmesh_s2_mx_best(src, size, pos + 1u, head,
                                           prev, hb, &hlen, &hdist, level,
@@ -11520,7 +11537,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             else
                 hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
                                              small, hb, &hlen, &hdist,
-                                             level == 5 ? 1 : 0);
+                                             (level == 5 || (level == 9 && lzmesh_u8_relax_on())) ? 1 : 0);
             /* I4 FIX-A: L5 n1 peek is 7B-only (beds 12/12). */
             if (level == 5 && hhave
                 && lzmesh_i4_tier(src, size, pos + 1u, big, small, hb)
@@ -11601,7 +11618,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (level == 9 && lzmesh_m4_on() && !chal_win) {
                 uint32_t n2len = 0u, n2dist = 0u;
                 if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
-                                        &n2len, &n2dist, level, 0)
+                                        &n2len, &n2dist, level,
+                                        lzmesh_u8_relax_on() ? 1 : 0)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
                     lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
                                      &i5md);
