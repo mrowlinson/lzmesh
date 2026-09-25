@@ -7830,32 +7830,167 @@ static int lzmesh_u35_layout_inner(size_t n, const unsigned *bitc,
                       uint32_t *bo, uint32_t *fo, unsigned *laneb,
                       uint8_t *idxbuf, unsigned idxcap, uint8_t *lenb5,
                       unsigned *idxsz, int l0, unsigned ncap, int later);
-/* E6: lifted-gap45 proviso for gap4/d1 UP(5). q0=(used>>w)+1,
- * w=w23(nz,5); lift nonzero counts<q0, PM@4/PM@5 on lifted.
- * Returns 1 iff m4'-m5'>=1 (UP iff lift preserves 5-advantage).
- * gap4/d1 splits by q0-step: g137-pattern UP<=88/DN>=96,
- * s12-pattern UP<=56/DN>=64; lifted-gap>=1 universal. */
-static int lzmesh_u35_liftgap45(const uint32_t *mfreq, unsigned used,
-                                unsigned nz) {
-    uint32_t lfreq[11];
-    uint8_t lml4[11], lml5[11];
-    uint64_t m4p = 0u, m5p = 0u;
-    uint32_t q0;
+/* QM-D1 single-build meta (HINT-QM-R2 D1+D10 verbatim; black-box
+ * 766/766 oracle-exact). inputs: raw mfreq[11], used (gather count).
+ * no reshaping, no cost compare, no gates. order syms ascending raw
+ * count (stable); q0=(used>>effmax)+1, effmax=w23(nz,5); floor
+ * nonzero counts at q; 2-queue Huffman list-first ties; FIFO
+ * tail-merge; package depth>=effmax => q*=2 and rebuild; maxlen 5.
+ * returns 1 with mlens[11], else 0 (fail-closed). */
+static int lzmesh_qm_meta_build(const uint32_t *mfreq, unsigned used,
+                                uint8_t *mlens) {
+    unsigned order[11];
+    unsigned n = 0u;
     unsigned i;
-    if (mfreq == NULL || nz < 2u)
+    unsigned effmax;
+    uint32_t q;
+    unsigned iter;
+    uint32_t pcnt[16];
+    uint16_t tch[16][2];
+    if (mfreq == NULL || mlens == NULL)
         return 0;
-    q0 = (used >> lzmesh_pack1_w23(nz, 5u)) + 1u;
     for (i = 0u; i < 11u; i++)
-        lfreq[i] = (mfreq[i] != 0u && mfreq[i] < q0) ? q0 : mfreq[i];
-    if (lzmesh_pack1_solve(lfreq, 11u, 4u, lml4) == 0u)
-        return 0;
-    if (lzmesh_pack1_solve(lfreq, 11u, 5u, lml5) == 0u)
-        return 0;
+        mlens[i] = 0u;
     for (i = 0u; i < 11u; i++) {
-        m4p += (uint64_t)lfreq[i] * lml4[i];
-        m5p += (uint64_t)lfreq[i] * lml5[i];
+        if (mfreq[i] != 0u)
+            order[n++] = i;
     }
-    return m4p > m5p;
+    if (n < 2u)
+        return 0;
+    { /* stable ascending by raw count (insertion; order starts ascending). */
+        unsigned a;
+        for (a = 1u; a < n; a++) {
+            unsigned x = order[a];
+            unsigned b = a;
+            while (b > 0u && mfreq[order[b - 1u]] > mfreq[x]) {
+                order[b] = order[b - 1u];
+                b--;
+            }
+            order[b] = x;
+        }
+    }
+    effmax = lzmesh_pack1_w23(n, 5u);
+    if (effmax == 0u || effmax > 5u)
+        return 0;
+    q = (used >> effmax) + 1u;
+    for (iter = 0u; iter < 32u; iter++) {
+        uint32_t w[11];
+        unsigned pq[24];
+        unsigned qh = 0u, qt = 0u;
+        unsigned nxt = 0u; /* package count; id = 0x100+idx */
+        unsigned p = 0u;
+        unsigned root;
+        unsigned node;
+        unsigned overflow = 0u;
+        uint8_t depth[0x110];
+        for (i = 0u; i < n; i++)
+            w[i] = mfreq[order[i]] < q ? q : mfreq[order[i]];
+        for (;;) { /* 2-queue Huffman, list-first ties. */
+            unsigned a, b;
+            uint32_t ca, cb;
+            uint32_t lc, pk;
+            unsigned li;
+            if (p < n) {
+                li = order[p];
+                lc = w[p];
+            } else {
+                li = 0x1FFu;
+                lc = 0xFFFFFFFFu;
+            }
+            pk = (qt > qh) ? pcnt[pq[qh] - 0x100u] : 0xFFFFFFFFu;
+            if (lc <= pk) {
+                a = li;
+                ca = lc;
+                p++;
+            } else {
+                a = pq[qh++];
+                ca = pk;
+            }
+            if (p < n) {
+                li = order[p];
+                lc = w[p];
+            } else {
+                li = 0x1FFu;
+                lc = 0xFFFFFFFFu;
+            }
+            pk = (qt > qh) ? pcnt[pq[qh] - 0x100u] : 0xFFFFFFFFu;
+            if (lc <= pk) {
+                b = li;
+                cb = lc;
+                p++;
+            } else {
+                b = pq[qh++];
+                cb = pk;
+            }
+            if (a == 0x1FFu || b == 0x1FFu)
+                return 0; /* degenerate: cannot pick 2. */
+            if (a >= 0x100u && a - 0x100u >= nxt)
+                return 0;
+            if (b >= 0x100u && b - 0x100u >= nxt)
+                return 0;
+            if (nxt >= 16u || qt >= 24u)
+                return 0;
+            pcnt[nxt] = ca + cb;
+            tch[nxt][0] = (uint16_t)a;
+            tch[nxt][1] = (uint16_t)b;
+            pq[qt++] = 0x100u + nxt;
+            nxt++;
+            if (p >= n)
+                break;
+        }
+        while (qt - qh > 1u) { /* FIFO tail-merge to one root. */
+            unsigned a = pq[qh++];
+            unsigned b = pq[qh++];
+            if (a < 0x100u || b < 0x100u)
+                return 0;
+            if (a - 0x100u >= nxt || b - 0x100u >= nxt)
+                return 0;
+            if (nxt >= 16u || qt >= 24u)
+                return 0;
+            pcnt[nxt] = pcnt[a - 0x100u] + pcnt[b - 0x100u];
+            tch[nxt][0] = (uint16_t)a;
+            tch[nxt][1] = (uint16_t)b;
+            pq[qt++] = 0x100u + nxt;
+            nxt++;
+        }
+        root = pq[qh];
+        if (root < 0x100u || root - 0x100u >= nxt)
+            return 0;
+        for (i = 0u; i < 0x110u; i++)
+            depth[i] = 0xFFu;
+        depth[root] = 0u;
+        for (node = nxt; node > 0u; node--) { /* parents before children. */
+            unsigned id = 0x100u + node - 1u;
+            unsigned dn = depth[id];
+            unsigned c0, c1;
+            if (dn == 0xFFu)
+                return 0; /* stale: unreachable package. */
+            if (dn >= effmax) {
+                overflow = 1u;
+                break;
+            }
+            c0 = tch[node - 1u][0];
+            c1 = tch[node - 1u][1];
+            if (c0 >= 0x110u || c1 >= 0x110u)
+                return 0;
+            depth[c0] = (uint8_t)(dn + 1u);
+            depth[c1] = (uint8_t)(dn + 1u);
+        }
+        if (overflow != 0u) {
+            if (q > (1u << 24))
+                return 0;
+            q <<= 1;
+            continue;
+        }
+        for (i = 0u; i < n; i++) {
+            unsigned s = order[i];
+            if (depth[s] == 0xFFu || depth[s] == 0u || depth[s] > 5u)
+                return 0;
+            mlens[s] = depth[s];
+        }
+        return 1;
+    }
+    return 0;
 }
 /* D3: single-build lit-HUF pipeline (lengths/codes/meta/bitc/tot).
  * Symbol lengths come from the H5DEEP q-floor loop (no q rungs).
@@ -7871,7 +8006,7 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
     uint32_t lenB, lenC, modes, bo, fo;
     unsigned laneb[8], idxsz;
     uint8_t idxbuf[24], lenb5[5];
-    unsigned u, i, k, nz, qm;
+    unsigned u, i, k, nz;
     uint64_t tot = 0u, dbits = 0u;
     { /* D3 H5DEEP q-floor (HINT-H5DEEP-R1 stage 2; black-box 53/53
        * skeletons incl fd7 no-5s): q=(n>>w)+1, lift nonzero counts
@@ -7932,258 +8067,11 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
         mfreq[0] = 1u;
         nz = 2u;
     }
-    { /* D3 meta large-alpha (C4 + black-box fd7): used>=200 AND a
-       * nonzero-val count of 1 => small<=3 +2, large>=10 -2, plus
-       * mf0 cap 8..15->7. fd7 (used 216, min-nz 4, no ones) stays
-       * raw (oracle qm4); R5/R13b2 (with ones) still smooth.
-       * Validated: 748-mix zero new misses vs C4, fd7 fixed. */
-        unsigned has_one = 0u;
-        for (i = 1u; i < 11u; i++)
-            if (mfreq[i] == 1u)
-                has_one = 1u;
-        if (u >= 200u && has_one) {
-            if (nz <= 4u) {
-                /* E6 FAM-L: narrow large-alpha (hold-s00b0/s06b0).
-                 * q0-lift instead of smooth: q0=(used>>w)+1,
-                 * w=w23(nz,5); lift counts<q0 to q0. Smooth
-                 * misses (flat-2 oracle); lift hits. */
-                unsigned w5 = lzmesh_pack1_w23(nz, 5u);
-                uint32_t q0 = (u >> w5) + 1u;
-                for (i = 0u; i < 11u; i++) {
-                    if (mfreq[i] != 0u && mfreq[i] < q0)
-                        mfreq[i] = q0;
-                }
-            } else {
-                for (i = 0u; i < 11u; i++) {
-                    if (mfreq[i] == 0u)
-                        continue;
-                    if (mfreq[i] <= 3u)
-                        mfreq[i] += 2u;
-                    else if (mfreq[i] >= 10u)
-                        mfreq[i] -= 2u;
-                }
-                if (mfreq[0] > 7u && mfreq[0] <= 15u)
-                    mfreq[0] = 7u; /* R13b2: 15->7 balances 15/3/7 to 4/4/4 */
-            }
-        }
-    }
-    { /* E6 FAM-N mid-zone flatten (g277-type): used<200, nz>=6.
-       * Gate: raw PM@4 carries len-2 on a nonzero sym AND
-       * q0-lifted PM@4 carries none. Shape: counts<=3 +1,
-       * counts>=7 -3 (uniform loop). Gate 338/338 mass+fixed,
-       * shape 82/82. qm via 5-clause on shaped weights. */
-        if (u < 200u && nz >= 6u) {
-            uint8_t rl4[11], ll4[11];
-            uint32_t lfreq[11];
-            uint32_t q0 = (u >> lzmesh_pack1_w23(nz, 5u)) + 1u;
-            unsigned rhas2 = 0u, lhas2 = 0u;
-            if (lzmesh_pack1_solve(mfreq, 11u, 4u, rl4) == 0u)
-                return 0;
-            for (i = 0u; i < 11u; i++)
-                lfreq[i] = (mfreq[i] != 0u && mfreq[i] < q0)
-                    ? q0 : mfreq[i];
-            if (lzmesh_pack1_solve(lfreq, 11u, 4u, ll4) == 0u)
-                return 0;
-            for (i = 1u; i < 11u; i++) {
-                if (mfreq[i] != 0u && rl4[i] == 2u)
-                    rhas2 = 1u;
-                if (lfreq[i] != 0u && ll4[i] == 2u)
-                    lhas2 = 1u;
-            }
-            { /* J2 FAM-N ext (RSD): fire also when raw and famn
-               * weights agree qm=5 (I6 rule both sides) but the
-               * q0-lifted PM@5 optimum differs from raw PM@5
-               * (lift-unstable @5). Emits famn-shaped @5 tree.
-               * Black-box: 730-sample oracle-meta corpus
-               * (tmp/i6/qmcorp.json): +13 exact mlens+qm, 0 broke
-               * (587->600). Twins s00-n1000-RAW/s02-n4096-SHAPED
-               * (same raw4/raw5) + s09-n65536-RAW/s10-n65535-SHAPED
-               * split exactly on lift5diff. Q-sweep 1..12 kills
-               * FAM-L-with-other-q (no Q hits). Ablation: R,S,D
-               * each load-bearing (drop R: 1 broke; drop S: 1
-               * broke s09-n4095 qm-flip; drop D: 9+ broke).
-               * Residue: s04-n65535-e09-tok (oracle smoo-only,
-               * 1 sample, needs 3rd shape) + s11-n32768-e05-tok
-               * (oracle shaped@4, same signature as s09-RAW).
-               * E6 clause preserved verbatim (fires first). */
-                int j2fire = 0;
-                if (!(rhas2 && !lhas2)) {
-                    uint8_t r5[11], l5[11];
-                    unsigned j;
-                    if (lzmesh_pack1_solve(mfreq, 11u, 5u, r5) == 0u
-                        || lzmesh_pack1_solve(lfreq, 11u, 5u, l5) == 0u)
-                        return 0;
-                    for (j = 0u; j < 11u; j++)
-                        if (r5[j] != l5[j])
-                            break;
-                    if (j < 11u) {
-                        uint32_t fsh[11];
-                        uint8_t f4[11], f5[11];
-                        uint64_t rm4 = 0u, rm5 = 0u;
-                        uint64_t fm4 = 0u, fm5 = 0u;
-                        uint32_t rd67, fd67;
-                        int raw5, shp5;
-                        for (j = 0u; j < 11u; j++) {
-                            rm4 += (uint64_t)mfreq[j] * rl4[j];
-                            rm5 += (uint64_t)mfreq[j] * r5[j];
-                        }
-                        for (j = 0u; j < 11u; j++) {
-                            fsh[j] = mfreq[j];
-                            if (fsh[j] == 0u)
-                                continue;
-                            if (fsh[j] <= 3u)
-                                fsh[j] += 1u;
-                            else if (fsh[j] >= 7u)
-                                fsh[j] -= 3u;
-                        }
-                        if (lzmesh_pack1_solve(fsh, 11u, 4u, f4) == 0u
-                            || lzmesh_pack1_solve(fsh, 11u, 5u, f5)
-                                == 0u)
-                            return 0;
-                        for (j = 0u; j < 11u; j++) {
-                            fm4 += (uint64_t)fsh[j] * f4[j];
-                            fm5 += (uint64_t)fsh[j] * f5[j];
-                        }
-                        rd67 = (mfreq[6] > mfreq[7])
-                            ? (mfreq[6] - mfreq[7])
-                            : (mfreq[7] - mfreq[6]);
-                        fd67 = (fsh[6] > fsh[7]) ? (fsh[6] - fsh[7])
-                            : (fsh[7] - fsh[6]);
-                        raw5 = ((rm4 >= rm5 + 9u)
-                            || (rm4 >= rm5 + 4u && rd67 >= 10u)
-                            || (rm4 > rm5
-                                && lzmesh_u35_liftgap45(mfreq, u,
-                                                        nz)));
-                        shp5 = ((fm4 >= fm5 + 9u)
-                            || (fm4 >= fm5 + 4u && fd67 >= 10u)
-                            || (fm4 > fm5
-                                && lzmesh_u35_liftgap45(fsh, u, nz)));
-                        j2fire = (raw5 && shp5);
-                    }
-                }
-                if ((rhas2 && !lhas2) || j2fire) {
-                    for (i = 0u; i < 11u; i++) {
-                        if (mfreq[i] == 0u)
-                            continue;
-                        if (mfreq[i] <= 3u)
-                            mfreq[i] += 1u;
-                        else if (mfreq[i] >= 7u)
-                            mfreq[i] -= 3u;
-                    }
-                }
-            }
-        }
-    }
-    if (nz <= 5u) {
-        /* R10 qm (FIX-J/K): ladder {M-1,M}, M=min(w23,umaxm).
-         * M<=3 converged (qm moot, take 3); M==4: UP(4) iff
-         * LIFTED gap>=1 (E6: D3 raw gap>=1 dead, 129 Q3 with
-         * gap>=1; 390/390 mass+fixed); M==5: UP(5) iff
-         * gap45>=3, or gap45==2 with mfreq[6]>=9 (FIX-M; R11
-         * new-seed splitter s112 decided mf6>=9 over mf3>=2;
-         * nz<=5 M==5 clause still zero-sample, kept symmetric). */
-        uint8_t ml3[11], ml4[11], ml5[11];
-        uint64_t m4 = 0u, m5 = 0u;
-        unsigned umaxm = 0u, M, wm;
-        if (lzmesh_pack1_solve(mfreq, 11u, 3u, ml3) == 0u)
+    { /* QM-D1 single build on raw mfreq (replaces D3 large-alpha +
+       * FAM-N/J2-RSD + qm ladder/5-clause + E6 liftgap stack, all
+       * deleted per HINT-QM-R2 D1+D10; 766/766 oracle-exact). */
+        if (lzmesh_qm_meta_build(mfreq, u, mlens) == 0)
             return 0;
-        if (lzmesh_pack1_solve(mfreq, 11u, 4u, ml4) == 0u)
-            return 0;
-        if (lzmesh_pack1_solve(mfreq, 11u, 5u, ml5) == 0u)
-            return 0;
-        for (i = 0u; i < 11u; i++) {
-            m4 += (uint64_t)mfreq[i] * ml4[i];
-            m5 += (uint64_t)mfreq[i] * ml5[i];
-            if (ml5[i] > umaxm)
-                umaxm = ml5[i];
-        }
-        wm = lzmesh_pack1_w23(nz, 5u);
-        M = (wm < umaxm) ? wm : umaxm;
-        if (M >= 5u) {
-            /* D3: UP(5) iff gap>=9, or gap>=4 with |mf6-mf7|>=10,
-             * or gap==4 with |mf6-mf7|<=1, or gap==3 with
-             * |mf6-mf7|>=2, or gap==2 with mf6>=9. Tightens C4
-             * (gap>=3/d>2) for fd7 gap5/d9 DOWN while holding R2
-             * gap3/d3 UP, R7 gap5/d13 UP, R8 gap3/d1 DOWN, R13b2
-             * gap9/d2 UP, R11 gap4/d2 DOWN. gap4/d1 UP (s12-shape,
-             * 6 cells) + gap3/d2 UP (s01-n129-shape, 2 cells) fix
-             * C4 mid/large regressions. 748-mix: zero new misses.
-             * E6: gap4/d1 needs lifted-gap45>=1 proviso (g137
-             * gap4/d1 DOWN at used 152; s12 UP at used 48).
-             * E6: gap3/d2 needs same proviso (g446/g330 DOWN
-             * at used 96/112; s01/s13 UP at used 48). */
-            uint32_t d67 = (mfreq[6] > mfreq[7])
-                ? (mfreq[6] - mfreq[7]) : (mfreq[7] - mfreq[6]);
-            qm = ((m4 >= m5 + 9u)
-                || (m4 >= m5 + 4u && d67 >= 10u)
-                || (m4 == m5 + 4u && d67 <= 1u
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))
-                || (m4 == m5 + 3u && d67 >= 2u
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))
-                || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u : 4u;
-        } else if (M == 4u) {
-            /* E6: UP(4) iff LIFTED gap>=1. q0=(used>>wm)+1,
-             * lift, PM@3/PM@4 on lifted, gap'=m3'-m4'.
-             * Emission stays raw PM@qm. 390/390. */
-            uint32_t lfreq[11];
-            uint8_t lml3[11], lml4[11];
-            uint64_t m3p = 0u, m4p = 0u;
-            uint32_t q0 = (u >> wm) + 1u;
-            for (i = 0u; i < 11u; i++)
-                lfreq[i] = (mfreq[i] != 0u && mfreq[i] < q0)
-                    ? q0 : mfreq[i];
-            if (lzmesh_pack1_solve(lfreq, 11u, 3u, lml3) == 0u)
-                return 0;
-            if (lzmesh_pack1_solve(lfreq, 11u, 4u, lml4) == 0u)
-                return 0;
-            for (i = 0u; i < 11u; i++) {
-                m3p += (uint64_t)lfreq[i] * lml3[i];
-                m4p += (uint64_t)lfreq[i] * lml4[i];
-            }
-            qm = (m3p > m4p) ? 4u : 3u;
-        } else {
-            qm = 3u;
-        }
-        for (i = 0u; i < 11u; i++)
-            mlens[i] = (qm == 5u) ? ml5[i]
-                : (qm == 4u) ? ml4[i] : ml3[i];
-    } else {
-        /* R11 qm-5 rule (FIX-M; 566-cell fit = R10 455 + new-seed
-         * 111): qm=5 iff meta(4)-meta(5)>=3, or ==2 with
-         * mfreq[6]>=9. Replaces FIX-K mfreq[3]>=2: new-seed
-         * splitter s112-n100-textlike (gap2, mf3=4, mf6=6,
-         * oracle qm4) kills mf3>=2; mf6>=9 perfect on all 123
-         * gap2 (R10 102 + new 21). Residue: 2 gap6/7 alphabet
-         * oracle-DN cells miss gap>=3 (both rules; R11-QM-GAP3). */
-        uint8_t ml4[11], ml5[11];
-        uint64_t m4 = 0u, m5 = 0u;
-        if (lzmesh_pack1_solve(mfreq, 11u, 4u, ml4) == 0u)
-            return 0;
-        if (lzmesh_pack1_solve(mfreq, 11u, 5u, ml5) == 0u)
-            return 0;
-        for (i = 0u; i < 11u; i++) {
-            m4 += (uint64_t)mfreq[i] * ml4[i];
-            m5 += (uint64_t)mfreq[i] * ml5[i];
-        }
-        { /* I6 qm (nz>5): UP(5) iff gap>=9, or gap>=1 with
-           * lifted-gap45>=1 (E6 liftgap45: 5-advantage survives
-           * q0-lift). Replaces D3 5-clause d67/mf6 fit on this
-           * branch (M>=5 branch untouched: zero misses there).
-           * Black-box: gap1-8 UP-iff-lift 148/148 over 730-sample
-           * oracle-meta corpus (tmp/i6/qmall.json); 11 gap2
-           * counter-samples kill mf6>=9 (s09-n511 DOWN mf6=10,
-           * s14-n512 UP mf6=8); gap4/d8 UP (s08-n128) kills d67
-           * window. gap>=9 + gap>=4/d67>=10 (R7-class guard) +
-           * R11/R8/s12/s01 pins + smooth/FAMN gates unchanged. */
-            uint32_t d67 = (mfreq[6] > mfreq[7])
-                ? (mfreq[6] - mfreq[7]) : (mfreq[7] - mfreq[6]);
-            qm = ((m4 >= m5 + 9u)
-                || (m4 >= m5 + 4u && d67 >= 10u)
-                || (m4 > m5
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))) ? 5u : 4u;
-        }
-        for (i = 0u; i < 11u; i++)
-            mlens[i] = (qm == 5u) ? ml5[i] : ml4[i];
     }
     if (!lzmesh_pack1_canon(mlens, 11u, mcodes, 5u))
         return 0;
@@ -12083,9 +11971,9 @@ raw:
 /* === G1 e01 GEN Huffman emission (owner: G1; LANE-G1) ===
  * u37 GEN emits RAW-only; oracle Huffman-codes streams per S5.5
  * (trivial + speculative + rollback bits>=8n). Table build ports the
- * E6-corrected u35 logic verbatim (D3 q-floor sym + rank, FAM-S/L/N
- * meta, 5-clause/M-ladder qm with lifted-gap provisos); u35 itself
- * untouched. Layout per decoder S3.6 chain (fetch order lit,tok,
+ * u35 logic verbatim (D3 q-floor sym + rank, QM-D1 single-build
+ * meta on raw mfreq; D3/FAM-N/J2/E6 gate stack deleted per
+ * HINT-QM-R2 D1+D10). Layout per decoder S3.6 chain (fetch order lit,tok,
  * len,dist; headers lane0; vals/data restart lane0; suffix slot%8
  * continuing). Pads PAD1 + B-TAB(lastL,k) on suffix-free lanes.
  * L1-only. Gates/B1/keep see RAW modes (F2/D1 owned, untouched).
@@ -12110,7 +11998,7 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
     uint32_t freq[256];
     uint32_t mfreq[11];
     uint32_t bm = 0u;
-    unsigned u, i, nz, qm;
+    unsigned u, i, nz;
     uint64_t dbits = 0u, pbits = 0u;
     if (s == NULL || h == NULL || n == 0u || n > 65535u)
         return 0;
@@ -12170,197 +12058,10 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
         mfreq[0] = 1u;
         nz = 2u;
     }
-    { /* D3 meta large-alpha + E6 FAM-L narrow (u35_tryq verbatim). */
-        unsigned has_one = 0u;
-        for (i = 1u; i < 11u; i++)
-            if (mfreq[i] == 1u)
-                has_one = 1u;
-        if (u >= 200u && has_one) {
-            if (nz <= 4u) {
-                unsigned w5 = lzmesh_pack1_w23(nz, 5u);
-                uint32_t q0 = (u >> w5) + 1u;
-                for (i = 0u; i < 11u; i++) {
-                    if (mfreq[i] != 0u && mfreq[i] < q0)
-                        mfreq[i] = q0;
-                }
-            } else {
-                for (i = 0u; i < 11u; i++) {
-                    if (mfreq[i] == 0u)
-                        continue;
-                    if (mfreq[i] <= 3u)
-                        mfreq[i] += 2u;
-                    else if (mfreq[i] >= 10u)
-                        mfreq[i] -= 2u;
-                }
-                if (mfreq[0] > 7u && mfreq[0] <= 15u)
-                    mfreq[0] = 7u;
-            }
-        }
-    }
-    { /* E6 FAM-N mid-zone (u35_tryq verbatim). */
-        if (u < 200u && nz >= 6u) {
-            uint8_t rl4[11], ll4[11];
-            uint32_t lfreq[11];
-            uint32_t q0 = (u >> lzmesh_pack1_w23(nz, 5u)) + 1u;
-            unsigned rhas2 = 0u, lhas2 = 0u;
-            if (lzmesh_pack1_solve(mfreq, 11u, 4u, rl4) == 0u)
-                return 0;
-            for (i = 0u; i < 11u; i++)
-                lfreq[i] = (mfreq[i] != 0u && mfreq[i] < q0)
-                    ? q0 : mfreq[i];
-            if (lzmesh_pack1_solve(lfreq, 11u, 4u, ll4) == 0u)
-                return 0;
-            for (i = 1u; i < 11u; i++) {
-                if (mfreq[i] != 0u && rl4[i] == 2u)
-                    rhas2 = 1u;
-                if (lfreq[i] != 0u && ll4[i] == 2u)
-                    lhas2 = 1u;
-            }
-            { /* J2 FAM-N ext (RSD): u35_tryq verbatim copy (I6
-               * twin-copy precedent; GEN path fires here). */
-                int j2fire = 0;
-                if (!(rhas2 && !lhas2)) {
-                    uint8_t r5[11], l5[11];
-                    unsigned j;
-                    if (lzmesh_pack1_solve(mfreq, 11u, 5u, r5) == 0u
-                        || lzmesh_pack1_solve(lfreq, 11u, 5u, l5) == 0u)
-                        return 0;
-                    for (j = 0u; j < 11u; j++)
-                        if (r5[j] != l5[j])
-                            break;
-                    if (j < 11u) {
-                        uint32_t fsh[11];
-                        uint8_t f4[11], f5[11];
-                        uint64_t rm4 = 0u, rm5 = 0u;
-                        uint64_t fm4 = 0u, fm5 = 0u;
-                        uint32_t rd67, fd67;
-                        int raw5, shp5;
-                        for (j = 0u; j < 11u; j++) {
-                            rm4 += (uint64_t)mfreq[j] * rl4[j];
-                            rm5 += (uint64_t)mfreq[j] * r5[j];
-                        }
-                        for (j = 0u; j < 11u; j++) {
-                            fsh[j] = mfreq[j];
-                            if (fsh[j] == 0u)
-                                continue;
-                            if (fsh[j] <= 3u)
-                                fsh[j] += 1u;
-                            else if (fsh[j] >= 7u)
-                                fsh[j] -= 3u;
-                        }
-                        if (lzmesh_pack1_solve(fsh, 11u, 4u, f4) == 0u
-                            || lzmesh_pack1_solve(fsh, 11u, 5u, f5)
-                                == 0u)
-                            return 0;
-                        for (j = 0u; j < 11u; j++) {
-                            fm4 += (uint64_t)fsh[j] * f4[j];
-                            fm5 += (uint64_t)fsh[j] * f5[j];
-                        }
-                        rd67 = (mfreq[6] > mfreq[7])
-                            ? (mfreq[6] - mfreq[7])
-                            : (mfreq[7] - mfreq[6]);
-                        fd67 = (fsh[6] > fsh[7]) ? (fsh[6] - fsh[7])
-                            : (fsh[7] - fsh[6]);
-                        raw5 = ((rm4 >= rm5 + 9u)
-                            || (rm4 >= rm5 + 4u && rd67 >= 10u)
-                            || (rm4 > rm5
-                                && lzmesh_u35_liftgap45(mfreq, u,
-                                                        nz)));
-                        shp5 = ((fm4 >= fm5 + 9u)
-                            || (fm4 >= fm5 + 4u && fd67 >= 10u)
-                            || (fm4 > fm5
-                                && lzmesh_u35_liftgap45(fsh, u, nz)));
-                        j2fire = (raw5 && shp5);
-                    }
-                }
-                if ((rhas2 && !lhas2) || j2fire) {
-                    for (i = 0u; i < 11u; i++) {
-                        if (mfreq[i] == 0u)
-                            continue;
-                        if (mfreq[i] <= 3u)
-                            mfreq[i] += 1u;
-                        else if (mfreq[i] >= 7u)
-                            mfreq[i] -= 3u;
-                    }
-                }
-            }
-        }
-    }
-    if (nz <= 5u) { /* R10 ladder + E6 M==4/d1/d2 (u35_tryq verbatim). */
-        uint8_t ml3[11], ml4[11], ml5[11];
-        uint64_t m4 = 0u, m5 = 0u;
-        unsigned umaxm = 0u, M, wm;
-        if (lzmesh_pack1_solve(mfreq, 11u, 3u, ml3) == 0u)
+    { /* QM-D1 single build on raw mfreq (u35_tryq twin; gate stack
+       * deleted per HINT-QM-R2 D1+D10; 766/766 oracle-exact). */
+        if (lzmesh_qm_meta_build(mfreq, u, h->mlens) == 0)
             return 0;
-        if (lzmesh_pack1_solve(mfreq, 11u, 4u, ml4) == 0u)
-            return 0;
-        if (lzmesh_pack1_solve(mfreq, 11u, 5u, ml5) == 0u)
-            return 0;
-        for (i = 0u; i < 11u; i++) {
-            m4 += (uint64_t)mfreq[i] * ml4[i];
-            m5 += (uint64_t)mfreq[i] * ml5[i];
-            if (ml5[i] > umaxm)
-                umaxm = ml5[i];
-        }
-        wm = lzmesh_pack1_w23(nz, 5u);
-        M = (wm < umaxm) ? wm : umaxm;
-        if (M >= 5u) {
-            uint32_t d67 = (mfreq[6] > mfreq[7])
-                ? (mfreq[6] - mfreq[7]) : (mfreq[7] - mfreq[6]);
-            qm = ((m4 >= m5 + 9u)
-                || (m4 >= m5 + 4u && d67 >= 10u)
-                || (m4 == m5 + 4u && d67 <= 1u
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))
-                || (m4 == m5 + 3u && d67 >= 2u
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))
-                || (m4 == m5 + 2u && mfreq[6] >= 9u)) ? 5u : 4u;
-        } else if (M == 4u) {
-            uint32_t lfreq[11];
-            uint8_t lml3[11], lml4[11];
-            uint64_t m3p = 0u, m4p = 0u;
-            uint32_t q0 = (u >> wm) + 1u;
-            for (i = 0u; i < 11u; i++)
-                lfreq[i] = (mfreq[i] != 0u && mfreq[i] < q0)
-                    ? q0 : mfreq[i];
-            if (lzmesh_pack1_solve(lfreq, 11u, 3u, lml3) == 0u)
-                return 0;
-            if (lzmesh_pack1_solve(lfreq, 11u, 4u, lml4) == 0u)
-                return 0;
-            for (i = 0u; i < 11u; i++) {
-                m3p += (uint64_t)lfreq[i] * lml3[i];
-                m4p += (uint64_t)lfreq[i] * lml4[i];
-            }
-            qm = (m3p > m4p) ? 4u : 3u;
-        } else {
-            qm = 3u;
-        }
-        for (i = 0u; i < 11u; i++)
-            h->mlens[i] = (qm == 5u) ? ml5[i]
-                : (qm == 4u) ? ml4[i] : ml3[i];
-    } else { /* R11/D3 5-clause + E6 provisos (u35_tryq verbatim). */
-        uint8_t ml4[11], ml5[11];
-        uint64_t m4 = 0u, m5 = 0u;
-        if (lzmesh_pack1_solve(mfreq, 11u, 4u, ml4) == 0u)
-            return 0;
-        if (lzmesh_pack1_solve(mfreq, 11u, 5u, ml5) == 0u)
-            return 0;
-        for (i = 0u; i < 11u; i++) {
-            m4 += (uint64_t)mfreq[i] * ml4[i];
-            m5 += (uint64_t)mfreq[i] * ml5[i];
-        }
-        { /* I6 qm (nz>5, G1 copy): UP(5) iff gap>=9, or
-           * gap>=4/d67>=10 (R7 guard), or gap>=1 with
-           * lifted-gap45>=1. Same rule as u35_tryq I6 edit
-           * (gap1-8 UP-iff-lift 148/148, tmp/i6/qmall.json). */
-            uint32_t d67 = (mfreq[6] > mfreq[7])
-                ? (mfreq[6] - mfreq[7]) : (mfreq[7] - mfreq[6]);
-            qm = ((m4 >= m5 + 9u)
-                || (m4 >= m5 + 4u && d67 >= 10u)
-                || (m4 > m5
-                    && lzmesh_u35_liftgap45(mfreq, u, nz))) ? 5u : 4u;
-        }
-        for (i = 0u; i < 11u; i++)
-            h->mlens[i] = (qm == 5u) ? ml5[i] : ml4[i];
     }
     if (!lzmesh_pack1_canon(h->mlens, 11u, h->mcodes, 5u))
         return 0;
