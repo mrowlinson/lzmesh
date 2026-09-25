@@ -10879,6 +10879,14 @@ static void lzmesh_i5_mode_init(lzmesh_i5_mode *md) {
 static int lzmesh_i5_isrun(const uint8_t *src, size_t size, size_t i) {
     return i + 1u < size && src[i] == src[i + 1u];
 }
+/* F2 leg-D trial (H-KEYED-STICKY diff-key leg; A-U9-2 s07 + A-lane-4-2
+ * s08/s14): skip h3 small-table overwrite iff slot occupied AND head3
+ * differs (first-writer-wins on diff-key pairs; same-key untouched).
+ * L9-only via i5 call sites. Env LZMESH_F2_KEYED=1 (default 0 = stock). */
+static int lzmesh_f2_keyed_on(void) {
+    const char *e = getenv("LZMESH_F2_KEYED");
+    return e != NULL && atoi(e) != 0;
+}
 /* I5 direct (L9): h3+h2 unconditional, +h1 iff H1 on. */
 static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
                              const uint8_t *src, size_t size, size_t pos,
@@ -10886,8 +10894,13 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
     if (pos + 3u <= size) {
         uint32_t s3 = lzmesh_u2_h3(
             (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
-        lzmesh_i5_tr(s3, pos, "direct3");
-        small[s3] = (uint32_t)pos;
+        uint32_t cur = small[s3];
+        int kdskip = lzmesh_f2_keyed_on()
+            && cur != LZMESH_U2_EMPTY
+            && !lzmesh_i5_heq(src, size, cur, pos, 3u);
+        lzmesh_i5_tr(s3, pos, kdskip ? "direct3KD" : "direct3");
+        if (!kdskip)
+            small[s3] = (uint32_t)pos;
     }
     if (pos + 5u <= size) {
         uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
@@ -10974,11 +10987,17 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
         }
         if (md->p0 && s == 0u)
             skip = 1;
-        if (!skip) {
+        /* F2 leg-Dspan: diff-key first-writer on span3 store leg (s07-1980
+         * bypass proven by I5SLOT trace: span3 re-stores what direct3KD
+         * skips). Same LZMESH_F2_KEYED knob. */
+        int kdskip = lzmesh_f2_keyed_on()
+            && cur != LZMESH_U2_EMPTY
+            && !lzmesh_i5_heq(src, size, cur, i, 3u);
+        if (!skip && !kdskip) {
             lzmesh_i5_tr(s, i, "span3");
             small[s] = (uint32_t)i;
         } else {
-            lzmesh_i5_tr(s, i, "span3SKIP");
+            lzmesh_i5_tr(s, i, (kdskip && !skip) ? "span3KD" : "span3SKIP");
         }
     }
     if (i + 5u <= size) {
@@ -11034,9 +11053,15 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
         if (i + 3u <= size) {
             uint32_t s = lzmesh_u2_h3(
                 (uint32_t)lzmesh_u2_load_n(src + i, 3u));
-            if (small[s] != 0u) {
+            uint32_t cur = small[s];
+            int kdskip = lzmesh_f2_keyed_on()
+                && cur != LZMESH_U2_EMPTY
+                && !lzmesh_i5_heq(src, size, cur, i, 3u);
+            if (cur != 0u && !kdskip) {
                 lzmesh_i5_tr(s, i, "flood3");
                 small[s] = (uint32_t)i;
+            } else if (kdskip) {
+                lzmesh_i5_tr(s, i, "flood3KD");
             }
         }
         if (i + 5u <= size) {
