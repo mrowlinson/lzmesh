@@ -70,6 +70,7 @@ static int lzmesh_u1_strip(int level) {
 #define LZMESH_U2_C1 0x995D97CB4C1DB100ULL /* CONST-TABLE #1 */
 #define LZMESH_U2_C2 0x97CB4C1DB1000000ULL /* CONST-TABLE #2 */
 #define LZMESH_U2_C3 0x3779B100U /* CONST-TABLE #3 */
+#define LZMESH_S2_MX 0x5D97CB4C1DB10000ULL /* S2: e01 MX lane (HINT-FINDER-R2 sec1 spec digits) */
 #define LZMESH_U2_H3BITS 12u
 #define LZMESH_U2_H3SIZE (1u << LZMESH_U2_H3BITS) /* h3: (w32*C3)>>20 */
 #define LZMESH_U2_EMPTY 0xFFFFFFFFu
@@ -154,6 +155,12 @@ static uint32_t lzmesh_u2_h2(uint64_t w, unsigned hb) {
 
 static uint32_t lzmesh_u2_h3(uint32_t w) {
     return (w * LZMESH_U2_C3) >> 20u;
+}
+
+/* S2: MX slot (e01 lane): (load8B * MX) >> (64-hb). 8B load ->
+ * 6B effective (tz16 kills top 2B); 6B head verify at query. */
+static uint32_t lzmesh_s2_hx(uint64_t w, unsigned hb) {
+    return (uint32_t)((w * LZMESH_S2_MX) >> (64u - hb));
 }
 
 static int lzmesh_u2_head_eq(const uint8_t *a, const uint8_t *b, unsigned n) {
@@ -10124,17 +10131,19 @@ size_t lzmesh_u35m6_emit(uint8_t *dst, size_t dst_capacity,
  * then multi-block (n<=DS_MAX). Covers entropy-only inputs (k=16
  * alphabet) the no-H LZ path cannot TIER-2. Ownership declines gate
  * the fallback too (frozen vetoes stay RAW).
- * PERF: O(n) inserts + O(n*DEPTH) probes (L1) / O(1) slot probes
- * (L5/L9) + extends; mallocs ~24n+128K (L1) / ~6M slots (L5/L9)
- * per call (freed before return); deterministic. */
+ * PERF: O(n) inserts + chain probes (L1 MX, J1-uncapped) / O(1)
+ * slot probes (L5/L9) + extends; mallocs head 2^hb + prev n (L1,
+ * hb<=18) / ~6M slots (L5/L9) per call (freed); deterministic. */
 extern void *malloc(size_t n);
 extern void free(void *p);
 
 #define LZMESH_U37_NCAP 65535u
-#define LZMESH_U37_HBITS 15u
-#define LZMESH_U37_HSIZE (1u << LZMESH_U37_HBITS)
-#define LZMESH_U37_DEPTH 128u
+/* S2: L1 = MX-slot chains (head 2^hb + prev n; HINT-FINDER-R2 sec2 lane
+ * map on J1-chain structure + D3 shadow-stop). Old fixed-2^15 port-hash
+ * chain macros retired. */
 #define LZMESH_U37_MINREP 2u
+#define LZMESH_S2_MXLOAD 8u /* memo 8B load (6B effective) */
+#define LZMESH_S2_MXHEAD 6u /* memo 6B verify, BedD edge 5|6 */
 /* E3: fresh floor is level-aware (L1 6, else 3); rep floor 2 all
  * levels. Slot1/2 rep probes keep 4B heads (oracle-proven: len-3 at
  * a rep dist codes NEW, E3 P9E). */
@@ -10167,14 +10176,7 @@ typedef struct {
     unsigned slot;
 } lzmesh_u37_tok;
 
-static uint32_t lzmesh_u37_hash3(const uint8_t *p) {
-    uint32_t w = (uint32_t)p[0] | ((uint32_t)p[1] << 8)
-        | ((uint32_t)p[2] << 16);
-    w ^= w >> 7u;
-    w *= 0x9E3779B1u;
-    w ^= w >> 11u;
-    return w & (LZMESH_U37_HSIZE - 1u);
-}
+/* S2: u37_hash3 chain hash retired (MX lane; HINT-FINDER-R2 sec2). */
 
 /* G6 hashed single-slot cascade (owner: G6; LANE-F1 sec5 residue,
  * LANE-F4 R1; supersedes F1 exact-key tables, same cascade shape).
@@ -10221,6 +10223,20 @@ static void lzmesh_u37_g6_store_big(uint32_t *big,
     if (ins + 7u <= size)
         big[lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u),
                          hb)] = (uint32_t)ins;
+}
+
+/* S2 MX chain link (L1 only): all writers kept, newest-first via
+ * head[slot]/prev[pos]. Tail guard ins+8 (memo 8B load; tail-store
+ * shape unbedded micro-open, filed LANE-S2). */
+static void lzmesh_s2_mx_link(int32_t *head, int32_t *prev,
+                              const uint8_t *src, size_t size, size_t ins,
+                              unsigned hb) {
+    if (ins + LZMESH_S2_MXLOAD <= size) {
+        uint32_t s = lzmesh_s2_hx(
+            lzmesh_u2_load_n(src + ins, LZMESH_S2_MXLOAD), hb);
+        prev[ins] = head[s];
+        head[s] = (int32_t)ins;
+    }
 }
 
 /* === N1 e05 take-loss split (owner: N1; LANE-N1) ===
@@ -10276,8 +10292,8 @@ static uint32_t lzmesh_u37_extend(const uint8_t *src, size_t size,
 /* Best match at pos (E3 oracle-proven order, token beds P1-P13):
  * rep probes first (heads 2/4/4): lowest hitting slot takes
  * immediately at any length >= 2, hash never consulted. Else hash
- * chain scan, most-recent first: L1 single-tier (first extends>=6);
- * L5/L9 tiered (first extends>=7, else first >=5, else first >=3).
+ * (NEW): L1 S2 MX-slot chains (6B verify, extends>=6, shadow-stop);
+ * L5/L9 G6 cascade (7B else 5B else 3B).
  * No length duel, no dist duel. Hash path always codes NEW (rep
  * coding only via rep-probe hit: len-3 at a rep dist codes NEW).
  * L1 probes rep0 only (1-deep recents, E3 P4D: second recent codes
@@ -10362,124 +10378,80 @@ static int lzmesh_i3_l1_span_hide(int level, size_t pos, size_t qq,
     return qq >= lo && qq < last_end;
 }
 
-/* Tiered most-recent hash pick (codes NEW). G6: L1-only now
- * (single-tier first extends>=6, chain; bit-identical); L5/L9 use
- * lzmesh_u37_slot_best. Returns 1 with blen/bdist set.
- * I3: last_m/last_end/last_rep thread the most recent take (L1 hide). */
-static int lzmesh_u37_hash_best(const uint8_t *src, size_t size, size_t pos,
-                                const int32_t *head, const int32_t *prev,
-                                uint32_t *blen, uint32_t *bdist, int level,
-                                size_t last_m, size_t last_end,
-                                int last_rep, uint32_t rep0) {
+/* === S2 e01 MX lane (owner: S2; LANE-S2; codes NEW) ===
+ * Oracle L1 = MX hash lane, big table only, NO small table
+ * (HINT-FINDER-R2 sec1-2): slot = (load8B * MX) >> (64-hb), hb =
+ * min(18, bitlen(n+1)+4), 6B head verify, extends>=6 (BedD edge
+ * 5|6), loss_ok filter. Chains per slot (J1 structure kept):
+ * newest-first walk; first VISIBLE-verifying->=6 takes (K5 strict
+ * hide: hidden-newer + visible-older takes older, 11/11 holds);
+ * first NON-VERIFYING shadows older (D3 12/12: MX-evict kills;
+ * BedD 42/42 + D2 18/18 5B/7B-ignored). Shadow blocks fallback
+ * too (visible-shadowed C misses, D3). Hidden-verifying->=7 is
+ * the K5 fallback (owner: K5; LANE-K5; NEW-last only per O6;
+ * rep@P+1 deferral, len>=2). J1 uncap kept (deep same-slot
+ * writers visible). Pins tmp/s2/. L5/L9 slot_best untouched.
+ * Returns 1 with blen/bdist set. */
+static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
+                             const int32_t *head, const int32_t *prev,
+                             unsigned hb,
+                             uint32_t *blen, uint32_t *bdist, int level,
+                             size_t last_m, size_t last_end,
+                             int last_rep, uint32_t rep0) {
     int32_t q;
-    unsigned depth;
-    uint32_t minfresh = (level == 1) ? 6u : 3u;
-    uint32_t t5len = 0u, t5dist = 0u, t3len = 0u, t3dist = 0u;
-    int h5 = 0, h3 = 0;
+    uint32_t k5_flen = 0u, k5_fdist = 0u;
+    int k5_have = 0;
     if (!lzmesh_u37_elig(pos, size))
         return 0;
-    if (pos + 3u <= size && head != NULL && prev != NULL) {
-        /* === J1 L1 deep chain (owner: J1; LANE-J1) ===
-         * Oracle L1 sees candidates deeper than 128 (black-box pins
-         * tmp/j1/: s01 oqq depth-idx 128, s07 129, s00 2728, zero
-         * visible>=6 before each; port escorts lit/rep instead).
-         * Uncap the L1 walk (L5/L9 untouched: slot path). */
-        unsigned j1_cap = (level == 1) ? ~0u : LZMESH_U37_DEPTH;
-        /* === K5 L1 hidden fallback (owner: K5; LANE-K5) ===
-         * Oracle L1 takes hidden-interior newest->=7 iff NO visible>=6
-         * exists (else strict hide). Pins tmp/k5/: 4/4 R1 divs
-         * (novis,hid7-9,tookH) vs 2933/2933 vis->tookV; beds 80/80
-         * (L6 lit, L7/8/9 inspan; WITH-vis always far); litcen clean.
-         * Remember first hidden>=7; use iff walk finds no visible. */
-        uint32_t k5_flen = 0u, k5_fdist = 0u;
-        int k5_have = 0;
-        q = head[lzmesh_u37_hash3(src + pos)];
-        depth = 0u;
-        while (q >= 0 && depth < j1_cap) {
-            size_t qq = (size_t)q;
-            uint32_t dist, ln;
-            depth++;
-            if (qq >= pos || qq >= size) {
-                q = -1;
-                break;
-            }
-            q = prev[qq];
-            if (lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end,
-                                       last_rep)) {
-                /* I3: last-span interior invisible at L1. K5: remember
-                 * first hidden>=7 as fallback (used iff no visible). */
-                if (level == 1 && !k5_have && src[pos] == src[qq]
-                    && src[pos + 1u] == src[qq + 1u]
-                    && src[pos + 2u] == src[qq + 2u]) {
-                    uint32_t fdist = (uint32_t)(pos - qq);
-                    uint32_t fln =
-                        lzmesh_u37_extend(src, size, pos, qq, 3u);
-                    if (fln >= 7u && lzmesh_u37_loss_ok(fln, fdist, 0)) {
-                        k5_flen = fln;
-                        k5_fdist = fdist;
-                        k5_have = 1;
-                    }
+    if (pos + LZMESH_S2_MXLOAD > size || head == NULL || prev == NULL
+        || hb == 0u || hb > 21u)
+        return 0;
+    q = head[lzmesh_s2_hx(
+        lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
+    while (q >= 0) { /* J1: uncapped (deep writers visible) */
+        size_t qq = (size_t)q;
+        uint32_t dist, ln;
+        if (qq >= pos || qq >= size)
+            break;
+        q = prev[qq];
+        if (lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end,
+                                   last_rep)) {
+            /* I3 hidden: K5-remember first hidden-verifying->=7. */
+            if (!k5_have
+                && lzmesh_u2_head_eq(src + pos, src + qq,
+                                     LZMESH_S2_MXHEAD)) {
+                dist = (uint32_t)(pos - qq);
+                ln = lzmesh_u37_extend(src, size, pos, qq,
+                                       LZMESH_S2_MXHEAD);
+                if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
+                    k5_flen = ln;
+                    k5_fdist = dist;
+                    k5_have = 1;
                 }
-                continue;
             }
-            if (src[pos] != src[qq] || src[pos + 1u] != src[qq + 1u]
-                || src[pos + 2u] != src[qq + 2u])
-                continue; /* hash collision */
-            dist = (uint32_t)(pos - qq);
-            ln = lzmesh_u37_extend(src, size, pos, qq, 3u);
-            if (ln < minfresh)
-                continue;
-            if (!lzmesh_u37_loss_ok(ln, dist, 0))
-                continue;
-            if (level == 1) {
-                *blen = ln;
-                *bdist = dist;
-                return 1;
-            }
-            if (ln >= 7u) {
-                *blen = ln;
-                *bdist = dist;
-                return 1;
-            }
-            if (!h3) {
-                h3 = 1;
-                t3len = ln;
-                t3dist = dist;
-            }
-            if (ln >= 5u && !h5) {
-                h5 = 1;
-                t5len = ln;
-                t5dist = dist;
-            }
+            continue;
         }
-        /* K5: L1 found no visible>=6; fall back to hidden>=7 (if any).
-         * Rep-deferral: fallback loses to a rep0 hit at P+1 (len>=2,
-         * length-independent). Pins tmp/k5/: s16-n255-E96 lits w/
-         * rep@97-L3 (flip@43/44 kill->take@96; flip@45 L2 still lits);
-         * 4/4 tookH have no rep@P+1; 440/440 tookV keep visible-hash
-         * despite rep@P+1 (deferral is fallback-specific).
-         * O6 scope (owner: O6; LANE-O6): NEW-last only. FULL-e01 census
-         * (3196 cells, 21566 gap0-NEW rows): (REP,novis,*)=0, all 4
-         * tookH NEW-last. Unverified REP-last half removed; FULL 12784
-         * byte-identical to general (tmp/o6/full.log). */
-        if (level == 1 && k5_have && !last_rep) {
-            if (rep0 >= 1u && rep0 <= pos + 1u && pos + 2u < size
-                && src[pos + 1u] == src[pos + 1u - rep0]
-                && src[pos + 2u] == src[pos + 2u - rep0])
-                return 0; /* K5: defer to rep@P+1 */
-            *blen = k5_flen;
-            *bdist = k5_fdist;
-            return 1;
-        }
-    }
-    if (h5) {
-        *blen = t5len;
-        *bdist = t5dist;
+        if (!lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD))
+            return 0; /* D3 shadow: non-verifying blocks older */
+        dist = (uint32_t)(pos - qq);
+        ln = lzmesh_u37_extend(src, size, pos, qq, LZMESH_S2_MXHEAD);
+        if (ln < 6u)
+            continue;
+        if (!lzmesh_u37_loss_ok(ln, dist, 0))
+            continue;
+        *blen = ln;
+        *bdist = dist;
         return 1;
     }
-    if (h3) {
-        *blen = t3len;
-        *bdist = t3dist;
+    /* K5: no visible->=6; fall back to hidden->=7 (NEW-last only;
+     * defer to rep@P+1, len>=2). */
+    if (k5_have && !last_rep) {
+        if (rep0 >= 1u && rep0 <= pos + 1u && pos + 2u < size
+            && src[pos + 1u] == src[pos + 1u - rep0]
+            && src[pos + 2u] == src[pos + 2u - rep0])
+            return 0; /* K5: defer to rep@P+1 */
+        *blen = k5_flen;
+        *bdist = k5_fdist;
         return 1;
     }
     return 0;
@@ -10545,7 +10517,7 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
 }
 
 /* Cur-leg best: rep short-circuit (lowest slot, L1 rep0-only), else
- * hash (NEW): L1 chain single-tier (bit-identical), L5/L9 G6 hashed
+ * hash (NEW): L1 S2 MX-slot chains, L5/L9 G6 hashed
  * single-slot cascade. *is_rep says rep (1) or new.
  * I3: last_m/last_end/last_rep thread the most recent take (L1 hide). */
 static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
@@ -10562,9 +10534,9 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
         return 1;
     }
     if (level == 1) {
-        if (lzmesh_u37_hash_best(src, size, pos, head, prev, blen, bdist,
-                                 level, last_m, last_end, last_rep,
-                                 recent[0])) {
+        if (lzmesh_s2_mx_best(src, size, pos, head, prev, hb, blen,
+                              bdist, level, last_m, last_end, last_rep,
+                              recent[0])) {
             *is_rep = 0;
             return 1;
         }
@@ -10659,11 +10631,7 @@ static void lzmesh_h1_store_visit(int32_t *head, int32_t *prev,
                                   const uint8_t *src, size_t size, size_t pos,
                                   unsigned hb, int level) {
     if (level == 1) {
-        if (pos + 3u <= size) {
-            uint32_t h = lzmesh_u37_hash3(src + pos);
-            prev[pos] = head[h];
-            head[h] = (int32_t)pos;
-        }
+        lzmesh_s2_mx_link(head, prev, src, size, pos, hb); /* S2 */
     } else {
         lzmesh_u37_g6_store(big, small, src, size, pos, hb);
     }
@@ -10690,11 +10658,7 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
     }
     for (i = span_lo; i < end; i++) {
         if (level == 1) {
-            if (i + 3u <= size) {
-                uint32_t h = lzmesh_u37_hash3(src + i);
-                prev[i] = head[h];
-                head[h] = (int32_t)i;
-            }
+            lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
         } else {
             lzmesh_u37_g6_store(big, small, src, size, i, hb);
         }
@@ -10706,11 +10670,7 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
             nextv = i;
         else if (nextv - i <= (size_t)(w - 1u)) {
             if (level == 1) {
-                if (i + 3u <= size) {
-                    uint32_t h = lzmesh_u37_hash3(src + i);
-                    prev[i] = head[h];
-                    head[h] = (int32_t)i;
-                }
+                lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
             } else {
                 lzmesh_u37_g6_store_big(big, src, size, i, hb);
             }
@@ -11111,7 +11071,7 @@ static void lzmesh_i5_skipback(uint32_t *big,
 }
 
 /* I5 catchup (L9): H1 shape, conditional span (h2/h3, no h1),
- * forward windows h2-only W8. L1 chain path verbatim (unreached at L9). */
+ * forward windows h2-only W8. L1 MX path verbatim (unreached at L9). */
 static void lzmesh_i5_catchup(int32_t *head, int32_t *prev,
                               uint32_t *big, uint32_t *small,
                               unsigned char *vis,
@@ -11132,11 +11092,7 @@ static void lzmesh_i5_catchup(int32_t *head, int32_t *prev,
     }
     for (i = span_lo; i < end; i++) {
         if (level == 1) {
-            if (i + 3u <= size) {
-                uint32_t h = lzmesh_u37_hash3(src + i);
-                prev[i] = head[h];
-                head[h] = (int32_t)i;
-            }
+            lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
         } else {
             lzmesh_i5_span(big, small, src, size, i, hb, i5v, i5m,
                                  tdist, m, end, span_lo, md);
@@ -11149,11 +11105,7 @@ static void lzmesh_i5_catchup(int32_t *head, int32_t *prev,
             nextv = i;
         else if (nextv - i <= (size_t)(w - 1u)) {
             if (level == 1) {
-                if (i + 3u <= size) {
-                    uint32_t h = lzmesh_u37_hash3(src + i);
-                    prev[i] = head[h];
-                    head[h] = (int32_t)i;
-                }
+                lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
             } else if (i + 5u <= size) {
                 big[lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
                                  hb)] = (uint32_t)i;
@@ -11295,8 +11247,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             return 0;
         }
     }
-    if (level == 1) {
-        for (j = 0u; j < LZMESH_U37_HSIZE; j++)
+    if (level == 1) { /* S2: MX-slot chains (head 2^hb). */
+        size_t nh = (size_t)1u << hb;
+        for (j = 0u; (size_t)j < nh; j++)
             head[j] = -1;
     } else {
         size_t nbig = (size_t)1u << hb;
@@ -11376,10 +11329,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent, 1u,
                                          &r0len, &r0dist, level);
             if (level == 1)
-                hhave = lzmesh_u37_hash_best(src, size, pos + 1u, head,
-                                             prev, &hlen, &hdist, level,
-                                             last_m, last_end, last_rep,
-                                             recent[0]);
+                hhave = lzmesh_s2_mx_best(src, size, pos + 1u, head,
+                                          prev, hb, &hlen, &hdist, level,
+                                          last_m, last_end, last_rep,
+                                          recent[0]);
             else
                 hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
                                              small, hb, &hlen, &hdist);
@@ -13909,9 +13862,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         return 0;
     if (level == 1 && lzmesh_u37_e01_sparse_bail(src, size))
         return 0; /* E3: oracle-STORE census shape; TIER-2 over-keeps. */
-    if (level == 1) { /* G6: chain finder stays L1-only */
-        head = (int32_t *)malloc((size_t)LZMESH_U37_HSIZE
-            * sizeof *head);
+    if (level == 1) { /* S2: MX-slot chains (head 2^hb + prev n) */
+        hb = lzmesh_u2_hash_bits(size, level);
+        head = (int32_t *)malloc(((size_t)1u << hb) * sizeof *head);
         prev = (int32_t *)malloc(size * sizeof *prev);
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
         hb = lzmesh_u2_hash_bits(size, level);
@@ -13929,7 +13882,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         || dsym == NULL || vis == NULL)
         goto out;
     if (level == 1) {
-        if (head == NULL || prev == NULL)
+        if (hb == 0u || hb > 21u || head == NULL || prev == NULL)
             goto out;
     } else {
         if (hb == 0u || hb > 21u || big == NULL || small == NULL)
