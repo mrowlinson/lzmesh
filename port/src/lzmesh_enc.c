@@ -1337,11 +1337,11 @@ static int lzmesh_h2_huf_modes(uint32_t modes) {
         || (((modes >> 9) & 7u) == LZMESH_U4_MODE_HUFFMAN);
 }
 /* U5: G1 margin-pass threshold (LANE-U5). Default 5 (H2/K1 threshold);
- * LZMESH_U5_G1M overrides, 0 restores H2-only behavior. */
+ * LZMESH_U6_G1M overrides, 0 restores H2-only behavior. */
 static int lzmesh_u5_g1_margin(void) {
     static int init = 0, m = 5;
     if (!init) {
-        const char *e = getenv("LZMESH_U5_G1M");
+        const char *e = getenv("LZMESH_U6_G1M");
         m = (e == NULL) ? 5 : atoi(e);
         init = 1;
     }
@@ -1426,7 +1426,7 @@ static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size, int level) {
          * seeds0-24 n<=64 e01/e09: G1-fires 2 oC (margins 5,6) vs
          * 13 oS (margins 1-4, all lit-HUF modes=2). Pass margin>=5
          * regardless of HUF (same threshold as H2/K1). Knob
-         * LZMESH_U5_G1M (default 5, 0=H2-only). */
+         * LZMESH_U6_G1M (default 5, 0=H2-only). */
         if (w < raw && raw - w >= (size_t)lzmesh_u5_g1_margin()
             && lzmesh_u5_g1_margin() > 0)
             return 0; /* margin>=5 frame: keep */
