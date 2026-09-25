@@ -12463,20 +12463,24 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
 
 /* === S3 V-OR padsim (HINT-PADS-R2 sec7; LANE-S3) ===
  * Byte-exact pads via writer-accumulator V-OR simulation. Gate: tok-only
- * HUF (mode[1]==2, tok 1..16 syms), lit/len RAW (len verified 15..16),
- * no dist stream, no suffix, no REPEAT. Sim: V-OR over tok lens-call
+ * HUF (mode[1]==2, tok 1..64 syms), lit/len RAW (len 2..16), dist
+ * RAW-or-scalar (a header byte; lane bits come only from mode-2 writes
+ * or suffix, both excluded), suffix-free. Sim: V-OR over tok lens-call
  * (h->vals + mcodes) + tok vals (codes), then len lens-call + vals
  * (RAW lens via two-queue Huffman + gather + Huffman(valfreqs)+canon),
  * dealt q%8 per call, cumulative N from fresh (S0 pre-HUF skipped).
  * Lane bytes = V-OR low bytes; lane0 = 65 meta bits + V-OR.
- * Trust: per-cell all-or-nothing. Every payload bit on all 8 lanes must
- * match the emitted bytes. Lane0 S2-on-lane0 allowed only for byte-fill
- * N1==8 (S2@N1-2, U4/S3-1); wider handoff abstains (OPEN: QUESTION-S3-1).
- * Any anomaly -> abstain (0), caller keeps
- * PAD1/B-TAB. Never crashes: all loops bounded, all indexes checked. */
+ * Trust (U5): per-lane verified-only. Calls are dealt q%8 into disjoint
+ * accumulators, so each lane's OR-image verifies independently against
+ * the emitted payload bits; verified lanes take sim pads, the rest keep
+ * PAD1/B-TAB. Lane0 S2-on-lane0 allowed only for byte-fill N1==8
+ * (S2@N1-2, U4/S3-1); wider handoff falls back (several offsets
+ * self-check with different pads: ambiguous, s05 bed; OPEN S3-1).
+ * Returns a bitmask of verified lanes (0 = full abstain). Never
+ * crashes: all loops bounded, all indexes checked. */
 #define LZMESH_S3_MAXLANE 256u
-#define LZMESH_S3_MAXTOK 16u
-#define LZMESH_S3_MINLEN 15u
+#define LZMESH_S3_MAXTOK 64u
+#define LZMESH_S3_MINLEN 2u
 #define LZMESH_S3_MAXLEN 16u
 #define LZMESH_S3_META 65u
 
@@ -12593,7 +12597,7 @@ static void lzmesh_s3_or(uint8_t *acc, unsigned cap, unsigned N,
 }
 
 /* V-OR padsim. lanebase = dst+bo (payload lanes), start/laneb/bitc per
- * lane. sim_pad[k] out (masked to k bits). Returns 1 iff verified. */
+ * lane. sim_pad[k] out (masked to k bits). Returns verified-lane mask. */
 static int lzmesh_s3_padsim(const uint8_t *str[4], const size_t strn[4],
     const unsigned mode[4], const lzmesh_g1_huff *h, uint32_t distc,
     const unsigned sufbits[8], const uint8_t *lanebase,
@@ -12618,17 +12622,20 @@ static int lzmesh_s3_padsim(const uint8_t *str[4], const size_t strn[4],
         return 0;
     for (k = 0u; k < 8u; k++)
         sim_pad[k] = 0u;
-    /* Gate: tok-only HUF, small; lit/len RAW; no dist/suffix/REPEAT. */
+    /* Gate: tok-only HUF; lit/len RAW; dist RAW-or-scalar (header byte,
+     * no lane bits); suffix-free; small envelope (self-check guards). */
     if (mode[1] != 2u)
         return 0;
-    if (mode[0] != 0u || mode[2] != 0u || mode[3] != 0u)
+    if (mode[0] != 0u || mode[2] != 0u
+        || (mode[3] != 0u && mode[3] != 1u))
         return 0;
-    if (distc != 0u || strn[3] != 0u)
-        return 0;
+    /* Dist contributes lane bits only via mode-2 writes (excluded by the
+     * mode gate) or suffix (excluded below); distc/strn[3] alone (a
+     * header byte) need not abstain. */
+    (void)distc;
     if (strn[1] == 0u || strn[1] > LZMESH_S3_MAXTOK)
         return 0;
-    /* len RAW verified envelope 15..16 only (small-n O1.1 + big-RAW
-     * S2-deep both OPEN). */
+    /* len RAW envelope (big-RAW S2-deep still OPEN: T2-2 lens family). */
     if (strn[2] < LZMESH_S3_MINLEN || strn[2] > LZMESH_S3_MAXLEN)
         return 0;
     for (k = 0u; k < 8u; k++) {
@@ -12723,13 +12730,13 @@ static int lzmesh_s3_padsim(const uint8_t *str[4], const size_t strn[4],
         N1[k] = N[k];
     if (have_len) {
         /* U4 S3-1 lane0-rule: S2-on-lane0 byte-fill (N1==8 -> S2@N1-2;
-         * s12 15/15 FULL, ANSWER-S3-1 + u4_s12bed). Other N1: abstain
-         * (OPEN: QUESTION-S3-1). Self-check below verifies. */
-        if (laneb[0] * 8u - LZMESH_S3_META > N1[0]) {
-            if (N1[0] != 8u)
-                return 0;
+         * s12 15/15 FULL, ANSWER-S3-1 + u4_s12bed). Other N1: lane0
+         * falls back (placement ambiguous: several offsets self-check
+         * with different pads, s05 bed; OPEN: QUESTION-S3-1). Lanes
+         * 1-7 are placement-free (concat stands, T2-2) and verify
+         * independently. */
+        if (laneb[0] * 8u - LZMESH_S3_META > N1[0] && N1[0] == 8u)
             N[0] = N1[0] - 2u;
-        }
         /* len lens-call. */
         for (q = 0u; q < rused; q++) {
             unsigned v = rvals[q];
@@ -12763,79 +12770,98 @@ static int lzmesh_s3_padsim(const uint8_t *str[4], const size_t strn[4],
         /* lane0-rule: V-within-S1 (gate above) or byte-fill N1==8
          * (S2@N1-2); wider S2-on-lane0 still abstains (OPEN). */
     }
-    /* Self-check: every payload bit on every lane must match. */
-    for (k = 0u; k < 8u; k++) {
-        unsigned m, mask, j;
-        if (laneb[k] == 0u)
-            continue;
-        if (bitc[k] == 0u)
-            return 0;
-        m = bitc[k] & 7u;
-        if (k == 0u) {
-            /* lane0 acc holds V-OR only; meta (low 65 bits) trusted
-             * from emission. Check V-region payload bits. */
-            unsigned nV = laneb[0] * 8u - LZMESH_S3_META;
-            unsigned npay;
-            if ((bitc[0] & 7u) != m)
-                return 0;
-            /* payload bits above meta: min(bitc0-65, nV). */
-            if (bitc[0] < LZMESH_S3_META)
-                return 0;
-            npay = bitc[0] - LZMESH_S3_META;
-            if (npay > nV)
-                npay = nV;
-            for (j = 0u; j < npay; j++) {
-                unsigned p = LZMESH_S3_META + j;
-                unsigned a = (acc[0][p >> 3] >> (p & 7u)) & 1u;
-                unsigned b = (lanebase[start[0] + (p >> 3)]
-                    >> (p & 7u)) & 1u;
-                if (a != b)
-                    return 0;
+    /* U5 per-lane trust: calls are dealt q%8 into disjoint acc, so each
+     * lane's OR-image verifies independently. Lane0 additionally needs
+     * a bedded placement (no S2-on-lane0, or U4 N1==8 -> S2@N1-2);
+     * other N1 falls back (ambiguous offsets self-check, s05 bed).
+     * Returns bitmask of verified lanes (0 = full abstain). */
+    {
+        unsigned okmask = 0u;
+        for (k = 0u; k < 8u; k++) {
+            unsigned m, mask, j, ok;
+            if (laneb[k] == 0u)
+                continue;
+            if (bitc[k] == 0u)
+                continue;
+            m = bitc[k] & 7u;
+            ok = 1u;
+            if (k == 0u) {
+                /* lane0 acc holds V-OR only; meta (low 65 bits) trusted
+                 * from emission. Check V-region payload bits. */
+                unsigned nV = laneb[0] * 8u - LZMESH_S3_META;
+                unsigned npay;
+                if ((bitc[0] & 7u) != m)
+                    continue;
+                /* payload bits above meta: min(bitc0-65, nV). */
+                if (bitc[0] < LZMESH_S3_META)
+                    continue;
+                if (have_len && nV > N1[0] && N1[0] != 8u)
+                    continue; /* ambiguous placement: lane0 fallback */
+                npay = bitc[0] - LZMESH_S3_META;
+                if (npay > nV)
+                    npay = nV;
+                for (j = 0u; j < npay; j++) {
+                    unsigned p = LZMESH_S3_META + j;
+                    unsigned a = (acc[0][p >> 3] >> (p & 7u)) & 1u;
+                    unsigned b = (lanebase[start[0] + (p >> 3)]
+                        >> (p & 7u)) & 1u;
+                    if (a != b) {
+                        ok = 0u;
+                        break;
+                    }
+                }
+            } else {
+                for (j = 0u; j + 1u < laneb[k]; j++) {
+                    if (acc[k][j] != lanebase[start[k] + j]) {
+                        ok = 0u;
+                        break;
+                    }
+                }
+                if (ok) {
+                    mask = (m == 0u) ? 0xFFu : ((1u << m) - 1u);
+                    if (((acc[k][laneb[k] - 1u]
+                        ^ lanebase[start[k] + laneb[k] - 1u]) & mask)
+                        != 0u)
+                        ok = 0u;
+                }
             }
-        } else {
-            for (j = 0u; j + 1u < laneb[k]; j++) {
-                if (acc[k][j] != lanebase[start[k] + j])
-                    return 0;
-            }
-            mask = (m == 0u) ? 0xFFu : ((1u << m) - 1u);
-            if (((acc[k][laneb[k] - 1u]
-                ^ lanebase[start[k] + laneb[k] - 1u]) & mask) != 0u)
-                return 0;
+            if (ok)
+                okmask |= (1u << k);
         }
+        /* Verified lanes: pads from sim last bytes. */
+        for (k = 0u; k < 8u; k++) {
+            unsigned m, kk, last;
+            if (laneb[k] == 0u) {
+                sim_pad[k] = 0u;
+                continue;
+            }
+            m = bitc[k] & 7u;
+            kk = (8u - m) & 7u;
+            if (k == 0u) {
+                /* lane0 acc holds V-OR at bit 65+; last byte mixes meta
+                 * (emitted) + V-OR (sim). */
+                unsigned p, byte = 0u;
+                for (p = 0u; p < 8u; p++) {
+                    unsigned gp = (laneb[0] - 1u) * 8u + p;
+                    unsigned bit;
+                    if (gp < LZMESH_S3_META)
+                        bit = (lanebase[start[0] + (gp >> 3)]
+                            >> (gp & 7u)) & 1u;
+                    else
+                        bit = (acc[0][gp >> 3] >> (gp & 7u)) & 1u;
+                    byte |= bit << p;
+                }
+                last = byte;
+            } else {
+                last = acc[k][laneb[k] - 1u];
+            }
+            if (kk == 0u)
+                sim_pad[k] = 0u;
+            else
+                sim_pad[k] = (last >> m) & ((1u << kk) - 1u);
+        }
+        return (int)okmask;
     }
-    /* Verified: pads from sim last bytes. */
-    for (k = 0u; k < 8u; k++) {
-        unsigned m, kk, last;
-        if (laneb[k] == 0u) {
-            sim_pad[k] = 0u;
-            continue;
-        }
-        m = bitc[k] & 7u;
-        kk = (8u - m) & 7u;
-        if (k == 0u) {
-            /* lane0 acc holds V-OR at bit 65+; last byte mixes meta
-             * (emitted) + V-OR (sim). */
-            unsigned p, byte = 0u;
-            for (p = 0u; p < 8u; p++) {
-                unsigned gp = (laneb[0] - 1u) * 8u + p;
-                unsigned bit;
-                if (gp < LZMESH_S3_META)
-                    bit = (lanebase[start[0] + (gp >> 3)]
-                        >> (gp & 7u)) & 1u;
-                else
-                    bit = (acc[0][gp >> 3] >> (gp & 7u)) & 1u;
-                byte |= bit << p;
-            }
-            last = byte;
-        } else {
-            last = acc[k][laneb[k] - 1u];
-        }
-        if (kk == 0u)
-            sim_pad[k] = 0u;
-        else
-            sim_pad[k] = (last >> m) & ((1u << kk) - 1u);
-    }
-    return 1;
 }
 
 /* GEN Huffman emit (L1-only). Streams in fetch order; S3.6 lane
@@ -13030,7 +13056,8 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         for (i = 0u; i < strn[s]; i++)
             lastL[i & 7u] = h[s].lens[sp[i]];
     }
-    /* S3 V-OR padsim override (verified-only; abstain keeps PAD1/B-TAB). */
+    /* S3 V-OR padsim override (U5 per-lane verified-only; unverified
+     * lanes keep PAD1/B-TAB). */
     {
         unsigned s3_pad[8];
         int s3_ok = lzmesh_s3_padsim(
@@ -13044,7 +13071,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
                 continue;
             if (laneb[k] == 0u)
                 return 0u;
-            if (s3_ok) {
+            if ((s3_ok & (1 << k)) != 0) {
                 fld = s3_pad[k];
             } else {
                 if (lzmesh_u4_pad0_one(distc, k))
