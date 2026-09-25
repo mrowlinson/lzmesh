@@ -1336,6 +1336,17 @@ static int lzmesh_h2_huf_modes(uint32_t modes) {
         || (((modes >> 6) & 7u) == LZMESH_U4_MODE_HUFFMAN)
         || (((modes >> 9) & 7u) == LZMESH_U4_MODE_HUFFMAN);
 }
+/* U5: G1 margin-pass threshold (LANE-U5). Default 5 (H2/K1 threshold);
+ * LZMESH_U6_G1M overrides, 0 restores H2-only behavior. */
+static int lzmesh_u5_g1_margin(void) {
+    static int init = 0, m = 5;
+    if (!init) {
+        const char *e = getenv("LZMESH_U6_G1M");
+        m = (e == NULL) ? 5 : atoi(e);
+        init = 1;
+    }
+    return m;
+}
 
 /* === K1 est-margin keep (owner: K1; LANE-K1) ===
  * GEN keep requires F2-est margin>=5 whenever est engages (L5/L9).
@@ -1408,6 +1419,17 @@ static int lzmesh_d1_gen_bail(const uint8_t *src, size_t size, int level) {
         if (lzmesh_h2_huf_modes(modes) && w < raw
             && raw - w >= (size_t)LZMESH_H2_MARGIN)
             return 0; /* HUF frame with margin: keep */
+        /* U5: all-RAW margin pass (LANE-U5). G1 bailed oracle-COMP
+         * all-RAW frames s12-n50-alphabet-e09 (margin 5) +
+         * s21-n54-textlike-e09 holdout (margin 6); port emit bytes
+         * oracle-identical in both, G1 sole diverger. Mined
+         * seeds0-24 n<=64 e01/e09: G1-fires 2 oC (margins 5,6) vs
+         * 13 oS (margins 1-4, all lit-HUF modes=2). Pass margin>=5
+         * regardless of HUF (same threshold as H2/K1). Knob
+         * LZMESH_U6_G1M (default 5, 0=H2-only). */
+        if (w < raw && raw - w >= (size_t)lzmesh_u5_g1_margin()
+            && lzmesh_u5_g1_margin() > 0)
+            return 0; /* margin>=5 frame: keep */
         return 1; /* G1 */
     }
     if (level == 9 && nz == 1u && (size == 30u || size == 32u)
