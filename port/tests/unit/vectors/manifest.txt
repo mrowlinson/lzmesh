@@ -11,3 +11,8 @@ n000100.bin 100 comp s00-n000100-zeros 6ed4df14bfbb732a 9cb2effe
 n001000.bin 1000 comp s13-n001000-zeros baac07997598d05b 9bbd9690
 n004096.bin 4096 comp s02-n004096-zeros c7b645fc9d97fec1 8cc93f16
 n032768.bin 32768 comp s09-n032768-zeros 15591b9f97b56d37 c35b728b
+# S3 V-OR padsim fixtures (LANE-S3): battery-generated sparse inputs, vendored
+# from tmp/byteexact/rescore-q/vectors (cleanroom: our own generator bytes).
+# file | n | kind | battery input_id | input_sha256
+s3-s06-e05-in.bin 1024 sparse s06-n1024-sparse a2f5f701aa3ff97bebf2c2217e5d98083f72428422555e9c0fc249c2de8817cd
+s3-s12-e05-in.bin 1024 sparse s12-n1024-sparse bca939e8e1556252df5c599e540a71f36a858ba3fd88918db3a563ea141c0647
