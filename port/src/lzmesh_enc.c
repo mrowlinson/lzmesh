@@ -13378,7 +13378,244 @@ static int lzmesh_h3_probe(const uint8_t *src,
     return 1;
 }
 
-/* GEN multi validate + emit (RAW-only, global TIER-2). Returns need
+/* Q2 per-block HUF (G1/H5 tables, H3 framing). Streams + toks slice
+ * for one COMP block; emits header+streams+lanes+idx+footer (no END).
+ * Returns fo+10 on success, 0 for RAW fallback (no-HUF, rollback,
+ * gates fail). dst==NULL size-only. Caller gates level. */
+static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
+                                  const uint8_t *tok, size_t ti,
+                                  const uint8_t *len, size_t eni,
+                                  const uint8_t *dsym, size_t di,
+                                  const lzmesh_u37_tok *toks, size_t start,
+                                  size_t end, uint32_t litc, uint32_t tokc,
+                                  uint32_t lenc, uint32_t distc, uint32_t ds,
+                                  int is_first, uint8_t *dst,
+                                  size_t dst_capacity) {
+    const uint8_t *str[4];
+    size_t strn[4];
+    lzmesh_g1_huff h[4];
+    unsigned mode[4];
+    unsigned s, i, k;
+    unsigned bitc[8], laneb[8], startb[8], pos[8], sufbits[8];
+    uint8_t lastL[8];
+    uint8_t idx[24];
+    unsigned idxsz;
+    uint32_t bo, fo, payload = 0u, modes;
+    size_t b, t;
+    if (lit == NULL || tok == NULL || len == NULL || dsym == NULL
+        || toks == NULL)
+        return 0u;
+    if (li != (size_t)litc || ti != (size_t)tokc || eni != (size_t)lenc
+        || di != (size_t)distc)
+        return 0u;
+    if (start > end)
+        return 0u;
+    str[0] = lit;
+    str[1] = tok;
+    str[2] = len;
+    str[3] = dsym;
+    strn[0] = li;
+    strn[1] = ti;
+    strn[2] = eni;
+    strn[3] = di;
+    for (s = 0u; s < 4u; s++) {
+        const uint8_t *sp = str[s];
+        size_t n = strn[s];
+        int alleq = 1;
+        mode[s] = 0u;
+        if (n == 0u)
+            continue;
+        for (i = 1u; i < n; i++) {
+            if (sp[i] != sp[0]) {
+                alleq = 0;
+                break;
+            }
+        }
+        if (alleq) {
+            mode[s] = 1u;
+            continue;
+        }
+        if (n <= 10u)
+            continue;
+        if (!lzmesh_g1_build(sp, n, &h[s]))
+            continue;
+        if (65u + h[s].pack_bits + h[s].data_bits
+            >= (uint64_t)8u * n)
+            continue;
+        mode[s] = 2u;
+    }
+    if (mode[0] == 1u && litc > LZMESH_U37_LITREPMAX)
+        mode[0] = 0u;
+    if (mode[0] != 2u && mode[1] != 2u && mode[2] != 2u
+        && mode[3] != 2u)
+        return 0u;
+    {
+        uint64_t b64 = 9u;
+        for (s = 0u; s < 4u; s++) {
+            if (mode[s] == 2u)
+                continue;
+            else if (mode[s] == 1u)
+                b64 += 1u;
+            else
+                b64 += (uint64_t)strn[s];
+        }
+        if (b64 > (uint64_t)0xFFFFu)
+            return 0u;
+        bo = (uint32_t)b64;
+    }
+    for (k = 0u; k < 8u; k++) {
+        bitc[k] = 0u;
+        sufbits[k] = 0u;
+    }
+    for (s = 0u; s < 4u; s++) {
+        const uint8_t *sp = str[s];
+        if (mode[s] != 2u)
+            continue;
+        bitc[0] += 33u + 32u;
+        for (i = 0u; i < h[s].used; i++)
+            bitc[i & 7u] += h[s].mlens[h[s].vals[i]];
+        for (i = 0u; i < strn[s]; i++)
+            bitc[i & 7u] += h[s].lens[sp[i]];
+    }
+    {
+        uint32_t slot = 0u;
+        for (t = start; t < end; t++) {
+            unsigned sb;
+            if (!toks[t].is_new)
+                continue;
+            sb = lzmesh_u3_sb_of(toks[t].dist);
+            bitc[slot % 8u] += sb;
+            sufbits[slot % 8u] += sb;
+            slot++;
+        }
+        if (slot != distc)
+            return 0u;
+    }
+    for (k = 0u; k < 8u; k++) {
+        laneb[k] = (bitc[k] + 7u) >> 3;
+        payload += laneb[k];
+    }
+    if (payload == 0u)
+        return 0u;
+    idxsz = lzmesh_pack1_index_pack(laneb, idx, (unsigned)sizeof idx);
+    if (idxsz == 0u)
+        return 0u;
+    if ((uint64_t)bo + (uint64_t)payload + (uint64_t)idxsz
+        > (uint64_t)0xFFFFu)
+        return 0u;
+    fo = bo + payload + idxsz;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0u;
+    modes = lzmesh_u4_modes_pack(mode[1], mode[2], mode[0], mode[3]);
+    if (!lzmesh_u3_tier1_comp(ds, fo))
+        return 0u;
+    if (!lzmesh_u7_first_block_litc_ok(litc, is_first))
+        return 0u;
+    if (is_first) {
+        uint32_t br = (bo >= 9u) ? bo - 9u : 0u;
+        if (lzmesh_u37_b1_refuse(ds, br, tokc, distc,
+                                 payload == 0u, modes, litc,
+                                 lit, tok, len))
+            return 0u;
+    }
+    if (dst == NULL)
+        return (size_t)fo + 10u;
+    if (dst_capacity < (size_t)fo + 10u)
+        return 0u;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    b = 9u;
+    for (s = 0u; s < 4u; s++) {
+        const uint8_t *sp = str[s];
+        if (mode[s] == 2u)
+            continue;
+        else if (mode[s] == 1u)
+            dst[b++] = sp[0];
+        else {
+            for (i = 0u; i < strn[s]; i++)
+                dst[b++] = sp[i];
+        }
+    }
+    if (b != bo)
+        return 0u;
+    for (k = 0u; k < 8u; k++) {
+        startb[k] = (unsigned)(b - bo);
+        b += laneb[k];
+        pos[k] = 0u;
+    }
+    for (i = 0u; i < payload; i++)
+        dst[bo + i] = 0u;
+    for (s = 0u; s < 4u; s++) {
+        const uint8_t *sp = str[s];
+        if (mode[s] != 2u)
+            continue;
+        for (i = 0u; i < 11u; i++)
+            lzmesh_u35_put(dst + bo + startb[0], &pos[0],
+                           h[s].mlens[i], 3u);
+        lzmesh_u35_put(dst + bo + startb[0], &pos[0], h[s].bm, 32u);
+        for (i = 0u; i < h[s].used; i++)
+            lzmesh_u35_put(dst + bo + startb[i & 7u], &pos[i & 7u],
+                           h[s].mcodes[h[s].vals[i]],
+                           h[s].mlens[h[s].vals[i]]);
+        for (i = 0u; i < strn[s]; i++)
+            lzmesh_u35_put(dst + bo + startb[i & 7u], &pos[i & 7u],
+                           h[s].codes[sp[i]], h[s].lens[sp[i]]);
+    }
+    {
+        uint32_t slot = 0u;
+        for (t = start; t < end; t++) {
+            unsigned sb, low, bb;
+            uint32_t suf, kk;
+            if (!toks[t].is_new)
+                continue;
+            lzmesh_u4_dist_split(toks[t].dist, &sb, &low, &suf);
+            kk = slot % 8u;
+            for (bb = 0u; bb < sb; bb++) {
+                unsigned p = pos[kk]++;
+                if (((suf >> bb) & 1u) != 0u)
+                    dst[bo + startb[kk] + (p >> 3)]
+                        |= (uint8_t)(1u << (p & 7u));
+            }
+            slot++;
+        }
+    }
+    for (k = 0u; k < 8u; k++) {
+        if (pos[k] != bitc[k])
+            return 0u;
+        lastL[k] = 0u;
+    }
+    for (s = 0u; s < 4u; s++) {
+        const uint8_t *sp = str[s];
+        if (mode[s] != 2u)
+            continue;
+        for (i = 0u; i < strn[s]; i++)
+            lastL[i & 7u] = h[s].lens[sp[i]];
+    }
+    for (k = 0u; k < 8u; k++) {
+        unsigned m = bitc[k] & 7u;
+        unsigned kk = (8u - m) & 7u;
+        unsigned fld = 0u;
+        if (m == 0u)
+            continue;
+        if (laneb[k] == 0u)
+            return 0u;
+        if (lzmesh_u4_pad0_one(distc, k))
+            fld |= 1u;
+        if (sufbits[k] == 0u)
+            fld |= lzmesh_pack1_btab(lastL[k], kk);
+        fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
+        dst[bo + startb[k] + laneb[k] - 1u] |=
+            (uint8_t)((fld << m) & 0xFFu);
+    }
+    for (i = 0u; i < idxsz; i++)
+        dst[b++] = idx[i];
+    if (b != fo)
+        return 0u;
+    lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenc, litc, distc);
+    return (size_t)fo + 10u;
+}
+
+/* GEN multi validate + emit (Q2 per-block HUF + RAW fallback,
+ * global TIER-2 on RAW keep). Returns need
  * (outpos+1) on success (keep), 0 on decline/fail.
  * I1: REP/recents gate. Decoder recents carry across blocks but RAW
  * blocks contribute no takes, so a REP after a RAW block resolves
@@ -13484,6 +13721,32 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             uint32_t ds = (uint32_t)blks[i].bs;
             uint32_t m_lit, m_tok, m_len, m_dist;
             uint32_t payload = 0u;
+            if (is_comp
+                && (level == 1 || lzmesh_h5_genhuff_on(level))) {
+                size_t hsz = lzmesh_h3_huf_block(lit, (size_t)litc, tok,
+                                                 (size_t)tokc, len,
+                                                 (size_t)lenc, dsym,
+                                                 (size_t)distc, toks,
+                                                 blks[i].start, blks[i].end,
+                                                 litc, tokc, lenc, distc,
+                                                 ds, is_first, NULL, 0u);
+                if (hsz != 0u && hsz <= (size_t)fo + 10u
+                    && need - s >= hsz) {
+                    size_t hw = lzmesh_h3_huf_block(lit, (size_t)litc,
+                                                    tok, (size_t)tokc,
+                                                    len, (size_t)lenc,
+                                                    dsym, (size_t)distc,
+                                                    toks, blks[i].start,
+                                                    blks[i].end, litc,
+                                                    tokc, lenc, distc,
+                                                    ds, is_first, dst + s,
+                                                    need - s);
+                    if (hw == hsz) {
+                        s += hw;
+                        continue;
+                    }
+                }
+            }
             if (!is_comp) {
                 size_t j;
                 uint32_t rds = ds;
@@ -13605,7 +13868,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             }
         }
         dst[s++] = (uint8_t)LZMESH_U1_TAG_END;
-        return s == need ? need : 0u;
+        return (s != 0u && s <= need) ? s : 0u;
     }
 }
 
