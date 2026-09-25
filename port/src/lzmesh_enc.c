@@ -12886,6 +12886,280 @@ static int lzmesh_s3_padsim(const uint8_t *str[4], const size_t strn[4],
     }
 }
 
+/* === V1 multi/big-RAW padsim (wave-R v1-e05res) ===
+ * Extends S3/U5 V-OR padsim to multi-HUF (lit+tok), lit-first (lit-HUF +
+ * tok-RAW), and big len-RAW (strn up to 256): the e05 residue (LANE-U4
+ * sec2 minus U5-claimed s05). Sim: HUF-prefix (consecutive mode-2
+ * streams from the first HUF in S-order; RAW-before-HUF skipped per S3)
+ * then the FIRST RAW stream's LENS-CALL ONLY (two-queue + gather + hw;
+ * no RAW vals-call, no later streams). Bed: 33/33 diff-lane pads exact
+ * on rescore-t e05 (tmp/v1b_pad.py); first-RAW-S2L == oracle head bits.
+ * Trust (per-lane verified-only, U5 idiom): payload self-check PLUS
+ * (a) slot gate: lane k < distc (suffix-slot lane) never trusted
+ * (7 same-lanes falsify V-OR there: TRUE = B-TAB + pad0, tmp/v1c_port.py);
+ * (b) coverage gate: first-RAW lens-call bits must cover the full pad
+ * range (N2L[k] >= bitc[k]+kk[k]; excludes s00-class where pads reach
+ * S2V/S3, tmp/v1d_cov.py); (c) tiny-stream defense: first-RAW strn < 11
+ * abstains the cell (tok<=10 falsified: 15 NEWs); (d) lane0 under U5's
+ * rule (N1==8 only;
+ * auto-abstains all V1 cells). U5's envelope explicitly excluded (U5
+ * owns s05-class; V1 fires only where U5 abstains). Returns verified-
+ * lane bitmask (0 = full abstain). Never crashes: bounded loops. */
+static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
+    const unsigned mode[4], const lzmesh_g1_huff *h, uint32_t distc,
+    const unsigned sufbits[8], const uint8_t *lanebase,
+    const unsigned start[8], const unsigned laneb[8],
+    const unsigned bitc[8], unsigned sim_pad[8])
+{
+    uint8_t acc[8][LZMESH_S3_MAXLANE];
+    unsigned N[8], N1[8], N2L[8];
+    unsigned k, i, q, s, f, R;
+    uint8_t rlens[256];
+    uint8_t rvals[256];
+    uint32_t rbm = 0u;
+    unsigned rused = 0u;
+    uint8_t hlens[11];
+    uint16_t hcodes[11];
+    uint32_t vfreq[11];
+    (void)sufbits;
+    if (str == 0 || strn == 0 || mode == 0 || h == 0
+        || lanebase == 0 || start == 0 || laneb == 0 || bitc == 0
+        || sim_pad == 0)
+        return 0;
+    for (k = 0u; k < 8u; k++)
+        sim_pad[k] = 0u;
+    /* Gate: len/dist-HUF unbedded (out of scope). */
+    if (mode[2] == 2u || mode[3] == 2u)
+        return 0;
+    /* Gate: dist RAW-or-scalar only (U5 rationale: header byte). */
+    if (mode[3] != 0u && mode[3] != 1u)
+        return 0;
+    /* Gate: need >=1 HUF among lit/tok. */
+    if (mode[0] != 2u && mode[1] != 2u)
+        return 0;
+    /* Gate: U5's envelope excluded (U5 owns s05-class; no double-bed). */
+    if (mode[1] == 2u && mode[0] == 0u && mode[2] == 0u
+        && strn[1] >= (size_t)1u && strn[1] <= (size_t)LZMESH_S3_MAXTOK
+        && strn[2] >= (size_t)LZMESH_S3_MINLEN
+        && strn[2] <= (size_t)LZMESH_S3_MAXLEN)
+        return 0;
+    /* First HUF f in S-order (f in {0,1} given the gates above). */
+    f = 4u;
+    for (s = 0u; s < 4u; s++) {
+        if (mode[s] == 2u) {
+            f = s;
+            break;
+        }
+    }
+    if (f > 1u)
+        return 0;
+    /* First RAW R after HUF-prefix (mode-1 scalars skipped: no lane bits). */
+    R = 4u;
+    for (s = f; s < 4u; s++) {
+        if (mode[s] == 0u) {
+            R = s;
+            break;
+        }
+    }
+    if (R != 1u && R != 2u)
+        return 0; /* dist-first-RAW (or none) unbedded */
+    if (strn[R] < (size_t)11u)
+        return 0; /* tiny-stream defense: tok<=10 falsified (15 NEWs,
+         * s00 tok=4 + e01/textlike tok 8-10, tmp/v1f_newall.py);
+         * bedded exact at tok=11 + len>=61 (tmp/v1b_pad.py) */
+    for (k = 0u; k < 8u; k++) {
+        if (laneb[k] > LZMESH_S3_MAXLANE)
+            return 0;
+    }
+    if (laneb[0] * 8u < LZMESH_S3_META)
+        return 0;
+    /* Gate: every simmed HUF table sane (mirror U5 h[1] gates). */
+    for (s = f; s < 4u && mode[s] == 2u; s++) {
+        if (h[s].used == 0u || h[s].used > 256u
+            || (h[s].used & 7u) != 0u)
+            return 0;
+        for (i = 0u; i < h[s].used; i++) {
+            unsigned v = h[s].vals[i];
+            if (v > 10u || h[s].mlens[v] == 0u || h[s].mlens[v] > 5u)
+                return 0;
+        }
+        for (i = 0u; i < (unsigned)strn[s]; i++) {
+            unsigned v = str[s][i];
+            if (h[s].lens[v] == 0u || h[s].lens[v] > 10u)
+                return 0;
+        }
+    }
+    /* First-RAW lens-call table (two-queue + gather + hw). */
+    {
+        uint32_t freq[256];
+        for (i = 0u; i < 256u; i++)
+            freq[i] = 0u;
+        for (i = 0u; i < (unsigned)strn[R]; i++)
+            freq[str[R][i]]++;
+        if (!lzmesh_s3_huff(freq, 256u, rlens))
+            return 0;
+        if (!lzmesh_pack1_bitmap(rlens, &rbm))
+            return 0;
+        rused = lzmesh_pack1_gather(rlens, rbm, rvals);
+        if (rused == 0u || rused > 256u || (rused & 7u) != 0u)
+            return 0;
+        for (i = 0u; i < 11u; i++)
+            vfreq[i] = 0u;
+        for (i = 0u; i < rused; i++) {
+            if (rvals[i] > 10u)
+                return 0;
+            vfreq[rvals[i]]++;
+        }
+        if (!lzmesh_s3_huff(vfreq, 11u, hlens))
+            return 0;
+        if (!lzmesh_pack1_canon(hlens, 11u, hcodes, 10u))
+            return 0;
+    }
+    /* V-OR: HUF-prefix lens-call + vals, then first-RAW lens-call, q%8. */
+    for (k = 0u; k < 8u; k++) {
+        N[k] = 0u;
+        N1[k] = 0u;
+        N2L[k] = 0u;
+        for (i = 0u; i < laneb[k]; i++)
+            acc[k][i] = 0u;
+    }
+    for (s = f; s < 4u && mode[s] == 2u; s++) {
+        for (q = 0u; q < h[s].used; q++) {
+            unsigned v = h[s].vals[q];
+            unsigned l = h[s].mlens[v];
+            unsigned e = h[s].mcodes[v];
+            k = q & 7u;
+            if (k == 0u)
+                lzmesh_s3_or(acc[0], laneb[0] * 8u, LZMESH_S3_META + N[0],
+                    l, e);
+            else
+                lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
+            N[k] += l;
+        }
+        for (q = 0u; q < (unsigned)strn[s]; q++) {
+            unsigned v = str[s][q];
+            unsigned l = h[s].lens[v];
+            unsigned e = h[s].codes[v];
+            k = q & 7u;
+            if (k == 0u)
+                lzmesh_s3_or(acc[0], laneb[0] * 8u, LZMESH_S3_META + N[0],
+                    l, e);
+            else
+                lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
+            N[k] += l;
+        }
+    }
+    for (k = 0u; k < 8u; k++)
+        N1[k] = N[k];
+    /* U4 S3-1 lane0-rule (N1==8 -> S2@N1-2; else lane0 falls back below). */
+    if (laneb[0] * 8u - LZMESH_S3_META > N1[0] && N1[0] == 8u)
+        N[0] = N1[0] - 2u;
+    for (q = 0u; q < rused; q++) {
+        unsigned v = rvals[q];
+        unsigned l = hlens[v];
+        unsigned e = hcodes[v];
+        k = q & 7u;
+        if (l == 0u || l > 10u)
+            return 0;
+        if (k == 0u)
+            lzmesh_s3_or(acc[0], laneb[0] * 8u,
+                LZMESH_S3_META + N[0], l, e);
+        else
+            lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
+        N[k] += l;
+    }
+    for (k = 0u; k < 8u; k++)
+        N2L[k] = N[k];
+    /* Per-lane verified-only trust (U5 idiom) + slot + coverage gates. */
+    {
+        unsigned okmask = 0u;
+        for (k = 0u; k < 8u; k++) {
+            unsigned m, mask, j, ok, kk;
+            if (laneb[k] == 0u)
+                continue;
+            if (bitc[k] == 0u)
+                continue;
+            if (k < distc)
+                continue; /* slot gate: suffix-slot lanes keep B-TAB */
+            m = bitc[k] & 7u;
+            kk = (8u - m) & 7u;
+            if (k == 0u) {
+                unsigned nV = laneb[0] * 8u - LZMESH_S3_META;
+                unsigned npay;
+                if (bitc[0] < LZMESH_S3_META)
+                    continue;
+                if (nV > N1[0] && N1[0] != 8u)
+                    continue; /* U5 lane0 fallback */
+                if (N2L[0] + LZMESH_S3_META < bitc[0] + kk)
+                    continue; /* coverage */
+                npay = bitc[0] - LZMESH_S3_META;
+                if (npay > nV)
+                    npay = nV;
+                ok = 1u;
+                for (j = 0u; j < npay; j++) {
+                    unsigned p = LZMESH_S3_META + j;
+                    unsigned a = (acc[0][p >> 3] >> (p & 7u)) & 1u;
+                    unsigned b = (lanebase[start[0] + (p >> 3)]
+                        >> (p & 7u)) & 1u;
+                    if (a != b) {
+                        ok = 0u;
+                        break;
+                    }
+                }
+            } else {
+                if (N2L[k] < bitc[k] + kk)
+                    continue; /* coverage: pads must lie in S2L */
+                ok = 1u;
+                for (j = 0u; j + 1u < laneb[k]; j++) {
+                    if (acc[k][j] != lanebase[start[k] + j]) {
+                        ok = 0u;
+                        break;
+                    }
+                }
+                if (ok) {
+                    mask = (m == 0u) ? 0xFFu : ((1u << m) - 1u);
+                    if (((acc[k][laneb[k] - 1u]
+                        ^ lanebase[start[k] + laneb[k] - 1u]) & mask)
+                        != 0u)
+                        ok = 0u;
+                }
+            }
+            if (ok)
+                okmask |= (1u << k);
+        }
+        for (k = 0u; k < 8u; k++) {
+            unsigned m, kk, last;
+            if (laneb[k] == 0u) {
+                sim_pad[k] = 0u;
+                continue;
+            }
+            m = bitc[k] & 7u;
+            kk = (8u - m) & 7u;
+            if (k == 0u) {
+                unsigned p, byte = 0u;
+                for (p = 0u; p < 8u; p++) {
+                    unsigned gp = (laneb[0] - 1u) * 8u + p;
+                    unsigned bit;
+                    if (gp < LZMESH_S3_META)
+                        bit = (lanebase[start[0] + (gp >> 3)]
+                            >> (gp & 7u)) & 1u;
+                    else
+                        bit = (acc[0][gp >> 3] >> (gp & 7u)) & 1u;
+                    byte |= bit << p;
+                }
+                last = byte;
+            } else {
+                last = acc[k][laneb[k] - 1u];
+            }
+            if (kk == 0u)
+                sim_pad[k] = 0u;
+            else
+                sim_pad[k] = (last >> m) & ((1u << kk) - 1u);
+        }
+        return (int)okmask;
+    }
+}
+
 /* GEN Huffman emit (L1-only). Streams in fetch order; S3.6 lane
  * chain; PAD1 + B-TAB pads. Returns bytes or 0 (RAW fallback). */
 static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
@@ -13085,6 +13359,10 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         int s3_ok = lzmesh_s3_padsim(
             str, strn, mode, h, distc, sufbits,
             dst + bo, start, laneb, bitc, s3_pad);
+        if (s3_ok == 0) /* V1: multi/lit-first/big-RAW fallback (U5 abstains) */
+            s3_ok = lzmesh_s3_padsim_v1(
+                str, strn, mode, h, distc, sufbits,
+                dst + bo, start, laneb, bitc, s3_pad);
         for (k = 0u; k < 8u; k++) {
             unsigned m = bitc[k] & 7u;
             unsigned kk = (8u - m) & 7u;
