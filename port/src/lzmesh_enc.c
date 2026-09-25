@@ -79,10 +79,11 @@ static int lzmesh_u1_strip(int level) {
 
 static const uint32_t lzmesh_u2_maxd[7] = /* S6.7; P3: L3 16->4096 exact
     * (HINT-FINDER-R1 sec6: 4095 take / 4096 skip, 3 seeds; old 16 was a
-    * stale placeholder), L6+ 134217728->unbounded (takes @40000 all
-    * levels; 2G upper bound unbedded, max probed 40000). Dead code (no
-    * callers; live path is the u37 table below) kept consistent. */
-    { 0u, 0u, 0u, 4096u, 65536u, 1048576u, 0xFFFFFFFFu };
+    * stale placeholder), L6+ 134217728->unbounded->1000000001 (Q4:
+    * ANSWER-P3-1 take d<=1e9 / skip d>=1e9+1 EXACT; strict-< table so
+    * entry = first-skip dist). Dead code (no callers; live path is the
+    * u37 table below) kept consistent. */
+    { 0u, 0u, 0u, 4096u, 65536u, 1048576u, 1000000001u };
 
 /* Take code (S5.8): rep0=0 rep1=-1 rep2=-2 fresh=dist>0; never sel3. */
 typedef struct { int code; uint32_t dist; uint32_t len; } lzmesh_u2_cand;
@@ -10246,12 +10247,14 @@ static void lzmesh_u37_g6_store_big(uint32_t *big,
  * size 28B; contents behavior-derived, never transcribed). idx =
  * min(len,6); reject iff dist >= cap (strict <). idx0-2 cap 0 =
  * reject (unreachable: every caller floors len>=3/5/6/7 first;
- * documents the no-short-path rule). idx6 = 0xFFFFFFFF = unbounded
- * (2G bound unbedded). Reps bypass (N1/N2). Byte-identical to the
+ * documents the no-short-path rule). idx6 = 1000000001 = first-skip
+ * dist (Q4: take d<=1e9 / skip d>=1e9+1 EXACT, ANSWER-P3-1, 2 seeds/
+ * side L6/L7/L8/L20 x e05/e09 + e01 spot; d-cap not n-cap).
+ * Reps bypass (N1/N2). Byte-identical to the
  * N1/O2 if-chain on all reachable (len,dist). */
 static const uint32_t lzmesh_p3_filt_maxd[7] = { 0u, 0u, 0u,
     LZMESH_U37_LOSSD_L3, LZMESH_U37_LOSSD_L4, LZMESH_U37_LOSSD_L5,
-    0xFFFFFFFFu };
+    1000000001u };
 
 static int lzmesh_u37_loss_ok(uint32_t len, uint32_t dist, int is_rep) {
     unsigned idx;
