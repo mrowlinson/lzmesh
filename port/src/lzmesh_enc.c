@@ -3586,6 +3586,45 @@ static int lzmesh_u21_over_veto(const uint8_t *s, size_t n, int level) {
     return 0;
 }
 
+/* T2 GEN-VETO (L5 only; LANE-T2): consecutive singleton runs with
+ * equal values spanning one gap >= 40 go GEN (oracle NEW-match at the
+ * later singleton), not rep-chain. Bedded on the s11-n257 family:
+ * gap 39 -> rep (IDENT), gap 40 -> NEW-40 (DIFF); value equality
+ * required (unequal pairs stay rep); single-gap required (split gaps
+ * 18+22 stay rep at dist 40/60); no match-len floor (NEW-3
+ * observed). u37 takes over and is byte-exact there (skip-stored
+ * source visible). Returns 1 to veto (decline u21). */
+static int lzmesh_t2_u21_gen_veto(const uint8_t *src, size_t size) {
+    size_t pos = 0u;
+    size_t prev_spos = 0u;
+    unsigned prev_sval = 0u;
+    int have_prev = 0;
+    size_t runs_between = 0u;
+    if (src == NULL || size <= 1u)
+        return 0;
+    while (pos < size) {
+        size_t j = pos + 1u;
+        unsigned r;
+        while (j < size && src[j] == src[pos])
+            j++;
+        r = (unsigned)(j - pos);
+        if (r == 1u) {
+            if (have_prev && runs_between == 1u
+                && src[pos] == prev_sval
+                && pos - prev_spos >= 40u)
+                return 1;
+            prev_spos = pos;
+            prev_sval = src[pos];
+            have_prev = 1;
+            runs_between = 0u;
+        } else {
+            runs_between++;
+        }
+        pos = j;
+    }
+    return 0;
+}
+
 int lzmesh_u21_want(const uint8_t *src, size_t size, int level) {
     uint32_t tokc, litc, lenC, lenB, modes, bo, fo, mnL;
     if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
@@ -3595,6 +3634,8 @@ int lzmesh_u21_want(const uint8_t *src, size_t size, int level) {
     if (!lzmesh_u21_layout(src, size, &tokc, &litc, &lenC, &lenB,
                            &modes, &bo, &fo, &mnL, level))
         return 0;
+    if (level == 5 && lzmesh_t2_u21_gen_veto(src, size))
+        return 0; /* T2 GEN-VETO: oracle goes NEW-match, u37 owns. */
     (void)tokc;
     (void)lenC;
     (void)lenB;
@@ -10194,10 +10235,18 @@ static uint32_t lzmesh_u37_extend(const uint8_t *src, size_t size,
  * sec4 "n-9 last eligible start" + "loop guard pos+9 vs len"): matches
  * starting past size-9 are ineligible (trailing lits + terminator
  * cover the tail). */
-static int lzmesh_u37_elig(size_t pos, size_t size) {
+static int lzmesh_u37_elig(size_t pos, size_t size, int relax) {
     if (pos + LZMESH_U37_MINREP > size)
         return 0;
-    if (pos + 9u > size)
+    /* T2 (LANE-T2): +9 tail bar kept for CUR probes (load-bearing:
+     * blanket removal regresses 98 e05 cells where the oracle goes
+     * lit+term in the last 8 bytes, e.g. s00-n255 NEW-5@250
+     * skipped). Challenger peeks (+1/+2, L5 only, relax=1) see past
+     * it: oracle skips ahead to end-zone matches there (s15-n53
+     * NEW-8@45/53 via +1, s14-n53 rep-7@45/53 via +2). Width safety
+     * for relaxed peeks comes from each caller's own guard (rep
+     * 2/4, MX 8, slot 7/5/3). */
+    if (!relax && pos + 9u > size)
         return 0;
     return 1;
 }
@@ -10213,9 +10262,10 @@ static int lzmesh_u37_elig(size_t pos, size_t size) {
  * L1/L9 keep loss_ok (unbedded there; N2 owns e05 slots). */
 static int lzmesh_u37_rep_best(const uint8_t *src, size_t size, size_t pos,
                                const uint32_t recent[4], unsigned nrep,
-                               uint32_t *blen, uint32_t *bdist, int level) {
+                               uint32_t *blen, uint32_t *bdist, int level,
+                               int relax) {
     unsigned j;
-    if (!lzmesh_u37_elig(pos, size))
+    if (!lzmesh_u37_elig(pos, size, relax))
         return 0;
     for (j = 0u; j < nrep; j++) {
         uint32_t r = recent[j];
@@ -10286,11 +10336,11 @@ static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
                              unsigned hb,
                              uint32_t *blen, uint32_t *bdist, int level,
                              size_t last_m, size_t last_end,
-                             int last_rep, uint32_t rep0) {
+                             int last_rep, uint32_t rep0, int relax) {
     int32_t q;
     uint32_t k5_flen = 0u, k5_fdist = 0u;
     int k5_have = 0;
-    if (!lzmesh_u37_elig(pos, size))
+    if (!lzmesh_u37_elig(pos, size, relax))
         return 0;
     if (pos + LZMESH_S2_MXLOAD > size || head == NULL || prev == NULL
         || hb == 0u || hb > 21u)
@@ -10355,9 +10405,10 @@ static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
 static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
                                 const uint32_t *big, const uint32_t *small,
                                 unsigned hb,
-                                uint32_t *blen, uint32_t *bdist) {
+                                uint32_t *blen, uint32_t *bdist,
+                                int relax) {
     uint32_t q;
-    if (!lzmesh_u37_elig(pos, size))
+    if (!lzmesh_u37_elig(pos, size, relax))
         return 0;
     if (pos + 7u <= size) {
         q = big[lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb)];
@@ -10415,23 +10466,24 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
                            unsigned hb,
                            const uint32_t recent[4], uint32_t *blen,
                            uint32_t *bdist, int *is_rep, int level,
-                           size_t last_m, size_t last_end, int last_rep) {
+                           size_t last_m, size_t last_end, int last_rep,
+                           int relax) {
     unsigned nrep = (level == 1) ? 1u : 3u;
     if (lzmesh_u37_rep_best(src, size, pos, recent, nrep, blen, bdist,
-                             level)) {
+                             level, relax)) {
         *is_rep = 1;
         return 1;
     }
     if (level == 1) {
         if (lzmesh_s2_mx_best(src, size, pos, head, prev, hb, blen,
                               bdist, level, last_m, last_end, last_rep,
-                              recent[0])) {
+                              recent[0], relax)) {
             *is_rep = 0;
             return 1;
         }
     } else {
         if (lzmesh_u37_slot_best(src, size, pos, big, small, hb, blen,
-                                 bdist)) {
+                                 bdist, relax)) {
             *is_rep = 0;
             return 1;
         }
@@ -11191,7 +11243,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             break;
         chave = lzmesh_u37_best(src, size, pos, head, prev, big, small,
                                 hb, recent, &clen, &cdist, &cis_rep,
-                                level, last_m, last_end, last_rep);
+                                level, last_m, last_end, last_rep, 0);
         /* J4 backext-1: hash-only backward extension before lazy
          * (HINT-BYTEEXACT-R1 sec4: dist+8<=pos, litlen>=1, P-1
          * matches; back capped by litrun; hit skips lazy).
@@ -11255,15 +11307,17 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                       pos, hb, level, stored);
             pre_stored = 1;
             r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent, 1u,
-                                         &r0len, &r0dist, level);
+                                         &r0len, &r0dist, level,
+                                         level == 5 ? 1 : 0);
             if (level == 1)
                 hhave = lzmesh_s2_mx_best(src, size, pos + 1u, head,
                                           prev, hb, &hlen, &hdist, level,
                                           last_m, last_end, last_rep,
-                                          recent[0]);
+                                          recent[0], 0);
             else
                 hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
-                                             small, hb, &hlen, &hdist);
+                                             small, hb, &hlen, &hdist,
+                                             level == 5 ? 1 : 0);
             /* I4 FIX-A: L5 n1 peek is 7B-only (beds 12/12). */
             if (level == 5 && hhave
                 && lzmesh_i4_tier(src, size, pos + 1u, big, small, hb)
@@ -11334,7 +11388,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (level == 9 && lzmesh_m4_on() && !chal_win) {
                 uint32_t n2len = 0u, n2dist = 0u;
                 if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
-                                        &n2len, &n2dist, level)
+                                        &n2len, &n2dist, level, 0)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
                     lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
                                      &i5md);
@@ -11355,7 +11409,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (level == 5 && !chal_win) {
                 uint32_t n2len = 0u, n2dist = 0u;
                 if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
-                                        &n2len, &n2dist, level)
+                                        &n2len, &n2dist, level, 1)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
                     lzmesh_k2_drain(head, prev, big, small, vis, src,
                                     size, hb, &k2q);
@@ -11446,6 +11500,20 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         {
             size_t m = pos, end = pos + (size_t)clen;
             size_t span_lo = chal_win ? m : m + 1u;
+            /* T2 SPAN40-FLUSH (L5 only; LANE-T2): NEW takes with
+             * run+mlen >= 40 store take-m IMMEDIATELY (no K2 lag for
+             * pm). Bedded: 6/7 big TAKESDIFF cells diverge where the
+             * oracle sees a take-m the port queued (s02/s03/s08/
+             * s10/s11/s16: source spans 44/182/69/102/47/62, all
+             * NEW takes; oracle takes dist == source-take-m).
+             * s11-n257 family pins the edge (span 39 hidden /
+             * 40 visible). NEW-ONLY (v3): v2 fired on REP too and
+             * over-stored (s00-n16384/s16-t478: oracle misses REP-m
+             * at spans 42/73). REP keeps K2 lag (beds E/F).
+             * pm-ONLY: v1 flushed span too and flooded single-slots
+             * with zeros (12 NEW sparse). Span/windows keep lagging. */
+            int t2_big = (level == 5 && !cis_rep
+                && (size_t)litrun + (size_t)clen >= 40u) ? 1 : 0;
             if (level == 5) {
                 /* K2: NEW take stores flush the queue (bed I 6/6);
                  * REP take stores do not (beds E/F 14/14).
@@ -11476,6 +11544,12 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         k2e.plo = span_lo;
                         k2e.phi = end;
                         k2e.pok = 1;
+                        if (t2_big && k2e.pmok) {
+                            /* T2 SPAN40: pm immediate, span still lags. */
+                            lzmesh_u37_g6_store(big, small, src, size,
+                                                k2e.pm, hb);
+                            k2e.pmok = 0;
+                        }
                         if (!lzmesh_k2_append(&k2q, &k2e)) {
                             lzmesh_k2_free(&k2q);
                             free(i5v); free(i5m); /* I5 */
@@ -11506,6 +11580,12 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         k2e.plo = span_lo;
                         k2e.phi = end;
                         k2e.pok = 1;
+                        if (t2_big && k2e.pmok) {
+                            /* T2 SPAN40: pm immediate, span still lags. */
+                            lzmesh_u37_g6_store(big, small, src, size,
+                                                k2e.pm, hb);
+                            k2e.pmok = 0;
+                        }
                         if (!lzmesh_k2_append(&k2q, &k2e)) {
                             lzmesh_k2_free(&k2q);
                             free(i5v); free(i5m); /* I5 */
@@ -11532,6 +11612,12 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         if (!chal_win && !pre_stored && cis_rep) {
                             k2e.pm = m;
                             k2e.pmok = 1;
+                        }
+                        if (t2_big && k2e.pmok) {
+                            /* T2 SPAN40: pm immediate, span still lags. */
+                            lzmesh_u37_g6_store(big, small, src, size,
+                                                k2e.pm, hb);
+                            k2e.pmok = 0;
                         }
                         if (!lzmesh_k2_append(&k2q, &k2e)) {
                             lzmesh_k2_free(&k2q);
@@ -14073,20 +14159,12 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             free(h3b);
         }
     }
-    /* E3 WEAK-PARSE KEEP-STOP (L5 only): parses whose every take is <=7
-     * at 10<=n<=64 are oracle-STORE (keep-bail; D2 exact-est owns the
-     * general rule). Evidence tmp/e3/mine.txt: zero in-corpus agree
-     * cells with maxlen<=7 (s11-n50-alphabet e05 regressed COMP 01/51
-     * vs oracle STORE). Terminator mlen 2 never trips the max. */
-    if (level == 5 && size >= 10u && size <= 64u) {
-        uint32_t mx = 0u;
-        for (t = 0u; t < ntok; t++) {
-            if (toks[t].mlen > mx)
-                mx = toks[t].mlen;
-        }
-        if (mx <= 7u)
-            goto out;
-    }
+    /* T2 (LANE-T2): E3 WEAK-PARSE KEEP-STOP (L5, 10<=n<=64, mx<=7 ->
+     * decline) REMOVED. Falsified: s14-n53-alphabet e05 is oracle-COMP
+     * with oracle-parse max 7 (post elig-fix port parse identical,
+     * comp_keep keeps: TIER-1 53>41 + TIER-2 51<=53). The stop's
+     * s11-n50 protection is subsumed by comp_keep TIER-2 (full
+     * battery NEW 0 without the stop). */
     /* L6 SECOND-RUN KEEP-STOP (L5 only; owner: L6): parses whose second
      * take has litrun>=3 at 10<=n<=64 are oracle-STORE (RAW path).
      * Evidence tmp/l6/: 74/74 corpus fires + 31/31 holdout fires STORED
