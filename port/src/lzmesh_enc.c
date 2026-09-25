@@ -12582,8 +12582,13 @@ static int lzmesh_h5_genhuff_on(int level) {
 
 /* === H3 SPLIT: GEN multi-COMP chaining (owner: H3) === */
 /* Budgets B0/B1/B2 via u3 (16384/32768/62448). Max footer M0=B0+7,
- * M1=B1+6, M2=B2+6 (black-box: full spends <=M, exact-B cuts). TEST2
- * tail<9 absorbs, >=9 splits. Finder/recents carry across blocks
+ * M1=B1+6, M2=B2+6 (black-box: full spends <=M). P2 TAILSPLIT
+ * (HINT-TAILSPLIT-R1): overshoot-one (Sb<=B joins) + M ceiling
+ * (Sn<=M) + short-prospective (Sb+lr<=B for L<LSTAR, L1-REP
+ * exempt). End rule close-type dependent: take-close rem<=8
+ * (TEST2 kept) + S0<=M+4 last-take rem>=9 (bedded); lit-close
+ * rem<=17 blk0 / rem<=53 blk1 take-free schedule.
+ * Finder/recents carry across blocks
  * (tables never cleared, absolute pos, recents init once). First
  * block pre-emits lit0 (first byte free, litc>=1); later no pre-emit
  * (litc may be 0). Per-block TIER-1 ds>fo, no local TIER-2; global
@@ -12593,6 +12598,18 @@ static int lzmesh_h5_genhuff_on(int level) {
 #define LZMESH_H3_M1 32774u
 #define LZMESH_H3_M2 62454u
 #define LZMESH_H3_SPLITMIN 9u
+/* P2 TAILSPLIT (HINT-TAILSPLIT-R1): mid-input take joins iff Sb<=B
+ * (overshoot-one; counted-S'' frame Sb''<=B-1) AND Sn<=M (non-strict
+ * ceiling) AND (Sb+lr<=B OR L>=LSTAR) for L<LSTAR short takes
+ * (L1-REP exempt). LSTAR in {6..9} OPEN (L6-8 unseen at edge);
+ * default 6 = memo prediction (filter-tier/L1-min-6). End rule is
+ * close-type dependent: take-close rem<=8 any block (kept TEST2) +
+ * S0<=M+4 for last-take rem>=9 (bedded 0/1 x e01/e05/e09);
+ * lit-close rem<=17 blk0 / rem<=53 blk1 in take-free schedule
+ * (blk2+ 8: OPEN). */
+#define LZMESH_H3_LSTAR 6u
+#define LZMESH_H3_ENDALLOW0 17u
+#define LZMESH_H3_ENDALLOW1 53u
 
 typedef struct {
     size_t off;
@@ -12667,10 +12684,66 @@ static void lzmesh_h3_term(const lzmesh_u37_tok *toks, size_t ntok,
     }
 }
 
+/* GEN take-free lit-close schedule (HINT-TAILSPLIT-R1 sec3/5): caps
+ * 16385 once (B0+1 pre-emit), 32768 once (B1), then 62448 repeating
+ * (B2); end-absorb rem<=17 blk0, rem<=53 blk1, rem<=8 blk2+ (blk2
+ * TBD-unbedded, keeps TEST2 shape). u20 untouched (E00-owned). */
+static int lzmesh_h3_lit_nblocks(size_t size) {
+    size_t r;
+    int k;
+    if (size < 10u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (size <= (size_t)LZMESH_U20_B0DS + (size_t)LZMESH_H3_ENDALLOW0)
+        return 1;
+    r = size - (size_t)LZMESH_U20_B0DS;
+    k = 1;
+    for (;;) {
+        size_t cap = (k == 1) ? (size_t)LZMESH_U20_B1DS
+                              : (size_t)LZMESH_U20_B2DS;
+        size_t allow = (k == 1) ? (size_t)LZMESH_H3_ENDALLOW1 : 8u;
+        if (r <= cap)
+            return k + 1;
+        if (r - cap <= allow)
+            return k + 1;
+        r -= cap;
+        k++;
+    }
+}
+
+static int lzmesh_h3_lit_block(size_t size, int k, unsigned i, size_t *off,
+                               size_t *bs) {
+    size_t p;
+    if (off == NULL || bs == NULL || k < 1 || (int)i >= k)
+        return 0;
+    if (k != lzmesh_h3_lit_nblocks(size))
+        return 0;
+    if (i == 0u)
+        p = 0u;
+    else if (i == 1u)
+        p = (size_t)LZMESH_U20_B0DS;
+    else
+        p = (size_t)LZMESH_U20_B0DS + (size_t)LZMESH_U20_B1DS
+            + (size_t)(i - 2u) * (size_t)LZMESH_U20_B2DS;
+    *off = p;
+    if (i == (unsigned)k - 1u) {
+        if (size < p)
+            return 0;
+        *bs = size - p;
+        return *bs != 0u;
+    }
+    if (i == 0u)
+        *bs = (size_t)LZMESH_U20_B0DS;
+    else if (i == 1u)
+        *bs = (size_t)LZMESH_U20_B1DS;
+    else
+        *bs = (size_t)LZMESH_U20_B2DS;
+    return 1;
+}
+
 /* Find GEN block cuts from global takes (causal, prefix-frozen).
  * Returns nblocks>=1 with *out malloced (caller frees), 0 on fail. */
 static size_t lzmesh_h3_split(const lzmesh_u37_tok *toks, size_t n_real,
-                              uint32_t gterm, size_t size,
+                              uint32_t gterm, size_t size, int level,
                               lzmesh_h3_blk **out) {
     lzmesh_h3_blk *b = NULL;
     size_t cap = 16u, nb = 0u, i;
@@ -12817,7 +12890,13 @@ static size_t lzmesh_h3_split(const lzmesh_u37_tok *toks, size_t n_real,
             uint32_t esc_t =
                 lzmesh_h3_tok_esc((uint32_t)rem, 2u, 0);
             uint32_t tc = 1u + esc_t + (uint32_t)rem;
-            if (S_new + tc <= M) {
+            /* P2 take-close end rule (bedded tmp/p2/p2mid*.py): rem<=8
+             * absorbs above (TEST2); rem>=9 absorbs iff S0<=M+4
+             * (S0=S_new+tc). edges exact: blk0 e05 3 pre x2 tails +
+             * e01/e09 2 pre each, blk1 e05 4 pre, all S0=M+4 absorb /
+             * M+5 split at prefix end. (ii)/tl5/rand4 consistent
+             * (rem<=8 uncapped). blk2 +4 by analogy (bedded 0/1). */
+            if (S_new + tc <= M + 4u) {
                 if (nb + 1u >= cap) {
                     size_t nc = cap * 2u;
                     lzmesh_h3_blk *nb2 =
@@ -12869,7 +12948,18 @@ static size_t lzmesh_h3_split(const lzmesh_u37_tok *toks, size_t n_real,
             uint32_t B = lzmesh_u3_budget_for(blk);
             uint32_t M = lzmesh_h3_max_for(blk);
             uint32_t cn = cost[i + 1u];
-            if (S_new == B || S_new + cn > M) {
+            uint32_t Cb_new = S_new - (blk == 0u ? 1u : 0u);
+            int cut = 0;
+            if (Cb_new >= B) {
+                cut = 1;
+            } else if (S_new + cn > M) {
+                cut = 1;
+            } else if (toks[i + 1u].mlen < LZMESH_H3_LSTAR
+                && !(level == 1 && !toks[i + 1u].is_new)
+                && Cb_new + toks[i + 1u].litrun > B - 1u) {
+                cut = 1;
+            }
+            if (cut) {
                 if (nb + 1u >= cap) {
                     size_t nc = cap * 2u;
                     lzmesh_h3_blk *nb2 =
@@ -12915,7 +13005,7 @@ static size_t lzmesh_h3_split(const lzmesh_u37_tok *toks, size_t n_real,
             nb++;
             goto done;
         }
-        k = lzmesh_u20_nblocks(size);
+        k = lzmesh_h3_lit_nblocks(size);
         if (k < 1)
             goto fail;
         while ((size_t)k + nb >= cap) {
@@ -12933,8 +13023,8 @@ static size_t lzmesh_h3_split(const lzmesh_u37_tok *toks, size_t n_real,
         }
         for (qi = 0; qi < k; qi++) {
             size_t off2, bs2;
-            if (!lzmesh_u20_block(size, k, (unsigned)qi, &off2,
-                                  &bs2))
+            if (!lzmesh_h3_lit_block(size, k, (unsigned)qi, &off2,
+                                     &bs2))
                 goto fail;
             if (bs2 == 0u)
                 goto fail;
@@ -13567,7 +13657,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         uint32_t h3tr = 0u;
         lzmesh_h3_blk *h3b = NULL;
         lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
-        h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, &h3b);
+        h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b);
         if (h3n == 0u || h3b == NULL) {
             if (h3b != NULL)
                 free(h3b);
