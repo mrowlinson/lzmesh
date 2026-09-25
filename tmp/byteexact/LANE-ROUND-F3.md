@@ -1,4 +1,4 @@
-# LANE-ROUND-F3 (wave-S ROUND-F3: store-gate v2 FALSIFIED + V2/U9 re-verify). verdict: gate falsified-ship (K=6 NEW1, K=0 NEW1, opt-in-off); V2+U9 re-verify => 5 flips NEW 0 (TBD verify).
+# LANE-ROUND-F3 (wave-S ROUND-F3: store-gate v2 FALSIFIED + V2/U9 re-verify). verdict: gate falsified-ship (opt-in-off); re-verify 5 flips NEW 0 SHIP (full 55->50, hold 14->13).
 
 branch lanes/lane-4 @ 966e5fbf + F3 store-gate (knob LZMESH_F3_STOREG default 0) + V2re + U9re picks.
 cells: gate-hunt s08/s07/s09/s02/s10/s01-n65535 (0 shipped); re-verify U9-4 (s01-n127/s08-n32768/s10-n1000/s12-n4096 e09) + V2-1 (s06-n262144-sparse e05), ALL fresh (NOT fresh1 span-4/e05-2). NOT e01touch, NOT other-e05 (owned).
@@ -34,11 +34,24 @@ cells: gate-hunt s08/s07/s09/s02/s10/s01-n65535 (0 shipped); re-verify U9-4 (s01
 
 ## 4. mailbox (quota: 2 Qs filed)
 
-- Q-lane-4-6 (duel-tie corroboration: s10#2426 + s01-n65535#16/#215 recency-vs-frequency + scope + BED-DUELTIE status). UNANSWERED at draft.
-- Q-lane-4-7 (+1-len class store-gate discriminator: 8 sites, hypotheses (a)/(b)/(c), query-innocent confirm). UNANSWERED at draft.
+- Q-lane-4-6 (duel-tie corroboration: s10#2426 + s01-n65535#16/#215 recency-vs-frequency + scope + BED-DUELTIE status). UNANSWERED at commit (s10 now 1-div #2426-only => Q-6 answer directly shippable next wave).
+- Q-lane-4-7 (+1-len class store-gate discriminator: 8 sites, hypotheses (a)/(b)/(c), query-innocent confirm). UNANSWERED at commit (lane-side: pair-local ALL dead; walk-phase/thinning survives as hypothesis (b)).
 - consumed: A-lane-4-3 (BED-KA survives; s08 diff-key leg; s14 spanSKIP-scope) + A-lane-4-4 (s15 shared/W-stand-down; length-first 1/1) + A-lane-4-5 (kill-list + offset-depth lead, EXTENDED-then-KILLED lane-side w/ 768/269) + A-U-MERGE3-2 (tie datum s10#2426) + A-F1-1/2 + A-round-f2-1/2/3 (read; owned elsewhere, not applied).
 - PARTIAL-lane-4 touched; CLAIM-lane-4 live; answers/ rechecked <=15min throughout.
 
-## 5. gates + repro (TBD)
+## 5. re-verify (V2re 8252325f + U9re 3207032e onto F2C-tip)
 
-build 0 warn; root test; port unit; smoke x4; pins (tmp/f3_pins.py); full-4sel battery gate-on (tmp/f3/full-gate*) + holdout.
+- picks: V2 clean (h3_split NEW-only, split code far from i5); U9 2 conflicts (md struct + mode_init, same insertion points as F3 f3skip/u9... resolved keep-both); U9 span-h2 narrow auto-merged (independent table from F3 h3-gate). F3 knob default-off throughout (inert).
+- full-4sel (12784): 55 -> 50, FIXED exactly U9-4 (s01-n127/s08-n32768/s10-n1000/s12-n4096 e09) + V2-1 (s06-n262144-sparse e05), NEW 0 (616.5s). == merge3-union (V1-19+trio-3+U9-4+V2-1=27; 77-27=50) as predicted.
+- holdout (3008): 14 -> 13, FIXED s18-n4096 e09 (U9 s18 bonus), NEW 0.
+- EVO exactly 2 (p_sha census, 0 interaction): s10-n100k CONVERGING (2 divs -> 1 (#2426 tie only; #10 healed by SKIP-narrow; p_len 17361->17360 = oracle); #2426 = Q-6 bed, open next wave); s16-n9999 LATERAL (fdiv#71 unmoved (0,4,111)/(2,4,7)).
+- gates: build 0 warn; root ROOT-TEST-GREEN; port unit all fail=0 (s3padsim 2/2: V1 pin holds under U9+V2); smoke e00/e01/e05/e09 1232/0 x4 PASS; pins U9-4+V2-1+trio IDENT, s04-n1000-e09 IDENT (gate-off clean).
+- evidence (uncommitted): tmp/f3/{full-gate* (K=6 falsify), full-v2u9*, hold-v2u9*, smoke-*, f3_*.py}; picked tmp/f1 + tmp/u9r evidence left uncommitted (F1/F2 precedent).
+
+## 6. repro
+
+git worktree list # tmp/wt-lane-4 lanes/lane-4
+make -C tmp/wt-lane-4/port -j4 # 0 warnings
+python3 tmp/wt-lane-4/tmp/f3_pins.py # (env unset) trio IDENT; U9-4/V2-1 IDENT post-pick
+battery: port/tests/battery/battery.py --oracle tmp/portrepo/oracle_probe --port tmp/wt-lane-4/port/port_cli --out <dir> --seeds 17 --seed-offset 0 --selectors e00,e01,e05,e09 --tier full # 50 = 55 -5 NEW 0
+holdout: same --seeds 4 --seed-offset 17 # 13 = 14 -1 NEW 0

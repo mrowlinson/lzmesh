@@ -10865,6 +10865,8 @@ typedef struct {
     int rsp;   /* LZMESH_I5_SPAN: big rule 0..5 (default 5, M3) */
     int rss;   /* LZMESH_I5_SSPAN: small rule 0..5 (default 5, L4) */
     uint32_t *f3skip; /* F3: per-h3slot pos skipped by gate (NULL off) */
+    int u9;    /* LZMESH_U9_SKIP: M3-h2 narrow 0=stock 1=itm4 2=tendi3 3=td8
+                * 4=1|2 5=td8+itm2 6=td8+itm2+tendi4 (default 6, U9) */
 } lzmesh_i5_mode;
 static int lzmesh_i5_env(const char *name, int dflt) {
     const char *e = getenv(name);
@@ -10877,6 +10879,7 @@ static void lzmesh_i5_mode_init(lzmesh_i5_mode *md) {
     md->rsp = lzmesh_i5_env("LZMESH_I5_SPAN", 5);
     md->rss = lzmesh_i5_env("LZMESH_I5_SSPAN", 5);
     md->f3skip = NULL;
+    md->u9 = lzmesh_i5_env("LZMESH_U9_SKIP", 6);
 }
 static int lzmesh_i5_isrun(const uint8_t *src, size_t size, size_t i) {
     return i + 1u < size && src[i] == src[i + 1u];
@@ -11044,8 +11047,28 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
             int end1 = (tend > 0u && i + 1u == tend);
             if (!end1 && cur == LZMESH_U2_EMPTY
                 && (tlen == 6u || tlen == 7u) && tlo == tm + 1u
-                && tdist <= 19u && tdist >= 8u)
-                skip = 1;
+                && tdist <= 19u && tdist >= 8u) {
+                int u9 = md->u9;
+                size_t itm = (i > tm) ? i - tm : 0u;
+                size_t tdi = (tend > i) ? tend - i : 0u;
+                int keep = (u9 == 1 && itm >= 4u)
+                    || (u9 == 2 && tdi <= 3u)
+                    || (u9 == 3 && tdist > 8u)
+                    || (u9 == 4 && (itm >= 4u || tdi <= 3u))
+                    || (u9 == 5 && (tdist > 8u || itm > 2u))
+                    || (u9 == 6
+                        && (tdist > 8u || itm > 2u || tdi < 4u));
+                if (keep)
+                    skip = 0;
+                else
+                    skip = 1;
+                if (getenv("LZMESH_U9_SKIPSITES") != NULL)
+                    fprintf(stderr,
+                        "U9SKIP/%s i=%u tm=%u tend=%u tlo=%u td=%u tlen=%u\n",
+                        skip ? "skip" : "keep", (unsigned)i, (unsigned)tm,
+                        (unsigned)tend, (unsigned)tlo, (unsigned)tdist,
+                        (unsigned)tlen);
+            }
         } else if (cur != LZMESH_U2_EMPTY && cur < size) {
             if (r == 1)
                 skip = (cur > 1u)
@@ -13681,6 +13704,7 @@ static size_t lzmesh_h3_split(const lzmesh_u37_tok *toks, size_t n_real,
     uint32_t tokb = 0u, lenb = 0u;
     uint32_t *cost = NULL, *esc = NULL;
     (void)gterm;
+    (void)level; /* F1/V2: short-prospective now level-free (NEW-only). */
     if (toks == NULL || out == NULL || size < 4u)
         return 0u;
     if (n_real > size)
@@ -13883,8 +13907,13 @@ static size_t lzmesh_h3_split(const lzmesh_u37_tok *toks, size_t n_real,
             } else if (S_new + cn > M) {
                 cut = 1;
             } else if (toks[i + 1u].mlen < LZMESH_H3_LSTAR
-                && !(level == 1 && !toks[i + 1u].is_new)
+                && toks[i + 1u].is_new
                 && Cb_new + toks[i + 1u].litrun > B - 1u) {
+                /* F1/V2 port of abd3c71e: short-prospective is NEW-only.
+                 * REP takes join regardless of litrun fit (s06-n262144
+                 * e05: L5-REP lr1 joins at counted prospective B where
+                 * port cut; memo 24/24 short-prospective cuts are NEW,
+                 * 0 REP, in 800+ rows; subsumes L1-REP exemption). */
                 cut = 1;
             }
             if (cut) {
