@@ -7787,32 +7787,28 @@ static int lzmesh_u35_no_fresh6(const uint8_t *s, size_t n) {
     return 1;
 }
 
-/* No rep0-2B head in the L1 step1-take zone (P<=257). Heads at P>=258
- * always MISS (P/S parity, Q28 chain, anchor 1 fixed: no takes to
- * shift it). P==0 impossible (needs s[-1]). */
+/* No triple-head on the L1 stride chain (U1: R22 P<=257 + TAILREP
+ * FALSIFIED 26/26 -- s07-class oracle takes rep triples at 329..4073;
+ * take iff triple-head visited by the step-1+(lit>>8) chain from 1
+ * with p+9<=n elig; doubles never take (T1d); offchain small-tail
+ * r+t>=10 never takes (T1g 7/7). Beds tmp/u1_bed_t1*.py. First-take
+ * existence only: later takes re-anchor the chain, which the u37
+ * parse (not the cert) replays. P==0 impossible (needs s[-1]). */
 static int lzmesh_u35_no_rep_take(const uint8_t *s, size_t n) {
-    size_t p;
+    size_t p, litpos;
     if (s == NULL)
         return 0;
     if (n < 3u)
         return 1;
-    for (p = 1u; p + 1u < n; p++) {
-        if (s[p - 1u] == s[p] && s[p] == s[p + 1u]) {
-            if (p <= (size_t)LZMESH_U35_P1VIS_MAX) {
-                /* R22-TAILREP (FIX-Q): oracle L1 rep0 take fires iff
-                 * run+tail>=10 (tail=n-P; 60-cell FIXN64+P46 map + 8
-                 * disambig probes; r+t<=9 -> tok=1 no-take). Veto
-                 * only firing heads. */
-                size_t lo = p - 1u, hi = p + 1u, r;
-                while (lo > 0u && s[lo - 1u] == s[p])
-                    lo--;
-                while (hi + 1u < n && s[hi + 1u] == s[p])
-                    hi++;
-                r = hi - lo + 1u;
-                if (r + (n - p) >= 10u)
-                    return 0;
-            }
-        }
+    p = 1u;
+    litpos = 1u;
+    while (p < n) {
+        if (p + 9u > n)
+            break;
+        if (s[p] == s[p - 1u] && s[p + 1u] == s[p])
+            return 0;
+        p += (p - litpos) >> 8;
+        p += 1u;
     }
     return 1;
 }
