@@ -7787,32 +7787,28 @@ static int lzmesh_u35_no_fresh6(const uint8_t *s, size_t n) {
     return 1;
 }
 
-/* No rep0-2B head in the L1 step1-take zone (P<=257). Heads at P>=258
- * always MISS (P/S parity, Q28 chain, anchor 1 fixed: no takes to
- * shift it). P==0 impossible (needs s[-1]). */
+/* No triple-head on the L1 stride chain (U1: R22 P<=257 + TAILREP
+ * FALSIFIED 26/26 -- s07-class oracle takes rep triples at 329..4073;
+ * take iff triple-head visited by the step-1+(lit>>8) chain from 1
+ * with p+9<=n elig; doubles never take (T1d); offchain small-tail
+ * r+t>=10 never takes (T1g 7/7). Beds tmp/u1_bed_t1*.py. First-take
+ * existence only: later takes re-anchor the chain, which the u37
+ * parse (not the cert) replays. P==0 impossible (needs s[-1]). */
 static int lzmesh_u35_no_rep_take(const uint8_t *s, size_t n) {
-    size_t p;
+    size_t p, litpos;
     if (s == NULL)
         return 0;
     if (n < 3u)
         return 1;
-    for (p = 1u; p + 1u < n; p++) {
-        if (s[p - 1u] == s[p] && s[p] == s[p + 1u]) {
-            if (p <= (size_t)LZMESH_U35_P1VIS_MAX) {
-                /* R22-TAILREP (FIX-Q): oracle L1 rep0 take fires iff
-                 * run+tail>=10 (tail=n-P; 60-cell FIXN64+P46 map + 8
-                 * disambig probes; r+t<=9 -> tok=1 no-take). Veto
-                 * only firing heads. */
-                size_t lo = p - 1u, hi = p + 1u, r;
-                while (lo > 0u && s[lo - 1u] == s[p])
-                    lo--;
-                while (hi + 1u < n && s[hi + 1u] == s[p])
-                    hi++;
-                r = hi - lo + 1u;
-                if (r + (n - p) >= 10u)
-                    return 0;
-            }
-        }
+    p = 1u;
+    litpos = 1u;
+    while (p < n) {
+        if (p + 9u > n)
+            break;
+        if (s[p] == s[p - 1u] && s[p + 1u] == s[p])
+            return 0;
+        p += (p - litpos) >> 8;
+        p += 1u;
     }
     return 1;
 }
@@ -11199,6 +11195,22 @@ static int lzmesh_t4_peek_on(void) {
     }
     return on;
 }
+/* U3: short-NEW-FAR take span immediate (LANE-U3). Default K=3
+ * (LZMESH_U3_IMM overrides, 0=off): L9 NEW take with clen<=K and
+ * cdist>19 runs i5_catchup immediately instead of queueing (s10-n63
+ * e09: m38 NEW L3 td21 span visible at query@41; queued span lands
+ * one query late). REP takes always queue (T4). K=3 minimal (K>=5
+ * breaks s10; K=4 untested-vs-3, 3 is conservative). td>19 gated by
+ * s05-n129 (NEW L3 td8 must queue). */
+static int lzmesh_u3_imm_k(void) {
+    static int init = 0, k = 3;
+    if (!init) {
+        const char *e = getenv("LZMESH_U3_IMM");
+        k = (e == NULL) ? 3 : atoi(e);
+        init = 1;
+    }
+    return k;
+}
 static int lzmesh_t4_append(lzmesh_t4_q *q, const lzmesh_t4_pend *e) {
     if (q->n == q->cap) {
         size_t ncap = (q->cap == 0u) ? 16u : q->cap * 2u;
@@ -11399,6 +11411,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
         int pre_stored = 0, chal_win = 0, j4_hit = 0;
+        int j31have = 0; /* U2: +2-win skipped lit queued (K2 lag) */
+        size_t j31p1 = 0u;
         /* H1: no loop-top catch-up (ins advances at takes only). */
         if (pos + LZMESH_U37_MINREP > size)
             break;
@@ -11581,8 +11595,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             }
             /* J3 +2 leg (L5 only): both +1 legs lost; rep0-only at P+2
              * (hint-sec4 third challenger; u3_lazy_decide semantics).
-             * The skipped P+1 is consumed as a literal, mirroring the
-             * skip walk (flush, then immediate visit). */
+             * The skipped P+1 is consumed as a literal.
+             * U2: P+1 joins the K2 lag (queued with the take's own
+             * catch-up; flushed at a LATER trigger) instead of
+             * storing immediately: s14 take@24598 (P=24596) skips
+             * 24597 and the NEXT query (t660, abutting: take end ==
+             * M660) must read pre-skip tables (oracle's 19487, not
+             * the 24597 shadow). Readers 100s of takes later (s14
+             * take@17803 reads J3+1 14042; s08 take@27143 reads
+             * 27124; s11 take@20596 reads 8804; s04 take@47794 reads
+             * 32824) see it post-flush. Immediate small-only
+             * overfires (32 NEW e05); width predicates overfit.
+             * Recorded here, queued below right after this take's
+             * store-drain (NEW/gapped-REP) and before the take's
+             * own entry, so it is neither flushed in the same
+             * iteration nor wins over the take's span. */
             if (level == 5 && !chal_win) {
                 uint32_t n2len = 0u, n2dist = 0u;
                 if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
@@ -11590,9 +11617,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
                     lzmesh_k2_drain(head, prev, big, small, vis, src,
                                     size, hb, &k2q);
-                    lzmesh_h1_store_visit(head, prev, big, small, src,
-                                          size, pos + 1u, hb, level,
-                                          stored);
+                    j31have = 1;
+                    j31p1 = pos + 1u;
                     litrun += 2u;
                     pos += 2u;
                     clen = n2len;
@@ -11714,6 +11740,32 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (!cis_rep || ins != m)
                     lzmesh_k2_drain(head, prev, big, small, vis, src,
                                     size, hb, &k2q);
+                /* U2: queued J3+1 (recorded at the +2 win above, all
+                 * three take shapes): pm-only entry BEFORE the take's
+                 * own entry so the take's span (flushed later in the
+                 * same drain) keeps newest-wins over it — base order
+                 * was skip-then-span (s07-n1000 take@309 skips 308,
+                 * span-shadows it; reversed order unshadows a
+                 * spurious NEW-43@404). Queued after this take's
+                 * store-drain so it is not flushed in the same
+                 * iteration (s14 t660 reads pre-skip 19487). */
+                if (j31have) {
+                    lzmesh_i4_pend k2j;
+                    k2j.plo = 0u;
+                    k2j.phi = 0u;
+                    k2j.pm = j31p1;
+                    k2j.wlo = 0u;
+                    k2j.wm = 0u;
+                    k2j.pok = 0;
+                    k2j.pmok = 1;
+                    k2j.wok = 0;
+                    if (!lzmesh_k2_append(&k2q, &k2j)) {
+                        lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+                        free(i5v); free(i5m); /* I5 */
+                        return 0;
+                    }
+                    j31have = 0;
+                }
                 if (ins == m) {
                     if (cis_rep) {
                         /* K2: abutting REP queues its own catch-up
@@ -11858,7 +11910,18 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     t4e.pm = m;
                     t4e.pmok = 1;
                 }
-                if (!lzmesh_t4_append(&t4q, &t4e)) {
+                /* U3: short-NEW-FAR take span immediate (LANE-U3).
+                 * s10-n63 (NEW L3 td21) span visible next query;
+                 * s05-n129 (NEW L3 td8) span queued (else d1 beats
+                 * oracle d2 at query@30). td>19 only (M3-window
+                 * top; td<=19 keeps queue: conservative). */
+                if (!cis_rep && lzmesh_u3_imm_k() > 0
+                    && clen <= (uint32_t)lzmesh_u3_imm_k()
+                    && cdist > 19u)
+                    lzmesh_i5_catchup(head, prev, big, small, vis, src,
+                                      size, ins, m, end, hb, level,
+                                      span_lo, i5v, i5m, cdist, &i5md);
+                else if (!lzmesh_t4_append(&t4q, &t4e)) {
                     lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
                     free(i5v); free(i5m); /* I5 */
                     free(stored); /* S4 */
