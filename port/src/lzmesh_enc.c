@@ -10960,9 +10960,11 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
  * all head-eq gated; h2 mirrors the mid joint on empty slots with
  * 8 <= take-dist <= 19 (M3; s00 needs td8, s11 over-fires td1).
  * L4: occupant==tlo is own span-start (agreed-fresh) => STORE.
- * O3: end-1 skip iff slot EMPTY (s01-n511 stores @74; s02-n257 needs
- * EMPTY @141); take-m skip iff occupant != tlo (s05-n129 stores @19;
- * s04-n46 needs cur==tm @4). Both L9-only via i5_span call sites. */
+ * O3: take-m skip iff occupant != tlo (s05-n129 stores @19;
+ * s04-n46 needs cur==tm @4). L9-only via i5_span call sites.
+ * Q1: h3 end-1 skip iff runlen>=4 (n=15 natural 3|4 exact + RIG2 causal
+ * s14@25 rl3->5 STORE->SKIP at fixed EMPTY slot/geometry; EMPTY dead).
+ * h3 path only; h2 end-1 untouched (boundary open, filed). L9-only. */
 static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                            const uint8_t *src, size_t size, size_t i,
                            unsigned hb, const unsigned char *i5v,
@@ -10981,9 +10983,11 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
             size_t tlen = (tend > tm) ? tend - tm : 0u;
             int end1 = (tend > 0u && i + 1u == tend);
             if (end1) {
-                if (i + 1u < size && src[i] == src[i + 1u]
-                    && (cur == LZMESH_U2_EMPTY
-                        || !lzmesh_o3_env("LZMESH_O3_END1")))
+                /* Q1: runlen = fwd byte-run from i; skip iff >=4. */
+                size_t rl = 1u;
+                while (i + rl < size && src[i + rl] == src[i])
+                    rl++;
+                if (rl >= 4u)
                     skip = 1;
             } else if (cur != LZMESH_U2_EMPTY && cur < size
                 && tdist <= 19u
