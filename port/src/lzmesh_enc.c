@@ -11195,6 +11195,22 @@ static int lzmesh_t4_peek_on(void) {
     }
     return on;
 }
+/* U3: short-NEW-FAR take span immediate (LANE-U3). Default K=3
+ * (LZMESH_U3_IMM overrides, 0=off): L9 NEW take with clen<=K and
+ * cdist>19 runs i5_catchup immediately instead of queueing (s10-n63
+ * e09: m38 NEW L3 td21 span visible at query@41; queued span lands
+ * one query late). REP takes always queue (T4). K=3 minimal (K>=5
+ * breaks s10; K=4 untested-vs-3, 3 is conservative). td>19 gated by
+ * s05-n129 (NEW L3 td8 must queue). */
+static int lzmesh_u3_imm_k(void) {
+    static int init = 0, k = 3;
+    if (!init) {
+        const char *e = getenv("LZMESH_U3_IMM");
+        k = (e == NULL) ? 3 : atoi(e);
+        init = 1;
+    }
+    return k;
+}
 static int lzmesh_t4_append(lzmesh_t4_q *q, const lzmesh_t4_pend *e) {
     if (q->n == q->cap) {
         size_t ncap = (q->cap == 0u) ? 16u : q->cap * 2u;
@@ -11894,7 +11910,18 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     t4e.pm = m;
                     t4e.pmok = 1;
                 }
-                if (!lzmesh_t4_append(&t4q, &t4e)) {
+                /* U3: short-NEW-FAR take span immediate (LANE-U3).
+                 * s10-n63 (NEW L3 td21) span visible next query;
+                 * s05-n129 (NEW L3 td8) span queued (else d1 beats
+                 * oracle d2 at query@30). td>19 only (M3-window
+                 * top; td<=19 keeps queue: conservative). */
+                if (!cis_rep && lzmesh_u3_imm_k() > 0
+                    && clen <= (uint32_t)lzmesh_u3_imm_k()
+                    && cdist > 19u)
+                    lzmesh_i5_catchup(head, prev, big, small, vis, src,
+                                      size, ins, m, end, hb, level,
+                                      span_lo, i5v, i5m, cdist, &i5md);
+                else if (!lzmesh_t4_append(&t4q, &t4e)) {
                     lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
                     free(i5v); free(i5m); /* I5 */
                     free(stored); /* S4 */
