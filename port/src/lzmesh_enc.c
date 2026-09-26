@@ -10408,6 +10408,32 @@ static int lzmesh_i3_l1_span_hide(int level, size_t pos, size_t qq,
  * rep@P+1 deferral, len>=2). J1 uncap kept (deep same-slot
  * writers visible). Pins tmp/s2/. L5/L9 slot_best untouched.
  * Returns 1 with blen/bdist set. */
+/* WSTORE (LANE-W-STORE): L1 gap-window removal + L1 HUF rescue.
+ * NOWIN: L1 stores visited-direct + span only (no gap-backward
+ * windows): 314/314 oracle gap reads VIS, 6/6 port over-takes from
+ * WIN1-3. L1RESCUE: F1-HUF-rescue twin for L1 multi-block
+ * probe-RAW blocks (oracle HUF-keeps, e.g. s09 blk0 16310B).
+ * Both default ON; =0 restores stock. */
+static int lzmesh_wstore_l1rescue(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_WSTORE_L1RESCUE");
+        init = 1;
+        on = (e == NULL || atoi(e) != 0);
+    }
+    return on;
+}
+
+static int lzmesh_wstore_nowin(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_WSTORE_NOWIN");
+        init = 1;
+        on = (e == NULL || atoi(e) != 0);
+    }
+    return on;
+}
+
 static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
                              const int32_t *head, const int32_t *prev,
                              unsigned hb,
@@ -10737,6 +10763,10 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
         }
     }
     nextv = m;
+    /* WSTORE NOWIN: L1 stores visited-direct + span only (no
+     * gap-backward windows). */
+    if (level == 1 && lzmesh_wstore_nowin())
+        return;
     for (i = m; i > ins;) {
         --i;
         if (vis[i])
@@ -15513,8 +15543,10 @@ static size_t lzmesh_f1_rescue(const uint8_t *lit, uint32_t litc,
                                int is_first, int level) {
     size_t hsz;
     /* V-PINS: L9 twin (own knob; F1 L5 unchanged). */
+    /* WSTORE: L1 twin (own knob). */
     int ok = (level == 5 && lzmesh_f1_on())
-        || (level == 9 && lzmesh_vpins_l9mid_on());
+        || (level == 9 && lzmesh_vpins_l9mid_on())
+        || (level == 1 && lzmesh_wstore_l1rescue());
     if (!ok)
         return 0u;
     hsz = lzmesh_h3_huf_block(lit, (size_t)litc, tok, (size_t)tokc,
