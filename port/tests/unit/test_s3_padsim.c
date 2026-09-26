@@ -94,8 +94,17 @@ static const uint8_t s12_want[] = {
 	0x00, 0x0f, 0x00, 0x22, 0x00, 0x00, 0x00, 0xff
 };
 
+/* Oracle bytes for s11-n257-sparse e09 (42B). V-CONSUME u21
+ * newmatch-veto fires here (junction d102 len58 >= 3 -> u37 owns). */
+static const uint8_t s11_want[] = {
+	0x01, 0x01, 0x01, 0x00, 0x00, 0x1a, 0x00, 0x1f, 0x00, 0x00, 0xc8, 0x00,
+	0x5b, 0x00, 0xce, 0x07, 0x87, 0x87, 0x3f, 0x47, 0x30, 0x03, 0x5b, 0x19,
+	0x0f, 0x1d, 0x0d, 0x01, 0x00, 0x00, 0x08, 0x00, 0x02, 0x05, 0x00, 0x05,
+	0x00, 0x06, 0x00, 0x01, 0x00, 0xff
+};
+
 static void one_case(const char *vec, const uint8_t *want, size_t want_n,
-    const char *name)
+    int level, const char *name)
 {
 	uint8_t *in;
 	size_t in_n = 0u;
@@ -109,7 +118,7 @@ static void one_case(const char *vec, const uint8_t *want, size_t want_n,
 	}
 	cap = in_n + 4096u;
 	dst = (uint8_t *)malloc(cap);
-	ssz = lzmesh_encode_scratch_size(0xe05);
+	ssz = lzmesh_encode_scratch_size(level);
 	scratch = (uint8_t *)malloc(ssz != 0u ? ssz : 1u);
 	if (dst == NULL || scratch == NULL) {
 		t_fail(name, "oom");
@@ -118,7 +127,7 @@ static void one_case(const char *vec, const uint8_t *want, size_t want_n,
 		free(scratch);
 		return;
 	}
-	n = lzmesh_encode(dst, cap, in, in_n, scratch, 0xe05);
+	n = lzmesh_encode(dst, cap, in, in_n, scratch, level);
 	if (n != want_n) {
 		char d[96];
 		snprintf(d, sizeof d, "outlen %lu want %lu",
@@ -144,10 +153,12 @@ static void one_case(const char *vec, const uint8_t *want, size_t want_n,
 
 int main(void)
 {
-	one_case("s3-s06-e05-in.bin", s06_want, sizeof s06_want,
+	one_case("s3-s06-e05-in.bin", s06_want, sizeof s06_want, 0xe05,
 	    "s3 fire s06-e05 oracle-ident 91B");
-	one_case("s3-s12-e05-in.bin", s12_want, sizeof s12_want,
+	one_case("s3-s12-e05-in.bin", s12_want, sizeof s12_want, 0xe05,
 	    "s3 fire s12-e05 oracle-ident 92B");
+	one_case("vc-s11-e09-in.bin", s11_want, sizeof s11_want, 0xe09,
+	    "vc veto s11-e09 oracle-ident 42B");
 	printf("---\ns3padsim: pass=%d fail=%d\n", g_pass, g_fail);
 	return g_fail != 0;
 }
