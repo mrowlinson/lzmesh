@@ -13893,6 +13893,19 @@ static int lzmesh_f1_on(void) {
     return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
 }
 
+/* V-PINS: L9 mid-sea-cut path. LZMESH_VPINS_L9MID=0 disables (baseline).
+ * L9 lacked F1's mid-sea arms: take-end cuts framed [0,take_end)+rem,
+ * b0 comp=0 + tier2-decline dropped take-poor takes (s05/s15-e09 t0:
+ * onset n=16382, staircase n*(L)=16379+L, cap L>=38; F1DBG-proven).
+ * Entry L5-identical (last-take L<=3, rem>=9, multi-tail); re-parse
+ * fixpoint stays L5-only (T2-3a walk-phase; unbedded for L9). */
+static int lzmesh_vpins_l9mid_on(void) {
+    const char *e = getenv("LZMESH_VPINS_L9MID");
+    if (e == NULL)
+        return 1;
+    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+}
+
 static uint32_t lzmesh_h3_max_for(unsigned blk) {
     if (blk == 0u)
         return LZMESH_H3_M0;
@@ -14045,6 +14058,12 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         cost[i] = 1u + esc[i] + toks[i].litrun
             + (nw ? 5u : 0u);
     }
+    /* V-PINS: mid-sea arms (F1 L5 + L9 gated twin). */
+    {
+        int l9mid = (level == 9 && lzmesh_vpins_l9mid_on()) ? 1 : 0;
+        if (l9mid)
+            f1mid = 1;
+    }
     S = 1u;
     for (i = 0u; i < n_real; i++) {
         size_t pos_new;
@@ -14065,7 +14084,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
          * TEST2 tail-absorb). == stays baseline arms (memo-24 NEW
          * take-end + V2 REP-join); L>=4 stays baseline (memo
          * long-exempt L>=9 join; L4-8 unbedded). */
-        if (f1mid && level == 5 && toks[i].mlen <= 3u) {
+        if (f1mid && (level == 5 || level == 9)
+            && toks[i].mlen <= 3u) {
             int firstcut = 1;
             for (;;) {
                 uint32_t Bcur = lzmesh_u3_budget_for(blk);
@@ -14287,7 +14307,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * Port always did take-end + single giant rem (probe
              * sok=0 -> RAW -> TIER-2 death). Final partial uncapped;
              * TEST2 absorbs tail<9. */
-            if (f1mid && level == 5) {
+            if (f1mid && (level == 5 || level == 9)) {
                 uint32_t Bcur = lzmesh_u3_budget_for(blk);
                 uint32_t Cb = S_new - (blk == 0u ? 1u : 0u);
                 size_t tpos;
@@ -15106,7 +15126,10 @@ static size_t lzmesh_f1_rescue(const uint8_t *lit, uint32_t litc,
                                size_t end, uint32_t ds, size_t bs,
                                int is_first, int level) {
     size_t hsz;
-    if (level != 5 || !lzmesh_f1_on())
+    /* V-PINS: L9 twin (own knob; F1 L5 unchanged). */
+    int ok = (level == 5 && lzmesh_f1_on())
+        || (level == 9 && lzmesh_vpins_l9mid_on());
+    if (!ok)
         return 0u;
     hsz = lzmesh_h3_huf_block(lit, (size_t)litc, tok, (size_t)tokc,
                               len, (size_t)lenc, dsym, (size_t)distc,
