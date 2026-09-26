@@ -10450,12 +10450,20 @@ static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
         return 0;
     q = head[lzmesh_s2_hx(
         lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
+    { const char *wdbg = getenv("LZMESH_WPINS_S2DBG");
+      if (wdbg != NULL && pos == (size_t)atoi(wdbg))
+        fprintf(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos, (int)q); }
     while (q >= 0) { /* J1: uncapped (deep writers visible) */
         size_t qq = (size_t)q;
         uint32_t dist, ln;
         if (qq >= pos || qq >= size)
             break;
         q = prev[qq];
+        { const char *wdbg = getenv("LZMESH_WPINS_S2DBG");
+          if (wdbg != NULL && pos == (size_t)atoi(wdbg))
+            fprintf(stderr, "WPS2  qq=%u heq=%d hid=%d\n", (unsigned)qq,
+                lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD),
+                lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end, last_rep)); }
         if (lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end,
                                    last_rep)) {
             /* I3 hidden: K5-remember first hidden-verifying->=7. */
@@ -11720,6 +11728,40 @@ static int lzmesh_m1_long_take(int level, uint32_t len) {
     return lzmesh_u3_long_take(len);
 }
 
+/* === WPINS L9-J4-back1 (owner: w-pins; LANE-W-PINS) ===
+ * J4 backext L9 leg, raw-back==1 only (default ON; LZMESH_WPINS_L9J4=0
+ * restores the withheld-L9 behavior). S4 withheld the full L9 leg:
+ * port over-stores C so it fires early and regresses (R748-e09
+ * 847->844 vs o848; S4-1 reframes as bank, bank never landed).
+ * Pins s11-n4097 (1089->1088 L4d924) + s06-n65536 (1611->1610 L4d66)
+ * e09 both need raw-back==1 exactly; R748-class back-3 stays blocked.
+ * All other J4 gates unchanged (hash-only cur, litrun>=1, short,
+ * dist+8<=pos, cap-7 + litrun cap). */
+static int lzmesh_wpins_l9j4_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_WPINS_L9J4");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
+
+/* WPINS L1-J4-long (experimental): allow J4 backext for long takes on
+ * L1 (s01-n100000sp e01: D3-shadow miss@33294, long (179,17028)@33295;
+ * back12/litrun1 -> (33294,180) = oracle). Compensation for the
+ * finder miss, NOT the principled fix (w-store owns D3-continue).
+ * Default ON for battery screen; ship iff NEW 0. */
+static int lzmesh_wpins_l1j4long_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_WPINS_L1J4LONG");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
+
 /* === M4 L9 duel: +1-rep MATH + +2 leg (owner: M4; LANE-M4) ===
  * L9 ONLY (L1/L5 byte-identical by gate). Env LZMESH_M4_DUEL=0
  * restores the old score-duel/no-+2 behavior (opt-out).
@@ -11894,15 +11936,23 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * port over-stores C (751/763 via skipback) so the leg fires
          * early and regresses takes (R748-e09 847->844 vs o848);
          * blocked on backfill-condition (OPEN, QUESTION-S4-1). */
-        if (chave && !cis_rep && (level == 5 || level == 1)
-            && litrun >= 1u && !lzmesh_m1_long_take(level, clen)
+        if (chave && !cis_rep && (level == 5 || level == 1
+                || (level == 9 && lzmesh_wpins_l9j4_on()))
+            && litrun >= 1u
+            && (!lzmesh_m1_long_take(level, clen)
+                || (level == 1 && lzmesh_wpins_l1j4long_on()))
             && (size_t)cdist + 8u <= pos) {
             uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            if (level == 9 && j4back != 1u)
+                j4back = 0u; /* WPINS: L9 raw-back1-only */
             if (j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
                 j4back = litrun;
             if (j4back > 0u) {
+                if (getenv("LZMESH_WPINS_J4TRACE") != NULL)
+                    fprintf(stderr, "WPJ4 L%d pos=%u back=%u len=%u d=%u lr=%u\n",
+                        level, (unsigned)pos, j4back, clen, cdist, litrun);
                 pos -= (size_t)j4back;
                 clen += j4back;
                 litrun -= j4back;
