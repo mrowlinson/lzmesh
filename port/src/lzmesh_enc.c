@@ -13328,6 +13328,25 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     /* U4 S3-1 lane0-rule (N1==8 -> S2@N1-2; else lane0 falls back below). */
     if (laneb[0] * 8u - LZMESH_S3_META > N1[0] && N1[0] == 8u)
         N[0] = N1[0] - 2u;
+    /* V-E01BULK: R==1 (tok-lens-call) S2@N1-1 on k!=0 lanes (s02 e01 L5/6/7
+     * pads 8/0/2 exact vs inherit 0/0/4; 6 tie-break variants falsified).
+     * R==2 untouched (30 e05 inherit-confirmed). Gates: N1>=8 (s16-n64 e05
+     * N1=3/lastL=1 is inherit-TRUE; 2-point fit, battery+holdout guard)
+     * + post-shift coverage (s18-n128 L4: N2L 32->31 loses coverage and
+     * EVOs; shift only if N1-1+s2len still covers bitc+kk). Verify below
+     * re-checks the overlapped S1-tail bit; slot gate unchanged. */
+    if (R == 1u) {
+        unsigned s2len[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        for (q = 0u; q < rused; q++)
+            s2len[q & 7u] += hlens[rvals[q]];
+        for (k = 1u; k < 8u; k++) {
+            unsigned m = bitc[k] & 7u;
+            unsigned kk = (8u - m) & 7u;
+            if (N[k] >= 8u
+                && N[k] - 1u + s2len[k] >= bitc[k] + kk)
+                N[k] = N[k] - 1u;
+        }
+    }
     for (q = 0u; q < rused; q++) {
         unsigned v = rvals[q];
         unsigned l = hlens[v];
