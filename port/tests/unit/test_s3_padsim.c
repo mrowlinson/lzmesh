@@ -5,6 +5,8 @@
  * all 8 lanes; rescore-q slice BYTES-OK 9/9).
  * Fire case: s12-n1024-sparse e05 -> 92B oracle-identical (U4 S3-1
  * lane0 byte-fill; retired S3-era abstain pin, wave-R V1).
+ * Fire case: s00-n4096-alphabet e05 -> 3792B oracle-identical (V2small
+ * tok-tiny skip + len sim, wave-U u-e05trio; file-based want).
  * Public API only. Exit 0 iff zero FAILs.
  */
 #include <stdint.h>
@@ -147,6 +149,19 @@ static void one_case(const char *vec, const uint8_t *want, size_t want_n,
 {
 	one_case_sel(vec, want, want_n, name, 0xe05);
 }
+static void one_case_file(const char *vec, const char *wantfile,
+    const char *name)
+{
+	uint8_t *want;
+	size_t want_n = 0u;
+	want = read_vec(wantfile, &want_n);
+	if (want == NULL) {
+		t_fail(name, "want fixture missing");
+		return;
+	}
+	one_case(vec, want, want_n, name);
+	free(want);
+}
 
 /* Oracle bytes for s02-n257-alphabet e01 (128B). V1 R==1 S2@N1-1 shift
  * (LANE-V-E01BULK): L5/L7 pads 8/2 (inherit gives 0/4). */
@@ -172,6 +187,8 @@ int main(void)
 	    "s3 fire s12-e05 oracle-ident 92B");
 	one_case_sel("s3v1r1-s02-e01-in.bin", s02e01_want, sizeof s02e01_want,
 	    "v1r1 fire s02-e01 oracle-ident 128B", 0xe01);
+	one_case_file("s3v2-s00-e05-in.bin", "s3v2-s00-e05-want.bin",
+	    "v2small fire s00-e05 oracle-ident 3792B");
 	printf("---\ns3padsim: pass=%d fail=%d\n", g_pass, g_fail);
 	return g_fail != 0;
 }

@@ -19,3 +19,8 @@ s3-s12-e05-in.bin 1024 sparse s12-n1024-sparse bca939e8e1556252df5c599e540a71f36
 # V1 R==1 S2-shift fixture (LANE-V-E01BULK): battery input; want bytes inline
 # in test_s3_padsim.c (s02e01_want, oracle a617acf7a07e2ed4). file | n | kind | battery input_id | input_sha256
 s3v1r1-s02-e01-in.bin 257 alphabet s02-n257-alphabet 7b065f294fba2448bc166a8faa194db3a89977876480974b565e01b9c1d8991b
+# V2small padsim fixtures (LANE-U-E05TRIO): battery input + oracle bytes,
+# vendored from tmp/verify-t/merged-full/vectors (input) and oracle_probe
+# output (want). file | n | kind | battery input_id | input_sha256
+s3v2-s00-e05-in.bin 4096 alphabet s00-n4096-alphabet 0753ca78681fb0f56c297a721e3bb1c76d87f798e88e69102f493d6fc4be9d52
+s3v2-s00-e05-want.bin 3792 oracle-bytes s00-n4096-alphabet-e05 c30ba6ba1b5d6e5d41e6067b1ceb40eed81f74fe944cb2cbf2277211a3bf77c2
