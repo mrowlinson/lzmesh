@@ -11367,6 +11367,21 @@ static int lzmesh_t4_peek_on(void) {
     }
     return on;
 }
+/* TC: r0-win peek-store skip (LANE-T-CONSUME). Skip iff r0 take dist>19
+ * (M3-window top): near rep wins (td<=19) keep the peek-store (s05-n129
+ * len2/d5 peek@13 must store), far rep wins skip it (s10 len6/d307
+ * peek@19801 + s02-sp len2-far must skip; len does NOT discriminate).
+ * The REP take-m still rides the T4 queue (pmok) in both arms.
+ * LZMESH_TC_PEEKREP=0 restores stock. Default skip-on. L9-only. */
+static int lzmesh_tc_peekrep_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_TC_PEEKREP");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
 /* U3: short-NEW-FAR take span immediate (LANE-U3). Default K=3
  * (LZMESH_U3_IMM overrides, 0=off): L9 NEW take with clen<=K and
  * cdist>19 runs i5_catchup immediately instead of queueing (s10-n63
@@ -11823,8 +11838,17 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * n2 rep_best is table-free; +2leg-direct already covers the
              * +2-won LIT case with the same predicate). F3: cur-win =>
              * peek pos is INT-off1 (skip-if-overwrite); r0/h-win => MSTART
-             * (stock); +2-win => already stored above (omit). */
-            if (level == 9 && lzmesh_t4_peek_on() && pos != f3_pp + 1u) {
+             * (stock); +2-win => already stored above (omit).
+             * TC (LANE-T-CONSUME): r0-win (chal_win && cis_rep) skips the
+             * peek-store: the REP take-m rides the T4 queue only (T4 Q5
+             * REP-m queued 4/4; gap0 MISS 10/10 prevREP). Immediate store
+             * over-fires (s10-n100k e09 @19807: port reads peek-stored
+             * 19801/d6, oracle reads older 19743/d64; pox KO/KP/KM bed).
+             * h-win (NEW) keeps the store (Q5 NEW-m immediate 183/183).
+             * LZMESH_TC_PEEKREP=0 restores stock. L9-only. */
+            if (level == 9 && lzmesh_t4_peek_on() && pos != f3_pp + 1u
+                && !(lzmesh_tc_peekrep_on() && chal_win && cis_rep
+                     && cdist > 19u)) {
                 size_t f3_le = chal_win ? 0u : f3_pp;
                 lzmesh_i5_direct(big, small, src, size, f3_pp, hb, f3_le,
                                  &i5md);
