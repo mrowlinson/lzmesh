@@ -1,38 +1,37 @@
-# LANE-U-MERGE (wave-Q batch-A: U1+U2+U3+U4). verdict: 5 flipped, NEW 0. ship.
+# LANE-U-MERGE (wave-U parent merge: u-pins + u-e09bulk onto lane-4). verdict: 1 flip (heads redundant), NEW 0. ship.
 
-branch lanes/u-merge @ tmp/wt-u-merge. base lanes/lane-4 @ 8e168145.
-merges: ccbd295b U1 e01 (e15c5f6c) + cbf4482b U2 e05ship (95a87f97) +
-247b1189 U3 e09res (c6e4d28f incl LANE-U3.md backfill) +
-6979046c U4 e05pads (cf93221e). conflicts: 0 (all ort auto-merge).
-skipped: none (0 red/uncommitted; U1 worktree has untracked port/results/
-build output only).
+base lanes/lane-4 @ d413b46c (full 33, holdout 8).
+merges: f04813cf (lanes/u-pins: C2EMPTY legA remove) + f9bd29e4
+(lanes/u-e09bulk: J5-h3 arm-1 remove). content conflict in
+lzmesh_enc.c i5_span (1 hunk): SAME arm, same predicate — resolved to
+pins side (evidenced: LANE-U-PINS.md + committed findings); e09bulk
+dropped as redundant (port-only, no findings).
 
-## 0. score
+## 0. score (parent fresh builds, default env, base tmp/verify-t/merged 33/8)
 
-- full-4sel (12784 cells, seeds 0/16/17): 85 -> 80, all ENC_DIFF (640s).
-- healed EXACTLY 5: U2 s14-n65537-sparse e05 + s12-n262144-sparse e05;
-  U3 s10-n63 e09; U4 s12-n1024-sparse e05+e09. U1 0 flips (takes-only).
-- NEW 0 triple-proven: merged subset of u2-83, u3-84, u4-83 fail sets
-  (lanes each NEW-0 vs base; tmp/umerge/setdiff.py).
-- EVO 4, all lane-owned: s07-n4095 e01 plen 2107->2131 (=oracle, U1 takes
-  1->9); 3 e09 byte-identical to U3 own run (U3 documented EVO-3).
-- holdout seeds17-20 (3008 cells): 16 -> 16 NEW 0, set-identical to u3/u4
-  holdouts; merged byte-identical to u3 holdout all 16 (1 EVO vs u4 =
-  U3-owned s18-n65536 e09).
+- heads first-hand: pins-full 33->32 (s03-n262144 e09, NEW 0, all ENC);
+  e09-full 33->32 (SAME cell, NEW 0, all ENC); behaviorally IDENTICAL
+  (same 32-set, same p_sha all cells). pins-hold + e09-hold 8=8 NEW 0.
+  builds 0 warn both.
+- merged-full (12784): 33 -> 32, NEW 0, all ENC_DIFF. healed s03-n262144
+  e09 (EVO-converging under wave-T, pushed over). EVO 1: s06-n65536 e09
+  (converging, carried).
+- merged-hold (3008): 8 = 8 set-identical, NEW 0, all ENC.
 
 ## 1. gates
 
-- build 0 warn; unit 41+152 PASS 0 fail; smoke e00/e01/e05/e09 +
-  determinism/garbage/empty PASS; ROOT-TEST-GREEN.
-- mailbox: no questions filed (mechanical merge, no cells bedded);
-  answers/ rechecked, none for u-merge.
+- build 0 warn; unit roundtrip 131/0 + s3padsim 2/2 + comp-roundtrip 90/0
+  + boundary 64/0 + framing 18/0 + e00-vectors 4/0 (xfails pre-existing).
+- evidence: tmp/verify-u/{e09,pins,merged}-{full,hold}/ (main checkout).
 
 ## 2. repro
 
-git worktree add tmp/wt-u-merge lanes/u-merge
-make -C tmp/wt-u-merge && make -C tmp/wt-u-merge test
+git worktree add --detach tmp/wt-verify-u-merge d413b46c
+git merge --no-commit f04813cf && git commit (clean)
+git merge --no-commit f9bd29e4  # 1-hunk conflict, same arm
+git checkout --ours -- port/src/lzmesh_enc.c && git commit  # pins side
+make -C tmp/wt-verify-u-merge/port -j4 && make -C tmp/wt-verify-u-merge/port unit
 battery: port/tests/battery/battery.py --oracle tmp/portrepo/oracle_probe \
-  --port tmp/wt-u-merge/build/port_cli --out <dir> --seeds 17 \
-  --seed-offset 0 --selectors e00,e01,e05,e09 --tier full
-holdout: same with --seeds 4 --seed-offset 17
-evidence: tmp/umerge/{full,hold,setdiff.py} (main checkout, uncommitted)
+  --port tmp/wt-verify-u-merge/port/port_cli --out <dir> --seeds 17 \
+  --seed-offset 0 --selectors e00,e01,e05,e09 --tier full  # 32 NEW 0
+holdout: same --seeds 4 --seed-offset 17  # 8=8 NEW 0
