@@ -12780,11 +12780,13 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
 #define LZMESH_S3_MAXLEN 16u
 #define LZMESH_S3_META 65u
 
-/* Two-queue Huffman depths (freq ASC, sym ASC, ties prefer q1).
- * freq[nsym], lens[nsym] out. Returns 1 iff >=2 symbols and all depths
- * in 1..10. */
-static int lzmesh_s3_huff(const uint32_t *freq, unsigned nsym,
-    uint8_t *lens)
+/* Two-queue Huffman depths (freq ASC, leaf-order base, ties prefer q1).
+ * freq[nsym], lens[nsym] out. ord==NULL: sym ASC base (base-hw);
+ * else leaves inserted in ord[0..nord) sequence (firstocc-vals: syms
+ * by first lseq occurrence; ANSWER-u-e05trio-2 SHIP). Returns 1 iff
+ * >=2 symbols and all depths in 1..10. */
+static int lzmesh_s3_huff_ord(const uint32_t *freq, unsigned nsym,
+    uint8_t *lens, const uint16_t *ord, unsigned nord)
 {
     /* nodes: 0..nsym-1 leaves (sym order), nsym.. overflow guard. */
     uint32_t fw[512];
@@ -12797,12 +12799,25 @@ static int lzmesh_s3_huff(const uint32_t *freq, unsigned nsym,
         return 0;
     for (i = 0u; i < nsym; i++)
         lens[i] = 0u;
-    /* leaves with freq>0, insertion-sorted by (freq, sym). sym ASC base. */
+    /* leaves with freq>0, insertion-sorted by (freq, base order). */
     n1 = 0u;
-    for (i = 0u; i < nsym; i++) {
-        if (freq[i] == 0u)
-            continue;
-        q1[n1++] = (uint16_t)i;
+    if (ord == NULL) {
+        for (i = 0u; i < nsym; i++) {
+            if (freq[i] == 0u)
+                continue;
+            q1[n1++] = (uint16_t)i;
+        }
+    } else {
+        unsigned j;
+        if (nord == 0u || nord > 256u)
+            return 0;
+        for (j = 0u; j < nord; j++) {
+            if (ord[j] >= nsym)
+                return 0;
+            if (freq[ord[j]] == 0u)
+                continue;
+            q1[n1++] = ord[j];
+        }
     }
     if (n1 < 2u)
         return 0;
@@ -12876,6 +12891,13 @@ static int lzmesh_s3_huff(const uint32_t *freq, unsigned nsym,
         lens[q1[i]] = (uint8_t)d;
     }
     return 1;
+}
+
+/* Base-hw entry: sym ASC leaf order (V1 + lens tables unchanged). */
+static int lzmesh_s3_huff(const uint32_t *freq, unsigned nsym,
+    uint8_t *lens)
+{
+    return lzmesh_s3_huff_ord(freq, nsym, lens, NULL, 0u);
 }
 
 /* OR (elen e) at bit N into acc (cap bits). Truncates past cap. */
@@ -13434,6 +13456,292 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     }
 }
 
+#define LZMESH_V2SM_MAXLANE 4096u /* s09 blk5 lanes ~2899B (S3's 256B cap abstains) */
+/* V2small: deal one lens/vals call into acc/N (q%8, lane0 meta offset).
+ * vals[nq] syms via (lens,codes). Returns 0 on bad depth (abstain). */
+static int lzmesh_v2sm_deal(uint8_t acc[][LZMESH_V2SM_MAXLANE],
+    unsigned N[8], const unsigned laneb[8], const uint8_t *vals,
+    unsigned nq, const uint8_t *lens, const uint16_t *codes)
+{
+    unsigned q;
+    for (q = 0u; q < nq; q++) {
+        unsigned v = vals[q];
+        unsigned l = lens[v];
+        unsigned e = codes[v];
+        unsigned k = q & 7u;
+        if (l == 0u || l > 10u)
+            return 0;
+        if (k == 0u)
+            lzmesh_s3_or(acc[0], laneb[0] * 8u, LZMESH_S3_META + N[0],
+                l, e);
+        else
+            lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
+        N[k] += l;
+    }
+    return 1;
+}
+
+/* V2small: 1 iff sim lane matches emitted payload (all but last byte
+ * fully, last byte mask bits). lanebk>=1 (caller gates 0). */
+static int lzmesh_v2sm_verify(const uint8_t *accl,
+    const uint8_t *lanebase, unsigned startk, unsigned lanebk,
+    unsigned m)
+{
+    unsigned j, mask;
+    for (j = 0u; j + 1u < lanebk; j++) {
+        if (accl[j] != lanebase[startk + j])
+            return 0;
+    }
+    mask = (m == 0u) ? 0xFFu : ((1u << m) - 1u);
+    if (((accl[lanebk - 1u] ^ lanebase[startk + lanebk - 1u]) & mask)
+        != 0u)
+        return 0;
+    return 1;
+}
+
+/* === V2small padsim (wave-U u-e05trio; LANE-U-E05TRIO) ===
+ * Small-builder pads for the lit-HUF + tok-RAW-tiny + len-RAW-big
+ * envelope (s00-n4096 e05 3B + s09-n262144 e05 blk5 3B): the pads are
+ * the SECOND raw (len) lens-call + vals-call head, skipping the tiny
+ * first raw (tok). Bed: 6/6 diff lanes bit-exact (offsets 2/3 == the
+ * per-lane tok-sim length; tmp/u-e05trio/u_replay.py) + 24/30 mined
+ * tok<=4 lanes (u_mine.py); s00/s09 TRUE windows reach len-vals by up
+ * to 1 bit (s09 l2 kk=7), so vals-call is simmed (unlike V1 lens-only).
+ * Skip scan: first-RAW strn>=11 stays V1's (s16-n64 tok=11 exact);
+ * len strn<11 abstains (all-tiny class = PAD1/B-TAB fallback, seed5
+ * blk lastL=7 lane verified). Dist is NOT simmed (no TRUE window
+ * reaches it; coverage abstains there). Trust: U5 idiom (payload
+ * self-check) + slot gate + sufbit gate + coverage gate; lane0 always
+ * abstains (no S3-1 bed for the skipped-prefix S2; trio lane0s are
+ * slot/suf anyway). Vals hw TWIN (wave-V v-e05trio): base-hw + firstocc
+ * tables simmed side by side, per-lane union (TRUE tiebreak is
+ * content-dependent: s11-e01 base-hw, s4l5 firstocc; firstocc
+ * false-verifies on s11 so base wins ties). Chain: fires only where
+ * U5+V1 abstain (tiny
+ * defense). Returns verified-lane bitmask (0 = full abstain). */
+static int lzmesh_s3_padsim_v2small(const uint8_t *str[4],
+    const size_t strn[4], const unsigned mode[4],
+    const lzmesh_g1_huff *h, uint32_t distc,
+    const unsigned sufbits[8], const uint8_t *lanebase,
+    const unsigned start[8], const unsigned laneb[8],
+    const unsigned bitc[8], unsigned sim_pad[8])
+{
+    uint8_t acc[8][LZMESH_V2SM_MAXLANE];
+    uint8_t accF[8][LZMESH_V2SM_MAXLANE];
+    unsigned N[8], NF[8];
+    unsigned k, i, s;
+    uint8_t rlens[256];
+    uint16_t rcodes[256];
+    uint8_t rvals[256];
+    uint32_t rbm = 0u;
+    unsigned rused = 0u;
+    uint8_t hlens[11];
+    uint16_t hcodes[11];
+    uint8_t hlensF[11];
+    uint16_t hcodesF[11];
+    uint32_t vfreq[11];
+    if (str == 0 || strn == 0 || mode == 0 || h == 0
+        || lanebase == 0 || start == 0 || laneb == 0 || bitc == 0
+        || sim_pad == 0)
+        return 0;
+    for (k = 0u; k < 8u; k++)
+        sim_pad[k] = 0u;
+    /* Gate: strict small-builder envelope (lit-HUF + tok-RAW + len-RAW;
+     * dist RAW-or-scalar). len/dist-HUF unbedded (V1 rationale). */
+    if (mode[2] == 2u || mode[3] == 2u)
+        return 0;
+    if (mode[3] != 0u && mode[3] != 1u)
+        return 0;
+    if (mode[0] != 2u || mode[1] != 0u || mode[2] != 0u)
+        return 0;
+    /* Gate: tok simmable (-> V1) vs tiny (skip); len must be simmable. */
+    if (strn[1] >= (size_t)11u)
+        return 0;
+    if (strn[2] < (size_t)11u)
+        return 0;
+    for (k = 0u; k < 8u; k++) {
+        if (laneb[k] > LZMESH_V2SM_MAXLANE)
+            return 0;
+    }
+    if (laneb[0] * 8u < LZMESH_S3_META)
+        return 0;
+    /* Gate: simmed HUF table sane (mirror U5 h[1] gates; s=0 only here). */
+    for (s = 0u; s < 4u && mode[s] == 2u; s++) {
+        if (h[s].used == 0u || h[s].used > 256u
+            || (h[s].used & 7u) != 0u)
+            return 0;
+        for (i = 0u; i < h[s].used; i++) {
+            unsigned v = h[s].vals[i];
+            if (v > 10u || h[s].mlens[v] == 0u || h[s].mlens[v] > 5u)
+                return 0;
+        }
+        for (i = 0u; i < (unsigned)strn[s]; i++) {
+            unsigned v = str[s][i];
+            if (h[s].lens[v] == 0u || h[s].lens[v] > 10u)
+                return 0;
+        }
+    }
+    /* Len lens-call + vals-call tables (two-queue + gather + hw). */
+    {
+        uint32_t freq[256];
+        for (i = 0u; i < 256u; i++)
+            freq[i] = 0u;
+        for (i = 0u; i < (unsigned)strn[2]; i++)
+            freq[str[2][i]]++;
+        if (!lzmesh_s3_huff(freq, 256u, rlens))
+            return 0;
+        if (!lzmesh_pack1_canon(rlens, 256u, rcodes, 10u))
+            return 0;
+        if (!lzmesh_pack1_bitmap(rlens, &rbm))
+            return 0;
+        rused = lzmesh_pack1_gather(rlens, rbm, rvals);
+        if (rused == 0u || rused > 256u || (rused & 7u) != 0u)
+            return 0;
+        for (i = 0u; i < 11u; i++)
+            vfreq[i] = 0u;
+        for (i = 0u; i < rused; i++) {
+            if (rvals[i] > 10u)
+                return 0;
+            vfreq[rvals[i]]++;
+        }
+        if (!lzmesh_s3_huff(vfreq, 11u, hlens))
+            return 0;
+        if (!lzmesh_pack1_canon(hlens, 11u, hcodes, 10u))
+            return 0;
+        /* firstocc-vals twin (ANSWER-u-e05trio-2; s4l5-class): leaf order
+         * = first lseq occurrence. TRUE tiebreak is content-dependent
+         * (s11-e01 wants sym-asc, s4l5 wants firstocc), so BOTH tables
+         * are simmed and each lane takes a verified one. F-build
+         * failure collapses to base (base-only behavior). */
+        {
+            uint16_t ford[11];
+            unsigned nf = 0u, seen = 0u;
+            int fok;
+            for (i = 0u; i < rused; i++) {
+                if ((seen & (1u << rvals[i])) == 0u) {
+                    seen |= (1u << rvals[i]);
+                    ford[nf++] = (uint16_t)rvals[i];
+                }
+            }
+            fok = lzmesh_s3_huff_ord(vfreq, 11u, hlensF, ford, nf);
+            if (fok)
+                fok = lzmesh_pack1_canon(hlensF, 11u, hcodesF, 10u);
+            if (!fok) {
+                for (i = 0u; i < 11u; i++) {
+                    hlensF[i] = hlens[i];
+                    hcodesF[i] = hcodes[i];
+                }
+            }
+        }
+        for (i = 0u; i < (unsigned)strn[2]; i++) {
+            if (rlens[str[2][i]] == 0u || rlens[str[2][i]] > 10u)
+                return 0;
+        }
+    }
+    /* V-OR twin: lit-HUF-prefix + len lens-call + vals dealt under BOTH
+     * vals tables (base-hw acc/N, firstocc accF/NF); len-vals table is
+     * shared (base-hw). (tok skipped: tiny). q%8 dealing. */
+    for (k = 0u; k < 8u; k++) {
+        N[k] = 0u;
+        NF[k] = 0u;
+        for (i = 0u; i < laneb[k]; i++) {
+            acc[k][i] = 0u;
+            accF[k][i] = 0u;
+        }
+    }
+    for (s = 0u; s < 4u && mode[s] == 2u; s++) {
+        if (!lzmesh_v2sm_deal(acc, N, laneb, h[s].vals, h[s].used,
+            h[s].mlens, h[s].mcodes))
+            return 0;
+        if (!lzmesh_v2sm_deal(accF, NF, laneb, h[s].vals, h[s].used,
+            h[s].mlens, h[s].mcodes))
+            return 0;
+        if (!lzmesh_v2sm_deal(acc, N, laneb, str[s], (unsigned)strn[s],
+            h[s].lens, h[s].codes))
+            return 0;
+        if (!lzmesh_v2sm_deal(accF, NF, laneb, str[s],
+            (unsigned)strn[s], h[s].lens, h[s].codes))
+            return 0;
+    }
+    /* Len lens-call (twin tables). */
+    if (!lzmesh_v2sm_deal(acc, N, laneb, rvals, rused, hlens, hcodes))
+        return 0;
+    if (!lzmesh_v2sm_deal(accF, NF, laneb, rvals, rused, hlensF,
+        hcodesF))
+        return 0;
+    /* Len vals-call (shared table). */
+    if (!lzmesh_v2sm_deal(acc, N, laneb, str[2], (unsigned)strn[2],
+        rlens, rcodes))
+        return 0;
+    if (!lzmesh_v2sm_deal(accF, NF, laneb, str[2], (unsigned)strn[2],
+        rlens, rcodes))
+        return 0;
+    /* Per-lane verified-only trust, UNION over twin tables + slot +
+     * sufbit + coverage gates. Lane0 always abstains (no S3-1 bed for
+     * skipped-prefix S2). Base wins ties (firstocc false-verifies on
+     * s11-e01); firstocc only where base abstains. */
+    {
+        unsigned okmask = 0u;
+        unsigned ch[8];
+        for (k = 0u; k < 8u; k++)
+            ch[k] = 2u;
+        for (k = 0u; k < 8u; k++) {
+            unsigned m, kk, okB, okF;
+            if (k == 0u)
+                continue;
+            if (laneb[k] == 0u)
+                continue;
+            if (bitc[k] == 0u)
+                continue;
+            if (k < distc)
+                continue; /* slot gate: suffix-slot lanes keep B-TAB */
+            if (sufbits == 0)
+                return 0;
+            if (sufbits[k] != 0u)
+                continue; /* suffix lanes keep fallback */
+            m = bitc[k] & 7u;
+            kk = (8u - m) & 7u;
+            okB = 0u;
+            okF = 0u;
+            if (N[k] >= bitc[k] + kk
+                && lzmesh_v2sm_verify(acc[k], lanebase, start[k],
+                    laneb[k], m))
+                okB = 1u;
+            if (NF[k] >= bitc[k] + kk
+                && lzmesh_v2sm_verify(accF[k], lanebase, start[k],
+                    laneb[k], m))
+                okF = 1u;
+            /* base-first: firstocc false-verifies on s11-e01 (payload
+             * matches, pads wrong), so base wins ties; firstocc only
+             * where base abstains (s4l5-class). */
+            if (okB != 0u) {
+                ch[k] = 0u;
+            } else if (okF != 0u) {
+                ch[k] = 1u;
+            } else {
+                continue;
+            }
+            okmask |= (1u << k);
+        }
+        for (k = 0u; k < 8u; k++) {
+            unsigned m, kk, last;
+            if (laneb[k] == 0u) {
+                sim_pad[k] = 0u;
+                continue;
+            }
+            m = bitc[k] & 7u;
+            kk = (8u - m) & 7u;
+            last = (ch[k] == 1u) ? accF[k][laneb[k] - 1u]
+                : acc[k][laneb[k] - 1u];
+            if (kk == 0u)
+                sim_pad[k] = 0u;
+            else
+                sim_pad[k] = (last >> m) & ((1u << kk) - 1u);
+        }
+        return (int)okmask;
+    }
+}
+
 /* GEN Huffman emit (L1-only). Streams in fetch order; S3.6 lane
  * chain; PAD1 + B-TAB pads. Returns bytes or 0 (RAW fallback). */
 static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
@@ -13635,6 +13943,10 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             dst + bo, start, laneb, bitc, s3_pad);
         if (s3_ok == 0) /* V1: multi/lit-first/big-RAW fallback (U5 abstains) */
             s3_ok = lzmesh_s3_padsim_v1(
+                str, strn, mode, h, distc, sufbits,
+                dst + bo, start, laneb, bitc, s3_pad);
+        if (s3_ok == 0) /* V2small: tok-tiny skip + len sim (V1 abstains) */
+            s3_ok = lzmesh_s3_padsim_v2small(
                 str, strn, mode, h, distc, sufbits,
                 dst + bo, start, laneb, bitc, s3_pad);
         for (k = 0u; k < 8u; k++) {
@@ -14110,18 +14422,14 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 cap = nc;
             }
             /* F1: trailing-run end rule (L5). Take-end cut + fresh
-             * tail subdivision, EXCEPT s05 multi-tail (c): NO take-end
-             * cut, fill current block to spend-B mid-sea (take rides:
-             * blk0 [0,16377) incl @1197). Take-end cases: (a)
-             * take-close Cb>=B; (b) P2 single tail (rem fits one fresh
-             * block: P2 r=39/3000 take-end + RAW/COMP); (d)
-             * head-TEST2 remaining<9 (s13-analog: don't mid-sea for a
-             * stub). (c) needs last take L<=3 + remaining>=9 +
-             * multi-tail (else take-end + fresh subdivision, which
-             * breaks immediately to a single tail when it fits).
-             * Port always did take-end + single giant rem (probe
-             * sok=0 -> RAW -> TIER-2 death). Final partial uncapped;
-             * TEST2 absorbs tail<9. */
+             * tail subdivision, EXCEPT (c): NO take-end cut, fill
+             * current block to spend-B mid-sea (take rides: s05 blk0
+             * [0,16377) incl @1197 AND blk1 [16377,49141) incl t1@16623;
+             * V: (c) covers single-tails too, case-(b) removed).
+             * Take-end cases: (a) take-close Cb>=B; (d) head-TEST2
+             * remaining<9 (s13-analog: don't mid-sea for a stub).
+             * (c) needs last take L<=3 + remaining>=9. Final partial
+             * uncapped; TEST2 absorbs tail<9. */
             if (f1mid && level == 5) {
                 uint32_t Bcur = lzmesh_u3_budget_for(blk);
                 uint32_t Cb = S_new - (blk == 0u ? 1u : 0u);
@@ -14144,11 +14452,20 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     nb++;
                     goto done;
                 }
+                /* V: case-(b) P2-single-tail REMOVED (was: rem fits one fresh
+                 * block -> take-end cut). s05-n65537 e05 proof: rem=48911
+                 * take-end cut at 16626 (RAW249 swallowing t1@16623) cost
+                 * the 49141 restart, T0/T1 stepped over, ENC_DIFF; fill
+                 * to spend-B1 (cut 49141) heals byte-exact (takes+blocks
+                 * converge). P2's r=39/3000 probes take-end-cut via the
+                 * LONG-last-take arm above, never case-(b) (their last
+                 * takes are L>=4; verified IDENT 6/6 without case-b).
+                 * Full-4sel + holdout NEW 0 without it. Absorb rule
+                 * above guarantees cutpos<size in the else arm
+                 * (rem<=B-Cb implies S0<=M+4). */
                 if (Cb >= Bcur
                     || (size_t)Bcur - (size_t)Cb
-                        < (size_t)LZMESH_H3_SPLITMIN
-                    || rem
-                        <= (size_t)lzmesh_u3_budget_for(blk + 1u) + 8u) {
+                        < (size_t)LZMESH_H3_SPLITMIN) {
                     b[nb].off = off;
                     b[nb].bs = pos_new - off;
                     b[nb].start = start;
@@ -14893,21 +15210,33 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
         for (i = 0u; i < strn[s]; i++)
             lastL[i & 7u] = h[s].lens[sp[i]];
     }
-    for (k = 0u; k < 8u; k++) {
-        unsigned m = bitc[k] & 7u;
-        unsigned kk = (8u - m) & 7u;
-        unsigned fld = 0u;
-        if (m == 0u)
-            continue;
-        if (laneb[k] == 0u)
-            return 0u;
-        if (lzmesh_u4_pad0_one(distc, k))
-            fld |= 1u;
-        if (sufbits[k] == 0u)
-            fld |= lzmesh_pack1_btab(lastL[k], kk);
-        fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
-        dst[bo + startb[k] + laneb[k] - 1u] |=
-            (uint8_t)((fld << m) & 0xFFu);
+    /* V2small padsim override (wave-U u-e05trio; unverified lanes
+     * keep PAD1/B-TAB). U5/V1 NOT wired here (unbedded on H3 path). */
+    {
+        unsigned v2_pad[8];
+        int v2_ok = lzmesh_s3_padsim_v2small(
+            str, strn, mode, h, distc, sufbits,
+            dst + bo, startb, laneb, bitc, v2_pad);
+        for (k = 0u; k < 8u; k++) {
+            unsigned m = bitc[k] & 7u;
+            unsigned kk = (8u - m) & 7u;
+            unsigned fld = 0u;
+            if (m == 0u)
+                continue;
+            if (laneb[k] == 0u)
+                return 0u;
+            if ((v2_ok & (1 << k)) != 0) {
+                fld = v2_pad[k];
+            } else {
+                if (lzmesh_u4_pad0_one(distc, k))
+                    fld |= 1u;
+                if (sufbits[k] == 0u)
+                    fld |= lzmesh_pack1_btab(lastL[k], kk);
+            }
+            fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
+            dst[bo + startb[k] + laneb[k] - 1u] |=
+                (uint8_t)((fld << m) & 0xFFu);
+        }
     }
     for (i = 0u; i < idxsz; i++)
         dst[b++] = idx[i];
