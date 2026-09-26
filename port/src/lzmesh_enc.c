@@ -13489,6 +13489,7 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     const unsigned bitc[8], unsigned sim_pad[8])
 {
     uint8_t acc[8][LZMESH_S3_MAXLANE];
+    uint8_t w_acc0s1[LZMESH_S3_MAXLANE];
     unsigned N[8], N1[8], N2L[8];
     unsigned k, i, q, s, f, R;
     uint8_t rlens[256];
@@ -13628,6 +13629,11 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     }
     for (k = 0u; k < 8u; k++)
         N1[k] = N[k];
+    /* W-E01BULK: snapshot lane0 S1 image for unique-fit retries below. */
+    {
+        for (i = 0u; i < laneb[0]; i++)
+            w_acc0s1[i] = acc[0][i];
+    }
     /* U4 S3-1 lane0-rule (N1==8 -> S2@N1-2; else lane0 falls back below). */
     if (laneb[0] * 8u - LZMESH_S3_META > N1[0] && N1[0] == 8u)
         N[0] = N1[0] - 2u;
@@ -13684,8 +13690,77 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                 unsigned npay;
                 if (bitc[0] < LZMESH_S3_META)
                     continue;
-                if (nV > N1[0] && N1[0] != 8u)
-                    continue; /* U5 lane0 fallback */
+                /* W-E01BULK: minimal-overlap lane0 trust (shifts 0,-1,-2
+                 * in order, first data-verifier wins; U4 N1==8 shift-2
+                 * kept above). s04-n1000 N1=516: shifts 0 AND -1 fit data
+                 * (S2[0]=1 overlaps a data-1 at -1), pads differ (1 vs 0);
+                 * concat-default picks 0 = TRUE. None verifies or
+                 * uncovered -> U5 fallback (status quo). */
+                if (nV > N1[0] && N1[0] != 8u) {
+                    unsigned sh, nfit = 0u, best = 0u;
+                    uint8_t try_[LZMESH_S3_MAXLANE];
+                    unsigned best_end = 0u;
+                    for (sh = 0u; sh < 3u && nfit == 0u; sh++) {
+                        unsigned nt = (N1[0] >= sh) ? N1[0] - sh : 0u;
+                        unsigned qq, jj, vok = 1u;
+                        if (N1[0] < sh)
+                            continue;
+                        for (jj = 0u; jj < laneb[0]; jj++)
+                            try_[jj] = w_acc0s1[jj];
+                        for (qq = 0u; qq < rused; qq++) {
+                            unsigned vv, ll, ee;
+                            if ((qq & 7u) != 0u)
+                                continue;
+                            vv = rvals[qq];
+                            ll = hlens[vv];
+                            ee = hcodes[vv];
+                            lzmesh_s3_or(try_, laneb[0] * 8u,
+                                LZMESH_S3_META + nt, ll, ee);
+                            nt += ll;
+                        }
+                        if (nt + LZMESH_S3_META < bitc[0] + kk)
+                            continue; /* coverage */
+                        npay = bitc[0] - LZMESH_S3_META;
+                        if (npay > nV)
+                            npay = nV;
+                        for (jj = 0u; jj < npay; jj++) {
+                            unsigned pp = LZMESH_S3_META + jj;
+                            unsigned a = (try_[pp >> 3] >> (pp & 7u))
+                                & 1u;
+                            unsigned bb = (lanebase[start[0]
+                                + (pp >> 3)] >> (pp & 7u)) & 1u;
+                            if (a != bb) {
+                                vok = 0u;
+                                break;
+                            }
+                        }
+                        if (vok) {
+                            nfit++;
+                            best = sh;
+                            best_end = nt;
+                        }
+                    }
+                    if (nfit != 1u)
+                        continue; /* ambiguous: U5 fallback */
+                    {
+                        unsigned nt = N1[0] - best;
+                        unsigned qq, jj;
+                        for (jj = 0u; jj < laneb[0]; jj++)
+                            acc[0][jj] = w_acc0s1[jj];
+                        for (qq = 0u; qq < rused; qq++) {
+                            unsigned vv, ll, ee;
+                            if ((qq & 7u) != 0u)
+                                continue;
+                            vv = rvals[qq];
+                            ll = hlens[vv];
+                            ee = hcodes[vv];
+                            lzmesh_s3_or(acc[0], laneb[0] * 8u,
+                                LZMESH_S3_META + nt, ll, ee);
+                            nt += ll;
+                        }
+                        N2L[0] = best_end;
+                    }
+                }
                 if (N2L[0] + LZMESH_S3_META < bitc[0] + kk)
                     continue; /* coverage */
                 npay = bitc[0] - LZMESH_S3_META;

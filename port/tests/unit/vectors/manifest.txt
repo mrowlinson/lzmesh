@@ -27,3 +27,7 @@ s3v2-s00-e05-want.bin 3792 oracle-bytes s00-n4096-alphabet-e05 c30ba6ba1b5d6e5d4
 # V-CONSUME u21-veto fixture (LANE-V-CONSUME): battery-generated sparse input,
 # vendored from tmp/f1-full/vectors (cleanroom: our own generator bytes).
 vc-s11-e09-in.bin 257 sparse s11-n257-sparse 6571ee7d0ae63d9f9393a1f5e4fdb7b00c86db3018d9c53741acf153697c0f62
+# W-E01BULK lane0-minoverlap fixture: battery input + oracle bytes, vendored
+# from tmp/verify-v/merged-full/vectors (input) and oracle_probe output (want).
+w-s04n1000-e01-in.bin 1000 alphabet s04-n1000-alphabet 8fa96a2c0a506c06988bae2ace3548b6eb02a48794ddf161cf31c53e6695c246
+w-s04n1000-e01-want.bin 563 oracle-bytes s04-n1000-alphabet-e01 d7f987fee5632cb19b2d89442fa1cdfa7b612b390c8f9bfd181a207682666403
