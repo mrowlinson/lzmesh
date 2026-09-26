@@ -10893,6 +10893,7 @@ static int lzmesh_o3_env(const char *name) {
 
 /* I5: trace writes to one slot (LZMESH_I5_SLOT; T4: all tables). */
 static int lzmesh_t4_in_drain = 0; /* T4: set during queue replay. */
+static int lzmesh_ueb_l9 = 0; /* U-EBULK: set at u37_parse entry (L9-only gate). */
 static void lzmesh_i5_tr(uint32_t s, size_t pos, const char *op) {
     const char *e = getenv("LZMESH_I5_SLOT");
     if (e != NULL && (uint32_t)atoi(e) == s)
@@ -11051,16 +11052,47 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                 if (i + 5u <= size)
                     c2 = big[lzmesh_u2_h2(
                         lzmesh_u2_load_n(src + i, 5u), hb)];
-                if ((c2 == LZMESH_U2_EMPTY
-                        && (tlen == 6u || tlen == 7u)
-                        && tlo == tm + 1u
-                        && cur != (uint32_t)tlo)
-                    || (i5m[cur]
-                        && (!lzmesh_t4_h3_on()
-                            || tlen <= lzmesh_f1_tmlen())
-                        && (cur != (uint32_t)tlo
-                            || !lzmesh_o3_env("LZMESH_O3_TMTLO"))))
-                    skip = 1;
+                {
+                    int arm1 = (c2 == LZMESH_U2_EMPTY
+                            && (tlen == 6u || tlen == 7u)
+                            && tlo == tm + 1u
+                            && cur != (uint32_t)tlo);
+                    /* U-EBULK span (LZMESH_UEB_SPAN; L9-only): J5-h3 arm-1
+                     * REMOVED (overfit: skip fatal iff skipped i is
+                     * youngest-at-query; moot iff younger overwrite
+                     * follows. s03 FULL heals, battery NEW 0).
+                     * default 2 = arm-1 off (ship); =0 stock (J5 arm-1
+                     * on); =1 itm2-narrow (memo ablation: no arm-1
+                     * skip at itm<3). */
+                    if (arm1 && lzmesh_ueb_l9) {
+                        const char *ue = getenv("LZMESH_UEB_SPAN");
+                        int uem = (ue != NULL && ue[0] != '\0')
+                            ? atoi(ue) : 2;
+                        if (uem == 2) {
+                            arm1 = 0;
+                        } else if (uem == 1) {
+                            size_t itm = (i > tm) ? i - tm : 0u;
+                            if (itm < 3u)
+                                arm1 = 0;
+                        }
+                    }
+                    if (arm1
+                        || (i5m[cur]
+                            && (!lzmesh_t4_h3_on()
+                                || tlen <= lzmesh_f1_tmlen())
+                            && (cur != (uint32_t)tlo
+                                || !lzmesh_o3_env("LZMESH_O3_TMTLO"))))
+                        skip = 1;
+                }
+                /* U-EBULK SPANDBG (trace-only, behavior-neutral): J5 arm
+                 * evaluations at heq sites. */
+                if (getenv("LZMESH_SPANDBG") != NULL)
+                    fprintf(stderr,
+                        "SPANDBG i=%u tm=%u tend=%u tlo=%u tlen=%u td=%u cur=%u c2e=%d i5m=%d skip=%d\n",
+                        (unsigned)i, (unsigned)tm, (unsigned)tend,
+                        (unsigned)tlo, (unsigned)tlen, tdist,
+                        cur, (c2 == LZMESH_U2_EMPTY) ? 1 : 0,
+                        i5m[cur] ? 1 : 0, skip);
             }
         } else if (cur != LZMESH_U2_EMPTY && cur < size) {
             if (r == 1)
@@ -11587,6 +11619,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     t4q.n = 0u;
     t4q.cap = 0u;
     lzmesh_u37_recents_init(recent);
+    lzmesh_ueb_l9 = (level == 9); /* U-EBULK L9-only gate. */
     if (getenv("LZMESH_F1_DBG") != NULL)
         fprintf(stderr, "F1DBG parse ncut=%u\n", (unsigned)ncut);
     if (level == 1) { /* S4: once-bitmap (calloc fail declines) */
