@@ -31,3 +31,9 @@ vc-s11-e09-in.bin 257 sparse s11-n257-sparse 6571ee7d0ae63d9f9393a1f5e4fdb7b00c8
 # from tmp/verify-v/merged-full/vectors (input) and oracle_probe output (want).
 w-s04n1000-e01-in.bin 1000 alphabet s04-n1000-alphabet 8fa96a2c0a506c06988bae2ace3548b6eb02a48794ddf161cf31c53e6695c246
 w-s04n1000-e01-want.bin 563 oracle-bytes s04-n1000-alphabet-e01 d7f987fee5632cb19b2d89442fa1cdfa7b612b390c8f9bfd181a207682666403
+# X-E01RAZOR fixtures: B-TAB lastL=1 row (s03 H3 lanes) + V1 R==1 vacuity /
+# V2small tok<=12 (s18n128 G1 lanes). Battery inputs vendored from
+# tmp/verify-w/{m7-full,m7-hold}/vectors; want = oracle_probe bytes.
+x-s03-e01-in.bin 16384 alphabet s03-n16384-alphabet 77b25714be1cbf3ba6a3de2d08d628519491f8b73bcaaaae1a0f4c27ca68892d
+x-s03-e01-want.bin 8087 oracle-bytes s03-n16384-alphabet-e01 8dfd432ab6d7514273d8c42494dcb26155703a4a0a307c5ea5a07ce797b12df2
+x-s18n128-e01-in.bin 128 alphabet s18-n128-alphabet 6e0cb91240aba8124a0743faddd296111e69b5f32f8a410ba911f8b944cf4ea9
