@@ -162,6 +162,19 @@ static void one_case_file(const char *vec, const char *wantfile,
 	one_case(vec, want, want_n, name);
 	free(want);
 }
+static void one_case_file_sel(const char *vec, const char *wantfile,
+    const char *name, unsigned sel)
+{
+	uint8_t *want;
+	size_t want_n = 0u;
+	want = read_vec(wantfile, &want_n);
+	if (want == NULL) {
+		t_fail(name, "want fixture missing");
+		return;
+	}
+	one_case_sel(vec, want, want_n, name, sel);
+	free(want);
+}
 
 /* Oracle bytes for s11-n257-sparse e09 (42B). V-CONSUME u21
  * newmatch-veto fires here (junction d102 len58 >= 3 -> u37 owns). */
@@ -200,6 +213,8 @@ int main(void)
 	    "v2small fire s00-e05 oracle-ident 3792B");
 	one_case_sel("vc-s11-e09-in.bin", s11_want, sizeof s11_want,
 	    "vc veto s11-e09 oracle-ident 42B", 0xe09);
+	one_case_file_sel("w-s04n1000-e01-in.bin", "w-s04n1000-e01-want.bin",
+	    "w lane0-minoverlap s04n1000-e01 oracle-ident 563B", 0xe01);
 	printf("---\ns3padsim: pass=%d fail=%d\n", g_pass, g_fail);
 	return g_fail != 0;
 }
