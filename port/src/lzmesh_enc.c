@@ -3651,6 +3651,58 @@ static int lzmesh_t2_u21_gen_veto(const uint8_t *src, size_t size) {
     return 0;
 }
 
+/* V-CONSUME L9 NEWMATCH-VETO (LANE-V-CONSUME): oracle takes a d>1
+ * NEW match at a u21 short+long junction (len>=3, mid-input minlen
+ * per A-u-pins-1 j177 ladder) instead of the d1 rep-fold; u37 owns
+ * those inputs (forced-u37 == oracle byte-exact, s11-n257-sp e09
+ * 42B/495406396a848ac9). L9 ONLY: L1-oracle folds the same shape
+ * (s11 e01 IDENT via u21), L5 has its own T2 veto. Size<=4096 bounds
+ * the O(S*n) match scan. Env LZMESH_VCONSUME_U21VETO=0 restores. */
+static int lzmesh_vconsume_u21veto_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_VCONSUME_U21VETO");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
+static int lzmesh_vconsume_u21_newmatch_veto(const uint8_t *src,
+                                             size_t size) {
+    size_t pos = 0u;
+    if (src == NULL || size <= 1u || size > 4096u)
+        return 0;
+    while (pos < size) {
+        size_t j = pos + 1u, k;
+        unsigned r, r2;
+        while (j < size && src[j] == src[pos])
+            j++;
+        r = (unsigned)(j - pos);
+        if (r >= LZMESH_U21_RMIN || pos == 0u || j >= size) {
+            pos = j;
+            continue;
+        }
+        k = j + 1u; /* junction? short must be followed by a long */
+        while (k < size && src[k] == src[j])
+            k++;
+        r2 = (unsigned)(k - j);
+        if (r2 < LZMESH_U21_RMIN) {
+            pos = j;
+            continue;
+        }
+        if (size - pos >= 3u) { /* d>1 len>=3 match starting at pos? */
+            size_t s;
+            for (s = 0u; s + 1u < pos; s++) {
+                if (src[s] == src[pos] && src[s + 1u] == src[pos + 1u]
+                    && src[s + 2u] == src[pos + 2u])
+                    return 1;
+            }
+        }
+        pos = j;
+    }
+    return 0;
+}
+
 int lzmesh_u21_want(const uint8_t *src, size_t size, int level) {
     uint32_t tokc, litc, lenC, lenB, modes, bo, fo, mnL;
     if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
@@ -3662,6 +3714,9 @@ int lzmesh_u21_want(const uint8_t *src, size_t size, int level) {
         return 0;
     if (level == 5 && lzmesh_t2_u21_gen_veto(src, size))
         return 0; /* T2 GEN-VETO: oracle goes NEW-match, u37 owns. */
+    if (level == 9 && lzmesh_vconsume_u21veto_on()
+        && lzmesh_vconsume_u21_newmatch_veto(src, size))
+        return 0; /* V-CONSUME: junction NEW-match, u37 owns. */
     (void)tokc;
     (void)lenC;
     (void)lenB;

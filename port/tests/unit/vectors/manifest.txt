@@ -24,3 +24,6 @@ s3v1r1-s02-e01-in.bin 257 alphabet s02-n257-alphabet 7b065f294fba2448bc166a8faa1
 # output (want). file | n | kind | battery input_id | input_sha256
 s3v2-s00-e05-in.bin 4096 alphabet s00-n4096-alphabet 0753ca78681fb0f56c297a721e3bb1c76d87f798e88e69102f493d6fc4be9d52
 s3v2-s00-e05-want.bin 3792 oracle-bytes s00-n4096-alphabet-e05 c30ba6ba1b5d6e5d41e6067b1ceb40eed81f74fe944cb2cbf2277211a3bf77c2
+# V-CONSUME u21-veto fixture (LANE-V-CONSUME): battery-generated sparse input,
+# vendored from tmp/f1-full/vectors (cleanroom: our own generator bytes).
+vc-s11-e09-in.bin 257 sparse s11-n257-sparse 6571ee7d0ae63d9f9393a1f5e4fdb7b00c86db3018d9c53741acf153697c0f62

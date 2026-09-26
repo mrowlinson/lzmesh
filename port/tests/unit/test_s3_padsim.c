@@ -163,6 +163,15 @@ static void one_case_file(const char *vec, const char *wantfile,
 	free(want);
 }
 
+/* Oracle bytes for s11-n257-sparse e09 (42B). V-CONSUME u21
+ * newmatch-veto fires here (junction d102 len58 >= 3 -> u37 owns). */
+static const uint8_t s11_want[] = {
+	0x01, 0x01, 0x01, 0x00, 0x00, 0x1a, 0x00, 0x1f, 0x00, 0x00, 0xc8, 0x00,
+	0x5b, 0x00, 0xce, 0x07, 0x87, 0x87, 0x3f, 0x47, 0x30, 0x03, 0x5b, 0x19,
+	0x0f, 0x1d, 0x0d, 0x01, 0x00, 0x00, 0x08, 0x00, 0x02, 0x05, 0x00, 0x05,
+	0x00, 0x06, 0x00, 0x01, 0x00, 0xff
+};
+
 /* Oracle bytes for s02-n257-alphabet e01 (128B). V1 R==1 S2@N1-1 shift
  * (LANE-V-E01BULK): L5/L7 pads 8/2 (inherit gives 0/4). */
 static const uint8_t s02e01_want[] = {
@@ -189,6 +198,8 @@ int main(void)
 	    "v1r1 fire s02-e01 oracle-ident 128B", 0xe01);
 	one_case_file("s3v2-s00-e05-in.bin", "s3v2-s00-e05-want.bin",
 	    "v2small fire s00-e05 oracle-ident 3792B");
+	one_case_sel("vc-s11-e09-in.bin", s11_want, sizeof s11_want,
+	    "vc veto s11-e09 oracle-ident 42B", 0xe09);
 	printf("---\ns3padsim: pass=%d fail=%d\n", g_pass, g_fail);
 	return g_fail != 0;
 }
