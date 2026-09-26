@@ -1126,6 +1126,8 @@ int lzmesh_u15_want(const uint8_t *src, size_t size, int level);
 int lzmesh_u18_want(const uint8_t *src, size_t size, int level);
 size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
+/* U1 fwd decl (e01 s06 MX-shadow veto; defined after S2, uses S2 macros). */
+static int lzmesh_u1_mx_shadowed(const uint8_t *s, size_t n, size_t p);
 /* u19 fwd decls (SHAPE-R k-run rep-chain; defined at end). */
 int lzmesh_u19_want(const uint8_t *src, size_t size, int level);
 size_t lzmesh_u19_emit(uint8_t *dst, size_t dst_capacity,
@@ -2915,6 +2917,8 @@ int lzmesh_u18_want(const uint8_t *src, size_t size, int level) {
         return 0; /* G4 iff short (u12); long skips (u15/R-026) */
     if (!lzmesh_u18_slots_clean(src, size, pp, level))
         return 0; /* finder agreement (Q26/Q31/U12-HB) */
+    if (level == 1 && lzmesh_u1_mx_shadowed(src, size, pp))
+        return 0; /* U1 s06: MX-shadow veto (S2 D3-stop; oracle M@p) */
     if (!lzmesh_u18_layout(size, (unsigned)p, &lenB, &lenC, &modes,
                            &bo, &fo))
         return 0;
@@ -10414,6 +10418,45 @@ static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
     return 0;
 }
 
+/* === U1 e01 s06 MX-shadow veto (owner: U1; LANE-U1 sec6) ===
+ * u18_slots_clean (h1/C1 7B model) says CLEAN on s06 (sole-writer
+ * i=0 @slot727) but oracle L1 = MX lane (HINT-FINDER-R2 sec2):
+ * MX slot(Q16)=847 holders [0,3], newest@3 6B-non-verifying
+ * (byte0 e9 vs 9f) D3-shadows 0 => oracle M@16, take@17.
+ * Bedded 33/33 (native + 16 morphs + 16 pokes, every take-start
+ * exact incl poke1-5 late takes@18/20/21/22 + native@17-from-1)
+ * + 2 controls (16Ax3 TAKE/MX-clean, real48 SKIP/MX-shadow).
+ * Morph 8|9 split = MX-load kill-byte signature (unit[9],[10] =
+ * kill idx6,7 of load@3). Duel/schedule DEAD for s06 (late takes
+ * not @17; ANSWER-U1-3's load-bearing "morph-u8 MISS" was a lane
+ * misreport -- first-hand re-run: TAKE).
+ * SCOPE: L1 u18_want only. Veto fires iff MX newest-holder@p is
+ * 6B-non-verifying (S2-D3-stop mirror; empty-holder impossible
+ * under exact period since slot(0)==slot(p), keep). Cannot fire
+ * on identical cells (u18-shape => no takes before p, rep0=0,
+ * no spans => X-class impossible). X-class (s01/K fallthrough
+ * WITH early takes) untouched; fallback = S2 route. */
+static int lzmesh_u1_mx_shadowed(const uint8_t *s, size_t n, size_t p) {
+    unsigned hb;
+    uint32_t S;
+    size_t i;
+    if (s == NULL || p == 0u || p + LZMESH_S2_MXLOAD > n)
+        return 0;
+    hb = lzmesh_u2_hash_bits(n, 1);
+    if (hb == 0u || hb > 21u)
+        return 0;
+    S = lzmesh_s2_hx(lzmesh_u2_load_n(s + p, LZMESH_S2_MXLOAD), hb);
+    for (i = p; i-- > 0u;) {
+        if (i + LZMESH_S2_MXLOAD > n)
+            continue;
+        if (lzmesh_s2_hx(lzmesh_u2_load_n(s + i, LZMESH_S2_MXLOAD), hb)
+            != S)
+            continue;
+        return !lzmesh_u2_head_eq(s + p, s + i, LZMESH_S2_MXHEAD);
+    }
+    return 0;
+}
+
 /* G6 hashed single-slot cascade (owner: G6; L5/L9 only, codes NEW).
  * First slot-hit + head-verify wins (7B, else 5B, else 3B); empty /
  * out-of-range / head-mismatch = miss-continue; winner loss_ok-fail
@@ -12305,6 +12348,17 @@ static int lzmesh_u37_owned(const uint8_t *src, size_t size) {
     if (runs >= 3u && fresh && maxr < 64u)
         return 1;
     return 0;
+}
+
+/* U1 e01 s06 reclaim (owner: U1; LANE-U1 sec6): u18 MX-shadow-vetoed
+ * periodics (L1) fall to u37 GEN (S2 M@16/T@17 = oracle). Narrow:
+ * exact-p18 2+periods + MX-shadowed@p (same predicate as the u18
+ * veto). L1-only (callers gate level; L5/L9 u18 unaffected). */
+static int lzmesh_u1_u37_reclaim(const uint8_t *src, size_t size) {
+    int p18 = lzmesh_u18_period(src, size);
+    if (p18 <= 0 || (size_t)p18 * 2u > size)
+        return 0;
+    return lzmesh_u1_mx_shadowed(src, size, (size_t)p18);
 }
 
 /* F2 full 4-stream exact-est keep-gate (CLEAN-side behavioral, KEEPGATE
@@ -15200,7 +15254,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     if (src == NULL || size < 4u
         || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
-    if (lzmesh_u37_owned(src, size))
+    if (lzmesh_u37_owned(src, size)
+        && !(level == 1 && lzmesh_u1_u37_reclaim(src, size)))
         return 0;
     if (level == 1 && lzmesh_u37_e01_sparse_bail(src, size))
         return 0; /* E3: oracle-STORE census shape; TIER-2 over-keeps. */
@@ -15846,7 +15901,8 @@ out:
 int lzmesh_u37_want(const uint8_t *src, size_t size, int level) {
     if (src == NULL || size < 4u || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
-    if (lzmesh_u37_owned(src, size))
+    if (lzmesh_u37_owned(src, size)
+        && !(level == 1 && lzmesh_u1_u37_reclaim(src, size)))
         return 0;
     if (lzmesh_u37_build(src, size, NULL, 0, level) != 0)
         return 1;
@@ -15864,7 +15920,8 @@ size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     if (size < 4u || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
-    if (lzmesh_u37_owned(src, size))
+    if (lzmesh_u37_owned(src, size)
+        && !(level == 1 && lzmesh_u1_u37_reclaim(src, size)))
         return 0;
     w = lzmesh_u37_build(src, size, dst, dst_capacity, level);
     if (w != 0u)

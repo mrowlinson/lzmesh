@@ -12,7 +12,8 @@
  * (1,lc,p,1) + END). Fires only where u12/u15 want==0. Lane Task-4:
  * p9..32 x n100 x e01/e05/e09 70/72 COMP (2 slots-dirty RAW); merge
  * family tile(range(p)) 72/72 COMP + SELF-exact + ORACLE-ACCEPTS,
- * 71/72 byte-ident (p31/e01 take-point style delta, open).
+ * 72/72 byte-ident (p31/e01 take-point delta CLOSED by U1 s06
+ * MX-shadow veto: oracle take@32, u37 GEN 61B).
  * Public API only. Exit 0 iff zero FAILs.
  */
 #include <stdint.h>
@@ -66,8 +67,9 @@ static void fill_pat(uint8_t *dst, size_t n, const char *pat, size_t plen)
 }
 
 /* COMP with exact u18 layout: bo/fo/total/footer + roundtrip + determinism. */
-static void comp_layout_one(int level, int p, size_t n, uint16_t exp_bo,
-			    uint16_t exp_fo, size_t exp_total, uint16_t exp_lc)
+static void comp_layout_one_lit(int level, int p, size_t n, uint16_t exp_bo,
+				uint16_t exp_fo, size_t exp_total,
+				uint16_t exp_lc, uint16_t exp_lit)
 {
 	char name[128], detail[256];
 	uint8_t *src = malloc(n);
@@ -120,11 +122,12 @@ static void comp_layout_one(int level, int p, size_t n, uint16_t exp_bo,
 	lenc = r16le(enc + fo + 4);
 	litc = r16le(enc + fo + 6);
 	distc = r16le(enc + fo + 8);
-	if (tokc != 1 || lenc != exp_lc || litc != (uint16_t)p ||
+	if (tokc != 1 || lenc != exp_lc || litc != exp_lit ||
 	    distc != 1 || enc[fo + 10] != 0xFF) {
 		snprintf(detail, sizeof(detail),
-			 "footer tok=%u len=%u lit=%u dist=%u end=%02x, want 1/%u/%d/1/ff",
-			 tokc, lenc, litc, distc, enc[fo + 10], exp_lc, p);
+			 "footer tok=%u len=%u lit=%u dist=%u end=%02x, want 1/%u/%u/1/ff",
+			 tokc, lenc, litc, distc, enc[fo + 10], exp_lc,
+			 exp_lit);
 		t_fail(name, detail);
 		goto out;
 	}
@@ -142,6 +145,13 @@ out:
 	free(enc);
 	free(enc2);
 	free(dec);
+}
+
+static void comp_layout_one(int level, int p, size_t n, uint16_t exp_bo,
+			    uint16_t exp_fo, size_t exp_total, uint16_t exp_lc)
+{
+	comp_layout_one_lit(level, p, n, exp_bo, exp_fo, exp_total, exp_lc,
+			    (uint16_t)p);
 }
 
 /* RAW hold pin: tag 00 + outlen n+6 + exact roundtrip. */
@@ -295,9 +305,17 @@ int main(void)
 		uint16_t fo = (uint16_t)(18 + p);
 		size_t total = (size_t)(29 + p);
 
-		for (li = 0; li < 3; li++)
+		for (li = 0; li < 3; li++) {
+			/* U1 s06: e01-p31 is MX-shadowed (u18 veto ->
+			 * u37 GEN take@32, oracle-ident 61B). */
+			if (MLEVELS[li] == 0xE01 && p == 31) {
+				comp_layout_one_lit(0xE01, p, 100, 45, 50,
+						    61, 2, 32);
+				continue;
+			}
 			comp_layout_one(MLEVELS[li], p, 100, bo, fo, total,
 					2);
+		}
 	}
 
 	/* Minimal fire p=9: n35 RAW, n36 COMP 37B bo21 fo26 lc1. */
