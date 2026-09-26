@@ -10945,6 +10945,24 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
 /* T4 fwd decl (defined below; LANE-T4 h3 tlen gate). */
 static int lzmesh_t4_h3_on(void);
 
+/* F1: take-m-cur tlen cap (LANE-F1). J5 take-m SKIP beds tlen 3 only
+ * (6/7 beds are the c2-empty arm: occupants not take-m); T4 tlen<=7
+ * over-fires (s14-n1025@233 tlen4, s15-n1024@647 tlen5 STORE). Cap 3
+ * (default); LZMESH_F1_TMLEN=7 restores old. L9-only via r5 callers. */
+static uint32_t lzmesh_f1_tmlen(void) {
+    static int init = 0;
+    static uint32_t cap = 3u;
+    if (!init) {
+        const char *e = getenv("LZMESH_F1_TMLEN");
+        if (e != NULL && e[0] != '\0') {
+            long v = atol(e);
+            cap = (v < 0) ? 0u : (uint32_t)v;
+        }
+        init = 1;
+    }
+    return cap;
+}
+
 /* I5 span (L9): rule selected by LZMESH_I5_SPAN / LZMESH_I5_SSPAN.
  * 0=overwrite (h2 default), 1=keep-old-on-head-eq, 2=+visited, 3=+take-m,
  * 4=current-source (develop), 5=j5 joint (h3 default since L4).
@@ -10995,7 +11013,8 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                         && tlo == tm + 1u
                         && cur != (uint32_t)tlo)
                     || (i5m[cur]
-                        && (!lzmesh_t4_h3_on() || tlen <= 7u)
+                        && (!lzmesh_t4_h3_on()
+                            || tlen <= lzmesh_f1_tmlen())
                         && (cur != (uint32_t)tlo
                             || !lzmesh_o3_env("LZMESH_O3_TMTLO"))))
                     skip = 1;
