@@ -11051,15 +11051,27 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                 if (i + 5u <= size)
                     c2 = big[lzmesh_u2_h2(
                         lzmesh_u2_load_n(src + i, 5u), hb)];
-                if ((c2 == LZMESH_U2_EMPTY
+                /* UPINS (LANE-U-PINS): h3 C2EMPTY joint arm (legA) REMOVED.
+                 * Overfires: s06-n65536 e09 @372 (skipped 362, oracle
+                 * reads it; c2 EMPTY both sides, 0 5B writers) +
+                 * s03-n262144 e09 @45 (skipped 18, port fell to
+                 * init-0). All L4/M3 TRUE-skip pins moot at tip
+                 * (s02/s14-n512, s04-n46, s00-n128 byte-identical
+                 * with arm off). Full 33->32 NEW 0, holdout 8=8.
+                 * LZMESH_UPINS_LEGA=1 restores the arm. L9-only. */
+                int legA = 0;
+                { const char *ue = getenv("LZMESH_UPINS_LEGA");
+                  if (ue != NULL && atoi(ue) != 0)
+                    legA = (c2 == LZMESH_U2_EMPTY
                         && (tlen == 6u || tlen == 7u)
                         && tlo == tm + 1u
-                        && cur != (uint32_t)tlo)
-                    || (i5m[cur]
+                        && cur != (uint32_t)tlo); }
+                int legB = (i5m[cur]
                         && (!lzmesh_t4_h3_on()
                             || tlen <= lzmesh_f1_tmlen())
                         && (cur != (uint32_t)tlo
-                            || !lzmesh_o3_env("LZMESH_O3_TMTLO"))))
+                            || !lzmesh_o3_env("LZMESH_O3_TMTLO")));
+                if (legA || legB)
                     skip = 1;
             }
         } else if (cur != LZMESH_U2_EMPTY && cur < size) {
