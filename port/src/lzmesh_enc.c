@@ -13603,7 +13603,7 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
 {
     uint8_t acc[8][LZMESH_S3_MAXLANE];
     uint8_t w_acc0s1[LZMESH_S3_MAXLANE];
-    unsigned N[8], N1[8], N2L[8];
+    unsigned N[8], N1[8], N2L[8], Ns[8];
     unsigned k, i, q, s, f, R;
     uint8_t rlens[256];
     uint8_t rvals[256];
@@ -13769,6 +13769,9 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                 N[k] = N[k] - 1u;
         }
     }
+    /* X-E01RAZOR: S2-start snapshot for the R==1 vacuity gate. */
+    for (k = 0u; k < 8u; k++)
+        Ns[k] = N[k];
     for (q = 0u; q < rused; q++) {
         unsigned v = rvals[q];
         unsigned l = hlens[v];
@@ -13893,6 +13896,16 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
             } else {
                 if (N2L[k] < bitc[k] + kk)
                     continue; /* coverage: pads must lie in S2L */
+                /* X-E01RAZOR: R==1 vacuous trusts (S2 starts at/past
+                 * data end: zero S2 bits verified) abstain when the
+                 * len-call is simmable (len-RAW strn>=11: overhang is
+                 * the len-call, V2small takes it). s18-n128 lane4
+                 * (Ns=27=bitc, len=11) sims 1c vs TRUE 02 -> abstain;
+                 * s16-n64 (len=3) kept; s02-e01 shifted (Ns<bitc,
+                 * non-vacuous) kept. */
+                if (R == 1u && Ns[k] >= bitc[k] && mode[2] == 0u
+                    && strn[2] >= (size_t)11u)
+                    continue;
                 ok = 1u;
                 for (j = 0u; j + 1u < laneb[k]; j++) {
                     if (acc[k][j] != lanebase[start[k] + j]) {
@@ -14042,8 +14055,10 @@ static int lzmesh_s3_padsim_v2small(const uint8_t *str[4],
         return 0;
     if (mode[0] != 2u || mode[1] != 0u || mode[2] != 0u)
         return 0;
-    /* Gate: tok simmable (-> V1) vs tiny (skip); len must be simmable. */
-    if (strn[1] >= (size_t)11u)
+    /* Gate: tok simmable (-> V1) vs tiny (skip); len must be simmable.
+     * X-E01RAZOR: s18-n128 e01 tok=12 is skipped (V2small len-call 6/6
+     * exact where V1 vacuous-trusts wrong); allow tok<=12. */
+    if (strn[1] > (size_t)12u)
         return 0;
     if (strn[2] < (size_t)11u)
         return 0;
@@ -14452,6 +14467,16 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
                     fld |= 1u;
                 if (sufbits[k] == 0u)
                     fld |= lzmesh_pack1_btab(lastL[k], kk);
+                /* X-E01RAZOR: B-TAB row lastL=1 (kk 6,7) = bit0.
+                 * s03-e01 H3 lanes 3,4 (lastL=1, suf=0, non-suffix)
+                 * TRUE pad 0x01 vs table 0x00; kk<=5 stays 0 (s01-n61
+                 * lanes 5,6,7 TRUE 00). Narrower than the table: the
+                 * u35 decline gate reads btab(1,*) as 0 (load-bearing
+                 * on e00 tiny lanes), so this lives in the fallback. */
+                if (sufbits[k] == 0u && lastL[k] == 1u
+                    && !lzmesh_u4_pad0_one(distc, k)
+                    && (kk == 6u || kk == 7u))
+                    fld |= 1u;
             }
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
             dst[bo + start[k] + laneb[k] - 1u] |=
@@ -15742,6 +15767,16 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
                     fld |= 1u;
                 if (sufbits[k] == 0u)
                     fld |= lzmesh_pack1_btab(lastL[k], kk);
+                /* X-E01RAZOR: B-TAB row lastL=1 (kk 6,7) = bit0.
+                 * s03-e01 H3 lanes 3,4 (lastL=1, suf=0, non-suffix)
+                 * TRUE pad 0x01 vs table 0x00; kk<=5 stays 0 (s01-n61
+                 * lanes 5,6,7 TRUE 00). Narrower than the table: the
+                 * u35 decline gate reads btab(1,*) as 0 (load-bearing
+                 * on e00 tiny lanes), so this lives in the fallback. */
+                if (sufbits[k] == 0u && lastL[k] == 1u
+                    && !lzmesh_u4_pad0_one(distc, k)
+                    && (kk == 6u || kk == 7u))
+                    fld |= 1u;
             }
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
             dst[bo + startb[k] + laneb[k] - 1u] |=
