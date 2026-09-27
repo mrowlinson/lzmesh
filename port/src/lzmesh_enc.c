@@ -10276,8 +10276,9 @@ static void lzmesh_s2_mx_link(int32_t *head, int32_t *prev,
  * L5 1048575|1048576 (2 seeds), L6+ unbounded (takes @40000, 12/12).
  * e01 hard min-6 everywhere (30/30 skip L3/4/5 at d=3000/20000; no
  * short path; L1 big-only single-hash). e09 shorts = e05 shape.
- * Table shape mirrors MshFilterMatch.maxDistance 7x u32 (Apple binary
- * size 28B; contents behavior-derived, never transcribed). idx =
+ * Table shape is 7 u32 per-length distance caps (28 bytes, our table;
+ * length classes + edges are oracle-observed behavior, contents
+ * behavior-derived from black-box probing, never transcribed). idx =
  * min(len,6); reject iff dist >= cap (strict <). idx0-2 cap 0 =
  * reject (unreachable: every caller floors len>=3/5/6/7 first;
  * documents the no-short-path rule). idx6 = 1000000001 = first-skip
