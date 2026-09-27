@@ -233,6 +233,9 @@ int main(void)
 	one_case_sel("x-s18n128-e01-in.bin", x_s18n128_want,
 	    sizeof x_s18n128_want,
 	    "x v1vact-v2tok12 s18n128-e01 oracle-ident 90B", 0xe01);
+	one_case_file_sel("aae01big-s18n65536-e01-in.bin",
+	    "aae01big-s18n65536-e01-want.bin",
+	    "aa fixpt-v1h3 s18n65536-e01 oracle-ident 33090B", 0xe01);
 	printf("---\ns3padsim: pass=%d fail=%d\n", g_pass, g_fail);
 	return g_fail != 0;
 }
