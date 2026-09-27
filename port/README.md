@@ -2,13 +2,17 @@
 
 Goal: independent C implementation of Apple's LZMESH codec
 (`COMPRESSION_LZMESH`), written from the final spec prose only, proven by
-byte-identity against Apple's shipping codec in both directions
-(port encode == Apple encode; each side decodes the other's bytes).
+encode byte-identity against Apple's shipping codec: port encode ==
+Apple encode on 15792 gated cells, and the port self-roundtrips its own
+bytes in unit tests. (Identical bytes decode identically under any
+correct decoder, so encode byte-identity is the operative proof; no
+cross-decoder battery has been run.)
 
 Status: decoder-complete candidate (2026-09-19, NOT a versioned
-release — see `../tmp/portrepo/release/MANIFEST.md`, scratch until re-cut). Decoder proven byte-identical
-against 4 Apple builds on 116,612 mutants + battery PASS; encoder OPEN
-(encbatt lane owns it). No version, tag, host, or license claimed
+release — see `../tmp/portrepo/release/MANIFEST.md`, scratch until re-cut). Decoder multi-build
+proof planned (2026-09-19 candidacy figures — 4 Apple builds, 116,612
+mutants, battery PASS — not evidenced in this tree; re-run planned);
+encoder OPEN (encbatt lane owns it). No version, tag, host, or license claimed
 (coordinator-OPEN).
 
 ## Provenance
@@ -25,8 +29,9 @@ spec-side transcripts. Every session logs its inputs in
 Oracle: macOS 27 Apple build only. The battery compares this port
 against the macOS 27 system `libcompression` (plus a second Apple build
 for the two-build verdict rule — see `docs/TESTING.md`). This repo never
-links an Apple binary: `oracle_probe` builds only in the battery lane,
-and no Makefile target builds it here.
+links an Apple binary: the oracle adapter source ships pinned
+(`tests/battery/oracle_probe.c`, see `tests/battery/VENDORED.md`), and
+no Makefile target builds it here.
 
 No integrity story: the format carries no checksum; decoding never
 validates. Applications layer their own digest above the codec.
@@ -46,7 +51,8 @@ DECISIONS.md         every skeleton choice + its source directive
 
 ## Build
 
-Stock `cc`, macOS + Linux. No dependencies.
+Stock `cc`, macOS-tested (Linux build unrun, expected-trivial).
+No dependencies.
 
 ```
 make            # liblzmesh.a + port_cli (needs lane sources)
@@ -59,17 +65,17 @@ Details, variables, and platform notes: `docs/BUILD.md`.
 
 `port_cli` contract (`enc|dec <selector-hex>`, stdio byte pipe,
 exit 0/10, DECODE_SIZE): see `tests/battery/README.md`.
-`oracle_probe` builds only in the battery lane; this repo never links
-an Apple binary.
+`oracle_probe` builds from the pinned in-tree
+`tests/battery/oracle_probe.c`; this repo never links an Apple binary.
 
 ## Test
 
 Gates, in order: `make selftest` (framework) → unit tests (fast,
 content checks) → `make smoke` → `make full` against two Apple builds.
 Ship blocked by any divergence cell, crash, timeout, skipped cell, or
-single-build-only evidence. Verdict procedure: stage-6 scaffold
-VERDICT.md (battery lane holds the deployed copy). Full procedure:
-`docs/TESTING.md`.
+single-build-only evidence. Verdict procedure: verdict record not
+shipped in this tree; per-tier verdicts are the `summary.json` files in
+each `--out` dir. Full procedure: `docs/TESTING.md`.
 
 ## API overview
 
@@ -91,7 +97,8 @@ lane lands code and the bench scope (OPEN, DECISIONS.md O5) is settled.
 
 ## Deployment floor
 
-- Platforms: macOS + Linux, stock toolchain (C11, no dependencies).
+- Platforms: macOS-tested (Linux build unrun, expected-trivial),
+  stock toolchain (C11, no dependencies).
 - Minimum SDK / deployment target: TBD — coordinator names it. No
   Apple version-specific behavior is claimed or depended upon beyond
   byte-identity against the 27 oracle (see Provenance above).
@@ -112,10 +119,11 @@ for COMP/budgets/finder/lazy/Huffman/pads are merged but unwired.
 (77 seeds) shows only expected raw-only buckets, zero crashes.
 
 NOT publishable yet. Publish blocked on:
-- Decoder COMP path: LANDED and proven (fixes #1 input-cap + #2
-  lit-run bound; 116,612 mutants gaps=0; battery PASS; 4 Apple builds
-  unanimous). Remaining: encoder COMP path (block loop + budgets +
-  scheduler + residency of R-100 fo model).
+- Decoder COMP path: LANDED, proof re-run planned (2026-09-19
+  candidacy figures — fixes #1 input-cap + #2 lit-run bound;
+  116,612 mutants gaps=0; battery PASS; 4 Apple builds unanimous —
+  not evidenced in this tree). Remaining: encoder COMP path (block
+  loop + budgets + scheduler + residency of R-100 fo model).
 - R-002 F5 finder-skip model for any byte-identity encoder claim.
 - Full battery PASS on two Apple builds + port fuzz clean + perf MUSTs
   measured (see `PROMOTE-CHECKLIST.md` — gate list, all RED today).

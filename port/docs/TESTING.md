@@ -27,8 +27,9 @@ selftest.
 
 ## Oracle setup
 
-- The oracle is the macOS 27 Apple build. `oracle_probe` (built only
-  in the battery lane from its `oracle_probe.c`) loads the Apple build
+- The oracle is the macOS 27 Apple build. `oracle_probe` (built
+  explicitly from the pinned in-tree `tests/battery/oracle_probe.c`)
+  loads the Apple build
   selected by the `ORACLE_LIB` environment variable (default
   `/usr/lib/libcompression.dylib`).
 - This repo never links an Apple binary and has no target that builds
@@ -39,9 +40,11 @@ selftest.
   `tests/battery/README.md`.
 - Verdict needs two Apple builds: run each tier once per build (same
   command, different `ORACLE_LIB`, separate `--out` dirs).
-- Decoder proof at candidacy covers FOUR distinct Apple builds (by
-  loaded UUID): host macOS 27.0, iOS-sim 26.5, iOS-sim 27.0, tvOS-sim
-  27.0. Sim builds run directly on the host via
+- Multi-build decoder proof is planned, not yet evidenced in this
+  tree (a 2026-09-19 candidacy run covered FOUR distinct Apple builds
+  by loaded UUID — host macOS 27.0, iOS-sim 26.5, iOS-sim 27.0,
+  tvOS-sim 27.0 — but that evidence is not shipped here). Planned
+  method: sim builds run directly on the host via
   `DYLD_ROOT_PATH=<RuntimeRoot>` (no simulator daemon needed); a macOS
   process cannot dlopen a sim libcompression, so the sim oracles run
   as sim-platform probe processes behind a `--oracle` argv wrapper
@@ -51,17 +54,19 @@ selftest.
   exact cap decodes, +1024 cap refuses, deterministic). All gates use
   cap olen+1024 on ALL sides per the `DECODE_SIZE` contract.
 
-## Decoder gap gates (proven 2026-09-19)
+## Decoder gap gates (planned — no evidence in this tree yet)
 
-Beyond the battery tiers, the decoder carries dedicated mutant-scan
-gates (lane tooling, evidence in `../tmp/portrepo/release/evidence/`, scratch):
+Beyond the battery tiers, the decoder is slated for dedicated
+mutant-scan gates (lane tooling; evidence locations will ship with the
+release record per `docs/RELEASING.md` §4). Planned gates, with the
+2026-09-19 candidacy figures as the bar to re-prove:
 
 - Full neighborhood vs oracle: 116,612 mutants, gaps=0,
   over_accepts=0.
 - Suspect-seed sweep: divs=0/4608; valid corpus 384/384 identical.
 - 5-way cross-build scan (port + all 4 Apple builds) × 116,612:
   unanimous agree5; all 8 agree/diverge pairs 0 — Apple-Apple decoder
-  variance is zero everywhere probed (status + bytes incl refusals).
+  variance zero everywhere probed (status + bytes incl refusals).
 
 ## Verdict criteria
 
@@ -74,8 +79,8 @@ Ship is blocked by any of:
 - any skipped cell,
 - single-build-only evidence (a tier run against only one Apple build).
 
-Full verdict procedure: stage-6 scaffold VERDICT.md (the battery lane
-holds the deployed copy).
+Full verdict procedure: verdict record not shipped in this tree;
+per-tier verdicts are the `summary.json` files in each `--out` dir.
 
 ## Fuzzers (planned — none wired yet)
 

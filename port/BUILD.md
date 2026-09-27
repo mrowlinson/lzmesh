@@ -1,8 +1,9 @@
 # BUILD.md — lzmesh-port build + test
 
-Stock toolchain only. macOS + Linux. C11, no dependencies, no Apple
-libraries linked (oracle builds only in the battery lane; no Makefile
-target builds it here).
+Stock toolchain only. macOS-tested (Linux build unrun,
+expected-trivial). C11, no dependencies, no Apple libraries linked
+(oracle adapter source ships pinned at
+`tests/battery/oracle_probe.c`; no Makefile target builds it here).
 
 ## Build
 
@@ -21,6 +22,9 @@ make unit       # fast unit tests (roundtrip, e00-vectors, comp XFAILs)
 make smoke      # fast battery tier (needs port_cli + oracle_probe)
 make full       # full 77-seed tier, ORACLE_LIB selects Apple build
 ```
+
+Baselines below are the 2026-09-19 candidate record (evidence not
+shipped in this tree; re-run on this tree planned):
 
 - `make unit` green baseline (decoder-complete candidate 2026-09-19):
   35/35 binaries exit 0; 950 PASS + 6 XPASS + 13 XFAIL + 0 FAIL.

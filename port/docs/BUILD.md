@@ -23,7 +23,7 @@ API is `include/lzmesh.h`. Until lanes land, `make` fails loudly with
 | `all`      | `liblzmesh.a` + `port_cli` (default) | lane sources in `src/` |
 | `port_cli` | battery CLI from `src/*.c` incl. `src/port_cli.c` | lane sources |
 | `selftest` | battery framework sanity (`battery.py --selftest`) | python3 only — always runnable, no codec |
-| `smoke`    | fast battery tier vs `port_cli` | built `port_cli` (+ `oracle_probe` from battery lane) |
+| `smoke`    | fast battery tier vs `port_cli` | built `port_cli` (+ `oracle_probe` from pinned in-tree source) |
 | `full`     | full 77-seed tier, selectors `e00,e01,e05,e09` | built `port_cli`, `ORACLE_LIB`, `oracle_probe` |
 | `clean`    | removes objects, lib, CLI, `results/`, `tmp-selftest-*` | — |
 
@@ -33,9 +33,9 @@ Variables: `CC`, `CFLAGS`, `AR` (toolchain); `BATTERY` (default
 `PORT` (default `./port_cli`); `ORACLE_LIB` (Apple build under test,
 consumed by `oracle_probe` at run time — see `docs/TESTING.md`).
 
-There is deliberately no `oracle_probe` target here: the oracle builds
-only in the battery lane, and this repo must build with Apple
-libraries absent (DECISIONS.md D13).
+There is deliberately no `oracle_probe` target here: build the adapter
+explicitly from `tests/battery/oracle_probe.c` when needed, and this
+repo must build with Apple libraries absent (DECISIONS.md D13).
 
 `port_cli` CLI contract (`enc|dec <selector-hex>`, stdio byte pipe,
 exit 0/10, `DECODE_SIZE`, determinism, no chatter): defined in
@@ -45,22 +45,24 @@ exit 0/10, `DECODE_SIZE`, determinism, no chatter): defined in
 
 - Stock Xcode CLT `cc` (clang) is sufficient; no extra packages.
 - `make selftest` runs anywhere (loopback adapters, no codec).
-- `smoke`/`full` need `oracle_probe` from the battery lane plus the
-  macOS 27 Apple build under test via `ORACLE_LIB` (default
-  `/usr/lib/libcompression.dylib`).
+- `smoke`/`full` need `oracle_probe` (built from the pinned in-tree
+  source) plus the macOS 27 Apple build under test via `ORACLE_LIB`
+  (default `/usr/lib/libcompression.dylib`).
 
 ## Linux notes
 
 - Stock `cc` (gcc or clang) + `ar` + python3. No Apple libraries exist
   here, so only `all`/`port_cli`/`selftest`/`clean` run locally; the
-  oracle-backed tiers (`smoke`/`full`) require a macOS host with the
-  battery lane's `oracle_probe`.
+  oracle-backed tiers (`smoke`/`full`) require a macOS host (build
+  `oracle_probe` there from the pinned in-tree source).
 - Not yet built here (Docker daemon unavailable at candidacy time);
   expected-trivial: pure C11 + libc, zero Apple API.
 
 ## Proven platform builds (decoder-complete candidate 2026-09-19)
 
-All slices build rc=0 with zero warnings and link libc-only (no
+Candidate record (evidence not shipped in this tree; re-run on this
+tree planned). At candidacy, all slices built rc=0 with zero warnings
+and link libc-only (no
 forbidden undefined symbols). Built with Xcode 27.0 SDKs; outputs went
 to lane scratch, never into this tree.
 

@@ -10,4 +10,5 @@ Empty until lanes land. Expected contents:
 
 Rules: spec prose in, code out. No Apple binary linkage, no third-party
 codec code, no decompiler output (forbidden to possess, not just commit).
-Build: `make` at repo root. Stock cc, macOS + Linux.
+Build: `make` at repo root. Stock cc, macOS-tested (Linux build
+unrun, expected-trivial).
