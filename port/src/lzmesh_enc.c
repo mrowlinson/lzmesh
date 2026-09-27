@@ -10554,11 +10554,16 @@ static int lzmesh_u1_mx_shadowed(const uint8_t *s, size_t n, size_t p) {
  * Returns 1 with blen/bdist set. */
 static int lzmesh_w9_qpick_on(void);
 static long lzmesh_w9_qtrace(void);
+/* YF fwd decl (defined below; h3 visited-gate). Precedes slot_best. */
+static int lzmesh_yf_svisg_on(void);
 static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
                                 const uint32_t *big, const uint32_t *small,
                                 unsigned hb,
                                 uint32_t *blen, uint32_t *bdist,
-                                int relax, const uint32_t *sprev, int level) {
+                                int relax, const uint32_t *sprev, int level,
+                                const unsigned char *i5v,
+                                const unsigned char *ycon,
+                                const unsigned char *ywin) {
     uint32_t q;
     if (!lzmesh_u37_elig(pos, size, relax))
         return 0;
@@ -10601,9 +10606,22 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
                                             3u);
             if (ln < 3u || !lzmesh_u37_loss_ok(ln, dist, 0))
                 return 0;
-            *blen = ln;
-            *bdist = dist;
-            return 1;
+            /* YF: h3 source-gate (gated; miss = fall through). Allow
+             * landed (i5v), winpos (queried+won), take-consumed [m,end],
+             * pos0-direct; decline never-touched flood-S. Blanket
+             * visited-gate falsified battery-wide (121 NEW); span/peek
+             * marks superseded (subsumed by consumed/winpos; s06@66 S47 =
+             * winpos HIT vs s09big@238090 never-queried MISS). */
+            if (level == 9 && i5v != NULL && lzmesh_yf_svisg_on()
+                && (size_t)q < size && (size_t)q > 0u && !i5v[q]
+                && (ycon == NULL || !ycon[q])
+                && (ywin == NULL || !ywin[q])) {
+                /* never-touched S: decline (fall to walk/dump/miss). */
+            } else {
+                *blen = ln;
+                *bdist = dist;
+                return 1;
+            }
         }
         /* W9: youngest present + in-range but head-differs: walk the
          * writer chain newest-first; first verifier wins (E4: winner
@@ -10670,7 +10688,10 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
                            const uint32_t recent[4], uint32_t *blen,
                            uint32_t *bdist, int *is_rep, int level,
                            size_t last_m, size_t last_end, int last_rep,
-                           int relax, const uint32_t *sprev) {
+                           int relax, const uint32_t *sprev,
+                           const unsigned char *i5v,
+                           const unsigned char *ycon,
+                           const unsigned char *ywin) {
     unsigned nrep = (level == 1) ? 1u : 3u;
     if (lzmesh_u37_rep_best(src, size, pos, recent, nrep, blen, bdist,
                              level, relax)) {
@@ -10686,7 +10707,8 @@ static int lzmesh_u37_best(const uint8_t *src, size_t size, size_t pos,
         }
     } else {
         if (lzmesh_u37_slot_best(src, size, pos, big, small, hb, blen,
-                                 bdist, relax, sprev, level)) {
+                                 bdist, relax, sprev, level, i5v,
+                                 ycon, ywin)) {
             *is_rep = 0;
             return 1;
         }
@@ -11055,6 +11077,8 @@ typedef struct {
     int rss;   /* LZMESH_I5_SSPAN: small rule 0..5 (default 5, L4) */
     uint32_t *f3skip; /* F3: per-h3slot pos skipped by gate (NULL off) */
     uint32_t *qlink; /* W9: per-pos prev writer in same h3 slot (NULL off) */
+    unsigned char *ycon; /* YF: per-pos take-consumed mark (NULL off) */
+    unsigned char *ywin; /* YF: per-pos winpos (queried+won) mark (NULL off) */
     int u9;    /* LZMESH_U9_SKIP: M3-h2 narrow 0=stock 1=itm4 2=tendi3 3=td8
                 * 4=1|2 5=td8+itm2 6=td8+itm2+tendi4 (default 6, U9) */
 } lzmesh_i5_mode;
@@ -11070,6 +11094,8 @@ static void lzmesh_i5_mode_init(lzmesh_i5_mode *md) {
     md->rss = lzmesh_i5_env("LZMESH_I5_SSPAN", 5);
     md->f3skip = NULL;
     md->qlink = NULL;
+    md->ycon = NULL;
+    md->ywin = NULL;
     md->u9 = lzmesh_i5_env("LZMESH_U9_SKIP", 6);
 }
 static int lzmesh_i5_isrun(const uint8_t *src, size_t size, size_t i) {
@@ -11285,6 +11311,8 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
     }
 }
 
+/* YF fwd decl (defined below; LANE-Y-E09FINDER L9 cut gate). */
+static int lzmesh_yf_l9cut_on(void);
 /* T4 fwd decl (defined below; LANE-T4 h3 tlen gate). */
 static int lzmesh_t4_h3_on(void);
 
@@ -11944,6 +11972,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     unsigned char *i5m = NULL; /* I5-GRID-TEMP: take-m bitmap */
     unsigned char *i5ts = NULL; /* VEB: take-start bitmap (forward-marked) */
     uint32_t *qlink = NULL; /* W9: per-pos h3 writer chain (L9 only) */
+    unsigned char *ysp = NULL; /* YF: span+peek marks (2x size, L9 only) */
     unsigned char *stored = NULL; /* S4: L1 chain once-bitmap */
     uint32_t litrun = 0u;
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
@@ -11974,19 +12003,23 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         i5ts = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         qlink = (uint32_t *)calloc(size > 0u ? size : 1u,
                                    sizeof *qlink);
+        ysp = (unsigned char *)calloc(size > 0u ? 2u * size : 2u, 1u);
         if (i5v == NULL || i5m == NULL || i5ts == NULL
-            || qlink == NULL) {
+            || qlink == NULL || ysp == NULL) {
             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
             free(i5v);
             free(i5m);
             free(i5ts);
             free(qlink);
+            free(ysp);
             return 0;
         }
         /* calloc zeroes; chain EMPTY is 0xFFFFFFFF: fix up. */
         for (qn = 0u; qn < size; qn++)
             qlink[qn] = LZMESH_U2_EMPTY;
         i5md.qlink = qlink;
+        i5md.ycon = ysp;
+        i5md.ywin = ysp + (size > 0u ? size : 1u);
         i5ts[0] = 1u; /* first take starts at 0 */
     }
     if (level == 1) { /* S2: MX-slot chains (head 2^hb). */
@@ -12020,8 +12053,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * per-block (fresh litrun at cut, tables/rep carry); port carried
          * litrun across cuts (s14-n32768: walk hops over rep-2@16725).
          * globrun keeps the global run for take recording (split tiles
-         * globally, adjusts to block-relative at framing). */
-        if (level == 5 && cuts != NULL && ncut > 0u) {
+         * globally, adjusts to block-relative at framing).
+         * YF: L9 twin gated by LZMESH_YF_L9CUT (same shape). */
+        if ((level == 5 || (level == 9 && lzmesh_yf_l9cut_on()))
+            && cuts != NULL && ncut > 0u) {
             size_t nh = 0u;
             while (nh < ncut && pos >= cuts[nh])
                 nh++;
@@ -12034,7 +12069,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         }
         chave = lzmesh_u37_best(src, size, pos, head, prev, big, small,
                                 hb, recent, &clen, &cdist, &cis_rep,
-                                level, last_m, last_end, last_rep, 0, qlink);
+                                level, last_m, last_end, last_rep, 0, qlink,
+                                i5v, i5md.ycon, i5md.ywin);
+        /* YF: winpos mark (queried+won; L9). */
+        if (chave && level == 9 && i5md.ywin != NULL && pos < size)
+            i5md.ywin[pos] = 1u;
         /* J4 backext-1: hash-only backward extension before lazy
          * (HINT-BYTEEXACT-R1 sec4: dist+8<=pos, litlen>=1, P-1
          * matches; back capped by litrun; hit skips lazy).
@@ -12125,7 +12164,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
                                              small, hb, &hlen, &hdist,
                                              (level == 5 || (level == 9 && lzmesh_u8_relax_on())) ? 1 : 0,
-                                             qlink, level);
+                                             qlink, level, i5v,
+                                             i5md.ycon, i5md.ywin);
             /* I4 FIX-A: L5 n1 peek is 7B-only (beds 12/12). */
             if (level == 5 && hhave
                 && lzmesh_i4_tier(src, size, pos + 1u, big, small, hb)
@@ -12285,8 +12325,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         if (!chave) {
             /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
             size_t step = (size_t)1u + (litrun >> 8);
-            /* F1: truncate steps at cuts (land exactly; oracle phase). */
-            if (level == 5 && cuts != NULL && ncut > 0u) {
+            /* F1: truncate steps at cuts (land exactly; oracle phase).
+             * YF: L9 twin gated by LZMESH_YF_L9CUT. */
+            if ((level == 5 || (level == 9 && lzmesh_yf_l9cut_on()))
+                && cuts != NULL && ncut > 0u) {
                 size_t ci = ncut_seen;
                 while (ci < ncut && cuts[ci] <= pos)
                     ci++;
@@ -12337,7 +12379,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         }
         if (ntok >= tokcap) {
             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-            free(i5v); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
+            free(i5v); free(ysp); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
             free(stored); /* S4 */
             return 0;
         }
@@ -12426,7 +12468,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     k2j.wok = 0;
                     if (!lzmesh_k2_append(&k2q, &k2j)) {
                         lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-                        free(i5v); free(i5m); free(i5ts); /* I5 */
+                        free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
                         return 0;
                     }
                     j31have = 0;
@@ -12460,7 +12502,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         }
                         if (!lzmesh_k2_append(&k2q, &k2e)) {
                             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-                            free(i5v); free(i5m); free(i5ts); /* I5 */
+                            free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
                             return 0;
                         }
                     } else {
@@ -12496,7 +12538,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         }
                         if (!lzmesh_k2_append(&k2q, &k2e)) {
                             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-                            free(i5v); free(i5m); free(i5ts); /* I5 */
+                            free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
                             return 0;
                         }
                     }
@@ -12529,7 +12571,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         }
                         if (!lzmesh_k2_append(&k2q, &k2e)) {
                             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-                            free(i5v); free(i5m); free(i5ts); /* I5 */
+                            free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
                             return 0;
                         }
                     }
@@ -12592,7 +12634,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                       span_lo, i5v, i5m, cdist, &i5md);
                 else if (!lzmesh_t4_append(&t4q, &t4e)) {
                     lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-                    free(i5v); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
+                    free(i5v); free(ysp); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
                     free(stored); /* S4 */
                     return 0;
                 }
@@ -12656,6 +12698,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * lets direct/flood evaluate LIT-off/take-start legs). */
             if (i5ts != NULL && end < size)
                 i5ts[end] = 1u;
+            /* YF: consumed mark [m,end] closed (L9 source-gate). */
+            if (level == 9 && i5md.ycon != NULL) {
+                size_t k;
+                size_t hi = (end < size) ? end : size - 1u;
+                for (k = m; k <= hi; k++)
+                    i5md.ycon[k] = 1u;
+            }
         }
         litrun = 0u;
         globrun = 0u; /* F1 */
@@ -12671,7 +12720,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     if (globrun > 0u) {
         if (ntok >= tokcap || ntok + 1u > size) {
             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-            free(i5v); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
+            free(i5v); free(ysp); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
             free(stored); /* S4 */
             return 0;
         }
@@ -12684,12 +12733,12 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     }
     if (ntok == 0u || ntok > size) {
         lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-        free(i5v); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
+        free(i5v); free(ysp); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
         free(stored); /* S4 */
         return 0;
     }
     lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-    free(i5v); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
+    free(i5v); free(ysp); free(i5m); free(i5ts); free(qlink); /* I5+W9 */
     free(stored); /* S4 */
     return ntok;
 }
@@ -14553,6 +14602,36 @@ static int lzmesh_f1_on(void) {
     return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
 }
 
+/* YF: L9 walk-phase reset at H3 cuts (LANE-Y-E09FINDER). L9 twin of F1
+ * T2-3a: oracle parses per-block (fresh litrun at cut, tables/rep
+ * carry); port carried litrun across cuts (e09 far-class: walk hops
+ * over s05@16623/s14@16725/s15@17826/s09big@237447, never queried).
+ * Bedded: single-cut takes oracle takes on 3/4 far cells; full battery
+ * 16->12 NEW 0 (flips s05/s09big/s14/s15 e09).
+ * LZMESH_YF_L9CUT=0 disables (default 1 = ship). */
+static int lzmesh_yf_l9cut_on(void) {
+    const char *e = getenv("LZMESH_YF_L9CUT");
+    if (e == NULL)
+        return 1;
+    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+}
+
+/* YF: h3 source-gate (LANE-Y-E09FINDER). h3-tier take requires S
+ * landed (i5v), winpos (queried+won), take-consumed [m,end], or pos0;
+ * never-touched flood-S declined. Bedded: overfire-S never-touched 6/6
+ * (s09 238053, s14 14122/16023/13536, s05 49801) vs HIT-S touched;
+ * s06@66 S47 = winpos HIT vs S238053 never-queried MISS (I5SLOT);
+ * grafts: s09big floor-len5 via h2, s14 blind to len10, S238053 declined
+ * at runs 1/6/11 (S-side, Q-side dead). Blanket visited-gate falsified
+ * (121 NEW); span/peek marks superseded by consumed/winpos (15 NEW).
+ * LZMESH_YF_SVISG=0 disables (default 1 = ship). L9-only. */
+static int lzmesh_yf_svisg_on(void) {
+    const char *e = getenv("LZMESH_YF_SVISG");
+    if (e == NULL)
+        return 1;
+    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+}
+
 /* V-PINS: L9 mid-sea-cut path. LZMESH_VPINS_L9MID=0 disables (baseline).
  * L9 lacked F1's mid-sea arms: take-end cuts framed [0,take_end)+rem,
  * b0 comp=0 + tier2-decline dropped take-poor takes (s05/s15-e09 t0:
@@ -14738,8 +14817,10 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     /* V-PINS: mid-sea arms (F1 L5 + L9 gated twin). */
     {
         int l9mid = (level == 9 && lzmesh_vpins_l9mid_on()) ? 1 : 0;
-        if (l9mid)
+        if (l9mid && f1mid == 0)
             f1mid = 1;
+        /* YF: f1mid==2 = L9 re-parse split (seacut-L9 on; pass-1/fail-safe
+         * stay 0 = stock). L5 never passes 2. */
     }
     /* Y-E01QUAD: L1 gated twin (LZMESH_YQUAD_L1MID=0 disables). L1 never
      * cut mid-sea (take-end cuts only); oracle cuts L1 mid-sea with
@@ -15145,6 +15226,19 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     < (size_t)toks[i + 1u].litrun
                 && (size_t)B - (size_t)Cb_new
                     >= (size_t)LZMESH_YQUAD_L1REMAIN)
+                seacut = 1;
+            /* YF: L9 seacut twin (re-parse splits only, f1mid==2, gated).
+             * L9-oracle suppresses take-end cut when take i+1's sea
+             * mid-sea-cuts (s05 blk0 [0,16377) keeps take@1197 despite
+             * take@16623 cost; port cut at take-end 1200 -> oscillation
+             * -> fail-safe). Same gate as L5. */
+            if (f1mid == 2 && level == 9 && lzmesh_yf_l9cut_on()
+                && Cb_new < B
+                && toks[i + 1u].mlen <= 3u
+                && (size_t)B - (size_t)Cb_new
+                    < (size_t)toks[i + 1u].litrun
+                && (size_t)B - (size_t)Cb_new
+                    >= (size_t)LZMESH_H3_SPLITMIN)
                 seacut = 1;
             if (Cb_new >= B) {
                 cut = 1;
@@ -16248,7 +16342,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         lzmesh_h3_blk *h3b = NULL;
         lzmesh_u37_tok *toks0 = NULL; /* F1: pass-1 takes (fail-safe) */
         size_t ntok0 = 0u;
-        int f1 = (level == 5 && lzmesh_f1_on()) ? 1 : 0;
+        int f1 = ((level == 5 && lzmesh_f1_on())
+            || (level == 9 && lzmesh_yf_l9cut_on())) ? 1 : 0;
         if (f1) {
             toks0 = (lzmesh_u37_tok *)malloc(ntok * sizeof *toks0);
             if (toks0 == NULL) {
@@ -16309,8 +16404,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     }
                     ntok = nn;
                     lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
+                    /* YF: L9 re-parse splits pass 2 (seacut-L9); L5 keeps 1. */
                     h3n2 = lzmesh_h3_split(toks, h3nr, h3tr, size,
-                                           level, &h3b2, 1);
+                                           level, &h3b2,
+                                           (level == 9
+                                            && lzmesh_yf_l9cut_on()) ? 2 : 1);
                     if (h3n2 == 0u || h3b2 == NULL) {
                         if (h3b2 != NULL)
                             free(h3b2);
