@@ -14566,6 +14566,22 @@ static int lzmesh_vpins_l9mid_on(void) {
     return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
 }
 
+/* Y-E01QUAD: L1 mid-sea twin gate (default on). */
+static int lzmesh_yquad_l1mid_on(void) {
+    const char *e = getenv("LZMESH_YQUAD_L1MID");
+    if (e == NULL)
+        return 1;
+    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+}
+
+/* Y-E01QUAD: L1 seacut remain gate. Fire mid-sea cut iff spend-remain
+ * (B-Cb) >= 43. Bedded: 45 oracle mid-sea cuts fire (remains 43..32768,
+ * pred==cut exact); 3 flush with crossing (remains 17/31/34). T in
+ * (34,43]; 43 = conservative top (flush all unobserved-low). NO mlen
+ * gate for L1: fires at mlen 2/3/6/7/9, nonfires at 2/6 (L5 L<=3 rule
+ * does not transfer; s17-blk1 mlen-9 fires). */
+#define LZMESH_YQUAD_L1REMAIN 43u
+
 static uint32_t lzmesh_h3_max_for(unsigned blk) {
     if (blk == 0u)
         return LZMESH_H3_M0;
@@ -14699,6 +14715,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     unsigned blk = 0u;
     uint32_t tokb = 0u, lenb = 0u;
     uint32_t *cost = NULL, *esc = NULL;
+    int l1mid = 0; /* Y-E01QUAD: L1 mid-sea twin gate. */
     (void)gterm;
     (void)level; /* F1/V2: short-prospective now level-free (NEW-only). */
     if (toks == NULL || out == NULL || size < 4u)
@@ -14724,6 +14741,12 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         if (l9mid)
             f1mid = 1;
     }
+    /* Y-E01QUAD: L1 gated twin (LZMESH_YQUAD_L1MID=0 disables). L1 never
+     * cut mid-sea (take-end cuts only); oracle cuts L1 mid-sea with
+     * filler bridge (e01 quad blk0 16310/16316/16364/16349). Spend
+     * model predicts oracle cuts 51/51 exact (427-cell mine, blk0+blk1);
+     * seacut gated by remain>=43 (see LZMESH_YQUAD_L1REMAIN). */
+    l1mid = (level == 1 && lzmesh_yquad_l1mid_on()) ? 1 : 0;
     S = 1u;
     for (i = 0u; i < n_real; i++) {
         size_t pos_new;
@@ -14744,8 +14767,9 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
          * TEST2 tail-absorb). == stays baseline arms (memo-24 NEW
          * take-end + V2 REP-join); L>=4 stays baseline (memo
          * long-exempt L>=9 join; L4-8 unbedded). */
-        if (f1mid && (level == 5 || level == 9)
-            && toks[i].mlen <= 3u) {
+        if ((f1mid && (level == 5 || level == 9)
+                && toks[i].mlen <= 3u)
+            || (l1mid && level == 1)) {
             int firstcut = 1;
             for (;;) {
                 uint32_t Bcur = lzmesh_u3_budget_for(blk);
@@ -14760,6 +14784,10 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                         break; /* sea fits, or == join: no cut */
                     if (remain < (size_t)LZMESH_H3_SPLITMIN)
                         break; /* head-TEST2: take-end (arms). */
+                    /* Y-E01QUAD: L1 remain gate (no mlen gate). */
+                    if (l1mid && level == 1
+                        && remain < (size_t)LZMESH_YQUAD_L1REMAIN)
+                        break;
                     cutpos = pos + remain;
                 }
                 if (cutpos == 0u)
@@ -15110,6 +15138,13 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     < (size_t)toks[i + 1u].litrun
                 && (size_t)B - (size_t)Cb_new
                     >= (size_t)LZMESH_H3_SPLITMIN)
+                seacut = 1;
+            /* Y-E01QUAD: L1 seacut twin (remain gate, no mlen gate). */
+            if (l1mid && level == 1 && Cb_new < B
+                && (size_t)B - (size_t)Cb_new
+                    < (size_t)toks[i + 1u].litrun
+                && (size_t)B - (size_t)Cb_new
+                    >= (size_t)LZMESH_YQUAD_L1REMAIN)
                 seacut = 1;
             if (Cb_new >= B) {
                 cut = 1;
