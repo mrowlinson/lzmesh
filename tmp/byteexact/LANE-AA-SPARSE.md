@@ -3,13 +3,15 @@
 SCOPE: 3 SPARSE holdout cells (s17-n1025 e05+e09, s18-n256 e01). Alphabet e01
 owned by aa-e01big. Scratch tmp/aa-sparse/. STYLE caveman.
 
-## 0. SCORE (so far)
+## 0. SCORE (SHIP 1c6fc9b6; ALL GATES GREEN)
 
-- n1025 e05+e09: FLIP (byte-IDENT vs oracle). Fix + pins committed.
-- n256 e01: FLIP (byte-IDENT vs oracle). Fix + pin committed.
-- FULL (pad rule): 12784/0 PASS. Unit: s3padsim 11/0, roundtrip 131/0,
-  comp-rt 90/0, 0 fails suite-wide. Build 0 warnings.
-- Gates pending: FULL NEW 0 (both fixes) + holdout NEW 0 + all-ENC.
+- n1025 e05+e09: FLIP (byte-IDENT). n256 e01: FLIP (byte-IDENT).
+- FULL (seeds17 off0, 12784): 0 rows, NEW 0 vs verify-z merged-full.
+- HOLDOUT (seeds4 off17, 3008): 4->1 NEW 0 (residue = alphabet e01,
+  byte-identical, owned by aa-e01big). HEALED exactly my 3 cells.
+- All-ENC (only ENC_DIFF buckets). Unit: s3padsim 11/0, roundtrip
+  131/0, comp-rt 90/0, suite 0 fails. Build 0 warnings.
+- Findings: tmp/aa-sparse/batt-ship/full + hold.
 
 ## 1. n1025 FIX (shipped in lane)
 
