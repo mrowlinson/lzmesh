@@ -11141,7 +11141,7 @@ static int lzmesh_veb_nostore(size_t pos) {
  * Bedded: 9 K-chain shadowers skipped-by-oracle (KO-heal 9/9 port-side,
  * oracle reads older S); 11 F2-must-store upstream overwrites excluded
  * (role-overlap kills broader cuts: LIT6/MSTART/INT2/INT3 all fire both
- * ways). Env LZMESH_VEB_TC bitmask (default 4 = ship; 0 = stock).
+ * ways). Env LZMESH_VEB_TC bitmask (default 0 = ship; 4/6 restore).
  * L9-only via i5. Wave-V: full 32->30 NEW 0 (FLIP s08 + s09-sp e09),
  * holdout 8=8 NEW 0.
  * Z-E09FINDER (LANE-Z-E09FINDER): LIT-off2 leg (value 2) REMOVED from
@@ -11152,12 +11152,21 @@ static int lzmesh_veb_nostore(size_t pos) {
  * L9CUT no effect) + full battery 10->8 NEW 0 (FLIP s07small + s11 e09).
  * Take-start leg (value 4) kept (wave-V s08/s09-sp flips hold under 4).
  * LZMESH_VEB_TC=6 restores the leg. L9-only.
+ * Z-S13TAKE (LANE-Z-S13TAKE): take-start leg (value 4) REMOVED from
+ * default (4->0): wave-V flips no longer need it (s08: 0 TC fires;
+ * s09-sp: 327 fires fully inert; TC0/TC4/TC6 ALL byte-IDENT on both,
+ * 7-knob TC0 x SVISG x L9CUT bisect ALL IDENT) while it costs s13
+ * 34B (gap 35->1) via 867 takes-diffs (TC0-right 867/867, 0 TC4-right;
+ * stale-cur + missing-S cascades, no store-side victim separator).
+ * Battery footprint = s13 ONLY (7/7 other full rows + 7/7 holdout rows
+ * byte-SAME). Subsuming always-on change wave-V..Y unidentified (open
+ * Q-z-s13take-2 ask-1). LZMESH_VEB_TC=4 restores the leg. L9-only.
  * Take-start/LIT-off read the i5ts take-start bitmap (forward-marked at
  * take record: start[k+1] = end[k]); INT-off1 reads i5m[i-1]. NULL
  * bitmaps (drain-pm path) disable the legs there (match starts only;
  * T-COMB never targets match starts). */
 static int lzmesh_veb_tc(void) {
-    static int init = 0, tc = 4; /* Z-E09FINDER: was 6 (drop LIT-off2) */
+    static int init = 0, tc = 0; /* Z-S13TAKE: was 4 (drop take-start) */
     if (!init) {
         const char *e = getenv("LZMESH_VEB_TC");
         init = 1;

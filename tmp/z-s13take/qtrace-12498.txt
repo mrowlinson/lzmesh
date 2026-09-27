@@ -1,0 +1,6 @@
+W9Q pos=12498 s=730 young=11678 yv=0 win=9496 depth=1
+W9Q pos=12498 s=730 young=11678 yv=0 win=9496 depth=1
+W9Q pos=12498 s=730 young=11678 yv=0 win=9496 depth=1
+W9Q pos=12498 s=730 young=11678 yv=0 win=9496 depth=1
+W9Q pos=12498 s=730 young=11678 yv=0 win=9496 depth=1
+W9Q pos=12498 s=730 young=11678 yv=0 win=9496 depth=1
