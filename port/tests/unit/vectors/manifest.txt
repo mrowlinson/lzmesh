@@ -42,3 +42,11 @@ x-s18n128-e01-in.bin 128 alphabet s18-n128-alphabet 6e0cb91240aba8124a0743faddd2
 # tmp/verify-z/merged-hold/vectors; want = oracle_probe bytes.
 aae01big-s18n65536-e01-in.bin 65536 alphabet s18-n65536-alphabet f3a391fe1aa15f44d61bb3b571ab58f8c77263894a1edc52cb58d824e4bf88a5
 aae01big-s18n65536-e01-want.bin 33090 oracle-bytes s18-n65536-alphabet-e01 1ecf48fcd582878c929973037a80748570efb65d9ae3f51fc8626b5148c1b1ab
+# AA-SPARSE fallback B-TAB lastL=2 row (kk 7) = bit0. Holdout input vendored
+# from tmp/verify-z/merged-hold/vectors; want bytes inline in test_s3_padsim.c
+# (aa_s17n1025_want, oracle 27a50fb356e0020d, same bytes e05+e09).
+aa-s17n1025-e05-in.bin 1025 sparse s17-n1025-sparse 0c257d2a50609ba21dca1d1353faf611c00f40bd7aeee105b172c03f8f812781
+# AA-SPARSE u30-L1-decline fixture. Holdout input vendored from
+# tmp/verify-z/merged-hold/vectors; want bytes inline in test_s3_padsim.c
+# (aa_s18n256_want, oracle 9dbd07ae1304a37c).
+aa-s18n256-e01-in.bin 256 sparse s18-n256-sparse a34b5a96c677d26b4af1291367e07fc39c75391f446dfdc06a7870df54adcb16

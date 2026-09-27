@@ -5304,6 +5304,16 @@ int lzmesh_u30_want(const uint8_t *src, size_t size, int level) {
         return 0;
     if (level != 1 && level != 5 && level != 9)
         return 0; /* L0 excluded: no finding (S5.7c) */
+    /* AA-SPARSE: L1 excluded (GEN owns). L1 oracle runs the MX finder
+     * (newest S with lcp>=6) and takes NEW-matches where u30 emits
+     * rep0+d1-runs (s18-n256-sparse e01: oracle 49B NEW-shape vs u30
+     * 37B rep0-shape; u37_emit == oracle byte-exact). Corpus-wide
+     * (all patterns, seeds 0-21) u30 fires on exactly 1 L1 cell (the
+     * div) and 0 L1-true cells; census 440 sparse e01: 3 fires, all
+     * div. L5/L9 legs kept (same input rep0-true there: oracle's
+     * L5/L9 finder misses the d7 match). Falls through to u37. */
+    if (level == 1)
+        return 0;
     if (!lzmesh_u30_tc1_layout(src, size, &tokc, &litc, &lenC,
                                &lenB, &modes, &bo, &fo))
         return 0;
@@ -14577,6 +14587,20 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
                     && !lzmesh_u4_pad0_one(distc, k)
                     && (kk == 6u || kk == 7u))
                     fld |= 1u;
+                /* AA-SPARSE: B-TAB row lastL=2 (kk 7) = bit0, lane0 only.
+                 * s17-n1025-sparse e05+e09 lane0 (lastL=2, suf=0,
+                 * non-suffix, V1-abstain: N1==8 U4-shift verify-fail)
+                 * TRUE pad 0x01 vs table 0x00; V-OR S2@8 verifies
+                 * data but predicts 03 (residue falsified: rule-based).
+                 * Census 2/2 (holdout + s07 twin), 0 contra in 76
+                 * sparse cells. kk==7 only (no kk=6 evidence); lane0
+                 * only (s09-n16384-e01 lane5 lastL=2/kk=7 TRUE=00:
+                 * full-battery NEW veto). Lives in the fallback
+                 * (btab(2,*) stays 0 for the u35 decline gate). */
+                if (k == 0u && sufbits[k] == 0u && lastL[k] == 2u
+                    && !lzmesh_u4_pad0_one(distc, k)
+                    && kk == 7u)
+                    fld |= 1u;
             }
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
             dst[bo + start[k] + laneb[k] - 1u] |=
@@ -15996,6 +16020,13 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
                 if (sufbits[k] == 0u && lastL[k] == 1u
                     && !lzmesh_u4_pad0_one(distc, k)
                     && (kk == 6u || kk == 7u))
+                    fld |= 1u;
+                /* AA-SPARSE: B-TAB row lastL=2 (kk 7) = bit0, lane0
+                 * only (H3 twin of the G1/H5 rule above; same gate +
+                 * rationale, incl s09-n16384 lane5 NEW veto). */
+                if (k == 0u && sufbits[k] == 0u && lastL[k] == 2u
+                    && !lzmesh_u4_pad0_one(distc, k)
+                    && kk == 7u)
                     fld |= 1u;
             }
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
