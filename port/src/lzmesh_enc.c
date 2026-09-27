@@ -11970,6 +11970,8 @@ static int lzmesh_m4_rep_win(uint32_t clen, uint32_t cdist,
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
+static int lzmesh_ze01_l1cut_on(void);
+
 static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int32_t *head, int32_t *prev,
                                uint32_t *big, uint32_t *small, unsigned hb,
@@ -12078,7 +12080,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * globrun keeps the global run for take recording (split tiles
          * globally, adjusts to block-relative at framing).
          * YF: L9 twin gated by LZMESH_YF_L9CUT (same shape). */
-        if ((level == 5 || (level == 9 && lzmesh_yf_l9cut_on()))
+        if ((level == 5 || (level == 9 && lzmesh_yf_l9cut_on())
+                || (level == 1 && lzmesh_ze01_l1cut_on()))
             && cuts != NULL && ncut > 0u) {
             size_t nh = 0u;
             while (nh < ncut && pos >= cuts[nh])
@@ -12361,7 +12364,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             size_t step = (size_t)1u + (litrun >> 8);
             /* F1: truncate steps at cuts (land exactly; oracle phase).
              * YF: L9 twin gated by LZMESH_YF_L9CUT. */
-            if ((level == 5 || (level == 9 && lzmesh_yf_l9cut_on()))
+            if ((level == 5
+                    || (level == 9 && lzmesh_yf_l9cut_on())
+                    || (level == 1 && lzmesh_ze01_l1cut_on()))
                 && cuts != NULL && ncut > 0u) {
                 size_t ci = ncut_seen;
                 while (ci < ncut && cuts[ci] <= pos)
@@ -14679,6 +14684,19 @@ static int lzmesh_vpins_l9mid_on(void) {
     return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
 }
 
+/* Z-E01PAIR: L1 cut-reset (default on; =0 restores baseline). F1-style
+ * fixpoint for L1: re-parse with walk-phase reset (fresh litrun at cuts)
+ * + step truncation (land exactly). Oracle parses per-block at L1 too:
+ * without reset the 1+(litrun>>8) walk strides over post-cut takes
+ * (s12-n65536/s13-n65535 e01: filler=cut0, oracle takes 44/76 lits later,
+ * port jumps over). Bedded: both cells byte+takes IDENT. */
+static int lzmesh_ze01_l1cut_on(void) {
+    const char *e = getenv("LZMESH_ZE01_L1CUT");
+    if (e == NULL)
+        return 1;
+    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+}
+
 /* Y-E01QUAD: L1 mid-sea twin gate (default on). */
 static int lzmesh_yquad_l1mid_on(void) {
     const char *e = getenv("LZMESH_YQUAD_L1MID");
@@ -16377,7 +16395,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         lzmesh_u37_tok *toks0 = NULL; /* F1: pass-1 takes (fail-safe) */
         size_t ntok0 = 0u;
         int f1 = ((level == 5 && lzmesh_f1_on())
-            || (level == 9 && lzmesh_yf_l9cut_on())) ? 1 : 0;
+            || (level == 9 && lzmesh_yf_l9cut_on())
+            || (level == 1 && lzmesh_ze01_l1cut_on())) ? 1 : 0;
         if (f1) {
             toks0 = (lzmesh_u37_tok *)malloc(ntok * sizeof *toks0);
             if (toks0 == NULL) {
@@ -16422,6 +16441,28 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         if (f1 && h3n > 1u) {
             int conv = 0;
             int it;
+            /* Z-E01PAIR R2: L1 resets only at cuts ending a take-rich
+             * pass-1 block (h3b take range nonempty). Take-free blocks
+             * keep the strided walk: oracle never visits there (s15-blk5
+             * d1-run takes declined; every-cut reset overfires nt 6->17).
+             * No rich cut => pass-1 stands (conv, baseline-identical). */
+            size_t *l1cuts = NULL;
+            size_t l1ncut = 0u;
+            if (level == 1 && lzmesh_ze01_l1cut_on()) {
+                size_t j;
+                l1cuts = (size_t *)malloc(h3n * sizeof *l1cuts);
+                if (l1cuts != NULL) {
+                    for (j = 1u; j < h3n; j++) {
+                        if (h3b[j - 1u].end > h3b[j - 1u].start)
+                            l1cuts[l1ncut++] = h3b[j].off;
+                    }
+                }
+                if (l1ncut == 0u) {
+                    conv = 1;
+                    free(l1cuts);
+                    l1cuts = NULL;
+                }
+            }
             for (it = 0; it < 2 && !conv; it++) {
                 size_t *cuts = (size_t *)malloc(h3n * sizeof *cuts);
                 if (cuts != NULL) {
@@ -16431,7 +16472,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         cuts[j - 1u] = h3b[j].off;
                     nn = lzmesh_u37_parse(src, size, head, prev, big,
                                           small, hb, toks, size, vis,
-                                          level, cuts, h3n - 1u);
+                                          level,
+                                          (level == 1
+                                           && lzmesh_ze01_l1cut_on()) ? l1cuts : cuts,
+                                          (level == 1
+                                           && lzmesh_ze01_l1cut_on()) ? l1ncut : h3n - 1u);
                     if (nn == 0u || nn > size) {
                         free(cuts);
                         break;
@@ -16464,6 +16509,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     free(cuts);
                 }
             }
+            free(l1cuts);
             /* Fail-safe: pass-1 takes + F1 split. (Keep-latest was
              * tried: pass-2 takes mix oracle-exact blk1 takes with
              * spurious d1-run takes (s09/s15-blk5, oracle declines
