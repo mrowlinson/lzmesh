@@ -1,0 +1,127 @@
+s00-n16384-sparse n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s00-n32768-run n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s00-n65535-period n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s00-n65536-alphabet n=65536 IDENT oc0=19179 pc0=19179 ocls=takeend x=[] pred=None match=None
+s00-n65537-random n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s00-n100000-textlike n=100000 IDENT oc0=21828 pc0=21828 ocls=takeend x=[] pred=None match=None
+s00-n262144-sparse n=262144 IDENT oc0=94052 pc0=94052 ocls=takeend x=[] pred=None match=None
+s01-n16384-run n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s01-n32768-period n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s01-n65535-alphabet n=65535 IDENT oc0=17171 pc0=17171 ocls=takeend x=[] pred=None match=None
+s01-n65536-random n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s01-n65537-textlike n=65537 IDENT oc0=21866 pc0=21866 ocls=takeend x=[] pred=None match=None
+s01-n100000-sparse n=100000 IDENT oc0=94153 pc0=94153 ocls=takeend x=[] pred=None match=None
+s01-n262144-run n=262144 IDENT oc0=262144 pc0=262144 ocls=single x=[] pred=None match=None
+s02-n16384-period n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s02-n32768-alphabet n=32768 IDENT oc0=17155 pc0=17155 ocls=takeend x=[] pred=None match=None
+s02-n65535-random n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s02-n65536-textlike n=65536 IDENT oc0=21745 pc0=21745 ocls=takeend x=[] pred=None match=None
+s02-n65537-sparse n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s02-n100000-run n=100000 IDENT oc0=100000 pc0=100000 ocls=single x=[] pred=None match=None
+s02-n262144-period n=262144 IDENT oc0=262144 pc0=262144 ocls=single x=[] pred=None match=None
+s03-n16384-alphabet n=16384 IDENT oc0=16349 pc0=16349 ocls=takeend x=[] pred=None match=None
+s03-n32768-random n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s03-n65535-textlike n=65535 IDENT oc0=22017 pc0=22017 ocls=takeend x=[] pred=None match=None
+s03-n65536-sparse n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s03-n65537-run n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s03-n100000-period n=100000 IDENT oc0=100000 pc0=100000 ocls=single x=[] pred=None match=None
+s03-n262144-alphabet n=262144 IDENT oc0=17196 pc0=17196 ocls=takeend x=[] pred=None match=None
+s04-n16384-random n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s04-n32768-textlike n=32768 IDENT oc0=21838 pc0=21838 ocls=takeend x=[] pred=None match=None
+s04-n65535-sparse n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s04-n65536-run n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s04-n65537-period n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s04-n100000-alphabet n=100000 DIFF oc0=16310 pc0=16078 ocls=midsea x=[(6, 240, 16310)] pred=16310 match=True QUAD
+s04-n262144-random n=262144 IDENT oc0=262144 pc0=262144 ocls=single x=[] pred=None match=None
+s05-n16384-textlike n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s05-n32768-sparse n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s05-n65535-run n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s05-n65536-period n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s05-n65537-alphabet n=65537 IDENT oc0=16385 pc0=16385 ocls=midsea x=[] pred=None match=None
+s05-n100000-random n=100000 IDENT oc0=100000 pc0=100000 ocls=single x=[] pred=None match=None
+s05-n262144-textlike n=262144 IDENT oc0=21843 pc0=21843 ocls=takeend x=[] pred=None match=None
+s06-n16384-sparse n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s06-n32768-run n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s06-n65535-period n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s06-n65536-alphabet n=65536 IDENT oc0=17115 pc0=17115 ocls=takeend x=[] pred=None match=None
+s06-n65537-random n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s06-n100000-textlike n=100000 IDENT oc0=21594 pc0=21594 ocls=takeend x=[] pred=None match=None
+s06-n262144-sparse n=262144 IDENT oc0=95932 pc0=95932 ocls=takeend x=[] pred=None match=None
+s07-n16384-run n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s07-n32768-period n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s07-n65535-alphabet n=65535 DIFF oc0=16316 pc0=12714 ocls=midsea x=[(7, 3671, 16316)] pred=16316 match=True QUAD
+s07-n65536-random n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s07-n65537-textlike n=65537 IDENT oc0=21858 pc0=21858 ocls=takeend x=[] pred=None match=None
+s07-n100000-sparse n=100000 IDENT oc0=95315 pc0=95315 ocls=takeend x=[] pred=None match=None
+s07-n262144-run n=262144 IDENT oc0=262144 pc0=262144 ocls=single x=[] pred=None match=None
+s08-n16384-period n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s08-n32768-alphabet n=32768 IDENT oc0=19181 pc0=19181 ocls=takeend x=[] pred=None match=None
+s08-n65535-random n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s08-n65536-textlike n=65536 IDENT oc0=21979 pc0=21979 ocls=takeend x=[] pred=None match=None
+s08-n65537-sparse n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s08-n100000-run n=100000 IDENT oc0=100000 pc0=100000 ocls=single x=[] pred=None match=None
+s08-n262144-period n=262144 IDENT oc0=262144 pc0=262144 ocls=single x=[] pred=None match=None
+s09-n16384-alphabet n=16384 IDENT oc0=16310 pc0=16310 ocls=takeend x=[] pred=None match=None
+s09-n32768-random n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s09-n65535-textlike n=65535 IDENT oc0=21811 pc0=21811 ocls=takeend x=[] pred=None match=None
+s09-n65536-sparse n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s09-n65537-run n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s09-n100000-period n=100000 IDENT oc0=100000 pc0=100000 ocls=single x=[] pred=None match=None
+s09-n262144-alphabet n=262144 IDENT oc0=16385 pc0=16385 ocls=midsea x=[] pred=None match=None
+s10-n16384-random n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s10-n32768-textlike n=32768 IDENT oc0=21927 pc0=21927 ocls=takeend x=[] pred=None match=None
+s10-n65535-sparse n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s10-n65536-run n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s10-n65537-period n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s10-n100000-alphabet n=100000 IDENT oc0=19003 pc0=19003 ocls=takeend x=[] pred=None match=None
+s10-n262144-random n=262144 IDENT oc0=262144 pc0=262144 ocls=single x=[] pred=None match=None
+s11-n16384-textlike n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s11-n32768-sparse n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s11-n65535-run n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s11-n65536-period n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s11-n65537-alphabet n=65537 IDENT oc0=19194 pc0=19194 ocls=takeend x=[] pred=None match=None
+s11-n100000-random n=100000 IDENT oc0=100000 pc0=100000 ocls=single x=[] pred=None match=None
+s11-n262144-textlike n=262144 IDENT oc0=21675 pc0=21675 ocls=takeend x=[] pred=None match=None
+s12-n16384-sparse n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s12-n32768-run n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s12-n65535-period n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s12-n65536-alphabet n=65536 DIFF oc0=16364 pc0=13548 ocls=midsea x=[(7, 5287, 16364)] pred=16364 match=True QUAD
+s12-n65537-random n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s12-n100000-textlike n=100000 IDENT oc0=21883 pc0=21883 ocls=takeend x=[] pred=None match=None
+s12-n262144-sparse n=262144 IDENT oc0=93243 pc0=93243 ocls=takeend x=[] pred=None match=None
+s13-n16384-run n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s13-n32768-period n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s13-n65535-alphabet n=65535 DIFF oc0=16349 pc0=9885 ocls=midsea x=[(2, 7996, 16349)] pred=16349 match=True QUAD
+s13-n65536-random n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s13-n65537-textlike n=65537 IDENT oc0=21871 pc0=21871 ocls=takeend x=[] pred=None match=None
+s13-n100000-sparse n=100000 IDENT oc0=95123 pc0=95123 ocls=takeend x=[] pred=None match=None
+s13-n262144-run n=262144 IDENT oc0=262144 pc0=262144 ocls=single x=[] pred=None match=None
+s14-n16384-period n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s14-n32768-alphabet n=32768 IDENT oc0=16385 pc0=16385 ocls=midsea x=[] pred=None match=None
+s14-n65535-random n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s14-n65536-textlike n=65536 IDENT oc0=21859 pc0=21859 ocls=takeend x=[] pred=None match=None
+s14-n65537-sparse n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s14-n100000-run n=100000 IDENT oc0=100000 pc0=100000 ocls=single x=[] pred=None match=None
+s14-n262144-period n=262144 IDENT oc0=262144 pc0=262144 ocls=single x=[] pred=None match=None
+s15-n16384-alphabet n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s15-n32768-random n=32768 IDENT oc0=32768 pc0=32768 ocls=single x=[] pred=None match=None
+s15-n65535-textlike n=65535 IDENT oc0=21717 pc0=21717 ocls=takeend x=[] pred=None match=None
+s15-n65536-sparse n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s15-n65537-run n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s15-n100000-period n=100000 IDENT oc0=100000 pc0=100000 ocls=single x=[] pred=None match=None
+s15-n262144-alphabet n=262144 IDENT oc0=16385 pc0=16385 ocls=midsea x=[] pred=None match=None
+s16-n16384-random n=16384 IDENT oc0=16384 pc0=16384 ocls=single x=[] pred=None match=None
+s16-n32768-textlike n=32768 IDENT oc0=21626 pc0=21626 ocls=takeend x=[] pred=None match=None
+s16-n65535-sparse n=65535 IDENT oc0=65535 pc0=65535 ocls=single x=[] pred=None match=None
+s16-n65536-run n=65536 IDENT oc0=65536 pc0=65536 ocls=single x=[] pred=None match=None
+s16-n65537-period n=65537 IDENT oc0=65537 pc0=65537 ocls=single x=[] pred=None match=None
+s16-n100000-alphabet n=100000 IDENT oc0=19180 pc0=19180 ocls=takeend x=[] pred=None match=None
+s16-n262144-random n=262144 IDENT oc0=262144 pc0=262144 ocls=single x=[] pred=None match=None
+=== summary ===
+cells=119 midsea=8 takeend=34 single=77
+midsea crossing-mlen: Counter({7: 2, 6: 1, 2: 1})
+takeend crossing-mlen: Counter()
+midsea w/o crossing: ['s05-n65537-alphabet', 's09-n262144-alphabet', 's14-n32768-alphabet', 's15-n262144-alphabet']
+takeend w/ crossing: []
+pred==oc0: 4 / 4
+mismatch: []

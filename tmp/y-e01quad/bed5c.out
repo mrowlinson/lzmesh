@@ -1,0 +1,80 @@
+s21-n65535-textlike cut1=65535 midsea NO-CROSS??
+s22-n32768-textlike cut1=32768 midsea NO-CROSS??
+s22-n100000-alphabet cut1=48981 midsea CROSS remain=549 run1=1027 ml1=2 pred=48981 HIT
+s23-n65537-alphabet cut1=51902 midsea NO-CROSS??
+s23-n262144-textlike cut1=65811 midsea NO-CROSS??
+s24-n100000-textlike cut1=65658 midsea NO-CROSS??
+s25-n65535-alphabet cut1=49016 midsea CROSS remain=1116 run1=1282 ml1=2 pred=49016 HIT
+s25-n65537-textlike cut1=65537 midsea NO-CROSS??
+s26-n32768-alphabet cut1=32768 midsea NO-CROSS??
+s26-n65536-textlike cut1=65536 midsea NO-CROSS??
+s27-n65535-textlike cut1=65455 midsea NO-CROSS??
+s27-n262144-alphabet cut1=49145 midsea CROSS remain=31027 run1=97221 ml1=2 pred=49145 HIT
+s28-n32768-textlike cut1=32768 midsea NO-CROSS??
+s29-n262144-textlike cut1=66057 midsea NO-CROSS??
+s30-n65536-alphabet cut1=57208 midsea NO-CROSS??
+s30-n100000-textlike cut1=65510 midsea NO-CROSS??
+s30-n262144-sparse cut1=262144 midsea NO-CROSS??
+s31-n65535-alphabet cut1=51683 midsea NO-CROSS??
+s31-n65537-textlike cut1=65325 midsea NO-CROSS??
+s31-n100000-sparse cut1=100000 midsea NO-CROSS??
+s32-n65536-textlike cut1=65289 midsea NO-CROSS??
+s33-n65535-textlike cut1=65454 midsea NO-CROSS??
+s33-n262144-alphabet cut1=51739 midsea NO-CROSS??
+s34-n32768-textlike cut1=32768 midsea NO-CROSS??
+s34-n100000-alphabet cut1=51790 midsea NO-CROSS??
+s35-n262144-textlike cut1=65721 midsea NO-CROSS??
+s36-n65536-alphabet cut1=51796 midsea NO-CROSS??
+s36-n100000-textlike cut1=65540 midsea NO-CROSS??
+s37-n65535-alphabet cut1=51721 midsea NO-CROSS??
+s37-n65537-textlike cut1=65537 midsea NO-CROSS??
+s38-n32768-alphabet cut1=32768 midsea NO-CROSS??
+s38-n65536-textlike cut1=65536 midsea NO-CROSS??
+s39-n65535-textlike cut1=65535 midsea NO-CROSS??
+s39-n262144-alphabet cut1=51774 midsea NO-CROSS??
+s40-n32768-textlike cut1=32768 midsea NO-CROSS??
+s40-n100000-alphabet cut1=48949 midsea CROSS remain=362 run1=392 ml1=6 pred=48949 HIT
+s41-n65537-alphabet cut1=48946 midsea CROSS remain=108 run1=523 ml1=7 pred=48946 HIT
+s41-n262144-textlike cut1=66041 midsea NO-CROSS??
+s42-n100000-textlike cut1=65526 midsea NO-CROSS??
+s43-n65535-alphabet cut1=49008 midsea CROSS remain=245 run1=1039 ml1=2 pred=49008 HIT
+s43-n65537-textlike cut1=65537 midsea NO-CROSS??
+s44-n32768-alphabet cut1=32768 midsea NO-CROSS??
+s44-n65536-textlike cut1=65536 midsea NO-CROSS??
+s45-n65535-textlike cut1=65535 midsea NO-CROSS??
+s46-n32768-textlike cut1=32768 midsea NO-CROSS??
+s46-n100000-alphabet cut1=48942 flush CROSS remain=17 run1=76 ml1=2 pred=48959 MISS(+flush?)
+s47-n65537-alphabet cut1=57385 midsea NO-CROSS??
+s47-n262144-textlike cut1=65659 midsea NO-CROSS??
+s48-n65536-alphabet cut1=48897 flush CROSS remain=34 run1=47 ml1=6 pred=48931 MISS(+flush?)
+s48-n100000-textlike cut1=65628 midsea NO-CROSS??
+s49-n65535-alphabet cut1=51635 midsea NO-CROSS??
+s49-n65537-textlike cut1=65440 midsea NO-CROSS??
+s50-n32768-alphabet cut1=32768 midsea NO-CROSS??
+s50-n65536-textlike cut1=65186 midsea NO-CROSS??
+s51-n65535-textlike cut1=65535 midsea NO-CROSS??
+s51-n262144-alphabet cut1=48886 midsea CROSS remain=43 run1=108 ml1=6 pred=48886 HIT
+s52-n32768-textlike cut1=32768 midsea NO-CROSS??
+s52-n100000-alphabet cut1=48982 midsea CROSS remain=863 run1=911 ml1=6 pred=48982 HIT
+s53-n65537-alphabet cut1=57462 midsea NO-CROSS??
+s53-n262144-textlike cut1=65836 midsea NO-CROSS??
+s54-n65536-alphabet cut1=51804 midsea NO-CROSS??
+s54-n100000-textlike cut1=65862 midsea NO-CROSS??
+s55-n65535-alphabet cut1=48963 midsea CROSS remain=88 run1=111 ml1=2 pred=48963 HIT
+s55-n65537-textlike cut1=65537 midsea NO-CROSS??
+s56-n32768-alphabet cut1=32768 midsea NO-CROSS??
+s56-n65536-textlike cut1=65536 midsea NO-CROSS??
+s57-n65535-textlike cut1=65447 midsea NO-CROSS??
+s57-n262144-alphabet cut1=51758 midsea NO-CROSS??
+s58-n32768-textlike cut1=32768 midsea NO-CROSS??
+s58-n100000-alphabet cut1=57510 midsea NO-CROSS??
+s59-n65537-alphabet cut1=57384 midsea NO-CROSS??
+s59-n262144-textlike cut1=65801 midsea NO-CROSS??
+s60-n65536-alphabet cut1=57523 midsea NO-CROSS??
+s60-n100000-textlike cut1=65993 midsea NO-CROSS??
+=== summary ===
+fires=9 nonfires=2
+fire remains: [43, 88, 108, 245, 362, 549, 863, 1116, 31027]
+nonfire remains: [17, 34]
+  NONFIRE: ('s46-n100000-alphabet', 17, 76, 2, 'flush', 48959, 48942)
+  NONFIRE: ('s48-n65536-alphabet', 34, 47, 6, 'flush', 48931, 48897)

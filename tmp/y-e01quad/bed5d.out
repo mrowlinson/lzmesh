@@ -1,0 +1,30 @@
+s61-n65535-alphabet b0 cut=16378 midsea CROSS remain=13013 run1=13576 ml1=2 pred=16378 HIT
+s61-n65535-alphabet b1 cut=49074 midsea CROSS remain=514 run1=522 ml1=2 pred=49074 HIT
+s63-n262144-alphabet b0 cut=16318 midsea CROSS remain=2766 run1=3228 ml1=2 pred=16318 HIT
+s63-n262144-alphabet b1 cut=48950 midsea CROSS remain=623 run1=707 ml1=2 pred=48950 HIT
+s65-n65537-alphabet b0 cut=16330 midsea CROSS remain=68 run1=206 ml1=6 pred=16330 HIT
+s65-n65537-alphabet b1 cut=48999 midsea CROSS remain=522 run1=669 ml1=6 pred=48999 HIT
+s69-n262144-alphabet b0 cut=16357 midsea CROSS remain=7622 run1=7651 ml1=3 pred=16357 HIT
+s69-n262144-alphabet b1 cut=49030 midsea CROSS remain=797 run1=970 ml1=2 pred=49030 HIT
+s71-n65537-alphabet b0 cut=16348 midsea CROSS remain=1746 run1=2076 ml1=2 pred=16348 HIT
+s71-n65537-alphabet b1 cut=49047 midsea CROSS remain=12211 run1=12499 ml1=2 pred=49047 HIT
+s74-n32768-alphabet b0 cut=16345 midsea CROSS remain=304 run1=505 ml1=2 pred=16345 HIT
+s76-n100000-alphabet b0 cut=16372 midsea CROSS remain=847 run1=933 ml1=2 pred=16372 HIT
+s76-n100000-alphabet b1 cut=48997 midsea CROSS remain=897 run1=911 ml1=6 pred=48997 HIT
+s80-n32768-alphabet b0 cut=16371 midsea CROSS remain=4086 run1=4697 ml1=2 pred=16371 HIT
+s82-n100000-alphabet b0 cut=16344 midsea CROSS remain=7943 run1=8569 ml1=2 pred=16344 HIT
+s82-n100000-alphabet b1 cut=48985 midsea CROSS remain=198 run1=1849 ml1=2 pred=48985 HIT
+s83-n65537-alphabet b0 cut=16374 midsea CROSS remain=12238 run1=12294 ml1=2 pred=16374 HIT
+s83-n65537-alphabet b1 cut=49086 midsea CROSS remain=5613 run1=5664 ml1=3 pred=49086 HIT
+s87-n262144-alphabet b0 cut=16317 midsea CROSS remain=85 run1=371 ml1=6 pred=16317 HIT
+s87-n262144-alphabet b1 cut=48945 midsea CROSS remain=1572 run1=1747 ml1=2 pred=48945 HIT
+s95-n65537-alphabet b0 cut=16329 midsea CROSS remain=422 run1=541 ml1=6 pred=16329 HIT
+s95-n65537-alphabet b1 cut=48946 midsea CROSS remain=80 run1=192 ml1=2 pred=48946 HIT
+s96-n65536-alphabet b0 cut=16332 midsea CROSS remain=3496 run1=3894 ml1=2 pred=16332 HIT
+s96-n65536-alphabet b1 cut=49043 midsea CROSS remain=1051 run1=1298 ml1=2 pred=49043 HIT
+s98-n32768-alphabet b0 cut=16362 midsea CROSS remain=3372 run1=3605 ml1=2 pred=16362 HIT
+=== summary ===
+fires=25 nonfires=0
+fire remains: [68, 80, 85, 198, 304, 422, 514, 522, 623, 797, 847, 897, 1051, 1572, 1746, 2766, 3372, 3496, 4086, 5613, 7622, 7943, 12211, 12238, 13013]
+nonfire remains: []
+fire mlens: [2, 3, 6]
