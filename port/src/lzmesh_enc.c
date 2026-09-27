@@ -11760,10 +11760,15 @@ static int lzmesh_tc_peekrep_on(void) {
  * breaks s10; K=4 untested-vs-3, 3 is conservative). td>19 gated by
  * s05-n129 (NEW L3 td8 must queue). */
 static int lzmesh_u3_imm_k(void) {
-    static int init = 0, k = 3;
+    /* ZDUEL-IMM0 (LANE-Z-DUEL): default 0 (was 3). U3 immediate catchup
+     * over-stores span positions the oracle queues (s09#2005: span-pos
+     * 8925 imm-stored -> phantom d1-len5 beats o-shape d2157-len5;
+     * KO@8925 oracle-side noop 5/5). s10-n63 raison retested clean 11/11
+     * at TC4 base. Env LZMESH_U3_IMM=3 restores stock. */
+    static int init = 0, k = 0;
     if (!init) {
         const char *e = getenv("LZMESH_U3_IMM");
-        k = (e == NULL) ? 3 : atoi(e);
+        k = (e == NULL) ? 0 : atoi(e);
         init = 1;
     }
     return k;
@@ -11879,6 +11884,16 @@ static int lzmesh_wpins_l9j4_on(void) {
     static int init = 0, on = 1;
     if (!init) {
         const char *e = getenv("LZMESH_WPINS_L9J4");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
+/* ZDUEL-J4LIT1 default ON (=0 restores stock L9 raw-back1-only). */
+static int lzmesh_zduel_j4lit1_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_ZDUEL_J4LIT1");
         on = (e == NULL || atoi(e) != 0);
         init = 1;
     }
@@ -12102,8 +12117,19 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 || (level == 1 && lzmesh_wpins_l1j4long_on()))
             && (size_t)cdist + 8u <= pos) {
             uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
-            if (level == 9 && j4back != 1u)
-                j4back = 0u; /* WPINS: L9 raw-back1-only */
+            if (level == 9 && j4back != 1u) {
+                /* ZDUEL-J4LIT1 (LANE-Z-DUEL): L9 back-1 of a back-2+
+                 * extension when litrun==1 (diagonal class: oracle takes
+                 * (Q,0,4,d) where port lits then takes (Q+1,1,3,d);
+                 * 16/16 divs back2-3+litrun1; TW 46/46 back1 unchanged;
+                 * S4-R748 litrun2+ stays stock). Env LZMESH_ZDUEL_J4LIT1=0
+                 * restores stock. */
+                if (litrun == 1u && j4back >= 2u
+                    && lzmesh_zduel_j4lit1_on())
+                    j4back = 1u;
+                else
+                    j4back = 0u; /* WPINS: L9 raw-back1-only */
+            }
             if (j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
