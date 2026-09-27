@@ -6,9 +6,10 @@ owned by aa-e01big. Scratch tmp/aa-sparse/. STYLE caveman.
 ## 0. SCORE (so far)
 
 - n1025 e05+e09: FLIP (byte-IDENT vs oracle). Fix + pins committed.
-- n256 e01: ROOTED to dispatch (u30/u23 shadow u37; u37 == oracle 3/3).
-  Discriminant bedding in progress.
-- Gates pending: FULL NEW 0 + holdout NEW 0 + unit green + all-ENC.
+- n256 e01: FLIP (byte-IDENT vs oracle). Fix + pin committed.
+- FULL (pad rule): 12784/0 PASS. Unit: s3padsim 11/0, roundtrip 131/0,
+  comp-rt 90/0, 0 fails suite-wide. Build 0 warnings.
+- Gates pending: FULL NEW 0 (both fixes) + holdout NEW 0 + all-ENC.
 
 ## 1. n1025 FIX (shipped in lane)
 
@@ -26,17 +27,24 @@ owned by aa-e01big. Scratch tmp/aa-sparse/. STYLE caveman.
 - OPEN non-corpus: s10-like pad 41 (bit6); s05/s07 V1-covered lane0 wrong
   pads (00/60 vs 01). Battery green now -> out of scope.
 
-## 2. n256 ROOT (bedded, fix pending)
+## 2. n256 FIX (shipped in lane)
 
-- Div <=> tail pox within 2 of end (253/254/255) + first pox in [6,249];
-  near div gap 1-3. Minimal 2-pox [198,255]. Beds b8-b11.
-- Oracle: immediate NEW-match S=firstpox-6 const (youngest S lcp>=6,
-  len6 src-pox-limited) + d6 chain + term-d6. Port: lit + d1-run + term-d1.
-- keep=[198] alone: BOTH d7-shape (u38 fires). Tail pox flips PORT.
-- wantprobe: div cells u30=1 (tail) / u23=1 (near); same cells u21=1.
-- u37_emit DIRECT == ORACLE byte-exact 3/3 div probes.
-- FIX DIR: re-gate u30/u23 decline -> u37. NEED: u30/u23 raison envelopes
-  + oracle rep0-vs-NEW boundary sweep.
+- Div <=> tail pox within 2 of end + live pox in [6,245]; span boundary:
+  tail-span<=9 terminator-fold (same), span==10 u37 NEW (same), span>=11
+  u30 over-fire (div). Lead boundary P=5|6 = len-6 MX gate. Beds b8-b17.
+- Oracle rule: MX finder newest-S-lcp>=6 -> NEW-match (S=firstpox-6
+  const, len6 src-pox-limited) + d6 chain + term-d6. u30 rep0+d1 runs.
+- keep=[198] alone: BOTH d7-shape (u38). Tail pox flips PORT (not oracle).
+- wantprobe: div = u30 (tail) / u23 (near); same = u21/u38/u29.
+- u37_emit DIRECT == ORACLE byte-exact on all div probes + n256 cell.
+- Corpus-wide (all patterns, seeds 0-21): u30 fires on exactly 1 L1 cell
+  (the div), 0 L1-true. L5/L9: same input rep0-true (37B, kept).
+- FIX: u30_want declines at L1 (falls to u37). L5/L9 legs untouched.
+- Pin: s3padsim +1 (e01 49B) + vector + manifest. FAIL-before outlen 37
+  vs 49; PASS-after 11/11.
+- Latent: 3/3 census u30-divs healed via u37. u23/u27 big-n-sparse divs
+  REMAIN (non-corpus; need n-conditioned gates of their own; out of
+  scope for this lane; noted for owning lanes).
 
 ## 3. MAILBOX
 

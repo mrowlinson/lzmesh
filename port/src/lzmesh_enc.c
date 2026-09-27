@@ -5304,6 +5304,16 @@ int lzmesh_u30_want(const uint8_t *src, size_t size, int level) {
         return 0;
     if (level != 1 && level != 5 && level != 9)
         return 0; /* L0 excluded: no finding (S5.7c) */
+    /* AA-SPARSE: L1 excluded (GEN owns). L1 oracle runs the MX finder
+     * (newest S with lcp>=6) and takes NEW-matches where u30 emits
+     * rep0+d1-runs (s18-n256-sparse e01: oracle 49B NEW-shape vs u30
+     * 37B rep0-shape; u37_emit == oracle byte-exact). Corpus-wide
+     * (all patterns, seeds 0-21) u30 fires on exactly 1 L1 cell (the
+     * div) and 0 L1-true cells; census 440 sparse e01: 3 fires, all
+     * div. L5/L9 legs kept (same input rep0-true there: oracle's
+     * L5/L9 finder misses the d7 match). Falls through to u37. */
+    if (level == 1)
+        return 0;
     if (!lzmesh_u30_tc1_layout(src, size, &tokc, &litc, &lenC,
                                &lenB, &modes, &bo, &fo))
         return 0;
