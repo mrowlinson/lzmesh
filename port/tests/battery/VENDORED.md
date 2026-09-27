@@ -20,6 +20,7 @@ Rules:
 - F6 delta touches corpus generation only (new vectors append after the
   legacy rotation; comparison/classification untouched). Legacy cells keep
   prior verdicts; new cells are additive (see LANE-F6).
-- `oracle_probe` builds only in the battery lane (needs an Apple
-  libcompression selectable via ORACLE_LIB). This repo never links an
-  Apple binary; no Makefile target builds oracle_probe here.
+- `oracle_probe` builds from the pinned `oracle_probe.c` in this
+  directory (needs an Apple libcompression selectable via ORACLE_LIB
+  at run time). This repo never links an Apple binary; no Makefile
+  target builds oracle_probe here.

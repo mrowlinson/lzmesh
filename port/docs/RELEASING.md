@@ -14,10 +14,11 @@ Candidate snapshots (decoder-complete candidate 2026-09-19,
 `../tmp/portrepo/release/MANIFEST.md`, scratch until re-cut) are NOT releases: they freeze the tree +
 proof matrix for review while §1 identity items stay coordinator-OPEN.
 A candidate claims no version, tag, host, or license, and MUST NOT be
-published as a release. Checklist status at candidacy: gates 2
-(unit), 3 (selftest), and the decoder halves of 4–5 are GREEN;
-gate 1 (license), gate 6 (fuzzers unwired), gate 7 (no perf data),
-gate 8 (audit), gate 9–10, and the encoder halves of 4–5 are RED.
+published as a release. Checklist status at candidacy (record only;
+evidence not shipped in this tree, re-run planned): gates 2 (unit), 3
+(selftest), and the decoder halves of 4–5 are GREEN; gate 1 (license),
+gate 6 (fuzzers unwired), gate 7 (no perf data), gate 8 (audit), gate
+9–10, and the encoder halves of 4–5 are RED.
 
 ## 1. Decide the release identity (OPEN)
 
