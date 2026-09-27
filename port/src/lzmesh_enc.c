@@ -5304,6 +5304,16 @@ int lzmesh_u30_want(const uint8_t *src, size_t size, int level) {
         return 0;
     if (level != 1 && level != 5 && level != 9)
         return 0; /* L0 excluded: no finding (S5.7c) */
+    /* AA-SPARSE: L1 excluded (GEN owns). L1 oracle runs the MX finder
+     * (newest S with lcp>=6) and takes NEW-matches where u30 emits
+     * rep0+d1-runs (s18-n256-sparse e01: oracle 49B NEW-shape vs u30
+     * 37B rep0-shape; u37_emit == oracle byte-exact). Corpus-wide
+     * (all patterns, seeds 0-21) u30 fires on exactly 1 L1 cell (the
+     * div) and 0 L1-true cells; census 440 sparse e01: 3 fires, all
+     * div. L5/L9 legs kept (same input rep0-true there: oracle's
+     * L5/L9 finder misses the d7 match). Falls through to u37. */
+    if (level == 1)
+        return 0;
     if (!lzmesh_u30_tc1_layout(src, size, &tokc, &litc, &lenC,
                                &lenB, &modes, &bo, &fo))
         return 0;
@@ -13266,6 +13276,9 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
  * Returns a bitmask of verified lanes (0 = full abstain). Never
  * crashes: all loops bounded, all indexes checked. */
 #define LZMESH_S3_MAXLANE 256u
+/* AA-E01BIG: V1 big-lane cap (V2SM precedent: 64KB stack acc OK). S3/U5
+ * stays 256 (envelope unchanged); V1 alone widens to multi-KB lanes. */
+#define LZMESH_V1_MAXLANE 4096u
 #define LZMESH_S3_MAXTOK 64u
 #define LZMESH_S3_MINLEN 2u
 #define LZMESH_S3_MAXLEN 16u
@@ -13698,8 +13711,8 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     const unsigned start[8], const unsigned laneb[8],
     const unsigned bitc[8], unsigned sim_pad[8])
 {
-    uint8_t acc[8][LZMESH_S3_MAXLANE];
-    uint8_t w_acc0s1[LZMESH_S3_MAXLANE];
+    uint8_t acc[8][LZMESH_V1_MAXLANE];
+    uint8_t w_acc0s1[LZMESH_V1_MAXLANE];
     unsigned N[8], N1[8], N2L[8], Ns[8];
     unsigned k, i, q, s, f, R;
     uint8_t rlens[256];
@@ -13756,7 +13769,7 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
          * s00 tok=4 + e01/textlike tok 8-10, tmp/v1f_newall.py);
          * bedded exact at tok=11 + len>=61 (tmp/v1b_pad.py) */
     for (k = 0u; k < 8u; k++) {
-        if (laneb[k] > LZMESH_S3_MAXLANE)
+        if (laneb[k] > LZMESH_V1_MAXLANE)
             return 0;
     }
     if (laneb[0] * 8u < LZMESH_S3_META)
@@ -13911,7 +13924,7 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                  * uncovered -> U5 fallback (status quo). */
                 if (nV > N1[0] && N1[0] != 8u) {
                     unsigned sh, nfit = 0u, best = 0u;
-                    uint8_t try_[LZMESH_S3_MAXLANE];
+                    uint8_t try_[LZMESH_V1_MAXLANE];
                     unsigned best_end = 0u;
                     for (sh = 0u; sh < 3u && nfit == 0u; sh++) {
                         unsigned nt = (N1[0] >= sh) ? N1[0] - sh : 0u;
@@ -14574,6 +14587,20 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
                     && !lzmesh_u4_pad0_one(distc, k)
                     && (kk == 6u || kk == 7u))
                     fld |= 1u;
+                /* AA-SPARSE: B-TAB row lastL=2 (kk 7) = bit0, lane0 only.
+                 * s17-n1025-sparse e05+e09 lane0 (lastL=2, suf=0,
+                 * non-suffix, V1-abstain: N1==8 U4-shift verify-fail)
+                 * TRUE pad 0x01 vs table 0x00; V-OR S2@8 verifies
+                 * data but predicts 03 (residue falsified: rule-based).
+                 * Census 2/2 (holdout + s07 twin), 0 contra in 76
+                 * sparse cells. kk==7 only (no kk=6 evidence); lane0
+                 * only (s09-n16384-e01 lane5 lastL=2/kk=7 TRUE=00:
+                 * full-battery NEW veto). Lives in the fallback
+                 * (btab(2,*) stays 0 for the u35 decline gate). */
+                if (k == 0u && sufbits[k] == 0u && lastL[k] == 2u
+                    && !lzmesh_u4_pad0_one(distc, k)
+                    && kk == 7u)
+                    fld |= 1u;
             }
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
             dst[bo + start[k] + laneb[k] - 1u] |=
@@ -14701,6 +14728,22 @@ static int lzmesh_vpins_l9mid_on(void) {
  * port jumps over). Bedded: both cells byte+takes IDENT. */
 static int lzmesh_ze01_l1cut_on(void) {
     const char *e = getenv("LZMESH_ZE01_L1CUT");
+    if (e == NULL)
+        return 1;
+    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+}
+
+/* AA-E01BIG: genuine L1 fixpoint (default on; =0 keeps pass-1 cuts). */
+static int lzmesh_aae01big_fixpt_on(void) {
+    const char *e = getenv("LZMESH_AAE01BIG_FIXPT");
+    if (e == NULL)
+        return 1;
+    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+}
+
+/* AA-E01BIG: V1 padsim on H3 path (default on; =0 V2small-only). */
+static int lzmesh_aae01big_v1h3_on(void) {
+    const char *e = getenv("LZMESH_AAE01BIG_V1H3");
     if (e == NULL)
         return 1;
     return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
@@ -15936,12 +15979,23 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
             lastL[i & 7u] = h[s].lens[sp[i]];
     }
     /* V2small padsim override (wave-U u-e05trio; unverified lanes
-     * keep PAD1/B-TAB). U5/V1 NOT wired here (unbedded on H3 path). */
+     * keep PAD1/B-TAB). U5 NOT wired here (unbedded on H3 path). */
+    /* AA-E01BIG: V1 multi-HUF after V2small (default on,
+     * LZMESH_AAE01BIG_V1H3=0 restores V2small-only). Incumbent-first
+     * (V1 runs only where V2small abstains); U5 stays unwired here. */
     {
         unsigned v2_pad[8];
+        unsigned sim_pad[8];
         int v2_ok = lzmesh_s3_padsim_v2small(
             str, strn, mode, h, distc, sufbits,
             dst + bo, startb, laneb, bitc, v2_pad);
+        int sim_ok = v2_ok;
+        for (k = 0u; k < 8u; k++)
+            sim_pad[k] = v2_pad[k];
+        if (sim_ok == 0 && lzmesh_aae01big_v1h3_on())
+            sim_ok = lzmesh_s3_padsim_v1(
+                str, strn, mode, h, distc, sufbits,
+                dst + bo, startb, laneb, bitc, sim_pad);
         for (k = 0u; k < 8u; k++) {
             unsigned m = bitc[k] & 7u;
             unsigned kk = (8u - m) & 7u;
@@ -15950,8 +16004,8 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
                 continue;
             if (laneb[k] == 0u)
                 return 0u;
-            if ((v2_ok & (1 << k)) != 0) {
-                fld = v2_pad[k];
+            if ((sim_ok & (1 << k)) != 0) {
+                fld = sim_pad[k];
             } else {
                 if (lzmesh_u4_pad0_one(distc, k))
                     fld |= 1u;
@@ -15966,6 +16020,13 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
                 if (sufbits[k] == 0u && lastL[k] == 1u
                     && !lzmesh_u4_pad0_one(distc, k)
                     && (kk == 6u || kk == 7u))
+                    fld |= 1u;
+                /* AA-SPARSE: B-TAB row lastL=2 (kk 7) = bit0, lane0
+                 * only (H3 twin of the G1/H5 rule above; same gate +
+                 * rationale, incl s09-n16384 lane5 NEW veto). */
+                if (k == 0u && sufbits[k] == 0u && lastL[k] == 2u
+                    && !lzmesh_u4_pad0_one(distc, k)
+                    && kk == 7u)
                     fld |= 1u;
             }
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
@@ -16454,7 +16515,13 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * pass-1 block (h3b take range nonempty). Take-free blocks
              * keep the strided walk: oracle never visits there (s15-blk5
              * d1-run takes declined; every-cut reset overfires nt 6->17).
-             * No rich cut => pass-1 stands (conv, baseline-identical). */
+             * No rich cut => pass-1 stands (conv, baseline-identical).
+             * AA-E01BIG: cuts rebuilt per iteration (L5 idiom; default
+             * on, LZMESH_AAE01BIG_FIXPT=0 keeps pass-1 cuts). Stale
+             * cuts strand stride phase across a shifted split (s18
+             * alphabet e01: pass-1 cut 49067 misses 6xd7595 takes that
+             * fresh cut 49066 visits; it=1 with stale cuts always
+             * self-converges, vacuous). it=0 identical either way. */
             size_t *l1cuts = NULL;
             size_t l1ncut = 0u;
             if (level == 1 && lzmesh_ze01_l1cut_on()) {
@@ -16476,17 +16543,42 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 size_t *cuts = (size_t *)malloc(h3n * sizeof *cuts);
                 if (cuts != NULL) {
                     size_t j, nn, h3n2 = 0u;
+                    size_t *l1fresh = NULL;
+                    size_t l1nfresh = 0u;
+                    int use_fresh = 0;
                     lzmesh_h3_blk *h3b2 = NULL;
                     for (j = 1u; j < h3n; j++)
                         cuts[j - 1u] = h3b[j].off;
+                    if (level == 1 && lzmesh_ze01_l1cut_on()
+                        && lzmesh_aae01big_fixpt_on() && it > 0) {
+                        l1fresh = (size_t *)malloc(h3n * sizeof *l1fresh);
+                        if (l1fresh != NULL) {
+                            for (j = 1u; j < h3n; j++) {
+                                if (h3b[j - 1u].end > h3b[j - 1u].start)
+                                    l1fresh[l1nfresh++] = h3b[j].off;
+                            }
+                            if (l1nfresh == 0u) {
+                                conv = 1;
+                                free(l1fresh);
+                                free(cuts);
+                                continue;
+                            }
+                            use_fresh = 1;
+                        }
+                    }
                     nn = lzmesh_u37_parse(src, size, head, prev, big,
                                           small, hb, toks, size, vis,
                                           level,
                                           (level == 1
-                                           && lzmesh_ze01_l1cut_on()) ? l1cuts : cuts,
+                                           && lzmesh_ze01_l1cut_on())
+                                              ? (use_fresh ? l1fresh : l1cuts)
+                                              : cuts,
                                           (level == 1
-                                           && lzmesh_ze01_l1cut_on()) ? l1ncut : h3n - 1u);
+                                           && lzmesh_ze01_l1cut_on())
+                                              ? (use_fresh ? l1nfresh : l1ncut)
+                                              : h3n - 1u);
                     if (nn == 0u || nn > size) {
+                        free(l1fresh);
                         free(cuts);
                         break;
                     }
@@ -16500,6 +16592,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     if (h3n2 == 0u || h3b2 == NULL) {
                         if (h3b2 != NULL)
                             free(h3b2);
+                        free(l1fresh);
                         free(cuts);
                         break;
                     }
@@ -16515,6 +16608,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     free(h3b);
                     h3b = h3b2;
                     h3n = h3n2;
+                    free(l1fresh);
                     free(cuts);
                 }
             }
