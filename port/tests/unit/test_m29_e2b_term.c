@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m29_e2b_term.c — M29 E2b SHAPE-R-TERM oracle-32B pins (u28).
  *

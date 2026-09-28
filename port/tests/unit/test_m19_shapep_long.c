@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m19_shapep_long.c — M19 SHAPE-P-LONG pins (u15, MERGE-M18).
  *

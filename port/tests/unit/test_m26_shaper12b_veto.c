@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m26_shaper12b_veto.c — M26 SHAPE-R12B veto pins (u23, GAPLOG-u23
  * Task 4 vetoes, all fail-safe RAW n+6 + exact roundtrip).

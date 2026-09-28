@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_e00_vectors.c — Stage-6 unithuff (b): Apple E00 oracle-vector decode.
  *

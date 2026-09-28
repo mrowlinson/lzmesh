@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_boundary.c — full-only level boundary + scratch table + API edges.
  *

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m24_e2a_tail.c — M24 E2a-tail split pins (u22, MERGE-M24 T3/T6).
  *

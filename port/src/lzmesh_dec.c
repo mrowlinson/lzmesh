@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /* lzmesh_dec.c — clean-room LZMESH decoder (Stage-6 blind build).
  * Behavior source: SPECFINAL.md only. No Apple code seen.
  * Layout: container/framing walker, check chain, lanes/suffix,

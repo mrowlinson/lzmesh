@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * port_cli.c — battery CLI plumbing for the standalone clean-room LZMESH port.
  *

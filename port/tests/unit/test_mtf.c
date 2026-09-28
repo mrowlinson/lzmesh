@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_mtf.c — MTF/recents triggers: rep3 accept + multi-block carry.
  *

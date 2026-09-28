@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_p3n1_extend.c — N1 NEON match-extend byte-identity pins.
  *

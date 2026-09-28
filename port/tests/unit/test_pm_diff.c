@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_pm_diff.c — P3-harden pack1 differential (lane lanes/p3-harden).
  *

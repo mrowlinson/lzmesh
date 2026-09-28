@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m19_m12.c — M19 L0 multi-block pins (u16 emit + u17 later-block fix).
  *

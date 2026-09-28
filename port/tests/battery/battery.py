@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: 0BSD
 """Stage-6 divergence battery framework — black-box, format-agnostic.
 
 Compares two byte-pipe CLIs (Apple oracle vs port) over a seeded corpus.

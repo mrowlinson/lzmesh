@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_huff_suffix.c — Huffman/suffix decode vectors: footer modes,
  * count gates (decoder-only), hi-bits tolerance, C13 distance gate.

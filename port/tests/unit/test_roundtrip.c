@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_roundtrip.c — Stage-6 unithuff (a): synthetic roundtrips over the
  * public lzmesh_* API (include/lzmesh.h only; no internals).

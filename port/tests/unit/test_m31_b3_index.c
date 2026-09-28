@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m31_b3_index.c — M31 B3 index-validation pins (u6v, GAPLOG-u6v
  * FLUSH3; u6v REFUSED at M31 T5 on B1 later-block misfire — B2/B3

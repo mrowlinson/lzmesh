@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m16_shapep_eb4.c — M16 encoder pins: SHAPE-P (u12) + E-B4 (u14).
  *

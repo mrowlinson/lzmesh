@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m31_q1_gate.c — M31 Q1 exactly-N/L0 gate vectors (u6v P1-ANSWERS
  * Q1 rules A1-A6; u6v REFUSED at M31 T5 on the B1 later-block misfire

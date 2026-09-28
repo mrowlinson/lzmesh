@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m31_q1_skip.c — M31 Q1 fail-open no-regress pins (u6v Q1 gate
  * shape-narrows to Huffman + dc==0 + 51/59/75B COMP; everything else

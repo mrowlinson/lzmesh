@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_comp_roundtrip.c — run-shape COMP roundtrips + outlen pins +
  * L0 ceiling + non-run pending.

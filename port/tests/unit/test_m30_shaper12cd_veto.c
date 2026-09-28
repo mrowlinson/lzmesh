@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m30_shaper12cd_veto.c — M30 SHAPE-R12CD veto pins (u27,
  * GAPLOG-u27 Task 3 veto pins, all fail-safe RAW n+6 + exact

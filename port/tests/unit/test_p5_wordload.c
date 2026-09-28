@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_p5_wordload.c — P5-W3 word-load head-op edge + differential pins.
  *

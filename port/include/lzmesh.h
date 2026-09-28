@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * lzmesh.h — public API of the standalone clean-room LZMESH port.
  *

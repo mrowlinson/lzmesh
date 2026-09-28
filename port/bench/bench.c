@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * bench.c — in-process throughput harness for the LZMESH port.
  *

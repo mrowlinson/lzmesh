@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_p4n3_gate.c — P4-N3 u19 gate/run-split equivalence pins.
  *
