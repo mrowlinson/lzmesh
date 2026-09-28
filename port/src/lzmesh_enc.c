@@ -6623,32 +6623,51 @@ struct lzmesh_pack1_pmnode {
 #define LZMESH_PACK1_PM_POOL (256u + 10u * 256u)
 #define LZMESH_PACK1_PM_MAXLIST 512u
 
-static unsigned lzmesh_pack1_pm_expand(const struct lzmesh_pack1_pmnode *pool,
-    unsigned nleaf, unsigned idx, uint16_t *seq, unsigned seqcap)
+static int lzmesh_pack1_pm_cmp(const struct lzmesh_pack1_pmnode *pool,
+    unsigned nleaf, unsigned a, unsigned b);
+
+/* P2-bitio: bottom-up merge sort by (w,idx). Output is identical to
+ * the insertion sort it replaces: pm_cmp is a strict total order
+ * (distinct indices), so the sorted permutation is unique and every
+ * correct sort produces it. tmp must hold n entries. */
+static void lzmesh_pack1_pm_msort(const struct lzmesh_pack1_pmnode *pool,
+    unsigned nleaf, uint16_t *list, uint16_t *tmp, unsigned n)
 {
-    uint16_t st[12];
-    unsigned sp = 0u;
-    unsigned n = 0u;
-    if (idx >= LZMESH_PACK1_PM_POOL || seqcap == 0u)
-        return 0u;
-    st[sp++] = (uint16_t)idx;
-    while (sp > 0u) {
-        unsigned c = st[--sp];
-        if (c >= LZMESH_PACK1_PM_POOL)
-            return 0u;
-        if (pool[c].l == 0xFFFFu) {
-            if (n >= seqcap || n >= LZMESH_PACK1_PM_MAXN)
-                return 0u;
-            seq[n++] = pool[c].r;
-        } else {
-            if (sp + 2u > 12u)
-                return 0u;
-            st[sp++] = pool[c].r;
-            st[sp++] = pool[c].l;
+    uint16_t *a = list;
+    uint16_t *b = tmp;
+    unsigned w;
+    unsigned i;
+    if (n < 2u)
+        return;
+    for (w = 1u; w < n; w <<= 1) {
+        for (i = 0u; i < n; i += w << 1) {
+            unsigned lo = i;
+            unsigned mid = (i + w < n) ? i + w : n;
+            unsigned hi = (i + (w << 1) < n) ? i + (w << 1) : n;
+            unsigned x = lo;
+            unsigned y = mid;
+            unsigned o = lo;
+            while (x < mid && y < hi) {
+                if (lzmesh_pack1_pm_cmp(pool, nleaf, a[x], a[y]) <= 0)
+                    b[o++] = a[x++];
+                else
+                    b[o++] = a[y++];
+            }
+            while (x < mid)
+                b[o++] = a[x++];
+            while (y < hi)
+                b[o++] = a[y++];
+        }
+        {
+            uint16_t *t = a;
+            a = b;
+            b = t;
         }
     }
-    (void)nleaf;
-    return n;
+    if (a != list) {
+        for (i = 0u; i < n; i++)
+            list[i] = a[i];
+    }
 }
 
 /* R9-T1 (37/37 tie blocks exact): oracle tie-break is (weight,
@@ -6694,7 +6713,8 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
     uint16_t cur[LZMESH_PACK1_PM_MAXLIST];
     uint16_t nxt[LZMESH_PACK1_PM_MAXLIST];
     uint16_t syms[LZMESH_PACK1_PM_MAXN];
-    uint16_t seq[LZMESH_PACK1_PM_MAXN];
+    uint16_t sub[LZMESH_PACK1_PM_POOL];
+    uint32_t cnt[LZMESH_PACK1_PM_POOL];
     unsigned n = 0u;
     unsigned nnode;
     unsigned ncur;
@@ -6749,7 +6769,9 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
             nxt[npk++] = i; /* base leaves ascending. */
         }
         nnxt = npk;
-        lzmesh_pack1_pm_sort(pool, n, nxt, nnxt);
+        /* P2-bitio: msort == pm_sort output (total order, unique). cur
+         * is dead here, so it doubles as merge scratch. */
+        lzmesh_pack1_pm_msort(pool, n, nxt, cur, nnxt);
         for (i = 0u; i < nnxt; i++)
             cur[i] = nxt[i];
         ncur = nnxt;
@@ -6757,17 +6779,42 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
     take = 2u * n - 2u;
     if (ncur < take)
         return 0u;
-    for (k = 0u; k < take; k++) {
-        unsigned cnt =
-            lzmesh_pack1_pm_expand(pool, n, cur[k], seq, LZMESH_PACK1_PM_MAXN);
-        unsigned j;
-        if (cnt == 0u)
-            goto fail;
-        for (j = 0u; j < cnt; j++) {
-            if (seq[j] >= nsym || lens[seq[j]] >= limit)
-                goto fail;
-            lens[seq[j]]++;
+    /* P2-bitio: subtree sizes (capped) + downward count propagation
+     * replace the per-take-item expand walks. Children always carry
+     * smaller pool indices than their package, so sizes ascend and
+     * counts descend exactly. Success-path lens are the same visit
+     * counts; every old fail maps to a fail here: expand n-cap <->
+     * sub>=256, mid-loop lens>=limit <-> final cnt>limit (checked
+     * before narrowing), expand stack/idx fails are structural
+     * impossibilities (depth<=limit-1<=9, children<nnode). */
+    for (i = 0u; i < nnode; i++)
+        cnt[i] = 0u;
+    for (i = 0u; i < nnode; i++) {
+        if (pool[i].l == 0xFFFFu) {
+            sub[i] = 1u;
+        } else {
+            unsigned s = (unsigned)sub[pool[i].l] +
+                (unsigned)sub[pool[i].r];
+            sub[i] = (s > 256u) ? (uint16_t)256u : (uint16_t)s;
         }
+    }
+    for (k = 0u; k < take; k++) {
+        if (sub[cur[k]] >= 256u)
+            goto fail;
+        cnt[cur[k]]++;
+    }
+    i = nnode;
+    while (i > n) {
+        i--;
+        if (cnt[i] != 0u) {
+            cnt[pool[i].l] += cnt[i];
+            cnt[pool[i].r] += cnt[i];
+        }
+    }
+    for (i = 0u; i < n; i++) {
+        if (cnt[i] == 0u || cnt[i] > limit)
+            goto fail;
+        lens[syms[i]] = (uint8_t)cnt[i];
     }
     for (i = 0u; i < nsym; i++) {
         if (freq[i] != 0u && (lens[i] == 0u || lens[i] > limit))
@@ -8495,14 +8542,23 @@ int lzmesh_u36_want(const uint8_t *src, size_t size, int level) {
                                1);
 }
 
-/* LSB-first bit put into zeroed lane base; *pos advances. */
+/* LSB-first bit put into zeroed lane base; *pos advances.
+ * P2-bitio: byte-at-a-time OR (same bits ORed, same *pos advance). */
 static void lzmesh_u35_put(uint8_t *base, unsigned *pos, unsigned val,
                            unsigned n) {
-    while (n-- > 0u) {
-        unsigned p = (*pos)++;
-        if ((val & 1u) != 0u)
-            base[p >> 3] |= (uint8_t)(1u << (p & 7u));
-        val >>= 1;
+    unsigned p = *pos;
+    unsigned b = p >> 3;
+    unsigned sh = p & 7u;
+    *pos = p + n;
+    while (n > 0u) {
+        unsigned take = 8u - sh;
+        if (take > n)
+            take = n;
+        base[b] |= (uint8_t)(((val & ((1u << take) - 1u))) << sh);
+        val >>= take;
+        n -= take;
+        b++;
+        sh = 0u;
     }
 }
 
@@ -10444,6 +10500,31 @@ static int lzmesh_wstore_nowin(void) {
     }
     return on;
 }
+/* P2-GETENV: cached trace-gate helpers. Read-once-at-first-call (same
+ * static-init idiom as the T4/VEB gates); later setenv/unsetenv of the
+ * knob has no effect. Semantics preserved exactly, including the
+ * empty-string edge (atoi("") == 0 matches pos/slot 0). */
+static int lzmesh_wpins_s2dbg_at(size_t pos) {
+    static int init = 0, have = 0;
+    static long at = -1L;
+    if (!init) {
+        const char *e = getenv("LZMESH_WPINS_S2DBG");
+        init = 1;
+        if (e != NULL) {
+            have = 1;
+            at = atol(e);
+        }
+    }
+    return have && pos == (size_t)at;
+}
+static int lzmesh_w9_taketrace_on(void) {
+    static int init = 0, on = 0;
+    if (!init) {
+        init = 1;
+        on = (getenv("LZMESH_W9_TAKETRACE") != NULL);
+    }
+    return on;
+}
 
 static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
                              const int32_t *head, const int32_t *prev,
@@ -10461,20 +10542,18 @@ static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
         return 0;
     q = head[lzmesh_s2_hx(
         lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
-    { const char *wdbg = getenv("LZMESH_WPINS_S2DBG");
-      if (wdbg != NULL && pos == (size_t)atoi(wdbg))
-        fprintf(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos, (int)q); }
+    if (lzmesh_wpins_s2dbg_at(pos))
+        fprintf(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos, (int)q);
     while (q >= 0) { /* J1: uncapped (deep writers visible) */
         size_t qq = (size_t)q;
         uint32_t dist, ln;
         if (qq >= pos || qq >= size)
             break;
         q = prev[qq];
-        { const char *wdbg = getenv("LZMESH_WPINS_S2DBG");
-          if (wdbg != NULL && pos == (size_t)atoi(wdbg))
+        if (lzmesh_wpins_s2dbg_at(pos))
             fprintf(stderr, "WPS2  qq=%u heq=%d hid=%d\n", (unsigned)qq,
                 lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD),
-                lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end, last_rep)); }
+                lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end, last_rep));
         if (lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end,
                                    last_rep)) {
             /* I3 hidden: K5-remember first hidden-verifying->=7. */
@@ -10652,7 +10731,7 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
                         return 0;
                     *blen = ln;
                     *bdist = dist;
-                    if (getenv("LZMESH_W9_TAKETRACE") != NULL)
+                    if (lzmesh_w9_taketrace_on())
                         fprintf(stderr, "W9TAKE pos=%u young=%u win=%u depth=%u len=%u\n",
                                 (unsigned)pos, q, c, (unsigned)steps,
                                 ln);
@@ -11064,17 +11143,33 @@ static int lzmesh_i5_heq(const uint8_t *src, size_t size, uint32_t cur,
     return 1;
 }
 
-/* O3 narrow opt-outs (default 1 = narrow on; 0 restores pre-O3 bytes). */
-static int lzmesh_o3_env(const char *name) {
-    const char *e = getenv(name);
-    return e == NULL || e[0] == '\0' ? 1 : atoi(e) != 0;
+/* O3 narrow opt-outs (default 1 = narrow on; 0 restores pre-O3 bytes).
+ * P2-GETENV: single call site (TMTLO) folded into a cached gate. */
+static int lzmesh_o3_tmtlo_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_O3_TMTLO");
+        init = 1;
+        on = (e == NULL || e[0] == '\0') ? 1 : atoi(e) != 0;
+    }
+    return on;
 }
 
 /* I5: trace writes to one slot (LZMESH_I5_SLOT; T4: all tables). */
 static int lzmesh_t4_in_drain = 0; /* T4: set during queue replay. */
 static void lzmesh_i5_tr(uint32_t s, size_t pos, const char *op) {
-    const char *e = getenv("LZMESH_I5_SLOT");
-    if (e != NULL && (uint32_t)atoi(e) == s)
+    /* P2-GETENV: slot filter parsed once (read-once-at-first-call). */
+    static int init = 0, have = 0;
+    static long slot = -1L;
+    if (!init) {
+        const char *e = getenv("LZMESH_I5_SLOT");
+        init = 1;
+        if (e != NULL) {
+            have = 1;
+            slot = atol(e);
+        }
+    }
+    if (have && (uint32_t)slot == s)
         fprintf(stderr, "I5SLOT %s%s s=%u pos=%u\n", op,
                 lzmesh_t4_in_drain ? "D" : "", s, (unsigned)pos);
 }
@@ -11233,8 +11328,13 @@ static int lzmesh_veb_tc_skip(const uint8_t *src, size_t size, size_t i,
  * differs (first-writer-wins on diff-key pairs; same-key untouched).
  * L9-only via i5 call sites. Env LZMESH_F2_KEYED=1 (default 0 = stock). */
 static int lzmesh_f2_keyed_on(void) {
-    const char *e = getenv("LZMESH_F2_KEYED");
-    return e != NULL && atoi(e) != 0;
+    static int init = 0, on = 0; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_F2_KEYED");
+        init = 1;
+        on = (e != NULL && atoi(e) != 0);
+    }
+    return on;
 }
 /* F3 store-gate v2 (ROUND-F3; lane BED-STORECTX + killer-pair narrow).
  * Skip h3 small-table diff-key overwrite iff incoming is at take-start
@@ -11246,8 +11346,13 @@ static int lzmesh_f2_keyed_on(void) {
  * slots always store; same-key untouched; big table untouched. L9-only.
  * Env LZMESH_F3_STOREG=1 (off default; ON for ship per battery). */
 static int lzmesh_f3_storeg_on(void) {
-    const char *e = getenv("LZMESH_F3_STOREG");
-    return e != NULL && atoi(e) != 0;
+    static int init = 0, on = 0; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_F3_STOREG");
+        init = 1;
+        on = (e != NULL && atoi(e) != 0);
+    }
+    return on;
 }
 /* W9 e09 query-pick fallback (LANE-W-E09BULK): at h3 query, when the
  * youngest slot resident is an in-range DIFF-KEY writer (head3 mismatch),
@@ -11362,6 +11467,24 @@ static uint32_t lzmesh_f1_tmlen(void) {
     return cap;
 }
 
+/* P2-GETENV: cached span-path gates (read-once-at-first-call). */
+static int lzmesh_upins_lega_on(void) {
+    static int init = 0, on = 0;
+    if (!init) {
+        const char *e = getenv("LZMESH_UPINS_LEGA");
+        init = 1;
+        on = (e != NULL && atoi(e) != 0);
+    }
+    return on;
+}
+static int lzmesh_u9_skipsites_on(void) {
+    static int init = 0, on = 0;
+    if (!init) {
+        init = 1;
+        on = (getenv("LZMESH_U9_SKIPSITES") != NULL);
+    }
+    return on;
+}
 /* I5 span (L9): rule selected by LZMESH_I5_SPAN / LZMESH_I5_SSPAN.
  * 0=overwrite (h2 default), 1=keep-old-on-head-eq, 2=+visited, 3=+take-m,
  * 4=current-source (develop), 5=j5 joint (h3 default since L4).
@@ -11416,17 +11539,16 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                  * with arm off). Full 33->32 NEW 0, holdout 8=8.
                  * LZMESH_UPINS_LEGA=1 restores the arm. L9-only. */
                 int legA = 0;
-                { const char *ue = getenv("LZMESH_UPINS_LEGA");
-                  if (ue != NULL && atoi(ue) != 0)
+                if (lzmesh_upins_lega_on())
                     legA = (c2 == LZMESH_U2_EMPTY
                         && (tlen == 6u || tlen == 7u)
                         && tlo == tm + 1u
-                        && cur != (uint32_t)tlo); }
+                        && cur != (uint32_t)tlo);
                 int legB = (i5m[cur]
                         && (!lzmesh_t4_h3_on()
                             || tlen <= lzmesh_f1_tmlen())
                         && (cur != (uint32_t)tlo
-                            || !lzmesh_o3_env("LZMESH_O3_TMTLO")));
+                            || !lzmesh_o3_tmtlo_on()));
                 if (legA || legB)
                     skip = 1;
             }
@@ -11503,7 +11625,7 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                     skip = 0;
                 else
                     skip = 1;
-                if (getenv("LZMESH_U9_SKIPSITES") != NULL)
+                if (lzmesh_u9_skipsites_on())
                     fprintf(stderr,
                         "U9SKIP/%s i=%u tm=%u tend=%u tlo=%u td=%u tlen=%u\n",
                         skip ? "skip" : "keep", (unsigned)i, (unsigned)tm,
@@ -11987,6 +12109,31 @@ static int lzmesh_m4_rep_win(uint32_t clen, uint32_t cdist,
     return lhs < (int64_t)lzmesh_l2_cost(cdist);
 }
 
+/* P2-GETENV: cached parse/build trace gates (read-once-at-first-call). */
+static int lzmesh_t4_trace_on(void) {
+    static int init = 0, on = 0;
+    if (!init) {
+        init = 1;
+        on = (getenv("LZMESH_T4_TRACE") != NULL);
+    }
+    return on;
+}
+static int lzmesh_wpins_j4trace_on(void) {
+    static int init = 0, on = 0;
+    if (!init) {
+        init = 1;
+        on = (getenv("LZMESH_WPINS_J4TRACE") != NULL);
+    }
+    return on;
+}
+static int lzmesh_f1_dbg_on(void) {
+    static int init = 0, on = 0;
+    if (!init) {
+        init = 1;
+        on = (getenv("LZMESH_F1_DBG") != NULL);
+    }
+    return on;
+}
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
@@ -12032,7 +12179,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     t4q.n = 0u;
     t4q.cap = 0u;
     lzmesh_u37_recents_init(recent);
-    if (getenv("LZMESH_F1_DBG") != NULL)
+    if (lzmesh_f1_dbg_on())
         fprintf(stderr, "F1DBG parse ncut=%u\n", (unsigned)ncut);
     if (level == 1) { /* S4: once-bitmap (calloc fail declines) */
         stored = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
@@ -12158,7 +12305,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (j4back > litrun)
                 j4back = litrun;
             if (j4back > 0u) {
-                if (getenv("LZMESH_WPINS_J4TRACE") != NULL)
+                if (lzmesh_wpins_j4trace_on())
                     fprintf(stderr, "WPJ4 L%d pos=%u back=%u len=%u d=%u lr=%u\n",
                         level, (unsigned)pos, j4back, clen, cdist, litrun);
                 pos -= (size_t)j4back;
@@ -12232,7 +12379,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * lazy duels (outcome-known gating). n2 rep_best is
              * table-free, so the move is query-neutral. */
             size_t f3_pp = pos + 1u;
-            if (getenv("LZMESH_T4_TRACE") != NULL)
+            if (lzmesh_t4_trace_on())
                 fprintf(stderr,
                         "T4PEEK pos=%u cur=%u@%u r0=%d:%u@%u h=%d:%u@%u\n",
                         (unsigned)pos, clen, cdist, r0have, r0len,
@@ -12446,7 +12593,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             int rep = cis_rep;
             unsigned slot = 0u;
             /* T4-TRACE (LANE-T4): per-take parse path. */
-            if (getenv("LZMESH_T4_TRACE") != NULL)
+            if (lzmesh_t4_trace_on())
                 fprintf(stderr,
                         "T4TAKE m=%u run=%u len=%u dist=%u isn=%d chw=%d pre=%d chwv=%d cisrep=%d q=%u\n",
                         (unsigned)pos, litrun, clen, cdist,
@@ -13405,17 +13552,27 @@ static int lzmesh_s3_huff(const uint32_t *freq, unsigned nsym,
     return lzmesh_s3_huff_ord(freq, nsym, lens, NULL, 0u);
 }
 
-/* OR (elen e) at bit N into acc (cap bits). Truncates past cap. */
+/* OR (elen e) at bit N into acc (cap bits). Truncates past cap.
+ * P2-bitio: byte-at-a-time OR (same bits ORed, same truncation). */
 static void lzmesh_s3_or(uint8_t *acc, unsigned cap, unsigned N,
     unsigned l, unsigned e)
 {
-    unsigned b;
-    for (b = 0u; b < l; b++) {
-        unsigned p = N + b;
-        if (p >= cap)
-            return;
-        if (((e >> b) & 1u) != 0u)
-            acc[p >> 3] |= (uint8_t)(1u << (p & 7u));
+    unsigned b = N;
+    unsigned idx = N >> 3;
+    unsigned sh = N & 7u;
+    unsigned rem = l;
+    while (rem > 0u && b < cap) {
+        unsigned take = 8u - sh;
+        if (take > rem)
+            take = rem;
+        if (take > cap - b)
+            take = cap - b;
+        acc[idx] |= (uint8_t)(((e & ((1u << take) - 1u))) << sh);
+        e >>= take;
+        rem -= take;
+        b += take;
+        idx++;
+        sh = 0u;
     }
 }
 
@@ -14672,10 +14829,13 @@ typedef struct {
  * SHIPPED default 1 (s14 + s15 IDENT, s05/s15-blk0 EXACT, s09 ndiff-3,
  * s00/s06/V1-cells/EVO-neutral; full-4sel NEW 0). */
 static int lzmesh_f1_on(void) {
-    const char *e = getenv("LZMESH_F1_RECUT");
-    if (e == NULL)
-        return 1;
-    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_F1_RECUT");
+        init = 1;
+        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
+    }
+    return on;
 }
 
 /* YF: L9 walk-phase reset at H3 cuts (LANE-Y-E09FINDER). L9 twin of F1
@@ -14686,10 +14846,13 @@ static int lzmesh_f1_on(void) {
  * 16->12 NEW 0 (flips s05/s09big/s14/s15 e09).
  * LZMESH_YF_L9CUT=0 disables (default 1 = ship). */
 static int lzmesh_yf_l9cut_on(void) {
-    const char *e = getenv("LZMESH_YF_L9CUT");
-    if (e == NULL)
-        return 1;
-    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_YF_L9CUT");
+        init = 1;
+        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
+    }
+    return on;
 }
 
 /* YF: h3 source-gate (LANE-Y-E09FINDER). h3-tier take requires S
@@ -14702,10 +14865,13 @@ static int lzmesh_yf_l9cut_on(void) {
  * (121 NEW); span/peek marks superseded by consumed/winpos (15 NEW).
  * LZMESH_YF_SVISG=0 disables (default 1 = ship). L9-only. */
 static int lzmesh_yf_svisg_on(void) {
-    const char *e = getenv("LZMESH_YF_SVISG");
-    if (e == NULL)
-        return 1;
-    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_YF_SVISG");
+        init = 1;
+        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
+    }
+    return on;
 }
 
 /* V-PINS: L9 mid-sea-cut path. LZMESH_VPINS_L9MID=0 disables (baseline).
@@ -14715,10 +14881,13 @@ static int lzmesh_yf_svisg_on(void) {
  * Entry L5-identical (last-take L<=3, rem>=9, multi-tail); re-parse
  * fixpoint stays L5-only (T2-3a walk-phase; unbedded for L9). */
 static int lzmesh_vpins_l9mid_on(void) {
-    const char *e = getenv("LZMESH_VPINS_L9MID");
-    if (e == NULL)
-        return 1;
-    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_VPINS_L9MID");
+        init = 1;
+        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
+    }
+    return on;
 }
 
 /* Z-E01PAIR: L1 cut-reset (default on; =0 restores baseline). F1-style
@@ -14728,34 +14897,46 @@ static int lzmesh_vpins_l9mid_on(void) {
  * (s12-n65536/s13-n65535 e01: filler=cut0, oracle takes 44/76 lits later,
  * port jumps over). Bedded: both cells byte+takes IDENT. */
 static int lzmesh_ze01_l1cut_on(void) {
-    const char *e = getenv("LZMESH_ZE01_L1CUT");
-    if (e == NULL)
-        return 1;
-    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_ZE01_L1CUT");
+        init = 1;
+        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
+    }
+    return on;
 }
 
 /* AA-E01BIG: genuine L1 fixpoint (default on; =0 keeps pass-1 cuts). */
 static int lzmesh_aae01big_fixpt_on(void) {
-    const char *e = getenv("LZMESH_AAE01BIG_FIXPT");
-    if (e == NULL)
-        return 1;
-    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_AAE01BIG_FIXPT");
+        init = 1;
+        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
+    }
+    return on;
 }
 
 /* AA-E01BIG: V1 padsim on H3 path (default on; =0 V2small-only). */
 static int lzmesh_aae01big_v1h3_on(void) {
-    const char *e = getenv("LZMESH_AAE01BIG_V1H3");
-    if (e == NULL)
-        return 1;
-    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_AAE01BIG_V1H3");
+        init = 1;
+        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
+    }
+    return on;
 }
 
 /* Y-E01QUAD: L1 mid-sea twin gate (default on). */
 static int lzmesh_yquad_l1mid_on(void) {
-    const char *e = getenv("LZMESH_YQUAD_L1MID");
-    if (e == NULL)
-        return 1;
-    return (e[0] == '0' && e[1] == '\0') ? 0 : 1;
+    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
+    if (!init) {
+        const char *e = getenv("LZMESH_YQUAD_L1MID");
+        init = 1;
+        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
+    }
+    return on;
 }
 
 /* Y-E01QUAD: L1 seacut remain gate. Fire mid-sea cut iff spend-remain
@@ -15952,18 +16133,14 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
     {
         uint32_t slot = 0u;
         for (t = start; t < end; t++) {
-            unsigned sb, low, bb;
+            unsigned sb, low;
             uint32_t suf, kk;
             if (!toks[t].is_new)
                 continue;
             lzmesh_u4_dist_split(toks[t].dist, &sb, &low, &suf);
             kk = slot % 8u;
-            for (bb = 0u; bb < sb; bb++) {
-                unsigned p = pos[kk]++;
-                if (((suf >> bb) & 1u) != 0u)
-                    dst[bo + startb[kk] + (p >> 3)]
-                        |= (uint8_t)(1u << (p & 7u));
-            }
+            /* P2-bitio: identical bit-OR via u35_put (was inline loop). */
+            lzmesh_u35_put(dst + bo + startb[kk], &pos[kk], suf, sb);
             slot++;
         }
     }
@@ -16129,7 +16306,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                     dsym, distc, toks, blks[i].start,
                                     blks[i].end, (uint32_t)blks[i].bs,
                                     blks[i].bs, is_first, level);
-        if (getenv("LZMESH_F1_DBG") != NULL)
+        if (lzmesh_f1_dbg_on())
             fprintf(stderr,
                     "F1DBG multi b%u comp=%d sok=%d rhsz=%u fo=%u ds=%u\n",
                     (unsigned)i, is_comp, sok, (unsigned)rhsz, fo,
@@ -16149,7 +16326,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                         return 0u;
                     }
                     if (toks[t].dist != dec_rec[slot]) {
-                        if (getenv("LZMESH_F1_DBG") != NULL)
+                        if (lzmesh_f1_dbg_on())
                             fprintf(stderr,
                                     "F1DBG multi REPBAD b%u t=%u d=%u slot=%u rec=%u\n",
                                     (unsigned)i, (unsigned)t,
@@ -16478,7 +16655,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             }
         }
         lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
-        if (getenv("LZMESH_F1_DBG") != NULL) {
+        if (lzmesh_f1_dbg_on()) {
             size_t d;
             fprintf(stderr, "F1DBG ntok=%u nreal=%u tr=%u\n",
                     (unsigned)ntok, (unsigned)h3nr, h3tr);
@@ -16489,7 +16666,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         toks[d].dist, toks[d].is_new, toks[d].slot);
         }
         h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b, f1);
-        if (getenv("LZMESH_F1_DBG") != NULL) {
+        if (lzmesh_f1_dbg_on()) {
             size_t d;
             fprintf(stderr, "F1DBG h3n=%u\n", (unsigned)h3n);
             for (d = 0u; d < h3n; d++)
@@ -16637,7 +16814,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 }
             }
         }
-        if (getenv("LZMESH_F1_DBG") != NULL) {
+        if (lzmesh_f1_dbg_on()) {
             size_t d;
             fprintf(stderr, "F1DBG post ntok=%u nreal=%u tr=%u h3n=%u\n",
                     (unsigned)ntok, (unsigned)h3nr, h3tr,
