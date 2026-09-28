@@ -156,7 +156,11 @@ the codec.
 ```
 README.md            this file
 BUILD.md             build + test gates, pinned to this tree
-LICENSE              license text
+CHANGELOG.md         release history (Keep a Changelog)
+LICENSE              license text (0BSD; injected at export)
+LICENSE-CHOICE.md    decided license + pre-decision memo history
+RELEASE-CHECKLIST.md ordered gates before publish
+.gitignore           ignores (injected at export)
 Makefile             all / selftest / unit / smoke / full / bench / pgo / clean
 DECISIONS.md         every skeleton choice + its source directive
 include/lzmesh.h     public API: encode, decode, scratch sizes,
@@ -167,8 +171,8 @@ tests/battery/       vendored divergence-battery framework (pinned)
 tests/unit/          fast unit tests + vector fixtures
 bench/               benchmarks + pinned corpus + generator
 release/             deterministic public-tree exporter (export.sh)
-docs/                BUILD / TESTING / API / PERF + CLEANROOM-LOG +
-                     DERIVATION
+docs/                BUILD / TESTING / API / PERF / RELEASING /
+                     SPEC-S9CR + CLEANROOM-LOG + DERIVATION + README
 ```
 
 What does NOT ship: research notes, agent scratch, battery result
