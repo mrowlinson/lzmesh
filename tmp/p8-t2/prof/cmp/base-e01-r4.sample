@@ -1,0 +1,1277 @@
+Analysis of sampling prof_harness_g2 (pid 47994) every 1 millisecond
+Process:         prof_harness_g2 [47994]
+Path:            /Users/USER/*/prof_harness_g2
+Load Address:    0x10205c000
+Identifier:      prof_harness_g2
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  Python [47993]
+Target Type:     live task
+
+Date/Time:       2026-09-28 17:48:18.611 -0400
+Launch Time:     2026-09-28 17:48:18.548 -0400
+OS Version:      macOS 27.0 (26A428)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         8432K
+Physical footprint (peak):  10.6M
+Idle exit:                  untracked
+----
+
+Call graph:
+    14490 Thread_66958531   DispatchQueue_1: com.apple.main-thread  (serial)
+      14490 start  (in dyld) + 6688  [0x18c88fe80]
+        14490 main  (in prof_harness_g2) + 364  [0x10205c754]  prof_harness.c:174
+          5274 lzmesh_encode  (in prof_harness_g2) + 2612  [0x1020678d4]  lzmesh_enc.c:1841
+          + 5272 lzmesh_u37_emit  (in prof_harness_g2) + 372  [0x10206ce54]  lzmesh_enc.c:17678
+          + ! 2734 lzmesh_u37_build  (in prof_harness_g2) + 3040  [0x102079e30]  lzmesh_enc.c:17090
+          + ! : 881 lzmesh_u37_parse  (in prof_harness_g2) + 2780  [0x10207db74]  lzmesh_enc.c:12589
+          + ! : | 365 lzmesh_s2_mx_best  (in prof_harness_g2) + 344,88,...  [0x1020876e4,0x1020875e4,...]  lzmesh_enc.c:0
+          + ! : | 135 lzmesh_s2_mx_best  (in prof_harness_g2) + 168,248,...  [0x102087634,0x102087684,...]  lzmesh_enc.c:10817
+          + ! : | 134 lzmesh_s2_mx_best  (in prof_harness_g2) + 24  [0x1020875a4]  lzmesh_enc.c:10806
+          + ! : | 112 lzmesh_s2_mx_best  (in prof_harness_g2) + 336,340,...  [0x1020876dc,0x1020876e0,...]  lzmesh_enc.c:10819
+          + ! : | 54 lzmesh_s2_mx_best  (in prof_harness_g2) + 108  [0x1020875f8]  lzmesh_enc.c:10812
+          + ! : | 35 lzmesh_s2_mx_best  (in prof_harness_g2) + 36,44,...  [0x1020875b0,0x1020875b8,...]  lzmesh_enc.c:10810
+          + ! : | 28 lzmesh_s2_mx_best  (in prof_harness_g2) + 160  [0x10208762c]  lzmesh_enc.c:10815
+          + ! : | 10 lzmesh_s2_mx_best  (in prof_harness_g2) + 492,428  [0x102087778,0x102087738]  lzmesh_enc.c:10825
+          + ! : | 7 lzmesh_s2_mx_best  (in prof_harness_g2) + 736  [0x10208786c]  lzmesh_enc.c:10846
+          + ! : | 1 lzmesh_s2_mx_best  (in prof_harness_g2) + 792  [0x1020878a4]  lzmesh_enc.c:10849
+          + ! : |   1 lzmesh_u37_extend  (in prof_harness_g2) + 248  [0x102089420]  lzmesh_enc.c:10631
+          + ! : 301 lzmesh_u37_parse  (in prof_harness_g2) + 2504,3428,...  [0x10207da60,0x10207ddfc,...]  lzmesh_enc.c:0
+          + ! : 297 lzmesh_u37_parse  (in prof_harness_g2) + 2644,2772,...  [0x10207daec,0x10207db6c,...]  lzmesh_enc.c:12589
+          + ! : 293 lzmesh_u37_parse  (in prof_harness_g2) + 1040  [0x10207d4a8]  lzmesh_enc.c:12546
+          + ! : 221 lzmesh_u37_parse  (in prof_harness_g2) + 16952,16976,...  [0x1020812d0,0x1020812e8,...]  lzmesh_enc.c:13221
+          + ! : 143 lzmesh_u37_parse  (in prof_harness_g2) + 3952,3724,...  [0x10207e008,0x10207df24,...]  lzmesh_enc.c:12862
+          + ! : 139 lzmesh_u37_parse  (in prof_harness_g2) + 2444,2316,...  [0x10207da24,0x10207d9a4,...]  lzmesh_enc.c:12577
+          + ! : 136 lzmesh_s2_mx_best  (in prof_harness_g2) + 76,80,...  [0x1020875d8,0x1020875dc,...]  lzmesh_enc.c:10870
+          + ! : 102 lzmesh_u37_parse  (in prof_harness_g2) + 4344,4320,...  [0x10207e190,0x10207e178,...]  lzmesh_enc.c:12902
+          + ! : 47 lzmesh_u37_parse  (in prof_harness_g2) + 2544  [0x10207da88]  lzmesh_enc.c:12592
+          + ! : 44 lzmesh_u37_parse  (in prof_harness_g2) + 4004,7392,...  [0x10207e03c,0x10207ed78,...]  lzmesh_enc.c:12873
+          + ! : 26 lzmesh_u37_parse  (in prof_harness_g2) + 2164  [0x10207d90c]  lzmesh_enc.c:12576
+          + ! : 18 lzmesh_u37_parse  (in prof_harness_g2) + 7388  [0x10207ed74]  lzmesh_enc.c:12867
+          + ! : 15 lzmesh_u37_parse  (in prof_harness_g2) + 3984,3992  [0x10207e028,0x10207e030]  lzmesh_enc.c:12865
+          + ! : 13 lzmesh_u37_parse  (in prof_harness_g2) + 1044,1056,...  [0x10207d4ac,0x10207d4b8,...]  lzmesh_enc.c:12545
+          + ! : 11 lzmesh_u37_parse  (in prof_harness_g2) + 18276  [0x1020817fc]  lzmesh_enc.c:0
+          + ! : | 9 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          + ! : | + 9 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x18ca61ccc]
+          + ! : | +   9 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+          + ! : | +     9 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 72  [0x18ca602e4]
+          + ! : | 2 _xzm_free_tc  (in libsystem_malloc.dylib) + 392  [0x18ca89a00]
+          + ! : 11 lzmesh_u37_parse  (in prof_harness_g2) + 16944  [0x1020812c8]  lzmesh_enc.c:13221
+          + ! : | 11 _platform_memset  (in libsystem_platform.dylib) + 140,196,...  [0x18cc6fb1c,0x18cc6fb54,...]
+          + ! : 7 lzmesh_u37_parse  (in prof_harness_g2) + 2688  [0x10207db18]  lzmesh_enc.c:12589
+          + ! : | 4 lzmesh_u37_extend  (in prof_harness_g2) + 372,248,...  [0x10208949c,0x102089420,...]  lzmesh_enc.c:10631
+          + ! : | 2 lzmesh_u37_extend  (in prof_harness_g2) + 0  [0x102089328]  lzmesh_enc.c:10628
+          + ! : | 1 lzmesh_u37_extend  (in prof_harness_g2) + 60  [0x102089364]  lzmesh_enc.c:10630
+          + ! : 4 lzmesh_u37_parse  (in prof_harness_g2) + 116  [0x10207d10c]  lzmesh_enc.c:12481
+          + ! : | 4 getenv  (in libsystem_c.dylib) + 44  [0x18caedf34]
+          + ! : |   4 os_unfair_lock_lock_with_options  (in libsystem_platform.dylib) + 12,4  [0x18cc6c92c,0x18cc6c924]
+          + ! : 4 lzmesh_u37_parse  (in prof_harness_g2) + 7356  [0x10207ed54]  lzmesh_enc.c:12909
+          + ! : 3 lzmesh_u37_parse  (in prof_harness_g2) + 1016  [0x10207d490]  lzmesh_enc.c:12511
+          + ! : | 3 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          + ! : |   3 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 1416  [0x18ca60c80]
+          + ! : |     3 _xzm_segment_group_clear_chunk  (in libsystem_malloc.dylib) + 44  [0x18ca606a0]
+          + ! : |       3 madvise  (in libsystem_kernel.dylib) + 8  [0x18cc239b0]
+          + ! : 2 lzmesh_u37_extend  (in prof_harness_g2) + 364  [0x102089494]  lzmesh_enc.c:10636
+          + ! : 2 lzmesh_u37_parse  (in prof_harness_g2) + 2136  [0x10207d8f0]  lzmesh_enc.c:12562
+          + ! : 2 lzmesh_u37_parse  (in prof_harness_g2) + 2144  [0x10207d8f8]  lzmesh_enc.c:12568
+          + ! : 2 lzmesh_u37_parse  (in prof_harness_g2) + 4308  [0x10207e16c]  lzmesh_enc.c:12883
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 18208  [0x1020817b8]  lzmesh_enc.c:0
+          + ! : | 1 _free  (in libsystem_malloc.dylib) + 0  [0x18ca8d110]
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 188  [0x10207d154]  lzmesh_enc.c:12481
+          + ! : | 1 getenv  (in libsystem_c.dylib) + 64  [0x18caedf48]
+          + ! : |   1 __findenv_locked  (in libsystem_c.dylib) + 92  [0x18caedfd0]
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 860  [0x10207d3f4]  lzmesh_enc.c:12486
+          + ! : | 1 _platform_memset  (in libsystem_platform.dylib) + 140  [0x18cc6fb1c]
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 2488  [0x10207da50]  lzmesh_enc.c:12580
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 2500  [0x10207da5c]  lzmesh_enc.c:12581
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 2520  [0x10207da70]  lzmesh_enc.c:12582
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 4060  [0x10207e074]  lzmesh_enc.c:12879
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 13292  [0x102080484]  lzmesh_enc.c:12928
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 13372  [0x1020804d4]  lzmesh_enc.c:12936
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 13160  [0x102080400]  lzmesh_enc.c:12938
+          + ! 1278 lzmesh_u37_build  (in prof_harness_g2) + 5528  [0x10207a7e8]  lzmesh_enc.c:17178
+          + ! : 599 lzmesh_h3_multi  (in prof_harness_g2) + 1884  [0x102083688]  lzmesh_enc.c:16757
+          + ! : | 174 lzmesh_h3_huf_block  (in prof_harness_g2) + 5460  [0x10208bb7c]  lzmesh_enc.c:16471
+          + ! : | + 54 lzmesh_u35_acc_put  (in prof_harness_g2) + 208  [0x1020776dc]  lzmesh_enc.c:8741
+          + ! : | + 49 lzmesh_u35_acc_put  (in prof_harness_g2) + 140,148  [0x102077698,0x1020776a0]  lzmesh_enc.c:8732
+          + ! : | + 34 lzmesh_u35_acc_put  (in prof_harness_g2) + 0,4  [0x10207760c,0x102077610]  lzmesh_enc.c:8721
+          + ! : | + 23 lzmesh_u35_acc_put  (in prof_harness_g2) + 16,180  [0x10207761c,0x1020776c0]  lzmesh_enc.c:8739
+          + ! : | + 13 lzmesh_u35_acc_put  (in prof_harness_g2) + 152  [0x1020776a4]  lzmesh_enc.c:8734
+          + ! : | + 1 lzmesh_u35_acc_put  (in prof_harness_g2) + 168  [0x1020776b4]  lzmesh_enc.c:8735
+          + ! : | 116 lzmesh_h3_huf_block  (in prof_harness_g2) + 2592  [0x10208b048]  lzmesh_enc.c:16348
+          + ! : | + 92 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | + ! 73 lzmesh_pack1_solve  (in prof_harness_g2) + 1356,1368,...  [0x102073248,0x102073254,...]  lzmesh_enc.c:6912
+          + ! : | + ! 5 lzmesh_pack1_solve  (in prof_harness_g2) + 3008,3144  [0x1020738bc,0x102073944]  lzmesh_enc.c:0
+          + ! : | + ! 3 lzmesh_pack1_solve  (in prof_harness_g2) + 780  [0x102073008]  lzmesh_enc.c:6898
+          + ! : | + ! 3 lzmesh_pack1_solve  (in prof_harness_g2) + 3124  [0x102073930]  lzmesh_enc.c:6961
+          + ! : | + ! 2 lzmesh_pack1_solve  (in prof_harness_g2) + 532,536  [0x102072f10,0x102072f14]  lzmesh_enc.c:6889
+          + ! : | + ! 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | + ! : 1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          + ! : | + ! : 1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 40  [0x1020729a8]  lzmesh_enc.c:6687
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 932  [0x1020730a0]  lzmesh_enc.c:6907
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2292  [0x1020735f0]  lzmesh_enc.c:6930
+          + ! : | + ! : 1 _platform_memset  (in libsystem_platform.dylib) + 140  [0x18cc6fb1c]
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2444  [0x102073688]  lzmesh_enc.c:6932
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3152  [0x10207394c]  lzmesh_enc.c:6959
+          + ! : | + 10 lzmesh_g1_build  (in prof_harness_g2) + 968,832,...  [0x10208c890,0x10208c808,...]  lzmesh_enc.c:13698
+          + ! : | + 8 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : | + ! 2 lzmesh_u35_rank_assign  (in prof_harness_g2) + 272  [0x10207c91c]  lzmesh_enc.c:8134
+          + ! : | + ! 2 lzmesh_u35_rank_assign  (in prof_harness_g2) + 200  [0x10207c8d4]  lzmesh_enc.c:8138
+          + ! : | + ! 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 92  [0x10207c868]  lzmesh_enc.c:8117
+          + ! : | + ! 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 64  [0x10207c84c]  lzmesh_enc.c:8121
+          + ! : | + ! 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 260  [0x10207c910]  lzmesh_enc.c:8132
+          + ! : | + ! 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 240  [0x10207c8fc]  lzmesh_enc.c:8135
+          + ! : | + 2 lzmesh_g1_build  (in prof_harness_g2) + 1140  [0x10208c93c]  lzmesh_enc.c:13700
+          + ! : | + 2 lzmesh_g1_build  (in prof_harness_g2) + 1372  [0x10208ca24]  lzmesh_enc.c:13710
+          + ! : | + 1 lzmesh_g1_build  (in prof_harness_g2) + 120  [0x10208c540]  lzmesh_enc.c:13669
+          + ! : | + 1 lzmesh_g1_build  (in prof_harness_g2) + 1672  [0x10208cb50]  lzmesh_enc.c:13730
+          + ! : | 88 lzmesh_h3_huf_block  (in prof_harness_g2) + 2324  [0x10208af3c]  lzmesh_enc.c:16348
+          + ! : | + 43 lzmesh_g1_build  (in prof_harness_g2) + 128,104,...  [0x10208c548,0x10208c530,...]  lzmesh_enc.c:13669
+          + ! : | + 24 lzmesh_g1_build  (in prof_harness_g2) + 1768,1776,...  [0x10208cbb0,0x10208cbb8,...]  lzmesh_enc.c:13732
+          + ! : | + 15 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | + ! 9 lzmesh_pack1_solve  (in prof_harness_g2) + 1368,1204,...  [0x102073254,0x1020731b0,...]  lzmesh_enc.c:6912
+          + ! : | + ! 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | + ! : 2 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 124  [0x102072d78]  lzmesh_enc.c:6869
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 780  [0x102073008]  lzmesh_enc.c:6898
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2936  [0x102073874]  lzmesh_enc.c:6941
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3152  [0x10207394c]  lzmesh_enc.c:6959
+          + ! : | + 4 lzmesh_g1_build  (in prof_harness_g2) + 968,812  [0x10208c890,0x10208c7f4]  lzmesh_enc.c:13698
+          + ! : | + 2 lzmesh_g1_build  (in prof_harness_g2) + 132  [0x10208c54c]  lzmesh_enc.c:13668
+          + ! : | 81 lzmesh_h3_huf_block  (in prof_harness_g2) + 6376,5460,...  [0x10208bf10,0x10208bb7c,...]  lzmesh_enc.c:0
+          + ! : | 42 lzmesh_h3_huf_block  (in prof_harness_g2) + 1176,1136,...  [0x10208aac0,0x10208aa98,...]  lzmesh_enc.c:16386
+          + ! : | 38 lzmesh_h3_huf_block  (in prof_harness_g2) + 5452  [0x10208bb74]  lzmesh_enc.c:16472
+          + ! : | 24 lzmesh_h3_huf_block  (in prof_harness_g2) + 2728  [0x10208b0d0]  lzmesh_enc.c:16348
+          + ! : | + 16 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | + ! 14 lzmesh_pack1_solve  (in prof_harness_g2) + 1308,1368,...  [0x102073218,0x102073254,...]  lzmesh_enc.c:6912
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2636  [0x102073748]  lzmesh_enc.c:6932
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | + !   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 48  [0x1020729b0]  lzmesh_enc.c:6690
+          + ! : | + 6 lzmesh_g1_build  (in prof_harness_g2) + 968,812  [0x10208c890,0x10208c7f4]  lzmesh_enc.c:13698
+          + ! : | + 1 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : | + ! 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 68  [0x10207c850]  lzmesh_enc.c:8115
+          + ! : | + 1 lzmesh_g1_build  (in prof_harness_g2) + 1560  [0x10208cae0]  lzmesh_enc.c:13724
+          + ! : | +   1 lzmesh_qm_meta_build  (in prof_harness_g2) + 240  [0x10207cb08]  lzmesh_enc.c:8177
+          + ! : | 12 lzmesh_h3_huf_block  (in prof_harness_g2) + 2460  [0x10208afc4]  lzmesh_enc.c:16348
+          + ! : | + 6 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | + ! 3 lzmesh_pack1_solve  (in prof_harness_g2) + 1356,1396,...  [0x102073248,0x102073270,...]  lzmesh_enc.c:6912
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 696  [0x102072fb4]  lzmesh_enc.c:6893
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2148  [0x102073560]  lzmesh_enc.c:6914
+          + ! : | + ! : 1 _platform_memmove  (in libsystem_platform.dylib) + 428  [0x18cc6ff0c]
+          + ! : | + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | + !   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          + ! : | + 4 lzmesh_g1_build  (in prof_harness_g2) + 968  [0x10208c890]  lzmesh_enc.c:13698
+          + ! : | + 2 lzmesh_g1_build  (in prof_harness_g2) + 1560  [0x10208cae0]  lzmesh_enc.c:13724
+          + ! : | +   1 lzmesh_qm_meta_build  (in prof_harness_g2) + 464  [0x10207cbe8]  lzmesh_enc.c:8187
+          + ! : | +   1 lzmesh_qm_meta_build  (in prof_harness_g2) + 1236  [0x10207ceec]  lzmesh_enc.c:8286
+          + ! : | 7 lzmesh_h3_huf_block  (in prof_harness_g2) + 6380,6384  [0x10208bf14,0x10208bf18]  lzmesh_enc.c:16499
+          + ! : | 4 lzmesh_h3_huf_block  (in prof_harness_g2) + 5380  [0x10208bb2c]  lzmesh_enc.c:16467
+          + ! : | + 1 lzmesh_u35_acc_put  (in prof_harness_g2) + 0  [0x10207760c]  lzmesh_enc.c:8721
+          + ! : | + 1 lzmesh_u35_acc_put  (in prof_harness_g2) + 140  [0x102077698]  lzmesh_enc.c:8732
+          + ! : | + 1 lzmesh_u35_acc_put  (in prof_harness_g2) + 16  [0x10207761c]  lzmesh_enc.c:8739
+          + ! : | + 1 lzmesh_u35_acc_put  (in prof_harness_g2) + 208  [0x1020776dc]  lzmesh_enc.c:8741
+          + ! : | 2 lzmesh_h3_huf_block  (in prof_harness_g2) + 988  [0x10208aa04]  lzmesh_enc.c:16384
+          + ! : | 2 lzmesh_h3_huf_block  (in prof_harness_g2) + 1388  [0x10208ab94]  lzmesh_enc.c:16394
+          + ! : | 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 3864  [0x10208b540]  lzmesh_enc.c:16437
+          + ! : | 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 6004  [0x10208bd9c]  lzmesh_enc.c:16457
+          + ! : | 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 5372  [0x10208bb24]  lzmesh_enc.c:16469
+          + ! : | 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 5480  [0x10208bb90]  lzmesh_enc.c:16470
+          + ! : | 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 5536  [0x10208bbc8]  lzmesh_enc.c:16475
+          + ! : | + 1 lzmesh_u35_acc_flush  (in prof_harness_g2) + 64  [0x102077774]  lzmesh_enc.c:8750
+          + ! : | 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 5552  [0x10208bbd8]  lzmesh_enc.c:16475
+          + ! : | + 1 lzmesh_u35_acc_flush  (in prof_harness_g2) + 64  [0x102077774]  lzmesh_enc.c:8750
+          + ! : | 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 5648  [0x10208bc38]  lzmesh_enc.c:16483
+          + ! : | + 1 lzmesh_u4_dist_split  (in prof_harness_g2) + 0  [0x10206149c]  lzmesh_enc.c:793
+          + ! : | 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 5628  [0x10208bc24]  lzmesh_enc.c:16483
+          + ! : | 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 7476  [0x10208c35c]  lzmesh_enc.c:16520
+          + ! : 316 lzmesh_h3_multi  (in prof_harness_g2) + 1788  [0x102083628]  lzmesh_enc.c:16748
+          + ! : | 316 lzmesh_f1_rescue  (in prof_harness_g2) + 200  [0x10208a4b4]  lzmesh_enc.c:16597
+          + ! : |   132 lzmesh_h3_huf_block  (in prof_harness_g2) + 2592  [0x10208b048]  lzmesh_enc.c:16348
+          + ! : |   + 105 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : |   + ! 78 lzmesh_pack1_solve  (in prof_harness_g2) + 1392,1368,...  [0x10207326c,0x102073254,...]  lzmesh_enc.c:6912
+          + ! : |   + ! 8 lzmesh_pack1_solve  (in prof_harness_g2) + 532,572,...  [0x102072f10,0x102072f38,...]  lzmesh_enc.c:6889
+          + ! : |   + ! 3 lzmesh_pack1_solve  (in prof_harness_g2) + 3008,2420  [0x1020738bc,0x102073670]  lzmesh_enc.c:0
+          + ! : |   + ! 3 lzmesh_pack1_solve  (in prof_harness_g2) + 3124  [0x102073930]  lzmesh_enc.c:6961
+          + ! : |   + ! 2 lzmesh_pack1_solve  (in prof_harness_g2) + 780  [0x102073008]  lzmesh_enc.c:6898
+          + ! : |   + ! 2 lzmesh_pack1_solve  (in prof_harness_g2) + 936,1004  [0x1020730a4,0x1020730e8]  lzmesh_enc.c:6907
+          + ! : |   + ! 2 lzmesh_pack1_solve  (in prof_harness_g2) + 2148  [0x102073560]  lzmesh_enc.c:6914
+          + ! : |   + ! : 2 _platform_memmove  (in libsystem_platform.dylib) + 136,180  [0x18cc6fde8,0x18cc6fe14]
+          + ! : |   + ! 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3024  [0x1020738cc]  lzmesh_enc.c:6948
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2124  [0x102073548]  lzmesh_enc.c:6914
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2540  [0x1020736e8]  lzmesh_enc.c:6932
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3032  [0x1020738d4]  lzmesh_enc.c:6949
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3152  [0x10207394c]  lzmesh_enc.c:6959
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : |   + !   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          + ! : |   + 12 lzmesh_g1_build  (in prof_harness_g2) + 968,1016,...  [0x10208c890,0x10208c8c0,...]  lzmesh_enc.c:13698
+          + ! : |   + 11 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : |   + ! 6 lzmesh_u35_rank_assign  (in prof_harness_g2) + 272,280  [0x10207c91c,0x10207c924]  lzmesh_enc.c:8134
+          + ! : |   + ! 2 lzmesh_u35_rank_assign  (in prof_harness_g2) + 260  [0x10207c910]  lzmesh_enc.c:8132
+          + ! : |   + ! 2 lzmesh_u35_rank_assign  (in prof_harness_g2) + 240  [0x10207c8fc]  lzmesh_enc.c:8135
+          + ! : |   + ! 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 200  [0x10207c8d4]  lzmesh_enc.c:8138
+          + ! : |   + 2 lzmesh_g1_build  (in prof_harness_g2) + 1116,1140  [0x10208c924,0x10208c93c]  lzmesh_enc.c:13700
+          + ! : |   + 1 lzmesh_g1_build  (in prof_harness_g2) + 128  [0x10208c548]  lzmesh_enc.c:13669
+          + ! : |   + 1 lzmesh_g1_build  (in prof_harness_g2) + 1584  [0x10208caf8]  lzmesh_enc.c:13727
+          + ! : |   +   1 lzmesh_pack1_canon  (in prof_harness_g2) + 84  [0x102072a50]  lzmesh_enc.c:6724
+          + ! : |   +     1 lzmesh_pack1_canon  (in prof_harness_g2) + 124  [0x102072a78]  lzmesh_enc.c:6725
+          + ! : |   105 lzmesh_h3_huf_block  (in prof_harness_g2) + 2324  [0x10208af3c]  lzmesh_enc.c:16348
+          + ! : |   + 36 lzmesh_g1_build  (in prof_harness_g2) + 128,104  [0x10208c548,0x10208c530]  lzmesh_enc.c:13669
+          + ! : |   + 33 lzmesh_g1_build  (in prof_harness_g2) + 1768,1776,...  [0x10208cbb0,0x10208cbb8,...]  lzmesh_enc.c:13732
+          + ! : |   + 18 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : |   + ! 14 lzmesh_pack1_solve  (in prof_harness_g2) + 1420,1328,...  [0x102073288,0x10207322c,...]  lzmesh_enc.c:6912
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 988  [0x1020730d8]  lzmesh_enc.c:6905
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2636  [0x102073748]  lzmesh_enc.c:6932
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3128  [0x102073934]  lzmesh_enc.c:6958
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : |   + !   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          + ! : |   + 8 lzmesh_g1_build  (in prof_harness_g2) + 968,944,...  [0x10208c890,0x10208c878,...]  lzmesh_enc.c:13698
+          + ! : |   + 5 lzmesh_g1_build  (in prof_harness_g2) + 136,132  [0x10208c550,0x10208c54c]  lzmesh_enc.c:13668
+          + ! : |   + 2 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : |   + ! 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 84  [0x10207c860]  lzmesh_enc.c:0
+          + ! : |   + ! 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 380  [0x10207c988]  lzmesh_enc.c:8142
+          + ! : |   + 2 lzmesh_g1_build  (in prof_harness_g2) + 1792  [0x10208cbc8]  lzmesh_enc.c:13731
+          + ! : |   + 1 lzmesh_g1_build  (in prof_harness_g2) + 52  [0x10208c4fc]  lzmesh_enc.c:13658
+          + ! : |   38 lzmesh_h3_huf_block  (in prof_harness_g2) + 1176,1136,...  [0x10208aac0,0x10208aa98,...]  lzmesh_enc.c:16386
+          + ! : |   22 lzmesh_h3_huf_block  (in prof_harness_g2) + 2728  [0x10208b0d0]  lzmesh_enc.c:16348
+          + ! : |   + 18 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : |   + ! 16 lzmesh_pack1_solve  (in prof_harness_g2) + 1280,1308,...  [0x1020731fc,0x102073218,...]  lzmesh_enc.c:6912
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3008  [0x1020738bc]  lzmesh_enc.c:0
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3128  [0x102073934]  lzmesh_enc.c:6958
+          + ! : |   + 3 lzmesh_g1_build  (in prof_harness_g2) + 968  [0x10208c890]  lzmesh_enc.c:13698
+          + ! : |   + 1 lzmesh_g1_build  (in prof_harness_g2) + 1584  [0x10208caf8]  lzmesh_enc.c:13727
+          + ! : |   +   1 lzmesh_pack1_canon  (in prof_harness_g2) + 84  [0x102072a50]  lzmesh_enc.c:6724
+          + ! : |   +     1 lzmesh_pack1_canon  (in prof_harness_g2) + 240  [0x102072aec]  lzmesh_enc.c:6727
+          + ! : |   15 lzmesh_h3_huf_block  (in prof_harness_g2) + 2460  [0x10208afc4]  lzmesh_enc.c:16348
+          + ! : |   + 6 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : |   + ! 3 lzmesh_pack1_solve  (in prof_harness_g2) + 1308,1420,...  [0x102073218,0x102073288,...]  lzmesh_enc.c:6912
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3008  [0x1020738bc]  lzmesh_enc.c:0
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 124  [0x102072d78]  lzmesh_enc.c:6869
+          + ! : |   + ! 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : |   + !   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 40  [0x1020729a8]  lzmesh_enc.c:6687
+          + ! : |   + 5 lzmesh_g1_build  (in prof_harness_g2) + 968,812,...  [0x10208c890,0x10208c7f4,...]  lzmesh_enc.c:13698
+          + ! : |   + 2 lzmesh_g1_build  (in prof_harness_g2) + 1584  [0x10208caf8]  lzmesh_enc.c:13727
+          + ! : |   + ! 2 lzmesh_pack1_canon  (in prof_harness_g2) + 84  [0x102072a50]  lzmesh_enc.c:6724
+          + ! : |   + !   1 lzmesh_pack1_canon  (in prof_harness_g2) + 124  [0x102072a78]  lzmesh_enc.c:6725
+          + ! : |   + !   1 lzmesh_pack1_canon  (in prof_harness_g2) + 364  [0x102072b68]  lzmesh_enc.c:6735
+          + ! : |   + 1 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : |   + ! 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 236  [0x10207c8f8]  lzmesh_enc.c:8135
+          + ! : |   + 1 lzmesh_g1_build  (in prof_harness_g2) + 1164  [0x10208c954]  lzmesh_enc.c:13700
+          + ! : |   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 1496  [0x10208ac00]  lzmesh_enc.c:0
+          + ! : |   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 1180  [0x10208aac4]  lzmesh_enc.c:16385
+          + ! : |   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 1368  [0x10208ab80]  lzmesh_enc.c:16390
+          + ! : |   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 1388  [0x10208ab94]  lzmesh_enc.c:16394
+          + ! : 310 lzmesh_h3_multi  (in prof_harness_g2) + 460  [0x1020830f8]  lzmesh_enc.c:16648
+          + ! : | 309 lzmesh_f1_rescue  (in prof_harness_g2) + 200  [0x10208a4b4]  lzmesh_enc.c:16597
+          + ! : | + 112 lzmesh_h3_huf_block  (in prof_harness_g2) + 2592  [0x10208b048]  lzmesh_enc.c:16348
+          + ! : | + ! 93 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | + ! : 72 lzmesh_pack1_solve  (in prof_harness_g2) + 1368,1392,...  [0x102073254,0x10207326c,...]  lzmesh_enc.c:6912
+          + ! : | + ! : 3 lzmesh_pack1_solve  (in prof_harness_g2) + 2148,2228,...  [0x102073560,0x1020735b0,...]  lzmesh_enc.c:0
+          + ! : | + ! : 3 lzmesh_pack1_solve  (in prof_harness_g2) + 772  [0x102073000]  lzmesh_enc.c:6896
+          + ! : | + ! : 3 lzmesh_pack1_solve  (in prof_harness_g2) + 780  [0x102073008]  lzmesh_enc.c:6898
+          + ! : | + ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 2588,2684  [0x102073718,0x102073778]  lzmesh_enc.c:6932
+          + ! : | + ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3152  [0x10207394c]  lzmesh_enc.c:6959
+          + ! : | + ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | + ! : | 1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          + ! : | + ! : | 1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 48  [0x1020729b0]  lzmesh_enc.c:6690
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 148  [0x102072d90]  lzmesh_enc.c:6872
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 116  [0x102072d70]  lzmesh_enc.c:6874
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 336  [0x102072e4c]  lzmesh_enc.c:6883
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 572  [0x102072f38]  lzmesh_enc.c:6889
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 816  [0x10207302c]  lzmesh_enc.c:6893
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 736  [0x102072fdc]  lzmesh_enc.c:6894
+          + ! : | + ! 11 lzmesh_g1_build  (in prof_harness_g2) + 968,812,...  [0x10208c890,0x10208c7f4,...]  lzmesh_enc.c:13698
+          + ! : | + ! 5 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : | + ! : 2 lzmesh_u35_rank_assign  (in prof_harness_g2) + 272,280  [0x10207c91c,0x10207c924]  lzmesh_enc.c:8134
+          + ! : | + ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 64  [0x10207c84c]  lzmesh_enc.c:8121
+          + ! : | + ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 260  [0x10207c910]  lzmesh_enc.c:8132
+          + ! : | + ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 236  [0x10207c8f8]  lzmesh_enc.c:8135
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 132  [0x10208c54c]  lzmesh_enc.c:13668
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 1140  [0x10208c93c]  lzmesh_enc.c:13700
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 1380  [0x10208ca2c]  lzmesh_enc.c:13710
+          + ! : | + 94 lzmesh_h3_huf_block  (in prof_harness_g2) + 2324  [0x10208af3c]  lzmesh_enc.c:16348
+          + ! : | + ! 32 lzmesh_g1_build  (in prof_harness_g2) + 128,104  [0x10208c548,0x10208c530]  lzmesh_enc.c:13669
+          + ! : | + ! 30 lzmesh_g1_build  (in prof_harness_g2) + 1768,1784  [0x10208cbb0,0x10208cbc0]  lzmesh_enc.c:13732
+          + ! : | + ! 22 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | + ! : 13 lzmesh_pack1_solve  (in prof_harness_g2) + 1380,1392,...  [0x102073260,0x10207326c,...]  lzmesh_enc.c:6912
+          + ! : | + ! : 4 lzmesh_pack1_solve  (in prof_harness_g2) + 1028,2420  [0x102073100,0x102073670]  lzmesh_enc.c:0
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6849
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 116  [0x102072d70]  lzmesh_enc.c:6874
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2148  [0x102073560]  lzmesh_enc.c:6914
+          + ! : | + ! : | 1 _platform_memmove  (in libsystem_platform.dylib) + 428  [0x18cc6ff0c]
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2956  [0x102073888]  lzmesh_enc.c:6943
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3124  [0x102073930]  lzmesh_enc.c:6961
+          + ! : | + ! 4 lzmesh_g1_build  (in prof_harness_g2) + 968  [0x10208c890]  lzmesh_enc.c:13698
+          + ! : | + ! 2 lzmesh_g1_build  (in prof_harness_g2) + 132,140  [0x10208c54c,0x10208c554]  lzmesh_enc.c:13668
+          + ! : | + ! 2 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : | + ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 64  [0x10207c84c]  lzmesh_enc.c:8121
+          + ! : | + ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 236  [0x10207c8f8]  lzmesh_enc.c:8135
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 228  [0x10208c5ac]  lzmesh_enc.c:13674
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 1076  [0x10208c8fc]  lzmesh_enc.c:13700
+          + ! : | + 45 lzmesh_h3_huf_block  (in prof_harness_g2) + 1176,1152,...  [0x10208aac0,0x10208aaa8,...]  lzmesh_enc.c:16386
+          + ! : | + 29 lzmesh_h3_huf_block  (in prof_harness_g2) + 2728  [0x10208b0d0]  lzmesh_enc.c:16348
+          + ! : | + ! 23 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | + ! : 19 lzmesh_pack1_solve  (in prof_harness_g2) + 1356,1308,...  [0x102073248,0x102073218,...]  lzmesh_enc.c:6912
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 148  [0x102072d90]  lzmesh_enc.c:6872
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 336  [0x102072e4c]  lzmesh_enc.c:6883
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 824  [0x102073034]  lzmesh_enc.c:6904
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | + ! :   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 40  [0x1020729a8]  lzmesh_enc.c:6687
+          + ! : | + ! 4 lzmesh_g1_build  (in prof_harness_g2) + 968,992,...  [0x10208c890,0x10208c8a8,...]  lzmesh_enc.c:13698
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : | + ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 272  [0x10207c91c]  lzmesh_enc.c:8134
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 1380  [0x10208ca2c]  lzmesh_enc.c:13710
+          + ! : | + 21 lzmesh_h3_huf_block  (in prof_harness_g2) + 2460  [0x10208afc4]  lzmesh_enc.c:16348
+          + ! : | + ! 14 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | + ! : 9 lzmesh_pack1_solve  (in prof_harness_g2) + 1392,1420,...  [0x10207326c,0x102073288,...]  lzmesh_enc.c:6912
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2208  [0x10207359c]  lzmesh_enc.c:0
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 124  [0x102072d78]  lzmesh_enc.c:6869
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3032  [0x1020738d4]  lzmesh_enc.c:6949
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | + ! : | 1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          + ! : | + ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3168  [0x10207395c]  lzmesh_enc.c:6964
+          + ! : | + ! 4 lzmesh_g1_build  (in prof_harness_g2) + 968,812,...  [0x10208c890,0x10208c7f4,...]  lzmesh_enc.c:13698
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 92  [0x10208c524]  lzmesh_enc.c:13667
+          + ! : | + ! : 1 _platform_memset  (in libsystem_platform.dylib) + 140  [0x18cc6fb1c]
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 128  [0x10208c548]  lzmesh_enc.c:13669
+          + ! : | + ! 1 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : | + !   1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 64  [0x10207c84c]  lzmesh_enc.c:8121
+          + ! : | + 3 lzmesh_h3_huf_block  (in prof_harness_g2) + 1756,1764,...  [0x10208ad04,0x10208ad0c,...]  lzmesh_enc.c:0
+          + ! : | + 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 152  [0x10208a6c0]  lzmesh_enc.c:16324
+          + ! : | + 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 552  [0x10208a850]  lzmesh_enc.c:16363
+          + ! : | + 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 1368  [0x10208ab80]  lzmesh_enc.c:16390
+          + ! : | + 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 1380  [0x10208ab8c]  lzmesh_enc.c:16392
+          + ! : | + 1 lzmesh_h3_huf_block  (in prof_harness_g2) + 2168  [0x10208aea0]  lzmesh_enc.c:16408
+          + ! : | +   1 lzmesh_pack1_index_pack  (in prof_harness_g2) + 400  [0x102074244]  lzmesh_enc.c:7250
+          + ! : | +     1 lzmesh_pack1_index_pack  (in prof_harness_g2) + 860  [0x102074410]  lzmesh_enc.c:7256
+          + ! : | 1 lzmesh_f1_rescue  (in prof_harness_g2) + 200  [0x10208a4b4]  lzmesh_enc.c:0
+          + ! : 26 lzmesh_h3_multi  (in prof_harness_g2) + 1416  [0x1020834b4]  lzmesh_enc.c:16710
+          + ! : | 7 lzmesh_h3_probe  (in prof_harness_g2) + 520  [0x102089758]  lzmesh_enc.c:16034
+          + ! : | 6 lzmesh_h3_probe  (in prof_harness_g2) + 408,508,...  [0x1020896e8,0x10208974c,...]  lzmesh_enc.c:0
+          + ! : | 4 lzmesh_h3_probe  (in prof_harness_g2) + 488,540  [0x102089738,0x10208976c]  lzmesh_enc.c:16036
+          + ! : | 2 lzmesh_h3_probe  (in prof_harness_g2) + 372,388  [0x1020896c4,0x1020896d4]  lzmesh_enc.c:16033
+          + ! : | 2 lzmesh_h3_probe  (in prof_harness_g2) + 972  [0x10208991c]  lzmesh_enc.c:16064
+          + ! : | + 2 _platform_memmove  (in libsystem_platform.dylib) + 12,444  [0x18cc6fd6c,0x18cc6ff1c]
+          + ! : | 2 lzmesh_h3_probe  (in prof_harness_g2) + 1264  [0x102089a40]  lzmesh_enc.c:16094
+          + ! : | + 1 DYLD-STUB$$memcpy  (in prof_harness_g2) + 4  [0x1020904bc]
+          + ! : | + 1 _platform_memmove  (in libsystem_platform.dylib) + 444  [0x18cc6ff1c]
+          + ! : | 1 lzmesh_h3_probe  (in prof_harness_g2) + 560  [0x102089780]  lzmesh_enc.c:16038
+          + ! : | 1 lzmesh_h3_probe  (in prof_harness_g2) + 2708  [0x102089fe4]  lzmesh_enc.c:16228
+          + ! : | 1 lzmesh_h3_probe  (in prof_harness_g2) + 3504  [0x10208a300]  lzmesh_enc.c:16258
+          + ! : 22 lzmesh_h3_multi  (in prof_harness_g2) + 360  [0x102083094]  lzmesh_enc.c:16632
+          + ! : | 6 lzmesh_h3_probe  (in prof_harness_g2) + 496,508,...  [0x102089740,0x10208974c,...]  lzmesh_enc.c:0
+          + ! : | 3 lzmesh_h3_probe  (in prof_harness_g2) + 520  [0x102089758]  lzmesh_enc.c:16034
+          + ! : | 3 lzmesh_h3_probe  (in prof_harness_g2) + 472,480,...  [0x102089728,0x102089730,...]  lzmesh_enc.c:16036
+          + ! : | 2 lzmesh_h3_probe  (in prof_harness_g2) + 372,388  [0x1020896c4,0x1020896d4]  lzmesh_enc.c:16033
+          + ! : | 2 lzmesh_h3_probe  (in prof_harness_g2) + 2728  [0x102089ff8]  lzmesh_enc.c:16231
+          + ! : | 1 lzmesh_h3_probe  (in prof_harness_g2) + 560  [0x102089780]  lzmesh_enc.c:16038
+          + ! : | 1 lzmesh_h3_probe  (in prof_harness_g2) + 580  [0x102089794]  lzmesh_enc.c:16042
+          + ! : | 1 lzmesh_h3_probe  (in prof_harness_g2) + 672  [0x1020897f0]  lzmesh_enc.c:16049
+          + ! : | + 1 lzmesh_u4_dist_split  (in prof_harness_g2) + 432  [0x10206164c]  lzmesh_enc.c:0
+          + ! : | 1 lzmesh_h3_probe  (in prof_harness_g2) + 792  [0x102089868]  lzmesh_enc.c:16079
+          + ! : | 1 lzmesh_h3_probe  (in prof_harness_g2) + 1264  [0x102089a40]  lzmesh_enc.c:16094
+          + ! : | + 1 _platform_memmove  (in libsystem_platform.dylib) + 452  [0x18cc6ff24]
+          + ! : | 1 lzmesh_h3_probe  (in prof_harness_g2) + 3372  [0x10208a27c]  lzmesh_enc.c:16247
+          + ! : |   1 lzmesh_pack1_index_pack  (in prof_harness_g2) + 52  [0x1020740e8]  lzmesh_enc.c:7227
+          + ! : 2 lzmesh_h3_multi  (in prof_harness_g2) + 648,1884  [0x1020831b4,0x102083688]  lzmesh_enc.c:0
+          + ! : 2 lzmesh_h3_multi  (in prof_harness_g2) + 676  [0x1020831d0]  lzmesh_enc.c:16665
+          + ! : 1 lzmesh_h3_multi  (in prof_harness_g2) + 708  [0x1020831f0]  lzmesh_enc.c:16681
+          + ! 1228 lzmesh_u37_build  (in prof_harness_g2) + 1056  [0x102079670]  lzmesh_enc.c:16978
+          + ! : 334 lzmesh_u37_parse  (in prof_harness_g2) + 2780  [0x10207db74]  lzmesh_enc.c:12589
+          + ! : | 189 lzmesh_s2_mx_best  (in prof_harness_g2) + 344,52,...  [0x1020876e4,0x1020875c0,...]  lzmesh_enc.c:0
+          + ! : | 45 lzmesh_s2_mx_best  (in prof_harness_g2) + 168  [0x102087634]  lzmesh_enc.c:10817
+          + ! : | 34 lzmesh_s2_mx_best  (in prof_harness_g2) + 108,96  [0x1020875f8,0x1020875ec]  lzmesh_enc.c:10812
+          + ! : | 30 lzmesh_s2_mx_best  (in prof_harness_g2) + 24,0  [0x1020875a4,0x10208758c]  lzmesh_enc.c:10806
+          + ! : | 19 lzmesh_s2_mx_best  (in prof_harness_g2) + 336  [0x1020876dc]  lzmesh_enc.c:10819
+          + ! : | 11 lzmesh_s2_mx_best  (in prof_harness_g2) + 492,428,...  [0x102087778,0x102087738,...]  lzmesh_enc.c:10825
+          + ! : | 6 lzmesh_s2_mx_best  (in prof_harness_g2) + 736,748  [0x10208786c,0x102087878]  lzmesh_enc.c:10846
+          + ! : 168 lzmesh_u37_parse  (in prof_harness_g2) + 7352,4304,...  [0x10207ed50,0x10207e168,...]  lzmesh_enc.c:0
+          + ! : 156 lzmesh_u37_parse  (in prof_harness_g2) + 2644,2608,...  [0x10207daec,0x10207dac8,...]  lzmesh_enc.c:12589
+          + ! : 141 lzmesh_u37_parse  (in prof_harness_g2) + 1040  [0x10207d4a8]  lzmesh_enc.c:12546
+          + ! : 97 lzmesh_u37_parse  (in prof_harness_g2) + 16952,16976,...  [0x1020812d0,0x1020812e8,...]  lzmesh_enc.c:13221
+          + ! : 81 lzmesh_u37_parse  (in prof_harness_g2) + 2444,2316,...  [0x10207da24,0x10207d9a4,...]  lzmesh_enc.c:12577
+          + ! : 70 lzmesh_u37_parse  (in prof_harness_g2) + 3952,3724,...  [0x10207e008,0x10207df24,...]  lzmesh_enc.c:12862
+          + ! : 55 lzmesh_u37_parse  (in prof_harness_g2) + 2164  [0x10207d90c]  lzmesh_enc.c:12576
+          + ! : 52 lzmesh_u37_parse  (in prof_harness_g2) + 4320,4344,...  [0x10207e178,0x10207e190,...]  lzmesh_enc.c:12902
+          + ! : 33 lzmesh_s2_mx_best  (in prof_harness_g2) + 76,72  [0x1020875d8,0x1020875d4]  lzmesh_enc.c:10870
+          + ! : 9 lzmesh_u37_parse  (in prof_harness_g2) + 6592  [0x10207ea58]  lzmesh_enc.c:12904
+          + ! : 8 lzmesh_u37_parse  (in prof_harness_g2) + 1056,1044,...  [0x10207d4b8,0x10207d4ac,...]  lzmesh_enc.c:12545
+          + ! : 7 lzmesh_u37_parse  (in prof_harness_g2) + 16944  [0x1020812c8]  lzmesh_enc.c:13221
+          + ! : | 4 _platform_memset  (in libsystem_platform.dylib) + 140,208  [0x18cc6fb1c,0x18cc6fb60]
+          + ! : | 2 DYLD-STUB$$bzero  (in prof_harness_g2) + 4  [0x10209042c]
+          + ! : | 1 __bzero  (in libsystem_platform.dylib) + 0  [0x18cc6fa30]
+          + ! : 5 lzmesh_u37_parse  (in prof_harness_g2) + 18276  [0x1020817fc]  lzmesh_enc.c:0
+          + ! : | 3 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          + ! : | + 3 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x18ca61ccc]
+          + ! : | +   3 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+          + ! : | +     3 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 72  [0x18ca602e4]
+          + ! : | 2 xzm_malloc_zone_try_free_default_tc  (in libsystem_malloc.dylib) + 0  [0x18ca88440]
+          + ! : 5 lzmesh_u37_parse  (in prof_harness_g2) + 1016  [0x10207d490]  lzmesh_enc.c:12511
+          + ! : | 5 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          + ! : |   5 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 1416  [0x18ca60c80]
+          + ! : |     5 _xzm_segment_group_clear_chunk  (in libsystem_malloc.dylib) + 44  [0x18ca606a0]
+          + ! : |       5 madvise  (in libsystem_kernel.dylib) + 8  [0x18cc239b0]
+          + ! : 3 lzmesh_u37_parse  (in prof_harness_g2) + 7356  [0x10207ed54]  lzmesh_enc.c:12909
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 116  [0x10207d10c]  lzmesh_enc.c:12481
+          + ! : | 1 getenv  (in libsystem_c.dylib) + 64  [0x18caedf48]
+          + ! : |   1 __findenv_locked  (in libsystem_c.dylib) + 12  [0x18caedf80]
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 884  [0x10207d40c]  lzmesh_enc.c:12507
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 2456  [0x10207da30]  lzmesh_enc.c:12592
+          + ! : 1 lzmesh_u37_parse  (in prof_harness_g2) + 7348  [0x10207ed4c]  lzmesh_enc.c:12908
+          + ! 17 lzmesh_u37_build  (in prof_harness_g2) + 4136  [0x10207a278]  lzmesh_enc.c:17109
+          + ! : 14 ???  (in <unknown binary>)  [0x4000]
+          + ! : | 6 lzmesh_h3_split  (in prof_harness_g2) + 1748,2344,...  [0x1020822f4,0x102082548,...]  lzmesh_enc.c:0
+          + ! : | 3 lzmesh_h3_split  (in prof_harness_g2) + 1468  [0x1020821dc]  lzmesh_enc.c:15534
+          + ! : | 1 lzmesh_h3_split  (in prof_harness_g2) + 948  [0x102081fd4]  lzmesh_enc.c:15482
+          + ! : | 1 lzmesh_h3_split  (in prof_harness_g2) + 960  [0x102081fe0]  lzmesh_enc.c:15487
+          + ! : | 1 lzmesh_h3_split  (in prof_harness_g2) + 1440  [0x1020821c0]  lzmesh_enc.c:15530
+          + ! : | 1 lzmesh_h3_split  (in prof_harness_g2) + 1456  [0x1020821d0]  lzmesh_enc.c:15531
+          + ! : | 1 lzmesh_h3_split  (in prof_harness_g2) + 2296  [0x102082518]  lzmesh_enc.c:15880
+          + ! : 3 lzmesh_h3_split  (in prof_harness_g2) + 80  [0x102081c70]  lzmesh_enc.c:15427
+          + ! :   3 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib) + 348,28  [0x18ca80ba8,0x18ca80a68]
+          + ! 3 lzmesh_u37_build  (in prof_harness_g2) + 2208  [0x102079af0]  lzmesh_enc.c:17011
+          + ! : 3 ???  (in <unknown binary>)  [0x4000]
+          + ! :   2 lzmesh_h3_split  (in prof_harness_g2) + 1748,2344  [0x1020822f4,0x102082548]  lzmesh_enc.c:0
+          + ! :   1 lzmesh_h3_split  (in prof_harness_g2) + 2252  [0x1020824ec]  lzmesh_enc.c:15870
+          + ! 3 lzmesh_u37_build  (in prof_harness_g2) + 5748  [0x10207a8c4]  lzmesh_enc.c:17631
+          + ! : 3 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 848  [0x18ca617a8]
+          + ! :   3 _xzm_segment_group_span_mark_free  (in libsystem_malloc.dylib) + 112  [0x18ca61f24]
+          + ! :     2 _xzm_reclaim_mark_free  (in libsystem_malloc.dylib) + 64  [0x18ca60148]
+          + ! :     1 _xzm_reclaim_mark_free  (in libsystem_malloc.dylib) + 112  [0x18ca60178]
+          + ! :       1 xzm_reclaim_mark_free_locked  (in libsystem_malloc.dylib) + 120  [0x18ca5fcfc]
+          + ! :         1 mach_vm_reclaim_try_enter  (in libsystem_kernel.dylib) + 316  [0x18cc3453c]
+          + ! :           1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          + ! 2 lzmesh_u37_build  (in prof_harness_g2) + 724  [0x102079524]  lzmesh_enc.c:16951
+          + ! : 1 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          + ! : | 1 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 0  [0x18ca606f8]
+          + ! : 1 _xzm_malloc_tc  (in libsystem_malloc.dylib) + 0  [0x18ca87990]
+          + ! 1 lzmesh_u37_build  (in prof_harness_g2) + 4228  [0x10207a2d4]  lzmesh_enc.c:0
+          + ! : 1 __xzm_xzone_free_to_freelist_chunk  (in libsystem_malloc.dylib) + 424  [0x18ca8582c]
+          + ! :   1 mach_absolute_time  (in libsystem_kernel.dylib) + 16  [0x18cc2109c]
+          + ! 1 lzmesh_u37_build  (in prof_harness_g2) + 4236  [0x10207a2dc]  lzmesh_enc.c:0
+          + ! : 1 __xzm_xzone_free_to_freelist_chunk  (in libsystem_malloc.dylib) + 424  [0x18ca8582c]
+          + ! :   1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          + ! 1 lzmesh_u37_build  (in prof_harness_g2) + 7268  [0x10207aeb4]  lzmesh_enc.c:0
+          + ! : 1 _xzm_free_outlined  (in libsystem_malloc.dylib) + 696  [0x18ca85164]
+          + ! 1 lzmesh_u37_build  (in prof_harness_g2) + 856  [0x1020795a8]  lzmesh_enc.c:16964
+          + ! : 1 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          + ! :   1 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 564  [0x18ca6092c]
+          + ! :     1 _xzm_segment_group_find_and_allocate_chunk  (in libsystem_malloc.dylib) + 524  [0x18ca60fac]
+          + ! 1 lzmesh_u37_build  (in prof_harness_g2) + 1280  [0x102079750]  lzmesh_enc.c:16992
+          + ! : 1 _xzm_malloc_tc  (in libsystem_malloc.dylib) + 0  [0x18ca87990]
+          + ! 1 lzmesh_u37_build  (in prof_harness_g2) + 5540  [0x10207a7f4]  lzmesh_enc.c:17182
+          + ! : 1 _xzm_free_tc  (in libsystem_malloc.dylib) + 228  [0x18ca8995c]
+          + ! 1 lzmesh_u37_build  (in prof_harness_g2) + 5884  [0x10207a94c]  lzmesh_enc.c:17649
+          + !   1 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          + !     1 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 460  [0x18ca61da0]
+          + !       1 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+          + !         1 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca60318]
+          + !           1 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+          + !             1 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 260  [0x18cc346b8]
+          + !               1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          + 1 lzmesh_u37_emit  (in prof_harness_g2) + 0  [0x10206cce0]  lzmesh_enc.c:17669
+          + 1 lzmesh_u37_emit  (in prof_harness_g2) + 372  [0x10206ce54]  lzmesh_enc.c:17679
+          4603 lzmesh_encode  (in prof_harness_g2) + 256  [0x102066fa0]  lzmesh_enc.c:1779
+          + 4347 lzmesh_u4_want_comp  (in prof_harness_g2) + 1220  [0x102063938]  lzmesh_enc.c:1654
+          + ! 4346 lzmesh_u37_want  (in prof_harness_g2) + 352  [0x10206616c]  lzmesh_enc.c:17659
+          + ! : 2749 lzmesh_u37_build  (in prof_harness_g2) + 3040  [0x102079e30]  lzmesh_enc.c:17090
+          + ! : | 913 lzmesh_u37_parse  (in prof_harness_g2) + 2780  [0x10207db74]  lzmesh_enc.c:12589
+          + ! : | + 406 lzmesh_s2_mx_best  (in prof_harness_g2) + 344,88,...  [0x1020876e4,0x1020875e4,...]  lzmesh_enc.c:0
+          + ! : | + 144 lzmesh_s2_mx_best  (in prof_harness_g2) + 24  [0x1020875a4]  lzmesh_enc.c:10806
+          + ! : | + 119 lzmesh_s2_mx_best  (in prof_harness_g2) + 168,248,...  [0x102087634,0x102087684,...]  lzmesh_enc.c:10817
+          + ! : | + 105 lzmesh_s2_mx_best  (in prof_harness_g2) + 336,340  [0x1020876dc,0x1020876e0]  lzmesh_enc.c:10819
+          + ! : | + 43 lzmesh_s2_mx_best  (in prof_harness_g2) + 108  [0x1020875f8]  lzmesh_enc.c:10812
+          + ! : | + 35 lzmesh_s2_mx_best  (in prof_harness_g2) + 44,36,...  [0x1020875b8,0x1020875b0,...]  lzmesh_enc.c:10810
+          + ! : | + 29 lzmesh_s2_mx_best  (in prof_harness_g2) + 160  [0x10208762c]  lzmesh_enc.c:10815
+          + ! : | + 14 lzmesh_s2_mx_best  (in prof_harness_g2) + 428,492  [0x102087738,0x102087778]  lzmesh_enc.c:10825
+          + ! : | + 14 lzmesh_s2_mx_best  (in prof_harness_g2) + 748,736,...  [0x102087878,0x10208786c,...]  lzmesh_enc.c:10846
+          + ! : | + 2 lzmesh_s2_mx_best  (in prof_harness_g2) + 132  [0x102087610]  lzmesh_enc.c:10816
+          + ! : | + 1 lzmesh_s2_mx_best  (in prof_harness_g2) + 792  [0x1020878a4]  lzmesh_enc.c:10849
+          + ! : | + ! 1 lzmesh_u37_extend  (in prof_harness_g2) + 12  [0x102089334]  lzmesh_enc.c:10628
+          + ! : | + 1 lzmesh_u37_extend  (in prof_harness_g2) + 364  [0x102089494]  lzmesh_enc.c:10636
+          + ! : | 312 lzmesh_u37_parse  (in prof_harness_g2) + 3428,2504,...  [0x10207ddfc,0x10207da60,...]  lzmesh_enc.c:0
+          + ! : | 308 lzmesh_u37_parse  (in prof_harness_g2) + 2644,2772,...  [0x10207daec,0x10207db6c,...]  lzmesh_enc.c:12589
+          + ! : | 293 lzmesh_u37_parse  (in prof_harness_g2) + 1040  [0x10207d4a8]  lzmesh_enc.c:12546
+          + ! : | 189 lzmesh_u37_parse  (in prof_harness_g2) + 16952,16976,...  [0x1020812d0,0x1020812e8,...]  lzmesh_enc.c:13221
+          + ! : | 158 lzmesh_u37_parse  (in prof_harness_g2) + 3952,3724,...  [0x10207e008,0x10207df24,...]  lzmesh_enc.c:12862
+          + ! : | 142 lzmesh_s2_mx_best  (in prof_harness_g2) + 76,80,...  [0x1020875d8,0x1020875dc,...]  lzmesh_enc.c:10870
+          + ! : | 133 lzmesh_u37_parse  (in prof_harness_g2) + 2316,2444,...  [0x10207d9a4,0x10207da24,...]  lzmesh_enc.c:12577
+          + ! : | 112 lzmesh_u37_parse  (in prof_harness_g2) + 4320,4344,...  [0x10207e178,0x10207e190,...]  lzmesh_enc.c:12902
+          + ! : | 45 lzmesh_u37_parse  (in prof_harness_g2) + 2544  [0x10207da88]  lzmesh_enc.c:12592
+          + ! : | 35 lzmesh_u37_parse  (in prof_harness_g2) + 2164  [0x10207d90c]  lzmesh_enc.c:12576
+          + ! : | 25 lzmesh_u37_parse  (in prof_harness_g2) + 7388  [0x10207ed74]  lzmesh_enc.c:12867
+          + ! : | 22 lzmesh_u37_parse  (in prof_harness_g2) + 4004,7392  [0x10207e03c,0x10207ed78]  lzmesh_enc.c:12873
+          + ! : | 15 lzmesh_u37_parse  (in prof_harness_g2) + 3984,3992  [0x10207e028,0x10207e030]  lzmesh_enc.c:12865
+          + ! : | 12 lzmesh_u37_parse  (in prof_harness_g2) + 1044,1052,...  [0x10207d4ac,0x10207d4b4,...]  lzmesh_enc.c:12545
+          + ! : | 7 lzmesh_u37_parse  (in prof_harness_g2) + 16944  [0x1020812c8]  lzmesh_enc.c:13221
+          + ! : | + 7 _platform_memset  (in libsystem_platform.dylib) + 140,176,...  [0x18cc6fb1c,0x18cc6fb40,...]
+          + ! : | 5 lzmesh_u37_parse  (in prof_harness_g2) + 18276  [0x1020817fc]  lzmesh_enc.c:0
+          + ! : | + 5 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          + ! : | +   5 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x18ca61ccc]
+          + ! : | +     5 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+          + ! : | +       5 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 72  [0x18ca602e4]
+          + ! : | 5 lzmesh_u37_parse  (in prof_harness_g2) + 7356  [0x10207ed54]  lzmesh_enc.c:12909
+          + ! : | 4 lzmesh_u37_parse  (in prof_harness_g2) + 1016  [0x10207d490]  lzmesh_enc.c:12511
+          + ! : | + 4 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          + ! : | +   4 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 1416  [0x18ca60c80]
+          + ! : | +     4 _xzm_segment_group_clear_chunk  (in libsystem_malloc.dylib) + 44  [0x18ca606a0]
+          + ! : | +       4 madvise  (in libsystem_kernel.dylib) + 8  [0x18cc239b0]
+          + ! : | 2 lzmesh_u37_extend  (in prof_harness_g2) + 360,364  [0x102089490,0x102089494]  lzmesh_enc.c:10636
+          + ! : | 2 lzmesh_u37_parse  (in prof_harness_g2) + 2148  [0x10207d8fc]  lzmesh_enc.c:12568
+          + ! : | 2 lzmesh_u37_parse  (in prof_harness_g2) + 2500  [0x10207da5c]  lzmesh_enc.c:12581
+          + ! : | 2 lzmesh_u37_parse  (in prof_harness_g2) + 2520  [0x10207da70]  lzmesh_enc.c:12582
+          + ! : | 2 lzmesh_u37_parse  (in prof_harness_g2) + 3432  [0x10207de00]  lzmesh_enc.c:12861
+          + ! : | 1 lzmesh_u37_parse  (in prof_harness_g2) + 116  [0x10207d10c]  lzmesh_enc.c:12481
+          + ! : | + 1 getenv  (in libsystem_c.dylib) + 44  [0x18caedf34]
+          + ! : | +   1 os_unfair_lock_lock_with_options  (in libsystem_platform.dylib) + 12  [0x18cc6c92c]
+          + ! : | 1 lzmesh_u37_parse  (in prof_harness_g2) + 860  [0x10207d3f4]  lzmesh_enc.c:12486
+          + ! : | + 1 _platform_memset  (in libsystem_platform.dylib) + 140  [0x18cc6fb1c]
+          + ! : | 1 lzmesh_u37_parse  (in prof_harness_g2) + 2688  [0x10207db18]  lzmesh_enc.c:12589
+          + ! : | + 1 lzmesh_u37_extend  (in prof_harness_g2) + 244  [0x10208941c]  lzmesh_enc.c:10631
+          + ! : | 1 lzmesh_u37_parse  (in prof_harness_g2) + 6592  [0x10207ea58]  lzmesh_enc.c:12904
+          + ! : 1204 lzmesh_u37_build  (in prof_harness_g2) + 1056  [0x102079670]  lzmesh_enc.c:16978
+          + ! : | 333 lzmesh_u37_parse  (in prof_harness_g2) + 2780  [0x10207db74]  lzmesh_enc.c:12589
+          + ! : | + 190 lzmesh_s2_mx_best  (in prof_harness_g2) + 344,52,...  [0x1020876e4,0x1020875c0,...]  lzmesh_enc.c:0
+          + ! : | + 55 lzmesh_s2_mx_best  (in prof_harness_g2) + 168  [0x102087634]  lzmesh_enc.c:10817
+          + ! : | + 27 lzmesh_s2_mx_best  (in prof_harness_g2) + 336  [0x1020876dc]  lzmesh_enc.c:10819
+          + ! : | + 26 lzmesh_s2_mx_best  (in prof_harness_g2) + 108,96  [0x1020875f8,0x1020875ec]  lzmesh_enc.c:10812
+          + ! : | + 22 lzmesh_s2_mx_best  (in prof_harness_g2) + 24,20  [0x1020875a4,0x1020875a0]  lzmesh_enc.c:10806
+          + ! : | + 9 lzmesh_s2_mx_best  (in prof_harness_g2) + 492,428  [0x102087778,0x102087738]  lzmesh_enc.c:10825
+          + ! : | + 2 lzmesh_s2_mx_best  (in prof_harness_g2) + 736  [0x10208786c]  lzmesh_enc.c:10846
+          + ! : | + 1 lzmesh_s2_mx_best  (in prof_harness_g2) + 160  [0x10208762c]  lzmesh_enc.c:10815
+          + ! : | + 1 lzmesh_s2_mx_best  (in prof_harness_g2) + 404  [0x102087720]  lzmesh_enc.c:10820
+          + ! : | 165 lzmesh_u37_parse  (in prof_harness_g2) + 7352,4304,...  [0x10207ed50,0x10207e168,...]  lzmesh_enc.c:0
+          + ! : | 153 lzmesh_u37_parse  (in prof_harness_g2) + 1040  [0x10207d4a8]  lzmesh_enc.c:12546
+          + ! : | 144 lzmesh_u37_parse  (in prof_harness_g2) + 2644,2608,...  [0x10207daec,0x10207dac8,...]  lzmesh_enc.c:12589
+          + ! : | 113 lzmesh_u37_parse  (in prof_harness_g2) + 16952,16976,...  [0x1020812d0,0x1020812e8,...]  lzmesh_enc.c:13221
+          + ! : | 72 lzmesh_u37_parse  (in prof_harness_g2) + 2444,2304,...  [0x10207da24,0x10207d998,...]  lzmesh_enc.c:12577
+          + ! : | 68 lzmesh_u37_parse  (in prof_harness_g2) + 3952,3724,...  [0x10207e008,0x10207df24,...]  lzmesh_enc.c:12862
+          + ! : | 42 lzmesh_u37_parse  (in prof_harness_g2) + 2164  [0x10207d90c]  lzmesh_enc.c:12576
+          + ! : | 42 lzmesh_u37_parse  (in prof_harness_g2) + 4320,4344,...  [0x10207e178,0x10207e190,...]  lzmesh_enc.c:12902
+          + ! : | 26 lzmesh_s2_mx_best  (in prof_harness_g2) + 76,72  [0x1020875d8,0x1020875d4]  lzmesh_enc.c:10870
+          + ! : | 10 lzmesh_u37_parse  (in prof_harness_g2) + 6592  [0x10207ea58]  lzmesh_enc.c:12904
+          + ! : | 9 lzmesh_u37_parse  (in prof_harness_g2) + 16944  [0x1020812c8]  lzmesh_enc.c:13221
+          + ! : | + 9 _platform_memset  (in libsystem_platform.dylib) + 140,160,...  [0x18cc6fb1c,0x18cc6fb30,...]
+          + ! : | 4 lzmesh_u37_parse  (in prof_harness_g2) + 1016  [0x10207d490]  lzmesh_enc.c:12511
+          + ! : | + 4 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          + ! : | +   4 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 1416  [0x18ca60c80]
+          + ! : | +     4 _xzm_segment_group_clear_chunk  (in libsystem_malloc.dylib) + 44  [0x18ca606a0]
+          + ! : | +       4 madvise  (in libsystem_kernel.dylib) + 8  [0x18cc239b0]
+          + ! : | 4 lzmesh_u37_parse  (in prof_harness_g2) + 1056,1048  [0x10207d4b8,0x10207d4b0]  lzmesh_enc.c:12545
+          + ! : | 3 lzmesh_u37_parse  (in prof_harness_g2) + 18276  [0x1020817fc]  lzmesh_enc.c:0
+          + ! : | + 3 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          + ! : | +   3 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x18ca61ccc]
+          + ! : | +     3 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+          + ! : | +       3 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 72  [0x18ca602e4]
+          + ! : | 3 lzmesh_u37_parse  (in prof_harness_g2) + 2688  [0x10207db18]  lzmesh_enc.c:12589
+          + ! : | + 1 lzmesh_u37_extend  (in prof_harness_g2) + 0  [0x102089328]  lzmesh_enc.c:10628
+          + ! : | + 1 lzmesh_u37_extend  (in prof_harness_g2) + 60  [0x102089364]  lzmesh_enc.c:10630
+          + ! : | + 1 lzmesh_u37_extend  (in prof_harness_g2) + 372  [0x10208949c]  lzmesh_enc.c:10631
+          + ! : | 2 lzmesh_u37_parse  (in prof_harness_g2) + 2456  [0x10207da30]  lzmesh_enc.c:12592
+          + ! : | 2 lzmesh_u37_parse  (in prof_harness_g2) + 7348  [0x10207ed4c]  lzmesh_enc.c:12908
+          + ! : | 2 lzmesh_u37_parse  (in prof_harness_g2) + 7356  [0x10207ed54]  lzmesh_enc.c:12909
+          + ! : | 2 lzmesh_u37_parse  (in prof_harness_g2) + 13292,13344  [0x102080484,0x1020804b8]  lzmesh_enc.c:12928
+          + ! : | 1 lzmesh_u37_parse  (in prof_harness_g2) + 116  [0x10207d10c]  lzmesh_enc.c:12481
+          + ! : | + 1 getenv  (in libsystem_c.dylib) + 44  [0x18caedf34]
+          + ! : | +   1 os_unfair_lock_lock_with_options  (in libsystem_platform.dylib) + 12  [0x18cc6c92c]
+          + ! : | 1 lzmesh_u37_parse  (in prof_harness_g2) + 860  [0x10207d3f4]  lzmesh_enc.c:12486
+          + ! : | + 1 _platform_memset  (in libsystem_platform.dylib) + 140  [0x18cc6fb1c]
+          + ! : | 1 lzmesh_u37_parse  (in prof_harness_g2) + 1060  [0x10207d4bc]  lzmesh_enc.c:12559
+          + ! : | 1 lzmesh_u37_parse  (in prof_harness_g2) + 2136  [0x10207d8f0]  lzmesh_enc.c:12562
+          + ! : | 1 lzmesh_u37_parse  (in prof_harness_g2) + 3380  [0x10207ddcc]  lzmesh_enc.c:12614
+          + ! : 371 lzmesh_u37_build  (in prof_harness_g2) + 5528  [0x10207a7e8]  lzmesh_enc.c:17178
+          + ! : | 349 lzmesh_h3_multi  (in prof_harness_g2) + 460  [0x1020830f8]  lzmesh_enc.c:16648
+          + ! : | + 349 lzmesh_f1_rescue  (in prof_harness_g2) + 200  [0x10208a4b4]  lzmesh_enc.c:16597
+          + ! : | +   137 lzmesh_h3_huf_block  (in prof_harness_g2) + 2592  [0x10208b048]  lzmesh_enc.c:16348
+          + ! : | +   ! 103 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | +   ! : 77 lzmesh_pack1_solve  (in prof_harness_g2) + 1392,1368,...  [0x10207326c,0x102073254,...]  lzmesh_enc.c:6912
+          + ! : | +   ! : 5 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | +   ! : | 2 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          + ! : | +   ! : | 2 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 48  [0x1020729b0]  lzmesh_enc.c:6690
+          + ! : | +   ! : | 1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 40  [0x1020729a8]  lzmesh_enc.c:6687
+          + ! : | +   ! : 4 lzmesh_pack1_solve  (in prof_harness_g2) + 3008,3144  [0x1020738bc,0x102073944]  lzmesh_enc.c:0
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 124  [0x102072d78]  lzmesh_enc.c:6869
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 560  [0x102072f2c]  lzmesh_enc.c:6889
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 796  [0x102073018]  lzmesh_enc.c:6901
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 2492,2636  [0x1020736b8,0x102073748]  lzmesh_enc.c:6932
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3152  [0x10207394c]  lzmesh_enc.c:6959
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 116  [0x102072d70]  lzmesh_enc.c:6874
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 772  [0x102073000]  lzmesh_enc.c:6896
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 824  [0x102073034]  lzmesh_enc.c:6904
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2148  [0x102073560]  lzmesh_enc.c:6914
+          + ! : | +   ! : | 1 _platform_memmove  (in libsystem_platform.dylib) + 24  [0x18cc6fd78]
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2968  [0x102073894]  lzmesh_enc.c:6946
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3084  [0x102073908]  lzmesh_enc.c:6954
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3124  [0x102073930]  lzmesh_enc.c:6961
+          + ! : | +   ! 13 lzmesh_g1_build  (in prof_harness_g2) + 968,992,...  [0x10208c890,0x10208c8a8,...]  lzmesh_enc.c:13698
+          + ! : | +   ! 12 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : | +   ! : 5 lzmesh_u35_rank_assign  (in prof_harness_g2) + 272,280  [0x10207c91c,0x10207c924]  lzmesh_enc.c:8134
+          + ! : | +   ! : 2 lzmesh_u35_rank_assign  (in prof_harness_g2) + 260  [0x10207c910]  lzmesh_enc.c:8132
+          + ! : | +   ! : 2 lzmesh_u35_rank_assign  (in prof_harness_g2) + 240  [0x10207c8fc]  lzmesh_enc.c:8135
+          + ! : | +   ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 68  [0x10207c850]  lzmesh_enc.c:8115
+          + ! : | +   ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 64  [0x10207c84c]  lzmesh_enc.c:8121
+          + ! : | +   ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 364  [0x10207c978]  lzmesh_enc.c:8142
+          + ! : | +   ! 3 lzmesh_g1_build  (in prof_harness_g2) + 1360  [0x10208ca18]  lzmesh_enc.c:13708
+          + ! : | +   ! 2 lzmesh_g1_build  (in prof_harness_g2) + 1140  [0x10208c93c]  lzmesh_enc.c:13700
+          + ! : | +   ! 2 lzmesh_g1_build  (in prof_harness_g2) + 1560  [0x10208cae0]  lzmesh_enc.c:13724
+          + ! : | +   ! : 1 lzmesh_qm_meta_build  (in prof_harness_g2) + 668  [0x10207ccb4]  lzmesh_enc.c:8201
+          + ! : | +   ! : 1 lzmesh_qm_meta_build  (in prof_harness_g2) + 776  [0x10207cd20]  lzmesh_enc.c:8228
+          + ! : | +   ! 2 lzmesh_g1_build  (in prof_harness_g2) + 1672  [0x10208cb50]  lzmesh_enc.c:13730
+          + ! : | +   119 lzmesh_h3_huf_block  (in prof_harness_g2) + 2324  [0x10208af3c]  lzmesh_enc.c:16348
+          + ! : | +   ! 44 lzmesh_g1_build  (in prof_harness_g2) + 128,100,...  [0x10208c548,0x10208c52c,...]  lzmesh_enc.c:13669
+          + ! : | +   ! 31 lzmesh_g1_build  (in prof_harness_g2) + 1768,1776  [0x10208cbb0,0x10208cbb8]  lzmesh_enc.c:13732
+          + ! : | +   ! 26 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | +   ! : 11 lzmesh_pack1_solve  (in prof_harness_g2) + 1420,1252,...  [0x102073288,0x1020731e0,...]  lzmesh_enc.c:6912
+          + ! : | +   ! : 5 lzmesh_pack1_solve  (in prof_harness_g2) + 1028,3144  [0x102073100,0x102073944]  lzmesh_enc.c:0
+          + ! : | +   ! : 4 lzmesh_pack1_solve  (in prof_harness_g2) + 116  [0x102072d70]  lzmesh_enc.c:6874
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 324  [0x102072e40]  lzmesh_enc.c:6882
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 364  [0x102072e68]  lzmesh_enc.c:6881
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 780  [0x102073008]  lzmesh_enc.c:6898
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3124  [0x102073930]  lzmesh_enc.c:6961
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | +   ! :   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 40  [0x1020729a8]  lzmesh_enc.c:6687
+          + ! : | +   ! 7 lzmesh_g1_build  (in prof_harness_g2) + 132,136,...  [0x10208c54c,0x10208c550,...]  lzmesh_enc.c:13668
+          + ! : | +   ! 4 lzmesh_g1_build  (in prof_harness_g2) + 968,824  [0x10208c890,0x10208c800]  lzmesh_enc.c:13698
+          + ! : | +   ! 2 lzmesh_g1_build  (in prof_harness_g2) + 0,52  [0x10208c4c8,0x10208c4fc]  lzmesh_enc.c:13658
+          + ! : | +   ! 2 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : | +   ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 256  [0x10207c90c]  lzmesh_enc.c:8132
+          + ! : | +   ! : 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 240  [0x10207c8fc]  lzmesh_enc.c:8135
+          + ! : | +   ! 1 lzmesh_g1_build  (in prof_harness_g2) + 228  [0x10208c5ac]  lzmesh_enc.c:13674
+          + ! : | +   ! 1 lzmesh_g1_build  (in prof_harness_g2) + 1184  [0x10208c968]  lzmesh_enc.c:13702
+          + ! : | +   ! 1 lzmesh_g1_build  (in prof_harness_g2) + 1792  [0x10208cbc8]  lzmesh_enc.c:13731
+          + ! : | +   38 lzmesh_h3_huf_block  (in prof_harness_g2) + 1176,1152,...  [0x10208aac0,0x10208aaa8,...]  lzmesh_enc.c:16386
+          + ! : | +   36 lzmesh_h3_huf_block  (in prof_harness_g2) + 2728  [0x10208b0d0]  lzmesh_enc.c:16348
+          + ! : | +   ! 29 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | +   ! : 20 lzmesh_pack1_solve  (in prof_harness_g2) + 1280,1308,...  [0x1020731fc,0x102073218,...]  lzmesh_enc.c:6912
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 2628,3008  [0x102073740,0x1020738bc]  lzmesh_enc.c:0
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3152  [0x10207394c]  lzmesh_enc.c:6959
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 572  [0x102072f38]  lzmesh_enc.c:6889
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 780  [0x102073008]  lzmesh_enc.c:6898
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 796  [0x102073018]  lzmesh_enc.c:6901
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3124  [0x102073930]  lzmesh_enc.c:6961
+          + ! : | +   ! : 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | +   ! :   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 48  [0x1020729b0]  lzmesh_enc.c:6690
+          + ! : | +   ! 4 lzmesh_g1_build  (in prof_harness_g2) + 968  [0x10208c890]  lzmesh_enc.c:13698
+          + ! : | +   ! 3 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          + ! : | +   !   1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 92  [0x10207c868]  lzmesh_enc.c:8117
+          + ! : | +   !   1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 64  [0x10207c84c]  lzmesh_enc.c:8121
+          + ! : | +   !   1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 240  [0x10207c8fc]  lzmesh_enc.c:8135
+          + ! : | +   12 lzmesh_h3_huf_block  (in prof_harness_g2) + 2460  [0x10208afc4]  lzmesh_enc.c:16348
+          + ! : | +   ! 6 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3144  [0x102073944]  lzmesh_enc.c:0
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 1280,1368  [0x1020731fc,0x102073254]  lzmesh_enc.c:6912
+          + ! : | +   ! : 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          + ! : | +   ! :   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 40  [0x1020729a8]  lzmesh_enc.c:6687
+          + ! : | +   ! :   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 48  [0x1020729b0]  lzmesh_enc.c:6690
+          + ! : | +   ! 5 lzmesh_g1_build  (in prof_harness_g2) + 968,812  [0x10208c890,0x10208c7f4]  lzmesh_enc.c:13698
+          + ! : | +   ! 1 lzmesh_g1_build  (in prof_harness_g2) + 128  [0x10208c548]  lzmesh_enc.c:13669
+          + ! : | +   3 lzmesh_h3_huf_block  (in prof_harness_g2) + 1388  [0x10208ab94]  lzmesh_enc.c:16394
+          + ! : | +   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 192  [0x10208a6e8]  lzmesh_enc.c:0
+          + ! : | +   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 1900  [0x10208ad94]  lzmesh_enc.c:16346
+          + ! : | +   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 996  [0x10208aa0c]  lzmesh_enc.c:16383
+          + ! : | +   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 1180  [0x10208aac4]  lzmesh_enc.c:16385
+          + ! : | 20 lzmesh_h3_multi  (in prof_harness_g2) + 360  [0x102083094]  lzmesh_enc.c:16632
+          + ! : | + 9 lzmesh_h3_probe  (in prof_harness_g2) + 496,408,...  [0x102089740,0x1020896e8,...]  lzmesh_enc.c:0
+          + ! : | + 3 lzmesh_h3_probe  (in prof_harness_g2) + 472,488,...  [0x102089728,0x102089738,...]  lzmesh_enc.c:16036
+          + ! : | + 2 lzmesh_h3_probe  (in prof_harness_g2) + 520  [0x102089758]  lzmesh_enc.c:16034
+          + ! : | + 2 lzmesh_h3_probe  (in prof_harness_g2) + 2728  [0x102089ff8]  lzmesh_enc.c:16231
+          + ! : | + 1 lzmesh_h3_probe  (in prof_harness_g2) + 712  [0x102089818]  lzmesh_enc.c:16050
+          + ! : | + 1 lzmesh_h3_probe  (in prof_harness_g2) + 1204  [0x102089a04]  lzmesh_enc.c:16089
+          + ! : | + 1 lzmesh_h3_probe  (in prof_harness_g2) + 1788  [0x102089c4c]  lzmesh_enc.c:16116
+          + ! : | + 1 lzmesh_h3_probe  (in prof_harness_g2) + 2708  [0x102089fe4]  lzmesh_enc.c:16228
+          + ! : | 2 lzmesh_h3_multi  (in prof_harness_g2) + 676  [0x1020831d0]  lzmesh_enc.c:16665
+          + ! : 11 lzmesh_u37_build  (in prof_harness_g2) + 4136  [0x10207a278]  lzmesh_enc.c:17109
+          + ! : | 11 ???  (in <unknown binary>)  [0x4000]
+          + ! : |   3 lzmesh_h3_split  (in prof_harness_g2) + 1616,2228,...  [0x102082270,0x1020824d4,...]  lzmesh_enc.c:0
+          + ! : |   2 lzmesh_h3_split  (in prof_harness_g2) + 2260,2264  [0x1020824f4,0x1020824f8]  lzmesh_enc.c:15871
+          + ! : |   1 lzmesh_h3_split  (in prof_harness_g2) + 868  [0x102081f84]  lzmesh_enc.c:15474
+          + ! : |   1 lzmesh_h3_split  (in prof_harness_g2) + 948  [0x102081fd4]  lzmesh_enc.c:15482
+          + ! : |   1 lzmesh_h3_split  (in prof_harness_g2) + 960  [0x102081fe0]  lzmesh_enc.c:15487
+          + ! : |   1 lzmesh_h3_split  (in prof_harness_g2) + 1464  [0x1020821d8]  lzmesh_enc.c:15533
+          + ! : |   1 lzmesh_h3_split  (in prof_harness_g2) + 1468  [0x1020821dc]  lzmesh_enc.c:15534
+          + ! : |   1 lzmesh_h3_split  (in prof_harness_g2) + 2220  [0x1020824cc]  lzmesh_enc.c:15866
+          + ! : 6 lzmesh_u37_build  (in prof_harness_g2) + 2208  [0x102079af0]  lzmesh_enc.c:17011
+          + ! : | 4 ???  (in <unknown binary>)  [0x4000]
+          + ! : | + 1 lzmesh_h3_split  (in prof_harness_g2) + 1700  [0x1020822c4]  lzmesh_enc.c:0
+          + ! : | + 1 lzmesh_h3_split  (in prof_harness_g2) + 984  [0x102081ff8]  lzmesh_enc.c:15487
+          + ! : | + 1 lzmesh_h3_split  (in prof_harness_g2) + 1460  [0x1020821d4]  lzmesh_enc.c:15532
+          + ! : | + 1 lzmesh_h3_split  (in prof_harness_g2) + 2264  [0x1020824f8]  lzmesh_enc.c:15871
+          + ! : | 2 lzmesh_h3_split  (in prof_harness_g2) + 80  [0x102081c70]  lzmesh_enc.c:15427
+          + ! : |   2 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib) + 120  [0x18ca80ac4]
+          + ! : 1 lzmesh_u37_build  (in prof_harness_g2) + 4228  [0x10207a2d4]  lzmesh_enc.c:0
+          + ! : | 1 __xzm_xzone_free_to_freelist_chunk  (in libsystem_malloc.dylib) + 424  [0x18ca8582c]
+          + ! : |   1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          + ! : 1 lzmesh_u37_build  (in prof_harness_g2) + 868  [0x1020795b4]  lzmesh_enc.c:16965
+          + ! : | 1 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          + ! : |   1 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 564  [0x18ca6092c]
+          + ! : |     1 _xzm_segment_group_find_and_allocate_chunk  (in libsystem_malloc.dylib) + 508  [0x18ca60f9c]
+          + ! : |       1 _xzm_segment_group_span_mark_smaller  (in libsystem_malloc.dylib) + 220  [0x18ca62408]
+          + ! : |         1 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+          + ! : |           1 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 260  [0x18cc346b8]
+          + ! : |             1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          + ! : 1 lzmesh_u37_build  (in prof_harness_g2) + 892  [0x1020795cc]  lzmesh_enc.c:16967
+          + ! : | 1 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          + ! : |   1 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 564  [0x18ca6092c]
+          + ! : |     1 _xzm_segment_group_find_and_allocate_chunk  (in libsystem_malloc.dylib) + 320  [0x18ca60ee0]
+          + ! : 1 lzmesh_u37_build  (in prof_harness_g2) + 2640  [0x102079ca0]  lzmesh_enc.c:17064
+          + ! : | 1 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 324  [0x18ca820f8]
+          + ! : |   1 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 584  [0x18ca82ad8]
+          + ! : |     1 _xzm_chunk_list_pop  (in libsystem_malloc.dylib) + 0  [0x18ca831d4]
+          + ! : 1 lzmesh_u37_build  (in prof_harness_g2) + 5748  [0x10207a8c4]  lzmesh_enc.c:17631
+          + ! :   1 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 848  [0x18ca617a8]
+          + ! :     1 _xzm_segment_group_span_mark_free  (in libsystem_malloc.dylib) + 112  [0x18ca61f24]
+          + ! :       1 _xzm_reclaim_mark_free  (in libsystem_malloc.dylib) + 112  [0x18ca60178]
+          + ! :         1 xzm_reclaim_mark_free_locked  (in libsystem_malloc.dylib) + 0  [0x18ca5fc84]
+          + ! 1 lzmesh_u37_want  (in prof_harness_g2) + 72  [0x102066054]  lzmesh_enc.c:17656
+          + !   1 lzmesh_u37_owned  (in prof_harness_g2) + 324  [0x10207918c]  lzmesh_enc.c:13355
+          + 154 lzmesh_u4_want_comp  (in prof_harness_g2) + 996  [0x102063858]  lzmesh_enc.c:1634
+          + ! 154 ???  (in <unknown binary>)  [0x1]
+          + !   69 lzmesh_u27_layout  (in prof_harness_g2) + 296,236  [0x1020708dc,0x1020708a0]  lzmesh_enc.c:0
+          + !   50 lzmesh_u27_layout  (in prof_harness_g2) + 280,244,...  [0x1020708cc,0x1020708a8,...]  lzmesh_enc.c:4483
+          + !   28 lzmesh_u27_layout  (in prof_harness_g2) + 228,232  [0x102070898,0x10207089c]  lzmesh_enc.c:4477
+          + !   4 lzmesh_u27_layout  (in prof_harness_g2) + 304  [0x1020708e4]  lzmesh_enc.c:4487
+          + !   1 lzmesh_u27_layout  (in prof_harness_g2) + 384  [0x102070934]  lzmesh_enc.c:4495
+          + !   1 lzmesh_u27_layout  (in prof_harness_g2) + 436  [0x102070968]  lzmesh_enc.c:4517
+          + !   1 lzmesh_u27_layout  (in prof_harness_g2) + 512  [0x1020709b4]  lzmesh_enc.c:4523
+          + 73 lzmesh_u4_want_comp  (in prof_harness_g2) + 1140  [0x1020638e8]  lzmesh_enc.c:1647
+          + ! 73 lzmesh_u35m6_want  (in prof_harness_g2) + 272  [0x1020662d0]  lzmesh_enc.c:10281
+          + !   54 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 120,108  [0x102077810,0x102077804]  lzmesh_enc.c:9595
+          + !   7 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 420,456,...  [0x10207793c,0x102077960,...]  lzmesh_enc.c:9599
+          + !   6 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 388  [0x10207791c]  lzmesh_enc.c:9603
+          + !   3 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 128  [0x102077818]  lzmesh_enc.c:9594
+          + !   2 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 636  [0x102077a14]  lzmesh_enc.c:0
+          + !   : 2 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          + !   :   2 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x18ca61ccc]
+          + !   :     2 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+          + !   :       1 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca60318]
+          + !   :       | 1 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+          + !   :       |   1 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 0  [0x18cc345b4]
+          + !   :       1 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 96  [0x18ca602fc]
+          + !   1 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 88  [0x1020777f0]  lzmesh_enc.c:9591
+          + !     1 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          + !       1 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 564  [0x18ca6092c]
+          + !         1 _xzm_segment_group_find_and_allocate_chunk  (in libsystem_malloc.dylib) + 508  [0x18ca60f9c]
+          + !           1 _xzm_segment_group_span_mark_smaller  (in libsystem_malloc.dylib) + 220  [0x18ca62408]
+          + !             1 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+          + !               1 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 260  [0x18cc346b8]
+          + !                 1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          + 17 lzmesh_u4_want_comp  (in prof_harness_g2) + 1056  [0x102063894]  lzmesh_enc.c:1640
+          + ! 13 lzmesh_u32_want  (in prof_harness_g2) + 180  [0x102065980]  lzmesh_enc.c:5979
+          + ! : 13 lzmesh_u32_tc2_layout  (in prof_harness_g2) + 432,532,...  [0x102071ef0,0x102071f54,...]  lzmesh_enc.c:5765
+          + ! 3 lzmesh_u32_want  (in prof_harness_g2) + 136  [0x102065954]  lzmesh_enc.c:5979
+          + ! 1 lzmesh_u32_want  (in prof_harness_g2) + 0  [0x1020658cc]  lzmesh_enc.c:5973
+          + 8 lzmesh_u4_want_comp  (in prof_harness_g2) + 1016  [0x10206386c]  lzmesh_enc.c:1636
+          + ! 8 lzmesh_u29_want  (in prof_harness_g2) + 140  [0x1020652f4]  lzmesh_enc.c:5001
+          + !   8 lzmesh_u29_trail_layout  (in prof_harness_g2) + 360,380,...  [0x102070c9c,0x102070cb0,...]  lzmesh_enc.c:4835
+          + 1 lzmesh_u4_want_comp  (in prof_harness_g2) + 912  [0x102063804]  lzmesh_enc.c:1627
+          + ! 1 lzmesh_u38_want  (in prof_harness_g2) + 432  [0x1020648c4]  lzmesh_enc.c:0
+          + 1 lzmesh_u4_want_comp  (in prof_harness_g2) + 936  [0x10206381c]  lzmesh_enc.c:1629
+          + ! 1 lzmesh_u21_want  (in prof_harness_g2) + 0  [0x102064998]  lzmesh_enc.c:3844
+          + 1 lzmesh_u4_want_comp  (in prof_harness_g2) + 1240  [0x10206394c]  lzmesh_enc.c:1655
+          + ! 1 lzmesh_d1_gen_bail  (in prof_harness_g2) + 0  [0x102066700]  lzmesh_enc.c:1475
+          + 1 lzmesh_u4_want_comp  (in prof_harness_g2) + 1220  [0x102063938]  lzmesh_enc.c:1655
+          4329 lzmesh_encode  (in prof_harness_g2) + 2564  [0x1020678a4]  lzmesh_enc.c:1839
+          + 4329 lzmesh_u37_want  (in prof_harness_g2) + 352  [0x10206616c]  lzmesh_enc.c:17659
+          +   2739 lzmesh_u37_build  (in prof_harness_g2) + 3040  [0x102079e30]  lzmesh_enc.c:17090
+          +   ! 899 lzmesh_u37_parse  (in prof_harness_g2) + 2780  [0x10207db74]  lzmesh_enc.c:12589
+          +   ! : 385 lzmesh_s2_mx_best  (in prof_harness_g2) + 344,88,...  [0x1020876e4,0x1020875e4,...]  lzmesh_enc.c:0
+          +   ! : 140 lzmesh_s2_mx_best  (in prof_harness_g2) + 24,0,...  [0x1020875a4,0x10208758c,...]  lzmesh_enc.c:10806
+          +   ! : 133 lzmesh_s2_mx_best  (in prof_harness_g2) + 168,248,...  [0x102087634,0x102087684,...]  lzmesh_enc.c:10817
+          +   ! : 90 lzmesh_s2_mx_best  (in prof_harness_g2) + 336,340  [0x1020876dc,0x1020876e0]  lzmesh_enc.c:10819
+          +   ! : 53 lzmesh_s2_mx_best  (in prof_harness_g2) + 108  [0x1020875f8]  lzmesh_enc.c:10812
+          +   ! : 44 lzmesh_s2_mx_best  (in prof_harness_g2) + 44,36,...  [0x1020875b8,0x1020875b0,...]  lzmesh_enc.c:10810
+          +   ! : 30 lzmesh_s2_mx_best  (in prof_harness_g2) + 160  [0x10208762c]  lzmesh_enc.c:10815
+          +   ! : 12 lzmesh_s2_mx_best  (in prof_harness_g2) + 428,492  [0x102087738,0x102087778]  lzmesh_enc.c:10825
+          +   ! : 9 lzmesh_s2_mx_best  (in prof_harness_g2) + 736,748,...  [0x10208786c,0x102087878,...]  lzmesh_enc.c:10846
+          +   ! : 2 lzmesh_s2_mx_best  (in prof_harness_g2) + 132  [0x102087610]  lzmesh_enc.c:10816
+          +   ! : 1 lzmesh_s2_mx_best  (in prof_harness_g2) + 792  [0x1020878a4]  lzmesh_enc.c:10849
+          +   ! :   1 lzmesh_u37_extend  (in prof_harness_g2) + 200  [0x1020893f0]  lzmesh_enc.c:10631
+          +   ! 312 lzmesh_u37_parse  (in prof_harness_g2) + 1040  [0x10207d4a8]  lzmesh_enc.c:12546
+          +   ! 301 lzmesh_u37_parse  (in prof_harness_g2) + 2644,2704,...  [0x10207daec,0x10207db28,...]  lzmesh_enc.c:12589
+          +   ! 282 lzmesh_u37_parse  (in prof_harness_g2) + 2504,3428,...  [0x10207da60,0x10207ddfc,...]  lzmesh_enc.c:0
+          +   ! 194 lzmesh_u37_parse  (in prof_harness_g2) + 16952,16976,...  [0x1020812d0,0x1020812e8,...]  lzmesh_enc.c:13221
+          +   ! 168 lzmesh_u37_parse  (in prof_harness_g2) + 2444,2316,...  [0x10207da24,0x10207d9a4,...]  lzmesh_enc.c:12577
+          +   ! 141 lzmesh_u37_parse  (in prof_harness_g2) + 3952,3724,...  [0x10207e008,0x10207df24,...]  lzmesh_enc.c:12862
+          +   ! 126 lzmesh_s2_mx_best  (in prof_harness_g2) + 76,80,...  [0x1020875d8,0x1020875dc,...]  lzmesh_enc.c:10870
+          +   ! 85 lzmesh_u37_parse  (in prof_harness_g2) + 4344,4320,...  [0x10207e190,0x10207e178,...]  lzmesh_enc.c:12902
+          +   ! 47 lzmesh_u37_parse  (in prof_harness_g2) + 2544  [0x10207da88]  lzmesh_enc.c:12592
+          +   ! 34 lzmesh_u37_parse  (in prof_harness_g2) + 4004,7392  [0x10207e03c,0x10207ed78]  lzmesh_enc.c:12873
+          +   ! 33 lzmesh_u37_parse  (in prof_harness_g2) + 2164  [0x10207d90c]  lzmesh_enc.c:12576
+          +   ! 20 lzmesh_u37_parse  (in prof_harness_g2) + 16944  [0x1020812c8]  lzmesh_enc.c:13221
+          +   ! : 16 _platform_memset  (in libsystem_platform.dylib) + 160,140,...  [0x18cc6fb30,0x18cc6fb1c,...]
+          +   ! : 3 __bzero  (in libsystem_platform.dylib) + 0  [0x18cc6fa30]
+          +   ! : 1 DYLD-STUB$$bzero  (in prof_harness_g2) + 4  [0x10209042c]
+          +   ! 19 lzmesh_u37_parse  (in prof_harness_g2) + 1044,1052,...  [0x10207d4ac,0x10207d4b4,...]  lzmesh_enc.c:12545
+          +   ! 18 lzmesh_u37_parse  (in prof_harness_g2) + 3984,3992  [0x10207e028,0x10207e030]  lzmesh_enc.c:12865
+          +   ! 14 lzmesh_u37_parse  (in prof_harness_g2) + 7388  [0x10207ed74]  lzmesh_enc.c:12867
+          +   ! 10 lzmesh_u37_parse  (in prof_harness_g2) + 18276  [0x1020817fc]  lzmesh_enc.c:0
+          +   ! : 7 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          +   ! : | 6 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x18ca61ccc]
+          +   ! : | + 6 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+          +   ! : | +   6 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 72  [0x18ca602e4]
+          +   ! : | 1 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 156  [0x18ca61c70]
+          +   ! : 3 _xzm_free_tc  (in libsystem_malloc.dylib) + 392,0  [0x18ca89a00,0x18ca89878]
+          +   ! 9 lzmesh_u37_parse  (in prof_harness_g2) + 7356  [0x10207ed54]  lzmesh_enc.c:12909
+          +   ! 8 lzmesh_u37_parse  (in prof_harness_g2) + 1016  [0x10207d490]  lzmesh_enc.c:12511
+          +   ! : 8 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          +   ! :   6 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 1416  [0x18ca60c80]
+          +   ! :   | 6 _xzm_segment_group_clear_chunk  (in libsystem_malloc.dylib) + 44  [0x18ca606a0]
+          +   ! :   |   6 madvise  (in libsystem_kernel.dylib) + 8  [0x18cc239b0]
+          +   ! :   2 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 564  [0x18ca6092c]
+          +   ! :     1 _xzm_segment_group_find_and_allocate_chunk  (in libsystem_malloc.dylib) + 508  [0x18ca60f9c]
+          +   ! :     + 1 _xzm_segment_group_span_mark_smaller  (in libsystem_malloc.dylib) + 220  [0x18ca62408]
+          +   ! :     +   1 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+          +   ! :     +     1 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 260  [0x18cc346b8]
+          +   ! :     +       1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          +   ! :     1 _xzm_segment_group_find_and_allocate_chunk  (in libsystem_malloc.dylib) + 1008  [0x18ca61190]
+          +   ! 5 lzmesh_u37_parse  (in prof_harness_g2) + 2688  [0x10207db18]  lzmesh_enc.c:12589
+          +   ! : 3 lzmesh_u37_extend  (in prof_harness_g2) + 200,372  [0x1020893f0,0x10208949c]  lzmesh_enc.c:10631
+          +   ! : 1 lzmesh_u37_extend  (in prof_harness_g2) + 60  [0x102089364]  lzmesh_enc.c:10630
+          +   ! : 1 lzmesh_u37_extend  (in prof_harness_g2) + 352  [0x102089488]  lzmesh_enc.c:10636
+          +   ! 4 lzmesh_u37_parse  (in prof_harness_g2) + 116  [0x10207d10c]  lzmesh_enc.c:12481
+          +   ! : 4 getenv  (in libsystem_c.dylib) + 44  [0x18caedf34]
+          +   ! :   4 os_unfair_lock_lock_with_options  (in libsystem_platform.dylib) + 12  [0x18cc6c92c]
+          +   ! 3 lzmesh_u37_parse  (in prof_harness_g2) + 2500  [0x10207da5c]  lzmesh_enc.c:12581
+          +   ! 2 lzmesh_u37_parse  (in prof_harness_g2) + 860  [0x10207d3f4]  lzmesh_enc.c:12486
+          +   ! : 2 _platform_memset  (in libsystem_platform.dylib) + 140  [0x18cc6fb1c]
+          +   ! 1 lzmesh_u37_parse  (in prof_harness_g2) + 2148  [0x10207d8fc]  lzmesh_enc.c:12568
+          +   ! 1 lzmesh_u37_parse  (in prof_harness_g2) + 3308  [0x10207dd84]  lzmesh_enc.c:12609
+          +   ! 1 lzmesh_u37_parse  (in prof_harness_g2) + 4308  [0x10207e16c]  lzmesh_enc.c:12883
+          +   ! 1 lzmesh_u37_parse  (in prof_harness_g2) + 6592  [0x10207ea58]  lzmesh_enc.c:12904
+          +   ! 1 lzmesh_u37_parse  (in prof_harness_g2) + 13668  [0x1020805fc]  lzmesh_enc.c:13209
+          +   1194 lzmesh_u37_build  (in prof_harness_g2) + 1056  [0x102079670]  lzmesh_enc.c:16978
+          +   ! 320 lzmesh_u37_parse  (in prof_harness_g2) + 2780  [0x10207db74]  lzmesh_enc.c:12589
+          +   ! : 198 lzmesh_s2_mx_best  (in prof_harness_g2) + 344,88,...  [0x1020876e4,0x1020875e4,...]  lzmesh_enc.c:0
+          +   ! : 41 lzmesh_s2_mx_best  (in prof_harness_g2) + 168,248  [0x102087634,0x102087684]  lzmesh_enc.c:10817
+          +   ! : 28 lzmesh_s2_mx_best  (in prof_harness_g2) + 336,328  [0x1020876dc,0x1020876d4]  lzmesh_enc.c:10819
+          +   ! : 25 lzmesh_s2_mx_best  (in prof_harness_g2) + 108,96  [0x1020875f8,0x1020875ec]  lzmesh_enc.c:10812
+          +   ! : 19 lzmesh_s2_mx_best  (in prof_harness_g2) + 24,0  [0x1020875a4,0x10208758c]  lzmesh_enc.c:10806
+          +   ! : 4 lzmesh_s2_mx_best  (in prof_harness_g2) + 428,484,...  [0x102087738,0x102087770,...]  lzmesh_enc.c:10825
+          +   ! : 3 lzmesh_s2_mx_best  (in prof_harness_g2) + 736,748  [0x10208786c,0x102087878]  lzmesh_enc.c:10846
+          +   ! : 1 lzmesh_s2_mx_best  (in prof_harness_g2) + 160  [0x10208762c]  lzmesh_enc.c:10815
+          +   ! : 1 lzmesh_s2_mx_best  (in prof_harness_g2) + 404  [0x102087720]  lzmesh_enc.c:10820
+          +   ! 185 lzmesh_u37_parse  (in prof_harness_g2) + 7352,4304,...  [0x10207ed50,0x10207e168,...]  lzmesh_enc.c:0
+          +   ! 139 lzmesh_u37_parse  (in prof_harness_g2) + 2644,2768,...  [0x10207daec,0x10207db68,...]  lzmesh_enc.c:12589
+          +   ! 132 lzmesh_u37_parse  (in prof_harness_g2) + 1040  [0x10207d4a8]  lzmesh_enc.c:12546
+          +   ! 95 lzmesh_u37_parse  (in prof_harness_g2) + 16952,16976,...  [0x1020812d0,0x1020812e8,...]  lzmesh_enc.c:13221
+          +   ! 78 lzmesh_u37_parse  (in prof_harness_g2) + 3952,3724,...  [0x10207e008,0x10207df24,...]  lzmesh_enc.c:12862
+          +   ! 69 lzmesh_u37_parse  (in prof_harness_g2) + 2444,2316,...  [0x10207da24,0x10207d9a4,...]  lzmesh_enc.c:12577
+          +   ! 55 lzmesh_u37_parse  (in prof_harness_g2) + 2164  [0x10207d90c]  lzmesh_enc.c:12576
+          +   ! 48 lzmesh_u37_parse  (in prof_harness_g2) + 4320,4344,...  [0x10207e178,0x10207e190,...]  lzmesh_enc.c:12902
+          +   ! 28 lzmesh_s2_mx_best  (in prof_harness_g2) + 76,72  [0x1020875d8,0x1020875d4]  lzmesh_enc.c:10870
+          +   ! 12 lzmesh_u37_parse  (in prof_harness_g2) + 6592  [0x10207ea58]  lzmesh_enc.c:12904
+          +   ! 9 lzmesh_u37_parse  (in prof_harness_g2) + 1048,1056,...  [0x10207d4b0,0x10207d4b8,...]  lzmesh_enc.c:12545
+          +   ! 7 lzmesh_u37_parse  (in prof_harness_g2) + 16944  [0x1020812c8]  lzmesh_enc.c:13221
+          +   ! : 7 _platform_memset  (in libsystem_platform.dylib) + 160,140,...  [0x18cc6fb30,0x18cc6fb1c,...]
+          +   ! 6 lzmesh_u37_parse  (in prof_harness_g2) + 18276  [0x1020817fc]  lzmesh_enc.c:0
+          +   ! : 5 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          +   ! : | 5 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x18ca61ccc]
+          +   ! : |   5 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+          +   ! : |     3 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 72  [0x18ca602e4]
+          +   ! : |     2 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca60318]
+          +   ! : |       2 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+          +   ! : |         1 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 260  [0x18cc346b8]
+          +   ! : |         ! 1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          +   ! : |         1 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 8  [0x18cc345bc]
+          +   ! : 1 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 848  [0x18ca617a8]
+          +   ! :   1 _xzm_segment_group_span_mark_free  (in libsystem_malloc.dylib) + 112  [0x18ca61f24]
+          +   ! :     1 _xzm_reclaim_mark_free  (in libsystem_malloc.dylib) + 112  [0x18ca60178]
+          +   ! :       1 xzm_reclaim_mark_free_locked  (in libsystem_malloc.dylib) + 0  [0x18ca5fc84]
+          +   ! 3 lzmesh_u37_parse  (in prof_harness_g2) + 7356  [0x10207ed54]  lzmesh_enc.c:12909
+          +   ! 2 lzmesh_u37_parse  (in prof_harness_g2) + 56  [0x10207d0d0]  lzmesh_enc.c:12474
+          +   ! 2 lzmesh_u37_parse  (in prof_harness_g2) + 860  [0x10207d3f4]  lzmesh_enc.c:12486
+          +   ! : 2 _platform_memset  (in libsystem_platform.dylib) + 140  [0x18cc6fb1c]
+          +   ! 2 lzmesh_u37_parse  (in prof_harness_g2) + 1016  [0x10207d490]  lzmesh_enc.c:12511
+          +   ! : 2 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          +   ! :   1 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 564  [0x18ca6092c]
+          +   ! :   | 1 _xzm_segment_group_find_and_allocate_chunk  (in libsystem_malloc.dylib) + 508  [0x18ca60f9c]
+          +   ! :   |   1 _xzm_segment_group_span_mark_smaller  (in libsystem_malloc.dylib) + 220  [0x18ca62408]
+          +   ! :   |     1 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+          +   ! :   |       1 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 260  [0x18cc346b8]
+          +   ! :   |         1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          +   ! :   1 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 1416  [0x18ca60c80]
+          +   ! :     1 _xzm_segment_group_clear_chunk  (in libsystem_malloc.dylib) + 44  [0x18ca606a0]
+          +   ! :       1 madvise  (in libsystem_kernel.dylib) + 8  [0x18cc239b0]
+          +   ! 1 lzmesh_u37_parse  (in prof_harness_g2) + 116  [0x10207d10c]  lzmesh_enc.c:12481
+          +   ! : 1 getenv  (in libsystem_c.dylib) + 44  [0x18caedf34]
+          +   ! :   1 os_unfair_lock_lock_with_options  (in libsystem_platform.dylib) + 12  [0x18cc6c92c]
+          +   ! 1 lzmesh_u37_parse  (in prof_harness_g2) + 7348  [0x10207ed4c]  lzmesh_enc.c:12908
+          +   374 lzmesh_u37_build  (in prof_harness_g2) + 5528  [0x10207a7e8]  lzmesh_enc.c:17178
+          +   ! 342 lzmesh_h3_multi  (in prof_harness_g2) + 460  [0x1020830f8]  lzmesh_enc.c:16648
+          +   ! : 342 lzmesh_f1_rescue  (in prof_harness_g2) + 200  [0x10208a4b4]  lzmesh_enc.c:16597
+          +   ! :   135 lzmesh_h3_huf_block  (in prof_harness_g2) + 2592  [0x10208b048]  lzmesh_enc.c:16348
+          +   ! :   | 106 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          +   ! :   | + 82 lzmesh_pack1_solve  (in prof_harness_g2) + 1392,1368,...  [0x10207326c,0x102073254,...]  lzmesh_enc.c:6912
+          +   ! :   | + 7 lzmesh_pack1_solve  (in prof_harness_g2) + 772  [0x102073000]  lzmesh_enc.c:6896
+          +   ! :   | + 4 lzmesh_pack1_solve  (in prof_harness_g2) + 572,532,...  [0x102072f38,0x102072f10,...]  lzmesh_enc.c:6889
+          +   ! :   | + 3 lzmesh_pack1_solve  (in prof_harness_g2) + 2492,2540,...  [0x1020736b8,0x1020736e8,...]  lzmesh_enc.c:6932
+          +   ! :   | + 2 lzmesh_pack1_solve  (in prof_harness_g2) + 3008,3144  [0x1020738bc,0x102073944]  lzmesh_enc.c:0
+          +   ! :   | + 2 lzmesh_pack1_solve  (in prof_harness_g2) + 124  [0x102072d78]  lzmesh_enc.c:6869
+          +   ! :   | + 2 lzmesh_pack1_solve  (in prof_harness_g2) + 148  [0x102072d90]  lzmesh_enc.c:6872
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 780  [0x102073008]  lzmesh_enc.c:6898
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3084  [0x102073908]  lzmesh_enc.c:6954
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3152  [0x10207394c]  lzmesh_enc.c:6959
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          +   ! :   | +   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          +   ! :   | 11 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          +   ! :   | + 4 lzmesh_u35_rank_assign  (in prof_harness_g2) + 236,240  [0x10207c8f8,0x10207c8fc]  lzmesh_enc.c:8135
+          +   ! :   | + 3 lzmesh_u35_rank_assign  (in prof_harness_g2) + 272  [0x10207c91c]  lzmesh_enc.c:8134
+          +   ! :   | + 2 lzmesh_u35_rank_assign  (in prof_harness_g2) + 92  [0x10207c868]  lzmesh_enc.c:8117
+          +   ! :   | + 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 68  [0x10207c850]  lzmesh_enc.c:8115
+          +   ! :   | + 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 260  [0x10207c910]  lzmesh_enc.c:8132
+          +   ! :   | 8 lzmesh_g1_build  (in prof_harness_g2) + 832,968,...  [0x10208c808,0x10208c890,...]  lzmesh_enc.c:13698
+          +   ! :   | 2 lzmesh_g1_build  (in prof_harness_g2) + 456  [0x10208c690]  lzmesh_enc.c:13683
+          +   ! :   | 2 lzmesh_g1_build  (in prof_harness_g2) + 1360  [0x10208ca18]  lzmesh_enc.c:13708
+          +   ! :   | 2 lzmesh_g1_build  (in prof_harness_g2) + 1380  [0x10208ca2c]  lzmesh_enc.c:13710
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 616  [0x10208c730]  lzmesh_enc.c:13687
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 1116  [0x10208c924]  lzmesh_enc.c:13700
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 1560  [0x10208cae0]  lzmesh_enc.c:13724
+          +   ! :   | + 1 lzmesh_qm_meta_build  (in prof_harness_g2) + 868  [0x10207cd7c]  lzmesh_enc.c:0
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 1584  [0x10208caf8]  lzmesh_enc.c:13727
+          +   ! :   |   1 lzmesh_pack1_canon  (in prof_harness_g2) + 84  [0x102072a50]  lzmesh_enc.c:6724
+          +   ! :   |     1 lzmesh_pack1_canon  (in prof_harness_g2) + 132  [0x102072a80]  lzmesh_enc.c:6725
+          +   ! :   117 lzmesh_h3_huf_block  (in prof_harness_g2) + 2324  [0x10208af3c]  lzmesh_enc.c:16348
+          +   ! :   | 41 lzmesh_g1_build  (in prof_harness_g2) + 128,104,...  [0x10208c548,0x10208c530,...]  lzmesh_enc.c:13669
+          +   ! :   | 36 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          +   ! :   | + 16 lzmesh_pack1_solve  (in prof_harness_g2) + 1368,1420,...  [0x102073254,0x102073288,...]  lzmesh_enc.c:6912
+          +   ! :   | + 5 lzmesh_pack1_solve  (in prof_harness_g2) + 1028,3144  [0x102073100,0x102073944]  lzmesh_enc.c:0
+          +   ! :   | + 5 lzmesh_pack1_solve  (in prof_harness_g2) + 116  [0x102072d70]  lzmesh_enc.c:6874
+          +   ! :   | + 3 lzmesh_pack1_solve  (in prof_harness_g2) + 124  [0x102072d78]  lzmesh_enc.c:6869
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 148  [0x102072d90]  lzmesh_enc.c:6872
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 796  [0x102073018]  lzmesh_enc.c:6901
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 988  [0x1020730d8]  lzmesh_enc.c:6905
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 1004  [0x1020730e8]  lzmesh_enc.c:6907
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3152  [0x10207394c]  lzmesh_enc.c:6959
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3124  [0x102073930]  lzmesh_enc.c:6961
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          +   ! :   | +   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 40  [0x1020729a8]  lzmesh_enc.c:6687
+          +   ! :   | 25 lzmesh_g1_build  (in prof_harness_g2) + 1768,1784,...  [0x10208cbb0,0x10208cbc0,...]  lzmesh_enc.c:13732
+          +   ! :   | 5 lzmesh_g1_build  (in prof_harness_g2) + 136,140,...  [0x10208c550,0x10208c554,...]  lzmesh_enc.c:13668
+          +   ! :   | 5 lzmesh_g1_build  (in prof_harness_g2) + 980,968,...  [0x10208c89c,0x10208c890,...]  lzmesh_enc.c:13698
+          +   ! :   | 2 lzmesh_g1_build  (in prof_harness_g2) + 1792  [0x10208cbc8]  lzmesh_enc.c:13731
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 1148  [0x10208c944]  lzmesh_enc.c:13700
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 1360  [0x10208ca18]  lzmesh_enc.c:13708
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 1560  [0x10208cae0]  lzmesh_enc.c:13724
+          +   ! :   |   1 lzmesh_qm_meta_build  (in prof_harness_g2) + 632  [0x10207cc90]  lzmesh_enc.c:0
+          +   ! :   47 lzmesh_h3_huf_block  (in prof_harness_g2) + 1176,1152,...  [0x10208aac0,0x10208aaa8,...]  lzmesh_enc.c:16386
+          +   ! :   24 lzmesh_h3_huf_block  (in prof_harness_g2) + 2728  [0x10208b0d0]  lzmesh_enc.c:16348
+          +   ! :   | 17 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          +   ! :   | + 13 lzmesh_pack1_solve  (in prof_harness_g2) + 1392,1368,...  [0x10207326c,0x102073254,...]  lzmesh_enc.c:6912
+          +   ! :   | + 2 lzmesh_pack1_solve  (in prof_harness_g2) + 532,572  [0x102072f10,0x102072f38]  lzmesh_enc.c:6889
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3008  [0x1020738bc]  lzmesh_enc.c:0
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 2148  [0x102073560]  lzmesh_enc.c:6914
+          +   ! :   | +   1 _platform_memmove  (in libsystem_platform.dylib) + 428  [0x18cc6ff0c]
+          +   ! :   | 3 lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+          +   ! :   | + 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 64  [0x10207c84c]  lzmesh_enc.c:8121
+          +   ! :   | + 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 260  [0x10207c910]  lzmesh_enc.c:8132
+          +   ! :   | + 1 lzmesh_u35_rank_assign  (in prof_harness_g2) + 240  [0x10207c8fc]  lzmesh_enc.c:8135
+          +   ! :   | 2 lzmesh_g1_build  (in prof_harness_g2) + 832,968  [0x10208c808,0x10208c890]  lzmesh_enc.c:13698
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 1164  [0x10208c954]  lzmesh_enc.c:13700
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 1584  [0x10208caf8]  lzmesh_enc.c:13727
+          +   ! :   |   1 lzmesh_pack1_canon  (in prof_harness_g2) + 84  [0x102072a50]  lzmesh_enc.c:6724
+          +   ! :   |     1 lzmesh_pack1_canon  (in prof_harness_g2) + 308  [0x102072b30]  lzmesh_enc.c:6731
+          +   ! :   16 lzmesh_h3_huf_block  (in prof_harness_g2) + 2460  [0x10208afc4]  lzmesh_enc.c:16348
+          +   ! :   | 12 lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+          +   ! :   | + 6 lzmesh_pack1_solve  (in prof_harness_g2) + 1204,1300,...  [0x1020731b0,0x102073210,...]  lzmesh_enc.c:6912
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 140  [0x102072d88]  lzmesh_enc.c:6871
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 148  [0x102072d90]  lzmesh_enc.c:6872
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 696  [0x102072fb4]  lzmesh_enc.c:6893
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3024  [0x1020738cc]  lzmesh_enc.c:6948
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3124  [0x102073930]  lzmesh_enc.c:6961
+          +   ! :   | + 1 lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+          +   ! :   | +   1 lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 32  [0x1020729a0]  lzmesh_enc.c:6686
+          +   ! :   | 3 lzmesh_g1_build  (in prof_harness_g2) + 980,812  [0x10208c89c,0x10208c7f4]  lzmesh_enc.c:13698
+          +   ! :   | 1 lzmesh_g1_build  (in prof_harness_g2) + 92  [0x10208c524]  lzmesh_enc.c:13667
+          +   ! :   |   1 _platform_memset  (in libsystem_platform.dylib) + 140  [0x18cc6fb1c]
+          +   ! :   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 552  [0x10208a850]  lzmesh_enc.c:16363
+          +   ! :   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 1388  [0x10208ab94]  lzmesh_enc.c:16394
+          +   ! :   1 lzmesh_h3_huf_block  (in prof_harness_g2) + 2168  [0x10208aea0]  lzmesh_enc.c:16408
+          +   ! :     1 lzmesh_pack1_index_pack  (in prof_harness_g2) + 400  [0x102074244]  lzmesh_enc.c:7250
+          +   ! :       1 lzmesh_pack1_index_pack  (in prof_harness_g2) + 840  [0x1020743fc]  lzmesh_enc.c:7257
+          +   ! 31 lzmesh_h3_multi  (in prof_harness_g2) + 360  [0x102083094]  lzmesh_enc.c:16632
+          +   ! : 9 lzmesh_h3_probe  (in prof_harness_g2) + 540,488,...  [0x10208976c,0x102089738,...]  lzmesh_enc.c:16036
+          +   ! : 8 lzmesh_h3_probe  (in prof_harness_g2) + 508,496,...  [0x10208974c,0x102089740,...]  lzmesh_enc.c:0
+          +   ! : 6 lzmesh_h3_probe  (in prof_harness_g2) + 520,524  [0x102089758,0x10208975c]  lzmesh_enc.c:16034
+          +   ! : 2 lzmesh_h3_probe  (in prof_harness_g2) + 560  [0x102089780]  lzmesh_enc.c:16038
+          +   ! : 2 lzmesh_h3_probe  (in prof_harness_g2) + 972  [0x10208991c]  lzmesh_enc.c:16064
+          +   ! : | 2 _platform_memmove  (in libsystem_platform.dylib) + 444  [0x18cc6ff1c]
+          +   ! : 1 lzmesh_h3_probe  (in prof_harness_g2) + 372  [0x1020896c4]  lzmesh_enc.c:16033
+          +   ! : 1 lzmesh_h3_probe  (in prof_harness_g2) + 672  [0x1020897f0]  lzmesh_enc.c:16049
+          +   ! : | 1 lzmesh_u4_dist_split  (in prof_harness_g2) + 456  [0x102061664]  lzmesh_enc.c:0
+          +   ! : 1 lzmesh_h3_probe  (in prof_harness_g2) + 808  [0x102089878]  lzmesh_enc.c:16084
+          +   ! : 1 lzmesh_h3_probe  (in prof_harness_g2) + 2728  [0x102089ff8]  lzmesh_enc.c:16231
+          +   ! 1 lzmesh_h3_multi  (in prof_harness_g2) + 640  [0x1020831ac]  lzmesh_enc.c:16659
+          +   10 lzmesh_u37_build  (in prof_harness_g2) + 4136  [0x10207a278]  lzmesh_enc.c:17109
+          +   ! 8 ???  (in <unknown binary>)  [0x4000]
+          +   ! : 4 lzmesh_h3_split  (in prof_harness_g2) + 2344,1748,...  [0x102082548,0x1020822f4,...]  lzmesh_enc.c:0
+          +   ! : 2 lzmesh_h3_split  (in prof_harness_g2) + 2264  [0x1020824f8]  lzmesh_enc.c:15871
+          +   ! : 1 lzmesh_h3_split  (in prof_harness_g2) + 952  [0x102081fd8]  lzmesh_enc.c:15482
+          +   ! : 1 lzmesh_h3_split  (in prof_harness_g2) + 1536  [0x102082220]  lzmesh_enc.c:15597
+          +   ! 1 lzmesh_h3_split  (in prof_harness_g2) + 100  [0x102081c84]  lzmesh_enc.c:15428
+          +   ! : 1 lzmesh_h3_split  (in prof_harness_g2) + 572  [0x102081e5c]  lzmesh_enc.c:15434
+          +   ! 1 lzmesh_h3_split  (in prof_harness_g2) + 4348  [0x102082d1c]  lzmesh_enc.c:15963
+          +   !   1 _xzm_free_tc  (in libsystem_malloc.dylib) + 132  [0x18ca898fc]
+          +   5 lzmesh_u37_build  (in prof_harness_g2) + 2208  [0x102079af0]  lzmesh_enc.c:17011
+          +   ! 5 ???  (in <unknown binary>)  [0x4000]
+          +   !   5 lzmesh_h3_split  (in prof_harness_g2) + 1700,2228,...  [0x1020822c4,0x1020824d4,...]  lzmesh_enc.c:0
+          +   1 lzmesh_u37_build  (in prof_harness_g2) + 7268  [0x10207aeb4]  lzmesh_enc.c:0
+          +   ! 1 _xzm_xzone_free_freelist  (in libsystem_malloc.dylib) + 316  [0x18ca85d64]
+          +   1 lzmesh_u37_build  (in prof_harness_g2) + 724  [0x102079524]  lzmesh_enc.c:16951
+          +   ! 1 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          +   !   1 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 0  [0x18ca606f8]
+          +   1 lzmesh_u37_build  (in prof_harness_g2) + 2176  [0x102079ad0]  lzmesh_enc.c:17011
+          +   1 lzmesh_u37_build  (in prof_harness_g2) + 2468  [0x102079bf4]  lzmesh_enc.c:17050
+          +   ! 1 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib) + 120  [0x18ca80ac4]
+          +   1 lzmesh_u37_build  (in prof_harness_g2) + 5540  [0x10207a7f4]  lzmesh_enc.c:17182
+          +   ! 1 __xzm_xzone_free_to_freelist_chunk  (in libsystem_malloc.dylib) + 124  [0x18ca85700]
+          +   1 lzmesh_u37_build  (in prof_harness_g2) + 5776  [0x10207a8e0]  lzmesh_enc.c:17633
+          +   ! 1 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          +   !   1 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x18ca61ccc]
+          +   !     1 _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+          +   !       1 _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca60318]
+          +   !         1 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+          +   !           1 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 260  [0x18cc346b8]
+          +   !             1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x18cc210f8]
+          +   1 lzmesh_u37_build  (in prof_harness_g2) + 5836  [0x10207a91c]  lzmesh_enc.c:17641
+          +     1 xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+          +       1 _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 192  [0x18ca61c94]
+          175 lzmesh_encode  (in prof_harness_g2) + 1668  [0x102067524]  lzmesh_enc.c:1815
+          + 175 ???  (in <unknown binary>)  [0x1]
+          +   84 lzmesh_u27_layout  (in prof_harness_g2) + 296,236,...  [0x1020708dc,0x1020708a0,...]  lzmesh_enc.c:0
+          +   48 lzmesh_u27_layout  (in prof_harness_g2) + 280,268,...  [0x1020708cc,0x1020708c0,...]  lzmesh_enc.c:4483
+          +   37 lzmesh_u27_layout  (in prof_harness_g2) + 228,232  [0x102070898,0x10207089c]  lzmesh_enc.c:4477
+          +   2 lzmesh_u27_layout  (in prof_harness_g2) + 312  [0x1020708ec]  lzmesh_enc.c:4488
+          +   2 lzmesh_u27_layout  (in prof_harness_g2) + 436  [0x102070968]  lzmesh_enc.c:4517
+          +   1 lzmesh_u27_layout  (in prof_harness_g2) + 304  [0x1020708e4]  lzmesh_enc.c:4487
+          +   1 lzmesh_u27_layout  (in prof_harness_g2) + 412  [0x102070950]  lzmesh_enc.c:4509
+          80 lzmesh_encode  (in prof_harness_g2) + 2332  [0x1020677bc]  lzmesh_enc.c:1828
+          + 80 lzmesh_u35m6_want  (in prof_harness_g2) + 272  [0x1020662d0]  lzmesh_enc.c:10281
+          +   58 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 120  [0x102077810]  lzmesh_enc.c:9595
+          +   10 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 444,456,...  [0x102077954,0x102077960,...]  lzmesh_enc.c:9599
+          +   5 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 128,124  [0x102077818,0x102077814]  lzmesh_enc.c:9594
+          +   4 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 388  [0x10207791c]  lzmesh_enc.c:9603
+          +   2 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 88  [0x1020777f0]  lzmesh_enc.c:9591
+          +   ! 2 _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+          +   !   2 xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 564  [0x18ca6092c]
+          +   !     2 _xzm_segment_group_find_and_allocate_chunk  (in libsystem_malloc.dylib) + 508  [0x18ca60f9c]
+          +   !       2 _xzm_segment_group_span_mark_smaller  (in libsystem_malloc.dylib) + 220  [0x18ca62408]
+          +   !         2 _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+          +   !           2 mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 260  [0x18cc346b8]
+          +   !             2 mach_absolute_time  (in libsystem_kernel.dylib) + 0,108  [0x18cc2108c,0x18cc210f8]
+          +   1 lzmesh_h6_has_fresh6  (in prof_harness_g2) + 400  [0x102077928]  lzmesh_enc.c:9598
+          14 lzmesh_encode  (in prof_harness_g2) + 2036  [0x102067694]  lzmesh_enc.c:1821
+          + 11 lzmesh_u32_want  (in prof_harness_g2) + 180  [0x102065980]  lzmesh_enc.c:5979
+          + ! 11 lzmesh_u32_tc2_layout  (in prof_harness_g2) + 544,308,...  [0x102071f60,0x102071e74,...]  lzmesh_enc.c:5765
+          + 3 lzmesh_u32_want  (in prof_harness_g2) + 136  [0x102065954]  lzmesh_enc.c:5979
+          9 lzmesh_encode  (in prof_harness_g2) + 1844  [0x1020675d4]  lzmesh_enc.c:1817
+          + 9 lzmesh_u29_want  (in prof_harness_g2) + 140  [0x1020652f4]  lzmesh_enc.c:5001
+          +   9 lzmesh_u29_trail_layout  (in prof_harness_g2) + 528,360,...  [0x102070d44,0x102070c9c,...]  lzmesh_enc.c:4835
+          3 lzmesh_encode  (in prof_harness_g2) + 816  [0x1020671d0]  lzmesh_enc.c:1798
+          + 3 lzmesh_u12_want  (in prof_harness_g2) + 72  [0x102063f34]  lzmesh_enc.c:0
+          1 lzmesh_encode  (in prof_harness_g2) + 1572  [0x1020674c4]  lzmesh_enc.c:1813
+          + 1 lzmesh_u23_want  (in prof_harness_g2) + 136  [0x1020650f8]  lzmesh_enc.c:4208
+          +   1 lzmesh_u23_layout  (in prof_harness_g2) + 132  [0x10207052c]  lzmesh_enc.c:0
+          1 lzmesh_encode  (in prof_harness_g2) + 2132  [0x1020676f4]  lzmesh_enc.c:1823
+          + 1 lzmesh_u33_want  (in prof_harness_g2) + 296  [0x102065eec]  lzmesh_enc.c:7864
+          +   1 lzmesh_u33_scan  (in prof_harness_g2) + 0  [0x102074848]  lzmesh_enc.c:7688
+          1 lzmesh_encode  (in prof_harness_g2) + 2584  [0x1020678b8]  lzmesh_enc.c:1840
+            1 lzmesh_d1_gen_bail  (in prof_harness_g2) + 0  [0x102066700]  lzmesh_enc.c:1475
+
+Total number in stack (recursive counted multiple, when >=5):
+        20       lzmesh_g1_build  (in prof_harness_g2) + 0  [0x10208c4c8]  lzmesh_enc.c:13698
+        20       lzmesh_g1_build  (in prof_harness_g2) + 524  [0x10208c6d4]  lzmesh_enc.c:13684
+        20       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6912
+        17       lzmesh_pack1_solve  (in prof_harness_g2) + 3180  [0x102073968]  lzmesh_enc.c:6964
+        14       _platform_memset  (in libsystem_platform.dylib) + 0  [0x18cc6fa90]
+        14       lzmesh_g1_build  (in prof_harness_g2) + 700  [0x10208c784]  lzmesh_enc.c:13697
+        14       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:0
+        13       _xzm_malloc_large_huge  (in libsystem_malloc.dylib) + 968  [0x18ca804ac]
+        12       mach_absolute_time  (in libsystem_kernel.dylib) + 0  [0x18cc2108c]
+        10       lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 0  [0x102072980]  lzmesh_enc.c:6686
+        10       lzmesh_u35_rank_assign  (in prof_harness_g2) + 0  [0x10207c80c]  lzmesh_enc.c:8135
+        10       xzm_segment_group_free_chunk  (in libsystem_malloc.dylib) + 624  [0x18ca616c8]
+        9       _platform_memmove  (in libsystem_platform.dylib) + 0  [0x18cc6fd60]
+        9       _xzm_reclaim_mark_used_locked  (in libsystem_malloc.dylib) + 60  [0x18ca62e24]
+        9       _xzm_segment_group_span_mark_used  (in libsystem_malloc.dylib) + 124  [0x18ca63718]
+        9       lzmesh_g1_build  (in prof_harness_g2) + 0  [0x10208c4c8]  lzmesh_enc.c:13669
+        9       lzmesh_g1_build  (in prof_harness_g2) + 0  [0x10208c4c8]  lzmesh_enc.c:13700
+        8       _xzm_segment_group_segment_span_free_coalesce  (in libsystem_malloc.dylib) + 248  [0x18ca61ccc]
+        8       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6959
+        8       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6961
+        8       mach_vm_reclaim_try_cancel  (in libsystem_kernel.dylib) + 260  [0x18cc346b8]
+        7       _xzm_reclaim_mark_used  (in libsystem_malloc.dylib) + 0  [0x18ca6029c]
+        7       lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 0  [0x102072980]  lzmesh_enc.c:6687
+        7       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6889
+        7       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6898
+        7       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6932
+        7       lzmesh_u35_rank_assign  (in prof_harness_g2) + 0  [0x10207c80c]  lzmesh_enc.c:8121
+        7       lzmesh_u35_rank_assign  (in prof_harness_g2) + 0  [0x10207c80c]  lzmesh_enc.c:8132
+        7       xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 564  [0x18ca6092c]
+        6       ???  (in <unknown binary>)  [0x4000]
+        6       _xzm_segment_group_clear_chunk  (in libsystem_malloc.dylib) + 44  [0x18ca606a0]
+        6       lzmesh_g1_build  (in prof_harness_g2) + 0  [0x10208c4c8]  lzmesh_enc.c:13668
+        6       lzmesh_h3_split  (in prof_harness_g2) + 0  [0x102081c20]  lzmesh_enc.c:0
+        6       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6869
+        6       lzmesh_s2_mx_best  (in prof_harness_g2) + 0  [0x10208758c]  lzmesh_enc.c:0
+        6       lzmesh_s2_mx_best  (in prof_harness_g2) + 0  [0x10208758c]  lzmesh_enc.c:10806
+        6       lzmesh_s2_mx_best  (in prof_harness_g2) + 0  [0x10208758c]  lzmesh_enc.c:10812
+        6       lzmesh_s2_mx_best  (in prof_harness_g2) + 0  [0x10208758c]  lzmesh_enc.c:10817
+        6       lzmesh_s2_mx_best  (in prof_harness_g2) + 0  [0x10208758c]  lzmesh_enc.c:10819
+        6       lzmesh_s2_mx_best  (in prof_harness_g2) + 0  [0x10208758c]  lzmesh_enc.c:10825
+        6       lzmesh_s2_mx_best  (in prof_harness_g2) + 0  [0x10208758c]  lzmesh_enc.c:10846
+        6       lzmesh_s2_mx_best  (in prof_harness_g2) + 0  [0x10208758c]  lzmesh_enc.c:10870
+        6       lzmesh_u35_rank_assign  (in prof_harness_g2) + 0  [0x10207c80c]  lzmesh_enc.c:8134
+        6       lzmesh_u37_extend  (in prof_harness_g2) + 0  [0x102089328]  lzmesh_enc.c:10631
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:0
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12545
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12546
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12576
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12577
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12589
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12862
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12902
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12909
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:13221
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 1016  [0x10207d490]  lzmesh_enc.c:12511
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 116  [0x10207d10c]  lzmesh_enc.c:12481
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 16944  [0x1020812c8]  lzmesh_enc.c:13221
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 18276  [0x1020817fc]  lzmesh_enc.c:0
+        6       lzmesh_u37_parse  (in prof_harness_g2) + 2780  [0x10207db74]  lzmesh_enc.c:12589
+        6       madvise  (in libsystem_kernel.dylib) + 0  [0x18cc239a8]
+        6       xzm_segment_group_alloc_chunk  (in libsystem_malloc.dylib) + 1416  [0x18ca60c80]
+        5       _xzm_segment_group_find_and_allocate_chunk  (in libsystem_malloc.dylib) + 508  [0x18ca60f9c]
+        5       _xzm_segment_group_span_mark_smaller  (in libsystem_malloc.dylib) + 220  [0x18ca62408]
+        5       getenv  (in libsystem_c.dylib) + 44  [0x18caedf34]
+        5       lzmesh_g1_build  (in prof_harness_g2) + 0  [0x10208c4c8]  lzmesh_enc.c:13732
+        5       lzmesh_g1_build  (in prof_harness_g2) + 1560  [0x10208cae0]  lzmesh_enc.c:13724
+        5       lzmesh_g1_build  (in prof_harness_g2) + 1584  [0x10208caf8]  lzmesh_enc.c:13727
+        5       lzmesh_h3_huf_block  (in prof_harness_g2) + 0  [0x10208a628]  lzmesh_enc.c:16386
+        5       lzmesh_h3_huf_block  (in prof_harness_g2) + 2324  [0x10208af3c]  lzmesh_enc.c:16348
+        5       lzmesh_h3_huf_block  (in prof_harness_g2) + 2460  [0x10208afc4]  lzmesh_enc.c:16348
+        5       lzmesh_h3_huf_block  (in prof_harness_g2) + 2592  [0x10208b048]  lzmesh_enc.c:16348
+        5       lzmesh_h3_huf_block  (in prof_harness_g2) + 2728  [0x10208b0d0]  lzmesh_enc.c:16348
+        5       lzmesh_pack1_canon  (in prof_harness_g2) + 84  [0x102072a50]  lzmesh_enc.c:6724
+        5       lzmesh_pack1_kraft_ok  (in prof_harness_g2) + 0  [0x102072980]  lzmesh_enc.c:6690
+        5       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6872
+        5       lzmesh_pack1_solve  (in prof_harness_g2) + 0  [0x102072cfc]  lzmesh_enc.c:6874
+        5       lzmesh_pack1_solve  (in prof_harness_g2) + 2148  [0x102073560]  lzmesh_enc.c:6914
+        5       lzmesh_s2_mx_best  (in prof_harness_g2) + 0  [0x10208758c]  lzmesh_enc.c:10815
+        5       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12592
+        5       lzmesh_u37_parse  (in prof_harness_g2) + 0  [0x10207d098]  lzmesh_enc.c:12904
+        5       lzmesh_u37_parse  (in prof_harness_g2) + 860  [0x10207d3f4]  lzmesh_enc.c:12486
+        5       os_unfair_lock_lock_with_options  (in libsystem_platform.dylib) + 0  [0x18cc6c920]
+
+Sort by top of stack, same collapsed (when >= 5):
+        lzmesh_u37_parse  (in prof_harness_g2)        7509
+        lzmesh_s2_mx_best  (in prof_harness_g2)        4167
+        lzmesh_pack1_solve  (in prof_harness_g2)        731
+        lzmesh_g1_build  (in prof_harness_g2)        525
+        lzmesh_h3_huf_block  (in prof_harness_g2)        366
+        lzmesh_u27_layout  (in prof_harness_g2)        329
+        lzmesh_u35_acc_put  (in prof_harness_g2)        178
+        lzmesh_h6_has_fresh6  (in prof_harness_g2)        148
+        lzmesh_h3_probe  (in prof_harness_g2)        89
+        _platform_memset  (in libsystem_platform.dylib)        64
+        lzmesh_u35_rank_assign  (in prof_harness_g2)        63
+        lzmesh_h3_split  (in prof_harness_g2)        46
+        _xzm_reclaim_mark_used  (in libsystem_malloc.dylib)        30
+        lzmesh_pack1_kraft_ok  (in prof_harness_g2)        25
+        lzmesh_u32_tc2_layout  (in prof_harness_g2)        24
+        lzmesh_u37_extend  (in prof_harness_g2)        24
+        madvise  (in libsystem_kernel.dylib)        23
+        lzmesh_u29_trail_layout  (in prof_harness_g2)        17
+        mach_absolute_time  (in libsystem_kernel.dylib)        13
+        _platform_memmove  (in libsystem_platform.dylib)        12
+        os_unfair_lock_lock_with_options  (in libsystem_platform.dylib)        11
+        lzmesh_h3_multi  (in prof_harness_g2)        8
+        _xzm_free_tc  (in libsystem_malloc.dylib)        7
+        lzmesh_qm_meta_build  (in prof_harness_g2)        7
+        lzmesh_u32_want  (in prof_harness_g2)        7
+        _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib)        6
+        lzmesh_pack1_canon  (in prof_harness_g2)        6
+
+Binary Images:
+       0x10205c000 -        0x10209140f +prof_harness_g2 (0) <172C21C4-9F65-3E95-9CD3-CA06703691DC> /Users/*/prof_harness_g2
+       0x18c7dc000 -        0x18c82b5f7  libobjc.A.dylib (973.1) <C0680DF6-9900-3C29-A071-95A031686EF8> /usr/lib/libobjc.A.dylib
+       0x18c82c000 -        0x18c83623f  libsharedcache.dylib (0) <117C1ED6-AE11-3D9E-B05B-844F35395552> /usr/lib/libsharedcache.dylib
+       0x18c837000 -        0x18c85dd3b  libdyld.dylib (27062) <62863BCA-DD60-3D32-A9DB-89099BA6F3D7> /usr/lib/system/libdyld.dylib
+       0x18c85e000 -        0x18c91d6e3  dyld (1.0.0 - 27062) <D341DDCB-7969-3A9C-8E03-0CF4751398A9> /usr/lib/dyld
+       0x18c91e000 -        0x18c92101f  libsystem_blocks.dylib (98.1) <6F304731-D95D-3501-B4AD-F2934F7F2446> /usr/lib/system/libsystem_blocks.dylib
+       0x18c922000 -        0x18c9770df  libxpc.dylib (3298.1.1) <0791121F-B5FC-3F84-BF04-115E86D2D882> /usr/lib/system/libxpc.dylib
+       0x18c978000 -        0x18c997c13  libsystem_trace.dylib (1966.1.1) <B48A8E3E-A12A-3342-8321-428B555E965E> /usr/lib/system/libsystem_trace.dylib
+       0x18c998000 -        0x18ca4cf27  libcorecrypto.dylib (2109.0.22) <807AA6C9-5D8A-3CA5-B4CE-FACE5296EF6A> /usr/lib/system/libcorecrypto.dylib
+       0x18ca4d000 -        0x18caa2c5f  libsystem_malloc.dylib (886.0.8) <2339CB57-FE5A-3154-A206-A76059C749EB> /usr/lib/system/libsystem_malloc.dylib
+       0x18caa3000 -        0x18cae919f  libdispatch.dylib (1605.0.2) <022BF08F-0B3A-3225-9E65-16D1553CE90D> /usr/lib/system/libdispatch.dylib
+       0x18caea000 -        0x18caecd2b  libsystem_featureflags.dylib (108) <20C1CAB2-1F13-3426-8146-9CAE9FF2A33D> /usr/lib/system/libsystem_featureflags.dylib
+       0x18caed000 -        0x18cb6fca3  libsystem_c.dylib (1786.0.3) <FBA7B23E-AA60-3A90-9AA4-A7A2E0AD63EE> /usr/lib/system/libsystem_c.dylib
+       0x18cb70000 -        0x18cc05033  libc++.1.dylib (2200.27) <1E9BA4AA-B5DA-3CF3-80AC-4B880049573F> /usr/lib/libc++.1.dylib
+       0x18cc06000 -        0x18cc1feff  libc++abi.dylib (2200.27) <A21743EE-6E1C-3E74-97EA-7AF793DE4BDF> /usr/lib/libc++abi.dylib
+       0x18cc20000 -        0x18cc5e9ab  libsystem_kernel.dylib (13432.1.9) <F63BF418-8F75-34A4-AAF1-8CAF2B9B6A05> /usr/lib/system/libsystem_kernel.dylib
+       0x18cc5f000 -        0x18cc6b91b  libsystem_pthread.dylib (553.0.1) <5A1828C3-CBC2-3B85-BD07-C8ED10021A41> /usr/lib/system/libsystem_pthread.dylib
+       0x18cc6c000 -        0x18cc754f3  libsystem_platform.dylib (402.0.1.0.1) <080E4444-A0FB-3913-9756-4E470015F32F> /usr/lib/system/libsystem_platform.dylib
+       0x18cc76000 -        0x18cca4903  libsystem_info.dylib (603) <BC387AEB-1CEF-3513-92D7-D7F913596711> /usr/lib/system/libsystem_info.dylib
+       0x190dce000 -        0x190dd7b13  libsystem_darwin.dylib (1786.0.3) <4E66C888-993C-3E6A-A8DA-A949C01C5B67> /usr/lib/system/libsystem_darwin.dylib
+       0x191228000 -        0x191239b8b  libsystem_notify.dylib (368) <58FD36D8-37A7-311C-80F2-8E64DD8710CF> /usr/lib/system/libsystem_notify.dylib
+       0x193385000 -        0x19339fd93  libsystem_networkextension.dylib (2340.1.2) <22E1D190-486F-324F-ABA4-F36AB841BFE9> /usr/lib/system/libsystem_networkextension.dylib
+       0x19342d000 -        0x193444247  libsystem_asl.dylib (409) <B4D449B7-A821-3A9A-8019-E917B291F10A> /usr/lib/system/libsystem_asl.dylib
+       0x1943d8000 -        0x1943d8f2f  libobjcMsgSend.dylib (973.1) <41179EDE-DC97-3BBE-8848-6400D12C1436> /usr/lib/objc/libobjcMsgSend.dylib
+       0x195524000 -        0x19552bedf  libsystem_symptoms.dylib (2394.0.4) <60EE7884-9F4E-3184-A6AC-FA40A7A0297D> /usr/lib/system/libsystem_symptoms.dylib
+       0x1998bc000 -        0x1998f6aeb  libsystem_containermanager.dylib (833.0.8.0.1) <08A57205-555D-3792-8931-9D5B585AF326> /usr/lib/system/libsystem_containermanager.dylib
+       0x19af0f000 -        0x19af13317  libsystem_configuration.dylib (1446) <F3EB66A7-7A24-3AE5-B6E8-9A37BB00F119> /usr/lib/system/libsystem_configuration.dylib
+       0x19af14000 -        0x19af1ae03  libsystem_sandbox.dylib (3051.0.52) <1E892B56-092E-3832-BDE3-DCE356D7A4FA> /usr/lib/system/libsystem_sandbox.dylib
+       0x19c3d8000 -        0x19c3d8f2f  libobjcMsgSend1.dylib (973.1) <B40D9B2A-E1EE-37ED-8004-711A1F263DE1> /usr/lib/objc/libobjcMsgSend1.dylib
+       0x19caf8000 -        0x19cafaf93  libquarantine.dylib (217.0.4) <7FD4AE22-86EF-382B-83F5-ADF9336C1160> /usr/lib/system/libquarantine.dylib
+       0x19d20a000 -        0x19d2101e7  libsystem_coreservices.dylib (203) <57248E07-11A5-3857-918E-4A3A63B69FE8> /usr/lib/system/libsystem_coreservices.dylib
+       0x19d7d2000 -        0x19d80fb27  libsystem_m.dylib (3326.0.1) <A3FB340F-3ED5-30F4-8B64-9D5860F64D35> /usr/lib/system/libsystem_m.dylib
+       0x19d811000 -        0x19d8144f7  libmacho.dylib (27062) <50DEADEC-3E99-3519-AFC3-4A3FEB3F14C3> /usr/lib/system/libmacho.dylib
+       0x19d82e000 -        0x19d83a707  libcommonCrypto.dylib (600041) <41C99F45-C5E6-39DB-B1F2-A1BEA9D242A4> /usr/lib/system/libcommonCrypto.dylib
+       0x19d83b000 -        0x19d844c87  libunwind.dylib (2200.5) <3070AB81-B082-39E8-8A00-EF88DDE9AC47> /usr/lib/system/libunwind.dylib
+       0x19d84c000 -        0x19d8567eb  libcopyfile.dylib (260.0.3) <72D95AF9-BF5E-3A84-81A6-BCC5BDB99857> /usr/lib/system/libcopyfile.dylib
+       0x19d857000 -        0x19d85a8bf  libcompiler_rt.dylib (103.4) <DFB5CE7F-A36E-36AA-BECE-1392D3D43607> /usr/lib/system/libcompiler_rt.dylib
+       0x19d85b000 -        0x19d860077  libsystem_collections.dylib (1786.0.3) <1E8022D4-5A37-3A7A-8936-603E6FA88358> /usr/lib/system/libsystem_collections.dylib
+       0x19d861000 -        0x19d863f1f  libsystem_secinit.dylib (182) <DE037464-4C5D-3E96-A33F-2A4557CC6A20> /usr/lib/system/libsystem_secinit.dylib
+       0x19d864000 -        0x19d86697f  libremovefile.dylib (96) <E6E6DFCF-6B2C-3F30-A59D-816CAB1190CE> /usr/lib/system/libremovefile.dylib
+       0x19d867000 -        0x19d867e27  libkeymgr.dylib (31) <5EC997EF-3ADA-360B-9FCD-5F940C83FA4E> /usr/lib/system/libkeymgr.dylib
+       0x19d868000 -        0x19d870af7  libsystem_dnssd.dylib (3111.0.5.0.1) <DE22096F-1E5B-3D6E-8164-771582DD6391> /usr/lib/system/libsystem_dnssd.dylib
+       0x19d871000 -        0x19d875f1b  libcache.dylib (95) <80BAE197-E285-3F6E-A1EE-B77FE37D7E5D> /usr/lib/system/libcache.dylib
+       0x19d876000 -        0x19d8778f3  libSystem.B.dylib (1359) <4FDC9AA6-B344-37FE-B8C6-A4C94A038F57> /usr/lib/libSystem.B.dylib
+       0x1a43d8000 -        0x1a43d8f2f  libobjcMsgSend2.dylib (973.1) <BD27A84B-C9AE-3282-BBEA-3B6119837B5A> /usr/lib/objc/libobjcMsgSend2.dylib
+       0x1ac3d8000 -        0x1ac3d8f2f  libobjcMsgSend3.dylib (973.1) <C0860D68-DDFC-3BD7-8B06-DB0645CBBED4> /usr/lib/objc/libobjcMsgSend3.dylib
+       0x1b43d8000 -        0x1b43d8f2f  libobjcMsgSend4.dylib (973.1) <A6153BF5-622B-3B01-81B6-F64A365EF613> /usr/lib/objc/libobjcMsgSend4.dylib
+       0x1bc3d8000 -        0x1bc3d8f2f  libobjcMsgSend5.dylib (973.1) <3913A71C-B29A-3AEA-820B-BEC40AC1861A> /usr/lib/objc/libobjcMsgSend5.dylib
+       0x1c43d8000 -        0x1c43d8f2f  libobjcMsgSend6.dylib (973.1) <9BC523A3-E167-3F6C-8CAE-0F3EBA671791> /usr/lib/objc/libobjcMsgSend6.dylib
+       0x1cc3d8000 -        0x1cc3d8f2f  libobjcMsgSend7.dylib (973.1) <248B7BCE-5B4C-34C7-A340-43D5228628C5> /usr/lib/objc/libobjcMsgSend7.dylib
+       0x1d43d8000 -        0x1d43d8f2f  libobjcMsgSend8.dylib (973.1) <3E041BAD-A8E8-3069-B741-78CD1A45B176> /usr/lib/objc/libobjcMsgSend8.dylib
+       0x1dc3d8000 -        0x1dc3d8f2f  libobjcMsgSend9.dylib (973.1) <34A67969-21A0-39D6-BB81-8FDA5A2409DB> /usr/lib/objc/libobjcMsgSend9.dylib
+       0x1e43d8000 -        0x1e43d8f2f  libobjcMsgSend10.dylib (973.1) <678186C0-8EAD-3B35-8CBB-00285B41E4A0> /usr/lib/objc/libobjcMsgSend10.dylib
+       0x1ec3d8000 -        0x1ec3d8f2f  libobjcMsgSend11.dylib (973.1) <E05CB08C-E956-36FA-8967-AE8E346A8D2C> /usr/lib/objc/libobjcMsgSend11.dylib
+       0x2143d8000 -        0x2143d8f2f  libobjcMsgSend12.dylib (973.1) <10AB03AA-FF1F-3FDC-9DFB-BFC40042C501> /usr/lib/objc/libobjcMsgSend12.dylib
+       0x21c3d8000 -        0x21c3d8f2f  libobjcMsgSend13.dylib (973.1) <ABF53427-FA6F-3D0D-8F9D-7AD795CA5C92> /usr/lib/objc/libobjcMsgSend13.dylib
+       0x2243d8000 -        0x2243d8f2f  libobjcMsgSend14.dylib (973.1) <9A844C46-A6DA-34D4-8EBF-2AD775C30684> /usr/lib/objc/libobjcMsgSend14.dylib
+       0x22c3d8000 -        0x22c3d8f2f  libobjcMsgSend15.dylib (973.1) <7C995666-2B2D-3284-AA0A-EBF7C922838E> /usr/lib/objc/libobjcMsgSend15.dylib
+       0x2343d8000 -        0x2343d8f2f  libobjcMsgSend16.dylib (973.1) <B6C0E14B-53AE-3E22-9ED5-1729C49F46F2> /usr/lib/objc/libobjcMsgSend16.dylib
+       0x23c3d8000 -        0x23c3d8f2f  libobjcMsgSend17.dylib (973.1) <07B4CF85-251B-301B-832B-20B315A59E19> /usr/lib/objc/libobjcMsgSend17.dylib
+       0x2443d8000 -        0x2443d8f2f  libobjcMsgSend18.dylib (973.1) <43E575B7-04DB-3999-A633-1A3B638BA6E3> /usr/lib/objc/libobjcMsgSend18.dylib
+       0x24c3d8000 -        0x24c3d8f2f  libobjcMsgSend19.dylib (973.1) <736F4D85-76F7-3B28-8D87-C07E8F7A0EF4> /usr/lib/objc/libobjcMsgSend19.dylib
+       0x2543d8000 -        0x2543d8f2f  libobjcMsgSend20.dylib (973.1) <74E67C8B-6BCA-3184-A18E-A97F370052C6> /usr/lib/objc/libobjcMsgSend20.dylib
+       0x25c3d8000 -        0x25c3d8f2f  libobjcMsgSend21.dylib (973.1) <CC0D732F-98E7-3888-9E15-70984DA2FB04> /usr/lib/objc/libobjcMsgSend21.dylib
+       0x2643d8000 -        0x2643d8f2f  libobjcMsgSend22.dylib (973.1) <85A60286-5DE3-32BA-B18C-2A498B065C88> /usr/lib/objc/libobjcMsgSend22.dylib
+       0x26c3d8000 -        0x26c3d8f2f  libobjcMsgSend23.dylib (973.1) <5452A0D2-6B19-39BE-ADDD-80B7BCDE3A98> /usr/lib/objc/libobjcMsgSend23.dylib
+       0x2743d8000 -        0x2743d8f2f  libobjcMsgSend24.dylib (973.1) <94BBF2D6-722B-350D-8557-4D25A8E8D53A> /usr/lib/objc/libobjcMsgSend24.dylib
+       0x27c3d8000 -        0x27c3d8f2f  libobjcMsgSend25.dylib (973.1) <35481387-5A8E-3AE4-86A6-94CEB3CC8726> /usr/lib/objc/libobjcMsgSend25.dylib
+       0x2943d8000 -        0x2943d8f2f  libobjcMsgSend26.dylib (973.1) <9E0C8664-E7F4-39D1-AAFC-BD92B255E4E8> /usr/lib/objc/libobjcMsgSend26.dylib
+       0x29c3d8000 -        0x29c3d8f2f  libobjcMsgSend27.dylib (973.1) <FD424935-55A9-3650-955A-EED3441A1D19> /usr/lib/objc/libobjcMsgSend27.dylib
+       0x2a43d8000 -        0x2a43d8f2f  libobjcMsgSend28.dylib (973.1) <09BA7B97-7DF7-3C7F-932A-B6847662FC49> /usr/lib/objc/libobjcMsgSend28.dylib
+       0x2ac3d8000 -        0x2ac3d8f2f  libobjcMsgSend29.dylib (973.1) <36D5BA3F-2139-30B0-8558-556764BE9813> /usr/lib/objc/libobjcMsgSend29.dylib
+       0x2b43d8000 -        0x2b43d8f2f  libobjcMsgSend30.dylib (973.1) <9F05564A-9D12-372C-98FC-E9F0E6BE4F04> /usr/lib/objc/libobjcMsgSend30.dylib
+       0x2b90f2000 -        0x2b90f8fe5  libRosetta.dylib (385) <E359944B-D230-33F9-A04E-0C3B17C3326E> /usr/lib/libRosetta.dylib
+       0x2b9ae1000 -        0x2b9ae475b  libsystem_darwindirectory.dylib (129.0.1) <61264923-2AA5-3658-B8C4-550C71E9D4B3> /usr/lib/system/libsystem_darwindirectory.dylib
+       0x2b9ae5000 -        0x2b9aefd9b  libsystem_eligibility.dylib (446.1.3) <EDDE8E9C-A2CF-3931-BBB3-321CB852EB30> /usr/lib/system/libsystem_eligibility.dylib
+       0x2b9af0000 -        0x2b9af942b  libsystem_sanitizers.dylib (32) <7138ED99-7AA0-34EA-B35B-20EF6ADB1EED> /usr/lib/system/libsystem_sanitizers.dylib
+       0x2b9afa000 -        0x2b9afaa13  libsystem_trial.dylib (511) <6AE48824-EC44-3A8C-B501-BE57DBE892E7> /usr/lib/system/libsystem_trial.dylib
+       0x2bc3d8000 -        0x2bc3d8f2f  libobjcMsgSend31.dylib (973.1) <0985E20F-78C3-3466-A2B2-DBB95F7104A3> /usr/lib/objc/libobjcMsgSend31.dylib
+       0x2c43d8000 -        0x2c43d8f2f  libobjcMsgSend32.dylib (973.1) <0D309D58-D576-3E5D-AD4B-6D55AB491702> /usr/lib/objc/libobjcMsgSend32.dylib
+       0x2cc3d8000 -        0x2cc3d8f2f  libobjcMsgSend33.dylib (973.1) <346E0484-48FA-369B-8A64-93B5F5341CFE> /usr/lib/objc/libobjcMsgSend33.dylib
+       0x2d43d8000 -        0x2d43d8f2f  libobjcMsgSend34.dylib (973.1) <6A31F809-BCBE-3E01-A367-E91FDACCE324> /usr/lib/objc/libobjcMsgSend34.dylib

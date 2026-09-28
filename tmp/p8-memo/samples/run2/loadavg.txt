@@ -1,0 +1,2 @@
+16:57  up 2 days, 22:21, 5 users, load averages: 100.05 926.63 849.09
+dec-e09-g4-textlike: 16:58  up 2 days, 22:22, 5 users, load averages: 807.58 974.35 874.45

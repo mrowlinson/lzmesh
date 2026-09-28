@@ -1,0 +1,12 @@
+LOADLOG p8-t2 (threshold: 1-min < 20 = 2x ncpu10)
+16:40 rec0 759.77 (start; timing forbidden)
+16:42 rec1 257.80 (worktree up; code+batteries only)
+16:57 rec2 2.82 (transient <20 BUT full battery running; unusable, no claim)
+16:58 rec3 590.79 (spike back)
+17:21 rec4 976.64 (battery running)
+17:35 rec5 320.44 (pgo build)
+17:40 rec6 70.97 (pgo battery running)
+17:44 rec7 61.45 (profile runs; pct-attribution valid)
+17:53 rec8 109.35 (bench TSV pair start; noise-record only)
+17:54 rec9 99.84 (bench TSV pair end; 0/24 separated -> UNMEASURED absolute)
+VERDICT: no quiet window; absolute uplift UNMEASURED. uplift via pct-attribution.
