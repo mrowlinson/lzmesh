@@ -3087,6 +3087,45 @@ unsigned lzmesh_u19_runs(const uint8_t *src, size_t size, unsigned *minr) {
     return k;
 }
 
+/* P4-N3: fail-fast gate for the (k>=2 && mn>=RMIN) run-split predicate.
+ * Returns 1 with out k/mn filled EXACT (the values u19_runs would return)
+ * iff kk>=2 && mn>=RMIN; else 0 (outs untouched, may be NULL).
+ * Equivalence: mn<RMIN iff some run closes with length<RMIN, decided at
+ * that run's end (fail-fast); otherwise the full scan runs u19_runs'
+ * identical counter statements, so filled (k,mn) are exact and the
+ * predicate matches `u19_runs(...)>=2 && mn>=RMIN` on all inputs. */
+int lzmesh_u19_gate(const uint8_t *src, size_t size, unsigned *k,
+                    unsigned *mn) {
+    unsigned kk, cur, m;
+    size_t i;
+    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    kk = 1u;
+    cur = 1u;
+    m = (unsigned)size; /* <=MAX, fits */
+    for (i = 1u; i < size; i++) {
+        if (src[i] == src[i - 1u]) {
+            cur++;
+        } else {
+            if (cur < LZMESH_U19_RMIN)
+                return 0; /* short run closes: mn decided */
+            kk++;
+            if (cur < m)
+                m = cur;
+            cur = 1u;
+        }
+    }
+    if (cur < m)
+        m = cur;
+    if (kk < 2u || m < LZMESH_U19_RMIN)
+        return 0;
+    if (k != NULL)
+        *k = kk;
+    if (mn != NULL)
+        *mn = m;
+    return 1;
+}
+
 int lzmesh_u19_layout(const uint8_t *src, size_t size, uint32_t *k,
                       uint32_t *lenC, uint32_t *lenB, uint32_t *modes,
                       uint32_t *bo, uint32_t *fo) {
@@ -3101,8 +3140,7 @@ int lzmesh_u19_layout(const uint8_t *src, size_t size, uint32_t *k,
     if (k == NULL || lenC == NULL || lenB == NULL || modes == NULL
         || bo == NULL || fo == NULL)
         return 0;
-    kk = lzmesh_u19_runs(src, size, &mn);
-    if (kk < 2u || mn < LZMESH_U19_RMIN)
+    if (!lzmesh_u19_gate(src, size, &kk, &mn))
         return 0;
     lc = 0u;
     have_first = 0;
@@ -3162,8 +3200,7 @@ int lzmesh_u19_want(const uint8_t *src, size_t size, int level) {
         return 0;
     if (level != 1 && level != 5 && level != 9)
         return 0; /* L0 excluded: no finding (S5.7c) */
-    kk = lzmesh_u19_runs(src, size, &mn);
-    if (kk < 2u || mn < LZMESH_U19_RMIN)
+    if (!lzmesh_u19_gate(src, size, &kk, &mn))
         return 0; /* k==1 owned by u9; short runs U19-R12 */
     { /* u25 E2b: 9B-blocked? terminator/RAW : exact (frozen).
        * u26 E2c veto (rlast<10->RAW) removed (too broad, E2b->E1);
@@ -3172,7 +3209,8 @@ int lzmesh_u19_want(const uint8_t *src, size_t size, int level) {
         unsigned _kk, _mn, _t;
         size_t _pos, _q;
         int _blocked = 0;
-        _kk = lzmesh_u19_runs(src, size, &_mn);
+        _kk = kk; /* P4-N3: reuse gate-filled exact (gate passed above) */
+        _mn = mn;
         if (_kk >= 2u && _mn >= LZMESH_U19_RMIN) {
             _pos = 0u;
             for (_t = 0u; _t < _kk; _t++) {
@@ -3228,7 +3266,11 @@ size_t lzmesh_u19_emit(uint8_t *dst, size_t dst_capacity,
         unsigned _kk, _mn, _t;
         size_t _pos, _q;
         int _blocked = 0;
-        _kk = lzmesh_u19_runs(src, size, &_mn);
+        /* P4-N3: gate-first; re-walk below runs only when gate passes. */
+        if (!lzmesh_u19_gate(src, size, &_kk, &_mn)) {
+            _kk = 0u;
+            _mn = 0u;
+        }
         if (_kk >= 2u && _mn >= LZMESH_U19_RMIN) {
             _pos = 0u;
             for (_t = 0u; _t < _kk; _t++) {
@@ -13063,8 +13105,7 @@ static uint32_t lzmesh_u37_round32(uint32_t n) {
  * vetoes). Returns 1 iff u37 (LZ + HUF fallback) must decline. */
 static int lzmesh_u37_owned(const uint8_t *src, size_t size) {
     unsigned char seen[256];
-    unsigned runs = 0u, maxr = 0u, cur = 0u, mn = 0u;
-    int fresh = 1;
+    unsigned runs = 0u, maxr = 0u, cur = 0u;
     size_t i;
     if (src == NULL || size == 0u)
         return 1;
@@ -13078,27 +13119,33 @@ static int lzmesh_u37_owned(const uint8_t *src, size_t size) {
         if (p18 != 0 && (size_t)p18 * 2u <= size)
             return 1;
     }
-    if (lzmesh_u19_runs(src, size, &mn) >= 2u && mn >= LZMESH_U19_RMIN)
+    /* P4-N3: gate-first (fail-fast at first short run; predicate-exact). */
+    if (lzmesh_u19_gate(src, size, NULL, NULL))
         return 1;
     for (i = 0u; i < 256u; i++)
         seen[i] = 0u;
-    for (i = 0u; i < size; i++) {
-        if (i == 0u || src[i] != src[i - 1u]) {
+    /* P4-N3: i=0 iteration unrolled (runs=1, cur=1, head fresh); a repeat
+     * head decides the predicate false (runs>=3 && fresh && maxr<64 needs
+     * fresh) so return 0 at once. Arrival at the tail implies fresh. */
+    seen[src[0]] = 1u;
+    runs = 1u;
+    cur = 1u;
+    for (i = 1u; i < size; i++) {
+        if (src[i] != src[i - 1u]) {
             runs++;
             if (cur > maxr)
                 maxr = cur;
             cur = 1u;
             if (seen[src[i]])
-                fresh = 0;
-            else
-                seen[src[i]] = 1u;
+                return 0;
+            seen[src[i]] = 1u;
         } else {
             cur++;
         }
     }
     if (cur > maxr)
         maxr = cur;
-    if (runs >= 3u && fresh && maxr < 64u)
+    if (runs >= 3u && maxr < 64u)
         return 1;
     return 0;
 }
