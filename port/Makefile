@@ -18,6 +18,10 @@
 
 CC ?= cc
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra -Iinclude
+# P3-N2: LZMESH_SCALAR=1 (make var) forces scalar codec paths (NEON off).
+ifdef LZMESH_SCALAR
+CFLAGS += -DLZMESH_SCALAR=$(LZMESH_SCALAR)
+endif
 AR ?= ar
 
 SRC := $(wildcard src/*.c)
