@@ -1017,40 +1017,12 @@ static uint32_t lz_u6h_rev(uint32_t code, uint32_t len) {
     return r;
 }
 
-/* Peek nbits<=10 LSB-first from lane at bitpos; zero-pads past lane end
- * (S3.4: speculative peek never fails; consume gates below).
- * P2-bitio: 3-byte window + shift/mask (cap is a byte multiple, so
- * byte-granular zero-pad == the old per-bit pos<avail test). */
-static uint32_t lz_u6h_peek(const struct lz_u3_lane *lane, uint32_t nbits) {
-    size_t avail;
-    size_t pos;
-    size_t byte_off;
-    size_t avail_bytes;
-    uint32_t sh;
-    uint32_t b0;
-    uint32_t b1;
-    uint32_t b2;
-    if (lane == NULL || lane->p == NULL || nbits > (uint32_t)10) {
-        return (uint32_t)0;
-    }
-    avail = lz_u3_lane_cap(lane);
-    pos = lane->bitpos;
-    if (pos >= avail || nbits == (uint32_t)0) {
-        return (uint32_t)0;
-    }
-    byte_off = pos >> 3;
-    sh = (uint32_t)(pos & (size_t)7);
-    avail_bytes = avail >> 3;
-    b0 = (byte_off < avail_bytes) ? (uint32_t)lane->p[byte_off] : (uint32_t)0;
-    b1 = (byte_off + (size_t)1 < avail_bytes)
-             ? (uint32_t)lane->p[byte_off + (size_t)1]
-             : (uint32_t)0;
-    b2 = (byte_off + (size_t)2 < avail_bytes)
-             ? (uint32_t)lane->p[byte_off + (size_t)2]
-             : (uint32_t)0;
-    return (((b0 | (b1 << 8) | (b2 << 16)) >> sh) &
-            (((uint32_t)1 << nbits) - (uint32_t)1));
-}
+/* P6-symphoist: lz_u6h_peek folded into lz_u6h_decode_sym_fast below
+ * (sole caller was decode_sym). Peek body preserved verbatim in the
+ * slow branch; fast branch skips the 3 per-byte guards when
+ * byte_off+2 < cap_bytes (all 3 loads provably in-bounds).
+ * Distribution (probe, pinned corpus + alpha-64k x4 levels): 100% of
+ * valid symbols take the fast branch (peek_slow=0, peek_empty=0). */
 
 /* Read nbits<=32 consumed bits LSB-first; all must be in-bounds (fixed
  * header fields; S3.4 equality bitpos==len*8 passes via <= when nbits 0,
@@ -1175,30 +1147,77 @@ static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
     return LZ_U3_OK;
 }
 
-/* Decode one symbol from lane via maxlen-bit table peek; consumes len bits
- * (strict: consumed bits must be in-bounds). */
-static int lz_u6h_decode_sym(struct lz_u3_lane *lane, const uint16_t *tab,
-                             uint32_t maxlen, uint32_t *sym) {
+/* Decode one symbol via maxlen-bit table peek; consumes len bits
+ * (strict: consumed bits must be in-bounds).
+ * P6-symphoist: cached-cap form. p/cap_bits/cap_bytes are snapshotted
+ * once per substream (p/bs_end invariant; only bitpos advances), so
+ * the 2 lane_cap calls + NULL/range re-checks per symbol are gone.
+ * Caller guarantees: tab != NULL, sym != NULL, maxlen in {5,10}
+ * (both substream sites pass stack tables, &v, 5/10 — the old entry
+ * checks were vacuous there). Verdict equivalence vs old decode_sym:
+ * peek==0 when p==NULL (old peek NULL leg) or pos>=cap (old empty
+ * leg; nbits==maxlen!=0); slow branch is the old 3-guard window
+ * verbatim; len/p/cap FAILs fire in the same order with the same
+ * operands (cap_bits == lane_cap bit-for-bit: same NULL/e<p guards,
+ * same (e-p)*8 arithmetic). Bad-bs_end/p!=NULL collapses to the p
+ * FAIL instead of the cap FAIL — same FAIL verdict either way. */
+static int lz_u6h_decode_sym_fast(const uint8_t *p, size_t cap_bits,
+                                  size_t cap_bytes, size_t *bpos,
+                                  const uint16_t *tab, uint32_t maxlen,
+                                  uint32_t *sym) {
+    size_t pos = *bpos;
+    size_t byte_off;
+    uint32_t sh;
+    uint32_t b0;
+    uint32_t b1;
+    uint32_t b2;
+    uint32_t peek;
     uint32_t e;
     uint32_t len;
-    if (lane == NULL || tab == NULL || sym == NULL || maxlen == (uint32_t)0 ||
-        maxlen > (uint32_t)10) {
-        return LZ_U3_FAIL;
+    if (p == NULL || pos >= cap_bits) {
+        peek = (uint32_t)0;
+    } else {
+        byte_off = pos >> 3;
+        sh = (uint32_t)(pos & (size_t)7);
+        if (byte_off + (size_t)2 < cap_bytes) {
+            b0 = (uint32_t)p[byte_off];
+            b1 = (uint32_t)p[byte_off + (size_t)1];
+            b2 = (uint32_t)p[byte_off + (size_t)2];
+        } else {
+            b0 = (byte_off < cap_bytes) ? (uint32_t)p[byte_off] : (uint32_t)0;
+            b1 = (byte_off + (size_t)1 < cap_bytes)
+                     ? (uint32_t)p[byte_off + (size_t)1]
+                     : (uint32_t)0;
+            b2 = (byte_off + (size_t)2 < cap_bytes)
+                     ? (uint32_t)p[byte_off + (size_t)2]
+                     : (uint32_t)0;
+        }
+        peek = (((b0 | (b1 << 8) | (b2 << 16)) >> sh) &
+                (((uint32_t)1 << maxlen) - (uint32_t)1));
     }
-    e = tab[lz_u6h_peek(lane, maxlen)];
+    e = tab[peek];
     len = e >> 8;
     if (len == (uint32_t)0 || len > maxlen) {
         return LZ_U3_FAIL;
     }
-    if (lane->p == NULL) {
+    if (p == NULL) {
         return LZ_U3_FAIL;
     }
-    if (lane->bitpos + (size_t)len > lz_u3_lane_cap(lane)) {
+    if (pos + (size_t)len > cap_bits) {
         return LZ_U3_FAIL;
     }
-    lane->bitpos += (size_t)len;
+    *bpos = pos + (size_t)len;
     *sym = e & (uint32_t)0xFF;
     return LZ_U3_OK;
+}
+
+/* P6-symphoist: write cached bitpos back to lanes (success exit + every
+ * post-snapshot FAIL exit, so lanes always reflect consumed bits). */
+static void lz_u6h_sync_bitpos(struct lz_u3_lanes *lanes, const size_t *bpos) {
+    int k;
+    for (k = 0; k < 8; k++) {
+        lanes->l[k].bitpos = bpos[k];
+    }
 }
 
 /* One HUFFMAN substream (S3.8/Q4): 11x3b meta + 32b bitmap from lane 0,
@@ -1212,6 +1231,12 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
     uint8_t main_lens[256];
     uint16_t main_tab[1024];
     uint8_t tmp[256];
+    /* P6-symphoist: hoisted per-lane caps (p/bs_end invariant across the
+     * substream; bitpos cached, synced back on every exit below). */
+    const uint8_t *lp[8];
+    size_t cap_bits[8];
+    size_t cap_bytes[8];
+    size_t bpos[8];
     uint32_t bitmap = (uint32_t)0;
     uint32_t used = (uint32_t)0;
     uint32_t maxmeta = (uint32_t)0;
@@ -1221,6 +1246,7 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
     uint32_t pos;
     uint32_t k;
     uint32_t li;
+    int sk;
     if (lanes == NULL || out == NULL || count == (uint32_t)0) {
         return LZ_U3_FAIL;
     }
@@ -1256,11 +1282,29 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
             used += (uint32_t)8;
         }
     }
+    /* P6-symphoist: snapshot after the header reads above (they advanced
+     * l[0].bitpos via read_bits). cap_bits == lane_cap bit-for-bit. */
+    for (sk = 0; sk < 8; sk++) {
+        const uint8_t *sp = lanes->l[sk].p;
+        const uint8_t *se = lanes->l[sk].bs_end;
+        if (sp == NULL || se == NULL || se < sp) {
+            lp[sk] = NULL;
+            cap_bits[sk] = (size_t)0;
+            cap_bytes[sk] = (size_t)0;
+        } else {
+            lp[sk] = sp;
+            cap_bytes[sk] = (size_t)(se - sp);
+            cap_bits[sk] = cap_bytes[sk] * (size_t)8;
+        }
+        bpos[sk] = lanes->l[sk].bitpos;
+    }
     for (i = (uint32_t)0; i < used; i++) {
         uint32_t v = (uint32_t)0;
         /* P2-bitio: wrapping lane cursor == i%8, no modulo. */
-        if (lz_u6h_decode_sym(&lanes->l[li], meta_tab, (uint32_t)5, &v) !=
-            LZ_U3_OK) {
+        if (lz_u6h_decode_sym_fast(lp[li], cap_bits[li], cap_bytes[li],
+                                   &bpos[li], meta_tab, (uint32_t)5,
+                                   &v) != LZ_U3_OK) {
+            lz_u6h_sync_bitpos(lanes, bpos);
             return LZ_U3_FAIL;
         }
         li++;
@@ -1268,6 +1312,7 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
             li = (uint32_t)0;
         }
         if (v > (uint32_t)10) {
+            lz_u6h_sync_bitpos(lanes, bpos);
             return LZ_U3_FAIL; /* meta syms are lengths 0..10 */
         }
         tmp[i] = (uint8_t)v;
@@ -1290,18 +1335,22 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
         }
     }
     if (lz_u2_maxlen_ok(maxmain, 0) != LZ_U2_OK) {
+        lz_u6h_sync_bitpos(lanes, bpos);
         return LZ_U3_FAIL; /* main cap 10 (vacuous via meta) */
     }
     if (lz_u6h_build(main_lens, (uint32_t)256, (uint32_t)10, main_tab,
                      (uint32_t)1024) != LZ_U3_OK) {
+        lz_u6h_sync_bitpos(lanes, bpos);
         return LZ_U3_FAIL;
     }
     li = (uint32_t)0;
     for (i = (uint32_t)0; i < count; i++) {
         uint32_t v = (uint32_t)0;
         /* P2-bitio: wrapping lane cursor == i%8, no modulo. */
-        if (lz_u6h_decode_sym(&lanes->l[li], main_tab, (uint32_t)10, &v) !=
-            LZ_U3_OK) {
+        if (lz_u6h_decode_sym_fast(lp[li], cap_bits[li], cap_bytes[li],
+                                   &bpos[li], main_tab, (uint32_t)10,
+                                   &v) != LZ_U3_OK) {
+            lz_u6h_sync_bitpos(lanes, bpos);
             return LZ_U3_FAIL;
         }
         li++;
@@ -1310,6 +1359,7 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
         }
         out[i] = (uint8_t)v;
     }
+    lz_u6h_sync_bitpos(lanes, bpos);
     return LZ_U3_OK;
 }
 
