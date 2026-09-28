@@ -1,0 +1,1 @@
+dec file=enc/s22-100k.e01 iters=17000 enc=50572 dec=100000 secs=93.01 ms_per_op=5.471 MB_s=18.3

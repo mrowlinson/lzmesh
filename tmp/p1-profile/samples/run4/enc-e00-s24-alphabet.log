@@ -1,0 +1,1 @@
+enc level=0xe00 file=corpus/s24-n65536-alphabet-0xe09.bin iters=5000 in=65536 out=58568 secs=20.90 ms_per_op=4.18 MB_s=15.7
