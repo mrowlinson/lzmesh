@@ -1,0 +1,1 @@
+dec file=enc/s21-256k.e05 iters=43000 enc=234032 dec=262144 secs=26.91 ms_per_op=0.626 MB_s=418.9
