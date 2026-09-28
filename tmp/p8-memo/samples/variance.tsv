@@ -1,0 +1,9 @@
+tag	run1_selfpct	run2_selfpct	run3_selfpct	med	min	max	p7_med	p7_delta	run1_mbs	run2_mbs	run3_mbs	mbs_swing
+dec-e09-s21-alphabet	95.4	92.5	95.1	95.1	92.5	95.4	94.8	+0.3	305.9	131.9	232.5	2.3x
+dec-e05-s21-alphabet	93.8	94.3	95.7	94.3	93.8	95.7	95.4	-1.1	220.0	91.8	320.9	3.5x
+dec-e01-s22-alphabet	84.4	85.1	84.0	84.4	84.0	85.1	85.9	-1.5	176.3	131.0	118.1	1.5x
+dec-e09-g4-textlike	13.5	14.1	13.7	13.7	13.5	14.1	13.7	0.0	141.5	102.5	59.8	2.4x
+# selfpct = lz_u6h_substream self% of all samples (twin -g -O2, ~10.2-10.8k samples/config, macOS sample(1) 14s @ 1ms)
+# p7_med = HOTSPOTS-P7.md sec6 5-run medians (base 4d107cc0, port/ identical at 26339400)
+# mbs = harness MB/s per run (wall clock, load-confounded); swing = max/min
+# loads (1-min): run1 783-808, run2 768-965 (mid-run) + g4-rerun 100-807, run3 857-943, lines 839-943; P7 runs 1-3 were quiet (30-50)

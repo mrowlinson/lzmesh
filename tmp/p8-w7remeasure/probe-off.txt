@@ -1,0 +1,9 @@
+== STOCK-OFF ==
+  out=29
+PROBE ownedheavy w12=6(h0/m0) w18=2(h0/m0) wruns=3(h0/m0) wgate=2(derive0/miss0) wown=0(h0/m0) raw12=6 raw18=2 rawruns=3 rawgate=2 ostock=0 ofast=0
+  out=79704
+PROBE text w12=8(h0/m0) w18=4(h0/m0) wruns=6(h0/m0) wgate=2(derive0/miss0) wown=0(h0/m0) raw12=14 raw18=10 rawruns=6 rawgate=8 ostock=6 ofast=0
+  out=32799
+PROBE mixed w12=8(h0/m0) w18=4(h0/m0) wruns=6(h0/m0) wgate=2(derive0/miss0) wown=0(h0/m0) raw12=14 raw18=10 rawruns=6 rawgate=8 ostock=6 ofast=0
+  out=27
+PROBE zeros w12=0(h0/m0) w18=0(h0/m0) wruns=0(h0/m0) wgate=0(derive0/miss0) wown=0(h0/m0) raw12=0 raw18=0 rawruns=0 rawgate=0 ostock=0 ofast=0
