@@ -8700,6 +8700,59 @@ static void lzmesh_u35_put(uint8_t *base, unsigned *pos, unsigned val,
     }
 }
 
+/* P6-W4 word accumulator: per-lane 64b bit buffer, 4B word flush.
+ * Bit-identical to u35_put: bits pack LSB-first, bytes leave the lane in
+ * order with each byte written exactly once; tail flush writes ceil(bits/8)
+ * bytes; pads beyond stay 0 (callers pre-zero lanes). *pos advances by n
+ * per put, so the count/emit skew guards keep their exact verdicts.
+ * Measured n: 0..14 + 32 (probe: e00 262K puts/enc n<=7+32, suffix<=14);
+ * nbits<=31 before put keeps acc < 2^64 (31+32=63). n>32 unreachable
+ * (fail-safe two-put recursion preserves u35_put's zero-fill). */
+typedef struct {
+    uint64_t acc;
+    unsigned nbits;
+    uint8_t *out;
+} lzmesh_u35_acc;
+
+static void lzmesh_u35_acc_put(lzmesh_u35_acc *a, unsigned *pos,
+                               unsigned val, unsigned n) {
+    uint64_t v;
+    if (n == 0u)
+        return; /* sb=0 no-op (matches u35_put) */
+    if (n > 32u) { /* unreachable (measured max 32); zero-fill like u35_put */
+        lzmesh_u35_acc_put(a, pos, val, 32u);
+        lzmesh_u35_acc_put(a, pos, 0u, n - 32u);
+        return;
+    }
+    if (n == 32u)
+        v = (uint64_t)val;
+    else
+        v = (uint64_t)(val & ((1u << n) - 1u));
+    if (a->nbits >= 32u) {
+        uint32_t w = (uint32_t)a->acc;
+        memcpy(a->out, &w, 4u);
+        a->out += 4;
+        a->acc >>= 32;
+        a->nbits -= 32u;
+    }
+    a->acc |= v << a->nbits;
+    a->nbits += n;
+    *pos += n;
+}
+
+static void lzmesh_u35_acc_flush(lzmesh_u35_acc *a) {
+    while (a->nbits >= 8u) {
+        *a->out++ = (uint8_t)a->acc;
+        a->acc >>= 8;
+        a->nbits -= 8u;
+    }
+    if (a->nbits > 0u) {
+        *a->out++ = (uint8_t)a->acc; /* partial tail, hi bits 0 */
+        a->acc = 0u;
+        a->nbits = 0u;
+    }
+}
+
 static size_t lzmesh_u35_emit_inner(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size, int level, int l0,
                        unsigned ncap, int later, int noend) {
@@ -8707,6 +8760,7 @@ static size_t lzmesh_u35_emit_inner(uint8_t *dst, size_t dst_capacity,
     uint16_t codes[256], mcodes[11];
     uint8_t idxbuf[24], lenb5[5];
     unsigned bitc[8], laneb[8], start[8], pos[8], used, idxsz;
+    lzmesh_u35_acc uacc[8]; /* P6-W4: word accumulator per lane */
     uint64_t ctot;
     uint32_t lenB, lenC, modes, bo, fo;
     size_t need, s, payload = 0u;
@@ -8759,11 +8813,14 @@ static size_t lzmesh_u35_emit_inner(uint8_t *dst, size_t dst_capacity,
         start[k] = (unsigned)(s - bo);
         s += laneb[k];
         pos[k] = 0u;
+        uacc[k].acc = 0u; /* P6-W4 */
+        uacc[k].nbits = 0u;
+        uacc[k].out = dst + bo + start[k];
     }
     for (i = 0u; i < (unsigned)payload; i++)
         dst[bo + i] = 0u; /* zero lanes (pads stay 0: PAD1=hi=0) */
     for (i = 0u; i < 11u; i++)
-        lzmesh_u35_put(dst + bo + start[0], &pos[0], mlens[i], 3u);
+        lzmesh_u35_acc_put(&uacc[0], &pos[0], mlens[i], 3u);
     { /* 32b bitmap LSB-first: recompute from lens (single source) */
         uint32_t bm = 0u;
         unsigned g, j;
@@ -8777,14 +8834,16 @@ static size_t lzmesh_u35_emit_inner(uint8_t *dst, size_t dst_capacity,
         }
         if (bm == 0u)
             return 0;
-        lzmesh_u35_put(dst + bo + start[0], &pos[0], bm, 32u);
+        lzmesh_u35_acc_put(&uacc[0], &pos[0], bm, 32u);
     }
     for (i = 0u; i < used; i++)
-        lzmesh_u35_put(dst + bo + start[i & 7u], &pos[i & 7u],
-                       mcodes[vals[i]], mlens[vals[i]]);
+        lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
+                           mcodes[vals[i]], mlens[vals[i]]);
     for (i = 0u; i < (unsigned)size; i++)
-        lzmesh_u35_put(dst + bo + start[i & 7u], &pos[i & 7u],
-                       codes[src[i]], lens[src[i]]);
+        lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
+                           codes[src[i]], lens[src[i]]);
+    for (k = 0u; k < 8u; k++)
+        lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain before guard/pads */
     for (k = 0u; k < 8u; k++)
         if (pos[k] != bitc[k])
             return 0; /* count/emit skew guard */
@@ -9327,6 +9386,7 @@ size_t lzmesh_u35m_emit(uint8_t *dst, size_t dst_capacity,
     lzmesh_u35m_work w;
     size_t need, s, payload;
     unsigned start[8], pos[8], k, i;
+    lzmesh_u35_acc uacc[8]; /* P6-W4 */
     uint32_t m_tok, m_len;
     if (dst == NULL || src == NULL)
         return 0;
@@ -9375,12 +9435,15 @@ size_t lzmesh_u35m_emit(uint8_t *dst, size_t dst_capacity,
         start[k] = (unsigned)(s - (size_t)w.bo);
         s += (size_t)w.laneb[k];
         pos[k] = 0u;
+        uacc[k].acc = 0u; /* P6-W4 */
+        uacc[k].nbits = 0u;
+        uacc[k].out = dst + (size_t)w.bo + (size_t)start[k];
     }
     for (i = 0u; i < payload; i++)
         dst[(size_t)w.bo + (size_t)i] = 0u;
     for (i = 0u; i < 11u; i++)
-        lzmesh_u35_put(dst + (size_t)w.bo + (size_t)start[0], &pos[0],
-                       (unsigned)w.mlens[i], 3u);
+        lzmesh_u35_acc_put(&uacc[0], &pos[0],
+                           (unsigned)w.mlens[i], 3u);
     {
         uint32_t bm = 0u;
         unsigned g, j;
@@ -9394,17 +9457,18 @@ size_t lzmesh_u35m_emit(uint8_t *dst, size_t dst_capacity,
         }
         if (bm == 0u)
             return 0;
-        lzmesh_u35_put(dst + (size_t)w.bo + (size_t)start[0], &pos[0],
-                       bm, 32u);
+        lzmesh_u35_acc_put(&uacc[0], &pos[0], bm, 32u);
     }
     for (i = 0u; i < w.used; i++)
-        lzmesh_u35_put(dst + (size_t)w.bo + (size_t)start[i & 7u],
-                       &pos[i & 7u], (unsigned)w.mcodes[w.vals[i]],
-                       (unsigned)w.mlens[w.vals[i]]);
+        lzmesh_u35_acc_put(&uacc[i & 7u],
+                           &pos[i & 7u], (unsigned)w.mcodes[w.vals[i]],
+                           (unsigned)w.mlens[w.vals[i]]);
     for (i = 0u; i < w.litc; i++)
-        lzmesh_u35_put(dst + (size_t)w.bo + (size_t)start[i & 7u],
-                       &pos[i & 7u], (unsigned)w.codes[w.litbuf[i]],
-                       (unsigned)w.lens[w.litbuf[i]]);
+        lzmesh_u35_acc_put(&uacc[i & 7u],
+                           &pos[i & 7u], (unsigned)w.codes[w.litbuf[i]],
+                           (unsigned)w.lens[w.litbuf[i]]);
+    for (k = 0u; k < 8u; k++)
+        lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain before guard/pads */
     for (k = 0u; k < 8u; k++) {
         if (pos[k] != w.bitc[k])
             return 0;
@@ -9860,6 +9924,7 @@ static int lzmesh_h6_block(const uint8_t *s, size_t n, size_t off,
     size_t ti, li, si, nlc;
     uint32_t sumlen, i, k;
     unsigned start[8], pos[8];
+    lzmesh_u35_acc uacc[8]; /* P6-W4 */
     uint8_t eb[5];
     if (s == NULL || fo_out == NULL)
         return 0;
@@ -10121,12 +10186,15 @@ static int lzmesh_h6_block(const uint8_t *s, size_t n, size_t off,
             start[k] = (unsigned)(s2 - (size_t)bo);
             s2 += (size_t)laneb[k];
             pos[k] = 0u;
+            uacc[k].acc = 0u; /* P6-W4 */
+            uacc[k].nbits = 0u;
+            uacc[k].out = dst + (size_t)bo + (size_t)start[k];
         }
         for (i = 0u; i < payload; i++)
             dst[(size_t)bo + (size_t)i] = 0u;
         for (i = 0u; i < 11u; i++)
-            lzmesh_u35_put(dst + (size_t)bo + (size_t)start[0],
-                           &pos[0], (unsigned)mlens[i], 3u);
+            lzmesh_u35_acc_put(&uacc[0],
+                               &pos[0], (unsigned)mlens[i], 3u);
         {
             uint32_t bm = 0u;
             unsigned g, j;
@@ -10142,18 +10210,19 @@ static int lzmesh_h6_block(const uint8_t *s, size_t n, size_t off,
                 free(litbuf);
                 return 0;
             }
-            lzmesh_u35_put(dst + (size_t)bo + (size_t)start[0],
-                           &pos[0], bm, 32u);
+            lzmesh_u35_acc_put(&uacc[0], &pos[0], bm, 32u);
         }
         for (i = 0u; i < used; i++)
-            lzmesh_u35_put(dst + (size_t)bo + (size_t)start[i & 7u],
-                           &pos[i & 7u],
-                           (unsigned)mcodes[vals[i]],
-                           (unsigned)mlens[vals[i]]);
+            lzmesh_u35_acc_put(&uacc[i & 7u],
+                               &pos[i & 7u],
+                               (unsigned)mcodes[vals[i]],
+                               (unsigned)mlens[vals[i]]);
         for (i = 0u; i < litc; i++)
-            lzmesh_u35_put(dst + (size_t)bo + (size_t)start[i & 7u],
-                           &pos[i & 7u], (unsigned)codes[litbuf[i]],
-                           (unsigned)lens[litbuf[i]]);
+            lzmesh_u35_acc_put(&uacc[i & 7u],
+                               &pos[i & 7u], (unsigned)codes[litbuf[i]],
+                               (unsigned)lens[litbuf[i]]);
+        for (k = 0u; k < 8u; k++)
+            lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-guard */
         for (k = 0u; k < 8u; k++) {
             if (pos[k] != bitc[k]) {
                 free(litbuf);
@@ -14790,6 +14859,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     unsigned mode[4];
     unsigned s, i, k;
     unsigned bitc[8], laneb[8], start[8], pos[8], sufbits[8];
+    lzmesh_u35_acc uacc[8]; /* P6-W4 */
     uint8_t lastL[8];
     uint8_t idx[24];
     unsigned idxsz;
@@ -14917,6 +14987,9 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         start[k] = (unsigned)(b - bo);
         b += laneb[k];
         pos[k] = 0u;
+        uacc[k].acc = 0u; /* P6-W4 */
+        uacc[k].nbits = 0u;
+        uacc[k].out = dst + bo + start[k];
     }
     for (i = 0u; i < payload; i++)
         dst[bo + i] = 0u;
@@ -14925,17 +14998,19 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         if (mode[s] != 2u)
             continue;
         for (i = 0u; i < 11u; i++)
-            lzmesh_u35_put(dst + bo + start[0], &pos[0],
-                           h[s].mlens[i], 3u);
-        lzmesh_u35_put(dst + bo + start[0], &pos[0], h[s].bm, 32u);
+            lzmesh_u35_acc_put(&uacc[0], &pos[0],
+                               h[s].mlens[i], 3u);
+        lzmesh_u35_acc_put(&uacc[0], &pos[0], h[s].bm, 32u);
         for (i = 0u; i < h[s].used; i++)
-            lzmesh_u35_put(dst + bo + start[i & 7u], &pos[i & 7u],
-                           h[s].mcodes[h[s].vals[i]],
-                           h[s].mlens[h[s].vals[i]]);
+            lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
+                               h[s].mcodes[h[s].vals[i]],
+                               h[s].mlens[h[s].vals[i]]);
         for (i = 0u; i < strn[s]; i++)
-            lzmesh_u35_put(dst + bo + start[i & 7u], &pos[i & 7u],
-                           h[s].codes[sp[i]], h[s].lens[sp[i]]);
+            lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
+                               h[s].codes[sp[i]], h[s].lens[sp[i]]);
     }
+    for (k = 0u; k < 8u; k++)
+        lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-suffix loop */
     {
         uint32_t slot = 0u;
         for (t = 0u; t < ntok; t++) {
@@ -16228,6 +16303,7 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
     unsigned mode[4];
     unsigned s, i, k;
     unsigned bitc[8], laneb[8], startb[8], pos[8], sufbits[8];
+    lzmesh_u35_acc uacc[8]; /* P6-W4 */
     uint8_t lastL[8];
     uint8_t idx[24];
     unsigned idxsz;
@@ -16372,6 +16448,9 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
         startb[k] = (unsigned)(b - bo);
         b += laneb[k];
         pos[k] = 0u;
+        uacc[k].acc = 0u; /* P6-W4 */
+        uacc[k].nbits = 0u;
+        uacc[k].out = dst + bo + startb[k];
     }
     for (i = 0u; i < payload; i++)
         dst[bo + i] = 0u;
@@ -16380,17 +16459,19 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
         if (mode[s] != 2u)
             continue;
         for (i = 0u; i < 11u; i++)
-            lzmesh_u35_put(dst + bo + startb[0], &pos[0],
-                           h[s].mlens[i], 3u);
-        lzmesh_u35_put(dst + bo + startb[0], &pos[0], h[s].bm, 32u);
+            lzmesh_u35_acc_put(&uacc[0], &pos[0],
+                               h[s].mlens[i], 3u);
+        lzmesh_u35_acc_put(&uacc[0], &pos[0], h[s].bm, 32u);
         for (i = 0u; i < h[s].used; i++)
-            lzmesh_u35_put(dst + bo + startb[i & 7u], &pos[i & 7u],
-                           h[s].mcodes[h[s].vals[i]],
-                           h[s].mlens[h[s].vals[i]]);
+            lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
+                               h[s].mcodes[h[s].vals[i]],
+                               h[s].mlens[h[s].vals[i]]);
         for (i = 0u; i < strn[s]; i++)
-            lzmesh_u35_put(dst + bo + startb[i & 7u], &pos[i & 7u],
-                           h[s].codes[sp[i]], h[s].lens[sp[i]]);
+            lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
+                               h[s].codes[sp[i]], h[s].lens[sp[i]]);
     }
+    for (k = 0u; k < 8u; k++)
+        lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-suffix loop */
     {
         uint32_t slot = 0u;
         for (t = start; t < end; t++) {
