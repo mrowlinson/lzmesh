@@ -84,12 +84,12 @@ decides; if signed, use `git tag -s` and record the key policy in
    identities, publication URL) as an entry in `docs/CLEANROOM-LOG.md`
    or `DECISIONS.md`, per coordinator direction.
 
-## OPEN summary (all require coordinator decisions)
+## OPEN summary (coordinator decisions; resolved items marked)
 
 - Version number and versioning scheme.
 - Tag name and signed/unsigned tag policy.
 - Hosting service, repository name, and publication location.
-- License choice (blocks gate 1; DECISIONS.md D10/O1).
+- License choice: RESOLVED 2026-09-28 = 0BSD (D10/O1); gate 1 unblocked.
 - Upload artifact list (source tarball? prebuilt lib? neither?).
 - Verdict-threshold confirmation (O7), bench scope (O5), API shape (O3),
   level representation (O4), lane fill model (O6), spec freeze hash (O2)

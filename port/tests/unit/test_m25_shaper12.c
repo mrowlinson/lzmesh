@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m25_shaper12.c — M25 SHAPE-R12 COMP pins (u21, MERGE-M25 T5/T6).
  *

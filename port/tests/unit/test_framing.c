@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_framing.c — container framing: tags, RAW shape, trailing
  * divergence, COMP header gates, truncation.

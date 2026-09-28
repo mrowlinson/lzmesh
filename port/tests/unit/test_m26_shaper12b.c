@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m26_shaper12b.c — M26 SHAPE-R12B COMP pins (u23, GAPLOG-u23 Task 4).
  *

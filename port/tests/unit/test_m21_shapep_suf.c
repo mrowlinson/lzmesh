@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m21_shapep_suf.c — M21 SHAPE-P-SUF pins (u18, MERGE-M21).
  *

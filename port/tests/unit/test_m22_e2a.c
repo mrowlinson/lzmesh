@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m22_e2a.c — M22 E2a budget-split pins (u20, MERGE-M22 T6).
  *

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /* lzmesh_enc.c — clean-room LZMESH encoder (Stage-6 blind build).
  * Behavior source: SPECFINAL.md only. No Apple code seen.
  * Layout: scratch/levels/dispatch, finder, lazy, budgets/splits,

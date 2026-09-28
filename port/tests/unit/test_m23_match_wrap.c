@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m23_match_wrap.c — M23 match-wrap FAIL pins (u6r, #53 close).
  *

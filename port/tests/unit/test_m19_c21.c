@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m19_c21.c — M19 REV C21 stop-at-fill pins (u6k, MERGE-M17).
  *

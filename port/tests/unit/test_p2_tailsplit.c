@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_p2_tailsplit.c — GEN take-free lit-close end edges (P2 TAILSPLIT).
  *

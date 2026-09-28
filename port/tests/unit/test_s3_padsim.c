@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_s3_padsim.c — S3 V-OR padsim pins (LANE-S3, HINT-PADS-R2 sec7).
  *

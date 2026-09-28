@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_q2_splitemit.c — GEN multi per-block HUF emission (Q2 SPLITEMIT).
  *

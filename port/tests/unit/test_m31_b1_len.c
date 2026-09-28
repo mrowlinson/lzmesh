@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m31_b1_len.c — M31 B1 UNIFIED LENGTH pins (u6v, GAPLOG-u6v FLUSH3).
  *

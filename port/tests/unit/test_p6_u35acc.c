@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_p6_u35acc.c — P6-W4 u35 word-accumulator edge + differential pins.
  *

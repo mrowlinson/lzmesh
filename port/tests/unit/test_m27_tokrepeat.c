@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m27_tokrepeat.c — M27 U21-TOKREPEAT 21-cell ident pins (u24).
  *

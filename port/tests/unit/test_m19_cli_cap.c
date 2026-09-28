@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m19_cli_cap.c — M19 EXP-CAP + port_cli cap edges (u6k, MERGE-M17).
  *

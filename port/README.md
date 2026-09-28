@@ -1,134 +1,184 @@
-# lzmesh-port — standalone clean-room LZMESH port
+# lzmesh — bit-exact clean-room C port of Apple LZMESH
 
-Goal: independent C implementation of Apple's LZMESH codec
-(`COMPRESSION_LZMESH`), written from the final spec prose only, proven by
-encode byte-identity against Apple's shipping codec: port encode ==
+Independent C11 implementation of Apple's LZMESH codec
+(`COMPRESSION_LZMESH`), written from specification prose only and proven
+by encode byte-identity against Apple's shipping codec: port encode ==
 Apple encode on 15792 gated cells, and the port self-roundtrips its own
 bytes in unit tests. (Identical bytes decode identically under any
 correct decoder, so encode byte-identity is the operative proof; no
 cross-decoder battery has been run.)
 
-Status: decoder-complete candidate (2026-09-19, NOT a versioned
-release — see `../tmp/portrepo/release/MANIFEST.md`, scratch until re-cut). Decoder multi-build
-proof planned (2026-09-19 candidacy figures — 4 Apple builds, 116,612
-mutants, battery PASS — not evidenced in this tree; re-run planned);
-encoder OPEN (encbatt lane owns it). No version, tag, host, or license claimed
-(coordinator-OPEN).
+Stock `cc`, macOS-tested (Linux build unrun, expected-trivial).
+Zero dependencies, zero Apple libraries
+linked. Buffer API only — no streaming API provided.
 
-## Provenance
+## Byte-exactness claim
 
-Clean-room side. Implementers read the final spec Part A only (exact
-version pinned per session in `docs/CLEANROOM-LOG.md`), plus the battery
-CLI contract section and their own lane's divergence reports. Never the
-Apple binary, never third-party sources, never other lanes, never
-spec-side transcripts. Every session logs its inputs in
-`docs/CLEANROOM-LOG.md`; per-file provenance lives in
-`docs/DERIVATION.md`. Blocked on a spec clause → file under
-`spec-queries/`, never guess from forbidden sources.
+Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
 
-Oracle: macOS 27 Apple build only. The battery compares this port
-against the macOS 27 system `libcompression` (plus a second Apple build
-for the two-build verdict rule — see `docs/TESTING.md`). This repo never
-links an Apple binary: the oracle adapter source ships pinned
-(`tests/battery/oracle_probe.c`, see `tests/battery/VENDORED.md`), and
-no Makefile target builds it here.
+As of 2026-09-28, source lanes/lane-4 @ e582954c (codec-identical
+to the gated P6 merge 88b5a27b — e582954c touches scratch only) plus
+comment-only SPDX headers. `make unit`: 44/44 suites green, fail=0.
+Vector fixtures: 25 .bin + manifest (26 files, unchanged).
 
-No integrity story: the format carries no checksum; decoding never
-validates. Applications layer their own digest above the codec.
+- Full corpus: 12784/12784. Seeds 0–16, selectors
+  e00/e01/e05/e09, tier full.
+- Holdout: 3008/3008. Seeds 17–20 (disjoint from full).
+
+Method: black-box byte-identity battery, port vs Apple oracle:
+
+```
+tests/battery/battery.py --oracle ./oracle_probe --port ./port_cli \
+  --out <dir> --seeds <n> --seed-offset <off> \
+  --selectors e00,e01,e05,e09 --tier full
+```
+
+Runs: full `--seeds 17 --seed-offset 0`;
+holdout `--seeds 4 --seed-offset 17`.
+
+NOT covered — fresh slice seeds 21–24 (3008 cells, disjoint from the
+gated range), 5 pre-existing diffs, next frontier:
+
+- s21-n262144-alphabet e05 + e09 (lengths differ: 234023 vs 234032)
+- s22-n255-alphabet e01 (same length, bytes differ)
+- s24-n49-alphabet e09
+- s24-n65536-alphabet e09
+
+The 5 are byte-identical before and after the gating merge
+(pre-existing, merge-inert); 0 new diffs introduced.
+
+## Performance
+
+Throughput in MiB/s, medians over 35 samples (5 runs × 7 reps,
+interleaved base/opt, pinned corpus), text-256k input, Apple M1 Max,
+Apple clang 21 `-O2 -std=c11`. Method: `docs/PERF.md`.
+
+| op | level | P1 baseline | P6 | cumulative |
+|----|-------|-------------|----|------------|
+| enc | L0 | 70.92 | 120.31 | +69.6% |
+| enc | L1 | 3.77 | 14.16 | +275.6% |
+| enc | L5 | 4.90 | 10.97 | +123.9% |
+| enc | L9 | 0.29 | 4.25 | +1365.5% |
+| dec | L0 | 87.35 | 451.26 | +416.6% |
+| dec | L1 | 118.15 | 224.01 | +89.6% |
+| dec | L5 | 125.06 | 222.02 | +77.5% |
+| dec | L9 | 124.63 | 224.62 | +80.2% |
+
+Sources: P1 column = `docs/PERF.md` baseline 2026-09-28; P6 column
+= P6 merge opt medians (n=35/35 every cell). Per-round chain behind
+the cumulative (same-host back-to-back uplifts, text-256k): P2 dec
+L0 +298.8%, enc L9 +1143.8%; P3 enc L5 +15.2%; P4 enc L1 +24.2% /
+L5 +21.7%; P5 enc L9 +28.4%; P6 dec L0 +30.3% / L1 +10.8% /
+L5 +5.3% / L9 +7.5%, enc L0 +27.6%. Caveat: the P1 L9-enc median
+(0.29) carries a documented host-noise excursion (`docs/PERF.md`
+provenance note), so that row's ×14.7 is partly noise-floor
+artifact — the per-round chain is the honest unit.
+
+PGO is opt-in and build-only (`make pgo`; the default build tree is
+untouched, no source change). Measured text-256k: enc L9 +13.5%,
+dec L1 +36.0% / L5 +34.7% / L9 +39.2% (n=35). Byte-identity holds
+under PGO: PGO-binary FULL battery 12784/12784 PASS.
+
+Apple gap, stated plainly: no oracle timing has ever been run
+(`docs/PERF.md` oracle column reads "not run" — no oracle-timing
+harness exists), so no port-vs-Apple speed comparison is claimed.
+Every number above is port-vs-port. Matching or beating Apple
+throughput is in-progress future work, not a result.
+
+## Clean-room methodology
+
+No decompiler output, no Apple source, and no third-party LZMESH code
+was read or used at any point. The derivation chain:
+
+- Hint-firewall. Implementers read the final spec Part A only, plus
+  the battery CLI contract and their own lane's divergence reports —
+  never the Apple binary, never other lanes, never spec-side
+  transcripts. A hard read barrier splits what each side may open;
+  blocked on a clause, a lane files a one-way spec query instead of
+  guessing.
+- Black-box oracle batteries. Every behavior claim is measured by
+  executing the port CLI and the Apple oracle CLI and comparing bytes
+  — operators never read implementation source. The battery framework
+  is a vendored, pinned copy; any resync invalidates prior campaigns.
+- Zero Apple code. This repo never links an Apple binary: the oracle
+  adapter source ships pinned (`tests/battery/oracle_probe.c`, see
+  `tests/battery/VENDORED.md`), no default target builds or links it,
+  and the library never touches Apple code. No Apple code or Apple
+  library bytes are
+  committed: the fixtures under `tests/unit/vectors/` are black-box
+  functional data (test inputs plus recorded oracle output bytes,
+  traced per-file in `vectors/manifest.txt`), and the tree contains
+  no Mach-O.
+- Neutral identifiers. Public prefix is `lzmesh_`; upstream
+  `mesh_*`/`MESH_*` and Apple-private `Msh*`/`msh_*` identifiers are
+  forbidden. No spec prose or constants tables are reproduced in the
+  repo — per-file provenance lives in `docs/DERIVATION.md`, and every
+  session logs its exhaustive inputs (including the sha256 of the
+  exact spec version read) in `docs/CLEANROOM-LOG.md`.
+
+## Build
+
+```
+make            # liblzmesh.a + port_cli
+make selftest   # battery framework sanity — python3 only, no codec
+make unit       # fast C unit tests over the public API
+make smoke      # fast battery tier (needs port_cli + oracle_probe)
+make full       # full battery tier (needs port_cli + ORACLE_LIB)
+```
+
+Flags: `-O2 -std=c11 -Wall -Wextra`, zero warnings required.
+Details, variables, and platform notes: `docs/BUILD.md`.
+
+## Use
+
+```c
+#include "lzmesh.h"
+
+/* level selects the encoding level (0xE00/0xE01/0xE05/0xE09). */
+size_t n = lzmesh_encode(dst, dst_cap, src, src_len, NULL, 0xE09);
+
+/* one decoder handles all levels; size the destination first — an
+   undersized buffer truncates with no error signal. */
+size_t m = lzmesh_decode(out, lzmesh_decoded_size(dst, n), dst, n, NULL);
+```
+
+`scratch` may be `NULL` (the library allocates) or point to at least
+`lzmesh_encode_scratch_size(level)` / `lzmesh_decode_scratch_size()`
+bytes. Encode returns bytes written, or 0 on failure. Deterministic:
+same input + level yields identical bytes on every run.
+
+Integrity warning: the format carries no checksum; decoding never
+validates. Applications needing integrity layer their own digest above
+the codec.
 
 ## Layout
 
 ```
-include/lzmesh.h     public API (stub: declarations only)
-src/                 port sources + port_cli.c (lanes write these)
-tests/battery/       vendored divergence-battery framework (pinned copy)
-tests/unit/          fast unit tests (lanes write these)
-bench/               benchmarks (scope OPEN)
-docs/                BUILD / TESTING / API / PERF + clean-room log + derivation
-spec-queries/        one-way channel to spec side
+README.md            this file
+BUILD.md             build + test gates, pinned to this tree
+CHANGELOG.md         release history (Keep a Changelog)
+LICENSE              license text (0BSD; injected at export)
+LICENSE-CHOICE.md    decided license + pre-decision memo history
+RELEASE-CHECKLIST.md ordered gates before publish
+.gitignore           ignores (injected at export)
+Makefile             all / selftest / unit / smoke / full / bench / pgo / clean
 DECISIONS.md         every skeleton choice + its source directive
+include/lzmesh.h     public API: encode, decode, scratch sizes,
+                     decoded-size framing walker
+src/                 port sources + port_cli.c (battery CLI:
+                     enc|dec <selector-hex>, stdio byte pipe)
+tests/battery/       vendored divergence-battery framework (pinned)
+tests/unit/          fast unit tests + vector fixtures
+bench/               benchmarks + pinned corpus + generator
+release/             deterministic public-tree exporter (export.sh)
+docs/                BUILD / TESTING / API / PERF / RELEASING /
+                     SPEC-S9CR + CLEANROOM-LOG + DERIVATION + README
 ```
 
-## Build
-
-Stock `cc`, macOS-tested (Linux build unrun, expected-trivial).
-No dependencies.
-
-```
-make            # liblzmesh.a + port_cli (needs lane sources)
-make selftest   # battery framework sanity — runnable now, no codec
-make smoke      # fast battery tier (needs port_cli + oracle_probe)
-make full       # full 77-seed tier, ORACLE_LIB selects Apple build
-```
-
-Details, variables, and platform notes: `docs/BUILD.md`.
-
-`port_cli` contract (`enc|dec <selector-hex>`, stdio byte pipe,
-exit 0/10, DECODE_SIZE): see `tests/battery/README.md`.
-`oracle_probe` builds from the pinned in-tree
-`tests/battery/oracle_probe.c`; this repo never links an Apple binary.
-
-## Test
-
-Gates, in order: `make selftest` (framework) → unit tests (fast,
-content checks) → `make smoke` → `make full` against two Apple builds.
-Ship blocked by any divergence cell, crash, timeout, skipped cell, or
-single-build-only evidence. Verdict procedure: verdict record not
-shipped in this tree; per-tier verdicts are the `summary.json` files in
-each `--out` dir. Full procedure: `docs/TESTING.md`.
-
-## API overview
-
-Buffer API only; no streaming path. Five functions (see `docs/API.md`
-and `include/lzmesh.h`):
-
-- `lzmesh_encode` — buffer in, buffer out, level selects parse effort
-  only (0/1/5/9). Deterministic: same input + level → identical bytes.
-- `lzmesh_decode` — one decoder handles all levels; takes no selector.
-- `lzmesh_encode_scratch_size` / `lzmesh_decode_scratch_size`.
-- `lzmesh_decoded_size` — framing walker; size the decode destination
-  with it, because an undersized destination truncates with no error
-  signal.
-
-## Perf
-
-Method and empty results tables: `docs/PERF.md`. No numbers until a
-lane lands code and the bench scope (OPEN, DECISIONS.md O5) is settled.
-
-## Deployment floor
-
-- Platforms: macOS-tested (Linux build unrun, expected-trivial),
-  stock toolchain (C11, no dependencies).
-- Minimum SDK / deployment target: TBD — coordinator names it. No
-  Apple version-specific behavior is claimed or depended upon beyond
-  byte-identity against the 27 oracle (see Provenance above).
+What does NOT ship: research notes, agent scratch, battery result
+dirs, build artifacts, the oracle adapter binary, or any Apple library
+— the tree builds with Apple libraries absent.
 
 ## License
 
-OPEN — coordinator names the license (see DECISIONS.md D10). No
-LICENSE/NOTICE committed until then; no license headers invented.
-Options + recommendation (no decision): `LICENSE-CHOICE.md`.
-
-## Publish readiness (Stage-6 derivation, 2026-09-17)
-
-Status vs the skeleton line above: implementer lanes have merged into
-`src/` (see DECISIONS.md MERGE-M1..M4). Current shape: decoder handles
-framing + RAW + fail-closed COMP stubs; encoder emits RAW only; helpers
-for COMP/budgets/finder/lazy/Huffman/pads are merged but unwired.
-`make all` zero warnings; `make unit` exit 0; `make selftest` OK; smoke
-(77 seeds) shows only expected raw-only buckets, zero crashes.
-
-NOT publishable yet. Publish blocked on:
-- Decoder COMP path: LANDED, proof re-run planned (2026-09-19
-  candidacy figures — fixes #1 input-cap + #2 lit-run bound;
-  116,612 mutants gaps=0; battery PASS; 4 Apple builds unanimous —
-  not evidenced in this tree). Remaining: encoder COMP path (block
-  loop + budgets + scheduler + residency of R-100 fo model).
-- R-002 F5 finder-skip model for any byte-identity encoder claim.
-- Full battery PASS on two Apple builds + port fuzz clean + perf MUSTs
-  measured (see `PROMOTE-CHECKLIST.md` — gate list, all RED today).
-- License decision (O1) + NOTICE + per-file headers.
-- API-shape ruling O3/O4 (MERGE-M1 dual full+bare accept vs
-  full-form-only; port_cli + tests + header move together).
-
-Build/test instructions: `BUILD.md` (this directory).
+License: 0BSD — see LICENSE.

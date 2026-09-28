@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m24_u6q_dec.c — M24 decoder pins: e00 5B-overlong refuse + ZA slack
  * accept (u6q, MERGE-M24 T2/T6).

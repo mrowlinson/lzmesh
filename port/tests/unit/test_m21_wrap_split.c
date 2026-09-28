@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m21_wrap_split.c — M21 lenbytes/mc+2 u32-wrap split pins (u6p).
  *

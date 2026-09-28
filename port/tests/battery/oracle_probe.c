@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /* Stage-6 Apple oracle probe — byte-pipe CLI over libcompression.
  *
  * Contract (same for port CLIs, see README.md):

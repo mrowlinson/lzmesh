@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m16_mtf_za.c — M16 decode pins: MTF dedup (u6i) + ZA fo==bo (u6l).
  *

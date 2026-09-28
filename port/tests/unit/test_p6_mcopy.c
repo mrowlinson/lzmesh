@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_p6_mcopy.c — P6-W5 match_copy word-path differential + overrun pins.
  *

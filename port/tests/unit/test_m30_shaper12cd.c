@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m30_shaper12cd.c — M30 SHAPE-R12CD COMP pins (u27, GAPLOG-u27
  * Task 3 flip pins, all e01/e05/e09 byte-identical).

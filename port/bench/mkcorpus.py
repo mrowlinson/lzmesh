@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: 0BSD
 """mkcorpus.py — generate the pinned bench corpus deterministically.
 
 Usage: python3 mkcorpus.py [outdir]   (default: corpus/ next to this script)

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m16_db7.c — M16 D-B7 scratch-ceiling pins (u6j, F-ADJUD R-D-B7).
  *

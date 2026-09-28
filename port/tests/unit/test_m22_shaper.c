@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m22_shaper.c — M22 SHAPE-R pins (u19, MERGE-M22 T5).
  *

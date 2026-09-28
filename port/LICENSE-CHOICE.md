@@ -1,8 +1,9 @@
-# LICENSE-CHOICE.md — publish license options + recommendation
+# LICENSE-CHOICE.md — publish license: DECIDED 0BSD (memo history below)
 
-Status: MEMO ONLY. No decision made here. Decision owned by coordinator
-(DECISIONS.md D10/O1; blocks first-commit shape). No LICENSE/NOTICE
-committed and no file headers added until the coordinator names one.
+Status: DECIDED 2026-09-28 (owner directive): 0BSD (DECISIONS.md
+D10/O1 resolved). The options + recommendation below are the
+pre-decision memo, kept verbatim as history; the Apache-2.0
+recommendation is SUPERSEDED (see Decision).
 
 ## Context
 
@@ -44,7 +45,22 @@ jurisdictions reject); proprietary/commercial (contradicts project
 goal); no-license (all-rights-reserved by default — the current state,
 which blocks every downstream use).
 
-## Recommendation
+## Decision (2026-09-28, owner directive)
+
+- License: 0BSD — maximally free, no share-back, not GPL-family.
+- Source-file marker: `SPDX-License-Identifier: 0BSD` (headers
+  applied across the tree).
+- `LICENSE` (full 0BSD text) ships at the public-tree root, injected
+  by `release/export.sh` at export time.
+- No `NOTICE` file needed.
+- Note: the memo below preferred Apache-2.0 for its express patent
+  grant; the owner chose 0BSD instead (maximal freedom, no
+  attribution stack). The patent-posture tradeoff stands as analyzed.
+
+## Recommendation (SUPERSEDED 2026-09-28 — kept as history)
+
+SUPERSEDED 2026-09-28 by owner directive (0BSD decided above).
+Original text follows, verbatim:
 
 Apache-2.0, single license. Reasons: permissive (max adoption),
 express patent grant (codec-appropriate, BSD/MIT lack it), NOTICE
@@ -53,6 +69,10 @@ most shops. Fallback if the coordinator prefers Apple symmetry:
 BSD-3-Clause (LZFSE precedent), accepting the weaker patent posture.
 
 ## On decision (checklist for whoever applies it)
+
+Applied 2026-09-28 against the decided license: `LICENSE` injected at
+the export root by `release/export.sh`, 0BSD SPDX headers applied, no
+`NOTICE` (not needed under 0BSD). Original checklist follows, verbatim:
 
 - Add `LICENSE` (full text) + `NOTICE` (attribution: clean-room port,
   no Apple code, algorithm-name attribution) at repo root.

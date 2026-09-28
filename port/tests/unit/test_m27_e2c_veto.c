@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m27_e2c_veto.c — M27 E2c S5.4 take-gate pins (u26, MERGE-M27 T5b).
  *

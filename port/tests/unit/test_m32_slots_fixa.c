@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 /*
  * test_m32_slots_fixa.c — M32 encoder pins: R3 FIX-A (u12/u18 slots) + PMAX64.
  *
