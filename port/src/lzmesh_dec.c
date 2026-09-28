@@ -395,23 +395,100 @@ static int lz_u3_neon_ok(void) {
     return on;
 }
 #endif
+/* P6-W5 word-copy primitives. memcpy is the canonical unaligned op
+ * (clang/gcc lower fixed 2/4/8 to ld/st on ARM64; same idiom as
+ * P5-W3 lzmesh_wl_*). Every op below pairs a load with a same-width
+ * store, so bytes move verbatim (endianness-neutral, no LE
+ * assumption). Local decl keeps the file's no-libc-header convention
+ * (cf getenv above). The #undef disarms <string.h>'s fortified
+ * memcpy macro when this file is #included by a test that already
+ * pulled <string.h> (harmless no-op otherwise). */
+#ifdef memcpy
+#undef memcpy
+#endif
+extern void *memcpy(void *dst, const void *src, size_t n);
+static uint16_t lz_u3_mc_ld16(const uint8_t *p) {
+    uint16_t v;
+    memcpy(&v, p, 2);
+    return v;
+}
+static uint32_t lz_u3_mc_ld32(const uint8_t *p) {
+    uint32_t v;
+    memcpy(&v, p, 4);
+    return v;
+}
+static uint64_t lz_u3_mc_ld64(const uint8_t *p) {
+    uint64_t v;
+    memcpy(&v, p, 8);
+    return v;
+}
+static void lz_u3_mc_st16(uint8_t *p, uint16_t v) {
+    memcpy(p, &v, 2);
+}
+static void lz_u3_mc_st32(uint8_t *p, uint32_t v) {
+    memcpy(p, &v, 4);
+}
+static void lz_u3_mc_st64(uint8_t *p, uint64_t v) {
+    memcpy(p, &v, 8);
+}
+/* Width-capped tail: copies r bytes t[0..r) = s[0..r) with op widths
+ * <= d (u32 only when d>=4; u16/u8 need d>=2/1, always true here).
+ * Safety rule (forward, low-to-high): an op of width k at dest t
+ * reads [t-d,t-d+k), fully written iff t-d+k<=t iff k<=d. Callers
+ * pass s = t-d with those widths, so every op reads final bytes by
+ * construction. Exact: writes exactly r bytes, never overruns. */
+static void lz_u3_mc_tail(uint8_t *t, const uint8_t *s, size_t r,
+                          uint32_t d) {
+    if (r >= (size_t)4 && d >= (uint32_t)4) {
+        lz_u3_mc_st32(t, lz_u3_mc_ld32(s));
+        t += (size_t)4;
+        s += (size_t)4;
+        r -= (size_t)4;
+    }
+    if (r >= (size_t)2) {
+        lz_u3_mc_st16(t, lz_u3_mc_ld16(s));
+        t += (size_t)2;
+        s += (size_t)2;
+        r -= (size_t)2;
+    }
+    if (r != (size_t)0) {
+        *t = *s;
+    }
+}
 /* dst[0..w_tot] valid, d>=1, d<=w (C13), room for n (C18/match_take).
  * P2-bitio: 3 paths, all byte-identical to the single forward loop:
  * d==1 fills dst[w-1] (chain collapses); d>=8 copies 8B unrolled
  * (chunk sources sit fully below chunk dests, so no intra-chunk
- * overlap); d<8 keeps the byte loop. No <string.h> (file convention).
+ * overlap); d<8 keeps the byte loop.
  * P3-N2: renamed _scalar; the dispatcher below adds a 16B NEON bulk
- * for d>=16 && n>=16 and routes everything else (+tails) here. */
+ * for d>=16 && n>=16 and routes everything else (+tails) here.
+ * P6-W5: word-at-a-time scalar. d==1 splat-fills u64 bulk + byte
+ * tail; d>=8 runs u64 bulk (covers the n8-15 prize in 1-2 ops) +
+ * width-capped tail (n<8 fully worded too); d2-7 runs period-chunk
+ * word loops (chunk == d bytes, op widths <= d, first chunk reads
+ * pure history) + the same capped tail. All paths exact-n, no
+ * overrun reads or writes; overlap behavior == single forward loop
+ * (each op's source sits fully below its dest start). */
 static void lz_u3_match_copy_scalar(uint8_t *dst, size_t w, uint32_t d,
                                     size_t n) {
     size_t i;
     size_t n8;
+    uint8_t *t;
+    const uint8_t *s;
     if (n == (size_t)0) {
         return;
     }
     if (d == (uint32_t)1) {
         uint8_t v = dst[w - (size_t)1];
-        for (i = (size_t)0; i < n; i++) {
+        uint64_t fill = (uint64_t)v;
+        fill |= fill << (uint64_t)8;
+        fill |= fill << (uint64_t)16;
+        fill |= fill << (uint64_t)32;
+        n8 = n & ~((size_t)7);
+        for (i = (size_t)0; i < n8; i += (size_t)8) {
+            lz_u3_mc_st64(dst + w + i, fill);
+        }
+        for (; i < n; i++) {
             dst[w + i] = v;
         }
         return;
@@ -419,25 +496,70 @@ static void lz_u3_match_copy_scalar(uint8_t *dst, size_t w, uint32_t d,
     if (d >= (uint32_t)8) {
         n8 = n & ~((size_t)7);
         for (i = (size_t)0; i < n8; i += (size_t)8) {
-            size_t s = w + i;
-            size_t r = s - (size_t)d;
-            dst[s] = dst[r];
-            dst[s + (size_t)1] = dst[r + (size_t)1];
-            dst[s + (size_t)2] = dst[r + (size_t)2];
-            dst[s + (size_t)3] = dst[r + (size_t)3];
-            dst[s + (size_t)4] = dst[r + (size_t)4];
-            dst[s + (size_t)5] = dst[r + (size_t)5];
-            dst[s + (size_t)6] = dst[r + (size_t)6];
-            dst[s + (size_t)7] = dst[r + (size_t)7];
+            lz_u3_mc_st64(dst + w + i,
+                           lz_u3_mc_ld64(dst + w + i - (size_t)d));
         }
-        for (; i < n; i++) {
-            dst[w + i] = dst[w + i - (size_t)d];
-        }
+        lz_u3_mc_tail(dst + w + n8, dst + w + n8 - (size_t)d, n - n8, d);
         return;
     }
-    for (i = (size_t)0; i < n; i++) {
-        dst[w + i] = dst[w + i - (size_t)d];
+    t = dst + w;
+    s = t - (size_t)d;
+    switch (d) {
+    case (uint32_t)2:
+        while (n >= (size_t)2) {
+            lz_u3_mc_st16(t, lz_u3_mc_ld16(s));
+            t += (size_t)2;
+            s += (size_t)2;
+            n -= (size_t)2;
+        }
+        break;
+    case (uint32_t)3:
+        while (n >= (size_t)3) {
+            lz_u3_mc_st16(t, lz_u3_mc_ld16(s));
+            t[(size_t)2] = s[(size_t)2];
+            t += (size_t)3;
+            s += (size_t)3;
+            n -= (size_t)3;
+        }
+        break;
+    case (uint32_t)4:
+        while (n >= (size_t)4) {
+            lz_u3_mc_st32(t, lz_u3_mc_ld32(s));
+            t += (size_t)4;
+            s += (size_t)4;
+            n -= (size_t)4;
+        }
+        break;
+    case (uint32_t)5:
+        while (n >= (size_t)5) {
+            lz_u3_mc_st32(t, lz_u3_mc_ld32(s));
+            t[(size_t)4] = s[(size_t)4];
+            t += (size_t)5;
+            s += (size_t)5;
+            n -= (size_t)5;
+        }
+        break;
+    case (uint32_t)6:
+        while (n >= (size_t)6) {
+            lz_u3_mc_st32(t, lz_u3_mc_ld32(s));
+            lz_u3_mc_st16(t + (size_t)4, lz_u3_mc_ld16(s + (size_t)4));
+            t += (size_t)6;
+            s += (size_t)6;
+            n -= (size_t)6;
+        }
+        break;
+    default:
+        while (n >= (size_t)7) {
+            lz_u3_mc_st32(t, lz_u3_mc_ld32(s));
+            lz_u3_mc_st16(t + (size_t)4, lz_u3_mc_ld16(s + (size_t)4));
+            t[(size_t)6] = s[(size_t)6];
+            t += (size_t)7;
+            s += (size_t)7;
+            n -= (size_t)7;
+        }
+        break;
     }
+    lz_u3_mc_tail(t, s, n, d);
 }
 
 /* P3-N2 dispatcher: 16B NEON bulk for d>=16 && n>=16, scalar tail/fallback.
