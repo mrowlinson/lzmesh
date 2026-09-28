@@ -6,3 +6,4 @@ tmp/
 __pycache__/
 port/tests/unit/test_*
 !port/tests/unit/test_*.c
+port/bench/bench
