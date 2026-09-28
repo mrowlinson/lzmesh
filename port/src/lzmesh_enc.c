@@ -6623,32 +6623,51 @@ struct lzmesh_pack1_pmnode {
 #define LZMESH_PACK1_PM_POOL (256u + 10u * 256u)
 #define LZMESH_PACK1_PM_MAXLIST 512u
 
-static unsigned lzmesh_pack1_pm_expand(const struct lzmesh_pack1_pmnode *pool,
-    unsigned nleaf, unsigned idx, uint16_t *seq, unsigned seqcap)
+static int lzmesh_pack1_pm_cmp(const struct lzmesh_pack1_pmnode *pool,
+    unsigned nleaf, unsigned a, unsigned b);
+
+/* P2-bitio: bottom-up merge sort by (w,idx). Output is identical to
+ * the insertion sort it replaces: pm_cmp is a strict total order
+ * (distinct indices), so the sorted permutation is unique and every
+ * correct sort produces it. tmp must hold n entries. */
+static void lzmesh_pack1_pm_msort(const struct lzmesh_pack1_pmnode *pool,
+    unsigned nleaf, uint16_t *list, uint16_t *tmp, unsigned n)
 {
-    uint16_t st[12];
-    unsigned sp = 0u;
-    unsigned n = 0u;
-    if (idx >= LZMESH_PACK1_PM_POOL || seqcap == 0u)
-        return 0u;
-    st[sp++] = (uint16_t)idx;
-    while (sp > 0u) {
-        unsigned c = st[--sp];
-        if (c >= LZMESH_PACK1_PM_POOL)
-            return 0u;
-        if (pool[c].l == 0xFFFFu) {
-            if (n >= seqcap || n >= LZMESH_PACK1_PM_MAXN)
-                return 0u;
-            seq[n++] = pool[c].r;
-        } else {
-            if (sp + 2u > 12u)
-                return 0u;
-            st[sp++] = pool[c].r;
-            st[sp++] = pool[c].l;
+    uint16_t *a = list;
+    uint16_t *b = tmp;
+    unsigned w;
+    unsigned i;
+    if (n < 2u)
+        return;
+    for (w = 1u; w < n; w <<= 1) {
+        for (i = 0u; i < n; i += w << 1) {
+            unsigned lo = i;
+            unsigned mid = (i + w < n) ? i + w : n;
+            unsigned hi = (i + (w << 1) < n) ? i + (w << 1) : n;
+            unsigned x = lo;
+            unsigned y = mid;
+            unsigned o = lo;
+            while (x < mid && y < hi) {
+                if (lzmesh_pack1_pm_cmp(pool, nleaf, a[x], a[y]) <= 0)
+                    b[o++] = a[x++];
+                else
+                    b[o++] = a[y++];
+            }
+            while (x < mid)
+                b[o++] = a[x++];
+            while (y < hi)
+                b[o++] = a[y++];
+        }
+        {
+            uint16_t *t = a;
+            a = b;
+            b = t;
         }
     }
-    (void)nleaf;
-    return n;
+    if (a != list) {
+        for (i = 0u; i < n; i++)
+            list[i] = a[i];
+    }
 }
 
 /* R9-T1 (37/37 tie blocks exact): oracle tie-break is (weight,
@@ -6694,7 +6713,8 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
     uint16_t cur[LZMESH_PACK1_PM_MAXLIST];
     uint16_t nxt[LZMESH_PACK1_PM_MAXLIST];
     uint16_t syms[LZMESH_PACK1_PM_MAXN];
-    uint16_t seq[LZMESH_PACK1_PM_MAXN];
+    uint16_t sub[LZMESH_PACK1_PM_POOL];
+    uint32_t cnt[LZMESH_PACK1_PM_POOL];
     unsigned n = 0u;
     unsigned nnode;
     unsigned ncur;
@@ -6749,7 +6769,9 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
             nxt[npk++] = i; /* base leaves ascending. */
         }
         nnxt = npk;
-        lzmesh_pack1_pm_sort(pool, n, nxt, nnxt);
+        /* P2-bitio: msort == pm_sort output (total order, unique). cur
+         * is dead here, so it doubles as merge scratch. */
+        lzmesh_pack1_pm_msort(pool, n, nxt, cur, nnxt);
         for (i = 0u; i < nnxt; i++)
             cur[i] = nxt[i];
         ncur = nnxt;
@@ -6757,17 +6779,42 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
     take = 2u * n - 2u;
     if (ncur < take)
         return 0u;
-    for (k = 0u; k < take; k++) {
-        unsigned cnt =
-            lzmesh_pack1_pm_expand(pool, n, cur[k], seq, LZMESH_PACK1_PM_MAXN);
-        unsigned j;
-        if (cnt == 0u)
-            goto fail;
-        for (j = 0u; j < cnt; j++) {
-            if (seq[j] >= nsym || lens[seq[j]] >= limit)
-                goto fail;
-            lens[seq[j]]++;
+    /* P2-bitio: subtree sizes (capped) + downward count propagation
+     * replace the per-take-item expand walks. Children always carry
+     * smaller pool indices than their package, so sizes ascend and
+     * counts descend exactly. Success-path lens are the same visit
+     * counts; every old fail maps to a fail here: expand n-cap <->
+     * sub>=256, mid-loop lens>=limit <-> final cnt>limit (checked
+     * before narrowing), expand stack/idx fails are structural
+     * impossibilities (depth<=limit-1<=9, children<nnode). */
+    for (i = 0u; i < nnode; i++)
+        cnt[i] = 0u;
+    for (i = 0u; i < nnode; i++) {
+        if (pool[i].l == 0xFFFFu) {
+            sub[i] = 1u;
+        } else {
+            unsigned s = (unsigned)sub[pool[i].l] +
+                (unsigned)sub[pool[i].r];
+            sub[i] = (s > 256u) ? (uint16_t)256u : (uint16_t)s;
         }
+    }
+    for (k = 0u; k < take; k++) {
+        if (sub[cur[k]] >= 256u)
+            goto fail;
+        cnt[cur[k]]++;
+    }
+    i = nnode;
+    while (i > n) {
+        i--;
+        if (cnt[i] != 0u) {
+            cnt[pool[i].l] += cnt[i];
+            cnt[pool[i].r] += cnt[i];
+        }
+    }
+    for (i = 0u; i < n; i++) {
+        if (cnt[i] == 0u || cnt[i] > limit)
+            goto fail;
+        lens[syms[i]] = (uint8_t)cnt[i];
     }
     for (i = 0u; i < nsym; i++) {
         if (freq[i] != 0u && (lens[i] == 0u || lens[i] > limit))
@@ -8495,14 +8542,23 @@ int lzmesh_u36_want(const uint8_t *src, size_t size, int level) {
                                1);
 }
 
-/* LSB-first bit put into zeroed lane base; *pos advances. */
+/* LSB-first bit put into zeroed lane base; *pos advances.
+ * P2-bitio: byte-at-a-time OR (same bits ORed, same *pos advance). */
 static void lzmesh_u35_put(uint8_t *base, unsigned *pos, unsigned val,
                            unsigned n) {
-    while (n-- > 0u) {
-        unsigned p = (*pos)++;
-        if ((val & 1u) != 0u)
-            base[p >> 3] |= (uint8_t)(1u << (p & 7u));
-        val >>= 1;
+    unsigned p = *pos;
+    unsigned b = p >> 3;
+    unsigned sh = p & 7u;
+    *pos = p + n;
+    while (n > 0u) {
+        unsigned take = 8u - sh;
+        if (take > n)
+            take = n;
+        base[b] |= (uint8_t)(((val & ((1u << take) - 1u))) << sh);
+        val >>= take;
+        n -= take;
+        b++;
+        sh = 0u;
     }
 }
 
@@ -13405,17 +13461,27 @@ static int lzmesh_s3_huff(const uint32_t *freq, unsigned nsym,
     return lzmesh_s3_huff_ord(freq, nsym, lens, NULL, 0u);
 }
 
-/* OR (elen e) at bit N into acc (cap bits). Truncates past cap. */
+/* OR (elen e) at bit N into acc (cap bits). Truncates past cap.
+ * P2-bitio: byte-at-a-time OR (same bits ORed, same truncation). */
 static void lzmesh_s3_or(uint8_t *acc, unsigned cap, unsigned N,
     unsigned l, unsigned e)
 {
-    unsigned b;
-    for (b = 0u; b < l; b++) {
-        unsigned p = N + b;
-        if (p >= cap)
-            return;
-        if (((e >> b) & 1u) != 0u)
-            acc[p >> 3] |= (uint8_t)(1u << (p & 7u));
+    unsigned b = N;
+    unsigned idx = N >> 3;
+    unsigned sh = N & 7u;
+    unsigned rem = l;
+    while (rem > 0u && b < cap) {
+        unsigned take = 8u - sh;
+        if (take > rem)
+            take = rem;
+        if (take > cap - b)
+            take = cap - b;
+        acc[idx] |= (uint8_t)(((e & ((1u << take) - 1u))) << sh);
+        e >>= take;
+        rem -= take;
+        b += take;
+        idx++;
+        sh = 0u;
     }
 }
 
@@ -15952,18 +16018,14 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
     {
         uint32_t slot = 0u;
         for (t = start; t < end; t++) {
-            unsigned sb, low, bb;
+            unsigned sb, low;
             uint32_t suf, kk;
             if (!toks[t].is_new)
                 continue;
             lzmesh_u4_dist_split(toks[t].dist, &sb, &low, &suf);
             kk = slot % 8u;
-            for (bb = 0u; bb < sb; bb++) {
-                unsigned p = pos[kk]++;
-                if (((suf >> bb) & 1u) != 0u)
-                    dst[bo + startb[kk] + (p >> 3)]
-                        |= (uint8_t)(1u << (p & 7u));
-            }
+            /* P2-bitio: identical bit-OR via u35_put (was inline loop). */
+            lzmesh_u35_put(dst + bo + startb[kk], &pos[kk], suf, sb);
             slot++;
         }
     }

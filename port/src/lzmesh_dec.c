@@ -368,11 +368,43 @@ uint32_t lz_u3_dist(uint32_t sb, uint32_t low3, uint32_t suffix) {
 
 /* --- match copy (S4.4) --- */
 /* dst[0..w_tot] valid, d>=1, d<=w (C13), room for n (C18/match_take).
- * Single forward loop: correct for overlap (d<n, incl d==1) and
- * non-overlap alike; dual-path split is PERF-only (PM-D2). */
+ * P2-bitio: 3 paths, all byte-identical to the single forward loop:
+ * d==1 fills dst[w-1] (chain collapses); d>=8 copies 8B unrolled
+ * (chunk sources sit fully below chunk dests, so no intra-chunk
+ * overlap); d<8 keeps the byte loop. No <string.h> (file convention). */
 static void lz_u3_match_copy(uint8_t *dst, size_t w, uint32_t d, size_t n) {
     size_t i;
-    for (i = 0; i < n; i++) {
+    size_t n8;
+    if (n == (size_t)0) {
+        return;
+    }
+    if (d == (uint32_t)1) {
+        uint8_t v = dst[w - (size_t)1];
+        for (i = (size_t)0; i < n; i++) {
+            dst[w + i] = v;
+        }
+        return;
+    }
+    if (d >= (uint32_t)8) {
+        n8 = n & ~((size_t)7);
+        for (i = (size_t)0; i < n8; i += (size_t)8) {
+            size_t s = w + i;
+            size_t r = s - (size_t)d;
+            dst[s] = dst[r];
+            dst[s + (size_t)1] = dst[r + (size_t)1];
+            dst[s + (size_t)2] = dst[r + (size_t)2];
+            dst[s + (size_t)3] = dst[r + (size_t)3];
+            dst[s + (size_t)4] = dst[r + (size_t)4];
+            dst[s + (size_t)5] = dst[r + (size_t)5];
+            dst[s + (size_t)6] = dst[r + (size_t)6];
+            dst[s + (size_t)7] = dst[r + (size_t)7];
+        }
+        for (; i < n; i++) {
+            dst[w + i] = dst[w + i - (size_t)d];
+        }
+        return;
+    }
+    for (i = (size_t)0; i < n; i++) {
         dst[w + i] = dst[w + i - (size_t)d];
     }
 }
@@ -933,25 +965,38 @@ static uint32_t lz_u6h_rev(uint32_t code, uint32_t len) {
 }
 
 /* Peek nbits<=10 LSB-first from lane at bitpos; zero-pads past lane end
- * (S3.4: speculative peek never fails; consume gates below). */
+ * (S3.4: speculative peek never fails; consume gates below).
+ * P2-bitio: 3-byte window + shift/mask (cap is a byte multiple, so
+ * byte-granular zero-pad == the old per-bit pos<avail test). */
 static uint32_t lz_u6h_peek(const struct lz_u3_lane *lane, uint32_t nbits) {
-    uint32_t b;
-    uint32_t v = (uint32_t)0;
     size_t avail;
+    size_t pos;
+    size_t byte_off;
+    size_t avail_bytes;
+    uint32_t sh;
+    uint32_t b0;
+    uint32_t b1;
+    uint32_t b2;
     if (lane == NULL || lane->p == NULL || nbits > (uint32_t)10) {
         return (uint32_t)0;
     }
     avail = lz_u3_lane_cap(lane);
-    for (b = (uint32_t)0; b < nbits; b++) {
-        size_t pos = lane->bitpos + (size_t)b;
-        uint32_t bit = (uint32_t)0;
-        if (pos < avail) {
-            bit = ((uint32_t)lane->p[pos / (size_t)8] >> (pos % (size_t)8)) &
-                  (uint32_t)1;
-        }
-        v |= bit << b;
+    pos = lane->bitpos;
+    if (pos >= avail || nbits == (uint32_t)0) {
+        return (uint32_t)0;
     }
-    return v;
+    byte_off = pos >> 3;
+    sh = (uint32_t)(pos & (size_t)7);
+    avail_bytes = avail >> 3;
+    b0 = (byte_off < avail_bytes) ? (uint32_t)lane->p[byte_off] : (uint32_t)0;
+    b1 = (byte_off + (size_t)1 < avail_bytes)
+             ? (uint32_t)lane->p[byte_off + (size_t)1]
+             : (uint32_t)0;
+    b2 = (byte_off + (size_t)2 < avail_bytes)
+             ? (uint32_t)lane->p[byte_off + (size_t)2]
+             : (uint32_t)0;
+    return (((b0 | (b1 << 8) | (b2 << 16)) >> sh) &
+            (((uint32_t)1 << nbits) - (uint32_t)1));
 }
 
 /* Read nbits<=32 consumed bits LSB-first; all must be in-bounds (fixed
@@ -959,8 +1004,15 @@ static uint32_t lz_u6h_peek(const struct lz_u3_lane *lane, uint32_t nbits) {
  * rejects when bits truly missing). */
 static int lz_u6h_read_bits(struct lz_u3_lane *lane, uint32_t nbits,
                             uint32_t *out) {
-    uint32_t b;
-    uint32_t v = (uint32_t)0;
+    /* P2-bitio: byte-window loads + shift/mask (bounds pre-checked, so
+     * all window bytes are in-bounds; same bits, same verdicts). */
+    size_t pos;
+    size_t byte_off;
+    uint32_t sh;
+    unsigned need;
+    unsigned j;
+    uint64_t w;
+    uint32_t v;
     if (lane == NULL || out == NULL || nbits > (uint32_t)32) {
         return LZ_U3_FAIL;
     }
@@ -971,11 +1023,20 @@ static int lz_u6h_read_bits(struct lz_u3_lane *lane, uint32_t nbits,
     if (lane->bitpos + (size_t)nbits > lz_u3_lane_cap(lane)) {
         return LZ_U3_FAIL;
     }
-    for (b = (uint32_t)0; b < nbits; b++) {
-        size_t pos = lane->bitpos + (size_t)b;
-        uint32_t bit = ((uint32_t)lane->p[pos / (size_t)8] >>
-                        (pos % (size_t)8)) & (uint32_t)1;
-        v |= bit << b;
+    if (nbits == (uint32_t)0) {
+        return LZ_U3_OK;
+    }
+    pos = lane->bitpos;
+    byte_off = pos >> 3;
+    sh = (uint32_t)(pos & (size_t)7);
+    need = (sh + nbits + (uint32_t)7) >> 3;
+    w = (uint64_t)0;
+    for (j = (unsigned)0; j < need; j++) {
+        w |= (uint64_t)lane->p[byte_off + (size_t)j] << (j * (unsigned)8);
+    }
+    v = (uint32_t)(w >> sh);
+    if (nbits < (uint32_t)32) {
+        v &= (((uint32_t)1 << nbits) - (uint32_t)1);
     }
     lane->bitpos += (size_t)nbits;
     *out = v;
@@ -1106,9 +1167,11 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
     uint32_t g;
     uint32_t pos;
     uint32_t k;
+    uint32_t li;
     if (lanes == NULL || out == NULL || count == (uint32_t)0) {
         return LZ_U3_FAIL;
     }
+    li = (uint32_t)0;
     for (i = (uint32_t)0; i < (uint32_t)11; i++) {
         uint32_t v = (uint32_t)0;
         if (lz_u6h_read_bits(&lanes->l[0], (uint32_t)3, &v) != LZ_U3_OK) {
@@ -1142,9 +1205,14 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
     }
     for (i = (uint32_t)0; i < used; i++) {
         uint32_t v = (uint32_t)0;
-        if (lz_u6h_decode_sym(&lanes->l[i % (uint32_t)8], meta_tab,
-                              (uint32_t)5, &v) != LZ_U3_OK) {
+        /* P2-bitio: wrapping lane cursor == i%8, no modulo. */
+        if (lz_u6h_decode_sym(&lanes->l[li], meta_tab, (uint32_t)5, &v) !=
+            LZ_U3_OK) {
             return LZ_U3_FAIL;
+        }
+        li++;
+        if (li == (uint32_t)8) {
+            li = (uint32_t)0;
         }
         if (v > (uint32_t)10) {
             return LZ_U3_FAIL; /* meta syms are lengths 0..10 */
@@ -1175,11 +1243,17 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
                      (uint32_t)1024) != LZ_U3_OK) {
         return LZ_U3_FAIL;
     }
+    li = (uint32_t)0;
     for (i = (uint32_t)0; i < count; i++) {
         uint32_t v = (uint32_t)0;
-        if (lz_u6h_decode_sym(&lanes->l[i % (uint32_t)8], main_tab,
-                              (uint32_t)10, &v) != LZ_U3_OK) {
+        /* P2-bitio: wrapping lane cursor == i%8, no modulo. */
+        if (lz_u6h_decode_sym(&lanes->l[li], main_tab, (uint32_t)10, &v) !=
+            LZ_U3_OK) {
             return LZ_U3_FAIL;
+        }
+        li++;
+        if (li == (uint32_t)8) {
+            li = (uint32_t)0;
         }
         out[i] = (uint8_t)v;
     }
@@ -1480,8 +1554,15 @@ static int lz_u3_match_len(uint32_t sel, uint32_t len_f,
  * (no overread tolerance); R-011 corners accepted, gated RAW-only. */
 static int lz_u3_suffix_bits(struct lz_u3_lane *lane, uint32_t nbits,
                              uint32_t *out) {
-    uint32_t b;
-    uint32_t v = (uint32_t)0;
+    /* P2-bitio: byte-window loads + shift/mask (bounds pre-checked, so
+     * all window bytes are in-bounds; same bits, same verdicts). */
+    size_t pos;
+    size_t byte_off;
+    uint32_t sh;
+    unsigned need;
+    unsigned j;
+    uint64_t w;
+    uint32_t v;
     if (out == NULL) {
         return LZ_U3_FAIL;
     }
@@ -1498,12 +1579,15 @@ static int lz_u3_suffix_bits(struct lz_u3_lane *lane, uint32_t nbits,
     if (lane->bitpos + (size_t)nbits > lz_u3_lane_cap(lane)) {
         return LZ_U3_FAIL;
     }
-    for (b = (uint32_t)0; b < nbits; b++) {
-        size_t pos = lane->bitpos + (size_t)b;
-        uint32_t byte = (uint32_t)lane->p[pos / (size_t)8];
-        uint32_t bit = (byte >> (pos % (size_t)8)) & (uint32_t)1;
-        v |= bit << b;
+    pos = lane->bitpos;
+    byte_off = pos >> 3;
+    sh = (uint32_t)(pos & (size_t)7);
+    need = (sh + nbits + (uint32_t)7) >> 3;
+    w = (uint64_t)0;
+    for (j = (unsigned)0; j < need; j++) {
+        w |= (uint64_t)lane->p[byte_off + (size_t)j] << (j * (unsigned)8);
     }
+    v = (uint32_t)(w >> sh) & (((uint32_t)1 << nbits) - (uint32_t)1);
     lane->bitpos += (size_t)nbits;
     *out = v;
     return LZ_U3_OK;
@@ -1563,6 +1647,14 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
     uint32_t dist_used = (uint32_t)0;  /* owned by suffix fetch (D-B3) */
     size_t wblk = (size_t)0;
     uint8_t fb = (uint8_t)0;
+    /* P2-bitio: hoisted tok/lit views (ss immutable in replay; the
+     * fallback legs preserve ss_byte FAILs bit-for-bit). */
+    uint32_t tok_mode = ss[0].mode;
+    const uint8_t *tok_p = ss[0].p;
+    uint8_t tok_fill = ss[0].fill;
+    uint32_t lit_mode = ss[2].mode;
+    const uint8_t *lit_p = ss[2].p;
+    uint8_t lit_fill = ss[2].fill;
     *out_n = (size_t)0;
     *cap_hit = 0;
     /* u6b D-B5: first-byte pre-emit (S4.1/Q18). Entry pos 1, literals[0]
@@ -1605,7 +1697,12 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
         if (wblk == (size_t)ds) {
             return LZ_U3_FAIL;
         }
-        if (lz_u3_ss_byte(&ss[0], ti, &t) != LZ_U3_OK) {
+        /* P2-bitio: direct tok fetch (ti<n by loop bound). */
+        if (tok_mode == (uint32_t)1) {
+            t = tok_fill;
+        } else if (tok_p != NULL) {
+            t = tok_p[ti];
+        } else if (lz_u3_ss_byte(&ss[0], ti, &t) != LZ_U3_OK) {
             return LZ_U3_FAIL;
         }
         lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
@@ -1654,25 +1751,49 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
             return LZ_U3_OK; /* u6k EXP: cap-stop S4.5 prefix */
         }
         if (take > room - wblk) {
+            size_t nn = room - wblk;
             size_t k;
-            for (k = (size_t)0; k < room - wblk; k++) {
-                uint8_t lb = (uint8_t)0;
-                if (lz_u3_ss_byte(&ss[2], lit_used + (uint32_t)k, &lb) !=
-                    LZ_U3_OK) {
-                    return LZ_U3_FAIL;
+            /* P2-bitio: direct lit copy (bounds verified above). */
+            if (lit_mode == (uint32_t)1) {
+                for (k = (size_t)0; k < nn; k++) {
+                    dst[w_tot + wblk + k] = lit_fill;
                 }
-                dst[w_tot + wblk + k] = lb;
+            } else if (lit_p != NULL) {
+                for (k = (size_t)0; k < nn; k++) {
+                    dst[w_tot + wblk + k] =
+                        lit_p[lit_used + (uint32_t)k];
+                }
+            } else {
+                for (k = (size_t)0; k < nn; k++) {
+                    uint8_t lb = (uint8_t)0;
+                    if (lz_u3_ss_byte(&ss[2], lit_used + (uint32_t)k, &lb) !=
+                        LZ_U3_OK) {
+                        return LZ_U3_FAIL;
+                    }
+                    dst[w_tot + wblk + k] = lb;
+                }
             }
             *out_n = room;
             *cap_hit = 1;
             return LZ_U3_OK;
         }
-        for (i = (uint32_t)0; i < take; i++) {
-            uint8_t lb = (uint8_t)0;
-            if (lz_u3_ss_byte(&ss[2], lit_used + i, &lb) != LZ_U3_OK) {
-                return LZ_U3_FAIL;
+        /* P2-bitio: direct lit copy (bounds verified above). */
+        if (lit_mode == (uint32_t)1) {
+            for (i = (uint32_t)0; i < take; i++) {
+                dst[w_tot + wblk + (size_t)i] = lit_fill;
             }
-            dst[w_tot + wblk + (size_t)i] = lb;
+        } else if (lit_p != NULL) {
+            for (i = (uint32_t)0; i < take; i++) {
+                dst[w_tot + wblk + (size_t)i] = lit_p[lit_used + i];
+            }
+        } else {
+            for (i = (uint32_t)0; i < take; i++) {
+                uint8_t lb = (uint8_t)0;
+                if (lz_u3_ss_byte(&ss[2], lit_used + i, &lb) != LZ_U3_OK) {
+                    return LZ_U3_FAIL;
+                }
+                dst[w_tot + wblk + (size_t)i] = lb;
+            }
         }
         lit_used += (uint32_t)take;
         wblk += take;
