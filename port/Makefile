@@ -11,6 +11,9 @@
 #   smoke      fast battery tier vs port_cli (needs built port_cli)
 #   full       full 77-seed battery tier (needs ORACLE_LIB + port_cli)
 #   unit       fast C unit tests over the public API (nonzero exit on FAIL)
+#   bench      in-process throughput harness over the pinned corpus
+#              (needs bench/corpus/*; see bench/README.md)
+#   bench-corpus  regenerate the pinned corpus (byte-identical; fails if not)
 #   clean      remove build artifacts
 
 CC ?= cc
@@ -67,8 +70,25 @@ unit: $(LIB) $(UNIT_BIN)
 tests/unit/test_%: tests/unit/test_%.c $(LIB)
 	$(CC) $(CFLAGS) -o $@ $< $(LIB)
 
+BENCH := bench/bench
+BENCH_REPS ?= 7
+CORPUS := $(wildcard bench/corpus/*.bin)
+
+$(BENCH): bench/bench.c $(LIB)
+	$(CC) $(CFLAGS) -o $@ $< $(LIB)
+
+# In-process timing (O5): one TSV row per rep sample on stdout.
+bench: $(LIB) $(BENCH)
+	@if [ -z "$(CORPUS)" ]; then \
+		echo "no corpus: run 'make bench-corpus' first"; exit 1; fi
+	./$(BENCH) -n $(BENCH_REPS) $(CORPUS)
+
+bench-corpus:
+	python3 bench/mkcorpus.py bench/corpus
+	python3 bench/mkcorpus.py --check bench/corpus
+
 clean:
-	rm -f $(OBJ) src/port_cli.o $(LIB) port_cli $(UNIT_BIN)
+	rm -f $(OBJ) src/port_cli.o $(LIB) port_cli $(UNIT_BIN) $(BENCH)
 	rm -rf results tmp-selftest-*
 
-.PHONY: all selftest smoke full unit clean
+.PHONY: all selftest smoke full unit bench bench-corpus clean
