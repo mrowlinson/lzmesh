@@ -140,12 +140,89 @@ void lzmesh_u2_init(lzmesh_u2_finder *f, uint32_t *big, uint32_t *small,
             f->small[i] = LZMESH_U2_EMPTY;
 }
 
-static uint64_t lzmesh_u2_load_n(const uint8_t *p, unsigned n) {
-    uint64_t w = 0;
-    unsigned i;
-    for (i = 0; i < n; i++)
-        w |= (uint64_t)p[i] << (8u * i); /* LE load (GAPLOG-u2 G-END) */
+/* P5-W3 word loads: unaligned-safe LE primitives. memcpy is the
+ * canonical unaligned load (clang/gcc lower to ldr on ARM64); the
+ * byte-assemble leg covers compilers without __BYTE_ORDER__. */
+#if !defined(__BYTE_ORDER__)
+static uint16_t lzmesh_wl_ld16(const uint8_t *p) {
+    return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
+}
+static uint32_t lzmesh_wl_ld32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
+           ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+static uint64_t lzmesh_wl_ld64(const uint8_t *p) {
+    uint32_t lo = lzmesh_wl_ld32(p);
+    uint32_t hi = lzmesh_wl_ld32(p + 4);
+    return (uint64_t)lo | ((uint64_t)hi << 32);
+}
+#elif __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+static uint16_t lzmesh_wl_ld16(const uint8_t *p) {
+    uint16_t v;
+    memcpy(&v, p, 2);
+    return (uint16_t)((v >> 8) | (v << 8));
+}
+static uint32_t lzmesh_wl_ld32(const uint8_t *p) {
+    uint32_t v;
+    memcpy(&v, p, 4);
+    return ((v >> 24) | ((v >> 8) & 0xff00u) | ((v & 0xff00u) << 8) |
+            (v << 24));
+}
+static uint64_t lzmesh_wl_ld64(const uint8_t *p) {
+    uint32_t lo = lzmesh_wl_ld32(p);
+    uint32_t hi = lzmesh_wl_ld32(p + 4);
+    return (uint64_t)lo | ((uint64_t)hi << 32);
+}
+#else /* LE: memcpy value is already LE-correct. */
+static uint16_t lzmesh_wl_ld16(const uint8_t *p) {
+    uint16_t v;
+    memcpy(&v, p, 2);
+    return v;
+}
+static uint32_t lzmesh_wl_ld32(const uint8_t *p) {
+    uint32_t v;
+    memcpy(&v, p, 4);
+    return v;
+}
+static uint64_t lzmesh_wl_ld64(const uint8_t *p) {
+    uint64_t v;
+    memcpy(&v, p, 8);
+    return v;
+}
+#endif
+
+/* P5-W3: LE load of n bytes. Widths derive from n (never a fixed 8),
+ * and every word load lies fully inside [p,p+n) — a subset of the
+ * bytes the old byte loop read — so no new OOB read is possible by
+ * construction, on any input incl size<8. */
+static uint64_t lzmesh_wl_load_n(const uint8_t *p, unsigned n) {
+    uint64_t w;
+    unsigned sh;
+    if (n > 8u)
+        n = 8u; /* defensive; max call-site n is 8 (old loop UB past 8) */
+    if (n == 8u)
+        return lzmesh_wl_ld64(p);
+    w = 0u;
+    sh = 0u;
+    if (n >= 4u) {
+        w = lzmesh_wl_ld32(p);
+        p += 4;
+        sh = 32u;
+        n -= 4u;
+    }
+    if (n >= 2u) {
+        w |= (uint64_t)lzmesh_wl_ld16(p) << sh;
+        p += 2;
+        sh += 16u;
+        n -= 2u;
+    }
+    if (n == 1u)
+        w |= (uint64_t)p[0] << sh;
     return w;
+}
+
+static uint64_t lzmesh_u2_load_n(const uint8_t *p, unsigned n) {
+    return lzmesh_wl_load_n(p, n); /* LE load (GAPLOG-u2 G-END) */
 }
 
 static uint32_t lzmesh_u2_h1(uint64_t w, unsigned hb) {
@@ -167,10 +244,33 @@ static uint32_t lzmesh_s2_hx(uint64_t w, unsigned hb) {
 }
 
 static int lzmesh_u2_head_eq(const uint8_t *a, const uint8_t *b, unsigned n) {
-    unsigned i;
-    for (i = 0; i < n; i++)
-        if (a[i] != b[i])
+    /* P5-W3: word compares, early exit on mismatch (the hot probe case).
+     * Widths mirror wl_load_n: every load inside [p,p+n), no new OOB. */
+    if (n >= 8u) {
+        if (lzmesh_wl_ld64(a) != lzmesh_wl_ld64(b))
             return 0;
+        if (n == 8u)
+            return 1;
+        a += 8;
+        b += 8;
+        n -= 8u;
+    }
+    if (n >= 4u) {
+        if (lzmesh_wl_ld32(a) != lzmesh_wl_ld32(b))
+            return 0;
+        a += 4;
+        b += 4;
+        n -= 4u;
+    }
+    if (n >= 2u) {
+        if (lzmesh_wl_ld16(a) != lzmesh_wl_ld16(b))
+            return 0;
+        a += 2;
+        b += 2;
+        n -= 2u;
+    }
+    if (n == 1u && *a != *b)
+        return 0;
     return 1;
 }
 
@@ -2068,11 +2168,7 @@ int lzmesh_u12_rep2_live(const uint8_t *s, size_t n, size_t q) {
 }
 
 static uint64_t lzmesh_u12_load(const uint8_t *p, unsigned n) {
-    uint64_t w = 0u;
-    unsigned i;
-    for (i = 0u; i < n; i++)
-        w |= (uint64_t)p[i] << (8u * i); /* LE (S5.7/Q25) */
-    return w;
+    return lzmesh_wl_load_n(p, n); /* LE (S5.7/Q25); P5-W3 word load */
 }
 
 static uint32_t lzmesh_u12_h1(uint64_t w, unsigned hb) {
@@ -2724,11 +2820,7 @@ int lzmesh_u18_period(const uint8_t *src, size_t size) {
 }
 
 static uint64_t lzmesh_u18_load(const uint8_t *p, unsigned n) {
-    uint64_t w = 0u;
-    unsigned i;
-    for (i = 0u; i < n; i++)
-        w |= (uint64_t)p[i] << (8u * i); /* LE (S5.7/Q25) */
-    return w;
+    return lzmesh_wl_load_n(p, n); /* LE (S5.7/Q25); P5-W3 word load */
 }
 
 static uint32_t lzmesh_u18_h1(uint64_t w, unsigned hb) {
@@ -11244,13 +11336,9 @@ static int lzmesh_i5_on(int level) {
 /* Head compare: slot content cur vs i over hd bytes. EMPTY/OOB -> differ. */
 static int lzmesh_i5_heq(const uint8_t *src, size_t size, uint32_t cur,
                          size_t i, unsigned hd) {
-    unsigned k;
     if (cur == LZMESH_U2_EMPTY || (size_t)cur + hd > size || i + hd > size)
         return 0;
-    for (k = 0u; k < hd; k++)
-        if (src[cur + k] != src[i + k])
-            return 0;
-    return 1;
+    return lzmesh_u2_head_eq(src + cur, src + i, hd); /* P5-W3 word cmp */
 }
 
 /* O3 narrow opt-outs (default 1 = narrow on; 0 restores pre-O3 bytes).
