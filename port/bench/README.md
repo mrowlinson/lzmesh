@@ -10,7 +10,7 @@ recorded baseline.)
 
 ## Files
 
-- `bench.c` — harness. Usage: `./bench [-n reps] file...`. One TSV row
+- `bench.c` — harness. Usage: `./bench [-n reps] [-l 0159] file...`. One TSV row
   per rep sample on stdout: `file level op in_bytes out_bytes ns`.
   Verifies roundtrip bytes + encode determinism every rep; exit nonzero
   on any failure. Levels are 0/1/5/9 (full-form `0xE00/0xE01/0xE05/0xE09`

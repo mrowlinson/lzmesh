@@ -13,7 +13,8 @@
  * plus a human summary table on stderr. Exit nonzero on any failure.
  *
  * Build: cc -O2 -std=c11 -Wall -Wextra -I../include -o bench bench.c ../liblzmesh.a
- * Usage: ./bench [-n reps] file...
+ * Usage: ./bench [-n reps] [-l 0159] file...
+ * (-l restricts levels, e.g. -l 0 for L0 only; default all four.)
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -72,7 +73,8 @@ static int read_file(const char *path, uint8_t **out, size_t *out_len)
 
 static int failures = 0;
 
-static void bench_file(const char *path, const char *label, int reps)
+static void bench_file(const char *path, const char *label, int reps,
+		       unsigned lmask)
 {
 	uint8_t *src = NULL, *enc = NULL, *dec = NULL, *first = NULL;
 	size_t n = 0, enc_cap, ds;
@@ -97,7 +99,10 @@ static void bench_file(const char *path, const char *label, int reps)
 	}
 
 	for (li = 0; li < 4; li++) {
-		int level = LEVELS[li];
+		int level;
+		if (!(lmask & (1u << li)))
+			continue;
+		level = LEVELS[li];
 		void *escratch = NULL, *dscratch = NULL;
 		size_t esc_size, dsc_size, eret0 = 0;
 		uint64_t *ens = NULL, *dns = NULL;
@@ -192,23 +197,33 @@ out:
 int main(int argc, char **argv)
 {
 	int reps = 7, i, first = 1;
+	unsigned lmask = 0xF;
 
 	for (i = 1; i < argc && argv[i][0] == '-'; i++) {
 		if (strcmp(argv[i], "-n") == 0 && i + 1 < argc) {
 			reps = atoi(argv[++i]);
 			first = i + 1;
+		} else if (strcmp(argv[i], "-l") == 0 && i + 1 < argc) {
+			const char *s = argv[++i];
+			lmask = 0;
+			for (; *s; s++) {
+				const char *p = strchr("0159", *s);
+				if (p)
+					lmask |= 1u << (p - "0159");
+			}
+			first = i + 1;
 		} else {
-			fprintf(stderr, "usage: %s [-n reps] file...\n", argv[0]);
+			fprintf(stderr, "usage: %s [-n reps] [-l 0159] file...\n", argv[0]);
 			return 2;
 		}
 	}
-	if (reps < 1 || first >= argc) {
-		fprintf(stderr, "usage: %s [-n reps] file...\n", argv[0]);
+	if (reps < 1 || lmask == 0 || first >= argc) {
+		fprintf(stderr, "usage: %s [-n reps] [-l 0159] file...\n", argv[0]);
 		return 2;
 	}
 	for (i = first; i < argc; i++) {
 		const char *label = strrchr(argv[i], '/');
-		bench_file(argv[i], label ? label + 1 : argv[i], reps);
+		bench_file(argv[i], label ? label + 1 : argv[i], reps, lmask);
 	}
 	if (failures)
 		fprintf(stderr, "bench: %d failures\n", failures);
