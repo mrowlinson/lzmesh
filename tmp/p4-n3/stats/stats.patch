@@ -1,0 +1,257 @@
+diff --git a/port/src/lzmesh_enc.c b/port/src/lzmesh_enc.c
+index fd1c4399..d4ff13f0 100644
+--- a/port/src/lzmesh_enc.c
++++ b/port/src/lzmesh_enc.c
+@@ -14,6 +14,12 @@
+ #if defined(__ARM_NEON)
+ #include <arm_neon.h> /* P3-N1: u37_extend vector path only */
+ #endif
++/* TEMP P4-N3 stats (reverted before commit; build with -DLZMESH_N3_STATS). */
++#ifdef LZMESH_N3_STATS
++#define N3LOG(...) fprintf(stderr, __VA_ARGS__)
++#else
++#define N3LOG(...) ((void)0)
++#endif
+ 
+ /* S1.5 encode scratch sizes. Boundary takes FULL 0xE00-form ONLY
+  * (S1.3/Q20 PROVEN; flips GAPLOG-u1.md G1 bare-only choice). Interior
+@@ -3063,22 +3069,39 @@ unsigned lzmesh_u19_runs(const uint8_t *src, size_t size, unsigned *minr) {
+     size_t i;
+     if (minr != NULL)
+         *minr = 0u;
+-    if (src == NULL || size == 0u)
++    if (src == NULL || size == 0u) {
++        N3LOG("U19 ptr=%p size=%zu k=0 mn=0 fb=0 fs=0 rej=empty\n",
++              (const void *)src, size);
+         return 0u;
+-    if (size > (size_t)LZMESH_U1_DS_MAX)
++    }
++    if (size > (size_t)LZMESH_U1_DS_MAX) {
++        N3LOG("U19 ptr=%p size=%zu k=0 mn=0 fb=0 fs=0 rej=max\n",
++              (const void *)src, size);
+         return 0u; /* >MAX rejects (Q23); caller agrees */
++    }
+     k = 1u;
+     cur = 1u;
+     mn = (unsigned)size; /* <=MAX, fits */
+-    for (i = 1u; i < size; i++) {
+-        if (src[i] == src[i - 1u]) {
+-            cur++;
+-        } else {
+-            k++;
+-            if (cur < mn)
+-                mn = cur;
+-            cur = 1u;
++    {
++        size_t fb = size, fs = size;
++        for (i = 1u; i < size; i++) {
++            if (src[i] == src[i - 1u]) {
++                cur++;
++            } else {
++                if (fb == size)
++                    fb = i;
++                if (cur < 3u && fs == size)
++                    fs = i;
++                k++;
++                if (cur < mn)
++                    mn = cur;
++                cur = 1u;
++            }
+         }
++        if (cur < 3u && fs == size)
++            fs = size;
++        N3LOG("U19 ptr=%p size=%zu k=%u mn=%u fb=%zu fs=%zu\n",
++              (const void *)src, size, k, mn < cur ? mn : cur, fb, fs);
+     }
+     if (cur < mn)
+         mn = cur;
+@@ -4318,12 +4341,19 @@ int lzmesh_u27_layout(const uint8_t *src, size_t size, uint32_t *tokc,
+     uint64_t b;
+     uint8_t first, first_tb;
+     int have_first, all_eq, first_tok, feat, have_tb, tok_eq;
+-    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
++    unsigned n3_iters = 0u, n3_nlong = 0u, n3_maxr = 0u;
++    if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX) {
++        N3LOG("U27 ptr=%p size=%zu exit=guard it=0 nl=0 maxr=0\n",
++              (const void *)src, size);
+         return 0;
++    }
+     if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
+         || modes == NULL || bo == NULL || fo == NULL
+-        || minLong == NULL)
++        || minLong == NULL) {
++        N3LOG("U27 ptr=%p size=%zu exit=nullarg it=0 nl=0 maxr=0\n",
++              (const void *)src, size);
+         return 0;
++    }
+     tc = 0u;
+     lc_lit = 0u;
+     pend = 0u;
+@@ -4349,14 +4379,21 @@ int lzmesh_u27_layout(const uint8_t *src, size_t size, uint32_t *tokc,
+             j++;
+         r = (unsigned)(j - pos);
+         is_last = (j == size);
++        n3_iters++;
++        if (r > n3_maxr)
++            n3_maxr = r;
+         if (r < LZMESH_U27_RMIN) {
+-            if (is_last)
++            if (is_last) {
++                N3LOG("U27 ptr=%p size=%zu exit=trail it=%u nl=%u maxr=%u\n",
++                      (const void *)src, size, n3_iters, n3_nlong, n3_maxr);
+                 return 0; /* trailing short: terminator open (u28) */
++            }
+             pend += r;
+         } else {
+             if (r < mnL)
+                 mnL = r;
+             lastR = r;
++            n3_nlong++;
+             if (first_tok) {
+                 lit_run = pend; /* lead L */
+                 litf = (pend <= 2u) ? pend : 3u;
+@@ -4415,18 +4452,33 @@ int lzmesh_u27_layout(const uint8_t *src, size_t size, uint32_t *tokc,
+         }
+         pos = j;
+     }
+-    if (tc == 0u || !feat)
++    if (tc == 0u || !feat) {
++        N3LOG("U27 ptr=%p size=%zu exit=nofeat tc=%u it=%u nl=%u maxr=%u\n",
++              (const void *)src, size, tc, n3_iters, n3_nlong, n3_maxr);
+         return 0; /* k==1 u9-owned; no-wide-gap u19/u21/u23-owned */
+-    if (lastR < LZMESH_U27_REM9_MIN)
++    }
++    if (lastR < LZMESH_U27_REM9_MIN) {
++        N3LOG("U27 ptr=%p size=%zu exit=rem9 lastR=%u it=%u nl=%u maxr=%u\n",
++              (const void *)src, size, lastR, n3_iters, n3_nlong, n3_maxr);
+         return 0; /* U27-REM9: last take rem<9 (S5.4 Q30) */
++    }
+     mlen = lzmesh_u4_mode_trivial(lc, all_eq);
+-    if (mlen == LZMESH_U4_MODE_HUFFMAN)
++    if (mlen == LZMESH_U4_MODE_HUFFMAN) {
++        N3LOG("U27 ptr=%p size=%zu exit=mlenH it=%u nl=%u maxr=%u\n",
++              (const void *)src, size, n3_iters, n3_nlong, n3_maxr);
+         return 0; /* no-H only */
++    }
+     mtok = lzmesh_u4_mode_trivial(tc, tok_eq); /* S5.5 all-eq->REPEAT */
+-    if (mtok == LZMESH_U4_MODE_HUFFMAN)
++    if (mtok == LZMESH_U4_MODE_HUFFMAN) {
++        N3LOG("U27 ptr=%p size=%zu exit=mtokH tc=%u it=%u nl=%u maxr=%u\n",
++              (const void *)src, size, tc, n3_iters, n3_nlong, n3_maxr);
+         return 0; /* tok HUF (large-k open) */
+-    if (lzmesh_u4_mode_trivial(lc_lit, 0) == LZMESH_U4_MODE_HUFFMAN)
++    }
++    if (lzmesh_u4_mode_trivial(lc_lit, 0) == LZMESH_U4_MODE_HUFFMAN) {
++        N3LOG("U27 ptr=%p size=%zu exit=litH it=%u nl=%u maxr=%u\n",
++              (const void *)src, size, n3_iters, n3_nlong, n3_maxr);
+         return 0; /* lit HUF (open) */
++    }
+     lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
+     tokb = (mtok == LZMESH_U4_MODE_REPEAT) ? 1u : tc;
+     *modes = lzmesh_u4_modes_pack(mtok, mlen,
+@@ -4434,8 +4486,11 @@ int lzmesh_u27_layout(const uint8_t *src, size_t size, uint32_t *tokc,
+                                   LZMESH_U4_MODE_RAW);
+     b = (uint64_t)9 + (uint64_t)lc_lit + (uint64_t)tokb
+         + (uint64_t)lenb;
+-    if (b > (uint64_t)LZMESH_U1_DS_MAX)
++    if (b > (uint64_t)LZMESH_U1_DS_MAX) {
++        N3LOG("U27 ptr=%p size=%zu exit=huge it=%u nl=%u maxr=%u\n",
++              (const void *)src, size, n3_iters, n3_nlong, n3_maxr);
+         return 0; /* u32-unsafe huge (TIER-2 vetoes anyway) */
++    }
+     *bo = (uint32_t)b;
+     *fo = (uint32_t)b;
+     *tokc = tc;
+@@ -4443,6 +4498,8 @@ int lzmesh_u27_layout(const uint8_t *src, size_t size, uint32_t *tokc,
+     *lenC = lc;
+     *lenB = lenb;
+     *minLong = mnL;
++    N3LOG("U27 ptr=%p size=%zu exit=ok tc=%u it=%u nl=%u maxr=%u\n",
++          (const void *)src, size, tc, n3_iters, n3_nlong, n3_maxr);
+     return 1;
+ }
+ 
+@@ -13066,38 +13123,64 @@ static int lzmesh_u37_owned(const uint8_t *src, size_t size) {
+     unsigned runs = 0u, maxr = 0u, cur = 0u, mn = 0u;
+     int fresh = 1;
+     size_t i;
+-    if (src == NULL || size == 0u)
++    if (src == NULL || size == 0u) {
++        N3LOG("OWNED ptr=%p size=%zu exit=null\n", (const void *)src, size);
+         return 1;
++    }
+     { /* Genuine periodicity needs 2+ periods; p>n/2 detections
+        * (e.g. k=2 noise matching its last 2 bytes) are degenerate
+        * and stay u37-eligible. */
+         int p12 = lzmesh_u12_period(src, size);
+         int p18 = lzmesh_u18_period(src, size);
+-        if (p12 != 0 && (size_t)p12 * 2u <= size)
++        if (p12 != 0 && (size_t)p12 * 2u <= size) {
++            N3LOG("OWNED ptr=%p size=%zu exit=p12 p=%d\n",
++                  (const void *)src, size, p12);
+             return 1;
+-        if (p18 != 0 && (size_t)p18 * 2u <= size)
++        }
++        if (p18 != 0 && (size_t)p18 * 2u <= size) {
++            N3LOG("OWNED ptr=%p size=%zu exit=p18 p=%d\n",
++                  (const void *)src, size, p18);
+             return 1;
++        }
++    }
++    {
++        unsigned okk = lzmesh_u19_runs(src, size, &mn);
++        if (okk >= 2u && mn >= LZMESH_U19_RMIN) {
++            N3LOG("OWNED ptr=%p size=%zu exit=u19gate k=%u mn=%u\n",
++                  (const void *)src, size, okk, mn);
++            return 1;
++        }
+     }
+-    if (lzmesh_u19_runs(src, size, &mn) >= 2u && mn >= LZMESH_U19_RMIN)
+-        return 1;
+     for (i = 0u; i < 256u; i++)
+         seen[i] = 0u;
+-    for (i = 0u; i < size; i++) {
+-        if (i == 0u || src[i] != src[i - 1u]) {
+-            runs++;
+-            if (cur > maxr)
+-                maxr = cur;
+-            cur = 1u;
+-            if (seen[src[i]])
+-                fresh = 0;
+-            else
+-                seen[src[i]] = 1u;
+-        } else {
+-            cur++;
++    {
++        size_t fr = size, r3 = size;
++        for (i = 0u; i < size; i++) {
++            if (i == 0u || src[i] != src[i - 1u]) {
++                runs++;
++                if (runs == 3u && r3 == size)
++                    r3 = i;
++                if (cur > maxr)
++                    maxr = cur;
++                cur = 1u;
++                if (seen[src[i]]) {
++                    if (fr == size)
++                        fr = i;
++                    fresh = 0;
++                } else {
++                    seen[src[i]] = 1u;
++                }
++            } else {
++                cur++;
++            }
+         }
++        if (cur > maxr)
++            maxr = cur;
++        N3LOG("OWNED ptr=%p size=%zu exit=scan runs=%u maxr=%u fresh=%d "
++              "fr=%zu r3=%zu pred=%d\n",
++              (const void *)src, size, runs, maxr, fresh, fr, r3,
++              (runs >= 3u && fresh && maxr < 64u) ? 1 : 0);
+     }
+-    if (cur > maxr)
+-        maxr = cur;
+     if (runs >= 3u && fresh && maxr < 64u)
+         return 1;
+     return 0;

@@ -1,0 +1,22 @@
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+U27 ptr=0x7915400000 size=131072 exit=trail it=73657 nl=97 maxr=1675
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+OWNED ptr=0x7915400000 size=131072 exit=scan runs=73657 maxr=1675 fresh=0 fr=31 r3=2 pred=0
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+OWNED ptr=0x7915400000 size=131072 exit=scan runs=73657 maxr=1675 fresh=0 fr=31 r3=2 pred=0
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+U27 ptr=0x7915400000 size=131072 exit=trail it=73657 nl=97 maxr=1675
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+OWNED ptr=0x7915400000 size=131072 exit=scan runs=73657 maxr=1675 fresh=0 fr=31 r3=2 pred=0
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+OWNED ptr=0x7915400000 size=131072 exit=scan runs=73657 maxr=1675 fresh=0 fr=31 r3=2 pred=0
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+OWNED ptr=0x7915400000 size=131072 exit=scan runs=73657 maxr=1675 fresh=0 fr=31 r3=2 pred=0
+U19 ptr=0x7915400000 size=131072 k=73657 mn=1 fb=1 fs=1
+OWNED ptr=0x7915400000 size=131072 exit=scan runs=73657 maxr=1675 fresh=0 fr=31 r3=2 pred=0
