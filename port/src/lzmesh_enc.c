@@ -11,6 +11,9 @@
 #include <string.h> /* memmove for RAW copy (u1-owned include; hoist at merge) */
 #include <stdio.h>
 #include <stdlib.h>
+#if defined(__ARM_NEON)
+#include <arm_neon.h> /* P3-N1: u37_extend vector path only */
+#endif
 
 /* S1.5 encode scratch sizes. Boundary takes FULL 0xE00-form ONLY
  * (S1.3/Q20 PROVEN; flips GAPLOG-u1.md G1 bare-only choice). Interior
@@ -6784,8 +6787,9 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
      * smaller pool indices than their package, so sizes ascend and
      * counts descend exactly. Success-path lens are the same visit
      * counts; every old fail maps to a fail here: expand n-cap <->
-     * sub>=256, mid-loop lens>=limit <-> final cnt>limit (checked
-     * before narrowing), expand stack/idx fails are structural
+     * sub>256 (P3-harden: cap 257, since old expand fails only PAST
+     * 256), mid-loop lens>=limit <-> final cnt>limit (checked before
+     * narrowing), expand stack/idx fails are structural
      * impossibilities (depth<=limit-1<=9, children<nnode). */
     for (i = 0u; i < nnode; i++)
         cnt[i] = 0u;
@@ -6795,11 +6799,11 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
         } else {
             unsigned s = (unsigned)sub[pool[i].l] +
                 (unsigned)sub[pool[i].r];
-            sub[i] = (s > 256u) ? (uint16_t)256u : (uint16_t)s;
+            sub[i] = (s > 257u) ? (uint16_t)257u : (uint16_t)s;
         }
     }
     for (k = 0u; k < take; k++) {
-        if (sub[cur[k]] >= 256u)
+        if (sub[cur[k]] > 256u)
             goto fail;
         cnt[cur[k]]++;
     }
@@ -10354,13 +10358,77 @@ static int lzmesh_u37_loss_ok(uint32_t len, uint32_t dist, int is_rep) {
     return dist < lzmesh_p3_filt_maxd[idx];
 }
 
-static uint32_t lzmesh_u37_extend(const uint8_t *src, size_t size,
-                                  size_t pos, size_t q, uint32_t need) {
+static uint32_t lzmesh_u37_extend_scalar(const uint8_t *src, size_t size,
+                                         size_t pos, size_t q,
+                                         uint32_t need) {
     uint32_t len = need;
     uint32_t max = (uint32_t)(size - pos);
     while (len < max && src[pos + len] == src[q + len])
         len++;
     return len;
+}
+
+#if defined(__ARM_NEON)
+/* P3-N1: 16B vector extend (zlib-ng compare256_neon shape, intrinsics).
+ * Contract: identical return to scalar for all (src,size,pos,q,need).
+ * No-overrun proof: vector loads issue only while max-len >= 16, so the
+ * pos-side read window [pos+len,pos+len+16) ends at pos+len+16 <=
+ * pos+max = size. All callers pass q < pos, so the q-side window
+ * [q+len,q+len+16) ends strictly below size. size < 16 (max < 16) never
+ * enters the loop: pure scalar tail. need >= max returns need unread,
+ * exactly like scalar. */
+static uint32_t lzmesh_u37_extend_neon(const uint8_t *src, size_t size,
+                                       size_t pos, size_t q, uint32_t need) {
+    uint32_t len = need;
+    uint32_t max = (uint32_t)(size - pos);
+    if (len >= max)
+        return len;
+    while (max - len >= 16u) {
+        uint8x16_t a = vld1q_u8(src + pos + len);
+        uint8x16_t b = vld1q_u8(src + q + len);
+        uint64x2_t e64 = vreinterpretq_u64_u8(vceqq_u8(a, b));
+        uint64_t lo = vgetq_lane_u64(e64, 0);
+        uint64_t hi = vgetq_lane_u64(e64, 1);
+        if (lo == 0xFFFFFFFFFFFFFFFFull && hi == 0xFFFFFFFFFFFFFFFFull) {
+            len += 16u;
+            continue;
+        }
+        /* First diff byte: ctz over inverted lanes (equal byte = 0xFF). */
+        if (lo != 0xFFFFFFFFFFFFFFFFull)
+            return len + (uint32_t)(__builtin_ctzll(~lo) >> 3);
+        return len + 8u + (uint32_t)(__builtin_ctzll(~hi) >> 3);
+    }
+    while (len < max && src[pos + len] == src[q + len])
+        len++;
+    return len;
+}
+#endif
+
+/* P3-N1: scalar force hook. LZMESH_SCALAR=1 (runtime, cached read-once per
+ * P2-GETENV pattern) or -DLZMESH_SCALAR (compile time) selects scalar. */
+static int lzmesh_p3_scalar_on(void) {
+#ifdef LZMESH_SCALAR
+    return 1;
+#else
+    static int init = 0, on = 0;
+    if (!init) {
+        const char *e = getenv("LZMESH_SCALAR");
+        init = 1;
+        on = (e != NULL && e[0] != '\0' && atoi(e) != 0);
+    }
+    return on;
+#endif
+}
+
+static uint32_t lzmesh_u37_extend(const uint8_t *src, size_t size,
+                                  size_t pos, size_t q, uint32_t need) {
+#if defined(__ARM_NEON)
+    if (!lzmesh_p3_scalar_on())
+        return lzmesh_u37_extend_neon(src, size, pos, q, need);
+#else
+    (void)lzmesh_p3_scalar_on;
+#endif
+    return lzmesh_u37_extend_scalar(src, size, pos, q, need);
 }
 
 /* Best match at pos (E3 oracle-proven order, token beds P1-P13):

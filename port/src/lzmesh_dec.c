@@ -6,6 +6,17 @@
  */
 #include "lzmesh.h"
 
+/* P3-N2: NEON match-copy fast path switch. arm_neon.h intrinsics only
+ * (no asm). LZMESH_SCALAR (compile -DLZMESH_SCALAR=1 or make
+ * LZMESH_SCALAR=1) forces scalar; off-__ARM_NEON defaults scalar
+ * (guard-clean: compiles anywhere). */
+#if defined(__ARM_NEON) && !defined(LZMESH_SCALAR)
+#include <arm_neon.h>
+#define LZ_U3_HAVE_NEON 1
+#else
+#define LZ_U3_HAVE_NEON 0
+#endif
+
 /* === container/framing + lzmesh_decoded_size (owner: u1) === */
 /* u1: tags S2.1, RAW S2.2, COMP hdr S2.3, gates S2.4/S6.5, walk S2.8. */
 enum {
@@ -367,12 +378,32 @@ uint32_t lz_u3_dist(uint32_t sb, uint32_t low3, uint32_t suffix) {
 }
 
 /* --- match copy (S4.4) --- */
+#if LZ_U3_HAVE_NEON
+/* Local getenv decl (file convention: no <stdlib.h>; cf lz_u6h_alloc). */
+extern char *getenv(const char *name);
+/* P3-N2 runtime gate: LZMESH_SCALAR set in env forces scalar at runtime.
+ * Cached read-once (P2-getenv style); per-call cost is one static load. */
+static int lz_u3_neon_ok(void) {
+    static int init = 0;
+    static int on = 1;
+    if (init == 0) {
+        init = 1;
+        if (getenv("LZMESH_SCALAR") != NULL) {
+            on = 0;
+        }
+    }
+    return on;
+}
+#endif
 /* dst[0..w_tot] valid, d>=1, d<=w (C13), room for n (C18/match_take).
  * P2-bitio: 3 paths, all byte-identical to the single forward loop:
  * d==1 fills dst[w-1] (chain collapses); d>=8 copies 8B unrolled
  * (chunk sources sit fully below chunk dests, so no intra-chunk
- * overlap); d<8 keeps the byte loop. No <string.h> (file convention). */
-static void lz_u3_match_copy(uint8_t *dst, size_t w, uint32_t d, size_t n) {
+ * overlap); d<8 keeps the byte loop. No <string.h> (file convention).
+ * P3-N2: renamed _scalar; the dispatcher below adds a 16B NEON bulk
+ * for d>=16 && n>=16 and routes everything else (+tails) here. */
+static void lz_u3_match_copy_scalar(uint8_t *dst, size_t w, uint32_t d,
+                                    size_t n) {
     size_t i;
     size_t n8;
     if (n == (size_t)0) {
@@ -407,6 +438,28 @@ static void lz_u3_match_copy(uint8_t *dst, size_t w, uint32_t d, size_t n) {
     for (i = (size_t)0; i < n; i++) {
         dst[w + i] = dst[w + i - (size_t)d];
     }
+}
+
+/* P3-N2 dispatcher: 16B NEON bulk for d>=16 && n>=16, scalar tail/fallback.
+ * Overlap proof (d>=16): chunk [s,s+16) reads [s-d,s-d+16); d>=16 gives
+ * s-d+16<=s, so every source byte sits strictly below its dest chunk:
+ * no intra-chunk overlap; sequential chunks see fully-written history.
+ * Tail (n%16) and all d<16 keep the proven scalar paths above, so the
+ * NEON path is byte-identical by construction. Exact-n: no overrun
+ * (bulk covers only n&~15, tail covers the rest). */
+static void lz_u3_match_copy(uint8_t *dst, size_t w, uint32_t d, size_t n) {
+#if LZ_U3_HAVE_NEON
+    if (d >= (uint32_t)16 && n >= (size_t)16 && lz_u3_neon_ok() != 0) {
+        size_t n16 = n & ~((size_t)15);
+        size_t i;
+        for (i = (size_t)0; i < n16; i += (size_t)16) {
+            vst1q_u8(dst + w + i, vld1q_u8(dst + w + i - (size_t)d));
+        }
+        w += n16;
+        n -= n16;
+    }
+#endif
+    lz_u3_match_copy_scalar(dst, w, d, n);
 }
 
 /* --- footer (S2.5) --- */
