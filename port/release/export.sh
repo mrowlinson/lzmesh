@@ -27,8 +27,13 @@ fi
 SHA=$1
 OUT=$2
 
-ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-if ! git -C "$ROOT" cat-file -e "$SHA^{commit}" 2>/dev/null; then
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+case "$OUT" in
+  /*) ;;
+  *) OUT="$(pwd)/$OUT" ;;
+esac
+cd "$ROOT"
+if ! git cat-file -e "$SHA^{commit}" 2>/dev/null; then
   echo "export.sh: unknown commit: $SHA" >&2
   exit 2
 fi
@@ -39,7 +44,7 @@ if [ -e "$OUT" ] && [ -n "$(ls -A "$OUT")" ]; then
 fi
 mkdir -p "$OUT"
 
-git -C "$ROOT" archive "$SHA" port | tar -x -C "$OUT" --strip-components=1
+git archive "$SHA" port | tar -x -C "$OUT" --strip-components=1
 
 # Excludes (none are tracked today; enforced so a future tracked
 # research/ or tmp/ can never leak into the public tree).
