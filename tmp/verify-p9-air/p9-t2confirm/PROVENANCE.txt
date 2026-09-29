@@ -1,0 +1,14 @@
+Air: MacBookAir.lan, Apple M1, ncpu=8, Apple clang 16.0.0 (clang-1600.0.26.6)
+Air checkout: $HOME/Projects/LZMESH-cleanroom @ 9661aafeceb59e6ed271cc833496793efa2f265a, clean
+Scratch: /tmp/p9t2 (base=git-archive 26339400 port/, new=git-archive 9661aafe port/)
+base enc.c md5: bbe7a11c191b52a6715c274b46bea7c6 (pre-T2)
+new enc.c md5:  6ef649e74c350133c5b2356a0d8195ba (= P8 T2 pin)
+src/ diff base vs new: ONLY lzmesh_enc.c; bench.c identical
+corpus pins: text-256k OK / mixed-128k OK / zeros-64k OK (mkcorpus --check)
+corpus md5: mixed 2d678b3f4bc93ed0117ce1a7de3cb981 / text 348be8c75763998acbd0cca6e4636525 / zeros fcd6bcb56c1689fcef28b57c22475bad
+(note: labels corrected locally after scp; Air-side file had text/mixed swapped)
+builds: make port_cli bench exit 0 both, 0 warnings both
+byte-ident: 12/12 (3 files x e00/e01/e05/e09, port_cli enc, cmp-identical)
+n=35: 00:24:12-00:24:24Z, load1 3.21-3.51, 10/10 PASS, pin taskpolicy-t0l0 both, exit 0
+n=70: 00:24:40-00:25:03Z, load1 2.93-3.31, 20/20 PASS, pin taskpolicy-t0l0 both, exit 0
+gate thr: load1 < 16 (2x8). refusals: 0 both runs.
