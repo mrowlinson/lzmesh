@@ -1,0 +1,13 @@
+IDENT bench/corpus/text-256k.bin e00 size=  138269
+IDENT bench/corpus/text-256k.bin e01 size=   82232
+IDENT bench/corpus/text-256k.bin e05 size=   79704
+IDENT bench/corpus/text-256k.bin e09 size=   79169
+IDENT bench/corpus/mixed-128k.bin e00 size=   87875
+IDENT bench/corpus/mixed-128k.bin e01 size=   34181
+IDENT bench/corpus/mixed-128k.bin e05 size=   32799
+IDENT bench/corpus/mixed-128k.bin e09 size=   32708
+IDENT bench/corpus/zeros-64k.bin e00 size=      79
+IDENT bench/corpus/zeros-64k.bin e01 size=      27
+IDENT bench/corpus/zeros-64k.bin e05 size=      27
+IDENT bench/corpus/zeros-64k.bin e09 size=      27
+pgo-ident 12/12
