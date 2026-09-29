@@ -12011,6 +12011,10 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                     skip = 1;
             } else if (cur != LZMESH_U2_EMPTY && cur < size
                 && tdist <= 19u
+                /* P12-STORES D5c: i5m-check above heq (bed: i5m0 99.6%
+                 * mixed / 92.6% text of joint passes, takes-IDENT;
+                 * legA env-on preserves old order). */
+                && (i5m[cur] || lzmesh_upins_lega_on())
                 && lzmesh_i5_heq(src, size, cur, i, 3u)) {
                 uint32_t c2 = LZMESH_U2_EMPTY;
                 if (i + 5u <= size)
@@ -12076,12 +12080,8 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
         if (!skip && !kdskip && !f3skip && !nsskip && !tcskip) {
             if (md->ho_trh)
                 lzmesh_i5_tr(s, i, "span3");
-            /* P12-STORES D5a: skip identical re-store (bed 5-14% span3;
-             * prev_record is a no-op when cur==i, so skip it too). */
-            if (cur != (uint32_t)i) {
-                lzmesh_w9_prev_record(md->qlink, cur, i);
-                small[s] = (uint32_t)i;
-            }
+            lzmesh_w9_prev_record(md->qlink, cur, i);
+            small[s] = (uint32_t)i;
         } else {
             if (md->ho_trh)
                 lzmesh_i5_tr(s, i, nsskip ? "span3NS"
@@ -12142,17 +12142,13 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
         if (!skip) {
             if (md->ho_trh)
                 lzmesh_i5_tr(s, i, "span");
-            /* P12-STORES D5a: skip identical re-store (bed 5-14% span2,
-             * 14-37% span1). */
-            if (cur != (uint32_t)i)
-                big[s] = (uint32_t)i;
+            big[s] = (uint32_t)i;
             if (md->h1 && i + 7u <= size) {
                 uint32_t s1 =
                     lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u), hb);
                 if (md->ho_trh)
                     lzmesh_i5_tr(s1, i, "span1");
-                if (big[s1] != (uint32_t)i)
-                    big[s1] = (uint32_t)i;
+                big[s1] = (uint32_t)i;
             }
         } else {
             if (md->ho_trh)
@@ -12191,11 +12187,8 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             if (cur != 0u && !kdskip && !f3skip && !nsskip && !tcskip) {
                 if (md->ho_trh)
                     lzmesh_i5_tr(s, i, "flood3");
-                /* P12-STORES D5a: skip identical re-store (bed 10-37%). */
-                if (cur != (uint32_t)i) {
-                    lzmesh_w9_prev_record(md->qlink, cur, i);
-                    small[s] = (uint32_t)i;
-                }
+                lzmesh_w9_prev_record(md->qlink, cur, i);
+                small[s] = (uint32_t)i;
             } else if (nsskip) {
                 if (md->ho_trh)
                     lzmesh_i5_tr(s, i, "flood3NS");
@@ -12213,25 +12206,19 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
         if (i + 5u <= size) {
             uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
                                       hb);
-            /* P12-STORES D5a: hoist guard load, skip identical re-store
-             * (bed 43-46% flood2, 72-76% flood1). */
-            uint32_t c2f = big[s];
-            if (c2f != 0u) {
+            if (big[s] != 0u) {
                 if (md->ho_trh)
                     lzmesh_i5_tr(s, i, "flood2");
-                if (c2f != (uint32_t)i)
-                    big[s] = (uint32_t)i;
+                big[s] = (uint32_t)i;
             }
         }
         if (md->h1 && i + 7u <= size) {
             uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
                                       hb);
-            uint32_t c1f = big[s];
-            if (c1f != 0u) {
+            if (big[s] != 0u) {
                 if (md->ho_trh)
                     lzmesh_i5_tr(s, i, "flood1");
-                if (c1f != (uint32_t)i)
-                    big[s] = (uint32_t)i;
+                big[s] = (uint32_t)i;
             }
         }
     }

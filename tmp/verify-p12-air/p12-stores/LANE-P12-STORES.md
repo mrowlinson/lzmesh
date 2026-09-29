@@ -1,70 +1,77 @@
-# LANE-P12-STORES (p12-stores; base e89f3a11; DRAFT — batteries running)
+# LANE-P12-STORES (p12-stores; base e89f3a11; DONE)
 
-STYLE: caveman. wall: black-box + own-source only. bed 9/9 IDENT, Air 12/12
-IDENT, oracle gate 24/24 IDENT (sha 1e627ce5 both venues).
+STYLE: caveman. wall: black-box + own-source only.
 
-## 0. verdict (bed)
+## 0. verdicts (numbers first)
 
-- D5a SHIP-CANDIDATE: identical re-store 25.3% text-e09 / 32.4% mixed-e09
-  table writes (flood1 72-76%, flood2 43-46%, span1 14-37%, span3/span2
-  5-14%, flood3 10-37%). direct/g6/s2link ~0% (untouched).
-- D5b DEAD: vis gaps avg 0.2-4.2B, 82-89% zero-gap calls. memset ~86KB max.
-- D5c HOIST-FILED: joint passes 200508 mixed-e09, legA/legB fire 0. i5m-hoist
-  bedded as follow-up (not this change).
-- D5d PENDING: qlink_wr 2.0M/0.85M per enc, walks 0 bench; full-battery W9
-  census rides gate run (w9wrap stderr).
-- P1a DEAD: ncut in {2,3,4} everywhere, iters/eval 0.7-2.2. P1b DEAD:
-  tier samepos 0/149516 calls.
-- CHANGE: 6-leg identical-store-skip (span3/span2/span1/flood3/flood2/flood1),
-  +27/-10 lzmesh_enc.c. takes-identical by construction (value-preserving;
-  qlink no-op when cur==i; traces/else-branches untouched).
+- SHIP D5c-hoist (+4 lzmesh_enc.c): span3 joint i5m-check above heq.
+  Gate FULL 91=91 NEW=0, holdout 3=3, fresh 9=9, unit 2x1080, oracle 24/24
+  sha 1e627ce5. Timing 2 SEP cells both n, 0 slower anywhere:
+  text-enc L9 +0.6% n35 / +0.7% n70, mixed-enc L9 +1.9% / +1.9%.
+- KILL D5a-full (6-leg identical-store-skip): bed 25-32% redundant writes
+  but timing FALSIFIED — text-enc L9 -17.7% n35 / -17.6% n70 SEP slower,
+  mixed-L9 -1.7%/-1.9% SEP slower. Per-store branches cost more than L1
+  stores save. Family bankrupt (no predicated store on ARM); reverted.
+- KILL with data: D5b (vis gaps avg 0.2-4.2B), P1a (ncut 2-4, ~1-2 iters),
+  P1b (tier samepos 0/149516), direct/g6/s2link dedup (~0% identical).
+- D5d census: W9 walks 0/319600 port runs over FULL+holdout+fresh. qlink
+  traffic dead; removal still needs fresh-corpus proof (follow-up).
 
-## 1. bed numbers (Air, census2.py, takes-IDENT 9/9)
+## 1. beds (Air; takes-IDENT 9/9 bed, 12/12 each variant)
 
-writes/identical per leg (W/I):
-- text-e09 q=257900: d3 257896/4, d2 /4, d1 /4; s3 918036/127360,
-  s2 918032/127360, s1 /127360; f3 1048540/107424, f2 /447132, f1 /752172.
-- mixed-e09 q=110720: d_ 110716/~0; s3 432484/22252, s2 /22252,
-  s1 432500/160544; f3 524276/192340, f2 524268/242772, f1 524260/398260;
-  w2 3320/3316 (tiny absolute, skipped).
-- text-e05: g3/g2/g1 1048K/20 each (~0%). mixed-e05: g1 520980/138752
-  (26.6%, corpus-specific, skipped: new load on hot path).
-- e01 s2l: 1048548/0 text, 520900/0 mixed. zeros: all 0 (single-run input).
-- vis gaps: vis2 text-e09 calls 128332 gapB 23664 (avg 0.18);
-  mixed 23292/72216 (avg 3.1). vis0 e01 similar. D5b ceiling ~86KB/enc.
-- span3 verdicts text-e09: sp3 918036 end1 128332 end1sk 0 joint 5452
-  legA/B 0; mixed: end1 23292 end1sk 32 joint 200508 legA/B 0.
-  kd/f3/ns/tc fires 0 all legs both cells. heq 5508 text / 200856 mixed.
-- P1a: e1 it/eval 2.2 text (ncut 3-4), 0.7 mixed (ncut 2); e2 it2=0 all.
-- P1b: text-e05 128032 calls samepos 0 (t7 74%); mixed 21484 samepos 0.
+D5a (census2.py, 46 patch groups): writes/identical per leg:
+- text-e09 q=257900: d3/d2/d1 ~4/258K (~0%); s3/s2/s1 127360/918K (13.9%);
+  f3 107424/1048K (10.2%), f2 447132 (42.6%), f1 752172 (71.7%).
+- mixed-e09 q=110720: d_ ~0%; s3/s2 22252/432K (5.1%), s1 160544 (37.1%);
+  f3 192340/524K (36.7%), f2 242772 (46.3%), f1 398260 (76.0%).
+  Elided-total 25.3% text / 32.4% mixed e09 stores.
+- e05 g3/g2/g1 ~20/1048K (~0%) text; g1 138752/521K (26.6%) mixed-only
+  (skipped: new load on hot path, corpus-specific). e01 s2l 0 identical.
+  zeros: all 0 (single-run input).
+- vis: vis2 text-e09 128332 calls gapB 23664 (avg 0.18, 83% zero-gap);
+  mixed 23292/72216 (avg 3.1). D5b ceiling ~86KB/enc — dead.
+- span3 verdicts: text sp3 918036 end1 128332 end1sk 0 joint 5452 legA/B 0;
+  mixed end1 23292 end1sk 32 joint 200508 legA/B 0. kd/f3/ns/tc 0 all legs.
+- P1a: ncut in {3,4} text / {2} mixed; it1/eval 2.2/0.7; it2=0. P1b:
+  128032+21484 tier calls, samepos 0.
+D5c-hoist gate bed (jointbed.py, 12/12 IDENT): joint pass 5452 text-e09 /
+200508 mixed-e09; i5m0 5048 (92.6%) / 199684 (99.6%). Hoist skips heq there.
 
-## 2. gate (PASSED, Air, oracle-gated 24/24 sha 1e627ce5)
+## 2. gates (Air, oracle-gated 24/24 IDENT both venues)
 
-- FULL 57904 cells: base=91/new=91 ENC_DIFF, NEW=0 FIXED=0 (cmp-batt.py).
-  per-shard s0:0 s1:0 s2:17 s3:13 s4:24 s5:11 s6:17 s7:9 both sides.
-- Holdout 3008: 3=3 NEW=0. Fresh 2000-2003: 9=9 counts match.
-- unit new: default 1080 PASS 0 FAIL rc=0; scalar 1080/0 rc=0.
-- D5d full-battery W9 census (rides gate run): 319600 port runs,
-  walks=0 total. qlink traffic dead on full+holdout+fresh (removal still
-  needs fresh-corpus proof — filed as follow-up, not this change).
-- C3 killed mid-run (SIGTERM x4, w8 pre-battery quiesce ~14:26); reran as
-  C34 at -P4 alongside w8 battery (correctness load-insensitive).
+- D5a-full (superseded, evidence kept): FULL 57904 base=91/new=91 NEW=0
+  FIXED=0; holdout 3=3; fresh 9=9; unit 1080/0 + 1080/0 scalar. ev/.
+- D5c-hoist (SHIPPED tree): FULL 91=91 NEW=0 FIXED=0 (per-shard
+  0/0/17/13/24/11/17/9 both sides); holdout 3=3; fresh 9=9; unit 1080/0 +
+  1080/0 scalar. ev-hoist/. Base side shared (one base FULL run).
+- C3 killed mid-run (SIGTERM x4, w8 pre-battery quiesce ~14:26); reran C34
+  at -P4 alongside w8 (correctness load-insensitive, counts exact).
 
-## 3. timing (PENDING — second slot, after w8 slot-done PARTIAL)
+## 3. timing (Air, second slot after w8 done 75dacc66; cmp.py verdicts only)
 
-- gated A/B n=35 then n=70, cmp.py SEPARATED/OVERLAP only. TBD.
+- D5a-full n35 (load 1.2): 4 SEP — L5 +2.5/+2.7 faster (UNTOUCHED path,
+  layout effect), L9 -17.7%/-1.7% SLOWER. n70: 5 SEP, L9 -17.6%/-1.9%
+  slower both n agree. KILLED (slower anywhere = no-ship).
+- D5c-hoist n35 (load 3.1): 2 SEP / 22 OVERLAP — text-L9 +0.6%, mixed-L9
+  +1.9%, 0 slower. n70 (load 2.6-3.0): 2 SEP / 22 OVERLAP — text-L9 +0.7%,
+  mixed-L9 +1.9%, 0 slower. Same cells both n. SHIPPED.
+- TSVs: gated-ab-n35/n70 (D5a kill record), gated2-ab-n35/n70 (hoist ship).
 
 ## 4. consumed / mailbox
 
-- Consumed: HINT-P11-STORES (D5 flip + bed order) + HINT-P11-PARSE-NEON
-  (NEON closed, P1a/P1b likely-dead — both confirmed dead with data).
-- Mailbox: 0 p12 QUESTIONs/ANSWERs at open/mid polls; nothing abandoned,
-  no QUESTION filed. (z-wave answers Sep 27-28, unrelated.)
+- Consumed: HINT-P11-STORES (D5 flip + bed order; D5a bedded/shipped-attempt
+  killed, D5c-hoist shipped, D5b/D5d bedded) + HINT-P11-PARSE-NEON (NEON
+  closed cited, not re-bedded; P1a/P1b confirmed dead with data).
+- QUESTION-p12-stores-1 filed (D5a falsified; branchless-store ask for memo).
+  Answers at polls: none (0 p12 answers at open/mid/pre-commit polls).
+- Claim filed/removed. No push. Air checkout clean before+after; scratch out.
 
 ## 5. provenance
 
-- Base e89f3a11 (lanes/lane-4); new = lanes/p12-stores (D5a diff, 1 file).
-- Air checkout ed9443a8 verified clean before/after; scratch /tmp/p12stores
-  (base port/ via git-archive, md5-verified; oracle_probe scp'd).
-- This dir: census2.py + bed-run.log (bed), batt.sh, cmp-batt.py,
-  oraclegate.py + oracle-{local,air}.pinned, w9patch.py, ev/ (TBD).
+- Base e89f3a11; ship tree = lanes/p12-stores HEAD (hoist +4 only vs base;
+  D5a-full in history, reverted in tree).
+- Air: base via git-archive (md5-verified), oracle_probe scp'd, trees
+  port/ (base) port-new/ (D5a) port-new2 (hoist, SHIPPED).
+- This dir: LANE + census2.py/jointbed.py + bed-run.log + batt*.sh +
+  cmp-batt.py + oraclegate.py + oracle-{local,air}.pinned + ev/ (D5a gate)
+  + ev-hoist/ (hoist gate) + gated*/cmp*/ab* (timing) + unit*/build* logs.
