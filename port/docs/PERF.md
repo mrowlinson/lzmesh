@@ -84,6 +84,126 @@ scope, not a fill-in).
   median is unaffected (4 of 5 runs agree); the p10–p90 bands keep the
   excursion visible instead of hiding it.
 
+## Results — P9 Air pins 2026-09-28 (T2 measured, W7 held)
+
+Gated A/B on MacBookAir (M1, ncpu=8, clang 16.0.0) per
+`bench/GATED-PROTOCOL.md`: interleaved A/B, P-core pin
+`taskpolicy-t0l0`, load gate, n=35 then one-doubling to n=70;
+every verdict below quotes n=70. 0 gate refusals on all runs.
+Docs-only record: the P9 merge (2b9b9b2a) carried an EMPTY port/
+diff, so these pins describe already-landed code; no codec change
+rides with this section.
+
+### T2 (shipped P8): CONFIRMED encode speedup, 7 SEPARATED
+
+Landed-T2 (9661aafe) vs pre-T2 (26339400); src/ diff ONLY
+lzmesh_enc.c; byte-ident 12/12. n=35 agrees cell-for-cell
+(same 7 SEP, same signs), so the gains are real, not wiggles.
+All decode cells OVERLAP (encode-only change); zeros cells all
++0.0% OVERLAP (timer floor).
+
+Headline enc uplifts (opt vs base, n=70): text L1 +4.2 /
+L5 +2.5 / L9 +11.6; mixed L1 +9.5 / L5 +6.8 / L9 +26.7 — all
+SEPARATED (opt faster).
+
+CAVEAT: mixed-L0 enc is SEPARATED SLOWER at -2.2%, stable at
+both n (-2.4% at n=35). Accepted as-is (7 faster incl +26.7%
+vs 1 slower -2.2%); bedded for a future memset-shape revisit.
+
+Full n=70 table, quoted verbatim from lane-4 scratch
+`tmp/verify-p9-air/p9-t2confirm/cmp-n70.txt`:
+
+```
+base: runs=10 load1 2.93-3.31 ncpu=8 pin=taskpolicy-t0l0 bin=/tmp/p9t2/base/port/bench/bench
+opt : runs=10 load1 2.93-3.31 ncpu=8 pin=taskpolicy-t0l0 bin=/tmp/p9t2/new/port/bench/bench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 102.23 (101.67-102.59) opt 102.92 (101.13-103.35) uplift +0.7% n=70/70 OVERLAP
+  L1: base 13.61 (13.39-13.71) opt 14.18 (14.02-14.35) uplift +4.2% n=70/70 SEPARATED(opt faster)
+  L5: base 8.95 (8.79-8.99) opt 9.18 (9.00-9.19) uplift +2.5% n=70/70 SEPARATED(opt faster)
+  L9: base 4.75 (4.65-4.80) opt 5.30 (5.19-5.32) uplift +11.6% n=70/70 SEPARATED(opt faster)
+--- text-256k.bin dec ---
+  L0: base 431.03 (430.29-436.30) opt 430.29 (430.29-435.54) uplift -0.2% n=70/70 OVERLAP
+  L1: base 222.72 (218.70-223.41) opt 221.63 (217.96-222.42) uplift -0.5% n=70/70 OVERLAP
+  L5: base 227.89 (224.22-228.52) opt 227.07 (223.41-227.89) uplift -0.4% n=70/70 OVERLAP
+  L9: base 230.20 (224.78-231.05) opt 229.36 (225.02-230.20) uplift -0.4% n=70/70 OVERLAP
+--- mixed-128k.bin enc ---
+  L0: base 44.82 (44.36-44.93) opt 43.83 (42.25-44.00) uplift -2.2% n=70/70 SEPARATED(opt slower)
+  L1: base 16.85 (16.73-16.98) opt 18.46 (18.18-18.53) uplift +9.5% n=70/70 SEPARATED(opt faster)
+  L5: base 12.28 (12.03-12.41) opt 13.12 (12.88-13.20) uplift +6.8% n=70/70 SEPARATED(opt faster)
+  L9: base 5.22 (5.14-5.31) opt 6.61 (6.48-6.65) uplift +26.7% n=70/70 SEPARATED(opt faster)
+--- mixed-128k.bin dec ---
+  L0: base 435.54 (419.46-446.43) opt 429.55 (416.39-442.01) uplift -1.4% n=70/70 OVERLAP
+  L1: base 471.70 (444.84-482.63) opt 468.16 (443.26-480.77) uplift -0.7% n=70/70 OVERLAP
+  L5: base 514.40 (488.09-534.19) opt 516.53 (486.38-531.91) uplift +0.4% n=70/70 OVERLAP
+  L9: base 462.96 (438.60-479.11) opt 465.55 (440.14-478.93) uplift +0.6% n=70/70 OVERLAP
+--- zeros-64k.bin enc ---
+  L0: base 1008.06 (992.06-1024.59) opt 1008.06 (990.51-1024.59) uplift +0.0% n=70/70 OVERLAP
+  L1: base 1524.39 (1488.10-1524.39) opt 1524.39 (1488.10-1524.39) uplift +0.0% n=70/70 OVERLAP
+  L5: base 1524.39 (1488.10-1524.39) opt 1524.39 (1488.10-1524.39) uplift +0.0% n=70/70 OVERLAP
+  L9: base 1524.39 (1488.10-1524.39) opt 1524.39 (1488.10-1524.39) uplift +0.0% n=70/70 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=68/69 OVERLAP
+  L1: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+verdicts: 7 SEPARATED, 17 OVERLAP
+```
+
+### W7: corpus NOISE, HELD as bed (not shipped)
+
+W7 ON/OFF (9661aafe vs 9661aafe + W7 enc patch, scratch-build
+only; W7 code never landed — patch kept at
+`tmp/verify-p9-air/p9-w7/w7_enc.patch`). Pinned corpus: 0/24
+SEPARATED at n=70 (all OVERLAP); n=35's 2 marginal SEPARATED
+cells (mixed-L0 enc +2.5% faster, mixed-L5 enc -0.9% slower)
+both dissolved to OVERLAP at n=70 — textbook noise proof.
+Headline enc: text-L5 +0.2% OVERLAP, mixed-L5 -0.7% OVERLAP.
+All decode cells OVERLAP (W7 is encode-only by construction).
+
+Owned-heavy bed input (`ownedheavy.bin`, `b'A'*262143+b'B'`,
+md5 `e7ffc8483b310817d71dee1ba7a99c65`): enc L1/L5/L9
+SEPARATED opt-faster +506.5 / +562.7 / +562.9% (~6.6x),
+byte-identical outputs 16/16. Quoted verbatim from
+`tmp/verify-p9-air/p9-w7/cmp-ownedheavy-n70.txt`:
+
+```
+--- ownedheavy.bin enc ---
+  L0: base 269.11 (259.98-269.98) opt 269.40 (268.53-270.27) uplift +0.1% n=70/70 OVERLAP
+  L1: base 16.87 (16.28-16.90) opt 102.33 (101.95-102.88) uplift +506.5% n=70/70 SEPARATED(opt faster)
+  L5: base 17.17 (16.52-17.19) opt 113.79 (113.48-114.37) uplift +562.7% n=70/70 SEPARATED(opt faster)
+  L9: base 17.18 (17.14-17.19) opt 113.87 (113.58-114.58) uplift +562.9% n=70/70 SEPARATED(opt faster)
+--- ownedheavy.bin dec ---
+  L0: base 4166.67 (3888.76-4310.34) opt 4166.67 (4166.67-4310.34) uplift +0.0% n=70/70 OVERLAP
+  L1: base 62500.00 (50000.00-62500.00) opt 62500.00 (50000.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 62500.00 (50000.00-62500.00) opt 62500.00 (50000.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 62500.00 (50000.00-62500.00) opt 62500.00 (50000.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+```
+
+Verdict HOLD as bed, do not ship. Grounds (parent report
+`tmp/byteexact/LANE-P9-PARENT.md`): (1) zero pinned-corpus gain
+(0/24); (2) mechanism is a per-encode memo of u12_period/u18 —
+a degenerate-only win; (3) memo state smells file-static, so
+thread-safety for concurrent encodes is unproven. Reopen only
+if worst-case/owned-heavy throughput becomes a goal.
+
+### Provenance — P9 Air runs
+
+- Date: 2026-09-28 (W7 n=35/n=70 ~00:16–00:18Z; T2 n=35/n=70
+  00:24:12–00:25:03Z). Lane commits: p9-w7 @ 4d842976,
+  p9-t2confirm @ b38737ba, P9 merge 2b9b9b2a, parent ed9443a8.
+- Host: MacBookAir.lan, Apple M1, ncpu=8; Apple clang 16.0.0
+  (clang-1600.0.26.6). Air checkout @ 9661aafe, clean.
+- Gate: load1 < 16 (2×ncpu); T2 n=70 load1 2.93–3.31,
+  W7 n=70 load1 7.43–9.09; 0 refusals; 20/20 PASS both runs.
+- T2 builds: base enc.c md5 `bbe7a11c…` (26339400), new enc.c
+  `6ef649e7…` (= P8 T2 pin, 9661aafe). W7 builds: base enc.c
+  `6ef649e7…`, W7 enc.c `e610679e…`. All `make port_cli bench`
+  exit 0, 0 warnings.
+- Corpus pins OK on Air (`mkcorpus --check`); TSVs committed
+  under `tmp/verify-p9-air/p9-{t2confirm,w7}/`; all cmp files
+  reproduce byte-identically from committed TSVs.
+
 ## Placeholders
 
 None left for baseline scope. Future work (not this lane):
