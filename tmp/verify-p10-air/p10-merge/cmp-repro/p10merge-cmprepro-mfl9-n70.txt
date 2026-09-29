@@ -1,0 +1,34 @@
+base: runs=10 load1 3.60-4.06 ncpu=8 pin=taskpolicy-t0l0 bin=/tmp/p10mfl9/base/port/bench/bench
+opt : runs=10 load1 3.60-4.06 ncpu=8 pin=taskpolicy-t0l0 bin=/tmp/p10mfl9/new/port/bench/bench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 102.88 (102.20-103.31) opt 102.92 (102.38-103.31) uplift +0.0% n=70/70 OVERLAP
+  L1: base 14.04 (13.98-14.10) opt 14.03 (13.97-14.06) uplift -0.1% n=70/70 OVERLAP
+  L5: base 9.19 (9.18-9.21) opt 9.03 (9.02-9.04) uplift -1.7% n=70/70 SEPARATED(opt slower)
+  L9: base 5.29 (5.26-5.33) opt 5.16 (5.11-5.17) uplift -2.5% n=70/70 SEPARATED(opt slower)
+--- text-256k.bin dec ---
+  L0: base 434.03 (430.96-437.83) opt 429.55 (428.82-430.29) uplift -1.0% n=70/70 SEPARATED(opt slower)
+  L1: base 222.02 (218.91-222.62) opt 222.22 (218.72-222.62) uplift +0.1% n=70/70 OVERLAP
+  L5: base 226.86 (219.65-227.89) opt 228.10 (224.75-228.73) uplift +0.5% n=70/70 OVERLAP
+  L9: base 229.57 (227.89-230.20) opt 230.52 (229.15-231.29) uplift +0.4% n=70/70 OVERLAP
+--- mixed-128k.bin enc ---
+  L0: base 43.95 (43.80-44.02) opt 43.94 (43.71-44.03) uplift -0.0% n=70/70 OVERLAP
+  L1: base 18.31 (18.22-18.53) opt 18.22 (18.17-18.38) uplift -0.5% n=70/70 OVERLAP
+  L5: base 13.05 (13.01-13.14) opt 12.72 (12.70-12.77) uplift -2.5% n=70/70 SEPARATED(opt slower)
+  L9: base 6.57 (6.55-6.61) opt 6.27 (6.25-6.33) uplift -4.5% n=70/70 SEPARATED(opt slower)
+--- mixed-128k.bin dec ---
+  L0: base 432.53 (423.59-440.45) opt 425.90 (416.67-437.22) uplift -1.5% n=70/70 OVERLAP
+  L1: base 469.92 (441.70-480.77) opt 468.16 (441.70-478.93) uplift -0.4% n=70/70 OVERLAP
+  L5: base 517.60 (484.50-531.91) opt 520.83 (488.28-536.48) uplift +0.6% n=70/70 OVERLAP
+  L9: base 467.29 (439.83-479.11) opt 469.92 (436.91-480.77) uplift +0.6% n=70/70 OVERLAP
+--- zeros-64k.bin enc ---
+  L0: base 1008.06 (990.51-1024.59) opt 1008.06 (1008.06-1024.59) uplift +0.0% n=70/70 OVERLAP
+  L1: base 1524.39 (1488.10-1524.39) opt 1524.39 (1524.39-1524.39) uplift +0.0% n=70/70 OVERLAP
+  L5: base 1524.39 (1488.10-1524.39) opt 1524.39 (1524.39-1524.39) uplift +0.0% n=70/70 OVERLAP
+  L9: base 1524.39 (1488.10-1524.39) opt 1524.39 (1524.39-1524.39) uplift +0.0% n=70/70 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=67/69 OVERLAP
+  L1: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+verdicts: 5 SEPARATED, 19 OVERLAP
