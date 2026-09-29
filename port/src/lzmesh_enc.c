@@ -11898,14 +11898,9 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
                              const lzmesh_i5_mode *md,
                              const unsigned char *i5m,
                              const unsigned char *i5ts) {
-    /* P13-SPANFUSE F2 direct-fuse: one ld64 feeds the 3B+5B+7B slot loads
-     * (pure; tail pos+8>size keeps stock loads). Takes-gated. */
-    int dhave8 = (pos + 8u <= size);
-    uint64_t dw8 = dhave8 ? lzmesh_wl_ld64(src + pos) : 0u;
     if (pos + 3u <= size) {
         uint32_t s3 = lzmesh_u2_h3(
-            (uint32_t)(dhave8 ? (dw8 & 0xffffffull)
-                              : lzmesh_u2_load_n(src + pos, 3u)));
+            (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
         uint32_t cur = small[s3];
         int kdskip = md->ho_f2
             && cur != LZMESH_U2_EMPTY
@@ -11933,17 +11928,13 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
             md->f3skip[s3] = (uint32_t)pos;
     }
     if (pos + 5u <= size) {
-        uint32_t s = lzmesh_u2_h2(dhave8 ? (dw8 & 0xffffffffffull)
-                                          : lzmesh_u2_load_n(src + pos, 5u),
-                                  hb);
+        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
         if (md->ho_trh)
             lzmesh_i5_tr(s, pos, "direct");
         big[s] = (uint32_t)pos;
     }
     if (md->h1 && pos + 7u <= size) {
-        uint32_t s1 = lzmesh_u2_h1(dhave8 ? (dw8 & 0xffffffffffffffull)
-                                           : lzmesh_u2_load_n(src + pos, 7u),
-                                   hb);
+        uint32_t s1 = lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb);
         if (md->ho_trh)
             lzmesh_i5_tr(s1, pos, "direct1");
         big[s1] = (uint32_t)pos;
@@ -12011,11 +12002,18 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                            const unsigned char *i5m, uint32_t tdist,
                            size_t tm, size_t tend, size_t tlo,
                            const lzmesh_i5_mode *md) {
+    /* P13-SPANFUSE F2 span-fuse: one ld64 feeds the 3B+5B+7B slot loads
+     * (pure; tail i+8>size keeps stock loads). Takes-gated. */
+    int shave8;
+    uint64_t sw8;
     if (((md->run) & 2) && lzmesh_i5_isrun(src, size, i))
         return;
+    shave8 = (i + 8u <= size);
+    sw8 = shave8 ? lzmesh_wl_ld64(src + i) : 0u;
     if (i + 3u <= size) {
         uint32_t s = lzmesh_u2_h3(
-            (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+            (uint32_t)(shave8 ? (sw8 & 0xffffffull)
+                              : lzmesh_u2_load_n(src + i, 3u)));
         uint32_t cur = small[s];
         int r = md->rss;
         int skip = 0;
@@ -12039,7 +12037,9 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                 uint32_t c2 = LZMESH_U2_EMPTY;
                 if (i + 5u <= size)
                     c2 = big[lzmesh_u2_h2(
-                        lzmesh_u2_load_n(src + i, 5u), hb)];
+                        shave8 ? (sw8 & 0xffffffffffull)
+                               : lzmesh_u2_load_n(src + i, 5u),
+                        hb)];
                 /* UPINS (LANE-U-PINS): h3 C2EMPTY joint arm (legA) REMOVED.
                  * Overfires: s06-n65536 e09 @372 (skipped 362, oracle
                  * reads it; c2 EMPTY both sides, 0 5B writers) +
@@ -12113,7 +12113,9 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
         }
     }
     if (i + 5u <= size) {
-        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u), hb);
+        uint32_t s = lzmesh_u2_h2(shave8 ? (sw8 & 0xffffffffffull)
+                                          : lzmesh_u2_load_n(src + i, 5u),
+                                  hb);
         uint32_t cur = big[s];
         int r = md->rsp;
         int skip = 0;
@@ -12164,8 +12166,10 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                 lzmesh_i5_tr(s, i, "span");
             big[s] = (uint32_t)i;
             if (md->h1 && i + 7u <= size) {
-                uint32_t s1 =
-                    lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u), hb);
+                uint32_t s1 = lzmesh_u2_h1(
+                    shave8 ? (sw8 & 0xffffffffffffffull)
+                           : lzmesh_u2_load_n(src + i, 7u),
+                    hb);
                 if (md->ho_trh)
                     lzmesh_i5_tr(s1, i, "span1");
                 big[s1] = (uint32_t)i;
