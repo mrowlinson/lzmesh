@@ -1,0 +1,4 @@
+encodes=14160
+sum_want37=13971 sum_d1=1718 sum_d1emit=1718 sum_emit37=2572 sum_build=11236 sum_parse=11206 sum_reparse=0
+build_hist=0:6350 1:6946 2:10 5:854
+killed_only_RAW=6956 d1emit_then_RAW=10 encfail=0
