@@ -1,0 +1,21 @@
+{
+  "cells": 5264,
+  "fail_cells": 9,
+  "buckets": {
+    "ENC_DIFF": 9
+  },
+  "seconds": 1035.8,
+  "tier": "full",
+  "seeds": [
+    70,
+    76,
+    7
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "FAIL"
+}

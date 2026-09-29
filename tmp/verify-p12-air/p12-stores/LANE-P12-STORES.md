@@ -38,11 +38,15 @@ writes/identical per leg (W/I):
 - P1a: e1 it/eval 2.2 text (ncut 3-4), 0.7 mixed (ncut 2); e2 it2=0 all.
 - P1b: text-e05 128032 calls samepos 0 (t7 74%); mixed 21484 samepos 0.
 
-## 2. gate (PENDING — C34 running)
+## 2. gate (PASSED, Air, oracle-gated 24/24 sha 1e627ce5)
 
-- FULL base: s0:0 s1:0 s2:17 s3:13 s4:24 s5:11 s6:17 s7:9 = 91 (reproduces
-  p11-merge base=91). hold 3=3, fresh 9=9 base-side. new-side: TBD.
-- unit new: default 1080 PASS 0 FAIL rc=0; scalar 1080/0 rc=0 (Air).
+- FULL 57904 cells: base=91/new=91 ENC_DIFF, NEW=0 FIXED=0 (cmp-batt.py).
+  per-shard s0:0 s1:0 s2:17 s3:13 s4:24 s5:11 s6:17 s7:9 both sides.
+- Holdout 3008: 3=3 NEW=0. Fresh 2000-2003: 9=9 counts match.
+- unit new: default 1080 PASS 0 FAIL rc=0; scalar 1080/0 rc=0.
+- D5d full-battery W9 census (rides gate run): 319600 port runs,
+  walks=0 total. qlink traffic dead on full+holdout+fresh (removal still
+  needs fresh-corpus proof — filed as follow-up, not this change).
 - C3 killed mid-run (SIGTERM x4, w8 pre-battery quiesce ~14:26); reran as
   C34 at -P4 alongside w8 battery (correctness load-insensitive).
 
