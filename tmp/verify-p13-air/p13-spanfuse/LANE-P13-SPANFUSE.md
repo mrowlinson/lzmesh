@@ -4,7 +4,10 @@ STYLE: caveman. wall: black-box + own-source only.
 
 ## 0. verdicts (numbers first)
 
-- PENDING V1/V2 gates + A/B.
+- GATES PASS (timing pending pack1 slot-done): V1 direct-fuse + V2 span-fuse,
+  each FULL 91=91 NEW=0, holdout 3=3 NEW=0, fresh 9=9 NEW=0, unit 1074/0
+  default + 1074/0 scalar (+pm-diff 100134-case sweep 0 mismatch).
+  Oracle 24/24 IDENT sha 1e627ce5 both venues.
 
 ## 1. kills (inspection + bed)
 
@@ -30,7 +33,17 @@ STYLE: caveman. wall: black-box + own-source only.
 
 ## 3. gates (Air, oracle-gated 24/24 IDENT sha 1e627ce5, same as p12)
 
-- (TBD)
+- Base side (shared, run once): per-shard 0/0/17/13/24/11/17/9 = 91 (matches
+  p12 base exactly), holdout 3, fresh 9. ev2/ev3 (V1def/V2) carry copies.
+- V1-scalar (port_cli relinked scalar after unit; superseded): FULL 91=91
+  NEW=0 FIXED=0, holdout 3=3 NEW=0. ev-scalar/. Bonus signal only.
+- V1-default (SHIPPED-CANDIDATE tree = V1 commit): FULL 91=91 NEW=0 FIXED=0
+  (per-shard identical), holdout 3=3 NEW=0, fresh 9=9 NEW=0. ev2/.
+- V2 span-only (tree = V2 commit): same 91=91 / 3=3 / 9=9 NEW=0. ev3/.
+- Unit: V1 1074/0 + 1074/0 scalar; V2 1074/0 + 1074/0 scalar (46/46 bins,
+  incl p11 6 + p3n1 36 alt-format; pm-diff 100134 cases 0 mismatch).
+- batt.sh mid-run overwrite (mine) broke run-1 tail with EOF error AFTER all
+  16 shards DONE: no data lost (rerun rig clean for ev2/ev3).
 
 ## 4. timing (Air, second slot after pack1 PARTIAL slot-done; cmp.py only)
 
