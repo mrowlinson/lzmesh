@@ -1,0 +1,22 @@
+# w8_diff final record (base e89f3a11 TU, 2026-09-29T18:19:58Z)
+
+## run1: 488 harvested + 60k limit5-stress + 200k fuzz seed777
+cases=260488
+V0 fit=189591 bind=70897 MM=0
+V1 fit=186288 bind=74200 MM=23601
+V2 fit=189591 bind=70897 MM=0
+DANGER(pm-fail+hfit)=0 CONS=0
+
+## run2: 200k fuzz seed31337
+cases=200000
+V0 fit=160579 bind=39421 MM=0
+V1 fit=158759 bind=41241 MM=21301
+V2 fit=160579 bind=39421 MM=0
+DANGER(pm-fail+hfit)=0 CONS=0
+
+## run3: 200k fuzz seed99991
+cases=200000
+V0 fit=160194 bind=39806 MM=0
+V1 fit=158314 bind=41686 MM=21523
+V2 fit=160194 bind=39806 MM=0
+DANGER(pm-fail+hfit)=0 CONS=0
