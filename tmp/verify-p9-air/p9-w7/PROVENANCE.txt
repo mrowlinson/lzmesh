@@ -1,0 +1,22 @@
+== binaries ==
+MD5 (port-base/bench/bench) = 7c9cb7bfab6406e199114687198befca
+MD5 (port-w7/bench/bench) = 5c2a28249e302c05c748970dfda1f0b6
+MD5 (port-base/port_cli) = fe192f06aae9cf136509130c8cbb1a1c
+MD5 (port-w7/port_cli) = 2c8619878828bd14f12e35a2ee2f5350
+== sources ==
+MD5 (port-base/src/lzmesh_enc.c) = 6ef649e74c350133c5b2356a0d8195ba
+MD5 (port-w7/src/lzmesh_enc.c) = e610679e2c1ce1b74c2fc60f5afc1ce0
+MD5 (w7_enc.patch) = 714855fdd8a3bf8f400194d29c797e12
+== corpus+ownedheavy ==
+MD5 (port-base/bench/corpus/mixed-128k.bin) = 2d678b3f4bc93ed0117ce1a7de3cb981
+MD5 (port-base/bench/corpus/text-256k.bin) = 348be8c75763998acbd0cca6e4636525
+MD5 (port-base/bench/corpus/zeros-64k.bin) = fcd6bcb56c1689fcef28b57c22475bad
+MD5 (ownedheavy.bin) = e7ffc8483b310817d71dee1ba7a99c65
+== ownedheavy gen ==
+python3 -c "open(\"ownedheavy.bin\",\"wb\").write(b\"A\"*262143+b\"B\")"
+== toolchain ==
+Apple clang version 16.0.0 (clang-1600.0.26.6)
+8
+== checkout ==
+9661aafeceb59e6ed271cc833496793efa2f265a
+CLEAN-ABOVE
