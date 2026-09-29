@@ -8230,6 +8230,54 @@ static int lzmesh_u35_cert(const uint8_t *s, size_t n) {
  * (freq desc, sym desc) rank. Larger symbols take shorter lengths
  * among ties. Pure tie permute: counts per length, mfreq, data bits
  * unchanged; only straddling ties move (else exact no-op). */
+/* P13-RANK: bottom-up merge sort by (freq desc, sym desc), same
+ * pattern as lzmesh_pack1_pm_msort. Output is identical to the
+ * insertion sort it replaces: (freq, sym) with distinct syms is a
+ * strict total order, so the sorted permutation is unique and every
+ * correct sort produces it. tmp must hold n entries. */
+static void lzmesh_u35_rank_msort(const uint32_t *freq, uint16_t *list,
+    uint16_t *tmp, unsigned n)
+{
+    uint16_t *a = list;
+    uint16_t *b = tmp;
+    unsigned w;
+    unsigned i;
+    if (n < 2u)
+        return;
+    for (w = 1u; w < n; w <<= 1) {
+        for (i = 0u; i < n; i += w << 1) {
+            unsigned lo = i;
+            unsigned mid = (i + w < n) ? i + w : n;
+            unsigned hi = (i + (w << 1) < n) ? i + (w << 1) : n;
+            unsigned x = lo;
+            unsigned y = mid;
+            unsigned o = lo;
+            while (x < mid && y < hi) {
+                uint16_t lx = a[x];
+                uint16_t ry = a[y];
+                if (freq[ry] > freq[lx]
+                    || (freq[ry] == freq[lx] && ry > lx))
+                    b[o++] = a[y++];
+                else
+                    b[o++] = a[x++];
+            }
+            while (x < mid)
+                b[o++] = a[x++];
+            while (y < hi)
+                b[o++] = a[y++];
+        }
+        {
+            uint16_t *t = a;
+            a = b;
+            b = t;
+        }
+    }
+    if (a != list) {
+        for (i = 0u; i < n; i++)
+            list[i] = a[i];
+    }
+}
+
 static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens) {
     unsigned cnt[11];
     unsigned i, rank = 0u;
@@ -8251,18 +8299,9 @@ static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens) {
     }
     if (n < 2u)
         return;
-    /* insertion sort by (freq desc, sym desc): n<=256, O(n^2) fine */
-    for (i = 1u; i < n; i++) {
-        uint16_t x = order[i];
-        unsigned j = i;
-        while (j > 0u
-            && (freq[x] > freq[order[j - 1u]]
-                || (freq[x] == freq[order[j - 1u]]
-                    && x > order[j - 1u]))) {
-            order[j] = order[j - 1u];
-            j--;
-        }
-        order[j] = x;
+    { /* P13-RANK: msort == insertion output (total order, unique). */
+        uint16_t rtmp[256];
+        lzmesh_u35_rank_msort(freq, order, rtmp, n);
     }
     for (L = 1u; L <= 10u; L++) {
         unsigned c;
@@ -15872,14 +15911,11 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             }
             if (nb + 2u >= cap) {
                 size_t nc = cap * 2u + 2u;
-                lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)malloc(
+                /* P13-S1: realloc == malloc+copy+free (nc>nb kept). */
+                lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)realloc(b,
                     nc * sizeof *nb2);
-                size_t k;
                 if (nb2 == NULL)
                     goto fail;
-                for (k = 0u; k < nb; k++)
-                    nb2[k] = b[k];
-                free(b);
                 b = nb2;
                 cap = nc;
             }
@@ -16125,14 +16161,11 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             goto fail;
         while ((size_t)k + nb >= cap) {
             size_t nc = cap * 2u + 2u;
-            lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)malloc(
+            /* P13-S1: realloc == malloc+copy+free (nc>nb kept). */
+            lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)realloc(b,
                 nc * sizeof *nb2);
-            size_t kk;
             if (nb2 == NULL)
                 goto fail;
-            for (kk = 0u; kk < nb; kk++)
-                nb2[kk] = b[kk];
-            free(b);
             b = nb2;
             cap = nc;
         }
@@ -16227,11 +16260,15 @@ static int lzmesh_h3_probe(const uint8_t *src,
         int nw = toks[t].is_new ? 1 : 0;
         unsigned lit_f;
         uint32_t mc, ms, u;
-        for (u = 0u; u < run; u++) {
-            if (cpos >= off + bs || li >= bufcap)
-                return 0;
+        /* P13-S2: cpos/li rise monotonically, so only the last byte
+         * can trip the bound; one precheck replaces the per-literal
+         * branches (run==0: loop empty, no check, as before). */
+        if (run > 0u
+            && (cpos + (size_t)run - 1u >= off + bs
+                || li + (size_t)run - 1u >= bufcap))
+            return 0;
+        for (u = 0u; u < run; u++)
             lit[li++] = src[cpos++];
-        }
         lit_f = (run <= 2u) ? (unsigned)run : 3u;
         if (nw) {
             unsigned sb, low;
@@ -16307,11 +16344,12 @@ static int lzmesh_h3_probe(const uint8_t *src,
     if (term_run > 0u) {
         unsigned lit_f = (term_run <= 2u) ? (unsigned)term_run : 3u;
         uint32_t u;
-        for (u = 0u; u < term_run; u++) {
-            if (cpos >= off + bs || li >= bufcap)
-                return 0;
+        /* P13-S2: same hoist (term_run>0 here by the guard above). */
+        if (cpos + (size_t)term_run - 1u >= off + bs
+            || li + (size_t)term_run - 1u >= bufcap)
+            return 0;
+        for (u = 0u; u < term_run; u++)
             lit[li++] = src[cpos++];
-        }
         if (cpos != off + bs)
             return 0;
         if (ti >= bufcap)
