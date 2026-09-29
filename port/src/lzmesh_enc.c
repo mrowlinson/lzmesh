@@ -12011,6 +12011,10 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                     skip = 1;
             } else if (cur != LZMESH_U2_EMPTY && cur < size
                 && tdist <= 19u
+                /* P12-STORES D5c: i5m-check above heq (bed: i5m0 99.6%
+                 * mixed / 92.6% text of joint passes, takes-IDENT;
+                 * legA env-on preserves old order). */
+                && (i5m[cur] || lzmesh_upins_lega_on())
                 && lzmesh_i5_heq(src, size, cur, i, 3u)) {
                 uint32_t c2 = LZMESH_U2_EMPTY;
                 if (i + 5u <= size)
