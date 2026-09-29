@@ -1,0 +1,3 @@
+DIFF prc=0 arc=0 bench/corpus/mixed-128k.bin e01
+DIFF prc=0 arc=0 bench/corpus/mixed-128k.bin e05
+DIFF prc=0 arc=0 bench/corpus/mixed-128k.bin e09
