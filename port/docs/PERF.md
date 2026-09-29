@@ -21,8 +21,8 @@ coordinator.
   0 failures across the baseline.
 - Each run records: date, host, compiler + flags, corpus hash, lane
   commit (provenance row below). No Apple version-specific performance
-  claims beyond the recorded oracle runs (none: oracle column not run
-  in baseline scope).
+  claims beyond the recorded oracle runs (none in baseline scope;
+  since measured on Air — see the Oracle note below the tables).
 - Gated protocol (lane p8-benchharden): all comparisons after the
   baseline go through `bench/run_gated.sh` (`make bench-gated` /
   `make bench-ab`) and are compared with `bench/cmp.py` — load gate
@@ -44,21 +44,35 @@ coordinator.
 
 | Corpus | Level 0 | Level 1 | Level 5 | Level 9 | Oracle (27 build) |
 |--------|---------|---------|---------|---------|-------------------|
-| text-256k | 87.35 (84.15–89.09) | 118.15 (114.78–122.19) | 125.06 (123.82–128.87) | 124.63 (79.16–130.21) | not run |
-| mixed-128k | 85.56 (82.45–87.84) | 202.59 (190.55–209.03) | 233.64 (214.04–243.66) | 194.10 (184.91–202.27) | not run |
-| zeros-64k | 1736.11 (1562.50–1838.24) | 612.75 (543.48–644.33) | 618.81 (538.79–637.76) | 618.81 (553.10–644.33) | not run |
+| text-256k | 87.35 (84.15–89.09) | 118.15 (114.78–122.19) | 125.06 (123.82–128.87) | 124.63 (79.16–130.21) | L0 75.77 (74.66–76.94) / L1 82.90 (81.72–83.99) / L5 84.21 (82.06–85.63) / L9 84.07 (77.69–85.40) |
+| mixed-128k | 85.56 (82.45–87.84) | 202.59 (190.55–209.03) | 233.64 (214.04–243.66) | 194.10 (184.91–202.27) | L0 44.03 (43.04–44.98) / L1 50.17 (49.08–50.93) / L5 50.75 (49.47–51.46) / L9 50.65 (47.13–52.09) |
+| zeros-64k | 1736.11 (1562.50–1838.24) | 612.75 (543.48–644.33) | 618.81 (538.79–637.76) | 618.81 (553.10–644.33) | L0 28.13 (27.79–28.93) / L1 28.02 (27.62–28.92) / L5 28.10 (27.55–29.03) / L9 28.10 (27.53–28.33) |
 
 ### Encode size (bytes out per corpus input; stable across all 35 reps)
 
 | Corpus | Level 0 | Level 1 | Level 5 | Level 9 | Oracle (27 build) |
 |--------|---------|---------|---------|---------|-------------------|
-| text-256k (262,144 B) | 138269 | 82232 | 79704 | 79169 | not run |
-| mixed-128k (131,072 B) | 87875 | 34181 | 32799 | 32708 | not run |
-| zeros-64k (65,536 B) | 79 | 27 | 27 | 27 | not run |
+| text-256k (262,144 B) | 138269 | 82232 | 79704 | 79169 | L0 138269 / L1 82232 / L5 79704 / L9 79169 |
+| mixed-128k (131,072 B) | 87875 | 34181 | 32799 | 32708 | L0 87875 / L1 34181 / L5 32796 / L9 32707 |
+| zeros-64k (65,536 B) | 79 | 27 | 27 | 27 | L0 79 / L1 27 / L5 27 / L9 27 |
 
-Oracle columns read "not run": baseline scope is port-only; no oracle
-harness exists in `bench/` (a black-box oracle-timing mode would be new
-scope, not a fill-in).
+Oracle columns (measured after baseline scope, on Air): Apple decode
+medians via `bench/oracle-bench.py` (`ORACLE_PROBE` over system
+libcompression, macOS 27.0.1, MacBookAir M1, n=35, tree 7164e869),
+quoted exactly from `tmp/verify-p10-air/p10-readme/cmp-port-vs-apple.txt`
+on e43e05db; Apple sizes are that run's stable `out_bytes` (identical
+in all 5 runs) from the same tree's `gated-apple/run{1..5}.tsv`.
+METHOD ASYMMETRY (per `port/README.md` ## Performance, undiluted):
+the port is timed in-process while every Apple sample pays a full
+stdio-pipe spawn (fork+exec+dlopen+pipes, ~2–4 ms), so Apple
+in-process ≥ quoted, always — "Apple faster" cells are conservative
+claims, "port faster" cells carry no claim. Cross-host caution: the
+port cells above are the M1 Max baseline, the oracle cells are Air —
+for same-box port-vs-Apple (including the Apple encode medians not
+repeated here) use `port/README.md` ## Performance. Byte note: Apple
+bytes == port bytes on 9/12 cells; the 3 mixed-128k L1/L5/L9 diffs are
+pre-existing (sizes within 3 B; every output self-roundtrips and
+cross-decodes OK).
 
 ## Provenance — baseline run
 
@@ -207,4 +221,5 @@ if worst-case/owned-heavy throughput becomes a goal.
 ## Placeholders
 
 None left for baseline scope. Future work (not this lane):
-oracle timing mode, larger-file corpus points.
+larger-file corpus points. (Oracle timing mode landed as
+`bench/oracle-bench.py`; see the Oracle note above.)
