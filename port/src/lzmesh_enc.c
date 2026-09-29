@@ -15911,11 +15911,14 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             }
             if (nb + 2u >= cap) {
                 size_t nc = cap * 2u + 2u;
-                /* P13-S1: realloc == malloc+copy+free (nc>nb kept). */
-                lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)realloc(b,
+                lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)malloc(
                     nc * sizeof *nb2);
+                size_t k;
                 if (nb2 == NULL)
                     goto fail;
+                for (k = 0u; k < nb; k++)
+                    nb2[k] = b[k];
+                free(b);
                 b = nb2;
                 cap = nc;
             }
@@ -16161,11 +16164,14 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             goto fail;
         while ((size_t)k + nb >= cap) {
             size_t nc = cap * 2u + 2u;
-            /* P13-S1: realloc == malloc+copy+free (nc>nb kept). */
-            lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)realloc(b,
+            lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)malloc(
                 nc * sizeof *nb2);
+            size_t kk;
             if (nb2 == NULL)
                 goto fail;
+            for (kk = 0u; kk < nb; kk++)
+                nb2[kk] = b[kk];
+            free(b);
             b = nb2;
             cap = nc;
         }
@@ -16260,15 +16266,11 @@ static int lzmesh_h3_probe(const uint8_t *src,
         int nw = toks[t].is_new ? 1 : 0;
         unsigned lit_f;
         uint32_t mc, ms, u;
-        /* P13-S2: cpos/li rise monotonically, so only the last byte
-         * can trip the bound; one precheck replaces the per-literal
-         * branches (run==0: loop empty, no check, as before). */
-        if (run > 0u
-            && (cpos + (size_t)run - 1u >= off + bs
-                || li + (size_t)run - 1u >= bufcap))
-            return 0;
-        for (u = 0u; u < run; u++)
+        for (u = 0u; u < run; u++) {
+            if (cpos >= off + bs || li >= bufcap)
+                return 0;
             lit[li++] = src[cpos++];
+        }
         lit_f = (run <= 2u) ? (unsigned)run : 3u;
         if (nw) {
             unsigned sb, low;
@@ -16344,12 +16346,11 @@ static int lzmesh_h3_probe(const uint8_t *src,
     if (term_run > 0u) {
         unsigned lit_f = (term_run <= 2u) ? (unsigned)term_run : 3u;
         uint32_t u;
-        /* P13-S2: same hoist (term_run>0 here by the guard above). */
-        if (cpos + (size_t)term_run - 1u >= off + bs
-            || li + (size_t)term_run - 1u >= bufcap)
-            return 0;
-        for (u = 0u; u < term_run; u++)
+        for (u = 0u; u < term_run; u++) {
+            if (cpos >= off + bs || li >= bufcap)
+                return 0;
             lit[li++] = src[cpos++];
+        }
         if (cpos != off + bs)
             return 0;
         if (ti >= bufcap)
