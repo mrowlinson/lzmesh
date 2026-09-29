@@ -585,26 +585,22 @@ uint32_t lzmesh_u3_l1_anchor_init(uint32_t start) {
 
 /* S5.8 lazy primitives. */
 unsigned lzmesh_u3_bitlen(uint32_t v) {
-    unsigned n = 0;
-    while (v != 0) {
-        n++;
-        v >>= 1;
-    }
-    return n;
+    /* P11-WINS: clz idiom (was bit loop); identical for all v. */
+    return v == 0u ? 0u : 32u - (unsigned)__builtin_clz(v);
 }
 
 /* sb(dist) inverse of S3.11 d=(8<<sb)+low+8*suf-7, suf width=sb (G-SB).
  * max(sb)=2^(sb+4)-8; min(sb)=2^(sb+3)-7. d==0 -> 0 (no dist). */
 unsigned lzmesh_u3_sb_of(uint32_t d) {
+    /* P11-WINS: closed form (was sb=1..28 scan). d<=mx(sb)=2^(sb+4)-8
+     * iff sb+4 >= ceil(log2(d+8)) = bitlen(d+7); u64 avoids d+7 wrap. */
+    uint64_t x;
     unsigned sb;
     if (d <= 8u)
         return 0u;
-    for (sb = 1u; sb <= 28u; sb++) {
-        uint64_t mx = ((uint64_t)1 << (sb + 4u)) - 8u;
-        if ((uint64_t)d <= mx)
-            return sb;
-    }
-    return 28u;
+    x = (uint64_t)d + 7u; /* >=16: clz defined */
+    sb = 64u - (unsigned)__builtin_clzll(x) - 4u;
+    return sb <= 28u ? sb : 28u;
 }
 
 int64_t lzmesh_u3_score(uint32_t len, uint32_t dist, uint32_t extralits) {
@@ -795,6 +791,18 @@ void lzmesh_u4_dist_split(uint32_t d, unsigned *sb, unsigned *low,
     s = lzmesh_u3_sb_of(d);
     base = (s >= 29u) ? 0u : (8u << s);
     t = d + 7u - base; /* u32 wrap per S6.3 */
+    *sb = s;
+    *low = (unsigned)(t & 7u);
+    *suf = t >> 3;
+}
+
+/* P11-WINS: unchecked twin (all 10 call sites pass &local x3, never NULL;
+ * callers audited 2026-09-29). Same body minus the guard. */
+static void lzmesh_u4_dist_split_nc(uint32_t d, unsigned *sb,
+                                    unsigned *low, uint32_t *suf) {
+    unsigned s = lzmesh_u3_sb_of(d);
+    uint32_t base = (s >= 29u) ? 0u : (8u << s);
+    uint32_t t = d + 7u - base; /* u32 wrap per S6.3 */
     *sb = s;
     *low = (unsigned)(t & 7u);
     *suf = t >> 3;
@@ -2957,7 +2965,7 @@ int lzmesh_u18_layout(size_t size, unsigned p, uint32_t *lenB,
     if (lenB == NULL || lenC == NULL || modes == NULL || bo == NULL
         || fo == NULL)
         return 0;
-    lzmesh_u4_dist_split((uint32_t)p, &sb, &low, &suf);
+    lzmesh_u4_dist_split_nc((uint32_t)p, &sb, &low, &suf);
     if (sb == 0u || sb > 7u)
         return 0; /* d>=9 => sb>=1; 1 lane byte fits sb<=7 */
     if (suf >= (1u << sb))
@@ -3069,7 +3077,7 @@ size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     if (lenC > 0u && lenB != 1u && lenB != li)
         return 0;
-    lzmesh_u4_dist_split((uint32_t)p, &sb, &low, &suf);
+    lzmesh_u4_dist_split_nc((uint32_t)p, &sb, &low, &suf);
     if (sb == 0u || sb > 7u)
         return 0;
     if (suf >= (1u << sb))
@@ -7800,7 +7808,7 @@ int lzmesh_u33_layout(size_t size, unsigned p1, unsigned p2, size_t m1,
         return 0;
     if (m1 < 33u || m1 > 0x7fffffffu || m2 < 33u || m2 > 0x7fffffffu)
         return 0;
-    lzmesh_u4_dist_split((uint32_t)p2, &sb, &low, &suf);
+    lzmesh_u4_dist_split_nc((uint32_t)p2, &sb, &low, &suf);
     if (sb == 0u || sb > 7u)
         return 0; /* d2>=9 sb>=1; 1 lane byte fits sb<=7 */
     if (suf >= (1u << sb))
@@ -7945,7 +7953,7 @@ size_t lzmesh_u33_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     }
     dsym1 = (uint8_t)((uint32_t)p1 - 1u); /* sb0: low = d-1 */
-    lzmesh_u4_dist_split((uint32_t)p2, &sb, &low, &suf);
+    lzmesh_u4_dist_split_nc((uint32_t)p2, &sb, &low, &suf);
     if (sb == 0u || sb > 7u || suf >= (1u << sb))
         return 0;
     dsym2 = (uint8_t)((sb << 3) | (low & 7u));
@@ -15020,7 +15028,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             uint32_t suf, kk;
             if (!toks[t].is_new)
                 continue;
-            lzmesh_u4_dist_split(toks[t].dist, &sb, &low, &suf);
+            lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
             kk = slot % 8u;
             for (bb = 0u; bb < sb; bb++) {
                 unsigned p = pos[kk]++;
@@ -16047,7 +16055,7 @@ static int lzmesh_h3_probe(const uint8_t *src,
             if (ti >= bufcap)
                 return 0;
             tok[ti++] = lzmesh_u7_token_new(lit_f, ms);
-            lzmesh_u4_dist_split(dist, &sb, &low, &suf);
+            lzmesh_u4_dist_split_nc(dist, &sb, &low, &suf);
             if (sb > 28u || dist == 0u)
                 return 0;
             if (sb < 31u && suf >= (1u << sb))
@@ -16481,7 +16489,7 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
             uint32_t suf, kk;
             if (!toks[t].is_new)
                 continue;
-            lzmesh_u4_dist_split(toks[t].dist, &sb, &low, &suf);
+            lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
             kk = slot % 8u;
             /* P2-bitio: identical bit-OR via u35_put (was inline loop). */
             lzmesh_u35_put(dst + bo + startb[kk], &pos[kk], suf, sb);
@@ -16842,7 +16850,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                         uint32_t suf, kk;
                         if (!toks[t].is_new)
                             continue;
-                        lzmesh_u4_dist_split(toks[t].dist, &sb, &low,
+                        lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low,
                                              &suf);
                         kk = slot % 8u;
                         for (bb = 0u; bb < sb; bb++) {
@@ -17257,7 +17265,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             if (ti >= size)
                 goto out;
             tok[ti++] = lzmesh_u7_token_new(lit_f, ms);
-            lzmesh_u4_dist_split(toks[t].dist, &sb, &low, &suf);
+            lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
             if (sb > 28u || suf >= (sb >= 31u ? 0xFFFFFFFFu : (1u << sb))
                 || toks[t].dist == 0u)
                 goto out;
@@ -17593,7 +17601,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             uint32_t suf, kk;
             if (!toks[t].is_new)
                 continue;
-            lzmesh_u4_dist_split(toks[t].dist, &sb, &low, &suf);
+            lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
             kk = slot % 8u;
             for (b = 0u; b < sb; b++) {
                 unsigned p = posb[kk]++;
