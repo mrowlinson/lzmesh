@@ -1,0 +1,16 @@
+# easy-ssh rsync exclusions for LZMESH-cleanroom (job dir ~/Projects/LZMESH-jobs).
+# .git, .venv, .easy-ssh.conf, .easy-ssh-ignore are always excluded by easy-ssh.
+# Build outputs
+build/
+*.o
+*.a
+port_cli
+# tmp/ batteries, worktrees, claims, scratch (large; never ship to Air)
+tmp/
+# Test vectors / corpora (large fixtures; ship explicitly if ever needed)
+vectors/
+*.lzmesh-vec
+# Python / editor noise
+__pycache__/
+*.pyc
+.DS_Store
