@@ -57,5 +57,9 @@ n, f = cmp_sets("HOLDOUT", f"{ev}/batt-base-hold-s0/findings.jsonl",
                 f"{ev}/batt-new-hold-s0/findings.jsonl")
 tn += n
 tf += f
+n, f = cmp_sets("FRESH", f"{ev}/batt-base-fresh-s0/findings.jsonl",
+                f"{ev}/batt-new-fresh-s0/findings.jsonl")
+tn += n
+tf += f
 print(f"TOTAL NEW={tn} FIXED={tf}")
 sys.exit(0 if tn == 0 else 1)
