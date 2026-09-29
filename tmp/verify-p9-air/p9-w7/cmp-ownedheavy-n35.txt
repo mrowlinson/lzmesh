@@ -1,0 +1,10 @@
+--- ownedheavy.bin enc ---
+  L0: base 269.11 (268.82-269.98) opt 269.11 (268.36-269.69) uplift +0.0% n=35/35 OVERLAP
+  L1: base 16.91 (16.49-16.92) opt 102.50 (102.02-102.97) uplift +506.3% n=35/35 SEPARATED(opt faster)
+  L5: base 17.19 (17.15-17.20) opt 114.21 (113.61-114.52) uplift +564.3% n=35/35 SEPARATED(opt faster)
+  L9: base 17.20 (17.12-17.20) opt 114.16 (113.61-114.36) uplift +563.9% n=35/35 SEPARATED(opt faster)
+--- ownedheavy.bin dec ---
+  L0: base 4166.67 (4166.67-4237.29) opt 4166.67 (4166.67-4237.29) uplift +0.0% n=35/35 OVERLAP
+  L1: base 62500.00 (50000.00-62500.00) opt 62500.00 (50000.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+  L5: base 62500.00 (50000.00-62500.00) opt 62500.00 (50000.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+  L9: base 62500.00 (50000.00-62500.00) opt 62500.00 (50000.00-62500.00) uplift +0.0% n=35/35 OVERLAP
