@@ -1,0 +1,18 @@
+DONE base-full-s7 rc=1 cells=5264 fail=9 {'ENC_DIFF': 9} 470.4s
+DONE base-full-s3 rc=1 cells=7520 fail=13 {'ENC_DIFF': 13} 685.8s
+DONE base-full-s1 rc=0 cells=7520 fail=0 {} 689.0s
+DONE base-full-s0 rc=0 cells=7520 fail=0 {} 689.4s
+DONE base-full-s5 rc=1 cells=7520 fail=11 {'ENC_DIFF': 11} 690.4s
+DONE base-full-s6 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 690.5s
+DONE base-full-s2 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 693.0s
+DONE base-full-s4 rc=1 cells=7520 fail=24 {'ENC_DIFF': 24} 695.6s
+DONE new-full-s0 rc=0 cells=7520 fail=0 {} 1535.7s
+DONE new-full-s7 rc=1 cells=5264 fail=9 {'ENC_DIFF': 9} 1319.3s
+DONE new-full-s1 rc=0 cells=7520 fail=0 {} 1509.0s
+DONE new-full-s3 rc=1 cells=7520 fail=13 {'ENC_DIFF': 13} 1506.9s
+DONE new-full-s2 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 1509.1s
+DONE new-full-s6 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 1506.1s
+DONE new-full-s4 rc=1 cells=7520 fail=24 {'ENC_DIFF': 24} 1511.1s
+DONE new-full-s5 rc=1 cells=7520 fail=11 {'ENC_DIFF': 11} 1511.6s
+/tmp/p13span/batt.sh: line 24: unexpected EOF while looking for matching `"'
+/tmp/p13span/batt.sh: line 25: syntax error: unexpected end of file

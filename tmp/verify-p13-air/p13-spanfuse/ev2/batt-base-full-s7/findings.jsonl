@@ -1,0 +1,9 @@
+{"input": "s70-n64-alphabet", "size": 64, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 61, "p_len": 55, "o_sha": "e24b69e95b964e18", "p_sha": "7fc0c9d36f2af00e"}
+{"input": "s71-n4097-alphabet", "size": 4097, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 2127, "p_len": 2127, "o_sha": "4603e8cfa61b412b", "p_sha": "cdaedaf3e950effa"}
+{"input": "s71-n65537-alphabet", "size": 65537, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 33136, "p_len": 33068, "o_sha": "714488e8bb29b657", "p_sha": "a7f0e33b51a3421b"}
+{"input": "s72-n1024-sparse", "size": 1024, "selector": "0xe05", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 91, "p_len": 91, "o_sha": "2a1e33b1737e9ce4", "p_sha": "aac691fb33b0acbf"}
+{"input": "s72-n1024-sparse", "size": 1024, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 91, "p_len": 91, "o_sha": "2a1e33b1737e9ce4", "p_sha": "aac691fb33b0acbf"}
+{"input": "s73-n4095-alphabet", "size": 4095, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 2063, "p_len": 2063, "o_sha": "854086cc0069754e", "p_sha": "32dbc24180acadd6"}
+{"input": "s75-n16384-alphabet", "size": 16384, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 7878, "p_len": 7885, "o_sha": "aaef2fe4be553c33", "p_sha": "746a9316fba73ed0"}
+{"input": "s76-n255-alphabet", "size": 255, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 130, "p_len": 130, "o_sha": "dbd7ea962668d2fa", "p_sha": "3b5356505d4b109a"}
+{"input": "s76-n100000-alphabet", "size": 100000, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 49080, "p_len": 49080, "o_sha": "dc1752d37293d1c8", "p_sha": "6f4778ca71b7e8ec"}

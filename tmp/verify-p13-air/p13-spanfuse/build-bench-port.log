@@ -1,0 +1,2 @@
+ar rcs liblzmesh.a src/lzmesh_dec.o src/lzmesh_enc.o
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o bench/bench bench/bench.c liblzmesh.a

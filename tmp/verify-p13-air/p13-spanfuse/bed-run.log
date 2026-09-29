@@ -1,0 +1,7 @@
+text256 e09 IDENT SPANBED ncu=128332 spanw=918032 win2w=0 cofire=0
+mixed128 e09 IDENT SPANBED ncu=23292 spanw=432508 win2w=3320 cofire=0
+zeros64 e09 IDENT 
+text256 e05 IDENT 
+mixed128 e05 IDENT 
+text64 e09 IDENT SPANBED ncu=34760 spanw=225544 win2w=0 cofire=0
+BED-DONE fail=0
