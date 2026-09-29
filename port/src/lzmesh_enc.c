@@ -10490,6 +10490,15 @@ typedef struct {
 static void lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
                                 const uint8_t *src, size_t size, size_t ins,
                                 unsigned hb) {
+    /* P11-WINS: one u64 load feeds all three tiers (LE low bytes equal
+     * load_n 3/5/7 bit-for-bit); tail keeps the stock guarded loads. */
+    if (ins + 8u <= size) {
+        uint64_t w8 = lzmesh_wl_ld64(src + ins);
+        small[lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu))] = (uint32_t)ins;
+        big[lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb)] = (uint32_t)ins;
+        big[lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb)] = (uint32_t)ins;
+        return;
+    }
     if (ins + 3u <= size)
         small[lzmesh_u2_h3(
             (uint32_t)lzmesh_u2_load_n(src + ins, 3u))] = (uint32_t)ins;
@@ -10506,6 +10515,13 @@ static void lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
 static void lzmesh_u37_g6_store_big(uint32_t *big,
                                     const uint8_t *src, size_t size, size_t ins,
                                     unsigned hb) {
+    /* P11-WINS: fused u64 (see g6_store). */
+    if (ins + 8u <= size) {
+        uint64_t w8 = lzmesh_wl_ld64(src + ins);
+        big[lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb)] = (uint32_t)ins;
+        big[lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb)] = (uint32_t)ins;
+        return;
+    }
     if (ins + 5u <= size)
         big[lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u),
                          hb)] = (uint32_t)ins;
@@ -10822,20 +10838,31 @@ static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
         return 0;
     q = head[lzmesh_s2_hx(
         lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
-    if (lzmesh_wpins_s2dbg_at(pos))
-        fprintf(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos, (int)q);
-    while (q >= 0) { /* J1: uncapped (deep writers visible) */
-        size_t qq = (size_t)q;
-        uint32_t dist, ln;
-        if (qq >= pos || qq >= size)
-            break;
-        q = prev[qq];
-        if (lzmesh_wpins_s2dbg_at(pos))
-            fprintf(stderr, "WPS2  qq=%u heq=%d hid=%d\n", (unsigned)qq,
-                lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD),
-                lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end, last_rep));
-        if (lzmesh_i3_l1_span_hide(level, pos, qq, last_m, last_end,
-                                   last_rep)) {
+    /* P11-WINS (W9-shape): hoist pos-constant predicates out of the link
+     * loop. hide fires only if level==1 && pos==last_end (bedded peq
+     * 79%/20% text/mixed-e01); otherwise every link skips the call. */
+    {
+        int p11_dbg = lzmesh_wpins_s2dbg_at(pos);
+        int p11_hide = (level == 1 && pos == last_end);
+        if (p11_dbg)
+            fprintf(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos,
+                    (int)q);
+        while (q >= 0) { /* J1: uncapped (deep writers visible) */
+            size_t qq = (size_t)q;
+            uint32_t dist, ln;
+            if (qq >= pos || qq >= size)
+                break;
+            q = prev[qq];
+            if (p11_dbg)
+                fprintf(stderr, "WPS2  qq=%u heq=%d hid=%d\n",
+                        (unsigned)qq,
+                        lzmesh_u2_head_eq(src + pos, src + qq,
+                                          LZMESH_S2_MXHEAD),
+                        lzmesh_i3_l1_span_hide(level, pos, qq, last_m,
+                                               last_end, last_rep));
+            if (p11_hide
+                && lzmesh_i3_l1_span_hide(level, pos, qq, last_m,
+                                          last_end, last_rep)) {
             /* I3 hidden: K5-remember first hidden-verifying->=7. */
             if (!k5_have
                 && lzmesh_u2_head_eq(src + pos, src + qq,
@@ -10862,6 +10889,7 @@ static int lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
         *blen = ln;
         *bdist = dist;
         return 1;
+        }
     }
     /* K5: no visible->=6; fall back to hidden->=7 (NEW-last only;
      * defer to rep@P+1, len>=2). */
@@ -10935,10 +10963,19 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
                                 const unsigned char *ycon,
                                 const unsigned char *ywin) {
     uint32_t q;
+    uint64_t p11_w8 = 0u;
+    int p11_fused;
     if (!lzmesh_u37_elig(pos, size, relax))
         return 0;
+    /* P11-WINS: one u64 feeds the 7/5/3 cascade (LE low bytes equal
+     * load_n bit-for-bit); tail legs keep guarded stock loads. */
+    p11_fused = (pos + 8u <= size);
+    if (p11_fused)
+        p11_w8 = lzmesh_wl_ld64(src + pos);
     if (pos + 7u <= size) {
-        q = big[lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb)];
+        q = big[lzmesh_u2_h1(p11_fused ? (p11_w8 & 0xFFFFFFFFFFFFFFull)
+                                       : lzmesh_u2_load_n(src + pos, 7u),
+                             hb)];
         if (q != LZMESH_U2_EMPTY && (size_t)q < pos
             && lzmesh_u2_head_eq(src + pos, src + q, 7u)) {
             uint32_t dist = (uint32_t)pos - q;
@@ -10952,7 +10989,9 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
         }
     }
     if (pos + 5u <= size) {
-        q = big[lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb)];
+        q = big[lzmesh_u2_h2(p11_fused ? (p11_w8 & 0xFFFFFFFFFFull)
+                                       : lzmesh_u2_load_n(src + pos, 5u),
+                             hb)];
         if (q != LZMESH_U2_EMPTY && (size_t)q < pos
             && lzmesh_u2_head_eq(src + pos, src + q, 5u)) {
             uint32_t dist = (uint32_t)pos - q;
@@ -10967,7 +11006,8 @@ static int lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
     }
     if (pos + 3u <= size) {
         uint32_t s = lzmesh_u2_h3(
-            (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
+            (uint32_t)(p11_fused ? (p11_w8 & 0xFFFFFFu)
+                                 : lzmesh_u2_load_n(src + pos, 3u)));
         q = small[s];
         if (q != LZMESH_U2_EMPTY && (size_t)q < pos
             && lzmesh_u2_head_eq(src + pos, src + q, 3u)) {
@@ -11261,21 +11301,32 @@ static int lzmesh_i4_tier(const uint8_t *src, size_t size, size_t pos,
                           const uint32_t *big, const uint32_t *small,
                           unsigned hb) {
     uint32_t q;
+    uint64_t p11_w8 = 0u;
+    int p11_fused;
+    /* P11-WINS: fused u64 (see slot_best). */
+    p11_fused = (pos + 8u <= size);
+    if (p11_fused)
+        p11_w8 = lzmesh_wl_ld64(src + pos);
     if (pos + 7u <= size) {
-        q = big[lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb)];
+        q = big[lzmesh_u2_h1(p11_fused ? (p11_w8 & 0xFFFFFFFFFFFFFFull)
+                                       : lzmesh_u2_load_n(src + pos, 7u),
+                             hb)];
         if (q != LZMESH_U2_EMPTY && (size_t)q < pos
             && lzmesh_u2_head_eq(src + pos, src + q, 7u))
             return 7;
     }
     if (pos + 5u <= size) {
-        q = big[lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb)];
+        q = big[lzmesh_u2_h2(p11_fused ? (p11_w8 & 0xFFFFFFFFFFull)
+                                       : lzmesh_u2_load_n(src + pos, 5u),
+                             hb)];
         if (q != LZMESH_U2_EMPTY && (size_t)q < pos
             && lzmesh_u2_head_eq(src + pos, src + q, 5u))
             return 5;
     }
     if (pos + 3u <= size && small != NULL) {
         q = small[lzmesh_u2_h3(
-            (uint32_t)lzmesh_u2_load_n(src + pos, 3u))];
+            (uint32_t)(p11_fused ? (p11_w8 & 0xFFFFFFu)
+                                 : lzmesh_u2_load_n(src + pos, 3u)))];
         if (q != LZMESH_U2_EMPTY && (size_t)q < pos
             && lzmesh_u2_head_eq(src + pos, src + q, 3u))
             return 3;
