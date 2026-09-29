@@ -1732,6 +1732,106 @@ int lzmesh_u7_comp_keep(uint32_t D, uint32_t fo, size_t outpos, size_t n,
 }
 
 /* === API glue (owner: u1) === */
+/* P11-A fused dispatch (owner: p11-probe): single-evaluation want+dispatch.
+ * Bedded (P11 census, Air): every kept u37 encode evaluated the want chain
+ * TWICE (want_comp gate + dispatch re-want) + d1_gen_bail twice at n<=62:
+ * large u37 = 3 builds/6 parses per encode (4 parses killed, 67%); small
+ * kept = 5 builds (4 killed, 80%). Each killed build costs a whole parse
+ * (identical code path). This helper evaluates each want at most ONCE and
+ * returns the dispatch arm, so dispatch never re-probes. Arm order and
+ * gate conditions mirror want_comp + dispatch exactly (same sequence,
+ * same short-circuit); wants are pure in (src,size,level)+process-cached
+ * env knobs, so one evaluation == two. lzmesh_u4_want_comp kept intact
+ * for API compat. */
+enum {
+    P11_NONE, P11_U36M0, P11_U36_0, P11_U12, P11_U18, P11_U19,
+    P11_U38, P11_U21, P11_U23, P11_U27, P11_U29, P11_U30,
+    P11_U32, P11_U33, P11_U37_5, P11_U35M6, P11_U35M, P11_U35,
+    P11_U37_19, P11_U16_0, P11_U10_0, P11_U9RUN
+};
+static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
+    uint32_t lenB, modes, bo, fo;
+    if (!lzmesh_u3_level_parse_ok(level))
+        return P11_NONE;
+    if (src == NULL || size <= 1u)
+        return P11_NONE;
+    if (size > (size_t)LZMESH_U1_DS_MAX)
+        return P11_NONE;
+    if (!lzmesh_u9_is_run(src, size)) {
+        if (level == 1) {
+            size_t gopos = 0u;
+            if (lzmesh_e2_single_outlier(src, size, &gopos)
+                && lzmesh_e2_sparsepos_store(size, gopos)
+                && src[gopos == 0u ? 1u : 0u] != 0u)
+                return P11_NONE;
+        }
+        if (level == 0) {
+            if (lzmesh_u16_l0_nblocks(size) >= 2)
+                return lzmesh_u36m_want(src, size) ? P11_U36M0
+                                                   : P11_NONE;
+            return lzmesh_u36_want(src, size, level) ? P11_U36_0
+                                                     : P11_NONE;
+        }
+        if (lzmesh_u12_want(src, size, level))
+            return P11_U12;
+        if (lzmesh_u15_want(src, size, level))
+            return P11_U12;
+        if (lzmesh_u18_want(src, size, level))
+            return P11_U18;
+        if (lzmesh_u19_want(src, size, level))
+            return P11_U19;
+        if (level == 1 && lzmesh_u38_want(src, size, level))
+            return P11_U38;
+        if (lzmesh_u21_want(src, size, level)
+            && !lzmesh_i3_u21_bail(src, size, level))
+            return P11_U21;
+        if (lzmesh_u23_want(src, size, level))
+            return P11_U23;
+        if (lzmesh_u27_want(src, size, level))
+            return P11_U27;
+        if (lzmesh_u29_want(src, size, level))
+            return P11_U29;
+        if (lzmesh_u30_want(src, size, level))
+            return P11_U30;
+        if (lzmesh_u32_want(src, size, level))
+            return P11_U32;
+        if (lzmesh_u33_want(src, size, level))
+            return P11_U33;
+        if (level == 5 && lzmesh_u37_want(src, size, level))
+            return P11_U37_5;
+        if (lzmesh_u35m6_want(src, size, level))
+            return P11_U35M6;
+        if (lzmesh_u35m_want(src, size, level))
+            return P11_U35M;
+        if (lzmesh_u35_want(src, size, level))
+            return P11_U35;
+        if ((level == 1 || level == 9)
+            && lzmesh_u37_want(src, size, level)
+            && !lzmesh_d1_gen_bail(src, size, level))
+            return P11_U37_19;
+        return P11_NONE;
+    }
+    if (level == 0) {
+        if (lzmesh_u16_l0_nblocks(size) >= 2)
+            return lzmesh_u16_l0_want(src, size) ? P11_U16_0
+                                                  : P11_NONE;
+        if (!lzmesh_u10_l0_layout(size, &lenB, &modes, &bo, &fo))
+            return P11_NONE;
+        (void)lenB;
+        (void)modes;
+        return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
+                                   size, (uint32_t)size, bo,
+                                   (uint32_t)size, 1) ? P11_U10_0
+                                                        : P11_NONE;
+    }
+    if (!lzmesh_u9_run_layout(size, &lenB, &modes, &bo, &fo))
+        return P11_NONE;
+    (void)lenB;
+    (void)modes;
+    return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u, size,
+                               (uint32_t)size, bo, 1u, 1) ? P11_U9RUN
+                                                           : P11_NONE;
+}
 size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
@@ -1776,72 +1876,91 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
      * SHAPE-R-TC2 (levels 1/5/9, r2-live + trailing term). Emit below;
      * everything else falls through to u1 RAW (S5.9.a). General
      * COMP still blocked (scheduler/R-100/R-002/HDRBIT). */
-    if (lzmesh_u4_want_comp(src, src_size, level, scratch)) {
-        size_t w;
-        if (level == 0) {
-            if (!lzmesh_u9_is_run(src, src_size)) {
-                if (lzmesh_u16_l0_nblocks(src_size) >= 2) /* u20: k>=2 */
-                    w = lzmesh_u36m_emit(dst, dst_capacity, src,
-                                         src_size,
-                                         level); /* u36m L0 multi */
-                else
-                    w = lzmesh_u36_emit(dst, dst_capacity, src, src_size,
-                                        level); /* u36 L0-HUF non-run */
-            } else if (lzmesh_u16_l0_nblocks(src_size) >= 2) /* u20: k>=2 */
+    /* P11-A: single-evaluation dispatch (see lzmesh_p11_arm). Arm!=NONE
+     * is exactly want_comp!=0; each emit matches the old dispatch arm. */
+    {
+        int arm = lzmesh_p11_arm(src, src_size, level);
+        if (arm != P11_NONE) {
+            size_t w = 0u;
+            switch (arm) {
+            case P11_U36M0:
+                w = lzmesh_u36m_emit(dst, dst_capacity, src, src_size,
+                                     level);
+                break;
+            case P11_U36_0:
+                w = lzmesh_u36_emit(dst, dst_capacity, src, src_size,
+                                    level);
+                break;
+            case P11_U12:
+                w = lzmesh_u12_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U18:
+                w = lzmesh_u18_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U19:
+                w = lzmesh_u19_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U38:
+                w = lzmesh_u38_emit(dst, dst_capacity, src, src_size,
+                                    level);
+                break;
+            case P11_U21:
+                w = lzmesh_u21_emit(dst, dst_capacity, src, src_size,
+                                    level);
+                break;
+            case P11_U23:
+                w = lzmesh_u23_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U27:
+                w = lzmesh_u27_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U29:
+                w = lzmesh_u29_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U30:
+                w = lzmesh_u30_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U32:
+                w = lzmesh_u32_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U33:
+                w = lzmesh_u33_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U37_5:
+            case P11_U37_19:
+                w = lzmesh_u37_emit(dst, dst_capacity, src, src_size,
+                                    level);
+                break;
+            case P11_U35M6:
+                w = lzmesh_u35m6_emit(dst, dst_capacity, src, src_size,
+                                      level);
+                break;
+            case P11_U35M:
+                w = lzmesh_u35m_emit(dst, dst_capacity, src, src_size,
+                                     level);
+                break;
+            case P11_U35:
+                w = lzmesh_u35_emit(dst, dst_capacity, src, src_size,
+                                    level);
+                break;
+            case P11_U16_0:
                 w = lzmesh_u16_l0_emit(dst, dst_capacity, src_size,
                                        src[0]);
-            else
+                break;
+            case P11_U10_0:
                 w = lzmesh_u10_l0_emit(dst, dst_capacity, src_size,
                                        src[0]);
-        } else if (lzmesh_u9_is_run(src, src_size))
-            w = lzmesh_u9_run_emit(dst, dst_capacity, src_size, src[0]);
-        else if (lzmesh_u12_want(src, src_size, level)
-            || lzmesh_u15_want(src, src_size, level))
-            w = lzmesh_u12_emit(dst, dst_capacity, src, src_size);
-        else if (lzmesh_u18_want(src, src_size, level))
-            w = lzmesh_u18_emit(dst, dst_capacity, src, src_size);
-        else if (lzmesh_u19_want(src, src_size, level))
-            w = lzmesh_u19_emit(dst, dst_capacity, src, src_size);
-        else if (level == 1
-            && lzmesh_u38_want(src, src_size, level))
-            w = lzmesh_u38_emit(dst, dst_capacity, src, src_size,
-                                level);
-        else if (lzmesh_u21_want(src, src_size, level)
-            && !lzmesh_i3_u21_bail(src, src_size, level))
-            w = lzmesh_u21_emit(dst, dst_capacity, src, src_size,
-                                level);
-        else if (lzmesh_u23_want(src, src_size, level))
-            w = lzmesh_u23_emit(dst, dst_capacity, src, src_size);
-        else if (lzmesh_u27_want(src, src_size, level))
-            w = lzmesh_u27_emit(dst, dst_capacity, src, src_size);
-        else if (lzmesh_u29_want(src, src_size, level))
-            w = lzmesh_u29_emit(dst, dst_capacity, src, src_size);
-        else if (lzmesh_u30_want(src, src_size, level))
-            w = lzmesh_u30_emit(dst, dst_capacity, src, src_size);
-        else if (lzmesh_u32_want(src, src_size, level))
-            w = lzmesh_u32_emit(dst, dst_capacity, src, src_size);
-        else if (lzmesh_u33_want(src, src_size, level))
-            w = lzmesh_u33_emit(dst, dst_capacity, src, src_size);
-        else if (level == 5 && lzmesh_u37_want(src, src_size, level))
-            w = lzmesh_u37_emit(dst, dst_capacity, src, src_size, level);
-        /* H6: u35m6 L1 multi-block litonly multitok dist0 (multi-size). */
-        else if (lzmesh_u35m6_want(src, src_size, level))
-            w = lzmesh_u35m6_emit(dst, dst_capacity, src, src_size,
-                                  level);
-        /* G4: u35m L1 multi-token litonly dist0 (before u35 single). */
-        else if (lzmesh_u35m_want(src, src_size, level))
-            w = lzmesh_u35m_emit(dst, dst_capacity, src, src_size,
-                                 level);
-        else if (lzmesh_u35_want(src, src_size, level))
-            w = lzmesh_u35_emit(dst, dst_capacity, src, src_size,
-                                level);
-        else if ((level == 1 || level == 9)
-            && lzmesh_u37_want(src, src_size, level)
-            && !lzmesh_d1_gen_bail(src, src_size, level))
-            w = lzmesh_u37_emit(dst, dst_capacity, src, src_size, level);
-        else
-            w = 0; /* unreachable: want_comp gated entry. */
-        return w; /* 0 iff cap short (S4.5 no-trunc); never partial. */
+                break;
+            case P11_U9RUN:
+                w = lzmesh_u9_run_emit(dst, dst_capacity, src_size,
+                                       src[0]);
+                break;
+            default:
+                w = 0; /* unreachable: arm!=NONE gated entry. */
+                break;
+            }
+            return w; /* 0 iff cap short (S4.5 no-trunc); never partial. */
+        }
     }
 
     /* Single-RAW-block ceiling: ds must fit u32 LE and ds <= MAX (S6.5 C3). */
