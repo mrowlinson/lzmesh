@@ -8961,6 +8961,9 @@ static void lzmesh_u35_acc_put(lzmesh_u35_acc *a, unsigned *pos,
         lzmesh_u35_acc_put(a, pos, 0u, n - 32u);
         return;
     }
+    /* P16-PACK T2a KILLED (unit contract): mask removal broke u35acc
+     * random-diff (generic val/n contract; real-codec proof insufficient).
+     * Mask restored; T2b (lastL-direct) stands alone. */
     if (n == 32u)
         v = (uint64_t)val;
     else
@@ -15317,9 +15320,25 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         for (i = 0u; i < strn[s]; i++) {
             lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
                                h[s].codes[sp[i]], h[s].lens[sp[i]]);
-            /* P15-PACK P1: lastL fused here (was separate walk below). */
-            lastL[i & 7u] = h[s].lens[sp[i]];
+            /* P16-PACK T2b: lastL-direct (store deleted; computed below). */
         }
+    }
+    /* P16-PACK T2b: lastL-direct (last write wins; 8 computes vs 70k stores;
+     * bed2 strn=69889 tx-e09; FULL-gated). */
+    for (k = 0u; k < 8u; k++) {
+        unsigned ll = 0u;
+        for (s = 4u; s > 0u; ) {
+            size_t last;
+            --s;
+            if (mode[s] != 2u)
+                continue;
+            if (strn[s] > k) {
+                last = strn[s] - 1u - ((strn[s] - 1u - k) & 7u);
+                ll = h[s].lens[str[s][last]];
+                break;
+            }
+        }
+        lastL[k] = (uint8_t)ll;
     }
     for (k = 0u; k < 8u; k++)
         lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-suffix loop */
@@ -16848,9 +16867,25 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
         for (i = 0u; i < strn[s]; i++) {
             lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
                                h[s].codes[sp[i]], h[s].lens[sp[i]]);
-            /* P15-PACK P1: lastL fused here (was separate walk below). */
-            lastL[i & 7u] = h[s].lens[sp[i]];
+            /* P16-PACK T2b: lastL-direct (store deleted; computed below). */
         }
+    }
+    /* P16-PACK T2b: lastL-direct (last write wins; 8 computes vs 70k stores;
+     * bed2 strn=69889 tx-e09; FULL-gated). */
+    for (k = 0u; k < 8u; k++) {
+        unsigned ll = 0u;
+        for (s = 4u; s > 0u; ) {
+            size_t last;
+            --s;
+            if (mode[s] != 2u)
+                continue;
+            if (strn[s] > k) {
+                last = strn[s] - 1u - ((strn[s] - 1u - k) & 7u);
+                ll = h[s].lens[str[s][last]];
+                break;
+            }
+        }
+        lastL[k] = (uint8_t)ll;
     }
     for (k = 0u; k < 8u; k++)
         lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-suffix loop */
