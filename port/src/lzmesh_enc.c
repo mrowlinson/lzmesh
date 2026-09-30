@@ -16578,27 +16578,44 @@ static int lzmesh_h3_probe(const uint8_t *src,
  * for one COMP block; emits header+streams+lanes+idx+footer (no END).
  * Returns fo+10 on success, 0 for RAW fallback (no-HUF, rollback,
  * gates fail). dst==NULL size-only. Caller gates level. */
-static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
-                                  const uint8_t *tok, size_t ti,
-                                  const uint8_t *len, size_t eni,
-                                  const uint8_t *dsym, size_t di,
-                                  const lzmesh_u37_tok *toks, size_t start,
-                                  size_t end, uint32_t litc, uint32_t tokc,
-                                  uint32_t lenc, uint32_t distc, uint32_t ds,
-                                  int is_first, uint8_t *dst,
-                                  size_t dst_capacity) {
+/* P16-PACK T1: huf measure/emit split (static-free table amortization).
+ * loop2 calls h3_huf_block as a back-to-back measure+emit pair with
+ * identical inputs (bed: every table built 2x, 32/32 pairwise-identical
+ * on tx-e09). The split shares one measure via a caller-owned ctx
+ * (stack, thread-safe, no statics). The wrapper keeps fused behavior
+ * for all other callers. */
+typedef struct {
+    lzmesh_g1_huff h[4];
+    unsigned mode[4];
+    unsigned bitc[8];
+    unsigned laneb[8];
+    unsigned sufbits[8];
+    uint8_t idx[24];
+    unsigned idxsz;
+    uint32_t bo;
+    uint32_t fo;
+    uint32_t payload;
+    uint32_t modes;
+} p16_huf_ctx;
+
+static size_t p16_huf_measure(const uint8_t *lit, size_t li,
+                              const uint8_t *tok, size_t ti,
+                              const uint8_t *len, size_t eni,
+                              const uint8_t *dsym, size_t di,
+                              const lzmesh_u37_tok *toks, size_t start,
+                              size_t end, uint32_t litc, uint32_t tokc,
+                              uint32_t lenc, uint32_t distc, uint32_t ds,
+                              int is_first, p16_huf_ctx *ctx) {
     const uint8_t *str[4];
     size_t strn[4];
     lzmesh_g1_huff h[4];
     unsigned mode[4];
     unsigned s, i, k;
-    unsigned bitc[8], laneb[8], startb[8], pos[8], sufbits[8];
-    lzmesh_u35_acc uacc[8]; /* P6-W4 */
-    uint8_t lastL[8];
+    unsigned bitc[8], laneb[8], sufbits[8];
     uint8_t idx[24];
     unsigned idxsz;
     uint32_t bo, fo, payload = 0u, modes;
-    size_t b, t;
+    size_t t;
     if (lit == NULL || tok == NULL || len == NULL || dsym == NULL
         || toks == NULL)
         return 0u;
@@ -16715,10 +16732,66 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
                                  lit, tok, len))
             return 0u;
     }
-    if (dst == NULL)
-        return (size_t)fo + 10u;
+    if (ctx != NULL) {
+        memcpy(ctx->h, h, sizeof ctx->h);
+        memcpy(ctx->mode, mode, sizeof ctx->mode);
+        memcpy(ctx->bitc, bitc, sizeof ctx->bitc);
+        memcpy(ctx->laneb, laneb, sizeof ctx->laneb);
+        memcpy(ctx->sufbits, sufbits, sizeof ctx->sufbits);
+        memcpy(ctx->idx, idx, (size_t)idxsz);
+        ctx->idxsz = idxsz;
+        ctx->bo = bo;
+        ctx->fo = fo;
+        ctx->payload = payload;
+        ctx->modes = modes;
+    }
+    return (size_t)fo + 10u;
+}
+
+static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
+                           const uint8_t *lit, size_t li,
+                           const uint8_t *tok, size_t ti,
+                           const uint8_t *len, size_t eni,
+                           const uint8_t *dsym, size_t di,
+                           const lzmesh_u37_tok *toks, size_t start,
+                           size_t end, uint32_t litc, uint32_t tokc,
+                           uint32_t lenc, uint32_t distc, uint32_t ds,
+                           const p16_huf_ctx *ctx) {
+    const uint8_t *str[4];
+    size_t strn[4];
+    lzmesh_g1_huff h[4];
+    unsigned mode[4];
+    unsigned s, i, k;
+    unsigned bitc[8], laneb[8], startb[8], pos[8], sufbits[8];
+    lzmesh_u35_acc uacc[8]; /* P6-W4 */
+    uint8_t lastL[8];
+    uint8_t idx[24];
+    unsigned idxsz;
+    uint32_t bo, fo, payload, modes;
+    size_t b, t;
+    if (dst == NULL || ctx == NULL)
+        return 0u;
+    memcpy(h, ctx->h, sizeof h);
+    memcpy(mode, ctx->mode, sizeof mode);
+    memcpy(bitc, ctx->bitc, sizeof bitc);
+    memcpy(laneb, ctx->laneb, sizeof laneb);
+    memcpy(sufbits, ctx->sufbits, sizeof sufbits);
+    memcpy(idx, ctx->idx, (size_t)ctx->idxsz);
+    idxsz = ctx->idxsz;
+    bo = ctx->bo;
+    fo = ctx->fo;
+    payload = ctx->payload;
+    modes = ctx->modes;
     if (dst_capacity < (size_t)fo + 10u)
         return 0u;
+    str[0] = lit;
+    str[1] = tok;
+    str[2] = len;
+    str[3] = dsym;
+    strn[0] = li;
+    strn[1] = ti;
+    strn[2] = eni;
+    strn[3] = di;
     lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
     b = 9u;
     for (s = 0u; s < 4u; s++) {
@@ -16847,6 +16920,28 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
         return 0u;
     lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenc, litc, distc);
     return (size_t)fo + 10u;
+}
+
+static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
+                                  const uint8_t *tok, size_t ti,
+                                  const uint8_t *len, size_t eni,
+                                  const uint8_t *dsym, size_t di,
+                                  const lzmesh_u37_tok *toks, size_t start,
+                                  size_t end, uint32_t litc, uint32_t tokc,
+                                  uint32_t lenc, uint32_t distc, uint32_t ds,
+                                  int is_first, uint8_t *dst,
+                                  size_t dst_capacity) {
+    p16_huf_ctx ctx;
+    size_t hsz = p16_huf_measure(lit, li, tok, ti, len, eni, dsym, di,
+                                 toks, start, end, litc, tokc, lenc,
+                                 distc, ds, is_first, &ctx);
+    if (hsz == 0u)
+        return 0u;
+    if (dst == NULL)
+        return hsz;
+    return p16_huf_emit(dst, dst_capacity, lit, li, tok, ti, len, eni,
+                        dsym, di, toks, start, end, litc, tokc, lenc,
+                        distc, ds, &ctx);
 }
 
 /* GEN multi validate + emit (Q2 per-block HUF + RAW fallback,
@@ -17005,24 +17100,26 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             uint32_t payload = 0u;
             if (is_comp
                 && (level == 1 || lzmesh_h5_genhuff_on(level))) {
-                size_t hsz = lzmesh_h3_huf_block(lit, (size_t)litc, tok,
-                                                 (size_t)tokc, len,
-                                                 (size_t)lenc, dsym,
-                                                 (size_t)distc, toks,
-                                                 blks[i].start, blks[i].end,
-                                                 litc, tokc, lenc, distc,
-                                                 ds, is_first, NULL, 0u);
+                /* P16-PACK T1: share one measure (was measure+remeasure). */
+                p16_huf_ctx p16c;
+                size_t hsz = p16_huf_measure(lit, (size_t)litc, tok,
+                                             (size_t)tokc, len,
+                                             (size_t)lenc, dsym,
+                                             (size_t)distc, toks,
+                                             blks[i].start, blks[i].end,
+                                             litc, tokc, lenc, distc,
+                                             ds, is_first, &p16c);
                 if (hsz != 0u && hsz <= (size_t)fo + 10u
                     && need - s >= hsz) {
-                    size_t hw = lzmesh_h3_huf_block(lit, (size_t)litc,
-                                                    tok, (size_t)tokc,
-                                                    len, (size_t)lenc,
-                                                    dsym, (size_t)distc,
-                                                    toks, blks[i].start,
-                                                    blks[i].end, litc,
-                                                    tokc, lenc, distc,
-                                                    ds, is_first, dst + s,
-                                                    need - s);
+                    size_t hw = p16_huf_emit(dst + s, need - s,
+                                             lit, (size_t)litc,
+                                             tok, (size_t)tokc,
+                                             len, (size_t)lenc,
+                                             dsym, (size_t)distc,
+                                             toks, blks[i].start,
+                                             blks[i].end, litc,
+                                             tokc, lenc, distc,
+                                             ds, &p16c);
                     if (hw == hsz) {
                         s += hw;
                         continue;
