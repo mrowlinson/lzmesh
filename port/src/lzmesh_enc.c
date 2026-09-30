@@ -15732,12 +15732,13 @@ static int lzmesh_h3_lit_block(size_t size, int k, unsigned i, size_t *off,
  * Returns nblocks>=1 with *out malloced (caller frees), 0 on fail. */
 static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                               uint32_t gterm, size_t size, int level,
-                              lzmesh_h3_blk **out, int f1mid) {
+                              lzmesh_h3_blk **out, int f1mid, unsigned *yftwin) {
     lzmesh_h3_blk *b = NULL;
     size_t cap = 16u, nb = 0u, i;
     size_t off = 0u, start = 0u, pos = 1u;
     uint32_t S;
     unsigned blk = 0u;
+    unsigned yf = 0u; /* S-SPLITSKIP count */
     uint32_t tokb = 0u, lenb = 0u;
     uint32_t *cost = NULL, *esc = NULL;
     int l1mid = 0; /* Y-E01QUAD: L1 mid-sea twin gate. */
@@ -16196,6 +16197,18 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 && (size_t)B - (size_t)Cb_new
                     >= (size_t)LZMESH_H3_SPLITMIN)
                 seacut = 1;
+            /* P17-PACK S-SPLITSKIP count: YF-twin condition sans f1mid
+             * (would-fire under f1=2). Caller skips the f1=2 re-split
+             * iff 0 (sole f1=1-vs-2 difference on L9; induction:
+             * twin-quiet => states identical every iter). */
+            if (f1mid == 1 && i + 1u < n_real && level == 9
+                && toks[i + 1u].mlen <= 3u && Cb_new < B
+                && lzmesh_yf_l9cut_on()
+                && (size_t)B - (size_t)Cb_new
+                    < (size_t)toks[i + 1u].litrun
+                && (size_t)B - (size_t)Cb_new
+                    >= (size_t)LZMESH_H3_SPLITMIN)
+                yf++;
             if (Cb_new >= B) {
                 cut = 1;
             } else if (!seacut && S_new + cn > M) {
@@ -16293,6 +16306,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     }
     goto fail;
 done:
+    if (yftwin != NULL)
+        *yftwin = yf;
     free(cost);
     free(esc);
     if (nb == 0u) {
@@ -17631,7 +17646,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         (unsigned)d, toks[d].litrun, toks[d].mlen,
                         toks[d].dist, toks[d].is_new, toks[d].slot);
         }
-        h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b, f1);
+        unsigned yftwin0 = 1u; /* S-SPLITSKIP: 1 = unknown/no-skip */
+        h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b, f1,
+                             &yftwin0);
         if (lzmesh_f1_dbg_on()) {
             size_t d;
             fprintf(stderr, "F1DBG h3n=%u\n", (unsigned)h3n);
@@ -17710,9 +17727,17 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                          * re-splits pass 2; adopt iff offs agree
                          * (exact it0-conv motion), else full loop. */
                         lzmesh_h3_blk *p0b2 = NULL;
-                        size_t p0n2 = lzmesh_h3_split(toks, h3nr, h3tr,
-                                                     size, level, &p0b2,
-                                                     2);
+                        size_t p0n2;
+                        if (f1 == 1 && yftwin0 == 0u) {
+                            /* S-SPLITSKIP: call0 twin-quiet => f1=2
+                             * re-split provably identical; reuse. */
+                            p0skip = 1;
+                            p0n2 = h3n;
+                        } else {
+                            p0n2 = lzmesh_h3_split(toks, h3nr, h3tr,
+                                                 size, level, &p0b2,
+                                                 2, NULL);
+                        }
                         if (p0n2 == h3n && p0b2 != NULL) {
                             size_t pj;
                             int pok = 1;
@@ -17792,7 +17817,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     h3n2 = lzmesh_h3_split(toks, h3nr, h3tr, size,
                                            level, &h3b2,
                                            (level == 9
-                                            && lzmesh_yf_l9cut_on()) ? 2 : 1);
+                                            && lzmesh_yf_l9cut_on()) ? 2 : 1, NULL);
                     if (h3n2 == 0u || h3b2 == NULL) {
                         if (h3b2 != NULL)
                             free(h3b2);
@@ -17831,7 +17856,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 free(h3b);
                 h3b = NULL;
                 h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level,
-                                      &h3b, 1);
+                                      &h3b, 1, NULL);
                 if (h3n == 0u || h3b == NULL) {
                     if (h3b != NULL)
                         free(h3b);
