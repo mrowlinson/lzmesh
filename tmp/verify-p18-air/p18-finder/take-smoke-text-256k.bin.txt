@@ -1,0 +1,2 @@
+TSHDR fnv=43c4bc67 n=262144 hb=21 lv=9
+P18TAKE q=64434 same=64434 occdiff_same=0 div=0 div1=0 div5=0 div9=0 qcur=32486 qn1=31948 divcur=0 divn1=0 emit=0 tshdr=1 elane=0,0,0,0
