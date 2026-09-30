@@ -1,0 +1,20 @@
+base-fresh-s0 cells=3008 fail=9 {'ENC_DIFF': 9} 191.0s
+base-full-s0 cells=7520 fail=0 {} 446.2s
+base-full-s1 cells=7520 fail=0 {} 448.8s
+base-full-s2 cells=7520 fail=17 {'ENC_DIFF': 17} 448.3s
+base-full-s3 cells=7520 fail=13 {'ENC_DIFF': 13} 445.2s
+base-full-s4 cells=7520 fail=24 {'ENC_DIFF': 24} 448.8s
+base-full-s5 cells=7520 fail=11 {'ENC_DIFF': 11} 451.2s
+base-full-s6 cells=7520 fail=17 {'ENC_DIFF': 17} 449.2s
+base-full-s7 cells=5264 fail=9 {'ENC_DIFF': 9} 313.7s
+base-hold-s0 cells=3008 fail=3 {'ENC_DIFF': 3} 182.7s
+new-fresh-s0 cells=3008 fail=9 {'ENC_DIFF': 9} 191.2s
+new-full-s0 cells=7520 fail=0 {} 516.8s
+new-full-s1 cells=7520 fail=0 {} 520.8s
+new-full-s2 cells=7520 fail=17 {'ENC_DIFF': 17} 518.5s
+new-full-s3 cells=7520 fail=13 {'ENC_DIFF': 13} 514.8s
+new-full-s4 cells=7520 fail=24 {'ENC_DIFF': 24} 519.6s
+new-full-s5 cells=7520 fail=11 {'ENC_DIFF': 11} 519.7s
+new-full-s6 cells=7520 fail=17 {'ENC_DIFF': 17} 523.0s
+new-full-s7 cells=5264 fail=9 {'ENC_DIFF': 9} 380.8s
+new-hold-s0 cells=3008 fail=3 {'ENC_DIFF': 3} 191.3s
