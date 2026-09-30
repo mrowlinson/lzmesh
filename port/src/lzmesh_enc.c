@@ -14065,7 +14065,7 @@ static int lzmesh_s3_huff_ord(const uint32_t *freq, unsigned nsym,
         return 0;
     for (i = 0u; i < nsym; i++)
         lens[i] = 0u;
-    /* leaves with freq>0, insertion-sorted by (freq, base order). */
+    /* leaves with freq>0, in base order (stable freq-ASC sort below). */
     n1 = 0u;
     if (ord == NULL) {
         for (i = 0u; i < nsym; i++) {
