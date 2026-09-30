@@ -8906,24 +8906,32 @@ int lzmesh_u36_want(const uint8_t *src, size_t size, int level) {
                                1);
 }
 
-/* LSB-first bit put into zeroed lane base; *pos advances.
- * P2-bitio: byte-at-a-time OR (same bits ORed, same *pos advance). */
+/* LSB-first bit put into lane base; *pos advances.
+ * P2-bitio shape (same bits ORed, same *pos advance); P15-PACK P5
+ * implements it as one masked 64-bit RMW (was per-byte loop). */
 static void lzmesh_u35_put(uint8_t *base, unsigned *pos, unsigned val,
                            unsigned n) {
+    /* P15-PACK P5: word RMW (was per-byte loop). Sole caller: h3 suffix
+     * (sb<=31). n==0 no-op, n>32 fail-safe two-put (acc_put precedent)
+     * preserve the generic contract. */
     unsigned p = *pos;
     unsigned b = p >> 3;
     unsigned sh = p & 7u;
-    *pos = p + n;
-    while (n > 0u) {
-        unsigned take = 8u - sh;
-        if (take > n)
-            take = n;
-        base[b] |= (uint8_t)(((val & ((1u << take) - 1u))) << sh);
-        val >>= take;
-        n -= take;
-        b++;
-        sh = 0u;
+    uint32_t mask;
+    uint64_t w, v;
+    if (n == 0u)
+        return;
+    if (n > 32u) {
+        lzmesh_u35_put(base, pos, val, 32u);
+        lzmesh_u35_put(base, pos, 0u, n - 32u);
+        return;
     }
+    mask = (n >= 32u) ? 0xFFFFFFFFu : (uint32_t)((1u << n) - 1u);
+    v = ((uint64_t)(val & mask)) << sh;
+    *pos = p + n;
+    memcpy(&w, base + b, sizeof w);
+    w |= v;
+    memcpy(base + b, &w, sizeof w);
 }
 
 /* P6-W4 word accumulator: per-lane 64b bit buffer, 4B word flush.
@@ -15262,8 +15270,9 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         else if (mode[s] == 1u)
             dst[b++] = sp[0];
         else {
-            for (i = 0u; i < strn[s]; i++)
-                dst[b++] = sp[i];
+            /* P15-PACK P2b (was byte loop). */
+            memmove(dst + b, sp, strn[s]);
+            b += strn[s];
         }
     }
     if (b != bo)
@@ -15276,8 +15285,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         uacc[k].nbits = 0u;
         uacc[k].out = dst + bo + start[k];
     }
-    for (i = 0u; i < payload; i++)
-        dst[bo + i] = 0u;
+    memset(dst + bo, 0, payload); /* P15-PACK P2a (was byte loop). */
     for (s = 0u; s < 4u; s++) {
         const uint8_t *sp = str[s];
         if (mode[s] != 2u)
@@ -15290,9 +15298,12 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
                                h[s].mcodes[h[s].vals[i]],
                                h[s].mlens[h[s].vals[i]]);
-        for (i = 0u; i < strn[s]; i++)
+        for (i = 0u; i < strn[s]; i++) {
             lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
                                h[s].codes[sp[i]], h[s].lens[sp[i]]);
+            /* P15-PACK P1: lastL fused here (was separate walk below). */
+            lastL[i & 7u] = h[s].lens[sp[i]];
+        }
     }
     for (k = 0u; k < 8u; k++)
         lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-suffix loop */
@@ -15319,13 +15330,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             return 0u;
         lastL[k] = 0u;
     }
-    for (s = 0u; s < 4u; s++) {
-        const uint8_t *sp = str[s];
-        if (mode[s] != 2u)
-            continue;
-        for (i = 0u; i < strn[s]; i++)
-            lastL[i & 7u] = h[s].lens[sp[i]];
-    }
+    /* P15-PACK P1: lastL walk deleted (fused into vals-emit loop). */
     /* S3 V-OR padsim override (U5 per-lane verified-only; unverified
      * lanes keep PAD1/B-TAB). */
     {
@@ -16723,8 +16728,9 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
         else if (mode[s] == 1u)
             dst[b++] = sp[0];
         else {
-            for (i = 0u; i < strn[s]; i++)
-                dst[b++] = sp[i];
+            /* P15-PACK P2b (was byte loop). */
+            memmove(dst + b, sp, strn[s]);
+            b += strn[s];
         }
     }
     if (b != bo)
@@ -16737,8 +16743,7 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
         uacc[k].nbits = 0u;
         uacc[k].out = dst + bo + startb[k];
     }
-    for (i = 0u; i < payload; i++)
-        dst[bo + i] = 0u;
+    memset(dst + bo, 0, payload); /* P15-PACK P2a (was byte loop). */
     for (s = 0u; s < 4u; s++) {
         const uint8_t *sp = str[s];
         if (mode[s] != 2u)
@@ -16751,9 +16756,12 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
             lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
                                h[s].mcodes[h[s].vals[i]],
                                h[s].mlens[h[s].vals[i]]);
-        for (i = 0u; i < strn[s]; i++)
+        for (i = 0u; i < strn[s]; i++) {
             lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
                                h[s].codes[sp[i]], h[s].lens[sp[i]]);
+            /* P15-PACK P1: lastL fused here (was separate walk below). */
+            lastL[i & 7u] = h[s].lens[sp[i]];
+        }
     }
     for (k = 0u; k < 8u; k++)
         lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-suffix loop */
@@ -16776,13 +16784,7 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
             return 0u;
         lastL[k] = 0u;
     }
-    for (s = 0u; s < 4u; s++) {
-        const uint8_t *sp = str[s];
-        if (mode[s] != 2u)
-            continue;
-        for (i = 0u; i < strn[s]; i++)
-            lastL[i & 7u] = h[s].lens[sp[i]];
-    }
+    /* P15-PACK P1: lastL walk deleted (fused into vals-emit loop). */
     /* V2small padsim override (wave-U u-e05trio; unverified lanes
      * keep PAD1/B-TAB). U5 NOT wired here (unbedded on H3 path). */
     /* AA-E01BIG: V1 multi-HUF after V2small (default on,
@@ -17118,8 +17120,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                         p += laneb[k];
                         posb[k] = 0u;
                     }
-                    for (t = 0u; t < payload; t++)
-                        dst[s + bo + t] = 0u;
+                    memset(dst + s + bo, 0, payload); /* P15-PACK P2a. */
                     for (t = blks[i].start; t < blks[i].end; t++) {
                         unsigned sb, low, bb;
                         uint32_t suf, kk;
