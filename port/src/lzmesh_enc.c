@@ -15794,6 +15794,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
          * TEST2 tail-absorb). == stays baseline arms (memo-24 NEW
          * take-end + V2 REP-join); L>=4 stays baseline (memo
          * long-exempt L>=9 join; L4-8 unbedded). */
+        int litcut = 0;
         if ((f1mid && (level == 5 || level == 9)
                 && toks[i].mlen <= 3u)
             || (l1mid && level == 1)) {
@@ -15839,6 +15840,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 b[nb].term_run = (uint32_t)(cutpos - pos);
                 nb++;
                 toks[i].litrun -= (uint32_t)(cutpos - pos);
+                litcut = 1;
                 off = cutpos;
                 pos = cutpos;
                 S = 0u;
@@ -15850,8 +15852,16 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             }
         }
         nwi = toks[i].is_new ? 1 : 0;
-        esci = lzmesh_h3_tok_esc(toks[i].litrun, toks[i].mlen, nwi);
-        costi = 1u + esci + toks[i].litrun + (nwi ? 5u : 0u);
+        /* P17-PACK S-ESC: esc[i]/cost[i] reuse for uncut toks
+         * (tok_esc pure, args identical iff litrun unmutated;
+         * sole mutation is the arms cut above; bed cuts=0). */
+        if (!litcut) {
+            esci = esc[i];
+            costi = cost[i];
+        } else {
+            esci = lzmesh_h3_tok_esc(toks[i].litrun, toks[i].mlen, nwi);
+            costi = 1u + esci + toks[i].litrun + (nwi ? 5u : 0u);
+        }
         pos_new = pos + (size_t)toks[i].litrun
             + (size_t)toks[i].mlen;
         if (pos_new <= pos || pos_new > size)
