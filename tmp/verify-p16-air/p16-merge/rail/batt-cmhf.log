@@ -1,0 +1,3 @@
+DONE new-fresh-s0 rc=1 cells=3008 fail=9 {'ENC_DIFF': 9} 86.3s
+DONE new-hold-s0 rc=1 cells=3008 fail=3 {'ENC_DIFF': 3} 86.3s
+CHUNK-DONE jobs-xhf.txt

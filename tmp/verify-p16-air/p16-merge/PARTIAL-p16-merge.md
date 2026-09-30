@@ -23,8 +23,11 @@ This agent continues: PHASE4 = FINAL tree gates + A/B + fold.
   pack(T1+T2r) + QNULL + MEMO. FUSE HELD. Syntax-clean -Wextra.
 
 ## slot claim
-- MERGE-PHASE4 ACTIVE. Siblings done (finder SLOT1-DONE, pack
+- MERGE-PHASE4 was ACTIVE, now DONE. Siblings done (finder SLOT1-DONE, pack
   SLOT2-DONE, close/memo no-timing). Air quiet at claim (load
   ~1.35, bz 0.0%). Serial discipline: no other slot active.
-- Pending: oracle-gate + build + smoke + FULL/hold/fresh/unit +
-  A/B n=70 cqm2-vs-base + fold (port/apple/PGO) on Air.
+- MERGE-PHASE4 DONE. Results: oracle 24/24 IDENT; build 0
+  warn; smoke 12/12; FULL 91=91 NEW=0; hold 3=3; fresh 9=9;
+  units 1076/0 x4; A/B n=70 6SEP/18OVER 0-slower (txtL9+9.5);
+  fold port/apple/pgoab 10/10/20 PASS (gap +14.4 SEP; PGO
+  15SEP caveats 5->1). See LANE-P16-MERGE.md. Rail free.
