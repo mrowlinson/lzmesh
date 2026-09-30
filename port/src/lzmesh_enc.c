@@ -15789,11 +15789,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     unsigned yf = 0u; /* S-SPLITSKIP count */
     unsigned spcuts = 0u; /* S-SPLITSKIP: arms cuts */
     uint32_t tokb = 0u, lenb = 0u;
-    /* P18-PACK S-ESCLAZY: carried esc/cost for toks[i] (fresh at i=0,
-     * refreshed by each gate-block lookahead, voided by gate-skipping
-     * continue; upfront esc/cost arrays deleted). */
-    uint32_t escc = 0u, costc = 0u;
-    int havec = 0;
+    uint32_t *cost = NULL, *esc = NULL;
     int l1mid = 0; /* Y-E01QUAD: L1 mid-sea twin gate. */
     (void)gterm;
     (void)level; /* F1/V2: short-prospective now level-free (NEW-only). */
@@ -15802,12 +15798,18 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     if (n_real > size)
         return 0u;
     b = (lzmesh_h3_blk *)malloc(cap * sizeof *b);
-    /* P18-PACK S-ESCLAZY: upfront esc/cost pass + 2 mallocs deleted
-     * (bed: fill 26us + 256KB alloc traffic tx-e09). Values recomputed
-     * in-loop, identical: tok_esc pure; toks[i+1] pristine at iter i
-     * (arms cuts mutate toks[i] only); litcut recomputes (S-ESC rule). */
-    if (b == NULL)
+    cost = (uint32_t *)malloc((n_real > 0u ? n_real : 1u)
+        * sizeof *cost);
+    esc = (uint32_t *)malloc((n_real > 0u ? n_real : 1u)
+        * sizeof *esc);
+    if (b == NULL || cost == NULL || esc == NULL)
         goto fail;
+    for (i = 0u; i < n_real; i++) {
+        int nw = toks[i].is_new ? 1 : 0;
+        esc[i] = lzmesh_h3_tok_esc(toks[i].litrun, toks[i].mlen, nw);
+        cost[i] = 1u + esc[i] + toks[i].litrun
+            + (nw ? 5u : 0u);
+    }
     /* V-PINS: mid-sea arms (F1 L5 + L9 gated twin). */
     {
         int l9mid = (level == 9 && lzmesh_vpins_l9mid_on()) ? 1 : 0;
@@ -15901,13 +15903,12 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             }
         }
         nwi = toks[i].is_new ? 1 : 0;
-        /* P17-PACK S-ESC + P18-PACK S-ESCLAZY: carried esc/cost reuse
-         * for uncut toks (tok_esc pure, args identical iff litrun
-         * unmutated; sole mutation is the arms cut above; bed cuts=0;
-         * carry refreshed by the gate-block lookahead below). */
-        if (!litcut && havec) {
-            esci = escc;
-            costi = costc;
+        /* P17-PACK S-ESC: esc[i]/cost[i] reuse for uncut toks
+         * (tok_esc pure, args identical iff litrun unmutated;
+         * sole mutation is the arms cut above; bed cuts=0). */
+        if (!litcut) {
+            esci = esc[i];
+            costi = cost[i];
         } else {
             esci = lzmesh_h3_tok_esc(toks[i].litrun, toks[i].mlen, nwi);
             costi = 1u + esci + toks[i].litrun + (nwi ? 5u : 0u);
@@ -15975,9 +15976,6 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             blk++;
             tokb = 0u;
             lenb = 0u;
-            /* P18-PACK S-ESCLAZY: this continue skips the gate block,
-             * so no lookahead refreshes the carry for i+1: void it. */
-            havec = 0;
             continue;
         }
         if (rem == 0u) {
@@ -16212,20 +16210,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         } {
             uint32_t B = lzmesh_u3_budget_for(blk);
             uint32_t M = lzmesh_h3_max_for(blk);
-            /* P18-PACK S-ESCLAZY: fresh lookahead for toks[i+1]
-             * (pristine: later iters haven't run; i+1<n_real here
-             * by the 15999 guard); doubles as next-iter carry. */
-            uint32_t cn;
-            {
-                int nwn = toks[i + 1u].is_new ? 1 : 0;
-                uint32_t escn = lzmesh_h3_tok_esc(
-                    toks[i + 1u].litrun, toks[i + 1u].mlen, nwn);
-                cn = 1u + escn + toks[i + 1u].litrun
-                    + (nwn ? 5u : 0u);
-                escc = escn;
-                costc = cn;
-                havec = 1;
-            }
+            uint32_t cn = cost[i + 1u];
             uint32_t Cb_new = S_new - (blk == 0u ? 1u : 0u);
             int cut = 0;
             int seacut = 0;
@@ -16374,7 +16359,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
 done:
     if (yftwin != NULL)
         *yftwin = yf | spcuts;
-    /* P18-PACK S-ESCLAZY: no esc/cost arrays (frees deleted). */
+    free(cost);
+    free(esc);
     if (nb == 0u) {
         free(b);
         return 0u;
@@ -16384,6 +16370,10 @@ done:
 fail:
     if (b != NULL)
         free(b);
+    if (cost != NULL)
+        free(cost);
+    if (esc != NULL)
+        free(esc);
     return 0u;
 }
 
