@@ -1,0 +1,210 @@
+===== enc-e01-text256 (total=8158) =====
+ self%   tot%    self   total  func (binary)
+  35.5   62.1    2898    5068  lzmesh_u37_parse (port) 
+        kids: lzmesh_s2_mx_best(14.1%), lzmesh_u37_parse(8.7%), lzmesh_h1_store_visit(1.8%), _platform_memset(1.0%)
+  11.6   14.5     947    1186  lzmesh_s2_mx_best (port) 
+        kids: lzmesh_u37_extend(2.5%), lzmesh_s2_mx_best(0.5%)
+  11.2   12.6     915    1029  lzmesh_h3_split (port) 
+        kids: lzmesh_h3_split(1.4%)
+   6.8    6.8     552     558  lzmesh_h3_probe (port) 
+        kids: _platform_memmove(0.1%), lzmesh_pack1_index_pack(0.0%)
+   5.3    5.3     432     436  lzmesh_h6_has_fresh6 (port) 
+        kids: xzm_segment_group_free_chunk(0.0%), _xzm_malloc_large_huge(0.0%)
+   4.9    4.9     400     400  lzmesh_u27_layout (port) 
+   4.4   16.3     359    1331  lzmesh_h3_huf_block (port) 
+        kids: lzmesh_g1_build(5.5%), lzmesh_u35_acc_put(3.9%), lzmesh_u35_put(2.5%), lzmesh_pack1_index_pack(0.1%)
+   4.1    5.5     335     446  lzmesh_g1_build (port) 
+        kids: lzmesh_u35_rank_assign(0.7%), lzmesh_s3_huff_ord(0.6%), lzmesh_pack1_canon(0.1%), lzmesh_qm_meta_build(0.0%)
+   3.9    3.9     316     316  lzmesh_u35_acc_put (port) 
+   3.1    3.1     252     252  lzmesh_u37_extend (port) +364:49 +408:2 +200:1
+   2.5    2.5     203     203  lzmesh_u35_put (port) 
+   1.8    1.8     145     145  lzmesh_h1_store_visit (port) +304:1
+   1.0    1.0      82      82  _platform_memset (libsystem_platform.dylib) +72:46 +140:6
+   0.7    0.7      55      55  lzmesh_u35_rank_assign (port) +76:1
+   0.6    0.6      46      48  lzmesh_s3_huff_ord (port) +704:1
+   0.5   23.6      39    1928  lzmesh_h3_multi (port) 
+        kids: lzmesh_h3_huf_block(16.3%), lzmesh_h3_probe(6.8%)
+   0.5    0.5      39      39  lzmesh_u32_tc2_layout (port) 
+   0.4    0.4      33      33  lzmesh_u29_trail_layout (port) 
+   0.3   88.8      25    7245  lzmesh_u37_build (port) 
+        kids: lzmesh_u37_parse(53.4%), lzmesh_h3_multi(23.6%), ???(9.8%), lzmesh_h3_split(1.4%)
+   0.2    0.2      20      20  _platform_memmove (libsystem_platform.dylib) +88:15
+   0.2    0.2      16      16  madvise (libsystem_kernel.dylib) +8:16
+   0.1    0.1       9       9  os_unfair_lock_lock_with_options (libsystem_platform.dylib) +12:9
+   0.1    0.1       6      11  lzmesh_pack1_index_pack (port) +704:2 +340:1 +420:1
+   0.1    0.1       5      10  lzmesh_pack1_canon (port) +116:1 +340:1 +272:1
+   0.1    0.1       5       5  mach_absolute_time (libsystem_kernel.dylib) +108:5
+
+===== enc-e01-mixed128 (total=9681) =====
+ self%   tot%    self   total  func (binary)
+  34.2   70.9    3311    6859  lzmesh_u37_parse (port) 
+        kids: lzmesh_s2_mx_best(18.7%), lzmesh_u37_parse(12.9%), lzmesh_h1_store_visit(2.6%), _platform_memset(1.8%)
+  16.3   19.4    1577    1879  lzmesh_s2_mx_best (port) 
+        kids: lzmesh_u37_extend(2.4%), lzmesh_s2_mx_best(0.7%)
+   5.7   13.3     549    1288  lzmesh_g1_build (port) 
+        kids: lzmesh_s3_huff_ord(4.2%), lzmesh_u35_rank_assign(3.2%), lzmesh_qm_meta_build(0.2%), lzmesh_pack1_canon(0.1%)
+   4.8    5.0     460     482  lzmesh_h3_probe (port) 
+   4.4    4.4     424     424  lzmesh_u27_layout (port) 
+   4.3    4.3     414     415  lzmesh_h6_has_fresh6 (port) 
+   4.2    4.2     404     408  lzmesh_s3_huff_ord (port) 
+   4.1    4.1     401     401  lzmesh_u35_acc_put (port) 
+   4.1    4.3     396     421  lzmesh_h3_split (port) 
+   3.7   22.3     358    2158  lzmesh_h3_huf_block (port) 
+        kids: lzmesh_g1_build(13.3%), lzmesh_u35_acc_put(4.1%), lzmesh_u35_put(1.0%), lzmesh_s3_padsim_v2small(0.0%)
+   3.2    3.2     306     306  lzmesh_u35_rank_assign (port) 
+   2.7    2.7     257     257  lzmesh_u37_extend (port) +364:10
+   2.6    2.6     250     250  lzmesh_h1_store_visit (port) +0:1
+   1.8    1.8     178     178  _platform_memset (libsystem_platform.dylib) +140:4
+   1.0    1.0     101     101  lzmesh_u35_put (port) 
+   0.6    0.6      60      60  lzmesh_u29_trail_layout (port) 
+   0.6    0.6      56      56  lzmesh_u32_tc2_layout (port) 
+   0.3    0.3      30      30  _platform_memmove (libsystem_platform.dylib) +88:15
+   0.2   27.5      20    2661  lzmesh_h3_multi (port) 
+        kids: lzmesh_h3_huf_block(22.3%), lzmesh_h3_probe(5.0%), lzmesh_s3_padsim_v2small(0.0%)
+   0.2    0.2      17      17  madvise (libsystem_kernel.dylib) +8:17
+   0.2    0.2      16      16  lzmesh_qm_meta_build (port) +804:1
+   0.1   89.9      10    8707  lzmesh_u37_build (port) 
+        kids: lzmesh_u37_parse(58.0%), lzmesh_h3_multi(27.5%), ???(3.9%), lzmesh_h3_split(0.3%)
+   0.1    0.1      10      10  __bzero (libsystem_platform.dylib) +0:4
+   0.1    0.1       9       9  DYLD-STUB$$bzero (port) +4:9
+   0.1    0.2       9      18  lzmesh_pack1_canon (port) +284:3 +308:2 +240:2
+
+===== enc-e05-text256 (total=8899) =====
+ self%   tot%    self   total  func (binary)
+  25.9   98.7    2303    8784  lzmesh_u37_parse (port) 
+        kids: lzmesh_u37_parse(31.0%), lzmesh_u37_slot_best(20.9%), lzmesh_k2_drain(18.5%), lzmesh_h1_store_visit(1.1%)
+  18.3   18.7    1627    1665  lzmesh_k2_drain (port) 
+        kids: lzmesh_k2_drain(0.2%), _platform_memset(0.1%), DYLD-STUB$$bzero(0.1%), __bzero(0.0%)
+  17.7   22.2    1574    1973  lzmesh_u37_slot_best (port) +316:56 +1556:1
+        kids: lzmesh_u37_extend(3.2%), lzmesh_u37_slot_best(1.2%)
+   8.7    9.6     774     856  lzmesh_h3_split (port) 
+        kids: lzmesh_h3_split(0.9%), _xzm_free_outlined(0.0%), _xzm_malloc_large_huge(0.0%)
+   5.6    5.6     495     495  lzmesh_h3_probe (port) 
+   4.2    4.2     376     376  lzmesh_u27_layout (port) 
+   4.2    4.2     370     370  lzmesh_u37_extend (port) +364:42 +372:2
+   3.3   11.6     294    1036  lzmesh_h3_huf_block (port) 
+        kids: lzmesh_g1_build(3.6%), lzmesh_u35_acc_put(2.7%), lzmesh_u35_put(2.0%), lzmesh_pack1_index_pack(0.0%)
+   2.7    2.7     242     242  lzmesh_u35_acc_put (port) 
+   2.4    3.6     217     323  lzmesh_g1_build (port) +840:1 +996:1
+   2.0    2.0     175     175  lzmesh_u35_put (port) 
+   1.1    1.1      98      98  lzmesh_h1_store_visit (port) +296:1
+   0.7   17.9      63    1594  lzmesh_h3_multi (port) 
+        kids: lzmesh_h3_huf_block(11.6%), lzmesh_h3_probe(5.6%)
+   0.6    0.6      53      53  lzmesh_s3_huff_ord (port) +520:1 +364:1
+   0.5    0.5      47      47  lzmesh_u35_rank_assign (port) 
+   0.4    0.4      40      40  _platform_memset (libsystem_platform.dylib) +72:26 +140:1 +200:1
+   0.4    0.4      32      32  lzmesh_u32_tc2_layout (port) 
+   0.3    0.3      27      27  lzmesh_u29_trail_layout (port) 
+   0.3   94.8      26    8440  lzmesh_u37_build (port) 
+        kids: lzmesh_u37_parse(67.7%), lzmesh_h3_multi(17.9%), ???(7.8%), lzmesh_h3_split(0.9%)
+   0.2    0.2      22      22  lzmesh_u30_tc1_layout (port) 
+   0.2    0.2      16      16  _platform_memmove (libsystem_platform.dylib) +88:16
+   0.1    0.1       6       6  DYLD-STUB$$bzero (port) +4:6
+   0.0    0.0       4       4  lzmesh_qm_meta_build (port) +1248:1 +856:1
+   0.0    0.0       3       3  __bzero (libsystem_platform.dylib) +0:3
+   0.0    0.0       2       2  os_unfair_lock_lock_with_options (libsystem_platform.dylib) +12:2
+
+===== enc-e05-mixed128 (total=9047) =====
+ self%   tot%    self   total  func (binary)
+  24.6   27.8    2229    2517  lzmesh_u37_slot_best (port) +316:11
+        kids: lzmesh_u37_extend(2.5%), lzmesh_u37_slot_best(0.7%)
+  21.3  105.1    1930    9508  lzmesh_u37_parse (port) 
+        kids: lzmesh_u37_parse(35.2%), lzmesh_u37_slot_best(27.1%), lzmesh_k2_drain(17.9%), lzmesh_h1_store_visit(2.0%)
+  17.5   20.7    1579    1874  lzmesh_k2_drain (port) 
+        kids: lzmesh_k2_drain(2.8%), _platform_memset(0.3%), DYLD-STUB$$bzero(0.1%), __bzero(0.1%)
+   4.8    5.1     433     463  lzmesh_h3_split (port) +0:1
+        kids: lzmesh_h3_split(0.3%), _xzm_xzone_free_freelist(0.0%)
+   4.2   10.9     384     987  lzmesh_g1_build (port) 
+        kids: lzmesh_s3_huff_ord(3.4%), lzmesh_u35_rank_assign(3.2%), lzmesh_qm_meta_build(0.1%), lzmesh_pack1_canon(0.0%)
+   3.9    3.9     355     355  lzmesh_u27_layout (port) 
+   3.5    3.6     317     325  lzmesh_h3_probe (port) 
+   3.4    3.4     304     305  lzmesh_s3_huff_ord (port) +492:1
+   3.2    3.2     287     287  lzmesh_u35_rank_assign (port) 
+   3.0    3.0     268     268  lzmesh_u37_extend (port) +364:21 +264:2 +256:1
+   2.2   15.9     195    1442  lzmesh_h3_huf_block (port) 
+        kids: lzmesh_g1_build(10.9%), lzmesh_u35_acc_put(1.9%), lzmesh_u35_put(0.8%), lzmesh_s3_padsim_v2small(0.0%)
+   2.0    2.0     177     177  lzmesh_h1_store_visit (port) 
+   1.9    1.9     175     175  lzmesh_u35_acc_put (port) 
+   1.4    1.4     129     129  _platform_memset (libsystem_platform.dylib) +140:10 +160:2
+   0.8    0.8      76      76  lzmesh_u35_put (port) 
+   0.4    0.4      37      37  lzmesh_u32_tc2_layout (port) 
+   0.4    0.4      36      36  lzmesh_u29_trail_layout (port) 
+   0.3    0.3      31      31  lzmesh_u30_tc1_layout (port) 
+   0.2   19.8      21    1788  lzmesh_h3_multi (port) 
+        kids: lzmesh_h3_huf_block(15.9%), lzmesh_h3_probe(3.6%)
+   0.2   94.8      14    8578  lzmesh_u37_build (port) 
+        kids: lzmesh_u37_parse(69.9%), lzmesh_h3_multi(19.8%), ???(4.5%), lzmesh_h3_split(0.3%)
+   0.1    0.1      10      10  _platform_memmove (libsystem_platform.dylib) +88:4 +452:3
+   0.1    0.1       7       7  DYLD-STUB$$bzero (port) +4:7
+   0.1    0.1       6       6  __bzero (libsystem_platform.dylib) +24:1
+   0.1    0.1       6       7  _xzm_reclaim_mark_used (libsystem_malloc.dylib) +72:6
+   0.1  100.0       5    9047  lzmesh_encode (port) +0:5
+        kids: p14_u37_try(94.8%), ???(3.9%), lzmesh_u32_want(0.4%), lzmesh_u29_want(0.4%)
+
+===== enc-e09-text256 (total=9312) =====
+ self%   tot%    self   total  func (binary)
+  36.4   96.6    3390    8993  lzmesh_u37_parse (port) 
+        kids: lzmesh_i5_catchup(24.6%), lzmesh_u37_slot_best(14.7%), lzmesh_u37_parse(11.6%), _platform_memset(5.0%)
+  24.8   25.0    2312    2324  lzmesh_i5_catchup (port) 
+        kids: DYLD-STUB$$bzero(0.1%), _platform_memset(0.1%)
+  13.2   15.2    1227    1411  lzmesh_u37_slot_best (port) +316:18 +1404:1 +1472:1
+        kids: lzmesh_u37_extend(1.5%), lzmesh_u37_slot_best(0.5%)
+   5.1    5.1     477     477  _platform_memset (libsystem_platform.dylib) +72:20 +140:1
+   4.1    4.1     386     386  lzmesh_i5_direct (port) +1344:29 +908:1
+   3.2    3.6     302     336  lzmesh_h3_split (port) +1792:2
+   2.4    2.4     226     228  lzmesh_h3_probe (port) 
+   2.1    2.1     192     192  lzmesh_u27_layout (port) 
+   1.9    1.9     173     173  lzmesh_u37_extend (port) +364:25 +52:1 +60:1
+   1.4    5.0     134     462  lzmesh_h3_huf_block (port) 
+   1.2    1.8     108     165  lzmesh_g1_build (port) +1120:1
+   1.0    1.0      91      91  lzmesh_u35_acc_put (port) 
+   0.8    0.8      70      70  lzmesh_u35_put (port) 
+   0.6    8.0      52     742  lzmesh_h3_multi (port) 
+        kids: lzmesh_h3_huf_block(5.0%), lzmesh_h3_probe(2.4%)
+   0.3    0.3      26      26  lzmesh_s3_huff_ord (port) +556:1 +996:1 +344:1
+   0.2    0.2      22      22  madvise (libsystem_kernel.dylib) +8:22
+   0.2    0.2      22      22  lzmesh_u35_rank_assign (port) 
+   0.2    0.2      15      15  DYLD-STUB$$memset (port) +4:15
+   0.2    0.2      15      15  lzmesh_u30_tc1_layout (port) 
+   0.1    0.1      12      12  lzmesh_u29_trail_layout (port) 
+   0.1    0.1      12      12  lzmesh_u32_tc2_layout (port) 
+   0.1   97.5      11    9077  lzmesh_u37_build (port) 
+        kids: lzmesh_u37_parse(85.0%), lzmesh_h3_multi(8.0%), ???(2.9%), lzmesh_i5_direct(0.7%)
+   0.1    0.1       6       6  DYLD-STUB$$bzero (port) +4:6
+   0.1    0.1       6       6  lzmesh_qm_meta_build (port) +404:2
+   0.1    0.1       6       6  lzmesh_yf_l9cut_on (port) +16:3
+
+===== enc-e09-mixed128 (total=9398) =====
+ self%   tot%    self   total  func (binary)
+  35.9   94.8    3373    8909  lzmesh_u37_parse (port) 
+        kids: lzmesh_i5_catchup(24.8%), lzmesh_u37_slot_best(13.5%), lzmesh_u37_parse(11.1%), lzmesh_i5_direct(4.7%)
+  24.8   25.0    2332    2347  lzmesh_i5_catchup (port) +4308:6
+        kids: _platform_memset(0.1%), __bzero(0.0%), DYLD-STUB$$bzero(0.0%)
+  12.4   14.1    1166    1323  lzmesh_u37_slot_best (port) +316:7 +1264:4 +1700:1
+        kids: lzmesh_u37_extend(1.1%), lzmesh_u37_slot_best(0.6%)
+   6.9    6.9     652     652  lzmesh_i5_direct (port) +1344:33 +776:1
+   4.3    4.3     407     407  _platform_memset (libsystem_platform.dylib) +72:20 +140:3 +196:1
+   2.1    2.4     198     224  lzmesh_h3_split (port) 
+   2.0    2.0     192     192  lzmesh_u27_layout (port) +268:2 +568:1
+   1.7    4.7     160     445  lzmesh_g1_build (port) 
+   1.5    1.6     144     146  lzmesh_s3_huff_ord (port) 
+   1.4    1.4     131     131  lzmesh_u35_rank_assign (port) 
+   1.4    1.4     127     130  lzmesh_h3_probe (port) 
+   1.3    1.3     124     124  lzmesh_u37_extend (port) +364:12 +52:3 +372:2
+   1.1    1.1     101     101  lzmesh_u35_acc_put (port) 
+   1.0    7.2      97     680  lzmesh_h3_huf_block (port) 
+        kids: lzmesh_g1_build(4.7%), lzmesh_u35_acc_put(1.1%), lzmesh_u35_put(0.3%), lzmesh_s3_padsim_v1(0.0%)
+   0.3    0.3      29      29  lzmesh_u35_put (port) 
+   0.2    0.2      23      23  madvise (libsystem_kernel.dylib) +8:23
+   0.2    0.2      23      23  lzmesh_u29_trail_layout (port) 
+   0.2    0.2      20      20  lzmesh_u32_tc2_layout (port) 
+   0.2    0.2      17      17  lzmesh_u30_tc1_layout (port) 
+   0.1    8.7      12     822  lzmesh_h3_multi (port) 
+        kids: lzmesh_h3_huf_block(7.2%), lzmesh_h3_probe(1.4%)
+   0.1   97.3       6    9140  lzmesh_u37_build (port) 
+        kids: lzmesh_u37_parse(83.7%), lzmesh_h3_multi(8.7%), lzmesh_i5_direct(2.3%), ???(1.9%)
+   0.1    0.1       6       6  lzmesh_yf_l9cut_on (port) +16:3 +104:3
+   0.1    0.1       5       5  lzmesh_qm_meta_build (port) +708:1 +452:1
+   0.1    0.2       5      22  lzmesh_u30_want (port) +116:5
+   0.0    0.0       4       4  __bzero (libsystem_platform.dylib) +24:3 +0:1
+
