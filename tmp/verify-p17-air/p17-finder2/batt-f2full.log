@@ -1,0 +1,25 @@
+DONE base-full-s7 rc=1 cells=5264 fail=9 {'ENC_DIFF': 9} 284.2s
+_: line 7: cd: /tmp/p17finder/port-new/port: No such file or directory
+DONE new-full-s0 rc=1 NOSUMMARY
+_: line 7: cd: /tmp/p17finder/port-new/port: No such file or directory
+DONE new-full-s1 rc=1 NOSUMMARY
+_: line 7: cd: /tmp/p17finder/port-new/port: No such file or directory
+DONE new-full-s2 rc=1 NOSUMMARY
+_: line 7: cd: /tmp/p17finder/port-new/port: No such file or directory
+DONE new-full-s3 rc=1 NOSUMMARY
+_: line 7: cd: /tmp/p17finder/port-new/port: No such file or directory
+DONE new-full-s4 rc=1 NOSUMMARY
+_: line 7: cd: /tmp/p17finder/port-new/port: No such file or directory
+DONE new-full-s5 rc=1 NOSUMMARY
+_: line 7: cd: /tmp/p17finder/port-new/port: No such file or directory
+DONE new-full-s6 rc=1 NOSUMMARY
+_: line 7: cd: /tmp/p17finder/port-new/port: No such file or directory
+DONE new-full-s7 rc=1 NOSUMMARY
+DONE base-full-s5 rc=1 cells=7520 fail=11 {'ENC_DIFF': 11} 393.2s
+DONE base-full-s0 rc=0 cells=7520 fail=0 {} 393.7s
+DONE base-full-s3 rc=1 cells=7520 fail=13 {'ENC_DIFF': 13} 393.8s
+DONE base-full-s6 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 394.0s
+DONE base-full-s1 rc=0 cells=7520 fail=0 {} 394.6s
+DONE base-full-s2 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 395.2s
+DONE base-full-s4 rc=1 cells=7520 fail=24 {'ENC_DIFF': 24} 395.5s
+CHUNK-DONE jobs-full.txt
