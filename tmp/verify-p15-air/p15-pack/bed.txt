@@ -1,0 +1,6 @@
+text-256k-e01 P15BED h3=10 g1=0 m2streams=40 m2n=158368 lastLn=79184 zero=82079 rawstreams=0 rawn=0 used=2784 suf_h3=34524 suf_g1=0 suf_h3m=0 sufb=280171 sufmax=14
+text-256k-e05 P15BED h3=10 g1=0 m2streams=32 m2n=141086 lastLn=70543 zero=79546 rawstreams=2 rawn=4 used=2752 suf_h3=32266 suf_g1=0 suf_h3m=0 sufb=278283 sufmax=14
+text-256k-e09 P15BED h3=10 g1=0 m2streams=32 m2n=139778 lastLn=69889 zero=79010 rawstreams=1 rawn=4 used=2736 suf_h3=31839 suf_g1=0 suf_h3m=0 sufb=277611 sufmax=14
+mixed-128k-e01 P15BED h3=6 g1=0 m2streams=22 m2n=64800 lastLn=32400 zero=33166 rawstreams=1 rawn=926 used=3776 suf_h3=5137 suf_g1=0 suf_h3m=0 sufb=42718 sufmax=13
+mixed-128k-e05 P15BED h3=6 g1=0 m2streams=18 m2n=37028 lastLn=18514 zero=20624 rawstreams=3 rawn=12087 used=3008 suf_h3=5864 suf_g1=0 suf_h3m=0 sufb=47224 sufmax=13
+mixed-128k-e09 P15BED h3=6 g1=0 m2streams=20 m2n=59146 lastLn=29573 zero=31730 rawstreams=2 rawn=889 used=3504 suf_h3=5742 suf_g1=0 suf_h3m=0 sufb=46669 sufmax=13
