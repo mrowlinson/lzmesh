@@ -1,0 +1,21 @@
+Air: MacBookAir.lan, Apple M1, ncpu=8, macOS 27.0.1, Apple clang 21.0.0 (clang-2100.3.34.2)
+Air checkout: $HOME/Projects/LZMESH-cleanroom @ ed9443a8, clean (verified before + after, untouched)
+Scratch: /tmp/p14merge (base=git-archive 12c845b0 port/ md5 e366edad; new=git-archive c312cf90 port/ md5 9175e249; oracle_probe sha256 5bd4fef5... == P13 both-ends pin, libSystem-only; removed at end)
+Tree measured: c312cf90 (merge union; port/ byte-identical to S1 ship 507b2e18, s3huff HELD/reverted, f2sites tree=base, memo docs-only)
+Corpus pins: text-256k OK / mixed-128k OK / zeros-64k OK (mkcorpus --check, both trees)
+Corpus sha256: text 7633900ae8d541e0d5baa6e95cec36ea3f13ecaeff078ab8f8b4ce329cc60a36 / mixed 7811cfed145bdaa62420ca9ea5d633ef3d4cc7848500b465c8ac3aa6dc3d49ce / zeros de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31 (all match P11/P12/P13 PERF pins)
+Build: make port_cli bench exit 0 both trees, 0 warnings (build-base.log, build-new.log)
+Oracle gate: oraclegate 24/24 vecs sha 1e627ce5e114d6d7e8d8096a0a6adeb9d5f902f1e2fc60d124dd486bbe858a05 (== P11/P12/P13/p14-sibling pins); x-venue byte-IDENT vs local pin (cmp clean)
+Oracle smoke: schema rc=0 + port roundtrip OK (apple-schema-smoke.txt)
+Apple: RE-RAN back-to-back this tree (P13 TSVs not reused)
+Byte-ident port vs Air oracle: 9/12 SAME as P12/P13 (mixed e01/e05/e09 differ, identical sizes+offsets e01 34181@1152, e05 32799v32796@2, e09 32708v32707@8; apple-self-rt 3/3 + port-dec-apple 3/3 OK)
+A/B campaign: 2026-09-30T01:44:58Z, interleaved --ab n=70, 20/20 PASS, load1 1.45-1.53, pin taskpolicy-t0l0, 168 rows/TSV, exit 0
+Port campaign: 2026-09-30T01:45:43Z, single-bin n=70, 10/10 PASS, load1 1.41-1.46, pin taskpolicy-t0l0, 168 rows/TSV, exit 0
+Apple campaign: back-to-back (01:45:54Z-01:46:00Z), single-bin n=70 via oracle-bench.py, 10/10 PASS, load1 1.42-1.51, pin taskpolicy-t0l0, 168 rows/TSV, exit 0
+Backblaze: idle during all timing (no bztransmit/bzfilelist in ps at open/close); load1 1.30-1.53 across slot
+PGO: make pgo exit 0, exactly 1 expected warning (same -Wprofile-instr-out-of-date text as P12/P13); PGO enc == normal enc 12/12; --ab n=70 20/20 PASS load1 1.48-1.52 pins match, exit 0 (ends 01:47:11Z)
+Gate thr: load1 < 16 (2x8). refusals: 0 all campaigns.
+cmp-port-vs-apple.txt: 24/24 SEPARATED n=70/70 (one zeros-dec n=70/68, timer-floor artifact same class as P12/P13). cmp-pgo.txt: 12 SEP / 12 OVERLAP n=70/70 (one n=67/68).
+Repro: all 5 cmp files byte-identical from committed TSVs (local python3 cmp.py re-run, diff-clean); cmp-batt repro TOTAL NEW=0 FIXED=0.
+CLI note: port_cli binary is ./port_cli (top of port/), NOT ./bench/port_cli. Full-form selectors (e00/e01/e05/e09). oracle_probe is stdio ([probe,op,sel], DECODE_SIZE env for dec).
+Slot: ACTIVE 21:44-DONE 21:47 EDT (PARTIAL-p14-merge); only bench on box; batteries+builds finished before slot, zero overlap.

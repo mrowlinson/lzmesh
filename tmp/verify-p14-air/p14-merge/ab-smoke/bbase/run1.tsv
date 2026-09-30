@@ -1,0 +1,28 @@
+# gated-bench v1 2026-09-30T01:44:51Z
+# bin /tmp/p14merge/port/bench/bench
+# loadavg 1.49 4.66 7.62 ncpu 8 pin taskpolicy-t0l0
+# reps 1 levels 0159 run 1-of-1
+mixed-128k.bin	0	enc	131072	87875	1629000
+mixed-128k.bin	0	dec	87875	131072	220000
+mixed-128k.bin	1	enc	131072	34181	3323000
+mixed-128k.bin	1	dec	34181	131072	234000
+mixed-128k.bin	5	enc	131072	32799	4410000
+mixed-128k.bin	5	dec	32799	131072	228000
+mixed-128k.bin	9	enc	131072	32708	10447000
+mixed-128k.bin	9	dec	32708	131072	232000
+text-256k.bin	0	enc	262144	138269	2024000
+text-256k.bin	0	dec	138269	262144	443000
+text-256k.bin	1	enc	262144	82232	8556000
+text-256k.bin	1	dec	82232	262144	1005000
+text-256k.bin	5	enc	262144	79704	11448000
+text-256k.bin	5	dec	79704	262144	1020000
+text-256k.bin	9	enc	262144	79169	24948000
+text-256k.bin	9	dec	79169	262144	981000
+zeros-64k.bin	0	enc	65536	79	41000
+zeros-64k.bin	0	dec	79	65536	1000
+zeros-64k.bin	1	enc	65536	27	21000
+zeros-64k.bin	1	dec	27	65536	1000
+zeros-64k.bin	5	enc	65536	27	21000
+zeros-64k.bin	5	dec	27	65536	1000
+zeros-64k.bin	9	enc	65536	27	21000
+zeros-64k.bin	9	dec	27	65536	1000
