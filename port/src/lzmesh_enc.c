@@ -16655,6 +16655,7 @@ typedef struct {
     uint32_t fo;
     uint32_t payload;
     uint32_t modes;
+    uint8_t *sbb; /* P17-PACK S-SBSTASH: per-take sb stash (malloc/free) */
 } p16_huf_ctx;
 
 static size_t p16_huf_measure(const uint8_t *lit, size_t li,
@@ -16675,6 +16676,8 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
     unsigned idxsz;
     uint32_t bo, fo, payload = 0u, modes;
     size_t t;
+    if (ctx != NULL)
+        ctx->sbb = NULL;
     if (lit == NULL || tok == NULL || len == NULL || dsym == NULL
         || toks == NULL)
         return 0u;
@@ -16752,11 +16755,16 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
     }
     {
         uint32_t slot = 0u;
+        /* P17-PACK S-SBSTASH: stash sb per NEW take for emit. */
+        if (ctx != NULL)
+            ctx->sbb = (distc == 0u) ? NULL : (uint8_t *)malloc(distc);
         for (t = start; t < end; t++) {
             unsigned sb;
             if (!toks[t].is_new)
                 continue;
             sb = lzmesh_u3_sb_of(toks[t].dist);
+            if (ctx != NULL && ctx->sbb != NULL && slot < distc)
+                ctx->sbb[slot] = (uint8_t)sb;
             bitc[slot % 8u] += sb;
             sufbits[slot % 8u] += sb;
             slot++;
@@ -16921,7 +16929,21 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
             uint32_t suf, kk;
             if (!toks[t].is_new)
                 continue;
-            lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
+            /* P17-PACK S-SBSTASH: sb stashed by measure; derive
+             * (low,suf) without sb_of (split_nc body sans clz).
+             * Guards fall back to split_nc (fail-safe). */
+            if (ctx != NULL && ctx->sbb != NULL && slot < distc) {
+                uint32_t d = toks[t].dist;
+                uint32_t base;
+                uint32_t tt;
+                sb = ctx->sbb[slot];
+                base = (sb >= 29u) ? 0u : (8u << sb);
+                tt = d + 7u - base;
+                low = (unsigned)(tt & 7u);
+                suf = tt >> 3;
+            } else {
+                lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
+            }
             kk = slot % 8u;
             /* P2-bitio: identical bit-OR via u35_put (was inline loop). */
             lzmesh_u35_put(dst + bo + startb[kk], &pos[kk], suf, sb);
@@ -17010,13 +17032,19 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
     size_t hsz = p16_huf_measure(lit, li, tok, ti, len, eni, dsym, di,
                                  toks, start, end, litc, tokc, lenc,
                                  distc, ds, is_first, &ctx);
-    if (hsz == 0u)
+    if (hsz == 0u) {
+        free(ctx.sbb);
         return 0u;
-    if (dst == NULL)
+    }
+    if (dst == NULL) {
+        free(ctx.sbb);
         return hsz;
-    return p16_huf_emit(dst, dst_capacity, lit, li, tok, ti, len, eni,
-                        dsym, di, toks, start, end, litc, tokc, lenc,
-                        distc, ds, &ctx);
+    }
+    { size_t hw = p16_huf_emit(dst, dst_capacity, lit, li, tok, ti,
+                               len, eni, dsym, di, toks, start, end,
+                               litc, tokc, lenc, distc, ds, &ctx);
+      free(ctx.sbb);
+      return hw; }
 }
 
 /* GEN multi validate + emit (Q2 per-block HUF + RAW fallback,
@@ -17303,9 +17331,11 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                              ds, &p16c);
                     if (hw == hsz) {
                         s += hw;
+                        free(p16c.sbb);
                         continue;
                     }
                 }
+                free(p16c.sbb); /* S-SBSTASH: gate-fail/hw-mismatch */
             }
             /* F1: HUF-rescue emit (mirrors measure loop). */
             if (!is_comp && sok) {
