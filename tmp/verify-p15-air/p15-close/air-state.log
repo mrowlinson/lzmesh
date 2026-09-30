@@ -1,0 +1,44 @@
+== oracle gate ==
+Traceback (most recent call last):
+  File "/private/tmp/p15close/p15-oraclegate.py", line 33, in <module>
+    p = subprocess.run([ORACLE, "enc", lv], input=src,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 505, in run
+    with Popen(*popenargs, **kwargs) as process:
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 951, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1821, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'oracle_probe'
+== md5 ==
+MD5 (p15close-base.tgz) = 45833463547bc135cb1c20669dac4f5e
+== air checkout ==
+ed9443a81fd5c3c903fee21d48af5678f009f761
+## lanes/lane-4...origin/lanes/lane-4
+== load ==
+22:40  up 13:18, 2 users, load averages: 13.34 10.16 7.34
+== prof sizes ==
+total 712
+drwxr-xr-x  21 meganrowlinson  wheel    672 Sep 29 22:23 .
+drwxr-xr-x  49 meganrowlinson  wheel   1568 Sep 29 22:40 ..
+-rw-r--r--   1 meganrowlinson  wheel    122 Sep 29 22:19 enc-e01-mixed128.log
+-rw-r--r--   1 meganrowlinson  wheel  56450 Sep 29 22:19 enc-e01-mixed128.sample
+-rw-r--r--   1 meganrowlinson  wheel    205 Sep 29 22:19 enc-e01-mixed128.sample-stdout.log
+-rw-r--r--   1 meganrowlinson  wheel    120 Sep 29 22:19 enc-e01-text256.log
+-rw-r--r--   1 meganrowlinson  wheel  37656 Sep 29 22:18 enc-e01-text256.sample
+-rw-r--r--   1 meganrowlinson  wheel    291 Sep 29 22:18 enc-e01-text256.sample-stdout.log
+-rw-r--r--   1 meganrowlinson  wheel    121 Sep 29 22:21 enc-e05-mixed128.log
+-rw-r--r--   1 meganrowlinson  wheel  52892 Sep 29 22:20 enc-e05-mixed128.sample
+-rw-r--r--   1 meganrowlinson  wheel    205 Sep 29 22:20 enc-e05-mixed128.sample-stdout.log
+-rw-r--r--   1 meganrowlinson  wheel    121 Sep 29 22:20 enc-e05-text256.log
+-rw-r--r--   1 meganrowlinson  wheel  45506 Sep 29 22:20 enc-e05-text256.sample
+-rw-r--r--   1 meganrowlinson  wheel    204 Sep 29 22:20 enc-e05-text256.sample-stdout.log
+-rw-r--r--   1 meganrowlinson  wheel    121 Sep 29 22:23 enc-e09-mixed128.log
+-rw-r--r--   1 meganrowlinson  wheel  52118 Sep 29 22:22 enc-e09-mixed128.sample
+-rw-r--r--   1 meganrowlinson  wheel    203 Sep 29 22:22 enc-e09-mixed128.sample-stdout.log
+-rw-r--r--   1 meganrowlinson  wheel    120 Sep 29 22:22 enc-e09-text256.log
+-rw-r--r--   1 meganrowlinson  wheel  44861 Sep 29 22:21 enc-e09-text256.sample
+-rw-r--r--   1 meganrowlinson  wheel    204 Sep 29 22:21 enc-e09-text256.sample-stdout.log
+-rw-r--r--   1 meganrowlinson  wheel  14174 Sep 29 22:23 parsed.txt
+== oracle gate2 ==
+vecs=24 sha=1e627ce5e114d6d7e8d8096a0a6adeb9d5f902f1e2fc60d124dd486bbe858a05
+ORACLE-GATE-IDENT2
