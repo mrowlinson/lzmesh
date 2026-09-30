@@ -64,6 +64,13 @@ rep("""        else {
             b += strn[s];
         }""", n=2)
 
+# P5 commentary refresh (stale P2-bitio wording).
+rep("""/* LSB-first bit put into zeroed lane base; *pos advances.
+ * P2-bitio: byte-at-a-time OR (same bits ORed, same *pos advance). */""",
+    """/* LSB-first bit put into lane base; *pos advances.
+ * P2-bitio shape (same bits ORed, same *pos advance); P15-PACK P5
+ * implements it as one masked 64-bit RMW (was per-byte loop). */""")
+
 # P5: u35_put bit-loop -> masked 64-bit RMW (sole call site: h3 suffix).
 # Bits [sh,sh+n) OR'd identically; bytes past the lane end (next lane /
 # idx / footer, all mapped: fo+10 capacity checked) read OR-written with
@@ -109,6 +116,38 @@ rep("""static void lzmesh_u35_put(uint8_t *base, unsigned *pos, unsigned val,
     w |= v;
     memcpy(base + b, &w, sizeof w);
 }""")
+
+# P1c (bugfix during battery gate): the lastL[k]=0 init lived in the
+# pos-check loop AFTER emit -> it wiped fused stores (66 NEW, all pads).
+# Relocate init to the lane-init loop BEFORE emit (unobservable: no
+# lastL read between lane-init and pads in either twin).
+rep("""    for (k = 0u; k < 8u; k++) {
+        if (pos[k] != bitc[k])
+            return 0u;
+        lastL[k] = 0u;
+    }""",
+    """    for (k = 0u; k < 8u; k++) {
+        if (pos[k] != bitc[k])
+            return 0u;
+    }""", n=2)
+rep("""        start[k] = (unsigned)(b - bo);
+        b += laneb[k];
+        pos[k] = 0u;
+        uacc[k].acc = 0u; /* P6-W4 */""",
+    """        start[k] = (unsigned)(b - bo);
+        b += laneb[k];
+        pos[k] = 0u;
+        lastL[k] = 0u; /* P15-PACK P1: init precedes fused emit stores. */
+        uacc[k].acc = 0u; /* P6-W4 */""")
+rep("""        startb[k] = (unsigned)(b - bo);
+        b += laneb[k];
+        pos[k] = 0u;
+        uacc[k].acc = 0u; /* P6-W4 */""",
+    """        startb[k] = (unsigned)(b - bo);
+        b += laneb[k];
+        pos[k] = 0u;
+        lastL[k] = 0u; /* P15-PACK P1: init precedes fused emit stores. */
+        uacc[k].acc = 0u; /* P6-W4 */""")
 
 open(P, "w").write(s)
 print("IMPL-PATCHED", P)

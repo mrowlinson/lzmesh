@@ -15281,6 +15281,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         start[k] = (unsigned)(b - bo);
         b += laneb[k];
         pos[k] = 0u;
+        lastL[k] = 0u; /* P15-PACK P1: init precedes fused emit stores. */
         uacc[k].acc = 0u; /* P6-W4 */
         uacc[k].nbits = 0u;
         uacc[k].out = dst + bo + start[k];
@@ -15328,7 +15329,6 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     for (k = 0u; k < 8u; k++) {
         if (pos[k] != bitc[k])
             return 0u;
-        lastL[k] = 0u;
     }
     /* P15-PACK P1: lastL walk deleted (fused into vals-emit loop). */
     /* S3 V-OR padsim override (U5 per-lane verified-only; unverified
@@ -16739,6 +16739,7 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
         startb[k] = (unsigned)(b - bo);
         b += laneb[k];
         pos[k] = 0u;
+        lastL[k] = 0u; /* P15-PACK P1: init precedes fused emit stores. */
         uacc[k].acc = 0u; /* P6-W4 */
         uacc[k].nbits = 0u;
         uacc[k].out = dst + bo + startb[k];
@@ -16782,7 +16783,6 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
     for (k = 0u; k < 8u; k++) {
         if (pos[k] != bitc[k])
             return 0u;
-        lastL[k] = 0u;
     }
     /* P15-PACK P1: lastL walk deleted (fused into vals-emit loop). */
     /* V2small padsim override (wave-U u-e05trio; unverified lanes
