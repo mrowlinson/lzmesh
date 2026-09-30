@@ -14004,6 +14004,52 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
  * else leaves inserted in ord[0..nord) sequence (firstocc-vals: syms
  * by first lseq occurrence; ANSWER-u-e05trio-2 SHIP). Returns 1 iff
  * >=2 symbols and all depths in 1..10. */
+/* P14-S3: bottom-up merge sort by freq ASC, stable on input order,
+ * same pattern as lzmesh_u35_rank_msort. Output is identical to the
+ * insertion sort it replaces: insertion is stable, so its result is
+ * the unique permutation sorted by (freq, input position); the merge
+ * below takes the left run on freq ties, producing that same
+ * permutation. tmp must hold n entries. */
+static void lzmesh_s3_q1_msort(const uint32_t *freq, uint16_t *list,
+    uint16_t *tmp, unsigned n)
+{
+    uint16_t *a = list;
+    uint16_t *b = tmp;
+    unsigned w;
+    unsigned i;
+    if (n < 2u)
+        return;
+    for (w = 1u; w < n; w <<= 1) {
+        for (i = 0u; i < n; i += w << 1) {
+            unsigned lo = i;
+            unsigned mid = (i + w < n) ? i + w : n;
+            unsigned hi = (i + (w << 1) < n) ? i + (w << 1) : n;
+            unsigned x = lo;
+            unsigned y = mid;
+            unsigned o = lo;
+            while (x < mid && y < hi) {
+                if (freq[a[y]] < freq[a[x]])
+                    b[o++] = a[y++];
+                else
+                    b[o++] = a[x++];
+            }
+            while (x < mid)
+                b[o++] = a[x++];
+            while (y < hi)
+                b[o++] = a[y++];
+        }
+        {
+            uint16_t *t = a;
+            a = b;
+            b = t;
+        }
+    }
+    if (a != list) {
+        for (i = 0u; i < n; i++)
+            list[i] = a[i];
+    }
+}
+
 static int lzmesh_s3_huff_ord(const uint32_t *freq, unsigned nsym,
     uint8_t *lens, const uint16_t *ord, unsigned nord)
 {
@@ -14012,7 +14058,8 @@ static int lzmesh_s3_huff_ord(const uint32_t *freq, unsigned nsym,
     uint16_t q1[256], q2[256];
     unsigned p1, p2, n1, n2, i, nn = 0u;
     uint16_t par[512];
-    uint16_t chl[512], chr[512];
+    /* P14-S3 B2b: chl/chr deleted (were write-only: stored every merge,
+     * never read; depths walk par[] only). */
     unsigned nnode;
     if (freq == 0 || lens == 0 || nsym == 0u || nsym > 256u)
         return 0;
@@ -14040,21 +14087,15 @@ static int lzmesh_s3_huff_ord(const uint32_t *freq, unsigned nsym,
     }
     if (n1 < 2u)
         return 0;
-    /* stable insertion sort by freq (base order already sym ASC). */
-    for (i = 1u; i < n1; i++) {
-        uint16_t x = q1[i];
-        unsigned j = i;
-        while (j > 0u && freq[x] < freq[q1[j - 1u]]) {
-            q1[j] = q1[j - 1u];
-            j--;
-        }
-        q1[j] = x;
+    /* P14-S3 B2a: stable freq-ASC sort via bottom-up msort (== insertion
+     * output: unique (freq, input-pos) permutation; left-wins-ties). */
+    {
+        uint16_t stmp[256];
+        lzmesh_s3_q1_msort(freq, q1, stmp, n1);
     }
     for (i = 0u; i < 512u; i++) {
         fw[i] = 0u;
         par[i] = 0xFFFFu;
-        chl[i] = 0xFFFFu;
-        chr[i] = 0xFFFFu;
     }
     for (i = 0u; i < n1; i++)
         fw[q1[i]] = freq[q1[i]];
@@ -14084,8 +14125,6 @@ static int lzmesh_s3_huff_ord(const uint32_t *freq, unsigned nsym,
             b = q2[p2++];
         if (nnode >= 512u || n2 >= 256u)
             return 0;
-        chl[nnode] = a;
-        chr[nnode] = b;
         par[a] = (uint16_t)nnode;
         par[b] = (uint16_t)nnode;
         fw[nnode] = fw[a] + fw[b];
