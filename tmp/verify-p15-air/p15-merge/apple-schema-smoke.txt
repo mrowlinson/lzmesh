@@ -1,0 +1,6 @@
+rc=0
+      24 schema-smoke.tsv
+text-256k.bin	0	enc	262144	138269	4270917
+text-256k.bin	0	dec	138269	262144	3315334
+text-256k.bin	1	enc	262144	82232	4829834
+text-256k.bin	1	dec	82232	262144	3118667

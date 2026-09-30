@@ -1,0 +1,13 @@
+text-256k e00 IDENT len=138269
+text-256k e01 IDENT len=82232
+text-256k e05 IDENT len=79704
+text-256k e09 IDENT len=79169
+mixed-128k e00 IDENT len=87875
+mixed-128k e01 DIFF plen=34181 olen=34181 off=id-p.bin id-o.bin differ: char 1152, line 7
+mixed-128k e05 DIFF plen=32799 olen=32796 off=id-p.bin id-o.bin differ: char 2, line 1
+mixed-128k e09 DIFF plen=32708 olen=32707 off=id-p.bin id-o.bin differ: char 8, line 1
+zeros-64k e00 IDENT len=79
+zeros-64k e01 IDENT len=27
+zeros-64k e05 IDENT len=27
+zeros-64k e09 IDENT len=27
+IDENT-DONE ident=9/12 fail=0
