@@ -184,11 +184,15 @@ finder/pack freebie (<bar for this lane, no dedicated slot).
   skipped below-bar). Polls: open/bed/impl/gate/D/E/A3/TBD-final.
 - Claim filed (THIRD slot), removed at close. No push.
 
-## 6. gates (Air, oracle 24/24 IDENT sha 1e627ce5)
+## 6. gates (Air, oracle 24/24 IDENT sha 1e627ce5) ALL GREEN
 
-TBD: FULL base/new + cmp-batt (launched 02:18Z 8-way), holdout
-(1000x4), fresh (2000x4), units x4 (base+new, default+scalar),
-smoke 12/12 + smalls. All must be 0 NEW / green before slot.
+- FULL 57904: base 91 = new 91 (shards 0/0/17/13/24/11/17/9 =
+  p14 exactly), cmp-batt NEW=0 FIXED=0 row-level.
+- Holdout 3008: 3=3 NEW=0. Fresh 2000-2003 3008: 9=9 NEW=0.
+  TOTAL NEW=0 FIXED=0 (cmp-batt.txt; local repro EXACT).
+- Units 1076/0 x4 (base+new, default+scalar, rc=0 all).
+- Smoke: 12/12 OK + 99 smalls, SMOKE-DONE fail=0.
+- 12/12 IDENT (default-new==base, PGO-new==base) x2 builds.
 
 ## 7. timing (Air slot3, SINGLE n=70 new-PGO-vs-base-default)
 

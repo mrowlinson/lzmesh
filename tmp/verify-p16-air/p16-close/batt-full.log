@@ -1,0 +1,16 @@
+DONE base-full-s7 rc=1 cells=5264 fail=9 {'ENC_DIFF': 9} 1307.2s
+DONE base-full-s0 rc=0 cells=7520 fail=0 {} 1642.5s
+DONE base-full-s3 rc=1 cells=7520 fail=13 {'ENC_DIFF': 13} 1642.7s
+DONE base-full-s5 rc=1 cells=7520 fail=11 {'ENC_DIFF': 11} 1647.2s
+DONE base-full-s1 rc=0 cells=7520 fail=0 {} 1652.7s
+DONE base-full-s6 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 1653.1s
+DONE base-full-s4 rc=1 cells=7520 fail=24 {'ENC_DIFF': 24} 1655.2s
+DONE base-full-s2 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 1659.5s
+DONE new-full-s0 rc=0 cells=7520 fail=0 {} 1143.8s
+DONE new-full-s7 rc=1 cells=5264 fail=9 {'ENC_DIFF': 9} 797.5s
+DONE new-full-s1 rc=0 cells=7520 fail=0 {} 945.7s
+DONE new-full-s2 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 945.8s
+DONE new-full-s3 rc=1 cells=7520 fail=13 {'ENC_DIFF': 13} 942.4s
+DONE new-full-s6 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 936.5s
+DONE new-full-s5 rc=1 cells=7520 fail=11 {'ENC_DIFF': 11} 938.9s
+DONE new-full-s4 rc=1 cells=7520 fail=24 {'ENC_DIFF': 24} 939.5s
