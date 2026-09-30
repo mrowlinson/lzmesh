@@ -11468,11 +11468,18 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
     size_t v = ins, i, nextv;
     unsigned w = (level == 1) ? LZMESH_H1_WIN_L1 : LZMESH_H1_WIN_GEN;
     size_t k;
-    for (k = ins; k < m; k++)
-        vis[k] = 0u;
-    while (v < m) {
-        vis[v] = 1u;
-        v += (size_t)1u + ((v - ins) >> 8);
+    /* P17-FINDER win256: gap<=256 visits every pos (step is 1 while
+     * (v-ins)<256), so the walk takes no else-leg and vis[] is pure
+     * scratch: skip clear+mark+walk. Fails open (m<ins underflows to
+     * a huge gap, running stock). */
+    int win256 = (m - ins > 256u) ? 1 : 0;
+    if (win256) {
+        for (k = ins; k < m; k++)
+            vis[k] = 0u;
+        while (v < m) {
+            vis[v] = 1u;
+            v += (size_t)1u + ((v - ins) >> 8);
+        }
     }
     for (i = span_lo; i < end; i++) {
         if (level == 1) { /* S2 MX link + S4 once-guard */
@@ -11490,6 +11497,8 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
     /* WSTORE NOWIN: L1 stores visited-direct + span only (no
      * gap-backward windows). */
     if (level == 1 && lzmesh_wstore_nowin())
+        return;
+    if (!win256) /* P17-FINDER win256: no else-leg fires (see above) */
         return;
     for (i = m; i > ins;) {
         --i;
@@ -11586,6 +11595,10 @@ static void lzmesh_i4_windows(int32_t *head, int32_t *prev,
     size_t k;
     (void)head;
     (void)prev;
+    /* P17-FINDER win256 (same proof as h1_catchup): gap<=256 takes no
+     * else-leg; vis[] is pure scratch. */
+    if (m - ins <= 256u)
+        return;
     for (k = ins; k < m; k++)
         vis[k] = 0u;
     while (v < m) {
@@ -12375,11 +12388,16 @@ static void lzmesh_i5_catchup(int32_t *head, int32_t *prev,
     size_t v = ins, i, nextv;
     unsigned w = (level == 1) ? LZMESH_H1_WIN_L1 : LZMESH_H1_WIN_GEN;
     size_t k;
-    for (k = ins; k < m; k++)
-        vis[k] = 0u;
-    while (v < m) {
-        vis[v] = 1u;
-        v += (size_t)1u + ((v - ins) >> 8);
+    /* P17-FINDER win256 (same proof as h1_catchup): gap<=256 takes no
+     * else-leg; vis[] is pure scratch. */
+    int win256 = (m - ins > 256u) ? 1 : 0;
+    if (win256) {
+        for (k = ins; k < m; k++)
+            vis[k] = 0u;
+        while (v < m) {
+            vis[v] = 1u;
+            v += (size_t)1u + ((v - ins) >> 8);
+        }
     }
     for (i = span_lo; i < end; i++) {
         if (level == 1) {
@@ -12390,6 +12408,8 @@ static void lzmesh_i5_catchup(int32_t *head, int32_t *prev,
         }
     }
     nextv = m;
+    if (!win256) /* P17-FINDER win256: no else-leg fires (see above) */
+        return;
     for (i = m; i > ins;) {
         --i;
         if (vis[i])
