@@ -1,0 +1,5 @@
+=== bedcheck fresh bed vs base (text+Mixed e09) ===
+-rw-r--r--  1 meganrowlinson  wheel  79169 Sep 30 18:26 /tmp/b2.bin
+-rw-r--r--  1 meganrowlinson  wheel  79901 Sep 30 18:26 /tmp/n2.bin
+/tmp/b2.bin /tmp/n2.bin differ: char 2, line 1
+/tmp/b3.bin /tmp/n3.bin differ: char 2, line 1
