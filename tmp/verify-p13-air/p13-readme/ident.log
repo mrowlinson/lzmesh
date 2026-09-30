@@ -1,0 +1,13 @@
+IDENT text-256k.bin e00 (138269B)
+IDENT text-256k.bin e01 (82232B)
+IDENT text-256k.bin e05 (79704B)
+IDENT text-256k.bin e09 (79169B)
+IDENT mixed-128k.bin e00 (87875B)
+DIFF mixed-128k.bin e01 prc=0 arc=0 port=34181B apple=34181B /tmp/p13readme/p.bin /tmp/p13readme/a.bin differ: char 1152, line 7
+DIFF mixed-128k.bin e05 prc=0 arc=0 port=32799B apple=32796B /tmp/p13readme/p.bin /tmp/p13readme/a.bin differ: char 2, line 1
+DIFF mixed-128k.bin e09 prc=0 arc=0 port=32708B apple=32707B /tmp/p13readme/p.bin /tmp/p13readme/a.bin differ: char 8, line 1
+IDENT zeros-64k.bin e00 (79B)
+IDENT zeros-64k.bin e01 (27B)
+IDENT zeros-64k.bin e05 (27B)
+IDENT zeros-64k.bin e09 (27B)
+ident-total 9/12

@@ -1,0 +1,34 @@
+base: runs=5 load1 1.19-1.25 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench
+opt : runs=5 load1 1.31-1.37 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/oracle-bench.py
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 123.09 (106.98-123.55) opt 59.58 (58.47-60.41) uplift -51.6% n=35/35 SEPARATED(opt slower)
+  L1: base 29.20 (29.13-29.29) opt 51.86 (51.09-52.38) uplift +77.6% n=35/35 SEPARATED(opt faster)
+  L5: base 21.83 (21.80-21.86) opt 49.15 (48.52-49.51) uplift +125.1% n=35/35 SEPARATED(opt faster)
+  L9: base 10.02 (9.99-10.05) opt 41.46 (41.10-43.07) uplift +313.6% n=35/35 SEPARATED(opt faster)
+--- text-256k.bin dec ---
+  L0: base 564.33 (554.32-564.33) opt 75.83 (74.60-77.17) uplift -86.6% n=35/35 SEPARATED(opt slower)
+  L1: base 250.25 (246.06-251.16) opt 83.28 (81.28-84.34) uplift -66.7% n=35/35 SEPARATED(opt slower)
+  L5: base 254.58 (251.51-255.78) opt 84.05 (81.43-85.31) uplift -67.0% n=35/35 SEPARATED(opt slower)
+  L9: base 256.94 (253.65-258.26) opt 84.34 (78.39-85.70) uplift -67.2% n=35/35 SEPARATED(opt slower)
+--- mixed-128k.bin enc ---
+  L0: base 77.98 (77.07-78.17) opt 39.00 (38.30-39.37) uplift -50.0% n=35/35 SEPARATED(opt slower)
+  L1: base 38.07 (37.92-38.28) opt 36.65 (36.26-37.17) uplift -3.7% n=35/35 SEPARATED(opt slower)
+  L5: base 28.40 (28.25-28.52) opt 35.68 (35.28-36.17) uplift +25.7% n=35/35 SEPARATED(opt faster)
+  L9: base 12.01 (11.97-12.04) opt 28.63 (28.27-30.17) uplift +138.3% n=35/35 SEPARATED(opt faster)
+--- mixed-128k.bin dec ---
+  L0: base 606.80 (598.09-609.76) opt 44.21 (43.66-44.74) uplift -92.7% n=35/35 SEPARATED(opt slower)
+  L1: base 573.39 (543.48-598.09) opt 50.38 (49.49-51.23) uplift -91.2% n=35/35 SEPARATED(opt slower)
+  L5: base 600.96 (558.04-621.89) opt 50.44 (49.68-51.31) uplift -91.6% n=35/35 SEPARATED(opt slower)
+  L9: base 576.04 (535.11-589.62) opt 50.28 (46.41-51.26) uplift -91.3% n=35/35 SEPARATED(opt slower)
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1524.39-1524.39) opt 24.33 (23.84-24.68) uplift -98.4% n=35/35 SEPARATED(opt slower)
+  L1: base 2976.19 (2976.19-3125.00) opt 23.84 (23.48-24.14) uplift -99.2% n=35/35 SEPARATED(opt slower)
+  L5: base 2976.19 (2976.19-3125.00) opt 23.82 (23.51-24.20) uplift -99.2% n=35/35 SEPARATED(opt slower)
+  L9: base 2976.19 (2976.19-3125.00) opt 20.13 (19.70-20.39) uplift -99.3% n=35/35 SEPARATED(opt slower)
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 28.11 (27.71-28.41) uplift -100.0% n=33/35 SEPARATED(opt slower)
+  L1: base 62500.00 (31250.00-62500.00) opt 28.03 (27.62-28.32) uplift -100.0% n=35/35 SEPARATED(opt slower)
+  L5: base 62500.00 (31250.00-62500.00) opt 28.19 (27.62-28.42) uplift -100.0% n=35/35 SEPARATED(opt slower)
+  L9: base 62500.00 (31250.00-62500.00) opt 28.09 (27.71-28.49) uplift -100.0% n=35/35 SEPARATED(opt slower)
+verdicts: 24 SEPARATED, 0 OVERLAP
