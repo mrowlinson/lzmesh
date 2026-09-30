@@ -1,0 +1,17 @@
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-generate -c -o build-pgo/gen/lzmesh_dec.o src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-generate -c -o build-pgo/gen/lzmesh_enc.o src/lzmesh_enc.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-generate -o build-pgo/bench-gen build-pgo/gen/lzmesh_dec.o build-pgo/gen/lzmesh_enc.o bench/bench.c
+rm -f build-pgo/prof/*.profraw
+LLVM_PROFILE_FILE="/private/tmp/p17merge/port-new/build-pgo/prof/full-%p.profraw" \
+		"/private/tmp/p17merge/port-new/build-pgo/bench-gen" -n 3 bench/corpus/mixed-128k.bin bench/corpus/text-256k.bin bench/corpus/zeros-64k.bin > /dev/null
+LLVM_PROFILE_FILE="/private/tmp/p17merge/port-new/build-pgo/prof/l0-%p.profraw" \
+		"/private/tmp/p17merge/port-new/build-pgo/bench-gen" -n 200 -l 0 bench/corpus/mixed-128k.bin bench/corpus/text-256k.bin bench/corpus/zeros-64k.bin > /dev/null
+"/Library/Developer/CommandLineTools/usr/bin/llvm-profdata" merge -o /private/tmp/p17merge/port-new/build-pgo/pgo.profdata build-pgo/prof/*.profraw
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-use=/private/tmp/p17merge/port-new/build-pgo/pgo.profdata -c -o build-pgo/use/lzmesh_dec.o src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-use=/private/tmp/p17merge/port-new/build-pgo/pgo.profdata -c -o build-pgo/use/lzmesh_enc.o src/lzmesh_enc.c
+ar rcs build-pgo/liblzmesh.a build-pgo/use/lzmesh_dec.o build-pgo/use/lzmesh_enc.o
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-use=/private/tmp/p17merge/port-new/build-pgo/pgo.profdata -c -o build-pgo/use/port_cli.o src/port_cli.c
+warning: profile data may be out of date: of 5 functions, 1 has mismatched data that will be ignored [-Wprofile-instr-out-of-date]
+1 warning generated.
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-use=/private/tmp/p17merge/port-new/build-pgo/pgo.profdata -o build-pgo/port_cli build-pgo/use/lzmesh_dec.o build-pgo/use/lzmesh_enc.o build-pgo/use/port_cli.o
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-use=/private/tmp/p17merge/port-new/build-pgo/pgo.profdata -o build-pgo/bench build-pgo/use/lzmesh_dec.o build-pgo/use/lzmesh_enc.o bench/bench.c
