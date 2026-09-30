@@ -12312,8 +12312,13 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             if (cur != 0u && !kdskip && !f3skip && !nsskip && !tcskip) {
                 if (md->ho_trh)
                     lzmesh_i5_tr(s, i, "flood3");
-                lzmesh_w9_prev_record(md->qlink, cur, i);
-                small[s] = (uint32_t)i;
+                /* P17-FINDER2 S-SVSKIP: cur==i stores its own value;
+                 * skipping leaves tables identical (prev_record is
+                 * already a no-op when cur==i, by its own guard). */
+                if (cur != (uint32_t)i) {
+                    lzmesh_w9_prev_record(md->qlink, cur, i);
+                    small[s] = (uint32_t)i;
+                }
             } else if (nsskip) {
                 if (md->ho_trh)
                     lzmesh_i5_tr(s, i, "flood3NS");
@@ -12334,7 +12339,9 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             if (big[s] != 0u) {
                 if (md->ho_trh)
                     lzmesh_i5_tr(s, i, "flood2");
-                big[s] = (uint32_t)i;
+                /* P17-FINDER2 S-SVSKIP (see flood3). */
+                if (big[s] != (uint32_t)i)
+                    big[s] = (uint32_t)i;
             }
         }
         if (md->h1 && i + 7u <= size) {
@@ -12343,7 +12350,9 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             if (big[s] != 0u) {
                 if (md->ho_trh)
                     lzmesh_i5_tr(s, i, "flood1");
-                big[s] = (uint32_t)i;
+                /* P17-FINDER2 S-SVSKIP (see flood3). */
+                if (big[s] != (uint32_t)i)
+                    big[s] = (uint32_t)i;
             }
         }
     }
