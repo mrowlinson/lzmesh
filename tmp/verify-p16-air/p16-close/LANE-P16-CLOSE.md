@@ -1,14 +1,18 @@
-# LANE-P16-CLOSE (p16-close; base ad7feace; THIRD slot; TIMING PENDING)
+# LANE-P16-CLOSE (p16-close; base ad7feace; GATED-GREEN, SLOT-PENDING)
 
-STYLE: caveman. wall: black-box + own-source only. slot3 PENDING
-(pack slot-done not yet announced; no timing taken).
+STYLE: caveman. wall: black-box + own-source only. slot3 NEVER
+OPENED (finder tool-outage stalled wave: finder BLOCKED, pack
+SLOT2-PENDING on finder slot-done; no timing taken, per STRICTLY
+SERIAL discipline — no out-of-order slot).
 
 ## 0. verdicts (numbers first)
 
-- SHIP candidate A (u19-rescan-fuse, eb3d5209, +21/-18, 3 hot
-  layouts): PGO layouts 18% -> <1% (Air profile e05tx, mechanism
-  proven). Gates: FULL/hold/fresh/units/smoke TBD (FULL launched
-  02:18Z). Timing: slot-3 SINGLE n=70 new-PGO-vs-base-default TBD.
+- Candidate A (u19-rescan-fuse, eb3d5209, +21/-18, 3 hot
+  layouts): GATED-PENDING-SLOT (NOT SHIP: n=70 owed). Gates ALL
+  GREEN (FULL 91=91 0/0, hold 3=3, fresh 9=9, units 1076/0 x4,
+  smoke fail=0, 12/12 x2). Mechanism proven (PGO layouts 18% ->
+  <1% e05tx). Needs slot-3 SINGLE n=70 new-PGO-vs-base-default
+  (cmp.py verdicts) before SHIP.
 - NO whale implement (all >=10% whale shapes are finder-FIRST
   territory: catchup 22.6 / parse-self 32 / slot 10.9; coordinate,
   no double-bed). My whale-adjacent beds: qlink 0.5M (park,
@@ -149,7 +153,7 @@ finder/pack freebie (<bar for this lane, no dedicated slot).
 ## 4. bar math (ceiling vs >=10% structural implement-bar)
 
 | item | ceiling | cells | verdict |
-| u19-fuse (PGO) | ~15% PGO-enc | 5 caveats | SHIP (gates+slot TBD) |
+| u19-fuse (PGO) | ~15% PGO-enc | 5 caveats | GATED-PENDING-SLOT (n=70 owed) |
 | u19-fuse (default) | ~1% | - | no-op (already optimal) |
 | P1-fine | 0 bench | - | KILL (P0 6/6) |
 | split2-skip | ~2-3% | whale | PARK (<bar, needs purity proof) |
@@ -181,7 +185,8 @@ finder/pack freebie (<bar for this lane, no dedicated slot).
   ANSWER-p16-close-2 (qlink 2-reader audit + B-QLINKDEAD design),
   ANSWER-p16-close-3 (k2 triple-locked CLOSE: span=len-peekbit exact
   to 2 decimals both cells, 0-outside, B-SPANTUNC expect-close run
-  skipped below-bar). Polls: open/bed/impl/gate/D/E/A3/TBD-final.
+  skipped below-bar). Polls: open/bed/impl/gate/D/E/A3/final (3/3
+  answers consumed; Q3 confirm = ANSWER-3).
 - Claim filed (THIRD slot), removed at close. No push.
 
 ## 6. gates (Air, oracle 24/24 IDENT sha 1e627ce5) ALL GREEN
@@ -194,23 +199,42 @@ finder/pack freebie (<bar for this lane, no dedicated slot).
 - Smoke: 12/12 OK + 99 smalls, SMOKE-DONE fail=0.
 - 12/12 IDENT (default-new==base, PGO-new==base) x2 builds.
 
-## 7. timing (Air slot3, SINGLE n=70 new-PGO-vs-base-default)
+## 7. timing (Air slot3: NEVER OPENED, handoff filed)
 
-TBD: gated smoke (fail-fast) then RUNS=10 REPS=7 via
-run_gated.sh --ab (new-PGO bench vs base-default bench) +
-cmp.py SEPARATED/OVERLAP verdicts. Slot after pack slot-done.
+- Wave stalled: finder BLOCKED-TOOL-OUTAGE (their PARTIAL) ->
+  pack SLOT2-PENDING on finder slot-done -> slot3 never opened.
+  No timing taken (STRICTLY SERIAL: no out-of-order slot).
+- SLOT HANDOFF (continuation/next wave, when pack slot-done +
+  Air quiet): rebuild (~10 min, scratch was removed per scheme):
+  git-archive ad7feace -> /tmp/p16slot/ ; apply impl_p16_u19fuse.py
+  to a port-new copy (== branch eb3d5209, md5 38721288...eae);
+  make bench (base) + make pgo (new, stock L0_BOOST=200);
+  12/12 ident re-verify; then slot.sh smoke (fail-fast) +
+  slot.sh n70 (RUNS=10 REPS=7, new-PGO vs base-default) +
+  cmp.py verdicts. SHIP iff >=1 caveat flips/closes + 0 slower.
+- Pre-staged slot.sh in this dir (paths /tmp/p16close/*; adjust
+  to rebuild dir). Oracle re-gate 24/24 before batteries if the
+  tree is rebuilt (pins in this dir).
 
 ## 8. provenance / Air protocol
 
 - Base ad7feace (tgz md5 5134f30e, 607MB) via git-archive;
-  Air checkout ed9443a8 verified clean BEFORE (AFTER TBD),
+  Air checkout ed9443a8 verified clean BEFORE + AFTER,
   never switched.
 - Builds (0 warnings all): base port_cli/bench/oracle_probe,
-  PGO stock/nb/ai/new, bed A/B/C, align, new default/bench.
-  Timestamp-race sleep+touch used throughout.
-- Air residue: /tmp/p16close* + tarball (REMOVAL TBD at close).
-- Branch lanes/p16-close (eb3d5209), local-only, never pushed.
-- This dir: LANE + bed_p16a/b/c.py + impl_p16a_u19.py (KILLED
-  always_inline) + impl_p16_u19fuse.py + oraclegate.py +
-  oracle-air.pinned + batt.sh/jobs-*/cmp-batt.py + prof harness
-  + TBD (batt logs, ev/, units, smoke, ab-n70, cmp-n70.txt).
+  PGO stock/nb/ai/new, bed A/B/C/D/D2/E/ENULL, align, new
+  default/bench. Timestamp-race sleep+touch used throughout.
+- Air residue: NONE (all /tmp/p16close* + tarball REMOVED at
+  close; air-state.log kept here).
+- Branch lanes/p16-close, local-only, never pushed. Commits:
+  eb3d5209 implement + beds/evidence/gates commits (log in
+  PROVENANCE below).
+- This dir: LANE + bed_p16{a,b,c,d,d2,e,e_null}.py +
+  impl_p16a_u19.py (KILLED always_inline) + impl_p16_u19fuse.py
+  + oraclegate.py + oracle-air.pinned + run_prof.sh +
+  prof_harness.c + batt.sh/jobs-full/jobs-hf/cmp-batt.py +
+  slot.sh/smoke.sh/unit-close.sh + batt-full/hf.log + ev/
+  (20 shards, vectors excluded) + cmp-batt.txt + unit-*.log
+  x4 + smoke.log + build-al1.log + bed{A,B2,C,D,E}.txt +
+  d2-{tx,mx}.txt (C1 join inputs) + u19micro.c + air-state.log +
+  prof/ (6 cells) + prof-pgo/ (mechanism series).
