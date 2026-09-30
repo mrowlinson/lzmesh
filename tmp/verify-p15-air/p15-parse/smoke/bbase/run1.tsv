@@ -1,0 +1,28 @@
+# gated-bench v1 2026-09-30T03:48:35Z
+# bin port/bench/bench
+# loadavg 1.27 2.79 7.00 ncpu 8 pin taskpolicy-t0l0
+# reps 1 levels 0159 run 1-of-1
+text-256k.bin	0	enc	262144	138269	2290000
+text-256k.bin	0	dec	138269	262144	476000
+text-256k.bin	1	enc	262144	82232	5244000
+text-256k.bin	1	dec	82232	262144	1014000
+text-256k.bin	5	enc	262144	79704	6360000
+text-256k.bin	5	dec	79704	262144	992000
+text-256k.bin	9	enc	262144	79169	13129000
+text-256k.bin	9	dec	79169	262144	979000
+mixed-128k.bin	0	enc	131072	87875	1623000
+mixed-128k.bin	0	dec	87875	131072	208000
+mixed-128k.bin	1	enc	131072	34181	2023000
+mixed-128k.bin	1	dec	34181	131072	232000
+mixed-128k.bin	5	enc	131072	32799	2491000
+mixed-128k.bin	5	dec	32799	131072	228000
+mixed-128k.bin	9	enc	131072	32708	5550000
+mixed-128k.bin	9	dec	32708	131072	232000
+zeros-64k.bin	0	enc	65536	79	41000
+zeros-64k.bin	0	dec	79	65536	1000
+zeros-64k.bin	1	enc	65536	27	21000
+zeros-64k.bin	1	dec	27	65536	1000
+zeros-64k.bin	5	enc	65536	27	20000
+zeros-64k.bin	5	dec	27	65536	1000
+zeros-64k.bin	9	enc	65536	27	20000
+zeros-64k.bin	9	dec	27	65536	2000
