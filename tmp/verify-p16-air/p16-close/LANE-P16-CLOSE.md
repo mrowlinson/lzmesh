@@ -17,11 +17,15 @@ STYLE: caveman. wall: black-box + own-source only. slot3 PENDING
 - KILL: P1-fine-as-perf (0 bench headroom), tc (0 calls),
   flood/span (p15 stands), W9-row (0 probes, walk OFF),
   always_inline-u19 (18% stays), retrain-noboost (18% stays).
+- CLOSE: k2-rule (C1+C2 first-hand: 0 outside-interior spans,
+  span=mlen|mlen-1 peek 84-87%, win256 proven; Q3 confirm filed).
+- ROUTE: qlink-removal (bench-proof green: trap 0 reads 6/6 +
+  NULL 12/12 IDENT; FULL-proof + ship to finder/pack freebie,
+  memo design; <bar for this lane).
 - PARK: E3 (slow 0/6), S2-chain (13.6% e01, fuse realistic 1-3%,
   u27 run-granular verdict math unfusable), S2-row (p99<=2,
   tail 7>=33, +3-6% <bar), S2-cap DEAD (5 probes >256),
   ALIGN (IDENT 12/12, both mod32=0, curiosity moot),
-  k2-rule (span 7-18/entry, Q filed), qlink (Q filed),
   split2-skip (agree 2/2, ~2-3% <bar).
 - PGO-caveat mechanism CLOSED: u19_runs outlined-cold under PGO
   (0% default -> 10-17% PGO self, L1/L5/L9 enc) while default's
@@ -91,6 +95,26 @@ B-ALIGN (-falign-functions=32 vs stock): parse addr mod32 = 0
 BOTH (0x1ce0 vs 0x0e20); IDENT 12/12. Curiosity moot on this
 tree (layout already aligned) + timing VOID class + <bar PARK.
 
+B-D (rig D, C1-sum + C2): ntok/msum/gapbig/gapmax per cell:
+e01 34627/253197/0/161 + 5179/109528/19/542; e05 32523/256430/
+0/19 + 5953/113132/19/542; e09 32084/256221/0/19 + 5824/113017/
+19/542. C2 PASSES: text gaps 100% <=256, mixed >256 mass (19 takes,
+max 542) ⟺ win2>0 (memo win256 rule confirmed first-hand).
+
+B-D2 (rig D2, C1 join, L5): takes 32523/5953, span-entries
+32522/5952. 0 outside-interior spans (both cells). mlen-span:
+tx {0:5130, 1:27392}, mx {0:784, 1:5168} — span = mlen (15%)
+or mlen-1 (85% peek-bit). Entry-less take = terminal (m=size,
+mlen=2). Span=len rule REFINED+VERIFIED; k2 CLOSED (no
+store-elision lever; fewer-walks below bar, unshaped).
+
+B-E (rig E, qlink trap, grep-locked 4 sprev refs): r1=0 r2=0
+on ALL 6 cells (default env). Readers behaviorally dead.
+B-E-NULL (alloc+memset skipped): 12/12 IDENT (default env).
+Bench-proof GREEN; FULL-proof (poison+NULL+env-on-diff per
+memo) + ship (alloc-iff design, ~1-1.5% whale) ROUTED to
+finder/pack freebie (<bar for this lane, no dedicated slot).
+
 ## 3. PGO-caveat mechanism (CLOSED) + candidate A
 
 - Stock-PGO profile (Air, 3 cells): u19_runs self 17.3/14.5/10.0%
@@ -131,8 +155,8 @@ tree (layout already aligned) + timing VOID class + <bar PARK.
 | split2-skip | ~2-3% | whale | PARK (<bar, needs purity proof) |
 | S2-fuse | 1-3% real | e01 NO-CLAIM | PARK (u27 run-verdict unfusable) |
 | S2-row K4 | +3-6% | e01 NO-CLAIM | PARK (<bar) |
-| k2-rule | ~8% if halved | e05 NO-CLAIM | PARK (Q filed, needs oracle rule) |
-| qlink-del | ~1-2% | e09 | PARK (Q filed, proof-bar) |
+| k2-rule | 0 (minimal) | e05 NO-CLAIM | CLOSED (C1+C2 first-hand) |
+| qlink-del | ~1-1.5% | e09 | ROUTED (bench-proof green; ship=finder freebie) |
 | E3/tc/W9/cap | 0 | - | KILL/PARK stands |
 | ALIGN | moot | - | PARK (mod32 already 0) |
 
@@ -151,9 +175,11 @@ tree (layout already aligned) + timing VOID class + <bar PARK.
   all verdicts stand with fresh numbers; bed_patch2 verbatim).
 - PARTIAL-p16-finder (FIRST slot profiling; territory split:
   catchup/slot/memset theirs, no double-bed).
-- Filed: QUESTION-p16-close-1 (k2 rule), -2 (qlink proof).
-  Polls: open/bed/impl/gate/TBD-final. Answers: TBD (memo
-  active; none yet at gate-launch).
+- Filed: QUESTION-p16-close-1 (k2 rule), -2 (qlink proof),
+  -3 (C1/C2 report + close-confirm). Consumed: ANSWER-p16-close-1
+  (span=len rule + C1/C2 design; p15-parse-2 pointer corrected),
+  ANSWER-p16-close-2 (qlink 2-reader audit + B-QLINKDEAD design).
+  Polls: open/bed/impl/gate/D/E/TBD-final.
 - Claim filed (THIRD slot), removed at close. No push.
 
 ## 6. gates (Air, oracle 24/24 IDENT sha 1e627ce5)
