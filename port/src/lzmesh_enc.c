@@ -11996,9 +11996,15 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
                              const lzmesh_i5_mode *md,
                              const unsigned char *i5m,
                              const unsigned char *i5ts) {
+    /* P16-FINDER FUSE (direct): one ld64 feeds h3/h2/h1 (P11 proof). */
+    int p16_fused = (pos + 8u <= size);
+    uint64_t p16_w8 = 0u;
+    if (p16_fused)
+        p16_w8 = lzmesh_wl_ld64(src + pos);
     if (pos + 3u <= size) {
         uint32_t s3 = lzmesh_u2_h3(
-            (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
+            (uint32_t)(p16_fused ? (p16_w8 & 0xFFFFFFu)
+                                  : lzmesh_u2_load_n(src + pos, 3u)));
         uint32_t cur = small[s3];
         int kdskip = md->ho_f2
             && cur != LZMESH_U2_EMPTY
@@ -12026,13 +12032,21 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
             md->f3skip[s3] = (uint32_t)pos;
     }
     if (pos + 5u <= size) {
-        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
+        uint32_t s = lzmesh_u2_h2(p16_fused ? (p16_w8 & 0xFFFFFFFFFFull)
+                                             : lzmesh_u2_load_n(src + pos,
+                                                                5u),
+                                  hb);
         if (md->ho_trh)
             lzmesh_i5_tr(s, pos, "direct");
         big[s] = (uint32_t)pos;
     }
     if (md->h1 && pos + 7u <= size) {
-        uint32_t s1 = lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb);
+        uint32_t s1 = lzmesh_u2_h1(p16_fused
+                                            ? (p16_w8
+                                               & 0xFFFFFFFFFFFFFFull)
+                                            : lzmesh_u2_load_n(src + pos,
+                                                               7u),
+                                   hb);
         if (md->ho_trh)
             lzmesh_i5_tr(s1, pos, "direct1");
         big[s1] = (uint32_t)pos;
@@ -12102,9 +12116,17 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                            const lzmesh_i5_mode *md) {
     if (((md->run) & 2) && lzmesh_i5_isrun(src, size, i))
         return;
+    /* P16-FINDER FUSE (span): one ld64 feeds h3/c2/h2/h1 (P11
+     * proof: LE low bytes equal load_n bit-for-bit); tail keeps
+     * guarded stock loads. Hash inputs identical => byte-risk 0. */
+    int p16_fused = (i + 8u <= size);
+    uint64_t p16_w8 = 0u;
+    if (p16_fused)
+        p16_w8 = lzmesh_wl_ld64(src + i);
     if (i + 3u <= size) {
         uint32_t s = lzmesh_u2_h3(
-            (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+            (uint32_t)(p16_fused ? (p16_w8 & 0xFFFFFFu)
+                                  : lzmesh_u2_load_n(src + i, 3u)));
         uint32_t cur = small[s];
         int r = md->rss;
         int skip = 0;
@@ -12127,8 +12149,11 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                 && lzmesh_i5_heq(src, size, cur, i, 3u)) {
                 uint32_t c2 = LZMESH_U2_EMPTY;
                 if (i + 5u <= size)
-                    c2 = big[lzmesh_u2_h2(
-                        lzmesh_u2_load_n(src + i, 5u), hb)];
+                    c2 = big[lzmesh_u2_h2(p16_fused
+                                               ? (p16_w8 & 0xFFFFFFFFFFull)
+                                               : lzmesh_u2_load_n(src + i,
+                                                                  5u),
+                                           hb)];
                 /* UPINS (LANE-U-PINS): h3 C2EMPTY joint arm (legA) REMOVED.
                  * Overfires: s06-n65536 e09 @372 (skipped 362, oracle
                  * reads it; c2 EMPTY both sides, 0 5B writers) +
@@ -12202,7 +12227,10 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
         }
     }
     if (i + 5u <= size) {
-        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u), hb);
+        uint32_t s = lzmesh_u2_h2(p16_fused ? (p16_w8 & 0xFFFFFFFFFFull)
+                                             : lzmesh_u2_load_n(src + i,
+                                                                5u),
+                                  hb);
         uint32_t cur = big[s];
         int r = md->rsp;
         int skip = 0;
@@ -12253,8 +12281,12 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                 lzmesh_i5_tr(s, i, "span");
             big[s] = (uint32_t)i;
             if (md->h1 && i + 7u <= size) {
-                uint32_t s1 =
-                    lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u), hb);
+                uint32_t s1 = lzmesh_u2_h1(p16_fused
+                                                ? (p16_w8
+                                                   & 0xFFFFFFFFFFFFFFull)
+                                                : lzmesh_u2_load_n(src + i,
+                                                                   7u),
+                                           hb);
                 if (md->ho_trh)
                     lzmesh_i5_tr(s1, i, "span1");
                 big[s1] = (uint32_t)i;
@@ -12277,10 +12309,18 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
                               const unsigned char *i5m,
                               const unsigned char *i5ts) {
     size_t i;
+    /* P16-FINDER FUSE (flood): one ld64 feeds the h3/h2/h1 legs (LE
+     * low bytes equal load_n bit-for-bit, P11 proof); tail iters
+     * keep guarded stock loads. Hash inputs identical => byte-risk 0. */
     for (i = fup; i < ins; i++) {
+        int fused = (i + 8u <= size);
+        uint64_t w8 = 0u;
+        if (fused)
+            w8 = lzmesh_wl_ld64(src + i);
         if (i + 3u <= size) {
             uint32_t s = lzmesh_u2_h3(
-                (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+                (uint32_t)(fused ? (w8 & 0xFFFFFFu)
+                                  : lzmesh_u2_load_n(src + i, 3u)));
             uint32_t cur = small[s];
             int kdskip = md->ho_f2
                 && cur != LZMESH_U2_EMPTY
@@ -12313,7 +12353,9 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             }
         }
         if (i + 5u <= size) {
-            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+            uint32_t s = lzmesh_u2_h2(fused ? (w8 & 0xFFFFFFFFFFull)
+                                             : lzmesh_u2_load_n(src + i,
+                                                                5u),
                                       hb);
             if (big[s] != 0u) {
                 if (md->ho_trh)
@@ -12322,7 +12364,10 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             }
         }
         if (md->h1 && i + 7u <= size) {
-            uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
+            uint32_t s = lzmesh_u2_h1(fused
+                                           ? (w8 & 0xFFFFFFFFFFFFFFull)
+                                           : lzmesh_u2_load_n(src + i,
+                                                              7u),
                                       hb);
             if (big[s] != 0u) {
                 if (md->ho_trh)
@@ -12340,16 +12385,26 @@ static void lzmesh_i5_skipback(uint32_t *big,
                                size_t lo, size_t hi, unsigned hb,
                                const lzmesh_i5_mode *md) {
     size_t i;
+    /* P16-FINDER FUSE (skipback): one ld64 feeds h2/h1 (P11 proof). */
     for (i = lo; i < hi; i++) {
+        int fused = (i + 8u <= size);
+        uint64_t w8 = 0u;
+        if (fused)
+            w8 = lzmesh_wl_ld64(src + i);
         if (i + 5u <= size) {
-            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+            uint32_t s = lzmesh_u2_h2(fused ? (w8 & 0xFFFFFFFFFFull)
+                                             : lzmesh_u2_load_n(src + i,
+                                                                5u),
                                       hb);
             if (md->ho_trh)
                 lzmesh_i5_tr(s, i, "skip2");
             big[s] = (uint32_t)i;
         }
         if (i + 7u <= size) {
-            uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
+            uint32_t s = lzmesh_u2_h1(fused
+                                           ? (w8 & 0xFFFFFFFFFFFFFFull)
+                                           : lzmesh_u2_load_n(src + i,
+                                                              7u),
                                       hb);
             if (md->ho_trh)
                 lzmesh_i5_tr(s, i, "skip1");
@@ -12805,17 +12860,28 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         }
     }
     if (lzmesh_i5_on(level)) { /* I5: visited + take-m bitmaps */
+        /* P16-FINDER QNULL: qlink is read ONLY by the W9 walk (gated
+         * LZMESH_W9_QPICK, default 0, falsified wave-W) and the W9Q
+         * trace fprintf (gated (long)pos==LZMESH_W9_QTRACE, default
+         * -1, unreachable since (long)pos>=0). Unarmed => every
+         * write dead: w9_prev_record NULL-safe, walk/trace blocks
+         * sprev!=NULL-guarded. Skip the 4n alloc+memset + ~1M
+         * stores/enc (text-256k). Armed => stock path verbatim
+         * (alloc+memset+writes+reads identical, incl OOM shape). */
+        int w9armed = (lzmesh_w9_qpick_on()
+            || lzmesh_w9_qtrace() != -1L) ? 1 : 0;
         i5v = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         i5m = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         i5ts = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         /* P10-TABINIT Q1: every byte overwritten with FF below; calloc
          * zeroing was pure waste (8n traffic for a 4n array). malloc +
          * memset halves qlink traffic; fully overwritten => byte-risk 0. */
-        qlink = (uint32_t *)malloc((size > 0u ? size : 1u) *
-                                   sizeof *qlink);
+        if (w9armed)
+            qlink = (uint32_t *)malloc((size > 0u ? size : 1u) *
+                                       sizeof *qlink);
         ysp = (unsigned char *)calloc(size > 0u ? 2u * size : 2u, 1u);
         if (i5v == NULL || i5m == NULL || i5ts == NULL
-            || qlink == NULL || ysp == NULL) {
+            || (w9armed && qlink == NULL) || ysp == NULL) {
             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
             free(i5v);
             free(i5m);
@@ -12826,7 +12892,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         }
         /* chain EMPTY is 0xFFFFFFFF: full overwrite (malloc above). */
         /* P8-T2: memset-class fill, same bytes/bounds. */
-        memset(qlink, 0xFF, size * sizeof *qlink);
+        if (w9armed)
+            memset(qlink, 0xFF, size * sizeof *qlink);
         i5md.qlink = qlink;
         i5md.ycon = ysp;
         i5md.ywin = ysp + (size > 0u ? size : 1u);
@@ -16987,6 +17054,32 @@ static size_t lzmesh_f1_rescue(const uint8_t *lit, uint32_t litc,
     return hsz;
 }
 
+/* P16-FINDER MEMO: per-block probe memo. h3_multi probed every
+ * block twice (measure loop, then emit loop) with identical inputs
+ * and discarded the first result ((void) outs). Probe+rescue are
+ * pure in-process (no globals/statics on their paths; src/toks/blks
+ * unmutated between loops) => loop-2 recompute is dead. Save
+ * outs+lanes per block in loop 1 (sok==1 only: pre-publish outs are
+ * indeterminate), restore in loop 2. Any malloc fail => per-block
+ * stock re-probe (fail-safe, bytes identical incl OOM shape). */
+typedef struct {
+    int ok; /* saved (else loop 2 re-probes stock) */
+    int is_comp, sok;
+    uint32_t fo, bo, modes, tokc, lenc, litc, distc;
+    unsigned laneb[8];
+    uint8_t idx[24];
+    unsigned idxsz;
+    size_t rhsz;
+    uint8_t *lanes; /* lit[litc]+tok[tokc]+len[lenc]+dsym[distc] */
+} p16_mblk;
+static void p16_mblk_free(p16_mblk *mb, size_t n) {
+    size_t j;
+    if (mb == NULL)
+        return;
+    for (j = 0u; j < n; j++)
+        free(mb[j].lanes);
+    free(mb);
+}
 static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                               const lzmesh_u37_tok *toks,
                               const lzmesh_h3_blk *blks, size_t nblocks,
@@ -16995,6 +17088,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                               size_t dst_capacity, int level,
                               int *rep_bad) {
     size_t i, outpos = 0u, need = 1u;
+    p16_mblk *p16_mb = NULL;
     uint32_t dec_rec[4];
     dec_rec[0] = 1u;
     dec_rec[1] = 1u;
@@ -17005,6 +17099,8 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
     if (src == NULL || toks == NULL || blks == NULL || nblocks == 0u
         || lit == NULL || tok == NULL || len == NULL || dsym == NULL)
         return 0u;
+    p16_mb = (p16_mblk *)calloc(nblocks, sizeof *p16_mb);
+    /* calloc fail => NULL => both loops run stock (fail-safe). */
     for (i = 0u; i < nblocks; i++) {
         uint32_t fo, bo, modes, tokc, lenc, litc, distc;
         unsigned laneb[8], idxsz = 0u;
@@ -17033,6 +17129,42 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                     dsym, distc, toks, blks[i].start,
                                     blks[i].end, (uint32_t)blks[i].bs,
                                     blks[i].bs, is_first, level);
+        if (p16_mb != NULL && sok) {
+            /* outs valid (published) => save for loop 2. */
+            p16_mblk *m = &p16_mb[i];
+            size_t tot = (size_t)litc + (size_t)tokc
+                + (size_t)lenc + (size_t)distc;
+            unsigned kk;
+            m->is_comp = is_comp;
+            m->sok = sok;
+            m->fo = fo;
+            m->bo = bo;
+            m->modes = modes;
+            m->tokc = tokc;
+            m->lenc = lenc;
+            m->litc = litc;
+            m->distc = distc;
+            for (kk = 0u; kk < 8u; kk++)
+                m->laneb[kk] = laneb[kk];
+            memcpy(m->idx, idx, idxsz);
+            m->idxsz = idxsz;
+            m->rhsz = rhsz;
+            m->lanes = NULL;
+            m->ok = 0;
+            if (tot == 0u) {
+                m->ok = 1;
+            } else {
+                uint8_t *ln = (uint8_t *)malloc(tot);
+                if (ln != NULL) {
+                    memcpy(ln, lit, litc);
+                    memcpy(ln + litc, tok, tokc);
+                    memcpy(ln + litc + tokc, len, lenc);
+                    memcpy(ln + litc + tokc + lenc, dsym, distc);
+                    m->lanes = ln;
+                    m->ok = 1;
+                }
+            }
+        }
         if (lzmesh_f1_dbg_on())
             fprintf(stderr,
                     "F1DBG multi b%u comp=%d sok=%d rhsz=%u fo=%u ds=%u\n",
@@ -17050,6 +17182,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                     if (slot > 3u) {
                         if (rep_bad != NULL)
                             *rep_bad = 1;
+                        p16_mblk_free(p16_mb, nblocks);
                         return 0u;
                     }
                     if (toks[t].dist != dec_rec[slot]) {
@@ -17060,6 +17193,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                     toks[t].dist, slot, dec_rec[slot]);
                         if (rep_bad != NULL)
                             *rep_bad = 1;
+                        p16_mblk_free(p16_mb, nblocks);
                         return 0u;
                     }
                     if (level == 1)
@@ -17072,16 +17206,24 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
         } else {
             outpos += blks[i].bs + 5u;
         }
-        if (outpos > size + 65536u)
+        if (outpos > size + 65536u) {
+            p16_mblk_free(p16_mb, nblocks);
             return 0u;
+        }
     }
-    if (!lzmesh_u3_tier2_keep(outpos, size))
+    if (!lzmesh_u3_tier2_keep(outpos, size)) {
+        p16_mblk_free(p16_mb, nblocks);
         return 0u;
+    }
     need = outpos + 1u;
-    if (dst == NULL)
+    if (dst == NULL) {
+        p16_mblk_free(p16_mb, nblocks);
         return need;
-    if (dst_capacity < need)
+    }
+    if (dst_capacity < need) {
+        p16_mblk_free(p16_mb, nblocks);
         return 0u;
+    }
     {
         size_t s = 0u;
         for (i = 0u; i < nblocks; i++) {
@@ -17091,13 +17233,44 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             int is_first = (i == 0u) ? 1 : 0;
             int sok = 0;
             size_t t;
-            int is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
+            size_t p16_hsz = 0u;
+            int p16_memo = 0;
+            int is_comp;
+            if (p16_mb != NULL && p16_mb[i].ok) {
+                /* loop-1 memo hit: restore outs+lanes (deterministic). */
+                p16_mblk *m = &p16_mb[i];
+                unsigned kk;
+                is_comp = m->is_comp;
+                sok = m->sok;
+                fo = m->fo;
+                bo = m->bo;
+                modes = m->modes;
+                tokc = m->tokc;
+                lenc = m->lenc;
+                litc = m->litc;
+                distc = m->distc;
+                for (kk = 0u; kk < 8u; kk++)
+                    laneb[kk] = m->laneb[kk];
+                memcpy(idx, m->idx, m->idxsz);
+                idxsz = m->idxsz;
+                if (m->lanes != NULL) {
+                    memcpy(lit, m->lanes, litc);
+                    memcpy(tok, m->lanes + litc, tokc);
+                    memcpy(len, m->lanes + litc + tokc, lenc);
+                    memcpy(dsym, m->lanes + litc + tokc + lenc,
+                           distc);
+                }
+                p16_hsz = m->rhsz;
+                p16_memo = 1;
+            } else {
+                is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
                                           blks[i].end, blks[i].term_run,
                                           blks[i].off, blks[i].bs,
                                           is_first, lit, tok, len, dsym,
                                           bufcap, &fo, &bo, &modes,
                                           &tokc, &lenc, &litc, &distc,
                                           laneb, idx, &idxsz, &sok);
+            }
             uint32_t ds = (uint32_t)blks[i].bs;
             uint32_t m_lit, m_tok, m_len, m_dist;
             uint32_t payload = 0u;
@@ -17131,14 +17304,18 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             }
             /* F1: HUF-rescue emit (mirrors measure loop). */
             if (!is_comp && sok) {
-                size_t hsz = lzmesh_f1_rescue(lit, litc, tok, tokc,
-                                              len, lenc, dsym, distc,
-                                              toks, blks[i].start,
-                                              blks[i].end, ds, blks[i].bs,
-                                              is_first, level);
+                size_t hsz = p16_hsz;
+                if (!p16_memo)
+                    hsz = lzmesh_f1_rescue(lit, litc, tok, tokc,
+                                           len, lenc, dsym, distc,
+                                           toks, blks[i].start,
+                                           blks[i].end, ds, blks[i].bs,
+                                           is_first, level);
                 if (hsz != 0u) {
-                    if (need - s < hsz)
+                    if (need - s < hsz) {
+                        p16_mblk_free(p16_mb, nblocks);
                         return 0u;
+                    }
                     {
                         size_t hw = lzmesh_h3_huf_block(lit,
                                                         (size_t)litc, tok,
@@ -17150,8 +17327,10 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                                         tokc, lenc, distc,
                                                         ds, is_first,
                                                         dst + s, need - s);
-                        if (hw != hsz)
+                        if (hw != hsz) {
+                            p16_mblk_free(p16_mb, nblocks);
                             return 0u; /* mismatch: decline safe */
+                        }
                         s += hw;
                         continue;
                     }
@@ -17160,8 +17339,10 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             if (!is_comp) {
                 size_t j;
                 uint32_t rds = ds;
-                if (need - s < blks[i].bs + 5u)
+                if (need - s < blks[i].bs + 5u) {
+                    p16_mblk_free(p16_mb, nblocks);
                     return 0u;
+                }
                 dst[s++] = (uint8_t)LZMESH_U1_TAG_RAW;
                 dst[s++] = (uint8_t)(rds & 0xffu);
                 dst[s++] = (uint8_t)((rds >> 8) & 0xffu);
@@ -17171,8 +17352,10 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                     dst[s++] = src[blks[i].off + j];
                 continue;
             }
-            if (need - s < (size_t)fo + 10u)
+            if (need - s < (size_t)fo + 10u) {
+                p16_mblk_free(p16_mb, nblocks);
                 return 0u;
+            }
             m_lit = modes & 7u;
             m_tok = (modes >> 3) & 7u;
             m_len = (modes >> 6) & 7u;
@@ -17208,8 +17391,10 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                             dst[p++] = dsym[t];
                     }
                 }
-                if (p != s + bo)
+                if (p != s + bo) {
+                    p16_mblk_free(p16_mb, nblocks);
                     return 0u;
+                }
                 for (k = 0u; k < 8u; k++)
                     payload += laneb[k];
                 if (payload > 0u) {
@@ -17238,8 +17423,10 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                         }
                         slot++;
                     }
-                    if (slot != distc)
+                    if (slot != distc) {
+                        p16_mblk_free(p16_mb, nblocks);
                         return 0u;
+                    }
                     for (k = 0u; k < 8u; k++) {
                         uint32_t bc = 0u, ss2 = 0u;
                         size_t tt;
@@ -17255,8 +17442,10 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                     toks[tt].dist);
                             ss2++;
                         }
-                        if (posb[k] != bc)
+                        if (posb[k] != bc) {
+                            p16_mblk_free(p16_mb, nblocks);
                             return 0u;
+                        }
                         m = bc & 7u;
                         if (m != 0u
                             && lzmesh_u4_pad0_one(distc, k))
@@ -17265,11 +17454,15 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                     }
                     for (t = 0u; t < idxsz; t++)
                         dst[p++] = idx[t];
-                    if (p != s + fo)
+                    if (p != s + fo) {
+                        p16_mblk_free(p16_mb, nblocks);
                         return 0u;
+                    }
                 } else {
-                    if (p != s + fo)
+                    if (p != s + fo) {
+                        p16_mblk_free(p16_mb, nblocks);
                         return 0u;
+                    }
                 }
                 lzmesh_u4_footer_emit(dst + s + fo, modes, tokc, lenc,
                                       litc, distc);
@@ -17277,6 +17470,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             }
         }
         dst[s++] = (uint8_t)LZMESH_U1_TAG_END;
+        p16_mblk_free(p16_mb, nblocks);
         return (s != 0u && s <= need) ? s : 0u;
     }
 }
