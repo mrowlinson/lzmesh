@@ -14,8 +14,9 @@ TWIN = """            if (f1mid == 2 && level == 9 && lzmesh_yf_l9cut_on()
 TWIN_RE = TWIN + """
             /* P17-PACK S-SPLITSKIP count: YF-twin condition sans f1mid
              * (would-fire under f1=2). Caller skips the f1=2 re-split
-             * iff 0 (sole f1=1-vs-2 difference on L9; induction:
-             * twin-quiet => states identical every iter). */
+             * iff 0 (sole f1=1-vs-2 difference on L9; induction needs
+             * identical inputs, i.e. cuts==0 since cuts mutate toks;
+             * twin-quiet + cut-free => states identical every iter). */
             if (f1mid == 1 && i + 1u < n_real && level == 9
                 && toks[i + 1u].mlen <= 3u && Cb_new < B
                 && lzmesh_yf_l9cut_on()
@@ -42,8 +43,8 @@ EDITS = [
      "                                                     2);",
      "                        size_t p0n2;\n"
      "                        if (f1 == 1 && yftwin0 == 0u) {\n"
-     "                            /* S-SPLITSKIP: call0 twin-quiet => f1=2\n"
-     "                             * re-split provably identical; reuse. */\n"
+     "                            /* S-SPLITSKIP: call0 twin-quiet+cut-free\n"
+     "                             * => f1=2 re-split provably identical. */\n"
      "                            p0skip = 1;\n"
      "                            p0n2 = h3n;\n"
      "                        } else {\n"
@@ -53,6 +54,15 @@ EDITS = [
      "                        }", 1),
     ("? 2 : 1);", "? 2 : 1, NULL);", 1),
     ("&h3b, 1);", "&h3b, 1, NULL);", 1),
+    ("    unsigned yf = 0u; /* S-SPLITSKIP count */",
+     "    unsigned yf = 0u; /* S-SPLITSKIP count */\n"
+     "    unsigned spcuts = 0u; /* S-SPLITSKIP: arms cuts */", 1),
+    ("                toks[i].litrun -= (uint32_t)(cutpos - pos);\n"
+     "                litcut = 1;",
+     "                toks[i].litrun -= (uint32_t)(cutpos - pos);\n"
+     "                litcut = 1;\n                spcuts++;", 1),
+    ("    if (yftwin != NULL)\n        *yftwin = yf;\n    free(cost);",
+     "    if (yftwin != NULL)\n        *yftwin = yf | spcuts;\n    free(cost);", 1),
 ]
 
 

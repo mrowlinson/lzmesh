@@ -15739,6 +15739,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     uint32_t S;
     unsigned blk = 0u;
     unsigned yf = 0u; /* S-SPLITSKIP count */
+    unsigned spcuts = 0u; /* S-SPLITSKIP: arms cuts */
     uint32_t tokb = 0u, lenb = 0u;
     uint32_t *cost = NULL, *esc = NULL;
     int l1mid = 0; /* Y-E01QUAD: L1 mid-sea twin gate. */
@@ -15842,6 +15843,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 nb++;
                 toks[i].litrun -= (uint32_t)(cutpos - pos);
                 litcut = 1;
+                spcuts++;
                 off = cutpos;
                 pos = cutpos;
                 S = 0u;
@@ -16199,8 +16201,9 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 seacut = 1;
             /* P17-PACK S-SPLITSKIP count: YF-twin condition sans f1mid
              * (would-fire under f1=2). Caller skips the f1=2 re-split
-             * iff 0 (sole f1=1-vs-2 difference on L9; induction:
-             * twin-quiet => states identical every iter). */
+             * iff 0 (sole f1=1-vs-2 difference on L9; induction needs
+             * identical inputs, i.e. cuts==0 since cuts mutate toks;
+             * twin-quiet + cut-free => states identical every iter). */
             if (f1mid == 1 && i + 1u < n_real && level == 9
                 && toks[i + 1u].mlen <= 3u && Cb_new < B
                 && lzmesh_yf_l9cut_on()
@@ -16307,7 +16310,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     goto fail;
 done:
     if (yftwin != NULL)
-        *yftwin = yf;
+        *yftwin = yf | spcuts;
     free(cost);
     free(esc);
     if (nb == 0u) {
@@ -17759,8 +17762,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         lzmesh_h3_blk *p0b2 = NULL;
                         size_t p0n2;
                         if (f1 == 1 && yftwin0 == 0u) {
-                            /* S-SPLITSKIP: call0 twin-quiet => f1=2
-                             * re-split provably identical; reuse. */
+                            /* S-SPLITSKIP: call0 twin-quiet+cut-free
+                             * => f1=2 re-split provably identical. */
                             p0skip = 1;
                             p0n2 = h3n;
                         } else {
