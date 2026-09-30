@@ -5007,20 +5007,21 @@ int lzmesh_u29_trail_layout(const uint8_t *src, size_t size,
     if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
         || modes == NULL || bo == NULL || fo == NULL)
         return 0;
-    kk = lzmesh_u19_runs(src, size, NULL);
-    if (kk < 2u)
-        return 0;
-    if (kk > 21845u)
-        return 0;
+    /* P16-A: u19 rescan fuse (one scan, not two; see script). */
     nb = 0u;
     pos = 0u;
-    while (pos < size && nb < kk) {
+    while (pos < size && nb < 21846u) {
         buf[nb++] = pos;
         q = pos + 1u;
         while (q < size && src[q] == src[pos])
             q++;
         pos = q;
     }
+    kk = nb;
+    if (kk < 2u)
+        return 0;
+    if (kk > 21845u)
+        return 0;
     if (nb != kk)
         return 0;
     /* trailing suffix = maximal short-run tail; live = runs[0..nl). */
@@ -5427,20 +5428,21 @@ int lzmesh_u30_tc1_layout(const uint8_t *src, size_t size,
     if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
         || modes == NULL || bo == NULL || fo == NULL)
         return 0;
-    kk = lzmesh_u19_runs(src, size, NULL);
-    if (kk < 2u)
-        return 0;
-    if (kk > 21845u)
-        return 0;
+    /* P16-A: u19 rescan fuse (one scan, not two; see script). */
     nb = 0u;
     pos = 0u;
-    while (pos < size && nb < kk) {
+    while (pos < size && nb < 21846u) {
         buf[nb++] = pos;
         q = pos + 1u;
         while (q < size && src[q] == src[pos])
             q++;
         pos = q;
     }
+    kk = nb;
+    if (kk < 2u)
+        return 0;
+    if (kk > 21845u)
+        return 0;
     if (nb != kk)
         return 0;
     /* trailing suffix = maximal short-run tail; live = runs[0..nl). */
@@ -5937,20 +5939,21 @@ int lzmesh_u32_tc2_layout(const uint8_t *src, size_t size,
     if (tokc == NULL || litc == NULL || lenC == NULL || lenB == NULL
         || modes == NULL || bo == NULL || fo == NULL)
         return 0;
-    kk = lzmesh_u19_runs(src, size, NULL);
-    if (kk < 2u)
-        return 0;
-    if (kk > 21845u)
-        return 0;
+    /* P16-A: u19 rescan fuse (one scan, not two; see script). */
     nb = 0u;
     pos = 0u;
-    while (pos < size && nb < kk) {
+    while (pos < size && nb < 21846u) {
         buf[nb++] = pos;
         q = pos + 1u;
         while (q < size && src[q] == src[pos])
             q++;
         pos = q;
     }
+    kk = nb;
+    if (kk < 2u)
+        return 0;
+    if (kk > 21845u)
+        return 0;
     if (nb != kk)
         return 0;
     /* trailing suffix = maximal short-run tail; live = runs[0..nl). */
