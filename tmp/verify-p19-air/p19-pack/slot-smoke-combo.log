@@ -1,0 +1,15 @@
+18:49  up 1 day,  9:28, 2 users, load averages: 1.98 6.94 11.99
+--- bz:
+root             36780   0.0  0.3 488841616  27232   ??  S     6:06PM   0:41.92 /Library/Backblaze.bzpkg/bzfilelist
+--- sib:
+/tmp/p19pack
+--- bins:
+-rwxr-xr-x  1 meganrowlinson  wheel  284232 Sep 30 18:25 /tmp/p19pack/port-combo/bench/bench
+-rwxr-xr-x  1 meganrowlinson  wheel  284184 Sep 30 18:48 /tmp/p19pack/port/bench/bench
+gated-bench start mode=AB-interleaved runs=1 reps=2 levels=all ncpu=8 pin=taskpolicy-t0l0 base=/tmp/p19pack/port/bench/bench new=/tmp/p19pack/port-combo/bench/bench force=0 fakeload=none
+run 1: gate PASS load1=1.98 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=48
+run 1: gate PASS load1=1.98 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=48
+gated-bench DONE runs=1
+SLOT-SMOKE-EXIT=0

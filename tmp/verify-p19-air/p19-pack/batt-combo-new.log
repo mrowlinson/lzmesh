@@ -1,0 +1,9 @@
+DONE new-full-s7 rc=1 cells=5264 fail=9 {'ENC_DIFF': 9} 661.9s
+DONE new-full-s3 rc=1 cells=7520 fail=13 {'ENC_DIFF': 13} 905.3s
+DONE new-full-s4 rc=1 cells=7520 fail=24 {'ENC_DIFF': 24} 906.8s
+DONE new-full-s0 rc=0 cells=7520 fail=0 {} 907.3s
+DONE new-full-s5 rc=1 cells=7520 fail=11 {'ENC_DIFF': 11} 907.8s
+DONE new-full-s6 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 908.3s
+DONE new-full-s1 rc=0 cells=7520 fail=0 {} 908.9s
+DONE new-full-s2 rc=1 cells=7520 fail=17 {'ENC_DIFF': 17} 909.1s
+CHUNK-DONE jobs-newonly.txt
