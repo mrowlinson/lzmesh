@@ -178,8 +178,10 @@ finder/pack freebie (<bar for this lane, no dedicated slot).
 - Filed: QUESTION-p16-close-1 (k2 rule), -2 (qlink proof),
   -3 (C1/C2 report + close-confirm). Consumed: ANSWER-p16-close-1
   (span=len rule + C1/C2 design; p15-parse-2 pointer corrected),
-  ANSWER-p16-close-2 (qlink 2-reader audit + B-QLINKDEAD design).
-  Polls: open/bed/impl/gate/D/E/TBD-final.
+  ANSWER-p16-close-2 (qlink 2-reader audit + B-QLINKDEAD design),
+  ANSWER-p16-close-3 (k2 triple-locked CLOSE: span=len-peekbit exact
+  to 2 decimals both cells, 0-outside, B-SPANTUNC expect-close run
+  skipped below-bar). Polls: open/bed/impl/gate/D/E/A3/TBD-final.
 - Claim filed (THIRD slot), removed at close. No push.
 
 ## 6. gates (Air, oracle 24/24 IDENT sha 1e627ce5)
