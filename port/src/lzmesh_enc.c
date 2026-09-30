@@ -12022,11 +12022,54 @@ static void lzmesh_w9_prev_record(uint32_t *qlink, uint32_t cur, size_t i) {
 /* I5 direct (L9): h3+h2 unconditional, +h1 iff H1 on. le = last take end
  * (litrun at pos = pos-le; le>=pos forces litrun 0; le=0 keeps stock for
  * unknown contexts since pos>0 reads deep). */
-/* S-DIRECTDEL (P19-RED): lzmesh_i5_direct deleted with all 8 call sites.
- * B-DIRECTFULL: whole-direct no-op byte-identical over FULL (91=91),
- * holdout (3=3) + fresh (9=9), NEW=0 FIXED=0 (Air, oracle-gated).
- * No direct store is ever read; span/flood/init provide all coverage.
- * L9-only (zero L5 callers). SVSKIP-clean: deletions, no new branches. */
+static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
+                             const uint8_t *src, size_t size, size_t pos,
+                             unsigned hb, size_t le,
+                             const lzmesh_i5_mode *md,
+                             const unsigned char *i5m,
+                             const unsigned char *i5ts) {
+    if (pos + 3u <= size) {
+        uint32_t s3 = lzmesh_u2_h3(
+            (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
+        uint32_t cur = small[s3];
+        int kdskip = md->ho_f2
+            && cur != LZMESH_U2_EMPTY
+            && !lzmesh_i5_heq(src, size, cur, pos, 3u);
+        size_t lr = (pos > le) ? pos - le : 0u;
+        int f3skip = md->ho_f3 && lr == 0u
+            && cur != LZMESH_U2_EMPTY
+            && !lzmesh_i5_heq(src, size, cur, pos, 3u);
+        int nsskip = md->ho_ns ? lzmesh_veb_nostore(pos) : 0;
+        int tcskip = md->ho_tc
+            ? lzmesh_veb_tc_skip(src, size, pos, cur, i5m, i5ts)
+            : 0;
+        if (tcskip)
+            lzmesh_veb_tctr("direct3", pos, s3, cur);
+        if (md->ho_trh)
+            lzmesh_i5_tr(s3, pos, nsskip ? "direct3NS"
+                              : tcskip ? "direct3TC"
+                              : kdskip ? "direct3KD"
+                              : f3skip ? "direct3F3" : "direct3");
+        if (!kdskip && !f3skip && !nsskip && !tcskip) {
+            lzmesh_w9_prev_record(md->qlink, cur, pos);
+            small[s3] = (uint32_t)pos;
+        }
+        else if (f3skip && !kdskip && md->f3skip != NULL)
+            md->f3skip[s3] = (uint32_t)pos;
+    }
+    if (pos + 5u <= size) {
+        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
+        if (md->ho_trh)
+            lzmesh_i5_tr(s, pos, "direct");
+        big[s] = (uint32_t)pos;
+    }
+    if (md->h1 && pos + 7u <= size) {
+        uint32_t s1 = lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb);
+        if (md->ho_trh)
+            lzmesh_i5_tr(s1, pos, "direct1");
+        big[s1] = (uint32_t)pos;
+    }
+}
 
 /* YF fwd decl (defined below; LANE-Y-E09FINDER L9 cut gate). */
 static int lzmesh_yf_l9cut_on(void);
@@ -12495,8 +12538,30 @@ static int lzmesh_t4_h3_on(void) {
     }
     return on;
 }
-/* S-DIRECTDEL: lzmesh_t4_peek_on + lzmesh_tc_peekrep_on deleted (sole
- * caller was the peek-store if; LZMESH_T4_PEEK/LZMESH_TC_PEEKREP retired). */
+static int lzmesh_t4_peek_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_T4_PEEK");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
+/* TC: r0-win peek-store skip (LANE-T-CONSUME). Skip iff r0 take dist>19
+ * (M3-window top): near rep wins (td<=19) keep the peek-store (s05-n129
+ * len2/d5 peek@13 must store), far rep wins skip it (s10 len6/d307
+ * peek@19801 + s02-sp len2-far must skip; len does NOT discriminate).
+ * The REP take-m still rides the T4 queue (pmok) in both arms.
+ * LZMESH_TC_PEEKREP=0 restores stock. Default skip-on. L9-only. */
+static int lzmesh_tc_peekrep_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_TC_PEEKREP");
+        on = (e == NULL || atoi(e) != 0);
+        init = 1;
+    }
+    return on;
+}
 /* U3: short-NEW-FAR take span immediate (LANE-U3). Default K=3
  * (LZMESH_U3_IMM overrides, 0=off): L9 NEW take with clen<=K and
  * cdist>19 runs i5_catchup immediately instead of queueing (s10-n63
@@ -12542,7 +12607,9 @@ static void lzmesh_t4_drain(int32_t *head, int32_t *prev, uint32_t *big,
     lzmesh_t4_in_drain = 1;
     for (k = 0u; k < q->n; k++) {
         lzmesh_t4_pend *p = &q->v[k];
-        /* S-DIRECTDEL site 1 (drain-pm): call deleted. */
+        if (p->pmok)
+            lzmesh_i5_direct(big, small, src, size, p->pm, hb, 0u, md,
+                               NULL, NULL);
         lzmesh_i5_catchup(head, prev, big, small, vis, src, size,
                           p->ins, p->m, p->end, hb, level, p->span_lo,
                           i5v, i5m, p->tdist, md);
@@ -12840,7 +12907,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
-    if (!lzmesh_i5_on(level)) /* S-DIRECTDEL site 2 (pos0): I5 leg deleted */
+    if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+        lzmesh_i5_direct(big, small, src, size, 0u, hb, 0u, &i5md,
+                             i5m, i5ts);
+    else
         lzmesh_h1_store_visit(head, prev, big, small, src, size, 0u, hb,
                               level, stored);
     while (pos < size) {
@@ -12960,7 +13030,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 lzmesh_t4_drain(head, prev, big, small, vis, src,
                                 size, hb, level, i5v, i5m, &i5md,
                                 &t4q);
-            if (!lzmesh_i5_on(level)) /* S-DIRECTDEL site 3 (cur-pre) */
+            if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+                lzmesh_i5_direct(big, small, src, size, pos, hb, 0u,
+                                     &i5md, i5m, i5ts);
+            else
                 lzmesh_h1_store_visit(head, prev, big, small, src, size,
                                       pos, hb, level, stored);
             pre_stored = 1;
@@ -12983,7 +13056,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 && lzmesh_i4_tier(src, size, pos + 1u, big, small, hb)
                     != 7)
                 hhave = 0;
-            /* S-DIRECTDEL site 5 (peek-store): f3_pp + store deleted. */
+            /* F3: peek pos captured; the peek-store moves below the
+             * lazy duels (outcome-known gating). n2 rep_best is
+             * table-free, so the move is query-neutral. */
+            size_t f3_pp = pos + 1u;
             if (lzmesh_t4_trace_on())
                 fprintf(stderr,
                         "T4PEEK pos=%u cur=%u@%u r0=%d:%u@%u h=%d:%u@%u\n",
@@ -13062,7 +13138,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                         &n2len, &n2dist, level,
                                         lzmesh_u8_relax_on() ? 1 : 0)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
-                    /* S-DIRECTDEL site 4 (+2leg): call deleted. */
+                    lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
+                                     last_end, &i5md, i5m, i5ts);
                     if (i5v != NULL)
                         i5v[pos + 1u] = 1u;
                     litrun += 2u;
@@ -13074,8 +13151,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     chal_win = 1;
                 }
             }
-            /* S-DIRECTDEL: HISTORICAL (peek-store deleted, B-DIRECTFULL
-             * IDENT). Was — T4: L9 peek direct-stores peek pos (LANE-T4), moved below
+            /* T4: L9 peek direct-stores peek pos (LANE-T4), moved below
              * the lazy duels for F3 outcome-known gating (query-neutral:
              * n2 rep_best is table-free; +2leg-direct already covers the
              * +2-won LIT case with the same predicate). F3: cur-win =>
@@ -13088,7 +13164,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * 19801/d6, oracle reads older 19743/d64; pox KO/KP/KM bed).
              * h-win (NEW) keeps the store (Q5 NEW-m immediate 183/183).
              * LZMESH_TC_PEEKREP=0 restores stock. L9-only. */
-            /* (peek-store if deleted: see S-DIRECTDEL site 5 above.) */
+            if (level == 9 && lzmesh_t4_peek_on() && pos != f3_pp + 1u
+                && !(lzmesh_tc_peekrep_on() && chal_win && cis_rep
+                     && cdist > 19u)) {
+                size_t f3_le = chal_win ? 0u : f3_pp;
+                lzmesh_i5_direct(big, small, src, size, f3_pp, hb, f3_le,
+                                 &i5md, i5m, i5ts);
+            }
             /* J3 +2 leg (L5 only): both +1 legs lost; rep0-only at P+2
              * (hint-sec4 third challenger; u3_lazy_decide semantics).
              * The skipped P+1 is consumed as a literal.
@@ -13162,7 +13244,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                              i5m, i5ts);
                 if (i5v != NULL)
                     i5v[pos] = 1u;
-                /* S-DIRECTDEL site 6 (walk-land): call deleted. */
+                if (!((i5md.run) & 1)
+                    || !lzmesh_i5_isrun(src, size, pos))
+                    lzmesh_i5_direct(big, small, src, size, pos, hb, last_end,
+                                     &i5md, i5m, i5ts);
                 if (pos + step > size)
                     step = size - pos;
                 if (step > 1u)
@@ -13400,10 +13485,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         && lzmesh_i5_heq(src, size, cur, m, 3u))
                         t4_o4_skip = 1;
                 }
-                /* VEB: take-m mark for T-COMB legs (direct(m) deleted,
-                 * S-DIRECTDEL site 7). */
+                /* VEB: mark take-m BEFORE direct(m) so T-COMB legs see it
+                 * (direct(m) must not self-skip; drain already ran above). */
                 if (i5m != NULL)
                     i5m[m] = 1u;
+                if (!chal_win && !pre_stored && !cis_rep)
+                    lzmesh_i5_direct(big, small, src, size, m, hb, 0u,
+                                     &i5md, i5m, i5ts);
                 if (i5v != NULL) {
                     i5v[m] = 1u;
                     i5m[m] = 1u;
@@ -13440,8 +13528,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             } else {
                 if (!chal_win && !pre_stored) {
                     if (lzmesh_i5_on(level)) { /* I5: h2/h3 only, no h1 */
-                        /* S-DIRECTDEL: HISTORICAL (o4-guarded store deleted).
-                         * === O4 L9 rep-M joint-h3-head-eq guard (LANE-O4) ===
+                        /* === O4 L9 rep-M joint-h3-head-eq guard (LANE-O4) ===
                          * Bedded black-box (tmp/o4/o4repbed5.py 22/22):
                          * oracle stores rep-take-M iff h3-occupant
                          * empty/head-neq (noQ READ-M 6/6, Qneq READ-M 6/6);
@@ -13453,11 +13540,26 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                          * RL!=2, first-take s15-n1024) so fire only
                          * inside: RL2 + run1 + nonfirst + lit-occupant
                          * (i5v, not take-m). L9-only. */
-                        /* S-DIRECTDEL site 8 (take-m o4): o4-guarded
-                         * store + guard computation deleted (B-DIRECTFULL
-                         * IDENT). VEB take-m mark kept (T-COMB legs). */
+                        int o4_skip = 0;
+                        if (lzmesh_o4_on() && cis_rep && clen == 2u
+                            && m > ins && (m - ins) == 1u && ins != 1u
+                            && m + 3u <= size) {
+                            uint32_t s = lzmesh_u2_h3(
+                                (uint32_t)lzmesh_u2_load_n(src + m, 3u));
+                            uint32_t cur = small[s];
+                            if (cur != LZMESH_U2_EMPTY && i5v != NULL
+                                && i5m != NULL && (size_t)cur < size
+                                && i5v[cur] && !i5m[cur]
+                                && lzmesh_i5_heq(src, size, cur, m, 3u))
+                                o4_skip = 1;
+                        }
+                        /* VEB: mark take-m BEFORE direct(m) so T-COMB legs
+                         * see it (direct(m) must not self-skip). */
                         if (i5m != NULL)
                             i5m[m] = 1u;
+                        if (!o4_skip)
+                            lzmesh_i5_direct(big, small, src, size, m, hb, 0u,
+                                             &i5md, i5m, i5ts);
                     } else
                         lzmesh_h1_store_visit(head, prev, big, small, src,
                                               size, m, hb, level, stored);
