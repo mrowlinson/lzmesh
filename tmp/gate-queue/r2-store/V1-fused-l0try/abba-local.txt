@@ -1,0 +1,11 @@
+V1-fused-l0try LOCAL ABBA (box loaded; order-balanced pair ratios, NOT a gate claim)
+bed: beds/abba.c (dlopen base-vs-V1, ABBA order per rep, n=90 pairs/cell)
+build: -O2 -std=c11, in-process lzmesh_encode e00
+
+text-256k e00  bytes IDENT  speedup(base/V1): p25=3.133 med=3.182 p75=3.233
+mixed-128k e00 bytes IDENT  speedup(base/V1): p25=3.235 med=3.380 p75=3.627
+rand-262144 e00 bytes IDENT speedup(base/V1): p25=2.049 med=2.082 p75=2.108
+ramp-95 e00    bytes IDENT  speedup(base/V1): p25=3.546 med=3.639 p75=3.783
+intermediates: V2-stream-only 2.12x text / 2.41x mixed; symloop-unroll-only 1.23x text.
+note: sequential (non-interleaved) medians were load-confused (5.1x vs 2.1x pair-med
+on one run) and are not quoted. Air gate adjudicates.
