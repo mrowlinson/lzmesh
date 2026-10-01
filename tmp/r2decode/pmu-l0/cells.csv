@@ -1,0 +1,55 @@
+tag,mode,side,reps,metric,display,nbuckets,sum
+branch-v1-r1,branch,v1,300,branch,"Branches",2147,5.21641e+08
+branch-v1-r1,branch,v1,300,cycle,"Cycles",2145,4.24999e+08
+branch-v1-r1,branch,v1,300,taken_branch,"Taken Branches",2059,2.46026e+08
+branch-v2-r1,branch,v2,300,branch,"Branches",486,1.18242e+08
+branch-v2-r1,branch,v2,300,cycle,"Cycles",487,2.04405e+08
+branch-v2-r1,branch,v2,300,taken_branch,"Taken Branches",451,2.50647e+07
+l1d-v1-r1,l1d,v1,300,cycle,"Cycles",785,4.07009e+08
+l1d-v1-r1,l1d,v1,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",447,3.01884e+06
+l1d-v1-r1,l1d,v1,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",370,8.60788e+06
+l1d-v1-r1,l1d,v1,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",375,1.04702e+06
+l1d-v1-r1,l1d,v1,300,ld_uop_spec,"Load Micro-operations (Speculative)",785,4.30661e+08
+l1d-v1-r1,l1d,v1,300,st_uop_spec,"Store Micro-operations (Speculative)",762,2.28797e+08
+l1d-v2-r1,l1d,v2,300,cycle,"Cycles",685,2.03099e+08
+l1d-v2-r1,l1d,v2,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",500,3.35684e+06
+l1d-v2-r1,l1d,v2,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",465,8.28026e+06
+l1d-v2-r1,l1d,v2,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",401,1.08601e+06
+l1d-v2-r1,l1d,v2,300,ld_uop_spec,"Load Micro-operations (Speculative)",685,2.55876e+08
+l1d-v2-r1,l1d,v2,300,st_uop_spec,"Store Micro-operations (Speculative)",664,9.21955e+07
+branch-v1-r2,branch,v1,300,branch,"Branches",722,5.22494e+08
+branch-v1-r2,branch,v1,300,cycle,"Cycles",729,4.09261e+08
+branch-v1-r2,branch,v1,300,taken_branch,"Taken Branches",715,2.47305e+08
+branch-v2-r2,branch,v2,300,branch,"Branches",519,1.18242e+08
+branch-v2-r2,branch,v2,300,cycle,"Cycles",526,2.0413e+08
+branch-v2-r2,branch,v2,300,taken_branch,"Taken Branches",499,2.50593e+07
+l1d-v1-r2,l1d,v1,300,cycle,"Cycles",1242,4.09865e+08
+l1d-v1-r2,l1d,v1,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",642,3.32125e+06
+l1d-v1-r2,l1d,v1,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",612,8.84483e+06
+l1d-v1-r2,l1d,v1,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",482,969719
+l1d-v1-r2,l1d,v1,300,ld_uop_spec,"Load Micro-operations (Speculative)",1231,4.31237e+08
+l1d-v1-r2,l1d,v1,300,st_uop_spec,"Store Micro-operations (Speculative)",1199,2.28658e+08
+l1d-v2-r2,l1d,v2,300,cycle,"Cycles",602,2.02782e+08
+l1d-v2-r2,l1d,v2,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",462,3.2471e+06
+l1d-v2-r2,l1d,v2,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",419,8.45359e+06
+l1d-v2-r2,l1d,v2,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",399,1.09494e+06
+l1d-v2-r2,l1d,v2,300,ld_uop_spec,"Load Micro-operations (Speculative)",588,2.55754e+08
+l1d-v2-r2,l1d,v2,300,st_uop_spec,"Store Micro-operations (Speculative)",573,9.2268e+07
+branch-v1-r3,branch,v1,300,branch,"Branches",1243,5.22236e+08
+branch-v1-r3,branch,v1,300,cycle,"Cycles",1246,4.20734e+08
+branch-v1-r3,branch,v1,300,taken_branch,"Taken Branches",1233,2.47233e+08
+branch-v2-r3,branch,v2,300,branch,"Branches",495,1.18234e+08
+branch-v2-r3,branch,v2,300,cycle,"Cycles",502,2.01311e+08
+branch-v2-r3,branch,v2,300,taken_branch,"Taken Branches",474,2.50462e+07
+l1d-v1-r3,l1d,v1,300,cycle,"Cycles",1433,4.19346e+08
+l1d-v1-r3,l1d,v1,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",684,3.54956e+06
+l1d-v1-r3,l1d,v1,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",600,8.48225e+06
+l1d-v1-r3,l1d,v1,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",493,981742
+l1d-v1-r3,l1d,v1,300,ld_uop_spec,"Load Micro-operations (Speculative)",1410,4.31268e+08
+l1d-v1-r3,l1d,v1,300,st_uop_spec,"Store Micro-operations (Speculative)",1362,2.28622e+08
+l1d-v2-r3,l1d,v2,300,cycle,"Cycles",133,1.9617e+08
+l1d-v2-r3,l1d,v2,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",131,2.80234e+06
+l1d-v2-r3,l1d,v2,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",131,8.43426e+06
+l1d-v2-r3,l1d,v2,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",127,1.0262e+06
+l1d-v2-r3,l1d,v2,300,ld_uop_spec,"Load Micro-operations (Speculative)",132,2.55025e+08
+l1d-v2-r3,l1d,v2,300,st_uop_spec,"Store Micro-operations (Speculative)",131,9.2234e+07
