@@ -1,0 +1,267 @@
+== r3gate start 2026-10-01T20:26:58Z ==
+== serial-slot guard ==
+SLOT-OK
+== box facts ==
+16:26  up 2 days,  7:05, 3 users, load averages: 1.06 1.13 1.15
+8
+27.0.1
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+EXPECT_SHA=d8726b6dd82e56849ae8c52fad1ca491b39174c3 (lanes/lane-4 R2-shipped base)
+EXPECT_ENC_MD5=1cdcc2a9b40b887fc708a349277070c0
+EXPECT_DEC_MD5=dcfcb8832355526a13479aca8427e1a4
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/src/lzmesh_enc.c) = 1cdcc2a9b40b887fc708a349277070c0
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/src/lzmesh_dec.c) = dcfcb8832355526a13479aca8427e1a4
+TREE-PIN-OK
+== corpus pins ==
+text-256k.bin 262144 7633900ae8d541e0d5baa6e95cec36ea3f13ecaeff078ab8f8b4ce329cc60a36
+mixed-128k.bin 131072 7811cfed145bdaa62420ca9ea5d633ef3d4cc7848500b465c8ac3aa6dc3d49ce
+zeros-64k.bin 65536 de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31
+text-256k.bin OK
+mixed-128k.bin OK
+zeros-64k.bin OK
+CORPUS-PIN-OK
+== variant file pins ==
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/air/r3gate/var-enc9-enc.c) = 2358776d0181fec0cb5b954af7478c15
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/air/r3gate/var-mixdec-dec.c) = e9fa0b68b873da3a3108337010854720
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/air/r3gate/var-textdec-dec.c) = 1b2498d3952663f3692267af4d16d738
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/air/r3gate/var-uniondec-dec.c) = 1b83ad31a1890d34ab9012d2824252ce
+VAR-PIN-OK
+== oracle-gate 24/24 (HALT-class) ==
+vecs=24 sha=1e627ce5e114d6d7e8d8096a0a6adeb9d5f902f1e2fc60d124dd486bbe858a05
+ORACLE-GATE-24/24-PASS
+===== label base (2026-10-01T20:26:59Z) =====
+label-pins enc=1cdcc2a9b40b887fc708a349277070c0 dec=dcfcb8832355526a13479aca8427e1a4
+echo "EXPECT_ENC_MD5=1cdcc2a9b40b887fc708a349277070c0"
+echo "EXPECT_DEC_MD5=dcfcb8832355526a13479aca8427e1a4"
+label-base air_matrix rc=0
+restored: 1cdcc2a9b40b887fc708a349277070c0 dcfcb8832355526a13479aca8427e1a4
+===== label textdec (2026-10-01T20:37:16Z) =====
+label-pins enc=1cdcc2a9b40b887fc708a349277070c0 dec=1b2498d3952663f3692267af4d16d738
+echo "EXPECT_ENC_MD5=1cdcc2a9b40b887fc708a349277070c0"
+echo "EXPECT_DEC_MD5=1b2498d3952663f3692267af4d16d738"
+label-textdec air_matrix rc=0
+restored: 1cdcc2a9b40b887fc708a349277070c0 dcfcb8832355526a13479aca8427e1a4
+===== label mixdec (2026-10-01T20:47:33Z) =====
+label-pins enc=1cdcc2a9b40b887fc708a349277070c0 dec=e9fa0b68b873da3a3108337010854720
+echo "EXPECT_ENC_MD5=1cdcc2a9b40b887fc708a349277070c0"
+echo "EXPECT_DEC_MD5=e9fa0b68b873da3a3108337010854720"
+label-mixdec air_matrix rc=0
+restored: 1cdcc2a9b40b887fc708a349277070c0 dcfcb8832355526a13479aca8427e1a4
+===== label uniondec (2026-10-01T20:57:51Z) =====
+label-pins enc=1cdcc2a9b40b887fc708a349277070c0 dec=1b83ad31a1890d34ab9012d2824252ce
+echo "EXPECT_ENC_MD5=1cdcc2a9b40b887fc708a349277070c0"
+echo "EXPECT_DEC_MD5=1b83ad31a1890d34ab9012d2824252ce"
+label-uniondec air_matrix rc=0
+restored: 1cdcc2a9b40b887fc708a349277070c0 dcfcb8832355526a13479aca8427e1a4
+===== label enc9 (2026-10-01T21:08:08Z) =====
+label-pins enc=2358776d0181fec0cb5b954af7478c15 dec=dcfcb8832355526a13479aca8427e1a4
+echo "EXPECT_ENC_MD5=2358776d0181fec0cb5b954af7478c15"
+echo "EXPECT_DEC_MD5=dcfcb8832355526a13479aca8427e1a4"
+label-enc9 air_matrix rc=0
+restored: 1cdcc2a9b40b887fc708a349277070c0 dcfcb8832355526a13479aca8427e1a4
+===== label allunion (2026-10-01T21:18:25Z) =====
+label-pins enc=2358776d0181fec0cb5b954af7478c15 dec=1b83ad31a1890d34ab9012d2824252ce
+echo "EXPECT_ENC_MD5=2358776d0181fec0cb5b954af7478c15"
+echo "EXPECT_DEC_MD5=1b83ad31a1890d34ab9012d2824252ce"
+label-allunion air_matrix rc=0
+restored: 1cdcc2a9b40b887fc708a349277070c0 dcfcb8832355526a13479aca8427e1a4
+RAN_LABELS=[ base textdec mixdec uniondec enc9 allunion]
+RESTORE-OK
+== verdicts base-vs-each (matrix/port) ==
+base: runs=10 load1 1.03-1.67 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+opt : runs=10 load1 0.92-1.49 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 352.47 (263.67-381.68) opt 352.63 (264.20-382.26) uplift +0.0% n=70/70 OVERLAP
+  L1: base 91.58 (90.53-92.49) opt 91.52 (90.15-92.46) uplift -0.1% n=70/70 OVERLAP
+  L5: base 83.28 (82.37-83.50) opt 83.06 (82.21-83.36) uplift -0.3% n=70/70 OVERLAP
+  L9: base 55.29 (54.55-55.47) opt 55.21 (54.51-55.40) uplift -0.1% n=70/70 OVERLAP
+--- text-256k.bin dec ---
+  L0: base 1228.86 (907.38-1295.34) opt 1198.29 (1017.98-1295.34) uplift -2.5% n=70/70 OVERLAP
+  L1: base 252.27 (249.50-254.07) opt 372.02 (364.43-373.69) uplift +47.5% n=70/70 SEPARATED(opt faster)
+  L5: base 257.47 (255.36-259.07) opt 381.10 (373.13-384.02) uplift +48.0% n=70/70 SEPARATED(opt faster)
+  L9: base 259.47 (256.41-261.23) opt 381.68 (375.94-386.46) uplift +47.1% n=70/70 SEPARATED(opt faster)
+--- mixed-128k.bin enc ---
+  L0: base 257.73 (245.10-259.39) opt 257.20 (245.05-259.34) uplift -0.2% n=70/70 OVERLAP
+  L1: base 114.26 (112.01-115.74) opt 113.84 (112.15-115.74) uplift -0.4% n=70/70 OVERLAP
+  L5: base 103.73 (101.87-104.69) opt 103.61 (101.94-104.26) uplift -0.1% n=70/70 OVERLAP
+  L9: base 66.74 (63.78-67.28) opt 66.58 (63.87-67.24) uplift -0.2% n=70/70 OVERLAP
+--- mixed-128k.bin dec ---
+  L0: base 1231.56 (1135.34-1237.62) opt 1225.49 (1136.36-1237.62) uplift -0.5% n=70/70 OVERLAP
+  L1: base 589.62 (555.56-606.80) opt 774.00 (706.21-801.28) uplift +31.3% n=70/70 SEPARATED(opt faster)
+  L5: base 611.25 (560.54-631.31) opt 827.81 (752.56-862.67) uplift +35.4% n=70/70 SEPARATED(opt faster)
+  L9: base 581.40 (538.79-600.96) opt 791.14 (705.82-822.37) uplift +36.1% n=70/70 SEPARATED(opt faster)
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1520.76-1524.39) opt 1024.59 (1008.06-1024.59) uplift -32.8% n=70/70 SEPARATED(opt slower)
+  L1: base 2976.19 (2976.19-3125.00) opt 1524.39 (1524.39-1524.39) uplift -48.8% n=70/70 SEPARATED(opt slower)
+  L5: base 2976.19 (2840.91-3125.00) opt 1524.39 (1524.39-1524.39) uplift -48.8% n=70/70 SEPARATED(opt slower)
+  L9: base 3050.60 (2976.19-3125.00) opt 1524.39 (1488.10-1524.39) uplift -50.0% n=70/70 SEPARATED(opt slower)
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=65/63 OVERLAP
+  L1: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+verdicts: 10 SEPARATED, 14 OVERLAP
+base: runs=10 load1 1.03-1.67 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+opt : runs=10 load1 1.04-2.13 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 352.47 (263.67-381.68) opt 372.88 (267.84-382.85) uplift +5.8% n=70/70 OVERLAP
+  L1: base 91.58 (90.53-92.49) opt 91.39 (88.59-92.32) uplift -0.2% n=70/70 OVERLAP
+  L5: base 83.28 (82.37-83.50) opt 82.56 (79.82-83.00) uplift -0.9% n=70/70 OVERLAP
+  L9: base 55.29 (54.55-55.47) opt 55.09 (52.09-55.40) uplift -0.4% n=70/70 OVERLAP
+--- text-256k.bin dec ---
+  L0: base 1228.86 (907.38-1295.34) opt 1272.34 (1038.82-1302.08) uplift +3.5% n=70/70 OVERLAP
+  L1: base 252.27 (249.50-254.07) opt 364.17 (351.62-367.65) uplift +44.4% n=70/70 SEPARATED(opt faster)
+  L5: base 257.47 (255.36-259.07) opt 371.47 (360.70-375.38) uplift +44.3% n=70/70 SEPARATED(opt faster)
+  L9: base 259.47 (256.41-261.23) opt 373.41 (363.11-378.21) uplift +43.9% n=70/70 SEPARATED(opt faster)
+--- mixed-128k.bin enc ---
+  L0: base 257.73 (245.10-259.39) opt 256.41 (244.62-259.88) uplift -0.5% n=70/70 OVERLAP
+  L1: base 114.26 (112.01-115.74) opt 112.87 (107.57-115.42) uplift -1.2% n=70/70 OVERLAP
+  L5: base 103.73 (101.87-104.69) opt 103.22 (100.37-104.43) uplift -0.5% n=70/70 OVERLAP
+  L9: base 66.74 (63.78-67.28) opt 66.40 (62.43-67.24) uplift -0.5% n=70/70 OVERLAP
+--- mixed-128k.bin dec ---
+  L0: base 1231.56 (1135.34-1237.62) opt 1237.62 (1136.36-1250.00) uplift +0.5% n=70/70 OVERLAP
+  L1: base 589.62 (555.56-606.80) opt 741.85 (682.69-767.34) uplift +25.8% n=70/70 SEPARATED(opt faster)
+  L5: base 611.25 (560.54-631.31) opt 827.81 (757.12-862.07) uplift +35.4% n=70/70 SEPARATED(opt faster)
+  L9: base 581.40 (538.79-600.96) opt 781.25 (706.21-811.69) uplift +34.4% n=70/70 SEPARATED(opt faster)
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1520.76-1524.39) opt 1524.39 (1450.18-1524.39) uplift +0.0% n=70/70 OVERLAP
+  L1: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 2976.19 (2840.91-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 3050.60 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift -2.4% n=70/70 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=65/62 OVERLAP
+  L1: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+verdicts: 6 SEPARATED, 18 OVERLAP
+base: runs=10 load1 1.03-1.67 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+opt : runs=10 load1 1.16-1.39 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 352.47 (263.67-381.68) opt 351.57 (286.95-382.26) uplift -0.3% n=70/70 OVERLAP
+  L1: base 91.58 (90.53-92.49) opt 91.71 (90.21-92.49) uplift +0.1% n=70/70 OVERLAP
+  L5: base 83.28 (82.37-83.50) opt 83.26 (82.72-83.48) uplift -0.0% n=70/70 OVERLAP
+  L9: base 55.29 (54.55-55.47) opt 55.22 (54.59-55.42) uplift -0.1% n=70/70 OVERLAP
+--- text-256k.bin dec ---
+  L0: base 1228.86 (907.38-1295.34) opt 1204.09 (1034.62-1302.08) uplift -2.0% n=70/70 OVERLAP
+  L1: base 252.27 (249.50-254.07) opt 361.79 (356.58-363.90) uplift +43.4% n=70/70 SEPARATED(opt faster)
+  L5: base 257.47 (255.36-259.07) opt 368.19 (363.90-370.37) uplift +43.0% n=70/70 SEPARATED(opt faster)
+  L9: base 259.47 (256.41-261.23) opt 370.92 (367.05-373.13) uplift +43.0% n=70/70 SEPARATED(opt faster)
+--- mixed-128k.bin enc ---
+  L0: base 257.73 (245.10-259.39) opt 258.53 (245.58-260.42) uplift +0.3% n=70/70 OVERLAP
+  L1: base 114.26 (112.01-115.74) opt 114.16 (112.30-115.75) uplift -0.1% n=70/70 OVERLAP
+  L5: base 103.73 (101.87-104.69) opt 104.17 (102.54-104.78) uplift +0.4% n=70/70 OVERLAP
+  L9: base 66.74 (63.78-67.28) opt 66.72 (64.13-67.31) uplift -0.0% n=70/70 OVERLAP
+--- mixed-128k.bin dec ---
+  L0: base 1231.56 (1135.34-1237.62) opt 1237.62 (1146.79-1250.00) uplift +0.5% n=70/70 OVERLAP
+  L1: base 589.62 (555.56-606.80) opt 757.58 (686.81-771.60) uplift +28.5% n=70/70 SEPARATED(opt faster)
+  L5: base 611.25 (560.54-631.31) opt 838.93 (748.50-856.16) uplift +37.2% n=70/70 SEPARATED(opt faster)
+  L9: base 581.40 (538.79-600.96) opt 786.16 (709.83-801.28) uplift +35.2% n=70/70 SEPARATED(opt faster)
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1520.76-1524.39) opt 1524.39 (1520.76-1524.39) uplift +0.0% n=70/70 OVERLAP
+  L1: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 2976.19 (2840.91-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 3050.60 (2976.19-3125.00) opt 3125.00 (2976.19-3125.00) uplift +2.4% n=70/70 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=65/65 OVERLAP
+  L1: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+verdicts: 6 SEPARATED, 18 OVERLAP
+base: runs=10 load1 1.03-1.67 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+opt : runs=10 load1 0.98-1.40 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 352.47 (263.67-381.68) opt 359.07 (267.45-381.68) uplift +1.9% n=70/70 OVERLAP
+  L1: base 91.58 (90.53-92.49) opt 91.41 (89.96-92.22) uplift -0.2% n=70/70 OVERLAP
+  L5: base 83.28 (82.37-83.50) opt 83.24 (82.26-83.48) uplift -0.0% n=70/70 OVERLAP
+  L9: base 55.29 (54.55-55.47) opt 54.70 (54.01-54.91) uplift -1.1% n=70/70 OVERLAP
+--- text-256k.bin dec ---
+  L0: base 1228.86 (907.38-1295.34) opt 1235.18 (993.18-1295.34) uplift +0.5% n=70/70 OVERLAP
+  L1: base 252.27 (249.50-254.07) opt 252.40 (248.98-254.07) uplift +0.1% n=70/70 OVERLAP
+  L5: base 257.47 (255.36-259.07) opt 257.33 (255.36-259.07) uplift -0.1% n=70/70 OVERLAP
+  L9: base 259.47 (256.41-261.23) opt 259.74 (256.65-260.96) uplift +0.1% n=70/70 OVERLAP
+--- mixed-128k.bin enc ---
+  L0: base 257.73 (245.10-259.39) opt 256.94 (245.05-259.34) uplift -0.3% n=70/70 OVERLAP
+  L1: base 114.26 (112.01-115.74) opt 114.42 (112.71-116.08) uplift +0.1% n=70/70 OVERLAP
+  L5: base 103.73 (101.87-104.69) opt 103.78 (102.28-104.71) uplift +0.0% n=70/70 OVERLAP
+  L9: base 66.74 (63.78-67.28) opt 65.31 (62.96-65.96) uplift -2.1% n=70/70 OVERLAP
+--- mixed-128k.bin dec ---
+  L0: base 1231.56 (1135.34-1237.62) opt 1225.49 (1136.36-1237.62) uplift -0.5% n=70/70 OVERLAP
+  L1: base 589.62 (555.56-606.80) opt 589.62 (553.10-613.05) uplift +0.0% n=70/70 OVERLAP
+  L5: base 611.25 (560.54-631.31) opt 611.25 (560.54-628.14) uplift +0.0% n=70/70 OVERLAP
+  L9: base 581.40 (538.79-600.96) opt 584.11 (538.79-601.25) uplift +0.5% n=70/70 OVERLAP
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1520.76-1524.39) opt 1524.39 (1420.45-1524.39) uplift +0.0% n=70/70 OVERLAP
+  L1: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 2976.19 (2840.91-3125.00) opt 2976.19 (2962.66-3125.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 3050.60 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift -2.4% n=70/70 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=65/68 OVERLAP
+  L1: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+verdicts: 0 SEPARATED, 24 OVERLAP
+base: runs=10 load1 1.03-1.67 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+opt : runs=10 load1 1.09-3.22 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 352.47 (263.67-381.68) opt 352.57 (256.90-382.26) uplift +0.0% n=70/70 OVERLAP
+  L1: base 91.58 (90.53-92.49) opt 92.01 (90.80-92.91) uplift +0.5% n=70/70 OVERLAP
+  L5: base 83.28 (82.37-83.50) opt 83.24 (82.42-83.56) uplift -0.0% n=70/70 OVERLAP
+  L9: base 55.29 (54.55-55.47) opt 54.67 (54.06-54.84) uplift -1.1% n=70/70 OVERLAP
+--- text-256k.bin dec ---
+  L0: base 1228.86 (907.38-1295.34) opt 1247.82 (985.69-1302.08) uplift +1.5% n=70/70 OVERLAP
+  L1: base 252.27 (249.50-254.07) opt 361.79 (356.58-363.42) uplift +43.4% n=70/70 SEPARATED(opt faster)
+  L5: base 257.47 (255.36-259.07) opt 368.73 (365.50-370.92) uplift +43.2% n=70/70 SEPARATED(opt faster)
+  L9: base 259.47 (256.41-261.23) opt 370.92 (364.91-373.69) uplift +43.0% n=70/70 SEPARATED(opt faster)
+--- mixed-128k.bin enc ---
+  L0: base 257.73 (245.10-259.39) opt 258.00 (245.53-260.42) uplift +0.1% n=70/70 OVERLAP
+  L1: base 114.26 (112.01-115.74) opt 114.94 (112.92-116.82) uplift +0.6% n=70/70 OVERLAP
+  L5: base 103.73 (101.87-104.69) opt 104.30 (102.54-104.87) uplift +0.5% n=70/70 OVERLAP
+  L9: base 66.74 (63.78-67.28) opt 65.27 (63.09-66.03) uplift -2.2% n=70/70 OVERLAP
+--- mixed-128k.bin dec ---
+  L0: base 1231.56 (1135.34-1237.62) opt 1237.62 (1146.79-1250.00) uplift +0.5% n=70/70 OVERLAP
+  L1: base 589.62 (555.56-606.80) opt 755.29 (702.25-771.60) uplift +28.1% n=70/70 SEPARATED(opt faster)
+  L5: base 611.25 (560.54-631.31) opt 838.93 (762.20-856.16) uplift +37.2% n=70/70 SEPARATED(opt faster)
+  L9: base 581.40 (538.79-600.96) opt 783.71 (710.23-801.28) uplift +34.8% n=70/70 SEPARATED(opt faster)
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1520.76-1524.39) opt 1524.39 (1488.10-1524.39) uplift +0.0% n=70/70 OVERLAP
+  L1: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 2976.19 (2840.91-3125.00) opt 3125.00 (2976.19-3125.00) uplift +5.0% n=70/70 OVERLAP
+  L9: base 3050.60 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift -2.4% n=70/70 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=65/67 OVERLAP
+  L1: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 31250.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+verdicts: 6 SEPARATED, 18 OVERLAP
+== r3gate end 2026-10-01T21:28:43Z ==
+17:28  up 2 days,  8:07, 3 users, load averages: 1.18 1.37 1.37
+total 264
+drwxr-xr-x  24 meganrowlinson  staff    768 Oct  1 17:28 .
+drwxr-xr-x  19 meganrowlinson  staff    608 Oct  1 17:28 ..
+-rw-r--r--   1 meganrowlinson  staff   4591 Oct  1 17:18 air_matrix.allunion.sh
+-rw-r--r--   1 meganrowlinson  staff   4587 Oct  1 16:26 air_matrix.base.sh
+-rw-r--r--   1 meganrowlinson  staff   4587 Oct  1 17:08 air_matrix.enc9.sh
+-rw-r--r--   1 meganrowlinson  staff   4589 Oct  1 16:47 air_matrix.mixdec.sh
+-rw-r--r--   1 meganrowlinson  staff   4590 Oct  1 16:37 air_matrix.textdec.sh
+-rw-r--r--   1 meganrowlinson  staff   4591 Oct  1 16:57 air_matrix.uniondec.sh
+drwxr-xr-x   9 meganrowlinson  staff    288 Oct  1 17:28 allunion
+drwxr-xr-x   9 meganrowlinson  staff    288 Oct  1 16:37 base
+drwxr-xr-x   4 meganrowlinson  staff    128 Oct  1 16:26 basesrc
+-rw-r--r--   1 meganrowlinson  staff      0 Oct  1 16:26 build-oracle.log
+-rw-r--r--   1 meganrowlinson  staff   2773 Oct  1 17:28 cmp-allunion.txt
+-rw-r--r--   1 meganrowlinson  staff   2683 Oct  1 17:28 cmp-enc9.txt
+-rw-r--r--   1 meganrowlinson  staff   2774 Oct  1 17:28 cmp-mixdec.txt
+-rw-r--r--   1 meganrowlinson  staff   2835 Oct  1 17:28 cmp-textdec.txt
+-rw-r--r--   1 meganrowlinson  staff   2774 Oct  1 17:28 cmp-uniondec.txt
+drwxr-xr-x   9 meganrowlinson  staff    288 Oct  1 17:18 enc9
+-rw-r--r--   1 meganrowlinson  staff  17759 Oct  1 17:28 job-r3gate.log
+drwxr-xr-x   9 meganrowlinson  staff    288 Oct  1 16:57 mixdec
+-rw-r--r--   1 meganrowlinson  staff   4530 Oct  1 16:26 oracle-now.bin
+-rwxr-xr-x   1 meganrowlinson  staff  34064 Oct  1 16:26 oracle_probe
+drwxr-xr-x   9 meganrowlinson  staff    288 Oct  1 16:47 textdec
+drwxr-xr-x   9 meganrowlinson  staff    288 Oct  1 17:08 uniondec

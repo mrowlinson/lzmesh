@@ -1,0 +1,4 @@
+gated-bench start mode=single runs=1 reps=7 levels=0 ncpu=8 pin=taskpolicy-t0l0 base=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/abench new= force=0 fakeload=none
+run 1: gate PASS load1=1.00 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=14
+gated-bench DONE runs=1

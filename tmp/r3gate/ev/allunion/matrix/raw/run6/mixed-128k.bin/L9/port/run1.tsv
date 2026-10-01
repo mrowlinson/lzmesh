@@ -1,0 +1,18 @@
+# gated-bench v1 2026-10-01T21:24:37Z
+# bin /Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+# loadavg 1.43 1.67 1.46 ncpu 8 pin taskpolicy-t0l0
+# reps 7 levels 9 run 1-of-1
+mixed-128k.bin	9	enc	131072	32708	1991000
+mixed-128k.bin	9	enc	131072	32708	1930000
+mixed-128k.bin	9	enc	131072	32708	1922000
+mixed-128k.bin	9	enc	131072	32708	1907000
+mixed-128k.bin	9	enc	131072	32708	1904000
+mixed-128k.bin	9	enc	131072	32708	1894000
+mixed-128k.bin	9	enc	131072	32708	1898000
+mixed-128k.bin	9	dec	32708	131072	176000
+mixed-128k.bin	9	dec	32708	131072	167000
+mixed-128k.bin	9	dec	32708	131072	161000
+mixed-128k.bin	9	dec	32708	131072	160000
+mixed-128k.bin	9	dec	32708	131072	157000
+mixed-128k.bin	9	dec	32708	131072	156000
+mixed-128k.bin	9	dec	32708	131072	156000
