@@ -7,15 +7,16 @@ evidence: tmp/p23mirror/ (trapbed+trap.tsv, mkdense, ploop/oloop, job23a/b,
 air/remote/ raw TSVs+logs, smoke/) | oracle via oracle_probe plumbing ONLY
 (wall: no disassembly, no teardowns, no patents)
 
-## 0. HEADLINE (pending job23b gate at draft time)
+## 0. HEADLINE: SHIP V5b (target +21.8% SEP, FULL NEW=0, 0 slower)
 
 Strategy-class ANSWERED: oracle's observable decisions == port's at EVERY
 probed site (lazy cutoff 39|40, duel legs h/r0/n2 rules, scope frontier,
 sel coding, rep path, block routing) — 0 splits in 296 traps. Gap is
 SEARCH VOLUME not decisions: oracle length-slope 0.93ns/B vs port
-10.7ns/B (11.5x) + fixed 12ns vs 82ns/take. Ship candidate V5b
-(unconditional span stores: -168/+28, rules deleted, stores kept):
-smoke 4928/4928 NEW=0, units RC=0 x2 (local). Air FULL gate decides SHIP.
+10.7ns/B (11.5x) + fixed 12ns vs 82ns/take. SHIP: V5b unconditional-span
+(-168/+28, rules deleted, stores kept): FULL NEW=0 FIXED=2, units 4/4,
+target +21.8% SEPARATED (-1.29ms = 25% of gap), matrix 0 slower.
+Stack V5c+V5d pending (§8).
 
 ## 1. Decision census: oracle == port everywhere (296 traps, 0 splits)
 
@@ -63,9 +64,31 @@ tiling chains — kept). W9-on caveat: bedding tool (falsified wave-W),
 default-0 unaffected. Local: 10/10 sniff IDENT, smoke 4928 NEW=0, units
 RC=0 x2 modes, port_cli == validated copy bytes.
 
-## 4. Byte-identity gate (Air, job23b) [FILLED ON PULL]
+## 4. Byte-identity gate (Air, job23b): GREEN, NEW=0, FIXED=2
 
-## 5. Timing (Air, protocol v2, SINGLE n=70) [FILLED ON PULL]
+- oracle-gate 24/24 PASS (sha 1e627ce5); SMOKE-IDENT (79169) + ROUNDTRIP-OK.
+- FULL base vs V5b, 8 shards/side -P8 (57,904 cells/side): base=91 / new=90
+  ENC_DIFF, NEW=0 FIXED=1 (s62-n32768-alphabet e09; per-shard base
+  0/0/17/13/24/11/17/9 = P11 EXACT, new identical except s6 17->16).
+- HOLDOUT seeds 1000-1003: 3/3 same (NEW=0). FRESH seeds 2000-2003:
+  base=9/new=8, NEW=0 FIXED=1 (s2002-n100000-alphabet e09).
+  V5b IMPROVES parity (2 baseline diffs healed: unconditional stores hit
+  oracle's bytes where skip rules over-fired).
+- Units: new+base x default+scalar rc=0 all 4 (vectors staged; no artifact).
+- Sizes/pins unchanged (all corpus outputs byte-identical base-vs-new).
+
+## 5. Timing (Air, protocol v2): SHIP — target +21.8% SEP, 0 slower
+
+- SINGLE n=70 target (text-256k L9 enc, interleaved, load1 1.79, pin t0l0):
+  base 34.78 (34.42-35.10) vs V5b 42.35 (42.17-42.57) MiB/s = +21.8%
+  SEPARATED (V5b faster). Time: 7.19ms -> 5.90ms = -1.29ms = 25% of the
+  5.24ms gap (best single-site win to date; P21 lazy = 20%).
+- dense-60 L9 enc n=70: 3448us -> 2468us = 1.40x SEPARATED (-28.4%).
+  Slope-win confirmed (span-heavy input wins most).
+- Full matrix n=70 (3 corpus x 0159 x enc+dec): 2 SEPARATED (text L9 enc
+  +23.1%, mixed L9 enc +22.2%, both V5b-faster), 22 OVERLAP, 0 slower.
+  Dec cells all OVERLAP ~0 (enc-only change, as designed).
+- Raw: air/remote/job23b/ (log + cmp22 + cmp-target/dense60/full + TSVs).
 
 ## 6. Mailbox + hazards + protocol
 
