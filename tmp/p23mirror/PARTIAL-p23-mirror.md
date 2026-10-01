@@ -1,4 +1,4 @@
-# PARTIAL-p23-mirror (01:55 EDT; job23b 9/20 shards; V5c/V5d stacked-ready)
+# PARTIAL-p23-mirror (02:00 EDT; V5b SHIPPED; job23c stack gate running)
 
 lane: p23-mirror | base lanes/lane-4 @33bc3daf (tip verified, drift 0)
 branch: lanes/p23-mirror | worktree: tmp/wt-p23-mirror | port/ UNTOUCHED (V5
@@ -26,10 +26,16 @@ copies in scratch only until smoke signals)
    (bedding tool, falsified wave-W; default-0 unaffected).
    Ungated timing too noisy (box loaded) — Air decides magnitude.
 
+## SHIPPED: V5b (job23b GREEN)
+- FULL NEW=0 FIXED=2 (91->90 + holdout 3=3 + fresh 9->8), units 4/4 rc=0.
+- Target text L9 enc +21.8% SEPARATED (34.78->42.35 MiB/s, -1.29ms = 25%
+  of gap); dense-60 1.40x SEP; matrix 2 SEP-faster + 22 OVERLAP, 0 slower.
+- Committed 2153488c (port/ + lane file + raw TSVs).
+
 ## In flight
-- Air job23b (pid 81080): FULL 9/20 shards (base fails = baseline pattern
-  24/17/3...; SMOKE-IDENT + ROUNDTRIP-OK pre-passed) + holdout + fresh +
-  units x2x2 + SINGLE n=70 text + n=70 dense-60 + n=70 matrix. ETA ~02:20.
+- Air job23c (submitted 02:00): FULL + units + n=70 x3 for V5b+V5c+V5d
+  stack (port/ a381cb6a, +25/-109 on V5b, 0 warnings, local units RC=0,
+  sniff IDENT 9/9 vs base). ETA ~02:30.
 - Mailbox 2/2 CLOSED (A1+ADD1, A2); HINT-P23-STRATSHARE consumed. N1/N2
   withdrawn (ADD1); N3 CLOSED by job23a. answers/ re-checked 01:55.
 
