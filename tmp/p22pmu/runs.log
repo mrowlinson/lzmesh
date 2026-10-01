@@ -1,0 +1,302 @@
+metric-run start 2026-10-01T04:17:57Z
+=== bottlenecks-port-r1 2026-10-01T04:17:57Z load=406.31 823.86 855.11
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-port-r1.trace
+record-rc=0 bottlenecks-port-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/bottlenecks-port-r1.xml
+export-rc=0 bottlenecks-port-r1 size=7076672
+text-256k.bin	9	enc	262144	79169	8421000
+=== bottlenecks-orc-r1 2026-10-01T04:19:02Z load=939.84 902.12 882.39
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-orc-r1.trace
+record-rc=0 bottlenecks-orc-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/bottlenecks-orc-r1.xml
+export-rc=0 bottlenecks-orc-r1 size=5807941
+text-256k.bin	9	enc	262144	79169	1334000
+=== bottlenecks-nolazy-r1 2026-10-01T04:19:46Z load=983.98 919.48 889.73
+Starting recording with the CPU Counters template. Launching process: port_loop_nolazy. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-nolazy-r1.trace
+record-rc=0 bottlenecks-nolazy-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/bottlenecks-nolazy-r1.xml
+export-rc=0 bottlenecks-nolazy-r1 size=3686847
+text-256k.bin	9	enc	262144	79430	6888000
+=== l1d-port-r1 2026-10-01T04:20:14Z load=964.10 920.79 891.24
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-port-r1.trace
+record-rc=0 l1d-port-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/l1d-port-r1.xml
+export-rc=0 l1d-port-r1 size=4045197
+text-256k.bin	9	enc	262144	79169	8407000
+=== l1d-orc-r1 2026-10-01T04:20:35Z load=950.94 920.64 891.87
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-orc-r1.trace
+record-rc=0 l1d-orc-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/l1d-orc-r1.xml
+export-rc=0 l1d-orc-r1 size=3390993
+text-256k.bin	9	enc	262144	79169	1301000
+=== l1d-nolazy-r1 2026-10-01T04:20:57Z load=923.63 916.65 891.26
+Starting recording with the CPU Counters template. Launching process: port_loop_nolazy. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-nolazy-r1.trace
+record-rc=0 l1d-nolazy-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/l1d-nolazy-r1.xml
+export-rc=0 l1d-nolazy-r1 size=2754366
+text-256k.bin	9	enc	262144	79430	5782000
+=== branch-port-r1 2026-10-01T04:21:19Z load=923.03 917.36 892.13
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-port-r1.trace
+record-rc=0 branch-port-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/branch-port-r1.xml
+export-rc=0 branch-port-r1 size=1754389
+text-256k.bin	9	enc	262144	79169	9274000
+=== branch-orc-r1 2026-10-01T04:21:40Z load=907.44 914.15 891.56
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-orc-r1.trace
+record-rc=0 branch-orc-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/branch-orc-r1.xml
+export-rc=0 branch-orc-r1 size=1679315
+text-256k.bin	9	enc	262144	79169	1364000
+=== call-port-r1 2026-10-01T04:22:01Z load=828.84 896.35 885.87
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-port-r1.trace
+record-rc=0 call-port-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/call-port-r1.xml
+export-rc=0 call-port-r1 size=3654386
+text-256k.bin	9	enc	262144	79169	12089000
+=== call-orc-r1 2026-10-01T04:22:54Z load=739.02 861.78 873.68
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-orc-r1.trace
+record-rc=0 call-orc-r1
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/call-orc-r1.xml
+export-rc=0 call-orc-r1 size=1807145
+text-256k.bin	9	enc	262144	79169	1142000
+=== bottlenecks-port-r2 2026-10-01T04:23:20Z load=670.07 835.84 863.99
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-port-r2.trace
+record-rc=0 bottlenecks-port-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/bottlenecks-port-r2.xml
+export-rc=0 bottlenecks-port-r2 size=5100535
+text-256k.bin	9	enc	262144	79169	7604000
+=== bottlenecks-orc-r2 2026-10-01T04:24:10Z load=490.77 763.55 835.75
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-orc-r2.trace
+record-rc=0 bottlenecks-orc-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/bottlenecks-orc-r2.xml
+export-rc=0 bottlenecks-orc-r2 size=4529688
+text-256k.bin	9	enc	262144	79169	1281000
+=== bottlenecks-nolazy-r2 2026-10-01T04:24:52Z load=439.98 712.57 813.29
+Starting recording with the CPU Counters template. Launching process: port_loop_nolazy. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-nolazy-r2.trace
+record-rc=0 bottlenecks-nolazy-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/bottlenecks-nolazy-r2.xml
+export-rc=0 bottlenecks-nolazy-r2 size=3450059
+text-256k.bin	9	enc	262144	79430	34340000
+=== l1d-port-r2 2026-10-01T04:25:31Z load=420.08 677.57 796.48
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-port-r2.trace
+record-rc=0 l1d-port-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/l1d-port-r2.xml
+export-rc=0 l1d-port-r2 size=6958087
+text-256k.bin	9	enc	262144	79169	8791000
+=== l1d-orc-r2 2026-10-01T04:26:21Z load=427.75 639.60 775.61
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-orc-r2.trace
+record-rc=0 l1d-orc-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/l1d-orc-r2.xml
+export-rc=0 l1d-orc-r2 size=6522549
+text-256k.bin	9	enc	262144	79169	70160000
+=== l1d-nolazy-r2 2026-10-01T04:26:58Z load=393.35 606.29 757.28
+Starting recording with the CPU Counters template. Launching process: port_loop_nolazy. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-nolazy-r2.trace
+record-rc=0 l1d-nolazy-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/l1d-nolazy-r2.xml
+export-rc=0 l1d-nolazy-r2 size=2730597
+text-256k.bin	9	enc	262144	79430	6828000
+=== branch-port-r2 2026-10-01T04:27:20Z load=338.62 580.08 744.38
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-port-r2.trace
+record-rc=0 branch-port-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/branch-port-r2.xml
+export-rc=0 branch-port-r2 size=1534936
+text-256k.bin	9	enc	262144	79169	7279000
+=== branch-orc-r2 2026-10-01T04:27:37Z load=285.33 552.29 730.59
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-orc-r2.trace
+record-rc=0 branch-orc-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/branch-orc-r2.xml
+export-rc=0 branch-orc-r2 size=1641686
+text-256k.bin	9	enc	262144	79169	1351000
+=== call-port-r2 2026-10-01T04:27:55Z load=257.89 533.12 720.64
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-port-r2.trace
+record-rc=0 call-port-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/call-port-r2.xml
+export-rc=0 call-port-r2 size=1577896
+text-256k.bin	9	enc	262144	79169	8062000
+=== call-orc-r2 2026-10-01T04:28:10Z load=238.49 515.38 711.03
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-orc-r2.trace
+record-rc=0 call-orc-r2
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/call-orc-r2.xml
+export-rc=0 call-orc-r2 size=1387224
+text-256k.bin	9	enc	262144	79169	1329000
+=== bottlenecks-port-r3 2026-10-01T04:28:31Z load=225.84 494.30 698.91
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-port-r3.trace
+record-rc=0 bottlenecks-port-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/bottlenecks-port-r3.xml
+export-rc=0 bottlenecks-port-r3 size=7399609
+text-256k.bin	9	enc	262144	79169	31131000
+=== bottlenecks-orc-r3 2026-10-01T04:29:17Z load=280.73 468.85 677.87
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-orc-r3.trace
+record-rc=0 bottlenecks-orc-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/bottlenecks-orc-r3.xml
+export-rc=0 bottlenecks-orc-r3 size=5383323
+text-256k.bin	9	enc	262144	79169	1343000
+=== bottlenecks-nolazy-r3 2026-10-01T04:29:52Z load=282.19 448.10 661.86
+Starting recording with the CPU Counters template. Launching process: port_loop_nolazy. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-nolazy-r3.trace
+record-rc=0 bottlenecks-nolazy-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/bottlenecks-nolazy-r3.xml
+export-rc=0 bottlenecks-nolazy-r3 size=5547646
+text-256k.bin	9	enc	262144	79430	21479000
+=== l1d-port-r3 2026-10-01T04:30:43Z load=410.95 458.31 653.50
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-port-r3.trace
+record-rc=0 l1d-port-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/l1d-port-r3.xml
+export-rc=0 l1d-port-r3 size=5330811
+text-256k.bin	9	enc	262144	79169	88449000
+=== l1d-orc-r3 2026-10-01T04:31:25Z load=479.39 470.40 648.98
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-orc-r3.trace
+record-rc=0 l1d-orc-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/l1d-orc-r3.xml
+export-rc=0 l1d-orc-r3 size=4655889
+text-256k.bin	9	enc	262144	79169	1399000
+=== l1d-nolazy-r3 2026-10-01T04:31:48Z load=446.96 463.64 641.38
+Starting recording with the CPU Counters template. Launching process: port_loop_nolazy. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-nolazy-r3.trace
+record-rc=0 l1d-nolazy-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/l1d-nolazy-r3.xml
+export-rc=0 l1d-nolazy-r3 size=3329049
+text-256k.bin	9	enc	262144	79430	7076000
+=== branch-port-r3 2026-10-01T04:32:09Z load=403.89 452.68 633.31
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-port-r3.trace
+record-rc=0 branch-port-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/branch-port-r3.xml
+export-rc=0 branch-port-r3 size=2120998
+text-256k.bin	9	enc	262144	79169	8737000
+=== branch-orc-r3 2026-10-01T04:32:28Z load=384.87 445.05 626.38
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-orc-r3.trace
+record-rc=0 branch-orc-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/branch-orc-r3.xml
+export-rc=0 branch-orc-r3 size=1506983
+text-256k.bin	9	enc	262144	79169	1316000
+=== call-port-r3 2026-10-01T04:32:42Z load=372.48 439.41 621.19
+Starting recording with the CPU Counters template. Launching process: port_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-port-r3.trace
+record-rc=0 call-port-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/call-port-r3.xml
+export-rc=0 call-port-r3 size=2314952
+text-256k.bin	9	enc	262144	79169	8989000
+=== call-orc-r3 2026-10-01T04:33:10Z load=375.27 434.97 614.35
+Starting recording with the CPU Counters template. Launching process: orc_loop. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-orc-r3.trace
+record-rc=0 call-orc-r3
+Finished export to the file: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/wt-p22-pmu/tmp/p22pmu/exp/call-orc-r3.xml
+export-rc=0 call-orc-r3 size=2140869
+text-256k.bin	9	enc	262144	79169	1237000
+metric-run done 2026-10-01T04:33:24Z
