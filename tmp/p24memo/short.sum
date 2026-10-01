@@ -1,0 +1,11 @@
+text256k-e09: out=79169 bytes=IDENT dec=IDENT lazy=31948 r0w=96 hw=5263 n2w=14 skipped=9
+mixed128k-e09: out=32708 bytes=IDENT dec=IDENT lazy=5590 r0w=38 hw=896 n2w=3 skipped=13
+zeros64k-e09: out=27 bytes=IDENT dec=IDENT lazy=0 r0w=0 hw=0 n2w=0 skipped=0
+text256k-e05: out=79704 bytes=IDENT dec=IDENT lazy=32382 r0w=106 hw=5009 n2w=0 skipped=0
+mixed128k-e05: out=32799 bytes=IDENT dec=IDENT lazy=5712 r0w=41 hw=737 n2w=0 skipped=0
+zeros-n0-e09: out=1 bytes=IDENT dec=IDENT lazy=0 r0w=0 hw=0 n2w=0 skipped=0
+zeros-n1-e09: out=7 bytes=IDENT dec=IDENT lazy=0 r0w=0 hw=0 n2w=0 skipped=0
+zeros-n22-e09: out=23 bytes=IDENT dec=IDENT lazy=0 r0w=0 hw=0 n2w=0 skipped=0
+textpre-1000-e09: out=512 bytes=IDENT dec=IDENT lazy=156 r0w=1 hw=8 n2w=0 skipped=1
+textpre-1000-e05: out=511 bytes=IDENT dec=IDENT lazy=159 r0w=1 hw=4 n2w=0 skipped=0
+SUMMARY: bytes 10/10 IDENT, decisions 10/10 IDENT, skipped=23 of lazy=75947 (0.030%)

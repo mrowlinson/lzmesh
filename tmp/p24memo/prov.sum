@@ -1,0 +1,65 @@
+GATE: p24probe==port_cli bytes IDENT/IDENT/IDENT/IDENT/IDENT
+===== text256k-e09 out=79169 =====
+stores=1668348 slotwins=63583 w9=0
+cls stresses: D_POS0=3 D_LAZYPRE=95844 D_N2LIT=42 D_PEEK=95520 D_SKIP=1602 D_TAKEM=3 D_DRAINPM=402 SPAN=688527 FLOOD=786405
+cls hits(h1/h2/h3): D_POS0=0/1/1 | D_LAZYPRE=2294/351/275 | D_N2LIT=1/0/0 | D_PEEK=12/3/4 | D_SKIP=3/1/17 | D_DRAINPM=11/1/1 | SPAN=9791/1636/779 | FLOOD=36695/9876/1830
+sfail h1/h2/h3 = 0/0/215
+scan(last-block slots/ever-read): D_SKIP=12/12 | FLOOD=68639/29930
+duel lazy/r0h/hh/r0w/hw/n2w/w9/skip = 31948/435/31634/96/5263/14/0/0
+takes=32083 cur-served=26575 peek-served=5357 no-slotwin(rep?)=151
+takes-by-class: D_POS0=2 D_LAZYPRE=1880 D_PEEK=17 D_SKIP=12 D_DRAINPM=8 SPAN=5439 FLOOD=24574
+log S=1668348 R=83798 (join-selfcheck vs stores=1668348 reads=83798)
+reads-by-class: NONE=19212 D_POS0=2 D_LAZYPRE=2938 D_N2LIT=1 D_PEEK=19 D_SKIP=21 D_DRAINPM=13 SPAN=12367 FLOOD=49225
+LIVE/DEAD-by-class: D_POS0=2/1=66.7%live | D_LAZYPRE=2938/92906=3.1%live | D_N2LIT=1/41=2.4%live | D_PEEK=19/95501=0.0%live | D_SKIP=21/1581=1.3%live | D_TAKEM=0/3=0.0%live | D_DRAINPM=13/389=3.2%live | SPAN=12367/676160=1.8%live | FLOOD=49225/737180=6.3%live
+span-live-by-offset: SPAN:off0=271/15848 | SPAN:off1=2476/93773 | SPAN:off2-3=3338/186967 | SPAN:off4-7=5493/305583 | SPAN:off8-15=784/73814 | SPAN:off16+=5/175
+===== mixed128k-e09 out=32708 =====
+stores=803119 slotwins=11041 w9=0
+cls stresses: D_POS0=3 D_LAZYPRE=16770 D_N2LIT=9 D_PEEK=16689 D_SKIP=48867 D_TAKEM=579 D_DRAINPM=120 SPAN=324381 FLOOD=393201 SKIPBACK=1670 WIN2=830
+cls hits(h1/h2/h3): D_LAZYPRE=156/33/74 | D_PEEK=3/2/0 | D_SKIP=3/2/8 | D_TAKEM=9/0/0 | D_DRAINPM=1/0/0 | SPAN=283/132/211 | FLOOD=5606/3147/1370 | SKIPBACK=1/0/0
+sfail h1/h2/h3 = 0/0/200
+scan(last-block slots/ever-read): D_POS0=2/0 | FLOOD=64778/45605
+duel lazy/r0h/hh/r0w/hw/n2w/w9/skip = 5590/80/5258/38/896/3/0/0
+takes=5823 cur-served=4836 peek-served=932 no-slotwin(rep?)=55
+takes-by-class: D_LAZYPRE=203 D_PEEK=5 D_SKIP=10 D_TAKEM=9 SPAN=299 FLOOD=5241 SKIPBACK=1
+log S=803119 R=67546 (join-selfcheck vs stores=803119 reads=67546)
+reads-by-class: NONE=42846 D_LAZYPRE=266 D_PEEK=5 D_SKIP=427 D_TAKEM=9 D_DRAINPM=1 SPAN=656 FLOOD=23335 SKIPBACK=1
+LIVE/DEAD-by-class: D_POS0=0/3=0.0%live | D_LAZYPRE=266/16504=1.6%live | D_N2LIT=0/9=0.0%live | D_PEEK=5/16684=0.0%live | D_SKIP=427/48440=0.9%live | D_TAKEM=9/570=1.6%live | D_DRAINPM=1/119=0.8%live | SPAN=653/323728=0.2%live | FLOOD=23290/369911=5.9%live | SKIPBACK=1/1669=0.1%live | WIN2=0/830=0.0%live
+span-live-by-offset: SPAN:off0=21/2790 | SPAN:off1=176/17293 | SPAN:off2-3=189/33254 | SPAN:off4-7=198/45736 | SPAN:off8-15=30/17013 | SPAN:off16+=39/207642
+===== zeros64k-e09 out=27 =====
+stores=0 slotwins=0 w9=0
+cls stresses: 
+cls hits(h1/h2/h3): 
+sfail h1/h2/h3 = 0/0/0
+scan(last-block slots/ever-read): 
+duel lazy/r0h/hh/r0w/hw/n2w/w9/skip = 0/0/0/0/0/0/0/0
+takes=1 cur-served=0 peek-served=0 no-slotwin(rep?)=1
+takes-by-class: 
+log S=0 R=0 (join-selfcheck vs stores=0 reads=0)
+reads-by-class: 
+LIVE/DEAD-by-class: 
+===== text256k-e05 out=79704 =====
+stores=786435 slotwins=64395 w9=0
+cls stresses: G6DIR=98862 G6SPAN=687108 G6PM=465
+cls hits(h1/h2/h3): G6DIR=9383/2927/1017 | G6SPAN=37993/10567/2451 | G6PM=48/6/3
+sfail h1/h2/h3 = 0/0/254
+scan(last-block slots/ever-read): G6DIR=7851/7671 | G6SPAN=53573/21329 | G6PM=23/19
+duel lazy/r0h/hh/r0w/hw/n2w/w9/skip = 32382/446/23605/106/5009/0/0/0
+takes=32522 cur-served=27252 peek-served=5113 no-slotwin(rep?)=157
+takes-by-class: G6DIR=8633 G6SPAN=23694 G6PM=38
+log S=786435 R=87660 (join-selfcheck vs stores=786435 reads=87660)
+reads-by-class: NONE=17816 G6DIR=14091 G6SPAN=55693 G6PM=60
+LIVE/DEAD-by-class: G6DIR=14086/84776=14.2%live | G6SPAN=55681/631427=8.1%live | G6PM=60/405=12.9%live
+span-live-by-offset: G6SPAN:off0=1639/13751 | G6SPAN:off1=11490/86076 | G6SPAN:off2-3=15528/176292 | G6SPAN:off4-7=23701/285764 | G6SPAN:off8-15=3313/69365 | G6SPAN:off16+=10/179
+===== mixed128k-e05 out=32799 =====
+stores=392401 slotwins=11282 w9=0
+cls stresses: G6DIR=66693 G6SPAN=323880 G6WIN=1660 G6PM=168
+cls hits(h1/h2/h3): G6DIR=1491/912/594 | G6SPAN=4458/2604/1205 | G6WIN=2/0/0 | G6PM=10/3/3
+sfail h1/h2/h3 = 0/0/215
+scan(last-block slots/ever-read): G6DIR=33857/33775 | G6SPAN=23634/9160 | G6WIN=1404/116 | G6PM=20/12
+duel lazy/r0h/hh/r0w/hw/n2w/w9/skip = 5712/80/2883/41/737/0/0/0
+takes=5952 cur-served=5113 peek-served=776 no-slotwin(rep?)=63
+takes-by-class: G6DIR=1981 G6SPAN=3897 G6WIN=1 G6PM=10
+log S=392401 R=68412 (join-selfcheck vs stores=392401 reads=68412)
+reads-by-class: NONE=39482 G6DIR=15429 G6SPAN=13353 G6WIN=125 G6PM=23
+LIVE/DEAD-by-class: G6DIR=15426/51267=23.1%live | G6SPAN=13304/310576=4.1%live | G6WIN=125/1535=7.5%live | G6PM=23/145=13.7%live
+span-live-by-offset: G6SPAN:off0=272/2080 | G6SPAN:off1=2820/15036 | G6SPAN:off2-3=3714/30032 | G6SPAN:off4-7=4356/41110 | G6SPAN:off8-15=752/16066 | G6SPAN:off16+=1390/206252
