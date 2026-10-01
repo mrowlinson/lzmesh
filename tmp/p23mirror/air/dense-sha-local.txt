@@ -1,0 +1,10 @@
+080aafa06aeccb866ecd3d4dd5cc64338d69c0efba2edc49b677783588b343a8  smoke-orc-dense-20.bin.e09
+88760e151e737ffed1f9a44513d2332dfecbeab4d42bf2b007637f6d0536f2a7  smoke-orc-dense-39.bin.e09
+2e8d82c20537da0efb96ba3dcf6a88d3b9a87e20f297948aa935b2ecb8e318f2  smoke-orc-dense-40.bin.e09
+a704e06d5f6a57a962b7cc141edc43f7d7cf68552225968bbc77e1ca21ba4cae  smoke-orc-dense-60.bin.e09
+1ce5bfdd954bc935740e4f051af5f7ded61ed10d2cc0f5c2c3e40658960b13f7  smoke-orc-text-256k.bin.e09
+080aafa06aeccb866ecd3d4dd5cc64338d69c0efba2edc49b677783588b343a8  smoke-port-dense-20.bin.e09
+88760e151e737ffed1f9a44513d2332dfecbeab4d42bf2b007637f6d0536f2a7  smoke-port-dense-39.bin.e09
+2e8d82c20537da0efb96ba3dcf6a88d3b9a87e20f297948aa935b2ecb8e318f2  smoke-port-dense-40.bin.e09
+a704e06d5f6a57a962b7cc141edc43f7d7cf68552225968bbc77e1ca21ba4cae  smoke-port-dense-60.bin.e09
+1ce5bfdd954bc935740e4f051af5f7ded61ed10d2cc0f5c2c3e40658960b13f7  smoke-port-text-256k.bin.e09

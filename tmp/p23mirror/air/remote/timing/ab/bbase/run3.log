@@ -1,0 +1,5 @@
+port_loop: med=3848000 min=3838000 n=7 out=16440
+port_loop: med=3395000 min=3393000 n=7 out=8559
+port_loop: med=3278000 min=3271000 n=7 out=11399
+port_loop: med=3145000 min=3143000 n=7 out=8433
+port_loop: med=6304000 min=6297000 n=7 out=79169

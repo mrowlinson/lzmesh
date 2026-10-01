@@ -1,0 +1,5 @@
+orc_loop: med=520000 min=518000 n=7 out=16440
+orc_loop: med=432000 min=430000 n=7 out=8559
+orc_loop: med=388000 min=386000 n=7 out=11399
+orc_loop: med=359000 min=358000 n=7 out=8433
+orc_loop: med=1178000 min=1150000 n=7 out=79169

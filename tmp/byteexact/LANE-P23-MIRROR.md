@@ -1,0 +1,92 @@
+# LANE-P23-MIRROR (oracle-strategy-mirror: decisions shared, slope mirrored)
+
+lane: p23-mirror | base: lanes/lane-4 @33bc3daf (tip verified, drift 0)
+branch: lanes/p23-mirror | box: MacBookAir M1 8-core, clang 21, pin t0l0
+TARGET: in-process text-256k enc L9 gap 5.24ms (port 6.29ms vs orc 1.10ms)
+evidence: tmp/p23mirror/ (trapbed+trap.tsv, mkdense, ploop/oloop, job23a/b,
+air/remote/ raw TSVs+logs, smoke/) | oracle via oracle_probe plumbing ONLY
+(wall: no disassembly, no teardowns, no patents)
+
+## 0. HEADLINE (pending job23b gate at draft time)
+
+Strategy-class ANSWERED: oracle's observable decisions == port's at EVERY
+probed site (lazy cutoff 39|40, duel legs h/r0/n2 rules, scope frontier,
+sel coding, rep path, block routing) — 0 splits in 296 traps. Gap is
+SEARCH VOLUME not decisions: oracle length-slope 0.93ns/B vs port
+10.7ns/B (11.5x) + fixed 12ns vs 82ns/take. Ship candidate V5b
+(unconditional span stores: -168/+28, rules deleted, stores kept):
+smoke 4928/4928 NEW=0, units RC=0 x2 (local). Air FULL gate decides SHIP.
+
+## 1. Decision census: oracle == port everywhere (296 traps, 0 splits)
+
+Own h-leg grid (trapbed.py, text-carrier plants, q2probe rows + D-CENSUS):
+- Port nice-cutoff 39|40 EXACT (duel iff clen<=39; 27 duel + 54 skip cells).
+- Oracle OUTPUT-agrees 199/199 (full-blob IDENT; FLIP/HOLD match incl.
+  (clen=39,hl=70) FLIP and (clen=40,hl=80) HOLD).
+- Cost-based in (len,dist): (4,5) FLIPS at hd=201, HOLDS at hd=2600.
+- Single-slot shadow CONFIRMED (+1 sees most-recent store only).
+Memo arms (consumed): A1 L*=40 56/56 + ADD1 (port compute-gate==40, prize
+0, N1/N2 withdrawn); A2 rep (r0l>=clen-2) + n2 (n2l>=clen-1) rules shared
+39/39; HINT-P23-STRATSHARE D-SCOPE frontier shared 42/42 (len-3 Dc<=128,
+len-4 Dc<=2048, len>=5 to 32768) + sel=len-class. N3 CLOSED by job23a.
+Verdict: observable-decision mirror COMPLETE; lazy-site mirror gap = 0.
+
+## 2. Air cliff (job23a): NO 39|40 cliff either side; slope is the whale
+
+Gated --ab ploop vs oloop, L9, n=35, interleaved, load1 1.48, pin t0l0,
+oracle-gate 24/24 PASS, TRANSFER-IDENT (Air==local bytes both sides 5/5),
+port==oracle IDENT all 5 inputs. Dense-K validated: K=20/39 duel/take
+0.97/0.95 (lazy1 12608/6367, all r0win); K=40/60 duel/take 0.000.
+
+| cell | takes | port med | orc med | port/take | orc/take | ratio |
+| dense-20 | 13002 | 3848us | 400us | 296ns | 31ns | 9.6x |
+| dense-39 | 6678 | 3398us | 332us | 509ns | 50ns | 10.2x |
+| dense-40 | 6526 | 3277us | 320us | 502ns | 49ns | 10.2x |
+| dense-60 | 4352 | 3146us | 297us | 723ns | 68ns | 10.6x |
+| text-256k | 32083 | 6294us | 1098us | 196ns | 34ns | 5.7x |
+(SEPARATED all 5; bands in air/remote/timing/ab/)
+
+Model fit: port ~82ns fixed + ~7ns duel + 10.7ns/B-take; oracle ~12ns +
+~0 + 0.93ns/B. Duel ~1.4% (NOT whale). Slope 11.5x (text: 2.7ms = 52%
+of gap). O-COUNT: extends cover ~1-3ns/B => span-store bodies dominate.
+Killed as theses: interleave-vs-eager (losing-leg waste 190KB = 2-4%),
+span-window W=512 (IDENT 5/5 but prize ~0, spans<512 mostly).
+
+## 3. V5b unconditional-span (ship candidate)
+
+Drops span per-byte skip verdicts (end1/legAB r==5, r==1..4, p0,
+kd/f3/ns/tc, f3skip redirects, w9 link record, U9 debug knob); keeps the
+3 stores verbatim (small + big + h1-mirror). +28/-168, 1 file, 0 warnings.
+Ladder that sized it: no-span DIV everywhere (stores read); nos3/nos2
+IDENT dense but DIV text/mixed; nos1 DIV everywhere (h1-mirror carries
+tiling chains — kept). W9-on caveat: bedding tool (falsified wave-W),
+default-0 unaffected. Local: 10/10 sniff IDENT, smoke 4928 NEW=0, units
+RC=0 x2 modes, port_cli == validated copy bytes.
+
+## 4. Byte-identity gate (Air, job23b) [FILLED ON PULL]
+
+## 5. Timing (Air, protocol v2, SINGLE n=70) [FILLED ON PULL]
+
+## 6. Mailbox + hazards + protocol
+
+- Q1 CLOSED by ANSWER-p23mirror-1+ADD1 (cutoff corroborated EXACT, indep.
+  plants; compute-gate redirect consumed). Q2 CLOSED by ANSWER-p23mirror-2
+  (rep/n2 rules shared). Q/A 2/2 filed <=15min (01:05/01:17), answers
+  re-checked <=15min cadence, all consumed pre-finalize.
+- HINT-P23-STRATSHARE consumed (D-SCOPE + verdict aligns with routing).
+- NEEDS honored: N1/N2 withdrawn moot (ADD1); N3 (sub-40 vs supra-40
+  oracle-vs-port timing) CLOSED by job23a §2 (dense-20/39 vs 40/60).
+- 3 hazards: quiet-wait (1.23/1.71 < 3) + cool-down 60s; quantum (dense
+  cells ms-scale, no pinned arms); pipe-floor (in-process loopers/bench
+  only for timing; spawn untimed, sizes via cmp).
+- Local presmoke disclosed, never quoted (spawn-folded + loaded box).
+
+## 7. Closes banked (JOINTLY with memo arms)
+
+1. Lazy strategy shared (cutoff 39|40 + duel-leg rules, 0 splits/296).
+2. Duel cost ~7ns/take (~1.4%) — lazy-site perf gap closed as 0-actionable.
+3. Length slope = whale (10.7 vs 0.93ns/B; text ~2.7ms = 52% of gap).
+4. Span stores ARE read (no-span DIV; h1-mirror load-bearing on dense).
+5. Span-window W<=512: reads local but prize ~0 (spans short).
+6. Local oracle == Air oracle (24/24 gate vecs, sha 1e627ce5) => census
+   transfers (no per-bed Air re-verify needed for bytes).
