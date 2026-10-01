@@ -1,0 +1,4 @@
+micro	memset+calloc5n	11	med_ns=0	min_ns=0
+micro	hash-h1-64bit	11	ns_per_op=2.747
+micro	hash-h3-32bit	11	ns_per_op=2.717
+micro	sink	2611422093

@@ -1,0 +1,137 @@
+== job1 start Wed Sep 30 23:32:19 EDT 2026 ==
+23:32  up 1 day, 14:10, 1 user, load averages: 1.55 1.55 1.39
+== build stock ==
+BUILD-OK
+== smoke: text-256k e09 size + roundtrip ==
+   79169
+ROUNDTRIP-OK
+== census build (mkcount) ==
+built /Users/meganrowlinson/Projects/LZMESH-jobs/p21parse/p21count from /Users/meganrowlinson/Projects/LZMESH-jobs
+== census gate: p21count bytes == port_cli bytes ==
+GATE-OK-text-256k
+GATE-OK-zeros-256k
+GATE-OK-rand-256k
+== census runs ==
+--- count-text-256k.bin-e09:
+pos	32620
+rep	91157
+rep_ext	905
+rep_extb	2719
+s1	64427
+s2	15620
+s3	3751
+s1h	48807
+s2h	11869
+s3h	3122
+s1b	402648
+s2b	63818
+s3b	10185
+heq	64689
+heq_pass	63900
+store	0
+storeb	0
+i5d	64475
+lazy1r	31948
+lazy1h	31948
+lazy2	26589
+--- count-zeros-256k.bin-e09:
+pos	0
+rep	0
+rep_ext	0
+rep_extb	0
+s1	0
+s2	0
+s3	0
+s1h	0
+s2h	0
+s3h	0
+s1b	0
+s2b	0
+s3b	0
+heq	0
+heq_pass	0
+store	0
+storeb	0
+i5d	0
+lazy1r	0
+lazy1h	0
+lazy2	0
+--- count-rand-256k.bin-e09:
+pos	21080
+rep	21080
+rep_ext	0
+rep_extb	0
+s1	21078
+s2	21078
+s3	21078
+s1h	0
+s2h	0
+s3h	0
+s1b	0
+s2b	0
+s3b	0
+heq	14400
+heq_pass	0
+store	0
+storeb	0
+i5d	21084
+lazy1r	0
+lazy1h	0
+lazy2	0
+--- count-text-256k.bin-e05:
+pos	33096
+rep	92745
+rep_ext	922
+rep_extb	2751
+s1	97344
+s2	26315
+s3	4412
+s1h	47424
+s2h	13500
+s3h	3725
+s1b	390715
+s2b	73774
+s3b	12137
+heq	104261
+heq_pass	96657
+store	262148
+storeb	0
+i5d	0
+lazy1r	32382
+lazy1h	32382
+lazy2	27267
+== micro ==
+MICRO-BUILD-OK
+micro	memset+calloc5n	11	med_ns=0	min_ns=0
+micro	hash-h1-64bit	11	ns_per_op=2.747
+micro	hash-h3-32bit	11	ns_per_op=2.717
+micro	sink	2611422093
+== disasm E5/S5 static ==
+mul-xN(64-bit): 81
+madd-xN: 103
+crc32: 0
+umulh/smulh: 0
+0000000000000164	mul	x10, x10, x11
+00000000000001ac	mul	x10, x10, x11
+0000000000000370	mul	x15, x15, x16
+00000000000003b8	mul	x15, x15, x16
+0000000000001430	mul	x11, x9, x27
+== cool-down 60s ==
+23:32  up 1 day, 14:11, 1 user, load averages: 1.78 1.60 1.41
+23:33  up 1 day, 14:12, 1 user, load averages: 1.32 1.50 1.38
+== knee ==
+KNEE-BUILD-OK
+# label n reps port_med_ns port_min_ns orc_med_ns orc_min_ns port_out orc_out ident
+knee	text-4k	4096	192x11	182781	182765	24583	24567	1586	1586	IDENT
+knee	text-8k	8192	192x11	335578	335104	41567	41536	2959	2959	IDENT
+knee	text-16k	16384	48x11	628604	626083	80895	80875	5571	5571	IDENT
+knee	text-32k	32768	48x11	980937	980666	180625	180520	10666	10666	IDENT
+knee	text-64k	65536	12x11	1830166	1829250	343500	343000	20679	20679	IDENT
+knee	text-96k	98304	12x11	2589833	2589166	475250	475000	30451	30451	IDENT
+knee	text-128k	131072	3x11	3339333	3337666	601666	601000	40205	40205	IDENT
+knee	text-192k	196608	3x11	4847333	4845666	848333	848333	59667	59667	IDENT
+knee	text-256k	262144	3x11	6340333	6338333	1096000	1095000	79169	79169	IDENT
+knee	zeros-256k	262144	200x11	81995	81980	61745	61620	27	27	IDENT
+knee	rand-256k	262144	3x11	4844000	4839666	332000	331666	262150	262150	IDENT
+== job1 end Wed Sep 30 23:33:35 EDT 2026 ==
+23:33  up 1 day, 14:12, 1 user, load averages: 1.38 1.51 1.39
