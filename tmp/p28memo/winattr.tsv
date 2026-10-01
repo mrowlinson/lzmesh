@@ -1,0 +1,11 @@
+tag	div	fidx	btake	ktake	simfirst	liveR	liveW	baseWatm	knobWatm
+s32-n59-alphabet-e09	DIV	0	short	5/3/4/4	r1@(0,1794):7/c8->stale:2/c5	R32@(0,1794):base=7/c8:win12/3/2:knob=2/c5:win12/3/2	WDIV@R32:base[16 3 8 7 3 9 0]:knob[16 3 5 2 3 14 0]	3/5/1/3/4+3/5/1/3/4	3/5/1/3/4+3/5/1/3/4
+s25-n4095-alphabet-e09	DIV	5	25/2/17/0	25/6/10/4	r1@(0,1323):3/c8->stale:None/cNone	R9@(0,1323):base=3/c8:win5/3/1:knob=None/cNone:win5/3/1	TYPEDIV@R9:base[W 6 3 8 3 3 3 1]:knob[D 6 5 0 0 0 0 5 0]	2/8/15/6/10	2/8/15/6/10
+s46-n52-alphabet-e09	DIV	4	24/5/13/4	24/5/8/4	r1@(0,438):6/c8->stale:None/cNone	R27@(0,438):base=6/c8:win11/3/5:knob=None/cNone:win11/3/5	TYPEDIV@R27:base[W 12 3 8 6 3 6 1]:knob[D 12 12 1 0 1 1 3 0]	2/2/11/5/13+2/2/11/5/13	2/4/16/5/8+2/4/16/5/8
+s2001-n58-alphabet-e09	DIV	0	3/4/1/0	short	r1@(0,2042):12/c8->stale:1/c9	R24@(0,2042):base=12/c8:win14/3/9:knob=1/c9:win14/3/9	WDIV@R24:base[16 3 8 12 3 4 0]:knob[16 3 9 1 4 15 0]	noslot	noslot
+s66-n55-alphabet-e09	DIV	0	short	4/5/3/4	r1@(0,3564):7/c8->stale:None/cNone	R20@(0,3564):base=7/c8:win9/3/1:knob=None/cNone:win9/3/1	TYPEDIV@R20:base[W 10 3 8 7 3 3 1]:knob[D 10 10 1 0 1 1 3 0]	2/5/1/5/3+2/5/1/5/3	2/5/1/5/3+2/5/1/5/3
+s69-n16384-alphabet-e09	DIV	12	72/3/25/4	72/4/72/4	r1@(0,611):88/c8->stale:None/cNone	R158@(0,409):base=47/c9:win67/3/9:knob=0/c1:win67/3/9	WDIV@R158:base[72 3 9 47 3 25 0]:knob[72 3 1 0 4 72 0]	3/9/47/3/25	3/1/0/4/72
+s19-n65535-alphabet-e09	DIV	28	145/3/88/0	143/4/41/4	r1@(0,1757):81/c8->stale:34/c9	R189@(0,1757):base=81/c8:win86/3/9:knob=34/c9:win86/3/9	WDIV@R189:base[90 3 8 81 3 9 0]:knob[90 3 9 34 3 56 0]	noslot	noslot
+s17-n65537-alphabet-e09	DIV	520	3254/3/133/4	3253/3/1879/4	r1@(0,3655):2061/c8->stale:None/cNone	R5304@(0,3655):base=2061/c8:win2062/3/9:knob=None/cNone:win2062/3/9	TYPEDIV@R8011:base[R 1 1513722]:knob[W 3253 3 9 1374 3 1879 0]	3/9/3121/3/133	3/9/3121/3/133
+s55-n65535-alphabet-e09	DIV	1043	5559/3/597/4	5558/3/623/4	r1@(0,2049):1265/c8->stale:None/cNone	R3391@(0,2049):base=1265/c8:win1266/3/9:knob=None/cNone:win1266/3/9	TYPEDIV@R3391:base[W 1269 3 8 1265 4 4 0]:knob[R 1 805077]	3/9/4962/3/597	3/9/4962/3/597
+s03-n262144-alphabet-e09	DIV	7	45/4/27/4	45/3/45/4	r1@(0,3912):34/c8->stale:None/cNone	R83@(0,1476):base=18/c9:win41/3/2:knob=0/c1:win41/3/2	WDIV@R83:base[45 3 9 18 4 27 0]:knob[45 3 1 0 3 45 0]	3/9/18/4/27	3/1/0/3/45
