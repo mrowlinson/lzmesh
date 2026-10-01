@@ -1,0 +1,57 @@
+input	sel	n	out	blocks	tags	walk
+shape-text	e09	262144	79169	5	CCCCC	ok
+shape-text	e05	262144	79704	5	CCCCC	ok
+shape-zeros	e09	262144	27	1	C	ok
+shape-zeros	e05	262144	27	1	C	ok
+shape-rand-r12345	e09	262144	262150	1	R	ok
+shape-rand-r12345	e05	262144	262150	1	R	ok
+shape-period64-range	e09	262144	97	1	C	ok
+shape-period64-range	e05	262144	97	1	C	ok
+ramp-0	e09	262144	79169	5	CCCCC	ok
+ramp-5	e09	262144	106747	5	CCCCC	ok
+ramp-10	e09	262144	129946	6	CCCCCC	ok
+ramp-25	e09	262144	171216	7	CCCCCCC	ok
+ramp-50	e09	262144	226915	6	CCCCCC	ok
+ramp-75	e09	262144	252136	6	CCCCCC	ok
+ramp-90	e09	262144	260842	6	CCCCCC	ok
+ramp-100	e09	262144	262150	1	R	ok
+splice-0	e09	262144	174465	6	RRCCCC	ok
+splice-98304	e09	262144	126113	6	CCCRCC	ok
+splice-196608	e09	262144	125197	5	CCCCR	ok
+bound-text-at17507	e09	17507	5927	2	CR	ok
+bound-text	e09	17507	-	-	-	first-multi
+bound-zeros	e09	262144	-	1	-	single-at-max
+bound-rand	e09	262144	-	1	-	single-at-max
+bound-period64	e09	262144	-	1	-	single-at-max
+period-p8	e09	262144	36	1	C	ok
+period-p16	e09	262144	49	1	C	ok
+period-p32	e09	262144	65	1	C	ok
+period-p64	e09	262144	97	1	C	ok
+period-p128	e09	262144	161	1	C	ok
+period-p256	e09	262144	289	1	C	ok
+period-p512	e09	262144	289	1	C	ok
+period-p1024	e09	262144	289	1	C	ok
+period-p2048	e09	262144	289	1	C	ok
+period-p4096	e09	262144	289	1	C	ok
+tiny-n0	e00	0	1	0		ok
+tiny-n0	e01	0	1	0		ok
+tiny-n0	e05	0	1	0		ok
+tiny-n0	e09	0	1	0		ok
+tiny-n1	e00	1	7	1	R	ok
+tiny-n1	e01	1	7	1	R	ok
+tiny-n1	e05	1	7	1	R	ok
+tiny-n1	e09	1	7	1	R	ok
+tiny-n22	e00	22	23	1	C	ok
+tiny-n22	e01	22	23	1	C	ok
+tiny-n22	e05	22	23	1	C	ok
+tiny-n22	e09	22	23	1	C	ok
+tiny-n1000	e00	1000	27	1	C	ok
+tiny-n1000	e01	1000	27	1	C	ok
+tiny-n1000	e05	1000	27	1	C	ok
+tiny-n1000	e09	1000	27	1	C	ok
+prefix-4096	e09	4096	1586	1	C	ok
+prefix-16384	e09	16384	5571	1	C	ok
+prefix-65536	e09	65536	20679	3	CCC	ok
+prefix-131072	e09	131072	40205	3	CCC	ok
+prefix-200704	e09	200704	60872	4	CCCC	ok
+prefix-262144	e09	262144	79169	5	CCCCC	ok
