@@ -1,0 +1,44 @@
+R2D text-256k-L5 duels=32382 r0have=446 hhave=23605 hashq=32382 mxq=0
+R2D text-256k-L5 wins L5rep=106 L5hash=5009 L9force=0 L9m4=0 L9score=0 L9hash=0(sb=0,sc=0) P2=15 P2q=27267 hstrict=39 stay=27252
+R2D text-256k-L5 mgL5REP=0,18,11,13,16,31,17,0,0
+R2D text-256k-L5 mgL5HASH=0,541,497,442,392,1159,1259,719,0
+R2D text-256k-L5 mgL9M4=0,0,0,0,0,0,0,0,0
+R2D text-256k-L5 mgL9SCORE=0,0,0,0,0,0,0,0,0
+R2D text-256k-L5 mgL9SB=0,0,0,0,0,0,0,0,0
+R2D text-256k-L5 mgL9HSCORE=0,0,0,0,0,0,0,0,0
+R2D text-256k-L5 mgP2=0,2,3,4,1,3,2,0,0
+R2D text-256k-L5 peek out00=27267 out01=0 out10=5009 out11=106 do=0 skip=32382 tc=105
+R2D text-256k-L5 in=262144 out=79704
+R2D text-256k-L9 duels=31948 r0have=435 hhave=31634 hashq=31948 mxq=0
+R2D text-256k-L9 wins L5rep=0 L5hash=0 L9force=9 L9m4=87 L9score=0 L9hash=5263(sb=5263,sc=0) P2=14 P2q=26589 hstrict=44 stay=26575
+R2D text-256k-L9 mgL5REP=0,0,0,0,0,0,0,0,0
+R2D text-256k-L9 mgL5HASH=0,0,0,0,0,0,0,0,0
+R2D text-256k-L9 mgL9M4=0,17,9,12,12,30,7,0,0
+R2D text-256k-L9 mgL9SCORE=0,0,0,0,0,0,0,0,0
+R2D text-256k-L9 mgL9SB=0,638,573,500,429,1180,1227,716,0
+R2D text-256k-L9 mgL9HSCORE=0,0,0,0,0,0,0,0,0
+R2D text-256k-L9 mgP2=0,2,2,5,1,3,1,0,0
+R2D text-256k-L9 peek out00=26575 out01=0 out10=5263 out11=110 do=31840 skip=108 tc=108
+R2D text-256k-L9 in=262144 out=79169
+R2D mixed-128k-L5 duels=5712 r0have=80 hhave=2883 hashq=5712 mxq=0
+R2D mixed-128k-L5 wins L5rep=41 L5hash=737 L9force=0 L9m4=0 L9score=0 L9hash=0(sb=0,sc=0) P2=6 P2q=4934 hstrict=5 stay=4928
+R2D mixed-128k-L5 mgL5REP=0,3,6,3,4,11,3,0,11
+R2D mixed-128k-L5 mgL5HASH=0,40,46,61,66,164,188,99,73
+R2D mixed-128k-L5 mgL9M4=0,0,0,0,0,0,0,0,0
+R2D mixed-128k-L5 mgL9SCORE=0,0,0,0,0,0,0,0,0
+R2D mixed-128k-L5 mgL9SB=0,0,0,0,0,0,0,0,0
+R2D mixed-128k-L5 mgL9HSCORE=0,0,0,0,0,0,0,0,0
+R2D mixed-128k-L5 mgP2=0,1,1,0,1,2,1,0,0
+R2D mixed-128k-L5 peek out00=4934 out01=0 out10=737 out11=41 do=0 skip=5712 tc=29
+R2D mixed-128k-L5 in=131072 out=32799
+R2D mixed-128k-L9 duels=5590 r0have=80 hhave=5258 hashq=5590 mxq=0
+R2D mixed-128k-L9 wins L5rep=0 L5hash=0 L9force=13 L9m4=25 L9score=0 L9hash=896(sb=896,sc=0) P2=3 P2q=4656 hstrict=6 stay=4653
+R2D mixed-128k-L9 mgL5REP=0,0,0,0,0,0,0,0,0
+R2D mixed-128k-L9 mgL5HASH=0,0,0,0,0,0,0,0,0
+R2D mixed-128k-L9 mgL9M4=0,2,6,3,4,8,2,0,0
+R2D mixed-128k-L9 mgL9SCORE=0,0,0,0,0,0,0,0,0
+R2D mixed-128k-L9 mgL9SB=0,93,79,76,80,199,197,99,73
+R2D mixed-128k-L9 mgL9HSCORE=0,0,0,0,0,0,0,0,0
+R2D mixed-128k-L9 mgP2=0,0,1,0,1,1,0,0,0
+R2D mixed-128k-L9 peek out00=4653 out01=0 out10=896 out11=41 do=5563 skip=27 tc=26
+R2D mixed-128k-L9 in=131072 out=32708

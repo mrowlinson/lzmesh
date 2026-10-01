@@ -1,0 +1,21 @@
+R2C orc-mixed-128k-L1 substreams=11 subcount=32400 subused=1888 si=3/3/2/3
+R2C orc-mixed-128k-L1 build meta=11 main=11 fill=11616 scatter=11616
+R2C orc-mixed-128k-L1 meta sym_un=1888 sym_ch=0 bits=3453 lanes=236,236,236,236,236,236,236,236 lenhist=868,741,68,156,55,0,0,0,0,0
+R2C orc-mixed-128k-L1 main sym_un=32368 sym_ch=32 bits=218338 lanes=4054,4054,4053,4052,4048,4047,4046,4046 lenhist=0,1994,1310,1255,2289,6694,3181,9605,6036,36
+R2C orc-mixed-128k-L1 readbits=132 replay_tokens=5179 match_calls=5178 match_bytes=109526
+R2C orc-mixed-128k-L1 framing raw_blocks=0 raw_bytes=0 comp_blocks=3
+R2C orc-mixed-128k-L1 enclen=34181 got=131072
+R2C orc-mixed-128k-L5 substreams=9 subcount=18511 subused=1504 si=3/2/1/3
+R2C orc-mixed-128k-L5 build meta=9 main=9 fill=9504 scatter=9504
+R2C orc-mixed-128k-L5 meta sym_un=1504 sym_ch=0 bits=2791 lanes=188,188,188,188,188,188,188,188 lenhist=613,651,127,70,43,0,0,0,0,0
+R2C orc-mixed-128k-L5 main sym_un=18480 sym_ch=31 bits=114299 lanes=2318,2316,2316,2314,2314,2312,2311,2310 lenhist=0,654,2282,1299,1197,4191,2440,5294,1154,0
+R2C orc-mixed-128k-L5 readbits=108 replay_tokens=5951 match_calls=5950 match_bytes=113126
+R2C orc-mixed-128k-L5 framing raw_blocks=0 raw_bytes=0 comp_blocks=3
+R2C orc-mixed-128k-L5 enclen=32796 got=131072
+R2C orc-mixed-128k-L9 substreams=10 subcount=29575 subused=1752 si=3/2/2/3
+R2C orc-mixed-128k-L9 build meta=10 main=10 fill=10560 scatter=10560
+R2C orc-mixed-128k-L9 meta sym_un=1752 sym_ch=0 bits=3106 lanes=219,219,219,219,219,219,219,219 lenhist=824,667,141,75,45,0,0,0,0,0
+R2C orc-mixed-128k-L9 main sym_un=29552 sym_ch=23 bits=203327 lanes=3702,3699,3699,3698,3695,3694,3694,3694 lenhist=0,330,2538,991,1448,4422,3490,14317,2039,0
+R2C orc-mixed-128k-L9 readbits=120 replay_tokens=5825 match_calls=5824 match_bytes=113016
+R2C orc-mixed-128k-L9 framing raw_blocks=0 raw_bytes=0 comp_blocks=3
+R2C orc-mixed-128k-L9 enclen=32707 got=131072
