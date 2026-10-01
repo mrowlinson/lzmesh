@@ -1,0 +1,3 @@
+store-full rc=0 "verdict": "PASS" "cells": 12784
+store-hold rc=0 "verdict": "PASS" "cells": 3008
+store-fresh rc=1 "verdict": "FAIL" "cells": 3008

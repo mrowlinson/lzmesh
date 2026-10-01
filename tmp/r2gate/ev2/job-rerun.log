@@ -1,0 +1,17 @@
+== rerun start 2026-10-01T17:05:01Z ==
+13:05  up 2 days,  3:43, 3 users, load averages: 1.23 1.56 2.42
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/src/lzmesh_enc.c) = ea439a156dba453e98764ace0c034c55
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/air/r2gate/var-enc9a4-enc.c) = f52bc083ca6eec2d517eaec83d9448c2
+PINS-OK
+saved-bin forensics:
+-rwxr-xr-x  1 meganrowlinson  staff  283672 Oct  1 12:32 /Users/meganrowlinson/Projects/LZMESH-jobs/r2gate-ev/bins/bench.base
+-rwxr-xr-x  1 meganrowlinson  staff  299704 Oct  1 12:36 /Users/meganrowlinson/Projects/LZMESH-jobs/r2gate-ev/bins/bench.enc9a4
+enc9a4 outline-sym hits=0 (want 0)
+base outline-sym hits=2 (want >0)
+default rc=0
+scalar rc=0
+UNITS enc9a4/default PASS=1076 FAIL=0 XFAIL=6 XPASS=6 SKIP=0
+UNITS enc9a4/scalar PASS=1076 FAIL=0 XFAIL=6 XPASS=6 SKIP=0
+restored: ea439a156dba453e98764ace0c034c55
+RESTORE-OK
+== rerun end 2026-10-01T17:05:56Z ==
