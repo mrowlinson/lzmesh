@@ -1,0 +1,33 @@
+# q5 text-256k.bin L9 n=262144 out=79169
+takes	32083	new	31839	rep	244	meanlen	7.99
+lazy	entries	31948	r0win	96	hwin	5263	n2win	14	curwin	26575	bypass_long	0	bypass_repcur	134	j4	1
+miss	queries	537	litbytes	537
+query	cur	32620	p1rep	31948	p1hash	31852	p2rep	26589	probe_rep	91157	probe_hash	64338
+tableread	h1	64331	h2	15578	h3	3739	total	83648
+extend	rep	905	h1	48753	h2	11839	h3	3112	total	64609
+store	direct	64474+64472+64470	span	229509+229509+229509	flood	262135+262135+262135	skip	0+0	win2	0	total	1668348
+floodskip0	f3	0	f2	0	f1	0
+visit	32634	drains	64324	entries	32083	skip_p1hash	96
+ratio	stores/take	52.00	stores/pos	6.36	reads/take	2.61	ext/take	2.01	visits/take	1.02	probes/take	4.85
+# q5 dense-20.bin L9 n=262144 out=16440
+takes	13002	new	52	rep	12950	meanlen	19.17
+lazy	entries	12608	r0win	12607	hwin	0	n2win	0	curwin	1	bypass_long	51	bypass_repcur	343	j4	0
+miss	queries	278	litbytes	278
+query	cur	13280	p1rep	12608	p1hash	1	p2rep	1	probe_rep	25889	probe_hash	12938
+tableread	h1	12934	h2	301	h3	274	total	13509
+extend	rep	12950	h1	12633	h2	27	h3	0	total	25610
+store	direct	13281+13279+13278	span	248862+248862+248861	flood	262138+262138+262137	skip	0+0	win2	0	total	1572836
+floodskip0	f3	0	f2	0	f1	0
+visit	13280	drains	12938	entries	13002	skip_p1hash	12607
+ratio	stores/take	120.97	stores/pos	6.00	reads/take	1.04	ext/take	1.97	visits/take	1.02	probes/take	2.99
+# q5 dense-60.bin L9 n=262144 out=8433
+takes	4352	new	4056	rep	296	meanlen	60.16
+lazy	entries	0	r0win	0	hwin	0	n2win	0	curwin	0	bypass_long	4056	bypass_repcur	296	j4	0
+miss	queries	318	litbytes	318
+query	cur	4670	p1rep	0	p1hash	0	p2rep	0	probe_rep	4670	probe_hash	4374
+tableread	h1	4370	h2	314	h3	314	total	4998
+extend	rep	296	h1	4056	h2	0	h3	0	total	4352
+store	direct	4670+4668+4667	span	257472+257472+257471	flood	262138+262138+262137	skip	0+0	win2	0	total	1572833
+floodskip0	f3	0	f2	0	f1	0
+visit	4670	drains	4374	entries	4352	skip_p1hash	0
+ratio	stores/take	361.40	stores/pos	6.00	reads/take	1.15	ext/take	1.00	visits/take	1.07	probes/take	2.08
