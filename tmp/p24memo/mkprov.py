@@ -114,6 +114,8 @@ def main():
                'static unsigned long long p24_hh = 0, p24_r0w = 0;\n'
                'static unsigned long long p24_hw = 0, p24_n2w = 0;\n'
                'static unsigned long long p24_skipped = 0;\n'
+               'static unsigned long long p24_tceval = 0, p24_tcskip = 0;\n'
+               'static unsigned long long p24_tcfire = 0;\n'
                'static FILE *p24_logf = NULL;\n'
                '__attribute__((constructor)) static void p24_open(void) {\n'
                '    const char *p = getenv("LZMESH_PROV");\n'
@@ -194,6 +196,8 @@ def main():
                '%llu\\t%llu\\t%llu\\n", p24_lazy, p24_r0h, p24_hh,\n'
                '            p24_r0w, p24_hw, p24_n2w, p24_w9win,\n'
                '            p24_skipped);\n'
+               '    fprintf(f, "tc\\t%llu\\t%llu\\t%llu\\n", p24_tceval,\n'
+               '            p24_tcskip, p24_tcfire);\n'
                '    fclose(f); }\n',
                "enc-globals")
 
@@ -463,6 +467,15 @@ def main():
                "            { if (chal_win && !p24_cw1) p24_n2w++; }\n"
                "            /* T4: L9 peek direct-stores peek pos (LANE-T4)",
                "duel-census2")
+    enc = rep1(enc,
+               "            if (level == 9 && lzmesh_t4_peek_on() && pos != f3_pp + 1u",
+               "            { p24_tceval++; if (lzmesh_tc_peekrep_on() && chal_win && cis_rep"
+               " && cdist > 19u) p24_tcskip++; }\n"
+               "            if (level == 9 && lzmesh_t4_peek_on() && pos != f3_pp + 1u",
+               "tc-eval")
+    enc = rep1(enc, "                size_t f3_le = chal_win ? 0u : f3_pp;",
+               "                size_t f3_le = chal_win ? 0u : f3_pp; p24_tcfire++;",
+               "tc-fire")
 
     open(ENC_CP, "w").write(enc)
 
