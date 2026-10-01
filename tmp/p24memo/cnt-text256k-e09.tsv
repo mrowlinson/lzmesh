@@ -1,0 +1,100 @@
+st	0	0
+st	1	3
+st	2	95844
+st	3	42
+st	4	95520
+st	5	1602
+st	6	3
+st	7	402
+st	8	688527
+st	9	786405
+st	10	0
+st	11	0
+st	12	0
+st	13	0
+st	14	0
+st	15	0
+rd	0	19212
+rd	1	2
+rd	2	2938
+rd	3	1
+rd	4	19
+rd	5	21
+rd	6	0
+rd	7	13
+rd	8	12367
+rd	9	49225
+rd	10	0
+rd	11	0
+rd	12	0
+rd	13	0
+rd	14	0
+rd	15	0
+hit	0	1	0
+hit	0	2	0
+hit	0	3	0
+hit	1	1	0
+hit	1	2	1
+hit	1	3	1
+hit	2	1	2294
+hit	2	2	351
+hit	2	3	275
+hit	3	1	1
+hit	3	2	0
+hit	3	3	0
+hit	4	1	12
+hit	4	2	3
+hit	4	3	4
+hit	5	1	3
+hit	5	2	1
+hit	5	3	17
+hit	6	1	0
+hit	6	2	0
+hit	6	3	0
+hit	7	1	11
+hit	7	2	1
+hit	7	3	1
+hit	8	1	9791
+hit	8	2	1636
+hit	8	3	779
+hit	9	1	36695
+hit	9	2	9876
+hit	9	3	1830
+hit	10	1	0
+hit	10	2	0
+hit	10	3	0
+hit	11	1	0
+hit	11	2	0
+hit	11	3	0
+hit	12	1	0
+hit	12	2	0
+hit	12	3	0
+hit	13	1	0
+hit	13	2	0
+hit	13	3	0
+hit	14	1	0
+hit	14	2	0
+hit	14	3	0
+hit	15	1	0
+hit	15	2	0
+hit	15	3	0
+sfail	1	0
+sfail	2	0
+sfail	3	215
+scan	0	0	0
+scan	1	0	0
+scan	2	0	0
+scan	3	0	0
+scan	4	0	0
+scan	5	12	12
+scan	6	0	0
+scan	7	0	0
+scan	8	0	0
+scan	9	68639	29930
+scan	10	0	0
+scan	11	0	0
+scan	12	0	0
+scan	13	0	0
+scan	14	0	0
+scan	15	0	0
+duel	31948	435	31634	96	5263	14	0	0
