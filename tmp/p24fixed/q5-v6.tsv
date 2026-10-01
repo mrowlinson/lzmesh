@@ -9,17 +9,19 @@ store	direct	64474+64472+64470	span	229509+229509+229509	flood	262135+262135+262
 floodskip0	f3	0	f2	0	f1	0
 visit	32634	drains	64324	entries	32083	skip_p1hash	96
 ratio	stores/take	52.00	stores/pos	6.36	reads/take	2.61	ext/take	2.01	visits/take	1.02	probes/take	4.85
-# q5 dense-20.bin L9 n=262144 out=16440
-takes	13002	new	52	rep	12950	meanlen	19.17
-lazy	entries	12608	r0win	12607	hwin	0	n2win	0	curwin	1	bypass_long	51	bypass_repcur	343	j4	0
-miss	queries	278	litbytes	278
-query	cur	13280	p1rep	12608	p1hash	1	p2rep	1	probe_rep	25889	probe_hash	12938
-tableread	h1	12934	h2	301	h3	274	total	13509
-extend	rep	12950	h1	12633	h2	27	h3	0	total	25610
-store	direct	13281+13279+13278	span	248862+248862+248861	flood	262138+262138+262137	skip	0+0	win2	0	total	1572836
+ctx	ext_cur	32205	ext_p1	32068	ext_p2	336	rd_cur	42652	rd_p1	40996	rd_p2	0
+# q5 mixed-128k.bin L9 n=131072 out=32708
+takes	5823	new	5742	rep	81	meanlen	19.41
+lazy	entries	5590	r0win	38	hwin	896	n2win	3	curwin	4653	bypass_long	183	bypass_repcur	40	j4	10
+miss	queries	16290	litbytes	17125
+query	cur	22113	p1rep	5590	p1hash	5552	p2rep	4656	probe_rep	32359	probe_hash	27625
+tableread	h1	27624	h2	21584	h3	18279	total	67487
+extend	rep	157	h1	6040	h2	3305	h3	1859	total	11361
+store	direct	27679+27679+27679	span	108129+108127+108125	flood	131069+131067+131065	skip	835+835	win2	830	total	803119
 floodskip0	f3	0	f2	0	f1	0
-visit	13280	drains	12938	entries	13002	skip_p1hash	12607
-ratio	stores/take	120.97	stores/pos	6.00	reads/take	1.04	ext/take	1.97	visits/take	1.02	probes/take	2.99
+visit	22116	drains	27622	entries	5823	skip_p1hash	38
+ratio	stores/take	137.92	stores/pos	6.13	reads/take	11.59	ext/take	1.95	visits/take	3.80	probes/take	10.30
+ctx	ext_cur	5945	ext_p1	5379	ext_p2	37	rd_cur	58265	rd_p1	9222	rd_p2	0
 # q5 dense-60.bin L9 n=262144 out=8433
 takes	4352	new	4056	rep	296	meanlen	60.16
 lazy	entries	0	r0win	0	hwin	0	n2win	0	curwin	0	bypass_long	4056	bypass_repcur	296	j4	0
@@ -31,3 +33,16 @@ store	direct	4670+4668+4667	span	257472+257472+257471	flood	262138+262138+262137
 floodskip0	f3	0	f2	0	f1	0
 visit	4670	drains	4374	entries	4352	skip_p1hash	0
 ratio	stores/take	361.40	stores/pos	6.00	reads/take	1.15	ext/take	1.00	visits/take	1.07	probes/take	2.08
+ctx	ext_cur	4352	ext_p1	0	ext_p2	0	rd_cur	4998	rd_p1	0	rd_p2	0
+# q5 dense-20.bin L9 n=262144 out=16440
+takes	13002	new	52	rep	12950	meanlen	19.17
+lazy	entries	12608	r0win	12607	hwin	0	n2win	0	curwin	1	bypass_long	51	bypass_repcur	343	j4	0
+miss	queries	278	litbytes	278
+query	cur	13280	p1rep	12608	p1hash	1	p2rep	1	probe_rep	25889	probe_hash	12938
+tableread	h1	12934	h2	301	h3	274	total	13509
+extend	rep	12950	h1	12633	h2	27	h3	0	total	25610
+store	direct	13281+13279+13278	span	248862+248862+248861	flood	262138+262138+262137	skip	0+0	win2	0	total	1572836
+floodskip0	f3	0	f2	0	f1	0
+visit	13280	drains	12938	entries	13002	skip_p1hash	12607
+ratio	stores/take	120.97	stores/pos	6.00	reads/take	1.04	ext/take	1.97	visits/take	1.02	probes/take	2.99
+ctx	ext_cur	13002	ext_p1	12608	ext_p2	0	rd_cur	13508	rd_p1	1	rd_p2	0

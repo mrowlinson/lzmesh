@@ -641,6 +641,43 @@ uint32_t lzmesh_u3_backext(const uint8_t *s, size_t pos, uint32_t dist) {
     return n;
 }
 
+/* P24-FIXED V6b: file-static inline copies of the tiny global u3 helpers
+ * (q5+nm census: the hot take/duel/emit path pays ~200k calls/enc =
+ * ~6-7 calls/take to bitlen/score/sb_of/backext, ~30-35ns/take of the
+ * 70ns fixed gap; the globals survive as real calls because they are
+ * externally visible). Bodies are EXACT duplicates (P11 clz idioms kept);
+ * the globals stay for the unit-test API (test_p11_sb_clz.c). Hot sites
+ * call the p24_ twins (inlined, 0 calls); FULL byte gate proves equality. */
+static unsigned p24_bitlen(uint32_t v) {
+    return v == 0u ? 0u : 32u - (unsigned)__builtin_clz(v);
+}
+static unsigned p24_sb_of(uint32_t d) {
+    uint64_t x;
+    unsigned sb;
+    if (d <= 8u)
+        return 0u;
+    x = (uint64_t)d + 7u;
+    sb = 64u - (unsigned)__builtin_clzll(x) - 4u;
+    return sb <= 28u ? sb : 28u;
+}
+static int64_t p24_score(uint32_t len, uint32_t dist,
+                         uint32_t extralits) {
+    return (int64_t)4 * (int64_t)len
+        - (int64_t)(p24_bitlen(dist) + 5u)
+        - (int64_t)4 * (int64_t)extralits;
+}
+static uint32_t p24_backext(const uint8_t *s, size_t pos,
+                            uint32_t dist) {
+    uint32_t n = 0;
+    size_t base;
+    if (s == NULL || dist == 0u || (size_t)dist >= pos || pos == 0u)
+        return 0u;
+    base = pos - (size_t)dist;
+    while (n < base && s[pos - 1u - n] == s[base - 1u - n])
+        n++;
+    return n;
+}
+
 int lzmesh_u3_p1_hash_wins(int64_t cur, int64_t nxt) {
     return nxt > cur; /* strict >; ties stay */
 }
@@ -800,7 +837,7 @@ void lzmesh_u4_dist_split(uint32_t d, unsigned *sb, unsigned *low,
  * callers audited 2026-09-29). Same body minus the guard. */
 static void lzmesh_u4_dist_split_nc(uint32_t d, unsigned *sb,
                                     unsigned *low, uint32_t *suf) {
-    unsigned s = lzmesh_u3_sb_of(d);
+    unsigned s = p24_sb_of(d); /* P24-FIXED V6b: inline twin (10 emit sites) */
     uint32_t base = (s >= 29u) ? 0u : (8u << s);
     uint32_t t = d + 7u - base; /* u32 wrap per S6.3 */
     *sb = s;
@@ -11986,26 +12023,40 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
     (void)le;
     (void)i5m;
     (void)i5ts;
-    if (pos + 3u <= size) {
-        uint32_t s3 = lzmesh_u2_h3(
-            (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
-        /* P23-MIRROR V5d: direct3 unconditional (gates + redirect + w9
-         * dropped; all dead on text/mixed/dense; FULL gate decides). */
-        if (md->ho_trh)
-            lzmesh_i5_tr(s3, pos, "direct3");
-        small[s3] = (uint32_t)pos;
-    }
-    if (pos + 5u <= size) {
-        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
-        if (md->ho_trh)
-            lzmesh_i5_tr(s, pos, "direct");
-        big[s] = (uint32_t)pos;
-    }
-    if (md->h1 && pos + 7u <= size) {
-        uint32_t s1 = lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb);
-        if (md->ho_trh)
-            lzmesh_i5_tr(s1, pos, "direct1");
-        big[s1] = (uint32_t)pos;
+    /* P24-FIXED V6b: fused u64 load (P11-proven pattern: LE low bytes equal
+     * load_n bit-for-bit). 1 load replaces 7 narrow loads per site (3B =
+     * 16+8, 5B = 32+8, 7B = 32+16+8); tail keeps stock guarded loads. */
+    {
+        uint64_t w8 = 0u;
+        int fused = (pos + 8u <= size);
+        if (fused)
+            w8 = lzmesh_wl_ld64(src + pos);
+        if (pos + 3u <= size) {
+            uint32_t s3 = lzmesh_u2_h3(
+                (uint32_t)(fused ? (w8 & 0xFFFFFFu)
+                                 : lzmesh_u2_load_n(src + pos, 3u)));
+            /* P23-MIRROR V5d: direct3 unconditional (gates + redirect + w9
+             * dropped; all dead on text/mixed/dense; FULL gate decides). */
+            if (md->ho_trh)
+                lzmesh_i5_tr(s3, pos, "direct3");
+            small[s3] = (uint32_t)pos;
+        }
+        if (pos + 5u <= size) {
+            uint32_t s = lzmesh_u2_h2(fused ? (w8 & 0xFFFFFFFFFFull)
+                                            : lzmesh_u2_load_n(src + pos, 5u),
+                                      hb);
+            if (md->ho_trh)
+                lzmesh_i5_tr(s, pos, "direct");
+            big[s] = (uint32_t)pos;
+        }
+        if (md->h1 && pos + 7u <= size) {
+            uint32_t s1 = lzmesh_u2_h1(fused ? (w8 & 0xFFFFFFFFFFFFFFull)
+                                             : lzmesh_u2_load_n(src + pos, 7u),
+                                       hb);
+            if (md->ho_trh)
+                lzmesh_i5_tr(s1, pos, "direct1");
+            big[s1] = (uint32_t)pos;
+        }
     }
 }
 
@@ -12075,11 +12126,17 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
     (void)tlo;
     size_t i;
     for (i = span_lo; i < end; i++) {
+        uint64_t w8;
+        int fused;
         if (((md->run) & 2) && lzmesh_i5_isrun(src, size, i))
             continue;
+        /* P24-FIXED V6b: fused u64 load (P11 pattern); 1 load replaces 7. */
+        fused = (i + 8u <= size);
+        w8 = fused ? lzmesh_wl_ld64(src + i) : 0u;
         if (i + 3u <= size) {
             uint32_t s = lzmesh_u2_h3(
-                (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+                (uint32_t)(fused ? (w8 & 0xFFFFFFu)
+                                 : lzmesh_u2_load_n(src + i, 3u)));
             /* P23-MIRROR V5b: unconditional span3 store. All skip verdicts
              * (end1/legAB r==5, r==1..4, p0, kd/f3/ns/tc gates) + f3skip
              * redirect + w9 link record deleted: oracle's 0.93ns/B
@@ -12091,7 +12148,9 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
             small[s] = (uint32_t)i;
         }
         if (i + 5u <= size) {
-            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u), hb);
+            uint32_t s = lzmesh_u2_h2(fused ? (w8 & 0xFFFFFFFFFFull)
+                                            : lzmesh_u2_load_n(src + i, 5u),
+                                      hb);
             /* P23-MIRROR V5b: unconditional span2/span1 stores (rules in
              * s3 comment). h1-mirror kept: tiling chains read it. */
             if (md->ho_trh)
@@ -12099,7 +12158,9 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
             big[s] = (uint32_t)i;
             if (md->h1 && i + 7u <= size) {
                 uint32_t s1 =
-                    lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u), hb);
+                    lzmesh_u2_h1(fused ? (w8 & 0xFFFFFFFFFFFFFFull)
+                                       : lzmesh_u2_load_n(src + i, 7u),
+                                 hb);
                 if (md->ho_trh)
                     lzmesh_i5_tr(s1, i, "span1");
                 big[s1] = (uint32_t)i;
@@ -12123,9 +12184,15 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
     (void)i5ts;
     size_t i;
     for (i = fup; i < ins; i++) {
+        uint64_t w8;
+        int fused;
+        /* P24-FIXED V6b: fused u64 load (P11 pattern); 1 load replaces 7. */
+        fused = (i + 8u <= size);
+        w8 = fused ? lzmesh_wl_ld64(src + i) : 0u;
         if (i + 3u <= size) {
             uint32_t s = lzmesh_u2_h3(
-                (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+                (uint32_t)(fused ? (w8 & 0xFFFFFFu)
+                                 : lzmesh_u2_load_n(src + i, 3u)));
             uint32_t cur = small[s];
             /* P23-MIRROR V5c: flood3 keeps pinned pos0 guard, drops
              * kd/f3/ns/tc gates + w9 link record (all dead on text/
@@ -12137,7 +12204,8 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             }
         }
         if (i + 5u <= size) {
-            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+            uint32_t s = lzmesh_u2_h2(fused ? (w8 & 0xFFFFFFFFFFull)
+                                            : lzmesh_u2_load_n(src + i, 5u),
                                       hb);
             if (big[s] != 0u) {
                 if (md->ho_trh)
@@ -12146,7 +12214,8 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             }
         }
         if (md->h1 && i + 7u <= size) {
-            uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
+            uint32_t s = lzmesh_u2_h1(fused ? (w8 & 0xFFFFFFFFFFFFFFull)
+                                            : lzmesh_u2_load_n(src + i, 7u),
                                       hb);
             if (big[s] != 0u) {
                 if (md->ho_trh)
@@ -12165,15 +12234,22 @@ static void lzmesh_i5_skipback(uint32_t *big,
                                const lzmesh_i5_mode *md) {
     size_t i;
     for (i = lo; i < hi; i++) {
+        uint64_t w8;
+        int fused;
+        /* P24-FIXED V6b: fused u64 load (P11 pattern); 1 load replaces 5. */
+        fused = (i + 8u <= size);
+        w8 = fused ? lzmesh_wl_ld64(src + i) : 0u;
         if (i + 5u <= size) {
-            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+            uint32_t s = lzmesh_u2_h2(fused ? (w8 & 0xFFFFFFFFFFull)
+                                            : lzmesh_u2_load_n(src + i, 5u),
                                       hb);
             if (md->ho_trh)
                 lzmesh_i5_tr(s, i, "skip2");
             big[s] = (uint32_t)i;
         }
         if (i + 7u <= size) {
-            uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
+            uint32_t s = lzmesh_u2_h1(fused ? (w8 & 0xFFFFFFFFFFFFFFull)
+                                            : lzmesh_u2_load_n(src + i, 7u),
                                       hb);
             if (md->ho_trh)
                 lzmesh_i5_tr(s, i, "skip1");
@@ -12298,8 +12374,8 @@ static int lzmesh_t4_sbduel_on(void) {
 static int lzmesh_t4_sb_win(uint32_t nlen, uint32_t ndist,
                             uint32_t clen, uint32_t cdist) {
     int64_t dl = (int64_t)nlen - (int64_t)clen;
-    int64_t ds = (int64_t)lzmesh_u3_sb_of(ndist)
-        - (int64_t)lzmesh_u3_sb_of(cdist);
+    int64_t ds = (int64_t)p24_sb_of(ndist)
+        - (int64_t)p24_sb_of(cdist);
     return (int64_t)4 * dl - ds - 4 > 0;
 }
 static int lzmesh_t4_hash_win(int level, uint32_t hlen, uint32_t hdist,
@@ -12307,7 +12383,7 @@ static int lzmesh_t4_hash_win(int level, uint32_t hlen, uint32_t hdist,
                               uint32_t litrun, int64_t sc) {
     if (level == 9 && lzmesh_t4_sbduel_on())
         return lzmesh_t4_sb_win(hlen, hdist, clen, cdist);
-    return lzmesh_u3_score(hlen, hdist, litrun + 1u) > sc;
+    return p24_score(hlen, hdist, litrun + 1u) > sc;
 }
 static int lzmesh_t4_h3_on(void) {
     static int init = 0, on = 1;
@@ -12413,7 +12489,7 @@ static void lzmesh_t4_drain(int32_t *head, int32_t *prev, uint32_t *big,
  * parse-proven but keep-blocked (s02 pin; see LANE-J3) and NOT
  * shipped; +1 legs keep F5/G5 force + u3_score duel. */
 static uint32_t lzmesh_j3_cost(uint32_t dist) {
-    return lzmesh_u3_bitlen(dist + 7u) + 4u;
+    return p24_bitlen(dist + 7u) + 4u;
 }
 static int lzmesh_j3_p2_win(uint32_t clen, uint32_t cdist,
                             uint32_t n2len) {
@@ -12434,7 +12510,7 @@ static int lzmesh_j3_p2_win(uint32_t clen, uint32_t cdist,
  * hash: cost1+4*(clen-n1len)+4 < cost0 (ties stay).
  * s02-SKIP declines via K1 est-margin (margin4). */
 static uint32_t lzmesh_l2_cost(uint32_t dist) {
-    return lzmesh_u3_bitlen(dist + 7u) + 4u;
+    return p24_bitlen(dist + 7u) + 4u;
 }
 static int lzmesh_l2_rep_win(uint32_t clen, uint32_t cdist,
                              uint32_t n1len) {
@@ -12632,6 +12708,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     t4q.n = 0u;
     t4q.cap = 0u;
     lzmesh_u37_recents_init(recent);
+    /* P24-FIXED V6b: snapshot the global lazy gate once per encode (pure
+     * function of level; deletes ~32k calls/enc on text-256k L9). */
+    int p24_lazy = lzmesh_u3_lazy_on(level);
     if (lzmesh_f1_dbg_on())
         fprintf(stderr, "F1DBG parse ncut=%u\n", (unsigned)ncut);
     if (level == 1) { /* S4: once-bitmap (calloc fail declines) */
@@ -12753,7 +12832,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             && (!lzmesh_m1_long_take(level, clen)
                 || (level == 1 && lzmesh_wpins_l1j4long_on()))
             && (size_t)cdist + 8u <= pos) {
-            uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            uint32_t j4back = p24_backext(src, pos, cdist);
             if (level == 9 && j4back != 1u) {
                 /* ZDUEL-J4LIT1 (LANE-Z-DUEL): L9 back-1 of a back-2+
                  * extension when litrun==1 (diagonal class: oracle takes
@@ -12792,9 +12871,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * skips same beds; memo-sec4 math predicts e01 skip at
          * j7/j8 and is falsified). Gate = u3's own lazy_on. */
         if (chave && !cis_rep && !lzmesh_m1_long_take(level, clen)
-            && lzmesh_u3_lazy_on(level) && !j4_hit) {
+            && p24_lazy && !j4_hit) {
             uint32_t r0len = 0u, r0dist = 0u, hlen = 0u, hdist = 0u;
-            int64_t sc = lzmesh_u3_score(clen, cdist, litrun);
+            int64_t sc = p24_score(clen, cdist, litrun);
             int r0have, hhave;
             /* H1: visited-direct before n1 peek (A4 36/36 immediate).
              * Peek itself stores nothing (read-only). */
@@ -12851,7 +12930,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         ? 1
                         : ((level == 9 && lzmesh_m4_on())
                             ? lzmesh_m4_rep_win(clen, cdist, r0len)
-                            : (lzmesh_u3_score(r0len, r0dist,
+                            : (p24_score(r0len, r0dist,
                                                litrun + 1u) > sc)));
                 p24_probe_h = !p24_r0win || lzmesh_t4_trace_on()
                     || lzmesh_w9_qtrace() != -1L;
@@ -12929,7 +13008,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         ? 1
                         : (level == 9 && lzmesh_m4_on()
                             ? lzmesh_m4_rep_win(clen, cdist, r0len)
-                            : lzmesh_u3_score(r0len, r0dist,
+                            : p24_score(r0len, r0dist,
                                               litrun + 1u) > sc))) {
                 litrun++;
                 globrun++; /* F1 */

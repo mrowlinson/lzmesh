@@ -17,6 +17,8 @@ typedef struct {
     uint64_t visits;
     uint64_t drains, drain_entries;
     uint64_t skipped_p1hash;
+    uint64_t ext_ctx[3];
+    uint64_t rd_ctx[3];
 } q5_t;
 extern q5_t Q5;
 extern int Q5_CTX;

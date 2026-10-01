@@ -59,22 +59,22 @@ rep('                    lzmesh_i5_tr(s, i, "win2");\n                big[s] = (
 rep('                               int relax) {\n    unsigned j;\n    if (!lzmesh_u37_elig(pos, size, relax))\n        return 0;\n    for (j = 0u; j < nrep; j++) {',
     '                               int relax) {\n    unsigned j;\n    Q5.probe_rep++;\n    if (!lzmesh_u37_elig(pos, size, relax))\n        return 0;\n    for (j = 0u; j < nrep; j++) {', 1, "probe-rep")
 rep('        ln = lzmesh_u37_extend(src, size, pos, qq, need);',
-    '        Q5.ext_rep++; ln = lzmesh_u37_extend(src, size, pos, qq, need);', 1, "ext-rep")
+    '        Q5.ext_rep++; Q5.ext_ctx[Q5_CTX]++; ln = lzmesh_u37_extend(src, size, pos, qq, need);', 1, "ext-rep")
 rep('    uint32_t q;\n    uint64_t p11_w8 = 0u;\n    int p11_fused;\n    if (!lzmesh_u37_elig(pos, size, relax))\n        return 0;',
     '    uint32_t q;\n    uint64_t p11_w8 = 0u;\n    int p11_fused;\n    Q5.probe_hash++;\n    if (!lzmesh_u37_elig(pos, size, relax))\n        return 0;', 1, "probe-hash")
 # tier reads + extends in slot_best (h1/h2/h3 unique by hash fn)
 rep('        q = big[lzmesh_u2_h1(p11_fused ? (p11_w8 & 0xFFFFFFFFFFFFFFull)',
-    '        Q5.rd_h1++; q = big[lzmesh_u2_h1(p11_fused ? (p11_w8 & 0xFFFFFFFFFFFFFFull)', 2, "rd-h1")
+    '        Q5.rd_h1++; Q5.rd_ctx[Q5_CTX]++; q = big[lzmesh_u2_h1(p11_fused ? (p11_w8 & 0xFFFFFFFFFFFFFFull)', 2, "rd-h1")
 rep('            uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,\n                                            7u);',
-    '            Q5.ext_h1++; uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,\n                                            7u);', 1, "ext-h1")
+    '            Q5.ext_h1++; Q5.ext_ctx[Q5_CTX]++; uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,\n                                            7u);', 1, "ext-h1")
 rep('        q = big[lzmesh_u2_h2(p11_fused ? (p11_w8 & 0xFFFFFFFFFFull)',
-    '        Q5.rd_h2++; q = big[lzmesh_u2_h2(p11_fused ? (p11_w8 & 0xFFFFFFFFFFull)', 2, "rd-h2")
+    '        Q5.rd_h2++; Q5.rd_ctx[Q5_CTX]++; q = big[lzmesh_u2_h2(p11_fused ? (p11_w8 & 0xFFFFFFFFFFull)', 2, "rd-h2")
 rep('            uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,\n                                            5u);',
-    '            Q5.ext_h2++; uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,\n                                            5u);', 1, "ext-h2")
+    '            Q5.ext_h2++; Q5.ext_ctx[Q5_CTX]++; uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,\n                                            5u);', 1, "ext-h2")
 rep('        q = small[s];\n        if (q != LZMESH_U2_EMPTY && (size_t)q < pos',
-    '        Q5.rd_h3++; q = small[s];\n        if (q != LZMESH_U2_EMPTY && (size_t)q < pos', 1, "rd-h3")
+    '        Q5.rd_h3++; Q5.rd_ctx[Q5_CTX]++; q = small[s];\n        if (q != LZMESH_U2_EMPTY && (size_t)q < pos', 1, "rd-h3")
 rep('            uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,\n                                            3u);',
-    '            Q5.ext_h3++; uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,\n                                            3u);', 1, "ext-h3")
+    '            Q5.ext_h3++; Q5.ext_ctx[Q5_CTX]++; uint32_t ln = lzmesh_u37_extend(src, size, pos, (size_t)q,\n                                            3u);', 1, "ext-h3")
 
 # 6. query call sites (ctx + site counters)
 rep('        chave = lzmesh_u37_best(src, size, pos, head, prev, big, small,',

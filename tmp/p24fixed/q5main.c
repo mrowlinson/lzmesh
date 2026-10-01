@@ -62,6 +62,10 @@ static void dump(const char *label, int level, size_t n, size_t m) {
         (double)st / takes, (double)st / pos, (double)rd / takes,
         (double)ext / takes, (double)Q5.visits / takes,
         (double)(Q5.probe_rep + Q5.probe_hash) / takes);
+    printf("ctx\text_cur\t%llu\text_p1\t%llu\text_p2\t%llu\trd_cur\t%llu\trd_p1\t%llu\trd_p2\t%llu\n",
+        (unsigned long long)Q5.ext_ctx[0], (unsigned long long)Q5.ext_ctx[1],
+        (unsigned long long)Q5.ext_ctx[2], (unsigned long long)Q5.rd_ctx[0],
+        (unsigned long long)Q5.rd_ctx[1], (unsigned long long)Q5.rd_ctx[2]);
 }
 
 int main(int argc, char **argv) {
