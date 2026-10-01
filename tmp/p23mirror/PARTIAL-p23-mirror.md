@@ -1,4 +1,4 @@
-# PARTIAL-p23-mirror (02:00 EDT; V5b SHIPPED; job23c stack gate running)
+# PARTIAL-p23-mirror (02:25 EDT; DONE: stack SHIPPED +31.8%, finalizing)
 
 lane: p23-mirror | base lanes/lane-4 @33bc3daf (tip verified, drift 0)
 branch: lanes/p23-mirror | worktree: tmp/wt-p23-mirror | port/ UNTOUCHED (V5
@@ -59,3 +59,8 @@ copies in scratch only until smoke signals)
 - N3 numbers for memo (job23a medians, n=35, MiB/s higher=faster):
   dense-20 port 65.0/orc 625; dense-39 73.6/753; dense-40 76.3/781;
   dense-60 79.5/843; text 39.7/227.7 (SEPARATED all; load1 1.48, pin t0l0).
+
+## DONE 02:25
+- job23c GREEN: stack FULL NEW=0 FIXED=2 (same cells), units 4/4,
+  target +31.8% SEP (-1.75ms = 33% of gap), matrix 0 slower, dense-60 1.58x.
+- Lane file final (headline + §8). Claim removed at end. Remote p23a/b/c cleaned.

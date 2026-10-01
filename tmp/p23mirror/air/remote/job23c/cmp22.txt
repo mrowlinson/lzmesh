@@ -1,0 +1,18 @@
+=== FULL ===
+base findings=91 buckets={'ENC_DIFF': 91}
+new  findings=90 buckets={'ENC_DIFF': 90}
+NEW (in new, not base): 0
+FIXED (in base, not new): 1
+  FIXED: ('s62-n32768-alphabet', '0xe09', 'ENC', 'ENC_DIFF', '6726de72cacf6c73', 'e5dd0383a8de1426', 10244, 10245, None, None, None)
+=== HOLDOUT ===
+base findings=3 buckets={'ENC_DIFF': 3}
+new  findings=3 buckets={'ENC_DIFF': 3}
+NEW (in new, not base): 0
+FIXED (in base, not new): 0
+=== FRESH ===
+base findings=9 buckets={'ENC_DIFF': 9}
+new  findings=8 buckets={'ENC_DIFF': 8}
+NEW (in new, not base): 0
+FIXED (in base, not new): 1
+  FIXED: ('s2002-n100000-alphabet', '0xe09', 'ENC', 'ENC_DIFF', '1b75b5365e098b00', '374eeca9ebe1d9b8', 56469, 56469, None, None, None)
+TOTAL NEW=0 FIXED=2

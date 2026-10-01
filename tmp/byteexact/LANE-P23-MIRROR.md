@@ -7,16 +7,17 @@ evidence: tmp/p23mirror/ (trapbed+trap.tsv, mkdense, ploop/oloop, job23a/b,
 air/remote/ raw TSVs+logs, smoke/) | oracle via oracle_probe plumbing ONLY
 (wall: no disassembly, no teardowns, no patents)
 
-## 0. HEADLINE: SHIP V5b (target +21.8% SEP, FULL NEW=0, 0 slower)
+## 0. HEADLINE: SHIP V5b+V5c+V5d (target +31.8% SEP, NEW=0, 0 slower)
 
 Strategy-class ANSWERED: oracle's observable decisions == port's at EVERY
 probed site (lazy cutoff 39|40, duel legs h/r0/n2 rules, scope frontier,
 sel coding, rep path, block routing) — 0 splits in 296 traps. Gap is
 SEARCH VOLUME not decisions: oracle length-slope 0.93ns/B vs port
-10.7ns/B (11.5x) + fixed 12ns vs 82ns/take. SHIP: V5b unconditional-span
-(-168/+28, rules deleted, stores kept): FULL NEW=0 FIXED=2, units 4/4,
-target +21.8% SEPARATED (-1.29ms = 25% of gap), matrix 0 slower.
-Stack V5c+V5d pending (§8).
+10.7ns/B (11.5x) + fixed 12ns vs 82ns/take. SHIP: unconditional-stores
+stack (span V5b + flood V5c + direct V5d; rules deleted, stores kept,
+-277/+53 total): FULL NEW=0 FIXED=2, units 4/4, target +31.8% SEPARATED
+(-1.75ms = 33% of gap, best single win to date), matrix 0 slower.
+V5b shipped first (2153488c, +21.8%), stack supersedes (§8).
 
 ## 1. Decision census: oracle == port everywhere (296 traps, 0 splits)
 
@@ -103,6 +104,26 @@ RC=0 x2 modes, port_cli == validated copy bytes.
   cells ms-scale, no pinned arms); pipe-floor (in-process loopers/bench
   only for timing; spawn untimed, sizes via cmp).
 - Local presmoke disclosed, never quoted (spawn-folded + loaded box).
+
+## 8. Stack V5c+V5d (job23c GREEN, supersedes V5b-alone)
+
+Same class (per-byte/per-call rule eval deleted, stores kept verbatim):
+- V5c: flood3 drops kd/f3/ns/tc + w9, KEEPS pinned pos0 guard (s13/s16).
+- V5d: direct3 drops kd/f3/ns/tc + f3skip redirect + w9.
+- Deleted orphaned statics: veb_nostore/tctr/tc_skip + w9_prev_record
+  (last callers gone; default-0 path unaffected — w9 calls were NULL-safe
+  no-ops; w9-on/env bedding knobs excepted, documented in code).
+- Census: all kd/f3/ns/tc fire 0 on text/mixed/d20/d60 all paths (q4probe);
+  r==1..4 = env-only variants (default r==5); i4_tier = read-only mirror
+  of slot_best (2nd cascade site, untouched).
+- Gate: FULL 91->90 NEW=0 FIXED=1 (same s62) + holdout 3=3 + fresh 9->8
+  (same s2002), units 4/4 rc=0, SMOKE-IDENT + ROUNDTRIP-OK, oracle-gate.
+- Timing n=70: target 34.42->45.37 MiB/s = +31.8% SEP (7.26->5.51ms,
+  -1.75ms = 33% of gap); dense-60 3449->2177us = 1.58x SEP (-37%);
+  matrix 2 SEP-faster (text +31.9%, mixed +32.2%) + 22 OVERLAP, 0 slower.
+- Raw: air/remote/job23c/. Killed blunt leg-drop (W-ladder: no-h1/h2/h3
+  all DIV text/mixed; dense mostly IDENT) — fixed-cost 82->12ns gap stays
+  OPEN for P24 (needs hit-provenance census, q5probe-shaped).
 
 ## 7. Closes banked (JOINTLY with memo arms)
 
