@@ -226,6 +226,25 @@ static uint64_t lzmesh_u2_load_n(const uint8_t *p, unsigned n) {
     return lzmesh_wl_load_n(p, n); /* LE load (GAPLOG-u2 G-END) */
 }
 
+/* P22-FUSEDLOAD (LANE-P22-FIX): one 8B LE load split into 3/5/7B words.
+ * Value-identical to 3x load_n: LE low bytes match exactly and the masks
+ * zero the same high bits load_n never sets (n=3/5/7 -> 24/40/56 bits).
+ * Callers guard pos+8<=size, so the ld64 reads inside [pos,pos+8), a
+ * subset-or-equal of stock reads on the fast path; tail falls back to
+ * stock load_n. Env LZMESH_P22_FUSEDLOAD=0 restores stock. */
+static int lzmesh_p22_fusedload_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_P22_FUSEDLOAD");
+        init = 1;
+        on = (e == NULL || atoi(e) != 0);
+    }
+    return on;
+}
+#define LZMESH_P22_M3 0xFFFFFFull
+#define LZMESH_P22_M5 0xFFFFFFFFFFull
+#define LZMESH_P22_M7 0xFFFFFFFFFFFFFFull
+
 static uint32_t lzmesh_u2_h1(uint64_t w, unsigned hb) {
     return (uint32_t)((w * LZMESH_U2_C1) >> (64u - hb));
 }
@@ -12028,9 +12047,13 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
                              const lzmesh_i5_mode *md,
                              const unsigned char *i5m,
                              const unsigned char *i5ts) {
+    /* P22-FUSEDLOAD: single ld64 feeds all three legs (masks exact). */
+    int p22f = lzmesh_p22_fusedload_on() && pos + 8u <= size;
+    uint64_t p22w = p22f ? lzmesh_wl_ld64(src + pos) : 0u;
     if (pos + 3u <= size) {
         uint32_t s3 = lzmesh_u2_h3(
-            (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
+            (uint32_t)(p22f ? (p22w & LZMESH_P22_M3)
+                            : lzmesh_u2_load_n(src + pos, 3u)));
         uint32_t cur = small[s3];
         int kdskip = md->ho_f2
             && cur != LZMESH_U2_EMPTY
@@ -12058,13 +12081,17 @@ static void lzmesh_i5_direct(uint32_t *big, uint32_t *small,
             md->f3skip[s3] = (uint32_t)pos;
     }
     if (pos + 5u <= size) {
-        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
+        uint32_t s = lzmesh_u2_h2(p22f ? (p22w & LZMESH_P22_M5)
+                                        : lzmesh_u2_load_n(src + pos, 5u),
+                                  hb);
         if (md->ho_trh)
             lzmesh_i5_tr(s, pos, "direct");
         big[s] = (uint32_t)pos;
     }
     if (md->h1 && pos + 7u <= size) {
-        uint32_t s1 = lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb);
+        uint32_t s1 = lzmesh_u2_h1(p22f ? (p22w & LZMESH_P22_M7)
+                                        : lzmesh_u2_load_n(src + pos, 7u),
+                                  hb);
         if (md->ho_trh)
             lzmesh_i5_tr(s1, pos, "direct1");
         big[s1] = (uint32_t)pos;
@@ -12143,12 +12170,17 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
     int td_gt8 = (tdist > 8u);
     int u9 = md->u9;
     size_t i;
+    int p22on = lzmesh_p22_fusedload_on();
     for (i = span_lo; i < end; i++) {
+        /* P22-FUSEDLOAD: single ld64 feeds h3/h2/h1 legs (masks exact). */
+        int p22f = p22on && i + 8u <= size;
+        uint64_t p22w = p22f ? lzmesh_wl_ld64(src + i) : 0u;
         if (((md->run) & 2) && lzmesh_i5_isrun(src, size, i))
             continue;
         if (i + 3u <= size) {
             uint32_t s = lzmesh_u2_h3(
-                (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+                (uint32_t)(p22f ? (p22w & LZMESH_P22_M3)
+                                : lzmesh_u2_load_n(src + i, 3u)));
             uint32_t cur = small[s];
             int r = md->rss;
             int skip = 0;
@@ -12248,7 +12280,9 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
             }
         }
         if (i + 5u <= size) {
-            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u), hb);
+            uint32_t s = lzmesh_u2_h2(p22f ? (p22w & LZMESH_P22_M5)
+                                            : lzmesh_u2_load_n(src + i, 5u),
+                                      hb);
             uint32_t cur = big[s];
             int r = md->rsp;
             int skip = 0;
@@ -12296,8 +12330,10 @@ static void lzmesh_i5_span(uint32_t *big, uint32_t *small,
                     lzmesh_i5_tr(s, i, "span");
                 big[s] = (uint32_t)i;
                 if (md->h1 && i + 7u <= size) {
-                    uint32_t s1 =
-                        lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u), hb);
+                    uint32_t s1 = lzmesh_u2_h1(
+                        p22f ? (p22w & LZMESH_P22_M7)
+                             : lzmesh_u2_load_n(src + i, 7u),
+                        hb);
                     if (md->ho_trh)
                         lzmesh_i5_tr(s1, i, "span1");
                     big[s1] = (uint32_t)i;
@@ -12321,10 +12357,15 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
                               const unsigned char *i5m,
                               const unsigned char *i5ts) {
     size_t i;
+    int p22on = lzmesh_p22_fusedload_on();
     for (i = fup; i < ins; i++) {
+        /* P22-FUSEDLOAD: single ld64 feeds h3/h2/h1 legs (masks exact). */
+        int p22f = p22on && i + 8u <= size;
+        uint64_t p22w = p22f ? lzmesh_wl_ld64(src + i) : 0u;
         if (i + 3u <= size) {
             uint32_t s = lzmesh_u2_h3(
-                (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+                (uint32_t)(p22f ? (p22w & LZMESH_P22_M3)
+                                : lzmesh_u2_load_n(src + i, 3u)));
             uint32_t cur = small[s];
             int kdskip = md->ho_f2
                 && cur != LZMESH_U2_EMPTY
@@ -12357,7 +12398,8 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             }
         }
         if (i + 5u <= size) {
-            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+            uint32_t s = lzmesh_u2_h2(p22f ? (p22w & LZMESH_P22_M5)
+                                            : lzmesh_u2_load_n(src + i, 5u),
                                       hb);
             if (big[s] != 0u) {
                 if (md->ho_trh)
@@ -12366,7 +12408,8 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             }
         }
         if (md->h1 && i + 7u <= size) {
-            uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
+            uint32_t s = lzmesh_u2_h1(p22f ? (p22w & LZMESH_P22_M7)
+                                            : lzmesh_u2_load_n(src + i, 7u),
                                       hb);
             if (big[s] != 0u) {
                 if (md->ho_trh)
@@ -12384,16 +12427,22 @@ static void lzmesh_i5_skipback(uint32_t *big,
                                size_t lo, size_t hi, unsigned hb,
                                const lzmesh_i5_mode *md) {
     size_t i;
+    int p22on = lzmesh_p22_fusedload_on();
     for (i = lo; i < hi; i++) {
+        /* P22-FUSEDLOAD: single ld64 feeds h2/h1 legs (masks exact). */
+        int p22f = p22on && i + 8u <= size;
+        uint64_t p22w = p22f ? lzmesh_wl_ld64(src + i) : 0u;
         if (i + 5u <= size) {
-            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+            uint32_t s = lzmesh_u2_h2(p22f ? (p22w & LZMESH_P22_M5)
+                                            : lzmesh_u2_load_n(src + i, 5u),
                                       hb);
             if (md->ho_trh)
                 lzmesh_i5_tr(s, i, "skip2");
             big[s] = (uint32_t)i;
         }
         if (i + 7u <= size) {
-            uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
+            uint32_t s = lzmesh_u2_h1(p22f ? (p22w & LZMESH_P22_M7)
+                                            : lzmesh_u2_load_n(src + i, 7u),
                                       hb);
             if (md->ho_trh)
                 lzmesh_i5_tr(s, i, "skip1");
@@ -12446,7 +12495,12 @@ static void lzmesh_i5_catchup(int32_t *head, int32_t *prev,
             if (level == 1) {
                 lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
             } else if (i + 5u <= size) {
-                uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+                /* P22-FUSEDLOAD: single ld64 (mask exact). */
+                int p22f = lzmesh_p22_fusedload_on() && i + 8u <= size;
+                uint64_t p22w = p22f ? lzmesh_wl_ld64(src + i) : 0u;
+                uint32_t s = lzmesh_u2_h2(p22f ? (p22w & LZMESH_P22_M5)
+                                                : lzmesh_u2_load_n(src + i,
+                                                                   5u),
                                           hb);
                 if (md->ho_trh)
                     lzmesh_i5_tr(s, i, "win2");
@@ -12802,6 +12856,23 @@ static int lzmesh_f1_dbg_on(void) {
     }
     return on;
 }
+/* P22-N2PRE (LANE-P22-FIX): inline certain-miss precheck before the L9
+ * +2 rep0 probe. Skips the rep_best CALL (not the duel) when its outcome
+ * is certainly 0: r0==0/unreachable, need past end, or first-2B mismatch
+ * (rep_best nrep=1 returns 0 on all three without further reads; extend
+ * from need=2 always reaches MINREP 2; rep loss_ok is 1; the tail-bar
+ * elig leg is NOT replicated -- those rows still call, safely 0).
+ * Replaces the KILLED margin gate (mixed-128k n2win at sb-margin -48
+ * forces any sound threshold to skip ~0). Env LZMESH_P22_N2PRE=0 stock. */
+static int lzmesh_p22_n2pre_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_P22_N2PRE");
+        init = 1;
+        on = (e == NULL || atoi(e) != 0);
+    }
+    return on;
+}
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
@@ -13134,9 +13205,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * (direct + visited, mirroring the skip walk). */
             if (level == 9 && lzmesh_m4_on() && !chal_win) {
                 uint32_t n2len = 0u, n2dist = 0u;
-                if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
-                                        &n2len, &n2dist, level,
-                                        lzmesh_u8_relax_on() ? 1 : 0)
+                /* P22-N2PRE: certain-miss precheck (see above). */
+                uint32_t p22r0 = recent[0];
+                size_t p22p2 = pos + 2u;
+                size_t p22qq = p22p2 - (size_t)p22r0;
+                int p22maybe = !lzmesh_p22_n2pre_on()
+                    || (p22r0 != 0u && (size_t)p22r0 <= p22p2
+                        && p22p2 + 2u <= size && src[p22p2] == src[p22qq]
+                        && src[p22p2 + 1u] == src[p22qq + 1u]);
+                if ((p22maybe ? lzmesh_u37_rep_best(src, size, p22p2,
+                                                    recent, 1u, &n2len,
+                                                    &n2dist, level,
+                                                    lzmesh_u8_relax_on()
+                                                        ? 1
+                                                        : 0)
+                              : 0)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
                     lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
                                      last_end, &i5md, i5m, i5ts);
