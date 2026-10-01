@@ -1,0 +1,20 @@
+# gated-bench v1 2026-10-01T00:57:27Z
+# bin ./bench/oracle-bench.py
+# loadavg 1.08 1.12 1.21 ncpu 8 pin taskpolicy-t0l0
+# reps 2 levels 9 run 1-of-1
+text-256k.bin	9	enc	262144	79169	7315250
+text-256k.bin	9	enc	262144	79169	7186333
+text-256k.bin	9	dec	79169	262144	3486000
+text-256k.bin	9	dec	79169	262144	3285375
+zeros-256k.bin	9	enc	262144	27	4429125
+zeros-256k.bin	9	enc	262144	27	4441458
+zeros-256k.bin	9	dec	27	262144	2427833
+zeros-256k.bin	9	dec	27	262144	2443292
+rand-256k.bin	9	enc	262144	262150	4999291
+rand-256k.bin	9	enc	262144	262150	5063958
+rand-256k.bin	9	dec	262150	262144	4162459
+rand-256k.bin	9	dec	262150	262144	4051625
+period64-256k.bin	9	enc	262144	97	4414333
+period64-256k.bin	9	enc	262144	97	4357833
+period64-256k.bin	9	dec	97	262144	2395709
+period64-256k.bin	9	dec	97	262144	2399208

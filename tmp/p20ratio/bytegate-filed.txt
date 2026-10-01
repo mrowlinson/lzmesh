@@ -1,0 +1,4 @@
+text port=   79169 orc=   79169 IDENT sha=1ce5bfdd954bc935
+zeros port=      27 orc=      27 IDENT sha=dd9fd7e128e69027
+rand port=  262150 orc=  262150 IDENT sha=74f352483fa39ef3
+period64 port=      97 orc=      97 IDENT sha=2bec254f3f47828b
