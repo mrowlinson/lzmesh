@@ -1,0 +1,141 @@
+--- /tmp/r2-dec-base.c	2026-10-01 12:17:02
++++ tmp/gate-queue/r2-decode/v1-u32peek/lzmesh_dec.c	2026-10-01 12:17:02
+@@ -1283,7 +1283,10 @@
+  * verbatim; len/p/cap FAILs fire in the same order with the same
+  * operands (cap_bits == lane_cap bit-for-bit: same NULL/e<p guards,
+  * same (e-p)*8 arithmetic). Bad-bs_end/p!=NULL collapses to the p
+- * FAIL instead of the cap FAIL — same FAIL verdict either way. */
++ * FAIL instead of the cap FAIL — same FAIL verdict either way.
++ * R2-V1: fast leg split +4 (one u32 peek, HINT-P10-SYMDEC S1) / +2
++ * (3-byte, verbatim) / guarded tail (verbatim); all three compute
++ * the same peek (4th byte unread in the +4 window). */
+ static int lz_u6h_decode_sym_fast(const uint8_t *p, size_t cap_bits,
+                                   size_t cap_bytes, size_t *bpos,
+                                   const uint16_t *tab, uint32_t maxlen,
+@@ -1302,7 +1305,25 @@
+     } else {
+         byte_off = pos >> 3;
+         sh = (uint32_t)(pos & (size_t)7);
+-        if (byte_off + (size_t)2 < cap_bytes) {
++        if (byte_off + (size_t)4 <= cap_bytes) {
++            /* R2-V1: one u32 peek (HINT-P10-SYMDEC S1). Overread 0 by
++             * construction (window inside proven bytes); value-identical
++             * to the 3-byte leg (sh<=7, maxlen<=10 => peek bits live in
++             * bytes [off,off+2]; the 4th byte is unread). BE leg keeps
++             * LE-correctness where memcpy order flips (cf P5-W3). */
++#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++            b0 = (uint32_t)p[byte_off];
++            b1 = (uint32_t)p[byte_off + (size_t)1];
++            b2 = (uint32_t)p[byte_off + (size_t)2];
++#else
++            /* b0 carries the full word; b1/b2 zero so the shared
++             * (b0|(b1<<8)|(b2<<16)) expression below == w (verified by
++             * inspection; peek bits provably in [off,off+2]). */
++            b0 = lz_u3_mc_ld32(p + byte_off);
++            b1 = (uint32_t)0;
++            b2 = (uint32_t)0;
++#endif
++        } else if (byte_off + (size_t)2 < cap_bytes) {
+             b0 = (uint32_t)p[byte_off];
+             b1 = (uint32_t)p[byte_off + (size_t)1];
+             b2 = (uint32_t)p[byte_off + (size_t)2];
+@@ -1343,25 +1364,27 @@
+     }
+ }
+ 
+-/* P10-symdec: unchecked symbol decode (HINT-P9-SYMDEC bets 2+3,
+- * guard-once + x8 unroll; bet 1 word-buffer deferred — B2 shows the 3
+- * byte loads are same-line L1 hits while the loop carries 5
+- * branches/symbol + stack cap/bpos round-trips; refill branches would
+- * trade ~1:1 against the killed guard branches, so hoist+unroll first).
+- * Caller proves the guard for THIS symbol: p != NULL, pos < cap_bits,
+- * (pos>>3)+2 < cap_bytes, pos+maxlen <= cap_bits. Body = the fast
+- * branch of decode_sym_fast verbatim (same 3 loads, shift/or/mask,
+- * tab[peek]); tab[] bit-identical, no table change (Moffat do-not-bed).
+- * Only the len FAIL can fire — same symbol, same bpos as checked. */
+-static int lz_u6h_decode_sym_unchecked(const uint8_t *p, size_t *bpos,
+-                                       const uint16_t *tab, uint32_t maxlen,
+-                                       uint32_t mask, uint32_t *sym) {
++/* R2-V1: unchecked symbol decode with u32 peek (HINT-P10-SYMDEC S1 on
++ * top of P10-symdec guard-once + x8 unroll). Caller proves the guard
++ * for THIS symbol: p != NULL, pos < cap_bits, (pos>>3)+4 <= cap_bytes,
++ * pos+maxlen <= cap_bits. One memcpy-u32 load (P6-W5 idiom, lowered to
++ * ldr; BE leg byte-assembles for LE-correctness) replaces the 3 byte
++ * loads; peek value-identical (4th byte unread: sh<=7, maxlen<=10).
++ * tab[] bit-identical, no table change (Moffat do-not-bed). Only the
++ * len FAIL can fire — same symbol, same bpos as checked. */
++static int lz_u6h_decode_sym_unchecked32(const uint8_t *p, size_t *bpos,
++                                         const uint16_t *tab, uint32_t maxlen,
++                                         uint32_t mask, uint32_t *sym) {
+     size_t pos = *bpos;
+     size_t byte_off = pos >> 3;
+     uint32_t sh = (uint32_t)(pos & (size_t)7);
++#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+     uint32_t w = (uint32_t)p[byte_off] |
+                  ((uint32_t)p[byte_off + (size_t)1] << 8) |
+                  ((uint32_t)p[byte_off + (size_t)2] << 16);
++#else
++    uint32_t w = lz_u3_mc_ld32(p + byte_off);
++#endif
+     uint32_t e = tab[(w >> sh) & mask];
+     uint32_t len = e >> 8;
+     if (len == (uint32_t)0 || len > maxlen) {
+@@ -1375,20 +1398,21 @@
+ /* P10-symdec: per-lane unchecked budget — max m such that m leading
+  * symbols from start satisfy the unchecked guard however lens fall
+  * (1..maxlen). Bit leg: s+m*maxlen <= cap_bits. Byte leg:
+- * s+(m-1)*maxlen < room with room = (cap_bytes-2)*8, i.e.
+- * (pos>>3)+2 < cap_bytes for every reachable pos. Closed form over
+- * monotone bounds => sufficient; conservative, never wrong. */
++ * s+(m-1)*maxlen < room with room = (cap_bytes-margin)*8, i.e.
++ * (pos>>3)+margin <= cap_bytes for every reachable pos (R2-V1: margin
++ * 4 for the u32 window; was hard 2). Closed form over monotone
++ * bounds => sufficient; conservative, never wrong. */
+ static size_t lz_u6h_unchecked_budget(const uint8_t *p, size_t start,
+                                       size_t cap_bits, size_t cap_bytes,
+-                                      uint32_t maxlen) {
++                                      uint32_t maxlen, uint32_t margin) {
+     size_t m;
+     size_t room;
+     size_t m2;
+-    if (p == NULL || cap_bytes < (size_t)3 || start >= cap_bits) {
++    if (p == NULL || cap_bytes <= (size_t)margin || start >= cap_bits) {
+         return (size_t)0;
+     }
+     m = (cap_bits - start) / (size_t)maxlen;
+-    room = (cap_bytes - (size_t)2) * (size_t)8;
++    room = (cap_bytes - (size_t)margin) * (size_t)8;
+     if (room <= start) {
+         return (size_t)0;
+     }
+@@ -1416,8 +1440,8 @@
+ #define LZ_U6H_DEC(qk, ck, tab, maxlen, mask)                                  \
+     do {                                                                       \
+         v = (uint32_t)0;                                                       \
+-        if (lz_u6h_decode_sym_unchecked((qk), &(ck), (tab), (maxlen), (mask),   \
+-                                        &v) != LZ_U3_OK) {                     \
++        if (lz_u6h_decode_sym_unchecked32((qk), &(ck), (tab), (maxlen),         \
++                                          (mask), &v) != LZ_U3_OK) {           \
+             LZ_U6H_WB8();                                                      \
+             lz_u6h_sync_bitpos(lanes, bpos);                                   \
+             return LZ_U3_FAIL;                                                 \
+@@ -1524,7 +1548,8 @@
+         for (k = 0; k < 8; k++) {
+             size_t lim = (size_t)k + (size_t)8 *
+                 lz_u6h_unchecked_budget(lp[k], bpos[k], cap_bits[k],
+-                                        cap_bytes[k], (uint32_t)5);
++                                        cap_bytes[k], (uint32_t)5,
++                                        (uint32_t)4);
+             if (lim < npre) {
+                 npre = lim;
+             }
+@@ -1652,7 +1677,8 @@
+         for (k = 0; k < 8; k++) {
+             size_t lim = (size_t)k + (size_t)8 *
+                 lz_u6h_unchecked_budget(lp[k], bpos[k], cap_bits[k],
+-                                        cap_bytes[k], (uint32_t)10);
++                                        cap_bytes[k], (uint32_t)10,
++                                        (uint32_t)4);
+             if (lim < npre) {
+                 npre = lim;
+             }
