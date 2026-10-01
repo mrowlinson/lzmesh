@@ -1,0 +1,16 @@
+V1-fused-l0try prescreen HUGE-N (local, 2026-10-01)
+bed: beds/huge.c (dlopen base-vs-V1, bytes + returns)
+inputs: huge-text-20m.bin (text-256k x80, n=20971520, k~337 > KCAP 256),
+        huge-rand-20m.bin (seeded rand, n=20971520, k~337)
+caps: n+1M (stream big-k), n+100 (tight-cap -> KCAP legacy fallback),
+      n/2 (cap-short 0), n+4000 (stream)
+
+huge-text n=20971520 cap=22020096 base=11052624 new=11052624 IDENT
+huge-text n=20971520 cap=20971620 base=11052624 new=11052624 IDENT
+huge-text n=20971520 cap=10485760 base=0 new=0 IDENT
+huge-text n=20971520 cap=20975520 base=11052624 new=11052624 IDENT
+huge-rand n=20971520 cap=22020096 base=20971526 new=20971526 IDENT
+huge-rand n=20971520 cap=20971620 base=20971526 new=20971526 IDENT
+huge-rand n=20971520 cap=10485760 base=0 new=0 IDENT
+huge-rand n=20971520 cap=20975520 base=20971526 new=20971526 IDENT
+verdict: 8/8 IDENT. all 4 code paths covered: stream / cached / legacy / single.
