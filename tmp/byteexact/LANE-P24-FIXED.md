@@ -1,0 +1,120 @@
+# LANE-P24-FIXED (fixed-cost gap: attribution + V6a/V6b micros)
+
+lane: p24-fixed | base: lanes/lane-4 @9cac34c0 (tip verified, drift 0)
+branch: lanes/p24-fixed | box: MacBookAir M1 8-core, clang 21, pin t0l0 (timing);
+counts/census LOCAL (load-robust) | oracle via oracle_probe plumbing ONLY
+TARGET: fixed-cost gap 82ns/take port vs 12ns oracle (job23a: slope 11.5x shipped
+in V5, fixed 70ns/take remains = 2.25ms of the 5.24ms text-256k gap)
+evidence: tmp/p24fixed/ (mkq5.py/q5.h/q5main.c, q5-base.tsv, q5-v6.tsv,
+presmoke-v6a/b.txt, stage/p24a/, air/remote/) | status: job24a RUNNING (V6a gate),
+V6b stacked presmoke-green (job24b queued on slot)
+
+## 0. HEADLINE (gates pending Air)
+
+q5probe hit-provenance census attributes the 70ns/take fixed gap: per-probe COST
+not probe count (oracle pays +1/+2 on all-lose too). Port pays 6-7 calls/take
+(~30-35ns: bitlen/score/sb_of/backext/lazy_on globals survive as real calls) +
+52 stores/take (6.36/pos eager vs oracle 1x lazy-backfill; flood-everywhere +
+span-interiors double-cover) + doubled query (+1 extends 1.00/take == cur 1.00).
+V6a (drain early-out + duel short-circuit): fires exact, bytes IDENT, prize
+~0-1%, Air gate running. V6b (call-diet + L9 store fusion): ~200k calls/enc +
+~3.3M loads/enc deleted, presmoke 20/20, queued. Inline KILLED locally 9/9.
+
+## 1. q5probe census (LOCAL, instrumented enc copy, bytes IDENT stock)
+
+Tool: mkq5.py patches 40 anchors (stores/probes/extends/takes/duels/visits/
+drains) into q5_enc.c + q5main.c harness; q5-base.tsv (4 inputs x L9).
+Stock bytes: text 79169 mixed 32708 dense60 8433 dense20 16440, all IDENT.
+
+text-256k (n=262144): takes 32083 (NEW 31839 REP 244, meanlen 7.99);
+lazy entries 31948 (= every NEW-cur; matches ANSWER-p22fix-2 lazypre);
+r0win 96 (0.30%) hwin 5263 (16.5%) n2win 14 curwin 26575 (83.2%);
+bypass_long 0 bypass_repcur 134 j4 1; miss 537 (step-1 all).
+- stores/take 52.00, stores/pos 6.36: direct 193416 (12%), span 688527 (41%),
+  flood 786405 (47%), skip/win2 0. Flood sites 262135 ~= n (covers ~every pos
+  once); span sites 229509 (interiors once); direct sites 64474 (queries).
+  Multiplicity structural: interiors flood+span (6 stores) + direct-if-queried;
+  gaps flood (3) + direct. Oracle ~1x/pos (dirty-lazy V4) = 5.6x store gap.
+- probes/take 4.85: cur 32620 (= takes+miss), p1rep+p1hash 31948 each (hash
+  probed even on the 96 rep wins = short-circuit waste 0.3%), p2rep 26589
+  (= curwin+n2win, already short-circuited on chal_win).
+- reads/take 2.61: h1 100% h2 24% h3 6% cascade; ctx cur 1.33 + p1 1.28 + p2 0.
+- ext/take 2.02: h1 75%; ctx cur 1.00 + p1 1.00 + p2 0.01 (+1 DOUBLES extends).
+- visits/take 1.02; drains 64324 (2.00/take: peek 31948 + NEW-take 31839 +
+  skip 537; entries 32083 total, ~99% of drains empty).
+- nm: survivors as real calls: slot_best, extend, i5_direct, k2_drain (L5);
+  globals bitlen/score/sb_of/backext/lazy_on (cross-TU, ~200k calls/enc);
+  rep_best/best/span/flood/t4_drain/gates all inlined (0 syms).
+
+mixed-128k: takes 5823 (meanlen 19.4); miss 16290; reads/take 11.6 (h1 miss
+78% fallthrough); stores/take 137.9, stores/pos 6.13; r0win 38; win2/skip ~830.
+dense-60: takes 4352 (meanlen 60.2); lazy 0 (bypass_long 4056); stores/take
+361.4 (slope input), stores/pos 6.00; reads/take 1.15, ext/take 1.00.
+dense-20: takes 13002 (REP 12950); lazy 12608, r0win 12607 (100%), hwin 0;
+p1hash probed 12608x, won 0 (short-circuit deletes all 12608 here).
+
+## 2. V6a: drain early-out + duel short-circuit (34d62cf9, job24a RUNNING)
+
+(a) t4_drain + k2_drain `if (q->n == 0u) return;` (~63k empty drains/enc on
+text; unobservable: no trace lines print for empty drains even when armed).
+(b) Duel short-circuit (dirty-lazy V3 order): evaluate the rep-win predicate
+(exact stock expression, pure arithmetic) BEFORE the +1 hash probe; on a rep
+win skip the read-only hash probe (hhave=0). Duel branches untouched (rep
+checked first); bedding traces preserved (probe anyway when T4PEEK/W9Q armed).
+V6a-q5 (mkq5b.py): skip_p1hash == r0win EXACT (text 96, dense-20 12607,
+dense-60 0, mixed 38); duel outcomes + stores + bytes IDENTICAL all inputs.
+Prize: text 96 probes (~0.05%, ships only stacked); dense-20 12607 probes.
+Local presmoke 20/20 IDENT (5 inputs x e00/e01/e05/e09) + ROUNDTRIP-OK, 0 warn.
+Air job24a (FULL 8-shard x2 + holdout + fresh + units x4 + SINGLE n=70 target/
+dense60/matrix): oracle-gate 24/24 PASS, SMOKE-IDENT 79169, ROUNDTRIP-OK,
+battery running. PENDING: cmp22 NEW=0 + n=70 verdicts.
+
+## 3. V6b: call-diet + L9 store fusion (f2868f46 stacked, presmoke-green)
+
+(a) Call diet: p24_ file-static twins of bitlen/score/sb_of/backext (EXACT
+bodies, P11 clz idioms; globals kept for test API test_p11_sb_clz.c); hot
+sites redirected (sb_win x2, hash-win fallback, j3/l2_cost, J4 backext, sc,
+V6a+stock rep predicates, dist_split_nc = 10 emit sites); lazy_on snapshotted
+at parse-top. nm: 0 p24_ syms (fully inlined); ~200k calls/enc deleted =
+~6-7 calls/take ~30-35ns (whale of the fixed gap).
+(b) L9 store load fusion (P11 pattern; L5 g6_store already fused = proven
+twin): one u64 replaces 7 narrow loads/site in direct/span/flood (+skipback
+5->1); tails keep stock guards. ~3.3M loads/enc deleted (~10% of all loads).
+win2 skipped (mixed-only 830 sites, prize ~0). Local: 20/20 IDENT +
+ROUNDTRIP-OK, 0 warn; directional A/B inconclusive on loaded box (2/3 faster,
+never quoted). Queued: job24b FULL gate + n=70 after job24a frees the slot.
+
+## 4. Kills (local proof, no Air burned)
+
+1. always_inline trio (slot_best+extend+direct): 9/9 rounds +2-5% SLOWER both
+   orders (binary +6%; bytes IDENT) — compiler -O2 right; I-cache/reg-pressure
+   beats call savings. KILLED, never pushed.
+2. Duel short-circuit as standalone ship: text prize 0.3% (~0.05%) — ships only
+   stacked inside V6a (0-risk hygiene + dense-20 volume).
+3. rep1/rep2 cur-scan cut: load-bearing takes (slot>0 real) — not attempted.
+4. Flood/span dedup (the 5.6x store whale): needs Q1 hit-provenance (PARKED for
+   answers; no-flood/no-span local byte screens deferred to memo verdict).
+
+## 5. Mailbox + hazards + protocol
+
+- Q1 (hit-provenance: which interior stores feed later takes) + Q2 (duel
+  short-circuit store-visibility) filed <=15min (03:05/03:07); answers/
+  re-checked <=15min cadence, none yet at last check; NEEDS: none open (N3
+  closed by job23a per P23; N3' sub-40 per-class timing is memo-side).
+- 3 hazards: quiet-wait (Air load 1.14-1.15 < 3/4 at submit; job quiet-waits +
+  60s cool-down pre-timing) + serial slot owned (Air ps idle pre-submit, no
+  overlap: job24b queued strictly after job24a) + pipe-floor (in-process
+  ploop/bench only for timing; spawn untimed; local presmoke disclosed, never
+  quoted; sizes via cmp).
+- Sizes/pins unchanged (all presmoke outputs byte-ident base-vs-new).
+
+## 6. Closes banked (jointly with memo arms when answers land)
+
+1. Fixed-gap attribution: per-probe COST (~30-35ns calls + scaffolding), not
+   probe count; +1 doubles query cost (1.00 + 1.00 ext/take).
+2. Store double-cover quantified: 6.36/pos = flood-everywhere + span-interiors
+   + direct (oracle 1x); flood 47% span 41% direct 12%.
+3. Duel short-circuit volume: text 0.3% / dense-20 100% / dense-60 0%.
+4. Drains 2/take ~99% empty (V6a deletes); calls ~6-7/take via globals (V6b).
+5. always_inline pessimize (+2-5%): -O2 inline judgment trusted henceforth.
+(PENDING Air: V6a/V6b byte gates + n=70 verdicts; Q1/Q2 answers.)
