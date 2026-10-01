@@ -1,0 +1,10 @@
+{
+ "cells": 3008,
+ "div": 0,
+ "seconds": 25.9,
+ "base": "tmp/r2enc9/base_cli",
+ "new": "tmp/r2enc9/a4_cli",
+ "seeds": 4,
+ "seed_offset": 17,
+ "selectors": "e00,e01,e05,e09"
+}
