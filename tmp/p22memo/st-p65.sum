@@ -1,0 +1,11 @@
+best	65
+rep	65
+slot	65
+parse	1
+tab	8421376
+ext_calls	1
+ext_bytes	262072
+att_n	1
+bld_n	1
+att0	ncut=0 ntok=1 tab=8421376 best=65 rep=65 slot=65 extc=1 extb=262072
+bld0	probe=0 ret=98

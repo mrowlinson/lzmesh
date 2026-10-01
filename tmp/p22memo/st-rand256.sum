@@ -1,0 +1,17 @@
+best	42374
+rep	42374
+slot	42368
+parse	6
+tab	50528256
+ext_calls	6
+ext_bytes	0
+att_n	6
+bld_n	2
+att0	ncut=0 ntok=1 tab=8421376 best=1926 rep=1926 slot=1926 extc=0 extb=0
+att1	ncut=5 ntok=2 tab=8421376 best=9278 rep=9278 slot=9277 extc=1 extb=0
+att2	ncut=5 ntok=3 tab=8421376 best=9983 rep=9983 slot=9981 extc=2 extb=0
+att3	ncut=0 ntok=1 tab=8421376 best=1926 rep=1926 slot=1926 extc=0 extb=0
+att4	ncut=5 ntok=2 tab=8421376 best=9278 rep=9278 slot=9277 extc=1 extb=0
+att5	ncut=5 ntok=3 tab=8421376 best=9983 rep=9983 slot=9981 extc=2 extb=0
+bld0	probe=0 ret=0
+bld1	probe=1 ret=0

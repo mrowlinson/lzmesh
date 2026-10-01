@@ -1,0 +1,11 @@
+best	32620
+rep	91157
+slot	64434
+parse	1
+tab	8421376
+ext_calls	64703
+ext_bytes	66938
+att_n	1
+bld_n	1
+att0	ncut=0 ntok=32084 tab=8421376 best=32620 rep=91157 slot=64434 extc=64703 extb=66938
+bld0	probe=0 ret=79169
