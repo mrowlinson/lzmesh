@@ -1,0 +1,13 @@
+V1-fused-l0try prescreen MEMO-SPOT (local, 2026-10-01)
+inputs: 32 memo-construction files regenerated locally (regen_memo.py, seed 0xE00):
+  rand-{64k,128k,256k}, ramp-{0,25,50,75,80,85,90..99,100}, splice,
+  lad-{text,per64,soup}-{64k,128k,256k}, lad-mixed-{64k,128k}
+check: base port_cli vs V1 port_cli, enc e00, cmp bytes
+
+MEMO-SPOT 32/32 IDENT (incl ramp-95 mixed R+R+C+C+C+R + splice 98.3% keep)
+oracle corroboration (memo ANSWER-r2store-1/2 numbers reproduced by PORT outputs):
+  ramp-90  6-COMP out 260795  (memo oracle: same)
+  ramp-95  R+R+C+C+C+R out 262143 (memo oracle: same)
+  ramp-100 single-RAW out 262150 (memo oracle: same)
+  splice   6-COMP out 177864 (memo oracle: same)
+verdict: port == oracle on all four anchor cells (memo 24/24 corroborated 4/4 spot)

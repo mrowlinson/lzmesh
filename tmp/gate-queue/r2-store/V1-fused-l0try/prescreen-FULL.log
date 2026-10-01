@@ -1,0 +1,13 @@
+V1-fused-l0try prescreen FULL (local, 2026-10-01)
+base: git show 401b06b2:port/src/lzmesh_enc.c (+dec/cli)  vs  worktree port/src/lzmesh_enc.o
+bed: beds/sweep.c (in-process lzmesh_encode x e00/e01/e05/e09, FNV-1a + size per cell)
+corpus: tmp/batterycorpus materialized (14,938 inputs, 2002 with n>16393 multi-block)
+
+cells=59752
+cmp sha_base.txt sha_v1.txt -> IDENT (V1 2-build: FULL 59752/59752 NEW=0)
+cmp sha_base.txt sha_v2.txt -> IDENT (V2 stream: FULL 59752/59752 NEW=0)
+cmp sha_base.txt sha_v2b.txt -> IDENT (V2b entropy, since reverted: FULL NEW=0)
+cmp sha_base.txt sha_v2c.txt -> IDENT (V2c rollback-early: FULL NEW=0)
+cmp sha_base.txt sha_v2d.txt -> IDENT (V2d final filed: FULL 59752/59752 NEW=0)
+
+verdict: FULL NEW=0 (all selectors incl L1 exercising refactored emit_inner/tryq)
