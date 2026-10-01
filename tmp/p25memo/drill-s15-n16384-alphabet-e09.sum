@@ -1,0 +1,9 @@
+tag=s15-n16384-alphabet-e09 n=16384 out=5237 ident=True takes=2602 wins=5150 duel=(2584, 150, 2566, 25, 445, 1, 0, 0) tc=(2584, 26, 2558)
+stores=D_POS0=3 D_LAZYPRE=7752 D_N2LIT=3 D_PEEK=7674 D_SKIP=117 D_DRAINPM=54 SPAN=41211 FLOOD=49131
+reads=NONE=3859 D_POS0=1 D_LAZYPRE=813 D_PEEK=8 D_SKIP=5 D_DRAINPM=7 SPAN=4187 FLOOD=195
+LIVE/DEAD=D_POS0=1/2 | D_LAZYPRE=813/6939 | D_N2LIT=0/3 | D_PEEK=8/7666 | D_SKIP=5/112 | D_DRAINPM=7/47 | SPAN=4187/37024 | FLOOD=195/48936
+takes-by-class=D_POS0=1 D_LAZYPRE=421 D_PEEK=8 D_SKIP=5 D_DRAINPM=5 SPAN=2025 FLOOD=117 noslot=20
+peek_live_stores=8 peek_served_takes=8
+duel-log entries=2584 fired=2558 (xcheck tceval=2584 tcfire=2558)
+live-peek-by-duel=curwin=4 hwin=4
+served-peek-by-duel=curwin=4 hwin=4

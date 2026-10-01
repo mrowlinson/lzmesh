@@ -1,0 +1,9 @@
+tag=s1001-n32768-sparse-e09 n=32768 out=1729 ident=True takes=863 wins=472 duel=(194, 172, 190, 141, 4, 8, 0, 0) tc=(194, 142, 49)
+stores=D_POS0=3 D_LAZYPRE=582 D_N2LIT=24 D_PEEK=147 D_SKIP=774 D_TAKEM=264 D_DRAINPM=1728 SPAN=94545 FLOOD=97500
+reads=NONE=783 D_LAZYPRE=10 D_PEEK=2 D_SKIP=7 D_TAKEM=2 D_DRAINPM=4 SPAN=327 FLOOD=346
+LIVE/DEAD=D_POS0=0/3 | D_LAZYPRE=10/572 | D_N2LIT=0/24 | D_PEEK=2/145 | D_SKIP=7/767 | D_TAKEM=2/262 | D_DRAINPM=2/1726 | SPAN=170/94375 | FLOOD=333/97167
+takes-by-class=D_LAZYPRE=7 D_PEEK=1 D_DRAINPM=2 SPAN=125 FLOOD=136 noslot=592
+peek_live_stores=2 peek_served_takes=1
+duel-log entries=194 fired=49 (xcheck tceval=194 tcfire=49)
+live-peek-by-duel=curwin=1 hwin=1
+served-peek-by-duel=hwin=1

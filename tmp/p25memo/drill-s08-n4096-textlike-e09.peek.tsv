@@ -1,0 +1,4 @@
+kind	table	slot	ins	nreads	m	take	dist	sel	leg	q	wlen	wdist
+live	1	18729	159	1	-	-	-	-	-	-	-	-
+live	1	73869	1873	1	-	-	-	-	-	-	-	-
+served	-	-	-	-	173	6	14	4	2	159	6	14

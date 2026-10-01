@@ -1,0 +1,9 @@
+tag=s61-n37-alphabet-e09 n=37 out=43 ident=True takes=0 wins=10 duel=(6, 0, 4, 0, 0, 0, 0, 0) tc=(6, 0, 6)
+stores=D_POS0=6 D_LAZYPRE=18 D_PEEK=18 D_SKIP=120 SPAN=54 FLOOD=174
+reads=NONE=126 D_PEEK=2 D_SKIP=4 SPAN=2 FLOOD=2
+LIVE/DEAD=D_POS0=0/6 | D_LAZYPRE=0/18 | D_PEEK=2/16 | D_SKIP=4/116 | SPAN=2/52 | FLOOD=2/172
+takes-by-class= noslot=0
+peek_live_stores=2 peek_served_takes=0
+duel-log entries=6 fired=3 (xcheck tceval=6 tcfire=6)
+live-peek-by-duel=curwin=2
+served-peek-by-duel=

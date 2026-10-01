@@ -1,0 +1,9 @@
+tag=s1003-n4097-textlike-e09 n=4097 out=898 ident=True takes=403 wins=779 duel=(391, 0, 388, 0, 85, 0, 0, 0) tc=(391, 0, 391)
+stores=D_POS0=3 D_LAZYPRE=1173 D_PEEK=1173 D_SKIP=174 D_DRAINPM=36 SPAN=10878 FLOOD=540
+reads=NONE=355 D_POS0=2 D_LAZYPRE=190 D_PEEK=2 D_SKIP=4 D_DRAINPM=3 SPAN=518 FLOOD=62
+LIVE/DEAD=D_POS0=2/1 | D_LAZYPRE=190/983 | D_PEEK=2/1171 | D_SKIP=4/170 | D_DRAINPM=3/33 | SPAN=518/10360 | FLOOD=62/478
+takes-by-class=D_POS0=2 D_LAZYPRE=138 D_PEEK=2 D_SKIP=1 D_DRAINPM=2 SPAN=211 FLOOD=35 noslot=12
+peek_live_stores=2 peek_served_takes=2
+duel-log entries=391 fired=391 (xcheck tceval=391 tcfire=391)
+live-peek-by-duel=curwin=2
+served-peek-by-duel=curwin=2

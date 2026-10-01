@@ -1,0 +1,1463 @@
+tag	kind	table	slot	ins	nreads	m	take	dist	sel	leg	wlen	wdist
+text256k-e09	live	1	112484	2256	1	-	-	-	-
+text256k-e09	live	0	1842	2526	1	-	-	-	-
+text256k-e09	live	1	1445686	3122	1	-	-	-	-
+text256k-e09	live	1	1245349	13709	1	-	-	-	-
+text256k-e09	live	1	578993	16685	1	-	-	-	-
+text256k-e09	live	0	859	18611	1	-	-	-	-
+text256k-e09	live	0	2188	18985	1	-	-	-	-
+text256k-e09	live	1	1445686	26565	1	-	-	-	-
+text256k-e09	live	0	3782	34395	1	-	-	-	-
+text256k-e09	live	1	1922868	44039	1	-	-	-	-
+text256k-e09	live	1	1245349	72751	1	-	-	-	-
+text256k-e09	live	1	1409605	84494	1	-	-	-	-
+text256k-e09	live	1	1228194	112536	1	-	-	-	-
+text256k-e09	live	1	1154632	115229	1	-	-	-	-
+text256k-e09	live	1	1877454	131360	1	-	-	-	-
+text256k-e09	live	1	314552	198126	1	-	-	-	-
+text256k-e09	live	1	1877454	227448	1	-	-	-	-
+text256k-e09	live	1	111074	255381	1	-	-	-	-
+text256k-e09	live	1	304758	261127	1	-	-	-	-
+text256k-e09	served	-	-	-	-	2533	4	7	4	3	2526	4	7
+text256k-e09	served	-	-	-	-	3130	8	8	4	1	3122	8	8
+text256k-e09	served	-	-	-	-	13717	7	8	4	1	13709	7	8
+text256k-e09	served	-	-	-	-	16691	5	6	4	2	16685	5	6
+text256k-e09	served	-	-	-	-	18989	3	4	4	3	18985	3	4
+text256k-e09	served	-	-	-	-	26573	7	8	4	1	26565	7	8
+text256k-e09	served	-	-	-	-	34403	3	8	4	3	34395	3	8
+text256k-e09	served	-	-	-	-	44048	9	9	4	1	44039	9	9
+text256k-e09	served	-	-	-	-	72759	8	8	4	1	72751	8	8
+text256k-e09	served	-	-	-	-	84503	9	9	4	1	84494	9	9
+text256k-e09	served	-	-	-	-	112549	9	13	4	1	112536	9	13
+text256k-e09	served	-	-	-	-	115237	7	8	4	1	115229	7	8
+text256k-e09	served	-	-	-	-	131368	8	8	4	1	131360	8	8
+text256k-e09	served	-	-	-	-	198133	6	7	4	2	198126	6	7
+text256k-e09	served	-	-	-	-	227456	8	8	4	1	227448	8	8
+text256k-e09	served	-	-	-	-	255389	8	8	4	1	255381	8	8
+text256k-e09	served	-	-	-	-	261134	7	7	4	1	261127	7	7
+mixed128k-e09	live	1	111074	22198	1	-	-	-	-
+mixed128k-e09	live	1	1410641	23641	1	-	-	-	-
+mixed128k-e09	live	1	1228194	31444	1	-	-	-	-
+mixed128k-e09	live	1	111074	31654	1	-	-	-	-
+mixed128k-e09	live	1	341988	52256	1	-	-	-	-
+mixed128k-e09	served	-	-	-	-	22206	8	8	4	1	22198	8	8
+mixed128k-e09	served	-	-	-	-	23647	5	6	4	2	23641	5	6
+mixed128k-e09	served	-	-	-	-	31453	9	9	4	1	31444	9	9
+mixed128k-e09	served	-	-	-	-	31662	8	8	4	1	31654	8	8
+mixed128k-e09	served	-	-	-	-	52262	6	6	4	2	52256	6	6
+s1000-n1000-alphabet-e09	live	0	3787	109	1	-	-	-	-
+s1000-n1000-alphabet-e09	live	0	2356	668	1	-	-	-	-
+s1000-n1000-alphabet-e09	live	0	2003	752	1	-	-	-	-
+s1000-n1000-alphabet-e09	served	-	-	-	-	111	3	2	4	3	109	3	2
+s1000-n1000-alphabet-e09	served	-	-	-	-	756	4	4	4	3	752	4	4
+s1000-n9999-alphabet-e09	live	0	369	967	1	-	-	-	-
+s1000-n9999-alphabet-e09	live	0	293	2129	1	-	-	-	-
+s1000-n9999-alphabet-e09	live	0	3986	5628	1	-	-	-	-
+s1000-n9999-alphabet-e09	served	-	-	-	-	969	3	2	4	3	967	3	2
+s1000-n9999-alphabet-e09	served	-	-	-	-	2131	3	2	4	3	2129	3	2
+s1000-n32768-textlike-e09	live	1	1002680	138	1	-	-	-	-
+s1000-n32768-textlike-e09	live	1	311134	1847	1	-	-	-	-
+s1000-n32768-textlike-e09	live	1	769451	5069	1	-	-	-	-
+s1000-n32768-textlike-e09	live	1	590954	8033	1	-	-	-	-
+s1000-n32768-textlike-e09	live	1	590954	12762	1	-	-	-	-
+s1000-n32768-textlike-e09	live	1	419467	13753	1	-	-	-	-
+s1000-n32768-textlike-e09	live	1	971718	28753	1	-	-	-	-
+s1000-n32768-textlike-e09	served	-	-	-	-	145	6	7	4	2	138	6	7
+s1000-n32768-textlike-e09	served	-	-	-	-	1858	5	11	4	2	1847	5	11
+s1000-n32768-textlike-e09	served	-	-	-	-	5079	9	10	4	1	5069	9	10
+s1000-n32768-textlike-e09	served	-	-	-	-	8041	7	8	4	1	8033	7	8
+s1000-n32768-textlike-e09	served	-	-	-	-	12770	7	8	4	1	12762	7	8
+s1000-n32768-textlike-e09	served	-	-	-	-	13765	11	12	5	1	13753	11	12
+s1000-n32768-textlike-e09	served	-	-	-	-	28761	7	8	4	1	28753	7	8
+s1000-n100000-alphabet-e09	live	1	1151757	186	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1949103	1829	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1766679	2765	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1475562	3761	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	116774	5062	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	299198	8716	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	2056821	8905	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	859265	12346	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	823486	12372	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	301194	12995	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1883898	15576	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1475562	16236	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	898177	16708	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1473212	17616	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	918586	18252	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1509345	19916	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1473212	21152	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1988015	21185	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1007906	21258	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	116774	21552	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1493621	22969	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1473212	24412	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1928694	27055	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	691810	28193	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	709529	33182	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1766679	33643	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1928694	34709	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1817426	35200	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1101010	35500	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	823486	35622	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1326921	39957	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1046818	42315	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	864394	43224	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1151757	43477	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1520359	43904	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1949103	44037	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	167522	45394	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	77862	45529	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	489841	45956	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1817426	45999	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1014129	47173	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1473212	49283	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1532533	49742	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1221982	50441	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	432871	51078	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1151757	52275	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	969333	53243	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1797017	53891	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	91346	56885	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1092436	59092	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	2072545	59775	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	969333	60137	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	250447	60562	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1940868	60907	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1797017	60956	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1388682	61703	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1532533	64474	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	709529	65135	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1080601	67686	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	774735	68905	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1046818	68998	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	2033633	69429	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1014129	70409	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	540589	71537	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	109065	73209	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1151757	73529	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	633353	74419	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1455153	77074	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1377668	78308	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	550428	78359	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	317257	80567	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	250447	85613	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1701474	85788	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1766679	87193	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	385724	88027	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1999850	90039	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1326921	91284	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	723013	91901	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1856338	92541	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	1422465	93018	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	77862	95040	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	77862	95778	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	684101	98279	1	-	-	-	-
+s1000-n100000-alphabet-e09	live	1	891953	99075	1	-	-	-	-
+s1000-n100000-alphabet-e09	served	-	-	-	-	190	8	4	4	1	186	8	4
+s1000-n100000-alphabet-e09	served	-	-	-	-	1838	7	9	4	1	1829	7	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	2771	8	6	4	1	2765	8	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	3769	9	8	4	1	3761	9	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	5071	7	9	4	1	5062	7	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	8727	8	11	4	1	8716	8	11
+s1000-n100000-alphabet-e09	served	-	-	-	-	12354	9	8	4	1	12346	9	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	12378	9	6	4	1	12372	9	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	13001	7	6	4	1	12995	7	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	16242	7	6	4	1	16236	7	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	17628	13	12	5	1	17616	13	12
+s1000-n100000-alphabet-e09	served	-	-	-	-	18259	7	7	4	1	18252	7	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	19925	7	9	4	1	19916	7	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	21160	7	8	4	1	21152	7	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	21193	7	8	4	1	21185	7	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	21267	7	9	4	1	21258	7	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	21559	7	7	4	1	21552	7	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	22977	7	8	4	1	22969	7	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	24421	7	9	4	1	24412	7	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	27062	8	7	4	1	27055	8	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	28200	7	7	4	1	28193	7	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	33188	7	6	4	1	33182	7	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	34716	8	7	4	1	34709	8	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	35510	9	10	4	1	35500	9	10
+s1000-n100000-alphabet-e09	served	-	-	-	-	35628	7	6	4	1	35622	7	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	39967	8	10	4	1	39957	8	10
+s1000-n100000-alphabet-e09	served	-	-	-	-	43231	8	7	4	1	43224	8	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	43486	7	9	4	1	43477	7	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	43916	8	12	4	1	43904	8	12
+s1000-n100000-alphabet-e09	served	-	-	-	-	45400	11	6	5	1	45394	11	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	45535	8	6	4	1	45529	8	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	45963	8	7	4	1	45956	8	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	46011	8	12	4	1	45999	8	12
+s1000-n100000-alphabet-e09	served	-	-	-	-	47182	9	9	4	1	47173	9	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	49290	8	7	4	1	49283	8	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	49750	8	8	4	1	49742	8	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	50452	8	11	4	1	50441	8	11
+s1000-n100000-alphabet-e09	served	-	-	-	-	51086	8	8	4	1	51078	8	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	52281	12	6	5	1	52275	12	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	53249	7	6	4	1	53243	7	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	53901	12	10	5	1	53891	12	10
+s1000-n100000-alphabet-e09	served	-	-	-	-	56892	7	7	4	1	56885	7	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	59785	7	10	4	1	59775	7	10
+s1000-n100000-alphabet-e09	served	-	-	-	-	60144	7	7	4	1	60137	7	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	60571	9	9	4	1	60562	9	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	60913	9	6	4	1	60907	9	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	64480	7	6	4	1	64474	7	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	65143	11	8	5	1	65135	11	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	67696	9	10	4	1	67686	9	10
+s1000-n100000-alphabet-e09	served	-	-	-	-	68914	7	9	4	1	68905	7	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	69438	8	9	4	1	69429	8	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	70431	7	22	4	1	70409	7	22
+s1000-n100000-alphabet-e09	served	-	-	-	-	71547	9	10	4	1	71537	9	10
+s1000-n100000-alphabet-e09	served	-	-	-	-	73220	9	11	4	1	73209	9	11
+s1000-n100000-alphabet-e09	served	-	-	-	-	73536	8	7	4	1	73529	8	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	77082	9	8	4	1	77074	9	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	78314	8	6	4	1	78308	8	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	78371	9	12	4	1	78359	9	12
+s1000-n100000-alphabet-e09	served	-	-	-	-	80575	8	8	4	1	80567	8	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	85623	9	10	4	1	85613	9	10
+s1000-n100000-alphabet-e09	served	-	-	-	-	85795	10	7	5	1	85788	10	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	87199	7	6	4	1	87193	7	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	91292	8	8	4	1	91284	8	8
+s1000-n100000-alphabet-e09	served	-	-	-	-	91907	7	6	4	1	91901	7	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	92547	10	6	5	1	92541	10	6
+s1000-n100000-alphabet-e09	served	-	-	-	-	93025	9	7	4	1	93018	9	7
+s1000-n100000-alphabet-e09	served	-	-	-	-	95053	7	13	4	1	95040	7	13
+s1000-n100000-alphabet-e09	served	-	-	-	-	95792	10	14	5	1	95778	10	14
+s1000-n100000-alphabet-e09	served	-	-	-	-	98288	11	9	5	1	98279	11	9
+s1000-n100000-alphabet-e09	served	-	-	-	-	99086	8	11	4	1	99075	8	11
+s1001-n1024-textlike-e09	live	1	4682	140	1	-	-	-	-
+s1001-n1024-textlike-e09	served	-	-	-	-	146	6	6	4	2	140	6	6
+s1001-n16384-textlike-e09	live	1	368089	535	1	-	-	-	-
+s1001-n16384-textlike-e09	live	1	295477	1779	1	-	-	-	-
+s1001-n16384-textlike-e09	live	1	485859	9460	1	-	-	-	-
+s1001-n16384-textlike-e09	served	-	-	-	-	541	5	6	4	2	535	5	6
+s1001-n16384-textlike-e09	served	-	-	-	-	9475	7	15	4	1	9460	7	15
+s1001-n32768-sparse-e09	live	0	0	13167	1	-	-	-	-
+s1001-n32768-sparse-e09	live	1	560798	13173	1	-	-	-	-
+s1001-n32768-sparse-e09	served	-	-	-	-	13172	3	5	4	3	13167	3	5
+s1001-n65537-alphabet-e09	live	1	226694	2132	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1552984	3164	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	810812	3352	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	0	2999	4511	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	978970	5226	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1570860	6913	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	389202	7536	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1981581	12351	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	920318	12376	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1263111	15556	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	74275	18324	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	130885	18632	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	81381	18665	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	0	1656	19099	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	331548	22271	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1977173	22539	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	0	633	23456	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	528215	23557	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	334727	24374	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1716580	25980	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	919414	27038	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1483390	28385	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1154124	28718	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	55737	31059	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	284248	31619	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1659105	33419	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	0	1257	37354	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	815672	37662	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	0	1253	38154	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	257741	40192	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	760990	40390	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1775257	43660	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	262943	46268	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	525150	49287	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	33432	49659	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	0	2651	51890	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	371174	53529	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1066850	56028	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	132680	56368	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	1584994	58772	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	245914	59090	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	905414	59656	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	985473	59748	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	434253	62198	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	0	2348	63745	1	-	-	-	-
+s1001-n65537-alphabet-e09	live	1	2007464	64643	1	-	-	-	-
+s1001-n65537-alphabet-e09	served	-	-	-	-	4513	3	2	4	3	4511	3	2
+s1001-n65537-alphabet-e09	served	-	-	-	-	19101	3	2	4	3	19099	3	2
+s1001-n65537-alphabet-e09	served	-	-	-	-	23458	3	2	4	3	23456	3	2
+s1001-n65537-alphabet-e09	served	-	-	-	-	37357	3	3	4	3	37354	3	3
+s1001-n65537-alphabet-e09	served	-	-	-	-	38157	3	3	4	3	38154	3	3
+s1001-n262144-textlike-e09	live	1	1076139	85	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	329581	1649	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	2030142	1929	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	3646	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1943437	4664	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	2030142	4900	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	13356	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	22023	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1334773	24142	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1706782	31250	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	33678	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	34926	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1514046	44505	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1514046	45443	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	121963	46654	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1943437	65545	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	90424	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	91456	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	91855	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1943437	95111	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	105996	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1943437	114782	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	121347	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	137900	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	349323	138124	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	140451	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	838934	155809	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1943437	158088	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	159204	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	165494	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	167478	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	170244	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	191558	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	202298	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	209908	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	218459	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1706782	227993	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	240046	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	243025	1	-	-	-	-
+s1001-n262144-textlike-e09	live	1	1181909	253018	1	-	-	-	-
+s1001-n262144-textlike-e09	served	-	-	-	-	91	6	6	4	2	85	6	6
+s1001-n262144-textlike-e09	served	-	-	-	-	1655	5	6	4	2	1649	5	6
+s1001-n262144-textlike-e09	served	-	-	-	-	1942	12	13	5	1	1929	12	13
+s1001-n262144-textlike-e09	served	-	-	-	-	3654	7	8	4	1	3646	7	8
+s1001-n262144-textlike-e09	served	-	-	-	-	24163	12	21	5	1	24142	12	21
+s1001-n262144-textlike-e09	served	-	-	-	-	31257	13	7	5	1	31250	13	7
+s1001-n262144-textlike-e09	served	-	-	-	-	33686	8	8	4	1	33678	8	8
+s1001-n262144-textlike-e09	served	-	-	-	-	45450	13	7	5	1	45443	13	7
+s1001-n262144-textlike-e09	served	-	-	-	-	46668	13	14	5	1	46654	13	14
+s1001-n262144-textlike-e09	served	-	-	-	-	90432	7	8	4	1	90424	7	8
+s1001-n262144-textlike-e09	served	-	-	-	-	91464	8	8	4	1	91456	8	8
+s1001-n262144-textlike-e09	served	-	-	-	-	91863	8	8	4	1	91855	8	8
+s1001-n262144-textlike-e09	served	-	-	-	-	106004	8	8	4	1	105996	8	8
+s1001-n262144-textlike-e09	served	-	-	-	-	114790	7	8	4	1	114782	7	8
+s1001-n262144-textlike-e09	served	-	-	-	-	121355	7	8	4	1	121347	7	8
+s1001-n262144-textlike-e09	served	-	-	-	-	138137	12	13	5	1	138124	12	13
+s1001-n262144-textlike-e09	served	-	-	-	-	140459	8	8	4	1	140451	8	8
+s1001-n262144-textlike-e09	served	-	-	-	-	155821	11	12	5	1	155809	11	12
+s1001-n262144-textlike-e09	served	-	-	-	-	158096	16	8	5	1	158088	16	8
+s1001-n262144-textlike-e09	served	-	-	-	-	165502	8	8	4	1	165494	8	8
+s1001-n262144-textlike-e09	served	-	-	-	-	167486	7	8	4	1	167478	7	8
+s1001-n262144-textlike-e09	served	-	-	-	-	170252	7	8	4	1	170244	7	8
+s1001-n262144-textlike-e09	served	-	-	-	-	243033	8	8	4	1	243025	8	8
+s1001-n262144-textlike-e09	served	-	-	-	-	253026	15	8	5	1	253018	15	8
+s1002-n128-alphabet-e09	live	1	1572	76	1	-	-	-	-
+s1002-n128-alphabet-e09	live	0	2466	92	1	-	-	-	-
+s1002-n128-alphabet-e09	served	-	-	-	-	82	5	6	4	2	76	5	6
+s1002-n255-textlike-e09	live	1	4203	42	1	-	-	-	-
+s1002-n255-textlike-e09	live	0	2756	187	1	-	-	-	-
+s1002-n255-textlike-e09	served	-	-	-	-	48	6	6	4	2	42	6	6
+s1002-n255-textlike-e09	served	-	-	-	-	191	3	4	4	3	187	3	4
+s1002-n1000-textlike-e09	live	1	2574	421	1	-	-	-	-
+s1002-n1000-textlike-e09	served	-	-	-	-	427	5	6	4	2	421	5	6
+s1002-n9999-textlike-e09	live	1	57174	82	1	-	-	-	-
+s1002-n9999-textlike-e09	live	1	242929	8353	1	-	-	-	-
+s1002-n9999-textlike-e09	live	1	92998	8987	1	-	-	-	-
+s1002-n9999-textlike-e09	served	-	-	-	-	87	5	5	4	2	82	5	5
+s1002-n9999-textlike-e09	served	-	-	-	-	8365	8	12	4	1	8353	8	12
+s1002-n9999-textlike-e09	served	-	-	-	-	8999	11	12	5	1	8987	11	12
+s1002-n65536-alphabet-e09	live	1	802074	50	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	304266	93	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	373028	4327	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	157548	4546	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	373803	7206	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	666176	8996	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1763204	10263	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1310702	11676	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	143829	12531	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	373803	14639	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	149380	15159	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	526810	15630	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	825508	16700	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	342202	22855	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	793907	23024	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1617611	23942	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	367477	24197	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1771393	25142	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	2095389	27221	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1478224	30338	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	666176	30365	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1342325	32819	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	649089	33209	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1342325	33870	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1316275	34529	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	2095389	35319	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	342202	35706	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1763204	37057	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1495332	37348	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1609422	43049	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	819204	43233	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1094469	43273	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1578572	43622	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	825508	44049	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	642742	47008	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1802994	47219	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1324442	47412	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1325217	48107	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1495332	49306	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1419239	50321	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1495332	50721	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1126866	51597	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	157569	52413	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	2087200	53941	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	864548	57540	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1992403	57776	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1763204	58006	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	188420	58965	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	2063766	59051	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	157569	60689	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1318891	61216	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1325217	61726	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	941462	62106	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	449942	63348	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1572246	64500	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	802074	64990	1	-	-	-	-
+s1002-n65536-alphabet-e09	live	1	1496107	65322	1	-	-	-	-
+s1002-n65536-alphabet-e09	served	-	-	-	-	59	7	9	4	1	50	7	9
+s1002-n65536-alphabet-e09	served	-	-	-	-	4335	8	8	4	1	4327	8	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	4552	8	6	4	1	4546	8	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	7213	7	7	4	1	7206	7	7
+s1002-n65536-alphabet-e09	served	-	-	-	-	9005	11	9	5	1	8996	11	9
+s1002-n65536-alphabet-e09	served	-	-	-	-	10271	7	8	4	1	10263	7	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	11684	7	8	4	1	11676	7	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	12539	8	8	4	1	12531	8	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	14647	9	8	4	1	14639	9	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	15166	7	7	4	1	15159	7	7
+s1002-n65536-alphabet-e09	served	-	-	-	-	15636	8	6	4	1	15630	8	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	22868	7	13	4	1	22855	7	13
+s1002-n65536-alphabet-e09	served	-	-	-	-	23031	7	7	4	1	23024	7	7
+s1002-n65536-alphabet-e09	served	-	-	-	-	23950	7	8	4	1	23942	7	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	24203	8	6	4	1	24197	8	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	25156	7	14	4	1	25142	7	14
+s1002-n65536-alphabet-e09	served	-	-	-	-	27227	8	6	4	1	27221	8	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	30348	9	10	4	1	30338	9	10
+s1002-n65536-alphabet-e09	served	-	-	-	-	30376	8	11	4	1	30365	8	11
+s1002-n65536-alphabet-e09	served	-	-	-	-	32827	8	8	4	1	32819	8	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	33215	7	6	4	1	33209	7	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	33878	7	8	4	1	33870	7	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	34537	7	8	4	1	34529	7	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	35325	7	6	4	1	35319	7	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	35712	8	6	4	1	35706	8	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	37063	9	6	4	1	37057	9	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	37356	8	8	4	1	37348	8	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	43071	7	22	4	1	43049	7	22
+s1002-n65536-alphabet-e09	served	-	-	-	-	43241	8	8	4	1	43233	8	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	43280	15	7	5	1	43273	15	7
+s1002-n65536-alphabet-e09	served	-	-	-	-	43628	7	6	4	1	43622	7	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	44056	8	7	4	1	44049	8	7
+s1002-n65536-alphabet-e09	served	-	-	-	-	47021	7	13	4	1	47008	7	13
+s1002-n65536-alphabet-e09	served	-	-	-	-	47226	7	7	4	1	47219	7	7
+s1002-n65536-alphabet-e09	served	-	-	-	-	47418	8	6	4	1	47412	8	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	48117	7	10	4	1	48107	7	10
+s1002-n65536-alphabet-e09	served	-	-	-	-	49312	9	6	4	1	49306	9	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	50327	17	6	5	1	50321	17	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	50729	7	8	4	1	50721	7	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	51603	8	6	4	1	51597	8	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	52424	7	11	4	1	52413	7	11
+s1002-n65536-alphabet-e09	served	-	-	-	-	53949	7	8	4	1	53941	7	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	57560	7	20	4	1	57540	7	20
+s1002-n65536-alphabet-e09	served	-	-	-	-	57798	9	22	4	1	57776	9	22
+s1002-n65536-alphabet-e09	served	-	-	-	-	58012	7	6	4	1	58006	7	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	58974	8	9	4	1	58965	8	9
+s1002-n65536-alphabet-e09	served	-	-	-	-	61223	7	7	4	1	61216	7	7
+s1002-n65536-alphabet-e09	served	-	-	-	-	61732	7	6	4	1	61726	7	6
+s1002-n65536-alphabet-e09	served	-	-	-	-	62113	7	7	4	1	62106	7	7
+s1002-n65536-alphabet-e09	served	-	-	-	-	63359	8	11	4	1	63348	8	11
+s1002-n65536-alphabet-e09	served	-	-	-	-	64508	10	8	5	1	64500	10	8
+s1002-n65536-alphabet-e09	served	-	-	-	-	65009	8	19	4	1	64990	8	19
+s1002-n65536-alphabet-e09	served	-	-	-	-	65334	7	12	4	1	65322	7	12
+s1002-n100000-textlike-e09	live	1	329581	754	1	-	-	-	-
+s1002-n100000-textlike-e09	live	1	1181909	18224	1	-	-	-	-
+s1002-n100000-textlike-e09	live	1	1181909	45604	1	-	-	-	-
+s1002-n100000-textlike-e09	live	1	1181909	52568	1	-	-	-	-
+s1002-n100000-textlike-e09	live	1	1706782	60662	1	-	-	-	-
+s1002-n100000-textlike-e09	live	1	1181909	67014	1	-	-	-	-
+s1002-n100000-textlike-e09	live	1	1181909	80775	1	-	-	-	-
+s1002-n100000-textlike-e09	live	1	1181909	83300	1	-	-	-	-
+s1002-n100000-textlike-e09	live	1	1181909	83786	1	-	-	-	-
+s1002-n100000-textlike-e09	served	-	-	-	-	760	6	6	4	2	754	6	6
+s1002-n100000-textlike-e09	served	-	-	-	-	18232	8	8	4	1	18224	8	8
+s1002-n100000-textlike-e09	served	-	-	-	-	60669	13	7	5	1	60662	13	7
+s1002-n100000-textlike-e09	served	-	-	-	-	80783	7	8	4	1	80775	7	8
+s1003-n127-alphabet-e09	live	0	1183	77	1	-	-	-	-
+s1003-n127-alphabet-e09	served	-	-	-	-	79	3	2	4	3	77	3	2
+s1003-n4097-textlike-e09	live	0	157	220	1	-	-	-	-
+s1003-n4097-textlike-e09	live	1	51692	2602	1	-	-	-	-
+s1003-n4097-textlike-e09	served	-	-	-	-	225	4	5	4	3	220	4	5
+s1003-n4097-textlike-e09	served	-	-	-	-	2615	12	13	5	1	2602	12	13
+s1003-n65535-alphabet-e09	live	1	1517625	2332	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	131688	3199	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	303302	7484	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	2076476	8373	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1745075	9300	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	972740	11179	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	488882	13147	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1436553	14281	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	948656	16330	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	2071570	17083	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1116043	17382	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	2071570	17760	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1436553	17947	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	282846	18026	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1517625	19863	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	243459	22040	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	619679	26239	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	332385	28051	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1977305	28503	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	2071570	30633	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	2006728	33570	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	770837	36126	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	545869	36434	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	797404	37084	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	152142	37797	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1920412	39372	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1896233	40412	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1235669	45157	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	2032089	45872	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1977305	45907	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1674895	47352	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1366373	47957	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	731450	48447	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	645040	48686	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	762982	49095	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1128805	49194	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	251314	50023	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1084511	50942	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	545869	52462	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	984	52574	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1215215	53942	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1745075	54129	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	619679	55282	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	984	57043	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	65734	57175	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1316927	59011	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1977305	59678	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	619679	60400	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	886330	60768	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	569953	61576	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1210308	62317	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	152142	62405	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	984	63597	1	-	-	-	-
+s1003-n65535-alphabet-e09	live	1	1366467	64236	1	-	-	-	-
+s1003-n65535-alphabet-e09	served	-	-	-	-	2344	8	12	4	1	2332	8	12
+s1003-n65535-alphabet-e09	served	-	-	-	-	3210	7	11	4	1	3199	7	11
+s1003-n65535-alphabet-e09	served	-	-	-	-	7492	8	8	4	1	7484	8	8
+s1003-n65535-alphabet-e09	served	-	-	-	-	8384	10	11	5	1	8373	10	11
+s1003-n65535-alphabet-e09	served	-	-	-	-	9306	7	6	4	1	9300	7	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	11187	7	8	4	1	11179	7	8
+s1003-n65535-alphabet-e09	served	-	-	-	-	13153	7	6	4	1	13147	7	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	14291	7	10	4	1	14281	7	10
+s1003-n65535-alphabet-e09	served	-	-	-	-	16336	10	6	5	1	16330	10	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	17089	9	6	4	1	17083	9	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	17389	7	7	4	1	17382	7	7
+s1003-n65535-alphabet-e09	served	-	-	-	-	17955	7	8	4	1	17947	7	8
+s1003-n65535-alphabet-e09	served	-	-	-	-	18032	7	6	4	1	18026	7	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	19871	8	8	4	1	19863	8	8
+s1003-n65535-alphabet-e09	served	-	-	-	-	22053	7	13	4	1	22040	7	13
+s1003-n65535-alphabet-e09	served	-	-	-	-	26246	8	7	4	1	26239	8	7
+s1003-n65535-alphabet-e09	served	-	-	-	-	28059	7	8	4	1	28051	7	8
+s1003-n65535-alphabet-e09	served	-	-	-	-	28509	10	6	5	1	28503	10	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	30639	7	6	4	1	30633	7	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	33577	10	7	5	1	33570	10	7
+s1003-n65535-alphabet-e09	served	-	-	-	-	36133	9	7	4	1	36126	9	7
+s1003-n65535-alphabet-e09	served	-	-	-	-	36440	8	6	4	1	36434	8	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	37091	7	7	4	1	37084	7	7
+s1003-n65535-alphabet-e09	served	-	-	-	-	37803	7	6	4	1	37797	7	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	39378	9	6	4	1	39372	9	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	40418	7	6	4	1	40412	7	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	45163	8	6	4	1	45157	8	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	45878	8	6	4	1	45872	8	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	45913	7	6	4	1	45907	7	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	47358	7	6	4	1	47352	7	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	47964	9	7	4	1	47957	9	7
+s1003-n65535-alphabet-e09	served	-	-	-	-	48697	7	11	4	1	48686	7	11
+s1003-n65535-alphabet-e09	served	-	-	-	-	49105	9	10	4	1	49095	9	10
+s1003-n65535-alphabet-e09	served	-	-	-	-	49204	8	10	4	1	49194	8	10
+s1003-n65535-alphabet-e09	served	-	-	-	-	50030	9	7	4	1	50023	9	7
+s1003-n65535-alphabet-e09	served	-	-	-	-	50949	8	7	4	1	50942	8	7
+s1003-n65535-alphabet-e09	served	-	-	-	-	53948	9	6	4	1	53942	9	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	54142	7	13	4	1	54129	7	13
+s1003-n65535-alphabet-e09	served	-	-	-	-	55289	7	7	4	1	55282	7	7
+s1003-n65535-alphabet-e09	served	-	-	-	-	57049	10	6	5	1	57043	10	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	57184	7	9	4	1	57175	7	9
+s1003-n65535-alphabet-e09	served	-	-	-	-	59020	10	9	5	1	59011	10	9
+s1003-n65535-alphabet-e09	served	-	-	-	-	59687	8	9	4	1	59678	8	9
+s1003-n65535-alphabet-e09	served	-	-	-	-	60406	7	6	4	1	60400	7	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	60778	9	10	4	1	60768	9	10
+s1003-n65535-alphabet-e09	served	-	-	-	-	62328	8	11	4	1	62317	8	11
+s1003-n65535-alphabet-e09	served	-	-	-	-	62413	7	8	4	1	62405	7	8
+s1003-n65535-alphabet-e09	served	-	-	-	-	63603	8	6	4	1	63597	8	6
+s1003-n65535-alphabet-e09	served	-	-	-	-	64242	10	6	5	1	64236	10	6
+s1003-n65537-textlike-e09	live	1	329581	1280	1	-	-	-	-
+s1003-n65537-textlike-e09	live	1	1943437	15427	1	-	-	-	-
+s1003-n65537-textlike-e09	live	1	1181909	17439	1	-	-	-	-
+s1003-n65537-textlike-e09	live	1	1943437	22338	1	-	-	-	-
+s1003-n65537-textlike-e09	live	1	1391723	37547	1	-	-	-	-
+s1003-n65537-textlike-e09	live	1	1873647	46328	1	-	-	-	-
+s1003-n65537-textlike-e09	live	1	1181909	54095	1	-	-	-	-
+s1003-n65537-textlike-e09	live	1	1066629	56058	1	-	-	-	-
+s1003-n65537-textlike-e09	live	1	1181909	56349	1	-	-	-	-
+s1003-n65537-textlike-e09	live	1	1181909	64879	1	-	-	-	-
+s1003-n65537-textlike-e09	served	-	-	-	-	1286	5	6	4	2	1280	5	6
+s1003-n65537-textlike-e09	served	-	-	-	-	17447	8	8	4	1	17439	8	8
+s1003-n65537-textlike-e09	served	-	-	-	-	37559	11	12	5	1	37547	11	12
+s1003-n65537-textlike-e09	served	-	-	-	-	46339	10	11	5	1	46328	10	11
+s1003-n65537-textlike-e09	served	-	-	-	-	56070	17	12	5	1	56058	17	12
+s2000-n1025-alphabet-e09	live	0	1044	76	1	-	-	-	-
+s2000-n1025-alphabet-e09	served	-	-	-	-	78	3	2	4	3	76	3	2
+s2000-n4096-textlike-e09	live	1	129273	184	1	-	-	-	-
+s2000-n4096-textlike-e09	live	1	97818	206	1	-	-	-	-
+s2000-n4096-textlike-e09	live	1	121464	1082	1	-	-	-	-
+s2000-n4096-textlike-e09	served	-	-	-	-	192	8	8	4	1	184	8	8
+s2000-n4096-textlike-e09	served	-	-	-	-	212	6	6	4	2	206	6	6
+s2000-n4096-textlike-e09	served	-	-	-	-	1090	8	8	4	1	1082	8	8
+s2000-n32768-alphabet-e09	live	0	2034	33	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	981475	291	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	425918	414	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	288896	542	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	438339	550	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	368287	992	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	1019717	1427	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	932085	2744	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	981390	3383	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	916314	4449	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	20531	4512	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	288896	7560	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	425918	8562	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	854587	9107	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	946315	10161	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	364937	10700	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	629206	10714	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	425918	13792	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	185493	15306	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	73734	15434	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	1019717	15592	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	307355	16819	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	989716	18285	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	770324	18905	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	288896	19489	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	425918	20045	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	73734	23845	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	161366	25583	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	372432	28267	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	394939	29684	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	985571	29774	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	889662	30223	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	691017	30305	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	989716	31297	1	-	-	-	-
+s2000-n32768-alphabet-e09	live	1	468341	31569	1	-	-	-	-
+s2000-n32768-alphabet-e09	served	-	-	-	-	297	8	6	4	1	291	8	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	549	14	7	5	1	542	14	7
+s2000-n32768-alphabet-e09	served	-	-	-	-	563	7	13	4	1	550	7	13
+s2000-n32768-alphabet-e09	served	-	-	-	-	1001	7	9	4	1	992	7	9
+s2000-n32768-alphabet-e09	served	-	-	-	-	1433	10	6	5	1	1427	10	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	2750	11	6	5	1	2744	11	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	3389	10	6	5	1	3383	10	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	4534	7	22	4	1	4512	7	22
+s2000-n32768-alphabet-e09	served	-	-	-	-	7567	10	7	5	1	7560	10	7
+s2000-n32768-alphabet-e09	served	-	-	-	-	8568	14	6	5	1	8562	14	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	9114	7	7	4	1	9107	7	7
+s2000-n32768-alphabet-e09	served	-	-	-	-	10170	9	9	4	1	10161	9	9
+s2000-n32768-alphabet-e09	served	-	-	-	-	10713	7	13	4	1	10700	7	13
+s2000-n32768-alphabet-e09	served	-	-	-	-	10720	9	6	4	1	10714	9	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	15314	7	8	4	1	15306	7	8
+s2000-n32768-alphabet-e09	served	-	-	-	-	15449	8	15	4	1	15434	8	15
+s2000-n32768-alphabet-e09	served	-	-	-	-	15598	8	6	4	1	15592	8	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	16828	8	9	4	1	16819	8	9
+s2000-n32768-alphabet-e09	served	-	-	-	-	18294	7	9	4	1	18285	7	9
+s2000-n32768-alphabet-e09	served	-	-	-	-	18922	12	17	5	1	18905	12	17
+s2000-n32768-alphabet-e09	served	-	-	-	-	19501	8	12	4	1	19489	8	12
+s2000-n32768-alphabet-e09	served	-	-	-	-	20053	12	8	5	1	20045	12	8
+s2000-n32768-alphabet-e09	served	-	-	-	-	23851	7	6	4	1	23845	7	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	25589	9	6	4	1	25583	9	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	28275	12	8	5	1	28267	12	8
+s2000-n32768-alphabet-e09	served	-	-	-	-	29693	7	9	4	1	29684	7	9
+s2000-n32768-alphabet-e09	served	-	-	-	-	29781	7	7	4	1	29774	7	7
+s2000-n32768-alphabet-e09	served	-	-	-	-	30236	9	13	4	1	30223	9	13
+s2000-n32768-alphabet-e09	served	-	-	-	-	30313	8	8	4	1	30305	8	8
+s2000-n32768-alphabet-e09	served	-	-	-	-	31303	8	6	4	1	31297	8	6
+s2000-n32768-alphabet-e09	served	-	-	-	-	31576	9	7	4	1	31569	9	7
+s2000-n65536-textlike-e09	live	1	1181909	7357	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	1181909	10846	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	1181909	11008	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	1943437	13689	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	121963	15642	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	1706782	30364	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	1181909	30660	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	1943437	35588	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	1181909	38956	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	1943437	44863	1	-	-	-	-
+s2000-n65536-textlike-e09	live	1	1181909	47676	1	-	-	-	-
+s2000-n65536-textlike-e09	served	-	-	-	-	11016	7	8	4	1	11008	7	8
+s2000-n65536-textlike-e09	served	-	-	-	-	13697	7	8	4	1	13689	7	8
+s2000-n65536-textlike-e09	served	-	-	-	-	15656	13	14	5	1	15642	13	14
+s2000-n65536-textlike-e09	served	-	-	-	-	30371	13	7	5	1	30364	13	7
+s2000-n65536-textlike-e09	served	-	-	-	-	35596	15	8	5	1	35588	15	8
+s2000-n65536-textlike-e09	served	-	-	-	-	44871	7	8	4	1	44863	7	8
+s2001-n256-alphabet-e09	live	0	2322	81	1	-	-	-	-
+s2001-n256-alphabet-e09	live	0	1576	148	1	-	-	-	-
+s2001-n256-alphabet-e09	served	-	-	-	-	87	3	6	4	3	81	3	6
+s2001-n256-alphabet-e09	served	-	-	-	-	151	3	3	4	3	148	3	3
+s2001-n16384-alphabet-e09	live	0	3397	3218	1	-	-	-	-
+s2001-n16384-alphabet-e09	live	0	961	10525	1	-	-	-	-
+s2001-n16384-alphabet-e09	served	-	-	-	-	3220	3	2	4	3	3218	3	2
+s2001-n16384-alphabet-e09	served	-	-	-	-	10527	3	2	4	3	10525	3	2
+s2001-n65535-textlike-e09	live	1	1917644	106	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1943437	4721	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1514046	8356	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1943437	15712	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1181909	19395	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1202750	24597	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	866878	27811	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1943437	32617	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1181909	35626	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1181909	39370	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1943437	44998	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1181909	45869	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1181909	47018	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1943437	51417	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1181909	56805	1	-	-	-	-
+s2001-n65535-textlike-e09	live	1	1181909	63864	1	-	-	-	-
+s2001-n65535-textlike-e09	served	-	-	-	-	122	6	16	4	2	106	6	16
+s2001-n65535-textlike-e09	served	-	-	-	-	19403	8	8	4	1	19395	8	8
+s2001-n65535-textlike-e09	served	-	-	-	-	24609	11	12	5	1	24597	11	12
+s2001-n65535-textlike-e09	served	-	-	-	-	39378	8	8	4	1	39370	8	8
+s2001-n65535-textlike-e09	served	-	-	-	-	45883	7	14	4	1	45869	7	14
+s2001-n262144-alphabet-e09	live	0	2981	15391	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	2863	20915	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	2297	25081	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1907	25179	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	572	53834	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1800	54588	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	3833	60726	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	3999	73002	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	2155	77237	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	3595	87616	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	3980	89047	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1920	91282	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	3982	96289	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	472	101018	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1164	113372	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	4081	137819	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	990	143036	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1978	144271	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1695	155189	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	3294	173956	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1152	191485	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	456	207241	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1248	209756	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	2847	210239	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1724	216366	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1019	246861	1	-	-	-	-
+s2001-n262144-alphabet-e09	live	0	1826	248584	1	-	-	-	-
+s2001-n262144-alphabet-e09	served	-	-	-	-	25083	3	2	4	3	25081	3	2
+s2001-n262144-alphabet-e09	served	-	-	-	-	25183	3	4	4	3	25179	3	4
+s2001-n262144-alphabet-e09	served	-	-	-	-	54590	3	2	4	3	54588	3	2
+s2001-n262144-alphabet-e09	served	-	-	-	-	77239	3	2	4	3	77237	3	2
+s2001-n262144-alphabet-e09	served	-	-	-	-	91284	3	2	4	3	91282	3	2
+s2001-n262144-alphabet-e09	served	-	-	-	-	101020	3	2	4	3	101018	3	2
+s2001-n262144-alphabet-e09	served	-	-	-	-	137821	3	2	4	3	137819	3	2
+s2001-n262144-alphabet-e09	served	-	-	-	-	144273	3	2	4	3	144271	3	2
+s2001-n262144-alphabet-e09	served	-	-	-	-	191488	3	3	4	3	191485	3	3
+s2001-n262144-alphabet-e09	served	-	-	-	-	246863	3	2	4	3	246861	3	2
+s2002-n100-textlike-e09	live	1	297	27	1	-	-	-	-
+s2002-n100-textlike-e09	served	-	-	-	-	34	7	7	4	1	27	7	7
+s2002-n1025-textlike-e09	live	1	4761	34	1	-	-	-	-
+s2002-n9999-alphabet-e09	live	0	1218	305	1	-	-	-	-
+s2002-n9999-alphabet-e09	served	-	-	-	-	312	4	7	4	3	305	4	7
+s2002-n32768-textlike-e09	live	0	1664	101	1	-	-	-	-
+s2002-n32768-textlike-e09	live	0	157	137	1	-	-	-	-
+s2002-n32768-textlike-e09	live	1	151524	152	1	-	-	-	-
+s2002-n32768-textlike-e09	live	1	736179	1117	1	-	-	-	-
+s2002-n32768-textlike-e09	live	1	590954	3146	1	-	-	-	-
+s2002-n32768-textlike-e09	live	1	590954	3381	1	-	-	-	-
+s2002-n32768-textlike-e09	live	1	451983	8650	1	-	-	-	-
+s2002-n32768-textlike-e09	live	1	590954	10263	1	-	-	-	-
+s2002-n32768-textlike-e09	live	1	757023	10787	1	-	-	-	-
+s2002-n32768-textlike-e09	live	1	757023	12803	1	-	-	-	-
+s2002-n32768-textlike-e09	live	1	590954	31168	1	-	-	-	-
+s2002-n32768-textlike-e09	served	-	-	-	-	105	4	4	4	3	101	4	4
+s2002-n32768-textlike-e09	served	-	-	-	-	142	4	5	4	3	137	4	5
+s2002-n32768-textlike-e09	served	-	-	-	-	160	8	8	4	1	152	8	8
+s2002-n32768-textlike-e09	served	-	-	-	-	1131	5	14	4	2	1117	5	14
+s2002-n32768-textlike-e09	served	-	-	-	-	3154	8	8	4	1	3146	8	8
+s2002-n32768-textlike-e09	served	-	-	-	-	10794	13	7	5	1	10787	13	7
+s2002-n32768-textlike-e09	served	-	-	-	-	12810	13	7	5	1	12803	13	7
+s2002-n32768-textlike-e09	served	-	-	-	-	31176	7	8	4	1	31168	7	8
+s2002-n100000-alphabet-e09	live	0	218	1185	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	944	6191	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	1747	6723	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	65	9628	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	469	11702	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	2823	20986	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	2688	24459	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	1248	24757	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	2976	31256	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	167	36676	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	454	43957	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	1329	51560	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	3552	53410	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	2558	62619	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	184	64937	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	607	72670	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	2377	80749	1	-	-	-	-
+s2002-n100000-alphabet-e09	live	0	416	92814	1	-	-	-	-
+s2002-n100000-alphabet-e09	served	-	-	-	-	6725	3	2	4	3	6723	3	2
+s2002-n100000-alphabet-e09	served	-	-	-	-	9630	3	2	4	3	9628	3	2
+s2002-n100000-alphabet-e09	served	-	-	-	-	20988	4	2	4	3	20986	4	2
+s2002-n100000-alphabet-e09	served	-	-	-	-	24461	3	2	4	3	24459	3	2
+s2002-n100000-alphabet-e09	served	-	-	-	-	24759	4	2	4	3	24757	4	2
+s2002-n100000-alphabet-e09	served	-	-	-	-	31258	3	2	4	3	31256	3	2
+s2002-n100000-alphabet-e09	served	-	-	-	-	43959	4	2	4	3	43957	4	2
+s2002-n100000-alphabet-e09	served	-	-	-	-	51564	3	4	4	3	51560	3	4
+s2002-n100000-alphabet-e09	served	-	-	-	-	53414	3	4	4	3	53410	3	4
+s2002-n100000-alphabet-e09	served	-	-	-	-	62623	3	4	4	3	62619	3	4
+s2002-n100000-alphabet-e09	served	-	-	-	-	64940	3	3	4	3	64937	3	3
+s2002-n100000-alphabet-e09	served	-	-	-	-	80751	3	2	4	3	80749	3	2
+s2002-n100000-alphabet-e09	served	-	-	-	-	92816	3	2	4	3	92814	3	2
+s2003-n57-alphabet-e09	live	1	228	28	1	-	-	-	-
+s2003-n57-alphabet-e09	live	1	228	28	1	-	-	-	-
+s2003-n57-alphabet-e09	served	-	-	-	-	30	5	2	4	2	28	5	2
+s2003-n16384-textlike-e09	live	1	114349	186	1	-	-	-	-
+s2003-n16384-textlike-e09	live	1	485859	2637	1	-	-	-	-
+s2003-n16384-textlike-e09	live	1	495225	11516	1	-	-	-	-
+s2003-n16384-textlike-e09	live	1	485859	13799	1	-	-	-	-
+s2003-n16384-textlike-e09	live	1	459463	14499	1	-	-	-	-
+s2003-n16384-textlike-e09	served	-	-	-	-	198	5	12	4	2	186	5	12
+s2003-n16384-textlike-e09	served	-	-	-	-	2645	7	8	4	1	2637	7	8
+s2003-n16384-textlike-e09	served	-	-	-	-	11527	10	11	5	1	11516	10	11
+s2003-n16384-textlike-e09	served	-	-	-	-	14512	12	13	5	1	14499	12	13
+s2003-n32768-sparse-e09	live	1	0	25108	1	-	-	-	-
+s2003-n32768-sparse-e09	served	-	-	-	-	25141	87	33	7	1	25108	87	33
+s2003-n262144-textlike-e09	live	1	1181909	4651	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	8780	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1262155	15789	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	31092	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1943437	49417	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	59449	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1943437	80312	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	111906	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	112337	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	118218	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1943437	124313	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	131984	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	132598	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1514046	148072	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1059614	151804	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	153320	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	160466	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	160566	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1706782	164693	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1943437	171315	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1706782	187293	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	76574	194465	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1943437	204496	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	208877	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1706782	213803	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	218223	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	231351	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	236794	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1706782	238553	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1943437	239354	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1943437	240425	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1203030	241343	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	247904	1	-	-	-	-
+s2003-n262144-textlike-e09	live	1	1181909	260859	1	-	-	-	-
+s2003-n262144-textlike-e09	served	-	-	-	-	15801	11	12	5	1	15789	11	12
+s2003-n262144-textlike-e09	served	-	-	-	-	49425	7	8	4	1	49417	7	8
+s2003-n262144-textlike-e09	served	-	-	-	-	111914	7	8	4	1	111906	7	8
+s2003-n262144-textlike-e09	served	-	-	-	-	118226	15	8	5	1	118218	15	8
+s2003-n262144-textlike-e09	served	-	-	-	-	124321	8	8	4	1	124313	8	8
+s2003-n262144-textlike-e09	served	-	-	-	-	148079	13	7	5	1	148072	13	7
+s2003-n262144-textlike-e09	served	-	-	-	-	151824	13	20	5	1	151804	13	20
+s2003-n262144-textlike-e09	served	-	-	-	-	160474	8	8	4	1	160466	8	8
+s2003-n262144-textlike-e09	served	-	-	-	-	160574	7	8	4	1	160566	7	8
+s2003-n262144-textlike-e09	served	-	-	-	-	164700	13	7	5	1	164693	13	7
+s2003-n262144-textlike-e09	served	-	-	-	-	194483	11	18	5	1	194465	11	18
+s2003-n262144-textlike-e09	served	-	-	-	-	204504	7	8	4	1	204496	7	8
+s2003-n262144-textlike-e09	served	-	-	-	-	208885	7	8	4	1	208877	7	8
+s2003-n262144-textlike-e09	served	-	-	-	-	239372	7	18	4	1	239354	7	18
+s2003-n262144-textlike-e09	served	-	-	-	-	241355	11	12	5	1	241343	11	12
+s2003-n262144-textlike-e09	served	-	-	-	-	247912	8	8	4	1	247904	8	8
+s2003-n262144-textlike-e09	served	-	-	-	-	260867	7	8	4	1	260859	7	8
+s03-n53-alphabet-e09	live	0	2205	21	1	-	-	-	-
+s03-n53-alphabet-e09	live	0	2205	21	1	-	-	-	-
+s03-n53-alphabet-e09	served	-	-	-	-	28	4	7	4	3	21	4	7
+s08-n4096-textlike-e09	live	1	18729	159	1	-	-	-	-
+s08-n4096-textlike-e09	live	1	73869	1873	1	-	-	-	-
+s08-n4096-textlike-e09	served	-	-	-	-	173	6	14	4	2	159	6	14
+s24-n49-alphabet-e09	live	1	497	31	1	-	-	-	-
+s24-n49-alphabet-e09	live	1	497	31	1	-	-	-	-
+s24-n49-alphabet-e09	served	-	-	-	-	34	5	3	4	2	31	5	3
+s26-n257-alphabet-e09	live	0	789	60	1	-	-	-	-
+s26-n257-alphabet-e09	served	-	-	-	-	66	4	6	4	3	60	4	6
+s28-n65535-sparse-e09	live	1	1625409	1549	1	-	-	-	-
+s28-n65535-sparse-e09	live	1	939693	2351	1	-	-	-	-
+s28-n65535-sparse-e09	live	0	0	4105	1	-	-	-	-
+s28-n65535-sparse-e09	live	1	1215566	4111	1	-	-	-	-
+s28-n65535-sparse-e09	served	-	-	-	-	4110	3	5	4	3	4105	3	5
+s32-n4096-textlike-e09	live	1	20598	1279	1	-	-	-	-
+s32-n4096-textlike-e09	live	0	2756	2325	1	-	-	-	-
+s32-n4096-textlike-e09	served	-	-	-	-	1291	6	12	4	2	1279	6	12
+s35-n513-alphabet-e09	live	0	3114	111	1	-	-	-	-
+s35-n513-alphabet-e09	served	-	-	-	-	113	4	2	4	3	111	4	2
+s42-n4096-alphabet-e09	live	0	1734	921	1	-	-	-	-
+s42-n4096-alphabet-e09	served	-	-	-	-	926	3	5	4	3	921	3	5
+s46-n65535-sparse-e09	live	1	489847	1426	1	-	-	-	-
+s46-n65535-sparse-e09	live	0	0	4173	1	-	-	-	-
+s46-n65535-sparse-e09	live	1	623818	4179	1	-	-	-	-
+s46-n65535-sparse-e09	live	1	0	26558	1	-	-	-	-
+s46-n65535-sparse-e09	served	-	-	-	-	4178	3	5	4	3	4173	3	5
+s47-n4097-alphabet-e09	live	0	1945	932	1	-	-	-	-
+s47-n4097-alphabet-e09	served	-	-	-	-	938	3	6	4	3	932	3	6
+s60-n62-alphabet-e09	live	0	30	15	1	-	-	-	-
+s60-n62-alphabet-e09	live	0	30	15	1	-	-	-	-
+s60-n62-alphabet-e09	served	-	-	-	-	20	4	5	4	3	15	4	5
+s66-n128-alphabet-e09	live	1	1916	16	1	-	-	-	-
+s66-n128-alphabet-e09	live	0	2202	40	1	-	-	-	-
+s66-n128-alphabet-e09	served	-	-	-	-	22	5	6	4	2	16	5	6
+s70-n64-alphabet-e09	live	0	2543	19	1	-	-	-	-
+s70-n64-alphabet-e09	served	-	-	-	-	25	4	6	4	3	19	4	6
+s73-n54-alphabet-e09	live	1	124	19	1	-	-	-	-
+s73-n54-alphabet-e09	live	1	124	19	1	-	-	-	-
+s73-n54-alphabet-e09	served	-	-	-	-	30	9	11	4	1	19	9	11
+s76-n255-alphabet-e09	live	0	4005	164	1	-	-	-	-
+s76-n255-alphabet-e09	served	-	-	-	-	170	4	6	4	3	164	4	6
+s36-n65536-alphabet-e09	live	0	3973	964	1	-	-	-	-
+s36-n65536-alphabet-e09	live	0	1427	1240	1	-	-	-	-
+s36-n65536-alphabet-e09	live	0	3090	1573	1	-	-	-	-
+s36-n65536-alphabet-e09	live	1	174533	1930	1	-	-	-	-
+s36-n65536-alphabet-e09	live	1	1907384	6221	1	-	-	-	-
+s36-n65536-alphabet-e09	live	1	1022214	27396	1	-	-	-	-
+s36-n65536-alphabet-e09	live	1	1722235	64170	1	-	-	-	-
+s36-n65536-alphabet-e09	served	-	-	-	-	972	3	8	4	3	964	3	8
+s36-n65536-alphabet-e09	served	-	-	-	-	1243	3	3	4	3	1240	3	3
+s36-n65536-alphabet-e09	served	-	-	-	-	1933	6	3	4	2	1930	6	3
+s36-n65536-alphabet-e09	served	-	-	-	-	6227	7	6	4	1	6221	7	6
+s36-n65536-alphabet-e09	served	-	-	-	-	27402	6	6	4	2	27396	6	6
+s36-n65536-alphabet-e09	served	-	-	-	-	64176	7	6	4	1	64170	7	6
+s67-n65537-textlike-e09	live	1	304758	44	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	1971464	352	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	1943437	709	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	1181909	4068	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	1391723	16279	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	1181909	25473	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	937061	32264	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	1181909	35770	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	1181909	54076	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	1943437	54316	1	-	-	-	-
+s67-n65537-textlike-e09	live	1	1181909	61208	1	-	-	-	-
+s67-n65537-textlike-e09	served	-	-	-	-	51	7	7	4	1	44	7	7
+s67-n65537-textlike-e09	served	-	-	-	-	359	6	7	4	2	352	6	7
+s67-n65537-textlike-e09	served	-	-	-	-	717	7	8	4	1	709	7	8
+s67-n65537-textlike-e09	served	-	-	-	-	4076	7	8	4	1	4068	7	8
+s67-n65537-textlike-e09	served	-	-	-	-	16297	11	18	5	1	16279	11	18
+s67-n65537-textlike-e09	served	-	-	-	-	25481	8	8	4	1	25473	8	8
+s67-n65537-textlike-e09	served	-	-	-	-	32276	11	12	5	1	32264	11	12
+s67-n65537-textlike-e09	served	-	-	-	-	54084	7	8	4	1	54076	7	8
+s67-n65537-textlike-e09	served	-	-	-	-	54324	7	8	4	1	54316	7	8
+s73-n65537-textlike-e09	live	1	1916810	96	1	-	-	-	-
+s73-n65537-textlike-e09	live	1	1181909	32449	1	-	-	-	-
+s73-n65537-textlike-e09	live	1	1706782	33008	1	-	-	-	-
+s73-n65537-textlike-e09	live	1	1181909	52079	1	-	-	-	-
+s73-n65537-textlike-e09	live	1	1272065	58968	1	-	-	-	-
+s73-n65537-textlike-e09	live	1	1943437	60851	1	-	-	-	-
+s73-n65537-textlike-e09	live	1	1181909	62069	1	-	-	-	-
+s73-n65537-textlike-e09	served	-	-	-	-	102	12	6	5	1	96	12	6
+s73-n65537-textlike-e09	served	-	-	-	-	32457	7	8	4	1	32449	7	8
+s73-n65537-textlike-e09	served	-	-	-	-	52093	7	14	4	1	52079	7	14
+s73-n65537-textlike-e09	served	-	-	-	-	58980	11	12	5	1	58968	11	12
+s73-n65537-textlike-e09	served	-	-	-	-	60859	7	8	4	1	60851	7	8
+s00-n100000-textlike-e09	live	0	2756	162	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1943437	689	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	752072	858	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	752072	2291	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1391723	2929	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1514046	6257	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1181909	9327	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1943437	13353	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1943437	15641	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1181909	19597	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1943437	19786	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1943437	26306	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1181909	28209	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1181909	35911	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1943437	38280	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1181909	45713	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1181909	52675	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1181909	61818	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1943437	66295	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1943437	75354	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1181909	84776	1	-	-	-	-
+s00-n100000-textlike-e09	live	1	1181909	95316	1	-	-	-	-
+s00-n100000-textlike-e09	served	-	-	-	-	166	3	4	4	3	162	3	4
+s00-n100000-textlike-e09	served	-	-	-	-	697	7	8	4	1	689	7	8
+s00-n100000-textlike-e09	served	-	-	-	-	870	5	12	4	2	858	5	12
+s00-n100000-textlike-e09	served	-	-	-	-	2297	5	6	4	2	2291	5	6
+s00-n100000-textlike-e09	served	-	-	-	-	2947	11	18	5	1	2929	11	18
+s00-n100000-textlike-e09	served	-	-	-	-	6264	13	7	5	1	6257	13	7
+s00-n100000-textlike-e09	served	-	-	-	-	9335	7	8	4	1	9327	7	8
+s00-n100000-textlike-e09	served	-	-	-	-	38288	8	8	4	1	38280	8	8
+s00-n100000-textlike-e09	served	-	-	-	-	45721	8	8	4	1	45713	8	8
+s00-n100000-textlike-e09	served	-	-	-	-	52683	16	8	5	1	52675	16	8
+s00-n100000-textlike-e09	served	-	-	-	-	75369	7	15	4	1	75354	7	15
+s00-n100000-textlike-e09	served	-	-	-	-	84784	8	8	4	1	84776	8	8
+s00-n100000-textlike-e09	served	-	-	-	-	95324	15	8	5	1	95316	15	8
+s18-n262144-sparse-e09	live	1	0	164055	1	-	-	-	-
+s18-n262144-sparse-e09	served	-	-	-	-	164090	51	35	7	1	164055	51	35
+s30-n65536-alphabet-e09	live	1	249356	8	1	-	-	-	-
+s30-n65536-alphabet-e09	live	0	26	24	1	-	-	-	-
+s30-n65536-alphabet-e09	live	0	26	134	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	427436	187	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	71694	5692	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1571150	6437	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1731595	8115	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1887088	8482	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1880323	8520	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	704755	9516	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1230542	9708	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1405862	10692	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1647397	10791	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1227782	11017	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	484278	12512	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1865115	13942	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1116168	14449	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	904808	15722	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	177864	15822	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	839853	17986	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	2074963	19898	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	484278	20394	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1776646	20740	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	2065168	21913	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1203126	22087	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	274429	22955	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1749230	23980	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	637118	28396	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	96349	28955	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	815198	29032	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1203126	31365	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	2074963	32135	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	133304	32288	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	665118	32447	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1005726	33450	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	22862	33599	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1017933	37424	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1033142	37937	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1008486	38286	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1647397	39828	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	88254	40944	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1665032	40986	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	681678	41397	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	2074963	42625	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	827646	43044	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	699313	43276	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1203126	43846	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1825477	44080	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	200942	44441	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	830406	45383	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	988091	45880	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	778243	46077	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1665032	47185	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	183307	47454	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	938088	47774	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	293749	48606	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	600163	49191	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1376510	49815	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	484278	52018	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1825477	52325	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1516304	52987	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1230542	53593	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	355944	53684	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1230542	55093	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	827646	58042	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1687035	60113	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1749230	60532	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1331459	61507	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	1321664	61994	1	-	-	-	-
+s30-n65536-alphabet-e09	live	1	812438	64906	1	-	-	-	-
+s30-n65536-alphabet-e09	served	-	-	-	-	17	6	9	4	2	8	6	9
+s30-n65536-alphabet-e09	served	-	-	-	-	195	5	8	4	2	187	5	8
+s30-n65536-alphabet-e09	served	-	-	-	-	5700	8	8	4	1	5692	8	8
+s30-n65536-alphabet-e09	served	-	-	-	-	6443	13	6	5	1	6437	13	6
+s30-n65536-alphabet-e09	served	-	-	-	-	8124	7	9	4	1	8115	7	9
+s30-n65536-alphabet-e09	served	-	-	-	-	8488	7	6	4	1	8482	7	6
+s30-n65536-alphabet-e09	served	-	-	-	-	8527	8	7	4	1	8520	8	7
+s30-n65536-alphabet-e09	served	-	-	-	-	9524	9	8	4	1	9516	9	8
+s30-n65536-alphabet-e09	served	-	-	-	-	9716	7	8	4	1	9708	7	8
+s30-n65536-alphabet-e09	served	-	-	-	-	10703	9	11	4	1	10692	9	11
+s30-n65536-alphabet-e09	served	-	-	-	-	10797	15	6	5	1	10791	15	6
+s30-n65536-alphabet-e09	served	-	-	-	-	11023	8	6	4	1	11017	8	6
+s30-n65536-alphabet-e09	served	-	-	-	-	12518	7	6	4	1	12512	7	6
+s30-n65536-alphabet-e09	served	-	-	-	-	13948	9	6	4	1	13942	9	6
+s30-n65536-alphabet-e09	served	-	-	-	-	14463	8	14	4	1	14449	8	14
+s30-n65536-alphabet-e09	served	-	-	-	-	15733	9	11	4	1	15722	9	11
+s30-n65536-alphabet-e09	served	-	-	-	-	15829	12	7	5	1	15822	12	7
+s30-n65536-alphabet-e09	served	-	-	-	-	20400	9	6	4	1	20394	9	6
+s30-n65536-alphabet-e09	served	-	-	-	-	20748	8	8	4	1	20740	8	8
+s30-n65536-alphabet-e09	served	-	-	-	-	21923	10	10	5	1	21913	10	10
+s30-n65536-alphabet-e09	served	-	-	-	-	22101	7	14	4	1	22087	7	14
+s30-n65536-alphabet-e09	served	-	-	-	-	22961	10	6	5	1	22955	10	6
+s30-n65536-alphabet-e09	served	-	-	-	-	23999	7	19	4	1	23980	7	19
+s30-n65536-alphabet-e09	served	-	-	-	-	28403	7	7	4	1	28396	7	7
+s30-n65536-alphabet-e09	served	-	-	-	-	28961	7	6	4	1	28955	7	6
+s30-n65536-alphabet-e09	served	-	-	-	-	29038	10	6	5	1	29032	10	6
+s30-n65536-alphabet-e09	served	-	-	-	-	31376	8	11	4	1	31365	8	11
+s30-n65536-alphabet-e09	served	-	-	-	-	32147	8	12	4	1	32135	8	12
+s30-n65536-alphabet-e09	served	-	-	-	-	32297	8	9	4	1	32288	8	9
+s30-n65536-alphabet-e09	served	-	-	-	-	32454	8	7	4	1	32447	8	7
+s30-n65536-alphabet-e09	served	-	-	-	-	33458	7	8	4	1	33450	7	8
+s30-n65536-alphabet-e09	served	-	-	-	-	33610	7	11	4	1	33599	7	11
+s30-n65536-alphabet-e09	served	-	-	-	-	37430	7	6	4	1	37424	7	6
+s30-n65536-alphabet-e09	served	-	-	-	-	37946	9	9	4	1	37937	9	9
+s30-n65536-alphabet-e09	served	-	-	-	-	38299	8	13	4	1	38286	8	13
+s30-n65536-alphabet-e09	served	-	-	-	-	39836	7	8	4	1	39828	7	8
+s30-n65536-alphabet-e09	served	-	-	-	-	40960	7	16	4	1	40944	7	16
+s30-n65536-alphabet-e09	served	-	-	-	-	40993	7	7	4	1	40986	7	7
+s30-n65536-alphabet-e09	served	-	-	-	-	41411	7	14	4	1	41397	7	14
+s30-n65536-alphabet-e09	served	-	-	-	-	42633	7	8	4	1	42625	7	8
+s30-n65536-alphabet-e09	served	-	-	-	-	43054	7	10	4	1	43044	7	10
+s30-n65536-alphabet-e09	served	-	-	-	-	43283	9	7	4	1	43276	9	7
+s30-n65536-alphabet-e09	served	-	-	-	-	43854	8	8	4	1	43846	8	8
+s30-n65536-alphabet-e09	served	-	-	-	-	44086	8	6	4	1	44080	8	6
+s30-n65536-alphabet-e09	served	-	-	-	-	44448	7	7	4	1	44441	7	7
+s30-n65536-alphabet-e09	served	-	-	-	-	45888	7	8	4	1	45880	7	8
+s30-n65536-alphabet-e09	served	-	-	-	-	46083	9	6	4	1	46077	9	6
+s30-n65536-alphabet-e09	served	-	-	-	-	47191	9	6	4	1	47185	9	6
+s30-n65536-alphabet-e09	served	-	-	-	-	47464	9	10	4	1	47454	9	10
+s30-n65536-alphabet-e09	served	-	-	-	-	47784	11	10	5	1	47774	11	10
+s30-n65536-alphabet-e09	served	-	-	-	-	48616	9	10	4	1	48606	9	10
+s30-n65536-alphabet-e09	served	-	-	-	-	49200	10	9	5	1	49191	10	9
+s30-n65536-alphabet-e09	served	-	-	-	-	49829	10	14	5	1	49815	10	14
+s30-n65536-alphabet-e09	served	-	-	-	-	52024	7	6	4	1	52018	7	6
+s30-n65536-alphabet-e09	served	-	-	-	-	52334	15	9	5	1	52325	15	9
+s30-n65536-alphabet-e09	served	-	-	-	-	53002	7	15	4	1	52987	7	15
+s30-n65536-alphabet-e09	served	-	-	-	-	53601	7	8	4	1	53593	7	8
+s30-n65536-alphabet-e09	served	-	-	-	-	53690	11	6	5	1	53684	11	6
+s30-n65536-alphabet-e09	served	-	-	-	-	55105	7	12	4	1	55093	7	12
+s30-n65536-alphabet-e09	served	-	-	-	-	58049	8	7	4	1	58042	8	7
+s30-n65536-alphabet-e09	served	-	-	-	-	60121	8	8	4	1	60113	8	8
+s30-n65536-alphabet-e09	served	-	-	-	-	61513	8	6	4	1	61507	8	6
+s30-n65536-alphabet-e09	served	-	-	-	-	62011	7	17	4	1	61994	7	17
+s30-n65536-alphabet-e09	served	-	-	-	-	64913	8	7	4	1	64906	8	7
+s57-n262144-alphabet-e09	live	0	4008	122	1	-	-	-	-
+s57-n262144-alphabet-e09	live	0	1515	612	1	-	-	-	-
+s57-n262144-alphabet-e09	live	0	203	2697	1	-	-	-	-
+s57-n262144-alphabet-e09	live	0	3695	3038	1	-	-	-	-
+s57-n262144-alphabet-e09	live	1	734903	3605	1	-	-	-	-
+s57-n262144-alphabet-e09	live	1	1463304	4320	1	-	-	-	-
+s57-n262144-alphabet-e09	live	1	1901248	9482	1	-	-	-	-
+s57-n262144-alphabet-e09	live	1	59530	17462	1	-	-	-	-
+s57-n262144-alphabet-e09	live	1	819292	161559	1	-	-	-	-
+s57-n262144-alphabet-e09	served	-	-	-	-	124	3	2	4	3	122	3	2
+s57-n262144-alphabet-e09	served	-	-	-	-	2702	4	5	4	3	2697	4	5
+s57-n262144-alphabet-e09	served	-	-	-	-	3609	5	4	4	2	3605	5	4
+s57-n262144-alphabet-e09	served	-	-	-	-	4324	5	4	4	2	4320	5	4
+s57-n262144-alphabet-e09	served	-	-	-	-	17466	5	4	4	2	17462	5	4
+s57-n262144-alphabet-e09	served	-	-	-	-	161565	7	6	4	1	161559	7	6
+s44-n65536-textlike-e09	live	1	1894021	5719	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	1943437	7756	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	1943437	8764	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	972653	16603	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	1397445	17005	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	349323	35947	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	1943437	38303	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	1943437	40317	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	318014	40567	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	1181909	50719	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	1706782	53688	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	863510	54908	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	1181909	55329	1	-	-	-	-
+s44-n65536-textlike-e09	live	1	1943437	58085	1	-	-	-	-
+s44-n65536-textlike-e09	served	-	-	-	-	5733	13	14	5	1	5719	13	14
+s44-n65536-textlike-e09	served	-	-	-	-	7764	7	8	4	1	7756	7	8
+s44-n65536-textlike-e09	served	-	-	-	-	8772	7	8	4	1	8764	7	8
+s44-n65536-textlike-e09	served	-	-	-	-	16613	9	10	4	1	16603	9	10
+s44-n65536-textlike-e09	served	-	-	-	-	17019	13	14	5	1	17005	13	14
+s44-n65536-textlike-e09	served	-	-	-	-	35960	12	13	5	1	35947	12	13
+s44-n65536-textlike-e09	served	-	-	-	-	38318	7	15	4	1	38303	7	15
+s44-n65536-textlike-e09	served	-	-	-	-	40325	8	8	4	1	40317	8	8
+s44-n65536-textlike-e09	served	-	-	-	-	40580	12	13	5	1	40567	12	13
+s44-n65536-textlike-e09	served	-	-	-	-	53695	13	7	5	1	53688	13	7
+s44-n65536-textlike-e09	served	-	-	-	-	54920	11	12	5	1	54908	11	12
+s44-n65536-textlike-e09	served	-	-	-	-	55337	8	8	4	1	55329	8	8
+s44-n65536-textlike-e09	served	-	-	-	-	58093	7	8	4	1	58085	7	8
+s02-n65536-textlike-e09	live	1	329581	925	1	-	-	-	-
+s02-n65536-textlike-e09	live	1	1790603	6173	1	-	-	-	-
+s02-n65536-textlike-e09	live	1	1181909	13076	1	-	-	-	-
+s02-n65536-textlike-e09	live	1	1706782	18939	1	-	-	-	-
+s02-n65536-textlike-e09	live	1	1181909	52691	1	-	-	-	-
+s02-n65536-textlike-e09	live	1	1943437	53565	1	-	-	-	-
+s02-n65536-textlike-e09	live	1	1181909	58184	1	-	-	-	-
+s02-n65536-textlike-e09	live	1	1262390	65457	1	-	-	-	-
+s02-n65536-textlike-e09	served	-	-	-	-	931	5	6	4	2	925	5	6
+s02-n65536-textlike-e09	served	-	-	-	-	6185	11	12	5	1	6173	11	12
+s02-n65536-textlike-e09	served	-	-	-	-	13088	11	12	5	1	13076	11	12
+s02-n65536-textlike-e09	served	-	-	-	-	18946	13	7	5	1	18939	13	7
+s02-n65536-textlike-e09	served	-	-	-	-	52699	15	8	5	1	52691	15	8
+s02-n65536-textlike-e09	served	-	-	-	-	53573	7	8	4	1	53565	7	8
+s02-n65536-textlike-e09	served	-	-	-	-	65469	11	12	5	1	65457	11	12
+s76-n100000-alphabet-e09	live	0	1796	15114	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	1506	28079	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	4027	31226	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	2712	50427	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	3191	58738	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	3882	61821	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	2787	71326	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	659	78225	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	2652	80287	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	196	85866	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	2245	95464	1	-	-	-	-
+s76-n100000-alphabet-e09	live	0	2859	98748	1	-	-	-	-
+s76-n100000-alphabet-e09	served	-	-	-	-	15116	3	2	4	3	15114	3	2
+s76-n100000-alphabet-e09	served	-	-	-	-	28081	3	2	4	3	28079	3	2
+s76-n100000-alphabet-e09	served	-	-	-	-	31228	3	2	4	3	31226	3	2
+s76-n100000-alphabet-e09	served	-	-	-	-	58740	3	2	4	3	58738	3	2
+s76-n100000-alphabet-e09	served	-	-	-	-	71328	3	2	4	3	71326	3	2
+s76-n100000-alphabet-e09	served	-	-	-	-	78227	3	2	4	3	78225	3	2
+s76-n100000-alphabet-e09	served	-	-	-	-	80289	3	2	4	3	80287	3	2
+s76-n100000-alphabet-e09	served	-	-	-	-	98750	3	2	4	3	98748	3	2
+s66-n65536-alphabet-e09	live	0	3802	160	1	-	-	-	-
+s66-n65536-alphabet-e09	live	0	1909	555	1	-	-	-	-
+s66-n65536-alphabet-e09	live	1	1142203	666	1	-	-	-	-
+s66-n65536-alphabet-e09	live	0	3624	866	1	-	-	-	-
+s66-n65536-alphabet-e09	live	1	1892583	3188	1	-	-	-	-
+s66-n65536-alphabet-e09	live	1	588734	14585	1	-	-	-	-
+s66-n65536-alphabet-e09	served	-	-	-	-	165	3	5	4	3	160	3	5
+s66-n65536-alphabet-e09	served	-	-	-	-	564	3	9	4	3	555	3	9
+s66-n65536-alphabet-e09	served	-	-	-	-	670	6	4	4	2	666	6	4
+s66-n65536-alphabet-e09	served	-	-	-	-	868	3	2	4	3	866	3	2
+s66-n65536-alphabet-e09	served	-	-	-	-	3192	6	4	4	2	3188	6	4
+s66-n65536-alphabet-e09	served	-	-	-	-	14591	7	6	4	1	14585	7	6
+s23-n65537-alphabet-e09	live	0	678	139	1	-	-	-	-
+s23-n65537-alphabet-e09	live	0	867	172	1	-	-	-	-
+s23-n65537-alphabet-e09	live	0	2209	268	1	-	-	-	-
+s23-n65537-alphabet-e09	live	0	2825	3473	1	-	-	-	-
+s23-n65537-alphabet-e09	live	1	1147855	13698	1	-	-	-	-
+s23-n65537-alphabet-e09	live	1	1906799	19072	1	-	-	-	-
+s23-n65537-alphabet-e09	live	1	608789	35040	1	-	-	-	-
+s23-n65537-alphabet-e09	served	-	-	-	-	273	4	5	4	3	268	4	5
+s23-n65537-alphabet-e09	served	-	-	-	-	3480	4	7	4	3	3473	4	7
+s23-n65537-alphabet-e09	served	-	-	-	-	13702	5	4	4	2	13698	5	4
+s23-n65537-alphabet-e09	served	-	-	-	-	19078	8	6	4	1	19072	8	6
+s23-n65537-alphabet-e09	served	-	-	-	-	35046	5	6	4	2	35040	5	6
+s04-n46-alphabet-e09	live	1	782	33	1	-	-	-	-
+s04-n46-alphabet-e09	live	1	782	33	1	-	-	-	-
+s04-n46-alphabet-e09	served	-	-	-	-	37	6	4	4	2	33	6	4
+s30-n1000-textlike-e09	live	1	12227	30	1	-	-	-	-
+s30-n1000-textlike-e09	live	1	16159	181	1	-	-	-	-
+s30-n1000-textlike-e09	live	1	2574	830	1	-	-	-	-
+s30-n1000-textlike-e09	served	-	-	-	-	36	6	6	4	2	30	6	6
+s30-n1000-textlike-e09	served	-	-	-	-	189	8	8	4	1	181	8	8
+s30-n1000-textlike-e09	served	-	-	-	-	836	5	6	4	2	830	5	6
+s53-n256-textlike-e09	live	1	8079	118	1	-	-	-	-
+s53-n256-textlike-e09	served	-	-	-	-	132	8	14	4	1	118	8	14
+s41-n513-alphabet-e09	live	0	3600	118	1	-	-	-	-
+s41-n513-alphabet-e09	live	0	3023	175	1	-	-	-	-
+s41-n513-alphabet-e09	live	0	1539	227	1	-	-	-	-
+s41-n513-alphabet-e09	live	0	1871	393	1	-	-	-	-
+s41-n513-alphabet-e09	served	-	-	-	-	121	3	3	4	3	118	3	3
+s41-n513-alphabet-e09	served	-	-	-	-	177	3	2	4	3	175	3	2
+s41-n513-alphabet-e09	served	-	-	-	-	231	3	4	4	3	227	3	4
+s41-n513-alphabet-e09	served	-	-	-	-	395	3	2	4	3	393	3	2
+s09-n4095-textlike-e09	live	1	66664	1087	1	-	-	-	-
+s09-n4095-textlike-e09	served	-	-	-	-	1093	12	6	5	1	1087	12	6
+s56-n257-alphabet-e09	live	0	2037	237	1	-	-	-	-
+s56-n257-alphabet-e09	served	-	-	-	-	239	3	2	4	3	237	3	2
+s75-n127-textlike-e09	live	1	591	36	1	-	-	-	-
+s75-n127-textlike-e09	served	-	-	-	-	44	8	8	4	1	36	8	8
+s11-n1024-textlike-e09	live	1	23005	97	1	-	-	-	-
+s11-n1024-textlike-e09	live	1	11751	571	1	-	-	-	-
+s11-n1024-textlike-e09	live	1	18467	631	1	-	-	-	-
+s11-n1024-textlike-e09	live	1	23656	905	1	-	-	-	-
+s11-n1024-textlike-e09	served	-	-	-	-	103	5	6	4	2	97	5	6
+s11-n1024-textlike-e09	served	-	-	-	-	577	5	6	4	2	571	5	6
+s55-n513-textlike-e09	live	1	14981	62	1	-	-	-	-
+s55-n513-textlike-e09	served	-	-	-	-	68	6	6	4	2	62	6	6
+s64-n1025-textlike-e09	live	1	4735	83	1	-	-	-	-
+s64-n1025-textlike-e09	live	1	3263	464	1	-	-	-	-
+s64-n1025-textlike-e09	served	-	-	-	-	91	16	8	5	1	83	16	8
+s64-n1025-textlike-e09	served	-	-	-	-	475	10	11	5	1	464	10	11
+s67-n127-alphabet-e09	live	0	2110	57	1	-	-	-	-
+s67-n127-alphabet-e09	served	-	-	-	-	59	3	2	4	3	57	3	2
+s73-n511-alphabet-e09	live	1	3872	220	1	-	-	-	-
+s73-n511-alphabet-e09	live	0	2315	229	1	-	-	-	-
+s73-n511-alphabet-e09	live	1	12299	334	1	-	-	-	-
+s73-n511-alphabet-e09	live	0	2241	382	1	-	-	-	-
+s73-n511-alphabet-e09	live	1	15462	473	1	-	-	-	-
+s73-n511-alphabet-e09	served	-	-	-	-	231	4	2	4	3	229	4	2
+s73-n511-alphabet-e09	served	-	-	-	-	386	3	4	4	3	382	3	4
+s15-n16384-alphabet-e09	live	0	1593	133	1	-	-	-	-
+s15-n16384-alphabet-e09	live	0	3303	559	1	-	-	-	-
+s15-n16384-alphabet-e09	live	0	1688	704	1	-	-	-	-
+s15-n16384-alphabet-e09	live	0	128	1445	1	-	-	-	-
+s15-n16384-alphabet-e09	live	0	2009	1987	1	-	-	-	-
+s15-n16384-alphabet-e09	live	0	3870	3439	1	-	-	-	-
+s15-n16384-alphabet-e09	live	1	32901	13581	1	-	-	-	-
+s15-n16384-alphabet-e09	live	1	236755	13920	1	-	-	-	-
+s15-n16384-alphabet-e09	served	-	-	-	-	138	3	5	4	3	133	3	5
+s15-n16384-alphabet-e09	served	-	-	-	-	565	3	6	4	3	559	3	6
+s15-n16384-alphabet-e09	served	-	-	-	-	708	3	4	4	3	704	3	4
+s15-n16384-alphabet-e09	served	-	-	-	-	1451	3	6	4	3	1445	3	6
+s15-n16384-alphabet-e09	served	-	-	-	-	1993	3	6	4	3	1987	3	6
+s15-n16384-alphabet-e09	served	-	-	-	-	3444	3	5	4	3	3439	3	5
+s15-n16384-alphabet-e09	served	-	-	-	-	13586	5	5	4	2	13581	5	5
+s15-n16384-alphabet-e09	served	-	-	-	-	13927	5	7	4	2	13920	5	7
+s40-n32768-textlike-e09	live	0	2756	106	1	-	-	-	-
+s40-n32768-textlike-e09	live	1	736179	1201	1	-	-	-	-
+s40-n32768-textlike-e09	live	1	757023	10454	1	-	-	-	-
+s40-n32768-textlike-e09	live	1	971718	11373	1	-	-	-	-
+s40-n32768-textlike-e09	live	1	590954	16544	1	-	-	-	-
+s40-n32768-textlike-e09	live	1	590954	21320	1	-	-	-	-
+s40-n32768-textlike-e09	live	1	590954	27843	1	-	-	-	-
+s40-n32768-textlike-e09	served	-	-	-	-	110	3	4	4	3	106	3	4
+s40-n32768-textlike-e09	served	-	-	-	-	1207	5	6	4	2	1201	5	6
+s40-n32768-textlike-e09	served	-	-	-	-	10461	13	7	5	1	10454	13	7
+s40-n32768-textlike-e09	served	-	-	-	-	11381	15	8	5	1	11373	15	8
+s63-n65535-textlike-e09	live	1	1943437	6519	1	-	-	-	-
+s63-n65535-textlike-e09	live	1	1181909	9105	1	-	-	-	-
+s63-n65535-textlike-e09	live	1	735806	16342	1	-	-	-	-
+s63-n65535-textlike-e09	live	1	1943437	32236	1	-	-	-	-
+s63-n65535-textlike-e09	live	1	1842465	44584	1	-	-	-	-
+s63-n65535-textlike-e09	live	1	1181909	47831	1	-	-	-	-
+s63-n65535-textlike-e09	live	1	1042053	49855	1	-	-	-	-
+s63-n65535-textlike-e09	served	-	-	-	-	6527	7	8	4	1	6519	7	8
+s63-n65535-textlike-e09	served	-	-	-	-	16356	13	14	5	1	16342	13	14
+s63-n65535-textlike-e09	served	-	-	-	-	32244	15	8	5	1	32236	15	8
+s63-n65535-textlike-e09	served	-	-	-	-	44594	9	10	4	1	44584	9	10
+s63-n65535-textlike-e09	served	-	-	-	-	47839	15	8	5	1	47831	15	8
+s63-n65535-textlike-e09	served	-	-	-	-	49867	11	12	5	1	49855	11	12
+s75-n65535-textlike-e09	live	1	1943437	8952	1	-	-	-	-
+s75-n65535-textlike-e09	live	1	1181909	13006	1	-	-	-	-
+s75-n65535-textlike-e09	live	1	1943437	16390	1	-	-	-	-
+s75-n65535-textlike-e09	live	1	1181909	21808	1	-	-	-	-
+s75-n65535-textlike-e09	live	1	1943437	25594	1	-	-	-	-
+s75-n65535-textlike-e09	live	1	1943437	28924	1	-	-	-	-
+s75-n65535-textlike-e09	live	1	1943437	50937	1	-	-	-	-
+s75-n65535-textlike-e09	live	1	1538902	51411	1	-	-	-	-
+s75-n65535-textlike-e09	live	1	1943437	58725	1	-	-	-	-
+s75-n65535-textlike-e09	live	1	1181909	59353	1	-	-	-	-
+s75-n65535-textlike-e09	served	-	-	-	-	13014	16	8	5	1	13006	16	8
+s75-n65535-textlike-e09	served	-	-	-	-	16398	8	8	4	1	16390	8	8
+s75-n65535-textlike-e09	served	-	-	-	-	21816	15	8	5	1	21808	15	8
+s75-n65535-textlike-e09	served	-	-	-	-	51421	9	10	4	1	51411	9	10
+s75-n65535-textlike-e09	served	-	-	-	-	58733	15	8	5	1	58725	15	8
+s49-n65535-alphabet-e09	live	0	3556	883	1	-	-	-	-
+s49-n65535-alphabet-e09	live	0	3523	1305	1	-	-	-	-
+s49-n65535-alphabet-e09	served	-	-	-	-	889	4	6	4	3	883	4	6
+s49-n65535-alphabet-e09	served	-	-	-	-	1309	4	4	4	3	1305	4	4
+s23-n16384-textlike-e09	live	1	82395	134	1	-	-	-	-
+s23-n16384-textlike-e09	live	1	368089	478	1	-	-	-	-
+s23-n16384-textlike-e09	live	1	188018	795	1	-	-	-	-
+s23-n16384-textlike-e09	live	1	188018	3185	1	-	-	-	-
+s23-n16384-textlike-e09	served	-	-	-	-	140	5	6	4	2	134	5	6
+s23-n16384-textlike-e09	served	-	-	-	-	484	5	6	4	2	478	5	6
+s23-n16384-textlike-e09	served	-	-	-	-	801	5	6	4	2	795	5	6
+s23-n16384-textlike-e09	served	-	-	-	-	3197	5	12	4	2	3185	5	12
+s66-n9999-textlike-e09	live	1	39126	158	1	-	-	-	-
+s66-n9999-textlike-e09	live	1	242929	2196	1	-	-	-	-
+s66-n9999-textlike-e09	live	1	161123	6932	1	-	-	-	-
+s66-n9999-textlike-e09	served	-	-	-	-	163	5	5	4	2	158	5	5
+s66-n9999-textlike-e09	served	-	-	-	-	6952	12	20	5	1	6932	12	20
+s74-n4096-textlike-e09	live	1	94627	782	1	-	-	-	-
+s74-n4096-textlike-e09	live	1	92022	927	1	-	-	-	-
+s74-n4096-textlike-e09	served	-	-	-	-	789	14	7	5	1	782	14	7
+s74-n4096-textlike-e09	served	-	-	-	-	939	5	12	4	2	927	5	12
+s13-n65535-alphabet-e09	live	0	1868	1586	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	838778	2414	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	897512	3221	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1774280	4840	1	-	-	-	-
+s13-n65535-alphabet-e09	live	0	2010	4864	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1041753	5608	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1224146	9312	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1578543	9996	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	488437	11112	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1980512	12992	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1958408	13921	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1978645	16453	1	-	-	-	-
+s13-n65535-alphabet-e09	live	0	1006	17003	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1973155	17101	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1656294	18596	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	739439	18689	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1525692	18844	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	252847	19758	1	-	-	-	-
+s13-n65535-alphabet-e09	live	0	52	19939	1	-	-	-	-
+s13-n65535-alphabet-e09	live	0	1408	20290	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	929278	21384	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	952987	23836	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1547631	25198	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	544850	25258	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1445363	31578	1	-	-	-	-
+s13-n65535-alphabet-e09	live	0	2315	33853	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	912464	36486	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	871497	37224	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	665434	37777	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1882158	39759	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1474051	40159	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1909474	40446	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1726661	42419	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	724028	45101	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	88650	46321	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	919291	50434	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	612350	53684	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	68201	54370	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	738184	57950	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1359590	58053	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	53235	59293	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1436929	60634	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1661506	60760	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	2086387	62603	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	212406	62691	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	1555364	63839	1	-	-	-	-
+s13-n65535-alphabet-e09	live	1	650303	63860	1	-	-	-	-
+s13-n65535-alphabet-e09	served	-	-	-	-	1588	3	2	4	3	1586	3	2
+s13-n65535-alphabet-e09	served	-	-	-	-	19941	3	2	4	3	19939	3	2
+s43-n4097-textlike-e09	live	1	18940	242	1	-	-	-	-
+s43-n4097-textlike-e09	live	0	2756	1934	1	-	-	-	-
+s43-n4097-textlike-e09	served	-	-	-	-	250	8	8	4	1	242	8	8
+s27-n16384-alphabet-e09	live	0	4037	24	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	459084	2171	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	485388	3748	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	157878	4704	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	106277	5515	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	106716	7060	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	218980	7496	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	13644	8260	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	300900	8479	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	200685	9091	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	110756	13110	1	-	-	-	-
+s27-n16384-alphabet-e09	live	1	382860	14323	1	-	-	-	-
+s27-n16384-alphabet-e09	served	-	-	-	-	26	4	2	4	3	24	4	2
+s27-n16384-alphabet-e09	served	-	-	-	-	2180	10	9	5	1	2171	10	9
+s27-n16384-alphabet-e09	served	-	-	-	-	3755	8	7	4	1	3748	8	7
+s27-n16384-alphabet-e09	served	-	-	-	-	4719	7	15	4	1	4704	7	15
+s27-n16384-alphabet-e09	served	-	-	-	-	5522	8	7	4	1	5515	8	7
+s27-n16384-alphabet-e09	served	-	-	-	-	7067	7	7	4	1	7060	7	7
+s27-n16384-alphabet-e09	served	-	-	-	-	7502	8	6	4	1	7496	8	6
+s27-n16384-alphabet-e09	served	-	-	-	-	8269	8	9	4	1	8260	8	9
+s27-n16384-alphabet-e09	served	-	-	-	-	9099	9	8	4	1	9091	9	8
+s27-n16384-alphabet-e09	served	-	-	-	-	13119	10	9	5	1	13110	10	9
+s27-n16384-alphabet-e09	served	-	-	-	-	14332	10	9	5	1	14323	10	9
+s37-n4097-textlike-e09	live	1	18729	20	1	-	-	-	-
+s37-n4097-textlike-e09	live	1	26192	152	1	-	-	-	-
+s37-n4097-textlike-e09	live	1	92022	1014	1	-	-	-	-
+s37-n4097-textlike-e09	served	-	-	-	-	26	6	6	4	2	20	6	6
+s37-n4097-textlike-e09	served	-	-	-	-	156	8	4	4	1	152	8	4
+s37-n4097-textlike-e09	served	-	-	-	-	1020	5	6	4	2	1014	5	6
+s16-n21-alphabet-e09	live	0	1703	7	1	-	-	-	-
+s16-n21-alphabet-e09	live	0	1703	7	1	-	-	-	-
+s15-n55-textlike-e09	live	1	261	34	1	-	-	-	-
+s15-n55-textlike-e09	live	1	261	34	1	-	-	-	-
+s61-n37-alphabet-e09	live	1	861	22	1	-	-	-	-
+s61-n37-alphabet-e09	live	1	861	22	1	-	-	-	-
+s58-n65535-sparse-e09	live	1	469846	5855	1	-	-	-	-
+s58-n65535-sparse-e09	live	1	1238294	14408	1	-	-	-	-
+s45-n4096-sparse-e09	live	1	11250	3656	1	-	-	-	-
+s21-n55-textlike-e09	live	1	764	19	1	-	-	-	-
+s21-n55-textlike-e09	live	1	764	19	1	-	-	-	-
