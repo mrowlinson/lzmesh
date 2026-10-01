@@ -1,0 +1,16 @@
+=== FULL ===
+base findings=90 buckets={'ENC_DIFF': 90}
+new  findings=90 buckets={'ENC_DIFF': 90}
+NEW (in new, not base): 0
+FIXED (in base, not new): 0
+=== HOLDOUT ===
+base findings=3 buckets={'ENC_DIFF': 3}
+new  findings=3 buckets={'ENC_DIFF': 3}
+NEW (in new, not base): 0
+FIXED (in base, not new): 0
+=== FRESH ===
+base findings=8 buckets={'ENC_DIFF': 8}
+new  findings=8 buckets={'ENC_DIFF': 8}
+NEW (in new, not base): 0
+FIXED (in base, not new): 0
+TOTAL NEW=0 FIXED=0

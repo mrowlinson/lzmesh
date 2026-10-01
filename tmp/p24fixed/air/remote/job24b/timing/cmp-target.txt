@@ -1,0 +1,34 @@
+base: runs=10 load1 1.58-1.63 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/p24b/w-base.sh
+opt : runs=10 load1 1.58-1.63 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/p24b/w-new.sh
+base cells=2 opt cells=2
+--- text-256k.bin enc ---
+  L0: missing
+  L1: missing
+  L5: missing
+  L9: base 45.85 (45.17-46.21) opt 45.87 (45.62-46.64) uplift +0.0% n=70/70 OVERLAP
+--- text-256k.bin dec ---
+  L0: missing
+  L1: missing
+  L5: missing
+  L9: base 261.78 (256.41-263.44) opt 258.80 (255.62-263.21) uplift -1.1% n=70/70 OVERLAP
+--- mixed-128k.bin enc ---
+  L0: missing
+  L1: missing
+  L5: missing
+  L9: missing
+--- mixed-128k.bin dec ---
+  L0: missing
+  L1: missing
+  L5: missing
+  L9: missing
+--- zeros-64k.bin enc ---
+  L0: missing
+  L1: missing
+  L5: missing
+  L9: missing
+--- zeros-64k.bin dec ---
+  L0: missing
+  L1: missing
+  L5: missing
+  L9: missing
+verdicts: 0 SEPARATED, 2 OVERLAP
