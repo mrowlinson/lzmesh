@@ -1,0 +1,4 @@
+text-256k-L5 t4=32522 mb_port=32523(err0) mb_orc=32523(err0) t4_in_mbport=32522/32522 orc_eq_port=32523/32523 chw=5130 chw_in_orc=5130
+text-256k-L9 t4=32083 mb_port=32084(err0) mb_orc=32084(err0) t4_in_mbport=32083/32083 orc_eq_port=32084/32084 chw=5373 chw_in_orc=5373
+mixed-128k-L5 t4=5952 mb_port=5953(err0) mb_orc=5951(err0) t4_in_mbport=5952/5952 orc_eq_port=5927/5953 chw=784 chw_in_orc=781
+mixed-128k-L9 t4=5823 mb_port=5824(err0) mb_orc=5825(err0) t4_in_mbport=5823/5823 orc_eq_port=5821/5824 chw=937 chw_in_orc=935
