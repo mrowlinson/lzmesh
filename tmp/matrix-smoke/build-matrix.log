@@ -1,0 +1,3 @@
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o bench/bench bench/bench.c liblzmesh.a
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o bench/abench bench/abench.c -ldl
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o bench/encdump bench/encdump.c liblzmesh.a -ldl

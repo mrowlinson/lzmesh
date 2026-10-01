@@ -7,6 +7,8 @@ __pycache__/
 port/tests/unit/test_*
 !port/tests/unit/test_*.c
 port/bench/bench
+port/bench/abench
+port/bench/encdump
 build-pgo/
 *.profraw
 *.profdata
