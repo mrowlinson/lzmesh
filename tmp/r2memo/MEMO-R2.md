@@ -14,11 +14,20 @@ only. Commits local-only, never push.
   sibling lanes' reports. Worktree cut from COMMIT, clean.
 
 ## Q/A (in-wave)
-- Q5: r2decode-1/2 (11:29:32) + r2enc9-1 (11:30:05) + r2store-1
-  (11:31:03) + r2store-2 (11:32~). A5 filed 11:35-11:45, all with
-  first-hand beds + gates. In-wave Q/A diff 0.
-- Carried (prior wave, out of scope): p30chain-2 (skipback transfer).
-  Attempted/closed: see below.
+- Q6: r2decode-1/2 (11:29:32) + r2enc9-1 (11:30:05) + r2store-1
+  (11:31:03) + r2store-2 (11:32~) + r2enc9-2 (11:47, second exchange).
+  A6 filed 11:35-11:50, all with first-hand beds + gates.
+  In-wave Q/A diff 0. Second-exchange target MET on enc9 (2/2).
+- Carried p30chain-2 (skipback transfer) CLOSED by resident while
+  fronts quiet (split transfer + no sub-rule). GLOBAL Q/A diff 0.
+
+## lane status (resident log)
+- r2-enc9 DONE (caa995c3; A4 DRAIN-FUSE filed; A2 arrived post-DONE,
+  parent routes on arrival).
+- r2-store DONE (1bf0eb28; V1-fused-l0try; BOTH memo answers consumed;
+  whole-input precheck KILLED per memo mixed evidence; N2 Air ask
+  routed to gate lane).
+- r2-decode: running at last poll (claim live, no commits yet).
 
 ## pushes
 - HINT-R2-DEC + HINT-R2-ENC9 + HINT-R2-STORE (committed -f here,
@@ -38,3 +47,7 @@ only. Commits local-only, never push.
 Perf memo: own code/profiles/research free; Apple wall binds
 (oracle used black-box for bytes only; no reference internals;
 no cross-claim beyond byte-identity + take-identity).
+Dirty-track memos (P23-DIRTY-*, P20-DIRTY-*, ghidra-*): headers
+skimmed for routing only, NOT consumed/cited/transcribed — outside
+the clean wall. All answers derive from own-code beds + oracle
+bytes + clean priors (P9/P10/P21/P22/P25-P30, TAKEDEC, boundmat).
