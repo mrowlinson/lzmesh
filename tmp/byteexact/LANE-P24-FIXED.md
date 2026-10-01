@@ -109,10 +109,15 @@ target/dense60/matrix, V6b-alone vs lane-4 base): SUBMITTED, slot owned.
 
 ## 5. Mailbox + hazards + protocol
 
-- Q1 (hit-provenance: which interior stores feed later takes) + Q2 (duel
-  short-circuit store-visibility) filed <=15min (03:05/03:07); answers/
-  re-checked <=15min cadence, none yet at last check; NEEDS: none open (N3
-  closed by job23a per P23; N3' sub-40 per-class timing is memo-side).
+- Q1 CLOSED by A1 (HIT-INTERIOR 36/36 both, 0 splits; coverage prompt; volume
+  not coverage is the diet target: 52 writes/take, 96% dead) + Q2 CLOSED by A2
+  (HIT-PLUS1 32/32 VOID-as-test; flood/backfill equalize; duel timing-only) +
+  HINT-P24-PROVENANCE (reconciles EXACT with q5; FLOOD feeds 76.6% takes, PEEK
+  17; LWW 40/40) + HINT-P24-SHORTCUT (duel prize <=0.30% KILL, confirms job24a).
+  Q3 filed (ASK: staged FULL-corpus provenance sweep for a PEEK-trim round).
+- NEEDS honored (PROVENANCE N1/N2/N3): N1 gate HELD (no diet variant yet; sweep
+  unblocks); N2 diet timing rides N1, N3' ACK + slot-deferred to parent; N3
+  text anchor FILED (base 45.33 (45.00-46.15) n=70 job24a; P23 45.37).
 - 3 hazards: quiet-wait (Air load 1.14-1.15 < 3/4 at submit; job quiet-waits +
   60s cool-down pre-timing) + serial slot owned (Air ps idle pre-submit, no
   overlap: job24b queued strictly after job24a) + pipe-floor (in-process
