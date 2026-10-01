@@ -6,19 +6,21 @@ counts/census LOCAL (load-robust) | oracle via oracle_probe plumbing ONLY
 TARGET: fixed-cost gap 82ns/take port vs 12ns oracle (job23a: slope 11.5x shipped
 in V5, fixed 70ns/take remains = 2.25ms of the 5.24ms text-256k gap)
 evidence: tmp/p24fixed/ (mkq5.py/q5.h/q5main.c, q5-base.tsv, q5-v6.tsv,
-presmoke-*.txt, stage/p24a+b/, air/remote/job24a[+b]/) | status: job24a LANDED
-(V6a byte-GREEN, timing SEP-SLOWER, fully reverted); job24b SUBMITTED (V6b-alone)
+presmoke-*.txt, stage/p24a+b/, air/remote/job24a+b/) | status: LANDED (job24a:
+V6a KILLED; job24b: V6b GREEN-NEUTRAL; Q3 sweep pending memo-side)
 
-## 0. HEADLINE (V6a KILLED by Air, V6b-alone gating)
+## 0. HEADLINE (attribution delivered, V6a killed, V6b green-neutral)
 
 q5probe census attributes the 70ns/take fixed gap: per-probe COST not count
-(6-7 calls/take ~30-35ns via globals + 52 stores/take 6.36/pos eager vs oracle
-1x + doubled query: +1 ext 1.00/take == cur 1.00). V6a (drain early-out + duel
-short-circuit): byte gate GREEN (FULL 90=90 HOLDOUT 3=3 FRESH 8=8 NEW=0, units
-4/4) but timing SEP-SLOWER (target -2.8%, dense-60 -1.9% manual, matrix 1+23) —
-KILLED + fully reverted (gating overhead + alignment exceeded the 0.3% prize;
-dense-60 has 0 lazy entries yet slowed too). V6b-alone (call-diet + L9 store
-fusion, ~200k calls + ~3.3M loads/enc deleted, presmoke 20/20): job24b decides.
+(6-7 calls/take via globals + 52 stores/take 6.36/pos eager vs oracle 1x +
+doubled query: +1 ext 1.00/take == cur 1.00); reconciles EXACT with
+HINT-P24-PROVENANCE (96.1% of stores die unread; FLOOD feeds 76.6% takes).
+V6a KILLED by Air (byte GREEN, timing -2.8%/-1.9% SEP-slower, fully reverted).
+V6b-alone GREEN-NEUTRAL (FULL 90=90 HOLDOUT 3=3 FRESH 8=8 NEW=0, units 4/4,
+target +0.0% OVERLAP, dense-60 -0.2% OVERLAP, matrix 24 OVERLAP 0 slower):
+meets the bar's letter but moves nothing measurable — recommend HOLD on
+lanes/p24-fixed as diet-stack base (Q3 FULL-corpus sweep → PEEK-trim round is
+the next flip attempt); merge to lane-4 only as hygiene if parent prefers.
 
 ## 1. q5probe census (LOCAL, instrumented enc copy, bytes IDENT stock)
 
@@ -77,7 +79,7 @@ code): duel gating (~75us+/enc) exceeded its 96-probe prize, and dense-60 (0
 lazy entries, duel-dead) still slowed -1.9% => insertions' alignment cost too.
 Drain early-out died unproven-with-stack (no isolated positive run).
 
-## 3. V6b-alone: call-diet + L9 store fusion (V6a reverted; job24b gating)
+## 3. V6b-alone: call-diet + L9 store fusion (V6a reverted; job24b GREEN-NEUTRAL)
 
 (a) Call diet: p24_ file-static twins of bitlen/score/sb_of/backext (EXACT
 bodies, P11 clz idioms; globals kept for test API test_p11_sb_clz.c); hot
@@ -90,9 +92,16 @@ twin): one u64 replaces 7 narrow loads/site in direct/span/flood (+skipback
 5->1); tails keep stock guards. ~3.3M loads/enc deleted (~10% of all loads).
 win2 skipped (mixed-only 830 sites, prize ~0). V6a fully reverted out from under
 it (no residue: diff vs base shows V6b + 3 tombstone comments only). Local
-V6b-alone: 20/20 IDENT + ROUNDTRIP-OK, 0 warn; directional A/B inconclusive on
-loaded box (2/3 faster, never quoted). job24b (FULL gate + SINGLE n=70
-target/dense60/matrix, V6b-alone vs lane-4 base): SUBMITTED, slot owned.
+V6b-alone: 20/20 IDENT + ROUNDTRIP-OK, 0 warn. job24b LANDED (air/remote/job24b/):
+byte gate GREEN (FULL 90=90 HOLDOUT 3=3 FRESH 8=8 NEW=0 FIXED=0, units 4/4,
+SMOKE-IDENT, ROUNDTRIP-OK, oracle-gate 24/24); timing n=70: target text-256k
+L9 enc base 45.85 (45.17-46.21) vs V6b 45.87 (45.62-46.64) = +0.0% OVERLAP;
+dense-60 L9 enc 2174.5us vs 2169.5us = -0.2% OVERLAP (manual); matrix 24
+OVERLAP, 0 SEPARATED either way (enc leans +0.2..+2.4% incl L1 +2.4%, all
+OVERLAP; dec ~0). VERDICT: GREEN-NEUTRAL — ~200k calls + ~3.3M loads deleted
+yet unmeasurable (calls were predicted + L1I-resident; loads L1-overlapped;
+bottleneck is the +1-probe doubling + cascade branches, not unit costs).
+Meets bar (0 slower); recommend HOLD (no gap progress; keep as diet base).
 
 ## 4. Kills (local proof, no Air burned)
 
@@ -134,4 +143,6 @@ target/dense60/matrix, V6b-alone vs lane-4 base): SUBMITTED, slot owned.
 3. Duel short-circuit volume: text 0.3% / dense-20 100% / dense-60 0%.
 4. Drains 2/take ~99% empty (V6a deletes); calls ~6-7/take via globals (V6b).
 5. always_inline pessimize (+2-5%): -O2 inline judgment trusted henceforth.
-(PENDING Air: V6a/V6b byte gates + n=70 verdicts; Q1/Q2 answers.)
+6. V6b GREEN-NEUTRAL: unit-cost diet (calls/loads) unmeasurable; the fixed gap
+   needs VOLUME diet (Q3 sweep → PEEK-trim; 96% dead) or +1-probe discipline
+   change, not cheaper units. NEXT: diet round on lanes/p24-fixed + memo sweep.
