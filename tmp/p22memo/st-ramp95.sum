@@ -1,0 +1,15 @@
+best	21080
+rep	21080
+slot	21080
+parse	4
+tab	33685504
+ext_calls	2
+ext_bytes	0
+att_n	4
+bld_n	2
+att0	ncut=0 ntok=1 tab=8421376 best=1926 rep=1926 slot=1926 extc=1 extb=0
+att1	ncut=5 ntok=1 tab=8421376 best=8614 rep=8614 slot=8614 extc=0 extb=0
+att2	ncut=0 ntok=1 tab=8421376 best=1926 rep=1926 slot=1926 extc=1 extb=0
+att3	ncut=5 ntok=1 tab=8421376 best=8614 rep=8614 slot=8614 extc=0 extb=0
+bld0	probe=0 ret=0
+bld1	probe=1 ret=0
