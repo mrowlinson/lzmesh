@@ -1,0 +1,15 @@
+input	codec	sel	out	tags	port_ident
+splice-0	port	e05	127960	RRCCC	False
+splice-0	oracle	e05	127959	RRCCC	False
+splice-98304	port	e05	126360	CCCRCC	False
+splice-98304	oracle	e05	126908	CCCCC	False
+splice-196608	port	e05	125596	CCCCR	False
+splice-196608	oracle	e05	126108	CCCCR	False
+ramp-90	port	e05	260842	CCCCCC	True
+ramp-90	oracle	e05	260842	CCCCCC	True
+ramp-94	port	e05	261969	RCCCCR	False
+ramp-94	oracle	e05	261973	RCCCCC	False
+ramp-95	port	e05	262150	R	True
+ramp-95	oracle	e05	262150	R	True
+ramp-100	port	e05	262150	R	True
+ramp-100	oracle	e05	262150	R	True
