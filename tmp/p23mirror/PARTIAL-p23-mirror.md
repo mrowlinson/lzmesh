@@ -1,4 +1,4 @@
-# PARTIAL-p23-mirror (01:33 EDT; Air FULL-gate job23b running; V5b in port/)
+# PARTIAL-p23-mirror (01:55 EDT; job23b 9/20 shards; V5c/V5d stacked-ready)
 
 lane: p23-mirror | base lanes/lane-4 @33bc3daf (tip verified, drift 0)
 branch: lanes/p23-mirror | worktree: tmp/wt-p23-mirror | port/ UNTOUCHED (V5
@@ -27,21 +27,29 @@ copies in scratch only until smoke signals)
    Ungated timing too noisy (box loaded) — Air decides magnitude.
 
 ## In flight
-- Air job23b (pid 81080, submitted 01:32, box quiet 1.71): FULL battery
-  base vs V5b (8 shards/side -P8) + holdout + fresh + units x2x2 + SINGLE
-  n=70 text-256k L9 + n=70 dense-60 + n=70 full-matrix 0-slower sweep.
-- Mailbox 2/2 CLOSED (A1+ADD1, A2); HINT-P23-STRATSHARE consumed (D-SCOPE
-  frontier shared 42/42; sel=len-class; verdict aligns: hunt per-query
-  work, not decisions). N1/N2 withdrawn (ADD1); N3 CLOSED by job23a.
+- Air job23b (pid 81080): FULL 9/20 shards (base fails = baseline pattern
+  24/17/3...; SMOKE-IDENT + ROUNDTRIP-OK pre-passed) + holdout + fresh +
+  units x2x2 + SINGLE n=70 text + n=70 dense-60 + n=70 matrix. ETA ~02:20.
+- Mailbox 2/2 CLOSED (A1+ADD1, A2); HINT-P23-STRATSHARE consumed. N1/N2
+  withdrawn (ADD1); N3 CLOSED by job23a. answers/ re-checked 01:55.
 
 ## Closed since last PARTIAL
 - Smoke battery: base 4928 cells 0 fail / V5b 4928 cells 0 fail, NEW=0.
 - V5b applied to port/ (+28/-168, 1 file): 0 warnings, units RC=0 both
   modes (local), port_cli == validated v5b copy bytes.
 
+## Stacked (sniff-clean, gate after V5b greens)
+- V5c flood3 unconditional (keep pinned pos0 guard): IDENT 9/9.
+- V5d direct3 unconditional: IDENT 9/9. (All kd/f3/ns/tc fire 0 on
+  text/mixed/d20/d60 all paths; r==1..4 = env-only, default r==5.)
+- i4_tier is a read-only mirror of slot_best (2nd cascade site).
+- W-ladder KILLED blunt leg-drop: no-h1/h2/h3 ALL DIV text/mixed
+  (h1 +7kB!); dense mostly IDENT (h3 unread on dense). M2 parked for P24.
+
 ## Next
-- Pull job23b (~02:15-02:45) => SHIP (NEW=0 + target SEP faster + 0 slower)
+- Pull job23b (~02:20) => SHIP (NEW=0 + target SEP faster + 0 slower)
   or KILL/narrow (examine NEW cells; keep firing rule) or fallback q5probe.
+- If V5b SHIPS: stack V5c+V5d => job23c (FULL + n=70) same lane.
 - N3 numbers for memo (job23a medians, n=35, MiB/s higher=faster):
   dense-20 port 65.0/orc 625; dense-39 73.6/753; dense-40 76.3/781;
   dense-60 79.5/843; text 39.7/227.7 (SEPARATED all; load1 1.48, pin t0l0).
