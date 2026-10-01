@@ -11725,10 +11725,7 @@ static void lzmesh_k2_drain(int32_t *head, int32_t *prev, uint32_t *big,
                             const uint8_t *src, size_t size, unsigned hb,
                             lzmesh_k2_q *q) {
     size_t i;
-    /* P24-FIXED V6a: empty-queue early-out (L5 twin of the T4 leg above;
-     * empty drain is a no-op: 0-iteration loop + q->n = 0). */
-    if (q->n == 0u)
-        return;
+    /* P24-FIXED: V6a K2 early-out REVERTED with the V6a stack (job24a). */
     for (i = 0u; i < q->n; i++)
         lzmesh_i4_flush(head, prev, big, small, vis, src, size, hb,
                         &q->v[i]);
@@ -12460,12 +12457,8 @@ static void lzmesh_t4_drain(int32_t *head, int32_t *prev, uint32_t *big,
                             const unsigned char *i5m,
                             const lzmesh_i5_mode *md, lzmesh_t4_q *q) {
     size_t k;
-    /* P24-FIXED V6a: empty-queue early-out (q5 text-256k: ~99% of 64k
-     * drains empty; empty drain is a no-op — the in_drain flag only
-     * affects the I5SLOT trace suffix and no trace lines print for an
-     * empty drain, so this is unobservable even with trace armed). */
-    if (q->n == 0u)
-        return;
+    /* P24-FIXED: V6a drain early-out REVERTED with the V6a stack (job24a
+     * SEP-slower; no isolated positive proof). Stock drains always. */
     lzmesh_t4_in_drain = 1;
     for (k = 0u; k < q->n; k++) {
         lzmesh_t4_pend *p = &q->v[k];
@@ -12905,52 +12898,20 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent, 1u,
                                          &r0len, &r0dist, level,
                                          (level == 5 || (level == 9 && lzmesh_u8_relax_on())) ? 1 : 0);
-            /* P24-FIXED V6a: duel short-circuit (HINT-P23-DIRTY-LAZY V3 order
-             * rep0@+1 -> hash@+1 -> rep0@+2, win short-circuits). The stock
-             * code probed +1 rep AND +1 hash before either duel; the hash
-             * probe is a read-only query (no stores), and duel order
-             * guarantees the hash leg never runs after a rep win — so on a
-             * rep win the hash probe is pure waste (q5 text: 96/31948 wasted,
-             * 0.3%; dense-20: 12608/12608, 100%). Evaluate the rep-win
-             * predicate (exact stock expression, pure arithmetic) first; on
-             * a win skip the hash probe (hhave = 0). Bedding traces kept
-             * identical by probing anyway when T4PEEK/W9Q trace is armed.
-             * The duel branches below are untouched (rep checked first). */
-            {
-                int p24_r0win;
-                int p24_probe_h;
-                if (!r0have)
-                    p24_r0win = 0;
-                else if (level == 5)
-                    p24_r0win = lzmesh_l2_rep_win(clen, cdist, r0len);
-                else
-                    p24_r0win = ((level != 1 && r0len >= 3u
-                            && (r0len >= clen
-                                || (r0dist == 1u && level != 9)))
-                        ? 1
-                        : ((level == 9 && lzmesh_m4_on())
-                            ? lzmesh_m4_rep_win(clen, cdist, r0len)
-                            : (p24_score(r0len, r0dist,
-                                               litrun + 1u) > sc)));
-                p24_probe_h = !p24_r0win || lzmesh_t4_trace_on()
-                    || lzmesh_w9_qtrace() != -1L;
-                if (level == 1)
-                    hhave = lzmesh_s2_mx_best(src, size, pos + 1u, head,
-                                              prev, hb, &hlen, &hdist, level,
-                                              last_m, last_end, last_rep,
-                                              recent[0], 0);
-                else if (p24_probe_h)
-                    hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
-                                                 small, hb, &hlen, &hdist,
-                                                 (level == 5 || (level == 9 && lzmesh_u8_relax_on())) ? 1 : 0,
-                                                 qlink, level, i5v,
-                                                 i5md.ycon, i5md.ywin);
-                else {
-                    hhave = 0;
-                    hlen = 0u;
-                    hdist = 0u;
-                }
-            }
+            /* P24-FIXED: V6a duel short-circuit REVERTED (job24a: target
+             * -2.8% + dense-60 -1.9% SEPARATED-slower; gating overhead +
+             * alignment exceeded the 0.3% text prize). Stock probes both. */
+            if (level == 1)
+                hhave = lzmesh_s2_mx_best(src, size, pos + 1u, head,
+                                          prev, hb, &hlen, &hdist, level,
+                                          last_m, last_end, last_rep,
+                                          recent[0], 0);
+            else
+                hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
+                                             small, hb, &hlen, &hdist,
+                                             (level == 5 || (level == 9 && lzmesh_u8_relax_on())) ? 1 : 0,
+                                             qlink, level, i5v,
+                                             i5md.ycon, i5md.ywin);
             /* I4 FIX-A: L5 n1 peek is 7B-only (beds 12/12). */
             if (level == 5 && hhave
                 && lzmesh_i4_tier(src, size, pos + 1u, big, small, hb)

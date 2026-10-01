@@ -6,19 +6,19 @@ counts/census LOCAL (load-robust) | oracle via oracle_probe plumbing ONLY
 TARGET: fixed-cost gap 82ns/take port vs 12ns oracle (job23a: slope 11.5x shipped
 in V5, fixed 70ns/take remains = 2.25ms of the 5.24ms text-256k gap)
 evidence: tmp/p24fixed/ (mkq5.py/q5.h/q5main.c, q5-base.tsv, q5-v6.tsv,
-presmoke-v6a/b.txt, stage/p24a/, air/remote/) | status: job24a RUNNING (V6a gate),
-V6b stacked presmoke-green (job24b queued on slot)
+presmoke-*.txt, stage/p24a+b/, air/remote/job24a[+b]/) | status: job24a LANDED
+(V6a byte-GREEN, timing SEP-SLOWER, fully reverted); job24b SUBMITTED (V6b-alone)
 
-## 0. HEADLINE (gates pending Air)
+## 0. HEADLINE (V6a KILLED by Air, V6b-alone gating)
 
-q5probe hit-provenance census attributes the 70ns/take fixed gap: per-probe COST
-not probe count (oracle pays +1/+2 on all-lose too). Port pays 6-7 calls/take
-(~30-35ns: bitlen/score/sb_of/backext/lazy_on globals survive as real calls) +
-52 stores/take (6.36/pos eager vs oracle 1x lazy-backfill; flood-everywhere +
-span-interiors double-cover) + doubled query (+1 extends 1.00/take == cur 1.00).
-V6a (drain early-out + duel short-circuit): fires exact, bytes IDENT, prize
-~0-1%, Air gate running. V6b (call-diet + L9 store fusion): ~200k calls/enc +
-~3.3M loads/enc deleted, presmoke 20/20, queued. Inline KILLED locally 9/9.
+q5probe census attributes the 70ns/take fixed gap: per-probe COST not count
+(6-7 calls/take ~30-35ns via globals + 52 stores/take 6.36/pos eager vs oracle
+1x + doubled query: +1 ext 1.00/take == cur 1.00). V6a (drain early-out + duel
+short-circuit): byte gate GREEN (FULL 90=90 HOLDOUT 3=3 FRESH 8=8 NEW=0, units
+4/4) but timing SEP-SLOWER (target -2.8%, dense-60 -1.9% manual, matrix 1+23) —
+KILLED + fully reverted (gating overhead + alignment exceeded the 0.3% prize;
+dense-60 has 0 lazy entries yet slowed too). V6b-alone (call-diet + L9 store
+fusion, ~200k calls + ~3.3M loads/enc deleted, presmoke 20/20): job24b decides.
 
 ## 1. q5probe census (LOCAL, instrumented enc copy, bytes IDENT stock)
 
@@ -53,7 +53,7 @@ dense-60: takes 4352 (meanlen 60.2); lazy 0 (bypass_long 4056); stores/take
 dense-20: takes 13002 (REP 12950); lazy 12608, r0win 12607 (100%), hwin 0;
 p1hash probed 12608x, won 0 (short-circuit deletes all 12608 here).
 
-## 2. V6a: drain early-out + duel short-circuit (34d62cf9, job24a RUNNING)
+## 2. V6a: drain early-out + duel short-circuit (34d62cf9, job24a KILLED)
 
 (a) t4_drain + k2_drain `if (q->n == 0u) return;` (~63k empty drains/enc on
 text; unobservable: no trace lines print for empty drains even when armed).
@@ -65,11 +65,19 @@ V6a-q5 (mkq5b.py): skip_p1hash == r0win EXACT (text 96, dense-20 12607,
 dense-60 0, mixed 38); duel outcomes + stores + bytes IDENTICAL all inputs.
 Prize: text 96 probes (~0.05%, ships only stacked); dense-20 12607 probes.
 Local presmoke 20/20 IDENT (5 inputs x e00/e01/e05/e09) + ROUNDTRIP-OK, 0 warn.
-Air job24a (FULL 8-shard x2 + holdout + fresh + units x4 + SINGLE n=70 target/
-dense60/matrix): oracle-gate 24/24 PASS, SMOKE-IDENT 79169, ROUNDTRIP-OK,
-battery running. PENDING: cmp22 NEW=0 + n=70 verdicts.
+Air job24a LANDED (air/remote/job24a/): oracle-gate 24/24 PASS, SMOKE-IDENT 79169,
+ROUNDTRIP-OK; byte gate GREEN (FULL 90=90 HOLDOUT 3=3 FRESH 8=8 NEW=0 FIXED=0,
+units 4/4 rc=0; baselines 90/3/8 = P23 91/3/9 minus V5's 2 fixes). Timing:
+target text-256k L9 enc n=70: base 45.33 (45.00-46.15) vs V6a 44.04
+(43.82-44.96) = -2.8% SEPARATED(opt slower); dense-60 L9 enc n=70 manual:
+2174us (2142-2189) vs 2215us (2200-2241) = -1.9% disjoint (cmp.py verdicts only
+pinned corpus, 0/0 there); matrix 1 SEP-slower + 23 OVERLAP; dec OVERLAP.
+VERDICT: V6a KILLED (ship bar 0 slower). Both legs reverted (tombstones in
+code): duel gating (~75us+/enc) exceeded its 96-probe prize, and dense-60 (0
+lazy entries, duel-dead) still slowed -1.9% => insertions' alignment cost too.
+Drain early-out died unproven-with-stack (no isolated positive run).
 
-## 3. V6b: call-diet + L9 store fusion (f2868f46 stacked, presmoke-green)
+## 3. V6b-alone: call-diet + L9 store fusion (V6a reverted; job24b gating)
 
 (a) Call diet: p24_ file-static twins of bitlen/score/sb_of/backext (EXACT
 bodies, P11 clz idioms; globals kept for test API test_p11_sb_clz.c); hot
@@ -80,20 +88,24 @@ at parse-top. nm: 0 p24_ syms (fully inlined); ~200k calls/enc deleted =
 (b) L9 store load fusion (P11 pattern; L5 g6_store already fused = proven
 twin): one u64 replaces 7 narrow loads/site in direct/span/flood (+skipback
 5->1); tails keep stock guards. ~3.3M loads/enc deleted (~10% of all loads).
-win2 skipped (mixed-only 830 sites, prize ~0). Local: 20/20 IDENT +
-ROUNDTRIP-OK, 0 warn; directional A/B inconclusive on loaded box (2/3 faster,
-never quoted). Queued: job24b FULL gate + n=70 after job24a frees the slot.
+win2 skipped (mixed-only 830 sites, prize ~0). V6a fully reverted out from under
+it (no residue: diff vs base shows V6b + 3 tombstone comments only). Local
+V6b-alone: 20/20 IDENT + ROUNDTRIP-OK, 0 warn; directional A/B inconclusive on
+loaded box (2/3 faster, never quoted). job24b (FULL gate + SINGLE n=70
+target/dense60/matrix, V6b-alone vs lane-4 base): SUBMITTED, slot owned.
 
 ## 4. Kills (local proof, no Air burned)
 
 1. always_inline trio (slot_best+extend+direct): 9/9 rounds +2-5% SLOWER both
    orders (binary +6%; bytes IDENT) — compiler -O2 right; I-cache/reg-pressure
    beats call savings. KILLED, never pushed.
-2. Duel short-circuit as standalone ship: text prize 0.3% (~0.05%) — ships only
-   stacked inside V6a (0-risk hygiene + dense-20 volume).
-3. rep1/rep2 cur-scan cut: load-bearing takes (slot>0 real) — not attempted.
-4. Flood/span dedup (the 5.6x store whale): needs Q1 hit-provenance (PARKED for
-   answers; no-flood/no-span local byte screens deferred to memo verdict).
+2. Duel short-circuit: Air-KILLED (job24a target -2.8% + dense-60 -1.9% SEP-slower;
+   gating + alignment exceeded the 0.3% text prize) — fully reverted.
+3. Drain early-out: died unproven-with-V6a-stack (no isolated run; theory +0.7%
+   overwhelmed by stack's -3%; not re-proposed).
+4. rep1/rep2 cur-scan cut: load-bearing takes (slot>0 real) — not attempted.
+5. no-flood: STRUCTURAL kill locally (encode fails 4/4 inputs, 0 bytes) — flood
+   stores required, not just byte-relevant. Span/flood dedup PARKED for Q1.
 
 ## 5. Mailbox + hazards + protocol
 
