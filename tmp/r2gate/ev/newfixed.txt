@@ -1,0 +1,12 @@
+store/full: base_rows=0 var_rows=0 NEW=0 FIXED=0
+store/hold: base_rows=0 var_rows=0 NEW=0 FIXED=0
+store/fresh: base_rows=5 var_rows=5 NEW=0 FIXED=0
+decv1/full: base_rows=0 var_rows=0 NEW=0 FIXED=0
+decv1/hold: base_rows=0 var_rows=0 NEW=0 FIXED=0
+decv1/fresh: base_rows=5 var_rows=5 NEW=0 FIXED=0
+decv2/full: base_rows=0 var_rows=0 NEW=0 FIXED=0
+decv2/hold: base_rows=0 var_rows=0 NEW=0 FIXED=0
+decv2/fresh: base_rows=5 var_rows=5 NEW=0 FIXED=0
+enc9a4/full: base_rows=0 var_rows=0 NEW=0 FIXED=0
+enc9a4/hold: base_rows=0 var_rows=0 NEW=0 FIXED=0
+enc9a4/fresh: base_rows=5 var_rows=5 NEW=0 FIXED=0

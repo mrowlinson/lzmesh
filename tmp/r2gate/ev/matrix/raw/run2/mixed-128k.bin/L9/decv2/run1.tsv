@@ -1,0 +1,18 @@
+# gated-bench v1 2026-10-01T16:53:37Z
+# bin /Users/meganrowlinson/Projects/LZMESH-jobs/r2gate-ev/bins/bench.decv2
+# loadavg 1.56 3.74 3.83 ncpu 8 pin taskpolicy-t0l0
+# reps 7 levels 9 run 1-of-1
+mixed-128k.bin	9	enc	131072	32708	2060000
+mixed-128k.bin	9	enc	131072	32708	1996000
+mixed-128k.bin	9	enc	131072	32708	1988000
+mixed-128k.bin	9	enc	131072	32708	1978000
+mixed-128k.bin	9	enc	131072	32708	1962000
+mixed-128k.bin	9	enc	131072	32708	1963000
+mixed-128k.bin	9	enc	131072	32708	1953000
+mixed-128k.bin	9	dec	32708	131072	235000
+mixed-128k.bin	9	dec	32708	131072	222000
+mixed-128k.bin	9	dec	32708	131072	215000
+mixed-128k.bin	9	dec	32708	131072	215000
+mixed-128k.bin	9	dec	32708	131072	210000
+mixed-128k.bin	9	dec	32708	131072	208000
+mixed-128k.bin	9	dec	32708	131072	210000
