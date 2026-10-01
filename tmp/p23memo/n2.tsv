@@ -1,0 +1,13 @@
+lnow	ln2	primer	tries	seed	pos	port	pdet	mech	orac	odet	plen	olen
+40	8	0	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79276	79276
+40	24	0	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79278	79278
+40	48	0	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79296	79296
+40	8	1	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79274	79274
+40	24	1	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79280	79280
+40	48	1	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79476	79476
+48	8	1	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79265	79265
+48	24	1	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79269	79269
+48	48	1	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79273	79273
+64	8	1	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79283	79283
+64	24	1	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79286	79286
+64	48	1	1	0	131072	HOLD	sel=7	noduel	HOLD	sel=7	79282	79282
