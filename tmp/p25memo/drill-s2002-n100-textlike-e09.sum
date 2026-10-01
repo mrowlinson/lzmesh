@@ -1,0 +1,9 @@
+tag=s2002-n100-textlike-e09 n=100 out=96 ident=True takes=6 wins=12 duel=(6, 0, 6, 0, 0, 0, 0, 0) tc=(6, 0, 6)
+stores=D_POS0=3 D_LAZYPRE=18 D_PEEK=18 D_SKIP=162 SPAN=105 FLOOD=249
+reads=NONE=155 D_PEEK=1 D_SKIP=2 SPAN=2 FLOOD=10
+LIVE/DEAD=D_POS0=0/3 | D_LAZYPRE=0/18 | D_PEEK=1/17 | D_SKIP=2/160 | SPAN=2/103 | FLOOD=10/239
+takes-by-class=D_PEEK=1 D_SKIP=1 FLOOD=4 noslot=0
+peek_live_stores=1 peek_served_takes=1
+duel-log entries=6 fired=6 (xcheck tceval=6 tcfire=6)
+live-peek-by-duel=curwin=1
+served-peek-by-duel=curwin=1

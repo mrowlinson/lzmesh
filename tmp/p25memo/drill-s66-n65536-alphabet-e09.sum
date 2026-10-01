@@ -1,0 +1,9 @@
+tag=s66-n65536-alphabet-e09 n=65536 out=19891 ident=True takes=9257 wins=18342 duel=(9173, 584, 9169, 53, 1314, 6, 0, 0) tc=(9173, 56, 9117)
+stores=D_POS0=3 D_LAZYPRE=27519 D_N2LIT=18 D_PEEK=27351 D_SKIP=121 D_DRAINPM=252 SPAN=168683 FLOOD=196592
+reads=NONE=5452 D_POS0=1 D_LAZYPRE=2655 D_N2LIT=3 D_PEEK=6 D_SKIP=2 D_DRAINPM=22 SPAN=15525 FLOOD=210
+LIVE/DEAD=D_POS0=1/2 | D_LAZYPRE=2655/24864 | D_N2LIT=3/15 | D_PEEK=6/27345 | D_SKIP=2/119 | D_DRAINPM=22/230 | SPAN=15525/153158 | FLOOD=210/196382
+takes-by-class=D_POS0=1 D_LAZYPRE=1279 D_N2LIT=2 D_PEEK=6 D_DRAINPM=13 SPAN=7751 FLOOD=115 noslot=90
+peek_live_stores=6 peek_served_takes=6
+duel-log entries=9173 fired=9117 (xcheck tceval=9173 tcfire=9117)
+live-peek-by-duel=curwin=5 hwin=1
+served-peek-by-duel=curwin=5 hwin=1

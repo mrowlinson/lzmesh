@@ -1,0 +1,9 @@
+tag=zeros64k-e09 n=65536 out=27 ident=True takes=1 wins=0 duel=(0, 0, 0, 0, 0, 0, 0, 0) tc=(0, 0, 0)
+stores=
+reads=
+LIVE/DEAD=
+takes-by-class= noslot=1
+peek_live_stores=0 peek_served_takes=0
+duel-log entries=0 fired=0 (xcheck tceval=0 tcfire=0)
+live-peek-by-duel=
+served-peek-by-duel=

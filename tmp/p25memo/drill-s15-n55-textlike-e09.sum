@@ -1,0 +1,9 @@
+tag=s15-n55-textlike-e09 n=55 out=61 ident=True takes=0 wins=16 duel=(10, 2, 6, 0, 0, 0, 0, 0) tc=(10, 0, 10)
+stores=D_POS0=6 D_LAZYPRE=30 D_PEEK=30 D_SKIP=138 SPAN=132 FLOOD=282
+reads=NONE=144 D_POS0=2 D_PEEK=2 D_SKIP=6 SPAN=2 FLOOD=6
+LIVE/DEAD=D_POS0=2/4 | D_LAZYPRE=0/30 | D_PEEK=2/28 | D_SKIP=6/132 | SPAN=2/130 | FLOOD=6/276
+takes-by-class= noslot=0
+peek_live_stores=2 peek_served_takes=0
+duel-log entries=10 fired=5 (xcheck tceval=10 tcfire=10)
+live-peek-by-duel=curwin=2
+served-peek-by-duel=

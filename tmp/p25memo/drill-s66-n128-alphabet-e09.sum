@@ -1,0 +1,9 @@
+tag=s66-n128-alphabet-e09 n=128 out=78 ident=True takes=19 wins=32 duel=(16, 4, 16, 1, 3, 0, 0, 0) tc=(16, 0, 16)
+stores=D_POS0=3 D_LAZYPRE=48 D_PEEK=48 D_SKIP=15 D_DRAINPM=9 SPAN=297 FLOOD=363
+reads=NONE=33 D_POS0=1 D_LAZYPRE=4 D_PEEK=2 D_SKIP=1 SPAN=22 FLOOD=2
+LIVE/DEAD=D_POS0=1/2 | D_LAZYPRE=4/44 | D_PEEK=2/46 | D_SKIP=1/14 | D_DRAINPM=0/9 | SPAN=22/275 | FLOOD=2/361
+takes-by-class=D_POS0=1 D_LAZYPRE=1 D_PEEK=1 D_SKIP=1 SPAN=11 FLOOD=1 noslot=3
+peek_live_stores=2 peek_served_takes=1
+duel-log entries=16 fired=16 (xcheck tceval=16 tcfire=16)
+live-peek-by-duel=curwin=1 r0win=1
+served-peek-by-duel=r0win=1
