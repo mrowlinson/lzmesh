@@ -1,0 +1,3 @@
+self-test: adapted r15_ranking.py, new=R14 data ref=R13 data:
+table1 24/24 IDENT, pgo 24/24 IDENT, footer IDENT vs committed tmp/matrix-r14/RANKING.md
+(CONFIRM/UNMOVED/HOLD sections excluded: different section set, by design)
