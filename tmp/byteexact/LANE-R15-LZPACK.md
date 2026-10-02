@@ -50,4 +50,4 @@ pack bundle → delete raw → **land-wipes rule**: `rm -rf` the whole
 - selftest: PASS
 - real-dir ratio: 0.408 (20.0MB tar → 8.19MB .tlz)
 - timings: pack ~102 MB/s, unpack ~274 MB/s (end-to-end)
-- commit: <SHA filled at commit>
+- commit: 8967c6c33 (lanes/r15-lzpack, 4 files, +634)
