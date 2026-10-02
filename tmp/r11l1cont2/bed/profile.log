@@ -1,0 +1,15 @@
+# bed/profile.log — Time attribution (sample 15-20s on pmu_loop, -g build, checksums IDENT)
+# leaf shares, real (inlined) build:
+# mixed (15659): parse 54% [best-site 35% / skip-tail 32% / catchup-span 21% of parse], p16emit 9.3%,
+#   g1 5.9%, h3probe 5.4%, h3split 3.6%, huff/ord/rank/layouts ~14%, mem ~2%.
+# text (15885): parse 52.6% [catchup 39% / best 20% / skip 32% of parse], h3split 9.6%, p16emit 9.2%,
+#   h3probe 7.4%, g1 4.7%, measure 2.4%, rest ~12%.
+# noinline attribution copy (checksums IDENT both cells):
+# mixed: link_ng 13.5%, mx_r0 10.8%, best-frame 6.9%, rep 9.2%, ld/hx/heq 13.6%(call-inflated),
+#   nowin-frame 4.5%, extend_neon 1.2%, backext<0.1%, wpins 1.7%.
+# text: link_ng 12.4%, nowin-frame 8.1%(call-inflated), mx_r0 9.0%, split 6.9%, emit 6.2%, probe 5.1%,
+#   extend_neon 0 samples (E6 precheck covers all; egt=0).
+# KILLS (time): 343-extend (1.2%/0%), load-fusion (compiler CSE'd: single ldr feeds rep+hx, disasm),
+#   J4 (chw=0 both cells), span volume (1.0 stores/byte, optimal).
+# KEEPS: span loop cost (11-13% -> H1 unroll), split per-take gates (9.6% text -> H2 hoist),
+#   E1 put loop (62% of p16 -> H3 specialize).
