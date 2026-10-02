@@ -1,0 +1,4 @@
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -DLZMESH_SCALAR=1 -c -o src/lzmesh_dec.o src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -DLZMESH_SCALAR=1 -c -o src/lzmesh_enc.o src/lzmesh_enc.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -DLZMESH_SCALAR=1 -c -o src/port_cli.o src/port_cli.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -DLZMESH_SCALAR=1 -o port_cli src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o

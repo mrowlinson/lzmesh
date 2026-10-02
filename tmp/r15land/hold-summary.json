@@ -1,0 +1,10 @@
+{
+ "cells": 3008,
+ "div": 0,
+ "seconds": 14.2,
+ "base": "/Volumes/NVME/lzmesh-cleanroom/waves/r15-land/pbase/port/port_cli",
+ "new": "/Volumes/NVME/lzmesh-cleanroom/waves/r15-land/pnew/port_cli",
+ "seeds": 4,
+ "seed_offset": 17,
+ "selectors": "e00,e01,e05,e09"
+}
