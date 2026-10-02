@@ -1,0 +1,23 @@
+SELFTEST-START 2026-10-02T17:32:10Z
+PART-A msg=SELFTEST-A1 wake_latency=0.010 OK [WAITMSG-DELIVERED id=SELFTEST-A1 lane=selftest latency=0.002]
+PART-B msg=SELFTEST-A1 ack_latency=0.002 OK
+PART-A msg=SELFTEST-A2 wake_latency=0.007 OK [WAITMSG-DELIVERED id=SELFTEST-A2 lane=selftest latency=0.001]
+PART-B msg=SELFTEST-A2 ack_latency=0.001 OK
+PART-A msg=SELFTEST-A3 wake_latency=0.006 OK [WAITMSG-DELIVERED id=SELFTEST-A3 lane=selftest latency=0.001]
+PART-B msg=SELFTEST-A3 ack_latency=0.001 OK
+PART-A msg=SELFTEST-A4 wake_latency=0.006 OK [WAITMSG-DELIVERED id=SELFTEST-A4 lane=selftest latency=0.001]
+PART-B msg=SELFTEST-A4 ack_latency=0.001 OK
+PART-A msg=SELFTEST-A5 wake_latency=0.007 OK [WAITMSG-DELIVERED id=SELFTEST-A5 lane=selftest latency=0.001]
+PART-B msg=SELFTEST-A5 ack_latency=0.001 OK
+PART-B Q-SELFTEST-R12-COMMS ack_latency=0.002 OK
+PART-B D-SELFTEST-R12-COMMS.md ack_latency=0.003 OK
+ackd: ACK id=Q-SELFTEST-R12-COMMS kind=q latency=0.002
+ackd: ACK id=D-SELFTEST-R12-COMMS.md kind=drop latency=0.003
+PART-C msg=SELFTEST-C1 sink_e2e=0.007 OK
+PART-C msg=SELFTEST-C1 triple=True route=selftest-sink hop=0.000 OK
+dispatch: DISPATCH id=SELFTEST-C1 from=dispatcher route=selftest-sink e2e=0.002
+PART-D watch.sh syntax OK
+PART-D COMMS-NEW OK / MAILBOX-DROP OK
+watch: MAILBOX-DROP SELFTEST-D1.md
+watch: COMMS-NEW selftest/W-SELFTEST-D1.json
+SELFTEST-PASS failures=0
