@@ -225,7 +225,8 @@ ships table (uplift vs base @88cda9ac1, n=70/70, SEP unless noted):
 
 ## 9. LAND RECORD (fill at land time)
 
-- land commit: [SHA] (FF/merge lanes/r4-land -> lanes/lane-4).
+- land: FF/merge lanes/r4-land -> lanes/lane-4 (r4-land tip
+  42e8a7108 at merge; lane-4 post-merge SHA in land reply).
 - files: port/src/lzmesh_{dec,enc}.c (union) +
   port/bench/air/r4land/{dec,enc}-base.c + r4land-gate.sh +
   tmp/byteexact/LANE-R4-PARENT.md (this file) +
@@ -239,7 +240,7 @@ ships table (uplift vs base @88cda9ac1, n=70/70, SEP unless noted):
 - export: port/release/export.sh from tip twice-identical
   (tree-sha256 recorded) + public push (gh clone -> cp ->
   commit -> push; clone-verify TREES-IDENTICAL).
-- public SHA: [SHA].
+- public SHA: in land reply (mirror commit after push).
 - cleanup: main tmp/CLAIM-r4-*.md + air-slot removed; main
   .easy-ssh.conf + tmp/AIR-OFFLOAD.md restored from tip;
   superseded main LANE-R4-ENC0/ENC5 + r4enc9text-RESUME
