@@ -1,0 +1,321 @@
+# gcov census from tL0.gcov (11 encodes incl warmup; /11 per rep)
+
+## L8320-8396 static void lzmesh_u35_rank_msort(const uint32_t *freq, uint
+66:8320:static void lzmesh_u35_rank_msort(const uint32_t *freq, uint16_t *list,
+-:8321:    uint16_t *tmp, unsigned n)
+-:8322:{
+66:8323:    uint16_t *a = list;
+66:8324:    uint16_t *b = tmp;
+66:8325:    unsigned w;
+66:8326:    unsigned i;
+66:8327:    if (n < 2u)
+#####:8328:        return;
+396:8329:    for (w = 1u; w < n; w <<= 1) {
+2112:8330:        for (i = 0u; i < n; i += w << 1) {
+1782:8331:            unsigned lo = i;
+1782:8332:            unsigned mid = (i + w < n) ? i + w : n;
+1782:8333:            unsigned hi = (i + (w << 1) < n) ? i + (w << 1) : n;
+1782:8334:            unsigned x = lo;
+1782:8335:            unsigned y = mid;
+1782:8336:            unsigned o = lo;
+8118:8337:            while (x < mid && y < hi) {
+6336:8338:                uint16_t lx = a[x];
+6336:8339:                uint16_t ry = a[y];
+6336:8340:                if (freq[ry] > freq[lx]
+6336:8341:                    || (freq[ry] == freq[lx] && ry > lx))
+2904:8342:                    b[o++] = a[y++];
+-:8343:                else
+3432:8344:                    b[o++] = a[x++];
+6336:8345:            }
+3036:8346:            while (x < mid)
+1254:8347:                b[o++] = a[x++];
+2442:8348:            while (y < hi)
+660:8349:                b[o++] = a[y++];
+1782:8350:        }
+-:8351:        {
+330:8352:            uint16_t *t = a;
+330:8353:            a = b;
+330:8354:            b = t;
+330:8355:        }
+330:8356:    }
+66:8357:    if (a != list) {
+1716:8358:        for (i = 0u; i < n; i++)
+1650:8359:            list[i] = a[i];
+66:8360:    }
+66:8361:}
+-:8362:
+66:8363:static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens) {
+66:8364:    unsigned cnt[11];
+66:8365:    unsigned i, rank = 0u;
+66:8366:    uint16_t order[256];
+66:8367:    unsigned n = 0u, L;
+66:8368:    if (freq == NULL || lens == NULL)
+#####:8369:        return;
+792:8370:    for (i = 0u; i < 11u; i++)
+726:8371:        cnt[i] = 0u;
+16962:8372:    for (i = 0u; i < 256u; i++) {
+16896:8373:        if (freq[i] != 0u) {
+1650:8374:            if (lens[i] == 0u || lens[i] > 10u)
+#####:8375:                return; /* unsolved: leave untouched */
+1650:8376:            order[n++] = (uint16_t)i;
+1650:8377:            cnt[lens[i]]++;
+16896:8378:        } else if (lens[i] != 0u) {
+#####:8379:            return; /* not a solved table: leave untouched */
+-:8380:        }
+16896:8381:    }
+66:8382:    if (n < 2u)
+#####:8383:        return;
+-:8384:    { /* P13-RANK: msort == insertion output (total order, unique). */
+66:8385:        uint16_t rtmp[256];
+66:8386:        lzmesh_u35_rank_msort(freq, order, rtmp, n);
+66:8387:    }
+726:8388:    for (L = 1u; L <= 10u; L++) {
+660:8389:        unsigned c;
+2310:8390:        for (c = 0u; c < cnt[L]; c++) {
+1650:8391:            if (rank >= n)
+#####:8392:                return;
+1650:8393:            lens[order[rank++]] = (uint8_t)L;
+1650:8394:        }
+660:8395:    }
+66:8396:}
+
+## L8573-8630 static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const
+66:8573:static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
+-:8574:                           uint8_t *lens, uint16_t *codes,
+-:8575:                           uint8_t *mlens, uint16_t *mcodes, uint8_t *vals,
+-:8576:                           unsigned *used, unsigned *bitc, uint64_t *ctot,
+-:8577:                           uint64_t *data, unsigned *tot_b, unsigned ncap) {
+66:8578:    uint32_t mfreq[11];
+66:8579:    uint32_t bm = 0u;
+66:8580:    uint32_t lenB, lenC, modes, bo, fo;
+66:8581:    unsigned laneb[8], idxsz;
+66:8582:    uint8_t idxbuf[24], lenb5[5];
+66:8583:    unsigned u, i, k, nz;
+66:8584:    uint64_t tot = 0u, dbits = 0u;
+-:8585:    { /* D3 H5DEEP q-floor (HINT-H5DEEP-R1 stage 2; black-box 53/53
+-:8586:       * skeletons incl fd7 no-5s): q=(n>>w)+1, lift nonzero counts
+-:8587:       * below q, PM@10; any depth>w doubles q and rebuilds. w is
+-:8588:       * the nsym bound; rank below still uses ORIGINAL freq. */
+66:8589:        uint32_t qfreq[256];
+66:8590:        unsigned unsym = 0u, wbound, qq, mx, i2;
+16962:8591:        for (i2 = 0u; i2 < 256u; i2++)
+18546:8592:            if (freq[i2] != 0u)
+1650:8593:                unsym++;
+66:8594:        wbound = lzmesh_pack1_w23(unsym, 10u);
+66:8595:        if (wbound == 0u || wbound > 10u || n > 0xFFFFFFFFu)
+#####:8596:            return 0;
+66:8597:        qq = (unsigned)(((uint32_t)n >> wbound) + 1u);
+66:8598:        for (;;) {
+16962:8599:            for (i2 = 0u; i2 < 256u; i2++)
+16896:8600:                qfreq[i2] =
+16896:8601:                    (freq[i2] != 0u && freq[i2] < qq) ? qq : freq[i2];
+-:8602:            /* P12-W8 skip-solve: unconstrained Huffman first; its
+-:8603:             * length MULTISET equals PM@10's whenever it fits depth
+-:8604:             * <=10 (w8_diff: 660k+ harvested+fuzz, 0 MM, 0 DANGER),
+-:8605:             * and rank_assign below reassigns every length by
+-:8606:             * original-freq rank, so per-symbol placement is dead.
+-:8607:             * Binding/degenerate/overflow cases fall to PM (exact). */
+66:8608:            if (lzmesh_s3_huff(qfreq, 256u, lens) == 0
+66:8609:                && lzmesh_pack1_solve(qfreq, 256u, 10u, lens) == 0u)
+#####:8610:                return 0;
+66:8611:            mx = 0u;
+16962:8612:            for (i2 = 0u; i2 < 256u; i2++)
+17028:8613:                if (lens[i2] > mx)
+132:8614:                    mx = lens[i2];
+66:8615:            if (mx <= wbound)
+66:8616:                break;
+#####:8617:            if (qq > (1u << 24))
+#####:8618:                return 0; /* unreachable: uniform always fits */
+#####:8619:            qq <<= 1;
+-:8620:        }
+66:8621:    }
+66:8622:    lzmesh_u35_rank_assign(freq, lens); /* C2b+H5DEEP-5: orig-freq order */
+66:8623:    if (!lzmesh_pack1_canon(lens, 256u, codes, 10u))
+#####:8624:        return 0;
+66:8625:    if (!lzmesh_pack1_bitmap(lens, &bm))
+#####:8626:        return 0;
+66:8627:    u = lzmesh_pack1_gather(lens, bm, vals);
+66:8628:    if (u == 0u || u > 256u || (u & 7u) != 0u)
+#####:8629:        return 0;
+792:8630:    for (i = 0u; i < 11u; i++)
+
+## L8683-8712 for (i = 0u; i < m8; i += 8u) {
+360503:8683:        for (i = 0u; i < m8; i += 8u) {
+360437:8684:            L0 = lens[s[i]];
+360437:8685:            L1 = lens[s[i + 1u]];
+360437:8686:            L2 = lens[s[i + 2u]];
+360437:8687:            L3 = lens[s[i + 3u]];
+360437:8688:            L4 = lens[s[i + 4u]];
+360437:8689:            L5 = lens[s[i + 5u]];
+360437:8690:            L6 = lens[s[i + 6u]];
+360437:8691:            L7 = lens[s[i + 7u]];
+360437:8692:            bitc[0] += L0;
+360437:8693:            bitc[1] += L1;
+360437:8694:            bitc[2] += L2;
+360437:8695:            bitc[3] += L3;
+360437:8696:            bitc[4] += L4;
+360437:8697:            bitc[5] += L5;
+360437:8698:            bitc[6] += L6;
+360437:8699:            bitc[7] += L7;
+360437:8700:            dbits += (uint64_t)(L0 + L1 + L2 + L3 + L4 + L5 + L6 + L7);
+360437:8701:        }
+154:8702:        for (i = m8; i < n8; i++) {
+88:8703:            L0 = lens[s[i]];
+88:8704:            bitc[i & 7u] += L0;
+88:8705:            dbits += L0;
+88:8706:        }
+66:8707:    }
+594:8708:    for (k = 0u; k < 8u; k++) {
+528:8709:        if (bitc[k] == 0u)
+#####:8710:            return 0; /* empty lane: shape unowned */
+528:8711:        tot += bitc[k];
+528:8712:    }
+
+## L8773-8800 for (i = 0u; i < m4; i += 4u) {
+720951:8773:            for (i = 0u; i < m4; i += 4u) {
+720885:8774:                freq[s[i]]++;
+720885:8775:                f1[s[i + 1u]]++;
+720885:8776:                f2[s[i + 2u]]++;
+720885:8777:                f3[s[i + 3u]]++;
+720885:8778:            }
+110:8779:            for (; i < n4; i++)
+44:8780:                freq[s[i]]++;
+16962:8781:            for (i = 0u; i < 256u; i++)
+16896:8782:                freq[i] += f1[i] + f2[i] + f3[i];
+66:8783:        }
+-:8784:    }
+16962:8785:    for (i = 0u; i < 256u; i++) {
+16896:8786:        if (freq[i] != 0u)
+1650:8787:            u10++;
+16896:8788:    }
+66:8789:    if (u10 < 2u)
+#####:8790:        return 0;
+132:8791:    if (!lzmesh_u35_tryq(s, n, freq, tlens, tcodes, tmlens, tmcodes,
+66:8792:                         tvals, &tused, tbitc, &tctot, &tdata, &ttot,
+66:8793:                         ncap))
+#####:8794:        return 0;
+16962:8795:    for (i = 0u; i < 256u; i++) {
+16896:8796:        lens[i] = tlens[i];
+16896:8797:        codes[i] = tcodes[i];
+16896:8798:        vals[i] = tvals[i];
+16896:8799:    }
+792:8800:    for (i = 0u; i < 11u; i++) {
+
+## L9341-9362 for (i = 0u; i < m8; i += 8u) {
+360503:9341:            for (i = 0u; i < m8; i += 8u) {
+360437:9342:                lzmesh_u35_acc_put_l0(&uacc[0], &pos[0], ctab[src[i]]);
+720874:9343:                lzmesh_u35_acc_put_l0(&uacc[1], &pos[1],
+360437:9344:                                      ctab[src[i + 1u]]);
+720874:9345:                lzmesh_u35_acc_put_l0(&uacc[2], &pos[2],
+360437:9346:                                      ctab[src[i + 2u]]);
+720874:9347:                lzmesh_u35_acc_put_l0(&uacc[3], &pos[3],
+360437:9348:                                      ctab[src[i + 3u]]);
+720874:9349:                lzmesh_u35_acc_put_l0(&uacc[4], &pos[4],
+360437:9350:                                      ctab[src[i + 4u]]);
+720874:9351:                lzmesh_u35_acc_put_l0(&uacc[5], &pos[5],
+360437:9352:                                      ctab[src[i + 5u]]);
+720874:9353:                lzmesh_u35_acc_put_l0(&uacc[6], &pos[6],
+360437:9354:                                      ctab[src[i + 6u]]);
+720874:9355:                lzmesh_u35_acc_put_l0(&uacc[7], &pos[7],
+360437:9356:                                      ctab[src[i + 7u]]);
+360437:9357:            }
+154:9358:            for (i = m8; i < n8; i++)
+176:9359:                lzmesh_u35_acc_put_l0(&uacc[i & 7u], &pos[i & 7u],
+88:9360:                                      ctab[src[i]]);
+66:9361:        }
+66:9362:    }
+
+## L15118-15210 /* leaves with freq>0, insertion-sorted by (freq, base order
+-:15118:    /* leaves with freq>0, insertion-sorted by (freq, base order). */
+66:15119:    n1 = 0u;
+66:15120:    if (ord == NULL) {
+16962:15121:        for (i = 0u; i < nsym; i++) {
+16896:15122:            if (freq[i] == 0u)
+15246:15123:                continue;
+1650:15124:            q1[n1++] = (uint16_t)i;
+1650:15125:        }
+66:15126:    } else {
+#####:15127:        unsigned j;
+#####:15128:        if (nord == 0u || nord > 256u)
+#####:15129:            return 0;
+#####:15130:        for (j = 0u; j < nord; j++) {
+#####:15131:            if (ord[j] >= nsym)
+#####:15132:                return 0;
+#####:15133:            if (freq[ord[j]] == 0u)
+#####:15134:                continue;
+#####:15135:            q1[n1++] = ord[j];
+#####:15136:        }
+#####:15137:    }
+66:15138:    if (n1 < 2u)
+#####:15139:        return 0;
+-:15140:    /* stable insertion sort by freq (base order already sym ASC). */
+1650:15141:    for (i = 1u; i < n1; i++) {
+1584:15142:        uint16_t x = q1[i];
+1584:15143:        unsigned j = i;
+12254:15144:        while (j > 0u && freq[x] < freq[q1[j - 1u]]) {
+10670:15145:            q1[j] = q1[j - 1u];
+10670:15146:            j--;
+-:15147:        }
+1584:15148:        q1[j] = x;
+1584:15149:    }
+33858:15150:    for (i = 0u; i < 512u; i++) {
+33792:15151:        fw[i] = 0u;
+33792:15152:        par[i] = 0xFFFFu;
+33792:15153:        chl[i] = 0xFFFFu;
+33792:15154:        chr[i] = 0xFFFFu;
+33792:15155:    }
+1716:15156:    for (i = 0u; i < n1; i++)
+1650:15157:        fw[q1[i]] = freq[q1[i]];
+66:15158:    nnode = nsym;
+66:15159:    p1 = 0u;
+66:15160:    p2 = 0u;
+66:15161:    n2 = 0u;
+66:15162:    nn = n1;
+1650:15163:    while (nn > 1u) {
+1584:15164:        uint16_t a, b;
+-:15165:        /* pop a: q1 iff q2 empty or q1.front <= q2.front. */
+1584:15166:        if (n2 == p2)
+66:15167:            a = q1[p1++];
+1518:15168:        else if (n1 == p1)
+132:15169:            a = q2[p2++];
+1386:15170:        else if (fw[q1[p1]] <= fw[q2[p2]])
+803:15171:            a = q1[p1++];
+-:15172:        else
+583:15173:            a = q2[p2++];
+1584:15174:        if (n2 == p2)
+66:15175:            b = q1[p1++];
+1518:15176:        else if (n1 == p1)
+198:15177:            b = q2[p2++];
+1320:15178:        else if (fw[q1[p1]] <= fw[q2[p2]])
+715:15179:            b = q1[p1++];
+-:15180:        else
+605:15181:            b = q2[p2++];
+1584:15182:        if (nnode >= 512u || n2 >= 256u)
+#####:15183:            return 0;
+1584:15184:        chl[nnode] = a;
+1584:15185:        chr[nnode] = b;
+1584:15186:        par[a] = (uint16_t)nnode;
+1584:15187:        par[b] = (uint16_t)nnode;
+1584:15188:        fw[nnode] = fw[a] + fw[b];
+1584:15189:        if (fw[nnode] < fw[a])
+#####:15190:            return 0; /* u32 overflow guard */
+1584:15191:        q2[n2++] = (uint16_t)nnode;
+1584:15192:        nnode++;
+1584:15193:        nn--;
+1584:15194:    }
+-:15195:    /* depths by parent walk. */
+1716:15196:    for (i = 0u; i < n1; i++) {
+1650:15197:        unsigned d = 0u;
+1650:15198:        uint16_t c = q1[i];
+10164:15199:        while (par[c] != 0xFFFFu) {
+8514:15200:            c = par[c];
+8514:15201:            d++;
+8514:15202:            if (d > 10u)
+#####:15203:                return 0;
+-:15204:        }
+1650:15205:        if (d == 0u || d > 10u)
+#####:15206:            return 0;
+1650:15207:        lens[q1[i]] = (uint8_t)d;
+1650:15208:    }
+66:15209:    return 1;
+66:15210:}
