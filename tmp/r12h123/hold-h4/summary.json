@@ -1,0 +1,10 @@
+{
+ "cells": 3008,
+ "div": 0,
+ "seconds": 12.0,
+ "base": "/tmp/r12h123-cli-h123",
+ "new": "/tmp/r12h123-cli-new",
+ "seeds": 4,
+ "seed_offset": 17,
+ "selectors": "e00,e01,e05,e09"
+}
