@@ -1,0 +1,28 @@
+tag,mode,cell,reps,metric,sum
+base,branch,mixL1,200,branch,6.76384e+08
+base,branch,mixL1,200,taken_branch,3.16245e+08
+e1,branch,mixL1,200,branch,5.85841e+08
+e1,branch,mixL1,200,taken_branch,2.86036e+08
+e1d1,branch,mixL1,200,branch,5.39011e+08
+e1d1,branch,mixL1,200,taken_branch,2.86468e+08
+e1d1b,branch,mixL1,200,branch,5.38664e+08
+e1d1b,branch,mixL1,200,taken_branch,2.85205e+08
+e1d1d2,branch,mixL1,200,branch,5.34569e+08
+e1d1d2,branch,mixL1,200,taken_branch,2.78670e+08
+# delta/rep (retired, load-immune): E1 -13.39% br (-9.55% taken); D1 marg -8.03% br (taken flat); D2 marg -0.82% br; stack -20.97% br (-11.88% taken)
+# per-B (n=131072): base 25.80 -> e1 22.35 -> e1d1 20.56 -> e1d1d2 20.39 br/B
+# D1 confirm rerun drift -0.06% (sums exact; bucket-row counts vary)
+# cycles (speculative, loaded box, NOT quoted): base 8.52791e8 e1 8.87344e8 e1d1 7.57625e8 e1d1b 7.80955e8 e1d1d2 7.97417e8
+textbase,branch,textL1,100,branch,8.81691e+08
+textbase,branch,textL1,100,taken_branch,4.03567e+08
+textnew,branch,textL1,100,branch,7.27234e+08
+textnew,branch,textL1,100,taken_branch,3.53905e+08
+# text-L1 stack: branches -17.52%, taken -12.31%; per-B (n=262144): 33.63 -> 27.74 br/B
+e2final,branch,mixL1,200,branch,5.36697e+08
+e2final,branch,mixL1,200,taken_branch,2.91501e+08
+# E2 redispatched (L1-leg r0 pair, zero added branches off-L1): -20.65% br vs base (+0.40% vs fork version; loop-version intermed +1.95% killed the unroll, restored)
+l5base,branch,textL5,100,branch,8.89121e+08
+l5base,branch,textL5,100,taken_branch,4.26257e+08
+l5new,branch,textL5,100,branch,8.56958e+08
+l5new,branch,textL5,100,taken_branch,4.14123e+08
+# text-L5 fork-version: branches -3.62% yet Air -1.4% SEP-slower => layout-class, motivated E2 redispatch

@@ -1,0 +1,11 @@
+MD5 (src/lzmesh_enc.c) = f3027d31c74f3d0e2360f6b007eef6d3
+MD5 (src/lzmesh_enc_base.c) = ac44f3204f9204fcf9914c3f013fab9b
+MD5 (src/lzmesh_dec.c) = 5fa2dea518009c8d8fd075109ccf2aaf
+text-256k.bin 262144 7633900ae8d541e0d5baa6e95cec36ea3f13ecaeff078ab8f8b4ce329cc60a36
+mixed-128k.bin 131072 7811cfed145bdaa62420ca9ea5d633ef3d4cc7848500b465c8ac3aa6dc3d49ce
+zeros-64k.bin 65536 de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31
+text-256k.bin OK
+mixed-128k.bin OK
+zeros-64k.bin OK
+MD5 (bench/bench-base) = 83969b28bf4fd46b0f1eb9620b53150c
+MD5 (bench/bench-new) = 5ed905400948011f9a5f060b2c3d4a97

@@ -1,0 +1,45 @@
+== tmp/r7memo/duelgate/mixed-128k-L1.log
+R5D dg-mixed-128k-L1 curq=25920 rep=41 hash=5157 both=20 bothdiff=20
+R5D dg-mixed-128k-L1 duels=0 p2q=0 p2w=0 peekq1=0 peekq5=0 peekq9=0 extn=0 extb=0
+R6D dg-mixed-128k-L1 curextn=5310 curextb=162774 othextn=0 othextb=0
+R2D dg-mixed-128k-L1 in=131072 out=34181
+== tmp/r7memo/duelgate/mixed-128k-L5.log
+R5D dg-mixed-128k-L5 curq=22281 rep=41 hash=5951 both=40 bothdiff=36
+R5D dg-mixed-128k-L5 duels=5712 p2q=4934 p2w=6 peekq1=0 peekq5=5712 peekq9=0 extn=2963 extb=76501
+R6D dg-mixed-128k-L5 curextn=6127 curextb=66650 othextn=45 othextb=143
+R2D dg-mixed-128k-L5 in=131072 out=32799
+== tmp/r7memo/duelgate/mixed-128k-L9.log
+R5D dg-mixed-128k-L9 curq=22113 rep=40 hash=5822 both=39 bothdiff=35
+R5D dg-mixed-128k-L9 duels=5590 p2q=4656 p2w=3 peekq1=0 peekq5=0 peekq9=5590 extn=5416 extb=91540
+R6D dg-mixed-128k-L9 curextn=5984 curextb=64087 othextn=37 othextb=109
+R2D dg-mixed-128k-L9 in=131072 out=32708
+== tmp/r7memo/duelgate/text-256k-L1.log
+R5D dg-text-256k-L1 curq=43758 rep=102 hash=34574 both=50 bothdiff=50
+R5D dg-text-256k-L1 duels=0 p2q=0 p2w=0 peekq1=0 peekq5=0 peekq9=0 extn=0 extb=0
+R6D dg-text-256k-L1 curextn=34781 curextb=254136 othextn=0 othextb=0
+R2D dg-text-256k-L1 in=262144 out=82232
+== tmp/r7memo/duelgate/text-256k-L5.log
+R5D dg-text-256k-L5 curq=33096 rep=135 hash=32522 both=135 bothdiff=130
+R5D dg-text-256k-L5 duels=32382 p2q=27267 p2w=15 peekq1=0 peekq5=32382 peekq9=0 extn=24051 extb=195459
+R6D dg-text-256k-L5 curextn=32797 curextb=241353 othextn=341 othextb=856
+R2D dg-text-256k-L5 in=262144 out=79704
+== tmp/r7memo/duelgate/text-256k-L9.log
+R5D dg-text-256k-L9 curq=32620 rep=134 hash=32083 both=134 bothdiff=126
+R5D dg-text-256k-L9 duels=31948 p2q=26589 p2w=14 peekq1=0 peekq5=0 peekq9=31948 extn=32162 extb=238500
+R6D dg-text-256k-L9 curextn=32339 curextb=241066 othextn=336 othextb=850
+R2D dg-text-256k-L9 in=262144 out=79169
+== tmp/r7memo/duelgate/zeros-64k-L1.log
+R5D dg-zeros-64k-L1 curq=0 rep=0 hash=0 both=0 bothdiff=0
+R5D dg-zeros-64k-L1 duels=0 p2q=0 p2w=0 peekq1=0 peekq5=0 peekq9=0 extn=0 extb=0
+R6D dg-zeros-64k-L1 curextn=0 curextb=0 othextn=0 othextb=0
+R2D dg-zeros-64k-L1 in=65536 out=27
+== tmp/r7memo/duelgate/zeros-64k-L5.log
+R5D dg-zeros-64k-L5 curq=0 rep=0 hash=0 both=0 bothdiff=0
+R5D dg-zeros-64k-L5 duels=0 p2q=0 p2w=0 peekq1=0 peekq5=0 peekq9=0 extn=0 extb=0
+R6D dg-zeros-64k-L5 curextn=0 curextb=0 othextn=0 othextb=0
+R2D dg-zeros-64k-L5 in=65536 out=27
+== tmp/r7memo/duelgate/zeros-64k-L9.log
+R5D dg-zeros-64k-L9 curq=0 rep=0 hash=0 both=0 bothdiff=0
+R5D dg-zeros-64k-L9 duels=0 p2q=0 p2w=0 peekq1=0 peekq5=0 peekq9=0 extn=0 extb=0
+R6D dg-zeros-64k-L9 curextn=0 curextb=0 othextn=0 othextb=0
+R2D dg-zeros-64k-L9 in=65536 out=27

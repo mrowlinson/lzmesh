@@ -1,0 +1,13 @@
+tag,mode,reps,metric,sum,per_rep,per_byte
+base-mix9-r1,branch,300,branch,1.38576e+09,4619200,35.24
+base-mix9-r1,branch,300,taken_branch,6.39074e+08,2130247,16.25
+r7ira-mix9-r1,branch,300,branch,1.22636e+09,4087867,31.19
+r7ira-mix9-r1,branch,300,taken_branch,5.74084e+08,1913613,14.60
+base-txt9-r1,branch,300,branch,3.41773e+09,11392433,43.46
+base-txt9-r1,branch,300,taken_branch,1.58131e+09,5271033,20.11
+r7ira-txt9-r1,branch,300,branch,3.09702e+09,10323400,39.38
+r7ira-txt9-r1,branch,300,taken_branch,1.43555e+09,4785167,18.25
+# deltas new-vs-base per rep: mixed-L9 branch -11.50%, taken -10.17%; text-L9 branch -9.38%, taken -9.22%
+# corpus mixed-128k.bin (131072B) + text-256k.bin (262144B) L9 enc; xctrace CPU Counters branch mode; taskpolicy-t0l0
+# TSVs: 300 reps/side, out=32708/79169 both; recipe tmp/p22pmu (a4dc00c00) port_loop.c; box load ~36 (counts load-immune)
+# counts-bed cross-check (copy-only rig): cut volume mixed 347347 (runck 108129 + h1ck 239196 + tail-b 22), text 721153 (runck 229509 + h1ck 491644); all loop-invariant predictable; span/flood calls at L1/L5 = 0

@@ -1,0 +1,34 @@
+# gated-bench v1 2026-10-02T07:38:20Z
+# bin bench/bench-base
+# loadavg 1.37 1.24 1.25 ncpu 8 pin taskpolicy-t0l0
+# reps 5 levels 1 run 1-of-3
+mixed-128k.bin	1	enc	131072	34181	2751000
+mixed-128k.bin	1	enc	131072	34181	2732000
+mixed-128k.bin	1	enc	131072	34181	2552000
+mixed-128k.bin	1	enc	131072	34181	2272000
+mixed-128k.bin	1	enc	131072	34181	2285000
+mixed-128k.bin	1	dec	34181	131072	350000
+mixed-128k.bin	1	dec	34181	131072	336000
+mixed-128k.bin	1	dec	34181	131072	326000
+mixed-128k.bin	1	dec	34181	131072	341000
+mixed-128k.bin	1	dec	34181	131072	315000
+text-256k.bin	1	enc	262144	82232	4619000
+text-256k.bin	1	enc	262144	82232	4320000
+text-256k.bin	1	enc	262144	82232	4007000
+text-256k.bin	1	enc	262144	82232	3699000
+text-256k.bin	1	enc	262144	82232	3477000
+text-256k.bin	1	dec	82232	262144	749000
+text-256k.bin	1	dec	82232	262144	742000
+text-256k.bin	1	dec	82232	262144	746000
+text-256k.bin	1	dec	82232	262144	743000
+text-256k.bin	1	dec	82232	262144	736000
+zeros-64k.bin	1	enc	65536	27	25000
+zeros-64k.bin	1	enc	65536	27	25000
+zeros-64k.bin	1	enc	65536	27	23000
+zeros-64k.bin	1	enc	65536	27	23000
+zeros-64k.bin	1	enc	65536	27	23000
+zeros-64k.bin	1	dec	27	65536	1000
+zeros-64k.bin	1	dec	27	65536	1000
+zeros-64k.bin	1	dec	27	65536	2000
+zeros-64k.bin	1	dec	27	65536	2000
+zeros-64k.bin	1	dec	27	65536	2000

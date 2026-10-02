@@ -1,0 +1,10 @@
+{
+ "cells": 3008,
+ "div": 0,
+ "seconds": 22.0,
+ "base": "/tmp/r7mix9rev/base-cli",
+ "new": "/tmp/r7mix9rev/new-cli",
+ "seeds": 4,
+ "seed_offset": 21,
+ "selectors": "e00,e01,e05,e09"
+}
