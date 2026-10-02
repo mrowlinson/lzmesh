@@ -1,0 +1,10 @@
+{
+ "cells": 3008,
+ "div": 0,
+ "seconds": 12.1,
+ "base": "/tmp/r8base/port/port_cli",
+ "new": "../../port/port_cli",
+ "seeds": 4,
+ "seed_offset": 21,
+ "selectors": "e00,e01,e05,e09"
+}

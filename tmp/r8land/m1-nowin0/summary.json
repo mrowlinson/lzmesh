@@ -1,0 +1,10 @@
+{
+ "cells": 12784,
+ "div": 0,
+ "seconds": 67.4,
+ "base": "/tmp/r8land/cli_base",
+ "new": "/tmp/r8land/cli_mix1",
+ "seeds": 17,
+ "seed_offset": 0,
+ "selectors": "e00,e01,e05,e09"
+}

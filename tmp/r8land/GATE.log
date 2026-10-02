@@ -1,0 +1,44 @@
+# R8 land gate log (first-hand, tmp/wt-r8-land @22665c5d8 + union)
+
+base: lanes/lane-4 @22665c5d8. enc ac44f320 dec 5fa2dea5.
+base CLI ce084c77 (rebuild repro IDENT). warn 0 all builds.
+tool: tmp/r8land/prescreen_full.py (lane script verbatim).
+
+## per-candidate (tip blobs)
+
+l9new df932e81 (af9bbefe8):
+- FULL 12784/0 (64.1s) + HOLD 3008/0 (12.3s) + FRESH 3008/0 (12.4s) = 18800 DIV=0
+- units default 1076 PASS 0 FAIL (44 fail=0) + scalar 1076/0. parity vs base 1076/0 x2.
+- smoke PASS (oracle_probe) + pins 12/12 IDENT smoke12.txt.
+- timing recompute from committed TSVs: ab1 EXACT + ab2 EXACT (cmp.py).
+  ab1: text-L9 +25.2 SEP, mixed-L9 +25.7 SEP, 4 SEP/14 OV, 0 slower.
+  ab2: 6/6 enc SEP (L9 +25.1/+25.3, L5 +10.8/+8.6, L1 +6.2/+7.1), 0 slower.
+
+mix1neutral 0cd1b97a try-3 (5d1b8dbfa):
+- FULL 12784/0 (65.8s) + HOLD 3008/0 + FRESH 3008/0 = 18800 DIV=0
+- NOWIN0 12784/0 (67.4s, LZMESH_WSTORE_NOWIN=0; leg live: mixed-e01 34181 vs 34184).
+- units 1076/0 x2. smoke PASS + pins 12/12.
+- recompute: ab2 EXACT (try-2 +6.8 SEP) + ab3 EXACT (try-3 +7.4 SEP) + ab4 EXACT swapped
+  (mirror +7.8 SEP, headers prove bin swap). L5s OV all runs (-0.3..+0.1). 0 slower.
+
+## merge
+
+git merge-file base/l9new/mix1: rc=0, 0 conflict regions. 0 shared functions
+(l9new: u3_sb_of u27_layout u37_rep_best[r1] i5_direct/span/flood t4_hash_win
+u37_parse h3_split; mix1: s2_mx_link u37_slot_best_r1 u37_best h1_store_visit
+h1_catchup + EOF helpers). union md5 155d258a. hunk counts 14+32=46.
+
+## union (SHIP binary 155d258a)
+
+- FULL 12784/0 (67.2s) + HOLD 3008/0 + FRESH 3008/0 = 18800 DIV=0 + NOWIN0 12784/0.
+- units 1076/0 x2. smoke PASS + pins 12/12. bin repro IDENT.
+- Air A/B 0159 n=25 (job 7669, exit 0): 10/10 PASS load1 1.31, rows 120 x10,
+  pin taskpolicy-t0l0. base bin 9d9051e9 == lane Air base IDENT. union 92cb5bbe.
+  warn 0/0. outlens 12/12 pins on Air.
+- cmp-union.txt (local recompute of pulled TSVs): 24/24 cells, 6 SEP / 18 OV,
+  0 slower. text enc L1 +9.7 L5 +11.1 L9 +25.9 SEP; mixed enc L1 +15.8 L5 +8.8
+  L9 +25.2 SEP. L0 enc OV both (-0.2/+1.0). bases within 0.2% of R7 matrix.
+- base corroboration: 61.15/76.22/116.06/93.91/86.09/107.67 vs R7
+  61.27/76.31/115.96/94.11/86.13/107.85.
+
+verdict: SHIP UNION (both flagships, superadditive mixed-L1).

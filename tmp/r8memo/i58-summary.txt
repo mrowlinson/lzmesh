@@ -1,0 +1,28 @@
+# i58: i5-call census @L1/L5/L9 (9/9 IDENT)
+I8D i8-mixed-128k-L1 dc=0 dfast=0 dstock=0 dh1=0 sc=0 strc=0 smain=0 stail=0 srun=0 sh1=0
+I8D i8-mixed-128k-L1 fc=0 ftrc=0 fmain=0 ftail=0 fh1=0 kc=0 ki=0
+R2D i8-mixed-128k-L1 in=131072 out=34181
+I8D i8-mixed-128k-L5 dc=0 dfast=0 dstock=0 dh1=0 sc=0 strc=0 smain=0 stail=0 srun=0 sh1=0
+I8D i8-mixed-128k-L5 fc=0 ftrc=0 fmain=0 ftail=0 fh1=0 kc=0 ki=0
+R2D i8-mixed-128k-L5 in=131072 out=32799
+I8D i8-mixed-128k-L9 dc=27680 dfast=27679 dstock=0 dh1=27679 sc=5823 strc=0 smain=108125 stail=4 srun=0 sh1=108125
+I8D i8-mixed-128k-L9 fc=508 ftrc=0 fmain=131065 ftail=4 fh1=131065 kc=825 ki=835
+R2D i8-mixed-128k-L9 in=131072 out=32708
+I8D i8-text-256k-L1 dc=0 dfast=0 dstock=0 dh1=0 sc=0 strc=0 smain=0 stail=0 srun=0 sh1=0
+I8D i8-text-256k-L1 fc=0 ftrc=0 fmain=0 ftail=0 fh1=0 kc=0 ki=0
+R2D i8-text-256k-L1 in=262144 out=82232
+I8D i8-text-256k-L5 dc=0 dfast=0 dstock=0 dh1=0 sc=0 strc=0 smain=0 stail=0 srun=0 sh1=0
+I8D i8-text-256k-L5 fc=0 ftrc=0 fmain=0 ftail=0 fh1=0 kc=0 ki=0
+R2D i8-text-256k-L5 in=262144 out=79704
+I8D i8-text-256k-L9 dc=64475 dfast=64469 dstock=5 dh1=64470 sc=32083 strc=0 smain=229509 stail=0 srun=0 sh1=229509
+I8D i8-text-256k-L9 fc=302 ftrc=0 fmain=262135 ftail=0 fh1=262135 kc=0 ki=0
+R2D i8-text-256k-L9 in=262144 out=79169
+I8D i8-zeros-64k-L1 dc=0 dfast=0 dstock=0 dh1=0 sc=0 strc=0 smain=0 stail=0 srun=0 sh1=0
+I8D i8-zeros-64k-L1 fc=0 ftrc=0 fmain=0 ftail=0 fh1=0 kc=0 ki=0
+R2D i8-zeros-64k-L1 in=65536 out=27
+I8D i8-zeros-64k-L5 dc=0 dfast=0 dstock=0 dh1=0 sc=0 strc=0 smain=0 stail=0 srun=0 sh1=0
+I8D i8-zeros-64k-L5 fc=0 ftrc=0 fmain=0 ftail=0 fh1=0 kc=0 ki=0
+R2D i8-zeros-64k-L5 in=65536 out=27
+I8D i8-zeros-64k-L9 dc=0 dfast=0 dstock=0 dh1=0 sc=0 strc=0 smain=0 stail=0 srun=0 sh1=0
+I8D i8-zeros-64k-L9 fc=0 ftrc=0 fmain=0 ftail=0 fh1=0 kc=0 ki=0
+R2D i8-zeros-64k-L9 in=65536 out=27
