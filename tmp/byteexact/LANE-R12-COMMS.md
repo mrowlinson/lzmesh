@@ -62,3 +62,11 @@ Watch.sh extension is additive (old alert paths byte-identical behavior).
 
 ACK scope-add-A 2026-10-02: ack-stamp-on-wake + triage-ts-triple + per-lane
 inboxes + dispatcher pattern + measured two-end log all landed above.
+
+ACK STOP-SHIELD 2026-10-02: committed via temp-index + explicit pathspec
+only (never -A/-a/clean/checkout); HEAD 83876bc1a lists ONLY the 17 bus
+files, 0 port/ paths; all foreign staged/unstaged state left untouched.
+Deviation noted: tmp/queries/QUESTION-SELFTEST-R12-COMMS.md NOT committed
+by design — selftest creates, acks, then retires the test Q/drop inside
+the run so the live hunter mailbox stays clean; latencies are evidenced
+in committed tmp/comms/selftest.log instead.
