@@ -1,0 +1,5 @@
+# bed/t4-rebed.log — tip T4 re-bed (port_cli NEXT build @4962f2277, LZMESH_T4_TRACE=1)
+# trace inert x2 (cmp IDENT vs untraced bytes). EXACT vs r10-memo t4hist.log:
+mixed: n=5178 le8=3938 9-14=853 15-22=44 gt22=343 chw=0 rep=41 extb=109526 gtb=74152(67.7%) d6x=86 max=1669
+text: n=34626 le8=27974 9-14=6592 15-22=60 gt22=0 chw=0 rep=102 extb=253195
+# verdict: 343-take lead CONFIRMED present on tip (bytes); time attribution (below) KILLS it as extend play.
