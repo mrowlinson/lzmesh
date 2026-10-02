@@ -1,0 +1,20 @@
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o build/lzmesh_dec.o port/src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o build/lzmesh_enc.o port/src/lzmesh_enc.c
+ar rcs build/liblzmesh.a build/lzmesh_dec.o build/lzmesh_enc.o
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o build/port_cli.o port/src/port_cli.c
+cc -O2 -std=c11 -Wall -Wextra -o build/port_cli build/lzmesh_dec.o build/lzmesh_enc.o build/port_cli.o
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -o build/tests/test_api_contract tests/test_api_contract.c build/liblzmesh.a
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -o build/tests/test_roundtrip tests/test_roundtrip.c build/liblzmesh.a
+api_contract: 41 pass 0 fail
+roundtrip: 152 pass 0 fail
+PASS cli e00
+PASS cli e01
+PASS cli e05
+PASS cli e09
+PASS cli determinism
+PASS cli garbage-e00
+PASS cli garbage-e01
+PASS cli garbage-e05
+PASS cli garbage-e09
+PASS cli empty-enc
+ROOT-TEST-GREEN
