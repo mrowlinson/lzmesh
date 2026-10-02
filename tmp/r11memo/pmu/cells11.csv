@@ -1,0 +1,103 @@
+tag,mode,side,reps,metric,display,nbuckets,sum
+branch-text9-r1,branch,text9,1500,branch,"Branches",4238,1.563e+09
+branch-text9-r1,branch,text9,1500,cycle,"Cycles",4270,1.94031e+09
+branch-text9-r1,branch,text9,1500,taken_branch,"Taken Branches",4121,7.92825e+08
+branch-text5-r1,branch,text5,1500,branch,"Branches",4115,1.5948e+09
+branch-text5-r1,branch,text5,1500,cycle,"Cycles",4218,1.96573e+09
+branch-text5-r1,branch,text5,1500,taken_branch,"Taken Branches",4040,8.05397e+08
+branch-text1-r1,branch,text1,1500,branch,"Branches",3024,1.8875e+09
+branch-text1-r1,branch,text1,1500,cycle,"Cycles",3054,2.06556e+09
+branch-text1-r1,branch,text1,1500,taken_branch,"Taken Branches",2994,9.44847e+08
+bottlenecks-text5-r1,bottlenecks,text5,1500,cycle,"Cycles",4054,1.94836e+09
+bottlenecks-text5-r1,bottlenecks,text5,1500,delivery,"Instruction Delivery Bottleneck",4098,505.26
+bottlenecks-text5-r1,bottlenecks,text5,1500,discarded,"Discarded Bottleneck",4096,1055.87
+bottlenecks-text5-r1,bottlenecks,text5,1500,processing,"Instruction Processing Bottleneck",4097,578.235
+bottlenecks-text5-r1,bottlenecks,text5,1500,useful,"Useful",4097,1957.47
+bottlenecks-text1-r1,bottlenecks,text1,1500,cycle,"Cycles",874,2.02968e+09
+bottlenecks-text1-r1,bottlenecks,text1,1500,delivery,"Instruction Delivery Bottleneck",879,93.8174
+bottlenecks-text1-r1,bottlenecks,text1,1500,discarded,"Discarded Bottleneck",879,196.913
+bottlenecks-text1-r1,bottlenecks,text1,1500,processing,"Instruction Processing Bottleneck",879,56.5405
+bottlenecks-text1-r1,bottlenecks,text1,1500,useful,"Useful",879,531.729
+branch-text9base-r1,branch,text9base,1500,branch,"Branches",1355,2.21626e+09
+branch-text9base-r1,branch,text9base,1500,cycle,"Cycles",1349,2.84912e+09
+branch-text9base-r1,branch,text9base,1500,taken_branch,"Taken Branches",1353,1.15676e+09
+branch-text5base-r1,branch,text5base,1500,branch,"Branches",1416,2.24733e+09
+branch-text5base-r1,branch,text5base,1500,cycle,"Cycles",1414,2.8998e+09
+branch-text5base-r1,branch,text5base,1500,taken_branch,"Taken Branches",1415,1.17332e+09
+branch-text1base-r1,branch,text1base,1500,branch,"Branches",1478,2.5469e+09
+branch-text1base-r1,branch,text1base,1500,cycle,"Cycles",1475,2.99841e+09
+branch-text1base-r1,branch,text1base,1500,taken_branch,"Taken Branches",1476,1.32597e+09
+call-text9base-r1,call,text9base,1500,call_branch,"Calls",1381,4.94631e+07
+call-text9base-r1,call,text9base,1500,cycle,"Cycles",1534,2.86092e+09
+call-text9base-r1,call,text9base,1500,indirect_branch,"Indirect Branches",1183,4.98228e+07
+call-text5base-r1,call,text5base,1500,call_branch,"Calls",1452,5.05831e+07
+call-text5base-r1,call,text5base,1500,cycle,"Cycles",1583,2.87513e+09
+call-text5base-r1,call,text5base,1500,indirect_branch,"Indirect Branches",1230,4.89875e+07
+call-text1base-r1,call,text1base,1500,call_branch,"Calls",1698,6.00997e+07
+call-text1base-r1,call,text1base,1500,cycle,"Cycles",1848,2.97947e+09
+call-text1base-r1,call,text1base,1500,indirect_branch,"Indirect Branches",1418,5.97474e+07
+branch-text9-r2,branch,text9,1500,branch,"Branches",1252,1.56242e+09
+branch-text9-r2,branch,text9,1500,cycle,"Cycles",1253,1.91706e+09
+branch-text9-r2,branch,text9,1500,taken_branch,"Taken Branches",1247,7.93466e+08
+branch-text5-r2,branch,text5,1500,branch,"Branches",1176,1.59412e+09
+branch-text5-r2,branch,text5,1500,cycle,"Cycles",1180,1.94457e+09
+branch-text5-r2,branch,text5,1500,taken_branch,"Taken Branches",1176,8.08791e+08
+branch-text1-r2,branch,text1,1500,branch,"Branches",2288,1.88867e+09
+branch-text1-r2,branch,text1,1500,cycle,"Cycles",2290,2.08068e+09
+branch-text1-r2,branch,text1,1500,taken_branch,"Taken Branches",2268,9.46575e+08
+call-text9-r2,call,text9,1500,call_branch,"Calls",736,8.23949e+06
+call-text9-r2,call,text9,1500,cycle,"Cycles",1400,1.91369e+09
+call-text9-r2,call,text9,1500,indirect_branch,"Indirect Branches",601,7.09032e+06
+call-text5-r2,call,text5,1500,call_branch,"Calls",723,8.83754e+06
+call-text5-r2,call,text5,1500,cycle,"Cycles",1516,1.93468e+09
+call-text5-r2,call,text5,1500,indirect_branch,"Indirect Branches",609,7.9539e+06
+call-text1-r2,call,text1,1500,call_branch,"Calls",1047,1.9831e+07
+call-text1-r2,call,text1,1500,cycle,"Cycles",1555,2.05167e+09
+call-text1-r2,call,text1,1500,indirect_branch,"Indirect Branches",900,1.90777e+07
+bottlenecks-text9-r2,bottlenecks,text9,1500,cycle,"Cycles",1694,1.91238e+09
+bottlenecks-text9-r2,bottlenecks,text9,1500,delivery,"Instruction Delivery Bottleneck",1700,215.152
+bottlenecks-text9-r2,bottlenecks,text9,1500,discarded,"Discarded Bottleneck",1700,472.904
+bottlenecks-text9-r2,bottlenecks,text9,1500,processing,"Instruction Processing Bottleneck",1700,171.098
+bottlenecks-text9-r2,bottlenecks,text9,1500,useful,"Useful",1700,840.851
+bottlenecks-text5-r2,bottlenecks,text5,1500,cycle,"Cycles",1539,1.92945e+09
+bottlenecks-text5-r2,bottlenecks,text5,1500,delivery,"Instruction Delivery Bottleneck",1546,186.128
+bottlenecks-text5-r2,bottlenecks,text5,1500,discarded,"Discarded Bottleneck",1546,417.457
+bottlenecks-text5-r2,bottlenecks,text5,1500,processing,"Instruction Processing Bottleneck",1546,158.383
+bottlenecks-text5-r2,bottlenecks,text5,1500,useful,"Useful",1546,784.183
+bottlenecks-text1-r2,bottlenecks,text1,1500,cycle,"Cycles",1597,2.04948e+09
+bottlenecks-text1-r2,bottlenecks,text1,1500,delivery,"Instruction Delivery Bottleneck",1601,190.279
+bottlenecks-text1-r2,bottlenecks,text1,1500,discarded,"Discarded Bottleneck",1601,350.494
+bottlenecks-text1-r2,bottlenecks,text1,1500,processing,"Instruction Processing Bottleneck",1601,154.571
+bottlenecks-text1-r2,bottlenecks,text1,1500,useful,"Useful",1601,905.671
+branch-text9base-r2,branch,text9base,1500,branch,"Branches",2969,2.21096e+09
+branch-text9base-r2,branch,text9base,1500,cycle,"Cycles",2987,2.87449e+09
+branch-text9base-r2,branch,text9base,1500,taken_branch,"Taken Branches",2928,1.15569e+09
+branch-text5base-r2,branch,text5base,1500,branch,"Branches",2490,2.25182e+09
+branch-text5base-r2,branch,text5base,1500,cycle,"Cycles",2486,2.88595e+09
+branch-text5base-r2,branch,text5base,1500,taken_branch,"Taken Branches",2456,1.17223e+09
+branch-text1base-r2,branch,text1base,1500,branch,"Branches",2831,2.55326e+09
+branch-text1base-r2,branch,text1base,1500,cycle,"Cycles",2840,3.00487e+09
+branch-text1base-r2,branch,text1base,1500,taken_branch,"Taken Branches",2811,1.32403e+09
+call-text9base-r2,call,text9base,1500,call_branch,"Calls",2594,5.05427e+07
+call-text9base-r2,call,text9base,1500,cycle,"Cycles",3401,2.87612e+09
+call-text9base-r2,call,text9base,1500,indirect_branch,"Indirect Branches",1847,4.90695e+07
+call-text5base-r2,call,text5base,1500,call_branch,"Calls",1848,5.09136e+07
+call-text5base-r2,call,text5base,1500,cycle,"Cycles",2003,2.90412e+09
+call-text5base-r2,call,text5base,1500,indirect_branch,"Indirect Branches",1549,5.02923e+07
+call-text1base-r2,call,text1base,1500,call_branch,"Calls",1319,5.97829e+07
+call-text1base-r2,call,text1base,1500,cycle,"Cycles",1399,2.98435e+09
+call-text1base-r2,call,text1base,1500,indirect_branch,"Indirect Branches",1222,5.96565e+07
+call-text9-r1,call,text9,1500,call_branch,"Calls",735,7.70987e+06
+call-text9-r1,call,text9,1500,cycle,"Cycles",1358,1.94521e+09
+call-text9-r1,call,text9,1500,indirect_branch,"Indirect Branches",569,6.64839e+06
+call-text5-r1,call,text5,1500,call_branch,"Calls",764,8.47848e+06
+call-text5-r1,call,text5,1500,cycle,"Cycles",1612,1.94027e+09
+call-text5-r1,call,text5,1500,indirect_branch,"Indirect Branches",642,7.77114e+06
+call-text1-r1,call,text1,1500,call_branch,"Calls",1139,1.92172e+07
+call-text1-r1,call,text1,1500,cycle,"Cycles",1871,2.08649e+09
+call-text1-r1,call,text1,1500,indirect_branch,"Indirect Branches",910,1.82529e+07
+bottlenecks-text9-r1,bottlenecks,text9,1500,cycle,"Cycles",948,1.93648e+09
+bottlenecks-text9-r1,bottlenecks,text9,1500,delivery,"Instruction Delivery Bottleneck",953,108.268
+bottlenecks-text9-r1,bottlenecks,text9,1500,discarded,"Discarded Bottleneck",953,275.291
+bottlenecks-text9-r1,bottlenecks,text9,1500,processing,"Instruction Processing Bottleneck",953,66.1064
+bottlenecks-text9-r1,bottlenecks,text9,1500,useful,"Useful",953,503.465
