@@ -1,0 +1,43 @@
+# PMU pricing (r9-mix1; xctrace CPU Counters rootless, M1 Max; p22 method)
+Base = tip da1ecef95 loopers; variants = copy-only patched loopers.
+Bytes: every run out-exact (mx 34181 / tx 82232 all reps, looper-checked).
+
+## BASE per-rep (mx 300 reps / tx 200 reps)
+mx: br 2,113,917 | taken 1,262,857 | cyc 3,160,957 (24.1/B)
+    ld 3,276,617 | st 2,062,243 | ldmiss 170,294 | stmiss 177,515 | wb 126,447
+tx: br 5,701,250 | taken 3,229,925 | cyc 8,159,600 (31.1/B)
+
+## VF6 (fresh6 4K-stack prefilter + full fallback) — SHIP TRACK
+mx: br -6.4% | taken -10.3% | cyc -13.0% | ld -1.7% | st -25.9%
+    ldmiss -32.7% | stmiss -17.2% | wb -50.4%
+tx: br -4.6% | taken -8.1% | cyc -9.3%
+
+## VSTORED (drop S4 calloc) — KILLED (confounded, weak)
+mx: br +1.1% | taken +4.4% | cyc -3.8% | ld -7.3% | st -1.5%
+    ldmiss -1.2% | stmiss -0.5%
+tx: br +0.3% | taken +3.2% | cyc -4.6%
+Killed: retired br/taken (load-immune) INCREASE (malloc-path shape
+change); stores barely move (-1.5%); cycles suggestive only.
+
+## VJ4 (inline 1B backext precheck) — KILLED (prizeless)
+mx: br -0.1% | taken -0.0% | cyc -2.6% | ld +0.3% | st +0.1%
+tx: br -0.6% | taken -0.5% | cyc -1.1%
+Killed: <=0.6% retired delta both corpora. Shared L1/L5 path anyway.
+
+## V1-FUSE (want+emit double-fresh6) — KILLED by census (no build)
+M6 taken 2/3196 FULL L1 cells; emit-side recompute prizes ~0.
+
+## VF6REAL on memo B-input (NEEDS-(b); fresh6-free ea113e76, 1000 reps)
+base -> fix (out 131078 both): br +1.73% | taken +3.19% | ld -0.93%
+st +0.20% | cyc -9.52% (suggestive). Fallback-path price = +2048
+prefilter probes. Fix build B/A bytes + census match ANSWER-1 beds
+(A j=16 hit, B full). Rows: baseB/vf6B tags in cells.csv.
+
+## Caveats
+- Single runs per cell: cycles load-sensitive (p22: 3-14% spread);
+  retired br/taken immune (<=0.3%), spec ld/st ~0.2-2%.
+- l1d+text-256k xctrace record fails 3/3 (quirk; mixed l1d + text
+  branch carry the pricing). 3 cells needed high-rep retry (short-run
+  attach flake: 0-row exports at 200-300 reps, green at 600-1000).
+- Raw .trace deleted per-run; MetricTable XMLs deleted post-agg
+  (p22 precedent); cells.csv + tsv/ + runs.log + opts committed.

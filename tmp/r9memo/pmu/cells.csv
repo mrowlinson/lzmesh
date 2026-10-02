@@ -1,0 +1,187 @@
+tag,mode,side,reps,metric,display,nbuckets,sum
+branch-base-r1,branch,base,300,branch,"Branches",567,1.12087e+09
+branch-base-r1,branch,base,300,cycle,"Cycles",565,1.22149e+09
+branch-base-r1,branch,base,300,taken_branch,"Taken Branches",562,5.30601e+08
+branch-l9-r1,branch,l9,300,branch,"Branches",474,9.26554e+08
+branch-l9-r1,branch,l9,300,cycle,"Cycles",473,1.1299e+09
+branch-l9-r1,branch,l9,300,taken_branch,"Taken Branches",473,4.34578e+08
+branch-mix1-r1,branch,mix1,300,branch,"Branches",516,9.2377e+08
+branch-mix1-r1,branch,mix1,300,cycle,"Cycles",515,1.12501e+09
+branch-mix1-r1,branch,mix1,300,taken_branch,"Taken Branches",509,5.22198e+08
+branch-union-r1,branch,union,300,branch,"Branches",670,7.408e+08
+branch-union-r1,branch,union,300,cycle,"Cycles",671,1.06929e+09
+branch-union-r1,branch,union,300,taken_branch,"Taken Branches",650,4.31172e+08
+l1d-base-r1,l1d,base,300,cycle,"Cycles",586,1.17956e+09
+l1d-base-r1,l1d,base,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",569,5.60254e+07
+l1d-base-r1,l1d,base,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",562,5.53905e+07
+l1d-base-r1,l1d,base,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",537,3.95101e+07
+l1d-base-r1,l1d,base,300,ld_uop_spec,"Load Micro-operations (Speculative)",588,1.33164e+09
+l1d-base-r1,l1d,base,300,st_uop_spec,"Store Micro-operations (Speculative)",580,6.69271e+08
+l1d-l9-r1,l1d,l9,300,cycle,"Cycles",555,1.13032e+09
+l1d-l9-r1,l1d,l9,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",539,5.25799e+07
+l1d-l9-r1,l1d,l9,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",533,5.53218e+07
+l1d-l9-r1,l1d,l9,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",520,3.94979e+07
+l1d-l9-r1,l1d,l9,300,ld_uop_spec,"Load Micro-operations (Speculative)",551,1.3264e+09
+l1d-l9-r1,l1d,l9,300,st_uop_spec,"Store Micro-operations (Speculative)",552,6.76727e+08
+l1d-mix1-r1,l1d,mix1,300,cycle,"Cycles",637,1.11354e+09
+l1d-mix1-r1,l1d,mix1,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",595,5.32295e+07
+l1d-mix1-r1,l1d,mix1,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",589,5.47087e+07
+l1d-mix1-r1,l1d,mix1,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",560,3.83893e+07
+l1d-mix1-r1,l1d,mix1,300,ld_uop_spec,"Load Micro-operations (Speculative)",630,1.13654e+09
+l1d-mix1-r1,l1d,mix1,300,st_uop_spec,"Store Micro-operations (Speculative)",608,6.26946e+08
+l1d-union-r1,l1d,union,300,cycle,"Cycles",485,1.07037e+09
+l1d-union-r1,l1d,union,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",481,5.20498e+07
+l1d-union-r1,l1d,union,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",481,5.46567e+07
+l1d-union-r1,l1d,union,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",472,3.86368e+07
+l1d-union-r1,l1d,union,300,ld_uop_spec,"Load Micro-operations (Speculative)",484,1.08704e+09
+l1d-union-r1,l1d,union,300,st_uop_spec,"Store Micro-operations (Speculative)",483,6.59908e+08
+bottlenecks-base-r1,bottlenecks,base,300,cycle,"Cycles",552,1.21571e+09
+bottlenecks-base-r1,bottlenecks,base,300,delivery,"Instruction Delivery Bottleneck",551,64.9147
+bottlenecks-base-r1,bottlenecks,base,300,discarded,"Discarded Bottleneck",551,93.1158
+bottlenecks-base-r1,bottlenecks,base,300,processing,"Instruction Processing Bottleneck",550,84.4494
+bottlenecks-base-r1,bottlenecks,base,300,useful,"Useful",551,308.461
+bottlenecks-l9-r1,bottlenecks,l9,300,cycle,"Cycles",502,1.1355e+09
+bottlenecks-l9-r1,bottlenecks,l9,300,delivery,"Instruction Delivery Bottleneck",501,50.8877
+bottlenecks-l9-r1,bottlenecks,l9,300,discarded,"Discarded Bottleneck",501,98.8793
+bottlenecks-l9-r1,bottlenecks,l9,300,processing,"Instruction Processing Bottleneck",501,87.3608
+bottlenecks-l9-r1,bottlenecks,l9,300,useful,"Useful",501,263.872
+bottlenecks-mix1-r1,bottlenecks,mix1,300,cycle,"Cycles",514,1.1237e+09
+bottlenecks-mix1-r1,bottlenecks,mix1,300,delivery,"Instruction Delivery Bottleneck",513,61.3093
+bottlenecks-mix1-r1,bottlenecks,mix1,300,discarded,"Discarded Bottleneck",512,97.0217
+bottlenecks-mix1-r1,bottlenecks,mix1,300,processing,"Instruction Processing Bottleneck",513,88.1165
+bottlenecks-mix1-r1,bottlenecks,mix1,300,useful,"Useful",513,266.553
+bottlenecks-union-r1,bottlenecks,union,300,cycle,"Cycles",558,1.04283e+09
+bottlenecks-union-r1,bottlenecks,union,300,delivery,"Instruction Delivery Bottleneck",558,65.055
+bottlenecks-union-r1,bottlenecks,union,300,discarded,"Discarded Bottleneck",557,116.767
+bottlenecks-union-r1,bottlenecks,union,300,processing,"Instruction Processing Bottleneck",558,113.259
+bottlenecks-union-r1,bottlenecks,union,300,useful,"Useful",558,262.921
+branch-base-r2,branch,base,300,branch,"Branches",597,1.1177e+09
+branch-base-r2,branch,base,300,cycle,"Cycles",597,1.18428e+09
+branch-base-r2,branch,base,300,taken_branch,"Taken Branches",589,5.3049e+08
+branch-l9-r2,branch,l9,300,branch,"Branches",606,9.26549e+08
+branch-l9-r2,branch,l9,300,cycle,"Cycles",605,1.11811e+09
+branch-l9-r2,branch,l9,300,taken_branch,"Taken Branches",591,4.33227e+08
+branch-union-r2,branch,union,300,branch,"Branches",896,7.40725e+08
+branch-union-r2,branch,union,300,cycle,"Cycles",902,1.06128e+09
+branch-union-r2,branch,union,300,taken_branch,"Taken Branches",861,4.29429e+08
+l1d-base-r2,l1d,base,300,cycle,"Cycles",992,1.20498e+09
+l1d-base-r2,l1d,base,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",887,5.49946e+07
+l1d-base-r2,l1d,base,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",855,5.48793e+07
+l1d-base-r2,l1d,base,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",802,3.94944e+07
+l1d-base-r2,l1d,base,300,ld_uop_spec,"Load Micro-operations (Speculative)",973,1.33303e+09
+l1d-base-r2,l1d,base,300,st_uop_spec,"Store Micro-operations (Speculative)",959,6.69843e+08
+l1d-l9-r2,l1d,l9,300,cycle,"Cycles",861,1.16131e+09
+l1d-l9-r2,l1d,l9,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",766,5.31728e+07
+l1d-l9-r2,l1d,l9,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",752,5.51283e+07
+l1d-l9-r2,l1d,l9,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",715,3.97889e+07
+l1d-l9-r2,l1d,l9,300,ld_uop_spec,"Load Micro-operations (Speculative)",853,1.32992e+09
+l1d-l9-r2,l1d,l9,300,st_uop_spec,"Store Micro-operations (Speculative)",838,6.78042e+08
+l1d-mix1-r2,l1d,mix1,300,cycle,"Cycles",649,1.12845e+09
+l1d-mix1-r2,l1d,mix1,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",616,5.33576e+07
+l1d-mix1-r2,l1d,mix1,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",607,5.40467e+07
+l1d-mix1-r2,l1d,mix1,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",588,3.79652e+07
+l1d-mix1-r2,l1d,mix1,300,ld_uop_spec,"Load Micro-operations (Speculative)",648,1.14257e+09
+l1d-mix1-r2,l1d,mix1,300,st_uop_spec,"Store Micro-operations (Speculative)",637,6.30024e+08
+l1d-union-r2,l1d,union,300,cycle,"Cycles",716,1.07279e+09
+l1d-union-r2,l1d,union,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",669,5.19582e+07
+l1d-union-r2,l1d,union,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",662,5.50561e+07
+l1d-union-r2,l1d,union,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",633,3.85818e+07
+l1d-union-r2,l1d,union,300,ld_uop_spec,"Load Micro-operations (Speculative)",710,1.08733e+09
+l1d-union-r2,l1d,union,300,st_uop_spec,"Store Micro-operations (Speculative)",710,6.61966e+08
+bottlenecks-base-r2,bottlenecks,base,300,cycle,"Cycles",1683,1.25838e+09
+bottlenecks-base-r2,bottlenecks,base,300,delivery,"Instruction Delivery Bottleneck",1686,218.475
+bottlenecks-base-r2,bottlenecks,base,300,discarded,"Discarded Bottleneck",1679,279.304
+bottlenecks-base-r2,bottlenecks,base,300,processing,"Instruction Processing Bottleneck",1686,380.422
+bottlenecks-base-r2,bottlenecks,base,300,useful,"Useful",1686,807.818
+bottlenecks-l9-r2,bottlenecks,l9,300,cycle,"Cycles",2266,1.28643e+09
+bottlenecks-l9-r2,bottlenecks,l9,300,delivery,"Instruction Delivery Bottleneck",2288,262.033
+bottlenecks-l9-r2,bottlenecks,l9,300,discarded,"Discarded Bottleneck",2281,369.635
+bottlenecks-l9-r2,bottlenecks,l9,300,processing,"Instruction Processing Bottleneck",2288,787.58
+bottlenecks-l9-r2,bottlenecks,l9,300,useful,"Useful",2288,868.804
+branch-mix1-r3,branch,mix1,300,branch,"Branches",1126,9.23755e+08
+branch-mix1-r3,branch,mix1,300,cycle,"Cycles",1124,1.15449e+09
+branch-mix1-r3,branch,mix1,300,taken_branch,"Taken Branches",1035,5.21446e+08
+branch-union-r3,branch,union,300,branch,"Branches",759,7.40782e+08
+branch-union-r3,branch,union,300,cycle,"Cycles",759,1.0659e+09
+branch-union-r3,branch,union,300,taken_branch,"Taken Branches",738,4.31232e+08
+l1d-mix1-r3,l1d,mix1,300,cycle,"Cycles",870,1.14537e+09
+l1d-mix1-r3,l1d,mix1,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",752,5.33093e+07
+l1d-mix1-r3,l1d,mix1,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",753,5.49046e+07
+l1d-mix1-r3,l1d,mix1,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",710,3.8419e+07
+l1d-mix1-r3,l1d,mix1,300,ld_uop_spec,"Load Micro-operations (Speculative)",853,1.14429e+09
+l1d-mix1-r3,l1d,mix1,300,st_uop_spec,"Store Micro-operations (Speculative)",831,6.3031e+08
+l1d-union-r3,l1d,union,300,cycle,"Cycles",855,1.10391e+09
+l1d-union-r3,l1d,union,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",768,5.21453e+07
+l1d-union-r3,l1d,union,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",752,5.57393e+07
+l1d-union-r3,l1d,union,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",725,3.91789e+07
+l1d-union-r3,l1d,union,300,ld_uop_spec,"Load Micro-operations (Speculative)",841,1.08942e+09
+l1d-union-r3,l1d,union,300,st_uop_spec,"Store Micro-operations (Speculative)",833,6.62597e+08
+bottlenecks-l9-r3,bottlenecks,l9,300,cycle,"Cycles",813,1.14787e+09
+bottlenecks-l9-r3,bottlenecks,l9,300,delivery,"Instruction Delivery Bottleneck",813,99.5421
+bottlenecks-l9-r3,bottlenecks,l9,300,discarded,"Discarded Bottleneck",811,155.617
+bottlenecks-l9-r3,bottlenecks,l9,300,processing,"Instruction Processing Bottleneck",813,179.704
+bottlenecks-l9-r3,bottlenecks,l9,300,useful,"Useful",813,378.141
+bottlenecks-mix1-r3,bottlenecks,mix1,300,cycle,"Cycles",1805,1.15656e+09
+bottlenecks-mix1-r3,bottlenecks,mix1,300,delivery,"Instruction Delivery Bottleneck",1813,278.607
+bottlenecks-mix1-r3,bottlenecks,mix1,300,discarded,"Discarded Bottleneck",1808,332.843
+bottlenecks-mix1-r3,bottlenecks,mix1,300,processing,"Instruction Processing Bottleneck",1814,408.448
+bottlenecks-mix1-r3,bottlenecks,mix1,300,useful,"Useful",1814,793.791
+bottlenecks-union-r3,bottlenecks,union,300,cycle,"Cycles",854,1.08644e+09
+bottlenecks-union-r3,bottlenecks,union,300,delivery,"Instruction Delivery Bottleneck",853,99.0354
+bottlenecks-union-r3,bottlenecks,union,300,discarded,"Discarded Bottleneck",850,173.021
+bottlenecks-union-r3,bottlenecks,union,300,processing,"Instruction Processing Bottleneck",853,210.125
+bottlenecks-union-r3,bottlenecks,union,300,useful,"Useful",853,370.827
+shuf-fn16,branch,fn16,300,branch,"Branches",2104,7.40217e+08
+shuf-fn16,branch,fn16,300,cycle,"Cycles",2172,1.18012e+09
+shuf-fn16,branch,fn16,300,taken_branch,"Taken Branches",2001,4.29454e+08
+shuf-fn64,branch,fn64,300,branch,"Branches",2489,7.37769e+08
+shuf-fn64,branch,fn64,300,cycle,"Cycles",2596,1.18748e+09
+shuf-fn64,branch,fn64,300,taken_branch,"Taken Branches",2302,4.28816e+08
+shuf-fn128,branch,fn128,300,branch,"Branches",2653,7.39561e+08
+shuf-fn128,branch,fn128,300,cycle,"Cycles",2785,1.17212e+09
+shuf-fn128,branch,fn128,300,taken_branch,"Taken Branches",2440,4.28498e+08
+shuf-align64,branch,align64,300,branch,"Branches",2450,7.40077e+08
+shuf-align64,branch,align64,300,cycle,"Cycles",2529,1.20028e+09
+shuf-align64,branch,align64,300,taken_branch,"Taken Branches",2305,4.28724e+08
+branch-union-r4,branch,union,300,branch,"Branches",995,7.40796e+08
+branch-union-r4,branch,union,300,cycle,"Cycles",1004,1.09685e+09
+branch-union-r4,branch,union,300,taken_branch,"Taken Branches",971,4.29905e+08
+branch-fn64-r2,branch,fn64,300,branch,"Branches",1560,7.40235e+08
+branch-fn64-r2,branch,fn64,300,cycle,"Cycles",1613,1.10444e+09
+branch-fn64-r2,branch,fn64,300,taken_branch,"Taken Branches",1465,4.30586e+08
+branch-base-r3,branch,base,300,branch,"Branches",947,1.12083e+09
+branch-base-r3,branch,base,300,cycle,"Cycles",951,1.22168e+09
+branch-base-r3,branch,base,300,taken_branch,"Taken Branches",910,5.28951e+08
+branch-l9-r3,branch,l9,300,branch,"Branches",1542,9.26348e+08
+branch-l9-r3,branch,l9,300,cycle,"Cycles",1556,1.20995e+09
+branch-l9-r3,branch,l9,300,taken_branch,"Taken Branches",1467,4.33969e+08
+branch-mix1-r2,branch,mix1,300,branch,"Branches",1323,9.2345e+08
+branch-mix1-r2,branch,mix1,300,cycle,"Cycles",1355,1.13862e+09
+branch-mix1-r2,branch,mix1,300,taken_branch,"Taken Branches",1246,5.19893e+08
+bottlenecks-base-r3,bottlenecks,base,300,cycle,"Cycles",2436,1.29329e+09
+bottlenecks-base-r3,bottlenecks,base,300,delivery,"Instruction Delivery Bottleneck",2446,304.131
+bottlenecks-base-r3,bottlenecks,base,300,discarded,"Discarded Bottleneck",2428,378.953
+bottlenecks-base-r3,bottlenecks,base,300,processing,"Instruction Processing Bottleneck",2445,683.227
+bottlenecks-base-r3,bottlenecks,base,300,useful,"Useful",2446,1079.68
+bottlenecks-mix1-r2,bottlenecks,mix1,300,cycle,"Cycles",1064,1.12616e+09
+bottlenecks-mix1-r2,bottlenecks,mix1,300,delivery,"Instruction Delivery Bottleneck",1065,154.932
+bottlenecks-mix1-r2,bottlenecks,mix1,300,discarded,"Discarded Bottleneck",1061,188.673
+bottlenecks-mix1-r2,bottlenecks,mix1,300,processing,"Instruction Processing Bottleneck",1065,219.721
+bottlenecks-mix1-r2,bottlenecks,mix1,300,useful,"Useful",1065,501.69
+bottlenecks-union-r2,bottlenecks,union,300,cycle,"Cycles",1149,1.06981e+09
+bottlenecks-union-r2,bottlenecks,union,300,delivery,"Instruction Delivery Bottleneck",1152,177.392
+bottlenecks-union-r2,bottlenecks,union,300,discarded,"Discarded Bottleneck",1152,228.841
+bottlenecks-union-r2,bottlenecks,union,300,processing,"Instruction Processing Bottleneck",1152,269.967
+bottlenecks-union-r2,bottlenecks,union,300,useful,"Useful",1152,475.817
+l1d-base-r3,l1d,base,300,cycle,"Cycles",1734,1.24313e+09
+l1d-base-r3,l1d,base,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1269,5.54092e+07
+l1d-base-r3,l1d,base,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1168,5.60414e+07
+l1d-base-r3,l1d,base,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",1054,3.93271e+07
+l1d-base-r3,l1d,base,300,ld_uop_spec,"Load Micro-operations (Speculative)",1690,1.33589e+09
+l1d-base-r3,l1d,base,300,st_uop_spec,"Store Micro-operations (Speculative)",1578,6.70776e+08
+l1d-l9-r3,l1d,l9,300,cycle,"Cycles",2139,1.18899e+09
+l1d-l9-r3,l1d,l9,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1466,5.17859e+07
+l1d-l9-r3,l1d,l9,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1410,5.57398e+07
+l1d-l9-r3,l1d,l9,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",1153,3.86214e+07
+l1d-l9-r3,l1d,l9,300,ld_uop_spec,"Load Micro-operations (Speculative)",2054,1.32616e+09
+l1d-l9-r3,l1d,l9,300,st_uop_spec,"Store Micro-operations (Speculative)",1982,6.76178e+08

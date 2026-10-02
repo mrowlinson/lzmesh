@@ -1,0 +1,15 @@
+# layout9 summary (cc -O2 .o census, nm spans; R8 method EXACT)
+
+__text: base 225972 (=R8) / l9 229072 (+3100) / mix1 225140
+(-832) / union 229240 (+3268, non-additive +1000 vs sum).
+u37_parse: base 53188 (=R8) / l9 56064 (+2876) / mix1 52192
+(-996) / union 56068 (+2880; mix1 shrink absorbed).
+h3_split: 5532 / 5652 (+120) / 5532 / 5652 (+120, additive).
+inlined into parse (ABSENT syms): rep_best*, i5_*, u37_best,
+h1_*, slot_best*, mx_*. new: h1_l1_nowin 164B (mix1/union).
+addrs: parse base@1e598 l9@1e5b0 mix1@1e598 union@1e5b0.
+shuffles: fn16@1e5cc(+28) fn64@1e5fc(+76) fn128@1e63c(+140)
+align64@1e5c0(+16, 64B-aligned). bytes IDENT x4, warn 0 x4.
+fn sets: L9 32 hunks/11 fns, MIX1 14/5+EOF, 0 shared (see
+var-fnsets.txt). L1-live: l9 R-riders (C3 dead@L1: loads
+-0.45%); mix1 mx-leg/nobitmap/nowin. C3 u27 unreachable@L1.

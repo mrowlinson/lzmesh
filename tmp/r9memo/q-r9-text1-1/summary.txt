@@ -1,0 +1,14 @@
+# q-r9-text1-1 summary (bed record; answer: main tmp/hints/answers/)
+
+transfer: orc_dump.c (dlopen public API) text-L1 82232 ==
+port 82232 => DIV=0 => takes Y by byte-identity.
+dump: LZMESH_T4_TRACE=1 cli-union enc e01 text-256k.
+n=34626 = lane take count EXACT; trace bytes IDENT.
+hist (len): <=8 27974 (80.8%), 9-14 6592 (19.0%), 15-22 60
+(0.2%), >22 0. len6 42.7% / len7 23.1% / len8 14.7%.
+median 7 mean 7.31. rep 0.3%, chw=1 0/34626.
+litrun: >=1 3833 (11.1%), mean|>=1 2.33, mean 0.26.
+abutting 30793/34625 (88.9%).
+verdict: (1) extend pre-check GREEN (81% <=8B); (2) J4-gate
+WEAK (11% litrun, 0 chw wins). files: orc_dump.c, t4take.log
+(34626), text-l1.orc/.port (excl-regen), dump.out (excl).

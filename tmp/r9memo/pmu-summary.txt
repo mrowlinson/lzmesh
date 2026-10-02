@@ -1,0 +1,17 @@
+# pmu9 summary (SUPERADD-WHY; verdict: HINT-SUPERADD)
+
+matrix: sides base/l9/mix1/union x modes branch/l1d/bottlenecks
+x r1..3, 300 reps mixed-L1 bench -l 1, taskpolicy-t0l0,
+interleaved. 36/36 + 6 extra (4 shuffles + union-r4 + fn64-r2).
+recipe: tmp/p22pmu/opts + run_pmu9.sh/agg9.py/join9.py (this dir).
+additivity (union d / sum solo d): branch 0.97 / taken 0.95 /
+loads 1.24 / stores 0.25 / cycles 0.98-1.14.
+retired spreads <=0.44%; ld/st <=0.68%; cycles 1-8% (load).
+contention: 7 kperf fails (sibling PMU, load to 83) + 1 silent-
+empty, all topped-up. era effect: same-binary cycles -7%
+across eras (fn64 r1->r2); retired era-immune.
+shuffle: 5 union layouts, branch +/-0.08%, cycles <=noise.
+bottlenecks: delivery .09-.11 all sides (fracsum 1.000 x12).
+out-exact: every TSV row out=34181 (tsv/ kept).
+excluded (regen/size): traces (deleted), exp/*.xml (~80MB,
+50MB-cap precedent), build/*, bytes/*.

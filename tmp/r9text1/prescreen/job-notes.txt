@@ -1,0 +1,34 @@
+# job-notes.txt (r9-text1 Air prescreen; lane notes from live transcripts)
+
+remote: prescreen (~/Projects/LZMESH-prescreen), host MacBookAir M1 8-core,
+macOS 27.0.1, Apple clang 21.0.0. slot: CLAIM-air-slot.md ABSENT before
+EVERY submit (checked 5x). prescreen + gate remotes idle at start.
+
+## builds (submit 1, exit 0)
+- new enc md5 49ee9409 (= tip 3ef6bdff1) / build exit 0 / warn 0 /
+  bench-new md5 0a20abfa.
+- base enc md5 155d258a (= da1ecef95 union pin) / build exit 0 /
+  warn 0 / bench-base md5 92cb5bbe == R8 union Air bin BIT-IDENTICAL.
+- tree restored to new enc after (md5 re-verified 49ee9409).
+- full logs: build-new.log + build-base.log (this dir).
+
+## byte pins (submit 2, exit 0)
+- 12/12 OK base-vs-new outputs on Air (3 corpora x 4 levels).
+- outlens: text 138269/82232/79704/79169, mixed 87875/34181/32799/
+  32708, zeros 79/27/27/27 (== R8 pins).
+
+## ab1 (submit 3, exit 0)
+- gated A/B 951 (levels 159), RUNS=5 REPS=5 n=25, interleaved.
+- gate PASS 10/10, load1 1.22, pin taskpolicy-t0l0 uniform, rows 90.
+- Backblaze procs present, CPU 1.0%/0.0% (idle).
+- result: text-L1 +8.0% OV (cold-run1) / 3 SEP 15 OV 0 slower.
+
+## ab2 (submit 4, exit 0)
+- same shape. gate PASS, load1 0.98, pin uniform, rows 90.
+- result: text-L1 +8.0% SEP / 3 SEP 15 OV 0 slower.
+
+## pulls + cleanup
+- pulled: port/ab1, port/ab2, build-new.log, build-base.log.
+- surgical-rm after pulls: bench/bench-{base,new}, port_cli-{base,new},
+  port/ab1, port/ab2, build-*.log, src/lzmesh_enc.c.base,
+  /tmp/r9t-enc-new.c. tree left at tip source (enc 49ee9409).

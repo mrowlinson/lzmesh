@@ -1,0 +1,34 @@
+base: runs=5 load1 0.98-0.98 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench-base
+opt : runs=5 load1 0.98-0.98 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench-new
+base cells=18 opt cells=18
+--- text-256k.bin enc ---
+  L0: missing
+  L1: base 103.18 (101.87-104.34) opt 111.46 (109.81-113.02) uplift +8.0% n=25/25 SEPARATED(opt faster)
+  L5: base 95.71 (95.19-96.01) opt 97.66 (93.47-98.04) uplift +2.0% n=25/25 OVERLAP suspect-opt:run4.tsv
+  L9: base 77.09 (76.63-77.35) opt 78.67 (76.14-78.98) uplift +2.0% n=25/25 OVERLAP suspect-opt:run4.tsv
+--- text-256k.bin dec ---
+  L0: missing
+  L1: base 415.97 (407.83-418.76) opt 416.67 (405.45-419.46) uplift +0.2% n=25/25 OVERLAP
+  L5: base 426.62 (422.30-429.55) opt 426.62 (408.77-429.55) uplift +0.0% n=25/25 OVERLAP
+  L9: base 430.29 (425.89-433.73) opt 428.82 (425.89-432.98) uplift -0.3% n=25/25 OVERLAP
+--- mixed-128k.bin enc ---
+  L0: missing
+  L1: base 135.28 (133.21-136.46) opt 142.21 (138.49-144.38) uplift +5.1% n=25/25 SEPARATED(opt faster)
+  L5: base 117.48 (116.60-118.21) opt 120.31 (118.30-121.29) uplift +2.4% n=25/25 SEPARATED(opt faster)
+  L9: base 95.93 (92.66-96.88) opt 97.58 (95.16-98.88) uplift +1.7% n=25/25 OVERLAP
+--- mixed-128k.bin dec ---
+  L0: missing
+  L1: base 796.18 (759.42-838.93) opt 801.28 (766.87-822.37) uplift +0.6% n=25/25 OVERLAP
+  L5: base 919.12 (868.06-966.01) opt 925.93 (868.06-973.53) uplift +0.7% n=25/25 OVERLAP
+  L9: base 874.13 (806.45-912.41) opt 874.13 (813.81-896.71) uplift +0.0% n=25/25 OVERLAP
+--- zeros-64k.bin enc ---
+  L0: missing
+  L1: base 3125.00 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift -4.8% n=25/25 OVERLAP
+  L5: base 3125.00 (2976.19-3125.00) opt 3125.00 (2976.19-3125.00) uplift +0.0% n=25/25 OVERLAP
+  L9: base 2976.19 (2976.19-3125.00) opt 3125.00 (2976.19-3125.00) uplift +5.0% n=25/25 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: missing
+  L1: base 62500.00 (31250.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift -50.0% n=25/25 OVERLAP
+  L5: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=25/25 OVERLAP
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=25/25 OVERLAP
+verdicts: 3 SEPARATED, 15 OVERLAP

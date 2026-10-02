@@ -1,0 +1,67 @@
+tag,mode,side,reps,metric,display,nbuckets,sum
+base-branch-mx,branch,port,300,branch,"Branches",809,6.34175e+08
+base-branch-mx,branch,port,300,cycle,"Cycles",822,9.48287e+08
+base-branch-mx,branch,port,300,taken_branch,"Taken Branches",791,3.78857e+08
+base-l1d-mx,l1d,port,300,cycle,"Cycles",828,9.27363e+08
+base-l1d-mx,l1d,port,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",753,5.10882e+07
+base-l1d-mx,l1d,port,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",756,5.32546e+07
+base-l1d-mx,l1d,port,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",719,3.79342e+07
+base-l1d-mx,l1d,port,300,ld_uop_spec,"Load Micro-operations (Speculative)",823,9.82985e+08
+base-l1d-mx,l1d,port,300,st_uop_spec,"Store Micro-operations (Speculative)",813,6.18673e+08
+base-branch-tx,branch,port,200,branch,"Branches",1481,1.14025e+09
+base-branch-tx,branch,port,200,cycle,"Cycles",1507,1.63192e+09
+base-branch-tx,branch,port,200,taken_branch,"Taken Branches",1429,6.45985e+08
+vf6-branch-mx,branch,port,300,branch,"Branches",515,5.93707e+08
+vf6-branch-mx,branch,port,300,cycle,"Cycles",516,8.24729e+08
+vf6-branch-mx,branch,port,300,taken_branch,"Taken Branches",510,3.39788e+08
+vf6-l1d-mx,l1d,port,300,cycle,"Cycles",890,8.79464e+08
+vf6-l1d-mx,l1d,port,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",748,3.43765e+07
+vf6-l1d-mx,l1d,port,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",710,4.41134e+07
+vf6-l1d-mx,l1d,port,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",654,1.87981e+07
+vf6-l1d-mx,l1d,port,300,ld_uop_spec,"Load Micro-operations (Speculative)",866,9.66508e+08
+vf6-l1d-mx,l1d,port,300,st_uop_spec,"Store Micro-operations (Speculative)",850,4.58272e+08
+vf6-branch-tx,branch,port,200,branch,"Branches",1478,1.08779e+09
+vf6-branch-tx,branch,port,200,cycle,"Cycles",1481,1.47974e+09
+vf6-branch-tx,branch,port,200,taken_branch,"Taken Branches",1448,5.93836e+08
+vstored-branch-mx,branch,port,300,branch,"Branches",623,6.41404e+08
+vstored-branch-mx,branch,port,300,cycle,"Cycles",625,9.12183e+08
+vstored-branch-mx,branch,port,300,taken_branch,"Taken Branches",601,3.9543e+08
+vj4-branch-mx,branch,port,300,branch,"Branches",594,6.33718e+08
+vj4-branch-mx,branch,port,300,cycle,"Cycles",601,9.24028e+08
+vj4-branch-mx,branch,port,300,taken_branch,"Taken Branches",576,3.78815e+08
+vj4-l1d-mx,l1d,port,300,cycle,"Cycles",969,9.95309e+08
+vj4-l1d-mx,l1d,port,300,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",871,5.15779e+07
+vj4-l1d-mx,l1d,port,300,l1d_miss_st_spec,"L1D Store Misses (Speculative)",846,5.82527e+07
+vj4-l1d-mx,l1d,port,300,l1d_writeback,"L1D Cache Writebacks (Speculative)",772,3.82586e+07
+vj4-l1d-mx,l1d,port,300,ld_uop_spec,"Load Micro-operations (Speculative)",949,9.85986e+08
+vj4-l1d-mx,l1d,port,300,st_uop_spec,"Store Micro-operations (Speculative)",944,6.19014e+08
+vstored-l1d-mx2,l1d,port,1000,cycle,"Cycles",2358,3.06647e+09
+vstored-l1d-mx2,l1d,port,1000,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1934,1.68304e+08
+vstored-l1d-mx2,l1d,port,1000,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1880,1.76637e+08
+vstored-l1d-mx2,l1d,port,1000,l1d_writeback,"L1D Cache Writebacks (Speculative)",1667,1.21632e+08
+vstored-l1d-mx2,l1d,port,1000,ld_uop_spec,"Load Micro-operations (Speculative)",2294,3.03801e+09
+vstored-l1d-mx2,l1d,port,1000,st_uop_spec,"Store Micro-operations (Speculative)",2276,2.03233e+09
+vstored-branch-tx2,branch,port,600,branch,"Branches",2764,3.4313e+09
+vstored-branch-tx2,branch,port,600,cycle,"Cycles",2775,4.67247e+09
+vstored-branch-tx2,branch,port,600,taken_branch,"Taken Branches",2677,1.99971e+09
+vj4-branch-tx2,branch,port,600,branch,"Branches",3309,3.4013e+09
+vj4-branch-tx2,branch,port,600,cycle,"Cycles",3343,4.83946e+09
+vj4-branch-tx2,branch,port,600,taken_branch,"Taken Branches",3174,1.92807e+09
+baseB-branch,branch,port,1000,branch,"Branches",10728,1.90134e+09
+baseB-branch,branch,port,1000,cycle,"Cycles",12675,4.04158e+09
+baseB-branch,branch,port,1000,taken_branch,"Taken Branches",9118,1.15962e+09
+baseB-l1d,l1d,port,1000,cycle,"Cycles",9560,3.95165e+09
+baseB-l1d,l1d,port,1000,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",4556,2.15807e+08
+baseB-l1d,l1d,port,1000,l1d_miss_st_spec,"L1D Store Misses (Speculative)",5102,3.60292e+08
+baseB-l1d,l1d,port,1000,l1d_writeback,"L1D Cache Writebacks (Speculative)",3509,1.83781e+08
+baseB-l1d,l1d,port,1000,ld_uop_spec,"Load Micro-operations (Speculative)",8922,3.94071e+09
+baseB-l1d,l1d,port,1000,st_uop_spec,"Store Micro-operations (Speculative)",7522,1.87191e+09
+vf6B-branch,branch,port,1000,branch,"Branches",5534,1.93424e+09
+vf6B-branch,branch,port,1000,cycle,"Cycles",6027,3.65673e+09
+vf6B-branch,branch,port,1000,taken_branch,"Taken Branches",4965,1.1966e+09
+vf6B-l1d,l1d,port,1000,cycle,"Cycles",2752,3.57833e+09
+vf6B-l1d,l1d,port,1000,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2425,2.22782e+08
+vf6B-l1d,l1d,port,1000,l1d_miss_st_spec,"L1D Store Misses (Speculative)",2421,3.81138e+08
+vf6B-l1d,l1d,port,1000,l1d_writeback,"L1D Cache Writebacks (Speculative)",2200,2.0038e+08
+vf6B-l1d,l1d,port,1000,ld_uop_spec,"Load Micro-operations (Speculative)",2707,3.90416e+09
+vf6B-l1d,l1d,port,1000,st_uop_spec,"Store Micro-operations (Speculative)",2639,1.87572e+09

@@ -1,0 +1,12 @@
+Q9 mx1 enc=1 a12=0 a18=0 a19=0 a38=0 a21=0 a23=0 a27=0 a29=0 a30=0 a32=0 a33=0 at5=0 at19=1 am6=0 am=0 a35=0 arest=0
+Q9 mx1 w6miss=1 w6hit=0 f6calls=1 f6hit=1 f6full=0 f6hitj=292 f6slots=524288 f6n=131072
+Q9 mx1 j4call=1594 j4hit=46 takes=5178 reptk=41 stored=131072 h3s=1 h3p=3
+Q9R mx1 in=131072 out=34181
+Q9 tx1 enc=1 a12=0 a18=0 a19=0 a38=0 a21=0 a23=0 a27=0 a29=0 a30=0 a32=0 a33=0 at5=0 at19=1 am6=0 am=0 a35=0 arest=0
+Q9 tx1 w6miss=1 w6hit=0 f6calls=1 f6hit=1 f6full=0 f6hitj=12 f6slots=1048576 f6n=262144
+Q9 tx1 j4call=3894 j4hit=184 takes=34626 reptk=102 stored=262144 h3s=1 h3p=5
+Q9R tx1 in=262144 out=82232
+Q9 z1 enc=1 a12=0 a18=0 a19=0 a38=0 a21=0 a23=0 a27=0 a29=0 a30=0 a32=0 a33=0 at5=0 at19=0 am6=0 am=0 a35=0 arest=1
+Q9 z1 w6miss=0 w6hit=0 f6calls=0 f6hit=0 f6full=0 f6hitj=0 f6slots=0 f6n=0
+Q9 z1 j4call=0 j4hit=0 takes=0 reptk=0 stored=0 h3s=0 h3p=0
+Q9R z1 in=65536 out=27

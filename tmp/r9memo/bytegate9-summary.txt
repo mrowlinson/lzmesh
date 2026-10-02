@@ -1,0 +1,18 @@
+# bytegate9 (SUPERADD-WHY variant rig; checkpoint1 2026-10-02T09:41Z)
+
+variants (enc.c via git show; md5 == R8 pins):
+- base: 22665c5d8 ac44f320 (19249 ln)
+- l9only: af9bbefe8 df932e81 (19419 ln)
+- mix1only: 5d1b8dbfa 0cd1b97a (19416 ln)
+- union: da1ecef95 155d258a (19586 ln)
+
+builds (cc -O2 -std=c11 -Wall -Wextra -Iport/include):
+- cli-base/l9/mix1/union rc 0 x4, warn 0 x4
+- bench-base rc 0 (smoke mixed-L1 out 34181, ~1.4ms/rep)
+
+bytes (cli cross-variant vs base, mixed-128k + text-256k x e01/e05/e09):
+- outlens 6/6 == R8 pins (34181/32799/32708/82232/79704/79169)
+- cmp IDENT 18/18 (3 variants x 6 cells vs base)
+
+flag-off ident: port/ ZERO-diff vs da1ecef95 (this lane builds copies only).
+regen excluded from commit: var/enc-*.c var/build/* var/bytes/*.

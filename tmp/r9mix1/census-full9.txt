@@ -1,0 +1,14 @@
+cells=3196 seeds=0..16
+  done=500
+  done=1000
+  done=1500
+  done=2000
+  done=2500
+  done=3000
+AGG a12=175 a18=31 a19=0 a21=114 a23=13 a27=19 a29=40 a30=0 a32=0 a33=0 a35=9 a38=251 am=13 am6=2 arest=370 at19=1793 at5=0 enc=3162 f6calls=70 f6full=23 f6hit=47 f6hitj=12589 f6n=6736096 f6slots=23855104 h3p=224 h3s=2480 j4call=7478 j4hit=368 reptk=10905 stored=9254623 takes=389056 w6hit=2 w6miss=1815
+ARMS NONE=366 a12=175 a18=31 a21=114 a23=13 a27=19 a29=40 a35=9 a38=251 am=13 am6=2 arest=370 at19=1793
+F6CELLS=68
+F6HIT=47 F6FULL=21 hitj_med=13 hitj_max=4105
+F6SLOTS_SUM=23855104 (~190.8MB malloc-total)
+HITJ_BK_lt64=40 lt512=3 lt4k=3 lt32k=1 lt256k=0 ge=0
+BAD=0

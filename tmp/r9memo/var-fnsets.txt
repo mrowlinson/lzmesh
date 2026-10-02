@@ -1,0 +1,34 @@
+# var-fnsets (diff -U0 -F; checkpoint1 2026-10-02T09:41Z)
+
+L9 side: 32 hunks, 11 fns:
+- lzmesh_u2_maxd_ok (1)
+- lzmesh_vconsume_u21_newmatch_veto (1, +19 pure-add)
+- lzmesh_u37_rep_best (2)
+- lzmesh_u37_rep_best_r0 (2)
+- lzmesh_u37_rep_best_r1 (3)
+- lzmesh_i5_direct (2)
+- lzmesh_i5_span (5)
+- lzmesh_i5_flood (8)
+- lzmesh_t4_hash_win (1)
+- lzmesh_u37_parse (4)
+- lzmesh_h3_split (3)
+
+MIX1 side: 14 hunks, 5 regions + EOF-add:
+- lzmesh_s2_mx_link (1)
+- lzmesh_u37_slot_best_r1 (1)
+- lzmesh_u37_best (4)
+- lzmesh_h1_store_visit (2)
+- lzmesh_h1_catchup (5)
+- EOF +124 (new fns post-u38_emit; nearest label u38_layout)
+
+intersection: EMPTY (0 shared functions; matches R8 parent merge claim).
+hunk sum 32+14=46 == union (parent claim).
+
+mixed-L1 liveness hypothesis (to bed, NOT assumed):
+- L9 DEAD@L1: i5_direct/span/flood (R8 i58: L1 all-zero).
+- L9 LIVE@L1?: rep_best* (r0 pair on L1 path), u37_parse, h3_split,
+  t4_hash_win, u2_maxd_ok, vconsume veto (L1 veto? check).
+- MIX1 LIVE@L1: u37_best (dispatch reorder), h1_store_visit/catchup
+  (D1/nowin/dehoist), s2_mx_link, EOF fns; slot_best_r1 1 hunk (check).
+- shared caller: u37_parse inlines both sides' callees (R8 L5WHY:
+  all helpers inline into 53KB parse). synergy-vs-layout beds decide.

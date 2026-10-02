@@ -1,0 +1,25 @@
+# q-r9-mix1-2 summary (bed record; answer: main tmp/hints/answers/)
+
+inputs: A-early6/B-nofresh6 .bin copied ex q-r9-mix1-1
+(sha256 86886d19…/ea113e76… verified). mkAB.py seed 9E3779B9.
+fix: 65a21606a:port/src/lzmesh_enc.c md5 8dd60984cdab37e71a1890d6d60e8707
+(F6-PRE +23/-0; dec.c/include identical base..fix).
+builds: orc_loop = cc -O2 orc_loop.c (wt tmp/p22pmu).
+ploop-fix = cc -O2 -std=c11 -Iport/include port_loop.c fix-enc.c
+port/src/lzmesh_dec.c (wt tmp/p22pmu + wt port/).
+runs: 5 rounds interleaved orc-A/orc-B/port-A/port-B x -n 10
+-l 1 (n=50 enc each). taskpolicy -t 0 -l 0. load 9.6.
+bytes: out 131078 all 4 cells, det-OK 200/200.
+medians (enc ns): port-A 215500 (205-240k, min 197k) vs base
+330000 (319-339k): -34.7%, IQRs disjoint. port-B 1111000
+(1076-1169k, min 1048k) vs base 1263000 (1164-1376k, min
+1047k): med -12.0%, min +0.1%. orc-A 156000 vs 160000
+(-2.5%); orc-B 158000 vs 157000 (+0.6%) FLAT.
+hint: A-cliff mostly gone (2.06x->1.38x vs oracle, 65% gap
+closed, residual planning/parse). B floor flat (+0.1%; med
+-12% = quieter box, IQR 212k->93k); prefilter price invisible
+in wall time; B excess still fallback scan+table. no B regress.
+files: A/B .bin, mkAB.py, orc_loop.c, fix-enc.c (provenance),
+tsv/ (20 enc-only .tsv; base bed TSVs carry +10 dec rows each,
+ignored: enc reps ran first, unaffected). binaries/logs untracked.
+sidecar: r9-memo2 post-FINAL append (orig memo idle, claim stale).
