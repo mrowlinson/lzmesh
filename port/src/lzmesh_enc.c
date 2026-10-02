@@ -8738,15 +8738,50 @@ static int lzmesh_u35_lengths(const uint8_t *s, size_t n, uint8_t *lens,
     uint16_t tcodes[256], tmcodes[11];
     unsigned tbitc[8], tused, ttot;
     uint64_t tctot, tdata;
+    /* R12-L0-H1 (C-FREQ): extra histogram lanes (see below). */
+    uint32_t f1[256], f2[256], f3[256];
     unsigned u10 = 0u, i, k;
     if (s == NULL || lens == NULL || codes == NULL || mlens == NULL
         || mcodes == NULL || vals == NULL || used == NULL || bitc == NULL
         || ctot == NULL || n == 0u || ncap == 0u || n > ncap)
         return 0;
-    for (i = 0u; i < 256u; i++)
-        freq[i] = 0u;
-    for (i = 0u; i < (unsigned)n; i++)
-        freq[s[i]]++;
+    /* R12-L0-H1 (C-FREQ): 4-lane unrolled histogram. The scalar
+     * freq[s[i]]++ is a load-add-store dependency chain (~31%
+     * mixed / ~20% text L0-enc time, sample + PMU). 4 independent
+     * tables x 4-way unroll break the chain; histogram sums
+     * commute so the combine is exact. Each lane <= n <= ncap
+     * (no u32 overflow); tail handles n%4 (n<4 possible: layout
+     * rejects later, freq must still be exact here). N-GATE: the
+     * 3 extra tables + combine cost ~1800 fixed ops, a net loss
+     * under ~700B (L1 per-block litbufs; PMU +1.8% cyc mixed-L1
+     * ungated) => scalar-verbatim under 1024B, 4-lane above.
+     * Matrix L0 blocks are all >= 16385B (prize intact). */
+    if ((unsigned)n < 1024u) {
+        for (i = 0u; i < 256u; i++)
+            freq[i] = 0u;
+        for (i = 0u; i < (unsigned)n; i++)
+            freq[s[i]]++;
+    } else {
+        for (i = 0u; i < 256u; i++) {
+            freq[i] = 0u;
+            f1[i] = 0u;
+            f2[i] = 0u;
+            f3[i] = 0u;
+        }
+        {
+            unsigned n4 = (unsigned)n, m4 = n4 & ~3u;
+            for (i = 0u; i < m4; i += 4u) {
+                freq[s[i]]++;
+                f1[s[i + 1u]]++;
+                f2[s[i + 2u]]++;
+                f3[s[i + 3u]]++;
+            }
+            for (; i < n4; i++)
+                freq[s[i]]++;
+            for (i = 0u; i < 256u; i++)
+                freq[i] += f1[i] + f2[i] + f3[i];
+        }
+    }
     for (i = 0u; i < 256u; i++) {
         if (freq[i] != 0u)
             u10++;
@@ -9089,6 +9124,36 @@ lzmesh_u35_acc_put_fast(lzmesh_u35_acc *a, unsigned *pos,
     *pos += n;
 }
 
+/* R12-L0-H2 (C-PUT): L0/litonly data-put clone. Contract: e =
+ * code | len<<16 with len in 1..10 (u35_lengths success: s3/PM
+ * depths 1..10 for all freq>0 syms, rank_assign covers every used
+ * sym or leaves s3/PM depths in place, mx<=wbound<=10 gate; every
+ * input byte has freq>0) and code < 2^len (pack1_canon gate
+ * code<(1u<<len) + Kraft gate; rev preserves bit width; codes[]
+ * zero for unused syms, which never appear in the stream). Drops
+ * the dead n==32/n>32 arms + the mask vs acc_put_fast (a clone,
+ * NOT acc_put: the P16 unit contract pins acc_put's generic
+ * mask). Keeps the n==0 no-op (degenerate-table safety, never
+ * taken on solved tables) + the drain (the write itself) with
+ * acc/nbits/pos math verbatim. Same puts, same order => identical
+ * bytes. nbits<=31 before put + len<=10 keeps acc < 2^64. */
+static inline __attribute__((always_inline)) void
+lzmesh_u35_acc_put_l0(lzmesh_u35_acc *a, unsigned *pos, uint32_t e) {
+    unsigned n = e >> 16;
+    if (n == 0u)
+        return;
+    if (a->nbits >= 32u) {
+        uint32_t w = (uint32_t)a->acc;
+        memcpy(a->out, &w, 4u);
+        a->out += 4;
+        a->acc >>= 32;
+        a->nbits -= 32u;
+    }
+    a->acc |= (uint64_t)(e & 0xFFFFu) << a->nbits;
+    a->nbits += n;
+    *pos += n;
+}
+
 /* R9-TEXT1-E1: outline acc_put kept for the 20+ cold sites (thin
  * wrapper; fast inlines here too, 1 copy). */
 static void lzmesh_u35_acc_put(lzmesh_u35_acc *a, unsigned *pos,
@@ -9180,8 +9245,14 @@ static size_t lzmesh_r2_emit_write(uint8_t *dst, size_t dst_capacity,
         uacc[k].nbits = 0u;
         uacc[k].out = dst + bo + start[k];
     }
-    for (i = 0u; i < (unsigned)payload; i++)
-        dst[bo + i] = 0u; /* zero lanes (pads stay 0: PAD1=hi=0) */
+    /* R12-L0-H3 (C-ZERO, R4-ENC0 proof adopted): zero-lanes loop
+     * DELETED. Post-P6-W4 (word-acc era) every lane byte is written
+     * exactly once by acc_flush (per-lane total==bitc[k], out starts
+     * at the lane base, sequential, no gaps; header/tok/len/index/
+     * footer sit outside [bo,bo+payload)); tail partials have hi-0
+     * (acc starts 0, only valid bits ORed) so pads-OR reads the same
+     * byte as zero-then-OR; no read of dst lanes happens between.
+     * ~0.3% (sample), kept for the traffic cut, gate-held. */
     for (i = 0u; i < 11u; i++)
         lzmesh_u35_acc_put(&uacc[0], &pos[0], mlens[i], 3u);
     { /* 32b bitmap LSB-first: recompute from lens (single source) */
@@ -9205,29 +9276,62 @@ static size_t lzmesh_r2_emit_write(uint8_t *dst, size_t dst_capacity,
     { /* R2-STORE V2d: x8 lane unroll. Puts to the same lane keep
        * program order (sequential i); lanes are independent accs so
        * the interleave is unobservable. Fixed lane index per slot
-       * drops the i&7 address dance. Tail handles size%8. */
+       * drops the i&7 address dance. Tail handles size%8.
+       * R12-L0-H2 (C-PUT): single combined code|len table (1 load
+       * vs 2: codes[]+lens[] lived on separate lines) + the l0
+       * mask-free put clone (contract at its decl). Meta/bitmap
+       * puts above keep stock acc_put (other n contracts).
+       * SIZE-GATE: the 256-entry build is a net loss under ~300B
+       * (L1 small litbuf emits) => stock-verbatim loop below 512B,
+       * ctab+clone above. Matrix L0 blocks all >= 16385B. */
         unsigned n8 = (unsigned)size, m8 = n8 & ~7u;
-        for (i = 0u; i < m8; i += 8u) {
-            lzmesh_u35_acc_put(&uacc[0], &pos[0], codes[src[i]],
-                               lens[src[i]]);
-            lzmesh_u35_acc_put(&uacc[1], &pos[1], codes[src[i + 1u]],
-                               lens[src[i + 1u]]);
-            lzmesh_u35_acc_put(&uacc[2], &pos[2], codes[src[i + 2u]],
-                               lens[src[i + 2u]]);
-            lzmesh_u35_acc_put(&uacc[3], &pos[3], codes[src[i + 3u]],
-                               lens[src[i + 3u]]);
-            lzmesh_u35_acc_put(&uacc[4], &pos[4], codes[src[i + 4u]],
-                               lens[src[i + 4u]]);
-            lzmesh_u35_acc_put(&uacc[5], &pos[5], codes[src[i + 5u]],
-                               lens[src[i + 5u]]);
-            lzmesh_u35_acc_put(&uacc[6], &pos[6], codes[src[i + 6u]],
-                               lens[src[i + 6u]]);
-            lzmesh_u35_acc_put(&uacc[7], &pos[7], codes[src[i + 7u]],
-                               lens[src[i + 7u]]);
+        if (n8 < 512u) {
+            for (i = 0u; i < m8; i += 8u) {
+                lzmesh_u35_acc_put(&uacc[0], &pos[0], codes[src[i]],
+                                   lens[src[i]]);
+                lzmesh_u35_acc_put(&uacc[1], &pos[1], codes[src[i + 1u]],
+                                   lens[src[i + 1u]]);
+                lzmesh_u35_acc_put(&uacc[2], &pos[2], codes[src[i + 2u]],
+                                   lens[src[i + 2u]]);
+                lzmesh_u35_acc_put(&uacc[3], &pos[3], codes[src[i + 3u]],
+                                   lens[src[i + 3u]]);
+                lzmesh_u35_acc_put(&uacc[4], &pos[4], codes[src[i + 4u]],
+                                   lens[src[i + 4u]]);
+                lzmesh_u35_acc_put(&uacc[5], &pos[5], codes[src[i + 5u]],
+                                   lens[src[i + 5u]]);
+                lzmesh_u35_acc_put(&uacc[6], &pos[6], codes[src[i + 6u]],
+                                   lens[src[i + 6u]]);
+                lzmesh_u35_acc_put(&uacc[7], &pos[7], codes[src[i + 7u]],
+                                   lens[src[i + 7u]]);
+            }
+            for (i = m8; i < n8; i++)
+                lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
+                                   codes[src[i]], lens[src[i]]);
+        } else {
+            uint32_t ctab[256];
+            for (i = 0u; i < 256u; i++)
+                ctab[i] = (uint32_t)codes[i] | ((uint32_t)lens[i] << 16);
+            for (i = 0u; i < m8; i += 8u) {
+                lzmesh_u35_acc_put_l0(&uacc[0], &pos[0], ctab[src[i]]);
+                lzmesh_u35_acc_put_l0(&uacc[1], &pos[1],
+                                      ctab[src[i + 1u]]);
+                lzmesh_u35_acc_put_l0(&uacc[2], &pos[2],
+                                      ctab[src[i + 2u]]);
+                lzmesh_u35_acc_put_l0(&uacc[3], &pos[3],
+                                      ctab[src[i + 3u]]);
+                lzmesh_u35_acc_put_l0(&uacc[4], &pos[4],
+                                      ctab[src[i + 4u]]);
+                lzmesh_u35_acc_put_l0(&uacc[5], &pos[5],
+                                      ctab[src[i + 5u]]);
+                lzmesh_u35_acc_put_l0(&uacc[6], &pos[6],
+                                      ctab[src[i + 6u]]);
+                lzmesh_u35_acc_put_l0(&uacc[7], &pos[7],
+                                      ctab[src[i + 7u]]);
+            }
+            for (i = m8; i < n8; i++)
+                lzmesh_u35_acc_put_l0(&uacc[i & 7u], &pos[i & 7u],
+                                      ctab[src[i]]);
         }
-        for (i = m8; i < n8; i++)
-            lzmesh_u35_acc_put(&uacc[i & 7u], &pos[i & 7u],
-                               codes[src[i]], lens[src[i]]);
     }
     for (k = 0u; k < 8u; k++)
         lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain before guard/pads */
