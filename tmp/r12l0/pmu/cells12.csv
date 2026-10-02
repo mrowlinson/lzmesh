@@ -1,0 +1,31 @@
+tag,mode,cell,reps,metric,sum,per_enc,per_byte,note
+mL0-base,branch,mixed-L0-enc,1500,branches,1.08593e+09,723953,5.52,base 41ec58b7
+mL0-base,branch,mixed-L0-enc,1500,cycles,2.33628e+09,1557520,11.88,
+mL0-base,branch,mixed-L0-enc,1500,taken,6.28423e+08,418949,3.20,
+tL0-base,branch,text-L0-enc,1500,branches,1.62504e+09,1083360,4.13,
+tL0-base,branch,text-L0-enc,1500,cycles,3.13830e+09,2092200,7.98,
+tL0-base,branch,text-L0-enc,1500,taken,1.01531e+09,676873,2.58,
+mL1-base,branch,mixed-L1-enc,800,branches,1.49380e+09,1867250,14.24,
+mL1-base,branch,mixed-L1-enc,800,cycles,2.32916e+09,2911450,22.21,
+mL1-base,branch,mixed-L1-enc,800,taken,7.82382e+08,977978,7.46,
+mL1-base2,branch,mixed-L1-enc,800,branches,1.48907e+09,1861338,14.20,base rerun: br -0.3% cyc +2.9% taken -0.6% (cyc noisy +-3%)
+mL1-base2,branch,mixed-L1-enc,800,cycles,2.39643e+09,2995538,22.85,
+mL1-base2,branch,mixed-L1-enc,800,taken,7.77325e+08,971656,7.41,
+mL0-ungated,branch,mixed-L0-enc,1500,branches,8.20700e+08,547133,4.17,H123 ungated 0b3e17ca: br -24.4% cyc -27.9% taken -37.6%
+mL0-ungated,branch,mixed-L0-enc,1500,cycles,1.68377e+09,1122513,8.56,
+mL0-ungated,branch,mixed-L0-enc,1500,taken,3.92411e+08,261607,2.00,
+tL0-ungated,branch,text-L0-enc,1500,branches,1.09503e+09,730020,2.79,H123 ungated: br -32.6% cyc -19.8% taken -47.0%
+tL0-ungated,branch,text-L0-enc,1500,cycles,2.51536e+09,1676907,6.40,
+tL0-ungated,branch,text-L0-enc,1500,taken,5.38569e+08,359046,1.37,
+mL1-ungated,branch,mixed-L1-enc,800,branches,1.49796e+09,1872450,14.28,H123 ungated: br +0.28% cyc +1.79% taken +0.32% (small-litbuf overhead)
+mL1-ungated,branch,mixed-L1-enc,800,cycles,2.37075e+09,2963438,22.61,
+mL1-ungated,branch,mixed-L1-enc,800,taken,7.84913e+08,981141,7.48,
+mL0-gated,branch,mixed-L0-enc,1500,branches,8.24209e+08,549473,4.19,H123 gated 5c35b9af: br -24.1% cyc -28.9% taken -37.2% (prize intact)
+mL0-gated,branch,mixed-L0-enc,1500,cycles,1.65992e+09,1106613,8.44,
+mL0-gated,branch,mixed-L0-enc,1500,taken,3.94437e+08,262958,2.01,
+mL1-gated,branch,mixed-L1-enc,800,branches,1.49247e+09,1865588,14.23,H123 gated: br -0.09% cyc +0.82% taken -0.46% (neutral; cyc in +-3% noise)
+mL1-gated,branch,mixed-L1-enc,800,cycles,2.34834e+09,2935425,22.39,
+mL1-gated,branch,mixed-L1-enc,800,taken,7.78841e+08,973551,7.43,
+tL0-gated,branch,text-L0-enc,1500,branches,1.08912e+09,726080,2.77,H123 gated: br -33.0% cyc -20.2% taken -47.7% (prize intact)
+tL0-gated,branch,text-L0-enc,1500,cycles,2.50441e+09,1669607,6.37,
+tL0-gated,branch,text-L0-enc,1500,taken,5.31115e+08,354077,1.35,
