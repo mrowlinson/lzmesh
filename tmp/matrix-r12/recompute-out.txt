@@ -1,0 +1,104 @@
+WARN tmp/matrix-r12/ev/matrix/port/run1.tsv: ns==0 skipped (zeros-64k.bin L0 dec)
+WARN tmp/matrix-r12/ev/matrix/port/run1.tsv: ns==0 skipped (zeros-64k.bin L0 dec)
+WARN tmp/matrix-r12/ev/matrix/port/run10.tsv: ns==0 skipped (zeros-64k.bin L0 dec)
+WARN tmp/matrix-r12/ev/matrix/port/run5.tsv: ns==0 skipped (zeros-64k.bin L0 dec)
+WARN tmp/matrix-r12/ev/matrix/port/run7.tsv: ns==0 skipped (zeros-64k.bin L0 dec)
+WARN tmp/matrix-r12/ev/matrix/port/run8.tsv: ns==0 skipped (zeros-64k.bin L0 dec)
+== row-count audit (want 168 per run per side) ==
+  port/run1.tsv: 168
+  port/run10.tsv: 168
+  port/run2.tsv: 168
+  port/run3.tsv: 168
+  port/run4.tsv: 168
+  port/run5.tsv: 168
+  port/run6.tsv: 168
+  port/run7.tsv: 168
+  port/run8.tsv: 168
+  port/run9.tsv: 168
+  apple/run1.tsv: 168
+  apple/run10.tsv: 168
+  apple/run2.tsv: 168
+  apple/run3.tsv: 168
+  apple/run4.tsv: 168
+  apple/run5.tsv: 168
+  apple/run6.tsv: 168
+  apple/run7.tsv: 168
+  apple/run8.tsv: 168
+  apple/run9.tsv: 168
+row-audit: PASS
+== header audit (bins must differ port vs apple; pins uniform) ==
+  port: bins=['/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench']
+  port: pins=['taskpolicy-t0l0']
+    run1.tsv: loadavg=1.19 1.21 1.17 ncpu 8 pin taskpolicy-t0l0 side=port run 1-of-10 reps 7 levels 0159 order [port apple]
+    run10.tsv: loadavg=1.70 1.36 1.24 ncpu 8 pin taskpolicy-t0l0 side=port run 10-of-10 reps 7 levels 0159 order [apple port]
+    run2.tsv: loadavg=1.16 1.20 1.17 ncpu 8 pin taskpolicy-t0l0 side=port run 2-of-10 reps 7 levels 0159 order [apple port]
+    run3.tsv: loadavg=1.13 1.17 1.16 ncpu 8 pin taskpolicy-t0l0 side=port run 3-of-10 reps 7 levels 0159 order [port apple]
+    run4.tsv: loadavg=1.27 1.19 1.17 ncpu 8 pin taskpolicy-t0l0 side=port run 4-of-10 reps 7 levels 0159 order [apple port]
+    run5.tsv: loadavg=1.14 1.16 1.16 ncpu 8 pin taskpolicy-t0l0 side=port run 5-of-10 reps 7 levels 0159 order [port apple]
+    run6.tsv: loadavg=1.10 1.16 1.16 ncpu 8 pin taskpolicy-t0l0 side=port run 6-of-10 reps 7 levels 0159 order [apple port]
+    run7.tsv: loadavg=1.10 1.15 1.16 ncpu 8 pin taskpolicy-t0l0 side=port run 7-of-10 reps 7 levels 0159 order [port apple]
+    run8.tsv: loadavg=1.31 1.20 1.17 ncpu 8 pin taskpolicy-t0l0 side=port run 8-of-10 reps 7 levels 0159 order [apple port]
+    run9.tsv: loadavg=1.49 1.27 1.20 ncpu 8 pin taskpolicy-t0l0 side=port run 9-of-10 reps 7 levels 0159 order [port apple]
+  apple: bins=['/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/abench']
+  apple: pins=['taskpolicy-t0l0']
+    run1.tsv: loadavg=1.19 1.21 1.17 ncpu 8 pin taskpolicy-t0l0 side=apple run 1-of-10 reps 7 levels 0159 order [port apple]
+    run10.tsv: loadavg=1.70 1.36 1.24 ncpu 8 pin taskpolicy-t0l0 side=apple run 10-of-10 reps 7 levels 0159 order [apple port]
+    run2.tsv: loadavg=1.16 1.20 1.17 ncpu 8 pin taskpolicy-t0l0 side=apple run 2-of-10 reps 7 levels 0159 order [apple port]
+    run3.tsv: loadavg=1.13 1.17 1.16 ncpu 8 pin taskpolicy-t0l0 side=apple run 3-of-10 reps 7 levels 0159 order [port apple]
+    run4.tsv: loadavg=1.27 1.19 1.17 ncpu 8 pin taskpolicy-t0l0 side=apple run 4-of-10 reps 7 levels 0159 order [apple port]
+    run5.tsv: loadavg=1.14 1.16 1.16 ncpu 8 pin taskpolicy-t0l0 side=apple run 5-of-10 reps 7 levels 0159 order [port apple]
+    run6.tsv: loadavg=1.10 1.16 1.16 ncpu 8 pin taskpolicy-t0l0 side=apple run 6-of-10 reps 7 levels 0159 order [apple port]
+    run7.tsv: loadavg=1.10 1.15 1.16 ncpu 8 pin taskpolicy-t0l0 side=apple run 7-of-10 reps 7 levels 0159 order [port apple]
+    run8.tsv: loadavg=1.31 1.20 1.17 ncpu 8 pin taskpolicy-t0l0 side=apple run 8-of-10 reps 7 levels 0159 order [apple port]
+    run9.tsv: loadavg=1.49 1.27 1.20 ncpu 8 pin taskpolicy-t0l0 side=apple run 9-of-10 reps 7 levels 0159 order [port apple]
+== per-cell recompute (port vs Apple) ==
+  text-256k.bin L0 enc: port 376.81 (312.07-386.40) apple 1039.51 (873.82-1082.25) port-vs-apple -63.8% n=70/70 SEPARATED(Apple faster)
+  text-256k.bin L1 enc: port 121.92 (117.65-122.98) apple 325.10 (308.60-326.80) port-vs-apple -62.5% n=70/70 SEPARATED(Apple faster)
+  text-256k.bin L5 enc: port 97.30 (93.32-98.04) apple 245.58 (236.72-247.30) port-vs-apple -60.4% n=70/70 SEPARATED(Apple faster)
+  text-256k.bin L9 enc: port 78.19 (74.65-78.72) apple 226.45 (217.22-228.31) port-vs-apple -65.5% n=70/70 SEPARATED(Apple faster)
+  text-256k.bin L0 dec: port 1272.47 (1121.08-1302.08) apple 2380.95 (2000.00-2475.25) port-vs-apple -46.6% n=70/70 SEPARATED(Apple faster)
+  text-256k.bin L1 dec: port 735.29 (712.05-755.29) apple 1404.49 (1357.96-1420.45) port-vs-apple -47.6% n=70/70 SEPARATED(Apple faster)
+  text-256k.bin L5 dec: port 724.64 (706.02-735.29) apple 1515.15 (1461.99-1533.74) port-vs-apple -52.2% n=70/70 SEPARATED(Apple faster)
+  text-256k.bin L9 dec: port 720.46 (703.44-737.46) apple 1543.21 (1497.01-1553.77) port-vs-apple -53.3% n=70/70 SEPARATED(Apple faster)
+  mixed-128k.bin L0 enc: port 260.42 (247.43-264.27) apple 862.07 (833.33-862.07) port-vs-apple -69.8% n=70/70 SEPARATED(Apple faster)
+  mixed-128k.bin L1 enc: port 156.64 (150.60-159.48) apple 460.41 (435.54-464.68) port-vs-apple -66.0% n=70/70 SEPARATED(Apple faster)
+  mixed-128k.bin L5 enc: port 118.15 (114.57-119.96) apple 347.22 (336.84-355.11) port-vs-apple -66.0% n=70/70 SEPARATED(Apple faster)
+  mixed-128k.bin L9 enc: port 96.75 (91.50-98.35) apple 290.70 (272.15-301.93) port-vs-apple -66.7% n=70/70 SEPARATED(Apple faster)
+  mixed-128k.bin L0 dec: port 1237.62 (1145.75-1250.00) apple 2314.81 (2232.14-2314.81) port-vs-apple -46.5% n=70/70 SEPARATED(Apple faster)
+  mixed-128k.bin L1 dec: port 1041.67 (976.56-1128.19) apple 2427.41 (2272.73-2500.00) port-vs-apple -57.1% n=70/70 SEPARATED(Apple faster)
+  mixed-128k.bin L5 dec: port 1373.63 (1126.13-1488.10) apple 2659.57 (2500.00-2717.39) port-vs-apple -48.4% n=70/70 SEPARATED(Apple faster)
+  mixed-128k.bin L9 dec: port 1231.56 (1059.32-1329.79) apple 2358.49 (2232.14-2403.85) port-vs-apple -47.8% n=70/70 SEPARATED(Apple faster)
+  zeros-64k.bin L0 enc: port 1488.10 (1453.49-1524.39) apple 1953.12 (1838.24-2016.13) port-vs-apple -23.8% n=70/70 SEPARATED(Apple faster)
+  zeros-64k.bin L1 enc: port 2976.19 (2840.91-3125.00) apple 5208.33 (4807.69-5681.82) port-vs-apple -42.9% n=70/70 SEPARATED(Apple faster)
+  zeros-64k.bin L5 enc: port 2976.19 (2840.91-3125.00) apple 5208.33 (4807.69-5208.33) port-vs-apple -42.9% n=70/70 SEPARATED(Apple faster)
+  zeros-64k.bin L9 enc: port 2976.19 (2976.19-3125.00) apple 946.97 (880.73-961.54) port-vs-apple +214.3% n=70/70 SEPARATED(port faster)
+  zeros-64k.bin L0 dec: port 62500.00 (62500.00-62500.00) apple 31250.00 (30208.33-62500.00) port-vs-apple +100.0% n=64/70 OVERLAP
+  zeros-64k.bin L1 dec: port 31250.00 (31250.00-62500.00) apple 5681.82 (2840.91-5681.82) port-vs-apple +450.0% n=70/70 SEPARATED(port faster)
+  zeros-64k.bin L5 dec: port 31250.00 (31250.00-62500.00) apple 5681.82 (2976.19-5738.64) port-vs-apple +450.0% n=70/70 SEPARATED(port faster)
+  zeros-64k.bin L9 dec: port 31250.00 (31250.00-62500.00) apple 5681.82 (2976.19-5681.82) port-vs-apple +450.0% n=70/70 SEPARATED(port faster)
+verdicts: 23 SEPARATED, 1 OVERLAP
+== gap ranking (worst port deficit first) ==
+   1. mixed-128k.bin L0 enc:   -69.8% port     260.42 [    247.43-    264.27] apple     862.07 [    833.33-    862.07] n=70/70 SEPARATED(Apple faster)
+   2. mixed-128k.bin L9 enc:   -66.7% port      96.75 [     91.50-     98.35] apple     290.70 [    272.15-    301.93] n=70/70 SEPARATED(Apple faster)
+   3. mixed-128k.bin L1 enc:   -66.0% port     156.64 [    150.60-    159.48] apple     460.41 [    435.54-    464.68] n=70/70 SEPARATED(Apple faster)
+   4. mixed-128k.bin L5 enc:   -66.0% port     118.15 [    114.57-    119.96] apple     347.22 [    336.84-    355.11] n=70/70 SEPARATED(Apple faster)
+   5. text-256k.bin L9 enc:   -65.5% port      78.19 [     74.65-     78.72] apple     226.45 [    217.22-    228.31] n=70/70 SEPARATED(Apple faster)
+   6. text-256k.bin L0 enc:   -63.8% port     376.81 [    312.07-    386.40] apple    1039.51 [    873.82-   1082.25] n=70/70 SEPARATED(Apple faster)
+   7. text-256k.bin L1 enc:   -62.5% port     121.92 [    117.65-    122.98] apple     325.10 [    308.60-    326.80] n=70/70 SEPARATED(Apple faster)
+   8. text-256k.bin L5 enc:   -60.4% port      97.30 [     93.32-     98.04] apple     245.58 [    236.72-    247.30] n=70/70 SEPARATED(Apple faster)
+   9. mixed-128k.bin L1 dec:   -57.1% port    1041.67 [    976.56-   1128.19] apple    2427.41 [   2272.73-   2500.00] n=70/70 SEPARATED(Apple faster)
+  10. text-256k.bin L9 dec:   -53.3% port     720.46 [    703.44-    737.46] apple    1543.21 [   1497.01-   1553.77] n=70/70 SEPARATED(Apple faster)
+  11. text-256k.bin L5 dec:   -52.2% port     724.64 [    706.02-    735.29] apple    1515.15 [   1461.99-   1533.74] n=70/70 SEPARATED(Apple faster)
+  12. mixed-128k.bin L5 dec:   -48.4% port    1373.63 [   1126.13-   1488.10] apple    2659.57 [   2500.00-   2717.39] n=70/70 SEPARATED(Apple faster)
+  13. mixed-128k.bin L9 dec:   -47.8% port    1231.56 [   1059.32-   1329.79] apple    2358.49 [   2232.14-   2403.85] n=70/70 SEPARATED(Apple faster)
+  14. text-256k.bin L1 dec:   -47.6% port     735.29 [    712.05-    755.29] apple    1404.49 [   1357.96-   1420.45] n=70/70 SEPARATED(Apple faster)
+  15. text-256k.bin L0 dec:   -46.6% port    1272.47 [   1121.08-   1302.08] apple    2380.95 [   2000.00-   2475.25] n=70/70 SEPARATED(Apple faster)
+  16. mixed-128k.bin L0 dec:   -46.5% port    1237.62 [   1145.75-   1250.00] apple    2314.81 [   2232.14-   2314.81] n=70/70 SEPARATED(Apple faster)
+  17. zeros-64k.bin L1 enc:   -42.9% port    2976.19 [   2840.91-   3125.00] apple    5208.33 [   4807.69-   5681.82] n=70/70 SEPARATED(Apple faster)
+  18. zeros-64k.bin L5 enc:   -42.9% port    2976.19 [   2840.91-   3125.00] apple    5208.33 [   4807.69-   5208.33] n=70/70 SEPARATED(Apple faster)
+  19. zeros-64k.bin L0 enc:   -23.8% port    1488.10 [   1453.49-   1524.39] apple    1953.12 [   1838.24-   2016.13] n=70/70 SEPARATED(Apple faster)
+  20. zeros-64k.bin L0 dec:  +100.0% port   62500.00 [  62500.00-  62500.00] apple   31250.00 [  30208.33-  62500.00] n=64/70 OVERLAP
+  21. zeros-64k.bin L9 enc:  +214.3% port    2976.19 [   2976.19-   3125.00] apple     946.97 [    880.73-    961.54] n=70/70 SEPARATED(port faster)
+  22. zeros-64k.bin L1 dec:  +450.0% port   31250.00 [  31250.00-  62500.00] apple    5681.82 [   2840.91-   5681.82] n=70/70 SEPARATED(port faster)
+  23. zeros-64k.bin L5 dec:  +450.0% port   31250.00 [  31250.00-  62500.00] apple    5681.82 [   2976.19-   5738.64] n=70/70 SEPARATED(port faster)
+  24. zeros-64k.bin L9 dec:  +450.0% port   31250.00 [  31250.00-  62500.00] apple    5681.82 [   2976.19-   5681.82] n=70/70 SEPARATED(port faster)
