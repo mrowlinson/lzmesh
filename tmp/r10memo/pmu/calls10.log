@@ -1,0 +1,31 @@
+# calls10.log — r10-memo interpose ground truth (tip @0eb167199)
+
+rig: carry/r4/r4interpose.c (verbatim) + pmu/ip2.c (size hist) + pmu/ip3.c
+(caller-PC). looper: r4dec_loop.c + tip sources. all output-ident.
+method: DEC_LOOP_QUIET=1, per-decode = (n=5 minus n=1)/4 (stdio-free).
+calibration: memcpy/memmove SPLIT untrustworthy (dyld routes all copy
+traffic to a single counter; both-tuple and memcpy-only rigs agree on
+combined totals +-1). combined totals used throughout.
+
+per-decode (n=1/n=5 pairs):
+text9: 72109/216114 -> 36001.25 -> 36001 (32083 tok = 1.1225/tok)
+text5: 73754/221074 -> 36830.0 -> 36830 (32522 tok = 1.1326/tok)
+text1: 84783/254160 -> 42344.25 -> 42344 (34626 tok = 1.2229/tok)
+startup baseline (port_cli no-op): 73. R4 pre-R4 text9: 2.007/tok.
+
+caller-PC split (ip3, -g + lldb ASLR-off + atos; n=1 runs = 2 decodes):
+text9: fast-dge 56572 + gen-dge 7562 + gen-lit 7568 + fast-lit 42 +
+  rep-memmove 236+26 = 72006 (2x36003; interpose 2x36001, jitter 2)
+text5: 56688+8330+8336+232+42+32 (2x36830 EXACT)
+text1: 55004+14226+14234+1224, NO rep-memmove (2x42344 EXACT)
+rep-memmove = compiler-synthesized memmove in recents_rep
+(dec.c:2355 fast / 2595 generic; memmove stubs), fires rep-nonzero only:
+text9 131 (rep0 114/245), text5 132 (rep0 125/257), text1 0 (rep0 103/103).
+
+size hist (ip2, per-decode diffs text9): h0=3187 (generic take0 legs),
+h1=591 h2=46 h3=650 h4=476 h5=2420 h6=1876 h7=9208 h8=6696 h9=4485
+h10=2546 h11=1767 h12=1022 h13=565 h14=301 h15=115 h16+=~60, >64: 0.
+-fno-builtin control: 138942/dec vs 36001 -> +102941 hidden inlined
+idiom-uses (suffix ld64 etc); normal build inlines hot idioms.
+single-fn interpose CORRUPTS (warmup bytes differ): memmove direction
+required (r4 split rig is the validated shape; ip2 fixed likewise).
