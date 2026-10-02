@@ -1,0 +1,11 @@
+{
+ "cells": 3008,
+ "div": 0,
+ "seconds": 4.0,
+ "base": "/Users/meganrowlinson/Projects/LZMESH-batch/port/bench/air/r11lastblock/gates-out/port_cli-base",
+ "new": "/Users/meganrowlinson/Projects/LZMESH-batch/port/bench/air/r11lastblock/gates-out/port_cli-new",
+ "seeds": 4,
+ "seed_offset": 21,
+ "selectors": "e00,e01,e05,e09",
+ "capmode": "exact"
+}
