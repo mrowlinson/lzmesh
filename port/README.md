@@ -101,6 +101,15 @@ Gap-share vs R5 ranking: text +2.57pp (−75.6→−73.0), mixed
 absolutes (n=70, 774e0c7); L9-enc port cells + PGO refresh
 next full-matrix round.
 
+R7 re-measures on this tree (bench-only, code-identical to the
+R6 fold): a fresh 24-cell in-process matrix (n=70, MacBookAir,
+load1 1.06–1.44) re-confirms both L9 ships — text L9 enc 61.27
+and mixed L9 enc 76.31, bands disjoint vs the R5 ranking, gaps
+−73.0/−74.0 — and PGO is re-measured below (9SEP/15OVER, next
+paragraph). Tables above still read R4-tree absolutes (n=70,
+774e0c7, same box back-to-back); a piped-Apple fold round
+refreshes them. Full R7 tables: `tmp/matrix-r7/RANKING.md`.
+
 Reading the gap (which direction each claim favors):
 
 - No cell shows Apple ahead: the port number is higher in all
@@ -131,14 +140,15 @@ so dec-timing inputs are size-matched.
 
 PGO is opt-in and build-only (`make pgo`; the default build tree
 is untouched, no source change). Re-measured on this tree (Air,
-interleaved --ab, n=70, 10SEP/14OVER),
-text-256k: enc L1/L5/L9 +6.4/+1.2/+4.5%, dec L1/L5/L9
-+7.6/+3.7/+3.2% (mixed-enc L1/L9
-+7.2/+4.9%, see cmp-pgo.txt; quoted cells
-SEPARATED; mixed enc L5 +0.3% and mixed-dec
-L1/L5/L9 +1.0/+3.1/+3.7% OVERLAP are NO-CLAIM).
-Caveats: 2 cells SEPARATED slower — text enc L0 −16.2%,
-mixed enc L0 −13.1%; text/mixed dec L0 −0.3/+0.0% OVERLAP
+interleaved --ab, n=70, 9SEP/15OVER),
+text-256k: enc L1/L5/L9 +5.6/+3.0/+6.5%, dec L1
++7.9% (mixed-enc L1/L5/L9
++10.2/+3.0/+5.7%, see `tmp/matrix-r7/pgo/cmp-pgo.txt`; quoted cells
+SEPARATED; text-dec L5/L9 +2.6/+3.6% and mixed-dec
+L1/L5/L9 +2.7/+2.3/+0.4% OVERLAP are NO-CLAIM).
+Caveats: 2 cells SEPARATED slower — text enc L0 −16.0%,
+mixed enc L0 −12.5% (same caveat as R4: −16.2/−13.1); text/mixed
+dec L0 +0.0/+0.0% OVERLAP
 (NO-CLAIM); zeros all OVERLAP (timer floor).
 Byte-identity holds
 under PGO: PGO-binary enc == normal enc 12/12.
@@ -146,9 +156,9 @@ under PGO: PGO-binary enc == normal enc 12/12.
 Sources: every cell traces to
 `tmp/r4land/fold/cmp-port-vs-apple.txt` (bands + n +
 verdicts), reproducible byte-identically from `gated-port/` +
-`gated-apple/` run TSVs; PGO from `cmp-pgo.txt` + `gated-pgoab/`.
+`gated-apple/` run TSVs; PGO from `tmp/matrix-r7/pgo/cmp-pgo.txt` + `gated-pgoab/`.
 Gate: load1 < 16, 0 refusals on all runs (fold port 1.17–1.23,
-apple 1.23–1.38, pgoab 1.62–1.62), pin `taskpolicy-t0l0`.
+apple 1.23–1.38, pgoab 1.41–1.54 R7), pin `taskpolicy-t0l0`.
 Method: `docs/PERF.md` + `bench/GATED-PROTOCOL.md`; Apple
 harness: `bench/oracle-bench.py`.
 
