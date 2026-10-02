@@ -1,0 +1,19 @@
+tag,mode,side,reps,metric,display,nbuckets,sum
+full-mL0,branch,fullm,4000,branch,"Branches",4539,2.21029e+09
+full-mL0,branch,fullm,4000,cycle,"Cycles",4632,4.34694e+09
+full-mL0,branch,fullm,4000,taken_branch,"Taken Branches",4242,1.06659e+09
+micro-rank,branch,rank,50000,branch,"Branches",4254,4.27723e+09
+micro-rank,branch,rank,50000,cycle,"Cycles",4268,4.14162e+09
+micro-rank,branch,rank,50000,taken_branch,"Taken Branches",4152,1.7325e+09
+micro-bitc,branch,bitc,25000,branch,"Branches",2720,7.92068e+08
+micro-bitc,branch,bitc,25000,cycle,"Cycles",2759,4.52449e+09
+micro-bitc,branch,bitc,25000,taken_branch,"Taken Branches",2552,7.94753e+08
+micro-huff,branch,huff,22000,branch,"Branches",4078,5.17527e+09
+micro-huff,branch,huff,22000,cycle,"Cycles",4087,4.43869e+09
+micro-huff,branch,huff,22000,taken_branch,"Taken Branches",4019,2.4153e+09
+micro-hist,branch,hist,12000,branch,"Branches",3871,7.80269e+08
+micro-hist,branch,hist,12000,cycle,"Cycles",3996,4.30435e+09
+micro-hist,branch,hist,12000,taken_branch,"Taken Branches",3102,7.75477e+08
+full-mL0-r2,branch,fullm2,4000,branch,"Branches",5287,2.20955e+09
+full-mL0-r2,branch,fullm2,4000,cycle,"Cycles",5430,4.37691e+09
+full-mL0-r2,branch,fullm2,4000,taken_branch,"Taken Branches",4898,1.0603e+09
