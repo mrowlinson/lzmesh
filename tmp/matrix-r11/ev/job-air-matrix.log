@@ -1,0 +1,179 @@
+== air_matrix start 2026-10-02T12:14:58Z ==
+== serial-slot guard ==
+SLOT-OK
+== box facts ==
+ 8:14  up 2 days, 22:53, 3 users, load averages: 1.09 1.13 1.19
+8
+27.0.1
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+EXPECT_SHA=4962f2277e025c9fa9e3b434a0b5fcba15368589 (lanes/lane-4 R10-shipped base; r11-matrix)
+EXPECT_ENC_MD5=41ec58b7aa0621fea606dc6f5c258831
+EXPECT_DEC_MD5=bb5f2b9a107241fd2b8ca444a8b25286
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/src/lzmesh_enc.c) = 41ec58b7aa0621fea606dc6f5c258831
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/src/lzmesh_dec.c) = bb5f2b9a107241fd2b8ca444a8b25286
+TREE-PIN-OK
+== corpus pins ==
+text-256k.bin 262144 7633900ae8d541e0d5baa6e95cec36ea3f13ecaeff078ab8f8b4ce329cc60a36
+mixed-128k.bin 131072 7811cfed145bdaa62420ca9ea5d633ef3d4cc7848500b465c8ac3aa6dc3d49ce
+zeros-64k.bin 65536 de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31
+text-256k.bin OK
+mixed-128k.bin OK
+zeros-64k.bin OK
+CORPUS-PIN-OK
+== build lib + bench + abench + encdump (warnings fatal) ==
+build-matrix rc=0
+matrix-warnings=0
+BUILD-MATRIX-OK
+== build oracle_probe (oracle-gate only) ==
+BUILD-ORACLE-OK
+== oracle-gate 24/24 (pinned macOS-27 Air oracle) ==
+vecs=24 sha=1e627ce5e114d6d7e8d8096a0a6adeb9d5f902f1e2fc60d124dd486bbe858a05
+ORACLE-GATE-24/24-PASS
+== quiet-wait (load1 < 4, 5 tries x 120s) + cool-down 60s ==
+try 0 load1=1.08 2026-10-02T12:15:02Z
+ 8:15  up 2 days, 22:53, 3 users, load averages: 1.08 1.12 1.19
+ 8:16  up 2 days, 22:54, 3 users, load averages: 1.15 1.13 1.18
+== gap matrix n=70 interleaved (RUNS=10 REPS=7, cooldown 60s) ==
+ 8:16  up 2 days, 22:54, 3 users, load averages: 1.15 1.13 1.18
+matrix start runs=10 reps=7 levels=0159 ncpu=8 box=MacBookAir.lan/27.0.1 sha=nogit cooldown=60s
+matrix bins port=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench apple=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/abench encdump=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/encdump oracle_lib=default
+WARMUP start (discarded; same A/B shape: every file x level x both sides)
+WARMUP done (discarded)
+run 1: order=[port apple]
+run 1: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 1: side=port rows=168 want=168
+run 1: side=apple rows=168 want=168
+run 1: pin=[taskpolicy-t0l0] rows+bytes done
+run 2: cool-down 60s
+run 2: order=[apple port]
+run 2: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 2: side=port rows=168 want=168
+run 2: side=apple rows=168 want=168
+run 2: pin=[taskpolicy-t0l0] rows+bytes done
+run 3: cool-down 60s
+run 3: order=[port apple]
+run 3: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 3: side=port rows=168 want=168
+run 3: side=apple rows=168 want=168
+run 3: pin=[taskpolicy-t0l0] rows+bytes done
+run 4: cool-down 60s
+run 4: order=[apple port]
+run 4: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 4: side=port rows=168 want=168
+run 4: side=apple rows=168 want=168
+run 4: pin=[taskpolicy-t0l0] rows+bytes done
+run 5: cool-down 60s
+run 5: order=[port apple]
+run 5: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 5: side=port rows=168 want=168
+run 5: side=apple rows=168 want=168
+run 5: pin=[taskpolicy-t0l0] rows+bytes done
+run 6: cool-down 60s
+run 6: order=[apple port]
+run 6: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 6: side=port rows=168 want=168
+run 6: side=apple rows=168 want=168
+run 6: pin=[taskpolicy-t0l0] rows+bytes done
+run 7: cool-down 60s
+run 7: order=[port apple]
+run 7: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 7: side=port rows=168 want=168
+run 7: side=apple rows=168 want=168
+run 7: pin=[taskpolicy-t0l0] rows+bytes done
+run 8: cool-down 60s
+run 8: order=[apple port]
+run 8: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 8: side=port rows=168 want=168
+run 8: side=apple rows=168 want=168
+run 8: pin=[taskpolicy-t0l0] rows+bytes done
+run 9: cool-down 60s
+run 9: order=[port apple]
+run 9: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 9: side=port rows=168 want=168
+run 9: side=apple rows=168 want=168
+run 9: pin=[taskpolicy-t0l0] rows+bytes done
+run 10: cool-down 60s
+run 10: order=[apple port]
+run 10: bytes encdump rc=0 IDENT=9 DIV=3 X-OK=12 XB=0
+run 10: side=port rows=168 want=168
+run 10: side=apple rows=168 want=168
+run 10: pin=[taskpolicy-t0l0] rows+bytes done
+matrix DONE runs=10 (-> cmp.py /Users/meganrowlinson/Projects/LZMESH-jobs/matrix-ev/matrix/port /Users/meganrowlinson/Projects/LZMESH-jobs/matrix-ev/matrix/apple)
+matrix rc=0 (3=EGATED hot box, partial kept)
+ 8:25  up 2 days, 23:03, 3 users, load averages: 1.14 1.15 1.16
+== verdicts ==
+base: runs=10 load1 1.06-1.36 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+opt : runs=10 load1 1.06-1.36 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/abench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 381.10 (311.64-387.00) opt 982.95 (858.23-1077.59) uplift +157.9% n=70/70 SEPARATED(opt faster)
+  L1: base 123.00 (121.24-123.40) opt 324.25 (320.84-326.37) uplift +163.6% n=70/70 SEPARATED(opt faster)
+  L5: base 97.60 (96.71-98.12) opt 245.94 (243.66-247.28) uplift +152.0% n=70/70 SEPARATED(opt faster)
+  L9: base 78.79 (77.52-79.09) opt 226.86 (223.99-228.31) uplift +187.9% n=70/70 SEPARATED(opt faster)
+--- text-256k.bin dec ---
+  L0: base 1295.34 (1121.08-1302.08) opt 2258.85 (1984.13-2475.25) uplift +74.4% n=70/70 SEPARATED(opt faster)
+  L1: base 716.33 (698.32-728.86) opt 1404.49 (1395.87-1412.43) uplift +96.1% n=70/70 SEPARATED(opt faster)
+  L5: base 704.23 (686.81-712.45) opt 1506.02 (1479.29-1533.74) uplift +113.9% n=70/70 SEPARATED(opt faster)
+  L9: base 702.25 (690.42-714.49) opt 1543.21 (1524.39-1552.80) uplift +119.8% n=70/70 SEPARATED(opt faster)
+--- mixed-128k.bin enc ---
+  L0: base 261.51 (248.51-264.27) opt 862.07 (856.16-862.07) uplift +229.7% n=70/70 SEPARATED(opt faster)
+  L1: base 159.44 (154.30-161.50) opt 460.41 (452.90-464.68) uplift +188.8% n=70/70 SEPARATED(opt faster)
+  L5: base 120.08 (118.02-121.15) opt 350.14 (341.44-356.13) uplift +191.6% n=70/70 SEPARATED(opt faster)
+  L9: base 97.66 (93.49-98.75) opt 295.16 (279.02-299.76) uplift +202.2% n=70/70 SEPARATED(opt faster)
+--- mixed-128k.bin dec ---
+  L0: base 1237.62 (1145.75-1250.00) opt 2314.81 (2314.81-2314.81) uplift +87.0% n=70/70 SEPARATED(opt faster)
+  L1: base 1041.67 (983.48-1127.15) opt 2450.98 (2314.81-2500.00) uplift +135.3% n=70/70 SEPARATED(opt faster)
+  L5: base 1344.09 (1157.41-1455.20) opt 2659.57 (2500.00-2717.39) uplift +97.9% n=70/70 SEPARATED(opt faster)
+  L9: base 1237.62 (1058.43-1288.66) opt 2403.85 (2272.73-2450.98) uplift +94.2% n=70/70 SEPARATED(opt faster)
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1524.39-1524.39) opt 1953.12 (1953.12-2016.13) uplift +28.1% n=70/70 SEPARATED(opt faster)
+  L1: base 2976.19 (2976.19-3125.00) opt 5208.33 (4807.69-5255.68) uplift +75.0% n=70/70 SEPARATED(opt faster)
+  L5: base 2976.19 (2976.19-3125.00) opt 5208.33 (4807.69-5208.33) uplift +75.0% n=70/70 SEPARATED(opt faster)
+  L9: base 2976.19 (2976.19-3125.00) opt 892.86 (771.60-919.12) uplift -70.0% n=70/70 SEPARATED(opt slower)
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 31250.00 (31250.00-62500.00) uplift -50.0% n=65/70 OVERLAP
+  L1: base 31250.00 (31250.00-62500.00) opt 5681.82 (2840.91-6250.00) uplift -81.8% n=70/70 SEPARATED(opt slower)
+  L5: base 31250.00 (31250.00-62500.00) opt 5681.82 (3110.12-5681.82) uplift -81.8% n=70/70 SEPARATED(opt slower)
+  L9: base 31250.00 (31250.00-62500.00) opt 5681.82 (2976.19-6250.00) uplift -81.8% n=70/70 SEPARATED(opt slower)
+verdicts: 23 SEPARATED, 1 OVERLAP
+== bytes summary ==
+usage: paste [-s] [-d delimiters] file ...
+mixed-128k.bin	1	131072	34181	34181	DIV@1151	X-OK	835302496fd77c7f	e98d2e73f6d197bb
+mixed-128k.bin	5	131072	32799	32796	DIV@32796	X-OK	6d4a3713001ec33f	3774769cbe9b0bc4
+mixed-128k.bin	9	131072	32708	32707	DIV@32707	X-OK	fb48908d8a40474b	9b6cc950322de85e
+mixed-128k.bin	1	131072	34181	34181	DIV@1151	X-OK	835302496fd77c7f	e98d2e73f6d197bb
+mixed-128k.bin	5	131072	32799	32796	DIV@32796	X-OK	6d4a3713001ec33f	3774769cbe9b0bc4
+mixed-128k.bin	9	131072	32708	32707	DIV@32707	X-OK	fb48908d8a40474b	9b6cc950322de85e
+mixed-128k.bin	1	131072	34181	34181	DIV@1151	X-OK	835302496fd77c7f	e98d2e73f6d197bb
+mixed-128k.bin	5	131072	32799	32796	DIV@32796	X-OK	6d4a3713001ec33f	3774769cbe9b0bc4
+mixed-128k.bin	9	131072	32708	32707	DIV@32707	X-OK	fb48908d8a40474b	9b6cc950322de85e
+mixed-128k.bin	1	131072	34181	34181	DIV@1151	X-OK	835302496fd77c7f	e98d2e73f6d197bb
+mixed-128k.bin	5	131072	32799	32796	DIV@32796	X-OK	6d4a3713001ec33f	3774769cbe9b0bc4
+mixed-128k.bin	9	131072	32708	32707	DIV@32707	X-OK	fb48908d8a40474b	9b6cc950322de85e
+mixed-128k.bin	1	131072	34181	34181	DIV@1151	X-OK	835302496fd77c7f	e98d2e73f6d197bb
+mixed-128k.bin	5	131072	32799	32796	DIV@32796	X-OK	6d4a3713001ec33f	3774769cbe9b0bc4
+mixed-128k.bin	9	131072	32708	32707	DIV@32707	X-OK	fb48908d8a40474b	9b6cc950322de85e
+mixed-128k.bin	1	131072	34181	34181	DIV@1151	X-OK	835302496fd77c7f	e98d2e73f6d197bb
+mixed-128k.bin	5	131072	32799	32796	DIV@32796	X-OK	6d4a3713001ec33f	3774769cbe9b0bc4
+mixed-128k.bin	9	131072	32708	32707	DIV@32707	X-OK	fb48908d8a40474b	9b6cc950322de85e
+mixed-128k.bin	1	131072	34181	34181	DIV@1151	X-OK	835302496fd77c7f	e98d2e73f6d197bb
+mixed-128k.bin	5	131072	32799	32796	DIV@32796	X-OK	6d4a3713001ec33f	3774769cbe9b0bc4
+void-flags=0 (want 0)
+== air_matrix end 2026-10-02T12:25:17Z ==
+ 8:25  up 2 days, 23:03, 3 users, load averages: 1.14 1.15 1.16
+total 128
+drwxr-xr-x   9 meganrowlinson  staff    288 Oct  2 08:25 .
+drwxr-xr-x  22 meganrowlinson  staff    704 Oct  2 08:14 ..
+-rw-r--r--   1 meganrowlinson  staff    460 Oct  2 08:15 build-matrix.log
+-rw-r--r--   1 meganrowlinson  staff      0 Oct  2 08:15 build-oracle.log
+-rw-r--r--   1 meganrowlinson  staff   3073 Oct  2 08:25 cmp-matrix.txt
+-rw-r--r--   1 meganrowlinson  staff   9473 Oct  2 08:25 job-air-matrix.log
+drwxr-xr-x   8 meganrowlinson  staff    256 Oct  2 08:16 matrix
+-rw-r--r--   1 meganrowlinson  staff   4530 Oct  2 08:15 oracle-now.bin
+-rwxr-xr-x   1 meganrowlinson  staff  34064 Oct  2 08:15 oracle_probe
+GATE.log
+MATRIX.log
+apple
+bytes
+port
+raw
