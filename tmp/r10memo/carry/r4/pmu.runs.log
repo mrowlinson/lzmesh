@@ -1,0 +1,146 @@
+metric-run2 start 2026-10-02T03:27:03Z
+=== branch-text9-r1 2026-10-02T03:27:03Z load=133.59 140.01 164.63
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-text9-r1.trace
+record-rc=0 branch-text9-r1
+Finished export to the file: /tmp/r4pmu/exp/branch-text9-r1.xml
+export-rc=0 branch-text9-r1 size=12894781
+branch-text9-r1: 27501 target rows
+dec_loop: n=1500 blob=79169 raw=262144
+text-256k.bin	9	dec	79169	262144	1120000
+=== branch-mix5-r1 2026-10-02T03:28:05Z load=144.73 141.63 163.53
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-mix5-r1.trace
+record-rc=0 branch-mix5-r1
+Finished export to the file: /tmp/r4pmu/exp/branch-mix5-r1.xml
+export-rc=0 branch-mix5-r1 size=1602117
+branch-mix5-r1: 5538 target rows
+dec_loop: n=8000 blob=32799 raw=131072
+mixed-128k.bin	5	dec	32799	131072	157000
+=== call-text9-r1 2026-10-02T03:28:29Z load=169.61 148.45 165.40
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-text9-r1.trace
+record-rc=0 call-text9-r1
+Finished export to the file: /tmp/r4pmu/exp/call-text9-r1.xml
+export-rc=0 call-text9-r1 size=1504298
+call-text9-r1: 4719 target rows
+dec_loop: n=1500 blob=79169 raw=262144
+text-256k.bin	9	dec	79169	262144	708000
+=== call-mix5-r1 2026-10-02T03:28:44Z load=168.10 149.15 165.35
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mix5-r1.trace
+record-rc=0 call-mix5-r1
+Finished export to the file: /tmp/r4pmu/exp/call-mix5-r1.xml
+export-rc=0 call-mix5-r1 size=1967095
+call-mix5-r1: 5828 target rows
+dec_loop: n=8000 blob=32799 raw=131072
+mixed-128k.bin	5	dec	32799	131072	154000
+=== bottlenecks-text9-r1 2026-10-02T03:29:00Z load=169.05 150.29 165.48
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-text9-r1.trace
+record-rc=0 bottlenecks-text9-r1
+Finished export to the file: /tmp/r4pmu/exp/bottlenecks-text9-r1.xml
+export-rc=0 bottlenecks-text9-r1 size=2445228
+bottlenecks-text9-r1: 9148 target rows
+dec_loop: n=1500 blob=79169 raw=262144
+text-256k.bin	9	dec	79169	262144	757000
+=== bottlenecks-mix5-r1 2026-10-02T03:29:16Z load=170.87 151.60 165.68
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-mix5-r1.trace
+record-rc=0 bottlenecks-mix5-r1
+Finished export to the file: /tmp/r4pmu/exp/bottlenecks-mix5-r1.xml
+export-rc=0 bottlenecks-mix5-r1 size=3069249
+bottlenecks-mix5-r1: 11491 target rows
+dec_loop: n=8000 blob=32799 raw=131072
+mixed-128k.bin	5	dec	32799	131072	155000
+=== branch-text9-r2 2026-10-02T03:29:32Z load=170.31 152.71 165.75
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-text9-r2.trace
+record-rc=0 branch-text9-r2
+Finished export to the file: /tmp/r4pmu/exp/branch-text9-r2.xml
+export-rc=0 branch-text9-r2 size=2116656
+branch-text9-r2: 6790 target rows
+dec_loop: n=1500 blob=79169 raw=262144
+text-256k.bin	9	dec	79169	262144	730000
+=== branch-mix5-r2 2026-10-02T03:29:48Z load=174.71 154.48 166.15
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-mix5-r2.trace
+record-rc=0 branch-mix5-r2
+Finished export to the file: /tmp/r4pmu/exp/branch-mix5-r2.xml
+export-rc=0 branch-mix5-r2 size=2592579
+branch-mix5-r2: 8289 target rows
+dec_loop: n=8000 blob=32799 raw=131072
+mixed-128k.bin	5	dec	32799	131072	276000
+=== call-text9-r2 2026-10-02T03:30:06Z load=170.78 154.62 165.99
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-text9-r2.trace
+record-rc=0 call-text9-r2
+Finished export to the file: /tmp/r4pmu/exp/call-text9-r2.xml
+export-rc=0 call-text9-r2 size=2616313
+call-text9-r2: 6705 target rows
+dec_loop: n=1500 blob=79169 raw=262144
+text-256k.bin	9	dec	79169	262144	914000
+=== call-mix5-r2 2026-10-02T03:30:25Z load=168.72 155.23 165.95
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mix5-r2.trace
+record-rc=0 call-mix5-r2
+Finished export to the file: /tmp/r4pmu/exp/call-mix5-r2.xml
+export-rc=0 call-mix5-r2 size=3522212
+call-mix5-r2: 8256 target rows
+dec_loop: n=8000 blob=32799 raw=131072
+mixed-128k.bin	5	dec	32799	131072	156000
+=== bottlenecks-text9-r2 2026-10-02T03:30:44Z load=167.12 155.77 165.90
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-text9-r2.trace
+record-rc=0 bottlenecks-text9-r2
+Finished export to the file: /tmp/r4pmu/exp/bottlenecks-text9-r2.xml
+export-rc=0 bottlenecks-text9-r2 size=4126608
+bottlenecks-text9-r2: 15429 target rows
+dec_loop: n=1500 blob=79169 raw=262144
+text-256k.bin	9	dec	79169	262144	735000
+=== bottlenecks-mix5-r2 2026-10-02T03:31:03Z load=155.63 153.87 164.98
+Starting recording with the CPU Counters template. Launching process: dec_loop. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-bottlenecks-mix5-r2.trace
+record-rc=0 bottlenecks-mix5-r2
+Finished export to the file: /tmp/r4pmu/exp/bottlenecks-mix5-r2.xml
+export-rc=0 bottlenecks-mix5-r2 size=5718078
+bottlenecks-mix5-r2: 21362 target rows
+dec_loop: n=8000 blob=32799 raw=131072
+mixed-128k.bin	5	dec	32799	131072	157000
+metric-run2 done 2026-10-02T03:31:26Z

@@ -1,0 +1,17 @@
+# bl-notes.txt — r10-memo replay BL census (tip @0eb167199)
+
+build: -O2 -g dec_loop (NVME; dsymutil). replay range from DWARF DIE
+lz_u3_replay (dec.c:2130): 0x100039d6c-0x10003b660 (location lists).
+otool -tvV BLs in range: 14 = getenv x3 + memcpy x5 + memmove x2 +
+memset x4 (stubs resolved via otool -Iv).
+verdict: replay issues ONLY lib BLs. c13/c16/dist/recents/lit_run/
+match_len/suffix_bits/match_copy/end-checks ALL inlined (R4 otool
+verdict RECONFIRMED on shipped tip incl. R4 fast loop).
+getenv x3 = lz_u3_neon_ok (inlined at 3 match_copy sites: fast-dge
+else, gen match-cap, gen dge-else), ~17 calls/decode, negligible.
+memmove x2 = recents_rep shift loops (compiler-synthesized; see
+calls10.log: dec.c:2355/2595, rep-nonzero only).
+memset x4: 2 source legs (gen REPEAT-lit fill + cap-nn) + 2 compiler
+(zero-init). memcpy x5: 589 (match_copy d>=n) + 2271/2348 (fast
+lit/dge) + 2450/2470/2586 (gen cap-lit/lit/dge) minus 1 (dead leg
+folded; runtime PCs show 4 hot + 2 cold, recon EXACT in ANSWER).

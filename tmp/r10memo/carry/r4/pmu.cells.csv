@@ -1,0 +1,45 @@
+tag,mode,side,reps,metric,display,nbuckets,sum
+branch-text9-r1,branch,text9,1500,branch,"Branches",9363,2.05639e+09
+branch-text9-r1,branch,text9,1500,cycle,"Cycles",9866,2.46582e+09
+branch-text9-r1,branch,text9,1500,taken_branch,"Taken Branches",8272,9.73413e+08
+branch-mix5-r1,branch,mix5,8000,branch,"Branches",1851,3.47593e+09
+branch-mix5-r1,branch,mix5,8000,cycle,"Cycles",1842,3.86234e+09
+branch-mix5-r1,branch,mix5,8000,taken_branch,"Taken Branches",1845,1.61621e+09
+call-text9-r1,call,text9,1500,call_branch,"Calls",1604,8.86813e+07
+call-text9-r1,call,text9,1500,cycle,"Cycles",1750,3.34532e+09
+call-text9-r1,call,text9,1500,indirect_branch,"Indirect Branches",1365,8.82008e+07
+call-mix5-r1,call,mix5,8000,call_branch,"Calls",1917,8.40546e+07
+call-mix5-r1,call,mix5,8000,cycle,"Cycles",2222,3.83512e+09
+call-mix5-r1,call,mix5,8000,indirect_branch,"Indirect Branches",1689,8.43463e+07
+bottlenecks-text9-r1,bottlenecks,text9,1500,cycle,"Cycles",1825,3.33383e+09
+bottlenecks-text9-r1,bottlenecks,text9,1500,delivery,"Instruction Delivery Bottleneck",1831,474.365
+bottlenecks-text9-r1,bottlenecks,text9,1500,discarded,"Discarded Bottleneck",1831,409.916
+bottlenecks-text9-r1,bottlenecks,text9,1500,processing,"Instruction Processing Bottleneck",1830,101.612
+bottlenecks-text9-r1,bottlenecks,text9,1500,useful,"Useful",1831,845.109
+bottlenecks-mix5-r1,bottlenecks,mix5,8000,cycle,"Cycles",2289,3.88179e+09
+bottlenecks-mix5-r1,bottlenecks,mix5,8000,delivery,"Instruction Delivery Bottleneck",2300,574.16
+bottlenecks-mix5-r1,bottlenecks,mix5,8000,discarded,"Discarded Bottleneck",2301,487.512
+bottlenecks-mix5-r1,bottlenecks,mix5,8000,processing,"Instruction Processing Bottleneck",2300,155.131
+bottlenecks-mix5-r1,bottlenecks,mix5,8000,useful,"Useful",2301,1083.93
+branch-text9-r2,branch,text9,1500,branch,"Branches",2261,2.84648e+09
+branch-text9-r2,branch,text9,1500,cycle,"Cycles",2274,3.33025e+09
+branch-text9-r2,branch,text9,1500,taken_branch,"Taken Branches",2255,1.36043e+09
+branch-mix5-r2,branch,mix5,8000,branch,"Branches",2773,3.46648e+09
+branch-mix5-r2,branch,mix5,8000,cycle,"Cycles",2784,3.87199e+09
+branch-mix5-r2,branch,mix5,8000,taken_branch,"Taken Branches",2732,1.61541e+09
+call-text9-r2,call,text9,1500,call_branch,"Calls",2279,8.93463e+07
+call-text9-r2,call,text9,1500,cycle,"Cycles",2842,3.33245e+09
+call-text9-r2,call,text9,1500,indirect_branch,"Indirect Branches",1584,8.67135e+07
+call-mix5-r2,call,mix5,8000,call_branch,"Calls",2553,8.24121e+07
+call-mix5-r2,call,mix5,8000,cycle,"Cycles",3661,3.80293e+09
+call-mix5-r2,call,mix5,8000,indirect_branch,"Indirect Branches",2042,8.02351e+07
+bottlenecks-text9-r2,bottlenecks,text9,1500,cycle,"Cycles",3060,3.3349e+09
+bottlenecks-text9-r2,bottlenecks,text9,1500,delivery,"Instruction Delivery Bottleneck",3093,819.965
+bottlenecks-text9-r2,bottlenecks,text9,1500,discarded,"Discarded Bottleneck",3092,672.425
+bottlenecks-text9-r2,bottlenecks,text9,1500,processing,"Instruction Processing Bottleneck",3091,263.936
+bottlenecks-text9-r2,bottlenecks,text9,1500,useful,"Useful",3093,1336.65
+bottlenecks-mix5-r2,bottlenecks,mix5,8000,cycle,"Cycles",4235,3.88512e+09
+bottlenecks-mix5-r2,bottlenecks,mix5,8000,delivery,"Instruction Delivery Bottleneck",4284,1098.32
+bottlenecks-mix5-r2,bottlenecks,mix5,8000,discarded,"Discarded Bottleneck",4283,927.924
+bottlenecks-mix5-r2,bottlenecks,mix5,8000,processing,"Instruction Processing Bottleneck",4277,365.388
+bottlenecks-mix5-r2,bottlenecks,mix5,8000,useful,"Useful",4283,1891.25

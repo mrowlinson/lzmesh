@@ -1,0 +1,7 @@
+# layout: base(aa28097f8) / fork(2f8255bb4) / e2(d395ecf6a) .o census, cc -O2 -std=c11
+__text: base=225972 fork=227068(+1096) e2=227996(+2024)
+u37_parse: base=53188 fork=54284(+1096) e2=55212(+2024); all other syms/sections size-identical
+hunk-zone bytes (dwarfdump line-table, approx): fork=1224 (r0 376 + catchup ~776 + ng/disp/visit ~72); e2=1204
+cold-split sketch (r0+ng always_inline->noinline, copy-only):
+  e2s1: __text=225664(-308) parse=50704(-2484) + 3 outlined syms; 6/6 byte-IDENT (mixed/text x L1/L5/L9)
+  forks1: __text=227152(+1180) parse=51944(-1244) + 4 outlined syms (ungated)
