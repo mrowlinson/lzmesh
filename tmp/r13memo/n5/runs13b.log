@@ -1,0 +1,190 @@
+metric-run13b start 2026-10-02T18:02:17Z
+=== call-mL1base-r1b 2026-10-02T18:02:17Z load=31.25 37.48 40.55
+Starting recording with the CPU Counters template. Launching process: enc_loop13base. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mL1base-r1b.trace
+record-rc=0 call-mL1base-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/call-mL1base-r1b.xml
+export-rc=0 call-mL1base-r1b size=52200816
+call-mL1base-r1b: 48404 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~1854989
+=== call-mL1h123-r1b 2026-10-02T18:04:54Z load=34.63 34.97 38.85
+Starting recording with the CPU Counters template. Launching process: enc_loop13h123. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mL1h123-r1b.trace
+record-rc=0 call-mL1h123-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/call-mL1h123-r1b.xml
+export-rc=0 call-mL1h123-r1b size=4061344
+call-mL1h123-r1b: 6525 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~863731
+=== call-mL1h4-r1b 2026-10-02T18:05:19Z load=36.87 35.49 38.92
+Starting recording with the CPU Counters template. Launching process: enc_loop13h4. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mL1h4-r1b.trace
+record-rc=0 call-mL1h4-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/call-mL1h4-r1b.xml
+export-rc=0 call-mL1h4-r1b size=4828506
+call-mL1h4-r1b: 7399 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~835528
+=== call-mL1base-r2b 2026-10-02T18:05:41Z load=35.86 35.35 38.79
+Starting recording with the CPU Counters template. Launching process: enc_loop13base. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mL1base-r2b.trace
+record-rc=0 call-mL1base-r2b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/call-mL1base-r2b.xml
+export-rc=0 call-mL1base-r2b size=5848261
+call-mL1base-r2b: 8437 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~887503
+=== call-mL1h123-r2b 2026-10-02T18:06:06Z load=33.71 34.94 38.55
+Starting recording with the CPU Counters template. Launching process: enc_loop13h123. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mL1h123-r2b.trace
+record-rc=0 call-mL1h123-r2b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/call-mL1h123-r2b.xml
+export-rc=0 call-mL1h123-r2b size=6165650
+call-mL1h123-r2b: 8797 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~868580
+=== call-mL1h4-r2b 2026-10-02T18:06:32Z load=30.47 34.14 38.14
+Starting recording with the CPU Counters template. Launching process: enc_loop13h4. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mL1h4-r2b.trace
+record-rc=0 call-mL1h4-r2b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/call-mL1h4-r2b.xml
+export-rc=0 call-mL1h4-r2b size=6023816
+call-mL1h4-r2b: 8651 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~820149
+=== branch-mL1h4-r1b 2026-10-02T18:06:59Z load=24.50 32.43 37.40
+Starting recording with the CPU Counters template. Launching process: enc_loop13h4. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-mL1h4-r1b.trace
+record-rc=0 branch-mL1h4-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/branch-mL1h4-r1b.xml
+export-rc=0 branch-mL1h4-r1b size=8090851
+branch-mL1h4-r1b: 23481 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~833928
+=== branch-mL1h4-r2b 2026-10-02T18:07:27Z load=27.04 32.30 37.21
+Starting recording with the CPU Counters template. Launching process: enc_loop13h4. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-mL1h4-r2b.trace
+record-rc=0 branch-mL1h4-r2b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/branch-mL1h4-r2b.xml
+export-rc=0 branch-mL1h4-r2b size=8426373
+branch-mL1h4-r2b: 24441 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~837586
+=== l1d-mL1h123-r2b 2026-10-02T18:07:57Z load=24.27 31.11 36.60
+Starting recording with the CPU Counters template. Launching process: enc_loop13h123. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-mL1h123-r2b.trace
+record-rc=0 l1d-mL1h123-r2b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/l1d-mL1h123-r2b.xml
+export-rc=0 l1d-mL1h123-r2b size=19623292
+l1d-mL1h123-r2b: 42677 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~903319
+=== l1d-mL1h4-r2b 2026-10-02T18:08:33Z load=18.32 28.68 35.46
+Starting recording with the CPU Counters template. Launching process: enc_loop13h4. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-mL1h4-r2b.trace
+record-rc=0 l1d-mL1h4-r2b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/l1d-mL1h4-r2b.xml
+export-rc=0 l1d-mL1h4-r2b size=11745969
+l1d-mL1h4-r2b: 31818 target rows
+cell=mixed-128k.bin L1 reps=3000 m0=34181 ck=bf3f1c4320bf0ed9 med-ns~855560
+metric-run13b done 2026-10-02T18:09:07Z
+Starting recording with the CPU Counters template. Launching process: enc_loop13h123. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mL5h123-r1b.trace
+record-rc=0 call-mL5h123-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/call-mL5h123-r1b.xml
+export size=8274362
+call-mL5h123-r1b: 10795 target rows
+cell=mixed-128k.bin L5 reps=3000 m0=32799 ck=a38a83a769992d35 med-ns~1152449
+Starting recording with the CPU Counters template. Launching process: enc_loop13h4. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-call-mL5h4-r1b.trace
+record-rc=0 call-mL5h4-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/call-mL5h4-r1b.xml
+export size=9662849
+call-mL5h4-r1b: 12104 target rows
+cell=mixed-128k.bin L5 reps=3000 m0=32799 ck=a38a83a769992d35 med-ns~1127077
+Starting recording with the CPU Counters template. Launching process: enc_loop13h123. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-mL5h123-r1b.trace
+record-rc=0 branch-mL5h123-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/branch-mL5h123-r1b.xml
+export size=13009068
+branch-mL5h123-r1b: 34936 target rows
+cell=mixed-128k.bin L5 reps=3000 m0=32799 ck=a38a83a769992d35 med-ns~1185738
+Starting recording with the CPU Counters template. Launching process: enc_loop13h4. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-branch-mL5h4-r1b.trace
+record-rc=0 branch-mL5h4-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/branch-mL5h4-r1b.xml
+export size=10295052
+branch-mL5h4-r1b: 29518 target rows
+cell=mixed-128k.bin L5 reps=3000 m0=32799 ck=a38a83a769992d35 med-ns~1120256
+Starting recording with the CPU Counters template. Launching process: enc_loop13h123. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-mL5h123-r1b.trace
+record-rc=0 l1d-mL5h123-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/l1d-mL5h123-r1b.xml
+export size=23710633
+l1d-mL5h123-r1b: 50782 target rows
+cell=mixed-128k.bin L5 reps=3000 m0=32799 ck=a38a83a769992d35 med-ns~1185481
+Starting recording with the CPU Counters template. Launching process: enc_loop13h4. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-mL5h4-r1b.trace
+record-rc=0 l1d-mL5h4-r1b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/l1d-mL5h4-r1b.xml
+export size=26416016
+l1d-mL5h4-r1b: 53339 target rows
+cell=mixed-128k.bin L5 reps=3000 m0=32799 ck=a38a83a769992d35 med-ns~1157641
+Starting recording with the CPU Counters template. Launching process: enc_loop13h123. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-mL5h123-r2b.trace
+rc=0 l1d-mL5h123-r2b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/l1d-mL5h123-r2b.xml
+l1d-mL5h123-r2b: 63557 target rows
+cell=mixed-128k.bin L5 reps=3000 m0=32799 ck=a38a83a769992d35 med-ns~1275413
+Starting recording with the CPU Counters template. Launching process: enc_loop13h4. 
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: pmu-l1d-mL5h4-r2b.trace
+rc=0 l1d-mL5h4-r2b
+Finished export to the file: /Volumes/NVME/r13pmu/exp/l1d-mL5h4-r2b.xml
+l1d-mL5h4-r2b: 44520 target rows
+cell=mixed-128k.bin L5 reps=3000 m0=32799 ck=a38a83a769992d35 med-ns~1139603

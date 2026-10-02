@@ -1,0 +1,252 @@
+Analysis of sampling enc_loop13tip-g (pid 55498) every 1 millisecond
+Process:         enc_loop13tip-g [55498]
+Path:            /Volumes/VOLUME/*/enc_loop13tip-g
+Load Address:    0x104d14000
+Identifier:      enc_loop13tip-g
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  Python [55497]
+Target Type:     live task
+
+Date/Time:       2026-10-02 13:48:48.865 -0400
+Launch Time:     2026-10-02 13:48:46.799 -0400
+OS Version:      macOS 27.0.1 (26A434)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         1728K
+Physical footprint (peak):  1728K
+Idle exit:                  untracked
+----
+
+Call graph:
+    7474 Thread_41743034   DispatchQueue_1: com.apple.main-thread  (serial)
+      7474 start  (in dyld) + 6688  [0x19b5d7e80]
+        7429 main  (in enc_loop13tip-g) + 760  [0x104d148e0]  enc_loop.c:87
+        + 5183 lzmesh_r2_u36m_try  (in enc_loop13tip-g) + 1636  [0x104d1c904]  enc-tip.c:9811
+        + ! 641 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3376,2644,...  [0x104d2beb8,0x104d2bbdc,...]  enc-tip.c:9355
+        + ! 474 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 2896,2876,...  [0x104d2bcd8,0x104d2bcc4,...]  enc-tip.c:9345
+        + ! 458 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 2704,2676,...  [0x104d2bc18,0x104d2bbfc,...]  enc-tip.c:9342
+        + ! 398 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 2800,2784,...  [0x104d2bc78,0x104d2bc68,...]  enc-tip.c:9343
+        + ! 385 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3088,3144,...  [0x104d2bd98,0x104d2bdd0,...]  enc-tip.c:9349
+        + ! 384 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3184,3216,...  [0x104d2bdf8,0x104d2be18,...]  enc-tip.c:9351
+        + ! 380 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 2992,2972,...  [0x104d2bd38,0x104d2bd24,...]  enc-tip.c:9347
+        + ! 369 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3280,3304,...  [0x104d2be58,0x104d2be70,...]  enc-tip.c:9353
+        + ! 265 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3156  [0x104d2bddc]  enc-tip.c:9352
+        + ! 260 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3252  [0x104d2be3c]  enc-tip.c:9354
+        + ! 231 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3348  [0x104d2be9c]  enc-tip.c:9356
+        + ! 226 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 2868,2864  [0x104d2bcbc,0x104d2bcb8]  enc-tip.c:9346
+        + ! 223 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 2964  [0x104d2bd1c]  enc-tip.c:9348
+        + ! 215 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3060  [0x104d2bd7c]  enc-tip.c:9350
+        + ! 198 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 2772,2768  [0x104d2bc5c,0x104d2bc58]  enc-tip.c:9344
+        + ! 61 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 2652,2664,...  [0x104d2bbe4,0x104d2bbf0,...]  enc-tip.c:9341
+        + ! 3 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3720,3664  [0x104d2c010,0x104d2bfd8]  enc-tip.c:9364
+        + ! 2 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 788,836  [0x104d2b49c,0x104d2b4cc]  enc-tip.c:9290
+        + ! 2 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 1036  [0x104d2b594]  enc-tip.c:9300
+        + ! 1 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 1076  [0x104d2b5bc]  enc-tip.c:0
+        + ! 1 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 276  [0x104d2b29c]  enc-tip.c:9262
+        + ! 1 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 500  [0x104d2b37c]  enc-tip.c:9268
+        + ! 1 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 1112  [0x104d2b5e0]  enc-tip.c:9301
+        + ! 1 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 2476  [0x104d2bb34]  enc-tip.c:9340
+        + ! 1 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 3768  [0x104d2c040]  enc-tip.c:9366
+        + ! 1 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 4360  [0x104d2c290]  enc-tip.c:9376
+        + ! 1 lzmesh_r2_emit_write  (in enc_loop13tip-g) + 4380  [0x104d2c2a4]  enc-tip.c:9377
+        + 2245 lzmesh_r2_u36m_try  (in enc_loop13tip-g) + 1200  [0x104d1c750]  enc-tip.c:9798
+        + ! 2233 lzmesh_u36m_block_tables  (in enc_loop13tip-g) + 300  [0x104d2c5a0]  enc-tip.c:9496
+        + ! : 952 lzmesh_u35_lengths  (in enc_loop13tip-g) + 2880,2820,...  [0x104d2aa3c,0x104d2aa00,...]  enc-tip.c:8791
+        + ! : 691 lzmesh_u35_lengths  (in enc_loop13tip-g) + 308,300,...  [0x104d2a030,0x104d2a028,...]  enc-tip.c:8777
+        + ! : 290 lzmesh_u35_lengths  (in enc_loop13tip-g) + 292,284  [0x104d2a020,0x104d2a018]  enc-tip.c:8776
+        + ! : 81 lzmesh_u35_lengths  (in enc_loop13tip-g) + 324  [0x104d2a040]  enc-tip.c:8773
+        + ! : 52 lzmesh_u35_lengths  (in enc_loop13tip-g) + 3180  [0x104d2ab68]  enc-tip.c:8791
+        + ! : | 51 lzmesh_u35_layout_inner  (in enc_loop13tip-g) + 480  [0x104d29d24]  enc-tip.c:8875
+        + ! : | + 49 lzmesh_pack1_index_pack  (in enc_loop13tip-g) + 400  [0x104d28b48]  enc-tip.c:7459
+        + ! : | + ! 45 lzmesh_pack1_index_pack  (in enc_loop13tip-g) + 568,772,...  [0x104d28bf0,0x104d28cbc,...]  enc-tip.c:7466
+        + ! : | + ! 2 __bzero  (in libsystem_platform.dylib) + 0  [0x19b9b7a30]
+        + ! : | + ! 1 lzmesh_pack1_index_pack  (in enc_loop13tip-g) + 328  [0x104d28b00]  enc-tip.c:0
+        + ! : | + ! 1 lzmesh_pack1_index_pack  (in enc_loop13tip-g) + 756  [0x104d28cac]  enc-tip.c:7462
+        + ! : | + 1 lzmesh_pack1_index_pack  (in enc_loop13tip-g) + 64  [0x104d289f8]  enc-tip.c:7436
+        + ! : | + 1 lzmesh_u35_layout_inner  (in enc_loop13tip-g) + 480  [0x104d29d24]  enc-tip.c:8875
+        + ! : | +   1 lzmesh_pack1_index_pack  (in enc_loop13tip-g) + 284  [0x104d28ad4]  enc-tip.c:7448
+        + ! : | 1 lzmesh_u35_lengths  (in enc_loop13tip-g) + 3180  [0x104d2ab68]  enc-tip.c:8791
+        + ! : |   1 lzmesh_u35_layout_inner  (in enc_loop13tip-g) + 76  [0x104d29b90]  enc-tip.c:8831
+        + ! : 49 lzmesh_u35_lengths  (in enc_loop13tip-g) + 248,252  [0x104d29ff4,0x104d29ff8]  enc-tip.c:8774
+        + ! : 43 lzmesh_u35_lengths  (in enc_loop13tip-g) + 1068  [0x104d2a328]  enc-tip.c:8791
+        + ! : | 10 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 556,580  [0x104d330cc,0x104d330e4]  enc-tip.c:15144
+        + ! : | 5 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 244,264,...  [0x104d32f94,0x104d32fa8,...]  enc-tip.c:15122
+        + ! : | 3 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 312,384,...  [0x104d32fd8,0x104d33020,...]  enc-tip.c:0
+        + ! : | 3 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 520  [0x104d330a8]  enc-tip.c:15148
+        + ! : | 3 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 1072,1084,...  [0x104d332d0,0x104d332dc,...]  enc-tip.c:15199
+        + ! : | 2 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 204  [0x104d32f6c]  enc-tip.c:15121
+        + ! : | 2 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 868  [0x104d33204]  enc-tip.c:15174
+        + ! : | 2 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 896  [0x104d33220]  enc-tip.c:15176
+        + ! : | 2 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 904,908  [0x104d33228,0x104d3322c]  enc-tip.c:15177
+        + ! : | 2 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 940  [0x104d3324c]  enc-tip.c:15178
+        + ! : | 1 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 40  [0x104d32ec8]  enc-tip.c:15106
+        + ! : | + 1 ___chkstk_darwin  (in libsystem_pthread.dylib) + 0  [0x19b9a8cf0]
+        + ! : | 1 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 568  [0x104d330d8]  enc-tip.c:15145
+        + ! : | 1 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 600  [0x104d330f8]  enc-tip.c:15151
+        + ! : | + 1 _platform_memset  (in libsystem_platform.dylib) + 140  [0x19b9b7b1c]
+        + ! : | 1 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 600  [0x104d330f8]  enc-tip.c:15152
+        + ! : | 1 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 708  [0x104d33164]  enc-tip.c:15156
+        + ! : | 1 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 692  [0x104d33154]  enc-tip.c:15157
+        + ! : | 1 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 792  [0x104d331b8]  enc-tip.c:15166
+        + ! : | 1 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 808  [0x104d331c8]  enc-tip.c:15168
+        + ! : | 1 lzmesh_s3_huff_ord  (in enc_loop13tip-g) + 1044  [0x104d332b4]  enc-tip.c:15207
+        + ! : 41 lzmesh_u35_lengths  (in enc_loop13tip-g) + 1276  [0x104d2a3f8]  enc-tip.c:8791
+        + ! : | 29 lzmesh_u35_rank_assign  (in enc_loop13tip-g) + 424,400,...  [0x104d32560,0x104d32548,...]  enc-tip.c:8386
+        + ! : | 4 lzmesh_u35_rank_assign  (in enc_loop13tip-g) + 96  [0x104d32418]  enc-tip.c:0
+        + ! : | 3 lzmesh_u35_rank_assign  (in enc_loop13tip-g) + 76  [0x104d32404]  enc-tip.c:8378
+        + ! : | 2 lzmesh_u35_rank_assign  (in enc_loop13tip-g) + 80  [0x104d32408]  enc-tip.c:8372
+        + ! : | 2 lzmesh_u35_rank_assign  (in enc_loop13tip-g) + 140  [0x104d32444]  enc-tip.c:8382
+        + ! : | 1 lzmesh_u35_rank_assign  (in enc_loop13tip-g) + 1152  [0x104d32838]  enc-tip.c:8388
+        + ! : 6 lzmesh_u35_lengths  (in enc_loop13tip-g) + 2196  [0x104d2a790]  enc-tip.c:8791
+        + ! : | 2 lzmesh_qm_meta_build  (in enc_loop13tip-g) + 1236  [0x104d32dd8]  enc-tip.c:8534
+        + ! : | 1 lzmesh_qm_meta_build  (in enc_loop13tip-g) + 972  [0x104d32cd0]  enc-tip.c:8505
+        + ! : | 1 lzmesh_qm_meta_build  (in enc_loop13tip-g) + 1148  [0x104d32d80]  enc-tip.c:8526
+        + ! : | 1 lzmesh_qm_meta_build  (in enc_loop13tip-g) + 1248  [0x104d32de4]  enc-tip.c:8538
+        + ! : | 1 lzmesh_qm_meta_build  (in enc_loop13tip-g) + 1412  [0x104d32e88]  enc-tip.c:8559
+        + ! : 4 lzmesh_u35_lengths  (in enc_loop13tip-g) + 432  [0x104d2a0ac]  enc-tip.c:8782
+        + ! : 4 lzmesh_u35_lengths  (in enc_loop13tip-g) + 2220  [0x104d2a7a8]  enc-tip.c:8791
+        + ! : | 4 lzmesh_pack1_canon  (in enc_loop13tip-g) + 84  [0x104d27354]  enc-tip.c:6933
+        + ! : |   1 lzmesh_pack1_canon  (in enc_loop13tip-g) + 132  [0x104d27384]  enc-tip.c:6934
+        + ! : |   1 lzmesh_pack1_canon  (in enc_loop13tip-g) + 240  [0x104d273f0]  enc-tip.c:6936
+        + ! : |   1 lzmesh_pack1_canon  (in enc_loop13tip-g) + 284  [0x104d2741c]  enc-tip.c:6937
+        + ! : |   1 lzmesh_pack1_canon  (in enc_loop13tip-g) + 296  [0x104d27428]  enc-tip.c:6938
+        + ! : 3 lzmesh_u35_lengths  (in enc_loop13tip-g) + 204  [0x104d29fc8]  enc-tip.c:8767
+        + ! : | 3 _platform_memset  (in libsystem_platform.dylib) + 140,160  [0x19b9b7b1c,0x19b9b7b30]
+        + ! : 3 lzmesh_u35_lengths  (in enc_loop13tip-g) + 236  [0x104d29fe8]  enc-tip.c:8769
+        + ! : | 3 _platform_memset  (in libsystem_platform.dylib) + 140,160  [0x19b9b7b1c,0x19b9b7b30]
+        + ! : 3 lzmesh_u35_lengths  (in enc_loop13tip-g) + 268  [0x104d2a008]  enc-tip.c:8775
+        + ! : 2 lzmesh_u35_lengths  (in enc_loop13tip-g) + 164  [0x104d29fa0]  enc-tip.c:0
+        + ! : | 2 _platform_memset  (in libsystem_platform.dylib) + 140,152  [0x19b9b7b1c,0x19b9b7b28]
+        + ! : 2 lzmesh_u35_lengths  (in enc_loop13tip-g) + 648  [0x104d2a184]  enc-tip.c:8786
+        + ! : 1 lzmesh_u35_lengths  (in enc_loop13tip-g) + 336  [0x104d2a04c]  enc-tip.c:0
+        + ! : 1 lzmesh_u35_lengths  (in enc_loop13tip-g) + 44  [0x104d29f28]  enc-tip.c:8735
+        + ! : | 1 ___chkstk_darwin  (in libsystem_pthread.dylib) + 4  [0x19b9a8cf4]
+        + ! : 1 lzmesh_u35_lengths  (in enc_loop13tip-g) + 220  [0x104d29fd8]  enc-tip.c:8768
+        + ! : | 1 _platform_memset  (in libsystem_platform.dylib) + 140  [0x19b9b7b1c]
+        + ! : 1 lzmesh_u35_lengths  (in enc_loop13tip-g) + 328  [0x104d2a044]  enc-tip.c:8779
+        + ! : 1 lzmesh_u35_lengths  (in enc_loop13tip-g) + 3524  [0x104d2acc0]  enc-tip.c:8798
+        + ! : 1 lzmesh_u35_lengths  (in enc_loop13tip-g) + 3856  [0x104d2ae0c]  enc-tip.c:8801
+        + ! : 1 lzmesh_u35_lengths  (in enc_loop13tip-g) + 3936  [0x104d2ae5c]  enc-tip.c:8802
+        + ! 12 lzmesh_u36m_block_tables  (in enc_loop13tip-g) + 388  [0x104d2c5f8]  enc-tip.c:9501
+        + !   8 lzmesh_u35_layout_inner  (in enc_loop13tip-g) + 480  [0x104d29d24]  enc-tip.c:8875
+        + !   | 8 lzmesh_pack1_index_pack  (in enc_loop13tip-g) + 400  [0x104d28b48]  enc-tip.c:7459
+        + !   |   5 lzmesh_pack1_index_pack  (in enc_loop13tip-g) + 772,420,...  [0x104d28cbc,0x104d28b5c,...]  enc-tip.c:7466
+        + !   |   2 lzmesh_pack1_index_pack  (in enc_loop13tip-g) + 436,516  [0x104d28b6c,0x104d28bbc]  enc-tip.c:7464
+        + !   |   1 __bzero  (in libsystem_platform.dylib) + 0  [0x19b9b7a30]
+        + !   4 lzmesh_u36m_block_tables  (in enc_loop13tip-g) + 388  [0x104d2c5f8]  enc-tip.c:9501
+        + !     2 lzmesh_u35_layout_inner  (in enc_loop13tip-g) + 76  [0x104d29b90]  enc-tip.c:8831
+        + !     1 lzmesh_u35_layout_inner  (in enc_loop13tip-g) + 84  [0x104d29b98]  enc-tip.c:0
+        + !     1 lzmesh_u35_layout_inner  (in enc_loop13tip-g) + 316  [0x104d29c80]  enc-tip.c:8857
+        + 1 lzmesh_r2_u36m_try  (in enc_loop13tip-g) + 388  [0x104d1c424]  enc-tip.c:9774
+        41 main  (in enc_loop13tip-g) + 812  [0x104d14914]  enc_loop.c:89
+        + 41 _platform_memcmp  (in libsystem_platform.dylib) + 56,48,...  [0x19b9b51a8,0x19b9b51a0,...]
+        4 main  (in enc_loop13tip-g) + 776  [0x104d148f0]  enc_loop.c:88
+          4 clock_gettime  (in libsystem_c.dylib) + 300  [0x19b8441f0]
+            2 _mach_boottime_usec  (in libsystem_c.dylib) + 0  [0x19b86ab94]
+            1 _mach_boottime_usec  (in libsystem_c.dylib) + 32  [0x19b86abb4]
+            ! 1 mach_boottime_usec  (in libsystem_kernel.dylib) + 0  [0x19b97dcb4]
+            1 _mach_boottime_usec  (in libsystem_c.dylib) + 64  [0x19b86abd4]
+              1 gettimeofday  (in libsystem_c.dylib) + 56  [0x19b83befc]
+                1 __commpage_gettimeofday_internal  (in libsystem_kernel.dylib) + 44  [0x19b96ac20]
+                  1 mach_absolute_time  (in libsystem_kernel.dylib) + 108  [0x19b9690f8]
+
+Total number in stack (recursive counted multiple, when >=5):
+        5       _platform_memset  (in libsystem_platform.dylib) + 0  [0x19b9b7a90]
+
+Sort by top of stack, same collapsed (when >= 5):
+        lzmesh_r2_emit_write  (in enc_loop13tip-g)        5183
+        lzmesh_u35_lengths  (in enc_loop13tip-g)        2077
+        lzmesh_pack1_index_pack  (in enc_loop13tip-g)        56
+        _platform_memcmp  (in libsystem_platform.dylib)        41
+        lzmesh_s3_huff_ord  (in enc_loop13tip-g)        41
+        lzmesh_u35_rank_assign  (in enc_loop13tip-g)        41
+        _platform_memset  (in libsystem_platform.dylib)        10
+        lzmesh_qm_meta_build  (in enc_loop13tip-g)        6
+        lzmesh_u35_layout_inner  (in enc_loop13tip-g)        5
+
+Binary Images:
+       0x104d14000 -        0x104d5419f +enc_loop13tip-g (0) <764B238E-4207-31E9-A2BC-0BD36D7F159A> /Volumes/*/enc_loop13tip-g
+       0x19b524000 -        0x19b5735f7  libobjc.A.dylib (973.1) <C0680DF6-9900-3C29-A071-95A031686EF8> /usr/lib/libobjc.A.dylib
+       0x19b574000 -        0x19b57e23f  libsharedcache.dylib (0) <BBF95357-BEBF-3D89-8900-2BBB14A667C5> /usr/lib/libsharedcache.dylib
+       0x19b57f000 -        0x19b5a5d3b  libdyld.dylib (27062) <62863BCA-DD60-3D32-A9DB-89099BA6F3D7> /usr/lib/system/libdyld.dylib
+       0x19b5a6000 -        0x19b6656e3  dyld (1.0.0 - 27062) <D341DDCB-7969-3A9C-8E03-0CF4751398A9> /usr/lib/dyld
+       0x19b666000 -        0x19b66901f  libsystem_blocks.dylib (98.1) <6F304731-D95D-3501-B4AD-F2934F7F2446> /usr/lib/system/libsystem_blocks.dylib
+       0x19b66a000 -        0x19b6bf0df  libxpc.dylib (3298.1.1) <0791121F-B5FC-3F84-BF04-115E86D2D882> /usr/lib/system/libxpc.dylib
+       0x19b6c0000 -        0x19b6dfc13  libsystem_trace.dylib (1966.1.1) <B48A8E3E-A12A-3342-8321-428B555E965E> /usr/lib/system/libsystem_trace.dylib
+       0x19b6e0000 -        0x19b794f27  libcorecrypto.dylib (2109.0.22) <807AA6C9-5D8A-3CA5-B4CE-FACE5296EF6A> /usr/lib/system/libcorecrypto.dylib
+       0x19b795000 -        0x19b7eac5f  libsystem_malloc.dylib (886.0.8) <2339CB57-FE5A-3154-A206-A76059C749EB> /usr/lib/system/libsystem_malloc.dylib
+       0x19b7eb000 -        0x19b83119f  libdispatch.dylib (1605.0.2) <022BF08F-0B3A-3225-9E65-16D1553CE90D> /usr/lib/system/libdispatch.dylib
+       0x19b832000 -        0x19b834d2b  libsystem_featureflags.dylib (108) <20C1CAB2-1F13-3426-8146-9CAE9FF2A33D> /usr/lib/system/libsystem_featureflags.dylib
+       0x19b835000 -        0x19b8b7ca3  libsystem_c.dylib (1786.0.3) <FBA7B23E-AA60-3A90-9AA4-A7A2E0AD63EE> /usr/lib/system/libsystem_c.dylib
+       0x19b8b8000 -        0x19b94d033  libc++.1.dylib (2200.27) <1E9BA4AA-B5DA-3CF3-80AC-4B880049573F> /usr/lib/libc++.1.dylib
+       0x19b94e000 -        0x19b967eff  libc++abi.dylib (2200.27) <A21743EE-6E1C-3E74-97EA-7AF793DE4BDF> /usr/lib/libc++abi.dylib
+       0x19b968000 -        0x19b9a69ab  libsystem_kernel.dylib (13432.1.9) <F63BF418-8F75-34A4-AAF1-8CAF2B9B6A05> /usr/lib/system/libsystem_kernel.dylib
+       0x19b9a7000 -        0x19b9b391b  libsystem_pthread.dylib (553.0.1) <5A1828C3-CBC2-3B85-BD07-C8ED10021A41> /usr/lib/system/libsystem_pthread.dylib
+       0x19b9b4000 -        0x19b9bd4f3  libsystem_platform.dylib (402.0.1.0.1) <080E4444-A0FB-3913-9756-4E470015F32F> /usr/lib/system/libsystem_platform.dylib
+       0x19b9be000 -        0x19b9ec903  libsystem_info.dylib (603) <BC387AEB-1CEF-3513-92D7-D7F913596711> /usr/lib/system/libsystem_info.dylib
+       0x19fb16000 -        0x19fb1fb13  libsystem_darwin.dylib (1786.0.3) <4E66C888-993C-3E6A-A8DA-A949C01C5B67> /usr/lib/system/libsystem_darwin.dylib
+       0x19ff70000 -        0x19ff81b8b  libsystem_notify.dylib (368) <58FD36D8-37A7-311C-80F2-8E64DD8710CF> /usr/lib/system/libsystem_notify.dylib
+       0x1a20cd000 -        0x1a20e7d93  libsystem_networkextension.dylib (2340.1.2) <22E1D190-486F-324F-ABA4-F36AB841BFE9> /usr/lib/system/libsystem_networkextension.dylib
+       0x1a2175000 -        0x1a218c247  libsystem_asl.dylib (409) <B4D449B7-A821-3A9A-8019-E917B291F10A> /usr/lib/system/libsystem_asl.dylib
+       0x1a3120000 -        0x1a3120f2f  libobjcMsgSend.dylib (973.1) <41179EDE-DC97-3BBE-8848-6400D12C1436> /usr/lib/objc/libobjcMsgSend.dylib
+       0x1a426c000 -        0x1a4273edf  libsystem_symptoms.dylib (2394.0.4) <60EE7884-9F4E-3184-A6AC-FA40A7A0297D> /usr/lib/system/libsystem_symptoms.dylib
+       0x1a8604000 -        0x1a863eaeb  libsystem_containermanager.dylib (833.0.8.0.1) <08A57205-555D-3792-8931-9D5B585AF326> /usr/lib/system/libsystem_containermanager.dylib
+       0x1a9c57000 -        0x1a9c5b317  libsystem_configuration.dylib (1446) <F3EB66A7-7A24-3AE5-B6E8-9A37BB00F119> /usr/lib/system/libsystem_configuration.dylib
+       0x1a9c5c000 -        0x1a9c62e03  libsystem_sandbox.dylib (3051.0.52) <1E892B56-092E-3832-BDE3-DCE356D7A4FA> /usr/lib/system/libsystem_sandbox.dylib
+       0x1ab120000 -        0x1ab120f2f  libobjcMsgSend1.dylib (973.1) <B40D9B2A-E1EE-37ED-8004-711A1F263DE1> /usr/lib/objc/libobjcMsgSend1.dylib
+       0x1ab840000 -        0x1ab842f93  libquarantine.dylib (217.0.4) <7FD4AE22-86EF-382B-83F5-ADF9336C1160> /usr/lib/system/libquarantine.dylib
+       0x1abf52000 -        0x1abf581e7  libsystem_coreservices.dylib (203) <57248E07-11A5-3857-918E-4A3A63B69FE8> /usr/lib/system/libsystem_coreservices.dylib
+       0x1ac51a000 -        0x1ac557b27  libsystem_m.dylib (3326.0.1) <A3FB340F-3ED5-30F4-8B64-9D5860F64D35> /usr/lib/system/libsystem_m.dylib
+       0x1ac559000 -        0x1ac55c4f7  libmacho.dylib (27062) <50DEADEC-3E99-3519-AFC3-4A3FEB3F14C3> /usr/lib/system/libmacho.dylib
+       0x1ac576000 -        0x1ac582707  libcommonCrypto.dylib (600041) <41C99F45-C5E6-39DB-B1F2-A1BEA9D242A4> /usr/lib/system/libcommonCrypto.dylib
+       0x1ac583000 -        0x1ac58cc87  libunwind.dylib (2200.5) <3070AB81-B082-39E8-8A00-EF88DDE9AC47> /usr/lib/system/libunwind.dylib
+       0x1ac594000 -        0x1ac59e7eb  libcopyfile.dylib (260.0.3) <72D95AF9-BF5E-3A84-81A6-BCC5BDB99857> /usr/lib/system/libcopyfile.dylib
+       0x1ac59f000 -        0x1ac5a28bf  libcompiler_rt.dylib (103.4) <DFB5CE7F-A36E-36AA-BECE-1392D3D43607> /usr/lib/system/libcompiler_rt.dylib
+       0x1ac5a3000 -        0x1ac5a8077  libsystem_collections.dylib (1786.0.3) <1E8022D4-5A37-3A7A-8936-603E6FA88358> /usr/lib/system/libsystem_collections.dylib
+       0x1ac5a9000 -        0x1ac5abf1f  libsystem_secinit.dylib (182) <DE037464-4C5D-3E96-A33F-2A4557CC6A20> /usr/lib/system/libsystem_secinit.dylib
+       0x1ac5ac000 -        0x1ac5ae97f  libremovefile.dylib (96) <E6E6DFCF-6B2C-3F30-A59D-816CAB1190CE> /usr/lib/system/libremovefile.dylib
+       0x1ac5af000 -        0x1ac5afe27  libkeymgr.dylib (31) <5EC997EF-3ADA-360B-9FCD-5F940C83FA4E> /usr/lib/system/libkeymgr.dylib
+       0x1ac5b0000 -        0x1ac5b8af7  libsystem_dnssd.dylib (3111.0.5.0.1) <DE22096F-1E5B-3D6E-8164-771582DD6391> /usr/lib/system/libsystem_dnssd.dylib
+       0x1ac5b9000 -        0x1ac5bdf1b  libcache.dylib (95) <80BAE197-E285-3F6E-A1EE-B77FE37D7E5D> /usr/lib/system/libcache.dylib
+       0x1ac5be000 -        0x1ac5bf8f3  libSystem.B.dylib (1359) <4FDC9AA6-B344-37FE-B8C6-A4C94A038F57> /usr/lib/libSystem.B.dylib
+       0x1b3120000 -        0x1b3120f2f  libobjcMsgSend2.dylib (973.1) <BD27A84B-C9AE-3282-BBEA-3B6119837B5A> /usr/lib/objc/libobjcMsgSend2.dylib
+       0x1bb120000 -        0x1bb120f2f  libobjcMsgSend3.dylib (973.1) <C0860D68-DDFC-3BD7-8B06-DB0645CBBED4> /usr/lib/objc/libobjcMsgSend3.dylib
+       0x1c3120000 -        0x1c3120f2f  libobjcMsgSend4.dylib (973.1) <A6153BF5-622B-3B01-81B6-F64A365EF613> /usr/lib/objc/libobjcMsgSend4.dylib
+       0x1cb120000 -        0x1cb120f2f  libobjcMsgSend5.dylib (973.1) <3913A71C-B29A-3AEA-820B-BEC40AC1861A> /usr/lib/objc/libobjcMsgSend5.dylib
+       0x1d3120000 -        0x1d3120f2f  libobjcMsgSend6.dylib (973.1) <9BC523A3-E167-3F6C-8CAE-0F3EBA671791> /usr/lib/objc/libobjcMsgSend6.dylib
+       0x1db120000 -        0x1db120f2f  libobjcMsgSend7.dylib (973.1) <248B7BCE-5B4C-34C7-A340-43D5228628C5> /usr/lib/objc/libobjcMsgSend7.dylib
+       0x1e3120000 -        0x1e3120f2f  libobjcMsgSend8.dylib (973.1) <3E041BAD-A8E8-3069-B741-78CD1A45B176> /usr/lib/objc/libobjcMsgSend8.dylib
+       0x1eb120000 -        0x1eb120f2f  libobjcMsgSend9.dylib (973.1) <34A67969-21A0-39D6-BB81-8FDA5A2409DB> /usr/lib/objc/libobjcMsgSend9.dylib
+       0x1f3120000 -        0x1f3120f2f  libobjcMsgSend10.dylib (973.1) <678186C0-8EAD-3B35-8CBB-00285B41E4A0> /usr/lib/objc/libobjcMsgSend10.dylib
+       0x1fb120000 -        0x1fb120f2f  libobjcMsgSend11.dylib (973.1) <E05CB08C-E956-36FA-8967-AE8E346A8D2C> /usr/lib/objc/libobjcMsgSend11.dylib
+       0x223120000 -        0x223120f2f  libobjcMsgSend12.dylib (973.1) <10AB03AA-FF1F-3FDC-9DFB-BFC40042C501> /usr/lib/objc/libobjcMsgSend12.dylib
+       0x22b120000 -        0x22b120f2f  libobjcMsgSend13.dylib (973.1) <ABF53427-FA6F-3D0D-8F9D-7AD795CA5C92> /usr/lib/objc/libobjcMsgSend13.dylib
+       0x233120000 -        0x233120f2f  libobjcMsgSend14.dylib (973.1) <9A844C46-A6DA-34D4-8EBF-2AD775C30684> /usr/lib/objc/libobjcMsgSend14.dylib
+       0x23b120000 -        0x23b120f2f  libobjcMsgSend15.dylib (973.1) <7C995666-2B2D-3284-AA0A-EBF7C922838E> /usr/lib/objc/libobjcMsgSend15.dylib
+       0x243120000 -        0x243120f2f  libobjcMsgSend16.dylib (973.1) <B6C0E14B-53AE-3E22-9ED5-1729C49F46F2> /usr/lib/objc/libobjcMsgSend16.dylib
+       0x24b120000 -        0x24b120f2f  libobjcMsgSend17.dylib (973.1) <07B4CF85-251B-301B-832B-20B315A59E19> /usr/lib/objc/libobjcMsgSend17.dylib
+       0x253120000 -        0x253120f2f  libobjcMsgSend18.dylib (973.1) <43E575B7-04DB-3999-A633-1A3B638BA6E3> /usr/lib/objc/libobjcMsgSend18.dylib
+       0x25b120000 -        0x25b120f2f  libobjcMsgSend19.dylib (973.1) <736F4D85-76F7-3B28-8D87-C07E8F7A0EF4> /usr/lib/objc/libobjcMsgSend19.dylib
+       0x263120000 -        0x263120f2f  libobjcMsgSend20.dylib (973.1) <74E67C8B-6BCA-3184-A18E-A97F370052C6> /usr/lib/objc/libobjcMsgSend20.dylib
+       0x26b120000 -        0x26b120f2f  libobjcMsgSend21.dylib (973.1) <CC0D732F-98E7-3888-9E15-70984DA2FB04> /usr/lib/objc/libobjcMsgSend21.dylib
+       0x273120000 -        0x273120f2f  libobjcMsgSend22.dylib (973.1) <85A60286-5DE3-32BA-B18C-2A498B065C88> /usr/lib/objc/libobjcMsgSend22.dylib
+       0x27b120000 -        0x27b120f2f  libobjcMsgSend23.dylib (973.1) <5452A0D2-6B19-39BE-ADDD-80B7BCDE3A98> /usr/lib/objc/libobjcMsgSend23.dylib
+       0x283120000 -        0x283120f2f  libobjcMsgSend24.dylib (973.1) <94BBF2D6-722B-350D-8557-4D25A8E8D53A> /usr/lib/objc/libobjcMsgSend24.dylib
+       0x28b120000 -        0x28b120f2f  libobjcMsgSend25.dylib (973.1) <35481387-5A8E-3AE4-86A6-94CEB3CC8726> /usr/lib/objc/libobjcMsgSend25.dylib
+       0x2a3120000 -        0x2a3120f2f  libobjcMsgSend26.dylib (973.1) <9E0C8664-E7F4-39D1-AAFC-BD92B255E4E8> /usr/lib/objc/libobjcMsgSend26.dylib
+       0x2ab120000 -        0x2ab120f2f  libobjcMsgSend27.dylib (973.1) <FD424935-55A9-3650-955A-EED3441A1D19> /usr/lib/objc/libobjcMsgSend27.dylib
+       0x2b3120000 -        0x2b3120f2f  libobjcMsgSend28.dylib (973.1) <09BA7B97-7DF7-3C7F-932A-B6847662FC49> /usr/lib/objc/libobjcMsgSend28.dylib
+       0x2bb120000 -        0x2bb120f2f  libobjcMsgSend29.dylib (973.1) <36D5BA3F-2139-30B0-8558-556764BE9813> /usr/lib/objc/libobjcMsgSend29.dylib
+       0x2c3120000 -        0x2c3120f2f  libobjcMsgSend30.dylib (973.1) <9F05564A-9D12-372C-98FC-E9F0E6BE4F04> /usr/lib/objc/libobjcMsgSend30.dylib
+       0x2c7e3a000 -        0x2c7e40fe5  libRosetta.dylib (385) <E359944B-D230-33F9-A04E-0C3B17C3326E> /usr/lib/libRosetta.dylib
+       0x2c8829000 -        0x2c882c75b  libsystem_darwindirectory.dylib (129.0.1) <61264923-2AA5-3658-B8C4-550C71E9D4B3> /usr/lib/system/libsystem_darwindirectory.dylib
+       0x2c882d000 -        0x2c8837d9b  libsystem_eligibility.dylib (446.1.3) <EDDE8E9C-A2CF-3931-BBB3-321CB852EB30> /usr/lib/system/libsystem_eligibility.dylib
+       0x2c8838000 -        0x2c884142b  libsystem_sanitizers.dylib (32) <7138ED99-7AA0-34EA-B35B-20EF6ADB1EED> /usr/lib/system/libsystem_sanitizers.dylib
+       0x2c8842000 -        0x2c8842a13  libsystem_trial.dylib (511) <6AE48824-EC44-3A8C-B501-BE57DBE892E7> /usr/lib/system/libsystem_trial.dylib
+       0x2cb120000 -        0x2cb120f2f  libobjcMsgSend31.dylib (973.1) <0985E20F-78C3-3466-A2B2-DBB95F7104A3> /usr/lib/objc/libobjcMsgSend31.dylib
+       0x2d3120000 -        0x2d3120f2f  libobjcMsgSend32.dylib (973.1) <0D309D58-D576-3E5D-AD4B-6D55AB491702> /usr/lib/objc/libobjcMsgSend32.dylib
+       0x2db120000 -        0x2db120f2f  libobjcMsgSend33.dylib (973.1) <346E0484-48FA-369B-8A64-93B5F5341CFE> /usr/lib/objc/libobjcMsgSend33.dylib
+       0x2e3120000 -        0x2e3120f2f  libobjcMsgSend34.dylib (973.1) <6A31F809-BCBE-3E01-A367-E91FDACCE324> /usr/lib/objc/libobjcMsgSend34.dylib
