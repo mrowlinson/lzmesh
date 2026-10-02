@@ -1,0 +1,12 @@
+text-256k e00 p=  138269 a=  138269 IDENT X-OK
+text-256k e01 p=   82232 a=   82232 IDENT X-OK
+text-256k e05 p=   79704 a=   79704 IDENT X-OK
+text-256k e09 p=   79169 a=   79169 IDENT X-OK
+mixed-128k e00 p=   87875 a=   87875 IDENT X-OK
+mixed-128k e01 p=   34181 a=   34181 DIV@/Users/meganrowlinson/Projects/LZMESH-jobs/r4push-ev/p.bin /Users/meganrowlinson/Projects/LZMESH-jobs/r4push-ev/a.bin differ: char 1152, line 7 X-OK
+mixed-128k e05 p=   32799 a=   32796 DIV@/Users/meganrowlinson/Projects/LZMESH-jobs/r4push-ev/p.bin /Users/meganrowlinson/Projects/LZMESH-jobs/r4push-ev/a.bin differ: char 2, line 1 X-OK
+mixed-128k e09 p=   32708 a=   32707 DIV@/Users/meganrowlinson/Projects/LZMESH-jobs/r4push-ev/p.bin /Users/meganrowlinson/Projects/LZMESH-jobs/r4push-ev/a.bin differ: char 8, line 1 X-OK
+zeros-64k e00 p=      79 a=      79 IDENT X-OK
+zeros-64k e01 p=      27 a=      27 IDENT X-OK
+zeros-64k e05 p=      27 a=      27 IDENT X-OK
+zeros-64k e09 p=      27 a=      27 IDENT X-OK
