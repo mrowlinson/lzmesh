@@ -25,7 +25,8 @@ claim: none (local-only all wave; Air matrix>tl1>mL9 + PMU holds respected).
   (main copies of both PRELIMs + ADD1s filed, notices sent direct).
 - inbox r15-memo+memo drained each turn (2 dispatch acks + stale r14
   PMU-DONE popped, no action). queries: main + sib worktrees; 2 r15 Qs,
-  both answered (Q/A 2/2). drops read: all R14 (sec4) + 0 new r15.
+  both answered (Q/A 2/2). drops read: all R14 (sec4) + 2 new r15
+  (mL9-bytes1/gates1: stack 123e6a8f green, H5-not-taken noted).
 - Air serial noted (matrix holder, tl1 2nd, mL9 3rd); no claim filed.
 
 ## 2. BEDS (tmp/r15memo/; NVME-built, tables+patchers committed)
