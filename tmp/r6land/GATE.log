@@ -1,0 +1,45 @@
+# R6-land first-hand gate log (all reruns local, fresh binaries)
+
+base: lanes/lane-4 @208f2cdcd enc md5 f4cc2699542c45548918d829d67b01c3 bin 299784B
+ship: lanes/r6-text9 @4419c2875 enc md5 ac44f3204f9204fcf9914c3f013fab9b
+mix9tip: lanes/r6-mix9 @862c9eb52 enc md5 b00a836c9080e40e175f0bf48fc98cf9
+harness: tmp/r6text9/prescreen_full.py (md5 b48af36d, identical all 3 lanes, shared R2-ENC9 tool)
+
+## bytes (ship base-vs-new, jobs=8, selectors e00,e01,e05,e09)
+FULL  seeds=17 off=0 : cells=12784 div=0 seconds=66.2
+HOLD  seeds=4  off=17: cells=3008  div=0 seconds=13.1
+FRESH seeds=4  off=21: cells=3008  div=0 seconds=13.1
+TOTAL 18800 DIV=0. builds rc=0 warn=0 x2.
+union (merged tree c05555f30): rebuild warn 0, FULL 12784 div=0 (66.1s),
+  bin cmp-IDENTICAL to gated new.
+
+## units (make clean + make all + make unit per tree/mode, port_cli first)
+base default: rc=0 PASS=1076 real-fail=0 warn=0
+new  default: rc=0 PASS=1076 real-fail=0 warn=0
+base scalar : rc=0 PASS=1076 real-fail=0 warn=0 (47 DLZMESH_SCALAR lines)
+new  scalar : rc=0 PASS=1076 real-fail=0 warn=0
+parity x2. convention: ^PASS lines; fail excludes xfail summary lines.
+mix9-tip scalar probe: rc=0 PASS=1076 real-fail=0 warn=0
+  (committed mix9 scalar log 1067 = stale port_cli, 9 CLI-edge skipped; tree green)
+
+## timing recompute (independent script /tmp/r6land_recompute.py, median + p10-p90, SEP=disjoint)
+text9 cmp-951 (18 cells): 2 SEP-faster (text-L9 +10.6, mixed-L9 +14.3), 0 slower, 16 OV. EXACT.
+mix9  cmp2 ab2 (12 cells): 4 SEP-faster (+14.3/+10.6/+2.5/+1.7), 0 slower, 8 OV. EXACT.
+mix1  cmp2 ab2 (18 cells): 2 SEP-faster (mixed-L1 +4.7, text-L1 +3.3), 0 slower, 16 OV. EXACT.
+note: abs MB/s scale differs from lane MiB/s; uplifts identical to 4dp, verdicts identical.
+mix9 ab1 + mix1 ab1 cited committed (not recomputed).
+
+## conventions (R5 ranking gaps: mixed-L9 -77.4, text-L9 -75.6)
+mixed-L9: rel +14.35% SEP | gap-share +3.24pp (-77.4 -> -74.2)
+text-L9 : rel +10.54% SEP | gap-share +2.57pp (-75.6 -> -73.0)
+
+## merge conflict proof
+git merge-file -p text9.c base.c mix9.c -> rc=11, 11 conflict regions (<<<<<<< lines
+at 11839/12695/12715/12727/12738/12751/12863/12884/12915/12972/13492: i5_span/i5_flood/slot bodies).
+QBR carry verbatim: git diff 04a59855b {729b30e15,2bdfac2fc} -- enc.c = 0 bytes both.
+
+## coverage static proof
+L0 never reaches u37: p11_arm (enc.c:1832-1911) routes L0 to U36/U16/U10 arms; u37 arms gated
+level==5 / level==1||9. i5_on(level) = (level==9) (enc.c:12080). QBR u37_best fast path
+(elig-once + rep_r0, 04a59855b) ungated -> runs at L1. mix9 prescreen {L5,L9} => L1 hole real.
+text9 prescreen {L1,L5,L9} => union covered.
