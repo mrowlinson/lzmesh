@@ -1,0 +1,6 @@
+# site census tL1 (loop_site, -n 3 => 4 encodes; per-rep /4)
+R15S bld=4 s1e=0 s1t=0 s1n=0 s2e=0 s3e=20 s3t=138504 s3n=138096 s4e=20 s5t=0 s6t=0 s6n=0
+per-rep: build=1 S3e=5 S3t=34626 S3n=34524 S4e=5 S1=S2=S5=S6=0
+recon: S3t 34626 + S3n 34524 EXACT vs r13 gcov (380886/379764 per 11).
+probes/rep (start,end): [0,2114) [2114,7196) [7196,17292) [17292,27510) [27510,34626)
+5 contiguous blocks, slot0=0 each, partition all 34626 takes.
