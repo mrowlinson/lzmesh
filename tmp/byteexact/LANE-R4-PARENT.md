@@ -225,8 +225,9 @@ ships table (uplift vs base @88cda9ac1, n=70/70, SEP unless noted):
 
 ## 9. LAND RECORD (fill at land time)
 
-- land: FF/merge lanes/r4-land -> lanes/lane-4 (r4-land tip
-  42e8a7108 at merge; lane-4 post-merge SHA in land reply).
+- land: FF lanes/r4-land -> lanes/lane-4 (lane-4 tip ==
+  r4-land tip at land; SHA in land reply; README cites
+  fold-evidence commit 774e0c7).
 - files: port/src/lzmesh_{dec,enc}.c (union) +
   port/bench/air/r4land/{dec,enc}-base.c + r4land-gate.sh +
   tmp/byteexact/LANE-R4-PARENT.md (this file) +
