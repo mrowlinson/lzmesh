@@ -1,6 +1,6 @@
 # LANE-R10-TEXTDEC (text-L9-dec residual: match-inline + loop surgery)
 
-verdict: GATED-LOCAL (Air pending matrix release) | base: lanes/lane-4 @0eb167199 (verified, drift 0)
+verdict: SHIP-CANDIDATE (text-L9-dec +63.6% SEP, 0 slower, all gates green) | base: lanes/lane-4 @0eb167199 (verified, drift 0)
 branch: lanes/r10-textdec | worktree: tmp/wt-r10-textdec
 territory: text-L9-dec gap -72.1% (new #1); port/src/lzmesh_dec.c ONLY
 style: terse, numbers-first.
@@ -19,9 +19,10 @@ style: terse, numbers-first.
   ~300MB/trace, freed 10GB stale scratch twice, siblings re-fill).
   priced by validated static model (R4-memo method, 0.15% error) +
   census; memo cross-check asked in Q1.
-- Air: PENDING (matrix holds slot; prescreen on release: text-L9-dec +
-  text-L5/L1-dec + all touched, cmp.py). SHIP iff >=5 rel pts SEP +
-  0 slower affected.
+- Air n=35 A/B (prescreen, no gate claim, box idle load1 1.27):
+  text dec L1/L5/L9 +71.9/+63.8/+63.6% SEP; mixed dec L1/L5/L9
+  +28.6/+41.9/+41.0% SEP; 6 SEP (all opt-faster), 18 OV, 0 slower.
+  enc all OV (~0%), zeros clean. criterion smashed (>=5 + 0 slower).
 
 ## 1. CENSUS (mkdec10.py; copy-only, port/ untouched for bed)
 
@@ -96,22 +97,36 @@ style: terse, numbers-first.
   by crashed session-start git (stale index.lock); recovered via
   read-tree HEAD, patch md5-verified before/after.
 
-## 5. TIMING (Air prescreen: PENDING matrix release)
+## 5. TIMING (Air prescreen n=35, prescreen remote, 2026-10-02)
 
-- recipe: claim-poll, push dec-base.c (5fa2dea5) + dec-new.c
-  (bb5f2b9a) + ab script; gated A/B text-L9-dec (+text-L5/L1-dec +
-  all touched cells); cmp.py recompute local; Backblaze/idle procs;
-  surgical remote rm.
-- criterion: SHIP-CANDIDATE iff NEW=0 + parity + 0 slower affected
-  AND text-L9-dec >=5 rel pts SEP; HOLD iff green below bar; KILL
-  iff NEW/regression/unsound with proof.
+- claim-poll before EACH submit (no CLAIM-air-slot); push 2.4MB;
+  staged dec-base.c (5fa2dea5) + dec-new.c (bb5f2b9a), both
+  Air-built, shared enc.o (41ec58b7). PINS-OK, builds rc=0 warn
+  0/0, ab-rc=0, 10/10 run gates PASS, bench exit=0 (roundtrips
+  re-verified on Air), force=0, pin taskpolicy-t0l0 uniform,
+  load1 1.27 flat all runs. Backblaze bztransmit started 7:58AM
+  AFTER run end (~7:56); A/B interleaved immunizes drift anyway.
+- text dec L1/L5/L9 +71.9/+63.8/+63.6% SEP (n=35/35); mixed dec
+  L1/L5/L9 +28.6/+41.9/+41.0% SEP; all enc OV (+-0.5%); zeros
+  OV (incl +5.0% OV L1-enc, bands overlap). 6 SEP / 18 OV /
+  0 slower anywhere. cmp.py recompute LOCAL from pulled TSVs:
+  IDENTICAL verdicts (cmp-local.txt).
+- remote cleanup done (surgical rm of ab/ + bench-base/new;
+  staged dec-base.c + dec-new.c + r10ab.sh remain).
+- criterion: SHIP-CANDIDATE (NEW=0 + parity + 0 slower + target
+  +63.6 SEP >> >=5 bar). single n=35 run suffices (margins huge,
+  no suspect cells); no doubling (anti-p-hack: one clean shot).
 
 ## 6. MAILBOX
 
 - Q1 (PMU triangulation of shipped-tip residual + load-bearer
-  confirm) filed <=1h in (main + lane copies).
-- answers/ re-check + Q2 (post-patch PMU ask) before finalizing.
-- claims: tmp/CLAIM-r10-textdec.md lifecycle (live -> removed at end).
+  confirm) filed <=1h in (main + lane copies). ANSWERED 7/7 anchors
+  EXACT + B1 independently ranked #1 OPEN attack (consumed; last-
+  block generic 11.8% noted as NEXT, out of this patch).
+- Q2 (post-patch PMU + generic take-dist) filed pre-Air (main +
+  lane copies). answers/ re-checked at finalize: Q2 unanswered
+  (memo disk-blocked too); owed, not blocking (no cell abandoned).
+- claims: tmp/CLAIM-r10-textdec.md live -> removed at end.
 
 ## 7. EVIDENCE (this branch; local-only, never push)
 
@@ -120,7 +135,8 @@ style: terse, numbers-first.
   failparity10.py (+R4 originals mkdec4.py, dec_census.c,
   census_cli.c, failparity.py, newfixed.py), dec-base.c (5fa2dea5),
   census/*.cnt (6), gates/ (units x3, smoke-new, failparity TSV,
-  full/hold/fresh summary+div).
+  full/hold/fresh summary+div), air/n35/ (cmp + cmp-local + build
+  logs + ab-textdec GATE + bbase/bnew TSVs).
 - excluded (rebuildable): bins (census10_cli, port_cli-base,
   oracle_probe, *.o), blobs/, census outs/refs, battery vectors/,
   /tmp scratch (looper, PMU pilot, build log).
@@ -128,5 +144,8 @@ style: terse, numbers-first.
 
 ## 8. COMMITS
 
-- (this commit) r10-textdec: fast-loop v2 GATED-LOCAL (code + beds +
-  gates + LANE). Air evidence + verdict update follow as commit 2.
+- ad92774e5 r10-textdec code + beds + local gates + LANE (GATED-LOCAL).
+- 27723692d Air prescreen files (staged dec-base/dec-new + r10ab.sh).
+- (this commit) Air n35 evidence + SHIP-CANDIDATE verdict.
+- NEXT (not this lane): last-block generic 11.8% tok (room==ds cap
+  semantics; memo sizes +0.9 br/tok) + Q2 PMU confirm when disk green.
