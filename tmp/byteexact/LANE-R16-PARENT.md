@@ -15,7 +15,7 @@ ships: NONE (0/2 hunters below bar). holds: mL9 union (4/5 SEP flagship, banked 
   Air ab2 n=35 runscan-only-vs-tip: 2 SEP / 22 OV / 0 slower (mixed L5 +4.9 /
   text L5 +1.6). bisection: drain superadditive on L1 (mixed L1 +3.6 OV ->
   +9.5 SEP, +5.9pp), costs text L5 (SEP -> -0.5% OV, no harm). union dominates.
-  gap-pp vs R16 ranking: mL1e +3.3 / mL5e +1.9 / tL1e +2.0 / tL9e +0.3 (R16 conv).
+  gap-pp vs R16 ranking: mL1e +3.6 / mL5e +2.1 / tL1e +2.0 / tL9e +0.4 (R16 conv, r16-fixforward recompute).
   HOLD: 4/5 SEP flagship, one short (precedent: R13 H5 +3.5, R14 +4.7/+3.6, R15 +3.2).
   bytes green union-vs-tip (prescreen NEW=0 all tiers + oracle d77 57904/0 PASS).
 - HOLD tL9 (lanes/r16-tL9 @e973b26b6, NOT merged, YF-MEMSET asm-KILLED):
