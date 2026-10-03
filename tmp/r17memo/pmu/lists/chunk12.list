@@ -1,0 +1,8 @@
+q2-mL1-branch-tip-r1 branch /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_tip 2000 1 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/mixed-128k.bin
+q2-mL1-branch-tip-r2 branch /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_tip 2000 1 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/mixed-128k.bin
+q2-mL1-l1d-run-r1 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_run 2000 1 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/mixed-128k.bin
+q2-mL1-l1d-union-r1 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_union 2000 1 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/mixed-128k.bin
+q2-mL1-l1d-run-r2 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_run 2000 1 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/mixed-128k.bin
+q2-mL1-l1d-union-r2 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_union 2000 1 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/mixed-128k.bin
+q2-mL1-l1d-run-r3 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_run 2000 1 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/mixed-128k.bin
+q2-mL1-l1d-union-r3 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_union 2000 1 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/mixed-128k.bin

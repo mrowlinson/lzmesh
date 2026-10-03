@@ -1,0 +1,12 @@
+q2-tL5-branch-run-r1 branch /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_run 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-branch-union-r1 branch /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_union 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-branch-run-r2 branch /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_run 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-branch-union-r2 branch /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_union 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-branch-run-r3 branch /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_run 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-branch-union-r3 branch /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_union 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-l1d-run-r1 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_run 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-l1d-union-r1 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_union 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-l1d-run-r2 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_run 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-l1d-union-r2 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_union 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-l1d-run-r3 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_run 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
+q2-tL5-l1d-union-r3 l1d /Volumes/NVME/lzmesh-cleanroom/waves/r17-memo/bin/loop_union 500 5 /Volumes/NVME/lzmesh-cleanroom/waves/wt-r17-memo/port/bench/corpus/text-256k.bin
