@@ -1,0 +1,129 @@
+== pgo start 2026-10-03T17:10:47Z ==
+13:10  up 4 days,  3:49, 3 users, load averages: 1.11 1.17 1.13
+8
+27.0.1
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+== tree forensics (enc_base must be ABSENT; R18-land tip (H9 mL9e ship 3fec8aa3; tL9 HOLD unmerged; no sidecar)) ==
+README.md
+lzmesh_dec.c
+lzmesh_dec.o
+lzmesh_enc.c
+lzmesh_enc.o
+port_cli.c
+port_cli.o
+enc_base.c ABSENT-AS-EXPECTED
+MD5 (port/src/lzmesh_enc.c) = 3fec8aa3274f901b1372be85936a77a2
+MD5 (port/src/lzmesh_dec.c) = db4ae6b77fd721301a7c46c4cb677a2c
+== fresh-build prep ==
+BUILD.md
+CHANGELOG.md
+DECISIONS.md
+LICENSE-CHOICE.md
+Makefile
+README.md
+RELEASE-CHECKLIST.md
+bench
+docs
+include
+liblzmesh_base.a
+release
+results
+src
+tests
+try 0 load1=1.11 2026-10-03T17:10:47Z
+13:10  up 4 days,  3:49, 3 users, load averages: 1.11 1.17 1.13
+13:11  up 4 days,  3:50, 3 users, load averages: 1.19 1.19 1.14
+build-port rc=0
+port-warnings=0
+build-pgo rc=0
+pgo-warnings=2
+PGO-IDENT: 12/12
+13:12  up 4 days,  3:50, 3 users, load averages: 1.37 1.23 1.15
+gated-bench start mode=AB-interleaved runs=10 reps=7 levels=all ncpu=8 pin=taskpolicy-t0l0 base=./bench/bench new=./build-pgo/bench force=0 fakeload=none
+WARMUP start mode=AB-interleaved base+new pair (discarded)
+run W0: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP base rc=0 (discarded)
+run W0: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP new rc=0 (discarded)
+WARMUP done (discarded)
+run 1: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 1: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 2: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 2: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 3: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 3: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 4: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 4: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 5: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+run 5: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+run 6: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 6: bench exit=0 rows=168
+run 6: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 6: bench exit=0 rows=168
+run 7: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 7: bench exit=0 rows=168
+run 7: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 7: bench exit=0 rows=168
+run 8: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 8: bench exit=0 rows=168
+run 8: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 8: bench exit=0 rows=168
+run 9: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 9: bench exit=0 rows=168
+run 9: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 9: bench exit=0 rows=168
+run 10: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 10: bench exit=0 rows=168
+run 10: gate PASS load1=1.37 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 10: bench exit=0 rows=168
+gated-bench DONE runs=10
+pgoab rc=0
+13:12  up 4 days,  3:50, 3 users, load averages: 1.37 1.23 1.15
+base: runs=10 load1 1.37-1.37 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench
+opt : runs=10 load1 1.37-1.37 ncpu=8 pin=taskpolicy-t0l0 bin=./build-pgo/bench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 486.38 (477.10-488.28) opt 480.77 (475.29-484.50) uplift -1.2% n=70/70 OVERLAP
+  L1: base 137.21 (135.13-137.74) opt 151.84 (149.69-152.35) uplift +10.7% n=70/70 SEPARATED(opt faster)
+  L5: base 106.29 (105.70-106.70) opt 110.62 (109.97-111.17) uplift +4.1% n=70/70 SEPARATED(opt faster)
+  L9: base 87.90 (87.14-88.31) opt 91.44 (90.58-91.95) uplift +4.0% n=70/70 SEPARATED(opt faster)
+--- text-256k.bin dec ---
+  L0: base 1295.34 (1250.00-1302.08) opt 1292.00 (1255.65-1295.34) uplift -0.3% n=70/70 OVERLAP
+  L1: base 746.27 (718.39-757.58) opt 764.53 (732.92-778.82) uplift +2.4% n=70/70 OVERLAP
+  L5: base 728.86 (712.05-735.29) opt 773.99 (733.14-786.16) uplift +6.2% n=70/70 OVERLAP
+  L9: base 727.80 (708.22-739.64) opt 771.60 (739.43-786.16) uplift +6.0% n=70/70 OVERLAP
+--- mixed-128k.bin enc ---
+  L0: base 406.51 (383.44-412.54) opt 394.32 (371.91-412.82) uplift -3.0% n=70/70 OVERLAP
+  L1: base 186.57 (181.69-188.57) opt 196.85 (190.26-198.10) uplift +5.5% n=70/70 SEPARATED(opt faster)
+  L5: base 141.24 (139.46-142.37) opt 148.90 (143.84-149.88) uplift +5.4% n=70/70 SEPARATED(opt faster)
+  L9: base 113.38 (110.42-114.36) opt 117.92 (113.63-119.40) uplift +4.0% n=70/70 OVERLAP suspect-opt:run9.tsv
+--- mixed-128k.bin dec ---
+  L0: base 1237.62 (1200.78-1250.00) opt 1225.49 (1201.92-1237.62) uplift -1.0% n=70/70 OVERLAP
+  L1: base 1077.59 (939.15-1157.41) opt 1126.13 (984.25-1201.92) uplift +4.5% n=70/70 OVERLAP
+  L5: base 1420.45 (1236.41-1524.39) opt 1479.34 (1261.36-1602.56) uplift +4.1% n=70/70 OVERLAP
+  L9: base 1275.64 (1126.13-1345.55) opt 1344.09 (1136.36-1436.78) uplift +5.4% n=70/70 OVERLAP
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1524.39-1524.39) opt 1524.39 (1520.76-1524.39) uplift +0.0% n=70/70 OVERLAP
+  L1: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 3125.00 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift -4.8% n=70/70 OVERLAP
+  L9: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=70/70 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=63/66 OVERLAP
+  L1: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L5: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=70/70 OVERLAP
+verdicts: 5 SEPARATED, 19 OVERLAP
+== pgo end 2026-10-03T17:12:05Z ==
+13:12  up 4 days,  3:50, 3 users, load averages: 1.37 1.23 1.15
