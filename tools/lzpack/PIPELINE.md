@@ -10,9 +10,21 @@ traces never bloat the repo and never collide with live lane data.
 - Build: `./tools/lzpack/BUILD.sh` → `/Volumes/NVME/lzmesh-cleanroom/tools/lzpack`
   (clang `-O2 -Wall -Wextra -Werror`, warn-zero gate, ends with `lzpack t`).
 - Usage:
-  - `lzpack c <srcdir> <out.tlz>` — pack dir (`tar | LZBITMAP`, 1MiB frames)
+  - `lzpack c <src> <out.tlz>` — pack file or dir (`tar | LZBITMAP`, 1MiB
+    frames); dirs keep the old contents-at-root layout, files pack as
+    `tar -C <parent> <base>`
   - `lzpack x <in.tlz> <dstdir>` — unpack bundle into dir (mkdir -p)
-  - `lzpack t` — selftest: frame-layer roundtrip + ratio + MB/s both ways
+  - `-` streams either side: `c -` reads a tar stream on stdin,
+    `c <src> -` writes the bundle to stdout, `x -` reads the bundle on
+    stdin, `x <in> -` writes the tar stream to stdout; the filter form
+    `tar -c ... | lzpack c - - | lzpack x - - | tar -x ...` never touches
+    disk (c/x progress lines go to stderr so stdout stays pure)
+  - `lzpack t` — selftest: frame-layer cases (ratio + MB/s) plus real
+    CLI roundtrips (dir, single-file, stdin/stdout, full-pipe, all
+    `diff`-verified) plus negative checks (missing src, bad magic,
+    truncated bundle must exit nonzero with stderr text)
+- Every failure exits nonzero with a stderr message (SIGPIPE ignored, so a
+  broken pipe reports EPIPE instead of dying silently).
 - Format `.tlz`: `TLZ1` header (chunk_max, flags, total_raw) + frames
   `(u32 comp_len, u32 raw_len|RAWBIT, payload)` + 8-byte end marker.
   Incompressible chunks are stored raw (flag bit), so worst case ≈ tar size.
