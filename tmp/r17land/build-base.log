@@ -1,0 +1,8 @@
+# Air batch pid 64398 (MacBookAir 27.0.1, clang 21): cli-base (enc c5ed7082) + cli-new (enc c9f8cefd)
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o dec.o lzmesh_dec.c 2>warn-dec.log
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o enc-base.o enc-base.c 2>warn-enc-base.log
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o enc-new.o enc-new.c 2>warn-enc-new.log
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o port_cli.o port_cli.c 2>warn-cli.log
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -o cli-base dec.o enc-base.o port_cli.o
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -o cli-new dec.o enc-new.o port_cli.o
+rc=0 all; warn-dec/enc-base/enc-new/cli.log all 0 bytes (warnings: 0)
