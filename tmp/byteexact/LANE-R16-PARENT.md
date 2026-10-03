@@ -164,6 +164,11 @@ ships: NONE (0/2 hunters below bar). holds: mL9 union (4/5 SEP flagship, banked 
   land-gates1; memo 2 already via memo merge) + ack-log land extension (20) +
   README R16 fold + tmp/r16land/.
 - conflicts: 0 across all 4 merges.
+- b44485a1e fixup: parent evidence commit caught tmp/r16land/units-scalar.log
+  mid-write (928-PASS prefix of the combined build+test log); recommitted
+  complete (1076/6/0). cause: shared-path staging race in this worktree;
+  all 12 evidence blobs re-audited byte-exact post-fix. port/ untouched
+  (pub push 3d2b09e stands).
 - NOT merged (HOLD, banked on lanes): mL9 union 0e5d9667 (lanes/r16-mL9) +
   tL9 YF-MEMSET a1c39145 (lanes/r16-tL9). drops carry the verdicts.
 
