@@ -1,0 +1,6 @@
+# R15D drain census on L1 (loop_draincensus, r15 patcher verbatim on tip 992a8804; -n 3 => 4 encodes)
+mL1: dcalls=0 dent=0 dpmok=0 spans=0 qn0=0 qn1=0 fcalls=0 (t4 drain path NEVER fires on L1)
+tL1: dcalls=0 dent=0 dpmok=0 spans=0 qn0=0 qn1=0 fcalls=0 (same)
+mL9: dcalls=110488 dent=23292 dpmok=160 spans<=15:21556 qn0=87308 qn1=23072 fcalls=2032 fspan=524276 fclean=2032
+mL9 per-rep: dcalls 27622, qn0 21827 = 79% EXACT vs r15. patcher recon OK.
+# VERDICT: drain layer contributes ZERO on L1 cells => drain-alone discriminator MOOT, bisection = tip/run/g1/run+g1.

@@ -1,0 +1,16 @@
+# R16A autopsy census (loop_autopsy_stack/ship, -n 3 => 4 encodes; per-rep /4)
+# stack = DELETED work (S3/S6 T2 iters+NEW, S4 walk entries+iters+NEW+sbb). ship = ADDED (fused acc, S4 memo entries+distc, stock fallback).
+# bytes: all cells recon EXACT (tL1 dd24/82232, mL1 bf3f/34181, tL5 9780/79704, mL5 a38a/32799, tL9 b022/79169, mL9 971b/32708).
+tL1-stack: t2s3t=138504 t2s3n=138096 t2s6t=0 t2s6n=0 s4e=20 s4t=138504 s4n=138096 s4st=138096
+tL1-ship:  fus3=138096 fus6=0 s4m=20 s4md=138096 s4s=0
+tL1 per-rep: S3-T2 34626t/34524n sb_of; S4 5e/34626t/34524n/34524st; S6 0. added: 34524 acc + 5x(8+8+8+8+8 words) + 34524 shift-stores. memo 100%.
+tL5-stack: t2s3t=130088 t2s3n=129064 t2s6t=0 t2s6n=0 s4e=20 s4t=130088 s4n=129064 s4st=129064
+tL5-ship:  fus3=129064 fus6=0 s4m=20 s4md=129064 s4s=0
+tL5 per-rep: 32522t/32266n; S4 5e; memo 100%.
+tL9-stack: t2s3t=128332 t2s3n=127356 t2s6t=0 t2s6n=0 s4e=20 s4t=128332 s4n=127356 s4st=127356
+tL9-ship:  fus3=127356 fus6=0 s4m=20 s4md=127356 s4s=0
+tL9 per-rep: 32083t/31839n; S4 5e; memo 100%.
+mL1-stack: t2s3t=20712 t2s3n=20548 t2s6t=0 t2s6n=0 s4e=12 s4t=20712 s4n=20548 s4st=20548
+mL1-ship:  fus3=20548 fus6=0 s4m=12 s4md=20548 s4s=0
+mL1 per-rep: 5178t/5137n; S4 3e; memo 100%.
+# cut ~constant 32-34.5K NEW across text L1/L5/L9; S6-T2 dead all cells; S4 memo-path 100% all cells.

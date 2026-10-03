@@ -1,0 +1,16 @@
+# R16L L1-interaction census (loop_l1x_*, -n 3 => 4 encodes; per-rep /4)
+# g1e/g1n/g1g = g1_build entries + n-sum + n>=1024; w29/30/32 entries + shared; scans = runs14 scans.
+# bytes recon EXACT all variants x cells (m0/ck pins).
+mL1 tip:   g1e=48 g1n=133304 g1g=24 w29=4 w30=4 w32=4 w29s=0 w30s=0 w32s=0 scans=0
+mL1 mrun:  g1e=48 g1n=133304 g1g=24 w29=4 w30=4 w32=4 w29s=4 w30s=4 w32s=4 scans=4
+mL1 mg1:   g1e=48 g1n=133304 g1g=24 w29=4 w30=4 w32=4 w29s=0 w30s=0 w32s=0 scans=0
+mL1 mfull: g1e=48 g1n=133304 g1g=24 w29=4 w30=4 w32=4 w29s=4 w30s=4 w32s=4 scans=4
+mL1 per-rep: g1e=12 avgn=2777 gated 6/12; wants 1/1/1; scans 1.
+tL1 tip:   g1e=80 g1n=316736 g1g=56 w29=4 w30=4 w32=4 w29s=0 w30s=0 w32s=0 scans=0
+tL1 mrun:  g1e=80 g1n=316736 g1g=56 w29=4 w30=4 w32=4 w29s=4 w30s=4 w32s=4 scans=4
+tL1 mg1:   g1e=80 g1n=316736 g1g=56 w29=4 w30=4 w32=4 w29s=0 w30s=0 w32s=0 scans=0
+tL1 mfull: g1e=80 g1n=316736 g1g=56 w29=4 w30=4 w32=4 w29s=4 w30s=4 w32s=4 scans=4
+tL1 per-rep: g1e=20 avgn=3959 gated 14/20; wants 1/1/1; scans 1.
+mL9 tip:   g1e=48 g1n=121848 g1g=24 w29=4 w30=4 w32=4 (shared 0/4 by variant)
+mL9 per-rep: g1e=12 avgn=2539 (recon EXACT R15) gated 6/12; wants 1/1/1; scans 1.
+# VERDICT: counts IDENTICAL across all 4 variants per cell => path-change interaction DEAD.
