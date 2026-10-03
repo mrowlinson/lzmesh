@@ -1,0 +1,10 @@
+=== q1 tL5 branch (per-rep, n=500; base=tip) ===
+branch: base=5,986,060 (spr 0.12%) | bisA=MISSING | site1=5,999,260 (+0.22%,SEP) | unionp=5,913,670 (-1.21%,SEP)
+taken_branch: base=2,893,650 (spr 0.08%) | bisA=MISSING | site1=2,905,370 (+0.41%,SEP) | unionp=2,944,810 (+1.77%,SEP)
+
+=== q1 tL5 l1d (per-rep, n=500; base=tip) ===
+ld_uop_spec: base=7,328,920 (spr 0.27%) | bisA=MISSING | site1=7,327,350 (-0.02%,ovl) | unionp=7,985,220 (+8.95%,SEP)
+st_uop_spec: base=3,828,780 (spr 0.21%) | bisA=MISSING | site1=3,846,500 (+0.46%,SEP) | unionp=4,043,860 (+5.62%,SEP)
+l1d_miss_ld_spec: base=196,115 (spr 7.38%) | bisA=MISSING | site1=209,808 (+6.98%,SEP) | unionp=207,127 (+5.62%,ovl)
+l1d_miss_st_spec: base=475,999 (spr 0.78%) | bisA=MISSING | site1=486,242 (+2.15%,SEP) | unionp=491,581 (+3.27%,SEP)
+

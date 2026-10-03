@@ -1,0 +1,295 @@
+tag,mode,bin,reps,metric,display,nbuckets,sum
+tip-L1-branch-r1,branch,loop_tip,500,branch,"Branches",6097,7.32285e+08
+tip-L1-branch-r1,branch,loop_tip,500,cycle,"Cycles",6746,1.41438e+09
+tip-L1-branch-r1,branch,loop_tip,500,taken_branch,"Taken Branches",5691,3.65258e+08
+tip-L9-branch-r1,branch,loop_tip,500,branch,"Branches",17261,3.17489e+09
+tip-L9-branch-r1,branch,loop_tip,500,cycle,"Cycles",20983,6.19207e+09
+tip-L9-branch-r1,branch,loop_tip,500,taken_branch,"Taken Branches",15177,1.734e+09
+q1-tL5-branch-tip-r1,branch,loop_tip,500,branch,"Branches",7661,2.99486e+09
+q1-tL5-branch-tip-r1,branch,loop_tip,500,cycle,"Cycles",8414,4.13544e+09
+q1-tL5-branch-tip-r1,branch,loop_tip,500,taken_branch,"Taken Branches",7037,1.44628e+09
+q1-tL5-branch-tip-r2,branch,loop_tip,500,branch,"Branches",8334,2.9912e+09
+q1-tL5-branch-tip-r2,branch,loop_tip,500,cycle,"Cycles",9240,4.13199e+09
+q1-tL5-branch-tip-r2,branch,loop_tip,500,taken_branch,"Taken Branches",7658,1.44737e+09
+q1-tL5-l1d-tip-r1,l1d,loop_tip,500,cycle,"Cycles",9854,4.20708e+09
+q1-tL5-l1d-tip-r1,l1d,loop_tip,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3548,1.01678e+08
+q1-tL5-l1d-tip-r1,l1d,loop_tip,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",4345,2.38931e+08
+q1-tL5-l1d-tip-r1,l1d,loop_tip,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3558,1.77035e+08
+q1-tL5-l1d-tip-r1,l1d,loop_tip,500,ld_uop_spec,"Load Micro-operations (Speculative)",8802,3.66944e+09
+q1-tL5-l1d-tip-r1,l1d,loop_tip,500,st_uop_spec,"Store Micro-operations (Speculative)",7769,1.91642e+09
+q1-tL5-l1d-tip-r2,l1d,loop_tip,500,cycle,"Cycles",10583,4.20455e+09
+q1-tL5-l1d-tip-r2,l1d,loop_tip,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3597,9.44367e+07
+q1-tL5-l1d-tip-r2,l1d,loop_tip,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",4636,2.37068e+08
+q1-tL5-l1d-tip-r2,l1d,loop_tip,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3742,1.72258e+08
+q1-tL5-l1d-tip-r2,l1d,loop_tip,500,ld_uop_spec,"Load Micro-operations (Speculative)",9443,3.65948e+09
+q1-tL5-l1d-tip-r2,l1d,loop_tip,500,st_uop_spec,"Store Micro-operations (Speculative)",8278,1.91236e+09
+q1-tL5-branch-bisA-r1,branch,loop_bisA,500,branch,"Branches",2873,2.91771e+09
+q1-tL5-branch-bisA-r1,branch,loop_bisA,500,cycle,"Cycles",2869,3.85437e+09
+q1-tL5-branch-bisA-r1,branch,loop_bisA,500,taken_branch,"Taken Branches",2807,1.41273e+09
+q1-tL5-branch-bisA-r2,branch,loop_bisA,500,branch,"Branches",3815,2.91559e+09
+q1-tL5-branch-bisA-r2,branch,loop_bisA,500,cycle,"Cycles",3921,3.91831e+09
+q1-tL5-branch-bisA-r2,branch,loop_bisA,500,taken_branch,"Taken Branches",3747,1.41181e+09
+q1-tL5-l1d-bisA-r1,l1d,loop_bisA,500,cycle,"Cycles",4526,3.89615e+09
+q1-tL5-l1d-bisA-r1,l1d,loop_bisA,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2810,1.07572e+08
+q1-tL5-l1d-bisA-r1,l1d,loop_bisA,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",3083,2.49674e+08
+q1-tL5-l1d-bisA-r1,l1d,loop_bisA,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",2729,1.84745e+08
+q1-tL5-l1d-bisA-r1,l1d,loop_bisA,500,ld_uop_spec,"Load Micro-operations (Speculative)",4317,3.62349e+09
+q1-tL5-l1d-bisA-r1,l1d,loop_bisA,500,st_uop_spec,"Store Micro-operations (Speculative)",4081,1.90829e+09
+q1-tL5-l1d-bisA-r2,l1d,loop_bisA,500,cycle,"Cycles",5377,3.96446e+09
+q1-tL5-l1d-bisA-r2,l1d,loop_bisA,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2903,1.036e+08
+q1-tL5-l1d-bisA-r2,l1d,loop_bisA,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",3293,2.46931e+08
+q1-tL5-l1d-bisA-r2,l1d,loop_bisA,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",2832,1.83356e+08
+q1-tL5-l1d-bisA-r2,l1d,loop_bisA,500,ld_uop_spec,"Load Micro-operations (Speculative)",5042,3.61273e+09
+q1-tL5-l1d-bisA-r2,l1d,loop_bisA,500,st_uop_spec,"Store Micro-operations (Speculative)",4720,1.90221e+09
+q1-tL5-branch-site1-r1,branch,loop_site1,500,branch,"Branches",6136,3.00244e+09
+q1-tL5-branch-site1-r1,branch,loop_site1,500,cycle,"Cycles",6461,4.04859e+09
+q1-tL5-branch-site1-r1,branch,loop_site1,500,taken_branch,"Taken Branches",5823,1.45334e+09
+q1-tL5-branch-site1-r2,branch,loop_site1,500,branch,"Branches",6965,2.99682e+09
+q1-tL5-branch-site1-r2,branch,loop_site1,500,cycle,"Cycles",7493,4.08811e+09
+q1-tL5-branch-site1-r2,branch,loop_site1,500,taken_branch,"Taken Branches",6590,1.45203e+09
+q1-tL5-l1d-site1-r1,l1d,loop_site1,500,cycle,"Cycles",7985,4.07835e+09
+q1-tL5-l1d-site1-r1,l1d,loop_site1,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3424,1.04375e+08
+q1-tL5-l1d-site1-r1,l1d,loop_site1,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",4100,2.43321e+08
+q1-tL5-l1d-site1-r1,l1d,loop_site1,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3338,1.78741e+08
+q1-tL5-l1d-site1-r1,l1d,loop_site1,500,ld_uop_spec,"Load Micro-operations (Speculative)",7344,3.66545e+09
+q1-tL5-l1d-site1-r1,l1d,loop_site1,500,st_uop_spec,"Store Micro-operations (Speculative)",6639,1.9242e+09
+q1-tL5-l1d-site1-r2,l1d,loop_site1,500,cycle,"Cycles",7907,4.11617e+09
+q1-tL5-l1d-site1-r2,l1d,loop_site1,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3566,1.05433e+08
+q1-tL5-l1d-site1-r2,l1d,loop_site1,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",4141,2.42921e+08
+q1-tL5-l1d-site1-r2,l1d,loop_site1,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3439,1.7964e+08
+q1-tL5-l1d-site1-r2,l1d,loop_site1,500,ld_uop_spec,"Load Micro-operations (Speculative)",7299,3.6619e+09
+q1-tL5-l1d-site1-r2,l1d,loop_site1,500,st_uop_spec,"Store Micro-operations (Speculative)",6604,1.9223e+09
+q1-tL5-branch-unionp-r1,branch,loop_unionp,500,branch,"Branches",6142,2.95722e+09
+q1-tL5-branch-unionp-r1,branch,loop_unionp,500,cycle,"Cycles",6626,4.18495e+09
+q1-tL5-branch-unionp-r1,branch,loop_unionp,500,taken_branch,"Taken Branches",5780,1.4749e+09
+q1-tL5-branch-unionp-r2,branch,loop_unionp,500,branch,"Branches",6187,2.95645e+09
+q1-tL5-branch-unionp-r2,branch,loop_unionp,500,cycle,"Cycles",6635,4.16146e+09
+q1-tL5-branch-unionp-r2,branch,loop_unionp,500,taken_branch,"Taken Branches",5906,1.46991e+09
+q1-tL5-l1d-unionp-r1,l1d,loop_unionp,500,cycle,"Cycles",8676,4.25349e+09
+q1-tL5-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3413,9.84622e+07
+q1-tL5-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",4231,2.41604e+08
+q1-tL5-l1d-unionp-r1,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3386,1.77223e+08
+q1-tL5-l1d-unionp-r1,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",7933,3.99367e+09
+q1-tL5-l1d-unionp-r1,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",7082,2.01877e+09
+q1-tL5-l1d-unionp-r2,l1d,loop_unionp,500,cycle,"Cycles",3378,3.91778e+09
+q1-tL5-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2505,1.08665e+08
+q1-tL5-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",2688,2.49977e+08
+q1-tL5-l1d-unionp-r2,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",2433,1.8755e+08
+q1-tL5-l1d-unionp-r2,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",3336,3.99155e+09
+q1-tL5-l1d-unionp-r2,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",3247,2.02509e+09
+q2-mL1-branch-r1out-r1,branch,loop_r1out,500,branch,"Branches",1311,7.05918e+08
+q2-mL1-branch-r1out-r1,branch,loop_r1out,500,cycle,"Cycles",1347,1.15712e+09
+q2-mL1-branch-r1out-r1,branch,loop_r1out,500,taken_branch,"Taken Branches",1296,3.5491e+08
+q2-mL1-branch-r1out-r2,branch,loop_r1out,500,branch,"Branches",1517,7.04499e+08
+q2-mL1-branch-r1out-r2,branch,loop_r1out,500,cycle,"Cycles",1553,1.17336e+09
+q2-mL1-branch-r1out-r2,branch,loop_r1out,500,taken_branch,"Taken Branches",1489,3.53826e+08
+q2-mL1-l1d-r1out-r1,l1d,loop_r1out,500,cycle,"Cycles",1700,1.18887e+09
+q2-mL1-l1d-r1out-r1,l1d,loop_r1out,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1276,5.40227e+07
+q2-mL1-l1d-r1out-r1,l1d,loop_r1out,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1216,7.06431e+07
+q2-mL1-l1d-r1out-r1,l1d,loop_r1out,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1042,2.97229e+07
+q2-mL1-l1d-r1out-r1,l1d,loop_r1out,500,ld_uop_spec,"Load Micro-operations (Speculative)",1656,1.35639e+09
+q2-mL1-l1d-r1out-r1,l1d,loop_r1out,500,st_uop_spec,"Store Micro-operations (Speculative)",1620,7.06734e+08
+q2-mL1-l1d-r1out-r2,l1d,loop_r1out,500,cycle,"Cycles",1929,1.22507e+09
+q2-mL1-l1d-r1out-r2,l1d,loop_r1out,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1417,5.45403e+07
+q2-mL1-l1d-r1out-r2,l1d,loop_r1out,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1310,7.09112e+07
+q2-mL1-l1d-r1out-r2,l1d,loop_r1out,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1108,2.9524e+07
+q2-mL1-l1d-r1out-r2,l1d,loop_r1out,500,ld_uop_spec,"Load Micro-operations (Speculative)",1867,1.35408e+09
+q2-mL1-l1d-r1out-r2,l1d,loop_r1out,500,st_uop_spec,"Store Micro-operations (Speculative)",1809,7.04852e+08
+q2-tL5-branch-r1out-r1,branch,loop_r1out,500,branch,"Branches",6854,2.96797e+09
+q2-tL5-branch-r1out-r1,branch,loop_r1out,500,cycle,"Cycles",7274,4.1147e+09
+q2-tL5-branch-r1out-r1,branch,loop_r1out,500,taken_branch,"Taken Branches",6515,1.45407e+09
+q2-tL5-branch-r1out-r2,branch,loop_r1out,500,branch,"Branches",5049,2.95984e+09
+q2-tL5-branch-r1out-r2,branch,loop_r1out,500,cycle,"Cycles",5429,3.97962e+09
+q2-tL5-branch-r1out-r2,branch,loop_r1out,500,taken_branch,"Taken Branches",4724,1.45448e+09
+q2-tL5-l1d-r1out-r1,l1d,loop_r1out,500,cycle,"Cycles",3168,3.95042e+09
+q2-tL5-l1d-r1out-r1,l1d,loop_r1out,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2473,1.08911e+08
+q2-tL5-l1d-r1out-r1,l1d,loop_r1out,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",2607,2.50329e+08
+q2-tL5-l1d-r1out-r1,l1d,loop_r1out,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",2384,1.86331e+08
+q2-tL5-l1d-r1out-r1,l1d,loop_r1out,500,ld_uop_spec,"Load Micro-operations (Speculative)",3106,4.06086e+09
+q2-tL5-l1d-r1out-r1,l1d,loop_r1out,500,st_uop_spec,"Store Micro-operations (Speculative)",3056,2.03423e+09
+q2-tL5-l1d-r1out-r2,l1d,loop_r1out,500,cycle,"Cycles",3721,3.9383e+09
+q2-tL5-l1d-r1out-r2,l1d,loop_r1out,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2551,1.0792e+08
+q2-tL5-l1d-r1out-r2,l1d,loop_r1out,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",2832,2.50126e+08
+q2-tL5-l1d-r1out-r2,l1d,loop_r1out,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",2536,1.86214e+08
+q2-tL5-l1d-r1out-r2,l1d,loop_r1out,500,ld_uop_spec,"Load Micro-operations (Speculative)",3625,4.05666e+09
+q2-tL5-l1d-r1out-r2,l1d,loop_r1out,500,st_uop_spec,"Store Micro-operations (Speculative)",3516,2.03467e+09
+q2-mL1-branch-r2trail-r1,branch,loop_r2trail,500,branch,"Branches",1552,6.83807e+08
+q2-mL1-branch-r2trail-r1,branch,loop_r2trail,500,cycle,"Cycles",1587,1.17502e+09
+q2-mL1-branch-r2trail-r1,branch,loop_r2trail,500,taken_branch,"Taken Branches",1542,3.49489e+08
+q2-mL1-branch-r2trail-r2,branch,loop_r2trail,500,branch,"Branches",1624,6.8387e+08
+q2-mL1-branch-r2trail-r2,branch,loop_r2trail,500,cycle,"Cycles",1658,1.17432e+09
+q2-mL1-branch-r2trail-r2,branch,loop_r2trail,500,taken_branch,"Taken Branches",1609,3.48527e+08
+q2-mL1-l1d-r2trail-r1,l1d,loop_r2trail,500,cycle,"Cycles",1128,1.16318e+09
+q2-mL1-l1d-r2trail-r1,l1d,loop_r2trail,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",980,5.5018e+07
+q2-mL1-l1d-r2trail-r1,l1d,loop_r2trail,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",944,7.09584e+07
+q2-mL1-l1d-r2trail-r1,l1d,loop_r2trail,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",854,3.0204e+07
+q2-mL1-l1d-r2trail-r1,l1d,loop_r2trail,500,ld_uop_spec,"Load Micro-operations (Speculative)",1105,1.32536e+09
+q2-mL1-l1d-r2trail-r1,l1d,loop_r2trail,500,st_uop_spec,"Store Micro-operations (Speculative)",1086,6.38245e+08
+q2-mL1-l1d-r2trail-r2,l1d,loop_r2trail,500,cycle,"Cycles",1731,1.17324e+09
+q2-mL1-l1d-r2trail-r2,l1d,loop_r2trail,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1327,5.45366e+07
+q2-mL1-l1d-r2trail-r2,l1d,loop_r2trail,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1270,7.06898e+07
+q2-mL1-l1d-r2trail-r2,l1d,loop_r2trail,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1072,2.98607e+07
+q2-mL1-l1d-r2trail-r2,l1d,loop_r2trail,500,ld_uop_spec,"Load Micro-operations (Speculative)",1692,1.32062e+09
+q2-mL1-l1d-r2trail-r2,l1d,loop_r2trail,500,st_uop_spec,"Store Micro-operations (Speculative)",1626,6.34486e+08
+q2-tL5-branch-r2trail-r1,branch,loop_r2trail,500,branch,"Branches",6954,2.94246e+09
+q2-tL5-branch-r2trail-r1,branch,loop_r2trail,500,cycle,"Cycles",7359,4.19661e+09
+q2-tL5-branch-r2trail-r1,branch,loop_r2trail,500,taken_branch,"Taken Branches",6611,1.46751e+09
+q2-tL5-branch-r2trail-r2,branch,loop_r2trail,500,branch,"Branches",4452,2.94903e+09
+q2-tL5-branch-r2trail-r2,branch,loop_r2trail,500,cycle,"Cycles",4585,4.00101e+09
+q2-tL5-branch-r2trail-r2,branch,loop_r2trail,500,taken_branch,"Taken Branches",4359,1.47489e+09
+q2-tL5-l1d-r2trail-r1,l1d,loop_r2trail,500,cycle,"Cycles",6441,4.13991e+09
+q2-tL5-l1d-r2trail-r1,l1d,loop_r2trail,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3189,1.05285e+08
+q2-tL5-l1d-r2trail-r1,l1d,loop_r2trail,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",3657,2.46245e+08
+q2-tL5-l1d-r2trail-r1,l1d,loop_r2trail,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3187,1.81406e+08
+q2-tL5-l1d-r2trail-r1,l1d,loop_r2trail,500,ld_uop_spec,"Load Micro-operations (Speculative)",6065,3.9872e+09
+q2-tL5-l1d-r2trail-r1,l1d,loop_r2trail,500,st_uop_spec,"Store Micro-operations (Speculative)",5548,1.95933e+09
+q2-tL5-l1d-r2trail-r2,l1d,loop_r2trail,500,cycle,"Cycles",5771,4.07151e+09
+q2-tL5-l1d-r2trail-r2,l1d,loop_r2trail,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3258,1.05637e+08
+q2-tL5-l1d-r2trail-r2,l1d,loop_r2trail,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",3567,2.47321e+08
+q2-tL5-l1d-r2trail-r2,l1d,loop_r2trail,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3100,1.83568e+08
+q2-tL5-l1d-r2trail-r2,l1d,loop_r2trail,500,ld_uop_spec,"Load Micro-operations (Speculative)",5492,3.97422e+09
+q2-tL5-l1d-r2trail-r2,l1d,loop_r2trail,500,st_uop_spec,"Store Micro-operations (Speculative)",5085,1.95274e+09
+q2-mL1-branch-bisA-r1,branch,loop_bisA,500,branch,"Branches",1704,6.8311e+08
+q2-mL1-branch-bisA-r1,branch,loop_bisA,500,cycle,"Cycles",1758,1.23865e+09
+q2-mL1-branch-bisA-r1,branch,loop_bisA,500,taken_branch,"Taken Branches",1678,3.45021e+08
+q2-mL1-branch-bisA-r2,branch,loop_bisA,500,branch,"Branches",956,6.83257e+08
+q2-mL1-branch-bisA-r2,branch,loop_bisA,500,cycle,"Cycles",967,1.20475e+09
+q2-mL1-branch-bisA-r2,branch,loop_bisA,500,taken_branch,"Taken Branches",936,3.45265e+08
+q2-mL1-l1d-bisA-r1,l1d,loop_bisA,500,cycle,"Cycles",1196,1.23949e+09
+q2-mL1-l1d-bisA-r1,l1d,loop_bisA,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1041,5.52418e+07
+q2-mL1-l1d-bisA-r1,l1d,loop_bisA,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",999,7.08111e+07
+q2-mL1-l1d-bisA-r1,l1d,loop_bisA,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",925,2.99004e+07
+q2-mL1-l1d-bisA-r1,l1d,loop_bisA,500,ld_uop_spec,"Load Micro-operations (Speculative)",1181,1.25542e+09
+q2-mL1-l1d-bisA-r1,l1d,loop_bisA,500,st_uop_spec,"Store Micro-operations (Speculative)",1157,6.49848e+08
+q2-mL1-l1d-bisA-r2,l1d,loop_bisA,500,cycle,"Cycles",1719,1.2478e+09
+q2-mL1-l1d-bisA-r2,l1d,loop_bisA,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1268,5.50789e+07
+q2-mL1-l1d-bisA-r2,l1d,loop_bisA,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1242,7.04303e+07
+q2-mL1-l1d-bisA-r2,l1d,loop_bisA,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1079,2.99582e+07
+q2-mL1-l1d-bisA-r2,l1d,loop_bisA,500,ld_uop_spec,"Load Micro-operations (Speculative)",1658,1.25418e+09
+q2-mL1-l1d-bisA-r2,l1d,loop_bisA,500,st_uop_spec,"Store Micro-operations (Speculative)",1624,6.49136e+08
+q3-mL9-branch-unionp-r1,branch,loop_unionp,500,branch,"Branches",2944,1.11599e+09
+q3-mL9-branch-unionp-r1,branch,loop_unionp,500,cycle,"Cycles",3035,2.34752e+09
+q3-mL9-branch-unionp-r1,branch,loop_unionp,500,taken_branch,"Taken Branches",2744,6.69285e+08
+q3-mL9-branch-unionp-r2,branch,loop_unionp,500,branch,"Branches",3628,1.11497e+09
+q3-mL9-branch-unionp-r2,branch,loop_unionp,500,cycle,"Cycles",3835,2.38875e+09
+q3-mL9-branch-unionp-r2,branch,loop_unionp,500,taken_branch,"Taken Branches",3341,6.66571e+08
+q3-mL9-l1d-unionp-r1,l1d,loop_unionp,500,cycle,"Cycles",1756,2.31634e+09
+q3-mL9-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1464,5.36185e+07
+q3-mL9-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1554,3.41401e+08
+q3-mL9-l1d-unionp-r1,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1437,6.97435e+07
+q3-mL9-l1d-unionp-r1,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",1681,1.75344e+09
+q3-mL9-l1d-unionp-r1,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",1711,1.32888e+09
+q3-mL9-l1d-unionp-r2,l1d,loop_unionp,500,cycle,"Cycles",1973,2.22051e+09
+q3-mL9-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1528,5.3198e+07
+q3-mL9-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1678,3.38042e+08
+q3-mL9-l1d-unionp-r2,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1534,6.97139e+07
+q3-mL9-l1d-unionp-r2,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",1843,1.73971e+09
+q3-mL9-l1d-unionp-r2,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",1887,1.32053e+09
+q3-tL9-branch-unionp-r1,branch,loop_unionp,500,branch,"Branches",5175,3.20502e+09
+q3-tL9-branch-unionp-r1,branch,loop_unionp,500,cycle,"Cycles",5362,5.4082e+09
+q3-tL9-branch-unionp-r1,branch,loop_unionp,500,taken_branch,"Taken Branches",4923,1.78433e+09
+q3-tL9-branch-unionp-r2,branch,loop_unionp,500,branch,"Branches",4395,3.2045e+09
+q3-tL9-branch-unionp-r2,branch,loop_unionp,500,cycle,"Cycles",4520,5.47506e+09
+q3-tL9-branch-unionp-r2,branch,loop_unionp,500,taken_branch,"Taken Branches",4188,1.78426e+09
+q3-tL9-l1d-unionp-r1,l1d,loop_unionp,500,cycle,"Cycles",5663,5.43166e+09
+q3-tL9-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3495,1.25519e+08
+q3-tL9-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",4191,6.78935e+08
+q3-tL9-l1d-unionp-r1,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3731,3.76364e+08
+q3-tL9-l1d-unionp-r1,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",5288,4.91371e+09
+q3-tL9-l1d-unionp-r1,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",5223,3.26503e+09
+q3-tL9-l1d-unionp-r2,l1d,loop_unionp,500,cycle,"Cycles",5079,5.36712e+09
+q3-tL9-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3387,1.28561e+08
+q3-tL9-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",3858,6.83541e+08
+q3-tL9-l1d-unionp-r2,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3446,3.74246e+08
+q3-tL9-l1d-unionp-r2,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",4828,4.92525e+09
+q3-tL9-l1d-unionp-r2,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",4716,3.2612e+09
+q3-tL5-branch-unionp-r1,branch,loop_unionp,500,branch,"Branches",5986,2.95374e+09
+q3-tL5-branch-unionp-r1,branch,loop_unionp,500,cycle,"Cycles",6299,4.13876e+09
+q3-tL5-branch-unionp-r1,branch,loop_unionp,500,taken_branch,"Taken Branches",5690,1.47467e+09
+q3-tL5-branch-unionp-r2,branch,loop_unionp,500,branch,"Branches",5557,2.95338e+09
+q3-tL5-branch-unionp-r2,branch,loop_unionp,500,cycle,"Cycles",5807,4.07175e+09
+q3-tL5-branch-unionp-r2,branch,loop_unionp,500,taken_branch,"Taken Branches",5310,1.47438e+09
+q3-tL5-l1d-unionp-r1,l1d,loop_unionp,500,cycle,"Cycles",2206,3.95374e+09
+q3-tL5-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2075,1.09831e+08
+q3-tL5-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",2122,2.52168e+08
+q3-tL5-l1d-unionp-r1,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",2069,1.87969e+08
+q3-tL5-l1d-unionp-r1,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",2205,3.98487e+09
+q3-tL5-l1d-unionp-r1,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",2196,2.02178e+09
+q3-tL5-l1d-unionp-r2,l1d,loop_unionp,500,cycle,"Cycles",2699,3.98464e+09
+q3-tL5-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2337,1.09785e+08
+q3-tL5-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",2407,2.50521e+08
+q3-tL5-l1d-unionp-r2,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",2299,1.86484e+08
+q3-tL5-l1d-unionp-r2,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",2680,3.99524e+09
+q3-tL5-l1d-unionp-r2,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",2643,2.02655e+09
+q3-mL9-branch-h9sink-r1,branch,loop_h9sink,500,branch,"Branches",2352,1.10794e+09
+q3-mL9-branch-h9sink-r1,branch,loop_h9sink,500,cycle,"Cycles",2404,2.34996e+09
+q3-mL9-branch-h9sink-r1,branch,loop_h9sink,500,taken_branch,"Taken Branches",2242,6.59237e+08
+q3-mL9-branch-h9sink-r2,branch,loop_h9sink,500,branch,"Branches",2440,1.10594e+09
+q3-mL9-branch-h9sink-r2,branch,loop_h9sink,500,cycle,"Cycles",2514,2.28638e+09
+q3-mL9-branch-h9sink-r2,branch,loop_h9sink,500,taken_branch,"Taken Branches",2341,6.60266e+08
+q3-mL9-l1d-h9sink-r1,l1d,loop_h9sink,500,cycle,"Cycles",2791,2.25878e+09
+q3-mL9-l1d-h9sink-r1,l1d,loop_h9sink,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1853,5.32661e+07
+q3-mL9-l1d-h9sink-r1,l1d,loop_h9sink,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",2066,3.40636e+08
+q3-mL9-l1d-h9sink-r1,l1d,loop_h9sink,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1725,6.89469e+07
+q3-mL9-l1d-h9sink-r1,l1d,loop_h9sink,500,ld_uop_spec,"Load Micro-operations (Speculative)",2638,1.7038e+09
+q3-mL9-l1d-h9sink-r1,l1d,loop_h9sink,500,st_uop_spec,"Store Micro-operations (Speculative)",2612,1.29898e+09
+q3-mL9-l1d-h9sink-r2,l1d,loop_h9sink,500,cycle,"Cycles",3628,2.38391e+09
+q3-mL9-l1d-h9sink-r2,l1d,loop_h9sink,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2132,5.20019e+07
+q3-mL9-l1d-h9sink-r2,l1d,loop_h9sink,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",2499,3.41183e+08
+q3-mL9-l1d-h9sink-r2,l1d,loop_h9sink,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1989,6.73068e+07
+q3-mL9-l1d-h9sink-r2,l1d,loop_h9sink,500,ld_uop_spec,"Load Micro-operations (Speculative)",3316,1.71316e+09
+q3-mL9-l1d-h9sink-r2,l1d,loop_h9sink,500,st_uop_spec,"Store Micro-operations (Speculative)",3341,1.30251e+09
+q3-tL9-branch-h9sink-r1,branch,loop_h9sink,500,branch,"Branches",6878,3.1905e+09
+q3-tL9-branch-h9sink-r1,branch,loop_h9sink,500,cycle,"Cycles",7508,5.44451e+09
+q3-tL9-branch-h9sink-r1,branch,loop_h9sink,500,taken_branch,"Taken Branches",6440,1.77337e+09
+q3-tL9-branch-h9sink-r2,branch,loop_h9sink,500,branch,"Branches",8105,3.18372e+09
+q3-tL9-branch-h9sink-r2,branch,loop_h9sink,500,cycle,"Cycles",9093,5.60822e+09
+q3-tL9-branch-h9sink-r2,branch,loop_h9sink,500,taken_branch,"Taken Branches",7338,1.76917e+09
+q3-tL9-l1d-h9sink-r1,l1d,loop_h9sink,500,cycle,"Cycles",3876,5.35308e+09
+q3-tL9-l1d-h9sink-r1,l1d,loop_h9sink,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3007,1.29599e+08
+q3-tL9-l1d-h9sink-r1,l1d,loop_h9sink,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",3344,6.86421e+08
+q3-tL9-l1d-h9sink-r1,l1d,loop_h9sink,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3060,3.7757e+08
+q3-tL9-l1d-h9sink-r1,l1d,loop_h9sink,500,ld_uop_spec,"Load Micro-operations (Speculative)",3739,4.93622e+09
+q3-tL9-l1d-h9sink-r1,l1d,loop_h9sink,500,st_uop_spec,"Store Micro-operations (Speculative)",3754,3.24103e+09
+q3-tL9-l1d-h9sink-r2,l1d,loop_h9sink,500,cycle,"Cycles",4499,5.34319e+09
+q3-tL9-l1d-h9sink-r2,l1d,loop_h9sink,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",3310,1.29231e+08
+q3-tL9-l1d-h9sink-r2,l1d,loop_h9sink,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",3759,6.84369e+08
+q3-tL9-l1d-h9sink-r2,l1d,loop_h9sink,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",3415,3.75071e+08
+q3-tL9-l1d-h9sink-r2,l1d,loop_h9sink,500,ld_uop_spec,"Load Micro-operations (Speculative)",4285,4.91339e+09
+q3-tL9-l1d-h9sink-r2,l1d,loop_h9sink,500,st_uop_spec,"Store Micro-operations (Speculative)",4306,3.23607e+09
+q3-tL5-branch-h9sink-r1,branch,loop_h9sink,500,branch,"Branches",4318,2.96616e+09
+q3-tL5-branch-h9sink-r1,branch,loop_h9sink,500,cycle,"Cycles",4355,3.94116e+09
+q3-tL5-branch-h9sink-r1,branch,loop_h9sink,500,taken_branch,"Taken Branches",4180,1.44927e+09
+q3-tL5-branch-h9sink-r2,branch,loop_h9sink,500,branch,"Branches",5389,2.96493e+09
+q3-tL5-branch-h9sink-r2,branch,loop_h9sink,500,cycle,"Cycles",5542,3.98181e+09
+q3-tL5-branch-h9sink-r2,branch,loop_h9sink,500,taken_branch,"Taken Branches",5173,1.4477e+09
+q3-tL5-l1d-h9sink-r1,l1d,loop_h9sink,500,cycle,"Cycles",4427,3.98837e+09
+q3-tL5-l1d-h9sink-r1,l1d,loop_h9sink,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2931,1.07632e+08
+q3-tL5-l1d-h9sink-r1,l1d,loop_h9sink,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",3163,2.49553e+08
+q3-tL5-l1d-h9sink-r1,l1d,loop_h9sink,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",2771,1.83728e+08
+q3-tL5-l1d-h9sink-r1,l1d,loop_h9sink,500,ld_uop_spec,"Load Micro-operations (Speculative)",4272,3.78925e+09
+q3-tL5-l1d-h9sink-r1,l1d,loop_h9sink,500,st_uop_spec,"Store Micro-operations (Speculative)",4042,1.9382e+09
+q3-tL5-l1d-h9sink-r2,l1d,loop_h9sink,500,cycle,"Cycles",3638,3.88018e+09
+q3-tL5-l1d-h9sink-r2,l1d,loop_h9sink,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",2560,1.07747e+08
+q3-tL5-l1d-h9sink-r2,l1d,loop_h9sink,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",2757,2.51409e+08
+q3-tL5-l1d-h9sink-r2,l1d,loop_h9sink,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",2489,1.86571e+08
+q3-tL5-l1d-h9sink-r2,l1d,loop_h9sink,500,ld_uop_spec,"Load Micro-operations (Speculative)",3557,3.7801e+09
+q3-tL5-l1d-h9sink-r2,l1d,loop_h9sink,500,st_uop_spec,"Store Micro-operations (Speculative)",3380,1.9303e+09
+q2b-mL1-branch-unionp-r1,branch,loop_unionp,500,branch,"Branches",4544,6.81043e+08
+q2b-mL1-branch-unionp-r1,branch,loop_unionp,500,cycle,"Cycles",4952,1.28667e+09
+q2b-mL1-branch-unionp-r1,branch,loop_unionp,500,taken_branch,"Taken Branches",4178,3.44976e+08
+q2b-mL1-branch-unionp-r2,branch,loop_unionp,500,branch,"Branches",2895,6.84526e+08
+q2b-mL1-branch-unionp-r2,branch,loop_unionp,500,cycle,"Cycles",3049,1.19073e+09
+q2b-mL1-branch-unionp-r2,branch,loop_unionp,500,taken_branch,"Taken Branches",2736,3.49826e+08
+q2b-mL1-l1d-unionp-r1,l1d,loop_unionp,500,cycle,"Cycles",3195,1.23177e+09
+q2b-mL1-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1885,5.40142e+07
+q2b-mL1-l1d-unionp-r1,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1753,6.92498e+07
+q2b-mL1-l1d-unionp-r1,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1362,2.8338e+07
+q2b-mL1-l1d-unionp-r1,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",3100,1.33002e+09
+q2b-mL1-l1d-unionp-r1,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",2877,6.66324e+08
+q2b-mL1-l1d-unionp-r2,l1d,loop_unionp,500,cycle,"Cycles",3614,1.23477e+09
+q2b-mL1-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_ld_spec,"L1D Load Misses (Speculative)",1903,5.37768e+07
+q2b-mL1-l1d-unionp-r2,l1d,loop_unionp,500,l1d_miss_st_spec,"L1D Store Misses (Speculative)",1758,6.91454e+07
+q2b-mL1-l1d-unionp-r2,l1d,loop_unionp,500,l1d_writeback,"L1D Cache Writebacks (Speculative)",1292,2.76825e+07
+q2b-mL1-l1d-unionp-r2,l1d,loop_unionp,500,ld_uop_spec,"Load Micro-operations (Speculative)",3438,1.32973e+09
+q2b-mL1-l1d-unionp-r2,l1d,loop_unionp,500,st_uop_spec,"Store Micro-operations (Speculative)",3148,6.65465e+08
