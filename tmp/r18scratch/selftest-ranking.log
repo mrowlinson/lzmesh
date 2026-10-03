@@ -1,0 +1,1 @@
+self-test r18_ranking.py new=R17 ref=R16: table-1 24/24 + PGO block 24/24 byte-identical vs committed R17 RANKING.md (stability sections excluded: different section set)
