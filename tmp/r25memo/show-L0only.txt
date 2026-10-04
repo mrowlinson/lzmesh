@@ -1,0 +1,2443 @@
+Counters:
+  lzmesh_u19_runs:
+    Hash: 0xc2f78a83b1bff9b4
+    Counters: 11
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35_lengths:
+    Hash: 0x62a7a6cd7d738c35
+    Counters: 38
+    Function count: 2010
+    Block counts: [0, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 0, 0, 0, 514560, 19758702, 1608, 514560, 514560, 235974, 0, 0, 514560, 22110, 16080]
+  lzmesh_u16_l0_emit:
+    Hash: 0x5e51d2580db6ce75
+    Counters: 34
+    Function count: 201
+    Block counts: [0, 0, 603, 0, 201, 0, 0, 0, 0, 201, 0, 0, 0, 201, 0, 0, 603, 0, 201, 0, 0, 0, 0, 0, 201, 0, 0, 0, 0, 201, 0, 0, 201]
+  lzmesh_enc.c:lzmesh_i4_flush:
+    Hash: 0xe2175f0b33392f2d
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_u12_emit:
+    Hash: 0x84d740c4ffa1750f
+    Counters: 30
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u3_spend:
+    Hash: 0x000000000000060d
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_i5_flood:
+    Hash: 0x9d85071bb508a0ea
+    Counters: 40
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_lit_run:
+    Hash: 0x00002a0498458360
+    Counters: 3
+    Function count: 2613
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_m4_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_u18_h1:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_zduel_j4lit1_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u3_test2_x1:
+    Hash: 0x6b043f9066ec1422
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u4_sel:
+    Hash: 0x000000000000060d
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u12_layout:
+    Hash: 0xa57446c9cc704f33
+    Counters: 24
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_p11_arm:
+    Hash: 0xe34ea20de442ac92
+    Counters: 46
+    Function count: 603
+    Block counts: [0, 0, 603, 603, 0, 402, 0, 0, 0, 0, 0, 0, 0, 402, 402, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 201, 201, 201, 0, 0, 0, 0]
+  lzmesh_u3_level_parse_ok:
+    Hash: 0x000060f3cf7df7df
+    Counters: 7
+    Function count: 603
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_u16_l0_blocksize:
+    Hash: 0x000000029a498458
+    Counters: 2
+    Function count: 1809
+    Block counts: [0]
+  lzmesh_u4_token:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 201
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u37_slot_best_r0:
+    Hash: 0x31462e70feeda284
+    Counters: 40
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_pack1_btab:
+    Hash: 0x9a15ea173137fb3f
+    Counters: 16
+    Function count: 14070
+    Block counts: [603, 0, 0, 0, 0, 0, 0, 0, 1206, 201, 1206, 1005, 201, 1005, 804]
+  lzmesh_u3_bitlen:
+    Hash: 0x000000000001835f
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_veb_ns_parse:
+    Hash: 0x95fdc6dedc971ce7
+    Counters: 15
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_mf_head_eq:
+    Hash: 0x000a38e75261f458
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u35_emit:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_t4_append:
+    Hash: 0x1ec316975aec9c99
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u10_l0_emit:
+    Hash: 0xcfda601c9f8b759e
+    Counters: 8
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_t4_hash_win:
+    Hash: 0x000028e7d261161c
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_pack1_bitmap:
+    Hash: 0x3bb62a1fa1d3c2b4
+    Counters: 8
+    Function count: 2010
+    Block counts: [0, 2010, 2010, 64320, 287430, 34170, 0]
+  lzmesh_enc.c:lzmesh_i5_direct:
+    Hash: 0x11ea7a4f828b2a3b
+    Counters: 13
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h6_parse:
+    Hash: 0x465ded761d5e6341
+    Counters: 27
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u2_log2_u64:
+    Hash: 0x00000000000a0458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_i5_heq:
+    Hash: 0x028f3df71c498458
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u9_is_run:
+    Hash: 0x4de43bec399da881
+    Counters: 6
+    Function count: 3216
+    Block counts: [0, 3216, 3216, 26606169, 2814]
+  lzmesh_pack1_index_size:
+    Hash: 0x028f7dc49845835b
+    Counters: 5
+    Function count: 4020
+    Block counts: [0, 4020, 4020, 0]
+  lzmesh_enc.c:lzmesh_f1_rescue:
+    Hash: 0xa62a3334f2557a57
+    Counters: 13
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u29_trail_layout:
+    Hash: 0xa974964ad378d70a
+    Counters: 73
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u3_term_class:
+    Hash: 0x128166ae41a413e1
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u33_layout:
+    Hash: 0x36fb5a98a193b38b
+    Counters: 46
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_mc_st32:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_pack1_selftest_s55:
+    Hash: 0xb750435740ab8e21
+    Counters: 25
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u3_l9_skip:
+    Hash: 0x000000a75261161c
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_u35_tryq:
+    Hash: 0x80b0695a41769539
+    Counters: 48
+    Function count: 2010
+    Block counts: [514560, 235974, 0, 2010, 2010, 2010, 2010, 2010, 514560, 80601, 235974, 80601, 0, 0, 0, 514560, 4020, 2010, 0, 0, 0, 0, 2010, 2010, 2010, 2010, 22110, 273360, 0, 22110, 14271, 0, 0, 0, 0, 0, 0, 16080, 273360, 273360, 514560, 0, 9879150, 3216, 16080, 0, 0]
+  lzmesh_dec.c:lz_u6h_unchecked_budget:
+    Hash: 0xb67a2dbbec781c4c
+    Counters: 8
+    Function count: 205824
+    Block counts: [0, 205824, 205824, 205824, 205824, 0, 205824]
+  lzmesh_enc.c:lzmesh_h6_plan_block:
+    Hash: 0xf2fc1adfeb969701
+    Counters: 75
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_yf_l9cut_on:
+    Hash: 0x5467b8c488254edd
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35_acc_put_huff:
+    Hash: 0x000a7d261129e491
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_u35_acc_put_slow:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_veb_nostore_armed:
+    Hash: 0x0000000000000620
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_dec.c:lz_u3_lanes_parse:
+    Hash: 0xfaf262e3ec8aeac4
+    Counters: 17
+    Function count: 2010
+    Block counts: [0, 2010, 2010, 2010, 2010, 0, 0, 0, 14070, 168840, 0, 14070, 0, 0, 0, 14070]
+  lzmesh_enc.c:lzmesh_wl_ld64:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_h6_reset_agree:
+    Hash: 0x6db4327cd77d9060
+    Counters: 28
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lz_u2_end_checks:
+    Hash: 0x35d3890ac8fb2042
+    Counters: 6
+    Function count: 2613
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_t4_lag_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_r2_emit_write:
+    Hash: 0x110ea6f2c50b6ca6
+    Counters: 40
+    Function count: 2010
+    Block counts: [2010, 0, 0, 0, 0, 16080, 0, 0, 0, 0, 10050, 0, 16080, 22110, 64320, 287430, 34170, 0, 273360, 0, 0, 0, 514560, 9879150, 3216, 16080, 16080, 0, 2010, 0, 0, 16080, 14070, 14070, 14070, 402, 23316, 0, 0]
+  lzmesh_enc.c:lzmesh_s3_padsim_v2small:
+    Hash: 0xd6b9f7301d45da75
+    Counters: 110
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u1_rd16le:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 18317
+    Block counts: []
+  lzmesh_enc.c:p15_p0_cut_at:
+    Hash: 0x000000000000060d
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_u36m_block_tables:
+    Hash: 0xb65d7d36eb0850de
+    Counters: 19
+    Function count: 2010
+    Block counts: [2010, 0, 2010, 2010, 0, 2010, 2010, 2010, 2010, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u3_precheck_fail:
+    Hash: 0x000000000000061c
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_pack1_selftest_s56:
+    Hash: 0x51684d8445951d7d
+    Counters: 39
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  bench.c:now_ns:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 2400
+    Block counts: []
+  lzmesh_enc.c:lzmesh_i5_env:
+    Hash: 0x0000000000018360
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_u35_no_fresh6:
+    Hash: 0x6eaf6998d80ca9d2
+    Counters: 13
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u3_test2_absorb:
+    Hash: 0x000000000000061c
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u18_load:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_pack1_lane_of:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_j3_p2_win:
+    Hash: 0x000000a6d261161b
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_h3_probe:
+    Hash: 0xe00e0be616762dc4
+    Counters: 170
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u4_recents_save:
+    Hash: 0x028f7df4984446d1
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_recents_push:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u19_gate:
+    Hash: 0xa1405376f5bca3ca
+    Counters: 16
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_slot_best_h1only:
+    Hash: 0x1f00b00c6a41fa3e
+    Counters: 17
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u4_dist_split_nc:
+    Hash: 0x000000000000035e
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_t4_sb_win:
+    Hash: 0x000000000000061c
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u38_layout:
+    Hash: 0xfe37edbef678b1e9
+    Counters: 60
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lz_u2_bitmap_ok:
+    Hash: 0x0000000000018360
+    Counters: 2
+    Function count: 2010
+    Block counts: [2010]
+  lz_u2_match_take:
+    Hash: 0x000029e49845835b
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_dec.c:lz_u3_replay_eq:
+    Hash: 0xb54841d38de6b97b
+    Counters: 44
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_pack1_solve:
+    Hash: 0x8c592063127ac716
+    Counters: 47
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_comp_block:
+    Hash: 0x4c77729768b5f0c2
+    Counters: 10
+    Function count: 2613
+    Block counts: [0, 0, 0, 603, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h3_esc1:
+    Hash: 0x000000000001835d
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u3_l5_skip:
+    Hash: 0x000000000000061c
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u3_tok_interior_ok:
+    Hash: 0x000000000000061d
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u36m_block:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u36_emit:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u18_period:
+    Hash: 0x40a7c3d3767d1a1a
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_t4_sbduel_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_i5_isrun:
+    Hash: 0x000000000060e6df
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_u7_comp_keep:
+    Hash: 0x0e535bc9306d96dc
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_u3_budget_for:
+    Hash: 0xbdd8079c801e35dd
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_pack1_w23:
+    Hash: 0xa850b83e26e10cf3
+    Counters: 8
+    Function count: 4020
+    Block counts: [0, 4020, 3216, 2814, 2010, 3216, 1206]
+  lzmesh_enc.c:lzmesh_pack1_pm_msort:
+    Hash: 0xd4010104c619f832
+    Counters: 14
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_t2_u21_gen_veto:
+    Hash: 0xeeaec30bb790a9e3
+    Counters: 16
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u2_h2:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_h2_huf_modes:
+    Hash: 0x000060f3cf7df7df
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_t4_h3_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_dec.c:lz_u3_mc_ld16:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_i5_skipback:
+    Hash: 0x0b2200b20e41bd88
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u30_emit:
+    Hash: 0x5feaf95bb819cf42
+    Counters: 82
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_d1_gen_bail:
+    Hash: 0x71d88caccfb20441
+    Counters: 60
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_ss_byte:
+    Hash: 0xa242a5f63f253f19
+    Counters: 4
+    Function count: 13668
+    Block counts: [0, 201, 0]
+  lzmesh_enc.c:lzmesh_u12_h3:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u37_round32:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_k2_append:
+    Hash: 0x1ec316975aec9c99
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u3_long_take:
+    Hash: 0x000000000000061c
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u37_rep_best_r1:
+    Hash: 0x3efaf50d71d18c5e
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u33_take2_clean:
+    Hash: 0x5e79f184231eaf64
+    Counters: 37
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u6h_read_bits:
+    Hash: 0x5e848c163f0285f2
+    Counters: 11
+    Function count: 24120
+    Block counts: [0, 24120, 24120, 24120, 24120, 0, 0, 0, 38190, 22110]
+  lzmesh_dec.c:lz_u6v_q1_gate:
+    Hash: 0x2ec0ccfd996093fd
+    Counters: 154
+    Function count: 2010
+    Block counts: [0, 0, 2010, 2010, 0, 0, 0, 0, 2010, 0, 0, 0, 0, 2010, 0, 2010, 2010, 0, 0, 2010, 2010, 2010, 2010, 2010, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_best:
+    Hash: 0x6e2be5e934aa04f3
+    Counters: 19
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35_no_rep_take:
+    Hash: 0xdd9f614fc9174ce4
+    Counters: 8
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u4_empty_mode_ok:
+    Hash: 0x000000a7d261f458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_u35_cert:
+    Hash: 0xb70d6f0b45a1d03c
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_u3_lazy_on:
+    Hash: 0x000000000060f7df
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_h3_huf_block:
+    Hash: 0xbdd8079c801e35dd
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_s3_padsim:
+    Hash: 0x7a455d6973669fce
+    Counters: 120
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u30_want:
+    Hash: 0x52cb1fc4de34410b
+    Counters: 36
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_o3_tmtlo_on:
+    Hash: 0x029a48d3df7e0458
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_mc_tail:
+    Hash: 0xa8cbcc127389c0a3
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_yf_svisg_on:
+    Hash: 0x5467b8c488254edd
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u32_tc2_layout:
+    Hash: 0x87472ccce5c4eee6
+    Counters: 96
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u12_load:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u15_want:
+    Hash: 0x7d516781987a92d8
+    Counters: 18
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_neon_ok:
+    Hash: 0x000a7d22a0491458
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_dec.c:lz_u3_match_copy:
+    Hash: 0x6d4733ea551fc155
+    Counters: 10
+    Function count: 2613
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_pack1_index_pack:
+    Hash: 0x5cb15852bb163cdf
+    Counters: 22
+    Function count: 4020
+    Block counts: [0, 4020, 4020, 28140, 0, 7236, 32160, 0, 0, 0, 4020, 4020, 0, 32160, 0, 46632, 28140, 337680, 145524, 20100, 11256]
+  lzmesh_u3_l1_anchor_init:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_pack1_rollback:
+    Hash: 0x000000029e498458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_h1_catchup:
+    Hash: 0x321f203276cc3da2
+    Counters: 19
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:p15_p0_fire:
+    Hash: 0x6327297d81660ef3
+    Counters: 22
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_o4_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_f2_est_total:
+    Hash: 0x9de004b67abc3893
+    Counters: 108
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35_rank_assign:
+    Hash: 0x893b575f8003c7ce
+    Counters: 18
+    Function count: 2010
+    Block counts: [0, 2010, 2010, 22110, 514560, 235974, 0, 235974, 235974, 0, 0, 804, 205824, 102912, 20100, 235974, 0]
+  lzmesh_enc.c:lzmesh_u38_locate:
+    Hash: 0xcc929d090dc6bb21
+    Counters: 8
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u12_h1:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u2_h1:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u21_over_veto:
+    Hash: 0x7c648762221644ab
+    Counters: 39
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u32_want:
+    Hash: 0x40c8fcb9b92e58fe
+    Counters: 35
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u20_block:
+    Hash: 0x2e07a71a821c8794
+    Counters: 15
+    Function count: 4422
+    Block counts: [0, 4422, 4422, 4422, 4422, 4422, 4422, 0, 1005, 1005, 1608, 0, 1005, 1005]
+  lzmesh_enc.c:lzmesh_h1_store_visit:
+    Hash: 0x000000000a7d24d1
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_tc_peekrep_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_s2_mx_link:
+    Hash: 0x000000000029d491
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_i5_tr_armed:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u8_relax_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u33_emit:
+    Hash: 0xdf68b0b76012a3b6
+    Counters: 42
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_pack1_padhi:
+    Hash: 0x000000029f498458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u3_fresh_floor:
+    Hash: 0x26f32ddfe577ceef
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_aae01big_v1h3_on:
+    Hash: 0x5467b8c488254edd
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_pack1_put:
+    Hash: 0x000000270a812451
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  bench.c:bench_file:
+    Hash: 0x65c3dc4884e64cbf
+    Counters: 37
+    Function count: 3
+    Block counts: [0, 3, 3, 0, 3, 3, 3, 3, 12, 9, 0, 3, 3, 0, 3, 3, 3, 3, 3, 3, 0, 3, 3, 0, 0, 3, 3, 600, 0, 600, 600, 600, 0, 0, 3, 3]
+  lzmesh_u4_want_comp:
+    Hash: 0x0cc5330af03ebcbe
+    Counters: 49
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_pack1_rev:
+    Hash: 0x000000000009c458
+    Counters: 2
+    Function count: 250245
+    Block counts: [2147685]
+  lzmesh_u33_want:
+    Hash: 0x8881543f315f1105
+    Counters: 23
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_pack1_index_bits:
+    Hash: 0x9d5958369ff23e43
+    Counters: 5
+    Function count: 4020
+    Block counts: [0, 44220, 48240, 44220]
+  lzmesh_dec.c:lz_u3_mc_st64:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_i5_catchup:
+    Hash: 0xe7c590849de2bf6a
+    Counters: 15
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_recents_push:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u27_emit:
+    Hash: 0xb1dfecf9bc096fd2
+    Counters: 59
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u6h_decode_sym_fast:
+    Hash: 0x201dd9d584383d2a
+    Counters: 14
+    Function count: 3216
+    Block counts: [0, 3216, 3216, 3216, 0, 0, 0, 0, 0, 3216, 3216, 0, 0]
+  lzmesh_enc.c:lzmesh_s3_or:
+    Hash: 0x5e5ae992ad003410
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u38_emit:
+    Hash: 0x3cb75444e1a1d712
+    Counters: 27
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u30_tc1_layout:
+    Hash: 0x6e7eb602fa93af5a
+    Counters: 84
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_k2_drain:
+    Hash: 0x00000000000046d1
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u4_recents_init:
+    Hash: 0x000000000a7d2611
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_m1_long_take:
+    Hash: 0x000a3df7d261e458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_u2_h3:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:p14_u37_try:
+    Hash: 0x41660c078fea9201
+    Counters: 13
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_g6_store:
+    Hash: 0xbab0a2163dddfdf7
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35_radix_idx:
+    Hash: 0x82cc236bafb3fbe3
+    Counters: 13
+    Function count: 1608
+    Block counts: [411648, 0, 1608, 804, 804, 4824, 1234944, 1234944, 1234944, 1234944, 0, 0]
+  lzmesh_enc.c:lzmesh_u12_head_prefix:
+    Hash: 0xe545865df0358b62
+    Counters: 8
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0]
+  lz_u2_first_lit_ok:
+    Hash: 0x000028e81f498458
+    Counters: 4
+    Function count: 2613
+    Block counts: [0, 603, 0]
+  lzmesh_enc.c:lzmesh_wpins_j4trace_on:
+    Hash: 0x000000029a4a0458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_dec.c:lz_u3_recents_rep:
+    Hash: 0x028f7dc498444711
+    Counters: 5
+    Function count: 2613
+    Block counts: [2613, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u2_extend:
+    Hash: 0x000000008e6df458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_h1_l1_nowin:
+    Hash: 0x7f083b2d279f7dd2
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_u4_rbit:
+    Hash: 0x000000000011b458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u3_backext:
+    Hash: 0x4af01e207271ce08
+    Counters: 11
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u35_layout:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_m4_rep_win:
+    Hash: 0x000000000000061b
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u37_want:
+    Hash: 0xa798760aa2602a94
+    Counters: 13
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_slot_best_r1:
+    Hash: 0x75b683b4d660ae78
+    Counters: 38
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u4_k_in_range:
+    Hash: 0x000000000000061d
+    Counters: 1
+    Function count: 32160
+    Block counts: []
+  lzmesh_dec.c:lz_u6h_rev:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 250245
+    Block counts: []
+  lzmesh_enc.c:p16_huf_measure:
+    Hash: 0xa618a0ef9c5b94c8
+    Counters: 75
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u3_lazy_decide:
+    Hash: 0xf7136037d7d18585
+    Counters: 32
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_parse:
+    Hash: 0x37864e12902f693a
+    Counters: 360
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_footer_parse:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 2613
+    Block counts: []
+  lzmesh_u35m6_emit:
+    Hash: 0xe95d7dab2161ce24
+    Counters: 34
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u3_tail_absorb:
+    Hash: 0x000000000000061d
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_h6_walk_region:
+    Hash: 0x9ec7e00afee2b632
+    Counters: 40
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:p16_mblk_free:
+    Hash: 0x000029f4984446d1
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_u35_emit_inner:
+    Hash: 0x220e3f97f3d7a40c
+    Counters: 14
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35_acc_put_fast:
+    Hash: 0xd2735f28b830ac98
+    Counters: 5
+    Function count: 297480
+    Block counts: [0, 0, 2010, 10452]
+  lzmesh_u4_modes_pack:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 5829
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u35m_parse:
+    Hash: 0xe96aa00004fb5946
+    Counters: 24
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_s3_huff:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 2010
+    Block counts: []
+  lzmesh_enc.c:lzmesh_f1_tmlen:
+    Hash: 0x8b42f0d00e5d1dfc
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u36_want:
+    Hash: 0xcf04b808c0e84d0d
+    Counters: 12
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_e2_single_outlier:
+    Hash: 0x5d46c89925c38171
+    Counters: 16
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h3_lit_nblocks:
+    Hash: 0x3a5c1786c8a77d80
+    Counters: 10
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lz_u2_block_len:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 2613
+    Block counts: []
+  lzmesh_u4_kraft16:
+    Hash: 0x87c852b91d5b4651
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_u4_huff_bits:
+    Hash: 0xbbf0914c0616a550
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u20_nblocks:
+    Hash: 0x5de15fd769206d32
+    Counters: 9
+    Function count: 6432
+    Block counts: [0, 6432, 6432, 0, 18894, 12462, 6432, 0]
+  lzmesh_u3_score:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_s2_mx_best:
+    Hash: 0x9dbd5722ef6a7096
+    Counters: 43
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_pack1_pm_sort:
+    Hash: 0x000011b08e71b451
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_u18_slots_clean:
+    Hash: 0x75d04f26171a6680
+    Counters: 50
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_wstore_l1rescue:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_wl_ld16:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_h3_term:
+    Hash: 0xda3dc6a662a35cf7
+    Counters: 21
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:p16_huf_emit:
+    Hash: 0x35a760ebd45e9af5
+    Counters: 60
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_qm_meta_build:
+    Hash: 0x86cd7ee5427e148b
+    Counters: 66
+    Function count: 2010
+    Block counts: [0, 2010, 2010, 22110, 22110, 14271, 0, 12261, 14271, 25326, 14271, 0, 2010, 2010, 2010, 14271, 6432, 12261, 12261, 10251, 6633, 12261, 8040, 7638, 0, 12261, 12261, 0, 5628, 0, 0, 4623, 0, 0, 12261, 12261, 2010, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2010, 2010, 546720, 12261, 0, 0, 0, 12261, 12261, 0, 0, 14271, 0, 14271, 14271, 14271, 14271]
+  lzmesh_u18_layout:
+    Hash: 0xe7cafd9d7db5ef6a
+    Counters: 27
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_s2_hx:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_dec.c:lz_u3_mc_ld64:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_dec.c:lz_u3_mc_ld32:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 79309776
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u2_maxd_ok:
+    Hash: 0x000000000035b61b
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_pack1_tokmode:
+    Hash: 0x000000029d498458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u29_emit:
+    Hash: 0xbd584323f421157c
+    Counters: 72
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u4_footer_emit:
+    Hash: 0x000029f4984446d1
+    Counters: 3
+    Function count: 2613
+    Block counts: [0, 13065]
+  lzmesh_dec.c:lz_u6v_b1_gate:
+    Hash: 0x069de5572fbe8c00
+    Counters: 35
+    Function count: 2613
+    Block counts: [0, 2613, 2613, 2010, 402, 201, 201, 0, 201, 201, 201, 201, 201, 201, 0, 201, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lz_u2_ib_ok:
+    Hash: 0x000000001834e79d
+    Counters: 4
+    Function count: 2010
+    Block counts: [2010, 2010, 2010]
+  lzmesh_u4_w23:
+    Hash: 0x000029f49845835b
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_wl_ld32:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u1_mx_shadowed:
+    Hash: 0x265f10d582b6ff49
+    Counters: 12
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_replay:
+    Hash: 0x4ea1e3367aae2aff
+    Counters: 123
+    Function count: 2613
+    Block counts: [20904, 4824, 16080, 16080, 16080, 16080, 20904, 16080, 0, 603, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2613, 0, 2613, 0, 0, 0, 0, 0, 0, 0, 0, 2613, 2613, 0, 0, 0, 0, 0, 0, 603, 2010, 0, 0, 2613, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2613, 2613, 0, 2613, 0, 0, 0, 0, 0, 2613, 0]
+  lzmesh_enc.c:lzmesh_i5_tr:
+    Hash: 0x000000028e7d2351
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u3_imm_k:
+    Hash: 0x000000a69235f458
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_u12_want:
+    Hash: 0xf82c9635c0fed51f
+    Counters: 22
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_ze01_l1cut_on:
+    Hash: 0x5467b8c488254edd
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:p14_raw_emit:
+    Hash: 0x2435d95632eb4be4
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_pack1_final:
+    Hash: 0x000000029c498458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u3_term_token:
+    Hash: 0x000000000000d6d8
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u10_l0_layout:
+    Hash: 0x75c95a8cfc15ec1c
+    Counters: 19
+    Function count: 603
+    Block counts: [0, 603, 603, 0, 603, 603, 603, 603, 603, 603, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u2_l1_step:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lz_u3_dist:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u35m6_want:
+    Hash: 0xdfcde0f07b1060b3
+    Counters: 25
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_extend_neon:
+    Hash: 0x79d2ab8021301fdc
+    Counters: 10
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u2_table_bytes:
+    Hash: 0x000000029f498458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u4_len_is_long:
+    Hash: 0x000000000000061e
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u35m_emit:
+    Hash: 0xced4cf45163e8a1e
+    Counters: 39
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_runs14_scan:
+    Hash: 0x008e6db08e6df451
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_u12_rep2_live:
+    Hash: 0x505de3a1b3609f67
+    Counters: 8
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u12_slots_clean:
+    Hash: 0x75d04f26171a6680
+    Counters: 50
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lz_u2_counts_ok:
+    Hash: 0x623a9842370df5e1
+    Counters: 8
+    Function count: 2613
+    Block counts: [0, 0, 2613, 2613, 2613, 2613, 0]
+  lzmesh_enc.c:lzmesh_u37_g6_store_big:
+    Hash: 0xd363612019797696
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u12_period:
+    Hash: 0x40a7c3d3767d1a1a
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_u3_f5_delay:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u7_first_block_litc_ok:
+    Hash: 0x000000a39f498458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  main:
+    Hash: 0xf7b8a2b954a95455
+    Counters: 21
+    Function count: 1
+    Block counts: [2, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 3, 3, 0, 0]
+  lzmesh_u3_lenbytes:
+    Hash: 0x000000000000060d
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_u35_put_fast:
+    Hash: 0xbbecc1b55ee1aadc
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u35_want:
+    Hash: 0x01e339a474bda759
+    Counters: 16
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u1_rd32le:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 2626
+    Block counts: []
+  lzmesh_u25_term_layout:
+    Hash: 0xa60f7d2a698c2354
+    Counters: 68
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u33_load:
+    Hash: 0x000000000011b458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_u35_layout_inner:
+    Hash: 0x03006f531e920ddc
+    Counters: 45
+    Function count: 4020
+    Block counts: [0, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 0, 0, 4020, 4020, 4020, 4020, 1608, 0, 4020, 4020, 20100, 16080, 16080, 0, 0, 0, 0, 32160, 0, 0, 0, 0, 0, 0, 0]
+  lz_u2_maxlen_ok:
+    Hash: 0x036028f6dc498458
+    Counters: 5
+    Function count: 4020
+    Block counts: [2010, 0, 4020, 4020]
+  lzmesh_encode:
+    Hash: 0x5d1eec83361e33d1
+    Counters: 35
+    Function count: 603
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 603, 603, 0, 0, 0, 402, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 201, 0, 0, 0]
+  lzmesh_u2_init:
+    Hash: 0x1aacb3c19878f401
+    Counters: 10
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u1_u37_reclaim:
+    Hash: 0x000028f75c498458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_pack1_selftest_pack1:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_pack1_gather:
+    Hash: 0x9a7bed87920e9c17
+    Counters: 9
+    Function count: 2010
+    Block counts: [0, 2010, 2010, 2010, 2010, 64320, 30150, 273360]
+  lzmesh_enc.c:lzmesh_wpins_s2dbg_at:
+    Hash: 0x448af3e07238be4e
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_loss_ok:
+    Hash: 0x000029261135b61b
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_u27_layout:
+    Hash: 0xb559806362f9b86e
+    Counters: 60
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u19_emit:
+    Hash: 0x2263d9950e0daaf4
+    Counters: 55
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35m_prepare:
+    Hash: 0xf6dd87079722ee53
+    Counters: 81
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u18_want:
+    Hash: 0x794654321c4aa9b7
+    Counters: 27
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h3_split:
+    Hash: 0xaa4143d8da8cd8d0
+    Counters: 190
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u7_token_rep:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_i5_tr_parse:
+    Hash: 0x000029a48a812451
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_mf_head_eq_r0:
+    Hash: 0x000000000000061f
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lz_u2_c16_ok:
+    Hash: 0x0000000000018360
+    Counters: 2
+    Function count: 5226
+    Block counts: [5226]
+  lzmesh_pack1_lane_counts:
+    Hash: 0xf68a1bcac4573b14
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lz_u2_starts_ok:
+    Hash: 0x934f00461d110a9a
+    Counters: 4
+    Function count: 2010
+    Block counts: [0, 16080, 0]
+  lzmesh_enc.c:lzmesh_vpins_l9mid_on:
+    Hash: 0x5467b8c488254edd
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u29_want:
+    Hash: 0x9dd8691fd269828e
+    Counters: 22
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u21_want:
+    Hash: 0x6d1cd15b96298075
+    Counters: 22
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u2_head_eq:
+    Hash: 0x8740380ce79cb4b9
+    Counters: 11
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u9_run_emit:
+    Hash: 0xcfda601c9f8b759e
+    Counters: 8
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u23_emit:
+    Hash: 0x41a4f5e8f5312660
+    Counters: 65
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_l2_hash_win:
+    Hash: 0x000000000000061b
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u38_want:
+    Hash: 0x5f1646ee7479e602
+    Counters: 30
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35_acc_put_l0:
+    Hash: 0x000a7d261129e491
+    Counters: 3
+    Function count: 79036416
+    Block counts: [0, 11322933]
+  lzmesh_pack1_mode:
+    Hash: 0xbb92531a55bc0361
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u18_emit:
+    Hash: 0xcc31f8458771f1b4
+    Counters: 45
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_i3_u21_bail:
+    Hash: 0xe551d93b5535a44d
+    Counters: 17
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_pack1_canon:
+    Hash: 0x663a7f6c21edb0b0
+    Counters: 16
+    Function count: 4020
+    Block counts: [0, 4020, 4020, 0, 4020, 4020, 0, 2010, 0, 536670, 0, 30150, 5256150, 5005905, 0]
+  lzmesh_enc.c:lzmesh_i3_l1_span_hide:
+    Hash: 0x32d26ea59edafb7a
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_u7_block_modes:
+    Hash: 0x377739c22d05fe43
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_wpins_l9j4_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u3_tier2_keep:
+    Hash: 0x000000000000061d
+    Counters: 1
+    Function count: 603
+    Block counts: []
+  lzmesh_u4_mode_trivial:
+    Hash: 0x9d9eef497ae09059
+    Counters: 4
+    Function count: 9849
+    Block counts: [0, 4020, 5829]
+  lzmesh_enc.c:lzmesh_h6_key6:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u3_term_lc:
+    Hash: 0x000000034e79e60d
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_upins_lega_on:
+    Hash: 0x000029a48e820458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u3_take_floor_ok:
+    Hash: 0x5409d259776b4853
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_pack1_pad0:
+    Hash: 0x000028f79b498458
+    Counters: 4
+    Function count: 32160
+    Block counts: [0, 32160, 32160]
+  lzmesh_u3_len_end:
+    Hash: 0x000000000000061e
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u2_load_n:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u35m_want:
+    Hash: 0x248783814c7b6f7e
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lz_u2_kraft1024_ok:
+    Hash: 0x000000000001835f
+    Counters: 2
+    Function count: 4020
+    Block counts: [4020]
+  lzmesh_enc.c:lzmesh_g1_emit:
+    Hash: 0x9745a5f73cd50a5d
+    Counters: 97
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_pack1_residue:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_h6_block:
+    Hash: 0xc48afc9163729773
+    Counters: 123
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_v2sm_deal:
+    Hash: 0x412f8cca091a8362
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u21_emit:
+    Hash: 0xa0237ab94e44c45e
+    Counters: 59
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lz_u2_meta_val_ok:
+    Hash: 0x000000000001835d
+    Counters: 2
+    Function count: 22110
+    Block counts: [22110]
+  lzmesh_enc.c:lzmesh_f1_on:
+    Hash: 0x5467b8c488254edd
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u5_g1_margin:
+    Hash: 0x000000a69235f458
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_dec.c:lz_u3_mode:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 2613
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u1_level_ok:
+    Hash: 0x0000000000000620
+    Counters: 1
+    Function count: 603
+    Block counts: []
+  lzmesh_enc.c:lzmesh_i4_windows:
+    Hash: 0x8057e46358da473f
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_lane_cap:
+    Hash: 0x5dc1fc67fcfa043f
+    Counters: 8
+    Function count: 24120
+    Block counts: [0, 24120, 24120, 24120, 24120, 24120, 24120]
+  lzmesh_dec.c:lz_u2_round32:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 10452
+    Block counts: []
+  lzmesh_enc.c:lzmesh_r2_run_block:
+    Hash: 0x1966d01decc82167
+    Counters: 13
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u4_build_sel_bytes:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u3_nrep:
+    Hash: 0xdf09107d0a0fb2e3
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_u36m_want:
+    Hash: 0xc3d5ef3e15d42ac3
+    Counters: 11
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h3_multi:
+    Hash: 0xf9e1ede8568db9ee
+    Counters: 111
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_vconsume_u21veto_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_u33_lit_huff_bits:
+    Hash: 0x8f536a2766f949f0
+    Counters: 26
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u2_insert:
+    Hash: 0x70f24ec5eb6dba79
+    Counters: 18
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_extend:
+    Hash: 0x000000029a498458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_j3_cost:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_p3_scalar_on:
+    Hash: 0x029a48e3a0820458
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u3_tier1_comp:
+    Hash: 0x000000000000061c
+    Counters: 1
+    Function count: 2613
+    Block counts: []
+  lzmesh_enc.c:lzmesh_f1_dbg_on:
+    Hash: 0x000000029a4a0458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_u35_acc_flush:
+    Hash: 0x000000279129c491
+    Counters: 3
+    Function count: 16080
+    Block counts: [33366, 14070]
+  lzmesh_enc.c:lzmesh_u4_pm_pass:
+    Hash: 0x8082b4ab1caf43a5
+    Counters: 53
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_e2_sparsepos_store:
+    Hash: 0x072756923d5b1416
+    Counters: 56
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_pack1_padk:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_t4_peek_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_pack1_kraft_ok:
+    Hash: 0x151594a6ee066ec8
+    Counters: 8
+    Function count: 4020
+    Block counts: [0, 536670, 286425, 0, 0, 0, 0]
+  lzmesh_u23_layout:
+    Hash: 0x3d3421f5bfd92116
+    Counters: 51
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u4_canon:
+    Hash: 0xe125546ec2ba57a9
+    Counters: 15
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35_put:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_f2_keyed_on:
+    Hash: 0x000029a48e820458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_decode_scratch_size:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 3
+    Block counts: []
+  lzmesh_u4_pad0_one:
+    Hash: 0x000000000060f79b
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_u2_query:
+    Hash: 0xee798004f4fefffe
+    Counters: 39
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u33_seq:
+    Hash: 0x37f000d0abf3eca7
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u16_l0_later_layout:
+    Hash: 0x75c95a8cfc15ec1c
+    Counters: 19
+    Function count: 1206
+    Block counts: [0, 1206, 1206, 0, 1206, 1206, 1206, 1206, 1206, 1206, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u3_loop_live:
+    Hash: 0x000a79261160e6de
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_i5_mode_init:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u2_f5_skip:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u37_elig:
+    Hash: 0x4d13a7183e741a61
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_u3_p1_hash_wins:
+    Hash: 0x000000000000061c
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u12_h2:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_wstore_nowin:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u4_comp_gates_ok:
+    Hash: 0xdba2527f735abefb
+    Counters: 6
+    Function count: 5829
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u36m_emit:
+    Hash: 0x9cd41d249af9f96f
+    Counters: 38
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_decode:
+    Hash: 0x9b71246ccd153c67
+    Counters: 31
+    Function count: 603
+    Block counts: [0, 603, 603, 0, 0, 0, 0, 3216, 0, 0, 603, 0, 0, 0, 0, 0, 0, 0, 0, 2613, 0, 0, 2613, 2613, 0, 0, 0, 0, 0, 0]
+  bench.c:read_file:
+    Hash: 0x0ede21af86f61526
+    Counters: 7
+    Function count: 3
+    Block counts: [0, 0, 9, 6, 0, 3]
+  lzmesh_encode_scratch_size:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 3
+    Block counts: []
+  lzmesh_u7_new_sel:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u35_put_slow:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_t4_trace_on:
+    Hash: 0x000000029a4a0458
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_dec.c:lz_u3_match_copy_scalar:
+    Hash: 0x9f3dd5ef118da0e5
+    Counters: 20
+    Function count: 2613
+    Block counts: [2613, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_f3_storeg_on:
+    Hash: 0x000029a48e820458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_u21_zone_keepval:
+    Hash: 0xe1a3444a8ff971ee
+    Counters: 21
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lz_u2_region_ok:
+    Hash: 0x000000000001835c
+    Counters: 2
+    Function count: 2010
+    Block counts: [2010]
+  lzmesh_enc.c:lzmesh_l2_cost:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u4_dist_has_suffix:
+    Hash: 0x000000000000061e
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u4_term_is_escape:
+    Hash: 0x000000000000061e
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u4_lane_final:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lz_u2_lit_room_ok:
+    Hash: 0x000000000001835d
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u4_btab:
+    Hash: 0xd75e1f0d53214a75
+    Counters: 24
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u21_layout:
+    Hash: 0x3f6f0f6b54152e1d
+    Counters: 54
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u7_token_new:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_dec.c:lz_u3_suffix_bits:
+    Hash: 0xd92cf1f52e5aee20
+    Counters: 9
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_r8_rep_probe:
+    Hash: 0xd2364798c4c52d49
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u3_stop_after:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u4_rep_emittable:
+    Hash: 0x000000000000061d
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_t4_free:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_veb_tc:
+    Hash: 0x62fa832353b7b16c
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lz_u2_c14_ok:
+    Hash: 0x0000000000018360
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_dec.c:lz_u3_decode_len:
+    Hash: 0x8f0d3a4dd795761a
+    Counters: 15
+    Function count: 2613
+    Block counts: [0, 0, 0, 0, 2613, 2613, 2613, 2613, 2613, 2613, 0, 0, 0, 0]
+  lzmesh_pack1_suf_counts:
+    Hash: 0xf68a1bcac4573b14
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u2_hash_bits:
+    Hash: 0x029f49844d7d835b
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_r6_l1_mx_r0:
+    Hash: 0x19aeb34061966dfa
+    Counters: 31
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u16_l0_want:
+    Hash: 0xc1fa3e899ed69efa
+    Counters: 17
+    Function count: 201
+    Block counts: [0, 201, 201, 0, 603, 0, 201, 0, 0, 0, 0, 201, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_mc_st16:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_dec.c:lz_u1_move:
+    Hash: 0x0842ab6a183ad8e8
+    Counters: 8
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u35_acc_put:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 297480
+    Block counts: []
+  lz_u2_modes_ok:
+    Hash: 0x30a3f79a0e4d09a4
+    Counters: 7
+    Function count: 2613
+    Block counts: [0, 10452, 0, 0, 2613, 0]
+  lzmesh_enc.c:lzmesh_u21_fold_r2:
+    Hash: 0x5b2535091ab9e5d5
+    Counters: 21
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u4_kraft_ok:
+    Hash: 0x000000000000061f
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u4_build:
+    Hash: 0x34571cefd9df4c9f
+    Counters: 25
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u6h_alloc:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 2010
+    Block counts: []
+  lzmesh_r2_u36_try:
+    Hash: 0x0f75ccb91002a633
+    Counters: 15
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_aae01big_fixpt_on:
+    Hash: 0x5467b8c488254edd
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_s3_huff_ord:
+    Hash: 0xca42028314b9a32e
+    Counters: 43
+    Function count: 2010
+    Block counts: [0, 2010, 2010, 2010, 2010, 2010, 2010, 514560, 2010, 514560, 278586, 0, 0, 0, 0, 0, 0, 0, 804, 28944, 194970, 221502, 194970, 1029120, 235974, 233964, 2010, 3618, 116781, 2010, 5025, 115173, 0, 233964, 233964, 0, 235974, 2098641, 0, 0, 235974, 235974]
+  lzmesh_u3_nhash:
+    Hash: 0xdf09107d0a0fb2e3
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_u25_term_emit:
+    Hash: 0x590d5f0b2afa46e5
+    Counters: 69
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u33_h1:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u37_extend_scalar:
+    Hash: 0x000000008e6df458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_u4_recents_update:
+    Hash: 0x1c3243c1ba557a54
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u4_build_items_u32:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_dec.c:lz_u3_match_len:
+    Hash: 0x244f358adbeb2be1
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u32_emit:
+    Hash: 0x8ad18342aef03f1d
+    Counters: 93
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_k2_free:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u22_tail_raw:
+    Hash: 0x7d9e533013028146
+    Counters: 3
+    Function count: 603
+    Block counts: [0, 0]
+  lzmesh_pack1_suf_residue:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u4_mode_ok:
+    Hash: 0x000000000000061d
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_u4_lit_run:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u18_h2:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u35_rank_msort:
+    Hash: 0x0c3b65bf0c5a3318
+    Counters: 17
+    Function count: 1206
+    Block counts: [0, 6030, 32562, 28944, 26532, 115776, 136278, 115776, 53064, 62712, 0, 0, 22914, 12060, 1206, 30150]
+  lzmesh_enc.c:lzmesh_u37_recents_rep:
+    Hash: 0x028f7dc498444711
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_u4_huff_rollback:
+    Hash: 0x000000000000061e
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_i5_span:
+    Hash: 0x5dae0d446bb2c1e7
+    Counters: 50
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u19_layout:
+    Hash: 0x0232df9ce771f27a
+    Counters: 31
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_s4_alloc32:
+    Hash: 0x26f32ddfe577ceef
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_u3_l1_vis_take:
+    Hash: 0x000000000000060e
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_u35_bprime_decline:
+    Hash: 0x1eefb191acd09930
+    Counters: 17
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_l2_rep_win:
+    Hash: 0x000000000000061b
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_v2sm_verify:
+    Hash: 0x5d78819bad65fe78
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h6_query:
+    Hash: 0xe4cdc279826f0881
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_slot_best:
+    Hash: 0x141bb62603d2181f
+    Counters: 59
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h3_tok_esc:
+    Hash: 0x4101bee453882bc9
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u4_meta_single_lens:
+    Hash: 0x7b4f34b9c3e5f779
+    Counters: 9
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_yquad_l1mid_on:
+    Hash: 0x5467b8c488254edd
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_wpins_l1j4long_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_dec.c:lz_u6h_substream:
+    Hash: 0x41cefa80d106f204
+    Counters: 121
+    Function count: 2010
+    Block counts: [0, 2010, 2010, 2010, 2010, 22110, 0, 0, 3216, 0, 0, 0, 0, 64320, 34170, 16080, 0, 16080, 16080, 16080, 16080, 4020, 32160, 0, 2010, 34170, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 514560, 64320, 30150, 273360, 514560, 4020, 0, 0, 21708, 173664, 19095, 19698, 9879150, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3216, 0, 0]
+  lzmesh_enc.c:lzmesh_s2_mx_link_ng:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u33_maxext:
+    Hash: 0xb6385006eb135e8a
+    Counters: 11
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_rep_best_r0:
+    Hash: 0xf3881d690ed0ea90
+    Counters: 12
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_e01_sparse_bail:
+    Hash: 0x4909c8cc9438fdb8
+    Counters: 18
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u7_comp_header_emit:
+    Hash: 0x000000000a7d2611
+    Counters: 2
+    Function count: 2613
+    Block counts: [0]
+  lz_u2_scratch_ok:
+    Hash: 0x23a6d31919052622
+    Counters: 6
+    Function count: 2613
+    Block counts: [2613, 2613, 2613, 0, 0]
+  lzmesh_enc.c:lzmesh_u18_h3:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_t4_peekdrain_on:
+    Hash: 0x000029a48f7e0458
+    Counters: 4
+    Function count: 0
+    Block counts: [0, 0, 0]
+  lzmesh_enc.c:lzmesh_u33_h3:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u35m_has_fresh6:
+    Hash: 0xba5879aec8b35a15
+    Counters: 13
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h6_has_fresh6:
+    Hash: 0xff3ce21c1a812440
+    Counters: 16
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_r2_u36m_try:
+    Hash: 0x02da11ef92a38e28
+    Counters: 46
+    Function count: 402
+    Block counts: [0, 402, 402, 0, 402, 402, 402, 402, 0, 0, 402, 2010, 0, 0, 0, 0, 0, 0, 2010, 2010, 2010, 0, 0, 0, 402, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u7_comp_block_len:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_r17_yf_mark:
+    Hash: 0x41cc0ae1a3c726ab
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_i5_on:
+    Hash: 0x000000000000061f
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u37_owned:
+    Hash: 0x1541c32df3da3e1a
+    Counters: 20
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u4_dist_split:
+    Hash: 0xc880e557650268c2
+    Counters: 7
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_g1_build:
+    Hash: 0x1cbb2c6636d50c35
+    Counters: 52
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u19_want:
+    Hash: 0xdeadb690cab8b019
+    Counters: 25
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u6h_build:
+    Hash: 0x8dd0f02e917b7964
+    Counters: 31
+    Function count: 4020
+    Block counts: [0, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 4020, 2122560, 536670, 0, 250245, 0, 0, 0, 0, 0, 0, 0, 44220, 536670, 30150, 536670, 286425, 2122560]
+  lzmesh_u16_l0_nblocks:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 1005
+    Block counts: []
+  lzmesh_enc.c:lzmesh_t4_drain:
+    Hash: 0x000000011b292451
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_u3_sb_of:
+    Hash: 0x000000000d75835f
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_u37_recents_init:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_pack1_lengths:
+    Hash: 0x7ab34a2a3a092d25
+    Counters: 21
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_r2_raw_block:
+    Hash: 0x4fecc0f7da3686a8
+    Counters: 9
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u4_len_nbytes:
+    Hash: 0x000000000000060d
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u27_want:
+    Hash: 0x71ec2cca111e232f
+    Counters: 13
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h3_lit_block:
+    Hash: 0x2e07a71a821c8794
+    Counters: 15
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_c19_len_overlong_accept:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_enc.c:lzmesh_u33_scan:
+    Hash: 0x402b9e43af98b12d
+    Counters: 49
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_dec.c:lz_u3_recents_init:
+    Hash: 0x0000000000000000
+    Counters: 1
+    Function count: 603
+    Block counts: []
+  lzmesh_enc.c:lzmesh_wl_load_n:
+    Hash: 0x5e8add311ca5a091
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lz_u2_c13_ok:
+    Hash: 0x6679c258343eedbc
+    Counters: 3
+    Function count: 2613
+    Block counts: [0, 0]
+  lzmesh_dec.c:lz_u6h_sync_bitpos:
+    Hash: 0x00000000000046d1
+    Counters: 2
+    Function count: 2010
+    Block counts: [16080]
+  lzmesh_enc.c:lzmesh_s3_padsim_v1:
+    Hash: 0x328e939e82c8db24
+    Counters: 162
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_vconsume_u21_newmatch_veto:
+    Hash: 0x13dd8e93ca8ed5cb
+    Counters: 26
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h6_insert:
+    Hash: 0xe832bc9661830948
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_u7_len_escape_write:
+    Hash: 0x5ab97a425477d919
+    Counters: 3
+    Function count: 5226
+    Block counts: [0, 0]
+  lzmesh_dec.c:lz_u6h_decode_sym_unchecked32:
+    Hash: 0x000028f7dc498458
+    Counters: 4
+    Function count: 79306560
+    Block counts: [0, 79306560, 79306560]
+  lzmesh_u3_rep_floor:
+    Hash: 0x028f3df7df498458
+    Counters: 6
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u1_scratch_for:
+    Hash: 0x5e55fd07be2b9b6d
+    Counters: 7
+    Function count: 606
+    Block counts: [0, 606, 0, 0, 0, 0]
+  lzmesh_u9_run_layout:
+    Hash: 0x75c95a8cfc15ec1c
+    Counters: 19
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u33_h2:
+    Hash: 0x0000000000000018
+    Counters: 1
+    Function count: 0
+    Block counts: []
+  lzmesh_dec.c:lz_u3_fetch:
+    Hash: 0x7588763e636d6cbc
+    Counters: 46
+    Function count: 2613
+    Block counts: [0, 2613, 2613, 2613, 2613, 2613, 2613, 0, 2613, 2613, 20904, 0, 2613, 2613, 2613, 2613, 2613, 2613, 2010, 603, 603, 603, 603, 603, 603, 10452, 10452, 2010, 5226, 0, 0, 0, 0, 603, 603, 603, 0, 0, 0, 2010, 8040, 6030, 0, 0, 0]
+  lz_u2_kraft16_ok:
+    Hash: 0x000000000001835f
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_u37_emit:
+    Hash: 0x3548b687ec3c75c5
+    Counters: 14
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u1_strip:
+    Hash: 0x5e55fd07be2b9b6d
+    Counters: 7
+    Function count: 603
+    Block counts: [0, 603, 0, 0, 0, 0]
+  lzmesh_u4_term_clamp:
+    Hash: 0x000000000001835c
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_enc.c:lzmesh_u37_build:
+    Hash: 0xc357a6b7753065dc
+    Counters: 350
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_pack1_pm_cmp:
+    Hash: 0x993642a254c41ffc
+    Counters: 5
+    Function count: 0
+    Block counts: [0, 0, 0, 0]
+  lz_u6h_free_ss:
+    Hash: 0x0cef4e24f9c7fc6c
+    Counters: 6
+    Function count: 2613
+    Block counts: [0, 10452, 2010, 2010, 2010]
+  lzmesh_enc.c:lzmesh_u37_rep_best:
+    Hash: 0xb0595c48f12b92c3
+    Counters: 14
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_u23_want:
+    Hash: 0x71ec2cca111e232f
+    Counters: 13
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h5_genhuff_on:
+    Hash: 0x000000000060f7df
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_enc.c:lzmesh_u4_clz32:
+    Hash: 0x000a7d261109f458
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_u3_rep_tie_pick:
+    Hash: 0x000000000001835b
+    Counters: 2
+    Function count: 0
+    Block counts: [0]
+  lzmesh_pack1_header:
+    Hash: 0x2ee41cdadce00a4f
+    Counters: 22
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_h3_max_for:
+    Hash: 0xbdd8079c801e35dd
+    Counters: 3
+    Function count: 0
+    Block counts: [0, 0]
+  lzmesh_decoded_size:
+    Hash: 0x6e036de2a520b60e
+    Counters: 26
+    Function count: 3
+    Block counts: [0, 0, 3, 3, 16, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 13, 13, 0, 0, 0, 0, 0]
+  lzmesh_enc.c:lzmesh_u37_b1_refuse:
+    Hash: 0x32b9da93bb0ee30e
+    Counters: 26
+    Function count: 0
+    Block counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+Instrumentation level: Front-end
+Functions shown: 487
+Total functions: 487
+Maximum function count: 79309776
+Maximum internal block count: 79306560
+Total number of blocks: 8351
+Total count: 534809769

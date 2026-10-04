@@ -1,0 +1,15 @@
+total 295443848
+158613120 (53.7%) max=79306560 nb=3 lz_u6h_decode_sym_unchecked32
+26615415 (9.0%) max=26606169 nb=5 lzmesh_u9_is_run
+22136934 (7.5%) max=19758702 nb=37 lzmesh_u35_lengths
+13508607 (4.6%) max=9879150 nb=47 lzmesh_u35_tryq
+11802117 (4.0%) max=9879150 nb=120 lz_u6h_substream
+11322933 (3.8%) max=11322933 nb=2 lzmesh_u35_acc_put_l0
+11238714 (3.8%) max=9879150 nb=39 lzmesh_r2_emit_write
+10846965 (3.7%) max=5256150 nb=15 lzmesh_pack1_canon
+6981132 (2.4%) max=2098641 nb=42 lzmesh_s3_huff_ord
+6514410 (2.2%) max=2122560 nb=30 lz_u6h_build
+5359464 (1.8%) max=1234944 nb=12 lzmesh_u35_radix_idx
+2147685 (0.7%) max=2147685 nb=1 lzmesh_pack1_rev
+1814226 (0.6%) max=514560 nb=17 lzmesh_u35_rank_assign
+1029120 (0.3%) max=205824 nb=7 lz_u6h_unchecked_budget
