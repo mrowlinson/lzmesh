@@ -116,6 +116,23 @@ short, banked, src NOT merged; M2 + T3 killed).
 - footguns: matrix-commit author override (amended to owner identity) +
   ack-log replace-clobber (caught pre-push, appended) + scalar-tree glob
   (test sources deleted, rebuilt cleanly). none (no make-clean post-merge).
+
+## 6. SHIP LOGISTICS (export + push + clone-verify, all first-hand)
+
+- land branch lanes/r23-land: 6 linear commits (matrix 3dba9c1bc + memo
+  ab6c32579 + SHIP 40b6f4499 + dispatch 40e230695 + record 376f5f3c7 +
+  DONE-notice this commit). lanes/lane-4 FF'd linear, zero merge commits.
+- export.sh FROM tip x2-identical: 526 files, tree-sha256 c15867c9... (both
+  runs byte-identical trees). export carries ship dec 0dae2df4 + Makefile
+  `pgo:` T0 recipe (PGO path) + R23 README + droprep1.py; *.profdata
+  excluded by design (pins committed as profdata.md5 in evidence).
+- push public mrowlinson/lzmesh main: e06f869 -> perf-r23 (message-only
+  amends after push to cite final tip; tree-sha c15867c9 authoritative,
+  verified identical across all amends + final clone).
+  public diff exactly: README + air_matrix.sh pins + dec ship + r23mL9/
+  r23tL9d evidence + droprep1.py.
+- clone-verify: fresh clone TREES-IDENTICAL vs export (excluding .git) +
+  make port_cli rc0 + make unit 1076/6/6/0 rc0 (port_cli built first).
 - R24 seeds: warm-plateau +5.0 (pre-registered warmer rig) + L0/drop-1 ruling
   (owed, load-bearing for encode PGO ships) + prescreen-REPS-must-match-gate
   + tL9d followups (P2 single-alloc, replay dist-resolve ~20%, sym ~19%) +
