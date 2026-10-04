@@ -1,9 +1,8 @@
-# STATUS-r24-land hb3 (C1-C4 committed; bytes near-done; d77 x2 running)
+# STATUS-r24-land hb4 (DONE: 6/6 committed, FF'd, exported, pushed, verified)
 
-- commits: 8ba3b34bc matrix + db6ef52ee memo + 6a3e9a504 SHIP + a62501a3b dispatch.
-- bytes land-rerun: units x4 1076/6/6/0 (std default+TRUE-scalar, PGO default+scalar) +
-  smoke x4 1232/0 (std x2 + PGO x2, oracle) + tiers H/F/F x2 ALL PASS (3008/3008/12784 0 NEW std+PGO) +
-  PGO retrain x2 EXACT + PGO-IDENT 24/24 + -S PASS.
-- running: d77 std + d77 PGO only (~25min). then C5 record + C6 DONE + FF + export x2 + push + clone-verify + hygiene.
-- footgun: make pgo-unit with absolute PGODIR fails on ./$t path (harness bug, binaries run direct rc0).
-- Air: NONE held. inbox drained, answers/ re-checked (no late Q).
+- land branch lanes/r24-land: 6 linear commits, lanes/lane-4 FF'd.
+- SHIP tL5d pure-PGO +8.2 / HOLD B1P2 + mL9 / RANKED / L0 ruling closed.
+- export x2-identical 761 files 9bcecccb / push d723d05 / clone-verify green.
+- bytes: units x4 + smoke x4 + tiers H/F/F/d77 x2 ALL green (land-rerun).
+- comms: land-tail 5/5 triples sub-1s. Air NONE held. 0 claims live.
+- DONE m1791140357-86278-4dcc tripled. hygiene next, then submit.

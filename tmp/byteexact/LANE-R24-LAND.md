@@ -121,20 +121,25 @@ NOT merged) + mL9 (V0-warmed +4.9 double-short, banked, src reverted).
   (needs +0.1 + mL0e shape; re-gate n=35 staged) + diet/M2 (NEVER in PGO
   stacks) + plateau re-derive per tip.
 - footguns: ack-log add-ignored warning (staged state verified correct,
-  no clobber) + process-substitution rejected by sh (temp-file redos).
+  no clobber) + process-substitution rejected by sh (temp-file redos) +
+  update-ref bare name wrote .git/lanes/lane-4 pseudo-ref (deleted, redone
+  with full refs/heads/ path; no history touched) + make pgo-unit absolute-
+  PGODIR ./$t path bug (harness, binaries run direct rc0).
   none (no make clean post-merge).
 
 ## 6. SHIP LOGISTICS (export + push + clone-verify, all first-hand)
 
 - land branch lanes/r24-land: 6 linear commits (matrix 8ba3b34bc + memo
-  db6ef52ee + SHIP 6a3e9a504 + dispatch a62501a3b + record this commit +
-  DONE-notice). lanes/lane-4 FF'd linear, zero merge commits.
-- export.sh FROM tip x2-identical: N files, tree-sha256 ... (both runs
-  byte-identical trees). export carries R24 README + air_matrix.sh pins +
-  r24mL9/r24tL9d evidence + Makefile `pgo:` T0 recipe (PGO path);
-  *.profdata excluded by design (pins committed as profdata*.md5).
-- push public mrowlinson/lzmesh main: <old> -> perf-r24.
-  public diff exactly: README + air_matrix.sh pins + r24 evidence.
+  db6ef52ee + SHIP 6a3e9a504 + dispatch a62501a3b + record 4074eba7d +
+  DONE-notice this commit). lanes/lane-4 FF'd linear, zero merge commits.
+- export.sh FROM tip x2-identical: 761 files, tree-sha256 9bcecccb...
+  (both runs byte-identical trees, diff -r clean). export carries R24
+  README + air_matrix.sh pins + r24mL9/r24tL5d evidence + Makefile `pgo:`
+  T0 recipe (PGO path); *.profdata excluded by design (pins committed as
+  profdata*.md5); src pins enc 3fec8aa3/dec 0dae2df4 in export.
+- push public mrowlinson/lzmesh main: 8e4329a -> d723d05 perf-r24.
+  public diff exactly: README + air_matrix.sh pins + r24 evidence
+  (237 files, verified in scope).
 - clone-verify: fresh clone TREES-IDENTICAL vs export (excluding .git) +
   make port_cli rc0 + make unit 1076/6/6/0 rc0 (port_cli built first).
 - R25 seeds: V0-warmed +4.9 (+0.1 + mL0e shape; std-rig or warmed re-gate)
