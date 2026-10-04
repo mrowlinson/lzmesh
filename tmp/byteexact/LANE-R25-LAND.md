@@ -132,19 +132,23 @@ V0-warmed (banked, src reverted).
   draft (8th->7th, fixed pre-commit) + land paired-script upper-median
   artifact (+7.0 vs proper +5.7, moot, disclosed) + `rm tests/unit/test_*`
   deleted 47 tracked sources with the binaries (same footgun mL9 hit;
-  restored via git checkout, verified 47 + tree clean) + record commit
-  split in two (tmp/ ignore swallowed the evidence add; 7 commits).
+  restored via git checkout, verified 47 + tree clean) + record + DONE
+  commits each split in two (tmp/ ignore swallowed adds; 8 commits).
   none (no make clean post-merge).
 
 ## 6. SHIP LOGISTICS (export + push + clone-verify, all first-hand)
 
-- land branch lanes/r25-land: 7 linear commits (matrix a1af161d5 + memo
+- land branch lanes/r25-land: 8 linear commits (matrix a1af161d5 + memo
   7b4d5c97b + HOLD a15c77210 + dispatch 8029dca09 + record 47ada493b
-  (README+SKIPPED; tmp/ ignored, rest split) + record-evidence TBD +
-  DONE-notice TBD). lanes/lane-4 FF'd linear, zero merge commits.
-- export.sh FROM tip x2-identical: TBD files, tree-sha256 TBD...
-  (both runs byte-identical trees, diff -r clean).
-- push public mrowlinson/lzmesh main: TBD -> TBD perf-r25.
+  (README+SKIPPED; tmp/ ignored, rest split) + record-evidence 9ef3456f8 +
+  DONE-notice b291f763a (ack-log; LANE+hb split) + DONE-logistics this
+  commit). lanes/lane-4 FF'd linear, zero merge commits.
+- export.sh FROM tip x2-identical: 1081 files, tree-sha256 ed876c39...
+  (both runs byte-identical trees, diff -r clean). export carries R25
+  README + air_matrix.sh pins + r25mL9/r25tL5d/r24mL9-ab-gate evidence;
+  *.profdata excluded by design; src pins enc 3fec8aa3/dec 0dae2df4.
+- push public mrowlinson/lzmesh main: d723d05 -> bb37d46 perf-r25
+  (322 files: README + air_matrix.sh + r25 evidence, verified in scope).
 - clone-verify: fresh clone TREES-IDENTICAL vs export (excluding .git) +
   make port_cli rc0 + make unit 1076/6/6/0 rc0 (port_cli built first).
 - R26 seeds: runscan-v2 forward-port + h3 decision-beds + P3 Os-flush +
