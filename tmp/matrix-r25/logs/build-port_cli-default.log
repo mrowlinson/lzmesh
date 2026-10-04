@@ -1,0 +1,1 @@
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o port_cli src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o
