@@ -1,0 +1,34 @@
+base: runs=10 load1 1.15-1.53 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/bench
+opt : runs=10 load1 1.15-1.53 ncpu=8 pin=taskpolicy-t0l0 bin=/Users/meganrowlinson/Projects/LZMESH-jobs/port/./bench/abench
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 474.38 (393.02-489.24) opt 1037.34 (871.08-1082.25) uplift +118.7% n=70/70 SEPARATED(opt faster)
+  L1: base 136.95 (135.03-137.74) opt 324.25 (316.30-326.37) uplift +136.8% n=70/70 SEPARATED(opt faster)
+  L5: base 106.16 (104.42-106.66) opt 245.34 (234.24-247.04) uplift +131.1% n=70/70 SEPARATED(opt faster)
+  L9: base 87.97 (85.16-88.34) opt 226.86 (222.33-228.33) uplift +157.9% n=70/70 SEPARATED(opt faster)
+--- text-256k.bin dec ---
+  L0: base 1250.00 (1121.08-1302.08) opt 2347.88 (1984.13-2475.25) uplift +87.8% n=70/70 SEPARATED(opt faster)
+  L1: base 746.27 (718.64-755.29) opt 1404.49 (1379.71-1412.43) uplift +88.2% n=70/70 SEPARATED(opt faster)
+  L5: base 726.74 (708.02-735.29) opt 1506.02 (1453.49-1533.74) uplift +107.2% n=70/70 SEPARATED(opt faster)
+  L9: base 721.50 (697.74-737.46) opt 1543.21 (1506.02-1552.80) uplift +113.9% n=70/70 SEPARATED(opt faster)
+--- mixed-128k.bin enc ---
+  L0: base 400.64 (381.10-410.11) opt 862.07 (853.88-862.07) uplift +115.2% n=70/70 SEPARATED(opt faster)
+  L1: base 185.74 (178.07-187.97) opt 460.41 (432.53-464.68) uplift +147.9% n=70/70 SEPARATED(opt faster)
+  L5: base 140.45 (136.58-142.06) opt 349.16 (339.67-355.21) uplift +148.6% n=70/70 SEPARATED(opt faster)
+  L9: base 112.41 (107.47-114.36) opt 296.21 (278.40-301.20) uplift +163.5% n=70/70 SEPARATED(opt faster)
+--- mixed-128k.bin dec ---
+  L0: base 1237.62 (1144.72-1250.00) opt 2314.81 (2232.14-2314.81) uplift +87.0% n=70/70 SEPARATED(opt faster)
+  L1: base 1096.49 (968.99-1157.41) opt 2450.98 (2272.73-2455.88) uplift +123.5% n=70/70 SEPARATED(opt faster)
+  L5: base 1396.69 (1167.14-1506.02) opt 2659.57 (2500.00-2659.57) uplift +90.4% n=70/70 SEPARATED(opt faster)
+  L9: base 1275.51 (1059.32-1344.09) opt 2403.85 (2272.73-2450.98) uplift +88.5% n=70/70 SEPARATED(opt faster)
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1488.10-1524.39) opt 1953.12 (1893.94-2016.13) uplift +28.1% n=70/70 SEPARATED(opt faster)
+  L1: base 2976.19 (2840.91-3125.00) opt 5208.33 (4807.69-5208.33) uplift +75.0% n=70/70 SEPARATED(opt faster)
+  L5: base 2976.19 (2976.19-3125.00) opt 5208.33 (4807.69-5208.33) uplift +75.0% n=70/70 SEPARATED(opt faster)
+  L9: base 2976.19 (2976.19-3125.00) opt 912.46 (868.06-961.54) uplift -69.3% n=70/70 SEPARATED(opt slower)
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 31250.00 (30208.33-62500.00) uplift -50.0% n=64/70 OVERLAP
+  L1: base 31250.00 (31250.00-62500.00) opt 5681.82 (2840.91-5681.82) uplift -81.8% n=70/70 SEPARATED(opt slower)
+  L5: base 31250.00 (31250.00-62500.00) opt 5681.82 (2962.66-6250.00) uplift -81.8% n=70/70 SEPARATED(opt slower)
+  L9: base 31250.00 (31250.00-62500.00) opt 5681.82 (2976.19-5681.82) uplift -81.8% n=70/70 SEPARATED(opt slower)
+verdicts: 23 SEPARATED, 1 OVERLAP
