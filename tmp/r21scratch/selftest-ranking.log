@@ -1,0 +1,1 @@
+self-test vs R20 data (new=R20 + ref=R19): table-1 24/24 + PGO rows 24/24 byte-identical full rows (rc=0; footer differs only by runtime --pgo-note, counts 5/19 match)
