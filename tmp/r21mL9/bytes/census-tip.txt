@@ -1,0 +1,1 @@
+file=   76994 parse=19230 ld=2745 st=1186 bdot=1020 bl=332 frame=#928
