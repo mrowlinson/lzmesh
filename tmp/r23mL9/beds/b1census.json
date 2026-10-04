@@ -1,0 +1,17 @@
+{
+ "mixed-L9": {
+  "ntok0": 5824,
+  "bytes": 116480,
+  "cow": 0,
+  "it": 0,
+  "litcut": 0
+ },
+ "text-L9": {
+  "ntok0": 32084,
+  "bytes": 641680,
+  "cow": 0,
+  "it": 0,
+  "litcut": 0
+ },
+ "bytes": "IDENT 6/6 vs cli-f"
+}
