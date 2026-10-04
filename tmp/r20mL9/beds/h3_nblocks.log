@@ -1,0 +1,6 @@
+mixed-128k.bin L1: R20-H3 nblocks=3 R20-H3 nblocks=3 
+mixed-128k.bin L5: R20-H3 nblocks=3 R20-H3 nblocks=3 
+mixed-128k.bin L9: R20-H3 nblocks=3 R20-H3 nblocks=3 
+text-256k.bin L1: R20-H3 nblocks=5 R20-H3 nblocks=5 
+text-256k.bin L5: R20-H3 nblocks=5 R20-H3 nblocks=5 
+text-256k.bin L9: R20-H3 nblocks=5 R20-H3 nblocks=5 

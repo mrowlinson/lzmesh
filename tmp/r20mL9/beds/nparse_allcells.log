@@ -1,0 +1,30 @@
+== mixed-128k.bin L1
+R20-NPARSE nparse=1
+R20-NPARSE nparse=1
+mixed-128k.bin	1	enc	131072	34181	1120000
+== mixed-128k.bin L5
+R20-NPARSE nparse=1
+R20-NPARSE nparse=1
+mixed-128k.bin	5	enc	131072	32799	1269000
+== mixed-128k.bin L9
+R20-NPARSE nparse=1
+R20-NPARSE nparse=1
+mixed-128k.bin	9	enc	131072	32708	2176000
+== text-256k.bin L1
+R20-NPARSE nparse=1
+R20-NPARSE nparse=1
+text-256k.bin	1	enc	262144	82232	2648000
+== text-256k.bin L5
+R20-NPARSE nparse=1
+R20-NPARSE nparse=1
+text-256k.bin	5	enc	262144	79704	3147000
+== text-256k.bin L9
+R20-NPARSE nparse=1
+R20-NPARSE nparse=1
+text-256k.bin	9	enc	262144	79169	4889000
+== zeros-64k.bin L1
+zeros-64k.bin	1	enc	65536	27	22000
+== zeros-64k.bin L5
+zeros-64k.bin	5	enc	65536	27	22000
+== zeros-64k.bin L9
+zeros-64k.bin	9	enc	65536	27	22000
