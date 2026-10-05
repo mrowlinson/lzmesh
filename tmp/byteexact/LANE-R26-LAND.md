@@ -48,10 +48,15 @@ h3fact banked-unproven, src reverted).
 - memo DARK (no commits; covered by sidecar + memosc, MERGED answers+drops):
   Q/A mL9-1 1/1+ADD1 CLOSED (sidecar PRELIM LATE-breach + FORMAL own-numbers
   + memosc ADD1 post-close re-rank; A-gate SATISFIED, no fallback needed).
-  memo drops 3 (tipfrozen1/runscan-erratum1/h3probe1). flex drops 8
-  (flex1 x2 + flex5/6/7/8/9/10). tL5d drops 6. 25 drops total, all verified.
+  memo drops 3 (tipfrozen1/runscan-erratum1/h3probe1). flex drops 9
+  (flex1 x2 + flex2 h3bed1 + flex5/6/7/8/9/10). tL5d drops 6. 26 drops
+  total (flex2 h3bed1 post-wrap-merged, untripled), all verified.
 - docs (lanes/r26-docs @bca904603, MERGED): README Performance history split
   to port/WAVES.md (R25-R4 verbatim) + slim README (R25 standings + ships).
+- flex2 (lanes/r26-flex2 @08377854a, MERGED late post-wrap): h3 decision beds
+  CLOSED (3 GATED NOYF/SLIM/NOARM2L9 all-PASS stacks incl d77 57904/0 x3 +
+  5 KILLs arm1x24/arm2/arm3/seacutx8/arm3-L9x5 FAIL as designed; land-verified
+  first-hand from branch summaries). answers mL9 Q3-h3.
 
 ## 2. LAND RULINGS + CALLS (no new rulings; standing rules applied)
 
@@ -110,9 +115,10 @@ h3fact banked-unproven, src reverted).
 
 ## 5. EVIDENCE + CARRIES (S43 seed)
 
-- merged linear (14 commits): matrix x1 + mL9 x4 + tL5d x4 + flex1 x1 +
-  dispatch x3 (checkpoint + lib + DONE) + docs x1 + land records (mailbox +
-  LANE + SKIPPED + README/WAVES). zero merge commits; FF lanes/lane-4.
+- merged linear (21 commits): matrix x1 + mL9 x4 + tL5d x4 + flex1 x1 +
+  dispatch x3 (checkpoint + lib + DONE) + docs x1 + mailbox + evidence +
+  fold + ack-log + DONE-logistics + flex2-late x1 + this touch-up. zero
+  merge commits; FF lanes/lane-4.
 - banked NOT merged: tL5d d1 vehicle + L0 wins (FRESH gate owed); mL9 h3fact
   prototype + E1/E2 designs (bytes owed); V0-warmed +4.7 (needs +0.3 +
   dual-L0 flip); B1B2a +3.3 (D1-stack-add proven 0.0 — stack path needs a
@@ -128,9 +134,10 @@ h3fact banked-unproven, src reverted).
 
 ## 6. SHIP LOGISTICS (export + push + clone-verify, all first-hand)
 
-- land branch lanes/r26-land: 19 linear commits (matrix 7822342e4 + mL9 x4
+- land branch lanes/r26-land: 21 linear commits (matrix 7822342e4 + mL9 x4
   + tL5d x4 + flex1 + dispatch x3 (checkpoint + lib + DONE) + docs + mailbox
-  + evidence + fold + ack-log + this DONE-logistics). lanes/lane-4 FF'd
+  + evidence + fold + ack-log + DONE-logistics + flex2-late + this touch-up).
+  lanes/lane-4 FF'd
   linear 3acc740e6 -> this DONE-logistics commit, zero merge commits.
 - export.sh FROM tip x2-identical: 1406 files, tree-sha256 d6aa9f58...
   (both runs byte-identical, diff -r clean). export carries R26 README +
