@@ -1,0 +1,4 @@
+base	lzmesh_r2_emit_write	lines=1771	ld=347	st=239	cbr=132	bl=11	blr=0	mov=204
+p2a	lzmesh_r2_emit_write	lines=1771	ld=347	st=239	cbr=132	bl=11	blr=0	mov=204
+p2b	lzmesh_r2_emit_write	lines=3425	ld=715	st=448	cbr=216	bl=27	blr=0	mov=536
+p2c	lzmesh_r2_emit_write	lines=4893	ld=1050	st=623	cbr=298	bl=43	blr=0	mov=788
