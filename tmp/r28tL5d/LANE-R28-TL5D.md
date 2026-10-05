@@ -15,6 +15,9 @@ lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
   (and+lsl#3 folds), sb-chain +1c. memo skeletal: NEUTRAL-sup; tip-PGO -S owed.
 - staged: e6895ee99 (helper lz_u3_sfx_dist + 3 sites restructured, syntax 0.24s
   warn0). F2 double-shift DEAD x2 (count-equal + 248/10240 mismatch).
+- web research (web-shift-lat1.md): Firestorm shifted-ALU = 1uop/2issues/LAT2
+  (dougallj) => F1 -1uop/-1issue, load-depth equal, sb-side +1c. marginal;
+  gate decisive. memo NEUTRAL-sup stands.
 - prize read: 1-op class ~= 1-2% (below >=5 flagship bar) => stack-leg or
   micro-bank pending gate. bytes (FULL/HOLD/FRESH/d77 NEW=0) on batch window.
 - Q1(a) INVALID-reading filed-then-WITHDRAWN by own sweep (msg to memo,
@@ -46,6 +49,8 @@ lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
   (enc-IDENT skim), R27-TL5D-T2sec.
 - x-sib: mL9 pointer sent + ACK m1791206864 consumed (shared rig accepted,
   F1 ignored, F2-dont-mirror ACK). memo: F1-arm pointer sent (e6895ee99).
+  mL9 msg m1791207346 consumed (my 3 T2 drops cited; COORD-COMMIT: no mL0e
+  burn without heads-up; their T3 firms at shared-rig PGO census).
 
 ## 4. STAGED RIGS (all committed, sh-n/-S clean)
 
@@ -54,7 +59,9 @@ lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
 - phasesplit.diff (1261d3267): env-gated solve-vs-emit timers, applies clean,
   round-trip identical, syntax warn0; slot-4th with F1 gate (mL1d DROPPED
   from arms — decode-side, out of T2 territory; cited as context only).
-- r28ab-pre/gate.sh: next (adapt from r27ab after FORMAL burn-or-HOLD call).
+- r28ab-pre.sh (9bd416fb4) + dec-base.c (5a147a81 SHIP pin) + r28ab-gate.sh
+  (1471bcc07) + bench-w.c (BWQ banked) + r28ab-phase.sh (64fc22cc1) +
+  phasesplit.diff job copy (PHQ 4e32c326): all sh-n clean, committed.
 
 ## 5. PENDING (slot-4th + windows)
 
