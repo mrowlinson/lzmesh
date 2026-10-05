@@ -128,7 +128,17 @@ h3fact banked-unproven, src reverted).
 
 ## 6. SHIP LOGISTICS (export + push + clone-verify, all first-hand)
 
-- export.sh FROM tip x2-identical: (sha below at land close).
-- push public mrowlinson/lzmesh: (sha below at land close).
-- clone-verify TREES-IDENTICAL + unit: (result below at land close).
+- land branch lanes/r26-land: 19 linear commits (matrix 7822342e4 + mL9 x4
+  + tL5d x4 + flex1 + dispatch x3 (checkpoint + lib + DONE) + docs + mailbox
+  + evidence + fold + ack-log + this DONE-logistics). lanes/lane-4 FF'd
+  linear 3acc740e6 -> this DONE-logistics commit, zero merge commits.
+- export.sh FROM tip x2-identical: 1406 files, tree-sha256 d6aa9f58...
+  (both runs byte-identical, diff -r clean). export carries R26 README +
+  WAVES.md + air_matrix.sh pins (3acc740e6) + r26mL9/r26tL5d evidence;
+  results/ + *.profdata excluded by design; src pins enc 3fec8aa3/dec
+  0dae2df4 EXACT.
+- push public mrowlinson/lzmesh main: bb37d46 -> 9a34e6b perf-r26
+  (327 files changed: README + WAVES.md + air_matrix.sh + r26 evidence).
+- clone-verify: fresh clone TREES-IDENTICAL vs export (excluding .git) +
+  make port_cli rc0 + make unit 1076/0 rc0 (port_cli built first).
 - hygiene: waves/r26-* wiped + wt-r26-* pruned (after records committed).
