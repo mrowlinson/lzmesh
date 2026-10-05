@@ -49,7 +49,13 @@ lanes/r28-r28-flex2; staying on the created branch (no split-brain).
   e1census1, e1fold1, union1, union2, ANSWER-r27-flex3-2-FORMAL, QUESTION-r28-mL9-1,
   QUESTION-r28-flex1-1, STATUS mL9/memo/matrix/tL5d/flex1.
 - ignored: decleg1/duall01 (decode-side, tL5d road, no encode transfer); layenc1-4
-  (perturb rig, executor-owned, not stack math); sfxprice1 (tL5d T1-owned).
+  (perturb rig, executor-owned, not stack math); sfxprice1 + f1valid1 (tL5d
+  T1/SFX road; F1-valid is a different locus class from H1, no stack transfer).
+- post-draft corroboration (cited in sheet): ANSWER-r28-flex1-1-PRELIM (memo
+  tip-read pins STABLE + N1 bank-bound CONCUR + landing-fn rule), HINT-h1n1-solo-1
+  (anchors EXACT-match + H1 clean/N1 churn prelim), DROP-r28-mL9-h1n1regen1
+  (vehicle BYTE-IDENTICAL), RULING-r28-h1n1split (mL9 T1 slot verdict + flex1
+  statics split, no conflict).
 
 ## 6. verdict
 

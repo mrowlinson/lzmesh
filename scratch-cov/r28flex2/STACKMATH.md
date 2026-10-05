@@ -27,8 +27,9 @@ status: DRAFT pending Q1 (carry rule + divisor spec); numbers final, framing fol
 
 - E1 11668-12303 + S2 20097/20110 | E2 6 sites in slot_best_r0/r1 12160-12303
   (SAME FNS as E1: interleave plausible, MOOT since E1==0).
-- H1 13592-13595 (t4_hash_win) | N1 13971-13974 + 14127 (u37_parse) |
-  union 17447-~17550 (h3_split). pairwise line-disjoint otherwise.
+- H1 after stock:13591 (t4_hash_win) | N1 hoist after stock:13966 + gate 14127,
+  uses 14266/14277 (u37_parse) | union 17447-~17550 (h3_split). pairwise
+  line-disjoint otherwise.
 - verdict: additive valid; layout second-order; KILL robust (reopen needs +0.25pp
   from layout — implausible).
 
@@ -44,6 +45,11 @@ status: DRAFT pending Q1 (carry rule + divisor spec); numbers final, framing fol
 
 - flex1: solo marginals == stack marginals (disjoint sites); solo-vs-stack delta
   reads as layout. N1: bank +0.004% total-bound, skip L9-split bed (moves stack
-  ceiling +0.001 only).
-- mL9: Q2a closable by citation (ANSWER-r27-flex3-2-FORMAL + E1=0 update).
+  ceiling +0.001 only). corroborated post-sheet: HINT-h1n1-solo-1 anchors
+  H1 L13591/N1a L13966/N1b L14127 EXACT-match mine; H1 -O2 -S clean ~0;
+  N1 +227-line churn unpriceable non-PGO (PGO -S owed, flex1-Q2); H1N1 shapes
+  compose (no interaction surprise — supports additivity).
+- mL9: Q2a closable by citation (ANSWER-r27-flex3-2-FORMAL + E1=0 update;
+  flex1 HINT sec3 independently concurs). h1n1regen1: vehicle BYTE-IDENTICAL
+  at R28 base (2nd independent drift corroboration after memo tip-read).
 - union prescreen is the road's only reopener; ceiling +0.355% kills regardless.
