@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-tL5d/tsvstage/leangap.py", line 20, in <module>
+    w = load('w_base%d.tsv')
+  File "/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-tL5d/tsvstage/leangap.py", line 9, in load
+    with open(pat % r) as f:
+         ~~~~^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'w_base1.tsv'
