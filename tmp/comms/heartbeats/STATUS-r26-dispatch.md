@@ -1,7 +1,8 @@
-# STATUS-r26-dispatch hb12
-ts: 2026-10-04T21:49EDT (Q-1 CLOSED; matrix still quiet 104min)
-bus: daemons live, all triples sub-1s (2x ~1.3s). ~72 msgs, 0 >15s.
-air: HELD r26-matrix (n=70 DONE remote 20:08, unreported 101min). QUEUE: mL9 B-pre 2nd.
-lanes: 16 live, sidecar EXITED (Q-1 done). memo DARK 112min (parent decision pending). matrix bus-quiet.
-mailbox: Q/A 1/1 diff 0 (mL9-1: PRELIM late-BREACH + FORMAL own-numbers). drops 18. witnesses 2.
-need: matrix pull+report; flagship Air burns; land DONE.
+# STATUS-r26-dispatch hb23 Final
+ts: 2026-10-05T00:20EDT WRAPPED (wave 3/3, LAND started)
+bus: daemons live at wrap (die at session end; LAND reboots). 137/137 tripled, ack<15s 100%.
+air: FREE, queue EMPTY. 3 slots closed clean (matrix 23/1+5/19, mL9 B-pre RED, tL5d P1+G1 HOLD). 0 claims.
+lanes: matrix DONE @f1fa205ec; mL9 DONE-HOLD @8ca0f5d20; tL5d DONE-HOLD @95d03b6ba; docs DONE @bca904603; sidecar/memosc/flex EXITED. memo dark (covered).
+mailbox: Q/A 1/1 + ADD1 CLOSED. drops 25 verified. witnesses 3. batch smoke GREEN, policy announced.
+records: LANE-R26-DISPATCH Final + ack-log 1449 + lib/ + heartbeat on lanes/r26-dispatch.
+need: LAND merge. dispatcher shift over.
