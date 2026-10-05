@@ -28,6 +28,11 @@ verdict: KILL CONFIRMED (ceiling 0.245pp below +0.6; no vehicle, no burns).
 - hunter conv R27: +0.15-0.4% (flex3 own math; verdict-identical).
 - KILL margin: ceiling +0.355% vs +0.6 bar = 0.245pp short. floor
   +0.011% (all above-micro mass is union-ceiling-dependent).
+- UNCONDITIONAL (ANSWER-r28-flex2-2-PRELIM (b)): reopen threshold union
+  prescreen > +0.545% (= 0.6 - 0.055 E2+H1N1 ceiling), 1.8x above union
+  static ceiling +0.3% with no mechanism named. union prescreen stays
+  kill-or-pass FOR UNION, never road-reopening. closes mL9-Q2c pivot
+  input: flagship = P1-class hunt; H1N1 banks as lone micro.
 
 ## additivity audit
 
