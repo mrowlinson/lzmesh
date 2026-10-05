@@ -1,0 +1,5 @@
+# LANE-R28-FLEX9 (COVERED-exit: pool 10/10 covered, no claim filed, ZERO Air)
+
+lane: r28-flex9 | branch: lanes/r28-r28-flex9 | base: fdd6327ba | surveyed: 2026-10-05T14:2xZ (mtimes rule).
+survey (fresh = CLAIM<45min / PARTIAL<30min): h1n1-solo DONE flex1 NOTE + stack-math-assist DONE flex2 NOTE + P1-locus DONE flex3 NOTE + mL5e-watch OWNED-active mL9 (slot HELD, T1 running, hb10) + layenc-gate DONE-WITH-CARRY flex7 NOTE (PARTIAL fresh, @8b8379d24) + SFX-spec DONE-WITH-CARRY flex5 NOTE (PARTIAL fresh) + warmed-lottery OWNED-active tL5d T2 (solve-D lead) + memo-assist-beds DONE-WITH-CARRY flex6 NOTE (PARTIAL fresh) + matrix-assist-shards NO-DEMAND (matrix complete+committed ckpt1 790242585, parked hb10) + docs-readme CLAIMED-fresh flex4 ACTIVE.
+verdict: nothing uncovered; adopting any item collides (fresh claim / active owner / explicit no-demand). no Qs filed (no owned question; memo backlogged, noise avoided). bus: hb1 at brief path + COVERED msg to dispatcher. land: bank head or ignore.
