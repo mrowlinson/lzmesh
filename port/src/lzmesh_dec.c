@@ -378,22 +378,6 @@ uint32_t lz_u3_dist(uint32_t sb, uint32_t low3, uint32_t suffix) {
     return base + (low3 & (uint32_t)7) + (uint32_t)8 * suffix - (uint32_t)7;
 }
 
-/* R28-TL5D-F1: fused suffix-extract + dist (single mask-gen). Contract:
- * v = lane word already shifted (w64 >> ssh); sb in 0..31; returns
- * lz_u3_dist(sb, low3, (u32)v & ((1u<<sb)-1)) bit-exact: t=(8u<<sb)
- * serves as the dist base AND (t-8) as the extract mask<<3; the sb>=29
- * wrap arm (t==0) self-corrects mod 2^32 (dropped hi bits of (v<<3)
- * equal the u32-overflow bits of 8*(v&mask); 0/10240 differential
- * sb0..31 x ssh0..7 x low3 x 5 w64). u32-clean throughout (8u + u32 t;
- * plain 8<<sb is UB for sb>=29). Saves 1 static lsl/token vs the split
- * mask+dist pair; sb-chain +1c (lsl->sub->and), load-chain equal. */
-static inline __attribute__((always_inline)) uint32_t
-lz_u3_sfx_dist(uint64_t v, uint32_t sb, uint32_t low3) {
-    uint32_t t = (uint32_t)8 << (sb & (uint32_t)31);
-    uint32_t x = (uint32_t)((v << 3) & (uint64_t)(t - (uint32_t)8));
-    return t + (low3 & (uint32_t)7) + x - (uint32_t)7;
-}
-
 /* --- match copy (S4.4) --- */
 #if LZ_U3_HAVE_NEON
 /* Local getenv decl (file convention: no <stdlib.h>; cf lz_u6h_alloc). */
@@ -2563,7 +2547,8 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
                 ssh = (uint32_t)(spos & (size_t)7);
                 if (sbyte + (size_t)8 <= lane_cby[lk]) {
                     uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
-                    d = lz_u3_sfx_dist(w64 >> ssh, sb, slow3);
+                    suffix = (uint32_t)(w64 >> ssh) &
+                        (((uint32_t)1 << sb) - (uint32_t)1);
                     bitpos[lk] = spos + (size_t)sb;
                 } else if (spos + (size_t)sb > lane_cbits[lk]) {
                     return LZ_U3_FAIL;
@@ -2574,11 +2559,9 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
                         return LZ_U3_FAIL;
                     }
                     bitpos[lk] = lanes->l[lk].bitpos;
-                    d = lz_u3_dist(sb, slow3, suffix);
                 }
-            } else {
-                d = lz_u3_dist(sb, slow3, suffix);
             }
+            d = lz_u3_dist(sb, slow3, suffix);
             /* R10-TEXTDEC: new-leg match-len short/esc + scalar
              * push inline (dedups the sel<=3 branches below). */
             ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
@@ -2927,7 +2910,8 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                     ssh = (uint32_t)(spos & (size_t)7);
                     if (sbyte + (size_t)8 <= lane_cby[lk]) {
                         uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
-                        d = lz_u3_sfx_dist(w64 >> ssh, sb, slow3);
+                        suffix = (uint32_t)(w64 >> ssh) &
+                            (((uint32_t)1 << sb) - (uint32_t)1);
                         bitpos[lk] = spos + (size_t)sb;
                     } else if (spos + (size_t)sb > lane_cbits[lk]) {
                         return LZ_U3_FAIL;
@@ -2938,11 +2922,9 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                             return LZ_U3_FAIL;
                         }
                         bitpos[lk] = lanes->l[lk].bitpos;
-                        d = lz_u3_dist(sb, slow3, suffix);
                     }
-                } else {
-                    d = lz_u3_dist(sb, slow3, suffix);
                 }
+                d = lz_u3_dist(sb, slow3, suffix);
                 /* R10-TEXTDEC: new-leg match-len short/esc + scalar
                  * push inline (dedups the sel<=3 branches below). */
                 ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
@@ -3211,17 +3193,15 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                 ssh = (uint32_t)(spos & (size_t)7);
                 if (sbyte + (size_t)8 <= lane_cby[lk]) {
                     uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
-                    d = lz_u3_sfx_dist(w64 >> ssh, sb, slow3);
+                    suffix = (uint32_t)(w64 >> ssh) &
+                        (((uint32_t)1 << sb) - (uint32_t)1);
                     lanes->l[lk].bitpos = spos + (size_t)sb;
                 } else if (lz_u3_suffix_bits(&lanes->l[lk], sb,
                                              &suffix) != LZ_U3_OK) {
                     return LZ_U3_FAIL;
-                } else {
-                    d = lz_u3_dist(sb, slow3, suffix);
                 }
-            } else {
-                d = lz_u3_dist(sb, slow3, suffix);
             }
+            d = lz_u3_dist(sb, slow3, suffix);
         }
         /* (4) C13 post-literal strict on resolved d. */
         if (lz_u2_c13_ok(d, w_tot + wblk) != LZ_U2_OK) {
