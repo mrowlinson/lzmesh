@@ -38,3 +38,20 @@ reads: all 12 r27-memo drops + 6 R27 FORMALS + S44 + flex2-stackmath1 + h1n1-sol
 ## 4. evidence (this branch)
 
 memo-r28/ (vehicles .c + mk/verify/run scripts + census tools + batch-census.tsv + spill-census.tsv + profdata.md5 + build logs). .s (13MB) + profdata/o/cli binaries REGENERABLE (run_batch.sh) — worktree-only, never committed. drops+answers mirrored to tmp/hints/{drops,answers}/ at land.
+
+## 5. close-out (land-final 16:3xZ; memo session DEAD, adopted claimless per ORDER)
+
+- Q/A 24/24 CLOSED (diff 0): memo 15 PRELIMs + 11 FORMALs banked in mailbox
+  (own: rig/spec/batch/tL5d/mL9/matrix/flex1-3 FORMALS; sidecar: flex4/5/6/
+  7-1/8 PRELIMs+FORMALs filed 14:48-14:56Z, dispatcher-verified 9/9).
+- veto: tL0e rule-2 PRIMARY-veto ABSOLUTE (SEP-slower -2.3, streak ENDS 18;
+  BINDING wave bar) + mL0e rule-1 + mL5e +5.3 STANDS T3-clean (2/3+1/3).
+- BREACH-r28-memo-1 (14:25-14:42Z): backlog SLA breach on flex4/5/6/7/8 Qs;
+  sidecar covered (FORMALs BINDING); flex4 proceed-on-proofs ruling consumed;
+  land tails preferred FORMALs throughout. CLOSED.
+- NEEDS resolved: T1 bytes BANK (land-adopted, 6/6 PASS NEW=0, 6695fb79d→
+  55da99622) / mL5e STANDS (t4watch1, no recurrence) / bed verdicts (v2d
+  CLOSED compiler-subsumed; canon+hist GREEN timing-worthy; layenc staged,
+  R28 SKIP) / REGION census BANKED (flex3) / phase-split STAGED (tL5d R29).
+- session: DEAD (no commits 2.5h+, NANNY x2 unanswered); claim removed by
+  land; LANE-final committed by land on this branch.
