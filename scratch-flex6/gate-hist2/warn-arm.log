@@ -1,0 +1,7 @@
+/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-flex6/scratch-flex6/enc-hist2.c:8878:23: warning: unused variable 'f2' [-Wunused-variable]
+ 8878 |     uint32_t f1[256], f2[256], f3[256];
+      |                       ^~
+/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-flex6/scratch-flex6/enc-hist2.c:8878:32: warning: unused variable 'f3' [-Wunused-variable]
+ 8878 |     uint32_t f1[256], f2[256], f3[256];
+      |                                ^~
+2 warnings generated.
