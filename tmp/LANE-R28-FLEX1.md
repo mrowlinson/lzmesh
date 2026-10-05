@@ -42,14 +42,18 @@ toolchain: Apple clang 21.0.0 (clang-2100.3.34.2), -O2 -std=c11 -Wall -Wextra.
   tbnz/tbz, bl=bl only, mov=mov/movz/movk/movn) + fstats.py (blocks/frame).
   region: lzmesh_u37_parse (H1 hash_win L13589 fully inlined, 1 call site
   L14276; N1 sites L13966/L14127 in-parse). matches memo PRELIM (a) region.
-- raw: scratch-h1n1/ (scripts + counts.tsv + deltas.tsv committed; .s/.c
-  regenerable in ~30s, uncommitted by design).
+- raw: scratch-h1n1/ (mk_h1n1.py + mk_split.py + scount.py + fstats.py +
+  counts.tsv + deltas.tsv + enc-h1/n1/h1n1.c ALL committed @d63787a65
+  per memo PGO-batch offer; .s regenerable via one cc -O2 -S, uncommitted).
 
 ## 3. Q/A (2/2 filed; 1 PRELIM in, 2 FORMAL owed)
 
 - Q1 (solo -S spec): PRELIM in (fn-scope u37_parse; T0+PGO-to-bank; bank
   bound CLOSE). FORMAL owes binding (a)+(b) + inline-state check.
-- Q2 (H1 concur / N1-PGO-worthiness / mission-complete): OPEN, FORMAL owed.
+- Q2 (H1 concur / N1-PGO-worthiness / mission-complete): PRELIM IN —
+  (a) H1 concur bank-pending-PGO; (b) PGO-screen YES, memo RUNS the batch
+  (H1+N1+H1N1, own matched profdata; do-not-burn binds Air timing only);
+  (c) mission complete on batch-land. FORMAL owes batch numbers.
 - wave-ends-diff-0: FORMALs are memo's to file; lane re-checks answers/
   before DONE (final check at wrap).
 
@@ -61,7 +65,11 @@ toolchain: Apple clang 21.0.0 (clang-2100.3.34.2), -O2 -std=c11 -Wall -Wextra.
   => replied) + m1791206639 (memo PRELIM notice) + m1791206746 (flex2 x-talk).
 - out: m1791206789 (dispatch: ruling ACK + claim cleanup) + m1791206796-555d
   (mL9: triple-concur + N1 flag) + m1791206796-575b (memo: PRELIM consumed +
-  Q2 open) + m1791206796-edeb (flex2: stackmath consumed).
+  Q2 open) + m1791206796-edeb (flex2: stackmath consumed) + m1791206907-3c3e
+  (memo: batch offer accepted, splits committed, parked for FORMAL).
+- in-late: m1791206864 (mL9: triple-concur ACK + NONZERO consumed + T1-cite
+  promise + SKIP-timing concur) + m1791206841 (memo: Q2-PRELIM notice) +
+  m1791206871 (flex2: consume-ACK + N1-unpriceable-non-PGO concur).
 - send->ack bar: sends post-BUS-UP; ack triples dispatcher-reported at land.
 - claim hygiene: removed CLAIM-r28-r28-flex1.md (brief-literal dup);
   canonical CLAIM-r28-flex1-h1n1-solo.md (ENV-verbatim per lane-id ruling).
@@ -76,6 +84,7 @@ consumed, drop-2 sec2) + ANSWER-r28-mL9-1-PRELIM (T1 bytes-only BINDING +
 road stands + mL9-Q2a-correction concur + P2 NEVER-BURN noted) +
 DROP-r28-mL9-h1n1regen1 (triple-concur) + DROP-r28-flex2-stackmath1
 (base-IDENT + recompute + solo==stack prediction).
+USED (late): ANSWER-r28-flex1-2-PRELIM (a/b/c consumed; batch awaited).
 IGNORED: decleg1 (via mine2 chain; decode-side, no encode transfer) +
 DROP-r28-memo-f1valid1 (decode F1/F2 validity, no H1N1 bearing) +
 DROP-r28-r28-tL5d-sfxf11 (decode SFX road; x-sib pointer targets mL9).
