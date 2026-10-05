@@ -1,8 +1,12 @@
 #!/bin/sh
 # r28ab-phase.sh: tL5d R28 T2-PHASESPLIT -- solve-vs-emit warmed-gap split, L0-only.
 # Rig: tip PGO + env-gated phase timers (phasesplit.diff, MEASUREMENT-ONLY).
-# Arms: std (k=1) vs warmed (k=7 bench-w), L0 cells only (BENCH_LEVELS=0),
-# n=14 prescreen-shape (RUNS=2 x REPS=7). Falsifier: solve+emit ~= cell total.
+# Arms: std (k=1) vs W+k1 (same-layout cold) vs warmed W+k7 (bench-w),
+# L0 cells only (BENCH_LEVELS=0), n=14 prescreen-shape (RUNS=2 x REPS=7).
+# W+k1 isolates warmth (W+k7-vs-W+k1, fixed layout) from layout (W+k1-vs-std,
+# fixed warmth); kills the systematic W-shift confound (bench-w.o first in
+# link order shifts all lib .text identically every wave). Falsifier:
+# solve+emit ~= cell total; W+k1-vs-std ~= flavor-common (tL0e +0.39).
 # Decision (t2design1): gap-in-solve => solve-lean hunt; gap-in-emit => put
 # vehicle hunt; vanishes => Heisenberg/PMU fallback. Run on Air gate slot 4th.
 set -u
@@ -79,12 +83,19 @@ rm -f "$OUT/phase-std.log"
 [ -f "$OUT/ab-phstd/run1.tsv" ] || { echo AB-PHSTD-NO-DATA-HALT; exit 1; }
 echo "== cool-down 60s =="
 uptime; sleep 60; uptime
+echo "== phase-Wk1 L0-only n=$RUNS x $REPS (same-layout cold) =="
+rm -f "$OUT/phase-w1.log"
+(cd "$P" && env LZMESH_PHASESPLIT=1 LZMESH_PHASELOG="$OUT/phase-w1.log" BENCH_INNER_WARMUP=1 BENCH_RUNS=$RUNS BENCH_REPS=$REPS BENCH_LEVELS=0 sh bench/run_gated.sh "$OUT/ab-phw1" ./bench/bench28tL5dPHW bench/corpus/text-256k.bin bench/corpus/mixed-128k.bin bench/corpus/zeros-64k.bin 2>&1; echo "ab-phw1-rc=$?")
+[ -f "$OUT/ab-phw1/run1.tsv" ] || { echo AB-PHW1-NO-DATA-HALT; exit 1; }
+echo "== cool-down 60s =="
+uptime; sleep 60; uptime
 echo "== phase-warmed L0-only n=$RUNS x $REPS (k=7) =="
 rm -f "$OUT/phase-w.log"
 (cd "$P" && env LZMESH_PHASESPLIT=1 LZMESH_PHASELOG="$OUT/phase-w.log" BENCH_INNER_WARMUP=7 BENCH_RUNS=$RUNS BENCH_REPS=$REPS BENCH_LEVELS=0 sh bench/run_gated.sh "$OUT/ab-phw" ./bench/bench28tL5dPHW bench/corpus/text-256k.bin bench/corpus/mixed-128k.bin bench/corpus/zeros-64k.bin 2>&1; echo "ab-phw-rc=$?")
 [ -f "$OUT/ab-phw/run1.tsv" ] || { echo AB-PHW-NO-DATA-HALT; exit 1; }
 echo "== phase scrape =="
 grep -h PHASESPLIT "$OUT/phase-std.log" | awk -F'[ =]' '{s+=$3; e+=$5; n+=$7} END{print "std solve_sum="s" emit_sum="e" n_sum="n}'
+grep -h PHASESPLIT "$OUT/phase-w1.log" | awk -F'[ =]' '{s+=$3; e+=$5; n+=$7} END{print "Wk1 solve_sum="s" emit_sum="e" n_sum="n}'
 grep -h PHASESPLIT "$OUT/phase-w.log" | awk -F'[ =]' '{s+=$3; e+=$5; n+=$7} END{print "warmed solve_sum="s" emit_sum="e" n_sum="n}'
 uptime
 pgrep -fl bztransmit 2>/dev/null || echo "bb-post: none"
