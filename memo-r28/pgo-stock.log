@@ -1,0 +1,15 @@
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-generate -c -o build-pgo/gen/lzmesh_dec.o src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-generate -c -o build-pgo/gen/lzmesh_enc.o src/lzmesh_enc.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-generate -o build-pgo/bench-gen build-pgo/gen/lzmesh_dec.o build-pgo/gen/lzmesh_enc.o bench/bench.c
+rm -f build-pgo/prof/*.profraw
+LLVM_PROFILE_FILE="/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-memo/port/build-pgo/prof/full-%p.profraw" \
+		"/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-memo/port/build-pgo/bench-gen" -n 3 bench/corpus/mixed-128k.bin bench/corpus/text-256k.bin bench/corpus/zeros-64k.bin > /dev/null
+LLVM_PROFILE_FILE="/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-memo/port/build-pgo/prof/l0-%p.profraw" \
+		"/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-memo/port/build-pgo/bench-gen" -n 200 -l 0 bench/corpus/mixed-128k.bin bench/corpus/text-256k.bin bench/corpus/zeros-64k.bin > /dev/null
+"/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/llvm-profdata" merge -o /Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-memo/port/build-pgo/pgo.profdata build-pgo/prof/*.profraw
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-use=/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-memo/port/build-pgo/pgo.profdata -c -o build-pgo/use/lzmesh_dec.o src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -fprofile-instr-use=/Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-memo/port/build-pgo/pgo.profdata -c -o build-pgo/use/lzmesh_enc.o src/lzmesh_enc.c
+ar rcs build-pgo/liblzmesh.a build-pgo/use/lzmesh_dec.o build-pgo/use/lzmesh_enc.o
+ar: temporary file: Read-only file system
+make: *** [build-pgo/liblzmesh.a] Error 1
+EXIT=2

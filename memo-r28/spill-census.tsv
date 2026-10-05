@@ -1,0 +1,9 @@
+loop	attr	value
+BB205_50-hot-m8	stack-memops	70
+BB205_50	stack-ld	46
+BB205_50	stack-st	24
+BB205_50-pos9317	stack	0
+BB205_50-pos9317	adds	8
+BB205_140-cold-stock	stack-memops	126
+BB205_122-tail	stack-memops	0
+r2_emit_write-frame	bytes	1504
