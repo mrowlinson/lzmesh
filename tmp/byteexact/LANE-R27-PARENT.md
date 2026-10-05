@@ -193,10 +193,12 @@ merged).
 
 ## 6. SHIP LOGISTICS (export + push + clone-verify, all first-hand)
 
-- land branch lanes/r27-land2: 23 linear commits (SHIP + matrix + memo +
+- land branch lanes/r27-land2: 25 linear commits (SHIP + matrix + memo +
   memo2 + dispatch + mL9 + flex1-10 + mailbox + script + bytes-evidence +
-  fold + PARENT/DONE + dispatch-tail + this touch-up). lanes/lane-4 FF'd
-  linear 2b7238fd4 -> this touch-up commit, zero merge commits. finding-4: lanes/r27-r27-land pointer
+  fold + PARENT/DONE + dispatch-tail + touch-up + dispatch-tail-2 + this
+  touch-up-2). lanes/lane-4 FF'd linear 2b7238fd4 -> this touch-up-2
+  commit, zero merge commits. dispatch branch cited @e4f07cf77 (their
+  later DONE lines live on lanes/r27-r27-dispatch by design). finding-4: lanes/r27-r27-land pointer
   moved to land2 tip at DONE (dispatcher call; land1 COVERED-exit
   39a69c34c stays on stump history, superseded).
 - export.sh FROM fold tip 8fc1c05c7 x2-identical: 1925 files, tree-sha256
