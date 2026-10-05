@@ -1,0 +1,6 @@
+case	mass	miss-delta	cost	differential	vs-19us	verdict
+memo-central	5K	10%	15c x 0.3ns	2.3us	8x short	KILL
+flex8-upper	4.4K-irregular	40%	15c x 0.31ns	8.2us	2.3x short	KILL (robust)
+flex8-absurd	10.4K-all	40%	15c x 0.31ns	19.3us	fits	REQUIRES stable-branches miss 40% (absurd; TAGE learns in 1-2)
+PM-path-100%	40K	40%	15c x 0.31ns	74.4us	fits	REQUIRES trigger=100% (contradicts rare)
+PM-reopen-bar	40K	40%	15c x 0.31ns	19us at trigger 26%	THRESHOLD	Q2c binds rate
