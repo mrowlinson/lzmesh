@@ -209,6 +209,15 @@ Qs filed by dispatcher: 0 (route-only, R26 precedent; will file if stuck).
   OPEN: land2/matrix+tail-parked/memo+2). memo lanes NANNYd (dual x2).
 - land2 ruling-ACKD + NOTEs-15-consumed (incorporated; Q1b-patch in script; batch on
   land-d77; pointer-move at DONE per my call; correction-b NVME).
+- HYGIENE BUG: land2 pruned wt-r27-r27-dispatch while ACTIVE (claim held, daemons live);
+  branch safe @8773c1b9a, wt recreated same path. daemon log handles unlinked (ackd/
+  dispatch.py alive, bus unaffected). FYI sent land2 (no re-prune till dispatch DONE;
+  final dispatch records branch-side post-push).
+- land2 LANDED (observed, DONE mail pending): 23 linear commits (SHIP d1 + all merges
+  + bytes-ev + fold + PARENT/DONE + tail). (d)=SHIP (corrective carries, v1 recorded).
+  gates 13/13 + land-rerun green. lane-4 FF + r27-land pointer = 1a966b797 SINGLE TIP
+  verified (39a69c34c dangles, audit-kept). export x2-ident + push 9a34e6b->22729b5 +
+  clone-verify canon. tail MOOT under SHIP (no re-staff).
 - Q flex9-2 (H2 consumption) triaged+QFW'd, PRELIM due ~09:38Z. h22 verified
   (EPHEMERAL-SENSITIVE, volume-controlled, deviation owed if Q1 deviates). Q: 25.
 - flex4 vectors fix VERIFIED (216K + manifest + fail-fast 30401d080; theirs-first, crossed
