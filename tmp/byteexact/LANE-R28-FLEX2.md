@@ -29,12 +29,15 @@ lanes/r28-r28-flex2; staying on the created branch (no split-brain).
 - full sheet: scratch-cov/r28flex2/STACKMATH.md (this branch). drop:
   DROP-r28-flex2-stackmath1.md (mailbox tmp/hints/drops/ + land merge).
 
-## 3. Q/A (diff owed 0 at end)
+## 3. Q/A (diff 0: 2 Qs, 2 PRELIMs consumed; FORMALs awaited, memo-owned)
 
-- Q1 (QUESTION-r28-flex2-1, to memo): (a) carry rule binding, (b) divisor spec,
-  + mL9-Q2 citation pointer. status: OPEN (filed ~13:3xZ, PRELIM SLA).
-- Q2: owed (>=2 Qs/wave). plan: bank-ledger spec + road-reopen falsifier, after
-  Q1 PRELIM (no double-ask).
+- Q1 (QUESTION-r28-flex2-1, to memo): PRELIM consumed (carry double-proven,
+  re-bed NONE, prelim-binding; divisor formula confirmed by replication;
+  train def; mL9-Q2a pointer CONCURRED/applied). FORMAL owes: binding carry +
+  sheet cite + E2 iters basis.
+- Q2 (QUESTION-r28-flex2-2, to memo): PRELIM consumed (ledger rule
+  LANE-primary + port/results evidence + drop pointers; KILL UNCONDITIONAL,
+  threshold +0.545%, closes mL9-Q2c). FORMAL owes: exact-SHA rows + binding.
 
 ## 4. cross-talk
 

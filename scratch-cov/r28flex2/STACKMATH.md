@@ -1,7 +1,8 @@
 # R28-flex2 stack-math-assist: sheet (independent recompute, memo primary)
 
 lane: r28-flex2 | branch: lanes/r28-r28-flex2 | base: fdd6327ba
-status: DRAFT pending Q1 (carry rule + divisor spec); numbers final, framing follows memo FORMAL.
+status: PRELIM-CONSUMED (Q1+Q2 PRELIMs concur, no numeric change); FORMALs pending
+(carry binding + sheet cite + E2 iters basis + exact-SHA ledger + KILL binding).
 
 ## inputs (R27 banked, carried per drift IDENT sec1 of drop)
 
@@ -39,7 +40,15 @@ status: DRAFT pending Q1 (carry rule + divisor spec); numbers final, framing fol
 - N1 244K bound -> 0.0038% ~= +0.004% MATCH.
 - H1 predict-free 123K -> 0.0019% ~= +0.002% MATCH.
 - E2 conversion NOT replicated (iters basis unclear; floor ~= 2-ops/cmps
-  reconciles 0.01; ceiling = ADD1 0.05). Q1b open.
+  reconciles 0.01; ceiling = ADD1 0.05). Q1b PRELIM: formula cell-% =
+  saved_ops/1.288M x 0.02 (1% = 64.4M ops/train) CONFIRMED by replication;
+  train = T0 bench -n 3 pinned 3-file + L0 boost -n 200 -l 0. E2 iters-basis
+  + banked sheet cite OWED in FORMAL.
+- carry: BINDING prelim-grade (proof 1: my empty-diff; proof 2: memo 4/4 -S
+  EXACT + profdata pin match). re-bed: NONE.
+- road KILL UNCONDITIONAL (Q2-PRELIM): reopen threshold union >+0.545%
+  (1.8x static ceiling, unprecedented, no mechanism). closes mL9-Q2c.
+- ledger rule: LANE-primary + port/results evidence + drop pointers.
 
 ## predictions / guidance (for siblings)
 
