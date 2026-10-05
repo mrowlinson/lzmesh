@@ -35,7 +35,9 @@ lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
 
 ## 3. COMMS/QA (diff tracking)
 
-- Q: QUESTION-r28-r28-tL5d-1 (filed) + correction msg m1791206596 (F1 VALID flip).
+- Q: QUESTION-r28-r28-tL5d-1 (filed, PRELIM consumed, FORMAL owed) + correction
+  msg m1791206596 (F1 VALID flip) + QUESTION-r28-r28-tL5d-2 (solve-subphase
+  audit, filed+acked, disjoint from Q1c).
 - A: ANSWER-r28-r28-tL5d-1-PRELIM consumed (F1 concur + FORMAL-owed list);
   FORMAL pending. memo msg PRELIM-notice consumed. dispatcher lane-id ACCEPTED.
 - drops filed: sfxf11 + leanprice1 + t2design1 + t2mech1. drops read: t2verdict1,
@@ -45,9 +47,18 @@ lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
 - x-sib: mL9 pointer sent + ACK m1791206864 consumed (shared rig accepted,
   F1 ignored, F2-dont-mirror ACK). memo: F1-arm pointer sent (e6895ee99).
 
-## 4. PENDING (slot-4th + windows)
+## 4. STAGED RIGS (all committed, sh-n/-S clean)
 
-- FORMAL answers -> T1 verdict (burn F1 gate or HOLD) + T2 mechanism steer.
-- batch window (slot absent): F1 FULL/HOLD/FRESH/d77 bytes + oracle-gate cite.
+- r28ab-bytes.sh (33b486352): F1 FULL/HOLD/FRESH/d77 + smoke x2 + units x2,
+  pins F1 417189aa + enc 3fec8aa3; batch window, kill-on-claim armed.
+- phasesplit.diff (1261d3267): env-gated solve-vs-emit timers, applies clean,
+  round-trip identical, syntax warn0; slot-4th with F1 gate (mL1d DROPPED
+  from arms — decode-side, out of T2 territory; cited as context only).
+- r28ab-pre/gate.sh: next (adapt from r27ab after FORMAL burn-or-HOLD call).
+
+## 5. PENDING (slot-4th + windows)
+
+- FORMAL-1 -> T1 verdict (burn F1 gate or HOLD) + T2 spill/mech steer.
+- batch window (slot absent): bytes + oracle-gate 24/24 cite.
 - gate slot 4th: F1 prescreen n=14 -> gate n=35 (std+PGO) + T2-PHASESPLIT.
 - land: patch or HOLD-with-proof + batteries + TSVs.
