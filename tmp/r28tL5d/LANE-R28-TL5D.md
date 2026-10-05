@@ -1,0 +1,49 @@
+# LANE-R28-TL5D (r28 flagship-B tL5d: T1 SFX F1 vehicle + T2 warmed-lean pricing; DRAFT)
+
+lane: r28-r28-tL5d | base fdd6327ba (SHIP tip, dec 5a147a81 in) | branch
+lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
+(matrix->mL9-H1N1->mL9-stack->tL5d->land-timing).
+
+## 1. T1 SFX OP-CUT: F1 VEHICLE STAGED (gate-owed)
+
+- spec: single mask-gen fold `t=(8u<<sb); d=t+low3+((u32)(((u64)(w64>>ssh)<<3)
+  &(u64)(t-8)))-7` replaces split `(1u<<sb)-1` + `(8u<<sb)` at 3 fast sites.
+- validity: 0/10240 differential first-hand (sb0..31 x ssh0..7 x low3 x 5 w64,
+  wrap-arm sb>=29 self-corrects mod 2^32) + memo independent 2232/2232
+  (DROP-r28-memo-f1valid1). u32-clean carried (8u + u32 t).
+- codegen (local -O2): 9 ALU -> 8 ALU (-1 static lsl/token); load-chain equal
+  (and+lsl#3 folds), sb-chain +1c. memo skeletal: NEUTRAL-sup; tip-PGO -S owed.
+- staged: e6895ee99 (helper lz_u3_sfx_dist + 3 sites restructured, syntax 0.24s
+  warn0). F2 double-shift DEAD x2 (count-equal + 248/10240 mismatch).
+- prize read: 1-op class ~= 1-2% (below >=5 flagship bar) => stack-leg or
+  micro-bank pending gate. bytes (FULL/HOLD/FRESH/d77 NEW=0) on batch window.
+- Q1(a) INVALID-reading filed-then-WITHDRAWN by own sweep (msg to memo,
+  PRELIM concurs VALID).
+
+## 2. T2 WARMED LEAN: PRICED, LOTTERY LIVE (mechanism-owed)
+
+- lean: mL0e warmed-gap R26 +6.29% / R27 +5.64% (n=35 base medians, x-wave
+  reproduce => mechanism, not luck); tL0e +0.39% EXACT-x2; mL1d +4.55/+5.83.
+- triage: drain-BP pattern-YES (gap-stdev 4.29v0.95) magnitude-NO (~50ns vs
+  19us) => KILLED. leads: D-residency of per-cell state across rep boundary
+  (19us ~= 190 LLC misses ~= 12KB; flavor + decode-cell consistent).
+- pre-reg: T2-PHASESPLIT (env-gated solve-vs-emit timers, slot-4th, n=14->n=35;
+  falsifier sum~=total +-1pt; Heisenberg fallback PMU). rig pre-reg k=7
+  verbatim + run-parity/drop-1 falsifier concurred by memo.
+- memo Q1c bed owed FORMAL (spill census + mechanism decomp, rig shared mL9-Q3).
+
+## 3. COMMS/QA (diff tracking)
+
+- Q: QUESTION-r28-r28-tL5d-1 (filed) + correction msg m1791206596 (F1 VALID flip).
+- A: ANSWER-r28-r28-tL5d-1-PRELIM consumed (F1 concur + FORMAL-owed list);
+  FORMAL pending. memo msg PRELIM-notice consumed. dispatcher lane-id ACCEPTED.
+- drops filed: sfxf11 + leanprice1 + t2design1. drops read: t2verdict1,
+  sfxprice1, decleg1, duall01, shipverdict, r28road1, f1valid1, R27-TL5D-T2sec.
+- x-sib: mL9 pointer (shared put_l0 rig + F1 decode-only + F2-dead) sent.
+
+## 4. PENDING (slot-4th + windows)
+
+- FORMAL answers -> T1 verdict (burn F1 gate or HOLD) + T2 mechanism steer.
+- batch window (slot absent): F1 FULL/HOLD/FRESH/d77 bytes + oracle-gate cite.
+- gate slot 4th: F1 prescreen n=14 -> gate n=35 (std+PGO) + T2-PHASESPLIT.
+- land: patch or HOLD-with-proof + batteries + TSVs.
