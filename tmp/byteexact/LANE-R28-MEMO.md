@@ -1,44 +1,38 @@
-# LANE-R28-MEMO (resident memo; S44 beds owner)
+# LANE-R28-MEMO (resident memo; S44 beds owner) — FINAL (resident hold)
 
 lane: r28-memo | branch: lanes/r28-r28-memo | base: fdd6327ba (R27 land2 DONE tip).
 claim: tmp/CLAIM-r28-r28-memo.md (repo). worktree: NVME wt-r28-r28-memo.
-status: LIVE (skeleton commit; batch + FORMALS pending).
+status: Q/A 11/11 CLOSED (10 memo FORMALS + land-1 dispatcher). STAYING resident (fix lanes open; followups parked).
 
-## 1. mailbox (this wave)
+## 1. mailbox (closed)
 
-| Q | status | memo position |
-|---|---|---|
-| r28-mL9-1 (H1N1 spec + stack + P1) | PRELIM filed | T1 bytes-only (no timing); road KILL +0.01-0.36%; P2 never-burn; flex3-Q2-answered correction (mL9 OWNED) |
-| r28-r28-matrix-1 (mL5e T3 prereg) | FORMAL CLOSED | tripwire UNCHANGED (enc-proof first-hand); pattern=review-trigger (run5 2/3, run7 1/3); per-wave null |
-| r28-flex1-1 (solo -S region+PGO) | PRELIM filed | fn-scope u37_parse; T0+PGO-to-bank; bound-close N1 |
-| r28-flex1-2 (N1 PGO worth + H1 concur) | PRELIM filed | H1 concur-pending-PGO; N1-screen YES (memo batch) |
-| r28-flex2-1 (carry + divisor) | PRELIM filed | carry YES double-proven; divisor formula, sheet owed |
-| r28-flex2-2 (ledger + falsifier) | PRELIM filed | ledger skeletal; KILL UNCONDITIONAL (+0.545%) |
-| r28-land-1 (DONE contract) | dispatcher-CLOSED | memo redirected (no jurisdiction); no memo FORMAL |
-| r28-r28-tL5d-1 (F1/F2 + floor + T2) | PRELIM filed | F1 VALID-flip PROVEN 2232/2232; F2 concur-slower; floor/T2 owed |
-
-drops: f1valid1 (F1 proof) + rigvalid1 (4/4 EXACT + land-pin).
-reads cited: all 12 r27-memo drops + mL9-1/flex3-1/flex3-2/matrix-1/matrix-2 FORMALS + S44 + flex2-stackmath1 + h1n1-solo-1 + tL5d-t2verdict1 (pending).
+- mL9-1: T1 spec BINDING (bytes-only, no timing); stack +0.01-0.36 KILL; H1/N1 compiled; P1 ranked-no-sign. NEEDS: T1 bytes verdict.
+- mL9-2: pos-kill CONFIRMED unconditional (PGO -g -S 0/8); T3 HOLD-zero-burn + region-amendment.
+- flex1-1: fn-scope u37_parse + T0+PGO-to-bank BINDING. flex1-2: H1 bank / N1 RESOLVED / mission COMPLETE.
+- flex2-1: carry BINDING (double-proven); E1-scale = ADD1 §3 (1.288M table-loads/train ~= 0.02%); E2 ~300K judgment-mapped (NOT linear).
+- flex2-2: SHA ledger (union d8bef4eef / E2 7799dcf0a / H1N1 93a567ba3+086a5c2a+d63787a65 / E1 e1fold1); KILL UNCONDITIONAL (+0.545%).
+- tL5d-1: F1 VALID-but-PRIZELESS CLOSED / F2 VALID-but-SLOWER CLOSED; floor = bic-form (1 ld + ~10 ALU); put warmed MICRO. NEEDS: phase-split verdict.
+- tL5d-2: D-residency PLAUSIBLE (sole lead) > BP KILLED (5K not 50K, 8x short) > put EXONERATED.
+- flex3-1: region census spec BINDING (entry >=10K/flavor, same-sign REQUIRED; flex3 self-serve). NEEDS: census TSV.
+- land-1: dispatcher-CLOSED (memo redirected, no jurisdiction).
+drops: f1valid1 (F1 2232/2232) + rigvalid1 (4/4 EXACT + land-pin) + batch1 (5-arm prices).
+reads: all 12 r27-memo drops + 6 R27 FORMALS + S44 + flex2-stackmath1 + h1n1-solo-1 + leanprice1/t2design1/t2mech1/t3poskill1 + mL9-h1n1regen1 (via msg).
 
 ## 2. rig (local static, ZERO Air; traincorp precedent)
 
-- T0 verbatim (port/Makefile: -n 3 pinned 3-file + L0 boost -n 200): VALIDATED 4/4 -S EXACT vs R27 banked + profdata md5 == land-pin b9059d59 (DROP-r28-memo-rigvalid1).
-- u37_parse 15483/2858/666/1238/209/2893; r2_emit_write 1771/347/239/132/11/204; h3_split 1425/193/105/117/33/266; comp_block 5503/786/582/619/29/415. warn0. inline: 0 bl to t4/sb_win/u3_score/sb_of.
-- batch (matched profdata/arm): h1/n1/h1n1/f1/f2 vehicles (memo splitter from banked 93a567ba3; H1N1-vs-banked IDENT). F2 cast-placement bug caught by brute force pre-burn (spec-exact VALID 279/279).
-- note: `ar` fails on NVME (ro temp) — archive/link skipped; -S+profdata path unaffected.
+- T0 verbatim VALIDATED: 4/4 -S EXACT vs R27 banked + profdata == land-pin b9059d59.
+- batch (matched profdata/arm, warn0): H1 D+65/+58c/+2/+2/-10 (ld churn) / N1 D-46/-39/+30/+2/-48 (cold-outline CONFIRMED) / H1N1 D-50/-52/+8/+4/-22 (non-additive) / F1 D+7/-2/+2/0/+2 (wash) / F2 D-10/-17c/0/0/+2 (ld churn). smoke 24/24 (enc-ident + dec-roundtrip + cross).
+- spill rig (-g -S): hot BB205_50 (m8 L9477): 70 stack (drain+acc/nbits/out); pos9317: 0/8 (kill CONFIRMED); BB205_140 = cold stock arm (0/0, 126 IRRELEVANT).
+- lessons: (1) TMPDIR=$WT breaks git + ar on NVME (ro-temp) — git with default TMPDIR; -S/profdata path unaffected. (2) F2 cast-outside miscode caught by brute force pre-burn (spec-exact VALID 279/279). (3) PGO churn rule applied 2x (H1 +58ld, F2 -17ld — named, never priced).
 
-## 3. S44 beds
+## 3. S44 beds (end state)
 
-- stack math: OWNED (recompute +0.011-0.355% concurred; KILL unconditional; ledger spec pending).
-- P1-class census: bed design pending (dual-l0-census.sh banked; sub-site re-rank owed mL9-FORMAL).
-- mL5e flip watch: T3 counters BINDING (run5 2/3, run7 1/3); R28 matrix numbers pending.
-- SFX op-cut: F1 VALID (prize skeletal -1 lsl/+1 depth, -S owed); F2 concur-slower; floor budget owed.
-- H1N1-solo gate review: T1 bytes-only ACCEPTED by mL9; double-staff (mL9-T1 vs flex1) flagged to dispatcher (flex1 claims static-only; dispatcher confirms).
+- stack math: OWNED + closed (recompute concurred; KILL unconditional; ledger spec'd).
+- P1-class census: FN-level exhausted (no sign); REGION-level live (flex3 runs, memo reviews; NEEDS TSV).
+- mL5e flip watch: T3 BINDING (run5 2/3, run7 1/3); R28 matrix numbers pending (matrix-1 closed pre-data).
+- SFX op-cut: CLOSED (F1/F2 dead, floor = bic-form, T1 no-vehicle).
+- H1N1-solo gate review: T1 bytes-only ACCEPTED; NEEDS bytes verdict.
 
-## 4. FORMAL queue (all owed)
+## 4. evidence (this branch)
 
-mL9-1 (-S re-verify + P1 bed + T1 spec) / flex1-1 (binding a+b) / flex1-2 (binding b + batch) / flex2-1 (sheet cite + E2 iters) / flex2-2 (SHA ledger) / tL5d-1 (F1/F2 -S + floor + T2 bed).
-
-## 5. evidence (this branch)
-
-memo-r28/ (f1_verify.c/f2_verify.c + vehicles + run_batch.sh + build-*/ + *.s + logs). drops+answers mirrored to tmp/hints/{drops,answers}/ at land.
+memo-r28/ (vehicles .c + mk/verify/run scripts + census tools + batch-census.tsv + spill-census.tsv + profdata.md5 + build logs). .s (13MB) + profdata/o/cli binaries REGENERABLE (run_batch.sh) — worktree-only, never committed. drops+answers mirrored to tmp/hints/{drops,answers}/ at land.

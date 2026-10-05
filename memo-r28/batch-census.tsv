@@ -1,0 +1,12 @@
+arm	fn	lines	ld	st	cbr	bl	blr	mov	profdata
+stock	lzmesh_u37_parse	15483	2858	666	1238	209	1	2893	b9059d59
+h1	lzmesh_u37_parse	15548	2916	668	1240	209	1	2883	65f5359a
+n1	lzmesh_u37_parse	15437	2819	696	1240	209	1	2845	8396f710
+h1n1	lzmesh_u37_parse	15433	2806	674	1242	209	1	2871	ab47e992
+stock	lz_u3_comp_block	5503	786	582	619	29	0	415	b9059d59
+f1	lz_u3_comp_block	5510	784	584	619	29	0	417	128495b7
+f2	lz_u3_comp_block	5493	769	582	619	29	0	417	5ff23742
+stock	lzmesh_r2_emit_write	1771	347	239	132	11	0	204	b9059d59
+stock	lzmesh_h3_split	1425	193	105	117	33	0	266	b9059d59
+stock	lzmesh_u35_lengths	1534	239	175	142	11	1	138	b9059d59
+stock	lzmesh_u35_layout_inner	218	27	30	28	1	0	20	b9059d59
