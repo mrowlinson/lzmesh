@@ -40,7 +40,8 @@ lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
 
 - Q: QUESTION-r28-r28-tL5d-1 (filed, PRELIM consumed, FORMAL owed) + correction
   msg m1791206596 (F1 VALID flip) + QUESTION-r28-r28-tL5d-2 (solve-subphase
-  audit, filed+acked, disjoint from Q1c).
+  audit, filed+acked, disjoint from Q1c; PRELIM consumed (audit accepted,
+  FORMAL owes census+rank; memo screens my ~50Kbr assumption)).
 - A: ANSWER-r28-r28-tL5d-1-PRELIM consumed (F1 concur + FORMAL-owed list);
   FORMAL pending. memo msg PRELIM-notice consumed. dispatcher lane-id ACCEPTED.
 - drops filed: sfxf11 + leanprice1 + t2design1 + t2mech1. drops read: t2verdict1,
