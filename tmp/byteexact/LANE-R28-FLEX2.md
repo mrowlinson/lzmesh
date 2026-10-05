@@ -1,9 +1,13 @@
-# LANE-R28-FLEX2 (stack-math-assist) — DRAFT, Q1 pending
+# LANE-R28-FLEX2 (stack-math-assist) — DONE
 
 lane: r28-flex2 | branch: lanes/r28-r28-flex2 | base: fdd6327ba
 worktree: /Volumes/NVME/lzmesh-cleanroom/waves/wt-r28-r28-flex2
 note: brief DELIVER cites lanes/r28-flex2 but SETUP + rule-4 commit branch is
-lanes/r28-r28-flex2; staying on the created branch (no split-brain).
+lanes/r28-r28-flex2; stayed on the created branch (no split-brain).
+state: DONE 2026-10-05T13:35Z. ZERO Air bytes (whole lane static-only).
+Q/A diff 0 (2 Qs, 2 PRELIMs consumed, both concur); memo FORMALs pending at
+exit (binding + cites, memo-owned; no numeric change expected — carry is
+double-proven; land/memo owns FORMAL follow-up if numeric surprise).
 
 ## 1. adoption
 
@@ -60,8 +64,15 @@ lanes/r28-r28-flex2; staying on the created branch (no split-brain).
   (vehicle BYTE-IDENTICAL), RULING-r28-h1n1split (mL9 T1 slot verdict + flex1
   statics split, no conflict).
 
-## 6. verdict
+## 6. verdict (DONE)
 
-- stack-math-assist DELIVERED pending Q1 close: recompute + drift + loci + drop.
-  road KILL reconfirmed at R28 (+0.355% ceiling < +0.6). bank ledger: union (gated),
-  E2 (banked), H1N1 (proto local, solo gates owed to flex1/mL9 T1), E1 (killed).
+- stack-math-assist DELIVERED: recompute +0.011-0.355% + drift IDENT + loci audit
+  + drop + sheet. road KILL reconfirmed at R28 — UPGRADED to UNCONDITIONAL by
+  memo (reopen threshold union >+0.545%, 1.8x static ceiling, no mechanism).
+- bank ledger: union GATED @d8bef4eef / E2 BANKED @7799dcf0a / H1N1 proto
+  @93a567ba3 + flex1 solo -S + mL9 regen 086a5c2a + memo PGO batch pending /
+  E1 KILLED e1fold1. ledger rule: LANE-primary + port/results evidence.
+- wave-criterion contribution: no ship variant from this lane (assist math);
+  unblocked mL9-Q2a/Q2c (citation-close + P1-class pivot) + flex1 solo spec.
+- comms: 6/6 sends triaged sub-1s (bar met); inbox drained; hb x6 at brief path.
+- git lesson: commit needs TMPDIR unset (brief export breaks git: Read-only FS).
