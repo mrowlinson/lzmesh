@@ -120,17 +120,22 @@ SHIP-CONFIRM = R28 legs inside ship-arm opt bands (gate-r27tL5d.log n=35: tL0d o
 - Plateau re-derived per tip (standing): mL9e opt rep-ramp 113.84 117.65 118.60 116.60 119.16 119.27 119.33,
   top-2 avg 119.30 (~119.3; R27 119.02, R26 119.31, R25 119.53). base tops ~114.34. mechanism intact on ship tip.
 
-## Bytes gates (PENDING batch window; gate arm 0 NEW + forensics arm pre-existing tip DIVs)
+## Bytes gates (LANDED by land 16:2xZ in LAND-WINDOW; batch pid 41445 exit 0)
 
 Gate semantics (R23 RESOLVED): gate = BASE-vs-TREE (tip CLI vs tip CLI here,
 tree==tip), not oracle-vs-vehicle. Oracle-vs-tip DIVs pre-exist (enc unchanged).
 
-- STATUS: tiers sequenced post-gate-serial per batch-window request (deterministic,
-  CPU-heavy d77; slot RELEASED for mL9/tL5d ship timing first).
-  port/results/r28matrix-{hold,fresh,full,d77} + vsoracle land in final commit.
-  units canonical 1083-anywhere/1076-linestart BOTH modes TRUE-scalar + smoke 1232/0 x2 same window.
-- (section finalized at land commit; in-matrix bytes already green: IDENT=9 DIV=3
-  md5 5d68b09c == R12-R28, PGO-IDENT 12/12.)
+- units: 1083-anywhere/1076-linestart/0F/0S BOTH modes TRUE-scalar (47 test
+  files, 51 scalar flag-lines, bins-differ, streams 12/12 IDENT).
+- smoke: 1232/0 x2 (default + scalar).
+- gate arm 0 NEW: HOLD 3008/0 + FRESH 3008/0 + FULL 12784/0 + d77 57904/0
+  (12/12 shards PASS; merged locally via merge_shards.py).
+- forensics R26-identical: FULL 0 / HOLD 3 md5 28e88582 / FRESH 8 md5
+  c67cba34 / d77 90 byte-IDENTICAL vs r26matrix-d77-vsoracle.
+- filed: port/results/r28matrix-{hold,fresh,full,d77,smoke,smoke-scalar} +
+  {-vsoracle x4} (summaries+findings ONLY, no vectors).
+- in-matrix bytes already green: IDENT=9 DIV=3 md5 5d68b09c == R12-R28,
+  PGO-IDENT 12/12.
 
 ## Comms + evidence
 
