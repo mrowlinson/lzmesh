@@ -18,6 +18,12 @@ static-assist bounded: re-derive + rulebook stage + sketch-price, no burn).
 4. norm alert: per-block vs per-cell accounting swings both models across
    19us; bed MUST report per-block gaps + blocks/cell (rulebook req).
 5. rulebook-t2.md DRAFT staged (75%/+-1pt/null/PMU-50% thresholds; Q2d).
+6. LAND-TAIL 15:2xZ (Q/A 2/2 CLOSED): recount EXACT (u35_lengths T0+PGO
+   1545/239/175/142/138/11 vs memo 1534, ops 5/5, recount-u35.log; cbr142
+   YES-includes) + split CONVERGED ~4-5K + evictor ~3MB tiered (128KB
+   SUPERSEDED; one-shot-DRAM-or-nothing DROPPED for tiered+PMU) + norm
+   per-cell 19us/8 blocks + 26% bar + rulebook v2 BINDING (thresholds
+   CONFIRMED, steady-state DECLINED). PARTIAL-r28-flex8 tail DONE.
 
 ## sec-2 numbers (first-hand unless marked carried)
 
