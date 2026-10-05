@@ -1,0 +1,3 @@
+metric	base	vehicle
+inner-iters-per-256call	2560	~522
+static-insns	90	122
