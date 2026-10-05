@@ -1,0 +1,133 @@
+== box ==
+ 4:04  up 5 days, 18:42, 3 users, load averages: 1.26 1.23 1.24
+8
+27.0.1
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+bb-pre: none
+== pins ==
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/air/r27tL5d/dec-tip.c) = 0dae2df417bd56d06dc30f94fa0ebd31
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/air/r27tL5d/dec-d1.c) = 5a147a81d4df9269f52e652981dd5776
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/src/lzmesh_enc.c) = 3fec8aa3274f901b1372be85936a77a2
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/bench.c) = aec6dd8062e180c25531484d33f60ee8
+PINS-OK
+== build tip-std ==
+tip-warnings=0
+65edd3a4da1dcd2b7fbbbd5c29c2d77c
+TIP-BUILD-OK
+== build d1-laystd (dec-d1.c + ALIGN, std) ==
+lay-warnings=0
+3327a1131d03919a0298bfcee1856d51
+00000000000016c0 t _lz_u3_replay
+LAYSTD-BUILD-OK
+== build PGO (tippgo, laypgo) T0 own trains ==
+b9fa3b8a627db88565f0577c7a4ed71a
+tippgo-warnings=2
+9856383c7b1adcb7fdb30a4c6e0918bc
+tippgo-BUILD-OK
+9a00a68580c528ee793abd9cdc437b34
+laypgo-warnings=2
+bd24e57bb400cba03a554c70d7c69d19
+laypgo-BUILD-OK
+== PGO-IDENT tip + lay ==
+PGO-IDENT-tip-ENC: 12/12
+PGO-IDENT-tip-DEC: 12/12
+PGO-IDENT-lay-ENC: 12/12
+PGO-IDENT-lay-DEC: 12/12
+== quiet-wait (load1 < 4, 3 tries x 60s) + cool-down 60s ==
+try 0 load1=1.44 2026-10-05T08:04:38Z
+ 4:04  up 5 days, 18:43, 3 users, load averages: 1.44 1.27 1.25
+ 4:05  up 5 days, 18:44, 3 users, load averages: 1.12 1.21 1.23
+bb-ab: none
+== A/B layship-std n=5 x 7 ==
+gated-bench start mode=AB-interleaved runs=5 reps=7 levels=all ncpu=8 pin=taskpolicy-t0l0 base=./bench/bench27tL5dL2-tip new=./bench/bench27tL5dL2-laystd force=0 fakeload=none
+WARMUP start mode=AB-interleaved base+new pair (discarded)
+run W0: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP base rc=0 (discarded)
+run W0: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP new rc=0 (discarded)
+WARMUP done (discarded)
+run 1: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 1: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 2: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 2: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 3: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 3: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 4: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 4: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 5: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+run 5: gate PASS load1=1.12 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+gated-bench DONE runs=5
+ab-layship-std-rc=0
+== cmp layship-std ==
+cmp-layship-std-rc=0
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+verdicts: 4 SEPARATED, 20 OVERLAP
+== drop-1 layship-std ==
+droprep1: files=5 drop=1 kept=720 dropped=120
+droprep1: files=5 drop=1 kept=720 dropped=120
+cmp-layship-std-d1-rc=0
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=30/30 OVERLAP
+verdicts: 5 SEPARATED, 19 OVERLAP
+== cool-down 60s ==
+ 4:05  up 5 days, 18:44, 3 users, load averages: 1.12 1.21 1.23
+ 4:06  up 5 days, 18:45, 3 users, load averages: 1.18 1.21 1.23
+== A/B layship-pgo n=5 x 7 ==
+gated-bench start mode=AB-interleaved runs=5 reps=7 levels=all ncpu=8 pin=taskpolicy-t0l0 base=./bench/bench27tL5dL2-tippgo new=./bench/bench27tL5dL2-laypgo force=0 fakeload=none
+WARMUP start mode=AB-interleaved base+new pair (discarded)
+run W0: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP base rc=0 (discarded)
+run W0: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP new rc=0 (discarded)
+WARMUP done (discarded)
+run 1: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 1: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 2: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 2: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 3: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 3: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 4: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 4: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 5: gate PASS load1=1.18 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+run 5: gate PASS load1=1.24 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+gated-bench DONE runs=5
+ab-layship-pgo-rc=0
+== cmp layship-pgo ==
+cmp-layship-pgo-rc=0
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+verdicts: 2 SEPARATED, 22 OVERLAP
+== drop-1 layship-pgo ==
+droprep1: files=5 drop=1 kept=720 dropped=120
+droprep1: files=5 drop=1 kept=720 dropped=120
+cmp-layship-pgo-d1-rc=0
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=30/30 OVERLAP
+verdicts: 2 SEPARATED, 22 OVERLAP
+== cool-down 60s ==
+ 4:06  up 5 days, 18:45, 3 users, load averages: 1.24 1.22 1.23
+ 4:07  up 5 days, 18:46, 3 users, load averages: 1.15 1.20 1.22
+ 4:07  up 5 days, 18:46, 3 users, load averages: 1.15 1.20 1.22
+bb-post: none
+R27T5D-LAYPAD2-DONE

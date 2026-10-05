@@ -1227,13 +1227,19 @@ static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
     uint32_t nonzero = (uint32_t)0;
     uint32_t single_sym = (uint32_t)0;
     uint32_t code;
+    uint32_t ncount[11];
     if (lengths == NULL || tab == NULL || nsym == (uint32_t)0 ||
         nsym > (uint32_t)256 || maxlen == (uint32_t)0 || maxlen > (uint32_t)10 ||
         tab_n != ((uint32_t)1 << maxlen)) {
         return LZ_U3_FAIL;
     }
-    for (i = (uint32_t)0; i < tab_n; i++) {
-        tab[i] = (uint16_t)0;
+    /* R25-TL5D-B2a: tab zeroing DELETED (was tab_n stores). D1's complete-code
+     * theorem: Kraft==1024 => scatter writes every cell exactly once; the
+     * single_sym leg fills all tab_n cells. Every success path fully
+     * overwrites tab, so pre-zeroing is dead; FAIL paths leave tab
+     * unobserved (caller stack, verdict-only). Battery-verified. */
+    for (i = (uint32_t)0; i < (uint32_t)11; i++) {
+        ncount[i] = (uint32_t)0;
     }
     for (s = (uint32_t)0; s < nsym; s++) {
         uint32_t l = (uint32_t)lengths[s];
@@ -1244,8 +1250,15 @@ static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
         if (l != (uint32_t)0) {
             nonzero++;
             single_sym = s;
-            sum += (uint32_t)1 << (10 - l);
+            ncount[l]++;
         }
+    }
+    /* R24-TL5D-B1: ncount fused into the lens pass above (was a separate
+     * 256-pass) + Kraft sum from ncount (11 iters, was per-sym shifts).
+     * Same sum (u32 addition commutes; identical shift addends), same
+     * FAILs (maxlen/nonzero/single_sym legs untouched). */
+    for (len = (uint32_t)1; len <= (uint32_t)10; len++) {
+        sum += ncount[len] << (10 - len);
     }
     if (sum != (uint32_t)1024) {
         if (nonzero != (uint32_t)1 ||
@@ -1274,13 +1287,6 @@ static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
      * unchanged), fewer executions: 2x256 passes, no per-cell branch. */
     {
         uint32_t first[11];
-        uint32_t ncount[11];
-        for (i = (uint32_t)0; i < (uint32_t)11; i++) {
-            ncount[i] = (uint32_t)0;
-        }
-        for (s = (uint32_t)0; s < nsym; s++) {
-            ncount[lens[s]]++;
-        }
         code = (uint32_t)0;
         for (len = (uint32_t)1; len <= maxlen; len++) {
             first[len] = code;
@@ -1463,6 +1469,54 @@ static size_t lz_u6h_unchecked_budget(const uint8_t *p, size_t start,
 /* P10-symdec round macros (lz_u6h_substream scope only; #undef'd after
  * the function). Lane bpos live in scalars c0..c7 (registers);
  * LZ_U6H_WB8 writes them back to bpos[] on round exit / FAIL exits. */
+
+/* R26-TL5D-D1: dual-symbol unchecked decode (S1 widen). Two syms share one
+ * u32 peek per lane: 2*maxlen<=20 bits always fit the 32-sh>=25 window
+ * (sh<=7), so the 2nd sym needs no load. Halves w-loads + qK reloads per
+ * sym + round-loop branches. Caller proves the same per-sym unchecked
+ * guard as unchecked32 for BOTH syms (2nd window implied by the 1st).
+ * Verdict-identical to sequential: sym1-FAIL leaves ck unadvanced;
+ * sym2-FAIL leaves ck past sym1; meta v>10-on-1st checked before sym2
+ * consumes (exact). NOTE: pair order is lane-major (k: a,b before k+1),
+ * so round-loop FAIL lanes-state differs from round-robin order; FAIL
+ * verdicts identical, lanes unobserved post-FAIL (fetch FAILs). */
+static int lz_u6h_dec2a(const uint8_t *qk, size_t *ck, const uint16_t *tab,
+                        uint32_t maxlen, uint32_t mask, uint32_t *s1,
+                        uint32_t *w_out, uint32_t *sh2_out) {
+    size_t pos = *ck;
+    size_t byte_off = pos >> 3;
+    uint32_t sh = (uint32_t)(pos & (size_t)7);
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    uint32_t w = (uint32_t)qk[byte_off] |
+                 ((uint32_t)qk[byte_off + (size_t)1] << 8) |
+                 ((uint32_t)qk[byte_off + (size_t)2] << 16);
+#else
+    uint32_t w = lz_u3_mc_ld32(qk + byte_off);
+#endif
+    uint32_t e = tab[(w >> sh) & mask];
+    uint32_t len = e >> 8;
+    if (len == (uint32_t)0 || len > maxlen) {
+        return LZ_U3_FAIL;
+    }
+    *ck = pos + (size_t)len;
+    *s1 = e & (uint32_t)0xFF;
+    *w_out = w;
+    *sh2_out = sh + len;
+    return LZ_U3_OK;
+}
+static int lz_u6h_dec2b(uint32_t w, uint32_t sh2, size_t *ck,
+                        const uint16_t *tab, uint32_t maxlen, uint32_t mask,
+                        uint32_t *s2) {
+    uint32_t e = tab[(w >> sh2) & mask];
+    uint32_t len = e >> 8;
+    if (len == (uint32_t)0 || len > maxlen) {
+        return LZ_U3_FAIL;
+    }
+    *ck = *ck + (size_t)len;
+    *s2 = e & (uint32_t)0xFF;
+    return LZ_U3_OK;
+}
+
 #define LZ_U6H_WB8()                                                           \
     do {                                                                       \
         bpos[0] = c0;                                                          \
@@ -1479,6 +1533,26 @@ static size_t lz_u6h_unchecked_budget(const uint8_t *p, size_t start,
         v = (uint32_t)0;                                                       \
         if (lz_u6h_decode_sym_unchecked32((qk), &(ck), (tab), (maxlen),         \
                                           (mask), &v) != LZ_U3_OK) {           \
+            LZ_U6H_WB8();                                                      \
+            lz_u6h_sync_bitpos(lanes, bpos);                                   \
+            return LZ_U3_FAIL;                                                 \
+        }                                                                      \
+    } while (0)
+#define LZ_U6H_DEC2A(qk, ck, tab, maxlen, mask)                             \
+    do {                                                                       \
+        v = (uint32_t)0;                                                       \
+        if (lz_u6h_dec2a((qk), &(ck), (tab), (maxlen),                          \
+                         (mask), &v, &w2, &sh2) != LZ_U3_OK) {                  \
+            LZ_U6H_WB8();                                                      \
+            lz_u6h_sync_bitpos(lanes, bpos);                                   \
+            return LZ_U3_FAIL;                                                 \
+        }                                                                      \
+    } while (0)
+#define LZ_U6H_DEC2B(ck, tab, maxlen, mask)                                    \
+    do {                                                                       \
+        v = (uint32_t)0;                                                       \
+        if (lz_u6h_dec2b(w2, sh2, &(ck), (tab), (maxlen),                       \
+                         (mask), &v) != LZ_U3_OK) {                             \
             LZ_U6H_WB8();                                                      \
             lz_u6h_sync_bitpos(lanes, bpos);                                   \
             return LZ_U3_FAIL;                                                 \
@@ -1617,7 +1691,102 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
             size_t c7 = bpos[7];
             size_t r;
             uint32_t v;
-            for (r = (size_t)0; r < nrounds; r++) {
+            uint32_t w2 = (uint32_t)0;
+            uint32_t sh2 = (uint32_t)0;
+            for (r = (size_t)0; r < nrounds / (size_t)2; r++) {
+                size_t r16 = (size_t)i + r * (size_t)16;
+                LZ_U6H_DEC2A(q0, c0, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)0] = (uint8_t)v;
+                LZ_U6H_DEC2B(c0, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)8] = (uint8_t)v;
+                LZ_U6H_DEC2A(q1, c1, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)1] = (uint8_t)v;
+                LZ_U6H_DEC2B(c1, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)9] = (uint8_t)v;
+                LZ_U6H_DEC2A(q2, c2, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)2] = (uint8_t)v;
+                LZ_U6H_DEC2B(c2, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)10] = (uint8_t)v;
+                LZ_U6H_DEC2A(q3, c3, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)3] = (uint8_t)v;
+                LZ_U6H_DEC2B(c3, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)11] = (uint8_t)v;
+                LZ_U6H_DEC2A(q4, c4, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)4] = (uint8_t)v;
+                LZ_U6H_DEC2B(c4, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)12] = (uint8_t)v;
+                LZ_U6H_DEC2A(q5, c5, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)5] = (uint8_t)v;
+                LZ_U6H_DEC2B(c5, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)13] = (uint8_t)v;
+                LZ_U6H_DEC2A(q6, c6, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)6] = (uint8_t)v;
+                LZ_U6H_DEC2B(c6, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)14] = (uint8_t)v;
+                LZ_U6H_DEC2A(q7, c7, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)7] = (uint8_t)v;
+                LZ_U6H_DEC2B(c7, meta_tab, (uint32_t)5, (uint32_t)0x1F);
+                if (v > (uint32_t)10) {
+                    LZ_U6H_V10FAIL();
+                }
+                tmp[r16 + (size_t)15] = (uint8_t)v;
+            }
+            LZ_U6H_WB8();
+            i += (uint32_t)((nrounds / (size_t)2) * (size_t)16);
+            c0 = bpos[0];
+            c1 = bpos[1];
+            c2 = bpos[2];
+            c3 = bpos[3];
+            c4 = bpos[4];
+            c5 = bpos[5];
+            c6 = bpos[6];
+            c7 = bpos[7];
+            for (r = (size_t)0; r < nrounds % (size_t)2; r++) {
                 size_t r8 = (size_t)i + r * (size_t)8;
                 LZ_U6H_DEC(q0, c0, meta_tab, (uint32_t)5, (uint32_t)0x1F);
                 if (v > (uint32_t)10) {
@@ -1661,7 +1830,7 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
                 tmp[r8 + (size_t)7] = (uint8_t)v;
             }
             LZ_U6H_WB8();
-            i += (uint32_t)(nrounds * (size_t)8);
+            i += (uint32_t)((nrounds % (size_t)2) * (size_t)8);
         } else {
             break;
         }
@@ -1749,7 +1918,54 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
             size_t c7 = bpos[7];
             size_t r;
             uint32_t v;
-            for (r = (size_t)0; r < nrounds; r++) {
+            uint32_t w2 = (uint32_t)0;
+            uint32_t sh2 = (uint32_t)0;
+            for (r = (size_t)0; r < nrounds / (size_t)2; r++) {
+                size_t r16 = (size_t)i + r * (size_t)16;
+                LZ_U6H_DEC2A(q0, c0, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)0] = (uint8_t)v;
+                LZ_U6H_DEC2B(c0, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)8] = (uint8_t)v;
+                LZ_U6H_DEC2A(q1, c1, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)1] = (uint8_t)v;
+                LZ_U6H_DEC2B(c1, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)9] = (uint8_t)v;
+                LZ_U6H_DEC2A(q2, c2, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)2] = (uint8_t)v;
+                LZ_U6H_DEC2B(c2, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)10] = (uint8_t)v;
+                LZ_U6H_DEC2A(q3, c3, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)3] = (uint8_t)v;
+                LZ_U6H_DEC2B(c3, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)11] = (uint8_t)v;
+                LZ_U6H_DEC2A(q4, c4, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)4] = (uint8_t)v;
+                LZ_U6H_DEC2B(c4, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)12] = (uint8_t)v;
+                LZ_U6H_DEC2A(q5, c5, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)5] = (uint8_t)v;
+                LZ_U6H_DEC2B(c5, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)13] = (uint8_t)v;
+                LZ_U6H_DEC2A(q6, c6, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)6] = (uint8_t)v;
+                LZ_U6H_DEC2B(c6, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)14] = (uint8_t)v;
+                LZ_U6H_DEC2A(q7, c7, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)7] = (uint8_t)v;
+                LZ_U6H_DEC2B(c7, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r16 + (size_t)15] = (uint8_t)v;
+            }
+            LZ_U6H_WB8();
+            i += (uint32_t)((nrounds / (size_t)2) * (size_t)16);
+            c0 = bpos[0];
+            c1 = bpos[1];
+            c2 = bpos[2];
+            c3 = bpos[3];
+            c4 = bpos[4];
+            c5 = bpos[5];
+            c6 = bpos[6];
+            c7 = bpos[7];
+            for (r = (size_t)0; r < nrounds % (size_t)2; r++) {
                 size_t r8 = (size_t)i + r * (size_t)8;
                 LZ_U6H_DEC(q0, c0, main_tab, (uint32_t)10, (uint32_t)0x3FF);
                 out[r8] = (uint8_t)v;
@@ -1769,7 +1985,7 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
                 out[r8 + (size_t)7] = (uint8_t)v;
             }
             LZ_U6H_WB8();
-            i += (uint32_t)(nrounds * (size_t)8);
+            i += (uint32_t)((nrounds % (size_t)2) * (size_t)8);
         } else {
             break;
         }
@@ -1795,6 +2011,8 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
 
 #undef LZ_U6H_WB8
 #undef LZ_U6H_DEC
+#undef LZ_U6H_DEC2A
+#undef LZ_U6H_DEC2B
 #undef LZ_U6H_V10FAIL
 
 /* u6b D-B1: fetch RAW/REPEAT from [9,bo) in fetch order (lit,tok,len,dist

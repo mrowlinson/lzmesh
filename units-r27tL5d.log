@@ -1,0 +1,21 @@
+== pins ==
+MD5 (/Users/meganrowlinson/Projects/LZMESH-batch/port/bench/air/r27tL5d/dec-d1.c) = 5a147a81d4df9269f52e652981dd5776
+MD5 (/Users/meganrowlinson/Projects/LZMESH-batch/port/src/lzmesh_enc.c) = 3fec8aa3274f901b1372be85936a77a2
+PINS-OK
+== build libs + port_cli FIRST (default + scalar) ==
+def-warnings=0
+cc -O2 -std=c11 -Wall -Wextra -DLZMESH_SCALAR -I$P/include -c dec-d1.c
+cc -O2 -std=c11 -Wall -Wextra -DLZMESH_SCALAR -I$P/include -c lzmesh_enc.c
+cc -O2 -std=c11 -Wall -Wextra -DLZMESH_SCALAR -I$P/include -o port_cli_scalar
+sca-warnings=0
+SCA-LIB-OK
+== units default (port_cli present) ==
+default anywhere=1083 linestart=1076 FAIL=0 SKIPLS=0
+== units scalar (port_cli present; scalar CLI linked as ./port_cli) ==
+cc -DLZMESH_SCALAR /Users/meganrowlinson/Projects/LZMESH-batch/port/tests/unit/test_*.c (each)
+scalar anywhere=1083 linestart=1076 FAIL=0 SKIPLS=0
+sca-cc-lines-with-flag=4
+default: anywhere=1083 linestart=1076 FAIL=0 SKIP=0
+scalar: anywhere=1083 linestart=1076 FAIL=0 SKIP=0
+ 6:24  up 5 days, 21:03, 3 users, load averages: 1.83 1.82 2.08
+R27T5D-UNITS-DONE

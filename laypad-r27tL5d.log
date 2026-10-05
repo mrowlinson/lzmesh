@@ -1,0 +1,218 @@
+== box ==
+ 3:58  up 5 days, 18:37, 3 users, load averages: 1.21 1.21 1.24
+8
+27.0.1
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+bb-pre: none
+== pins ==
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/air/r27tL5d/dec-d1.c) = 5a147a81d4df9269f52e652981dd5776
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/src/lzmesh_enc.c) = 3fec8aa3274f901b1372be85936a77a2
+MD5 (/Users/meganrowlinson/Projects/LZMESH-jobs/port/bench/bench.c) = aec6dd8062e180c25531484d33f60ee8
+PINS-OK
+== build bench-base (staged dec-d1.c + tree enc) ==
+base-warnings=0
+69639cd8702f52d0fa55367f86869f34
+0000000000001150 t _lz_u3_replay
+BASE-BUILD-OK
+== build bench-laystd (dec-d1.c + ALIGN, std) ==
+lay-warnings=0
+53d32b0b647eca9e59acef1abc6f1022
+00000000000016c0 t _lz_u3_replay
+LAYSTD-BUILD-OK
+== PGO train bench-laystd dec (T0 recipe) ==
+9a00a68580c528ee793abd9cdc437b34
+pgo-warnings=2
+57f7f1a528cb72000f91047d4f8e7016
+PGO-BUILD-OK
+== PGO-IDENT 12/12 enc + 12/12 dec-roundtrip (laystd vs laypgo) ==
+PGO-IDENT-ENC: 12/12
+PGO-IDENT-DEC: 12/12
+== quiet-wait (load1 < 4, 3 tries x 60s) + cool-down 60s ==
+try 0 load1=1.31 2026-10-05T07:58:47Z
+ 3:58  up 5 days, 18:37, 3 users, load averages: 1.31 1.23 1.25
+ 3:59  up 5 days, 18:38, 3 users, load averages: 1.25 1.23 1.24
+bb-ab: none
+== A/B laystd n=5 x 7 (base vs laystd) ==
+gated-bench start mode=AB-interleaved runs=5 reps=7 levels=all ncpu=8 pin=taskpolicy-t0l0 base=./bench/bench27tL5d-base new=./bench/bench27tL5d-laystd force=0 fakeload=none
+WARMUP start mode=AB-interleaved base+new pair (discarded)
+run W0: gate PASS load1=1.25 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP base rc=0 (discarded)
+run W0: gate PASS load1=1.25 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP new rc=0 (discarded)
+WARMUP done (discarded)
+run 1: gate PASS load1=1.25 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 1: gate PASS load1=1.25 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 2: gate PASS load1=1.25 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 2: gate PASS load1=1.23 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 3: gate PASS load1=1.23 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 3: gate PASS load1=1.23 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 4: gate PASS load1=1.23 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 4: gate PASS load1=1.23 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 5: gate PASS load1=1.23 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+run 5: gate PASS load1=1.23 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+gated-bench DONE runs=5
+ab-laystd-rc=0
+== cmp laystd ==
+base: runs=5 load1 1.23-1.25 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench27tL5d-base
+opt : runs=5 load1 1.23-1.25 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench27tL5d-laystd
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 487.33 (482.63-488.85) opt 486.38 (481.14-489.81) uplift -0.2% n=35/35 OVERLAP
+  L1: base 137.59 (135.75-137.97) opt 137.82 (135.90-138.29) uplift +0.2% n=35/35 OVERLAP
+  L5: base 105.89 (105.25-106.27) opt 106.52 (105.83-106.85) uplift +0.6% n=35/35 OVERLAP
+  L9: base 88.09 (87.19-88.38) opt 88.12 (87.30-88.49) uplift +0.0% n=35/35 OVERLAP
+--- text-256k.bin dec ---
+  L0: base 1582.28 (1528.13-1582.28) opt 1582.28 (1524.39-1582.28) uplift +0.0% n=35/35 OVERLAP
+  L1: base 880.28 (838.93-891.59) opt 877.19 (842.89-886.52) uplift -0.4% n=35/35 OVERLAP
+  L5: base 868.06 (836.12-874.13) opt 868.06 (838.93-874.13) uplift +0.0% n=35/35 OVERLAP
+  L9: base 865.05 (841.75-874.13) opt 859.11 (838.93-877.19) uplift -0.7% n=35/35 OVERLAP
+--- mixed-128k.bin enc ---
+  L0: base 403.23 (383.91-409.30) opt 401.93 (382.73-404.53) uplift -0.3% n=35/35 OVERLAP
+  L1: base 187.69 (183.66-188.82) opt 187.41 (182.96-189.11) uplift -0.1% n=35/35 OVERLAP
+  L5: base 140.92 (139.32-141.98) opt 141.08 (137.97-141.88) uplift +0.1% n=35/35 OVERLAP
+  L9: base 113.53 (109.98-114.64) opt 113.22 (110.11-114.43) uplift -0.3% n=35/35 OVERLAP
+--- mixed-128k.bin dec ---
+  L0: base 1506.02 (1470.59-1506.02) opt 1506.02 (1477.59-1506.02) uplift +0.0% n=35/35 OVERLAP
+  L1: base 1288.66 (1110.15-1367.65) opt 1275.51 (1106.19-1344.09) uplift -1.0% n=35/35 OVERLAP
+  L5: base 1666.67 (1470.59-1750.78) opt 1736.11 (1470.59-1811.59) uplift +4.2% n=35/35 OVERLAP
+  L9: base 1562.50 (1358.70-1644.74) opt 1562.50 (1358.70-1644.74) uplift +0.0% n=35/35 OVERLAP
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1524.39-1524.39) opt 1524.39 (1453.49-1524.39) uplift +0.0% n=35/35 OVERLAP
+  L1: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=35/35 OVERLAP
+  L5: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=35/35 OVERLAP
+  L9: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=35/35 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=32/32 OVERLAP
+  L1: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+  L5: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+verdicts: 0 SEPARATED, 24 OVERLAP
+cmp-laystd-rc=0
+== drop-1 laystd ==
+droprep1: files=5 drop=1 kept=720 dropped=120
+droprep1: files=5 drop=1 kept=720 dropped=120
+base: runs=5 load1 1.23-1.25 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench27tL5d-base
+opt : runs=5 load1 1.23-1.25 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench27tL5d-laystd
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 487.33 (485.44-489.24) opt 486.86 (484.50-490.20) uplift -0.1% n=30/30 OVERLAP
+  L1: base 137.70 (137.12-137.98) opt 137.82 (137.21-138.35) uplift +0.1% n=30/30 OVERLAP
+  L5: base 105.98 (105.48-106.29) opt 106.61 (106.06-106.88) uplift +0.6% n=30/30 OVERLAP
+  L9: base 88.12 (87.43-88.40) opt 88.17 (87.89-88.53) uplift +0.1% n=30/30 OVERLAP
+--- text-256k.bin dec ---
+  L0: base 1582.28 (1550.89-1582.28) opt 1582.28 (1524.39-1582.28) uplift +0.0% n=30/30 OVERLAP
+  L1: base 883.39 (864.75-893.18) opt 878.74 (864.75-886.84) uplift -0.5% n=30/30 OVERLAP
+  L5: base 871.08 (853.24-874.13) opt 871.08 (855.87-874.13) uplift +0.0% n=30/30 OVERLAP
+  L9: base 865.05 (844.31-874.43) opt 866.55 (838.93-877.19) uplift +0.2% n=30/30 OVERLAP
+--- mixed-128k.bin enc ---
+  L0: base 403.23 (397.84-410.11) opt 402.58 (395.57-404.53) uplift -0.2% n=30/30 OVERLAP
+  L1: base 187.97 (185.71-188.82) opt 187.69 (184.64-189.11) uplift -0.2% n=30/30 OVERLAP
+  L5: base 141.08 (140.28-142.06) opt 141.48 (139.63-141.88) uplift +0.3% n=30/30 OVERLAP
+  L9: base 114.05 (112.40-114.69) opt 113.69 (112.29-114.47) uplift -0.3% n=30/30 OVERLAP
+--- mixed-128k.bin dec ---
+  L0: base 1506.02 (1488.10-1506.02) opt 1506.02 (1488.10-1506.02) uplift +0.0% n=30/30 OVERLAP
+  L1: base 1302.08 (1168.22-1373.63) opt 1288.66 (1168.22-1344.09) uplift -1.0% n=30/30 OVERLAP
+  L5: base 1689.19 (1524.39-1763.08) opt 1748.34 (1524.39-1811.59) uplift +3.5% n=30/30 OVERLAP
+  L9: base 1582.28 (1404.49-1644.74) opt 1582.28 (1420.45-1644.74) uplift +0.0% n=30/30 OVERLAP
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1524.39-1524.39) opt 1524.39 (1453.49-1524.39) uplift +0.0% n=30/30 OVERLAP
+  L1: base 3050.60 (2976.19-3125.00) opt 2976.19 (2962.66-3125.00) uplift -2.4% n=30/30 OVERLAP
+  L5: base 2976.19 (2976.19-3125.00) opt 2976.19 (2962.66-3125.00) uplift +0.0% n=30/30 OVERLAP
+  L9: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=30/30 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=27/27 OVERLAP
+  L1: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=30/30 OVERLAP
+  L5: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=30/30 OVERLAP
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=30/30 OVERLAP
+verdicts: 0 SEPARATED, 24 OVERLAP
+cmp-laystd-d1-rc=0
+== cool-down 60s between runs ==
+ 3:59  up 5 days, 18:38, 3 users, load averages: 1.23 1.23 1.24
+ 4:00  up 5 days, 18:39, 3 users, load averages: 1.14 1.21 1.24
+== A/B laypgo n=5 x 7 (base vs laypgo) ==
+gated-bench start mode=AB-interleaved runs=5 reps=7 levels=all ncpu=8 pin=taskpolicy-t0l0 base=./bench/bench27tL5d-base new=./bench/bench27tL5d-laypgo force=0 fakeload=none
+WARMUP start mode=AB-interleaved base+new pair (discarded)
+run W0: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP base rc=0 (discarded)
+run W0: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run W0: bench exit=0 rows=168
+WARMUP new rc=0 (discarded)
+WARMUP done (discarded)
+run 1: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 1: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 1: bench exit=0 rows=168
+run 2: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 2: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 2: bench exit=0 rows=168
+run 3: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 3: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 3: bench exit=0 rows=168
+run 4: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 4: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 4: bench exit=0 rows=168
+run 5: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+run 5: gate PASS load1=1.14 (thr 2x8=8*2) pin=taskpolicy-t0l0
+run 5: bench exit=0 rows=168
+gated-bench DONE runs=5
+ab-laypgo-rc=0
+== cmp laypgo ==
+base: runs=5 load1 1.14-1.14 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench27tL5d-base
+opt : runs=5 load1 1.14-1.14 ncpu=8 pin=taskpolicy-t0l0 bin=./bench/bench27tL5d-laypgo
+base cells=24 opt cells=24
+--- text-256k.bin enc ---
+  L0: base 487.33 (475.54-489.24) opt 481.70 (475.29-483.56) uplift -1.2% n=35/35 OVERLAP
+  L1: base 137.59 (135.49-138.17) opt 151.42 (147.53-152.16) uplift +10.1% n=35/35 SEPARATED(opt faster)
+  L5: base 105.89 (105.14-106.20) opt 110.62 (109.78-111.59) uplift +4.5% n=35/35 SEPARATED(opt faster)
+  L9: base 88.09 (87.34-88.33) opt 91.37 (90.47-91.72) uplift +3.7% n=35/35 SEPARATED(opt faster)
+--- text-256k.bin dec ---
+  L0: base 1572.33 (1524.39-1582.28) opt 1572.33 (1518.85-1582.28) uplift +0.0% n=35/35 OVERLAP
+  L1: base 883.39 (840.06-896.06) opt 896.06 (857.34-914.41) uplift +1.4% n=35/35 OVERLAP
+  L5: base 868.06 (836.12-874.13) opt 915.75 (865.05-931.45) uplift +5.5% n=35/35 OVERLAP
+  L9: base 859.11 (840.06-877.19) opt 919.12 (874.13-936.33) uplift +7.0% n=35/35 OVERLAP
+--- mixed-128k.bin enc ---
+  L0: base 403.23 (383.44-405.84) opt 390.62 (376.51-410.64) uplift -3.1% n=35/35 OVERLAP
+  L1: base 187.41 (183.39-188.71) opt 195.62 (187.86-196.85) uplift +4.4% n=35/35 OVERLAP
+  L5: base 140.77 (139.51-141.88) opt 148.46 (144.31-149.52) uplift +5.5% n=35/35 SEPARATED(opt faster)
+  L9: base 113.84 (110.04-114.68) opt 117.26 (109.21-119.12) uplift +3.0% n=35/35 OVERLAP
+--- mixed-128k.bin dec ---
+  L0: base 1506.02 (1477.59-1506.02) opt 1488.10 (1470.59-1506.02) uplift -1.2% n=35/35 OVERLAP
+  L1: base 1288.66 (1114.17-1373.63) opt 1288.66 (1126.13-1382.78) uplift +0.0% n=35/35 OVERLAP
+  L5: base 1666.67 (1470.59-1760.56) opt 1838.24 (1495.27-1953.12) uplift +10.3% n=35/35 OVERLAP
+  L9: base 1562.50 (1358.70-1666.67) opt 1623.38 (1377.02-1750.78) uplift +3.9% n=35/35 OVERLAP
+--- zeros-64k.bin enc ---
+  L0: base 1524.39 (1502.61-1524.39) opt 1524.39 (1453.49-1524.39) uplift +0.0% n=35/35 OVERLAP
+  L1: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=35/35 OVERLAP
+  L5: base 3125.00 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift -4.8% n=35/35 OVERLAP
+  L9: base 2976.19 (2976.19-3125.00) opt 2976.19 (2976.19-3125.00) uplift +0.0% n=35/35 OVERLAP
+--- zeros-64k.bin dec ---
+  L0: base 62500.00 (62500.00-62500.00) opt 62500.00 (62500.00-62500.00) uplift +0.0% n=32/33 OVERLAP
+  L1: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+  L5: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+  L9: base 62500.00 (31250.00-62500.00) opt 62500.00 (31250.00-62500.00) uplift +0.0% n=35/35 OVERLAP
+verdicts: 4 SEPARATED, 20 OVERLAP
+cmp-laypgo-rc=0
+== drop-1 laypgo ==
+droprep1: files=5 drop=1 kept=720 dropped=120
+droprep1: files=5 drop=1 kept=720 dropped=120
+cmp-laypgo-d1-rc=0
+ 4:00  up 5 days, 18:39, 3 users, load averages: 1.14 1.21 1.24
+bb-post: none
+R27T5D-LAYPAD-DONE

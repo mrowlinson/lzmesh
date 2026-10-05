@@ -1,0 +1,96 @@
+== box ==
+ 5:52  up 5 days, 20:30, 3 users, load averages: 1.19 1.56 2.08
+== pins ==
+MD5 (/Users/meganrowlinson/Projects/LZMESH-batch/port/bench/air/r27tL5d/dec-tip.c) = 0dae2df417bd56d06dc30f94fa0ebd31
+MD5 (/Users/meganrowlinson/Projects/LZMESH-batch/port/bench/air/r27tL5d/dec-d1.c) = 5a147a81d4df9269f52e652981dd5776
+MD5 (/Users/meganrowlinson/Projects/LZMESH-batch/port/src/lzmesh_enc.c) = 3fec8aa3274f901b1372be85936a77a2
+PINS-OK
+== build oracle_probe ==
+== build tip-std CLI ==
+tip-warnings=0
+TIP-BUILD-OK
+== tier tip-HOLD (cli-tip, seeds=4 off=1000) ==
+  ],
+  "verdict": "FAIL"
+}
+tip-HOLD-rc=0
+{
+  "cells": 3008,
+  "fail_cells": 3,
+  "buckets": {
+    "ENC_DIFF": 3
+  },
+  "seconds": 75.2,
+  "tier": "full",
+  "seeds": [
+    1000,
+    1003,
+    4
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "FAIL"
+}== tier tip-FRESH (cli-tip, seeds=4 off=2000) ==
+  ],
+  "verdict": "FAIL"
+}
+tip-FRESH-rc=0
+{
+  "cells": 3008,
+  "fail_cells": 8,
+  "buckets": {
+    "ENC_DIFF": 8
+  },
+  "seconds": 75.1,
+  "tier": "full",
+  "seeds": [
+    2000,
+    2003,
+    4
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "FAIL"
+}== tier tip-d77 (cli-tip, seeds=77 off=0) ==
+  ],
+  "verdict": "FAIL"
+}
+tip-d77-rc=0
+{
+  "cells": 57904,
+  "fail_cells": 90,
+  "buckets": {
+    "ENC_DIFF": 90
+  },
+  "seconds": 1447.8,
+  "tier": "full",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "FAIL"
+}== NEW-diff vs d1 findings (cell-ID sets) ==
+HOLD: d1=3 tip=3 NEW=0
+FRESH: d1=8 tip=8 NEW=0
+d77: d1=90 tip=90 NEW=0
+== scalar echo-rebuild + units (TRUE-scalar cc-lines evidence) ==
+2
+units-scalar2 PASS=1067 FAIL=0
+sca-cc-lines-with-flag=49
+ 6:19  up 5 days, 20:57, 3 users, load averages: 2.32 2.61 2.44
+R27T5D-TIPBASE-DONE
