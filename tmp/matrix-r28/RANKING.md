@@ -137,10 +137,10 @@ zeros L9 enc | 2976.19 (2976.19-3125.00) | 2976.19 (2976.19-3125.00) | +0.0% | 6
 zeros L9 dec | 62500.00 (31250.00-62500.00) | 62500.00 (31250.00-62500.00) | +0.0% | 60/60 | OVERLAP || +0.0 | OVERLAP
 
 PGO verdicts: 6 SEPARATED, 18 OVERLAP (R27: 6/18, composition flipped).
-- tL0e SEP-SLOWER -2.3 (was OV -1.4): PRIMARY-VETO per RULING-L0-DROP1-ENCODE rule 2 (memo PRELIM-confirmed; FORMAL pending). both rigs (drop-1 SEP -2.2), pack-level 9/10 (run9 opt 446.43 drag; SEP stands ex-run9), gap 2.68, trend R24 -1.0 -> R26 -1.3 -> R27 -1.4 -> R28 -2.3. matrix 0-slower streak ENDS at 18. every R28 PGO-stack variant tL0e-veto-bound.
-- mL0e: std OV -3.4, drop-1-only SEP-SLOWER -3.3: rule-1 flagged LIMITATION (memo PRELIM-confirmed; deepening watch R29). pack-level, no single driver; lean deepened -2.7->-3.4.
-- mL5e SEP +5.3 STANDS (was +5.4): tripwire (i) tripped (drop-1 SEP +5.4 agrees) -> reviewed: pack 10/10 (opt 148.28-148.81, base clean), T3 CLEAN (run5 148.28 pack, run7 148.81 pack; counters stay 2/3 + 1/3), gap 2.61 (was 1.46). memo PRELIM-concurred; mL9-t4watch1 independently concurs.
-- tL5d SEP +9.2 -> OV +5.9 + tL9d SEP +7.7 -> OV +6.2: SHIP-EXPLAINED (code legs 827.81->868.06 == banked-d1 EXACT incl band / +3.8% disjoint). mL1e OV +4.5 -> SEP +5.1: REPRICE (R27 drop-1 already SEP +4.2 = signal). disclosure-only (memo PRELIM-concurred).
+- tL0e SEP-SLOWER -2.3 (was OV -1.4): PRIMARY-VETO per RULING-L0-DROP1-ENCODE rule 2 (memo FORMAL-confirmed). both rigs (drop-1 SEP -2.2), pack-level 9/10 (run9 opt 446.43 drag; SEP stands ex-run9), gap 2.68, trend R24 -1.0 -> R26 -1.3 -> R27 -1.4 -> R28 -2.3. matrix 0-slower streak ENDS at 18. every R28 PGO-stack variant tL0e-veto-bound.
+- mL0e: std OV -3.4, drop-1-only SEP-SLOWER -3.3: rule-1 flagged LIMITATION (memo FORMAL-confirmed; deepening watch R29). pack-level, no single driver; lean deepened -2.7->-3.4.
+- mL5e SEP +5.3 STANDS (was +5.4): tripwire (i) tripped (drop-1 SEP +5.4 agrees) -> reviewed: pack 10/10 (opt 148.28-148.81, base clean), T3 CLEAN (run5 148.28 pack, run7 148.81 pack; counters stay 2/3 + 1/3), gap 2.61 (was 1.46). memo FORMAL-concurred; mL9-t4watch1 independently concurs.
+- tL5d SEP +9.2 -> OV +5.9 + tL9d SEP +7.7 -> OV +6.2: SHIP-EXPLAINED (code legs 827.81->868.06 == banked-d1 EXACT incl band / +3.8% disjoint). mL1e OV +4.5 -> SEP +5.1: REPRICE (R27 drop-1 already SEP +4.2 = signal). disclosure-only (memo FORMAL-concurred).
 - tL1e +10.2 / tL5e +4.7 / tL9e +3.8 SEP (stable). L0d PGO ~0 16th round (tL0d -0.6 / mL0d -1.2 OV). mixed-dec PGO uplifts shrank (ship code rose): mL1d +6.0->-1.0 / mL5d +10.0->+7.1 / mL9d +7.7->+4.5 / tL1d +4.5->+1.8 (all OV both waves).
 - PGO drop-1: 9/15 (std 6 + tL5d SEP +5.9 + mL9e SEP +4.5 + mL0e SEP-slower -3.3). Matrix drop-1: 23/1, 0 flips (zL0d n=51/60).
 

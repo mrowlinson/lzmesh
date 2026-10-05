@@ -58,23 +58,23 @@
   worktree pgo-shim, rm'd after per R27).
 - HEADLINE: R27 6 SEP (0 slower) -> R28 6 SEP (1 slower): +tL0e SEP-SLOWER -2.3 / +mL1e SEP +5.1 /
   -tL5d OV +5.9 / -tL9d OV +6.2; holds tL1e +10.2 / tL5e +4.7 / tL9e +3.8 / mL5e +5.3.
-  0-slower streak ENDS at 18 (memo PRELIM-confirmed rule-2 veto; FORMAL pending).
+  0-slower streak ENDS at 18 (memo FORMAL-confirmed rule-2 veto (BINDING)).
 - tL0e SEP-SLOWER -2.3 PRIMARY (was OV -1.4): base 488.28 (482.53-489.43), opt 477.10
   (468.96-479.85), gap 2.68, n=70/70; drop-1 SEP-SLOWER -2.2 (n=60/60). pack-level 9/10
   (opt run-meds 475.29-479.85); run9 opt 446.43 = DRAG (SEP stands ex-run9: opt-hi ~479-480 < base-lo 482.53).
   trend R24 -1.0 -> R26 -1.3 -> R27 -1.4 -> R28 -2.3 (deepening systematic PGO lean on ship tip).
   RULING-L0-DROP1-ENCODE rule 2 (PRIMARY-veto ABSOLUTE): rule-1 limitation UNAVAILABLE (std not clean).
   WAVE CONSEQUENCE: every R28 PGO-stack variant tL0e-veto-bound.
-- mL0e: std OV -3.4, drop-1-only SEP-SLOWER -3.3: rule-1 flagged LIMITATION (memo PRELIM; deepening watch R29).
+- mL0e: std OV -3.4, drop-1-only SEP-SLOWER -3.3: rule-1 flagged LIMITATION (memo FORMAL; deepening watch R29).
   pack-level (opt run-meds 385.80-391.85, no single driver); std overlap via base low tail (base-lo 383.44, tightens to 396.70 ex-rep1).
   lean deepened R24 -2.7 -> R26 -2.5 -> R27 -2.8 -> R28 -3.4/-3.3.
 - mL5e SEP +5.3 STANDS (was +5.4): base 140.92 (139.20-141.88), opt 148.46 (144.49-149.54), gap 2.61 (was 1.46).
   tripwire (i) TRIPPED (drop-1 SEP +5.4 agrees = SIGNAL) -> review DONE: pack-driven 10/10 (opt 148.28-148.81, base clean),
   T3 CLEAN (run5 148.28 pack = NO 3rd recurrence, stays 2/3; run7 148.81 pack = NO 2nd, stays 1/3), no drag.
-  memo PRELIM-concurred; DROP-r28-mL9-t4watch1 independently concurs (counters stay).
+  memo FORMAL-concurred; DROP-r28-mL9-t4watch1 independently concurs (counters stay).
 - tL5d OV +5.9 (was SEP +9.2): SHIP-EXPLAINED (code leg 827.81->868.06 == banked d1 868.06 (836.12-874.13) EXACT incl band).
   tL9d OV +6.2 (was SEP +7.7): SHIP-EXPLAINED (code leg +3.8%, bands disjoint). mL1e SEP +5.1 (was OV +4.5):
-  REPRICE (R27 drop-1 already SEP +4.2 = independent collection agrees = signal). disclosure-only (memo PRELIM-concurred).
+  REPRICE (R27 drop-1 already SEP +4.2 = independent collection agrees = signal). disclosure-only (memo FORMAL-concurred).
 - L0d PGO ~0 16th round (tL0d -0.6 / mL0d -1.2 OV). L0e PGO-lean streak dead. Mixed-dec PGO uplifts shrank
   (ship code rose, all OV both waves): mL1d +6.0->-1.0 / mL5d +10.0->+7.1 / mL9d +7.7->+4.5 / tL1d +4.5->+1.8.
 
@@ -137,9 +137,9 @@ tree==tip), not oracle-vs-vehicle. Oracle-vs-tip DIVs pre-exist (enc unchanged).
 - Sent: ANNOUNCE+laneid-CONFIRM+GO-request (m1791206454) + GO-CONFIRM (m1791206650) + RUN-START matrix (m1791207093) +
   RUN-STOP matrix + RUN-START pgo (m1791207924) + DONE/RELEASE + REPORT (m1791208370) + drops/Q2 notice (m1791208435).
   All acked sub-1s (0.22/0.25/0.73s sampled; triples via dispatcher).
-  Received: BUS-UP + LANEDIFF (lane-id ACCEPTED r28-r28-matrix, R2 amended) + GO-r28-matrix-1 + memo PRELIM/FORMAL triggers (Q1 PRELIM+FORMAL, Q2 PRELIM).
-  Q/A 2 filed (Q1 PRELIM+FORMAL CLOSED pre-data; Q2 PRELIM received, FORMAL pending same-day). Drops 2/2 (matrix-1 + matrix-2-pgo),
-  mailbox + branch. Q/A diff 0 at DONE (FORMAL re-check before finalizing).
+  Received: BUS-UP + LANEDIFF (lane-id ACCEPTED r28-r28-matrix, R2 amended) + GO-r28-matrix-1 + memo PRELIM/FORMAL triggers (Q1 PRELIM+FORMAL, Q2 PRELIM+FORMAL).
+  Q/A 2 filed (Q1 PRELIM+FORMAL CLOSED pre-data; Q2 PRELIM+FORMAL CLOSED post-data). Drops 2/2 (matrix-1 + matrix-2-pgo),
+  mailbox + branch. Q/A diff 0 VERIFIED (2/2+ CLOSED).
 - Footguns owned x4: /tmp probe-file (rm'd same run; NVME ban honored after) + pgo-shim relative-depth (fixed, EXACT green, shim rm'd) +
   pgrep -c on BSD (no such flag; reran BSD-correct) + pipe-masked waitmsg rc (redrained with rc capture).
 - Evidence on branch: tmp/matrix-r28/{RANKING.md, RANKING-mechanical.txt, recompute28.py (md5 1c2551f3),
@@ -154,7 +154,7 @@ tree==tip), not oracle-vs-vehicle. Oracle-vs-tip DIVs pre-exist (enc unchanged).
   HOLD V0: rel +0.0% + gap-share +0.0pp (median EXACT).
 - Consumes: LANE-R27-MATRIX + RANKING-R27 + DROP-r27-tL5d-shipverdict (ship bands via gate-r27tL5d.log) +
   RULING-L0-DROP1-ENCODE (rules 1+2) + ANSWER-r28-r28-matrix-1-PRELIM/FORMAL (tripwire carry + T3 BINDING) +
-  ANSWER-r28-r28-matrix-2-PRELIM (4 adjudications; FORMAL pending) + DROP-r28-mL9-t4watch1 (mL5e concurrence) +
+  ANSWER-r28-r28-matrix-2-PRELIM/FORMAL (4 adjudications BINDING) + DROP-r28-mL9-t4watch1 (mL5e concurrence) +
   DROP-r28-memo-rigvalid1 (enc-unchanged corroboration; no gate impact) + DROP-r28-mL9-h1n1regen1 (queue-2nd confirmed) +
   DROP-r27-flex1-union2 (union bytes-gated, timing N/A) + d8bef4eef (union bank) + BUS-UP/GO-r28-matrix-1/LANEDIFF.
   Scanned hunter-domain: tL5d-t2mech1/t2design1/leanprice1/sfxf11/t1close1 + mL9-t3poskill1 + flex2-stackmath1 + memo-f1valid1 +
