@@ -1,0 +1,16 @@
+--- file line totals ---
+   76994 h1n1-keep/r28mL9/base.s
+   77219 h1n1-keep/r28mL9/h1n1v.s
+  154213 total
+--- cbnz/tbnz/cmp totals (base vs h1n1v) ---
+-n base: 
+7762
+-n h1n1v: 
+7766
+--- ccmp/cset totals (base vs h1n1v) ---
+-n base ccmp/cset: 
+293
+298
+-n h1n1v ccmp/cset: 
+294
+299
