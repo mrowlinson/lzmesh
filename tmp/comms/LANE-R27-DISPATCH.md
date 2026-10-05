@@ -187,6 +187,28 @@ Qs filed by dispatcher: 0 (route-only, R26 precedent; will file if stuck).
 - flex4 DONE: E2 BANKED VERIFIED (claims gone + LANE-final 7799dcf0a + ev bee2c9db3;
   tiers 0-fail + smoke canon + IDENTs + units x3 + oracle 24/24 + filt 16=16). tail
   correction REPEATED (they filed pre-read). ENCODE FLAGSHIP banked. land NOTE15.
+- LAND SUCCESSION: land2 adopt-if-dead (claim 11:29Z) vs orig land. RULING ADOPT STANDS
+  (dispatcher-verified: land 0 commits + wt pristine + no STATUS + claim 03:12 + 0 mail
+  4.5h; land2 18 commits + batch pid 91606 live). orig claim -> z-claims/STALE (30min
+  evidenced-contest path). land traffic now routes r27-land2 single. land2 yields window
+  to tail call on re-staff.
+- land2 ruling-ACKD (acting-land confirmed both sides; 18-count owned; batch units-x2
+  PASS + tiers running FULL FAIL-as-expected).
+- CONTEST: land FORMAL CONTEST + SUPPLEMENT vs adopt. dispatcher VERIFIED 07:18Z land
+  send (ack -41088-d71a; land2 audit DROPPED it, TRUE count 7) + wave-tracking alive.
+  RULING2: contest UPHELD IN PART; STAY both (land2 holds commits+submits, batch runs
+  to completion; land holds land-branch commits); PARENT-ESC-r27-land1 FILED (parent
+  adjudicates; brief-naming beyond dispatcher). recommendation: land2 keeps acting-land.
+- STAY-COMPLY both (12:01Z): land2 holding + audit-error owned + batch read-only;
+  land 0-commits + points (a)(b)(c) appended to escalation. escalation complete,
+  awaiting parent.
+- PARENT RULING FINAL (RULING-r27-land): land2 SOLE, land1 down, STAY lifted. land1
+  standdown VERIFIED (claim gone + 39a69c34c). STAY-LIFT sent land2 + 15 NOTEs re-posted
+  (tmp/LAND-NOTES-r27-repost.md; 7-15 verbatim, 1-6 substance). single-tip enforced;
+  pointer-move at DONE owed. DONE roll-call RESUMED (DONE: tL5d/flex1-7/flex9/mL9-hold;
+  OPEN: land2/matrix+tail-parked/memo+2). memo lanes NANNYd (dual x2).
+- land2 ruling-ACKD + NOTEs-15-consumed (incorporated; Q1b-patch in script; batch on
+  land-d77; pointer-move at DONE per my call; correction-b NVME).
 - Q flex9-2 (H2 consumption) triaged+QFW'd, PRELIM due ~09:38Z. h22 verified
   (EPHEMERAL-SENSITIVE, volume-controlled, deviation owed if Q1 deviates). Q: 25.
 - flex4 vectors fix VERIFIED (216K + manifest + fail-fast 30401d080; theirs-first, crossed
