@@ -63,6 +63,8 @@ lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
 - r28ab-pre.sh (9bd416fb4) + dec-base.c (5a147a81 SHIP pin) + r28ab-gate.sh
   (1471bcc07) + bench-w.c (BWQ banked) + r28ab-phase.sh (64fc22cc1) +
   phasesplit.diff job copy (PHQ 4e32c326): all sh-n clean, committed.
+- r28ab-laypad.sh (8b658f6ee): corrective-pattern (base-vs-PERTURBED-f1),
+  RUN CONDITION gate flagship >=5 (F1 est 1-2% => expected moot).
 
 ## 5. PENDING (slot-4th + windows)
 
