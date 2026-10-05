@@ -1,0 +1,7 @@
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/lzmesh_dec.o src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/lzmesh_enc.o src/lzmesh_enc.c
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/port_cli.o src/port_cli.c
+ar rcs liblzmesh.a src/lzmesh_dec.o src/lzmesh_enc.o
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o bench/bench bench/bench.c liblzmesh.a
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o bench/abench bench/abench.c -ldl
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o bench/encdump bench/encdump.c liblzmesh.a -ldl
