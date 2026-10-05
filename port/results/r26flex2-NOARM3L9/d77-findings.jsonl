@@ -1,0 +1,5 @@
+{"input": "s52-n100000-alphabet", "size": 100000, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 58368, "p_len": 58368, "o_sha": "4326fea832a9edef", "p_sha": "737bc1514571492a"}
+{"input": "s63-n262144-alphabet", "size": 262144, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 150980, "p_len": 150980, "o_sha": "7b1b3c454cb26856", "p_sha": "e7fad62016dd84b8"}
+{"input": "s65-n65537-alphabet", "size": 65537, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 38149, "p_len": 38149, "o_sha": "8c1a29d39d3d6fd2", "p_sha": "5026e772fe0784b2"}
+{"input": "s69-n262144-alphabet", "size": 262144, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 153683, "p_len": 153682, "o_sha": "239240a2880f77cd", "p_sha": "1385a0ff2ade5514"}
+{"input": "s71-n65537-alphabet", "size": 65537, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 38136, "p_len": 38137, "o_sha": "ccc5d2ac51066a66", "p_sha": "af0305b70b04688d"}

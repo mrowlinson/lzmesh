@@ -1,0 +1,1 @@
+{"input": "s12-n65536-alphabet", "size": 65536, "selector": "0xe05", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 37611, "p_len": 37610, "o_sha": "19ddf695d2cc1210", "p_sha": "668c1d99ce359b14"}
