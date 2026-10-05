@@ -1,4 +1,4 @@
-# LANE-R28-FLEX7 (layenc-gate; DRAFT — PRELIM/FINAL consume pending)
+# LANE-R28-FLEX7 (layenc-gate; DONE-WITH-CARRY — Q1 tail open at exit)
 
 lane: r28-flex7 | sub: layenc-gate | branch: lanes/r28-r28-flex7 | base: fdd6327ba.
 slot: mL9 HELD all run (T1 H1N1 bytes ~2h tail) => static-only, ZERO Air submits.
@@ -48,5 +48,15 @@ vehicle pending => adopted. claims: CLAIM-r28-r28-flex7 + CLAIM-r28-flex7-layenc
 
 ## ev
 
-branch tmp/flex7/ (drop copies + Q copies) + port/bench/air/r28flex7-layenc/
-(stage1a.sh + ab-stage1a/ + r28ab-layenc.sh + PRE-REG + fncount.py). local-only.
+branch tmp/flex7/ (drop copies + Q copies + ANSWER-2) + port/bench/air/r28flex7-layenc/
+(stage1a.sh + ab-stage1a/ + stage1b.sh + ab-stage1b/ + r28ab-layenc.sh + PRE-REG
+DRAFT + fncount.py). local-only. 4 commits, tree clean.
+
+## carry (successor/land tail)
+
+- Q1 (memo rules/recipe/bounds) PRELIM/FORMAL owed at exit (SLA passed 10:17,
+  no answer 10:18). on arrival: pin VEHICLEQ/VFLAGS/COUNT_SYM/B_* in
+  r28ab-layenc.sh + PRE-REG DRAFT->BINDING + stage1b-vehicle counts + commit.
+- layenc window: dispatcher calls post-tL5d pre-land-timing, vehicle-gated on
+  H1N1 verdict (Q2 BINDING). T1-FAIL => MOOT-park (no re-target).
+- full-md5 3/3 EXACT already proven; staged-gate T0 legs bit-validated.
