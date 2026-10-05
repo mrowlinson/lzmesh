@@ -22,16 +22,24 @@ vehicle pending => adopted. claims: CLAIM-r28-r28-flex7 + CLAIM-r28-flex7-layenc
   (2745/1186/1552/2712/332), +140 lines = p2align only. counter VALID.
 - r28ab-layenc.sh STAGED (R27 executor mirror, H1N1-vehicle; VEHICLE-UNSET halt
   until Q1c; syntax + halt-path verified). PRE-REG DRAFT (BINDING after FORMAL).
-- drops: layenc1 (stage1a) + layenc2 (fncount). Q/A 2/0 (Q1 memo rules/recipe/
-  bounds, Q2 dispatcher slot order; PRELIMs owed at draft).
+- stage1b GREEN: own-T0 reproduces memo T0+PGO u37 ops EXACT 5/5 (lines +5);
+  lay-cross == lay-own EXACT (15530, ops IDENT); tripwire 24/24 PASS
+  (single-T0 VALID); PGO-IDENT 3x24/24; warn2 benign. profdata tip==lay-own
+  b9059d594892ac8668a298c0ced24c52 (FULL-MD5 EXACT vs memo rigvalid1 oracle).
+- drops: layenc1 (stage1a) + layenc2 (fncount) + layenc3 (stage1b) + layenc4
+  (profdata bit-identical 3/3).
+  Q/A 2/1 (Q1 memo open/PRELIM-owed; Q2 CLOSED BINDING: LAYENC window post-tL5d
+  pre-land-timing, vehicle-gated H1N1, flex7 executes, T1-FAIL=MOOT-park).
 
 ## consumes (used/ignored)
 
 - USED: DROP-r27-flex7-layenc1/4 + PRE-REG-R27 + r27ab-layenc.sh + h3count.py
   (git-show, method mirror); memo-batch1 (H1N1 context + stock u37 ref);
   t1close1 (F1/F2 CLOSED => H1N1 sole vehicle); matrix-1/2 (anchors, veto note);
-  mL9-t4watch1 (mL5e stands); flex3-p1locus1 (pool survey); BUS-UP-r28 (order).
-- IGNORED: none (all reads cited above feed vehicle/rules/slot).
+  mL9-t4watch1 (mL5e stands); flex3-p1locus1 (pool survey); BUS-UP-r28 (order);
+  memo-rigvalid1 (profdata oracle); ANSWER-r28-flex7-2 (slot BINDING, consumed);
+  R27 layenc2/3 (T0-equivalence + corpus-pinned method).
+- IGNORED: flex6 B-v2d GREEN (dec-side beds vs enc-side gate; cited, no conflict).
 
 ## x-sib
 
