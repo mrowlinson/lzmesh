@@ -13747,15 +13747,16 @@ static int lzmesh_m1_long_take(int level, uint32_t len) {
     return lzmesh_u3_long_take(len);
 }
 
-/* === WPINS L9-J4-back1 (owner: w-pins; LANE-W-PINS) ===
- * J4 backext L9 leg, raw-back==1 only (default ON; LZMESH_WPINS_L9J4=0
- * restores the withheld-L9 behavior). S4 withheld the full L9 leg:
- * port over-stores C so it fires early and regresses (R748-e09
- * 847->844 vs o848; S4-1 reframes as bank, bank never landed).
- * Pins s11-n4097 (1089->1088 L4d924) + s06-n65536 (1611->1610 L4d66)
- * e09 both need raw-back==1 exactly; R748-class back-3 stays blocked.
+/* === WPINS L9-J4 (owner: w-pins; LANE-W-PINS) ===
+ * J4 backext L9-leg on/off (default ON; LZMESH_WPINS_L9J4=0 restores
+ * the withheld-L9 behavior). HOT-IMPL S1: leg is now HOT-backext-4
+ * full (full backmatch cap litrun, pre-empts lazy); the WPINS
+ * raw-back==1-only pin + ZDUEL-j4lit1 + cap-7 are deleted for L9.
+ * (Was: S4 withheld the full L9 leg: port over-stores C so it fires
+ * early and regresses R748-e09 847->844 vs o848. S1 byte-gate
+ * decides: FULL NEW=0 keeps, else revert.)
  * All other J4 gates unchanged (hash-only cur, litrun>=1, short,
- * dist+8<=pos, cap-7 + litrun cap). */
+ * dist+8<=pos, litrun cap). */
 static int lzmesh_wpins_l9j4_on(void) {
     static int init = 0, on = 1;
     if (!init) {
@@ -13765,17 +13766,6 @@ static int lzmesh_wpins_l9j4_on(void) {
     }
     return on;
 }
-/* ZDUEL-J4LIT1 default ON (=0 restores stock L9 raw-back1-only). */
-static int lzmesh_zduel_j4lit1_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_ZDUEL_J4LIT1");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
-
 /* WPINS L1-J4-long (experimental): allow J4 backext for long takes on
  * L1 (s01-n100000sp e01: D3-shadow miss@33294, long (179,17028)@33295;
  * back12/litrun1 -> (33294,180) = oracle). Compensation for the
@@ -13950,7 +13940,6 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     int r6_t4pd = lzmesh_t4_peekdrain_on();
     int r6_t4peek = lzmesh_t4_peek_on();
     int r6_tcpr = lzmesh_tc_peekrep_on();
-    int r6_zj4 = lzmesh_zduel_j4lit1_on();
     int r6_wj4 = lzmesh_wpins_l9j4_on();
     int r6_o4 = lzmesh_o4_on();
     int r6_u3k = lzmesh_u3_imm_k();
@@ -14082,20 +14071,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                    && !lzmesh_m1_long_take(level, clen)
                    && (size_t)cdist + 8u <= pos))) {
             uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
-            if (level == 9 && j4back != 1u) {
-                /* ZDUEL-J4LIT1 (LANE-Z-DUEL): L9 back-1 of a back-2+
-                 * extension when litrun==1 (diagonal class: oracle takes
-                 * (Q,0,4,d) where port lits then takes (Q+1,1,3,d);
-                 * 16/16 divs back2-3+litrun1; TW 46/46 back1 unchanged;
-                 * S4-R748 litrun2+ stays stock). Env LZMESH_ZDUEL_J4LIT1=0
-                 * restores stock. */
-                if (litrun == 1u && j4back >= 2u
-                    && r6_zj4)
-                    j4back = 1u;
-                else
-                    j4back = 0u; /* WPINS: L9 raw-back1-only */
-            }
-            if (j4back > 7u)
+            /* HOT-IMPL S1 (HOT-backext-4): L9 takes the full backmatch
+             * capped by litrun (WPINS raw-back1-only, ZDUEL-j4lit1,
+             * and cap-7 deleted for L9; L1/L5 keep S4 cap-7). */
+            if (level != 9 && j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
                 j4back = litrun;
