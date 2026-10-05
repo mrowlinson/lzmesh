@@ -1,0 +1,7 @@
+cc -O2 -std=c11 -Wall -Wextra -DR27E1_IMMMASK -Iport/include -c -o build-e1/lzmesh_dec.o port/src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -DR27E1_IMMMASK -Iport/include -c -o build-e1/lzmesh_enc.o port/src/lzmesh_enc.c
+ar rcs build-e1/liblzmesh.a build-e1/lzmesh_dec.o build-e1/lzmesh_enc.o
+cc -O2 -std=c11 -Wall -Wextra -DR27E1_IMMMASK -Iport/include -c -o build-e1/port_cli.o port/src/port_cli.c
+cc -O2 -std=c11 -Wall -Wextra -DR27E1_IMMMASK -o build-e1/port_cli build-e1/lzmesh_dec.o build-e1/lzmesh_enc.o build-e1/port_cli.o
+cc -O2 -std=c11 -Wall -Wextra -DR27E1_IMMMASK -Iport/include -o build-e1/tests/test_api_contract tests/test_api_contract.c build-e1/liblzmesh.a
+cc -O2 -std=c11 -Wall -Wextra -DR27E1_IMMMASK -Iport/include -o build-e1/tests/test_roundtrip tests/test_roundtrip.c build-e1/liblzmesh.a

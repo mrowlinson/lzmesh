@@ -1,0 +1,4 @@
+MD5 (liblzmesh.a) = 2383375f53678e0cbe510ce6c0184390
+MD5 (liblzmesh.a) = 669ddd9452ec0a8236e1a73f82ecb9c7
+MD5 (liblzmesh.a) = 78d1d561eb1c34c22a66fb44a139119c
+MD5 (liblzmesh.a) = aa99729f4dd7db6de59dc2ee241021ee

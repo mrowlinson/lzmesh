@@ -1,0 +1,5 @@
+MD5 (/Users/meganrowlinson/Projects/LZMESH-prescreen/e1scratch/ev1/port_cli_base) = 68a295d9f43769fcb7e7e027467865fd
+MD5 (/Users/meganrowlinson/Projects/LZMESH-prescreen/e1scratch/ev1/port_cli_tip) = 68a295d9f43769fcb7e7e027467865fd
+MD5 (/Users/meganrowlinson/Projects/LZMESH-prescreen/e1scratch/ev1/port_cli_e1) = 68a295d9f43769fcb7e7e027467865fd
+MD5 (/Users/meganrowlinson/Projects/LZMESH-prescreen/e1scratch/ev1/port_cli_tips) = 2c876ebe471cc732318d47500979302d
+MD5 (/Users/meganrowlinson/Projects/LZMESH-prescreen/e1scratch/ev1/port_cli_e1s) = 2c876ebe471cc732318d47500979302d

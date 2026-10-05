@@ -1,0 +1,4 @@
+tip-default: linestart_P=1067 anywhere_P=1074 XFAIL=6 XPASS=6 FAIL=0 SKIP=1 rc-lines=1219
+tip-scalar: linestart_P=1067 anywhere_P=1074 XFAIL=6 XPASS=6 FAIL=0 SKIP=1 rc-lines=1219
+e1-default: linestart_P=1067 anywhere_P=1074 XFAIL=6 XPASS=6 FAIL=0 SKIP=1 rc-lines=1219
+e1-scalar: linestart_P=1067 anywhere_P=1074 XFAIL=6 XPASS=6 FAIL=0 SKIP=1 rc-lines=1219

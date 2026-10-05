@@ -1,0 +1,4 @@
+8c99dbb171b8230b4530d65a461ee6212a2da99fa0f881a9835d22c1aa5310de  /Users/meganrowlinson/Projects/LZMESH-prescreen/e1scratch/ev1/unit-tip-default.log
+e4e14c996138243526601825a519ba561ad92830205fead8f6a7af00d0a1ad03  /Users/meganrowlinson/Projects/LZMESH-prescreen/e1scratch/ev1/unit-tip-scalar.log
+8160f839f57cd49532a93ad3768f9fa1c2f63277acb263dc90498bbd0024329e  /Users/meganrowlinson/Projects/LZMESH-prescreen/e1scratch/ev1/unit-e1-default.log
+8160f839f57cd49532a93ad3768f9fa1c2f63277acb263dc90498bbd0024329e  /Users/meganrowlinson/Projects/LZMESH-prescreen/e1scratch/ev1/unit-e1-scalar.log

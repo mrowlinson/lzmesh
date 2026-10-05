@@ -1,0 +1,7 @@
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o build-tip/lzmesh_dec.o port/src/lzmesh_dec.c
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o build-tip/lzmesh_enc.o port/src/lzmesh_enc.c
+ar rcs build-tip/liblzmesh.a build-tip/lzmesh_dec.o build-tip/lzmesh_enc.o
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -c -o build-tip/port_cli.o port/src/port_cli.c
+cc -O2 -std=c11 -Wall -Wextra -o build-tip/port_cli build-tip/lzmesh_dec.o build-tip/lzmesh_enc.o build-tip/port_cli.o
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -o build-tip/tests/test_api_contract tests/test_api_contract.c build-tip/liblzmesh.a
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -o build-tip/tests/test_roundtrip tests/test_roundtrip.c build-tip/liblzmesh.a

@@ -1,0 +1,12 @@
+Segment : 244913
+	Section (__TEXT, __text): 234360
+	Section (__TEXT, __literal16): 368
+	Section (__TEXT, __const): 176
+	Section (__TEXT, __literal8): 72
+	Section (__DATA, __bss): 185 (zerofill)
+	Section (__DATA, __data): 112
+	Section (__TEXT, __cstring): 1461
+	Section (__LD, __compact_unwind): 7808
+	Section (__TEXT, __eh_frame): 360
+	total 244902
+total 244913
