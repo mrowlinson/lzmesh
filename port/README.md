@@ -52,12 +52,13 @@ The 5 are byte-identical before and after the gating merge
 Throughput in MiB/s, medians over n=70 (10 gated runs × 7 reps,
 interleaved port-vs-Apple, same box back-to-back), MacBookAir M1,
 Apple clang 21 `-O2 -std=c11`. Tables read the R27 matrix on the
-R24 SHIP tip (`port/src/lzmesh_enc.c` md5 3fec8aa3,
+R26 hold tip (`port/src/lzmesh_enc.c` md5 3fec8aa3,
 `port/src/lzmesh_dec.c` md5 0dae2df4; R25–R26 changed no code — all
-hunters held; R27 tree==tip at fold-draft time (tL5d land-ruling
-pending) — so the fresh R27 re-measure is current). Both
-sides in-process: port `bench/bench.c` vs Apple `bench/abench`
-(same harness, no fork+exec+pipe floor).
+hunters held). R27 SHIPPED tL5d-d1 (`port/src/lzmesh_dec.c` md5
+5a147a81; text+mixed L0 dec rel +20.1/+17.9, gap-share
++31.8/+21.4pp gate-primary); ship numbers land in tables at the R28
+re-measure. Both sides in-process: port `bench/bench.c` vs Apple
+`bench/abench` (same harness, no fork+exec+pipe floor).
 
 Encode, port / Apple:
 
@@ -97,11 +98,12 @@ Ships to date (per-wave detail in [WAVES.md](WAVES.md)):
 | R18 | H9-sink | mixed L9/L1/L5 enc |
 | R23 | tL9d D1P4+PGO | text L9 dec |
 | R24 | tL5d pure-T0-PGO | text L5 dec (build-only, zero src delta) |
+| R27 | tL5d-d1 L0-ship | text+mixed L0 dec (rel +20.1/+17.9, gap-share +31.8/+21.4pp) |
 
 No-ship waves (holds/kills, detail in history): R7 (matrix fold
 only), R14, R16, R19, R20, R21, R22, R25, R26.
 
-Full per-wave history (R26–R4, newest first): [WAVES.md](WAVES.md).
+Full per-wave history (R27–R4, newest first): [WAVES.md](WAVES.md).
 Future land folds append new waves there; this section keeps only
 current standings.
 
