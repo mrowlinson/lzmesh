@@ -31,6 +31,12 @@ toolchain: Apple clang 21.0.0 (clang-2100.3.34.2), -O2 -std=c11 -Wall -Wextra.
   inside mL9 T1 (slot). local full-make forbidden by AIR-MAX; -S compiles
   (5-29s cold... note: first -S took 28.5s wall, over the <=10s probe
   guidance; rest <10s; no further local builds).
+- V7 memo FORMAL batch CONSUMED (land tail-append 15:2xZ): FORMAL-1(a/b)
+  BINDING (u37_parse fn-scope; spill=displacement) + FORMAL-2 H1/N1/H1N1
+  COMPILED-PGO: H1 +65/+58/+2/+2/0/-10 (profdata 65f5359a; churn-noted) /
+  N1 -46/-39/+30/+2/0/-48 (profdata 8396f710; cold-outline CONFIRMED;
+  model +0.001-0.003% STANDS, +0.004 bound subsumed) / H1N1 -50/-52/+8/+4/
+  0/-22 (profdata ab47e992; NON-additive). Q/A 2/2 CLOSED. mission COMPLETE.
 
 ## 2. method (reproducible)
 
@@ -85,6 +91,8 @@ road stands + mL9-Q2a-correction concur + P2 NEVER-BURN noted) +
 DROP-r28-mL9-h1n1regen1 (triple-concur) + DROP-r28-flex2-stackmath1
 (base-IDENT + recompute + solo==stack prediction).
 USED (late): ANSWER-r28-flex1-2-PRELIM (a/b/c consumed; batch awaited).
+USED (land-tail): ANSWER-r28-flex1-1-FORMAL + ANSWER-r28-flex1-2-FORMAL
+(batch censuses banked V7; mission COMPLETE).
 IGNORED: decleg1 (via mine2 chain; decode-side, no encode transfer) +
 DROP-r28-memo-f1valid1 (decode F1/F2 validity, no H1N1 bearing) +
 DROP-r28-r28-tL5d-sfxf11 (decode SFX road; x-sib pointer targets mL9).
