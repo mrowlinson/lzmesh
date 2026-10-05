@@ -1,0 +1,14 @@
+Transfer starting: 3016 files
+./
+idle3-r28.log
+idle4-r28.log
+
+sent 214323 bytes  received 70 bytes  892932 bytes/sec
+total size is 77754512  speedup is 362.67
+ 22.4 /Applications/Backblaze.app/Contents/MacOS/bzserv
+  0.9 /Applications/Backblaze.app/Contents/MacOS/Backblaze11
+  0.0 /Library/Backblaze.bzpkg/bzbmenu.app/Contents/MacOS/bzbmenu
+   34.82  198  6.74 
+    5.20  621  3.15 
+       0
+ 9:26  up 6 days, 5 mins, 3 users, load averages: 1.19 1.26 1.32

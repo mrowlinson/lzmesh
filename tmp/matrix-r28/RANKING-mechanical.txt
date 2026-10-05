@@ -1,0 +1,51 @@
+## R28 gap ranking (mechanical)
+1 | mixed L9 enc | 112.31 (107.55-113.96) | 296.21 (279.64-301.20) | 117.77 | 310.60 | -62.1% | 70/70 | SEPARATED(Apple || -62.2% (#1) | +0.1
+2 | text L9 enc | 87.90 (85.00-88.16) | 226.86 (222.90-228.52) | 92.17 | 237.88 | -61.3% | 70/70 | SEPARATED(Apple || -61.3% (#2) | +0.0
+3 | mixed L5 enc | 140.21 (137.17-141.88) | 350.14 (339.67-356.23) | 147.02 | 367.15 | -60.0% | 70/70 | SEPARATED(Apple || -60.1% (#3) | +0.1
+4 | mixed L1 enc | 186.71 (180.64-188.54) | 461.25 (446.43-464.68) | 195.78 | 483.66 | -59.5% | 70/70 | SEPARATED(Apple || -59.4% (#4) | -0.1
+5 | text L1 enc | 137.36 (132.69-138.35) | 323.21 (311.33-325.99) | 144.03 | 338.91 | -57.5% | 70/70 | SEPARATED(Apple || -57.7% (#5) | +0.2
+6 | text L5 enc | 105.78 (102.31-106.25) | 245.82 (242.14-247.04) | 110.92 | 257.76 | -57.0% | 70/70 | SEPARATED(Apple || -57.0% (#6) | +0.0
+7 | mixed L0 enc | 401.29 (381.92-411.18) | 862.07 (844.03-862.07) | 420.78 | 903.95 | -53.5% | 70/70 | SEPARATED(Apple || -53.7% (#7) | +0.2
+8 | text L0 enc | 481.70 (396.07-489.24) | 1018.44 (871.08-1082.25) | 505.10 | 1067.91 | -52.7% | 70/70 | SEPARATED(Apple || -50.0% (#9) | -2.7
+9 | mixed L1 dec | 1269.07 (1116.07-1358.70) | 2450.98 (2314.81-2500.00) | 1330.72 | 2570.04 | -48.2% | 70/70 | SEPARATED(Apple || -51.7% (#8) | +3.5
+10 | text L9 dec | 865.05 (838.65-874.13) | 1543.21 (1505.12-1552.80) | 907.07 | 1618.17 | -43.9% | 70/70 | SEPARATED(Apple || -46.4% (#10) | +2.5
+11 | zeros L1 enc | 2976.19 (2976.19-3125.00) | 5208.33 (4807.69-5681.82) | 3120.76 | 5461.33 | -42.9% | 70/70 | SEPARATED(Apple || -40.0% (#16) | -2.9
+12 | zeros L5 enc | 2976.19 (2976.19-3125.00) | 5208.33 (4807.69-5681.82) | 3120.76 | 5461.33 | -42.9% | 70/70 | SEPARATED(Apple || -42.9% (#13) | +0.0
+13 | text L5 dec | 865.05 (833.33-874.13) | 1506.02 (1461.99-1533.74) | 907.07 | 1579.18 | -42.6% | 70/70 | SEPARATED(Apple || -45.4% (#12) | +2.8
+14 | text L1 dec | 875.66 (835.84-893.18) | 1404.49 (1320.68-1412.43) | 918.20 | 1472.71 | -37.7% | 70/70 | SEPARATED(Apple || -41.2% (#14) | +3.5
+15 | mixed L5 dec | 1666.67 (1388.89-1814.26) | 2659.57 (2500.00-2717.39) | 1747.63 | 2788.76 | -37.3% | 70/70 | SEPARATED(Apple || -39.7% (#17) | +2.4
+16 | mixed L9 dec | 1533.80 (1262.63-1644.74) | 2403.85 (2272.73-2450.98) | 1608.31 | 2520.62 | -36.2% | 70/70 | SEPARATED(Apple || -39.2% (#18) | +3.0
+17 | mixed L0 dec | 1506.02 (1373.63-1506.02) | 2314.81 (2268.67-2314.81) | 1579.18 | 2427.25 | -34.9% | 70/70 | SEPARATED(Apple || -45.5% (#11) | +10.6
+18 | text L0 dec | 1552.80 (1373.63-1582.28) | 2304.20 (1984.13-2475.25) | 1628.23 | 2416.13 | -32.6% | 70/70 | SEPARATED(Apple || -40.5% (#15) | +7.9
+19 | zeros L0 enc | 1524.39 (1453.49-1524.39) | 1953.12 (1838.24-2016.13) | 1598.44 | 2047.99 | -22.0% | 70/70 | SEPARATED(Apple || -23.2% (#19) | +1.2
+20 | zeros L0 dec | 62500.00 (62500.00-62500.00) | 31250.00 (31250.00-62500.00) | 65536.00 | 32768.00 | +100.0% | 61/70 | OVERLAP || +100.0% (#20) | +0.0
+21 | zeros L9 enc | 2976.19 (2840.91-3125.00) | 919.12 (880.28-976.56) | 3120.76 | 963.77 | +223.8% | 70/70 | SEPARATED(port || +223.8% (#21) | +0.0
+22 | zeros L1 dec | 31250.00 (31250.00-62500.00) | 5681.82 (2976.19-5681.82) | 32768.00 | 5957.82 | +450.0% | 70/70 | SEPARATED(port || +450.0% (#22) | +0.0
+23 | zeros L5 dec | 31250.00 (31250.00-62500.00) | 5681.82 (2976.19-5738.64) | 32768.00 | 5957.82 | +450.0% | 70/70 | SEPARATED(port || +450.0% (#23) | +0.0
+24 | zeros L9 dec | 31250.00 (31250.00-62500.00) | 5681.82 (3125.00-5681.82) | 32768.00 | 5957.82 | +450.0% | 70/70 | SEPARATED(port || +450.0% (#24) | +0.0
+
+## R27-tip stability (mechanical)
+mixed L9 enc: R28 112.31 (107.55-113.96) vs R27 112.31 (107.09-113.96): rel +0.0%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
+text L9 enc: R28 87.90 (85.00-88.16) vs R27 87.81 (86.53-88.28): rel +0.1%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
+mixed L5 enc: R28 140.21 (137.17-141.88) vs R27 140.61 (138.57-141.88): rel -0.3%, gap-share -0.1pp, inside True, overlap True -> UNMOVED
+mixed L1 enc: R28 186.71 (180.64-188.54) vs R27 187.41 (181.40-189.68): rel -0.4%, gap-share -0.2pp, inside True, overlap True -> UNMOVED
+text L1 enc: R28 137.36 (132.69-138.35) vs R27 137.36 (136.00-138.20): rel +0.0%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
+text L5 enc: R28 105.78 (102.31-106.25) vs R27 105.80 (104.64-106.29): rel -0.0%, gap-share -0.0pp, inside True, overlap True -> UNMOVED
+mixed L0 enc: R28 401.29 (381.92-411.18) vs R27 399.36 (382.26-403.23): rel +0.5%, gap-share +0.2pp, inside True, overlap True -> UNMOVED
+text L0 enc: R28 481.70 (396.07-489.24) vs R27 485.44 (392.96-488.28): rel -0.8%, gap-share -0.4pp, inside True, overlap True -> UNMOVED
+mixed L1 dec: R28 1269.07 (1116.07-1358.70) vs R27 1184.86 (1059.32-1275.51): rel +7.1%, gap-share +3.4pp, inside True, overlap True -> UNMOVED
+text L9 dec: R28 865.05 (838.65-874.13) vs R27 827.81 (801.28-836.12): rel +4.5%, gap-share +2.4pp, inside False, overlap False -> CHECK
+zeros L1 enc: R28 2976.19 (2976.19-3125.00) vs R27 3125.00 (2976.19-3125.00): rel -4.8%, gap-share -2.9pp, inside True, overlap True -> UNMOVED
+zeros L5 enc: R28 2976.19 (2976.19-3125.00) vs R27 2976.19 (2976.19-3125.00): rel +0.0%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
+text L5 dec: R28 865.05 (833.33-874.13) vs R27 827.81 (801.28-833.33): rel +4.5%, gap-share +2.5pp, inside False, overlap True -> CHECK
+text L1 dec: R28 875.66 (835.84-893.18) vs R27 830.56 (796.18-839.21): rel +5.4%, gap-share +3.2pp, inside False, overlap True -> CHECK
+mixed L5 dec: R28 1666.67 (1388.89-1814.26) vs R27 1602.56 (1370.67-1760.56): rel +4.0%, gap-share +2.4pp, inside True, overlap True -> UNMOVED
+mixed L9 dec: R28 1533.80 (1262.63-1644.74) vs R27 1462.04 (1224.30-1562.50): rel +4.9%, gap-share +3.0pp, inside True, overlap True -> UNMOVED
+mixed L0 dec: R28 1506.02 (1373.63-1506.02) vs R27 1262.63 (1190.48-1275.51): rel +19.3%, gap-share +10.5pp, inside False, overlap False -> CHECK
+text L0 dec: R28 1552.80 (1373.63-1582.28) vs R27 1272.27 (1093.23-1316.49): rel +22.0%, gap-share +12.2pp, inside False, overlap False -> CHECK
+zeros L0 enc: R28 1524.39 (1453.49-1524.39) vs R27 1524.39 (1488.10-1524.39): rel +0.0%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
+zeros L0 dec: R28 62500.00 (62500.00-62500.00) vs R27 62500.00 (62500.00-62500.00): rel +0.0%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
+zeros L9 enc: R28 2976.19 (2840.91-3125.00) vs R27 2976.19 (2976.19-3125.00): rel +0.0%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
+zeros L1 dec: R28 31250.00 (31250.00-62500.00) vs R27 31250.00 (31250.00-62500.00): rel +0.0%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
+zeros L5 dec: R28 31250.00 (31250.00-62500.00) vs R27 31250.00 (31250.00-62500.00): rel +0.0%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
+zeros L9 dec: R28 31250.00 (31250.00-62500.00) vs R27 31250.00 (31250.00-62500.00): rel +0.0%, gap-share +0.0pp, inside True, overlap True -> UNMOVED
