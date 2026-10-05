@@ -1,0 +1,140 @@
+batch-union start 2026-10-05T07:19:22Z host=Darwin MacBook-Pro.lan 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:22:49 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6000 arm64
+PREPROC DIFF (adjudicate):
+29327c29327,29328
+<             } else if (!seacut && S_new + cn > M) {
+---
+>             } else if (!seacut && S_new + cn > M
+>                 ) {
+29331c29332,29333
+<                 && Cb_new + toks[i + 1u].litrun > B - 1u) {
+---
+>                 && Cb_new + toks[i + 1u].litrun > B - 1u
+>                 ) {
+      10
+MD5 (bench/air/r27flex1-union/enc-pristine.c) = 3fec8aa3274f901b1372be85936a77a2
+MD5 (src/lzmesh_enc.c) = 3860c43cdda4a71aa705583effbbdc10
+base warn: 0 md5: 525d6c8a2b174e905ea8fd079b154ed0
+union warn: 0 md5: 3d4d8b6ab269cb4450c00a74f517c081
+unit-union-default rc=0 anywhere=1074 linestart=1067 failgrep=60
+unit-union-scalar rc=0 scalar-lines=50 anywhere=1074 linestart=1067 failgrep=60
+unit-base-default rc=0 anywhere=1074 linestart=1067 failgrep=60
+rebuilt md5 base=525d6c8a2b174e905ea8fd079b154ed0 union=3d4d8b6ab269cb4450c00a74f517c081
+full17 rc=0 {
+  "cells": 12784,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 1786.1,
+  "tier": "full",
+  "seeds": [
+    0,
+    16,
+    17
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+hold rc=0 {
+  "cells": 3008,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 474.0,
+  "tier": "full",
+  "seeds": [
+    17,
+    20,
+    4
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+fresh rc=0 {
+  "cells": 3008,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 557.6,
+  "tier": "full",
+  "seeds": [
+    21,
+    24,
+    4
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+smoke1 rc=0 {
+  "cells": 1232,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 279.5,
+  "tier": "smoke",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe05"
+  ],
+  "verdict": "PASS"
+}
+smoke4 rc=0 {
+  "cells": 4928,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 216.6,
+  "tier": "smoke",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+d77 rc=0 {
+  "cells": 57904,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 3208.1,
+  "tier": "full",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+=== VERDICTS ===
+full17 12784 0 PASS
+hold 3008 0 PASS
+fresh 3008 0 PASS
+smoke1 1232 0 PASS
+smoke4 4928 0 PASS
+d77 57904 0 PASS
+batch-union end 2026-10-05T09:18:52Z
