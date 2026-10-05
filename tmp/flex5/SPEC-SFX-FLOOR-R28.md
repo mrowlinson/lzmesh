@@ -1,7 +1,7 @@
 # SPEC-SFX-FLOOR-R28 (SFX suffix-extract + dist-base floor: constructions, verdicts, no-cut)
 
 lane: r28-flex5 (sfx-spec) | base: fdd6327ba (SHIP tip) | filed: 2026-10-05T14:05Z
-status: DRAFT-pending-Q (Q1/Q2 PRELIMs owed; binding-upgrade on FORMALs; land banks as-is + upgrades)
+status: BINDING (flex5-1-FORMAL + flex5-2-FORMAL consumed by land-tail 15:2xZ; sec 6/7 upgraded)
 scope: decode-side suffix-extract + dist-base leg ONLY (T1). T2 solve-side (warmed lottery) NOT in scope (tL5d owns).
 wall: own code/profiles/research + sibling drops/FORMALs only. no Apple disasm, no teardowns, no patents, no vendor bytes.
 
@@ -38,23 +38,26 @@ wall: own code/profiles/research + sibling drops/FORMALs only. no Apple disasm, 
 - ALU-minimum argument: any variable-width mask needs shift+mask-op (≥2-3 ALU); dist needs base+combine; extract needs ld+lsr. floor = ALU-minimum + 1 memory op. F1/F2/sfxprice1-table all AT-or-ABOVE floor. r29road1 concurring figure: 1ld+~10ALU.
 - verdict: NO cut above floor. T1 = "SFX op-cut spec above priced floor?" ANSWERED: none exists (t1close1). T1 CLOSED no-vehicle.
 
-## 6. no-cut scope + reopen rule (BINDING pending Q1 FORMAL; PRELIM-quoted at land if FORMALs lag)
+## 6. no-cut scope + reopen rule (BINDING per flex5-1-FORMAL (a/b/c))
 
-- scope: T1-CLOSED covers {mask-table, F1-fold, F2-dshift, floor-minimality} JOINTLY — no remaining op-cut on this leg; algorithmic-op hunt has no specimen.
-- reopen (proposed): future SFX work needs (i) NEW specimen class (algorithmic-op, not ALU-rewrite of mask/dist/extract), (ii) price-before-burn (tip-PGO -S delta first — local -O2 micro misled once), (iii) bytes-gate local-oracle THEN slot timing, falsifier any-NEW/any-slower.
+- scope (BINDING): T1-CLOSED covers {mask-table (sfxprice1 +11/+2, L1-serialized, DO-NOT-BURN), F1-fold (VALID 2232/2232 + 8/8 smoke, PRIZELESS +7 wash + serial +1), F2-dshift (VALID 279/279, SLOWER depth 3v2, -17ld churn), floor-minimality (decleg1 FULLY FLATTENED, headroom EXHAUSTED)} JOINTLY — no remaining op-cut on this leg; algorithmic-op hunt has no specimen.
+- reopen (BINDING): future SFX work needs (i) NEW specimen class (algorithmic-op, not ALU-rewrite of mask/dist/extract), (ii) price-before-burn (tip-PGO -S delta first — local -O2 micro misled once), (iii) bytes-gate local-oracle THEN slot timing.
+- floor figure (BINDING SKIPPED-entry): 1 ld64 + 9 hot ALU + amortized bounds (~= 1ld + 9-10 ALU); 9 hot = lsr + mask(mov/lsl/bic) + dist(mov/lsl + bfxil + add + sub); 3-way concur tL5d-1-FORMAL(b) + sfxfloor1 + r29road1.
 
-## 7. u32 load-bearing tokens + PORT-CODE NOTE (token list pending Q2 FORMAL)
+## 7. u32 load-bearing tokens + PORT-CODE NOTE (BINDING per flex5-2-FORMAL (a/b/c))
 
-- pinned tokens: {`8u` base literal, u32 t, sb&31 in base-shift, low3&7 (call-site pre-mask + dist re-mask), (u32) of (y<<3)&(t-8)}.
-- PORT-CODE NOTE (do-not-sign-change list): lives in THIS spec (+ code comment in lz_u3_dist iff Q2(c) says both).
+- pinned tokens (COMPLETE, no additions): {`8u` base literal, u32 t, sb&31 in base-shift, low3&7 (call-site pre-mask + dist re-mask), (u32) of (y<<3)&(t-8)}. SPEC states 0..31 EXACT (sb=0 CLOSED 3 ways: sfxf11 0/10240 + flex5 0/10240 indep + guard-analysis 3/3).
+- PORT-CODE NOTE (do-not-sign-change list): BOTH homes — this spec + lz_u3_dist code comment (different audiences, both cheap).
+- F2 shift-by-32 footnote ACKNOWLEDGED (unreachable via guard; unshippable-form as written; verdict unaffected).
 - standing hazards: signed `8<<sb` sb>=29 = UB; F2 shift-by-32 at sb=0 = UB; low3 MUST arrive pre-masked (slow3=dsym&7 at extraction 3/3 ✓).
 
 ## 8. SKIPPED-entry draft (for land/S44; land edits + files)
 
-- S45 SFX op-cut hunt (R28 T1). CLOSED no-vehicle: F1 VALID-but-PRIZELESS (2232/2232 + 8/8 smoke; tip-PGO wash +7/-2/+2 + serial +1 depth; staged e6895ee99 DO-NOT-BURN) + F2 VALID-but-SLOWER (279/279; -17ld churn; depth 3v2) + mask-table DO-NOT-BURN (+11/+2, L1-serialized) + floor = bic-form 1ld+9-10 ALU/site (3-way concur; decleg1 shape-exhausted). Reopen: new algorithmic-op specimen + price-before-burn + bytes-then-slot. Src: SPEC-SFX-FLOOR-R28 + tL5d-1-FORMAL + batch1 + sfxf11 + sfxprice1.
+- S45 SFX op-cut: T1-CLOSED no-vehicle (floor 1ld+9-10 ALU/site bic-form; F1 VALID-but-PRIZELESS 2232/2232 + staged e6895ee99 DO-NOT-BURN; F2 VALID-but-SLOWER 279/279; mask-table DO-NOT-BURN). Reopen: (i) new algorithmic-op specimen class + (ii) price-before-burn (tip-PGO -S first) + (iii) bytes-gate local-oracle THEN slot timing. Src: tL5d-1-FORMAL + sfxfloor1. (Ledger format per flex5-1-FORMAL(a).)
 
 ## 9. reads ledger (used/ignored + reason)
 
 - USED: tL5d-1-FORMAL (F1/F2/floor verdicts, sec 2/3/5) + tL5d-2-FORMAL (T2 boundary, scope) + f1valid1 (2232 proof, sec 2) + batch1 (compiled deltas + profdata md5s, sec 2/3) + sfxf11 (F1 spec + -1/token + stack-leg read, sec 2/5) + t1close1 (T1-CLOSED + revert queue, sec 2/5) + sfxprice1 (mask-table, sec 4) + r29road1 (floor concur + R28 close-out item 2, sec 5) + leanprice1 (T2 context, scope exclusion) + flex3-p1locus1 (warmth-read pointer, no conflict: data-dep 5K vs trips) + REPORT-r28-matrix + matrix-1/2 drops (wave context, veto noted, SFX unaffected).
 - IGNORED: mL9-t4watch1 (encode-side mL5e; SFX decode-only — no mechanism overlap) + HINT-h1n1-solo-1/2 (encode splits; cited as non-overlap) + stackmath1 (encode stack; out of scope).
 - ev: tmp/flex5/{sfx_verify.c, sfxmicro_f5.c, sfxmicro_f5.s} + SPEC (this file) + tmp/LANE-R28-FLEX5.md, all on lanes/r28-r28-flex5.
+- USED (land-tail): ANSWER-r28-flex5-1-FORMAL (sec 6 BINDING) + ANSWER-r28-flex5-2-FORMAL (sec 7 BINDING).

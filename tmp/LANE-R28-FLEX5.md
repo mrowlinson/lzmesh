@@ -27,12 +27,11 @@ warmed-lottery tL5d-owned. pick sfx-spec: T1-CLOSED close-out, tL5d on T2 + shel
 - cited (sibling, consumed): F1 tip-PGO +7/-2/+2/0/0/+2 wash +1 depth (128495b7); F2 -10/-17 churn,
   depth 3v2 (5ff23742); mask-table +11/+2 L1-serialized; ubfx/bfxil 13=13 const-only.
 
-## 3. Q/A (2 filed, PRELIMs owed at commit; re-check answers/ before DONE)
+## 3. Q/A (2/2 CLOSED; FORMALs consumed by land-tail)
 
-- Q1 (floor BINDING a/b/c for S44/SKIPPED): QUESTION-r28-flex5-1. Q2 (sb=0 + u32 tokens): QUESTION-r28-flex5-2.
-- status at wrap: 0/2 (PRELIMs owed 35min+; memo backlogged on flex4/6/7; nudge sent m1791209527).
-  SPEC sec 6/7 stay DRAFT-pending-Q; upgrade DRAFT→BINDING on FORMALs per PARTIAL tail.
-- tail (land-can-do, flex1-precedent): PARTIAL-r28-flex5 filed — consume PRELIMs/FORMALs into SPEC sec 6/7 + flip status + 1 commit (~10min).
+- Q1 (floor BINDING a/b/c for S44/SKIPPED): QUESTION-r28-flex5-1 → ANSWER-r28-flex5-1-FORMAL (floor 1ld+9-10 BINDING + no-cut scope + reopen (i/ii/iii)).
+- Q2 (sb=0 + u32 tokens): QUESTION-r28-flex5-2 → ANSWER-r28-flex5-2-FORMAL (sb=0 CLOSED 3 ways + 5-token COMPLETE + BOTH homes).
+- SPEC sec 6/7 upgraded DRAFT→BINDING; sec 8 SKIPPED-entry in ledger format. PARTIAL-r28-flex5 tail DONE.
 
 ## 4. bus (all sub-1s; lane id r28-flex5 verbatim)
 
