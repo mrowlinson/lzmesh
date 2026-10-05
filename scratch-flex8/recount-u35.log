@@ -1,0 +1,6 @@
+# recount-u35 (land-tail for flex8 Q1a; 2026-10-05T15:21:59Z)
+# input: lanes/r28-r28-flex7 ab-stage1b/enc-tippgo.S (tip-ownT0, profdata b9059d594892ac8668a298c0ced24c52 == memo FULL-MD5 EXACT)
+# tool: fncount.py (r27-census.py class) lzmesh_u35_lengths
+func=lzmesh_u35_lengths lines=1545 ld=239 st=175 cbr=142 mov=138 bl=11
+# memo PGO: 1534/ld239/st175/cbr142/bl11/mov138
+# verdict: OPS EXACT 5/5; lines +11 rig-delta (directives; flex7 u37 showed +5 same class). cbr142 YES-includes hist+256-loop back-edges statically.

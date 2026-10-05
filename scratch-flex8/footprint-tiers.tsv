@@ -1,0 +1,17 @@
+tier	contents	bytes	L1D-lines-64B	differential?
+T1-scatter-hot	hist freq/f1/f2/f3 4KB + freq/combine + lens/codes/vals/tables ~2KB	6144	96	YES-iff-evicted-between-uses
+T2-transient-stack	s3 fw/par/chl/chr/q 6.5KB + rank order/nfreq/rtmp 2.5KB	9216	144	YES-iff-stack-evicted (partial?)
+T3-streaming	src stream 16KB x2 passes (hist + V2d)	32768	512	~0 (compulsory both rigs; prefetched equally)
+T3b-lens-reblend	lens[256B] x16K indexed reads in V2d	256	4	~0 (hot both rigs post-first-touch)
+TOTAL-diff-candidate	T1+T2	15360	240	one-shot bounds below
+level	latency-per-line	source	240-line-cost	vs-19us
+L1D-hit	3c ~1ns	AnandTech	0.2us	-
+L2-hit	15-18c ~5ns	7-cpu/AArch64-Explore	1.2us	16x short
+SLC-hit	~90c ~28ns	AArch64-Explore	6.6us	2.9x short
+DRAM	~96ns	7-cpu	22.7us	FITS (same decade)
+mispredict-penalty	13-14c ~4.3ns	7-cpu	-	memo 15c corroborated
+L1D-line	64B	Augury	-	memo 130-160-line class consistent
+L2-line	128B	Augury	-	-
+L1D-size	128KB P-core	AnandTech	-	128KB+ stream evicts L1D only
+L2-size	12MB shared	AnandTech	-	untouched by 128KB evictor
+SLC-size	8MB M1	community	-	untouched by 128KB evictor
