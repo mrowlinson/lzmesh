@@ -30,8 +30,9 @@ warmed-lottery tL5d-owned. pick sfx-spec: T1-CLOSED close-out, tL5d on T2 + shel
 ## 3. Q/A (2 filed, PRELIMs owed at commit; re-check answers/ before DONE)
 
 - Q1 (floor BINDING a/b/c for S44/SKIPPED): QUESTION-r28-flex5-1. Q2 (sb=0 + u32 tokens): QUESTION-r28-flex5-2.
-- status at commit: [PRELIM/FORMAL status to fill]. SPEC sec 6/7 upgrade DRAFT→BINDING on FORMALs.
-- tail if FORMALs lag (land-can-do, flex1-precedent): append FORMAL quotes to SPEC sec 6/7 + flip status + 1 commit.
+- status at wrap: 0/2 (PRELIMs owed 35min+; memo backlogged on flex4/6/7; nudge sent m1791209527).
+  SPEC sec 6/7 stay DRAFT-pending-Q; upgrade DRAFT→BINDING on FORMALs per PARTIAL tail.
+- tail (land-can-do, flex1-precedent): PARTIAL-r28-flex5 filed — consume PRELIMs/FORMALs into SPEC sec 6/7 + flip status + 1 commit (~10min).
 
 ## 4. bus (all sub-1s; lane id r28-flex5 verbatim)
 
