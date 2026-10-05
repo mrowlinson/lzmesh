@@ -1,0 +1,164 @@
+r28job1-h1n1 start 2026-10-05T13:53:56Z host=Darwin MacBookAir.lan 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:05:27 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T8103 arm64
+== pins ==
+MD5 (bench/air/r28mL9/enc-h1n1.c) = 086a5c2a76e62dea76452391e5d59644
+MD5 (src/lzmesh_enc.c) = 3fec8aa3274f901b1372be85936a77a2
+MD5 (src/lzmesh_dec.c) = 5a147a81d4df9269f52e652981dd5776
+MD5 (bench/droprep1.py) = 255ef543a4b4e99d1f06818b36291736
+PINS-OK
+== vectors (e00 fixtures, rsync-shipped, NOT in easy-ssh sync) ==
+VECTORS-OK files=      26
+== oracle-gate 24/24 ==
+vecs=24 sha=1e627ce5e114d6d7e8d8096a0a6adeb9d5f902f1e2fc60d124dd486bbe858a05
+ORACLE-GATE 24/24 GREEN
+== builds base/h1n1v ==
+base use-warnings=2 nopgo-warnings=0 profdata=b9059d594892ac8668a298c0ced24c52
+h1n1v use-warnings=2 nopgo-warnings=0 profdata=ab47e9920a4df62b0136064f27a7f8f7
+BUILDS-OK
+== IDENT 12/12 noPGO (base vs h1n1v) ==
+IDENT-h1n1v: 12/12
+== PGO-IDENT 12/12 (base-PGO vs h1n1v-PGO) ==
+PGOIDENT-h1n1v: 12/12
+IDENTS-OK
+== units base(src) ==
+unit-base-default rc=0 anywhere=1083 linestart=1076 failgrep=60
+unit-base-scalar rc=0 scalar-lines=47 anywhere=1083 linestart=1076 failgrep=60
+== units H1N1-swap (variant) ==
+unit-h1n1var-default rc=0 anywhere=1083 linestart=1076 failgrep=60
+unit-h1n1var-scalar rc=0 scalar-lines=47 anywhere=1083 linestart=1076 failgrep=60
+SRC-RESTORED md5=3fec8aa3274f901b1372be85936a77a2
+smoke1 rc=0 {
+  "cells": 1232,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 28.7,
+  "tier": "smoke",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe05"
+  ],
+  "verdict": "PASS"
+}
+smoke4 rc=0 {
+  "cells": 4928,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 116.7,
+  "tier": "smoke",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+full17 rc=0 {
+  "cells": 12784,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 313.5,
+  "tier": "full",
+  "seeds": [
+    0,
+    16,
+    17
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+hold rc=0 {
+  "cells": 3008,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 73.1,
+  "tier": "full",
+  "seeds": [
+    17,
+    20,
+    4
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+fresh rc=0 {
+  "cells": 3008,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 74.5,
+  "tier": "full",
+  "seeds": [
+    21,
+    24,
+    4
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+d77 rc=0 {
+  "cells": 57904,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 1428.5,
+  "tier": "full",
+  "seeds": [
+    0,
+    76,
+    77
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
+== -S census (base vs h1n1v, whole-file + ccmp/cset; detail = flex1) ==
+--- file line totals ---
+   76994 h1n1-keep/r28mL9/base.s
+   77219 h1n1-keep/r28mL9/h1n1v.s
+  154213 total
+--- cbnz/tbnz/cmp totals (base vs h1n1v) ---
+-n base: 
+7762
+-n h1n1v: 
+7766
+--- ccmp/cset totals (base vs h1n1v) ---
+-n base ccmp/cset: 
+293
+298
+-n h1n1v ccmp/cset: 
+294
+299
+=== VERDICTS ===
+full17 12784 0 PASS
+hold 3008 0 PASS
+fresh 3008 0 PASS
+smoke1 1232 0 PASS
+smoke4 4928 0 PASS
+d77 57904 0 PASS
+r28job1-h1n1 end 2026-10-05T14:30:26Z
