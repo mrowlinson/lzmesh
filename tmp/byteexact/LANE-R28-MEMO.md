@@ -2,7 +2,7 @@
 
 lane: r28-memo | branch: lanes/r28-r28-memo | base: fdd6327ba (R27 land2 DONE tip).
 claim: tmp/CLAIM-r28-r28-memo.md (repo). worktree: NVME wt-r28-r28-memo.
-status: Q/A 11/11 CLOSED (10 memo FORMALS + land-1 dispatcher). STAYING resident (fix lanes open; followups parked).
+status: Q/A 13/13 CLOSED (12 memo FORMALS + land-1 dispatcher). STAYING resident (fix lanes open; followups parked).
 
 ## 1. mailbox (closed)
 
@@ -15,6 +15,8 @@ status: Q/A 11/11 CLOSED (10 memo FORMALS + land-1 dispatcher). STAYING resident
 - tL5d-2: D-residency PLAUSIBLE (sole lead) > BP KILLED (5K not 50K, 8x short) > put EXONERATED.
 - flex3-1: region census spec BINDING (entry >=10K/flavor, same-sign REQUIRED; flex3 self-serve). NEEDS: census TSV.
 - land-1: dispatcher-CLOSED (memo redirected, no jurisdiction).
+- matrix-2: tL0e rule-2 VETO + streak ENDS 18 (wave bar BINDING); mL0e rule-1; mL5e +5.3 STANDS (T3 2/3+1/3); flips disclosure-only.
+- flex3-1/2: region spec BINDING; census BANKED (9/9 IDENT, R1-R4, R5/R6 cuts); V2d cut NAMED-micro (4 write-through stp/iter -> local-acc, ~0.04%, bytes+BANK); beds flex3-next. NEEDS: bed verdicts.
 drops: f1valid1 (F1 2232/2232) + rigvalid1 (4/4 EXACT + land-pin) + batch1 (5-arm prices).
 reads: all 12 r27-memo drops + 6 R27 FORMALS + S44 + flex2-stackmath1 + h1n1-solo-1 + leanprice1/t2design1/t2mech1/t3poskill1 + mL9-h1n1regen1 (via msg).
 
