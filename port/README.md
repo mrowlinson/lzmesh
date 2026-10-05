@@ -59,8 +59,9 @@ gate-primary; R28 re-measured +22.0/+19.3 on the ship tip (window
 note: different nulls — gate null + R27 anchors vs R28 ship-tip null;
 R28 null is the R28 primary; gap-share stays gate-primary per memo
 FORMAL, no R28-anchor recompute); ship numbers now in tables below).
-[LAND: R28 ship sentence per land ruling (mL9-T1 + tL5d-T2
-land-ruling pending).] Both sides in-process: port `bench/bench.c` vs Apple
+R28 HELD (no ship: H1N1 micro banked bytes-only, SFX/stack/v2d
+CLOSED, canon/hist/layenc staged for R29; detail in history). Both
+sides in-process: port `bench/bench.c` vs Apple
 `bench/abench` (same harness, no fork+exec+pipe floor).
 
 Encode, port / Apple:
@@ -104,9 +105,9 @@ Ships to date (per-wave detail in [WAVES.md](WAVES.md)):
 | R27 | tL5d-d1 L0-ship | text+mixed L0 dec (rel +20.1/+17.9, gap-share +31.8/+21.4pp) |
 
 No-ship waves (holds/kills, detail in history): R7 (matrix fold
-only), R14, R16, R19, R20, R21, R22, R25, R26.
+only), R14, R16, R19, R20, R21, R22, R25, R26, R28.
 
-Full per-wave history (R27–R4, newest first): [WAVES.md](WAVES.md).
+Full per-wave history (R28–R4, newest first): [WAVES.md](WAVES.md).
 Future land folds append new waves there; this section keeps only
 current standings.
 
@@ -144,8 +145,8 @@ R28 −2.3; no PGO-stack variant with tL0e SEP-slower ships).
 Text-256k enc L1/L5/L9 +10.2/+4.7/+3.8% SEPARATED; mixed-enc L1/L5
 +5.1/+5.3% SEPARATED (L1 OV→SEP reprice, L5 STANDS T3-clean gap
 2.61 — run5/run7 both in-pack, no recurrence; see
-`tmp/matrix-r28/pgo/ev/cmp-pgo.txt` [LAND: verify path at matrix
-commit]) with L9 +4.4% OVERLAP; text-dec L1/L5/L9 +1.8/+5.9/+6.2%
+`tmp/matrix-r28/pgo/cmp-pgo.txt`) with L9 +4.4% OVERLAP;
+text-dec L1/L5/L9 +1.8/+5.9/+6.2%
 OVERLAP (L5/L9 SEP→OV ship-explained); mixed-dec L1/L5/L9
 −1.0/+7.1/+4.5% OVERLAP (NO-CLAIM).
 Caveats: mixed L0 enc −3.4% OVERLAP carries a rule-1 flagged
@@ -156,15 +157,15 @@ text/mixed dec L0 −0.6/−1.2% OVERLAP (NO-CLAIM); zeros all OVERLAP
 Byte-identity holds under PGO: PGO-binary enc == normal enc 12/12.
 
 Sources: every cell traces to
-`tmp/matrix-r28/ev/cmp-matrix.txt` [LAND: verify path at matrix
-commit] (bands + n + verdicts), reproducible byte-identically from
-`ev/matrix/` run TSVs; PGO from `tmp/matrix-r28/pgo/ev/cmp-pgo.txt` +
-`gated-pgoab/` [LAND: same]; exact-cap from
+`tmp/matrix-r28/matrix-ev/cmp-matrix.txt`
+(bands + n + verdicts), reproducible byte-identically from
+`tmp/matrix-r28/matrix-ev/matrix/` run TSVs; PGO from
+`tmp/matrix-r28/pgo/cmp-pgo.txt` +
+`tmp/matrix-r28/pgo/gated-pgoab/`; exact-cap from
 `tmp/matrix-r12/exactcap/cmp-exactcap.txt` (not re-run R28; R12 cite
 retained).
-Gate: load1 < 16, 0 refusals on all runs (matrix 1.29
-[LAND: range per matrix LANE], pgoab 1.44–1.48), pin
-`taskpolicy-t0l0`.
+Gate: load1 < 16, 0 refusals on all runs (matrix 1.12–2.03,
+pgoab 1.44–1.48), pin `taskpolicy-t0l0`.
 Method: `docs/PERF.md` + `bench/GATED-PROTOCOL.md`; Apple
 harness: in-process `bench/abench`.
 
