@@ -1,0 +1,10 @@
+PASS cli e00
+PASS cli e01
+PASS cli e05
+PASS cli e09
+PASS cli determinism
+PASS cli garbage-e00
+PASS cli garbage-e01
+PASS cli garbage-e05
+PASS cli garbage-e09
+PASS cli empty-enc
