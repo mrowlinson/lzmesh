@@ -51,10 +51,10 @@ The 5 are byte-identical before and after the gating merge
 
 Throughput in MiB/s, medians over n=70 (10 gated runs × 7 reps,
 interleaved port-vs-Apple, same box back-to-back), MacBookAir M1,
-Apple clang 21 `-O2 -std=c11`. Tables read the R25 matrix on the
+Apple clang 21 `-O2 -std=c11`. Tables read the R26 matrix on the
 R24 SHIP tip (`port/src/lzmesh_enc.c` md5 3fec8aa3,
-`port/src/lzmesh_dec.c` md5 0dae2df4; R25 changed no code — both
-hunters held — so the fresh R25 re-measure is current). Both
+`port/src/lzmesh_dec.c` md5 0dae2df4; R25–R26 changed no code — all
+hunters held — so the fresh R26 re-measure is current). Both
 sides in-process: port `bench/bench.c` vs Apple `bench/abench`
 (same harness, no fork+exec+pipe floor).
 
@@ -62,22 +62,22 @@ Encode, port / Apple:
 
 | corpus | L0 | L1 | L5 | L9 |
 |--------|----|----|----|----|
-| text-256k | 483.09 / 953.00 | 137.51 / 324.68 | 105.75 / 245.82 | 87.97 / 226.96 |
-| mixed-128k | 399.36 / 862.07 | 187.27 / 459.56 | 140.45 / 348.19 | 112.01 / 296.91 |
-| zeros-64k | 1524.39 / 2016.13 | 2976.19 / 5208.33 | 2976.19 / 5008.01 | 2976.19 / 905.80 |
+| text-256k | 482.63 / 968.98 | 137.51 / 325.10 | 105.91 / 245.82 | 87.78 / 226.86 |
+| mixed-128k | 401.93 / 862.07 | 186.85 / 461.25 | 140.37 / 350.14 | 112.56 / 296.21 |
+| zeros-64k | 1524.39 / 2016.13 | 2976.19 / 5208.33 | 2976.19 / 5208.33 | 2976.19 / 939.90 |
 
 Decode, port / Apple (each side decodes its own bytes):
 
 | corpus | L0 | L1 | L5 | L9 |
 |--------|----|----|----|----|
-| text-256k | 1278.78 / 2168.22 | 826.45 / 1404.49 | 825.08 / 1515.15 | 818.33 / 1543.21 |
-| mixed-128k | 1262.63 / 2314.81 | 1190.48 / 2450.98 | 1582.28 / 2604.17 | 1462.04 / 2403.85 |
+| text-256k | 1285.36 / 2201.92 | 830.56 / 1412.43 | 827.81 / 1524.39 | 825.08 / 1543.21 |
+| mixed-128k | 1262.63 / 2314.81 | 1190.48 / 2450.98 | 1602.56 / 2659.57 | 1453.68 / 2403.85 |
 | zeros-64k | 62500.00 / 31250.00 | 31250.00 / 5681.82 | 31250.00 / 5681.82 | 31250.00 / 5681.82 |
 
-Standings (R25 gaps, port vs Apple): the worst six cells are all
-encode — mixed L9 −62.3%, text L9 −61.2%, mixed L5 −59.7%,
-mixed L1 −59.3%, text L1 −57.6%, text L5 −57.0% (all SEPARATED).
-Decode trails worst on mixed L1 −51.4% and text L9 −47.0%.
+Standings (R26 gaps, port vs Apple): the worst six cells are all
+encode — mixed L9 −62.0%, text L9 −61.3%, mixed L5 −59.9%,
+mixed L1 −59.5%, text L1 −57.7%, text L5 −56.9% (all SEPARATED).
+Decode trails worst on mixed L1 −51.4% and text L9 −46.5%.
 
 Ships to date (per-wave detail in [WAVES.md](WAVES.md)):
 
@@ -98,23 +98,23 @@ Ships to date (per-wave detail in [WAVES.md](WAVES.md)):
 | R24 | tL5d pure-T0-PGO | text L5 dec (build-only, zero src delta) |
 
 No-ship waves (holds/kills, detail in history): R7 (matrix fold
-only), R14, R16, R19, R20, R21, R22, R25.
+only), R14, R16, R19, R20, R21, R22, R25, R26.
 
-Full per-wave history (R25–R4, newest first): [WAVES.md](WAVES.md).
+Full per-wave history (R26–R4, newest first): [WAVES.md](WAVES.md).
 Future land folds append new waves there; this section keeps only
 current standings.
 
 Reading the gap (both sides in-process, no pipe floor):
 
 - Apple ahead on all 16 text/mixed codec cells (all SEPARATED,
-  gaps −39.2% to −62.3%): real port deficits, the optimization
-  frontier. Text L0 enc carries wide bands (median 483.09,
-  band 392.46–488.38, Apple wide too 845.69–1082.25 — sprawl, not
-  signal; holds cross-run (474.83→483.09 R24→R25, bands
+  gaps −39.5% to −62.0%): real port deficits, the optimization
+  frontier. Text L0 enc carries wide bands (median 482.63,
+  band 383.83–489.24, Apple wide too 851.19–1077.59 — sprawl, not
+  signal; holds cross-run (483.09→482.63 R25→R26, bands
   overlap)).
 - Zeros cells are timer-floor artifacts (NO-CLAIM): enc medians
   flip between 2976/3125 quanta run to run; zeros L0 dec reads
-  n=64/70 (ns==0 samples dropped by the cmp filter) OVERLAP;
+  n=63/70 (ns==0 samples dropped by the cmp filter) OVERLAP;
   L1/L5/L9 dec +450.0% x3 SEPARATED-port is pure
   quantum artifact, not a speed claim (median flip back
   62500→31250 inside the same band).
@@ -126,33 +126,33 @@ OK, 12/12 both directions; not ship-introduced). Every wave
 re-verifies the same 9/12 IDENT + 3 mixed DIVs on its ship and
 HOLD stacks (FULL/HOLD/FRESH 0 NEW base-vs-ship direct,
 lane-gated + land-verified); DIV lines byte-identical every
-round, md5 5d68b09c R12–R25. Sizes within 3 B,
+round, md5 5d68b09c R12–R26. Sizes within 3 B,
 so dec-timing inputs are size-matched.
 
 PGO is opt-in and build-only (`make pgo`; the default build tree
 is untouched, no source change). Re-measured on this tree (Air,
-interleaved --ab, n=70, 6SEP/18OVER, 6 faster, 0 slower, 16th
-straight 0-slower round): text-256k enc L1/L5/L9 +10.3/+4.7/+4.1%
-SEPARATED; mixed-enc L1/L5/L9 +4.3/+5.4/+4.2% (L5 SEPARATED, L1/L9
-OVERLAP — mL9e SEP→OV on a 0.04 noise sliver; see
-`tmp/matrix-r25/pgo/ev/cmp-pgo.txt`); text-dec L1/L5/L9
-+4.7/+8.4/+8.4% (L5/L9 SEPARATED, L1 OVERLAP); mixed-dec L1/L5/L9
-+4.0/+8.6/+7.7% OVERLAP (NO-CLAIM).
+interleaved --ab, n=70, 5SEP/19OVER, 5 faster, 0 slower, 17th
+straight 0-slower round): text-256k enc L1/L5/L9 +10.2/+4.7/+4.1%
+SEPARATED; mixed-enc L1/L5/L9 +4.6/+5.1/+3.9% all OVERLAP (mL5e
+SEP→OV on a 0.90 run5-tail overlap; see
+`tmp/matrix-r26/pgo/ev/cmp-pgo.txt`); text-dec L1/L5/L9
++4.5/+7.9/+8.2% (L5/L9 SEPARATED, L1 OVERLAP); mixed-dec L1/L5/L9
++4.0/+9.3/+7.0% OVERLAP (NO-CLAIM).
 Caveats: none SEPARATED-slower on the std rig — L0 PGO headroom
-now ~0 on both sides (text L0 enc −1.2% / mixed L0 enc −2.5%
+now ~0 on both sides (text L0 enc −1.3% / mixed L0 enc −2.5%
 OVERLAP; static diet only, no PGO-stack left on L0); text/mixed
 dec L0 −0.5/−1.0% OVERLAP (NO-CLAIM); zeros all OVERLAP (timer
-floor); drop-1 secondary shows a PGO-inherited tL0e −1.1%
+floor); drop-1 secondary shows a PGO-inherited tL0e −1.2%
 SEP-slower lean (flagged limitation, std primary clean).
 Byte-identity holds under PGO: PGO-binary enc == normal enc 12/12.
 
 Sources: every cell traces to
-`tmp/matrix-r25/ev/cmp-matrix.txt` (bands + n +
+`tmp/matrix-r26/ev/cmp-matrix.txt` (bands + n +
 verdicts), reproducible byte-identically from `ev/matrix/`
-run TSVs; PGO from `tmp/matrix-r25/pgo/ev/cmp-pgo.txt` + `gated-pgoab/`;
+run TSVs; PGO from `tmp/matrix-r26/pgo/ev/cmp-pgo.txt` + `gated-pgoab/`;
 exact-cap from `tmp/matrix-r12/exactcap/cmp-exactcap.txt`.
-Gate: load1 < 16, 0 refusals on all runs (matrix 1.15–2.44,
-pgoab 1.31–1.34, xcap 1.10–1.35), pin `taskpolicy-t0l0`.
+Gate: load1 < 16, 0 refusals on all runs (matrix 1.11–1.38,
+pgoab 1.30–1.59, xcap 1.10–1.35), pin `taskpolicy-t0l0`.
 Method: `docs/PERF.md` + `bench/GATED-PROTOCOL.md`; Apple
 harness: in-process `bench/abench`.
 

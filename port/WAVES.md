@@ -1,4 +1,4 @@
-# Performance wave history (R25–R4, newest first)
+# Performance wave history (R26–R4, newest first)
 
 Per-wave Performance folds moved out of `README.md` (R26 docs
 consolidation, verbatim). Each entry keeps its original wording,
@@ -8,6 +8,28 @@ section as it read when the wave landed; current standings live
 there now. Coverage: every wave entry ever folded (R25 down to
 R4; no R5 entry was ever recorded). Future waves append new
 entries at the top; `README.md` keeps only current standings.
+
+<a id="r26"></a>
+## R26
+
+R26 holds both flagships (0 SHIPs, 2 HOLDs, zero src delta, tree==tip):
+tL5d HOLD d1 (G1 n=35 warmed-primary +1.5% OV + tL0e −1.3% SEP-slower
+primary veto; std-stack +3.3% OV reproduces B1B2a EXACTLY; code +4.9% SEP
+banked 35/35; rel +1.5pts / gap-share +0.9pp warmed; D3 KILLED −4.3 +
+unfused; full KILLED −3.4 SEP-slower; L0 tL0d +19.5% banked, FRESH gate
+owed; banked d1, src NOT merged) + mL9 HOLD (B-pre n=14 P3 Os-flush mL9e
++2.4% OV / mL0e +5.5% SEP / tL0e −1.0% wrong-way RED, P3 KILLED; A
+no-vehicle + C no-candidate, 0 unauthorized burns; h3fact banked-unproven;
+runscan seed VOID 4x-concur, CLOSED ever; src reverted). Fresh R26 24-cell
+matrix (hold tip, n=70, 23 SEP / 1 OV, DIV md5 5d68b09c == R12-R25): top-6
+enc order identical (mL9e −62.0 #1 / tL9e −61.3 / mL5e −59.9 / mL1e −59.5 /
+tL1e −57.7 / tL5e −56.9; SHIP-CONFIRM tL5d EXACT +0.0/+0.0 + tL9d +0.8/+0.4;
+HOLD reconfirm B1B2a +0.3/+0.2 + V0 +0.5/+0.2; L5-neutral 8th round). Memo
+dark, covered (Q/A 1/1+ADD1 sidecar+memosc). PGO 5/19 17th straight
+0-slower round (mL5e SEP→OV on 0.90 run5-tail). Docs: README history split
+to WAVES.md. Evidence: branch lanes (`lanes/r26-mL9`, `lanes/r26-tL5d`,
+`lanes/r26-matrix`, `lanes/r26-dispatch`, `lanes/r26-docs`) + drops + land
+re-runs `tmp/r26land/`.
 
 <a id="r25"></a>
 ## R25
