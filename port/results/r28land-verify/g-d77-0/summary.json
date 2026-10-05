@@ -1,0 +1,19 @@
+{
+  "cells": 9776,
+  "fail_cells": 0,
+  "buckets": {},
+  "seconds": 238.3,
+  "tier": "full",
+  "seeds": [
+    0,
+    12,
+    13
+  ],
+  "selectors": [
+    "0xe00",
+    "0xe01",
+    "0xe05",
+    "0xe09"
+  ],
+  "verdict": "PASS"
+}
