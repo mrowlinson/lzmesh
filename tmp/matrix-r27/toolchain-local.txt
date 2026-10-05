@@ -1,0 +1,2 @@
+local toolchain (probe-only, no local build per AIR-MAX): macOS 27.0.1 / Apple clang 21.0.0 == Air 27.0.1/clang 21.0.0 (same major+minor).
+Air BUILD-MATRIX-OK rc=0 warn=0 is the compile gate (R27 base src md5-identical to R26 green build).
