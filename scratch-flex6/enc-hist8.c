@@ -8893,13 +8893,13 @@ static int lzmesh_u35_lengths(const uint8_t *s, size_t n, uint8_t *lens,
      * under ~700B (L1 per-block litbufs; PMU +1.8% cyc mixed-L1
      * ungated) => scalar-verbatim under 1024B, 4-lane above.
      * Matrix L0 blocks are all >= 16385B (prize intact). */
-    if ((unsigned)n < 1024u) {
+    if ((unsigned)n < 4096u) {
         for (i = 0u; i < 256u; i++)
             freq[i] = 0u;
         for (i = 0u; i < (unsigned)n; i++)
             freq[s[i]]++;
     } else {
-        /* R28-FLEX6 B-hist 8-lane arm (N-gate PLACEHOLDER, Q1b pending;
+        /* R28-FLEX6 B-hist 8-lane arm (N-gate 4096 MEASURED skewed-XOVER, Q1b FORMAL; hist-x2.out;
          * +7KB stack tables; reg-spill risk noted per flex3 drop). */
         for (i = 0u; i < 256u; i++) {
             freq[i] = 0u;

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # mk_hist.py: generate enc-hist2.c / enc-hist8.c (B-hist lane-dial arms) from base.
 # 2-lane: freq+f1, x2 unroll. 8-lane: freq+f1..f7, x8 unroll (7KB extra stack noted).
-# N-gate: PLACEHOLDER 1024 both arms (Q1b rule pending memo BINDING; re-tune = 1 line).
+# N-gate: MEASURED per-arm (land-tail, Q1b FORMAL): 2048 (2-lane) / 4096 (8-lane),
+# skewed-input XOVER (hist-x.c v2, hist-x2.out). re-tuned post-generation
+# (1 line/arm in enc-hist*.c; generator emits arms only, gate is base line).
 # 1-lane == existing scalar path (no new code). sums-commute => bytes-identical family.
 # usage: python3 mk_hist.py (run from worktree root)
 SRC = "port/src/lzmesh_enc.c"

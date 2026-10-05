@@ -23,11 +23,27 @@ worktree: NVME wt-r28-r28-flex6. posture: ZERO-Air static (slot HELD mL9 T1 all 
 - B-canon: bytes GREEN (12/12 IDENT, md5 == base EXACT) + differential 10000/10000 IDENT (2 seeds x 5000, 650 Kraft-exact success-path/seed) + RFC 1951 verbatim recurrence corroboration. failure-path partial-order unread at all 12 call sites (verified). => STATIC-DONE, timing-worthy (slot tail). HINT-canon-hist1.
 - B-hist2/hist8: bytes GREEN (12/12 IDENT each + RT + units + smoke). N-gates PLACEHOLDER 1024 (Q1b rule pending; 1-line re-tune). => STATIC-DONE, timing-worthy (slot tail). HINT-canon-hist1.
 
-## 4. Q/A (2/0 at wrap; PRELIMs owed by memo)
+## 4. Q/A (2/2 CLOSED; consumed by land-tail 15:4xZ)
 
-- Q1 (bed-vehicle auth: v2d-concur/BANK-slot + hist-N-gate-rule + canon-failpath): Q1a MOOT (v2d closed), Q1b + Q1c open.
-- Q2 (FORMAL(b) -S-shape reconcile + v2d disposition): open. flex6 evidence stands as filed.
-- tail (land/R29 or memo FORMALs): consume PRELIMs (re-tune hist gates per rule; record canon concur + v2d disposition) + append to this LANE + 1 commit (~10min). NO slot needed for tail.
+- Q1 → ANSWER-r28-flex6-1-PRELIM + FORMAL(BINDING): (a) v2d construction
+  concurred, CUT VOID, bank NOTE (SKIPPED row format; r29road1 L2 STALE).
+  (b) hist N-gate = MEASURED per-arm re-tune (seed-only model; 1024 MUST NOT
+  ship; 8-lane ALLOWED; 1-lane DEDUPE; hist2/8 TIMING-WORTHY slot tail).
+  (c) canon vehicle + failure-path CONCURRED (12/12 sites + 10K diff + RFC),
+  TIMING-WORTHY.
+- Q2 → ANSWER-r28-flex6-2-PRELIM + FORMAL(BINDING): FORMAL(b) shape REFUTED
+  (read error, 2v1 + mechanism + behavioral proof; memo own -S NOT RUN with
+  cause); B-v2d CLOSED compiler-subsumed, DO-NOT-BANK vehicle (GREEN kept
+  as EVIDENCE); PGO-churn-class precedent carried.
+- re-tune (land, prescreen capped, Air-measured): hist-x.c v1 uniform =
+  NO XOVER ≤32K (worst case, lanes never win random); v2 skewed text-like =
+  XOVER lane2=2048 / lane4=2048 / lane8=4096 (correct=OK both inputs).
+  gates set 2048 (hist2) / 4096 (hist8), 1 line/arm; 2nd hist site
+  untouched (base 4-lane scope). NOTE: shipped 4-lane gate 1024 fires
+  below measured 2048 on skewed input — flagged, NOT changed (shipped code).
+- bytes-gate post-retune GREEN: hist2 fail=0 (12/12 IDENT + RT + units +
+  smoke 10; warn-arm=3 PRE-EXISTING remote-clang, delta 0) + hist8 fail=0
+  (warn-arm=0). prescreen scratch cleaned. PARTIAL-r28-flex6 tail DONE.
 
 ## 5. bus (all sub-1s acked)
 
