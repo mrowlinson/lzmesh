@@ -1,0 +1,14 @@
+PASS  s3 fire s06-e05 oracle-ident 91B
+PASS  s3 fire s12-e05 oracle-ident 92B
+PASS  v1r1 fire s02-e01 oracle-ident 128B
+PASS  v2small fire s00-e05 oracle-ident 3792B
+PASS  vc veto s11-e09 oracle-ident 42B
+PASS  w lane0-minoverlap s04n1000-e01 oracle-ident 563B
+PASS  x btab-lastL1 s03-e01 oracle-ident 8087B
+PASS  x v1vact-v2tok12 s18n128-e01 oracle-ident 90B
+PASS  aa fixpt-v1h3 s18n65536-e01 oracle-ident 33090B
+PASS  aa btab-lastL2 s17n1025-e05 oracle-ident 95B
+PASS  aa btab-lastL2 s17n1025-e09 oracle-ident 95B
+PASS  aa u30l1decline s18n256-e01 oracle-ident 49B
+---
+s3padsim: pass=12 fail=0

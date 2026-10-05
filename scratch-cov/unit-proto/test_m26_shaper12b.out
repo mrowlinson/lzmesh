@@ -1,0 +1,18 @@
+PASS  shaper12b-comp Le01 A14+X2+B14 n=30
+PASS  shaper12b-comp Le01 X1+Y1+A13+B13-lead11 n=28
+PASS  shaper12b-comp Le01 A13+X1+Y1+B13-G2-11 n=28
+PASS  shaper12b-comp Le05 A14+X2+B14 n=30
+PASS  shaper12b-comp Le05 X1+Y1+A13+B13-lead11 n=28
+PASS  shaper12b-comp Le05 A13+X1+Y1+B13-G2-11 n=28
+PASS  shaper12b-comp Le09 A14+X2+B14 n=30
+PASS  shaper12b-comp Le09 X1+Y1+A13+B13-lead11 n=28
+PASS  shaper12b-comp Le09 A13+X1+Y1+B13-G2-11 n=28
+PASS  shaper12b-comp Le05 A9+X2+B9+C9 n=29
+PASS  shaper12b-comp Le05 X1+A14+Y2+B14 n=31
+PASS  shaper12b-comp Le05 A300+X2+B12 n=314
+PASS  shaper12b-L0 A14+X2+B14 n=30
+PASS  shaper12b-L0 X1+Y1+A13+B13 n=28
+PASS  shaper12b-L0 A13+X1+Y1+B13 n=28
+PASS  shaper12b-cap
+---
+m26-shaper12b: pass=16 fail=0

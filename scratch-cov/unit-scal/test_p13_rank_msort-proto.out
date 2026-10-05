@@ -1,0 +1,2 @@
+PASS  rank-msort 4006/4006 ident
+rankmsort: cases=4006 mism=0 pass=1 fail=0

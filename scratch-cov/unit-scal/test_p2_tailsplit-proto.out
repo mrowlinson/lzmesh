@@ -1,0 +1,10 @@
+PASS  litclose-single seed=deadbeef n=16393
+PASS  litclose-single seed=deadbeef n=16394
+PASS  litclose-single seed=deadbeef n=16402
+PASS  litclose-split seed=deadbeef n=16403
+PASS  litclose-single seed=11111111 n=16393
+PASS  litclose-single seed=11111111 n=16394
+PASS  litclose-single seed=11111111 n=16402
+PASS  litclose-split seed=11111111 n=16403
+---
+p2-tailsplit: pass=8 fail=0

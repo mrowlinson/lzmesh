@@ -1,0 +1,23 @@
+PASS  shaper12cd-comp Le01 A1-X1+Y1+Z1+A30 n=33
+PASS  shaper12cd-comp Le01 B-A20+X1+Y1+Z1+B12 n=35
+PASS  shaper12cd-comp Le01 C-X1+A20+Y1+Z1+W1+B12 n=36
+PASS  shaper12cd-comp Le01 LR-X1+Y1+Z1+A10+B10+C10 n=33
+PASS  shaper12cd-comp Le01 E-A300+X1+Y1+Z1+B12 n=315
+PASS  shaper12cd-comp Le05 A1-X1+Y1+Z1+A30 n=33
+PASS  shaper12cd-comp Le05 B-A20+X1+Y1+Z1+B12 n=35
+PASS  shaper12cd-comp Le05 C-X1+A20+Y1+Z1+W1+B12 n=36
+PASS  shaper12cd-comp Le05 LR-X1+Y1+Z1+A10+B10+C10 n=33
+PASS  shaper12cd-comp Le05 E-A300+X1+Y1+Z1+B12 n=315
+PASS  shaper12cd-comp Le09 A1-X1+Y1+Z1+A30 n=33
+PASS  shaper12cd-comp Le09 B-A20+X1+Y1+Z1+B12 n=35
+PASS  shaper12cd-comp Le09 C-X1+A20+Y1+Z1+W1+B12 n=36
+PASS  shaper12cd-comp Le09 LR-X1+Y1+Z1+A10+B10+C10 n=33
+PASS  shaper12cd-comp Le09 E-A300+X1+Y1+Z1+B12 n=315
+PASS  shaper12cd-L0 A1 n=33
+PASS  shaper12cd-L0 B n=35
+PASS  shaper12cd-L0 C n=36
+PASS  shaper12cd-L0 LR n=33
+PASS  shaper12cd-L0 E n=315
+PASS  shaper12cd-cap
+---
+m30-shaper12cd: pass=21 fail=0

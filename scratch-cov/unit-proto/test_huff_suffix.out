@@ -1,0 +1,20 @@
+PASS  base shape
+PASS  huf lit
+PASS  huf tok
+PASS  huf len
+PASS  res lit3
+PASS  res lit7
+PASS  res tok3
+PASS  res len5
+PASS  res dist3-c0
+PASS  c0 dist-repeat
+PASS  c0 dist-huf
+PASS  C8 tok0
+PASS  C9 tok>ds
+PASS  C10 len>ds
+PASS  C11 lit>ds
+PASS  C12 dist>tok
+PASS  modes hibits
+PASS  C13 d>w
+---
+huff-suffix: pass=18 fail=0

@@ -1,0 +1,133 @@
+PASS  invalid-level 0x0
+PASS  invalid-level 0x1
+PASS  invalid-level 0x5
+PASS  invalid-level 0x9
+PASS  invalid-level 0xe02
+PASS  invalid-level 0xe0f
+PASS  invalid-level 0x100
+PASS  invalid-level 0x1e05
+PASS  invalid-level 0x100e05
+PASS  invalid-level 0xffffffff
+PASS  invalid-level 0xfffffffb
+PASS  roundtrip Le00 empty n=0
+PASS  roundtrip Le00 n1-zero n=1
+PASS  roundtrip Le00 n1-ff n=1
+PASS  roundtrip Le00 arun-1000 n=1000
+PASS  roundtrip Le00 uni-2 n=128
+PASS  roundtrip Le00 uni-3 n=192
+PASS  roundtrip Le00 uni-4 n=256
+PASS  roundtrip Le00 uni-5 n=320
+PASS  roundtrip Le00 uni-16 n=512
+PASS  roundtrip Le00 uni-17 n=544
+PASS  roundtrip Le00 uni-256 n=2048
+PASS  roundtrip Le00 skew-exp64 n=4080
+PASS  roundtrip Le00 fib20 n=28655
+PASS  roundtrip Le00 rare1 n=4096
+PASS  roundtrip Le00 full256x16 n=4096
+PASS  roundtrip Le00 text-like n=2048
+PASS  roundtrip Le00 xorshift-3000 n=3000
+PASS  roundtrip Le00 zeros-21 n=21
+PASS  roundtrip Le00 zeros-22 n=22
+PASS  roundtrip Le00 zeros-256 n=256
+PASS  roundtrip Le00 zeros-4096 n=4096
+PASS  determinism Le00 skew-exp64 n=4080
+PASS  determinism Le00 fib20 n=28655
+PASS  determinism Le00 xorshift-3000 n=3000
+PASS  scratch Le00 skew-exp64 n=4080
+PASS  scratch Le00 text-like n=2048
+PASS  undersize Le00 text-like n=2048
+PASS  refusal Le00 text-like n=2048
+PASS  comp-emit Le00 zeros-4096 n=4096
+PASS  comp-emit Le00 fib20 n=28655
+PASS  roundtrip Le01 empty n=0
+PASS  roundtrip Le01 n1-zero n=1
+PASS  roundtrip Le01 n1-ff n=1
+PASS  roundtrip Le01 arun-1000 n=1000
+PASS  roundtrip Le01 uni-2 n=128
+PASS  roundtrip Le01 uni-3 n=192
+PASS  roundtrip Le01 uni-4 n=256
+PASS  roundtrip Le01 uni-5 n=320
+PASS  roundtrip Le01 uni-16 n=512
+PASS  roundtrip Le01 uni-17 n=544
+PASS  roundtrip Le01 uni-256 n=2048
+PASS  roundtrip Le01 skew-exp64 n=4080
+PASS  roundtrip Le01 fib20 n=28655
+PASS  roundtrip Le01 rare1 n=4096
+PASS  roundtrip Le01 full256x16 n=4096
+PASS  roundtrip Le01 text-like n=2048
+PASS  roundtrip Le01 xorshift-3000 n=3000
+PASS  roundtrip Le01 zeros-21 n=21
+PASS  roundtrip Le01 zeros-22 n=22
+PASS  roundtrip Le01 zeros-256 n=256
+PASS  roundtrip Le01 zeros-4096 n=4096
+PASS  determinism Le01 skew-exp64 n=4080
+PASS  determinism Le01 fib20 n=28655
+PASS  determinism Le01 xorshift-3000 n=3000
+PASS  scratch Le01 skew-exp64 n=4080
+PASS  scratch Le01 text-like n=2048
+PASS  undersize Le01 text-like n=2048
+PASS  refusal Le01 text-like n=2048
+PASS  comp-emit Le01 zeros-4096 n=4096
+PASS  comp-emit Le01 fib20 n=28655
+PASS  roundtrip Le05 empty n=0
+PASS  roundtrip Le05 n1-zero n=1
+PASS  roundtrip Le05 n1-ff n=1
+PASS  roundtrip Le05 arun-1000 n=1000
+PASS  roundtrip Le05 uni-2 n=128
+PASS  roundtrip Le05 uni-3 n=192
+PASS  roundtrip Le05 uni-4 n=256
+PASS  roundtrip Le05 uni-5 n=320
+PASS  roundtrip Le05 uni-16 n=512
+PASS  roundtrip Le05 uni-17 n=544
+PASS  roundtrip Le05 uni-256 n=2048
+PASS  roundtrip Le05 skew-exp64 n=4080
+PASS  roundtrip Le05 fib20 n=28655
+PASS  roundtrip Le05 rare1 n=4096
+PASS  roundtrip Le05 full256x16 n=4096
+PASS  roundtrip Le05 text-like n=2048
+PASS  roundtrip Le05 xorshift-3000 n=3000
+PASS  roundtrip Le05 zeros-21 n=21
+PASS  roundtrip Le05 zeros-22 n=22
+PASS  roundtrip Le05 zeros-256 n=256
+PASS  roundtrip Le05 zeros-4096 n=4096
+PASS  determinism Le05 skew-exp64 n=4080
+PASS  determinism Le05 fib20 n=28655
+PASS  determinism Le05 xorshift-3000 n=3000
+PASS  scratch Le05 skew-exp64 n=4080
+PASS  scratch Le05 text-like n=2048
+PASS  undersize Le05 text-like n=2048
+PASS  refusal Le05 text-like n=2048
+PASS  comp-emit Le05 zeros-4096 n=4096
+PASS  comp-emit Le05 fib20 n=28655
+PASS  roundtrip Le09 empty n=0
+PASS  roundtrip Le09 n1-zero n=1
+PASS  roundtrip Le09 n1-ff n=1
+PASS  roundtrip Le09 arun-1000 n=1000
+PASS  roundtrip Le09 uni-2 n=128
+PASS  roundtrip Le09 uni-3 n=192
+PASS  roundtrip Le09 uni-4 n=256
+PASS  roundtrip Le09 uni-5 n=320
+PASS  roundtrip Le09 uni-16 n=512
+PASS  roundtrip Le09 uni-17 n=544
+PASS  roundtrip Le09 uni-256 n=2048
+PASS  roundtrip Le09 skew-exp64 n=4080
+PASS  roundtrip Le09 fib20 n=28655
+PASS  roundtrip Le09 rare1 n=4096
+PASS  roundtrip Le09 full256x16 n=4096
+PASS  roundtrip Le09 text-like n=2048
+PASS  roundtrip Le09 xorshift-3000 n=3000
+PASS  roundtrip Le09 zeros-21 n=21
+PASS  roundtrip Le09 zeros-22 n=22
+PASS  roundtrip Le09 zeros-256 n=256
+PASS  roundtrip Le09 zeros-4096 n=4096
+PASS  determinism Le09 skew-exp64 n=4080
+PASS  determinism Le09 fib20 n=28655
+PASS  determinism Le09 xorshift-3000 n=3000
+PASS  scratch Le09 skew-exp64 n=4080
+PASS  scratch Le09 text-like n=2048
+PASS  undersize Le09 text-like n=2048
+PASS  refusal Le09 text-like n=2048
+PASS  comp-emit Le09 zeros-4096 n=4096
+PASS  comp-emit Le09 fib20 n=28655
+---
+roundtrip: pass=131 fail=0 xfail=0

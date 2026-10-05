@@ -1,0 +1,7 @@
+PASS  bitlen-exhaust-0-3M
+PASS  bitlen-random-1M
+PASS  sb-exhaust-0-3M
+PASS  sb-edges
+PASS  sb-random-1M
+PASS  dist-split-edges-random
+p11-sb-clz: 6 PASS 0 FAIL

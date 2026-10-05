@@ -1,0 +1,176 @@
+HASH	L9	le0	ge0	win0	28
+HASH	L9	le0	ge0	win1	636
+HASH	L9	le0	ge1	win0	680
+HASH	L9	le0	ge1	win1	1034
+HASH	L9	le1	ge0	win0	2554
+HASH	L9	le1	ge0	win1	122
+HASH	L9	le1	ge1	win0	5390
+HASH	L9	le1	ge1	win1	0
+HASH	L5	le0	ge0	win0	0
+HASH	L5	le0	ge0	win1	0
+HASH	L5	le0	ge1	win0	0
+HASH	L5	le0	ge1	win1	0
+HASH	L5	le1	ge0	win0	0
+HASH	L5	le1	ge0	win1	0
+HASH	L5	le1	ge1	win0	0
+HASH	L5	le1	ge1	win1	0
+HASH	L1	le0	ge0	win0	0
+HASH	L1	le0	ge0	win1	0
+HASH	L1	le0	ge1	win0	0
+HASH	L1	le0	ge1	win1	0
+HASH	L1	le1	ge0	win0	0
+HASH	L1	le1	ge0	win1	0
+HASH	L1	le1	ge1	win0	0
+HASH	L1	le1	ge1	win1	0
+HASH	Lx	le0	ge0	win0	0
+HASH	Lx	le0	ge0	win1	0
+HASH	Lx	le0	ge1	win0	0
+HASH	Lx	le0	ge1	win1	0
+HASH	Lx	le1	ge0	win0	0
+HASH	Lx	le1	ge0	win1	0
+HASH	Lx	le1	ge1	win0	0
+HASH	Lx	le1	ge1	win1	0
+SC	L9	m4_0	sb_0	0
+SC	L9	m4_0	sb_1	0
+SC	L9	m4_1	sb_0	0
+SC	L9	m4_1	sb_1	11180
+SC	L5	m4_0	sb_0	0
+SC	L5	m4_0	sb_1	0
+SC	L5	m4_1	sb_0	0
+SC	L5	m4_1	sb_1	0
+SC	L1	m4_0	sb_0	0
+SC	L1	m4_0	sb_1	0
+SC	L1	m4_1	sb_0	0
+SC	L1	m4_1	sb_1	0
+SC	Lx	m4_0	sb_0	0
+SC	Lx	m4_0	sb_1	0
+SC	Lx	m4_1	sb_0	0
+SC	Lx	m4_1	sb_1	0
+PEEK	L9	cw0	cr0	far0	p2_0	st0	0
+PEEK	L9	cw0	cr0	far0	p2_0	st1	178
+PEEK	L9	cw0	cr0	far0	p2_1	st0	0
+PEEK	L9	cw0	cr0	far0	p2_1	st1	0
+PEEK	L9	cw0	cr0	far1	p2_0	st0	0
+PEEK	L9	cw0	cr0	far1	p2_0	st1	9128
+PEEK	L9	cw0	cr0	far1	p2_1	st0	0
+PEEK	L9	cw0	cr0	far1	p2_1	st1	0
+PEEK	L9	cw0	cr1	far0	p2_0	st0	0
+PEEK	L9	cw0	cr1	far0	p2_0	st1	0
+PEEK	L9	cw0	cr1	far0	p2_1	st0	0
+PEEK	L9	cw0	cr1	far0	p2_1	st1	0
+PEEK	L9	cw0	cr1	far1	p2_0	st0	0
+PEEK	L9	cw0	cr1	far1	p2_0	st1	0
+PEEK	L9	cw0	cr1	far1	p2_1	st0	0
+PEEK	L9	cw0	cr1	far1	p2_1	st1	0
+PEEK	L9	cw1	cr0	far0	p2_0	st0	0
+PEEK	L9	cw1	cr0	far0	p2_0	st1	178
+PEEK	L9	cw1	cr0	far0	p2_1	st0	0
+PEEK	L9	cw1	cr0	far0	p2_1	st1	0
+PEEK	L9	cw1	cr0	far1	p2_0	st0	0
+PEEK	L9	cw1	cr0	far1	p2_0	st1	1614
+PEEK	L9	cw1	cr0	far1	p2_1	st0	0
+PEEK	L9	cw1	cr0	far1	p2_1	st1	0
+PEEK	L9	cw1	cr1	far0	p2_0	st0	0
+PEEK	L9	cw1	cr1	far0	p2_0	st1	28
+PEEK	L9	cw1	cr1	far0	p2_1	st0	2
+PEEK	L9	cw1	cr1	far0	p2_1	st1	0
+PEEK	L9	cw1	cr1	far1	p2_0	st0	48
+PEEK	L9	cw1	cr1	far1	p2_0	st1	0
+PEEK	L9	cw1	cr1	far1	p2_1	st0	4
+PEEK	L9	cw1	cr1	far1	p2_1	st1	0
+PEEK	L5	cw0	cr0	far0	p2_0	st0	0
+PEEK	L5	cw0	cr0	far0	p2_0	st1	0
+PEEK	L5	cw0	cr0	far0	p2_1	st0	0
+PEEK	L5	cw0	cr0	far0	p2_1	st1	0
+PEEK	L5	cw0	cr0	far1	p2_0	st0	0
+PEEK	L5	cw0	cr0	far1	p2_0	st1	0
+PEEK	L5	cw0	cr0	far1	p2_1	st0	0
+PEEK	L5	cw0	cr0	far1	p2_1	st1	0
+PEEK	L5	cw0	cr1	far0	p2_0	st0	0
+PEEK	L5	cw0	cr1	far0	p2_0	st1	0
+PEEK	L5	cw0	cr1	far0	p2_1	st0	0
+PEEK	L5	cw0	cr1	far0	p2_1	st1	0
+PEEK	L5	cw0	cr1	far1	p2_0	st0	0
+PEEK	L5	cw0	cr1	far1	p2_0	st1	0
+PEEK	L5	cw0	cr1	far1	p2_1	st0	0
+PEEK	L5	cw0	cr1	far1	p2_1	st1	0
+PEEK	L5	cw1	cr0	far0	p2_0	st0	0
+PEEK	L5	cw1	cr0	far0	p2_0	st1	0
+PEEK	L5	cw1	cr0	far0	p2_1	st0	0
+PEEK	L5	cw1	cr0	far0	p2_1	st1	0
+PEEK	L5	cw1	cr0	far1	p2_0	st0	0
+PEEK	L5	cw1	cr0	far1	p2_0	st1	0
+PEEK	L5	cw1	cr0	far1	p2_1	st0	0
+PEEK	L5	cw1	cr0	far1	p2_1	st1	0
+PEEK	L5	cw1	cr1	far0	p2_0	st0	0
+PEEK	L5	cw1	cr1	far0	p2_0	st1	0
+PEEK	L5	cw1	cr1	far0	p2_1	st0	0
+PEEK	L5	cw1	cr1	far0	p2_1	st1	0
+PEEK	L5	cw1	cr1	far1	p2_0	st0	0
+PEEK	L5	cw1	cr1	far1	p2_0	st1	0
+PEEK	L5	cw1	cr1	far1	p2_1	st0	0
+PEEK	L5	cw1	cr1	far1	p2_1	st1	0
+PEEK	L1	cw0	cr0	far0	p2_0	st0	0
+PEEK	L1	cw0	cr0	far0	p2_0	st1	0
+PEEK	L1	cw0	cr0	far0	p2_1	st0	0
+PEEK	L1	cw0	cr0	far0	p2_1	st1	0
+PEEK	L1	cw0	cr0	far1	p2_0	st0	0
+PEEK	L1	cw0	cr0	far1	p2_0	st1	0
+PEEK	L1	cw0	cr0	far1	p2_1	st0	0
+PEEK	L1	cw0	cr0	far1	p2_1	st1	0
+PEEK	L1	cw0	cr1	far0	p2_0	st0	0
+PEEK	L1	cw0	cr1	far0	p2_0	st1	0
+PEEK	L1	cw0	cr1	far0	p2_1	st0	0
+PEEK	L1	cw0	cr1	far0	p2_1	st1	0
+PEEK	L1	cw0	cr1	far1	p2_0	st0	0
+PEEK	L1	cw0	cr1	far1	p2_0	st1	0
+PEEK	L1	cw0	cr1	far1	p2_1	st0	0
+PEEK	L1	cw0	cr1	far1	p2_1	st1	0
+PEEK	L1	cw1	cr0	far0	p2_0	st0	0
+PEEK	L1	cw1	cr0	far0	p2_0	st1	0
+PEEK	L1	cw1	cr0	far0	p2_1	st0	0
+PEEK	L1	cw1	cr0	far0	p2_1	st1	0
+PEEK	L1	cw1	cr0	far1	p2_0	st0	0
+PEEK	L1	cw1	cr0	far1	p2_0	st1	0
+PEEK	L1	cw1	cr0	far1	p2_1	st0	0
+PEEK	L1	cw1	cr0	far1	p2_1	st1	0
+PEEK	L1	cw1	cr1	far0	p2_0	st0	0
+PEEK	L1	cw1	cr1	far0	p2_0	st1	0
+PEEK	L1	cw1	cr1	far0	p2_1	st0	0
+PEEK	L1	cw1	cr1	far0	p2_1	st1	0
+PEEK	L1	cw1	cr1	far1	p2_0	st0	0
+PEEK	L1	cw1	cr1	far1	p2_0	st1	0
+PEEK	L1	cw1	cr1	far1	p2_1	st0	0
+PEEK	L1	cw1	cr1	far1	p2_1	st1	0
+PEEK	Lx	cw0	cr0	far0	p2_0	st0	0
+PEEK	Lx	cw0	cr0	far0	p2_0	st1	0
+PEEK	Lx	cw0	cr0	far0	p2_1	st0	0
+PEEK	Lx	cw0	cr0	far0	p2_1	st1	0
+PEEK	Lx	cw0	cr0	far1	p2_0	st0	0
+PEEK	Lx	cw0	cr0	far1	p2_0	st1	0
+PEEK	Lx	cw0	cr0	far1	p2_1	st0	0
+PEEK	Lx	cw0	cr0	far1	p2_1	st1	0
+PEEK	Lx	cw0	cr1	far0	p2_0	st0	0
+PEEK	Lx	cw0	cr1	far0	p2_0	st1	0
+PEEK	Lx	cw0	cr1	far0	p2_1	st0	0
+PEEK	Lx	cw0	cr1	far0	p2_1	st1	0
+PEEK	Lx	cw0	cr1	far1	p2_0	st0	0
+PEEK	Lx	cw0	cr1	far1	p2_0	st1	0
+PEEK	Lx	cw0	cr1	far1	p2_1	st0	0
+PEEK	Lx	cw0	cr1	far1	p2_1	st1	0
+PEEK	Lx	cw1	cr0	far0	p2_0	st0	0
+PEEK	Lx	cw1	cr0	far0	p2_0	st1	0
+PEEK	Lx	cw1	cr0	far0	p2_1	st0	0
+PEEK	Lx	cw1	cr0	far0	p2_1	st1	0
+PEEK	Lx	cw1	cr0	far1	p2_0	st0	0
+PEEK	Lx	cw1	cr0	far1	p2_0	st1	0
+PEEK	Lx	cw1	cr0	far1	p2_1	st0	0
+PEEK	Lx	cw1	cr0	far1	p2_1	st1	0
+PEEK	Lx	cw1	cr1	far0	p2_0	st0	0
+PEEK	Lx	cw1	cr1	far0	p2_0	st1	0
+PEEK	Lx	cw1	cr1	far0	p2_1	st0	0
+PEEK	Lx	cw1	cr1	far0	p2_1	st1	0
+PEEK	Lx	cw1	cr1	far1	p2_0	st0	0
+PEEK	Lx	cw1	cr1	far1	p2_0	st1	0
+PEEK	Lx	cw1	cr1	far1	p2_1	st0	0
+PEEK	Lx	cw1	cr1	far1	p2_1	st1	0

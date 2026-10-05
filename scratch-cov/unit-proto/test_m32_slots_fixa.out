@@ -1,0 +1,11 @@
+PASS  fixa Le05 p4n26 n=26
+PASS  fixa Le09 p4n26 n=26
+PASS  fixa Le05 p16n45 n=45
+PASS  fixa Le09 p16n45 n=45
+PASS  fixa Le01 p64n100 n=100
+PASS  fixa Le05 p64n100 n=100
+PASS  fixa Le09 p64n100 n=100
+XFAIL pending Le01 p16n45 n=45 :: R3-A1 L1 probe model (oracle COMP 44B, port RAW)
+XFAIL pending Le00 alpha43 n=43 :: now COMP outlen=44: promote to comp_pin (amend landed)
+---
+m32-slots-fixa: pass=7 fail=0 xfail=2

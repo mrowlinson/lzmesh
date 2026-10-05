@@ -1,0 +1,10 @@
+PASS  guards-null-empty
+PASS  tiny-1-2
+PASS  rmin-edges
+PASS  k-edges
+PASS  block-edges
+PASS  tail-lens
+PASS  fuzz-runs-400
+PASS  fuzz-bytes-400
+PASS  fuzz-wide-200
+p4n3_gate: pass=9 fail=0

@@ -1,0 +1,20 @@
+PASS  shaper12cd-veto Le01 tier1-D15-fo16 n=15
+PASS  shaper12cd-veto Le01 lit-huf-litc13 n=42
+PASS  shaper12cd-veto Le01 rem9-rlast8 n=31
+PASS  shaper12cd-veto Le01 rem9-rlast9 n=32
+PASS  shaper12cd-veto Le01 trailing-short n=15
+PASS  shaper12cd-veto Le01 trailing-r2 n=35
+PASS  shaper12cd-veto Le05 tier1-D15-fo16 n=15
+PASS  shaper12cd-veto Le05 lit-huf-litc13 n=42
+PASS  shaper12cd-veto Le05 rem9-rlast8 n=31
+PASS  shaper12cd-veto Le05 rem9-rlast9 n=32
+PASS  shaper12cd-veto Le05 trailing-short n=15
+PASS  shaper12cd-veto Le05 trailing-r2 n=35
+PASS  shaper12cd-veto Le09 tier1-D15-fo16 n=15
+PASS  shaper12cd-veto Le09 lit-huf-litc13 n=42
+PASS  shaper12cd-veto Le09 rem9-rlast8 n=31
+PASS  shaper12cd-veto Le09 rem9-rlast9 n=32
+PASS  shaper12cd-veto Le09 trailing-short n=15
+PASS  shaper12cd-veto Le09 trailing-r2 n=35
+---
+m30-shaper12cd-veto: pass=18 fail=0

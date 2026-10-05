@@ -1,0 +1,17 @@
+PASS  shaper12-comp Le01 X1+A12+B12 n=25
+PASS  shaper12-comp Le01 A12+X1+B12-lit2 n=25
+PASS  shaper12-comp Le05 X1+A12+B12 n=25
+PASS  shaper12-comp Le05 A12+X1+B12-lit2 n=25
+PASS  shaper12-comp Le09 X1+A12+B12 n=25
+PASS  shaper12-comp Le09 A12+X1+B12-lit2 n=25
+PASS  shaper12-comp Le05 X2+A12+B12 n=26
+PASS  shaper12-comp Le05 X1+A24 n=25
+PASS  shaper12-comp Le05 X1+A20+B12 n=33
+PASS  shaper12-comp Le05 X1+A300+B12 n=313
+PASS  shaper12-comp Le05 3singleton-lit2 n=39
+PASS  shaper12-L0 X1+A12+B12 n=25
+PASS  shaper12-L0 A12+X1+B12 n=25
+PASS  shaper12-L0 3singleton n=39
+PASS  shaper12-cap
+---
+m25-shaper12: pass=15 fail=0

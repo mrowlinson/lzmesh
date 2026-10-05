@@ -1,0 +1,12 @@
+PASS  e00 n000000.bin n=0
+PASS  e00 n000001.bin n=1
+PASS  e00 n000008.bin n=8
+PASS  e00 n000021.bin n=21
+XPASS e00 n000022.bin n=22 :: comp decode exact; COMP landed
+XPASS e00 n000032.bin n=32 :: comp decode exact; COMP landed
+XPASS e00 n000100.bin n=100 :: comp decode exact; COMP landed
+XPASS e00 n001000.bin n=1000 :: comp decode exact; COMP landed
+XPASS e00 n004096.bin n=4096 :: comp decode exact; COMP landed
+XPASS e00 n032768.bin n=32768 :: comp decode exact; COMP landed
+---
+e00-vectors: pass=4 fail=0 xfail=0 xpass=6
