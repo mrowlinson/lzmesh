@@ -1,0 +1,6 @@
+# QUESTION-r27-tL5d-2 (L0-ship gate scope: flagship rule + FRESH owed-sense + laypad adaptation)
+
+lane: r27-tL5d | base 2b7238fd4 | vehicle banked d1 (5a147a81) | blocks: T1 gate verdict rule (PRE-REG v1 db99cbf2 filed; rule clarification before bytes).
+need: (a) flagship rule: single tL0d >=5 SEP + mL0d OV-or-better (PRE-REG v1) vs dual-flagship (BOTH tL0d+mL0d >=5 SEP)? banked R26 G1 n=35 std: tL0d +20.1 SEP + mL0d +17.9 SEP, 2 SEP/22 OV/0 slower -- either rule passes on bank; which binds R27? (b) FRESH owed-sense (verdict1: FRESH GATE OWED for any L0-ship): FRESH byte-tier (seeds 2000+, 3008 cells, NEW=0) on the d1pgo CLI suffices, or is a fresh-profile-train (non-T0) also owed? R26 vehpgo already own-T0-train (per-vehicle profile, not tip-reuse). (c) laypad adaptation concur: d1-std base vs d1-laystd vs d1-laypgo (R24 method, dec-only ALIGN), PASS = laystd 0 SEP + laypgo tL0d>=5 SEP?
+tried: PRE-REG v1 pre-registers single-flagship + FRESH-tier + adapted laypad (r27ab-laypad.sh); RULING-L0-DROP1-ENCODE silent on flagship-arity; R24 land ran FRESH tier on PGO binary (3008/0 x2) for a zero-delta ship.
+exhibits: DROP-r27-tL5d-prereg1 + R26 G1 cmp-stack.txt + DROP-r24-land-gates1 (tier counts).
