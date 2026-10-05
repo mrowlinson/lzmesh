@@ -1,0 +1,21 @@
+--- file line totals ---
+   77077 e2-keep/r27flex4/veh.s
+   76709 e2-keep/r27flex4/e2v.s
+  153786 total
+--- cbnz/tbnz/cmp totals (veh vs e2v) ---
+-n veh: 
+7754
+-n e2v: 
+7744
+--- filt_maxd refs (kept halves, veh vs e2v; slot_best fns inline, no spans) ---
+-n veh: 
+16
+-n e2v: 
+16
+--- ccmp/cset totals (veh vs e2v) ---
+-n veh ccmp/cset: 
+292
+298
+-n e2v ccmp/cset: 
+292
+298
