@@ -55,10 +55,12 @@ Apple clang 21 `-O2 -std=c11`. Tables read the R28 matrix on the
 R27 ship tip (`port/src/lzmesh_enc.c` md5 3fec8aa3,
 `port/src/lzmesh_dec.c` md5 5a147a81; R27 SHIPPED tL5d-d1,
 text+mixed L0 dec rel +20.1/+17.9, gap-share +31.8/+21.4pp
-gate-primary [LAND: memo Q1-1 decides whether the R28 re-measured
-pair +22.0/+19.3 joins]; ship numbers now in tables below).
-[LAND: R28 ship sentence per land ruling — mL9-T1 + tL5d-T2 open at
-draft.] Both sides in-process: port `bench/bench.c` vs Apple
+gate-primary; R28 re-measured +22.0/+19.3 on the ship tip (window
+note: different nulls — gate null + R27 anchors vs R28 ship-tip null;
+R28 null is the R28 primary; gap-share stays gate-primary per memo
+FORMAL, no R28-anchor recompute); ship numbers now in tables below).
+[LAND: R28 ship sentence per land ruling (mL9-T1 + tL5d-T2
+land-ruling pending).] Both sides in-process: port `bench/bench.c` vs Apple
 `bench/abench` (same harness, no fork+exec+pipe floor).
 
 Encode, port / Apple:

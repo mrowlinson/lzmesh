@@ -114,3 +114,13 @@ show, never checkout).
 FULL/HOLD/FRESH/d77: N/A (docs-only, zero code). units/smoke/sizes:
 unchanged (no src delta). wall: own-tree + mailbox + git-show only;
 no Apple/vendor material.
+
+## 8. land-tail (memo concur applied 15:2xZ)
+
+FORMALs FILED (sidecar 14:50Z) → concur applied to fold (no as-is):
+finding 11 JOIN (c)-both + window note (gap-share stays gate-primary,
+no R28 recompute); finding 9 interim shape
+`(mL9-T1 + tL5d-T2 land-ruling pending)` in tip para + [LAND] tags;
+finding 6 quote-direct (no change, already conforming); finding 7 tags
+ACCEPTED (no change); mL5d-spill directive MOOT (no spill prose in draft);
+24/24 + DIV/ORACLE-extends QUOTABLE (no change). Q/A 2/2 CLOSED.
