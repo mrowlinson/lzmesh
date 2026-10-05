@@ -75,4 +75,13 @@ double-proven; land/memo owns FORMAL follow-up if numeric surprise).
 - wave-criterion contribution: no ship variant from this lane (assist math);
   unblocked mL9-Q2a/Q2c (citation-close + P1-class pivot) + flex1 solo spec.
 - comms: 6/6 sends triaged sub-1s (bar met); inbox drained; hb x6 at brief path.
-- git lesson: commit needs TMPDIR unset (brief export breaks git: Read-only FS).
+- post-DONE traffic (consumed, no reopen): mL9 hb5 CLOSED Q2c on flex2-2-PRELIM(b)
+  (STACK @80408b507); flex1 HINT-2 consumed stackmath1 (triple-concur drift, H1
+  directional-concur, N1 divergent-at-O2/PGO-owed); memo rigvalid1 TRANSFER CLOSED
+  (4/4 -S EXACT + profdata land-pin + H1/N1 fully inlined — 3rd carry proof).
+- incident: mL9 msg m1791206864-94165-7196 body lost — my waitmsg drain piped to
+  head -4 while waitmsg unlinks after pop. substance recovered via mL9 hb5 (ack
+  0.88s, Q2c CLOSED). lesson: NEVER truncate waitmsg stdout; drain to file.
+- infra note: NVME "Read-only filesystem" temp gremlin hit git-commit (fix: unset
+  TMPDIR) AND memo's `ar` (rigvalid1) — NVME-temp, not repo state.
+- unread at exit (out of scope): tL5d t2mech1/t2design1/leanprice1 (tL5d T2 road).
