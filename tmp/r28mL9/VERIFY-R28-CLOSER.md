@@ -18,6 +18,8 @@ by: r28-closer | utc: 2026-10-05T15:19Z | branch: lanes/r28-r28-mL9 | worktree: 
 
 ## verdict
 - counts-verify PASS. T1 bytes GREEN banked, no timing run (none authorized).
-- H1N1 timing window: asked via dispatch handshake (this adopt). verdict
-  SHIP/HOLD/KILL-owed-numbers pending window grant (expected DEFER under
-  LAND-WINDOW ~4h; if granted, timing gate runs + verdict filed).
+- H1N1 timing window: DENIED (RULING-r28-closer-1, R7, 15:20Z; not deferred:
+  memo PRELIM BINDING no-authorized-arm + bytes-sufficient rule, +0.005%
+  200x below floor, timing adds zero info). no gate run, per protocol.
+- verdict: BANK-bytes-only (T1 bytes GREEN 82864 cells/0 fail/oracle 24/24;
+  prize micro +0.001-0.005%). NO ship claim. HOLD/BANK stands.
