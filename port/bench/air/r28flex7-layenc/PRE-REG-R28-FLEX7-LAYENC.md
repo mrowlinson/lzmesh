@@ -1,13 +1,17 @@
-# PRE-REG-R28-FLEX7-LAYENC (H1N1 layout-perturb gate; DRAFT until ANSWER-r28-flex7-1 FORMAL)
+# PRE-REG-R28-FLEX7-LAYENC (H1N1 layout-perturb gate; BINDING per ANSWER-r28-flex7-1-FORMAL)
 
-lane: r28-flex7 (layenc-gate) | vehicle: H1N1 (memo splitter; recipe+pin
-pending Q1c) | base fdd6327ba.
-executor: post-T1-bytes Air run (dispatcher-routed; flex7 takes ZERO bytes).
+lane: r28-flex7 (layenc-gate) | vehicle: H1N1 (mk_h1n1.py @fdd6327ba;
+anchors H1 L13591, N1a L13966, N1b L14127; pin 086a5c2a) | base fdd6327ba.
+executor: r28ab-layenc.sh PINNED (land-tail): VFLAGS="" (source-only),
+VEHICLEQ 086a5c2a76e62dea76452391e5d59644, COUNT_SYM lzmesh_u37_parse,
+bounds ld<=2858/cbr<=1242/st<=1011/mov<=4307/bl=209, profdata gate ab47e992.
+R28 RUN: SKIPPED (ANSWER-r28-land-2: no ship variant; staged pack banked R29).
 method: R27 layenc1/4 mirror (enc-side -falign-functions=64 -falign-loops=64,
 dec .o shared). R28 tip-instrument VALIDATED (layenc1: bins differ, nm
 64f8->80c0, -S diff 2436, streams 24/24 IDENT, static EXACT).
-binds (pending): ANSWER-r28-flex7-1-FORMAL (rules + bounds + recipe).
-NO perturb-arm timing bytes exist at filing.
+binds: ANSWER-r28-flex7-1-FORMAL (a: E2a+E2b REQUIRED, n=35, single-T0+tripwire;
+b: bounds + profdata gate; c: recipe STAGED; d: multi-seed carries).
+NO perturb-arm timing bytes exist (none will R28: SKIP).
 
 ## arms (r28ab-layenc.sh, n=35 REPS=7, BENCH_RUNS=5 BENCH_REPS=7)
 

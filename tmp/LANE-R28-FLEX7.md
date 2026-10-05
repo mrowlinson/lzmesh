@@ -52,11 +52,13 @@ branch tmp/flex7/ (drop copies + Q copies + ANSWER-2) + port/bench/air/r28flex7-
 (stage1a.sh + ab-stage1a/ + stage1b.sh + ab-stage1b/ + r28ab-layenc.sh + PRE-REG
 DRAFT + fncount.py). local-only. 4 commits, tree clean.
 
-## carry (successor/land tail)
+## carry (successor/land tail — DONE by land 15:2xZ)
 
-- Q1 (memo rules/recipe/bounds) PRELIM/FORMAL owed at exit (SLA passed 10:17,
-  no answer 10:18). on arrival: pin VEHICLEQ/VFLAGS/COUNT_SYM/B_* in
-  r28ab-layenc.sh + PRE-REG DRAFT->BINDING + stage1b-vehicle counts + commit.
-- layenc window: dispatcher calls post-tL5d pre-land-timing, vehicle-gated on
-  H1N1 verdict (Q2 BINDING). T1-FAIL => MOOT-park (no re-target).
+- Q1 PRELIM+FORMAL arrived (sidecar 14:54/14:55Z) → pins applied in
+  r28ab-layenc.sh (VFLAGS=""/VEHICLEQ 086a5c2a/COUNT_SYM u37/bounds Q1b) +
+  PRE-REG DRAFT->BINDING + commit. stage1b-vehicle counts: N/A (vehicle arm
+  never built R28; tip-stage1b bit-validated stands as instrument proof).
+- layenc window: SKIPPED R28 (ANSWER-r28-land-2: no ship variant gates nothing;
+  T1 GREEN passes the H1N1 vehicle-gate but wave has no shippable layout).
+  staged pack (executor PINNED + PRE-REG BINDING + stage1a/1b GREEN) banked R29.
 - full-md5 3/3 EXACT already proven; staged-gate T0 legs bit-validated.

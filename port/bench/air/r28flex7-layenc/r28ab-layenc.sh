@@ -1,10 +1,12 @@
 #!/bin/sh
 # r28ab-layenc.sh: STAGED H1N1 layout-perturb gate (post-T1-bytes, dispatcher call only).
 # flex7 stages, never submits. R27 r27ab-layenc.sh mirror, vehicle H1N1 (memo splitter).
-# STATUS: VEHICLE UNSET until ANSWER-r28-flex7-1 Q1c (recipe+pin) — script HALTS
-# with VEHICLE-PIN-UNSET until VEHICLEQ is pinned. NO perturb-arm timing bytes exist.
-# PASS: bytes+static (PGO-IDENT 24/24 x2 + u37 bounds Q1b) + timing 0-slower-only
-# (E2a/E2b, NO prize bar). See PRE-REG-R28-FLEX7-LAYENC.md (DRAFT until FORMAL).
+# STATUS: PINNED per ANSWER-r28-flex7-1-FORMAL (land-tail 15:2xZ). H1N1 vehicle
+# (VEHICLEQ 086a5c2a; VEHICLE_SRC = generated path, env-provided, pin-verified),
+# COUNT_SYM lzmesh_u37_parse, bounds Q1b. R28: PACK STAGED, run SKIPPED
+# (ANSWER-r28-land-2: no ship variant; banked for R29).
+# PASS: bytes+static (PGO-IDENT 24/24 x2 + u37 bounds) + timing 0-slower-only
+# (E2a REQUIRED + E2b REQUIRED, NO prize bar). See PRE-REG-R28-FLEX7-LAYENC.md (BINDING).
 # Env: BENCH_RUNS (5), BENCH_REPS (7), BASELINE (veh|tip, default veh;
 # veh pair ALWAYS runs (binding); tip ADDS corroboration pair, non-binding),
 # T0MODE (single|own, default single with PGO-IDENT tripwire + own-T0 fallback).
@@ -18,15 +20,15 @@ REPS=${BENCH_REPS:-7}
 BASELINE=${BASELINE:-veh}
 T0MODE=${T0MODE:-single}
 ALIGN="-falign-functions=64 -falign-loops=64"
-VFLAGS=${VFLAGS:-UNSET}
+VFLAGS=${VFLAGS:-}
 VEHICLE_SRC=${VEHICLE_SRC:-UNSET}
-VEHICLEQ=${VEHICLEQ:-UNSET}
-COUNT_SYM=${COUNT_SYM:-UNSET}
-B_LD=${B_LD:-UNSET}
-B_ST=${B_ST:-UNSET}
-B_CBR=${B_CBR:-UNSET}
-B_MOV=${B_MOV:-UNSET}
-B_BL=${B_BL:-UNSET}
+VEHICLEQ=${VEHICLEQ:-086a5c2a76e62dea76452391e5d59644}
+COUNT_SYM=${COUNT_SYM:-lzmesh_u37_parse}
+B_LD=${B_LD:-2858}
+B_ST=${B_ST:-1011}
+B_CBR=${B_CBR:-1242}
+B_MOV=${B_MOV:-4307}
+B_BL=${B_BL:-209}
 CFLAGS="-O2 -std=c11 -Wall -Wextra -I$P/include"
 PRISTINEQ=3fec8aa3274f901b1372be85936a77a2
 rm -rf "$OUT"
