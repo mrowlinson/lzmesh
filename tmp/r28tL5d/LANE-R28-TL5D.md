@@ -27,10 +27,10 @@ lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
 
 - lean: mL0e warmed-gap R26 +6.29% / R27 +5.64% (n=35 base medians, x-wave
   reproduce => mechanism, not luck); tL0e +0.39% EXACT-x2; mL1d +4.55/+5.83.
-- triage: drain-BP pattern-YES (gap-stdev 4.29v0.95) magnitude-NO (~50ns vs
-  19us) => KILLED. put-body D-traffic KILLED (0.5us vs 19us, mL9 T3 4-mem).
-  leads: BP/history residency in solve control (~50K br x 10% x 15c ~= 23us
-  FITS) > D-residency co-lead (PMU splits). put path EXONERATED interim.
+- triage: drain-BP KILLED (~50ns vs 19us). put-body D KILLED (0.5us, mL9 T3).
+  solve pre-read: ~200-300K dyn-br/file, hist first-touch ~7us of 19us.
+  BP/history DEMOTED (~1-5us, trains in-use). ~7-11us unassigned. phase job
+  +W+k1 arm (layout-confound kill). put path EXONERATED interim.
 - pre-reg: T2-PHASESPLIT (env-gated solve-vs-emit timers, slot-4th, n=14->n=35;
   falsifier sum~=total +-1pt; Heisenberg fallback PMU). rig pre-reg k=7
   verbatim + run-parity/drop-1 falsifier concurred by memo.
@@ -44,7 +44,7 @@ lanes/r28-r28-tL5d | worktree $NVME/wt-r28-r28-tL5d. slot 4th
   FORMAL owes census+rank; memo screens my ~50Kbr assumption)).
 - A: ANSWER-r28-r28-tL5d-1-PRELIM consumed (F1 concur + FORMAL-owed list);
   FORMAL pending. memo msg PRELIM-notice consumed. dispatcher lane-id ACCEPTED.
-- drops filed: sfxf11 + leanprice1 + t2design1 + t2mech1. drops read: t2verdict1,
+- drops filed: sfxf11 + leanprice1 + t2design1 + t2mech1 + t2solve1. drops read: t2verdict1,
   sfxprice1, decleg1, duall01, shipverdict, r28road1, f1valid1, rigvalid1,
   mL9-t3poskill1 (put -S consumed), mL9-h1n1regen1 (skim), flex2-stackmath1
   (enc-IDENT skim), R27-TL5D-T2sec.
