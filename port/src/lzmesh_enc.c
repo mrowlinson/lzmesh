@@ -13886,6 +13886,32 @@ static int lzmesh_hot_bf_store(uint32_t *big, uint32_t *small,
     }
     return n;
 }
+/* HOT-S2c-ctx: few-letter trailing-context test (A-9 K7 replacement).
+ * NORMAL <=> d1-entry (len>=7 kept) in few-letter context: distinct
+ * bytes over trailing-[m-W,m) <= 3 (2-3 bedded NORMAL, 256-ary RUN;
+ * lit/dead axes dropped, K=3 REFUTED). W=6 first (covers lit6-NORMAL
+ * bed; FULL-gate decides; window OPEN per A-9). Early-exit past the
+ * 4th distinct; bounded O(W) compares, no table. */
+static int lzmesh_hot_fewfit(const uint8_t *src, size_t m) {
+    uint8_t seen[4];
+    size_t lo = (m > 6u) ? m - 6u : 0u;
+    size_t i;
+    unsigned n = 0u;
+    for (i = lo; i < m; i++) {
+        uint8_t b = src[i];
+        unsigned k;
+        for (k = 0u; k < n; k++) {
+            if (seen[k] == b)
+                break;
+        }
+        if (k == n) {
+            if (n == 3u)
+                return 0;
+            seen[n++] = b;
+        }
+    }
+    return 1;
+}
 static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int32_t *head, int32_t *prev,
                                uint32_t *big, uint32_t *small, unsigned hb,
@@ -14501,18 +14527,20 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             size_t m = pos, end = pos + (size_t)clen;
             size_t span_lo = chal_win ? m : m + 1u;
             /* HOT-S2b: take-commit last rule (LOOPSPEC S7 + A-2/A-7).
-             * RUN take (A-7: d1 take-len>=7, rep/hash same, no outcome
-             * axis; A-3 len<=6 VOID): last=end (whole span [m,end)
-             * excluded from next backfill; visit-m stands as stored).
-             * TL<=5 NORMAL (last=m, interior backfilled). TL=6 OPEN:
-             * treated NORMAL here (A-7 prescription: 3B-head Q-probe
-             * pending; FULL decides). Else rep takes: unchanged. J4
-             * (no duel, lazy skipped): last=m (re-covers backtrack
-             * span). Dueled hash: duel-+1 store already advanced last
-             * past m (keep); un-advanced (long take, no lazy): last=m.
-             * Len-2 d1 takes stay NORMAL. */
+             * RUN take (d1 take-len>=7 kept per A-9; rep/hash same):
+             * last=end (whole span [m,end) excluded from next backfill;
+             * visit-m stands as stored). EXCEPTION (HOT-S2c-ctx, A-9):
+             * few-letter trailing context ([m-6,m) <=3 distinct) =>
+             * NORMAL (2-3-letter bedded NORMAL incl lit3/lit6; K=3
+             * REFUTED; 256-ary RUN). TL<=6 NORMAL (A-7 len<=6 VOID
+             * for the threshold question; len<7-RUN expansion deferred
+             * to A-11/len2). Else rep takes: unchanged. J4 (no duel,
+             * lazy skipped): last=m (re-covers backtrack span). Dueled
+             * hash: duel-+1 store already advanced last past m (keep);
+             * un-advanced (long take, no lazy): last=m. */
             if (level == 9 && r6_hotbf) {
-                if (cdist == 1u && clen >= 7u)
+                if (cdist == 1u && clen >= 7u
+                    && !lzmesh_hot_fewfit(src, m))
                     hot_last = end;
                 else if (!cis_rep) {
                     if (j4_hit)
