@@ -13914,15 +13914,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     size_t hot_last = 0u; /* HOT-S2b: oracle `last' (L9 only; pos0 stored) */
     lzmesh_i5_mode i5md;
     lzmesh_i5_mode_init(&i5md);
-    uint32_t f3arr[LZMESH_U2_H3SIZE]; /* F3 skip record (per-call) */
-    { /* tables are per-call too; init all-EMPTY */
-        /* P8-T2: memset-class fill, same bytes/bounds. */
-        memset(f3arr, 0xFF, sizeof f3arr);
-        i5md.f3skip = f3arr;
-    }
+    /* HOT-S2d-dead: f3arr/f3skip DELETED (write-only: set + memset,
+     * never read anywhere; md.f3skip stays NULL-off). */
     unsigned char *i5v = NULL; /* I5: visited bitmap (L9 only) */
     unsigned char *i5m = NULL; /* I5-GRID-TEMP: take-m bitmap */
-    unsigned char *i5ts = NULL; /* VEB: take-start bitmap (forward-marked) */
+    unsigned char *i5ts = NULL; /* HOT-S2d-dead: take-start bitmap
+     * DELETED (write-only: 2 marks, never read; direct/flood void
+     * the param). Decl + free(NULL)/passthrough kept (minimal diff). */
     unsigned char *ysp = NULL; /* YF: span+peek marks (2x size, L9 only) */
     unsigned char *stored = NULL; /* S4: L1 chain once-bitmap */
     uint32_t litrun = 0u;
@@ -13987,19 +13985,18 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * allocated qlink since P16 QNULL). */
         i5v = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         i5m = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
-        i5ts = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+        /* HOT-S2d-dead: i5ts calloc DELETED (stays NULL). */
         ysp = (unsigned char *)calloc(size > 0u ? 2u * size : 2u, 1u);
-        if (i5v == NULL || i5m == NULL || i5ts == NULL || ysp == NULL) {
+        if (i5v == NULL || i5m == NULL || ysp == NULL) {
             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
             free(i5v);
             free(i5m);
-            free(i5ts);
             free(ysp);
             return 0;
         }
         i5md.ycon = ysp;
         i5md.ywin = ysp + (size > 0u ? size : 1u);
-        i5ts[0] = 1u; /* first take starts at 0 */
+        /* HOT-S2d-dead: i5ts[0] mark DELETED. */
     }
     if (level == 1) { /* S2: MX-slot chains (head 2^hb). */
         size_t nh = (size_t)1u << hb;
@@ -14809,8 +14806,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             last_rep = cis_rep;
             /* VEB: forward-mark next take start (tiling: start[k+1]=end[k];
              * lets direct/flood evaluate LIT-off/take-start legs). */
-            if (i5ts != NULL && end < size)
-                i5ts[end] = 1u;
+            /* HOT-S2d-dead: i5ts[end] mark DELETED. */
             /* YF: consumed mark [m,end] closed (L9 source-gate).
              * R17-TL9: outline helper (1 bl, base-identical shape). */
             if (level == 9 && i5md.ycon != NULL) {
