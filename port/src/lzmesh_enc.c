@@ -13441,28 +13441,8 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
 }
 
 /* I5 walk-skip backfill (L9): [lo,hi) h1+h2 unconditional (BIG-only). */
-static void lzmesh_i5_skipback(uint32_t *big,
-                               const uint8_t *src, size_t size,
-                               size_t lo, size_t hi, unsigned hb,
-                               const lzmesh_i5_mode *md) {
-    size_t i;
-    for (i = lo; i < hi; i++) {
-        if (i + 5u <= size) {
-            uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
-                                      hb);
-            if (md->ho_trh)
-                lzmesh_i5_tr(s, i, "skip2");
-            big[s] = (uint32_t)i;
-        }
-        if (i + 7u <= size) {
-            uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
-                                      hb);
-            if (md->ho_trh)
-                lzmesh_i5_tr(s, i, "skip1");
-            big[s] = (uint32_t)i;
-        }
-    }
-}
+/* HOT-S2c1: lzmesh_i5_skipback DELETED (stride h12 backfill; HOT-S2b
+ * backfill covers (last,Q) after reads; LOOPSPEC S6). */
 
 /* I5 catchup (L9): H1 shape, conditional span (h2/h3, no h1),
  * forward windows h2-only W8. L1 MX path verbatim (unreached at L9). */
@@ -14507,8 +14487,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     lzmesh_t4_drain(head, prev, big, small, vis, src,
                                     size, hb, level, i5v, i5m, &i5md,
                                     &t4q);
-                /* I5: flood [fup,ins) h2/h3, direct h2/h3,
-                 * skip-backfill h1+h2. Walk landing is visited. */
+                /* I5: flood [fup,ins) h2/h3, direct h2/h3.
+                 * HOT-S2c1: skip-backfill (stride h12) DELETED; HOT-S2b
+                 * backfill covers (last,Q) after Q's reads (LOOPSPEC S6:
+                 * skip pos stored by next probe). Walk landing visited. */
                 if (ins > i5_fup)
                     i5_fup = lzmesh_i5_flood(big, small, src, size,
                                              i5_fup, ins, hb, &i5md,
@@ -14521,9 +14503,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                      &i5md, i5m, i5ts);
                 if (pos + step > size)
                     step = size - pos;
-                if (step > 1u)
-                    lzmesh_i5_skipback(big, src, size, pos + 1u,
-                                       pos + step, hb, &i5md);
+                /* HOT-S2c1: skipback call deleted (see above). */
             } else {
                 /* R18-ML9 H9-SINK: S4 sunk here (non-L9 arm; first,
                  * order vs store_visit preserved). */
