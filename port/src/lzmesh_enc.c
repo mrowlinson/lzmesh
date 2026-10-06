@@ -14546,19 +14546,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             size_t m = pos, end = pos + (size_t)clen;
             size_t span_lo = chal_win ? m : m + 1u;
             /* HOT-S2b: take-commit last rule (LOOPSPEC S7 + A-2/A-7).
-             * RUN take (d1 take-len>=7 kept per A-9; rep/hash same):
-             * last=end (whole span [m,end) excluded from next backfill;
-             * visit-m stands as stored). EXCEPTION (HOT-S2c-ctx, A-9):
-             * few-letter trailing context ([m-6,m) <=3 distinct) =>
-             * NORMAL (2-3-letter bedded NORMAL incl lit3/lit6; K=3
-             * REFUTED; 256-ary RUN). TL<=6 NORMAL (A-7 len<=6 VOID
-             * for the threshold question; len<7-RUN expansion deferred
-             * to A-11/len2). Else rep takes: unchanged. J4 (no duel,
-             * lazy skipped): last=m (re-covers backtrack span). Dueled
-             * hash: duel-+1 store already advanced last past m (keep);
-             * un-advanced (long take, no lazy): last=m. */
+             * RUN take (d1 take-len>=3, rep/hash same, NOT few-letter
+             * context): last=end (whole span [m,end) excluded from
+             * next backfill; visit-m stands as stored). NORMAL iff
+             * len<=2 (A-11: len-2-d1 NORMAL 164/0, all k/lit) OR
+             * few-letter trailing context ([m-6,m) <=3 distinct: A-9;
+             * covers A-7 CELL1 rep-d1-len4-NORMAL + s00-len5-NORMAL).
+             * Len>=3 256-ary RUN (A-7 E26 4/5/7/8/12 + H10-L4 + len-3
+             * beds). K7's len>=7 gate SUPERSEDED (A-7 NO-threshold +
+             * A-11 len-2 placement complete the axis). Else rep takes:
+             * unchanged. J4 (no duel, lazy skipped): last=m
+             * (re-covers backtrack span). Dueled hash: duel-+1 store
+             * already advanced last past m (keep); un-advanced (long
+             * take, no lazy): last=m. */
             if (level == 9 && r6_hotbf) {
-                if (cdist == 1u && clen >= 7u
+                if (cdist == 1u && clen >= 3u
                     && !lzmesh_hot_fewfit(src, m))
                     hot_last = end;
                 else if (!cis_rep) {
