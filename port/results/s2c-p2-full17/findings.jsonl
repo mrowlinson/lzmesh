@@ -1,0 +1,2 @@
+{"input": "s12-n262144-sparse", "size": 262144, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 13303, "p_len": 13305, "o_sha": "f86bca83b414885d", "p_sha": "b72bd92cf8015dc0"}
+{"input": "s14-n65537-sparse", "size": 65537, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 3343, "p_len": 3341, "o_sha": "6fa47252abb997de", "p_sha": "d00e2215a0d1b9c9"}
