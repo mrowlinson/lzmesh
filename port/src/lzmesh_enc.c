@@ -13298,10 +13298,15 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
     /* P23-MIRROR V5c: i5m/i5ts vestigial (rule-only params). */
     (void)i5m;
     (void)i5ts;
+    (void)hb; /* HOT-S2c-flood3: h3-only, no hashed tier left. */
+    (void)big; /* HOT-S2c-flood3: BIG untouched now (small only). */
     size_t i;
     /* R6-T9: trace-split + size-split. Trace arm = stock verbatim.
      * Clean arm: main [fup,gm) gateless (i+7<=size proven), tail
      * [gm,ins) size-gated; pos0 guards + stores verbatim in both. */
+    /* HOT-S2c-flood3: h2/h1 flood legs DELETED (trace arm); S2b
+     * backfill covers non-run [fup,ins) h12, run interiors unread
+     * (LOOPSPEC S7). h3 leg kept (legacy verdicts, hands-off). */
     if (md->ho_trh) {
         for (i = fup; i < ins; i++) {
             if (i + 3u <= size) {
@@ -13310,22 +13315,6 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
                 if (small[s] != 0u) {
                     lzmesh_i5_tr(s, i, "flood3");
                     small[s] = (uint32_t)i;
-                }
-            }
-            if (i + 5u <= size) {
-                uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
-                                          hb);
-                if (big[s] != 0u) {
-                    lzmesh_i5_tr(s, i, "flood2");
-                    big[s] = (uint32_t)i;
-                }
-            }
-            if (md->h1 && i + 7u <= size) {
-                uint32_t s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u),
-                                          hb);
-                if (big[s] != 0u) {
-                    lzmesh_i5_tr(s, i, "flood1");
-                    big[s] = (uint32_t)i;
                 }
             }
         }
@@ -13358,72 +13347,25 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
      * exactly (h3 iff 3<=size, h2 iff 5<=size, h1 iff h1&&7<=size),
      * so every entry-0 slot is snapshotted; aliasing (s1==s2)
      * restores the same value twice. Trace arm above untouched. */
+    /* HOT-S2c-flood3: h3-only flood (clean arm). h2/h1 mains +
+     * tails + pos0 snapshots DELETED (S2b backfill covers h12;
+     * run interiors unread). e5/e7 partition moot (h3 bound only).
+     * h3 loop + pos0 snapshot/restore verbatim. */
     {
-        /* Exclusive ends: i+3<=size <=> i<size-2 (size>=3); tiny
-         * sizes default to fup (no i qualifies; no underflow). */
         size_t e3 = (size >= 3u && ins > size - 2u) ? size - 2u : ins;
-        size_t e5 = (size >= 5u && ins > size - 4u) ? size - 4u : ins;
-        size_t e7 = (size >= 7u && ins > size - 6u) ? size - 6u : ins;
         size_t i = fup;
-        uint32_t c1_s3 = 0u, c1_s2 = 0u, c1_s1 = 0u;
-        int c1_r3 = 0, c1_r2 = 0, c1_r1 = 0;
+        uint32_t c1_s3 = 0u;
+        int c1_r3 = 0;
         if (size < 3u)
             e3 = fup;
-        if (size < 5u)
-            e5 = fup;
-        if (size < 7u)
-            e7 = fup;
-        if (e7 < fup)
-            e7 = fup;
-        if (e5 < e7)
-            e5 = e7;
-        if (e3 < e5)
-            e3 = e5;
+        if (e3 < fup)
+            e3 = fup;
         if (ins > fup) {
             if (3u <= size) {
                 c1_s3 = lzmesh_u2_h3(
                     (uint32_t)lzmesh_u2_load_n(src, 3u));
                 c1_r3 = (small[c1_s3] == 0u);
             }
-            if (5u <= size) {
-                c1_s2 = lzmesh_u2_h2(lzmesh_u2_load_n(src, 5u), hb);
-                c1_r2 = (big[c1_s2] == 0u);
-            }
-            if (md->h1 && 7u <= size) {
-                c1_s1 = lzmesh_u2_h1(lzmesh_u2_load_n(src, 7u), hb);
-                c1_r1 = (big[c1_s1] == 0u);
-            }
-        }
-        /* R8-L9NEW C2: one u64 feeds h3/h2/h1 in the mains below
-         * (P11 pattern; i+7<=size proven by e7). Tails keep stock
-         * load_n (8B read unsafe there; <=4 iters each). */
-        if (md->h1) {
-            for (; i < e7; i++) {
-                uint64_t w8 = lzmesh_wl_ld64(src + i);
-                uint32_t s = lzmesh_u2_h3(
-                    (uint32_t)(w8 & 0xFFFFFFu));
-                small[s] = (uint32_t)i;
-                s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
-                big[s] = (uint32_t)i;
-                s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-                big[s] = (uint32_t)i;
-            }
-        } else {
-            for (; i < e7; i++) {
-                uint64_t w8 = lzmesh_wl_ld64(src + i);
-                uint32_t s = lzmesh_u2_h3(
-                    (uint32_t)(w8 & 0xFFFFFFu));
-                small[s] = (uint32_t)i;
-                s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
-                big[s] = (uint32_t)i;
-            }
-        }
-        for (; i < e5; i++) {
-            uint32_t s = lzmesh_u2_h3(
-                (uint32_t)lzmesh_u2_load_n(src + i, 3u));
-            small[s] = (uint32_t)i;
-            s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u), hb);
-            big[s] = (uint32_t)i;
         }
         for (; i < e3; i++) {
             uint32_t s = lzmesh_u2_h3(
@@ -13432,10 +13374,6 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
         }
         if (c1_r3)
             small[c1_s3] = 0u;
-        if (c1_r2)
-            big[c1_s2] = 0u;
-        if (c1_r1)
-            big[c1_s1] = 0u;
     }
     return ins;
 }
