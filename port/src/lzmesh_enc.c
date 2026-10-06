@@ -12055,6 +12055,8 @@ lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
                                 const unsigned char *ycon,
                                 const unsigned char *ywin,
                                 int *win_tier) {
+    /* HOT-S2d-ywin2: ywin vestigial (rule-only param; A-8 DELETE). */
+    (void)ywin;
     uint32_t q;
     uint64_t p11_w8 = 0u;
     int p11_fused;
@@ -12123,15 +12125,14 @@ lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
                 || dist >= lzmesh_p3_filt_maxd[ln < 6u ? ln : 6u])
                 return 0;
             /* YF: h3 source-gate (gated; miss = fall through). Allow
-             * landed (i5v), winpos (queried+won), take-consumed [m,end],
-             * pos0-direct; decline never-touched flood-S. Blanket
-             * visited-gate falsified battery-wide (121 NEW); span/peek
-             * marks superseded (subsumed by consumed/winpos; s06@66 S47 =
-             * winpos HIT vs s09big@238090 never-queried MISS). */
+             * landed (i5v), take-consumed [m,end], pos0-direct; decline
+             * never-touched flood-S. Blanket visited-gate falsified
+             * battery-wide (121 NEW); span/peek marks superseded.
+             * HOT-S2d-ywin2: ywin leg DELETED (A-8 subsumed + A-10:
+             * rep-win duel-P0 i5v-marked instead; union = i5v OR ycon). */
             if (level == 9 && i5v != NULL && lzmesh_yf_svisg_on()
                 && (size_t)q < size && (size_t)q > 0u && !i5v[q]
-                && (ycon == NULL || !ycon[q])
-                && (ywin == NULL || !ywin[q])) {
+                && (ycon == NULL || !ycon[q])) {
                 /* never-touched S: decline (fall to walk/dump/miss). */
             } else {
                 *blen = ln;
@@ -12206,11 +12207,11 @@ lzmesh_u37_slot_best_r0(const uint8_t *src, size_t size, size_t pos,
             if (ln < 3u
                 || dist >= lzmesh_p3_filt_maxd[ln < 6u ? ln : 6u])
                 return 0;
-            /* YF: h3 source-gate verbatim (gated; miss = fall through). */
+            /* YF: h3 source-gate verbatim (gated; miss = fall through).
+             * HOT-S2d-ywin2: ywin leg DELETED (A-8 + A-10). */
             if (level == 9 && i5v != NULL && lzmesh_yf_svisg_on()
                 && (size_t)q < size && (size_t)q > 0u && !i5v[q]
-                && (ycon == NULL || !ycon[q])
-                && (ywin == NULL || !ywin[q])) {
+                && (ycon == NULL || !ycon[q])) {
                 /* never-touched S: decline (fall to miss, as before). */
             } else {
                 *blen = ln;
@@ -12308,10 +12309,10 @@ lzmesh_u37_slot_best_r1(const uint8_t *src, size_t size, size_t pp,
                 return 0;
             /* YF: h3 source-gate (level==9 proven at all callers, so
              * the level check is dropped; remainder verbatim). */
+            /* HOT-S2d-ywin2: ywin leg DELETED (A-8 + A-10). */
             if (i5v != NULL && lzmesh_yf_svisg_on()
                 && (size_t)q < size && (size_t)q > 0u && !i5v[q]
-                && (ycon == NULL || !ycon[q])
-                && (ywin == NULL || !ywin[q])) {
+                && (ycon == NULL || !ycon[q])) {
                 /* never-touched S: decline (fall to miss, as before). */
             } else {
                 *blen = ln;
@@ -13937,7 +13938,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     unsigned char *i5ts = NULL; /* HOT-S2d-dead: take-start bitmap
      * DELETED (write-only: 2 marks, never read; direct/flood void
      * the param). Decl + free(NULL)/passthrough kept (minimal diff). */
-    unsigned char *ysp = NULL; /* YF: span+peek marks (2x size, L9 only) */
+    unsigned char *ysp = NULL; /* YF: take-consumed marks (1x size, L9
+     * only; HOT-S2d-ywin2: ywin half deleted, A-8 + A-10) */
     unsigned char *stored = NULL; /* S4: L1 chain once-bitmap */
     uint32_t litrun = 0u;
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
@@ -14001,7 +14003,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         i5v = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         /* HOT-S2d-i5m: i5m calloc DELETED (stays NULL). */
         /* HOT-S2d-dead: i5ts calloc DELETED (stays NULL). */
-        ysp = (unsigned char *)calloc(size > 0u ? 2u * size : 2u, 1u);
+        /* HOT-S2d-ywin2: ywin half DELETED (A-8; ysp 2x -> 1x size). */
+        ysp = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
         if (i5v == NULL || ysp == NULL) {
             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
             free(i5v);
@@ -14010,7 +14013,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             return 0;
         }
         i5md.ycon = ysp;
-        i5md.ywin = ysp + (size > 0u ? size : 1u);
+        /* HOT-S2d-ywin2: ywin DELETED (stays NULL; union = i5v OR ycon). */
+        i5md.ywin = NULL;
         /* HOT-S2d-dead: i5ts[0] mark DELETED. */
     }
     if (level == 1) { /* S2: MX-slot chains (head 2^hb). */
@@ -14087,9 +14091,15 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             }
             hot_last = pos;
         }
-        /* YF: winpos mark (queried+won; L9). */
-        if (chave && level == 9 && i5md.ywin != NULL && pos < size)
-            i5md.ywin[pos] = 1u;
+        /* HOT-S2d-ywin2: chave-mark MOVED to i5v (ywin bitmap DELETED,
+         * producer preserved). A-8 union (i5v OR ycon) + A-10 P0-marks
+         * ALONE red 7/85: s09-self-cite (h-best@P+1 cites P pre-duel,
+         * needs pre-duel mark) + s06-B-win-flood (flood-covered P0
+         * cited later, unmarked). Producer chave-at-pos covers both
+         * (table-gated: E6-B-win table-absent still declines, no hole).
+         * Bit-identical accepts to 3-way union; saves ywin bitmap. */
+        if (chave && level == 9 && i5v != NULL && pos < size)
+            i5v[pos] = 1u;
         /* J4 backext-1: hash-only backward extension before lazy
          * (HINT-BYTEEXACT-R1 sec4: dist+8<=pos, litlen>=1, P-1
          * matches; back capped by litrun; hit skips lazy).
@@ -14291,6 +14301,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                             ? lzmesh_m4_rep_win(clen, cdist, r0len)
                             : lzmesh_u3_score(r0len, r0dist,
                                               litrun + 1u) > sc))) {
+                /* HOT-S2d-ywin2: i5v-mark rep-win (A) duel-P0 (A-10:
+                 * TC-skip-class P0 IS visit-stored 12/12+12/12; pos
+                 * still P0 here). B-win (h-leg) stays markless (E6). */
+                if (level == 9 && i5v != NULL)
+                    i5v[pos] = 1u;
                 litrun++;
                 globrun++; /* F1 */
                 pos++;
@@ -14330,6 +14345,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                      * behavior: s14 duel@24596 +2win +1=24597 found@h1 by
                      * duel@24622 cur=21@d25 pre-backfill. A-2 +2win-no-store
                      * scoped to DUEL-time; take path stores. Stock back.) */
+                    /* HOT-S2d-ywin2: i5v-mark C-win duel-P0 (A-10 E10c:
+                     * C-win-P0 visit-stored 12/12; pos still P0 here). */
+                    if (i5v != NULL)
+                        i5v[pos] = 1u;
                     lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
                                      last_end, &i5md, i5m, i5ts);
                     if (i5v != NULL)
