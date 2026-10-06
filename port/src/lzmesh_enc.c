@@ -11462,6 +11462,19 @@ static void lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
                          hb)] = (uint32_t)ins;
 }
 
+/* M9E-SPANFLUSH: no-guard interior store (caller proves ins+8<=size;
+ * body = the guarded fast path above verbatim: fused u64 + 3 tiers).
+ * Derived from lanes/duet-enc-m5e 7d09f78bf (M5E-SPANHOIST hunks 1-2);
+ * R6 guard-hoist precedent. Sole L5 caller: i4_flush K2-span loop. */
+static inline __attribute__((always_inline)) void
+lzmesh_u37_g6_store_ng(uint32_t *big, uint32_t *small,
+                       const uint8_t *src, size_t ins, unsigned hb) {
+    uint64_t w8 = lzmesh_wl_ld64(src + ins);
+    small[lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu))] = (uint32_t)ins;
+    big[lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb)] = (uint32_t)ins;
+    big[lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb)] = (uint32_t)ins;
+}
+
 /* H1 big-only store (lit-gap windows never touch small; probeO3 12/12
  * e05 + 4/4 e09: skipped pos absent from small). */
 static void lzmesh_u37_g6_store_big(uint32_t *big,
@@ -12706,8 +12719,15 @@ lzmesh_i4_flush(int32_t *head, int32_t *prev,
         p->pmok = 0;
     }
     if (p->pok) {
-        for (i = p->plo; i < p->phi; i++)
-            lzmesh_u37_g6_store(big, small, src, size, i, hb);
+        /* M9E-SPANFLUSH: phi+7<=size proves every i+8<=size (max i =
+         * phi-1); empty spans run 0 iters either way. */
+        if (p->phi + 7u <= size) {
+            for (i = p->plo; i < p->phi; i++)
+                lzmesh_u37_g6_store_ng(big, small, src, i, hb);
+        } else {
+            for (i = p->plo; i < p->phi; i++)
+                lzmesh_u37_g6_store(big, small, src, size, i, hb);
+        }
         p->pok = 0;
     }
     if (p->wok) {
