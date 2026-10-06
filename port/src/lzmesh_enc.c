@@ -13892,6 +13892,95 @@ lzmesh_r17_yf_mark(unsigned char *d, size_t n) {
     }
 }
 
+/* HOT-S2b: L9 gap-backfill gate (LOOPSPEC S7 + A-2/A-5). Modes:
+ * 0 = off (S1 stores exactly, bisect); 1 (default) = shipped S2b
+ * (h1/h2-backfill off1 + last-tracking + run-rule, no h3, no marks);
+ * 2 = TEMP full-3tier+marks (elision-red pre-fix, Q-5); 3 = TEMP
+ * h12+marks (S2c tier-split bisect). L9-only. */
+static int lzmesh_hot_bf_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_HOT_BF");
+        on = (e == NULL) ? 1 : atoi(e);
+        init = 1;
+    }
+    return on;
+}
+/* HOT-S2b-off1: backfill insert with skip-if-newer guard per tier.
+ * Same slots/values as lzmesh_i5_direct (fast + tail + h1 + trace
+ * structure mirrored); each tier stores iff occupant EMPTY-or-older.
+ * Adapter while early port stores exist (take-span/peek/flood place
+ * newer entries first; LWW backfill would clobber backward). S1-green
+ * proves every kept-newer occupant is also in oracle by read time.
+ * Once S2c deletes early stores, insertion order is increasing and
+ * the guard never fires (== LWW). Returns tiers stored (0..3).
+ * h3leg=0 skips the h3 tier (shipped S2b: h3 deferred pending
+ * emit-elision, Q-5/VETOFIX; h3-leg len3-far takes are cost-losing). */
+static int lzmesh_hot_bf_store(uint32_t *big, uint32_t *small,
+                               const uint8_t *src, size_t size, size_t pos,
+                               unsigned hb, const lzmesh_i5_mode *md,
+                               int h3leg) {
+    int n = 0;
+    uint32_t p32 = (uint32_t)pos;
+    if (!md->ho_trh && pos + 8u <= size) {
+        uint64_t w8 = lzmesh_wl_ld64(src + pos);
+        uint32_t s3 = lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu));
+        uint32_t s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
+        uint32_t s1 = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
+        uint32_t o3 = small[s3], o2 = big[s];
+        if (h3leg && (o3 == LZMESH_U2_EMPTY || o3 <= p32)) {
+            small[s3] = p32;
+            n++;
+        }
+        if (o2 == LZMESH_U2_EMPTY || o2 <= p32) {
+            big[s] = p32;
+            n++;
+        }
+        if (md->h1) {
+            uint32_t o1 = big[s1];
+            if (o1 == LZMESH_U2_EMPTY || o1 <= p32) {
+                big[s1] = p32;
+                n++;
+            }
+        } else {
+            /* h1 off: direct re-stores big[s] idempotently; the s-leg
+             * above already did. Nothing more (no double count). */
+        }
+        return n;
+    }
+    if (h3leg && pos + 3u <= size) {
+        uint32_t s3 = lzmesh_u2_h3(
+            (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
+        uint32_t o3 = small[s3];
+        if (o3 == LZMESH_U2_EMPTY || o3 <= p32) {
+            if (md->ho_trh)
+                lzmesh_i5_tr(s3, pos, "bfill3");
+            small[s3] = p32;
+            n++;
+        }
+    }
+    if (pos + 5u <= size) {
+        uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
+        uint32_t o2 = big[s];
+        if (o2 == LZMESH_U2_EMPTY || o2 <= p32) {
+            if (md->ho_trh)
+                lzmesh_i5_tr(s, pos, "bfill");
+            big[s] = p32;
+            n++;
+        }
+    }
+    if (md->h1 && pos + 7u <= size) {
+        uint32_t s1 = lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb);
+        uint32_t o1 = big[s1];
+        if (o1 == LZMESH_U2_EMPTY || o1 <= p32) {
+            if (md->ho_trh)
+                lzmesh_i5_tr(s1, pos, "bfill1");
+            big[s1] = p32;
+            n++;
+        }
+    }
+    return n;
+}
 static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int32_t *head, int32_t *prev,
                                uint32_t *big, uint32_t *small, unsigned hb,
@@ -13904,6 +13993,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     size_t last_m = 0u, last_end = 0u; /* I3: most recent take span */
     int last_rep = 0; /* I3: most recent take was rep (m-hide iff so) */
     size_t i5_fup = 1u; /* I5: flood watermark (L9 only) */
+    size_t hot_last = 0u; /* HOT-S2b: oracle `last' (L9 only; pos0 stored) */
     lzmesh_i5_mode i5md;
     lzmesh_i5_mode_init(&i5md);
     uint32_t f3arr[LZMESH_U2_H3SIZE]; /* F3 skip record (per-call) */
@@ -13941,6 +14031,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     int r6_t4peek = lzmesh_t4_peek_on();
     int r6_tcpr = lzmesh_tc_peekrep_on();
     int r6_wj4 = lzmesh_wpins_l9j4_on();
+    int r6_hotbf = lzmesh_hot_bf_on(); /* HOT-S2b (R6-T9 precedent) */
     int r6_o4 = lzmesh_o4_on();
     int r6_u3k = lzmesh_u3_imm_k();
     /* R12-H123-H4: lazy-once (level loop-invariant; u3_lazy_on pure).
@@ -14040,6 +14131,32 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                 hb, recent, &clen, &cdist, &cis_rep,
                                 level, last_m, last_end, last_rep, 0,
                                 i5v, i5md.ycon, i5md.ywin);
+        /* HOT-S2b (LOOPSPEC S7 + A-2): L9 gap backfill AFTER reads.
+         * Main-probe reads (above) -> insert whole (hot_last,pos) in
+         * increasing pos order (LWW) -> visit store below. Rep-hit:
+         * skipped (rep path runs 0 hash probes, stores nothing; last
+         * unchanged). Duel-+1s are never re-stored (last already past
+         * them). Run rule (last=end) pending A-3: interiors carry. */
+        if (level == 9 && r6_hotbf && !(chave && cis_rep)
+            && hot_last < pos) {
+            size_t hp;
+            for (hp = hot_last + 1u; hp < pos; hp++) {
+                /* SHIPPED S2b: h1/h2-backfill (off1), no h3, no
+                 * marks. h3 + marks deferred pending emit-elision
+                 * (Q-5/VETOFIX: h3-leg len3-far takes are cost-losing
+                 * (token>lit); port token-emits what oracle elides).
+                 * TEMP modes: 2 = full-3tier+marks (elision-red now,
+                 * green-post-elision predicted); 3 = h12+marks
+                 * (S2c tier-split bisect). */
+                int bf_h3 = (r6_hotbf == 2);
+                int bf_mk = (r6_hotbf == 2 || r6_hotbf == 3);
+                int bf_n = lzmesh_hot_bf_store(big, small, src, size,
+                                               hp, hb, &i5md, bf_h3);
+                if (bf_n > 0 && i5v != NULL && bf_mk)
+                    i5v[hp] = 1u;
+            }
+            hot_last = pos;
+        }
         /* YF: winpos mark (queried+won; L9). */
         if (chave && level == 9 && i5md.ywin != NULL && pos < size)
             i5md.ywin[pos] = 1u;
@@ -14282,6 +14399,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                      last_end, &i5md, i5m, i5ts);
                     if (i5v != NULL)
                         i5v[pos + 1u] = 1u;
+                    /* HOT-S2b: +2win-path P+1 stored -> last past it. */
+                    if (r6_hotbf)
+                        hot_last = pos + 1u;
                     litrun += 2u;
                     globrun += 2u; /* F1 */
                     pos += 2u;
@@ -14310,6 +14430,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 size_t f3_le = chal_win ? 0u : f3_pp;
                 lzmesh_i5_direct(big, small, src, size, f3_pp, hb, f3_le,
                                  &i5md, i5m, i5ts);
+                /* HOT-S2b: duel-+1 stored -> last past it (never
+                 * re-stored by backfill; A-2). TC-skip/+2win-guard:
+                 * no store, no advance (backfill covers later). */
+                if (r6_hotbf)
+                    hot_last = f3_pp;
             }
             /* J3 +2 leg (L5 only): both +1 legs lost; rep0-only at P+2
              * (hint-sec4 third challenger; u3_lazy_decide semantics).
@@ -14466,6 +14591,24 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         {
             size_t m = pos, end = pos + (size_t)clen;
             size_t span_lo = chal_win ? m : m + 1u;
+            /* HOT-S2b: take-commit last rule (LOOPSPEC S7 + A-2/A-3).
+             * RUN take (A-3: take dist==1, len>=3, hash or rep): last=end
+             * (whole span [m,end) excluded from next backfill; visit-m
+             * stands as stored). Else rep takes: unchanged. J4 (no duel,
+             * lazy skipped): last=m (re-covers backtrack span). Dueled
+             * hash: duel-+1 store already advanced last past m (keep);
+             * un-advanced (long take, no lazy): last=m. Len-2 d1 takes
+             * stay NORMAL (A-3 prescription, unbedded). */
+            if (level == 9 && r6_hotbf) {
+                if (cdist == 1u && clen > 2u)
+                    hot_last = end;
+                else if (!cis_rep) {
+                    if (j4_hit)
+                        hot_last = m;
+                    else if (hot_last < m)
+                        hot_last = m;
+                }
+            }
             /* T2 SPAN40-FLUSH (L5 only; LANE-T2): NEW takes with
              * run+mlen >= 40 store take-m IMMEDIATELY (no K2 lag for
              * pm). Bedded: 6/7 big TAKESDIFF cells diverge where the
