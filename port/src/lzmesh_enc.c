@@ -12785,13 +12785,8 @@ static int lzmesh_i5_on(int level) {
     return level == 9;
 }
 
-/* Head compare: slot content cur vs i over hd bytes. EMPTY/OOB -> differ. */
-static int lzmesh_i5_heq(const uint8_t *src, size_t size, uint32_t cur,
-                         size_t i, unsigned hd) {
-    if (cur == LZMESH_U2_EMPTY || (size_t)cur + hd > size || i + hd > size)
-        return 0;
-    return lzmesh_u2_head_eq(src + cur, src + i, hd); /* P5-W3 word cmp */
-}
+/* HOT-S2d-i5m: lzmesh_i5_heq DELETED (sole callers were the O4
+ * guard blocks; A-8 + A/B green). */
 
 /* O3 narrow opt-outs (default 1 = narrow on; 0 restores pre-O3 bytes).
  * P2-GETENV: single call site (TMTLO) folded into a cached gate. */
@@ -13735,16 +13730,8 @@ static int lzmesh_u8_relax_on(void) {
     }
     return on;
 }
-/* O4 rep-M guard opt-out (default on). LANE-O4. */
-static int lzmesh_o4_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_O4_REPM");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+/* HOT-S2d-i5m: O4 rep-M guard DELETED (A-8 O4-SAFE + writer A/B
+ * guard-off FULL 12784/0; lzmesh_o4_on + LZMESH_O4_REPM retired). */
 static int lzmesh_m4_rep_win(uint32_t clen, uint32_t cdist,
                              uint32_t n1len) {
     int64_t lhs = (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
@@ -13917,7 +13904,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     /* HOT-S2d-dead: f3arr/f3skip DELETED (write-only: set + memset,
      * never read anywhere; md.f3skip stays NULL-off). */
     unsigned char *i5v = NULL; /* I5: visited bitmap (L9 only) */
-    unsigned char *i5m = NULL; /* I5-GRID-TEMP: take-m bitmap */
+    unsigned char *i5m = NULL; /* HOT-S2d-i5m: take-m bitmap DELETED
+     * (A-8 O4-SAFE + writer A/B: guard-off FULL 12784/0 => guard +
+     * bitmap dead). Decl + free(NULL)/passthrough kept (minimal diff,
+     * S2d-dead precedent); stays NULL. */
     unsigned char *i5ts = NULL; /* HOT-S2d-dead: take-start bitmap
      * DELETED (write-only: 2 marks, never read; direct/flood void
      * the param). Decl + free(NULL)/passthrough kept (minimal diff). */
@@ -13948,8 +13938,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     int r6_tcpr = lzmesh_tc_peekrep_on();
     int r6_wj4 = lzmesh_wpins_l9j4_on();
     int r6_hotbf = lzmesh_hot_bf_on(); /* HOT-S2b (R6-T9 precedent) */
-    int r6_o4 = lzmesh_o4_on();
-    int r6_u3k = lzmesh_u3_imm_k();
+    /* HOT-S2d-i5m: r6_o4 DELETED with the guard. */    int r6_u3k = lzmesh_u3_imm_k();
     /* R12-H123-H4: lazy-once (level loop-invariant; u3_lazy_on pure).
      * L1 (lazy==0) skips the m1_long_take call in the lazy gate below;
      * L5/L9 trade one lazy call for one local test. */
@@ -13984,10 +13973,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * default-path allocs + OOM shape identical: unarmed path never
          * allocated qlink since P16 QNULL). */
         i5v = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
-        i5m = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+        /* HOT-S2d-i5m: i5m calloc DELETED (stays NULL). */
         /* HOT-S2d-dead: i5ts calloc DELETED (stays NULL). */
         ysp = (unsigned char *)calloc(size > 0u ? 2u * size : 2u, 1u);
-        if (i5v == NULL || i5m == NULL || ysp == NULL) {
+        if (i5v == NULL || ysp == NULL) {
             lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
             free(i5v);
             free(i5m);
@@ -14686,38 +14675,22 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 }
             } else if (lzmesh_i5_on(level) && r6_t4lag) {
                 /* T4: L9 queued path (LANE-T4). NEW drains; NEW-m
-                 * immediate; span+windows (+REP-m) queue. O4 cond
-                 * mirrored from below (rep-only, append-time). */
+                 * immediate; span+windows (+REP-m) queue.
+                 * HOT-S2d-i5m: O4 cond DELETED (A-8 + A/B). */
                 lzmesh_t4_pend t4e;
-                int t4_o4_skip = 0;
                 /* R15-ML9-DRAIN: skip empty drain (same proof). */
                 if (!cis_rep
                     && t4q.n != 0u)
                     lzmesh_t4_drain(head, prev, big, small, vis, src,
                                     size, hb, level, i5v, i5m, &i5md,
                                     &t4q);
-                if (r6_o4 && cis_rep && clen == 2u
-                    && m > ins && (m - ins) == 1u && ins != 1u
-                    && m + 3u <= size) {
-                    uint32_t s = lzmesh_u2_h3(
-                        (uint32_t)lzmesh_u2_load_n(src + m, 3u));
-                    uint32_t cur = small[s];
-                    if (cur != LZMESH_U2_EMPTY && i5v != NULL
-                        && i5m != NULL && (size_t)cur < size
-                        && i5v[cur] && !i5m[cur]
-                        && lzmesh_i5_heq(src, size, cur, m, 3u))
-                        t4_o4_skip = 1;
-                }
-                /* VEB: mark take-m BEFORE direct(m) so T-COMB legs see it
-                 * (direct(m) must not self-skip; drain already ran above). */
-                if (i5m != NULL)
-                    i5m[m] = 1u;
+                /* HOT-S2d-i5m: t4_o4_skip computation DELETED. */
+                /* HOT-S2d-i5m: VEB i5m take-m mark DELETED. */
                 if (!chal_win && !pre_stored && !cis_rep)
                     lzmesh_i5_direct(big, small, src, size, m, hb, 0u,
                                      &i5md, i5m, i5ts);
                 if (i5v != NULL) {
                     i5v[m] = 1u;
-                    i5m[m] = 1u;
                 }
                 t4e.ins = ins;
                 t4e.m = m;
@@ -14726,8 +14699,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 t4e.tdist = cdist;
                 t4e.pm = 0u;
                 t4e.pmok = 0;
-                if (!chal_win && !pre_stored && cis_rep
-                    && !t4_o4_skip) {
+                /* HOT-S2d-i5m: && !t4_o4_skip DELETED (always store). */
+                if (!chal_win && !pre_stored && cis_rep) {
                     t4e.pm = m;
                     t4e.pmok = 1;
                 }
@@ -14751,45 +14724,19 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             } else {
                 if (!chal_win && !pre_stored) {
                     if (lzmesh_i5_on(level)) { /* I5: h2/h3 only, no h1 */
-                        /* === O4 L9 rep-M joint-h3-head-eq guard (LANE-O4) ===
-                         * Bedded black-box (tmp/o4/o4repbed5.py 22/22):
-                         * oracle stores rep-take-M iff h3-occupant
-                         * empty/head-neq (noQ READ-M 6/6, Qneq READ-M 6/6);
-                         * keeps old on head-eq Q (SKIP+n1 6/6, joint: big
-                         * follows h3 under big-empty gate). NEW-M
-                         * overwrites (NEW-Q READ-M 4/4: rep-only). Bed
-                         * envelope is RL2/run1/nonfirst/lit-Q; corpus
-                         * shows STORE outside it (M/span occupants,
-                         * RL!=2, first-take s15-n1024) so fire only
-                         * inside: RL2 + run1 + nonfirst + lit-occupant
-                         * (i5v, not take-m). L9-only. */
-                        int o4_skip = 0;
-                        if (r6_o4 && cis_rep && clen == 2u
-                            && m > ins && (m - ins) == 1u && ins != 1u
-                            && m + 3u <= size) {
-                            uint32_t s = lzmesh_u2_h3(
-                                (uint32_t)lzmesh_u2_load_n(src + m, 3u));
-                            uint32_t cur = small[s];
-                            if (cur != LZMESH_U2_EMPTY && i5v != NULL
-                                && i5m != NULL && (size_t)cur < size
-                                && i5v[cur] && !i5m[cur]
-                                && lzmesh_i5_heq(src, size, cur, m, 3u))
-                                o4_skip = 1;
-                        }
-                        /* VEB: mark take-m BEFORE direct(m) so T-COMB legs
-                         * see it (direct(m) must not self-skip). */
-                        if (i5m != NULL)
-                            i5m[m] = 1u;
-                        if (!o4_skip)
-                            lzmesh_i5_direct(big, small, src, size, m, hb, 0u,
-                                             &i5md, i5m, i5ts);
+                        /* HOT-S2d-i5m: O4 L9 rep-M guard DELETED
+                         * (A-8 O4-SAFE 10/10 + writer A/B guard-off FULL
+                         * 12784/0; split oracle-invisible). Always store. */
+                        /* HOT-S2d-i5m: VEB i5m take-m mark DELETED. */
+                        lzmesh_i5_direct(big, small, src, size, m, hb, 0u,
+                                         &i5md, i5m, i5ts);
                     } else
                         lzmesh_h1_store_visit(head, prev, big, small, src,
                                               size, m, hb, level, stored);
                 }
-                if (i5v != NULL) { /* I5: take-m is visited + take-m */
+                /* HOT-S2d-i5m: i5m take-m mark DELETED (i5v kept). */
+                if (i5v != NULL) { /* I5: take-m is visited */
                     i5v[m] = 1u;
-                    i5m[m] = 1u;
                 }
                 if (lzmesh_i5_on(level)) /* I5: cond span + h2 windows */
                     lzmesh_i5_catchup(head, prev, big, small, vis, src,
