@@ -14313,26 +14313,18 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                           r6_u8 ? 1 : 0);
                 if (r6_n2
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
-                    /* HOT-S2c-p2leg: +2win P+1 h1-immediate + last-advance
-                     * DROPPED (h3+h2 store + mark kept; next backfill
-                     * covers P+1 h1 late). Ladder: E3(full del) 78/83,
-                     * E4(h3-only+noadv) 82/83, E1(keep adv) 57/83,
-                     * E5(drop h1+keep adv) 59/83, E6a(+h1) 82/83,
-                     * E6b(+h2, this) 83/83. h2-early-read is load-bearing
-                     * (s06-n65536 duel@2992 cur); h1-early is not. */
-                    if (pos + 1u + 3u <= size) {
-                        uint32_t p2s3 = lzmesh_u2_h3(
-                            (uint32_t)lzmesh_u2_load_n(src + pos + 1u,
-                                                       3u));
-                        small[p2s3] = (uint32_t)(pos + 1u);
-                    }
-                    if (pos + 1u + 5u <= size) {
-                        uint32_t p2s2 = lzmesh_u2_h2(
-                            lzmesh_u2_load_n(src + pos + 1u, 5u), hb);
-                        big[p2s2] = (uint32_t)(pos + 1u);
-                    }
+                    /* HOT-S2c-p2leg REVERTED (FULL 2 RED: s12/s14 sparse;
+                     * +2win take-path P+1 lit-store incl h1 is ORACLE
+                     * behavior: s14 duel@24596 +2win +1=24597 found@h1 by
+                     * duel@24622 cur=21@d25 pre-backfill. A-2 +2win-no-store
+                     * scoped to DUEL-time; take path stores. Stock back.) */
+                    lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
+                                     last_end, &i5md, i5m, i5ts);
                     if (i5v != NULL)
                         i5v[pos + 1u] = 1u;
+                    /* HOT-S2b: +2win-path P+1 stored -> last past it. */
+                    if (r6_hotbf)
+                        hot_last = pos + 1u;
                     litrun += 2u;
                     globrun += 2u; /* F1 */
                     pos += 2u;
