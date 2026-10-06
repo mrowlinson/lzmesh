@@ -14522,16 +14522,19 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         {
             size_t m = pos, end = pos + (size_t)clen;
             size_t span_lo = chal_win ? m : m + 1u;
-            /* HOT-S2b: take-commit last rule (LOOPSPEC S7 + A-2/A-3).
-             * RUN take (A-3: take dist==1, len>=3, hash or rep): last=end
-             * (whole span [m,end) excluded from next backfill; visit-m
-             * stands as stored). Else rep takes: unchanged. J4 (no duel,
-             * lazy skipped): last=m (re-covers backtrack span). Dueled
-             * hash: duel-+1 store already advanced last past m (keep);
-             * un-advanced (long take, no lazy): last=m. Len-2 d1 takes
-             * stay NORMAL (A-3 prescription, unbedded). */
+            /* HOT-S2b: take-commit last rule (LOOPSPEC S7 + A-2/A-7).
+             * RUN take (A-7: d1 take-len>=7, rep/hash same, no outcome
+             * axis; A-3 len<=6 VOID): last=end (whole span [m,end)
+             * excluded from next backfill; visit-m stands as stored).
+             * TL<=5 NORMAL (last=m, interior backfilled). TL=6 OPEN:
+             * treated NORMAL here (A-7 prescription: 3B-head Q-probe
+             * pending; FULL decides). Else rep takes: unchanged. J4
+             * (no duel, lazy skipped): last=m (re-covers backtrack
+             * span). Dueled hash: duel-+1 store already advanced last
+             * past m (keep); un-advanced (long take, no lazy): last=m.
+             * Len-2 d1 takes stay NORMAL. */
             if (level == 9 && r6_hotbf) {
-                if (cdist == 1u && clen > 2u)
+                if (cdist == 1u && clen >= 7u)
                     hot_last = end;
                 else if (!cis_rep) {
                     if (j4_hit)
