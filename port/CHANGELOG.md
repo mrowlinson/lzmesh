@@ -9,6 +9,59 @@ No version number or date is claimed below until the coordinator decides.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-11-14
+
+Conformance patch over 1.0.1, driven by a webarchive-shape
+consumer run (base64-plist webarchive payloads, black-box vs Apple
+libcompression, macOS 27): E01/E05 size-bound gaps fixed, dense
+desert parse for L1/L5. Existing gates unchanged: full corpus
+(12784/0) and holdout (3008/0) still green, same 5 pre-existing
+fresh-slice diffs, same 46 XL micro-gaps. New `webarchive`
+battery tier (8 seeds x 6 shapes x 4 levels, 192 cells) gates the
+fixes: 0 size-bound fails (143 byte diffs allowed under the
+consumer size rule; e00 48/48 IDENT).
+
+### Added
+
+- `tests/battery` tier `webarchive`: binary-plist webarchives
+  (HTML prose + inline rnd->b64 blob + css/png subresources),
+  200k/300k/500k/750k/1m/1.5m x e00/e01/e05/e09
+  (corpus-only, smoke/full/large untouched).
+- `tests/unit/test_wa_b64_e01.c`: tail-subdivision pins (edge
+  tails 62896/62897/60000 roundtrip, 70KB b64 tail pre 70094
+  STORED -> post 52707 COMP).
+- `tests/unit/test_wa_residual.c`: 3 cases pinning the
+  blob-end/desert fails pre-fix, passing post-fix.
+- `tests/unit/test_wa_regress.c`: 3 LCG alphabet seas pinning
+  the dense-arm regression pre-narrow, passing post-narrow.
+- `tests/unit/test_wa_e05.c`: 2 cases pinning the E05 desert
+  fails pre-fix (257624/222113), passing post-fix
+  (253092/217794).
+
+### Fixed
+
+- E01 b64 tail STORED collapse: L1 take-end tails over the
+  probe budget now subdivide (take-end cut + budget-chunk
+  loop, twin of the L5/L9 tail subdivision) instead of
+  emitting the whole tail STORED (66KB b64 plist tail:
+  +15KB -> within bound; 267KB repro E01 160557 -> 144404
+  vs Apple 145568).
+- Blob-transition table dilution (WA-B64END): tokenless
+  seas/tails now cut at ends of >=4096 b64-alphabet runs
+  before budget-chunking (L1+L5; L9 stock-exact) instead of
+  straddling the b64-blob->subs transition with one mixed
+  HUF table (+4-13K).
+- L1 take-blindness past 64K+ deserts (WA-DESERT2): parse
+  dense (step 1) until takes resume; uniform deserts have no
+  len>=6 matches so gated tiers stay byte-identical.
+- Dense-arm regression on alphabet seas narrowed by
+  blob-qualification: dense fires only past b64-qualified
+  deserts (>=75% b64 over trailing 64K, once per run), so
+  skewed ~165-symbol inputs keep skip-walk bytes.
+- E05 twin of the L1 desert gap (WA-DESERT3): parse_L5 gets
+  the same blob-qualified dense arm (s06-wa1.5m
+  608388 -> 593171 vs Apple 598564).
+
 ## [1.0.1] - 2026-11-14
 
 Conformance patch over 1.0.0, driven by an independent consumer
