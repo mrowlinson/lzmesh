@@ -31,17 +31,17 @@
 #include <stdint.h>
 
 /*
- * Release version 1.0.1 (2026-11-14): large-input conformance fixes
- * over 1.0.0 — no more STORED output where Apple compresses (k-run
- * reclaim, giant-sea splits, H6 to 2M), byte fixes (G1 keep,
- * pad-table edges), and a proven bound on the L1 finder walk.
- * Gated byte-identical to 1.0.0 on the full/holdout corpus (0 new
- * diffs anywhere previously green).
+ * Release version 1.0.2 (2026-11-14): webarchive conformance fixes
+ * over 1.0.1 — base64-plist E01/E05 size-bound gaps fixed via tail
+ * subdivision, blob-end cuts, and dense desert parse (L1/L5); new
+ * webarchive battery tier. 0 size fails on 192 WA cells; existing
+ * gates unchanged (full/holdout green, same 5 fresh + 46 XL
+ * residuals).
  */
 #define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
-#define LZMESH_VERSION_PATCH 1
-#define LZMESH_VERSION_STRING "1.0.1"
+#define LZMESH_VERSION_PATCH 2
+#define LZMESH_VERSION_STRING "1.0.2"
 
 /*
  * Migration prefix (B4): compile with -DLZMESH_API_PREFIX=<pfx> (e.g.

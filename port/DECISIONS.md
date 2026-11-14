@@ -1496,3 +1496,46 @@ clean-room wall (black-box + oracle bytes only). Fixes, each gated
   RELEASE-NOTES.md): 46 XL cells (mixedseg/repnoise/json/alphabet/
   html/prose take/split micro-gaps, <=377B, 0 STORED), 5 fresh
   cells (unchanged), k5t27-class marginal keeps (7B).
+
+## Conformance patch 1.0.2 (2026-11-14, owner request)
+
+Webarchive-shape consumer run (binary-plist webarchives with
+base64 blobs, black-box vs Apple libcompression, macOS 27; decode
+fine) found E01/E05 size-bound gaps: a 66KB b64 plist tail cost
++15KB at E01, and 6 residual E01/E05 overshoots on 300k-1.5m
+shapes. All work stays behind the clean-room wall (black-box +
+oracle bytes only). Fixes, each gated 0-new on
+full/holdout/fresh/large:
+
+- New `webarchive` battery tier (own Apple-oracle vectors,
+  200k-1.5m x 6 shapes, 192 cells at 8 seeds x 4 selectors):
+  reproduces the tail collapse and the desert classes with own
+  inputs. Committed gate: 0 size-bound fails (143 byte diffs
+  allowed under the consumer size rule; e00 48/48 IDENT).
+  Corpus-only delta (F6 precedent).
+- E01 tail subdivision: L1 take-end tails over the probe
+  budget (64KB working budget at rem>=62897, u16 lane counts
+  at rem>=65536) now subdivide (take-end cut + budget-chunk
+  loop, twin of the L5/L9 subdivision) instead of STORED.
+  Fires only where the old path provably STORED, so no byte
+  churn on previously green cells.
+- WA-B64END: tokenless seas/tails cut at ends of >=4096
+  b64-alphabet runs first, then budget-chunk the pieces
+  (mid-sea arm min(P,T) with spend-fit, L1+L5 tail piece
+  loops; L9 path stock-exact). Fixes E05 outright.
+- WA-DESERT2 (L1) + WA-DESERT3 (L5): dense parse (step 1)
+  past 64K+ tokenless deserts until takes resume, for both
+  the L1 skip-walk and the parse_L5 tight loop. Shipped with
+  blob-qualification (>=75% b64 over trailing 64K, once per
+  run): the unqualified arm regressed skewed ~165-symbol
+  alphabet seas (+7/+9B), and qualification keeps all gated
+  tiers byte-identical (WA cells byte-identical pre/post
+  narrow).
+- Residuals: 143 WA byte diffs stand as allowed (consumer
+  size rule: worst positives e01 +2186B +0.73% s06-wa750k
+  and e09 +1236B +0.89% s03-wa300k pass via the 1% bound;
+  e05 port <= Apple everywhere). The 5 fresh + 46 XL
+  residuals are unchanged from 1.0.1.
+- B5: version 1.0.2 (behavior-neutral bump: macros unused
+  outside the header, so the 64b7bc0d6 gates carry over;
+  units re-verified green post-bump before export).
