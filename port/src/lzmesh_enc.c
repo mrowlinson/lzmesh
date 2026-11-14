@@ -17506,16 +17506,13 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
                     fld |= 1u;
                 if (sufbits[k] == 0u)
                     fld |= lzmesh_pack1_btab(lastL[k], kk);
-                /* X-E01RAZOR: B-TAB row lastL=1 (kk 6,7) = bit0.
-                 * s03-e01 H3 lanes 3,4 (lastL=1, suf=0, non-suffix)
-                 * TRUE pad 0x01 vs table 0x00; kk<=5 stays 0 (s01-n61
-                 * lanes 5,6,7 TRUE 00). Narrower than the table: the
-                 * u35 decline gate reads btab(1,*) as 0 (load-bearing
-                 * on e00 tiny lanes), so this lives in the fallback. */
-                if (sufbits[k] == 0u && lastL[k] == 1u
-                    && !lzmesh_u4_pad0_one(distc, k)
-                    && (kk == 6u || kk == 7u))
-                    fld |= 1u;
+                /* XL-RAZOR (1.0.1): X-E01RAZOR (B-TAB row lastL=1,
+                 * kk 6,7 = bit0) REMOVED. Firing census over full
+                 * seeds 0-24 + smoke 77 seeds + XL large: 0 correct
+                 * firings anywhere (the s03-e01 H3 lanes-3,4 bedded
+                 * cell is padsim-covered now; full gate proves), live
+                 * contras on k-run HUF lanes (m20x4 lane0 kk7,
+                 * s01-xl lane6 kk6: TRUE pad 0x00). Table 0x00 kept. */
                 /* AA-SPARSE: B-TAB row lastL=2 (kk 7) = bit0, lane0 only.
                  * s17-n1025-sparse e05+e09 lane0 (lastL=2, suf=0,
                  * non-suffix, V1-abstain: N1==8 U4-shift verify-fail)
@@ -19229,16 +19226,9 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
                     fld |= 1u;
                 if (sufbits[k] == 0u)
                     fld |= lzmesh_pack1_btab(lastL[k], kk);
-                /* X-E01RAZOR: B-TAB row lastL=1 (kk 6,7) = bit0.
-                 * s03-e01 H3 lanes 3,4 (lastL=1, suf=0, non-suffix)
-                 * TRUE pad 0x01 vs table 0x00; kk<=5 stays 0 (s01-n61
-                 * lanes 5,6,7 TRUE 00). Narrower than the table: the
-                 * u35 decline gate reads btab(1,*) as 0 (load-bearing
-                 * on e00 tiny lanes), so this lives in the fallback. */
-                if (sufbits[k] == 0u && lastL[k] == 1u
-                    && !lzmesh_u4_pad0_one(distc, k)
-                    && (kk == 6u || kk == 7u))
-                    fld |= 1u;
+                /* XL-RAZOR (1.0.1): X-E01RAZOR twin REMOVED (see the
+                 * G1 copy: 0 correct firings on full+smoke+XL, live
+                 * k-run contras). Table 0x00 kept. */
                 /* AA-SPARSE: B-TAB row lastL=2 (kk 7) = bit0, lane0
                  * only (H3 twin of the G1/H5 rule above; same gate +
                  * rationale, incl s09-n16384 lane5 NEW veto). */
