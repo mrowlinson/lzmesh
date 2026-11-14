@@ -2579,7 +2579,7 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
          * single check (lit_used<=lit_n invariant: first-block
          * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
          * clamped every iter, so no size_t wrap). */
-        if ((size_t)lit_used + (size_t)run > lit_bound) {
+        if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
             return LZ_U3_FAIL;
         }
         take = (size_t)run;
@@ -2990,7 +2990,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                              * single check (lit_used<=lit_n invariant: first-block
                              * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
                              * clamped every iter, so no size_t wrap). */
-                            if ((size_t)lit_used + (size_t)run > lit_bound) {
+                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
                                 return LZ_U3_FAIL;
                             }
                             take = (size_t)run;
@@ -3176,7 +3176,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                              * single check (lit_used<=lit_n invariant: first-block
                              * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
                              * clamped every iter, so no size_t wrap). */
-                            if ((size_t)lit_used + (size_t)run > lit_bound) {
+                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
                                 return LZ_U3_FAIL;
                             }
                             take = (size_t)run;
@@ -3362,7 +3362,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                              * single check (lit_used<=lit_n invariant: first-block
                              * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
                              * clamped every iter, so no size_t wrap). */
-                            if ((size_t)lit_used + (size_t)run > lit_bound) {
+                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
                                 return LZ_U3_FAIL;
                             }
                             take = (size_t)run;
@@ -3548,7 +3548,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                              * single check (lit_used<=lit_n invariant: first-block
                              * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
                              * clamped every iter, so no size_t wrap). */
-                            if ((size_t)lit_used + (size_t)run > lit_bound) {
+                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
                                 return LZ_U3_FAIL;
                             }
                             take = (size_t)run;
@@ -3734,7 +3734,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                              * single check (lit_used<=lit_n invariant: first-block
                              * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
                              * clamped every iter, so no size_t wrap). */
-                            if ((size_t)lit_used + (size_t)run > lit_bound) {
+                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
                                 return LZ_U3_FAIL;
                             }
                             take = (size_t)run;
@@ -3920,7 +3920,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                              * single check (lit_used<=lit_n invariant: first-block
                              * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
                              * clamped every iter, so no size_t wrap). */
-                            if ((size_t)lit_used + (size_t)run > lit_bound) {
+                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
                                 return LZ_U3_FAIL;
                             }
                             take = (size_t)run;
@@ -4106,7 +4106,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                              * single check (lit_used<=lit_n invariant: first-block
                              * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
                              * clamped every iter, so no size_t wrap). */
-                            if ((size_t)lit_used + (size_t)run > lit_bound) {
+                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
                                 return LZ_U3_FAIL;
                             }
                             take = (size_t)run;
@@ -4292,7 +4292,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                              * single check (lit_used<=lit_n invariant: first-block
                              * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
                              * clamped every iter, so no size_t wrap). */
-                            if ((size_t)lit_used + (size_t)run > lit_bound) {
+                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
                                 return LZ_U3_FAIL;
                             }
                             take = (size_t)run;
@@ -4500,7 +4500,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                      * single check (lit_used<=lit_n invariant: first-block
                      * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
                      * clamped every iter, so no size_t wrap). */
-                    if ((size_t)lit_used + (size_t)run > lit_bound) {
+                    if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
                         return LZ_U3_FAIL;
                     }
                     take = (size_t)run;
@@ -4769,7 +4769,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
          * Apple reads past lit end). Fully-consumed runs (take==run)
          * always pass (lu+run<=litc<=bound, tokc>=1); valid streams
          * take identical paths. size_t arithmetic: u32 sum can wrap. */
-        if ((size_t)lit_used + (size_t)run > lit_bound) {
+        if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
             return LZ_U3_FAIL;
         }
         take = (size_t)run;
