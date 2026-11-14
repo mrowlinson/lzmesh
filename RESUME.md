@@ -1,5 +1,51 @@
 # LZMESH Cleanroom — Session Resume
 
+## Webarchive conformance 1.0.2 LANDED (2026-11-14)
+
+Owner request 2026-11-14 (webarchive-shape consumer run vs Apple
+on macOS 27: E01/E05 size-bound gaps on b64-plist payloads) is
+DONE in 5 fix commits (+ version + docs) on detached HEAD:
+
+- `ee4052dd9` battery tier webarchive (200k-1.5m x 6 shapes,
+  192 cells; corpus-only), `83c2d0df7` L1-TAIL (take-end tail
+  subdivision; 267KB repro E01 160557->144404 vs Apple 145568),
+  `7cf69663f` WA-B64END blob-end cuts + WA-DESERT2 L1 dense arm
+  (WA 36/36 within bound, was 30/36), `b4be58469` WA-QUALIFY
+  (b64-qualified dense; alphabet e01 regression narrowed),
+  `b9f21d5cc` L5-DESERT (parse_L5 dense arm; s06-wa1.5m
+  608388->593171 vs Apple 598564), `c88720c56` version 1.0.2,
+  `59cc62a06` port README gate (docs HEAD), `ff01790c5` docs-v1
+  merge (GATED HEAD; gate code `64b7bc0d6`).
+- Gate at `64b7bc0d6` (= `ff01790c5`, version bump + port README
+  are behavior-neutral, units green post-bump): full 12784/0
+  PASS, holdout 3008/0 PASS, fresh 5 pre-existing 0 NEW
+  (byte-identical to 1.0.1), XL same 46 micro-gaps (byte-
+  identical), WA 192 cells 0 size fails (143 byte diffs
+  allowed; e00 48/48 IDENT; e05 port<=Apple everywhere),
+  53/53 unit binaries exit 0 (49 + 4 new WA pins).
+- Export: `port/release/export.sh ff01790c5` → 1991 files,
+  tree `c6fcef90...84c127`, LICENSE 0BSD, units green inside,
+  re-export byte-identical.
+- wasm32: 51/51 runnable suites pass (node), 160/160 enc +
+  160/160 dec vs native. NDK absent (decoder codegen 48344 B,
+  re-measured; encoder needs sysroot — same as 1.0.1).
+  Concurrency 1184/0. Speed not tuned (not a blocker).
+- Fuzz evidence (lanes' scratch, NVME): ~60K+ oracle cells total
+  across fix lanes (multiple full-corpus passes, WA tiers,
+  rnd/tail sweeps; exact per-lane counts in lane scratch dirs);
+  tiny-input STORED-vs-COMP gap NOT reproduced (200+ tiny seeds
+  fuzzed) — not fixed, not a blocker.
+- Open frontiers: 5 fresh diffs, 46 XL micro-gaps, 143 WA byte
+  diffs (allowed), tiny STORED gap (needs repro), k5t27-class
+  marginal keeps, K5-hidden in H6-SHADOW (theoretical),
+  NDK-on-device run, BE execution. Scratch:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/` (`wt-fix-*` lanes,
+  `docs-root-scratch/` host objects + symbols).
+- Next session: pick up at `ff01790c5` (gated HEAD; root docs
+  land on top).
+
+---
+
 ## Conformance patch 1.0.1 LANDED (2026-11-14)
 
 Owner request 2026-11-14 (consumer conformance run vs Apple on
