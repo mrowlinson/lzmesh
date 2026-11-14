@@ -100,7 +100,7 @@ _lzmesh_encode_scratch_size
 | Target | Toolchain | enc.o | dec.o |
 |---|---|---|---|
 | arm64 macOS (host) | Apple clang 21 | 224208 | 47416 |
-| wasm32-wasi | wasi-sdk 24 (clang 18) — not re-measured, no wasi-sdk on box; 1.0.1 values (encoder stale, decoder stands: decoder untouched) | 199942 | 72578 |
+| wasm32-wasi | wasi-sdk 24 (clang 18) — measured on final code | 202623 | 72578 |
 | arm64 Android | Apple clang 21 `--target=aarch64-linux-android21`, no NDK sysroot | n/a (needs NDK headers) | 48344 (codegen-only, re-measured) |
 
 Host `liblzmesh.a`: 272032 bytes. Decoder objects bit-identical in
