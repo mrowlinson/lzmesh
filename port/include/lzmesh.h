@@ -44,6 +44,26 @@
 #define LZMESH_VERSION_STRING "0.0.0-dev"
 
 /*
+ * Migration prefix (B4): compile with -DLZMESH_API_PREFIX=<pfx> (e.g.
+ * ak_) to rename all five public symbols (ak_lzmesh_encode, ...),
+ * so this library links beside another LZMESH implementation during
+ * migration. Both the library sources and consumers rename through
+ * this header; default names are unchanged when undefined.
+ */
+#ifdef LZMESH_API_PREFIX
+#define LZMESH_CONCAT_(p, n) p ## n
+#define LZMESH_CONCAT(p, n) LZMESH_CONCAT_(p, n)
+#define lzmesh_encode LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_encode)
+#define lzmesh_decode LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_decode)
+#define lzmesh_encode_scratch_size \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_encode_scratch_size)
+#define lzmesh_decode_scratch_size \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_decode_scratch_size)
+#define lzmesh_decoded_size \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_decoded_size)
+#endif
+
+/*
  * Encode src[0..src_size] into dst[0..dst_capacity].
  * level selects parse effort only (0xE00, 0xE01, 0xE05, 0xE09); it
  * changes no grammar. Bare 0/1/5/9 and every other value are rejected
