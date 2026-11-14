@@ -9,6 +9,47 @@ No version number or date is claimed below until the coordinator decides.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-14
+
+Conformance patch over 1.0.0, driven by an independent consumer
+conformance run (black-box vs Apple libcompression, macOS 27):
+large-input encoder collapse fixed, byte diffs fixed, parse bounded.
+Byte-identical to 1.0.0 on the full corpus (seeds 0-16), holdout
+(17-20) and all previously-green cells (0 new diffs); the 5
+pre-existing fresh-slice diffs are unchanged. New `large` battery
+tier (256 KiB-2 MiB x 13 shapes, 320 cells) gates the fixes.
+
+### Added
+
+- `tests/battery` tier `large`: 256 KiB, 512 KiB, 768 KiB, 1 MiB,
+  2 MiB x run/period/alphabet/random/textlike/sparse plus
+  krun/longrun/html/json/mixedseg/repnoise/prose (corpus-only,
+  smoke/full untouched).
+- `tests/unit/test_parse_bound.c`: J1CAP corrupt-chain pins
+  (self-loop/cycle terminate with cap==exhaustion semantics, K5
+  pins) plus adversarial completes-fast encodes (periods,
+  tiled+noise, 2-letter alphabet, sparse, k-runs to 2 MiB).
+
+### Fixed
+
+- Large-input STORED collapse: clean k-runs no shape owner claims
+  now fall through to u37 GEN (XL-RECLAIM) instead of STORED at any
+  size (1 MiB k-runs: STORED -> ~2.5K oracle-identical).
+- L5/L9 giant seas with long takes now split mid-sea (XL-SEACUT for
+  provably-unframable joins; XL-SEANEW for long-NEW seas over the
+  full budget) instead of STORED (repnoise-2M e05/e09 fixed).
+- H6 (L1 multi-block litonly) range raised 1M->2M and its fresh6
+  gate scoped to MX-visible hits (H6-SHADOW, D3-stop mirror);
+  shadowed far matches no longer decline (alphabet-2M e01 fixed).
+- G1 keep/emit mismatch: TIER-2 re-checked on actual G1 bytes
+  (XL-G1T2); G1's per-stream rollback ignores lane round-up + idx.
+- Dead X-E01RAZOR pad rule removed (0 correct firings on
+  full+smoke+XL; live k-run contras); AA-SPARSE pad scoped to
+  tok-last lanes (XL-AASP).
+- L1 finder walk bounded: XL-J1CAP caps both J1 walkers at 4096
+  links/query (10x observed max); a corrupted chain can no longer
+  spin the walk (the 14-minute stall class).
+
 ## [1.0.0] - 2026-11-14
 
 First shippable release: production cut of the byte-exact clean-room

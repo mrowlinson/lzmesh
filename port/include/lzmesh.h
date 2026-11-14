@@ -31,16 +31,17 @@
 #include <stdint.h>
 
 /*
- * Release version 1.0.0 (production cut, 2026-11-14): first shippable
- * release — byte-exact encoder/decoder on the gated corpus,
- * thread-safe, research knobs compiled out, 5-symbol public API.
- * Coordinator versioning decision: owner request 2026-11-14, which
- * resolves the docs/RELEASING.md section 1 OPEN item for this tree.
+ * Release version 1.0.1 (2026-11-14): large-input conformance fixes
+ * over 1.0.0 — no more STORED output where Apple compresses (k-run
+ * reclaim, giant-sea splits, H6 to 2M), byte fixes (G1 keep,
+ * pad-table edges), and a proven bound on the L1 finder walk.
+ * Gated byte-identical to 1.0.0 on the full/holdout corpus (0 new
+ * diffs anywhere previously green).
  */
 #define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
-#define LZMESH_VERSION_PATCH 0
-#define LZMESH_VERSION_STRING "1.0.0"
+#define LZMESH_VERSION_PATCH 1
+#define LZMESH_VERSION_STRING "1.0.1"
 
 /*
  * Migration prefix (B4): compile with -DLZMESH_API_PREFIX=<pfx> (e.g.

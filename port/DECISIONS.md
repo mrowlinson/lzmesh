@@ -1451,3 +1451,48 @@ Consumer review of port/ at 10e4ee30d found five ship blockers
   sysroot (standard headers only); lib sources are pure C11 + libc
   + guarded NEON. All ship targets are little-endian; loads are
   explicit-LE with big-endian legs (reviewed, not executed).
+
+## Conformance patch 1.0.1 (2026-11-14, owner request)
+
+Independent consumer conformance run (black-box vs Apple
+libcompression, macOS 27; decode fine) found encoder defects at
+large inputs: STORED collapse on 1 MiB inputs, 65/348 byte diffs,
+one 14-minute parse stall (unreproduced). All work stays behind the
+clean-room wall (black-box + oracle bytes only). Fixes, each gated
+0-new on full/holdout/fresh/smoke:
+
+- New `large` battery tier (own Apple-oracle vectors, 256 KiB-2 MiB
+  x 13 shapes, 320 cells): reproduces the collapse (38 STORED) and
+  the diff classes with own inputs. Corpus-only delta (F6 precedent).
+- XL-RECLAIM: clean k-runs no owner claims fall to u37 GEN (was:
+  ownership veto -> STORED wherever no-H rep-chain lanes decline).
+  Predicate mirrors p11_arm exactly, so claimed cells keep owner
+  bytes; all other u37 gates still apply. m22 huf-k11 pin flipped
+  RAW->COMP (47B oracle-identical; the old pin was stale).
+- XL-SEACUT/XL-SEANEW: L5/L9 mid-sea cuts for giant seas (join
+  provably unframable past u16 litc) and long-NEW seas over the
+  full budget (L1 has no mlen gate; oracle cut positions match the
+  sea-loop formula). Bedded short-take/REP-join behavior kept.
+- H6-SHADOW: H6 range 1M->2M (hb cap 22 keeps hash load<=1/2);
+  fresh6 gate scoped to MX-visible hits (D3-stop mirror: newest
+  same-slot holder verifies), bounded past 16 shadowed hits.
+  K5-hidden takes not modeled (theoretical gap, fuzz-verified).
+- XL-G1T2: TIER-2 re-checked on actual G1 bytes at both emit sites
+  (L1 + H5) with want() temp-prove (p14 want==>emit contract kept).
+  G1's 65b per-stream rollback ignores round-up + idx, unlike F2's
+  73b est; the keep measured RAW-fo while emit produced HUF.
+- XL-RAZOR: X-E01RAZOR removed (0 correct firings on ~25K cells,
+  live k-run contras; s03-e01 bedded cell is padsim-covered).
+- XL-AASP: AA-SPARSE scoped to tok-last lanes (lastS==1): 4/4
+  tok-last IDENT vs 10/10 len-last DIFF over 890 cases.
+- XL-J1CAP: both L1 J1 walkers capped at 4096 links/query (10x
+  observed max 389 over 4789 e01 encodes); past the cap the walk
+  ends like chain exhaustion. Bounds the documented
+  chain-corruption spin (prev[p]==p/cycle + all-hidden links;
+  s12 precedent 0.03s->415s). S4-restore deliberately NOT done:
+  no observed corruption (R7's idempotence evidence stands), and
+  the cap bounds every path including unknown ones.
+- Residuals (all pre-existing finder long-tail, documented in
+  RELEASE-NOTES.md): 46 XL cells (mixedseg/repnoise/json/alphabet/
+  html/prose take/split micro-gaps, <=377B, 0 STORED), 5 fresh
+  cells (unchanged), k5t27-class marginal keeps (7B).
