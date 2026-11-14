@@ -9,6 +9,93 @@ No version number or date is claimed below until the coordinator decides.
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-11-14
+
+Conformance patch over 1.0.3, driven by a second-consumer
+run (interleaved-bplist mid-desert shapes, black-box vs
+Apple libcompression, macOS 27) plus an X001 10 MB HTML/text
+E05 cell (+1.0099%, ~140 B over bound): A-family E01/E05
+size-bound gaps on 300-341 KB plains (+1.36% to +10.75% on
+the worst repro cells), one il632 E09 outlier (+53215 B,
+1.24x, port falls back to E00 bytes), and E05-only TRW gaps
+(+19-30 KB on 10-12 MB template/ref/prose inputs). Root
+causes: H3 sea-chunks straddle rnd->structured edges on
+50-128K mid deserts (FIX2 gap>128K / FIX3 128K-run gates
+blind there); L9 multi REPBAD after a RAW block declines
+into an L0 fallback; L5 G6 last-writer thrash (hb18, load 40
+at 10 MB) evicts long-match seeds and Zipf hot slots. Fixes
+are FIX4/4K/4b edge cuts + keep-best, the FIX6 L9-only
+REP->NEW rewrite, and FIX5/XQUAL keep-best hb18-vs-hb21.
+Existing gates byte-identical: full corpus (12784/0) and
+holdout (3008/0) still green, same 5 pre-existing fresh-slice
+diffs, same 46 XL micro-gaps, same 143 WA byte diffs. Battery
+grows by 14 shapes (9 interleaved bplists + 4 hermetic TRW +
+a 10 MB HTML guard, 8 seeds x 4 levels, 448 cells; tier now
+21 shapes / 672 cells): 0 size-bound fails, window-sum
+invariant 672/672.
+
+### Added
+
+- `tests/battery` tier extension `webarchive-raw`: 9
+  interleaved bplists (HTML/JSON mids between 32-128K rnd
+  blobs, HTML main last, 300-341 KB plains + a 160 KB
+  anchor), 4 hermetic TRW shapes (template/ref/prose 125 B
+  interleave at 10/12 MB, seed-pinned derived-RNG streams,
+  no external text), and a 10 MB HTML guard (448 cells;
+  corpus-only, smoke/full/large/webarchive untouched).
+- `tests/unit/test_wa104_fix4.c`: 11 pins (fire-fixture
+  e01/e05 size pins, improvement-fixture pins,
+  whole-vs-windows invariant pins, nofire exact-size pins,
+  e00/e09 untouched-path exact pins); size pins fail on the
+  1.0.3 library.
+- `tests/unit/test_wa104_xqual.c`: 7 pins (tiled-5M fire
+  e05 size pin, 8 MB-html + 2 MB-tiled nofire exact pins,
+  e00/e01/e09 untouched exact pins, skew-guard pin); the
+  fire pin fails on the 1.0.3 library.
+
+### Fixed
+
+- A-family E01/E05 mid-desert gaps (WA104-FIX4/4K/4b): a
+  3x16K-high-run + 3x16K-low-follower scan cuts H3 GEN
+  blocks (L1/L5/L9, L9 cuts-only) at refined rnd->structured
+  edges where FIX2/FIX3 stay blind; fix4-fired inputs also
+  run the FIX2 keep-best fixpoint (wa103=1, L1 p0skip
+  bypass), fix3-covered interleaves run keep-best with no
+  new cuts (FIX4b), and e00 takes fix3+fix4+fix4k union cuts
+  on a 4K grid (FIX4k). il128-s06 E01 +30666 -> -3110,
+  il632-s01 E01 +5968 -> -510, il70/il80 E05 gaps beaten;
+  55 -> 0 tier fails with the other fixes.
+- il632 E09 outlier (WA104-FIX6): L9-only REP->NEW rewrite
+  + re-probe + retry inside the h3_multi loop (terminates:
+  >=1 REP consumed per retry; slot>3 still declines) ends
+  the REPBAD->decline->L0-fallback chain. il632-s05 E09
+  +53215 (1.24x) -> -3206.
+- X001/TRW E05-only gaps (WA104-FIX5/XQUAL): a qualifier
+  (64B-gram period votes T=16, or h1-slot skew >=220, floor
+  4 MB) keep-bests hb18-vs-hb21 L5 tables (min nonzero,
+  ties hb18; declines are clean 0s so validity is by
+  construction). Never-hurt proven: a synthetic skew shape
+  where hb21 runs +30 KB keeps hb18 (pinned). X001 c250
+  +18429 -> -801912, r211 +13517 -> -479806; tw shapes
+  +21-30K -> beaten by 600-940 KB.
+
+### Notes
+
+- Speed (fix CLI medians, loaded box, high variance — method
+  caveat, no strong claims): exact-750K e01 51.2 -> 53.5
+  MiB/s; e05 interleaved 20.5 -> 20.1 ms (-2.3%, IQR
+  overlap); own-10M tiled e01 151.7 -> 142.4 (fix4 scan),
+  e05 160.3 -> 136.2 (XQUAL+hb21 inherent); c250-TRW e05
+  78.8 -> 82.2 MiB/s FASTER. Gated R28 text/mixed matrix
+  untouched (identical code path there).
+- Open: same 5 fresh diffs, 46 XL micro-gaps, 143 WA byte
+  diffs; waraw-old identity holds except 1 sanctioned diff
+  (s05-wrraw1 e01 337268 -> 334800, smaller than Apple
+  336474, SELF+ORC OK — like 1.0.3) plus an s04-wrraw4 e09
+  invariant winsum +8 B FIX6 side-effect (OK); e09 canary
+  (+515/+987 hunt) untouched by design; scratch (E05 peak
+  9.3-58 MB vs 1.39 MB declared) HOLD, no code change.
+
 ## [1.0.3] - 2026-11-14
 
 Conformance patch over 1.0.2, driven by a raw-webarchive

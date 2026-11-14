@@ -1600,3 +1600,20 @@ Fixes, each gated 0-new on full/holdout/fresh/large/WA:
 - B5: version 1.0.3 (behavior-neutral bump: macros unused
   outside the header; fix3 follow-up re-gated everything
   first-hand at the merge tip, units green, before export).
+
+## Conformance patch 1.0.4 (2026-11-14, owner request)
+
+Interleaved-mid + 10MB-text consumer gaps over 1.0.3
+(black-box vs Apple libcompression, macOS 27). Keep-best
+decisions, each gated 0-new on full/holdout/fresh/large/WA:
+
+- FIX4b: fix3-covered interleaves run the FIX2 keep-best
+  fixpoint with no new cuts (wa103 flip).
+- FIX5/XQUAL: L5-only keep-best hb18-vs-hb21 (min nonzero,
+  ties hb18) behind the period-vote/skew qualifier + 4MB
+  floor; synthetic skew shape where hb21 runs +30KB keeps
+  hb18 (never-hurt pinned).
+- FIX6: L9-only REP->NEW rewrite + re-probe + retry
+  (terminates: >=1 REP/retry; slot>3 still declines).
+- B5: version 1.0.4 (behavior-neutral bump: macros unused
+  outside the header; units green post-bump before export).

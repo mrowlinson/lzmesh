@@ -31,18 +31,18 @@
 #include <stdint.h>
 
 /*
- * Release version 1.0.3 (2026-11-14): raw-webarchive whole-stream
- * fixes over 1.0.2 — E01/E05 take-blindness after long random
- * deserts fixed via qualified fixpoint rescue (pristine-gap
- * qualifier, L1 all-cuts, L5 synthetic window cuts, keep-best-
- * valid); new webarchive-raw battery tier + window-sum invariant.
- * 0 size fails on 224 cells; existing gates byte-identical
- * (full/holdout green, same 5 fresh + 46 XL + 143 WA residuals).
+ * Release version 1.0.4 (2026-11-14): interleaved-mid + TRW
+ * consumer gaps over 1.0.3 — mid-desert edge-straddle cuts
+ * (FIX4/4K/4b), L9 REP->NEW rewrite (FIX6), L5 hb18-vs-hb21
+ * keep-best (FIX5); tier grows by 14 interleaved + TRW shapes
+ * (448 cells, tier now 672). 0 size fails, invariant 672/672;
+ * existing gates byte-identical (full/holdout green, same 5
+ * fresh + 46 XL + 143 WA residuals).
  */
 #define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
-#define LZMESH_VERSION_PATCH 3
-#define LZMESH_VERSION_STRING "1.0.3"
+#define LZMESH_VERSION_PATCH 4
+#define LZMESH_VERSION_STRING "1.0.4"
 
 /*
  * Migration prefix (B4): compile with -DLZMESH_API_PREFIX=<pfx> (e.g.
