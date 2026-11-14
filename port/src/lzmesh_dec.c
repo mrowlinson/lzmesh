@@ -7,6 +7,15 @@
  */
 #include "lzmesh.h"
 
+/* B1 production cut: same LZMESH_ENABLE_RESEARCH switch as the encoder.
+ * The runtime LZMESH_SCALAR env gate compiles out of the release build;
+ * the compile-time -DLZMESH_SCALAR macro still forces scalar. */
+#ifdef LZMESH_ENABLE_RESEARCH
+#define LZMESH_RESEARCH 1
+#else
+#define LZMESH_RESEARCH 0
+#endif
+
 #ifdef T9D5_D_COUNT
 #include <stdio.h>
 static unsigned long t9d5_d_groups = 0;
@@ -451,6 +460,7 @@ uint32_t lz_u3_dist(uint32_t sb, uint32_t low3, uint32_t suffix) {
 
 /* --- match copy (S4.4) --- */
 #if LZ_U3_HAVE_NEON
+#if LZMESH_RESEARCH
 /* Local getenv decl (file convention: no <stdlib.h>; cf lz_u6h_alloc). */
 extern char *getenv(const char *name);
 /* P3-N2 runtime gate: LZMESH_SCALAR set in env forces scalar at runtime.
@@ -467,6 +477,12 @@ static inline __attribute__((always_inline)) int lz_u3_neon_ok(void) {
     }
     return on;
 }
+#else
+/* R3-V1: force-inline (replay hot path; profile showed real calls/token). */
+static inline __attribute__((always_inline)) int lz_u3_neon_ok(void) {
+    return 1;
+}
+#endif
 #endif
 /* P6-W5 word-copy primitives. memcpy is the canonical unaligned op
  * (clang/gcc lower fixed 2/4/8 to ld/st on ARM64; same idiom as
