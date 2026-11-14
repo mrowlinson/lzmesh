@@ -1,5 +1,71 @@
 # LZMESH Cleanroom — Session Resume
 
+## Interleaved/TRW conformance 1.0.4 LANDED (2026-11-14)
+
+Owner request 2026-11-14 (second-consumer run vs Apple
+on macOS 27: interleaved-bplist mid-desert E01/E05 gaps +
+X001 10 MB HTML/text E05 +1.0099%, ~140 B over bound;
+1.0.3's FIX2 gap>128K / FIX3 128K-run gates blind on
+50-128K mids) is DONE in 1 fix commit + battery (+ version
++ docs) on lanes/104docs:
+
+- `185cc0c93` battery tier extension (9 interleaved + 4 TRW
+  + 10 MB guard shapes, 448 cells; tier now 21 shapes / 672)
+  + committed size/invariant gates (unchanged semantics),
+  `17897e429` WA104-FIX (FIX4/4K/4b edge cuts + keep-best,
+  FIX6 L9-only REP->NEW rewrite, FIX5 XQUAL keep-best
+  hb18-vs-hb21: 55 -> 0 tier fails, invariant 672/672),
+  `a1e340206` version 1.0.4, this docs commit (release
+  notes; docs/export HEAD). Merges `5708dd810` (battery) +
+  `631635446` (fix; GATED HEAD, gates ran here first-hand).
+- Gate at `631635446` (= docs HEAD, version bump + docs
+  are behavior-neutral, units green post-bump): full
+  12784/0 PASS, holdout 3008/0 PASS, fresh 5 pre-existing
+  0 NEW (byte-identical to 1.0.3), XL same 46 micro-gaps
+  (byte-identical), WA same 143 byte diffs 0 size fails
+  (byte-identical), WA-RAW 672 cells 0 size fails (worst
+  e09 +0.85%, same old-shape cell as 1.0.3's worst),
+  invariant 672/672 strict PASS (0 viol), 57/57 unit
+  binaries exit 0 (55 + fix4 11/11 + xqual 7/7 pins).
+  Per-level worsts: e00 +0 (0 bigger), e01 +1360 (+0.20%),
+  e05 +1606 (+0.24%), e09 +5660 (+0.85%).
+- Export: `port/release/export.sh <docs-HEAD>` → 1996 files
+  (computed at this HEAD), tree TODO-PARENT (parent fills
+  after running export.sh post-merge), LICENSE 0BSD, units
+  green inside, re-export check by parent.
+- wasm32: 55/55 runnable suites pass (wasmtime 50.0.1; node
+  22.23.3: 53/55 — 2 host-runner V8 crashes, RCA'd to
+  uvwasi FdWrite/GC, identical bytes green), 96/96 enc +
+  96/96 dec vs native (24 inputs incl. 9 1.0.4-geometry
+  vectors; green under both runners). NDK absent (decoder
+  codegen 48344 B re-measured, same as 1.0.3). Concurrency
+  1184/0. ASAN+UBSAN 0 stderr. Speed (fix CLI medians,
+  loaded box, high variance — no strong claims): exact-750K
+  e01 51.2 -> 53.5; e05 interleaved 20.5 -> 20.1 ms (-2.3%,
+  IQR overlap); own-10M tiled e01 151.7 -> 142.4 (fix4
+  scan), e05 160.3 -> 136.2 (XQUAL+hb21); c250-TRW e05 78.8
+  -> 82.2 FASTER.
+- Fuzz evidence (lanes' scratch, NVME): fix lane ~700
+  probes (cap 8000) + ~120K port-only identity encodes;
+  batt lane 3426/4000 invocations with full ledger;
+  waraw-old identity holds except 1 sanctioned
+  smaller-than-Apple diff (s05-wrraw1 e01 337268 -> 334800
+  vs Apple 336474, SELF+ORC OK) + 1 s04-wrraw4 e09
+  invariant winsum +8 B FIX6 side-effect (OK).
+- Open frontiers: 5 fresh diffs, 46 XL micro-gaps, 143 WA
+  byte diffs (allowed), X001 +1.0099% unchanged (hermetic
+  TRW tier guards the class, 128/128 green), e09 canary
+  (+515/+987, untouched by design), tiny STORED gap
+  (needs repro), k5t27-class keeps, K5-hidden (theoretical),
+  NDK-on-device run, BE execution. Scratch HOLD (E05 peak
+  9.3-58 MB vs 1.39 MB declared — no code change).
+  Scratch dir: `/Volumes/NVME/lzmesh-cleanroom-ws/`
+  `wa104/` (batt, fix, hunt, sweep, merge gates, docs).
+- Next session: pick up at the docs commit on lanes/104docs
+  (this tree's HEAD; root docs land on top).
+
+---
+
 ## Raw-webarchive conformance 1.0.3 LANDED (2026-11-14)
 
 Owner request 2026-11-14 (raw-webarchive consumer run vs Apple

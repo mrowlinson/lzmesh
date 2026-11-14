@@ -16,8 +16,8 @@ linked. Buffer API only — no streaming API provided.
 
 Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
 
-As of 2026-11-14, 1.0.3 raw-webarchive conformance at `ffba1ac93`.
-`make unit`: 55/55 test binaries exit 0, fail=0 (XFAIL/XPASS lines
+As of 2026-11-14, 1.0.4 interleaved/TRW conformance at `631635446`.
+`make unit`: 57/57 test binaries exit 0, fail=0 (XFAIL/XPASS lines
 never fail the gate). Vector fixtures: 25 .bin + manifest
 (26 files, unchanged).
 
@@ -27,22 +27,21 @@ never fail the gate). Vector fixtures: 25 .bin + manifest
   (disjoint from full).
 - Fresh slice: 3008 cells, 5 pre-existing ENC_DIFFs, 0 new.
   Seeds 21–24 (disjoint from full+holdout); findings.jsonl is
-  byte-identical to the 1.0.2 baseline.
+  byte-identical to the 1.0.3 baseline.
 - Large tier: 320 cells, 274 IDENT, 46 ENC_DIFF
   (all small take/split micro-gaps, <=329 B, 0 STORED). Seeds 0–7,
-  256 KiB–2 MiB x 13 shapes. Unchanged from 1.0.2 (same 46).
+  256 KiB–2 MiB x 13 shapes. Unchanged from 1.0.3 (same 46).
 - Webarchive tier: 192 cells, 0 size-bound fails (143 byte
   diffs allowed under the consumer size rule; e00 48/48
   IDENT). Seeds 0–7, 200k–1.5m binary-plist webarchives
-  x 6 shapes. Unchanged from 1.0.2 (same 143).
-- Webarchive-raw tier (new in 1.0.3): 224 cells, 0 size-bound
-  fails (e00 all ≤ Apple, smaller via content cuts). Seeds 0–7,
-  bplist00 webarchives with raw NSData subresources x 6 shapes
-  (exact 750k, 0.5x, 2x, html-first, blob-sweep, no-json) plus
-  an 8 MB pure-HTML shape, e00/e01/e05/e09. Worst positive
-  passes via the 1% bound (e09 +5660 B +0.85% s05-wrraw3).
-  Window-sum invariant (whole vs own 64 KiB windows +1%):
-  224/224 strict PASS, 0 violations.
+  x 6 shapes. Unchanged from 1.0.3 (same 143).
+- Webarchive-raw tier: 672 cells, 0 size-bound fails (224 old
+  + 448 new: 9 interleaved bplists + 4 TRW shapes + a 10 MB
+  HTML guard). Seeds 0–7, e00/e01/e05/e09. Per-level worsts:
+  e00 +0 (0 bigger), e01 +1360 B (+0.20%), e05 +1606 B
+  (+0.24%), e09 +5660 B (+0.85%, same old-shape cell as
+  1.0.3's worst). Window-sum invariant (whole vs own 64 KiB
+  windows +1%): 672/672 strict PASS, 0 violations.
 
 Method: black-box byte-identity battery, port vs Apple oracle:
 
@@ -58,7 +57,8 @@ fresh `--seeds 4 --seed-offset 21`;
 large `--tier large --seeds 8 --seed-offset 0`;
 webarchive `--tier webarchive --seeds 8 --seed-offset 0`;
 webarchive-raw `tests/battery/gate_waraw.py --seeds 8
---selectors e00,e01,e05,e09` (size gate + `--invariant`).
+--selectors e00,e01,e05,e09` (size gate + `--invariant`;
+672 cells over 21 shapes).
 
 NOT covered — the 5 fresh-slice diffs (pre-existing since before
 1.0.0, next frontier):
@@ -68,13 +68,14 @@ NOT covered — the 5 fresh-slice diffs (pre-existing since before
 - s24-n49-alphabet e09 (lengths differ: 55 vs 49)
 - s24-n65536-alphabet e09 (lengths differ: 58594 vs 58587)
 
-The 5 are byte-identical before and after 1.0.0, 1.0.1, 1.0.2
-and 1.0.3 (pre-existing, merge-inert); 0 new diffs introduced.
+The 5 are byte-identical before and after 1.0.0, 1.0.1, 1.0.2,
+1.0.3 and 1.0.4 (pre-existing, merge-inert); 0 new diffs introduced.
 Plus the 46 large-tier micro-gaps (mixedseg 21, repnoise 15,
 json 5, alphabet 3, html 1, prose 1; finder long-tail,
 documented in RELEASE-NOTES.md), the 143 webarchive-tier byte
 diffs (allowed under the consumer size rule; 0 size-bound
-fails).
+fails), and one sanctioned smaller-than-Apple waraw-old byte
+move (s05-wrraw1 e01, still passing; see RELEASE-NOTES.md).
 
 ## Performance
 
