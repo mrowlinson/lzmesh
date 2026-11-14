@@ -28,9 +28,11 @@ Usage:
 """
 
 import argparse
+import base64
 import hashlib
 import json
 import os
+import plistlib
 import random
 import subprocess
 import sys
@@ -306,6 +308,113 @@ XL_GEN = {"krun": gen_krun, "longrun": gen_longrun, "html": gen_html,
           "repnoise": gen_repnoise, "prose": gen_prose}
 
 
+# --- webarchive tier (tier "webarchive" only) --------------------------------
+# E01-class coverage: binary-plist webarchives whose main resource is HTML
+# prose with one inline rnd->b64 blob (the 50KB+ base64 trigger), plus 1-3
+# CSS/PNG-like subresources. Corpus-only addition; smoke/full/large bytes
+# untouched (own elif + return below, own shapes, XL precedent).
+WA_SHAPES = (
+    # (tag, plist_target, b64_rnd_bytes, ((kind, size), ...))
+    ("200k", 200_000, 50_000,
+     (("css", 8192),)),
+    ("300k", 300_000, 75_000,
+     (("css", 10240), ("png", 20480))),
+    ("500k", 500_000, 100_000,
+     (("css", 15360), ("png", 40960))),
+    ("750k", 750_000, 150_000,
+     (("css", 12288), ("png", 30720), ("css", 8192))),
+    ("1m", 1_000_000, 200_000,
+     (("css", 20480), ("png", 51200), ("png", 30720))),
+    ("1.5m", 1_500_000, 300_000,
+     (("css", 20480), ("png", 61440), ("css", 15360))),
+)
+
+WA_WORDS = ("the", "quick", "brown", "fox", "jumps", "over", "lazy",
+            "dog", "apple", "mesh", "codec", "stream", "block",
+            "packet", "server", "client", "cache", "buffer", "window",
+            "match", "literal", "token", "distance", "length",
+            "entropy", "huffman", "parse", "finder", "battery",
+            "oracle", "conformance", "release", "notes", "report",
+            "summer", "winter", "river", "mountain", "forest",
+            "garden", "window", "candle", "paper", "pencil", "table",
+            "chair", "music", "dance", "story", "dream", "light")
+
+
+def gen_wa_html(rng, size):
+    """HTML article: prose sentences in <p> with inline tags."""
+    out = bytearray(
+        b"<html><head><title>Article</title></head><body><article>")
+    uid = 0
+    while len(out) < size:
+        words = [rng.choice(WA_WORDS)
+                 for _ in range(rng.randrange(5, 15))]
+        words[0] = words[0].capitalize()
+        sent = " ".join(words) + rng.choice([". ", "! ", "? "])
+        uid += 1
+        wrap = rng.randrange(4)
+        if wrap == 0:
+            out += b"<p><b>" + sent.encode() + b"</b></p>"
+        elif wrap == 1:
+            out += (f'<p><a href="https://example.com/p{uid}">'
+                    f"{sent}</a></p>").encode()
+        else:
+            out += b"<p>" + sent.encode() + b"</p>"
+    out += b"</article></body></html>"
+    return bytes(out)
+
+
+def gen_wa_css(rng, size):
+    """CSS-like: numbered rules with varying colors/sizes."""
+    out = bytearray()
+    i = 0
+    while len(out) < size:
+        out += (".c%d{color:#%06x;margin:%dpx;padding:%dpx;"
+                "font-size:%dpx}\n"
+                % (i, rng.randrange(0x1000000), rng.randrange(48),
+                   rng.randrange(48), rng.randrange(8, 33))).encode()
+        i += 1
+    return bytes(out[:size])
+
+
+def gen_wa_png(rng, size):
+    """PNG-like: magic + rng bytes (no external files)."""
+    return (b"\x89PNG\r\n\x1a\n"
+            + bytes(rng.randrange(256) for _ in range(size - 8)))
+
+
+def gen_webarchive(rng, seed, tag, target, rndsz, subs):
+    """Binary-plist webarchive: HTML prose + 1 inline rnd->b64 blob + subs.
+
+    Deterministic from rng; stdlib only. HTML budget fills whatever the
+    base64 blob + subresources leave of the plist target."""
+    sub_blobs = []
+    for kind, size in subs:
+        if kind == "css":
+            sub_blobs.append(("text/css", gen_wa_css(rng, size)))
+        else:
+            sub_blobs.append(("image/png", gen_wa_png(rng, size)))
+    b64 = base64.b64encode(bytes(rng.randrange(256)
+                                 for _ in range(rndsz)))
+    html_budget = (target - len(b64)
+                   - sum(len(d) for _, d in sub_blobs) - 4096)
+    html = gen_wa_html(rng, html_budget)
+    html = html.replace(b"</article>",
+                        b'<img src="data:image/jpeg;base64,'
+                        + b64 + b'">' + b"</article>")
+    main = {"WebResourceData": html, "WebResourceMIMEType": "text/html",
+            "WebResourceURL": "https://example.com/a%d-%s" % (seed, tag),
+            "WebResourceTextEncodingName": "utf-8"}
+    subrecs = [{"WebResourceData": d, "WebResourceMIMEType": mt,
+                "WebResourceURL": "https://example.com/s%d-%s-%d.%s"
+                % (seed, tag, i,
+                   "css" if mt == "text/css" else "png"),
+                "WebResourceFrameName": ""}
+               for i, (mt, d) in enumerate(sub_blobs)]
+    return plistlib.dumps({"WebMainResource": main,
+                           "WebSubresources": subrecs},
+                          fmt=plistlib.FMT_BINARY)
+
+
 def corpus_for_seed(seed, tier):
     """Deterministic input list for one seed. Yields (input_id, bytes)."""
     rng = random.Random(seed)
@@ -327,6 +436,12 @@ def corpus_for_seed(seed, tier):
                 else:
                     yield (f"s{seed:02d}-n{size}-{pat}",
                            gen_input(rng, size, pat))
+        return
+    elif tier == "webarchive":
+        # WA: 6 binary-plist webarchives/seed (200K-1.5M plist totals).
+        for tag, target, rndsz, subs in WA_SHAPES:
+            yield (f"s{seed:02d}-wa{tag}",
+                   gen_webarchive(rng, seed, tag, target, rndsz, subs))
         return
     else:
         raise ValueError(tier)
@@ -509,7 +624,7 @@ def main():
     ap.add_argument("--selectors", default="e05",
                     help="comma hex list, e.g. e00,e01,e05,e09")
     ap.add_argument("--tier", default="full",
-                    choices=("smoke", "full", "large"))
+                    choices=("smoke", "full", "large", "webarchive"))
     ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
