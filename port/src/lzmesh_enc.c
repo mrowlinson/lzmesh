@@ -15448,6 +15448,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     uint32_t recent[4];
     size_t pos = 1u, ntok = 0u, ins = 1u;
     uint32_t litrun = 0u;
+    int desert_eval = 0; /* WA-DESERT3: blob check done this run (L5) */
+    int desert_dense = 0; /* WA-DESERT3: blob desert: parse dense (L5) */
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
     size_t ncut_seen = 0u; /* F1: cuts at/below pos (J4 backtrack exact) */
     int qbr_cutlive = (cuts != NULL && ncut > 0u) ? 1 : 0;
@@ -15482,6 +15484,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 nh++;
             if (nh > ncut_seen) {
                 litrun = 0u;
+                desert_eval = 0; /* WA-DESERT3 */
+                desert_dense = 0;
                 ncut_seen = nh;
             } else if (nh < ncut_seen) {
                 ncut_seen = nh; /* J4 backed across a cut: no reset */
@@ -15611,6 +15615,26 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         if (!chave) {
             /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
             size_t step = (size_t)1u + (litrun >> 8);
+            /* WA-DESERT3 (L5): parse_L5 twin of the WA-DESERT2 dense
+             * arm. Past a 64K+ tokenless b64-blob run the skip lands
+             * so sparsely (~1/KB) that compressible plist subs after
+             * the blob are never evaluated AND never inserted (G6
+             * stores at landings/takes only) -> take-blind there
+             * (+9-15K vs oracle on 1m/1.5m webarchives: only ~120
+             * takes in the 100KB subs). Parse dense (step 1) until
+             * takes resume (litrun resets). Blob-qualified
+             * (DESERT_B64MIN over trailing 64K, once per run):
+             * non-blob deserts stay on the stock skip, byte-identical
+             * (same margins as WA-DESERT2). */
+            if (litrun > (uint32_t)LZMESH_U37_DESERT_LIT) {
+                if (!desert_eval) {
+                    desert_dense =
+                        lzmesh_u37_desert_blob(src, pos);
+                    desert_eval = 1;
+                }
+                if (desert_dense)
+                    step = 1u;
+            }
             if (qbr_cutlive) {
                 size_t ci = ncut_seen;
                 while (ci < ncut && cuts[ci] <= pos)
@@ -15753,6 +15777,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             ins = end;
         }
         litrun = 0u;
+        desert_eval = 0; /* WA-DESERT3 */
+        desert_dense = 0;
         globrun = 0u; /* F1 */
         pos += clen;
     }
