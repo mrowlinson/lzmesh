@@ -20515,6 +20515,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                   len, eni, dsym, di, toks, ntok, litc,
                                   tokc, lenc, distc, ds);
         if (w != 0u) {
+            /* XL-G1T2 (1.0.1): TIER-2 on actual G1 bytes (see H5). */
+            if (!lzmesh_u3_tier2_keep(w - 1u, size)) {
+                need = 0u;
+                goto out;
+            }
             need = w;
             goto out;
         }
@@ -20525,7 +20530,42 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                   len, eni, dsym, di, toks, ntok, litc,
                                   tokc, lenc, distc, ds);
         if (w != 0u) {
+            /* XL-G1T2 (1.0.1): G1's per-stream 65b rollback ignores
+             * lane round-up + idx, so its actual can exceed both the
+             * RAW-fo the keep measured and TIER-2 (k15x4 e05: keep
+             * on RAW-fo 55<=60, G1 emits 63, oracle STOREs). Re-check
+             * TIER-2 on actual G1 bytes; on fail decline the build
+             * (no RAW-fo fallback: oracle doesn't retry either, it
+             * STOREs). want() proves the same via temp below, so
+             * want==1 keeps implying emit!=0 (p14 contract). */
+            if (!lzmesh_u3_tier2_keep(w - 1u, size)) {
+                need = 0u;
+                goto out;
+            }
             need = w;
+            goto out;
+        }
+    }
+    if (dst == NULL
+        && (level == 1 || lzmesh_h5_genhuff_on(level))) {
+        /* XL-G1T2 want-prove: run the same G1 the emit sites run and
+         * apply the same TIER-2 check. Temp size+65536 provably
+         * suffices (G1-actual exceeds RAW-fo, <=n+1 post-TIER-2, by
+         * round-up (<=7B) + idx (<=24B) only), so a short-temp G1 0
+         * is impossible and every other 0 matches emit. OOM declines
+         * (safe: p14 RAW). want() runs only on build-fail (rare). */
+        uint8_t *vt = (uint8_t *)malloc(size + 65536u);
+        size_t vw = 0u;
+        if (vt == NULL) {
+            need = 0u;
+            goto out;
+        }
+        vw = lzmesh_g1_emit(vt, size + 65536u, lit, li, tok, ti, len,
+                            eni, dsym, di, toks, ntok, litc, tokc,
+                            lenc, distc, ds);
+        free(vt);
+        if (vw != 0u && !lzmesh_u3_tier2_keep(vw - 1u, size)) {
+            need = 0u;
             goto out;
         }
     }
