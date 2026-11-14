@@ -5,18 +5,20 @@ consumer run (bplist00 files holding RAW NSData, black-box vs
 Apple libcompression on macOS 27). Fixes the whole-stream
 E01/E05 losses (16–49 KB on 750 KB inputs while 64 KiB
 windows match Apple): pass-1 take-blindness after long
-random deserts, discarded fixpoint rescues, and HTML-first /
-2x-scale residuals. Byte-identical to 1.0.2 on every
+random deserts, discarded fixpoint rescues, HTML-first /
+2x-scale residuals, and the 14 window-sum straddlers
+(entropy-transition cuts). Byte-identical to 1.0.2 on every
 previously-green cell (0 NEW bytes anywhere).
 
-- Gated code HEAD: `6b710c5bb` (fix-103 merge; battery gate
-  ran here first-hand — version bump plus port README gate
-  section only past it, units green post-bump).
-- Docs HEAD (this tree): `5bf8db49d` (port README gate
-  section; docs-only, no code delta past the gated HEAD).
-- Release export: `port/release/export.sh 5bf8db49d <outdir>`
-  → 1993 files, tree-sha256
-  `cbe6b463ab6ed37a5866c53801a7ef905defd207306902956552c78d4e62840c`,
+- Gated code HEAD: `ffba1ac93` (fix3-103 merge; full battery
+  gate ran here first-hand at each merge — version bump plus
+  port README/docs only past the code merges, units green
+  post-bump).
+- Docs HEAD (this tree): `a2c378523` (changelog close note;
+  docs-only, no code delta past the gated HEAD).
+- Release export: `port/release/export.sh a2c378523 <outdir>`
+  → 1994 files, tree-sha256
+  `3fc11f2eb5ebf5659a816bcfecb3774f228bc6ad442ba1ad57dc5c5ebc63f633`,
   0BSD LICENSE included, `make unit` exit 0 with zero warnings
   in the exported tree (re-export byte-identical).
 
@@ -61,9 +63,25 @@ previously-green cell (0 NEW bytes anywhere).
   fails; fires on 0 gated-tier cells. Unit pins extended
   to 17 (midfire + raw3like paths; v2-only pins fail on
   fix1 too).
+- WA103-FIX3 (`54c8e9f47`): closes the 14 window-sum
+  invariant violations to 224/224 strict. Every viol came
+  from one whole-file block spanning the desert->structured
+  transition (a 2-part split at the HTML edge beats the
+  6-window sum by 1.1 KB on e00). An entropy-transition scan
+  (128K+ high span + low follower, edge refined to ~150 B)
+  cuts H3 GEN blocks (L1/L5/L9 sea T-cuts + tail) and the e00
+  u20 schedule at the boundary, qualifier-gated to
+  desert-head shapes (raw3/html8m/all gated tiers
+  byte-identical; L9 parse/conv untouched). Sanctioned
+  tradeoff: exact-shape e00/e01 byte-identity yields to
+  smaller-than-Apple (e01 655000 -> 650440, -0.7%). The cuts
+  also close the 10 MB raw-desert E05 (+1.49% at fix1, now
+  -1344 B vs Apple; no adaptive cap needed). New
+  `tests/unit/test_fix3_cut.c` (25 pins; size pins fail on
+  the pre-fix3 library).
 - B5 (`f5fc63b31`): version 1.0.3, changelog, decisions log.
 
-## Gate results (at 6b710c5bb, carried to 5bf8db49d)
+## Gate results (at ffba1ac93, carried to 252b7f61e)
 
 Black-box battery vs the Apple oracle (`libcompression.dylib`,
 this Mac), selectors e00/e01/e05/e09:
@@ -78,15 +96,14 @@ this Mac), selectors e00/e01/e05/e09:
   fails (same 143 byte diffs as 1.0.2, byte-identical;
   e00 48/48 IDENT).
 - Webarchive-raw tier (new), seeds 0–7: 224 cells
-  (192 plist + 32 html8m), 0 size-bound fails (e00 56/56
-  IDENT). Worst positive passes via the 1% bound (e09
-  +5660 B +0.85% s05-wrraw3). Window-sum invariant:
-  210/224 strict — 11 at Apple parity (0.5x shape, where
-  the oracle violates its own invariant too) + 3
-  size-passing e09 cells (<=1.15%, L9 untouched by design).
-- `make unit`: 54/54 binaries exit 0, fail=0, zero warnings
-  (53 + 1 new: test_wa103_desert, 17/17 pins).
-  Concurrency: 8 threads, 1184 checks, fail=0.
+  (192 plist + 32 html8m), 0 size-bound fails (e00 all
+  <= Apple, smaller via content cuts). Worst positive
+  passes via the 1% bound (e09 +5660 B +0.85% s05-wrraw3).
+  Window-sum invariant: 224/224 strict PASS, 0 violations
+  (whole-file vs own 64 KiB windows +1% on every cell).
+- `make unit`: 55/55 binaries exit 0, fail=0, zero warnings
+  (53 + 2 new: test_wa103_desert, 17/17 pins; test_fix3_cut,
+  25/25 pins). Concurrency: 8 threads, 1184 checks, fail=0.
 
 ## Exported symbols (`nm -g liblzmesh.a`)
 
@@ -110,13 +127,13 @@ no new exports.)
 
 | Target | Toolchain | enc.o | dec.o |
 |---|---|---|---|
-| arm64 macOS (host) | Apple clang 21 | 228856 | 47416 |
-| wasm32-wasi | wasi-sdk 24 (clang 18) — measured on final code | 206134 | 72578 |
-| arm64 Android | Apple clang 21 `--target=aarch64-linux-android21`, no NDK sysroot | n/a (needs NDK headers) | 48344 (codegen-only, re-measured) |
+| arm64 macOS (host) | Apple clang 21 | 232040 | 47416 |
+| wasm32-wasi | wasi-sdk 24 (clang 18) — measured on final code | 209895 | 72578 |
+| arm64 Android | Apple clang 21 `--target=aarch64-linux-android21`, no NDK sysroot | n/a (needs NDK headers) | 48344 (codegen-only, carried: dec.c untouched) |
 
-Host `liblzmesh.a`: 276680 bytes. Decoder objects bit-identical in
+Host `liblzmesh.a`: 279864 bytes. Decoder objects bit-identical in
 size to 1.0.0/1.0.1/1.0.2 (decoder untouched). wasm32 unit suites:
-52/52 runnable pass under node (51 + 1 new desert pin set;
+53/53 runnable pass under node (51 + 2 new pin sets;
 concurrency compiles for wasi-threads but node cannot run threads;
 `test_m19_cli_cap` is host-only; guard-page probes self-skip;
 one-process runner SIGSEGVs past ~38 sequential instances under
@@ -125,11 +142,12 @@ with fresh instances, equivalent coverage).
 192/192 wasm-vs-native encode cells + 192/192 decode cells
 byte-identical (48 inputs x 4 selectors, incl. 8
 webarchive-raw vectors exercising the new code on 32-bit).
-Android/NDK/BE status unchanged from 1.0.2 (see below). Speed:
-e05 on the exact 750 KB shape recovered 61.6 -> 80.0 MiB/s
-in-process (stock fail-safe did wasted work); e01 169.5 ->
-125.4 MiB/s (fixpoint cost, bounded to desert-blind inputs —
-non-desert inputs measure 0.98-1.17x, noise). Gated R28
+Android/NDK/BE status unchanged from 1.0.2 (see below). Speed
+(exact 750 KB shape, same box, in-process medians): e05 61.6
+-> ~69 MiB/s (recovered; transition scan + cuts cost a few
+ms vs the 80.0 pre-fix3 tip); e01 169.5 -> ~108 MiB/s
+(fixpoint + cut cost, bounded to desert-blind inputs —
+non-desert inputs measure 0.92-1.17x, noise). Gated R28
 text/mixed matrix untouched (identical code path there).
 
 ## Remaining known mismatches
@@ -147,8 +165,7 @@ every output self-roundtrips and cross-decodes; magnitudes:
 mixedseg <=329 B, repnoise <=11 B, json <=3 B, alphabet <=51 B,
 html 5 B, prose 97 B; 0 STORED), the 143 webarchive-tier byte
 diffs (allowed under the consumer size rule; 0 size-bound fails),
-the 14 webarchive-raw invariant notes (11 Apple parity + 3 e09,
-above), the second-consumer 10 MB pure-HTML +140 B instance
+the second-consumer 10 MB pure-HTML +140 B instance
 (not reproduced: ~1400 encodes across b64/raw/non-desert/
 marginal/scale/content families, stock <= Apple+2.5 KB on every
 HTML-class input tried — the 8 MB html8m tier shape guards the

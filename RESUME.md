@@ -6,56 +6,60 @@ Owner request 2026-11-14 (raw-webarchive consumer run vs Apple
 on macOS 27: whole-stream E01 +6.39% / E05 +3.20% on a real
 750889-byte bplist00-with-raw-NSData plain while 64 KiB windows
 match; 1.0.2's E05 change never fired — no base64 anywhere) is
-DONE in 2 fix commits + battery (+ version + docs) on detached
+DONE in 3 fix commits + battery (+ version + docs) on detached
 HEAD:
 
 - `74adeb206` battery tier webarchive-raw (exact 750K bplist +
   0.5x/2x/html-first/blob-sweep/no-json + 8 MB html8m, 224
   cells; corpus-only) + committed `gate_waraw.py` (size rule
   + window-sum invariant), `b2f8722a9` WA103-DESERT
-  (qualified fixpoint rescue: exact E01 byte-identical to
-  Apple, E05 -0.27%), `ef8d2e7e3` WA103-FIX2 (pristine
-  qualifier + keep-best-valid: 63 -> 0 tier fails),
-  `f5fc63b31` version 1.0.3, `5bf8db49d` port README gate
-  (docs/export HEAD). Merges `a4e32a105` (battery) +
-  `6b710c5bb` (fix; GATED HEAD, gates ran here first-hand).
-- Gate at `6b710c5bb` (= `5bf8db49d`, version bump + port
-  README are behavior-neutral, units green post-bump):
-  full 12784/0 PASS, holdout 3008/0 PASS, fresh 5
-  pre-existing 0 NEW (byte-identical to 1.0.2), XL same 46
-  micro-gaps (byte-identical), WA same 143 byte diffs 0
-  size fails (byte-identical), WA-RAW 224 cells 0 size
-  fails (e00 56/56 IDENT; worst e09 +0.85%),
-  invariant 210/224 strict (11 Apple parity + 3 size-passing
-  e09), 54/54 unit binaries exit 0 (53 + test_wa103_desert).
-- Export: `port/release/export.sh 5bf8db49d` → 1993 files,
-  tree `cbe6b463...e62840c`, LICENSE 0BSD, units green
+  (qualified fixpoint rescue), `ef8d2e7e3` WA103-FIX2
+  (pristine qualifier + keep-best-valid: 63 -> 0 tier
+  fails), `54c8e9f47` WA103-FIX3 (entropy-transition cuts:
+  invariant 14 -> 0), `f5fc63b31` version 1.0.3,
+  `a2c378523` fix3 close docs (docs/export HEAD). Merges
+  `a4e32a105` (battery) + `6b710c5bb` (fix1/2) +
+  `ffba1ac93` (fix3; GATED HEAD, gates ran here first-hand).
+- Gate at `ffba1ac93` (= `a2c378523`, version bump + docs
+  are behavior-neutral, units green post-bump): full
+  12784/0 PASS, holdout 3008/0 PASS, fresh 5 pre-existing
+  0 NEW (byte-identical to 1.0.2), XL same 46 micro-gaps
+  (byte-identical), WA same 143 byte diffs 0 size fails
+  (byte-identical), WA-RAW 224 cells 0 size fails (worst
+  e09 +0.85%), invariant 224/224 strict PASS (0 viol),
+  55/55 unit binaries exit 0 (53 + desert + fix3cut).
+  Exact shape: e00/e01/e05 smaller than Apple (-0.46% to
+  -0.70%), e09 +0.30% (e01-IDENT yielded for the invariant
+  bar, sanctioned).
+- Export: `port/release/export.sh a2c378523` → 1994 files,
+  tree `3fc11f2e...c63f633`, LICENSE 0BSD, units green
   inside, re-export byte-identical.
-- wasm32: 52/52 runnable suites pass (node, per-process —
+- wasm32: 53/53 runnable suites pass (node, per-process —
   one-process runner SIGSEGVs past ~38 sequential instances,
   host-side, documented), 192/192 enc + 192/192 dec vs
   native (48 inputs incl. 8 waraw). NDK absent (decoder
   codegen 48344 B, same as 1.0.2). Concurrency 1184/0.
-  Speed (exact shape, same box): e05 61.6 -> 80.0 MiB/s
-  in-process recovered; e01 169.5 -> 125.4 (fixpoint cost,
-  bounded to desert-blind inputs; non-desert 0.98-1.17x).
+  Speed (exact shape, same box, in-process): e05 61.6 ->
+  ~69 MiB/s recovered; e01 169.5 -> ~108 (fixpoint + cut
+  cost, bounded to desert-blind inputs; non-desert
+  0.92-1.17x).
 - Fuzz evidence (lanes' scratch, NVME): fix lane ~1400
   3-way encodes hunting the second-consumer 10 MB pure-HTML
   +140 B instance — UNREPRODUCED (stock <= Apple+2.5 KB on
   every HTML-class input; html8m tier shape guards the
-  class, 32/32 green); fix2 ~2400 fuzz encodes for
-  qualifier tuning. 10 MB raw-desert E05 (+1.49%) wants an
-  adaptive cap (E01 IDENT there) — follow-up, out of scope.
+  class, 32/32 green); fix2 ~2400 + fix3 ~5600 fuzz encodes
+  for qualifier/cut tuning. 10 MB raw-desert E05 (+1.49% at
+  fix1) closed by the fix3 cuts too (parent-measured: e01
+  -3091, e05 -1344, e09 +0.15%): no adaptive cap needed.
 - Open frontiers: 5 fresh diffs, 46 XL micro-gaps, 143 WA
-  byte diffs (allowed), 14 waraw invariant notes (11
-  parity + 3 e09), 10 MB HTML +140 B instance unreproduced
-  (html8m guards the class), 10 MB desert adaptive cap,
-  tiny STORED gap
-  (needs repro), k5t27-class keeps, K5-hidden (theoretical),
-  NDK-on-device run, BE execution. Scratch:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/wa103/` (repro, oracle
-  probe, lane reports, merge gates, export verify).
-- Next session: pick up at `5bf8db49d` (docs/export HEAD;
+  byte diffs (allowed), 10 MB HTML +140 B instance
+  unreproduced (html8m guards the class), tiny STORED gap
+  (needs repro), k5t27-class
+  keeps, K5-hidden (theoretical), NDK-on-device run, BE
+  execution. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/`
+  `wa103/` (repro, oracle probe, lane reports, merge gates,
+  export verify).
+- Next session: pick up at `a2c378523` (docs/export HEAD;
   root docs land on top).
 
 ---

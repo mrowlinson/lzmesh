@@ -36,10 +36,10 @@ Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
   e00 48/48 IDENT). Seeds 0-7, 200k-1.5m x 6 shapes.
   Unchanged from 1.0.2 (same 143).
 - Webarchive-raw tier (new): 224 cells, 0 size-bound fails
-  (e00 56/56 IDENT; worst e09 +0.85%). Seeds 0-7, exact 750k
-  bplist + 5 variants + 8 MB html8m x 7 shapes. Window-sum
-  invariant 210/224 strict (11 Apple parity + 3 e09).
-- Unit: 54/54 binaries exit 0, fail=0 (53 + 1 new).
+  (worst e09 +0.85%). Seeds 0-7, exact 750k bplist +
+  5 variants + 8 MB html8m x 7 shapes. Window-sum
+  invariant 224/224 strict PASS, 0 violations.
+- Unit: 55/55 binaries exit 0, fail=0 (53 + 2 new).
 
 Method: black-box byte-identity battery, port vs Apple oracle:
 
@@ -53,11 +53,12 @@ fresh `--seeds 4 --seed-offset 21`; large `--tier large --seeds 8`;
 webarchive `--tier webarchive --seeds 8`;
 webarchive-raw `gate_waraw.py --seeds 8` (size + `--invariant`).
 
-Commits: 1.0.2 baseline `472a3b28b`; gated `6b710c5bb`;
+Commits: 1.0.2 baseline `472a3b28b`; gated `ffba1ac93`;
 docs HEAD (this tree). Raw-webarchive conformance (qualified
-fixpoint rescue + keep-best-valid), 0 NEW bytes anywhere
-previously green. See `RELEASE-NOTES.md` (symbols, sizes,
-residuals) and `port/README.md` (shipped gate claim).
+fixpoint rescue + keep-best-valid + transition cuts), 0 NEW
+bytes anywhere previously green. See `RELEASE-NOTES.md`
+(symbols, sizes, residuals) and `port/README.md` (shipped
+gate claim).
 
 NOT covered — fresh slice seeds 21-24 (3008 cells, disjoint from gated
 range), 5 pre-existing diffs, next frontier:
@@ -69,9 +70,9 @@ range), 5 pre-existing diffs, next frontier:
 
 The 5 are byte-identical 1.0.0==1.0.1==1.0.2==1.0.3
 (pre-existing, merge-inert). Plus 46 large-tier micro-gaps
-(finder long-tail, see release notes), 143 webarchive-tier byte
-diffs (allowed under the consumer size rule; 0 size-bound fails)
-and 14 webarchive-raw invariant notes (11 Apple parity + 3 e09).
+(finder long-tail, see release notes) and 143 webarchive-tier
+byte diffs (allowed under the consumer size rule; 0 size-bound
+fails).
 
 Evidence of record: battery `summary.json` + `findings.jsonl` per run
 (scratch, `$TMPDIR`), export tree-sha256 (see RELEASE-NOTES.md).
