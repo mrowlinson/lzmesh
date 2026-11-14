@@ -17723,6 +17723,12 @@ static int lzmesh_h5_genhuff_on(int level) {
  * fails u16 counts structurally, so the only alternative is RAW.
  * Seas at/below the bound keep the bedded mlen<=3 gate exactly. */
 #define LZMESH_XL_SEACUT 65535u
+/* XL-SEACUT-TOT: tokenless-tail probe fails its 64KB working budget
+ * (2576 + round32 lane counts, mirroring the 65536 decoder scratch)
+ * once 2640 + round32(rem) > 65536, i.e. rem >= 62897 -- below the
+ * u16 lane-count edge above. Tails past this are equally unframable
+ * as one COMP block (sok=0 -> STORE); split them like giant seas. */
+#define LZMESH_XL_SEACUT_TOT 62896u
 
 typedef struct {
     size_t off;
@@ -18399,6 +18405,84 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     tS = 0u;
                     tblk = blk + 1u;
                 }
+                for (;;) {
+                    uint32_t tB = lzmesh_u3_budget_for(tblk);
+                    uint32_t tCb2 = tS - (tblk == 0u ? 1u : 0u);
+                    size_t chunk;
+                    if (tCb2 >= tB)
+                        break; /* fail-safe: no progress */
+                    chunk = (size_t)tB - (size_t)tCb2;
+                    if (tpos + chunk >= size)
+                        break; /* tail fits: final partial */
+                    if (size - (tpos + chunk)
+                        < (size_t)LZMESH_H3_SPLITMIN)
+                        break; /* TEST2: absorb tail<9 */
+                    if (nb + 1u >= cap) {
+                        size_t nc = cap * 2u;
+                        lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)malloc(
+                            nc * sizeof *nb2);
+                        size_t k;
+                        if (nb2 == NULL)
+                            goto fail;
+                        for (k = 0u; k < nb; k++)
+                            nb2[k] = b[k];
+                        free(b);
+                        b = nb2;
+                        cap = nc;
+                    }
+                    b[nb].off = tpos;
+                    b[nb].bs = chunk;
+                    b[nb].start = n_real;
+                    b[nb].end = n_real;
+                    b[nb].term_run = (uint32_t)chunk;
+                    nb++;
+                    tpos += chunk;
+                    tS = 0u;
+                    tblk++;
+                }
+                if (nb + 1u >= cap) {
+                    size_t nc = cap * 2u;
+                    lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)malloc(
+                        nc * sizeof *nb2);
+                    size_t k;
+                    if (nb2 == NULL)
+                        goto fail;
+                    for (k = 0u; k < nb; k++)
+                        nb2[k] = b[k];
+                    free(b);
+                    b = nb2;
+                    cap = nc;
+                }
+                b[nb].off = tpos;
+                b[nb].bs = size - tpos;
+                b[nb].start = n_real;
+                b[nb].end = n_real;
+                b[nb].term_run = (uint32_t)(size - tpos);
+                nb++;
+                goto done;
+            }
+            /* XL-SEACUT L1 tail twin: a take-end tail with rem >
+             * 62896 is provably unframable as one COMP block
+             * (probe 64KB budget fails at rem>=62897, u16 lane
+             * counts at rem>=65536; see the XL_SEACUT defines),
+             * so the shared arm below would STORE the whole tail
+             * (E01 b64-tail +15KB). Take-end cut (identical
+             * framing) + budget-chunk subdivision (same tB loop
+             * as the L5/L9 arm above). L1-only; smaller tails
+             * keep the shared arm exactly. */
+            if (level == 1 && rem > (size_t)LZMESH_XL_SEACUT_TOT) {
+                size_t tpos;
+                uint32_t tS;
+                unsigned tblk;
+                b[nb].off = off;
+                b[nb].bs = pos_new - off;
+                b[nb].start = start;
+                b[nb].end = n_real;
+                b[nb].term_run = 0u;
+                nb++;
+                tpos = pos_new;
+                tS = 0u;
+                tblk = blk + 1u;
                 for (;;) {
                     uint32_t tB = lzmesh_u3_budget_for(tblk);
                     uint32_t tCb2 = tS - (tblk == 0u ? 1u : 0u);
