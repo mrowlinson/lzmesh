@@ -5,15 +5,16 @@
  *
  * Reference bodies are the pre-P11 loops (behavioral oracle, kept here).
  * Exit 0 iff zero FAILs.
+ *
+ * B3: internals are file-static; includes src/lzmesh_enc.c for access
+ * (same as test_p5_wordload.c). No public-API calls, so no archive
+ * duplicate.
  */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-extern unsigned lzmesh_u3_sb_of(uint32_t d);
-extern unsigned lzmesh_u3_bitlen(uint32_t v);
-extern void lzmesh_u4_dist_split(uint32_t d, unsigned *sb, unsigned *low,
-                                 uint32_t *suf);
+#include "../../src/lzmesh_enc.c"
 
 static int g_pass, g_fail;
 

@@ -7,20 +7,16 @@
  * u19_runs itself is byte-identical. Gate is a pure function of the
  * input bytes; these pins assert gate() == (runs>=2 && minrun>=3) and
  * exact-fill equality vs u19_runs on edge shapes + pinned-PRNG fuzz.
- * Symbols are globals in liblzmesh.a, declared extern here (not in
- * lzmesh.h), same as test_pm_diff.c. Exit 0 iff zero FAILs.
+ * B3: internals are file-static; includes src/lzmesh_enc.c for access
+ * (same as test_p5_wordload.c). No public-API calls, so no archive
+ * duplicate. Exit 0 iff zero FAILs.
  */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "lzmesh.h"
-
-extern unsigned lzmesh_u19_runs(const uint8_t *src, size_t size,
-                                unsigned *minr);
-extern int lzmesh_u19_gate(const uint8_t *src, size_t size, unsigned *k,
-                           unsigned *mn);
+#include "../../src/lzmesh_enc.c"
 
 static int g_pass, g_fail;
 

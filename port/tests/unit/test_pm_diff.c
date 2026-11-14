@@ -26,15 +26,15 @@
  * true<=256/new proceeds at sub<=256; old fails past 256/new fails at
  * sub=257). Sensitivity of this differential was proven by mutation
  * (shipped bound flipped to >=255 fails the spike-255 case; reverted).
- * Public-shipped entry: lzmesh_pack1_lengths is a global (non-static)
- * symbol in liblzmesh.a; declared extern here (not in lzmesh.h).
+ * B3: internals are file-static; includes src/lzmesh_enc.c for access
+ * (same as test_p5_wordload.c). No public-API calls, so no archive
+ * duplicate.
  */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-unsigned lzmesh_pack1_lengths(const uint32_t *freq, unsigned nsym,
-    unsigned maxlen, uint8_t *lens);
+#include "../../src/lzmesh_enc.c"
 
 /* ==== oracle (ce3c3dc5, renamed) ==== */
 unsigned orp1_w23(unsigned nsym, unsigned maxlen)

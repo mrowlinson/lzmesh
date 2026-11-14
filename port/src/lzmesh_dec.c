@@ -175,7 +175,7 @@ enum {
  * (no trailing past END region) is enforced by the u1 walk (no-gap
  * block end -> next tag/END, sizer END-exact) + decoder ignore-post-END
  * (S4.8); see GAPLOG-u2 G2. */
-size_t lz_u2_block_len(uint32_t fo) {
+static size_t lz_u2_block_len(uint32_t fo) {
     return (size_t)fo + (size_t)10;
 }
 
@@ -183,7 +183,7 @@ size_t lz_u2_block_len(uint32_t fo) {
  * m1|m2<<3|m3<<6|m4<<9 with m1=lit,m2=tok,m3=len,m4=dist (S2.5/Q2);
  * bits >=12 IGNORED (S7.2/M7). cnt[0..3] arrive in footer count
  * order (tok,len,lit,dist), so lane i pairs with cnt[lane_cnt[i]]. */
-int lz_u2_modes_ok(uint32_t modes_raw, const uint16_t *cnt) {
+static int lz_u2_modes_ok(uint32_t modes_raw, const uint16_t *cnt) {
     static const int lane_cnt[4] = { 2, 0, 1, 3 };
     int i;
     if (cnt == NULL) {
@@ -203,19 +203,19 @@ int lz_u2_modes_ok(uint32_t modes_raw, const uint16_t *cnt) {
 
 /* Lane framing (S3.3/S7.1). ib range-only 1..23, no minimality;
  * over-long ACCEPT by omission (no predicate for it). */
-int lz_u2_ib_ok(uint32_t ib) {
+static int lz_u2_ib_ok(uint32_t ib) {
     return (ib >= (uint32_t)1 && ib <= (uint32_t)23) ? LZ_U2_OK
                                                     : LZ_U2_REJECT;
 }
 
 /* S3.3.b: region MUST exceed index; equality (empty payload) REJECTs. */
-int lz_u2_region_ok(uint32_t region, uint32_t index) {
+static int lz_u2_region_ok(uint32_t region, uint32_t index) {
     return (region > index) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
 /* S3.3.d: all 8 starts MUST be <= payload, checked even when lanes
  * unused. Widths unpinned (u32 assumed; GAPLOG-u2 G12). */
-int lz_u2_starts_ok(const uint32_t *starts, uint32_t payload) {
+static int lz_u2_starts_ok(const uint32_t *starts, uint32_t payload) {
     int i;
     if (starts == NULL) {
         return LZ_U2_REJECT;
@@ -229,17 +229,17 @@ int lz_u2_starts_ok(const uint32_t *starts, uint32_t payload) {
 }
 
 /* S3.8: group bitmap MUST be nonzero. */
-int lz_u2_bitmap_ok(uint32_t bitmap) {
+static int lz_u2_bitmap_ok(uint32_t bitmap) {
     return (bitmap != (uint32_t)0) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
 /* S3.8: each transmitted meta length (11x3b) MUST be <= 7. */
-int lz_u2_meta_val_ok(uint32_t v) {
+static int lz_u2_meta_val_ok(uint32_t v) {
     return (v <= (uint32_t)7) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
 /* S3.7: table maxlen 10 symbols / 5 meta (build param + quantum). */
-int lz_u2_maxlen_ok(uint32_t maxlen, int is_meta) {
+static int lz_u2_maxlen_ok(uint32_t maxlen, int is_meta) {
     uint32_t cap = (is_meta != 0) ? (uint32_t)5 : (uint32_t)10;
     if (maxlen < (uint32_t)1 || maxlen > cap) {
         return LZ_U2_REJECT;
@@ -250,19 +250,19 @@ int lz_u2_maxlen_ok(uint32_t maxlen, int is_meta) {
 /* S3.7/S3.8 Kraft exact: 10-bit-level sum of 2^(10-len) MUST == 1024
  * at BOTH levels (over/under/single-len10-sum1 all reject). Caller
  * accumulates the sum; 0x10000 fixed-point form is lz_u2_kraft16_ok. */
-int lz_u2_kraft1024_ok(uint32_t sum) {
+static int lz_u2_kraft1024_ok(uint32_t sum) {
     return (sum == (uint32_t)1024) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
 /* S3.7 table form: fixed-point sum of 2^(16-len) MUST == 0x10000. */
-int lz_u2_kraft16_ok(uint32_t sum) {
+static __attribute__((unused)) int lz_u2_kraft16_ok(uint32_t sum) {
     return (sum == (uint32_t)0x10000) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
 /* S4.1.b/Q18: first COMP block MUST carry literal_count>0 (first byte
  * literal emits pre-token; litc==0 => no literals[0]). First token's
  * lit FIELD is irrelevant. */
-int lz_u2_first_lit_ok(int is_first_block, uint32_t lit_count) {
+static int lz_u2_first_lit_ok(int is_first_block, uint32_t lit_count) {
     if (is_first_block != 0 && lit_count == (uint32_t)0) {
         return LZ_U2_REJECT;
     }
@@ -271,7 +271,7 @@ int lz_u2_first_lit_ok(int is_first_block, uint32_t lit_count) {
 
 /* C8..C12 count gates (S2.5/Q12 PROVEN, D-B4). tok!=0; tok/len/lit<=ds;
  * dist<=tok. Called pre-replay in lz_u3_comp_block. */
-int lz_u2_counts_ok(uint32_t tok, uint32_t len, uint32_t lit, uint32_t dist,
+static int lz_u2_counts_ok(uint32_t tok, uint32_t len, uint32_t lit, uint32_t dist,
                     uint32_t ds) {
     if (tok == (uint32_t)0) {
         return LZ_U2_REJECT; /* C8 */
@@ -297,7 +297,7 @@ static uint32_t lz_u2_round32(uint32_t n) {
     return (n + (uint32_t)31) & ~(uint32_t)31;
 }
 
-int lz_u2_scratch_ok(uint32_t tok, uint32_t len, uint32_t lit,
+static int lz_u2_scratch_ok(uint32_t tok, uint32_t len, uint32_t lit,
                      uint32_t dist) {
     uint32_t tot = (uint32_t)2576;
     if (tok != (uint32_t)0) {
@@ -319,20 +319,20 @@ int lz_u2_scratch_ok(uint32_t tok, uint32_t len, uint32_t lit,
 /* C16 order point (S4.3/S3.10): length decode MUST succeed BEFORE any
  * copy of that token. u3 calls this immediately after each lit-len and
  * match-len decode; the forward makes the gate greppable. */
-int lz_u2_c16_ok(int len_decode_ok) {
+static int lz_u2_c16_ok(int len_decode_ok) {
     return (len_decode_ok != 0) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
 /* Mid-loop C18 (S4.4): lit-copy MUST NOT push wblk past ds. u3 checks
  * BEFORE copying each lit run (LIT overhang rejects; only MATCH
  * clamps). Port emits no speculative bytes (R-014). */
-int lz_u2_lit_room_ok(size_t wblk_after_lit, size_t ds) {
+static __attribute__((unused)) int lz_u2_lit_room_ok(size_t wblk_after_lit, size_t ds) {
     return (wblk_after_lit <= ds) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
 /* C14 order point (S4.3): dist-resolve (rep select incl MTF lookup,
  * new-dist suffix fetch) MUST succeed before C13. Forward like C16. */
-int lz_u2_c14_ok(int dist_resolve_ok) {
+static __attribute__((unused)) int lz_u2_c14_ok(int dist_resolve_ok) {
     return (dist_resolve_ok != 0) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
@@ -340,7 +340,7 @@ int lz_u2_c14_ok(int dist_resolve_ok) {
  * TOTAL bytes written so far across all blocks (cross-block window,
  * S4.2). d is the resolved u32 distance incl sb29+ wrap (S6.3);
  * caller computes d. Tight on fast and slow paths. */
-int lz_u2_c13_ok(uint32_t d, size_t w) {
+static int lz_u2_c13_ok(uint32_t d, size_t w) {
     if (d == (uint32_t)0) {
         return LZ_U2_REJECT;
     }
@@ -353,7 +353,7 @@ int lz_u2_c13_ok(uint32_t d, size_t w) {
 /* S4.4 term-clamp: intra-token MATCH overhang truncates to ds (any
  * amount, 1..3+ tested). Returns bytes to copy. Never use for lit
  * runs (those reject via C18, never clamp). */
-size_t lz_u2_match_take(size_t wblk, size_t ds, size_t mlen) {
+static __attribute__((unused)) size_t lz_u2_match_take(size_t wblk, size_t ds, size_t mlen) {
     size_t room;
     if (wblk >= ds) {
         return (size_t)0;
@@ -365,7 +365,7 @@ size_t lz_u2_match_take(size_t wblk, size_t ds, size_t mlen) {
 /* End checks after full replay (S4.3). Returns LZ_U2_OK or the failing
  * gate code 17..21 (diagnostic; decoder maps all to ret 0). Numeric
  * order chosen; relative order is open (R-116, GAPLOG-u2 G4). */
-int lz_u2_end_checks(uint32_t tok_used, uint32_t tok_count,
+static int lz_u2_end_checks(uint32_t tok_used, uint32_t tok_count,
                      uint32_t lit_used, uint32_t lit_count,
                      uint32_t len_used, uint32_t len_count,
                      uint32_t dist_used, uint32_t dist_count,
@@ -452,7 +452,7 @@ static void lz_u3_recents_rep(uint32_t *r, uint32_t k) {
 /* --- distance (S3.11/S6.3) --- */
 /* Non-static by design (u2 precedent): new-dist suffix fetch is GAP-blocked
  * so no caller exists yet; external linkage keeps -Wall clean meanwhile. */
-uint32_t lz_u3_dist(uint32_t sb, uint32_t low3, uint32_t suffix) {
+static uint32_t lz_u3_dist(uint32_t sb, uint32_t low3, uint32_t suffix) {
     /* d=(8<<sb)+low3+8*suffix-7 in u32; (8<<sb)==0 for sb>=29 via wrap. */
     uint32_t base = (uint32_t)8 << (sb & (uint32_t)31);
     return base + (low3 & (uint32_t)7) + (uint32_t)8 * suffix - (uint32_t)7;
@@ -1253,7 +1253,7 @@ static uint8_t *lz_u6h_alloc(uint32_t n) {
 
 /* Free Huffman-decoded buffers (mode 2 with p set); no-op otherwise.
  * Non-static by design (u2 precedent): called from lz_u3_comp_block. */
-void lz_u6h_free_ss(struct lz_u3_ss *ss) {
+static void lz_u6h_free_ss(struct lz_u3_ss *ss) {
     int k;
     if (ss == NULL) {
         return;
