@@ -52,6 +52,10 @@
  * lzmesh_encode_scratch_size(level) bytes.
  * Returns bytes written, or 0 on failure. Deterministic: same input +
  * level yields identical bytes on every run.
+ * Thread-safe: concurrent encodes/decodes share no mutable state.
+ * Stack: encode may use up to ~400KB on some inputs (measured worst
+ * static nesting); call it on threads with at least 512KB stacks
+ * (1MB+ recommended). Decode stack use is small (<64KB).
  */
 size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,

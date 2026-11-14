@@ -1915,14 +1915,23 @@ static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
         if (lzmesh_u27_want(src, size, level))
             return P11_U27;
         { /* R14-mL9 runscan fuse: one run scan feeds u29/u30/u32. */
-            lzmesh_runs14_t runs14;
-            lzmesh_runs14_scan(src, size, &runs14);
-            if (lzmesh_u29_want(src, size, level, &runs14))
-                return P11_U29;
-            if (lzmesh_u30_want(src, size, level, &runs14))
-                return P11_U30;
-            if (lzmesh_u32_want(src, size, level, &runs14))
-                return P11_U32;
+            /* B2: heap scan buffer (was a 175KB stack struct); on OOM
+             * the fused arms are skipped (later arms/RAW still valid). */
+            lzmesh_runs14_t *runs14 =
+                (lzmesh_runs14_t *)malloc(sizeof *runs14);
+            if (runs14 != NULL) {
+                int arm = P11_NONE;
+                lzmesh_runs14_scan(src, size, runs14);
+                if (lzmesh_u29_want(src, size, level, runs14))
+                    arm = P11_U29;
+                else if (lzmesh_u30_want(src, size, level, runs14))
+                    arm = P11_U30;
+                else if (lzmesh_u32_want(src, size, level, runs14))
+                    arm = P11_U32;
+                free(runs14);
+                if (arm != P11_NONE)
+                    return arm;
+            }
         }
         if (lzmesh_u33_want(src, size, level))
             return P11_U33;
@@ -5741,11 +5750,15 @@ int lzmesh_u30_want(const uint8_t *src, size_t size, int level,
                                &lenB, &modes, &bo, &fo, runs14))
         return 0;
     { /* rep floor on shortest LONG live take (u21 rule). */
-        size_t buf[21846];
+        /* B2: heap run buffer, right-sized (was 175KB stack). */
+        size_t *buf;
         unsigned kk, nl, t, nb, mnl;
         size_t pos, q;
         kk = lzmesh_u19_runs(src, size, NULL);
         if (kk < 2u || kk > 21845u)
+            return 0;
+        buf = (size_t *)malloc((size_t)kk * sizeof *buf);
+        if (buf == NULL)
             return 0;
         nb = 0u;
         pos = 0u;
@@ -5756,8 +5769,10 @@ int lzmesh_u30_want(const uint8_t *src, size_t size, int level,
                 q++;
             pos = q;
         }
-        if (nb != kk)
+        if (nb != kk) {
+            free(buf);
             return 0;
+        }
         nl = kk;
         while (nl > 0u) {
             size_t rs = buf[nl - 1u];
@@ -5766,8 +5781,10 @@ int lzmesh_u30_want(const uint8_t *src, size_t size, int level,
                 break;
             nl--;
         }
-        if (nl == 0u || nl >= kk)
+        if (nl == 0u || nl >= kk) {
+            free(buf);
             return 0;
+        }
         mnl = 0u;
         for (t = 0u; t < nl; t++) {
             size_t rs = buf[t];
@@ -5778,10 +5795,15 @@ int lzmesh_u30_want(const uint8_t *src, size_t size, int level,
             if (mnl == 0u || r < mnl)
                 mnl = r;
         }
-        if (mnl < LZMESH_U19_RMIN)
+        if (mnl < LZMESH_U19_RMIN) {
+            free(buf);
             return 0;
-        if (!lzmesh_u3_take_floor_ok(level, 1, mnl - 1u))
+        }
+        if (!lzmesh_u3_take_floor_ok(level, 1, mnl - 1u)) {
+            free(buf);
             return 0;
+        }
+        free(buf);
     }
     (void)tokc;
     (void)lenC;
@@ -6277,11 +6299,15 @@ int lzmesh_u32_want(const uint8_t *src, size_t size, int level,
                                &lenB, &modes, &bo, &fo, runs14))
         return 0;
     { /* rep floor on shortest LONG live take (u21 rule). */
-        size_t buf[21846];
+        /* B2: heap run buffer, right-sized (was 175KB stack). */
+        size_t *buf;
         unsigned kk, nl, t, nb, mnl;
         size_t pos, q;
         kk = lzmesh_u19_runs(src, size, NULL);
         if (kk < 2u || kk > 21845u)
+            return 0;
+        buf = (size_t *)malloc((size_t)kk * sizeof *buf);
+        if (buf == NULL)
             return 0;
         nb = 0u;
         pos = 0u;
@@ -6292,8 +6318,10 @@ int lzmesh_u32_want(const uint8_t *src, size_t size, int level,
                 q++;
             pos = q;
         }
-        if (nb != kk)
+        if (nb != kk) {
+            free(buf);
             return 0;
+        }
         nl = kk;
         while (nl > 0u) {
             size_t rs = buf[nl - 1u];
@@ -6302,8 +6330,10 @@ int lzmesh_u32_want(const uint8_t *src, size_t size, int level,
                 break;
             nl--;
         }
-        if (nl == 0u || nl >= kk)
+        if (nl == 0u || nl >= kk) {
+            free(buf);
             return 0;
+        }
         mnl = 0u;
         for (t = 0u; t < nl; t++) {
             size_t rs = buf[t];
@@ -6314,10 +6344,15 @@ int lzmesh_u32_want(const uint8_t *src, size_t size, int level,
             if (mnl == 0u || r < mnl)
                 mnl = r;
         }
-        if (mnl < LZMESH_U19_RMIN)
+        if (mnl < LZMESH_U19_RMIN) {
+            free(buf);
             return 0;
-        if (!lzmesh_u3_take_floor_ok(level, 1, mnl - 1u))
+        }
+        if (!lzmesh_u3_take_floor_ok(level, 1, mnl - 1u)) {
+            free(buf);
             return 0;
+        }
+        free(buf);
     }
     (void)tokc;
     (void)lenC;

@@ -76,6 +76,12 @@ unit: $(LIB) $(UNIT_BIN)
 tests/unit/test_%: tests/unit/test_%.c $(LIB)
 	$(CC) $(CFLAGS) -o $@ $< $(LIB)
 
+# B2: the concurrency test links pthreads (host gate only). Explicit rule
+# (not target-specific CFLAGS, which would propagate -pthread into the
+# library objects built as prerequisites).
+tests/unit/test_concurrency: tests/unit/test_concurrency.c $(LIB)
+	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
+
 BENCH := bench/bench
 BENCH_REPS ?= 7
 CORPUS := $(wildcard bench/corpus/*.bin)
