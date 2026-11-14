@@ -581,8 +581,416 @@ def waraw4_split(seed):
     return tuple([q + 1] * r + [q] * (n - r))
 
 
+def gen_waraw_tagsoup(rng, size):
+    """Tag-heavy: dense short nested tags, 1-3 words of text each."""
+    tags = ("div", "span", "p", "a", "b", "i", "li", "ul", "em",
+            "strong", "code", "h1", "h2", "h3")
+    out = bytearray()
+    uid = 0
+    while len(out) < size:
+        t1 = rng.choice(tags)
+        t2 = rng.choice(tags)
+        uid += 1
+        words = [rng.choice(WARAW_WORDS)
+                 for _ in range(rng.randrange(1, 4))]
+        out += (f'<{t1} id="t{uid}"><{t2}>{" ".join(words)}'
+                f"</{t2}></{t1}>").encode()
+    return bytes(out[:size])
+
+
+def gen_waraw_html_big(rng, size, mix):
+    """Pure HTML/text mix at >=9 MiB scale, exact size.
+
+    mix: bal (style/script/markup cycle, html8m shape), prose
+    (markup-dominant), tags (tag-soup-dominant), style/script heavy.
+    """
+    out = bytearray(b"<html><head><title>Big article</title></head><body>")
+    tail = b"</body></html>"
+    n = 0
+    while len(out) < size - len(tail):
+        if mix == "bal":
+            pick = n % 4
+        elif mix == "prose":
+            pick = 2 if rng.randrange(10) < 8 else rng.randrange(2)
+            if pick == 2 and rng.randrange(2):
+                pick = 3  # markup vs tagsoup split
+        elif mix == "tags":
+            pick = 3 if rng.randrange(10) < 7 else rng.randrange(3)
+        elif mix == "style":
+            r = rng.randrange(10)
+            pick = 0 if r < 6 else (1 if r < 8 else 2)
+        elif mix == "script":
+            r = rng.randrange(10)
+            pick = 1 if r < 6 else (0 if r < 8 else 2)
+        else:
+            raise ValueError(mix)
+        if pick == 0:
+            out += (b"<style>"
+                    + gen_waraw_css(rng, rng.randrange(2000, 8000))
+                    + b"</style>")
+        elif pick == 1:
+            out += (b"<script>"
+                    + gen_waraw_js(rng, rng.randrange(2000, 8000))
+                    + b"</script>")
+        elif pick == 2:
+            out += gen_waraw_markup(rng, rng.randrange(4000, 12000))
+        else:
+            out += gen_waraw_tagsoup(rng, rng.randrange(4000, 12000))
+        n += 1
+    out += tail
+    if len(out) < size:
+        out += b" " * (size - len(out))
+    return bytes(out[:size])
+
+
+def gen_waraw_vocab(rng, nwords):
+    """Large synthetic vocab: syllable-built lowercase words, deterministic."""
+    syl = ("ba", "bel", "cor", "dan", "el", "fen", "gor", "hal", "ir",
+           "jal", "kel", "lor", "mor", "nal", "or", "pel", "quar", "rel",
+           "sel", "tor", "ul", "ven", "wil", "xor", "yel", "zor", "th",
+           "sh", "ch", "ck", "ing", "ed", "est", "ly", "ness", "ment")
+    vocab = set()
+    while len(vocab) < nwords:
+        w = "".join(rng.choice(syl)
+                   for _ in range(rng.randrange(1, 4)))
+        if 3 <= len(w) <= 10:
+            vocab.add(w)
+    return tuple(sorted(vocab))
+
+
+TRW_SHAPES = {
+    # name: (order, chunksize per stream, repeat-ratio per stream)
+    # Committed: 125B-chunk T/R/W mixes (X001 class, E05 FAILs on tip).
+    "q211": (("T", "R", "W"), {"T": 125, "R": 125, "W": 125},
+            {"T": 2, "R": 1, "W": 1}),
+    "q311": (("T", "R", "W"), {"T": 125, "R": 125, "W": 125},
+            {"T": 3, "R": 1, "W": 1}),
+    "q212": (("T", "R", "W"), {"T": 125, "R": 125, "W": 125},
+            {"T": 2, "R": 1, "W": 2}),
+}
+
+TRW_T_NAMES = ("Cite web", "Cite book", "Cite news", "Infobox", "Main",
+               "Reflist", "Coord", "Convert", "As of", "Short description",
+               "Use dmy dates", "Authority control", "DEFAULTSORT",
+               "Portal", "See also", "Further", "External links")
+TRW_T_KEYS = ("url", "title", "author", "date", "access-date", "publisher",
+              "page", "volume", "issue", "doi", "isbn", "location",
+              "language", "work", "quote", "first", "last", "year",
+              "chapter", "editor", "series", "id", "archive-url")
+TRW_DOMAINS = ("example.com", "example.org", "example.net", "archive.org",
+               "books.example", "news.example", "press.example")
+
+
+def gen_waraw_tw_vocab(rng, nwords, skew):
+    """Shared skewed vocab: rank-shuffled Zipf weights, deterministic."""
+    vocab = list(gen_waraw_vocab(rng, nwords))
+    order = list(range(nwords))
+    rng.shuffle(order)
+    weights = [0.0] * nwords
+    for i, rank in enumerate(order):
+        weights[i] = 1.0 / ((rank + 1) ** skew)
+    return vocab, weights
+
+
+_TRW_CACHE = {}
+
+
+def waraw_trw_stream(seed, name):
+    """Seed-pinned T/R/W stream text (derived RNG, position-independent).
+
+    Each (seed, stream) has fixed bytes regardless of tier shape order,
+    so shape comparisons are clean and later shape additions don't
+    perturb committed vectors. Deterministic, hermetic, stdlib only.
+    """
+    key = (seed, name)
+    if key in _TRW_CACHE:
+        return _TRW_CACHE[key]
+    vrng = random.Random(f"waraw-trw-{seed}-vocab-v1")
+    vocab, weights = gen_waraw_tw_vocab(vrng, 12000, 1.0)
+    collocs = gen_waraw_tw_collocs(vrng, vocab, weights, 200)
+    srng = random.Random(f"waraw-trw-{seed}-{name}-v1")
+    makers = {"T": gen_waraw_tw_T, "R": gen_waraw_tw_R,
+              "W": gen_waraw_tw_W}
+    tx = makers[name](srng, vocab, weights, 700_000, collocs)
+    _TRW_CACHE[key] = tx
+    return tx
+
+
+def gen_waraw_tw_collocs(rng, vocab, weights, n):
+    """Fixed multi-word phrases (article terms), repeated across streams."""
+    head = vocab[:1500]
+    out = []
+    for _ in range(n):
+        k = rng.randrange(2, 5)
+        out.append(" ".join(rng.choices(head, weights[:1500], k=k)))
+    return out
+
+
+def gen_waraw_tw_T(rng, vocab, weights, nchars, collocs):
+    """Template stream: {{Name|k=v|...}} records, skewed shared vocab."""
+    out = []
+    total = 0
+    surnames = [w.capitalize() for w in vocab[:600]]
+    while total < nchars:
+        name = TRW_T_NAMES[rng.randrange(len(TRW_T_NAMES))]
+        uid = "%08x" % rng.randrange(0xFFFFFFFF)
+        style = rng.randrange(10)
+        if style < 3:
+            # Free-text-heavy record: prose sentences inside braces.
+            nsen = rng.randrange(1, 4)
+            body = []
+            for _ in range(nsen):
+                words = rng.choices(vocab, weights,
+                                    k=rng.randrange(6, 20))
+                words[0] = words[0].capitalize()
+                sent = " ".join(words)
+                if rng.randrange(5) == 0:
+                    sent += " " + rng.choice(collocs)
+                body.append(sent)
+            rec = "{{%s|id=%s|text=%s}} " % (name, uid, ". ".join(body))
+        elif style < 4:
+            # Nested template.
+            inner = "{{%s|a=%s|b=%d}}" % (
+                rng.choice(TRW_T_NAMES),
+                rng.choices(vocab, weights)[0], rng.randrange(9999))
+            rec = "{{%s|id=%s|x=%s}} " % (name, uid, inner)
+        else:
+            rec = ["{{" + name + f"|id={uid}"]
+            for _ in range(rng.randrange(3, 10)):
+                k = rng.choice(TRW_T_KEYS)
+                r = rng.randrange(10)
+                if r < 5:
+                    v = " ".join(rng.choices(vocab, weights,
+                                             k=rng.randrange(2, 9)))
+                    if rng.randrange(5) == 0:
+                        v += " " + rng.choice(collocs)
+                elif r < 7:
+                    v = str(rng.randrange(1000000000))
+                elif r < 8:
+                    v = "%d-%02d-%02d" % (rng.randrange(1990, 2025),
+                                         rng.randrange(1, 13),
+                                         rng.randrange(1, 29))
+                elif r < 9:
+                    v = ("https://%s/%s/%s/%s/%d"
+                         % (rng.choice(TRW_DOMAINS),
+                            rng.choices(vocab, weights)[0],
+                            rng.choices(vocab, weights)[0],
+                            rng.choices(vocab, weights)[0],
+                            rng.randrange(100000000)))
+                else:
+                    v = rng.choice(surnames) + str(rng.randrange(9999))
+                rec.append(f"|{k}={v}")
+            rec = "".join(rec) + "}} "
+        out.append(rec)
+        total += len(rec)
+    return "".join(out)
+
+
+def gen_waraw_tw_R(rng, vocab, weights, nchars, collocs):
+    """Ref stream: <ref>author/title/url/date</ref> records, shared vocab."""
+    out = []
+    total = 0
+    surnames = [w.capitalize() for w in vocab[:600]]
+    months = ("January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November",
+              "December")
+    while total < nchars:
+        au = "%s%d, %s." % (rng.choice(surnames), rng.randrange(9999),
+                            rng.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+        title = " ".join(rng.choices(vocab, weights,
+                                     k=rng.randrange(5, 16)))
+        if rng.randrange(10) < 3:
+            title = rng.choice(collocs) + " " + title
+        title = title.capitalize()
+        url = "https://%s/%s/%s/%s/p%d" % (
+            rng.choice(TRW_DOMAINS), rng.choices(vocab, weights)[0],
+            rng.choices(vocab, weights)[0], rng.choices(vocab, weights)[0],
+            rng.randrange(100000000))
+        url2 = "https://%s/%08x" % (rng.choice(TRW_DOMAINS),
+                                    rng.randrange(0xFFFFFFFF))
+        lay = rng.randrange(3)
+        if lay == 0:
+            rec = (f"<ref>{au} ({rng.randrange(1990, 2025)}). {title}. "
+                   f"{rng.choice(TRW_DOMAINS)}. {url}. "
+                   f"Retrieved {rng.randrange(1, 29)} "
+                   f"{rng.choice(months)} "
+                   f"{rng.randrange(2015, 2026)}.</ref> ")
+        elif lay == 1:
+            rec = (f"<ref name=\"r{rng.randrange(999999)}\">{title} "
+                   f"({url2}). {au}</ref> ")
+        else:
+            rec = ("<ref>{{Cite web|url=%s|title=%s|author=%s"
+                   "|date=%d-%02d}}</ref> "
+                   % (url, title, au, rng.randrange(1990, 2025),
+                      rng.randrange(1, 13)))
+        if rng.randrange(10) < 3:
+            quote = " ".join(rng.choices(vocab, weights,
+                                         k=rng.randrange(8, 30)))
+            rec = rec.replace("</ref>",
+                              f"<quote>{quote}.</quote></ref>")
+        out.append(rec)
+        total += len(rec)
+    return "".join(out)
+
+
+MATH_CMDS = ("\\frac", "\\sum", "\\alpha", "\\beta", "\\gamma",
+               "\\int", "\\sqrt", "\\times", "\\leq", "\\infty",
+               "\\partial", "\\Delta", "\\pi", "\\theta", "\\lambda")
+
+
+def gen_waraw_tw_W(rng, vocab, weights, nchars, collocs):
+    """Prose-rest stream: skewed sentences + links + headers."""
+    out = []
+    total = 0
+    n = 0
+    while total < nchars:
+        r = n % 29
+        if r == 28:
+            head = " ".join(rng.choices(vocab, weights,
+                                        k=rng.randrange(1, 4))).capitalize()
+            rec = f"\n== {head} ==\n"
+        elif r in (7, 19):
+            words = rng.choices(vocab, weights, k=rng.randrange(4, 14))
+            words[0] = words[0].capitalize()
+            rec = "* " + " ".join(words) + ".\n"
+        elif r == 13:
+            cap = " ".join(rng.choices(vocab, weights,
+                                       k=rng.randrange(3, 9)))
+            rec = ("[[File:%s%d.jpg|thumb|%s]]\n"
+                   % (rng.choices(vocab, weights)[0],
+                      rng.randrange(9999), cap))
+        elif r == 24:
+            rec = "[[Category:%s]]\n" % (
+                rng.choices(vocab, weights)[0].capitalize())
+        elif r == 3:
+            m = " ".join(rng.choice(MATH_CMDS)
+                         + f"{{{rng.choice(vocab)}}}{rng.randrange(99)}"
+                         for _ in range(rng.randrange(3, 10)))
+            rec = f"<math>{m}</math>\n"
+        else:
+            words = rng.choices(vocab, weights, k=rng.randrange(8, 30))
+            words[0] = words[0].capitalize()
+            sent = " ".join(words)
+            if rng.randrange(4) == 0:
+                link = " ".join(rng.choices(vocab, weights,
+                                            k=rng.randrange(1, 4)))
+                sent += f" [[{link}]]"
+            if rng.randrange(3) == 0:
+                sent += " %d (%s)" % (rng.randrange(1000, 2026),
+                                      rng.choices(vocab, weights)[0])
+            if rng.randrange(6) == 0:
+                sent += " " + rng.choice(collocs)
+            if rng.randrange(5) == 0:
+                acr = "".join(rng.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+                              for _ in range(rng.randrange(2, 6)))
+                sent += f" ({acr})"
+            if rng.randrange(5) == 0:
+                sent += " %.1f%% (±%.2f)" % (rng.randrange(10000) / 100,
+                                            rng.randrange(500) / 100)
+            if rng.randrange(6) == 0:
+                q = " ".join(rng.choices(vocab, weights,
+                                         k=rng.randrange(3, 9)))
+                sent += f' "{q}"'
+            rec = sent + rng.choice([". ", "! ", "? ", ".\n", "; ",
+                                     ": ", " – ", ".\n\n"])
+        out.append(rec)
+        total += len(rec)
+        n += 1
+    return "".join(out)
+
+
+def gen_waraw_trw(rng, seed, size, shape):
+    """Hermetic TRW: algorithmic T/R/W streams interleaved in chunks.
+
+    Mirrors the hunt-lane technique (chunk + seed-rotate + <s> tile)
+    with hermetic seeded streams (no external text). Streams are
+    seed-pinned via waraw_trw_stream (rng unused here). Exact size.
+    """
+    del rng
+    order, sizes, ratio = TRW_SHAPES[shape]
+    chunks = {}
+    for n in order:
+        tx = waraw_trw_stream(seed, n)
+        cs = sizes[n]
+        ch = [tx[k:k + cs] for k in range(0, len(tx), cs)]
+        rot = (seed * 97 + len(n) * 13) % len(ch)
+        chunks[n] = ch[rot:] + ch[:rot]
+    parts = []
+    idx = {n: 0 for n in order}
+    total = 0
+    while total < size:
+        for n in order:
+            for _ in range(ratio[n]):
+                s = chunks[n][idx[n] % len(chunks[n])]
+                idx[n] += 1
+                parts.append("<s>" + s + "</s>")
+                total += len(s) + 7
+                if total >= size + 4096:
+                    break
+            if total >= size + 4096:
+                break
+    return "".join(parts).encode("utf-8")[:size]
+
+
+def gen_waraw_interleave(rng, seed, tag, parts, main_size, main_first,
+                         main_full=False):
+    """Bplist webarchive: ordered parts + HTML main (last unless main_first).
+
+    parts: list of (mime, ext, kind, size); kind in {rnd, json, html,
+    hfull, css, js, bin}. HTML/JSON resources sit BETWEEN incompressible
+    blobs. hfull = styled full HTML page; main_full selects full page for
+    the main resource instead of markup-only.
+    """
+    blobs = []
+    for mime, ext, kind, size in parts:
+        if kind == "rnd":
+            blobs.append(bytes(rng.randrange(256) for _ in range(size)))
+        elif kind == "json":
+            blobs.append(gen_waraw_json(rng, size))
+        elif kind == "html":
+            blobs.append(gen_waraw_markup(rng, size))
+        elif kind == "hfull":
+            blobs.append(gen_waraw_html(rng, min(25000, size // 3), 3000,
+                                        8000, size))
+        elif kind == "css":
+            blobs.append(gen_waraw_css(rng, size))
+        elif kind == "js":
+            blobs.append(gen_waraw_js(rng, size))
+        elif kind == "bin":
+            blobs.append(gen_waraw_bin(rng, size))
+        else:
+            raise ValueError(kind)
+    subs = [{"WebResourceData": d, "WebResourceMIMEType": mt,
+             "WebResourceURL": "https://example.com/i%d-%s-%d.%s"
+             % (seed, tag, i, ext),
+             "WebResourceFrameName": ""}
+            for i, ((mt, ext, _, _), d) in
+            enumerate(zip(parts, blobs))]
+    if main_full:
+        html = gen_waraw_html(rng, min(25000, main_size // 3), 4000, 10000,
+                              main_size)
+    else:
+        html = gen_waraw_markup(rng, main_size)
+    main = {"WebResourceData": html, "WebResourceMIMEType": "text/html",
+            "WebResourceURL": "https://example.com/a%d-%s" % (seed, tag),
+            "WebResourceTextEncodingName": "utf-8"}
+    d = {}
+    if main_first:
+        d["WebMainResource"] = main
+        d["WebSubresources"] = subs
+    else:
+        d["WebSubresources"] = subs
+        d["WebMainResource"] = main
+    return plistlib.dumps(d, fmt=plistlib.FMT_BINARY, sort_keys=False)
+
+
 def waraw_shapes(seed):
-    """Per-seed (tag, plist-kwargs) list. RAW4 blob count is seed-picked."""
+    """Per-seed (tag, spec) list. RAW4 blob count is seed-picked.
+
+    spec is a gen_waraw_plist kwargs dict, None (html8m), or a
+    ("big", size, mix) / ("il", parts, main, main_first[, full]) /
+    ("trw", size, shape) tuple handled by corpus_for_seed.
+    """
     base = dict(rnd_sizes=WARAW_RND, json_sizes=WARAW_JSON,
                 bin_sizes=WARAW_BIN, bin2_size=WARAW_BIN2,
                 style_el=WARAW_STYLE_EL, ld_size=WARAW_LD_SIZE,
@@ -600,6 +1008,81 @@ def waraw_shapes(seed):
                     js_size=int(WARAW_JS_SIZE * f),
                     html_total=int(WARAW_HTML_TOTAL * f))
 
+    # WA104 additions, appended after html8m (old shapes keep order +
+    # rng state): h10bal 10 MiB HTML guard; il* interleaved bplist
+    # webarchives (A005/A037 family, 160-341 KB plains); tw* hermetic
+    # template/ref/prose interleave texts (X001 class, 10/12 MiB).
+    _m = 1024 * 1024
+    cands = [
+        ("h10bal", ("big", 10 * _m, "bal")),
+        # A-family mirrors (fix-lane geometries, tier rng stream).
+        ("il100", ("il", (
+            ("image/jpeg", "jpg", "rnd", 100_000),
+        ), 60_000, False, True)),
+        ("il70", ("il", (
+            ("image/jpeg", "jpg", "rnd", 70_000),
+            ("text/html", "html", "hfull", 95_000),
+            ("image/jpeg", "jpg", "rnd", 70_000),
+        ), 95_000, False, True)),
+        ("il80", ("il", (
+            ("image/jpeg", "jpg", "rnd", 80_000),
+            ("text/html", "html", "hfull", 80_000),
+            ("image/jpeg", "jpg", "rnd", 80_000),
+        ), 80_000, False, True)),
+        ("il370", ("il", (
+            ("image/jpeg", "jpg", "rnd", 70_000),
+            ("text/plain", "txt", "html", 15_000),
+            ("image/jpeg", "jpg", "rnd", 70_000),
+            ("text/plain", "txt", "html", 15_000),
+            ("image/jpeg", "jpg", "rnd", 70_000),
+        ), 70_000, False, True)),
+        ("il450", ("il", (
+            ("image/jpeg", "jpg", "rnd", 50_000),
+            ("text/plain", "txt", "html", 15_000),
+            ("image/jpeg", "jpg", "rnd", 50_000),
+            ("text/plain", "txt", "html", 15_000),
+            ("image/jpeg", "jpg", "rnd", 50_000),
+            ("text/plain", "txt", "html", 15_000),
+            ("image/jpeg", "jpg", "rnd", 50_000),
+        ), 60_000, False, True)),
+        ("il540", ("il", (
+            ("image/jpeg", "jpg", "rnd", 50_000),
+            ("text/plain", "txt", "html", 40_000),
+            ("image/jpeg", "jpg", "rnd", 50_000),
+            ("text/plain", "txt", "html", 40_000),
+            ("image/jpeg", "jpg", "rnd", 50_000),
+        ), 80_000, False, True)),
+        ("il60j", ("il", (
+            ("image/jpeg", "jpg", "rnd", 60_000),
+            ("application/json", "json", "json", 15_000),
+            ("image/jpeg", "jpg", "rnd", 60_000),
+            ("application/json", "json", "json", 15_000),
+            ("image/jpeg", "jpg", "rnd", 60_000),
+        ), 90_000, False, True)),
+        ("il632", ("il", (
+            ("image/jpeg", "jpg", "rnd", 32_000),
+            ("text/plain", "txt", "html", 10_000),
+            ("image/jpeg", "jpg", "rnd", 32_000),
+            ("text/plain", "txt", "html", 10_000),
+            ("image/jpeg", "jpg", "rnd", 32_000),
+            ("text/plain", "txt", "html", 10_000),
+            ("image/jpeg", "jpg", "rnd", 32_000),
+            ("text/plain", "txt", "html", 10_000),
+            ("image/jpeg", "jpg", "rnd", 32_000),
+            ("text/plain", "txt", "html", 10_000),
+            ("image/jpeg", "jpg", "rnd", 32_000),
+        ), 60_000, False, True)),
+        ("il128", ("il", (
+            ("image/jpeg", "jpg", "rnd", 128_000),
+            ("text/plain", "txt", "html", 15_000),
+            ("image/jpeg", "jpg", "rnd", 128_000),
+        ), 70_000, False, True)),
+        # Hermetic TRW (X001 class): 125B-chunk T/R/W mixes.
+        ("twq211", ("trw", 10 * _m, "q211")),
+        ("twq311", ("trw", 10 * _m, "q311")),
+        ("twq212", ("trw", 10 * _m, "q212")),
+        ("twq211b", ("trw", 12 * _m, "q211")),
+    ]
     return [
         ("raw0", base),
         ("raw1", scaled(0.5)),
@@ -608,7 +1091,7 @@ def waraw_shapes(seed):
         ("raw4", dict(base, rnd_sizes=waraw4_split(seed))),
         ("raw5", dict(base, json_sizes=())),
         ("html8m", None),  # pure-HTML addendum case, not a plist
-    ]
+    ] + cands
 
 
 def gen_waraw_plist(rng, seed, tag, rnd_sizes, json_sizes, bin_sizes,
@@ -676,11 +1159,24 @@ def corpus_for_seed(seed, tier):
     elif tier == "webarchive-raw":
         # WARAW: 6 bplist vectors/seed (raw0 exact ~750K, raw1 0.5x,
         # raw2 2x, raw3 main-first, raw4 blob-count sweep, raw5 no-json)
-        # + html8m pure-HTML addendum case (8 MiB).
+        # + html8m pure-HTML addendum case (8 MiB) + WA104: h10bal
+        # 10 MiB HTML guard, 9 il* interleaved bplists (160-341 KB),
+        # 4 tw* hermetic T/R/W texts (3x 10 MiB + 1x 12 MiB).
         for tag, kw in waraw_shapes(seed):
             if kw is None:
                 yield (f"s{seed:02d}-wr{tag}",
                        gen_waraw_html8m(rng, WARAW_HTML8M))
+            elif isinstance(kw, tuple) and kw[0] == "big":
+                yield (f"s{seed:02d}-wr{tag}",
+                       gen_waraw_html_big(rng, kw[1], kw[2]))
+            elif isinstance(kw, tuple) and kw[0] == "trw":
+                yield (f"s{seed:02d}-wr{tag}",
+                       gen_waraw_trw(rng, seed, kw[1], kw[2]))
+            elif isinstance(kw, tuple) and kw[0] == "il":
+                yield (f"s{seed:02d}-wr{tag}",
+                       gen_waraw_interleave(rng, seed, tag, kw[1], kw[2],
+                                            kw[3],
+                                            *kw[4:5]))
             else:
                 yield (f"s{seed:02d}-wr{tag}",
                        gen_waraw_plist(rng, seed, tag, **kw))
