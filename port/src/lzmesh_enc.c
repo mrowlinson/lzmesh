@@ -17388,6 +17388,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     unsigned bitc[8], laneb[8], start[8], pos[8], sufbits[8];
     lzmesh_u35_acc uacc[8]; /* P6-W4 */
     uint8_t lastL[8];
+    uint8_t lastS[8]; /* XL-AASP: stream of lastL (4 = none) */
     uint8_t idx[24];
     unsigned idxsz;
     uint32_t bo, fo, payload = 0u, modes;
@@ -17543,7 +17544,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     /* P16-PACK T2b: lastL-direct (last write wins; 8 computes vs 70k stores;
      * bed2 strn=69889 tx-e09; FULL-gated). */
     for (k = 0u; k < 8u; k++) {
-        unsigned ll = 0u;
+        unsigned ll = 0u, ls = 4u;
         for (s = 4u; s > 0u; ) {
             size_t last;
             --s;
@@ -17552,10 +17553,12 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             if (strn[s] > k) {
                 last = strn[s] - 1u - ((strn[s] - 1u - k) & 7u);
                 ll = h[s].lens[str[s][last]];
+                ls = s;
                 break;
             }
         }
         lastL[k] = (uint8_t)ll;
+        lastS[k] = (uint8_t)ls;
     }
     for (k = 0u; k < 8u; k++)
         lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-suffix loop */
@@ -17628,10 +17631,15 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
                  * sparse cells. kk==7 only (no kk=6 evidence); lane0
                  * only (s09-n16384-e01 lane5 lastL=2/kk=7 TRUE=00:
                  * full-battery NEW veto). Lives in the fallback
-                 * (btab(2,*) stays 0 for the u35 decline gate). */
+                 * (btab(2,*) stays 0 for the u35 decline gate).
+                 * XL-AASP (1.0.1): tok-last only (lastS==1). Census
+                 * over full n>=60 + equal k-runs (890 cases): 4/4
+                 * tok-last IDENT, 10/10 len-last DIFF (TRUE pad 00;
+                 * k12/k30 equal runs). Lit/dsym lasts unbedded
+                 * (table 0). */
                 if (k == 0u && sufbits[k] == 0u && lastL[k] == 2u
                     && !lzmesh_u4_pad0_one(distc, k)
-                    && kk == 7u)
+                    && kk == 7u && lastS[k] == 1u)
                     fld |= 1u;
             }
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
@@ -19170,6 +19178,7 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
     unsigned bitc[8], laneb[8], startb[8], pos[8], sufbits[8];
     lzmesh_u35_acc uacc[8]; /* P6-W4 */
     uint8_t lastL[8];
+    uint8_t lastS[8]; /* XL-AASP: stream of lastL (4 = none) */
     uint8_t idx[24];
     unsigned idxsz;
     uint32_t bo, fo, payload, modes;
@@ -19248,7 +19257,7 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
     /* P16-PACK T2b: lastL-direct (last write wins; 8 computes vs 70k stores;
      * bed2 strn=69889 tx-e09; FULL-gated). */
     for (k = 0u; k < 8u; k++) {
-        unsigned ll = 0u;
+        unsigned ll = 0u, ls = 4u;
         for (s = 4u; s > 0u; ) {
             size_t last;
             --s;
@@ -19257,10 +19266,12 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
             if (strn[s] > k) {
                 last = strn[s] - 1u - ((strn[s] - 1u - k) & 7u);
                 ll = h[s].lens[str[s][last]];
+                ls = s;
                 break;
             }
         }
         lastL[k] = (uint8_t)ll;
+        lastS[k] = (uint8_t)ls;
     }
     for (k = 0u; k < 8u; k++)
         lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-suffix loop */
@@ -19337,10 +19348,11 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
                  * k-run contras). Table 0x00 kept. */
                 /* AA-SPARSE: B-TAB row lastL=2 (kk 7) = bit0, lane0
                  * only (H3 twin of the G1/H5 rule above; same gate +
-                 * rationale, incl s09-n16384 lane5 NEW veto). */
+                 * rationale, incl s09-n16384 lane5 NEW veto).
+                 * XL-AASP (1.0.1) twin: tok-last only (see G1). */
                 if (k == 0u && sufbits[k] == 0u && lastL[k] == 2u
                     && !lzmesh_u4_pad0_one(distc, k)
-                    && kk == 7u)
+                    && kk == 7u && lastS[k] == 1u)
                     fld |= 1u;
             }
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
