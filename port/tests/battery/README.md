@@ -42,6 +42,8 @@ Second Apple build: same command with `ORACLE_LIB=<other build>`, separate `--ou
 
 Tier smoke: 9 sizes × 2 patterns. Tier full: ~90 sizes (0–64 dense, 2^k±1, large to 256 KiB) × rotating patterns (run/period/alphabet/random/textlike/sparse), 77 seeds. Deterministic from seed; same seed → same bytes, any machine.
 
+Tier large (XL, 1.0.1): 5 sizes (256 KiB, 512 KiB, 768 KiB, 1 MiB, 2 MiB) × 2 rotating patterns from a 13-shape wheel (6 legacy + krun/longrun/html/json/mixedseg/repnoise/prose), 10 inputs/seed. Corpus-only addition; smoke/full bytes untouched.
+
 F6 addition (full tier only, smoke unchanged): +33 inputs/seed. `*-singlepox`: the 8 E2-fixed cells (n27p12, n31p16-19, n33p18-19, n34p19, bg00/pox41) every seed. `*-sparsepos`: 25/seed rotating (n,pos,bg,pox) slice over n16-40 (bg 00/FF/42, pox 01/41/FF/7F). Legacy rotation bytes untouched (append-only, no rng consumed).
 
 ## Rules for battery operator

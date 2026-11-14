@@ -49,6 +49,14 @@ SIZES_LARGE = [9999, 16384, 32768, 65535, 65536, 65537, 100000, 262144]
 
 PATTERNS = ("run", "period", "alphabet", "random", "textlike", "sparse")
 
+# XL addition (1.0.1 large-input battery; corpus-only, smoke/full untouched):
+# sizes the full tier never covers (256 KiB - 2 MiB) x legacy + large-shape
+# patterns. Same seed yields same bytes on any machine. New cells are
+# additive; comparison/classification untouched (F6 precedent).
+SIZES_XL = [262144, 524288, 786432, 1048576, 2097152]
+XL_PATTERNS = PATTERNS + ("krun", "longrun", "html", "json", "mixedseg",
+                          "repnoise", "prose")
+
 # F6 E2-class coverage (LANE-E2 / HINT-SPARSEPOS-R1 fact1): deterministic
 # single-outlier vectors. Additive to the full tier only; the smoke tier is
 # untouched (gate stays 1232 cells) and the legacy full-tier rotation is
@@ -167,6 +175,137 @@ def gen_single_pox(size, pos, bg=0x00, pox=0x41):
     return bytes(b)
 
 
+# --- XL large-shape generators (tier "large" only) ---------------------------
+# Deterministic from the caller's rng; no other tier calls these.
+
+def gen_krun(rng, size):
+    """Clean k-runs: k>=2 runs, every run >=3, adjacent values differ."""
+    k = rng.choice([2, 3, 5, 8, 11, 20, 64, 256, 1024])
+    k = min(k, size // 3)
+    base = size // k
+    out = bytearray()
+    prev = None
+    for i in range(k):
+        v = rng.randrange(256)
+        while v == prev:
+            v = rng.randrange(256)
+        prev = v
+        ln = base + rng.randrange(-(base // 4), base // 4 + 1) if base >= 8 \
+            else base
+        ln = max(3, ln if i < k - 1 else size - len(out))
+        out += bytes([v]) * ln
+    return bytes(out[:size]) if len(out) >= size else \
+        bytes(out + bytes([(prev + 1) % 256]) * (size - len(out)))
+
+
+def gen_longrun(rng, size):
+    """Few very long runs (k=2..8, equal lengths)."""
+    k = rng.choice([2, 3, 4, 5, 6, 7, 8])
+    base = size // k
+    out = bytearray()
+    prev = None
+    for i in range(k):
+        v = rng.randrange(256)
+        while v == prev:
+            v = rng.randrange(256)
+        prev = v
+        ln = base if i < k - 1 else size - len(out)
+        out += bytes([v]) * ln
+    return bytes(out)
+
+
+def gen_html(rng, size):
+    """HTML-ish: nested tags with varying ids/classes/text."""
+    tags = ["div", "span", "p", "a", "li", "ul", "section", "article",
+            "header", "footer", "nav", "main", "aside", "h1", "h2"]
+    words = ["lorem", "ipsum", "dolor", "sit", "amet", "consectetur",
+             "adipiscing", "elit", "sed", "do", "eiusmod", "tempor"]
+    out = bytearray()
+    uid = 0
+    while len(out) < size:
+        t = rng.choice(tags)
+        uid += 1
+        cls = rng.choice(["row", "col", "item", "active", "hidden",
+                          "main", "side"])
+        txt = " ".join(rng.choice(words)
+                       for _ in range(rng.randrange(2, 9)))
+        out += ('<%s id="n%d" class="%s">%s</%s>\n'
+                % (t, uid, cls, txt, t)).encode()
+    return bytes(out[:size])
+
+
+def gen_json(rng, size):
+    """JSON-ish: array of records with varying fields."""
+    names = ["amy", "bob", "cid", "dan", "eve", "fin", "gus", "hal",
+             "ivy", "jay", "kim", "leo"]
+    out = bytearray(b"[")
+    i = 0
+    while len(out) < size:
+        rec = ('{"id":%d,"name":"%s%d","score":%.3f,"tags":["%s","%s"],'
+               '"active":%s},'
+               % (i, rng.choice(names), i, rng.random() * 100,
+                  rng.choice(names), rng.choice(names),
+                  "true" if rng.randrange(2) else "false")).encode()
+        out += rec
+        i += 1
+    out[-1:] = b"]"
+    return bytes(out[:size])
+
+
+def gen_mixedseg(rng, size):
+    """Alternating 32 KiB compressible / incompressible segments."""
+    words = ["the", "mesh", "block", "token", "stream", "Apple", "codec",
+             "battery", "seed", "diverge", "bytes", "encode", "decode"]
+    out = bytearray()
+    seg = 0
+    while len(out) < size:
+        n = min(32768, size - len(out))
+        if seg % 2 == 0:
+            frag = bytearray()
+            while len(frag) < n:
+                frag += rng.choice(words).encode() + b" "
+            out += frag[:n]
+        else:
+            out += bytes(rng.randrange(256) for _ in range(n))
+        seg += 1
+    return bytes(out)
+
+
+def gen_repnoise(rng, size):
+    """One random block tiled over the input + ~0.2% noise bytes."""
+    blen = rng.choice([1024, 4096, 16384, 65536])
+    blk = bytes(rng.randrange(256) for _ in range(blen))
+    out = bytearray((blk * ((size // blen) + 1))[:size])
+    for _ in range(max(1, size // 500)):
+        out[rng.randrange(size)] = rng.randrange(256)
+    return bytes(out)
+
+
+def gen_prose(rng, size):
+    """Natural-language-ish: larger vocab + punctuation + newlines."""
+    words = ["the", "quick", "brown", "fox", "jumps", "over", "lazy",
+             "dog", "apple", "mesh", "codec", "stream", "block",
+             "packet", "server", "client", "cache", "buffer", "window",
+             "match", "literal", "token", "distance", "length",
+             "entropy", "huffman", "parse", "finder", "battery",
+             "oracle", "conformance", "release", "notes", "report",
+             "summer", "winter", "river", "mountain", "forest",
+             "garden", "window", "candle", "paper", "pencil", "table",
+             "chair", "music", "dance", "story", "dream", "light"]
+    out = bytearray()
+    while len(out) < size:
+        sent = " ".join(rng.choice(words).capitalize()
+                        if j == 0 else rng.choice(words)
+                        for j in range(rng.randrange(5, 15)))
+        out += (sent + rng.choice([". ", "! ", "? ", ".\n"])).encode()
+    return bytes(out[:size])
+
+
+XL_GEN = {"krun": gen_krun, "longrun": gen_longrun, "html": gen_html,
+          "json": gen_json, "mixedseg": gen_mixedseg,
+          "repnoise": gen_repnoise, "prose": gen_prose}
+
+
 def corpus_for_seed(seed, tier):
     """Deterministic input list for one seed. Yields (input_id, bytes)."""
     rng = random.Random(seed)
@@ -176,6 +315,19 @@ def corpus_for_seed(seed, tier):
     elif tier == "full":
         sizes = SIZES_SMALL + SIZES_MID + SIZES_LARGE
         patterns = PATTERNS
+    elif tier == "large":
+        # XL: 5 sizes x 2 rotating patterns (13-shape wheel: 6 legacy
+        # via gen_input + 7 XL via XL_GEN). 10 inputs/seed.
+        for si, size in enumerate(SIZES_XL):
+            for j in range(2):
+                pat = XL_PATTERNS[(si * 2 + j + seed) % len(XL_PATTERNS)]
+                if pat in XL_GEN:
+                    yield (f"s{seed:02d}-n{size}-{pat}",
+                           XL_GEN[pat](rng, size))
+                else:
+                    yield (f"s{seed:02d}-n{size}-{pat}",
+                           gen_input(rng, size, pat))
+        return
     else:
         raise ValueError(tier)
     # Per (size) pick 1-2 patterns deterministically: keeps full tier bounded
@@ -356,7 +508,8 @@ def main():
     ap.add_argument("--seed-offset", type=int, default=0)
     ap.add_argument("--selectors", default="e05",
                     help="comma hex list, e.g. e00,e01,e05,e09")
-    ap.add_argument("--tier", default="full", choices=("smoke", "full"))
+    ap.add_argument("--tier", default="full",
+                    choices=("smoke", "full", "large"))
     ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
