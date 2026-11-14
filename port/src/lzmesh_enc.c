@@ -20273,6 +20273,65 @@ static int p15_p0_fire(const lzmesh_u37_tok *toks, size_t ntok,
     return 1;
 }
 
+/* WA103-DESERT: fixpoint-rescue qualifier (1.0.3). Pass-1 parse goes
+ * take-blind after a 64K+ random desert (walk stride jumps over the
+ * structured tail: exact.plist e05 823 takes in the first 30KB, then
+ * a 719KB take-free tail -> RAW, +49200B). The fixpoint re-parse
+ * FINDS the takes but stock cap=2 + (L1) rich-only cuts fail to
+ * converge, so the fail-safe restores the blind takes. When the
+ * longest tokenless gap STARTS in random desert (first 16KB sample
+ * >=224 distinct bytes; random always 256, structured/b64 <=162:
+ * margins huge) AND runs to input end (full tail blindness: pass-1
+ * never recovers), run the fixpoint harder (cap 2->4; L1 all-cuts).
+ * Gap-start (not any-sample): b64-blob-start gaps (s00-wa750k:
+ * d0=64/d2=256) are 1.0.2 territory (dense arm + blob-end cuts).
+ * Tail-only (not interior): takes resuming after the gap (s07-wa1m:
+ * 82KB PNG-desert gap + sighted 338B trailer) means the blindness
+ * is partial and the fixpoint rescues nothing real (+6 spurious
+ * takes, +2B noise on gated WA bytes); firing only when blind to
+ * the end. L9 and small inputs never qualify: byte-identical to
+ * stock there. */
+static size_t lzmesh_wa103_distinct(const uint8_t *p, size_t n) {
+    unsigned char seen[256];
+    size_t i, d = 0u;
+    memset(seen, 0, sizeof seen);
+    for (i = 0u; i < n; i++) {
+        if (!seen[p[i]]) {
+            seen[p[i]] = 1;
+            d++;
+        }
+    }
+    return d;
+}
+static int lzmesh_wa103_desert(const uint8_t *src, size_t size,
+                               const lzmesh_u37_tok *toks, size_t ntok) {
+    size_t cur = 1u, d, best_off = 0u, best_len = 0u;
+    int best_istail = 0;
+    size_t w0;
+    for (d = 0u; d < ntok; d++) {
+        size_t gap = (size_t)toks[d].litrun;
+        if (gap > best_len) {
+            best_len = gap;
+            best_off = cur - 1u;
+            best_istail = 0;
+        }
+        cur += gap + (size_t)toks[d].mlen;
+    }
+    if (size + 1u > cur && size + 1u - cur > best_len) {
+        best_len = size + 1u - cur;
+        best_off = cur - 1u;
+        best_istail = 1;
+    }
+    if (best_len <= 65536u || !best_istail)
+        return 0;
+    w0 = best_off;
+    /* Gap-start sample only (see header): fires on raw-start deserts,
+     * skips b64/blob-start gaps 1.0.2 already handles. */
+    if (lzmesh_wa103_distinct(src + w0, 16384u) >= 224u)
+        return 1;
+    return 0;
+}
+
 /* Parse + layout + gate; emit iff dst != NULL. Returns bytes (need)
  * on success, 0 on decline/fail. */
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
@@ -20394,11 +20453,16 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         /* F1: T2-3a fixpoint (L5, gated). Re-parse with walk-phase
          * reset at pass-1 cuts (oracle parses per-block); re-split;
          * stop when cuts stabilize (parse deterministic in cuts, so
-         * stable cuts = fixed point). Cap 2 re-parses; else fail-safe
-         * (pass-1 takes + F1 split). */
+         * stable cuts = fixed point). Cap 2 re-parses (WA103-DESERT:
+         * 4 when qualified); else fail-safe (pass-1 takes + F1 split). */
         if (f1 && h3n > 1u) {
             int conv = 0;
             int it;
+            /* WA103-DESERT: qualified desert => harder fixpoint (L1
+             * all-cuts + cap 2->4; L5 cap 2->4). L9/small: 0. */
+            int wa103 = ((level == 1 || level == 5) && size > 65536u)
+                ? lzmesh_wa103_desert(src, size, toks, ntok)
+                : 0;
             int p0skip = 0; /* P15-P0: provable no-op fixpoint skip */
             /* Z-E01PAIR R2: L1 resets only at cuts ending a take-rich
              * pass-1 block (h3b take range nonempty). Take-free blocks
@@ -20418,7 +20482,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 l1cuts = (size_t *)malloc(h3n * sizeof *l1cuts);
                 if (l1cuts != NULL) {
                     for (j = 1u; j < h3n; j++) {
-                        if (h3b[j - 1u].end > h3b[j - 1u].start)
+                        if (wa103 || h3b[j - 1u].end > h3b[j - 1u].start)
                             l1cuts[l1ncut++] = h3b[j].off;
                     }
                 }
@@ -20495,7 +20559,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 if (p0skip)
                     conv = 1;
             }
-            for (it = 0; it < 2 && !conv; it++) {
+            for (it = 0; it < (wa103 ? 4 : 2) && !conv; it++) {
                 size_t *cuts = (size_t *)malloc(h3n * sizeof *cuts);
                 if (cuts != NULL) {
                     size_t j, nn, h3n2 = 0u;
@@ -20510,7 +20574,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         l1fresh = (size_t *)malloc(h3n * sizeof *l1fresh);
                         if (l1fresh != NULL) {
                             for (j = 1u; j < h3n; j++) {
-                                if (h3b[j - 1u].end > h3b[j - 1u].start)
+                                if (wa103 || h3b[j - 1u].end > h3b[j - 1u].start)
                                     l1fresh[l1nfresh++] = h3b[j].off;
                             }
                             if (l1nfresh == 0u) {
