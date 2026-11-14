@@ -1,5 +1,31 @@
 # LZMESH Cleanroom — Session Resume
 
+## Production cut 1.0.0 LANDED (2026-11-14)
+
+Owner request 2026-11-14 (finish for ArticleKit: Apple/Android/Web)
+is DONE. Implementation agent (cleanroom track) delivered B1-B5 +
+cross-compile + perf report in 8 commits on detached HEAD:
+
+- `7e7920c80` B1 research compile-out, `8c1c756d2` B2 thread-safety
+  + concurrency test, `1f95a1856` B3 static symbols,
+  `59847e86d` B4 API prefix, `f3c43f784` 32-bit decoder fix (wasm
+  found), `965bab709` B5 version 1.0.0 (GATED HEAD), `6a2f9230b`
+  port README gate (docs HEAD).
+- Gate at `965bab709`: full 12784/0 PASS, holdout 3008/0 PASS,
+  fresh 5 pre-existing 0 NEW (findings identical to `10e4ee30d`
+  baseline), 48/48 unit binaries exit 0.
+- Export: `port/release/export.sh 6a2f9230b` → 1986 files,
+  tree `85dab160...f58211d2`, LICENSE 0BSD, units green inside.
+- wasm32: 46/46 runnable suites pass (node), 160/160 vs native.
+  NDK absent (decoder object codegen-checked only). Perf: port
+  encode ~1/3-1/2 Apple speed, all 8 cells SEPARATED (see
+  `RELEASE-NOTES.md`); -O3/PGO evaluated, none shipped.
+- Next session: pick up at `6a2f9230b`. Open frontiers: 5 fresh
+  diffs, encode finder redesign (parse-bound 73%), NDK-on-device
+  run, BE execution. Scratch: `$TMPDIR` (`/Volumes/NVME` backed);
+  wasi-sdk 24 unpacked there (reusable).
+
+---
 Owner order 2026-09-18: previous session handed off here. New session starts here.
 Repo root: `/Users/mrowlinson/Projects/LZMESH-cleanroom/`
 Standing owner orders: EVERY agent at MAX effort; hold 6+ agents running at all times;
