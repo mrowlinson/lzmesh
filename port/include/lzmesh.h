@@ -31,17 +31,18 @@
 #include <stdint.h>
 
 /*
- * Release version 1.0.2 (2026-11-14): webarchive conformance fixes
- * over 1.0.1 — base64-plist E01/E05 size-bound gaps fixed via tail
- * subdivision, blob-end cuts, and dense desert parse (L1/L5); new
- * webarchive battery tier. 0 size fails on 192 WA cells; existing
- * gates unchanged (full/holdout green, same 5 fresh + 46 XL
- * residuals).
+ * Release version 1.0.3 (2026-11-14): raw-webarchive whole-stream
+ * fixes over 1.0.2 — E01/E05 take-blindness after long random
+ * deserts fixed via qualified fixpoint rescue (pristine-gap
+ * qualifier, L1 all-cuts, L5 synthetic window cuts, keep-best-
+ * valid); new webarchive-raw battery tier + window-sum invariant.
+ * 0 size fails on 224 cells; existing gates byte-identical
+ * (full/holdout green, same 5 fresh + 46 XL + 143 WA residuals).
  */
 #define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
-#define LZMESH_VERSION_PATCH 2
-#define LZMESH_VERSION_STRING "1.0.2"
+#define LZMESH_VERSION_PATCH 3
+#define LZMESH_VERSION_STRING "1.0.3"
 
 /*
  * Migration prefix (B4): compile with -DLZMESH_API_PREFIX=<pfx> (e.g.

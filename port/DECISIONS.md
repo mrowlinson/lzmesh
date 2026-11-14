@@ -1539,3 +1539,50 @@ full/holdout/fresh/large:
 - B5: version 1.0.2 (behavior-neutral bump: macros unused
   outside the header, so the 64b7bc0d6 gates carry over;
   units re-verified green post-bump before export).
+
+## Conformance patch 1.0.3 (2026-11-14, owner request)
+
+Raw-webarchive consumer run (bplist00 files holding RAW
+NSData, black-box vs Apple libcompression, macOS 27; decode
+fine) still fails the size gate on a real 750889-byte plain:
+E01 +6.39%, E05 +3.20% (1.0.2's E05 change never fired: no
+base64 anywhere). Key finding: per 64 KiB window the port
+matches Apple, but Apple GAINS from whole-stream context
+while the port LOSES 16-37 KB against its own windowed
+output. Root cause (F1DBG-proven): pass-1 parse goes
+take-blind after the ~580 KB random desert (skip stride
+~2.5 KB + landing-only inserts leave 62-72 KB of pure HTML
+with zero takes, framed RAW); the fixpoint re-parse FINDS
+the takes (823 -> 3912) but stock cap=2, L1 rich-only cuts,
+and conv-or-blind fail-safe discard them. All work stays
+behind the clean-room wall (black-box + oracle bytes only).
+Fixes, each gated 0-new on full/holdout/fresh/large/WA:
+
+- New `webarchive-raw` battery tier (own Apple-oracle
+  vectors: exact 750K bplist shape + 0.5x/2x/html-first/
+  blob-sweep/no-json variants + 8 MB pure-HTML shape, 224
+  cells at 8 seeds x 4 selectors) + committed `gate_waraw.py`
+  (consumer size rule per cell + whole-vs-64K-windows
+  invariant). Committed gate: 0 size fails (e00 56/56
+  IDENT); invariant 79 -> 14 (11 at Apple parity, 3
+  size-passing e09). Corpus-only delta (F6 precedent).
+- WA103-DESERT + FIX2 rescue (L1/L5 only): a pristine-takes
+  qualifier (longest true gap >128K, desert-inside via
+  start/mid distinct, gap-start non-b64, tail or
+  substantial post-gap) runs the fixpoint harder (L1
+  all-cuts, L5 synthetic window cuts past p0skip, cap
+  2->6, keep-best-valid by emitted bytes with roundtrip
+  check). Fires on 0 gated-tier cells (byte-identical
+  everywhere previously green); L9 path and decoder
+  stock-exact. Exact shape: E01 byte-identical to Apple,
+  E05 -0.27%.
+- Residuals: 3 e09 invariant-only cells (<=1.15%, L9
+  untouched by design); the second-consumer 10 MB pure-HTML
+  +140 B instance did not reproduce in ~1400 encodes
+  (html8m tier shape guards the class, 32/32 green);
+  10 MB raw-desert E05 (+1.49%) wants an adaptive cap
+  (E01 IDENT there). The 5 fresh + 46 XL + 143 WA
+  residuals are unchanged from 1.0.2.
+- B5: version 1.0.3 (behavior-neutral bump: macros unused
+  outside the header, so the merge-tip gates carry over;
+  units re-verified green post-bump before export).

@@ -9,6 +9,68 @@ No version number or date is claimed below until the coordinator decides.
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-11-14
+
+Conformance patch over 1.0.2, driven by a raw-webarchive
+consumer run (bplist00 files holding RAW NSData, black-box vs
+Apple libcompression, macOS 27): whole-stream E01/E05 losses
+of 16-49 KB vs Apple on 750 KB inputs while 64 KiB windows
+match. Root cause: pass-1 parse goes take-blind after long
+(580 KB+) random deserts (skip stride + landing-only inserts),
+framing tens of KB of HTML as RAW; the fixpoint re-parse finds
+the takes but stock cap=2 / rich-only cuts / conv-or-blind
+fail-safe discards them. Existing gates byte-identical:
+full corpus (12784/0) and holdout (3008/0) still green, same
+5 pre-existing fresh-slice diffs, same 46 XL micro-gaps, same
+143 WA byte diffs. New `webarchive-raw` battery tier (8 seeds
+x 7 shapes x 4 levels, 224 cells incl. an 8 MB pure-HTML
+shape) gates the fixes: 0 size-bound fails (e00 56/56 IDENT).
+
+### Added
+
+- `tests/battery` tier `webarchive-raw`: bplist00 webarchives
+  with raw NSData subresources (4 random blobs, JSON pair,
+  near-incompressible pair, binary blob, 102674 B HTML main),
+  exact/0.5x/2x/html-first/blob-sweep/no-json shapes plus an
+  8 MB pure-HTML shape, e00/e01/e05/e09
+  (corpus-only, smoke/full/large/webarchive untouched).
+- `tests/battery/gate_waraw.py`: committed size-bound gate
+  (port <= Apple x1.01 or +512 B per cell) + window-sum
+  invariant gate (whole <= own 64 KiB windows +1%).
+- `tests/unit/test_wa103_desert.c`: 17 pins (qualifier
+  distinct/b64/post-gap geometry, midfire + raw3like rescue
+  paths, roundtrips); pins fail on the 1.0.2 library.
+
+### Fixed
+
+- E01/E05 whole-stream blindness after raw deserts
+  (WA103-DESERT + FIX2): a pristine-takes qualifier (longest
+  true gap >128K, desert-inside, gap-start non-b64,
+  tail-or-substantial-post-gap) runs the fixpoint harder on
+  L1/L5 only (all-cuts / synthetic window cuts, cap 2->6,
+  keep-best-valid by emitted bytes with roundtrip check;
+  L9/decoder/small inputs stock-exact). Exact 750 KB shape:
+  E01 702043 -> 655000 byte-identical to Apple, E05 701999
+  -> 651006 (-0.27%); 2x-scale and html-first shapes fixed
+  the same way (63 -> 0 tier fails).
+- Window-sum invariant: whole-file vs own 64 KiB windows
+  79 -> 14 violations (11 at Apple parity on the 0.5x
+  shape, 3 size-passing e09 cells where L9 is untouched
+  by design).
+
+### Notes
+
+- Speed (exact 750 KB shape, same box): e05 encode recovered
+  61.6 -> 80.0 MiB/s in-process; e01 169.5 -> 125.4 MiB/s
+  (fixpoint cost, bounded to desert-blind inputs —
+  non-desert inputs measure 0.98-1.17x, noise).
+  Gated R28 text/mixed matrix untouched (identical path).
+- Open: the consumer 10 MB pure-HTML +140 B instance did not
+  reproduce in ~1400 encodes (stock <= Apple+2.5 KB on every
+  HTML-class input tried); the 8 MB html8m tier shape guards
+  the class (32/32 green). 10 MB raw-desert E05 (+1.49%)
+  wants an adaptive cap (follow-up; E01 already IDENT there).
+
 ## [1.0.2] - 2026-11-14
 
 Conformance patch over 1.0.1, driven by a webarchive-shape
