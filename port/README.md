@@ -16,14 +16,17 @@ linked. Buffer API only — no streaming API provided.
 
 Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
 
-As of 2026-09-28, source lanes/lane-4 @ e582954c (codec-identical
-to the gated P6 merge 88b5a27b — e582954c touches scratch only) plus
-comment-only SPDX headers. `make unit`: 44/44 suites green, fail=0.
-Vector fixtures: 25 .bin + manifest (26 files, unchanged).
+As of 2026-11-14, 1.0.0 production cut at `965bab709`. `make unit`:
+48/48 test binaries exit 0, fail=0 (XFAIL/XPASS lines never fail the
+gate). Vector fixtures: 25 .bin + manifest (26 files, unchanged).
 
-- Full corpus: 12784/12784. Seeds 0–16, selectors
-  e00/e01/e05/e09, tier full.
-- Holdout: 3008/3008. Seeds 17–20 (disjoint from full).
+- Full corpus: 12784/12784, 0 fail, verdict PASS. Seeds 0–16,
+  selectors e00/e01/e05/e09, tier full.
+- Holdout: 3008/3008, 0 fail, verdict PASS. Seeds 17–20
+  (disjoint from full).
+- Fresh slice: 3008 cells, 5 pre-existing ENC_DIFFs, 0 new.
+  Seeds 21–24 (disjoint from full+holdout); findings.jsonl is
+  byte-identical to the pre-cut baseline run at `10e4ee30d`.
 
 Method: black-box byte-identity battery, port vs Apple oracle:
 
@@ -34,17 +37,18 @@ tests/battery/battery.py --oracle ./oracle_probe --port ./port_cli \
 ```
 
 Runs: full `--seeds 17 --seed-offset 0`;
-holdout `--seeds 4 --seed-offset 17`.
+holdout `--seeds 4 --seed-offset 17`;
+fresh `--seeds 4 --seed-offset 21`.
 
-NOT covered — fresh slice seeds 21–24 (3008 cells, disjoint from the
-gated range), 5 pre-existing diffs, next frontier:
+NOT covered — the 5 fresh-slice diffs (pre-existing since before the
+production cut, next frontier):
 
 - s21-n262144-alphabet e05 + e09 (lengths differ: 234023 vs 234032)
-- s22-n255-alphabet e01 (same length, bytes differ)
-- s24-n49-alphabet e09
-- s24-n65536-alphabet e09
+- s22-n255-alphabet e01 (same length 131, bytes differ)
+- s24-n49-alphabet e09 (lengths differ: 55 vs 49)
+- s24-n65536-alphabet e09 (lengths differ: 58594 vs 58587)
 
-The 5 are byte-identical before and after the gating merge
+The 5 are byte-identical before and after the production cut
 (pre-existing, merge-inert); 0 new diffs introduced.
 
 ## Performance
