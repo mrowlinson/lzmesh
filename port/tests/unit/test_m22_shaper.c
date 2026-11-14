@@ -15,7 +15,9 @@
  * 1/5/9, fires only where u12/u15/u18 want==0. Take at 1 (run0
  * rest, lit0/rep0) + take at each s_i+1 (lit1/rep0); bo==fo (no
  * suffix, d=1 sb0); footer (k,lc,k,0) + END. L0 excluded (no
- * finding); r_i<3 out (U19-R12); k==1 owned by u9; k>10 HUF->0.
+ * finding); r_i<3 out (U19-R12); k==1 owned by u9; k>10 HUF->0
+ * (u19 proper; XL-RECLAIM 1.0.1 routes those to u37 GEN, which the
+ * oracle matches — see EXP_11X5).
  * Takes gated by S5.4 9B look-ahead (M27/u26 E2c: r_last<10 ->
  * fail-safe RAW; Q30 PROBABLE).
  * Merge-observed oracle byte-identity (M22 T5): n24 12+12 25B (all
@@ -97,6 +99,18 @@ static const uint8_t EXP_2X100[] = {
 	0x01, 0xc8, 0x00, 0x00, 0x00, 0x0e, 0x00, 0x0e, 0x00, 0x41,
 	0x42, 0x07, 0x47, 0x5a, 0x40, 0x00, 0x02, 0x00, 0x02, 0x00,
 	0x02, 0x00, 0x00, 0x00, 0xff
+};
+
+/* 11x5 n55: 47B oracle-identical (XL-RECLAIM 1.0.1: k=11 runs via u37
+ * GEN; u19's k>10 no-H decline used to STORED-pin this shape at 61B,
+ * but the oracle COMPs it — the RAW pin was stale. tokc 11, lenc 1
+ * REPEAT, litc 15, distc 0, modes 0x40. Identical all 3 levels. */
+static const uint8_t EXP_11X5[] = {
+	0x01, 0x37, 0x00, 0x00, 0x00, 0x24, 0x00, 0x24, 0x00, 0x41,
+	0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a, 0x4b,
+	0x4b, 0x4b, 0x4b, 0x4b, 0x02, 0x42, 0x42, 0x42, 0x42, 0x42,
+	0x42, 0x42, 0x42, 0x42, 0xc0, 0x02, 0x40, 0x00, 0x0b, 0x00,
+	0x01, 0x00, 0x0f, 0x00, 0x00, 0x00, 0xff
 };
 
 static uint8_t *make_runs(const size_t *rs, size_t k, size_t *np)
@@ -351,7 +365,8 @@ int main(void)
 	raw_exact_one(0xE05, R6X6, 6, "6x6-E2c");
 
 	/* Vetoes hold RAW (TIER-1 / TIER-2 / D==fo / short-run /
-	 * boundary / TIER-2-long / k>10-HUF). */
+	 * boundary / TIER-2-long). huf-k11 moved to COMP flips below
+	 * (XL-RECLAIM 1.0.1: oracle COMPs it, the RAW pin was stale). */
 	for (li = 0; li < 3; li++) {
 		raw_one(MLEVELS[li], V3_3, 2, "tier1");
 		raw_one(MLEVELS[li], V10_10, 2, "tier2");
@@ -359,7 +374,8 @@ int main(void)
 		raw_one(MLEVELS[li], V12_2_12, 3, "shortrun");
 		raw_one(MLEVELS[li], V11_11, 2, "boundary");
 		raw_one(MLEVELS[li], V10X3, 10, "tier2-long");
-		raw_one(MLEVELS[li], V11X5, 11, "huf-k11");
+		comp_exact_one(MLEVELS[li], V11X5, 11, EXP_11X5,
+			       sizeof(EXP_11X5), "huf-k11");
 	}
 
 	/* L0 stays RAW (no finding): both-sides pin per M22 T5. */

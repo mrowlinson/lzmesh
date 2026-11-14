@@ -15814,6 +15814,54 @@ static int lzmesh_u1_u37_reclaim(const uint8_t *src, size_t size) {
     return lzmesh_u1_mx_shadowed(src, size, (size_t)p18);
 }
 
+/* XL-RECLAIM (1.0.1): clean k-runs no shape owner claims fall to u37
+ * GEN (was: ownership veto -> STORED wherever the no-H rep-chain lanes
+ * decline: k>10, or len escapes needing Huffman, at ANY size). The
+ * veto-free u37 path emits oracle-identical bytes on k-run sweeps
+ * (k=2..1024, runlen 3..512K, e01/e05/e09; 1 residual 1B HUF-lane edge
+ * tracked). Predicate mirrors p11_arm exactly, so claimed cells keep
+ * owner bytes verbatim; all other u37 gates (e01-bail, D1, TIER)
+ * still apply after the veto lifts. Leaf-only (no u37/d1/p14 calls:
+ * no cycle). Runs on owned inputs (rare) + D1 probes (n<=62). */
+static int lzmesh_xl_krun_reclaim(const uint8_t *src, size_t size,
+                                  int level) {
+    lzmesh_runs14_t *runs14;
+    int trio;
+    if (src == NULL || size <= 1u
+        || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0;
+    if (!lzmesh_u19_gate(src, size, NULL, NULL))
+        return 0;
+    if (lzmesh_u12_want(src, size, level)
+        || lzmesh_u15_want(src, size, level)
+        || lzmesh_u18_want(src, size, level)
+        || lzmesh_u19_want(src, size, level)
+        || (level == 1 && lzmesh_u38_want(src, size, level))
+        || (lzmesh_u21_want(src, size, level)
+            && !lzmesh_i3_u21_bail(src, size, level))
+        || lzmesh_u23_want(src, size, level)
+        || lzmesh_u27_want(src, size, level)
+        || lzmesh_u33_want(src, size, level))
+        return 0;
+    if (level == 1
+        && (lzmesh_u35m6_want(src, size, level)
+            || lzmesh_u35m_want(src, size, level)
+            || lzmesh_u35_want(src, size, level)))
+        return 0;
+    /* R14-mL9 fused trio (p11 order/verbatim); OOM skips like p11. */
+    runs14 = (lzmesh_runs14_t *)malloc(sizeof *runs14);
+    if (runs14 == NULL)
+        return 1;
+    lzmesh_runs14_scan(src, size, runs14);
+    trio = lzmesh_u29_want(src, size, level, runs14)
+        || lzmesh_u30_want(src, size, level, runs14)
+        || lzmesh_u32_want(src, size, level, runs14);
+    free(runs14);
+    return trio ? 0 : 1;
+}
+
 /* F2 full 4-stream exact-est keep-gate (CLEAN-side behavioral, KEEPGATE
  * memo + HINT-BYTEEXACT sec5). Per-stream Huffman est over lit, tok,
  * len-extra, dist-sym + table overhead + suffix lanes + idx. Returns
@@ -19911,7 +19959,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
     if (lzmesh_u37_owned(src, size)
-        && !(level == 1 && lzmesh_u1_u37_reclaim(src, size)))
+        && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
+        && !lzmesh_xl_krun_reclaim(src, size, level))
         return 0;
     if (level == 1 && lzmesh_u37_e01_sparse_bail(src, size))
         return 0; /* E3: oracle-STORE census shape; TIER-2 over-keeps. */
@@ -20743,7 +20792,8 @@ static int lzmesh_u37_want(const uint8_t *src, size_t size, int level) {
     if (src == NULL || size < 4u || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
     if (lzmesh_u37_owned(src, size)
-        && !(level == 1 && lzmesh_u1_u37_reclaim(src, size)))
+        && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
+        && !lzmesh_xl_krun_reclaim(src, size, level))
         return 0;
     if (lzmesh_u37_build(src, size, NULL, 0, level) != 0)
         return 1;
@@ -20762,7 +20812,8 @@ static size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
     if (size < 4u || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
     if (lzmesh_u37_owned(src, size)
-        && !(level == 1 && lzmesh_u1_u37_reclaim(src, size)))
+        && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
+        && !lzmesh_xl_krun_reclaim(src, size, level))
         return 0;
     w = lzmesh_u37_build(src, size, dst, dst_capacity, level);
     if (w != 0u)
