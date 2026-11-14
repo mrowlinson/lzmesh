@@ -1255,6 +1255,8 @@ static size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
 /* U1 fwd decl (e01 s06 MX-shadow veto; defined after S2, uses S2 macros). */
 static int lzmesh_u1_mx_shadowed(const uint8_t *s, size_t n, size_t p);
+/* H6-SHADOW fwd decl (fresh6 MX-visibility; defined after S2, uses S2 macros). */
+static int lzmesh_h6_hit_visible(const uint8_t *s, size_t n, size_t j);
 /* u19 fwd decls (SHAPE-R k-run rep-chain; defined at end). */
 static int lzmesh_u19_want(const uint8_t *src, size_t size, int level);
 static size_t lzmesh_u19_emit(uint8_t *dst, size_t dst_capacity,
@@ -10504,7 +10506,8 @@ static size_t lzmesh_u35m_emit(uint8_t *dst, size_t dst_capacity,
  * (1,1)). Black-box pinned tmp/h6/ (census 98 e01 multi: only s05/s14
  * pass with DS+takes exact; crafted p0 pins rel<=8 miss / rel>=9 take,
  * doubles, (9,0)-only lattice). Gates mirror G4/u36m: level 1, n in
- * (16393,1M], whole non-run non-periodic, global no-fresh6 (O(n) hash,
+ * (16393,2M], whole non-run non-periodic, global no-VISIBLE-fresh6
+ * (H6-SHADOW 1.0.1; O(n) hash,
  * G4-exact), >=1 take, per-block lenc<=10 + tok/len alleq-or-RAW +
  * TIER-1, no per-block TIER-2, global TIER-2. Declines (falls through
  * to current bytes, zero NEW) on: fresh6, take-overshoot, exact-cut
@@ -10513,11 +10516,17 @@ static size_t lzmesh_u35m_emit(uint8_t *dst, size_t dst_capacity,
  * (non-alleq count>10), bs>65535, k<2, tables/layout fail. s13
  * first-block tok18 reparsed exactly but declined via fresh6 (later
  * blocks take NEW, GEN owns). PERF: O(n) hash + O(k) parses per pass;
- * want+emit walk ~4x; mallocs hash (<=16MB) + per-block litbuf. */
+ * want+emit walk ~4x; mallocs hash (<=32MB) + per-block litbuf.
+ * 1.0.1 (H6-SHADOW): NMAX 1M->2M; fresh6 gate is visibility-scoped
+ * (shadowed/empty-chain hits no longer decline). */
 #define LZMESH_U35M6_BMAX 65535u
 #define LZMESH_U35M6_TOKCAP 1024u
 #define LZMESH_U35M6_KCAP 128u
-#define LZMESH_U35M6_NMAX 0x100000u
+#define LZMESH_U35M6_NMAX 0x200000u
+/* H6-SHADOW (1.0.1): bound on shadowed fresh6 hits before declining.
+ * Each hit costs an O(n) visibility scan; past the cap decline (safe:
+ * u37 fallback). Keeps the gate O(17n) worst-case. */
+#define LZMESH_H6_SHADOWCAP 16u
 extern void *malloc(size_t n);
 extern void free(void *p);
 typedef struct {
@@ -10557,14 +10566,21 @@ static int lzmesh_h6_query(lzmesh_h6_slot *t, uint32_t mask,
         x = (x + 1u) & mask;
     }
 }
-/* H6: 1 iff eligible fresh6 exists (G4-exact: j in [2,n-9], i in
- * [0,j-2], 6B match). O(n) open hash, check-before-insert, early exit.
- * 1 on OOM/oversize (decline-safe). */
-static int lzmesh_h6_has_fresh6(const uint8_t *s, size_t n) {
+/* H6: 1 iff a VISIBLE fresh6 exists (H6-SHADOW, 1.0.1): eligible
+ * fresh6 (G4-exact: j in [2,n-9], i in [0,j-2], 6B match) whose L1 MX
+ * chain reaches verifying data (D3-stop mirror: newest same-slot
+ * holder 6B-verifies). Shadowed/empty-chain hits are oracle-missed
+ * (a2m-xl: lone far fresh6 dist 1.3M, oracle d=0) and no longer
+ * decline. SHADOWCAP bounds the worst case: past 16 shadowed hits
+ * decline (safe: u37 fallback). O(n) scan + O(n) per hit (early
+ * exit); 1 on OOM/oversize (decline-safe). K5-hidden takes (pos ==
+ * last_end + hidden-verify>=7) NOT modeled: theoretical gap, fuzz
+ * + gates verify. hb cap 22 covers NMAX 2M at load <= 1/2 (32MB). */
+static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
     lzmesh_h6_slot *t;
     uint32_t mask, i;
     size_t j, slots, m;
-    unsigned hb;
+    unsigned hb, nshadow;
     if (s == NULL)
         return 1;
     if (n < 11u)
@@ -10573,8 +10589,10 @@ static int lzmesh_h6_has_fresh6(const uint8_t *s, size_t n) {
         return 1;
     /* R9-MIX1 F6-PRE: exact small-table prefilter (stack, no malloc).
      * Same open-hash semantics as the full table below over j in
-     * [2,F6PRE_J): a hit here is a true fresh6 (memcmp-verified) so
-     * return 1 is sound. Miss => fall through to the full table
+     * [2,F6PRE_J): a VISIBLE hit here is a true decline (return 1
+     * sound); a shadowed hit keeps scanning (the full table below
+     * re-derives every hit toward the cap). Miss => fall through
+     * to the full table
      * (verbatim path). Bench j_hit 292/12 << F6PRE_J; FULL 46/47
      * hits within range, 21 full-scan cells pay +2048 probes. L1-only
      * callers (u35m6 want/emit gate level==1 first): L5 executes zero
@@ -10589,7 +10607,8 @@ static int lzmesh_h6_has_fresh6(const uint8_t *s, size_t n) {
         lzmesh_h6_insert(pt, F6PRE_K - 1u, s, 0u);
         lzmesh_h6_insert(pt, F6PRE_K - 1u, s, 1u);
         for (pj = 2u; pj + 9u <= n && pj < (size_t)F6PRE_J; pj++) {
-            if (lzmesh_h6_query(pt, F6PRE_K - 1u, s, pj))
+            if (lzmesh_h6_query(pt, F6PRE_K - 1u, s, pj)
+                && lzmesh_h6_hit_visible(s, n, pj))
                 return 1;
             lzmesh_h6_insert(pt, F6PRE_K - 1u, s, pj);
         }
@@ -10603,8 +10622,8 @@ static int lzmesh_h6_has_fresh6(const uint8_t *s, size_t n) {
     hb += 2u;
     if (hb < 10u)
         hb = 10u;
-    if (hb > 21u)
-        hb = 21u;
+    if (hb > 22u)
+        hb = 22u;
     slots = (size_t)1u << hb;
     mask = (uint32_t)(slots - 1u);
     t = (lzmesh_h6_slot *)malloc(slots * sizeof *t);
@@ -10614,10 +10633,18 @@ static int lzmesh_h6_has_fresh6(const uint8_t *s, size_t n) {
         t[i].pos = LZMESH_H6_EMPTY;
     lzmesh_h6_insert(t, mask, s, 0u);
     lzmesh_h6_insert(t, mask, s, 1u);
+    nshadow = 0u;
     for (j = 2u; j + 9u <= n; j++) {
         if (lzmesh_h6_query(t, mask, s, j)) {
-            free(t);
-            return 1;
+            if (lzmesh_h6_hit_visible(s, n, j)) {
+                free(t);
+                return 1;
+            }
+            nshadow++;
+            if (nshadow > (unsigned)LZMESH_H6_SHADOWCAP) {
+                free(t);
+                return 1;
+            }
         }
         lzmesh_h6_insert(t, mask, s, j);
     }
@@ -11297,7 +11324,7 @@ static int lzmesh_u35m6_want(const uint8_t *src, size_t size, int level) {
         return 0;
     if (lzmesh_u18_period(src, size) != 0)
         return 0;
-    if (lzmesh_h6_has_fresh6(src, size))
+    if (lzmesh_h6_has_visible_fresh6(src, size))
         return 0;
     while (off < size) {
         uint32_t B = (bi == 0u) ? 16384u
@@ -11351,7 +11378,7 @@ static size_t lzmesh_u35m6_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     if (lzmesh_u18_period(src, size) != 0)
         return 0;
-    if (lzmesh_h6_has_fresh6(src, size))
+    if (lzmesh_h6_has_visible_fresh6(src, size))
         return 0;
     while (off < size) {
         uint32_t B = (bi == 0u) ? 16384u
@@ -12082,6 +12109,37 @@ static int lzmesh_u1_mx_shadowed(const uint8_t *s, size_t n, size_t p) {
         return !lzmesh_u2_head_eq(s + p, s + i, LZMESH_S2_MXHEAD);
     }
     return 0;
+}
+
+/* H6-SHADOW (1.0.1): MX-visibility of a fresh6 hit at j (L1 D3-stop
+ * mirror): the L1 walk queries slot(MXLOAD@j) newest-first and STOPS
+ * at the first 6B-non-verifying holder (D3 12/12); older holders
+ * (incl the fresh6 source i) are invisible. Returns 1 iff the newest
+ * same-slot holder in [0,j) 6B-verifies (walk reaches verifying
+ * data: oracle may take -> H6 must decline), 0 if none (empty chain:
+ * miss) or newest non-verifies (shadowed: miss). Unstored tail
+ * (i+8>n) skipped like the store path. K5-hidden takes (pos ==
+ * last_end + hidden-verify>=7) NOT modeled: theoretical gap, fuzz +
+ * gates verify. O(j) worst, early-exits at the newest holder. */
+static int lzmesh_h6_hit_visible(const uint8_t *s, size_t n, size_t j) {
+    unsigned hb;
+    uint32_t S;
+    size_t i;
+    if (s == NULL || j < 2u || j + 9u > n)
+        return 1; /* out of fresh6 range: decline-safe */
+    hb = lzmesh_u2_hash_bits(n, 1);
+    if (hb == 0u || hb > 21u)
+        return 1;
+    S = lzmesh_s2_hx(lzmesh_u2_load_n(s + j, LZMESH_S2_MXLOAD), hb);
+    for (i = j; i-- > 0u;) {
+        if (i + LZMESH_S2_MXLOAD > n)
+            continue;
+        if (lzmesh_s2_hx(lzmesh_u2_load_n(s + i, LZMESH_S2_MXLOAD), hb)
+            != S)
+            continue;
+        return lzmesh_u2_head_eq(s + j, s + i, LZMESH_S2_MXHEAD);
+    }
+    return 0; /* empty chain: invisible */
 }
 
 /* G6 hashed single-slot cascade (owner: G6; L5/L9 only, codes NEW).
