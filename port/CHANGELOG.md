@@ -83,8 +83,9 @@ diffs, same 46 XL micro-gaps, same 143 WA byte diffs. New
 - Open: the consumer 10 MB pure-HTML +140 B instance did not
   reproduce in ~1400 encodes (stock <= Apple+2.5 KB on every
   HTML-class input tried); the 8 MB html8m tier shape guards
-  the class (32/32 green). 10 MB raw-desert E05 (+1.49%)
-  wants an adaptive cap (follow-up; E01 already IDENT there).
+  the class (32/32 green). 10 MB raw-desert E05 (+1.49% at
+  fix1) closed by the fix3 cuts too (now -1344 B vs Apple;
+  E01 -3091, E09 +0.15%): no adaptive cap needed.
 
 ## [1.0.2] - 2026-11-14
 
