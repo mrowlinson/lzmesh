@@ -14428,6 +14428,30 @@ lzmesh_t5e5_h1(const uint8_t *src, size_t size, size_t pos,
     return 1;
 }
 
+/* WA-DESERT2 (regress gate): the dense-after-desert arm fired on
+ * 64K+ tokenless alphabet seas (s09/s15/s21-n262144-alphabet e01:
+ * +7/+9B vs oracle) -- skewed ~165-symbol inputs where dense finds
+ * takes the skip-walk misses. Real blob deserts (b64 webarchive
+ * blobs, 66K-400K chars) are ~100% b64 alphabet over any 64K
+ * window; alphabet seas peak at ~26% (16809/65536). Qualify once
+ * per desert: scan the 64K behind pos, dense only iff b64 count
+ * >= 48K (75%). Margins: 1.3x under blob, 2.9x over alphabet-max.
+ * Non-blob deserts (random tiers included: dense finds nothing
+ * there anyway) stay on the stock skip-walk, byte-identical. */
+#define LZMESH_U37_DESERT_WIN 65536u
+#define LZMESH_U37_DESERT_B64MIN 49152u
+static int lzmesh_h3_isb64(uint8_t c);
+static int lzmesh_u37_desert_blob(const uint8_t *src, size_t pos)
+{
+    size_t p, n = 0u;
+
+    if (src == NULL || pos < (size_t)LZMESH_U37_DESERT_WIN)
+        return 0;
+    for (p = pos - (size_t)LZMESH_U37_DESERT_WIN; p < pos; p++)
+        n += (size_t)lzmesh_h3_isb64(src[p]);
+    return n >= (size_t)LZMESH_U37_DESERT_B64MIN ? 1 : 0;
+}
+
 static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int32_t *head, int32_t *prev,
                                uint32_t *big, uint32_t *small, unsigned hb,
@@ -14457,6 +14481,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
      * only; HOT-S2d-ywin2: ywin half deleted, A-8 + A-10) */
     unsigned char *stored = NULL; /* S4: L1 chain once-bitmap */
     uint32_t litrun = 0u;
+    int desert_eval = 0; /* WA-DESERT2: blob check done this run */
+    int desert_dense = 0; /* WA-DESERT2: blob desert: parse dense */
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
     size_t ncut_seen = 0u; /* F1: cuts at/below pos (J4 backtrack exact) */
     /* R5-QBR cutlive: the F1/YF cut-reset predicate (both per-pos sites
@@ -14571,6 +14597,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 nh++;
             if (nh > ncut_seen) {
                 litrun = 0u;
+                desert_eval = 0; /* WA-DESERT2 */
+                desert_dense = 0;
                 ncut_seen = nh;
             } else if (nh < ncut_seen) {
                 ncut_seen = nh; /* J4 backed across a cut: no reset */
@@ -14967,13 +14995,20 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * are never evaluated AND never inserted (L1 inserts at
              * landings/takes only) -> permanently take-blind there
              * (+7K vs oracle on 750K webarchives). Parse dense
-             * (step 1) until takes resume (litrun resets). Only
-             * inputs with 64K+ deserts change takes; uniform
-             * deserts (random tiers) have no len>=6 matches so
-             * dense finds nothing and bytes stay identical. */
+             * (step 1) until takes resume (litrun resets).
+             * WA-DESERT2: dense only past b64-blob deserts
+             * (DESERT_B64MIN over the trailing 64K, evaluated
+             * once per run); alphabet seas stay on the stock skip. */
             if (level == 1
-                && litrun > (uint32_t)LZMESH_U37_DESERT_LIT)
-                step = 1u;
+                && litrun > (uint32_t)LZMESH_U37_DESERT_LIT) {
+                if (!desert_eval) {
+                    desert_dense =
+                        lzmesh_u37_desert_blob(src, pos);
+                    desert_eval = 1;
+                }
+                if (desert_dense)
+                    step = 1u;
+            }
             /* F1: truncate steps at cuts (land exactly; oracle phase).
              * YF: L9 twin gated by LZMESH_YF_L9CUT. */
             if (qbr_cutlive) {
@@ -15357,6 +15392,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             }
         }
         litrun = 0u;
+        desert_eval = 0; /* WA-DESERT2 */
+        desert_dense = 0;
         globrun = 0u; /* F1 */
         pos += clen;
     }
