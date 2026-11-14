@@ -1422,3 +1422,32 @@ anywhere in this repo; §-pointers below are navigation, not content.
 |  battery rerun; U23-TOKREPEAT; u21/u23 rem<9 analogs; k>10/
 |  lit-HUF + e00-E1; U18-PMAX p33+; R4/R5/R7/R8 battery-rerun
 |  closure.
+
+## Production cut 1.0.0 (2026-11-14, owner request)
+
+Consumer review of port/ at 10e4ee30d found five ship blockers
+(B1-B5); all fixed on top of that HEAD with output bytes unchanged:
+
+- B1: `LZMESH_*` research knobs + stderr traces compile out of the
+  default build (`LZMESH_RESEARCH`, `-DLZMESH_ENABLE_RESEARCH`
+  restores); release objects import neither getenv nor fprintf.
+- B2: release build holds no mutable process-global state; three
+  175KB stack buffers moved to the heap (worst nesting ~400KB,
+  contract in `lzmesh.h`); `test_concurrency.c` added (8 threads x
+  4 levels, ThreadSanitizer-clean).
+- B3: ~200 internal symbols file-static; `nm -g` shows only the 5
+  public API symbols. 56 dead helpers kept with
+  `__attribute__((unused))`; 3 extern-style unit tests converted to
+  TU-include style.
+- B4: `-DLZMESH_API_PREFIX=<pfx>` renames the 5 public symbols.
+- B5: version 1.0.0 (this resolves the RELEASING.md section 1 OPEN
+  versioning item per the same owner request).
+- Cross-compile: wasm32-wasi builds warning-free (wasi-sdk 24);
+  46/46 runnable unit suites pass under node (1MB link stack);
+  160/160 wasm-vs-native cross-check cells identical. Fixed one
+  real 32-bit decoder fail-open found there (lit-bound check now
+  64-bit, 11 sites). Android NDK absent here: decoder object
+  codegen-verified for aarch64-linux-android, encoder needs the NDK
+  sysroot (standard headers only); lib sources are pure C11 + libc
+  + guarded NEON. All ship targets are little-endian; loads are
+  explicit-LE with big-endian legs (reviewed, not executed).

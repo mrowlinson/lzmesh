@@ -9,6 +9,47 @@ No version number or date is claimed below until the coordinator decides.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-14
+
+First shippable release: production cut of the byte-exact clean-room
+LZMESH port for Apple (iOS/macOS below 27), Android (NDK) and Web
+(wasm). Gated byte-identical to the Apple oracle on the full corpus
+(seeds 0-16), holdout (17-20) and all unit suites; the fresh slice
+(21-24) carries the 5 pre-existing diffs, 0 new (see README.md).
+
+### Added
+
+- `LZMESH_API_PREFIX`: optional compile-time prefix for the five
+  public symbols, so the library links beside another LZMESH
+  implementation during migration. Default names unchanged.
+- `tests/unit/test_concurrency.c`: 8 threads x levels E00/E01/E05/E09
+  over shared and private inputs, byte-identical to the
+  single-threaded reference (also clean under ThreadSanitizer).
+- Version macros set to 1.0.0 (resolves the RELEASING.md section 1
+  OPEN item per owner request 2026-11-14).
+
+### Changed
+
+- All `LZMESH_*` research knobs and stderr traces now compile out of
+  the default build; `-DLZMESH_ENABLE_RESEARCH` restores them.
+  Release output is byte-identical to the research build with a
+  clean environment.
+- Only the 5 public API symbols are exported; ~200 internal symbols
+  are file-static (`nm -g` verified).
+- Encode/decode are reentrant and thread-safe: no mutable
+  process-global state in the release build (verified: zero bss/data
+  symbols, no cached statics, no non-reentrant libc calls).
+- Three 175KB stack buffers moved to the heap; worst static stack
+  nesting is ~400KB (documented in `lzmesh.h`: 512KB minimum,
+  1MB+ recommended thread stacks).
+
+### Fixed
+
+- 32-bit decoder fail-open (found via wasm32): the lit-bound check
+  `(size_t)lit_used + (size_t)run` wrapped on 32-bit `size_t` and
+  accepted forged giant lit runs; all 11 replay copies now compare
+  in 64-bit. 64-bit behavior unchanged.
+
 ### Decoder-complete candidate 2026-09-19 (NOT a versioned release)
 
 No version number is claimed: the versioning scheme, tag, host, and
