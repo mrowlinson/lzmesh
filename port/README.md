@@ -16,8 +16,8 @@ linked. Buffer API only — no streaming API provided.
 
 Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
 
-As of 2026-11-14, 1.0.1 conformance patch at `517b3e1b7`.
-`make unit`: 49/49 test binaries exit 0, fail=0 (XFAIL/XPASS lines
+As of 2026-11-14, 1.0.2 webarchive conformance at `c88720c56`.
+`make unit`: 53/53 test binaries exit 0, fail=0 (XFAIL/XPASS lines
 never fail the gate). Vector fixtures: 25 .bin + manifest
 (26 files, unchanged).
 
@@ -27,11 +27,16 @@ never fail the gate). Vector fixtures: 25 .bin + manifest
   (disjoint from full).
 - Fresh slice: 3008 cells, 5 pre-existing ENC_DIFFs, 0 new.
   Seeds 21–24 (disjoint from full+holdout); findings.jsonl is
-  byte-identical to the 1.0.0 baseline.
-- Large tier (new in 1.0.1): 320 cells, 274 IDENT, 46 ENC_DIFF
+  byte-identical to the 1.0.1 baseline.
+- Large tier: 320 cells, 274 IDENT, 46 ENC_DIFF
   (all small take/split micro-gaps, <=329 B, 0 STORED). Seeds 0–7,
-  256 KiB–2 MiB x 13 shapes. Baseline: 83 fails at 1.0.0 (38 of
-  them STORED collapses); this release fixes all 38 collapses.
+  256 KiB–2 MiB x 13 shapes. Unchanged from 1.0.1 (same 46).
+- Webarchive tier (new in 1.0.2): 192 cells, 0 size-bound
+  fails (143 byte diffs allowed under the consumer size rule;
+  e00 48/48 IDENT). Seeds 0–7, 200k–1.5m binary-plist
+  webarchives x 6 shapes. Worst positives pass via the 1%
+  bound (e01 +2186 B s06-wa750k, e09 +1236 B s03-wa300k);
+  e05 port <= Apple everywhere.
 
 Method: black-box byte-identity battery, port vs Apple oracle:
 
@@ -44,7 +49,8 @@ tests/battery/battery.py --oracle ./oracle_probe --port ./port_cli \
 Runs: full `--seeds 17 --seed-offset 0`;
 holdout `--seeds 4 --seed-offset 17`;
 fresh `--seeds 4 --seed-offset 21`;
-large `--tier large --seeds 8 --seed-offset 0`.
+large `--tier large --seeds 8 --seed-offset 0`;
+webarchive `--tier webarchive --seeds 8 --seed-offset 0`.
 
 NOT covered — the 5 fresh-slice diffs (pre-existing since before
 1.0.0, next frontier):
@@ -54,11 +60,12 @@ NOT covered — the 5 fresh-slice diffs (pre-existing since before
 - s24-n49-alphabet e09 (lengths differ: 55 vs 49)
 - s24-n65536-alphabet e09 (lengths differ: 58594 vs 58587)
 
-The 5 are byte-identical before and after 1.0.0 and 1.0.1
-(pre-existing, merge-inert); 0 new diffs introduced. Plus the 46
-large-tier micro-gaps (mixedseg 21, repnoise 15, json 5, alphabet
-3, html 1, prose 1; finder long-tail, documented in
-RELEASE-NOTES.md).
+The 5 are byte-identical before and after 1.0.0, 1.0.1 and
+1.0.2 (pre-existing, merge-inert); 0 new diffs introduced. Plus
+the 46 large-tier micro-gaps (mixedseg 21, repnoise 15, json 5,
+alphabet 3, html 1, prose 1; finder long-tail, documented in
+RELEASE-NOTES.md) and the 143 webarchive-tier byte diffs
+(allowed under the consumer size rule; 0 size-bound fails).
 
 ## Performance
 
