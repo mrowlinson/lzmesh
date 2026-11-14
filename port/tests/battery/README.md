@@ -44,6 +44,8 @@ Tier smoke: 9 sizes × 2 patterns. Tier full: ~90 sizes (0–64 dense, 2^k±1, l
 
 Tier large (XL, 1.0.1): 5 sizes (256 KiB, 512 KiB, 768 KiB, 1 MiB, 2 MiB) × 2 rotating patterns from a 13-shape wheel (6 legacy + krun/longrun/html/json/mixedseg/repnoise/prose), 10 inputs/seed. Corpus-only addition; smoke/full bytes untouched.
 
+Tier webarchive (WA, E01 base64 class): 6 inputs/seed, binary-plist webarchives at ~200K/300K/500K/750K/1M/1.5M plist totals. Each: WebMainResource = HTML prose + one inline rnd→b64 blob (50K/75K/100K/150K/200K/300K random bytes via stdlib base64, the 50KB+ trigger) + 1–3 subresources (CSS-like text, PNG-like rng bytes). Deterministic from seed, stdlib only (plistlib/base64), no external files. Corpus-only addition; smoke/full/large bytes untouched. Run: `python3 battery.py --oracle ./oracle_probe --port ./port_cli --out <dir> --tier webarchive --seeds N --selectors e01,e05,e09`.
+
 F6 addition (full tier only, smoke unchanged): +33 inputs/seed. `*-singlepox`: the 8 E2-fixed cells (n27p12, n31p16-19, n33p18-19, n34p19, bg00/pox41) every seed. `*-sparsepos`: 25/seed rotating (n,pos,bg,pox) slice over n16-40 (bg 00/FF/42, pox 01/41/FF/7F). Legacy rotation bytes untouched (append-only, no rng consumed).
 
 ## Rules for battery operator
