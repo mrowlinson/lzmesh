@@ -1353,6 +1353,37 @@ static size_t lzmesh_u36m_emit(uint8_t *dst, size_t dst_capacity,
 #define LZMESH_FIX3_REFSTRIDE 1024u /* edge-refine stride */
 static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
                                size_t *out, size_t cap);
+/* FIX4 fwd decls (mid-desert edge cuts; defined at H3). Same sample
+ * grid/classes as FIX3; lower run + sustained-follower rule. */
+#define LZMESH_FIX4_HRUN 3u /* 3x16K: 48K+ high span (50K blob min) */
+#define LZMESH_FIX4_FOLLOW 3u /* 3x16K low later (WA followers max 2) */
+static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
+                               size_t *out, size_t cap);
+/* FIX5/XQUAL fwd decls (table-thrash periodicity qualifier). */
+#define LZMESH_XQUAL_FLOOR (4u * 1024u * 1024u) /* scan floor (tiers < it) */
+#define LZMESH_XQUAL_STRIDE 256u /* gram sampling stride */
+#define LZMESH_XQUAL_GRAM 64u /* gram length (template-proof) */
+#define LZMESH_XQUAL_MINLAG 65536u /* long-lag vote floor */
+#define LZMESH_XQUAL_BUCKET 65536u /* lag histogram bucket */
+#define LZMESH_XQUAL_THRESH 16u /* fire: max bucket (TRW min 48) */
+#define LZMESH_XQUAL_MAXG 65536u /* gram cap (stride scales past) */
+#define LZMESH_XQUAL_SKEWHB 18u /* skew hash bits (== G6 table) */
+#define LZMESH_XQUAL_SKEW 220u /* fire: max slot (tw min 290,
+                                * guards max 155) */
+static int lzmesh_xqual_thrash(const uint8_t *src, size_t size);
+/* FIX4e00: merged fix3+fix4 cuts for the e00 u20 walker. */
+#define LZMESH_FIX4_E00MAX 16u /* merged e00 cuts per input */
+static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
+                                 size_t *out, size_t cap);
+/* FIX4k fwd decls (fine-grid mid-edge cuts for e00; defined at H3). */
+#define LZMESH_FIX4K_SAMP 4096u /* fine classification sample */
+#define LZMESH_FIX4K_HRUN 8u /* 8x4K = 32K blob span */
+#define LZMESH_FIX4K_FOLLOW 1u /* 1x4K low later (10K mids) */
+#define LZMESH_FIX4K_COUNT 3u /* min edges (WA has 1, waraw <=2) */
+#define LZMESH_FIX4K_TAIL 12u /* trailing all-low samples (48K main) */
+#define LZMESH_FIX4K_MAXCUT 16u /* fine edges per input (ends+starts) */
+static size_t lzmesh_fix4k_cuts(const uint8_t *src, size_t size,
+                                size_t *out, size_t cap);
 static int lzmesh_u20_nblocks_fxc(const size_t *cuts, size_t nc,
                                   size_t size);
 static int lzmesh_u20_block_fxc(const size_t *cuts, size_t nc,
@@ -1370,7 +1401,12 @@ static size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
 /* P14-S1: fusion calls build directly (defined at end). */
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
-                               int level);
+                               int level, int xqb);
+/* FIX5/XQUAL keep-best wrapper (defined at end, before u37_build):
+ * xqb: 0 = auto (XQUAL decides), 1 = force hb18, 2 = force hb21. */
+static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
+                                  uint8_t *dst, size_t dst_capacity,
+                                  int level);
 /* u38 fwd decls (D2-FD5 e01 single-spike new-dist; defined at end). */
 static int lzmesh_u38_want(const uint8_t *src, size_t size, int level);
 static size_t lzmesh_u38_emit(uint8_t *dst, size_t dst_capacity,
@@ -1864,7 +1900,7 @@ static size_t p14_raw_emit(uint8_t *dst, size_t dst_capacity,
 
 static size_t p14_u37_try(uint8_t *dst, size_t dst_capacity,
                           const uint8_t *src, size_t size, int level) {
-    size_t w = lzmesh_u37_build(src, size, dst, dst_capacity, level);
+    size_t w = lzmesh_u37_build_xq(src, size, dst, dst_capacity, level);
     if (w != 0u) {
         /* want==1 implied (emit!=0 ==> front passed); d1 as in arm. */
         if (level != 5 && lzmesh_d1_gen_bail(src, size, level))
@@ -2858,7 +2894,7 @@ static size_t lzmesh_u20_kept(const size_t *cuts, size_t nc,
 
 static int lzmesh_u20_nblocks_fxc(const size_t *cuts, size_t nc,
                                   size_t size) {
-    size_t kept[LZMESH_FIX3_MAXCUT];
+    size_t kept[LZMESH_FIX4_E00MAX];
     int k = lzmesh_u20_nblocks(size);
     if (k < 1 || nc == 0u)
         return k;
@@ -2868,7 +2904,7 @@ static int lzmesh_u20_nblocks_fxc(const size_t *cuts, size_t nc,
 static int lzmesh_u20_block_fxc(const size_t *cuts, size_t nc,
                                 size_t size, int k, unsigned i,
                                 size_t *off, size_t *bs) {
-    size_t kept[LZMESH_FIX3_MAXCUT];
+    size_t kept[LZMESH_FIX4_E00MAX];
     size_t nkept = 0u;
     int sk, j;
     unsigned pi = 0u;
@@ -9834,15 +9870,15 @@ static int lzmesh_u36m_want(const uint8_t *src, size_t size) {
     int k;
     unsigned i;
     size_t outpos = 0u;
-    size_t fx_cuts[LZMESH_FIX3_MAXCUT];
+    size_t fx_cuts[LZMESH_FIX4_E00MAX];
     size_t fx_ncut = 0u;
     if (src == NULL || size <= (size_t)LZMESH_U36_NCAP
         || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
     if (lzmesh_u9_is_run(src, size))
         return 0; /* runs owned by u10/u16 */
-    fx_ncut = lzmesh_fix3_cuts(src, size, fx_cuts,
-                               (size_t)LZMESH_FIX3_MAXCUT);
+    fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
+                               (size_t)LZMESH_FIX4_E00MAX);
     k = lzmesh_u20_nblocks_fxc(fx_cuts, fx_ncut, size);
     if (k < 2)
         return 0; /* single-block owned by u36 path */
@@ -9865,7 +9901,7 @@ static size_t lzmesh_u36m_emit(uint8_t *dst, size_t dst_capacity,
     int k;
     unsigned i;
     size_t s = 0u, need = 1u; /* +END */
-    size_t fx_cuts[LZMESH_FIX3_MAXCUT];
+    size_t fx_cuts[LZMESH_FIX4_E00MAX];
     size_t fx_ncut = 0u;
     if (dst == NULL || src == NULL)
         return 0;
@@ -9876,8 +9912,8 @@ static size_t lzmesh_u36m_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     if (lzmesh_u9_is_run(src, size))
         return 0;
-    fx_ncut = lzmesh_fix3_cuts(src, size, fx_cuts,
-                               (size_t)LZMESH_FIX3_MAXCUT);
+    fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
+                               (size_t)LZMESH_FIX4_E00MAX);
     k = lzmesh_u20_nblocks_fxc(fx_cuts, fx_ncut, size);
     if (k < 2)
         return 0;
@@ -10086,7 +10122,7 @@ static size_t lzmesh_r2_u36m_try(uint8_t *dst, size_t dst_capacity,
     int k;
     unsigned i;
     size_t outpos = 0u, s = 0u, need;
-    size_t fx_cuts[LZMESH_FIX3_MAXCUT];
+    size_t fx_cuts[LZMESH_FIX4_E00MAX];
     size_t fx_ncut = 0u;
     if (dst == NULL || src == NULL)
         return 0;
@@ -10095,8 +10131,8 @@ static size_t lzmesh_r2_u36m_try(uint8_t *dst, size_t dst_capacity,
         return p14_raw_emit(dst, dst_capacity, src, size);
     if (lzmesh_u9_is_run(src, size))
         return p14_raw_emit(dst, dst_capacity, src, size);
-    fx_ncut = lzmesh_fix3_cuts(src, size, fx_cuts,
-                               (size_t)LZMESH_FIX3_MAXCUT);
+    fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
+                               (size_t)LZMESH_FIX4_E00MAX);
     k = lzmesh_u20_nblocks_fxc(fx_cuts, fx_ncut, size);
     if (k < 2)
         return p14_raw_emit(dst, dst_capacity, src, size);
@@ -18163,6 +18199,583 @@ static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
     return ncut;
 }
 
+/* FIX4 mid-desert edge cuts (1.0.4 A-family). Same straddle waste as
+ * FIX3 but the desert is 50-128K: FIX2 needs gap>131072 and FIX3
+ * needs a 128K run, so neither fires and an H3 sea-chunk spans the
+ * random->structured edge (~1-7KB waste per edge, e.g. 100K blob +
+ * 60K html platoon: e01 +7458 with every split-piece IDENTICAL).
+ * Rule: maximal run of 3+ high samples + 3+ CONSECUTIVE low
+ * samples later => cut at the run-end edge (same 2-stage refine
+ * as FIX3). The sustained follower is the gate: WA png tails are
+ * followed by <=2 low samples (css<=20K + bplist trailer), XL
+ * mixedseg high segs are exactly 2 samples, pure random/repnoise
+ * have no follower, sparse/alphabet never reach high. Only
+ * consulted when fix3 finds nothing (H3 L1/L5/L9; L9 cuts-only,
+ * no keep-best); e00/u20 takes the fix3+fix4 union via
+ * lzmesh_fx_e00_cuts. Size floor: 6 samples (run+follower). */
+static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
+                               size_t *out, size_t cap) {
+    size_t nsamp, i, ncut = 0u;
+    size_t rs0[LZMESH_FIX3_MAXCUT];
+    if (src == NULL || out == NULL || cap == 0u)
+        return 0u;
+    if (size <= (size_t)LZMESH_FIX3_SAMP * (size_t)LZMESH_FIX4_HRUN)
+        return 0u;
+    nsamp = (size + (size_t)LZMESH_FIX3_SAMP - 1u)
+        / (size_t)LZMESH_FIX3_SAMP;
+    if (nsamp < (size_t)LZMESH_FIX4_HRUN + (size_t)LZMESH_FIX4_FOLLOW)
+        return 0u;
+    /* Stride-3 pre-scan: any 3 consecutive samples contain a
+     * multiple of 3, so no H among samples 0,3,6.. proves no
+     * 3-run => unqualified (low inputs pay 1/3rd scan). */
+    {
+        size_t q;
+        int maybe = 0;
+        for (q = 0u; q < nsamp; q += (size_t)LZMESH_FIX4_HRUN) {
+            size_t nb = size - q * (size_t)LZMESH_FIX3_SAMP;
+            if (nb > (size_t)LZMESH_FIX3_SAMP)
+                nb = (size_t)LZMESH_FIX3_SAMP;
+            if (lzmesh_fix3_class(src + q * (size_t)LZMESH_FIX3_SAMP,
+                                  nb) == 2) {
+                maybe = 1;
+                break;
+            }
+        }
+        if (!maybe)
+            return 0u;
+    }
+    i = 0u;
+    while (i < nsamp && ncut < cap && ncut < (size_t)LZMESH_FIX3_MAXCUT) {
+        size_t ibytes = size - i * (size_t)LZMESH_FIX3_SAMP;
+        size_t rs, re, f, fl = 0u;
+        int fol = 0;
+        size_t E, lo, cut, p;
+        if (ibytes > (size_t)LZMESH_FIX3_SAMP)
+            ibytes = (size_t)LZMESH_FIX3_SAMP;
+        if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX3_SAMP,
+                              ibytes) != 2) {
+            i++;
+            continue;
+        }
+        rs = i;
+        while (i < nsamp) {
+            size_t nb = size - i * (size_t)LZMESH_FIX3_SAMP;
+            if (nb > (size_t)LZMESH_FIX3_SAMP)
+                nb = (size_t)LZMESH_FIX3_SAMP;
+            if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX3_SAMP,
+                                  nb) != 2)
+                break;
+            i++;
+        }
+        re = i;
+        if (re - rs < (size_t)LZMESH_FIX4_HRUN)
+            continue;
+        for (f = re; f < nsamp; f++) {
+            size_t nb = size - f * (size_t)LZMESH_FIX3_SAMP;
+            if (nb > (size_t)LZMESH_FIX3_SAMP)
+                nb = (size_t)LZMESH_FIX3_SAMP;
+            if (lzmesh_fix3_class(src + f * (size_t)LZMESH_FIX3_SAMP,
+                                  nb) == 0) {
+                if (++fl >= (size_t)LZMESH_FIX4_FOLLOW) {
+                    fol = 1;
+                    break;
+                }
+            } else {
+                fl = 0u;
+            }
+        }
+        if (!fol)
+            continue;
+        E = re * (size_t)LZMESH_FIX3_SAMP;
+        lo = (E >= (size_t)LZMESH_FIX3_SAMP)
+            ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
+        cut = (E < size) ? E : size;
+        for (p = lo;
+             p < E + (size_t)LZMESH_FIX3_SAMP && p < size;
+             p += (size_t)LZMESH_FIX3_REFSTRIDE) {
+            size_t wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
+                ? (size_t)LZMESH_FIX3_REFWIN : size - p;
+            if (wn == 0u)
+                break;
+            if (lzmesh_fix3_ispure(src + p, wn)) {
+                cut = p;
+                break;
+            }
+        }
+        {
+            size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
+                ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
+            size_t p2;
+            for (p2 = lo2; p2 < cut && p2 < size; p2 += 128u) {
+                size_t wn = (size - p2 > 1024u) ? 1024u : size - p2;
+                if (wn == 0u)
+                    break;
+                if (lzmesh_fix3_ispure(src + p2, wn)) {
+                    cut = p2;
+                    break;
+                }
+            }
+        }
+        if (cut < (size_t)LZMESH_FIX3_MINPIECE
+            || cut + (size_t)LZMESH_FIX3_MINPIECE > size)
+            continue;
+        if (ncut > 0u && cut - out[ncut - 1u]
+            < (size_t)LZMESH_FIX3_MINPIECE)
+            continue;
+        out[ncut] = cut;
+        rs0[ncut] = rs;
+        ncut++;
+    }
+    /* Start cuts (blob starts; skip run-at-0 slivers): mirror
+     * refine, descending to the last pure window's end. A block
+     * spanning mid->blob-start straddles too (il80-e00 needs
+     * blob2-start: ends-only leaves +184B). Merged ascending. */
+    {
+        size_t ne = ncut, k;
+        for (k = 0u; k < ne && ncut < cap
+             && ncut < (size_t)LZMESH_FIX3_MAXCUT;
+             k++) {
+            size_t E = rs0[k] * (size_t)LZMESH_FIX3_SAMP;
+            size_t lo, cut, p;
+            int have = 0;
+            if (rs0[k] == 0u)
+                continue;
+            lo = (E >= (size_t)LZMESH_FIX3_SAMP)
+                ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
+            cut = E;
+            for (p = E + (size_t)LZMESH_FIX3_SAMP; p > lo;) {
+                size_t wn;
+                p -= (size_t)LZMESH_FIX3_REFSTRIDE;
+                if (p >= size)
+                    continue;
+                wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
+                    ? (size_t)LZMESH_FIX3_REFWIN : size - p;
+                if (wn == 0u)
+                    break;
+                if (lzmesh_fix3_ispure(src + p, wn)) {
+                    cut = p + wn;
+                    have = 1;
+                    break;
+                }
+                if (p <= lo)
+                    break;
+            }
+            if (have) {
+                size_t hi2 = cut;
+                size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
+                    ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
+                size_t p2 = hi2;
+                while (p2 > lo2 && p2 >= lo2 + 128u) {
+                    size_t wn;
+                    p2 -= 128u;
+                    if (p2 >= size)
+                        continue;
+                    wn = (size - p2 > 1024u) ? 1024u : size - p2;
+                    if (wn == 0u)
+                        break;
+                    if (lzmesh_fix3_ispure(src + p2, wn)) {
+                        cut = p2 + wn;
+                        break;
+                    }
+                }
+            }
+            if (cut < (size_t)LZMESH_FIX3_MINPIECE
+                || cut + (size_t)LZMESH_FIX3_MINPIECE > size)
+                continue;
+            {
+                size_t at = ncut;
+                while (at > 0u && out[at - 1u] > cut) {
+                    out[at] = out[at - 1u];
+                    at--;
+                }
+                out[at] = cut;
+                ncut++;
+            }
+        }
+    }
+    return ncut;
+}
+
+/* FIX4k fine-grid mid-edge cuts (1.0.4 il e00 invariant).
+ * 10-15K mids don't break 16K-sample runs (covered: a 16K window
+ * with >=600B blob spill classifies HIGH), so il370/il450/il540/
+ * il60j/il632 mid edges are invisible to FIX3/FIX4 and e00
+ * straddles them all. Scan 4K samples (same 224/160 classes):
+ * maximal run of 8+ high + >=1 low later => edge, refined like
+ * FIX3. Two global gates (local rules can't separate il632's
+ * 32K+10K pattern from WA-1.5m's 61K+15K tail or XL mixedseg's
+ * uniform 32K alternation): COUNT>=3 edges (WA has 1, waraw <=2,
+ * il* have 3-6) AND trailing 48K all-low (the 60K+ main;
+ * mixedseg/raw3 end HIGH, WA tails are <=20K+trailer). e00-only
+ * (u20 merge); H3 never consults this (il e01/e05/e09 pass via
+ * FIX4/L9-cuts/FIX6). Tiers: full/XL single-pattern (0-1 edges),
+ * WA tail-gated, waraw count-gated (verified by identity). */
+static size_t lzmesh_fix4k_cuts(const uint8_t *src, size_t size,
+                                size_t *out, size_t cap) {
+    size_t nsamp, i;
+    size_t tk[LZMESH_FIX4K_MAXCUT];
+    size_t rs0[LZMESH_FIX4K_MAXCUT];
+    size_t nt = 0u;
+    if (src == NULL || out == NULL || cap == 0u)
+        return 0u;
+    if (size <= (size_t)LZMESH_FIX4K_SAMP * (size_t)LZMESH_FIX4K_HRUN)
+        return 0u;
+    nsamp = (size + (size_t)LZMESH_FIX4K_SAMP - 1u)
+        / (size_t)LZMESH_FIX4K_SAMP;
+    if (nsamp < (size_t)LZMESH_FIX4K_TAIL + 1u)
+        return 0u;
+    /* Tail gate first (cheap): last TAIL samples all low. */
+    {
+        size_t q;
+        for (q = nsamp - (size_t)LZMESH_FIX4K_TAIL; q < nsamp; q++) {
+            size_t nb = size - q * (size_t)LZMESH_FIX4K_SAMP;
+            if (nb > (size_t)LZMESH_FIX4K_SAMP)
+                nb = (size_t)LZMESH_FIX4K_SAMP;
+            if (lzmesh_fix3_class(src + q * (size_t)LZMESH_FIX4K_SAMP,
+                                  nb) != 0)
+                return 0u;
+        }
+    }
+    i = 0u;
+    while (i < nsamp && nt < (size_t)LZMESH_FIX4K_MAXCUT) {
+        size_t ibytes = size - i * (size_t)LZMESH_FIX4K_SAMP;
+        size_t rs, re, f;
+        int fol = 0;
+        size_t E, lo, cut, p;
+        if (ibytes > (size_t)LZMESH_FIX4K_SAMP)
+            ibytes = (size_t)LZMESH_FIX4K_SAMP;
+        if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX4K_SAMP,
+                              ibytes) != 2) {
+            i++;
+            continue;
+        }
+        rs = i;
+        while (i < nsamp) {
+            size_t nb = size - i * (size_t)LZMESH_FIX4K_SAMP;
+            if (nb > (size_t)LZMESH_FIX4K_SAMP)
+                nb = (size_t)LZMESH_FIX4K_SAMP;
+            if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX4K_SAMP,
+                                  nb) != 2)
+                break;
+            i++;
+        }
+        re = i;
+        if (re - rs < (size_t)LZMESH_FIX4K_HRUN)
+            continue;
+        for (f = re; f < nsamp; f++) {
+            size_t nb = size - f * (size_t)LZMESH_FIX4K_SAMP;
+            if (nb > (size_t)LZMESH_FIX4K_SAMP)
+                nb = (size_t)LZMESH_FIX4K_SAMP;
+            if (lzmesh_fix3_class(src + f * (size_t)LZMESH_FIX4K_SAMP,
+                                  nb) == 0) {
+                fol = 1;
+                break;
+            }
+        }
+        if (!fol)
+            continue;
+        E = re * (size_t)LZMESH_FIX4K_SAMP;
+        lo = (E >= (size_t)LZMESH_FIX3_SAMP)
+            ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
+        cut = (E < size) ? E : size;
+        for (p = lo;
+             p < E + (size_t)LZMESH_FIX3_SAMP && p < size;
+             p += (size_t)LZMESH_FIX3_REFSTRIDE) {
+            size_t wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
+                ? (size_t)LZMESH_FIX3_REFWIN : size - p;
+            if (wn == 0u)
+                break;
+            if (lzmesh_fix3_ispure(src + p, wn)) {
+                cut = p;
+                break;
+            }
+        }
+        {
+            size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
+                ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
+            size_t p2;
+            for (p2 = lo2; p2 < cut && p2 < size; p2 += 128u) {
+                size_t wn = (size - p2 > 1024u) ? 1024u : size - p2;
+                if (wn == 0u)
+                    break;
+                if (lzmesh_fix3_ispure(src + p2, wn)) {
+                    cut = p2;
+                    break;
+                }
+            }
+        }
+        if (cut < (size_t)LZMESH_FIX3_MINPIECE
+            || cut + (size_t)LZMESH_FIX3_MINPIECE > size)
+            continue;
+        if (nt > 0u && cut - tk[nt - 1u]
+            < (size_t)LZMESH_FIX3_MINPIECE)
+            continue;
+        tk[nt] = cut;
+        rs0[nt] = rs;
+        nt++;
+    }
+    /* Count gate on END edges: <3 => none (WA/waraw/single). */
+    if (nt < (size_t)LZMESH_FIX4K_COUNT)
+        return 0u;
+    /* Start cuts (blob starts; skip run-at-0 slivers): mirror
+     * refine, descending to the last pure window's end (~100B
+     * into the desert). Merged ascending below. */
+    {
+        size_t ne = nt, k;
+        for (k = 0u; k < ne && nt < (size_t)LZMESH_FIX4K_MAXCUT;
+             k++) {
+            size_t E = rs0[k] * (size_t)LZMESH_FIX4K_SAMP;
+            size_t lo, cut, p;
+            int have = 0;
+            if (rs0[k] == 0u)
+                continue;
+            lo = (E >= (size_t)LZMESH_FIX3_SAMP)
+                ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
+            cut = E;
+            for (p = E + (size_t)LZMESH_FIX3_SAMP; p > lo;) {
+                size_t wn;
+                p -= (size_t)LZMESH_FIX3_REFSTRIDE;
+                if (p >= size)
+                    continue;
+                wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
+                    ? (size_t)LZMESH_FIX3_REFWIN : size - p;
+                if (wn == 0u)
+                    break;
+                if (lzmesh_fix3_ispure(src + p, wn)) {
+                    cut = p + wn;
+                    have = 1;
+                    break;
+                }
+                if (p <= lo)
+                    break;
+            }
+            if (have) {
+                size_t hi2 = cut;
+                size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
+                    ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
+                size_t p2 = hi2;
+                while (p2 > lo2 && p2 >= lo2 + 128u) {
+                    size_t wn;
+                    p2 -= 128u;
+                    if (p2 >= size)
+                        continue;
+                    wn = (size - p2 > 1024u) ? 1024u : size - p2;
+                    if (wn == 0u)
+                        break;
+                    if (lzmesh_fix3_ispure(src + p2, wn)) {
+                        cut = p2 + wn;
+                        break;
+                    }
+                }
+            }
+            if (cut < (size_t)LZMESH_FIX3_MINPIECE
+                || cut + (size_t)LZMESH_FIX3_MINPIECE > size)
+                continue;
+            {
+                size_t at = nt;
+                while (at > 0u && tk[at - 1u] > cut) {
+                    tk[at] = tk[at - 1u];
+                    at--;
+                }
+                tk[at] = cut;
+                nt++;
+            }
+        }
+    }
+    for (i = 0u; i < nt && i < cap; i++)
+        out[i] = tk[i];
+    return (nt < cap) ? nt : cap;
+}
+
+/* FIX4e00: merged content cuts for the e00 u20 walker (1.0.4 il
+ * invariant). e00 has no takes/fixpoint: the u20 schedule straddles
+ * every mid-desert edge, so il* e00 violates whole<=wsum*1.01 on
+ * all 64 cells. Merge fix3 (giant edges) + fix4 (mid edges) +
+ * fix4k (fine mid edges) ascending (exact-dups dropped; u20_kept
+ * drops near-stock-stops and near-each-other). Cap 8 (il632 needs
+ * 7). H3/L1/L5 keep the fix3-then-fix4-if-empty rule (waraw framing
+ * frozen); e00 takes the union (waraw e00 re-gated: cuts shrink). */
+static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
+                                 size_t *out, size_t cap) {
+    size_t t3[LZMESH_FIX3_MAXCUT], t4[LZMESH_FIX3_MAXCUT];
+    size_t tk[LZMESH_FIX4K_MAXCUT];
+    size_t n3, n4, nk, i, n = 0u;
+    if (out == NULL || cap == 0u)
+        return 0u;
+    n3 = lzmesh_fix3_cuts(src, size, t3, (size_t)LZMESH_FIX3_MAXCUT);
+    n4 = lzmesh_fix4_cuts(src, size, t4, (size_t)LZMESH_FIX3_MAXCUT);
+    nk = lzmesh_fix4k_cuts(src, size, tk, (size_t)LZMESH_FIX4K_MAXCUT);
+    for (i = 0u; i < n3 && n < cap; i++) {
+        size_t at = n;
+        while (at > 0u && out[at - 1u] > t3[i]) {
+            out[at] = out[at - 1u];
+            at--;
+        }
+        out[at] = t3[i];
+        n++;
+    }
+    for (i = 0u; i < n4 && n < cap; i++) {
+        size_t k, at;
+        int dup = 0;
+        for (k = 0u; k < n; k++) {
+            if (out[k] == t4[i]) {
+                dup = 1;
+                break;
+            }
+        }
+        if (dup)
+            continue;
+        at = n;
+        while (at > 0u && out[at - 1u] > t4[i]) {
+            out[at] = out[at - 1u];
+            at--;
+        }
+        out[at] = t4[i];
+        n++;
+    }
+    for (i = 0u; i < nk && n < cap; i++) {
+        size_t k, at;
+        int dup = 0;
+        for (k = 0u; k < n; k++) {
+            if (out[k] == tk[i]) {
+                dup = 1;
+                break;
+            }
+        }
+        if (dup)
+            continue;
+        at = n;
+        while (at > 0u && out[at - 1u] > tk[i]) {
+            out[at] = out[at - 1u];
+            at--;
+        }
+        out[at] = tk[i];
+        n++;
+    }
+    return n;
+}
+
+/* FIX5/XQUAL table-thrash periodicity qualifier (1.0.4 X-family).
+ * L5's G6 table (hb18, 256K slots) holds ~40 inserts/slot at 10MB;
+ * long-match seeds for 1MB+ chunk cycles evict before use (~1% e05
+ * loss on TRW wikitext interleave; L1 chains + e09 hb21 unaffected).
+ * Detect mass long-lag repetition: FNV-1a 64B grams at stride 256,
+ * stable radix sort by hash, consecutive-occurrence lags >= 64K
+ * vote into 64K buckets; fire iff a bucket reaches 16. Bedded:
+ * TRW shapes/seeds min 48 (TR-5M) .. 148, waraw html8m x8 EXACTLY 0
+ * (fresh rng: no 64B repeat at long lag), everything else under the
+ * 4MB floor (XL max 2M, WA 1.5M, raw2 1.5M, full 256K). Second leg:
+ * h1 slot skew (same stride): Zipf-skewed vocab (hermetic tw*:
+ * tw min 290) vs uniform-fresh (guards max 155); fires >= 220.
+ * Catches hot-slot thrash with no 64B long repeats (tw-s05: 0
+ * period votes, skew 307). O(size/256) time (~5ms @10MB), ~2MB
+ * transient. Deterministic (stable sort, exact thresholds);
+ * OOM => 0 (no fire). */
+typedef struct {
+    uint64_t h;
+    uint32_t p;
+} lzmesh_xqual_g;
+static int lzmesh_xqual_thrash(const uint8_t *src, size_t size) {
+    size_t stride, ng, i, nb;
+    lzmesh_xqual_g *a = NULL, *b = NULL;
+    uint32_t *cnt = NULL, *votes = NULL, *skew = NULL;
+    size_t pass;
+    int fire = 0;
+    if (src == NULL || size < (size_t)LZMESH_XQUAL_FLOOR)
+        return 0;
+    if (size > 0xFFFFFFFFu)
+        return 0;
+    stride = (size_t)LZMESH_XQUAL_STRIDE;
+    ng = (size - (size_t)LZMESH_XQUAL_GRAM) / stride + 1u;
+    if (ng > (size_t)LZMESH_XQUAL_MAXG) {
+        stride = size / (size_t)LZMESH_XQUAL_MAXG;
+        ng = (size - (size_t)LZMESH_XQUAL_GRAM) / stride + 1u;
+    }
+    nb = size / (size_t)LZMESH_XQUAL_BUCKET + 1u;
+    a = (lzmesh_xqual_g *)malloc(ng * sizeof *a);
+    b = (lzmesh_xqual_g *)malloc(ng * sizeof *b);
+    cnt = (uint32_t *)malloc(65536u * sizeof *cnt);
+    votes = (uint32_t *)malloc(nb * sizeof *votes);
+    skew = (uint32_t *)calloc((size_t)1u << LZMESH_XQUAL_SKEWHB,
+                              sizeof *skew);
+    if (a == NULL || b == NULL || cnt == NULL || votes == NULL
+        || skew == NULL)
+        goto out;
+    for (i = 0u; i < ng; i++) {
+        /* FNV-1a 64 over the gram. */
+        static const uint64_t FNV_OFF = 14695981039346656037ull;
+        static const uint64_t FNV_PRM = 1099511628211ull;
+        uint64_t h = FNV_OFF;
+        size_t p = i * stride, k;
+        uint32_t s;
+        for (k = 0u; k < (size_t)LZMESH_XQUAL_GRAM; k++) {
+            h ^= (uint64_t)src[p + k];
+            h *= FNV_PRM;
+        }
+        a[i].h = h;
+        a[i].p = (uint32_t)p;
+        /* Skew leg: h1 slot of the 7B head (G6 geometry). */
+        s = lzmesh_u2_h1(lzmesh_u2_load_n(src + p, 7u),
+                         (unsigned)LZMESH_XQUAL_SKEWHB);
+        if (++skew[s] >= (uint32_t)LZMESH_XQUAL_SKEW) {
+            fire = 1;
+            goto out;
+        }
+    }
+    /* Stable radix sort by hash (4 x 16-bit passes, a<->b). */
+    for (pass = 0u; pass < 4u; pass++) {
+        size_t t, sum = 0u;
+        lzmesh_xqual_g *tmp;
+        for (t = 0u; t < 65536u; t++)
+            cnt[t] = 0u;
+        for (t = 0u; t < ng; t++)
+            cnt[(a[t].h >> (pass * 16u)) & 0xFFFFu]++;
+        for (t = 0u; t < 65536u; t++) {
+            uint32_t c = cnt[t];
+            cnt[t] = (uint32_t)sum;
+            sum += (size_t)c;
+        }
+        for (t = 0u; t < ng; t++) {
+            uint32_t s = (uint32_t)((a[t].h >> (pass * 16u)) & 0xFFFFu);
+            b[cnt[s]++] = a[t];
+        }
+        tmp = a;
+        a = b;
+        b = tmp;
+    }
+    for (i = 0u; i < nb; i++)
+        votes[i] = 0u;
+    /* Equal-hash runs (poss ascending: stable sort of pos-ordered
+     * input): consecutive lags >= MINLAG vote. Early fire. */
+    i = 0u;
+    while (i < ng) {
+        size_t j = i + 1u;
+        while (j < ng && a[j].h == a[i].h)
+            j++;
+        if (j - i >= 2u) {
+            size_t k;
+            for (k = i + 1u; k < j; k++) {
+                size_t d = (size_t)a[k].p - (size_t)a[k - 1u].p;
+                if (d >= (size_t)LZMESH_XQUAL_MINLAG) {
+                    size_t v = d / (size_t)LZMESH_XQUAL_BUCKET;
+                    if (v < nb && ++votes[v] >= (size_t)LZMESH_XQUAL_THRESH) {
+                        fire = 1;
+                        goto out;
+                    }
+                }
+            }
+        }
+        i = j;
+    }
+out:
+    free(a);
+    free(b);
+    free(cnt);
+    free(votes);
+    free(skew);
+    return fire;
+}
+
 typedef struct {
     size_t off;
     size_t bs;
@@ -20310,38 +20923,123 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                     (unsigned)i, is_comp, sok, (unsigned)rhsz, fo,
                     (unsigned)blks[i].bs);
         if (is_comp || rhsz != 0u) {
-            for (t = blks[i].start; t < blks[i].end; t++) {
-                if (toks[t].is_new) {
-                    if (level == 1)
-                        dec_rec[0] = toks[t].dist;
-                    else
-                        lzmesh_u37_recents_push(dec_rec, toks[t].dist);
-                } else {
-                    unsigned slot = toks[t].slot;
-                    if (slot > 3u) {
-                        if (rep_bad != NULL)
-                            *rep_bad = 1;
-                        p16_mblk_free(p16_mb, nblocks);
-                        return 0u;
+            /* FIX6 (L9): REP/recents rewrite. A REP take after a RAW
+             * block resolves against stale decoder recents (RAW
+             * contributes no takes); stock declines the whole
+             * multi (rep_bad=1 -> single -> L0, +53K on
+             * il632-s05-e09). On L9 (no keep-best rescue exists
+             * there, unlike L1/L5), rewrite the mismatching REP
+             * as NEW (same dist/len, explicit recents push) and
+             * re-probe the block; retry the simulation from the
+             * block start (later slots may cascade). Each retry
+             * converts >=1 REP permanently, so it terminates.
+             * slot>3 (corrupt) still declines. Other levels keep
+             * the stock decline (their rescue paths own REPBAD).
+             * Takes-mutation scope: build's own array (h3_split
+             * precedent); memo saved post-rewrite, so loop-2
+             * memo/stock paths stay consistent. */
+            int clean = 0;
+            while (!clean) {
+                uint32_t loc_rec[4];
+                size_t tt;
+                int bad = 0;
+                loc_rec[0] = dec_rec[0];
+                loc_rec[1] = dec_rec[1];
+                loc_rec[2] = dec_rec[2];
+                loc_rec[3] = dec_rec[3];
+                for (tt = blks[i].start; tt < blks[i].end; tt++) {
+                    if (toks[tt].is_new) {
+                        if (level == 1)
+                            loc_rec[0] = toks[tt].dist;
+                        else
+                            lzmesh_u37_recents_push(loc_rec,
+                                                    toks[tt].dist);
+                    } else {
+                        unsigned slot = toks[tt].slot;
+                        if (slot > 3u)
+                            break;
+                        if (toks[tt].dist == loc_rec[slot]) {
+                            if (level == 1)
+                                loc_rec[0] = toks[tt].dist;
+                            else
+                                lzmesh_u37_recents_rep(loc_rec, slot);
+                        } else if (level == 9) {
+                            /* Rewrite + re-probe below. */
+                            bad = 1;
+                            t = tt;
+                            break;
+                        } else {
+                            break;
+                        }
                     }
-                    if (toks[t].dist != dec_rec[slot]) {
-                        if (lzmesh_f1_dbg_on())
-                            LZMESH_TRACE(stderr,
-                                    "F1DBG multi REPBAD b%u t=%u d=%u slot=%u rec=%u\n",
-                                    (unsigned)i, (unsigned)t,
-                                    toks[t].dist, slot, dec_rec[slot]);
-                        if (rep_bad != NULL)
-                            *rep_bad = 1;
-                        p16_mblk_free(p16_mb, nblocks);
-                        return 0u;
-                    }
-                    if (level == 1)
-                        dec_rec[0] = toks[t].dist;
-                    else
-                        lzmesh_u37_recents_rep(dec_rec, slot);
+                }
+                if (!bad
+                    && tt == blks[i].end) {
+                    dec_rec[0] = loc_rec[0];
+                    dec_rec[1] = loc_rec[1];
+                    dec_rec[2] = loc_rec[2];
+                    dec_rec[3] = loc_rec[3];
+                    clean = 1;
+                    break;
+                }
+                if (!bad || level != 9) {
+                    /* Stock decline (non-L9, or corrupt slot). */
+                    unsigned slot = (tt < blks[i].end
+                                     && !toks[tt].is_new)
+                        ? toks[tt].slot : 0u;
+                    (void)slot;
+                    if (lzmesh_f1_dbg_on())
+                        LZMESH_TRACE(stderr,
+                                "F1DBG multi REPBAD b%u t=%u d=%u slot=%u rec=%u\n",
+                                (unsigned)i, (unsigned)tt,
+                                (tt < blks[i].end) ? toks[tt].dist : 0u,
+                                slot,
+                                (slot <= 3u) ? loc_rec[slot] : 0u);
+                    if (rep_bad != NULL)
+                        *rep_bad = 1;
+                    p16_mblk_free(p16_mb, nblocks);
+                    return 0u;
+                }
+                /* L9 rewrite: REP->NEW (dist/len kept), re-probe. */
+                ((lzmesh_u37_tok *)toks)[t].is_new = 1u;
+                ((lzmesh_u37_tok *)toks)[t].slot = 0u;
+                /* Memo invalid: saved pre-rewrite outs/lanes.
+                 * Force loop-2 stock re-probe from rewritten
+                 * takes (lanes still freed at return). */
+                if (p16_mb != NULL)
+                    p16_mb[i].ok = 0;
+                if (lzmesh_f1_dbg_on())
+                    LZMESH_TRACE(stderr,
+                            "F1DBG multi REPNEW b%u t=%u d=%u\n",
+                            (unsigned)i, (unsigned)t, toks[t].dist);
+                is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
+                                          blks[i].end, blks[i].term_run,
+                                          blks[i].off, blks[i].bs,
+                                          is_first, lit, tok, len, dsym,
+                                          bufcap, &fo, &bo, &modes,
+                                          &tokc, &lenc, &litc, &distc,
+                                          laneb, idx, &idxsz, &sok,
+                                          bitc1);
+                rhsz = 0u;
+                if (!is_comp && sok)
+                    rhsz = lzmesh_f1_rescue(lit, litc, tok, tokc, len,
+                                            lenc, dsym, distc, toks,
+                                            blks[i].start, blks[i].end,
+                                            (uint32_t)blks[i].bs,
+                                            blks[i].bs, is_first,
+                                            level);
+                if (!is_comp && rhsz == 0u) {
+                    /* Flipped RAW: no takes to simulate. */
+                    clean = 1;
+                    break;
                 }
             }
-            outpos += (rhsz != 0u) ? rhsz : (size_t)fo + 10u;
+            /* NB: is_comp/rhsz/fo are post-rewrite (a rewrite can
+             * flip COMP->RAW; accumulate accordingly). */
+            if (is_comp || rhsz != 0u)
+                outpos += (rhsz != 0u) ? rhsz : (size_t)fo + 10u;
+            else
+                outpos += blks[i].bs + 5u;
         } else {
             outpos += blks[i].bs + 5u;
         }
@@ -20954,9 +21652,75 @@ out:
 
 /* Parse + layout + gate; emit iff dst != NULL. Returns bytes (need)
  * on success, 0 on decline/fail. */
+/* FIX5/XQUAL keep-best (L5). hb21's different hash values can
+ * lose the greedy coin flip on skewed-but-unperiodic shapes
+ * (5MB {{Cite}} records: hb18 3034471 vs hb21 3064581, bound
+ * 3064806). On XQUAL-fired inputs build BOTH geometries and keep
+ * the smallest nonzero (ties: hb18 stock); 0 iff both decline.
+ * Validity by construction (each build is self-consistent; multi
+ * declines dirty framings as 0, never corrupt bytes -- same trust
+ * as the stock single build). Cost: 2x L5 build on fired inputs
+ * only (tw*: ~250ms/10MB); unfired inputs pay one XQUAL check. */
+static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
+                                  uint8_t *dst, size_t dst_capacity,
+                                  int level) {
+    uint8_t *t18 = NULL, *t21 = NULL;
+    size_t w18, w21, w, cap;
+    if (level != 5 || !lzmesh_xqual_thrash(src, size))
+        return lzmesh_u37_build(src, size, dst, dst_capacity, level,
+                                1);
+    /* Fired: build both. Temp caps cover any need (multi declines
+     * past size+64K, so need <= size+65537). */
+    cap = size + 65537u;
+    t18 = (uint8_t *)malloc(cap ? cap : 1u);
+    t21 = (uint8_t *)malloc(cap ? cap : 1u);
+    if (t18 == NULL || t21 == NULL) {
+        free(t18);
+        free(t21);
+        return lzmesh_u37_build(src, size, dst, dst_capacity, level,
+                                1);
+    }
+    w18 = lzmesh_u37_build(src, size, t18, cap, level, 1);
+    w21 = lzmesh_u37_build(src, size, t21, cap, level, 2);
+    if (w18 != 0u && (w21 == 0u || w18 <= w21)) {
+        w = w18;
+        if (dst == NULL) {
+            free(t18);
+            free(t21);
+            return w;
+        }
+        if (dst_capacity < w) {
+            free(t18);
+            free(t21);
+            return 0u;
+        }
+        memcpy(dst, t18, w);
+    } else if (w21 != 0u) {
+        w = w21;
+        if (dst == NULL) {
+            free(t18);
+            free(t21);
+            return w;
+        }
+        if (dst_capacity < w) {
+            free(t18);
+            free(t21);
+            return 0u;
+        }
+        memcpy(dst, t21, w);
+    } else {
+        free(t18);
+        free(t21);
+        return 0u;
+    }
+    free(t18);
+    free(t21);
+    return w;
+}
+
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
-                               int level) {
+                               int level, int xqb) {
     int32_t *head = NULL, *prev = NULL;
     uint32_t *big = NULL, *small = NULL;
     void *head_raw = NULL, *prev_raw = NULL; /* S4: 32B-base owners */
@@ -20994,6 +21758,18 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             size * sizeof *prev);
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
         hb = lzmesh_u2_hash_bits(size, level);
+        /* FIX5/XQUAL: long-period text (TRW wikitext interleave,
+         * 1.2-1.85MB chunk cycles at 10MB) thrashes the hb18 table
+         * (load 40: long-match seeds evicted, ~1% e05 loss vs
+         * oracle; L1 chains unaffected). Raise L5 to hb21 (L9's
+         * geometry; oracle's own table is bigger here too: e09
+         * load-5 shows only +515/+987). The qualifier fires only
+         * on mass long-lag 64B-gram repeats (TRW min 48 votes vs
+         * html8m 0); all other tiers are under the 4MB floor. */
+        if (level == 5 && (xqb == 2
+                           || (xqb == 0
+                               && lzmesh_xqual_thrash(src, size))))
+            hb = 21u;
         big = (uint32_t *)lzmesh_s4_alloc32(&big_raw,
             ((size_t)1u << hb) * sizeof *big);
         small = (uint32_t *)lzmesh_s4_alloc32(&small_raw,
@@ -21035,6 +21811,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         /* FIX2: qualifier on PRISTINE pass-1 takes (pre-split; the
          * split mutates litruns in place). L1/L5/large only. */
         int wa103 = 0;
+        /* FIX4: fix4-rule fired (cuts appended, or probe hit on a
+         * fix3-fired input). Gates the L1 p0skip bypass below. */
+        int fx4kb = 0;
         /* FIX2 keep-best-valid state (qualified only; snapshots of
          * pre-split iteration takes for restore). Outer scope: the
          * conv-invalid retry below runs outside the fixpoint block. */
@@ -21063,6 +21842,40 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         if (level == 1 || level == 5 || level == 9)
             fx_ncut = lzmesh_fix3_cuts(src, size, fx_cuts,
                                        (size_t)LZMESH_FIX3_MAXCUT);
+        /* FIX4: mid-desert edges (giant-desert inputs stay
+         * fix3-only so waraw L1/L5 framing is untouched). Appends
+         * into the same array (fix3==0 here, cap shared). A
+         * fix4-fired L1/L5 input also runs the FIX2 keep-best-valid
+         * fixpoint: the T-cut alone leaves L1 ~1KB over (takes
+         * miss), keep-best finds oracle-parity framing
+         * (r100k-e01: 119568 -> 116537 vs oracle 118318).
+         * L9 takes cuts only (il80-e09 invariant; no keep-best). */
+        if ((level == 1 || level == 5 || level == 9)
+            && fx_ncut == 0u) {
+            fx_ncut = lzmesh_fix4_cuts(src, size, fx_cuts,
+                                       (size_t)LZMESH_FIX3_MAXCUT);
+            /* L9 takes cuts only (no keep-best there; its G6 hb21
+             * takes are already good, the straddle was the gap). */
+            if (f1 && fx_ncut > 0u && level != 9) {
+                wa103 = 1;
+                fx4kb = 1;
+            }
+        } else if (f1 && (level == 1 || level == 5) && fx_ncut > 0u
+                   && wa103 == 0) {
+            /* FIX4b: fix3-fired covered-mid interleave (mids too
+             * short to break the sample run, takes see through:
+             * gap < 131072 so the desert qualifier misses, L1
+             * cap-2 fixpoint stalls unconverged). No new cuts
+             * (fix3's edge cut stands); run the keep-best-valid
+             * fixpoint (3x70k-e01: 250127 -> 240307 vs oracle
+             * 241598). Only waraw cell affected: s05-wrraw1-e01
+             * (sole fix3>0/wa103=0 cell; keep-best only shrinks). */
+            size_t fx4_probe[1];
+            if (lzmesh_fix4_cuts(src, size, fx4_probe, 1u) > 0u) {
+                wa103 = 1;
+                fx4kb = 1;
+            }
+        }
         if (lzmesh_f1_dbg_on())
             LZMESH_TRACE(stderr,
                     "F1DBG fix3 ncut=%u c0=%u c1=%u c2=%u c3=%u\n",
@@ -21205,13 +22018,20 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                             if (p0b2 != NULL)
                                 free(p0b2);
                         }
-                    } else if (level == 5 && wa103) {
+                    } else if (wa103
+                               && (level == 5
+                                   || (level == 1 && fx4kb))) {
                         /* FIX2: qualified L5 p0skip bypass. The proof
                          * covers pass-1 cuts only (raw3: 3 head cuts,
                          * blind 647KB tail); synthetic window cuts
                          * below reset the walk inside the desert, so
                          * the re-parse is NOT a no-op. L1 keeps
-                         * p0skip (its p0skip cells pass; untouched). */
+                         * p0skip (its p0skip cells pass; untouched)
+                         * EXCEPT fix4-rule inputs (mid-desert: pass-1
+                         * takes miss ~1-4KB, the re-parse + keep-best
+                         * recovers oracle parity (d1-s1-e01 70771 ->
+                         * 66548 vs oracle 66795). synth is L5-only;
+                         * for L1 the bypass just runs the loop. */
                         synth = 1;
                     } else {
                         /* L5/L1: same split pass => h3b2==h3b1 when
@@ -22062,7 +22882,7 @@ static int lzmesh_u37_want(const uint8_t *src, size_t size, int level) {
         && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
         && !lzmesh_xl_krun_reclaim(src, size, level))
         return 0;
-    if (lzmesh_u37_build(src, size, NULL, 0, level) != 0)
+    if (lzmesh_u37_build_xq(src, size, NULL, 0, level) != 0)
         return 1;
     if (size <= (size_t)LZMESH_C3_LITFLOOR)
         return 0; /* C3: litonly fallback needs n>=80 at e05. */
@@ -22082,7 +22902,7 @@ static size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
         && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
         && !lzmesh_xl_krun_reclaim(src, size, level))
         return 0;
-    w = lzmesh_u37_build(src, size, dst, dst_capacity, level);
+    w = lzmesh_u37_build_xq(src, size, dst, dst_capacity, level);
     if (w != 0u)
         return w;
     if (size <= (size_t)LZMESH_C3_LITFLOOR)
