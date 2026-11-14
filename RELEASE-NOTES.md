@@ -17,16 +17,13 @@ cell, below).
   battery gate ran here first-hand at each merge — version
   bump plus port README/docs only past the code merges,
   units green post-bump).
-- Docs HEAD (this tree): `a1e340206` (version 1.0.4;
-  release-notes commit adds docs only, no code delta past
-  the gated HEAD).
-- Release export: `port/release/export.sh <docs-HEAD> <outdir>`
-  → 1996 files (tracked port files minus results/build
-  artifacts, + LICENSE + .gitignore, computed at this HEAD),
-  tree-sha256 TODO-PARENT (parent fills after running
-  export.sh post-merge), 0BSD LICENSE included, `make unit`
-  exit 0 with zero warnings in the exported tree (parent
-  verifies re-export byte-identical).
+- Docs HEAD (this tree): `8d1b18fbf` (release notes; hash
+  filled here, no code delta past the gated HEAD 631635446).
+- Release export: `port/release/export.sh 8d1b18fbf <outdir>`
+  → 1996 files, tree-sha256
+  `c3f6cbe43a15563f61cab28ff65d85d4cbb09c34c0769a33be253b9529412620`,
+  0BSD LICENSE included, `make unit` exit 0 with zero warnings
+  in the exported tree (re-export byte-identical).
 
 ## What changed (vs 561c1b050 / 1.0.3)
 

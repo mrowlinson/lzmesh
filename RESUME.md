@@ -29,10 +29,9 @@ X001 10 MB HTML/text E05 +1.0099%, ~140 B over bound;
   binaries exit 0 (55 + fix4 11/11 + xqual 7/7 pins).
   Per-level worsts: e00 +0 (0 bigger), e01 +1360 (+0.20%),
   e05 +1606 (+0.24%), e09 +5660 (+0.85%).
-- Export: `port/release/export.sh <docs-HEAD>` → 1996 files
-  (computed at this HEAD), tree TODO-PARENT (parent fills
-  after running export.sh post-merge), LICENSE 0BSD, units
-  green inside, re-export check by parent.
+- Export: `port/release/export.sh 8d1b18fbf` → 1996 files,
+  tree `c3f6cbe4...9412620`, re-export byte-identical,
+  units 57/57 green inside, 0 warnings.
 - wasm32: 55/55 runnable suites pass (wasmtime 50.0.1; node
   22.23.3: 53/55 — 2 host-runner V8 crashes, RCA'd to
   uvwasi FdWrite/GC, identical bytes green), 96/96 enc +
