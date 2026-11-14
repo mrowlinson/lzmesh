@@ -16,9 +16,10 @@ i.e. whole-file encode must be no worse than the sum of window encodes
 (+1% slack). Prints per-vector table; any VIOL/ERROR fails the gate.
 MUST fail on the stock port (proves capture) and pass on the fix tip.
 
-Timeout: default 120s per enc invocation (RAW2 ~1.5M, HTML8M 8MiB inputs;
-the battery default of 60s was kept for small tiers, raised here for the
-8 MiB addendum case). Override with --timeout.
+Timeout: default 120s per enc invocation (covers the 10/12 MiB WA104
+tier vectors with wide margin; the battery default of 60s was kept for
+small tiers, raised here for the 8 MiB addendum case and kept for the
+larger WA104 shapes). Override with --timeout.
 
 Usage:
     gate_waraw.py --oracle ./oracle_probe --port ./port_cli
@@ -38,7 +39,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import battery  # noqa: E402 -- corpus only (corpus_for_seed, timeouts)
 
 EXIT_REFUSED = 10
-DEFAULT_TIMEOUT = 120  # raised from battery 60s: 8 MiB html8m vectors
+DEFAULT_TIMEOUT = 120  # raised from battery 60s: 8-12 MiB tier vectors
 WINDOW = 65536
 
 
