@@ -11471,6 +11471,20 @@ extern void free(void *p);
 #define LZMESH_U37_MINREP 2u
 #define LZMESH_S2_MXLOAD 8u /* memo 8B load (6B effective) */
 #define LZMESH_S2_MXHEAD 6u /* memo 6B verify, BedD edge 5|6 */
+/* XL-J1CAP (1.0.1): max L1 chain links walked per query (both J1
+ * walkers). Past the cap the walk ends exactly like chain
+ * exhaustion (K5 check, else miss). 4096 = 10x the observed max
+ * (389, s07-n100000-sparse e01, over 4789 e01 encodes: full 0-24 +
+ * XL + adversarial periods/k-runs/alpha2): never fires on anything
+ * observed (byte-identical there; gates prove), bounds pathological
+ * inputs where the alternative is a hang (bounded miss > hang).
+ * Termination proof for the parse: the outer loop net-advances pos
+ * >= +1 every iteration (take += clen>=2 incl J4's tandem
+ * litrun/backtrack accounting, skip += step>=1, challenger +1),
+ * so iterations <= n; per iteration the L1 walk is <= J1CAP links
+ * (+ O(1) probes/extends amortized via pos jumps), L5/L9 probes
+ * are O(1) slots. Total work is bounded; see test_parse_bound. */
+#define LZMESH_XL_J1CAP 4096u
 /* E3: fresh floor is level-aware (L1 6, else 3); rep floor 2 all
  * levels. Slot1/2 rep probes keep 4B heads (oracle-proven: len-3 at
  * a rep dist codes NEW, E3 P9E). */
@@ -11997,6 +12011,7 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
                              int last_rep, uint32_t rep0, int relax) {
     int32_t q;
     uint32_t k5_flen = 0u, k5_fdist = 0u;
+    unsigned j1n = 0u; /* XL-J1CAP: links walked this query */
     int k5_have = 0;
     if (!lzmesh_u37_elig(pos, size, relax))
         return 0;
@@ -12014,12 +12029,16 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
         if (p11_dbg)
             LZMESH_TRACE(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos,
                     (int)q);
-        while (q >= 0) { /* J1: uncapped (deep writers visible) */
+        while (q >= 0) { /* J1: XL-J1CAP-bounded (deep writers
+             * visible to the cap; past it the walk ends like
+             * chain exhaustion: K5 check, else miss). */
             size_t qq = (size_t)q;
             uint32_t dist, ln;
             if (qq >= pos || qq >= size)
                 break;
             q = prev[qq];
+            if (++j1n > (unsigned)LZMESH_XL_J1CAP)
+                break;
             if (p11_dbg)
                 LZMESH_TRACE(stderr, "WPS2  qq=%u heq=%d hid=%d\n",
                         (unsigned)qq,
@@ -21130,6 +21149,7 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
                    uint32_t rep0) {
     int32_t q;
     uint32_t k5_flen = 0u, k5_fdist = 0u;
+    unsigned j1n = 0u; /* XL-J1CAP: links walked this query */
     int k5_have = 0;
     int p11_dbg = lzmesh_wpins_s2dbg_at(pos);
     int p11_hide = (pos == last_end);
@@ -21141,12 +21161,16 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
     if (p11_dbg)
         LZMESH_TRACE(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos,
                 (int)q);
-    while (q >= 0) { /* J1: uncapped (deep writers visible) */
+    while (q >= 0) { /* J1: XL-J1CAP-bounded (deep writers
+         * visible to the cap; past it the walk ends like
+         * chain exhaustion: K5 check, else miss). */
         size_t qq = (size_t)q;
         uint32_t dist, ln;
         if (qq >= pos || qq >= size)
             break;
         q = prev[qq];
+        if (++j1n > (unsigned)LZMESH_XL_J1CAP)
+            break;
         if (p11_dbg)
             LZMESH_TRACE(stderr, "WPS2  qq=%u heq=%d hid=%d\n",
                     (unsigned)qq,
