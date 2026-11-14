@@ -17587,6 +17587,12 @@ static int lzmesh_h5_genhuff_on(int level) {
 #define LZMESH_H3_LSTAR 6u
 #define LZMESH_H3_ENDALLOW0 17u
 #define LZMESH_H3_ENDALLOW1 53u
+/* XL-SEACUT (1.0.1): seas longer than this MUST split mid-sea even
+ * under long takes (L5/L9). Joining such a sea whole is provably
+ * unframable: the block's litc >= the sea > 0xFFFF, and h3_probe
+ * fails u16 counts structurally, so the only alternative is RAW.
+ * Seas at/below the bound keep the bedded mlen<=3 gate exactly. */
+#define LZMESH_XL_SEACUT 65535u
 
 typedef struct {
     size_t off;
@@ -17955,8 +17961,20 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         uint32_t h2B = lzmesh_u3_budget_for(blk);
         uint32_t h2M = lzmesh_h3_max_for(blk);
         /* R11-L1CONT2-H2: || L1-leg first (pure operands, same value;
-         * L1 takes one branch instead of three). */
-        if (r8_mse1 || (r8_mse59 && toks[i].mlen <= 3u)) {
+         * L1 takes one branch instead of three). XL-SEACUT: giant
+         * seas split mid-sea regardless of take length (joining
+         * them whole is provably unframable, see the define).
+         * XL-SEANEW: long-NEW seas exceeding the FULL block budget
+         * cut too (L1-convergence: L1 has no mlen gate; oracle
+         * arithmetic-proven: ms512-xl blk1 cut at 63989 = sea-loop
+         * cutpos under an L9 NEW take). Bedded joins (smaller
+         * seas, REP-joins) keep the mlen<=3 gate exactly. */
+        if (r8_mse1
+            || (r8_mse59
+                && (toks[i].mlen <= 3u
+                    || toks[i].litrun > LZMESH_XL_SEACUT
+                    || (toks[i].is_new
+                        && toks[i].litrun > h2B)))) {
             int firstcut = 1;
             for (;;) {
                 uint32_t Bcur = h2B;
@@ -18346,11 +18364,13 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * do NOT suppress (baseline arms exact there:
                  * memo-24, s13, V2, long-exempt). */
                 if (f1mid && level == 5 && Cb_new < B
-                    && toks[i + 1u].mlen <= 3u
                     && (size_t)B - (size_t)Cb_new
                         < (size_t)toks[i + 1u].litrun
                     && (size_t)B - (size_t)Cb_new
-                        >= (size_t)LZMESH_H3_SPLITMIN)
+                        >= (size_t)LZMESH_H3_SPLITMIN
+                    && (toks[i + 1u].mlen <= 3u
+                        || (toks[i + 1u].is_new /* XL-SEANEW */
+                            && toks[i + 1u].litrun > B)))
                     seacut = 1;
                 /* YF: L9 seacut twin (re-parse splits only, f1mid==2,
                  * gated). L9-oracle suppresses take-end cut when take
@@ -18361,11 +18381,13 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 if (f1mid == 2 && level == 9
                     && lzmesh_yf_l9cut_on()
                     && Cb_new < B
-                    && toks[i + 1u].mlen <= 3u
                     && (size_t)B - (size_t)Cb_new
                         < (size_t)toks[i + 1u].litrun
                     && (size_t)B - (size_t)Cb_new
-                        >= (size_t)LZMESH_H3_SPLITMIN)
+                        >= (size_t)LZMESH_H3_SPLITMIN
+                    && (toks[i + 1u].mlen <= 3u
+                        || (toks[i + 1u].is_new /* XL-SEANEW */
+                            && toks[i + 1u].litrun > B)))
                     seacut = 1;
                 /* P17-PACK S-SPLITSKIP count: YF-twin condition sans
                  * f1mid (would-fire under f1=2). Caller skips the
@@ -18374,12 +18396,15 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * since cuts mutate toks; twin-quiet + cut-free =>
                  * states identical every iter). */
                 if (f1mid == 1 && i + 1u < n_real && level == 9
-                    && toks[i + 1u].mlen <= 3u && Cb_new < B
+                    && Cb_new < B
                     && lzmesh_yf_l9cut_on()
                     && (size_t)B - (size_t)Cb_new
                         < (size_t)toks[i + 1u].litrun
                     && (size_t)B - (size_t)Cb_new
-                        >= (size_t)LZMESH_H3_SPLITMIN)
+                        >= (size_t)LZMESH_H3_SPLITMIN
+                    && (toks[i + 1u].mlen <= 3u
+                        || (toks[i + 1u].is_new /* XL-SEANEW */
+                            && toks[i + 1u].litrun > B)))
                     yf++;
             }
             if (Cb_new >= B) {
