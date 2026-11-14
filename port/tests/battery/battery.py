@@ -415,6 +415,236 @@ def gen_webarchive(rng, seed, tag, target, rndsz, subs):
                           fmt=plistlib.FMT_BINARY)
 
 
+# --- webarchive-raw tier (tier "webarchive-raw" only) ------------------------
+# RAW-class coverage: bplist webarchives with WebSubresources FIRST in file
+# order + WebMainResource LAST (sort_keys=False insertion order), random /
+# JSON / near-incompressible subs, hermetic seeded-HTML main. Corpus-only
+# addition; smoke/full/large/webarchive bytes untouched (own elif + return
+# below, own shapes, WA/XL precedent).
+
+WARAW_RND = (88584, 129696, 192998, 171405)
+WARAW_JSON = (10510, 189)
+WARAW_BIN = (256, 50938)     # near-incompressible: PNG magic + rng bytes
+WARAW_BIN2 = 2134            # binary sub (same PNG-magic shape)
+WARAW_HTML_TOTAL = 102674
+WARAW_STYLE_EL = 55996       # <style>...</style> element total
+WARAW_LD_SIZE = 7636         # ld+json script body
+WARAW_JS_SIZE = 19393        # JS body split over 4 <script> blocks
+WARAW_BUDGET = sum(WARAW_RND)          # 582683 random-blob budget (RAW4)
+WARAW4_COUNTS = (2, 4, 6, 8)           # seed-picked blob count (RAW4)
+WARAW_HTML8M = 8 * 1024 * 1024         # addendum HTML/text case size
+
+WARAW_WORDS = ("the", "quick", "brown", "fox", "jumps", "over", "lazy",
+               "dog", "apple", "mesh", "codec", "stream", "block",
+               "packet", "server", "client", "cache", "buffer", "window",
+               "match", "literal", "token", "distance", "length",
+               "entropy", "huffman", "parse", "finder", "battery",
+               "oracle", "conformance", "release", "notes", "report",
+               "summer", "winter", "river", "mountain", "forest",
+               "garden", "window", "candle", "paper", "pencil", "table",
+               "chair", "music", "dance", "story", "dream", "light")
+
+
+def gen_waraw_css(rng, size):
+    """CSS-like: numbered rules with varying colors/sizes."""
+    out = bytearray()
+    i = 0
+    while len(out) < size:
+        out += (".r%d{color:#%06x;margin:%dpx %dpx;padding:%dpx;"
+                "font-size:%dpx;border:%dpx solid #%06x}\n"
+                % (i, rng.randrange(0x1000000), rng.randrange(48),
+                   rng.randrange(48), rng.randrange(48),
+                   rng.randrange(8, 33), rng.randrange(6),
+                   rng.randrange(0x1000000))).encode()
+        i += 1
+    return bytes(out[:size])
+
+
+def gen_waraw_js(rng, size):
+    """JS-like: numbered function decls with seeded constants."""
+    verbs = ("get", "set", "load", "save", "parse", "render", "match",
+             "find", "fold", "scan", "emit", "pack")
+    out = bytearray()
+    i = 0
+    while len(out) < size:
+        out += ("function %s%d(x,y){var t=(x*%d+y%%%d)>>%d;"
+                "return t*t+%d;}\n"
+                % (rng.choice(verbs), i, rng.randrange(1, 999),
+                   rng.randrange(2, 997), rng.randrange(1, 8),
+                   rng.randrange(10000))).encode()
+        i += 1
+    return bytes(out[:size])
+
+
+def gen_waraw_markup(rng, size):
+    """HTML-ish: nested tags with ids/classes/prose."""
+    tags = ("div", "span", "p", "a", "li", "ul", "section", "article",
+            "header", "footer", "nav", "main", "aside", "h1", "h2")
+    out = bytearray()
+    uid = 0
+    while len(out) < size:
+        t = rng.choice(tags)
+        uid += 1
+        words = [rng.choice(WARAW_WORDS)
+                 for _ in range(rng.randrange(5, 15))]
+        words[0] = words[0].capitalize()
+        sent = " ".join(words) + rng.choice([". ", "! ", "? "])
+        if rng.randrange(3) == 0:
+            out += (f'<{t} id="m{uid}" class="row">{sent}</{t}>\n').encode()
+        else:
+            out += (f"<{t}>{sent}</{t}>").encode()
+    return bytes(out[:size])
+
+
+def gen_waraw_json(rng, size):
+    """JSON-ish: array of records (hermetic, exact size)."""
+    out = bytearray(b"[")
+    i = 0
+    while len(out) < size - 1:
+        out += ('{"id":%d,"name":"item-%d","value":%d,"tag":"%s"},'
+                % (i, i, rng.randrange(100000),
+                   rng.choice(["alpha", "beta", "gamma", "delta"]))).encode()
+        i += 1
+    out = bytes(out[:size - 1]) + b"]"
+    if len(out) < size:
+        out = out[:-1] + b" " * (size - len(out)) + b"]"
+    return bytes(out[:size])
+
+
+def gen_waraw_bin(rng, size):
+    """Near-incompressible: PNG magic + rng bytes (no external files)."""
+    if size <= 8:
+        return bytes(rng.randrange(256) for _ in range(size))
+    return (b"\x89PNG\r\n\x1a\n"
+            + bytes(rng.randrange(256) for _ in range(size - 8)))
+
+
+def gen_waraw_ld(rng, size):
+    """ld+json-ish: schema.org article records with seeded headlines."""
+    out = bytearray()
+    while len(out) < size:
+        w = " ".join(rng.choice(WARAW_WORDS)
+                     for _ in range(rng.randrange(4, 10)))
+        out += ('{"@context":"https://schema.org","@type":"Article",'
+                '"headline":"%s %d."} '
+                % (w, rng.randrange(100000))).encode()
+    return bytes(out[:size])
+
+
+def gen_waraw_html(rng, style_el, ld_size, js_size, total):
+    """HTML main: <style> + 5 scripts (ld+json + 4 JS) + markup, exact total."""
+    style = b"<style>" + gen_waraw_css(
+        rng, style_el - len(b"<style></style>")) + b"</style>"
+    assert len(style) == style_el, (len(style), style_el)
+    scripts = [b'<script type="application/ld+json">'
+               + gen_waraw_ld(rng, ld_size) + b"</script>"]
+    js = gen_waraw_js(rng, js_size)
+    q = len(js) // 4
+    for pt in (js[0:q], js[q:2 * q], js[2 * q:3 * q], js[3 * q:]):
+        scripts.append(b"<script>" + pt + b"</script>")
+    head = b"<html><head>" + style + b"</head><body>"
+    tail = b"</body></html>"
+    other_need = total - len(head) - sum(len(s) for s in scripts) - len(tail)
+    assert other_need > 0, other_need
+    html = head + b"".join(scripts) + gen_waraw_markup(rng, other_need) + tail
+    assert len(html) == total, (len(html), total)
+    return html
+
+
+def gen_waraw_html8m(rng, size):
+    """Addendum case: pure HTML/text mix (style/script/markup), exact size."""
+    out = bytearray(b"<html><head><title>Big article</title></head><body>")
+    n = 0
+    while len(out) < size - len(b"</body></html>"):
+        pick = n % 4
+        if pick == 0:
+            out += (b"<style>"
+                    + gen_waraw_css(rng, rng.randrange(2000, 8000))
+                    + b"</style>")
+        elif pick == 1:
+            out += (b"<script>"
+                    + gen_waraw_js(rng, rng.randrange(2000, 8000))
+                    + b"</script>")
+        else:
+            out += gen_waraw_markup(rng, rng.randrange(4000, 12000))
+        n += 1
+    out += b"</body></html>"
+    if len(out) < size:
+        out += b" " * (size - len(out))
+    return bytes(out[:size])
+
+
+def waraw4_split(seed):
+    """RAW4: seed-picked blob count, ~582K budget split across blobs."""
+    n = WARAW4_COUNTS[seed % len(WARAW4_COUNTS)]
+    q, r = divmod(WARAW_BUDGET, n)
+    return tuple([q + 1] * r + [q] * (n - r))
+
+
+def waraw_shapes(seed):
+    """Per-seed (tag, plist-kwargs) list. RAW4 blob count is seed-picked."""
+    base = dict(rnd_sizes=WARAW_RND, json_sizes=WARAW_JSON,
+                bin_sizes=WARAW_BIN, bin2_size=WARAW_BIN2,
+                style_el=WARAW_STYLE_EL, ld_size=WARAW_LD_SIZE,
+                js_size=WARAW_JS_SIZE, html_total=WARAW_HTML_TOTAL,
+                main_first=False)
+
+    def scaled(f):
+        return dict(base,
+                    rnd_sizes=tuple(int(s * f) for s in WARAW_RND),
+                    json_sizes=tuple(int(s * f) for s in WARAW_JSON),
+                    bin_sizes=tuple(int(s * f) for s in WARAW_BIN),
+                    bin2_size=int(WARAW_BIN2 * f),
+                    style_el=int(WARAW_STYLE_EL * f),
+                    ld_size=int(WARAW_LD_SIZE * f),
+                    js_size=int(WARAW_JS_SIZE * f),
+                    html_total=int(WARAW_HTML_TOTAL * f))
+
+    return [
+        ("raw0", base),
+        ("raw1", scaled(0.5)),
+        ("raw2", scaled(2.0)),
+        ("raw3", dict(base, main_first=True)),
+        ("raw4", dict(base, rnd_sizes=waraw4_split(seed))),
+        ("raw5", dict(base, json_sizes=())),
+        ("html8m", None),  # pure-HTML addendum case, not a plist
+    ]
+
+
+def gen_waraw_plist(rng, seed, tag, rnd_sizes, json_sizes, bin_sizes,
+                    bin2_size, style_el, ld_size, js_size, html_total,
+                    main_first):
+    """Bplist webarchive: subs (+file order) then HTML main (or reversed)."""
+    parts = ([("image/jpeg", "jpg",
+               bytes(rng.randrange(256) for _ in range(s)))
+              for s in rnd_sizes]
+             + [("application/json", "json", gen_waraw_json(rng, s))
+                for s in json_sizes]
+             + [("image/png", "png", gen_waraw_bin(rng, s))
+                for s in bin_sizes]
+             + ([("application/octet-stream", "bin",
+                  gen_waraw_bin(rng, bin2_size))] if bin2_size else []))
+    subs = [{"WebResourceData": d, "WebResourceMIMEType": mt,
+             "WebResourceURL": "https://example.com/r%d-%s-%d.%s"
+             % (seed, tag, i, ext),
+             "WebResourceFrameName": ""}
+            for i, (mt, ext, d) in enumerate(parts)]
+    html = gen_waraw_html(rng, style_el, ld_size, js_size, html_total)
+    main = {"WebResourceData": html, "WebResourceMIMEType": "text/html",
+            "WebResourceURL": "https://example.com/a%d-%s" % (seed, tag),
+            "WebResourceTextEncodingName": "utf-8"}
+    d = {}
+    # Insertion order = file order (sort_keys=False): subs first, main last
+    # (RAW3 reverses: main first).
+    if main_first:
+        d["WebMainResource"] = main
+        d["WebSubresources"] = subs
+    else:
+        d["WebSubresources"] = subs
+        d["WebMainResource"] = main
+    return plistlib.dumps(d, fmt=plistlib.FMT_BINARY, sort_keys=False)
+
+
 def corpus_for_seed(seed, tier):
     """Deterministic input list for one seed. Yields (input_id, bytes)."""
     rng = random.Random(seed)
@@ -442,6 +672,18 @@ def corpus_for_seed(seed, tier):
         for tag, target, rndsz, subs in WA_SHAPES:
             yield (f"s{seed:02d}-wa{tag}",
                    gen_webarchive(rng, seed, tag, target, rndsz, subs))
+        return
+    elif tier == "webarchive-raw":
+        # WARAW: 6 bplist vectors/seed (raw0 exact ~750K, raw1 0.5x,
+        # raw2 2x, raw3 main-first, raw4 blob-count sweep, raw5 no-json)
+        # + html8m pure-HTML addendum case (8 MiB).
+        for tag, kw in waraw_shapes(seed):
+            if kw is None:
+                yield (f"s{seed:02d}-wr{tag}",
+                       gen_waraw_html8m(rng, WARAW_HTML8M))
+            else:
+                yield (f"s{seed:02d}-wr{tag}",
+                       gen_waraw_plist(rng, seed, tag, **kw))
         return
     else:
         raise ValueError(tier)
@@ -624,7 +866,8 @@ def main():
     ap.add_argument("--selectors", default="e05",
                     help="comma hex list, e.g. e00,e01,e05,e09")
     ap.add_argument("--tier", default="full",
-                    choices=("smoke", "full", "large", "webarchive"))
+                    choices=("smoke", "full", "large", "webarchive",
+                             "webarchive-raw"))
     ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
