@@ -175,6 +175,10 @@ static size_t gen_html(uint8_t *p, size_t size, uint32_t seed)
 		n += (size_t)ln;
 		i++;
 	}
+	/* Space-fill the unwritten tail: fixtures must not depend on
+	 * malloc garbage (deterministic across allocator states). */
+	while (n < size)
+		p[n++] = (uint8_t)' ';
 	return n;
 }
 
@@ -194,6 +198,146 @@ static uint8_t *build_desert(size_t desert, size_t html, size_t *out_n)
 	for (i = 0u; i < desert; i++)
 		p[pre + i] = xs_next();
 	gen_html(p + pre + desert, html, 0xA715EEDu & 0xFFFFFFFFu);
+	*out_n = n;
+	return p;
+}
+
+/* FIX2 fixtures. Mid-fire: structured low-distinct takeless header
+ * (160-symbol non-b64 random: distinct<=160, b64~=0) between the
+ * prefix takes and the desert, so the gap START samples structured
+ * (d0<224, fix1 skips) but the gap MID samples desert (dm=256, v2
+ * fires). Raw3like: html head + rnd desert + json + rnd tail: pass-1
+ * goes terminal-blind (stride jumps the json), p0skip holds, and only
+ * v2 synthetic window cuts rescue the json takes. */
+static void gen_struct160(uint8_t *p, size_t size, uint32_t seed)
+{
+	size_t i;
+
+	xs_seed(seed);
+	for (i = 0u; i < size; i++) {
+		unsigned v = xs_next() % 160u;
+		p[i] = (v < 32u) ? (uint8_t)v : (uint8_t)(v - 32u + 128u);
+	}
+}
+
+static size_t gen_json(uint8_t *p, size_t size, uint32_t seed)
+{
+	size_t n = 0u;
+	unsigned i = 0u;
+
+	xs_seed(seed);
+	while (n < size) {
+		char line[160];
+		int ln;
+		size_t k;
+
+		ln = snprintf(line, sizeof(line),
+			      "{\"id\":%u,\"name\":\"%s-%s\",\"tags\":[\"%s\",\"%s\",%u]}\n",
+			      i, W[xs_next() % 15u], W[xs_next() % 15u],
+			      W[xs_next() % 15u], W[xs_next() % 15u],
+			      (unsigned)(xs_next() % 1000));
+		if (ln <= 0 || n + (size_t)ln > size)
+			break;
+		for (k = 0u; k < (size_t)ln; k++)
+			p[n + k] = (uint8_t)line[k];
+		n += (size_t)ln;
+		i++;
+	}
+	return n;
+}
+
+static uint8_t *build_midfire(size_t *out_n)
+{
+	static const char PRE[] =
+		"<?xml version=\"1.0\"?><plist><dict><key>WebMainResource</key>";
+	size_t pre = sizeof(PRE) - 1u;
+	size_t hd = 40960u, desert = 600000u, html = 102400u;
+	size_t n = pre + hd + desert + html, i;
+	uint8_t *p = malloc(n ? n : 1);
+
+	if (!p)
+		return NULL;
+	memcpy(p, PRE, pre);
+	gen_struct160(p + pre, hd, 0xEADC0DEu);
+	xs_seed(0xDE5E9711u);
+	for (i = 0u; i < desert; i++)
+		p[pre + hd + i] = xs_next();
+	gen_html(p + pre + hd + desert, html, 0xA715EEDu & 0xFFFFFFFFu);
+	*out_n = n;
+	return p;
+}
+
+static uint8_t *build_raw3like(size_t *out_n)
+{
+	size_t html = 102400u, desert = 590000u, tail = 81920u;
+	size_t jsonsz = 2048u;
+	size_t n = html + desert + jsonsz + tail, i;
+	uint8_t *p = malloc(n ? n : 1);
+	size_t jn;
+
+	if (!p)
+		return NULL;
+	gen_html(p, html, 0xB00CB00Cu & 0xFFFFFFFFu);
+	xs_seed(0xDE5E9711u);
+	for (i = 0u; i < desert; i++)
+		p[html + i] = xs_next();
+	jn = gen_json(p + html + desert, jsonsz, 0x450450u);
+	for (i = jn; i < jsonsz; i++)
+		p[html + desert + i] = (uint8_t)' ';
+	xs_seed(0x7A1507A1u);
+	for (i = 0u; i < tail; i++)
+		p[html + desert + jsonsz + i] = xs_next();
+	*out_n = n;
+	return p;
+}
+
+static uint8_t *build_b64start(size_t *out_n)
+{
+	static const char B64[] =
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	size_t hd = 20480u, desert = 600000u, html = 102400u;
+	size_t n = hd + desert + html, i;
+	uint8_t *p = malloc(n ? n : 1);
+
+	if (!p)
+		return NULL;
+	xs_seed(0xB64B64B6u & 0xFFFFFFFFu);
+	for (i = 0u; i < hd; i++)
+		p[i] = (uint8_t)B64[xs_next() & 63];
+	xs_seed(0xDE5E9711u);
+	for (i = 0u; i < desert; i++)
+		p[hd + i] = xs_next();
+	gen_html(p + hd + desert, html, 0xA715EEDu & 0xFFFFFFFFu);
+	*out_n = n;
+	return p;
+}
+
+static uint8_t *build_shortdes(size_t *out_n)
+{
+	size_t desert = 122880u, html = 61440u;
+	size_t n = desert + html, i;
+	uint8_t *p = malloc(n ? n : 1);
+
+	if (!p)
+		return NULL;
+	xs_seed(0xDE5E9711u);
+	for (i = 0u; i < desert; i++)
+		p[i] = xs_next();
+	gen_html(p + desert, html, 0xA715EEDu & 0xFFFFFFFFu);
+	*out_n = n;
+	return p;
+}
+
+static uint8_t *build_purerand(size_t *out_n)
+{
+	size_t n = 204800u, i;
+	uint8_t *p = malloc(n ? n : 1);
+
+	if (!p)
+		return NULL;
+	xs_seed(0xDE5E9711u);
+	for (i = 0u; i < n; i++)
+		p[i] = xs_next();
 	*out_n = n;
 	return p;
 }
@@ -360,11 +504,175 @@ static void test_small_transition(void)
 	free(src);
 }
 
+/* FIX2 behavior pins (between pre-fix and post-fix sizes):
+ * midfire-e01 677000 (base 691078, fix1/v2 664956);
+ * midfire-e05 672000 (base/fix1 684701, v2 660953);
+ * raw3like-e05 693700 (base/fix1 693918, v2 693497).
+ * raw3like-e01 is roundtrip-only (L1 conv keeps 696742, +248 over
+ * base/fix1 696494: conv-to-slightly-worse-valid, ungated shape). */
+#define PIN_MIDFIRE_E01 677000u
+#define PIN_MIDFIRE_E05 672000u
+#define PIN_RAW3LIKE_E05 693700u
+/* No-fire guard: b64-start veto must NOT rescue (v2 == base 638643;
+ * a broken veto would rescue toward ~618K like midfire-e05). */
+#define PIN_B64START_E05 632000u
+
+static void test_fix2_pin(const char *tag, uint8_t *src, size_t n,
+			  int level, size_t pin)
+{
+	char name[96], detail[192];
+	size_t out = 0u;
+
+	snprintf(name, sizeof(name), "wa103-fix2 %s pin", tag);
+	if (!roundtrip_ok(src, n, level, &out)) {
+		t_fail(name, "roundtrip failed");
+		return;
+	}
+	printf("INFO  %s :: n=%lu out=%lu pin=%lu\n", name,
+	       (unsigned long)n, (unsigned long)out,
+	       (unsigned long)pin);
+	if (pin == 0u) {
+		snprintf(detail, sizeof(detail),
+			 "uncalibrated (out=%lu)", (unsigned long)out);
+		t_fail(name, detail);
+	} else if (out <= pin) {
+		t_pass(name);
+	} else {
+		snprintf(detail, sizeof(detail),
+			 "out=%lu exceeds pin=%lu",
+			 (unsigned long)out, (unsigned long)pin);
+		t_fail(name, detail);
+	}
+}
+
+static void test_fix2_nofire(const char *tag, uint8_t *src, size_t n,
+			     int level, size_t thresh)
+{
+	char name[96], detail[192];
+	size_t out = 0u;
+
+	snprintf(name, sizeof(name), "wa103-fix2 %s nofire", tag);
+	if (!roundtrip_ok(src, n, level, &out)) {
+		t_fail(name, "roundtrip failed");
+		return;
+	}
+	printf("INFO  %s :: n=%lu out=%lu thresh=%lu\n", name,
+	       (unsigned long)n, (unsigned long)out,
+	       (unsigned long)thresh);
+	if (thresh == 0u) {
+		snprintf(detail, sizeof(detail),
+			 "uncalibrated (out=%lu)", (unsigned long)out);
+		t_fail(name, detail);
+	} else if (out > thresh) {
+		t_pass(name);
+	} else {
+		snprintf(detail, sizeof(detail),
+			 "out=%lu at/under thresh=%lu (fired?)",
+			 (unsigned long)out, (unsigned long)thresh);
+		t_fail(name, detail);
+	}
+}
+
+static void test_fix2(void)
+{
+	uint8_t *src;
+	size_t n;
+
+	src = build_midfire(&n);
+	if (!src) {
+		t_fail("wa103-fix2 midfire build", "oom");
+	} else {
+		test_fix2_pin("midfire-e01", src, n, 0xE01,
+			      PIN_MIDFIRE_E01);
+		test_fix2_pin("midfire-e05", src, n, 0xE05,
+			      PIN_MIDFIRE_E05);
+		free(src);
+	}
+	src = build_raw3like(&n);
+	if (!src) {
+		t_fail("wa103-fix2 raw3like build", "oom");
+	} else {
+		char name[96];
+		size_t out = 0u;
+
+		snprintf(name, sizeof(name),
+			 "wa103-fix2 raw3like-e01 roundtrip");
+		if (!roundtrip_ok(src, n, 0xE01, &out)) {
+			t_fail(name, "roundtrip failed");
+		} else {
+			printf("INFO  %s :: n=%lu out=%lu\n", name,
+			       (unsigned long)n, (unsigned long)out);
+			t_pass(name);
+		}
+		test_fix2_pin("raw3like-e05", src, n, 0xE05,
+			      PIN_RAW3LIKE_E05);
+		free(src);
+	}
+	src = build_b64start(&n);
+	if (!src) {
+		t_fail("wa103-fix2 b64start build", "oom");
+	} else {
+		test_fix2_nofire("b64start-e05", src, n, 0xE05,
+				 PIN_B64START_E05);
+		free(src);
+	}
+	src = build_shortdes(&n);
+	if (!src) {
+		t_fail("wa103-fix2 shortdes build", "oom");
+	} else {
+		/* Short-desert shape (122880 desert extends to a 132378
+		 * gap: fires, but conv-stable, output == base on all
+		 * libs): roundtrip smoke only. The 128K length floor
+		 * itself is proven by s07-wa1m (82K) byte-identity in
+		 * the WA gate. */
+		char name[96];
+		size_t out = 0u;
+
+		snprintf(name, sizeof(name),
+			 "wa103-fix2 shortdes-e05 roundtrip");
+		if (!roundtrip_ok(src, n, 0xE05, &out)) {
+			t_fail(name, "roundtrip failed");
+		} else {
+			printf("INFO  %s :: n=%lu out=%lu\n", name,
+			       (unsigned long)n, (unsigned long)out);
+			t_pass(name);
+		}
+		free(src);
+	}
+	src = build_purerand(&n);
+	if (!src) {
+		t_fail("wa103-fix2 purerand build", "oom");
+	} else {
+		char name[96], detail[192];
+		size_t out = 0u;
+
+		snprintf(name, sizeof(name),
+			 "wa103-fix2 purerand-e05 store");
+		if (!roundtrip_ok(src, n, 0xE05, &out)) {
+			t_fail(name, "roundtrip failed");
+		} else {
+			printf("INFO  %s :: n=%lu out=%lu\n", name,
+			       (unsigned long)n, (unsigned long)out);
+			if (out >= n) {
+				t_pass(name);
+			} else {
+				snprintf(detail, sizeof(detail),
+					 "out=%lu < n=%lu (takes?!)",
+					 (unsigned long)out,
+					 (unsigned long)n);
+				t_fail(name, detail);
+			}
+		}
+		free(src);
+	}
+}
+
 int main(void)
 {
 	test_distinct();
 	test_desert_pins();
 	test_small_transition();
+	test_fix2();
 	printf("wa103-desert: %d passed, %d failed\n", g_pass, g_fail);
 	return g_fail ? 1 : 0;
 }
