@@ -1583,6 +1583,20 @@ Fixes, each gated 0-new on full/holdout/fresh/large/WA:
   10 MB raw-desert E05 (+1.49%) wants an adaptive cap
   (E01 IDENT there). The 5 fresh + 46 XL + 143 WA
   residuals are unchanged from 1.0.2.
+- WA103-FIX3 (invariant close): the 14 residual
+  window-sum violations (8 e00-raw1 at ~1.011x, 3 converged
+  L1/L5 straddles, 3 e09 with ~600 discarded takes) all come
+  from one whole-file block spanning the desert->structured
+  transition (proven: a 2-part split at the HTML edge beats
+  the 6-window sum by 1.1 KB on e00). An entropy-transition
+  scan cuts H3 GEN blocks and the e00 u20 schedule at the
+  refined edge, qualifier-gated to desert-head shapes (0
+  gated-tier fires; L9 parse/conv untouched, only framing
+  cuts). Invariant 210/224 -> 224/224 strict; size stays
+  224/224. Sanctioned tradeoff: exact-shape e00/e01
+  byte-identity yields to smaller-than-Apple (forced cut
+  cannot coincide with take-anchored cuts; e00 has no
+  take-cuts at all). Size-bound fidelity kept everywhere.
 - B5: version 1.0.3 (behavior-neutral bump: macros unused
-  outside the header, so the merge-tip gates carry over;
-  units re-verified green post-bump before export).
+  outside the header; fix3 follow-up re-gated everything
+  first-hand at the merge tip, units green, before export).

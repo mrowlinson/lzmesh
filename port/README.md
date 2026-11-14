@@ -16,8 +16,8 @@ linked. Buffer API only — no streaming API provided.
 
 Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
 
-As of 2026-11-14, 1.0.3 raw-webarchive conformance at `f5fc63b31`.
-`make unit`: 54/54 test binaries exit 0, fail=0 (XFAIL/XPASS lines
+As of 2026-11-14, 1.0.3 raw-webarchive conformance at `ffba1ac93`.
+`make unit`: 55/55 test binaries exit 0, fail=0 (XFAIL/XPASS lines
 never fail the gate). Vector fixtures: 25 .bin + manifest
 (26 files, unchanged).
 
@@ -36,14 +36,13 @@ never fail the gate). Vector fixtures: 25 .bin + manifest
   IDENT). Seeds 0–7, 200k–1.5m binary-plist webarchives
   x 6 shapes. Unchanged from 1.0.2 (same 143).
 - Webarchive-raw tier (new in 1.0.3): 224 cells, 0 size-bound
-  fails (e00 56/56 IDENT). Seeds 0–7, bplist00 webarchives
-  with raw NSData subresources x 6 shapes (exact 750k,
-  0.5x, 2x, html-first, blob-sweep, no-json) plus an 8 MB
-  pure-HTML shape, e00/e01/e05/e09. Worst positive passes
-  via the 1% bound (e09 +5660 B +0.85% s05-wrraw3).
+  fails (e00 all ≤ Apple, smaller via content cuts). Seeds 0–7,
+  bplist00 webarchives with raw NSData subresources x 6 shapes
+  (exact 750k, 0.5x, 2x, html-first, blob-sweep, no-json) plus
+  an 8 MB pure-HTML shape, e00/e01/e05/e09. Worst positive
+  passes via the 1% bound (e09 +5660 B +0.85% s05-wrraw3).
   Window-sum invariant (whole vs own 64 KiB windows +1%):
-  210/224 strict (11 at Apple parity on the 0.5x shape,
-  3 size-passing e09 cells, L9 untouched by design).
+  224/224 strict PASS, 0 violations.
 
 Method: black-box byte-identity battery, port vs Apple oracle:
 
@@ -75,8 +74,7 @@ Plus the 46 large-tier micro-gaps (mixedseg 21, repnoise 15,
 json 5, alphabet 3, html 1, prose 1; finder long-tail,
 documented in RELEASE-NOTES.md), the 143 webarchive-tier byte
 diffs (allowed under the consumer size rule; 0 size-bound
-fails), and the 14 webarchive-raw invariant notes (11 Apple
-parity + 3 e09, documented in RELEASE-NOTES.md).
+fails).
 
 ## Performance
 

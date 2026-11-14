@@ -19,12 +19,14 @@ match. Root cause: pass-1 parse goes take-blind after long
 (580 KB+) random deserts (skip stride + landing-only inserts),
 framing tens of KB of HTML as RAW; the fixpoint re-parse finds
 the takes but stock cap=2 / rich-only cuts / conv-or-blind
-fail-safe discards them. Existing gates byte-identical:
-full corpus (12784/0) and holdout (3008/0) still green, same
-5 pre-existing fresh-slice diffs, same 46 XL micro-gaps, same
-143 WA byte diffs. New `webarchive-raw` battery tier (8 seeds
-x 7 shapes x 4 levels, 224 cells incl. an 8 MB pure-HTML
-shape) gates the fixes: 0 size-bound fails (e00 56/56 IDENT).
+fail-safe discards them; residual straddlers come from
+whole-file blocks spanning desert->structured transitions.
+Existing gates byte-identical: full corpus (12784/0) and
+holdout (3008/0) still green, same 5 pre-existing fresh-slice
+diffs, same 46 XL micro-gaps, same 143 WA byte diffs. New
+`webarchive-raw` battery tier (8 seeds x 7 shapes x 4 levels,
+224 cells incl. an 8 MB pure-HTML shape) gates the fixes:
+0 size-bound fails, window-sum invariant 224/224.
 
 ### Added
 
@@ -40,6 +42,9 @@ shape) gates the fixes: 0 size-bound fails (e00 56/56 IDENT).
 - `tests/unit/test_wa103_desert.c`: 17 pins (qualifier
   distinct/b64/post-gap geometry, midfire + raw3like rescue
   paths, roundtrips); pins fail on the 1.0.2 library.
+- `tests/unit/test_fix3_cut.c`: 25 pins for the
+  entropy-transition cuts (edge geometry, all four levels,
+  roundtrips); size pins fail on the pre-fix3 library.
 
 ### Fixed
 
@@ -53,17 +58,27 @@ shape) gates the fixes: 0 size-bound fails (e00 56/56 IDENT).
   E01 702043 -> 655000 byte-identical to Apple, E05 701999
   -> 651006 (-0.27%); 2x-scale and html-first shapes fixed
   the same way (63 -> 0 tier fails).
+- Window-sum invariant 14 -> 0 (WA103-FIX3): an
+  entropy-transition scan (128K+ high-entropy span followed
+  by a low span, edge refined to ~150 B) cuts H3 GEN blocks
+  (L1/L5/L9 sea T-cuts + tail subdivision) and the e00 u20
+  schedule at desert->structured boundaries, qualifier-gated
+  to desert-head shapes (raw3/html8m/all gated tiers
+  byte-identical). Whole-file blocks no longer straddle the
+  transition windows cut. Tradeoff, sanctioned: exact-shape
+  e00/e01 byte-identity yields to smaller-than-Apple
+  (e01 655000 -> 650440, -0.7%); size bound holds on all
+  224 cells.
 - Window-sum invariant: whole-file vs own 64 KiB windows
-  79 -> 14 violations (11 at Apple parity on the 0.5x
-  shape, 3 size-passing e09 cells where L9 is untouched
-  by design).
+  79 -> 0 violations (strict PASS on all 224 cells).
 
 ### Notes
 
-- Speed (exact 750 KB shape, same box): e05 encode recovered
-  61.6 -> 80.0 MiB/s in-process; e01 169.5 -> 125.4 MiB/s
-  (fixpoint cost, bounded to desert-blind inputs —
-  non-desert inputs measure 0.98-1.17x, noise).
+- Speed (exact 750 KB shape, same box, in-process): e05
+  encode 61.6 -> ~69 MiB/s (recovered, was 80.0 pre-fix3;
+  transition scan + cuts cost a few ms); e01 169.5 ->
+  ~108 MiB/s (fixpoint + cut cost, bounded to desert-blind
+  inputs — non-desert inputs measure 0.92-1.17x, noise).
   Gated R28 text/mixed matrix untouched (identical path).
 - Open: the consumer 10 MB pure-HTML +140 B instance did not
   reproduce in ~1400 encodes (stock <= Apple+2.5 KB on every
