@@ -1,5 +1,47 @@
 # LZMESH Cleanroom — Session Resume
 
+## Conformance patch 1.0.1 LANDED (2026-11-14)
+
+Owner request 2026-11-14 (consumer conformance run vs Apple on
+macOS 27: large-input encoder collapse + 65/348 byte diffs +
+possible parse stall; decode fine) is DONE in 10 commits on
+detached HEAD:
+
+- `cbd1011d9` battery tier large (XL 256K-2M x 13 shapes, 320
+  cells; corpus-only), `ac24edffd` XL-SEACUT/XL-SEANEW (giant/
+  long-NEW sea splits), `8bf833b64` XL-RAZOR (dead pad rule
+  removal), `280b6dca3` XL-G1T2 (TIER-2 on actual G1 bytes),
+  `6e621f20f` H6-SHADOW (visibility fresh6 + NMAX 2M),
+  `66d034365` XL-RECLAIM (k-runs to u37 GEN) + m22 pin flip,
+  `f68bf9a01` XL-AASP (pad tok-last scope), `acf95537b` XL-J1CAP
+  (4096-link chain cap) + test_parse_bound, `517b3e1b7` version
+  1.0.1 (GATED HEAD), `50b4d7303` port README gate (docs HEAD).
+- Gate at `acf95537b` (= `517b3e1b7`, version bump is
+  behavior-neutral: macros unused, units green post-bump): full
+  12784/0 PASS, holdout 3008/0 PASS, fresh 5 pre-existing 0 NEW
+  (byte-identical to 1.0.0), XL 274/320 IDENT with 46 small
+  ENC_DIFFs (<=329 B, 0 STORED; baseline 83 incl 38 STORED),
+  49/49 unit binaries exit 0.
+- Export: `port/release/export.sh 50b4d7303` → 1987 files,
+  tree `3fed11d1...f3fd4fc8`, LICENSE 0BSD, units green inside,
+  re-export byte-identical.
+- wasm32: 47/47 runnable suites pass (node), 160/160 enc +
+  160/160 dec vs native. NDK absent (decoder codegen 48344 B,
+  encoder needs sysroot — same as 1.0.0). Concurrency 1184/0.
+- Fuzz evidence (scratch `$TMPDIR/lg1114`, mine): krunfuzz 238
+  cases x3 levels (478 fixed transitions, 0 regressions, 0
+  residues), H6 planted-fresh6 90/90 IDENT, K5-probe 39/40
+  (1 pre-existing 7B marginal), tail-sweep 50 cases 0 collapses,
+  J1CAP census 4789 e01 encodes (max 389 links/query).
+- Open frontiers: 46 XL micro-gaps (finder long-tail), 5 fresh
+  diffs, k5t27-class marginal keeps, K5-hidden in H6-SHADOW
+  (theoretical), NDK-on-device run, BE execution. Scratch:
+  `$TMPDIR` (`/Volumes/NVME` backed); wasi-sdk 24 unpacked there
+  (reusable); wasm101/ + export101/ build records kept there.
+- Next session: pick up at `50b4d7303` (docs HEAD).
+
+---
+
 ## Production cut 1.0.0 LANDED (2026-11-14)
 
 Owner request 2026-11-14 (finish for ArticleKit: Apple/Android/Web)
