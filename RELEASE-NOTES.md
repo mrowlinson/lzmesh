@@ -11,14 +11,16 @@ change. Every previously gated cell is byte-identical to 1.0.4.
 - Gated code HEAD: `b72313bad` (R105-FIX: codec + tests +
   header incl. version 1.0.5; all gates below ran here
   first-hand).
-- Docs HEAD (this tree): `@@DOCSHA@@` (changelog, decisions,
+- Docs HEAD (this tree): `f6ace338b` (changelog, decisions,
   READMEs, these notes; one comment line in `lzmesh.h` past
   the gated HEAD, units re-run green).
-- Release export: `port/release/export.sh @@DOCSHA@@ <outdir>`
-  → @@NFILES@@ files, tree-sha256
-  `@@TREESHA@@`,
+- Release export: `port/release/export.sh f6ace338b <outdir>`
+  → 1997 files, tree-sha256
+  `28641febb2ca9f4e245657358a80ed5a0e5d0fc3a279e26fdb78b00a75e803c6`,
   0BSD LICENSE included, `make unit` exit 0 with zero warnings
-  in the exported tree (re-export byte-identical).
+  in the exported tree (re-export byte-identical). Exported
+  copy for the consumer sessions:
+  `/Volumes/NVME/articlekit-ws/lanes/lzmesh-fable-1115/export/`.
 
 ## Findings fixed (vs 76ebb9049 / 1.0.4)
 

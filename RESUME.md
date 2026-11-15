@@ -27,8 +27,8 @@ fast-forwarded into the main checkout's detached HEAD:
   Symbols 5. arm64 enc.o 239184 / dec.o 46440; wasm32
   218153 / 64488; android dec 47120. wasm32 56/56 suites
   (wasmtime 50.0.1), parity 96/96 enc + 96/96 dec.
-- Export: `port/release/export.sh @@DOCSHA@@` → @@NFILES@@
-  files, tree `@@TREESHORT@@`, re-export byte-identical,
+- Export: `port/release/export.sh f6ace338b` → 1997
+  files, tree `28641feb...5e803c6`, re-export byte-identical,
   units green inside.
 - Evidence (lane scratch, NVME):
   `/Volumes/NVME/articlekit-ws/lanes/lzmesh-fable-1115/`
