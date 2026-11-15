@@ -5,9 +5,9 @@
 Owner request 2026-11-15 ("quick pass on lzmesh-cleanroom and
 fix or enhance anything it finds ... then integrate the newer
 version into all the apps") is DONE on the codec side in 1 fix
-commit + docs, on a detached worktree at
-`/Volumes/NVME/articlekit-ws/lanes/lzmesh-fable-1115/wt`,
-fast-forwarded into the main checkout's detached HEAD:
+commit + docs, on a detached worktree (removed after the
+fast-forward into the main checkout's detached HEAD; no
+branch points at the tip yet):
 
 - `b72313bad` R105-FIX (GATED HEAD; version 1.0.5 inside):
   decoder Q1 lane-head gate removed (refused 204 valid streams
@@ -33,7 +33,8 @@ fast-forwarded into the main checkout's detached HEAD:
 - Evidence (lane scratch, NVME):
   `/Volumes/NVME/articlekit-ws/lanes/lzmesh-fable-1115/`
   `gates/run1/` (battery + waraw rows), `gates/unit*.log`,
-  `wasm/` (suites + parity), `fuzz/` (hermetic harnesses
+  `wasm/` (build/run scripts + parity cell logs; suite
+  binaries pruned), `fuzz/` (hermetic harness sources
   dfuzz/efuzz/zhunt*.c, captured failing plains).
 - How the defects were found (repeatable): mutate/roundtrip
   seeded run-shaped, sparse, periodic, skewed-iid and
