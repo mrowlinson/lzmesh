@@ -9,6 +9,106 @@ No version number or date is claimed below until the coordinator decides.
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-11-15
+
+Robustness patch over 1.0.4 from a review pass (owner
+request): hermetic ASan/UBSan mutation fuzz of the decoder
+plus encode/decode roundtrip sweeps over seeded synthetic
+inputs (run-shaped, sparse, periodic, skewed iid alphabets,
+text-like; 1 B-2 MB), every finding confirmed black-box
+against the Apple oracle CLI (macOS 27). Five defects, all on
+paths the batteries do not reach: the decoder refused valid
+streams, two L1 encoder arms wrote undecodable streams,
+encode returned 0 on valid input, and one finder loop read a
+byte past the source. No format change; every previously
+gated cell is byte-identical (full 12784/0, holdout 3008/0,
+same 5 fresh diffs, same 46 XL micro-gaps, same 143 WA byte
+diffs, waraw 672/672 size + invariant).
+
+### Added
+
+- `tests/unit/test_r105_fable.c`: 34 pins — 8 vectors
+  (seeded plains + recorded oracle streams; decode of the
+  oracle stream, encode byte-identity, roundtrip), 7 R12
+  fold rows, a src+6-capacity sweep (6000 run-shaped
+  plains x 4 levels: nonzero, <= src+6, roundtrip), 2 H6
+  multi-block pins (oracle size + FNV-1a/64). 26 fail on
+  the 1.0.4 library.
+- `tests/unit/test_p5_wordload.c`: guard-page pin through
+  `lzmesh_encode` (1500 plains x 4 levels ending at a
+  PROT_NONE page); faults on 1.0.4.
+
+### Fixed
+
+- Decoder refused valid streams (Q1 gate): the u6v
+  lane-head gate (exactly-N active tags + 51B L0 field
+  rules, inferred from refused mutants only) fired on
+  entropy-coded data. 204 valid streams in 9.4M run-shaped
+  cells of 50-300 B were rejected (decode 0) although the
+  bytes equal the oracle's encode and the oracle decodes
+  them; every FAIL leg of the gate had false positives.
+  Gate removed. Malformed lanes still fail closed in
+  Huffman build/decode and the end checks; refusal of
+  damaged streams is best-effort (no checksum in the
+  format).
+- L1 single-block lit-HUF multitok (G4/u35m) wrote a lit0
+  terminator token when the last take ended exactly at n:
+  a token after the block's last byte, refused by every
+  decoder including the oracle's (33 cases in the same
+  sweep). The terminator is dropped; all 33 are now
+  byte-identical to the oracle.
+- L1 multi-block lit-HUF multitok (H6/u35m6) wrote the
+  terminator literal run one short on a first block that
+  holds a take (implicit byte0 subtracted twice): wblk !=
+  ds, undecodable (16-140 KB skewed-alphabet inputs, 9 of
+  3000 in one seed). Fixed; all 11 captured cases are now
+  byte-identical to the oracle. Exact-end blocks (terminator
+  run 0) now decline instead of framing a terminator.
+- `lzmesh_encode` returned 0 on valid input at 0xE05/0xE09
+  (R12/u21): the layout accepted a literal-fold with no
+  run-escape byte (every long run <= 9) that emit cannot
+  write, e.g. `A`x8 then 5x `" AAAAAA"`. The layout now
+  declines the shape; 14 of 21 probed cases become
+  byte-identical to the oracle, the rest are valid.
+- 1-byte source over-read in the L5/L9 finder span insert
+  (`lzmesh_i5_span`): fused 8-byte loads ran to i+7<=size.
+  Bound is i+8<=size; the last position takes the 7-byte
+  load (same hashes and stores, bytes unchanged). Could
+  fault when src ends at an unmapped page.
+
+### Changed
+
+- Last resort in `lzmesh_encode`: a dispatch arm that
+  selects COMP but emits nothing now returns the single
+  RAW block when `dst_capacity >= src_size + 6`, instead of
+  0. Reachable only where 1.0.4 returned 0.
+- `lzmesh.h` / `docs/API.md`: capacity contract (encode
+  needs working room beyond its output; size dst at
+  src + src/8 + 4096; never 0 at >= src + 6), decode
+  notes for untrusted input (bounds-checked, best-effort
+  rejection, cap the declared size before allocating);
+  API.md level values and version block refreshed.
+
+### Notes
+
+- Fuzz evidence (lane scratch, not shipped): decoder
+  mutation fuzz under ASan+UBSan, ~24M mutated decodes
+  (bit flips, byte sets, truncations, header/footer-biased;
+  ~15M of them on the final decoder) over streams from 5
+  input families at all four levels, dst exactly sized: 0
+  reports. Encoder: tight-capacity
+  runs and malloc-failure injection at every allocation
+  (~25K injections): no overrun, no leak, every nonzero
+  output roundtrips. Roundtrip sweeps on the final tree:
+  ~7M cells, 0 failures (1.0.4: 237 in 9.4M on the
+  run-shaped family alone).
+- Decoder object shrinks (arm64 47416 -> 46440 B); the
+  1.0.0-1.0.4 "decoder untouched" streak ends here.
+- Open (unchanged): 5 fresh diffs, 46 XL micro-gaps, 143
+  WA byte diffs, waraw residuals as in 1.0.4. `make clean`
+  removes the tracked `results/` dir in the dev repo
+  (export tree unaffected): not changed here.
+
 ## [1.0.4] - 2026-11-14
 
 Conformance patch over 1.0.3, driven by a second-consumer

@@ -1,5 +1,58 @@
 # LZMESH Cleanroom — Session Resume
 
+## Robustness patch 1.0.5 LANDED (2026-11-15)
+
+Owner request 2026-11-15 ("quick pass on lzmesh-cleanroom and
+fix or enhance anything it finds ... then integrate the newer
+version into all the apps") is DONE on the codec side in 1 fix
+commit + docs, on a detached worktree at
+`/Volumes/NVME/articlekit-ws/lanes/lzmesh-fable-1115/wt`,
+fast-forwarded into the main checkout's detached HEAD:
+
+- `b72313bad` R105-FIX (GATED HEAD; version 1.0.5 inside):
+  decoder Q1 lane-head gate removed (refused 204 valid streams
+  in a 9.4M-cell sweep), G4 exact-end terminator dropped (was
+  undecodable), H6 first-block terminator run off-by-one fixed
+  (was undecodable), R12 fold-without-escape declined (encode
+  returned 0), RAW last resort in `lzmesh_encode`, i5_span
+  8-byte load bound (1-byte over-read). New
+  `tests/unit/test_r105_fable.c` (34 pins, 26 fail on 1.0.4)
+  + guard-page encode pin in `test_p5_wordload.c`.
+- Gate at `b72313bad`: full 12784/0 PASS, holdout
+  3008/0 PASS, fresh 5 pre-existing 0 NEW, XL same 46, WA
+  same 143, WA-RAW 672 0 size fails + invariant 672/672 —
+  every findings/rows file byte-identical to the 1.0.4
+  anchors (`/Volumes/NVME/lzmesh-cleanroom-ws/wa104/sweep/`
+  `tip-631635446/`). Units 58/58, 1217 PASS, 0 warnings.
+  Symbols 5. arm64 enc.o 239184 / dec.o 46440; wasm32
+  218153 / 64488; android dec 47120. wasm32 56/56 suites
+  (wasmtime 50.0.1), parity 96/96 enc + 96/96 dec.
+- Export: `port/release/export.sh @@DOCSHA@@` → @@NFILES@@
+  files, tree `@@TREESHORT@@`, re-export byte-identical,
+  units green inside.
+- Evidence (lane scratch, NVME):
+  `/Volumes/NVME/articlekit-ws/lanes/lzmesh-fable-1115/`
+  `gates/run1/` (battery + waraw rows), `gates/unit*.log`,
+  `wasm/` (suites + parity), `fuzz/` (hermetic harnesses
+  dfuzz/efuzz/zhunt*.c, captured failing plains).
+- How the defects were found (repeatable): mutate/roundtrip
+  seeded run-shaped, sparse, periodic, skewed-iid and
+  text-like inputs in-process; confirm each failure with the
+  oracle CLI (encode identity, cross-decode). The batteries'
+  shape wheels miss these arms (u21 fold, u35m/u35m6, 51B
+  lane geometry).
+- Open frontiers (unchanged): 5 fresh diffs, 46 XL
+  micro-gaps, 143 WA byte diffs, X001 +1.0099%, e09 canary,
+  k5t27 keeps, K5-hidden, NDK-on-device, BE, scratch HOLD.
+  New: small run-shaped inputs show more valid byte diffs
+  vs Apple (hand family 847/1200 IDENT); wire the scratch
+  fuzzers as release-checklist gate 6; `make clean` removes
+  tracked `port/results/` in the dev repo.
+- Integration into ArticleKit / Cleaner / Android / Web is
+  owned by those sessions (export dir in RELEASE-NOTES.md).
+
+---
+
 ## Interleaved/TRW conformance 1.0.4 LANDED (2026-11-14)
 
 Owner request 2026-11-14 (second-consumer run vs Apple

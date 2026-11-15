@@ -1617,3 +1617,42 @@ decisions, each gated 0-new on full/holdout/fresh/large/WA:
   (terminates: >=1 REP/retry; slot>3 still declines).
 - B5: version 1.0.4 (behavior-neutral bump: macros unused
   outside the header; units green post-bump before export).
+
+## Robustness patch 1.0.5 (2026-11-15, owner request)
+
+Review pass over codec + port (owner: "quick pass ... fix or
+enhance anything it finds"). Method: hermetic seeded inputs
+only, ASan/UBSan mutation fuzz + roundtrip sweeps, each
+finding confirmed black-box vs the oracle CLI. Decisions:
+
+- Q1 gate REMOVED (decoder): valid-stream acceptance outranks
+  mutant-refusal parity. The gate modeled refusals seen on
+  mutants; the oracle accepts 204 valid streams it refused
+  (9.36M-cell run-shaped sweep; the fix commit message says
+  8.6M, miscounted). Over-accepting a damaged stream is the
+  benign direction for a format with no checksum.
+  `test_m31_q1_gate.c` / `test_m31_q1_skip.c` are unchanged
+  and still pass (their forges fail closed downstream).
+- G4 exact-end: drop the terminator token (oracle-identical
+  33/33) rather than decline the arm.
+- H6 first-block take: terminator run = ds - le_end (cpos0
+  applies only when no take precedes); oracle-identical
+  11/11. H6 exact-end (terminator run 0): decline, not
+  re-frame (multi-pass plan/measure/emit; no oracle-pinned
+  shape; later arms own the input).
+- R12 fold with no run-escape: decline in layout (14/21
+  probed cells oracle-identical, 7 valid +6 B) over
+  completing the emit (0/21 identical).
+- RAW last resort in `lzmesh_encode`: kept narrow (only when
+  an arm returned 0 and one RAW block fits). Bytes can then
+  depend on capacity in the window where 1.0.4 returned 0;
+  callers wanting capacity-independent bytes size dst at
+  src + src/8 + 4096 (documented).
+- Not changed: encode working-room slack (output size <
+  needed capacity; documented), declared-size bomb in
+  `lzmesh_decoded_size` (caller caps; documented), `make
+  clean` deleting tracked `results/` in the dev repo,
+  release-checklist gate 6 (fuzzers still unwired; this
+  lane's harnesses are scratch).
+- B5: version 1.0.5 in the fix commit (header carries the
+  API contract text changed with the code).

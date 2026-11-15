@@ -16,8 +16,9 @@ linked. Buffer API only — no streaming API provided.
 
 Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
 
-As of 2026-11-14, 1.0.4 interleaved/TRW conformance at `631635446`.
-`make unit`: 57/57 test binaries exit 0, fail=0 (XFAIL/XPASS lines
+As of 2026-11-15, 1.0.5 robustness patch at `b72313bad` (cell
+counts and residuals identical to 1.0.4 at `631635446`).
+`make unit`: 58/58 test binaries exit 0, fail=0 (XFAIL/XPASS lines
 never fail the gate). Vector fixtures: 25 .bin + manifest
 (26 files, unchanged).
 
@@ -69,7 +70,8 @@ NOT covered — the 5 fresh-slice diffs (pre-existing since before
 - s24-n65536-alphabet e09 (lengths differ: 58594 vs 58587)
 
 The 5 are byte-identical before and after 1.0.0, 1.0.1, 1.0.2,
-1.0.3 and 1.0.4 (pre-existing, merge-inert); 0 new diffs introduced.
+1.0.3, 1.0.4 and 1.0.5 (pre-existing, merge-inert); 0 new diffs
+introduced.
 Plus the 46 large-tier micro-gaps (mixedseg 21, repnoise 15,
 json 5, alphabet 3, html 1, prose 1; finder long-tail,
 documented in RELEASE-NOTES.md), the 143 webarchive-tier byte
@@ -260,6 +262,14 @@ size_t m = lzmesh_decode(out, lzmesh_decoded_size(dst, n), dst, n, NULL);
 `lzmesh_encode_scratch_size(level)` / `lzmesh_decode_scratch_size()`
 bytes. Encode returns bytes written, or 0 on failure. Deterministic:
 same input + level yields identical bytes on every run.
+
+Destination sizing: encode may need working room beyond the bytes it
+returns; size `dst` at `src_len + src_len/8 + 4096`. With at least
+`src_len + 6` a valid call never returns 0 (1.0.5).
+
+Untrusted input: decode is bounds-checked (ASan/UBSan mutation-fuzzed)
+and rejects damaged streams best-effort; a stream's declared size is
+attacker-controlled, so cap `lzmesh_decoded_size()` before allocating.
 
 Integrity warning: the format carries no checksum; decoding never
 validates. Applications needing integrity layer their own digest above

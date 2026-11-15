@@ -19,7 +19,7 @@ THIS directory holds our track's working scratch only.
   - `tmp/re/README-CLEANROOM-TRACK.md` — pointer to this directory (scratch, ignored)
 - Questions about our files: ask the owner, not us. Direct contact contaminates the wall.
 
-## Byte-exactness claim (2026-11-14, 1.0.3 raw-webarchive conformance)
+## Byte-exactness claim (2026-11-15, 1.0.5 robustness patch)
 
 Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
 
@@ -27,19 +27,19 @@ Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
   selectors e00/e01/e05/e09, tier full.
 - Holdout: 3008/3008, 0 fail, verdict PASS. Seeds 17-20 (disjoint).
 - Fresh slice: 3008 cells, 5 pre-existing diffs, 0 new.
-  Seeds 21-24 (disjoint); findings byte-identical to 1.0.2 baseline.
+  Seeds 21-24 (disjoint); findings byte-identical to 1.0.4 baseline.
 - Large tier: 320 cells, 274 IDENT, 46 small ENC_DIFFs
   (<=329 B, 0 STORED). Seeds 0-7, 256 KiB-2 MiB x 13 shapes.
-  Unchanged from 1.0.2 (same 46).
+  Unchanged from 1.0.4 (same 46).
 - Webarchive tier: 192 cells, 0 size-bound fails
   (143 byte diffs allowed under the consumer size rule;
   e00 48/48 IDENT). Seeds 0-7, 200k-1.5m x 6 shapes.
-  Unchanged from 1.0.2 (same 143).
-- Webarchive-raw tier (new): 224 cells, 0 size-bound fails
-  (worst e09 +0.85%). Seeds 0-7, exact 750k bplist +
-  5 variants + 8 MB html8m x 7 shapes. Window-sum
-  invariant 224/224 strict PASS, 0 violations.
-- Unit: 55/55 binaries exit 0, fail=0 (53 + 2 new).
+  Unchanged from 1.0.4 (same 143).
+- Webarchive-raw tier: 672 cells over 21 shapes, 0 size-bound
+  fails (worst e09 +0.85%). Seeds 0-7. Window-sum
+  invariant 672/672 strict PASS, 0 violations. Rows
+  byte-identical to 1.0.4.
+- Unit: 58/58 binaries exit 0, fail=0 (57 + test_r105_fable).
 
 Method: black-box byte-identity battery, port vs Apple oracle:
 
@@ -53,12 +53,12 @@ fresh `--seeds 4 --seed-offset 21`; large `--tier large --seeds 8`;
 webarchive `--tier webarchive --seeds 8`;
 webarchive-raw `gate_waraw.py --seeds 8` (size + `--invariant`).
 
-Commits: 1.0.2 baseline `472a3b28b`; gated `ffba1ac93`;
-docs HEAD (this tree). Raw-webarchive conformance (qualified
-fixpoint rescue + keep-best-valid + transition cuts), 0 NEW
-bytes anywhere previously green. See `RELEASE-NOTES.md`
-(symbols, sizes, residuals) and `port/README.md` (shipped
-gate claim).
+Commits: 1.0.4 baseline `76ebb9049`; 1.0.5 gated `b72313bad`
+(decoder valid-stream fix, two undecodable L1 encoder streams,
+encode-0 on valid input, 1-byte source over-read; 0 NEW bytes
+anywhere previously green). See `RELEASE-NOTES.md` (findings,
+symbols, sizes, residuals) and `port/README.md` (shipped gate
+claim).
 
 NOT covered — fresh slice seeds 21-24 (3008 cells, disjoint from gated
 range), 5 pre-existing diffs, next frontier:

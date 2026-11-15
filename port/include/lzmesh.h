@@ -80,6 +80,7 @@
  * capacity-independent bytes. With dst_capacity >= src_size + 6 (one
  * RAW block + END) a valid call never returns 0: if the compressed
  * form does not fit its working room, the RAW form is returned.
+ * src_size above 0x7FFFFFFF is not encodable (returns 0).
  * Thread-safe: concurrent encodes/decodes share no mutable state.
  * Stack: encode may use up to ~400KB on some inputs (measured worst
  * static nesting); call it on threads with at least 512KB stacks
