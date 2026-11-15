@@ -21,11 +21,19 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
 ```
 
 Encodes `src[0..src_size]` into `dst[0..dst_capacity]`. `level` selects
-parse effort only (0, 1, 5, 9); it changes no grammar. `scratch` may be
+parse effort only (`0xE00`, `0xE01`, `0xE05`, `0xE09`; bare 0/1/5/9 and
+every other value return 0); it changes no grammar. `scratch` may be
 `NULL` (the library allocates) or point to at least
 `lzmesh_encode_scratch_size(level)` bytes. Returns bytes written, or 0
 on failure. Deterministic: same input + level yields identical bytes on
 every run.
+
+Capacity: the encoder may need working room in `dst` beyond the bytes
+it finally returns, so a capacity equal to the eventual output size can
+still return 0. Size `dst` at `src_size + src_size/8 + 4096` for
+capacity-independent bytes. With `dst_capacity >= src_size + 6` a valid
+call never returns 0 (1.0.5): if the compressed form does not fit its
+working room, the single-RAW-block form is returned instead.
 
 ## `lzmesh_decode`
 
@@ -38,7 +46,10 @@ size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
 Decodes `src[0..src_size]` into `dst[0..dst_capacity]`. Takes no
 selector — one decoder handles all levels. `scratch` may be `NULL` or
 point to at least `lzmesh_decode_scratch_size()` bytes. Returns bytes
-written; returns 0 on truncated/invalid input. If `dst_capacity` is
+written; returns 0 on truncated/invalid input (`dst` may already hold a
+partial prefix; rejection of damaged streams is best-effort, and the
+declared size of an untrusted stream should be capped before
+allocating). If `dst_capacity` is
 smaller than the decoded size, returns `dst_capacity` with a correct
 prefix and NO error signal — size the destination with
 `lzmesh_decoded_size()` first.
@@ -63,19 +74,17 @@ decoded size (sum over blocks to the end marker). Returns 0 if framing
 is invalid. Call this to size the decode destination. Reads framing
 only; decodes no entropy data.
 
-## `LZMESH_VERSION_*` (provisional)
+## `LZMESH_VERSION_*`
 
 ```c
-#define LZMESH_VERSION_MAJOR 0
+#define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
-#define LZMESH_VERSION_PATCH 0
-#define LZMESH_VERSION_STRING "0.0.0-dev"
+#define LZMESH_VERSION_PATCH 5
+#define LZMESH_VERSION_STRING "1.0.5"
 ```
 
-Pre-release dev placeholder for downstream feature-gating, added at
-decoder-complete candidacy (2026-09-19). NOT a version claim: scheme +
-first version are coordinator-OPEN (`docs/RELEASING.md` §1). Replaced
-by the real version at release-prep time.
+Release version for downstream feature-gating; the header is the
+source of truth.
 
 ## Notes
 

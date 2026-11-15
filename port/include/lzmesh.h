@@ -31,18 +31,19 @@
 #include <stdint.h>
 
 /*
- * Release version 1.0.4 (2026-11-14): interleaved-mid + TRW
- * consumer gaps over 1.0.3 — mid-desert edge-straddle cuts
- * (FIX4/4K/4b), L9 REP->NEW rewrite (FIX6), L5 hb18-vs-hb21
- * keep-best (FIX5); tier grows by 14 interleaved + TRW shapes
- * (448 cells, tier now 672). 0 size fails, invariant 672/672;
- * existing gates byte-identical (full/holdout green, same 5
- * fresh + 46 XL + 143 WA residuals).
+ * Release version 1.0.5 (2026-11-15): review-pass robustness
+ * patch over 1.0.4. Decoder no longer refuses valid streams
+ * (Q1 lane-head gate removed); L1 exact-end lit-HUF multitok
+ * stream fixed (was undecodable); encode no longer returns 0
+ * on valid input (R12 fold decline + RAW last resort); one
+ * 1-byte source over-read closed. Every previously-gated
+ * cell is byte-identical (full/holdout green, same 5 fresh +
+ * 46 XL + 143 WA residuals, waraw 672/672).
  */
 #define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
-#define LZMESH_VERSION_PATCH 4
-#define LZMESH_VERSION_STRING "1.0.4"
+#define LZMESH_VERSION_PATCH 5
+#define LZMESH_VERSION_STRING "1.0.5"
 
 /*
  * Migration prefix (B4): compile with -DLZMESH_API_PREFIX=<pfx> (e.g.
@@ -73,6 +74,12 @@
  * lzmesh_encode_scratch_size(level) bytes.
  * Returns bytes written, or 0 on failure. Deterministic: same input +
  * level yields identical bytes on every run.
+ * Capacity: the encoder may need working room in dst beyond the bytes
+ * it finally returns, so a capacity equal to the eventual output size
+ * can still return 0. Size dst at src_size + src_size/8 + 4096 for
+ * capacity-independent bytes. With dst_capacity >= src_size + 6 (one
+ * RAW block + END) a valid call never returns 0: if the compressed
+ * form does not fit its working room, the RAW form is returned.
  * Thread-safe: concurrent encodes/decodes share no mutable state.
  * Stack: encode may use up to ~400KB on some inputs (measured worst
  * static nesting); call it on threads with at least 512KB stacks
@@ -85,7 +92,14 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
 /*
  * Decode src[0..src_size] into dst[0..dst_capacity].
  * scratch may be NULL or point to at least lzmesh_decode_scratch_size().
- * Returns bytes written. Returns 0 on truncated/invalid input.
+ * Returns bytes written. Returns 0 on truncated/invalid input (dst may
+ * already hold a partial prefix). Bounds-checked for arbitrary bytes:
+ * reads stay inside src[0..src_size], writes inside
+ * dst[0..dst_capacity] (ASan/UBSan mutation-fuzzed, see CHANGELOG).
+ * Rejection of damaged streams is best-effort (no checksum): some
+ * decode to wrong bytes instead of 0. A stream's declared size is
+ * attacker-controlled (up to 2 GiB from a few bytes): cap what
+ * lzmesh_decoded_size() returns before allocating for untrusted input.
  * If dst_capacity is smaller than the decoded size, returns dst_capacity
  * with a correct prefix and NO error signal — size the destination with
  * lzmesh_decoded_size() first.

@@ -10,6 +10,9 @@
  *  (b) no overrun reads: exact-malloc buffers (ASan tripwire) + a guard-
  *      page probe (mmap + PROT_NONE) with n bytes ending at the page edge
  *      for every n=0..8 — any fixed-8 load would fault.
+ * (b3) 1.0.5: the same guard-page edge through lzmesh_encode itself
+ *      (PRNG plains of 1..300 B, four levels) — catches any encoder load
+ *      past src+n, not only the wl_* helpers.
  * (c) i5_heq boundary pins REMOVED (hotfix): S2d-i5m deleted the
  * lzmesh_i5_heq wrapper outright (sole callers were the O4 guard
  * blocks, also gone); no bounds-checked (src,size,cur,p,hd) wrapper
@@ -294,12 +297,92 @@ static void t_guard_page(void)
 	w3_ok("guard-page");
 }
 
+/* (b3) 1.0.5 guard page, whole encoder: plain[0..n) ends exactly at
+ * PROT_NONE and goes through lzmesh_encode at all four levels. Any
+ * load past src+n faults (the 1.0.4 i5_span mains ran a fused 8B load
+ * at i==n-7: one byte over; this pin dies there on 1.0.4). Bytes must
+ * also equal the encode of a heap copy (position-independent). */
+static uint64_t g3_rs;
+
+static uint32_t g3_rnd(void)
+{
+	g3_rs ^= g3_rs << 13;
+	g3_rs ^= g3_rs >> 7;
+	g3_rs ^= g3_rs << 17;
+	return (uint32_t)(g3_rs >> 16);
+}
+
+static void t_guard_encode(void)
+{
+	static const int lv[4] = { 0xE00, 0xE01, 0xE05, 0xE09 };
+	static const char *const words[8] = { "the ", "quick ", "<div>",
+		"value", "0123456789", "lorem ", "AAAAAAAA", "abcabc" };
+	static uint8_t heap[320], e1[400], e2[400];
+	long ps = sysconf(_SC_PAGESIZE);
+	uint8_t *map;
+	uint8_t *edge;
+	char detail[64];
+	int it;
+	if (ps < 512)
+		ps = 4096;
+	map = (uint8_t *)mmap(NULL, (size_t)ps * 2, PROT_READ | PROT_WRITE,
+	    MAP_PRIVATE | MAP_ANON, -1, 0);
+	if (map == MAP_FAILED) {
+		w3_bad("guard-encode", "mmap failed");
+		return;
+	}
+	if (mprotect(map + ps, (size_t)ps, PROT_NONE) != 0) {
+		w3_bad("guard-encode", "mprotect failed");
+		munmap(map, (size_t)ps * 2);
+		return;
+	}
+	edge = map + ps;
+	g3_rs = 0x9E3779B97F4A7C15ull ^ (105u * 0xD1B54A32D192ED03ull);
+	for (it = 0; it < 1500; it++) {
+		size_t n = 1 + g3_rnd() % 300, i = 0;
+		unsigned kind = g3_rnd() % 3;
+		int l;
+		while (i < n) {
+			unsigned k = kind == 2 ? g3_rnd() % 2 : kind;
+			if (k == 0) {
+				const char *w = words[g3_rnd() % 8];
+				while (*w != '\0' && i < n)
+					heap[i++] = (uint8_t)*w++;
+			} else {
+				size_t r = 1 + g3_rnd() % 12;
+				uint8_t v = (uint8_t)g3_rnd();
+				int run = (int)(g3_rnd() & 1);
+				while (r-- && i < n)
+					heap[i++] = run ? v : (uint8_t)g3_rnd();
+			}
+		}
+		memcpy(edge - n, heap, n);
+		for (l = 0; l < 4; l++) {
+			size_t a = lzmesh_encode(e1, sizeof e1, edge - n, n,
+			    NULL, lv[l]);
+			size_t b = lzmesh_encode(e2, sizeof e2, heap, n, NULL,
+			    lv[l]);
+			if (a == 0 || a != b || memcmp(e1, e2, a) != 0) {
+				snprintf(detail, sizeof detail,
+				    "it=%d n=%zu lv=%x a=%zu b=%zu", it, n,
+				    (unsigned)lv[l], a, b);
+				w3_bad("guard-encode", detail);
+				munmap(map, (size_t)ps * 2);
+				return;
+			}
+		}
+	}
+	munmap(map, (size_t)ps * 2);
+	w3_ok("guard-encode");
+}
+
 int main(void)
 {
 	t_load_diff();
 	t_heq_diff();
 	t_exact_alloc();
 	t_guard_page();
+	t_guard_encode();
 	printf("wordload: pass=%d fail=%d\n", w3_pass, w3_fail);
 	return w3_fail ? 1 : 0;
 }

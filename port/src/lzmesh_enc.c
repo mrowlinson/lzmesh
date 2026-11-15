@@ -2157,7 +2157,14 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                 w = 0; /* unreachable: arm!=NONE gated entry. */
                 break;
             }
-            return w; /* 0 iff cap short (S4.5 no-trunc); never partial. */
+            /* 1.0.5 last resort: an arm that said COMP but emitted
+             * nothing (cap short of its working room, or a want/emit
+             * disagreement) must not fail a valid input when one RAW
+             * block still fits; raw_emit itself returns 0 when it
+             * does not (S4.5 no-trunc; never partial). */
+            if (w == 0u)
+                w = p14_raw_emit(dst, dst_capacity, src, src_size);
+            return w;
         }
     }
 
@@ -4050,6 +4057,15 @@ static int lzmesh_u21_layout(const uint8_t *src, size_t size, uint32_t *tokc,
     { /* R38-FOLD: LIT gains (r2-1) tail bytes; LEN gains payload byte;
        * lane [esc0>=14, payload<=6] always distinct -> RAW. */
         if (fr2 != 0u) {
+            /* 1.0.5: fold with zero run-escape bytes (every long run
+             * <= 9) left LEN = the lone fold payload, lenB == 1, and
+             * emit's lenB==1 leg found no escape byte to write: want
+             * said COMP, emit returned 0, and lzmesh_encode failed on
+             * valid input (L5/L9, e.g. A*8 then 5x" AAAAAA"). Decline
+             * the shape here so want and emit agree; later arms own
+             * it (u37 matches the oracle on most of the family). */
+            if (lc == 0u)
+                return 0;
             lc_lit += fr2 - 1u;
             lc += 1u;
             all_eq = 0;
@@ -10456,7 +10472,16 @@ static int lzmesh_u35m_prepare(const uint8_t *s, size_t n,
             return 0;
         run = (uint32_t)n - le;
         lf = (run < 3u) ? run : 3u;
-        w->tokbuf[w->ntakes] = lzmesh_u4_token((unsigned)lf, 0u, 0u);
+        if (run == 0u) {
+            /* 1.0.5: the last take ends exactly at n, so there are no
+             * trailing literals and no terminator token. Emitting one
+             * (lit0/rep0/mc0) put a token after the block's last byte:
+             * every decoder (Apple's included) refuses that stream.
+             * The oracle emits ntakes tokens here; so do we. */
+            w->tokc = (uint32_t)w->ntakes;
+        } else {
+            w->tokbuf[w->ntakes] = lzmesh_u4_token((unsigned)lf, 0u, 0u);
+        }
         if (lf == 3u) {
             if (run < 3u)
                 return 0;
@@ -10973,11 +10998,24 @@ cut:
         if (tpos[i] + 9u > ds)
             return 0; /* guard-zone take: scope unpinned */
     }
-    if (le_end + cpos0 > ds)
-        return 0;
-    trun = ds - le_end - cpos0;
-    if (trun == 0u && off + (size_t)ds < n)
-        return 0; /* exact-cut: oracle shape unknown */
+    /* 1.0.5: the implicit byte0 (cpos0) precedes the FIRST run only.
+     * With >=1 take in the block it is already inside le_end, so the
+     * terminator run is ds-le_end; subtracting cpos0 again left every
+     * first block that holds a take one literal short (wblk != ds:
+     * undecodable, the oracle refuses it too). */
+    {
+        uint32_t c0 = (used > 0u) ? 0u : cpos0;
+        if (le_end + c0 > ds)
+            return 0;
+        trun = ds - le_end - c0;
+    }
+    /* 1.0.5: was mid-input only (off+ds<n). A last block whose final
+     * take ends exactly at n also has trun==0, and the tokc=nt+1
+     * framing below would put a lit0 terminator after the block's
+     * last byte (undecodable; same defect as the single-block G4
+     * path). Decline both; later arms own the input. */
+    if (trun == 0u)
+        return 0; /* exact-cut / exact-end: no terminator shape */
     te = (trun >= 3u) ? lzmesh_u7_len_escape_write(trun - 3u, eb) : 0u;
     if (trun >= 3u && (te == 0u || te > 5u))
         return 0;
@@ -11252,11 +11290,14 @@ static int lzmesh_h6_block(const uint8_t *s, size_t n, size_t off,
         unsigned eb_n, ebi;
         if (nt > 0u)
             le2 = tpos[nt - 1u] + tlen[nt - 1u];
-        if (le2 + cpos0 > bs) {
-            free(litbuf);
-            return 0;
+        { /* 1.0.5: cpos0 only when no take precedes (see plan). */
+            uint32_t c0 = (nt > 0u) ? 0u : cpos0;
+            if (le2 + c0 > bs) {
+                free(litbuf);
+                return 0;
+            }
+            run = bs - le2 - c0;
         }
-        run = bs - le2 - cpos0;
         lf = (run < 3u) ? run : 3u;
         tokbuf[nt] = lzmesh_u4_token((unsigned)lf, 0u, 0u);
         if (lf == 3u) {
@@ -13560,11 +13601,14 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
      * no-op in T9 (all bounds fail, run check false). */
     if (qbr_run) {
         size_t gm = end;
-        /* Main/tail split: i+7<=size for all i<gm (i.e. gm<=size-6
-         * when size>=7; size<7 runs all-tail). gm clamps to
-         * [span_lo,end]: main empty + tail full at the edges. */
-        if (size >= 7u) {
-            size_t g = size - 6u;
+        /* Main/tail split: i+8<=size for all i<gm (i.e. gm<=size-7
+         * when size>=8; size<8 runs all-tail). gm clamps to
+         * [span_lo,end]: main empty + tail full at the edges.
+         * 1.0.5: was i+7<=size (gm<=size-6), which let the 8B load
+         * at i==size-7 read 1 byte past src (masked off, so bytes
+         * are unchanged: the tail stores the same three slots). */
+        if (size >= 8u) {
+            size_t g = size - 7u;
             if (gm > g)
                 gm = g;
         } else {
@@ -13575,7 +13619,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
         for (i = span_lo; i < gm; i++) {
             /* R8-L9NEW C2: one u64 feeds h3/h2/h1 (P11 query-side
              * pattern; LE low bytes equal load_n bit-for-bit;
-             * i+7<=size proven by gm, so the 8B read is in-bounds). */
+             * i+8<=size proven by gm, so the 8B read is in-bounds). */
             uint64_t w8;
             uint32_t s, s3;
             if (qbr_run && lzmesh_i5_isrun(src, size, i))
@@ -13617,24 +13661,33 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
         size_t e3 = (size >= 3u && end > size - 2u) ? size - 2u : end;
         size_t e5 = (size >= 5u && end > size - 4u) ? size - 4u : end;
         size_t e7 = (size >= 7u && end > size - 6u) ? size - 6u : end;
+        /* 1.0.5: e8 bounds the fused 8B loads (i+8<=size). The mains
+         * used to run to e7 (i+7<=size), so i==size-7 read 1 byte
+         * past src; that position now takes the load_n leg below
+         * (same low 7 bytes, same hashes and stores). */
+        size_t e8 = (size >= 8u && end > size - 7u) ? size - 7u : end;
         if (size < 3u)
             e3 = span_lo;
         if (size < 5u)
             e5 = span_lo;
         if (size < 7u)
             e7 = span_lo;
+        if (size < 8u)
+            e8 = span_lo;
         i = span_lo;
-        if (e7 < span_lo)
-            e7 = span_lo;
+        if (e8 < span_lo)
+            e8 = span_lo;
+        if (e7 < e8)
+            e7 = e8;
         if (e5 < e7)
             e5 = e7;
         if (e3 < e5)
             e3 = e5;
         /* R8-L9NEW C2: one u64 feeds h3/h2/h1 in the mains below
-         * (P11 pattern; i+7<=size proven by e7). Tails keep stock
+         * (P11 pattern; i+8<=size proven by e8). Tails keep stock
          * load_n (8B read unsafe there; <=4 iters each). */
         if (md->h1) {
-            for (; i < e7; i++) {
+            for (; i < e8; i++) {
                 uint64_t w8 = lzmesh_wl_ld64(src + i);
                 uint32_t s = lzmesh_u2_h3(
                     (uint32_t)(w8 & 0xFFFFFFu));
@@ -13645,12 +13698,23 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
                 big[s] = (uint32_t)i;
             }
         } else {
-            for (; i < e7; i++) {
+            for (; i < e8; i++) {
                 uint64_t w8 = lzmesh_wl_ld64(src + i);
                 uint32_t s = lzmesh_u2_h3(
                     (uint32_t)(w8 & 0xFFFFFFu));
                 small[s] = (uint32_t)i;
                 s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
+                big[s] = (uint32_t)i;
+            }
+        }
+        for (; i < e7; i++) { /* i==size-7 only: 7 readable bytes */
+            uint32_t s = lzmesh_u2_h3(
+                (uint32_t)lzmesh_u2_load_n(src + i, 3u));
+            small[s] = (uint32_t)i;
+            s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u), hb);
+            big[s] = (uint32_t)i;
+            if (md->h1) {
+                s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u), hb);
                 big[s] = (uint32_t)i;
             }
         }
