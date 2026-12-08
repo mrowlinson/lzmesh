@@ -1256,6 +1256,9 @@ static size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
 static int lzmesh_u12_period(const uint8_t *src, size_t size);
 static int lzmesh_u18_period(const uint8_t *src, size_t size);
 static int lzmesh_u18_g1_take(const uint8_t *src, size_t size);
+static int lzmesh_u18_g1_short_viable(const uint8_t *src, size_t size);
+static size_t lzmesh_u18_g1_short_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
 static int lzmesh_u18_g1_viable(const uint8_t *src, size_t size);
 static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
@@ -1873,6 +1876,7 @@ enum {
     P11_U37_TRY19, P11_U16_0, P11_U10_0, P11_U9RUN,
     P11_U36_TRY, P11_U36M_TRY, /* R2-STORE V1: fused L0 TRY */
     P11_U18G1 /* exact47 S1: G1 Apple short-take parse (E05/E09) */
+    , P11_U18G1S /* exactfront M6: G1 sub-viability short-take direct */
 };
 
 /* P14-STRUCT S1 (P11-B): u37 want/emit single-build fusion.
@@ -1981,6 +1985,9 @@ static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
         if ((level == 5 || level == 9)
             && lzmesh_u18_g1_viable(src, size))
             return P11_U18G1; /* G1 Apple take (exact47 S1) */
+        if ((level == 5 || level == 9)
+            && lzmesh_u18_g1_short_viable(src, size))
+            return P11_U18G1S; /* G1 sub-viability short-take (M6) */
         if (lzmesh_u18_want(src, size, level))
             return P11_U18;
         if (lzmesh_u19_want(src, size, level))
@@ -2123,6 +2130,10 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                 break;
             case P11_U18G1:
                 w = lzmesh_u18_g1_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U18G1S:
+                w = lzmesh_u18_g1_short_emit(dst, dst_capacity, src,
+                                            src_size);
                 break;
             case P11_U19:
                 w = lzmesh_u19_emit(dst, dst_capacity, src, src_size);
@@ -3620,6 +3631,171 @@ static int lzmesh_u18_g1_take(const uint8_t *src, size_t size) {
         }
     }
     return 1;
+}
+
+/* G1 SUB-VIABILITY short-take form (lane exactfront M6, Sol Q1c probe).
+ * Traced (fox-tiling, e05+e09, pp 35..47 ex 43): below the viability
+ * edge (size < pp+33) Apple emits the G1 skeleton with the take2 len
+ * DIRECT in tok2 (len_short = m2-2 <= 30) instead of the 31 escape,
+ * and OMITS the eb extra-length bytes (take2 runs to end; nothing
+ * beyond it). Footer lenc counts le1 (+le2 for pp>=38); len mode
+ * follows the trivial rule (single symbol -> REPEAT, two differing
+ * symbols -> RAW). pp envelope + per-pp lower bounds are the traced
+ * STORED->G1 transitions (finder-side, M4 family); p43 is a traced
+ * finder outlier (STORED, then a leading-take shape). Everything
+ * outside the envelope retains the u37 fallback. */
+static int lzmesh_u18_g1_short_lo(int pp) {
+    switch (pp) {
+    case 35: return 62;
+    case 36: return 63;
+    case 37: return 64;
+    case 38: return 66;
+    case 39: return 66;
+    case 40: return 68;
+    case 41: return 69;
+    case 42: return 70;
+    case 44: return 72;
+    case 45: return 73;
+    case 46: return 74;
+    case 47: return 74;
+    case 43: return -1; /* finder outlier: STORED/leading-take (M4) */
+    default: return -1;
+    }
+}
+static int lzmesh_u18_g1_short_viable(const uint8_t *src, size_t size) {
+    int pp, lo;
+    size_t m2;
+    if (!lzmesh_u18_g1_take(src, size))
+        return 0;
+    pp = lzmesh_u18_period(src, size);
+    if (pp < 35 || pp > 47)
+        return 0; /* traced G1-direct envelope */
+    lo = lzmesh_u18_g1_short_lo(pp);
+    if (lo < 0)
+        return 0;
+    if (size < (size_t)lo || size >= (size_t)pp + 33u)
+        return 0; /* below: STORED zone; above: viable template */
+    if (size <= (size_t)pp + 1u)
+        return 0; /* take2 len floor */
+    m2 = size - (size_t)pp; /* take2 runs to end */
+    if (m2 - 2u > 30u)
+        return 0; /* direct range only; 31 = viable escape */
+    return 1;
+}
+static size_t lzmesh_u18_g1_short_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    uint32_t ds, lenc, bo, fo, modes, litc, distB;
+    uint8_t le1[5], le2[5];
+    unsigned n1, n2, i;
+    unsigned sb1, low1, sb2, low2, pp;
+    uint32_t suf1, suf2;
+    uint8_t lane[2], dsym0, dsym1;
+    size_t need, s, m2;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_u18_g1_short_viable(src, size))
+        return 0; /* emit agrees with dispatch */
+    pp = (unsigned)lzmesh_u18_period(src, size);
+    litc = (uint32_t)pp - 3u; /* 32 + (pp-35) lit bytes */
+    ds = (uint32_t)size;
+    m2 = size - (size_t)pp; /* take2 to end */
+    n1 = lzmesh_u7_len_escape_write(28u, le1); /* run31 extra */
+    if (pp >= 38u) {
+        n2 = lzmesh_u7_len_escape_write((uint32_t)pp - 38u, le2);
+    } else {
+        n2 = 0u; /* pp<38: no le2 (traced, same as viable) */
+    }
+    if (n1 != 1u)
+        return 0;
+    if (pp >= 38u ? n2 != 1u : n2 != 0u)
+        return 0;
+    lenc = n1 + n2; /* NO eb: take2 direct consumes no len bytes */
+    lzmesh_u4_dist_split_nc(31u, &sb1, &low1, &suf1);
+    lzmesh_u4_dist_split_nc((uint32_t)pp, &sb2, &low2, &suf2);
+    if (sb1 != 2u || low1 != 6u || suf1 != 0u)
+        return 0; /* geometry drifted; refuse */
+    if (sb2 != 2u)
+        return 0;
+    dsym0 = (uint8_t)((sb1 << 3) | low1);
+    dsym1 = (uint8_t)((sb2 << 3) | low2);
+    {
+        unsigned m_dist = lzmesh_u4_mode_trivial(
+            2u, dsym0 == dsym1);
+        /* single len symbol -> REPEAT (traced modes byte);
+         * two differing symbols -> RAW via the trivial rule. */
+        unsigned all_eq = (n2 == 0u || le1[0] == le2[0]);
+        unsigned m_len = lzmesh_u4_mode_trivial(n1 + n2, all_eq);
+        unsigned lenB = lenc; /* stored len bytes == symbols here */
+        if (m_dist != LZMESH_U4_MODE_RAW
+            && m_dist != LZMESH_U4_MODE_REPEAT)
+            return 0;
+        if (m_len != LZMESH_U4_MODE_RAW
+            && m_len != LZMESH_U4_MODE_REPEAT)
+            return 0;
+        if (m_len == LZMESH_U4_MODE_REPEAT && lenc != 1u)
+            return 0; /* no collapse case traced; refuse */
+        modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_RAW,
+                                     m_len,
+                                     LZMESH_U4_MODE_RAW, m_dist);
+        distB = (m_dist == LZMESH_U4_MODE_REPEAT) ? 1u : 2u;
+        bo = 9u + litc + 2u + lenB + distB;
+    }
+    fo = bo + 2u + 4u;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if (!lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u, size,
+                             ds, bo, litc, 1))
+        return 0;
+    need = (size_t)fo + 10u + 1u;
+    if (dst_capacity < need)
+        return 0;
+    {
+        uint32_t sufs[2];
+        sufs[0] = suf1;
+        sufs[1] = suf2;
+        for (i = 0u; i < 2u; i++) {
+            unsigned m = 2u;
+            unsigned k = 8u - 2u;
+            uint8_t data;
+            uint32_t P;
+            if (!lzmesh_u4_k_in_range(k))
+                return 0;
+            data = (uint8_t)(sufs[i] & 3u);
+            if (lzmesh_u4_pad0_one(2u, i))
+                data |= (uint8_t)(1u << m);
+            P = lzmesh_u4_btab(1u, k);
+            lane[i] = lzmesh_u4_lane_final(data, P, m);
+        }
+    }
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    for (i = 0u; i < 32u; i++)
+        dst[s++] = src[i];
+    for (i = 35u; i < pp; i++)
+        dst[s++] = src[i];
+    dst[s++] = lzmesh_u7_token_new(3u, 1u);
+    /* SHORT-TAKE: take2 len direct (m2-2 <= 30); 31 stays the escape. */
+    dst[s++] = lzmesh_u7_token_new((pp - 35u) < 3u ? (pp - 35u) : 3u,
+                                   (unsigned)(m2 - 2u));
+    dst[s++] = le1[0];
+    if (n2 != 0u)
+        dst[s++] = le2[0];
+    dst[s++] = dsym0;
+    if (distB > 1u)
+        dst[s++] = dsym1;
+    if (s != (size_t)bo)
+        return 0;
+    dst[s++] = lane[0];
+    dst[s++] = lane[1];
+    dst[s++] = 3u;
+    dst[s++] = 0u;
+    dst[s++] = 0u;
+    dst[s++] = 8u;
+    if (s != (size_t)fo)
+        return 0;
+    lzmesh_u4_footer_emit(dst + fo, modes, 2u, lenc, litc, 2u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
 }
 
 /* G1 Apple-form emit: p-3 lits (32 + hole + (p-35)), tokens e1/ff,
