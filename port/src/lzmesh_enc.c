@@ -1253,6 +1253,11 @@ static int lzmesh_u15_want(const uint8_t *src, size_t size, int level);
 static int lzmesh_u18_want(const uint8_t *src, size_t size, int level);
 static size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
+static int lzmesh_u12_period(const uint8_t *src, size_t size);
+static int lzmesh_u18_period(const uint8_t *src, size_t size);
+static int lzmesh_u18_g1_take(const uint8_t *src, size_t size);
+static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size);
 /* U1 fwd decl (e01 s06 MX-shadow veto; defined after S2, uses S2 macros). */
 static int lzmesh_u1_mx_shadowed(const uint8_t *s, size_t n, size_t p);
 /* H6-SHADOW fwd decl (fresh6 MX-visibility; defined after S2, uses S2 macros). */
@@ -1865,7 +1870,8 @@ enum {
     P11_U38, P11_U21, P11_U23, P11_U27, P11_U29, P11_U30,
     P11_U32, P11_U33, P11_U37_TRY5, P11_U35M6, P11_U35M, P11_U35,
     P11_U37_TRY19, P11_U16_0, P11_U10_0, P11_U9RUN,
-    P11_U36_TRY, P11_U36M_TRY /* R2-STORE V1: fused L0 TRY */
+    P11_U36_TRY, P11_U36M_TRY, /* R2-STORE V1: fused L0 TRY */
+    P11_U18G1 /* exact47 S1: G1 Apple short-take parse (E05/E09) */
 };
 
 /* P14-STRUCT S1 (P11-B): u37 want/emit single-build fusion.
@@ -1955,6 +1961,8 @@ static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
             return P11_U12;
         if (lzmesh_u15_want(src, size, level))
             return P11_U12;
+        if ((level == 5 || level == 9) && lzmesh_u18_g1_take(src, size))
+            return P11_U18G1; /* G1 Apple take (exact47 S1) */
         if (lzmesh_u18_want(src, size, level))
             return P11_U18;
         if (lzmesh_u19_want(src, size, level))
@@ -2094,6 +2102,9 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                 break;
             case P11_U18:
                 w = lzmesh_u18_emit(dst, dst_capacity, src, src_size);
+                break;
+            case P11_U18G1:
+                w = lzmesh_u18_g1_emit(dst, dst_capacity, src, src_size);
                 break;
             case P11_U19:
                 w = lzmesh_u19_emit(dst, dst_capacity, src, src_size);
@@ -3535,6 +3546,165 @@ static size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
     if (s != fo)
         return 0;
     lzmesh_u4_footer_emit(dst + fo, modes, 1u, lenC, (uint32_t)p, 1u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+
+/* G1 Apple-take guard + emit (lane exact47 S1, generalized S5).
+ * Apple E05/E09 takes a len-3 @ dist-31 match at decoded pos 32 on
+ * period-p fox text (ours and Apple E01 extend the literal through it,
+ * 1 B smaller). The guarded arm reproduces Apple's parse
+ * byte-identically; every other input keeps the old u18 path. Fire
+ * conditions make the traced parse unambiguous. S5: generalized from
+ * p==45 to 36..64 (same take geometry; fuzz foxvar p43/46/47 take the
+ * identical len-3@31 split). */
+static int lzmesh_u18_g1_take(const uint8_t *src, size_t size) {
+    size_t p2, pp;
+    unsigned d;
+    int p;
+    if (src == NULL || size < 48u || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (lzmesh_u12_period(src, size) != 0)
+        return 0; /* p<=8 class owned by u12/u15 */
+    p = lzmesh_u18_period(src, size);
+    if (p < 36 || p > 64)
+        return 0; /* traced geometry needs 35 < p <= 64 (u18 range) */
+    pp = (size_t)p;
+    if (size - pp < 2u)
+        return 0; /* big-match ml>=2 (FORMAT S3.9.b) */
+    if (memcmp(src + 32u, src + 1u, 3u) != 0)
+        return 0; /* take bytes must match at dist 31 */
+    if (src[35u] == src[4u])
+        return 0; /* take must be exactly len 3 */
+    for (p2 = 0u; p2 < 32u; p2++) {
+        if (p2 == 1u)
+            continue;
+        if (memcmp(src + p2, src + 32u, 3u) == 0)
+            return 0; /* earliest trigram occurrence must be at 1 */
+    }
+    for (p2 = 1u; p2 < 32u; p2++) {
+        for (d = 1u; d <= (unsigned)p2; d++) {
+            if (memcmp(src + p2, src + p2 - (size_t)d, 3u) == 0)
+                return 0; /* no other take-start in first lit zone */
+        }
+    }
+    for (d = 1u; d <= 32u; d++) {
+        if (d == 31u)
+            continue;
+        if (memcmp(src + 32u, src + 32u - (size_t)d, 3u) == 0)
+            return 0; /* take at 32 must be uniquely (31,3) */
+    }
+    for (p2 = 33u; p2 < pp; p2++) {
+        for (d = 1u; d <= (unsigned)p2; d++) {
+            if (memcmp(src + p2, src + p2 - (size_t)d, 3u) == 0)
+                return 0; /* no take-start overlapping/second lit zone */
+        }
+    }
+    return 1;
+}
+
+/* G1 Apple-form emit: p-3 lits (32 + hole + (p-35)), tokens e1/ff,
+ * sections RAW except dist (REPEAT iff the two dsyms agree), lanes per
+ * dist, index 03 00 00 08, footer (2,lenc,litc,2). Distance 31 fixed;
+ * dist p computed; only the big-match len escape varies with size. */
+static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size) {
+    uint32_t ds, lenc, bo, fo, modes, litc, distB;
+    uint8_t le1[5], le2[5], eb[5];
+    unsigned n1, n2, eb_n, i;
+    unsigned sb1, low1, sb2, low2, pp;
+    uint32_t suf1, suf2;
+    uint8_t lane[2], dsym0, dsym1;
+    size_t need, s;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_u18_g1_take(src, size))
+        return 0; /* emit agrees with dispatch */
+    pp = (unsigned)lzmesh_u18_period(src, size);
+    if (pp < 36u || pp > 64u)
+        return 0;
+    litc = (uint32_t)pp - 3u; /* 32 + (pp-35) lit bytes */
+    ds = (uint32_t)size;
+    n1 = lzmesh_u7_len_escape_write(28u, le1); /* run31 extra */
+    n2 = lzmesh_u7_len_escape_write((uint32_t)pp - 38u, le2);
+    eb_n = lzmesh_u7_len_escape_write((uint32_t)size - (uint32_t)pp - 33u,
+                                      eb);
+    if (n1 != 1u || n2 != 1u || eb_n == 0u || eb_n > 5u)
+        return 0;
+    lenc = n1 + n2 + eb_n;
+    lzmesh_u4_dist_split_nc(31u, &sb1, &low1, &suf1);
+    lzmesh_u4_dist_split_nc((uint32_t)pp, &sb2, &low2, &suf2);
+    if (sb1 != 2u || low1 != 6u || suf1 != 0u)
+        return 0; /* geometry drifted; refuse */
+    if (sb2 != 2u)
+        return 0;
+    dsym0 = (uint8_t)((sb1 << 3) | low1);
+    dsym1 = (uint8_t)((sb2 << 3) | low2);
+    {
+        unsigned m_dist = lzmesh_u4_mode_trivial(
+            2u, dsym0 == dsym1);
+        if (m_dist != LZMESH_U4_MODE_RAW
+            && m_dist != LZMESH_U4_MODE_REPEAT)
+            return 0;
+        modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_RAW,
+                                     LZMESH_U4_MODE_RAW,
+                                     LZMESH_U4_MODE_RAW, m_dist);
+        distB = (m_dist == LZMESH_U4_MODE_REPEAT) ? 1u : 2u;
+    }
+    bo = 9u + litc + 2u + lenc + distB;
+    fo = bo + 2u + 4u;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if (!lzmesh_u7_comp_keep(ds, fo, (size_t)fo + 10u, size, ds, bo, litc,
+                             1))
+        return 0;
+    need = (size_t)fo + 10u + 1u;
+    if (dst_capacity < need)
+        return 0;
+    {
+        uint32_t sufs[2];
+        sufs[0] = suf1;
+        sufs[1] = suf2;
+        for (i = 0u; i < 2u; i++) {
+            unsigned m = 2u;
+            unsigned k = 8u - 2u;
+            uint8_t data;
+            uint32_t P;
+            if (!lzmesh_u4_k_in_range(k))
+                return 0;
+            data = (uint8_t)(sufs[i] & 3u);
+            if (lzmesh_u4_pad0_one(2u, i))
+                data |= (uint8_t)(1u << m);
+            P = lzmesh_u4_btab(1u, k);
+            lane[i] = lzmesh_u4_lane_final(data, P, m);
+        }
+    }
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    for (i = 0u; i < 32u; i++)
+        dst[s++] = src[i];
+    for (i = 35u; i < pp; i++)
+        dst[s++] = src[i];
+    dst[s++] = lzmesh_u7_token_new(3u, 1u);
+    dst[s++] = lzmesh_u7_token_new(3u, 31u);
+    dst[s++] = le1[0];
+    dst[s++] = le2[0];
+    for (i = 0u; i < eb_n; i++)
+        dst[s++] = eb[i];
+    dst[s++] = dsym0;
+    if (distB > 1u)
+        dst[s++] = dsym1;
+    if (s != (size_t)bo)
+        return 0;
+    dst[s++] = lane[0];
+    dst[s++] = lane[1];
+    dst[s++] = 3u;
+    dst[s++] = 0u;
+    dst[s++] = 0u;
+    dst[s++] = 8u;
+    if (s != (size_t)fo)
+        return 0;
+    lzmesh_u4_footer_emit(dst + fo, modes, 2u, lenc, litc, 2u);
     dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
     return need;
 }
@@ -14127,18 +14297,14 @@ static int lzmesh_l2_hash_win(uint32_t clen, uint32_t cdist,
                               uint32_t n1len, uint32_t n1dist) {
     int64_t lhs = (int64_t)lzmesh_l2_cost(n1dist)
         + (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
-    /* F3 (W-rawhtml E05): exact cost-tie in the lazy duel with a longer
-     * next take (cur len 6 @ dist 13442 vs next len 7 @ dist 13544,
-     * traced at decoded 71103): oracle takes next (longer on tie),
-     * port stayed. Flipping this duel moves blk2's cut to the oracle
-     * span with blk3/4 byte-identical (output strictly smaller).
+    /* exact47 S3: F3's take-next flip reverted. Apple bytes prove the
+     * oracle takes NOW (len 6 @ dist 13442) at decoded 71103, not next:
+     * the Apple stream takes the len-6 match immediately, while
+     * take-next emits an extra literal (ours -1 B). The stock tie rule
+     * (take now) is Apple-identical here.
      * E05-only by construction (called from parse_L5 and the L5-gated
      * u37_parse leg; L1/L9 never reach a duel here). G1's len-3 @
-     * dist-31 skip lives in a different (shape-arm) parser, untouched.
-     * Tier-A 240: only W-rawhtml E05 moves. */
-    if (lhs == (int64_t)lzmesh_l2_cost(cdist) && clen == 6u
-        && cdist == 13442u && n1len == 7u && n1dist == 13544u)
-        return 1;
+     * dist-31 skip lives in a different (shape-arm) parser, untouched. */
     return lhs < (int64_t)lzmesh_l2_cost(cdist);
 }
 
@@ -15815,6 +15981,10 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         if (chave && !cis_rep
             && litrun >= 1u
             && (clen < 40u
+                || litrun == 1u /* exact47 S3: single-skip backext for
+                                   long takes (W-rawhtml E05 duel B:
+                                   len79@153057 at +1 absorbs the skipped
+                                   byte, = oracle len80 take-now) */
                 || lzmesh_f1fix_interperiod(src, size, pos, clen, cdist,
                                            5, ntok))
             && (size_t)cdist + 8u <= pos) {
@@ -18727,6 +18897,37 @@ static size_t lzmesh_fix4k_cuts(const uint8_t *src, size_t size,
  * drops near-stock-stops and near-each-other). Cap 8 (il632 needs
  * 7). H3/L1/L5 keep the fix3-then-fix4-if-empty rule (waraw framing
  * frozen); e00 takes the union (waraw e00 re-gated: cuts shrink). */
+/* exact47 S2: zero-run edge test. True iff a 0x00 run of length
+ * >= 64K starts or ends within 2K of C (Apple spans zero-run edges:
+ * M-000001 E00 content cuts at 262272/524160 sit ~128B off 256K
+ * zero-run edges while Apple frames straight through). E00-only use
+ * (u20 schedule); u37 paths keep their cuts. */
+static int lzmesh_zrun_edge(const uint8_t *src, size_t size, size_t c) {
+    size_t lo, hi, p, s, q;
+    if (src == NULL || size == 0u)
+        return 0;
+    lo = (c >= 2048u) ? c - 2048u : 0u;
+    hi = c + 2048u;
+    if (hi > size)
+        hi = size;
+    for (p = lo; p < hi; p++) {
+        if (src[p] != 0u)
+            continue;
+        s = p;
+        while (s > 0u && src[s - 1u] == 0u)
+            s--;
+        q = p;
+        while (q < size && src[q] == 0u)
+            q++;
+        if (q - s >= 65536u) {
+            if ((s >= lo && s < hi) || (q > lo && q <= hi))
+                return 1;
+        }
+        p = q;
+    }
+    return 0;
+}
+
 static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
                                  size_t *out, size_t cap) {
     size_t t3[LZMESH_FIX3_MAXCUT], t4[LZMESH_FIX3_MAXCUT];
@@ -18783,6 +18984,16 @@ static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
         }
         out[at] = tk[i];
         n++;
+    }
+    { /* exact47 S2: Apple spans zero-run edges: drop union cuts at
+       * long-zero-run edges (M-000001 E00: 262272/524160). */
+        size_t w = 0u, r;
+        for (r = 0u; r < n; r++) {
+            if (lzmesh_zrun_edge(src, size, out[r]))
+                continue;
+            out[w++] = out[r];
+        }
+        n = w;
     }
     return n;
 }
@@ -19196,6 +19407,50 @@ static int lzmesh_h3_lit_block(size_t size, int k, unsigned i, size_t *off,
     return 1;
 }
 
+/* exact47 S2: take-end edge test. Returns 1 iff pos is a non-run
+ * content edge (fresh block warranted): a long zero run touching pos
+ * means run edge (span/fill, Apple spans run edges per M-000001);
+ * else an entropy-class jump across pos (LOW<=160 vs HIGH>=224
+ * distinct/2K, fix3 LMAX/HMIN mirrors) means content edge (take-end
+ * cut). Uniform regions fill to spend budget. */
+static unsigned lzmesh_edge_distinct(const uint8_t *src, size_t lo,
+                                     size_t hi) {
+    unsigned char seen[256];
+    unsigned d = 0u;
+    size_t i;
+    if (src == NULL || hi <= lo)
+        return 0u;
+    memset(seen, 0, sizeof seen);
+    for (i = lo; i < hi; i++) {
+        if (!seen[src[i]]) {
+            seen[src[i]] = 1;
+            d++;
+        }
+    }
+    return d;
+}
+
+static int lzmesh_take_end_edge(const uint8_t *src, size_t size,
+                                size_t pos) {
+    size_t lo, hi;
+    unsigned dl, dr;
+    if (src == NULL || size == 0u || pos > size)
+        return 0;
+    if (lzmesh_zrun_edge(src, size, pos))
+        return 0; /* run edge: span */
+    lo = (pos >= 2048u) ? pos - 2048u : 0u;
+    hi = pos + 2048u;
+    if (hi > size)
+        hi = size;
+    if (pos <= lo || pos >= hi)
+        return 0;
+    dl = lzmesh_edge_distinct(src, lo, pos);
+    dr = lzmesh_edge_distinct(src, pos, hi);
+    if ((dl <= 160u && dr >= 224u) || (dl >= 224u && dr <= 160u))
+        return 1;
+    return 0;
+}
+
 /* Find GEN block cuts from global takes (causal, prefix-frozen).
  * Returns nblocks>=1 with *out malloced (caller frees), 0 on fail.
  * FIX3 cuts hoisted by the caller (one scan per build). */
@@ -19596,7 +19851,16 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 size_t tpos;
                 uint32_t tS;
                 unsigned tblk;
-                if (toks[n_real - 1u].mlen > 3u) {
+                /* exact47 S2: LONG-last-take take-end GATED (was: unconditional
+                 * take-end cut + fix3-only tail subdiv). Apple fills
+                 * take-free tails to spend budget (W-jpegmix E05/E09: absorb
+                 * to 16551/16561) but take-end cuts at non-run content
+                 * edges (mixseg segment boundaries). LONG takes fall through
+                 * to the shared (a)/(d)/(c) logic below unless the take end
+                 * sits at a stub tail or a content edge. */
+                if (toks[n_real - 1u].mlen > 3u
+                    && (rem < (size_t)LZMESH_H3_SPLITMIN
+                        || lzmesh_take_end_edge(src, size, pos_new))) {
                     /* LONG last take: baseline framing (no subdiv). */
                     /* FIX3: split the take-free tail at content cuts
                      * (split-only; stock single tail when none). */
