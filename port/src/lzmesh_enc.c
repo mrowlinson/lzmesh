@@ -3862,7 +3862,35 @@ static int lzmesh_u19_layout(const uint8_t *src, size_t size, uint32_t *k,
     return 1;
 }
 
-static int lzmesh_u19_want(const uint8_t *src, size_t size, int level) {
+/* B4: run-edge qualifier (tail-anchored). Fires iff input ends with
+ * an X-tail [T,size), size-T>=6, preceded by a Y!=X run [T-k,T), k>=1,
+ * preceded by 6 X bytes. There Apple takes NEW len6 + d6 chain while
+ * u19 (rep-only) would emit lit+rep. */
+static int lzmesh_u19_edge_qual(const uint8_t *src, size_t size) {
+    size_t T, k, i;
+    uint8_t X, Y;
+    if (src == NULL || size < 16u)
+        return 0;
+    X = src[size - 1u];
+    T = size;
+    while (T > 0u && src[T - 1u] == X)
+        T--;
+    if (T == 0u || T == size || size - T < 6u)
+        return 0;
+    Y = src[T - 1u];
+    if (Y == X)
+        return 0;
+    k = 1u;
+    while (k < T && src[T - 1u - k] == Y)
+        k++;
+    if (T < k + 6u)
+        return 0;
+    for (i = 0u; i < 6u; i++)
+        if (src[T - k - 6u + i] != X)
+            return 0;
+    return 1;
+}
+static int lzmesh_u19_want_stock(const uint8_t *src, size_t size, int level) {
     unsigned kk, mn;
     uint32_t k, lenC, lenB, modes, bo, fo;
     if (src == NULL || size <= 1u || size > (size_t)LZMESH_U1_DS_MAX)
@@ -3924,6 +3952,15 @@ static int lzmesh_u19_want(const uint8_t *src, size_t size, int level) {
                                size, (uint32_t)size, bo, k, 1);
 }
 
+/* B4: bail out of u19 at run edges (general path takes Apple's
+ * NEW len6 + chain). Counted only when stock would select u19, so
+ * Tier-A (u19 never selected) sees zero fires. */
+static int lzmesh_u19_want(const uint8_t *src, size_t size, int level) {
+    int stock = lzmesh_u19_want_stock(src, size, level);
+    if (stock != 0 && lzmesh_u19_edge_qual(src, size))
+        return 0;
+    return stock;
+}
 static size_t lzmesh_u19_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size) {
     uint32_t k, lenC, lenB, modes, bo, fo, ds;
@@ -11962,18 +11999,29 @@ static void lzmesh_u37_g6_store_big(uint32_t *big,
                                     const uint8_t *src, size_t size, size_t ins,
                                     unsigned hb) {
     /* P11-WINS: fused u64 (see g6_store). */
+    /* B3: window fill only claims empty slots; established visit/take/
+     * span stores win (else fill shadows Apple-cited sources). */
+    uint32_t h2i, h1i;
     if (ins + 8u <= size) {
         uint64_t w8 = lzmesh_wl_ld64(src + ins);
-        big[lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb)] = (uint32_t)ins;
-        big[lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb)] = (uint32_t)ins;
+        h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
+        h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
+        if (big[h2i] == LZMESH_U2_EMPTY)
+            big[h2i] = (uint32_t)ins;
+        if (big[h1i] == LZMESH_U2_EMPTY)
+            big[h1i] = (uint32_t)ins;
         return;
     }
-    if (ins + 5u <= size)
-        big[lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u),
-                         hb)] = (uint32_t)ins;
-    if (ins + 7u <= size)
-        big[lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u),
-                         hb)] = (uint32_t)ins;
+    if (ins + 5u <= size) {
+        h2i = lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u), hb);
+        if (big[h2i] == LZMESH_U2_EMPTY)
+            big[h2i] = (uint32_t)ins;
+    }
+    if (ins + 7u <= size) {
+        h1i = lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u), hb);
+        if (big[h1i] == LZMESH_U2_EMPTY)
+            big[h1i] = (uint32_t)ins;
+    }
 }
 
 /* S2 MX chain link (L1 only): all writers kept, newest-first via
@@ -14567,18 +14615,18 @@ static int lzmesh_hot_bf_store(uint32_t *big, uint32_t *small,
         if (h3leg) {
             uint32_t s3 = lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu));
             uint32_t o3 = small[s3];
-            if (o3 == LZMESH_U2_EMPTY || o3 <= p32) {
+            if (o3 == LZMESH_U2_EMPTY) { /* B3: backfill claims empty only */
                 small[s3] = p32;
                 n++;
             }
         }
-        if (o2 == LZMESH_U2_EMPTY || o2 <= p32) {
+        if (o2 == LZMESH_U2_EMPTY) { /* B3: backfill claims empty only */
             big[s] = p32;
             n++;
         }
         if (md->h1) {
             uint32_t o1 = big[s1];
-            if (o1 == LZMESH_U2_EMPTY || o1 <= p32) {
+            if (o1 == LZMESH_U2_EMPTY) { /* B3: backfill claims empty only */
                 big[s1] = p32;
                 n++;
             }
@@ -14592,7 +14640,7 @@ static int lzmesh_hot_bf_store(uint32_t *big, uint32_t *small,
         uint32_t s3 = lzmesh_u2_h3(
             (uint32_t)lzmesh_u2_load_n(src + pos, 3u));
         uint32_t o3 = small[s3];
-        if (o3 == LZMESH_U2_EMPTY || o3 <= p32) {
+        if (o3 == LZMESH_U2_EMPTY) { /* B3: backfill claims empty only */
             if (md->ho_trh)
                 lzmesh_i5_tr(s3, pos, "bfill3");
             small[s3] = p32;
@@ -14602,7 +14650,7 @@ static int lzmesh_hot_bf_store(uint32_t *big, uint32_t *small,
     if (pos + 5u <= size) {
         uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + pos, 5u), hb);
         uint32_t o2 = big[s];
-        if (o2 == LZMESH_U2_EMPTY || o2 <= p32) {
+        if (o2 == LZMESH_U2_EMPTY) { /* B3: backfill claims empty only */
             if (md->ho_trh)
                 lzmesh_i5_tr(s, pos, "bfill");
             big[s] = p32;
@@ -14612,7 +14660,7 @@ static int lzmesh_hot_bf_store(uint32_t *big, uint32_t *small,
     if (md->h1 && pos + 7u <= size) {
         uint32_t s1 = lzmesh_u2_h1(lzmesh_u2_load_n(src + pos, 7u), hb);
         uint32_t o1 = big[s1];
-        if (o1 == LZMESH_U2_EMPTY || o1 <= p32) {
+        if (o1 == LZMESH_U2_EMPTY) { /* B3: backfill claims empty only */
             if (md->ho_trh)
                 lzmesh_i5_tr(s1, pos, "bfill1");
             big[s1] = p32;
@@ -15135,16 +15183,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                                   cdist, level, ntok))
                    && (size_t)cdist + 8u <= pos))) {
             uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
-            /* HOT-IMPL S1 (HOT-backext-4): L9 takes the full backmatch
-             * capped by litrun (WPINS raw-back1-only, ZDUEL-j4lit1,
-             * and cap-7 deleted for L9; L1/L5 keep S4 cap-7).
-             * LANE-bi-g2/F1: the guarded first-inter-period shape
-             * keeps the S4 cap-7 at L9 too (Apple takes at 4101). */
-            int f1gap = 0;
-            if (level == 9 && j4back > 7u)
-                f1gap = lzmesh_f1fix_interperiod(src, size, pos, clen,
-                                                cdist, level, ntok);
-            if ((level != 9 || f1gap) && j4back > 7u)
+            /* HOT-IMPL S1 (HOT-backext-4): L9 takes the backmatch capped
+             * by litrun (WPINS raw-back1-only, ZDUEL-j4lit1).
+             * B3: L9 caps at 7 like L1/L5 (uncapped backext overshoots
+             * Apple takes at 93458/110209); interperiod shape subsumed. */
+            if (j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
                 j4back = litrun;
@@ -15327,8 +15370,14 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 cis_rep = 1;
                 chal_win = 1;
             } else if (hhave
-                && lzmesh_t4_hash_win(level, hlen, hdist, clen,
-                                      cdist, litrun, sc, r6_sbduel)) {
+                && (lzmesh_t4_hash_win(level, hlen, hdist, clen,
+                                       cdist, litrun, sc, r6_sbduel)
+                    /* B3: defer to a rep-codable d1 extension one byte
+                     * shorter than a far cur (Apple d1-run tail). */
+                    || (level == 9 && hdist == 1u && hlen + 1u == clen
+                        && cdist > 19u
+                        && (recent[0] == 1u || recent[1] == 1u
+                            || recent[2] == 1u || recent[3] == 1u)))) {
                 litrun++;
                 globrun++; /* F1 */
                 pos++;
@@ -19577,9 +19626,18 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 mse_t = 1;
             }
         }
+        /* B3: matching non-fitting NEW seas enter mid-sea cut. */
         if (r8_mse1
             || (r8_mse59
                 && (toks[i].mlen <= 3u
+                    || (toks[i].is_new
+                        && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                        && h2B > S - (blk == 0u ? 1u : 0u)
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            < (size_t)toks[i].litrun
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            >= (size_t)LZMESH_H3_SPLITMIN
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u)) < 2048u)
                     || toks[i].litrun > LZMESH_XL_SEACUT
                     || (toks[i].is_new
                         && toks[i].litrun > h2B)
@@ -20254,14 +20312,21 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * the future cut) is moot. == / remaining<9 / L>=4
                  * do NOT suppress (baseline arms exact there:
                  * memo-24, s13, V2, long-exempt). */
+                /* B3: a not-short NEW sea that does not fit cuts at
+                 * remain (take-end cut suppressed); Apple 81307/81687.
+                 * Small-remain only (mixseg/watail keep take-end cuts);
+                 * short takes keep the stock mlen<=3 arm. */
                 if (f1mid && level == 5 && Cb_new < B
                     && (size_t)B - (size_t)Cb_new
                         < (size_t)toks[i + 1u].litrun
                     && (size_t)B - (size_t)Cb_new
                         >= (size_t)LZMESH_H3_SPLITMIN
                     && (toks[i + 1u].mlen <= 3u
-                        || (toks[i + 1u].is_new /* XL-SEANEW */
-                            && toks[i + 1u].litrun > B)))
+                        || (toks[i + 1u].is_new
+                            && toks[i + 1u].litrun > B)
+                        || (toks[i + 1u].is_new
+                            && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                            && (size_t)B - (size_t)Cb_new < 2048u)))
                     seacut = 1;
                 /* YF: L9 seacut twin (re-parse splits only, f1mid==2,
                  * gated). L9-oracle suppresses take-end cut when take
@@ -20269,6 +20334,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * take@1197 despite take@16623 cost; port cut at
                  * take-end 1200 -> oscillation -> fail-safe). Same
                  * gate as L5. */
+                /* B3: L9 twin of the NEW-sea remain cut. */
                 if (f1mid == 2 && level == 9
                     && lzmesh_yf_l9cut_on()
                     && Cb_new < B
@@ -20277,8 +20343,11 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     && (size_t)B - (size_t)Cb_new
                         >= (size_t)LZMESH_H3_SPLITMIN
                     && (toks[i + 1u].mlen <= 3u
-                        || (toks[i + 1u].is_new /* XL-SEANEW */
-                            && toks[i + 1u].litrun > B)))
+                        || (toks[i + 1u].is_new
+                            && toks[i + 1u].litrun > B)
+                        || (toks[i + 1u].is_new
+                            && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                            && (size_t)B - (size_t)Cb_new < 2048u)))
                     seacut = 1;
                 /* P17-PACK S-SPLITSKIP count: YF-twin condition sans
                  * f1mid (would-fire under f1=2). Caller skips the
@@ -20286,6 +20355,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * L9; induction needs identical inputs, i.e. cuts==0
                  * since cuts mutate toks; twin-quiet + cut-free =>
                  * states identical every iter). */
+                /* B3: L9 twin (count-only; parity with the cut arm). */
                 if (f1mid == 1 && i + 1u < n_real && level == 9
                     && Cb_new < B
                     && lzmesh_yf_l9cut_on()
@@ -20294,8 +20364,11 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     && (size_t)B - (size_t)Cb_new
                         >= (size_t)LZMESH_H3_SPLITMIN
                     && (toks[i + 1u].mlen <= 3u
-                        || (toks[i + 1u].is_new /* XL-SEANEW */
-                            && toks[i + 1u].litrun > B)))
+                        || (toks[i + 1u].is_new
+                            && toks[i + 1u].litrun > B)
+                        || (toks[i + 1u].is_new
+                            && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                            && (size_t)B - (size_t)Cb_new < 2048u)))
                     yf++;
             }
             /* exact5 B2: Apple spans take-end cuts at zero-run edges
