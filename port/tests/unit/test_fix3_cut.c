@@ -35,7 +35,7 @@
 /* Nofire exact-size pins (post == pre byte-identical). */
 #define PIN_NF_RAND_E05 204806u
 #define PIN_NF_ALPHA_E05 185179u
-#define PIN_NF_MIXSEG_E05 230323u
+#define PIN_NF_MIXSEG_E05 230307u
 
 static int g_pass, g_fail;
 

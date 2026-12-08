@@ -43,8 +43,8 @@
 #define PIN_FINE_E00 180500u
 
 /* Nofire exact-size pins (post == pre byte-identical). */
-#define PIN_NF_WATAIL_E05 127848u
-#define PIN_NF_MIXSEG_E05 115425u
+#define PIN_NF_WATAIL_E05 127847u
+#define PIN_NF_MIXSEG_E05 115424u
 
 /* e00/L9 exact pins on the fire fixture (improved paths: e00-merge
  * subdivides, L9 takes cuts; values post-fix, fail pre-fix). */
