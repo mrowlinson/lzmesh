@@ -1256,6 +1256,7 @@ static size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
 static int lzmesh_u12_period(const uint8_t *src, size_t size);
 static int lzmesh_u18_period(const uint8_t *src, size_t size);
 static int lzmesh_u18_g1_take(const uint8_t *src, size_t size);
+static int lzmesh_u18_g1_viable(const uint8_t *src, size_t size);
 static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
 /* U1 fwd decl (e01 s06 MX-shadow veto; defined after S2, uses S2 macros). */
@@ -1935,6 +1936,22 @@ static size_t p14_u37_try(uint8_t *dst, size_t dst_capacity,
      * u36/u36m fallbacks exactly as before). */
     return lzmesh_u37_emit(dst, dst_capacity, src, size, level);
 }
+/* G1 dispatch viability (lane exacthunt2 R2): take fires but the emit
+ * template only covers pp>=35 (pp<38 omits le2, pp==35 has an empty
+ * second lit run) with TIER-2 keep room (size>=pp+33); non-viable claims
+ * fall through to the shape-owner chain and the orphan reclaim instead
+ * of emitting nothing (STORED fallback). Pure in (src,size). */
+static int lzmesh_u18_g1_viable(const uint8_t *src, size_t size) {
+    int pp;
+    if (!lzmesh_u18_g1_take(src, size))
+        return 0;
+    pp = lzmesh_u18_period(src, size);
+    if (pp < 35 || pp > 64)
+        return 0; /* G1 geometry range (35 has empty 2nd lit run) */
+    if (size < (size_t)pp + 33u)
+        return 0; /* TIER-2 keep room for the G1 form */
+    return 1;
+}
 static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
     uint32_t lenB, modes, bo, fo;
     if (!lzmesh_u3_level_parse_ok(level))
@@ -1961,7 +1978,8 @@ static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
             return P11_U12;
         if (lzmesh_u15_want(src, size, level))
             return P11_U12;
-        if ((level == 5 || level == 9) && lzmesh_u18_g1_take(src, size))
+        if ((level == 5 || level == 9)
+            && lzmesh_u18_g1_viable(src, size))
             return P11_U18G1; /* G1 Apple take (exact47 S1) */
         if (lzmesh_u18_want(src, size, level))
             return P11_U18;
@@ -3567,8 +3585,9 @@ static int lzmesh_u18_g1_take(const uint8_t *src, size_t size) {
     if (lzmesh_u12_period(src, size) != 0)
         return 0; /* p<=8 class owned by u12/u15 */
     p = lzmesh_u18_period(src, size);
-    if (p < 36 || p > 64)
-        return 0; /* traced geometry needs 35 < p <= 64 (u18 range) */
+    if (p < 35 || p > 64)
+        return 0; /* traced geometry needs 34 < p <= 64 (u18 range;
+         * pp==35 has an empty second lit run, Apple-traced R2) */
     pp = (size_t)p;
     if (size - pp < 2u)
         return 0; /* big-match ml>=2 (FORMAT S3.9.b) */
@@ -3621,16 +3640,25 @@ static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
     if (!lzmesh_u18_g1_take(src, size))
         return 0; /* emit agrees with dispatch */
     pp = (unsigned)lzmesh_u18_period(src, size);
-    if (pp < 36u || pp > 64u)
-        return 0;
+    if (pp < 35u || pp > 64u)
+        return 0; /* pp==35: empty second lit run (Apple-traced R2) */
     litc = (uint32_t)pp - 3u; /* 32 + (pp-35) lit bytes */
     ds = (uint32_t)size;
     n1 = lzmesh_u7_len_escape_write(28u, le1); /* run31 extra */
-    n2 = lzmesh_u7_len_escape_write((uint32_t)pp - 38u, le2);
+    if (pp >= 38u) {
+        n2 = lzmesh_u7_len_escape_write((uint32_t)pp - 38u, le2);
+    } else {
+        /* R2: pp<38 second-lit run is <3 (pp==35: empty): Apple omits
+         * the le2 length escape entirely (traced: no le2 byte, lenc
+         * counts le1+eb only). */
+        n2 = 0u;
+    }
     eb_n = lzmesh_u7_len_escape_write((uint32_t)size - (uint32_t)pp - 33u,
                                       eb);
-    if (n1 != 1u || n2 != 1u || eb_n == 0u || eb_n > 5u)
+    if (n1 != 1u || eb_n == 0u || eb_n > 5u)
         return 0;
+    if (pp >= 38u ? n2 != 1u : n2 != 0u)
+        return 0; /* pp<38: no le2 (short second lit run) */
     lenc = n1 + n2 + eb_n;
     lzmesh_u4_dist_split_nc(31u, &sb1, &low1, &suf1);
     lzmesh_u4_dist_split_nc((uint32_t)pp, &sb2, &low2, &suf2);
@@ -3643,15 +3671,26 @@ static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
     {
         unsigned m_dist = lzmesh_u4_mode_trivial(
             2u, dsym0 == dsym1);
+        unsigned m_len = LZMESH_U4_MODE_RAW;
+        unsigned lenB = lenc; /* stored len bytes (== lenc pre-repeat) */
         if (m_dist != LZMESH_U4_MODE_RAW
             && m_dist != LZMESH_U4_MODE_REPEAT)
             return 0;
+        /* R2: pp<38 with single-byte eb equal to le1 (traced:
+         * size==pp+61, e.g. p35/n96): Apple stores one len byte with
+         * REPEAT mode instead of two identical RAW bytes. The footer
+         * lenc counts symbols (le1 + eb = 2); bo counts stored bytes. */
+        if (n2 == 0u && eb_n == 1u && eb[0] == le1[0]) {
+            m_len = LZMESH_U4_MODE_REPEAT;
+            lenc = 2u;
+            lenB = 1u;
+        }
         modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_RAW,
-                                     LZMESH_U4_MODE_RAW,
+                                     m_len,
                                      LZMESH_U4_MODE_RAW, m_dist);
         distB = (m_dist == LZMESH_U4_MODE_REPEAT) ? 1u : 2u;
+        bo = 9u + litc + 2u + lenB + distB;
     }
-    bo = 9u + litc + 2u + lenc + distB;
     fo = bo + 2u + 4u;
     if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
         return 0;
@@ -3686,11 +3725,19 @@ static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
     for (i = 35u; i < pp; i++)
         dst[s++] = src[i];
     dst[s++] = lzmesh_u7_token_new(3u, 1u);
-    dst[s++] = lzmesh_u7_token_new(3u, 31u);
+    /* R2: second token lit field is the (saturating) second-lit-run
+     * length: min(pp-35,3) (pp==35: 0, e.g. token 0x3f; pp 36/37: 1/2). */
+    dst[s++] = lzmesh_u7_token_new((pp - 35u) < 3u ? (pp - 35u) : 3u, 31u);
     dst[s++] = le1[0];
-    dst[s++] = le2[0];
-    for (i = 0u; i < eb_n; i++)
-        dst[s++] = eb[i];
+    if (n2 != 0u) {
+        dst[s++] = le2[0];
+        for (i = 0u; i < eb_n; i++)
+            dst[s++] = eb[i];
+    } else if (eb_n != 1u || eb[0] != le1[0]) {
+        /* pp<38, no len repeat: le2 omitted, eb written */
+        for (i = 0u; i < eb_n; i++)
+            dst[s++] = eb[i];
+    } /* else len-REPEAT: single le1 covers eb */
     dst[s++] = dsym0;
     if (distB > 1u)
         dst[s++] = dsym1;
@@ -16478,6 +16525,63 @@ static int lzmesh_xl_krun_reclaim(const uint8_t *src, size_t size,
     return trio ? 0 : 1;
 }
 
+/* ORPHAN-PERIODIC RECLAIM (lane exacthunt2 R2): genuine-periodic 2+
+ * periods (same predicate as u37_owned's periodic branch) whose dispatch
+ * owners all refuse fall to u37 GEN (was: owned-decline -> STORED wherever
+ * the shape arms decline: trigram-take vetoes, slots_clean, take-floor).
+ * Predicate mirrors p11_arm owner order/verbatim (XL-RECLAIM precedent),
+ * so claimed cells keep owner bytes verbatim; L0 excluded (L0 arms own
+ * their periodics). Leaf-only wrt u37/d1/p14 (wants + g1_take + i3_bail
+ * + runs14 scan only: no cycle). G1 clause uses the raw take (not the
+ * viability gate): take-fire cells stay owner-claimed here; the G1
+ * template completion is a separate hunk. Provenance: black-box - port
+ * STORED (tag 00) vs Apple COMP (tag 01) on fox-tiling p36..64 non-take
+ * geometries, e01/e05/e09; u37 small-n outputs already Apple-identical. */
+static int lzmesh_u37_orphan_reclaim(const uint8_t *src, size_t size,
+                                     int level) {
+    lzmesh_runs14_t *runs14;
+    int trio;
+    int p12, p18;
+    if (src == NULL || size <= 1u
+        || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0; /* L0 excluded */
+    p12 = lzmesh_u12_period(src, size);
+    p18 = lzmesh_u18_period(src, size);
+    if (!((p12 != 0 && (size_t)p12 * 2u <= size)
+          || (p18 != 0 && (size_t)p18 * 2u <= size)))
+        return 0; /* not genuine-periodic 2+ (owned predicate verbatim) */
+    if (lzmesh_u12_want(src, size, level)
+        || lzmesh_u15_want(src, size, level)
+        || ((level == 5 || level == 9)
+            && lzmesh_u18_g1_take(src, size))
+        || lzmesh_u18_want(src, size, level)
+        || lzmesh_u19_want(src, size, level)
+        || (level == 1 && lzmesh_u38_want(src, size, level))
+        || (lzmesh_u21_want(src, size, level)
+            && !lzmesh_i3_u21_bail(src, size, level))
+        || lzmesh_u23_want(src, size, level)
+        || lzmesh_u27_want(src, size, level)
+        || lzmesh_u33_want(src, size, level))
+        return 0;
+    if ((level == 1 || level == 9)
+        && (lzmesh_u35m6_want(src, size, level)
+            || lzmesh_u35m_want(src, size, level)
+            || lzmesh_u35_want(src, size, level)))
+        return 0;
+    /* R14-mL9 fused trio (p11 order/verbatim); OOM skips like p11. */
+    runs14 = (lzmesh_runs14_t *)malloc(sizeof *runs14);
+    if (runs14 == NULL)
+        return 1;
+    lzmesh_runs14_scan(src, size, runs14);
+    trio = lzmesh_u29_want(src, size, level, runs14)
+        || lzmesh_u30_want(src, size, level, runs14)
+        || lzmesh_u32_want(src, size, level, runs14);
+    free(runs14);
+    return trio ? 0 : 1;
+}
+
 /* F2 full 4-stream exact-est keep-gate (CLEAN-side behavioral, KEEPGATE
  * memo + HINT-BYTEEXACT sec5). Per-stream Huffman est over lit, tok,
  * len-extra, dist-sym + table overhead + suffix lanes + idx. Returns
@@ -22242,7 +22346,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         return 0;
     if (lzmesh_u37_owned(src, size)
         && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
-        && !lzmesh_xl_krun_reclaim(src, size, level))
+        && !lzmesh_xl_krun_reclaim(src, size, level)
+        && !lzmesh_u37_orphan_reclaim(src, size, level))
         return 0;
     if (level == 1 && lzmesh_u37_e01_sparse_bail(src, size))
         return 0; /* E3: oracle-STORE census shape; TIER-2 over-keeps. */
@@ -23391,7 +23496,8 @@ static int lzmesh_u37_want(const uint8_t *src, size_t size, int level) {
         return 0;
     if (lzmesh_u37_owned(src, size)
         && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
-        && !lzmesh_xl_krun_reclaim(src, size, level))
+        && !lzmesh_xl_krun_reclaim(src, size, level)
+        && !lzmesh_u37_orphan_reclaim(src, size, level))
         return 0;
     if (lzmesh_u37_build_xq(src, size, NULL, 0, level) != 0)
         return 1;
@@ -23411,7 +23517,8 @@ static size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     if (lzmesh_u37_owned(src, size)
         && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
-        && !lzmesh_xl_krun_reclaim(src, size, level))
+        && !lzmesh_xl_krun_reclaim(src, size, level)
+        && !lzmesh_u37_orphan_reclaim(src, size, level))
         return 0;
     w = lzmesh_u37_build_xq(src, size, dst, dst_capacity, level);
     if (w != 0u)
