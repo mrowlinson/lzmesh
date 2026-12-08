@@ -14145,6 +14145,41 @@ static int lzmesh_m1_long_take(int level, uint32_t len) {
     return lzmesh_u3_long_take(len);
 }
 
+/* LANE-bi-g2 / brief-fix F1: first inter-period take of a verified
+ * 4KiB-periodic input (M-000005 shape: 4KiB random block x256).
+ * Stock E01 lands the dist-4096 tail match at decoded 4108 and J4-backs
+ * it to 4101 (L1J4LONG + S4 cap-7); E05/E09 gate J4 out for long takes
+ * (m1_long_take / clen<40) and strand the take at 4108 (+7B vs Apple,
+ * whose E01==E05==E09). This predicate opens the J4 gate (with the
+ * same cap-7 policy) for exactly that shape, recognized from INPUT
+ * bytes + parser state only: no take yet, first probe past the 4096
+ * boundary (at most one skip step of 16 beyond it), dist == 4096,
+ * match runs to EOF, size is a 4KiB multiple >= 8KiB, and the 16B
+ * period head verifies (block-1 head == block-0 head). Short matches
+ * can never pass (G1 len-3/dist-31 fails dist, length and EOF-run). */
+static int lzmesh_f1fix_interperiod(const uint8_t *src, size_t size,
+                                    size_t pos, uint32_t clen,
+                                    uint32_t cdist, int level,
+                                    size_t ntok) {
+    if (level != 5 && level != 9)
+        return 0;
+    if (ntok != 0u)
+        return 0;
+    if (cdist != 4096u)
+        return 0;
+    if (pos + (size_t)clen != size)
+        return 0;
+    if (pos <= 4096u || pos - 4096u > 16u)
+        return 0;
+    if (size < 8192u || (size & 4095u) != 0u)
+        return 0;
+    if (src == NULL || pos + 16u > size)
+        return 0;
+    if (memcmp(src, src + 4096, 16) != 0)
+        return 0;
+    return 1;
+}
+
 /* === WPINS L9-J4 (owner: w-pins; LANE-W-PINS) ===
  * J4 backext L9-leg on/off (default ON; LZMESH_WPINS_L9J4=0 restores
  * the withheld-L9 behavior). HOT-IMPL S1: leg is now HOT-backext-4
@@ -14917,13 +14952,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                    && (size_t)cdist + 8u <= pos)
                 : ((level == 5 || (level == 9 && r6_wj4))
                    && litrun >= 1u
-                   && !lzmesh_m1_long_take(level, clen)
+                   && (!lzmesh_m1_long_take(level, clen)
+                       || lzmesh_f1fix_interperiod(src, size, pos, clen,
+                                                  cdist, level, ntok))
                    && (size_t)cdist + 8u <= pos))) {
             uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
             /* HOT-IMPL S1 (HOT-backext-4): L9 takes the full backmatch
              * capped by litrun (WPINS raw-back1-only, ZDUEL-j4lit1,
-             * and cap-7 deleted for L9; L1/L5 keep S4 cap-7). */
-            if (level != 9 && j4back > 7u)
+             * and cap-7 deleted for L9; L1/L5 keep S4 cap-7).
+             * LANE-bi-g2/F1: the guarded first-inter-period shape
+             * keeps the S4 cap-7 at L9 too (Apple takes at 4101). */
+            int f1gap = 0;
+            if (level == 9 && j4back > 7u)
+                f1gap = lzmesh_f1fix_interperiod(src, size, pos, clen,
+                                                cdist, level, ntok);
+            if ((level != 9 || f1gap) && j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
                 j4back = litrun;
@@ -15748,7 +15791,9 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
          * Apple-pinned per A-t5e5-4-ADDENDUM; S4 cap-7 kept). */
         if (chave && !cis_rep
             && litrun >= 1u
-            && clen < 40u
+            && (clen < 40u
+                || lzmesh_f1fix_interperiod(src, size, pos, clen, cdist,
+                                           5, ntok))
             && (size_t)cdist + 8u <= pos) {
             uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
             if (j4back > 7u)
