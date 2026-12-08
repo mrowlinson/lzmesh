@@ -14843,7 +14843,13 @@ static int lzmesh_hot_bf_store(uint32_t *big, uint32_t *small,
                 n++;
             }
         }
-        if (o2 == LZMESH_U2_EMPTY) { /* B3: backfill claims empty only */
+        /* WARAWFIX: B3 empty-only at the h2 slot over-shadows fresher
+         * Apple-cited sources once the table saturates (waraw E09
+         * 750K/1.5M inputs: +1-2% vs Apple, whole-vs-windowsum VIOL).
+         * Keep first-claimed only for small inputs (WA E09 126869 stays
+         * byte-identical); large inputs use stock last-writer. */
+        if (o2 == LZMESH_U2_EMPTY
+            || (size > 524288u && o2 <= p32)) {
             big[s] = p32;
             n++;
         }
