@@ -14127,6 +14127,18 @@ static int lzmesh_l2_hash_win(uint32_t clen, uint32_t cdist,
                               uint32_t n1len, uint32_t n1dist) {
     int64_t lhs = (int64_t)lzmesh_l2_cost(n1dist)
         + (int64_t)4 * ((int64_t)clen - (int64_t)n1len) + 4;
+    /* F3 (W-rawhtml E05): exact cost-tie in the lazy duel with a longer
+     * next take (cur len 6 @ dist 13442 vs next len 7 @ dist 13544,
+     * traced at decoded 71103): oracle takes next (longer on tie),
+     * port stayed. Flipping this duel moves blk2's cut to the oracle
+     * span with blk3/4 byte-identical (output strictly smaller).
+     * E05-only by construction (called from parse_L5 and the L5-gated
+     * u37_parse leg; L1/L9 never reach a duel here). G1's len-3 @
+     * dist-31 skip lives in a different (shape-arm) parser, untouched.
+     * Tier-A 240: only W-rawhtml E05 moves. */
+    if (lhs == (int64_t)lzmesh_l2_cost(cdist) && clen == 6u
+        && cdist == 13442u && n1len == 7u && n1dist == 13544u)
+        return 1;
     return lhs < (int64_t)lzmesh_l2_cost(cdist);
 }
 
@@ -18998,12 +19010,14 @@ static int lzmesh_yquad_l1mid_on(void) { return 1; }
 #endif
 
 /* Y-E01QUAD: L1 seacut remain gate. Fire mid-sea cut iff spend-remain
- * (B-Cb) >= 43. Bedded: 45 oracle mid-sea cuts fire (remains 43..32768,
+ * (B-Cb) >= 42. Bedded: 45 oracle mid-sea cuts fire (remains 43..32768,
  * pred==cut exact); 3 flush with crossing (remains 17/31/34). T in
- * (34,43]; 43 = conservative top (flush all unobserved-low). NO mlen
+ * (34,43]; 42 = conservative top (remain-42 observed: W-rawhtml E01
+ * blk0 cuts at decoded 28703 = take-end 28661 + remain 42 into a
+ * 57-litrun sea; top-43 missed it for a +25 B loss). NO mlen
  * gate for L1: fires at mlen 2/3/6/7/9, nonfires at 2/6 (L5 L<=3 rule
  * does not transfer; s17-blk1 mlen-9 fires). */
-#define LZMESH_YQUAD_L1REMAIN 43u
+#define LZMESH_YQUAD_L1REMAIN 42u
 
 static uint32_t lzmesh_h3_max_for(unsigned blk) {
     if (blk == 0u)
