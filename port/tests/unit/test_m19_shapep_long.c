@@ -90,26 +90,34 @@ out:
 	free(dec);
 }
 
-/* RAW hold pin: tag 00 + outlen n+6 + exact roundtrip. */
-static void raw_one(int level, const uint8_t *src, size_t n, const char *tag)
+/* COMP pin with exact size (orphan-reclaim re-pins): tag 01 +
+ * outlen==want + exact roundtrip + determinism. */
+static void comp_size_one(int level, const uint8_t *src, size_t n,
+			  size_t want_len, const char *tag)
 {
 	char name[128], detail[192];
 	uint8_t *enc = malloc(n + 1024);
+	uint8_t *enc2 = malloc(n + 1024);
 	uint8_t *dec = malloc(n + 64);
-	size_t eret, ds, dr;
+	size_t eret, eret2, ds, dr;
 
-	snprintf(name, sizeof(name), "plong-raw L%x %s n=%lu", level, tag,
-		 (unsigned long)n);
-	if (!enc || !dec) {
+	snprintf(name, sizeof(name), "plong-comp L%x %s n=%lu sz=%lu", level,
+		 tag, (unsigned long)n, (unsigned long)want_len);
+	if (!enc || !enc2 || !dec) {
 		t_fail(name, "oom");
 		goto out;
 	}
 	eret = lzmesh_encode(enc, n + 1024, src, n, NULL, level);
-	if (eret != n + 6 || enc[0] != 0x00) {
-		snprintf(detail, sizeof(detail), "outlen=%lu tag=%02x, want %lu/00",
+	eret2 = lzmesh_encode(enc2, n + 1024, src, n, NULL, level);
+	if (eret != want_len || enc[0] != 0x01) {
+		snprintf(detail, sizeof(detail), "outlen=%lu tag=%02x, want %lu/01",
 			 (unsigned long)eret, eret ? enc[0] : 0,
-			 (unsigned long)(n + 6));
+			 (unsigned long)want_len);
 		t_fail(name, detail);
+		goto out;
+	}
+	if (eret2 != eret || memcmp(enc, enc2, eret) != 0) {
+		t_fail(name, "nondeterministic");
 		goto out;
 	}
 	ds = lzmesh_decoded_size(enc, eret);
@@ -123,6 +131,7 @@ static void raw_one(int level, const uint8_t *src, size_t n, const char *tag)
 	t_pass(name);
 out:
 	free(enc);
+	free(enc2);
 	free(dec);
 }
 
@@ -192,22 +201,25 @@ int main(void)
 	fill_pat(buf, 100, "AABA", 4);
 	comp_one(0xE00, buf, 100, "AABA");
 
-	/* ml>38 razor: AABA42 (ml38) RAW, AABA43 (ml39) COMP. */
+	/* ml>38 razor: AABA42 COMP 29B (orphan-reclaim, hunt-2 fix),
+	 * AABA43 COMP (tag-only pin; 28v29 U15-G4LONG open stays). */
 	for (li = 0; li < 3; li++) {
 		fill_pat(buf, 42, "AABA", 4);
-		raw_one(MLEVELS[li], buf, 42, "AABA");
+		comp_size_one(MLEVELS[li], buf, 42, 29, "AABA");
 		fill_pat(buf, 43, "AABA", 4);
 		comp_one(MLEVELS[li], buf, 43, "AABA");
 	}
 
-	/* Short-G4 holds RAW (ml<=38 by design): AABA40 + sisters. */
+	/* Orphan-reclaim COMP pins (hunt-2 fix): AABA40 29B, AAAB40 26B,
+	 * AABABA40 e01-30B / e05-e09-28B, all tag 01. */
 	for (li = 0; li < 3; li++) {
 		fill_pat(buf, 40, "AABA", 4);
-		raw_one(MLEVELS[li], buf, 40, "AABA");
+		comp_size_one(MLEVELS[li], buf, 40, 29, "AABA");
 		fill_pat(buf, 40, "AAAB", 4);
-		raw_one(MLEVELS[li], buf, 40, "AAAB");
+		comp_size_one(MLEVELS[li], buf, 40, 26, "AAAB");
 		fill_pat(buf, 40, "AABABA", 6);
-		raw_one(MLEVELS[li], buf, 40, "AABABA");
+		comp_size_one(MLEVELS[li], buf, 40,
+			       MLEVELS[li] == 0xE01 ? 30 : 28, "AABABA");
 	}
 
 	/* Merge sweep: long G4-class periodics flip RAW->COMP. */

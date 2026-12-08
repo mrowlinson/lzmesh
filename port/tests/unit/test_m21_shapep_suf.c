@@ -344,10 +344,10 @@ int main(void)
 	fill_periodic(buf, 100, 32);
 	raw_one(0xE00, buf, 100, "p32");
 
-	/* G4 short holds RAW: AABCDEFGA n40 (ml31) at match levels. */
+	/* Orphan-reclaim COMP pin (hunt-2 fix): AABCDEFGA n40 38B tag 01. */
 	for (li = 0; li < 3; li++) {
 		fill_pat(buf, 40, "AABCDEFGA", 9);
-		raw_one(MLEVELS[li], buf, 40, "AABCDEFGA");
+		comp_one(MLEVELS[li], buf, 40, 38, "AABCDEFGA");
 	}
 
 	/* Harmonic guard: p2/4/6 stay u12 (fo==bo), p12 is u18 (fo==bo+5). */
