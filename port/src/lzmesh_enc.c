@@ -20056,13 +20056,30 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 size_t tpos;
                 uint32_t tS;
                 unsigned tblk;
+                /* exact5 B1: Apple spans the take-end cut when the take
+                 * ends at a zero-run edge (M-000001 E01: take @524375
+                 * ends 786432 = run#2 end; Apple block spans to 823128).
+                 * Spend-fit to budget (E09 L5/L9-arm parity: cutpos =
+                 * pos_new + B - Cb) instead of cutting at the take end;
+                 * old path untouched when not at a zero-run edge. */
+                size_t xl_cut = pos_new;
+                {
+                    uint32_t Bcur = lzmesh_u3_budget_for(blk);
+                    uint32_t Cb = S_new - (blk == 0u ? 1u : 0u);
+                    if (lzmesh_zrun_edge(src, size, pos_new)
+                        && Bcur > Cb
+                        && (size_t)Bcur - (size_t)Cb
+                            >= (size_t)LZMESH_H3_SPLITMIN
+                        && pos_new + ((size_t)Bcur - (size_t)Cb) < size)
+                        xl_cut = pos_new + ((size_t)Bcur - (size_t)Cb);
+                }
                 b[nb].off = off;
-                b[nb].bs = pos_new - off;
+                b[nb].bs = xl_cut - off;
                 b[nb].start = start;
                 b[nb].end = n_real;
-                b[nb].term_run = 0u;
+                b[nb].term_run = (uint32_t)(xl_cut - pos_new);
                 nb++;
-                tpos = pos_new;
+                tpos = xl_cut;
                 tS = 0u;
                 tblk = blk + 1u;
                 /* WA-B64END: cut the tail at blob ends first, then
@@ -20281,7 +20298,15 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].litrun > B)))
                     yf++;
             }
-            if (Cb_new >= B) {
+            /* exact5 B2: Apple spans take-end cuts at zero-run edges
+             * (M-000001 E05/E09 block0 262144 = take-@1 end = run#1
+             * edge; Apple cuts at 278522). Budget-exhaustion cuts
+             * (Cb_new >= B) still fire; only the max/prospective
+             * take-end cuts yield to the span. */
+            if (lzmesh_zrun_edge(src, size, pos_new)
+                && Cb_new < B)
+                cut = 0;
+            else if (Cb_new >= B) {
                 cut = 1;
             } else if (!seacut && S_new + cn > M) {
                 cut = 1;
@@ -22273,6 +22298,21 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 wa103 = 1;
                 fx4kb = 1;
             }
+        }
+        /* exact5 B1/B2: Apple spans zero-run edges (M-000001: fix3/
+         * fix4 cuts at 262272/524160 sit at >=64K zero-run edges
+         * while Apple frames straight through; same predicate as the
+         * exact47 E00 union drop, extended to the u37 L1/L5/L9 path.
+         * A cut reseeds/rephases the walk (first d1 offer moves from
+         * 524289/525186 to Apple-exact 524375). */
+        {
+            size_t w = 0u, r;
+            for (r = 0u; r < fx_ncut; r++) {
+                if (lzmesh_zrun_edge(src, size, fx_cuts[r]))
+                    continue;
+                fx_cuts[w++] = fx_cuts[r];
+            }
+            fx_ncut = w;
         }
         if (lzmesh_f1_dbg_on())
             LZMESH_TRACE(stderr,
