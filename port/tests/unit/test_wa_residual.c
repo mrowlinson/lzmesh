@@ -22,9 +22,18 @@
 
 /* Regression pins: pre-fix -> post-fix sizes. E01-100k: 103923 ->
  * 101155. E05-prose: 134990 -> 132440. E01-200k: 185535 -> 176489.
- * Pins sit between with >1.2K margin each side. */
-#define PIN_E01_DESERT 102500u
-#define PIN_E05_DESERT 133700u
+ * Pins sit between with >1.2K margin each side.
+ * WA6-T40 (exactall-wa6): E05-desert pin 133700 -> 134983.
+ * Stock port (132440) was SMALLER than Apple via wrong mse
+ * T-cuts (T-GATE); with the gate, port desert100k-e05 is
+ * BYTE-IDENTICAL to oracle (cmp 134983).
+ * WA6-NOBLOB (exactall-wa6): E01-desert pin 102500 -> 104022.
+ * With blobPend fire disabled (oracle never blob-end-cuts in
+ * the L1 tiled parse), port desert100k-e01 is BYTE-IDENTICAL
+ * to oracle (cmp 104022); desert200k-e01 also identical
+ * (179501 <= PIN_E01_BIG unchanged). */
+#define PIN_E01_DESERT 104022u
+#define PIN_E05_DESERT 134983u
 #define PIN_E01_BIG 181000u
 
 static int g_pass, g_fail;

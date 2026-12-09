@@ -40,8 +40,13 @@
 
 /* Skew guard pin (5MB aligned-template text: skew leg fires but
  * hb21 loses the greedy flip (3064581) => keep-best holds hb18.
- * Exact == base value: fails if keep-best breaks. */
-#define PIN_XQ_SKEW_E05 3034471u
+ * Exact == base value: fails if keep-best breaks.
+ * WA6-T40 (exactall-wa6): pin 3034471 -> 3034461. The old pin was
+ * the stock port size (port != oracle at blk39+); with the T40
+ * remain>=40 mint gate + cd0 cut-store + cap6, port skew-e05 is
+ * BYTE-IDENTICAL to Apple oracle (cmp vs oracle_probe enc e05
+ * output, 3034461 bytes). */
+#define PIN_XQ_SKEW_E05 3034461u
 
 static int g_pass, g_fail;
 

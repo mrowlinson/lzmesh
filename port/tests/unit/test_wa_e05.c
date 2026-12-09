@@ -22,9 +22,13 @@
 
 /* Regression pins: pre-fix -> post-fix sizes. Desert300k:
  * 257624 -> 253092. Desert250k: 222113 -> 217794. Pins sit
- * between with >2.1K margin each side. */
+ * between with >2.1K margin each side.
+ * WA6-T40 (exactall-wa6): desert250k pin 219900 -> 220935.
+ * Stock port (217794) was SMALLER than Apple via wrong mse
+ * T-cuts at tokb>0 blob ends (T-GATE); with the gate, port
+ * desert250k-e05 is BYTE-IDENTICAL to oracle (cmp 220935). */
 #define PIN_E05_DESERT300K 255300u
-#define PIN_E05_DESERT250K 219900u
+#define PIN_E05_DESERT250K 220935u
 
 static int g_pass, g_fail;
 
