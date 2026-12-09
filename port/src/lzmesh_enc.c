@@ -16865,9 +16865,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             }
             if (!blobFired && tPendArm && tBlk == tArmBlk) {
                 int fire = 0;
-                if (!cis_rep && clen < 6u /* LSTAR */
+                if ((level == 1 || (!cis_rep && clen < 6u /* LSTAR */))
                     && tArmCb + litrun > tArmB - 1u)
-                    fire = 1; /* short-prospective NEW-only */
+                    fire = 1; /* LG3-VE2: L1 prospective unrestricted */
                 if (tArmS + tCost > tArmM)
                     fire = 1; /* S_new + cn > M */
                 if (fire) {
@@ -21992,10 +21992,23 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 cut = 1;
             } else if (!seacut && S_new + cn > M) {
                 cut = 1;
-            } else if (!seacut && toks[i + 1u].mlen < LZMESH_H3_LSTAR
-                && toks[i + 1u].is_new
-                && Cb_new + toks[i + 1u].litrun > B - 1u) {
-                /* F1/V2 port of abd3c71e: short-prospective is NEW-only.
+            } else if (!seacut && Cb_new + toks[i + 1u].litrun > B - 1u
+                && (level == 1
+                    || (level == 5 && lenb >= 4096u
+                        && !toks[i + 1u].is_new)
+                    || (toks[i + 1u].mlen < LZMESH_H3_LSTAR
+                        && toks[i + 1u].is_new))) { /* LG3-VE1c */
+                /* LG3-VE1b (E clusters s29/s28/s66 e01, s44 e05): at
+                 * Cb==B-1 the prospective cut fires for any next token
+                 * with litrun>=1 at L1; at L5 only REP-next with
+                 * lenb>=4096 (s44 blk4 lenb5271 REP fire vs wa104
+                 * nf-html8m lenb<=2409 stock-joins and s00-json blk9
+                 * lenb5216 NEW-next stock-join, both preserved);
+                 * L9 keeps the F1/V2 short-prospective
+                 * NEW-only gate (s07 e09 blk9/15 joins at Cb=B-1).
+                 * Census: 0 false interiors Cb+lit>B-1 rem<9 over
+                 * ident L1/L5 controls.
+                 * F1/V2 port of abd3c71e: short-prospective is NEW-only.
                  * REP takes join regardless of litrun fit (s06-n262144
                  * e05: L5-REP lr1 joins at counted prospective B where
                  * port cut; memo 24/24 short-prospective cuts are NEW,
