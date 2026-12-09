@@ -15318,6 +15318,35 @@ static int lzmesh_f1_dbg_on(void) {
 #else
 static int lzmesh_f1_dbg_on(void) { return 0; }
 #endif
+/* WA-TILED (exactall-wa3, from wa2 Step3 prototype): online
+ * spend-budget block tiling in the L1/L9 parse. The oracle parses
+ * per-block and tiles online (spend crosses budget_for(blk) mid-litrun
+ * or at a take end); the port's post-hoc H3 split + cut-reset passes
+ * diverge on long pure-literal runs (M3 BLOCK-CARRY: skip step
+ * 1+((p-anchor)>>8), anchor = last take-end/block-boundary, sampled
+ * per probe). Tiled parse records cuts online (mid-litrun cut lands
+ * via step truncation + litrun reset at the boundary = the M3 anchor
+ * reset; take-end cut when spend>=budget or tokb/lenb>=16384), and
+ * framing splits forced at the recorded cuts. Gate: level 1/9 only
+ * (L5 arm traced disjoint in wa2 sample; e05 cells stay stock).
+ * LZMESH_WA_TILED=0 (research builds) restores stock for A/B. */
+#if LZMESH_RESEARCH
+static int lzmesh_wa_tiled_on(unsigned level) {
+    const char *e;
+    if (level != 1u && level != 9u)
+        return 0;
+    e = getenv("LZMESH_WA_TILED");
+    return e == NULL || atoi(e) != 0;
+}
+#else
+static int lzmesh_wa_tiled_on(unsigned level) {
+    return level == 1u || level == 9u;
+}
+#endif
+static _Thread_local size_t wa_tiled_cuts[8192];
+static _Thread_local size_t wa_tiled_ncut;
+static uint32_t lzmesh_h3_tok_esc(uint32_t run, uint32_t mlen, int is_new);
+static uint32_t lzmesh_h3_max_for(unsigned blk);
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
  * trailing literals remain. Returns token count, 0 on overflow
  * (caller declines). */
@@ -15762,7 +15791,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                lzmesh_u37_tok *toks, size_t tokcap,
                                unsigned char *vis,
                                int level, const size_t *cuts,
-                               size_t ncut) {
+                               size_t ncut, const size_t *bcuts,
+                               size_t bncut) {
     uint32_t recent[4];
     size_t pos = 1u, ntok = 0u, ins = 1u;
     size_t last_m = 0u, last_end = 0u; /* I3: most recent take span */
@@ -15788,6 +15818,24 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     uint32_t litrun = 0u;
     int desert_eval = 0; /* WA-DESERT2: blob check done this run */
     int desert_dense = 0; /* WA-DESERT2: blob desert: parse dense */
+    int tiled_on = lzmesh_wa_tiled_on(level);
+    unsigned tBlk = 0u;
+    uint32_t tS = 1u, tTokb = 0u, tLenb = 0u;
+    int tPending = 0;
+    size_t tPendPos = 0u;
+    /* Deferred take-end arms (stock mse): prospective-NEW + max arms
+     * need the NEXT token; set at every take end, resolve at the next
+     * take (cut at the anchor = prev take end). Moot if a mid-litrun
+     * cut consumed in between (tBlk moved). */
+    size_t bci = 0u; /* WA-B64END index into bcuts */
+    size_t tBlobPend = 0u; /* deferred blob-end boundary (0=none) */
+    size_t tBlkStart = 0u; /* current spend-block start pos */
+    int tPendArm = 0;
+    size_t tArmAnchor = 0u;
+    uint32_t tArmCb = 0u, tArmS = 0u, tArmB = 0u, tArmM = 0u;
+    unsigned tArmBlk = 0u;
+    if (tiled_on)
+        wa_tiled_ncut = 0u;
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
     size_t ncut_seen = 0u; /* F1: cuts at/below pos (J4 backtrack exact) */
     uint32_t cut_oldstep = 0u; /* EXACTALL-FULL3: step at latest cut-reset */
@@ -15796,7 +15844,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
      * hoist once. Semantics verbatim: scan + ncut_seen/litrun untouched. */
     int qbr_cutlive = ((level == 5
                         || (level == 9 && lzmesh_yf_l9cut_on())
-                        || (level == 1 && lzmesh_ze01_l1cut_on()))
+                        || (level == 1 && lzmesh_ze01_l1cut_on())
+                        || tiled_on)
                        && cuts != NULL && ncut > 0u)
                           ? 1
                           : 0;
@@ -15892,6 +15941,25 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         /* H1: no loop-top catch-up (ins advances at takes only). */
         if (pos + LZMESH_U37_MINREP > size)
             break;
+        if (tiled_on && tPending && pos >= tPendPos) {
+            if (wa_tiled_ncut < 8192u)
+                wa_tiled_cuts[wa_tiled_ncut++] = tPendPos;
+            tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+            tBlkStart = tPendPos;
+            litrun = 0u; desert_eval = 0; desert_dense = 0;
+            tPending = 0;
+        }
+        if (tiled_on && bcuts != NULL && level == 1 && !tBlobPend) {
+            /* WA-B64END: remember the first blob end reached; the
+             * boundary fires only if a take lands within 2048B after
+             * it (resolved at that take; probes/litrun untouched).
+             * Stock mse T-cut analog, L1-only (mse_t scan gate). */
+            while (bci < bncut && bcuts[bci] <= pos) {
+                if (!tBlobPend)
+                    tBlobPend = bcuts[bci];
+                bci++;
+            }
+        }
         /* F1 (L5 only): T2-3a walk-phase reset at H3 cuts. Oracle parses
          * per-block (fresh litrun at cut, tables/rep carry); port carried
          * litrun across cuts (s14-n32768: walk hops over rep-2@16725).
@@ -15907,6 +15975,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 litrun = 0u;
                 desert_eval = 0; /* WA-DESERT2 */
                 desert_dense = 0;
+                if (tiled_on) { /* fx boundary: fresh spend block */
+                    tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+                    tBlkStart = pos;
+                    tPendArm = 0;
+                }
                 ncut_seen = nh;
             } else if (nh < ncut_seen) {
                 ncut_seen = nh; /* J4 backed across a cut: no reset */
@@ -16352,6 +16425,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (ci < ncut && pos + step > cuts[ci])
                     step = cuts[ci] - pos;
             }
+            if (tiled_on) {
+                uint32_t tCb = tS - (tBlk == 0u ? 1u : 0u);
+                uint32_t tB = lzmesh_u3_budget_for(tBlk);
+                if (tCb < tB) {
+                    size_t tRem = (size_t)(tB - tCb);
+                    size_t tP = (pos - (size_t)litrun) + tRem;
+                    if (tRem >= (size_t)9u /* SPLITMIN */
+                        && !(level == 1 && tRem < (size_t)42u /* YQUAD_L1REMAIN */)
+                        && tP > pos && tP < size && pos + step >= tP) {
+                        step = tP - pos;
+                        tPending = 1;
+                        tPendPos = tP;
+                    }
+                }
+            }
             /* R12-H123-H4: L1 skip fast path (level const per parse;
              * L1 always lands in the i5_on-else arm below, so skip the
              * dead L5-drain, L9-drain and i5_on arms; the store_visit
@@ -16742,6 +16830,73 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (hi >= m)
                     lzmesh_r17_yf_mark(i5md.ycon + m, hi - m + 1u);
             }
+        }
+        if (tiled_on) {
+            uint32_t tesc = lzmesh_h3_tok_esc(litrun, clen, cis_rep ? 0 : 1);
+            uint32_t tCost = 1u + tesc + litrun + (cis_rep ? 0u : 5u);
+            uint32_t tCb2, tB2;
+            int blobFired = 0;
+            if (tBlobPend && level == 1) {
+                size_t tT = tBlobPend;
+                tBlobPend = 0u;
+                if (pos >= tT && pos - tT < 2048u && size - tT >= 9u) {
+                    /* Anchor = block start; gate: crossing token is
+                     * the block's first take (desert synthetic) —
+                     * later-token blob ends are oracle-spanned
+                     * (s12/wa500k: no boundary at blob end). */
+                    size_t tAnchor = tBlkStart;
+                    uint32_t tCbP = tS - (tBlk == 0u ? 1u : 0u);
+                    uint32_t tBP = lzmesh_u3_budget_for(tBlk);
+                    if (tTokb == 0u && tT >= tAnchor && tT - tAnchor >= 9u
+                        && tCbP < tBP && tT - tAnchor <= (size_t)(tBP - tCbP)) {
+                        uint32_t lit2 = (uint32_t)(pos - tT);
+                        uint32_t e2 = lzmesh_h3_tok_esc(lit2, clen,
+                                                        cis_rep ? 0 : 1);
+                        if (wa_tiled_ncut < 8192u)
+                            wa_tiled_cuts[wa_tiled_ncut++] = tT;
+                        tBlkStart = tT;
+                        tBlk++;
+                        tS = 1u + e2 + lit2 + (cis_rep ? 0u : 5u);
+                        tTokb = 1u; tLenb = e2;
+                        tPendArm = 0;
+                        blobFired = 1;
+                    }
+                }
+            }
+            if (!blobFired && tPendArm && tBlk == tArmBlk) {
+                int fire = 0;
+                if (!cis_rep && clen < 6u /* LSTAR */
+                    && tArmCb + litrun > tArmB - 1u)
+                    fire = 1; /* short-prospective NEW-only */
+                if (tArmS + tCost > tArmM)
+                    fire = 1; /* S_new + cn > M */
+                if (fire) {
+                    if (wa_tiled_ncut < 8192u)
+                        wa_tiled_cuts[wa_tiled_ncut++] = tArmAnchor;
+                    tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+                    tBlkStart = tArmAnchor;
+                }
+            }
+            tPendArm = 0;
+            if (!blobFired) {
+                tS += tCost;
+                tTokb++; tLenb += tesc;
+            }
+            tCb2 = tS - (tBlk == 0u ? 1u : 0u);
+            tB2 = lzmesh_u3_budget_for(tBlk);
+            if (tCb2 >= tB2 || tTokb >= 16384u || tLenb >= 16384u) {
+                if (wa_tiled_ncut < 8192u)
+                    wa_tiled_cuts[wa_tiled_ncut++] = pos + (size_t)clen;
+                tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+                tBlkStart = pos + (size_t)clen;
+            }
+            tPendArm = 1;
+            tArmAnchor = pos + (size_t)clen;
+            tArmCb = tS - (tBlk == 0u ? 1u : 0u);
+            tArmS = tS;
+            tArmB = lzmesh_u3_budget_for(tBlk);
+            tArmM = lzmesh_h3_max_for(tBlk);
+            tArmBlk = tBlk;
         }
         litrun = 0u;
         desert_eval = 0; /* WA-DESERT2 */
@@ -18904,7 +19059,8 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
     const unsigned sufbits[8], const unsigned laneb[8],
     const unsigned bitc[8], unsigned sim_pad[8])
 {
-    uint8_t acc[8][LZMESH_V1_MAXLANE];
+    uint8_t acc[8][8192]; /* WA3: prelim-only cap (V1 stays 4096);
+                           * s12 blk15 lanes (5864B) prelim-exact */
     unsigned N[8];
     unsigned k, i, s, q;
     lzmesh_g1_huff th[3];
@@ -18916,7 +19072,7 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
     for (k = 0u; k < 8u; k++) {
         sim_pad[k] = 0u;
         N[k] = 0u;
-        if (laneb[k] > LZMESH_V1_MAXLANE)
+        if (laneb[k] > 8192u)
             return 0;
     }
     if (mode[3] == 2u)
@@ -20827,6 +20983,118 @@ static int lzmesh_take_end_edge(const uint8_t *src, size_t size,
     if ((dl <= 160u && dr >= 224u) || (dl >= 224u && dr <= 160u))
         return 1;
     return 0;
+}
+
+/* WA-TILED forced framing: split at the parse-recorded online cuts
+ * (wa_tiled_cuts), mirroring the stock mse/take-end tiling. Returns
+ * nblocks>=1 with *out malloced (caller frees), 0 on fail (cut inside
+ * a match: caller falls back to the stock split). */
+static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
+                                     uint32_t gterm, size_t size,
+                                     lzmesh_h3_blk **out) {
+    size_t cap = wa_tiled_ncut + 2u, nb = 0u, i, ci = 0u;
+    size_t off = 0u, start = 0u, pos = 1u;
+    lzmesh_h3_blk *b = (lzmesh_h3_blk *)malloc(cap * sizeof *b);
+    if (b == NULL)
+        return 0u;
+    if (n_real == 0u) {
+        while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] < size) {
+            size_t cutpos = wa_tiled_cuts[ci++];
+            b[nb].off = off;
+            b[nb].bs = cutpos - off;
+            b[nb].start = 0u;
+            b[nb].end = 0u;
+            b[nb].term_run = (uint32_t)((nb == 0u ? cutpos - 1u
+                                                       : cutpos - off));
+            nb++;
+            off = cutpos;
+        }
+        if (off < size) {
+            b[nb].off = off;
+            b[nb].bs = size - off;
+            b[nb].start = 0u;
+            b[nb].end = 0u;
+            b[nb].term_run = (uint32_t)(nb == 0u ? size - 1u : size - off);
+            nb++;
+        }
+        *out = b;
+        return nb;
+    }
+    for (i = 0u; i < n_real; i++) {
+        size_t pos_new;
+        while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] > pos
+               && wa_tiled_cuts[ci] <= pos + (size_t)toks[i].litrun) {
+            size_t cutpos = wa_tiled_cuts[ci++];
+            uint32_t trm = (uint32_t)(cutpos - pos);
+            toks[i].litrun -= trm;
+            b[nb].off = off;
+            b[nb].bs = cutpos - off;
+            b[nb].start = start;
+            b[nb].end = i;
+            b[nb].term_run = trm;
+            nb++;
+            off = cutpos;
+            pos = cutpos;
+            start = i;
+        }
+        pos_new = pos + (size_t)toks[i].litrun + (size_t)toks[i].mlen;
+        if (ci < wa_tiled_ncut && wa_tiled_cuts[ci] > pos && wa_tiled_cuts[ci] < pos_new
+            && wa_tiled_cuts[ci] >= pos + (size_t)toks[i].litrun) {
+            free(b);
+            return 0u; /* cut inside match: decline to stock split */
+        }
+        pos = pos_new;
+        while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] == pos_new) {
+            ci++;
+            b[nb].off = off;
+            b[nb].bs = pos_new - off;
+            b[nb].start = start;
+            b[nb].end = i + 1u;
+            b[nb].term_run = 0u;
+            nb++;
+            off = pos_new;
+            start = i + 1u;
+        }
+        while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] < pos)
+            ci++;
+    }
+    /* Cuts inside the trailing terminator run (after the last real
+     * token): split the gterm run at each remaining cut. */
+    {
+        size_t term_start = pos;
+        while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] > term_start
+               && wa_tiled_cuts[ci] < size) {
+            size_t cutpos = wa_tiled_cuts[ci++];
+            if (nb >= cap)
+                break;
+            b[nb].off = off;
+            b[nb].bs = cutpos - off;
+            b[nb].start = start;
+            b[nb].end = n_real;
+            b[nb].term_run = (uint32_t)(cutpos - term_start);
+            nb++;
+            off = cutpos;
+            term_start = cutpos;
+            start = n_real;
+        }
+        (void)term_start;
+    }
+    if (off < size) {
+        size_t ts = size - (size_t)gterm; /* term run start */
+        b[nb].off = off;
+        b[nb].bs = (uint32_t)(size - off);
+        b[nb].start = start;
+        b[nb].end = n_real;
+        b[nb].term_run = (off > ts) ? (uint32_t)(gterm - (off - ts))
+                                    : gterm;
+        nb++;
+    }
+    if (nb == 0u) {
+        free(b);
+        return 0u;
+    }
+    *out = b;
+    return nb;
 }
 
 /* Find GEN block cuts from global takes (causal, prefix-frozen).
@@ -23669,12 +23937,54 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         if (hb == 0u || hb > 21u || big == NULL || small == NULL)
             goto out;
     }
+    /* WA-TILED: fx content cuts pre-scanned (src-only) so the tiled
+     * parse resets litrun/spend at content edges too (oracle blocks
+     * there; stock reaches them via pass-2 resets). */
+    size_t fxpre_cuts[LZMESH_FIX3_MAXCUT + 16u] = { 0u };
+    size_t fxpre_ncut = 0u;
+    size_t bcuts[16];
+    size_t bncut = 0u;
+    if (lzmesh_wa_tiled_on(level))
+        bncut = lzmesh_h3_b64ends(src, 0u, size, bcuts,
+                                  (size_t)LZMESH_H3_B64END_CAP);
+    if (lzmesh_wa_tiled_on(level)) {
+        fxpre_ncut = lzmesh_fix3_cuts(src, size, fxpre_cuts,
+                                      (size_t)LZMESH_FIX3_MAXCUT);
+        if (fxpre_ncut == 0u)
+            fxpre_ncut = lzmesh_fix4_cuts(src, size, fxpre_cuts,
+                                          (size_t)LZMESH_FIX3_MAXCUT);
+        /* WA-B64END ends go to bcuts (conditional T-cut in parse,
+         * not unconditional fx boundaries). */
+        {
+            size_t w = 0u, r;
+            for (r = 0u; r < fxpre_ncut; r++) {
+                if (lzmesh_zedge_hit(&zedge, src, size, fxpre_cuts[r]))
+                    continue;
+                fxpre_cuts[w++] = fxpre_cuts[r];
+            }
+            fxpre_ncut = w;
+        }
+        { /* parse qbr scan assumes ascending cuts (fx+b64 merged) */
+            size_t si, sj;
+            for (si = 1u; si < fxpre_ncut; si++) {
+                size_t v = fxpre_cuts[si];
+                sj = si;
+                while (sj > 0u && fxpre_cuts[sj - 1u] > v) {
+                    fxpre_cuts[sj] = fxpre_cuts[sj - 1u];
+                    sj--;
+                }
+                fxpre_cuts[sj] = v;
+            }
+        }
+    }
     /* T5E5-A: L5 runs the tight loop; other levels keep stock. */
     ntok = (level == 5)
         ? lzmesh_u37_parse_L5(src, size, big, small, hb, toks,
                               size, vis, NULL, 0u)
         : lzmesh_u37_parse(src, size, head, prev, big, small, hb, toks,
-                           size, vis, level, NULL, 0u);
+                           size, vis, level,
+                           fxpre_ncut ? fxpre_cuts : NULL, fxpre_ncut,
+                           bncut ? bcuts : NULL, bncut);
     if (ntok == 0u || ntok > size)
         goto out;
     {
@@ -23683,9 +23993,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         lzmesh_h3_blk *h3b = NULL;
         lzmesh_u37_tok *toks0 = NULL; /* F1: pass-1 takes (fail-safe) */
         size_t ntok0 = 0u;
-        int f1 = ((level == 5 && lzmesh_f1_on())
+        int f1 = (!lzmesh_wa_tiled_on(level)
+            && ((level == 5 && lzmesh_f1_on())
             || (level == 9 && lzmesh_yf_l9cut_on())
-            || (level == 1 && lzmesh_ze01_l1cut_on())) ? 1 : 0;
+            || (level == 1 && lzmesh_ze01_l1cut_on()))) ? 1 : 0;
         /* FIX2: qualifier on PRISTINE pass-1 takes (pre-split; the
          * split mutates litruns in place). L1/L5/large only. */
         int wa103 = 0;
@@ -23787,7 +24098,28 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         toks[d].dist, toks[d].is_new, toks[d].slot);
         }
         unsigned yftwin0 = 1u; /* S-SPLITSKIP: 1 = unknown/no-skip */
-        h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b, f1,
+        if (lzmesh_wa_tiled_on(level) && fxpre_ncut > 0u) {
+            /* merge fx cuts into the forced-split list (sorted, dedup) */
+            size_t fi;
+            for (fi = 0u; fi < fxpre_ncut; fi++) {
+                size_t C = fxpre_cuts[fi], oi = 0u;
+                while (oi < wa_tiled_ncut && wa_tiled_cuts[oi] < C)
+                    oi++;
+                if (oi < wa_tiled_ncut && wa_tiled_cuts[oi] == C)
+                    continue;
+                if (wa_tiled_ncut >= 8192u)
+                    break;
+                memmove(&wa_tiled_cuts[oi + 1u], &wa_tiled_cuts[oi],
+                        (wa_tiled_ncut - oi) * sizeof(size_t));
+                wa_tiled_cuts[oi] = C;
+                wa_tiled_ncut++;
+            }
+        }
+        h3n = (lzmesh_wa_tiled_on(level) && wa_tiled_ncut > 0u)
+            ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, &h3b)
+            : 0u;
+        if (h3n == 0u)
+            h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b, f1,
                              &yftwin0, src, fx_cuts, fx_ncut, &zedge);
         if (lzmesh_f1_dbg_on()) {
             size_t d;
@@ -24010,7 +24342,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                           (level == 1
                                            && lzmesh_ze01_l1cut_on())
                                               ? (use_fresh ? l1nfresh : l1ncut)
-                                              : h3n - 1u);
+                                              : h3n - 1u,
+                                          NULL, 0u);
                     if (nn == 0u || nn > size) {
                         free(l1fresh);
                         free(cuts);
