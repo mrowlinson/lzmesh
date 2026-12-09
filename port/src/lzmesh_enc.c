@@ -14747,7 +14747,8 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
                               size_t fup, size_t ins, unsigned hb,
                               const lzmesh_i5_mode *md,
                               const unsigned char *i5m,
-                              const unsigned char *i5ts) {
+                              const unsigned char *i5ts,
+                              const unsigned char *i5v) {
     /* P23-MIRROR V5c: i5m/i5ts vestigial (rule-only params). */
     (void)i5m;
     (void)i5ts;
@@ -14821,7 +14822,15 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             }
         }
         for (; i < e3; i++) {
-            uint32_t s = lzmesh_u2_h3(
+            uint32_t s;
+            /* FLOOD-GATE (traced s48-n4096 e09 @2655: flood stored
+             * unvisited/non-consumed 908 shadowing oracle occupant
+             * 103; oracle flood h3 reaches eligible positions only
+             * — i5v visited or ycon take-consumed, the slot_best
+             * YF union). */
+            if (!i5v[i] && (md->ycon == NULL || !md->ycon[i]))
+                continue;
+            s = lzmesh_u2_h3(
                 (uint32_t)lzmesh_u2_load_n(src + i, 3u));
             small[s] = (uint32_t)i;
         }
@@ -16276,6 +16285,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (level == 9 && r6_t4peek && pos != f3_pp + 1u
                 && !(r6_tcpr && chal_win && cis_rep
                      && cdist > 19u)
+                && !(chal_win && cis_rep)
                 && !(chal_win && cis_rep && litrun == 1u
                      && r0len >= 3u && hhave
                      && hlen == r0len && hdist == r0dist
@@ -16387,7 +16397,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (ins > i5_fup)
                     i5_fup = lzmesh_i5_flood(big, small, src, size,
                                              i5_fup, ins, hb, &i5md,
-                                             i5m, i5ts);
+                                             i5m, i5ts, i5v);
                 if (i5v != NULL)
                     i5v[pos] = 1u;
                 if (!((i5md.run) & 1)
@@ -18871,6 +18881,154 @@ static int lzmesh_s3_padsim_v2small(const uint8_t *str[4],
     }
 }
 
+
+/* PRELIM padsim (exactall-full2): oracle lane-pad residue pass traced
+ * on findings+Tier-A census (1592 lanes): the preliminary pass writes
+ * lit/tok/len (dist never) with HUF streams first (s ascending,
+ * lens+vals), then RAW streams promoted to HUF (s descending,
+ * lens+vals, base two-queue tables), lane0 meta (65b) before each
+ * lens-call. Verified lanes take sim pads when the prelim image
+ * covers the full pad range (N[k] >= bitc[k]+kk[k]), the lane is
+ * suffix-free, and the lane is not a suffix-slot lane (k >= distc).
+ * Census: fixes all mode2000/2100/2200 G1 diff lanes + H3 s76 lane0;
+ * 0 contra on census agree lanes (mode[3]==2 abstains: dist-HUF
+ * cells keep the incumbent chain). Chain priority: G1 U5 > prelim >
+ * V1 > V2small; H3 V2small > V1 > prelim. */
+static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
+    const unsigned mode[4], const lzmesh_g1_huff *h, uint32_t distc,
+    const unsigned sufbits[8], const unsigned laneb[8],
+    const unsigned bitc[8], unsigned sim_pad[8])
+{
+    uint8_t acc[8][LZMESH_V1_MAXLANE];
+    unsigned N[8];
+    unsigned k, i, s, q;
+    lzmesh_g1_huff th[3];
+    int rok[3];
+    int calls_s[6]; int calls_k[6]; unsigned ncalls = 0u;
+    if (str == 0 || strn == 0 || mode == 0 || h == 0 || sufbits == 0
+        || laneb == 0 || bitc == 0 || sim_pad == 0)
+        return 0;
+    for (k = 0u; k < 8u; k++) {
+        sim_pad[k] = 0u;
+        N[k] = 0u;
+        if (laneb[k] > LZMESH_V1_MAXLANE)
+            return 0;
+    }
+    if (mode[3] == 2u)
+        return 0; /* dist-HUF cells: incumbent chain owns pads */
+    /* Tiny-len abstain (traced: s39-n64 len strn=2 — prelim mispredicts
+     * vs V1 lens-only; s44/s63/s59 len strn 11/12/16 prelim wins;
+     * s59 tok strn=9 tiny still prelim-correct, so gate is len-only). */
+    if (mode[2] == 0u && strn[2] != 0u && strn[2] < (size_t)11u)
+        return 0;
+    for (s = 0u; s < 3u; s++) {
+        rok[s] = 0;
+        if (mode[s] != 0u || strn[s] == 0u)
+            continue;
+        /* promoted-RAW tables via the encoder's own HUF builder
+         * (traced: s46/s48 H3 blk0 pads match g1_build tables, not
+         * s3_huff two-queue tables). */
+        if (lzmesh_g1_build(str[s], strn[s], &th[s]) != 0)
+            rok[s] = 1;
+    }
+    for (s = 0u; s < 3u; s++) {
+        if (mode[s] != 2u)
+            continue;
+        calls_s[ncalls] = (int)s; calls_k[ncalls] = 0; ncalls++;
+        calls_s[ncalls] = (int)s; calls_k[ncalls] = 1; ncalls++;
+    }
+    for (s = 3u; s > 0u; s--) {
+        unsigned ss = s - 1u;
+        if (mode[ss] != 0u || !rok[ss])
+            continue;
+        calls_s[ncalls] = (int)ss; calls_k[ncalls] = 0; ncalls++;
+        calls_s[ncalls] = (int)ss; calls_k[ncalls] = 1; ncalls++;
+    }
+    for (k = 0u; k < 8u; k++)
+        for (i = 0u; i < laneb[k]; i++)
+            acc[k][i] = 0u;
+    {
+        unsigned ci;
+        for (ci = 0u; ci < ncalls; ci++) {
+            unsigned ss = (unsigned)calls_s[ci];
+            int kind = calls_k[ci];
+            unsigned nq;
+            const uint8_t *vals;
+            const uint8_t *lens;
+            const uint16_t *codes;
+            if (kind == 0) {
+                unsigned mi;
+                if (mode[ss] == 2u) {
+                    for (mi = 0u; mi < 11u; mi++) {
+                        lzmesh_s3_or(acc[0], laneb[0] * 8u, N[0], 3u,
+                                     h[ss].mlens[mi]);
+                        N[0] += 3u;
+                    }
+                    lzmesh_s3_or(acc[0], laneb[0] * 8u, N[0], 32u, h[ss].bm);
+                    N[0] += 32u;
+                    vals = h[ss].vals; nq = h[ss].used;
+                    lens = h[ss].mlens; codes = h[ss].mcodes;
+                } else {
+                    for (mi = 0u; mi < 11u; mi++) {
+                        lzmesh_s3_or(acc[0], laneb[0] * 8u, N[0], 3u,
+                                     th[ss].mlens[mi]);
+                        N[0] += 3u;
+                    }
+                    lzmesh_s3_or(acc[0], laneb[0] * 8u, N[0], 32u, th[ss].bm);
+                    N[0] += 32u;
+                    vals = th[ss].vals; nq = th[ss].used;
+                    lens = th[ss].mlens; codes = th[ss].mcodes;
+                }
+            } else {
+                vals = str[ss]; nq = (unsigned)strn[ss];
+                if (mode[ss] == 2u) {
+                    lens = h[ss].lens; codes = h[ss].codes;
+                } else {
+                    lens = th[ss].lens; codes = th[ss].codes;
+                }
+            }
+            for (q = 0u; q < nq; q++) {
+                unsigned v = vals[q];
+                unsigned l, e;
+                if (v > 255u)
+                    return 0;
+                l = lens[v];
+                e = codes[v];
+                if (l == 0u || l > 10u)
+                    return 0;
+                k = q & 7u;
+                lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
+                N[k] += l;
+            }
+        }
+    }
+    {
+        unsigned okmask = 0u;
+        for (k = 0u; k < 8u; k++) {
+            unsigned m, kk, last;
+            if (laneb[k] == 0u)
+                continue;
+            m = bitc[k] & 7u;
+            kk = (8u - m) & 7u;
+            if (k == 0u) {
+                unsigned p, byte = 0u;
+                for (p = 0u; p < 8u; p++) {
+                    unsigned gp = (laneb[0] - 1u) * 8u + p;
+                    byte |= ((acc[0][gp >> 3] >> (gp & 7u)) & 1u) << p;
+                }
+                last = byte;
+            } else {
+                last = acc[k][laneb[k] - 1u];
+            }
+            sim_pad[k] = (kk == 0u) ? 0u : ((last >> m) & ((1u << kk) - 1u));
+            if (sufbits[k] == 0u && k >= distc && bitc[k] != 0u
+                && N[k] >= bitc[k] + kk)
+                okmask |= (1u << k);
+        }
+        return (int)okmask;
+    }
+}
+
 /* GEN Huffman emit (L1-only). Streams in fetch order; S3.6 lane
  * chain; PAD1 + B-TAB pads. Returns bytes or 0 (RAW fallback). */
 static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
@@ -19089,18 +19247,46 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     /* S3 V-OR padsim override (U5 per-lane verified-only; unverified
      * lanes keep PAD1/B-TAB). */
     {
-        unsigned s3_pad[8];
+        unsigned s3_pad[8], pre_pad[8], v1_pad_g1[8], v2_pad_g1[8];
         int s3_ok = lzmesh_s3_padsim(
             str, strn, mode, h, distc, sufbits,
             dst + bo, start, laneb, bitc, s3_pad);
-        if (s3_ok == 0) /* V1: multi/lit-first/big-RAW fallback (U5 abstains) */
-            s3_ok = lzmesh_s3_padsim_v1(
+        int pre_ok = lzmesh_s3_padsim_prelim(
+            str, strn, mode, h, distc, sufbits,
+            laneb, bitc, pre_pad);
+        int v1_ok = 0, v2_ok = 0;
+        if (((unsigned)s3_ok | (unsigned)pre_ok) != 0xFFu)
+            v1_ok = lzmesh_s3_padsim_v1(
                 str, strn, mode, h, distc, sufbits,
-                dst + bo, start, laneb, bitc, s3_pad);
-        if (s3_ok == 0) /* V2small: tok-tiny skip + len sim (V1 abstains) */
-            s3_ok = lzmesh_s3_padsim_v2small(
+                dst + bo, start, laneb, bitc, v1_pad_g1);
+        if (((unsigned)s3_ok | (unsigned)pre_ok | (unsigned)v1_ok)
+            != 0xFFu)
+            v2_ok = lzmesh_s3_padsim_v2small(
                 str, strn, mode, h, distc, sufbits,
-                dst + bo, start, laneb, bitc, s3_pad);
+                dst + bo, start, laneb, bitc, v2_pad_g1);
+        int g1_pre_src0 = ((pre_ok & 1) != 0 && (s3_ok & 1) == 0);
+        {
+            /* per-lane priority: U5 > prelim > V1 > V2small */
+            unsigned comb_pad[8];
+            int comb_ok = 0;
+            unsigned kk2;
+            for (kk2 = 0u; kk2 < 8u; kk2++) {
+                if ((s3_ok & (int)(1u << kk2)) != 0) {
+                    comb_pad[kk2] = s3_pad[kk2]; comb_ok |= (int)(1u << kk2);
+                } else if ((pre_ok & (int)(1u << kk2)) != 0) {
+                    comb_pad[kk2] = pre_pad[kk2]; comb_ok |= (int)(1u << kk2);
+                } else if ((v1_ok & (int)(1u << kk2)) != 0) {
+                    comb_pad[kk2] = v1_pad_g1[kk2]; comb_ok |= (int)(1u << kk2);
+                } else if ((v2_ok & (int)(1u << kk2)) != 0) {
+                    comb_pad[kk2] = v2_pad_g1[kk2]; comb_ok |= (int)(1u << kk2);
+                } else {
+                    comb_pad[kk2] = 0u;
+                }
+            }
+            for (kk2 = 0u; kk2 < 8u; kk2++)
+                s3_pad[kk2] = comb_pad[kk2];
+            s3_ok = comb_ok;
+        }
         for (k = 0u; k < 8u; k++) {
             unsigned m = bitc[k] & 7u;
             unsigned kk = (8u - m) & 7u;
@@ -19149,8 +19335,11 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
              * lanes all suf>0, zero contra). H3 site excluded
              * (M-000002 lane0 fld=0 contra there). s3_ok!=0 required:
              * q1_l0b0 unit contra (s3_ok==0, tiny tok/len, TRUE=0). */
-            if (k == 0u && sufbits[k] == 0u && distc == 0u && s3_ok != 0)
+            if (k == 0u && sufbits[k] == 0u && distc == 0u && s3_ok != 0
+                && !g1_pre_src0)
                 fld = 1u;
+            if (k == 0u && g1_pre_src0)
+                fld |= 1u; /* prelim lane0 pad bit0 (traced 23/23) */
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
             dst[bo + start[k] + laneb[k] - 1u] |=
                 (uint8_t)((fld << m) & 0xFFu);
@@ -22326,6 +22515,8 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
     {
         unsigned v2_pad[8];
         unsigned sim_pad[8];
+        unsigned pre_pad[8];
+        int pre_ok_h3 = 0;
         int v2_ok = lzmesh_s3_padsim_v2small(
             str, strn, mode, h, distc, sufbits,
             dst + bo, startb, laneb, bitc, v2_pad);
@@ -22336,6 +22527,30 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
             sim_ok = lzmesh_s3_padsim_v1(
                 str, strn, mode, h, distc, sufbits,
                 dst + bo, startb, laneb, bitc, sim_pad);
+        /* PRELIM fill (H3): lanes abstained by V2small+V1 take prelim
+         * pads (s76n100000 blk0 lane0); verified lanes keep incumbent. */
+        {
+            unsigned v1_pad_h3[8];
+            int v1_mask_h3 = sim_ok & ~v2_ok;
+            unsigned kk2;
+            if (((unsigned)v2_ok & 0xFFu) != 0xFFu) {
+                pre_ok_h3 = lzmesh_s3_padsim_prelim(
+                    str, strn, mode, h, distc, sufbits,
+                    laneb, bitc, pre_pad);
+            }
+            (void)v1_mask_h3;
+            for (kk2 = 0u; kk2 < 8u; kk2++) {
+                v1_pad_h3[kk2] = sim_pad[kk2];
+                if ((pre_ok_h3 & (int)(1u << kk2)) != 0
+                    && (v2_ok & (int)(1u << kk2)) == 0) {
+                    /* prelim > V1 (traced: s46/s48 blk0 V1-verified
+                     * pads wrong, prelim g1-build pads exact);
+                     * V2small-verified lanes keep incumbent. */
+                    sim_pad[kk2] = pre_pad[kk2];
+                    sim_ok |= (int)(1u << kk2);
+                }
+            }
+        }
         for (k = 0u; k < 8u; k++) {
             unsigned m = bitc[k] & 7u;
             unsigned kk = (8u - m) & 7u;
