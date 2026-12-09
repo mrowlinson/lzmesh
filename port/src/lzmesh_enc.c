@@ -1255,6 +1255,8 @@ static size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
 static int lzmesh_u12_period(const uint8_t *src, size_t size);
 static int lzmesh_u18_period(const uint8_t *src, size_t size);
+static int lzmesh_u18_g1_short_lo(int pp);
+static int lzmesh_u18_e01_floor(int pp);
 static int lzmesh_u18_g1_take(const uint8_t *src, size_t size);
 /* F1 (frontier2 M2/M3): shared lit-Huffman leg (defined after g1_emit). */
 static size_t lzmesh_f1_huff_leg(uint8_t *dst, size_t dst_capacity,
@@ -2003,6 +2005,29 @@ stock:
  * second lit run) with TIER-2 keep room (size>=pp+33); non-viable claims
  * fall through to the shape-owner chain and the orphan reclaim instead
  * of emitting nothing (STORED fallback). Pure in (src,size). */
+/* P1 (lane frontier4): Apple e01 STORED->COMP floor per period =
+ * first e01 size where Apple's output leaves whole-input STORED
+ * (traced from oracle bytes: e01floor survey, 42 cells). Values are
+ * Apple's take floor, same epistemic status as the M6 lo(pp) table
+ * (first-G1-n) reused for levels 5/9 below. */
+static int lzmesh_u18_e01_floor(int pp) {
+    switch (pp) {
+    case 35: return 62;
+    case 36: return 63;
+    case 37: return 64;
+    case 38: return 65;
+    case 39: return 66;
+    case 40: return 70;
+    case 41: return 71;
+    case 42: return 71;
+    case 43: return 74;
+    case 44: return 71;
+    case 45: return 72;
+    case 46: return 73;
+    case 47: return 74;
+    default: return -1;
+    }
+}
 static int lzmesh_u18_g1_viable(const uint8_t *src, size_t size) {
     int pp;
     if (!lzmesh_u18_g1_take(src, size))
@@ -2046,8 +2071,21 @@ static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
         if ((level == 5 || level == 9)
             && lzmesh_u18_g1_short_viable(src, size))
             return P11_U18G1S; /* G1 sub-viability short-take (M6) */
-        if (lzmesh_u18_want(src, size, level))
+        if (lzmesh_u18_want(src, size, level)) {
+            /* P1: bridge take below Apple's traced take floor.
+             * Apple emits whole-input STORED where our bridge emits
+             * a 1B-smaller COMP (window = [floor-4,floor-1], shape =
+             * genuine-periodic pp 35..47). NONE falls to canonical
+             * RAW/STORED (byte-identical to Apple's STORED). */
+            if (level == 1 || level == 5 || level == 9) {
+                int flpp = lzmesh_u18_period(src, size);
+                int fl = (level == 1) ? lzmesh_u18_e01_floor(flpp)
+                                      : lzmesh_u18_g1_short_lo(flpp);
+                if (fl > 0 && size < (size_t)fl)
+                    return P11_NONE;
+            }
             return P11_U18;
+        }
         if (lzmesh_u19_want(src, size, level))
             return P11_U19;
         if (level == 1 && lzmesh_u38_want(src, size, level))
