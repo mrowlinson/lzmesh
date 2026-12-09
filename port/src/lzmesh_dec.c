@@ -983,17 +983,140 @@ static void lz_u6h_free_ss(struct lz_u3_ss *ss) {
     }
 }
 
-/* Reverse low-L bits of code (canonical MSB-first -> LSB-first pattern).
- * R23-TL9D-D1: branchless 16-bit reverse + shift (loop was len iters of
- * shift/or; exhaustive bed-proof: all 2046 (code,len) pairs == loop). */
-static uint32_t lz_u6h_rev(uint32_t code, uint32_t len) {
-    uint32_t x = code & (uint32_t)0xFFFF;
-    x = ((x >> 1) & (uint32_t)0x5555) | ((x & (uint32_t)0x5555) << 1);
-    x = ((x >> 2) & (uint32_t)0x3333) | ((x & (uint32_t)0x3333) << 2);
-    x = ((x >> 4) & (uint32_t)0x0F0F) | ((x & (uint32_t)0x0F0F) << 4);
-    x = ((x >> 8) & (uint32_t)0x00FF) | ((x & (uint32_t)0x00FF) << 8);
-    return x >> (16 - len);
-}
+/* perfdec4: rev10[i] = 10-bit reversal of i. rev_l(code) for len l
+ * equals rev10[code << (10-l)] (low l bits, high bits zero) --
+ * exhaustive vs the old SWAR rev over all (code,len) pairs in the
+ * lane proof harness. One load replaces the 4-stage SWAR. */
+static const uint16_t lz_u6h_rev10[1024] = {
+    0, 512, 256, 768, 128, 640, 384, 896,
+    64, 576, 320, 832, 192, 704, 448, 960,
+    32, 544, 288, 800, 160, 672, 416, 928,
+    96, 608, 352, 864, 224, 736, 480, 992,
+    16, 528, 272, 784, 144, 656, 400, 912,
+    80, 592, 336, 848, 208, 720, 464, 976,
+    48, 560, 304, 816, 176, 688, 432, 944,
+    112, 624, 368, 880, 240, 752, 496, 1008,
+    8, 520, 264, 776, 136, 648, 392, 904,
+    72, 584, 328, 840, 200, 712, 456, 968,
+    40, 552, 296, 808, 168, 680, 424, 936,
+    104, 616, 360, 872, 232, 744, 488, 1000,
+    24, 536, 280, 792, 152, 664, 408, 920,
+    88, 600, 344, 856, 216, 728, 472, 984,
+    56, 568, 312, 824, 184, 696, 440, 952,
+    120, 632, 376, 888, 248, 760, 504, 1016,
+    4, 516, 260, 772, 132, 644, 388, 900,
+    68, 580, 324, 836, 196, 708, 452, 964,
+    36, 548, 292, 804, 164, 676, 420, 932,
+    100, 612, 356, 868, 228, 740, 484, 996,
+    20, 532, 276, 788, 148, 660, 404, 916,
+    84, 596, 340, 852, 212, 724, 468, 980,
+    52, 564, 308, 820, 180, 692, 436, 948,
+    116, 628, 372, 884, 244, 756, 500, 1012,
+    12, 524, 268, 780, 140, 652, 396, 908,
+    76, 588, 332, 844, 204, 716, 460, 972,
+    44, 556, 300, 812, 172, 684, 428, 940,
+    108, 620, 364, 876, 236, 748, 492, 1004,
+    28, 540, 284, 796, 156, 668, 412, 924,
+    92, 604, 348, 860, 220, 732, 476, 988,
+    60, 572, 316, 828, 188, 700, 444, 956,
+    124, 636, 380, 892, 252, 764, 508, 1020,
+    2, 514, 258, 770, 130, 642, 386, 898,
+    66, 578, 322, 834, 194, 706, 450, 962,
+    34, 546, 290, 802, 162, 674, 418, 930,
+    98, 610, 354, 866, 226, 738, 482, 994,
+    18, 530, 274, 786, 146, 658, 402, 914,
+    82, 594, 338, 850, 210, 722, 466, 978,
+    50, 562, 306, 818, 178, 690, 434, 946,
+    114, 626, 370, 882, 242, 754, 498, 1010,
+    10, 522, 266, 778, 138, 650, 394, 906,
+    74, 586, 330, 842, 202, 714, 458, 970,
+    42, 554, 298, 810, 170, 682, 426, 938,
+    106, 618, 362, 874, 234, 746, 490, 1002,
+    26, 538, 282, 794, 154, 666, 410, 922,
+    90, 602, 346, 858, 218, 730, 474, 986,
+    58, 570, 314, 826, 186, 698, 442, 954,
+    122, 634, 378, 890, 250, 762, 506, 1018,
+    6, 518, 262, 774, 134, 646, 390, 902,
+    70, 582, 326, 838, 198, 710, 454, 966,
+    38, 550, 294, 806, 166, 678, 422, 934,
+    102, 614, 358, 870, 230, 742, 486, 998,
+    22, 534, 278, 790, 150, 662, 406, 918,
+    86, 598, 342, 854, 214, 726, 470, 982,
+    54, 566, 310, 822, 182, 694, 438, 950,
+    118, 630, 374, 886, 246, 758, 502, 1014,
+    14, 526, 270, 782, 142, 654, 398, 910,
+    78, 590, 334, 846, 206, 718, 462, 974,
+    46, 558, 302, 814, 174, 686, 430, 942,
+    110, 622, 366, 878, 238, 750, 494, 1006,
+    30, 542, 286, 798, 158, 670, 414, 926,
+    94, 606, 350, 862, 222, 734, 478, 990,
+    62, 574, 318, 830, 190, 702, 446, 958,
+    126, 638, 382, 894, 254, 766, 510, 1022,
+    1, 513, 257, 769, 129, 641, 385, 897,
+    65, 577, 321, 833, 193, 705, 449, 961,
+    33, 545, 289, 801, 161, 673, 417, 929,
+    97, 609, 353, 865, 225, 737, 481, 993,
+    17, 529, 273, 785, 145, 657, 401, 913,
+    81, 593, 337, 849, 209, 721, 465, 977,
+    49, 561, 305, 817, 177, 689, 433, 945,
+    113, 625, 369, 881, 241, 753, 497, 1009,
+    9, 521, 265, 777, 137, 649, 393, 905,
+    73, 585, 329, 841, 201, 713, 457, 969,
+    41, 553, 297, 809, 169, 681, 425, 937,
+    105, 617, 361, 873, 233, 745, 489, 1001,
+    25, 537, 281, 793, 153, 665, 409, 921,
+    89, 601, 345, 857, 217, 729, 473, 985,
+    57, 569, 313, 825, 185, 697, 441, 953,
+    121, 633, 377, 889, 249, 761, 505, 1017,
+    5, 517, 261, 773, 133, 645, 389, 901,
+    69, 581, 325, 837, 197, 709, 453, 965,
+    37, 549, 293, 805, 165, 677, 421, 933,
+    101, 613, 357, 869, 229, 741, 485, 997,
+    21, 533, 277, 789, 149, 661, 405, 917,
+    85, 597, 341, 853, 213, 725, 469, 981,
+    53, 565, 309, 821, 181, 693, 437, 949,
+    117, 629, 373, 885, 245, 757, 501, 1013,
+    13, 525, 269, 781, 141, 653, 397, 909,
+    77, 589, 333, 845, 205, 717, 461, 973,
+    45, 557, 301, 813, 173, 685, 429, 941,
+    109, 621, 365, 877, 237, 749, 493, 1005,
+    29, 541, 285, 797, 157, 669, 413, 925,
+    93, 605, 349, 861, 221, 733, 477, 989,
+    61, 573, 317, 829, 189, 701, 445, 957,
+    125, 637, 381, 893, 253, 765, 509, 1021,
+    3, 515, 259, 771, 131, 643, 387, 899,
+    67, 579, 323, 835, 195, 707, 451, 963,
+    35, 547, 291, 803, 163, 675, 419, 931,
+    99, 611, 355, 867, 227, 739, 483, 995,
+    19, 531, 275, 787, 147, 659, 403, 915,
+    83, 595, 339, 851, 211, 723, 467, 979,
+    51, 563, 307, 819, 179, 691, 435, 947,
+    115, 627, 371, 883, 243, 755, 499, 1011,
+    11, 523, 267, 779, 139, 651, 395, 907,
+    75, 587, 331, 843, 203, 715, 459, 971,
+    43, 555, 299, 811, 171, 683, 427, 939,
+    107, 619, 363, 875, 235, 747, 491, 1003,
+    27, 539, 283, 795, 155, 667, 411, 923,
+    91, 603, 347, 859, 219, 731, 475, 987,
+    59, 571, 315, 827, 187, 699, 443, 955,
+    123, 635, 379, 891, 251, 763, 507, 1019,
+    7, 519, 263, 775, 135, 647, 391, 903,
+    71, 583, 327, 839, 199, 711, 455, 967,
+    39, 551, 295, 807, 167, 679, 423, 935,
+    103, 615, 359, 871, 231, 743, 487, 999,
+    23, 535, 279, 791, 151, 663, 407, 919,
+    87, 599, 343, 855, 215, 727, 471, 983,
+    55, 567, 311, 823, 183, 695, 439, 951,
+    119, 631, 375, 887, 247, 759, 503, 1015,
+    15, 527, 271, 783, 143, 655, 399, 911,
+    79, 591, 335, 847, 207, 719, 463, 975,
+    47, 559, 303, 815, 175, 687, 431, 943,
+    111, 623, 367, 879, 239, 751, 495, 1007,
+    31, 543, 287, 799, 159, 671, 415, 927,
+    95, 607, 351, 863, 223, 735, 479, 991,
+    63, 575, 319, 831, 191, 703, 447, 959,
+    127, 639, 383, 895, 255, 767, 511, 1023,
+};
 
 /* P6-symphoist: lz_u6h_peek folded into lz_u6h_decode_sym_fast below
  * (sole caller was decode_sym). Peek body preserved verbatim in the
@@ -1054,15 +1177,18 @@ static int lz_u6h_read_bits(struct lz_u3_lane *lane, uint32_t nbits,
  * accept; other single-nonzero incl len10-sum1 reject per S3.8). */
 static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
                         uint16_t *tab, uint32_t tab_n) {
-    uint8_t lens[256];
     uint32_t s;
     uint32_t i;
     uint32_t len;
     uint32_t sum = (uint32_t)0;
-    uint32_t nonzero = (uint32_t)0;
-    uint32_t single_sym = (uint32_t)0;
     uint32_t code;
     uint32_t ncount[11];
+    /* perfdec4: packed nonzero list (entry = (len<<8)|sym, the exact tab
+     * value). Replaces the old lens[256] copy + second full pass over
+     * lens[] in the scatter: pass 1 reads lengths[] once, the scatter
+     * walks only nonzero symbols. Same ncount/Kraft/FAILs, same codes. */
+    uint16_t nz[256];
+    uint32_t nz_n = (uint32_t)0;
     if (lengths == NULL || tab == NULL || nsym == (uint32_t)0 ||
         nsym > (uint32_t)256 || maxlen == (uint32_t)0 || maxlen > (uint32_t)10 ||
         tab_n != ((uint32_t)1 << maxlen)) {
@@ -1070,7 +1196,7 @@ static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
     }
     /* R25-TL5D-B2a: tab zeroing DELETED (was tab_n stores). D1's complete-code
      * theorem: Kraft==1024 => scatter writes every cell exactly once; the
-     * single_sym leg fills all tab_n cells. Every success path fully
+     * degenerate leg fills all tab_n cells. Every success path fully
      * overwrites tab, so pre-zeroing is dead; FAIL paths leave tab
      * unobserved (caller stack, verdict-only). Battery-verified. */
     for (i = (uint32_t)0; i < (uint32_t)11; i++) {
@@ -1078,30 +1204,32 @@ static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
     }
     for (s = (uint32_t)0; s < nsym; s++) {
         uint32_t l = (uint32_t)lengths[s];
-        lens[s] = lengths[s];
         if (l > maxlen) {
             return LZ_U3_FAIL;
         }
-        if (l != (uint32_t)0) {
-            nonzero++;
-            single_sym = s;
-            ncount[l]++;
-        }
+        /* Branchless nz append: the store lands at nz[nz_n] even for
+         * l==0 (entry |s, overwritten by the next nonzero sym; index
+         * nz_n <= s <= 255 always in-bounds) and nz_n/ncount advance
+         * unconditionally (ncount[0] is never read: Kraft/first loops
+         * start at len 1). Degenerate leg reads nz[0] directly.
+         * Same nz list contents/order as the branched form. */
+        nz[nz_n] = (uint16_t)((l << 8) | s);
+        nz_n += (l != (uint32_t)0) ? (uint32_t)1 : (uint32_t)0;
+        ncount[l]++;
     }
-    /* R24-TL5D-B1: ncount fused into the lens pass above (was a separate
+    /* R24-TL5D-B1: ncount fused into the pass above (was a separate
      * 256-pass) + Kraft sum from ncount (11 iters, was per-sym shifts).
      * Same sum (u32 addition commutes; identical shift addends), same
-     * FAILs (maxlen/nonzero/single_sym legs untouched). */
+     * FAILs (maxlen/nonzero/degenerate legs untouched). */
     for (len = (uint32_t)1; len <= (uint32_t)10; len++) {
         sum += ncount[len] << (10 - len);
     }
     if (sum != (uint32_t)1024) {
-        if (nonzero != (uint32_t)1 ||
-            (uint32_t)lens[single_sym] != (uint32_t)1) {
+        if (nz_n != (uint32_t)1 || (uint32_t)(nz[0] >> 8) != (uint32_t)1) {
             return LZ_U3_FAIL; /* over/under/single-len10-sum1 */
         }
-        for (i = (uint32_t)0; i < tab_n; i++) {
-            tab[i] = (uint16_t)(((uint32_t)1 << 8) | single_sym);
+        for (i = 0; i < tab_n; i++) {
+            tab[i] = nz[0];
         }
         if (lz_u2_kraft1024_ok((uint32_t)1024) != LZ_U2_OK) {
             return LZ_U3_FAIL;
@@ -1119,29 +1247,82 @@ static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
      * above => complete code => canonical assignment never
      * over-subscribes, every cell written exactly once (same theorem the
      * old code's "unreachable" comments cited). Same FAILs (Kraft gate
-     * unchanged), fewer executions: 2x256 passes, no per-cell branch. */
+     * unchanged), fewer executions: 2x256 passes, no per-cell branch.
+     * perfdec4: rev via lz_u6h_rev10 LUT (rev_l(c) = rev10[c<<(10-l)]);
+     * stores dispatched on cnt = tab_n>>l (1/2/4/8/16 straight-line,
+     * else x4-unrolled pointer loop) -- same cells, same values, only
+     * the store schedule changes (memcmp-proven vs the scalar loop). */
     {
         uint32_t first[11];
+        uint32_t nn;
         code = (uint32_t)0;
         for (len = (uint32_t)1; len <= maxlen; len++) {
             first[len] = code;
             code = (code + ncount[len]) << 1;
         }
-        for (s = (uint32_t)0; s < nsym; s++) {
-            uint32_t l2 = (uint32_t)lens[s];
-            uint32_t c;
-            uint32_t rev;
-            uint32_t step;
-            uint32_t idx;
-            if (l2 == (uint32_t)0) {
-                continue;
+        for (nn = (uint32_t)0; nn < nz_n; nn++) {
+            uint32_t e = (uint32_t)nz[nn];
+            uint32_t l2 = e >> 8;
+            uint32_t c = first[l2]++;
+            uint16_t *q = tab + lz_u6h_rev10[c << (10 - l2)];
+            uint32_t step = (uint32_t)1 << l2;
+            switch (tab_n >> l2) {
+            case 1:
+                q[0] = (uint16_t)e;
+                break;
+            case 2:
+                q[0] = (uint16_t)e;
+                q[step] = (uint16_t)e;
+                break;
+            case 4:
+                q[0] = (uint16_t)e;
+                q[step] = (uint16_t)e;
+                q[2 * step] = (uint16_t)e;
+                q[3 * step] = (uint16_t)e;
+                break;
+            case 8:
+                q[0] = (uint16_t)e;
+                q[step] = (uint16_t)e;
+                q[2 * step] = (uint16_t)e;
+                q[3 * step] = (uint16_t)e;
+                q[4 * step] = (uint16_t)e;
+                q[5 * step] = (uint16_t)e;
+                q[6 * step] = (uint16_t)e;
+                q[7 * step] = (uint16_t)e;
+                break;
+            case 16:
+                q[0] = (uint16_t)e;
+                q[step] = (uint16_t)e;
+                q[2 * step] = (uint16_t)e;
+                q[3 * step] = (uint16_t)e;
+                q[4 * step] = (uint16_t)e;
+                q[5 * step] = (uint16_t)e;
+                q[6 * step] = (uint16_t)e;
+                q[7 * step] = (uint16_t)e;
+                q[8 * step] = (uint16_t)e;
+                q[9 * step] = (uint16_t)e;
+                q[10 * step] = (uint16_t)e;
+                q[11 * step] = (uint16_t)e;
+                q[12 * step] = (uint16_t)e;
+                q[13 * step] = (uint16_t)e;
+                q[14 * step] = (uint16_t)e;
+                q[15 * step] = (uint16_t)e;
+                break;
+            default: {
+                /* cnt is a power of two >= 32 here (l2 <= maxlen). */
+                uint16_t *qe = tab + tab_n;
+                uint16_t *q4 = qe - 3 * step;
+                for (; q < q4; q += 4 * step) {
+                    q[0] = (uint16_t)e;
+                    q[step] = (uint16_t)e;
+                    q[2 * step] = (uint16_t)e;
+                    q[3 * step] = (uint16_t)e;
+                }
+                for (; q < qe; q += step) {
+                    *q = (uint16_t)e;
+                }
+                break;
             }
-            c = first[l2];
-            first[l2] = c + (uint32_t)1;
-            rev = lz_u6h_rev(c, l2);
-            step = (uint32_t)1 << l2;
-            for (idx = rev; idx < tab_n; idx += step) {
-                tab[idx] = (uint16_t)((l2 << 8) | s);
             }
         }
     }
@@ -1250,28 +1431,8 @@ static void lz_u6h_sync_bitpos(struct lz_u3_lanes *lanes, const size_t *bpos) {
  * loads; peek value-identical (4th byte unread: sh<=7, maxlen<=10).
  * tab[] bit-identical, no table change (Moffat do-not-bed). Only the
  * len FAIL can fire — same symbol, same bpos as checked. */
-static int lz_u6h_decode_sym_unchecked32(const uint8_t *p, size_t *bpos,
-                                         const uint16_t *tab, uint32_t maxlen,
-                                         uint32_t mask, uint32_t *sym) {
-    size_t pos = *bpos;
-    size_t byte_off = pos >> 3;
-    uint32_t sh = (uint32_t)(pos & (size_t)7);
-#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-    uint32_t w = (uint32_t)p[byte_off] |
-                 ((uint32_t)p[byte_off + (size_t)1] << 8) |
-                 ((uint32_t)p[byte_off + (size_t)2] << 16);
-#else
-    uint32_t w = lz_u3_mc_ld32(p + byte_off);
-#endif
-    uint32_t e = tab[(w >> sh) & mask];
-    uint32_t len = e >> 8;
-    if (len == (uint32_t)0 || len > maxlen) {
-        return LZ_U3_FAIL;
-    }
-    *bpos = pos + (size_t)len;
-    *sym = e & (uint32_t)0xFF;
-    return LZ_U3_OK;
-}
+/* perfdec3: the unchecked32 body now lives inline in LZ_U6H_DEC below
+ * (value cursor; see lz_u6h_peek32). */
 
 /* P10-symdec: per-lane unchecked budget — max m such that m leading
  * symbols from start satisfy the unchecked guard however lens fall
@@ -1311,45 +1472,21 @@ static size_t lz_u6h_unchecked_budget(const uint8_t *p, size_t start,
  * sym + round-loop branches. Caller proves the same per-sym unchecked
  * guard as unchecked32 for BOTH syms (2nd window implied by the 1st).
  * Verdict-identical to sequential: sym1-FAIL leaves ck unadvanced;
- * sym2-FAIL leaves ck past sym1; meta v>10-on-1st checked before sym2
- * consumes (exact). NOTE: pair order is lane-major (k: a,b before k+1),
- * so round-loop FAIL lanes-state differs from round-robin order; FAIL
- * verdicts identical, lanes unobserved post-FAIL (fetch FAILs). */
-static int lz_u6h_dec2a(const uint8_t *qk, size_t *ck, const uint16_t *tab,
-                        uint32_t maxlen, uint32_t mask, uint32_t *s1,
-                        uint32_t *w_out, uint32_t *sh2_out) {
-    size_t pos = *ck;
-    size_t byte_off = pos >> 3;
-    uint32_t sh = (uint32_t)(pos & (size_t)7);
+ * pair order is lane-major (k: a,b before k+1); rounds cannot FAIL
+ * (complete-code theorem above), so no FAIL lanes-state exists here.
+ * perfdec3: decode bodies live in the LZ_U6H_DEC* macros below and
+ * operate on the lane cursor BY VALUE (ck is a plain local read/written
+ * directly, never address-taken). The previous &ck function form
+ * stack-homed every cursor (objdump at -O2: str/ldr [sp,#slot] per lane
+ * per round iteration), defeating the x8 cross-lane interleave. */
+static inline uint32_t lz_u6h_peek32(const uint8_t *p, size_t byte_off) {
 #if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-    uint32_t w = (uint32_t)qk[byte_off] |
-                 ((uint32_t)qk[byte_off + (size_t)1] << 8) |
-                 ((uint32_t)qk[byte_off + (size_t)2] << 16);
+    return (uint32_t)p[byte_off] |
+           ((uint32_t)p[byte_off + (size_t)1] << 8) |
+           ((uint32_t)p[byte_off + (size_t)2] << 16);
 #else
-    uint32_t w = lz_u3_mc_ld32(qk + byte_off);
+    return lz_u3_mc_ld32(p + byte_off);
 #endif
-    uint32_t e = tab[(w >> sh) & mask];
-    uint32_t len = e >> 8;
-    if (len == (uint32_t)0 || len > maxlen) {
-        return LZ_U3_FAIL;
-    }
-    *ck = pos + (size_t)len;
-    *s1 = e & (uint32_t)0xFF;
-    *w_out = w;
-    *sh2_out = sh + len;
-    return LZ_U3_OK;
-}
-static int lz_u6h_dec2b(uint32_t w, uint32_t sh2, size_t *ck,
-                        const uint16_t *tab, uint32_t maxlen, uint32_t mask,
-                        uint32_t *s2) {
-    uint32_t e = tab[(w >> sh2) & mask];
-    uint32_t len = e >> 8;
-    if (len == (uint32_t)0 || len > maxlen) {
-        return LZ_U3_FAIL;
-    }
-    *ck = *ck + (size_t)len;
-    *s2 = e & (uint32_t)0xFF;
-    return LZ_U3_OK;
 }
 
 #define LZ_U6H_WB8()                                                           \
@@ -1363,35 +1500,38 @@ static int lz_u6h_dec2b(uint32_t w, uint32_t sh2, size_t *ck,
         bpos[6] = c6;                                                          \
         bpos[7] = c7;                                                          \
     } while (0)
+/* perfdec4: round-loop len FAILs deleted as dead. Both tables here come
+ * from a successful lz_u6h_build: Kraft==1024 complete scatter (every
+ * cell written exactly once, len in 1..maxlen) or the degenerate len-1
+ * full fill. No entry can have len==0 or len>maxlen, so the check could
+ * never fire on any stream reaching the rounds (FAIL-spot corpus
+ * base-vs-WT identical). The checked tail (decode_sym_fast) keeps its
+ * checks. Same symbols/cursors, fewer branches + register pressure. */
 #define LZ_U6H_DEC(qk, ck, tab, maxlen, mask)                                  \
     do {                                                                       \
-        v = (uint32_t)0;                                                       \
-        if (lz_u6h_decode_sym_unchecked32((qk), &(ck), (tab), (maxlen),         \
-                                          (mask), &v) != LZ_U3_OK) {           \
-            LZ_U6H_WB8();                                                      \
-            lz_u6h_sync_bitpos(lanes, bpos);                                   \
-            return LZ_U3_FAIL;                                                 \
-        }                                                                      \
+        size_t tpos = (ck);                                                    \
+        uint32_t tsh = (uint32_t)(tpos & (size_t)7);                           \
+        uint32_t tw = lz_u6h_peek32((qk), tpos >> 3);                          \
+        uint32_t te = (tab)[(tw >> tsh) & (mask)];                             \
+        (ck) = tpos + (size_t)(te >> 8);                                       \
+        v = te & (uint32_t)0xFF;                                               \
     } while (0)
-#define LZ_U6H_DEC2A(qk, ck, tab, maxlen, mask)                             \
+#define LZ_U6H_DEC2A(qk, ck, tab, maxlen, mask)                                \
     do {                                                                       \
-        v = (uint32_t)0;                                                       \
-        if (lz_u6h_dec2a((qk), &(ck), (tab), (maxlen),                          \
-                         (mask), &v, &w2, &sh2) != LZ_U3_OK) {                  \
-            LZ_U6H_WB8();                                                      \
-            lz_u6h_sync_bitpos(lanes, bpos);                                   \
-            return LZ_U3_FAIL;                                                 \
-        }                                                                      \
+        size_t tpos = (ck);                                                    \
+        uint32_t tsh = (uint32_t)(tpos & (size_t)7);                           \
+        uint32_t te;                                                           \
+        w2 = lz_u6h_peek32((qk), tpos >> 3);                                   \
+        te = (tab)[(w2 >> tsh) & (mask)];                                      \
+        (ck) = tpos + (size_t)(te >> 8);                                       \
+        v = te & (uint32_t)0xFF;                                               \
+        sh2 = tsh + (te >> 8);                                                 \
     } while (0)
 #define LZ_U6H_DEC2B(ck, tab, maxlen, mask)                                    \
     do {                                                                       \
-        v = (uint32_t)0;                                                       \
-        if (lz_u6h_dec2b(w2, sh2, &(ck), (tab), (maxlen),                       \
-                         (mask), &v) != LZ_U3_OK) {                             \
-            LZ_U6H_WB8();                                                      \
-            lz_u6h_sync_bitpos(lanes, bpos);                                   \
-            return LZ_U3_FAIL;                                                 \
-        }                                                                      \
+        uint32_t te = (tab)[(w2 >> sh2) & (mask)];                             \
+        (ck) = (ck) + (size_t)(te >> 8);                                       \
+        v = te & (uint32_t)0xFF;                                               \
     } while (0)
 #define LZ_U6H_V10FAIL()                                                       \
     do {                                                                       \
@@ -1404,7 +1544,10 @@ static int lz_u6h_dec2b(uint32_t w, uint32_t sh2, size_t *ck,
  * meta table (maxlen 5), used=8*popcount lengths round-robin, ascending
  * scatter, main table (maxlen 10), count symbols round-robin. Lanes at
  * continued bitpos in/out (S3.6 chain; suffix continues after, S3.11). */
-static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
+/* perfdec3: noinline keeps this large body (x8 rounds) out of the fetch
+ * frame so the round-loop cursors c0..c7 / lane pointers q0..q7 can stay
+ * register-resident (inlined into fetch they stack-homed; objdump). */
+__attribute__((noinline)) static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
                             uint8_t *out) {
     uint8_t meta_lens[11];
     uint16_t meta_tab[32];
@@ -1531,84 +1674,36 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
             for (r = (size_t)0; r < nrounds / (size_t)2; r++) {
                 size_t r16 = (size_t)i + r * (size_t)16;
                 LZ_U6H_DEC2A(q0, c0, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)0] = (uint8_t)v;
                 LZ_U6H_DEC2B(c0, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)8] = (uint8_t)v;
                 LZ_U6H_DEC2A(q1, c1, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)1] = (uint8_t)v;
                 LZ_U6H_DEC2B(c1, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)9] = (uint8_t)v;
                 LZ_U6H_DEC2A(q2, c2, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)2] = (uint8_t)v;
                 LZ_U6H_DEC2B(c2, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)10] = (uint8_t)v;
                 LZ_U6H_DEC2A(q3, c3, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)3] = (uint8_t)v;
                 LZ_U6H_DEC2B(c3, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)11] = (uint8_t)v;
                 LZ_U6H_DEC2A(q4, c4, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)4] = (uint8_t)v;
                 LZ_U6H_DEC2B(c4, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)12] = (uint8_t)v;
                 LZ_U6H_DEC2A(q5, c5, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)5] = (uint8_t)v;
                 LZ_U6H_DEC2B(c5, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)13] = (uint8_t)v;
                 LZ_U6H_DEC2A(q6, c6, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)6] = (uint8_t)v;
                 LZ_U6H_DEC2B(c6, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)14] = (uint8_t)v;
                 LZ_U6H_DEC2A(q7, c7, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)7] = (uint8_t)v;
                 LZ_U6H_DEC2B(c7, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r16 + (size_t)15] = (uint8_t)v;
             }
             LZ_U6H_WB8();
@@ -1624,44 +1719,20 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
             for (r = (size_t)0; r < nrounds % (size_t)2; r++) {
                 size_t r8 = (size_t)i + r * (size_t)8;
                 LZ_U6H_DEC(q0, c0, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r8] = (uint8_t)v;
                 LZ_U6H_DEC(q1, c1, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r8 + (size_t)1] = (uint8_t)v;
                 LZ_U6H_DEC(q2, c2, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r8 + (size_t)2] = (uint8_t)v;
                 LZ_U6H_DEC(q3, c3, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r8 + (size_t)3] = (uint8_t)v;
                 LZ_U6H_DEC(q4, c4, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r8 + (size_t)4] = (uint8_t)v;
                 LZ_U6H_DEC(q5, c5, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r8 + (size_t)5] = (uint8_t)v;
                 LZ_U6H_DEC(q6, c6, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r8 + (size_t)6] = (uint8_t)v;
                 LZ_U6H_DEC(q7, c7, meta_tab, (uint32_t)5, (uint32_t)0x1F);
-                if (v > (uint32_t)10) {
-                    LZ_U6H_V10FAIL();
-                }
                 tmp[r8 + (size_t)7] = (uint8_t)v;
             }
             LZ_U6H_WB8();
@@ -1692,18 +1763,20 @@ static int lz_u6h_substream(struct lz_u3_lanes *lanes, uint32_t count,
     for (i = (uint32_t)0; i < (uint32_t)256; i++) {
         main_lens[i] = (uint8_t)0;
     }
+    /* perfdec4: maxmain fused into the fill loop (was a separate
+     * 256-scan over main_lens). Unused syms are 0 and cannot raise the
+     * max, so the fused value is identical. */
     pos = (uint32_t)0;
     for (g = (uint32_t)0; g < (uint32_t)32; g++) {
         if (((bitmap >> g) & (uint32_t)1) == (uint32_t)0) {
             continue;
         }
         for (k = (uint32_t)0; k < (uint32_t)8; k++) {
-            main_lens[8 * g + k] = tmp[pos++];
-        }
-    }
-    for (i = (uint32_t)0; i < (uint32_t)256; i++) {
-        if ((uint32_t)main_lens[i] > maxmain) {
-            maxmain = (uint32_t)main_lens[i];
+            uint32_t mv = (uint32_t)tmp[pos++];
+            main_lens[8 * g + k] = (uint8_t)mv;
+            if (mv > maxmain) {
+                maxmain = mv;
+            }
         }
     }
     if (lz_u2_maxlen_ok(maxmain, 0) != LZ_U2_OK) {
