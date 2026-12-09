@@ -16215,22 +16215,20 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * older entry the oracle reads next (M-000004 e09: our
              * (9,7)/(7,10) takes vs oracle L1+(8,7)/(7,27)); skipping
              * reproduces the oracle takes byte-exactly. L9-only.
-             * K8 (LANE-EXACTKEEP8): skip only when the peek rep reads
-             * far relative to the current take (cdist > 3/2 clen).
-             * Bedded: M-000004 load-bearing skips at cdist/clen 16/7,
-             * 17/10; s07-alphabet (tip 361028 DIFF, base 361026 smaller)
-             * needs the store at 11/8. Near peek reps ride the T4 queue
-             * into tables the oracle already cites (store harmless and
-             * smaller); far peek reps shadow older entries the oracle
-             * reads next (skip). */
+             * EXACTALL-LG: K8 ratio clause (cdist > 3/2 clen) removed.
+             * Under the byte-identical standard the ratio guard's
+             * s07-alphabet win (smaller by 2B) is still a diff, while
+             * traced controls s15-alphabet262144 e09 and s50-alphabet
+             * e09 are byte-identical only with the unconditional
+             * (ratio-free) suppression; M-000004 load-bearing skips
+             * (16/7, 17/10) remain suppressed either way. */
             if (level == 9 && r6_t4peek && pos != f3_pp + 1u
                 && !(r6_tcpr && chal_win && cis_rep
                      && cdist > 19u)
                 && !(chal_win && cis_rep && litrun == 1u
                      && r0len >= 3u && hhave
                      && hlen == r0len && hdist == r0dist
-                     && cdist <= 19u
-                     && cdist * 2u > clen * 3u)) {
+                     && cdist <= 19u)) {
                 size_t f3_le = chal_win ? 0u : f3_pp;
                 lzmesh_i5_direct(big, small, src, size, f3_pp, hb, f3_le,
                                  &i5md, i5m, i5ts);
