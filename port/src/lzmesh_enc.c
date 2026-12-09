@@ -15874,6 +15874,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     size_t tCutPos = 0u;
     uint32_t tCutOld = 0u;
     int tCutLive = 0;
+    int lg4_prime9 = 0;
+    int lg4_firsttake9 = 0;
     /* R5-QBR cutlive: the F1/YF cut-reset predicate (both per-pos sites
      * below) is loop-invariant (level/cuts/ncut params + cached env);
      * hoist once. Semantics verbatim: scan + ncut_seen/litrun untouched. */
@@ -15977,6 +15979,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         if (pos + LZMESH_U37_MINREP > size)
             break;
         if (tiled_on && tPending && pos >= tPendPos) {
+            if (level == 9) {
+                lg4_prime9 = 2;
+                lg4_firsttake9 = 1;
+            }
             tCutOld = 1u + (litrun >> 8); /* FULL4: pre-reset step */
             tCutPos = tPendPos;
             tCutLive = 1;
@@ -16026,10 +16032,16 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 ncut_seen = nh; /* J4 backed across a cut: no reset */
             }
         }
+        if (lg4_prime9 > 0) {
+            chave = 0;
+            lg4_prime9--;
+        } else
         chave = lzmesh_u37_best(src, size, pos, head, prev, big, small,
                                 hb, recent, &clen, &cdist, &cis_rep,
                                 level, last_m, last_end, last_rep, 0,
                                 i5v, i5md.ycon, i5md.ywin);
+        if (lg4_firsttake9 && chave && !cis_rep && clen < 40u && litrun < 40u)
+            chave = 0;
         /* FULL4 initial-run take decline (L1): take strictly inside
          * the carried step after a tiled boundary (litrun==cd,
          * 0<cd<tCutOld) never fires in oracle (s71 blk2 rep2@+5,
@@ -16638,6 +16650,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     }
                 }
             }
+            lg4_firsttake9 = 0;
             toks[ntok].litrun = globrun; /* F1: global run (tiling) */
             toks[ntok].mlen = clen;
             toks[ntok].dist = cdist;
@@ -17056,7 +17069,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                                   lzmesh_u37_tok *toks, size_t tokcap,
                                   unsigned char *vis,
                                   const size_t *cuts, size_t ncut,
-                                  int full4_l5guard) {
+                                  int full4_l5guard,
+                                  const uint8_t *cutlg) {
     uint32_t recent[4];
     size_t pos = 1u, ntok = 0u, ins = 1u;
     uint32_t litrun = 0u;
@@ -17065,6 +17079,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
     size_t ncut_seen = 0u; /* F1: cuts at/below pos (J4 backtrack exact) */
     uint32_t cut_oldstep = 0u; /* FULL4: step at latest cut-reset (L5) */
+    int lg4_prime = 0;
+    int lg4_firsttake = 0;
     int qbr_cutlive = (cuts != NULL && ncut > 0u) ? 1 : 0;
     int r6_t4tr = lzmesh_t4_trace_on();
     unsigned j;
@@ -17107,6 +17123,13 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             while (nh < ncut && pos >= cuts[nh])
                 nh++;
             if (nh > ncut_seen) {
+                size_t lgk;
+                for (lgk = ncut_seen; lgk < nh; lgk++)
+                    if (cutlg != NULL && cutlg[lgk]) {
+                        lg4_prime = 2;
+                        lg4_firsttake = 1;
+                        break;
+                    }
                 cut_oldstep = 1u + (litrun >> 8); /* FULL4 */
                 litrun = 0u;
                 desert_eval = 0; /* WA-DESERT3 */
@@ -17120,7 +17143,10 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
          * one w8 feeds both legs (T5E5-E). Elig verbatim (MINREP+9). */
         {
             uint64_t w8;
-            if (pos + LZMESH_U37_MINREP > size || pos + 9u > size) {
+            /* LG4-C: first two queries after a lit-gap cut miss
+             * (block-start prime; see cutlg mask in driver). */
+            if (lg4_prime > 0) { chave = 0; lg4_prime--; }
+            else if (pos + LZMESH_U37_MINREP > size || pos + 9u > size) {
                 chave = 0;
             } else {
                 w8 = lzmesh_wl_ld64(src + pos);
@@ -17137,6 +17163,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 }
             }
         }
+        if (lg4_firsttake && chave && !cis_rep && clen < 40u && litrun < 40u) chave = 0;
         if (chave)
             l5vis[pos] = 1u; /* WA4-VISWIN5 mark (chave probe) */
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
@@ -17332,6 +17359,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                     }
                 }
             }
+            lg4_firsttake = 0;
             toks[ntok].litrun = globrun; /* F1: global run (tiling) */
             toks[ntok].mlen = clen;
             toks[ntok].dist = cdist;
@@ -22999,7 +23027,8 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
                 continue;
             if (laneb[k] == 0u)
                 return 0u;
-            if ((sim_ok & (1 << k)) != 0) {
+            if ((sim_ok & (1 << k)) != 0
+                && (sufbits[k] != 0u || lastS[k] != 2u)) {
                 fld = sim_pad[k];
             } else {
                 if (lzmesh_u4_pad0_one(distc, k))
@@ -24147,7 +24176,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     /* T5E5-A: L5 runs the tight loop; other levels keep stock. */
     ntok = (level == 5)
         ? lzmesh_u37_parse_L5(src, size, big, small, hb, toks,
-                              size, vis, NULL, 0u, 0)
+                              size, vis, NULL, 0u, 0, NULL)
         : lzmesh_u37_parse(src, size, head, prev, big, small, hb, toks,
                            size, vis, level,
                            fxpre_ncut ? fxpre_cuts : NULL, fxpre_ncut,
@@ -24388,7 +24417,13 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     pcs.l1 = NULL;
                     pcs.isl1 = 0;
                     pcn = h3n - 1u;
-                    p0ok = p15_p0_fire(toks, ntok, &pcs, pcn);
+                    /* LG4-C: L5 p0 proof over pristine pass-1 takes
+                     * (toks0); split-mutated litruns misread mid-sea
+                     * lit-gap cuts as take-ends. */
+                    p0ok = p15_p0_fire((level == 5 && toks0 != NULL)
+                                       ? toks0 : toks,
+                                       (level == 5 && toks0 != NULL)
+                                       ? ntok0 : ntok, &pcs, pcn);
                 }
                 if (p0ok) {
                     if (level == 9) {
@@ -24503,10 +24538,43 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         }
                     }
                     /* T5E5-A: L5 runs the tight loop (cuts carried). */
+                    {
+                        uint8_t *cutlg5 = NULL;
+                        if (level == 5 && toks0 != NULL && ncut > 0u) {
+                            size_t cq5, cur5 = 1u, d5 = 0u;
+                            size_t st5 = (size_t)-1, en5 = (size_t)-1;
+                            cutlg5 = (uint8_t *)calloc(ncut, 1);
+                            if (ntok0 > 0u) {
+                                st5 = cur5 + (size_t)toks0[0].litrun;
+                                en5 = st5 + (size_t)toks0[0].mlen;
+                            }
+                            for (cq5 = 0u; cq5 < ncut; cq5++) {
+                                size_t c5 = cuts[cq5];
+                                while (d5 < ntok0 && en5 <= c5) {
+                                    if (en5 == c5)
+                                        break;
+                                    d5++;
+                                    cur5 = en5;
+                                    if (d5 < ntok0) {
+                                        st5 = cur5 + (size_t)toks0[d5].litrun;
+                                        en5 = st5 + (size_t)toks0[d5].mlen;
+                                    } else {
+                                        st5 = (size_t)-1;
+                                        en5 = (size_t)-1;
+                                    }
+                                }
+                                if (cutlg5 != NULL && d5 < ntok0
+                                    && en5 != c5
+                                    && !(st5 < c5 && c5 < en5)
+                                    && !(st5 == c5 && st5 == cur5)
+                                    && cur5 < c5 && c5 < st5)
+                                    cutlg5[cq5] = 1u;
+                            }
+                        }
                     nn = (level == 5)
                         ? lzmesh_u37_parse_L5(src, size, big, small, hb,
                                               toks, size, vis, cuts,
-                                              ncut, !wa103)
+                                              ncut, !wa103, cutlg5)
                         : lzmesh_u37_parse(src, size, head, prev, big,
                                           small, hb, toks, size, vis,
                                           level,
@@ -24519,6 +24587,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                               ? (use_fresh ? l1nfresh : l1ncut)
                                               : h3n - 1u,
                                           NULL, 0u);
+                        free(cutlg5);
+                    }
                     if (nn == 0u || nn > size) {
                         free(l1fresh);
                         free(cuts);
