@@ -35,7 +35,7 @@
 /* Nofire exact-size pins (post == pre byte-identical). */
 #define PIN_NF_RAND_E05 204806u
 #define PIN_NF_ALPHA_E05 185179u
-#define PIN_NF_MIXSEG_E05 230307u
+#define PIN_NF_MIXSEG_E05 230308u /* LG2 re-pin: J4-anchor fix, Apple tokdiv 2268->6522 */
 
 static int g_pass, g_fail;
 
