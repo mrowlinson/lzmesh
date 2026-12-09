@@ -12526,6 +12526,26 @@ typedef struct {
  * order: h1 wins same-pos same-slot ties; pos identical either way).
  * Tables are caller-owned u32 arrays (big 2^hb, small 2^12), EMPTY
  * filled. Dense: every visited pos stored (thinning unverified). */
+/* REGFIX provenance: one visit-established bit per big slot (hb <= 21, so
+ * 32 KiB; zero-init + reset with the tables). A gap-window fill must not
+ * shadow a visit/take/span-established source (Apple keeps citing it:
+ * W-webarchive E05), but fill-vs-fill stays last-writer (a stale fill
+ * shadowing a fresh one costs +2B: s05-wa300k E05). Thread-local: each
+ * thread gets its own zero-init bitmap, so concurrent encodes can no
+ * longer lose bits to reset-vs-set races (the pre-existing file-static
+ * codec state is idempotent caches, benign under races; this bitmap is
+ * not, hence _Thread_local rather than sharing that precedent). */
+static _Thread_local unsigned char lzmesh_g6_vbits[((size_t)1 << 21) >> 3];
+static void lzmesh_g6_vset(uint32_t slot) {
+    lzmesh_g6_vbits[slot >> 3] |= (unsigned char)(1u << (slot & 7u));
+}
+static int lzmesh_g6_vget(uint32_t slot) {
+    return (lzmesh_g6_vbits[slot >> 3] >> (slot & 7u)) & 1;
+}
+static void lzmesh_g6_vreset(void) {
+    memset(lzmesh_g6_vbits, 0, sizeof lzmesh_g6_vbits);
+}
+
 static void lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
                                 const uint8_t *src, size_t size, size_t ins,
                                 unsigned hb) {
@@ -12533,20 +12553,28 @@ static void lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
      * load_n 3/5/7 bit-for-bit); tail keeps the stock guarded loads. */
     if (ins + 8u <= size) {
         uint64_t w8 = lzmesh_wl_ld64(src + ins);
+        uint32_t h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
+        uint32_t h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
         small[lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu))] = (uint32_t)ins;
-        big[lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb)] = (uint32_t)ins;
-        big[lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb)] = (uint32_t)ins;
+        lzmesh_g6_vset(h2i);
+        lzmesh_g6_vset(h1i);
+        big[h2i] = (uint32_t)ins;
+        big[h1i] = (uint32_t)ins;
         return;
     }
     if (ins + 3u <= size)
         small[lzmesh_u2_h3(
             (uint32_t)lzmesh_u2_load_n(src + ins, 3u))] = (uint32_t)ins;
-    if (ins + 5u <= size)
-        big[lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u),
-                         hb)] = (uint32_t)ins;
-    if (ins + 7u <= size)
-        big[lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u),
-                         hb)] = (uint32_t)ins;
+    if (ins + 5u <= size) {
+        uint32_t h2i = lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u), hb);
+        lzmesh_g6_vset(h2i);
+        big[h2i] = (uint32_t)ins;
+    }
+    if (ins + 7u <= size) {
+        uint32_t h1i = lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u), hb);
+        lzmesh_g6_vset(h1i);
+        big[h1i] = (uint32_t)ins;
+    }
 }
 
 /* M9E-SPANFLUSH: no-guard interior store (caller proves ins+8<=size;
@@ -12557,9 +12585,13 @@ static inline __attribute__((always_inline)) void
 lzmesh_u37_g6_store_ng(uint32_t *big, uint32_t *small,
                        const uint8_t *src, size_t ins, unsigned hb) {
     uint64_t w8 = lzmesh_wl_ld64(src + ins);
+    uint32_t h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
+    uint32_t h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
     small[lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu))] = (uint32_t)ins;
-    big[lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb)] = (uint32_t)ins;
-    big[lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb)] = (uint32_t)ins;
+    lzmesh_g6_vset(h2i);
+    lzmesh_g6_vset(h1i);
+    big[h2i] = (uint32_t)ins;
+    big[h1i] = (uint32_t)ins;
 }
 
 /* H1 big-only store (lit-gap windows never touch small; probeO3 12/12
@@ -12569,26 +12601,28 @@ static void lzmesh_u37_g6_store_big(uint32_t *big,
                                     unsigned hb) {
     /* P11-WINS: fused u64 (see g6_store). */
     /* B3: window fill only claims empty slots; established visit/take/
-     * span stores win (else fill shadows Apple-cited sources). */
+     * span stores win (else fill shadows Apple-cited sources).
+     * REGFIX: fill-vs-fill stays last-writer (stale fills yield); only
+     * visit-established slots are kept. */
     uint32_t h2i, h1i;
     if (ins + 8u <= size) {
         uint64_t w8 = lzmesh_wl_ld64(src + ins);
         h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
         h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-        if (big[h2i] == LZMESH_U2_EMPTY)
+        if (big[h2i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h2i))
             big[h2i] = (uint32_t)ins;
-        if (big[h1i] == LZMESH_U2_EMPTY)
+        if (big[h1i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h1i))
             big[h1i] = (uint32_t)ins;
         return;
     }
     if (ins + 5u <= size) {
         h2i = lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u), hb);
-        if (big[h2i] == LZMESH_U2_EMPTY)
+        if (big[h2i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h2i))
             big[h2i] = (uint32_t)ins;
     }
     if (ins + 7u <= size) {
         h1i = lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u), hb);
-        if (big[h1i] == LZMESH_U2_EMPTY)
+        if (big[h1i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h1i))
             big[h1i] = (uint32_t)ins;
     }
 }
@@ -15636,6 +15670,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
+        lzmesh_g6_vreset();
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
@@ -16555,6 +16590,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
+        lzmesh_g6_vreset();
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     lzmesh_u37_g6_store(big, small, src, size, 0u, hb);
