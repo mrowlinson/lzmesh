@@ -16100,14 +16100,23 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * P+1 is a REP take-start whose slot entry would shadow the
              * older entry the oracle reads next (M-000004 e09: our
              * (9,7)/(7,10) takes vs oracle L1+(8,7)/(7,27)); skipping
-             * reproduces the oracle takes byte-exactly. L9-only. */
+             * reproduces the oracle takes byte-exactly. L9-only.
+             * K8 (LANE-EXACTKEEP8): skip only when the peek rep reads
+             * far relative to the current take (cdist > 3/2 clen).
+             * Bedded: M-000004 load-bearing skips at cdist/clen 16/7,
+             * 17/10; s07-alphabet (tip 361028 DIFF, base 361026 smaller)
+             * needs the store at 11/8. Near peek reps ride the T4 queue
+             * into tables the oracle already cites (store harmless and
+             * smaller); far peek reps shadow older entries the oracle
+             * reads next (skip). */
             if (level == 9 && r6_t4peek && pos != f3_pp + 1u
                 && !(r6_tcpr && chal_win && cis_rep
                      && cdist > 19u)
                 && !(chal_win && cis_rep && litrun == 1u
                      && r0len >= 3u && hhave
                      && hlen == r0len && hdist == r0dist
-                     && cdist <= 19u)) {
+                     && cdist <= 19u
+                     && cdist * 2u > clen * 3u)) {
                 size_t f3_le = chal_win ? 0u : f3_pp;
                 lzmesh_i5_direct(big, small, src, size, f3_pp, hb, f3_le,
                                  &i5md, i5m, i5ts);
@@ -21101,7 +21110,13 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 /* B3: a not-short NEW sea that does not fit cuts at
                  * remain (take-end cut suppressed); Apple 81307/81687.
                  * Small-remain only (mixseg/watail keep take-end cuts);
-                 * short takes keep the stock mlen<=3 arm. */
+                 * short takes keep the stock mlen<=3 arm.
+                 * K8 (LANE-EXACTKEEP8): remain bound 2048 -> 1280.
+                 * Bedded: Tier-A B3-remain fires only W-webarchive
+                 * (E05 rem=708, E09 rem=1088); wa750k losers fire at
+                 * rem>=1425 (s44 1425/1433, s39 1563/1832, s28 1983).
+                 * 1280 keeps every Tier-A fire, excludes every loser
+                 * fire; mid-sea arm keeps 2048 (bedded helpful). */
                 if (f1mid && level == 5 && Cb_new < B
                     && (size_t)B - (size_t)Cb_new
                         < (size_t)toks[i + 1u].litrun
@@ -21112,7 +21127,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].litrun > B)
                         || (toks[i + 1u].is_new
                             && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                            && (size_t)B - (size_t)Cb_new < 2048u)))
+                            && (size_t)B - (size_t)Cb_new < 1280u)))
                     seacut = 1;
                 /* YF: L9 seacut twin (re-parse splits only, f1mid==2,
                  * gated). L9-oracle suppresses take-end cut when take
@@ -21120,7 +21135,9 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * take@1197 despite take@16623 cost; port cut at
                  * take-end 1200 -> oscillation -> fail-safe). Same
                  * gate as L5. */
-                /* B3: L9 twin of the NEW-sea remain cut. */
+                /* B3: L9 twin of the NEW-sea remain cut.
+                 * K8: same 2048 -> 1280 remain bound as the L5 arm
+                 * (Tier-A max rem=1088, loser min rem=1425). */
                 if (f1mid == 2 && level == 9
                     && lzmesh_yf_l9cut_on()
                     && Cb_new < B
@@ -21133,7 +21150,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].litrun > B)
                         || (toks[i + 1u].is_new
                             && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                            && (size_t)B - (size_t)Cb_new < 2048u)))
+                            && (size_t)B - (size_t)Cb_new < 1280u)))
                     seacut = 1;
                 /* P17-PACK S-SPLITSKIP count: YF-twin condition sans
                  * f1mid (would-fire under f1=2). Caller skips the
@@ -21141,7 +21158,9 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * L9; induction needs identical inputs, i.e. cuts==0
                  * since cuts mutate toks; twin-quiet + cut-free =>
                  * states identical every iter). */
-                /* B3: L9 twin (count-only; parity with the cut arm). */
+                /* B3: L9 twin (count-only; parity with the cut arm).
+                 * K8: same 2048 -> 1280 remain bound (induction parity
+                 * with the cut arm above; must match exactly). */
                 if (f1mid == 1 && i + 1u < n_real && level == 9
                     && Cb_new < B
                     && lzmesh_yf_l9cut_on()
@@ -21154,7 +21173,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].litrun > B)
                         || (toks[i + 1u].is_new
                             && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                            && (size_t)B - (size_t)Cb_new < 2048u)))
+                            && (size_t)B - (size_t)Cb_new < 1280u)))
                     yf++;
             }
             /* exact5 B2: Apple spans take-end cuts at zero-run edges
