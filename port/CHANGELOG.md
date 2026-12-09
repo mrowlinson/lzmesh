@@ -94,6 +94,47 @@ version bump.
   Reference only: beat line parked 45/-10518 on a
   different branch.
 
+### Post-landing finals (2026-12-09)
+
+Landed after the entries above: keep8 merged to the
+exact line, MBP final battery, keepf/WA3 verdicts,
+parent gates on the merged tip. No version bump.
+
+- keep8 (`afb183009`, merged `ef0a376ac`): F4 ratio
+  guard cdist*2>clen*3 fixes s07-n2097152-alphabet E09
+  (361028->361026 smaller-than-Apple); split-remain
+  bound 2048->1280 at 3 sites (L5 cut, L9 twin cut,
+  L9 twin count) fixes wa750k s28 E09
+  (300837->298870), s39 E05 (301157->299240), s44 E05
+  (301067->299138), all smaller-than-Apple; bedded
+  Tier-A max rem 1088 < 1280 < loser min 1425.
+- MBP final battery on `2e39af711` (job exit 0):
+  full 57904 cells 82->72 fails, 0 regressions,
+  10 fixed; large 3080 cells 383->374, 0 new-diff,
+  9 fixed; webarchive 1848 cells 1381->1380,
+  0 new-diff, 1 fixed (s21-wa300k E05 = s05 regfix);
+  waraw-size 672/672 PASS; waraw-invariant 672/672
+  PASS.
+- keepf (`lanes/exactkeepf`, no hunk, WT clean): Sol
+  frontier-distance predicate REFUTED for the h1 E09
+  group (T-empty: s41 F-p32=13 equals keeper 13; s43
+  window killed by keepers; Q-F separates but Q
+  unknowable at store time); L5 T-window
+  (26943,33003] separates numerically but rationale
+  falsified (fills never cited, cascade-nonlocal,
+  single-point edges) so not promoted. 8 lost keeps
+  BLOCKED-with-evidence: s18/s31/s45/s43/s41 E09,
+  s09/s33/s57 E05. Pins s07/s28/s39/s44 hold.
+- WA3 (`lanes/exactwa3`, no hunk): all 3 finder
+  policies disproven (chain-2 over-fires 277:1,
+  Tier-A 234/240; victim 20/24; wider matches
+  spurious class 13/13); 24 e09 BLOCKED; patch saved
+  in lane scratch.
+- Parent gates on merged tip: Tier-A 240/240
+  identical (-O2 and -O0), units 58/58 exit 0,
+  waraw size+invariant 672/672 PASS (local + MBP
+  cross-host identical worst cell).
+
 ## [1.0.5] - 2026-11-15
 
 Robustness patch over 1.0.4 from a review pass (owner
