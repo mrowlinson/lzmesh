@@ -1256,6 +1256,17 @@ static size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
 static int lzmesh_u12_period(const uint8_t *src, size_t size);
 static int lzmesh_u18_period(const uint8_t *src, size_t size);
 static int lzmesh_u18_g1_take(const uint8_t *src, size_t size);
+/* F1 (frontier2 M2/M3): shared lit-Huffman leg (defined after g1_emit). */
+static size_t lzmesh_f1_huff_leg(uint8_t *dst, size_t dst_capacity,
+                                 const uint8_t *lit, size_t litn,
+                                 const uint8_t *tok, size_t tokn,
+                                 const uint8_t *lenb_, size_t lenn,
+                                 const uint8_t *dsym, size_t dsymn,
+                                 const uint32_t *dists,
+                                 const unsigned *is_new, size_t ndist,
+                                 uint32_t litc, uint32_t tokc,
+                                 uint32_t lenc, uint32_t distc,
+                                 uint32_t ds, size_t size);
 static int lzmesh_u18_g1_short_viable(const uint8_t *src, size_t size);
 static size_t lzmesh_u18_g1_short_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
@@ -3576,6 +3587,36 @@ static size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     lzmesh_u4_footer_emit(dst + fo, modes, 1u, lenC, (uint32_t)p, 1u);
     dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    /* F1 (frontier2 M3): lit-Huffman leg. Same single-take sections
+     * as above; the helper's margin band admits only the Apple-traced
+     * keep shapes. Declines keep the RAW path above (byte-identical). */
+    {
+        uint8_t legbuf[1024];
+        uint8_t leglen[6];
+        uint32_t legd[1];
+        unsigned legis_new[1];
+        unsigned legeni = 0u;
+        size_t legw = 0u;
+        if (lenB == 1u) {
+            leglen[0] = lb[0];
+            legeni = 1u;
+        } else {
+            for (i = 0u; i < li; i++)
+                leglen[legeni++] = lb[i];
+        }
+        legd[0] = (uint32_t)p;
+        legis_new[0] = 1u;
+        if (legeni == lenB)
+            legw = lzmesh_f1_huff_leg(legbuf, sizeof legbuf, src,
+                                      (size_t)p, &tok, 1u, leglen,
+                                      (size_t)legeni, &dsym, 1u, legd,
+                                      legis_new, 1u, (uint32_t)p, 1u,
+                                      lenC, 1u, ds, size);
+        if (legw != 0u) {
+            memcpy(dst, legbuf, legw);
+            return legw;
+        }
+    }
     return need;
 }
 
@@ -3929,6 +3970,54 @@ static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     lzmesh_u4_footer_emit(dst + fo, modes, 2u, lenc, litc, 2u);
     dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    /* F1 (frontier2 M2): lit-Huffman leg. Same G1 takes/sections
+     * as above; the helper's margin band admits only the Apple-traced
+     * keep shapes. Declines keep the RAW path above (byte-identical). */
+    {
+        uint8_t legbuf[1024];
+        uint8_t leglit[64];
+        uint8_t legtok[2];
+        uint8_t leglen[8];
+        uint8_t legdsym[2];
+        uint32_t legd[2];
+        unsigned legis_new[2];
+        unsigned legli = 0u, legeni = 0u;
+        uint32_t leglenB = (n2 == 0u && eb_n == 1u && eb[0] == le1[0])
+            ? 1u : lenc;
+        size_t legw = 0u;
+        for (i = 0u; i < 32u; i++)
+            leglit[legli++] = src[i];
+        for (i = 35u; i < pp; i++)
+            leglit[legli++] = src[i];
+        legtok[0] = lzmesh_u7_token_new(3u, 1u);
+        legtok[1] = lzmesh_u7_token_new((pp - 35u) < 3u ? (pp - 35u) : 3u,
+                                        31u);
+        leglen[legeni++] = le1[0];
+        if (n2 != 0u)
+            leglen[legeni++] = le2[0];
+        if (!(n2 == 0u && eb_n == 1u && eb[0] == le1[0])) {
+            for (i = 0u; i < eb_n; i++)
+                leglen[legeni++] = eb[i];
+        }
+        legdsym[0] = dsym0;
+        if (distB > 1u)
+            legdsym[1] = dsym1;
+        legd[0] = 31u;
+        legd[1] = (uint32_t)pp;
+        legis_new[0] = 1u;
+        legis_new[1] = 1u;
+        if (legli == litc && legeni == leglenB)
+            legw = lzmesh_f1_huff_leg(legbuf, sizeof legbuf, leglit,
+                                      (size_t)legli, legtok, 2u, leglen,
+                                      (size_t)legeni, legdsym,
+                                      (size_t)(distB > 1u ? 2u : 1u),
+                                      legd, legis_new, 2u, litc, 2u, lenc,
+                                      2u, ds, size);
+        if (legw != 0u) {
+            memcpy(dst, legbuf, legw);
+            return legw;
+        }
+    }
     return need;
 }
 
@@ -18556,6 +18645,79 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenc, litc, distc);
     dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
     return need;
+}
+
+/* F1 (frontier2 M2/M3): shared lit-Huffman leg for the fixed-take
+ * G1/u18 arms. Emits the caller-provided sections via the shared GEN
+ * emitter (the S5.5 rule Apple uses, traced 388/388 on filed+probe
+ * cells); TIER-2 on actual bytes. Returns 0 unless the lit section
+ * Huffmanizes (lit mode 2 in the footer). Caller falls back to its
+ * proven RAW path on 0. */
+static size_t lzmesh_f1_huff_leg(uint8_t *dst, size_t dst_capacity,
+                                 const uint8_t *lit, size_t litn,
+                                 const uint8_t *tok, size_t tokn,
+                                 const uint8_t *lenb_, size_t lenn,
+                                 const uint8_t *dsym, size_t dsymn,
+                                 const uint32_t *dists,
+                                 const unsigned *is_new, size_t ndist,
+                                 uint32_t litc, uint32_t tokc,
+                                 uint32_t lenc, uint32_t distc,
+                                 uint32_t ds, size_t size) {
+    lzmesh_u37_tok tk[8];
+    size_t w, t;
+    uint32_t modes;
+    if (dst == NULL || lit == NULL || tok == NULL || lenb_ == NULL
+        || dsym == NULL || dists == NULL || is_new == NULL)
+        return 0u;
+    if (ndist == 0u || ndist > 8u)
+        return 0u;
+    /* Narrow guard: S5.5 margin ceiling. The shared rule undercounts the
+     * Huff block by ~30-40 bits of lane-rounding/pad overhead, so a bare
+     * keep over-fires on takes whose margin exceeds the Apple-traced
+     * band (traced: the 48 filed wins keep with margin 1..9; the 2
+     * over-fires keep with margin 13 and grow +2B because Apple takes a
+     * different arm there — an arm-selection gap outside this leg).
+     * Decline above the band; the caller keeps its RAW path. */
+    {
+        lzmesh_g1_huff hl;
+        uint64_t cap, tot;
+        size_t k;
+        int alleq = 1;
+        for (k = 1u; k < litn; k++) {
+            if (lit[k] != lit[0]) {
+                alleq = 0;
+                break;
+            }
+        }
+        if (litn == 0u || alleq || litn <= 10u)
+            return 0u;
+        if (!lzmesh_g1_build(lit, litn, &hl))
+            return 0u;
+        cap = (uint64_t)8u * (uint64_t)litn;
+        tot = 65u + hl.pack_bits + hl.data_bits;
+        if (tot >= cap)
+            return 0u;
+        if (cap - tot > 10u)
+            return 0u; /* outside the Apple-traced keep band */
+    }
+    for (t = 0u; t < ndist; t++) {
+        tk[t].litrun = 0u;
+        tk[t].mlen = 0u;
+        tk[t].dist = dists[t];
+        tk[t].is_new = is_new[t];
+        tk[t].slot = 0u;
+    }
+    w = lzmesh_g1_emit(dst, dst_capacity, lit, litn, tok, tokn, lenb_,
+                       lenn, dsym, dsymn, tk, ndist, litc, tokc, lenc,
+                       distc, ds);
+    if (w == 0u || w < 12u)
+        return 0u;
+    if (!lzmesh_u3_tier2_keep(w - 1u, size))
+        return 0u;
+    modes = (uint32_t)dst[w - 11u] | ((uint32_t)dst[w - 10u] << 8);
+    if ((modes & 7u) != (uint32_t)LZMESH_U4_MODE_HUFFMAN)
+        return 0u; /* lit must be the Huffmanized section */
+    return w;
 }
 
 /* === H5 e05/e09 GEN Huffman emission (owner: H5; LANE-H5) ===
