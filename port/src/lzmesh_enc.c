@@ -15833,7 +15833,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                    && litrun >= 1u
                    && (!lzmesh_m1_long_take(level, clen)
                        || lzmesh_f1fix_interperiod(src, size, pos, clen,
-                                                  cdist, level, ntok))
+                                                  cdist, level, ntok)
+                       || lzmesh_u3_backext(src, pos, cdist) > 0u) /* XH4-MB */
                    && (size_t)cdist + 8u <= pos))) {
             uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
             /* HOT-IMPL S1 (HOT-backext-4): L9 takes the backmatch capped
@@ -16684,6 +16685,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         if (chave && !cis_rep
             && litrun >= 1u
             && (clen < 40u
+                || (clen >= 40u && lzmesh_u3_backext(src, pos, cdist) > 0u) /* XH4-MB */
                 || litrun == 1u /* exact47 S3: single-skip backext for
                                    long takes (W-rawhtml E05 duel B:
                                    len79@153057 at +1 absorbs the skipped
@@ -23240,6 +23242,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * self-converges, vacuous). it=0 identical either way. */
             size_t *l1cuts = NULL;
             size_t l1ncut = 0u;
+            size_t l1mbcut = 0u; /* XH4-MB: seam-cut count below */
             if (level == 1 && lzmesh_ze01_l1cut_on()) {
                 size_t j;
                 l1cuts = (size_t *)malloc(h3n * sizeof *l1cuts);
@@ -23247,6 +23250,22 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     for (j = 1u; j < h3n; j++) {
                         if (wa103 || h3b[j - 1u].end > h3b[j - 1u].start)
                             l1cuts[l1ncut++] = h3b[j].off;
+                        else {
+                            /* XH4-MB: take-free prev block, but next block
+                             * holds a giant cross-64K match whose seam visit
+                             * the strided walk would skip (repeat-seam +7).
+                             * Narrow: dist>=64K + len>=32K take in block j. */
+                            size_t t;
+                            for (t = h3b[j].start; t < h3b[j].end; t++) {
+                                if (t < ntok && toks[t].is_new
+                                    && toks[t].dist >= 65536u
+                                    && toks[t].mlen >= 32768u) {
+                                    l1cuts[l1ncut++] = h3b[j].off;
+                                    l1mbcut++;
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
                 if (l1ncut == 0u) {
@@ -23267,7 +23286,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     pcs.isl1 = 1;
                     pcn = l1ncut;
                     if (l1cuts != NULL)
-                        p0ok = p15_p0_fire(toks, ntok, &pcs, pcn);
+                        p0ok = (l1mbcut > 0u)
+                            ? 0 /* XH4-MB: seam cut needs the re-parse */
+                            : p15_p0_fire(toks, ntok, &pcs, pcn);
                 } else {
                     pcs.h3b = h3b;
                     pcs.l1 = NULL;
@@ -23702,8 +23723,41 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * decline 3, adjacent). L5-only: s16-n57-e09 (2nd-run 4) KEEPS.
      * n<=64 load-bearing (s00-n128 2nd-run 3 keeps). E3STOP-adjacent. */
     if (level == 5 && size >= 10u && size <= 64u && ntok >= 2u
-        && toks[1].litrun >= 3u)
-        goto out;
+        && toks[1].litrun >= 3u) {
+        /* XH4-MC: a terminator second take (single real take + closing
+         * len-2 rep0 whose match takes zero room) carries trailing
+         * literals, not a second run. Decline only for real 2nd runs. */
+        size_t mc_c = 1u;
+        size_t mc_t;
+        int mc_ok = 1;
+        int mc_term = 0;
+        for (mc_t = 0u; mc_t < ntok; mc_t++) {
+            uint32_t mc_run = toks[mc_t].litrun;
+            uint32_t mc_ml = toks[mc_t].mlen;
+            uint32_t mc_u;
+            for (mc_u = 0u; mc_u < mc_run; mc_u++) {
+                if (mc_c >= size) { mc_ok = 0; break; }
+                mc_c++;
+            }
+            if (!mc_ok)
+                break;
+            if (mc_t + 1u == ntok) {
+                if (mc_c == size && mc_ml == 2u
+                    && toks[mc_t].is_new == 0u
+                    && toks[mc_t].slot == 0u)
+                    mc_term = 1;
+                else if (mc_c + (size_t)mc_ml > size)
+                    mc_ok = 0;
+            } else if (mc_c + (size_t)mc_ml > size) {
+                mc_ok = 0;
+                break;
+            } else {
+                mc_c += (size_t)mc_ml;
+            }
+        }
+        if (!(ntok == 2u && mc_ok && mc_term))
+            goto out;
+    }
     /* Streams. */
     li = 0u;
     ti = 0u;
