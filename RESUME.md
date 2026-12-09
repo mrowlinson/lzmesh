@@ -1,5 +1,121 @@
 # LZMESH Cleanroom — Session Resume
 
+## Byte-exact line LANDED 193->240 (2026-12-09)
+
+The byte-identity program (gaps note 2026-12-07: Tier-A 193/240
+identical, 47 diffs in groups G1/G2/G3/G4) is DONE on Tier-A:
+240/240 byte-identical to Apple, 240/240 roundtrip ours + 240/240
+roundtrip Apple + 240/240 size-bound on every landing run, units
+58/58, in 17 commits `10a482ef9..557676f58`. Every encoder hunk is
+confined to `port/src/lzmesh_enc.c` (test files touched only by the
+two pin lanes), `-Wall -Wextra` clean on every build, no build
+outputs anywhere (docs only from here). What landed per lane, with
+gate numbers:
+
+- F1 (`bi-g2`): M-000005 E05/E09 4146 B (+7) -> 4139 B identical
+  (sha `5c7f93c5...`). Identical 193->195. Guards fire E05 x1 /
+  E09 x2, zero elsewhere. Diff +49/-4.
+- F2/F3 (`bi-wraw`): W-rawhtml E01 88189 B (+25) -> 88164 B
+  identical; E05 83585 B (+3) -> 83581 B (-1, strictly smaller,
+  roundtrip + size-bound green). Identical ->196. Diff +17/-3.
+- F4 (`bi-m4eq`, Outcome C): M-000004 E09 180696 B equal-size
+  bytes-differ -> identical (sha `5a36bedd...`). Mismatch rows
+  47->46. Identical ->197. Diff +12/-1.
+- `exact47` (S1/S2/S3/S5): 197->235 (+38 = G1 34 + M1E00 +
+  jpegmix E05/E09 + W-rawhtml E05). G1: new P11_U18G1 arm emits
+  Apple's 2-token parse on 34 periodic cells (ours was 1 B
+  smaller), generalized to periods 36..64 with dist REPEAT.
+  M-000001 E00 (-9020) via zero-run edge cut union. W-jpegmix
+  E05/E09 (-7/-6) via LONG take-end fill at content edges.
+  W-rawhtml E05 (-1 -> 83582 identical) by reverting the F3
+  take-next flip (exact ties take now) plus J4 single-skip
+  backextension. Units 58/58. Diff +276/-12. Fuzz S5 (1600
+  probes): 34 foxvar cells fixed + s24-n49 side-effect fix, 50
+  frontier cells filed. Battery S4: local smoke 1232 E05 cells
+  0 fails; remote full/large/webarchive tiers submitted, still
+  PENDING (see open items).
+- `exact5` (B1/B2): M-000001 E01 (-79), E05/E09 (-91) ->
+  identical via the cut-phase walk model (3 guards: fx cut drop
+  at zero-run edges, G1 take-end span, XL tail spend-fit).
+  235->238. Units 58/58. Diff +44/-4. WA still differs
+  (-136/-186, unchanged). B4 rule proven on scratch (10/12
+  identical) but NOT landed (enablement gate unmet).
+- `exactWA` (B3/B4): W-webarchive E05 59897 -> 60033 identical,
+  E09 59797 -> 59983 identical, via fill-empty-only hash slots
+  (first-claimed sources survive for J4 backextension) plus the
+  narrowed remain cut; the u19 edge bail lands B4 (10/12 filed
+  cells identical, 2 smaller-kept, Tier-A-neutral by
+  stock-want-gated audit). 238->240. Diff 139 changed lines
+  (+106/-33). Units 56/58: 3 exact-pins need re-pin (values
+  below), no Apple-identity conflict.
+- `exactWA-pin`: 3 pins re-pinned (mixseg E05 230323->230307,
+  watail E05 127848->127847, mixseg E05 115425->115424); after:
+  240/240 + units 58/58.
+- `exacthunt2` (hunt round 2 on the 240 tree): retest of 86
+  prior fuzz inputs (57 already identical, 12 changed-still-diff
+  via the new lit-Huffman presentation, 17 still-diff); fresh
+  hunt of 1132 inputs filed 372 diff cells in 6 mechanisms.
+  Landed Hunk A orphan-periodic reclaim (245 cells -> identical
+  + 16 stale unit pins flip to Apple-identical) and Hunk B
+  G1-template completion for periods 35..37 (34 cells ->
+  identical, incl. len-REPEAT). 279 fixed total. 4 mechanisms
+  stay frontier (lit-Huffman 57 cells, sparse/run pacing 53,
+  sub-viability zone ~36, ld-4-1 +1). Tier-A base-vs-WT audit:
+  all 240 bytes unchanged. Units 56/58 (2 stale RAW pins ->
+  next lane). Diff +123/-16.
+- `exacthunt2-pin`: 16 stale RAW pins re-pinned to the
+  Apple-identical values (AABA n40/n42 29 B, AAAB n40 26 B,
+  AABABA n40 E01 30 / E05-E09 28, AABCDEFGA n40 38 B; AABA43
+  28-vs-29 stays open, pre-existing); after: 240/240 + 58/58.
+- `exactfront` M6 (sub-viability short-take arm, levels 5/9):
+  76/76 probe cells identical (periods 35..47 ex 43), 19 silent
+  by design (p43 + STORED-transition cells), Tier-A 240/240
+  before and after with 0 guard fires. Units 58/58. Diff
+  +176/-0.
+- `warawfix`: exactWA's H2a backfill served stale sources on
+  large inputs (+1.7% on 750K/1.5M waraw E09). Re-guarded by
+  input size (`o2 == EMPTY || (size > 524288 && o2 <= p32)`):
+  waraw size gate 672/672 PASS + invariant 672/672, Tier-A
+  240/240 intact (the WA win cell preserved). Units 58/58.
+  Diff +7/-1.
+- `frontier2b` (lit-Huffman legs on the u18/u18G1 arms, margin
+  band 1..10): 48 filed flip cells identical, r2 corpus
+  279/372 -> 327/372 with zero larger-than-base and zero new
+  mismatches. Tier-A 240/240. Units 58/58. Diff +162/-0.
+  Finding for all lanes: encoder output is build-layout
+  sensitive somewhere (same source -O0 vs -O2 flips one
+  sparse cell), so wins are proven on the landed binary
+  as-built plus an -O0 cross-check.
+- `frontier3` (R2 shape-reroute + R3 p43 short-Huffman leg):
+  7 larger-or-equal sparse cells identical (r2 327->334, zero
+  other moves) and 6/6 p43-73/74/75 E05/E09 identical (xgrid
+  164/180; the 16 residual are all ours-smaller STORED-vs-COMP,
+  kept per owner rule). Tier-A 240/240. Units 58/58. Diff
+  +97/-8. R1 stayed BLOCKED here (no discriminator among 15
+  same-signature cells).
+- `frontierR1` (R1 three-match bridge arm, gate p==51 +
+  size-win): 2/2 target fuzz cells identical, 121-cell replay
+  105/121 -> 107/121 with zero other moves, fuzzvec 15/15,
+  Tier-A 240/240 at both -O2 and -O0, units 58/58. Diff
+  +169/-1.
+
+Fuzz/hunt totals as reported per lane (distinct corpora):
+hunt-2 filed 372 / fixed 279; M6 76 fixed; Huffman legs 48;
+R2 7 + R3 6; R1 2. Residual r2 rows at last full-r2 scoring: 38
+(all ours-smaller keep or blocked-mechanism cells).
+
+Open frontiers (no promises, queued only): (1) full battery
+classification is PENDING at write time — the remote
+full/large/webarchive tiers had not reported back, so XL-46 +
+WA-143 unchanged-ness is unverified on the final tree; (2) Sol
+second-opinion batches queued for parent dispatch (hunt2
+Q1a/Q1b/Q1c lit-Huffman model, finder pacing, sub-viability
+zone; frontier2b B1 Q1 arm selection / Q2 pacing controls / Q3
+p43 probes; frontier3 Q1 bridge-arm shape / Q2 rep-vs-cold
+arbitration); (3) owner extended-scope question, open.
+
+---
+
 ## Robustness patch 1.0.5 LANDED (2026-11-15)
 
 Owner request 2026-11-15 ("quick pass on lzmesh-cleanroom and

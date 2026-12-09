@@ -9,6 +9,60 @@ No version number or date is claimed below until the coordinator decides.
 
 ## [Unreleased]
 
+### Byte-exact line: Tier-A 193/240 -> 240/240 (2026-12-09)
+
+Black-box byte-identity program against the recorded Apple
+vectors (60 inputs x E00/E01/E05/E09; all 240 decode through
+our decoder and stay inside the consumer size rule throughout).
+Every encoder change is confined to `port/src/lzmesh_enc.c`
+(test files only re-pinned where noted), `-Wall -Wextra` clean,
+units 58/58 at the end of every lane below unless noted.
+
+- F1: M-000005 E05/E09 inter-period match-back to 4101 lands
+  4139 B identical (was +7 B). 193->195.
+- F2/F3: W-rawhtml E01 remain-42 cut lands 88164 B identical
+  (was +25 B); E05 tied-duel takes next for 83581 B, 1 B under
+  Apple. ->196.
+- F4: M-000004 E09 suppresses the L9 F3 peek-store after
+  abutting rep-wins; equal-size 180696 B goes identical. ->197.
+- G1 (34 cells): new high-level arm reproduces Apple's E05/E09
+  parse of short-period text (was uniformly 1 B smaller),
+  generalized to periods 36..64 with dist REPEAT. M1E00
+  (-9020), W-jpegmix E05/E09 (-7/-6), and W-rawhtml E05
+  (identical) land in the same lane. 197->235.
+- S2/corpus cells: M-000001 E01 (-79) and E05/E09 (-91) go
+  identical through the cut-phase walk model (zero-run edge
+  cut drop, take-end span, tail spend-fit). 235->238.
+- W-webarchive E05 (-136) and E09 (-186) go identical through
+  fill-empty-only hash slots plus the narrowed remain cut;
+  the same lane's u19 edge bail also resolves the run-edge
+  family (10/12 filed cells identical, 2 kept smaller).
+  238->240. Three exact-size unit pins moved to the new
+  Apple-identical values (mixseg 230307, watail 127847,
+  mixseg-fix4 115424).
+- Hunt-2 fuzz (1132 inputs, 372 diff cells in 6 mechanisms):
+  orphan-periodic reclaim (245 cells) + G1-template completion
+  for periods 35..37 (34 cells) = 279 fixed; 16 stale unit RAW
+  pins re-pinned to Apple-identical values. Tier-A unchanged
+  (240/240 base-vs-WT byte audit).
+- M6 sub-viability short-take arm (levels 5/9): 76/76 probe
+  cells identical, Tier-A untouched.
+- Huffman legs: lit-Huffman presentation on the u18/u18G1 arms
+  (margin band 1..10, 48 flip cells, r2 279/372 -> 327/372) +
+  p43 short-skeleton Huffman leg (6/6 cells, scored on the
+  180-cell xgrid at 164/180).
+- R2 shape-reroute (7 sparse cells) + R1 three-match bridge arm
+  gate (2 fuzz cells; 121-cell replay +2, zero other moves).
+- Waraw regression cure: the H2a backfill is re-guarded by
+  input size so large inputs keep stock behavior — waraw size
+  gate 672/672 + invariant 672/672, Tier-A 240/240 intact.
+- Residuals: 38 r2-corpus rows still differed at the last
+  full-r2 scoring (all ours-smaller keeps or blocked-mechanism
+  cells: lit-Huffman decision model, sparse/run finder pacing,
+  sub-viability zone, ld-4-1); p124 1-bit slack and AABA43
+  28-vs-29 stay open as pre-existing. Full-battery
+  (large/webarchive tiers) classification PENDING at write time.
+
 ## [1.0.5] - 2026-11-15
 
 Robustness patch over 1.0.4 from a review pass (owner
