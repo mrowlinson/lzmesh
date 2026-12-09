@@ -116,6 +116,69 @@ arbitration); (3) owner extended-scope question, open.
 
 ---
 
+## Post-Tier-A follow-up (2026-12-09)
+
+Three commits after the handoff entry above
+(`595f73d4b..8ebf4fd75`, all 2026-12-08): `0842c2a2a`
+frontier4 STORED-floor guard, `2298008ea` regfix s05
+visit-provenance guard with thread-local hardening,
+`8ebf4fd75` merge. Encoder changes stay confined to
+`port/src/lzmesh_enc.c`; `-Wall -Wextra` clean on every
+build; no version bump, no export, no new promises.
+
+- `frontier4` P1 (DONE): 32/32 Apple-STORED cells
+  identical (24 filed p43/STORED-transition + 8 new e01
+  from the floor survey). Guard: bridge-claimed takes at
+  levels 1/5/9 with period 35..47 and size below the
+  per-pp floor table fall back to RAW/STORED (landed M6
+  table at 5/9, new traced table at e01). Tier-A 240/240
+  zero rows at -O2 and -O0 with 0 guard fires on Tier-A;
+  532-cell no-move sweep clean; s22 output byte-unchanged
+  by the guard. Units 58/58. Diff +39/-1. P2 (s22 e01
+  lane-filler bit): no traced guard exists in the probed
+  family — CLOSED wont-fix, second-opinion question left
+  queued in the lane.
+- `regfix` s05 (DONE) + `regfix-tls` (DONE): the H2a
+  fill-empty-only gate served a stale fill on seed-5
+  webarchive 300K E05 (140244 B, +2 @96736). Fix:
+  visit-provenance bitmap — fills never overwrite
+  visit-established slots — restoring 140242 B identical
+  (sha `1072381d...`); WA E05 60033 B and WA E09 59983 B
+  stay identical. Tier-A 240/240 before and after; units
+  58/58. Diff +48/-15, plus the one-line thread-local
+  hardening (`static _Thread_local`, C11) proven by
+  8-thread x5 same-input stress 40/40 and mixed-input
+  stress 40/40.
+- Battery classification (remote tiers, base vs tip):
+  full 82->80 ENC_DIFF of 57904 cells; large 383->374 of
+  3080; webarchive 1381->1381 of 1848 (seeds 0/76/77 —
+  seed 5 sits outside the battery seeds, so the s05 cure
+  does not move this tier). Buckets are ENC_DIFF only on
+  both sides: 0 new violation classes.
+- Waraw gates: the pre-fix baseline (`waraw-final`) still
+  shows the 5 bad cells (size 671 PASS + 1 FAIL, invariant
+  668 OK + 4 VIOL). Post-cure runs `waraw-final2/3/4`
+  are each 672/672 PASS + 672/672 OK (four distinct
+  `port_cli` builds by sha; per-run tree attribution is
+  not recorded in the sources read here).
+- Reference only, different branch: the beat line is
+  parked at 45/-10518 (parent record, not this tree).
+  Sanitizer units gate 58/58 likewise per the parent
+  record; no row for it appears in the lane REPORTs read
+  for this update.
+- Remaining frontier (honest): ld-4-1 still +1 (e09);
+  s21/s24 parse forks open; XL-46 + WA-143 + fresh-tier
+  residuals sit under the owner extended-scope question;
+  s22 and the M4-U37-path sparse cells are closed
+  (wont-fix / keep-smaller per the owner rule).
+
+Fuzz-cell totals to date (distinct corpora): 279 (hunt-2)
++ 76 (M6) + 48 (Huffman legs) + 13 (R2/R3) + 2 (R1) + 32
+(P1) = 450, plus 16 re-pinned unit pins. Residual r2 rows
+at the last full-r2 scoring: 38.
+
+---
+
 ## Robustness patch 1.0.5 LANDED (2026-11-15)
 
 Owner request 2026-11-15 ("quick pass on lzmesh-cleanroom and

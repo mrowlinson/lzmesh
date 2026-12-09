@@ -63,6 +63,37 @@ units 58/58 at the end of every lane below unless noted.
   28-vs-29 stay open as pre-existing. Full-battery
   (large/webarchive tiers) classification PENDING at write time.
 
+### Post-Tier-A follow-up (2026-12-09)
+
+Committed after the entry above (`595f73d4b..8ebf4fd75`,
+all 2026-12-08): frontier4 STORED-floor guard, s05
+visit-provenance fix with thread-local hardening. No
+version bump.
+
+- STORED-transition + p43 remainder: 32/32 Apple-STORED
+  cells identical via a sub-viability floor guard on
+  bridge-claimed takes (periods 35..47, per-pp floor
+  tables including a new e01 table). Tier-A 240/240 at
+  -O2 and -O0, units 58/58. The s22 single-filler-bit
+  cell is closed wont-fix (no traced guard; question
+  queued in the lane).
+- s05 webarchive-300K E05 regression: 140244 B -> 140242 B
+  Apple-identical through a visit-provenance bitmap on
+  the H2a fill paths (fills never overwrite
+  visit-established slots); WA E05/E09 stay identical;
+  the bitmap is thread-local (C11) with 8-thread stress
+  40/40 + 40/40. Tier-A 240/240, units 58/58.
+- Battery classification: full 82->80, large 383->374,
+  webarchive 1381->1381 (bucket ENC_DIFF only on both
+  sides — nothing new). Waraw post-cure runs
+  (final2/3/4): 672/672 size PASS + 672/672 invariant OK
+  each.
+- Still open: ld-4-1 (+1), s21/s24 forks, XL-46 / WA-143 /
+  fresh residuals (owner extended-scope question); s22 +
+  M4-U37-path cells closed (wont-fix / keep-smaller).
+  Reference only: beat line parked 45/-10518 on a
+  different branch.
+
 ## [1.0.5] - 2026-11-15
 
 Robustness patch over 1.0.4 from a review pass (owner
