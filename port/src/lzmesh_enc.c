@@ -16048,8 +16048,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                      * visited positions only (i5v∪ycon FLOOD-GATE union;
                      * ycon already skipped above). Unvisited interiors
                      * (500k-e09 @370109 bf empty-claim h2) generated
-                     * port-only candidates oracle never sees. */
-                    if (i5v != NULL && !i5v[hp])
+                     * port-only candidates oracle never sees.
+                     * WA5-VISBF-GAP (exactall-wa5): scope the skip to
+                     * gaps pos-hot_last <=192. Traced harmful stores
+                     * (sample e09 port-only len5/8/9 candidates citing
+                     * src 370109/498840/695053/1103795/236260/265542)
+                     * all sit in gaps 8..184 (litrun 814..47208);
+                     * skipping every unvisited store instead breaks
+                     * the waraw whole-vs-windows invariant on
+                     * s07-wrraw1 e09 (whole 336309 vs winsum 332670,
+                     * 1.011x): its desert gap 209 (litrun 53708) BF
+                     * stores enable the len10+ takes at 291990 that
+                     * window encodes never need. Huge-desert gaps
+                     * (>192, step>192) keep the stock BF store. */
+                    if (i5v != NULL && !i5v[hp]
+                        && pos - hot_last <= (size_t)192u)
                         continue;
                     /* SHIPPED S2b: h1/h2-backfill (off1), no h3, no
                      * marks. h3 + marks deferred pending emit-elision
