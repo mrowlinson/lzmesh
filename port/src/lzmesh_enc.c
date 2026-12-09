@@ -2081,7 +2081,12 @@ static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
                 int flpp = lzmesh_u18_period(src, size);
                 int fl = (level == 1) ? lzmesh_u18_e01_floor(flpp)
                                       : lzmesh_u18_g1_short_lo(flpp);
-                if (fl > 0 && size < (size_t)fl)
+                /* M-A (hunt3): STORED floor only where Apple's G1 finder
+                 * claims the shape (take true: its cost model picks STORED
+                 * there, traced m6 content). take-false falls to the u18
+                 * bridge, Apple-identical there (traced foxvar s21/s24). */
+                if (fl > 0 && size < (size_t)fl
+                    && lzmesh_u18_g1_take(src, size))
                     return P11_NONE;
             }
             return P11_U18;
