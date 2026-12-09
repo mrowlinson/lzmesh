@@ -1407,9 +1407,14 @@ typedef struct {
     const uint8_t *src;
     size_t size;
     uint8_t *hit;
+    int built; /* PERFOPT4-C: 0 = lazy table not yet built (hit==NULL
+                * until first matching hit); 1 = built/attempted.
+                * Eager lzmesh_zedge_build sets it immediately. */
 } lzmesh_zedge_t;
 static void lzmesh_zedge_build(const uint8_t *src, size_t size,
                                lzmesh_zedge_t *ze);
+static void lzmesh_zedge_lazy_init(const uint8_t *src, size_t size,
+                                   lzmesh_zedge_t *ze);
 static void lzmesh_zedge_free(lzmesh_zedge_t *ze);
 static int lzmesh_zedge_hit(const lzmesh_zedge_t *ze, const uint8_t *src,
                             size_t size, size_t c);
@@ -10730,7 +10735,7 @@ static int lzmesh_u36m_want(const uint8_t *src, size_t size) {
         return 0; /* runs owned by u10/u16 */
     { /* PERF: table scoped to the single fx call below. */
         lzmesh_zedge_t ze;
-        lzmesh_zedge_build(src, size, &ze);
+        lzmesh_zedge_lazy_init(src, size, &ze); /* PERFOPT4-C */
         fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
                                      (size_t)LZMESH_FIX4_E00MAX, &ze);
         lzmesh_zedge_free(&ze);
@@ -10770,7 +10775,7 @@ static size_t lzmesh_u36m_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     { /* PERF: table scoped to the single fx call below. */
         lzmesh_zedge_t ze;
-        lzmesh_zedge_build(src, size, &ze);
+        lzmesh_zedge_lazy_init(src, size, &ze); /* PERFOPT4-C */
         fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
                                      (size_t)LZMESH_FIX4_E00MAX, &ze);
         lzmesh_zedge_free(&ze);
@@ -10994,7 +10999,7 @@ static size_t lzmesh_r2_u36m_try(uint8_t *dst, size_t dst_capacity,
         return p14_raw_emit(dst, dst_capacity, src, size);
     { /* PERF: table scoped to the single fx call below. */
         lzmesh_zedge_t ze;
-        lzmesh_zedge_build(src, size, &ze);
+        lzmesh_zedge_lazy_init(src, size, &ze); /* PERFOPT4-C */
         fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
                                      (size_t)LZMESH_FIX4_E00MAX, &ze);
         lzmesh_zedge_free(&ze);
@@ -12772,6 +12777,32 @@ lzmesh_u37_extend_scalar(const uint8_t *src, size_t size,
                                          uint32_t need) {
     uint32_t len = need;
     uint32_t max = (uint32_t)(size - pos);
+    /* PERFOPT4-A: 64-bit first-mismatch scan, then the stock byte tail.
+     * Value-identical to the byte loop for every (pos,q,need): wl_ld64
+     * is an LE-value load on every endian (see its def), so the lowset
+     * bit of (a^b) sits in the first differing byte and ctz>>3 indexes
+     * it. Chunk loads issue only while a full 8B chunk is in-bounds
+     * for BOTH windows tail: len+8<=max (pos side, ends <=size) and
+     * len+8<=qmax (q side, ends <=size) — no read past size on either
+     * side, for any q (chunk_max is just the min of the two). When
+     * len>=max the loops never run and len returns unread, exactly
+     * like the byte loop. cmax fast path: q<=pos (every caller)
+     * implies size-q >= size-pos, so cmax==max; the min form runs
+     * only off-contract. */
+    {
+        uint32_t cmax = max;
+        if (q > pos) {
+            uint32_t qmax = (q < size) ? (uint32_t)(size - q) : 0u;
+            cmax = max < qmax ? max : qmax;
+        }
+        while (len < cmax && cmax - len >= 8u) {
+            uint64_t d = lzmesh_wl_ld64(src + pos + len)
+                       ^ lzmesh_wl_ld64(src + q + len);
+            if (d != 0u)
+                return len + (uint32_t)(__builtin_ctzll(d) >> 3);
+            len += 8u;
+        }
+    }
     while (len < max && src[pos + len] == src[q + len])
         len++;
     return len;
@@ -12791,9 +12822,29 @@ lzmesh_u37_extend_neon(const uint8_t *src, size_t size,
                                        size_t pos, size_t q, uint32_t need) {
     uint32_t len = need;
     uint32_t max = (uint32_t)(size - pos);
+    /* PERFOPT4-A: u64 first step + u64 tail after the 16B loop (stock
+     * below). Short matches (the common case) otherwise fell to the
+     * byte tail whenever max-len < 16. Identical return by the same
+     * ctz>>3 argument as the scalar twin; every chunk load (8B and
+     * 16B) is gated on a full chunk in-bounds for BOTH windows via
+     * cmax=min(max, size-q), so no read passes size on either side
+     * for any q — strictly stronger than the stock q<pos reliance.
+     * cmax fast path: q<=pos implies cmax==max (see scalar twin). */
+    uint32_t cmax = max;
+    if (q > pos) {
+        uint32_t qmax = (q < size) ? (uint32_t)(size - q) : 0u;
+        cmax = max < qmax ? max : qmax;
+    }
     if (len >= max)
         return len;
-    while (max - len >= 16u) {
+    if (len < cmax && cmax - len >= 8u) {
+        uint64_t d = lzmesh_wl_ld64(src + pos + len)
+                   ^ lzmesh_wl_ld64(src + q + len);
+        if (d != 0u)
+            return len + (uint32_t)(__builtin_ctzll(d) >> 3);
+        len += 8u;
+    }
+    while (len < cmax && cmax - len >= 16u) {
         uint8x16_t a = vld1q_u8(src + pos + len);
         uint8x16_t b = vld1q_u8(src + q + len);
         uint64x2_t e64 = vreinterpretq_u64_u8(vceqq_u8(a, b));
@@ -12807,6 +12858,14 @@ lzmesh_u37_extend_neon(const uint8_t *src, size_t size,
         if (lo != 0xFFFFFFFFFFFFFFFFull)
             return len + (uint32_t)(__builtin_ctzll(~lo) >> 3);
         return len + 8u + (uint32_t)(__builtin_ctzll(~hi) >> 3);
+    }
+    /* PERFOPT4-A: u64 tail for the 8..15 remnant the 16B loop leaves. */
+    if (len < cmax && cmax - len >= 8u) {
+        uint64_t d = lzmesh_wl_ld64(src + pos + len)
+                   ^ lzmesh_wl_ld64(src + q + len);
+        if (d != 0u)
+            return len + (uint32_t)(__builtin_ctzll(d) >> 3);
+        len += 8u;
     }
     while (len < max && src[pos + len] == src[q + len])
         len++;
@@ -15433,11 +15492,35 @@ lzmesh_t5e5_extend(const uint8_t *src, size_t size,
                 return len + (uint32_t)(__builtin_ctzll(~lo) >> 3);
             return len + 8u + (uint32_t)(__builtin_ctzll(~hi) >> 3);
         }
+        /* PERFOPT4-A: u64 tail for the 8..15 remnant; both-sides gate,
+         * same ctz>>3 identity as the u64 first step above. */
+        if (pos + (size_t)len + 8u <= size
+            && q + (size_t)len + 8u <= size) {
+            uint64_t d = lzmesh_wl_ld64(src + pos + len)
+                       ^ lzmesh_wl_ld64(src + q + len);
+            if (d != 0u)
+                return len + (uint32_t)(__builtin_ctzll(d) >> 3);
+            len += 8u;
+        }
         while (len < max && src[pos + len] == src[q + len])
             len++;
         return len;
     }
 #endif
+    /* PERFOPT4-A: scalar-arm u64 scan (identical return; chunk gated
+     * on full 8B in-bounds for both windows, len<cmax guards the
+     * unsigned remnant subtraction). */
+    {
+        uint32_t qmax = (q < size) ? (uint32_t)(size - q) : 0u;
+        uint32_t cmax = max < qmax ? max : qmax;
+        while (len < cmax && cmax - len >= 8u) {
+            uint64_t d = lzmesh_wl_ld64(src + pos + len)
+                       ^ lzmesh_wl_ld64(src + q + len);
+            if (d != 0u)
+                return len + (uint32_t)(__builtin_ctzll(d) >> 3);
+            len += 8u;
+        }
+    }
     while (len < max && src[pos + len] == src[q + len])
         len++;
     return len;
@@ -19810,43 +19893,141 @@ static int lzmesh_zrun_edge(const uint8_t *src, size_t size, size_t c) {
  * window test; window strictly inside a run never fires). Runs are
  * disjoint and emitted in order; each mark span is O(1) (<=4097),
  * so the whole build is O(n). */
-static void lzmesh_zedge_build(const uint8_t *src, size_t size,
-                               lzmesh_zedge_t *ze) {
-    size_t i = 0u;
+/* PERFOPT4-B: stock mark spans for one >=64K run [s, q), verbatim. */
+static inline __attribute__((always_inline)) void
+lzmesh_zedge_mark(lzmesh_zedge_t *ze, size_t size, size_t s, size_t q) {
+    size_t c, lo, hi;
+    if (q - s < 65536u)
+        return;
+    lo = (s >= 2048u) ? s - 2048u + 1u : 0u;
+    hi = s + 2048u;
+    if (hi < s || hi > size)
+        hi = size;
+    for (c = lo; c <= hi; c++)
+        ze->hit[c] = 1u;
+    lo = (q >= 2048u) ? q - 2048u : 0u;
+    hi = q + 2048u;
+    if (hi < q || hi > size + 1u)
+        hi = size + 1u;
+    for (c = lo; c < hi; c++)
+        ze->hit[c] = 1u;
+}
+
+/* PERFOPT4-C: lazy-first-hit build. Production scopes (stack-local
+ * ze per encode, single-threaded parse: the table is borrowed by
+ * callees of one encode call and never shared across encodes) call
+ * lazy_init; the identical table is built by ensure() on the first
+ * matching zedge_hit. src is read-only for the whole encode, so the
+ * deferred build over the same bytes yields the same table. Scopes
+ * with zero hits (measured: all L0 scopes on text/mixed corpora)
+ * skip malloc+memset+scan entirely. Eager build (tests) = init +
+ * ensure, unchanged observable state. */
+static void lzmesh_zedge_lazy_init(const uint8_t *src, size_t size,
+                                   lzmesh_zedge_t *ze) {
     ze->src = src;
     ze->size = size;
     ze->hit = NULL;
+    ze->built = 0;
+}
+
+static void lzmesh_zedge_ensure(lzmesh_zedge_t *ze) {
+    size_t i = 0u;
+    const uint8_t *src = ze->src;
+    size_t size = ze->size;
+    ze->built = 1;
     if (src == NULL || size == 0u || size >= (size_t)-1)
         return;
     ze->hit = (uint8_t *)malloc(size + 1u);
     if (ze->hit == NULL)
         return;
     memset(ze->hit, 0, size + 1u);
-    while (i < size) {
-        size_t s, q, c, lo, hi;
-        if (src[i] != 0u) {
-            i++;
-            continue;
+    /* PERFOPT4-B: word-parallel zero-run scan. Identical runs and
+     * marks by construction: the scan still partitions src into
+     * maximal zero runs [s, q) and calls the stock mark per run.
+     * A 16B/8B shortcut fires only on a full chunk proven all-zero
+     * (chunk fully in-bounds: gated i+16/i+8<=size, tail is scalar),
+     * entering a run at the chunk start if not already in one; every
+     * other chunk is processed bytewise with the stock transitions
+     * (run start on 0, mark on the 0->nonzero edge). i+16 cannot
+     * wrap here: the scan runs only after malloc(size+1) succeeded. */
+    {
+        size_t s = 0u;
+        int in_run = 0;
+#if defined(__ARM_NEON)
+        const uint8x16_t zero16 = vdupq_n_u8(0u);
+#endif
+        while (i < size) {
+            size_t seg, j, seg_end;
+#if defined(__ARM_NEON)
+            if (i + 16u <= size) {
+                uint64x2_t e = vreinterpretq_u64_u8(
+                    vceqq_u8(vld1q_u8(src + i), zero16));
+                uint64_t elo = vgetq_lane_u64(e, 0);
+                uint64_t ehi = vgetq_lane_u64(e, 1);
+                if (elo == 0xFFFFFFFFFFFFFFFFull
+                    && ehi == 0xFFFFFFFFFFFFFFFFull) {
+                    if (!in_run) { in_run = 1; s = i; }
+                    i += 16u;
+                    continue;
+                }
+                /* PERFOPT4-Bv2: no zero byte in chunk: a live run
+                 * ends exactly at i (byte i-1 zero by the in_run
+                 * invariant, byte i nonzero), else pure skip. Same
+                 * run partition as bytewise, no scalar pass. */
+                if (elo == 0u && ehi == 0u) {
+                    if (in_run) {
+                        lzmesh_zedge_mark(ze, size, s, i);
+                        in_run = 0;
+                    }
+                    i += 16u;
+                    continue;
+                }
+                seg = 16u;
+            } else
+#endif
+            if (i + 8u <= size) {
+                uint64_t w = lzmesh_wl_ld64(src + i);
+                if (w == 0u) {
+                    if (!in_run) { in_run = 1; s = i; }
+                    i += 8u;
+                    continue;
+                }
+                /* PERFOPT4-Bv2: haszero mask == 0 iff no zero byte
+                 * ((w-0x0101..)&~w&0x8080..; classic SWAR, exact). */
+                if (((w - 0x0101010101010101ull) & ~w
+                     & 0x8080808080808080ull) == 0u) {
+                    if (in_run) {
+                        lzmesh_zedge_mark(ze, size, s, i);
+                        in_run = 0;
+                    }
+                    i += 8u;
+                    continue;
+                }
+                seg = 8u;
+            } else {
+                seg = size - i;
+            }
+            seg_end = i + seg;
+            for (j = i; j < seg_end; j++) {
+                if (src[j] == 0u) {
+                    if (!in_run) { in_run = 1; s = j; }
+                } else if (in_run) {
+                    lzmesh_zedge_mark(ze, size, s, j);
+                    in_run = 0;
+                }
+            }
+            i = seg_end;
         }
-        s = i;
-        while (i < size && src[i] == 0u)
-            i++;
-        q = i;
-        if (q - s < 65536u)
-            continue;
-        lo = (s >= 2048u) ? s - 2048u + 1u : 0u;
-        hi = s + 2048u;
-        if (hi < s || hi > size)
-            hi = size;
-        for (c = lo; c <= hi; c++)
-            ze->hit[c] = 1u;
-        lo = (q >= 2048u) ? q - 2048u : 0u;
-        hi = q + 2048u;
-        if (hi < q || hi > size + 1u)
-            hi = size + 1u;
-        for (c = lo; c < hi; c++)
-            ze->hit[c] = 1u;
+        if (in_run)
+            lzmesh_zedge_mark(ze, size, s, size);
     }
+}
+
+static __attribute__((unused)) void
+lzmesh_zedge_build(const uint8_t *src, size_t size,
+                   lzmesh_zedge_t *ze) {
+    lzmesh_zedge_lazy_init(src, size, ze);
+    lzmesh_zedge_ensure(ze);
 }
 
 static void lzmesh_zedge_free(lzmesh_zedge_t *ze) {
@@ -19858,9 +20039,17 @@ static void lzmesh_zedge_free(lzmesh_zedge_t *ze) {
 
 static int lzmesh_zedge_hit(const lzmesh_zedge_t *ze, const uint8_t *src,
                             size_t size, size_t c) {
-    if (ze != NULL && ze->hit != NULL && ze->src == src
-        && ze->size == size && c <= size)
-        return ze->hit[c] ? 1 : 0;
+    if (ze != NULL && ze->src == src && ze->size == size && c <= size) {
+        /* PERFOPT4-C: build on first matching hit (const cast: the
+         * ze object is a non-const stack local in every scope; only
+         * the borrowed-by-callees view is const). Mismatched hits
+         * never build, exactly the stock fallback below. */
+        lzmesh_zedge_t *mze = (lzmesh_zedge_t *)ze;
+        if (!mze->built)
+            lzmesh_zedge_ensure(mze);
+        if (mze->hit != NULL)
+            return mze->hit[c] ? 1 : 0;
+    }
     return lzmesh_zrun_edge(src, size, c);
 }
 
@@ -23152,8 +23341,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     if (level == 1 && lzmesh_u37_e01_sparse_bail(src, size))
         return 0; /* E3: oracle-STORE census shape; TIER-2 over-keeps. */
     /* PERF: one O(n) zero-run edge table for the whole encode
-     * (borrowed by every h3_split/take_end_edge/fx filter below). */
-    lzmesh_zedge_build(src, size, &zedge);
+     * (borrowed by every h3_split/take_end_edge/fx filter below).
+     * PERFOPT4-C: lazy — built on first matching hit in this encode. */
+    lzmesh_zedge_lazy_init(src, size, &zedge);
     if (level == 1) { /* S2: MX-slot chains (head 2^hb + prev n); S4: 32B bases */
         hb = lzmesh_u2_hash_bits(size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
