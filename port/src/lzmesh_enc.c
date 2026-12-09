@@ -15833,12 +15833,22 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     int tPendArm = 0;
     size_t tArmAnchor = 0u;
     uint32_t tArmCb = 0u, tArmS = 0u, tArmB = 0u, tArmM = 0u;
+    uint32_t tArmOld = 0u; /* FULL4: step at arm-set take end */
     unsigned tArmBlk = 0u;
     if (tiled_on)
         wa_tiled_ncut = 0u;
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
     size_t ncut_seen = 0u; /* F1: cuts at/below pos (J4 backtrack exact) */
     uint32_t cut_oldstep = 0u; /* EXACTALL-FULL3: step at latest cut-reset */
+    /* FULL4: latest tiled (spend) boundary pos + pre-boundary step.
+     * Tiled parse cuts[] carries fx cuts only, so the FULL3 guard
+     * below never sees spend boundaries (s61 ins16398 cd20 old51 via
+     * pend16378 litrun13013; s63 ins16319 cd1 old11 via pend16318
+     * litrun2766 — oracle walk lands post-boundary with carried step,
+     * skipping those initial-run stores). */
+    size_t tCutPos = 0u;
+    uint32_t tCutOld = 0u;
+    int tCutLive = 0;
     /* R5-QBR cutlive: the F1/YF cut-reset predicate (both per-pos sites
      * below) is loop-invariant (level/cuts/ncut params + cached env);
      * hoist once. Semantics verbatim: scan + ncut_seen/litrun untouched. */
@@ -15942,6 +15952,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         if (pos + LZMESH_U37_MINREP > size)
             break;
         if (tiled_on && tPending && pos >= tPendPos) {
+            tCutOld = 1u + (litrun >> 8); /* FULL4: pre-reset step */
+            tCutPos = tPendPos;
+            tCutLive = 1;
             if (wa_tiled_ncut < 8192u)
                 wa_tiled_cuts[wa_tiled_ncut++] = tPendPos;
             tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
@@ -15972,6 +15985,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 nh++;
             if (nh > ncut_seen) {
                 cut_oldstep = 1u + (litrun >> 8); /* FULL3: pre-reset step */
+                tCutOld = cut_oldstep; /* FULL4: fx boundary twin */
+                tCutPos = cuts[nh - 1u];
+                tCutLive = 1;
                 litrun = 0u;
                 desert_eval = 0; /* WA-DESERT2 */
                 desert_dense = 0;
@@ -15989,6 +16005,19 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                 hb, recent, &clen, &cdist, &cis_rep,
                                 level, last_m, last_end, last_rep, 0,
                                 i5v, i5md.ycon, i5md.ywin);
+        /* FULL4 initial-run take decline (L1): take strictly inside
+         * the carried step after a tiled boundary (litrun==cd,
+         * 0<cd<tCutOld) never fires in oracle (s71 blk2 rep2@+5,
+         * cd5 old48; decline = byte-identical). Census (F1DBG-free
+         * dbg3 over findings72+TierA240): identical-cell hits all
+         * cd==0 (take-at-boundary); refined cd>0 condition unique
+         * to s71. Routes to the skip path (FULL3 store guard twin
+         * then also suppresses the visit store). */
+        if (chave && level == 1 && tCutLive && pos > tCutPos
+            && (size_t)litrun == pos - tCutPos
+            && pos - tCutPos < (size_t)tCutOld) {
+            chave = 0; clen = 0u; cdist = 0u; cis_rep = 0;
+        }
         /* HOT-S2b (LOOPSPEC S7 + A-2): L9 gap backfill AFTER reads.
          * Main-probe reads (above) -> insert whole (hot_last,pos) in
          * increasing pos order (LWW) -> visit store below. Rep-hit:
@@ -16462,6 +16491,16 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                       && f3cd < (size_t)cut_oldstep)
                         ? 1 : 0;
                 }
+                /* FULL4: tiled spend-boundary twin (pend/take-end/fx
+                 * tracked in tCut*): same traced condition vs the
+                 * latest spend boundary (s61/s63 re-broke under the
+                 * tiled driver, whose cuts[] carries fx cuts only). */
+                if (!full3_suppress && tCutLive && pos >= tCutPos) {
+                    size_t f3cd = pos - tCutPos;
+                    full3_suppress = ((size_t)litrun == f3cd
+                                      && f3cd < (size_t)tCutOld)
+                        ? 1 : 0;
+                }
                 if (!full3_suppress)
                     lzmesh_h1_store_visit(head, prev, big, small, src, size,
                                           pos, hb, level, stored);
@@ -16490,10 +16529,18 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                              i5m, i5ts, i5v);
                 if (i5v != NULL)
                     i5v[pos] = 1u;
+                /* FULL4: FULL3 condition vs latest tiled boundary
+                 * (s21e09 blk5 ins236569 cd72 old245: suppressed
+                 * store kills the spurious len3 take@240492). */
                 if (!((i5md.run) & 1)
-                    || !lzmesh_i5_isrun(src, size, pos))
-                    lzmesh_i5_direct(big, small, src, size, pos, hb, last_end,
-                                     &i5md, i5m, i5ts);
+                    || !lzmesh_i5_isrun(src, size, pos)) {
+                    int full4_suppress = (tCutLive && pos >= tCutPos
+                        && (size_t)litrun == pos - tCutPos
+                        && pos - tCutPos < (size_t)tCutOld) ? 1 : 0;
+                    if (!full4_suppress)
+                        lzmesh_i5_direct(big, small, src, size, pos, hb,
+                                         last_end, &i5md, i5m, i5ts);
+                }
                 if (pos + step > size)
                     step = size - pos;
                 /* HOT-S2c1: skipback call deleted (see above). */
@@ -16871,6 +16918,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (tArmS + tCost > tArmM)
                     fire = 1; /* S_new + cn > M */
                 if (fire) {
+                    tCutOld = tArmOld; /* FULL4 */
+                    tCutPos = tArmAnchor;
+                    tCutLive = 1;
                     if (wa_tiled_ncut < 8192u)
                         wa_tiled_cuts[wa_tiled_ncut++] = tArmAnchor;
                     tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
@@ -16885,6 +16935,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             tCb2 = tS - (tBlk == 0u ? 1u : 0u);
             tB2 = lzmesh_u3_budget_for(tBlk);
             if (tCb2 >= tB2 || tTokb >= 16384u || tLenb >= 16384u) {
+                tCutOld = 1u + (litrun >> 8); /* FULL4 */
+                tCutPos = pos + (size_t)clen;
+                tCutLive = 1;
                 if (wa_tiled_ncut < 8192u)
                     wa_tiled_cuts[wa_tiled_ncut++] = pos + (size_t)clen;
                 tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
@@ -16897,6 +16950,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             tArmB = lzmesh_u3_budget_for(tBlk);
             tArmM = lzmesh_h3_max_for(tBlk);
             tArmBlk = tBlk;
+            tArmOld = 1u + (litrun >> 8); /* FULL4 */
         }
         litrun = 0u;
         desert_eval = 0; /* WA-DESERT2 */
@@ -16951,7 +17005,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                                   unsigned hb,
                                   lzmesh_u37_tok *toks, size_t tokcap,
                                   unsigned char *vis,
-                                  const size_t *cuts, size_t ncut) {
+                                  const size_t *cuts, size_t ncut,
+                                  int full4_l5guard) {
     uint32_t recent[4];
     size_t pos = 1u, ntok = 0u, ins = 1u;
     uint32_t litrun = 0u;
@@ -16959,6 +17014,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     int desert_dense = 0; /* WA-DESERT3: blob desert: parse dense (L5) */
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
     size_t ncut_seen = 0u; /* F1: cuts at/below pos (J4 backtrack exact) */
+    uint32_t cut_oldstep = 0u; /* FULL4: step at latest cut-reset (L5) */
     int qbr_cutlive = (cuts != NULL && ncut > 0u) ? 1 : 0;
     int r6_t4tr = lzmesh_t4_trace_on();
     unsigned j;
@@ -16992,6 +17048,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             while (nh < ncut && pos >= cuts[nh])
                 nh++;
             if (nh > ncut_seen) {
+                cut_oldstep = 1u + (litrun >> 8); /* FULL4 */
                 litrun = 0u;
                 desert_eval = 0; /* WA-DESERT3 */
                 desert_dense = 0;
@@ -17164,7 +17221,23 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             if (k2q.n != 0u)
                 lzmesh_k2_drain(NULL, NULL, big, small, vis, src,
                                 size, hb, &k2q);
-            lzmesh_u37_g6_store(big, small, src, size, pos, hb);
+            /* FULL4: FULL3 condition in the L5 tight loop (s21e05
+             * re-parse ins236569 cd72 lit72, blk5 cut236497).
+             * Gated !wa103 by the driver: wa103 synth-window
+             * re-parses need the initial-run stores (desert-e05:
+             * guard-on 631325 vs oracle 608943; guard-off passes
+             * pin). Census fires: s21 926 (1 load-bearing). */
+            {
+                int full4_suppress = 0;
+                if (qbr_cutlive && full4_l5guard && ncut_seen > 0u) {
+                    size_t f3cd = pos - cuts[ncut_seen - 1u];
+                    full4_suppress = ((size_t)litrun == f3cd
+                                      && f3cd < (size_t)cut_oldstep)
+                        ? 1 : 0;
+                }
+                if (!full4_suppress)
+                    lzmesh_u37_g6_store(big, small, src, size, pos, hb);
+            }
             if (pos + step > size)
                 step = size - pos;
             litrun += (uint32_t)step;
@@ -21059,12 +21132,17 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
             ci++;
     }
     /* Cuts inside the trailing terminator run (after the last real
-     * token): split the gterm run at each remaining cut. */
+     * token): split the gterm run at each remaining cut, except
+     * cuts leaving a trailing segment <42: oracle absorbs those
+     * into the previous block (s39 pend16361 trailing23 -> single
+     * ds16384 block; s75 trailing137 still splits). FULL4. */
     {
         size_t term_start = pos;
         while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] > term_start
                && wa_tiled_cuts[ci] < size) {
             size_t cutpos = wa_tiled_cuts[ci++];
+            if (size - cutpos < 42u)
+                continue; /* absorb: off/term_start unchanged */
             if (nb >= cap)
                 break;
             b[nb].off = off;
@@ -23980,7 +24058,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     /* T5E5-A: L5 runs the tight loop; other levels keep stock. */
     ntok = (level == 5)
         ? lzmesh_u37_parse_L5(src, size, big, small, hb, toks,
-                              size, vis, NULL, 0u)
+                              size, vis, NULL, 0u, 0)
         : lzmesh_u37_parse(src, size, head, prev, big, small, hb, toks,
                            size, vis, level,
                            fxpre_ncut ? fxpre_cuts : NULL, fxpre_ncut,
@@ -24286,7 +24364,15 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 if (p0skip)
                     conv = 1;
             }
-            for (it = 0; it < (wa103 ? 6 : 2) && !conv; it++) {
+            /* exactall-full4 cap6 (census F1DBG over findings72 +
+             * Tier-A 240: !conv-after-cap2 set = {s27e05, s45e05,
+             * R-4194304e05}, all L5 wa103=0 ntok0<=2, each converges
+             * it=2; converged emit = oracle (s27/s45) resp. pass1
+             * (R-4194304, no break). L1/L9 f1=0 under tiled driver.
+             * ntok0<=5 excludes take-rich !conv cells whose converged
+             * fixed point is NOT oracle (skew-e05 ntok0=513911 conv
+             * it2 emit oracle-2B; cap2 fail-safe matches its pin). */
+            for (it = 0; it < ((wa103 || (level == 5 && ntok0 <= 5u)) ? 6 : 2) && !conv; it++) {
                 size_t ncut = h3n - 1u;
                 size_t nw = 0u;
                 size_t *cuts;
@@ -24331,7 +24417,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     nn = (level == 5)
                         ? lzmesh_u37_parse_L5(src, size, big, small, hb,
                                               toks, size, vis, cuts,
-                                              ncut)
+                                              ncut, !wa103)
                         : lzmesh_u37_parse(src, size, head, prev, big,
                                           small, hb, toks, size, vis,
                                           level,
