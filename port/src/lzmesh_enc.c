@@ -13990,6 +13990,7 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
             lzmesh_u37_g6_store(big, small, src, size, i, hb);
         }
     }
+    if (ins <= 1u) return; /* LG2-D: initial-entry windows */
     nextv = m;
     /* WSTORE NOWIN: L1 stores visited-direct + span only (no
      * gap-backward windows). */
@@ -14054,6 +14055,7 @@ static void lzmesh_i4_windows(int32_t *head, int32_t *prev,
     size_t k;
     (void)head;
     (void)prev;
+    if (ins <= 1u) return; /* LG2-D: initial-entry windows */
     /* P17-FINDER win256 (same proof as h1_catchup): gap<=256 takes no
      * else-leg; vis[] is pure scratch. */
     if (m - ins <= 256u)
@@ -14870,6 +14872,7 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
         lzmesh_i5_span(big, small, src, size, span_lo, end, hb, i5v,
                        i5m, tdist, m, span_lo, md);
     }
+    if (ins <= 1u) return; /* LG2-D: initial-entry windows */
     nextv = m;
     if (!win256) /* P17-FINDER win256: no else-leg fires (see above) */
         return;
@@ -15002,25 +15005,7 @@ static int lzmesh_t4_peek_on(void) {
 #else
 static int lzmesh_t4_peek_on(void) { return 1; }
 #endif
-/* TC: r0-win peek-store skip (LANE-T-CONSUME). Skip iff r0 take dist>19
- * (M3-window top): near rep wins (td<=19) keep the peek-store (s05-n129
- * len2/d5 peek@13 must store), far rep wins skip it (s10 len6/d307
- * peek@19801 + s02-sp len2-far must skip; len does NOT discriminate).
- * The REP take-m still rides the T4 queue (pmok) in both arms.
- * LZMESH_TC_PEEKREP=0 restores stock. Default skip-on. L9-only. */
-#if LZMESH_RESEARCH
-static int lzmesh_tc_peekrep_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_TC_PEEKREP");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
-#else
-static int lzmesh_tc_peekrep_on(void) { return 1; }
-#endif
+/* LG2: r0-win peek-store suppressed unconditionally (see F3 site). */
 /* U3: short-NEW-FAR take span immediate (LANE-U3). Default K=3
  * (LZMESH_U3_IMM overrides, 0=off): L9 NEW take with clen<=K and
  * cdist>19 runs i5_catchup immediately instead of queueing (s10-n63
@@ -15775,6 +15760,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     int last_rep = 0; /* I3: most recent take was rep (m-hide iff so) */
     size_t i5_fup = 1u; /* I5: flood watermark (L9 only) */
     size_t hot_last = 0u; /* HOT-S2b: oracle `last' (L9 only; pos0 stored) */
+    size_t bf_lo = ~(size_t)0u; /* LG2-D: BF fills start at first take end */
     lzmesh_i5_mode i5md;
     lzmesh_i5_mode_init(&i5md);
     /* HOT-S2d-dead: f3arr/f3skip DELETED (write-only: set + memset,
@@ -15814,7 +15800,6 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     int r6_t4lag = lzmesh_t4_lag_on();
     int r6_t4pd = lzmesh_t4_peekdrain_on();
     int r6_t4peek = lzmesh_t4_peek_on();
-    int r6_tcpr = lzmesh_tc_peekrep_on();
     int r6_wj4 = lzmesh_wpins_l9j4_on();
     int r6_hotbf = lzmesh_hot_bf_on(); /* HOT-S2b (R6-T9 precedent) */
     /* HOT-S2d-i5m: r6_o4 DELETED with the guard. */    int r6_u3k = lzmesh_u3_imm_k();
@@ -15891,6 +15876,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
         int pre_stored = 0, chal_win = 0, j4_hit = 0;
+        size_t j4_qpos = 0u; /* J4: pre-backtrack query pos */
         int j31have = 0; /* U2: +2-win skipped lit queued (K2 lag) */
         size_t j31p1 = 0u;
         /* H1: no loop-top catch-up (ins advances at takes only). */
@@ -15945,6 +15931,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                      * backfill copy is never read first (FULL17 IDENT).
                      * T9E-1a: NULL check deleted (ycon non-NULL at L9:
                      * i5_on(9)=1, ysp-or-decline). */
+                    if (hp < bf_lo)
+                        continue; /* LG2-D */
                     if (i5md.ycon[hp])
                         continue;
                     /* SHIPPED S2b: h1/h2-backfill (off1), no h3, no
@@ -16014,6 +16002,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (lzmesh_wpins_j4trace_on())
                     LZMESH_TRACE(stderr, "WPJ4 L%d pos=%u back=%u len=%u d=%u lr=%u\n",
                         level, (unsigned)pos, j4back, clen, cdist, litrun);
+                j4_qpos = pos;
                 pos -= (size_t)j4back;
                 clen += j4back;
                 litrun -= j4back;
@@ -16274,12 +16263,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * (ratio-free) suppression; M-000004 load-bearing skips
              * (16/7, 17/10) remain suppressed either way. */
             if (level == 9 && r6_t4peek && pos != f3_pp + 1u
-                && !(r6_tcpr && chal_win && cis_rep
-                     && cdist > 19u)
-                && !(chal_win && cis_rep && litrun == 1u
-                     && r0len >= 3u && hhave
-                     && hlen == r0len && hdist == r0dist
-                     && cdist <= 19u)) {
+                && !(chal_win && cis_rep)) { /* LG2: r0-win peek pos is REP take-start (queued), never direct-stored */
                 size_t f3_le = chal_win ? 0u : f3_pp;
                 lzmesh_i5_direct(big, small, src, size, f3_pp, hb, f3_le,
                                  &i5md, i5m, i5ts);
@@ -16463,7 +16447,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * (beds 6/6); visits + windows stay immediate. */
         {
             size_t m = pos, end = pos + (size_t)clen;
-            size_t span_lo = chal_win ? m : m + 1u;
+            size_t span_lo = chal_win ? m : (j4_hit ? j4_qpos + 1u : m + 1u); /* J4 anchor */
             /* HOT-S2b: take-commit last rule (LOOPSPEC S7 + A-2/A-7).
              * RUN take (d1 take-len>=3, rep/hash same, NOT few-letter
              * context): last=end (whole span [m,end) excluded from
@@ -16553,13 +16537,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         k2e.pmok = 0;
                         k2e.wok = 0;
                         if (!chal_win && !pre_stored) {
-                            k2e.pm = m;
+                            k2e.pm = j4_hit ? j4_qpos : m;
                             k2e.pmok = 1;
                         }
                         k2e.plo = span_lo;
                         k2e.phi = end;
                         k2e.pok = 1;
-                        if (t2_big && k2e.pmok) {
+                        if ((t2_big || j4_hit) && k2e.pmok) { /* J4: pm(qpos) immediate */
                             /* T2 SPAN40: pm immediate, span still lags. */
                             lzmesh_u37_g6_store(big, small, src, size,
                                                 k2e.pm, hb);
@@ -16589,13 +16573,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         k2e.pmok = 0;
                         k2e.wok = 0;
                         if (!chal_win && !pre_stored) {
-                            k2e.pm = m;
+                            k2e.pm = j4_hit ? j4_qpos : m;
                             k2e.pmok = 1;
                         }
                         k2e.plo = span_lo;
                         k2e.phi = end;
                         k2e.pok = 1;
-                        if (t2_big && k2e.pmok) {
+                        if ((t2_big || j4_hit) && k2e.pmok) { /* J4: pm(qpos) immediate */
                             /* T2 SPAN40: pm immediate, span still lags. */
                             lzmesh_u37_g6_store(big, small, src, size,
                                                 k2e.pm, hb);
@@ -16612,7 +16596,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                      * stays immediate (I4). */
                     if (!chal_win && !pre_stored && !cis_rep)
                         lzmesh_h1_store_visit(head, prev, big,
-                                              small, src, size, m,
+                                              small, src, size, (j4_hit ? j4_qpos : m),
                                               hb, level, stored);
                     {
                         lzmesh_i4_pend k2e;
@@ -16625,10 +16609,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         k2e.pmok = 0;
                         k2e.wok = 1;
                         if (!chal_win && !pre_stored && cis_rep) {
-                            k2e.pm = m;
+                            k2e.pm = j4_hit ? j4_qpos : m;
                             k2e.pmok = 1;
                         }
-                        if (t2_big && k2e.pmok) {
+                        if ((t2_big || j4_hit) && k2e.pmok) { /* J4: pm(qpos) immediate */
                             /* T2 SPAN40: pm immediate, span still lags. */
                             lzmesh_u37_g6_store(big, small, src, size,
                                                 k2e.pm, hb);
@@ -16655,7 +16639,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 /* HOT-S2d-i5m: t4_o4_skip computation DELETED. */
                 /* HOT-S2d-i5m: VEB i5m take-m mark DELETED. */
                 if (!chal_win && !pre_stored && !cis_rep)
-                    lzmesh_i5_direct(big, small, src, size, m, hb, 0u,
+                    lzmesh_i5_direct(big, small, src, size, (j4_hit ? j4_qpos : m), hb, 0u,
                                      &i5md, i5m, i5ts);
                 if (i5v != NULL) {
                     i5v[m] = 1u;
@@ -16696,11 +16680,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                          * (A-8 O4-SAFE 10/10 + writer A/B guard-off FULL
                          * 12784/0; split oracle-invisible). Always store. */
                         /* HOT-S2d-i5m: VEB i5m take-m mark DELETED. */
-                        lzmesh_i5_direct(big, small, src, size, m, hb, 0u,
+                        lzmesh_i5_direct(big, small, src, size, (j4_hit ? j4_qpos : m), hb, 0u,
                                          &i5md, i5m, i5ts);
                     } else
                         lzmesh_h1_store_visit(head, prev, big, small, src,
-                                              size, m, hb, level, stored);
+                                              size, (j4_hit ? j4_qpos : m), hb, level, stored);
                 }
                 /* HOT-S2d-i5m: i5m take-m mark DELETED (i5v kept). */
                 if (i5v != NULL) { /* I5: take-m is visited */
@@ -16716,6 +16700,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                       span_lo, stored);
             }
             ins = end;
+            if (bf_lo == ~(size_t)0u) bf_lo = end; /* LG2-D */
             last_m = m; /* I3: track most recent take span (L1 hide) */
             last_end = end;
             last_rep = cis_rep;
@@ -16814,6 +16799,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
         int pre_stored = 0, chal_win = 0, j4_hit = 0;
+        size_t j4_qpos = 0u; /* J4: pre-backtrack query pos */
         int j31have = 0; /* U2: +2-win skipped lit queued (K2 lag) */
         size_t j31p1 = 0u;
         if (pos + LZMESH_U37_MINREP > size)
@@ -16874,6 +16860,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 if (lzmesh_wpins_j4trace_on())
                     LZMESH_TRACE(stderr, "WPJ4 L%d pos=%u back=%u len=%u d=%u lr=%u\n",
                         5, (unsigned)pos, j4back, clen, cdist, litrun);
+                j4_qpos = pos;
                 pos -= (size_t)j4back;
                 clen += j4back;
                 litrun -= j4back;
@@ -17040,7 +17027,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
          * Drains guarded by V-drain (n!=0); t2 condition L5-folded. */
         {
             size_t m = pos, end = pos + (size_t)clen;
-            size_t span_lo = chal_win ? m : m + 1u;
+            size_t span_lo = chal_win ? m : (j4_hit ? j4_qpos + 1u : m + 1u); /* J4 anchor */
             int t2_big = (!cis_rep
                 && (size_t)litrun + (size_t)clen >= 40u) ? 1 : 0;
             if ((!cis_rep || ins != m) && k2q.n != 0u)
@@ -17073,13 +17060,13 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 k2e.pmok = 0;
                 k2e.wok = 0;
                 if (!chal_win && !pre_stored) {
-                    k2e.pm = m;
+                    k2e.pm = j4_hit ? j4_qpos : m;
                     k2e.pmok = 1;
                 }
                 k2e.plo = span_lo;
                 k2e.phi = end;
                 k2e.pok = 1;
-                if (t2_big && k2e.pmok) {
+                if ((t2_big || j4_hit) && k2e.pmok) { /* J4: pm(qpos) immediate */
                     /* T2 SPAN40: pm immediate, span still lags. */
                     lzmesh_u37_g6_store(big, small, src, size,
                                         k2e.pm, hb);
@@ -17093,7 +17080,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 /* K2: gapped own catch-up appends (FIFO); NEW m
                  * stays immediate (I4). */
                 if (!chal_win && !pre_stored && !cis_rep)
-                    lzmesh_u37_g6_store(big, small, src, size, m,
+                    lzmesh_u37_g6_store(big, small, src, size, (j4_hit ? j4_qpos : m),
                                         hb);
                 {
                     lzmesh_i4_pend k2e;
@@ -17106,10 +17093,10 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                     k2e.pmok = 0;
                     k2e.wok = 1;
                     if (!chal_win && !pre_stored && cis_rep) {
-                        k2e.pm = m;
+                        k2e.pm = j4_hit ? j4_qpos : m;
                         k2e.pmok = 1;
                     }
-                    if (t2_big && k2e.pmok) {
+                    if ((t2_big || j4_hit) && k2e.pmok) { /* J4: pm(qpos) immediate */
                         /* T2 SPAN40: pm immediate, span still lags. */
                         lzmesh_u37_g6_store(big, small, src, size,
                                             k2e.pm, hb);
