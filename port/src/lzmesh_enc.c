@@ -1398,8 +1398,24 @@ static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
 static int lzmesh_xqual_thrash(const uint8_t *src, size_t size);
 /* FIX4e00: merged fix3+fix4 cuts for the e00 u20 walker. */
 #define LZMESH_FIX4_E00MAX 16u /* merged e00 cuts per input */
+/* PERF: precomputed >=64K zero-run edge table (one O(n) pass per
+ * encode; O(1) lookup replaces the per-take 4KB zrun scan). hit[c]
+ * is 1 iff lzmesh_zrun_edge(src, size, c) would fire (c in
+ * [0, size]); hit == NULL (OOM/degenerate) falls back to the exact
+ * scalar scan. Borrowed by callees; the builder frees. */
+typedef struct {
+    const uint8_t *src;
+    size_t size;
+    uint8_t *hit;
+} lzmesh_zedge_t;
+static void lzmesh_zedge_build(const uint8_t *src, size_t size,
+                               lzmesh_zedge_t *ze);
+static void lzmesh_zedge_free(lzmesh_zedge_t *ze);
+static int lzmesh_zedge_hit(const lzmesh_zedge_t *ze, const uint8_t *src,
+                            size_t size, size_t c);
 static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
-                                 size_t *out, size_t cap);
+                                 size_t *out, size_t cap,
+                                 const lzmesh_zedge_t *ze);
 /* FIX4k fwd decls (fine-grid mid-edge cuts for e00; defined at H3). */
 #define LZMESH_FIX4K_SAMP 4096u /* fine classification sample */
 #define LZMESH_FIX4K_HRUN 8u /* 8x4K = 32K blob span */
@@ -10712,8 +10728,13 @@ static int lzmesh_u36m_want(const uint8_t *src, size_t size) {
         return 0;
     if (lzmesh_u9_is_run(src, size))
         return 0; /* runs owned by u10/u16 */
-    fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
-                               (size_t)LZMESH_FIX4_E00MAX);
+    { /* PERF: table scoped to the single fx call below. */
+        lzmesh_zedge_t ze;
+        lzmesh_zedge_build(src, size, &ze);
+        fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
+                                     (size_t)LZMESH_FIX4_E00MAX, &ze);
+        lzmesh_zedge_free(&ze);
+    }
     k = lzmesh_u20_nblocks_fxc(fx_cuts, fx_ncut, size);
     if (k < 2)
         return 0; /* single-block owned by u36 path */
@@ -10747,8 +10768,13 @@ static size_t lzmesh_u36m_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     if (lzmesh_u9_is_run(src, size))
         return 0;
-    fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
-                               (size_t)LZMESH_FIX4_E00MAX);
+    { /* PERF: table scoped to the single fx call below. */
+        lzmesh_zedge_t ze;
+        lzmesh_zedge_build(src, size, &ze);
+        fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
+                                     (size_t)LZMESH_FIX4_E00MAX, &ze);
+        lzmesh_zedge_free(&ze);
+    }
     k = lzmesh_u20_nblocks_fxc(fx_cuts, fx_ncut, size);
     if (k < 2)
         return 0;
@@ -10966,8 +10992,13 @@ static size_t lzmesh_r2_u36m_try(uint8_t *dst, size_t dst_capacity,
         return p14_raw_emit(dst, dst_capacity, src, size);
     if (lzmesh_u9_is_run(src, size))
         return p14_raw_emit(dst, dst_capacity, src, size);
-    fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
-                               (size_t)LZMESH_FIX4_E00MAX);
+    { /* PERF: table scoped to the single fx call below. */
+        lzmesh_zedge_t ze;
+        lzmesh_zedge_build(src, size, &ze);
+        fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
+                                     (size_t)LZMESH_FIX4_E00MAX, &ze);
+        lzmesh_zedge_free(&ze);
+    }
     k = lzmesh_u20_nblocks_fxc(fx_cuts, fx_ncut, size);
     if (k < 2)
         return p14_raw_emit(dst, dst_capacity, src, size);
@@ -19772,8 +19803,70 @@ static int lzmesh_zrun_edge(const uint8_t *src, size_t size, size_t c) {
     return 0;
 }
 
+/* PERF: one O(n) pass marking every c with zrun_edge(src, size, c).
+ * A >=64K run [s, q) fires iff c in (s-2048, s+2048] (start edge)
+ * or c in [q-2048, q+2048) (end edge), clamped to [0, size]
+ * (integer-bound derivation of the (s in [lo,hi) || q in (lo,hi])
+ * window test; window strictly inside a run never fires). Runs are
+ * disjoint and emitted in order; each mark span is O(1) (<=4097),
+ * so the whole build is O(n). */
+static void lzmesh_zedge_build(const uint8_t *src, size_t size,
+                               lzmesh_zedge_t *ze) {
+    size_t i = 0u;
+    ze->src = src;
+    ze->size = size;
+    ze->hit = NULL;
+    if (src == NULL || size == 0u || size >= (size_t)-1)
+        return;
+    ze->hit = (uint8_t *)malloc(size + 1u);
+    if (ze->hit == NULL)
+        return;
+    memset(ze->hit, 0, size + 1u);
+    while (i < size) {
+        size_t s, q, c, lo, hi;
+        if (src[i] != 0u) {
+            i++;
+            continue;
+        }
+        s = i;
+        while (i < size && src[i] == 0u)
+            i++;
+        q = i;
+        if (q - s < 65536u)
+            continue;
+        lo = (s >= 2048u) ? s - 2048u + 1u : 0u;
+        hi = s + 2048u;
+        if (hi < s || hi > size)
+            hi = size;
+        for (c = lo; c <= hi; c++)
+            ze->hit[c] = 1u;
+        lo = (q >= 2048u) ? q - 2048u : 0u;
+        hi = q + 2048u;
+        if (hi < q || hi > size + 1u)
+            hi = size + 1u;
+        for (c = lo; c < hi; c++)
+            ze->hit[c] = 1u;
+    }
+}
+
+static void lzmesh_zedge_free(lzmesh_zedge_t *ze) {
+    if (ze != NULL && ze->hit != NULL) {
+        free(ze->hit);
+        ze->hit = NULL;
+    }
+}
+
+static int lzmesh_zedge_hit(const lzmesh_zedge_t *ze, const uint8_t *src,
+                            size_t size, size_t c) {
+    if (ze != NULL && ze->hit != NULL && ze->src == src
+        && ze->size == size && c <= size)
+        return ze->hit[c] ? 1 : 0;
+    return lzmesh_zrun_edge(src, size, c);
+}
+
 static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
-                                 size_t *out, size_t cap) {
+                                 size_t *out, size_t cap,
+                                 const lzmesh_zedge_t *ze) {
     size_t t3[LZMESH_FIX3_MAXCUT], t4[LZMESH_FIX3_MAXCUT];
     size_t tk[LZMESH_FIX4K_MAXCUT];
     size_t n3, n4, nk, i, n = 0u;
@@ -19833,7 +19926,7 @@ static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
        * long-zero-run edges (M-000001 E00: 262272/524160). */
         size_t w = 0u, r;
         for (r = 0u; r < n; r++) {
-            if (lzmesh_zrun_edge(src, size, out[r]))
+            if (lzmesh_zedge_hit(ze, src, size, out[r]))
                 continue;
             out[w++] = out[r];
         }
@@ -20275,12 +20368,13 @@ static unsigned lzmesh_edge_distinct(const uint8_t *src, size_t lo,
 }
 
 static int lzmesh_take_end_edge(const uint8_t *src, size_t size,
-                                size_t pos) {
+                                size_t pos,
+                                const lzmesh_zedge_t *ze) {
     size_t lo, hi;
     unsigned dl, dr;
     if (src == NULL || size == 0u || pos > size)
         return 0;
-    if (lzmesh_zrun_edge(src, size, pos))
+    if (lzmesh_zedge_hit(ze, src, size, pos))
         return 0; /* run edge: span */
     lo = (pos >= 2048u) ? pos - 2048u : 0u;
     hi = pos + 2048u;
@@ -20302,7 +20396,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                               uint32_t gterm, size_t size, int level,
                               lzmesh_h3_blk **out, int f1mid,
                               unsigned *yftwin, const uint8_t *src,
-                              const size_t *fx_cuts, size_t fx_ncut) {
+                              const size_t *fx_cuts, size_t fx_ncut,
+                              const lzmesh_zedge_t *ze) {
     lzmesh_h3_blk *b = NULL;
     size_t cap = 16u, nb = 0u, i;
     size_t off = 0u, start = 0u, pos = 1u;
@@ -20713,7 +20808,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * sits at a stub tail or a content edge. */
                 if (toks[n_real - 1u].mlen > 3u
                     && (rem < (size_t)LZMESH_H3_SPLITMIN
-                        || lzmesh_take_end_edge(src, size, pos_new))) {
+                        || lzmesh_take_end_edge(src, size, pos_new,
+                                                ze))) {
                     /* LONG last take: baseline framing (no subdiv). */
                     /* FIX3: split the take-free tail at content cuts
                      * (split-only; stock single tail when none). */
@@ -20919,7 +21015,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 {
                     uint32_t Bcur = lzmesh_u3_budget_for(blk);
                     uint32_t Cb = S_new - (blk == 0u ? 1u : 0u);
-                    if (lzmesh_zrun_edge(src, size, pos_new)
+                    if (lzmesh_zedge_hit(ze, src, size, pos_new)
                         && Bcur > Cb
                         && (size_t)Bcur - (size_t)Cb
                             >= (size_t)LZMESH_H3_SPLITMIN
@@ -21181,7 +21277,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * edge; Apple cuts at 278522). Budget-exhaustion cuts
              * (Cb_new >= B) still fire; only the max/prospective
              * take-end cuts yield to the span. */
-            if (lzmesh_zrun_edge(src, size, pos_new)
+            if (lzmesh_zedge_hit(ze, src, size, pos_new)
                 && Cb_new < B)
                 cut = 0;
             else if (Cb_new >= B) {
@@ -22853,7 +22949,8 @@ static size_t lzmesh_wa103_emit_score(const uint8_t *src, size_t size,
                                       uint8_t *esc, size_t esc_cap,
                                       const char *tag, int idx,
                                       const size_t *fx_cuts,
-                                      size_t fx_ncut) {
+                                      size_t fx_ncut,
+                                      const lzmesh_zedge_t *ze) {
     lzmesh_u37_tok *w = NULL;
     lzmesh_h3_blk *hb = NULL;
     size_t h3nr = 0u, hn = 0u;
@@ -22870,7 +22967,7 @@ static size_t lzmesh_wa103_emit_score(const uint8_t *src, size_t size,
     memcpy(w, snap, snapn * sizeof *w);
     lzmesh_h3_term(w, snapn, size, &h3nr, &h3tr);
     hn = lzmesh_h3_split(w, h3nr, h3tr, size, level, &hb, 1, NULL,
-                         src, fx_cuts, fx_ncut);
+                         src, fx_cuts, fx_ncut, ze);
     if (hn > 1u && hb != NULL)
         s = lzmesh_h3_multi(src, size, w, hb, hn, lit, tok, len,
                             dsym, size, esc, esc_cap, level, &rb);
@@ -22895,7 +22992,8 @@ static int lzmesh_wa103_pick_best(const uint8_t *src, size_t size,
                                   uint8_t *len, uint8_t *dsym, int level,
                                   int *best_k, size_t *best_s,
                                   const size_t *fx_cuts,
-                                  size_t fx_ncut) {
+                                  size_t fx_ncut,
+                                  const lzmesh_zedge_t *ze) {
     uint8_t *esc = NULL, *bestb = NULL, *dec = NULL;
     size_t esc_cap = size + 70000u;
     size_t bs = 0u;
@@ -22911,7 +23009,7 @@ static int lzmesh_wa103_pick_best(const uint8_t *src, size_t size,
         goto out;
     bs = lzmesh_wa103_emit_score(src, size, toks0, ntok0, lit, tok,
                                  len, dsym, level, &rb, esc, esc_cap,
-                                 "p", 0, fx_cuts, fx_ncut);
+                                 "p", 0, fx_cuts, fx_ncut, ze);
     if (bs != 0u)
         memcpy(bestb, esc, bs);
     for (k = 0; k < nsnap; k++) {
@@ -22921,7 +23019,7 @@ static int lzmesh_wa103_pick_best(const uint8_t *src, size_t size,
         nd = lzmesh_wa103_emit_score(src, size, snaps[k], snapn[k],
                                      lit, tok, len, dsym, level, &rb,
                                      esc, esc_cap, "it", k,
-                                     fx_cuts, fx_ncut);
+                                     fx_cuts, fx_ncut, ze);
         if (nd != 0u && (bs == 0u || nd < bs)) {
             bs = nd;
             bk = k;
@@ -23041,6 +23139,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     unsigned idxsz = 0u;
     uint32_t payload = 0u;
     size_t need = 0u, s;
+    lzmesh_zedge_t zedge;
     int lit_eq = 1, tok_eq = 1, len_eq = 1, dist_eq = 1;
     if (src == NULL || size < 4u
         || size > (size_t)LZMESH_U1_DS_MAX)
@@ -23052,6 +23151,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         return 0;
     if (level == 1 && lzmesh_u37_e01_sparse_bail(src, size))
         return 0; /* E3: oracle-STORE census shape; TIER-2 over-keeps. */
+    /* PERF: one O(n) zero-run edge table for the whole encode
+     * (borrowed by every h3_split/take_end_edge/fx filter below). */
+    lzmesh_zedge_build(src, size, &zedge);
     if (level == 1) { /* S2: MX-slot chains (head 2^hb + prev n); S4: 32B bases */
         hb = lzmesh_u2_hash_bits(size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
@@ -23187,7 +23289,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         {
             size_t w = 0u, r;
             for (r = 0u; r < fx_ncut; r++) {
-                if (lzmesh_zrun_edge(src, size, fx_cuts[r]))
+                if (lzmesh_zedge_hit(&zedge, src, size, fx_cuts[r]))
                     continue;
                 fx_cuts[w++] = fx_cuts[r];
             }
@@ -23212,7 +23314,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         }
         unsigned yftwin0 = 1u; /* S-SPLITSKIP: 1 = unknown/no-skip */
         h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b, f1,
-                             &yftwin0, src, fx_cuts, fx_ncut);
+                             &yftwin0, src, fx_cuts, fx_ncut, &zedge);
         if (lzmesh_f1_dbg_on()) {
             size_t d;
             LZMESH_TRACE(stderr, "F1DBG h3n=%u\n", (unsigned)h3n);
@@ -23331,7 +23433,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                             p0n2 = lzmesh_h3_split(toks, h3nr, h3tr,
                                                  size, level, &p0b2,
                                                  2, NULL, src,
-                                                 fx_cuts, fx_ncut);
+                                                 fx_cuts, fx_ncut, &zedge);
                         }
                         if (p0n2 == h3n && p0b2 != NULL) {
                             size_t pj;
@@ -23461,7 +23563,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                            level, &h3b2,
                                            (level == 9
                                             && lzmesh_yf_l9cut_on()) ? 2 : 1, NULL,
-                                           src, fx_cuts, fx_ncut);
+                                           src, fx_cuts, fx_ncut, &zedge);
                     if (h3n2 == 0u || h3b2 == NULL) {
                         if (h3b2 != NULL)
                             free(h3b2);
@@ -23510,7 +23612,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                                wa_snap, wa_snapn, wa_nsnap,
                                                lit, tok, len, dsym, level,
                                                &best_k, &best_s,
-                                               fx_cuts, fx_ncut)
+                                               fx_cuts, fx_ncut, &zedge)
                         && best_k >= 0) {
                         ntok = wa_snapn[best_k];
                         memcpy(toks, wa_snap[best_k],
@@ -23520,7 +23622,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         h3b = NULL;
                         h3n = lzmesh_h3_split(toks, h3nr, h3tr, size,
                                               level, &h3b, 1, NULL, src,
-                                              fx_cuts, fx_ncut);
+                                              fx_cuts, fx_ncut, &zedge);
                         if (h3n != 0u && h3b != NULL) {
                             wa_kept = 1;
                             if (lzmesh_f1_dbg_on())
@@ -23543,7 +23645,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     h3b = NULL;
                     h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level,
                                           &h3b, 1, NULL, src,
-                                          fx_cuts, fx_ncut);
+                                          fx_cuts, fx_ncut, &zedge);
                     if (h3n == 0u || h3b == NULL) {
                         if (h3b != NULL)
                             free(h3b);
@@ -23601,7 +23703,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                                wa_snap, wa_snapn, wa_nsnap,
                                                lit, tok, len, dsym, level,
                                                &best_k, &best_s,
-                                               fx_cuts, fx_ncut)
+                                               fx_cuts, fx_ncut, &zedge)
                         && best_s < h3need) {
                         if (best_k >= 0) {
                             ntok = wa_snapn[best_k];
@@ -23614,7 +23716,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
                         h3n = lzmesh_h3_split(toks, h3nr, h3tr, size,
                                               level, &h3b, 1, NULL, src,
-                                              fx_cuts, fx_ncut);
+                                              fx_cuts, fx_ncut, &zedge);
                         if (h3n > 1u && h3b != NULL) {
                             size_t h3need2;
                             if (lzmesh_f1_dbg_on()) {
@@ -23665,7 +23767,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                            wa_snap, wa_snapn, wa_nsnap,
                                            lit, tok, len, dsym, level,
                                            &best_k, &best_s,
-                                           fx_cuts, fx_ncut)) {
+                                           fx_cuts, fx_ncut, &zedge)) {
                     if (best_k >= 0) {
                         ntok = wa_snapn[best_k];
                         memcpy(toks, wa_snap[best_k],
@@ -23677,7 +23779,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
                     h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level,
                                           &h3b, 1, NULL, src,
-                                          fx_cuts, fx_ncut);
+                                          fx_cuts, fx_ncut, &zedge);
                     if (h3n > 1u && h3b != NULL) {
                         size_t h3need2;
                         if (lzmesh_f1_dbg_on()) {
@@ -24221,6 +24323,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
 fail:
     need = 0u;
 out:
+    lzmesh_zedge_free(&zedge);
     if (head != NULL)
         free(head_raw);
     if (prev != NULL)
