@@ -1273,6 +1273,9 @@ static size_t lzmesh_u18_g1_short_emit(uint8_t *dst, size_t dst_capacity,
 static int lzmesh_u18_g1_viable(const uint8_t *src, size_t size);
 static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
+/* R1 fwd decl (frontierR1: E01 three-match bridge; defined after g1_emit). */
+static size_t lzmesh_r1_bridge(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size, int level);
 /* U1 fwd decl (e01 s06 MX-shadow veto; defined after S2, uses S2 macros). */
 static int lzmesh_u1_mx_shadowed(const uint8_t *s, size_t n, size_t p);
 /* H6-SHADOW fwd decl (fresh6 MX-visibility; defined after S2, uses S2 macros). */
@@ -2181,7 +2184,8 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                 w = lzmesh_u12_emit(dst, dst_capacity, src, src_size);
                 break;
             case P11_U18:
-                w = lzmesh_u18_emit(dst, dst_capacity, src, src_size);
+                w = lzmesh_r1_bridge(dst, dst_capacity, src, src_size,
+                                     level);
                 break;
             case P11_U18G1:
                 w = lzmesh_u18_g1_emit(dst, dst_capacity, src, src_size);
@@ -4108,6 +4112,170 @@ static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
         }
     }
     return need;
+}
+
+/* R1 (lane frontierR1): E01 three-match bridge (period-51 stutter head).
+ * Apple takes LIT44 + M(45,6) + M(6,6) + M(51,L) (traced orc 83/79 on
+ * foxvar-186-p51-n1046 + per-fox-p51-n127 e01) where the stock u18 arm
+ * emits its single-take form (84/80, fd5). New arm shape: the bridge
+ * candidate is built only when QR admits (qk=3 at k=p-45 over the fixed
+ * 45-cursor) AND the traced k==6 predicate holds (finder floor: 121-cell
+ * fuzz-e01 census: 15 admitters = 2 p51 candidate-identical + 13 p49/50
+ * incumbent-identical; size comparison alone does NOT separate, the
+ * strict win is 1..2B on all 15). FULL SERIALIZED SIZE decides: the
+ * smaller of candidate/incumbent wins, incumbent ties. Fail-safe: any
+ * NULL, drift (sb/suf/len geometry), cap shortfall, or malloc failure
+ * keeps the stock u18 path byte-identical. Research kill-switch
+ * LZMESH_R1_BRIDGE (default 1) for same-binary toggle audits. */
+#if LZMESH_RESEARCH
+static int lzmesh_r1_bridge_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_R1_BRIDGE");
+        on = (e == NULL) ? 1 : atoi(e);
+        init = 1;
+    }
+    return on;
+}
+#else
+static int lzmesh_r1_bridge_on(void) { return 1; }
+#endif
+static int lzmesh_r1_bridge_admits(const uint8_t *src, size_t size,
+                           int level) {
+    int p;
+    if (level != 1)
+        return 0; /* E01-only (traced at e01; e05/e09 keep stock) */
+    if (src == NULL || size < 70u
+        || size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    p = lzmesh_u18_period(src, size);
+    if (p != 51)
+        return 0; /* k==6 finder floor (p49/50 keep single-take) */
+    if (memcmp(src, src + 45u, 6u) != 0)
+        return 0; /* Q: src[0:6]==src[45:51] (M(45,6) bytes) */
+    if (memcmp(src + 45u, src + 51u, 6u) != 0)
+        return 0; /* R: src[45:51]==src[51:57] (M(6,6) bytes) */
+    if (lzmesh_u18_g1_take(src, size))
+        return 0; /* G1-head geometry is a different family */
+    return 1;
+}
+static size_t lzmesh_r1_bridge_emit(uint8_t *dst, size_t dst_capacity,
+                            const uint8_t *src, size_t size) {
+    uint32_t ds, bo, fo, modes;
+    uint8_t tok[3], eb[5], dsm[3], lane[2], idx[4];
+    unsigned sb0, low0, sb1, low1, sb2, low2;
+    uint32_t suf0, suf1, suf2, P;
+    unsigned eb_n = 0u, lenbytes, i;
+    size_t need, s, L, mc3;
+    static const unsigned f[7] = { 1u, 0u, 1u, 0u, 0u, 0u, 0u };
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (!lzmesh_r1_bridge_admits(src, size, 1))
+        return 0; /* emit agrees with dispatch */
+    if (size < 45u + 12u + 2u)
+        return 0; /* M(51,L) len floor */
+    L = size - 57u;
+    mc3 = L - 2u;
+    lzmesh_u4_dist_split_nc(45u, &sb0, &low0, &suf0);
+    lzmesh_u4_dist_split_nc(6u, &sb1, &low1, &suf1);
+    lzmesh_u4_dist_split_nc(51u, &sb2, &low2, &suf2);
+    if (sb0 != 2u || sb1 != 0u || sb2 != 2u)
+        return 0; /* geometry drifted; refuse */
+    if (suf1 != 0u)
+        return 0;
+    tok[0] = lzmesh_u7_token_new(3u, 4u); /* M(45,6): mc=4 direct */
+    tok[1] = lzmesh_u7_token_new(0u, 4u); /* M(6,6): mc=4 direct */
+    if (mc3 > 30u) {
+        tok[2] = lzmesh_u7_token_new(0u, 31u);
+        eb_n = lzmesh_u7_len_escape_write((uint32_t)(mc3 - 31u), eb);
+        if (eb_n == 0u || eb_n > 5u)
+            return 0;
+    } else {
+        tok[2] = lzmesh_u7_token_new(0u, (unsigned)mc3);
+    }
+    lenbytes = 1u + eb_n; /* lit run 44 escape + long-match escape */
+    dsm[0] = (uint8_t)((sb0 << 3) | (low0 & 7u));
+    dsm[1] = (uint8_t)((sb1 << 3) | (low1 & 7u));
+    dsm[2] = (uint8_t)((sb2 << 3) | (low2 & 7u));
+    P = lzmesh_u4_btab(1u, 6u);
+    {
+        uint8_t data;
+        if (!lzmesh_u4_k_in_range(6u))
+            return 0;
+        data = (uint8_t)(suf0 & 3u);
+        if (lzmesh_u4_pad0_one(3u, 0u))
+            data |= (uint8_t)(1u << 2);
+        lane[0] = lzmesh_u4_lane_final(data, P, 2u);
+        data = (uint8_t)(suf2 & 3u);
+        if (lzmesh_u4_pad0_one(3u, 2u))
+            data |= (uint8_t)(1u << 2);
+        lane[1] = lzmesh_u4_lane_final(data, P, 2u);
+    }
+    idx[0] = idx[1] = idx[2] = idx[3] = 0u;
+    for (i = 0u; i < 7u; i++)
+        idx[i / 8u] |= (uint8_t)((f[i] & 1u) << (i % 8u));
+    idx[3] |= (uint8_t)(1u << 3);
+    modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_RAW, LZMESH_U4_MODE_RAW,
+                                 LZMESH_U4_MODE_RAW, LZMESH_U4_MODE_RAW);
+    ds = (uint32_t)size;
+    bo = 9u + 45u + 3u + lenbytes + 3u;
+    fo = bo + 2u + 4u;
+    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
+        return 0;
+    if (!lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u, size,
+                             ds, bo, 45u, 1))
+        return 0;
+    need = (size_t)fo + 10u + 1u;
+    if (dst_capacity < need)
+        return 0;
+    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
+    s = 9u;
+    for (i = 0u; i < 45u; i++)
+        dst[s++] = src[i];
+    for (i = 0u; i < 3u; i++)
+        dst[s++] = tok[i];
+    dst[s++] = (uint8_t)(44u - 3u);
+    for (i = 0u; i < eb_n; i++)
+        dst[s++] = eb[i];
+    for (i = 0u; i < 3u; i++)
+        dst[s++] = dsm[i];
+    if (s != (size_t)bo)
+        return 0;
+    dst[s++] = lane[0];
+    dst[s++] = lane[1];
+    for (i = 0u; i < 4u; i++)
+        dst[s++] = idx[i];
+    if (s != (size_t)fo)
+        return 0;
+    lzmesh_u4_footer_emit(dst + fo, modes, 3u, lenbytes, 45u, 3u);
+    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    return need;
+}
+static size_t lzmesh_r1_bridge(uint8_t *dst, size_t dst_capacity,
+                       const uint8_t *src, size_t size, int level) {
+    size_t ws, wc = 0u;
+    uint8_t *tmp = NULL;
+    if (level != 1 || !lzmesh_r1_bridge_on())
+        return lzmesh_u18_emit(dst, dst_capacity, src, size);
+    if (!lzmesh_r1_bridge_admits(src, size, level))
+        return lzmesh_u18_emit(dst, dst_capacity, src, size);
+    tmp = (uint8_t *)malloc(dst_capacity > 0u ? dst_capacity : 1u);
+    if (tmp == NULL)
+        return lzmesh_u18_emit(dst, dst_capacity, src, size);
+    wc = lzmesh_r1_bridge_emit(tmp, dst_capacity, src, size);
+    ws = lzmesh_u18_emit(dst, dst_capacity, src, size);
+    if (ws == 0u) {
+        if (wc != 0u)
+            memmove(dst, tmp, wc);
+        else
+            wc = 0u;
+    } else if (wc != 0u && wc < ws) {
+        memmove(dst, tmp, wc);
+    } else {
+        wc = ws; /* incumbent wins ties and declines */
+    }
+    free(tmp);
+    return wc;
 }
 
 /* === k-run rep-chain no-H COMP, levels 1/5/9 (owner: u19) === */
