@@ -16522,8 +16522,14 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                      * 17/31/34 flush; WA mint blocks remain 1..34 all
                      * cut at the anchor via deferred prospective/max
                      * arms at the next take, pending preempted them).
-                     * L1 gate subsumed (was remain>=42 L1-only). */
-                    if (tRem >= (size_t)(level == 1 ? 42u : 35u) /* WA4-H42 */
+                     * L1 gate subsumed (was remain>=42 L1-only).
+                     * WA6-T40 (exactall-wa6): L9 threshold is 40, not
+                     * 35 -- oracle census/tprobe: ANCHOR remain<=39,
+                     * MINT remain>=40 (e09 rem40 mint / rem39 anchor
+                     * battery-probed). L1 stays 42 (bedded rem42
+                     * quad mint; no L1 rem40/41 oracle event found
+                     * in 48 battery encodes). */
+                    if (tRem >= (size_t)(level == 1 ? 42u : 40u) /* WA6-T40 */
                         && tP > pos && tP < size && pos + step >= tP) {
                         step = tP - pos;
                         tPending = 1;
@@ -16549,7 +16555,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 int full3_suppress = 0;
                 if (qbr_cutlive && ncut_seen > 0u) {
                     size_t f3cd = pos - cuts[ncut_seen - 1u];
-                    full3_suppress = ((size_t)litrun == f3cd
+                    full3_suppress = (f3cd > 0u /* WA6-CD0 */
+                                      && (size_t)litrun == f3cd
                                       && f3cd < (size_t)cut_oldstep)
                         ? 1 : 0;
                 }
@@ -16559,7 +16566,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * tiled driver, whose cuts[] carries fx cuts only). */
                 if (!full3_suppress && tCutLive && pos >= tCutPos) {
                     size_t f3cd = pos - tCutPos;
-                    full3_suppress = ((size_t)litrun == f3cd
+                    full3_suppress = (f3cd > 0u /* WA6-CD0 */
+                                      && (size_t)litrun == f3cd
                                       && f3cd < (size_t)tCutOld)
                         ? 1 : 0;
                 }
@@ -16596,7 +16604,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * store kills the spurious len3 take@240492). */
                 if (!((i5md.run) & 1)
                     || !lzmesh_i5_isrun(src, size, pos)) {
-                    int full4_suppress = (tCutLive && pos >= tCutPos
+                    int full4_suppress = (tCutLive && pos > tCutPos /* WA6-CD0 */
                         && (size_t)litrun == pos - tCutPos
                         && pos - tCutPos < (size_t)tCutOld) ? 1 : 0;
                     if (!full4_suppress)
@@ -16949,7 +16957,15 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (tBlobPend && level == 1) {
                 size_t tT = tBlobPend;
                 tBlobPend = 0u;
-                if (pos >= tT && pos - tT < 2048u && size - tT >= 9u) {
+                /* WA6-NOBLOB (exactall-wa6): blobPend fire disabled.
+                 * Oracle never cuts at a lone blob end in the tiled
+                 * L1 parse: census7 oracle mints are all term==remain
+                 * (spend) cuts, 0 blob-end T-cuts; s01-wa1.5m-e01
+                 * (T+88 first-take) and desert100k/200k-e01 fixtures
+                 * are oracle-S belief spanned (noblob == oracle
+                 * byte-identical on all three). The WA3 fire gate was
+                 * bedded only against a stale regression pin. */
+                if (0 && pos >= tT && pos - tT < 2048u && size - tT >= 9u) {
                     /* Anchor = block start; gate: crossing token is
                      * the block's first take (desert synthetic) —
                      * later-token blob ends are oracle-spanned
@@ -17310,6 +17326,15 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             if (k2q.n != 0u)
                 lzmesh_k2_drain(NULL, NULL, big, small, vis, l5vis, src,
                                 size, hb, &k2q);
+            /* WA6-CD192: suppression window cd<=192 (oracle stores
+             * initial-run landings at cd216: 1.5m-e05 blk16 cand
+             * @1245844 cites cd216 skip landing; bedded suppressions
+             * cd1/20/72 all <=192). TierA 240/240 with probe. */
+            /* WA6-CD0: cd==0 (landing exactly at the cut) is NOT
+             * suppressed: oracle per-block pos0 init-stores the
+             * block start (skew blk1 cand@15728 cites cutpos13942;
+             * cd0 suppression missed it in re-parse). Bedded
+             * suppressions are cd>=1 (s63 cd1). */
             /* FULL4: FULL3 condition in the L5 tight loop (s21e05
              * re-parse ins236569 cd72 lit72, blk5 cut236497).
              * Gated !wa103 by the driver: wa103 synth-window
@@ -17322,7 +17347,9 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 int full4_suppress = 0;
                 if (qbr_cutlive && full4_l5guard && ncut_seen > 0u) {
                     size_t f3cd = pos - cuts[ncut_seen - 1u];
-                    full4_suppress = ((size_t)litrun == f3cd
+                    full4_suppress = (f3cd > 0u /* WA6-CD0 */
+                                      && f3cd <= 192u /* WA6-CD192 */
+                                      && (size_t)litrun == f3cd
                                       && f3cd < (size_t)cut_oldstep)
                         ? 1 : 0;
                 }
@@ -21413,9 +21440,32 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
                             >= (size_t)LZMESH_H3_SPLITMIN
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u)) < 2048u)
+                    /* WA6-T40: L5 huge-sea B3 entry beyond the stock
+                     * remain<2048 bound (oracle mints mlen>=6
+                     * lit>=12857 at remain2945+). Separate leg:
+                     * stock leg above unchanged (driver feedback). */
+                    || (level == 5 && toks[i].is_new
+                        && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                        && toks[i].litrun >= 8192u
+                        && h2B > S - (blk == 0u ? 1u : 0u)
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            >= 40u /* WA6-T40 */
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            < (size_t)toks[i].litrun)
                     || toks[i].litrun > LZMESH_XL_SEACUT
                     || (toks[i].is_new
                         && toks[i].litrun > h2B)
+                    /* WA6-T40: NEW mlen4/5 sea not fitting with
+                     * remain>=40 enters (oracle mlen5 rem42 mint
+                     * skew blk95; mlen4 rem43 battery mint). */
+                    || (level == 5 && toks[i].is_new
+                        && toks[i].mlen < (uint32_t)LZMESH_H3_LSTAR
+                        && toks[i].mlen > 3u
+                        && h2B > S - (blk == 0u ? 1u : 0u)
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            >= 40u /* WA6-T40 */
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            < (size_t)toks[i].litrun)
                     || (level == 5 && mse_t)
                     || (level == 9 && mse_t)))) {
             int firstcut = 1;
@@ -21440,6 +21490,11 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     } else if (l1mid && level == 1
                         && remain < (size_t)LZMESH_YQUAD_L1REMAIN) {
                         /* Y-E01QUAD: L1 remain gate (no mlen gate). */
+                    } else if (level == 5 && r8_mse59
+                        && remain < 40u /* WA6-T40 */) {
+                        /* WA6-T40: L5 budget (P) cut needs remain>=40;
+                         * below it the take-end arms anchor-cut. A
+                         * transition (T) cut below may still fire. */
                     } else {
                         P = pos + remain;
                     }
@@ -21455,8 +21510,17 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                         < pos + (size_t)toks[i].litrun
                     && mse_tends[mse_ctend] - pos
                         >= (size_t)LZMESH_H3_SPLITMIN
+                    && i == start /* WA6-TGATE */
                     && mse_tends[mse_ctend] - pos <= remain)
                     T = mse_tends[mse_ctend];
+                /* WA6-TGATE (exactall-wa6): oracle mse T-cuts fire
+                 * only in the block's first token sea (WA-B64END
+                 * desert bed: crossing token is block-first).
+                 * Census7 oracle mints: 0 term!=remain T-mints;
+                 * port T-cuts at tokb>0 blob ends (200k-e05
+                 * T-pos152 ti216, 300k-e05 341 ti151, 500k-e05
+                 * 1656 ti28, 750k-e05 47057 ti29) are all
+                 * wrong-divergence sites. */
                 if (P == 0u && T == 0u)
                     break;
                 cutpos = (P != 0u && T != 0u)
@@ -22098,23 +22162,42 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * rem>=1425 (s44 1425/1433, s39 1563/1832, s28 1983).
                  * 1280 keeps every Tier-A fire, excludes every loser
                  * fire; mid-sea arm keeps 2048 (bedded helpful). */
-                /* WA4-H42 mse seacut REVERTED to stock (exactall-wa4):
-                 * remain/lit thresholds overlap oracle mid-sea anchors
-                 * (skew-e05 (10,14),(28,41) ON vs WA mints (34,35),
-                 * (14,49),(26,40),(16,58) OFF) with no separator;
-                 * stock seacut kept. Tiled pending H42 (parse) stays. */
+                /* WA6-T40 (exactall-wa6): oracle mid-sea vs take-end
+                 * at a non-fitting sea is remain>=40 (oracle-token
+                 * census incl. terminator-aware block ends +
+                 * battery-probe oracle encodes: ANCHOR remain<=39
+                 * (max39 e05/e09), MINT remain>=40 (min40 e09,
+                 * 41 e05); skew (10,14) etc are oracle ANCHORs --
+                 * the wa104 pin is a port-size pin, not oracle).
+                 * Seacut (mint) iff remain>=40 and lit>remain and
+                 * (mlen<=3 or NEW any mlen); REP mlen>=4 keeps the
+                 * stock arms. Subsumes the B3 lit>B / <1280 legs
+                 * (oracle mints NEW mlen5 rem42, mlen13 rem2945). */
                 if (f1mid && level == 5 && Cb_new < B
                     && (size_t)B - (size_t)Cb_new
                         < (size_t)toks[i + 1u].litrun
-                    && (size_t)B - (size_t)Cb_new
-                        >= (size_t)LZMESH_H3_SPLITMIN
+                    && (size_t)B - (size_t)Cb_new >= 40u /* WA6-T40 */
                     && (toks[i + 1u].mlen <= 3u
+                        || (toks[i + 1u].is_new
+                            && toks[i + 1u].mlen < (uint32_t)LZMESH_H3_LSTAR)
                         || (toks[i + 1u].is_new
                             && toks[i + 1u].litrun > B)
                         || (toks[i + 1u].is_new
                             && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                            && (size_t)B - (size_t)Cb_new < 1280u)))
+                            && ((size_t)B - (size_t)Cb_new < 1280u
+                                || (toks[i + 1u].litrun >= 8192u
+                                    && toks[i].mlen <= 5u))))) /* WA6-B3PM */
                     seacut = 1;
+                /* WA6-B3PM: widened leg gated on anchor-token
+                 * mlen<=5 (oracle census7+battery e05/e09 mlen>=6
+                 * mints: prevlen<=5 all; watail nf pin anchor
+                 * prevlen41 stays stock). */
+                /* WA6-T40: B3 remain bound widened for L5 huge seas
+                 * -- oracle mints NEW mlen>=6 lit>=12857 at
+                 * remain2945/18628/43021 (census7); the <1280 bound
+                 * alone was fitted to port-side diverged states
+                 * (K8). Lit>=8192 keeps small-sea stock behavior
+                 * (driver-feedback guard, cf. skew blk95-class). */
                 /* YF: L9 seacut twin (re-parse splits only, f1mid==2,
                  * gated). L9-oracle suppresses take-end cut when take
                  * i+1's sea mid-sea-cuts (s05 blk0 [0,16377) keeps
@@ -24496,7 +24579,12 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * ntok0<=5 excludes take-rich !conv cells whose converged
              * fixed point is NOT oracle (skew-e05 ntok0=513911 conv
              * it2 emit oracle-2B; cap2 fail-safe matches its pin). */
-            for (it = 0; it < ((wa103 || (level == 5 && ntok0 <= 5u)) ? 6 : 2) && !conv; it++) {
+            /* WA6-CAP6: L5 cap6 for all ntok0 (was ntok0<=5).
+             * 750k-e05 oscillates cap2 -> fail-safe pass1 (blk8
+             * B3 mint rem2945 visited alternately); it2 converges
+             * to the oracle fixed point (BYTE-IDENTICAL probe).
+             * Skew stays p0skip (cap unreached). */
+            for (it = 0; it < ((wa103 || level == 5) ? 6 : 2) && !conv; it++) {
                 size_t ncut = h3n - 1u;
                 size_t nw = 0u;
                 size_t *cuts;
