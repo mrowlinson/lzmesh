@@ -1951,6 +1951,50 @@ static size_t p14_u37_try(uint8_t *dst, size_t dst_capacity,
      * u36/u36m fallbacks exactly as before). */
     return lzmesh_u37_emit(dst, dst_capacity, src, size, level);
 }
+/* R2 (lane frontier3): shape-arm reroute at E05/E09. On U21/U23/U27 cells
+ * Apple takes the general-LZ parse (a short cold bridge breaking a d1
+ * run) while the shape arm's run-scan commits to the long run; the
+ * 7 larger-or-equal fuzz cells are exactly this gap (forcing:
+ * p14_u37_try reproduces Apple byte-exact 7/7, shape arm larger/diff).
+ * Guard (narrow, evidence-bound): levels 5/9, shape arm selected, u37
+ * build succeeds and is no larger (wu<=ws). Census (Tier-A 240: zero
+ * U21/U23/U27 rows; r2 29 rows): every fire lands Apple-identical, every
+ * hold preserves bytes, no identical-cell fire. Fail-safe: any NULL or
+ * malloc/emit failure keeps the stock shape path (and its RAW fallback). */
+static size_t lzmesh_r2_shape_reroute(uint8_t *dst, size_t dst_capacity,
+                                      const uint8_t *src, size_t size,
+                                      int level, int arm) {
+    size_t ws = 0u, wu = 0u;
+    uint8_t *tmp = NULL;
+    if (dst == NULL || src == NULL)
+        return 0;
+    if (arm != P11_U21 && arm != P11_U23 && arm != P11_U27)
+        goto stock;
+    if (level != 5 && level != 9)
+        goto stock;
+    tmp = (uint8_t *)malloc(dst_capacity > 0u ? dst_capacity : 1u);
+    if (tmp == NULL)
+        goto stock;
+    if (arm == P11_U21)
+        ws = lzmesh_u21_emit(dst, dst_capacity, src, size, level);
+    else if (arm == P11_U23)
+        ws = lzmesh_u23_emit(dst, dst_capacity, src, size);
+    else
+        ws = lzmesh_u27_emit(dst, dst_capacity, src, size);
+    wu = p14_u37_try(tmp, dst_capacity, src, size, level);
+    if (wu != 0u && ws != 0u && wu <= ws)
+        memmove(dst, tmp, wu);
+    else
+        wu = ws;
+    free(tmp);
+    return wu;
+stock:
+    if (arm == P11_U21)
+        return lzmesh_u21_emit(dst, dst_capacity, src, size, level);
+    if (arm == P11_U23)
+        return lzmesh_u23_emit(dst, dst_capacity, src, size);
+    return lzmesh_u27_emit(dst, dst_capacity, src, size);
+}
 /* G1 dispatch viability (lane exacthunt2 R2): take fires but the emit
  * template only covers pp>=35 (pp<38 omits le2, pp==35 has an empty
  * second lit run) with TIER-2 keep room (size>=pp+33); non-viable claims
@@ -2154,14 +2198,16 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                                     level);
                 break;
             case P11_U21:
-                w = lzmesh_u21_emit(dst, dst_capacity, src, src_size,
-                                    level);
+                w = lzmesh_r2_shape_reroute(dst, dst_capacity, src,
+                                            src_size, level, P11_U21);
                 break;
             case P11_U23:
-                w = lzmesh_u23_emit(dst, dst_capacity, src, src_size);
+                w = lzmesh_r2_shape_reroute(dst, dst_capacity, src,
+                                            src_size, level, P11_U23);
                 break;
             case P11_U27:
-                w = lzmesh_u27_emit(dst, dst_capacity, src, src_size);
+                w = lzmesh_r2_shape_reroute(dst, dst_capacity, src,
+                                            src_size, level, P11_U27);
                 break;
             case P11_U29:
                 w = lzmesh_u29_emit(dst, dst_capacity, src, src_size);
@@ -3682,9 +3728,9 @@ static int lzmesh_u18_g1_take(const uint8_t *src, size_t size) {
  * beyond it). Footer lenc counts le1 (+le2 for pp>=38); len mode
  * follows the trivial rule (single symbol -> REPEAT, two differing
  * symbols -> RAW). pp envelope + per-pp lower bounds are the traced
- * STORED->G1 transitions (finder-side, M4 family); p43 is a traced
- * finder outlier (STORED, then a leading-take shape). Everything
- * outside the envelope retains the u37 fallback. */
+ * STORED->G1 transitions (finder-side, M4 family); p43 transitions at
+ * n=73 (STORED below; 73..75 short-direct + lit-Huffman, R3).
+ * Everything outside the envelope retains the u37 fallback. */
 static int lzmesh_u18_g1_short_lo(int pp) {
     switch (pp) {
     case 35: return 62;
@@ -3699,7 +3745,8 @@ static int lzmesh_u18_g1_short_lo(int pp) {
     case 45: return 73;
     case 46: return 74;
     case 47: return 74;
-    case 43: return -1; /* finder outlier: STORED/leading-take (M4) */
+    case 43: return 73; /* R3: STORED->COMP edge at n=73 (traced: n<=72
+                         * STORED; 73..75 short-direct + lit-Huffman) */
     default: return -1;
     }
 }
@@ -3836,6 +3883,48 @@ static size_t lzmesh_u18_g1_short_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     lzmesh_u4_footer_emit(dst + fo, modes, 2u, lenc, litc, 2u);
     dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
+    /* R3: lit-Huffman leg on the short skeleton (p43 73..75: Apple
+     * Huff-codes these lits, margin 1 in-band). Same takes as above;
+     * take2 len direct (m2-2), no eb. Declines keep the RAW path. */
+    {
+        uint8_t legbuf[1024];
+        uint8_t leglit[64];
+        uint8_t legtok[2];
+        uint8_t leglen[8];
+        uint8_t legdsym[2];
+        uint32_t legd[2];
+        unsigned legis_new[2];
+        unsigned legli = 0u, legeni = 0u;
+        size_t legw = 0u;
+        for (i = 0u; i < 32u; i++)
+            leglit[legli++] = src[i];
+        for (i = 35u; i < pp; i++)
+            leglit[legli++] = src[i];
+        legtok[0] = lzmesh_u7_token_new(3u, 1u);
+        legtok[1] = lzmesh_u7_token_new((pp - 35u) < 3u ? (pp - 35u) : 3u,
+                                        (unsigned)(m2 - 2u));
+        leglen[legeni++] = le1[0];
+        if (n2 != 0u)
+            leglen[legeni++] = le2[0];
+        legdsym[0] = dsym0;
+        if (distB > 1u)
+            legdsym[1] = dsym1;
+        legd[0] = 31u;
+        legd[1] = (uint32_t)pp;
+        legis_new[0] = 1u;
+        legis_new[1] = 1u;
+        if (legli == litc && legeni == lenc)
+            legw = lzmesh_f1_huff_leg(legbuf, sizeof legbuf, leglit,
+                                      (size_t)legli, legtok, 2u, leglen,
+                                      (size_t)legeni, legdsym,
+                                      (size_t)(distB > 1u ? 2u : 1u),
+                                      legd, legis_new, 2u, litc, 2u, lenc,
+                                      2u, ds, size);
+        if (legw != 0u) {
+            memcpy(dst, legbuf, legw);
+            return legw;
+        }
+    }
     return need;
 }
 
