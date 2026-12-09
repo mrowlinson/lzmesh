@@ -14049,6 +14049,7 @@ typedef struct {
 static void lzmesh_i4_windows(int32_t *head, int32_t *prev,
                               uint32_t *big,
                               unsigned char *vis,
+                              unsigned char *l5vis,
                               const uint8_t *src, size_t size,
                               size_t ins, size_t m, unsigned hb) {
     size_t v = ins, i, nextv;
@@ -14071,7 +14072,14 @@ static void lzmesh_i4_windows(int32_t *head, int32_t *prev,
         --i;
         if (vis[i])
             nextv = i;
-        else if (nextv - i <= (size_t)(LZMESH_H1_WIN_GEN - 1u))
+        /* WA4-VISWIN5 (exactall-wa4): oracle L5 catch-up windows
+         * store visited positions only (landings/span/peeks marked
+         * in parse_L5 l5vis; cf. L9 WA4-VISWIN + FLOOD-GATE union).
+         * Unvisited interiors (500k-e05 @370109) generated
+         * port-only candidates. NULL l5vis (dead u37_parse L5 arms)
+         * keeps stock stores. */
+        else if (nextv - i <= (size_t)(LZMESH_H1_WIN_GEN - 1u)
+                 && (l5vis == NULL || l5vis[i]))
             lzmesh_u37_g6_store_big(big, src, size, i, hb);
     }
 }
@@ -14082,27 +14090,36 @@ static inline __attribute__((always_inline)) void
 lzmesh_i4_flush(int32_t *head, int32_t *prev,
                             uint32_t *big, uint32_t *small,
                             unsigned char *vis,
+                            unsigned char *l5vis,
                             const uint8_t *src, size_t size, unsigned hb,
                             lzmesh_i4_pend *p) {
     size_t i;
     if (p->pmok) {
         lzmesh_u37_g6_store(big, small, src, size, p->pm, hb);
+        if (l5vis != NULL && p->pm < size)
+            l5vis[p->pm] = 1u; /* WA4-VISWIN5 mark */
         p->pmok = 0;
     }
     if (p->pok) {
         /* M9E-SPANFLUSH: phi+7<=size proves every i+8<=size (max i =
          * phi-1); empty spans run 0 iters either way. */
         if (p->phi + 7u <= size) {
-            for (i = p->plo; i < p->phi; i++)
+            for (i = p->plo; i < p->phi; i++) {
                 lzmesh_u37_g6_store_ng(big, small, src, i, hb);
+                if (l5vis != NULL)
+                    l5vis[i] = 1u; /* WA4-VISWIN5 mark */
+            }
         } else {
-            for (i = p->plo; i < p->phi; i++)
+            for (i = p->plo; i < p->phi; i++) {
                 lzmesh_u37_g6_store(big, small, src, size, i, hb);
+                if (l5vis != NULL)
+                    l5vis[i] = 1u; /* WA4-VISWIN5 mark */
+            }
         }
         p->pok = 0;
     }
     if (p->wok) {
-        lzmesh_i4_windows(head, prev, big, vis, src, size, p->wlo,
+        lzmesh_i4_windows(head, prev, big, vis, l5vis, src, size, p->wlo,
                           p->wm, hb);
         p->wok = 0;
     }
@@ -14156,11 +14173,12 @@ static int lzmesh_k2_append(lzmesh_k2_q *q, const lzmesh_i4_pend *e) {
 static inline __attribute__((always_inline)) void
 lzmesh_k2_drain(int32_t *head, int32_t *prev, uint32_t *big,
                             uint32_t *small, unsigned char *vis,
+                            unsigned char *l5vis,
                             const uint8_t *src, size_t size, unsigned hb,
                             lzmesh_k2_q *q) {
     size_t i;
     for (i = 0u; i < q->n; i++)
-        lzmesh_i4_flush(head, prev, big, small, vis, src, size, hb,
+        lzmesh_i4_flush(head, prev, big, small, vis, l5vis, src, size, hb,
                         &q->v[i]);
     q->n = 0u;
 }
@@ -14892,7 +14910,14 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
         else if (nextv - i <= (size_t)(w - 1u)) {
             if (level == 1) {
                 lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
-            } else if (i + 5u <= size) {
+            /* WA4-VISWIN (exactall-wa4): oracle catch-up windows
+             * store visited positions only (FLOOD-GATE union);
+             * unvisited near-landing interiors (500k-e09 @370109
+             * window h2) generated port-only candidates. Probe:
+             * BF+WIN gates together 500k-e09 byte-identical. */
+            } else if (i + 5u <= size
+                       && ((i5v != NULL && i5v[i])
+                           || (md->ycon != NULL && md->ycon[i]))) {
                 uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
                                           hb);
                 if (md->ho_trh)
@@ -16019,6 +16044,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         continue; /* LG2-D */
                     if (i5md.ycon[hp])
                         continue;
+                    /* WA4-VISBF (exactall-wa4): oracle backfill stores
+                     * visited positions only (i5v∪ycon FLOOD-GATE union;
+                     * ycon already skipped above). Unvisited interiors
+                     * (500k-e09 @370109 bf empty-claim h2) generated
+                     * port-only candidates oracle never sees. */
+                    if (i5v != NULL && !i5v[hp])
+                        continue;
                     /* SHIPPED S2b: h1/h2-backfill (off1), no h3, no
                      * marks. h3 + marks deferred pending emit-elision
                      * (Q-5/VETOFIX: h3-leg len3-far takes are cost-losing
@@ -16122,7 +16154,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * cur query above still sees pre-flush tables, so
              * lagbed2 k=0 (cur-miss) still holds. */
             if (level == 5)
-                lzmesh_k2_drain(head, prev, big, small, vis, src,
+                lzmesh_k2_drain(head, prev, big, small, vis, NULL, src,
                                 size, hb, &k2q);
             /* T4: L9 peek drains (L3-shape; LANE-T4 s04-n257 take10). */
             /* R15-ML9-DRAIN: skip empty drain (n==0 <=> body is flag
@@ -16379,7 +16411,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
                                         &n2len, &n2dist, level, 1)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
-                    lzmesh_k2_drain(head, prev, big, small, vis, src,
+                    lzmesh_k2_drain(head, prev, big, small, vis, NULL, src,
                                     size, hb, &k2q);
                     j31have = 1;
                     j31p1 = pos + 1u;
@@ -16431,8 +16463,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (tCb < tB) {
                     size_t tRem = (size_t)(tB - tCb);
                     size_t tP = (pos - (size_t)litrun) + tRem;
-                    if (tRem >= (size_t)9u /* SPLITMIN */
-                        && !(level == 1 && tRem < (size_t)42u /* YQUAD_L1REMAIN */)
+                    /* WA4-H42 (exactall-wa4): mid-litrun cuts need
+                     * remain>=42 (oracle L1-quad bedded 43+ fires,
+                     * 17/31/34 flush; WA mint blocks remain 1..34 all
+                     * cut at the anchor via deferred prospective/max
+                     * arms at the next take, pending preempted them).
+                     * L1 gate subsumed (was remain>=42 L1-only). */
+                    if (tRem >= (size_t)(level == 1 ? 42u : 35u) /* WA4-H42 */
                         && tP > pos && tP < size && pos + step >= tP) {
                         step = tP - pos;
                         tPending = 1;
@@ -16504,7 +16541,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * IS a trigger: >=1 lit sees span per flushbed 8/8).
                  * K2: drains the FIFO (beds G/H). */
                 if (level == 5)
-                    lzmesh_k2_drain(head, prev, big, small, vis, src,
+                    lzmesh_k2_drain(head, prev, big, small, vis, NULL, src,
                                     size, hb, &k2q);
                 lzmesh_h1_store_visit(head, prev, big, small, src, size,
                                       pos, hb, level, stored);
@@ -16610,7 +16647,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * G/H/V-B incl lazy-consumed lits; s14 @21). Abutting
                  * REP still queues (s11). */
                 if (!cis_rep || ins != m)
-                    lzmesh_k2_drain(head, prev, big, small, vis, src,
+                    lzmesh_k2_drain(head, prev, big, small, vis, NULL, src,
                                     size, hb, &k2q);
                 /* U2: queued J3+1 (recorded at the +2 win above, all
                  * three take shapes): pm-only entry BEFORE the take's
@@ -16907,7 +16944,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     /* I4: flush trailing pending catch-up (table completeness).
      * K2: drains the FIFO. */
     if (level == 5)
-        lzmesh_k2_drain(head, prev, big, small, vis, src, size, hb,
+        lzmesh_k2_drain(head, prev, big, small, vis, NULL, src, size, hb,
                         &k2q);
     litrun += (uint32_t)(size - pos);
     globrun += (uint32_t)(size - pos); /* F1 */
@@ -16967,6 +17004,13 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     k2q.n = 0u;
     k2q.cap = 0u;
     lzmesh_u37_recents_init(recent);
+    /* WA4-VISWIN5: persistent visited bitmap (landings/span/peeks)
+     * gating catch-up window stores at drain time. */
+    unsigned char *l5vis = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+    if (l5vis == NULL) {
+        lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
+        return 0;
+    }
     if (lzmesh_f1_dbg_on())
         LZMESH_TRACE(stderr, "F1DBG parse ncut=%u\n", (unsigned)ncut);
     {
@@ -16978,6 +17022,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     lzmesh_u37_g6_store(big, small, src, size, 0u, hb);
+    if (size > 0u)
+        l5vis[0] = 1u; /* WA4-VISWIN5 mark */
     while (pos < size) {
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
@@ -17021,6 +17067,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 }
             }
         }
+        if (chave)
+            l5vis[pos] = 1u; /* WA4-VISWIN5 mark (chave probe) */
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
          * Apple-pinned per A-t5e5-4-ADDENDUM; S4 cap-7 kept). */
         if (chave && !cis_rep
@@ -17062,11 +17110,12 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             /* L3: n1 peek drains the K2 queue (peekbed 6/6); empty
              * drains skipped (V-drain, lanes/duet-enc-t5e2 HOLD). */
             if (k2q.n != 0u)
-                lzmesh_k2_drain(NULL, NULL, big, small, vis, src,
+                lzmesh_k2_drain(NULL, NULL, big, small, vis, l5vis, src,
                                 size, hb, &k2q);
             /* H1: visited-direct before n1 peek (A4 36/36 immediate).
              * Peek itself stores nothing (read-only). */
             lzmesh_u37_g6_store(big, small, src, size, pos, hb);
+            l5vis[pos] = 1u; /* WA4-VISWIN5 mark */
             pre_stored = 1;
             /* +1 probes share one w8 (T5E5-E). Tier-7 implied for h1
              * (I4 FIX-A gate folded, always passes). */
@@ -17115,7 +17164,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                                      recent, &n2len, &n2dist)
                     && lzmesh_j3_p2_win(clen, cdist, n2len)) {
                     if (k2q.n != 0u)
-                        lzmesh_k2_drain(NULL, NULL, big, small, vis,
+                        lzmesh_k2_drain(NULL, NULL, big, small, vis, l5vis,
                                         src, size, hb, &k2q);
                     j31have = 1;
                     j31p1 = pos + 1u;
@@ -17162,9 +17211,10 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             /* I4 FIX-B: skip-walk store IS a flush trigger (K2 FIFO);
              * empty drains skipped (V-drain). */
             if (k2q.n != 0u)
-                lzmesh_k2_drain(NULL, NULL, big, small, vis, src,
+                lzmesh_k2_drain(NULL, NULL, big, small, vis, l5vis, src,
                                 size, hb, &k2q);
             lzmesh_u37_g6_store(big, small, src, size, pos, hb);
+            l5vis[pos] = 1u; /* WA4-VISWIN5 mark */
             if (pos + step > size)
                 step = size - pos;
             litrun += (uint32_t)step;
@@ -17173,7 +17223,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             continue;
         }
         if (ntok >= tokcap) {
-            lzmesh_k2_free(&k2q);
+            lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
             return 0;
         }
         {
@@ -17214,7 +17264,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             int t2_big = (!cis_rep
                 && (size_t)litrun + (size_t)clen >= 40u) ? 1 : 0;
             if ((!cis_rep || ins != m) && k2q.n != 0u)
-                lzmesh_k2_drain(NULL, NULL, big, small, vis, src,
+                lzmesh_k2_drain(NULL, NULL, big, small, vis, l5vis, src,
                                 size, hb, &k2q);
             if (j31have) {
                 lzmesh_i4_pend k2j;
@@ -17227,7 +17277,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 k2j.pmok = 1;
                 k2j.wok = 0;
                 if (!lzmesh_k2_append(&k2q, &k2j)) {
-                    lzmesh_k2_free(&k2q);
+                    lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
                     return 0;
                 }
                 j31have = 0;
@@ -17253,18 +17303,22 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                     /* T2 SPAN40: pm immediate, span still lags. */
                     lzmesh_u37_g6_store(big, small, src, size,
                                         k2e.pm, hb);
+                                        if (k2e.pm < size)
+                                            l5vis[k2e.pm] = 1u; /* WA4-VISWIN5 mark */
                     k2e.pmok = 0;
                 }
                 if (!lzmesh_k2_append(&k2q, &k2e)) {
-                    lzmesh_k2_free(&k2q);
+                    lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
                     return 0;
                 }
             } else {
                 /* K2: gapped own catch-up appends (FIFO); NEW m
                  * stays immediate (I4). */
-                if (!chal_win && !pre_stored && !cis_rep)
+                if (!chal_win && !pre_stored && !cis_rep) {
                     lzmesh_u37_g6_store(big, small, src, size, (j4_hit ? j4_qpos : m),
                                         hb);
+                    l5vis[(j4_hit ? j4_qpos : m)] = 1u; /* WA4-VISWIN5 mark */
+                }
                 {
                     lzmesh_i4_pend k2e;
                     k2e.plo = span_lo;
@@ -17283,10 +17337,12 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                         /* T2 SPAN40: pm immediate, span still lags. */
                         lzmesh_u37_g6_store(big, small, src, size,
                                             k2e.pm, hb);
+                                            if (k2e.pm < size)
+                                                l5vis[k2e.pm] = 1u; /* WA4-VISWIN5 mark */
                         k2e.pmok = 0;
                     }
                     if (!lzmesh_k2_append(&k2q, &k2e)) {
-                        lzmesh_k2_free(&k2q);
+                        lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
                         return 0;
                     }
                 }
@@ -17302,13 +17358,13 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     /* I4: flush trailing pending catch-up (table completeness).
      * K2: drains the FIFO (guarded). */
     if (k2q.n != 0u)
-        lzmesh_k2_drain(NULL, NULL, big, small, vis, src, size, hb,
+        lzmesh_k2_drain(NULL, NULL, big, small, vis, l5vis, src, size, hb,
                         &k2q);
     litrun += (uint32_t)(size - pos);
     globrun += (uint32_t)(size - pos); /* F1 */
     if (globrun > 0u) {
         if (ntok >= tokcap || ntok + 1u > size) {
-            lzmesh_k2_free(&k2q);
+            lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
             return 0;
         }
         toks[ntok].litrun = globrun;
@@ -17319,10 +17375,10 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         ntok++;
     }
     if (ntok == 0u || ntok > size) {
-        lzmesh_k2_free(&k2q);
+        lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
         return 0;
     }
-    lzmesh_k2_free(&k2q);
+    lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
     return ntok;
 }
 
@@ -21921,6 +21977,11 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * rem>=1425 (s44 1425/1433, s39 1563/1832, s28 1983).
                  * 1280 keeps every Tier-A fire, excludes every loser
                  * fire; mid-sea arm keeps 2048 (bedded helpful). */
+                /* WA4-H42 mse seacut REVERTED to stock (exactall-wa4):
+                 * remain/lit thresholds overlap oracle mid-sea anchors
+                 * (skew-e05 (10,14),(28,41) ON vs WA mints (34,35),
+                 * (14,49),(26,40),(16,58) OFF) with no separator;
+                 * stock seacut kept. Tiled pending H42 (parse) stays. */
                 if (f1mid && level == 5 && Cb_new < B
                     && (size_t)B - (size_t)Cb_new
                         < (size_t)toks[i + 1u].litrun
