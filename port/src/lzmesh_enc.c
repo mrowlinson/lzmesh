@@ -15790,6 +15790,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     int desert_dense = 0; /* WA-DESERT2: blob desert: parse dense */
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
     size_t ncut_seen = 0u; /* F1: cuts at/below pos (J4 backtrack exact) */
+    uint32_t cut_oldstep = 0u; /* EXACTALL-FULL3: step at latest cut-reset */
     /* R5-QBR cutlive: the F1/YF cut-reset predicate (both per-pos sites
      * below) is loop-invariant (level/cuts/ncut params + cached env);
      * hoist once. Semantics verbatim: scan + ncut_seen/litrun untouched. */
@@ -15902,6 +15903,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             while (nh < ncut && pos >= cuts[nh])
                 nh++;
             if (nh > ncut_seen) {
+                cut_oldstep = 1u + (litrun >> 8); /* FULL3: pre-reset step */
                 litrun = 0u;
                 desert_eval = 0; /* WA-DESERT2 */
                 desert_dense = 0;
@@ -16356,8 +16358,25 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * + tail-clamp sequence is that else-arm verbatim). L5/L9
              * pay +1 predictable dispatch, stock order otherwise. */
             if (level == 1) {
-                lzmesh_h1_store_visit(head, prev, big, small, src, size,
-                                      pos, hb, level, stored);
+                /* FULL3 (s61/s63e01): dense post-cut initial-run landings
+                 * (litrun==pos-cut, no take since cut) within one
+                 * pre-reset step are query-only: oracle never stores
+                 * them (s61 ins16398 cd20 lit20 oldstep51; s63 ins16319
+                 * cd1 lit1 oldstep11; skip=byte-identical both).
+                 * Census: 514 cited L1 skip-stores over identical e01
+                 * findings, 0 with lit==cd, 0 with cd<oldstep, 0 cd<48;
+                 * TierA cites min cd179. Guard=level1+skip+cutlive+
+                 * lit==cd+cd<cut_oldstep. */
+                int full3_suppress = 0;
+                if (qbr_cutlive && ncut_seen > 0u) {
+                    size_t f3cd = pos - cuts[ncut_seen - 1u];
+                    full3_suppress = ((size_t)litrun == f3cd
+                                      && f3cd < (size_t)cut_oldstep)
+                        ? 1 : 0;
+                }
+                if (!full3_suppress)
+                    lzmesh_h1_store_visit(head, prev, big, small, src, size,
+                                          pos, hb, level, stored);
                 if (pos + step > size)
                     step = size - pos;
             } else {
@@ -23564,9 +23583,16 @@ static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
     return w;
 }
 
+/* FULL3 (s44n100): last u37_build declined on K1 est-margin<5
+ * (L5/L9). The u36 litonly fallback in u37_want/u37_emit must not
+ * bypass that decline (s44: est103 raw106 margin3 declined in build,
+ * fallback emitted COMP100 vs oracle RAW106; census: fallback emits
+ * only s44x2 in findings72, zero emits in TierA-240). */
+static _Thread_local int lzmesh_u37_est_margin_declined = 0;
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
                                int level, int xqb) {
+    lzmesh_u37_est_margin_declined = 0;
     int32_t *head = NULL, *prev = NULL;
     uint32_t *big = NULL, *small = NULL;
     void *head_raw = NULL, *prev_raw = NULL; /* S4: 32B-base owners */
@@ -24527,8 +24553,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 /* K1 est-margin (L5/L9; L1 unchanged): margin<5 declines.
                  * s02-MATH unblock (SKIP est margin 4 declines). */
                 if (level != 1
-                    && raw_total - est_total < (size_t)LZMESH_K1_MARGIN)
+                    && raw_total - est_total < (size_t)LZMESH_K1_MARGIN) {
+                    lzmesh_u37_est_margin_declined = 1; /* FULL3 */
                     goto out;
+                }
             }
         } else if (level == 1) {
             est_total = lzmesh_f2_est_total(lit, li, tok, ti, len, eni,
@@ -24546,9 +24574,12 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * h2_huf block below; want/emit proved by temp). D0 fix. */
             est_total = lzmesh_f2_est_total(lit, li, tok, ti, len, eni,
                                             dsym, di, toks, ntok, distc);
-            if (est_total == 0u || est_total >= raw_total
-                || raw_total - est_total < (size_t)LZMESH_K1_MARGIN)
+            if (est_total == 0u || est_total >= raw_total)
                 goto out;
+            if (raw_total - est_total < (size_t)LZMESH_K1_MARGIN) {
+                lzmesh_u37_est_margin_declined = 1; /* FULL3 */
+                goto out;
+            }
             if (litc == 0u)
                 goto out;
             h2_huf = 1;
@@ -24771,6 +24802,8 @@ static int lzmesh_u37_want(const uint8_t *src, size_t size, int level) {
         return 1;
     if (size <= (size_t)LZMESH_C3_LITFLOOR)
         return 0; /* C3: litonly fallback needs n>=80 at e05. */
+    if (lzmesh_u37_est_margin_declined)
+        return 0; /* FULL3: K1 est-margin decline is final (s44). */
     if (lzmesh_u36_want(src, size, 0))
         return 1; /* lit-HUF single fallback (L0 bytes) */
     return lzmesh_u36m_want(src, size); /* lit-HUF multi fallback */
@@ -24793,6 +24826,8 @@ static size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
         return w;
     if (size <= (size_t)LZMESH_C3_LITFLOOR)
         return 0; /* C3: mirrors want() fallback floor. */
+    if (lzmesh_u37_est_margin_declined)
+        return 0; /* FULL3: mirrors want() est-margin-final gate. */
     w = lzmesh_u36_emit(dst, dst_capacity, src, size, 0);
     if (w != 0u)
         return w;
