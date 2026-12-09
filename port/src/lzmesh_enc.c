@@ -1280,6 +1280,7 @@ static size_t lzmesh_r1_bridge(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size, int level);
 /* U1 fwd decl (e01 s06 MX-shadow veto; defined after S2, uses S2 macros). */
 static int lzmesh_u1_mx_shadowed(const uint8_t *s, size_t n, size_t p);
+static int lzmesh_exact_mx_head_take(const uint8_t *s, size_t n);
 /* H6-SHADOW fwd decl (fresh6 MX-visibility; defined after S2, uses S2 macros). */
 static int lzmesh_h6_hit_visible(const uint8_t *s, size_t n, size_t j);
 /* u19 fwd decls (SHAPE-R k-run rep-chain; defined at end). */
@@ -2845,6 +2846,9 @@ static int lzmesh_u12_want(const uint8_t *src, size_t size, int level) {
         return 0; /* G4: +1/+2 rep0 + candidacy (S5.8) */
     if (!lzmesh_u12_slots_clean(src, size, pp, level))
         return 0; /* finder agreement (Q26/Q31/U12-HB) */
+    if (level == 1 && lzmesh_u1_mx_shadowed(src, size, pp))
+        return 0; /* E01 MX-shadow veto (u18 mirror): oracle misses @p,
+                   * takes @p+1 via the general MX route */
     if (!lzmesh_u12_layout(size, (unsigned)p, &lenB, &lenC, &modes,
                            &bo, &fo))
         return 0;
@@ -3335,6 +3339,8 @@ static int lzmesh_u15_want(const uint8_t *src, size_t size, int level) {
     /* SKIP G4: long-take short-circuits +1/+2 (S5.8, R-026). */
     if (!lzmesh_u12_slots_clean(src, size, pp, level))
         return 0;
+    if (level == 1 && lzmesh_u1_mx_shadowed(src, size, pp))
+        return 0; /* E01 MX-shadow veto (u18/u12 mirror) */
     if (!lzmesh_u12_layout(size, (unsigned)p, &lenB, &lenC, &modes,
                            &bo, &fo))
         return 0;
@@ -5471,6 +5477,8 @@ static int lzmesh_u23_want(const uint8_t *src, size_t size, int level) {
     (void)lenC;
     (void)lenB;
     (void)modes;
+    if (level == 1 && lzmesh_exact_mx_head_take(src, size))
+        return 0; /* exactall: E01 fresh6 at long-run head -> general */
     if (!lzmesh_u3_take_floor_ok(level, 1, mnL - 1u))
         return 0; /* rep floor on shortest long take */
     return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
@@ -5872,6 +5880,8 @@ static int lzmesh_u27_want(const uint8_t *src, size_t size, int level) {
     (void)lenC;
     (void)lenB;
     (void)modes;
+    if (level == 1 && lzmesh_exact_mx_head_take(src, size))
+        return 0; /* exactall: E01 fresh6 at long-run head -> general */
     if (!lzmesh_u3_take_floor_ok(level, 1, mnL - 1u))
         return 0; /* rep floor on shortest long take */
     return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
@@ -8563,12 +8573,13 @@ static unsigned lzmesh_pack1_index_pack(const unsigned lane[8], uint8_t *out,
     unsigned i;
     if (lane == 0 || out == 0)
         return 0u;
-    for (k = 0u; k < 7u; k++) {
+    for (k = 0u; k < 8u; k++) {
         if (lane[k] >= (1u << 23))
             return 0u;
         if (lane[k] > mx)
             mx = lane[k];
-    }
+    } /* exactall: ib spans lane7 too (s25-n4097 e00: lane7=265 unique
+       * max -> ib9 idxsz9; k<7 gave ib8/idxsz8, 1B smaller) */
     for (k = 0u; k < 8u; k++)
         payload += lane[k];
     if (payload == 0u)
@@ -13291,6 +13302,46 @@ static int lzmesh_u1_mx_shadowed(const uint8_t *s, size_t n, size_t p) {
             != S)
             continue;
         return !lzmesh_u2_head_eq(s + p, s + i, LZMESH_S2_MXHEAD);
+    }
+    return 0;
+}
+
+/* exactall MX-head take (E01 sparse): at a long-run head pos (r>=3),
+ * the E01 MX walk's newest same-slot holder in [0,pos) 6B-verifies
+ * (extend>=6 automatic) with dist>=2 -> oracle takes fresh6 at pos,
+ * breaking the u23/u27 shape rep0 take at pos+1. Traced: fires on
+ * s37/s42/s47/s60 + 3/3 synthetic shape diffs; 0 on unit pin shapes
+ * ([X1,Y1,Z1,A30] class) and Tier-A (no u23/u27 fires). Dense holder
+ * scan mirrors mx_shadowed (D3 newest-first stop). */
+static int lzmesh_exact_mx_head_take(const uint8_t *s, size_t n) {
+    unsigned hb;
+    size_t pos = 0u;
+    if (s == NULL)
+        return 0;
+    hb = lzmesh_u2_hash_bits(n, 1);
+    if (hb == 0u || hb > 21u)
+        return 0;
+    while (pos < n) {
+        size_t j = pos + 1u;
+        while (j < n && s[j] == s[pos])
+            j++;
+        if (j - pos >= 3u && pos >= 2u && pos + LZMESH_S2_MXLOAD <= n) {
+            uint32_t S = lzmesh_s2_hx(lzmesh_u2_load_n(s + pos,
+                                        LZMESH_S2_MXLOAD), hb);
+            size_t q = pos;
+            while (q-- > 0u) {
+                if (q + LZMESH_S2_MXLOAD > n)
+                    continue;
+                if (lzmesh_s2_hx(lzmesh_u2_load_n(s + q,
+                                            LZMESH_S2_MXLOAD), hb) != S)
+                    continue;
+                if (lzmesh_u2_head_eq(s + pos, s + q, LZMESH_S2_MXHEAD)
+                    && pos - q >= 2u)
+                    return 1;
+                break; /* D3: newest holder only */
+            }
+        }
+        pos = j;
     }
     return 0;
 }
@@ -19092,6 +19143,14 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
                     && kk == 7u && lastS[k] == 1u)
                     fld |= 1u;
             }
+            /* exactall lane0 (G1 emit only): suffix-free lane0 with
+             * distc==0 carries TRUE pad bit0=1 (traced 23/23 oracle
+             * lanes vs padsim/fallback 0-or-residue; Tier-A G1 lane0
+             * lanes all suf>0, zero contra). H3 site excluded
+             * (M-000002 lane0 fld=0 contra there). s3_ok!=0 required:
+             * q1_l0b0 unit contra (s3_ok==0, tiny tok/len, TRUE=0). */
+            if (k == 0u && sufbits[k] == 0u && distc == 0u && s3_ok != 0)
+                fld = 1u;
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
             dst[bo + start[k] + laneb[k] - 1u] |=
                 (uint8_t)((fld << m) & 0xFFu);
@@ -24025,48 +24084,12 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * comp_keep keeps: TIER-1 53>41 + TIER-2 51<=53). The stop's
      * s11-n50 protection is subsumed by comp_keep TIER-2 (full
      * battery NEW 0 without the stop). */
-    /* L6 SECOND-RUN KEEP-STOP (L5 only; owner: L6): parses whose second
-     * take has litrun>=3 at 10<=n<=64 are oracle-STORE (RAW path).
-     * Evidence tmp/l6/: 74/74 corpus fires + 31/31 holdout fires STORED
-     * by oracle; 8/8 scoped keeps have 2nd-run<=2 (max keep 2, min
-     * decline 3, adjacent). L5-only: s16-n57-e09 (2nd-run 4) KEEPS.
-     * n<=64 load-bearing (s00-n128 2nd-run 3 keeps). E3STOP-adjacent. */
-    if (level == 5 && size >= 10u && size <= 64u && ntok >= 2u
-        && toks[1].litrun >= 3u) {
-        /* XH4-MC: a terminator second take (single real take + closing
-         * len-2 rep0 whose match takes zero room) carries trailing
-         * literals, not a second run. Decline only for real 2nd runs. */
-        size_t mc_c = 1u;
-        size_t mc_t;
-        int mc_ok = 1;
-        int mc_term = 0;
-        for (mc_t = 0u; mc_t < ntok; mc_t++) {
-            uint32_t mc_run = toks[mc_t].litrun;
-            uint32_t mc_ml = toks[mc_t].mlen;
-            uint32_t mc_u;
-            for (mc_u = 0u; mc_u < mc_run; mc_u++) {
-                if (mc_c >= size) { mc_ok = 0; break; }
-                mc_c++;
-            }
-            if (!mc_ok)
-                break;
-            if (mc_t + 1u == ntok) {
-                if (mc_c == size && mc_ml == 2u
-                    && toks[mc_t].is_new == 0u
-                    && toks[mc_t].slot == 0u)
-                    mc_term = 1;
-                else if (mc_c + (size_t)mc_ml > size)
-                    mc_ok = 0;
-            } else if (mc_c + (size_t)mc_ml > size) {
-                mc_ok = 0;
-                break;
-            } else {
-                mc_c += (size_t)mc_ml;
-            }
-        }
-        if (!(ntok == 2u && mc_ok && mc_term))
-            goto out;
-    }
+    /* L6 SECOND-RUN KEEP-STOP REMOVED (exactall): counter-traced --
+     * 5 findings cells (s28-n59/s39-n64/s52-n64/s54-n62/s59-n63 E05,
+     * 2nd-run 3..13) are oracle-COMP byte-identical without it, and
+     * 18/18 synthetic L6-scope fires stay oracle-identical without
+     * it (15 RAW declines reproduced by downstream comp_keep/TIER,
+     * 3 COMP keeps identical). Stop subsumed downstream. */
     /* Streams. */
     li = 0u;
     ti = 0u;
