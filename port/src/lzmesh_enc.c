@@ -16597,7 +16597,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     full3_suppress = (f3cd > 0u /* WA6-CD0 */
                                       && f3cd <= 99u /* WA7-CDWIN1 */
                                       && (size_t)litrun == f3cd
-                                      && f3cd < (size_t)cut_oldstep)
+                                      && 2u * f3cd < (size_t)cut_oldstep) /* LG8-FULL4R */
                         ? 1 : 0;
                 }
                 /* FULL4: tiled spend-boundary twin (pend/take-end/fx
@@ -16609,7 +16609,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     full3_suppress = (f3cd > 0u /* WA6-CD0 */
                                       && f3cd <= 99u /* WA7-CDWIN1 */
                                       && (size_t)litrun == f3cd
-                                      && f3cd < (size_t)tCutOld)
+                                      && 2u * f3cd < (size_t)tCutOld) /* LG8-FULL4R */
                         ? 1 : 0;
                 }
                 if (!full3_suppress)
@@ -17051,10 +17051,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             }
             if (!blobFired && tPendArm && tBlk == tArmBlk) {
                 int fire = 0;
-                if ((level == 1 || (!cis_rep && clen < 6u /* LSTAR */))
+                /* LG8-PROSP: L9 prospective fires at block
+                 * lenb>=128 (census tokident cuts lenb405..9427 vs
+                 * v1-loss joins s07alpha blk9 lenb77 REP-next,
+                 * s50alpha blk5 lenb81 NEW-next, s67mix blk0 lenb18
+                 * REP-next, s73 ident join lenb25). */
+                if ((level == 1
+                     || (level == 9 && tLenb >= 128u)
+                     || (!cis_rep && clen < 6u /* LSTAR */))
                     && tArmCb + litrun > tArmB - 1u)
                     fire = 1; /* LG3-VE2: L1 prospective unrestricted */
-                if (tArmS + tCost > tArmM)
+                /* LG8-PROSP: max arm needs litrun>=1 (census L1
+                 * joins s03rep/s04rep/s60rep/s62sparse at dM+2/+3
+                 * with lit0 next-token len>=331; pure-dM ident-class
+                 * cuts all have litrun>=6). */
+                if (tArmS + tCost > tArmM && litrun >= 1u)
                     fire = 1; /* S_new + cn > M */
                 if (fire) {
                     tCutOld = tArmOld; /* FULL4 */
@@ -17408,10 +17419,17 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 int full4_suppress = 0;
                 if (qbr_cutlive && full4_l5guard && ncut_seen > 0u) {
                     size_t f3cd = pos - cuts[ncut_seen - 1u];
+                    /* LG8-FULL4R: ratio gate 2*cd<oldstep (traced
+                     * s47e05 blk5 landing311521 cd40 old65: apple
+                     * stores, overwriting h1 bucket133234; bedded
+                     * suppressions s61 cd20/old51, s21 cd72/old244
+                     * keep 2*cd<oldstep). */
                     full4_suppress = (f3cd > 0u /* WA6-CD0 */
                                       && f3cd <= 192u /* WA6-CD192 */
                                       && (size_t)litrun == f3cd
-                                      && f3cd < (size_t)cut_oldstep)
+                                      && f3cd < (size_t)cut_oldstep
+                                      && (f3cd > 64u
+                                          || 2u * f3cd < (size_t)cut_oldstep + 12u))
                         ? 1 : 0;
                 }
                 /* LG7-FOCC: L5 twin (all-tier-empty only; any-tier
@@ -22396,8 +22414,23 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 cut = 1;
             } else if (!seacut && Cb_new + toks[i + 1u].litrun > B - 1u
                 && (level == 1
-                    || (level == 5 && lenb >= 4096u
-                        && !toks[i + 1u].is_new)
+                    /* LG8-PROSP: L5 REP-next fires at blk0 with
+                     * Cb==B-1 (census tokident cuts s01/s02/s31/s47/
+                     * s04rep/s67rep all dB=-1; html8m nf pin blk0
+                     * join at dB=-6, joins s31blk4/s47blk1 blk>=1);
+                     * lenb>=4096
+                     * leg kept only for REP anchors (s44blk4 fire
+                     * class; s31blk4 join anchor is NEW). L5 NEW-next
+                     * fires for NEW anchors with lenb>=32 (census
+                     * s03/s13/s21/s46 cuts vs s30/s53 lenb<=22 and
+                     * s00blk9/s02blk5 REP-anchor joins). */
+                    || (level == 5 && !toks[i + 1u].is_new
+                        && ((blk == 0u && Cb_new == B - 1u)
+                            || (lenb >= 4096u && !toks[i].is_new)))
+                    || (level == 5 && toks[i + 1u].is_new
+                        && toks[i].is_new && lenb >= 32u
+                        && toks[i + 1u].dist >= 2048u
+                        && (toks[i + 1u].mlen <= 6u || Cb_new < B - 1u)) /* LG8-PROSP-NEW gates (census pure cuts s03/s21 nlen6, s13 dB-2; html8m nf joins blk7/27/44/47 dB-1 nlen>=12) */
                     || (toks[i + 1u].mlen < LZMESH_H3_LSTAR
                         && toks[i + 1u].is_new))) { /* LG3-VE1c */
                 /* LG3-VE1b (E clusters s29/s28/s66 e01, s44 e05): at
