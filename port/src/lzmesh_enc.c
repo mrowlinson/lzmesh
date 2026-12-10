@@ -21894,10 +21894,44 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         size_t mse_ntend = 0u, mse_ctend = 0u;
         int mse_t = 0;
         if (r8_mse1 || (r8_mse59 && level == 5)) {
-            mse_ntend = lzmesh_h3_b64ends(src, pos,
-                pos + (size_t)toks[i].litrun, mse_tends,
-                (size_t)LZMESH_H3_B64END_CAP);
-            mse_t = (mse_ntend > 0u) ? 1 : 0;
+            /* PERFOPT10 H2 (L5 only): skip the per-tok b64ends scan
+             * when mse entry is provably a no-op. T-cut needs
+             * i==start (WA6-TGATE) and head>=9 + sea-remainder>=4096
+             * (litrun>=4105); P-cut needs remain<litrun&&remain>=40
+             * or an ==litrun leg (REP SPLITMIN / WA8-PAEQ, esc[i]
+             * precomputed == tok_esc(litrun,mlen,1) for is_new).
+             * Cb>=B breaks the sea loop outright. When none can
+             * fire, mse_tends content is never read (fx merge below
+             * still runs; its ends face the same T/P algebra). */
+            int mse_skip = 0;
+            if (level == 5 && r8_mse59
+                && (i != start || toks[i].litrun < 4105u)) {
+                uint32_t Cb2 = S - (blk == 0u ? 1u : 0u);
+                if (Cb2 >= h2B) {
+                    mse_skip = 1;
+                } else {
+                    size_t rem2 = (size_t)h2B - (size_t)Cb2;
+                    size_t lr = (size_t)toks[i].litrun;
+                    if (rem2 > lr || (rem2 < lr && rem2 < 40u)) {
+                        mse_skip = 1;
+                    } else if (rem2 == lr) {
+                        int p_leg = (!toks[i].is_new
+                                && rem2 >= (size_t)LZMESH_H3_SPLITMIN)
+                            || (toks[i].is_new && toks[i].mlen == 3u
+                                && rem2 >= 40u
+                                && (uint64_t)Cb2 + 1u + esc[i] + lr + 5u
+                                    > (uint64_t)h2M);
+                        if (!p_leg)
+                            mse_skip = 1;
+                    }
+                }
+            }
+            if (!mse_skip) {
+                mse_ntend = lzmesh_h3_b64ends(src, pos,
+                    pos + (size_t)toks[i].litrun, mse_tends,
+                    (size_t)LZMESH_H3_B64END_CAP);
+                mse_t = (mse_ntend > 0u) ? 1 : 0;
+            }
         }
         /* FIX3: content cuts strictly inside this sea, merged
          * ascending (L1/L5/L9; b64 order preserved when both). */
