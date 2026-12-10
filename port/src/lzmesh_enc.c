@@ -15481,6 +15481,8 @@ static int lzmesh_wa_tiled_on(unsigned level) {
 #endif
 static _Thread_local size_t wa_tiled_cuts[8192];
 static _Thread_local size_t wa_tiled_ncut;
+static _Thread_local const uint8_t *wa_tiled_raw = NULL; /* WRAW18-ROLLBACK */
+static _Thread_local size_t wa_tiled_raw_n = 0u; /* WRAW18-ROLLBACK */
 /* exactall-wraw3 fx level scoping (interim, L5 fx-on): FIX3/FIX4
  * content cuts OFF for L1/L9/E00, ON (stock) for L5 only, via level
  * guards at the three fx consumers (fxpre-tiled below, H3 fx_cuts
@@ -16044,6 +16046,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     t4q.n = 0u;
     t4q.cap = 0u;
     lzmesh_u37_recents_init(recent);
+    uint32_t recsnap[4]; /* WRAW18-ROLLBACK */
+    memcpy(recsnap, recent, sizeof recent);
     if (lzmesh_f1_dbg_on())
         LZMESH_TRACE(stderr, "F1DBG parse ncut=%u\n", (unsigned)ncut);
     if (level == 1) { /* S4: once-bitmap (calloc fail declines) */
@@ -16124,6 +16128,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (wa_tiled_ncut < 8192u)
                 wa_tiled_cuts[wa_tiled_ncut++] = tPendPos;
             tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+            if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
+                if (wa_tiled_raw[tBlk - 1u])
+                    memcpy(recent, recsnap, sizeof recent);
+                memcpy(recsnap, recent, sizeof recent);
+            }
             tBlkStart = tPendPos;
             litrun = tLastStep ? (uint32_t)(pos - tPendPos) : 0u; /* WA10-VARE */
             desert_eval = 0; desert_dense = 0;
@@ -16161,6 +16170,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 desert_dense = 0;
                 if (tiled_on) { /* fx boundary: fresh spend block */
                     tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+            if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
+                if (wa_tiled_raw[tBlk - 1u])
+                    memcpy(recent, recsnap, sizeof recent);
+                memcpy(recsnap, recent, sizeof recent);
+            }
                     tBlkStart = pos;
                     tPendArm = 0;
                 }
@@ -17329,6 +17343,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     if (wa_tiled_ncut < 8192u)
                         wa_tiled_cuts[wa_tiled_ncut++] = tArmAnchor;
                     tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+            if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
+                if (wa_tiled_raw[tBlk - 1u])
+                    memcpy(recent, recsnap, sizeof recent);
+                memcpy(recsnap, recent, sizeof recent);
+            }
                     tBlkStart = tArmAnchor;
                 }
             }
@@ -17347,6 +17366,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (wa_tiled_ncut < 8192u)
                     wa_tiled_cuts[wa_tiled_ncut++] = pos + (size_t)clen;
                 tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+            if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
+                if (wa_tiled_raw[tBlk - 1u])
+                    memcpy(recent, recsnap, sizeof recent);
+                memcpy(recsnap, recent, sizeof recent);
+            }
                 tBlkStart = pos + (size_t)clen;
             }
             tPendArm = 1;
@@ -17416,7 +17440,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                                   unsigned char *vis,
                                   const size_t *cuts, size_t ncut,
                                   int full4_l5guard,
-                                  const uint8_t *cutlg) {
+                                  const uint8_t *cutlg,
+                                  const uint8_t *cutraw) {
     uint32_t recent[4];
     size_t pos = 1u, ntok = 0u, ins = 1u;
     uint32_t litrun = 0u;
@@ -17437,6 +17462,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     k2q.n = 0u;
     k2q.cap = 0u;
     lzmesh_u37_recents_init(recent);
+    uint32_t recsnap[4]; /* WRAW18-ROLLBACK: decoder recents at blk entry */
+    memcpy(recsnap, recent, sizeof recent);
     /* WA4-VISWIN5: persistent visited bitmap (landings/span/peeks)
      * gating catch-up window stores at drain time. */
     unsigned char *l5vis = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
@@ -17484,6 +17511,14 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 cut_oldstep = 1u + (litrun >> 8); /* FULL4 */
                 wb_rcur = wb_rnext; wb_rnext = 0u;
                 litrun = wb_laststep ? (uint32_t)(pos - cuts[nh - 1u]) : 0u; /* WA10-VARD */
+                if (cutraw != NULL) { /* WRAW18-ROLLBACK */
+                    size_t rbk;
+                    for (rbk = ncut_seen; rbk < nh; rbk++) {
+                        if (cutraw[rbk])
+                            memcpy(recent, recsnap, sizeof recent);
+                        memcpy(recsnap, recent, sizeof recent);
+                    }
+                }
                 desert_eval = 0; /* WA-DESERT3 */
                 desert_dense = 0;
                 ncut_seen = nh;
@@ -22702,7 +22737,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].litrun > B)
                         || (toks[i + 1u].is_new
                             && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                            && ((size_t)B - (size_t)Cb_new < 1280u
+                            && ((size_t)B - (size_t)Cb_new < 2048u /* WRAW18-SEACUT: mirror sea-entry bound */
                                 || (toks[i + 1u].litrun >= 8192u
                                     && (toks[i].mlen <= 8u /* WRAW6-SEA8 */
                                         || (toks[i].mlen <= 20u
@@ -24876,7 +24911,7 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
                 break;
             nn = lzmesh_u37_parse_L5(src, size, big, small, hb, nx,
                                      size, vis, nc ? cuts : NULL, nc,
-                                     !wa103, NULL);
+                                     !wa103, NULL, NULL);
             if (nn == 0u || nn > size) {
                 free(nx);
                 break;
@@ -25050,7 +25085,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     /* T5E5-A: L5 runs the tight loop; other levels keep stock. */
     ntok = (level == 5)
         ? lzmesh_u37_parse_L5(src, size, big, small, hb, toks,
-                              size, vis, NULL, 0u, 0, NULL)
+                              size, vis, NULL, 0u, 0, NULL, NULL)
         : lzmesh_u37_parse(src, size, head, prev, big, small, hb, toks,
                            size, vis, level,
                            fxpre_ncut ? fxpre_cuts : NULL, fxpre_ncut,
@@ -25208,6 +25243,156 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             free(toks0);
             goto out;
         }
+        /* WRAW18-ROLLBACK: per-block RAW flags (probe) */
+        uint8_t *rawflags = NULL;
+        int raw_any_take = 0;
+        if (f1 && level == 5 && h3n > 1u) {
+            rawflags = (uint8_t *)calloc(h3n - 1u, 1);
+            if (rawflags != NULL) {
+                { /* WRAW18-ROLLBACK flags probe */
+                    size_t fj;
+                    for (fj = 0u; fj < h3n; fj++) {
+                        uint32_t fo2, bo2, mo2, tc2, lc2, li2, di2;
+                        unsigned lb2[8], bc2[8]; uint8_t ix2[24];
+                        unsigned ix2sz = 0u; int sk2 = 0;
+                        int ic2 = lzmesh_h3_probe(src, toks, h3b[fj].start, h3b[fj].end, h3b[fj].term_run, h3b[fj].off, h3b[fj].bs, fj == 0u, lit, tok, len, dsym, size, &fo2, &bo2, &mo2, &tc2, &lc2, &li2, &di2, lb2, ix2, &ix2sz, &sk2, bc2);
+                        size_t rh2 = 0u;
+                        if (!ic2 && sk2)
+                            rh2 = lzmesh_f1_rescue(lit, li2, tok, tc2, len, lc2, dsym, di2, toks, h3b[fj].start, h3b[fj].end, (uint32_t)h3b[fj].bs, h3b[fj].bs, fj == 0u, level);
+                        if (fj + 1u < h3n)
+                            rawflags[fj] = (!ic2 && rh2 == 0u) ? 1u : 0u;
+                    }
+                }
+                size_t fj;
+                for (fj = 0u; fj + 1u < h3n; fj++)
+                    if (rawflags[fj] && h3b[fj].end > h3b[fj].start)
+                        raw_any_take = 1;
+            }
+        }
+        /* WRAW18-ROLLBACK: tiled recents-rollback fixpoint (L1/L9) */
+        if (lzmesh_wa_tiled_on(level) && h3n > 1u) {
+            uint8_t *traw = (uint8_t *)calloc(h3n, 1);
+            lzmesh_u37_tok *toks_bak = NULL;
+            size_t *tcuts_bak = NULL;
+            size_t tncut_bak = 0u, tntok_bak = 0u;
+            int ttit;
+            if (traw != NULL) {
+                    size_t fj;
+                    for (fj = 0u; fj < h3n; fj++) {
+                        uint32_t fo2, bo2, mo2, tc2, lc2, li2, di2;
+                        unsigned lb2[8], bc2[8]; uint8_t ix2[24];
+                        unsigned ix2sz = 0u; int sk2 = 0;
+                        int ic2 = lzmesh_h3_probe(src, toks, h3b[fj].start, h3b[fj].end, h3b[fj].term_run, h3b[fj].off, h3b[fj].bs, fj == 0u, lit, tok, len, dsym, size, &fo2, &bo2, &mo2, &tc2, &lc2, &li2, &di2, lb2, ix2, &ix2sz, &sk2, bc2);
+                        size_t rh2 = 0u;
+                        if (!ic2 && sk2)
+                            rh2 = lzmesh_f1_rescue(lit, li2, tok, tc2, len, lc2, dsym, di2, toks, h3b[fj].start, h3b[fj].end, (uint32_t)h3b[fj].bs, h3b[fj].bs, fj == 0u, level);
+                        traw[fj] = (!ic2 && rh2 == 0u) ? 1u : 0u;
+                    }
+            }
+            for (ttit = 0; ttit < 6 && traw != NULL; ttit++) {
+                size_t nold = h3n, ntok_old = ntok;
+                size_t tc2n = wa_tiled_ncut;
+                size_t *oldoffs = (size_t *)malloc((nold ? nold : 1u) * sizeof *oldoffs);
+                size_t oj; int oconv;
+                lzmesh_h3_blk *h3b2 = NULL; size_t h3n2 = 0u;
+                uint8_t *newraw = NULL;
+                if (oldoffs == NULL)
+                    break;
+                for (oj = 0u; oj < nold; oj++)
+                    oldoffs[oj] = h3b[oj].off;
+                /* backup post-split pair (restore on fail) */
+                free(toks_bak); free(tcuts_bak);
+                toks_bak = (lzmesh_u37_tok *)malloc((ntok_old ? ntok_old : 1u) * sizeof *toks_bak);
+                tcuts_bak = (size_t *)malloc((tc2n ? tc2n : 1u) * sizeof *tcuts_bak);
+                if (toks_bak == NULL || tcuts_bak == NULL)
+                    { free(oldoffs); break; }
+                memcpy(toks_bak, toks, ntok_old * sizeof *toks_bak);
+                if (tc2n > 0u)
+                    memcpy(tcuts_bak, wa_tiled_cuts, tc2n * sizeof *tcuts_bak);
+                tncut_bak = tc2n; tntok_bak = ntok_old;
+                wa_tiled_raw = traw; wa_tiled_raw_n = nold;
+                ntok = lzmesh_u37_parse(src, size, head, prev, big, small, hb, toks,
+                                        size, vis, level,
+                                        fxpre_ncut ? fxpre_cuts : NULL, fxpre_ncut,
+                                        bncut ? bcuts : NULL, bncut);
+                wa_tiled_raw = NULL; wa_tiled_raw_n = 0u;
+                if (ntok == 0u || ntok > size) {
+                    memcpy(toks, toks_bak, tntok_bak * sizeof *toks);
+                    ntok = tntok_bak;
+                    if (tncut_bak > 0u)
+                        memcpy(wa_tiled_cuts, tcuts_bak, tncut_bak * sizeof *wa_tiled_cuts);
+                    wa_tiled_ncut = tncut_bak;
+                    free(oldoffs);
+                    break;
+                }
+                lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
+                if (lzmesh_wa_tiled_on(level) && fxpre_ncut > 0u) {
+                    size_t fi;
+                    for (fi = 0u; fi < fxpre_ncut; fi++) {
+                        size_t C = fxpre_cuts[fi], oi = 0u;
+                        while (oi < wa_tiled_ncut && wa_tiled_cuts[oi] < C)
+                            oi++;
+                        if (oi < wa_tiled_ncut && wa_tiled_cuts[oi] == C)
+                            continue;
+                        if (wa_tiled_ncut >= 8192u)
+                            break;
+                        memmove(&wa_tiled_cuts[oi + 1u], &wa_tiled_cuts[oi],
+                                (wa_tiled_ncut - oi) * sizeof(size_t));
+                        wa_tiled_cuts[oi] = C;
+                        wa_tiled_ncut++;
+                    }
+                }
+                h3n2 = (lzmesh_wa_tiled_on(level) && wa_tiled_ncut > 0u)
+                    ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, &h3b2)
+                    : lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b2, f1,
+                                     &yftwin0, src, fx_cuts, fx_ncut, &zedge);
+                if (h3n2 == 0u || h3b2 == NULL) {
+                    if (h3b2 != NULL)
+                        free(h3b2);
+                    memcpy(toks, toks_bak, tntok_bak * sizeof *toks);
+                    ntok = tntok_bak;
+                    lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
+                    if (tncut_bak > 0u)
+                        memcpy(wa_tiled_cuts, tcuts_bak, tncut_bak * sizeof *wa_tiled_cuts);
+                    wa_tiled_ncut = tncut_bak;
+                    free(oldoffs);
+                    break;
+                }
+                newraw = (uint8_t *)calloc(h3n2, 1);
+                if (newraw != NULL) {
+                    size_t fj;
+                    for (fj = 0u; fj < h3n2; fj++) {
+                        uint32_t fo2, bo2, mo2, tc2, lc2, li2, di2;
+                        unsigned lb2[8], bc2[8]; uint8_t ix2[24];
+                        unsigned ix2sz = 0u; int sk2 = 0;
+                        int ic2 = lzmesh_h3_probe(src, toks, h3b2[fj].start, h3b2[fj].end, h3b2[fj].term_run, h3b2[fj].off, h3b2[fj].bs, fj == 0u, lit, tok, len, dsym, size, &fo2, &bo2, &mo2, &tc2, &lc2, &li2, &di2, lb2, ix2, &ix2sz, &sk2, bc2);
+                        size_t rh2 = 0u;
+                        if (!ic2 && sk2)
+                            rh2 = lzmesh_f1_rescue(lit, li2, tok, tc2, len, lc2, dsym, di2, toks, h3b2[fj].start, h3b2[fj].end, (uint32_t)h3b2[fj].bs, h3b2[fj].bs, fj == 0u, level);
+                        newraw[fj] = (!ic2 && rh2 == 0u) ? 1u : 0u;
+                    }
+                }
+                oconv = (newraw != NULL && h3n2 == nold);
+                if (oconv) {
+                    for (oj = 0u; oj < nold; oj++) {
+                        if (h3b2[oj].off != oldoffs[oj]) { oconv = 0; break; }
+                    }
+                    if (oconv && memcmp(newraw, traw, nold) != 0)
+                        oconv = 0;
+                }
+                free(oldoffs);
+                free(h3b);
+                h3b = h3b2;
+                h3n = h3n2;
+                free(traw);
+                traw = newraw;
+                if (oconv)
+                    break;
+            }
+            free(traw);
+            free(toks_bak);
+            free(tcuts_bak);
+        }
         /* F1: T2-3a fixpoint (L5, gated). Re-parse with walk-phase
          * reset at pass-1 cuts (oracle parses per-block); re-split;
          * stop when cuts stabilize (parse deterministic in cuts, so
@@ -25301,6 +25486,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                        (level == 5 && toks0 != NULL)
                                        ? ntok0 : ntok, &pcs, pcn);
                 }
+                if (raw_any_take)
+                    p0ok = 0; /* WRAW18-ROLLBACK: rollback changes takes */
                 if (p0ok) {
                     if (level == 9) {
                         /* Split-stability (pass 2 vs 1): stock it0
@@ -25383,7 +25570,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * (prefix stalls) keep cap6 fail-safe. */
             int wave_ok = 0;
             int wave_lastp = -1;
-            for (it = 0; ((it < ((wa103 || level == 5) ? 6 : 2))
+            for (it = 0; ((it < ((level == 5 && wa103) ? 24 : ((wa103 || level == 5) ? 6 : 2))) /* WRAW18-CAP24: zip-e05 converges it8 */
                           || (level == 5 && !wa103 && it < 40 && wave_ok))
                          && !conv; it++) {
                 size_t ncut = h3n - 1u;
@@ -25460,10 +25647,20 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                     cutlg5[cq5] = 1u;
                             }
                         }
+                    uint8_t *cutraw_pass = NULL; /* WRAW18-ROLLBACK */
+                    if (level == 5 && rawflags != NULL) {
+                        cutraw_pass = (uint8_t *)calloc(ncut ? ncut : 1u, 1);
+                        if (cutraw_pass != NULL) {
+                            size_t cf2, cnf2 = (h3n - 1u < ncut) ? h3n - 1u : ncut;
+                            for (cf2 = 0u; cf2 < cnf2; cf2++)
+                                cutraw_pass[cf2] = rawflags[cf2];
+                        }
+                    }
                     nn = (level == 5)
                         ? lzmesh_u37_parse_L5(src, size, big, small, hb,
                                               toks, size, vis, cuts,
-                                              ncut, !wa103, cutlg5)
+                                              ncut, !wa103, cutlg5,
+                                              cutraw_pass)
                         : lzmesh_u37_parse(src, size, head, prev, big,
                                           small, hb, toks, size, vis,
                                           level,
@@ -25477,6 +25674,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                               : h3n - 1u,
                                           NULL, 0u);
                         free(cutlg5);
+                        free(cutraw_pass);
                     }
                     if (nn == 0u || nn > size) {
                         free(l1fresh);
@@ -25519,6 +25717,30 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                 conv = 0;
                                 break;
                             }
+                        }
+                    }
+                    if (level == 5 && rawflags != NULL && h3n2 > 1u) {
+                        uint8_t *rawflags2 = (uint8_t *)calloc(h3n2 - 1u, 1);
+                        if (rawflags2 != NULL) {
+                { /* WRAW18-ROLLBACK flags probe */
+                    size_t fj;
+                    for (fj = 0u; fj < h3n2; fj++) {
+                        uint32_t fo2, bo2, mo2, tc2, lc2, li2, di2;
+                        unsigned lb2[8], bc2[8]; uint8_t ix2[24];
+                        unsigned ix2sz = 0u; int sk2 = 0;
+                        int ic2 = lzmesh_h3_probe(src, toks, h3b2[fj].start, h3b2[fj].end, h3b2[fj].term_run, h3b2[fj].off, h3b2[fj].bs, fj == 0u, lit, tok, len, dsym, size, &fo2, &bo2, &mo2, &tc2, &lc2, &li2, &di2, lb2, ix2, &ix2sz, &sk2, bc2);
+                        size_t rh2 = 0u;
+                        if (!ic2 && sk2)
+                            rh2 = lzmesh_f1_rescue(lit, li2, tok, tc2, len, lc2, dsym, di2, toks, h3b2[fj].start, h3b2[fj].end, (uint32_t)h3b2[fj].bs, h3b2[fj].bs, fj == 0u, level);
+                        if (fj + 1u < h3n2)
+                            rawflags2[fj] = (!ic2 && rh2 == 0u) ? 1u : 0u;
+                    }
+                }
+                            if (conv && (h3n2 != h3n
+                                         || memcmp(rawflags2, rawflags, h3n - 1u) != 0))
+                                conv = 0;
+                            free(rawflags);
+                            rawflags = rawflags2;
                         }
                     }
                     {
@@ -25644,11 +25866,13 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         if (h3b != NULL)
                             free(h3b);
                         free(toks0);
+                        free(rawflags);
                         lzmesh_wa103_free_snaps(wa_snap);
                         goto out;
                     }
                 }
             }
+            free(rawflags); /* WRAW18-ROLLBACK */
             wa_conv = conv;
         }
         if (lzmesh_f1_dbg_on()) {
@@ -25689,8 +25913,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                  * settle worse than mid-trajectory. Failure anywhere
                  * => original converged bytes stand (already in dst,
                  * need known): no-regress. */
-                if (wa103 && wa_conv && level == 5 && wa_nsnap > 0
-                    && ntok0 < 32u) {
+                if (0 && wa103 && wa_conv && level == 5 && wa_nsnap > 0
+                    && ntok0 < 32u) { /* WRAW18-CONV: converged adoption (oracle online parse;
+                     * traced: conv score==oracle len on wa103 cells) */
                     int best_k = -1;
                     size_t best_s = 0u;
                     if (lzmesh_wa103_pick_best(src, size, toks0, ntok0,
