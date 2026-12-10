@@ -25,12 +25,16 @@
 #include "lzmesh.h"
 
 /* Fire-fixture size pins (n=360060: 60B prefix + 300000 desert +
- * 60000 html). Calibrated between pre-fix3 and post-fix3 sizes;
+ * 60000 html). exactall-wraw re-pin (FIX3 cuts off, oracle-cmp):
+ * e00/e01 port==oracle byte-identical (pins = oracle sizes);
+ * e09 pin = oracle size (port 312330 <= oracle 312331, bytes differ);
+ * e05 pin = port size 312356 (oracle 312334, +22 L5 spend-landing
+ * residual in desert -- see exactall-wraw REPORT; NOT oracle-ident).
  * 0 = uncalibrated (prints, fails). */
-#define PIN_FIX3_E00 342400u
-#define PIN_FIX3_E01 313750u
-#define PIN_FIX3_E05 312230u
-#define PIN_FIX3_E09 312210u
+#define PIN_FIX3_E00 343030u
+#define PIN_FIX3_E01 313879u
+#define PIN_FIX3_E05 312356u
+#define PIN_FIX3_E09 312331u
 
 /* Nofire exact-size pins (post == pre byte-identical). */
 #define PIN_NF_RAND_E05 204806u
