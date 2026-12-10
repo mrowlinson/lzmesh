@@ -20264,7 +20264,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             } else {
                 if (lzmesh_u4_pad0_one(distc, k))
                     fld |= 1u;
-                if (sufbits[k] == 0u && (lastS[k] == 1u || (s3_ok & (1u << k)) != 0u)) /* LG9-VH2 */
+                if (sufbits[k] == 0u && (lastS[k] == 0u || lastS[k] == 1u || (s3_ok & (1u << k)) != 0u)) /* LG9-VH2 + FIX1-D1: lit-last fires (u16-ctr e05/e09 traced 43/43 lanes, 0 contra/1294-lane audit) */
                     fld |= lzmesh_pack1_btab(lastL[k], kk);
                 /* XL-RAZOR (1.0.1): X-E01RAZOR (B-TAB row lastL=1,
                  * kk 6,7 = bit0) REMOVED. Firing census over full
@@ -20298,8 +20298,10 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
              * lanes vs padsim/fallback 0-or-residue; Tier-A G1 lane0
              * lanes all suf>0, zero contra). H3 site excluded
              * (M-000002 lane0 fld=0 contra there). s3_ok!=0 required:
-             * q1_l0b0 unit contra (s3_ok==0, tiny tok/len, TRUE=0). */
-            if (k == 0u && sufbits[k] == 0u && distc == 0u && s3_ok != 0
+             * q1_l0b0 unit contra (s3_ok==0, tiny tok/len, TRUE=0).
+             * FIX1-D1: lane0-bit required (traced 26/26 comb&1=1 vs
+             * u16-ctr scan comb&1=0 TRUE=B-TAB; block-nonzero fired wrong). */
+            if (k == 0u && sufbits[k] == 0u && distc == 0u && (s3_ok & 1) != 0
                 && !g1_pre_src0)
                 fld = 1u;
             if (k == 0u && g1_pre_src0)
