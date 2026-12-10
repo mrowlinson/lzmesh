@@ -19187,6 +19187,15 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     uint8_t hlens[11];
     uint16_t hcodes[11];
     uint32_t vfreq[11];
+    /* FIX5-D6 (tiny-len ext): extended ascending sim (see below). */
+    int e6 = 0;
+    uint16_t rcodes6[256];
+    uint8_t llens6[256];
+    uint16_t lcodes6[256];
+    uint8_t lvals6[256];
+    unsigned lused6 = 0u;
+    uint8_t hlens6[11];
+    uint16_t hcodes6[11];
     (void)sufbits;
     if (str == 0 || strn == 0 || mode == 0 || h == 0
         || lanebase == 0 || start == 0 || laneb == 0 || bitc == 0
@@ -19281,6 +19290,45 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
         if (!lzmesh_pack1_canon(hlens, 11u, hcodes, 10u))
             return 0;
     }
+    /* FIX5-D6: tiny-len envelope (lit-HUF, tok-RAW>=11, len-RAW
+     * 1..10: prelim + V2small abstain on len<11): true residue sim
+     * continues ascending (tok vals-call, len lens-call, len
+     * vals-call) concat, no R==1 shift (traced D6 e01: shift pads
+     * 1/8 vs oracle 3/16; ext pads exact + coverage lanes 5-7). */
+    if (R == 1u && mode[2] == 0u && strn[2] > 0u
+        && strn[2] < (size_t)11u) {
+        uint32_t freq6[256];
+        uint32_t vf6[11];
+        uint32_t lbm6 = 0u;
+        unsigned i6;
+        int ok6 = lzmesh_pack1_canon(rlens, 256u, rcodes6, 10u);
+        for (i6 = 0u; ok6 && i6 < 256u; i6++)
+            freq6[i6] = 0u;
+        for (i6 = 0u; ok6 && i6 < (unsigned)strn[2]; i6++)
+            freq6[str[2][i6]]++;
+        if (ok6)
+            ok6 = lzmesh_s3_huff(freq6, 256u, llens6)
+                && lzmesh_pack1_canon(llens6, 256u, lcodes6, 10u)
+                && lzmesh_pack1_bitmap(llens6, &lbm6);
+        if (ok6) {
+            lused6 = lzmesh_pack1_gather(llens6, lbm6, lvals6);
+            for (i6 = 0u; i6 < 11u; i6++)
+                vf6[i6] = 0u;
+            for (i6 = 0u; ok6 && i6 < lused6; i6++) {
+                if (lvals6[i6] > 10u)
+                    ok6 = 0;
+                else
+                    vf6[lvals6[i6]]++;
+            }
+            if (ok6 && (lused6 == 0u || lused6 > 256u
+                        || (lused6 & 7u) != 0u))
+                ok6 = 0;
+        }
+        if (ok6)
+            ok6 = lzmesh_s3_huff(vf6, 11u, hlens6)
+                && lzmesh_pack1_canon(hlens6, 11u, hcodes6, 5u);
+        e6 = ok6;
+    }
     /* V-OR: HUF-prefix lens-call + vals, then first-RAW lens-call, q%8. */
     for (k = 0u; k < 8u; k++) {
         N[k] = 0u;
@@ -19332,7 +19380,7 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
      * + post-shift coverage (s18-n128 L4: N2L 32->31 loses coverage and
      * EVOs; shift only if N1-1+s2len still covers bitc+kk). Verify below
      * re-checks the overlapped S1-tail bit; slot gate unchanged. */
-    if (R == 1u) {
+    if (R == 1u && !e6) {
         unsigned s2len[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
         for (q = 0u; q < rused; q++)
             s2len[q & 7u] += hlens[rvals[q]];
@@ -19361,6 +19409,50 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
             lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
         N[k] += l;
     }
+    if (e6) {
+        for (q = 0u; q < (unsigned)strn[1]; q++) {
+            unsigned v = str[1][q];
+            unsigned l = rlens[v];
+            unsigned e = rcodes6[v];
+            k = q & 7u;
+            if (l == 0u || l > 10u)
+                return 0;
+            if (k == 0u)
+                lzmesh_s3_or(acc[0], laneb[0] * 8u,
+                    LZMESH_S3_META + N[0], l, e);
+            else
+                lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
+            N[k] += l;
+        }
+        for (q = 0u; q < lused6; q++) {
+            unsigned v = lvals6[q];
+            unsigned l = hlens6[v];
+            unsigned e = hcodes6[v];
+            k = q & 7u;
+            if (l == 0u || l > 10u)
+                return 0;
+            if (k == 0u)
+                lzmesh_s3_or(acc[0], laneb[0] * 8u,
+                    LZMESH_S3_META + N[0], l, e);
+            else
+                lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
+            N[k] += l;
+        }
+        for (q = 0u; q < (unsigned)strn[2]; q++) {
+            unsigned v = str[2][q];
+            unsigned l = llens6[v];
+            unsigned e = lcodes6[v];
+            k = q & 7u;
+            if (l == 0u || l > 10u)
+                return 0;
+            if (k == 0u)
+                lzmesh_s3_or(acc[0], laneb[0] * 8u,
+                    LZMESH_S3_META + N[0], l, e);
+            else
+                lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
+            N[k] += l;
+        }
+    }
     for (k = 0u; k < 8u; k++)
         N2L[k] = N[k];
     /* Per-lane verified-only trust (U5 idiom) + slot + coverage gates. */
@@ -19374,6 +19466,8 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                 continue;
             if (k < distc)
                 continue; /* slot gate: suffix-slot lanes keep B-TAB */
+            if (k == 0u && e6)
+                continue; /* FIX5-D6: lane0 ext image unbedded */
             m = bitc[k] & 7u;
             kk = (8u - m) & 7u;
             if (k == 0u) {
@@ -21877,15 +21971,17 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
     }
     /* Cuts inside the trailing terminator run (after the last real
      * token): split the gterm run at each remaining cut, except
-     * cuts leaving a trailing segment <42: oracle absorbs those
+     * cuts leaving a trailing segment <37: oracle absorbs those
      * into the previous block (s39 pend16361 trailing23 -> single
-     * ds16384 block; s75 trailing137 still splits). FULL4. */
+     * ds16384 block; s75 trailing137 still splits). FULL4 threshold
+     * tightened 42->37 (FIX5-D7 traced e09: join tail<=36, cut
+     * tail>=37, twin of the h3_split F1 trailing absorb). */
     {
         size_t term_start = pos;
         while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] > term_start
                && wa_tiled_cuts[ci] < size) {
             size_t cutpos = wa_tiled_cuts[ci++];
-            if (size - cutpos < 42u)
+            if (size - cutpos < 37u)
                 continue; /* absorb: off/term_start unchanged */
             if (nb >= cap)
                 break;
@@ -22565,6 +22661,34 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     tblk = blk + 1u;
                 } else {
                     size_t cutpos = pos_new + ((size_t)Bcur - (size_t)Cb);
+                    /* FIX5-D7: trailing fill absorbs a stub tail
+                     * (size-cutpos<37, last take L<=3 (c)-leg):
+                     * oracle joins (traced e05/e09: join tail<=36,
+                     * cut at 16365 tail>=37; S0 take-close above
+                     * stays M+4 for L>=4 P2 probes). */
+                    if (size - cutpos < 37u
+                        && toks[n_real - 1u].mlen <= 3u) {
+                        if (nb + 1u >= cap) {
+                            size_t nc = cap * 2u;
+                            lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)malloc(
+                                nc * sizeof *nb2);
+                            size_t k;
+                            if (nb2 == NULL)
+                                goto fail;
+                            for (k = 0u; k < nb; k++)
+                                nb2[k] = b[k];
+                            free(b);
+                            b = nb2;
+                            cap = nc;
+                        }
+                        b[nb].off = off;
+                        b[nb].bs = size - off;
+                        b[nb].start = start;
+                        b[nb].end = n_real;
+                        b[nb].term_run = (uint32_t)rem;
+                        nb++;
+                        goto done;
+                    }
                     b[nb].off = off;
                     b[nb].bs = cutpos - off;
                     b[nb].start = start;
