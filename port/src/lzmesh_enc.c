@@ -10552,22 +10552,58 @@ static size_t lzmesh_r2_emit_write(uint8_t *dst, size_t dst_capacity,
             uint32_t ctab[256];
             for (i = 0u; i < 256u; i++)
                 ctab[i] = (uint32_t)codes[i] | ((uint32_t)lens[i] << 16);
+            { /* PERFENC5 H1: scalar lane locals, put_l0 semantics
+             * verbatim per lane; same per-lane order => identical. */
+            uint64_t a0 = uacc[0].acc, a1 = uacc[1].acc, a2 = uacc[2].acc, a3 = uacc[3].acc;
+            uint64_t a4 = uacc[4].acc, a5 = uacc[5].acc, a6 = uacc[6].acc, a7 = uacc[7].acc;
+            unsigned nb0 = uacc[0].nbits, nb1 = uacc[1].nbits, nb2 = uacc[2].nbits, nb3 = uacc[3].nbits;
+            unsigned nb4 = uacc[4].nbits, nb5 = uacc[5].nbits, nb6 = uacc[6].nbits, nb7 = uacc[7].nbits;
+            unsigned p0 = pos[0], p1 = pos[1], p2 = pos[2], p3 = pos[3];
+            unsigned p4 = pos[4], p5 = pos[5], p6 = pos[6], p7 = pos[7];
+            uint8_t *o0 = uacc[0].out, *o1 = uacc[1].out, *o2 = uacc[2].out, *o3 = uacc[3].out;
+            uint8_t *o4 = uacc[4].out, *o5 = uacc[5].out, *o6 = uacc[6].out, *o7 = uacc[7].out;
             for (i = 0u; i < m8; i += 8u) {
-                lzmesh_u35_acc_put_l0(&uacc[0], &pos[0], ctab[src[i]]);
-                lzmesh_u35_acc_put_l0(&uacc[1], &pos[1],
-                                      ctab[src[i + 1u]]);
-                lzmesh_u35_acc_put_l0(&uacc[2], &pos[2],
-                                      ctab[src[i + 2u]]);
-                lzmesh_u35_acc_put_l0(&uacc[3], &pos[3],
-                                      ctab[src[i + 3u]]);
-                lzmesh_u35_acc_put_l0(&uacc[4], &pos[4],
-                                      ctab[src[i + 4u]]);
-                lzmesh_u35_acc_put_l0(&uacc[5], &pos[5],
-                                      ctab[src[i + 5u]]);
-                lzmesh_u35_acc_put_l0(&uacc[6], &pos[6],
-                                      ctab[src[i + 6u]]);
-                lzmesh_u35_acc_put_l0(&uacc[7], &pos[7],
-                                      ctab[src[i + 7u]]);
+                { uint32_t e = ctab[src[i + 0u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) {
+                    if (nb0 >= 32u) { uint32_t w = (uint32_t)a0; memcpy(o0, &w, 4u); o0 += 4; a0 >>= 32; nb0 -= 32u; }
+                    a0 |= (uint64_t)(e & 0xFFFFu) << nb0; nb0 += nn; p0 += nn; } }
+                { uint32_t e = ctab[src[i + 1u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) {
+                    if (nb1 >= 32u) { uint32_t w = (uint32_t)a1; memcpy(o1, &w, 4u); o1 += 4; a1 >>= 32; nb1 -= 32u; }
+                    a1 |= (uint64_t)(e & 0xFFFFu) << nb1; nb1 += nn; p1 += nn; } }
+                { uint32_t e = ctab[src[i + 2u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) {
+                    if (nb2 >= 32u) { uint32_t w = (uint32_t)a2; memcpy(o2, &w, 4u); o2 += 4; a2 >>= 32; nb2 -= 32u; }
+                    a2 |= (uint64_t)(e & 0xFFFFu) << nb2; nb2 += nn; p2 += nn; } }
+                { uint32_t e = ctab[src[i + 3u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) {
+                    if (nb3 >= 32u) { uint32_t w = (uint32_t)a3; memcpy(o3, &w, 4u); o3 += 4; a3 >>= 32; nb3 -= 32u; }
+                    a3 |= (uint64_t)(e & 0xFFFFu) << nb3; nb3 += nn; p3 += nn; } }
+                { uint32_t e = ctab[src[i + 4u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) {
+                    if (nb4 >= 32u) { uint32_t w = (uint32_t)a4; memcpy(o4, &w, 4u); o4 += 4; a4 >>= 32; nb4 -= 32u; }
+                    a4 |= (uint64_t)(e & 0xFFFFu) << nb4; nb4 += nn; p4 += nn; } }
+                { uint32_t e = ctab[src[i + 5u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) {
+                    if (nb5 >= 32u) { uint32_t w = (uint32_t)a5; memcpy(o5, &w, 4u); o5 += 4; a5 >>= 32; nb5 -= 32u; }
+                    a5 |= (uint64_t)(e & 0xFFFFu) << nb5; nb5 += nn; p5 += nn; } }
+                { uint32_t e = ctab[src[i + 6u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) {
+                    if (nb6 >= 32u) { uint32_t w = (uint32_t)a6; memcpy(o6, &w, 4u); o6 += 4; a6 >>= 32; nb6 -= 32u; }
+                    a6 |= (uint64_t)(e & 0xFFFFu) << nb6; nb6 += nn; p6 += nn; } }
+                { uint32_t e = ctab[src[i + 7u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) {
+                    if (nb7 >= 32u) { uint32_t w = (uint32_t)a7; memcpy(o7, &w, 4u); o7 += 4; a7 >>= 32; nb7 -= 32u; }
+                    a7 |= (uint64_t)(e & 0xFFFFu) << nb7; nb7 += nn; p7 += nn; } }
+            }
+            uacc[0].acc = a0; uacc[1].acc = a1; uacc[2].acc = a2; uacc[3].acc = a3;
+            uacc[4].acc = a4; uacc[5].acc = a5; uacc[6].acc = a6; uacc[7].acc = a7;
+            uacc[0].nbits = nb0; uacc[1].nbits = nb1; uacc[2].nbits = nb2; uacc[3].nbits = nb3;
+            uacc[4].nbits = nb4; uacc[5].nbits = nb5; uacc[6].nbits = nb6; uacc[7].nbits = nb7;
+            uacc[0].out = o0; uacc[1].out = o1; uacc[2].out = o2; uacc[3].out = o3;
+            uacc[4].out = o4; uacc[5].out = o5; uacc[6].out = o6; uacc[7].out = o7;
+            pos[0] = p0; pos[1] = p1; pos[2] = p2; pos[3] = p3;
+            pos[4] = p4; pos[5] = p5; pos[6] = p6; pos[7] = p7;
             }
             for (i = m8; i < n8; i++)
                 lzmesh_u35_acc_put_l0(&uacc[i & 7u], &pos[i & 7u],
@@ -18345,8 +18381,11 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
         return 0;
     for (i = 0u; i < u; i++)
         pbits += h->mlens[h->vals[i]];
-    for (i = 0u; i < (unsigned)n; i++)
-        dbits += h->lens[s[i]];
+    /* PERFENC5 H4: dbits == sum freq*len (exact histogram; tryq
+     * R13-D2b algebra). O(256) replaces O(n). */
+    for (i = 0u; i < 256u; i++)
+        if (freq[i] != 0u)
+            dbits += (uint64_t)freq[i] * h->lens[i];
     h->bm = bm;
     h->used = u;
     h->data_bits = dbits;
@@ -19706,8 +19745,27 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         bitc[0] += 33u + 32u;
         for (i = 0u; i < h[s].used; i++)
             bitc[i & 7u] += h[s].mlens[h[s].vals[i]];
-        for (i = 0u; i < strn[s]; i++)
-            bitc[i & 7u] += h[s].lens[sp[i]];
+        { /* PERFENC5 H3: 8 scalar lane sums; same per-lane terms,
+           * u32 adds commute => identical bitc. */
+            unsigned b0 = bitc[0], b1 = bitc[1], b2 = bitc[2], b3 = bitc[3];
+            unsigned b4 = bitc[4], b5 = bitc[5], b6 = bitc[6], b7 = bitc[7];
+            const uint8_t *ln = h[s].lens;
+            size_t n8m = strn[s] & ~(size_t)7u;
+            for (i = 0u; (size_t)i < n8m; i += 8u) {
+                b0 += ln[sp[i]];
+                b1 += ln[sp[i + 1u]];
+                b2 += ln[sp[i + 2u]];
+                b3 += ln[sp[i + 3u]];
+                b4 += ln[sp[i + 4u]];
+                b5 += ln[sp[i + 5u]];
+                b6 += ln[sp[i + 6u]];
+                b7 += ln[sp[i + 7u]];
+            }
+            bitc[0] = b0; bitc[1] = b1; bitc[2] = b2; bitc[3] = b3;
+            bitc[4] = b4; bitc[5] = b5; bitc[6] = b6; bitc[7] = b7;
+            for (; (size_t)i < strn[s]; i++)
+                bitc[i & 7u] += ln[sp[i]];
+        }
     }
     {
         uint32_t slot = 0u;
@@ -23183,8 +23241,27 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
         bitc[0] += 33u + 32u;
         for (i = 0u; i < h[s].used; i++)
             bitc[i & 7u] += h[s].mlens[h[s].vals[i]];
-        for (i = 0u; i < strn[s]; i++)
-            bitc[i & 7u] += h[s].lens[sp[i]];
+        { /* PERFENC5 H3: 8 scalar lane sums; same per-lane terms,
+           * u32 adds commute => identical bitc. */
+            unsigned b0 = bitc[0], b1 = bitc[1], b2 = bitc[2], b3 = bitc[3];
+            unsigned b4 = bitc[4], b5 = bitc[5], b6 = bitc[6], b7 = bitc[7];
+            const uint8_t *ln = h[s].lens;
+            size_t n8m = strn[s] & ~(size_t)7u;
+            for (i = 0u; (size_t)i < n8m; i += 8u) {
+                b0 += ln[sp[i]];
+                b1 += ln[sp[i + 1u]];
+                b2 += ln[sp[i + 2u]];
+                b3 += ln[sp[i + 3u]];
+                b4 += ln[sp[i + 4u]];
+                b5 += ln[sp[i + 5u]];
+                b6 += ln[sp[i + 6u]];
+                b7 += ln[sp[i + 7u]];
+            }
+            bitc[0] = b0; bitc[1] = b1; bitc[2] = b2; bitc[3] = b3;
+            bitc[4] = b4; bitc[5] = b5; bitc[6] = b6; bitc[7] = b7;
+            for (; (size_t)i < strn[s]; i++)
+                bitc[i & 7u] += ln[sp[i]];
+        }
     }
     if (memo_bitc != NULL) {
         /* R15-TL1-T2 S4-THREAD (ANSWER-r15-tl1-1-ADD1): consume the
@@ -23354,14 +23431,74 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
             lzmesh_u35_acc_put_fast(&uacc[i & 7u], &pos[i & 7u],
                                     h[s].mcodes[h[s].vals[i]],
                                     h[s].mlens[h[s].vals[i]]);
-        for (i = 0u; i < strn[s]; i++) {
-            /* R9-TEXT1-E1: hottest put site (~77k calls/rep text-L1).
-             * R11-L1CONT2-H3: huff specialization (n in 1..10: table
-             * built from this stream, q-floor+rank cap 10). */
-            lzmesh_u35_acc_put_huff(&uacc[i & 7u], &pos[i & 7u],
-                                    h[s].codes[sp[i]],
-                                    h[s].lens[sp[i]]);
-            /* P16-PACK T2b: lastL-direct (store deleted; computed below). */
+        { /* PERFENC5 H2: scalar lane locals for the 8-block main
+           * (put_huff semantics verbatim per lane; same per-lane put
+           * order => identical bytes). Tail stays stock. */
+            uint64_t a0 = uacc[0].acc, a1 = uacc[1].acc, a2 = uacc[2].acc, a3 = uacc[3].acc;
+            uint64_t a4 = uacc[4].acc, a5 = uacc[5].acc, a6 = uacc[6].acc, a7 = uacc[7].acc;
+            unsigned nb0 = uacc[0].nbits, nb1 = uacc[1].nbits, nb2 = uacc[2].nbits, nb3 = uacc[3].nbits;
+            unsigned nb4 = uacc[4].nbits, nb5 = uacc[5].nbits, nb6 = uacc[6].nbits, nb7 = uacc[7].nbits;
+            unsigned p0 = pos[0], p1 = pos[1], p2 = pos[2], p3 = pos[3];
+            unsigned p4 = pos[4], p5 = pos[5], p6 = pos[6], p7 = pos[7];
+            uint8_t *o0 = uacc[0].out, *o1 = uacc[1].out, *o2 = uacc[2].out, *o3 = uacc[3].out;
+            uint8_t *o4 = uacc[4].out, *o5 = uacc[5].out, *o6 = uacc[6].out, *o7 = uacc[7].out;
+            const uint8_t *ln_ = h[s].lens;
+            const uint16_t *cd_ = h[s].codes;
+            size_t n8e = strn[s] & ~(size_t)7u;
+            for (i = 0u; (size_t)i < n8e; i += 8u) {
+                { unsigned nn = ln_[sp[i + 0u]];
+                  if (nn != 0u) {
+                    uint64_t v = (uint64_t)(cd_[sp[i + 0u]] & ((1u << nn) - 1u));
+                    if (nb0 >= 32u) { uint32_t w = (uint32_t)a0; memcpy(o0, &w, 4u); o0 += 4; a0 >>= 32; nb0 -= 32u; }
+                    a0 |= v << nb0; nb0 += nn; p0 += nn; } }
+                { unsigned nn = ln_[sp[i + 1u]];
+                  if (nn != 0u) {
+                    uint64_t v = (uint64_t)(cd_[sp[i + 1u]] & ((1u << nn) - 1u));
+                    if (nb1 >= 32u) { uint32_t w = (uint32_t)a1; memcpy(o1, &w, 4u); o1 += 4; a1 >>= 32; nb1 -= 32u; }
+                    a1 |= v << nb1; nb1 += nn; p1 += nn; } }
+                { unsigned nn = ln_[sp[i + 2u]];
+                  if (nn != 0u) {
+                    uint64_t v = (uint64_t)(cd_[sp[i + 2u]] & ((1u << nn) - 1u));
+                    if (nb2 >= 32u) { uint32_t w = (uint32_t)a2; memcpy(o2, &w, 4u); o2 += 4; a2 >>= 32; nb2 -= 32u; }
+                    a2 |= v << nb2; nb2 += nn; p2 += nn; } }
+                { unsigned nn = ln_[sp[i + 3u]];
+                  if (nn != 0u) {
+                    uint64_t v = (uint64_t)(cd_[sp[i + 3u]] & ((1u << nn) - 1u));
+                    if (nb3 >= 32u) { uint32_t w = (uint32_t)a3; memcpy(o3, &w, 4u); o3 += 4; a3 >>= 32; nb3 -= 32u; }
+                    a3 |= v << nb3; nb3 += nn; p3 += nn; } }
+                { unsigned nn = ln_[sp[i + 4u]];
+                  if (nn != 0u) {
+                    uint64_t v = (uint64_t)(cd_[sp[i + 4u]] & ((1u << nn) - 1u));
+                    if (nb4 >= 32u) { uint32_t w = (uint32_t)a4; memcpy(o4, &w, 4u); o4 += 4; a4 >>= 32; nb4 -= 32u; }
+                    a4 |= v << nb4; nb4 += nn; p4 += nn; } }
+                { unsigned nn = ln_[sp[i + 5u]];
+                  if (nn != 0u) {
+                    uint64_t v = (uint64_t)(cd_[sp[i + 5u]] & ((1u << nn) - 1u));
+                    if (nb5 >= 32u) { uint32_t w = (uint32_t)a5; memcpy(o5, &w, 4u); o5 += 4; a5 >>= 32; nb5 -= 32u; }
+                    a5 |= v << nb5; nb5 += nn; p5 += nn; } }
+                { unsigned nn = ln_[sp[i + 6u]];
+                  if (nn != 0u) {
+                    uint64_t v = (uint64_t)(cd_[sp[i + 6u]] & ((1u << nn) - 1u));
+                    if (nb6 >= 32u) { uint32_t w = (uint32_t)a6; memcpy(o6, &w, 4u); o6 += 4; a6 >>= 32; nb6 -= 32u; }
+                    a6 |= v << nb6; nb6 += nn; p6 += nn; } }
+                { unsigned nn = ln_[sp[i + 7u]];
+                  if (nn != 0u) {
+                    uint64_t v = (uint64_t)(cd_[sp[i + 7u]] & ((1u << nn) - 1u));
+                    if (nb7 >= 32u) { uint32_t w = (uint32_t)a7; memcpy(o7, &w, 4u); o7 += 4; a7 >>= 32; nb7 -= 32u; }
+                    a7 |= v << nb7; nb7 += nn; p7 += nn; } }
+            }
+            uacc[0].acc = a0; uacc[1].acc = a1; uacc[2].acc = a2; uacc[3].acc = a3;
+            uacc[4].acc = a4; uacc[5].acc = a5; uacc[6].acc = a6; uacc[7].acc = a7;
+            uacc[0].nbits = nb0; uacc[1].nbits = nb1; uacc[2].nbits = nb2; uacc[3].nbits = nb3;
+            uacc[4].nbits = nb4; uacc[5].nbits = nb5; uacc[6].nbits = nb6; uacc[7].nbits = nb7;
+            uacc[0].out = o0; uacc[1].out = o1; uacc[2].out = o2; uacc[3].out = o3;
+            uacc[4].out = o4; uacc[5].out = o5; uacc[6].out = o6; uacc[7].out = o7;
+            pos[0] = p0; pos[1] = p1; pos[2] = p2; pos[3] = p3;
+            pos[4] = p4; pos[5] = p5; pos[6] = p6; pos[7] = p7;
+            for (; (size_t)i < strn[s]; i++) {
+                lzmesh_u35_acc_put_huff(&uacc[i & 7u], &pos[i & 7u],
+                                        cd_[sp[i]], ln_[sp[i]]);
+            }
         }
     }
     /* P16-PACK T2b: lastL-direct (last write wins; 8 computes vs 70k stores;
