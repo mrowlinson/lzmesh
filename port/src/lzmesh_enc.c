@@ -12691,7 +12691,7 @@ static void lzmesh_g6_vreset(void) {
     memset(lzmesh_g6_vbits, 0, sizeof lzmesh_g6_vbits);
 }
 
-static void lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
+static inline void lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
                                 const uint8_t *src, size_t size, size_t ins,
                                 unsigned hb) {
     /* P11-WINS: one u64 load feeds all three tiers (LE low bytes equal
@@ -12741,7 +12741,7 @@ lzmesh_u37_g6_store_ng(uint32_t *big, uint32_t *small,
 
 /* H1 big-only store (lit-gap windows never touch small; probeO3 12/12
  * e05 + 4/4 e09: skipped pos absent from small). */
-static void lzmesh_u37_g6_store_big(uint32_t *big,
+static inline void lzmesh_u37_g6_store_big(uint32_t *big,
                                     const uint8_t *src, size_t size, size_t ins,
                                     unsigned hb) {
     /* P11-WINS: fused u64 (see g6_store). */
