@@ -22117,6 +22117,22 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             >= 40u /* WA6-T40 */
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
                             < (size_t)toks[i].litrun)
+                    /* FIX2-D2: NEW mlen>=6 sea lit>=4096 (<8192 WA6
+                     * leg above) with prevmlen<=8 + lenb<=32 mints
+                     * mid-sea (mut38-e05: mlen7 lit7357 prev5 lenb16
+                     * rem7170 -> cut16363; census audit 0 stock
+                     * sites in band). Mirror: prediction leg. */
+                    || (level == 5 && toks[i].is_new
+                        && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                        && toks[i].litrun >= 4096u
+                        && i > start
+                        && toks[i - 1u].mlen <= 8u
+                        && lenb <= 32u
+                        && h2B > S - (blk == 0u ? 1u : 0u)
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            >= 40u /* WA6-T40 */
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            < (size_t)toks[i].litrun)
                     || toks[i].litrun > LZMESH_XL_SEACUT
                     || (toks[i].is_new
                         && toks[i].litrun > h2B)
@@ -22929,6 +22945,19 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && (toks[i].mlen <= 5u
                                 || (toks[i].mlen <= 20u
                                     && (lenb <= 32u || toks[i + 1u].litrun >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))))) /* WA6-B3PM + LG5-A1 + LG6-AREP; exactall-wraw5: REP twin lenb -> lit>=49152 (il370 i3285 prev7 lenb47 sea lit70013 REP, oracle appends+P-cuts@182703 rem12328; mixseg pin preserved at 49152) */
+                    seacut = 1;
+                /* FIX2-D2: prediction mirror of sea-entry leg above
+                 * (NEW mlen>=6, lit>=4096, prevmlen<=8, lenb<=32,
+                 * remain>=2048; subsumed by stock legs below that). */
+                if (f1mid && level == 5 && !seacut && Cb_new < B
+                    && (size_t)B - (size_t)Cb_new >= 2048u
+                    && (size_t)B - (size_t)Cb_new >= 40u
+                    && (size_t)B - (size_t)Cb_new
+                        < (size_t)toks[i + 1u].litrun
+                    && toks[i + 1u].is_new
+                    && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                    && toks[i + 1u].litrun >= 4096u
+                    && toks[i].mlen <= 8u && lenb <= 32u)
                     seacut = 1;
                 /* WA6-B3PM: widened leg gated on anchor-token
                  * mlen<=5 (oracle census7+battery e05/e09 mlen>=6
