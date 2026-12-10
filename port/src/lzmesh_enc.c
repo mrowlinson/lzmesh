@@ -17057,8 +17057,14 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * v1-loss joins s07alpha blk9 lenb77 REP-next,
                  * s50alpha blk5 lenb81 NEW-next, s67mix blk0 lenb18
                  * REP-next, s73 ident join lenb25). */
+                /* WA9-PMX: L9 prospective at Cb==B-1, lit1..2,
+                 * clen>=6 joins (oracle JOIN-islast 17+3 traced
+                 * vs CUTBEFORE 0 in bound2 slice; PM-X cells). */
+                int pmx_suppress = (level == 9 && clen >= 6u
+                    && litrun >= 1u && litrun <= 2u
+                    && tArmCb == tArmB - 1u);
                 if ((level == 1
-                     || (level == 9 && tLenb >= 128u)
+                     || (level == 9 && tLenb >= 128u && !pmx_suppress)
                      || (!cis_rep && clen < 6u /* LSTAR */))
                     && tArmCb + litrun > tArmB - 1u)
                     fire = 1; /* LG3-VE2: L1 prospective unrestricted */
@@ -17066,7 +17072,16 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * joins s03rep/s04rep/s60rep/s62sparse at dM+2/+3
                  * with lit0 next-token len>=331; pure-dM ident-class
                  * cuts all have litrun>=6). */
-                if (tArmS + tCost > tArmM && litrun >= 1u)
+                /* WA9-PMXB: tiled PMB twin (h3 WA8-PMB form):
+                 * over1..4, Cb+lit<=B, R>L or mlen>=40&R>=1 joins
+                 * (s31/s59 e09 over1 mlen45/46; bound2 CUT 0). */
+                int pmx_join = (level == 9
+                    && tArmS + tCost > tArmM && tArmS + tCost <= tArmM + 4u
+                    && (size_t)tArmCb + (size_t)litrun <= tArmB
+                    && ((size_t)tArmB - (size_t)tArmCb > (size_t)litrun
+                        || (clen >= 40u
+                            && (size_t)tArmB - (size_t)tArmCb >= 1u)));
+                if (tArmS + tCost > tArmM && litrun >= 1u && !pmx_join)
                     fire = 1; /* S_new + cn > M */
                 if (fire) {
                     tCutOld = tArmOld; /* FULL4 */
