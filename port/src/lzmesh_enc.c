@@ -15987,7 +15987,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * inside a lit run (pre-reset step>1). Cure cells (s33/s05
              * litrun16384) vs WA breaks (litrun55..199, firsttake would
              * decline oracle's small block-start takes). */
-            if (level == 9 && litrun >= 256u) {
+            /* LG6-C1: L1 twin of the L9 prime/firsttake (s33/s10
+             * repnoise-e01 phantom@16385; FULL4-clen guard below
+             * stops the decline blanket killing the len602 take). */
+            if ((level == 9 || level == 1) && litrun >= 256u) {
                 lg4_prime9 = 2;
                 lg4_firsttake9 = 1;
             }
@@ -16058,7 +16061,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * cd==0 (take-at-boundary); refined cd>0 condition unique
          * to s71. Routes to the skip path (FULL3 store guard twin
          * then also suppresses the visit store). */
-        if (chave && level == 1 && tCutLive && pos > tCutPos
+        /* LG6-C1: decline short takes only (census ident-e01: sole
+         * fire clen2; blanket killed len602@cd13 s33 blk1). */
+        if (chave && clen < 40u && level == 1 && tCutLive && pos > tCutPos
             && pos - tCutPos <= 99u /* WA7-CDWIN1 */
             && (size_t)litrun == pos - tCutPos
             && pos - tCutPos < (size_t)tCutOld) {
@@ -21489,6 +21494,18 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             >= 40u /* WA6-T40 */
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
                             < (size_t)toks[i].litrun)
+                    /* LG6-AREP: REP twin of the WA6 huge-sea leg
+                     * (oracle mints REP mlen10 lit32784 remain28591
+                     * s18 blk5->6; census: 0 ident e05 arm-cut sites
+                     * match the REP leg). */
+                    || (level == 5 && !toks[i].is_new
+                        && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                        && toks[i].litrun >= 8192u
+                        && h2B > S - (blk == 0u ? 1u : 0u)
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            >= 40u
+                        && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
+                            < (size_t)toks[i].litrun)
                     || (level == 5 && mse_t)
                     || (level == 9 && mse_t)))) {
             int firstcut = 1;
@@ -21786,10 +21803,16 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * edges (mixseg segment boundaries). LONG takes fall through
                  * to the shared (a)/(d)/(c) logic below unless the take end
                  * sits at a stub tail or a content edge. */
+                /* LG6-TAIL: edge leg gated rem<32768 unless the
+                 * last take is long (mlen>=32; census: absorb=0+
+                 * edge tail sites in ident Tier-A/383 all fill,
+                 * mix384 pin site mlen38 take-end). */
                 if (toks[n_real - 1u].mlen > 3u
                     && (rem < (size_t)LZMESH_H3_SPLITMIN
-                        || lzmesh_take_end_edge(src, size, pos_new,
-                                                ze))) {
+                        || ((rem < 32768u
+                             || toks[n_real - 1u].mlen >= 32u)
+                            && lzmesh_take_end_edge(src, size, pos_new,
+                                                    ze)))) {
                     /* LONG last take: baseline framing (no subdiv). */
                     /* FIX3: split the take-free tail at content cuts
                      * (split-only; stock single tail when none). */
@@ -22219,7 +22242,16 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                                 || (toks[i + 1u].litrun >= 8192u
                                     && (toks[i].mlen <= 5u
                                         || (toks[i].mlen <= 20u
-                                            && lenb <= 32u))))))) /* WA6-B3PM + LG5-A1 */
+                                            && lenb <= 32u)))))
+                        /* LG6-AREP: REP twin (prediction mirrors the
+                         * sea-entry REP leg; prevmlen/lenb band as
+                         * LG5-A1). */
+                        || (!toks[i + 1u].is_new
+                            && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                            && toks[i + 1u].litrun >= 8192u
+                            && (toks[i].mlen <= 5u
+                                || (toks[i].mlen <= 20u
+                                    && lenb <= 32u))))) /* WA6-B3PM + LG5-A1 + LG6-AREP */
                     seacut = 1;
                 /* WA6-B3PM: widened leg gated on anchor-token
                  * mlen<=5 (oracle census7+battery e05/e09 mlen>=6
@@ -24628,7 +24660,15 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * B3 mint rem2945 visited alternately); it2 converges
              * to the oracle fixed point (BYTE-IDENTICAL probe).
              * Skew stays p0skip (cap unreached). */
-            for (it = 0; it < ((wa103 || level == 5) ? 6 : 2) && !conv; it++) {
+            /* LG6-WAVE: extend past cap6 while the first differing
+             * cut index strictly grows (fixed-point wave advancing
+             * block by block; s57 blk10/s41 tail). Oscillators
+             * (prefix stalls) keep cap6 fail-safe. */
+            int wave_ok = 0;
+            int wave_lastp = -1;
+            for (it = 0; ((it < ((wa103 || level == 5) ? 6 : 2))
+                          || (level == 5 && !wa103 && it < 40 && wave_ok))
+                         && !conv; it++) {
                 size_t ncut = h3n - 1u;
                 size_t nw = 0u;
                 size_t *cuts;
@@ -24763,6 +24803,18 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                 break;
                             }
                         }
+                    }
+                    {
+                        size_t jw, nw2 = h3n < h3n2 ? h3n : h3n2;
+                        int wp = (int)nw2;
+                        for (jw = 0u; jw < nw2; jw++) {
+                            if (h3b2[jw].off != h3b[jw].off) {
+                                wp = (int)jw;
+                                break;
+                            }
+                        }
+                        wave_ok = (wp > wave_lastp) ? 1 : 0;
+                        wave_lastp = wp;
                     }
                     if (lzmesh_f1_dbg_on())
                         LZMESH_TRACE(stderr,
