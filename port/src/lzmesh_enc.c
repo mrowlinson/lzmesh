@@ -16061,7 +16061,15 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                 hb, recent, &clen, &cdist, &cis_rep,
                                 level, last_m, last_end, last_rep, 0,
                                 i5v, i5md.ycon, i5md.ywin);
-        if (lg4_firsttake9 && chave && !cis_rep && clen < 40u && litrun < 40u)
+        /* LG7-C1G: firsttake decline only on deep pre-reset step
+         * (tCutOld>=32): ident-e01/e09 census declines all old65
+         * (cure s33/s10 litrun16384); s76 harmful declines old4
+         * (oracle takes len6/7), s71alpha old2. L9 clen<11:
+         * ident L9 declines max10 (s33e09), s10e09 len11@cd2
+         * oracle-takes; L1 keeps clen<40 (s10e01 len11 missed). */
+        if (lg4_firsttake9 && chave && !cis_rep
+            && clen < (level == 9u ? 11u : 40u) && litrun < 40u
+            && tCutOld >= 32u)
             chave = 0;
         /* FULL4 initial-run take decline (L1): take strictly inside
          * the carried step after a tiled boundary (litrun==cd,
@@ -16640,6 +16648,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     int full4_suppress = (tCutLive && pos > tCutPos /* WA6-CD0 */
                         && (size_t)litrun == pos - tCutPos
                         && pos - tCutPos < (size_t)tCutOld) ? 1 : 0;
+                    /* LG7-FOCC: initial-run landing stored iff
+                     * all three tier slots empty (s06e09 @236654
+                     * cd177 old244 occ3/2/1 all ~0; forbidden
+                     * s64e09 @424054 occ3=364828; h3-only variant
+                     * breaks s41/s70e05 ident). cd>99 leg:
+                     * s21e09 @236569 cd72 old244 all-empty but
+                     * suppress-required (WA7-CDWIN1 window). */
+                    if (full4_suppress && pos - tCutPos > 99u
+                        && pos + 8u <= size) {
+                        uint64_t w8o = lzmesh_wl_ld64(src + pos);
+                        if (small[lzmesh_u2_h3((uint32_t)(w8o & 0xFFFFFFu))] == 0xFFFFFFFFu
+                            && big[lzmesh_u2_h2(w8o & 0xFFFFFFFFFFull, hb)] == 0xFFFFFFFFu
+                            && big[lzmesh_u2_h1(w8o & 0xFFFFFFFFFFFFFFull, hb)] == 0xFFFFFFFFu)
+                            full4_suppress = 0;
+                    }
                     /* WA7-FLOODINI: mark suppressed landing i5v=2 so
                      * the flood gate skips it (see lzmesh_i5_flood). */
                     if (full4_suppress && i5v != NULL)
@@ -17390,6 +17413,17 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                                       && (size_t)litrun == f3cd
                                       && f3cd < (size_t)cut_oldstep)
                         ? 1 : 0;
+                }
+                /* LG7-FOCC: L5 twin (all-tier-empty only; any-tier
+                 * variant breaks s06e05/s64e05, h3-only breaks
+                 * s41/s70e05). */
+                if (full4_suppress && pos - cuts[ncut_seen - 1u] > 99u
+                    && pos + 8u <= size) {
+                    uint64_t w8o = lzmesh_wl_ld64(src + pos);
+                    if (small[lzmesh_u2_h3((uint32_t)(w8o & 0xFFFFFFu))] == 0xFFFFFFFFu
+                        && big[lzmesh_u2_h2(w8o & 0xFFFFFFFFFFull, hb)] == 0xFFFFFFFFu
+                        && big[lzmesh_u2_h1(w8o & 0xFFFFFFFFFFFFFFull, hb)] == 0xFFFFFFFFu)
+                        full4_suppress = 0;
                 }
                 if (!full4_suppress)
                     lzmesh_u37_g6_store(big, small, src, size, pos, hb);
