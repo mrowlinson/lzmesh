@@ -11560,6 +11560,8 @@ static int lzmesh_u35m_want(const uint8_t *src, size_t size, int level) {
         return 0;
     return lzmesh_u35m_prepare(src, size, &w);
 }
+static size_t lzmesh_u35m_g1_route(uint8_t *dst, size_t dst_capacity,
+                                   const lzmesh_u35m_work *w, size_t size);
 static size_t lzmesh_u35m_emit(uint8_t *dst, size_t dst_capacity,
                         const uint8_t *src, size_t size, int level) {
     lzmesh_u35m_work w;
@@ -11573,6 +11575,16 @@ static size_t lzmesh_u35m_emit(uint8_t *dst, size_t dst_capacity,
         return 0;
     if (!lzmesh_u35m_prepare(src, size, &w))
         return 0;
+    /* FIX4-D3: oracle emits these streams via the shared GEN (G1)
+     * emitter (per-stream S5.5 modes + padsim pad chain); the clone
+     * below forces tok RAW/REPEAT and btab-pos pads, both traced
+     * contra (u32-ctr e01: tok-HUF orig, prelim pads MIN). Route to
+     * G1 on the same parse/streams; clone stays as decline fallback. */
+    {
+        size_t gw = lzmesh_u35m_g1_route(dst, dst_capacity, &w, size);
+        if (gw != 0u && lzmesh_u3_tier2_keep(gw - 1u, size))
+            return gw;
+    }
     need = (size_t)w.fo + 11u;
     if (dst_capacity < need)
         return 0;
@@ -19841,6 +19853,8 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
     uint8_t acc[8][8192]; /* WA3: prelim-only cap (V1 stays 4096);
                            * s12 blk15 lanes (5864B) prelim-exact */
     unsigned N[8];
+    unsigned snap_last[8];
+    int snapped = 0;
     unsigned k, i, s, q;
     lzmesh_g1_huff th[3];
     int rok[3];
@@ -19850,6 +19864,7 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
         return 0;
     for (k = 0u; k < 8u; k++) {
         sim_pad[k] = 0u;
+        snap_last[k] = 0u;
         N[k] = 0u;
         if (laneb[k] > 8192u)
             return 0;
@@ -19892,6 +19907,19 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
         for (ci = 0u; ci < ncalls; ci++) {
             unsigned ss = (unsigned)calls_s[ci];
             int kind = calls_k[ci];
+            /* FIX4-D3: promoted-lit (s0, mode0) calls still advance N
+             * (coverage/bit trust: repnoise e05 lanes6,7 btab fires on
+             * prelim-verified lanes) but their bits never reach pads
+             * (u32-ctr e05 lanes1,2: lit-code pad bits 7 vs oracle 0;
+             * traced prelim pad wins are HUF-first + tok/len-promoted
+             * images). Snapshot lane last bytes before the first
+             * promoted-lit call (lit is last: descending promoted
+             * order); pad extraction below reads the snapshot. */
+            if (!snapped && ss == 0u && mode[ss] != 2u) {
+                for (k = 0u; k < 8u; k++)
+                    snap_last[k] = (laneb[k] != 0u) ? acc[k][laneb[k] - 1u] : 0u;
+                snapped = 1;
+            }
             unsigned nq;
             const uint8_t *vals;
             const uint8_t *lens;
@@ -19950,7 +19978,9 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
                 continue;
             m = bitc[k] & 7u;
             kk = (8u - m) & 7u;
-            if (k == 0u) {
+            if (snapped) {
+                last = snap_last[k];
+            } else if (k == 0u) {
                 unsigned p, byte = 0u;
                 for (p = 0u; p < 8u; p++) {
                     unsigned gp = (laneb[0] - 1u) * 8u + p;
@@ -20318,6 +20348,43 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     lzmesh_u4_footer_emit(dst + fo, modes, tokc, lenc, litc, distc);
     dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
     return need;
+}
+
+/* FIX4-D3: u35m parse -> shared G1 emit (streams/counts only; the
+ * u35m toks are rep0 dist1, is_new=0, so no suffix slots: slot==0 ==
+ * distc==0). Returns G1 bytes or 0 (caller clone fallback). */
+static size_t lzmesh_u35m_g1_route(uint8_t *dst, size_t dst_capacity,
+                                   const lzmesh_u35m_work *w, size_t size) {
+    lzmesh_u37_tok tk[LZMESH_U35M_TOKCAP + 1u];
+    uint32_t ti2;
+    for (ti2 = 0u; ti2 < w->ntakes; ti2++) {
+        uint32_t pe = (ti2 == 0u) ? 1u
+                                  : (w->tpos[ti2 - 1u] + w->tlen[ti2 - 1u]);
+        tk[ti2].litrun = (ti2 == 0u) ? (w->tpos[0u] - 1u)
+                                     : (w->tpos[ti2] - pe + 1u);
+        tk[ti2].mlen = w->tlen[ti2];
+        tk[ti2].dist = 1u;
+        tk[ti2].is_new = 0u;
+        tk[ti2].slot = 0u;
+        tk[ti2].plit = tk[ti2].litrun;
+        tk[ti2].plen = tk[ti2].mlen;
+        tk[ti2].pisn = 0u;
+    }
+    if (w->tokc > w->ntakes) {
+        uint32_t le = w->tpos[w->ntakes - 1u] + w->tlen[w->ntakes - 1u];
+        tk[w->ntakes].litrun = (uint32_t)size - le;
+        tk[w->ntakes].mlen = 0u;
+        tk[w->ntakes].dist = 1u;
+        tk[w->ntakes].is_new = 0u;
+        tk[w->ntakes].slot = 0u;
+        tk[w->ntakes].plit = tk[w->ntakes].litrun;
+        tk[w->ntakes].plen = 0u;
+        tk[w->ntakes].pisn = 0u;
+    }
+    return lzmesh_g1_emit(dst, dst_capacity, w->litbuf, w->litc,
+                          w->tokbuf, w->tokc, w->lenbuf, w->lenc,
+                          w->tokbuf, 0u, tk, w->tokc, w->litc, w->tokc,
+                          w->lenc, 0u, (uint32_t)size);
 }
 
 /* F1 (frontier2 M2/M3): shared lit-Huffman leg for the fixed-take
