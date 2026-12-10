@@ -21900,6 +21900,22 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     if (fx_cuts == NULL)
         fx_ncut = 0u;
     S = 1u;
+    /* PERFOPT11: h2B/h2M cached per blk (budget_for/max_for pure in
+     * blk; blk mutates only at the blk++ sites below, each paired
+     * with a refresh here). Values identical to per-iteration calls. */
+    uint32_t h2B = lzmesh_u3_budget_for(blk);
+    uint32_t h2M = lzmesh_h3_max_for(blk);
+    /* PERFOPT11: zedge fast path (take-end arm). Entry ensure mirrors
+     * zedge_hit's lazy build exactly (built once; deterministic
+     * table); hit[] lookup is value-identical when hit != NULL. */
+    int ze_fast = (ze != NULL && ze->src == src && ze->size == size) ? 1 : 0;
+    const uint8_t *ze_hitp = NULL;
+    if (ze_fast) {
+        lzmesh_zedge_t *mze = (lzmesh_zedge_t *)ze;
+        if (!mze->built)
+            lzmesh_zedge_ensure(mze);
+        ze_hitp = mze->hit;
+    }
     for (i = 0u; i < n_real; i++) {
         size_t pos_new;
         size_t rem;
@@ -21923,8 +21939,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         /* R11-L1CONT2-H2: B/M hoist (blk fixed within an i-iteration
          * except the sea-cut arm below, which refreshes both; every
          * other blk++ site ends the iteration via continue/done). */
-        uint32_t h2B = lzmesh_u3_budget_for(blk);
-        uint32_t h2M = lzmesh_h3_max_for(blk);
+        /* PERFOPT11: h2B/h2M are the blk-cached locals above. */
         /* R11-L1CONT2-H2: || L1-leg first (pure operands, same value;
          * L1 takes one branch instead of three). XL-SEACUT: giant
          * seas split mid-sea regardless of take length (joining
@@ -22249,6 +22264,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             pos = pos_new;
             S = 0u;
             blk++;
+            h2B = lzmesh_u3_budget_for(blk); /* PERFOPT11 refresh */
+            h2M = lzmesh_h3_max_for(blk);
             tokb = 0u;
             lenb = 0u;
             continue;
@@ -22929,11 +22946,16 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                         > (size_t)toks[i + 1u].litrun
                     || (toks[i + 1u].mlen >= 40u
                         && (size_t)B - (size_t)Cb_new >= 1u))) ? 1 : 0;
-            if (lzmesh_zedge_hit(ze, src, size, pos_new)
-                && Cb_new < B)
-                cut = 0;
-            else if (Cb_new >= B) {
+            /* PERFOPT11: Cb>=B first (pure reorder: stock first
+             * condition is false there regardless of hit value, so
+             * the else-if cut=1 fires either way). Fast lookup
+             * value-identical to zedge_hit when hit!=NULL (pos_new
+             * <= size proven by the goto-fail check above). */
+            if (Cb_new >= B) {
                 cut = 1;
+            } else if (ze_hitp != NULL ? ze_hitp[pos_new] != 0u
+                        : lzmesh_zedge_hit(ze, src, size, pos_new)) {
+                cut = 0;
             } else if (!seacut && !pmb_join && S_new + cn_max > M) {
                 cut = 1;
             } else if (!seacut && level == 5
@@ -23023,6 +23045,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 pos = pos_new;
                 S = 0u;
                 blk++;
+                h2B = lzmesh_u3_budget_for(blk); /* PERFOPT11 refresh */
+                h2M = lzmesh_h3_max_for(blk);
                 tokb = 0u;
                 lenb = 0u;
                 continue;
