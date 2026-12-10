@@ -14590,6 +14590,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
      * [gm,end) size-gated; stores + run-gate verbatim in both. */
     if (md->ho_trh) {
         for (i = span_lo; i < end; i++) {
+            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             if (qbr_run && lzmesh_i5_isrun(src, size, i))
                 continue;
             if (i + 3u <= size) {
@@ -14642,6 +14643,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
         if (gm < span_lo)
             gm = span_lo;
         for (i = span_lo; i < gm; i++) {
+            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             /* R8-L9NEW C2: one u64 feeds h3/h2/h1 (P11 query-side
              * pattern; LE low bytes equal load_n bit-for-bit;
              * i+8<=size proven by gm, so the 8B read is in-bounds). */
@@ -14661,6 +14663,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
             }
         }
         for (i = gm; i < end; i++) {
+            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             if (qbr_run && lzmesh_i5_isrun(src, size, i))
                 continue;
             if (i + 3u <= size) {
@@ -14713,6 +14716,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
          * load_n (8B read unsafe there; <=4 iters each). */
         if (md->h1) {
             for (; i < e8; i++) {
+            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
                 uint64_t w8 = lzmesh_wl_ld64(src + i);
                 uint32_t s = lzmesh_u2_h3(
                     (uint32_t)(w8 & 0xFFFFFFu));
@@ -14724,6 +14728,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
             }
         } else {
             for (; i < e8; i++) {
+            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
                 uint64_t w8 = lzmesh_wl_ld64(src + i);
                 uint32_t s = lzmesh_u2_h3(
                     (uint32_t)(w8 & 0xFFFFFFu));
@@ -14733,6 +14738,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
             }
         }
         for (; i < e7; i++) { /* i==size-7 only: 7 readable bytes */
+            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             uint32_t s = lzmesh_u2_h3(
                 (uint32_t)lzmesh_u2_load_n(src + i, 3u));
             small[s] = (uint32_t)i;
@@ -14744,6 +14750,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
             }
         }
         for (; i < e5; i++) {
+            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             uint32_t s = lzmesh_u2_h3(
                 (uint32_t)lzmesh_u2_load_n(src + i, 3u));
             small[s] = (uint32_t)i;
@@ -14751,6 +14758,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
             big[s] = (uint32_t)i;
         }
         for (; i < e3; i++) {
+            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             uint32_t s = lzmesh_u2_h3(
                 (uint32_t)lzmesh_u2_load_n(src + i, 3u));
             small[s] = (uint32_t)i;
@@ -14842,6 +14850,7 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
             }
         }
         for (; i < e3; i++) {
+            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             uint32_t s;
             /* FLOOD-GATE (traced s48-n4096 e09 @2655: flood stored
              * unvisited/non-consumed 908 shadowing oracle occupant
@@ -14920,8 +14929,8 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
              * window h2) generated port-only candidates. Probe:
              * BF+WIN gates together 500k-e09 byte-identical. */
             } else if (i + 5u <= size
-                       && ((i5v != NULL && i5v[i])
-                           || (md->ycon != NULL && md->ycon[i]))) {
+                       && ((i5v != NULL && i5v[i] && i5v[i] != 2u)
+                           || (md->ycon != NULL && md->ycon[i]))) { /* LG9-VWIN */
                 uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
                                           hb);
                 if (md->ho_trh)
@@ -15888,6 +15897,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     size_t tCutPos = 0u;
     uint32_t tCutOld = 0u;
     int tCutLive = 0;
+    size_t tCutR = 0u, tRNext = 0u, qbrR = 0u; /* WA10-VARC pending residual */
+    size_t tLastStep = 0u; /* WA10-VARE hybrid walk */
     int lg4_prime9 = 0;
     int lg4_firsttake9 = 0;
     /* R5-QBR cutlive: the F1/YF cut-reset predicate (both per-pos sites
@@ -16005,13 +16016,15 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 lg4_firsttake9 = 1;
             }
             tCutOld = 1u + (litrun >> 8); /* FULL4: pre-reset step */
+            tCutR = tRNext; tRNext = 0u;
             tCutPos = tPendPos;
             tCutLive = 1;
             if (wa_tiled_ncut < 8192u)
                 wa_tiled_cuts[wa_tiled_ncut++] = tPendPos;
             tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
             tBlkStart = tPendPos;
-            litrun = 0u; desert_eval = 0; desert_dense = 0;
+            litrun = tLastStep ? (uint32_t)(pos - tPendPos) : 0u; /* WA10-VARE */
+            desert_eval = 0; desert_dense = 0;
             tPending = 0;
         }
         if (tiled_on && bcuts != NULL && level == 1 && !tBlobPend) {
@@ -16038,9 +16051,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             if (nh > ncut_seen) {
                 cut_oldstep = 1u + (litrun >> 8); /* FULL3: pre-reset step */
                 tCutOld = cut_oldstep; /* FULL4: fx boundary twin */
+                tCutR = tRNext; qbrR = tRNext; tRNext = 0u;
                 tCutPos = cuts[nh - 1u];
                 tCutLive = 1;
-                litrun = 0u;
+                litrun = tLastStep ? (uint32_t)(pos - cuts[nh - 1u]) : 0u; /* WA10-VARE */
                 desert_eval = 0; /* WA-DESERT2 */
                 desert_dense = 0;
                 if (tiled_on) { /* fx boundary: fresh spend block */
@@ -16053,10 +16067,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 ncut_seen = nh; /* J4 backed across a cut: no reset */
             }
         }
-        if (lg4_prime9 > 0) {
-            chave = 0;
-            lg4_prime9--;
-        } else
+        /* WA10-VARF: prime9 decline OFF (twin of L5 prime-off). */
+        (void)lg4_prime9;
         chave = lzmesh_u37_best(src, size, pos, head, prev, big, small,
                                 hb, recent, &clen, &cdist, &cis_rep,
                                 level, last_m, last_end, last_rep, 0,
@@ -16069,6 +16081,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * oracle-takes; L1 keeps clen<40 (s10e01 len11 missed). */
         if (lg4_firsttake9 && chave && !cis_rep
             && clen < (level == 9u ? 11u : 40u) && litrun < 40u
+            && (size_t)litrun < tCutR /* WA10-VARI */
             && tCutOld >= 32u)
             chave = 0;
         /* FULL4 initial-run take decline (L1): take strictly inside
@@ -16082,8 +16095,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         /* LG6-C1: decline short takes only (census ident-e01: sole
          * fire clen2; blanket killed len602@cd13 s33 blk1). */
         if (chave && clen < 40u && level == 1 && tCutLive && pos > tCutPos
+            && (!cis_rep || pos - tCutPos < 28u) /* LG9-VDN2 */
             && pos - tCutPos <= 99u /* WA7-CDWIN1 */
             && (size_t)litrun == pos - tCutPos
+            && pos - tCutPos < (size_t)tCutR /* WA10-VARH */
             && pos - tCutPos < (size_t)tCutOld) {
             chave = 0; clen = 0u; cdist = 0u; cis_rep = 0;
         }
@@ -16139,8 +16154,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                      * litrun51048) fed the port-only len9@20151 take at
                      * 120308; suppressing it restores oracle bytes, the
                      * gap209 invariant case above stays stock. */
-                    if (i5v != NULL && !i5v[hp]
-                        && pos - hot_last <= (size_t)200u)
+                    /* WA10-VISBF: scope dropped (gap>200 unvisited bf
+                     * stores fed len5-far port-only takes: s15 gap232,
+                     * s19 gap201; unconditional = oracle visited-only). */
+                    if (i5v != NULL && !i5v[hp])
                         continue;
                     /* SHIPPED S2b: h1/h2-backfill (off1), no h3, no
                      * marks. h3 + marks deferred pending emit-elision
@@ -16539,15 +16556,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (desert_dense)
                     step = 1u;
             }
-            /* F1: truncate steps at cuts (land exactly; oracle phase).
-             * YF: L9 twin gated by LZMESH_YF_L9CUT. */
-            if (qbr_cutlive) {
-                size_t ci = ncut_seen;
-                while (ci < ncut && cuts[ci] <= pos)
-                    ci++;
-                if (ci < ncut && pos + step > cuts[ci])
-                    step = cuts[ci] - pos;
-            }
+            /* WA10-VARE: no clamp at cuts (pending probe carries over) */
             if (tiled_on) {
                 uint32_t tCb = tS - (tBlk == 0u ? 1u : 0u);
                 uint32_t tB = lzmesh_u3_budget_for(tBlk);
@@ -16568,8 +16577,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                      * in 48 battery encodes). */
                     if (tRem >= (size_t)(level == 1 ? 42u : 40u) /* WA6-T40 */
                         && tP > pos && tP < size && pos + step >= tP) {
-                        step = tP - pos;
-                        tPending = 1;
+                        tPending = 1; /* WA10-VARE: no step clamp */
                         tPendPos = tP;
                     }
                 }
@@ -16597,7 +16605,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     full3_suppress = (f3cd > 0u /* WA6-CD0 */
                                       && f3cd <= 99u /* WA7-CDWIN1 */
                                       && (size_t)litrun == f3cd
-                                      && 2u * f3cd < (size_t)cut_oldstep) /* LG8-FULL4R */
+                                      && 2u * f3cd < (size_t)cut_oldstep /* LG8-FULL4R */
+                                      && f3cd < qbrR) /* WA10-VARC */
                         ? 1 : 0;
                 }
                 /* FULL4: tiled spend-boundary twin (pend/take-end/fx
@@ -16609,7 +16618,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     full3_suppress = (f3cd > 0u /* WA6-CD0 */
                                       && f3cd <= 99u /* WA7-CDWIN1 */
                                       && (size_t)litrun == f3cd
-                                      && 2u * f3cd < (size_t)tCutOld) /* LG8-FULL4R */
+                                      && 2u * f3cd < (size_t)tCutOld /* LG8-FULL4R */
+                                      && f3cd < tCutR) /* WA10-VARC */
                         ? 1 : 0;
                 }
                 if (!full3_suppress)
@@ -16646,9 +16656,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (!((i5md.run) & 1)
                     || !lzmesh_i5_isrun(src, size, pos)) {
                     int full4_suppress = (tCutLive && pos > tCutPos /* WA6-CD0 */
-                        && pos - tCutPos <= 99u /* WA8-CD99 (ex-unbounded) */
+                        && pos - tCutPos <= 160u /* WA8-CD99 bound 99->160 (WRAW6-CD160) */
                         && (size_t)litrun == pos - tCutPos
-                        && pos - tCutPos < (size_t)tCutOld) ? 1 : 0;
+                        && pos - tCutPos < (size_t)tCutOld
+                        && pos - tCutPos < tCutR) /* WA10-VARC */
+                        ? 1 : 0;
                     /* LG7-FOCC: initial-run landing stored iff
                      * all three tier slots empty (s06e09 @236654
                      * cd177 old244 occ3/2/1 all ~0; forbidden
@@ -16671,6 +16683,21 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     if (!full4_suppress)
                         lzmesh_i5_direct(big, small, src, size, pos, hb,
                                          last_end, &i5md, i5m, i5ts);
+                    else if (pos + 8u <= size && tCutLive) {
+                        /* LG9-VG: per-tier guarded landing store (VF rules) */
+                        uint64_t w8v = lzmesh_wl_ld64(src + pos);
+                        uint32_t vh1 = lzmesh_u2_h1(w8v & 0xFFFFFFFFFFFFFFull, hb);
+                        uint32_t vh2 = lzmesh_u2_h2(w8v & 0xFFFFFFFFFFull, hb);
+                        uint32_t vh3 = lzmesh_u2_h3((uint32_t)(w8v & 0xFFFFFFu));
+                        size_t vcd = pos - tCutPos;
+                        if (i5md.h1 && vcd >= 32u && small[vh3] != 0xFFFFFFFFu)
+                            big[vh1] = (uint32_t)pos;
+                        if (big[vh2] == 0xFFFFFFFFu || pos - big[vh2] >= 32768u) /* LG9-VG2 */
+                            big[vh2] = (uint32_t)pos;
+                        if (vcd >= 100u /* LG9-VH3 */
+                            && (small[vh3] == 0xFFFFFFFFu || pos - small[vh3] >= 65536u))
+                            small[vh3] = (uint32_t)pos;
+                    }
                 }
                 if (pos + step > size)
                     step = size - pos;
@@ -16690,6 +16717,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     step = size - pos;
             }
             } /* R12-H123-H4: end L1-skip else (L5/L9 stock) */
+            tLastStep = step; /* WA10-VARE */
             litrun += (uint32_t)step;
             globrun += (uint32_t)step; /* F1 */
             pos += step;
@@ -16704,6 +16732,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         {
             int rep = cis_rep;
             unsigned slot = 0u;
+            tLastStep = 0u; /* WA10-VARE */
             /* T4-TRACE (LANE-T4): per-take parse path. */
             if (r6_t4tr)
                 LZMESH_TRACE(stderr,
@@ -16996,7 +17025,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             }
             ins = end;
             if (bf_lo == ~(size_t)0u) bf_lo = end; /* LG2-D */
-            last_m = m; /* I3: track most recent take span (L1 hide) */
+            last_m = j4_hit ? j4_qpos : m; /* LG9-VHID2: I3 track (L1 hide) */
             last_end = end;
             last_rep = cis_rep;
             /* VEB: forward-mark next take start (tiling: start[k+1]=end[k];
@@ -17063,8 +17092,22 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 int pmx_suppress = (level == 9 && clen >= 6u
                     && litrun >= 1u && litrun <= 2u
                     && tArmCb == tArmB - 1u);
+                /* LG10-G7p (replaces WRAW6-G5 + WA9-PMX suppress):
+                 * prosp fire audit (34 labeled first/causative fires,
+                 * tokb==apple blk cnt at div): pmx region (Cb==B-1,
+                 * lit1..2, clen>=6) fires iff tokb<=4000&clen>=15 or
+                 * lenb>=2500&(clen>=14||REP); else fires iff overshoot
+                 * ob>=3, or clen<=3 at Cb==B-1, or dM>=0. Waraw-e09
+                 * 128 ident breaks0 vs step0+ww; subset383 67/67. */
+                int lg10_ob = (int)tArmCb + (int)litrun - ((int)tArmB - 1);
+                int lg10_dM = (int)tArmS + (int)tCost - (int)tArmM;
+                int lg10_g7 = pmx_suppress
+                    ? ((tTokb <= 4000u && clen >= 15u)
+                       || (tLenb >= 2500u && (clen >= 14u || cis_rep)))
+                    : (lg10_ob >= 3 || (clen <= 3u && tArmCb == tArmB - 1u)
+                       || lg10_dM >= 0);
                 if ((level == 1
-                     || (level == 9 && tLenb >= 128u && !pmx_suppress)
+                     || (level == 9 && tLenb >= 128u && lg10_g7)
                      || (!cis_rep && clen < 6u /* LSTAR */))
                     && tArmCb + litrun > tArmB - 1u)
                     fire = 1; /* LG3-VE2: L1 prospective unrestricted */
@@ -17085,6 +17128,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     fire = 1; /* S_new + cn > M */
                 if (fire) {
                     tCutOld = tArmOld; /* FULL4 */
+                    tCutR = tCutOld; /* WA10-VARC neutral (take-end cut) */
                     tCutPos = tArmAnchor;
                     tCutLive = 1;
                     if (wa_tiled_ncut < 8192u)
@@ -17102,6 +17146,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             tB2 = lzmesh_u3_budget_for(tBlk);
             if (tCb2 >= tB2 || tTokb >= 16384u || tLenb >= 16384u) {
                 tCutOld = 1u + (litrun >> 8); /* FULL4 */
+                tCutR = tCutOld; /* WA10-VARC neutral (take-end cut) */
                 tCutPos = pos + (size_t)clen;
                 tCutLive = 1;
                 if (wa_tiled_ncut < 8192u)
@@ -17184,6 +17229,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     uint32_t cut_oldstep = 0u; /* FULL4: step at latest cut-reset (L5) */
     int lg4_prime = 0;
     int lg4_firsttake = 0;
+    size_t wb_rnext = 0u, wb_rcur = 0u; /* WA10-VARB pending-probe residual */
+    size_t wb_laststep = 0u; /* WA10-VARD: last miss-step size (0=take) */
     int qbr_cutlive = (cuts != NULL && ncut > 0u) ? 1 : 0;
     int r6_t4tr = lzmesh_t4_trace_on();
     unsigned j;
@@ -17235,7 +17282,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                         break;
                     }
                 cut_oldstep = 1u + (litrun >> 8); /* FULL4 */
-                litrun = 0u;
+                wb_rcur = wb_rnext; wb_rnext = 0u;
+                litrun = wb_laststep ? (uint32_t)(pos - cuts[nh - 1u]) : 0u; /* WA10-VARD */
                 desert_eval = 0; /* WA-DESERT3 */
                 desert_dense = 0;
                 ncut_seen = nh;
@@ -17249,8 +17297,11 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             uint64_t w8;
             /* LG4-C: first two queries after a lit-gap cut miss
              * (block-start prime; see cutlg mask in driver). */
-            if (lg4_prime > 0) { chave = 0; lg4_prime--; }
-            else if (pos + LZMESH_U37_MINREP > size || pos + 9u > size) {
+            /* WA10-VARF: prime decline OFF (hybrid walk already skips
+             * cut..q queries; the 2-query prime double-skips blkstart
+             * takes at cut+0/+1: s44/s64-e05, s37/s30/s69-e09). */
+            (void)lg4_prime;
+            if (pos + LZMESH_U37_MINREP > size || pos + 9u > size) {
                 chave = 0;
             } else {
                 w8 = lzmesh_wl_ld64(src + pos);
@@ -17405,13 +17456,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 if (desert_dense)
                     step = 1u;
             }
-            if (qbr_cutlive) {
-                size_t ci = ncut_seen;
-                while (ci < ncut && cuts[ci] <= pos)
-                    ci++;
-                if (ci < ncut && pos + step > cuts[ci])
-                    step = cuts[ci] - pos;
-            }
+            /* WA10-VARD: no clamp at cuts (pending probe carries over) */
             /* I4 FIX-B: skip-walk store IS a flush trigger (K2 FIFO);
              * empty drains skipped (V-drain). */
             if (k2q.n != 0u)
@@ -17448,7 +17493,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                                       && (size_t)litrun == f3cd
                                       && f3cd < (size_t)cut_oldstep
                                       && (f3cd > 64u
-                                          || 2u * f3cd < (size_t)cut_oldstep + 12u))
+                                          || 2u * f3cd < (size_t)cut_oldstep + 12u)
+                                      && f3cd < wb_rcur /* WA10-VARB: landed iff cd>=r */)
                         ? 1 : 0;
                 }
                 /* LG7-FOCC: L5 twin (all-tier-empty only; any-tier
@@ -17464,12 +17510,47 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 }
                 if (!full4_suppress)
                     lzmesh_u37_g6_store(big, small, src, size, pos, hb);
+                else if (pos == cuts[ncut_seen - 1u]) { /* LG9-VG8: cd0 init-store, h2 guarded */
+                    if (pos + 8u <= size) {
+                        uint64_t w8v = lzmesh_wl_ld64(src + pos);
+                        uint32_t vh1 = lzmesh_u2_h1(w8v & 0xFFFFFFFFFFFFFFull, hb);
+                        uint32_t vh2 = lzmesh_u2_h2(w8v & 0xFFFFFFFFFFull, hb);
+                        uint32_t vh3 = lzmesh_u2_h3((uint32_t)(w8v & 0xFFFFFFu));
+                        lzmesh_g6_vset(vh2);
+                        lzmesh_g6_vset(vh1);
+                        big[vh1] = (uint32_t)pos;
+                        if (big[vh2] == 0xFFFFFFFFu || pos - big[vh2] < 16384u || pos - big[vh2] >= 32768u) /* LG9-VG10 */
+                            big[vh2] = (uint32_t)pos;
+                        small[vh3] = (uint32_t)pos;
+                    } else
+                        lzmesh_u37_g6_store(big, small, src, size, pos, hb);
+                }
+                else if (pos + 8u <= size) {
+                    /* LG9-VE: per-tier guarded landing store. h1/h3 legs
+                     * iff cd>=40; h2 leg iff occupant empty/age>=65536;
+                     * h3 leg additionally iff occupant empty/age>=65536. */
+                    uint64_t w8v = lzmesh_wl_ld64(src + pos);
+                    uint32_t vh1 = lzmesh_u2_h1(w8v & 0xFFFFFFFFFFFFFFull, hb);
+                    uint32_t vh2 = lzmesh_u2_h2(w8v & 0xFFFFFFFFFFull, hb);
+                    uint32_t vh3 = lzmesh_u2_h3((uint32_t)(w8v & 0xFFFFFFu));
+                    size_t vcd = pos - cuts[ncut_seen - 1u];
+                    lzmesh_g6_vset(vh2);
+                    lzmesh_g6_vset(vh1);
+                    if (vcd == 0u || (vcd >= 32u && small[vh3] != 0xFFFFFFFFu)) /* LG9-VF+VG6 */
+                        big[vh1] = (uint32_t)pos;
+                    if (big[vh2] == 0xFFFFFFFFu || (vcd > 0u && pos - big[vh2] >= 32768u)) /* LG9-VG5: cd0 iff empty */
+                        big[vh2] = (uint32_t)pos;
+                    if ((vcd == 0u || vcd >= 100u /* LG9-VH3+VG6 */)
+                        && (small[vh3] == 0xFFFFFFFFu || pos - small[vh3] >= 65536u || vcd == 0u))
+                        small[vh3] = (uint32_t)pos;
+                }
                 l5vis[pos] = 1u; /* WA4-VISWIN5 mark */
             }
             if (pos + step > size)
                 step = size - pos;
             litrun += (uint32_t)step;
             globrun += (uint32_t)step; /* F1 */
+            wb_laststep = step; /* WA10-VARD */
             pos += step;
             continue;
         }
@@ -17480,6 +17561,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         {
             int rep = cis_rep;
             unsigned slot = 0u;
+            wb_laststep = 0u; /* WA10-VARD */
             /* T4-TRACE (LANE-T4): per-take parse path. */
             if (r6_t4tr)
                 LZMESH_TRACE(stderr,
@@ -19778,7 +19860,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             } else {
                 if (lzmesh_u4_pad0_one(distc, k))
                     fld |= 1u;
-                if (sufbits[k] == 0u)
+                if (sufbits[k] == 0u && (lastS[k] == 1u || (s3_ok & (1u << k)) != 0u)) /* LG9-VH2 */
                     fld |= lzmesh_pack1_btab(lastL[k], kk);
                 /* XL-RAZOR (1.0.1): X-E01RAZOR (B-TAB row lastL=1,
                  * kk 6,7 = bit0) REMOVED. Firing census over full
@@ -22364,9 +22446,9 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
                             && ((size_t)B - (size_t)Cb_new < 1280u
                                 || (toks[i + 1u].litrun >= 8192u
-                                    && (toks[i].mlen <= 5u
+                                    && (toks[i].mlen <= 8u /* WRAW6-SEA8 */
                                         || (toks[i].mlen <= 20u
-                                            && toks[i + 1u].litrun >= 49152u))))) /* exactall-wraw5: lenb<=32 gate -> lit>=49152. Traced raw3 s00 i9840: prevmlen8 lenb494, next sea lit50979 rem33946 -- oracle appends + P-cuts mid-sea@730900, lenb band cut before sea. mixseg384k anchor (prev10 lit32812) oracle cuts before sea: threshold 49152 keeps pin230308 exact (32768 variant changed mixseg to 230321). Census gains retained 54/54, TierA 240/240. */
+                                            && (lenb <= 32u || toks[i + 1u].litrun >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))))) /* exactall-wraw5: lenb<=32 gate -> lit>=49152. Traced raw3 s00 i9840: prevmlen8 lenb494, next sea lit50979 rem33946 -- oracle appends + P-cuts mid-sea@730900, lenb band cut before sea. mixseg384k anchor (prev10 lit32812) oracle cuts before sea: threshold 49152 keeps pin230308 exact (32768 variant changed mixseg to 230321). Census gains retained 54/54, TierA 240/240. */
                         /* LG6-AREP: REP twin (prediction mirrors the
                          * sea-entry REP leg; prevmlen/lenb band as
                          * LG5-A1). */
@@ -22375,7 +22457,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].litrun >= 8192u
                             && (toks[i].mlen <= 5u
                                 || (toks[i].mlen <= 20u
-                                    && toks[i + 1u].litrun >= 49152u))))) /* WA6-B3PM + LG5-A1 + LG6-AREP; exactall-wraw5: REP twin lenb -> lit>=49152 (il370 i3285 prev7 lenb47 sea lit70013 REP, oracle appends+P-cuts@182703 rem12328; mixseg pin preserved at 49152) */
+                                    && (lenb <= 32u || toks[i + 1u].litrun >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))))) /* WA6-B3PM + LG5-A1 + LG6-AREP; exactall-wraw5: REP twin lenb -> lit>=49152 (il370 i3285 prev7 lenb47 sea lit70013 REP, oracle appends+P-cuts@182703 rem12328; mixseg pin preserved at 49152) */
                     seacut = 1;
                 /* WA6-B3PM: widened leg gated on anchor-token
                  * mlen<=5 (oracle census7+battery e05/e09 mlen>=6
