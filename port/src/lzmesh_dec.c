@@ -1169,58 +1169,18 @@ static int lz_u6h_read_bits(struct lz_u3_lane *lane, uint32_t nbits,
     return LZ_U3_OK;
 }
 
-/* Canonical table build (S3.7): lengths[nsym], maxlen 5/10, tab[1<<maxlen]
- * via table-index (no tree-walk). Entry (len<<8)|sym, 0 = invalid.
- * Gates: lens<=maxlen, Kraft 10-bit-norm==1024 (u2), degenerate
- * single-len-1 -> full table maps the used symbol (G-u6h-DUP: both 1-bit
- * patterns decode it; robust to unknown dummy index, S3.2 single-value
- * accept; other single-nonzero incl len10-sum1 reject per S3.8). */
-static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
-                        uint16_t *tab, uint32_t tab_n) {
-    uint32_t s;
-    uint32_t i;
-    uint32_t len;
+/* perfdec8: Kraft/degenerate/scatter tail of lz_u6h_build, factored out
+ * so the substream main-table site can fuse its pass1 into the lengths
+ * fill loop (see lz_u6h_substream). Same ncount/nz inputs => same sum,
+ * same FAILs in the same order, same tab contents, same complete-code
+ * theorem (Kraft==1024 => every cell written exactly once). */
+static int lz_u6h_scatter_apply(const uint32_t *ncount, const uint16_t *nz,
+                                uint32_t nz_n, uint32_t maxlen,
+                                uint16_t *tab, uint32_t tab_n) {
     uint32_t sum = (uint32_t)0;
+    uint32_t len;
+    uint32_t i;
     uint32_t code;
-    uint32_t ncount[11];
-    /* perfdec4: packed nonzero list (entry = (len<<8)|sym, the exact tab
-     * value). Replaces the old lens[256] copy + second full pass over
-     * lens[] in the scatter: pass 1 reads lengths[] once, the scatter
-     * walks only nonzero symbols. Same ncount/Kraft/FAILs, same codes. */
-    uint16_t nz[256];
-    uint32_t nz_n = (uint32_t)0;
-    if (lengths == NULL || tab == NULL || nsym == (uint32_t)0 ||
-        nsym > (uint32_t)256 || maxlen == (uint32_t)0 || maxlen > (uint32_t)10 ||
-        tab_n != ((uint32_t)1 << maxlen)) {
-        return LZ_U3_FAIL;
-    }
-    /* R25-TL5D-B2a: tab zeroing DELETED (was tab_n stores). D1's complete-code
-     * theorem: Kraft==1024 => scatter writes every cell exactly once; the
-     * degenerate leg fills all tab_n cells. Every success path fully
-     * overwrites tab, so pre-zeroing is dead; FAIL paths leave tab
-     * unobserved (caller stack, verdict-only). Battery-verified. */
-    for (i = (uint32_t)0; i < (uint32_t)11; i++) {
-        ncount[i] = (uint32_t)0;
-    }
-    for (s = (uint32_t)0; s < nsym; s++) {
-        uint32_t l = (uint32_t)lengths[s];
-        if (l > maxlen) {
-            return LZ_U3_FAIL;
-        }
-        /* Branchless nz append: the store lands at nz[nz_n] even for
-         * l==0 (entry |s, overwritten by the next nonzero sym; index
-         * nz_n <= s <= 255 always in-bounds) and nz_n/ncount advance
-         * unconditionally (ncount[0] is never read: Kraft/first loops
-         * start at len 1). Degenerate leg reads nz[0] directly.
-         * Same nz list contents/order as the branched form. */
-        nz[nz_n] = (uint16_t)((l << 8) | s);
-        nz_n += (l != (uint32_t)0) ? (uint32_t)1 : (uint32_t)0;
-        ncount[l]++;
-    }
-    /* R24-TL5D-B1: ncount fused into the pass above (was a separate
-     * 256-pass) + Kraft sum from ncount (11 iters, was per-sym shifts).
-     * Same sum (u32 addition commutes; identical shift addends), same
-     * FAILs (maxlen/nonzero/degenerate legs untouched). */
     for (len = (uint32_t)1; len <= (uint32_t)10; len++) {
         sum += ncount[len] << (10 - len);
     }
@@ -1327,6 +1287,59 @@ static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
         }
     }
     return LZ_U3_OK;
+}
+
+/* Canonical table build (S3.7): lengths[nsym], maxlen 5/10, tab[1<<maxlen]
+ * via table-index (no tree-walk). Entry (len<<8)|sym, 0 = invalid.
+ * Gates: lens<=maxlen, Kraft 10-bit-norm==1024 (u2), degenerate
+ * single-len-1 -> full table maps the used symbol (G-u6h-DUP: both 1-bit
+ * patterns decode it; robust to unknown dummy index, S3.2 single-value
+ * accept; other single-nonzero incl len10-sum1 reject per S3.8). */
+static int lz_u6h_build(const uint8_t *lengths, uint32_t nsym, uint32_t maxlen,
+                        uint16_t *tab, uint32_t tab_n) {
+    uint32_t s;
+    uint32_t i;
+    uint32_t ncount[11];
+    /* perfdec4: packed nonzero list (entry = (len<<8)|sym, the exact tab
+     * value). Replaces the old lens[256] copy + second full pass over
+     * lens[] in the scatter: pass 1 reads lengths[] once, the scatter
+     * walks only nonzero symbols. Same ncount/Kraft/FAILs, same codes. */
+    uint16_t nz[256];
+    uint32_t nz_n = (uint32_t)0;
+    if (lengths == NULL || tab == NULL || nsym == (uint32_t)0 ||
+        nsym > (uint32_t)256 || maxlen == (uint32_t)0 || maxlen > (uint32_t)10 ||
+        tab_n != ((uint32_t)1 << maxlen)) {
+        return LZ_U3_FAIL;
+    }
+    /* R25-TL5D-B2a: tab zeroing DELETED (was tab_n stores). D1's complete-code
+     * theorem: Kraft==1024 => scatter writes every cell exactly once; the
+     * degenerate leg fills all tab_n cells. Every success path fully
+     * overwrites tab, so pre-zeroing is dead; FAIL paths leave tab
+     * unobserved (caller stack, verdict-only). Battery-verified. */
+    for (i = (uint32_t)0; i < (uint32_t)11; i++) {
+        ncount[i] = (uint32_t)0;
+    }
+    for (s = (uint32_t)0; s < nsym; s++) {
+        uint32_t l = (uint32_t)lengths[s];
+        if (l > maxlen) {
+            return LZ_U3_FAIL;
+        }
+        /* Branchless nz append: the store lands at nz[nz_n] even for
+         * l==0 (entry |s, overwritten by the next nonzero sym; index
+         * nz_n <= s <= 255 always in-bounds) and nz_n/ncount advance
+         * unconditionally (ncount[0] is never read: Kraft/first loops
+         * start at len 1). Degenerate leg reads nz[0] directly.
+         * Same nz list contents/order as the branched form. */
+        nz[nz_n] = (uint16_t)((l << 8) | s);
+        nz_n += (l != (uint32_t)0) ? (uint32_t)1 : (uint32_t)0;
+        ncount[l]++;
+    }
+    /* R24-TL5D-B1: ncount fused into the pass above (was a separate
+     * 256-pass) + Kraft sum from ncount (11 iters, was per-sym shifts).
+     * Same sum (u32 addition commutes; identical shift addends), same
+     * FAILs (maxlen/nonzero/degenerate legs untouched). The Kraft/
+     * degenerate/scatter tail lives in lz_u6h_scatter_apply (perfdec8). */
+    return lz_u6h_scatter_apply(ncount, nz, nz_n, maxlen, tab, tab_n);
 }
 
 /* Decode one symbol via maxlen-bit table peek; consumes len bits
@@ -1592,7 +1605,6 @@ __attribute__((noinline)) static int lz_u6h_substream(struct lz_u3_lanes *lanes,
                             uint8_t *out) {
     uint8_t meta_lens[11];
     uint16_t meta_tab[32];
-    uint8_t main_lens[256];
     uint16_t main_tab[1024];
     uint8_t tmp[256];
     /* P6-symphoist: hoisted per-lane caps (p/bs_end invariant across the
@@ -1801,33 +1813,52 @@ __attribute__((noinline)) static int lz_u6h_substream(struct lz_u3_lanes *lanes,
         }
         tmp[i] = (uint8_t)v;
     }
-    for (i = (uint32_t)0; i < (uint32_t)256; i++) {
-        main_lens[i] = (uint8_t)0;
-    }
-    /* perfdec4: maxmain fused into the fill loop (was a separate
-     * 256-scan over main_lens). Unused syms are 0 and cannot raise the
-     * max, so the fused value is identical. */
-    pos = (uint32_t)0;
-    for (g = (uint32_t)0; g < (uint32_t)32; g++) {
-        if (((bitmap >> g) & (uint32_t)1) == (uint32_t)0) {
-            continue;
+    /* perfdec8: main-table pass1 fused into the fill loop (was: zero
+     * 256 + fill + build's own 256-scan). Fill visits syms in ascending
+     * order (g then k), skipping bitmap-absent groups whose syms are 0;
+     * zero syms contribute only ncount[0], which no reader touches
+     * (Kraft/first loops start at len 1), so ncount (len>=1) and the nz
+     * list (nonzero syms, sym order, (len<<8)|sym entries) are identical
+     * to build's pass1, and maxmain is the same fused max as perfdec4.
+     * FAIL order preserved: maxlen_ok(maxmain) FAIL precedes the
+     * Kraft/degenerate FAILs in lz_u6h_scatter_apply exactly as it
+     * preceded lz_u6h_build; build's l>maxlen pass1 FAIL was dead here
+     * (any mv>10 already FAILs at maxlen_ok). Constants (nsym 256,
+     * maxlen 10, tab_n 1024, non-NULL tab) make build's entry guards
+     * vacuous at this site, so the scatter tail is called directly. */
+    {
+        uint32_t ncount[11];
+        uint16_t nz[256];
+        uint32_t nz_n = (uint32_t)0;
+        for (i = (uint32_t)0; i < (uint32_t)11; i++) {
+            ncount[i] = (uint32_t)0;
         }
-        for (k = (uint32_t)0; k < (uint32_t)8; k++) {
-            uint32_t mv = (uint32_t)tmp[pos++];
-            main_lens[8 * g + k] = (uint8_t)mv;
-            if (mv > maxmain) {
-                maxmain = mv;
+        pos = (uint32_t)0;
+        for (g = (uint32_t)0; g < (uint32_t)32; g++) {
+            if (((bitmap >> g) & (uint32_t)1) == (uint32_t)0) {
+                continue;
+            }
+            for (k = (uint32_t)0; k < (uint32_t)8; k++) {
+                uint32_t mv = (uint32_t)tmp[pos++];
+                uint32_t sym = 8 * g + k;
+                /* Branchless nz append, as in lz_u6h_build pass1. */
+                nz[nz_n] = (uint16_t)((mv << 8) | sym);
+                nz_n += (mv != (uint32_t)0) ? (uint32_t)1 : (uint32_t)0;
+                ncount[mv]++;
+                if (mv > maxmain) {
+                    maxmain = mv;
+                }
             }
         }
-    }
-    if (lz_u2_maxlen_ok(maxmain, 0) != LZ_U2_OK) {
-        lz_u6h_sync_bitpos(lanes, bpos);
-        return LZ_U3_FAIL; /* main cap 10 (vacuous via meta) */
-    }
-    if (lz_u6h_build(main_lens, (uint32_t)256, (uint32_t)10, main_tab,
-                     (uint32_t)1024) != LZ_U3_OK) {
-        lz_u6h_sync_bitpos(lanes, bpos);
-        return LZ_U3_FAIL;
+        if (lz_u2_maxlen_ok(maxmain, 0) != LZ_U2_OK) {
+            lz_u6h_sync_bitpos(lanes, bpos);
+            return LZ_U3_FAIL; /* main cap 10 (vacuous via meta) */
+        }
+        if (lz_u6h_scatter_apply(ncount, nz, nz_n, (uint32_t)10, main_tab,
+                                 (uint32_t)1024) != LZ_U3_OK) {
+            lz_u6h_sync_bitpos(lanes, bpos);
+            return LZ_U3_FAIL;
+        }
     }
     li = (uint32_t)0;
     /* P10-symdec: guard-once + x8 rounds, same shape as the meta loop
