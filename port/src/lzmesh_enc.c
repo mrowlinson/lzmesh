@@ -16967,9 +16967,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (!chal_win && !pre_stored && !cis_rep)
                     lzmesh_i5_direct(big, small, src, size, (j4_hit ? j4_qpos : m), hb, 0u,
                                      &i5md, i5m, i5ts);
-                if (i5v != NULL) {
+                if (i5v != NULL && !j4_hit) {
                     i5v[m] = 1u;
-                }
+                } /* WA11-VJ4MARK: J4 backext m unqueried: no visited mark */
                 t4e.ins = ins;
                 t4e.m = m;
                 t4e.end = end;
@@ -17013,9 +17013,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                               size, (j4_hit ? j4_qpos : m), hb, level, stored);
                 }
                 /* HOT-S2d-i5m: i5m take-m mark DELETED (i5v kept). */
-                if (i5v != NULL) { /* I5: take-m is visited */
+                if (i5v != NULL && !j4_hit) { /* I5: take-m is visited */
                     i5v[m] = 1u;
-                }
+                } /* WA11-VJ4MARK */
                 if (lzmesh_i5_on(level)) /* I5: cond span + h2 windows */
                     lzmesh_i5_catchup(head, prev, big, small, vis, src,
                                       size, ins, m, end, hb, level,
@@ -17037,8 +17037,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * R17-TL9: outline helper (1 bl, base-identical shape). */
             if (level == 9 && i5md.ycon != NULL) {
                 size_t hi = (end < size) ? end : size - 1u;
-                if (hi >= m)
-                    lzmesh_r17_yf_mark(i5md.ycon + m, hi - m + 1u);
+                size_t ylo = j4_hit ? j4_qpos : m; /* WA11-VJ4MARK: backext region unconsumed */
+                if (hi >= ylo)
+                    lzmesh_r17_yf_mark(i5md.ycon + ylo, hi - ylo + 1u);
             }
         }
         if (tiled_on) {
@@ -17118,9 +17119,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     ? ((tTokb <= 4000u && clen >= 15u)
                        || (tLenb >= 2500u && (clen >= 14u || cis_rep)))
                     : (lg10_ob >= 3 || (clen <= 3u && tArmCb == tArmB - 1u)
-                       || lg10_dM >= 0);
+                       || lg10_dM >= 0
+                       || (clen == 2u && cis_rep && tLenb >= 90u && cdist >= 400u)); /* WA11-PMY2REP */
                 if ((level == 1
-                     || (level == 9 && tLenb >= 128u && lg10_g7)
+                     || (level == 9 && (tLenb >= 128u || (clen == 2u && cis_rep && tLenb >= 90u && cdist >= 400u)) && lg10_g7) /* WA11-PMY2REP */
                      || (!cis_rep && clen < 6u /* LSTAR */))
                     && tArmCb + litrun > tArmB - 1u
                     && !lg11_s21suppress)
@@ -22615,7 +22617,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                      * s00blk9/s02blk5 REP-anchor joins). */
                     || (level == 5 && !toks[i + 1u].is_new
                         && ((blk == 0u && Cb_new == B - 1u)
-                            || (lenb >= 4096u && !toks[i].is_new)))
+                            || (lenb >= 4096u && !toks[i].is_new)
+                            || (toks[i + 1u].mlen == 2u && lenb >= 90u && toks[i + 1u].dist >= 400u))) /* WA11-PMY2REP */
                     || (level == 5 && toks[i + 1u].is_new
                         && toks[i].is_new && lenb >= 32u
                         && toks[i + 1u].dist >= 2048u
