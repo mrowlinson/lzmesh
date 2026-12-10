@@ -22661,6 +22661,17 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 /* LG11-VTK5: sum-1 equality arm (s46alpha blk8).
                  * 660 ident sig events FP0 (3 tiers, last-iter). */
                 cut = 1;
+            } else if (!seacut && !pmb_join && !toks[i + 1u].is_new
+                && tokb >= 9000u && tokb <= 10000u && lenb <= 1000u && toks[i + 1u].dist != 1u && toks[i + 1u].litrun >= 1u
+                && S_new + cn + 5u
+                    + lzmesh_h3_tok_esc(toks[i + 1u].litrun, toks[i + 1u].mlen, 1)
+                    - esc[i + 1u] > M) {
+                /* exactall-wraw7 REP-FRESH: projected fresh-block cost
+                 * (recents reset {1,1,1,1}) for REP-next tokens: oracle
+                 * mints at REP-flip sites (sel0/1 framings, tok-synced
+                 * harvest FM7/7, lit>=1 gate: false joins lit0 long-REP
+                 * 396/528 excluded). Integrated by exactall-wraw8. */
+                cut = 1;
             } else if (!seacut && Cb_new + toks[i + 1u].litrun > B - 1u
                 && (level == 1
                     /* LG8-PROSP: L5 REP-next fires at blk0 with
