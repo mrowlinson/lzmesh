@@ -1533,6 +1533,47 @@ static inline uint32_t lz_u6h_peek32(const uint8_t *p, size_t byte_off) {
         (ck) = (ck) + (size_t)(te >> 8);                                       \
         v = te & (uint32_t)0xFF;                                               \
     } while (0)
+/* perfdec5: quad-symbol unchecked decode on one u64 peek (4 syms per
+ * lane-load vs DEC2's 2 per u32 load). Caller proves the per-sym
+ * unchecked guard for all 4 symbols: (pos>>3)+8 <= cap_bytes at group
+ * start (single ld64, budget margin 8) and pos+4*maxlen <= cap_bits
+ * (bit leg). Window math: sh<=7, lens<=maxlen<=10 => 4th sym reads
+ * bits [sh+len1+len2+len3, +len4) with end <= 7+40=47 < 64, so one
+ * word serves all 4. Same tab/symbols/cursors as 4x sequential DEC;
+ * DEC4A loads w4, B/C/D reuse it via sh4 (lane-sequential, w4/sh4
+ * reused across lanes by the caller). */
+static inline uint64_t lz_u6h_peek64(const uint8_t *p, size_t byte_off) {
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    return (uint64_t)p[byte_off] |
+           ((uint64_t)p[byte_off + (size_t)1] << 8) |
+           ((uint64_t)p[byte_off + (size_t)2] << 16) |
+           ((uint64_t)p[byte_off + (size_t)3] << 24) |
+           ((uint64_t)p[byte_off + (size_t)4] << 32) |
+           ((uint64_t)p[byte_off + (size_t)5] << 40) |
+           ((uint64_t)p[byte_off + (size_t)6] << 48) |
+           ((uint64_t)p[byte_off + (size_t)7] << 56);
+#else
+    return lz_u3_mc_ld64(p + byte_off);
+#endif
+}
+#define LZ_U6H_DEC4A(qk, ck, tab, maxlen, mask)                                \
+    do {                                                                       \
+        size_t tpos = (ck);                                                    \
+        uint32_t tsh = (uint32_t)(tpos & (size_t)7);                           \
+        uint32_t te;                                                           \
+        w4 = lz_u6h_peek64((qk), tpos >> 3);                                   \
+        te = (tab)[(uint32_t)((w4 >> tsh) & (mask))];                          \
+        (ck) = tpos + (size_t)(te >> 8);                                       \
+        v = te & (uint32_t)0xFF;                                               \
+        sh4 = tsh + (te >> 8);                                                 \
+    } while (0)
+#define LZ_U6H_DEC4B(ck, tab, maxlen, mask)                                    \
+    do {                                                                       \
+        uint32_t te = (tab)[(uint32_t)((w4 >> sh4) & (mask))];                 \
+        (ck) = (ck) + (size_t)(te >> 8);                                       \
+        v = te & (uint32_t)0xFF;                                               \
+        sh4 += (te >> 8);                                                      \
+    } while (0)
 #define LZ_U6H_V10FAIL()                                                       \
     do {                                                                       \
         LZ_U6H_WB8();                                                          \
@@ -1792,8 +1833,120 @@ __attribute__((noinline)) static int lz_u6h_substream(struct lz_u3_lanes *lanes,
     /* P10-symdec: guard-once + x8 rounds, same shape as the meta loop
      * above (maxlen 10, mask 0x3FF, no v>10 check). */
     i = (uint32_t)0;
-    /* R2-V2: re-guard loop, same shape as the meta loop above. */
+    /* R2-V2: re-guard loop, same shape as the meta loop above.
+     * perfdec5: DEC4 phase first (margin-8 budget, 32 syms/iter =
+     * 4/lane on one u64 peek per lane-group); falls through to the
+     * DEC2 phase (margin 4) when no full DEC4 group is provable,
+     * then to the checked tail. Same round-robin lane order and
+     * symbols as the DEC2 rounds (lane k takes syms k,k+8,k+16,k+24
+     * of each 32-block); bpos writeback between phases mirrors the
+     * DEC2 rounds (c0..c7 locals, never address-taken). */
     for (;;) {
+        size_t npre8 = (size_t)count - (size_t)i;
+        size_t rounds32;
+        int k8;
+        for (k8 = 0; k8 < 8; k8++) {
+            size_t lim = (size_t)k8 + (size_t)8 *
+                lz_u6h_unchecked_budget(lp[k8], bpos[k8], cap_bits[k8],
+                                        cap_bytes[k8], (uint32_t)10,
+                                        (uint32_t)8);
+            if (lim < npre8) {
+                npre8 = lim;
+            }
+        }
+        rounds32 = npre8 / (size_t)32;
+        if (rounds32 > (size_t)0) {
+            const uint8_t *q0 = lp[0];
+            const uint8_t *q1 = lp[1];
+            const uint8_t *q2 = lp[2];
+            const uint8_t *q3 = lp[3];
+            const uint8_t *q4 = lp[4];
+            const uint8_t *q5 = lp[5];
+            const uint8_t *q6 = lp[6];
+            const uint8_t *q7 = lp[7];
+            size_t c0 = bpos[0];
+            size_t c1 = bpos[1];
+            size_t c2 = bpos[2];
+            size_t c3 = bpos[3];
+            size_t c4 = bpos[4];
+            size_t c5 = bpos[5];
+            size_t c6 = bpos[6];
+            size_t c7 = bpos[7];
+            size_t r;
+            uint32_t v;
+            uint64_t w4 = (uint64_t)0;
+            uint32_t sh4 = (uint32_t)0;
+            for (r = (size_t)0; r < rounds32; r++) {
+                size_t r32 = (size_t)i + r * (size_t)32;
+                LZ_U6H_DEC4A(q0, c0, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)0] = (uint8_t)v;
+                LZ_U6H_DEC4B(c0, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)8] = (uint8_t)v;
+                LZ_U6H_DEC4B(c0, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)16] = (uint8_t)v;
+                LZ_U6H_DEC4B(c0, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)24] = (uint8_t)v;
+                LZ_U6H_DEC4A(q1, c1, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)1] = (uint8_t)v;
+                LZ_U6H_DEC4B(c1, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)9] = (uint8_t)v;
+                LZ_U6H_DEC4B(c1, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)17] = (uint8_t)v;
+                LZ_U6H_DEC4B(c1, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)25] = (uint8_t)v;
+                LZ_U6H_DEC4A(q2, c2, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)2] = (uint8_t)v;
+                LZ_U6H_DEC4B(c2, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)10] = (uint8_t)v;
+                LZ_U6H_DEC4B(c2, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)18] = (uint8_t)v;
+                LZ_U6H_DEC4B(c2, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)26] = (uint8_t)v;
+                LZ_U6H_DEC4A(q3, c3, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)3] = (uint8_t)v;
+                LZ_U6H_DEC4B(c3, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)11] = (uint8_t)v;
+                LZ_U6H_DEC4B(c3, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)19] = (uint8_t)v;
+                LZ_U6H_DEC4B(c3, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)27] = (uint8_t)v;
+                LZ_U6H_DEC4A(q4, c4, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)4] = (uint8_t)v;
+                LZ_U6H_DEC4B(c4, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)12] = (uint8_t)v;
+                LZ_U6H_DEC4B(c4, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)20] = (uint8_t)v;
+                LZ_U6H_DEC4B(c4, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)28] = (uint8_t)v;
+                LZ_U6H_DEC4A(q5, c5, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)5] = (uint8_t)v;
+                LZ_U6H_DEC4B(c5, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)13] = (uint8_t)v;
+                LZ_U6H_DEC4B(c5, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)21] = (uint8_t)v;
+                LZ_U6H_DEC4B(c5, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)29] = (uint8_t)v;
+                LZ_U6H_DEC4A(q6, c6, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)6] = (uint8_t)v;
+                LZ_U6H_DEC4B(c6, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)14] = (uint8_t)v;
+                LZ_U6H_DEC4B(c6, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)22] = (uint8_t)v;
+                LZ_U6H_DEC4B(c6, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)30] = (uint8_t)v;
+                LZ_U6H_DEC4A(q7, c7, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)7] = (uint8_t)v;
+                LZ_U6H_DEC4B(c7, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)15] = (uint8_t)v;
+                LZ_U6H_DEC4B(c7, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)23] = (uint8_t)v;
+                LZ_U6H_DEC4B(c7, main_tab, (uint32_t)10, (uint32_t)0x3FF);
+                out[r32 + (size_t)31] = (uint8_t)v;
+            }
+            LZ_U6H_WB8();
+            i += (uint32_t)(rounds32 * (size_t)32);
+            continue;
+        }
         size_t npre = (size_t)count - (size_t)i;
         size_t nrounds;
         int k;
@@ -1921,6 +2074,8 @@ __attribute__((noinline)) static int lz_u6h_substream(struct lz_u3_lanes *lanes,
 #undef LZ_U6H_DEC
 #undef LZ_U6H_DEC2A
 #undef LZ_U6H_DEC2B
+#undef LZ_U6H_DEC4A
+#undef LZ_U6H_DEC4B
 #undef LZ_U6H_V10FAIL
 
 /* u6b D-B1: fetch RAW/REPEAT from [9,bo) in fetch order (lit,tok,len,dist
@@ -2325,6 +2480,17 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
     uint32_t r3 = recent[3];
     size_t bitpos[8];
     int bq;
+    /* perfdec5: eq margin guard (fast-loop M=72/K=16 shape): while
+     * margin_ok, the next <=16 tokens' suffix windows + dist reads
+     * are proven in-bounds (every lane (bitpos>>3)+72<=lane_cby at
+     * refresh; <=16 tokens advance any lane <=2 times (lk rotates
+     * with dist_used), <=62 bits < 72B; dist_used+16<=dist_n at
+     * refresh and dist_used advances <=1/token). Checked legs and
+     * FAIL precedence unchanged off-margin; margin legs can only
+     * fire where the checked window leg would have succeeded. */
+    int margin_ok = (int)0;
+    int mdead = (int)0;
+    uint32_t mleft = (uint32_t)0;
     for (bq = 0; bq < 8; bq++) {
         bitpos[bq] = lanes->l[bq].bitpos;
     }
@@ -2350,6 +2516,15 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
         lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
         sel = ((uint32_t)t >> 3) & (uint32_t)7;
         len_f = (uint32_t)t & (uint32_t)7;
+        /* perfdec5: lit_f==0 skip (fast-loop P4 shape): run==0 =>
+         * take==0 and both bounds checks are vacuous under the
+         * lit_used<=lit_n invariant (entry gated, take checked every
+         * non-skip iter) + lit_n<=lit_bound (tok_n>=1 by loop bound).
+         * Same bytes/FAILs; fires only where checks provably pass. */
+        if (lit_f == (uint32_t)0) {
+            run = (uint32_t)0;
+            take = (size_t)0;
+        } else {
         /* (1) lit-len (short inline, escape calls out; same as generic). */
         if (lit_f != (uint32_t)3) {
             run = lit_f;
@@ -2391,8 +2566,17 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
         } else {
             memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
         }
+        } /* perfdec5 lit_f!=0 leg */
         lit_used += (uint32_t)take;
         wblk += take;
+        if (margin_ok != (int)0) {
+            if (mleft != (uint32_t)0) {
+                mleft -= (uint32_t)1;
+            }
+            if (mleft == (uint32_t)0) {
+                margin_ok = (int)0;
+            }
+        }
         /* (3) dist-resolve (ptr-direct; lanes!=NULL by guard).
          * R10-TEXTDEC: rep leg selects+shuffles scalar recents and
          * sets match-len short/esc inline (dedups the two sel<=3
@@ -2424,7 +2608,27 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
             uint32_t sb;
             uint32_t slow3;
             uint32_t suffix = (uint32_t)0;
-            if (dist_used >= dist_n) {
+            /* perfdec5: margin refresh (see prologue proof). Runs
+             * only off-margin; failure marks mdead (checked legs
+             * below govern the rest of the block). */
+            if (margin_ok == (int)0 && mdead == (int)0 &&
+                mleft == (uint32_t)0) {
+                if (dist_used + (uint32_t)16 <= dist_n &&
+                    ((bitpos[0] >> 3) + (size_t)72 <= lane_cby[0]) &&
+                    ((bitpos[1] >> 3) + (size_t)72 <= lane_cby[1]) &&
+                    ((bitpos[2] >> 3) + (size_t)72 <= lane_cby[2]) &&
+                    ((bitpos[3] >> 3) + (size_t)72 <= lane_cby[3]) &&
+                    ((bitpos[4] >> 3) + (size_t)72 <= lane_cby[4]) &&
+                    ((bitpos[5] >> 3) + (size_t)72 <= lane_cby[5]) &&
+                    ((bitpos[6] >> 3) + (size_t)72 <= lane_cby[6]) &&
+                    ((bitpos[7] >> 3) + (size_t)72 <= lane_cby[7])) {
+                    margin_ok = (int)1;
+                    mleft = (uint32_t)16;
+                } else {
+                    mdead = (int)1;
+                }
+            }
+            if (margin_ok == (int)0 && dist_used >= dist_n) {
                 return LZ_U3_FAIL;
             }
             dsym = dist_p[dist_used];
@@ -2438,19 +2642,26 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
                 size_t sbyte;
                 uint32_t ssh;
                 lk = didx & (uint32_t)7;
-                if (lane_p[lk] == NULL) {
+                spos = bitpos[lk];
+                sbyte = spos >> 3;
+                ssh = (uint32_t)(spos & (size_t)7);
+                if (margin_ok != (int)0) {
+                    /* perfdec5: margin-proven window (refresh
+                     * proof above): lane_p non-NULL (cby>=72),
+                     * sbyte+8<=cby, spos+sb<=cbits all hold. */
+                    uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
+                    suffix = (uint32_t)(w64 >> ssh) &
+                        (((uint32_t)1 << sb) - (uint32_t)1);
+                    bitpos[lk] = spos + (size_t)sb;
+                } else if (lane_p[lk] == NULL) {
                     return LZ_U3_FAIL;
-                }
                 /* R10-TEXTDEC: local bitpos (never written back);
                  * window check first: sb<=31 makes sbyte+8<=cby
                  * imply spos+sb<=cbits, so the bounds check runs
                  * only when the window misses (same FAILs, dst
                  * unwritten before either; bitpos<=cbits+31 by
                  * checked-advance induction, so no size_t wrap). */
-                spos = bitpos[lk];
-                sbyte = spos >> 3;
-                ssh = (uint32_t)(spos & (size_t)7);
-                if (sbyte + (size_t)8 <= lane_cby[lk]) {
+                } else if (sbyte + (size_t)8 <= lane_cby[lk]) {
                     uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
                     suffix = (uint32_t)(w64 >> ssh) &
                         (((uint32_t)1 << sb) - (uint32_t)1);
