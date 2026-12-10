@@ -15882,6 +15882,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     size_t tArmAnchor = 0u;
     uint32_t tArmCb = 0u, tArmS = 0u, tArmB = 0u, tArmM = 0u;
     uint32_t tArmOld = 0u; /* FULL4: step at arm-set take end */
+    uint32_t tArmPrevLen = 0u, tArmPrevDist = 0u; /* LG11: anchor take vars */
+    int tArmPrevRep = 0;
     unsigned tArmBlk = 0u;
     if (tiled_on)
         wa_tiled_ncut = 0u;
@@ -16575,7 +16577,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                      * battery-probed). L1 stays 42 (bedded rem42
                      * quad mint; no L1 rem40/41 oracle event found
                      * in 48 battery encodes). */
-                    if (tRem >= (size_t)(level == 1 ? 42u : 40u) /* WA6-T40 */
+                    if (tRem >= 40u /* WA6-T40; LG11-VT40: L1 unified 40 (s25 rem40 mint crossing; ident rem40/41 episodes never cross tP, all tiers) */
                         && tP > pos && tP < size && pos + step >= tP) {
                         tPending = 1; /* WA10-VARE: no step clamp */
                         tPendPos = tP;
@@ -17101,6 +17103,17 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * 128 ident breaks0 vs step0+ww; subset383 67/67. */
                 int lg10_ob = (int)tArmCb + (int)litrun - ((int)tArmB - 1);
                 int lg10_dM = (int)tArmS + (int)tCost - (int)tArmM;
+                /* LG11-V21: dM==0 sole-leg prosp over-fire (s21alpha
+                 * blk12): anchor match source before blk start while
+                 * next source in-block joins (9 ident dM0 cuts all
+                 * other shapes, 3 tiers). Suppress prosp fire
+                 * (incl. LSTAR leg) for this shape only. */
+                int lg11_s21suppress = (level == 9 && !pmx_suppress
+                    && lg10_dM == 0 && lg10_ob < 3
+                    && !(clen <= 3u && tArmCb == tArmB - 1u)
+                    && (int64_t)tArmAnchor - (int64_t)tArmPrevLen
+                        - (int64_t)tArmPrevDist < (int64_t)tBlkStart
+                    && (int64_t)pos - (int64_t)cdist >= (int64_t)tBlkStart);
                 int lg10_g7 = pmx_suppress
                     ? ((tTokb <= 4000u && clen >= 15u)
                        || (tLenb >= 2500u && (clen >= 14u || cis_rep)))
@@ -17109,7 +17122,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if ((level == 1
                      || (level == 9 && tLenb >= 128u && lg10_g7)
                      || (!cis_rep && clen < 6u /* LSTAR */))
-                    && tArmCb + litrun > tArmB - 1u)
+                    && tArmCb + litrun > tArmB - 1u
+                    && !lg11_s21suppress)
                     fire = 1; /* LG3-VE2: L1 prospective unrestricted */
                 /* LG8-PROSP: max arm needs litrun>=1 (census L1
                  * joins s03rep/s04rep/s60rep/s62sparse at dM+2/+3
@@ -17126,6 +17140,19 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                             && (size_t)tArmB - (size_t)tArmCb >= 1u)));
                 if (tArmS + tCost > tArmM && litrun >= 1u && !pmx_join)
                     fire = 1; /* S_new + cn > M */
+                /* LG11-VTK1: sum-1 equality arm (Cb+lit==B-1,
+                 * S+cn==M-1): apple cuts before next NEW token
+                 * (s00html blk2, s12prose blk3). Census: 521 ident
+                 * sig joins FP0 with nd[2048,8192) + anchor NEW
+                 * len<=7 + clen>=8 + tokb>=8192 + lenb<=32 (3 tiers);
+                 * unguarded equality joins 79+ (LG9 census). */
+                if (!fire && level == 1
+                    && (size_t)tArmCb + (size_t)litrun == (size_t)tArmB - 1u
+                    && tArmS + tCost == tArmM - 1u
+                    && !cis_rep && !tArmPrevRep && tArmPrevLen <= 7u
+                    && clen >= 8u && cdist >= 2048u && cdist < 8192u
+                    && tTokb >= 8192u && tLenb <= 32u)
+                    fire = 1;
                 if (fire) {
                     tCutOld = tArmOld; /* FULL4 */
                     tCutR = tCutOld; /* WA10-VARC neutral (take-end cut) */
@@ -17162,6 +17189,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             tArmM = lzmesh_h3_max_for(tBlk);
             tArmBlk = tBlk;
             tArmOld = 1u + (litrun >> 8); /* FULL4 */
+            tArmPrevLen = clen; /* LG11: anchor take vars */
+            tArmPrevDist = cdist;
+            tArmPrevRep = cis_rep;
         }
         litrun = 0u;
         desert_eval = 0; /* WA-DESERT2 */
@@ -21683,7 +21713,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                      * s18 blk5->6; census: 0 ident e05 arm-cut sites
                      * match the REP leg). */
                     || (level == 5 && !toks[i].is_new
-                        && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                        && toks[i].mlen >= 4u /* LG11-V30: REP mlen4/5 huge-sea mint (s30mix blk5 mlen5; ident REP-sea mlen4/5 all mint) */
                         && toks[i].litrun >= 8192u
                         && h2B > S - (blk == 0u ? 1u : 0u)
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
@@ -22453,7 +22483,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                          * sea-entry REP leg; prevmlen/lenb band as
                          * LG5-A1). */
                         || (!toks[i + 1u].is_new
-                            && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                            && toks[i + 1u].mlen >= 4u /* LG11-V30: REP twin mirror */
                             && toks[i + 1u].litrun >= 8192u
                             && (toks[i].mlen <= 5u
                                 || (toks[i].mlen <= 20u
@@ -22559,6 +22589,17 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             else if (Cb_new >= B) {
                 cut = 1;
             } else if (!seacut && !pmb_join && S_new + cn > M) {
+                cut = 1;
+            } else if (!seacut && level == 5
+                && (size_t)Cb_new + (size_t)toks[i + 1u].litrun == (size_t)B - 1u
+                && S_new + cn == M - 1u
+                && toks[i + 1u].is_new && toks[i].is_new
+                && toks[i].mlen <= 7u
+                && toks[i + 1u].mlen >= 4u && toks[i + 1u].mlen <= 6u
+                && toks[i + 1u].dist >= 2048u && toks[i + 1u].dist < 8192u
+                && tokb >= 8192u && lenb <= 512u) {
+                /* LG11-VTK5: sum-1 equality arm (s46alpha blk8).
+                 * 660 ident sig events FP0 (3 tiers, last-iter). */
                 cut = 1;
             } else if (!seacut && Cb_new + toks[i + 1u].litrun > B - 1u
                 && (level == 1
