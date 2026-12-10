@@ -12647,6 +12647,9 @@ typedef struct {
     uint32_t dist;
     unsigned is_new;
     unsigned slot;
+    uint32_t plit; /* WRAW16-PROV: first-hit litrun */
+    uint32_t plen; /* WRAW16-PROV: first-hit len at hit */
+    unsigned pisn; /* WRAW16-PROV: first-hit is_new */
 } lzmesh_u37_tok;
 
 /* S2: u37_hash3 chain hash retired (MX lane; HINT-FINDER-R2 sec2). */
@@ -16095,6 +16098,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         int chave, cis_rep = 0;
         int pre_stored = 0, chal_win = 0, j4_hit = 0;
         size_t j4_qpos = 0u; /* J4: pre-backtrack query pos */
+        uint32_t pv_lit = 0u, pv_len = 0u; /* WRAW16-PROV capture */
+        int pv_have = 0, pv_isn = 0;
         int j31have = 0; /* U2: +2-win skipped lit queued (K2 lag) */
         size_t j31p1 = 0u;
         /* H1: no loop-top catch-up (ins advances at takes only). */
@@ -16280,6 +16285,33 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * Bit-identical accepts to 3-way union; saves ywin bitmap. */
         if (chave && level == 9 && i5v != NULL && pos < size)
             i5v[pos] = 1u;
+        if (chave) { /* WRAW16-PROV: first-hit candidate (pre-lazy) */
+            pv_have = 1;
+            pv_lit = globrun;
+            pv_len = clen;
+            pv_isn = cis_rep ? 0 : 1;
+            if (cis_rep) {
+                /* WRAW16-PROV: driver prices hash candidate at
+                 * REP-hit sites (cf. L5 twin). */
+                uint32_t hlen2 = 0u, hdist2 = 0u;
+                int hhave2;
+                if (level == 1)
+                    hhave2 = lzmesh_s2_mx_best(src, size, pos, head,
+                                               prev, hb, &hlen2, &hdist2,
+                                               level, last_m, last_end,
+                                               last_rep, recent[0], 0);
+                else
+                    hhave2 = lzmesh_u37_slot_best(src, size, pos, big,
+                                                  small, hb, &hlen2,
+                                                  &hdist2, 0, level, i5v,
+                                                  i5md.ycon, i5md.ywin,
+                                                  NULL);
+                if (hhave2) {
+                    pv_len = hlen2;
+                    pv_isn = 1;
+                }
+            }
+        }
         /* J4 backext-1: hash-only backward extension before lazy
          * (HINT-BYTEEXACT-R1 sec4: dist+8<=pos, litlen>=1, P-1
          * matches; back capped by litrun; hit skips lazy).
@@ -16851,6 +16883,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             toks[ntok].dist = cdist;
             toks[ntok].is_new = rep ? 0u : 1u;
             toks[ntok].slot = slot;
+            toks[ntok].plit = pv_have ? pv_lit : 0xFFFFFFFFu; /* WRAW16-PROV */
+            toks[ntok].plen = pv_have ? pv_len : 0u;
+            toks[ntok].pisn = pv_have ? (unsigned)pv_isn : 0u;
             ntok++;
             if (rep) {
                 if (level == 1)
@@ -17392,6 +17427,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         int chave, cis_rep = 0;
         int pre_stored = 0, chal_win = 0, j4_hit = 0;
         size_t j4_qpos = 0u; /* J4: pre-backtrack query pos */
+        uint32_t pv_lit = 0u, pv_len = 0u; /* WRAW16-PROV capture */
+        int pv_have = 0, pv_isn = 0;
         int j31have = 0; /* U2: +2-win skipped lit queued (K2 lag) */
         size_t j31p1 = 0u;
         if (pos + LZMESH_U37_MINREP > size)
@@ -17452,6 +17489,23 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         (void)lg4_firsttake;
         if (chave)
             l5vis[pos] = 1u; /* WA4-VISWIN5 mark (chave probe) */
+        if (chave) { /* WRAW16-PROV: first-hit candidate (pre-lazy) */
+            pv_have = 1;
+            pv_lit = globrun;
+            pv_len = clen;
+            pv_isn = cis_rep ? 0 : 1;
+            if (cis_rep && pos + 9u <= size) {
+                /* WRAW16-PROV: driver prices hash candidate at
+                 * REP-hit sites (s07 blk13 traced: cn_o=P(hash)). */
+                uint32_t hlen2 = 0u, hdist2 = 0u;
+                uint64_t w8h = lzmesh_wl_ld64(src + pos);
+                if (lzmesh_t5e5_slot3(src, size, pos, w8h, big, small,
+                                      hb, &hlen2, &hdist2)) {
+                    pv_len = hlen2;
+                    pv_isn = 1;
+                }
+            }
+        }
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
          * Apple-pinned per A-t5e5-4-ADDENDUM; S4 cap-7 kept). */
         if (chave && !cis_rep
@@ -17711,6 +17765,9 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             toks[ntok].dist = cdist;
             toks[ntok].is_new = rep ? 0u : 1u;
             toks[ntok].slot = slot;
+            toks[ntok].plit = pv_have ? pv_lit : 0xFFFFFFFFu; /* WRAW16-PROV */
+            toks[ntok].plen = pv_have ? pv_len : 0u;
+            toks[ntok].pisn = pv_have ? (unsigned)pv_isn : 0u;
             ntok++;
             if (rep)
                 lzmesh_u37_recents_rep(recent, slot);
@@ -22541,6 +22598,22 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             uint32_t B = h2B;
             uint32_t M = h2M;
             uint32_t cn = cost[i + 1u];
+            /* WRAW16-PROV: max-arm prices first-hit (pre-lazy/
+             * pre-backext) candidate at sites where it differs
+             * from the final token: P=plit+7+[(plit==3)
+             * && plen>=240] (graft-measured NEW; cf. final cn). */
+            uint32_t cn_max = cn;
+            uint32_t lit_next = toks[i + 1u].litrun;
+            if ((level == 1 || level == 5 || level == 9) && toks[i + 1u].pisn
+                && toks[i + 1u].plit != 0xFFFFFFFFu
+                && (toks[i + 1u].plit != toks[i + 1u].litrun
+                    || toks[i + 1u].plen != toks[i + 1u].mlen
+                    || toks[i + 1u].plit == 1u || toks[i + 1u].plit == 3u)) {
+                cn_max = toks[i + 1u].plit + 7u
+                    + (toks[i + 1u].plit == 3u
+                       && toks[i + 1u].plen >= 240u);
+                lit_next = toks[i + 1u].plit; /* WRAW16-PROV prosp. */
+            }
             uint32_t Cb_new = S_new - (blk == 0u ? 1u : 0u);
             int cut = 0;
             int seacut = 0;
@@ -22708,7 +22781,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 cut = 0;
             else if (Cb_new >= B) {
                 cut = 1;
-            } else if (!seacut && !pmb_join && S_new + cn > M) {
+            } else if (!seacut && !pmb_join && S_new + cn_max > M) {
                 cut = 1;
             } else if (!seacut && level == 5
                 && (size_t)Cb_new + (size_t)toks[i + 1u].litrun == (size_t)B - 1u
@@ -22732,7 +22805,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * harvest FM7/7, lit>=1 gate: false joins lit0 long-REP
                  * 396/528 excluded). Integrated by exactall-wraw8. */
                 cut = 1;
-            } else if (!seacut && Cb_new + toks[i + 1u].litrun > B - 1u
+            } else if (!seacut && Cb_new + lit_next > B - 1u
                 && (level == 1
                     /* LG8-PROSP: L5 REP-next fires at blk0 with
                      * Cb==B-1 (census tokident cuts s01/s02/s31/s47/
