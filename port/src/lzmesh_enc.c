@@ -9816,10 +9816,17 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
              * <=10 (w8_diff: 660k+ harvested+fuzz, 0 MM, 0 DANGER),
              * and rank_assign below reassigns every length by
              * original-freq rank, so per-symbol placement is dead.
-             * Binding/degenerate/overflow cases fall to PM (exact). */
-            if (lzmesh_s3_huff(qfreq, 256u, lens) == 0
-                && lzmesh_pack1_solve(qfreq, 256u, 10u, lens) == 0u)
-                return 0;
+             * wraw9 (il632 blk5): s3 depth>10 fail at qq0 does NOT
+             * fall back to PM@10(qq0) — oracle doubles qq and
+             * rebuilds (oracle lens == s3/PM@2qq+rank exactly;
+             * PM@10(qq0) lens are 144 syms off). Census: s3-fail
+             * fires on exactly 1/672 cells (the sole e00 diff). */
+            if (lzmesh_s3_huff(qfreq, 256u, lens) == 0) {
+                if (qq > (1u << 24))
+                    return 0; /* unreachable: uniform always fits */
+                qq <<= 1;
+                continue;
+            }
             mx = 0u;
             for (i2 = 0u; i2 < 256u; i2++)
                 if (lens[i2] > mx)
@@ -17153,7 +17160,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     && (int64_t)pos - (int64_t)cdist >= (int64_t)tBlkStart);
                 int lg10_g7 = pmx_suppress
                     ? ((tTokb <= 4000u && clen >= 15u)
-                       || (tLenb >= 2500u && (clen >= 14u || cis_rep)))
+                       || (tLenb >= 2500u && (clen >= 14u || cis_rep))
+                       || (lg10_dM == 0 && tTokb < 5000u)) /* wraw9: pmx dM0 tokb<5000 (il370/il80 CUT witnesses; ident pmx dM0 tokb>=5010 JOIN) */
                     : (lg10_ob >= 3 || (clen <= 3u && tArmCb == tArmB - 1u)
                        || lg10_dM >= 0
                        || (clen == 2u && cis_rep && tLenb >= 90u && cdist >= 400u)); /* WA11-PMY2REP */
