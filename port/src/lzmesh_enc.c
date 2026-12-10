@@ -14847,8 +14847,12 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
              * unvisited/non-consumed 908 shadowing oracle occupant
              * 103; oracle flood h3 reaches eligible positions only
              * — i5v visited or ycon take-consumed, the slot_best
-             * YF union). */
-            if (!i5v[i] && (md->ycon == NULL || !md->ycon[i]))
+             * YF union). WA7-FLOODINI: i5v==2 marks FULL4-suppressed
+             * initial-run landings (direct store suppressed there);
+             * flood must not resurrect them (1m-e09 @884714 cd2,
+             * s02-e09 @162640 cd23: oracle occupant predates flood). */
+            if ((!i5v[i] || i5v[i] == 2u)
+                && (md->ycon == NULL || !md->ycon[i]))
                 continue;
             s = lzmesh_u2_h3(
                 (uint32_t)lzmesh_u2_load_n(src + i, 3u));
@@ -15979,7 +15983,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         if (pos + LZMESH_U37_MINREP > size)
             break;
         if (tiled_on && tPending && pos >= tPendPos) {
-            if (level == 9) {
+            /* WA7-LG4G: prime/firsttake only when the cut lands deep
+             * inside a lit run (pre-reset step>1). Cure cells (s33/s05
+             * litrun16384) vs WA breaks (litrun55..199, firsttake would
+             * decline oracle's small block-start takes). */
+            if (level == 9 && litrun >= 256u) {
                 lg4_prime9 = 2;
                 lg4_firsttake9 = 1;
             }
@@ -16051,6 +16059,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * to s71. Routes to the skip path (FULL3 store guard twin
          * then also suppresses the visit store). */
         if (chave && level == 1 && tCutLive && pos > tCutPos
+            && pos - tCutPos <= 99u /* WA7-CDWIN1 */
             && (size_t)litrun == pos - tCutPos
             && pos - tCutPos < (size_t)tCutOld) {
             chave = 0; clen = 0u; cdist = 0u; cis_rep = 0;
@@ -16551,11 +16560,14 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * Census: 514 cited L1 skip-stores over identical e01
                  * findings, 0 with lit==cd, 0 with cd<oldstep, 0 cd<48;
                  * TierA cites min cd179. Guard=level1+skip+cutlive+
-                 * lit==cd+cd<cut_oldstep. */
+                 * lit==cd+cd<cut_oldstep. WA7-CDWIN1: L1 window cd<=99
+                 * (750k-e01: cd99 store suppressed, cd100 stored+cited;
+                 * decline leg same window: cd73 declined, cd159 taken). */
                 int full3_suppress = 0;
                 if (qbr_cutlive && ncut_seen > 0u) {
                     size_t f3cd = pos - cuts[ncut_seen - 1u];
                     full3_suppress = (f3cd > 0u /* WA6-CD0 */
+                                      && f3cd <= 99u /* WA7-CDWIN1 */
                                       && (size_t)litrun == f3cd
                                       && f3cd < (size_t)cut_oldstep)
                         ? 1 : 0;
@@ -16567,6 +16579,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (!full3_suppress && tCutLive && pos >= tCutPos) {
                     size_t f3cd = pos - tCutPos;
                     full3_suppress = (f3cd > 0u /* WA6-CD0 */
+                                      && f3cd <= 99u /* WA7-CDWIN1 */
                                       && (size_t)litrun == f3cd
                                       && f3cd < (size_t)tCutOld)
                         ? 1 : 0;
@@ -16607,6 +16620,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     int full4_suppress = (tCutLive && pos > tCutPos /* WA6-CD0 */
                         && (size_t)litrun == pos - tCutPos
                         && pos - tCutPos < (size_t)tCutOld) ? 1 : 0;
+                    /* WA7-FLOODINI: mark suppressed landing i5v=2 so
+                     * the flood gate skips it (see lzmesh_i5_flood). */
+                    if (full4_suppress && i5v != NULL)
+                        i5v[pos] = 2u;
                     if (!full4_suppress)
                         lzmesh_i5_direct(big, small, src, size, pos, hb,
                                          last_end, &i5md, i5m, i5ts);
@@ -17141,7 +17158,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             if (nh > ncut_seen) {
                 size_t lgk;
                 for (lgk = ncut_seen; lgk < nh; lgk++)
-                    if (cutlg != NULL && cutlg[lgk]) {
+                    /* WA7-LG4G: litrun>=256 gate (see L9 twin). */
+                    if (cutlg != NULL && cutlg[lgk] && litrun >= 256u) {
                         lg4_prime = 2;
                         lg4_firsttake = 1;
                         break;
@@ -21484,7 +21502,15 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     have_rem = 1;
                     if (remain >= (size_t)toks[i].litrun) {
                         /* sea fits, or == join: no budget cut
-                         * (a transition cut below may still fire). */
+                         * (a transition cut below may still fire).
+                         * WA7-SEAEQ: REP token at remain==litrun cuts
+                         * at take-start (1.5m-e05 ti426: Cb61347
+                         * rem1101=lit1101 cn1107; census oracle
+                         * remain==lit REP trims 86/86, NEW joins). */
+                        if (remain == (size_t)toks[i].litrun
+                            && remain >= (size_t)LZMESH_H3_SPLITMIN
+                            && !toks[i].is_new)
+                            P = pos + remain;
                     } else if (remain < (size_t)LZMESH_H3_SPLITMIN) {
                         /* head-TEST2: take-end (arms). */
                     } else if (l1mid && level == 1
