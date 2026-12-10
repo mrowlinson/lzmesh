@@ -23958,7 +23958,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                               uint8_t *lit, uint8_t *tok, uint8_t *len,
                               uint8_t *dsym, size_t bufcap, uint8_t *dst,
                               size_t dst_capacity, int level,
-                              int *rep_bad) {
+                              int *rep_bad, const p16_mblk *memo_in) {
     size_t i, outpos = 0u, need = 1u;
     p16_mblk *p16_mb = NULL;
     uint32_t dec_rec[4];
@@ -23982,27 +23982,53 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
         int is_first = (i == 0u) ? 1 : 0;
         int sok = 0;
         size_t rhsz = 0u;
-        int is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
+        int is_comp;
+        /* PERFOPT8: build-side probe memo (identical inputs to the
+         * probe below; probe+rescue pure per P16 note). Adopt outs +
+         * lanes verbatim; downstream (save/FIX6/emit) stays stock. */
+        if (memo_in != NULL && memo_in[i].ok) {
+            const p16_mblk *mm = &memo_in[i];
+            is_comp = mm->is_comp;
+            sok = mm->sok;
+            rhsz = mm->rhsz;
+            fo = mm->fo; bo = mm->bo; modes = mm->modes;
+            tokc = mm->tokc; lenc = mm->lenc;
+            litc = mm->litc; distc = mm->distc;
+            memcpy(laneb, mm->laneb, sizeof laneb);
+            memcpy(bitc1, mm->bitc, sizeof bitc1);
+            memcpy(idx, mm->idx, mm->idxsz);
+            idxsz = mm->idxsz;
+            if (litc != 0u)
+                memcpy(lit, mm->lanes, litc);
+            if (tokc != 0u)
+                memcpy(tok, mm->lanes + litc, tokc);
+            if (lenc != 0u)
+                memcpy(len, mm->lanes + litc + tokc, lenc);
+            if (distc != 0u)
+                memcpy(dsym, mm->lanes + litc + tokc + lenc, distc);
+        } else {
+            is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
                                       blks[i].end, blks[i].term_run,
                                       blks[i].off, blks[i].bs, is_first,
                                       lit, tok, len, dsym, bufcap, &fo,
                                       &bo, &modes, &tokc, &lenc, &litc,
                                       &distc, laneb, idx, &idxsz, &sok,
                                       bitc1);
-        (void)bo;
-        (void)modes;
-        (void)tokc;
-        (void)lenc;
-        (void)litc;
-        (void)distc;
-        (void)laneb;
-        (void)idx;
-        (void)idxsz;
-        if (!is_comp && sok)
-            rhsz = lzmesh_f1_rescue(lit, litc, tok, tokc, len, lenc,
-                                    dsym, distc, toks, blks[i].start,
-                                    blks[i].end, (uint32_t)blks[i].bs,
-                                    blks[i].bs, is_first, level);
+            (void)bo;
+            (void)modes;
+            (void)tokc;
+            (void)lenc;
+            (void)litc;
+            (void)distc;
+            (void)laneb;
+            (void)idx;
+            (void)idxsz;
+            if (!is_comp && sok)
+                rhsz = lzmesh_f1_rescue(lit, litc, tok, tokc, len, lenc,
+                                        dsym, distc, toks, blks[i].start,
+                                        blks[i].end, (uint32_t)blks[i].bs,
+                                        blks[i].bs, is_first, level);
+        }
         if (p16_mb != NULL && sok) {
             /* outs valid (published) => save for loop 2. */
             p16_mblk *m = &p16_mb[i];
@@ -24699,7 +24725,7 @@ static size_t lzmesh_wa103_emit_score(const uint8_t *src, size_t size,
                          src, fx_cuts, fx_ncut, ze);
     if (hn > 1u && hb != NULL)
         s = lzmesh_h3_multi(src, size, w, hb, hn, lit, tok, len,
-                            dsym, size, esc, esc_cap, level, &rb);
+                            dsym, size, esc, esc_cap, level, &rb, NULL);
     free(hb);
     free(w);
     if (rb_out != NULL)
@@ -25245,6 +25271,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         }
         /* WRAW18-ROLLBACK: per-block RAW flags (probe) */
         uint8_t *rawflags = NULL;
+        p16_mblk *traw_mb = NULL; /* PERFOPT8: tiled probe memo for emit */
         int raw_any_take = 0;
         if (f1 && level == 5 && h3n > 1u) {
             rawflags = (uint8_t *)calloc(h3n - 1u, 1);
@@ -25276,8 +25303,13 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             size_t *tcuts_bak = NULL;
             size_t tncut_bak = 0u, tntok_bak = 0u;
             int ttit;
+            int traw_any = 0; /* PERFOPT8: any RAW block in pass-1 probe */
             if (traw != NULL) {
                     size_t fj;
+                    /* PERFOPT8: save probe outs+lanes per block for
+                     * the emit h3_multi (same inputs; pure probe).
+                     * Alloc fail => NULL => stock re-probe at emit. */
+                    traw_mb = (p16_mblk *)calloc(h3n, sizeof *traw_mb);
                     for (fj = 0u; fj < h3n; fj++) {
                         uint32_t fo2, bo2, mo2, tc2, lc2, li2, di2;
                         unsigned lb2[8], bc2[8]; uint8_t ix2[24];
@@ -25287,9 +25319,60 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         if (!ic2 && sk2)
                             rh2 = lzmesh_f1_rescue(lit, li2, tok, tc2, len, lc2, dsym, di2, toks, h3b[fj].start, h3b[fj].end, (uint32_t)h3b[fj].bs, h3b[fj].bs, fj == 0u, level);
                         traw[fj] = (!ic2 && rh2 == 0u) ? 1u : 0u;
+                        if (traw_mb != NULL && sk2) {
+                            p16_mblk *m = &traw_mb[fj];
+                            size_t tot = (size_t)li2 + (size_t)tc2
+                                + (size_t)lc2 + (size_t)di2;
+                            unsigned kk;
+                            m->is_comp = ic2;
+                            m->sok = sk2;
+                            m->fo = fo2; m->bo = bo2; m->modes = mo2;
+                            m->tokc = tc2; m->lenc = lc2;
+                            m->litc = li2; m->distc = di2;
+                            for (kk = 0u; kk < 8u; kk++) {
+                                m->laneb[kk] = lb2[kk];
+                                m->bitc[kk] = bc2[kk];
+                            }
+                            memcpy(m->idx, ix2, ix2sz);
+                            m->idxsz = ix2sz;
+                            m->rhsz = rh2;
+                            m->lanes = NULL;
+                            m->ok = 0;
+                            if (tot == 0u) {
+                                m->ok = 1;
+                            } else {
+                                uint8_t *ln = (uint8_t *)malloc(tot);
+                                if (ln != NULL) {
+                                    memcpy(ln, lit, li2);
+                                    memcpy(ln + li2, tok, tc2);
+                                    memcpy(ln + li2 + tc2, len, lc2);
+                                    memcpy(ln + li2 + tc2 + lc2, dsym, di2);
+                                    m->lanes = ln;
+                                    m->ok = 1;
+                                }
+                            }
+                        }
                     }
+                    for (fj = 0u; fj < h3n; fj++)
+                        if (traw[fj])
+                            traw_any = 1;
             }
             for (ttit = 0; ttit < 6 && traw != NULL; ttit++) {
+                /* PERFOPT8: all-zero traw => no recents rollback can
+                 * fire in the reparse (parse reads wa_tiled_raw only
+                 * via per-block flags), and parse re-initializes all
+                 * tables/bitmaps at entry, so the reparse reproduces
+                 * pass 1 exactly and the loop would converge adopting
+                 * identical state. Skip it (fxpre merge below is a
+                 * no-op at fxpre_ncut==0; L1/L9 always here). */
+                if (ttit == 0 && !traw_any && fxpre_ncut == 0u)
+                    break;
+                /* PERFOPT8: rollback reparse mutates toks/h3b below;
+                 * the emit memo (pass-1 inputs) is now invalid. */
+                if (ttit == 0 && traw_mb != NULL) {
+                    p16_mblk_free(traw_mb, h3n);
+                    traw_mb = NULL;
+                }
                 size_t nold = h3n, ntok_old = ntok;
                 size_t tc2n = wa_tiled_ncut;
                 size_t *oldoffs = (size_t *)malloc((nold ? nold : 1u) * sizeof *oldoffs);
@@ -25362,6 +25445,23 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 if (newraw != NULL) {
                     size_t fj;
                     for (fj = 0u; fj < h3n2; fj++) {
+                        /* PERFOPT8: probe+rescue are deterministic in
+                         * (src, token segment, block params, fj==0);
+                         * reuse the previous flag verbatim when all
+                         * match (toks_bak = prev-iteration segment). */
+                        if (fj < nold && traw != NULL
+                            && h3b2[fj].off == h3b[fj].off
+                            && h3b2[fj].bs == h3b[fj].bs
+                            && h3b2[fj].start == h3b[fj].start
+                            && h3b2[fj].end == h3b[fj].end
+                            && h3b2[fj].term_run == h3b[fj].term_run
+                            && memcmp(&toks[h3b2[fj].start],
+                                      &toks_bak[h3b[fj].start],
+                                      (h3b2[fj].end - h3b2[fj].start)
+                                      * sizeof *toks) == 0) {
+                            newraw[fj] = traw[fj];
+                            continue;
+                        }
                         uint32_t fo2, bo2, mo2, tc2, lc2, li2, di2;
                         unsigned lb2[8], bc2[8]; uint8_t ix2[24];
                         unsigned ix2sz = 0u; int sk2 = 0;
@@ -25896,7 +25996,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             size_t h3need = lzmesh_h3_multi(src, size, toks, h3b, h3n,
                                             lit, tok, len, dsym, size,
                                             dst, dst_capacity, level,
-                                            &h3_rep_bad);
+                                            &h3_rep_bad, traw_mb);
+            p16_mblk_free(traw_mb, h3n);
+            traw_mb = NULL;
             free(h3b);
             h3b = NULL;
             if (h3need != 0u) {
@@ -25952,7 +26054,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                                       h3b, h3n, lit, tok,
                                                       len, dsym, size, dst,
                                                       dst_capacity, level,
-                                                      &h3_rep_bad);
+                                                      &h3_rep_bad, NULL);
                             free(h3b);
                             h3b = NULL;
                             if (h3need2 != 0u)
@@ -26014,7 +26116,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         h3need2 = lzmesh_h3_multi(src, size, toks, h3b,
                                                   h3n, lit, tok, len, dsym,
                                                   size, dst, dst_capacity,
-                                                  level, &h3_rep_bad);
+                                                  level, &h3_rep_bad, NULL);
                         free(h3b);
                         h3b = NULL;
                         if (h3need2 != 0u) {
