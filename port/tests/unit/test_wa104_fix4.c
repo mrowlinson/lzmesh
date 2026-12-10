@@ -44,7 +44,9 @@
 
 /* Nofire exact-size pins (post == pre byte-identical). */
 #define PIN_NF_WATAIL_E05 127854u /* LG2 re-pin: initial-entry window guard, Apple tokdiv 5->1089 */
-#define PIN_NF_MIXSEG_E05 115424u
+/* LG6: 115424 -> 115455; port output now byte-identical to oracle_probe
+ * on this fixture (cmp-verified, exactall-lg6). */
+#define PIN_NF_MIXSEG_E05 115455u
 
 /* e00/L9 exact pins on the fire fixture (improved paths: e00-merge
  * subdivides, L9 takes cuts; values post-fix, fail pre-fix). */
