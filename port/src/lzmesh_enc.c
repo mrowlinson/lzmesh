@@ -1988,6 +1988,64 @@ static size_t p14_u37_try(uint8_t *dst, size_t dst_capacity,
  * U21/U23/U27 rows; r2 29 rows): every fire lands Apple-identical, every
  * hold preserves bytes, no identical-cell fire. Fail-safe: any NULL or
  * malloc/emit failure keeps the stock shape path (and its RAW fallback). */
+/* FIX3-D4D5 differ-zone veto (lane fix3, black-box traced;
+ * grid1+holdout A/B families + D5-min/orig): inside the zone
+ * Apple's general parse leaves the rep-chain shape emit — L1
+ * takes a NEW match from the first long run's interior (first
+ * run long at pos0, tokc>=3), L5/L9 take a NEW match at an
+ * equal-singleton junction (two len-1 short runs, same byte, a
+ * long run between), and U23 inputs whose last long run is <=8
+ * end in a terminator/RAW instead of the final rep take.
+ * Vetoing the shape want lets the general owner take the input
+ * (orphan reclaim releases the owned shape in u37; else RAW —
+ * both oracle-exact on every traced DIFF cell). Outside the
+ * zone (incl. tokc<3 U21 pins, lastlong>=9 U23 pins) the shape
+ * arms are unchanged. Pure run scan; called from u21/u23 want. */
+static int lzmesh_fix3_differ_zone(const uint8_t *src, size_t size,
+                                   int level, int arm) {
+    size_t pos = 0u;
+    unsigned tokc = 0u, firstlong = 0u, lastlong = 0u;
+    uint8_t first_single = 0u;
+    int have_single = 0, long_since = 0, eq_spike = 0, first = 1;
+    if (src == NULL || size <= 1u)
+        return 0;
+    if (level != 1 && level != 5 && level != 9)
+        return 0;
+    if (arm != P11_U21 && arm != P11_U23)
+        return 0;
+    while (pos < size) {
+        size_t j = pos + 1u;
+        unsigned r;
+        while (j < size && src[j] == src[pos])
+            j++;
+        r = (unsigned)(j - pos);
+        if (r >= 3u) {
+            tokc++;
+            lastlong = r;
+            if (first)
+                firstlong = r;
+            long_since = 1;
+        } else {
+            if (r == 1u) {
+                if (!have_single) {
+                    first_single = src[pos];
+                    have_single = 1;
+                } else if (long_since && src[pos] == first_single)
+                    eq_spike = 1;
+            }
+            long_since = 0;
+        }
+        first = 0;
+        pos = j;
+    }
+    if (arm == P11_U23)
+        return lastlong >= 3u && lastlong <= 8u;
+    if (tokc < 3u)
+        return 0;
+    if (level == 1)
+        return firstlong >= 3u;
+    return eq_spike;
+}
 static size_t lzmesh_r2_shape_reroute(uint8_t *dst, size_t dst_capacity,
                                       const uint8_t *src, size_t size,
                                       int level, int arm) {
@@ -5128,6 +5186,8 @@ static int lzmesh_u21_want(const uint8_t *src, size_t size, int level) {
         return 0; /* rep floor on shortest long take */
     if (lzmesh_u21_over_veto(src, size, level))
         return 0; /* R21-OVER: oracle-RAW zone */
+    if (lzmesh_fix3_differ_zone(src, size, level, P11_U21))
+        return 0; /* FIX3-D4D5: Apple general parse owns (NEW junction) */
     return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
                                size, (uint32_t)size, bo, litc, 1);
 }
@@ -5481,6 +5541,8 @@ static int lzmesh_u23_want(const uint8_t *src, size_t size, int level) {
         return 0; /* exactall: E01 fresh6 at long-run head -> general */
     if (!lzmesh_u3_take_floor_ok(level, 1, mnL - 1u))
         return 0; /* rep floor on shortest long take */
+    if (lzmesh_fix3_differ_zone(src, size, level, P11_U23))
+        return 0; /* FIX3-D4D5: lastlong<=8 terminator/RAW zone, general owns */
     return lzmesh_u7_comp_keep((uint32_t)size, fo, (size_t)fo + 10u,
                                size, (uint32_t)size, bo, litc, 1);
 }
@@ -16687,11 +16749,14 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 && (lzmesh_t4_hash_win(level, hlen, hdist, clen,
                                        cdist, litrun, sc, r6_sbduel)
                     /* B3: defer to a rep-codable d1 extension one byte
-                     * shorter than a far cur (Apple d1-run tail). */
+                     * shorter than a far cur (Apple d1-run tail).
+                     * FIX3-D4: slot0 only (current rep dist). Stale-slot
+                     * d1 (recent[1..3]==1, recent[0]!=1: D4orig duel
+                     * @12315 recent 4,1,1,1 clen5 d32) keeps the NEW cur
+                     * per oracle tokdump; census-audited at land. */
                     || (level == 9 && hdist == 1u && hlen + 1u == clen
                         && cdist > 19u
-                        && (recent[0] == 1u || recent[1] == 1u
-                            || recent[2] == 1u || recent[3] == 1u)))) {
+                        && recent[0] == 1u))) {
                 litrun++;
                 globrun++; /* F1 */
                 pos++;
