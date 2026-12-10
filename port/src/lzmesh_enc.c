@@ -14907,6 +14907,43 @@ static size_t lzmesh_i5_flood(uint32_t *big, uint32_t *small,
                 c1_r3 = (small[c1_s3] == 0u);
             }
         }
+        /* PERFOPT6-H3: SWAR main (8 lanes/iter) + stock scalar tail.
+         * Store iff !(v==2) && !(v==0 && ycon==0) — the stock gate
+         * union (LG9-VSPAN i5v==2 skip; FLOOD-GATE s48: eligible =
+         * visited or ycon take-consumed). Lanes iterate low->high
+         * (ctz), stores in stock order/values. i5v/ycon are
+         * calloc(size) so ld64 at i+8<=e3 stays in-bounds; i5v
+         * writers store only {0,1,2} (calloc + =1u/=2u sites).
+         * i5v==NULL (unreachable: stock gate derefs it) runs the
+         * stock scalar loop unchanged. */
+        if (i5v != NULL) {
+            const unsigned char *fycon = md->ycon;
+            for (; i + 8u <= e3; i += 8u) {
+                /* Exact lane masks (audit: i5v in {0,1,2}, ycon in
+                 * {0,1}; borrow-prone haszero formula is NOT exact
+                 * per-lane — v=1 after v=0 borrows false. Bit0-lane
+                 * folds are exact on the audited value sets). */
+                uint64_t wv = lzmesh_wl_ld64(i5v + i);
+                uint64_t nz0 = ((wv | (wv >> 1)) & 0x0101010101010101ull) << 7;
+                uint64_t z0 = ~nz0 & 0x8080808080808080ull;
+                uint64_t z2 = (((wv >> 1) & ~wv) & 0x0101010101010101ull) << 7;
+                uint64_t yz = 0x8080808080808080ull; /* ycon NULL == all-zero */
+                uint64_t st;
+                if (fycon != NULL) {
+                    uint64_t wy = lzmesh_wl_ld64(fycon + i);
+                    yz = ~(((wy | (wy >> 1)) & 0x0101010101010101ull) << 7)
+                        & 0x8080808080808080ull;
+                }
+                st = ~(z2 | (z0 & yz)) & 0x8080808080808080ull;
+                while (st != 0u) {
+                    size_t sp = i + (size_t)(__builtin_ctzll(st) >> 3);
+                    uint32_t ss = lzmesh_u2_h3(
+                        (uint32_t)lzmesh_u2_load_n(src + sp, 3u));
+                    small[ss] = (uint32_t)sp;
+                    st &= st - 1u;
+                }
+            }
+        }
         for (; i < e3; i++) {
             if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             uint32_t s;
