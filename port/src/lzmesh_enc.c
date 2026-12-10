@@ -14626,6 +14626,64 @@ static int lzmesh_upins_lega_on(void) { return 0; }
  * Q1: h3 end-1 skip iff runlen>=4 (n=15 natural 3|4 exact + RIG2 causal
  * s14@25 rl3->5 STORE->SKIP at fixed EMPTY slot/geometry; EMPTY dead).
  * h3 path only; h2 end-1 untouched (boundary open, filed). L9-only. */
+/* PERFOPT9-HA: outlined h1 span main [i0,e8) with SWAR i5v==2
+ * prefilter (exact on audited {0,1,2} set; flood twin masks).
+ * Outlined so the 8-block loop stays out of u37_parse (inlining
+ * it there polluted L1/L9 codegen: L9 +2-7% but L1 -5% paired).
+ * Stores/values/order verbatim; bounds as stock (j<e8). */
+__attribute__((noinline)) static void
+lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
+                     uint32_t *small, size_t i0, size_t e8,
+                     unsigned hb, const unsigned char *i5v) {
+    size_t i = i0;
+    for (; i + 8u <= e8; i += 8u) {
+        uint64_t wv = (i5v != NULL) ? lzmesh_wl_ld64(i5v + i) : 0ull;
+        uint64_t z2m = (((wv >> 1) & ~wv)
+            & 0x0101010101010101ull) << 7;
+        unsigned k;
+        if (z2m == 0u) {
+            for (k = 0u; k < 8u; k++) {
+                size_t j = i + (size_t)k;
+                uint64_t w8 = lzmesh_wl_ld64(src + j);
+                uint32_t s = lzmesh_u2_h3(
+                    (uint32_t)(w8 & 0xFFFFFFu));
+                small[s] = (uint32_t)j;
+                s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
+                big[s] = (uint32_t)j;
+                s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
+                big[s] = (uint32_t)j;
+            }
+        } else {
+            for (k = 0u; k < 8u; k++) {
+                size_t j = i + (size_t)k;
+                uint64_t w8;
+                uint32_t s;
+                if ((z2m >> (8u * k + 7u)) & 1ull)
+                    continue; /* LG9-VSPAN */
+                w8 = lzmesh_wl_ld64(src + j);
+                s = lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu));
+                small[s] = (uint32_t)j;
+                s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
+                big[s] = (uint32_t)j;
+                s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
+                big[s] = (uint32_t)j;
+            }
+        }
+    }
+    for (; i < e8; i++) {
+        if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
+        {
+            uint64_t w8 = lzmesh_wl_ld64(src + i);
+            uint32_t s = lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu));
+            small[s] = (uint32_t)i;
+            s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
+            big[s] = (uint32_t)i;
+            s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
+            big[s] = (uint32_t)i;
+        }
+    }
+}
+
 /* R2-ENC9 A4: fuse (de-outlined x7 in parse after catchup fuse; sole caller). */
 static inline __attribute__((always_inline)) void
 lzmesh_i5_span(uint32_t *big, uint32_t *small,
@@ -14776,17 +14834,8 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
          * (P11 pattern; i+8<=size proven by e8). Tails keep stock
          * load_n (8B read unsafe there; <=4 iters each). */
         if (md->h1) {
-            for (; i < e8; i++) {
-            if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
-                uint64_t w8 = lzmesh_wl_ld64(src + i);
-                uint32_t s = lzmesh_u2_h3(
-                    (uint32_t)(w8 & 0xFFFFFFu));
-                small[s] = (uint32_t)i;
-                s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
-                big[s] = (uint32_t)i;
-                s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-                big[s] = (uint32_t)i;
-            }
+            lzmesh_i5_span_main8(src, big, small, i, e8, hb, i5v);
+            i = e8;
         } else {
             for (; i < e8; i++) {
             if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
