@@ -24071,7 +24071,9 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                              ds, is_first,
                                              p16_memo ? p16_bitc : NULL,
                                              &p16c);
-                if (hsz != 0u && hsz <= (size_t)fo + 10u
+                /* exactall-wraw11: accept Huffman emit at +1 vs RAW
+                 * probe (oracle blk18 len-lane: hsz=fo_raw+11 kept). */
+                if (hsz != 0u && hsz <= (size_t)fo + 11u
                     && need - s >= hsz) {
                     size_t hw = p16_huf_emit(dst + s, need - s,
                                              lit, (size_t)litc,
@@ -24597,6 +24599,158 @@ out:
 
 /* Parse + layout + gate; emit iff dst != NULL. Returns bytes (need)
  * on success, 0 on decline/fail. */
+/* exactall-wraw11: spend-fixpoint rescue (L5, driver !conv only).
+ * Oracle parses online per block: spend crosses budget mid-litrun
+ * (cut at pos+remain, remain>=40) or at a take end (Cb>=B), walk
+ * anchor resets at the cut. The stock fixpoint iterates post-hoc
+ * split cuts (with prospective/fx arms), which can 2-cycle away
+ * from the online fixed point (il370-e05: pass1 cut114427 feeds a
+ * wrong-grid take; pdf-e05: prospective cut45423 vs online
+ * mid-sea cut50401 at remain4978). This rescue iterates ONLY the
+ * spend rule: cuts = spend_cuts(toks); toks = parse(cuts); stop
+ * when cuts stabilize (then toks are the online tokens). Framing
+ * at the converged cuts is byte-exact on traced cells (il370,
+ * pdf); stock split arms re-cut wrongly there (fx T-cut@240256,
+ * prospective@45423), so framing uses forced split at the cuts.
+ * Non-convergence in cap => stock keep-best/fail-safe unchanged. */
+#define LZMESH_SPFIX_MAXIT 24
+static size_t lzmesh_spend_cuts(const lzmesh_u37_tok *toks, size_t ntok,
+                                size_t size, size_t *cuts, size_t cap) {
+    unsigned blk = 0u;
+    uint32_t S = 1u;
+    size_t pos = 1u, nc = 0u, i;
+    (void)size;
+    for (i = 0u; i < ntok; i++) {
+        uint32_t lit = toks[i].litrun;
+        uint32_t esc = lzmesh_h3_tok_esc(lit, toks[i].mlen,
+                                         toks[i].is_new ? 1 : 0);
+        size_t sea = pos, start = pos;
+        uint32_t left = lit;
+        while (left > 0u) {
+            uint32_t B = lzmesh_u3_budget_for(blk);
+            uint32_t Cb = S - (blk == 0u ? 1u : 0u);
+            size_t rem;
+            if (Cb >= B) {
+                S += left;
+                break;
+            }
+            rem = (size_t)B - (size_t)Cb;
+            if (rem >= (size_t)left) {
+                S += left;
+                break;
+            }
+            if (rem < 40u) { /* WA6-T40: join to take end */
+                S += left;
+                break;
+            }
+            if (nc >= cap)
+                return (size_t)-1;
+            cuts[nc++] = sea + rem;
+            sea += rem;
+            left -= (uint32_t)rem;
+            S = 0u;
+            blk++;
+        }
+        pos = start + (size_t)lit;
+        S += 1u + esc + (toks[i].is_new ? 5u : 0u);
+        pos += (size_t)toks[i].mlen;
+        if (i + 1u < ntok) {
+            uint32_t B = lzmesh_u3_budget_for(blk);
+            uint32_t Cb = S - (blk == 0u ? 1u : 0u);
+            if (Cb >= B) {
+                if (nc >= cap)
+                    return (size_t)-1;
+                cuts[nc++] = pos;
+                S = 0u;
+                blk++;
+            }
+        }
+    }
+    return nc;
+}
+/* Returns 1 with malloced converged takes + cuts on exact cut
+ * stability within cap; else 0 (caller keeps stock path). */
+static int lzmesh_spendfix(const uint8_t *src, size_t size,
+                           uint32_t *big, uint32_t *small, unsigned hb,
+                           uint8_t *vis, const lzmesh_u37_tok *pin,
+                           size_t npin, int wa103,
+                           lzmesh_u37_tok **out_toks, size_t *out_n,
+                           size_t **out_cuts, size_t *out_nc) {
+    size_t cap = size / 16384u + 16u;
+    size_t *cuts = NULL, *prev = NULL;
+    lzmesh_u37_tok *cur = NULL;
+    size_t ncur = 0u, nprev = 0u;
+    int it, ok = 0;
+    *out_toks = NULL;
+    *out_cuts = NULL;
+    *out_nc = 0u;
+    if (pin == NULL || npin == 0u)
+        return 0;
+    cuts = (size_t *)malloc(cap * sizeof *cuts);
+    prev = (size_t *)malloc(cap * sizeof *prev);
+    cur = (lzmesh_u37_tok *)malloc(npin * sizeof *cur);
+    if (cuts == NULL || prev == NULL || cur == NULL)
+        goto out;
+    memcpy(cur, pin, npin * sizeof *cur);
+    ncur = npin;
+    for (it = 0; it < LZMESH_SPFIX_MAXIT; it++) {
+        size_t nc = lzmesh_spend_cuts(cur, ncur, size, cuts, cap);
+        size_t nn, j;
+        int same = 0;
+        if (nc == (size_t)-1)
+            break;
+        if (nc == nprev && nc > 0u) {
+            same = 1;
+            for (j = 0u; j < nc; j++) {
+                if (cuts[j] != prev[j]) {
+                    same = 0;
+                    break;
+                }
+            }
+        }
+        if (same) {
+            *out_toks = cur;
+            *out_n = ncur;
+            *out_cuts = (size_t *)malloc(nc * sizeof **out_cuts);
+            if (*out_cuts != NULL) {
+                memcpy(*out_cuts, cuts, nc * sizeof *cuts);
+                *out_nc = nc;
+                ok = 1;
+            }
+            cur = NULL;
+            break;
+        }
+        memcpy(prev, cuts, nc * sizeof *prev);
+        nprev = nc;
+        {
+            /* parse into a scratch-sized buffer (cur may grow) */
+            lzmesh_u37_tok *nx = (lzmesh_u37_tok *)malloc(
+                size * sizeof *nx);
+            if (nx == NULL)
+                break;
+            nn = lzmesh_u37_parse_L5(src, size, big, small, hb, nx,
+                                     size, vis, nc ? cuts : NULL, nc,
+                                     !wa103, NULL);
+            if (nn == 0u || nn > size) {
+                free(nx);
+                break;
+            }
+            free(cur);
+            cur = nx;
+            ncur = nn;
+        }
+    }
+out:
+    if (!ok) {
+        free(*out_cuts);
+        *out_cuts = NULL;
+    }
+    free(cuts);
+    free(prev);
+    free(cur);
+    return ok;
+}
+
 /* FIX5/XQUAL keep-best (L5). hb21's different hash values can
  * lose the greedy coin flip on skewed-but-unperiodic shapes
  * (5MB {{Cite}} records: hb18 3034471 vs hb21 3064581, bound
@@ -25258,6 +25412,47 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * framed-smaller takes, never blind latest.) */
             {
                 int wa_kept = 0;
+                /* exactall-wraw11: spend-fixpoint rescue (!conv L5).
+                 * Converged online tokens + forced framing at the
+                 * spend cuts; stock split arms misfire on the
+                 * traced sites (see lzmesh_spendfix). No-conv or
+                 * forced-split decline => stock path below. */
+                if (!conv && level == 5 && toks0 != NULL) {
+                    lzmesh_u37_tok *sp_toks = NULL;
+                    size_t *sp_cuts = NULL, sp_n = 0u, sp_nc = 0u;
+                    if (lzmesh_spendfix(src, size, big, small, hb, vis,
+                                        toks0, ntok0, wa103, &sp_toks,
+                                        &sp_n, &sp_cuts, &sp_nc)) {
+                        ntok = sp_n;
+                        memcpy(toks, sp_toks, ntok * sizeof *toks);
+                        lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
+                        free(h3b);
+                        h3b = NULL;
+                        wa_tiled_ncut = sp_nc;
+                        memcpy(wa_tiled_cuts, sp_cuts,
+                               sp_nc * sizeof *sp_cuts);
+                        h3n = lzmesh_wa_forced_split(toks, h3nr, h3tr,
+                                                     size, &h3b);
+                        wa_tiled_ncut = 0u;
+                        if (h3n != 0u && h3b != NULL) {
+                            wa_kept = 1;
+                            conv = 1;
+                        } else {
+                            free(h3b);
+                            h3b = NULL;
+                            h3n = lzmesh_h3_split(toks, ntok ? h3nr : 0u,
+                                                  h3tr, size, level,
+                                                  &h3b, 1, NULL, src,
+                                                  fx_cuts, fx_ncut, &zedge);
+                            if (h3n != 0u && h3b != NULL) {
+                                wa_kept = 1;
+                                conv = 1;
+                            }
+                        }
+                    }
+                    free(sp_toks);
+                    free(sp_cuts);
+                }
                 if (!conv && wa103 && wa_nsnap > 0) {
                     int best_k = -1;
                     size_t best_s = 0u;
