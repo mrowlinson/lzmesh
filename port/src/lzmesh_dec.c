@@ -3102,6 +3102,13 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
         int margin_ok = (int)0;
         uint32_t mleft = (uint32_t)0;
         int mdead = (int)0;
+        /* perfdec7 tier-2 margin for relaxed groups (M=16 K=3): serves
+         * post-mdead tails. Budgets disjoint: any primary-margin group
+         * or sel>=4 single clears t2_ok; any tier-2 group clears
+         * margin_ok (primary re-proves by refresh before reuse). */
+        int t2_ok = (int)0;
+        uint32_t t2_left = (uint32_t)0;
+        int t2_dead = (int)0;
         for (bq = 0; bq < 8; bq++) {
             bitpos[bq] = lanes->l[bq].bitpos;
             if (lane_p[bq] == NULL) { blk_null = (int)1; }
@@ -4656,6 +4663,261 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                     dist_used += (uint32_t)8;
                     ti += (uint32_t)8;
                     mleft -= (uint32_t)1;
+                    t2_ok = (int)0;
+                    grouped = (int)1;
+                }
+            }
+            /* perfdec7: relaxed-mask group (mixed sel, sequential singles
+             * legs + slot U16 leg). Entry reserves 8 dist syms (nd advances
+             * <=8, so the per-token dist_n check is vacuous). Margin:
+             * primary M72/K16 as above, or tier-2 M16/K3 (post-mdead
+             * tails; budgets disjoint, see t2 decl). Consecutive nd
+             * positions cover each lane <=1x per group, <=31b advance/
+             * lane/group, so unchecked ld64 window + suffix equals the
+             * singles checked window leg (lane_p non-NULL via blk_null).
+             * Rep legs rotate r0..r3 exactly as singles; FAIL/cap order
+             * per token verbatim. */
+            if (grouped == (int)0 &&
+                blk_null == (int)0 &&
+                ti + (uint32_t)8 <= ss[0].n &&
+                dist_used + (uint32_t)8 <= dist_n) {
+                int rbudget = (int)0; /* 1=primary(M72K16) 2=tier2(M16K3) */
+                if (mdead == (int)0) {
+                    if (margin_ok == (int)0 || mleft == (uint32_t)0) {
+                        margin_ok = (int)0;
+                        mleft = (uint32_t)0;
+                        T9D5_COUNT(mprove);
+                        if (((bitpos[0] >> 3) + (size_t)72 <= lane_cby[0]) &&
+                            ((bitpos[1] >> 3) + (size_t)72 <= lane_cby[1]) &&
+                            ((bitpos[2] >> 3) + (size_t)72 <= lane_cby[2]) &&
+                            ((bitpos[3] >> 3) + (size_t)72 <= lane_cby[3]) &&
+                            ((bitpos[4] >> 3) + (size_t)72 <= lane_cby[4]) &&
+                            ((bitpos[5] >> 3) + (size_t)72 <= lane_cby[5]) &&
+                            ((bitpos[6] >> 3) + (size_t)72 <= lane_cby[6]) &&
+                            ((bitpos[7] >> 3) + (size_t)72 <= lane_cby[7])) {
+                            margin_ok = (int)1;
+                            mleft = (uint32_t)16;
+                        } else {
+                            mdead = (int)1;
+                            T9D5_COUNT(mfail);
+                        }
+                    }
+                    if (margin_ok != (int)0 && mleft != (uint32_t)0) {
+                        rbudget = (int)1;
+                    }
+                }
+                if (rbudget == (int)0 && t2_dead == (int)0) {
+                    /* tier-2 proof: prior advance <=2 groups x31b=62b
+                     * => byte <= orig+8, window <= orig+16<=cby. */
+                    if (t2_ok == (int)0 || t2_left == (uint32_t)0) {
+                        t2_ok = (int)0;
+                        t2_left = (uint32_t)0;
+                        T9D5_COUNT(mprove);
+                        if (((bitpos[0] >> 3) + (size_t)16 <= lane_cby[0]) &&
+                            ((bitpos[1] >> 3) + (size_t)16 <= lane_cby[1]) &&
+                            ((bitpos[2] >> 3) + (size_t)16 <= lane_cby[2]) &&
+                            ((bitpos[3] >> 3) + (size_t)16 <= lane_cby[3]) &&
+                            ((bitpos[4] >> 3) + (size_t)16 <= lane_cby[4]) &&
+                            ((bitpos[5] >> 3) + (size_t)16 <= lane_cby[5]) &&
+                            ((bitpos[6] >> 3) + (size_t)16 <= lane_cby[6]) &&
+                            ((bitpos[7] >> 3) + (size_t)16 <= lane_cby[7])) {
+                            t2_ok = (int)1;
+                            t2_left = (uint32_t)3;
+                        } else {
+                            t2_dead = (int)1;
+                            T9D5_COUNT(mfail);
+                        }
+                    }
+                    if (t2_ok != (int)0 && t2_left != (uint32_t)0) {
+                        rbudget = (int)2;
+                    }
+                }
+                if (rbudget != (int)0) {
+                    uint32_t rk;
+                    uint32_t nd = dist_used;
+                    T9D5_COUNT(groups);
+                    for (rk = (uint32_t)0; rk < (uint32_t)8; rk++) {
+                        uint8_t t;
+                        uint32_t lit_f;
+                        uint32_t sel;
+                        uint32_t len_f;
+                        uint32_t run = (uint32_t)0;
+                        uint32_t mlen = (uint32_t)0;
+                        uint32_t d = (uint32_t)0;
+                        uint32_t ml_short = (uint32_t)0;
+                        uint32_t ml_esc = (uint32_t)0;
+                        size_t take;
+                        int lok;
+                        if (wblk >= (size_t)ds) {
+                            return LZ_U3_FAIL;
+                        }
+                        t = tok_p[ti + rk];
+                        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
+                        sel = ((uint32_t)t >> 3) & (uint32_t)7;
+                        len_f = (uint32_t)t & (uint32_t)7;
+                        if (lit_f == (uint32_t)0) {
+                            run = (uint32_t)0;
+                            take = (size_t)0;
+                        } else {
+                            if (lit_f != (uint32_t)3) {
+                                run = lit_f;
+                                lok = LZ_U3_OK;
+                            } else {
+                                lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
+                            }
+                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
+                                return LZ_U3_FAIL;
+                            }
+                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
+                                return LZ_U3_FAIL;
+                            }
+                            take = (size_t)run;
+                            if (take > (size_t)ds - wblk) {
+                                take = (size_t)ds - wblk;
+                            }
+                            if (take > (size_t)lit_n - (size_t)lit_used) {
+                                return LZ_U3_FAIL;
+                            }
+                            if (take <= (size_t)3) {
+                                if (take != (size_t)0) {
+                                    dst[w_tot + wblk] = lit_p[lit_used];
+                                    if (take > (size_t)1) {
+                                        dst[w_tot + wblk + (size_t)1] =
+                                            lit_p[lit_used + (uint32_t)1];
+                                        if (take > (size_t)2) {
+                                            dst[w_tot + wblk + (size_t)2] =
+                                                lit_p[lit_used + (uint32_t)2];
+                                        }
+                                    }
+                                }
+                            } else {
+                                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
+                            }
+                        }
+                        lit_used += (uint32_t)take;
+                        wblk += take;
+                        if (sel <= (uint32_t)3) {
+                            if (sel == (uint32_t)0) {
+                                d = r0;
+                            } else if (sel == (uint32_t)1) {
+                                d = r1;
+                                r1 = r0;
+                                r0 = d;
+                            } else if (sel == (uint32_t)2) {
+                                d = r2;
+                                r2 = r1;
+                                r1 = r0;
+                                r0 = d;
+                            } else {
+                                d = r3;
+                                r3 = r2;
+                                r2 = r1;
+                                r1 = r0;
+                                r0 = d;
+                            }
+                            ml_short = len_f;
+                            ml_esc = (uint32_t)7;
+                        } else {
+                            uint8_t dsym;
+                            uint32_t sb;
+                            uint32_t slow3;
+                            uint32_t suffix = (uint32_t)0;
+                            dsym = dist_p[nd];
+                            sb = (uint32_t)dsym >> 3;
+                            slow3 = (uint32_t)dsym & (uint32_t)7;
+                            if (sb != (uint32_t)0) {
+                                uint32_t lk = nd & (uint32_t)7;
+                                size_t sbyte = bitpos[lk] >> 3;
+                                uint32_t ssh = (uint32_t)(bitpos[lk] & (size_t)7);
+                                uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
+                                suffix = (uint32_t)(w64 >> ssh) &
+                                    (((uint32_t)1 << sb) - (uint32_t)1);
+                                bitpos[lk] += (size_t)sb;
+                            }
+                            nd += (uint32_t)1;
+                            d = lz_u3_dist(sb, slow3, suffix);
+                            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
+                            ml_esc = (uint32_t)31;
+                            r3 = r2;
+                            r2 = r1;
+                            r1 = r0;
+                            r0 = d;
+                        }
+                        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
+                            return LZ_U3_FAIL;
+                        }
+                        if (ml_short != ml_esc) {
+                            mlen = ml_short + (uint32_t)2;
+                            lok = LZ_U3_OK;
+                        } else {
+                            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
+                        }
+                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
+                            return LZ_U3_FAIL;
+                        }
+                        take = (size_t)mlen;
+                        if (take > (size_t)ds - wblk) {
+                            take = (size_t)ds - wblk;
+                        }
+                        /* U16 leg verbatim from grouped slots (proof there):
+                         * d>=16 && take<=16 && wblk+16<=ds, room>ds here. */
+                        if (d >= (uint32_t)16 && take <= (size_t)16 &&
+                            wblk + (size_t)16 <= (size_t)ds) {
+                            size_t umoff = w_tot + wblk;
+                            uint64_t umlo =
+                                lz_u3_mc_ld64(dst + umoff - (size_t)d);
+                            uint64_t umhi =
+                                lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8);
+                            lz_u3_mc_st64(dst + umoff, umlo);
+                            lz_u3_mc_st64(dst + umoff + (size_t)8, umhi);
+                        } else if ((size_t)d >= take) {
+                            size_t moff = w_tot + wblk;
+                            if (take <= (size_t)8) {
+                                if (take <= (size_t)3) {
+                                    if (take != (size_t)0) {
+                                        dst[moff] = dst[moff - (size_t)d];
+                                        if (take > (size_t)1) {
+                                            dst[moff + (size_t)1] =
+                                                dst[moff + (size_t)1 - (size_t)d];
+                                            if (take > (size_t)2) {
+                                                dst[moff + (size_t)2] =
+                                                    dst[moff + (size_t)2 - (size_t)d];
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    uint32_t mlo =
+                                        lz_u3_mc_ld32(dst + moff - (size_t)d);
+                                    uint32_t mhi =
+                                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
+                                                      (size_t)4);
+                                    lz_u3_mc_st32(dst + moff, mlo);
+                                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
+                                }
+                            } else if (take <= (size_t)16) {
+                                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
+                                uint64_t mhi =
+                                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
+                                                  (size_t)8);
+                                lz_u3_mc_st64(dst + moff, mlo);
+                                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
+                            } else {
+                                memcpy(dst + moff, dst + moff - (size_t)d, take);
+                            }
+                        } else {
+                            lz_u3_match_copy(dst, w_tot + wblk, d, take);
+                        }
+                        wblk += take;
+                    }
+                    dist_used = nd;
+                    ti += (uint32_t)8;
+                    if (rbudget == (int)1) {
+                        mleft -= (uint32_t)1;
+                        t2_ok = (int)0;
+                    } else {
+                        t2_left -= (uint32_t)1;
+                        margin_ok = (int)0;
+                    }
                     grouped = (int)1;
                 }
             }
@@ -4892,6 +5154,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                 /* (7) recents update hoisted into the dist legs above. */
                 if (sel >= (uint32_t)4) {
                     margin_ok = (int)0;
+                    t2_ok = (int)0;
                 }
                 ti += (uint32_t)1;
             }
