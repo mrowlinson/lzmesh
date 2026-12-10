@@ -16646,6 +16646,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (!((i5md.run) & 1)
                     || !lzmesh_i5_isrun(src, size, pos)) {
                     int full4_suppress = (tCutLive && pos > tCutPos /* WA6-CD0 */
+                        && pos - tCutPos <= 99u /* WA8-CD99 (ex-unbounded) */
                         && (size_t)litrun == pos - tCutPos
                         && pos - tCutPos < (size_t)tCutOld) ? 1 : 0;
                     /* LG7-FOCC: initial-run landing stored iff
@@ -17240,7 +17241,10 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 }
             }
         }
-        if (lg4_firsttake && chave && !cis_rep && clen < 40u && litrun < 40u) chave = 0;
+        /* WA8-FT: L5 firsttake decline OFF (oracle takes block-start
+         * len3 at litrun 2..39 after lit-gap cuts: 37/37 traced
+         * BLKSTART_MISS chave=1 sites; L9 twin unchanged). */
+        (void)lg4_firsttake;
         if (chave)
             l5vis[pos] = 1u; /* WA4-VISWIN5 mark (chave probe) */
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
@@ -17409,7 +17413,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 if (qbr_cutlive && full4_l5guard && ncut_seen > 0u) {
                     size_t f3cd = pos - cuts[ncut_seen - 1u];
                     full4_suppress = (f3cd > 0u /* WA6-CD0 */
-                                      && f3cd <= 192u /* WA6-CD192 */
+                                      && f3cd <= 160u /* WA8-CD160 (ex-192; 99 breaks s45) */
                                       && (size_t)litrun == f3cd
                                       && f3cd < (size_t)cut_oldstep)
                         ? 1 : 0;
@@ -18140,11 +18144,15 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
             for (i2 = 0u; i2 < 256u; i2++)
                 qfreq[i2] =
                     (freq[i2] != 0u && freq[i2] < qq) ? qq : freq[i2];
-            /* P12-W8 skip-solve (h3sym twin of the u35_tryq site;
-             * same proof + rank_assign below reassigns all). */
-            if (lzmesh_s3_huff(qfreq, 256u, h->lens) == 0
-                && lzmesh_pack1_solve(qfreq, 256u, 10u, h->lens) == 0u)
-                return 0;
+            /* WA8-HUF: oracle doubles qq on s3 depth-fail (no PM
+             * fallback at same qq): s03-e01 b6 lit mlens oracle
+             * {0,6,7,9} vs port PM@10 {0,6,7,9,10} (+2155B). */
+            if (lzmesh_s3_huff(qfreq, 256u, h->lens) == 0) {
+                if (qq > (1u << 24))
+                    return 0;
+                qq <<= 1;
+                continue;
+            }
             mx = 0u;
             for (i2 = 0u; i2 < 256u; i2++)
                 if (h->lens[i2] > mx)
@@ -21594,6 +21602,19 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && remain >= (size_t)LZMESH_H3_SPLITMIN
                             && !toks[i].is_new)
                             P = pos + remain;
+                        else if (remain == (size_t)toks[i].litrun
+                            && remain >= 40u /* WA8-PAEQ */
+                            && toks[i].is_new && toks[i].mlen == 3u
+                            && Cb + 1u
+                                + lzmesh_h3_tok_esc(toks[i].litrun,
+                                                    toks[i].mlen, 1)
+                                + (size_t)toks[i].litrun + 5u > h2M)
+                            /* WA8-PAEQ: NEW mlen3 at remain==litrun
+                             * with Cb+cn>M mints at take-start
+                             * (oracle MINT 10/10 remain>=43 vs
+                             * CUTBEFORE 4/4 remain<=36, boundcensus;
+                             * PA cells s05/s26/s29/s31/s44/s49/s57). */
+                            P = pos + remain;
                     } else if (remain < (size_t)LZMESH_H3_SPLITMIN) {
                         /* head-TEST2: take-end (arms). */
                     } else if (l1mid && level == 1
@@ -22382,17 +22403,38 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && (size_t)B - (size_t)Cb_new < 1280u)))
                     yf++;
             }
+            /* WA8-PAEQ2: arms yield to sea P-mint when next token is
+             * NEW mlen3 at remain==litrun>=40 with Cb+cn>M (oracle
+             * mints at take-start; arms would anchor-cut before it).
+             * Census: MINT 10/10 remain>=43, CUTBEFORE 4/4 <=36. */
+            if (!seacut && Cb_new < B
+                && (size_t)B - (size_t)Cb_new
+                    == (size_t)toks[i + 1u].litrun
+                && (size_t)B - (size_t)Cb_new >= 40u
+                && toks[i + 1u].is_new && toks[i + 1u].mlen == 3u
+                && Cb_new + cn > M)
+                seacut = 1;
             /* exact5 B2: Apple spans take-end cuts at zero-run edges
              * (M-000001 E05/E09 block0 262144 = take-@1 end = run#1
              * edge; Apple cuts at 278522). Budget-exhaustion cuts
              * (Cb_new >= B) still fire; only the max/prospective
              * take-end cuts yield to the span. */
+            /* WA8-PMB: overshoot join (oracle JOIN-over events
+             * 8/8: NEW, over 1..4, Cb+lit<=B, R>L or mlen>=40&R>=1;
+             * 0 fires on CUTBEFORE/MINT in boundcensus). */
+            int pmb_join = (toks[i + 1u].is_new
+                && Cb_new + cn > M && Cb_new + cn <= M + 4u
+                && (size_t)Cb_new + (size_t)toks[i + 1u].litrun <= B
+                && ((size_t)B - (size_t)Cb_new
+                        > (size_t)toks[i + 1u].litrun
+                    || (toks[i + 1u].mlen >= 40u
+                        && (size_t)B - (size_t)Cb_new >= 1u))) ? 1 : 0;
             if (lzmesh_zedge_hit(ze, src, size, pos_new)
                 && Cb_new < B)
                 cut = 0;
             else if (Cb_new >= B) {
                 cut = 1;
-            } else if (!seacut && S_new + cn > M) {
+            } else if (!seacut && !pmb_join && S_new + cn > M) {
                 cut = 1;
             } else if (!seacut && Cb_new + toks[i + 1u].litrun > B - 1u
                 && (level == 1
