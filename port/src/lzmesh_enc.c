@@ -17245,6 +17245,14 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     && (int64_t)tArmAnchor - (int64_t)tArmPrevLen
                         - (int64_t)tArmPrevDist < (int64_t)tBlkStart
                     && (int64_t)pos - (int64_t)cdist >= (int64_t)tBlkStart);
+                /* WRAW17-L9OB1: waraw e09 traced prosp fires:
+                 * false (oracle JOIN) have pv_lit<litrun (5
+                 * sites s00w211 blk0, s00w211b blk60, s02w311
+                 * blk1/blk39: Cb+pv_lit<=B-1, ob_prov=0); true
+                 * ob1/dM<=1 CUTs in ident cells all pv_lit==litrun
+                 * (s00w212 blk23, s03w212 blk21, s06wrh blk66,
+                 * s07w211 blk20). Oracle prosp tests first-hit
+                 * lit (cf. h3 lit_next=plit). */
                 int lg10_g7 = pmx_suppress
                     ? ((tTokb <= 4000u && clen >= 15u)
                        || (tLenb >= 2500u && (clen >= 14u || cis_rep))
@@ -17255,7 +17263,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if ((level == 1
                      || (level == 9 && (tLenb >= 128u || (clen == 2u && cis_rep && tLenb >= 90u && cdist >= 400u)) && lg10_g7) /* WA11-PMY2REP */
                      || (!cis_rep && clen < 6u /* LSTAR */))
-                    && tArmCb + litrun > tArmB - 1u
+                    && tArmCb + ((level == 9 && pv_have) ? pv_lit : litrun) > tArmB - 1u /* WRAW17-L9OB1 */
                     && !lg11_s21suppress)
                     fire = 1; /* LG3-VE2: L1 prospective unrestricted */
                 /* LG8-PROSP: max arm needs litrun>=1 (census L1
@@ -17271,8 +17279,35 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     && ((size_t)tArmB - (size_t)tArmCb > (size_t)litrun
                         || (clen >= 40u
                             && (size_t)tArmB - (size_t)tArmCb >= 1u)));
-                if (tArmS + tCost > tArmM && litrun >= 1u && !pmx_join)
-                    fire = 1; /* S_new + cn > M */
+                /* WRAW17-TMAXEFF: L1/L9 tiled max-arm prices first-hit
+                 * candidate (h3 cn_max twin). Traced e09: s00w311
+                 * blk8 plit1==lit1 P8 cuts (final cost7 joins at
+                 * S+7==M); s02w311 blk1 plit2<lit3 P9 joins (final
+                 * cost10 cuts at S+10==M+1). */
+                {
+                    uint32_t cn_eff = tCost;
+                    if ((level == 1 || level == 9) && pv_have && pv_isn
+                        && pv_lit != 0xFFFFFFFFu
+                        && (pv_lit != litrun || pv_len != clen
+                            || pv_lit == 1u || pv_lit == 3u))
+                        cn_eff = pv_lit + 7u
+                            + (pv_lit == 3u && pv_len >= 240u);
+                    if (tArmS + cn_eff > tArmM && litrun >= 1u && !pmx_join)
+                        fire = 1; /* S_new + cn > M */
+                }
+                /* WRAW17-TMAXPROV: L1 tiled max-arm prov twin (h3
+                 * cn_max form). Traced s02-wrtwq311 blk37: INIT hit
+                 * plit3/plen84 NEW, J4 back3 -> final lit0 len87
+                 * (tArmS62445+tCost7<=M join; oracle CUT cn_o=P(3)
+                 * =10). pv_lit>=1 guard keeps LG8 pure-dM lit0
+                 * joins (pv_lit==0) stock. */
+                if (!fire && level == 1 && pv_have && pv_isn
+                    && pv_lit >= 1u
+                    && (pv_lit != litrun || pv_len != clen
+                        || pv_lit == 1u || pv_lit == 3u)
+                    && (uint64_t)tArmS + pv_lit + 7u
+                        + (pv_lit == 3u && pv_len >= 240u) > tArmM)
+                    fire = 1;
                 /* LG11-VTK1: sum-1 equality arm (Cb+lit==B-1,
                  * S+cn==M-1): apple cuts before next NEW token
                  * (s00html blk2, s12prose blk3). Census: 521 ident
@@ -22795,6 +22830,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * 660 ident sig events FP0 (3 tiers, last-iter). */
                 cut = 1;
             } else if (!seacut && !pmb_join && !toks[i + 1u].is_new
+                && !(toks[i + 1u].plit != 0xFFFFFFFFu && toks[i + 1u].pisn) /* WRAW17-REPFRESH: prov NEW joins */
                 && tokb >= 9000u && tokb <= 10000u && lenb <= 1000u && toks[i + 1u].dist != 1u && toks[i + 1u].litrun >= 1u
                 && S_new + cn + 5u
                     + lzmesh_h3_tok_esc(toks[i + 1u].litrun, toks[i + 1u].mlen, 1)
