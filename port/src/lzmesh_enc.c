@@ -12598,13 +12598,25 @@ extern void free(void *p);
  * XL + adversarial periods/k-runs/alpha2): never fires on anything
  * observed (byte-identical there; gates prove), bounds pathological
  * inputs where the alternative is a hang (bounded miss > hang).
+ * WRAW10: the cap counts VISIBLE links only (increment sits below
+ * the I3 hide-skip in both walkers). Oracle walks I3-hidden links
+ * uncapped (ls/py3-e01 zero spans 14825/13947 hidden links reach a
+ * visible len6; synthetic hidden-length sweep Z=4096..80000 same).
+ * Counting hidden links fired the K5 fallback instead. Hidden
+ * links carry their own anti-cycle cap (J1HCAP, 2^21): an acyclic
+ * hidden run is one take span (disjoint across takes); the cap only
+ * bounds corrupted-chain cycles (test_parse_bound pins), ending
+ * the walk exactly like exhaustion (K5 check, else miss).
  * Termination proof for the parse: the outer loop net-advances pos
  * >= +1 every iteration (take += clen>=2 incl J4's tandem
  * litrun/backtrack accounting, skip += step>=1, challenger +1),
- * so iterations <= n; per iteration the L1 walk is <= J1CAP links
- * (+ O(1) probes/extends amortized via pos jumps), L5/L9 probes
+ * so iterations <= n; per iteration the L1 walk is <= J1CAP visible
+ * links + hidden links inside the last take span (spans disjoint,
+ * hidden total <= n) (+ O(1) probes/extends amortized via pos
+ * jumps), L5/L9 probes
  * are O(1) slots. Total work is bounded; see test_parse_bound. */
 #define LZMESH_XL_J1CAP 4096u
+#define LZMESH_XL_J1HCAP 2097152u /* WRAW10: hidden-link anti-cycle cap */
 /* E3: fresh floor is level-aware (L1 6, else 3); rep floor 2 all
  * levels. Slot1/2 rep probes keep 4B heads (oracle-proven: len-3 at
  * a rep dist codes NEW, E3 P9E). */
@@ -13230,7 +13242,8 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
                              int last_rep, uint32_t rep0, int relax) {
     int32_t q;
     uint32_t k5_flen = 0u, k5_fdist = 0u;
-    unsigned j1n = 0u; /* XL-J1CAP: links walked this query */
+    unsigned j1n = 0u; /* XL-J1CAP: visible links walked this query */
+    unsigned j1h = 0u; /* WRAW10: hidden links (anti-cycle cap) */
     int k5_have = 0;
     if (!lzmesh_u37_elig(pos, size, relax))
         return 0;
@@ -13256,8 +13269,6 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
             if (qq >= pos || qq >= size)
                 break;
             q = prev[qq];
-            if (++j1n > (unsigned)LZMESH_XL_J1CAP)
-                break;
             if (p11_dbg)
                 LZMESH_TRACE(stderr, "WPS2  qq=%u heq=%d hid=%d\n",
                         (unsigned)qq,
@@ -13268,6 +13279,8 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
             if (p11_hide
                 && lzmesh_i3_l1_span_hide(level, pos, qq, last_m,
                                           last_end, last_rep)) {
+            if (++j1h > (unsigned)LZMESH_XL_J1HCAP)
+                break;
             /* I3 hidden: K5-remember first hidden-verifying->=7. */
             if (!k5_have
                 && lzmesh_u2_head_eq(src + pos, src + qq,
@@ -13283,6 +13296,8 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
             }
             continue;
         }
+        if (++j1n > (unsigned)LZMESH_XL_J1CAP)
+            break;
         if (!lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD))
             return 0; /* D3 shadow: non-verifying blocks older */
         dist = (uint32_t)(pos - qq);
@@ -26290,7 +26305,8 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
                    uint32_t rep0) {
     int32_t q;
     uint32_t k5_flen = 0u, k5_fdist = 0u;
-    unsigned j1n = 0u; /* XL-J1CAP: links walked this query */
+    unsigned j1n = 0u; /* XL-J1CAP: visible links walked this query */
+    unsigned j1h = 0u; /* WRAW10: hidden links (anti-cycle cap) */
     int k5_have = 0;
     int p11_dbg = lzmesh_wpins_s2dbg_at(pos);
     int p11_hide = (pos == last_end);
@@ -26310,8 +26326,6 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
         if (qq >= pos || qq >= size)
             break;
         q = prev[qq];
-        if (++j1n > (unsigned)LZMESH_XL_J1CAP)
-            break;
         if (p11_dbg)
             LZMESH_TRACE(stderr, "WPS2  qq=%u heq=%d hid=%d\n",
                     (unsigned)qq,
@@ -26322,6 +26336,8 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
         if (p11_hide
             && lzmesh_i3_l1_span_hide(1, pos, qq, last_m,
                                       last_end, last_rep)) {
+            if (++j1h > (unsigned)LZMESH_XL_J1HCAP)
+                break;
             /* I3 hidden: K5-remember first hidden-verifying->=7. */
             if (!k5_have
                 && lzmesh_mf_head_eq_r0(w8, src + qq,
@@ -26337,6 +26353,8 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
             }
             continue;
         }
+        if (++j1n > (unsigned)LZMESH_XL_J1CAP)
+            break;
         if (!lzmesh_mf_head_eq_r0(w8, src + qq, LZMESH_S2_MXHEAD))
             return 0; /* D3 shadow: non-verifying blocks older */
         dist = (uint32_t)(pos - qq);
