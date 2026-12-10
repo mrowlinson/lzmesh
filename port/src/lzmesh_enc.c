@@ -9468,9 +9468,13 @@ static void lzmesh_u35_radix_idx(const uint32_t *key, uint16_t *list,
     unsigned cnt[256];
     unsigned i, p, passes;
     uint32_t orv = 0u;
+    uint32_t andv = 0xFFFFFFFFu; /* perfopt16: constant-byte pass skip */
     unsigned shift;
-    for (i = 0u; i < n; i++)
-        orv |= key[list[i]];
+    for (i = 0u; i < n; i++) {
+        uint32_t kv = key[list[i]];
+        orv |= kv;
+        andv &= kv;
+    }
     if (orv == 0u)
         return; /* all keys equal: initial order already sorted */
     passes = 1u;
@@ -9482,6 +9486,7 @@ static void lzmesh_u35_radix_idx(const uint32_t *key, uint16_t *list,
         passes = 4u;
     shift = 0u;
     for (p = 0u; p < passes; p++) {
+        if (((orv ^ andv) >> shift) & 0xFFu) { /* else identity pass */
         unsigned pos[256];
         unsigned acc = 0u;
         for (i = 0u; i < 256u; i++)
@@ -9500,6 +9505,7 @@ static void lzmesh_u35_radix_idx(const uint32_t *key, uint16_t *list,
             uint16_t *t = a;
             a = b;
             b = t;
+        }
         }
         shift += 8u;
     }
@@ -10569,7 +10575,79 @@ static size_t lzmesh_r2_emit_write(uint8_t *dst, size_t dst_capacity,
             unsigned p4 = pos[4], p5 = pos[5], p6 = pos[6], p7 = pos[7];
             uint8_t *o0 = uacc[0].out, *o1 = uacc[1].out, *o2 = uacc[2].out, *o3 = uacc[3].out;
             uint8_t *o4 = uacc[4].out, *o5 = uacc[5].out, *o6 = uacc[6].out, *o7 = uacc[7].out;
-            for (i = 0u; i < m8; i += 8u) {
+            /* perfopt16: flush-check batching x3. Normalize nb<32/lane,
+             * then 3 put rounds with one flush check per lane per batch
+             * (len<=10 contract keeps acc<2^64; deferred flush writes the
+             * same low32 word in the same order). Remainder stock. */
+            while (nb0 >= 32u) { uint32_t w = (uint32_t)a0; memcpy(o0, &w, 4u); o0 += 4; a0 >>= 32; nb0 -= 32u; }
+            while (nb1 >= 32u) { uint32_t w = (uint32_t)a1; memcpy(o1, &w, 4u); o1 += 4; a1 >>= 32; nb1 -= 32u; }
+            while (nb2 >= 32u) { uint32_t w = (uint32_t)a2; memcpy(o2, &w, 4u); o2 += 4; a2 >>= 32; nb2 -= 32u; }
+            while (nb3 >= 32u) { uint32_t w = (uint32_t)a3; memcpy(o3, &w, 4u); o3 += 4; a3 >>= 32; nb3 -= 32u; }
+            while (nb4 >= 32u) { uint32_t w = (uint32_t)a4; memcpy(o4, &w, 4u); o4 += 4; a4 >>= 32; nb4 -= 32u; }
+            while (nb5 >= 32u) { uint32_t w = (uint32_t)a5; memcpy(o5, &w, 4u); o5 += 4; a5 >>= 32; nb5 -= 32u; }
+            while (nb6 >= 32u) { uint32_t w = (uint32_t)a6; memcpy(o6, &w, 4u); o6 += 4; a6 >>= 32; nb6 -= 32u; }
+            while (nb7 >= 32u) { uint32_t w = (uint32_t)a7; memcpy(o7, &w, 4u); o7 += 4; a7 >>= 32; nb7 -= 32u; }
+            { unsigned m24 = (m8 / 24u) * 24u;
+              for (i = 0u; i < m24; i += 24u) {
+                { uint32_t e = ctab[src[i]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a0 |= (uint64_t)(e & 0xFFFFu) << nb0; nb0 += nn; p0 += nn; } }
+                { uint32_t e = ctab[src[i + 1u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a1 |= (uint64_t)(e & 0xFFFFu) << nb1; nb1 += nn; p1 += nn; } }
+                { uint32_t e = ctab[src[i + 2u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a2 |= (uint64_t)(e & 0xFFFFu) << nb2; nb2 += nn; p2 += nn; } }
+                { uint32_t e = ctab[src[i + 3u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a3 |= (uint64_t)(e & 0xFFFFu) << nb3; nb3 += nn; p3 += nn; } }
+                { uint32_t e = ctab[src[i + 4u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a4 |= (uint64_t)(e & 0xFFFFu) << nb4; nb4 += nn; p4 += nn; } }
+                { uint32_t e = ctab[src[i + 5u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a5 |= (uint64_t)(e & 0xFFFFu) << nb5; nb5 += nn; p5 += nn; } }
+                { uint32_t e = ctab[src[i + 6u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a6 |= (uint64_t)(e & 0xFFFFu) << nb6; nb6 += nn; p6 += nn; } }
+                { uint32_t e = ctab[src[i + 7u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a7 |= (uint64_t)(e & 0xFFFFu) << nb7; nb7 += nn; p7 += nn; } }
+                { uint32_t e = ctab[src[i + 8u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a0 |= (uint64_t)(e & 0xFFFFu) << nb0; nb0 += nn; p0 += nn; } }
+                { uint32_t e = ctab[src[i + 9u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a1 |= (uint64_t)(e & 0xFFFFu) << nb1; nb1 += nn; p1 += nn; } }
+                { uint32_t e = ctab[src[i + 10u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a2 |= (uint64_t)(e & 0xFFFFu) << nb2; nb2 += nn; p2 += nn; } }
+                { uint32_t e = ctab[src[i + 11u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a3 |= (uint64_t)(e & 0xFFFFu) << nb3; nb3 += nn; p3 += nn; } }
+                { uint32_t e = ctab[src[i + 12u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a4 |= (uint64_t)(e & 0xFFFFu) << nb4; nb4 += nn; p4 += nn; } }
+                { uint32_t e = ctab[src[i + 13u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a5 |= (uint64_t)(e & 0xFFFFu) << nb5; nb5 += nn; p5 += nn; } }
+                { uint32_t e = ctab[src[i + 14u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a6 |= (uint64_t)(e & 0xFFFFu) << nb6; nb6 += nn; p6 += nn; } }
+                { uint32_t e = ctab[src[i + 15u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a7 |= (uint64_t)(e & 0xFFFFu) << nb7; nb7 += nn; p7 += nn; } }
+                { uint32_t e = ctab[src[i + 16u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a0 |= (uint64_t)(e & 0xFFFFu) << nb0; nb0 += nn; p0 += nn; } }
+                { uint32_t e = ctab[src[i + 17u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a1 |= (uint64_t)(e & 0xFFFFu) << nb1; nb1 += nn; p1 += nn; } }
+                { uint32_t e = ctab[src[i + 18u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a2 |= (uint64_t)(e & 0xFFFFu) << nb2; nb2 += nn; p2 += nn; } }
+                { uint32_t e = ctab[src[i + 19u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a3 |= (uint64_t)(e & 0xFFFFu) << nb3; nb3 += nn; p3 += nn; } }
+                { uint32_t e = ctab[src[i + 20u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a4 |= (uint64_t)(e & 0xFFFFu) << nb4; nb4 += nn; p4 += nn; } }
+                { uint32_t e = ctab[src[i + 21u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a5 |= (uint64_t)(e & 0xFFFFu) << nb5; nb5 += nn; p5 += nn; } }
+                { uint32_t e = ctab[src[i + 22u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a6 |= (uint64_t)(e & 0xFFFFu) << nb6; nb6 += nn; p6 += nn; } }
+                { uint32_t e = ctab[src[i + 23u]]; unsigned nn = e >> 16;
+                  if (nn != 0u) { a7 |= (uint64_t)(e & 0xFFFFu) << nb7; nb7 += nn; p7 += nn; } }
+                if (nb0 >= 32u) { uint32_t w = (uint32_t)a0; memcpy(o0, &w, 4u); o0 += 4; a0 >>= 32; nb0 -= 32u; }
+                if (nb1 >= 32u) { uint32_t w = (uint32_t)a1; memcpy(o1, &w, 4u); o1 += 4; a1 >>= 32; nb1 -= 32u; }
+                if (nb2 >= 32u) { uint32_t w = (uint32_t)a2; memcpy(o2, &w, 4u); o2 += 4; a2 >>= 32; nb2 -= 32u; }
+                if (nb3 >= 32u) { uint32_t w = (uint32_t)a3; memcpy(o3, &w, 4u); o3 += 4; a3 >>= 32; nb3 -= 32u; }
+                if (nb4 >= 32u) { uint32_t w = (uint32_t)a4; memcpy(o4, &w, 4u); o4 += 4; a4 >>= 32; nb4 -= 32u; }
+                if (nb5 >= 32u) { uint32_t w = (uint32_t)a5; memcpy(o5, &w, 4u); o5 += 4; a5 >>= 32; nb5 -= 32u; }
+                if (nb6 >= 32u) { uint32_t w = (uint32_t)a6; memcpy(o6, &w, 4u); o6 += 4; a6 >>= 32; nb6 -= 32u; }
+                if (nb7 >= 32u) { uint32_t w = (uint32_t)a7; memcpy(o7, &w, 4u); o7 += 4; a7 >>= 32; nb7 -= 32u; }
+              }
+            }
+            for (; i < m8; i += 8u) {
                 { uint32_t e = ctab[src[i + 0u]]; unsigned nn = e >> 16;
                   if (nn != 0u) {
                     if (nb0 >= 32u) { uint32_t w = (uint32_t)a0; memcpy(o0, &w, 4u); o0 += 4; a0 >>= 32; nb0 -= 32u; }
