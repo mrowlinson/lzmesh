@@ -19673,7 +19673,12 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
                 continue;
             if (laneb[k] == 0u)
                 return 0u;
-            if ((s3_ok & (1 << k)) != 0) {
+            /* LG5-C (G1 twin of LG4 H3 padguard): sufbits==0 &&
+             * lastS==2 (len-last) sim pads are wrong; incumbent
+             * (pad0/B-TAB) is oracle-true (census 34/34 G1 lanes
+             * apple==incumbent, repnoise e05/e09 pairs). */
+            if ((s3_ok & (1 << k)) != 0
+                && (sufbits[k] != 0u || lastS[k] != 2u)) {
                 fld = s3_pad[k];
             } else {
                 if (lzmesh_u4_pad0_one(distc, k))
@@ -22212,12 +22217,25 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
                             && ((size_t)B - (size_t)Cb_new < 1280u
                                 || (toks[i + 1u].litrun >= 8192u
-                                    && toks[i].mlen <= 5u))))) /* WA6-B3PM */
+                                    && (toks[i].mlen <= 5u
+                                        || (toks[i].mlen <= 20u
+                                            && lenb <= 32u))))))) /* WA6-B3PM + LG5-A1 */
                     seacut = 1;
                 /* WA6-B3PM: widened leg gated on anchor-token
                  * mlen<=5 (oracle census7+battery e05/e09 mlen>=6
                  * mints: prevlen<=5 all; watail nf pin anchor
-                 * prevlen41 stays stock). */
+                 * prevlen41 stays stock). LG5-A1: bound 5->20 for
+                 * the large mixedseg-e05 huge-sea family (oracle
+                 * mints prevlen 6/7/10/12 at first-div sites, rem
+                 * == apple term litrun exactly; sea-entry WA6 leg
+                 * carries no prevmlen gate so prediction must
+                 * mirror it; watail prevlen41 anchor preserved).
+                 * lenb<=32 sub-gate on the 6..20 prevlen band:
+                 * true mints lenb<=20 (traced), false mint
+                 * mixseg384k lenb201 prevlen10 (pin230308) and
+                 * watail lenb165+ stay stock. 383: +18 ident
+                 * breaks0. Residual s18/s41/s57 oscillate
+                 * (driver 2-cycle downstream) -> fail-safe. */
                 /* WA6-T40: B3 remain bound widened for L5 huge seas
                  * -- oracle mints NEW mlen>=6 lit>=12857 at
                  * remain2945/18628/43021 (census7); the <1280 bound
