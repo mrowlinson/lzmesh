@@ -19978,6 +19978,16 @@ static int lzmesh_fix3_ispure(const uint8_t *p, size_t n) {
 
 static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
                                size_t *out, size_t cap) {
+    /* exactall-wraw RAW census: FIX3/FIX4/FIX4K entropy-edge cuts have
+     * no oracle counterpart. Oracle spend blocks span desert->structured
+     * edges (il100-e01 blk@49165 lit53703 token crosses the 99968 edge;
+     * raw0 e00/e01/e05, il* e00 witnesses identical); fx cuts split
+     * there and diverge. With cuts off: waraw seeds0-1 +55 ident,
+     * 0 breaks; TierA 240/240. Bodies retained below for size research;
+     * fx consumers (fxpre, H3 framing, fx_e00 union) now see 0 cuts. */
+    if (src == NULL || out == NULL || cap == 0u || size == 0u)
+        return 0u;
+    return 0u;
     size_t nsamp, i, ncut = 0u;
     if (src == NULL || out == NULL || cap == 0u)
         return 0u;
@@ -20104,6 +20114,9 @@ static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
  * lzmesh_fx_e00_cuts. Size floor: 6 samples (run+follower). */
 static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
                                size_t *out, size_t cap) {
+    if (src == NULL || out == NULL || cap == 0u || size == 0u)
+        return 0u; /* exactall-wraw: see lzmesh_fix3_cuts. */
+    return 0u;
     size_t nsamp, i, ncut = 0u;
     size_t rs0[LZMESH_FIX3_MAXCUT];
     if (src == NULL || out == NULL || cap == 0u)
@@ -20301,6 +20314,9 @@ static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
  * WA tail-gated, waraw count-gated (verified by identity). */
 static size_t lzmesh_fix4k_cuts(const uint8_t *src, size_t size,
                                 size_t *out, size_t cap) {
+    if (src == NULL || out == NULL || cap == 0u || size == 0u)
+        return 0u; /* exactall-wraw: see lzmesh_fix3_cuts. */
+    return 0u;
     size_t nsamp, i;
     size_t tk[LZMESH_FIX4K_MAXCUT];
     size_t rs0[LZMESH_FIX4K_MAXCUT];
