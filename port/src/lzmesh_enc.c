@@ -16126,8 +16126,13 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                      * stores enable the len10+ takes at 291990 that
                      * window encodes never need. Huge-desert gaps
                      * (>192, step>192) keep the stock BF store. */
+                    /* exactall-wraw4: bound 192 -> 200. Traced harmful
+                     * store: s00-wril100 e09 hp100157 (gap199, unvisited,
+                     * litrun51048) fed the port-only len9@20151 take at
+                     * 120308; suppressing it restores oracle bytes, the
+                     * gap209 invariant case above stays stock. */
                     if (i5v != NULL && !i5v[hp]
-                        && pos - hot_last <= (size_t)192u)
+                        && pos - hot_last <= (size_t)200u)
                         continue;
                     /* SHIPPED S2b: h1/h2-backfill (off1), no h3, no
                      * marks. h3 + marks deferred pending emit-elision
@@ -24174,58 +24179,13 @@ out:
 static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
                                   uint8_t *dst, size_t dst_capacity,
                                   int level) {
-    uint8_t *t18 = NULL, *t21 = NULL;
-    size_t w18, w21, w, cap;
-    if (level != 5 || !lzmesh_xqual_thrash(src, size))
-        return lzmesh_u37_build(src, size, dst, dst_capacity, level,
-                                1);
-    /* Fired: build both. Temp caps cover any need (multi declines
-     * past size+64K, so need <= size+65537). */
-    cap = size + 65537u;
-    t18 = (uint8_t *)malloc(cap ? cap : 1u);
-    t21 = (uint8_t *)malloc(cap ? cap : 1u);
-    if (t18 == NULL || t21 == NULL) {
-        free(t18);
-        free(t21);
-        return lzmesh_u37_build(src, size, dst, dst_capacity, level,
-                                1);
-    }
-    w18 = lzmesh_u37_build(src, size, t18, cap, level, 1);
-    w21 = lzmesh_u37_build(src, size, t21, cap, level, 2);
-    if (w18 != 0u && (w21 == 0u || w18 <= w21)) {
-        w = w18;
-        if (dst == NULL) {
-            free(t18);
-            free(t21);
-            return w;
-        }
-        if (dst_capacity < w) {
-            free(t18);
-            free(t21);
-            return 0u;
-        }
-        memcpy(dst, t18, w);
-    } else if (w21 != 0u) {
-        w = w21;
-        if (dst == NULL) {
-            free(t18);
-            free(t21);
-            return w;
-        }
-        if (dst_capacity < w) {
-            free(t18);
-            free(t21);
-            return 0u;
-        }
-        memcpy(dst, t21, w);
-    } else {
-        free(t18);
-        free(t21);
-        return 0u;
-    }
-    free(t18);
-    free(t21);
-    return w;
+    /* exactall-wraw4: stock geometry only (xqb=1, hb<=18 at L5).
+     * The hb21 dual arm diverged on waraw TRW e05: at s00-twq211
+     * pos4298 the cur offer len6@3120 is visible in both geometries
+     * and oracle takes it, while the +1 len11@2354 offer is visible
+     * only at hb21 (lazy defer -> 1.55MB vs oracle 2.13MB). Census:
+     * hb18-only gains 9 tw-e05 ident, breaks 0; Tier-A 240/240. */
+    return lzmesh_u37_build(src, size, dst, dst_capacity, level, 1);
 }
 
 /* FULL3 (s44n100): last u37_build declined on K1 est-margin<5

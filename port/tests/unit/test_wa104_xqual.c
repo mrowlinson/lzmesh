@@ -26,8 +26,11 @@
 #include "lzmesh.h"
 
 /* Fire-fixture size pin (n=5242880: 1.5MB text block tiled).
- * Calibrated between pre-fix5 and post-fix5 sizes. */
-#define PIN_XQ_FIRE_E05 299600u
+ * exactall-wraw4: oracle-cmp calibrated -- oracle_probe e05 on
+ * this fixture is byte-identical to the hb18 build (299723 B);
+ * the old pin 299600 was a port-size-only bound from the
+ * (now deleted) hb21 dual arm. */
+#define PIN_XQ_FIRE_E05 299723u
 
 /* Nofire exact-size pins (post == pre byte-identical). */
 #define PIN_XQ_NF_HTML8M_E05 1589026u
