@@ -15374,6 +15374,16 @@ static int lzmesh_wa_tiled_on(unsigned level) {
 #endif
 static _Thread_local size_t wa_tiled_cuts[8192];
 static _Thread_local size_t wa_tiled_ncut;
+/* exactall-wraw3 fx level scoping (interim, L5 fx-on): FIX3/FIX4
+ * content cuts OFF for L1/L9/E00, ON (stock) for L5 only, via level
+ * guards at the three fx consumers (fxpre-tiled below, H3 fx_cuts
+ * site-B, fx_e00 union). wraw2 waraw672 bisect: fxoff ident 401;
+ * fix4only breaks 31/31 A-e05-gained + 35/35 C-other ident (size
+ * 7/7 B pass); fix3only breaks 19/31 A + 23/35 C (size 2/7 B).
+ * Oracle spans desert edges, so L1/L9/E00 stay fxoff (ident-
+ * optimal, size-passing); L5 keeps stock fx (fxoff fails the
+ * 1.01 size gate on 7 e05 il* cells). Parent rejected wraw2
+ * dual-arm build-twice sav>2% selection: no such mechanism here. */
 static uint32_t lzmesh_h3_tok_esc(uint32_t run, uint32_t mlen, int is_new);
 static uint32_t lzmesh_h3_max_for(unsigned blk);
 /* Greedy + 1-step score-lazy parse. Emits one terminator token iff
@@ -19983,11 +19993,9 @@ static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
      * edges (il100-e01 blk@49165 lit53703 token crosses the 99968 edge;
      * raw0 e00/e01/e05, il* e00 witnesses identical); fx cuts split
      * there and diverge. With cuts off: waraw seeds0-1 +55 ident,
-     * 0 breaks; TierA 240/240. Bodies retained below for size research;
-     * fx consumers (fxpre, H3 framing, fx_e00 union) now see 0 cuts. */
-    if (src == NULL || out == NULL || cap == 0u || size == 0u)
-        return 0u;
-    return 0u;
+     * 0 breaks; TierA 240/240. Scoping (exactall-wraw3): bodies are
+     * the original scans; consumers level-guard them (fx ON only at
+     * L5, OFF at L1/L9/E00 -- see wa_tiled_on decl). */
     size_t nsamp, i, ncut = 0u;
     if (src == NULL || out == NULL || cap == 0u)
         return 0u;
@@ -20114,9 +20122,6 @@ static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
  * lzmesh_fx_e00_cuts. Size floor: 6 samples (run+follower). */
 static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
                                size_t *out, size_t cap) {
-    if (src == NULL || out == NULL || cap == 0u || size == 0u)
-        return 0u; /* exactall-wraw: see lzmesh_fix3_cuts. */
-    return 0u;
     size_t nsamp, i, ncut = 0u;
     size_t rs0[LZMESH_FIX3_MAXCUT];
     if (src == NULL || out == NULL || cap == 0u)
@@ -20314,9 +20319,6 @@ static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
  * WA tail-gated, waraw count-gated (verified by identity). */
 static size_t lzmesh_fix4k_cuts(const uint8_t *src, size_t size,
                                 size_t *out, size_t cap) {
-    if (src == NULL || out == NULL || cap == 0u || size == 0u)
-        return 0u; /* exactall-wraw: see lzmesh_fix3_cuts. */
-    return 0u;
     size_t nsamp, i;
     size_t tk[LZMESH_FIX4K_MAXCUT];
     size_t rs0[LZMESH_FIX4K_MAXCUT];
@@ -20706,6 +20708,10 @@ static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
     size_t n3, n4, nk, i, n = 0u;
     if (out == NULL || cap == 0u)
         return 0u;
+    return 0u; /* exactall-wraw3: e00 union fx OFF (its callers are
+     * the level-0/E00 u36m+r2 paths, never L5). wraw2 bisect: fxoff
+     * e00 ident-optimal (111 e00 gained vs stock base); fix4konly
+     * alone breaks 5/35 C-other e00 cells. Body retained below. */
     n3 = lzmesh_fix3_cuts(src, size, t3, (size_t)LZMESH_FIX3_MAXCUT);
     n4 = lzmesh_fix4_cuts(src, size, t4, (size_t)LZMESH_FIX3_MAXCUT);
     nk = lzmesh_fix4k_cuts(src, size, tk, (size_t)LZMESH_FIX4K_MAXCUT);
@@ -24286,7 +24292,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     if (lzmesh_wa_tiled_on(level))
         bncut = lzmesh_h3_b64ends(src, 0u, size, bcuts,
                                   (size_t)LZMESH_H3_B64END_CAP);
-    if (lzmesh_wa_tiled_on(level)) {
+    /* exactall-wraw3: fxpre is the L1/L9-tiled fx consumer; the
+     * level==5 guard scopes fx OFF there (wa_tiled_on is L1/L9-only,
+     * so this block is inert today -- guard states the scope). */
+    if (level == 5 && lzmesh_wa_tiled_on(level)) {
         fxpre_ncut = lzmesh_fix3_cuts(src, size, fxpre_cuts,
                                       (size_t)LZMESH_FIX3_MAXCUT);
         if (fxpre_ncut == 0u)
@@ -24367,7 +24376,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             wa103 = lzmesh_wa103_desert(src, size, toks, ntok);
         if (lzmesh_f1_dbg_on())
             lzmesh_wa103_probe(src, size, toks, ntok, "pre");
-        if (level == 1 || level == 5 || level == 9)
+        /* exactall-wraw3: H3 fx_cuts site-B level-scoped fx ON at
+         * L5 only (was L1/L5/L9 stock; L1/L9 fxoff per wraw2 bisect
+         * at the wa_tiled_on decl). */
+        if (level == 5)
             fx_ncut = lzmesh_fix3_cuts(src, size, fx_cuts,
                                        (size_t)LZMESH_FIX3_MAXCUT);
         /* FIX4: mid-desert edges (giant-desert inputs stay
@@ -24378,8 +24390,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
          * miss), keep-best finds oracle-parity framing
          * (r100k-e01: 119568 -> 116537 vs oracle 118318).
          * L9 takes cuts only (il80-e09 invariant; no keep-best). */
-        if ((level == 1 || level == 5 || level == 9)
-            && fx_ncut == 0u) {
+        if (level == 5 && fx_ncut == 0u) {
             fx_ncut = lzmesh_fix4_cuts(src, size, fx_cuts,
                                        (size_t)LZMESH_FIX3_MAXCUT);
             /* L9 takes cuts only (no keep-best there; its G6 hb21
@@ -24388,7 +24399,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 wa103 = 1;
                 fx4kb = 1;
             }
-        } else if (f1 && (level == 1 || level == 5) && fx_ncut > 0u
+        } else if (f1 && level == 5 && fx_ncut > 0u
                    && wa103 == 0) {
             /* FIX4b: fix3-fired covered-mid interleave (mids too
              * short to break the sample run, takes see through:
