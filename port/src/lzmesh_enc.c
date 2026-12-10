@@ -21635,6 +21635,15 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 if (have_rem && mse_ctend < mse_ntend
                     && mse_tends[mse_ctend]
                         < pos + (size_t)toks[i].litrun
+                    && pos + (size_t)toks[i].litrun - mse_tends[mse_ctend]
+                        >= 4096u /* exactall-wraw5: sea-remainder guard.
+                         * A transition cut landing <4096B before the
+                         * sea end splits a block oracle resumes at
+                         * the P-boundary instead (il540 blk2@49161
+                         * spans fx50048 rem417; raw5 COMP@611193
+                         * spans fx636416 rem94). Census e05 sweep:
+                         * +32 ident, breaks0 (e01/e09 ident sets
+                         * retained 117/117, 87/87). */
                     && mse_tends[mse_ctend] - pos
                         >= (size_t)LZMESH_H3_SPLITMIN
                     && i == start /* WA6-TGATE */
@@ -22321,7 +22330,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                                 || (toks[i + 1u].litrun >= 8192u
                                     && (toks[i].mlen <= 5u
                                         || (toks[i].mlen <= 20u
-                                            && lenb <= 32u)))))
+                                            && toks[i + 1u].litrun >= 49152u))))) /* exactall-wraw5: lenb<=32 gate -> lit>=49152. Traced raw3 s00 i9840: prevmlen8 lenb494, next sea lit50979 rem33946 -- oracle appends + P-cuts mid-sea@730900, lenb band cut before sea. mixseg384k anchor (prev10 lit32812) oracle cuts before sea: threshold 49152 keeps pin230308 exact (32768 variant changed mixseg to 230321). Census gains retained 54/54, TierA 240/240. */
                         /* LG6-AREP: REP twin (prediction mirrors the
                          * sea-entry REP leg; prevmlen/lenb band as
                          * LG5-A1). */
@@ -22330,7 +22339,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].litrun >= 8192u
                             && (toks[i].mlen <= 5u
                                 || (toks[i].mlen <= 20u
-                                    && lenb <= 32u))))) /* WA6-B3PM + LG5-A1 + LG6-AREP */
+                                    && toks[i + 1u].litrun >= 49152u))))) /* WA6-B3PM + LG5-A1 + LG6-AREP; exactall-wraw5: REP twin lenb -> lit>=49152 (il370 i3285 prev7 lenb47 sea lit70013 REP, oracle appends+P-cuts@182703 rem12328; mixseg pin preserved at 49152) */
                     seacut = 1;
                 /* WA6-B3PM: widened leg gated on anchor-token
                  * mlen<=5 (oracle census7+battery e05/e09 mlen>=6
