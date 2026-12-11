@@ -60,7 +60,10 @@ static void one_case(uint8_t *src, size_t size, const char *name,
 	unsigned long mism = 0u;
 	size_t c;
 	lzmesh_zedge_build(src, size, &ze);
-	if (size > 0u && ze.hit == NULL) {
+	/* RAM2 struct: runs==NULL alone is a valid empty table (no
+	 * >=64K run); OOM is failed==1 (runs dropped), lazy-not-built
+	 * is built==0. Eager build sets built==1 immediately. */
+	if (size > 0u && (!ze.built || ze.failed)) {
 		t_bad(name, "build failed (OOM?) on small input");
 		return;
 	}
@@ -95,7 +98,7 @@ static void run_case(uint8_t *src, size_t size, size_t s, size_t q,
 	unsigned long mism = 0u;
 	size_t lo, hi;
 	lzmesh_zedge_build(src, size, &ze);
-	if (ze.hit == NULL) {
+	if (!ze.built || ze.failed) {
 		t_bad(name, "build failed");
 		return;
 	}
@@ -134,7 +137,8 @@ int main(void)
 		if (lzmesh_zrun_edge(NULL, 0u, 0u) == 0
 		    && lzmesh_zedge_hit(NULL, NULL, 0u, 0u) == 0) {
 			lzmesh_zedge_build(NULL, 0u, &ze);
-			if (ze.hit == NULL
+			if (ze.built && !ze.failed && ze.runs == NULL
+			    && ze.nruns == 0u
 			    && lzmesh_zedge_hit(&ze, NULL, 0u, 0u) == 0)
 				t_ok("empty-null");
 			else
