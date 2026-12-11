@@ -14552,18 +14552,13 @@ static inline void p23_g6_store_big(uint32_t *big,
 }
 
 
-/* RAM7: cyclic prev[] (L1 MX chains): capacity LZMESH_RAM7_PREVCAP
- * entries (64MiB), index masked (single path; a branch dual-loop
- * variant measured slower at dense-e01). Identity for every parse
- * span <= PREVCAP positions (mask is identity on every index; same
- * slot writes in same order with same values) — covers all
- * battery/large/census cells, all production MT geometry
- * (chunk+prime <= 8MiB), and whole-stream spans <= 16MiB. Beyond
- * cap the walk sees aliased links (bounded by the stock qq>=pos
- * break + J1caps + deep cap); output-changing there, gated vs
- * Apple sizes in the RAM7 report. */
-#define LZMESH_RAM7_PREVCAP (1u << 24)
-#define LZMESH_RAM7_PREVMASK ((size_t)LZMESH_RAM7_PREVCAP - 1u)
+/* RAM7 note: cyclic prev[] (cap 2^24 entries, masked index) was
+ * implemented and REVERTED same-lane: output gates passed everywhere
+ * measured (identity <=cap; sparse-64MiB whole-e01 +81B vs tip under
+ * CAP23, still <<Apple) but every indexing variant (masked / walk
+ * ternary / link branch / dual loop) broke the ST guardrail on
+ * text16-e01 (+2.2..+4.5% CPU-time) or dense16-e01 (pinned in the
+ * RAM7 report). prev[] stays span-sized; see REPORT bound-proof. */
 
 /* S2 MX chain link (L1 only): all writers kept, newest-first via
  * head[slot]/prev[pos]. Tail guard ins+8 (memo 8B load; tail-store
@@ -14574,7 +14569,7 @@ static void lzmesh_s2_mx_link(int32_t *head, int32_t *prev,
     if (ins + LZMESH_S2_MXLOAD <= size) {
         uint32_t s = lzmesh_s2_hx(
             lzmesh_u2_load_n(src + ins, LZMESH_S2_MXLOAD), hb);
-        prev[ins & LZMESH_RAM7_PREVMASK] = head[s]; /* RAM7 cyclic */
+        prev[ins] = head[s];
         head[s] = (int32_t)ins;
     }
 }
@@ -15091,10 +15086,10 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
             uint32_t dist, ln;
             if (qq >= pos || qq >= size)
                 break;
-            q = prev[qq & LZMESH_RAM7_PREVMASK]; /* RAM7 cyclic */
+            q = prev[qq];
 #if LZMESH_MXPREF
             if (mx_deep && q >= 0) {
-                __builtin_prefetch(&prev[(size_t)q & LZMESH_RAM7_PREVMASK], 0, 0);
+                __builtin_prefetch(&prev[q], 0, 0);
                 __builtin_prefetch(src + q, 0, 0);
             }
 #endif
@@ -18076,10 +18071,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
      * the param). Decl + free(NULL)/passthrough kept (minimal diff). */
     unsigned char *ysp = NULL; /* YF: take-consumed marks (1x size, L9
      * only; HOT-S2d-ywin2: ywin half deleted, A-8 + A-10) */
-    unsigned char *stored = NULL; /* RAM7: S4 once-bitmap DELETED (dead:
-     * R7-NOBITMAP left it unread/unwritten; (void)stored at both
-     * consumers). Decl + free(NULL)/passthrough kept (HOT-S2d-dead
-     * precedent, minimal diff); stays NULL. */
+    unsigned char *stored = NULL; /* RAM7: S4 once-bitmap dead (R7-
+     * NOBITMAP left it unread/unwritten; (void)stored at both
+     * consumers). Alloc shrunk to calloc(1) at the stock site (see
+     * below); decl/passthrough/frees kept (HOT-S2d-dead precedent). */
     uint32_t litrun = 0u;
     int desert_eval = 0; /* WA-DESERT2: blob check done this run */
     int desert_dense = 0; /* WA-DESERT2: blob desert: parse dense */
@@ -18169,9 +18164,17 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     memcpy(recsnap, recent, sizeof recent);
     if (lzmesh_f1_dbg_on())
         LZMESH_TRACE(stderr, "F1DBG parse ncut=%u\n", (unsigned)ncut);
-    /* RAM7: stored calloc DELETED (dead bitmap, see decl). OOM-only
-     * divergence: stock declined the encode when calloc(size) failed;
-     * no reachable state reads stored, so bytes are identical. */
+    /* RAM7: stored calloc shrunk size->1 (dead bitmap, see decl).
+     * Block shape kept verbatim: deleting it shifted u37_parse layout
+     * and cost +2..4% on dense/text-e01 (CPU-time ABBA); calloc(1)
+     * restores stock shape at 1B. Decline-on-OOM behavior = stock. */
+    if (level == 1) { /* S4: once-bitmap (calloc fail declines) */
+        stored = (unsigned char *)calloc(1u, 1u);
+        if (stored == NULL) {
+            lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+            return 0;
+        }
+    }
     if (lzmesh_i5_on(level)) { /* I5: visited + take-m bitmaps */
         /* P30-CHAIN: W9 qlink alloc+memset deleted with the walk (dead;
          * default-path allocs + OOM shape identical: unarmed path never
@@ -30524,11 +30527,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         hb = lzmesh_u2_hash_bits(size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
             ((size_t)1u << hb) * sizeof *head);
-        /* RAM7: prev capped at PREVCAP entries (cyclic, see mx_link). */
         prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
-            ((size + mt_prime) < (size_t)LZMESH_RAM7_PREVCAP
-                 ? (size + mt_prime)
-                 : (size_t)LZMESH_RAM7_PREVCAP) * sizeof *prev);
+            (size + mt_prime) * sizeof *prev);
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
         hb = lzmesh_u2_hash_bits(size, level);
         /* FIX5/XQUAL: long-period text (TRW wikitext interleave,
@@ -32792,7 +32792,7 @@ lzmesh_s2_mx_link_ng(int32_t *head, int32_t *prev,
     uint32_t ms = lzmesh_s2_hx(
         lzmesh_u2_load_n(src + ins, LZMESH_S2_MXLOAD), hb);
     (void)size;
-    prev[ins & LZMESH_RAM7_PREVMASK] = head[ms]; /* RAM7 cyclic */
+    prev[ins] = head[ms];
     head[ms] = (int32_t)ins;
 }
 
@@ -32860,10 +32860,10 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
         uint32_t dist, ln;
         if (qq >= pos || qq >= size)
             break;
-        q = prev[qq & LZMESH_RAM7_PREVMASK]; /* RAM7 cyclic */
+        q = prev[qq];
 #if LZMESH_MXPREF
         if (mx_deep && q >= 0) {
-            __builtin_prefetch(&prev[(size_t)q & LZMESH_RAM7_PREVMASK], 0, 0);
+            __builtin_prefetch(&prev[q], 0, 0);
             __builtin_prefetch(src + q, 0, 0);
         }
 #endif
@@ -33050,8 +33050,6 @@ lzmesh_h1_l1_nowin(int32_t *head, int32_t *prev,
                    size_t end, unsigned hb) {
     size_t i;
     if (end + 8u <= size) {
-        /* RAM7: single masked unrolled loop (branch dual-loop measured
-         * slower at dense-e01; mask is identity for span<=CAP). */
         for (i = span_lo; i + 4u <= end; i += 4u) {
             uint32_t s0 = lzmesh_s2_hx(
                 lzmesh_u2_load_n(src + i, LZMESH_S2_MXLOAD), hb);
@@ -33064,13 +33062,13 @@ lzmesh_h1_l1_nowin(int32_t *head, int32_t *prev,
             uint32_t s3 = lzmesh_s2_hx(
                 lzmesh_u2_load_n(src + i + 3u, LZMESH_S2_MXLOAD),
                 hb);
-            prev[i & LZMESH_RAM7_PREVMASK] = head[s0];
+            prev[i] = head[s0];
             head[s0] = (int32_t)i;
-            prev[(i + 1u) & LZMESH_RAM7_PREVMASK] = head[s1];
+            prev[i + 1u] = head[s1];
             head[s1] = (int32_t)(i + 1u);
-            prev[(i + 2u) & LZMESH_RAM7_PREVMASK] = head[s2];
+            prev[i + 2u] = head[s2];
             head[s2] = (int32_t)(i + 2u);
-            prev[(i + 3u) & LZMESH_RAM7_PREVMASK] = head[s3];
+            prev[i + 3u] = head[s3];
             head[s3] = (int32_t)(i + 3u);
         }
         for (; i < end; i++)
