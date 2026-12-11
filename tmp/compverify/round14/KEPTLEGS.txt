@@ -1,1 +1,0 @@
-KEPTLEGS n=64 allok=64/64 (ident + self + o_dec_p + p_dec_o + o_self)

@@ -1,6 +1,0 @@
-target create probe
-br set -n compression_encode_buffer
-command script import find_msh_lldb.py
-run 5 t16403.bin lldb_out.lz
-locate
-quit

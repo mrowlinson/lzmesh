@@ -1,9 +1,0 @@
-tag=s47-n4097-alphabet-e09 n=4097 out=1428 ident=True takes=773 wins=1523 duel=(766, 51, 757, 26, 122, 3, 0, 0) tc=(766, 28, 738)
-stores=D_POS0=3 D_LAZYPRE=2298 D_N2LIT=9 D_PEEK=2214 D_SKIP=114 D_DRAINPM=21 SPAN=9834 FLOOD=12270
-reads=NONE=1902 D_LAZYPRE=294 D_N2LIT=1 D_PEEK=1 D_SKIP=6 D_DRAINPM=2 SPAN=1152 FLOOD=124
-LIVE/DEAD=D_POS0=0/3 | D_LAZYPRE=294/2004 | D_N2LIT=1/8 | D_PEEK=1/2213 | D_SKIP=6/108 | D_DRAINPM=2/19 | SPAN=1152/8682 | FLOOD=124/12146
-takes-by-class=D_LAZYPRE=132 D_PEEK=1 D_SKIP=3 D_DRAINPM=1 SPAN=551 FLOOD=75 noslot=10
-peek_live_stores=1 peek_served_takes=1
-duel-log entries=766 fired=738 (xcheck tceval=766 tcfire=738)
-live-peek-by-duel=hwin=1
-served-peek-by-duel=hwin=1

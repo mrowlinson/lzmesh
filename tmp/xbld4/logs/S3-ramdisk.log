@@ -1,5 +1,0 @@
-== S3 ramdisk attempt ==
-https://updates.cdn-apple.com/2026FallFCS/16584c22-bd85-424c-a45d-5aa78098db98/iPhone17,1_27.0_24A437_Restore.ipsw
-== local IPSW check ==
-ls: /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/xbld4/*.ipsw: No such file or directory
-(no output above = none cached)

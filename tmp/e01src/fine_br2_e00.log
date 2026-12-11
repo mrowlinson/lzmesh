@@ -1,9 +1,0 @@
-E00 br2 n=41 enc=47 tag=00 dec=41 match=1
-E00 br2 n=42 enc=43 tag=01 dec=42 match=1
-E00 br2 n=43 enc=43 tag=01 dec=43 match=1
-E00 br2 n=44 enc=43 tag=01 dec=44 match=1
-E00 br2 n=45 enc=43 tag=01 dec=45 match=1
-E00 br2 n=46 enc=43 tag=01 dec=46 match=1
-E00 br2 n=47 enc=43 tag=01 dec=47 match=1
-E00 br2 n=48 enc=43 tag=01 dec=48 match=1
-E00 br2 n=49 enc=44 tag=01 dec=49 match=1

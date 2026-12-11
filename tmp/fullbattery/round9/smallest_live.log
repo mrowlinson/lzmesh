@@ -1,4 +1,0 @@
-s01-n000043-zeros e00 rec-o=44 rec-p=49 live-o=44[01] live-p=49[00] EXACT
-s00-n000025-zeros-v1 e01 rec-o=31 rec-p=26 live-o=31[00] live-p=26[01] EXACT
-s12-n000025-zeros-v1 e05 rec-o=31 rec-p=26 live-o=31[00] live-p=26[01] EXACT
-s12-n000025-zeros-v1 e09 rec-o=31 rec-p=26 live-o=31[00] live-p=26[01] EXACT

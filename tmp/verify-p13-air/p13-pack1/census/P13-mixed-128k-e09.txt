@@ -1,8 +1,0 @@
-P13 calls=0 ok=0 lim10=0 lim5=0 limoth=0
-P13 nbuckets: 0 0 0 0 0 0 0 0 0
-P13 n2=0 nsum=0 tiesum=0
-P13 solsite: 0 0 0 0 0 0
-P13 lensite: 0 0 0 0 0 0
-P13 cmp=0 base=0 lv=0 rounds=0 lvn=0 lastnn=0 lastn=0
-P13 tryq=0 g1=24 rank=24 rankn=3074 ranksh=148080
-P13 s1grow=0 s2it=54168 s2trip=0

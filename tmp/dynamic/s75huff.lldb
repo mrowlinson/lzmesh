@@ -1,7 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
-br set -n main
-run
-image lookup -n HuffmanBufferDecodeWithLengths
-image lookup -n HuffmanBufferDecodeIO
-dis -n HuffmanBufferDecodeWithLengths
-quit

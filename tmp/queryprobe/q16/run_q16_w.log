@@ -1,4 +1,0 @@
-w0 n=510 u=44 tag=01 out=80 rt=True modes=0x0008 m=0100 tc=2 lc=8 litc=44 dc=2 bo=64 fo=69 body=59 sha=7294a0f509c2 e5match=True
-w1 n=510 u=44 tag=01 out=81 rt=True modes=0x0008 m=0100 tc=2 lc=8 litc=45 dc=2 bo=65 fo=70 body=60 sha=e0cebbe8ea4b
-wrote /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/queryprobe/q16/res_q16_w.json
-encodes this call: 4

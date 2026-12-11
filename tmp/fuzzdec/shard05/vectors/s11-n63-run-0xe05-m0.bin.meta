@@ -1,1 +1,0 @@
-{"input": "s11-n63-run", "selector": "0xe05", "raw_len": 63, "raw_sha": "877cd3a7a5c680a3", "stream_len": 23, "stream_sha": "9cdf3575ebf8c480", "mut": "append_garbage", "mut_idx": 0, "mut_len": 27, "mut_sha": "ce782036c6e2ca9d"}

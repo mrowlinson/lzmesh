@@ -1,5 +1,0 @@
-block#0 COMP pos=0 ds=4096 sA=604 sB=1109 blen=1119 out_off=0 cA9=1 cAleB=1 cBltD=1 cStrict=1
-  footer: 90 04 56 01 3a 00 53 02 f5 00 | u16le: 1168 342 58 595 245
-  bytereg=595 bitreg=505
-TERM ok at 1119 enc_n=1120
-SUMMARY in_n=4096 enc_n=1120 nblocks=1 nstored=0 ncomp=1 sum_dec=4096 sum_ok=1 walk_ok=1 final_pos=1120

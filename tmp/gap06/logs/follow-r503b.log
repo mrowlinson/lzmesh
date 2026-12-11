@@ -1,3 +1,0 @@
-R5-03b-backward: ret=0 bytes-ok=False out=
-R5-03c-forward: ret=20 bytes-ok=True out=41 42 43 44 45 46 47 48 49 4a 4b 4c 4d 4e 4f 50 51 52 53 54
-R5-03-autopsy: ret=0 buf[32:48]=00 05 00 00 00 41 41 42 43 44 45 cc cc cc cc cc (term@42 was ff)

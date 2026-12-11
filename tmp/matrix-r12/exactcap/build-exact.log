@@ -1,2 +1,0 @@
-make: `liblzmesh.a' is up to date.
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -o bench/encdump bench/encdump.c liblzmesh.a -ldl

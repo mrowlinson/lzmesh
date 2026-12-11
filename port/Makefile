@@ -31,8 +31,8 @@ OBJ := $(SRC:.c=.o)
 LIB := liblzmesh.a
 
 BATTERY := tests/battery/battery.py
-# Prebuilt oracle stays in tmp scratch (never committed here); override with ORACLE=.
-ORACLE ?= ../tmp/portrepo/oracle_probe
+# Prebuilt oracle binary (not committed; build from tests/battery/oracle_probe.c); override with ORACLE=<path>.
+ORACLE ?= oracle_probe
 PORT ?= ./port_cli
 
 all: $(LIB) port_cli

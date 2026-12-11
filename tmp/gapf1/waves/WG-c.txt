@@ -1,5 +1,0 @@
-# WG-c compact: cell pred auto_E05 mok enc_len modes counts term
-F1-074       pred=notaken        auto=TAKE ml=3 d=40 nd=1 rep=None lit=47 tok=e1 mok=1 enc=157 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=126/dc=1 term=n(95,0,1) walk=True
-F1-075       pred=notaken        auto=TAKE ml=5 d=40 nd=1 rep=None lit=47 tok=e3 mok=1 enc=155 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=124/dc=1 term=n(95,0,1) walk=True
-F1-076       pred=notaken        auto=TAKE ml=7 d=40 nd=1 rep=None lit=47 tok=e5 mok=1 enc=153 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=122/dc=1 term=n(95,0,1) walk=True
-F1-077       pred=notaken        auto=TAKE ml=8 d=40 nd=1 rep=None lit=47 tok=e6 mok=1 enc=152 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=121/dc=1 term=n(95,0,1) walk=True

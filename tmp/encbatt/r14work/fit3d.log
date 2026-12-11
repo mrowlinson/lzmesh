@@ -1,8 +1,0 @@
-G3 n=220 DN=65
-features=47
-best1D: err=27 gap45 >= 9 -> UP
-greedy err after 1D: 27
-greedy err after 2D: 18 + or (mf5 >= 1 -> DN)
-greedy err after 3D: 17 + and (gap45 >= 4 -> UP)
-final rule: [('gap45', 9, 1), ('mf5', 1, 0, 'or'), ('gap45', 4, 1, 'and')]
-confusion: TP(UP ok)=154 FP=16 FN=1 TN(DN ok)=49

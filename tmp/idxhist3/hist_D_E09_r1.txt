@@ -1,6 +1,0 @@
-manifest=/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/manifest_selD.txt sel=E09 only=B totals=B_c15=0 B_T3=0 B_T1=0 B_c7=0 B_T2=0
-B_c15 n=0 
-B_T3 n=0 
-B_T1 n=0 
-B_c7 n=0 
-B_T2 n=0 

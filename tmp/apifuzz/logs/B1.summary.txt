@@ -1,4 +1,0 @@
-battery=B1 cases=189
-  FAIL-CLOSED-OK                               102
-  MATCH                                        83
-  PORT-ONLY-OK                                 4

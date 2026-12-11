@@ -1,5 +1,0 @@
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o enc-base-default.o <base c9f8cefd> (warn 0)
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o enc-new-default.o <union-prime 91e0c10c> (warn 0)
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o dec.o src/lzmesh_dec.c (warn 0)
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o cli.o src/port_cli.c (warn 0)
-cc -O2 -o port_cli-{base,new}-default (link rc0)

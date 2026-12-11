@@ -1,6 +1,0 @@
-settings set auto-confirm true
-target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
-process launch --stop-at-entry
-image list libcompression
-image dump sections libcompression.dylib
-# distinctive: mov w?,#0xf3f0 bytes 097e9e52 — find in TEXT (need base first; do interactively)

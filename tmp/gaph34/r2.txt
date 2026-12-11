@@ -1,9 +1,0 @@
-settings set auto-confirm true
-target create ./g34
-br set -n msh_decode_buffer
-run dec /usr/lib/libcompression.dylib 0xe05 21 vec/t_10.bin out/r2.out aligned
-image lookup -a $pc
-dis -s 0x19630de88 -c 24
-dis -s 0x19630e71c -c 12
-dis -s 0x19630dd9c -c 10
-quit

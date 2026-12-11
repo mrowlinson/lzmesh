@@ -1,2 +1,0 @@
-gated-bench start mode=AB-interleaved runs=5 reps=7 levels=all ncpu=10 pin=taskpolicy-t0l0 base=../tmp/p8-merge/basebuild/port/bench/bench new=./bench/bench force=0 fakeload=none
-run 1: REFUSED load1=68.21 >= 2x10 (EGATED=3); partial results kept under ../tmp/p8-merge/bench-ab/bbase

@@ -1,6 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
-breakpoint set --name main
-run 1
-memory read --binary --outfile /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/logs/host-text.bin --count 414668 0x1963037c0
-memory read --binary --outfile /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/logs/host-authgot.bin --count 392 0x1edba35d0
-quit

@@ -1,9 +1,0 @@
-tag=s1000-n9999-alphabet-e09 n=9999 out=5631 ident=True takes=2362 wins=3809 duel=(2323, 9, 1462, 9, 96, 2, 0, 0) tc=(2323, 11, 2312)
-stores=D_POS0=3 D_LAZYPRE=6969 D_N2LIT=6 D_PEEK=6936 D_SKIP=7005 D_TAKEM=72 D_DRAINPM=42 SPAN=15957 FLOOD=29967
-reads=NONE=14823 D_POS0=1 D_LAZYPRE=10 D_PEEK=3 D_SKIP=17 SPAN=18 FLOOD=5989
-LIVE/DEAD=D_POS0=1/2 | D_LAZYPRE=10/6959 | D_N2LIT=0/6 | D_PEEK=3/6933 | D_SKIP=17/6988 | D_TAKEM=0/72 | D_DRAINPM=0/42 | SPAN=18/15939 | FLOOD=5989/23978
-takes-by-class=D_POS0=1 D_LAZYPRE=5 D_PEEK=2 D_SKIP=7 SPAN=8 FLOOD=2298 noslot=41
-peek_live_stores=3 peek_served_takes=2
-duel-log entries=2323 fired=2312 (xcheck tceval=2323 tcfire=2312)
-live-peek-by-duel=curwin=3
-served-peek-by-duel=curwin=2

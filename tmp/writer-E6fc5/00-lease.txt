@@ -1,6 +1,0 @@
-# writer-E6fc5 lease + plan
-- sole-writer: subagent_status=not_found, no peer writer. lease held.
-- scope: 27-ONLY. 26.5-Pal DISCARDED-per-scope.
-- tail: FINDINGS.md 5268 lines, max CR-1285 pre-written.
-- new: CR-1286..CR-1294 (9 clauses) under ### GhidraDec evidence (GHIDDE).
-- flush: append-only, one edit per CR.

@@ -31,7 +31,7 @@ API is `include/lzmesh.h`. Until lanes land, `make` fails loudly with
 
 Variables: `CC`, `CFLAGS`, `AR` (toolchain); `BATTERY` (default
 `tests/battery/battery.py`); `ORACLE` (default
-`../tmp/portrepo/oracle_probe`, the scratch prebuilt — override with `ORACLE=`);
+`oracle_probe` on PATH (build from `tests/battery/oracle_probe.c`) — override with `ORACLE=<path>`);
 `PORT` (default `./port_cli`); `ORACLE_LIB` (Apple build under test,
 consumed by `oracle_probe` at run time — see `docs/TESTING.md`);
 `PGODIR` (default `build-pgo`), `PGO_TRAIN_REPS` (default 3),

@@ -1,6 +1,0 @@
-=== explicit host /usr/lib + /System check ===
-ls: /usr/lib/libcompression*: No such file or directory
-ls: /System/Library/Frameworks/Compression*: No such file or directory
-ls: /System/Library/libcompression*: No such file or directory
-drwxr-xr-x  84 root  wheel  2688 Sep  3 06:34 /System/Cryptexes/OS/System/Library/dyld/
-drwxr-xr-x  84 root  wheel  2688 Sep  3 06:34 /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/

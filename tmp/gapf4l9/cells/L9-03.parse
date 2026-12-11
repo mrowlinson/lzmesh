@@ -1,3 +1,0 @@
-walk=ok blocks=2 sum=1048608 n=1048608 sumok=1
- block@0 PARSE-FAIL index-load-oob lane4
-intended far=1048576/7 near=5/6 take=[] skip=[] VERDICT=NEITHER

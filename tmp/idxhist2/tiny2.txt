@@ -1,3 +1,0 @@
-0xe05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/corpA/per16_16384.bin
-0xe05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/corpA/alpha16_32768.bin
-0xe05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/corpA/run_A_65536.bin

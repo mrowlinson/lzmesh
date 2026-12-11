@@ -1,3 +1,0 @@
-
-### Streamsweep evidence (STREAMSE)
-

@@ -1,7 +1,0 @@
-   1 stur q0, [x19, #0x88]
-   1 stur q0, [x19, #0x98]
-   1 stur q0, [x19, #0xa4]
-   1 stur q0, [x19, #0xa8]
-   1 stur q0, [x19, #0xb8]
-   1 stur q0, [x19, #0xc8]
-   1 stur q1, [x19, #0xb4]

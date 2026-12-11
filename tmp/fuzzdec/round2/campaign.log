@@ -1,9 +1,0 @@
-shard00 rows=280 mutants=13440 find=308 buckets={'DEC_ZERO_ASYM': 184, 'DEC_DIFF': 122, 'REVERSE_ASYM': 2} agree={'both_ok_equal': 3217, 'both_refused': 10195} sec=82.7 FAIL
-shard01 rows=280 mutants=13440 find=274 buckets={'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 192, 'DEC_DIFF': 81} agree={'both_ok_equal': 3247, 'both_refused': 10199} sec=70.4 FAIL
-shard02 rows=280 mutants=13440 find=271 buckets={'DEC_ZERO_ASYM': 194, 'REVERSE_ASYM': 6, 'DEC_DIFF': 71} agree={'both_ok_equal': 3312, 'both_refused': 10137} sec=52.4 FAIL
-shard03 rows=280 mutants=13440 find=320 buckets={'DEC_ZERO_ASYM': 224, 'DEC_DIFF': 93, 'REVERSE_ASYM': 3} agree={'both_ok_equal': 3168, 'both_refused': 10232} sec=61.2 FAIL
-shard04 rows=280 mutants=13440 find=275 buckets={'DEC_ZERO_ASYM': 206, 'REVERSE_ASYM': 2, 'DEC_DIFF': 67} agree={'both_ok_equal': 3255, 'both_refused': 10190} sec=47.0 FAIL
-shard05 rows=280 mutants=13440 find=294 buckets={'DEC_ZERO_ASYM': 157, 'DEC_DIFF': 136, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3204, 'both_refused': 10222} sec=45.4 FAIL
-shard06 rows=280 mutants=13440 find=253 buckets={'DEC_ZERO_ASYM': 186, 'DEC_DIFF': 67} agree={'both_ok_equal': 3352, 'both_refused': 10115} sec=49.5 FAIL
-shard07 rows=280 mutants=13440 find=308 buckets={'DEC_ZERO_ASYM': 263, 'DEC_DIFF': 44, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3160, 'both_refused': 10252} sec=44.6 FAIL
-TOTAL pool=2240 mutants=107520 findings=2303 sec=453.2

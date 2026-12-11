@@ -1,1 +1,0 @@
-{"input": "s01-n4095-run", "selector": "0xe00", "raw_len": 4095, "raw_sha": "59750fa761891f2f", "stream_len": 27, "stream_sha": "ab1cc95bad4eaec6", "mut": "append_garbage", "mut_idx": 36, "mut_len": 31, "mut_sha": "abd70fd142931e80"}

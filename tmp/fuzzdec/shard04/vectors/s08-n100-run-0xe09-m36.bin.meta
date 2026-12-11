@@ -1,1 +1,0 @@
-{"input": "s08-n100-run", "selector": "0xe09", "raw_len": 100, "raw_sha": "bc0f060c0df01544", "stream_len": 23, "stream_sha": "88ef63317b84d0b7", "mut": "append_garbage", "mut_idx": 36, "mut_len": 27, "mut_sha": "3a7f3c4d0a30ab3b"}

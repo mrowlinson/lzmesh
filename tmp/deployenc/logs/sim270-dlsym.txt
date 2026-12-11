@@ -1,5 +1,0 @@
-DLSYM compression_decode_buffer PRESENT
-DLSYM pal_decode_buffer NULL
-DLSYM pal_encode_buffer NULL
-DLSYM msh_decode_buffer NULL
-DLSYM msh_encode_buffer NULL

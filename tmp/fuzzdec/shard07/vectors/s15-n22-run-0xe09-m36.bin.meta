@@ -1,1 +1,0 @@
-{"input": "s15-n22-run", "selector": "0xe09", "raw_len": 22, "raw_sha": "ba8cee684e7de738", "stream_len": 23, "stream_sha": "b4789f3ddf2cacbe", "mut": "append_garbage", "mut_idx": 36, "mut_len": 87, "mut_sha": "3f2886c9ece1add3"}

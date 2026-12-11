@@ -1,6 +1,0 @@
-       frame #0: 0x000000019630e570 libcompression.dylib`msh_decode_buffer + 2448
-       frame #0: 0x000000019630e804 libcompression.dylib`msh_decode_buffer + 3108
-       frame #0: 0x000000019630e828 libcompression.dylib`msh_decode_buffer + 3144
-       frame #0: 0x000000019630e830 libcompression.dylib`msh_decode_buffer + 3152
-       frame #0: 0x000000019630e838 libcompression.dylib`msh_decode_buffer + 3160
-       frame #0: 0x000000019630e848 libcompression.dylib`msh_decode_buffer + 3176

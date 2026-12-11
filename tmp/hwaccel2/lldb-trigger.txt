@@ -1,9 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/trigger
-breakpoint set -a 0x1963398bc
-breakpoint set -n sysctlbyname
-run
-continue
-continue
-continue
-breakpoint list
-quit

@@ -1,7 +1,0 @@
-PASS  random-diff
-PASS  failsafe-n
-PASS  boundaries
-PASS  interleave
-PASS  sentinel
-PASS  guard-page
-u35acc: pass=6 fail=0

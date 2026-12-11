@@ -1,6 +1,0 @@
-inputs=240 multi-frames=120 single-frames=120 nonconv-blocks=32
-nonfirst blocks=4
-2x2 (prev,oqm) nonfirst: {(5, 5): 4}
-prev=5: n=4 oqmUP=4 rule-miss=0
-single-frame: n=12 rule-miss=0 rate=0.000
-first-in-multi: n=16 rule-miss=3 rate=0.188

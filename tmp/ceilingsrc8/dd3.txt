@@ -1,6 +1,0 @@
-target create probe
-br set -n compression_encode_buffer
-command script import dis_at.py
-run 5 t16403.bin lldb_out.lz
-dumpfile 0x19630eb40 0x8000 host_msh.objdump.txt
-quit

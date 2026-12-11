@@ -1,8 +1,0 @@
-case	detail	min_ms	med_ms	rc	outlen	sha12	result
-W1-equiv	zeros-16M 27B->16M 308MB/s	54.5	74.8	0	16777216	080acf35a507	PASS
-L0cap	n=62880 79B	5.0	13.3	0	62880	-	PASS
-L0cap	n=62881 79B	5.2	14.7	0	62881	-	PASS
-W4	4000blk 1MB 5.5us/blk	27.1	105.9	0	1000000	-	PASS
-MAXLEN	zeros-16M enc 27B	551.7	-	0	27	-	INFO
-ALL-L0	3x79B concat 235B	5.3	11.4	10	0	-	INFO-rc10-len0
-DEEP-NEST	rep-chain 44000B-> 44006B enc 41.7ms	6.8	11.6	0	44000	-	PASS

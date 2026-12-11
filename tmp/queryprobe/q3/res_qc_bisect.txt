@@ -1,6 +1,0 @@
-u32=0xffffff01: ok ret=16777216
-u32=0xffffff7f: ok ret=16777216
-u32=0xffffff80: ok ret=16777216
-u32=0xfffffffb: refused ret=0
-u32=0xfffffffc: refused ret=0
-TOTAL oracle decodes: 5

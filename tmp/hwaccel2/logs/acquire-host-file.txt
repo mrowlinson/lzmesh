@@ -1,2 +1,0 @@
-/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/libcomp-270-host.dylib: Mach-O 64-bit dynamically linked shared library arm64e
-arm64e

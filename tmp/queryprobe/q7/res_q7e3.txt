@@ -1,8 +1,0 @@
-screen: 28 09/51B/L0[8]=02 hits
-u=2 n=85 nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
-u=2 n=86 nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
-u=2 n=87 nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
-u=2 n=88 nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
-u=2 n=89 nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
-u=2 n=90 nat=['ff', '00', 'fe', '00', 'fe', '00', 'fe'] kill=['REF', 'SAME', 'DIFF', 'SAME', 'DIFF', 'SAME', 'DIFF'] R=1
-Q7e3 oracle decodes: 48

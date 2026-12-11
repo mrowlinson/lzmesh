@@ -1,4 +1,0 @@
-t_D32_64k.enc c(ds=13372,tc=808,dc=798) c(ds=26361,tc=1787,dc=1755) c(ds=25803,tc=1767,dc=1732) nblocks=3_tottc=4362
-t_C64_64k.enc c(ds=65536,tc=730,dc=41) nblocks=1_tottc=730
-t_alpha2_4k.enc c(ds=4096,tc=508,dc=441) nblocks=1_tottc=508
-m_p4_noiseend.enc c(ds=4096,tc=2,dc=1) nblocks=1_tottc=2

@@ -1,9 +1,0 @@
-tag=s45-n4096-sparse-e09 n=4096 out=249 ident=True takes=92 wins=33 duel=(16, 15, 14, 13, 0, 0, 0, 0) tc=(16, 2, 14)
-stores=D_POS0=3 D_LAZYPRE=48 D_PEEK=42 D_SKIP=186 D_TAKEM=9 D_DRAINPM=210 SPAN=11592 FLOOD=12042
-reads=NONE=195 D_LAZYPRE=12 D_PEEK=1 D_SKIP=1 SPAN=3 FLOOD=34
-LIVE/DEAD=D_POS0=0/3 | D_LAZYPRE=12/36 | D_PEEK=1/41 | D_SKIP=1/185 | D_TAKEM=0/9 | D_DRAINPM=0/210 | SPAN=2/11590 | FLOOD=22/12020
-takes-by-class=D_LAZYPRE=11 FLOOD=7 noslot=74
-peek_live_stores=1 peek_served_takes=0
-duel-log entries=16 fired=14 (xcheck tceval=16 tcfire=14)
-live-peek-by-duel=curwin=1
-served-peek-by-duel=

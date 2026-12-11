@@ -1,1 +1,0 @@
-{"input": "s02-n9999-textlike", "selector": "0xe05", "raw_len": 9999, "raw_sha": "88e26dde8e764356", "stream_len": 1930, "stream_sha": "ebd57c9ad435259b", "mut": "append_garbage", "mut_idx": 36, "mut_len": 1931, "mut_sha": "43a8b4d725638ffd"}

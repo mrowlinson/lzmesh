@@ -1,4 +1,0 @@
-{"input": "s17-n1025-sparse", "size": 1025, "selector": "0xe05", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 95, "p_len": 95, "o_sha": "27a50fb356e0020d", "p_sha": "e0b3833257e803dd"}
-{"input": "s17-n1025-sparse", "size": 1025, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 95, "p_len": 95, "o_sha": "27a50fb356e0020d", "p_sha": "e0b3833257e803dd"}
-{"input": "s18-n256-sparse", "size": 256, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 49, "p_len": 37, "o_sha": "9dbd07ae1304a37c", "p_sha": "aebe7e3349b08867"}
-{"input": "s18-n65536-alphabet", "size": 65536, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 33090, "p_len": 33081, "o_sha": "1ecf48fcd582878c", "p_sha": "e33607fa97d1432a"}

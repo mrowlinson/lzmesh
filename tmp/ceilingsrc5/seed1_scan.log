@@ -1,8 +1,0 @@
-in=111400 enc=92838 dssum=111400 in=111400 SUMOK nblocks=3 <- 111400 seed1
-in=111450 enc=92880 dssum=111450 in=111450 SUMOK nblocks=3 <- 111450 seed1
-in=111500 enc=92919 dssum=111500 in=111500 SUMOK nblocks=3 <- 111500 seed1
-in=111550 enc=111556 dssum=111550 in=111550 SUMOK nblocks=1 <- 111550 seed1
-in=111580 enc=111586 dssum=111580 in=111580 SUMOK nblocks=1 <- 111580 seed1
-in=111590 enc=111596 dssum=111590 in=111590 SUMOK nblocks=1 <- 111590 seed1
-in=111600 enc=111606 dssum=111600 in=111600 SUMOK nblocks=1 <- 111600 seed1
-in=111605 enc=111611 dssum=111605 in=111605 SUMOK nblocks=1 <- 111605 seed1

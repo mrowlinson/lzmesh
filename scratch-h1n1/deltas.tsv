@@ -1,4 +1,0 @@
-arm	d_lines	d_ld	d_st	d_cbr	d_bl	d_mov	d_blocks
-h1	-7	+0	-1	+2	+0	-10	+0
-n1	+227	+97	-28	+4	+0	+152	+16
-h1n1	+223	+95	-26	+5	+0	+145	+14

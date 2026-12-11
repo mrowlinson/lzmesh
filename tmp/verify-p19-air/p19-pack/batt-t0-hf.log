@@ -1,5 +1,0 @@
-DONE base-fresh-s0 rc=1 cells=3008 fail=9 {'ENC_DIFF': 9} 106.4s
-DONE new-fresh-s0 rc=1 cells=3008 fail=9 {'ENC_DIFF': 9} 106.4s
-DONE base-hold-s0 rc=1 cells=3008 fail=3 {'ENC_DIFF': 3} 106.4s
-DONE new-hold-s0 rc=1 cells=3008 fail=3 {'ENC_DIFF': 3} 106.5s
-CHUNK-DONE jobs-hf.txt

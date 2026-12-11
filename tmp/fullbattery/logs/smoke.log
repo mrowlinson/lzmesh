@@ -1,7 +1,0 @@
-smoke run (only codec campaign this session):
-cmd: python3 tests/battery/battery.py --oracle tmp/fullbattery/oracle_probe --port tmp/portrepo/port_cli --out tmp/fullbattery/smoke --tier smoke --selectors e00,e01,e05,e09
-cwd: tmp/portrepo ; oracle_probe built this session from scaffold oracle_probe.c
-selftest before: PASS (1232 loopback cells; sabotage FAIL w/ ENC_DIFF as expected)
-result: cells=4928 fail_rows=1848 buckets={ENC_DIFF:924, DEC_ZERO_ASYM:924} seconds=377.6 verdict=FAIL
-post: threshold probes (runs 20-23, period100, text1000, run4096) + selector spots e00/e01/e09; probe scratch deleted.
-gate: smoke red -> STOP per brief; full tier + adv tier not run. fullrun.py staged, never executed.

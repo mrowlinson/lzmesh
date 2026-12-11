@@ -1,4 +1,0 @@
-target create probe_ctrl
-command script import idxhist_lldb.py
-script idxhist_lldb.setup_and_run(lldb.debugger)
-quit

@@ -1,8 +1,0 @@
-lib: /usr/lib/libcompression.dylib
-dec_scratch=65536
-R1-01: pred=15 meas=15 OK srclen=23 cap=64 outlen=15 sha=6f9f84c09a5950e1 
-R1-02: pred=0 meas=0 OK srclen=22 cap=64 outlen=0 sha=- 
-R1-03: pred=0 meas=0 OK srclen=22 cap=64 outlen=0 sha=- 
-R1-04: pred=21 meas=21 OK srclen=31 cap=64 outlen=21 sha=f48de1653fdfa9b6 
-R1-05: pred=0 meas=0 OK srclen=30 cap=64 outlen=0 sha=- 
-SUMMARY: 5 cells, 0 miss

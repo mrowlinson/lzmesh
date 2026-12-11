@@ -1,5 +1,0 @@
-0000000268961920 d _rav_cost_lut
-0000000268961d60 d _static_bl_desc
-0000000268961d40 d _static_d_desc
-0000000268961d20 d _static_l_desc
-0000000268961900 d _tc_quant16

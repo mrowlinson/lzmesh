@@ -1,9 +1,0 @@
-tag=mixed128k-e05 n=131072 out=32799 ident=True takes=5952 wins=11282 duel=(5712, 80, 2883, 41, 737, 0, 0, 0) tc=(5712, 29, 0)
-stores=G6DIR=66693 G6SPAN=323880 G6WIN=1660 G6PM=168
-reads=NONE=39482 G6DIR=15429 G6SPAN=13353 G6WIN=125 G6PM=23
-LIVE/DEAD=G6DIR=15426/51267 | G6SPAN=13304/310576 | G6WIN=125/1535 | G6PM=23/145
-takes-by-class=G6DIR=1981 G6SPAN=3897 G6WIN=1 G6PM=10 noslot=63
-peek_live_stores=0 peek_served_takes=0
-duel-log entries=5712 fired=0 (xcheck tceval=5712 tcfire=0)
-live-peek-by-duel=
-served-peek-by-duel=

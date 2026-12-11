@@ -1,3 +1,0 @@
-walk=ok blocks=2 sum=3000032 n=3000032 sumok=1
- block@0 PARSE-FAIL empty-bitstream-with-distances
-intended far=3000000/7 near=5/5 take=[] skip=[] VERDICT=NEITHER

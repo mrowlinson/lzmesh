@@ -1,2 +1,0 @@
--rwxr-xr-x  1 root  admin   2.6M Sep  3 06:34 /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e.atlas
--rwxr-xr-x  1 root  admin   1.4M Sep  3 06:34 /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e.map

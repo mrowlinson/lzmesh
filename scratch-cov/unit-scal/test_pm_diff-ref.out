@@ -1,2 +1,0 @@
-pm-diff: cases=100134 mm=0 r00=44009 r11=56125 sub_lt=56029 sub_eq256=0 sub_gt=4 na=44101 maxsub=255
-PASS  pm-diff 100134 cases 0 mismatch (maxsub=255 eq256=0)

@@ -1,6 +1,0 @@
-P14 calls=24 ok=24 fguard=0 fdegen=0 fcap=0 fovf=0 fdepth=0
-P14 s3site: 0 24 0 0 0 0 0
-P14 s3ok: 0 24 0 0 0 0 0
-P14 nhist: 0 0 0 0 24 0 0 0 0
-P14 n2=0 nsum=600 maxn1=25 cmp=4408 sh=3880 ties=24 mrg=576 walk=3096 maxnnode=279
-P14 tryq=24 g1=0 s3fail1=0 s3fail2=0 qq1=0 qq2=0 rank=24 rankn=600

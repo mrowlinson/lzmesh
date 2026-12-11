@@ -1,9 +1,0 @@
-tag=s2003-n57-alphabet-e09 n=57 out=52 ident=True takes=11 wins=34 duel=(18, 2, 16, 2, 4, 0, 0, 0) tc=(18, 0, 18)
-stores=D_POS0=6 D_LAZYPRE=54 D_PEEK=54 D_SKIP=6 D_DRAINPM=12 SPAN=216 FLOOD=24
-reads=NONE=52 D_POS0=2 D_LAZYPRE=12 D_PEEK=2 SPAN=18 FLOOD=6
-LIVE/DEAD=D_POS0=2/4 | D_LAZYPRE=12/42 | D_PEEK=2/52 | D_SKIP=0/6 | D_DRAINPM=0/12 | SPAN=18/198 | FLOOD=6/18
-takes-by-class=D_LAZYPRE=4 D_PEEK=1 SPAN=3 FLOOD=1 noslot=2
-peek_live_stores=2 peek_served_takes=1
-duel-log entries=18 fired=9 (xcheck tceval=18 tcfire=18)
-live-peek-by-duel=curwin=2
-served-peek-by-duel=curwin=1

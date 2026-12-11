@@ -1,8 +1,0 @@
-cmp.py repro (merge-tree cmp.py vs lanes' committed cmp-*.txt, byte diff):
-SYMDEC-N70-EXACT (text-L0/L1/L5/L9 dec SEPARATED faster +4.7/+1.9/+2.2/+2.2%; mixed-dec OVERLAP)
-SYMDEC-N35-EXACT (3 SEP text-dec; L1 OVERLAP+suspect, resolved n70)
-MFL9-N70-EXACT (L5/L9 enc SEPARATED SLOWER both corpora: text -1.7/-2.5%, mixed -2.5/-4.5%)
-MFL9-N35-EXACT (agrees cell-for-cell; FALSIFIED confirmed, do-not-merge verified not trusted)
-TABINIT-N70-EXACT (0 SEP/24 OVERLAP, NOISE)
-TABINIT-N35-EXACT (0 SEP/24 OVERLAP, NOISE)
-repro files: cmp-repro/p10merge-cmprepro-*.txt (6/6 diff-clean vs lane originals)

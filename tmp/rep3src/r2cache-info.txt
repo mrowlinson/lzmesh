@@ -1,9 +1,0 @@
-[33mINFO:[0m EXPERIMENTAL: Force with `-F xtr.dyldcache` to extract the inner libs
-[31mERROR:[0m Use dsc:// for dyld caches
-fd       3
-file     /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64
-size     0x79ca4000
-humansz  1.9G
-mode     r-x
-iorw     false
-block    0x100

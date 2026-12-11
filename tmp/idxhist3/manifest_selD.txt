@@ -1,4 +1,0 @@
-/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sel1M_D/D0
-/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sel1M_D/D1
-/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sel1M_D/D2
-/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/sel1M_D/D3

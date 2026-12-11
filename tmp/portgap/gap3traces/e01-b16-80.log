@@ -1,9 +1,0 @@
-# st=refused outlen=0
-G3H ds=4096 bo=33 fo=2111 modes=2 cnt=6,18,4085,0 ssm=0,0,2,0 llen=266,258,258,258,258,257,257,257
-G3 ti=0 litf=3 sel=0 lenf=0 run=899 littake=899 w0=1 lu0=1 w1=900 lu1=900 mlen=2 mtake=2 w2=902 d=1 du0=0 du1=0 rec=1,1,1,1 lenu=0,5,5 lb=255,128,3,0,0 lb0=102 have=1,1 rep=1 dsym=0 sb=0 low3=0 suf=0 didx=0 bp0=0 bp1=0 lshort=0 esc=7 mc=0 lane bp=2122,2057,2057,2057,2057,2053,2053,2053 ds=4096 cnt=6,18,4085,0
-G3 ti=1 litf=3 sel=0 lenf=0 run=214 littake=214 w0=902 lu0=900 w1=1116 lu1=1114 mlen=2 mtake=2 w2=1118 d=1 du0=0 du1=0 rec=1,1,1,1 lenu=5,6,6 lb=211,27,255,39,1 lb0=9 have=1,1 rep=1 dsym=0 sb=0 low3=0 suf=0 didx=0 bp0=0 bp1=0 lshort=0 esc=7 mc=0 lane bp=2122,2057,2057,2057,2057,2053,2053,2053 ds=4096 cnt=6,18,4085,0
-G3 ti=2 litf=3 sel=0 lenf=0 run=30 littake=30 w0=1118 lu0=1114 w1=1148 lu1=1144 mlen=2 mtake=2 w2=1150 d=1 du0=0 du1=0 rec=1,1,1,1 lenu=6,7,7 lb=27,255,39,1,0 lb0=97 have=1,1 rep=1 dsym=0 sb=0 low3=0 suf=0 didx=0 bp0=0 bp1=0 lshort=0 esc=7 mc=0 lane bp=2122,2057,2057,2057,2057,2053,2053,2053 ds=4096 cnt=6,18,4085,0
-G3 ti=3 litf=3 sel=0 lenf=1 run=298 littake=298 w0=1150 lu0=1144 w1=1448 lu1=1442 mlen=3 mtake=3 w2=1451 d=1 du0=0 du1=0 rec=1,1,1,1 lenu=7,12,12 lb=255,39,1,0,0 lb0=31 have=1,1 rep=1 dsym=0 sb=0 low3=0 suf=0 didx=0 bp0=0 bp1=0 lshort=1 esc=7 mc=1 lane bp=2122,2057,2057,2057,2057,2053,2053,2053 ds=4096 cnt=6,18,4085,0
-G3 ti=4 litf=3 sel=0 lenf=0 run=148 littake=148 w0=1451 lu0=1442 w1=1599 lu1=1590 mlen=2 mtake=2 w2=1601 d=1 du0=0 du1=0 rec=1,1,1,1 lenu=12,13,13 lb=145,255,205,9,0 lb0=219 have=1,1 rep=1 dsym=0 sb=0 low3=0 suf=0 didx=0 bp0=0 bp1=0 lshort=0 esc=7 mc=0 lane bp=2122,2057,2057,2057,2057,2053,2053,2053 ds=4096 cnt=6,18,4085,0
-G3F 1687
-G3E 1845

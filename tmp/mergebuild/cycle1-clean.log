@@ -1,2 +1,0 @@
-rm -f src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o src/port_cli.o liblzmesh.a port_cli
-rm -rf results tmp-selftest-*

@@ -1,7 +1,0 @@
-E6fc6 GHIDXE DONE
-FIRST_CR=CR-1295 LAST_CR=CR-1303 CLAUSES=9 (a..i)
-FINDINGS.md 5368->5449 (+81: blank+header+80 draft)
-batches: B1 (hdr+1295+1296+1297) RC=0; B2 (1298+1299+1300) RC=0; B3 (1301+1302+1303) RC=0
-tail-verify: 5390-5449 OK, ends "GHIDXE section complete."
-scope: 27-only; 26.5 in CR-1301 DISCARDED only
-no commits; sole-writer held (subagent_status not_found at start)

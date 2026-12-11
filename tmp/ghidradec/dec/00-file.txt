@@ -1,2 +1,0 @@
-/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraverify/out/libcompression.dylib:                                                                                                Mach-O 64-bit dynamically linked shared library arm64
-/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libcompression.dylib: Mach-O 64-bit dynamically linked shared library arm64

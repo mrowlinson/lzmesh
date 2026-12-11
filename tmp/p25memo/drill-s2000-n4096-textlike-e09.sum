@@ -1,9 +1,0 @@
-tag=s2000-n4096-textlike-e09 n=4096 out=901 ident=True takes=410 wins=784 duel=(393, 0, 391, 0, 74, 1, 0, 0) tc=(393, 1, 392)
-stores=D_POS0=3 D_LAZYPRE=1179 D_N2LIT=3 D_PEEK=1176 D_SKIP=183 D_DRAINPM=51 SPAN=10857 FLOOD=12267
-reads=NONE=360 D_POS0=1 D_LAZYPRE=192 D_PEEK=3 D_SKIP=7 D_DRAINPM=9 SPAN=492 FLOOD=81
-LIVE/DEAD=D_POS0=1/2 | D_LAZYPRE=192/987 | D_N2LIT=0/3 | D_PEEK=3/1173 | D_SKIP=7/176 | D_DRAINPM=9/42 | SPAN=492/10365 | FLOOD=81/12186
-takes-by-class=D_POS0=1 D_LAZYPRE=129 D_PEEK=3 D_SKIP=4 D_DRAINPM=8 SPAN=205 FLOOD=42 noslot=18
-peek_live_stores=3 peek_served_takes=3
-duel-log entries=393 fired=392 (xcheck tceval=393 tcfire=392)
-live-peek-by-duel=curwin=3
-served-peek-by-duel=curwin=3

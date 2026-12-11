@@ -1,6 +1,0 @@
-battery=B11 cases=303 diffs=0
-  RT-OK                    12
-  enc-new-CAP-OK           14
-  enc-old-CAP-OK           14
-  new-CAP-OK               289
-  old-CAP-OK               289

@@ -1,2 +1,0 @@
-[31mERROR:[0m Ambiguous or unsupported subcache entry format
-[31mERROR:[0m Cannot open 'dsc:///private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.OkI0pG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64'

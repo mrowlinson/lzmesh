@@ -1,8 +1,0 @@
-walk sel1M_C E00 clean=4 dirty=0
-walk sel1M_C E01 clean=4 dirty=0
-walk sel1M_C E05 clean=4 dirty=0
-walk sel1M_C E09 clean=4 dirty=0
-walk sel1M_D E00 clean=4 dirty=0
-walk sel1M_D E01 clean=4 dirty=0
-walk sel1M_D E05 clean=4 dirty=0
-walk sel1M_D E09 clean=4 dirty=0

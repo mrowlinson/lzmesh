@@ -1,6 +1,0 @@
-# WF-a compact: cell pred auto_E05 mok enc_len modes counts term
-F1-055       pred=flat-2tok      auto=TAKE ml=12 d=30 nd=1 rep=None lit=63 tok=ea mok=1 enc=171 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=3/lc=5/lit=137/dc=1 term=n(95,0,1) walk=True
-F1-056       pred=flat-2tok      auto=TAKE ml=12 d=30 nd=1 rep=None lit=63 tok=ea mok=1 enc=176 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=3/lc=5/lit=142/dc=1 term=n(95,0,1) walk=True
-F1-057       pred=flat-2tok      auto=TAKE ml=12 d=30 nd=1 rep=None lit=63 tok=ea mok=1 enc=181 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=3/lc=5/lit=147/dc=1 term=n(95,0,1) walk=True
-F1-058       pred=flat-2tok      auto=TAKE ml=12 d=30 nd=1 rep=None lit=63 tok=ea mok=1 enc=186 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=3/lc=5/lit=152/dc=1 term=n(95,0,1) walk=True
-F1-059       pred=flat-2tok      auto=TAKE ml=12 d=30 nd=1 rep=None lit=63 tok=ea mok=1 enc=191 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=3/lc=5/lit=157/dc=1 term=n(95,0,1) walk=True

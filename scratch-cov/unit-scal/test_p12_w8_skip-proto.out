@@ -1,3 +1,0 @@
-PASS  w8 edges 5/5 no-MM-no-DANGER
-PASS  w8 fuzz 4000/4000 no-MM-no-DANGER
-w8skip: pass=2 fail=0

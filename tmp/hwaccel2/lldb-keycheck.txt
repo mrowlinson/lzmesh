@@ -1,6 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel2/encspin
-breakpoint set --name main
-run 1
-memory read -c 16 -f c 0x196343ecfb
-memory find -s 'hw.physicalcpu' 0x196343ecfb 0x1963e0860
-quit

@@ -1,3 +1,0 @@
-enc9a4-full rc=0 "verdict": "PASS" "cells": 12784
-enc9a4-hold rc=0 "verdict": "PASS" "cells": 3008
-enc9a4-fresh rc=1 "verdict": "FAIL" "cells": 3008

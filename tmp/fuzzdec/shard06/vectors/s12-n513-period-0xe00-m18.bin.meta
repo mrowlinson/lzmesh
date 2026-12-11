@@ -1,1 +1,0 @@
-{"input": "s12-n513-period", "selector": "0xe00", "raw_len": 513, "raw_sha": "35a7d9ea50fc222d", "stream_len": 175, "stream_sha": "ffc3838480ffdb7c", "mut": "append_garbage", "mut_idx": 18, "mut_len": 176, "mut_sha": "d2a3a37e007e8e0a"}

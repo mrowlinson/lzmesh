@@ -1,9 +1,0 @@
-tag=s55-n513-textlike-e09 n=513 out=211 ident=True takes=59 wins=110 duel=(55, 0, 55, 0, 3, 0, 0, 0) tc=(55, 0, 55)
-stores=D_POS0=3 D_LAZYPRE=165 D_PEEK=165 D_SKIP=192 D_DRAINPM=12 SPAN=1155 FLOOD=1524
-reads=NONE=267 D_POS0=1 D_LAZYPRE=17 D_PEEK=1 D_SKIP=5 D_DRAINPM=1 SPAN=27 FLOOD=58
-LIVE/DEAD=D_POS0=1/2 | D_LAZYPRE=17/148 | D_PEEK=1/164 | D_SKIP=5/187 | D_DRAINPM=1/11 | SPAN=27/1128 | FLOOD=58/1466
-takes-by-class=D_POS0=1 D_LAZYPRE=14 D_PEEK=1 D_SKIP=3 D_DRAINPM=1 SPAN=7 FLOOD=28 noslot=4
-peek_live_stores=1 peek_served_takes=1
-duel-log entries=55 fired=55 (xcheck tceval=55 tcfire=55)
-live-peek-by-duel=curwin=1
-served-peek-by-duel=curwin=1

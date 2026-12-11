@@ -1,5 +1,0 @@
-E01 br2 n=40 enc=46 tag=00 dec=40 match=1
-E01 br2 n=50 enc=56 tag=00 dec=50 match=1
-E01 br2 n=60 enc=56 tag=01 dec=60 match=1
-E01 br2 n=70 enc=58 tag=01 dec=70 match=1
-E01 br2 n=80 enc=62 tag=01 dec=80 match=1

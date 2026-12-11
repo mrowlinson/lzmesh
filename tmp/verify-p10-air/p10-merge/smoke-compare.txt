@@ -1,7 +1,0 @@
-smoke tier (4 seeds x smoke x 4 sel = 256 cells/side, local, same oracle):
-smoke-base cells=256 fail=0 buckets={} sec=16.6
-smoke-c3   cells=256 fail=0 buckets={} sec=14.3
-smoke-new  cells=256 fail=0 buckets={} sec=15.2
-findings: base=0 c3=0 new=0 lines; setdiff base==c3 True, base==new True
-combos: C2 docs-only needs no battery (port/src+bench+Makefile+include+tests
-zero diff vs base; PERF.md only); C3=tabinit code; C4=C3+symdec code.

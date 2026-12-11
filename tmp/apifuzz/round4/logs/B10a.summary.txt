@@ -1,4 +1,0 @@
-battery=B10a cases=35
-  FAIL-CLOSED-OK                               14
-  MATCH                                        16
-  PORT-ONLY-OK                                 5

@@ -1,6 +1,0 @@
-A2-20 sub0 enc alg=0xe05 CRASH sig=11 ret=? errno=? dstcap=8192 srclen=4096 scrm=0 srchash=34f07dc5->34f07dc5 red_clob=0/0 first=-1 scr_clob=0/0 sfirst=-1
-A2-20 sub0 DSTFNv=00000000 head=(null)
-A2-20 sub0 enc alg=0xe05 CRASH sig=11 ret=? errno=? dstcap=8192 srclen=4096 scrm=0 srchash=34f07dc5->34f07dc5 red_clob=0/0 first=-1 scr_clob=0/0 sfirst=-1
-A2-20 sub0 DSTFNv=00000000 head=(null)
-A2-20 sub0 enc alg=0xe05 CRASH sig=11 ret=? errno=? dstcap=8192 srclen=4096 scrm=0 srchash=34f07dc5->34f07dc5 red_clob=0/0 first=-1 scr_clob=0/0 sfirst=-1
-A2-20 sub0 DSTFNv=00000000 head=(null)

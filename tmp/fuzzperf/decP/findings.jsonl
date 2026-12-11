@@ -1,1 +1,0 @@
-{"input": "s00-n512-run", "selector": "0xe05", "raw_len": 512, "raw_sha": "941657fde04ff270", "stream_len": 27, "stream_sha": "9f0b9b2f07308e5f", "mut": "append_garbage+bit1", "mut_idx": 0, "mut_len": 31, "mut_sha": "5703e5f6762b7480", "check": "DEC_MUT", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}

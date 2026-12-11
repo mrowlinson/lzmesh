@@ -1,3 +1,0 @@
-micro2	memset-8M	med_ns=186000	min_ns=184000
-micro2	calloc5n+touch	med_ns=19000	min_ns=18000
-micro2	vsink	5755871

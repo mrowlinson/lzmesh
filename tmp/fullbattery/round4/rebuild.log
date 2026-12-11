@@ -1,9 +1,0 @@
-rm -f src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o src/port_cli.o liblzmesh.a port_cli tests/unit/test_boundary tests/unit/test_comp_roundtrip tests/unit/test_e00_vectors tests/unit/test_framing tests/unit/test_huff_suffix tests/unit/test_mtf tests/unit/test_roundtrip
-rm -rf results tmp-selftest-*
-clean-exit=0
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/lzmesh_dec.o src/lzmesh_dec.c
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/lzmesh_enc.o src/lzmesh_enc.c
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/port_cli.o src/port_cli.c
-ar rcs liblzmesh.a src/lzmesh_dec.o src/lzmesh_enc.o
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -o port_cli src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o
-make-exit=0

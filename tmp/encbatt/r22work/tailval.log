@@ -1,3 +1,0 @@
-s02: o=59 c=59 p=65 copy-vs-oracle=AGREE
-  FIX s02-n59-alphabet-0xe01.bin
-FAILSET: n=3841 FIX=1 REG=0 SAME=3840 MOVE=0

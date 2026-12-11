@@ -1,9 +1,0 @@
-target create u11probe_host
-breakpoint set -n compression_encode_buffer
-process launch -- enc inputs/x44.bin work/x44.lz 9
-breakpoint set -a 0x19630ef84
-breakpoint command add 2
-register read x28 x13 x14 x25
-continue
-DONE
-continue

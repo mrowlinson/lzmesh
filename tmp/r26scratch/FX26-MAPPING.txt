@@ -1,7 +1,0 @@
-FX26 mapping (flex7 2nd-method recompute26x.py adapted to R26, copy in r26scratch):
-- script base/tmp/matrix-r25 <- R26 staged layout (symlink); base/tmp/matrix-r24 <- R25 recompute-out.txt.
-- adapted ONLY expectations (code paths untouched): counts pgo (6,18)->(5,19), pgod (10,14)->(8,16);
-  SHIP-CONFIRM +0.2/+0.1->-0.0/-0.0 (flex7 full-precision: 896.057348 vs 896.06; RANKING quotes +0.0/+0.0
-  under the R25 rounded-median convention: (896.06-896.06)/896.06=+0.0; both are 0.0, median EXACT);
-  HOLD B1B2a +0.3/+0.2; HOLD V0 +0.5/+0.2; banked 877.19->925.93, 119.05->119.39.
-- result: ALL-OK (7x EXACT-24/24 + HOLD/SHIP checks + stability 24/24).

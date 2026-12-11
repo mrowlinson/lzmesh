@@ -1,9 +1,0 @@
-ds=100 bo=11 fo=68 ib=4 lanes=[14, 6, 6, 6, 5, 5, 5, 5] (ds-rule->N=1, lane-len-rule->N=2)
-  L1[0]@25 base=0x91 n=128 hist=[0, 64, 64, 0] ACTIVE
-  L2[0]@31 base=0x49 n=128 hist=[0, 64, 64, 0] ACTIVE
-  L3[0]@37 base=0xd9 n=128 hist=[0, 64, 64, 0] ACTIVE
-  L4[0]@43 base=0x25 n=128 hist=[0, 64, 64, 0] ACTIVE
-  L5[0]@48 base=0xb5 n=128 hist=[0, 64, 64, 0] ACTIVE
-  L6[0]@53 base=0x6d n=128 hist=[0, 64, 64, 0] ACTIVE
-  L7[0]@58 base=0xfd n=128 hist=[0, 64, 64, 0] ACTIVE
-N = 7

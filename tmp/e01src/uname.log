@@ -1,6 +1,0 @@
-Darwin MacBook-Pro.lan 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:22:49 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6000 arm64
-ProductName:		macOS
-ProductVersion:		27.0
-BuildVersion:		26A428
-ls: /usr/lib/libcompress*: No such file or directory
-ls: /System/Library/Frameworks/Compression.framework/: No such file or directory

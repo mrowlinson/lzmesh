@@ -1,6 +1,0 @@
-B1 per16 lane0 1->0 fb=0x02->0x00 bit1 1->0: ACCEPT-SAME ret=4096 same=True fd=None | ctl-bit0: REJECT same=False fd=None (enclen=49 abs=33)
-B2 text8k lane0 1->0 fb=0x02->0x00 bit1 1->0: ACCEPT-SAME ret=8000 same=True fd=None | ctl-bit0: REJECT same=False fd=None (enclen=81 abs=33)
-B3 randA2 lane3 1->0 fb=0x03->0x01 bit1 1->0: ACCEPT-SAME ret=4096 same=True fd=None | ctl-bit0: ACCEPT-DIFFER(fd=4086) same=False fd=4086 (enclen=842 abs=434)
-B4 text8k lane4 0->1 fb=0x00->0x02 bit1 0->1: ACCEPT-SAME ret=8000 same=True fd=None | ctl-bit0: ACCEPT-DIFFER(fd=40) same=False fd=40 (enclen=81 abs=50)
-B5 e00randA64 blk1lane0 0->1 fb=0x01->0x03 bit1 0->1: ACCEPT-SAME ret=20000 same=True fd=None | ctl-bit0: ACCEPT-DIFFER(fd=19993) same=False fd=19993 (enclen=15105 sel=E00)
-B6 e00alpha4 blk0lane2 0->1 fb=0x00->0x02 bit1 0->1: ACCEPT-SAME ret=50000 same=True fd=None | ctl-bit0: ACCEPT-DIFFER(fd=16378) same=False fd=16378 (enclen=12647 sel=E00)

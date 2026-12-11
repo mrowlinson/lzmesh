@@ -1,3 +1,0 @@
-D=1048576 L=4096 blocks=19 sum_ok=True term_ok=True dec=1052672 roundtrip=True dest_blk=18 cross=True
-D=16777216 L=4096 blocks=270 sum_ok=True term_ok=True dec=16781312 roundtrip=True dest_blk=269 cross=True
-D=12582912 L=65536 blocks=203 sum_ok=True term_ok=True dec=12648448 roundtrip=True dest_blk=202 cross=True

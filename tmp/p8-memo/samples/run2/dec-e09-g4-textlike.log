@@ -1,1 +1,0 @@
-dec file=enc/g4-1m.e09 iters=7000 enc=216553 dec=1048576 secs=71.64 ms_per_op=10.234 MB_s=102.5

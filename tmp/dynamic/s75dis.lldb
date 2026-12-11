@@ -1,6 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
-br set -n main
-run
-dis -n msh_decode_buffer
-dis -n MshDecoderFetchStream
-quit

@@ -1,6 +1,0 @@
-gated-bench start mode=AB-interleaved runs=1 reps=1 levels=all ncpu=8 pin=taskpolicy-t0l0 base=port/bench/bench new=port-new/port/bench/bench force=0 fakeload=none
-run 1: gate PASS load1=1.27 (thr 2x8=8*2) pin=taskpolicy-t0l0
-run 1: bench exit=0 rows=24
-run 1: gate PASS load1=1.27 (thr 2x8=8*2) pin=taskpolicy-t0l0
-run 1: bench exit=0 rows=24
-gated-bench DONE runs=1

@@ -1,1 +1,0 @@
-MCOPYSTAT d=1 n=0 c=8 b=0

@@ -1,9 +1,0 @@
-PASS  rep3 Le05 match-run n=22
-PASS  rep3 Le00 L0-run n=22
-PASS  multi RAW+RAW
-PASS  multi 3xRAW
-PASS  multi COMP+RAW
-XFAIL multi RAW+COMP :: walk 23 ok, decode fail-closed 0 (non-first COMP with match pending; no misdecode)
-XFAIL multi COMP+COMP :: walk 44 ok, decode fail-closed 0 (non-first COMP with match pending; no misdecode)
----
-mtf: pass=5 fail=0 xfail=2

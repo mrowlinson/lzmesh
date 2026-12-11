@@ -1,2 +1,0 @@
-   6 === CALL argv: ./port_cli dec e05
-   3 === CALL argv: ./port_cli enc e05

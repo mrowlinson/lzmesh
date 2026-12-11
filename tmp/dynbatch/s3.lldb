@@ -1,9 +1,0 @@
-# s3: resolve msh symbols on host, dump msh_decode_buffer disassembly
-target create ./mesh_batch
-settings set target.run-args text
-br set -n msh_decode_buffer
-image lookup -n msh_decode_buffer
-image lookup -rn msh_decode
-dis -n msh_decode_buffer
-process kill
-quit

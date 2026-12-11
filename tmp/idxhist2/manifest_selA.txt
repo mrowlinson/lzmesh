@@ -1,4 +1,0 @@
-0xe00 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/sel1M_A/sel_E00.bin
-0xe01 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/sel1M_A/sel_E01.bin
-0xe05 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/sel1M_A/sel_E05.bin
-0xe09 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist2/sel1M_A/sel_E09.bin

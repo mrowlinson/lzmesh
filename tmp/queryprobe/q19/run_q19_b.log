@@ -1,3 +1,0 @@
-B-j4: n=4080 u=44 alg=0xe01 out=2846 modes=10 m=2100 tc=1 lc=5 litc=4080 dc=0 bo=15 fo=2835 ib=9 idx=9 laneB=2820 rt=ok ident=True 0d918718142e
-B-j5: n=8160 u=44 alg=0xe01 out=5640 modes=10 m=2100 tc=3 lc=11 litc=8156 dc=0 bo=21 fo=5629 ib=10 idx=10 laneB=5608 rt=ok ident=True 9649a5a0005b
-LEG-b FILED res_q19_b.json

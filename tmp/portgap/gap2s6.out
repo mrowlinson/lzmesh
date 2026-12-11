@@ -1,6 +1,0 @@
-pos=28 orig=0x0f acc_o=16 acc_f=16 divs=0 maxrun=15 at v=0x00
-pos=29 orig=0x02 acc_o=128 acc_f=128 divs=0 maxrun=15 at v=0x00
-pos=30 orig=0x01 acc_o=16 acc_f=16 divs=0 maxrun=15 at v=0x00
-pos=31 orig=0x00 acc_o=256 acc_f=256 divs=0 maxrun=15 at v=0x00
-pos=32 orig=0x00 acc_o=256 acc_f=256 divs=0 maxrun=15 at v=0x00
-pos=33 orig=0x08 acc_o=24 acc_f=24 divs=0 maxrun=15 at v=0x08

@@ -1,1 +1,0 @@
-dec file=enc/g1-256k.e09 iters=120000 enc=9204 dec=262144 secs=79.16 ms_per_op=0.660 MB_s=397.4

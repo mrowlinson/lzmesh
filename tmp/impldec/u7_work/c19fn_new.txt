@@ -1,4 +1,0 @@
-static int lz_c19_len_overlong_accept(uint32_t u) {
-    (void)u;
-    return 1;
-}

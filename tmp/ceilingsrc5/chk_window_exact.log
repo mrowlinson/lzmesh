@@ -1,9 +1,0 @@
-in=111691 enc=111697 dssum=111691 in=111691 SUMOK nblocks=1 <- 111691
-in=111692 enc=111698 dssum=111692 in=111692 SUMOK nblocks=1 <- 111692
-in=111693 enc=111699 dssum=111693 in=111693 SUMOK nblocks=1 <- 111693
-in=111694 enc=111700 dssum=111694 in=111694 SUMOK nblocks=1 <- 111694
-in=111695 enc=93057 dssum=111695 in=111695 SUMOK nblocks=4 <- 111695
-in=111696 enc=93058 dssum=111696 in=111696 SUMOK nblocks=4 <- 111696
-in=111697 enc=93059 dssum=111697 in=111697 SUMOK nblocks=4 <- 111697
-in=111698 enc=93060 dssum=111698 in=111698 SUMOK nblocks=4 <- 111698
-in=111699 enc=93061 dssum=111699 in=111699 SUMOK nblocks=4 <- 111699

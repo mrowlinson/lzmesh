@@ -1,5 +1,0 @@
-stock	lzmesh_h3_split	lines=1425	ld=193	st=105	cbr=117	bl=33	blr=0	mov=266
-union	lzmesh_h3_split	lines=1455	ld=165	st=120	cbr=109	bl=33	blr=0	mov=347
-h3fact	lzmesh_h3_split	lines=1497	ld=185	st=129	cbr=110	bl=33	blr=0	mov=331
-stock	lzmesh_h3_probe	lines=836	ld=101	st=97	cbr=83	bl=9	blr=0	mov=111
-union	lzmesh_h3_probe	lines=836	ld=101	st=97	cbr=83	bl=9	blr=0	mov=111

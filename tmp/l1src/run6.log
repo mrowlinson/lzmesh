@@ -1,4 +1,0 @@
-L=6 d=28 P=500 n=1506 occ=2 src8=0xa9 test8=0x00 back=1
-L1 enc=538 fnv=be74b1ecc2a8c0db dec=1506 roundtrip=1
-L5 enc=539 fnv=d1ea49180bed8a6a dec=1506 roundtrip=1
-DS=65536 ES-L1=1372044 ES-L5=1388428
