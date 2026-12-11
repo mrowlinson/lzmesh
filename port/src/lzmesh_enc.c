@@ -17290,6 +17290,21 @@ static int lzmesh_u37_desert_blob(const uint8_t *src, size_t pos)
     return n >= (size_t)LZMESH_U37_DESERT_B64MIN ? 1 : 0;
 }
 
+/* PERFPATH2-S1: cuts non-decreasing? Pointer-resume cut scan is exact
+ * iff ascending (fresh scan = count of cuts <= pos, unique nh). Synth
+ * window cuts are appended unsorted in the fixpoint driver, so parsers
+ * check once per parse and fall back to the stock from-zero scan when
+ * unsorted (stock semantics preserved byte-exactly there). */
+static int lzmesh_cuts_sorted(const size_t *cuts, size_t ncut)
+{
+    size_t i;
+    for (i = 1u; i < ncut; i++) {
+        if (cuts[i] < cuts[i - 1u])
+            return 0;
+    }
+    return 1;
+}
+
 static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int32_t *head, int32_t *prev,
                                uint32_t *big, uint32_t *small, unsigned hb,
@@ -17346,6 +17361,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         wa_tiled_ncut = 0u;
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
     size_t ncut_seen = 0u; /* F1: cuts at/below pos (J4 backtrack exact) */
+    size_t scan_last_pos = 0u; /* S1: pos at previous scan (retreat guard) */
     uint32_t cut_oldstep = 0u; /* EXACTALL-FULL3: step at latest cut-reset */
     /* FULL4: latest tiled (spend) boundary pos + pre-boundary step.
      * Tiled parse cuts[] carries fx cuts only, so the FULL3 guard
@@ -17370,6 +17386,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                        && cuts != NULL && ncut > 0u)
                           ? 1
                           : 0;
+    int cuts_sorted = qbr_cutlive ? lzmesh_cuts_sorted(cuts, ncut) : 0; /* S1 */
     /* R6-T9 gate snapshot (P5/P18-HOIST precedent): the L9 lazy/take
      * env gates below are read-once cached, so sampling each once here
      * yields exactly the values any later per-pos call would read.
@@ -17525,9 +17542,18 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * globally, adjusts to block-relative at framing).
          * YF: L9 twin gated by LZMESH_YF_L9CUT (same shape). */
         if (qbr_cutlive) {
-            size_t nh = 0u;
+            /* S1: resume from ncut_seen (advance + J4 retreat) when
+             * ascending; stock from-zero scan otherwise. */
+            size_t nh = cuts_sorted ? ncut_seen : 0u;
+            if (cuts_sorted && nh > ncut)
+                nh = ncut;
             while (nh < ncut && pos >= cuts[nh])
                 nh++;
+            if (cuts_sorted && pos < scan_last_pos) {
+                while (nh > 0u && pos < cuts[nh - 1u])
+                    nh--;
+            }
+            scan_last_pos = pos;
             if (nh > ncut_seen) {
                 cut_oldstep = 1u + (litrun >> 8); /* FULL3: pre-reset step */
                 tCutOld = cut_oldstep; /* FULL4: fx boundary twin */
@@ -18848,7 +18874,9 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     int lg4_firsttake = 0;
     size_t wb_rnext = 0u, wb_rcur = 0u; /* WA10-VARB pending-probe residual */
     size_t wb_laststep = 0u; /* WA10-VARD: last miss-step size (0=take) */
+    size_t scan_last_pos = 0u; /* S1: pos at previous scan (retreat guard) */
     int qbr_cutlive = (cuts != NULL && ncut > 0u) ? 1 : 0;
+    int cuts_sorted = qbr_cutlive ? lzmesh_cuts_sorted(cuts, ncut) : 0; /* S1 */
     int r6_t4tr = lzmesh_t4_trace_on();
     unsigned j;
     lzmesh_k2_q k2q; /* K2: T3 multi-pending FIFO (reused verbatim) */
@@ -18898,9 +18926,18 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         if (pos + LZMESH_U37_MINREP > size)
             break;
         if (qbr_cutlive) {
-            size_t nh = 0u;
+            /* S1: resume from ncut_seen (advance + J4 retreat) when
+             * ascending; stock from-zero scan otherwise. */
+            size_t nh = cuts_sorted ? ncut_seen : 0u;
+            if (cuts_sorted && nh > ncut)
+                nh = ncut;
             while (nh < ncut && pos >= cuts[nh])
                 nh++;
+            if (cuts_sorted && pos < scan_last_pos) {
+                while (nh > 0u && pos < cuts[nh - 1u])
+                    nh--;
+            }
+            scan_last_pos = pos;
             if (nh > ncut_seen) {
                 size_t lgk;
                 for (lgk = ncut_seen; lgk < nh; lgk++)
@@ -27049,9 +27086,16 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
         goto out;
     memcpy(cur, pin, npin * sizeof *cur);
     ncur = npin;
+    /* PERFPATH2-S3: first-diff history for projection bail (below). */
+    size_t fd_hist[LZMESH_SPFIX_MAXIT];
+    {
+        int hi_;
+        for (hi_ = 0; hi_ < LZMESH_SPFIX_MAXIT; hi_++)
+            fd_hist[hi_] = 0u;
+    }
     for (it = 0; it < LZMESH_SPFIX_MAXIT; it++) {
         size_t nc = lzmesh_spend_cuts(cur, ncur, size, cuts, cap);
-        size_t nn, j;
+        size_t nn, j, fd = 0u;
         int same = 0;
         if (nc == (size_t)-1)
             break;
@@ -27121,15 +27165,15 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
                 free(cp);
             }
         }
-        if (nc == nprev && nc > 0u) {
+        /* S3: first-diff vs previous spend cuts (feeds `same` too). */
+        j = 0u;
+        while (j < nc && j < nprev && cuts[j] == prev[j])
+            j++;
+        fd = j;
+        if (it >= 0 && it < LZMESH_SPFIX_MAXIT)
+            fd_hist[it] = fd;
+        if (nc == nprev && nc > 0u && fd == nc)
             same = 1;
-            for (j = 0u; j < nc; j++) {
-                if (cuts[j] != prev[j]) {
-                    same = 0;
-                    break;
-                }
-            }
-        }
         if (same && cutraw != NULL && prevflags != NULL
             && nprevflags > 0u
             && (nc != nprevflags || memcmp(cutraw, prevflags, nc) != 0))
@@ -27145,6 +27189,16 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
             }
             cur = NULL;
             break;
+        }
+        /* S3: projected stabilization beyond cap => return 0 early
+         * (same fallthrough as cap exhaustion: caller keep-best). */
+        if (!same && it >= 3) {
+            size_t rate = 0u;
+            size_t rem = (size_t)(LZMESH_SPFIX_MAXIT - 1 - it);
+            if (fd > fd_hist[it - 3])
+                rate = (fd - fd_hist[it - 3]) / 3u;
+            if (fd + rate * rem < nc)
+                break;
         }
         memcpy(prev, cuts, nc * sizeof *prev);
         nprev = nc;
@@ -28416,6 +28470,9 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
     int lg4_firsttake = 0;
     size_t wb_rnext = 0u, wb_rcur = 0u; /* WA10-VARB pending-probe residual */
     size_t wb_laststep = 0u; /* WA10-VARD: last miss-step size (0=take) */
+    size_t scan_last_pos = 0u; /* S1: pos at previous scan (retreat guard) */
+    size_t scan_checked = 0u; /* S1: ctx->cuts[0..scan_checked) verified ascending */
+    int scan_sorted = 1; /* S1: dynamic sortedness (cuts append mid-walk) */
     int qbr_cutlive = 1;
     int r6_t4tr = lzmesh_t4_trace_on();
     unsigned j;
@@ -28562,9 +28619,28 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                   ? ctx->pre_pos_cur + (size_t)B : 0u; }
         }
         if (ctx->ncut_tot > 0u) {
-            size_t nh = 0u;
+            /* S1: verify newly appended tail once (amortized O(1));
+             * resume scan iff ascending, else stock from-zero scan. */
+            if (scan_sorted && ctx->ncut_tot > scan_checked) {
+                size_t ci_;
+                for (ci_ = scan_checked; ci_ < ctx->ncut_tot; ci_++) {
+                    if (ci_ > 0u && ctx->cuts[ci_] < ctx->cuts[ci_ - 1u]) {
+                        scan_sorted = 0;
+                        break;
+                    }
+                }
+                scan_checked = ctx->ncut_tot;
+            }
+            size_t nh = scan_sorted ? ncut_seen : 0u;
+            if (scan_sorted && nh > ctx->ncut_tot)
+                nh = ctx->ncut_tot;
             while (nh < ctx->ncut_tot && pos >= ctx->cuts[nh])
                 nh++;
+            if (scan_sorted && pos < scan_last_pos) {
+                while (nh > 0u && pos < ctx->cuts[nh - 1u])
+                    nh--;
+            }
+            scan_last_pos = pos;
             if (nh > ncut_seen) {
                 size_t lgk;
                 for (lgk = ncut_seen; lgk < nh; lgk++)
@@ -28975,6 +29051,9 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
             ctx->ncut_committed = ctx->snap_ncut_commit;
             ctx->pend_armed = ctx->snap_pend_armed;
             ctx->ncut_tot = ctx->ncut_committed;
+            scan_checked = 0u; /* S1: rollback rewrites cuts tail; re-verify */
+            scan_sorted = 1;
+            scan_last_pos = 0u;
             for (kk = 0u; kk < ctx->rb_n; kk++)
                 (void)p23_cut_push(ctx, ctx->rb_cuts[kk], ctx->rb_raw[kk]);
             if (ctx->hyp_cap < ctx->rb_n) {
@@ -30044,6 +30123,14 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * (prefix stalls) keep cap6 fail-safe. */
             int wave_ok = 0;
             int wave_lastp = -1;
+            /* PERFPATH2-S2: 2-cycle oscillation bail. Track first-diff
+             * wp + h3n history; bail to keep-best (post-loop, conv=0)
+             * when wp frozen 2 consecutive iterations AND h3n2
+             * alternates period-2 (true 2-cycle, not slow wave). */
+            int osc_bail = 0;
+            int osc_wp_prev = -1;
+            size_t osc_h_prev = 0u, osc_h_prev2 = 0u;
+            int osc_hist = 0;
             for (it = 0; ((it < ((level == 5 && wa103) ? 24 : ((wa103 || level == 5) ? 6 : 2))) /* WRAW18-CAP24: zip-e05 converges it8 */
                           || (level == 5 && !wa103 && it < 40 && wave_ok))
                          && !conv; it++) {
@@ -30214,6 +30301,20 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         }
                         wave_ok = (wp > wave_lastp) ? 1 : 0;
                         wave_lastp = wp;
+                        /* S2: wp unchanged across 2 consecutive
+                         * iterations (wp==prev) + h3n period-2
+                         * alternation (h==prev2!=prev) => break below
+                         * to spendfix/keep-best, snapshots so far. */
+                        if (!conv && osc_hist >= 2
+                            && wp == osc_wp_prev
+                            && h3n2 == osc_h_prev2
+                            && h3n2 != osc_h_prev)
+                            osc_bail = 1;
+                        osc_wp_prev = wp;
+                        osc_h_prev2 = osc_h_prev;
+                        osc_h_prev = h3n2;
+                        if (osc_hist < 2)
+                            osc_hist++;
                     }
                     if (lzmesh_f1_dbg_on())
                         LZMESH_TRACE(stderr,
@@ -30224,6 +30325,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     h3n = h3n2;
                     free(l1fresh);
                     free(cuts);
+                    if (osc_bail)
+                        break; /* S2: conv=0 keep-best path below */
                 }
             }
             free(l1cuts);
