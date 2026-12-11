@@ -17459,6 +17459,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * (incl. LSTAR leg) for this shape only. */
                 int lg11_s21suppress = (level == 9 && !pmx_suppress
                     && lg10_dM == 0 && lg10_ob < 3
+                    && pv_lit != litrun /* FIX17-D23: pv==final CUT class (WRAW17 ob1/dM0 pv_lit==litrun cuts; s501-alphabet blk19 Cb62446 lit2 pv2 oracle cuts, s21 JOIN pv0<lit1 retained) */
                     && !(clen <= 3u && tArmCb == tArmB - 1u)
                     && (int64_t)tArmAnchor - (int64_t)tArmPrevLen
                         - (int64_t)tArmPrevDist < (int64_t)tBlkStart
