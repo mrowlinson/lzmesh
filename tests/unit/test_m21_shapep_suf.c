@@ -23,20 +23,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 static const int MLEVELS[] = { 0xE01, 0xE05, 0xE09 };
 
@@ -344,10 +331,10 @@ int main(void)
 	fill_periodic(buf, 100, 32);
 	raw_one(0xE00, buf, 100, "p32");
 
-	/* G4 short holds RAW: AABCDEFGA n40 (ml31) at match levels. */
+	/* Orphan-reclaim COMP pin (hunt-2 fix): AABCDEFGA n40 38B tag 01. */
 	for (li = 0; li < 3; li++) {
 		fill_pat(buf, 40, "AABCDEFGA", 9);
-		raw_one(MLEVELS[li], buf, 40, "AABCDEFGA");
+		comp_one(MLEVELS[li], buf, 40, 38, "AABCDEFGA");
 	}
 
 	/* Harmonic guard: p2/4/6 stay u12 (fo==bo), p12 is u18 (fo==bo+5). */

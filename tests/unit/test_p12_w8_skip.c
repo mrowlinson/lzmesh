@@ -9,7 +9,7 @@
  * (2) rank_assign reassigns every length by original-freq rank, so
  * per-symbol placement is dead at both sites. PM-fail-while-fits
  * (DANGER) is 0 in the same corpus: s3-success implies PM-success.
- * Includes src/lzmesh.c for static access (no public-API calls,
+ * Includes src/lzmesh_enc.c for static access (no public-API calls,
  * so no archive duplicate). Exit 0 iff zero FAILs.
  */
 #include <stdint.h>
@@ -17,31 +17,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../../src/lzmesh.c"
-
-static int t_pass, t_fail;
-
-static void t_ok(const char *name)
-{
-	t_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_bad(const char *name, const char *detail)
-{
-	t_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "../../src/lzmesh_enc.c"
+#include "test_harness.h"
 
 static uint64_t g_rng;
 static uint32_t rnd(void)
 {
-	uint64_t x = g_rng;
-	x ^= x << 13;
-	x ^= x >> 7;
-	x ^= x << 17;
-	g_rng = x;
-	return (uint32_t)(x >> 11);
+	return th_rnd64shr11(&g_rng);
 }
 
 static void ms_count(const uint8_t *lens, unsigned nsym, unsigned *cnt)
@@ -74,7 +56,7 @@ static void one_case(const uint32_t *freq, unsigned nsym, unsigned limit,
 		if (pmr == 0u) {
 			snprintf(detail, sizeof detail,
 				 "DANGER pm-fail while s3 fits (hmax=%u)", hm);
-			t_bad(tag, detail);
+			t_fail(tag, detail);
 			return;
 		}
 		ms_count(pl, nsym, cnt1);
@@ -82,7 +64,7 @@ static void one_case(const uint32_t *freq, unsigned nsym, unsigned limit,
 		if (memcmp(cnt1, cnt2, sizeof cnt1) != 0) {
 			snprintf(detail, sizeof detail,
 				 "multiset MM (hmax=%u)", hm);
-			t_bad(tag, detail);
+			t_fail(tag, detail);
 			return;
 		}
 	}
@@ -126,7 +108,7 @@ int main(void)
 		}
 		one_case(freq, 256u, 10u, "edge");
 	}
-	t_ok("w8 edges 5/5 no-MM-no-DANGER");
+	t_pass("w8 edges 5/5 no-MM-no-DANGER");
 	/* Fixed-seed fuzz (shapes mirror w8_diff). */
 	g_rng = 0x12345678u;
 	for (fi = 0u; fi < 3000u; fi++) {
@@ -180,8 +162,8 @@ int main(void)
 			    1u + rnd() % ((fi % 3u == 0u) ? 3u : 500u);
 		one_case(freq, 256u, 5u, "fuzz5");
 	}
-	if (t_fail == 0)
-		t_ok("w8 fuzz 4000/4000 no-MM-no-DANGER");
-	printf("w8skip: pass=%d fail=%d\n", t_pass, t_fail);
-	return t_fail != 0;
+	if (g_fail == 0)
+		t_pass("w8 fuzz 4000/4000 no-MM-no-DANGER");
+	printf("w8skip: pass=%d fail=%d\n", g_pass, g_fail);
+	return g_fail != 0;
 }

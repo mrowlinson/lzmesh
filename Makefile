@@ -31,8 +31,8 @@ OBJ := $(SRC:.c=.o)
 LIB := liblzmesh.a
 
 BATTERY := tests/battery/battery.py
-# Prebuilt oracle stays in tmp scratch (never committed here); override with ORACLE=.
-ORACLE ?= ../tmp/portrepo/oracle_probe
+# Prebuilt oracle binary (not committed; build from tests/battery/oracle_probe.c); override with ORACLE=<path>.
+ORACLE ?= oracle_probe
 PORT ?= ./port_cli
 
 all: $(LIB) port_cli
@@ -75,6 +75,12 @@ unit: $(LIB) $(UNIT_BIN)
 
 tests/unit/test_%: tests/unit/test_%.c $(LIB)
 	$(CC) $(CFLAGS) -o $@ $< $(LIB)
+
+# B2: the concurrency test links pthreads (host gate only). Explicit rule
+# (not target-specific CFLAGS, which would propagate -pthread into the
+# library objects built as prerequisites).
+tests/unit/test_concurrency: tests/unit/test_concurrency.c $(LIB)
+	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
 
 BENCH := bench/bench
 BENCH_REPS ?= 7
@@ -187,8 +193,8 @@ $(PGODIR)/gen/%.o: src/%.c include/lzmesh.h
 	@mkdir -p $(PGODIR)/gen $(PGODIR)/prof
 	$(CC) $(CFLAGS) $(PGO_GEN) -c -o $@ $<
 
-$(PGODIR)/bench-gen: $(PGODIR)/gen/lzmesh.o bench/bench.c
-	$(CC) $(CFLAGS) $(PGO_GEN) -o $@ $(PGODIR)/gen/lzmesh.o bench/bench.c
+$(PGODIR)/bench-gen: $(PGODIR)/gen/lzmesh_dec.o $(PGODIR)/gen/lzmesh_enc.o bench/bench.c
+	$(CC) $(CFLAGS) $(PGO_GEN) -o $@ $(PGODIR)/gen/lzmesh_dec.o $(PGODIR)/gen/lzmesh_enc.o bench/bench.c
 
 $(PGO_PROFDATA): $(PGODIR)/bench-gen
 	@if [ -z "$(CORPUS)" ]; then \
@@ -206,14 +212,14 @@ $(PGODIR)/use/%.o: src/%.c include/lzmesh.h $(PGO_PROFDATA)
 	@mkdir -p $(PGODIR)/use
 	$(CC) $(CFLAGS) $(PGO_USE) -c -o $@ $<
 
-$(PGO_LIB): $(PGODIR)/use/lzmesh.o
-	$(AR) rcs $@ $(PGODIR)/use/lzmesh.o
+$(PGO_LIB): $(PGODIR)/use/lzmesh_dec.o $(PGODIR)/use/lzmesh_enc.o
+	$(AR) rcs $@ $(PGODIR)/use/lzmesh_dec.o $(PGODIR)/use/lzmesh_enc.o
 
 $(PGO_CLI): $(PGO_LIB) $(PGODIR)/use/port_cli.o
-	$(CC) $(CFLAGS) $(PGO_USE) -o $@ $(PGODIR)/use/lzmesh.o $(PGODIR)/use/port_cli.o
+	$(CC) $(CFLAGS) $(PGO_USE) -o $@ $(PGODIR)/use/lzmesh_dec.o $(PGODIR)/use/lzmesh_enc.o $(PGODIR)/use/port_cli.o
 
 $(PGO_BENCH): $(PGO_LIB) bench/bench.c
-	$(CC) $(CFLAGS) $(PGO_USE) -o $@ $(PGODIR)/use/lzmesh.o bench/bench.c
+	$(CC) $(CFLAGS) $(PGO_USE) -o $@ $(PGODIR)/use/lzmesh_dec.o $(PGODIR)/use/lzmesh_enc.o bench/bench.c
 
 pgo: $(PGO_LIB) $(PGO_CLI) $(PGO_BENCH)
 
@@ -226,7 +232,7 @@ pgo-unit: pgo $(PGO_UNIT_BIN)
 	set -e; for t in $(PGO_UNIT_BIN); do ./$$t; done
 
 clean:
-	rm -f $(OBJ) src/port_cli.o $(LIB) port_cli $(UNIT_BIN) $(BENCH)
+	rm -f $(OBJ) $(LIB) port_cli $(UNIT_BIN) $(BENCH) $(ABENCH) $(ENCDUMP)
 	rm -rf results tmp-selftest-* $(PGODIR)
 
-.PHONY: all selftest smoke full unit bench bench-gated bench-ab bench-gated-selftest bench-corpus pgo pgo-unit clean
+.PHONY: all selftest smoke full unit bench bench-gated bench-ab bench-gated-selftest bench-corpus pgo pgo-unit matrix-bins matrix-gated clean

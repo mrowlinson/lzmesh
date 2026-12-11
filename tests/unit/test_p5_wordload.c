@@ -10,14 +10,16 @@
  *  (b) no overrun reads: exact-malloc buffers (ASan tripwire) + a guard-
  *      page probe (mmap + PROT_NONE) with n bytes ending at the page edge
  *      for every n=0..8 — any fixed-8 load would fault.
+ * (b3) 1.0.5: the same guard-page edge through lzmesh_encode itself
+ *      (PRNG plains of 1..300 B, four levels) — catches any encoder load
+ *      past src+n, not only the wl_* helpers.
  * (c) i5_heq boundary pins REMOVED (hotfix): S2d-i5m deleted the
  * lzmesh_i5_heq wrapper outright (sole callers were the O4 guard
  * blocks, also gone); no bounds-checked (src,size,cur,p,hd) wrapper
  * remains in live code — callers check EMPTY/bounds manually then
  * call lzmesh_u2_head_eq directly, which (a)/(b) already pin.
- * Includes src/lzmesh.c for static access (merged source defines the
- * full API in-test, so no archive member is pulled and no duplicate
- * arises). Exit 0 iff zero FAILs.
+ * Includes src/lzmesh_enc.c for static access (dec.o needs no enc
+ * symbols, so no archive duplicate). Exit 0 iff zero FAILs.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -26,21 +28,8 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-#include "../../src/lzmesh.c"
-
-static int w3_pass, w3_fail;
-
-static void w3_ok(const char *name)
-{
-	w3_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void w3_bad(const char *name, const char *detail)
-{
-	w3_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "../../src/lzmesh_enc.c"
+#include "test_harness.h"
 
 /* Base byte loops, verbatim from f333e4ac (reference oracle). */
 static uint64_t ref_load_n(const uint8_t *p, unsigned n)
@@ -66,8 +55,7 @@ static uint64_t w3_rng = 0x243F6A8885A308D3ull;
 
 static unsigned w3_next(unsigned m)
 {
-	w3_rng = w3_rng * 6364136223846793005ull + 1442695040888963407ull;
-	return (unsigned)((w3_rng >> 33) % m);
+	return (unsigned)(th_lcg64shr33(&w3_rng) % m);
 }
 
 /* (a) load differential: all n, unaligned offsets, PRNG + patterns. */
@@ -98,7 +86,7 @@ static void t_load_diff(void)
 				    lzmesh_wl_load_n(buf + off, n) != e) {
 					snprintf(detail, sizeof detail,
 					    "n=%u off=%u rep=%u", n, off, t);
-					w3_bad("load-diff", detail);
+					t_fail("load-diff", detail);
 					return;
 				}
 				checked++;
@@ -114,7 +102,7 @@ static void t_load_diff(void)
 					pats[pi] + off, n) != 1) {
 					snprintf(detail, sizeof detail,
 					    "pat=%u n=%u off=%u", pi, n, off);
-					w3_bad("load-pat", detail);
+					t_fail("load-pat", detail);
 					return;
 				}
 				checked++;
@@ -126,13 +114,13 @@ static void t_load_diff(void)
 		if (lzmesh_wl_load_n(buf + off, 9u) !=
 		    ref_load_n(buf + off, 8u)) {
 			snprintf(detail, sizeof detail, "clamp off=%u", off);
-			w3_bad("load-clamp9", detail);
+			t_fail("load-clamp9", detail);
 			return;
 		}
 		checked++;
 	}
 	printf("note  load-diff checked=%lu\n", checked);
-	w3_ok("load-diff");
+	t_pass("load-diff");
 }
 
 /* (a2) head_eq differential: equal + every single-byte-mismatch site. */
@@ -157,7 +145,7 @@ static void t_heq_diff(void)
 						snprintf(detail, sizeof detail,
 						    "eq n=%u oa=%u ob=%u rep=%u",
 						    n, oa, ob, t);
-						w3_bad("heq-diff", detail);
+						t_fail("heq-diff", detail);
 						return;
 					}
 					checked++;
@@ -172,7 +160,7 @@ static void t_heq_diff(void)
 							    sizeof detail,
 							    "mis n=%u oa=%u ob=%u m=%u rep=%u",
 							    n, oa, ob, m, t);
-							w3_bad("heq-diff", detail);
+							t_fail("heq-diff", detail);
 							return;
 						}
 						(b + ob)[m] = save;
@@ -183,7 +171,7 @@ static void t_heq_diff(void)
 		}
 	}
 	printf("note  heq-diff checked=%lu\n", checked);
-	w3_ok("heq-diff");
+	t_pass("heq-diff");
 }
 
 /* (b1) ASan tripwire: exact-size mallocs; any read past n aborts. */
@@ -196,7 +184,7 @@ static void t_exact_alloc(void)
 		uint8_t *b = (uint8_t *)malloc(n ? n : 1);
 		unsigned i;
 		if (a == NULL || b == NULL) {
-			w3_bad("exact-alloc", "oom");
+			t_fail("exact-alloc", "oom");
 			free(a);
 			free(b);
 			return;
@@ -209,7 +197,7 @@ static void t_exact_alloc(void)
 		    lzmesh_u2_load_n(a, n) != ref_load_n(a, n) ||
 		    !lzmesh_u2_head_eq(a, b, n)) {
 			snprintf(detail, sizeof detail, "n=%u", n);
-			w3_bad("exact-alloc", detail);
+			t_fail("exact-alloc", detail);
 			free(a);
 			free(b);
 			return;
@@ -219,7 +207,7 @@ static void t_exact_alloc(void)
 			if (lzmesh_u2_head_eq(a, b, n)) {
 				snprintf(detail, sizeof detail, "mis n=%u",
 				    n);
-				w3_bad("exact-alloc", detail);
+				t_fail("exact-alloc", detail);
 				free(a);
 				free(b);
 				return;
@@ -228,7 +216,7 @@ static void t_exact_alloc(void)
 		free(a);
 		free(b);
 	}
-	w3_ok("exact-alloc");
+	t_pass("exact-alloc");
 }
 
 /* (b2) guard page: n bytes ending exactly at PROT_NONE. Any fixed-8
@@ -245,11 +233,11 @@ static void t_guard_page(void)
 	map = (uint8_t *)mmap(NULL, (size_t)ps * 2, PROT_READ | PROT_WRITE,
 	    MAP_PRIVATE | MAP_ANON, -1, 0);
 	if (map == MAP_FAILED) {
-		w3_bad("guard-page", "mmap failed");
+		t_fail("guard-page", "mmap failed");
 		return;
 	}
 	if (mprotect(map + ps, (size_t)ps, PROT_NONE) != 0) {
-		w3_bad("guard-page", "mprotect failed");
+		t_fail("guard-page", "mprotect failed");
 		munmap(map, (size_t)ps * 2);
 		return;
 	}
@@ -265,7 +253,7 @@ static void t_guard_page(void)
 		    lzmesh_u2_load_n(a, n) != ref_load_n(a, n) ||
 		    !lzmesh_u2_head_eq(a, b, n)) {
 			snprintf(detail, sizeof detail, "n=%u", n);
-			w3_bad("guard-page", detail);
+			t_fail("guard-page", detail);
 			munmap(map, (size_t)ps * 2);
 			return;
 		}
@@ -277,7 +265,7 @@ static void t_guard_page(void)
 			if (!lzmesh_u2_head_eq(a, c, n)) {
 				snprintf(detail, sizeof detail, "ab n=%u",
 				    n);
-				w3_bad("guard-page", detail);
+				t_fail("guard-page", detail);
 				munmap(map, (size_t)ps * 2);
 				return;
 			}
@@ -285,14 +273,90 @@ static void t_guard_page(void)
 			if (n > 0 && lzmesh_u2_head_eq(a, c, n)) {
 				snprintf(detail, sizeof detail, "mab n=%u",
 				    n);
-				w3_bad("guard-page", detail);
+				t_fail("guard-page", detail);
 				munmap(map, (size_t)ps * 2);
 				return;
 			}
 		}
 	}
 	munmap(map, (size_t)ps * 2);
-	w3_ok("guard-page");
+	t_pass("guard-page");
+}
+
+/* (b3) 1.0.5 guard page, whole encoder: plain[0..n) ends exactly at
+ * PROT_NONE and goes through lzmesh_encode at all four levels. Any
+ * load past src+n faults (the 1.0.4 i5_span mains ran a fused 8B load
+ * at i==n-7: one byte over; this pin dies there on 1.0.4). Bytes must
+ * also equal the encode of a heap copy (position-independent). */
+static uint64_t g3_rs;
+
+static uint32_t g3_rnd(void)
+{
+	return th_rs64shr16(&g3_rs);
+}
+
+static void t_guard_encode(void)
+{
+	static const int lv[4] = { 0xE00, 0xE01, 0xE05, 0xE09 };
+	static const char *const words[8] = { "the ", "quick ", "<div>",
+		"value", "0123456789", "lorem ", "AAAAAAAA", "abcabc" };
+	static uint8_t heap[320], e1[400], e2[400];
+	long ps = sysconf(_SC_PAGESIZE);
+	uint8_t *map;
+	uint8_t *edge;
+	char detail[64];
+	int it;
+	if (ps < 512)
+		ps = 4096;
+	map = (uint8_t *)mmap(NULL, (size_t)ps * 2, PROT_READ | PROT_WRITE,
+	    MAP_PRIVATE | MAP_ANON, -1, 0);
+	if (map == MAP_FAILED) {
+		t_fail("guard-encode", "mmap failed");
+		return;
+	}
+	if (mprotect(map + ps, (size_t)ps, PROT_NONE) != 0) {
+		t_fail("guard-encode", "mprotect failed");
+		munmap(map, (size_t)ps * 2);
+		return;
+	}
+	edge = map + ps;
+	g3_rs = 0x9E3779B97F4A7C15ull ^ (105u * 0xD1B54A32D192ED03ull);
+	for (it = 0; it < 1500; it++) {
+		size_t n = 1 + g3_rnd() % 300, i = 0;
+		unsigned kind = g3_rnd() % 3;
+		int l;
+		while (i < n) {
+			unsigned k = kind == 2 ? g3_rnd() % 2 : kind;
+			if (k == 0) {
+				const char *w = words[g3_rnd() % 8];
+				while (*w != '\0' && i < n)
+					heap[i++] = (uint8_t)*w++;
+			} else {
+				size_t r = 1 + g3_rnd() % 12;
+				uint8_t v = (uint8_t)g3_rnd();
+				int run = (int)(g3_rnd() & 1);
+				while (r-- && i < n)
+					heap[i++] = run ? v : (uint8_t)g3_rnd();
+			}
+		}
+		memcpy(edge - n, heap, n);
+		for (l = 0; l < 4; l++) {
+			size_t a = lzmesh_encode(e1, sizeof e1, edge - n, n,
+			    NULL, lv[l]);
+			size_t b = lzmesh_encode(e2, sizeof e2, heap, n, NULL,
+			    lv[l]);
+			if (a == 0 || a != b || memcmp(e1, e2, a) != 0) {
+				snprintf(detail, sizeof detail,
+				    "it=%d n=%zu lv=%x a=%zu b=%zu", it, n,
+				    (unsigned)lv[l], a, b);
+				t_fail("guard-encode", detail);
+				munmap(map, (size_t)ps * 2);
+				return;
+			}
+		}
+	}
+	munmap(map, (size_t)ps * 2);
+	t_pass("guard-encode");
 }
 
 int main(void)
@@ -301,6 +365,7 @@ int main(void)
 	t_heq_diff();
 	t_exact_alloc();
 	t_guard_page();
-	printf("wordload: pass=%d fail=%d\n", w3_pass, w3_fail);
-	return w3_fail ? 1 : 0;
+	t_guard_encode();
+	printf("wordload: pass=%d fail=%d\n", g_pass, g_fail);
+	return g_fail ? 1 : 0;
 }

@@ -5,7 +5,7 @@
  * lzmesh_u35_rank_msort must produce exactly the insertion sort's
  * permutation: (freq desc, sym desc) with distinct syms is a strict
  * total order, so the permutation is unique. Reference insertion
- * mirrors the replaced code verbatim. Includes src/lzmesh.c for
+ * mirrors the replaced code verbatim. Includes src/lzmesh_enc.c for
  * static access. Exit 0 iff zero FAILs.
  */
 #include <stdint.h>
@@ -13,31 +13,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../../src/lzmesh.c"
-
-static int t_pass, t_fail;
-
-static void t_ok(const char *name)
-{
-	t_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_bad(const char *name, const char *detail)
-{
-	t_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "../../src/lzmesh_enc.c"
+#include "test_harness.h"
 
 static uint64_t g_rng;
 static uint32_t rnd(void)
 {
-	uint64_t x = g_rng;
-	x ^= x << 13;
-	x ^= x >> 7;
-	x ^= x << 17;
-	g_rng = x;
-	return (uint32_t)(x >> 11);
+	return th_rnd64shr11(&g_rng);
 }
 
 /* Reference: the replaced insertion sort, verbatim logic. */
@@ -67,7 +49,7 @@ static void one_case(const uint32_t *freq, unsigned n, const char *tag,
 	for (i = 0u; i < n; i++)
 		a[i] = b[i] = (uint16_t)i;
 	ref_insertion(freq, a, n);
-	lzmesh_u35_rank_msort(freq, b, tmp, n);
+	lzmesh_u35_rank_msort(freq, b, tmp, n, 0); /* sym_asc=0: stock DESC order */
 	for (i = 0u; i < n; i++) {
 		if (a[i] != b[i]) {
 			(*mism)++;
@@ -75,7 +57,7 @@ static void one_case(const uint32_t *freq, unsigned n, const char *tag,
 				snprintf(detail, sizeof detail,
 				    "%s n=%u i=%u ref=%u new=%u", tag, n, i,
 				    a[i], b[i]);
-				t_bad("rank-msort-ident", detail);
+				t_fail("rank-msort-ident", detail);
 			}
 			return;
 		}
@@ -148,8 +130,8 @@ int main(void)
 		cases++;
 	}
 	if (mism == 0u)
-		t_ok("rank-msort 4006/4006 ident");
+		t_pass("rank-msort 4006/4006 ident");
 	printf("rankmsort: cases=%lu mism=%lu pass=%d fail=%d\n", cases, mism,
-	    t_pass, t_fail);
-	return t_fail != 0;
+	    g_pass, g_fail);
+	return g_fail != 0;
 }

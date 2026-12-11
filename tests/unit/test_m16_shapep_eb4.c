@@ -25,31 +25,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
-
-static uint32_t xs32(uint32_t *s)
-{
-	uint32_t x = *s;
-
-	x ^= x << 13;
-	x ^= x >> 17;
-	x ^= x << 5;
-	*s = x;
-	return x;
-}
+#include "test_harness.h"
 
 static const int MLEVELS[] = { 0xE01, 0xE05, 0xE09 };
 
@@ -379,12 +355,12 @@ int main(void)
 
 	/* E-B4 short-rule neighborhood cells (L5; skip pending, no byte pin). */
 	for (i = 0; i < 256; i++)
-		e1[i] = (uint8_t)(xs32(&seed) & 0xFF);
+		e1[i] = (uint8_t)(th_xs32(&seed) & 0xFF);
 	memcpy(e1 + 100, e1 + 92, 4); /* len4 @d8: short-near */
 	memcpy(e1 + 200, e1 + 136, 6); /* len6 @d64 */
 	eb4_one(e1, 256, "short-near");
 	for (i = 0; i < 640; i++)
-		e2[i] = (uint8_t)(xs32(&seed) & 0xFF);
+		e2[i] = (uint8_t)(th_xs32(&seed) & 0xFF);
 	memcpy(e2 + 500, e2 + 100, 10); /* len10 @d400: far-current */
 	memcpy(e2 + 520, e2 + 512, 4); /* len4 @d8: near-next (Dsb<0) */
 	eb4_one(e2, 640, "far-then-near");

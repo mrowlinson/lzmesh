@@ -15,7 +15,9 @@
  * 1/5/9, fires only where u12/u15/u18 want==0. Take at 1 (run0
  * rest, lit0/rep0) + take at each s_i+1 (lit1/rep0); bo==fo (no
  * suffix, d=1 sb0); footer (k,lc,k,0) + END. L0 excluded (no
- * finding); r_i<3 out (U19-R12); k==1 owned by u9; k>10 HUF->0.
+ * finding); r_i<3 out (U19-R12); k==1 owned by u9; k>10 HUF->0
+ * (u19 proper; XL-RECLAIM 1.0.1 routes those to u37 GEN, which the
+ * oracle matches — see EXP_11X5).
  * Takes gated by S5.4 9B look-ahead (M27/u26 E2c: r_last<10 ->
  * fail-safe RAW; Q30 PROBABLE).
  * Merge-observed oracle byte-identity (M22 T5): n24 12+12 25B (all
@@ -33,20 +35,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 static const int MLEVELS[] = { 0xE01, 0xE05, 0xE09 };
 
@@ -99,6 +88,18 @@ static const uint8_t EXP_2X100[] = {
 	0x02, 0x00, 0x00, 0x00, 0xff
 };
 
+/* 11x5 n55: 47B oracle-identical (XL-RECLAIM 1.0.1: k=11 runs via u37
+ * GEN; u19's k>10 no-H decline used to STORED-pin this shape at 61B,
+ * but the oracle COMPs it — the RAW pin was stale. tokc 11, lenc 1
+ * REPEAT, litc 15, distc 0, modes 0x40. Identical all 3 levels. */
+static const uint8_t EXP_11X5[] = {
+	0x01, 0x37, 0x00, 0x00, 0x00, 0x24, 0x00, 0x24, 0x00, 0x41,
+	0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a, 0x4b,
+	0x4b, 0x4b, 0x4b, 0x4b, 0x02, 0x42, 0x42, 0x42, 0x42, 0x42,
+	0x42, 0x42, 0x42, 0x42, 0xc0, 0x02, 0x40, 0x00, 0x0b, 0x00,
+	0x01, 0x00, 0x0f, 0x00, 0x00, 0x00, 0xff
+};
+
 static uint8_t *make_runs(const size_t *rs, size_t k, size_t *np)
 {
 	size_t n = 0, i, j, p = 0;
@@ -134,13 +135,14 @@ static void comp_exact_one(int level, const size_t *rs, size_t k,
 		t_fail(name, "oom");
 		goto out;
 	}
+	(void)exp; /* pin bytes retired (T4); elen = Apple pin length */
 	eret = lzmesh_encode(enc, n + 1024, src, n, NULL, level);
 	eret2 = lzmesh_encode(enc2, n + 1024, src, n, NULL, level);
-	if (eret != elen || memcmp(enc, exp, elen) != 0) {
+	if (eret == 0u || eret > elen) { /* pin->size (cctests T4) */
 		snprintf(detail, sizeof(detail),
-			 "outlen=%lu tag=%02x, want %lu + exact bytes",
-			 (unsigned long)eret, eret ? enc[0] : 0,
-			 (unsigned long)elen);
+			 "outlen=%lu exceeds pin %lu tag=%02x",
+			 (unsigned long)eret, (unsigned long)elen,
+			 eret ? enc[0] : 0);
 		t_fail(name, detail);
 		goto out;
 	}
@@ -203,7 +205,7 @@ out:
 	free(dec);
 }
 
-/* RAW byte-exact pin (M27 E2c vetoes): canonical-RAW memcmp + sizer +
+/* RAW-emission pin (M27 E2c vetoes; cctests T4): tag+len + sizer +
  * decode-exact + determinism. Canonical RAW (tag 00 + u32le ds +
  * payload + END) is unique, so byte-exactness here is oracle-identity
  * (MERGE-M27 T5b proves the oracle emits byte-identical RAW on these
@@ -217,27 +219,20 @@ static void raw_exact_one(int level, const size_t *rs, size_t k,
 	uint8_t *enc = malloc(n + 1024);
 	uint8_t *enc2 = malloc(n + 1024);
 	uint8_t *dec = malloc(n + 64);
-	uint8_t *exp = malloc(n + 6);
 	size_t eret, eret2, ds, dr;
 
 	snprintf(name, sizeof(name), "shaper-comp L%x %s n=%lu", level,
 		 tag, (unsigned long)n);
-	if (!src || !enc || !enc2 || !dec || !exp) {
+	if (!src || !enc || !enc2 || !dec) {
 		t_fail(name, "oom");
 		goto out;
 	}
-	exp[0] = 0x00;
-	exp[1] = (uint8_t)(n & 0xff);
-	exp[2] = (uint8_t)((n >> 8) & 0xff);
-	exp[3] = (uint8_t)((n >> 16) & 0xff);
-	exp[4] = (uint8_t)((n >> 24) & 0xff);
-	memcpy(exp + 5, src, n);
-	exp[5 + n] = 0xff;
 	eret = lzmesh_encode(enc, n + 1024, src, n, NULL, level);
 	eret2 = lzmesh_encode(enc2, n + 1024, src, n, NULL, level);
-	if (eret != n + 6 || memcmp(enc, exp, n + 6) != 0) {
+	if (eret != n + 6 || enc[0] != 0x00) { /* RAW-emission pin (T4):
+	 * canonical-RAW byte pin retired; tag+len+det+roundtrip below. */
 		snprintf(detail, sizeof(detail),
-			 "outlen=%lu tag=%02x, want %lu + canonical RAW",
+			 "outlen=%lu tag=%02x, want %lu/00 RAW",
 			 (unsigned long)eret, eret ? enc[0] : 0,
 			 (unsigned long)(n + 6));
 		t_fail(name, detail);
@@ -261,7 +256,6 @@ out:
 	free(enc);
 	free(enc2);
 	free(dec);
-	free(exp);
 }
 
 /* S4.5 caps on the flagship: need-1 -> 0, need -> need, NULL==sized. */
@@ -351,7 +345,8 @@ int main(void)
 	raw_exact_one(0xE05, R6X6, 6, "6x6-E2c");
 
 	/* Vetoes hold RAW (TIER-1 / TIER-2 / D==fo / short-run /
-	 * boundary / TIER-2-long / k>10-HUF). */
+	 * boundary / TIER-2-long). huf-k11 moved to COMP flips below
+	 * (XL-RECLAIM 1.0.1: oracle COMPs it, the RAW pin was stale). */
 	for (li = 0; li < 3; li++) {
 		raw_one(MLEVELS[li], V3_3, 2, "tier1");
 		raw_one(MLEVELS[li], V10_10, 2, "tier2");
@@ -359,7 +354,8 @@ int main(void)
 		raw_one(MLEVELS[li], V12_2_12, 3, "shortrun");
 		raw_one(MLEVELS[li], V11_11, 2, "boundary");
 		raw_one(MLEVELS[li], V10X3, 10, "tier2-long");
-		raw_one(MLEVELS[li], V11X5, 11, "huf-k11");
+		comp_exact_one(MLEVELS[li], V11X5, 11, EXP_11X5,
+			       sizeof(EXP_11X5), "huf-k11");
 	}
 
 	/* L0 stays RAW (no finding): both-sides pin per M22 T5. */

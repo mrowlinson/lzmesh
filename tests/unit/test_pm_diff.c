@@ -26,15 +26,16 @@
  * true<=256/new proceeds at sub<=256; old fails past 256/new fails at
  * sub=257). Sensitivity of this differential was proven by mutation
  * (shipped bound flipped to >=255 fails the spike-255 case; reverted).
- * Public-shipped entry: lzmesh_pack1_lengths is a global (non-static)
- * symbol in liblzmesh.a; declared extern here (not in lzmesh.h).
+ * B3: internals are file-static; includes src/lzmesh_enc.c for access
+ * (same as test_p5_wordload.c). No public-API calls, so no archive
+ * duplicate.
  */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-unsigned lzmesh_pack1_lengths(const uint32_t *freq, unsigned nsym,
-    unsigned maxlen, uint8_t *lens);
+#include "../../src/lzmesh_enc.c"
+#include "test_harness.h"
 
 /* ==== oracle (ce3c3dc5, renamed) ==== */
 unsigned orp1_w23(unsigned nsym, unsigned maxlen)
@@ -551,17 +552,29 @@ int main(void)
         "sub_lt=%lu sub_eq256=%lu sub_gt=%lu na=%lu maxsub=%u\n",
         g_cases, g_mm, g_r00, g_r11, g_b_lt, g_b_eq, g_b_gt, g_b_na,
         g_maxsub);
+    /* Aggregate-counter design: per-case mismatches print MM lines
+     * above; the harness reporters carry only the final verdicts
+     * (cctests T2) -- exit codes unchanged. */
     if (g_mm != 0u) {
-        printf("FAIL  pm-diff :: %lu mismatches / %lu cases\n",
+        char detail[128];
+        snprintf(detail, sizeof detail, "%lu mismatches / %lu cases",
             g_mm, g_cases);
+        t_fail("pm-diff", detail);
         return 1;
     }
     if (g_maxsub < 250u) {
-        printf("FAIL  pm-diff :: near-boundary blind (maxsub=%u)\n",
-            g_maxsub);
+        char detail[128];
+        snprintf(detail, sizeof detail,
+            "near-boundary blind (maxsub=%u)", g_maxsub);
+        t_fail("pm-diff", detail);
         return 1;
     }
-    printf("PASS  pm-diff %lu cases 0 mismatch (maxsub=%u eq256=%lu)\n",
-        g_cases, g_maxsub, g_b_eq);
+    {
+        char name[160];
+        snprintf(name, sizeof name,
+            "pm-diff %lu cases 0 mismatch (maxsub=%u eq256=%lu)",
+            g_cases, g_maxsub, g_b_eq);
+        t_pass(name);
+    }
     return 0;
 }

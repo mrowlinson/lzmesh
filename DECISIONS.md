@@ -1422,3 +1422,237 @@ anywhere in this repo; §-pointers below are navigation, not content.
 |  battery rerun; U23-TOKREPEAT; u21/u23 rem<9 analogs; k>10/
 |  lit-HUF + e00-E1; U18-PMAX p33+; R4/R5/R7/R8 battery-rerun
 |  closure.
+
+## Production cut 1.0.0 (2026-11-14, owner request)
+
+Consumer review of port/ at 10e4ee30d found five ship blockers
+(B1-B5); all fixed on top of that HEAD with output bytes unchanged:
+
+- B1: `LZMESH_*` research knobs + stderr traces compile out of the
+  default build (`LZMESH_RESEARCH`, `-DLZMESH_ENABLE_RESEARCH`
+  restores); release objects import neither getenv nor fprintf.
+- B2: release build holds no mutable process-global state; three
+  175KB stack buffers moved to the heap (worst nesting ~400KB,
+  contract in `lzmesh.h`); `test_concurrency.c` added (8 threads x
+  4 levels, ThreadSanitizer-clean).
+- B3: ~200 internal symbols file-static; `nm -g` shows only the 5
+  public API symbols. 56 dead helpers kept with
+  `__attribute__((unused))`; 3 extern-style unit tests converted to
+  TU-include style.
+- B4: `-DLZMESH_API_PREFIX=<pfx>` renames the 5 public symbols.
+- B5: version 1.0.0 (this resolves the RELEASING.md section 1 OPEN
+  versioning item per the same owner request).
+- Cross-compile: wasm32-wasi builds warning-free (wasi-sdk 24);
+  46/46 runnable unit suites pass under node (1MB link stack);
+  160/160 wasm-vs-native cross-check cells identical. Fixed one
+  real 32-bit decoder fail-open found there (lit-bound check now
+  64-bit, 11 sites). Android NDK absent here: decoder object
+  codegen-verified for aarch64-linux-android, encoder needs the NDK
+  sysroot (standard headers only); lib sources are pure C11 + libc
+  + guarded NEON. All ship targets are little-endian; loads are
+  explicit-LE with big-endian legs (reviewed, not executed).
+
+## Conformance patch 1.0.1 (2026-11-14, owner request)
+
+Independent consumer conformance run (black-box vs Apple
+libcompression, macOS 27; decode fine) found encoder defects at
+large inputs: STORED collapse on 1 MiB inputs, 65/348 byte diffs,
+one 14-minute parse stall (unreproduced). All work stays behind the
+clean-room wall (black-box + oracle bytes only). Fixes, each gated
+0-new on full/holdout/fresh/smoke:
+
+- New `large` battery tier (own Apple-oracle vectors, 256 KiB-2 MiB
+  x 13 shapes, 320 cells): reproduces the collapse (38 STORED) and
+  the diff classes with own inputs. Corpus-only delta (F6 precedent).
+- XL-RECLAIM: clean k-runs no owner claims fall to u37 GEN (was:
+  ownership veto -> STORED wherever no-H rep-chain lanes decline).
+  Predicate mirrors p11_arm exactly, so claimed cells keep owner
+  bytes; all other u37 gates still apply. m22 huf-k11 pin flipped
+  RAW->COMP (47B oracle-identical; the old pin was stale).
+- XL-SEACUT/XL-SEANEW: L5/L9 mid-sea cuts for giant seas (join
+  provably unframable past u16 litc) and long-NEW seas over the
+  full budget (L1 has no mlen gate; oracle cut positions match the
+  sea-loop formula). Bedded short-take/REP-join behavior kept.
+- H6-SHADOW: H6 range 1M->2M (hb cap 22 keeps hash load<=1/2);
+  fresh6 gate scoped to MX-visible hits (D3-stop mirror: newest
+  same-slot holder verifies), bounded past 16 shadowed hits.
+  K5-hidden takes not modeled (theoretical gap, fuzz-verified).
+- XL-G1T2: TIER-2 re-checked on actual G1 bytes at both emit sites
+  (L1 + H5) with want() temp-prove (p14 want==>emit contract kept).
+  G1's 65b per-stream rollback ignores round-up + idx, unlike F2's
+  73b est; the keep measured RAW-fo while emit produced HUF.
+- XL-RAZOR: X-E01RAZOR removed (0 correct firings on ~25K cells,
+  live k-run contras; s03-e01 bedded cell is padsim-covered).
+- XL-AASP: AA-SPARSE scoped to tok-last lanes (lastS==1): 4/4
+  tok-last IDENT vs 10/10 len-last DIFF over 890 cases.
+- XL-J1CAP: both L1 J1 walkers capped at 4096 links/query (10x
+  observed max 389 over 4789 e01 encodes); past the cap the walk
+  ends like chain exhaustion. Bounds the documented
+  chain-corruption spin (prev[p]==p/cycle + all-hidden links;
+  s12 precedent 0.03s->415s). S4-restore deliberately NOT done:
+  no observed corruption (R7's idempotence evidence stands), and
+  the cap bounds every path including unknown ones.
+- Residuals (all pre-existing finder long-tail, documented in
+  RELEASE-NOTES.md): 46 XL cells (mixedseg/repnoise/json/alphabet/
+  html/prose take/split micro-gaps, <=377B, 0 STORED), 5 fresh
+  cells (unchanged), k5t27-class marginal keeps (7B).
+
+## Conformance patch 1.0.2 (2026-11-14, owner request)
+
+Webarchive-shape consumer run (binary-plist webarchives with
+base64 blobs, black-box vs Apple libcompression, macOS 27; decode
+fine) found E01/E05 size-bound gaps: a 66KB b64 plist tail cost
++15KB at E01, and 6 residual E01/E05 overshoots on 300k-1.5m
+shapes. All work stays behind the clean-room wall (black-box +
+oracle bytes only). Fixes, each gated 0-new on
+full/holdout/fresh/large:
+
+- New `webarchive` battery tier (own Apple-oracle vectors,
+  200k-1.5m x 6 shapes, 192 cells at 8 seeds x 4 selectors):
+  reproduces the tail collapse and the desert classes with own
+  inputs. Committed gate: 0 size-bound fails (143 byte diffs
+  allowed under the consumer size rule; e00 48/48 IDENT).
+  Corpus-only delta (F6 precedent).
+- E01 tail subdivision: L1 take-end tails over the probe
+  budget (64KB working budget at rem>=62897, u16 lane counts
+  at rem>=65536) now subdivide (take-end cut + budget-chunk
+  loop, twin of the L5/L9 subdivision) instead of STORED.
+  Fires only where the old path provably STORED, so no byte
+  churn on previously green cells.
+- WA-B64END: tokenless seas/tails cut at ends of >=4096
+  b64-alphabet runs first, then budget-chunk the pieces
+  (mid-sea arm min(P,T) with spend-fit, L1+L5 tail piece
+  loops; L9 path stock-exact). Fixes E05 outright.
+- WA-DESERT2 (L1) + WA-DESERT3 (L5): dense parse (step 1)
+  past 64K+ tokenless deserts until takes resume, for both
+  the L1 skip-walk and the parse_L5 tight loop. Shipped with
+  blob-qualification (>=75% b64 over trailing 64K, once per
+  run): the unqualified arm regressed skewed ~165-symbol
+  alphabet seas (+7/+9B), and qualification keeps all gated
+  tiers byte-identical (WA cells byte-identical pre/post
+  narrow).
+- Residuals: 143 WA byte diffs stand as allowed (consumer
+  size rule: worst positives e01 +2186B +0.73% s06-wa750k
+  and e09 +1236B +0.89% s03-wa300k pass via the 1% bound;
+  e05 port <= Apple everywhere). The 5 fresh + 46 XL
+  residuals are unchanged from 1.0.1.
+- B5: version 1.0.2 (behavior-neutral bump: macros unused
+  outside the header, so the 64b7bc0d6 gates carry over;
+  units re-verified green post-bump before export).
+
+## Conformance patch 1.0.3 (2026-11-14, owner request)
+
+Raw-webarchive consumer run (bplist00 files holding RAW
+NSData, black-box vs Apple libcompression, macOS 27; decode
+fine) still fails the size gate on a real 750889-byte plain:
+E01 +6.39%, E05 +3.20% (1.0.2's E05 change never fired: no
+base64 anywhere). Key finding: per 64 KiB window the port
+matches Apple, but Apple GAINS from whole-stream context
+while the port LOSES 16-37 KB against its own windowed
+output. Root cause (F1DBG-proven): pass-1 parse goes
+take-blind after the ~580 KB random desert (skip stride
+~2.5 KB + landing-only inserts leave 62-72 KB of pure HTML
+with zero takes, framed RAW); the fixpoint re-parse FINDS
+the takes (823 -> 3912) but stock cap=2, L1 rich-only cuts,
+and conv-or-blind fail-safe discard them. All work stays
+behind the clean-room wall (black-box + oracle bytes only).
+Fixes, each gated 0-new on full/holdout/fresh/large/WA:
+
+- New `webarchive-raw` battery tier (own Apple-oracle
+  vectors: exact 750K bplist shape + 0.5x/2x/html-first/
+  blob-sweep/no-json variants + 8 MB pure-HTML shape, 224
+  cells at 8 seeds x 4 selectors) + committed `gate_waraw.py`
+  (consumer size rule per cell + whole-vs-64K-windows
+  invariant). Committed gate: 0 size fails (e00 56/56
+  IDENT); invariant 79 -> 14 (11 at Apple parity, 3
+  size-passing e09). Corpus-only delta (F6 precedent).
+- WA103-DESERT + FIX2 rescue (L1/L5 only): a pristine-takes
+  qualifier (longest true gap >128K, desert-inside via
+  start/mid distinct, gap-start non-b64, tail or
+  substantial post-gap) runs the fixpoint harder (L1
+  all-cuts, L5 synthetic window cuts past p0skip, cap
+  2->6, keep-best-valid by emitted bytes with roundtrip
+  check). Fires on 0 gated-tier cells (byte-identical
+  everywhere previously green); L9 path and decoder
+  stock-exact. Exact shape: E01 byte-identical to Apple,
+  E05 -0.27%.
+- Residuals: 3 e09 invariant-only cells (<=1.15%, L9
+  untouched by design); the second-consumer 10 MB pure-HTML
+  +140 B instance did not reproduce in ~1400 encodes
+  (html8m tier shape guards the class, 32/32 green);
+  10 MB raw-desert E05 (+1.49%) wants an adaptive cap
+  (E01 IDENT there). The 5 fresh + 46 XL + 143 WA
+  residuals are unchanged from 1.0.2.
+- WA103-FIX3 (invariant close): the 14 residual
+  window-sum violations (8 e00-raw1 at ~1.011x, 3 converged
+  L1/L5 straddles, 3 e09 with ~600 discarded takes) all come
+  from one whole-file block spanning the desert->structured
+  transition (proven: a 2-part split at the HTML edge beats
+  the 6-window sum by 1.1 KB on e00). An entropy-transition
+  scan cuts H3 GEN blocks and the e00 u20 schedule at the
+  refined edge, qualifier-gated to desert-head shapes (0
+  gated-tier fires; L9 parse/conv untouched, only framing
+  cuts). Invariant 210/224 -> 224/224 strict; size stays
+  224/224. Sanctioned tradeoff: exact-shape e00/e01
+  byte-identity yields to smaller-than-Apple (forced cut
+  cannot coincide with take-anchored cuts; e00 has no
+  take-cuts at all). Size-bound fidelity kept everywhere.
+- B5: version 1.0.3 (behavior-neutral bump: macros unused
+  outside the header; fix3 follow-up re-gated everything
+  first-hand at the merge tip, units green, before export).
+
+## Conformance patch 1.0.4 (2026-11-14, owner request)
+
+Interleaved-mid + 10MB-text consumer gaps over 1.0.3
+(black-box vs Apple libcompression, macOS 27). Keep-best
+decisions, each gated 0-new on full/holdout/fresh/large/WA:
+
+- FIX4b: fix3-covered interleaves run the FIX2 keep-best
+  fixpoint with no new cuts (wa103 flip).
+- FIX5/XQUAL: L5-only keep-best hb18-vs-hb21 (min nonzero,
+  ties hb18) behind the period-vote/skew qualifier + 4MB
+  floor; synthetic skew shape where hb21 runs +30KB keeps
+  hb18 (never-hurt pinned).
+- FIX6: L9-only REP->NEW rewrite + re-probe + retry
+  (terminates: >=1 REP/retry; slot>3 still declines).
+- B5: version 1.0.4 (behavior-neutral bump: macros unused
+  outside the header; units green post-bump before export).
+
+## Robustness patch 1.0.5 (2026-11-15, owner request)
+
+Review pass over codec + port (owner: "quick pass ... fix or
+enhance anything it finds"). Method: hermetic seeded inputs
+only, ASan/UBSan mutation fuzz + roundtrip sweeps, each
+finding confirmed black-box vs the oracle CLI. Decisions:
+
+- Q1 gate REMOVED (decoder): valid-stream acceptance outranks
+  mutant-refusal parity. The gate modeled refusals seen on
+  mutants; the oracle accepts 204 valid streams it refused
+  (9.36M-cell run-shaped sweep; the fix commit message says
+  8.6M, miscounted). Over-accepting a damaged stream is the
+  benign direction for a format with no checksum.
+  `test_m31_q1_gate.c` / `test_m31_q1_skip.c` are unchanged
+  and still pass (their forges fail closed downstream).
+- G4 exact-end: drop the terminator token (oracle-identical
+  33/33) rather than decline the arm.
+- H6 first-block take: terminator run = ds - le_end (cpos0
+  applies only when no take precedes); oracle-identical
+  11/11. H6 exact-end (terminator run 0): decline, not
+  re-frame (multi-pass plan/measure/emit; no oracle-pinned
+  shape; later arms own the input).
+- R12 fold with no run-escape: decline in layout (14/21
+  probed cells oracle-identical, 7 valid +6 B) over
+  completing the emit (0/21 identical).
+- RAW last resort in `lzmesh_encode`: kept narrow (only when
+  an arm returned 0 and one RAW block fits). Bytes can then
+  depend on capacity in the window where 1.0.4 returned 0;
+  callers wanting capacity-independent bytes size dst at
+  src + src/8 + 4096 (documented).
+- Not changed: encode working-room slack (output size <
+  needed capacity; documented), declared-size bomb in
+  `lzmesh_decoded_size` (caller caps; documented), `make
+  clean` deleting tracked `results/` in the dev repo,
+  release-checklist gate 6 (fuzzers still unwired; this
+  lane's harnesses are scratch).
+- B5: version 1.0.5 in the fix commit (header carries the
+  API contract text changed with the code).

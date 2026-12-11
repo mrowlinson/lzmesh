@@ -16,6 +16,13 @@
  * Build: cc -O2 -std=c11 -Wall -Wextra -I../include -o bench bench.c ../liblzmesh.a
  * Usage: ./bench [-n reps] [-l 0159] file...
  * (-l restricts levels, e.g. -l 0 for L0 only; default all four.)
+ *
+ * Encode uses lzmesh_encode_ex with NULL scratch on every call (never a
+ * reused caller block): reusing one scratch block across encodes hits
+ * stale encoder memo state keyed by workspace pointer and segfaults or
+ * hangs on dense inputs (CCFIX3, see REPORT.md). NULL scratch is
+ * byte-identical. dst is sized at the documented capacity-independent
+ * n + n/8 + 4096 (same formula as port_cli), so sizes match the CLI.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -87,9 +94,17 @@ static void bench_file(const char *path, const char *label, int reps,
 		free(src);
 		return;
 	}
-	/* Unit-test convention is n+1024; bench keeps 64K slack so a level
-	 * that expands incompressible tails can never truncate. */
-	enc_cap = n + 65536;
+	/* Documented capacity-independent size (lzmesh.h), same formula
+	 * as port_cli: n + n/8 + 4096. Guard the arithmetic instead of
+	 * wrapping on absurd inputs. */
+	if (n / 8 > (size_t)-1 - n - 4096) {
+		fprintf(stderr, "bench: %s too large (%lu)\n", path,
+			(unsigned long)n);
+		failures++;
+		free(src);
+		return;
+	}
+	enc_cap = n + n / 8 + 4096;
 	enc = malloc(enc_cap);
 	dec = malloc(n + 64);
 	first = malloc(enc_cap);
@@ -104,29 +119,35 @@ static void bench_file(const char *path, const char *label, int reps,
 		if (!(lmask & (1u << li)))
 			continue;
 		level = LEVELS[li];
-		void *escratch = NULL, *dscratch = NULL;
-		size_t esc_size, dsc_size, eret0 = 0;
+		void *dscratch = NULL;
+		size_t dsc_size, eret0 = 0;
 		uint64_t *ens = NULL, *dns = NULL;
 
-		esc_size = lzmesh_encode_scratch_size(level);
+		/* Level validity only; encode passes NULL scratch (see the
+		 * header note: never reuse one caller encode block). */
+		if (lzmesh_encode_scratch_size_ex(n, level, 0) == 0) {
+			fprintf(stderr, "bench: %s L%s bad level\n", label, LNAMES[li]);
+			failures++;
+			continue;
+		}
 		dsc_size = lzmesh_decode_scratch_size();
-		if (esc_size == 0 || dsc_size == 0) {
+		if (dsc_size == 0) {
 			fprintf(stderr, "bench: %s L%s scratch=0\n", label, LNAMES[li]);
 			failures++;
 			continue;
 		}
-		escratch = malloc(esc_size);
 		dscratch = malloc(dsc_size);
 		ens = malloc((size_t)reps * sizeof(uint64_t));
 		dns = malloc((size_t)reps * sizeof(uint64_t));
-		if (!escratch || !dscratch || !ens || !dns) {
+		if (!dscratch || !ens || !dns) {
 			fprintf(stderr, "bench: oom scratch %s L%s\n", label, LNAMES[li]);
 			failures++;
 			goto lvl_out;
 		}
 
 		/* Warmup + baseline bytes: also pins eret0 for determinism check. */
-		eret0 = lzmesh_encode(enc, enc_cap, src, n, escratch, level);
+		eret0 = lzmesh_encode_ex(enc, enc_cap, src, n, level,
+					 NULL, 0, 0);
 		if (eret0 == 0 || eret0 > enc_cap) {
 			fprintf(stderr, "bench: %s L%s encode failed (%lu)\n",
 				label, LNAMES[li], (unsigned long)eret0);
@@ -151,7 +172,8 @@ static void bench_file(const char *path, const char *label, int reps,
 
 		for (r = 0; r < (size_t)reps; r++) {
 			uint64_t t0 = now_ns();
-			size_t er = lzmesh_encode(enc, enc_cap, src, n, escratch, level);
+			size_t er = lzmesh_encode_ex(enc, enc_cap, src, n, level,
+						     NULL, 0, 0);
 			ens[r] = now_ns() - t0;
 			if (er != eret0 || memcmp(enc, first, eret0) != 0) {
 				fprintf(stderr, "bench: %s L%s nondeterministic rep %lu\n",
@@ -183,7 +205,6 @@ static void bench_file(const char *path, const char *label, int reps,
 			failures++;
 		}
 lvl_out:
-		free(escratch);
 		free(dscratch);
 		free(ens);
 		free(dns);

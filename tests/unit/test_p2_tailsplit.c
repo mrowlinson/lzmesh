@@ -17,31 +17,13 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 static uint32_t g_x;
 
 static uint32_t xnext(void)
 {
-	uint32_t x = g_x;
-	x ^= (x << 13);
-	x ^= (x >> 17);
-	x ^= (x << 5);
-	g_x = x;
-	return x;
+	return th_xs32(&g_x);
 }
 
 /* Skewed alpha256 bytes: 256-slot alphabet, ~159 distinct values. */

@@ -7,42 +7,24 @@
  * u19_runs itself is byte-identical. Gate is a pure function of the
  * input bytes; these pins assert gate() == (runs>=2 && minrun>=3) and
  * exact-fill equality vs u19_runs on edge shapes + pinned-PRNG fuzz.
- * Symbols are globals in liblzmesh.a, declared extern here (not in
- * lzmesh.h), same as test_pm_diff.c. Exit 0 iff zero FAILs.
+ * B3: internals are file-static; includes src/lzmesh_enc.c for access
+ * (same as test_p5_wordload.c). No public-API calls, so no archive
+ * duplicate. Exit 0 iff zero FAILs.
  */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "lzmesh.h"
-
-extern unsigned lzmesh_u19_runs(const uint8_t *src, size_t size,
-                                unsigned *minr);
-extern int lzmesh_u19_gate(const uint8_t *src, size_t size, unsigned *k,
-                           unsigned *mn);
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "../../src/lzmesh_enc.c"
+#include "test_harness.h"
 
 /* Pinned LCG (same stream every run). */
 static uint64_t g_rng = 0x243F6A8885A308D3ull;
 
 static unsigned rnd(unsigned n)
 {
-	g_rng = g_rng * 6364136223846793005ull + 1442695040888963407ull;
-	return (unsigned)((g_rng >> 33) % (n == 0 ? 1 : n));
+	return (unsigned)(th_lcg64shr33(&g_rng) % (n == 0u ? 1u : n));
 }
 
 static char g_detail[256];

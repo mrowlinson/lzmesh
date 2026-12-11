@@ -14,7 +14,7 @@
  *  (c) 8-lane i&7 interleave differential in emit order;
  *  (d) no-overrun: pad sentinel past ceil(B/8) untouched + guard-page
  *      lanes ending at a PROT_NONE edge (any over-wide flush faults).
- * Includes src/lzmesh.c for static access (no public-API calls, so
+ * Includes src/lzmesh_enc.c for static access (no public-API calls, so
  * no archive duplicate). Exit 0 iff zero FAILs.
  */
 #include <stdint.h>
@@ -24,21 +24,8 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-#include "../../src/lzmesh.c"
-
-static int t_pass, t_fail;
-
-static void t_ok(const char *name)
-{
-	t_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_bad(const char *name, const char *detail)
-{
-	t_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "../../src/lzmesh_enc.c"
+#include "test_harness.h"
 
 /* Base byte loop, verbatim from 2eec7385 (reference oracle). */
 static void ref_put(uint8_t *base, unsigned *pos, unsigned val, unsigned n)
@@ -64,8 +51,7 @@ static uint64_t t_rng = 0x2545F4914F6CDD1Dull;
 
 static uint32_t t_next(void)
 {
-	t_rng = t_rng * 6364136223846793005ull + 1442695040888963407ull;
-	return (uint32_t)(t_rng >> 33);
+	return th_lcg64shr33(&t_rng);
 }
 
 /* Run one (val,n) stream through both impls; compare pos + full span. */
@@ -118,11 +104,11 @@ static void t_random_diff(void)
 			tot += n;
 		}
 		if (!t_stream_diff(vals, ns, count, (tot + 7u) / 8u + 1u)) {
-			t_bad("random-diff", "mismatch");
+			t_fail("random-diff", "mismatch");
 			return;
 		}
 	}
-	t_ok("random-diff");
+	t_pass("random-diff");
 }
 
 static void t_fail_safe_n(void)
@@ -133,10 +119,10 @@ static void t_fail_safe_n(void)
 		0xDEADBEEFu, 0xFFFFFFFFu, 0x12345678u, 0u
 	};
 	if (!t_stream_diff(vals, ns, 4u, 24u)) {
-		t_bad("failsafe-n", "mismatch");
+		t_fail("failsafe-n", "mismatch");
 		return;
 	}
-	t_ok("failsafe-n");
+	t_pass("failsafe-n");
 }
 
 static void t_boundaries(void)
@@ -152,7 +138,7 @@ static void t_boundaries(void)
 #define T_CMP(tag, span) do { \
 		lzmesh_u35_acc_flush(&a); \
 		if (rp != ap || memcmp(rb, ab, span) != 0) { \
-			t_bad("boundaries", tag); \
+			t_fail("boundaries", tag); \
 			return; \
 		} \
 	} while (0)
@@ -189,7 +175,7 @@ static void t_boundaries(void)
 	a.out = ab;
 	lzmesh_u35_acc_flush(&a);
 	if (ab[0] != 0xAAu || rp != ap) {
-		t_bad("boundaries", "empty-flush");
+		t_fail("boundaries", "empty-flush");
 		return;
 	}
 	/* tails B%8 = 0..7 via single puts n = 8..15 + 32b pairs. */
@@ -201,7 +187,7 @@ static void t_boundaries(void)
 		lzmesh_u35_acc_put(&a, &ap, 0xFFFFFFFFu, 32u);
 		T_CMP("tail-sweep", 7u);
 	}
-	t_ok("boundaries");
+	t_pass("boundaries");
 #undef T_RESET
 #undef T_CMP
 }
@@ -243,11 +229,11 @@ static void t_interleave(void)
 	for (k = 0u; k < 8u; k++) {
 		if (rp[k] != ap[k]
 		    || memcmp(rb[k], ab[k], (rp[k] + 7u) / 8u + 1u) != 0) {
-			t_bad("interleave", "lane-mismatch");
+			t_fail("interleave", "lane-mismatch");
 			return;
 		}
 	}
-	t_ok("interleave");
+	t_pass("interleave");
 }
 
 static void t_sentinel(void)
@@ -271,16 +257,16 @@ static void t_sentinel(void)
 	}
 	lzmesh_u35_acc_flush(&a);
 	if (rp != ap || rp != 259u || memcmp(rb, ab, 33u) != 0) {
-		t_bad("sentinel", "body-mismatch");
+		t_fail("sentinel", "body-mismatch");
 		return;
 	}
 	for (i = 33u; i < (unsigned)sizeof ab; i++) {
 		if (rb[i] != 0xA5u || ab[i] != 0xA5u) {
-			t_bad("sentinel", "pad-overwrite");
+			t_fail("sentinel", "pad-overwrite");
 			return;
 		}
 	}
-	t_ok("sentinel");
+	t_pass("sentinel");
 }
 
 static void t_guard_page(void)
@@ -296,11 +282,11 @@ static void t_guard_page(void)
 	map = (uint8_t *)mmap(NULL, (size_t)ps * 2u, PROT_READ | PROT_WRITE,
 			      MAP_PRIVATE | MAP_ANON, -1, 0);
 	if (map == MAP_FAILED) {
-		t_bad("guard-page", "mmap");
+		t_fail("guard-page", "mmap");
 		return;
 	}
 	if (mprotect(map + ps, (size_t)ps, PROT_NONE) != 0) {
-		t_bad("guard-page", "mprotect");
+		t_fail("guard-page", "mprotect");
 		munmap(map, (size_t)ps * 2u);
 		return;
 	}
@@ -318,7 +304,7 @@ static void t_guard_page(void)
 			lzmesh_u35_acc_put(&a, &ap, t_next() & 0xFu, 4u);
 		lzmesh_u35_acc_flush(&a);
 		if (ap != L * 8u) {
-			t_bad("guard-page", "pos");
+			t_fail("guard-page", "pos");
 			munmap(map, (size_t)ps * 2u);
 			return;
 		}
@@ -333,13 +319,13 @@ static void t_guard_page(void)
 		lzmesh_u35_acc_put(&a, &ap, 1u, 1u);
 		lzmesh_u35_acc_flush(&a);
 		if (ap != L * 8u - 3u) {
-			t_bad("guard-page", "tail-pos");
+			t_fail("guard-page", "tail-pos");
 			munmap(map, (size_t)ps * 2u);
 			return;
 		}
 	}
 	munmap(map, (size_t)ps * 2u);
-	t_ok("guard-page");
+	t_pass("guard-page");
 }
 
 int main(void)
@@ -350,6 +336,6 @@ int main(void)
 	t_interleave();
 	t_sentinel();
 	t_guard_page();
-	printf("u35acc: pass=%d fail=%d\n", t_pass, t_fail);
-	return t_fail ? 1 : 0;
+	printf("u35acc: pass=%d fail=%d\n", g_pass, g_fail);
+	return g_fail ? 1 : 0;
 }

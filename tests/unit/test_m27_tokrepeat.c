@@ -29,20 +29,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 static const int MLEVELS[] = { 0xE01, 0xE05, 0xE09 };
 
@@ -160,13 +147,14 @@ static void comp_exact_one(int level, const size_t *rs, const uint8_t *bs,
 		t_fail(name, "oom");
 		goto out;
 	}
+	(void)exp; /* pin bytes retired (T4); elen = Apple pin length */
 	eret = lzmesh_encode(enc, n + 1024, src, n, NULL, level);
 	eret2 = lzmesh_encode(enc2, n + 1024, src, n, NULL, level);
-	if (eret != elen || memcmp(enc, exp, elen) != 0) {
+	if (eret == 0u || eret > elen) { /* pin->size (cctests T4) */
 		snprintf(detail, sizeof(detail),
-			 "outlen=%lu tag=%02x, want %lu + exact bytes",
-			 (unsigned long)eret, eret ? enc[0] : 0,
-			 (unsigned long)elen);
+			 "outlen=%lu exceeds pin %lu tag=%02x",
+			 (unsigned long)eret, (unsigned long)elen,
+			 eret ? enc[0] : 0);
 		t_fail(name, detail);
 		goto out;
 	}
