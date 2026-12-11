@@ -14965,8 +14965,32 @@ static inline void p23_g6_store_big(uint32_t *big,
  * CAP23, still <<Apple) but every indexing variant (masked / walk
  * ternary / link branch / dual loop) broke the ST guardrail on
  * text16-e01 (+2.2..+4.5% CPU-time) or dense16-e01 (pinned in the
- * RAM7 report). prev[] stays span-sized; see REPORT bound-proof. */
-
+ * RAM7 report). prev[] stays span-sized; see REPORT bound-proof. *
+ * PREVDISP (lanes/prevdisp): two-body dispatch instead. Span
+ * <= LZMESH_PREV_THRESH_POS keeps the stock unbounded prev[] and
+ * the stock walk/link bodies byte-for-byte. Larger spans allocate
+ * a ring of LZMESH_PREV_CAP_ENTRIES entries (32MiB) selected ONCE
+ * per build (function-pointer dispatch in build); masked bodies
+ * store absolute preds in the ring (prev[ins&mask]=head[s],
+ * head[s]=ins, stock values). A walk step reads prev[qq&mask]
+ * only while qq is inside the window ending at the query pos
+ * (pos-qq<=CAP; peek uses pos2): at every walk site all linked
+ * positions are < query pos (prime/visit/span stores precede
+ * their queries; spans are [lo,end) with end<=query pos), so
+ * qq+CAP linked would need qq+CAP<pos, i.e. pos-qq>CAP -- the
+ * age test is exactly the slot-identity test (entry valid iff
+ * stored by qq), older candidates rejected, never mislinked
+ * (Option-A semantics). First step past the window ends the
+ * chain like exhaustion after qq itself is processed. Stock
+ * bodies/signatures verbatim; masked clones appended at EOF.
+ * (Epoch+offset packing was measured first: identical census,
+ * +9.6% dense64-e01 under load -- rejected on perf; absolute+
+ * age-reject is the landed masked formulation. MT chunks
+ * (chunk+prime<=8MiB) never dispatch masked.) */
+#define LZMESH_PREV_CAP_LOG 23u
+#define LZMESH_PREV_CAP_ENTRIES (1u << LZMESH_PREV_CAP_LOG)
+#define LZMESH_PREV_MASK ((size_t)LZMESH_PREV_CAP_ENTRIES - 1u)
+#define LZMESH_PREV_THRESH_POS (1u << 24)
 /* S2 MX chain link (L1 only): all writers kept, newest-first via
  * head[slot]/prev[pos]. Tail guard ins+8 (memo 8B load; tail-store
  * shape unbedded micro-open, filed LANE-S2). */
@@ -31304,6 +31328,92 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
     return 0u;
 }
 
+
+/* PREVDISP masked bodies (V3 two-body dispatch): clones of the
+ * stock helpers below/above, appended at EOF; stock bodies and
+ * signatures are verbatim tip. Only prev[] writes/steps differ
+ * (masked index + window age-reject in walks/peek; ring links
+ * elsewhere). Reachable only via lzmesh_u37_parse_w. */
+static void lzmesh_s2_mx_link_w(int32_t *head, int32_t *prev,
+                              const uint8_t *src, size_t size, size_t ins,
+                              unsigned hb);
+static inline __attribute__((always_inline)) void
+lzmesh_s2_mx_link_ng_w(int32_t *head, int32_t *prev,
+                     const uint8_t *src, size_t size, size_t ins,
+                     unsigned hb);
+static inline __attribute__((always_inline)) void
+lzmesh_h1_l1_nowin_w(int32_t *head, int32_t *prev,
+                   const uint8_t *src, size_t size, size_t span_lo,
+                   size_t end, unsigned hb);
+static int lzmesh_s2_mx_best_w(const uint8_t *src, size_t size, size_t pos,
+                             const int32_t *head, const int32_t *prev,
+                             unsigned hb,
+                             uint32_t *blen, uint32_t *bdist, int level,
+                             size_t last_m, size_t last_end,
+                             int last_rep, uint32_t rep0, int relax);
+static int lzmesh_r6_l1_mx_r0_w(const uint8_t *src, size_t size, size_t pos,
+                   const int32_t *head, const int32_t *prev,
+                   unsigned hb, uint32_t *blen, uint32_t *bdist,
+                   size_t last_m, size_t last_end, int last_rep,
+                   uint32_t rep0);
+static uint32_t lzmesh_mx_peek_first_w(const uint8_t *src, size_t size,
+    size_t pos, uint32_t flen, uint32_t fdist,
+    const int32_t *head, const int32_t *prev, unsigned hb);
+static int lzmesh_u37_best_w(const uint8_t *src, size_t size, size_t pos,
+                           const int32_t *head, const int32_t *prev,
+                           const uint32_t *big, const uint32_t *small,
+                           unsigned hb,
+                           const uint32_t recent[4], uint32_t *blen,
+                           uint32_t *bdist, int *is_rep, int level,
+                           size_t last_m, size_t last_end, int last_rep,
+                           int relax,
+                           const unsigned char *i5v,
+                           const unsigned char *ycon,
+                           const unsigned char *ywin);
+static inline __attribute__((always_inline)) void
+lzmesh_h1_store_visit_w(int32_t *head, int32_t *prev,
+                                  uint32_t *big, uint32_t *small,
+                                  const uint8_t *src, size_t size, size_t pos,
+                                  unsigned hb, int level,
+                                  unsigned char *stored);
+static void lzmesh_h1_catchup_w(int32_t *head, int32_t *prev,
+                              uint32_t *big, uint32_t *small,
+                              unsigned char *vis,
+                              const uint8_t *src, size_t size,
+                              size_t ins, size_t m, size_t end,
+                              unsigned hb, int level, size_t span_lo,
+                              unsigned char *stored);
+static inline __attribute__((always_inline)) void
+lzmesh_i5_catchup_w(int32_t *head, int32_t *prev,
+                              uint32_t *big, uint32_t *small,
+                              unsigned char *vis,
+                              const uint8_t *src, size_t size,
+                              size_t ins, size_t m, size_t end,
+                              unsigned hb, int level, size_t span_lo,
+                              const unsigned char *i5v,
+                              const unsigned char *i5m, uint32_t tdist,
+                              const lzmesh_i5_mode *md);
+static inline __attribute__((always_inline)) void
+lzmesh_t4_drain_w(int32_t *head, int32_t *prev, uint32_t *big,
+                            uint32_t *small, unsigned char *vis,
+                            const uint8_t *src, size_t size, unsigned hb,
+                            int level, const unsigned char *i5v,
+                            const unsigned char *i5m,
+                            const lzmesh_i5_mode *md, lzmesh_t4_q *q);
+typedef size_t (*lzmesh_parse_fn)(const uint8_t *src, size_t size,
+    int32_t *head, int32_t *prev, uint32_t *big, uint32_t *small,
+    unsigned hb, lzmesh_u37_tok *toks, size_t tokcap,
+    unsigned char *vis, int level, const size_t *cuts, size_t ncut,
+    const size_t *bcuts, size_t bncut, size_t prime);
+static size_t lzmesh_u37_parse_w(const uint8_t *src, size_t size,
+                               int32_t *head, int32_t *prev,
+                               uint32_t *big, uint32_t *small, unsigned hb,
+                               lzmesh_u37_tok *toks, size_t tokcap,
+                               unsigned char *vis,
+                               int level, const size_t *cuts,
+                               size_t ncut, const size_t *bcuts,
+                               size_t bncut, size_t prime);
+
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
                                int level) {
@@ -31381,12 +31491,21 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * (borrowed by every h3_split/take_end_edge/fx filter below).
      * PERFOPT4-C: lazy — built on first matching hit in this encode. */
     lzmesh_zedge_lazy_init(src, size, &zedge);
+    /* PREVDISP: dispatch ONCE per build by span (mt_psize at parse
+     * sites equals prev_span). Stock bodies run verbatim below
+     * threshold; masked ring bodies above (see mx_link note). */
+    const size_t prev_span = size + mt_prime;
+    const int prev_masked = (level == 1
+        && prev_span > (size_t)LZMESH_PREV_THRESH_POS);
+    const lzmesh_parse_fn parse_fn
+        = prev_masked ? lzmesh_u37_parse_w : lzmesh_u37_parse;
     if (level == 1) { /* S2: MX-slot chains (head 2^hb + prev n); S4: 32B bases */
         hb = lzmesh_u2_hash_bits(size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
             ((size_t)1u << hb) * sizeof *head);
         prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
-            (size + mt_prime) * sizeof *prev);
+            (prev_masked ? (size_t)LZMESH_PREV_CAP_ENTRIES : prev_span)
+            * sizeof *prev);
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
         hb = lzmesh_u2_hash_bits(size, level);
         /* FIX5/XQUAL hb21 arm removed: stock geometry only
@@ -31495,7 +31614,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     do {
         ntok = (level == 5)
             ? lzmesh_u37_parse_L5(mt_psrc, mt_psize, big, small, hb, toks, tokcap_cur, vis, NULL, 0u, 0, NULL, NULL, mt_prime)
-            : lzmesh_u37_parse(mt_psrc, mt_psize, head, prev, big, small, hb, toks, tokcap_cur, vis, level, (fxpre_ncut && !mt_prime) ? fxpre_cuts : NULL, mt_prime ? 0u : fxpre_ncut, (!bncut || mt_prime) ? NULL : bcuts, mt_prime ? 0u : bncut, mt_prime);
+            : parse_fn(mt_psrc, mt_psize, head, prev, big, small, hb, toks, tokcap_cur, vis, level, (fxpre_ncut && !mt_prime) ? fxpre_cuts : NULL, mt_prime ? 0u : fxpre_ncut, (!bncut || mt_prime) ? NULL : bcuts, mt_prime ? 0u : bncut, mt_prime);
         if (ntok != 0u)
             break;
     } while (tokcap_cur < size
@@ -31810,7 +31929,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                  * stays armed across retries; parse resets its tiled
                  * cut list at entry). */
                 do {
-                    ntok = lzmesh_u37_parse(mt_psrc, mt_psize, head, prev, big, small, hb, toks, tokcap_cur, vis, level, (fxpre_ncut && !mt_prime) ? fxpre_cuts : NULL, mt_prime ? 0u : fxpre_ncut, (!bncut || mt_prime) ? NULL : bcuts, mt_prime ? 0u : bncut, mt_prime);
+                    ntok = parse_fn(mt_psrc, mt_psize, head, prev, big, small, hb, toks, tokcap_cur, vis, level, (fxpre_ncut && !mt_prime) ? fxpre_cuts : NULL, mt_prime ? 0u : fxpre_ncut, (!bncut || mt_prime) ? NULL : bcuts, mt_prime ? 0u : bncut, mt_prime);
                     if (ntok != 0u)
                         break;
                 } while (tokcap_cur < size
@@ -32288,7 +32407,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     do {
                         nn = (level == 5)
                             ? lzmesh_u37_parse_L5(mt_psrc, mt_psize, big, small, hb, toks, tokcap_cur, vis, mt_prime ? NULL : cuts, mt_prime ? 0u : ncut, !wa103, mt_prime ? NULL : cutlg5, mt_prime ? NULL : cutraw_pass, mt_prime)
-                            : lzmesh_u37_parse(mt_psrc, mt_psize, head, prev, big, small, hb, toks, tokcap_cur, vis, level, mt_prime ? NULL : ((level == 1 && lzmesh_ze01_l1cut_on()) ? (use_fresh ? l1fresh : l1cuts) : cuts), mt_prime ? 0u : ((level == 1 && lzmesh_ze01_l1cut_on()) ? (use_fresh ? l1nfresh : l1ncut) : h3n - 1u), NULL, 0u, mt_prime);
+                            : parse_fn(mt_psrc, mt_psize, head, prev, big, small, hb, toks, tokcap_cur, vis, level, mt_prime ? NULL : ((level == 1 && lzmesh_ze01_l1cut_on()) ? (use_fresh ? l1fresh : l1cuts) : cuts), mt_prime ? 0u : ((level == 1 && lzmesh_ze01_l1cut_on()) ? (use_fresh ? l1nfresh : l1ncut) : h3n - 1u), NULL, 0u, mt_prime);
                         if (nn != 0u)
                             break;
                     } while (tokcap_cur < size
@@ -34051,3 +34170,2451 @@ lzmesh_h1_l1_nowin(int32_t *head, int32_t *prev,
             lzmesh_s2_mx_link(head, prev, src, size, i, hb);
     }
 }
+
+/* ===== PREVDISP masked bodies (EOF append; see decl block) ===== */
+static void lzmesh_s2_mx_link_w(int32_t *head, int32_t *prev,
+                              const uint8_t *src, size_t size, size_t ins,
+                              unsigned hb) {
+    if (ins + LZMESH_S2_MXLOAD <= size) {
+        uint32_t s = lzmesh_s2_hx(
+            lzmesh_u2_load_n(src + ins, LZMESH_S2_MXLOAD), hb);
+        prev[ins & LZMESH_PREV_MASK] = head[s];
+        head[s] = (int32_t)ins;
+    }
+}
+static inline __attribute__((always_inline)) void
+lzmesh_s2_mx_link_ng_w(int32_t *head, int32_t *prev,
+                     const uint8_t *src, size_t size, size_t ins,
+                     unsigned hb) {
+    uint32_t ms = lzmesh_s2_hx(
+        lzmesh_u2_load_n(src + ins, LZMESH_S2_MXLOAD), hb);
+    (void)size;
+    prev[ins & LZMESH_PREV_MASK] = head[ms];
+    head[ms] = (int32_t)ins;
+}
+static inline __attribute__((always_inline)) void
+lzmesh_h1_l1_nowin_w(int32_t *head, int32_t *prev,
+                   const uint8_t *src, size_t size, size_t span_lo,
+                   size_t end, unsigned hb) {
+    size_t i;
+    if (end + 8u <= size) {
+        for (i = span_lo; i + 4u <= end; i += 4u) {
+            uint32_t s0 = lzmesh_s2_hx(
+                lzmesh_u2_load_n(src + i, LZMESH_S2_MXLOAD), hb);
+            uint32_t s1 = lzmesh_s2_hx(
+                lzmesh_u2_load_n(src + i + 1u, LZMESH_S2_MXLOAD), hb);
+            uint32_t s2 = lzmesh_s2_hx(
+                lzmesh_u2_load_n(src + i + 2u, LZMESH_S2_MXLOAD), hb);
+            uint32_t s3 = lzmesh_s2_hx(
+                lzmesh_u2_load_n(src + i + 3u, LZMESH_S2_MXLOAD), hb);
+            prev[i & LZMESH_PREV_MASK] = head[s0];
+            head[s0] = (int32_t)i;
+            prev[(i + 1u) & LZMESH_PREV_MASK] = head[s1];
+            head[s1] = (int32_t)(i + 1u);
+            prev[(i + 2u) & LZMESH_PREV_MASK] = head[s2];
+            head[s2] = (int32_t)(i + 2u);
+            prev[(i + 3u) & LZMESH_PREV_MASK] = head[s3];
+            head[s3] = (int32_t)(i + 3u);
+        }
+        for (; i < end; i++)
+            lzmesh_s2_mx_link_ng_w(head, prev, src, size, i, hb);
+    } else {
+        for (i = span_lo; i < end; i++)
+            lzmesh_s2_mx_link_w(head, prev, src, size, i, hb);
+    }
+}
+static inline __attribute__((always_inline)) void
+lzmesh_h1_store_visit_w(int32_t *head, int32_t *prev,
+                                  uint32_t *big, uint32_t *small,
+                                  const uint8_t *src, size_t size, size_t pos,
+                                  unsigned hb, int level,
+                                  unsigned char *stored) {
+    (void)stored;
+    if (level == 1) { /* S2 MX link (bounds-checked in link_w) */
+        lzmesh_s2_mx_link_w(head, prev, src, size, pos, hb);
+    } else {
+        lzmesh_u37_g6_store(big, small, src, size, pos, hb);
+    }
+}
+/* PREVDISP masked walk body (clone of stock s2_mx_best; only the
+ * prev[] step + prefetch differ: epoch-validated ring decode). */
+static int
+lzmesh_s2_mx_best_w(const uint8_t *src, size_t size, size_t pos,
+                             const int32_t *head, const int32_t *prev,
+                             unsigned hb,
+                             uint32_t *blen, uint32_t *bdist, int level,
+                             size_t last_m, size_t last_end,
+                             int last_rep, uint32_t rep0, int relax) {
+    int32_t q;
+    uint32_t k5_flen = 0u, k5_fdist = 0u;
+    uint32_t mx_blen = 0u, mx_bdist = 0u, mx_maxlen = 0u, mx_longest = 0u;
+    int64_t mx_bscore = 0;
+    unsigned mx_n = 0u, mx_miss = 0u;
+#if LZMESH_RESEARCH
+    const struct lzmesh_mxadapt_cfg *mxcfg = lzmesh_mxadapt_cfg();
+    unsigned mx_capf = (level == 1 && !LZMESH_MXS2OFF) ? mxcfg->capf : 0u;
+    unsigned mx_capu = (level == 1 && !LZMESH_MXS2OFF) ? mxcfg->capu : 0u;
+    unsigned mx_d1max = mxcfg->d1max, mx_l1min = mxcfg->l1min;
+    unsigned mx_l1max = mxcfg->l1max;
+    int mx_pre2 = (level == 1 && !LZMESH_MXS2OFF) ? (int)mxcfg->pre2 : 0;
+    if (level == 1 && mxcfg->s2full) {
+        mx_capf = mx_capu = lzmesh_mxdeep_cap();
+        mx_pre2 = 0;
+    }
+#else
+    unsigned mx_capf = (level == 1 && !LZMESH_MXS2OFF)
+                           ? (unsigned)LZMESH_MXCAPF_N : 0u;
+    unsigned mx_capu = (level == 1 && !LZMESH_MXS2OFF)
+                           ? (unsigned)LZMESH_MXCAPU_N : 0u;
+    unsigned mx_d1max = (unsigned)LZMESH_MXD1MAX_N;
+    unsigned mx_l1min = (unsigned)LZMESH_MXL1MIN_N;
+    unsigned mx_l1max = (unsigned)LZMESH_MXL1MAX_N;
+    int mx_pre2 = (level == 1 && !LZMESH_MXS2OFF) ? LZMESH_MXPRE2_N : 0;
+#endif
+    unsigned mx_cap = mx_capf;
+    int mx_deep = mx_capf > 1u || mx_capu > 1u || mx_pre2;
+    int mx_stage = 0;
+    uint32_t mx_first_len = 0u;
+    int mx_have = 0;
+    unsigned j1n = 0u; /* XL-J1CAP: visible links walked this query */
+    unsigned j1h = 0u; /* WRAW10: hidden links (anti-cycle cap) */
+    int k5_have = 0;
+    if (!lzmesh_u37_elig(pos, size, relax))
+        return 0;
+    if (pos + LZMESH_S2_MXLOAD > size || head == NULL || prev == NULL
+        || hb == 0u || hb > 21u)
+        return 0;
+    q = head[lzmesh_s2_hx(
+        lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
+    mx_maxlen = (uint32_t)(size - pos);
+    /* P11-WINS (W9-shape): hoist pos-constant predicates out of the link
+     * loop. hide fires only if level==1 && pos==last_end (bedded peq
+     * 79%/20% text/mixed-e01); otherwise every link skips the call. */
+    {
+        int p11_dbg = lzmesh_wpins_s2dbg_at(pos);
+        int p11_hide = (level == 1 && pos == last_end);
+        if (p11_dbg)
+            LZMESH_TRACE(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos,
+                    (int)q);
+        while (q >= 0) { /* J1: XL-J1CAP-bounded (deep writers
+             * visible to the cap; past it the walk ends like
+             * chain exhaustion: K5 check, else miss). */
+            size_t qq = (size_t)q;
+            uint32_t dist, ln;
+            if (qq >= pos || qq >= size)
+                break;
+            {   /* PREVDISP masked: ring step (age-rejected past window) */
+            q = prev[qq & LZMESH_PREV_MASK];
+            if (pos - qq > (size_t)LZMESH_PREV_CAP_ENTRIES)
+                q = -1; /* older than window: slot may be overwritten */
+        }
+#if LZMESH_MXPREF
+            if (mx_deep && q >= 0) {
+                __builtin_prefetch(&prev[(size_t)q & LZMESH_PREV_MASK], 0, 0);
+                __builtin_prefetch(src + q, 0, 0);
+            }
+#endif
+            if (p11_dbg)
+                LZMESH_TRACE(stderr, "WPS2  qq=%u heq=%d hid=%d\n",
+                        (unsigned)qq,
+                        lzmesh_u2_head_eq(src + pos, src + qq,
+                                          LZMESH_S2_MXHEAD),
+                        lzmesh_i3_l1_span_hide(level, pos, qq, last_m,
+                                               last_end, last_rep));
+            if (p11_hide
+                && lzmesh_i3_l1_span_hide(level, pos, qq, last_m,
+                                          last_end, last_rep)) {
+            if (++j1h > (unsigned)LZMESH_XL_J1HCAP)
+                break;
+            /* I3 hidden: K5-remember first hidden-verifying->=7. */
+            if (!k5_have
+                && lzmesh_u2_head_eq(src + pos, src + qq,
+                                     LZMESH_S2_MXHEAD)) {
+                dist = (uint32_t)(pos - qq);
+                ln = lzmesh_u37_extend(src, size, pos, qq,
+                                       LZMESH_S2_MXHEAD);
+                if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
+                    k5_flen = ln;
+                    k5_fdist = dist;
+                    k5_have = 1;
+                }
+            }
+            continue;
+        }
+        if (++j1n > (unsigned)LZMESH_XL_J1CAP)
+            break;
+        if (!lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD)) {
+            if (mx_deep && mx_have)
+                break; /* PERFRATIO2-A: D3 shadow ends deep walk */
+            return 0; /* D3 shadow: non-verifying blocks older */
+        }
+        dist = (uint32_t)(pos - qq);
+        if (mx_deep && mx_have) {
+            /* PERFRATIO2-A score bound + extend pre-filter: dist
+             * grows along the chain, so if even a perfect extend at
+             * this dist cannot beat the best score, no older
+             * candidate can (chain stop). Else the one-byte check at
+             * offset mx_longest (longest extended len so far): a
+             * mismatch caps this candidate at len <= mx_longest,
+             * and dist only grows past the longest candidate's dist,
+             * so its score cannot beat the best either; skip the
+             * full extend. Bounds: mx_longest < mx_maxlen here
+             * (perfect longest breaks below), so pos+mx_longest<size
+             * and qq+mx_longest<pos+mx_longest (qq<pos chain guard). */
+#if !LZMESH_MXDIET
+            if (lzmesh_u3_score(mx_maxlen, dist, 0) <= mx_bscore)
+                break;
+#endif
+            if (mx_longest < mx_maxlen
+                && src[pos + mx_longest] != src[qq + mx_longest]) {
+                if (mx_stage == 1) { /* skipped 2nd: len2<=len1, no fire */
+                    mx_stage = 2;
+                    mx_cap = mx_capu;
+                }
+                if (++mx_miss > (unsigned)LZMESH_MXSTOPK
+                    || ++mx_n >= mx_cap)
+                    break;
+                continue;
+            }
+            mx_miss = 0u;
+        }
+        ln = lzmesh_u37_extend(src, size, pos, qq, LZMESH_S2_MXHEAD);
+        if (ln < 6u)
+            continue;
+        if (!lzmesh_u37_loss_ok(ln, dist, 0))
+            continue;
+        if (!mx_deep) {
+            *blen = ln;
+            *bdist = dist;
+            return 1;
+        }
+        if (mx_stage == 1) {
+            mx_stage = 2;
+            if (ln > mx_first_len) {
+                mx_cap = mx_capf;
+            } else {
+                mx_cap = mx_capu;
+                if (mx_capu <= 1u) {
+                    *blen = mx_blen;
+                    *bdist = mx_bdist;
+                    return 1;
+                }
+            }
+        } else if (mx_stage == 0) {
+            mx_stage = 1;
+            mx_first_len = ln;
+            if ((dist <= mx_d1max && ln <= mx_l1max) || ln >= mx_l1min) {
+                mx_cap = mx_capf;
+                mx_stage = 2;
+            } else if (!mx_pre2) {
+                mx_cap = mx_capu;
+                mx_stage = 2;
+                if (mx_capu <= 1u) {
+                    *blen = ln;
+                    *bdist = dist;
+                    return 1;
+                }
+            }
+        }
+        {   /* PERFRATIO2-A: score pick (length vs dist cost via
+             * lzmesh_u3_score); strict > keeps the nearer candidate
+             * on ties (chain order is nearest-first). */
+#if LZMESH_MXDIET
+            if (!mx_have || ln > mx_longest) {
+                int64_t sc = lzmesh_u3_score(ln, dist, 0);
+                if (!mx_have || sc > mx_bscore) {
+                    mx_blen = ln;
+                    mx_bdist = dist;
+                    mx_bscore = sc;
+                    mx_have = 1;
+                }
+                mx_longest = ln;
+            }
+#else
+            int64_t sc = lzmesh_u3_score(ln, dist, 0);
+            if (!mx_have || sc > mx_bscore) {
+                mx_blen = ln;
+                mx_bdist = dist;
+                mx_bscore = sc;
+                mx_have = 1;
+            }
+            if (ln > mx_longest)
+                mx_longest = ln;
+#endif
+        }
+        if (++mx_n >= mx_cap || mx_longest >= mx_maxlen
+            || mx_longest >= (uint32_t)LZMESH_MXNEAR)
+            break;
+        }
+    }
+    if (mx_have) { /* PERFRATIO2-A: deep-walk winner */
+        *blen = mx_blen;
+        *bdist = mx_bdist;
+        return 1;
+    }
+    /* K5: no visible->=6; fall back to hidden->=7 (NEW-last only;
+     * defer to rep@P+1, len>=2). */
+    if (k5_have && !last_rep && pos + 9u < size) { /* FIX28-D34 */
+        if (rep0 >= 1u && rep0 <= pos + 1u && pos + 2u < size
+            && src[pos + 1u] == src[pos + 1u - rep0]
+            && src[pos + 2u] == src[pos + 2u - rep0])
+            return 0; /* K5: defer to rep@P+1 */
+        *blen = k5_flen;
+        *bdist = k5_fdist;
+        return 1;
+    }
+    return 0;
+}
+
+/* PREVDISP masked peek body (clone of stock; only the chain step
+ * differs: break-before-read + epoch-validated ring decode). */
+static uint32_t lzmesh_mx_peek_first_w(const uint8_t *src, size_t size, size_t pos,
+                                     uint32_t flen, uint32_t fdist,
+                                     const int32_t *head, const int32_t *prev,
+                                     unsigned hb) {
+    size_t pos2 = pos + (size_t)flen;
+    uint32_t slot;
+    size_t q;
+    int32_t qq;
+    if (pos2 + 9u > size)
+        return 0u;
+    if (fdist >= 1u && pos2 >= (size_t)fdist && pos2 + 2u < size
+        && src[pos2] == src[pos2 - fdist]
+        && src[pos2 + 1u] == src[pos2 + 1u - fdist]) {
+        uint32_t rl = lzmesh_u37_extend(src, size, pos2,
+                                        pos2 - (size_t)fdist, 2u);
+        if (rl >= 2u)
+            return rl;
+    }
+    if (pos2 + LZMESH_S2_MXLOAD > size)
+        return 0u;
+    slot = lzmesh_s2_hx(lzmesh_u2_load_n(src + pos2, LZMESH_S2_MXLOAD), hb);
+    /* Hypo scan bounded to the last 64 span positions (perf: long
+     * first picks would otherwise re-hash the whole span here; the
+     * span store hashes them again right after the take). */
+    {
+        size_t qlo = (pos2 - pos > 64u) ? pos2 - 64u : pos;
+        for (q = pos2; q-- > qlo;) {
+            if (q + LZMESH_S2_MXLOAD > size)
+                continue;
+            if (lzmesh_s2_hx(lzmesh_u2_load_n(src + q, LZMESH_S2_MXLOAD), hb)
+                != slot)
+                continue;
+            if (!lzmesh_u2_head_eq(src + pos2, src + q, LZMESH_S2_MXHEAD))
+                return 0u;
+            return lzmesh_u37_extend(src, size, pos2, q, LZMESH_S2_MXHEAD);
+        }
+    }
+    qq = head[slot];
+    while (qq >= 0) {
+        size_t q2 = (size_t)qq;
+        if (q2 >= pos2 || q2 >= size)
+            break;
+        {   /* PREVDISP masked: ring step (age-rejected past window) */
+            qq = prev[q2 & LZMESH_PREV_MASK];
+            if (pos2 - q2 > (size_t)LZMESH_PREV_CAP_ENTRIES)
+                qq = -1; /* older than window: slot may be overwritten */
+        }
+        if (q2 >= pos)
+            continue;
+        if (!lzmesh_u2_head_eq(src + pos2, src + q2, LZMESH_S2_MXHEAD))
+            return 0u;
+        return lzmesh_u37_extend(src, size, pos2, q2, LZMESH_S2_MXHEAD);
+    }
+    return 0u;
+}
+
+/* PREVDISP masked r0 body (clone of stock l1_mx_r0; only the
+ * prev[] step + prefetch + peek callee differ). */
+static int
+lzmesh_r6_l1_mx_r0_w(const uint8_t *src, size_t size, size_t pos,
+                   const int32_t *head, const int32_t *prev,
+                   unsigned hb, uint32_t *blen, uint32_t *bdist,
+                   size_t last_m, size_t last_end, int last_rep,
+                   uint32_t rep0) {
+    /* CCC-S4: the wl_ld64(src+pos) below needs pos+8<=size in-fn
+     * (caller proves pos+9<=size today; enforce locally). */
+    if (pos > size || size - pos < 8u)
+        return 0;
+    int32_t q;
+    uint32_t k5_flen = 0u, k5_fdist = 0u;
+    uint32_t mx_blen = 0u, mx_bdist = 0u, mx_maxlen = 0u, mx_longest = 0u;
+    int64_t mx_bscore = 0;
+    unsigned mx_n = 0u, mx_miss = 0u;
+#if LZMESH_RESEARCH
+    const struct lzmesh_mxadapt_cfg *mxcfg = lzmesh_mxadapt_cfg();
+    unsigned mx_capf = LZMESH_MXR0OFF ? 0u : mxcfg->capf;
+    unsigned mx_capu = LZMESH_MXR0OFF ? 0u : mxcfg->capu;
+    unsigned mx_d1max = mxcfg->d1max, mx_l1min = mxcfg->l1min;
+    unsigned mx_l1max = mxcfg->l1max;
+    int mx_pre2 = LZMESH_MXR0OFF ? 0 : (int)mxcfg->pre2;
+#else
+    unsigned mx_capf = LZMESH_MXR0OFF ? 0u : (unsigned)LZMESH_MXCAPF_N;
+    unsigned mx_capu = LZMESH_MXR0OFF ? 0u : (unsigned)LZMESH_MXCAPU_N;
+    unsigned mx_d1max = (unsigned)LZMESH_MXD1MAX_N;
+    unsigned mx_l1min = (unsigned)LZMESH_MXL1MIN_N;
+    unsigned mx_l1max = (unsigned)LZMESH_MXL1MAX_N;
+    int mx_pre2 = LZMESH_MXR0OFF ? 0 : LZMESH_MXPRE2_N;
+#endif
+    unsigned mx_cap = mx_capf;
+    int mx_deep = mx_capf > 1u || mx_capu > 1u || mx_pre2;
+    int mx_stage = 0;
+    uint32_t mx_first_len = 0u;
+    int mx_have = 0;
+    unsigned j1n = 0u; /* XL-J1CAP: visible links walked this query */
+    unsigned j1h = 0u; /* WRAW10: hidden links (anti-cycle cap) */
+    int k5_have = 0;
+    uint32_t mx_fdist = 0u; /* READJ5: first verifying candidate dist */
+    int p11_dbg = lzmesh_wpins_s2dbg_at(pos);
+    int p11_hide = (pos == last_end);
+    /* R7-D2: w8 hoisted (loop-invariant pure load; no stores to src[]
+     * in the loop body, dbg fprintf receives values only). */
+    uint64_t w8 = lzmesh_wl_ld64(src + pos);
+    q = head[lzmesh_s2_hx(
+        lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
+    mx_maxlen = (uint32_t)(size - pos);
+    if (p11_dbg)
+        LZMESH_TRACE(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos,
+                (int)q);
+    while (q >= 0) { /* J1: XL-J1CAP-bounded (deep writers
+         * visible to the cap; past it the walk ends like
+         * chain exhaustion: K5 check, else miss). */
+        size_t qq = (size_t)q;
+        uint32_t dist, ln;
+        if (qq >= pos || qq >= size)
+            break;
+        {   /* PREVDISP masked: ring step (age-rejected past window) */
+            q = prev[qq & LZMESH_PREV_MASK];
+            if (pos - qq > (size_t)LZMESH_PREV_CAP_ENTRIES)
+                q = -1; /* older than window: slot may be overwritten */
+        }
+#if LZMESH_MXPREF
+        if (mx_deep && q >= 0) {
+            __builtin_prefetch(&prev[(size_t)q & LZMESH_PREV_MASK], 0, 0);
+            __builtin_prefetch(src + q, 0, 0);
+        }
+#endif
+        if (p11_dbg)
+            LZMESH_TRACE(stderr, "WPS2  qq=%u heq=%d hid=%d\n",
+                    (unsigned)qq,
+                    lzmesh_u2_head_eq(src + pos, src + qq,
+                                      LZMESH_S2_MXHEAD),
+                    lzmesh_i3_l1_span_hide(1, pos, qq, last_m,
+                                           last_end, last_rep));
+        if (p11_hide
+            && lzmesh_i3_l1_span_hide(1, pos, qq, last_m,
+                                      last_end, last_rep)) {
+            if (++j1h > (unsigned)LZMESH_XL_J1HCAP)
+                break;
+            /* I3 hidden: K5-remember first hidden-verifying->=7. */
+            if (!k5_have
+                && lzmesh_mf_head_eq_r0(w8, src + qq,
+                                        LZMESH_S2_MXHEAD)) {
+                dist = (uint32_t)(pos - qq);
+                ln = lzmesh_u37_extend(src, size, pos, qq,
+                                       LZMESH_S2_MXHEAD);
+                if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
+                    k5_flen = ln;
+                    k5_fdist = dist;
+                    k5_have = 1;
+                }
+            }
+            continue;
+        }
+        if (++j1n > (unsigned)LZMESH_XL_J1CAP)
+            break;
+        if (!lzmesh_mf_head_eq_r0(w8, src + qq, LZMESH_S2_MXHEAD)) {
+            if (mx_deep && mx_have)
+                break; /* PERFRATIO2-A: D3 shadow ends deep walk */
+            return 0; /* D3 shadow: non-verifying blocks older */
+        }
+        dist = (uint32_t)(pos - qq);
+        if (mx_deep && mx_have) {
+            /* PERFRATIO2-A score bound + extend pre-filter (mirror
+             * of lzmesh_s2_mx_best): perfect-extend score at this
+             * (growing) dist cannot beat the best => chain stop;
+             * one-byte check at offset mx_longest mismatching caps
+             * this candidate at len <= mx_longest with larger dist
+             * (past the longest candidate's dist) => cannot win,
+             * skip extend. Bounds as in s2 twin. */
+#if !LZMESH_MXDIET
+            if (lzmesh_u3_score(mx_maxlen, dist, 0) <= mx_bscore)
+                break;
+#endif
+            if (mx_longest < mx_maxlen
+                && src[pos + mx_longest] != src[qq + mx_longest]) {
+                if (mx_stage == 1) { /* skipped 2nd: len2<=len1, no fire */
+                    mx_stage = 2;
+                    mx_cap = mx_capu;
+                }
+                if (++mx_miss > (unsigned)LZMESH_MXSTOPK
+                    || ++mx_n >= mx_cap)
+                    break;
+                continue;
+            }
+            mx_miss = 0u;
+        }
+        /* R9-TEXT1-E6: scalar extend pre-check (L1-only leg): 6B
+         * heq-verified above; when pos+14<=size (one predictable
+         * guard; proves qq+14<=size too since qq<pos via the stale
+         * break above), the next 8B decide inline: xor+ctz resolves
+         * ln 6..13 with no extend call (LE ctz = first differing
+         * byte; census text-L1: 80.8% of extends <=8, 99.8% <=14).
+         * Equal-8B (ln>=14) or tail falls to stock extend (need 14
+         * when 6..13 proven equal = same total). Exact: same ln the
+         * stock extend-from-6 computes; R7-D2 short/loss deletion
+         * covers ln>=6 identically. */
+        if (pos + 14u <= size) {
+            uint64_t xa, xb;
+            memcpy(&xa, src + pos + 6u, 8);
+            memcpy(&xb, src + qq + 6u, 8);
+            xa ^= xb;
+            if (xa != 0u) {
+                ln = 6u + (uint32_t)((unsigned)__builtin_ctzll(xa)
+                                     >> 3);
+            } else {
+                ln = lzmesh_u37_extend(src, size, pos, qq, 14u);
+            }
+        } else {
+            ln = lzmesh_u37_extend(src, size, pos, qq,
+                                   LZMESH_S2_MXHEAD);
+        }
+        /* R7-D2: short/loss legs deleted (dead: ANSWER-r6-mix1-1
+         * short=0 loss=0 over 6.57M queries; noshortloss variant 0
+         * DIVs/14476 + bench 3/3 IDENT). heq-verified extends are
+         * always >=6 and loss_ok here. */
+        if (!mx_deep) {
+            *blen = ln;
+            *bdist = dist;
+            return 1;
+        }
+        if (mx_stage == 1) {
+            mx_stage = 2;
+            if (ln > mx_first_len) {
+                mx_cap = mx_capf;
+            } else {
+                mx_cap = mx_capu;
+                if (mx_capu <= 1u) {
+                    *blen = mx_blen;
+                    *bdist = mx_bdist;
+                    return 1;
+                }
+            }
+        } else if (mx_stage == 0) {
+            mx_stage = 1;
+            mx_first_len = ln;
+            if ((dist <= mx_d1max && ln <= mx_l1max) || ln >= mx_l1min) {
+                mx_cap = mx_capf;
+                mx_stage = 2;
+            } else if (!mx_pre2) {
+                mx_cap = mx_capu;
+                mx_stage = 2;
+                if (mx_capu <= 1u) {
+                    *blen = ln;
+                    *bdist = dist;
+                    return 1;
+                }
+            }
+        }
+        if (!mx_have)
+            mx_fdist = dist; /* READJ5: first verifying candidate */
+        {   /* PERFRATIO2-A: score pick; strict > keeps nearer on
+             * ties (chain order is nearest-first). */
+#if LZMESH_MXDIET
+            if (!mx_have || ln > mx_longest) {
+                int64_t sc = lzmesh_u3_score(ln, dist, 0);
+                if (!mx_have || sc > mx_bscore) {
+                    mx_blen = ln;
+                    mx_bdist = dist;
+                    mx_bscore = sc;
+                    mx_have = 1;
+                }
+                mx_longest = ln;
+            }
+#else
+            int64_t sc = lzmesh_u3_score(ln, dist, 0);
+            if (!mx_have || sc > mx_bscore) {
+                mx_blen = ln;
+                mx_bdist = dist;
+                mx_bscore = sc;
+                mx_have = 1;
+            }
+            if (ln > mx_longest)
+                mx_longest = ln;
+#endif
+        }
+        if (++mx_n >= mx_cap || mx_longest >= mx_maxlen
+            || mx_longest >= (uint32_t)LZMESH_MXNEAR)
+            break;
+        continue;
+    }
+    if (mx_have) { /* PERFRATIO2-A: deep-walk winner */
+        /* READJ5 dominance: an overriding winner is taken only if it
+         * covers more than first-pick + next stock token + margin. */
+        if (mx_bdist != mx_fdist) {
+            uint32_t pk = lzmesh_mx_peek_first_w(src, size, pos,
+                                               mx_first_len, mx_fdist,
+                                               head, prev, hb);
+            if ((long)mx_blen
+                <= (long)mx_first_len + (long)pk
+                    + (long)LZMESH_MXDOM_M_N) {
+                *blen = mx_first_len;
+                *bdist = mx_fdist;
+                return 1;
+            }
+        }
+        *blen = mx_blen;
+        *bdist = mx_bdist;
+        return 1;
+    }
+    /* K5: no visible->=6; fall back to hidden->=7 (NEW-last only;
+     * defer to rep@P+1, len>=2). */
+    if (k5_have && !last_rep && pos + 9u < size) { /* FIX28-D34 */
+        if (rep0 >= 1u && rep0 <= pos + 1u && pos + 2u < size
+            && src[pos + 1u] == src[pos + 1u - rep0]
+            && src[pos + 2u] == src[pos + 2u - rep0])
+            return 0; /* K5: defer to rep@P+1 */
+        *blen = k5_flen;
+        *bdist = k5_fdist;
+        return 1;
+    }
+    return 0;
+}
+
+/* PREVDISP masked best body (clone of stock; L1 legs -> _w). */
+static int lzmesh_u37_best_w(const uint8_t *src, size_t size, size_t pos,
+                           const int32_t *head, const int32_t *prev,
+                           const uint32_t *big, const uint32_t *small,
+                           unsigned hb,
+                           const uint32_t recent[4], uint32_t *blen,
+                           uint32_t *bdist, int *is_rep, int level,
+                           size_t last_m, size_t last_end, int last_rep,
+                           int relax,
+                           const unsigned char *i5v,
+                           const unsigned char *ycon,
+                           const unsigned char *ywin) {
+    unsigned nrep = (level == 1) ? 1u : 3u;
+    /* R12-H123-H4: L1-best fast path (dead-arm removal, exact by
+     * construction: relax==0 at the sole caller, level==1 const on
+     * this arm, nrep==1 const, MINREP=2<9 so the fused tail check
+     * returns 0 on exactly the union of the two stock tail checks;
+     * the single rep probe + mx leg are the stock nrep=1 sequence
+     * verbatim). Saves 6 dead branches/query at +2 dispatch. L5/L9
+     * pay +1 predictable dispatch branch, stock order otherwise. */
+    if (level == 1 && !relax) {
+        uint64_t h4_w8;
+        if (pos + 9u > size)
+            return 0;
+        h4_w8 = lzmesh_wl_ld64(src + pos);
+        if (lzmesh_r8_rep_probe(src, size, pos, h4_w8, recent[0], 2u,
+                                blen, bdist)) {
+            *is_rep = 1;
+            return 1;
+        }
+        if (lzmesh_r6_l1_mx_r0_w(src, size, pos, head, prev, hb, blen,
+                               bdist, last_m, last_end, last_rep,
+                               recent[0])) {
+            *is_rep = 0;
+            return 1;
+        }
+        return 0;
+    }
+    /* R5-QBR elig-once: u37_elig(pos,size,0) predicates verbatim. Stock
+     * checked elig twice (rep + slot/mx); one check dominates because
+     * all three legs return 0 on elig-fail (mx_best gates on u37_elig).
+     * relax!=0 (no current caller; sole caller passes 0) keeps the
+     * stock legs so the function stays total. */
+    if (relax) {
+        if (lzmesh_u37_rep_best(src, size, pos, recent, nrep, blen,
+                                bdist, level, relax)) {
+            *is_rep = 1;
+            return 1;
+        }
+        if (level == 1) {
+            if (lzmesh_s2_mx_best_w(src, size, pos, head, prev, hb,
+                                  blen, bdist, level, last_m,
+                                  last_end, last_rep, recent[0],
+                                  relax)) {
+                *is_rep = 0;
+                return 1;
+            }
+        } else {
+            if (lzmesh_u37_slot_best(src, size, pos, big, small, hb,
+                                     blen, bdist, relax, level, i5v,
+                                     ycon, ywin, NULL)) {
+                *is_rep = 0;
+                return 1;
+            }
+        }
+        return 0;
+    }
+    if (pos + LZMESH_U37_MINREP > size)
+        return 0;
+    if (pos + 9u > size)
+        return 0;
+    /* R8 try-2: STOCK order (rep_best first, all levels incl L1) so the
+     * L5 executed path matches base op-for-op (E2's level-first
+     * redispatch is the prime L5-mover suspect; try-1 priced bloat
+     * innocent: u37_parse -960B vs base yet L5 -1.3 OV). L1 rep leg =
+     * stock rep_best_r0 (nrep=1: j=0 only; result-identical to the
+     * elided l1_rep_r0 unroll, +2 loop branches/query; bytes prove).
+     * L1 mx leg = inlined l1_mx_r0 (noinline call cost try-1 L1
+     * +6.7->+4.1, unaffordable). */
+    if (lzmesh_u37_rep_best_r0(src, size, pos, recent, nrep, blen,
+                               bdist)) {
+        *is_rep = 1;
+        return 1;
+    }
+    if (level == 1) {
+        if (lzmesh_r6_l1_mx_r0_w(src, size, pos, head, prev, hb, blen,
+                               bdist, last_m, last_end, last_rep,
+                               recent[0])) {
+            *is_rep = 0;
+            return 1;
+        }
+        return 0;
+    }
+    if (lzmesh_u37_slot_best_r0(src, size, pos, big, small, hb,
+                                blen, bdist, level, i5v,
+                                ycon, ywin)) {
+        *is_rep = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* PREVDISP masked catchup body (clone of stock). */
+static void lzmesh_h1_catchup_w(int32_t *head, int32_t *prev,
+                              uint32_t *big, uint32_t *small,
+                              unsigned char *vis,
+                              const uint8_t *src, size_t size,
+                              size_t ins, size_t m, size_t end,
+                              unsigned hb, int level, size_t span_lo,
+                              unsigned char *stored) {
+    size_t i, nextv;
+    unsigned w = (level == 1) ? LZMESH_H1_WIN_L1 : LZMESH_H1_WIN_GEN;
+    uint32_t *land = (uint32_t *)(void *)vis; /* RAM7 landing scratch */
+    size_t nland = 0u;
+    /* R6-MIX1 L1-nowin fast path: span only. The vis prologue is
+     * unread when the gap walk is skipped (stock NOWIN return below);
+     * vis is caller scratch no L1 path reads (i4/k2 windows are
+     * L5-only). stored!=NULL proven (sole caller passes parse L1
+     * calloc-checked). Guard-hoist: end+8<=size proves every span
+     * guard, else the stock loop.
+     * R8-MIX1NEUTRAL try-1: loops out-of-line in lzmesh_h1_l1_nowin
+     * (noinline, EOF) so u37_parse keeps near-base shape; the two
+     * loops are L1-only dead bytes at L5/L9. One predicted call per
+     * L1-nowin catchup. */
+    if (level == 1 && lzmesh_wstore_nowin()) {
+        if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+            /* RAM9 S1: cap interior inserts (see top def). */
+            lzmesh_h1_l1_nowin_w(head, prev, src, size, span_lo,
+                               span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP, hb);
+            lzmesh_h1_l1_nowin_w(head, prev, src, size,
+                               end - (size_t)LZMESH_RAM9_SPAN_KEEP, end, hb);
+        } else
+            lzmesh_h1_l1_nowin_w(head, prev, src, size, span_lo, end, hb);
+        return;
+    }
+    /* P17-FINDER win256: gap<=256 visits every pos (step is 1 while
+     * (v-ins)<256), so the walk takes no else-leg and vis[] is pure
+     * scratch: skip clear+mark+walk. Fails open (m<ins underflows to
+     * a huge gap, running stock). */
+    int win256 = (m - ins > 256u) ? 1 : 0;
+    if (win256) /* RAM7: landings list replaces vis[] marks. */
+        lzmesh_ram7_gen_land(land, ins, m, &nland);
+    /* R8 try-3: DEHOISTED to stock loop shape (per-iter level check;
+     * the hoisted L5 loop body is the remaining L5-mover suspect after
+     * try-1 priced bloat innocent and try-2 tests dispatch order).
+     * L1-neutral: these loops are dead at L1-nowin-default (fast path
+     * above returns; gcov taken IDENTICAL to try-2). R7-NOBITMAP L1
+     * guard+mark deletion KEPT (prize, proof at visit site). */
+    (void)stored;
+    if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+        /* RAM9 S1: cap interior inserts (see top def). */
+        size_t e2 = end - (size_t)LZMESH_RAM9_SPAN_KEEP;
+        for (i = span_lo; i < span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++) {
+            if (level == 1) { /* S2 MX link */
+                lzmesh_s2_mx_link_w(head, prev, src, size, i, hb);
+            } else {
+                lzmesh_u37_g6_store(big, small, src, size, i, hb);
+            }
+        }
+        for (i = e2; i < end; i++) {
+            if (level == 1) { /* S2 MX link */
+                lzmesh_s2_mx_link_w(head, prev, src, size, i, hb);
+            } else {
+                lzmesh_u37_g6_store(big, small, src, size, i, hb);
+            }
+        }
+    } else
+    for (i = span_lo; i < end; i++) {
+        if (level == 1) { /* S2 MX link */
+            lzmesh_s2_mx_link_w(head, prev, src, size, i, hb);
+        } else {
+            lzmesh_u37_g6_store(big, small, src, size, i, hb);
+        }
+    }
+    if (ins <= 1u) return; /* LG2-D: initial-entry windows */
+    nextv = m;
+    /* WSTORE NOWIN: L1 stores visited-direct + span only (no
+     * gap-backward windows). */
+    if (level == 1 && lzmesh_wstore_nowin())
+        return;
+    if (!win256) /* P17-FINDER win256: no else-leg fires (see above) */
+        return;
+    /* R8 try-3: DEHOISTED to stock loop shape (D1 deletion kept). */
+    {
+        size_t li = nland;
+        uint32_t nl = li ? land[li - 1u] : 0u; /* RAM7: next landing */
+        for (i = m; i > ins;) {
+            --i;
+            if (li != 0u && (size_t)nl == i) {
+                nextv = i;
+                if (--li != 0u)
+                    nl = land[li - 1u];
+            } else if (nextv - i <= (size_t)(w - 1u)) {
+                if (level == 1) { /* S2 MX link */
+                    lzmesh_s2_mx_link_w(head, prev, src, size, i, hb);
+                } else {
+                    lzmesh_u37_g6_store_big(big, src, size, i, hb);
+                }
+            }
+        }
+    }
+}
+
+/* PREVDISP masked i5 catchup body (clone of stock). */
+static inline __attribute__((always_inline)) void
+lzmesh_i5_catchup_w(int32_t *head, int32_t *prev,
+                              uint32_t *big, uint32_t *small,
+                              unsigned char *vis,
+                              const uint8_t *src, size_t size,
+                              size_t ins, size_t m, size_t end,
+                              unsigned hb, int level, size_t span_lo,
+                              const unsigned char *i5v,
+                              const unsigned char *i5m, uint32_t tdist,
+                              const lzmesh_i5_mode *md) {
+    size_t i, nextv;
+    unsigned w = (level == 1) ? LZMESH_H1_WIN_L1 : LZMESH_H1_WIN_GEN;
+    uint32_t *land = (uint32_t *)(void *)vis; /* RAM7 landing scratch */
+    size_t nland = 0u;
+    /* P17-FINDER win256 (same proof as h1_catchup): gap<=256 takes no
+     * else-leg; vis[] is pure scratch. RAM7: landings list (cap proof
+     * at LZMESH_RAM7_LAND_CAP). */
+    int win256 = (m - ins > 256u) ? 1 : 0;
+    if (win256)
+        lzmesh_ram7_gen_land(land, ins, m, &nland);
+    if (level == 1) {
+        if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+            /* RAM9 S1: cap interior inserts (see top def). */
+            size_t e2 = end - (size_t)LZMESH_RAM9_SPAN_KEEP;
+            for (i = span_lo; i < span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
+                lzmesh_s2_mx_link_w(head, prev, src, size, i, hb); /* S2 */
+            for (i = e2; i < end; i++)
+                lzmesh_s2_mx_link_w(head, prev, src, size, i, hb); /* S2 */
+        } else
+        for (i = span_lo; i < end; i++)
+            lzmesh_s2_mx_link_w(head, prev, src, size, i, hb); /* S2 */
+    } else if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+        /* RAM9 S1: cap interior inserts (see top def); stamp args
+         * tm/tlo stay the take's (per-pos stores identical). */
+        lzmesh_i5_span(big, small, src, size, span_lo,
+                       span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP, hb, i5v,
+                       i5m, tdist, m, span_lo, md);
+        lzmesh_i5_span(big, small, src, size,
+                       end - (size_t)LZMESH_RAM9_SPAN_KEEP, end, hb, i5v,
+                       i5m, tdist, m, span_lo, md);
+    } else {
+        /* P18-FINDER S-SPANHOIST: single range call (loop moved inside). */
+        lzmesh_i5_span(big, small, src, size, span_lo, end, hb, i5v,
+                       i5m, tdist, m, span_lo, md);
+    }
+    if (ins <= 1u) return; /* LG2-D: initial-entry windows */
+    nextv = m;
+    if (!win256) /* P17-FINDER win256: no else-leg fires (see above) */
+        return;
+    {
+        size_t li = nland;
+        uint32_t nl = li ? land[li - 1u] : 0u; /* RAM7: next landing */
+    for (i = m; i > ins;) {
+        --i;
+        if (li != 0u && (size_t)nl == i) {
+            nextv = i;
+            if (--li != 0u)
+                nl = land[li - 1u];
+        } else if (nextv - i <= (size_t)(w - 1u)) {
+            if (level == 1) {
+                lzmesh_s2_mx_link_w(head, prev, src, size, i, hb); /* S2 */
+            /* WA4-VISWIN (exactall-wa4): oracle catch-up windows
+             * store visited positions only (FLOOD-GATE union);
+             * unvisited near-landing interiors (500k-e09 @370109
+             * window h2) generated port-only candidates. Probe:
+             * BF+WIN gates together 500k-e09 byte-identical. */
+            } else if (i + 5u <= size
+                       && ((i5v != NULL && i5v[i] && i5v[i] != 2u)
+                           || (md->ycon != NULL && md->ycon[i]))) { /* LG9-VWIN */
+                uint32_t s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u),
+                                          hb);
+                if (md->ho_trh)
+                    lzmesh_i5_tr(s, i, "win2");
+                big[s] = (uint32_t)i;
+            }
+        }
+    }
+    }
+}
+
+/* PREVDISP masked t4 drain body (clone of stock). */
+static inline __attribute__((always_inline)) void
+lzmesh_t4_drain_w(int32_t *head, int32_t *prev, uint32_t *big,
+                            uint32_t *small, unsigned char *vis,
+                            const uint8_t *src, size_t size, unsigned hb,
+                            int level, const unsigned char *i5v,
+                            const unsigned char *i5m,
+                            const lzmesh_i5_mode *md, lzmesh_t4_q *q) {
+    size_t k;
+#if LZMESH_RESEARCH
+    lzmesh_t4_in_drain = 1;
+#endif
+    for (k = 0u; k < q->n; k++) {
+        lzmesh_t4_pend *p = &q->v[k];
+        if (p->pmok)
+            lzmesh_i5_direct(big, small, src, size, p->pm, hb, 0u, md,
+                               NULL, NULL);
+        lzmesh_i5_catchup_w(head, prev, big, small, vis, src, size,
+                          p->ins, p->m, p->end, hb, level, p->span_lo,
+                          i5v, i5m, p->tdist, md);
+    }
+    q->n = 0u;
+#if LZMESH_RESEARCH
+    lzmesh_t4_in_drain = 0;
+#endif
+}
+
+/* PREVDISP masked parse body (clone of stock; prev callees -> _w). */
+static size_t lzmesh_u37_parse_w(const uint8_t *src, size_t size,
+                               int32_t *head, int32_t *prev,
+                               uint32_t *big, uint32_t *small, unsigned hb,
+                               lzmesh_u37_tok *toks, size_t tokcap,
+                               unsigned char *vis,
+                               int level, const size_t *cuts,
+                               size_t ncut, const size_t *bcuts,
+                               size_t bncut, size_t prime) {
+    /* CCB-U08: entry size bound (bitmap allocs / u32 casts below
+     * assume it). Callers already cap; refuse oversize up front. */
+    if (size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
+    uint32_t recent[4];
+    size_t pos = prime + 1u, ntok = 0u, ins = prime + 1u;
+    size_t last_m = 0u, last_end = 0u; /* I3: most recent take span */
+    int last_rep = 0; /* I3: most recent take was rep (m-hide iff so) */
+    size_t i5_fup = prime + 1u; /* I5: flood watermark (L9 only) */
+    size_t hot_last = prime; /* HOT-S2b: oracle `last' (L9 only; pos0 stored) */
+    size_t bf_lo = ~(size_t)0u; /* LG2-D: BF fills start at first take end */
+    lzmesh_i5_mode i5md;
+    lzmesh_i5_mode_init(&i5md);
+    /* HOT-S2d-dead: f3arr/f3skip DELETED (write-only: set + memset,
+     * never read anywhere; md.f3skip stays NULL-off). */
+    unsigned char *i5v = NULL; /* I5: visited bitmap (L9 only) */
+    unsigned char *i5m = NULL; /* HOT-S2d-i5m: take-m bitmap DELETED
+     * (A-8 O4-SAFE + writer A/B: guard-off FULL 12784/0 => guard +
+     * bitmap dead). Decl + free(NULL)/passthrough kept (minimal diff,
+     * S2d-dead precedent); stays NULL. */
+    unsigned char *i5ts = NULL; /* HOT-S2d-dead: take-start bitmap
+     * DELETED (write-only: 2 marks, never read; direct/flood void
+     * the param). Decl + free(NULL)/passthrough kept (minimal diff). */
+    unsigned char *ysp = NULL; /* YF: take-consumed marks (1x size, L9
+     * only; HOT-S2d-ywin2: ywin half deleted, A-8 + A-10) */
+    unsigned char *stored = NULL; /* RAM7: S4 once-bitmap dead (R7-
+     * NOBITMAP left it unread/unwritten; (void)stored at both
+     * consumers). Alloc shrunk to calloc(1) at the stock site (see
+     * below); decl/passthrough/frees kept (HOT-S2d-dead precedent). */
+    uint32_t litrun = 0u;
+    int desert_eval = 0; /* WA-DESERT2: blob check done this run */
+    int desert_dense = 0; /* WA-DESERT2: blob desert: parse dense */
+    int tiled_on = lzmesh_wa_tiled_on(level);
+    unsigned tBlk = 0u;
+    uint32_t tS = 1u, tTokb = 0u, tLenb = 0u;
+    int tPending = 0;
+    size_t tPendPos = 0u;
+    /* Deferred take-end arms (stock mse): prospective-NEW + max arms
+     * need the NEXT token; set at every take end, resolve at the next
+     * take (cut at the anchor = prev take end). Moot if a mid-litrun
+     * cut consumed in between (tBlk moved). */
+    size_t bci = 0u; /* WA-B64END index into bcuts */
+    size_t tBlobPend = 0u; /* deferred blob-end boundary (0=none) */
+    size_t tBlkStart = prime; /* current spend-block start pos */
+    int tPendArm = 0;
+    size_t tArmAnchor = 0u;
+    uint32_t tArmCb = 0u, tArmS = 0u, tArmB = 0u, tArmM = 0u;
+    uint32_t tArmOld = 0u; /* FULL4: step at arm-set take end */
+    uint32_t tArmPrevLen = 0u, tArmPrevDist = 0u; /* LG11: anchor take vars */
+    int tArmPrevRep = 0;
+    unsigned tArmBlk = 0u;
+    if (tiled_on)
+        wa_tiled_ncut = 0u;
+    uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
+    size_t ncut_seen = 0u; /* F1: cuts at/below pos (J4 backtrack exact) */
+    size_t scan_last_pos = 0u; /* S1: pos at previous scan (retreat guard) */
+    uint32_t cut_oldstep = 0u; /* EXACTALL-FULL3: step at latest cut-reset */
+    /* FULL4: latest tiled (spend) boundary pos + pre-boundary step.
+     * Tiled parse cuts[] carries fx cuts only, so the FULL3 guard
+     * below never sees spend boundaries (s61 ins16398 cd20 old51 via
+     * pend16378 litrun13013; s63 ins16319 cd1 old11 via pend16318
+     * litrun2766 — oracle walk lands post-boundary with carried step,
+     * skipping those initial-run stores). */
+    size_t tCutPos = 0u;
+    uint32_t tCutOld = 0u;
+    int tCutLive = 0;
+    size_t tCutR = 0u, tRNext = 0u, qbrR = 0u; /* WA10-VARC pending residual */
+    size_t tLastStep = 0u; /* WA10-VARE hybrid walk */
+    int lg4_firsttake9 = 0;
+    /* R5-QBR cutlive: the F1/YF cut-reset predicate (both per-pos sites
+     * below) is loop-invariant (level/cuts/ncut params + cached env);
+     * hoist once. Semantics verbatim: scan + ncut_seen/litrun untouched. */
+    int qbr_cutlive = ((level == 5
+                        || (level == 9 && lzmesh_yf_l9cut_on())
+                        || (level == 1 && lzmesh_ze01_l1cut_on())
+                        || tiled_on)
+                       && cuts != NULL && ncut > 0u)
+                          ? 1
+                          : 0;
+    int cuts_sorted = qbr_cutlive ? lzmesh_cuts_sorted(cuts, ncut) : 0; /* S1 */
+    /* R6-T9 gate snapshot (P5/P18-HOIST precedent): the L9 lazy/take
+     * env gates below are read-once cached, so sampling each once here
+     * yields exactly the values any later per-pos call would read.
+     * Hot arms branch on these locals (1 branch vs init+value calls).
+     * L1/L5 call sites untouched. */
+    int r6_u8 = lzmesh_u8_relax_on();
+    int r6_m4 = lzmesh_m4_on();
+    int r6_t4lag = lzmesh_t4_lag_on();
+    /* READJ8-BEATAPPLE3-LAGBAND (wave3 b0aa7fe64, tip-guarded):
+     * T4 lag-off (immediate stores) at L9 in traced bands only.
+     * Wave bands (<=128KB, >=1MB) measured on tip census 3139:
+     * wins: small textlike/WA/M4-class + >=1MB broad text/html;
+     * losses: zero-heavy sparse (98% zeros, +1..+866B, 4 new
+     * viols), 1.43MB wrraw2 family (+877..1475B, 3 new viols),
+     * 61B alphabet (+1B). Tip guard: lag-off iff size in
+     * [4KB,128KB] or >=2MB ([1MiB,1.2MiB] dropped on perf,
+     * see below), and sampled
+     * zero fraction (stride 1024) <= 50%. Mid bands keep lag
+     * (wave anf/rawhtml split-cascade losses). Revert = delete. */
+    if (level == 9 && r6_t4lag
+        && ((size >= 4096u && size <= 131072u)
+            /* READJ8: [1MiB,1.2MiB] band dropped on perf (ST e09 +2..5% on text-1m/mixed-1m; census loss ~8KB incl M4E09 -712 foregone) */
+            || size >= 2097152u)) {
+        size_t zi, zc = 0u, zn = 0u;
+        for (zi = 0u; zi < size; zi += 1024u) {
+            zn++;
+            if (src[zi] == 0u)
+                zc++;
+        }
+        if (zc * 2u <= zn)
+            r6_t4lag = 0;
+    }
+    int r6_t4pd = lzmesh_t4_peekdrain_on();
+    int r6_t4peek = lzmesh_t4_peek_on();
+    int r6_wj4 = lzmesh_wpins_l9j4_on();
+    int r6_hotbf = lzmesh_hot_bf_on(); /* HOT-S2b (R6-T9 precedent) */
+    /* HOT-S2d-i5m: r6_o4 DELETED with the guard. */    int r6_u3k = lzmesh_u3_imm_k();
+    /* R12-H123-H4: lazy-once (level loop-invariant; u3_lazy_on pure).
+     * L1 (lazy==0) skips the m1_long_take call in the lazy gate below;
+     * L5/L9 trade one lazy call for one local test. */
+    int h4_lazy = lzmesh_u3_lazy_on(level);
+    /* R13-TL1-H5: wpins L1J4LONG snapshot (cached env gate, read-once;
+     * R6-T9 precedent: env fixed per run, snapshot invisible). */
+    int h5_l1j4long = lzmesh_wpins_l1j4long_on();
+    /* R8-L9NEW R-a/R-b: snapshot read-once trace/duel gates (T9 pattern). */
+    int r6_t4tr = lzmesh_t4_trace_on();
+    int r6_sbduel = lzmesh_t4_sbduel_on();
+    unsigned j;
+    lzmesh_k2_q k2q; /* K2: T3 multi-pending FIFO (L5 only) */
+    k2q.v = NULL;
+    k2q.n = 0u;
+    k2q.cap = 0u;
+    lzmesh_t4_q t4q; /* T4: span-lag FIFO (L9 only) */
+    t4q.v = NULL;
+    t4q.n = 0u;
+    t4q.cap = 0u;
+    lzmesh_u37_recents_init(recent);
+    uint32_t recsnap[4]; /* WRAW18-ROLLBACK */
+    memcpy(recsnap, recent, sizeof recent);
+    if (lzmesh_f1_dbg_on())
+        LZMESH_TRACE(stderr, "F1DBG parse ncut=%u\n", (unsigned)ncut);
+    /* RAM7: stored calloc shrunk size->1 (dead bitmap, see decl).
+     * Block shape kept verbatim: deleting it shifted u37_parse layout
+     * and cost +2..4% on dense/text-e01 (CPU-time ABBA); calloc(1)
+     * restores stock shape at 1B. Decline-on-OOM behavior = stock. */
+    if (level == 1) { /* S4: once-bitmap (calloc fail declines) */
+        stored = (unsigned char *)calloc(1u, 1u);
+        if (stored == NULL) {
+            lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+            return 0;
+        }
+    }
+    if (lzmesh_i5_on(level)) { /* I5: visited + take-m bitmaps */
+        /* P30-CHAIN: W9 qlink alloc+memset deleted with the walk (dead;
+         * default-path allocs + OOM shape identical: unarmed path never
+         * allocated qlink since P16 QNULL). */
+        i5v = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+        /* HOT-S2d-i5m: i5m calloc DELETED (stays NULL). */
+        /* HOT-S2d-dead: i5ts calloc DELETED (stays NULL). */
+        /* HOT-S2d-ywin2: ywin half DELETED (A-8; ysp 2x -> 1x size). */
+        ysp = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+        if (i5v == NULL || ysp == NULL) {
+            lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+            free(i5v);
+            free(i5m);
+            free(ysp);
+            return 0;
+        }
+        i5md.ycon = ysp;
+        /* HOT-S2d-ywin2: ywin DELETED (stays NULL; union = i5v OR ycon). */
+        i5md.ywin = NULL;
+        /* HOT-S2d-dead: i5ts[0] mark DELETED. */
+    }
+    if (level == 1) { /* S2: MX-slot chains (head 2^hb). */
+        size_t nh = (size_t)1u << hb;
+        /* P8-T2: -1 is all-1 bits; memset-class fill, same bytes/bounds. */
+        memset(head, 0xFF, nh * sizeof *head);
+    } else {
+        size_t nbig = (size_t)1u << hb;
+        /* P8-T2: memset-class fills, same bytes/bounds. */
+        memset(big, 0xFF, nbig * sizeof *big);
+        memset(small, 0xFF,
+               (size_t)LZMESH_U2_H3SIZE * sizeof *small);
+        lzmesh_g6_vreset();
+    }
+    /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
+    if (prime != 0u) {
+        size_t pp;
+        for (pp = 0u; pp < prime; pp++) {
+            if (level == 1)
+                lzmesh_s2_mx_link_w(head, prev, src, size, pp, hb);
+            else
+                lzmesh_u37_g6_store(big, small, src, size, pp, hb);
+        }
+    }
+    /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
+    if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+        lzmesh_i5_direct(big, small, src, size, prime, hb, 0u, &i5md,
+                             i5m, i5ts);
+    else
+        lzmesh_h1_store_visit_w(head, prev, big, small, src, size, prime, hb,
+                              level, stored);
+    while (pos < size) {
+        uint32_t clen = 0u, cdist = 0u;
+        int chave, cis_rep = 0;
+        int pre_stored = 0, chal_win = 0, j4_hit = 0;
+        size_t j4_qpos = 0u; /* J4: pre-backtrack query pos */
+        uint32_t pv_lit = 0u, pv_len = 0u; /* WRAW16-PROV capture */
+        int pv_have = 0, pv_isn = 0;
+        int j31have = 0; /* U2: +2-win skipped lit queued (K2 lag) */
+        size_t j31p1 = 0u;
+        /* H1: no loop-top catch-up (ins advances at takes only). */
+        if (pos + LZMESH_U37_MINREP > size)
+            break;
+        if (tiled_on && tPending && pos >= tPendPos) {
+            /* WA7-LG4G: prime/firsttake only when the cut lands deep
+             * inside a lit run (pre-reset step>1). Cure cells (s33/s05
+             * litrun16384) vs WA breaks (litrun55..199, firsttake would
+             * decline oracle's small block-start takes). */
+            /* LG6-C1: L1 twin of the L9 prime/firsttake (s33/s10
+             * repnoise-e01 phantom@16385; FULL4-clen guard below
+             * stops the decline blanket killing the len602 take). */
+            if ((level == 9 || level == 1) && litrun >= 256u) {
+                lg4_firsttake9 = 1;
+            }
+            tCutOld = 1u + (litrun >> 8); /* FULL4: pre-reset step */
+            tCutR = tRNext; tRNext = 0u;
+            tCutPos = tPendPos;
+            tCutLive = 1;
+            if (wa_tiled_ncut < 8192u) {
+                wa_tiled_fire[wa_tiled_ncut] = pos; /* FIX25-D31: fire landing */
+                wa_tiled_cuts[wa_tiled_ncut++] = tPendPos;
+            }
+            tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+            if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
+                if (wa_tiled_raw[tBlk - 1u])
+                    memcpy(recent, recsnap, sizeof recent);
+                memcpy(recsnap, recent, sizeof recent);
+            }
+            tBlkStart = tPendPos;
+            litrun = tLastStep ? (uint32_t)(pos - tPendPos) : 0u; /* WA10-VARE */
+            desert_eval = 0; desert_dense = 0;
+            tPending = 0;
+        }
+        if (tiled_on && bcuts != NULL && level == 1 && !tBlobPend) {
+            /* WA-B64END: remember the first blob end reached; the
+             * boundary fires only if a take lands within 2048B after
+             * it (resolved at that take; probes/litrun untouched).
+             * Stock mse T-cut analog, L1-only (mse_t scan gate). */
+            while (bci < bncut && bcuts[bci] <= pos) {
+                if (!tBlobPend)
+                    tBlobPend = bcuts[bci];
+                bci++;
+            }
+        }
+        /* F1 (L5 only): T2-3a walk-phase reset at H3 cuts. Oracle parses
+         * per-block (fresh litrun at cut, tables/rep carry); port carried
+         * litrun across cuts (s14-n32768: walk hops over rep-2@16725).
+         * globrun keeps the global run for take recording (split tiles
+         * globally, adjusts to block-relative at framing).
+         * YF: L9 twin gated by LZMESH_YF_L9CUT (same shape). */
+        if (qbr_cutlive) {
+            /* S1: resume from ncut_seen (advance + J4 retreat) when
+             * ascending; stock from-zero scan otherwise. */
+            size_t nh = cuts_sorted ? ncut_seen : 0u;
+            if (cuts_sorted && nh > ncut)
+                nh = ncut;
+            while (nh < ncut && pos >= cuts[nh])
+                nh++;
+            if (cuts_sorted && pos < scan_last_pos) {
+                while (nh > 0u && pos < cuts[nh - 1u])
+                    nh--;
+            }
+            scan_last_pos = pos;
+            if (nh > ncut_seen) {
+                cut_oldstep = 1u + (litrun >> 8); /* FULL3: pre-reset step */
+                tCutOld = cut_oldstep; /* FULL4: fx boundary twin */
+                tCutR = tRNext; qbrR = tRNext; tRNext = 0u;
+                tCutPos = cuts[nh - 1u];
+                tCutLive = 1;
+                litrun = tLastStep ? (uint32_t)(pos - cuts[nh - 1u]) : 0u; /* WA10-VARE */
+                desert_eval = 0; /* WA-DESERT2 */
+                desert_dense = 0;
+                if (tiled_on) { /* fx boundary: fresh spend block */
+                    tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+            if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
+                if (wa_tiled_raw[tBlk - 1u])
+                    memcpy(recent, recsnap, sizeof recent);
+                memcpy(recsnap, recent, sizeof recent);
+            }
+                    tBlkStart = pos;
+                    tPendArm = 0;
+                }
+                ncut_seen = nh;
+            } else if (nh < ncut_seen) {
+                ncut_seen = nh; /* J4 backed across a cut: no reset */
+            }
+        }
+        /* WA10-VARF: prime9 decline OFF (twin of L5 prime-off). */
+        chave = lzmesh_u37_best_w(src, size, pos, head, prev, big, small,
+                                hb, recent, &clen, &cdist, &cis_rep,
+                                level, last_m, last_end, last_rep, 0,
+                                i5v, i5md.ycon, i5md.ywin);
+        /* LG7-C1G: firsttake decline only on deep pre-reset step
+         * (tCutOld>=32): ident-e01/e09 census declines all old65
+         * (cure s33/s10 litrun16384); s76 harmful declines old4
+         * (oracle takes len6/7), s71alpha old2. L9 clen<11:
+         * ident L9 declines max10 (s33e09), s10e09 len11@cd2
+         * oracle-takes; L1 keeps clen<40 (s10e01 len11 missed). */
+        if (lg4_firsttake9 && chave && !cis_rep
+            && clen < (level == 9u ? 11u : 40u) && litrun < 40u
+            && (size_t)litrun < tCutR /* WA10-VARI */
+            && tCutOld >= 32u)
+            chave = 0;
+        /* FULL4 initial-run take decline (L1): take strictly inside
+         * the carried step after a tiled boundary (litrun==cd,
+         * 0<cd<tCutOld) never fires in oracle (s71 blk2 rep2@+5,
+         * cd5 old48; decline = byte-identical). Census (F1DBG-free
+         * dbg3 over findings72+TierA240): identical-cell hits all
+         * cd==0 (take-at-boundary); refined cd>0 condition unique
+         * to s71. Routes to the skip path (FULL3 store guard twin
+         * then also suppresses the visit store). */
+        /* LG6-C1: decline short takes only (census ident-e01: sole
+         * fire clen2; blanket killed len602@cd13 s33 blk1). */
+        if (chave && clen < 40u && level == 1 && tCutLive && pos > tCutPos
+            && (!cis_rep || pos - tCutPos < 28u) /* LG9-VDN2 */
+            && pos - tCutPos <= 99u /* WA7-CDWIN1 */
+            && (size_t)litrun == pos - tCutPos
+            && pos - tCutPos < (size_t)tCutR /* WA10-VARH */
+            && pos - tCutPos < (size_t)tCutOld) {
+            chave = 0; clen = 0u; cdist = 0u; cis_rep = 0;
+        }
+        /* HOT-S2b (LOOPSPEC S7 + A-2): L9 gap backfill AFTER reads.
+         * Main-probe reads (above) -> insert whole (hot_last,pos) in
+         * increasing pos order (LWW) -> visit store below. Rep-hit:
+         * skipped (rep path runs 0 hash probes, stores nothing; last
+         * unchanged). Duel-+1s are never re-stored (last already past
+         * them). Run rule (last=end) pending A-3: interiors carry. */
+        if (level == 9 && r6_hotbf && !(chave && cis_rep)
+            && hot_last < pos) {
+            size_t hp;
+            /* T9E-1b (zero-scan take-interior skip): every L9 take
+             * marks [m,end] ycon-consumed (1s, never cleared) and
+             * last_m/last_end = most recent take. If (hot_last,pos)
+             * lies inside that span, E1 below would skip every hp:
+             * advance last without scanning (bytes-identical). */
+            if (hot_last + 1u >= last_m && pos <= last_end) {
+                hot_last = pos;
+            } else {
+                /* T9E-1c: bf legs are hotbf-invariant: hoist. */
+                int bf_h3 = (r6_hotbf == 2);
+                int bf_mk = (r6_hotbf == 2 || r6_hotbf == 3);
+                for (hp = hot_last + 1u; hp < pos; hp++) {
+                    /* GAPS-E1 (backfill span-skip): take-span interiors
+                     * (ycon-marked) are T4-span covered at drain; the
+                     * backfill copy is never read first (FULL17 IDENT).
+                     * T9E-1a: NULL check deleted (ycon non-NULL at L9:
+                     * i5_on(9)=1, ysp-or-decline). */
+                    if (hp < bf_lo)
+                        continue; /* LG2-D */
+                    if (i5md.ycon[hp])
+                        continue;
+                    /* WA4-VISBF (exactall-wa4): oracle backfill stores
+                     * visited positions only (i5v∪ycon FLOOD-GATE union;
+                     * ycon already skipped above). Unvisited interiors
+                     * (500k-e09 @370109 bf empty-claim h2) generated
+                     * port-only candidates oracle never sees.
+                     * WA5-VISBF-GAP (exactall-wa5): scope the skip to
+                     * gaps pos-hot_last <=192. Traced harmful stores
+                     * (sample e09 port-only len5/8/9 candidates citing
+                     * src 370109/498840/695053/1103795/236260/265542)
+                     * all sit in gaps 8..184 (litrun 814..47208);
+                     * skipping every unvisited store instead breaks
+                     * the waraw whole-vs-windows invariant on
+                     * s07-wrraw1 e09 (whole 336309 vs winsum 332670,
+                     * 1.011x): its desert gap 209 (litrun 53708) BF
+                     * stores enable the len10+ takes at 291990 that
+                     * window encodes never need. Huge-desert gaps
+                     * (>192, step>192) keep the stock BF store. */
+                    /* exactall-wraw4: bound 192 -> 200. Traced harmful
+                     * store: s00-wril100 e09 hp100157 (gap199, unvisited,
+                     * litrun51048) fed the port-only len9@20151 take at
+                     * 120308; suppressing it restores oracle bytes, the
+                     * gap209 invariant case above stays stock. */
+                    /* WA10-VISBF: scope dropped (gap>200 unvisited bf
+                     * stores fed len5-far port-only takes: s15 gap232,
+                     * s19 gap201; unconditional = oracle visited-only). */
+                    if (i5v != NULL && !i5v[hp])
+                        continue;
+                    /* SHIPPED S2b: h1/h2-backfill (off1), no h3, no
+                     * marks. h3 + marks deferred pending emit-elision
+                     * (Q-5/VETOFIX: h3-leg len3-far takes are cost-losing
+                     * (token>lit); port token-emits what oracle elides).
+                     * TEMP modes: 2 = full-3tier+marks (elision-red now,
+                     * green-post-elision predicted); 3 = h12+marks
+                     * (S2c tier-split bisect). */
+                    int bf_n = lzmesh_hot_bf_store(big, small, src, size,
+                                                   hp, hb, &i5md, bf_h3);
+                    if (bf_n > 0 && i5v != NULL && bf_mk)
+                        i5v[hp] = 1u;
+                }
+                hot_last = pos;
+            }
+        }
+        /* HOT-S2d-ywin2: chave-mark MOVED to i5v (ywin bitmap DELETED,
+         * producer preserved). A-8 union (i5v OR ycon) + A-10 P0-marks
+         * ALONE red 7/85: s09-self-cite (h-best@P+1 cites P pre-duel,
+         * needs pre-duel mark) + s06-B-win-flood (flood-covered P0
+         * cited later, unmarked). Producer chave-at-pos covers both
+         * (table-gated: E6-B-win table-absent still declines, no hole).
+         * Bit-identical accepts to 3-way union; saves ywin bitmap. */
+        if (chave && level == 9 && i5v != NULL && pos < size)
+            i5v[pos] = 1u;
+        if (chave) { /* WRAW16-PROV: first-hit candidate (pre-lazy) */
+            pv_have = 1;
+            pv_lit = globrun;
+            pv_len = clen;
+            pv_isn = cis_rep ? 0 : 1;
+            if (cis_rep) {
+                /* WRAW16-PROV: driver prices hash candidate at
+                 * REP-hit sites (cf. L5 twin). */
+                uint32_t hlen2 = 0u, hdist2 = 0u;
+                int hhave2;
+                if (level == 1)
+                    hhave2 = lzmesh_s2_mx_best_w(src, size, pos, head,
+                                               prev, hb, &hlen2, &hdist2,
+                                               level, last_m, last_end,
+                                               last_rep, recent[0], 0);
+                else
+                    hhave2 = lzmesh_u37_slot_best(src, size, pos, big,
+                                                  small, hb, &hlen2,
+                                                  &hdist2, 0, level, i5v,
+                                                  i5md.ycon, i5md.ywin,
+                                                  NULL);
+                if (hhave2) {
+                    pv_len = hlen2;
+                    pv_isn = 1;
+                }
+            }
+        }
+        /* J4 backext-1: hash-only backward extension before lazy
+         * (HINT-BYTEEXACT-R1 sec4: dist+8<=pos, litlen>=1, P-1
+         * matches; back capped by litrun; hit skips lazy).
+         * L5 only; short takes (long takes immediate anyway).
+         * s11-n4097 e05: o@1088L4d924 vs p@1089L3d924. LANE-J4.
+         * S4: L1 leg added (same gates) + backlen cap 7 both legs
+         * (HINT-SCHED-R1 sec3: R748 855->848 / R760 867->860 e05+e09,
+         * U32-R748 871->864 e01+e05+e09, 0 over-7 despite natural
+         * room; L1-cap bed tmp/s4/s4_l1cap.py). L9 leg withheld:
+         * oracle backextends there too (848/860/864-class e09) but
+         * port over-stores C (751/763 via skipback) so the leg fires
+         * early and regresses takes (R748-e09 847->844 vs o848);
+         * blocked on backfill-condition (OPEN, QUESTION-S4-1). */
+        /* R13-TL1-H5: J4 L1-spec gate (level const per parse; m1(1,.)
+         * == u3_long_take; default wpins-ON makes the long-arm TRUE so
+         * the local is tested first and short-circuits). L1 saves the
+         * level-dispatch + m1/wpins calls; L5 +1 predictable dispatch,
+         * L9 same count, stock order otherwise. Same predicate value. */
+        if (chave && !cis_rep
+            && (level == 1
+                ? (litrun >= 1u
+                   && (h5_l1j4long || !lzmesh_u3_long_take(clen))
+                   && (size_t)cdist + 8u <= pos)
+                : ((level == 5 || (level == 9 && r6_wj4))
+                   && litrun >= 1u
+                   && (!lzmesh_m1_long_take(level, clen)
+                       || lzmesh_f1fix_interperiod(src, size, pos, clen,
+                                                  cdist, level, ntok)
+                       || lzmesh_u3_backext(src, pos, cdist) > 0u) /* XH4-MB */
+                   && (size_t)cdist + 8u <= pos))) {
+            uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            /* HOT-IMPL S1 (HOT-backext-4): L9 takes the backmatch capped
+             * by litrun (WPINS raw-back1-only, ZDUEL-j4lit1).
+             * B3: L9 caps at 7 like L1/L5 (uncapped backext overshoots
+             * Apple takes at 93458/110209); interperiod shape subsumed. */
+            if (j4back > 7u)
+                j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
+            if (j4back > litrun)
+                j4back = litrun;
+            if (j4back > 0u) {
+                if (lzmesh_wpins_j4trace_on())
+                    LZMESH_TRACE(stderr, "WPJ4 L%d pos=%u back=%u len=%u d=%u lr=%u\n",
+                        level, (unsigned)pos, j4back, clen, cdist, litrun);
+                j4_qpos = pos;
+                pos -= (size_t)j4back;
+                clen += j4back;
+                litrun -= j4back;
+                globrun -= j4back; /* F1 */
+                j4_hit = 1; /* extended: skip lazy, take now */
+            }
+        }
+        /* E3: rep-cur takes immediately, no lazy (oracle-proven P8D/P9D:
+         * rep-2-cur beats new-29/n1 and rep-19-n1). New-cur runs ordered
+         * n1 challengers: rep0 first, then tiered hash (E3 P8E/s04n57:
+         * n1-leg has no rep1/rep2; winning challenger emits with ITS
+         * coding, no re-probe). Score duel kept (sec4 math gaps filed).
+         * F4: L1 has no n1 leg at all (oracle-proven B1/B2/j6-j30:
+         * e01 takes NEW6-cur with rep160/31/6/5-n1 staring; e05
+         * skips same beds; memo-sec4 math predicts e01 skip at
+         * j7/j8 and is falsified). Gate = u3's own lazy_on. */
+        /* R12-H123-H4: lazy-once (order swap lazy-before-longtake is
+         * invisible: both arms pure, no side effects either order). */
+        if (chave && !cis_rep && h4_lazy
+            && !lzmesh_m1_long_take(level, clen) && !j4_hit) {
+            uint32_t r0len = 0u, r0dist = 0u, hlen = 0u, hdist = 0u;
+            int64_t sc = lzmesh_u3_score(clen, cdist, litrun);
+            int r0have, hhave;
+            /* H1: visited-direct before n1 peek (A4 36/36 immediate).
+             * Peek itself stores nothing (read-only). */
+            /* I4 FIX-B: NO flush here (lagbed2 6/6: 0-lit next query
+             * misses span; the peek pre-store is not a flush
+             * trigger -- only skip-walk and take stores flush).
+             * L3 (LANE-L3): the n1 peek DOES see pending catch-up
+             * (peekbed 6/6 oracle takes P+1 with the queued span
+             * writer; s11-n57 challenger@48 needs @32-span). Drain
+             * the K2 queue before the peek queries (L5 only). The
+             * cur query above still sees pre-flush tables, so
+             * lagbed2 k=0 (cur-miss) still holds. */
+            if (level == 5)
+                lzmesh_k2_drain(head, prev, big, small, vis, NULL, src,
+                                size, hb, &k2q);
+            /* T4: L9 peek drains (L3-shape; LANE-T4 s04-n257 take10). */
+            /* R15-ML9-DRAIN: skip empty drain (n==0 <=> body is flag
+             * 1->0 + n=0 stores only, unobservable single-threaded;
+             * memo ANSWER-r15-mL9-1-ADD1: 79% empty mL9, IDENT 6/6).
+             * R18 merge: D20 prefetch verbatim (outer arm untouched);
+             * diet gates the drain call only (both ships preserved). */
+            if (level == 9 && r6_t4lag
+                && r6_t4pd) {
+                /* R17-TL9 DRAIN-PREFETCH: peek h1 line is L2-cold.
+                 * Piggybacked here (existing L9-only arm: ZERO new
+                 * L1/L5 branches): drain+direct+rep window ~65c. */
+                if (r6_u8 && pos + 9u <= size) {
+                    uint64_t r17_pw8 = lzmesh_wl_ld64(src + pos + 1u);
+                    uint32_t r17_ps1 = lzmesh_u2_h1(
+                        r17_pw8 & 0xFFFFFFFFFFFFFFull, hb);
+                    __builtin_prefetch((const void *)&big[r17_ps1], 0, 3);
+                }
+                if (t4q.n != 0u)
+                    lzmesh_t4_drain_w(head, prev, big, small, vis, src,
+                                    size, hb, level, i5v, i5m, &i5md,
+                                    &t4q);
+            }
+            if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+                lzmesh_i5_direct(big, small, src, size, pos, hb, 0u,
+                                     &i5md, i5m, i5ts);
+            else
+                lzmesh_h1_store_visit_w(head, prev, big, small, src, size,
+                                      pos, hb, level, stored);
+            pre_stored = 1;
+            /* R6-T9: L9 peek fast legs (r1 contract: u8 + pp+8<=size;
+             * tail/!u8/L1/L5 run stock). */
+            if (level == 9 && r6_u8 && pos + 9u <= size)
+                r0have = lzmesh_u37_rep_best_r1(src, size, pos + 1u,
+                                                recent, 1u, &r0len,
+                                                &r0dist);
+            else
+                r0have = lzmesh_u37_rep_best(src, size, pos + 1u, recent,
+                                             1u, &r0len, &r0dist, level,
+                                             (level == 5 || (level == 9 && r6_u8)) ? 1 : 0);
+            /* P29-MF A2: D2 tier reuse (peek reuses the winning tier,
+             * no i4_tier recompute; sound: win at T implies higher heads
+             * failed and T passed, so i4 == T; P4 bedded 192048 exact). */
+            { int mf_htier = 0;
+            if (level == 1)
+                hhave = lzmesh_s2_mx_best_w(src, size, pos + 1u, head,
+                                          prev, hb, &hlen, &hdist, level,
+                                          last_m, last_end, last_rep,
+                                          recent[0], 0);
+            else if (level == 5)
+                /* R4-ENC5 C3: 7B-only probe (h2/h3 legs elided; tier 7
+                 * implied, gate below passes through). */
+                hhave = lzmesh_u37_slot_best_h1only(src, size, pos + 1u,
+                                                    big, hb, &hlen,
+                                                    &hdist, 1),
+                mf_htier = hhave ? 7 : 0;
+            else if (level == 9 && r6_u8 && pos + 9u <= size)
+                hhave = lzmesh_u37_slot_best_r1(src, size, pos + 1u, big,
+                                                small, hb, &hlen, &hdist,
+                                                i5v, i5md.ycon, i5md.ywin);
+            else
+                hhave = lzmesh_u37_slot_best(src, size, pos + 1u, big,
+                                             small, hb, &hlen, &hdist,
+                                             (level == 9 && r6_u8) ? 1 : 0,
+                                             level, i5v,
+                                             i5md.ycon, i5md.ywin,
+                                             &mf_htier);
+            /* I4 FIX-A: L5 n1 peek is 7B-only (beds 12/12). Tier read
+             * only when hhave; fail paths leave 0. */
+            if (level == 5 && hhave && mf_htier != 7)
+                hhave = 0;
+            }
+            /* F3: peek pos captured; the peek-store moves below the
+             * lazy duels (outcome-known gating). n2 rep_best is
+             * table-free, so the move is query-neutral. */
+            size_t f3_pp = pos + 1u;
+            if (r6_t4tr)
+                LZMESH_TRACE(stderr,
+                        "T4PEEK pos=%u cur=%u@%u r0=%d:%u@%u h=%d:%u@%u\n",
+                        (unsigned)pos, clen, cdist, r0have, r0len,
+                        r0dist, hhave, hlen, hdist);
+            /* F5-F1rep: L5/L9 rep0 challenger with L1>=3 wins
+             * outright (oracle-proven); L1==2 keeps the score duel
+             * (the L2/D0>=9 subrule breaks PARSE-EQ cells). L1 stock.
+             * G5: short non-run rep0 keeps the duel (s02-n60 e05:
+             * cur NEW6 d5 vs rep0 L3 d15; force took rep0, kept 65B
+             * COMP vs oracle STORE 66B). Force stays when rep covers
+             * cur (r0len>=clen) or continues a run (r0dist==1):
+             * all 35 F5-fix duel sites (s04/s08/s09/s10/s14 e05)
+             * satisfy one leg. LANE-G5.
+             * J3: +1 legs unchanged (+2 leg appended below, LANE-J3). */
+            /* J6: L9 run-leg off. Oracle keeps NEW cur over rep0 run
+             * (s05-n1025/s07-n9999/s09-n4096/s10-n1000 e09: cur
+             * NEW5 taken, rep0-L3/4-d1 declined). L5 run-leg kept
+             * (G5 C1: non-cover run sites load-bearing).
+             * L2: L5 uses MATH duel (rep<=/hash<); L9 keeps legs. */
+            if (level == 5) {
+                if (r0have
+                    && lzmesh_l2_rep_win(clen, cdist, r0len)) {
+                    litrun++;
+                    globrun++; /* F1 */
+                    pos++;
+                    clen = r0len;
+                    cdist = r0dist;
+                    cis_rep = 1;
+                    chal_win = 1;
+                } else if (hhave
+                    && lzmesh_l2_hash_win(clen, cdist, hlen,
+                                          hdist)) {
+                    litrun++;
+                    globrun++; /* F1 */
+                    pos++;
+                    clen = hlen;
+                    cdist = hdist;
+                    cis_rep = 0;
+                    chal_win = 1;
+                }
+            } else if (r0have
+                && (level != 1 && r0len >= 3u
+                        && (r0len >= clen
+                            || (r0dist == 1u && level != 9))
+                        ? 1
+                        : (level == 9 && r6_m4
+                            ? lzmesh_m4_rep_win(clen, cdist, r0len)
+                            : lzmesh_u3_score(r0len, r0dist,
+                                              litrun + 1u) > sc))) {
+                /* HOT-S2d-ywin2: i5v-mark rep-win (A) duel-P0 (A-10:
+                 * TC-skip-class P0 IS visit-stored 12/12+12/12; pos
+                 * still P0 here). B-win (h-leg) stays markless (E6). */
+                if (level == 9 && i5v != NULL)
+                    i5v[pos] = 1u;
+                litrun++;
+                globrun++; /* F1 */
+                pos++;
+                clen = r0len;
+                cdist = r0dist;
+                cis_rep = 1;
+                chal_win = 1;
+            } else if (hhave
+                && (lzmesh_t4_hash_win(level, hlen, hdist, clen,
+                                       cdist, litrun, sc, r6_sbduel)
+                    /* B3: defer to a rep-codable d1 extension one byte
+                     * shorter than a far cur (Apple d1-run tail).
+                     * FIX3-D4: slot0 only (current rep dist). Stale-slot
+                     * d1 (recent[1..3]==1, recent[0]!=1: D4orig duel
+                     * @12315 recent 4,1,1,1 clen5 d32) keeps the NEW cur
+                     * per oracle tokdump; census-audited at land. */
+                    || (level == 9 && hdist == 1u && hlen + 1u == clen
+                        && cdist > 19u
+                        && recent[0] == 1u))) {
+                litrun++;
+                globrun++; /* F1 */
+                pos++;
+                clen = hlen;
+                cdist = hdist;
+                cis_rep = 0;
+                chal_win = 1;
+            }
+            /* M4 +2 leg (L9 only): both +1 legs lost; rep0-only
+             * at P+2 (hint-sec4 third challenger; J3's leg is
+             * L5-only). The skipped P+1 is consumed as a literal
+             * (direct + visited, mirroring the skip walk). */
+            if (level == 9 && r6_m4 && !chal_win) {
+                uint32_t n2len = 0u, n2dist = 0u;
+                /* R6-T9: n2 fast leg under the r1 contract (pp=pos+2). */
+                int r6_n2 = (r6_u8 && pos + 10u <= size)
+                    ? lzmesh_u37_rep_best_r1(src, size, pos + 2u,
+                                             recent, 1u, &n2len,
+                                             &n2dist)
+                    : lzmesh_u37_rep_best(src, size, pos + 2u, recent,
+                                          1u, &n2len, &n2dist, level,
+                                          r6_u8 ? 1 : 0);
+                if (r6_n2
+                    && lzmesh_j3_p2_win(clen, cdist, n2len)) {
+                    /* HOT-S2c-p2leg REVERTED (FULL 2 RED: s12/s14 sparse;
+                     * +2win take-path P+1 lit-store incl h1 is ORACLE
+                     * behavior: s14 duel@24596 +2win +1=24597 found@h1 by
+                     * duel@24622 cur=21@d25 pre-backfill. A-2 +2win-no-store
+                     * scoped to DUEL-time; take path stores. Stock back.) */
+                    /* HOT-S2d-ywin2: i5v-mark C-win duel-P0 (A-10 E10c:
+                     * C-win-P0 visit-stored 12/12; pos still P0 here). */
+                    if (i5v != NULL)
+                        i5v[pos] = 1u;
+                    lzmesh_i5_direct(big, small, src, size, pos + 1u, hb,
+                                     last_end, &i5md, i5m, i5ts);
+                    if (i5v != NULL)
+                        i5v[pos + 1u] = 1u;
+                    /* HOT-S2b: +2win-path P+1 stored -> last past it. */
+                    if (r6_hotbf)
+                        hot_last = pos + 1u;
+                    litrun += 2u;
+                    globrun += 2u; /* F1 */
+                    pos += 2u;
+                    clen = n2len;
+                    cdist = n2dist;
+                    cis_rep = 1;
+                    chal_win = 1;
+                }
+            }
+            /* T4: L9 peek direct-stores peek pos (LANE-T4), moved below
+             * the lazy duels for F3 outcome-known gating (query-neutral:
+             * n2 rep_best is table-free; +2leg-direct already covers the
+             * +2-won LIT case with the same predicate). F3: cur-win =>
+             * peek pos is INT-off1 (skip-if-overwrite); r0/h-win => MSTART
+             * (stock); +2-win => already stored above (omit).
+             * TC (LANE-T-CONSUME): r0-win (chal_win && cis_rep) skips the
+             * peek-store: the REP take-m rides the T4 queue only (T4 Q5
+             * REP-m queued 4/4; gap0 MISS 10/10 prevREP). Immediate store
+             * over-fires (s10-n100k e09 @19807: port reads peek-stored
+             * 19801/d6, oracle reads older 19743/d64; pox KO/KP/KM bed).
+             * h-win (NEW) keeps the store (Q5 NEW-m immediate 183/183).
+             * LZMESH_TC_PEEKREP=0 restores stock. L9-only. */
+            /* F4 (LANE-BI-M4EQ): abutting outright rep-win with hash
+             * agreement skips the peek-store too (litrun==1 here means
+             * duel-entry litrun 0: exactly one +1 win ran). The peeked
+             * P+1 is a REP take-start whose slot entry would shadow the
+             * older entry the oracle reads next (M-000004 e09: our
+             * (9,7)/(7,10) takes vs oracle L1+(8,7)/(7,27)); skipping
+             * reproduces the oracle takes byte-exactly. L9-only.
+             * EXACTALL-LG: K8 ratio clause (cdist > 3/2 clen) removed.
+             * Under the byte-identical standard the ratio guard's
+             * s07-alphabet win (smaller by 2B) is still a diff, while
+             * traced controls s15-alphabet262144 e09 and s50-alphabet
+             * e09 are byte-identical only with the unconditional
+             * (ratio-free) suppression; M-000004 load-bearing skips
+             * (16/7, 17/10) remain suppressed either way. */
+            if (level == 9 && r6_t4peek && pos != f3_pp + 1u
+                && !(chal_win && cis_rep)) { /* LG2: r0-win peek pos is REP take-start (queued), never direct-stored. Subsumes FULL2 TC/lit1 clauses (both subsets of chal_win&&cis_rep) and K8 ratio clause. */
+                size_t f3_le = chal_win ? 0u : f3_pp;
+                lzmesh_i5_direct(big, small, src, size, f3_pp, hb, f3_le,
+                                 &i5md, i5m, i5ts);
+                /* HOT-S2b: duel-+1 stored -> last past it (never
+                 * re-stored by backfill; A-2). TC-skip/+2win-guard:
+                 * no store, no advance (backfill covers later). */
+                if (r6_hotbf)
+                    hot_last = f3_pp;
+            }
+            /* J3 +2 leg (L5 only): both +1 legs lost; rep0-only at P+2
+             * (hint-sec4 third challenger; u3_lazy_decide semantics).
+             * The skipped P+1 is consumed as a literal.
+             * U2: P+1 joins the K2 lag (queued with the take's own
+             * catch-up; flushed at a LATER trigger) instead of
+             * storing immediately: s14 take@24598 (P=24596) skips
+             * 24597 and the NEXT query (t660, abutting: take end ==
+             * M660) must read pre-skip tables (oracle's 19487, not
+             * the 24597 shadow). Readers 100s of takes later (s14
+             * take@17803 reads J3+1 14042; s08 take@27143 reads
+             * 27124; s11 take@20596 reads 8804; s04 take@47794 reads
+             * 32824) see it post-flush. Immediate small-only
+             * overfires (32 NEW e05); width predicates overfit.
+             * Recorded here, queued below right after this take's
+             * store-drain (NEW/gapped-REP) and before the take's
+             * own entry, so it is neither flushed in the same
+             * iteration nor wins over the take's span. */
+            if (level == 5 && !chal_win) {
+                uint32_t n2len = 0u, n2dist = 0u;
+                if (lzmesh_u37_rep_best(src, size, pos + 2u, recent, 1u,
+                                        &n2len, &n2dist, level, 1)
+                    && lzmesh_j3_p2_win(clen, cdist, n2len)) {
+                    lzmesh_k2_drain(head, prev, big, small, vis, NULL, src,
+                                    size, hb, &k2q);
+                    j31have = 1;
+                    j31p1 = pos + 1u;
+                    litrun += 2u;
+                    globrun += 2u; /* F1 */
+                    pos += 2u;
+                    clen = n2len;
+                    cdist = n2dist;
+                    cis_rep = 1;
+                    chal_win = 1;
+                }
+            }
+        }
+        if (!chave) {
+            /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
+            size_t step = (size_t)1u + (litrun >> 8);
+            /* WA-DESERT (L1-only): past a 64K+ tokenless run the skip
+             * lands so sparsely (1+/256B) that whole compressible
+             * regions after the desert (plist subs after a b64 blob)
+             * are never evaluated AND never inserted (L1 inserts at
+             * landings/takes only) -> permanently take-blind there
+             * (+7K vs oracle on 750K webarchives). Parse dense
+             * (step 1) until takes resume (litrun resets).
+             * WA-DESERT2: dense only past b64-blob deserts
+             * (DESERT_B64MIN over the trailing 64K, evaluated
+             * once per run); alphabet seas stay on the stock skip. */
+            if (level == 1
+                && litrun > (uint32_t)LZMESH_U37_DESERT_LIT) {
+                if (!desert_eval) {
+                    desert_dense =
+                        lzmesh_u37_desert_blob(src, pos);
+                    desert_eval = 1;
+                }
+                if (desert_dense)
+                    step = 1u;
+            }
+            /* WA10-VARE: no clamp at cuts (pending probe carries over) */
+            if (tiled_on) {
+                uint32_t tCb = tS - (tBlk == 0u ? 1u : 0u);
+                uint32_t tB = lzmesh_u3_budget_for(tBlk);
+                if (tCb < tB) {
+                    size_t tRem = (size_t)(tB - tCb);
+                    size_t tP = (pos - (size_t)litrun) + tRem;
+                    /* WA4-H42 (exactall-wa4): mid-litrun cuts need
+                     * remain>=42 (oracle L1-quad bedded 43+ fires,
+                     * 17/31/34 flush; WA mint blocks remain 1..34 all
+                     * cut at the anchor via deferred prospective/max
+                     * arms at the next take, pending preempted them).
+                     * L1 gate subsumed (was remain>=42 L1-only).
+                     * WA6-T40 (exactall-wa6): L9 threshold is 40, not
+                     * 35 -- oracle census/tprobe: ANCHOR remain<=39,
+                     * MINT remain>=40 (e09 rem40 mint / rem39 anchor
+                     * battery-probed). L1 stays 42 (bedded rem42
+                     * quad mint; no L1 rem40/41 oracle event found
+                     * in 48 battery encodes). */
+                    if (tRem >= 40u /* WA6-T40; LG11-VT40: L1 unified 40 (s25 rem40 mint crossing; ident rem40/41 episodes never cross tP, all tiers) */
+                        && tP > pos && tP < size && pos + step >= tP) {
+                        tPending = 1; /* WA10-VARE: no step clamp */
+                        tPendPos = tP;
+                    }
+                }
+            }
+            /* R12-H123-H4: L1 skip fast path (level const per parse;
+             * L1 always lands in the i5_on-else arm below, so skip the
+             * dead L5-drain, L9-drain and i5_on arms; the store_visit
+             * + tail-clamp sequence is that else-arm verbatim). L5/L9
+             * pay +1 predictable dispatch, stock order otherwise. */
+            if (level == 1) {
+                /* FULL3 (s61/s63e01): dense post-cut initial-run landings
+                 * (litrun==pos-cut, no take since cut) within one
+                 * pre-reset step are query-only: oracle never stores
+                 * them (s61 ins16398 cd20 lit20 oldstep51; s63 ins16319
+                 * cd1 lit1 oldstep11; skip=byte-identical both).
+                 * Census: 514 cited L1 skip-stores over identical e01
+                 * findings, 0 with lit==cd, 0 with cd<oldstep, 0 cd<48;
+                 * TierA cites min cd179. Guard=level1+skip+cutlive+
+                 * lit==cd+cd<cut_oldstep. WA7-CDWIN1: L1 window cd<=99
+                 * (750k-e01: cd99 store suppressed, cd100 stored+cited;
+                 * decline leg same window: cd73 declined, cd159 taken). */
+                int full3_suppress = 0;
+                if (qbr_cutlive && ncut_seen > 0u) {
+                    size_t f3cd = pos - cuts[ncut_seen - 1u];
+                    full3_suppress = (f3cd > 0u /* WA6-CD0 */
+                                      && f3cd <= 99u /* WA7-CDWIN1 */
+                                      && (size_t)litrun == f3cd
+                                      && 2u * f3cd < (size_t)cut_oldstep /* LG8-FULL4R */
+                                      && f3cd < qbrR) /* WA10-VARC */
+                        ? 1 : 0;
+                }
+                /* FULL4: tiled spend-boundary twin (pend/take-end/fx
+                 * tracked in tCut*): same traced condition vs the
+                 * latest spend boundary (s61/s63 re-broke under the
+                 * tiled driver, whose cuts[] carries fx cuts only). */
+                if (!full3_suppress && tCutLive && pos >= tCutPos) {
+                    size_t f3cd = pos - tCutPos;
+                    full3_suppress = (f3cd > 0u /* WA6-CD0 */
+                                      && f3cd <= 99u /* WA7-CDWIN1 */
+                                      && (size_t)litrun == f3cd
+                                      && 2u * f3cd < (size_t)tCutOld /* LG8-FULL4R */
+                                      && f3cd < tCutR) /* WA10-VARC */
+                        ? 1 : 0;
+                }
+                if (!full3_suppress)
+                    lzmesh_h1_store_visit_w(head, prev, big, small, src, size,
+                                          pos, hb, level, stored);
+                if (pos + step > size)
+                    step = size - pos;
+            } else {
+            if (lzmesh_i5_on(level)) {
+                /* R18-ML9 H9-SINK: S5 sunk here (L9-only arm; first,
+                 * order vs flood preserved; VRP folds level leg). */
+            /* T4: L9 skip-walk DRAINs (LANE-T4: flood's pos0-guard
+                 * skips init slots, so clear loses queued writers there;
+                 * s11-min h2-3056 needs drained 188 over init 0). */
+                /* R15-ML9-DRAIN: skip empty drain (same proof as peek site). */
+                if (level == 9 && r6_t4lag
+                    && t4q.n != 0u)
+                    lzmesh_t4_drain_w(head, prev, big, small, vis, src,
+                                    size, hb, level, i5v, i5m, &i5md,
+                                    &t4q);
+                /* I5: flood [fup,ins) h2/h3, direct h2/h3.
+                 * HOT-S2c1: skip-backfill (stride h12) DELETED; HOT-S2b
+                 * backfill covers (last,Q) after Q's reads (LOOPSPEC S6:
+                 * skip pos stored by next probe). Walk landing visited. */
+                if (ins > i5_fup)
+                    i5_fup = lzmesh_i5_flood(big, small, src, size,
+                                             i5_fup, ins, hb, &i5md,
+                                             i5m, i5ts, i5v);
+                if (i5v != NULL)
+                    i5v[pos] = 1u;
+                /* FULL4: FULL3 condition vs latest tiled boundary
+                 * (s21e09 blk5 ins236569 cd72 old245: suppressed
+                 * store kills the spurious len3 take@240492). */
+                if (!((i5md.run) & 1)
+                    || !lzmesh_i5_isrun(src, size, pos)) {
+                    int full4_suppress = (tCutLive && pos > tCutPos /* WA6-CD0 */
+                        && pos - tCutPos <= 160u /* WA8-CD99 bound 99->160 (WRAW6-CD160) */
+                        && (size_t)litrun == pos - tCutPos
+                        && pos - tCutPos < (size_t)tCutOld
+                        && pos - tCutPos < tCutR) /* WA10-VARC */
+                        ? 1 : 0;
+                    /* LG7-FOCC: initial-run landing stored iff
+                     * all three tier slots empty (s06e09 @236654
+                     * cd177 old244 occ3/2/1 all ~0; forbidden
+                     * s64e09 @424054 occ3=364828; h3-only variant
+                     * breaks s41/s70e05 ident). cd>99 leg:
+                     * s21e09 @236569 cd72 old244 all-empty but
+                     * suppress-required (WA7-CDWIN1 window). */
+                    if (full4_suppress && pos - tCutPos > 99u
+                        && pos + 8u <= size) {
+                        uint64_t w8o = lzmesh_wl_ld64(src + pos);
+                        if (small[lzmesh_u2_h3((uint32_t)(w8o & 0xFFFFFFu))] == 0xFFFFFFFFu
+                            && big[lzmesh_u2_h2(w8o & 0xFFFFFFFFFFull, hb)] == 0xFFFFFFFFu
+                            && big[lzmesh_u2_h1(w8o & 0xFFFFFFFFFFFFFFull, hb)] == 0xFFFFFFFFu)
+                            full4_suppress = 0;
+                    }
+                    /* WA7-FLOODINI: mark suppressed landing i5v=2 so
+                     * the flood gate skips it (see lzmesh_i5_flood). */
+                    if (full4_suppress && i5v != NULL)
+                        i5v[pos] = 2u;
+                    if (!full4_suppress)
+                        lzmesh_i5_direct(big, small, src, size, pos, hb,
+                                         last_end, &i5md, i5m, i5ts);
+                    else if (pos + 8u <= size && tCutLive) {
+                        /* LG9-VG: per-tier guarded landing store (VF rules) */
+                        uint64_t w8v = lzmesh_wl_ld64(src + pos);
+                        uint32_t vh1 = lzmesh_u2_h1(w8v & 0xFFFFFFFFFFFFFFull, hb);
+                        uint32_t vh2 = lzmesh_u2_h2(w8v & 0xFFFFFFFFFFull, hb);
+                        uint32_t vh3 = lzmesh_u2_h3((uint32_t)(w8v & 0xFFFFFFu));
+                        size_t vcd = pos - tCutPos;
+                        if (i5md.h1 && vcd >= 32u && small[vh3] != 0xFFFFFFFFu)
+                            big[vh1] = (uint32_t)pos;
+                        if (big[vh2] == 0xFFFFFFFFu || pos - big[vh2] >= 32768u) /* LG9-VG2 */
+                            big[vh2] = (uint32_t)pos;
+                        if (vcd >= 100u /* LG9-VH3 */
+                            && (small[vh3] == 0xFFFFFFFFu || pos - small[vh3] >= 65536u))
+                            small[vh3] = (uint32_t)pos;
+                    }
+                }
+                if (pos + step > size)
+                    step = size - pos;
+                /* HOT-S2c1: skipback call deleted (see above). */
+            } else {
+                /* R18-ML9 H9-SINK: S4 sunk here (non-L9 arm; first,
+                 * order vs store_visit preserved). */
+            /* I4 FIX-B: flush pending catch-up (skip-walk store
+                 * IS a trigger: >=1 lit sees span per flushbed 8/8).
+                 * K2: drains the FIFO (beds G/H). */
+                if (level == 5)
+                    lzmesh_k2_drain(head, prev, big, small, vis, NULL, src,
+                                    size, hb, &k2q);
+                lzmesh_h1_store_visit_w(head, prev, big, small, src, size,
+                                      pos, hb, level, stored);
+                if (pos + step > size)
+                    step = size - pos;
+            }
+            } /* R12-H123-H4: end L1-skip else (L5/L9 stock) */
+            tLastStep = step; /* WA10-VARE */
+            litrun += (uint32_t)step;
+            globrun += (uint32_t)step; /* F1 */
+            pos += step;
+            continue;
+        }
+        if (ntok >= tokcap) {
+            lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+            free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
+            free(stored); /* S4 */
+            return 0;
+        }
+        {
+            int rep = cis_rep;
+            unsigned slot = 0u;
+            tLastStep = 0u; /* WA10-VARE */
+            /* T4-TRACE (LANE-T4): per-take parse path. */
+            if (r6_t4tr)
+                LZMESH_TRACE(stderr,
+                        "T4TAKE m=%u run=%u len=%u dist=%u isn=%d chw=%d pre=%d chwv=%d cisrep=%d q=%u\n",
+                        (unsigned)pos, litrun, clen, cdist,
+                        rep ? 0 : 1, chal_win, pre_stored, chave,
+                        cis_rep, (unsigned)t4q.n);
+            if (rep) {
+                for (j = 0u; j < 3u; j++) {
+                    if (recent[j] == cdist) {
+                        slot = j;
+                        break;
+                    }
+                }
+            }
+            lg4_firsttake9 = 0;
+            tk_init(&toks[ntok], globrun, clen, cdist, rep ? 0u : 1u, slot,
+                    pv_have, pv_lit, pv_len, (unsigned)pv_isn);
+            ntok++;
+            if (rep) {
+                if (level == 1)
+                    recent[0] = cdist; /* 1-deep: rep0 only */
+                else
+                    lzmesh_u37_recents_rep(recent, slot);
+            } else if (level == 1)
+                recent[0] = cdist; /* 1-deep: single slot */
+            else
+                lzmesh_u37_recents_push(recent, cdist);
+        }
+        /* H1: temporal match catch-up (span-forward all tables, then
+         * gap windows backward; chal-win peek pos enters via span).
+         * I4 FIX-B: at L5 the span + rep-m flush lag one take
+         * (beds 6/6); visits + windows stay immediate. */
+        {
+            size_t m = pos, end = pos + (size_t)clen;
+            size_t span_lo = chal_win ? m : (j4_hit ? j4_qpos + 1u : m + 1u); /* J4 anchor */
+            /* HOT-S2b: take-commit last rule (LOOPSPEC S7 + A-2/A-7).
+             * RUN take (d1 take-len>=3, rep/hash same, NOT few-letter
+             * context): last=end (whole span [m,end) excluded from
+             * next backfill; visit-m stands as stored). NORMAL iff
+             * len<=2 (A-11: len-2-d1 NORMAL 164/0, all k/lit) OR
+             * few-letter trailing context ([m-6,m) <=3 distinct: A-9;
+             * covers A-7 CELL1 rep-d1-len4-NORMAL + s00-len5-NORMAL).
+             * Len>=3 256-ary RUN (A-7 E26 4/5/7/8/12 + H10-L4 + len-3
+             * beds). K7's len>=7 gate SUPERSEDED (A-7 NO-threshold +
+             * A-11 len-2 placement complete the axis). Else rep takes:
+             * unchanged. J4 (no duel, lazy skipped): last=m
+             * (re-covers backtrack span). Dueled hash: duel-+1 store
+             * already advanced last past m (keep); un-advanced (long
+             * take, no lazy): last=m. */
+            if (level == 9 && r6_hotbf) {
+                if (cdist == 1u && clen >= 3u
+                    && !lzmesh_hot_fewfit(src, m))
+                    hot_last = end;
+                else if (!cis_rep) {
+                    if (j4_hit)
+                        hot_last = m;
+                    else if (hot_last < m)
+                        hot_last = m;
+                }
+            }
+            /* T2 SPAN40-FLUSH (L5 only; LANE-T2): NEW takes with
+             * run+mlen >= 40 store take-m IMMEDIATELY (no K2 lag for
+             * pm). Bedded: 6/7 big TAKESDIFF cells diverge where the
+             * oracle sees a take-m the port queued (s02/s03/s08/
+             * s10/s11/s16: source spans 44/182/69/102/47/62, all
+             * NEW takes; oracle takes dist == source-take-m).
+             * s11-n257 family pins the edge (span 39 hidden /
+             * 40 visible). NEW-ONLY (v3): v2 fired on REP too and
+             * over-stored (s00-n16384/s16-t478: oracle misses REP-m
+             * at spans 42/73). REP keeps K2 lag (beds E/F).
+             * pm-ONLY: v1 flushed span too and flooded single-slots
+             * with zeros (12 NEW sparse). Span/windows keep lagging. */
+            int t2_big = (level == 5 && !cis_rep
+                && (size_t)litrun + (size_t)clen >= 40u) ? 1 : 0;
+            if (level == 5) {
+                /* K2: NEW take stores flush the queue (bed I 6/6);
+                 * REP take stores do not (beds E/F 14/14).
+                 * L1: gapped REP stores flush (gap lit drains per
+                 * G/H/V-B incl lazy-consumed lits; s14 @21). Abutting
+                 * REP still queues (s11). */
+                if (!cis_rep || ins != m)
+                    lzmesh_k2_drain(head, prev, big, small, vis, NULL, src,
+                                    size, hb, &k2q);
+                /* U2: queued J3+1 (recorded at the +2 win above, all
+                 * three take shapes): pm-only entry BEFORE the take's
+                 * own entry so the take's span (flushed later in the
+                 * same drain) keeps newest-wins over it — base order
+                 * was skip-then-span (s07-n1000 take@309 skips 308,
+                 * span-shadows it; reversed order unshadows a
+                 * spurious NEW-43@404). Queued after this take's
+                 * store-drain so it is not flushed in the same
+                 * iteration (s14 t660 reads pre-skip 19487). */
+                if (j31have) {
+                    lzmesh_i4_pend k2j;
+                    k2j.plo = 0u;
+                    k2j.phi = 0u;
+                    k2j.pm = j31p1;
+                    k2j.wlo = 0u;
+                    k2j.wm = 0u;
+                    k2j.pok = 0;
+                    k2j.pmok = 1;
+                    k2j.wok = 0;
+                    if (!lzmesh_k2_append(&k2q, &k2j)) {
+                        lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+                        free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
+                        return 0;
+                    }
+                    j31have = 0;
+                }
+                if (ins == m) {
+                    if (cis_rep) {
+                        /* K2: abutting REP queues its own catch-up
+                         * (s11-n513; beds F/G). No windows when
+                         * abutting. OOM declines (established path). */
+                        lzmesh_i4_pend k2e;
+                        k2e.plo = 0u;
+                        k2e.phi = 0u;
+                        k2e.pm = 0u;
+                        k2e.wlo = 0u;
+                        k2e.wm = 0u;
+                        k2e.pok = 0;
+                        k2e.pmok = 0;
+                        k2e.wok = 0;
+                        if (!chal_win && !pre_stored) {
+                            k2e.pm = j4_hit ? j4_qpos : m;
+                            k2e.pmok = 1;
+                        }
+                        k2e.plo = span_lo;
+                        k2e.phi = end;
+                        k2e.pok = 1;
+                        if ((t2_big || j4_hit) && k2e.pmok) { /* J4: pm(qpos) immediate */
+                            /* T2 SPAN40: pm immediate, span still lags. */
+                            lzmesh_u37_g6_store(big, small, src, size,
+                                                k2e.pm, hb);
+                            k2e.pmok = 0;
+                        }
+                        if (!lzmesh_k2_append(&k2q, &k2e)) {
+                            lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+                            free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
+                            return 0;
+                        }
+                    } else {
+                        /* L3 (LANE-L3): abutting NEW queues its own
+                         * catch-up (rep-m + span, no windows), same
+                         * as abutting REP above. The K2 OPEN paradox
+                         * (s02-NOW vs s06-LAG) dissolved on merged-K:
+                         * always-lag keeps s02/s12/s43 RAW; the real
+                         * split is cur (stale) vs n1-peek (flushed),
+                         * pinned by peekbed 6/6 + s11-n57. I4 E8
+                         * abutting-immediate superseded (L5 only). */
+                        lzmesh_i4_pend k2e;
+                        k2e.plo = 0u;
+                        k2e.phi = 0u;
+                        k2e.pm = 0u;
+                        k2e.wlo = 0u;
+                        k2e.wm = 0u;
+                        k2e.pok = 0;
+                        k2e.pmok = 0;
+                        k2e.wok = 0;
+                        if (!chal_win && !pre_stored) {
+                            k2e.pm = j4_hit ? j4_qpos : m;
+                            k2e.pmok = 1;
+                        }
+                        k2e.plo = span_lo;
+                        k2e.phi = end;
+                        k2e.pok = 1;
+                        if ((t2_big || j4_hit) && k2e.pmok) { /* J4: pm(qpos) immediate */
+                            /* T2 SPAN40: pm immediate, span still lags. */
+                            lzmesh_u37_g6_store(big, small, src, size,
+                                                k2e.pm, hb);
+                            k2e.pmok = 0;
+                        }
+                        if (!lzmesh_k2_append(&k2q, &k2e)) {
+                            lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+                            free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
+                            return 0;
+                        }
+                    }
+                } else {
+                    /* K2: gapped own catch-up appends (FIFO); NEW m
+                     * stays immediate (I4). */
+                    if (!chal_win && !pre_stored && !cis_rep)
+                        lzmesh_h1_store_visit_w(head, prev, big,
+                                              small, src, size, (j4_hit ? j4_qpos : m),
+                                              hb, level, stored);
+                    {
+                        lzmesh_i4_pend k2e;
+                        k2e.plo = span_lo;
+                        k2e.phi = end;
+                        k2e.pm = 0u;
+                        k2e.wlo = ins;
+                        k2e.wm = m;
+                        k2e.pok = 1;
+                        k2e.pmok = 0;
+                        k2e.wok = 1;
+                        if (!chal_win && !pre_stored && cis_rep) {
+                            k2e.pm = j4_hit ? j4_qpos : m;
+                            k2e.pmok = 1;
+                        }
+                        if ((t2_big || j4_hit) && k2e.pmok) { /* J4: pm(qpos) immediate */
+                            /* T2 SPAN40: pm immediate, span still lags. */
+                            lzmesh_u37_g6_store(big, small, src, size,
+                                                k2e.pm, hb);
+                            k2e.pmok = 0;
+                        }
+                        if (!lzmesh_k2_append(&k2q, &k2e)) {
+                            lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+                            free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
+                            return 0;
+                        }
+                    }
+                }
+            } else if (lzmesh_i5_on(level) && r6_t4lag) {
+                /* T4: L9 queued path (LANE-T4). NEW drains; NEW-m
+                 * immediate; span+windows (+REP-m) queue.
+                 * HOT-S2d-i5m: O4 cond DELETED (A-8 + A/B). */
+                lzmesh_t4_pend t4e;
+                /* R15-ML9-DRAIN: skip empty drain (same proof). */
+                if (!cis_rep
+                    && t4q.n != 0u)
+                    lzmesh_t4_drain_w(head, prev, big, small, vis, src,
+                                    size, hb, level, i5v, i5m, &i5md,
+                                    &t4q);
+                /* HOT-S2d-i5m: t4_o4_skip computation DELETED. */
+                /* HOT-S2d-i5m: VEB i5m take-m mark DELETED. */
+                if (!chal_win && !pre_stored && !cis_rep)
+                    lzmesh_i5_direct(big, small, src, size, (j4_hit ? j4_qpos : m), hb, 0u,
+                                     &i5md, i5m, i5ts);
+                if (i5v != NULL && !j4_hit) {
+                    i5v[m] = 1u;
+                } /* WA11-VJ4MARK: J4 backext m unqueried: no visited mark */
+                t4e.ins = ins;
+                t4e.m = m;
+                t4e.end = end;
+                t4e.span_lo = span_lo;
+                t4e.tdist = cdist;
+                t4e.pm = 0u;
+                t4e.pmok = 0;
+                /* HOT-S2d-i5m: && !t4_o4_skip DELETED (always store). */
+                if (!chal_win && !pre_stored && cis_rep) {
+                    t4e.pm = m;
+                    t4e.pmok = 1;
+                }
+                /* U3: short-NEW-FAR take span immediate (LANE-U3).
+                 * s10-n63 (NEW L3 td21) span visible next query;
+                 * s05-n129 (NEW L3 td8) span queued (else d1 beats
+                 * oracle d2 at query@30). td>19 only (M3-window
+                 * top; td<=19 keeps queue: conservative). */
+                if (!cis_rep && r6_u3k > 0
+                    && clen <= (uint32_t)r6_u3k
+                    && cdist > 19u)
+                    lzmesh_i5_catchup_w(head, prev, big, small, vis, src,
+                                      size, ins, m, end, hb, level,
+                                      span_lo, i5v, i5m, cdist, &i5md);
+                else if (!lzmesh_t4_append(&t4q, &t4e)) {
+                    lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+                    free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
+                    free(stored); /* S4 */
+                    return 0;
+                }
+            } else {
+                if (!chal_win && !pre_stored) {
+                    if (lzmesh_i5_on(level)) { /* I5: h2/h3 only, no h1 */
+                        /* HOT-S2d-i5m: O4 L9 rep-M guard DELETED
+                         * (A-8 O4-SAFE 10/10 + writer A/B guard-off FULL
+                         * 12784/0; split oracle-invisible). Always store. */
+                        /* HOT-S2d-i5m: VEB i5m take-m mark DELETED. */
+                        lzmesh_i5_direct(big, small, src, size, (j4_hit ? j4_qpos : m), hb, 0u,
+                                         &i5md, i5m, i5ts);
+                    } else
+                        lzmesh_h1_store_visit_w(head, prev, big, small, src,
+                                              size, (j4_hit ? j4_qpos : m), hb, level, stored);
+                }
+                /* HOT-S2d-i5m: i5m take-m mark DELETED (i5v kept). */
+                if (i5v != NULL && !j4_hit) { /* I5: take-m is visited */
+                    i5v[m] = 1u;
+                } /* WA11-VJ4MARK */
+                if (lzmesh_i5_on(level)) /* I5: cond span + h2 windows */
+                    lzmesh_i5_catchup_w(head, prev, big, small, vis, src,
+                                      size, ins, m, end, hb, level,
+                                      span_lo, i5v, i5m, cdist, &i5md);
+                else
+                    lzmesh_h1_catchup_w(head, prev, big, small, vis, src,
+                                      size, ins, m, end, hb, level,
+                                      span_lo, stored);
+            }
+            ins = end;
+            if (bf_lo == ~(size_t)0u) bf_lo = end; /* LG2-D */
+            last_m = j4_hit ? j4_qpos : m; /* LG9-VHID2: I3 track (L1 hide) */
+            last_end = end;
+            last_rep = cis_rep;
+            /* VEB: forward-mark next take start (tiling: start[k+1]=end[k];
+             * lets direct/flood evaluate LIT-off/take-start legs). */
+            /* HOT-S2d-dead: i5ts[end] mark DELETED. */
+            /* YF: consumed mark [m,end] closed (L9 source-gate).
+             * R17-TL9: outline helper (1 bl, base-identical shape). */
+            if (level == 9 && i5md.ycon != NULL) {
+                size_t hi = (end < size) ? end : size - 1u;
+                size_t ylo = j4_hit ? j4_qpos : m; /* WA11-VJ4MARK: backext region unconsumed */
+                if (hi >= ylo)
+                    lzmesh_r17_yf_mark(i5md.ycon + ylo, hi - ylo + 1u);
+            }
+        }
+        if (tiled_on) {
+            uint32_t tesc = lzmesh_h3_tok_esc(litrun, clen, cis_rep ? 0 : 1);
+            uint32_t tCost = 1u + tesc + litrun + (cis_rep ? 0u : 5u);
+            uint32_t tCb2, tB2;
+            /* WA6-NOBLOB (exactall-wa6): blobPend fire disabled (oracle
+             * never cuts at a lone blob end in the tiled L1 parse). */
+            if (tBlobPend && level == 1)
+                tBlobPend = 0u;
+            if (tPendArm && tBlk == tArmBlk) {
+                int fire = 0;
+                /* LG8-PROSP: L9 prospective fires at block
+                 * lenb>=128 (census tokident cuts lenb405..9427 vs
+                 * v1-loss joins s07alpha blk9 lenb77 REP-next,
+                 * s50alpha blk5 lenb81 NEW-next, s67mix blk0 lenb18
+                 * REP-next, s73 ident join lenb25). */
+                /* WA9-PMX: L9 prospective at Cb==B-1, lit1..2,
+                 * clen>=6 joins (oracle JOIN-islast 17+3 traced
+                 * vs CUTBEFORE 0 in bound2 slice; PM-X cells). */
+                int pmx_suppress = (level == 9 && clen >= 6u
+                    && litrun >= 1u && litrun <= 2u
+                    && tArmCb == tArmB - 1u);
+                /* LG10-G7p (replaces WRAW6-G5 + WA9-PMX suppress):
+                 * prosp fire audit (34 labeled first/causative fires,
+                 * tokb==apple blk cnt at div): pmx region (Cb==B-1,
+                 * lit1..2, clen>=6) fires iff tokb<=4000&clen>=15 or
+                 * lenb>=2500&(clen>=14||REP); else fires iff overshoot
+                 * ob>=3, or clen<=3 at Cb==B-1, or dM>=0. Waraw-e09
+                 * 128 ident breaks0 vs step0+ww; subset383 67/67. */
+                int lg10_ob = (int)tArmCb + (int)litrun - ((int)tArmB - 1);
+                int lg10_dM = (int)tArmS + (int)tCost - (int)tArmM;
+                /* LG11-V21: dM==0 sole-leg prosp over-fire (s21alpha
+                 * blk12): anchor match source before blk start while
+                 * next source in-block joins (9 ident dM0 cuts all
+                 * other shapes, 3 tiers). Suppress prosp fire
+                 * (incl. LSTAR leg) for this shape only. */
+                int lg11_s21suppress = (level == 9 && !pmx_suppress
+                    && lg10_dM == 0 && lg10_ob < 3
+                    && pv_lit != litrun /* FIX17-D23: pv==final CUT class (WRAW17 ob1/dM0 pv_lit==litrun cuts; s501-alphabet blk19 Cb62446 lit2 pv2 oracle cuts, s21 JOIN pv0<lit1 retained) */
+                    && !(clen <= 3u && tArmCb == tArmB - 1u)
+                    && (int64_t)tArmAnchor - (int64_t)tArmPrevLen
+                        - (int64_t)tArmPrevDist < (int64_t)tBlkStart
+                    && (int64_t)pos - (int64_t)cdist >= (int64_t)tBlkStart);
+                /* WRAW17-L9OB1: waraw e09 traced prosp fires:
+                 * false (oracle JOIN) have pv_lit<litrun (5
+                 * sites s00w211 blk0, s00w211b blk60, s02w311
+                 * blk1/blk39: Cb+pv_lit<=B-1, ob_prov=0); true
+                 * ob1/dM<=1 CUTs in ident cells all pv_lit==litrun
+                 * (s00w212 blk23, s03w212 blk21, s06wrh blk66,
+                 * s07w211 blk20). Oracle prosp tests first-hit
+                 * lit (cf. h3 lit_next=plit). */
+                int lg10_g7 = pmx_suppress
+                    ? ((tTokb <= 4000u && clen >= 15u)
+                       || (tLenb >= 2500u && (clen >= 14u || cis_rep))
+                       || (lg10_dM == 0 && tTokb < 5000u)) /* wraw9: pmx dM0 tokb<5000 (il370/il80 CUT witnesses; ident pmx dM0 tokb>=5010 JOIN) */
+                    : (lg10_ob >= 3 || (clen <= 3u && tArmCb == tArmB - 1u)
+                       || lg10_dM >= 0
+                       || (clen == 2u && cis_rep && tLenb >= 90u && cdist >= 400u)); /* WA11-PMY2REP */
+                if ((level == 1
+                     || (level == 9 && (tLenb >= 128u || (clen == 2u && cis_rep && tLenb >= 90u && cdist >= 400u)) && lg10_g7) /* WA11-PMY2REP */
+                     || (!cis_rep && clen < 6u /* LSTAR */))
+                    && tArmCb + ((level == 9 && pv_have) ? pv_lit : litrun) > tArmB - 1u /* WRAW17-L9OB1 */
+                    && !lg11_s21suppress)
+                    fire = 1; /* LG3-VE2: L1 prospective unrestricted */
+                /* LG8-PROSP: max arm needs litrun>=1 (census L1
+                 * joins s03rep/s04rep/s60rep/s62sparse at dM+2/+3
+                 * with lit0 next-token len>=331; pure-dM ident-class
+                 * cuts all have litrun>=6). */
+                /* WA9-PMXB: tiled PMB twin (h3 WA8-PMB form):
+                 * over1..4, Cb+lit<=B, R>L or mlen>=40&R>=1 joins
+                 * (s31/s59 e09 over1 mlen45/46; bound2 CUT 0). */
+                int pmx_join = (level == 9
+                    && tArmS + tCost > tArmM && tArmS + tCost <= tArmM + 4u
+                    && (size_t)tArmCb + (size_t)litrun <= tArmB
+                    && ((size_t)tArmB - (size_t)tArmCb > (size_t)litrun
+                        || (clen >= 40u
+                            && (size_t)tArmB - (size_t)tArmCb >= 1u)));
+                /* WRAW17-TMAXEFF: L1/L9 tiled max-arm prices first-hit
+                 * candidate (h3 cn_max twin). Traced e09: s00w311
+                 * blk8 plit1==lit1 P8 cuts (final cost7 joins at
+                 * S+7==M); s02w311 blk1 plit2<lit3 P9 joins (final
+                 * cost10 cuts at S+10==M+1). */
+                {
+                    uint32_t cn_eff = tCost;
+                    int tmax_priced = 0;
+                    if ((level == 1 || level == 9) && pv_have && pv_isn
+                        && pv_lit != 0xFFFFFFFFu
+                        && (pv_lit != litrun || pv_len != clen
+                            || pv_lit == 1u || pv_lit == 3u
+                            || cis_rep)) { /* FIX13-D19 twin: same-shape REP final priced at first-hit NEW (h3 cn_max mirror) */
+                        tmax_priced = 1;
+                        cn_eff = pv_lit + 7u
+                            + (pv_lit == 3u && pv_len >= 240u);
+                    }
+                    /* FIX15-D21: L1 max arm is priced-only. Unpriced
+                     * (first-hit == final) S+cn>M joins at Cb+lit==B-1
+                     * (s205-wrtwq211 blk19: ob0 dM+1 lit7, oracle joins,
+                     * immediate Cb>=B cuts at token end 1613893); census
+                     * 168 ident e01 cells: 0 sole-unpriced fires, every
+                     * ident fire prosp- or priced-covered. */
+                    if (tArmS + cn_eff > tArmM && litrun >= 1u && !pmx_join
+                        && !(level == 1 && !tmax_priced))
+                        fire = 1; /* S_new + cn > M */
+                }
+                /* WRAW17-TMAXPROV: L1 tiled max-arm prov twin (h3
+                 * cn_max form). Traced s02-wrtwq311 blk37: INIT hit
+                 * plit3/plen84 NEW, J4 back3 -> final lit0 len87
+                 * (tArmS62445+tCost7<=M join; oracle CUT cn_o=P(3)
+                 * =10). pv_lit>=1 guard keeps LG8 pure-dM lit0
+                 * joins (pv_lit==0) stock. */
+                if (!fire && level == 1 && pv_have && pv_isn
+                    && pv_lit >= 1u
+                    && (pv_lit != litrun || pv_len != clen
+                        || pv_lit == 1u || pv_lit == 3u || cis_rep) /* FIX13-D19 twin */
+                    && (uint64_t)tArmS + pv_lit + 7u
+                        + (pv_lit == 3u && pv_len >= 240u) > tArmM)
+                    fire = 1;
+                /* LG11-VTK1: sum-1 equality arm (Cb+lit==B-1,
+                 * S+cn==M-1): apple cuts before next NEW token
+                 * (s00html blk2, s12prose blk3). Census: 521 ident
+                 * sig joins FP0 with nd[2048,8192) + anchor NEW
+                 * len<=7 + clen>=8 + tokb>=8192 + lenb<=32 (3 tiers);
+                 * unguarded equality joins 79+ (LG9 census). */
+                if (!fire && level == 1
+                    && (size_t)tArmCb + (size_t)litrun == (size_t)tArmB - 1u
+                    && tArmS + tCost == tArmM - 1u
+                    && !cis_rep && !tArmPrevRep && tArmPrevLen <= 7u
+                    && clen >= 8u && cdist >= 2048u && cdist < 8192u
+                    && pv_lit >= 1u /* FIX11-D17: sig cuts traced
+                     * pv_lit=1 (TMAXPROV-priced prospective);
+                     * gated sig joins (s202-prose blk10 et al.)
+                     * all pv_lit=0/pv==final, apple joins */
+                    && tTokb >= 8192u && tLenb <= 32u)
+                    fire = 1;
+                if (fire) {
+                    tCutOld = tArmOld; /* FULL4 */
+                    tCutR = tCutOld; /* WA10-VARC neutral (take-end cut) */
+                    tCutPos = tArmAnchor;
+                    tCutLive = 1;
+                    if (wa_tiled_ncut < 8192u) {
+                        wa_tiled_fire[wa_tiled_ncut] = tArmAnchor;
+                        wa_tiled_cuts[wa_tiled_ncut++] = tArmAnchor;
+                    }
+                    tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+            if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
+                if (wa_tiled_raw[tBlk - 1u])
+                    memcpy(recent, recsnap, sizeof recent);
+                memcpy(recsnap, recent, sizeof recent);
+            }
+                    tBlkStart = tArmAnchor;
+                }
+            }
+            tPendArm = 0;
+            tS += tCost;
+            tTokb++; tLenb += tesc;
+            tCb2 = tS - (tBlk == 0u ? 1u : 0u);
+            tB2 = lzmesh_u3_budget_for(tBlk);
+            if (tCb2 >= tB2 || tTokb >= 16384u || tLenb >= 16384u) {
+                tCutOld = 1u + (litrun >> 8); /* FULL4 */
+                tCutR = tCutOld; /* WA10-VARC neutral (take-end cut) */
+                tCutPos = pos + (size_t)clen;
+                tCutLive = 1;
+                if (wa_tiled_ncut < 8192u) {
+                    wa_tiled_fire[wa_tiled_ncut] = pos + (size_t)clen;
+                    wa_tiled_cuts[wa_tiled_ncut++] = pos + (size_t)clen;
+                }
+                tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
+            if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
+                if (wa_tiled_raw[tBlk - 1u])
+                    memcpy(recent, recsnap, sizeof recent);
+                memcpy(recsnap, recent, sizeof recent);
+            }
+                tBlkStart = pos + (size_t)clen;
+            }
+            tPendArm = 1;
+            tArmAnchor = pos + (size_t)clen;
+            tArmCb = tS - (tBlk == 0u ? 1u : 0u);
+            tArmS = tS;
+            tArmB = lzmesh_u3_budget_for(tBlk);
+            tArmM = lzmesh_h3_max_for(tBlk);
+            tArmBlk = tBlk;
+            tArmOld = 1u + (litrun >> 8); /* FULL4 */
+            tArmPrevLen = clen; /* LG11: anchor take vars */
+            tArmPrevDist = cdist;
+            tArmPrevRep = cis_rep;
+        }
+        litrun = 0u;
+        desert_eval = 0; /* WA-DESERT2 */
+        desert_dense = 0;
+        globrun = 0u; /* F1 */
+        pos += clen;
+    }
+    /* I4: flush trailing pending catch-up (table completeness).
+     * K2: drains the FIFO. */
+    if (level == 5)
+        lzmesh_k2_drain(head, prev, big, small, vis, NULL, src, size, hb,
+                        &k2q);
+    litrun += (uint32_t)(size - pos);
+    globrun += (uint32_t)(size - pos); /* F1 */
+    if (globrun > 0u) {
+        if (ntok >= tokcap || ntok + 1u > size) {
+            lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+            free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
+            free(stored); /* S4 */
+            return 0;
+        }
+        tk_init(&toks[ntok], globrun, 2u, recent[0], 0u, 0u, 0, 0u, 0u, 0u);
+        ntok++;
+    }
+    if (ntok == 0u || ntok > size) {
+        lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+        free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
+        free(stored); /* S4 */
+        return 0;
+    }
+    lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
+    free(i5v); free(ysp); free(i5m); free(i5ts); /* I5 */
+    free(stored); /* S4 */
+    return ntok;
+}
+
