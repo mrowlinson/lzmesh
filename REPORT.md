@@ -1,67 +1,79 @@
-# READJ-perfRAM10 — S2b parse/frame decoupling + boundary stitch (MT periodic fix)
+# READJ-perfRAM11 — S2b Stage C: parallel stitch entropy + measured un-routing
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram10/wt/r`, branch `lanes/perfRAM10` off tip `7a3c7521b`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram10/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/`).
-- Diff: `port/src/lzmesh_enc.c` only. Commits: `cac849f70` (Stage A), `55084f30e` (Stage B1), `9596c1dc4` (extend/memo fixes), + census/perf follow-ups.
-- Design source: Opus note §4-rank1/§5-S2 + perfRAM9 REPORT S2b section (read in full), RAM6 ring contract preserved (stitch declines fall through to the stock chunked driver; refuse-before-write via h3_multi need check).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram11/wt/r`, branch `lanes/perfRAM11` off tip `cc21fa564`. Scratch: `lane-scratch/perfram11/tmp-api-tmp/` only.
+- Diff: `port/src/lzmesh_enc.c` only. Commits: `641a1cbbd` (C1), `2c671d255` (C2), + this report.
+- Baseline refs: perfRAM10 REPORT (Stage C FAIL: tile64 stitch 100-170ms vs ST 65-116ms; text16 stitch 8x slower), perfRAM9 S2b design.
 
-## Mechanism recap (from perfRAM9 S0, confirmed)
+## C1 — parallel per-block entropy for stitch (LANDED)
 
-Chunked MT loses on periodic/long inputs by (a) eviction-delayed discovery in non-first primed parses (e05 single-slot heads: predecessor survival λ≈20/leg at P=5MiB, λ≈2.6/leg at the p1MiB discovery point), (b) per-chunk framing H=27B/chunk (fatal alone at P=7: 440B vs Apple 35B at 64MiB), (c) matches truncated at chunk boundaries. Format probes V1–V4 (perfRAM9 S2a) clear the way: single blocks ≥267MiB, single-token matches ≥267M, dist ≥48MiB, rep recents carry across blocks/RAW, Huffman state per-block.
+Stock stitch emit was serial 3x over: two split arms measured via NULL-dst `h3_multi`, then winner re-probed+re-emitted serially. New parallel twin (`lzmesh_r11_*`, stitch path only; stock `h3_multi` untouched):
 
-## Stage A — token-stream stitch (LANDED, env `LZMESH_MT_STITCH=1`)
+1. **Probe fan-out**: per-block `h3_probe`+`f1_rescue` over worker pool (per-worker emit bufs), verdicts+lanes saved per block exactly like stock loop1 p16 save. Both arms probed (winner needs no re-probe: saves 1 of 3 probe rounds).
+2. **Recents/FIX6 sim**: serial simulation identical to stock loop1, abort-at-first-mismatch per round: rewrite that one REP->NEW (L9), reprobe that block only, restart sim. Each round applies exactly stock's next conversion (earlier-block verdicts cannot change), so rewrite sequence + final toks match stock. Cap 64 rounds; excess/OOM -> hard-fail -> caller reruns stock serial multi on pristine copies.
+3. **Measure**: stock outpos accounting verbatim (`fo+10`/`rhsz`/`bs+5`, size+64KiB bound, `tier2_keep`). need==0 decline identical.
+4. **Emit plan**: parallel `p16_huf_measure` per block, then cheap serial greedy replicating stock loop2 budget checks (`need-s`) to pick HUF/rescue/RAW/COMP + exact sizes; prefix sums = dst slices; `dst_capacity<need` declines before any write (refuse-before-write preserved).
+5. **Emit fan-out**: per-block emit into its slice (stock loop2 bodies verbatim), END byte from main.
+6. **Parallel arm splits**: the two `h3_split` arms run concurrently (own lazily-built zedge per thread; split is pure + thread-local memos). Text16 split was 23ms/arm serial.
+7. **Parallel merged-stream validation**: per-token extend checks fanned out (match starts = serial prefix sums); serial loop kept for workers==1/alloc-fail.
+8. **Parallel chunk0 measures**: `r10_measure_L5` (chunk0 fixpoint, on parse critical path) uses parallel measure; hard-fail rebuilds cand+split from pristine toks and reruns stock multi.
+9. **Boundary-extension memo** (walk): ext_end cached per dist; reuse exact for cov in [cov0, ext_end]. Without it each boundary rescanned to EOF: p1024k-64m scanned 943,718,400B for 63MiB progress (55ms); with memo 61,865,984B (2.2ms). Byte-identical ext_len by maximality argument.
 
-Pipeline in `lzmesh_enc.c` (all behind the env flag; default routing/bytes unchanged):
+Opt-out: `LZMESH_R11_PAR=0` (exactly "0") restores stock serial stitch; workers==1 always stock serial.
 
-1. **Parallel parse per chunk** (`lzmesh_r10_parse_chunk`): stock entries (`lzmesh_u37_parse_L5` / `lzmesh_u37_parse`) primed exactly as the chunked driver (`prime=min(off, prime_cap)`), own pthreads (8MiB stacks, atomic grab). Per-chunk token cap 8MiB (524288 toks of 16B); over-cap declines to stock chunked (seal mode not implemented — see missing-state inventory).
-   - Chunk 0 at L5 uses `lzmesh_r10_parse_chunk0_L5`: online parse (whole-stream predicate) with **pristine-litruns recovery** (the fused online parse rewrites sea-cut tok litruns to block-local form; recovery re-derives globrun at online block starts, validating candidates by match extension with `need=0`), else stock pass-1 + up to 3 keep-best fixpoint reparses at split cuts (exact-measured via split+NULL-multi).
-2. **Serial stitch** (`lzmesh_mt_encode_stitch`): absolute-position iterator over chunk toks (chunk coverage starts at `off+1`; first-tok litrun absorbs the prime-window gap). Extends the merged last match forward with `lzmesh_u37_extend` (need=0), swallowing toks (full swallow, literal trim, or keep-suffix ≥ MINREP; stop-at-match-start otherwise). Recents normalization pass simulates decoder recents over the merged stream and rewrites mismatched REP→NEW (V4 state rebuilt, not carried).
-3. **Validation**: every merged match re-verified against src (extend need=0) and tiling `[1,n)` checked; failure declines the whole stitch.
-4. **Emit**: keep-best over global split arms (computed f1, then f1=0) measured by exact NULL-dst `h3_multi` size, winner emitted with `bufcap=n+8` (single-block `bs==n` collapsed streams would otherwise hit the probe `bufcap<bs+8` RAW gate; whole-stream avoids it via P11 shape arms). Memo ownership reset mirrors `u37_build` entry. Ordered single-writer emit preserves refuse-before-write (need ≤ capacity checked before any dst write in `h3_multi`).
+### C1 gates
 
-Missing-state inventory (measure-first clause): token streams carry litrun/mlen/dist/is_new/slot/provenance — sufficient for extension stitching. NOT carried and not needed: finder tables/head-prev/big/small/vis, skip phase, K2 pending, parse recents (recomputed), block spend state (recomputed by global split), p23 sea/journal (chunk>0 uses stock parses as today; chunk0 online toks recovered as above). Seal mode (entropy-code interior blocks when a chunk exceeds the token cap) is the one unimplemented piece: over-cap chunks decline the stitch for the whole file (stock chunked fallback).
+- Byte-identical vs serial stitch: **39/39 ladder cells** (13 tiles x e01/e05/e09, CLI md5: parallel-MT == workers=1 == `LZMESH_R11_PAR=0` MT). Re-verified subset 12/12 after C2 edits.
+- Determinism w=1/2/4/8: 12/12 cells identical (p1024k/text16/pool393k/mutp x e01/e05/e09), env-stitch and (post-C2) default modes.
+- `make test`: ROOT-TEST-GREEN (unit + CLI smoke).
+- ASan (batch11 rebuilt `-fsanitize=address`, NULL scratch): ladder default 39 + ladder env-stitch 39 + ladder forced-1MiB-chunks stitch 39 + risk env-stitch 93: **0 sanitizer errors, 0 breaks**.
 
-## Stage B1 — period-adaptive chunk 0 (LANDED, same env gate)
+## C1 perf (interleaved in-process bench, reps 7-9, min/med; load 7-20 during session)
 
-`lzmesh_r10_period_est` (win32 screen + `lzmesh_mt_lag_match` verify, mirroring `lzmesh_mt_long_period`) sizes stitch `chunk0 = period + 1MiB` when period > chunk, so chunk 0's parse can take the period match the stitch extends to EOF. Geometry otherwise content-free (`lzm_geo_shape`); detectors bypassed only under the env flag.
+| cell | ST routed | stockMT | stitch serial (W1) | stitch MT (C1) |
+|---|---|---|---|---|
+| p1024k-64m e05 | 50.1 / 54.8ms | 51.4 (routed whole) | 141.7 | **38.2 / 42.2ms** |
+| p1024k-64m e01 | 11.9 | — | 80.7 | 23.7 (parse floor; class stays routed) |
+| p1024k-64m e09 | 25.4 | — | 240 | 71.2 (parse floor; stays routed) |
+| text16m e05 | 89.6 | **17.6** | 199.7 | 87.7 (stitch off retained class; see below) |
 
-## Results (ladder tiles generated in scratch; Apple = live libcompression, dual-decode ours+Apple both directions)
+RAM10 Stage-C FAIL is reversed for tile64 e05: stitchMT 38ms < ST 50ms at final run (was 93-172 vs 65-116). Remaining stitch floors on text16: parse 24ms (chunk0 fixpoint critical path), validate ~39ms (latency-bound extend checks, 8 threads), split ~23ms/arm serial-equivalent now overlapped 2-way, probe+emit ~13ms parallel. Text16 is a retained-MT class (never routed whole); stitch never engages there by default, and default bytes/time are tip-identical (hash `8dd39f49...`, 17.6ms). C1 text target (stitch >= -3% vs stockMT) is **not** met — measured honestly: parallel entropy took stitch text16 177->88ms, but parse+split+validate floors keep it off stock chunked. No default impact.
 
-Forced 4MiB chunks + stitch, delta vs Apple (≤0 pass), dual all 1:
+## C2 — measured un-routing (LANDED, per class)
 
-| tile | e01 | e05 | e09 |
-|---|---|---|---|
-| p7-8m / p7-64m | 0 / 0 | 0 / 0 | 0 / 0 |
-| p64k-8m / p64k-64m | 0 / 0 | 0 / 0 | 0 / 0 |
-| p1024k-8m / p1024k-64m | 0 / 0 | −1 / −1 | 0 / 0 |
-| longrep5m-12m | 0 | +8 | −10 |
-| pool393k (READJ11-style, 1.9% corrupt) 16m/64m | pass | pass | pass |
-| text16m / rand8m | ≪0 / 0 | ≪0 / 0 | ≪0 / 0 |
-| mutp1m-64m (0.1% flips) | −2370 | +7.0MB (old-chunked class) | −2068 |
+Dispatch now: env `LZMESH_MT_STITCH=1` keeps RAM10 force-stitch (all non-long-repeat classes, geo_shape). Env unset: stock geometry runs with class outputs (`lzmesh_mt_geometry2`: cls 1 periodic / 2 long-period / 3 long-repeat + long-period mean-permille/gcd via `lzmesh_mt_long_period_info`, routing verdicts unchanged at every level); un-route to stitch only where ladder proved **<=Apple AND faster than routed-ST**:
 
-Baseline (tip, forced chunked, no stitch) for reference: p1024k-64m e05 +7.5MB, p7-64m +405B, longrep e05 +7.3MB (RAW collapse).
+| class | decision | evidence |
+|---|---|---|
+| periodic (cls1) | **un-routed, e01/e05/e09** | p7-64m delta 0 all levels; default 11.3/25.1/18.7ms vs ST 31.6/33.1/32.3ms |
+| pool signature (cls2, mean_pm in [960,990), gcd<1MiB) | **un-routed, e01/e05 only** | pool393k-64m default 176.7/273.6ms vs ST 450/941ms; deltas -60.7KB/-38.6KB vs Apple. Census pool tiles measure mean~980, ladder pools 962; heavier pool (mean 928) measured +2478B over Apple at e05 -> stays routed by the 960 floor. e09: stock chunked retained (149ms vs stitch 272ms; detector does not route pool whole at e09) |
+| pure long-period (mean~1000: p64k/p1024k) | stays routed whole | stitch slower at e01 (23.7 vs 11.9) and e09 (71 vs 25); p64k slower all levels; noisy-period (mutp) e05 stitch +13.9MB over Apple. p1024k e05 alone wins (38 vs 50ms) but class is heterogeneous -> no blanket un-route |
+| long-repeat (cls3) | stays routed whole | RAM10 census 85 viols under stitch; ladder longrep e05 +8B |
 
-Determinism: cli md5 identical across workers 1/2/4/8 on p1024k-8m/text16m/p64k-8m × e01/e05/e09 (stitch serial over canonical geometry).
+Internal-unroute stitch decline now falls back to **whole-stream** (tip routed bytes), not chunked geo_shape — chunked output on periodic/pool could exceed Apple. Env-force path keeps RAM10 chunked fallback.
 
-## Gates
+### C2 gates
 
-- Root `make test`: ROOT-TEST-GREEN (rc=0).
-- ASan (`-fsanitize=address` batch_driver rebuild): mt manifest × {64KiB, 1MiB} chunks + stitch, e00/e01/e05/e09: 0 sanitizer errors, 0 breaks (40+30 cells). Earlier ASan bad-free in `h3_split` (memo ownership) fixed by `lzmesh_r10_memo_reset`. Two real stitch bugs found by ASan/dual-decode and fixed: `extend(need=mlen)` vacuous verification (now `need=0` in recovery + validation) and iterator litrun double-subtraction (now absolute positions).
-- Census subset (batch_driver rebuilt from WT lib, parent manifests + apple.json cache, NULL scratch — see note): 2620 cells (mt 40 + pool64 4 + large 160 + tierA 240 + waraw 672 + full 1504), **default 0 viols / stitch 0 viols / 0 new viols** after the long-repeat gate. Full detector bypass initially produced 85 new waraw violations (all `wrtwq*` long-repeat class) — gated to stay routed whole, rerun clean.
-  - Note: freshly built batch_driver at tip segfaults with the compat-size cached scratch under MT worker workspace borrow (`lzm_ws_alloc_locked` heap overflow, reproduces on unmodified tip lib; parent prebuilt binary unaffected). Census here used a scratch copy of batch_driver.c passing NULL encode scratch (bytes identical by S4 contract). Flagged for parent: tip-level issue, not stitch-related.
-- Perf (Stage C): **FAIL** (below). Default flip therefore withheld; stitch stays env-gated.
+- Ladder default (39 cells, dual + Apple sizes): breaks 0; viols = pool-8m e01 +71B (invented tile, tip default also +71B — pre-existing, unchanged). Pool393k e01/e05 changed to stitch bytes (deltas above), all else tip-identical sizes.
+- Risk census (93 synthetic cells: periods 7..5MiB x flip rates {0, 0.1%, 1%, 1/256, 1/64} + generated pools, dual): breaks 0. Viols 4, all pre-existing non-C2 paths verified by detector trace: rp100-f1pc e09 / rp4096-f1pc e09 / rp4096-f1div64 e09 = stock chunked (cls0, mean 977-979 but level gate excludes e09 stitch), rp1048576-f01pc e01 = ST itself (default==ST bytes). No C2-caused viol; heavy pool (mean 928) correctly routed after band floor.
+- Airbench corpora (54 files x e00/e01/e05/e09 = 216 cells, dual): 0 viols, 0 breaks (run pre-band-tightening with superset stitch; tightening only returns pm<960 cells to whole-stream).
+- **Official 3139 census not rerun**: corpus inputs vanished mid-lane in parent scratch cleanup (readj3 manifests/apple.json, perfram10 probe dir, airbench corpora, finalcensus results all deleted between execs). Substituted the three censuses above (348 dual cells vs live Apple). Parent must rerun full 3139 at merge; RAM10's 2620-cell env-stitch subset (0 viols with periodic+long-period bypassed) is supporting evidence for the periodic un-route specifically.
+- Determinism default w1..8: 12/12 (p7/pool393k/text16/p1024k).
+- Root test green; ASan clean (above). Driver used NULL scratch throughout (RAM10 tip scratch-segfault note; ccfix2 not landed on this base — single-file diff applies cleanly on rebase).
 
-## Stage C — perf (FAIL, measured under load 16–19 on 18 cores; direction is consistent across rounds)
+## C3 — seal mode: NOT implemented (no evidence it matters)
 
-- p1024k-64m e05: ST-routed whole 65–116ms vs stitch MT 93–172ms interleaved ABBA (6 rounds) — stitch ≈1.4× *slower*, target was ≥3× faster. Root causes: serial validation memcmp, keep-best double measure (split + NULL-multi probe ×2 arms + emit), chunk0 two-pass measures, period-estimate scan, and single-threaded global emit replacing parallel per-chunk emits. (Pre-S1 ST was 245–575ms; post-S1 ST tile is 54ms unloaded, so the ≥3× target's premise shrank — Opus W5.)
-- Retained-MT text16m e05: stock chunked 21–25ms vs stitch 170–193ms (8× slower) — serial emit + repeated measures dominate general cells. Gate was ≥−3%.
-- Serial fraction: extension memcmp itself is small (≤10ms/64MiB class); the serial cost is emit-side (validation + measures + single-thread multi), not the stitch walk. A perf lane would need design step 3 (parallel per-block entropy with precomputed incoming recents, memo reuse from measure probes, validate-touched-only) before any default flip.
+Token-cap decline (524288 toks/chunk) verified live: forced 8MiB chunks on dense16 (alphabet-4 random) -> stitch declines (`fail=1 nm=0`) -> stock chunked fallback, dual-decode correct. On stitch-eligible classes declines do not occur: un-routed periodic/pool chunks carry far fewer toks (match-rich), and dense/non-matching inputs never take the stitch geometry (long_repeat/cls3 or stock chunked) in default or env modes. Seal mode would only change which correct bytes/speed a decline falls back to on classes that stay chunked anyway. Revisit only if census shows cap declines on periodic/pool cells.
 
-## Stage B decision
+## Env flag lifecycle
 
-Un-routing **withheld**: periodic/longrep-e01/e09 classes are proven size-correct under stitch (ladder + census subset), but Stage C perf fails and longrep e05 (+8B synthetic) / mutated-periodic e05 remain. Stitch stays behind `LZMESH_MT_STITCH=1` with `lzmesh_mt_long_repeat` gated routed-whole inside the bypass. Production routing and default bytes are unchanged from tip.
+- `LZMESH_MT_STITCH=1`: RAM10 force-stitch experiment path (unchanged semantics incl. chunked fallback). Unset (default): internal per-class routing above. `=0`/other: same as unset (internal) — note the flag is now an opt-in override, not the gate.
+- `LZMESH_R11_PAR=0`: serial stitch entropy (debug/A-B). Unset: parallel when workers>1.
+- `LZMESH_R11_TIME=1`: phase timers + R11CLS class trace (stderr).
+- `LZMESH_MT_DISABLE`, `LZMESH_MT_CHUNK`, `LZMESH_MT_WORKERS`: unchanged.
 
-## Known residuals
+## Residuals / next steps
 
-- longrep e05 +8B on synthetic tile (chunk0 fixpoint cut-scheduling luck vs whole build's fuller fixpoint); e01/e09 pass.
-- Mutated-periodic e05 (0.1% flips at P=1MiB): stitch neutral vs old chunked (8.4MB vs Apple 1.4MB) — non-first primed discovery still eviction-delayed; needs Opus #2 heads-only priming (Stage B+ candidate, low risk per design note).
-- Synthetic pool-8m (invented tile): e01 +96 / e05 +29 (whole-stream also +71 on e01 for this tile); READJ11-style pool tiles pass all levels.
+- Official 3139 census rerun at parent merge (inputs lost mid-lane; see above). Pool band [960,990) is the main census-risk item; periodic un-route backed by RAM10 subset census.
+- Pure long-period e05 (p1024k: stitch 38ms vs ST 50ms) is a measured opportunity blocked by class heterogeneity (p64k slower, mutp e05 size fail). Needs a pure-vs-noisy discriminator (mean_pm==1000 exact?) + mutp-class census evidence, or heads-only priming (RAM10 Opus #2) for noisy e05.
+- Text16-class stitch floor (parse fixpoint + split + validate) keeps stitch off retained-MT classes; no default impact.
+- Scratch-size query unchanged: geo_shape chunk formula identical, whole/chunked bounds maxed; stitch transient allocs fall back per-allocation to real allocator per S4 contract on overflow (unit tests green incl. exact-scratch cases).
