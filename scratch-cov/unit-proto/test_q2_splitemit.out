@@ -1,6 +1,0 @@
-PASS  splitemit-huf seed=deadbeef n=32768
-PASS  splitemit-huf seed=deadbeef n=65537
-PASS  splitemit-huf seed=11111111 n=32768
-PASS  splitemit-huf seed=11111111 n=65537
----
-q2-splitemit: pass=4 fail=0

@@ -1,8 +1,0 @@
-note  load-diff checked=24777
-PASS  load-diff
-note  heq-diff checked=864000
-PASS  heq-diff
-PASS  exact-alloc
-PASS  guard-page
-PASS  i5heq-edges
-wordload: pass=5 fail=0
