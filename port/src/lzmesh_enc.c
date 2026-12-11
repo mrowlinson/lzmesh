@@ -1224,18 +1224,84 @@ static uint32_t lzmesh_u4_kraft16(const unsigned char *lens, unsigned nsym);
  * (wbound <= 9): exact PM@10 applies only for 2..64 live
  * symbols, retaining ~96-100% of the naive-D battery gain at
  * <= +1% measured encode time. Above 64 stock runs unchanged. */
-#if LZMESH_RESEARCH
-static int lzmesh_pr3_huf_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_PR3_HUF");
-        init = 1;
-        on = (e == NULL || atoi(e) != 0);
+/* Cached env-gate bodies (formerly 28 hand-copied RESEARCH/else
+ * pairs): A default-on, off iff env=="0"; AI = A always_inline;
+ * B on iff env set; C on iff env unset or atoi!=0; D = C but
+ * empty env counts as on; E on iff env set and atoi!=0;
+ * F raw atoi value, unset=1. Sites keep literal #if/#else/#endif
+ * (directives cannot live inside a macro body); else-arm macros
+ * return the former constants. */
+#define LZ_GATE_BODY_A(FN, ENV) static int FN(void) { \
+    static int init = 0, on = 1; \
+    if (!init) { \
+    const char *e = getenv(ENV); \
+    init = 1; \
+    on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1); \
+    } \
+    return on; \
     }
-    return on;
-}
+#define LZ_GATE_BODY_AI(FN, ENV) static inline __attribute__((always_inline)) int FN(void) { \
+    static int init = 0, on = 1; \
+    if (!init) { \
+    const char *e = getenv(ENV); \
+    init = 1; \
+    on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1); \
+    } \
+    return on; \
+    }
+#define LZ_GATE_BODY_B(FN, ENV) static int FN(void) { \
+    static int init = 0, on = 0; \
+    if (!init) { \
+    init = 1; \
+    on = (getenv(ENV) != NULL); \
+    } \
+    return on; \
+    }
+#define LZ_GATE_BODY_C(FN, ENV) static int FN(void) { \
+    static int init = 0, on = 1; \
+    if (!init) { \
+    const char *e = getenv(ENV); \
+    on = (e == NULL || atoi(e) != 0); \
+    init = 1; \
+    } \
+    return on; \
+    }
+#define LZ_GATE_BODY_D(FN, ENV) static int FN(void) { \
+    static int init = 0, on = 1; \
+    if (!init) { \
+    const char *e = getenv(ENV); \
+    init = 1; \
+    on = (e == NULL || e[0] == '\0') ? 1 : atoi(e) != 0; \
+    } \
+    return on; \
+    }
+#define LZ_GATE_BODY_E(FN, ENV) static int FN(void) { \
+    static int init = 0, on = 0; \
+    if (!init) { \
+    const char *e = getenv(ENV); \
+    init = 1; \
+    on = (e != NULL && atoi(e) != 0); \
+    } \
+    return on; \
+    }
+#define LZ_GATE_BODY_F(FN, ENV) static int FN(void) { \
+    static int init = 0, on = 1; \
+    if (!init) { \
+    const char *e = getenv(ENV); \
+    on = (e == NULL) ? 1 : atoi(e); \
+    init = 1; \
+    } \
+    return on; \
+    }
+#define LZ_GATE_RET1(FN) static int FN(void) { return 1; }
+#define LZ_GATE_RET0(FN) static int FN(void) { return 0; }
+#define LZ_GATE_RET1I(FN) \
+    static inline __attribute__((always_inline)) int FN(void) { return 1; }
+
+#if LZMESH_RESEARCH
+LZ_GATE_BODY_C(lzmesh_pr3_huf_on, "LZMESH_PR3_HUF")
 #else
-static int lzmesh_pr3_huf_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_pr3_huf_on)
 #endif
 
 /* Caller scratch sizes for lzmesh_u4_build (PERF: carve from u1 scratch;
@@ -5457,17 +5523,9 @@ static size_t lzmesh_u18_g1_short_emit(uint8_t *dst, size_t dst_capacity,
  * keeps the stock u18 path byte-identical. Research kill-switch
  * LZMESH_R1_BRIDGE (default 1) for same-binary toggle audits. */
 #if LZMESH_RESEARCH
-static int lzmesh_r1_bridge_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_R1_BRIDGE");
-        on = (e == NULL) ? 1 : atoi(e);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_F(lzmesh_r1_bridge_on, "LZMESH_R1_BRIDGE")
 #else
-static int lzmesh_r1_bridge_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_r1_bridge_on)
 #endif
 static int lzmesh_r1_bridge_admits(const uint8_t *src, size_t size,
                            int level) {
@@ -6317,17 +6375,9 @@ static int lzmesh_t2_u21_gen_veto(const uint8_t *src, size_t size) {
  * (s11 e01 IDENT via u21), L5 has its own T2 veto. Size<=4096 bounds
  * the O(S*n) match scan. Env LZMESH_VCONSUME_U21VETO=0 restores. */
 #if LZMESH_RESEARCH
-static int lzmesh_vconsume_u21veto_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_VCONSUME_U21VETO");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_vconsume_u21veto_on, "LZMESH_VCONSUME_U21VETO")
 #else
-static int lzmesh_vconsume_u21veto_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_vconsume_u21veto_on)
 #endif
 static int lzmesh_vconsume_u21_newmatch_veto(const uint8_t *src,
                                              size_t size) {
@@ -16628,17 +16678,9 @@ static int lzmesh_i5_on(int level) {
 /* O3 narrow opt-outs (default 1 = narrow on; 0 restores pre-O3 bytes).
  * P2-GETENV: single call site (TMTLO) folded into a cached gate. */
 #if LZMESH_RESEARCH
-static int lzmesh_o3_tmtlo_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_O3_TMTLO");
-        init = 1;
-        on = (e == NULL || e[0] == '\0') ? 1 : atoi(e) != 0;
-    }
-    return on;
-}
+LZ_GATE_BODY_D(lzmesh_o3_tmtlo_on, "LZMESH_O3_TMTLO")
 #else
-static int lzmesh_o3_tmtlo_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_o3_tmtlo_on)
 #endif
 
 /* I5: trace writes to one slot (LZMESH_I5_SLOT; T4: all tables). */
@@ -16843,17 +16885,9 @@ static int lzmesh_veb_tc(void) { return 0; }
  * differs (first-writer-wins on diff-key pairs; same-key untouched).
  * L9-only via i5 call sites. Env LZMESH_F2_KEYED=1 (default 0 = stock). */
 #if LZMESH_RESEARCH
-static int lzmesh_f2_keyed_on(void) {
-    static int init = 0, on = 0; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_F2_KEYED");
-        init = 1;
-        on = (e != NULL && atoi(e) != 0);
-    }
-    return on;
-}
+LZ_GATE_BODY_E(lzmesh_f2_keyed_on, "LZMESH_F2_KEYED")
 #else
-static int lzmesh_f2_keyed_on(void) { return 0; }
+LZ_GATE_RET0(lzmesh_f2_keyed_on)
 #endif
 /* F3 store-gate v2 (ROUND-F3; lane BED-STORECTX + killer-pair narrow).
  * Skip h3 small-table diff-key overwrite iff incoming is at take-start
@@ -16865,17 +16899,9 @@ static int lzmesh_f2_keyed_on(void) { return 0; }
  * slots always store; same-key untouched; big table untouched. L9-only.
  * Env LZMESH_F3_STOREG=1 (off default; ON for ship per battery). */
 #if LZMESH_RESEARCH
-static int lzmesh_f3_storeg_on(void) {
-    static int init = 0, on = 0; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_F3_STOREG");
-        init = 1;
-        on = (e != NULL && atoi(e) != 0);
-    }
-    return on;
-}
+LZ_GATE_BODY_E(lzmesh_f3_storeg_on, "LZMESH_F3_STOREG")
 #else
-static int lzmesh_f3_storeg_on(void) { return 0; }
+LZ_GATE_RET0(lzmesh_f3_storeg_on)
 #endif
 /* P30-CHAIN: W9 qpick/qtrace/taketrace + walk + qlink deleted. Chain
  * dead: qlink never written since P23 V5 (w9_prev_record deleted);
@@ -16963,17 +16989,9 @@ static uint32_t lzmesh_f1_tmlen(void) { return 3u; }
 
 /* P2-GETENV: cached span-path gates (read-once-at-first-call). */
 #if LZMESH_RESEARCH
-static int lzmesh_upins_lega_on(void) {
-    static int init = 0, on = 0;
-    if (!init) {
-        const char *e = getenv("LZMESH_UPINS_LEGA");
-        init = 1;
-        on = (e != NULL && atoi(e) != 0);
-    }
-    return on;
-}
+LZ_GATE_BODY_E(lzmesh_upins_lega_on, "LZMESH_UPINS_LEGA")
 #else
-static int lzmesh_upins_lega_on(void) { return 0; }
+LZ_GATE_RET0(lzmesh_upins_lega_on)
 #endif
 /* P23-MIRROR V5b: lzmesh_u9_skipsites_on deleted (only caller was the
  * span s2 U9 arm, removed above). git history restores it. */
@@ -17501,43 +17519,19 @@ static void lzmesh_t4_free(lzmesh_t4_q *q) {
     q->cap = 0u;
 }
 #if LZMESH_RESEARCH
-static int lzmesh_t4_lag_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_T4_LAG");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_t4_lag_on, "LZMESH_T4_LAG")
 #else
-static int lzmesh_t4_lag_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_t4_lag_on)
 #endif
 #if LZMESH_RESEARCH
-static int lzmesh_t4_peekdrain_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_T4_PEEKDRAIN");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_t4_peekdrain_on, "LZMESH_T4_PEEKDRAIN")
 #else
-static int lzmesh_t4_peekdrain_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_t4_peekdrain_on)
 #endif
 #if LZMESH_RESEARCH
-static int lzmesh_t4_sbduel_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_T4_SBDUEL");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_t4_sbduel_on, "LZMESH_T4_SBDUEL")
 #else
-static int lzmesh_t4_sbduel_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_t4_sbduel_on)
 #endif
 /* T4: L9 hash-chal sb-duel: 4*Dlen - Dsb - 4 > 0 (strict; ties stay).
  * LANE-T4: 397/397 agree-chals sb-win, 1254/1254 agree-directs
@@ -17557,30 +17551,14 @@ static int lzmesh_t4_hash_win(int level, uint32_t hlen, uint32_t hdist,
     return lzmesh_u3_score(hlen, hdist, litrun + 1u) > sc;
 }
 #if LZMESH_RESEARCH
-static int lzmesh_t4_h3_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_T4_H3");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_t4_h3_on, "LZMESH_T4_H3")
 #else
-static int lzmesh_t4_h3_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_t4_h3_on)
 #endif
 #if LZMESH_RESEARCH
-static int lzmesh_t4_peek_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_T4_PEEK");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_t4_peek_on, "LZMESH_T4_PEEK")
 #else
-static int lzmesh_t4_peek_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_t4_peek_on)
 #endif
 /* LG2: r0-win peek-store suppressed unconditionally (see F3 site). */
 /* U3: short-NEW-FAR take span immediate (LANE-U3). Default K=3
@@ -17768,17 +17746,9 @@ static int lzmesh_f1fix_interperiod(const uint8_t *src, size_t size,
  * All other J4 gates unchanged (hash-only cur, litrun>=1, short,
  * dist+8<=pos, litrun cap). */
 #if LZMESH_RESEARCH
-static int lzmesh_wpins_l9j4_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_WPINS_L9J4");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_wpins_l9j4_on, "LZMESH_WPINS_L9J4")
 #else
-static int lzmesh_wpins_l9j4_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_wpins_l9j4_on)
 #endif
 /* WPINS L1-J4-long (experimental): allow J4 backext for long takes on
  * L1 (s01-n100000sp e01: D3-shadow miss@33294, long (179,17028)@33295;
@@ -17786,17 +17756,9 @@ static int lzmesh_wpins_l9j4_on(void) { return 1; }
  * finder miss, NOT the principled fix (w-store owns D3-continue).
  * Default ON for battery screen; ship iff NEW 0. */
 #if LZMESH_RESEARCH
-static int lzmesh_wpins_l1j4long_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_WPINS_L1J4LONG");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_wpins_l1j4long_on, "LZMESH_WPINS_L1J4LONG")
 #else
-static int lzmesh_wpins_l1j4long_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_wpins_l1j4long_on)
 #endif
 
 /* === M4 L9 duel: +1-rep MATH + +2 leg (owner: M4; LANE-M4) ===
@@ -17810,17 +17772,9 @@ static int lzmesh_wpins_l1j4long_on(void) { return 1; }
  * +2: J3's p2_win at L9 (rep0-only; +1 legs lost first). n2 is
  * table-independent; the consumed P+1 lit is direct-stored. */
 #if LZMESH_RESEARCH
-static int lzmesh_m4_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_M4_DUEL");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_m4_on, "LZMESH_M4_DUEL")
 #else
-static int lzmesh_m4_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_m4_on)
 #endif
 /* U8: L9 challenger peeks see past the +9 tail bar (LANE-U8).
  * L9 ONLY (L1/L5 byte-identical by gate). Env LZMESH_U8_RELAX=0
@@ -17831,17 +17785,9 @@ static int lzmesh_m4_on(void) { return 1; }
  * Cur probes keep the bar (T2 load-bearing); width safety from
  * each caller's own guard (rep 2/4, slot 7/5/3). */
 #if LZMESH_RESEARCH
-static int lzmesh_u8_relax_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_U8_RELAX");
-        on = (e == NULL || atoi(e) != 0);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_C(lzmesh_u8_relax_on, "LZMESH_U8_RELAX")
 #else
-static int lzmesh_u8_relax_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_u8_relax_on)
 #endif
 /* HOT-S2d-i5m: O4 rep-M guard DELETED (A-8 O4-SAFE + writer A/B
  * guard-off FULL 12784/0; lzmesh_o4_on + LZMESH_O4_REPM retired). */
@@ -17853,40 +17799,19 @@ static int lzmesh_m4_rep_win(uint32_t clen, uint32_t cdist,
 
 /* P2-GETENV: cached parse/build trace gates (read-once-at-first-call). */
 #if LZMESH_RESEARCH
-static int lzmesh_t4_trace_on(void) {
-    static int init = 0, on = 0;
-    if (!init) {
-        init = 1;
-        on = (getenv("LZMESH_T4_TRACE") != NULL);
-    }
-    return on;
-}
+LZ_GATE_BODY_B(lzmesh_t4_trace_on, "LZMESH_T4_TRACE")
 #else
-static int lzmesh_t4_trace_on(void) { return 0; }
+LZ_GATE_RET0(lzmesh_t4_trace_on)
 #endif
 #if LZMESH_RESEARCH
-static int lzmesh_wpins_j4trace_on(void) {
-    static int init = 0, on = 0;
-    if (!init) {
-        init = 1;
-        on = (getenv("LZMESH_WPINS_J4TRACE") != NULL);
-    }
-    return on;
-}
+LZ_GATE_BODY_B(lzmesh_wpins_j4trace_on, "LZMESH_WPINS_J4TRACE")
 #else
-static int lzmesh_wpins_j4trace_on(void) { return 0; }
+LZ_GATE_RET0(lzmesh_wpins_j4trace_on)
 #endif
 #if LZMESH_RESEARCH
-static int lzmesh_f1_dbg_on(void) {
-    static int init = 0, on = 0;
-    if (!init) {
-        init = 1;
-        on = (getenv("LZMESH_F1_DBG") != NULL);
-    }
-    return on;
-}
+LZ_GATE_BODY_B(lzmesh_f1_dbg_on, "LZMESH_F1_DBG")
 #else
-static int lzmesh_f1_dbg_on(void) { return 0; }
+LZ_GATE_RET0(lzmesh_f1_dbg_on)
 #endif
 /* WA-TILED (exactall-wa3, from wa2 Step3 prototype): online
  * spend-budget block tiling in the L1/L9 parse. The oracle parses
@@ -17973,17 +17898,9 @@ lzmesh_r17_yf_mark(unsigned char *d, size_t n) {
  * 2 = TEMP full-3tier+marks (elision-red pre-fix, Q-5); 3 = TEMP
  * h12+marks (S2c tier-split bisect). L9-only. */
 #if LZMESH_RESEARCH
-static int lzmesh_hot_bf_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
-        const char *e = getenv("LZMESH_HOT_BF");
-        on = (e == NULL) ? 1 : atoi(e);
-        init = 1;
-    }
-    return on;
-}
+LZ_GATE_BODY_F(lzmesh_hot_bf_on, "LZMESH_HOT_BF")
 #else
-static int lzmesh_hot_bf_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_hot_bf_on)
 #endif
 /* HOT-S2b-off1: backfill insert with skip-if-newer guard per tier.
  * Same slots/values as lzmesh_i5_direct (fast + tail + h1 + trace
@@ -24435,17 +24352,9 @@ typedef struct {
  * SHIPPED default 1 (s14 + s15 IDENT, s05/s15-blk0 EXACT, s09 ndiff-3,
  * s00/s06/V1-cells/EVO-neutral; full-4sel NEW 0). */
 #if LZMESH_RESEARCH
-static int lzmesh_f1_on(void) {
-    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_F1_RECUT");
-        init = 1;
-        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
-    }
-    return on;
-}
+LZ_GATE_BODY_A(lzmesh_f1_on, "LZMESH_F1_RECUT")
 #else
-static int lzmesh_f1_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_f1_on)
 #endif
 
 /* YF: L9 walk-phase reset at H3 cuts (LANE-Y-E09FINDER). L9 twin of F1
@@ -24456,17 +24365,9 @@ static int lzmesh_f1_on(void) { return 1; }
  * 16->12 NEW 0 (flips s05/s09big/s14/s15 e09).
  * LZMESH_YF_L9CUT=0 disables (default 1 = ship). */
 #if LZMESH_RESEARCH
-static int lzmesh_yf_l9cut_on(void) {
-    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_YF_L9CUT");
-        init = 1;
-        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
-    }
-    return on;
-}
+LZ_GATE_BODY_A(lzmesh_yf_l9cut_on, "LZMESH_YF_L9CUT")
 #else
-static int lzmesh_yf_l9cut_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_yf_l9cut_on)
 #endif
 
 /* YF: h3 source-gate (LANE-Y-E09FINDER). h3-tier take requires S
@@ -24480,19 +24381,9 @@ static int lzmesh_yf_l9cut_on(void) { return 1; }
  * LZMESH_YF_SVISG=0 disables (default 1 = ship). L9-only. */
 /* R2-ENC9 A4: fuse (matches fwd decl; was outline x2 in parse). */
 #if LZMESH_RESEARCH
-static inline __attribute__((always_inline)) int lzmesh_yf_svisg_on(void) {
-    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_YF_SVISG");
-        init = 1;
-        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
-    }
-    return on;
-}
+LZ_GATE_BODY_AI(lzmesh_yf_svisg_on, "LZMESH_YF_SVISG")
 #else
-static inline __attribute__((always_inline)) int lzmesh_yf_svisg_on(void) {
-    return 1;
-}
+LZ_GATE_RET1I(lzmesh_yf_svisg_on)
 #endif
 
 /* V-PINS: L9 mid-sea-cut path. LZMESH_VPINS_L9MID=0 disables (baseline).
@@ -24502,17 +24393,9 @@ static inline __attribute__((always_inline)) int lzmesh_yf_svisg_on(void) {
  * Entry L5-identical (last-take L<=3, rem>=9, multi-tail); re-parse
  * fixpoint stays L5-only (T2-3a walk-phase; unbedded for L9). */
 #if LZMESH_RESEARCH
-static int lzmesh_vpins_l9mid_on(void) {
-    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_VPINS_L9MID");
-        init = 1;
-        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
-    }
-    return on;
-}
+LZ_GATE_BODY_A(lzmesh_vpins_l9mid_on, "LZMESH_VPINS_L9MID")
 #else
-static int lzmesh_vpins_l9mid_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_vpins_l9mid_on)
 #endif
 
 /* Z-E01PAIR: L1 cut-reset (default on; =0 restores baseline). F1-style
@@ -24522,62 +24405,30 @@ static int lzmesh_vpins_l9mid_on(void) { return 1; }
  * (s12-n65536/s13-n65535 e01: filler=cut0, oracle takes 44/76 lits later,
  * port jumps over). Bedded: both cells byte+takes IDENT. */
 #if LZMESH_RESEARCH
-static int lzmesh_ze01_l1cut_on(void) {
-    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_ZE01_L1CUT");
-        init = 1;
-        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
-    }
-    return on;
-}
+LZ_GATE_BODY_A(lzmesh_ze01_l1cut_on, "LZMESH_ZE01_L1CUT")
 #else
-static int lzmesh_ze01_l1cut_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_ze01_l1cut_on)
 #endif
 
 /* AA-E01BIG: genuine L1 fixpoint (default on; =0 keeps pass-1 cuts). */
 #if LZMESH_RESEARCH
-static int lzmesh_aae01big_fixpt_on(void) {
-    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_AAE01BIG_FIXPT");
-        init = 1;
-        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
-    }
-    return on;
-}
+LZ_GATE_BODY_A(lzmesh_aae01big_fixpt_on, "LZMESH_AAE01BIG_FIXPT")
 #else
-static int lzmesh_aae01big_fixpt_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_aae01big_fixpt_on)
 #endif
 
 /* AA-E01BIG: V1 padsim on H3 path (default on; =0 V2small-only). */
 #if LZMESH_RESEARCH
-static int lzmesh_aae01big_v1h3_on(void) {
-    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_AAE01BIG_V1H3");
-        init = 1;
-        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
-    }
-    return on;
-}
+LZ_GATE_BODY_A(lzmesh_aae01big_v1h3_on, "LZMESH_AAE01BIG_V1H3")
 #else
-static int lzmesh_aae01big_v1h3_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_aae01big_v1h3_on)
 #endif
 
 /* Y-E01QUAD: L1 mid-sea twin gate (default on). */
 #if LZMESH_RESEARCH
-static int lzmesh_yquad_l1mid_on(void) {
-    static int init = 0, on = 1; /* P2-GETENV: cached (was per-call) */
-    if (!init) {
-        const char *e = getenv("LZMESH_YQUAD_L1MID");
-        init = 1;
-        on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1);
-    }
-    return on;
-}
+LZ_GATE_BODY_A(lzmesh_yquad_l1mid_on, "LZMESH_YQUAD_L1MID")
 #else
-static int lzmesh_yquad_l1mid_on(void) { return 1; }
+LZ_GATE_RET1(lzmesh_yquad_l1mid_on)
 #endif
 
 /* Y-E01QUAD: L1 seacut remain gate. Fire mid-sea cut iff spend-remain
