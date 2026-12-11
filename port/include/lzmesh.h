@@ -81,7 +81,18 @@
  * RAW block + END) a valid call never returns 0: if the compressed
  * form does not fit its working room, the RAW form is returned.
  * src_size above 0x7FFFFFFF is not encodable (returns 0).
- * Thread-safe: concurrent encodes/decodes share no mutable state.
+ * Parallel chunked encode (PERFMT2): inputs >= 8MiB are encoded as
+ * independent chunks in parallel (chunk 0 stock whole-stream
+ * semantics, later chunks non-first with dictionary priming;
+ * geometry derived only from input size/level/content scan).
+ * Output bytes are identical regardless of worker/thread count.
+ * In the chunked path dst is written only on success: if
+ * dst_capacity cannot hold the chunked total the call returns 0
+ * with dst untouched (never partial). Below 8MiB, bytes are the
+ * unchanged whole-stream form. The caller scratch buffer is not
+ * used by the encoder internals in either path.
+ * Thread-safe: concurrent encodes/decodes share no mutable state
+ * (chunked encodes serialize their internal pool jobs).
  * Stack: encode may use up to ~400KB on some inputs (measured worst
  * static nesting); call it on threads with at least 512KB stacks
  * (1MB+ recommended). Decode stack use is small (<64KB).
