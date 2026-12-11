@@ -1,224 +1,90 @@
-# CCTESTS lane report — test-suite consolidation (ccE §2 plan)
+# READJ-perfRAM9 — MT periodic size-gap diagnosis (S0) + ST long-match early-out (S1) + format probes (S2a) + S2b design
 
-Branch `lanes/cctests` off `95f2faf53` (readj11 tip). Tests only:
-`git diff 95f2faf53..HEAD --stat -- port/src` is empty (no codec
-change), battery harness untouched.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram9/wt/r`, branch `lanes/perfRAM9` off tip `95f2faf53`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram9/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/`).
+- Diff: `port/src/lzmesh_enc.c` only (+107/-5). No MT geometry/routing, priming, Huffman emit, decoder, or API changes.
+- Design source: Opus note `lane-scratch/parent-verify/pivot/opus-response-mtperiodic.md`; readj4/readj7 REPORTs read in full. Brief assumptions corrected by S0 evidence below (headline: primed candidates are evaluated and do win — the zero-win prediction is false; eviction-delayed discovery + per-chunk framing are the mechanisms).
 
-## Headline numbers
+## S0 — instrument + reconcile (scratch builds only; counters built into a scratch copy of tip enc.c, workers=1)
 
-| metric | value |
-|---|---:|
-| Unit files | 59 → 60 (api_contract moved in) |
-| Files including `test_harness.h` | 58/60 (2 documented exceptions) |
-| Test-C lines, gross scaffold removed at T2 | 862 (18,168 → 17,306 over the original 59) |
-| Test-C lines, net final | 693 saved (18,390 incl. root tests → 17,697 incl. 145-line harness) |
-| Byte-pin check sites migrated | 21 sites in 14 files |
-| Port unit gate | 60/60 files, PASS 1354, FAIL 0, XFAIL 4, XPASS 6, warnings 0 |
-| Root `make test` | `ROOT-TEST-GREEN` (port unit + CLI smoke 10/10) |
+Forced-chunk probes (`LZMESH_MT_CHUNK=4194304`, batch of tip sizes via block walk + instrumented `RAM9_TRACE` build). Effective prime logged at parse entry (`prime` param, virtual size = prime+chunk).
 
-Commits: `1b3c9f95c` T1 zrun fix · `0760aa454`+`c3f1ea14c` T2 harness
-(+gitignore) · `d065f3089`+`ccb058fd3` T3 root consolidation ·
-`d69d73c71` T4 pin migration · this report.
+| cell | geometry | prime eff. | candidates evaluated q<prime (h1+h2 legs) | prime wins | first take in chunk>0 | chunk>0 size |
+|---|---|---|---|---|---|---|
+| p1024k-pure-8m e05 | 2×4MiB | 4MiB | 3,990 | 1 | lit 370,744 then NEW dist=1MiB len=3,823,559 | 370,818B stream |
+| p1024k-pure-64m e05 | 16×4MiB | 4MiB | (identical/chunk) | 1/chunk | lit 370,744 dist=1MiB, all 15 chunks identical | total 6,610,971 (whole 1,048,701) |
+| longrep5m-pure-12m e05 default prime | 3×4MiB | 4MiB (<P) | 5,602 | 0 | none (build declines → RAW chunk) | merged RAW 12,582,918 |
+| longrep5m e05 widened prime (PRIME_MAX=64MiB, REL floor 64MiB) | 3×4MiB | chunk2: 8,388,608 (≥P=5MiB, logged) | 5,225 | 0 | none | identical bytes 12,582,918 |
+| p1024k-pure-8m e01 | 2×4MiB | 4MiB | MX-chain (not counted; take proves) | yes | offset 37 (glob=36), dist=1MiB | 72B |
+| p1024k-pure-8m e09 | 2×4MiB | 4MiB | (slot counters 0 — fused-copy path; take proves) | yes | offset 1 (glob=0), dist=1MiB | 35B |
+| per7-64m e05 forced | 16×4MiB | 4MiB | — | yes at prime+1 | glob=0 dist=7 len=4,194,303 | 440B total (whole 35B) |
+| p64k-pure-8m e05 forced | 2×4MiB | 4MiB | — | yes | glob=0 dist=64KiB at prime+1 | chunk1 COMP 33B |
 
-## T1 — `test_zrun_edge_table.c` (was the only compile-dead file)
+Mechanism (replaces Opus W1/M1 as stated):
 
-RAM2 redesign removed `lzmesh_zedge_t.hit`; struct is now
-`src/size/runs/nruns/runcap/built/failed` (`port/src/lzmesh_enc.c`
-~1639). The 3 `ze.hit == NULL` uses port to OOM/lazy semantics —
-`runs==NULL` alone is a *valid* empty table (no ≥64K run), so:
+1. **No downstream clamp.** Effective prime widens exactly as configured (logged 8,388,608 on longrep chunk2); virtual parse size = prime+chunk; tokens with dist reaching into prime emit normally (p1024k chunk1 COMP block carries dist=1MiB with q<prime).
+2. **Prime candidates are evaluated (thousands/chunk) and do win** — W1's "predicts 0 even at prime=64MiB" is false for p1MiB (1 win/chunk) and as an eval statement everywhere (3,990–5,602 evals/chunk>0).
+3. **Eviction-delayed discovery (e05)**: prime inserts are dense (every position) into single-slot heads (hb=18 → 262,144 slots for a 4MiB chunk). The true predecessor at query offset x was inserted P−x positions before prime end; expected slot clobbers λ=(P−x)/262,144 per leg (h1 for the 7B gram, h2 for the 5B gram; h3's 4,096-slot table never survives). Discovery lands at the first skip-walk landing whose predecessor survives: x=370,744 for P=1MiB (λ≈2.6/leg there; 2,014 landings evaluated before). Longrep P=5MiB: λ≈20/leg → survival ≈0 even with prime≥P — explains byte-identical widened-prime result without any clamp.
+4. **e01/e09 do not suffer it**: e01 MX chains walk `prev[]` into the prime range (first take at offset 37); e09 hb=21 (2M slots, λ≈0.5 → first query wins). Their chunked overhead is framing only (+71B/+34B at 8MiB vs whole).
+5. **Framing M4 confirmed, measured H=27B/chunk** (per7 chunk>0 COMP block: 27B total for ds=4MiB, 1 token; chunk0 34B). C×H at C=16 ≈ 432B ≫ Apple's 125B whole-file overhead at p1MiB-64M → no discovery-only fix passes the per-file gate. Post-bypass (READJ4) per7 chunked = 440B at 64MiB (was 6.3MB pre-bypass at 8MiB): discovery works (glob=0), framing alone loses 405B vs Apple 35B.
 
-- one_case: `size>0 && ze.hit==NULL` → `size>0 && (!ze.built || ze.failed)`
-- run_case: `ze.hit==NULL` → `!ze.built || ze.failed`
-- empty-null: `ze.hit==NULL` → `ze.built && !ze.failed && ze.runs==NULL && ze.nruns==0`
+W7 reconcile (current tip, our p1MiB tile): C=16 exactly (64MiB/4MiB). Chunk0 = whole (1,048,701B: RAW×18 to 1,048,321 + COMP ds=66,059,543 in 289B). Each chunk>0 identical: 370,744 lit bytes (7 RAW blocks ds=361,393 + 9,351 lit bytes inside the 9,390B COMP block) + 1 match → 370,818 stream bytes. Delta = 15×370,818 = 5,562,270; total 6,610,971 ✓ exact. Readj7's 12,544,059 (Δ≈766KB/chunk) was tip `030bb1fa1`-era; current tip delta halved (different landing/eviction outcome + READJ4-era parse). Either way: partial discovery after ~35% of the period, not 0/16 and not 16/16 periods. RAW counts forced p1MiB-64M: 123 RAW + 16 COMP of 139 blocks; per7-64M: 0 RAW, 16 COMP.
 
-Differential intent unchanged (table vs `lzmesh_zrun_edge` over
-every crafted shape + fallback pins). Result: 31 pass / 0 fail.
+### ST profile decomposition (p1MiB-64M tile, whole-stream, tip; counters + phase timers on scratch builds)
 
-## T2 — `port/tests/unit/test_harness.h` (145 lines)
+Tip ST: e05 ≈245ms, e01 ≈229ms, e09 ≈349ms (bench in-process medians, load ~7; readj7's 575ms was pool64-e05, a different input). One token: lit 1,048,575 + NEW dist=1MiB len=66,060,288 (e01 trace). Decomposition:
 
-Codec-free by construction (includes only stdint/stdio/stdlib/
-string; no `lzmesh.h`, no codec calls), so white-box files include
-it *after* `#include "../../src/lzmesh_enc.c"` (or `lzmesh_dec.c`)
-and black-box files after `"lzmesh.h"`. Provides:
+| level | path | span-insert positions/build | extend bytes | entry scans | post-parse |
+|---|---|---|---|---|---|
+| e05 | p23 online parse (`lzmesh_p27_want_online`: first-256KiB repeat rate ≈0 < 0.58 → online; confirmed by spanP23 counter) | 66,060,287 (one `p23_i4_flush` at EOF) | 1×66.06MB ≈2ms | ~0.1ms | ~7ms |
+| e01 | unified parse ×2 (initial + recut reparse) | 66M×2 via `lzmesh_h1_l1_nowin` mx_links | 2×66.06MB ≈4ms | **124ms** WA-TILED `lzmesh_h3_b64ends` pre-scan (L1/L9 only; SWAR but ~25% b64 density → scalar-phase dominated) | ~5ms |
+| e09 | unified parse ×2 | 132,120,574 via `lzmesh_i5_span` | 18 extends ≈4ms | **124ms** same b64ends scan | ~14ms |
 
-- counters `g_pass/g_fail/g_xfail/g_xpass` (unused-marked: a TU
-  using only `t_pass` stays warning-free — the old per-file copies
-  declared only the counters they used);
-- `t_pass/t_fail/t_xfail/t_xpass` with the exact old output dialect
-  (`PASS  %s`, `FAIL  %s :: %s`, …) plus `t_ok/t_bad` aliases;
-- pure rnd helpers (state by pointer, seeds stay in each file):
-  `th_xs32` (13/17/5), `th_rnd64shr11` / `th_rs64shr16` (13/7/17),
-  `th_lcg64shr33` (MMIX), `th_lcg32byte` (1103515245). File-local
-  wrappers keep old names/signatures, so every pinned random
-  stream is bit-identical (verified by the unchanged green runs).
-  Directly migrated: `xs32` in roundtrip/m16_shapep_eb4 (calls
-  renamed); wrappers in fix3/wa103/wa104x2/wa_e05/wa_residual/
-  zrun (xs_next), p2/q2 (xnext), p12/p13/parse_bound (rnd shr11),
-  r105 + p5-g3 (shr16), p4/p5-w3/p6_mcopy/p6_u35acc (lcg64 shr33),
-  wa_b64/wa_regress/wa_residual (lcg32). Left local as
-  stream-unique: pm_diff `xnext` (xorshift64*), p11 `rng_next`
-  (1664525 LCG, in the exception file);
-- `th_alloc(n)` = `malloc(max(n,1))`. The per-file
-  `malloc(n+1024)`/`malloc(n+64)` + oom stanzas were *not*
-  mass-rewritten: sizes, labels and goto-outs differ per file and
-  the stanza is one line each; the helper is available and used
-  where the pin migration added new allocations.
+Ablation (scratch): capping only the stock-L5 `lzmesh_i4_flush` changed nothing (e05 whole never reaches it — online flush `p23_i4_flush` carries the 66M). Opus W5 confirmed in substance: hash inserts inside the long match dominate e05 parse (245ms → 73ms with span cap alone). Lazy evaluation is 0 on this input (clen≥40 gate skips it; lazy counter = 0). Extension memcmp is ~2ms (NEON). Two further ST-parse costs found inside the online parse (e05): sea-eval at the single take ≈26ms, b64blk prefix build (per-byte) ≈18ms→7.7ms after SWAR (below), zedge build ≈6ms, l5vis range-set ≈2.5ms.
 
-Migration categories (mechanical, diff-reviewed per file):
-A) standard `g_*`+`t_pass/t_fail[/xfail/xpass]` (50 files): defs
-deleted, include inserted. B) `t_ok/t_bad` + `t_pass/t_fail`
-*variables* (p12, p13, p6_u35acc, zrun): calls renamed to
-`t_pass/t_fail`, variables to `g_pass/g_fail`. C) prefixed
-helpers (p5 `w3_ok/w3_bad`, p6_mcopy `mc_ok/mc_bad`): renamed to
-harness names. D) `test_pm_diff.c`: aggregate-counter design kept
-(100k cases, MM diagnostics); only the 3 final verdict printfs
-became `t_fail/t_pass` (exit codes unchanged).
+## S1 — ST sufficient-length early-out: interior-insert cap (LANDED)
 
-Documented exceptions (local scaffold kept, still inventoried):
-`test_concurrency.c` — its `t_fail` is mutex-protected (threaded
-reporters); the harness `t_fail` is not thread-safe, and the file
-has no `t_pass`. `test_p11_sb_clz.c` — custom 4-arg
-`t_fail(name, dist, got, want)` signature reporting numeric
-dist-split triples; harness `t_fail` has a different signature.
+Implemented as insert-cap only (no extension early-out; extension measured at ~2ms, not the cost):
 
-`.gitignore` gained `!port/tests/unit/test_harness.h` (the stock
-`test_*` ignore pattern swallowed the header on first commit).
+- `LZMESH_RAM9_SPAN_MIN 65536` / `LZMESH_RAM9_SPAN_KEEP 32` (top of `lzmesh_enc.c`): catch-up spans longer than 64KiB insert only first/last 32 positions. Rationale in-code: a >64KiB take already saved ≥64KiB of literals for one ~10B token (tok byte + len/dist escapes, `lzmesh_h3_tok_esc` cost model), so interior rehashing is pure cost; visited-marks (`l5vis` range-set, i5v) are kept whole so window/flood logic downstream sees stock visited state.
+- Sites (every span-flush loop): stock `lzmesh_i4_flush`, online `p23_i4_flush`, `lzmesh_h1_catchup` (nowin split + stock loop), `lzmesh_i5_catchup` (L1 loop + L9 split `lzmesh_i5_span` calls on sub-ranges; per-position gate logic inside `i5_span` unchanged for kept positions).
+- SWAR b64blk prefix build in `p23_parse_L5_online` (profile-found second cost): identical per-64B counts via `lzmesh_h3_b64hi` popcounts on full blocks + scalar tail. Behavior-identical by construction (same counts, same tail fill).
 
-## T3 — root `tests/` consolidation
+Results:
 
-Coverage diff, root `tests/test_roundtrip.c` (131L, CHECK-macro,
-5 corpora × 4 levels) vs port `test_roundtrip.c` (529L, 21 shapes
-× 4 levels + det/scratch/undersize/refusal/comp-emit/invalid):
+- **Periodic ST**: p1MiB-64M whole-stream e05 **245ms → 54ms median** (target ≤60ms ✓; ABBA paired vs tip −78%), e01 229→~140ms, e09 349→~143ms (e01/e09 floor = pre-existing 124ms b64ends entry scan, out of S1 scope, flagged for parent). Sizes **byte-identical** to tip on the tile at all levels (cmp).
+- **Census subset** (full+waraw+large+pool64+tierA+mt manifests, `batch_driver dual --full`, tip vs WT built at same tip): **2,620 cells, 0 size changes (grew=0, shrank=0), 0 violations both, 0 new violations, dual-decode breaks=0 both** (ours+Apple on ours, and both decoders on Apple's bytes).
+- **Tests**: root `make test` ROOT-TEST-GREEN (api_contract 41, roundtrip 152, CLI smoke 10/10, warning-free). Port unit suite green except `test_zrun_edge_table`, which does not compile at tip either (references `lzmesh_zedge_t.hit`, removed by RAM2 — pre-existing stale test, untouched by this diff).
+- **ABBA retained ST** (paired T V V T quads, min-of-7 iters/visit): text16 e05 median paired **+0.4%** (10 rounds, within ≥−2% gate); rand8m e05 −5.3% median (win). text16 e01/e09 paired medians +6.2%/+4.0% measured under load 10–21 are **unresolvable**: tip-vs-tip control on the same cells gives −10.6%/+1.2% medians with ±15–30% pair spread — the machine cannot adjudicate a 2% gate on e01/e09 this session. Sizes identical on 2,620 census cells (incl. text/waraw) bounds the risk to codegen layout only; parent may re-run ABBA under lower load.
 
-| root case/operation | port before T3 | disposition |
-|---|---|---|
-| hello38 text corpus | absent (shapes differ) | shape ported (`root-text38`) |
-| ABCD period 256 / 4096 | absent (`uni-4` is bytes 0..3) | shapes ported |
-| fox-sentence 32768 | text-like 2048 only | shape ported (`root-fox32768`) |
-| xorshift1024 seed 0x12345678 | xorshift-3000 seed 0xC0FFEE | shape ported |
-| exact-capacity decode (cap==n) | decode slack n+64 | `exactcap_one` added, all 5 root shapes ×4 |
-| scratch-encode byte-identity vs NULL (corpus 0) | roundtrip-only | `scratch_enc_ident_one` added ×4 |
-| determinism on short corpora | det on skew/fib/rnd3000 only | det list extended (+rtext, +rabcd256) |
-| truncation (half dst) on all corpora | text2048 only | `undersize_one` loop over root shapes ×4 |
-| scratch-decode, decoded_size, NULL decode | covered | already in port |
+## S2a — format probes V1–V4 (hand-built + encoder-variant streams, decoded by Apple `oracle_probe` and ours)
 
-Port was *not* a superset, so the root-unique cases were ported
-first (+72 runtime checks; port roundtrip 131→203 PASS), then the
-root copy deleted. `tests/test_api_contract.c` moved to
-`port/tests/unit/` and converted to the harness dialect
-(`CHECK(cond, fmt, …)` → `t_pass/t_fail(__func__, …)` macro;
-15 CHECK sites → 15, 41 runtime checks). Root `Makefile` is now a
-thin wrapper: build lib+CLI, `make -C port unit`, then
-`tests/smoke_cli.sh`. Root `tests/` retains only `smoke_cli.sh`
-and its README (updated).
+Block layout used for crafting (from our decoder, census-proven vs Apple): header 9B `tag|ds u32le|bo u16le|fo u16le`, payload `[9,bo)` fetch order lit,tok,len,dist (RAW=slice, REPEAT=1B fill, HUFFMAN=lanes in `[bo,fo)`), footer 10B `modes,tokc,lenc,litc,distc` u16le; block total fo+10; RAW = tag0+ds+payload; END=0xFF. Token: `(lit_f<<6)|(sel<<3)|len_f`; sel≤3 REP slot, sel≥4 NEW (short5=((sel−4)<<3)|len_f, esc31); lit_f=3 escape (base3); len escapes: extra<255 → base+extra, extra=255 → base+u32le; mlen=mc+2. Dist: `d=(8<<sb)+low3+8·suff−7`, clamps: C13 `d≤pos`, term-clamp copy to ds.
 
-## T4 — byte-pin → size-gate migration (14 files, 21 check sites)
+- **V1 max block decoded size**: single COMP block **ds=67,108,864** (per7-64M whole stream, 35B total) Apple-decodes byte-exact ✓; single COMP block **ds=267,387,135** (256MiB tile stream) ✓; hand-built single RAW blocks **64/128/256MiB** ✓ both decoders. Format ceiling: ds is u32le → 4,294,967,295/block (encoder API caps total src at 2^31−1, ours only). Answer: **≥267MiB proven; no practical block cap below 2^32−2 seen**.
+- **V2 max match length/token**: encoder emits single-token matches of len **66,060,288** (64MiB tile) and **267,386,880** (256MiB tile, spanP23=267,386,879+1, extB) — Apple decodes both byte-exact ✓. Codec ceiling: NEW escape mc=31+u32le → mlen=33+u32le, gated only by u32 overflow (mc≤2^32−3) and term-clamp to ds. Answer: **≥267,386,880 proven; format max ≈2^32−1 (ds-bound in practice)**. No split needed for S2b collapse at 64MiB scale.
+- **V3 max distance**: encoder streams with dist=**5MiB** (longrep whole, census) and **48MiB** (48MiB-period tile, 49MiB file: saved ≈1MiB = second-period match, Apple+port decode byte-identical ✓; 16MiB/32MiB-period 64MiB files also ✓). Codec: sb≤31 suffix + u32 arithmetic, C13 admits any d≤pos. Answer: **≥48MiB proven (≫5MiB required)**; encoder-side loss-filter cap (1e9+1 for len≥6) is ours, not format.
+- **V4 cross-block state**: crafted 2-block streams (ds=1024 COMP blocks, dist3 NEW in block1). Block2 = REP0 token: Apple output copies with **d=3 from block1** (pattern `EFG…`), not reset d=1 (`GGG…`) ✓; with an intervening RAW block, REP0 still uses d=3 into the RAW tail ✓. Ours agrees byte-exact. Answers: **rep-offset recents carry across COMP blocks and across RAW blocks (RAW contributes no take, recents unchanged); dst history carries (matches reference prior blocks); Huffman/mode/lane state is per-block** (header+footer self-describe each block; lanes parsed per block in both decoders — census full-legs: Apple streams with Huffman blocks decode in ours with per-block tables).
 
-Formula per ccE §2.5 / `test_s3_padsim.c` `one_case_le` precedent:
-`0 < outlen ≤ Apple_pin_len` + determinism + roundtrip/extraction.
-Most shaper helpers already had det+roundtrip after the pin check;
-only the pin condition changed (check-site count ±0). Golden
-arrays are retained only as pin lengths (`sizeof` at call sites);
-`EXP_F5_TERM32` (m27) and `EXP_L0E` (m30) were sizeof-only after
-migration and are replaced by `*_LEN` constants (clang
-`-Wunneeded-internal-declaration`). Canonical-RAW constructor pins
-(`raw_exact_one` in m22/m27/m29) are not Apple goldens — the
-expected bytes are built in-test — so they became RAW-emission
-pins (`tag==0x00 && len==n+6`, det+roundtrip kept, constructor
-deleted), preserving their veto-cell intent.
+## S2b DESIGN (report only): parse/frame decoupling per Opus #1
 
-| file | pin site(s) | now |
-|---|---|---|
-| test_m22_shaper.c | comp_exact_one, raw_exact_one | len≤pin; tag+len RAW |
-| test_m25_shaper12.c | comp_exact_one | len≤pin |
-| test_m25_shaper12_veto.c | comp_exact_one | len≤pin |
-| test_m26_shaper12b.c | comp_exact_one | len≤pin |
-| test_m26_shaper12b_veto.c | comp_exact_one | len≤pin |
-| test_m27_e2c_veto.c | comp_exact_one, raw_exact_one, f5_one | len≤pin; tag+len RAW; len≤32 |
-| test_m27_tokrepeat.c | comp_exact_one | len≤pin |
-| test_m29_e2b_term.c | comp_exact_one, raw_exact_one, cap_one | len≤pin; tag+len RAW; need-cap len≤32+tag01 |
-| test_m30_shaper12cd.c | comp_exact_one, E-L0 block | len≤pin; E-L0: len≤87∧roundtrip (XFAIL→PASS) |
-| test_m32_slots_fixa.c | comp_pin_one | len≤pin |
-| test_p3n1_extend.c | run_one fixture check | len≤pin (len via `fx_*_len`) |
-| test_r105_fable.c | t_vectors enc-ident, t_h6 FNV | len≤orc_len∧det; FNV retired, len≤pin∧det (+1 site) |
-| test_s3_padsim.c | one_case_sel (+file wrappers) | len≤pin∧det∧extraction (+1 site) |
-| test_boundary.c | edge_vectors enc1 WANT[7] | len≤7∧roundtrip (array deleted) |
+Current structure (all in `port/src/lzmesh_enc.c` unless noted):
 
-Kept untouched, by design: white-box differential pins (all
-enc.c/dec.c includers incl. m29/m27 internal checks beyond the
-sites above), decode-side pins (`memcmp(dec, want)` plaintext,
-e00 oracle-stream decode vectors), determinism memcmps
-(`enc` vs `enc2`), and concurrency's self-reference compare.
-One intentional flip: m30 `shaper12cd-L0 E n=315` XFAIL→PASS —
-bytes differ from oracle (pack1 tie-break R4-A4) at equal length
-87, which the size gate accepts; roundtrip leg added.
-`test_e00_vectors.c` reads `*-want.bin` only as *decode* fixtures
-(oracle streams decoded to plaintext) — not an encode pin.
+- Parse producers (today): `lzmesh_u37_parse_L5` (e05 stock tight), `lzmesh_u37_parse` (unified e01/e09, also e05 reparse arms), `p23_parse_L5_online` (e05 online when `lzmesh_p27_want_online`). All emit `lzmesh_u37_tok[ntok]` (16B packed: w0=litrun|mlen|slot, w1=dist|plit|prov|is_new; `_Static_assert 16B`) with literals referenced into src by position (tok litrun = preceding literal count; no literal bytes copied). Parses are whole-buffer today: `lzmesh_u37_build` owns toks alloc (presize size/7+16384, grow-retry), pass-1 parse → toks0 snapshot → wa103/f1 recut machinery (multiple reparse+rescore rounds) → `lzmesh_h3_term` → `lzmesh_h3_split(toks,…,src,…)` (global block cuts incl. f1mid/spend/fx/b64 arms) → `lzmesh_h3_multi(src,toks,blks,…,eb)` (per-block probe via `lzmesh_h3_probe` into grow-on-demand `lzmesh_emit_bufs` lanes, then emit; decoder-recents simulation `dec_rec` with nonfirst zeroing).
+- MT driver today: `lzmesh_mt_encode_chunked` → per-chunk `lzmesh_mt_encode_one`: chunk0 = `lzmesh_encode_whole` (full build incl. split+emit), chunk>0 = `lzmesh_u37_build_xq` primed (`mt_psrc=src−prime`, parse-only priming; emit nonfirst). Buffers concatenated in order (END stripped), streaming ring (`slots`/`spill`, RAM6) already emits in chunk order into dst. Geometry/detectors (`lzmesh_mt_geometry`: periodic/long_period/long_repeat → whole; e00 stop-aligned) sit above.
 
-## Assert-count table (check sites, before → after)
+Proposed pipeline (no format change; V1/V2/V3/V4 above remove the format risks):
 
-Sites = `t_pass/t_fail/t_ok/t_bad/t_xfail/t_xpass` call sites
-(definitions excluded; api_contract counted by CHECK sites).
-Baseline = `95f2faf53`. Every file ±0 except the documented
-additions below the table.
+1. **Worker parse → token streams.** Split `lzmesh_u37_build` at the parse return: workers run existing parse entry points (stock L5 / unified / online — online's sea-eval assumes stream-start block state, so v1 uses stock/unified for chunk>0 exactly as today, online only for chunk0-equivalent or when its block-state snapshot can start at chunk boundary with primed recents... simplest: chunk>0 workers use stock paths as today). Worker output = its `toks[]` rebased to global positions (add chunk offset to implicit positions; litrun of tok0 absorbs the prime-window gap: chunk-local globrun already counts from virtual prime+1, so rebase = fold tok0.litrun with `prime − covered`, stitch fixes precisely below). Final-match overhang: worker may extend its last match past chunk end by continuing `lzmesh_u37_extend` up to +1 chunk (cap memcmp), recorded as overhang len on last tok.
+2. **Serial stitch (new `lzmesh_u37_stitch`)** — insertion point: between per-chunk parse and `lzmesh_h3_split`, replacing the per-chunk `u37_build` emit tail. Walk chunks in order maintaining merged toks array: extend prev chunk's last match forward while `src[p]==src[p−d]` (NEON memcmp via existing `lzmesh_u37_extend`), swallowing following chunks' litruns/toks per Opus rules (partial match tok: keep suffix if ≥min-match else stop at its start). Cost O(n) memcmp worst case (~10ms/64MiB). Output: one global toks stream identical in shape to whole-stream parse output (plus primed-discovery differences at boundaries, which stitch mostly erases for exact repeats).
+3. **Boundary-local re-cut**: run stock `lzmesh_h3_split` over merged toks but seed/constrain cuts: interior blocks keep chunk-local cut positions (from each chunk's own split pass over its toks — workers can compute these in parallel cheaply, or stitch reuses chunk0-style schedule); only blocks touching a stitch boundary are re-cut (`h3_split` already supports fx_cuts/bcuts arrays — pass boundary cut candidates). v1 simpler: full global `h3_split` (wa103/f1 recut machinery in `u37_build` post-parse stays whole-stream-only; chunked path keeps today's simpler accept-first-split behavior) — decide by census churn measurement; boundary-local is the refinement if global re-cut churns general cells.
+4. **Parallel entropy**: `lzmesh_h3_multi` is already per-block (probe+emit per `lzmesh_h3_blk`), but recents simulation (`dec_rec`) is serial-by-block. Parallelize by precomputing per-block incoming recents in the stitch scan (O(ntok) token walk updating recents on NEW/REP — cheap, no src access), then workers probe/emit blocks independently into per-block buffers; ordered emit into the existing RAM6 ring (slot index = block order) replaces per-chunk slots (slot = block-range). Seal mode: if a chunk's ntok×16B > 8MiB cap (512K toks/chunk), worker entropy-codes its interior blocks itself (existing `h3_multi` on its toks subrange with incoming recents from its own stitch prefix… seal needs stitch-order recents up to chunk start — computed serially from prior chunks' toks summaries: carry only recents+last-match state, O(1) per chunk) and contributes only head/tail toks windows (±1 block) to stitch. High token density ⇒ no giant boundary match exists to lose.
+5. **Determinism**: geometry stays f(src,n,level) (detectors become advisory per Opus #3/#5: period-adaptive chunk0 sizing optional phase 2); stitch is serial-in-order; per-block emit is pure f(toks)
+   with incoming recents computed in-order. Output worker-count independent by construction.
 
-| file | before | after | | file | before | after |
-|---|---:|---:|---|---|---:|
-| test_api_contract.c (new in port) | 15 CHECK | 15 CHECK | | test_p3n1_extend.c | 5 | 5 |
-| test_boundary.c | 26 | 26 | | test_p4n3_gate.c | 18 | 18 |
-| test_comp_roundtrip.c | 20 | 20 | | test_p5_wordload.c | 21 | 21 |
-| test_concurrency.c (exception) | 11 | 11 | | test_p6_mcopy.c | 7 | 7 |
-| test_e00_vectors.c | 9 | 9 | | test_p6_u35acc.c | 17 | 17 |
-| test_fix3_cut.c | 26 | 26 | | test_parse_bound.c | 20 | 20 |
-| test_framing.c | 14 | 14 | | test_pm_diff.c | 0 | 3 |
-| test_huff_suffix.c | 9 | 9 | | test_q2_splitemit.c | 12 | 12 |
-| test_m16_db7.c | 7 | 7 | | test_r105_fable.c | 17 | 18 |
-| test_m16_mtf_za.c | 7 | 7 | | test_roundtrip.c | 32 | 39 |
-| test_m16_shapep_eb4.c | 27 | 27 | | test_s3_padsim.c | 12 | 13 |
-| test_m19_c21.c | 6 | 6 | | test_wa103_desert.c | 37 | 37 |
-| test_m19_cli_cap.c | 31 | 31 | | test_wa104_fix4.c | 10 | 10 |
-| test_m19_m12.c | 20 | 20 | | test_wa104_xqual.c | 9 | 9 |
-| test_m19_shapep_long.c | 16 | 16 | | test_wa_b64_e01.c | 8 | 8 |
-| test_m21_shapep_suf.c | 23 | 23 | | test_wa_e05.c | 7 | 7 |
-| test_m21_wrap_split.c | 8 | 8 | | test_wa_regress.c | 7 | 7 |
-| test_m22_e2a.c | 18 | 18 | | test_wa_residual.c | 7 | 7 |
-| test_m22_shaper.c | 20 | 20 | | test_zrun_edge_table.c | 13 | 13 |
-| test_m23_match_wrap.c | 5 | 5 | | test_m25_shaper12.c | 15 | 15 |
-| test_m24_e2a_tail.c | 7 | 7 | | test_m25_shaper12_veto.c | 10 | 10 |
-| test_m24_u6q_dec.c | 5 | 5 | | test_m26_shaper12b.c | 15 | 15 |
-| test_m27_e2c_veto.c | 22 | 22 | | test_m26_shaper12b_veto.c | 10 | 10 |
-| test_m27_tokrepeat.c | 9 | 9 | | test_m29_e2b_term.c | 17 | 17 |
-| test_m30_shaper12cd.c | 17 | 17 | | test_m30_shaper12cd_veto.c | 5 | 5 |
-| test_m31_b1_len.c | 8 | 8 | | test_m31_b3_index.c | 5 | 5 |
-| test_m31_q1_gate.c | 2 | 2 | | test_m31_q1_skip.c | 11 | 11 |
-| test_m32_slots_fixa.c | 9 | 9 | | test_mtf.c | 10 | 10 |
-| test_p11_sb_clz.c (exception) | 12 | 12 | | test_p12_w8_skip.c | 4 | 4 |
-| test_p13_rank_msort.c | 2 | 2 | | test_p2_tailsplit.c | 17 | 17 |
+RAM bound: toks in flight = workers×(chunk toks) capped 8MiB/chunk ⇒ ≤10 chunks×8MiB = 80MiB worst (typical 3–6MiB/chunk at e05 token density ≈ 30–60MiB), plus existing parse transients (big/small/head/prev — note e01 prev[] is span-sized 4B/pos: chunked primed prev already prime+chunk sized today). Emit lanes (`lzmesh_emit_bufs`) per in-flight block, grow-on-demand as today.
 
-Documented deltas (additions only, nothing dropped):
-`test_pm_diff.c` +3 (implicit FAIL/PASS printfs → harness
-reporters, T2); `test_roundtrip.c` +7 (`exactcap_one` 4 sites +
-`scratch_enc_ident_one` 3 sites, T3 root-case ports);
-`test_r105_fable.c` +1 and `test_s3_padsim.c` +1 (determinism /
-extraction asserts added by the T4 formula). Root
-`test_roundtrip.c`'s 11 CHECK sites are subsumed by the ported
-cases above (its runtime checks are the +72).
+Effort estimate: parse/emit split of `u37_build` (carve `u37_parse_only` returning toks+ntok+term info; ~300 LOC moved, no logic change) 0.5d; stitch + rebase 1d; seal mode + recents precompute 1d; ring re-indexing to blocks 0.5d; census/perf/determinism gates 1d. **≈4–5 days** for one lane, plus census churn risk concentrated in boundary-local re-cut choice.
 
-## Gates (all run in this WT, foreground)
+Risks: (a) wa103/f1 recut machinery is whole-stream-scoped (gated `mt_prime==0` in places) — chunked path today already skips most of it; S2b must not silently lose its size wins on general cells (census vs tip per-file is the gate, as readj* lanes). (b) Online p23 parse block-state (sea snapshots/journal) does not transfer to mid-stream chunks — keep stock for chunk>0. (c) Stitch edge cases: match ending exactly at boundary, terminator tok (mlen=2 synthetic) handling, e00 litonly path (no toks — keep existing stop-aligned e00 emit; S2b is e01/e05/e09 only). (d) Period > chunk0 (longrep): needs Opus #3 (chunk0 ≥ P+64KiB) or heads-only priming (#2, later lane) — S2b alone still routes those whole via detectors initially; un-route per class only after gates (Opus S5).
 
-- `make -C port clean && make -C port unit` → exit 0; 63 `cc`
-  lines (3 lib + 60 tests), **0 warnings**; PASS 1354, FAIL 0,
-  XFAIL 4, XPASS 6. (59-file stage after T2 was PASS 1240;
-  +41 api_contract +72 ported root checks +1 m30 flip = 1354.)
-- `make test` (root) → exit 0, `ROOT-TEST-GREEN`; CLI smoke
-  10/10 PASS (e00/e01/e05/e09 roundtrip, determinism, garbage
-  refusal ×4, empty-enc). 0 warnings.
-- Port battery `make smoke`: **not run** — needs the prebuilt
-  Apple oracle at `port/../tmp/portrepo/oracle_probe`, absent in
-  this worktree (verified by `ls`; pre-existing scratch artifact,
-  not produced by this lane). The root CLI smoke above is the
-  smoke gate that runs without it; battery behavior unchanged
-  (no harness/src changes).
-- Per-file runtime spot evidence: zrun 31/0, api_contract 41/0,
-  port roundtrip 203/0, all 14 pin-migrated files green
-  individually before the full-suite runs.
+RAM9DONE s0=eviction-delayed-discovery+framing27B(zero-win-refuted) s1=landed st64tile=54ms-e05(e01/e09~140ms-entry-bound) v1234=V1>=267MiB-COMP/256MiB-RAW,V2>=267386880,V3>=48MiB,V4=recents-carry-cross-block+RAW s2b=design-ready
