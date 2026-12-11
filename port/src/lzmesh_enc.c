@@ -22665,7 +22665,18 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
                         >= (size_t)LZMESH_H3_SPLITMIN)
                     term_cut = 1;
             }
-            if (!term_cut && Srec + tc > (uint64_t)M + 4u) {
+            /* FIX45-D45: stock twin stub absorb (see h3_split):
+             * last take mlen<=3, crossing inside tail, tail past
+             * crossing <=32B -> no take-close (K26/27 sweep family:
+             * pending fire <9B from size, oracle absorbs; term_cut
+             * fills at >=9B stay). */
+            if (!term_cut && Srec + tc > (uint64_t)M + 4u
+                && !(toks[n_real - 1u].mlen <= 3u
+                     && Srec - (nb == 0u ? 1u : 0u)
+                         < (uint64_t)lzmesh_u3_budget_for((unsigned)nb)
+                     && (uint64_t)gterm
+                         - ((uint64_t)lzmesh_u3_budget_for((unsigned)nb)
+                            - (Srec - (nb == 0u ? 1u : 0u))) <= 32u)) {
                 b[nb].off = off;
                 b[nb].bs = pos - off;
                 b[nb].start = start;
@@ -23316,7 +23327,20 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * e01/e09 2 pre each, blk1 e05 4 pre, all S0=M+4 absorb /
              * M+5 split at prefix end. (ii)/tl5/rand4 consistent
              * (rem<=8 uncapped). blk2 +4 by analogy (bedded 0/1). */
-            if (S_new + tc <= M + 4u) {
+            /* FIX45-D45: L1 stub absorb past the P2 edge (traced
+             * randmut10-059 e01 MIN/ORIG blk0: S0=M+5/+25, Cb8412<B0,
+             * rem7977/7997, last take REP mlen2 -- oracle absorbs
+             * whole tail single-block; port take-end split. Tail
+             * past budget crossing C=pos_new+(B-Cb): absorb iff
+             * size-C<=32 (sweep flip 32 absorb / 33 fill at C16360;
+             * D43 blk3 mlen6 NEW take-end cut stays via mlen>3;
+             * randmut-081/132 fill via recorded cut elsewhere).
+             * L1 stock only (f1mid==0); L5/L9 fill arms untouched. */
+            if (S_new + tc <= M + 4u
+                || (!f1mid && level == 1 && toks[i].mlen <= 3u
+                    && S_new - (blk == 0u ? 1u : 0u) < h2B
+                    && rem - ((size_t)h2B
+                              - (S_new - (blk == 0u ? 1u : 0u))) <= 32u)) {
                 if (nb + 1u >= cap) {
                     size_t nc = cap * 2u;
                     lzmesh_h3_blk *nb2 =
