@@ -122,27 +122,16 @@ static uint32_t lz_u1_rd16le(const uint8_t *p) {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8);
 }
 
-/* memmove-class copy (RAW path overlap-safe, S4.4). No <string.h>. */
+/* memmove-class copy (RAW path overlap-safe, S4.4). No <string.h>:
+ * local decl mirrors the memcpy/memset convention below. */
+#ifdef memmove
+#undef memmove
+#endif
+extern void *memmove(void *dst, const void *src, size_t n);
+/* ccimplineff INEFF-1 (ccD): libc memmove replaces the hand byte loop;
+ * identical results for every dst/src/n (overlap cases included). */
 static void lz_u1_move(uint8_t *dst, const uint8_t *src, size_t n) {
-    const uint8_t *cdst;
-    if (n == (size_t)0) {
-        return;
-    }
-    cdst = (const uint8_t *)dst;
-    if (cdst == src) {
-        return;
-    }
-    if (cdst < src || cdst >= src + n) {
-        size_t i;
-        for (i = 0; i < n; i++) {
-            dst[i] = src[i];
-        }
-    } else {
-        size_t i;
-        for (i = n; i > (size_t)0; i--) {
-            dst[i - (size_t)1] = src[i - (size_t)1];
-        }
-    }
+    (void)memmove(dst, src, n);
 }
 
 /* === check chain (owner: u2) === */
