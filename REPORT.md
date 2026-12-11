@@ -1,109 +1,71 @@
-# PREVDISP report — prev[] cyclic windowing via two-body parse dispatch
+# CCFIX2 — S4 workspace heap-overflow fix (compat-scratch reuse + MT)
 
-Branch `lanes/prevdisp` on tip `7a3c7521b`. One file changed:
-`port/src/lzmesh_enc.c` (+2573/−6). No toks/parse-decision/emit/
-decoder/API changes. `test_parse_bound.c` net-zero (call sites
-touched mid-lane, reverted when stock signatures were restored).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccfix2/wt/r`, branch `lanes/ccfix2` off tip `cc21fa564`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccfix2/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/`). Prior WT-root REPORT (perfRAM10) remains in git history at `cc21fa564:REPORT.md`.
+- Diff: `port/src/lzmesh_enc.c` + `port/tests/unit/test_api_contract.c` only. No stitch, parse/emit, or API-shape changes. Query unchanged (proven sufficient, gate d).
 
-## Design (landed formulation)
+## Root cause (1 site, 2 triggers)
 
-Dispatch ONCE per build in `lzmesh_u37_build` by span
-`size+mt_prime`: masked iff `level==1 && span > 2^24` positions.
-Stock path: span-sized `prev[]`, stock `lzmesh_u37_parse` and
-every stock helper **verbatim** (signatures and bodies identical
-to tip; diff removes only the 3 parse call lines → `parse_fn(...)`
-indirect through a `lzmesh_parse_fn` pointer chosen once, plus the
-alloc line). Masked path: ring of `2^23` entries (32MiB),
-`lzmesh_u37_parse_w` — a clone of stock parse whose prev-touching
-callees are clones (`best_w`, `s2_mx_best_w`, `r6_l1_mx_r0_w`,
-`mx_peek_first_w`, `h1_store_visit_w`, `h1_catchup_w`,
-`lzmesh_h1_l1_nowin_w`, link_w/link_ng_w, `i5_catchup_w`,
-`t4_drain_w`), all appended at EOF so stock layout is untouched.
-MT chunks (chunk+prime ≤ 8MiB by geometry) never dispatch masked.
+The `_Thread_local` `lzmesh_h3_split` memo (`lzmesh_h3_memo_pre/post/blks`) caches heap buffers across builds. Under an active S4 workspace those buffers are **carved from the caller's scratch block**. Provenance was recorded as a single kind (`owner_kind` 1=malloc / 2=workspace) plus the workspace header pointer (`owner_ws`), checked at build entry (`lzmesh_u37_build`, `lzmesh_r10_memo_reset`):
 
-Masked semantics (Option-A): writers store absolute preds
-(`prev[ins&mask]=head[s]`, `head[s]=ins`, stock values). Walk
-steps read `prev[qq&mask]` only while `pos−qq ≤ CAP` (peek:
-`pos2−q2 ≤ CAP`, break-before-read); past the window the chain
-ends after qq itself is processed (like exhaustion).
-Slot-identity equivalence: at every walk site (s2/r0 challenger
-peeks, peek_first) all linked positions are `< query pos` —
-prime inserts `pp<prime≤pos`, store-visit links `pos` before
-queries at `>pos`, catchup spans are `[lo,end)` with
-`end≤pos` at the next query — so `qq+CAP` linked would require
-`qq+CAP<pos`, i.e. `pos−qq>CAP`. Age test ⟺ entry stored by qq;
-older candidates rejected, never mislinked.
+```c
+stale = owner_kind != cur_kind
+     || (cur_kind == 2 && owner_ws != lzm_ws_cur);
+```
 
-### Formulations measured (brief: measure both)
+Reusing the **same caller scratch buffer** for a second encode re-activates a workspace at the **same header address** (new heap, new `generation` in the header — a field the check never compared). `owner_ws == lzm_ws_cur` ⇒ not stale ⇒ dead memo blocks retained. At the next memo publish the old pointers are `free()`d; the free routes by range into the **new** heap and inserts blocks that are **still live in the new encode** (re-carved for other allocations) into the free list. The allocator then hands overlapping storage to two owners:
 
-| formulation | census maskedXL | dense64 e01 ST |
-|---|---|---|
-| epoch+offset pack (32b: epoch‖off−1) | 60/60 identical | +9.6% (sets9, load 23–25); +2.4% (sets5, load ~12) |
-| **absolute + age-reject (landed)** | **60/60 identical** | **−2.36% (sets9)** |
+- **MT chunked encode** (≥8MiB, workers ≥2): aliased writes stomp block headers / free-list next pointers ⇒ worker threads follow wild pointers in `lzm_ws_alloc_locked` (ASan SEGV/BUS, `h3_multi` calloc/malloc call chain) or read freed chunks (ASan heap-use-after-free with workers=1). First encode clean, reuse encode crashes — reproduced on unmodified tip (`repro`: 16MiB, e05/e01, compat scratch x2; also ex-exact scratch x2).
+- **Whole-stream encode**: same aliasing, silent ⇒ different-but-valid output on reuse (11405399 B → 11404769 B, decode OK), breaking the S4 byte-identity contract. NULL-scratch and fresh-buffer encodes stay deterministic, which isolated the mechanism to retained workspace pointers (chain-validated debug build showed the block chain itself stays intact; only aliased payloads differ).
 
-Epoch variant rejected on perf (encode/decode per link/step).
-Also measured dead ends on the threaded-pmask V1: stock text16
-+2.5% even with all dispatch branches compiled out (param
-threading/layout, not branches) → V3 two-body form. always_inline
-masked walks: +13..15% dense64 (icache) — outlined clones kept.
+Fallback never triggered because carve accounting was never exceeded — the bug is ownership aliasing, not size accounting. The ex-size query was not involved (ex-exact buffers crash identically).
 
-## Gates
+## Fix
 
-(a) Byte-identical vs tip `7a3c7521b` (census_driver both sides,
-`cmp`): **2684 codec cells identical, 0 divergences** —
-smallA 2068/2068, bigreal 303/303 codec (307 total; 4 cells are
-`RESUME.md` missing in WT — both sides refuse rc=2, harness
-artifact), densebound 79/79, p27 36/36, maskedXL 60/60
-(20MiB+64MiB × 10 kinds × e01/e05/e09 whole, MT off — incl.
-sparse, which diverged +81B under RAM7 plain-masked CAP23),
-mtXL 108/108 (16MiB+ε/32MiB × workers{1,2,4} × e01/e05/e09),
-stress64 30/30 (64MiB × {sparse,dense,words,per1000,mixed} ×
-seeds{1,2,3} × e01/e05). Masked-body cells: 90 whole-stream
-e01-class cells at 20–64MiB, all identical.
+`port/src/lzmesh_enc.c`:
 
-(b) Perf, CPU-time ABBA vs tip (time delta %, neg = faster;
-box load 13–25 during runs, other lanes active):
+1. **Per-buffer provenance + workspace generation** (root-cause fix):
+   - New TLS fields `lzmesh_h3_memo_kind_pre/post/blks` (0=none, 1=real malloc, 2=workspace-carved, computed per buffer at publish via range check `lzm_memo_buf_kind`) and `lzmesh_h3_memo_owner_gen` (workspace `generation` at publish). Replaces the single `owner_kind`.
+   - `lzmesh_r10_memo_reset` (now the single build-entry reset; `lzmesh_u37_build` entry calls it, r10/stitch drivers already did): a kind-2 buffer is retained only when `owner_ws == cur && owner_gen == cur->generation`; stale kind-2 buffers are **dropped without free** (they belong to the old heap). Kind-1 (malloc-owned) buffers are freed when leaving malloc mode, kept otherwise (publish-path free routes by range — a real malloc pointer is never inside a live heap). No leak change for kind-2 fallback buffers beyond tip behavior (tip already dropped kind-2 sets wholesale on workspace switch).
+   - Publish path unchanged apart from recording kinds/generation; its `free()` of the old set is now safe: survivors are malloc-owned or same-generation carved blocks only.
 
-| cell | path | sets×reps | delta |
-|---|---|---|---|
-| text16 e01 | stock (span=2^24) | 11×7 | **+0.24%** (−0.65% sets7 earlier window) |
-| dense16 e01 | stock | 9×7 | **−1.47%** (−0.60% sets7) |
-| text64 e01 | masked | 7×5 | **+1.77%** |
-| dense64 e01 | masked | 9×5 | **−2.36%** |
+2. **Allocator hard bounds** (defense, brief step 2; O(1) per op, all under the existing `mu`):
+   - `lzm_ws_alloc_locked`: refuse the carve (→ per-allocation malloc fallback) if any free-list node lies outside `[heap_base, heap_end)`, has size `< LZM_WS_MIN_BLOCK`, or extends past `heap_end`; reject `n` near `SIZE_MAX` (align wrap).
+   - `lzm_ws_free_locked`: refuse to insert a block not wholly inside the heap (leak-safe: costs carve room only).
+   - `lzm_ws_insert_free` / `lzm_ws_fl_unlink`: stop the walk at a node failing the new `lzm_ws_blk_sane` check instead of dereferencing it (insert rewrites the link).
+   - `lzm_ws_realloc_locked`: refuse in-workspace realloc on a stomped own header; grow-into-next only when the next header is sane and wholly in-heap (never extend past `heap_end`).
+   - `lzmesh_internal_ws_realloc` fallback copy clamped to bytes remaining in the live heap.
+   - Invariant preserved: carving can never cross `scap`; every refusal degrades to the existing byte-identical internal-malloc fallback, including worker-thread borrows (same borrowed `ws`, same `mu`).
 
-Stock gate ≤+1%: pass (zero-cost claim holds; one sets5 window
-read +2.24% on text16 — small-sample outlier, superseded by
-sets11 +0.24%). Masked gate ≤+2% at 64MiB e01: pass both
-corpora (RAM7 variants lost +2.2..+6.2% at 16MiB masked; here
-16MiB stays stock and 64MiB masked wins/loses ≤1.8%).
+## Audit of every borrow/cache site (same class)
 
-(c) HWM (tracked-allocator audit build, requested bytes,
-whole-stream MT off, 64MiB e01): prev site (s4_alloc32:
-prev+head) 269,484,096B → 34,603,072B; **prev resident
-256MiB → 32MiB** (≤32MiB target met). Peak live: text
-403.99→179.99MiB, dense 435.77→211.77MiB (Δ=−224.0MiB both,
-exactly the prev delta; output sizes identical).
+| Site | Verdict |
+|---|---|
+| `lzmesh_h3_memo_*` (pre/post/blks) | **Bug. Fixed above.** All `lzmesh_h3_split` entries reset at build entry (`lzmesh_u37_build` incl. `u37_build_xq`, r10 chunk0/stitch drivers, `wa103_emit_score`/`r10_measure_L5` only called under those entries). |
+| MT pool borrow: `job.ws = lzm_ws_cur`, `lzm_ws_set_borrowed/clear_borrowed` | Sound. Same header+generation for the whole encode; workers never outlive the submit (pool join before deactivate). Memo fix covers worker TLS memos published under a borrowed generation. |
+| `p23_jrn_v/big/small/l5vis` journal | Sound. Freed + nulled after every online parse (`p23_jrn_free` in `p27_build_online` and `r10_chunk0_online`); never survives a build. |
+| `lzmesh_b64cache[256]` | Sound. Value-only entries (gen/src/lo/hi/ends), generation scoped per build; no heap pointers dereferenced. |
+| `wa_tiled_raw` | Sound. Armed only around the nested reparse, cleared immediately after; `traw` freed at build exit while raw is NULL on all paths. |
+| `lzmesh_g6_vbits`, `ftpos/ftlen`, sim buffers, `wa_tiled_cuts/fire` | Sound. Fixed-size TLS storage, no heap pointers. |
+| `lzmesh_dec.c` | Sound. No TLS caches; decode workspace is single-threaded, activation per call. |
+| MT slot/spill/ring buffers (`job.slots/bufs/...`) | Sound. Allocated and freed inside one encode under one workspace generation (submitter or borrowed = same `ws`). |
 
-(d) `make test` ROOT-TEST-GREEN (port unit incl.
-test_parse_bound + CLI smoke) on final tree. ASan+UBSan:
-maskedXL 60/60 byte-identical under sanitizer build, spot
-cells (sparse64/dense64 whole e01, mixed32 MT4 e01) rc=0,
-empty sanitizer log.
+Contract note (not changed): the compat `lzmesh_encode` API has no size parameter — it trusts the caller buffer to be ≥ `lzmesh_encode_scratch_size(level)` bytes (documented contract). A physically undersized buffer passed to the compat call is a caller contract violation the library cannot detect; undersized-via-`encode_ex` (scap < query) is ignored wholesale and covered by tests/gates below.
 
-## Risks / notes for merger
+## Regression test
 
-- Semantics rest on the linked<query-pos invariant above;
-  census+stress (2684 cells) are the empirical cover. Epoch
-  variant (proof-carrying without the invariant) exists in
-  lane history measurements but fails perf gate (b).
-- Masked divergence vs tip remains possible on adversarial
-  inputs where the winning L1 candidate sits >2^23 positions
-  back (chain truncated at window). None observed in
-  2684 cells incl. sparse/deep corpora at 64MiB; RAM7's
-  sparse hunt cells are identical here.
-- Stock-path codegen: stock function bodies/signatures are
-  verbatim tip; only build's alloc+dispatch and the parse_fn
-  indirect call differ. ABBA stock deltas ≈0% (above) are the
-  layout evidence.
+`port/tests/unit/test_api_contract.c`: new `t_scratch_reuse_mt` — 16MiB MT (workers default), e01+e05: compat-scratch buffer reused x3 + interleave-other-input, ex-exact scratch reused x2, undersized ex (compat-size scap) — every encode byte-identical to the NULL-scratch reference, plus decode roundtrip. Suite: **158 pass 0 fail** standalone; full gate below.
 
-PREVDONE verdict=landed prev64=32MiB perfStock=+0.24% perfMasked=+1.77% byteident=2684
+## Gates (all observed this session)
+
+- **(a) ASan matrix clean**: modes {compat, ex-exact, ex-undersized, NULL} × levels {e01, e05, e09} × sizes {1MiB whole (x2), 16MiB MT (x3 reuse)} = 24 runs, all reps byte-identical across modes per cell, decode OK, zero ASan reports (`detect_leaks=0`). Tip crashes on the same harness at rep 2 (compat and ex modes; whole-stream byte drift).
+- **(b) Byte-identity vs tip `cc21fa564`**: linked tip (prefix-renamed internals) vs fix in one census binary. **1800 comparisons, 0 diffs**: sizes {0,1,2,17,100,4096,65535,65536,100001,1MiB-1,1MiB,1MiB+1,4MiB} (1560) + {8MiB,16MiB} (240) × levels {e00,e01,e05,e09} × classes {zeros, periodic-7, mixed text/runs/noise, random, dense small-alpha} × fix modes {NULL, compat, ex-exact, ex-underscored, compat-reuse-2nd} vs tip-NULL.
+- **(c) 0-malloc ex path incl MT**: fallback counter (`lzmesh_internal_ws_fallback_count` delta) = **0 on all 26 cells**: levels {e00,e01,e05,e09} × sizes {1MiB,16MiB} × workers {0,1,8} (mixed class) + dense small-alpha 16MiB e01/e05 w0.
+- **(d) Query drift**: measured `peak/query` max **0.932** over the same 26 cells (min 0.000 e00-1MiB); query ≥ HWM everywhere ⇒ **no query fix** (`queryfix=n`).
+- **(e) Suite**: `make BUILDDIR=<scratch>/rbuild test` ⇒ port unit (60 files incl. extended `test_api_contract`) + CLI smoke: **ROOT-TEST-GREEN**.
+- **Perf spot (ex fast path)**: ABBA in-process tip-vs-fix, 16MiB e05 MT ex-exact, scratch ring (tip cannot reuse an address in-process — it crashes; each ring slot used once per lib). 7 runs × 6 encodes/side: deltas −8.69, −2.60, −1.25, −0.72, +3.47, +5.02, +10.74% ⇒ **median −0.72%, mean +0.85%** — unchanged within noise (gate ≥ −2% satisfied on median and mean; per-run spread is MT wakeup noise at ~38 ms/encode).
+
+## Files
+
+- `port/src/lzmesh_enc.c` — memo provenance/generation + allocator hard bounds (sites above).
+- `port/tests/unit/test_api_contract.c` — `t_scratch_reuse_mt` regression.
+- Repro/harness sources (scratch, not committed): `tmp-api-tmp/repro.c`, `counter.c`, `census.c`, `perf2.c`.
