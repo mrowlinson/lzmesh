@@ -1,2 +1,0 @@
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -DLZMESH_SCALAR=1 ... (scalar twins, warn 0)
-H9: enc-h9sink.c 3fec8aa3 + scalar twin warn 0; pad enc-h9pad.c 69e83b11 warn 0

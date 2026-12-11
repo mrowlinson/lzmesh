@@ -1,4 +1,0 @@
-s01-n65535-alphabet: 14 calls/enc, ONLY call1 matters (complete).
-s04-n100000-alphabet: 9862 calls/enc, matters incl 4892, 7705 (partial, sweep killed too slow).
-text-256k: 302 calls/enc, 0 matter (complete 302/302).
-blanket-noflood DIV=7/439 alphabet (s01/s04/s07/s09/s12/s13/s16 seeds match drill1).

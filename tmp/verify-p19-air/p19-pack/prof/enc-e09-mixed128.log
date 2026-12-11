@@ -1,1 +1,0 @@
-enc level=0xe09 file=port/bench/corpus/mixed-128k.bin iters=1850 in=131072 out=32708 secs=5.17 ms_per_op=2.79 MB_s=46.9

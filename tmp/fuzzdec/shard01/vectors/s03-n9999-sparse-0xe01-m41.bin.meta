@@ -1,1 +1,0 @@
-{"input": "s03-n9999-sparse", "selector": "0xe01", "raw_len": 9999, "raw_sha": "40b78381c1ee0939", "stream_len": 606, "stream_sha": "c9f00403a2cdbcc8", "mut": "dup_concat", "mut_idx": 41, "mut_len": 1212, "mut_sha": "d78d80a17fa7ed11"}

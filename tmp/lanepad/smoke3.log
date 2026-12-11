@@ -1,9 +1,0 @@
-{'walk': True, 'base_ok': True, 'true_len': 8000}
-blk 0 lane 0 len 14 fb 02 k 1 contig True ign [False, True, True, True, True, True, True, True] pad 0x02>>1=0x1 bit1 1 padbit1 0
-blk 0 lane 1 len 4 fb 6f k 6 contig True ign [False, False, False, False, False, False, True, True] pad 0x6f>>6=0x1 bit1 1 padbit1 0
-blk 0 lane 2 len 4 fb 7a k 8 contig True ign [False, False, False, False, False, False, False, False] pad FULL bit1 1 padbit1 None
-blk 0 lane 3 len 4 fb 01 k 4 contig True ign [False, False, False, False, True, True, True, True] pad 0x01>>4=0x0 bit1 0 padbit1 0
-blk 0 lane 4 len 5 fb 00 k 1 contig True ign [False, True, True, True, True, True, True, True] pad 0x00>>1=0x0 bit1 0 padbit1 0
-blk 0 lane 5 len 5 fb 00 k 1 contig True ign [False, True, True, True, True, True, True, True] pad 0x00>>1=0x0 bit1 0 padbit1 0
-blk 0 lane 6 len 4 fb 58 k 7 contig True ign [False, False, False, False, False, False, False, True] pad 0x58>>7=0x0 bit1 0 padbit1 None
-blk 0 lane 7 len 5 fb 01 k 2 contig True ign [False, False, True, True, True, True, True, True] pad 0x01>>2=0x0 bit1 0 padbit1 0

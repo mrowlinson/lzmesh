@@ -1,9 +1,0 @@
-text-256k e01 IDENT P17C2 p0ok=1 stab=0 pok=0 pdis=0 pfull=0
-text-256k e05 IDENT P17C2 p0ok=1 stab=0 pok=0 pdis=0 pfull=0
-text-256k e09 IDENT P17C2 p0ok=1 stab=1 pok=1 pdis=0 pfull=1
-mixed-128k e01 IDENT P17C2 p0ok=1 stab=0 pok=0 pdis=0 pfull=0
-mixed-128k e05 IDENT P17C2 p0ok=1 stab=0 pok=0 pdis=0 pfull=0
-mixed-128k e09 IDENT P17C2 p0ok=1 stab=1 pok=1 pdis=0 pfull=1
-zeros-64k e01 IDENT P17C2 p0ok=0 stab=0 pok=0 pdis=0 pfull=0
-zeros-64k e05 IDENT P17C2 p0ok=0 stab=0 pok=0 pdis=0 pfull=0
-zeros-64k e09 IDENT P17C2 p0ok=0 stab=0 pok=0 pdis=0 pfull=0

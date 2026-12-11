@@ -1,4 +1,0 @@
-file nblocks ds0 bo fo flags tc lc lic dc
-per4_4096.enc 1 comp ds=4096 bo=21 fo=21 flags=0208 tc=1 lc=6 lic=4 dc=1
-per16_4096.enc 1 comp ds=4096 bo=33 fo=38 flags=0208 tc=1 lc=6 lic=16 dc=1
-per1_4096.enc 1 comp ds=4096 bo=16 fo=16 flags=0009 tc=1 lc=5 lic=1 dc=0

@@ -1,6 +1,0 @@
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round10/shard00/vectors/s00-n65536-textlike-0xe00-m4.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round10/shard00/vectors/s00-n65536-textlike-0xe05-m21.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round10/shard00/vectors/s01-n65536-sparse-0xe00-m1.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round10/shard02/vectors/s04-n65536-alphabet-0xe01-m22.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round10/shard02/vectors/s04-n65536-alphabet-0xe09-m13.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round10/shard03/vectors/s06-n65536-textlike-0xe09-m31.bin

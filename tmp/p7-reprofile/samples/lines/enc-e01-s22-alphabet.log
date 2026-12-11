@@ -1,1 +1,0 @@
-enc level=0xe01 file=corpus/s22-n100000-alphabet-0xe01.bin iters=2100 in=100000 out=50572 secs=32.36 ms_per_op=15.41 MB_s=6.5

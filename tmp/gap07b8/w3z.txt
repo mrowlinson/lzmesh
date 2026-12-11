@@ -1,4 +1,0 @@
-# W3Z bisect3
-W3Z1 0xE00 text 121 1
-W3Z2 0xE00 text 122 1
-W3Z3 0xE00 text 123 1

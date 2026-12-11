@@ -1,9 +1,0 @@
-== W7-ON ==
-  out=29
-PROBE ownedheavy w12=6(h5/m1) w18=2(h1/m1) wruns=3(h2/m1) wgate=2(derive1/miss1) wown=0(h0/m0) raw12=0 raw18=0 rawruns=1 rawgate=1 ostock=0 ofast=0
-  out=79704
-PROBE text w12=9(h8/m1) w18=5(h4/m1) wruns=6(h5/m1) wgate=2(derive1/miss1) wown=6(h5/m1) raw12=0 raw18=0 rawruns=1 rawgate=1 ostock=0 ofast=1
-  out=32799
-PROBE mixed w12=9(h8/m1) w18=5(h4/m1) wruns=6(h5/m1) wgate=2(derive1/miss1) wown=6(h5/m1) raw12=0 raw18=0 rawruns=1 rawgate=1 ostock=0 ofast=1
-  out=27
-PROBE zeros w12=0(h0/m0) w18=0(h0/m0) wruns=0(h0/m0) wgate=0(derive0/miss0) wown=0(h0/m0) raw12=0 raw18=0 rawruns=0 rawgate=0 ostock=0 ofast=0

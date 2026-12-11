@@ -1,8 +1,0 @@
-{"input": "dec-s313-trunc26", "size": 26, "selector": "0xe00", "tier": "adv", "expect": "refused", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
-{"input": "dec-s313-trunc26", "size": 26, "selector": "0xe01", "tier": "adv", "expect": "refused", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
-{"input": "dec-s313-trunc26", "size": 26, "selector": "0xe05", "tier": "adv", "expect": "refused", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
-{"input": "dec-s313-trunc26", "size": 26, "selector": "0xe09", "tier": "adv", "expect": "refused", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
-{"input": "dec-s313-flip26", "size": 27, "selector": "0xe00", "tier": "adv", "expect": "refused-or-corrupt", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
-{"input": "dec-s313-flip26", "size": 27, "selector": "0xe01", "tier": "adv", "expect": "refused-or-corrupt", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
-{"input": "dec-s313-flip26", "size": 27, "selector": "0xe05", "tier": "adv", "expect": "refused-or-corrupt", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}
-{"input": "dec-s313-flip26", "size": 27, "selector": "0xe09", "tier": "adv", "expect": "refused-or-corrupt", "check": "ADV", "bucket": "DEC_ZERO_ASYM", "oracle": "refused", "port": "ok"}

@@ -1,8 +1,0 @@
-target create u11probe_host
-breakpoint set -n compression_encode_buffer
-process launch -- enc inputs/h1cal.bin work/h1cal.lz 5
-disassemble -s 0x19630ef70 -c 24
-disassemble -s 0x19630eb40 -c 8
-memory read -f x -s 1 -c 16 0x196368bbc
-memory read -f x -s 1 -c 16 0x196368bcc
-memory read -f x -s 1 -c 16 0x196368bdc

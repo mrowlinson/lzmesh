@@ -1,1 +1,0 @@
-T4TAKE m=528 run=527 len=8176 dist=16 isn=1 chw=0 pre=0 chwv=1 cisrep=0 q=0

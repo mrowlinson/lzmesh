@@ -1,6 +1,0 @@
-gated-bench start mode=AB-interleaved runs=1 reps=2 levels=all ncpu=8 pin=taskpolicy-t0l0 base=/tmp/p17merge/port/bench/bench new=/tmp/p17merge/port-new/bench/bench force=0 fakeload=none
-run 1: gate PASS load1=1.86 (thr 2x8=8*2) pin=taskpolicy-t0l0
-run 1: bench exit=0 rows=48
-run 1: gate PASS load1=1.86 (thr 2x8=8*2) pin=taskpolicy-t0l0
-run 1: bench exit=0 rows=48
-gated-bench DONE runs=1

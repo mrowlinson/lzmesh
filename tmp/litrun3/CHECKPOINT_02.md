@@ -1,4 +1,0 @@
-# LITRUN3 checkpoint 02/09
-- R261 ds280 ret280 ACCEPT-EXACT fnv6fe18995f0e68c9d sha-out42623894665dae2bad129fa3a6180dbf4843c18fa69ccf06c55373009f08b39a
-- R300 ds319 ret319 ACCEPT-EXACT fnveaff22b2a64c9f46 sha-outf31d0f13b952c05d8e2f8b5370003ac1a772e80845b74ecd390b0ff47905eade
-- rejects 0. forge-fails 0.

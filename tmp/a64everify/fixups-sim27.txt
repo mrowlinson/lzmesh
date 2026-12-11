@@ -1,2 +1,0 @@
-/Users/mrowlinson/Projects/LZMESH/tmp/re/stage0/libcompression-ios270-sim.dylib [arm64]:
-   __DATA_CONST segment missing SG_READ_ONLY flag

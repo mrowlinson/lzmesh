@@ -1,5 +1,0 @@
-# s5: dump HuffmanBufferDecodeIO (HUFFMAN symbol batch loop)
-target create ./mesh_batch
-image lookup -rn HuffmanBufferDecode
-dis -n HuffmanBufferDecodeIO
-quit

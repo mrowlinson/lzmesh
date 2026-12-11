@@ -1,4 +1,0 @@
-# WJ-bx3 compact: cell pred auto_E05 mok enc_len modes counts term
-F1-K05       pred=TAKE-extended(skip? Elm) auto=BACKEXT5 ml=17 d=40 nd=1 rep=None lit=23 tok=ef mok=1 enc=202 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=6/lit=160/dc=4 term=n(95,1,None) walk=True
-F1-K06       pred=TAKE-extended(skip? Elm) auto=BACKEXT2 ml=14 d=40 nd=1 rep=None lit=26 tok=ec mok=1 enc=205 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=6/lit=163/dc=4 term=n(95,1,None) walk=True
-F1-L09       pred=LAZY+1(control) auto=TAKE ml=12 d=40 nd=1 rep=None lit=28 tok=ea mok=1 enc=207 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=6/lit=165/dc=4 term=n(95,1,None) walk=True

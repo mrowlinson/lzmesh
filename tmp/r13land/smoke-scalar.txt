@@ -1,4 +1,0 @@
-  "cells": 1232,
-  "fail_cells": 0,
-  "seconds": 42.3,
-  "verdict": "PASS"

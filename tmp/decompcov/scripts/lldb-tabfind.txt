@@ -1,5 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe
-br set -n main
-run 1
-memory find -e '00 11 12 12 14 14 12 15 18 12 14 16 18 1a 1c 1e' 0x196368b90 0x1963dfa21
-quit

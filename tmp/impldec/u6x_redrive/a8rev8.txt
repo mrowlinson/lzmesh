@@ -1,8 +1,0 @@
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round9/shard00/vectors/s01-n100-sparse-0xe00-m13.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round9/shard01/vectors/s02-n65-sparse-0xe00-m31.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round9/shard02/vectors/s04-n63-sparse-0xe00-m31.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round9/shard03/vectors/s07-n100-sparse-0xe00-m39.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round9/shard03/vectors/s07-n128-period-0xe00-m13.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round9/shard04/vectors/s09-n64-sparse-0xe00-m31.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round9/shard05/vectors/s11-n256-alphabet-0xe00-m38.bin
-0 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/fuzzdec/round9/shard07/vectors/s15-n64-sparse-0xe00-m38.bin

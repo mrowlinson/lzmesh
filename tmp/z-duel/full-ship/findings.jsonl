@@ -1,3 +1,0 @@
-{"input": "s12-n65536-alphabet", "size": 65536, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 32263, "p_len": 32178, "o_sha": "fa3bf27e204d4439", "p_sha": "edff9a5bdd9e0b61"}
-{"input": "s13-n65535-alphabet", "size": 65535, "selector": "0xe01", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 33125, "p_len": 33091, "o_sha": "07cd44dfb80bee6e", "p_sha": "3e06c26d5be894d3"}
-{"input": "s13-n65535-alphabet", "size": 65535, "selector": "0xe09", "check": "ENC", "bucket": "ENC_DIFF", "o_len": 38034, "p_len": 38069, "o_sha": "20267e233fd4397b", "p_sha": "d211a6e098a39cc6"}

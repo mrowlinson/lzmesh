@@ -1,7 +1,0 @@
-   6      frame #2: 0x00000001000006e0 decprobe`main(argc=3, argv=0x000000016fdff1c0) at decprobe.c:15:14
-   6      frame #1: 0x00000001963097b0 libcompression.dylib`compression_decode_buffer + 524
-   3    * frame #0: 0x000000019630e724 libcompression.dylib`msh_decode_buffer + 2884
-   3    * frame #0: 0x000000019630e668 libcompression.dylib`msh_decode_buffer + 2696
-   1 libcompression.dylib`compression_decode_buffer:
-   1 Breakpoint 1: where = libcompression.dylib`compression_decode_buffer, address = 0x000000019174d5a4
-   1        frame #0: 0x00000001963095a4 libcompression.dylib`compression_decode_buffer

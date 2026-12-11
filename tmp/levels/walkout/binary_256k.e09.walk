@@ -1,8 +1,0 @@
-block#0 COMP pos=0 ds=95493 sA=9 sB=9067 blen=9077 out_off=0 cA9=1 cAleB=1 cBltD=1 cStrict=1
-  footer: 92 04 da 17 22 0f 44 11 8d 01 | u16le: 1170 6106 3874 4420 397
-  bytereg=0 bitreg=9058
-block#1 COMP pos=9077 ds=166651 sA=9 sB=13307 blen=13317 out_off=95493 cA9=1 cAleB=1 cBltD=1 cStrict=1
-  footer: 92 04 97 28 2c 1a a9 17 06 02 | u16le: 1170 10391 6700 6057 518
-  bytereg=0 bitreg=13298
-TERM ok at 22394 enc_n=22395
-SUMMARY in_n=262144 enc_n=22395 nblocks=2 nstored=0 ncomp=2 sum_dec=262144 sum_ok=1 walk_ok=1 final_pos=22395

@@ -1,4 +1,0 @@
-# WH-b compact: cell pred auto_E05 mok enc_len modes counts term
-F1-085       pred=gate-lose      auto=LAZY+1 ml=19 d=60 nd=1 rep=None lit=45 tok=f1 mok=1 enc=217 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=178/dc=4 term=n(95,1,None) walk=True
-F1-086       pred=flip?          auto=LAZY+1 ml=19 d=60 nd=1 rep=None lit=45 tok=f1 mok=1 enc=220 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=181/dc=4 term=n(95,1,None) walk=True
-F1-087       pred=same           auto=LAZY+1 ml=19 d=60 nd=1 rep=None lit=45 tok=f1 mok=1 enc=217 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=178/dc=4 term=n(95,1,None) walk=True

@@ -1,9 +1,0 @@
-# WH-a2 compact: cell pred auto_E05 mok enc_len modes counts term
-F1-K33       pred=take@E01       auto=TAKE ml=2 d=70 nd=0 rep=0 lit=79 tok=c0 mok=1 enc=333 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=6/lc=7/lit=287/dc=5 term=n(95,1,None) walk=True
-  E01: mok=1 enc=333 toks=[(0, 60, 59, 11, 40, 1, 'e9', None, 1), (1, 110, 39, 11, 80, 1, 'e9', None, 2), (2, 160, 39, 11, 60, 1, 'e9', None, 0), (3, 210, 39, 11, 70, 1, 'e9', None, 1), (4, 300, 79, 2, 70, 0, 'c0', 0, None), (5, 333, 31, 95, 1, 1, 'ff', None, 0)]
-F1-K34       pred=notake@E01     auto=OTHER@333 ml=95 d=1 nd=1 rep=None lit=112 tok=ff mok=1 enc=333 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=6/lit=289/dc=5 term=n(95,1,None) walk=True
-  E01: mok=1 enc=333 toks=[(0, 60, 59, 11, 40, 1, 'e9', None, 1), (1, 110, 39, 11, 80, 1, 'e9', None, 2), (2, 160, 39, 11, 60, 1, 'e9', None, 0), (3, 210, 39, 11, 70, 1, 'e9', None, 1), (4, 333, 112, 95, 1, 1, 'ff', None, 0)]
-F1-K35       pred=notake@E01     auto=OTHER@333 ml=95 d=1 nd=1 rep=None lit=112 tok=ff mok=1 enc=333 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=6/lit=289/dc=5 term=n(95,1,None) walk=True
-  E01: mok=1 enc=333 toks=[(0, 60, 59, 11, 40, 1, 'e9', None, 1), (1, 110, 39, 11, 80, 1, 'e9', None, 2), (2, 160, 39, 11, 60, 1, 'e9', None, 0), (3, 210, 39, 11, 70, 1, 'e9', None, 1), (4, 333, 112, 95, 1, 1, 'ff', None, 0)]
-F1-K36       pred=notake@E01     auto=OTHER@333 ml=95 d=1 nd=1 rep=None lit=112 tok=ff mok=1 enc=333 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=5/lc=6/lit=289/dc=5 term=n(95,1,None) walk=True
-  E01: mok=1 enc=333 toks=[(0, 60, 59, 11, 40, 1, 'e9', None, 1), (1, 110, 39, 11, 80, 1, 'e9', None, 2), (2, 160, 39, 11, 60, 1, 'e9', None, 0), (3, 210, 39, 11, 70, 1, 'e9', None, 1), (4, 333, 112, 95, 1, 1, 'ff', None, 0)]

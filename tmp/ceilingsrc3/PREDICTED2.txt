@@ -1,5 +1,0 @@
-a_rep0_R62879: tc=1 dc=0 lc=6 litc=62880 ds=62896 tot=65520 PRED=ACCEPT (pre-decode print, craft step)
-a_rep0_R62880: tc=1 dc=0 lc=6 litc=62881 ds=62897 tot=65552 PRED=REJECT (pre-decode print, craft step)
-d_huff_R1000: tc=1 dc=1 lc=5 litc=1001 ds=1017 tot=3728 PRED=ACCEPT (pre-decode print, craft step)
-d_huff_R62815: tc=1 dc=1 lc=5 litc=62816 ds=62832 tot=65520 PRED=ACCEPT (pre-decode print, craft step)
-d_huff_R62816: tc=1 dc=1 lc=5 litc=62817 ds=62833 tot=65552 PRED=REJECT (pre-decode print, craft step)

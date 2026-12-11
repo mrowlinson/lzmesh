@@ -1,9 +1,0 @@
-tag=s28-n65535-sparse-e09 n=65535 out=3363 ident=True takes=1662 wins=1289 duel=(527, 482, 523, 397, 3, 18, 0, 0) tc=(527, 375, 149)
-stores=D_POS0=3 D_LAZYPRE=1581 D_N2LIT=54 D_PEEK=447 D_SKIP=933 D_TAKEM=717 D_DRAINPM=2688 SPAN=190602 FLOOD=186627
-reads=NONE=1010 D_LAZYPRE=50 D_PEEK=4 D_SKIP=12 D_TAKEM=3 D_DRAINPM=12 SPAN=839 FLOOD=927
-LIVE/DEAD=D_POS0=0/3 | D_LAZYPRE=50/1531 | D_N2LIT=0/54 | D_PEEK=4/443 | D_SKIP=12/921 | D_TAKEM=3/714 | D_DRAINPM=6/2682 | SPAN=439/190163 | FLOOD=881/185746
-takes-by-class=D_LAZYPRE=44 D_PEEK=1 D_SKIP=1 D_TAKEM=1 D_DRAINPM=5 SPAN=327 FLOOD=368 noslot=915
-peek_live_stores=4 peek_served_takes=1
-duel-log entries=527 fired=149 (xcheck tceval=527 tcfire=149)
-live-peek-by-duel=curwin=3 hwin=1
-served-peek-by-duel=hwin=1

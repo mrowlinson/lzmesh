@@ -1,4 +1,0 @@
-clang: error: unknown argument: '-sdk'
-clang: error: no such file or directory: 'iphonesimulator'
-/Users/mrowlinson/Projects/LZMESH/tmp/re/simdev/probe-sim: cannot open `/Users/mrowlinson/Projects/LZMESH/tmp/re/simdev/probe-sim' (No such file or directory)
-error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/otool-classic: can't open file: /Users/mrowlinson/Projects/LZMESH/tmp/re/simdev/probe-sim (No such file or directory)

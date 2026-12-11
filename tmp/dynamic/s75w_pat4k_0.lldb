@@ -1,7 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
-br set -n compression_decode_buffer
-run pat4k
-watchpoint set expression -w write -s 4 -- (char *)$x0 + 0
-watchpoint command add -o 'bt 6' -o 'continue' 1
-continue
-quit

@@ -1,3 +1,0 @@
-file=out_A16.bin size=22
-  block0 pos=0 RAW decoded_size=16 total_len=21
-  pos=21: END (0xFF), total_dec=16, trailing=0

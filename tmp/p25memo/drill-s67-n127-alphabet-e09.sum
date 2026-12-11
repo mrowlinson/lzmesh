@@ -1,9 +1,0 @@
-tag=s67-n127-alphabet-e09 n=127 out=110 ident=True takes=26 wins=38 duel=(24, 0, 14, 0, 1, 0, 0, 0) tc=(24, 0, 24)
-stores=D_POS0=3 D_LAZYPRE=72 D_PEEK=72 D_SKIP=103 D_DRAINPM=6 SPAN=185 FLOOD=362
-reads=NONE=195 D_PEEK=1 D_SKIP=1 SPAN=2 FLOOD=39
-LIVE/DEAD=D_POS0=0/3 | D_LAZYPRE=0/72 | D_PEEK=1/71 | D_SKIP=1/102 | D_DRAINPM=0/6 | SPAN=2/183 | FLOOD=39/323
-takes-by-class=D_PEEK=1 SPAN=2 FLOOD=21 noslot=2
-peek_live_stores=1 peek_served_takes=1
-duel-log entries=24 fired=24 (xcheck tceval=24 tcfire=24)
-live-peek-by-duel=curwin=1
-served-peek-by-duel=curwin=1

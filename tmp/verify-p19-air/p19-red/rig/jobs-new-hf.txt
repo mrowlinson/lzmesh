@@ -1,2 +1,0 @@
-new hold-s0 1000 4
-new fresh-s0 2000 4

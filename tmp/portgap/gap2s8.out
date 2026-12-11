@@ -1,8 +1,0 @@
-=== seed=4344 blen=86 ds=1000 bo=53 fo=75 cnt(tok,len,lit,dist)=[15, 13, 31, 0]
-  final ti=14 run=2 take=2 w=945 lu=29 litc=31 (take==run: True)
-  runbyte=None
-=== seed=4345 blen=80 ds=1000 bo=69 fo=69 cnt(tok,len,lit,dist)=[14, 15, 31, 0]
-  final ti=13 run=2 take=2 w=949 lu=29 litc=31 (take==run: True)
-  runbyte=53
-  sweep pos=53 orig=0x87:
-  oracle_accepts=4 run_min=2 run_max=2 take_at_max=['2', '2', '2']

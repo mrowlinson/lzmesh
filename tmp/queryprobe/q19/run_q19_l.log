@@ -1,5 +1,0 @@
-L-h1e05: n=510 u=44 alg=0xe05 out=402 modes=10 m=2100 tc=1 lc=5 litc=510 dc=0 bo=15 fo=391 ib=6 idx=6 laneB=376 rt=ok ident=True 71f3b152e01f
-L-h1e09: n=510 u=44 alg=0xe09 out=402 modes=10 m=2100 tc=1 lc=5 litc=510 dc=0 bo=15 fo=391 ib=6 idx=6 laneB=376 rt=ok ident=True 71f3b152e01f
-L-y4096e05: n=4096 u=44 alg=0xe05 out=91 modes=0 m=0000 tc=4 lc=14 litc=44 dc=3 bo=74 fo=80 ib=1 idx=4 laneB=6 rt=ok ident=True 28b1da8e0869
-L-y4096e09: n=4096 u=44 alg=0xe09 out=91 modes=0 m=0000 tc=4 lc=14 litc=44 dc=3 bo=74 fo=80 ib=1 idx=4 laneB=6 rt=ok ident=True 28b1da8e0869
-LEG-l FILED res_q19_l.json

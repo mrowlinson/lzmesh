@@ -1,6 +1,0 @@
-s04-n100000 calls=9862 matters=[4892, 7705]
-s07-n65535 calls=7754 matters=[4323, 4667]
-s09-n16384 calls=1767 matters=[879]
-s12-n65536 calls=6753 matters=[521, 3351, 4440]
-s13-n65535 calls=7681 matters=[161]
-s16-n9999 calls=20 matters=[9]

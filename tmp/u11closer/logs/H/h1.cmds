@@ -1,7 +1,0 @@
-target create u11probe_host
-breakpoint set -a 0x19630ef84
-breakpoint command add 1
-register read x28 x13 x14 x25
-continue
-DONE
-process launch -- enc inputs/h1cal.bin work/h1cal.lz 5

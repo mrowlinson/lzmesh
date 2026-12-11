@@ -1,5 +1,0 @@
-battery=B10 cases=289 huge_walks=14
-  D-EQ                         289
-  DIVERGE+D                    4
-  MATCH                        285
-  W-EQ                         289

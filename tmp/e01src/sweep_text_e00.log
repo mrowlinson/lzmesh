@@ -1,7 +1,0 @@
-E00 text n=100 enc=106 tag=00 dec=100 match=1
-E00 text n=110 enc=116 tag=00 dec=110 match=1
-E00 text n=120 enc=118 tag=01 dec=120 match=1
-E00 text n=130 enc=122 tag=01 dec=130 match=1
-E00 text n=140 enc=128 tag=01 dec=140 match=1
-E00 text n=150 enc=133 tag=01 dec=150 match=1
-E00 text n=160 enc=140 tag=01 dec=160 match=1

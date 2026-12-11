@@ -1,2 +1,0 @@
-BINARIES=34 UNIT pass=936 fail=0 xfail=20 crashed=0
-unit sweep clean: 34 binaries, pass=936 fail=0 xfail=20 crashed=0

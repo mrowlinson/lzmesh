@@ -1,1 +1,0 @@
-CHECKPOINT FINAL: grid complete. 14 lit-first ACCEPT, 14 len-first REJECT, 2 wronglane REJECT. Grammar lit-extra then len-extra. Files: harness.c/harness, builder.py, gen_grid.py, gen_extra.py, *.bin+meta, raw.log, BOTHESC.md. No forbidden contact. No commits.

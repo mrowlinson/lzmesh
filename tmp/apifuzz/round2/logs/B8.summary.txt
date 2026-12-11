@@ -1,7 +1,0 @@
-battery=B8 cases=14
-  DIVERGE ret port=0 apple=10907568            1
-  DIVERGE ret port=0 apple=1372044             1
-  DIVERGE ret port=0 apple=1388428             1
-  DIVERGE ret port=0 apple=323468              1
-  DIVERGE ret port=0 apple=8728460             1
-  MATCH                                        9

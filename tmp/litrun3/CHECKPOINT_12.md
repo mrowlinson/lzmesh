@@ -1,4 +1,0 @@
-# LITRUN3 checkpoint edge 40K/60K
-- R40000 ds40019 ret40019 ACCEPT-EXACT fnv4637d2488b1a8ef2 sha-out0b4d8730f8e6d63db9c7691acd4d2eb1e0dab2a78df3d58c5f21031484e8f70e
-- R60000 ds60019 ret60019 ACCEPT-EXACT fnv2e8271e952ffbb52 sha-outc1f37249ed6416a39c7aff37d632942d848e804fe3d693246a8935d7cea4dbb3
-- cumulative ACCEPT 11. rejects 0. next scratch edge 62815/62816.

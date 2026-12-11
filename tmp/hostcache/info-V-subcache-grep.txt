@@ -1,2 +1,0 @@
-Num Images     = 4088
-Num SubCaches  = 79

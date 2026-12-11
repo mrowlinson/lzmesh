@@ -1,6 +1,0 @@
-target create u11probe_host
-breakpoint set -n compression_encode_buffer
-process launch -- enc inputs/h1cal.bin work/h1cal.lz 5
-image list libcompression
-register read x5
-disassemble -s 0x0 -c 4

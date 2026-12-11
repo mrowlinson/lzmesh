@@ -1,3 +1,0 @@
-ls: /usr/lib/libcompression.dylib: No such file or directory
-/usr/lib/libcompression.dylib: cannot open `/usr/lib/libcompression.dylib' (No such file or directory)
-       1

@@ -1,8 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2
-settings set auto-confirm true
-br set -n msh_encode_buffer
-run enc e01 /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/cells2/SH-T03-3.bin /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/m.E01.enc /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2/m.E01.dec
-register read x5 w5
-dis -s $pc -c 60
-continue
-quit

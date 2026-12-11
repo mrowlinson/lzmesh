@@ -1,8 +1,0 @@
-{
-  "cases": 62,
-  "buckets": {
-    "refused": 50,
-    "ok": 12
-  },
-  "verdict": "PASS"
-}

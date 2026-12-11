@@ -1,5 +1,0 @@
-removed=469 added10=469 removed-minus-added=0 added-minus-removed=0
---- R10 lineage vs R11 pair ---
- R10R1-newza-valid (R10R1-newza-valid-s13-n31-sparse-0xe05-mvalid.bin): was=DEC_ZERO_ASYM now=o=ok/p=ok-EQUAL31B
- R10R2-newza-mut (R10R2-newza-mut-s09-n64-sparse-0xe05-m37.bin): was=DEC_ZERO_ASYM now=o=ok/p=ok-EQUAL64B
- R10R3-newza-valid-e00 (R10R3-newza-valid-e00-s01-n63-alphabet-0xe00-mvalid.bin): was=DEC_ZERO_ASYM now=o=ok/p=ok-EQUAL63B

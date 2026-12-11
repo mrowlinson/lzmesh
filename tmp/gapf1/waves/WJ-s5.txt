@@ -1,8 +1,0 @@
-# WJ-s5 compact: cell pred auto_E05 mok enc_len modes counts term
-F1-J07       pred=TAKE           auto=TAKE ml=9 d=150 nd=1 rep=None lit=51 tok=e7 mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=169/dc=4 term=n(95,1,None) walk=True
-F1-J08       pred=TAKE           auto=LAZY+1 ml=10 d=60 nd=1 rep=None lit=52 tok=e8 mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=169/dc=4 term=n(95,1,None) walk=True
-F1-J09       pred=TAKE           auto=LAZY+1 ml=11 d=60 nd=1 rep=None lit=52 tok=e9 mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=169/dc=4 term=n(95,1,None) walk=True
-F1-J10       pred=TAKE           auto=LAZY+1 ml=12 d=60 nd=1 rep=None lit=52 tok=ea mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=169/dc=4 term=n(95,1,None) walk=True
-F1-J11       pred=LAZY+1         auto=LAZY+1 ml=13 d=60 nd=1 rep=None lit=52 tok=eb mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=169/dc=4 term=n(95,1,None) walk=True
-F1-J12       pred=LAZY+1         auto=LAZY+1 ml=14 d=60 nd=1 rep=None lit=52 tok=ec mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=169/dc=4 term=n(95,1,None) walk=True
-F1-J13       pred=LAZY+1         auto=LAZY+1 ml=15 d=60 nd=1 rep=None lit=52 tok=ed mok=1 enc=208 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=4/lc=4/lit=169/dc=4 term=n(95,1,None) walk=True

@@ -1,8 +1,0 @@
-CELL n=31560 enc=14842 dec=31560 mok=1 nb=2 walk=OK ds=65536 es=1388428
-  b0 tag01 raw=9420 fo=9 blen=4490 modes=1170 tok=2697 len=29 lit=395 dist=2653
-  b1 tag01 raw=22140 fo=10 blen=10331 modes=1106 tok=5511 len=1 lit=237 dist=5406
----
-CELL n=31561 enc=14843 dec=31561 mok=1 nb=3 walk=OK ds=65536 es=1388428
-  b0 tag01 raw=9420 fo=9 blen=4490 modes=1170 tok=2697 len=29 lit=395 dist=2653
-  b1 tag01 raw=22132 fo=9 blen=10318 modes=1042 tok=5510 len=0 lit=229 dist=5406
-  b2 raw tag00 raw=9

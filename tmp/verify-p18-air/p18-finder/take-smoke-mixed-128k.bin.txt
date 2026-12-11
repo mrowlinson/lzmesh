@@ -1,4 +1,0 @@
-TSHDR fnv=693dfe10 n=131072 hb=21 lv=9
-SHDIV lv=9 site=2 pos=11066 live=(0,0,0) sh=(1,4,1588) occd=1
-TSROW lv=9 pos=11065 out=1 lane=0 chaw=0 crep=0 j4h=0 j4b=0 j4hs=0 j4bs=0 lazy=1 curL=1,5,1588 curS=1,5,1588 curok=1 n1r0=0,0 n1hL=0,0,0 n1hS=1,4,1588 n1ok=1 n2=0,0 n2e=1 n2h=0 take=5,1588,0 lr=0 step=0 rec=1503,3461,1190,1252 pre=11065,5,0 fnv=693dfe10
-P18TAKE q=27663 same=27662 occdiff_same=419 div=1 div1=0 div5=0 div9=1 qcur=22073 qn1=5590 divcur=0 divn1=1 emit=1 tshdr=1 elane=1,0,0,0

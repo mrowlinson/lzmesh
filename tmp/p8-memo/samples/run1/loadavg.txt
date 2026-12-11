@@ -1,5 +1,0 @@
-16:48  up 2 days, 22:11, 5 users, load averages: 808.14 910.75 804.82
-dec-e09-s21-alphabet: 16:48  up 2 days, 22:12, 5 users, load averages: 806.49 900.59 804.81
-dec-e05-s21-alphabet: 16:49  up 2 days, 22:12, 5 users, load averages: 803.09 883.73 804.52
-dec-e01-s22-alphabet: 16:50  up 2 days, 22:13, 5 users, load averages: 801.63 869.84 804.32
-dec-e09-g4-textlike: 16:51  up 2 days, 22:14, 5 users, load averages: 783.38 856.90 803.41

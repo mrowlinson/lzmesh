@@ -1,7 +1,0 @@
-Air oracle probe, PRE-update (macOS 15.2, Binutils clang16, 09:1x):
-  printf hello | oracle_probe enc e05 -> rc=10, 0 bytes out, empty stderr
-  printf hello | base port_cli enc e05 -> rc=0, 11 bytes out
-matches lanes/p10-tabinit finding (oracle OS-gated, refuses all inputs on 15.2).
-POST-update (macOS 27.0.1, 09:26): oracle rc=0 11B (see probe.out/probe.err).
-FULL launched local during pre-update window; kept local (consistency) +
-Air single-shard cross-check (airx-new-full-s2) post-update.

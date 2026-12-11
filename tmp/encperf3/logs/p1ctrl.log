@@ -1,9 +1,0 @@
-# p1ctrl Wed Sep 16 18:51:25 2026 trials=7
-== t1_p1ctrl ==
-E05 sel=e05 in=12000 out=180 rt=1 trials=7 min=57000 med=61000 mean=121714 max=485000 sha=8ecb46b92861e48d
-E09 sel=e09 in=12000 out=180 rt=1 trials=7 min=103000 med=186000 mean=183000 max=304000 sha=8ecb46b92861e48d
-verdict=IDENT delta=0 trat=1.807 replay=True/True
-W5: blk0 COMP pos=0 ds=12000 bl=179 bo=161 fo=169 f=0x0000 RAW/RAW/RAW/RAW res=0 tok=12 len=30 lit=106 dis=4 breg=152 Breg=8 | END pos=179 n=180 trailing=0 total_ds=12000
-W9: blk0 COMP pos=0 ds=12000 bl=179 bo=161 fo=169 f=0x0000 RAW/RAW/RAW/RAW res=0 tok=12 len=30 lit=106 dis=4 breg=152 Breg=8 | END pos=179 n=180 trailing=0 total_ds=12000
-DIFF: blocks E05=1 E09=1 sizes 180v180 | blk0 ds=12000 ntok=12 IDENT-TOKENS
-

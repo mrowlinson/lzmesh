@@ -1,5 +1,0 @@
-block#0 COMP pos=0 ds=16384 sA=9 sB=1936 blen=1946 out_off=0 cA9=1 cAleB=1 cBltD=1 cStrict=1
-  footer: 92 04 ca 03 32 02 06 03 da 00 | u16le: 1170 970 562 774 218
-  bytereg=0 bitreg=1927
-TERM ok at 1946 enc_n=1947
-SUMMARY in_n=16384 enc_n=1947 nblocks=1 nstored=0 ncomp=1 sum_dec=16384 sum_ok=1 walk_ok=1 final_pos=1947

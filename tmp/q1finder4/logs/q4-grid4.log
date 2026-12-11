@@ -1,6 +1,0 @@
-U2gap0-far40: enc=7861 ns=26000 S(ti4,d12,L12,sel1) tc10 tot2
-U2gap0-far44: enc=7863 ns=27000 S(ti5,d28,L12,sel4) tc11 tot3
-U2-g1: enc=7861 ns=25000 S(ti4,d13,L12,sel4) tc10 tot3
-U2-g2: enc=7859 ns=26000 S(ti4,d14,L12,sel0) tc10 tot2
-U2-g4: enc=7859 ns=25000 S(ti3,d16,L12,sel4) tc9 tot2
-U2-g8: enc=7864 ns=26000 S(ti4,d28,L12,sel4) tc10 tot3

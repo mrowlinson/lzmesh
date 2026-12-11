@@ -1,9 +1,0 @@
-shard00 rows=280 mutants=13440 find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3468, 'both_refused': 10196} sec=86.0 FAIL
-shard01 rows=280 mutants=13440 find=56 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 55} agree={'both_ok_equal': 3465, 'both_refused': 10199} sec=66.3 FAIL
-shard02 rows=280 mutants=13440 find=48 {'REVERSE_ASYM': 1, 'DEC_ZERO_ASYM': 47} agree={'both_ok_equal': 3530, 'both_refused': 10142} sec=110.6 FAIL
-shard03 rows=280 mutants=13440 find=63 {'DEC_ZERO_ASYM': 61, 'REVERSE_ASYM': 2} agree={'both_ok_equal': 3424, 'both_refused': 10233} sec=268.7 FAIL
-shard04 rows=280 mutants=13440 find=62 {'DEC_ZERO_ASYM': 61, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3467, 'both_refused': 10191} sec=245.9 FAIL
-shard05 rows=280 mutants=13440 find=35 {'DEC_ZERO_ASYM': 34, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3463, 'both_refused': 10222} sec=128.2 FAIL
-shard06 rows=280 mutants=13440 find=47 {'DEC_ZERO_ASYM': 47} agree={'both_ok_equal': 3558, 'both_refused': 10115} sec=30.8 FAIL
-shard07 rows=280 mutants=13440 find=56 {'DEC_ZERO_ASYM': 55, 'REVERSE_ASYM': 1} agree={'both_ok_equal': 3412, 'both_refused': 10252} sec=31.0 FAIL
-TOTAL mutants=107520 find=423 rechecks=423 ok=27787 ref=81550 secs=967.5 sanity=109760

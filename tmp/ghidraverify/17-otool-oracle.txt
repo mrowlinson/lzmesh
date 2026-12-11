@@ -1,8 +1,0 @@
-_msh_decode_scratch_size otool_insns=2 expect_bytes=8
-_msh_decode_buffer otool_insns=903 expect_bytes=3612
-_MshDecoderFetchStream otool_insns=56 expect_bytes=224
-_msh_encode_scratch_size otool_insns=13 expect_bytes=52
-_msh_encode_buffer otool_insns=1977 expect_bytes=7908
-_MshEncoderFlush otool_insns=586 expect_bytes=2344
-_MshEncoderAppendStream otool_insns=46 expect_bytes=184
-TOTAL otool_insns=3583

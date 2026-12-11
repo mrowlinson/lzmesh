@@ -1,4 +1,0 @@
-rand60k sel=e00 IN=60000 ENC=60006 payload_identity=True
-rand100k sel=e05 IN=100000 ENC=100006 payload_identity=True
-a252_60k sel=e00 IN=60000 ENC=79 payload_identity=False
-zeros12345_notfallback? sel=e09 IN=12345 ENC=27 payload_identity=False

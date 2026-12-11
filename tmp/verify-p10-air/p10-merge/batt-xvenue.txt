@@ -1,4 +1,0 @@
-air_new_s2=17 local_new_s2=17
-air-only=0 local-only=0
-XVENUE IDENTICAL
-air cells=7520 fail=17 sec=178.5 | local cells=7520 fail=17 sec=1268.1

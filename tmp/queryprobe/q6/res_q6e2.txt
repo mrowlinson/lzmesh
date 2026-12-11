@@ -1,5 +1,0 @@
-F1 e09 n=62 HUF len=63 COMP m=000a tc=2 lc=2 lic=60 dc=0 bo=12 fo=52 len=63 huf=lit RT-OK
-F2 e00 n=41 RAW len=47 RAW ds=41 len=47 huf= RT-OK
-F2 e00 n=41 RAW len=47 RAW ds=41 len=47 huf= RT-OK
-F3 e01 n=61 RAW len=67 RAW ds=61 len=67 huf= RT-OK
-F3 e05 n=61 RAW len=67 RAW ds=61 len=67 huf= RT-OK

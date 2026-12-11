@@ -1,8 +1,0 @@
-# s4: dump MshDecoderFetchStream + symbol inventory for msh/Msh
-target create ./mesh_batch
-image lookup -rn MshDecoderFetchStream
-image lookup -rn msh_
-image lookup -rn Msh
-dis -n MshDecoderFetchStream
-process kill
-quit

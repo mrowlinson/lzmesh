@@ -1,9 +1,0 @@
-U5-N20000-P10000-rand-s1 enc=20006 min_ns=56000 med_ns=67000 nb=1 bi=0 boff=10000 v=RAW tb= d= ml= {'v': 'RAW'}
-U5-N20000-P10000-zeros-s1 enc=10050 min_ns=47000 med_ns=61000 nb=1 bi=0 boff=10000 v=S tb=234 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 234, 'ti': 5, 'new': 1, 'eff': 12}
-U5-N20000-P10000-period4-s1 enc=10055 min_ns=46000 med_ns=47000 nb=1 bi=0 boff=10000 v=S tb=234 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 234, 'ti': 7, 'new': 1, 'eff': 12}
-U5-N100000-P50000-rand-s1 enc=100006 min_ns=145000 med_ns=148000 nb=1 bi=0 boff=50000 v=RAW tb= d= ml= {'v': 'RAW'}
-U5-N100000-P50000-zeros-s1 enc=50060 min_ns=136000 med_ns=139000 nb=3 bi=0 boff=50000 v=S tb=234 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 234, 'ti': 5, 'new': 1, 'eff': 12}
-U5-N100000-P50000-period4-s1 enc=50065 min_ns=130000 med_ns=135000 nb=3 bi=0 boff=50000 v=S tb=234 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 234, 'ti': 7, 'new': 1, 'eff': 12}
-U5-N100000-P50188-rand-s1 enc=100006 min_ns=137000 med_ns=139000 nb=1 bi=0 boff=50188 v=RAW tb= d= ml= {'v': 'RAW'}
-U5-N100000-P50188-zeros-s1 enc=49872 min_ns=125000 med_ns=126000 nb=3 bi=0 boff=50188 v=S tb=234 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 234, 'ti': 5, 'new': 1, 'eff': 12}
-U5-N100000-P50188-period4-s1 enc=49877 min_ns=130000 med_ns=132000 nb=3 bi=0 boff=50188 v=S tb=234 d=12 ml=12 {'v': 'S', 'd': 12, 'ml': 12, 'tb': 234, 'ti': 7, 'new': 1, 'eff': 12}

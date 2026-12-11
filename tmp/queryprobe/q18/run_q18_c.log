@@ -1,4 +1,0 @@
-c1: n=1024 u=44 alg=0xe05 out=80 modes=8 m=0100 tc=2 lc=8 litc=44 dc=2 bo=64 fo=69 ib=1 idx=4 laneB=5 rt=ok ident=True 397911b62484
-c2: n=1024 u=44 alg=0xe09 out=80 modes=8 m=0100 tc=2 lc=8 litc=44 dc=2 bo=64 fo=69 ib=1 idx=4 laneB=5 rt=ok ident=True 397911b62484
-c3: n=1024 u=95 alg=0xe05 out=128 modes=520 m=0101 tc=1 lc=6 litc=95 dc=1 bo=112 fo=117 ib=1 idx=4 laneB=5 rt=ok ident=True 211d99213305
-LEG-c FILED res_q18_c.json

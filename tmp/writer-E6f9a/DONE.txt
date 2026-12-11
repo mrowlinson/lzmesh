@@ -1,4 +1,0 @@
-FIRST_CR=CR-991 LAST_CR=CR-997 CLAUSES=6(a..f; d spans CR-994+CR-995)
-TAIL_MAX_OBSERVED=CR-990 (T1SRCE, line 2818) NEW_RANGE=2819..2878 EOF_CONFIRMED
-SECTION=### Lvlparity evidence (LVLPE) APPends=7 FLUSH=per-clause drafts c991..c997
-WALL: docs/10 single window 133+166 only; no search/grep; FINDINGS tail-only + own appends; no commits.

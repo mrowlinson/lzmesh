@@ -1,4 +1,0 @@
-# d5a: dump msh_decode_buffer + fetch/IO callers for suffix hunt
-target create ./mesh_batch
-dis -n msh_decode_buffer
-quit

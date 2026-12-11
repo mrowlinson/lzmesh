@@ -1,7 +1,0 @@
-target=/Users/mrowlinson/Projects/LZMESH/tmp/re/ghidraprep/./libhello-smoke.dylib
-date=2026-09-16T16:22:25Z
-host=arm64 27.0
-044bec2453404987cf9d9fff86319c9e404bcab7a1456b5059764391622ad36b  /Users/mrowlinson/Projects/LZMESH/tmp/re/ghidraprep/./libhello-smoke.dylib
--rwxr-xr-x  1 mrowlinson  staff  33512 Sep 16 12:17 /Users/mrowlinson/Projects/LZMESH/tmp/re/ghidraprep/./libhello-smoke.dylib
-/Users/mrowlinson/Projects/LZMESH/tmp/re/ghidraprep/./libhello-smoke.dylib: Mach-O 64-bit dynamically linked shared library arm64
-arm64

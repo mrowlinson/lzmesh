@@ -1,1 +1,0 @@
-enc level=0xe09 file=corpus/g4-textlike-1m.bin iters=160 in=1048576 out=216553 secs=33.53 ms_per_op=209.56 MB_s=5.0

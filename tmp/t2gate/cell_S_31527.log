@@ -1,7 +1,0 @@
-CELL len=31527 mut=-1
-DS 65536 ES 1388428
-ENC 14806 DEC 31527 MOK 1
-NB 2 TRAIL 0
-B0 tag=01 raw=9419 bitoff=9 footoff=4479 enclen=4489 flags=0492 tok=2702 len=26 lit=392 dist=2654 spend=16390 fnv=29732b85db0d2edc
-B1 tag=01 raw=22108 bitoff=11 footoff=10306 enclen=10316 flags=0412 tok=5502 len=2 lit=225 dist=5410 spend=32779 fnv=82da19750f18eac8
-F0 29732b85db0d2edc F1 82da19750f18eac8

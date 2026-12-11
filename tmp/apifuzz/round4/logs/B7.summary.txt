@@ -1,2 +1,0 @@
-battery=B7 cases=2
-  MATCH                                        2

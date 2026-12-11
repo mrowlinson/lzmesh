@@ -1,9 +1,0 @@
-# WH-c compact: cell pred auto_E05 mok enc_len modes counts term
-F1-088       pred=taken(rep-exempt) auto=TAKE ml=5 d=60 nd=0 rep=0 lit=59 tok=c3 mok=1 enc=220 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=3/lc=4/lit=187/dc=1 term=n(95,0,1) walk=True
-  E01: mok=1 enc=221 toks=[(0, 100, 99, 11, 60, 1, 'e9', None, 0), (1, 170, 59, 5, 60, 0, 'c3', 0, None), (2, 203, 28, 95, 1, 1, 'ff', None, 0)]
-F1-089       pred=ignored        auto=TAKE ml=9 d=100 nd=1 rep=None lit=94 tok=e7 mok=1 enc=230 modes=['RAW', 'RAW', 'RAW', 'RAW'] tc=3/lc=4/lit=195/dc=2 term=n(95,0,2) walk=True
-  E01: mok=1 enc=232 toks=[(0, 170, 169, 9, 100, 1, 'e7', None, 5), (1, 209, 30, 95, 1, 1, 'ff', None, 0)]
-F1-090a      pred=notaken@E01    auto=TAKE ml=5 d=40 nd=1 rep=None lit=47 tok=e3 mok=1 enc=155 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=2/lc=3/lit=124/dc=1 term=n(95,0,1) walk=True
-  E01: mok=1 enc=152 toks=[(0, 129, 128, 95, 1, 0, 'c7', 0, None)]
-F1-090b      pred=taken@E01      auto=TAKE ml=2 d=60 nd=0 rep=0 lit=59 tok=c0 mok=1 enc=223 modes=['RAW', 'RAW', 'RAW', 'REPEAT'] tc=3/lc=4/lit=190/dc=1 term=n(95,0,1) walk=True
-  E01: mok=1 enc=224 toks=[(0, 100, 99, 11, 60, 1, 'e9', None, 0), (1, 170, 59, 2, 60, 0, 'c0', 0, None), (2, 203, 31, 95, 1, 1, 'ff', None, 0)]

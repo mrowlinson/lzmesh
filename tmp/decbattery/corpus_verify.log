@@ -1,6 +1,0 @@
-verify: enc=14938 (179711224 bytes) adv=45 (955 bytes)
-verify: all shas identical
-determinism: seeds 0/38/76 re-gen byte-identical
-ingest: 120 loopback cells over 60 inputs, fams=['edge', 'mixed', 'random', 'runs', 'text', 'zeros'], crash/timeout=0
-ingest: 45 adv vectors through dec path, all shaped
-SELFTEST PASS

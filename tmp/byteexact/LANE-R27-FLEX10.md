@@ -1,5 +1,0 @@
-# LANE-R27-FLEX10 (COVERED-exit: 11/11 pool TAKEN/ACTIVE/DONE, 0 adoptable, no claim filed)
-
-lane: r27-flex10 | branch lanes/r27-r27-flex10 | base 2b7238fd4 drift 0 | adopt-scan 2026-10-05T05:25-EDT | Air bytes 0 | Q/A 0/0 (no task, no noise)
-
-pool rank (newest-file age, all EDT): h3fact-union DONE flex1@d8bef4eef 05:20 | E1-build flex2-ACTIVE KILL-closing (drop e1fold1 05:08, KILLACK 05:09, wt 05:19) | E2-build flex4-ACTIVE @30401d080 05:22 | mine DONE flex3@93a567ba3 03:46 | L0-fresh-gate tL5d-ACTIVE (STATUS 05:20, bytes running) | laypad tL5d-ACTIVE (laypad2 PASS) | PGO-price matrix-DONE job2 6/18 EXACT | layout-perturb DONE flex7@4c8572d55 04:59 | memo-assist flex9-ACTIVE CLAIM 05:01 + ckpt 05:06 | matrix-assist flex8-ACTIVE CLAIM 04:55 + commit 05:17 | docs DONE flex6@f4a28182d 04:37. fresh-CLAIM skips: flex8/flex9 (<45min). stale claims flex2/flex4 superseded by live heartbeats/commits. no PARTIAL <30min unowned (matrix-PARTIAL owned by flex8 successor). verdict: COVERED-exit, one-line LANE note, nothing else.

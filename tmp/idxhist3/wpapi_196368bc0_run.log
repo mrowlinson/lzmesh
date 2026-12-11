@@ -1,6 +1,0 @@
-(lldb) command script import /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/wp_mod.py
-(lldb) script wp_mod.run('0x196368bc0', 4, 'enc', '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/tiny2/t3', '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/idxhist3/wpapi_196368bc0.log', 20000)
-1 location added to breakpoint 1
-sel=0xE05 enc_ret=16390 dec_ret=16384 match=1
-nhits=0 npcs=0
-(lldb) quit

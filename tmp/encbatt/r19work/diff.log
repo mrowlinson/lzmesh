@@ -1,6 +1,0 @@
-R18=3957 R19=3957
-FIXED=0 REGRESSED=0
-SAMEKEY-DIFFBYTES=0
-R19 by selector: {'0xe00': 137, '0xe01': 1821, '0xe05': 996, '0xe09': 1003}
-R19 buckets: {'ENC_DIFF': 3957}
-R19 cells: 47740

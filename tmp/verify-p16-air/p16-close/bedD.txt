@@ -1,6 +1,0 @@
-P16D ntok=34627 msum=253197 gapbig=0 gapmax=161
-P16D ntok=5179 msum=109528 gapbig=19 gapmax=542
-P16D ntok=32523 msum=256430 gapbig=0 gapmax=19
-P16D ntok=5953 msum=113132 gapbig=19 gapmax=542
-P16D ntok=32084 msum=256221 gapbig=0 gapmax=19
-P16D ntok=5824 msum=113017 gapbig=19 gapmax=542

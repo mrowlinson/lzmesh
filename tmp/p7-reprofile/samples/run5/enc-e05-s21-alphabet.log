@@ -1,1 +1,0 @@
-enc level=0xe05 file=corpus/s21-n262144-alphabet-0xe05.bin iters=2700 in=262144 out=234032 secs=29.88 ms_per_op=11.07 MB_s=23.7

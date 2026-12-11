@@ -1,8 +1,0 @@
-(lldb) command source -s 0 'lldb2_E01.cmds'
-Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/lldb2_E01.cmds'.
-(lldb) # lldb2_E01.cmds — own-harness Apple-TEXT-only trace for E01 (RP-ALT-1)
-(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2
-Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/lvldiv/divprobe2' (arm64).
-(lldb) settings set auto-confirm true
-(lldb) image list libcompression
-error: no modules found that match 'libcompression'

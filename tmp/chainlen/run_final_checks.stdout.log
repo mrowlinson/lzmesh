@@ -1,7 +1,0 @@
-E2 ds17 cap17 apple=0 naive=False/LEN32-match AGREE-REJECT LEN32-match
-E2 ds17 cap4096 apple=0 naive=False/LEN32-match AGREE-REJECT LEN32-match
-Wrap L=4294967295 apple=17 pred=ACCEPT-clamp
-Wrap L=4294967296 apple=0 pred=REJECT-LEN32
-Exact L=1000000 ds=1000001 apple=1000001 fnv=521a6b07e9600dac naive=True/TRUNC-cap-filled AGREE-ACCEPT-EXACT
-Depth D=64 apple=65536 fnv=12a4c7311a572325 naive=True/TRUNC-cap-filled AGREE-ACCEPT-EXACT
-Depth D=128 apple=65536 fnv=12a4c7311a572325 naive=True/TRUNC-cap-filled AGREE-ACCEPT-EXACT

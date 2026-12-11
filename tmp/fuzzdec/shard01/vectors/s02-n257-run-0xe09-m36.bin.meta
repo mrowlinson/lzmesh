@@ -1,1 +1,0 @@
-{"input": "s02-n257-run", "selector": "0xe09", "raw_len": 257, "raw_sha": "51348bd0f67bead7", "stream_len": 23, "stream_sha": "fb32d8f3a368a8cd", "mut": "append_garbage", "mut_idx": 36, "mut_len": 87, "mut_sha": "6a7d38e70f7ad849"}

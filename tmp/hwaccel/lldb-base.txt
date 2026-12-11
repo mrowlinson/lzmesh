@@ -1,5 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/hwaccel/hwprobe
-br set -n compression_decode_buffer
-run 65536 1
-image list libcompression.dylib
-quit

@@ -1,4 +1,0 @@
-enclen 81
-walk True 80 1
-{'tag': 1, 'pos': 0, 'ds': 8000, 'bo': 20, 'fo': 70, 'len': 80}
- ib 4 rs 50 pay 45 lanes [14, 4, 4, 4, 5, 5, 4, 5] flags 0x2 

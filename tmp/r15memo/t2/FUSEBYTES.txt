@@ -1,9 +1,0 @@
-# T2-fusion variant (t2fuse.py: S3+S6) vs tip, loop -n 2, m0/ck
-L1 text-256k.bin IDENT m0=82232 ck=dd24e9e2c828b230
-L1 mixed-128k.bin IDENT m0=34181 ck=bf3f1c4320bf0ed9
-L5 text-256k.bin IDENT m0=79704 ck=9780de16cdcbb3b8
-L5 mixed-128k.bin IDENT m0=32799 ck=a38a83a769992d35
-L9 text-256k.bin IDENT m0=79169 ck=b022c61938b6e2f7
-L9 mixed-128k.bin IDENT m0=32708 ck=971b7b884949652d
-6/6 IDENT. asm (cc -S -O2): probe 1265->1204 (-61), build 41407->41233 (-174, noisy), file 77206->77032 (-174). sb_of inlined in both (0 bl).
-# drain-diet variant (draindiet.py: 3 empty-gates) vs tip: same 6/6 IDENT (m0/ck above).

@@ -1,1 +1,0 @@
-enc level=0xe09 file=corpus/g1-sparse-256k.bin iters=60 in=262144 out=9204 secs=56.42 ms_per_op=940.35 MB_s=0.3

@@ -1,7 +1,0 @@
-at=0xC000
-at=0xD000
-at=0xE000
-at=0xF000
-real 0.11
-user 0.00
-sys 0.05

@@ -1,8 +1,0 @@
-CR-1198 gap07b8 port-harness MUSTs. [INFERRED from CR-1191..CR-1197]
-||- port MUST replay-vectors: 12/12-suite E00/E01/E05/E09 x text/rand/per/matchdist/tailmerge/RAW incl E00-1M-19blk + E05-1M-3blk byte-exact; OVER-clamp ds+2-then-clamp.
-||- port MUST gate-vectors: fresh-22-pair (n21-RAW-27B 00-15-00-00-00-41x21-ff / n22-COMP-23B modes-[1,1,1,0]) + E00-flip-pair (120-RAW-elen126 / 121-COMP-elen122 modes-[2,1,1,0]).
-||- port MUST level-vectors: E05==E09-byte-ident text1M-s2 (esha-b2fd8ee2) + noise-a8-ordering E01<E09<E05 (26255/29792/30252) + hash-no-step-pairs (tok-sha-identical).
-||- port MUST block-rules: per-block COMP-vs-RAW fallback-economics + budget-splits-seg-blind + final-input-ended-vs-full-budget+[0..6] + term-2-c0-iff-uncovered-lits + E00-zero/E01+-stale-pad + E00-formulaic-ds (tc1-lc5-dc0).
-||- harness MUST assert 114/114-MOK + walk-exact + dssum + determinism-pairs (W1H1x3 W3L1/L2 W5B2/B4) + prefix-stability (b0-bytes-identical) + spend-slack-[-14,+7] + S5.5-test3/test4 + census-orderings.
-||- files tmp/gap07b8/: GAP07B8.md-5744 WAVEPLAN.md-2931 PRED_W1-1187 PRED_W2-1222 PRED_W3-1488 PRED_W3X-469 PRED_W3Y-185 PRED_W3Z-118 PRED_W4-1703 PRED_W5-1296 RES_W1-2120 RES_W2-2224 RES_W3-2736 RES_W4-2413 RES_W5-2117 harness.py-14452 replay.py-7932 padcheck.py-4003 padcheck2.py-2007 termcensus.py-1755 w4census.py-499 w4s_enc.py-147 w1.txt-669 w2.txt-595 w3.txt-581 w3x.txt-154 w3y.txt-80 w3z.txt-80 w4.txt-639 w4s.cmds-251 w4s2.cmds-172 w5.txt-722 termcells.txt-218 logs/per-GAP07B8-manifest.
-||- reads mine: sole-writer-verified (subagent_status-not_found) + ls-gap07b8 + 15-md-1win-each (GAP07B8/WAVEPLAN/PREDx9/RESx5) + FINDINGS-tail60(+1-empty-offset-probe) + zero-LZMESH-doc-contact (allowed-but-unneeded) + zero-forbidden-contact. no-commits.

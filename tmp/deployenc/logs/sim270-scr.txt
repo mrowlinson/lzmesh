@@ -1,6 +1,0 @@
-SCR alg=0xE05 sdec=65536 senc=1388428
-SCR alg=0xE00 sdec=65536 senc=323468
-SCR alg=0xE01 sdec=65536 senc=1372044
-SCR alg=0xE09 sdec=65536 senc=8728460
-SCR alg=0xD05 sdec=35424 senc=10907568
-SCR alg=0xFFFF sdec=0 senc=0

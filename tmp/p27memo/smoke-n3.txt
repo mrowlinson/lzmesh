@@ -1,3 +1,0 @@
-s00-n100000-textlike-e09
-s00-n128-alphabet-e09
-s00-n9999-textlike-e09

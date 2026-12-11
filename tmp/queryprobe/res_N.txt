@@ -1,8 +1,0 @@
-sparse150: bo==fo ds=150
-sparse200: bo==fo ds=200
-sparse128: len=59 ds=128 L0=11 L1..=[3, 3, 3, 3, 3, 3, 3] modes=0x4a tc=1 lc=1 dc=0
-period64: RAW/empty
-period100: len=79 ds=100 L0=14 L1..=[6, 6, 6, 5, 5, 5, 5] modes=0x4a tc=1 lc=1 dc=0
-alpha100: RAW/empty
-alpha128: RAW/empty
-alpha64: RAW/empty

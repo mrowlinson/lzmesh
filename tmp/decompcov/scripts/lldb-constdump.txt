@@ -1,5 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/scripts/dcprobe
-br set -n main
-run 1
-memory read --binary --outfile /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/decompcov/logs/host-const.bin --count 487057 0x196368b90
-quit

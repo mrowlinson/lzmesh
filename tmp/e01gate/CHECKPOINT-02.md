@@ -1,5 +1,0 @@
-# CHECKPOINT-02 — black-box sweep done (55/55 ran)
-- sweep_all.log: 55 CELL lines. MOK 43/43 decodable (12 D-fail N/A). walkok+termok all 1. sumD==n all.
-- D 16/16 exact (succ 0,1,5,9 incl C23 shapes; fail rest enc=0). B 18/18 exact (flip 21R/22C both lvls, fo12 bo12, totals). C 8/8 final single-RAW exact (R106/R1006/R50006/R200006). Z 4/4 exact (ff, R7 bytes).
-- A 8/9: A02-A09 exact (tails R9..R12 flip C13..C16, totals 41..44/49). A01 MISS: pred 2-block [C16385][R8] total40; meas single [C D16393 bo16 fo16] total27. Root-cause theory: L0 first-block split threshold at n<=16393 single (pos+9>n look-ahead), D1=16385 only when n>=16394. Gate behavior held (T1 COMP 16393>16, T2 keep 26<=16393) — miss is split-rule scope, not gate scope. Verdict scoring deferred to E01GATE.md (report both deck-framing and gate-decision scores).
-- Next: lldb TEXT-only (pattern-find sites from E01SRC bytes, no image lookup, no static tools). Add gate_ready() stop to harness first, rebuild, discovery run 1 cell, then 55-cell lldb sweep.

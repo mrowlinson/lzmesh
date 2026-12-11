@@ -1,8 +1,0 @@
-=== host-built 26.5 sim cache (personalized) ===
-total 6365912
--rw-r--r--  1 root  wheel  2815426560 Sep 14 16:07 dyld_sim_shared_cache_arm64
--rw-r--r--  1 root  wheel   442613760 Sep 14 16:07 dyld_sim_shared_cache_arm64.01
--rw-r--r--  1 root  wheel      562302 Sep 14 16:07 dyld_sim_shared_cache_arm64.atlas
--rw-r--r--  1 root  wheel      417659 Sep 14 16:07 dyld_sim_shared_cache_arm64.map
--rw-r--r--  1 root  wheel      319627 Sep 14 16:07 update_dyld_sim_shared_cache-stderr.txt
--rw-r--r--  1 root  wheel           0 Sep 14 16:06 update_dyld_sim_shared_cache-stdout.txt

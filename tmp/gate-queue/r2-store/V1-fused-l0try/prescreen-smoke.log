@@ -1,3 +1,0 @@
-V1-fused-l0try prescreen SMOKE (local, 2026-10-01)
-bash tests/smoke_cli.sh ./port/port_cli tmp/r2store/smoke -> 10/10 PASS, 0 fail.
-verdict: smoke GREEN.

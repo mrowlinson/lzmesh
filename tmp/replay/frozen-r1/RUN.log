@@ -1,3 +1,0 @@
-T5-FROZEN-R1 run start 2026-09-17T21:00:52Z
-frozen binary: port_cli md5 bdc6e2a8d6cc8dae8b986f44e51fa215, dec src 1928L/70901B sha8 549d27ab
-legs: 93 IDENT=90 FLIP=2(A10,S4) CRASH=0 OBSERVE=1 NONDET=0; units 936/0

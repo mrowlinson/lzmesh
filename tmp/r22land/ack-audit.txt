@@ -1,7 +1,0 @@
-R22 ack-log audit (land): rows=160
-kinds: {'msg': 144, 'drop': 13, 'q': 3}
-msg triples: 144 /144
-bins 0-1/1-2/2-5/5-15/15+: [151, 3, 0, 0, 6] neg-races: 8
-over-15 ids: [('m1791091553-38372-df62', 97.0), ('m1791091592-39677-3542', 58.1), ('m1791091637-41174-718d', 21.6), ('m1791091601-39784-c7e2', 71.6), ('m1791091637-41176-db25', 35.7), ('D-DROP-r22-tL9-mblk1.md', 127.4)]
-drops acked: ['D-DROP-r22-mL9-micro23.md', 'D-DROP-r22-mL9-repclimb1.md', 'D-DROP-r22-mL9-repclimb2.md', 'D-DROP-r22-mL9-stack1.md', 'D-DROP-r22-matrix-1-matrix.md', 'D-DROP-r22-matrix-2-pgo.md', 'D-DROP-r22-memo-interpose1.md', 'D-DROP-r22-memo-memset1.md', 'D-DROP-r22-memo-pgoflip1.md', 'D-DROP-r22-tL9-mblk1.md', 'D-DROP-r22-tL9-prof1.md', 'D-DROP-r22-tL9-stack1.md', 'D-DROP-r22-tL9-verdict1.md']
-Qs acked: ['Q-r22-mL9-1', 'Q-r22-mL9-2', 'Q-r22-tL9-1']

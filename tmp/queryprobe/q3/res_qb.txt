@@ -1,4 +1,0 @@
-base ds=100 bo=11 fo=40 modes=0x4a m1=2 dc=0: ok
-m1->0 (modes 0x0048): refused ret=0
-forge base refused -> narrow skip-iff-unused REMAINS UNTESTED (no natural shape, forge dead)
-TOTAL oracle decodes: 2

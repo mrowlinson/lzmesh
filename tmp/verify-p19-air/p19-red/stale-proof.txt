@@ -1,7 +1,0 @@
-=== make 3.81 1s-granularity proof ===
-GNU Make 3.81
---- immediate make:
-make: `port_cli' is up to date.
---- make after sleep 2:
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -c -o src/lzmesh_enc.o src/lzmesh_enc.c
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -o port_cli src/lzmesh_dec.o src/lzmesh_enc.o src/port_cli.o

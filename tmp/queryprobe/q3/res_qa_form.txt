@@ -1,5 +1,0 @@
-(a) ru+02 L5=10-only: refused (ok=>cls0110/N=1)
-(b) ru+02 L1=11-only: ok (ok=>bit0free/N=1; ref=>low2cls01)
-(c) r8+00 L5=01: refused (ok=>positional; ref=>oddfollow)
-(d) r8+00 L5=03: ok (expect ok)
-TOTAL oracle decodes: 4

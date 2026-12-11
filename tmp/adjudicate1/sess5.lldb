@@ -1,9 +1,0 @@
-target create ./decprobe
-br set -n compression_decode_buffer
-run 1024 A
-watchpoint set expression -w write -s 8 -- (char *)$x0
-watchpoint command add 1
-bt 1
-continue
-DONE
-continue

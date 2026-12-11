@@ -1,3 +1,0 @@
-CR-1294 flushed. GHIDDE section complete: CR-1286..CR-1294 (9 clauses).
-order: 1286(a) 1287(b1) 1288(b2) 1289(b3) 1290(c) 1291(d) 1292(f) 1293(e) 1294(g).
-note: (f)/(e) swapped vs brief order to honor CR-1287 fwd-ref to CR-1293.

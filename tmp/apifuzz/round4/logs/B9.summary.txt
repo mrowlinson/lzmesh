@@ -1,5 +1,0 @@
-battery=B9 cases=132
-  DIVERGE ret port=1030 apple=628              1
-  DIVERGE ret port=1030 apple=81               16
-  FAIL-CLOSED-OK                               9
-  MATCH                                        106

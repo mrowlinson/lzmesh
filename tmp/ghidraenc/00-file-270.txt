@@ -1,1 +1,0 @@
-/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/ghidraenc/libcompression-270.dylib: Mach-O 64-bit dynamically linked shared library arm64

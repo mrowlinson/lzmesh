@@ -1,3 +1,0 @@
-120k_A256_e00: b120 ENC=120006 D_IN=6 NB=1 SR=1
-60k_A252_e00: a252 ENC=60006 D_IN=6 NB=1 SR=1
-probe_mid: a252mid_probe ENC=32824 D_IN=-27176 NB=3 SR=0 [C(ds=16385,bl=26,bso=16,ffo=16,fl=0x0009,tc=1,lc=5,lic=16385,dc=0),C(ds=32768,bl=32771,bso=15,ffo=32761,fl=0x000a,tc=1,lc=5,lic=32768,dc=0),C(ds=10847,bl=26,bso=16,ffo=16,fl=0x0009,tc=1,lc=5,lic=1084

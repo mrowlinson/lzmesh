@@ -1,6 +1,0 @@
-F1-n29 e01 n=29 oracle=ok:35/00 port=ok:35/00 IDENT o-bytes legs=ok/ok OK p-bytes legs=ok/ok OK
-n39 e05 n=39 oracle=ok:32/01 port=ok:32/01 IDENT o-bytes legs=ok/ok OK p-bytes legs=ok/ok OK
-zeros43 e00 n=43 oracle=ok:23/01 port=ok:23/01 IDENT o-bytes legs=ok/ok OK p-bytes legs=ok/ok OK
-s14shape e01 n=24 oracle=ok:30/00 port=ok:30/00 IDENT o-bytes legs=ok/ok OK p-bytes legs=ok/ok OK
-s313-maxlen e05 len=27 oracle=refused:0 port=refused:0
-PROBE-DONE

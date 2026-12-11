@@ -1,4 +1,0 @@
-000000000001ac50 t _pal_decode_buffer
-000000000001ac48 t _pal_decode_scratch_size
-000000000001bb68 t _pal_encode_buffer
-000000000001bb30 t _pal_encode_scratch_size

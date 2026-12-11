@@ -1,5 +1,0 @@
-battery=B1 cases=189
-  DIVERGE ret port=0 apple=1                   3
-  FAIL-CLOSED-OK                               102
-  MATCH                                        80
-  PORT-ONLY-OK                                 4

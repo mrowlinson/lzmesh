@@ -1,2 +1,0 @@
-enc=['enc=27', 'enc=27', 'enc=27']
-mok=['L0dL0:dec=14000:mok=True', 'L1dL0:dec=14000:mok=True', 'L2dL0:dec=14000:mok=True', 'L0dL1:dec=14000:mok=True', 'L0dL2:dec=14000:mok=True', 'L1dL2:dec=14000:mok=True', 'L2dL1:dec=14000:mok=True']

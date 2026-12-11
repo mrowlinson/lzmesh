@@ -1,6 +1,0 @@
-# drain+flood census (loop_drain, -n 2 => 3 encodes; per-rep /3)
-mL9: R15D dcalls=82866 dent=17469 dpmok=120 dspan0_15=16167 dspan16_63=486 dspan64_255=504 dspan256p=312 qn0=65481 qn1=17304 qn24=81 qn5p=0 fcalls=1524 fspan=393207 ftrh=0 fclean=1524
-mL9/rep: dcalls=27622 dent=5823 dpmok=40 span<=15:5389 16-63:162 64-255:168 256+:104 qn0=21827(79%) qn1=5768 qn24=27 fcalls=508 fspan=131069(258/call) arm=clean100%
-tL9: R15D dcalls=192972 dent=96249 dpmok=402 dspan0_15=95892 dspan16_63=357 dspan64_255=0 dspan256p=0 qn0=97116 qn1=95469 qn24=387 qn5p=0 fcalls=906 fspan=786405 ftrh=0 fclean=906
-tL9/rep: dcalls=64324 dent=32083 dpmok=134 span<=15:31964(99.6%) 16-63:119 fcalls=302 fspan=262135(868/call) qn0=32372(50%) qn1=31823 arm=clean100%
-bytes: drain looper m0/ck EXACT both cells (971b/b022 recon).

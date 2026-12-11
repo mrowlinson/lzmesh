@@ -1,8 +1,0 @@
-enc_scratch_E00=323468 dec_scratch=65536 enc_scratch_E05=1388428
-cell=alpha8_1k alg=0xe00 n=1000 enc=424 dec=1000 match=1
-cell=tail257 alg=0xe00 n=257 enc=139 dec=257 match=1
-cell=tail258 alg=0xe00 n=258 enc=139 dec=258 match=1
-cell=zeros64k alg=0xe00 n=65536 enc=79 dec=65536 match=1
-cell=mixed16385 alg=0xe00 n=16385 enc=9301 dec=16385 match=1
-cell=ab5k alg=0xe00 n=5000 enc=673 dec=5000 match=1
-cell=mixed16385 alg=0xe05 n=16385 enc=79 dec=16385 match=1

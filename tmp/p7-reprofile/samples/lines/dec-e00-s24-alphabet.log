@@ -1,1 +1,0 @@
-dec file=enc/s24-64k.e00 iters=160000 enc=58568 dec=65536 secs=34.83 ms_per_op=0.218 MB_s=301.0

@@ -1,9 +1,0 @@
-RECEIPT writer-E6fc5
-FIRST_CR=CR-1286 LAST_CR=CR-1294 CLAUSES=9
-FINDINGS 5268->5368 (+100). tail: GHIDDE section complete.
-CR-1285 intact (append-only chain, unique-match edits x9).
-sole-writer: subagent_status=not_found @start, lease held.
-wall: KICKOFF w/offset-limit; 03 full windows; 02 1-1001 2-windows; 10 ONE window 133/166. zero search/grep on LZMESH docs. zero second-window.
-26.5: 12 DISCARDED lines CR-1293; mixed legs split (27.0 committed + 26.5 discarded).
-decompiled lines transcribed: 0 (prose only).
-commits: 0.

@@ -1,5 +1,0 @@
-                 U _printf
-0000000000000460 T _hello_add
-0000000000000498 T _hello_print
-00000000000004ec S _hello_lut
-000000000000052c S _hello_name

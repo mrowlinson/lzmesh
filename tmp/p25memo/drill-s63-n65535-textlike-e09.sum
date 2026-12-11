@@ -1,9 +1,0 @@
-tag=s63-n65535-textlike-e09 n=65535 out=11687 ident=True takes=5823 wins=11327 duel=(5664, 0, 5663, 0, 1507, 1, 0, 0) tc=(5664, 1, 5663)
-stores=D_POS0=3 D_LAZYPRE=16992 D_N2LIT=3 D_PEEK=16989 D_SKIP=196 D_DRAINPM=477 SPAN=178922 FLOOD=196586
-reads=NONE=368 D_POS0=1 D_LAZYPRE=2871 D_PEEK=7 D_SKIP=8 D_DRAINPM=84 SPAN=8277 FLOOD=79
-LIVE/DEAD=D_POS0=1/2 | D_LAZYPRE=2871/14121 | D_N2LIT=0/3 | D_PEEK=7/16982 | D_SKIP=8/188 | D_DRAINPM=84/393 | SPAN=8277/170645 | FLOOD=79/196507
-takes-by-class=D_POS0=1 D_LAZYPRE=1925 D_PEEK=6 D_SKIP=4 D_DRAINPM=53 SPAN=3630 FLOOD=44 noslot=160
-peek_live_stores=7 peek_served_takes=6
-duel-log entries=5664 fired=5663 (xcheck tceval=5664 tcfire=5663)
-live-peek-by-duel=curwin=5 hwin=2
-served-peek-by-duel=curwin=4 hwin=2

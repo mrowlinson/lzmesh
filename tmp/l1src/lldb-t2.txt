@@ -1,8 +1,0 @@
-target create ./l1probe
-br set -n msh_encode_buffer
-run 6
-breakpoint set --address 0x196310678
-br del 1
-continue
-bt 3
-register read w28 w26 w9

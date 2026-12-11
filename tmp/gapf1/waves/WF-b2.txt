@@ -1,3 +1,0 @@
-# WF-b2 compact: cell pred auto_E05 mok enc_len modes counts term
-F1-K32       pred=step@2046?     auto=NOPARSE                            mok=1 enc=345 modes=['RAW', 'HUFFMAN', 'HUFFMAN', 'RAW'] tc=57/lc=60/lit=251/dc=3 term=? walk=True
-  E09: mok=1 enc=345 toks=?

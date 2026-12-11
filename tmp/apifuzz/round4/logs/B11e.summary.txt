@@ -1,9 +1,0 @@
-battery=B11e diffs=0
-  dec-MAXm1Mm1-new-CAP-OK      1
-  dec-MAXm1Mm1-old-CAP-OK      1
-  dec-MAXm1Mp1-new-CAP-OK      1
-  dec-MAXm1Mp1-old-CAP-OK      1
-  enc-MAXm1Mm1-new-CAP-OK      1
-  enc-MAXm1Mm1-old-CAP-OK      1
-  enc-MAXm1Mp1-new-CAP-OK      1
-  enc-MAXm1Mp1-old-CAP-OK      1

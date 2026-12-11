@@ -1,8 +1,0 @@
-target create /Users/mrowlinson/Projects/LZMESH/tmp/re/dynamic/dyn_probe
-image list libcompression
-image dump sections libcompression.dylib
-image lookup -rn '^_?compression_(en|de)code_buffer$'
-image lookup -rn '^_?(msh_|Msh)'
-image lookup -rn '^_?(pal_|Pal)'
-dis -n compression_decode_buffer
-quit

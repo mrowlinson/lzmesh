@@ -1,7 +1,0 @@
-CELL B15 N 49161 PAT ovr0 LVL 5 SEL 0xe05 DLOPEN /usr/lib/libcompression.dylib
-SCRATCH dec=65536 enc=1388428
-ENC 23038 DEC 49161 MOK 1 NB 3 WALK OK
-B0 tag=01 raw=9502 bo=9 fo=4633 flags=0x0492 modes=2222 tok=2681 len=25 lit=488 dist=2639
-B1 tag=01 raw=22038 bo=9 fo=10282 flags=0x0412 modes=2202 tok=5493 len=0 lit=206 dist=5414
-B2 tag=01 raw=17621 bo=10 fo=8092 flags=0x0452 modes=2212 tok=3952 len=1 lit=166 dist=3881
-HEAD 011e2500000900191201488014fefffffe43aa558028e0e3df4b1b27d7762ebe

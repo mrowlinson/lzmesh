@@ -1,7 +1,0 @@
-== S cmp 265-vs-host ==
-r4k_ab 0xE00: MATCH size 561
-r4k_ab 0xE01: MATCH size 29
-r4k_ab 0xE09: MATCH size 29
-r64k_text 0xE00: MATCH size 33679
-r64k_text 0xE01: MATCH size 85
-r64k_text 0xE09: MATCH size 85

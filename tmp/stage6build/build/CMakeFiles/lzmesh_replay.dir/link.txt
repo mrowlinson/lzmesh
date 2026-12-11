@@ -1,2 +1,0 @@
-/usr/bin/ar qc liblzmesh_replay.a CMakeFiles/lzmesh_replay.dir/tools/lzmesh_replay.c.o
-/usr/bin/ranlib liblzmesh_replay.a

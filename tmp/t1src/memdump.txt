@@ -1,5 +1,0 @@
-settings set auto-confirm true
-target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/t1src/t1src
-b main
-process launch
-command script import memdump.py

@@ -1,1 +1,0 @@
-enc level=0xe01 file=port/bench/corpus/text-256k.bin iters=1900 in=262144 out=82232 secs=5.67 ms_per_op=2.98 MB_s=87.9

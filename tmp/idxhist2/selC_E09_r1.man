@@ -1,1 +1,0 @@
-0xE09 ./sel1M_C/sel_E09.bin

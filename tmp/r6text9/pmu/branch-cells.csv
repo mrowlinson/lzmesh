@@ -1,8 +1,0 @@
-tag,mode,reps,metric,sum,per_rep,per_byte
-base-e09-r1,branch,300,branch,4.49339e+09,14977967,57.14
-base-e09-r1,branch,300,taken_branch,2.05391e+09,6846367,26.12
-r6t9-e09-r1,branch,300,branch,3.42482e+09,11416067,43.55
-r6t9-e09-r1,branch,300,taken_branch,1.59304e+09,5310133,20.26
-# deltas new-vs-base per rep: branch -23.78%, taken_branch -22.44%
-# corpus text-256k.bin (262144B) L9 enc; xctrace CPU Counters branch mode; taskpolicy-t0l0
-# TSVs: 300 reps/side, out=79169 both; recipe tmp/p22pmu (a4dc00c00) port_loop.c

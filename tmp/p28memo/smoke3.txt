@@ -1,3 +1,0 @@
-s00-n22-sparse-e09
-s13-n55-alphabet-e09
-text256k-e09

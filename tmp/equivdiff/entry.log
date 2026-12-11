@@ -1,7 +1,0 @@
-(lldb) command source -s 0 'entry.lldb'
-Executing commands in '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/equivdiff/entry.lldb'.
-(lldb) # entry.lldb — log-only public-entry + dispatch mapping, host.
-(lldb) target create /Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/equivdiff/lldb_mini
-Current executable set to '/Users/mrowlinson/Projects/LZMESH-cleanroom/tmp/equivdiff/lldb_mini' (arm64).
-(lldb) image list libcompression
-error: no modules found that match 'libcompression'
