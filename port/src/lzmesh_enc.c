@@ -624,6 +624,136 @@ static int64_t lzmesh_u3_score(uint32_t len, uint32_t dist, uint32_t extralits) 
         - (int64_t)4 * (int64_t)extralits;
 }
 
+/* PERFRATIO2 A-production: L1 MX finder depth (e01 only; see
+ * lzmesh_s2_mx_best / lzmesh_r6_l1_mx_r0). Up to this many verifying
+ * chain candidates are score-selected instead of stock
+ * first-verifying-wins. Release builds: compile-time constant (B1
+ * pattern: no env-dependent bytes); research builds may override
+ * with LZMESH_MXDEEP=n (0/1 = stock first-verifying-wins). */
+#ifndef LZMESH_MXDEEP_N
+#define LZMESH_MXDEEP_N 32
+#endif
+/* PERFRATIO2-A near-perfect stop: end the deep walk once the longest
+ * extended len reaches this. Default off (1000000): measured no
+ * speed effect at 16/24/32/48 on text-e01 (longest rarely reaches
+ * even 16 within the cap); kept as a tuning knob. */
+#ifndef LZMESH_MXNEAR
+#define LZMESH_MXNEAR 1000000
+#endif
+/* PERFRATIO2-A score-bound stop: end the deep walk after this many
+ * consecutive pre-filter mismatches (candidates that cannot beat the
+ * longest so far; older ones must still beat it to win, so a run of
+ * misses bounds the walk on dense short-match chains). */
+#ifndef LZMESH_MXSTOPK
+#define LZMESH_MXSTOPK 1000000
+#endif
+/* PERFRATIO2-A chain prefetch: hide dependent prev[]/head-load
+ * latency by prefetching the next link during each iteration. */
+#ifndef LZMESH_MXPREF
+#define LZMESH_MXPREF 0
+#endif
+/* PERFRATIO2-A split experiments: force one twin stock. */
+#ifndef LZMESH_MXS2OFF
+#define LZMESH_MXS2OFF 1 /* PERFRATIO2B: s2 twin stock in production */
+#endif
+#ifndef LZMESH_MXR0OFF
+#define LZMESH_MXR0OFF 0
+#endif
+/* PERFRATIO2-A diet experiment: drop the (tail-only) maxlen score
+ * bound and skip the score compare for non-record lens (cannot win:
+ * len <= longest-so-far with a larger dist scores <= the longest
+ * candidate's score <= best). */
+#ifndef LZMESH_MXDIET
+#define LZMESH_MXDIET 0
+#endif
+#if LZMESH_RESEARCH
+static unsigned lzmesh_mxdeep_cap(void) {
+#if LZMESH_RESEARCH
+    static int cache = -1;
+    if (cache < 0) {
+        const char *e = getenv("LZMESH_MXDEEP");
+        cache = e ? atoi(e) : (int)LZMESH_MXDEEP_N;
+        if (cache < 0)
+            cache = (int)LZMESH_MXDEEP_N;
+    }
+    return (unsigned)cache;
+#else
+    return (unsigned)LZMESH_MXDEEP_N;
+#endif
+}
+#endif
+
+/* PERFRATIO2B adaptive depth (production config: r0 twin only
+ * (s2 twin stock, LZMESH_MXS2OFF=1: s2 deepening measured
+ * byte-identical off on battery+corpus for this config); capf=24,
+ * capu=1, fire iff dist1<=128 || len1>=14): the deep walk starts
+ * optimistically with cap=capf; after the first verifying candidate
+ * (len1,dist1) a cheap predictor decides cap=capf (stay deep) vs
+ * cap=capu (1=stock first-wins, early return before score pick).
+ * Fire iff (dist1<=MXD1MAX && len1<=MXL1MAX) || len1>=MXL1MIN ||
+ * (MXPRE2 && len2>len1 at the 2nd verifying candidate). Release
+ * constants = production config (B1 pattern); research envs
+ * LZMESH_MXCAPF/MXCAPU/MXD1MAX/MXL1MIN/MXL1MAX/MXPRE2/MXS2FULL
+ * override (MXCAPF defaults to LZMESH_MXDEEP). Measured vs pristine
+ * (interleaved n=36 x3 sessions): text-e01 +12.8..13.7%, mixed-e01
+ * +6.7..7.7%, battery-e01 weighted 98.382% of Apple. */
+#ifndef LZMESH_MXCAPF_N
+#define LZMESH_MXCAPF_N 24
+#endif
+#ifndef LZMESH_MXCAPU_N
+#define LZMESH_MXCAPU_N 1
+#endif
+#ifndef LZMESH_MXD1MAX_N
+#define LZMESH_MXD1MAX_N 128u
+#endif
+#ifndef LZMESH_MXL1MIN_N
+#define LZMESH_MXL1MIN_N 14u
+#endif
+#ifndef LZMESH_MXL1MAX_N
+#define LZMESH_MXL1MAX_N 1000000000u
+#endif
+#ifndef LZMESH_MXPRE2_N
+#define LZMESH_MXPRE2_N 0
+#endif
+#if LZMESH_RESEARCH
+struct lzmesh_mxadapt_cfg {
+    unsigned capf, capu, d1max, l1min, l1max, pre2, s2full;
+};
+static const struct lzmesh_mxadapt_cfg *lzmesh_mxadapt_cfg(void) {
+    static struct lzmesh_mxadapt_cfg c;
+    static int init = 0;
+    if (!init) {
+        init = 1;
+        {
+            const char *e;
+            int v;
+            e = getenv("LZMESH_MXCAPF");
+            v = e ? atoi(e) : -1;
+            c.capf = v >= 0 ? (unsigned)v : lzmesh_mxdeep_cap();
+            e = getenv("LZMESH_MXCAPU");
+            v = e ? atoi(e) : -1;
+            c.capu = v >= 0 ? (unsigned)v : (unsigned)LZMESH_MXCAPU_N;
+            e = getenv("LZMESH_MXD1MAX");
+            v = e ? atoi(e) : -1;
+            c.d1max = v >= 0 ? (unsigned)v : (unsigned)LZMESH_MXD1MAX_N;
+            e = getenv("LZMESH_MXL1MIN");
+            v = e ? atoi(e) : -1;
+            c.l1min = v >= 0 ? (unsigned)v : (unsigned)LZMESH_MXL1MIN_N;
+            e = getenv("LZMESH_MXL1MAX");
+            v = e ? atoi(e) : -1;
+            c.l1max = v >= 0 ? (unsigned)v : (unsigned)LZMESH_MXL1MAX_N;
+            e = getenv("LZMESH_MXPRE2");
+            v = e ? atoi(e) : -1;
+            c.pre2 = v >= 0 ? (unsigned)v : (unsigned)LZMESH_MXPRE2_N;
+            e = getenv("LZMESH_MXS2FULL");
+            v = e ? atoi(e) : -1;
+            c.s2full = v >= 0 ? (unsigned)v : 0u;
+        }
+    }
+    return &c;
+}
+#endif
+
 static int lzmesh_u3_long_take(uint32_t len) {
     return len > LZMESH_U3_LONG38; /* observed; text >39 is off-by-one */
 }
@@ -13649,6 +13779,35 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
                              int last_rep, uint32_t rep0, int relax) {
     int32_t q;
     uint32_t k5_flen = 0u, k5_fdist = 0u;
+    uint32_t mx_blen = 0u, mx_bdist = 0u, mx_maxlen = 0u, mx_longest = 0u;
+    int64_t mx_bscore = 0;
+    unsigned mx_n = 0u, mx_miss = 0u;
+#if LZMESH_RESEARCH
+    const struct lzmesh_mxadapt_cfg *mxcfg = lzmesh_mxadapt_cfg();
+    unsigned mx_capf = (level == 1 && !LZMESH_MXS2OFF) ? mxcfg->capf : 0u;
+    unsigned mx_capu = (level == 1 && !LZMESH_MXS2OFF) ? mxcfg->capu : 0u;
+    unsigned mx_d1max = mxcfg->d1max, mx_l1min = mxcfg->l1min;
+    unsigned mx_l1max = mxcfg->l1max;
+    int mx_pre2 = (level == 1 && !LZMESH_MXS2OFF) ? (int)mxcfg->pre2 : 0;
+    if (level == 1 && mxcfg->s2full) {
+        mx_capf = mx_capu = lzmesh_mxdeep_cap();
+        mx_pre2 = 0;
+    }
+#else
+    unsigned mx_capf = (level == 1 && !LZMESH_MXS2OFF)
+                           ? (unsigned)LZMESH_MXCAPF_N : 0u;
+    unsigned mx_capu = (level == 1 && !LZMESH_MXS2OFF)
+                           ? (unsigned)LZMESH_MXCAPU_N : 0u;
+    unsigned mx_d1max = (unsigned)LZMESH_MXD1MAX_N;
+    unsigned mx_l1min = (unsigned)LZMESH_MXL1MIN_N;
+    unsigned mx_l1max = (unsigned)LZMESH_MXL1MAX_N;
+    int mx_pre2 = (level == 1 && !LZMESH_MXS2OFF) ? LZMESH_MXPRE2_N : 0;
+#endif
+    unsigned mx_cap = mx_capf;
+    int mx_deep = mx_capf > 1u || mx_capu > 1u || mx_pre2;
+    int mx_stage = 0;
+    uint32_t mx_first_len = 0u;
+    int mx_have = 0;
     unsigned j1n = 0u; /* XL-J1CAP: visible links walked this query */
     unsigned j1h = 0u; /* WRAW10: hidden links (anti-cycle cap) */
     int k5_have = 0;
@@ -13659,6 +13818,7 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
         return 0;
     q = head[lzmesh_s2_hx(
         lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
+    mx_maxlen = (uint32_t)(size - pos);
     /* P11-WINS (W9-shape): hoist pos-constant predicates out of the link
      * loop. hide fires only if level==1 && pos==last_end (bedded peq
      * 79%/20% text/mixed-e01); otherwise every link skips the call. */
@@ -13676,6 +13836,12 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
             if (qq >= pos || qq >= size)
                 break;
             q = prev[qq];
+#if LZMESH_MXPREF
+            if (mx_deep && q >= 0) {
+                __builtin_prefetch(&prev[q], 0, 0);
+                __builtin_prefetch(src + q, 0, 0);
+            }
+#endif
             if (p11_dbg)
                 LZMESH_TRACE(stderr, "WPS2  qq=%u heq=%d hid=%d\n",
                         (unsigned)qq,
@@ -13705,18 +13871,114 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
         }
         if (++j1n > (unsigned)LZMESH_XL_J1CAP)
             break;
-        if (!lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD))
+        if (!lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD)) {
+            if (mx_deep && mx_have)
+                break; /* PERFRATIO2-A: D3 shadow ends deep walk */
             return 0; /* D3 shadow: non-verifying blocks older */
+        }
         dist = (uint32_t)(pos - qq);
+        if (mx_deep && mx_have) {
+            /* PERFRATIO2-A score bound + extend pre-filter: dist
+             * grows along the chain, so if even a perfect extend at
+             * this dist cannot beat the best score, no older
+             * candidate can (chain stop). Else the one-byte check at
+             * offset mx_longest (longest extended len so far): a
+             * mismatch caps this candidate at len <= mx_longest,
+             * and dist only grows past the longest candidate's dist,
+             * so its score cannot beat the best either; skip the
+             * full extend. Bounds: mx_longest < mx_maxlen here
+             * (perfect longest breaks below), so pos+mx_longest<size
+             * and qq+mx_longest<pos+mx_longest (qq<pos chain guard). */
+#if !LZMESH_MXDIET
+            if (lzmesh_u3_score(mx_maxlen, dist, 0) <= mx_bscore)
+                break;
+#endif
+            if (mx_longest < mx_maxlen
+                && src[pos + mx_longest] != src[qq + mx_longest]) {
+                if (mx_stage == 1) { /* skipped 2nd: len2<=len1, no fire */
+                    mx_stage = 2;
+                    mx_cap = mx_capu;
+                }
+                if (++mx_miss > (unsigned)LZMESH_MXSTOPK
+                    || ++mx_n >= mx_cap)
+                    break;
+                continue;
+            }
+            mx_miss = 0u;
+        }
         ln = lzmesh_u37_extend(src, size, pos, qq, LZMESH_S2_MXHEAD);
         if (ln < 6u)
             continue;
         if (!lzmesh_u37_loss_ok(ln, dist, 0))
             continue;
-        *blen = ln;
-        *bdist = dist;
-        return 1;
+        if (!mx_deep) {
+            *blen = ln;
+            *bdist = dist;
+            return 1;
         }
+        if (mx_stage == 1) {
+            mx_stage = 2;
+            if (ln > mx_first_len) {
+                mx_cap = mx_capf;
+            } else {
+                mx_cap = mx_capu;
+                if (mx_capu <= 1u) {
+                    *blen = mx_blen;
+                    *bdist = mx_bdist;
+                    return 1;
+                }
+            }
+        } else if (mx_stage == 0) {
+            mx_stage = 1;
+            mx_first_len = ln;
+            if ((dist <= mx_d1max && ln <= mx_l1max) || ln >= mx_l1min) {
+                mx_cap = mx_capf;
+                mx_stage = 2;
+            } else if (!mx_pre2) {
+                mx_cap = mx_capu;
+                mx_stage = 2;
+                if (mx_capu <= 1u) {
+                    *blen = ln;
+                    *bdist = dist;
+                    return 1;
+                }
+            }
+        }
+        {   /* PERFRATIO2-A: score pick (length vs dist cost via
+             * lzmesh_u3_score); strict > keeps the nearer candidate
+             * on ties (chain order is nearest-first). */
+#if LZMESH_MXDIET
+            if (!mx_have || ln > mx_longest) {
+                int64_t sc = lzmesh_u3_score(ln, dist, 0);
+                if (!mx_have || sc > mx_bscore) {
+                    mx_blen = ln;
+                    mx_bdist = dist;
+                    mx_bscore = sc;
+                    mx_have = 1;
+                }
+                mx_longest = ln;
+            }
+#else
+            int64_t sc = lzmesh_u3_score(ln, dist, 0);
+            if (!mx_have || sc > mx_bscore) {
+                mx_blen = ln;
+                mx_bdist = dist;
+                mx_bscore = sc;
+                mx_have = 1;
+            }
+            if (ln > mx_longest)
+                mx_longest = ln;
+#endif
+        }
+        if (++mx_n >= mx_cap || mx_longest >= mx_maxlen
+            || mx_longest >= (uint32_t)LZMESH_MXNEAR)
+            break;
+        }
+    }
+    if (mx_have) { /* PERFRATIO2-A: deep-walk winner */
+        *blen = mx_blen;
+        *bdist = mx_bdist;
+        return 1;
     }
     /* K5: no visible->=6; fall back to hidden->=7 (NEW-last only;
      * defer to rep@P+1, len>=2). */
@@ -30601,6 +30863,29 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
                    uint32_t rep0) {
     int32_t q;
     uint32_t k5_flen = 0u, k5_fdist = 0u;
+    uint32_t mx_blen = 0u, mx_bdist = 0u, mx_maxlen = 0u, mx_longest = 0u;
+    int64_t mx_bscore = 0;
+    unsigned mx_n = 0u, mx_miss = 0u;
+#if LZMESH_RESEARCH
+    const struct lzmesh_mxadapt_cfg *mxcfg = lzmesh_mxadapt_cfg();
+    unsigned mx_capf = LZMESH_MXR0OFF ? 0u : mxcfg->capf;
+    unsigned mx_capu = LZMESH_MXR0OFF ? 0u : mxcfg->capu;
+    unsigned mx_d1max = mxcfg->d1max, mx_l1min = mxcfg->l1min;
+    unsigned mx_l1max = mxcfg->l1max;
+    int mx_pre2 = LZMESH_MXR0OFF ? 0 : (int)mxcfg->pre2;
+#else
+    unsigned mx_capf = LZMESH_MXR0OFF ? 0u : (unsigned)LZMESH_MXCAPF_N;
+    unsigned mx_capu = LZMESH_MXR0OFF ? 0u : (unsigned)LZMESH_MXCAPU_N;
+    unsigned mx_d1max = (unsigned)LZMESH_MXD1MAX_N;
+    unsigned mx_l1min = (unsigned)LZMESH_MXL1MIN_N;
+    unsigned mx_l1max = (unsigned)LZMESH_MXL1MAX_N;
+    int mx_pre2 = LZMESH_MXR0OFF ? 0 : LZMESH_MXPRE2_N;
+#endif
+    unsigned mx_cap = mx_capf;
+    int mx_deep = mx_capf > 1u || mx_capu > 1u || mx_pre2;
+    int mx_stage = 0;
+    uint32_t mx_first_len = 0u;
+    int mx_have = 0;
     unsigned j1n = 0u; /* XL-J1CAP: visible links walked this query */
     unsigned j1h = 0u; /* WRAW10: hidden links (anti-cycle cap) */
     int k5_have = 0;
@@ -30611,6 +30896,7 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
     uint64_t w8 = lzmesh_wl_ld64(src + pos);
     q = head[lzmesh_s2_hx(
         lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
+    mx_maxlen = (uint32_t)(size - pos);
     if (p11_dbg)
         LZMESH_TRACE(stderr, "WPS2 pos=%u slotq=%d\n", (unsigned)pos,
                 (int)q);
@@ -30622,6 +30908,12 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
         if (qq >= pos || qq >= size)
             break;
         q = prev[qq];
+#if LZMESH_MXPREF
+        if (mx_deep && q >= 0) {
+            __builtin_prefetch(&prev[q], 0, 0);
+            __builtin_prefetch(src + q, 0, 0);
+        }
+#endif
         if (p11_dbg)
             LZMESH_TRACE(stderr, "WPS2  qq=%u heq=%d hid=%d\n",
                     (unsigned)qq,
@@ -30651,9 +30943,37 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
         }
         if (++j1n > (unsigned)LZMESH_XL_J1CAP)
             break;
-        if (!lzmesh_mf_head_eq_r0(w8, src + qq, LZMESH_S2_MXHEAD))
+        if (!lzmesh_mf_head_eq_r0(w8, src + qq, LZMESH_S2_MXHEAD)) {
+            if (mx_deep && mx_have)
+                break; /* PERFRATIO2-A: D3 shadow ends deep walk */
             return 0; /* D3 shadow: non-verifying blocks older */
+        }
         dist = (uint32_t)(pos - qq);
+        if (mx_deep && mx_have) {
+            /* PERFRATIO2-A score bound + extend pre-filter (mirror
+             * of lzmesh_s2_mx_best): perfect-extend score at this
+             * (growing) dist cannot beat the best => chain stop;
+             * one-byte check at offset mx_longest mismatching caps
+             * this candidate at len <= mx_longest with larger dist
+             * (past the longest candidate's dist) => cannot win,
+             * skip extend. Bounds as in s2 twin. */
+#if !LZMESH_MXDIET
+            if (lzmesh_u3_score(mx_maxlen, dist, 0) <= mx_bscore)
+                break;
+#endif
+            if (mx_longest < mx_maxlen
+                && src[pos + mx_longest] != src[qq + mx_longest]) {
+                if (mx_stage == 1) { /* skipped 2nd: len2<=len1, no fire */
+                    mx_stage = 2;
+                    mx_cap = mx_capu;
+                }
+                if (++mx_miss > (unsigned)LZMESH_MXSTOPK
+                    || ++mx_n >= mx_cap)
+                    break;
+                continue;
+            }
+            mx_miss = 0u;
+        }
         /* R9-TEXT1-E6: scalar extend pre-check (L1-only leg): 6B
          * heq-verified above; when pos+14<=size (one predictable
          * guard; proves qq+14<=size too since qq<pos via the stale
@@ -30672,11 +30992,9 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
             if (xa != 0u) {
                 ln = 6u + (uint32_t)((unsigned)__builtin_ctzll(xa)
                                      >> 3);
-                *blen = ln;
-                *bdist = dist;
-                return 1;
+            } else {
+                ln = lzmesh_u37_extend(src, size, pos, qq, 14u);
             }
-            ln = lzmesh_u37_extend(src, size, pos, qq, 14u);
         } else {
             ln = lzmesh_u37_extend(src, size, pos, qq,
                                    LZMESH_S2_MXHEAD);
@@ -30685,8 +31003,72 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
          * short=0 loss=0 over 6.57M queries; noshortloss variant 0
          * DIVs/14476 + bench 3/3 IDENT). heq-verified extends are
          * always >=6 and loss_ok here. */
-        *blen = ln;
-        *bdist = dist;
+        if (!mx_deep) {
+            *blen = ln;
+            *bdist = dist;
+            return 1;
+        }
+        if (mx_stage == 1) {
+            mx_stage = 2;
+            if (ln > mx_first_len) {
+                mx_cap = mx_capf;
+            } else {
+                mx_cap = mx_capu;
+                if (mx_capu <= 1u) {
+                    *blen = mx_blen;
+                    *bdist = mx_bdist;
+                    return 1;
+                }
+            }
+        } else if (mx_stage == 0) {
+            mx_stage = 1;
+            mx_first_len = ln;
+            if ((dist <= mx_d1max && ln <= mx_l1max) || ln >= mx_l1min) {
+                mx_cap = mx_capf;
+                mx_stage = 2;
+            } else if (!mx_pre2) {
+                mx_cap = mx_capu;
+                mx_stage = 2;
+                if (mx_capu <= 1u) {
+                    *blen = ln;
+                    *bdist = dist;
+                    return 1;
+                }
+            }
+        }
+        {   /* PERFRATIO2-A: score pick; strict > keeps nearer on
+             * ties (chain order is nearest-first). */
+#if LZMESH_MXDIET
+            if (!mx_have || ln > mx_longest) {
+                int64_t sc = lzmesh_u3_score(ln, dist, 0);
+                if (!mx_have || sc > mx_bscore) {
+                    mx_blen = ln;
+                    mx_bdist = dist;
+                    mx_bscore = sc;
+                    mx_have = 1;
+                }
+                mx_longest = ln;
+            }
+#else
+            int64_t sc = lzmesh_u3_score(ln, dist, 0);
+            if (!mx_have || sc > mx_bscore) {
+                mx_blen = ln;
+                mx_bdist = dist;
+                mx_bscore = sc;
+                mx_have = 1;
+            }
+            if (ln > mx_longest)
+                mx_longest = ln;
+#endif
+        }
+        if (++mx_n >= mx_cap || mx_longest >= mx_maxlen
+            || mx_longest >= (uint32_t)LZMESH_MXNEAR)
+            break;
+        continue;
+    }
+    if (mx_have) { /* PERFRATIO2-A: deep-walk winner */
+        *blen = mx_blen;
+        *bdist = mx_bdist;
         return 1;
     }
     /* K5: no visible->=6; fall back to hidden->=7 (NEW-last only;
