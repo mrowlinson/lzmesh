@@ -3015,6 +3015,199 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
  * suffix lanes (D-B3, mutable bitpos). dst full buf, w_tot pre-bytes (C13);
  * room = cap room. OK sets *out_n (<=room) + *cap_hit on silent prefix
  * (end checks skipped, S4.5). FAIL = reject. */
+/* perfdec6/CCDUPDEC S1: fast grouped-8 slot, macro-templated from the
+ * former 8 expanded copies (identical modulo KK/SKK/RT; verified
+ * token-diff). Unchecked ld64 suffix window stays under the group
+ * margin proof (M=72/K=16, CCD-U1) at the call site; do not alter
+ * the KK/SKK/RT parameterization or the proof breaks. */
+#define LZ_FASTG_SLOT(KK, SKK, RT) \
+    do { \
+                            /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the \
+                             * old wblk>ds check below (both pre-write pure FAILs; \
+                             * lit-escape len_used effects are locals, dead on FAIL). */ \
+                            if (wblk >= (size_t)ds) { \
+                                return LZ_U3_FAIL; \
+                            } \
+                            t = tok_p[ti + (uint32_t)(KK)]; \
+                            lit_f = ((uint32_t)t >> 6) & (uint32_t)3; \
+                            sel = ((uint32_t)t >> 3) & (uint32_t)7; \
+                            len_f = (uint32_t)t & (uint32_t)7; \
+                            TSPEC_LITF(lit_f); \
+     \
+                            /* (1) lit-len (short inline, escape calls out; same as generic). \
+                             * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block: \
+                             * run==0 => take==0, and both bounds checks are vacuous \
+                             * under the lit_used<=lit_n invariant (base: 1 gated by \
+                             * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used \
+                             * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1 \
+                             * by loop bound). lit_used/wblk += 0 no-ops. Same bytes, \
+                             * same FAILs (skip fires only when checks provably pass). */ \
+                            if (lit_f == (uint32_t)0) { \
+                                TSPEC_HIT(LITSKIP); \
+                                run = (uint32_t)0; \
+                                take = (size_t)0; \
+                            } else { \
+                                if (lit_f != (uint32_t)3) { \
+                                    TSPEC_HIT(LITSHORT); \
+                                    run = lit_f; \
+                                    lok = LZ_U3_OK; \
+                                } else { \
+                                    lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run); \
+                                } \
+                                if (lz_u2_c16_ok(lok) != LZ_U2_OK) { \
+                                    return LZ_U3_FAIL; \
+                                } \
+                                /* (2) lit-copy (same bounds as generic; room checks dead: \
+                                 * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp). \
+                                 * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n \
+                                 * single check (lit_used<=lit_n invariant: first-block \
+                                 * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take \
+                                 * clamped every iter, so no size_t wrap). */ \
+                                if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) { \
+                                    return LZ_U3_FAIL; \
+                                } \
+                                take = (size_t)run; \
+                                if (take > (size_t)ds - wblk) { \
+                                    TSPEC_HIT(LITCLAMP); \
+                                    take = (size_t)ds - wblk; \
+                                } \
+                                if (take > (size_t)lit_n - (size_t)lit_used) { \
+                                    return LZ_U3_FAIL; \
+                                } \
+                                if (take <= (size_t)3) { \
+                                    TSPEC_HIT(LITLAD3); \
+                                    if (take != (size_t)0) { \
+                                        TSPEC_HIT(LITNZ); \
+                                        dst[w_tot + wblk] = lit_p[lit_used]; \
+                                        if (take > (size_t)1) { \
+                                            TSPEC_HIT(LITG1); \
+                                            dst[w_tot + wblk + (size_t)1] = \
+                                                lit_p[lit_used + (uint32_t)1]; \
+                                            if (take > (size_t)2) { \
+                                                TSPEC_HIT(LITG2); \
+                                                dst[w_tot + wblk + (size_t)2] = \
+                                                    lit_p[lit_used + (uint32_t)2]; \
+                                            } \
+                                        } \
+                                    } \
+                                } else { \
+                                    memcpy(dst + w_tot + wblk, lit_p + lit_used, take); \
+                                } \
+                            } /* P4 else (lit_f != 0) */ \
+                            lit_used += (uint32_t)take; \
+                            wblk += take; \
+                            /* positional new-dist (sel>=4 proven, rep dead). */ \
+                            { \
+                                uint8_t jdsym = dist_p[dist_used + (uint32_t)(KK)]; \
+                                uint32_t jsb = (uint32_t)jdsym >> 3; \
+                                uint32_t jslow3 = (uint32_t)jdsym & (uint32_t)7; \
+                                uint32_t jsuffix = (uint32_t)0; \
+                                if (jsb != (uint32_t)0) { \
+                                    TSPEC_HIT(JSBNZ); \
+                                    uint32_t jlk = (dist_used + (uint32_t)(KK)) & (uint32_t)7; \
+                                    size_t jsbyte = SKK >> 3; \
+                                    uint32_t jssh = (uint32_t)(SKK & (size_t)7); \
+                                    uint64_t jw64 = lz_u3_mc_ld64(lane_p[jlk] + jsbyte); \
+                                    jsuffix = (uint32_t)(jw64 >> jssh) & (((uint32_t)1 << jsb) - (uint32_t)1); \
+                                    SKK += (size_t)jsb; \
+                                } \
+                                d = lz_u3_dist(jsb, jslow3, jsuffix); \
+                            } \
+                                ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31; \
+                                ml_esc = (uint32_t)31; \
+                                (RT) = d; \
+                            /* (4) C13 single unsigned compare: (d-1)>=w is exact \
+                             * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0 \
+                             * wraps to UINT32_MAX which always fails; w==0 fails \
+                             * both forms on every d). */ \
+                            if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) { \
+                                return LZ_U3_FAIL; \
+                            } \
+                            /* (5) match-len (short inline, escape calls out; sel split \
+                             * hoisted into the dist legs above). */ \
+                            if (ml_short != ml_esc) { \
+                                TSPEC_HIT(MLSHORT); \
+                                mlen = ml_short + (uint32_t)2; \
+                                lok = LZ_U3_OK; \
+                            } else { \
+                                lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen); \
+                            } \
+                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) { \
+                                return LZ_U3_FAIL; \
+                            } \
+                            /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room, \
+                             * take<=ds-wblk<room-wblk). \
+                             * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1% \
+                             * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past \
+                             * 16, match_copy past d<take). d>=take ranges are disjoint \
+                             * (src end w-d+take<=w=dst start, c13 d>=1); overlapping \
+                             * wide stores rewrite identical bytes, so every form is \
+                             * byte-exact with no overrun (R-014); take==0 skips (the \
+                             * old match_copy(0) leg is a proven no-op). */ \
+                            take = (size_t)mlen; \
+                            if (take > (size_t)ds - wblk) { \
+                                TSPEC_HIT(MCLAMP); \
+                                take = (size_t)ds - wblk; \
+                            } \
+                            TSPEC_TAKE(take); \
+                            if (d >= (uint32_t)16 && take <= (size_t)16 && \
+                                wblk + (size_t)16 <= (size_t)ds) { \
+                                TSPEC_HIT(U16); \
+                                size_t umoff = w_tot + wblk; \
+                                uint64_t umlo = \
+                                    lz_u3_mc_ld64(dst + umoff - (size_t)d); \
+                                uint64_t umhi = \
+                                    lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8); \
+                                lz_u3_mc_st64(dst + umoff, umlo); \
+                                lz_u3_mc_st64(dst + umoff + (size_t)8, umhi); \
+                            } else if ((size_t)d >= take) { \
+                                TSPEC_HIT(DGE); \
+                                size_t moff = w_tot + wblk; \
+                                if (take <= (size_t)8) { \
+                                    TSPEC_HIT(M8); \
+                                    if (take <= (size_t)3) { \
+                                        TSPEC_HIT(M3); \
+                                        if (take != (size_t)0) { \
+                                            TSPEC_HIT(MNZ); \
+                                            dst[moff] = dst[moff - (size_t)d]; \
+                                            if (take > (size_t)1) { \
+                                                TSPEC_HIT(MG1); \
+                                                dst[moff + (size_t)1] = \
+                                                    dst[moff + (size_t)1 - (size_t)d]; \
+                                                if (take > (size_t)2) { \
+                                                    TSPEC_HIT(MG2); \
+                                                    dst[moff + (size_t)2] = \
+                                                        dst[moff + (size_t)2 - (size_t)d]; \
+                                                } \
+                                            } \
+                                        } \
+                                    } else { \
+                                        uint32_t mlo = \
+                                            lz_u3_mc_ld32(dst + moff - (size_t)d); \
+                                        uint32_t mhi = \
+                                            lz_u3_mc_ld32(dst + moff - (size_t)d + take - \
+                                                          (size_t)4); \
+                                        lz_u3_mc_st32(dst + moff, mlo); \
+                                        lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi); \
+                                    } \
+                                } else if (take <= (size_t)16) { \
+                                    TSPEC_HIT(M16); \
+                                    uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d); \
+                                    uint64_t mhi = \
+                                        lz_u3_mc_ld64(dst + moff - (size_t)d + take - \
+                                                      (size_t)8); \
+                                    lz_u3_mc_st64(dst + moff, mlo); \
+                                    lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi); \
+                                } else { \
+                                    memcpy(dst + moff, dst + moff - (size_t)d, take); \
+                                } \
+                            } else { \
+                                TSPEC_DLT(take); \
+                                lz_u3_match_copy(dst, w_tot + wblk, d, take); \
+                            } \
+                            wblk += take; \
+    } while ((int)0)
+
 static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                         const struct lz_u3_ss *ss, struct lz_u3_lanes *lanes,
                         uint32_t *recent, int is_first_block, size_t *out_n,
@@ -3179,1494 +3372,14 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                     size_t sk5 = bitpos[(dist_used + (uint32_t)5) & (uint32_t)7];
                     size_t sk6 = bitpos[(dist_used + (uint32_t)6) & (uint32_t)7];
                     size_t sk7 = bitpos[(dist_used + (uint32_t)7) & (uint32_t)7];
-                    { /* slot 0 */
-                        /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-                         * old wblk>ds check below (both pre-write pure FAILs;
-                         * lit-escape len_used effects are locals, dead on FAIL). */
-                        if (wblk >= (size_t)ds) {
-                            return LZ_U3_FAIL;
-                        }
-                        t = tok_p[ti + (uint32_t)0];
-                        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-                        sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                        len_f = (uint32_t)t & (uint32_t)7;
-                        TSPEC_LITF(lit_f);
-
-                        /* (1) lit-len (short inline, escape calls out; same as generic).
-                         * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block:
-                         * run==0 => take==0, and both bounds checks are vacuous
-                         * under the lit_used<=lit_n invariant (base: 1 gated by
-                         * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used
-                         * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1
-                         * by loop bound). lit_used/wblk += 0 no-ops. Same bytes,
-                         * same FAILs (skip fires only when checks provably pass). */
-                        if (lit_f == (uint32_t)0) {
-                            TSPEC_HIT(LITSKIP);
-                            run = (uint32_t)0;
-                            take = (size_t)0;
-                        } else {
-                            if (lit_f != (uint32_t)3) {
-                                TSPEC_HIT(LITSHORT);
-                                run = lit_f;
-                                lok = LZ_U3_OK;
-                            } else {
-                                lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-                            }
-                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                                return LZ_U3_FAIL;
-                            }
-                            /* (2) lit-copy (same bounds as generic; room checks dead:
-                             * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp).
-                             * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-                             * single check (lit_used<=lit_n invariant: first-block
-                             * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-                             * clamped every iter, so no size_t wrap). */
-                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-                                return LZ_U3_FAIL;
-                            }
-                            take = (size_t)run;
-                            if (take > (size_t)ds - wblk) {
-                                TSPEC_HIT(LITCLAMP);
-                                take = (size_t)ds - wblk;
-                            }
-                            if (take > (size_t)lit_n - (size_t)lit_used) {
-                                return LZ_U3_FAIL;
-                            }
-                            if (take <= (size_t)3) {
-                                TSPEC_HIT(LITLAD3);
-                                if (take != (size_t)0) {
-                                    TSPEC_HIT(LITNZ);
-                                    dst[w_tot + wblk] = lit_p[lit_used];
-                                    if (take > (size_t)1) {
-                                        TSPEC_HIT(LITG1);
-                                        dst[w_tot + wblk + (size_t)1] =
-                                            lit_p[lit_used + (uint32_t)1];
-                                        if (take > (size_t)2) {
-                                            TSPEC_HIT(LITG2);
-                                            dst[w_tot + wblk + (size_t)2] =
-                                                lit_p[lit_used + (uint32_t)2];
-                                        }
-                                    }
-                                }
-                            } else {
-                                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-                            }
-                        } /* P4 else (lit_f != 0) */
-                        lit_used += (uint32_t)take;
-                        wblk += take;
-                        /* positional new-dist (sel>=4 proven, rep dead). */
-                        {
-                            uint8_t jdsym = dist_p[dist_used + (uint32_t)0];
-                            uint32_t jsb = (uint32_t)jdsym >> 3;
-                            uint32_t jslow3 = (uint32_t)jdsym & (uint32_t)7;
-                            uint32_t jsuffix = (uint32_t)0;
-                            if (jsb != (uint32_t)0) {
-                                TSPEC_HIT(JSBNZ);
-                                uint32_t jlk = (dist_used + (uint32_t)0) & (uint32_t)7;
-                                size_t jsbyte = sk0 >> 3;
-                                uint32_t jssh = (uint32_t)(sk0 & (size_t)7);
-                                uint64_t jw64 = lz_u3_mc_ld64(lane_p[jlk] + jsbyte);
-                                jsuffix = (uint32_t)(jw64 >> jssh) & (((uint32_t)1 << jsb) - (uint32_t)1);
-                                sk0 += (size_t)jsb;
-                            }
-                            d = lz_u3_dist(jsb, jslow3, jsuffix);
-                        }
-                            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-                            ml_esc = (uint32_t)31;
-                            r3 = d;
-                        /* (4) C13 single unsigned compare: (d-1)>=w is exact
-                         * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-                         * wraps to UINT32_MAX which always fails; w==0 fails
-                         * both forms on every d). */
-                        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (5) match-len (short inline, escape calls out; sel split
-                         * hoisted into the dist legs above). */
-                        if (ml_short != ml_esc) {
-                            TSPEC_HIT(MLSHORT);
-                            mlen = ml_short + (uint32_t)2;
-                            lok = LZ_U3_OK;
-                        } else {
-                            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-                        }
-                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room,
-                         * take<=ds-wblk<room-wblk).
-                         * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-                         * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-                         * 16, match_copy past d<take). d>=take ranges are disjoint
-                         * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-                         * wide stores rewrite identical bytes, so every form is
-                         * byte-exact with no overrun (R-014); take==0 skips (the
-                         * old match_copy(0) leg is a proven no-op). */
-                        take = (size_t)mlen;
-                        if (take > (size_t)ds - wblk) {
-                            TSPEC_HIT(MCLAMP);
-                            take = (size_t)ds - wblk;
-                        }
-                        TSPEC_TAKE(take);
-                        if (d >= (uint32_t)16 && take <= (size_t)16 &&
-                            wblk + (size_t)16 <= (size_t)ds) {
-                            TSPEC_HIT(U16);
-                            size_t umoff = w_tot + wblk;
-                            uint64_t umlo =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d);
-                            uint64_t umhi =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8);
-                            lz_u3_mc_st64(dst + umoff, umlo);
-                            lz_u3_mc_st64(dst + umoff + (size_t)8, umhi);
-                        } else if ((size_t)d >= take) {
-                            TSPEC_HIT(DGE);
-                            size_t moff = w_tot + wblk;
-                            if (take <= (size_t)8) {
-                                TSPEC_HIT(M8);
-                                if (take <= (size_t)3) {
-                                    TSPEC_HIT(M3);
-                                    if (take != (size_t)0) {
-                                        TSPEC_HIT(MNZ);
-                                        dst[moff] = dst[moff - (size_t)d];
-                                        if (take > (size_t)1) {
-                                            TSPEC_HIT(MG1);
-                                            dst[moff + (size_t)1] =
-                                                dst[moff + (size_t)1 - (size_t)d];
-                                            if (take > (size_t)2) {
-                                                TSPEC_HIT(MG2);
-                                                dst[moff + (size_t)2] =
-                                                    dst[moff + (size_t)2 - (size_t)d];
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    uint32_t mlo =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d);
-                                    uint32_t mhi =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                                      (size_t)4);
-                                    lz_u3_mc_st32(dst + moff, mlo);
-                                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                                }
-                            } else if (take <= (size_t)16) {
-                                TSPEC_HIT(M16);
-                                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                                uint64_t mhi =
-                                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                                  (size_t)8);
-                                lz_u3_mc_st64(dst + moff, mlo);
-                                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-                            } else {
-                                memcpy(dst + moff, dst + moff - (size_t)d, take);
-                            }
-                        } else {
-                            TSPEC_DLT(take);
-                            lz_u3_match_copy(dst, w_tot + wblk, d, take);
-                        }
-                        wblk += take;
-                    }
-                    { /* slot 1 */
-                        /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-                         * old wblk>ds check below (both pre-write pure FAILs;
-                         * lit-escape len_used effects are locals, dead on FAIL). */
-                        if (wblk >= (size_t)ds) {
-                            return LZ_U3_FAIL;
-                        }
-                        t = tok_p[ti + (uint32_t)1];
-                        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-                        sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                        len_f = (uint32_t)t & (uint32_t)7;
-                        TSPEC_LITF(lit_f);
-
-                        /* (1) lit-len (short inline, escape calls out; same as generic).
-                         * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block:
-                         * run==0 => take==0, and both bounds checks are vacuous
-                         * under the lit_used<=lit_n invariant (base: 1 gated by
-                         * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used
-                         * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1
-                         * by loop bound). lit_used/wblk += 0 no-ops. Same bytes,
-                         * same FAILs (skip fires only when checks provably pass). */
-                        if (lit_f == (uint32_t)0) {
-                            TSPEC_HIT(LITSKIP);
-                            run = (uint32_t)0;
-                            take = (size_t)0;
-                        } else {
-                            if (lit_f != (uint32_t)3) {
-                                TSPEC_HIT(LITSHORT);
-                                run = lit_f;
-                                lok = LZ_U3_OK;
-                            } else {
-                                lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-                            }
-                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                                return LZ_U3_FAIL;
-                            }
-                            /* (2) lit-copy (same bounds as generic; room checks dead:
-                             * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp).
-                             * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-                             * single check (lit_used<=lit_n invariant: first-block
-                             * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-                             * clamped every iter, so no size_t wrap). */
-                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-                                return LZ_U3_FAIL;
-                            }
-                            take = (size_t)run;
-                            if (take > (size_t)ds - wblk) {
-                                TSPEC_HIT(LITCLAMP);
-                                take = (size_t)ds - wblk;
-                            }
-                            if (take > (size_t)lit_n - (size_t)lit_used) {
-                                return LZ_U3_FAIL;
-                            }
-                            if (take <= (size_t)3) {
-                                TSPEC_HIT(LITLAD3);
-                                if (take != (size_t)0) {
-                                    TSPEC_HIT(LITNZ);
-                                    dst[w_tot + wblk] = lit_p[lit_used];
-                                    if (take > (size_t)1) {
-                                        TSPEC_HIT(LITG1);
-                                        dst[w_tot + wblk + (size_t)1] =
-                                            lit_p[lit_used + (uint32_t)1];
-                                        if (take > (size_t)2) {
-                                            TSPEC_HIT(LITG2);
-                                            dst[w_tot + wblk + (size_t)2] =
-                                                lit_p[lit_used + (uint32_t)2];
-                                        }
-                                    }
-                                }
-                            } else {
-                                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-                            }
-                        } /* P4 else (lit_f != 0) */
-                        lit_used += (uint32_t)take;
-                        wblk += take;
-                        /* positional new-dist (sel>=4 proven, rep dead). */
-                        {
-                            uint8_t jdsym = dist_p[dist_used + (uint32_t)1];
-                            uint32_t jsb = (uint32_t)jdsym >> 3;
-                            uint32_t jslow3 = (uint32_t)jdsym & (uint32_t)7;
-                            uint32_t jsuffix = (uint32_t)0;
-                            if (jsb != (uint32_t)0) {
-                                TSPEC_HIT(JSBNZ);
-                                uint32_t jlk = (dist_used + (uint32_t)1) & (uint32_t)7;
-                                size_t jsbyte = sk1 >> 3;
-                                uint32_t jssh = (uint32_t)(sk1 & (size_t)7);
-                                uint64_t jw64 = lz_u3_mc_ld64(lane_p[jlk] + jsbyte);
-                                jsuffix = (uint32_t)(jw64 >> jssh) & (((uint32_t)1 << jsb) - (uint32_t)1);
-                                sk1 += (size_t)jsb;
-                            }
-                            d = lz_u3_dist(jsb, jslow3, jsuffix);
-                        }
-                            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-                            ml_esc = (uint32_t)31;
-                            r2 = d;
-                        /* (4) C13 single unsigned compare: (d-1)>=w is exact
-                         * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-                         * wraps to UINT32_MAX which always fails; w==0 fails
-                         * both forms on every d). */
-                        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (5) match-len (short inline, escape calls out; sel split
-                         * hoisted into the dist legs above). */
-                        if (ml_short != ml_esc) {
-                            TSPEC_HIT(MLSHORT);
-                            mlen = ml_short + (uint32_t)2;
-                            lok = LZ_U3_OK;
-                        } else {
-                            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-                        }
-                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room,
-                         * take<=ds-wblk<room-wblk).
-                         * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-                         * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-                         * 16, match_copy past d<take). d>=take ranges are disjoint
-                         * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-                         * wide stores rewrite identical bytes, so every form is
-                         * byte-exact with no overrun (R-014); take==0 skips (the
-                         * old match_copy(0) leg is a proven no-op). */
-                        take = (size_t)mlen;
-                        if (take > (size_t)ds - wblk) {
-                            TSPEC_HIT(MCLAMP);
-                            take = (size_t)ds - wblk;
-                        }
-                        TSPEC_TAKE(take);
-                        if (d >= (uint32_t)16 && take <= (size_t)16 &&
-                            wblk + (size_t)16 <= (size_t)ds) {
-                            TSPEC_HIT(U16);
-                            size_t umoff = w_tot + wblk;
-                            uint64_t umlo =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d);
-                            uint64_t umhi =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8);
-                            lz_u3_mc_st64(dst + umoff, umlo);
-                            lz_u3_mc_st64(dst + umoff + (size_t)8, umhi);
-                        } else if ((size_t)d >= take) {
-                            TSPEC_HIT(DGE);
-                            size_t moff = w_tot + wblk;
-                            if (take <= (size_t)8) {
-                                TSPEC_HIT(M8);
-                                if (take <= (size_t)3) {
-                                    TSPEC_HIT(M3);
-                                    if (take != (size_t)0) {
-                                        TSPEC_HIT(MNZ);
-                                        dst[moff] = dst[moff - (size_t)d];
-                                        if (take > (size_t)1) {
-                                            TSPEC_HIT(MG1);
-                                            dst[moff + (size_t)1] =
-                                                dst[moff + (size_t)1 - (size_t)d];
-                                            if (take > (size_t)2) {
-                                                TSPEC_HIT(MG2);
-                                                dst[moff + (size_t)2] =
-                                                    dst[moff + (size_t)2 - (size_t)d];
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    uint32_t mlo =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d);
-                                    uint32_t mhi =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                                      (size_t)4);
-                                    lz_u3_mc_st32(dst + moff, mlo);
-                                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                                }
-                            } else if (take <= (size_t)16) {
-                                TSPEC_HIT(M16);
-                                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                                uint64_t mhi =
-                                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                                  (size_t)8);
-                                lz_u3_mc_st64(dst + moff, mlo);
-                                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-                            } else {
-                                memcpy(dst + moff, dst + moff - (size_t)d, take);
-                            }
-                        } else {
-                            TSPEC_DLT(take);
-                            lz_u3_match_copy(dst, w_tot + wblk, d, take);
-                        }
-                        wblk += take;
-                    }
-                    { /* slot 2 */
-                        /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-                         * old wblk>ds check below (both pre-write pure FAILs;
-                         * lit-escape len_used effects are locals, dead on FAIL). */
-                        if (wblk >= (size_t)ds) {
-                            return LZ_U3_FAIL;
-                        }
-                        t = tok_p[ti + (uint32_t)2];
-                        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-                        sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                        len_f = (uint32_t)t & (uint32_t)7;
-                        TSPEC_LITF(lit_f);
-
-                        /* (1) lit-len (short inline, escape calls out; same as generic).
-                         * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block:
-                         * run==0 => take==0, and both bounds checks are vacuous
-                         * under the lit_used<=lit_n invariant (base: 1 gated by
-                         * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used
-                         * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1
-                         * by loop bound). lit_used/wblk += 0 no-ops. Same bytes,
-                         * same FAILs (skip fires only when checks provably pass). */
-                        if (lit_f == (uint32_t)0) {
-                            TSPEC_HIT(LITSKIP);
-                            run = (uint32_t)0;
-                            take = (size_t)0;
-                        } else {
-                            if (lit_f != (uint32_t)3) {
-                                TSPEC_HIT(LITSHORT);
-                                run = lit_f;
-                                lok = LZ_U3_OK;
-                            } else {
-                                lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-                            }
-                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                                return LZ_U3_FAIL;
-                            }
-                            /* (2) lit-copy (same bounds as generic; room checks dead:
-                             * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp).
-                             * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-                             * single check (lit_used<=lit_n invariant: first-block
-                             * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-                             * clamped every iter, so no size_t wrap). */
-                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-                                return LZ_U3_FAIL;
-                            }
-                            take = (size_t)run;
-                            if (take > (size_t)ds - wblk) {
-                                TSPEC_HIT(LITCLAMP);
-                                take = (size_t)ds - wblk;
-                            }
-                            if (take > (size_t)lit_n - (size_t)lit_used) {
-                                return LZ_U3_FAIL;
-                            }
-                            if (take <= (size_t)3) {
-                                TSPEC_HIT(LITLAD3);
-                                if (take != (size_t)0) {
-                                    TSPEC_HIT(LITNZ);
-                                    dst[w_tot + wblk] = lit_p[lit_used];
-                                    if (take > (size_t)1) {
-                                        TSPEC_HIT(LITG1);
-                                        dst[w_tot + wblk + (size_t)1] =
-                                            lit_p[lit_used + (uint32_t)1];
-                                        if (take > (size_t)2) {
-                                            TSPEC_HIT(LITG2);
-                                            dst[w_tot + wblk + (size_t)2] =
-                                                lit_p[lit_used + (uint32_t)2];
-                                        }
-                                    }
-                                }
-                            } else {
-                                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-                            }
-                        } /* P4 else (lit_f != 0) */
-                        lit_used += (uint32_t)take;
-                        wblk += take;
-                        /* positional new-dist (sel>=4 proven, rep dead). */
-                        {
-                            uint8_t jdsym = dist_p[dist_used + (uint32_t)2];
-                            uint32_t jsb = (uint32_t)jdsym >> 3;
-                            uint32_t jslow3 = (uint32_t)jdsym & (uint32_t)7;
-                            uint32_t jsuffix = (uint32_t)0;
-                            if (jsb != (uint32_t)0) {
-                                TSPEC_HIT(JSBNZ);
-                                uint32_t jlk = (dist_used + (uint32_t)2) & (uint32_t)7;
-                                size_t jsbyte = sk2 >> 3;
-                                uint32_t jssh = (uint32_t)(sk2 & (size_t)7);
-                                uint64_t jw64 = lz_u3_mc_ld64(lane_p[jlk] + jsbyte);
-                                jsuffix = (uint32_t)(jw64 >> jssh) & (((uint32_t)1 << jsb) - (uint32_t)1);
-                                sk2 += (size_t)jsb;
-                            }
-                            d = lz_u3_dist(jsb, jslow3, jsuffix);
-                        }
-                            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-                            ml_esc = (uint32_t)31;
-                            r1 = d;
-                        /* (4) C13 single unsigned compare: (d-1)>=w is exact
-                         * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-                         * wraps to UINT32_MAX which always fails; w==0 fails
-                         * both forms on every d). */
-                        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (5) match-len (short inline, escape calls out; sel split
-                         * hoisted into the dist legs above). */
-                        if (ml_short != ml_esc) {
-                            TSPEC_HIT(MLSHORT);
-                            mlen = ml_short + (uint32_t)2;
-                            lok = LZ_U3_OK;
-                        } else {
-                            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-                        }
-                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room,
-                         * take<=ds-wblk<room-wblk).
-                         * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-                         * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-                         * 16, match_copy past d<take). d>=take ranges are disjoint
-                         * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-                         * wide stores rewrite identical bytes, so every form is
-                         * byte-exact with no overrun (R-014); take==0 skips (the
-                         * old match_copy(0) leg is a proven no-op). */
-                        take = (size_t)mlen;
-                        if (take > (size_t)ds - wblk) {
-                            TSPEC_HIT(MCLAMP);
-                            take = (size_t)ds - wblk;
-                        }
-                        TSPEC_TAKE(take);
-                        if (d >= (uint32_t)16 && take <= (size_t)16 &&
-                            wblk + (size_t)16 <= (size_t)ds) {
-                            TSPEC_HIT(U16);
-                            size_t umoff = w_tot + wblk;
-                            uint64_t umlo =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d);
-                            uint64_t umhi =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8);
-                            lz_u3_mc_st64(dst + umoff, umlo);
-                            lz_u3_mc_st64(dst + umoff + (size_t)8, umhi);
-                        } else if ((size_t)d >= take) {
-                            TSPEC_HIT(DGE);
-                            size_t moff = w_tot + wblk;
-                            if (take <= (size_t)8) {
-                                TSPEC_HIT(M8);
-                                if (take <= (size_t)3) {
-                                    TSPEC_HIT(M3);
-                                    if (take != (size_t)0) {
-                                        TSPEC_HIT(MNZ);
-                                        dst[moff] = dst[moff - (size_t)d];
-                                        if (take > (size_t)1) {
-                                            TSPEC_HIT(MG1);
-                                            dst[moff + (size_t)1] =
-                                                dst[moff + (size_t)1 - (size_t)d];
-                                            if (take > (size_t)2) {
-                                                TSPEC_HIT(MG2);
-                                                dst[moff + (size_t)2] =
-                                                    dst[moff + (size_t)2 - (size_t)d];
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    uint32_t mlo =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d);
-                                    uint32_t mhi =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                                      (size_t)4);
-                                    lz_u3_mc_st32(dst + moff, mlo);
-                                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                                }
-                            } else if (take <= (size_t)16) {
-                                TSPEC_HIT(M16);
-                                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                                uint64_t mhi =
-                                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                                  (size_t)8);
-                                lz_u3_mc_st64(dst + moff, mlo);
-                                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-                            } else {
-                                memcpy(dst + moff, dst + moff - (size_t)d, take);
-                            }
-                        } else {
-                            TSPEC_DLT(take);
-                            lz_u3_match_copy(dst, w_tot + wblk, d, take);
-                        }
-                        wblk += take;
-                    }
-                    { /* slot 3 */
-                        /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-                         * old wblk>ds check below (both pre-write pure FAILs;
-                         * lit-escape len_used effects are locals, dead on FAIL). */
-                        if (wblk >= (size_t)ds) {
-                            return LZ_U3_FAIL;
-                        }
-                        t = tok_p[ti + (uint32_t)3];
-                        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-                        sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                        len_f = (uint32_t)t & (uint32_t)7;
-                        TSPEC_LITF(lit_f);
-
-                        /* (1) lit-len (short inline, escape calls out; same as generic).
-                         * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block:
-                         * run==0 => take==0, and both bounds checks are vacuous
-                         * under the lit_used<=lit_n invariant (base: 1 gated by
-                         * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used
-                         * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1
-                         * by loop bound). lit_used/wblk += 0 no-ops. Same bytes,
-                         * same FAILs (skip fires only when checks provably pass). */
-                        if (lit_f == (uint32_t)0) {
-                            TSPEC_HIT(LITSKIP);
-                            run = (uint32_t)0;
-                            take = (size_t)0;
-                        } else {
-                            if (lit_f != (uint32_t)3) {
-                                TSPEC_HIT(LITSHORT);
-                                run = lit_f;
-                                lok = LZ_U3_OK;
-                            } else {
-                                lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-                            }
-                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                                return LZ_U3_FAIL;
-                            }
-                            /* (2) lit-copy (same bounds as generic; room checks dead:
-                             * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp).
-                             * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-                             * single check (lit_used<=lit_n invariant: first-block
-                             * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-                             * clamped every iter, so no size_t wrap). */
-                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-                                return LZ_U3_FAIL;
-                            }
-                            take = (size_t)run;
-                            if (take > (size_t)ds - wblk) {
-                                TSPEC_HIT(LITCLAMP);
-                                take = (size_t)ds - wblk;
-                            }
-                            if (take > (size_t)lit_n - (size_t)lit_used) {
-                                return LZ_U3_FAIL;
-                            }
-                            if (take <= (size_t)3) {
-                                TSPEC_HIT(LITLAD3);
-                                if (take != (size_t)0) {
-                                    TSPEC_HIT(LITNZ);
-                                    dst[w_tot + wblk] = lit_p[lit_used];
-                                    if (take > (size_t)1) {
-                                        TSPEC_HIT(LITG1);
-                                        dst[w_tot + wblk + (size_t)1] =
-                                            lit_p[lit_used + (uint32_t)1];
-                                        if (take > (size_t)2) {
-                                            TSPEC_HIT(LITG2);
-                                            dst[w_tot + wblk + (size_t)2] =
-                                                lit_p[lit_used + (uint32_t)2];
-                                        }
-                                    }
-                                }
-                            } else {
-                                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-                            }
-                        } /* P4 else (lit_f != 0) */
-                        lit_used += (uint32_t)take;
-                        wblk += take;
-                        /* positional new-dist (sel>=4 proven, rep dead). */
-                        {
-                            uint8_t jdsym = dist_p[dist_used + (uint32_t)3];
-                            uint32_t jsb = (uint32_t)jdsym >> 3;
-                            uint32_t jslow3 = (uint32_t)jdsym & (uint32_t)7;
-                            uint32_t jsuffix = (uint32_t)0;
-                            if (jsb != (uint32_t)0) {
-                                TSPEC_HIT(JSBNZ);
-                                uint32_t jlk = (dist_used + (uint32_t)3) & (uint32_t)7;
-                                size_t jsbyte = sk3 >> 3;
-                                uint32_t jssh = (uint32_t)(sk3 & (size_t)7);
-                                uint64_t jw64 = lz_u3_mc_ld64(lane_p[jlk] + jsbyte);
-                                jsuffix = (uint32_t)(jw64 >> jssh) & (((uint32_t)1 << jsb) - (uint32_t)1);
-                                sk3 += (size_t)jsb;
-                            }
-                            d = lz_u3_dist(jsb, jslow3, jsuffix);
-                        }
-                            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-                            ml_esc = (uint32_t)31;
-                            r0 = d;
-                        /* (4) C13 single unsigned compare: (d-1)>=w is exact
-                         * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-                         * wraps to UINT32_MAX which always fails; w==0 fails
-                         * both forms on every d). */
-                        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (5) match-len (short inline, escape calls out; sel split
-                         * hoisted into the dist legs above). */
-                        if (ml_short != ml_esc) {
-                            TSPEC_HIT(MLSHORT);
-                            mlen = ml_short + (uint32_t)2;
-                            lok = LZ_U3_OK;
-                        } else {
-                            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-                        }
-                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room,
-                         * take<=ds-wblk<room-wblk).
-                         * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-                         * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-                         * 16, match_copy past d<take). d>=take ranges are disjoint
-                         * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-                         * wide stores rewrite identical bytes, so every form is
-                         * byte-exact with no overrun (R-014); take==0 skips (the
-                         * old match_copy(0) leg is a proven no-op). */
-                        take = (size_t)mlen;
-                        if (take > (size_t)ds - wblk) {
-                            TSPEC_HIT(MCLAMP);
-                            take = (size_t)ds - wblk;
-                        }
-                        TSPEC_TAKE(take);
-                        if (d >= (uint32_t)16 && take <= (size_t)16 &&
-                            wblk + (size_t)16 <= (size_t)ds) {
-                            TSPEC_HIT(U16);
-                            size_t umoff = w_tot + wblk;
-                            uint64_t umlo =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d);
-                            uint64_t umhi =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8);
-                            lz_u3_mc_st64(dst + umoff, umlo);
-                            lz_u3_mc_st64(dst + umoff + (size_t)8, umhi);
-                        } else if ((size_t)d >= take) {
-                            TSPEC_HIT(DGE);
-                            size_t moff = w_tot + wblk;
-                            if (take <= (size_t)8) {
-                                TSPEC_HIT(M8);
-                                if (take <= (size_t)3) {
-                                    TSPEC_HIT(M3);
-                                    if (take != (size_t)0) {
-                                        TSPEC_HIT(MNZ);
-                                        dst[moff] = dst[moff - (size_t)d];
-                                        if (take > (size_t)1) {
-                                            TSPEC_HIT(MG1);
-                                            dst[moff + (size_t)1] =
-                                                dst[moff + (size_t)1 - (size_t)d];
-                                            if (take > (size_t)2) {
-                                                TSPEC_HIT(MG2);
-                                                dst[moff + (size_t)2] =
-                                                    dst[moff + (size_t)2 - (size_t)d];
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    uint32_t mlo =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d);
-                                    uint32_t mhi =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                                      (size_t)4);
-                                    lz_u3_mc_st32(dst + moff, mlo);
-                                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                                }
-                            } else if (take <= (size_t)16) {
-                                TSPEC_HIT(M16);
-                                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                                uint64_t mhi =
-                                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                                  (size_t)8);
-                                lz_u3_mc_st64(dst + moff, mlo);
-                                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-                            } else {
-                                memcpy(dst + moff, dst + moff - (size_t)d, take);
-                            }
-                        } else {
-                            TSPEC_DLT(take);
-                            lz_u3_match_copy(dst, w_tot + wblk, d, take);
-                        }
-                        wblk += take;
-                    }
-                    { /* slot 4 */
-                        /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-                         * old wblk>ds check below (both pre-write pure FAILs;
-                         * lit-escape len_used effects are locals, dead on FAIL). */
-                        if (wblk >= (size_t)ds) {
-                            return LZ_U3_FAIL;
-                        }
-                        t = tok_p[ti + (uint32_t)4];
-                        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-                        sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                        len_f = (uint32_t)t & (uint32_t)7;
-                        TSPEC_LITF(lit_f);
-
-                        /* (1) lit-len (short inline, escape calls out; same as generic).
-                         * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block:
-                         * run==0 => take==0, and both bounds checks are vacuous
-                         * under the lit_used<=lit_n invariant (base: 1 gated by
-                         * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used
-                         * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1
-                         * by loop bound). lit_used/wblk += 0 no-ops. Same bytes,
-                         * same FAILs (skip fires only when checks provably pass). */
-                        if (lit_f == (uint32_t)0) {
-                            TSPEC_HIT(LITSKIP);
-                            run = (uint32_t)0;
-                            take = (size_t)0;
-                        } else {
-                            if (lit_f != (uint32_t)3) {
-                                TSPEC_HIT(LITSHORT);
-                                run = lit_f;
-                                lok = LZ_U3_OK;
-                            } else {
-                                lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-                            }
-                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                                return LZ_U3_FAIL;
-                            }
-                            /* (2) lit-copy (same bounds as generic; room checks dead:
-                             * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp).
-                             * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-                             * single check (lit_used<=lit_n invariant: first-block
-                             * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-                             * clamped every iter, so no size_t wrap). */
-                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-                                return LZ_U3_FAIL;
-                            }
-                            take = (size_t)run;
-                            if (take > (size_t)ds - wblk) {
-                                TSPEC_HIT(LITCLAMP);
-                                take = (size_t)ds - wblk;
-                            }
-                            if (take > (size_t)lit_n - (size_t)lit_used) {
-                                return LZ_U3_FAIL;
-                            }
-                            if (take <= (size_t)3) {
-                                TSPEC_HIT(LITLAD3);
-                                if (take != (size_t)0) {
-                                    TSPEC_HIT(LITNZ);
-                                    dst[w_tot + wblk] = lit_p[lit_used];
-                                    if (take > (size_t)1) {
-                                        TSPEC_HIT(LITG1);
-                                        dst[w_tot + wblk + (size_t)1] =
-                                            lit_p[lit_used + (uint32_t)1];
-                                        if (take > (size_t)2) {
-                                            TSPEC_HIT(LITG2);
-                                            dst[w_tot + wblk + (size_t)2] =
-                                                lit_p[lit_used + (uint32_t)2];
-                                        }
-                                    }
-                                }
-                            } else {
-                                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-                            }
-                        } /* P4 else (lit_f != 0) */
-                        lit_used += (uint32_t)take;
-                        wblk += take;
-                        /* positional new-dist (sel>=4 proven, rep dead). */
-                        {
-                            uint8_t jdsym = dist_p[dist_used + (uint32_t)4];
-                            uint32_t jsb = (uint32_t)jdsym >> 3;
-                            uint32_t jslow3 = (uint32_t)jdsym & (uint32_t)7;
-                            uint32_t jsuffix = (uint32_t)0;
-                            if (jsb != (uint32_t)0) {
-                                TSPEC_HIT(JSBNZ);
-                                uint32_t jlk = (dist_used + (uint32_t)4) & (uint32_t)7;
-                                size_t jsbyte = sk4 >> 3;
-                                uint32_t jssh = (uint32_t)(sk4 & (size_t)7);
-                                uint64_t jw64 = lz_u3_mc_ld64(lane_p[jlk] + jsbyte);
-                                jsuffix = (uint32_t)(jw64 >> jssh) & (((uint32_t)1 << jsb) - (uint32_t)1);
-                                sk4 += (size_t)jsb;
-                            }
-                            d = lz_u3_dist(jsb, jslow3, jsuffix);
-                        }
-                            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-                            ml_esc = (uint32_t)31;
-                            r3 = d;
-                        /* (4) C13 single unsigned compare: (d-1)>=w is exact
-                         * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-                         * wraps to UINT32_MAX which always fails; w==0 fails
-                         * both forms on every d). */
-                        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (5) match-len (short inline, escape calls out; sel split
-                         * hoisted into the dist legs above). */
-                        if (ml_short != ml_esc) {
-                            TSPEC_HIT(MLSHORT);
-                            mlen = ml_short + (uint32_t)2;
-                            lok = LZ_U3_OK;
-                        } else {
-                            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-                        }
-                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room,
-                         * take<=ds-wblk<room-wblk).
-                         * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-                         * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-                         * 16, match_copy past d<take). d>=take ranges are disjoint
-                         * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-                         * wide stores rewrite identical bytes, so every form is
-                         * byte-exact with no overrun (R-014); take==0 skips (the
-                         * old match_copy(0) leg is a proven no-op). */
-                        take = (size_t)mlen;
-                        if (take > (size_t)ds - wblk) {
-                            TSPEC_HIT(MCLAMP);
-                            take = (size_t)ds - wblk;
-                        }
-                        TSPEC_TAKE(take);
-                        if (d >= (uint32_t)16 && take <= (size_t)16 &&
-                            wblk + (size_t)16 <= (size_t)ds) {
-                            TSPEC_HIT(U16);
-                            size_t umoff = w_tot + wblk;
-                            uint64_t umlo =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d);
-                            uint64_t umhi =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8);
-                            lz_u3_mc_st64(dst + umoff, umlo);
-                            lz_u3_mc_st64(dst + umoff + (size_t)8, umhi);
-                        } else if ((size_t)d >= take) {
-                            TSPEC_HIT(DGE);
-                            size_t moff = w_tot + wblk;
-                            if (take <= (size_t)8) {
-                                TSPEC_HIT(M8);
-                                if (take <= (size_t)3) {
-                                    TSPEC_HIT(M3);
-                                    if (take != (size_t)0) {
-                                        TSPEC_HIT(MNZ);
-                                        dst[moff] = dst[moff - (size_t)d];
-                                        if (take > (size_t)1) {
-                                            TSPEC_HIT(MG1);
-                                            dst[moff + (size_t)1] =
-                                                dst[moff + (size_t)1 - (size_t)d];
-                                            if (take > (size_t)2) {
-                                                TSPEC_HIT(MG2);
-                                                dst[moff + (size_t)2] =
-                                                    dst[moff + (size_t)2 - (size_t)d];
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    uint32_t mlo =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d);
-                                    uint32_t mhi =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                                      (size_t)4);
-                                    lz_u3_mc_st32(dst + moff, mlo);
-                                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                                }
-                            } else if (take <= (size_t)16) {
-                                TSPEC_HIT(M16);
-                                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                                uint64_t mhi =
-                                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                                  (size_t)8);
-                                lz_u3_mc_st64(dst + moff, mlo);
-                                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-                            } else {
-                                memcpy(dst + moff, dst + moff - (size_t)d, take);
-                            }
-                        } else {
-                            TSPEC_DLT(take);
-                            lz_u3_match_copy(dst, w_tot + wblk, d, take);
-                        }
-                        wblk += take;
-                    }
-                    { /* slot 5 */
-                        /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-                         * old wblk>ds check below (both pre-write pure FAILs;
-                         * lit-escape len_used effects are locals, dead on FAIL). */
-                        if (wblk >= (size_t)ds) {
-                            return LZ_U3_FAIL;
-                        }
-                        t = tok_p[ti + (uint32_t)5];
-                        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-                        sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                        len_f = (uint32_t)t & (uint32_t)7;
-                        TSPEC_LITF(lit_f);
-
-                        /* (1) lit-len (short inline, escape calls out; same as generic).
-                         * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block:
-                         * run==0 => take==0, and both bounds checks are vacuous
-                         * under the lit_used<=lit_n invariant (base: 1 gated by
-                         * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used
-                         * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1
-                         * by loop bound). lit_used/wblk += 0 no-ops. Same bytes,
-                         * same FAILs (skip fires only when checks provably pass). */
-                        if (lit_f == (uint32_t)0) {
-                            TSPEC_HIT(LITSKIP);
-                            run = (uint32_t)0;
-                            take = (size_t)0;
-                        } else {
-                            if (lit_f != (uint32_t)3) {
-                                TSPEC_HIT(LITSHORT);
-                                run = lit_f;
-                                lok = LZ_U3_OK;
-                            } else {
-                                lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-                            }
-                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                                return LZ_U3_FAIL;
-                            }
-                            /* (2) lit-copy (same bounds as generic; room checks dead:
-                             * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp).
-                             * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-                             * single check (lit_used<=lit_n invariant: first-block
-                             * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-                             * clamped every iter, so no size_t wrap). */
-                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-                                return LZ_U3_FAIL;
-                            }
-                            take = (size_t)run;
-                            if (take > (size_t)ds - wblk) {
-                                TSPEC_HIT(LITCLAMP);
-                                take = (size_t)ds - wblk;
-                            }
-                            if (take > (size_t)lit_n - (size_t)lit_used) {
-                                return LZ_U3_FAIL;
-                            }
-                            if (take <= (size_t)3) {
-                                TSPEC_HIT(LITLAD3);
-                                if (take != (size_t)0) {
-                                    TSPEC_HIT(LITNZ);
-                                    dst[w_tot + wblk] = lit_p[lit_used];
-                                    if (take > (size_t)1) {
-                                        TSPEC_HIT(LITG1);
-                                        dst[w_tot + wblk + (size_t)1] =
-                                            lit_p[lit_used + (uint32_t)1];
-                                        if (take > (size_t)2) {
-                                            TSPEC_HIT(LITG2);
-                                            dst[w_tot + wblk + (size_t)2] =
-                                                lit_p[lit_used + (uint32_t)2];
-                                        }
-                                    }
-                                }
-                            } else {
-                                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-                            }
-                        } /* P4 else (lit_f != 0) */
-                        lit_used += (uint32_t)take;
-                        wblk += take;
-                        /* positional new-dist (sel>=4 proven, rep dead). */
-                        {
-                            uint8_t jdsym = dist_p[dist_used + (uint32_t)5];
-                            uint32_t jsb = (uint32_t)jdsym >> 3;
-                            uint32_t jslow3 = (uint32_t)jdsym & (uint32_t)7;
-                            uint32_t jsuffix = (uint32_t)0;
-                            if (jsb != (uint32_t)0) {
-                                TSPEC_HIT(JSBNZ);
-                                uint32_t jlk = (dist_used + (uint32_t)5) & (uint32_t)7;
-                                size_t jsbyte = sk5 >> 3;
-                                uint32_t jssh = (uint32_t)(sk5 & (size_t)7);
-                                uint64_t jw64 = lz_u3_mc_ld64(lane_p[jlk] + jsbyte);
-                                jsuffix = (uint32_t)(jw64 >> jssh) & (((uint32_t)1 << jsb) - (uint32_t)1);
-                                sk5 += (size_t)jsb;
-                            }
-                            d = lz_u3_dist(jsb, jslow3, jsuffix);
-                        }
-                            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-                            ml_esc = (uint32_t)31;
-                            r2 = d;
-                        /* (4) C13 single unsigned compare: (d-1)>=w is exact
-                         * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-                         * wraps to UINT32_MAX which always fails; w==0 fails
-                         * both forms on every d). */
-                        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (5) match-len (short inline, escape calls out; sel split
-                         * hoisted into the dist legs above). */
-                        if (ml_short != ml_esc) {
-                            TSPEC_HIT(MLSHORT);
-                            mlen = ml_short + (uint32_t)2;
-                            lok = LZ_U3_OK;
-                        } else {
-                            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-                        }
-                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room,
-                         * take<=ds-wblk<room-wblk).
-                         * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-                         * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-                         * 16, match_copy past d<take). d>=take ranges are disjoint
-                         * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-                         * wide stores rewrite identical bytes, so every form is
-                         * byte-exact with no overrun (R-014); take==0 skips (the
-                         * old match_copy(0) leg is a proven no-op). */
-                        take = (size_t)mlen;
-                        if (take > (size_t)ds - wblk) {
-                            TSPEC_HIT(MCLAMP);
-                            take = (size_t)ds - wblk;
-                        }
-                        TSPEC_TAKE(take);
-                        if (d >= (uint32_t)16 && take <= (size_t)16 &&
-                            wblk + (size_t)16 <= (size_t)ds) {
-                            TSPEC_HIT(U16);
-                            size_t umoff = w_tot + wblk;
-                            uint64_t umlo =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d);
-                            uint64_t umhi =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8);
-                            lz_u3_mc_st64(dst + umoff, umlo);
-                            lz_u3_mc_st64(dst + umoff + (size_t)8, umhi);
-                        } else if ((size_t)d >= take) {
-                            TSPEC_HIT(DGE);
-                            size_t moff = w_tot + wblk;
-                            if (take <= (size_t)8) {
-                                TSPEC_HIT(M8);
-                                if (take <= (size_t)3) {
-                                    TSPEC_HIT(M3);
-                                    if (take != (size_t)0) {
-                                        TSPEC_HIT(MNZ);
-                                        dst[moff] = dst[moff - (size_t)d];
-                                        if (take > (size_t)1) {
-                                            TSPEC_HIT(MG1);
-                                            dst[moff + (size_t)1] =
-                                                dst[moff + (size_t)1 - (size_t)d];
-                                            if (take > (size_t)2) {
-                                                TSPEC_HIT(MG2);
-                                                dst[moff + (size_t)2] =
-                                                    dst[moff + (size_t)2 - (size_t)d];
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    uint32_t mlo =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d);
-                                    uint32_t mhi =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                                      (size_t)4);
-                                    lz_u3_mc_st32(dst + moff, mlo);
-                                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                                }
-                            } else if (take <= (size_t)16) {
-                                TSPEC_HIT(M16);
-                                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                                uint64_t mhi =
-                                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                                  (size_t)8);
-                                lz_u3_mc_st64(dst + moff, mlo);
-                                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-                            } else {
-                                memcpy(dst + moff, dst + moff - (size_t)d, take);
-                            }
-                        } else {
-                            TSPEC_DLT(take);
-                            lz_u3_match_copy(dst, w_tot + wblk, d, take);
-                        }
-                        wblk += take;
-                    }
-                    { /* slot 6 */
-                        /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-                         * old wblk>ds check below (both pre-write pure FAILs;
-                         * lit-escape len_used effects are locals, dead on FAIL). */
-                        if (wblk >= (size_t)ds) {
-                            return LZ_U3_FAIL;
-                        }
-                        t = tok_p[ti + (uint32_t)6];
-                        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-                        sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                        len_f = (uint32_t)t & (uint32_t)7;
-                        TSPEC_LITF(lit_f);
-
-                        /* (1) lit-len (short inline, escape calls out; same as generic).
-                         * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block:
-                         * run==0 => take==0, and both bounds checks are vacuous
-                         * under the lit_used<=lit_n invariant (base: 1 gated by
-                         * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used
-                         * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1
-                         * by loop bound). lit_used/wblk += 0 no-ops. Same bytes,
-                         * same FAILs (skip fires only when checks provably pass). */
-                        if (lit_f == (uint32_t)0) {
-                            TSPEC_HIT(LITSKIP);
-                            run = (uint32_t)0;
-                            take = (size_t)0;
-                        } else {
-                            if (lit_f != (uint32_t)3) {
-                                TSPEC_HIT(LITSHORT);
-                                run = lit_f;
-                                lok = LZ_U3_OK;
-                            } else {
-                                lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-                            }
-                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                                return LZ_U3_FAIL;
-                            }
-                            /* (2) lit-copy (same bounds as generic; room checks dead:
-                             * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp).
-                             * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-                             * single check (lit_used<=lit_n invariant: first-block
-                             * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-                             * clamped every iter, so no size_t wrap). */
-                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-                                return LZ_U3_FAIL;
-                            }
-                            take = (size_t)run;
-                            if (take > (size_t)ds - wblk) {
-                                TSPEC_HIT(LITCLAMP);
-                                take = (size_t)ds - wblk;
-                            }
-                            if (take > (size_t)lit_n - (size_t)lit_used) {
-                                return LZ_U3_FAIL;
-                            }
-                            if (take <= (size_t)3) {
-                                TSPEC_HIT(LITLAD3);
-                                if (take != (size_t)0) {
-                                    TSPEC_HIT(LITNZ);
-                                    dst[w_tot + wblk] = lit_p[lit_used];
-                                    if (take > (size_t)1) {
-                                        TSPEC_HIT(LITG1);
-                                        dst[w_tot + wblk + (size_t)1] =
-                                            lit_p[lit_used + (uint32_t)1];
-                                        if (take > (size_t)2) {
-                                            TSPEC_HIT(LITG2);
-                                            dst[w_tot + wblk + (size_t)2] =
-                                                lit_p[lit_used + (uint32_t)2];
-                                        }
-                                    }
-                                }
-                            } else {
-                                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-                            }
-                        } /* P4 else (lit_f != 0) */
-                        lit_used += (uint32_t)take;
-                        wblk += take;
-                        /* positional new-dist (sel>=4 proven, rep dead). */
-                        {
-                            uint8_t jdsym = dist_p[dist_used + (uint32_t)6];
-                            uint32_t jsb = (uint32_t)jdsym >> 3;
-                            uint32_t jslow3 = (uint32_t)jdsym & (uint32_t)7;
-                            uint32_t jsuffix = (uint32_t)0;
-                            if (jsb != (uint32_t)0) {
-                                TSPEC_HIT(JSBNZ);
-                                uint32_t jlk = (dist_used + (uint32_t)6) & (uint32_t)7;
-                                size_t jsbyte = sk6 >> 3;
-                                uint32_t jssh = (uint32_t)(sk6 & (size_t)7);
-                                uint64_t jw64 = lz_u3_mc_ld64(lane_p[jlk] + jsbyte);
-                                jsuffix = (uint32_t)(jw64 >> jssh) & (((uint32_t)1 << jsb) - (uint32_t)1);
-                                sk6 += (size_t)jsb;
-                            }
-                            d = lz_u3_dist(jsb, jslow3, jsuffix);
-                        }
-                            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-                            ml_esc = (uint32_t)31;
-                            r1 = d;
-                        /* (4) C13 single unsigned compare: (d-1)>=w is exact
-                         * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-                         * wraps to UINT32_MAX which always fails; w==0 fails
-                         * both forms on every d). */
-                        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (5) match-len (short inline, escape calls out; sel split
-                         * hoisted into the dist legs above). */
-                        if (ml_short != ml_esc) {
-                            TSPEC_HIT(MLSHORT);
-                            mlen = ml_short + (uint32_t)2;
-                            lok = LZ_U3_OK;
-                        } else {
-                            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-                        }
-                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room,
-                         * take<=ds-wblk<room-wblk).
-                         * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-                         * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-                         * 16, match_copy past d<take). d>=take ranges are disjoint
-                         * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-                         * wide stores rewrite identical bytes, so every form is
-                         * byte-exact with no overrun (R-014); take==0 skips (the
-                         * old match_copy(0) leg is a proven no-op). */
-                        take = (size_t)mlen;
-                        if (take > (size_t)ds - wblk) {
-                            TSPEC_HIT(MCLAMP);
-                            take = (size_t)ds - wblk;
-                        }
-                        TSPEC_TAKE(take);
-                        if (d >= (uint32_t)16 && take <= (size_t)16 &&
-                            wblk + (size_t)16 <= (size_t)ds) {
-                            TSPEC_HIT(U16);
-                            size_t umoff = w_tot + wblk;
-                            uint64_t umlo =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d);
-                            uint64_t umhi =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8);
-                            lz_u3_mc_st64(dst + umoff, umlo);
-                            lz_u3_mc_st64(dst + umoff + (size_t)8, umhi);
-                        } else if ((size_t)d >= take) {
-                            TSPEC_HIT(DGE);
-                            size_t moff = w_tot + wblk;
-                            if (take <= (size_t)8) {
-                                TSPEC_HIT(M8);
-                                if (take <= (size_t)3) {
-                                    TSPEC_HIT(M3);
-                                    if (take != (size_t)0) {
-                                        TSPEC_HIT(MNZ);
-                                        dst[moff] = dst[moff - (size_t)d];
-                                        if (take > (size_t)1) {
-                                            TSPEC_HIT(MG1);
-                                            dst[moff + (size_t)1] =
-                                                dst[moff + (size_t)1 - (size_t)d];
-                                            if (take > (size_t)2) {
-                                                TSPEC_HIT(MG2);
-                                                dst[moff + (size_t)2] =
-                                                    dst[moff + (size_t)2 - (size_t)d];
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    uint32_t mlo =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d);
-                                    uint32_t mhi =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                                      (size_t)4);
-                                    lz_u3_mc_st32(dst + moff, mlo);
-                                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                                }
-                            } else if (take <= (size_t)16) {
-                                TSPEC_HIT(M16);
-                                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                                uint64_t mhi =
-                                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                                  (size_t)8);
-                                lz_u3_mc_st64(dst + moff, mlo);
-                                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-                            } else {
-                                memcpy(dst + moff, dst + moff - (size_t)d, take);
-                            }
-                        } else {
-                            TSPEC_DLT(take);
-                            lz_u3_match_copy(dst, w_tot + wblk, d, take);
-                        }
-                        wblk += take;
-                    }
-                    { /* slot 7 */
-                        /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-                         * old wblk>ds check below (both pre-write pure FAILs;
-                         * lit-escape len_used effects are locals, dead on FAIL). */
-                        if (wblk >= (size_t)ds) {
-                            return LZ_U3_FAIL;
-                        }
-                        t = tok_p[ti + (uint32_t)7];
-                        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-                        sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                        len_f = (uint32_t)t & (uint32_t)7;
-                        TSPEC_LITF(lit_f);
-
-                        /* (1) lit-len (short inline, escape calls out; same as generic).
-                         * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block:
-                         * run==0 => take==0, and both bounds checks are vacuous
-                         * under the lit_used<=lit_n invariant (base: 1 gated by
-                         * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used
-                         * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1
-                         * by loop bound). lit_used/wblk += 0 no-ops. Same bytes,
-                         * same FAILs (skip fires only when checks provably pass). */
-                        if (lit_f == (uint32_t)0) {
-                            TSPEC_HIT(LITSKIP);
-                            run = (uint32_t)0;
-                            take = (size_t)0;
-                        } else {
-                            if (lit_f != (uint32_t)3) {
-                                TSPEC_HIT(LITSHORT);
-                                run = lit_f;
-                                lok = LZ_U3_OK;
-                            } else {
-                                lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-                            }
-                            if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                                return LZ_U3_FAIL;
-                            }
-                            /* (2) lit-copy (same bounds as generic; room checks dead:
-                             * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp).
-                             * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-                             * single check (lit_used<=lit_n invariant: first-block
-                             * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-                             * clamped every iter, so no size_t wrap). */
-                            if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-                                return LZ_U3_FAIL;
-                            }
-                            take = (size_t)run;
-                            if (take > (size_t)ds - wblk) {
-                                TSPEC_HIT(LITCLAMP);
-                                take = (size_t)ds - wblk;
-                            }
-                            if (take > (size_t)lit_n - (size_t)lit_used) {
-                                return LZ_U3_FAIL;
-                            }
-                            if (take <= (size_t)3) {
-                                TSPEC_HIT(LITLAD3);
-                                if (take != (size_t)0) {
-                                    TSPEC_HIT(LITNZ);
-                                    dst[w_tot + wblk] = lit_p[lit_used];
-                                    if (take > (size_t)1) {
-                                        TSPEC_HIT(LITG1);
-                                        dst[w_tot + wblk + (size_t)1] =
-                                            lit_p[lit_used + (uint32_t)1];
-                                        if (take > (size_t)2) {
-                                            TSPEC_HIT(LITG2);
-                                            dst[w_tot + wblk + (size_t)2] =
-                                                lit_p[lit_used + (uint32_t)2];
-                                        }
-                                    }
-                                }
-                            } else {
-                                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-                            }
-                        } /* P4 else (lit_f != 0) */
-                        lit_used += (uint32_t)take;
-                        wblk += take;
-                        /* positional new-dist (sel>=4 proven, rep dead). */
-                        {
-                            uint8_t jdsym = dist_p[dist_used + (uint32_t)7];
-                            uint32_t jsb = (uint32_t)jdsym >> 3;
-                            uint32_t jslow3 = (uint32_t)jdsym & (uint32_t)7;
-                            uint32_t jsuffix = (uint32_t)0;
-                            if (jsb != (uint32_t)0) {
-                                TSPEC_HIT(JSBNZ);
-                                uint32_t jlk = (dist_used + (uint32_t)7) & (uint32_t)7;
-                                size_t jsbyte = sk7 >> 3;
-                                uint32_t jssh = (uint32_t)(sk7 & (size_t)7);
-                                uint64_t jw64 = lz_u3_mc_ld64(lane_p[jlk] + jsbyte);
-                                jsuffix = (uint32_t)(jw64 >> jssh) & (((uint32_t)1 << jsb) - (uint32_t)1);
-                                sk7 += (size_t)jsb;
-                            }
-                            d = lz_u3_dist(jsb, jslow3, jsuffix);
-                        }
-                            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-                            ml_esc = (uint32_t)31;
-                            r0 = d;
-                        /* (4) C13 single unsigned compare: (d-1)>=w is exact
-                         * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-                         * wraps to UINT32_MAX which always fails; w==0 fails
-                         * both forms on every d). */
-                        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (5) match-len (short inline, escape calls out; sel split
-                         * hoisted into the dist legs above). */
-                        if (ml_short != ml_esc) {
-                            TSPEC_HIT(MLSHORT);
-                            mlen = ml_short + (uint32_t)2;
-                            lok = LZ_U3_OK;
-                        } else {
-                            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-                        }
-                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room,
-                         * take<=ds-wblk<room-wblk).
-                         * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-                         * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-                         * 16, match_copy past d<take). d>=take ranges are disjoint
-                         * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-                         * wide stores rewrite identical bytes, so every form is
-                         * byte-exact with no overrun (R-014); take==0 skips (the
-                         * old match_copy(0) leg is a proven no-op). */
-                        take = (size_t)mlen;
-                        if (take > (size_t)ds - wblk) {
-                            TSPEC_HIT(MCLAMP);
-                            take = (size_t)ds - wblk;
-                        }
-                        TSPEC_TAKE(take);
-                        if (d >= (uint32_t)16 && take <= (size_t)16 &&
-                            wblk + (size_t)16 <= (size_t)ds) {
-                            TSPEC_HIT(U16);
-                            size_t umoff = w_tot + wblk;
-                            uint64_t umlo =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d);
-                            uint64_t umhi =
-                                lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8);
-                            lz_u3_mc_st64(dst + umoff, umlo);
-                            lz_u3_mc_st64(dst + umoff + (size_t)8, umhi);
-                        } else if ((size_t)d >= take) {
-                            TSPEC_HIT(DGE);
-                            size_t moff = w_tot + wblk;
-                            if (take <= (size_t)8) {
-                                TSPEC_HIT(M8);
-                                if (take <= (size_t)3) {
-                                    TSPEC_HIT(M3);
-                                    if (take != (size_t)0) {
-                                        TSPEC_HIT(MNZ);
-                                        dst[moff] = dst[moff - (size_t)d];
-                                        if (take > (size_t)1) {
-                                            TSPEC_HIT(MG1);
-                                            dst[moff + (size_t)1] =
-                                                dst[moff + (size_t)1 - (size_t)d];
-                                            if (take > (size_t)2) {
-                                                TSPEC_HIT(MG2);
-                                                dst[moff + (size_t)2] =
-                                                    dst[moff + (size_t)2 - (size_t)d];
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    uint32_t mlo =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d);
-                                    uint32_t mhi =
-                                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                                      (size_t)4);
-                                    lz_u3_mc_st32(dst + moff, mlo);
-                                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                                }
-                            } else if (take <= (size_t)16) {
-                                TSPEC_HIT(M16);
-                                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                                uint64_t mhi =
-                                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                                  (size_t)8);
-                                lz_u3_mc_st64(dst + moff, mlo);
-                                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-                            } else {
-                                memcpy(dst + moff, dst + moff - (size_t)d, take);
-                            }
-                        } else {
-                            TSPEC_DLT(take);
-                            lz_u3_match_copy(dst, w_tot + wblk, d, take);
-                        }
-                        wblk += take;
-                    }
+                    LZ_FASTG_SLOT(0, sk0, r3);
+                    LZ_FASTG_SLOT(1, sk1, r2);
+                    LZ_FASTG_SLOT(2, sk2, r1);
+                    LZ_FASTG_SLOT(3, sk3, r0);
+                    LZ_FASTG_SLOT(4, sk4, r3);
+                    LZ_FASTG_SLOT(5, sk5, r2);
+                    LZ_FASTG_SLOT(6, sk6, r1);
+                    LZ_FASTG_SLOT(7, sk7, r0);
                     bitpos[(dist_used + (uint32_t)0) & (uint32_t)7] = sk0;
                     bitpos[(dist_used + (uint32_t)1) & (uint32_t)7] = sk1;
                     bitpos[(dist_used + (uint32_t)2) & (uint32_t)7] = sk2;
@@ -5444,6 +4157,8 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
     *out_n = wblk;
     return LZ_U3_OK;
 }
+
+#undef LZ_FASTG_SLOT
 
 /* Decode one COMP block. blk points at the block tag; bo/fo already gated
  * (C4/C5/C6) by the caller. Returns bytes written (<=ds, cap-clamped) or
