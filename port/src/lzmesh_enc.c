@@ -22450,7 +22450,7 @@ static int lzmesh_take_end_edge(const uint8_t *src, size_t size,
  * nblocks>=1 with *out malloced (caller frees), 0 on fail (cut inside
  * a match: caller falls back to the stock split). */
 static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
-                                     uint32_t gterm, size_t size,
+                                     uint32_t gterm, size_t size, int level,
                                      lzmesh_h3_blk **out) {
     size_t cap = wa_tiled_ncut + 2u, nb = 0u, i, ci = 0u;
     size_t off = 0u, start = 0u, pos = 1u;
@@ -22520,6 +22520,56 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
         }
         while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] < pos)
             ci++;
+    }
+    /* FIX43-D43: L1 EOF take-close (stock h3_split last-token arm,
+     * missing on the tiled forced path): the parse records no cut at
+     * the last take end when spend Cb<B (62427<62448, remain21<40
+     * blocks the pending sea cut), yet Apple cuts there when the
+     * terminator tail fails absorb S_new+tc<=M+4 (traced MIN e01
+     * blk3: S62427+tc32=62459 > M2+4=62458 by 1; ORIG tc32774 far
+     * over -- stock then take-end-cuts + single tail). Fire only
+     * level1, rem in [9,62896] (stock shared arm; XL arm untouched),
+     * final block tokb/lenb<16384, no recorded terminator-run cut
+     * splitting (size-fire>=9; e09 ORIG pending@220258 stays stock
+     * via level + this leg), cap room for the extra block. Scans:
+     * lg9-cache+Tier-A e01 177 apple-known cells sole fires = D43
+     * ORIG/MIN (changed-vs-baseline exactly those 2); census672
+     * breaks=0 gains=0. */
+    if (level == 1 && gterm >= (uint32_t)LZMESH_H3_SPLITMIN
+        && gterm <= (uint32_t)LZMESH_XL_SEACUT_TOT && start < n_real
+        && nb + 2u <= cap) {
+        uint64_t Srec = (nb == 0u) ? 1u : 0u;
+        size_t tokb = 0u, lenb = 0u, ti;
+        for (ti = start; ti < n_real; ti++) {
+            int nw = toks[ti].is_new ? 1 : 0;
+            uint32_t e = lzmesh_h3_tok_esc(toks[ti].litrun, toks[ti].mlen,
+                                           nw);
+            lenb += e;
+            tokb++;
+            Srec += 1u + e + toks[ti].litrun + (nw ? 5u : 0u);
+        }
+        if (tokb < 16384u && lenb < 16384u) {
+            uint32_t tc = 1u + lzmesh_h3_tok_esc(gterm, 2u, 0) + gterm;
+            uint32_t M = lzmesh_h3_max_for((unsigned)nb);
+            int term_cut = 0;
+            size_t cj;
+            for (cj = 0u; cj < wa_tiled_ncut; cj++) {
+                if (wa_tiled_cuts[cj] > pos && wa_tiled_cuts[cj] < size
+                    && size - wa_tiled_fire[cj]
+                        >= (size_t)LZMESH_H3_SPLITMIN)
+                    term_cut = 1;
+            }
+            if (!term_cut && Srec + tc > (uint64_t)M + 4u) {
+                b[nb].off = off;
+                b[nb].bs = pos - off;
+                b[nb].start = start;
+                b[nb].end = n_real;
+                b[nb].term_run = 0u;
+                nb++;
+                off = pos;
+                start = n_real;
+            }
+        }
     }
     /* Cuts inside the trailing terminator run (after the last real
      * token): split the gterm run at each remaining cut, except
@@ -26072,7 +26122,7 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
                 wa_tiled_ncut = nc < 8192u ? nc : 8192u;
                 memcpy(wa_tiled_cuts, cuts,
                        wa_tiled_ncut * sizeof *wa_tiled_cuts);
-                snb = lzmesh_wa_forced_split(cp, cnr, ctr, size, &sb);
+                snb = lzmesh_wa_forced_split(cp, cnr, ctr, size, level, &sb);
                 wa_tiled_ncut = save_ncut23;
                 if (save_cuts23 != NULL) {
                     memcpy(wa_tiled_cuts, save_cuts23,
@@ -28589,7 +28639,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             }
         }
         h3n = (lzmesh_wa_tiled_on(level) && wa_tiled_ncut > 0u)
-            ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, &h3b)
+            ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, level, &h3b)
             : 0u;
         if (h3n == 0u)
             h3n = lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b, f1,
@@ -28775,7 +28825,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     }
                 }
                 h3n2 = (lzmesh_wa_tiled_on(level) && wa_tiled_ncut > 0u)
-                    ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, &h3b2)
+                    ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, level, &h3b2)
                     : lzmesh_h3_split(toks, h3nr, h3tr, size, level, &h3b2, f1,
                                      &yftwin0, src, fx_cuts, fx_ncut, &zedge);
                 if (h3n2 == 0u || h3b2 == NULL) {
@@ -29254,7 +29304,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                sp_nc * sizeof *sp_cuts);
                         { size_t qfi; for (qfi = 0u; qfi < sp_nc && qfi < 8192u; qfi++) wa_tiled_fire[qfi] = sp_cuts[qfi]; } /* FIX25-D31: self-fire */
                         h3n = lzmesh_wa_forced_split(toks, h3nr, h3tr,
-                                                     size, &h3b);
+                                                     size, level, &h3b);
                         wa_tiled_ncut = 0u;
                         if (h3n != 0u && h3b != NULL) {
                             wa_kept = 1;
