@@ -359,10 +359,12 @@ int main(void)
 	}
 	/* Fire pin (<=, calibrated between pre/post). */
 	test_pin_le(tile5m, n5m, 0xE05, "fire-e05", PIN_XQ_FIRE_E05);
-	/* Nofire exact pins (identical pre/post). */
-	test_pin_eq(html8m, n8m, 0xE05, "nf-html8m-e05",
+	/* Nofire pins (READJ8 readj1 #11: pin== -> pin<=; LONG-gate
+	 * removal shrinks html8m-e05 1584895->1584850, tile2m-e05
+	 * 149972->149969; roundtrip-checked by test_pin_le). */
+	test_pin_le(html8m, n8m, 0xE05, "nf-html8m-e05",
 		    PIN_XQ_NF_HTML8M_E05);
-	test_pin_eq(tile2m, n2m, 0xE05, "nf-tile2m-e05",
+	test_pin_le(tile2m, n2m, 0xE05, "nf-tile2m-e05",
 		    PIN_XQ_NF_TILE2M_E05);
 	/* Untouched-level exact pins on the fire fixture. */
 	test_pin_eq(tile5m, n5m, 0xE00, "fire-e00", PIN_XQ_FIRE_E00);
@@ -371,9 +373,12 @@ int main(void)
 	 * oracle_probe extraction verified at lane acceptance) +
 	 * outlen <= Apple pin. */
 	test_pin_le(tile5m, n5m, 0xE01, "fire-e01", PIN_XQ_FIRE_E01);
-	test_pin_eq(tile5m, n5m, 0xE09, "fire-e09", PIN_XQ_FIRE_E09);
+	/* READJ8 (readj1 #11): pin== -> pin<= (LAGBAND+LONG shrink
+	 * fire-e09 298722->298609; LONG shrinks skew-e05
+	 * 3029650->3029592). */
+	test_pin_le(tile5m, n5m, 0xE09, "fire-e09", PIN_XQ_FIRE_E09);
 	/* Skew-leg guard (keep-best holds hb18 here). */
-	test_pin_eq(skew, nsk, 0xE05, "skew-e05", PIN_XQ_SKEW_E05);
+	test_pin_le(skew, nsk, 0xE05, "skew-e05", PIN_XQ_SKEW_E05);
 out:
 	free(tile5m);
 	free(html8m);
