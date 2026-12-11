@@ -23478,7 +23478,19 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                      * >=17 at mlen10; scoped to edge_fall sites). */
                     if ((size - cutpos < 37u
                         && toks[n_real - 1u].mlen <= 3u)
-                        || (edge_fall && size - cutpos <= 16u)) {
+                        || (edge_fall && size - cutpos <= 16u)
+                        /* FIX44-D44: blk1 stub absorb (traced MIN
+                         * e05: last take mlen3@29738, blk1 Cb49
+                         * lenb0, fill cut62457 stub37/ORIG49 --
+                         * oracle absorbs whole tail, port cut +
+                         * RAW tail). Beds (blk1 mlen3 trunc/append
+                         * sweeps): absorb iff stub<=Cb+53-128*lenb,
+                         * exact at Cb49/50/55/62 lenb0 (102/103/
+                         * 108/115) and Cb156/146 lenb1 (81/71).
+                         * blk==1 only; blk0 <37 leg (D7) kept. */
+                        || (blk == 1u && toks[n_real - 1u].mlen <= 3u
+                            && (size - cutpos) + 128u * (size_t)lenb
+                                <= (size_t)Cb + 53u)) {
                         if (nb + 1u >= cap) {
                             size_t nc = cap * 2u;
                             lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)malloc(
@@ -27251,7 +27263,12 @@ static int p23_eof_finalize(p23_ctx *C, const lzmesh_u37_tok *toks,
                 size_t cutpos = pos_new + ((size_t)Bcur - (size_t)Cb);
                 if ((C->size - cutpos < 37u
                     && toks[n_real - 1u].mlen <= 3u)
-                    || (edge_fall && C->size - cutpos <= 16u)) { /* FIX5-D7/FIX8-D10 tip mirror */
+                    || (edge_fall && C->size - cutpos <= 16u)
+                    /* FIX44-D44 blk1 stub absorb, tip mirror (stock
+                     * h3_split leg; pt_lenb = stock lenb snapshot) */
+                    || (blk == 1u && toks[n_real - 1u].mlen <= 3u
+                        && (C->size - cutpos) + 128u * (size_t)C->pt_lenb
+                            <= (size_t)Cb + 53u)) { /* FIX5-D7/FIX8-D10/FIX44-D44 tip mirror */
                     r.off = off;
                     r.bs = C->size - off;
                     r.start = start;
