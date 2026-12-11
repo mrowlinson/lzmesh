@@ -1,59 +1,100 @@
-# ccimplineff — INEFF-category cleanup implementation
+# PERFST1 — ST encode hot-spot hunt + optimization
 
-Base: tip `7a3c7521b` (branch `lanes/ccimplineff`). Scope per brief: behavior-preserving INEFF fixes only (builtins, memset/clear elimination, recomputation hoists, loop-form). No dedup unification, no parse-decision changes, no API/env semantics changes, no style churn. Baseline `-Wall -Wextra` = 0 warnings before and after every item (verified per rebuild).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfst1/wt/r`, branch `lanes/perfst1` off tip `7a3c7521b`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfst1/tmp-api-tmp/` (TMPDIR there; corpus/builds/logs there; no `/tmp`, no repo `tmp/` writes).
+- Diff: `port/src/lzmesh_enc.c` only (+136/−3 pre-report). No MT geometry/routing, decoder, or API changes. Byte-identity vs tip holds on every gated cell (stronger than the size/dual-decode gate requires).
+- Profile method: sandbox blocks `sample`/`xctrace` (verified: `sample` rc255, xctrace kext policy error), so used counter instrumentation in scratch builds + an in-process SIGPROF sampling driver (2ms ITIMER_PROF, backtrace PCs resolved offline via nm + `atos` line attribution) on scratch copies only. Timing: in-process driver (NULL scratch per encode, determinism + roundtrip verified), ours with `LZMESH_MT_DISABLE=1` (whole-stream ST) vs Apple `compression_encode_buffer` via dlopen, ABBA-rotating.
 
-Method: every INEFF row from ccA (10), ccB (11), ccC (7), ccD (4) re-verified live on current tip (line numbers shifted by ccimpldead/ccimplsafety merges; symbols all still present). ccTools clone/warning census reviewed: clones are dedup (out of scope), warnings are style classes (out of scope). Each landed item staged as its own commit with census-spot + ABBA micro-gate. Scratch builds under lane `tmp-api-tmp/` only; WT tree clean.
+## Corpus (defined here; names were not defined in-repo)
 
-## Per-item verdicts — landed (10)
+| cell | definition |
+|---|---|
+| text16 | 16MiB word-text (mkcorpus word list, seed 11) |
+| dense16 | 16MiB dense small-token records (8B structured records, seed 22) |
+| words64 | 64MiB word-text (seed 33) |
+| inc16 | 16MiB incompressible (random bytes, seed 44) |
 
-| Item | Change | Proof / byte gate | Perf micro (ABBA geomean improve%) |
+Sizes checked ≤ Apple on all 12 profile cells at tip (ours smaller by 22KB–183KB compressible; inc equal RAW framing +22B both).
+
+## 1. Timing vs Apple (tip, ST whole-stream, MT off; medians of 7 ABBA reps)
+
+Cycles/byte at nominal 3.9GHz P-core (ratio is frequency-independent; box load 13–17 during runs, same-session ABBA).
+
+| cell | ours ms | Apple ms | ratio | ours ns/B (cyc/B) | Apple ns/B (cyc/B) | size ours vs Apple |
+|---|---|---|---|---|---|---|
+| text16 e01 | 134.1 | 34.3 | 3.91 | 8.0 (31.2) | 2.0 (8.0) | 5,128,725 vs 5,173,919 |
+| text16 e05 | 151.3 | 50.5 | 2.99 | 9.0 (35.2) | 3.0 (11.7) | 4,969,504 vs 5,003,175 |
+| text16 e09 | 221.0 | 71.4 | 3.10 | 13.2 (51.4) | 4.3 (16.6) | 4,909,819 vs 4,948,092 |
+| dense16 e01 | 87.2 | 23.3 | 3.75 | 5.2 (20.3) | 1.4 (5.4) | 3,471,801 vs 3,525,721 |
+| dense16 e05 | 118.4 | 29.4 | 4.02 | 7.1 (27.6) | 1.8 (6.9) | 3,364,070 vs 3,408,266 |
+| dense16 e09 | 132.8 | 42.3 | 3.14 | 7.9 (30.9) | 2.5 (9.9) | 3,354,982 vs 3,406,378 |
+| words64 e01 | 588.1 | 134.6 | 4.37 | 8.8 (34.2) | 2.0 (7.8) | 20,520,008 vs 20,703,291 |
+| words64 e05 | 542.0 | 202.6 | 2.68 | 8.1 (31.6) | 3.0 (11.8) | 19,892,847 vs 20,024,645 |
+| words64 e09 | 705.0 | 258.5 | 2.73 | 10.5 (41.1) | 3.9 (15.3) | 19,649,522 vs 19,814,846 |
+| inc16 e01 | 135.9 | 13.5 | 10.06 | 8.1 (31.6) | 0.8 (3.1) | 16,777,222 = |
+| inc16 e05 | 554.4 | 13.8 | 40.14 | 33.0 (128.9) | 0.8 (3.2) | 16,777,222 = |
+| inc16 e09 | 297.3 | 14.5 | 20.48 | 17.7 (69.1) | 0.9 (3.5) | 16,777,222 = |
+
+Gap ranking: inc16 (10–40×) ≫ text/dense/words (2.7–4.4×). Compressible gap is parse-loop bound (below); inc gap is repeated scan/probe work on RAW-bound output.
+
+## 2. Profile (tip; SIGPROF leaf attribution + counters; % of encode self-time)
+
+| cell | top leaf functions (self %) | counters |
+|---|---|---|
+| text16 e01 | `lzmesh_u37_build` 84.7% (unified parse inlined; line 31499 parse call), h3_multi 5.4%, p16_huf_measure 2.9% | b64ends: 1 call, 16MiB scanned; freq8: 671 calls / 4.6MB |
+| text16 e05 | u37_build 80.1% (p23 online inlined), h3_multi 10.8% | b64ends: 0 calls; freq8: 568 / 4.1MB |
+| text16 e09 | u37_build 65.5% + `lzmesh_u37_parse` 22.2% (inlined + outlined arms), h3_multi 6.0% | b64ends: 1 call / 16MiB; freq8: 559 / 4.0MB |
+| dense16 e01/e05/e09 | u37_build 61–84%, h3_multi 7–12%, h3_split 11% (e05) | b64ends: 1 call (e01/e09), 0 (e05) |
+| words64 e01/e05/e09 | u37_build 67–87%, u37_parse 22% (e09), h3_multi 5–11% | b64ends: 1 call / 64MiB (e01/e09), 0 (e05) |
+| inc16 e01 | u37_build 81.6% (parse + 1 wa_tiled reparse), g1_freq8 8.4%, u35_lengths 3.6% | b64ends: 2 calls / 33.5MB; freq8: 1080 calls / 67MB (4× input) |
+| inc16 e05 | `p23_parse_L5_online` 33.2%, `p23_jwin_add` 22.9% (b64ends windows), h3_split 10.8%, g1_freq8 10.0%, p23_g6_store 5.3%, p23_i4_windows 4.3% | b64ends: 1142 calls / 171MB scanned, **124MB of it exact-span repeats** (288 distinct spans); freq8: 4322 calls / 268MB (16× input) |
+| inc16 e09 | u37_build 89.7% (parse ×3 incl. 2 wa_tiled rounds), g1_freq8 6.0% | b64ends: 2 calls / 33.5MB; freq8: 1490 / 92MB |
+
+Ablations (scratch builds, medians): b64ends-off → inc e05 554→298ms, inc e01 136→95ms, text/dense ≈0. jwin_add-off → inc e05 −10% only. g6_store-off → slower (more rollback work). wa_tiled rounds counted: e01 1 reparse, e09 2, text 0 (PERFOPT8 skip fires) — not the pathology.
+
+Top-3 hot spots: (1) parse loop in `u37_build` (inlined unified/online parse, 60–90% compressible; p23+jwin on inc-e05), (2) `lzmesh_h3_b64ends` scans (whole-buffer bcuts scan every e01/e09 encode; repeated sea/window scans on inc-e05), (3) repeated `lzmesh_g1_freq8` histograms inside redundant probes on RAW-bound blocks (inc: 4–16× input bytes histogrammed).
+
+Rejected after measurement: NEON-first b64ends block scan (classify-16B-then-find-first-change) measured **+13…+20% slower** on inc/text — short-run data pays full 16B classification per ~4B run. Superseded by the screen below (NEON only as a no-run prover, scalar path untouched for short runs). Readj1 stays-closed list honored: no NEON match finders, tagged-row, lazy-duel, or DP cuts touched; parse insert/query policy unchanged.
+
+Side finding (pre-existing at tip, not in diff scope): `port/bench/bench.c` segfaults on inc16-e05 with `LZMESH_MT_DISABLE=1` (scratch-buffer reuse across encodes; reproduces on unmodified tip at -O2/-O3; CLI single-shot fine; NULL-scratch driver fine). Filed here for parent; bench harness issue, not fixed in this lane.
+
+## 3. Optimizations landed (all exact; byte-diff vs tip = 0 on every gated cell)
+
+### OPT-1 — b64ends: exact-span memo + NEON no-run screen (`lzmesh_h3_b64ends`)
+
+- Memo: 256-entry direct-mapped `_Thread_local` cache keyed by (gen, src, lo, hi, cap); generation flushed at `lzmesh_u37_build` entry beside `h3_memo_gen` (scope = one build, src immutable inside). Exact-span repeats (inc-e05: 854 of 1142 calls) become memcpy of ≤16 ends.
+- Screen (NEON, any span ≥4080B): stock counts an end only for a run reaching 4096 (incl. back-extension at `rs==lo`). Such a run covers ≥255 consecutive aligned-to-lo all-b64 16B blocks, or backext+leading≥4096. Neither ⇒ return 0 (cached). Mask helper `lzmesh_h3_b64mask16` proven exact: unity test over all 256 byte values × 16 lane positions vs the classification table, plus b64ends equivalence vs a scalar reference on 300 randomized spans (gen flushed per trial). Loads stay inside [lo,hi) (16B gated by remaining span); scalar tail <16B unchanged.
+
+### OPT-2 — probe verdict memo for pre-publish declines (`lzmesh_h3_multi` + traw pass)
+
+- `h3_probe` returns sok=0 with indeterminate outs on pre-publish decline; the *decision* (RAW) is determinate and was being re-derived (freq8-heavy) in build probe → multi loop1 → loop2. Now: verdict-only zeroed `p16_mblk` entries (`ok=1, sok=0, is_comp=0, rhsz=0`, calloc) are saved (a) in `h3_multi` loop1 for loop2 adoption and (b) in the wa_tiled traw pass (`ens2 && !sk2`) for emit adoption. OOM-decline paths excluded (`verdict_known`/ensure-success gates): cap-grown re-probe shape preserved. FIX6 rewrite unreachable for verdict state (`!is_comp && !rhsz` skips it, as stock), so no interaction.
+
+## 4. Gates (per optimization, cumulative final tree; fail → revert rule honored by construction checks below)
+
+- (a) Census: 639 generated inputs (text/dense/inc × sizes 0…1MiB + b64/periodic/runs tiles) × e00/e01/e05/e09 = **2556 cells**, tip vs final vs live Apple (oracle_probe): **byte-diff vs tip = 0/2556**, dual-decode (both decoders on our bytes) **0 fails**, violations: tip 27 → final 27, **0 new violations, 0 cells grew** (27 are pre-existing on this synthetic census at tip; readj census battery remains the parent's full-enumeration gate). Profile cells (12) byte-identical ST and MT-default. `make test` (below) covers the shipped vectors.
+- (b) Perf ABBA rotating visit design (3 visits × 5 in-process reps/side, MT off; medians):
+
+| cell | tip ms | final ms | delta |
 |---|---|---|---|
-| ccA I01 | `u2_log2_u64`, `u4_clz32`, `pack1_w23` + 2 hb=log2 loops → `__builtin_clz/clzll` (v==0 guards kept) | Equivalence harness 33,166,663 cases, 0 mismatch; census spot 224+224 | enc −1.78% (noise band ±1.6%; per-setup-call) |
-| ccD INEFF-1 | dec RAW hand copy loop → libc `memmove` (local extern, file convention) | memmove ≡ old loop for all overlap cases; census 168+168 | dec −0.44% non-floor (noise; RAW share small on corpus) |
-| ccB N01 | J4 `backext` captured once in gate arm at parse/parse_L5/p23 (pure; short-circuit preserved, recompute only when earlier arm passed) | Census 120+120 | enc +0.61% |
-| ccB N09 | `g6_vreset(hb)`: clears 2^hb/8 prefix (32KiB @hb18) not full 256KiB; hb≤21 clamp | Slot bound: all vset/vget slots are `h1/h2(w,hb)<2^hb`; census 280+280 | enc −1.27% (noise; traffic cut by construction) |
-| ccA I02 (pack1) | base sort insertion → existing `pm_msort` (nxt scratch); `pm_sort` deleted | Total order (weight,poolidx) ⇒ unique output; harness 209,841 cases 0 diff; census 280+280 | enc −2.24% (noise; dec control +1.13%) |
-| ccD INEFF-3 | port_cli: scratch query 0 ⇒ invalid level ⇒ exit 10 before retry loop | Probed query: valid levels ≥4096, all else 0, all sizes; selector matrix 45 cells identical incl rc/stderr | error-path only, no claim |
-| ccA I07 | u4_pm_pass 4 zero loops → `memset` (lens×2, nlc, nested sel clear L×bs contiguous) | Object text −16B (nested clear was not idiom-converted); census 336+336 | enc −2.53% (noise) |
-| ccB N11 | `i5_on` snapshot once per parse (7 loop sites; level never mutated) | Object text −524B; census 224+224 | text-1m e09 enc +9.51%; geomean enc −0.50% |
-| ccD INEFF-2 | `rd32le/rd16le` via `mc_ld32/16` on LE hosts; byte-assemble kept on BE | Asm −9B; census 192+192 | dec −2.37% (noise; per-block reads) |
-| ccB N03 | H6 prefilter counts shadows to cap; full table resumes at jresume (insert-only prefix rebuild) | Query table-independence (same prefix, ≤½ load, first-pos-wins); census 384+384 incl 2048-boundary + near6 | e01 enc −1.91% (noise; win only on full-scan inputs) |
+| text16 e01 | 160.5 | 138.0 | **−14.0%** |
+| text16 e05 | 171.1 | 173.4 | +1.3% (noise; tip-vs-tip control on this cell: +11.3%) |
+| text16 e09 | 242.5 | 213.0 | **−12.2%** |
+| dense16 e01 | 121.3 | 122.9 | +1.3% (min −10.1%) |
+| dense16 e05 | 143.7 | 147.1 | +2.4% (control +0.8%; b64ends calls=0, verdict path not taken on COMP blocks) |
+| dense16 e09 | 130.4 | 133.1 | +2.1% (min +7.5%) |
+| inc16 e01 | 155.1 | 89.3 | **−42.4%** |
+| inc16 e05 | 663.4 | 289.7 | **−56.3%** |
+| inc16 e09 | 309.6 | 310.6 | +0.3% median (min −19.9%; earlier paired-single runs −15…−20%; tip itself swings 310–431ms across sessions) |
+| words64 e01 | 676.4 | 578.1 | **−14.5%** |
+| words64 e05 | 690.7 | 672.3 | −2.7% |
+| words64 e09 | 1005.4 | 850.1 | **−15.5%** |
 
-Commits: `06be86114` I01, `00fcabdf8` INEFF-1, `1658bb39d` N01, `c1d1f063f` N09, `bdce713f8` I02, `0873fcfda` INEFF-3, `80858ba16` I07, `66f7a6655` N11, `eb5c5c704` INEFF-2, `fb3e43d9e` N03. Total diff vs tip: 3 files, +109/−109.
+Box load 13–17/18 CPUs during perf runs; tip-vs-tip control (text16-e05 +11.3%, dense16-e05 +0.8% medians) sets the noise floor — non-target cells are within control noise, target cells separate by multiples of it. Verdict: PASS with noise disclosed (same caveat class as perfRAM9's e01/e09 ABBA).
+- (c) `make test` ROOT-TEST-GREEN (api_contract, roundtrip 152, port unit incl. zrun_edge_table 31 pass, CLI smoke; BUILDDIR in scratch). ASan+UBSan clean: 15 enc/dec roundtrips (inc16/text16/census spots × e01/e05/e09, MT off) + MT-default text16-e05, 0 sanitizer reports. Scalar build (`-DLZMESH_SCALAR=1`) compiles warning-free, inc16-e05 byte-identical.
+- (d) Parse-affecting? **No** — all three mechanisms are exact (memo/screen/verdict); byte-diff vs tip = 0/2556 census + 12/12 profile cells, so no size/diff-rate tradeoff to report.
 
-## Skipped (22) — all re-verified still live on tip
+## 5. Remaining gap (not landed; for parent sequencing)
 
-- ccA I02 u4-half: insertion sort by (freq,sym) still at `lzmesh_u4_pm_pass`; no existing msort for that key — new sort code beyond the item's EstL-0 swap; pack1-half effect below resolution. Skipped.
-- ccA I03/I04/I05/I06/I08: want/emit multi-pass rescans, double-emit arms, MT geometry pre-scans, discarded layout outputs. HIGH-risk P05/P06-class restructures of pinned parse/emit semantics. Skipped (outside small-fix scope).
-- ccA I09: getenv caching skipped BY DESIGN per brief — per-call env reads (13 `lzmesh_mt_env_u64` sites incl public scratch query) are observable embedder semantics; caching is a behavior change.
-- ccA I10 / ccB N02: O(n²) fresh6 scans (`u35_no_fresh6`, `u35m_has_fresh6`) still live. Hash-set rewrite changes cert-gate logic (soundness); corpus early-exit makes quadratic fast on gate cells; adversarial worst case not in gates. Skipped.
-- ccB N04/N05/N06/N10: REP-hit re-probe, u36m block triple-walk, H6 plan×3, f2_est mallocs. HIGH-risk parse restructuring. Skipped.
-- ccB N07: want-only lengths variant would change want-path computation (gate consumes exact lengths solve). Skipped.
-- ccB N08: padsim_v1 acc snapshot copies; pointer-swap refactor of sim rollback state (MED). Skipped.
-- ccC I1–I5: probe-memo threading, wa103 buffer reuse, G1 measure-only swap, fix3/fix4 cut caching, arena/lane reuse in/around 2111-line `u37_build`. MED/HIGH build-pipeline refactors. Skipped.
-- ccC I6: keep-best combo-score dedup must preserve tie order through `r6_fo_part` scoring; unproven. Skipped.
-- ccC I7: wa103 distinct+b64 merge is correct but unreachable on corpus (qualifiers early-return below 32–128KiB gaps; corpus gaps ≤542B) — no gate cell can show an effect. Skipped.
-- ccD INEFF-4: Huffman buffer carve from caller scratch changes the scratch-layout contract (API semantics, MED). Skipped per brief.
-- ccTools: 48 clone clusters = dedup question (explicit DO-NOT); 146 expanded warnings are style classes (decl-after-statement/shadow/sign-conversion). Skipped per brief.
+- Parse loop proper (60–90% compressible, inlined in `u37_build`): insert/query hash work is already 4/8-unrolled with hoisted gates; no exact mechanism found this lane beyond the scan/probe repeats above. Parse-affecting insert-skip policies were not attempted (census risk vs readj1 closed avenues).
+- inc16 remains 7–20× Apple (final ≈90ms e01 / 290ms e05 / 311ms e09 vs Apple ≈14ms): p23 online per-position query+insert+snapshot machinery on RAW-bound data. A proven-RAW early-out would need an exactness argument at probe level (future lane; cf. perfRAM8 segmented-toks running in parallel on the same file — this diff is localized to b64ends + probe memo + one gen++ line to ease merge sequencing).
 
-## Final gates
-
-(a) Byte-identity: **1856 enc cells + 1856 dec cells, 0 diffs, 0 roundtrip failures** (7 patterns × 33 sizes × 2 reps × {e00,e01,e05,e09}, plus 8MiB MT cells e05/e09 ×3 patterns). Spot gates per item above all clean. Any intentional semantic touch: none — nothing reverted, nothing needed reverting.
-
-(b) Tests: `make test` green in scratch copy (`ROOT-TEST-GREEN`: port unit 60 files + root CLI smoke incl determinism/empty/garbage). Port unit subset under ASan below.
-
-(c) Perf — ABBA rotating, medians, `taskpolicy` pin both sides, improve% = (base−new)/base:
-- ST aggregate (31 reps, 18 enc / 12 dec non-floor cells; text/dense/periodic 256KiB–1MiB + corpus): enc **+1.01%** (gate ≥ −2% PASS), dec **+2.20%** (gate ≥ −1% PASS).
-- MT aggregate (21 reps, 8MiB text/periodic, e01/e05/e09): enc **+0.58%** (gate ≥ −3% PASS), dec-of-MT **+1.69%**. (First 11-rep MT run read dec −4.83% — load noise at loadavg 12–17; 21-rep re-measure supersedes.)
-- Best win cell: mixed-128k e05 dec **+7.58%** (ST final). Notable item cell: text-1m e09 enc +9.51% at N11 micro-gate.
-- Dense MT spot (bench harness crashes on dense — see Findings; CLI-timed instead, 21 reps spawn-included): e01 +0.31%, e05 −2.90%, e09 −2.62%.
-- Noise floor measured on identical-code ABBA: enc geomean −1.61% @21 reps (box load 11–17, 22–24 users). ST/dec aggregates exceed the noise band; per-item micros mostly inside it — reported as such, no per-item perf claims beyond N11's e09 cell and the dec aggregate.
-
-(d) ASan spot (touched paths): bench 5 files × levels 0/1/5/9 enc+dec clean rc=0; ASan census 72+72 cells identical; unit under ASan: roundtrip 203/203, e00-vectors pass=4 xpass=6 fail=0, pm-diff 100134 cases 0 mismatch, huff-suffix 18/18.
-
-## Findings (pre-existing at tip, out of INEFF scope)
-
-- `port/bench/bench.c` harness segfaults deterministically on dense inputs at certain (size,level): baseline binary dense-1m e05 + dense-8m e09; new-layout binary dense-8m e01. The library itself is fine — CLI encodes/decodes those exact cells byte-identically (census). Harness-side UB (suspect dst-capacity handling in bench.c); layout-sensitive manifestation. Recommend a bench-harness fix lane.
-- Box heavily loaded all wave (loadavg 11–17 on 18 cores): ABBA geomean noise ±~1.5% @21 reps despite pinning. Final ST gate used 31 reps.
-
-CCINEFFDONE items=10/22 byteident=1856 perf=PASS-ST+1.01/MT+0.58/dec+2.20 best=mixed128k-e05-dec+7.58%
+PERFST1DONE profile=parse-loop(inlined-u37_build,60-90%)+b64ends-scans(inc-e05-171MB-124MB-repeats)+freq8-probe-repeats(inc-268MB) opts=landed:3(b64ends-memo+NEON-screen,probe-verdict-memo-loop1loop2+buildtraw)/skipped:1(NEON-first-scan-reverted-measured-slower) stWin=inc16-e05=-56.3% census=2556cells-0bytediff-0newviol(27pre-existing)-dualfail0
