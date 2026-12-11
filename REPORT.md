@@ -1,77 +1,66 @@
-# CCIMPLSAFETY — unsafe/error-path hardening bundle (ccA/ccB/ccC/ccD findings)
+# CCDUPENC — emit-family duplication unification (enc.c)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimplsafety/wt/r`, branch `lanes/ccimplsafety` off tip `95f2faf53`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimplsafety/tmp-api-tmp/` (TMPDIR there; tip archive, builds, census, logs under `scratch/`; no `/tmp`, no repo `tmp/` writes).
-- Scope honored: UNSAFE/ERR rows only. ccC S1 (wa_tiled spendfix memcpy) untouched — ccfix1 lane owns it. No dead-code removal, no dedup, no API changes, no success-path behavior changes.
-- Diff: `port/src/lzmesh_enc.c`, `port/src/lzmesh_dec.c`, `port/src/port_cli.c`, `port/include/lzmesh.h` (comments only), `port/Makefile` (2 lines). +318/-80 pre-report, mostly comments/asserts/guards.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccdupenc/wt/r`, branch `lanes/ccdupenc` off tip `7a3c7521b`. Scratch only `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccdupenc/tmp-api-tmp/` (TMPDIR there). Commits (local, parent merges): `59ebcd929` S1, `c97d52575` S2a, `6a9aec683` S2c, `19bcdd477` S2d, `f41fc9761` S2e, `91766f22d` S2f, `ce0065e20` S2g (+ this report).
+- Diff vs tip: `port/src/lzmesh_enc.c` only, +835/-1636, 34053 -> 33252 lines (**net -801**). No dec.c, no CLI, no API/header change. Parse decisions, MT geometry, decoder untouched.
+- Inputs: ccC report (U1 g1/measure twin ratio 0.955 at audit, U2 fix cuts, U7 env gates), ccA report (P01 hash, P02 slots, P03 period, P04 run layouts, P05/P06 rep layouts/emits, P07 Huffman builders, P08 canon/w23), ccTools clone clusters (48; NEW pairs `s2_mx_best`/`r6_l1_mx_r0` deep-walk, `u20_block`/`h3_lit_block`). All re-verified on current tip before editing (below).
 
-## Gates (measured this lane)
+## 1. Re-inventory on tip 7a3c7521b (581 defs parsed, comment/string-stripped call counts)
 
-| Gate | Result |
-|---|---|
-| (a) byte-identical vs tip | **1068/1068 cells** (267 inputs × e00/e01/e05/e09), 0 sha256 diffs, 0 exit diffs. Dec roundtrip 1052/1052 nonempty; 16 empty-input cells exit 10 by design (decode of END-only stream returns 0), bytes tip-identical. Census generated in scratch (corpus windows + prng/text/periodic/runs/small shapes), tip hashes from `git archive 95f2faf53` build. |
-| (b) make test + port unit | Root: `api_contract` 41 pass, `roundtrip` 152 pass, CLI smoke 10 PASS (run directly; root Makefile `test` recipe cannot take an absolute `BUILDDIR` — pre-existing quirk). Port unit: **58/59 pass** (56 + `test_e00_vectors`/`test_s3_padsim` from `port/` cwd). `test_zrun_edge_table` fails to build **identically at tip** (`ze.hit` member missing, verified on tip archive) — pre-existing, untouched. |
-| (c) ASan+UBSan | **Clean, 7178 runs, 0 fails.** `-O1 -fsanitize=address,undefined -fno-sanitize-recover=all` CLI: 120 enc streams (subset × 4 levels) + dec roundtrips; malformed decodes: every-prefix truncations + per-byte flips (small streams), strided truncations + multi-byte mutations (large), garbage 0..5000B. Exits only 0/10; no sanitizer reports; no assert aborts. |
-| (d) perf ABBA spot | Bench (3 corpus × 4 levels, reps=21 × 7 rounds interleaved): enc mean −0.25%…−2.57%, dec mean −0.18%…−1.13% across runs (medians). Host loaded (loadavg ~25/18 cpu): tip-vs-tip control alone shows +2.5% enc / +3.5% dec worst cells and +8…17% run-over-run tip drift, so worst-cell excursions are inside control noise; means meet ≥−2% ST / ≥−1% dec. NDEBUG attribution arm (asserts off) shows no separable assert cost. All guards are single predictable branches; no per-site cost measurable above noise. |
+| Family | Tip state (lines, prod calls) | Similarity (current tip) | Disposition |
+|---|---|---|---|
+| `lzmesh_g1_emit` 505L (7 calls) vs `p16_huf_measure` 325L (2 calls) | both LIVE | mode-loop 63L + READJ6 keep-best 140L **machine-identical** (exact line diff); ceiling/bo identical modulo 2 comments. Whole-fn jac 0.480 | **S2e landed** (shared core, tails untouched) |
+| `lzmesh_u18_g1_emit` | **ABSENT** (removed by ccimpldead, confirm: 0 hits) | — | no twin; `u18_g1_short_emit` 157L is not a twin (jac vs g1_emit 0.018) |
+| `u12_slots_clean` 91L (3) vs `u18_slots_clean` 92L (1) | both LIVE | seq 0.885; bodies identical except p-range guard + load/hash helper names (identical constants) | **S1 landed** (`slots_clean_core` pmin/pmax) |
+| `u12_period`/`u18_period` 16L ea (14/16 calls) | both LIVE | seq 0.857, verbatim except range | **S1 landed** (`period_range`) |
+| Hash triples h1/h2/h3 x4 sets (u2/u12/u18/u33) | constants verified identical (`0x995D97CB4C1DB100`/`0x97CB4C1DB1000000`/`0x3779B100`) | bodies identical modulo macro name | sharing via core call sites (S1/S2g); `u18_h1/h2/h3` deleted dead after S1; `u12_h*` kept (core uses), `u18_load` kept test-live (`test_p5_wordload` TU-include, `unused` attr) |
+| Loads: `wl_load_n` central; `u12_load`/`u18_load` 3L aliases; `u33_load` byte-loop (5 calls, n<=8: Lq/Lh in {7,5}, lit 3) | LIVE | `u33_load` == `wl_load_n` for n<=8 | **S2g landed** (u33_load wraps wl_load_n) |
+| `wl_ld16/32/64` x3 ea (3/7/72 calls) | arch `#if` variants, 1 compiled per arch | triplicated textually only | **no change** (ccA verified non-finding) |
+| Run layouts `u9` 29L / `u10` 29L / `u16_later` 30L | LIVE (3/9/7) | seq 0.889/0.873; differ only rest_off (10/4/3) + cap (DS_MAX/65535) | **S1 landed** (`run_layout_core`) |
+| Run emits `u9_run_emit` 40L / `u10_l0_emit` 39L | LIVE (2/2) | seq 0.857; differ tok args, escape rest, footer litc | **S2a landed** (`run_emit_core`) |
+| `u12_layout` 39L vs `u18_layout` 46L | LIVE | jac 0.705; shared len-extra/mode/bo; u18 adds dist-split suf guard + lane/index fo | **S1 landed** (`shapep_layout_core`) |
+| `u20_block` 29L (3) vs `h3_lit_block` 29L (1) | both LIVE (ccTools NEW pair) | seq 0.926; identical except nblocks callee (their nblocks rules differ and stay separate) | **S2a landed** (`lit_block_core` + k_expect) |
+| Env gates `*_on`: 31 defs | 28 in 6 identical-body variants (A x7 default-on-"0"-off, AI x1 inline, B x3 getenv-set, C x11 unset-or-atoi, D x1 empty-on, E x3 set-and-atoi, F x2 raw-atoi) | bodies identical modulo name/env (machine-grouped; else-arm returns verified per site) | **S2c landed** (body/else macros, literal #if at sites) |
+| `fix3_cuts` 119L (5) / `fix4_cuts` 182L (7) / `fix4k_cuts` 176L (2) | all LIVE | jac .559/.315/.425; refine stage1+2 blocks verbatim x3, start-refine verbatim x2, follower/run scans same skeleton; drivers differ (gates, start cuts, count gate) | **S2d landed** (5 shared helpers, drivers kept) |
+| `u30_tc1_layout` 219L vs `u32_tc2_layout` 243L | LIVE | jac 0.866, abstracted seq 0.918; 9 hunks/33 changed lines, all in classification segment | **S2f landed** (`tc_layout_core`, tc2 param) |
+| Rep emits `u21/u23/u27/u29/u30/u32/u25` (171-258L) | all LIVE | jac .57-.87 pairwise, but classifier state (pend/litf/fr2) interleaved in LIT+TOK+LEN passes; u21-u23 emit diff 24 hunks/115 changed (ratio .553), u30-u32 emit 9 hunks/78 changed with pend/first_tokf cross-pass coupling | **skipped** (see §3) |
+| Rep layouts `u21/23/27` (135-157L), `u29_trail` | LIVE | seq .67-.71 abstracted; signature/gate divergence (u21 level+fr2 fold, u23 pend_runs/feat, u27 pre-gate + wide gaps; 14-16 hunks, 60-71 changed lines) | **skipped** (see §3) |
+| `pack1_canon` vs `u35_canon_fast` | both LIVE, many calls | different Kraft contracts (degenerate-single adjustment in `pack1_kraft_ok` vs cnt-exact precondition) + different signatures | **skipped** (§3) |
+| `u4_w23` vs `pack1_w23` | LIVE (2 vs 5 calls) | **numerically identical for nsym 0..299** (machine-checked) | **S2g landed** (canonical builtin-clz, wrapper) |
+| Huffman builders x6 (ccA P07), msort pair (P14) | LIVE | tie-breaking differs per implementation (oracle-pinned) | **skipped** (§3); emit-side selection unified in S2e |
+| Parse twins: `u37_parse_L5`/`p23_parse_L5_online` (jac .524), `i4_windows` pair (jac .867), `h3_split` intra copies, `h3_probe`/`u37_build` stream loop, p23 mirrors | LIVE | parse-internal | **excluded** (brief: DO NOT parse decisions) |
+| `s2_mx_best`/`r6_l1_mx_r0` deep-walk (ccTools NEW pair), `mt_geometry`/`lzm_geo_shape` (jac .810) | LIVE | parse helpers / MT geometry | **excluded** (brief DO NOT) |
 
-## Per-finding disposition
+## 2. Landed stages (each gated before commit; fail = revert that stage)
 
-FIXED = code guard/assert/TLS landed, success paths unchanged. DOCUMENTED = brief-sanctioned comment/assert-only hardening. DEFERRED = no change, reason given. fixed=39 in the final line counts FIXED (27) + DOCUMENTED (12).
+Gate census (all stages): tip CLI vs stage CLI, full-tier seeds 0-1 x e00/e01/e05/e09 (1504) + MT-boundary/big (40: 8MiB-1/8MiB/8MiB+1 words, words16, mixed9m, zeros9m, dense16, rand3m, periodic9m, inc16m) + p27-force (10) + whole-stream MT-disable (12) = **1566 cells**, dec-of-base compared per cell, nonempty asserted 1566. Selectors are full-form hex (`e00`=0xE00 etc. per `port_cli.c` parse). CLI exercises the S4 ex path (`lzmesh_encode_ex` exact scratch) on every cell; NULL-scratch compat path covered by bench determinism reps + unit API suite. Unit = all 60 `port/tests/unit/test_*.c` built vs scratch lib, run from `port/` cwd (tip baseline also 60/60). Perf = `port/bench/bench.c` in-process, ABBA rotating 7 rounds, min-of-7 per invocation, paired ratios; cells text256k/words16/densewords16 x L1/L5/L9 ST+MT as noted.
 
-| Finding | Disposition | Action |
-|---|---|---|
-| CCA-U01 stack arrays (buf×6, pi, pack1, pr3) | DOCUMENTED | Per-site stack-budget comments (175KiB×6, 64KiB pi, ~65KiB pack1 — stale "~37KB" corrected, ~8KiB pr3). **Heap-ify deferred**: 175KiB malloc per probe risks perf gate and loses the OOM fallback stack path was built for; counted in header 512KiB-min stack guidance (emit+layout ≈350KiB). |
-| CCA-U02 F1-leg memcpy ×3 (5292/5554/5736) | FIXED | `legw <= dst_capacity` checked before memcpy; overflow keeps RAW frame. No byte change (census). |
-| CCA-U03 mt_lag_match underflow | FIXED | `d>n \|\| n-d<32` returns 0 up front (superset of proposed check; on-contract region ≥32768 unchanged). |
-| CCA-U04 hash shift hb==0 | DOCUMENTED | Contract comment at canonical h1 helper (gates hb∈[1,21] verified); 0-cost, no hot-path branch added. |
-| CCA-U05 u20_kept uncapped | FIXED | Added `cap` param (both callers pass `LZMESH_FIX4_E00MAX`); stops at cap. Producer cap makes it inert today. |
-| CCA-R01 partial dst on 0 | DOCUMENTED | Header: whole-stream (<8MiB) 0-return may leave partial writes; do not read dst after 0 (chunked path already guaranteed untouched). Emit-order rewrite deferred by design (byte risk). |
-| CCA-R02 unchecked pthread init | FIXED | mutex/cond/attr init failures → `p->n` stays 0 → existing pool_size==0 direct fallback. Create-failure smaller-pool degradation kept. |
-| CCA-R03 strtoull ERANGE | FIXED | `errno==ERANGE` → 0 (unset). Added `<errno.h>`. |
-| CCA-R04 silent OOM fail-open | DEFERRED | By design (verified intentional in source report); only suggested change was optional RESEARCH trace — no behavior-safe observability hook without touching hot alloc paths. |
-| CCB-U01 h6 insert/query unbounded | FIXED | Probe bounded to mask+1; exhaustion = drop insert / miss. Caller sizing makes it unreachable; kills hang class. |
-| CCB-U02 giant stack frames | FIXED* | TLS (`_Thread_local`, vbits precedent) for prelim acc 64KiB, padsim_v1 acc/acc_e6snap/w_acc0s1/try_ ~72KiB, v2small acc/accF 64KiB, reset_agree tables 16KiB — each re-zeroed/rewritten per call, none recursed into. *Remainder DOCUMENTED: `u35m_work` ~35KiB stays on stack (emit holds it across helpers; TLS needs aliasing audit) with budget comment at struct. |
-| CCB-U03 tk_init truncation | FIXED | Range asserts (litrun/mlen 31b, dist 30b, slot ≤3, plit alias excluded). No-op under NDEBUG builds. |
-| CCB-U04 extend byte tails | FIXED | All tails bounded by cmax=min(max,size−q): u37 scalar (hoisted), u37 NEON, t5e5 NEON gates+loops+tails, t5e5 scalar. q≤pos: cmax==max, identical returns (census). |
-| CCB-U05 mf_head_eq_r0 n>8 | FIXED | `n>8` returns miss 0 (mirrors sibling guard contract; callers pass literals 2..7). |
-| CCB-U06 r2_emit_write lens | FIXED | lens[256]/mlens[11] ≤10 validated in gate section before any dst write; kills UB-shift class. |
-| CCB-U07 padsim_v1 sufbits | FIXED | Per-lane `sufbits[k]!=0` abstain added (sibling parity; slot-gate-subsumes proof was **false** — sufbit lanes exist at k≥distc, per prelim's joint condition). **Census-proven inert: 0/1068 byte diffs.** `(void)sufbits` removed. |
-| CCB-U08 parse entry size | FIXED | `size > LZMESH_U1_DS_MAX` → 0 at `u37_parse` + `u37_parse_L5` entries (kills (size+7)/8 overflow + u32-cast assumptions). |
-| CCB-U09 r2_u36m_try overwrite | DOCUMENTED | Scheduler-bound pointer comment at V2 gate (u20 stops/B0DS/B1DS/B2DS + MINPIECE spacing; raw_emit cap-checked). |
-| CCB-E01 p23_jpush realloc (15024) | FIXED | Temp-pointer realloc + NULL check: on OOM journal drops (`p23_jrn_big=NULL` → plain-store arm; jundo still restores pre-failure entries; old buffer kept). Size-overflow guard added. Never NULL-derefs. |
-| CCB-E02 k2/t4 append overflow | FIXED | `ncap<=cap \|\| ncap>SIZE_MAX/elem` declines (0) like OOM, both queues. |
-| CCB-E03 reclaim OOM→1 | FIXED | Both reclaim tails return 0 on runs14 malloc fail (stay owner-claimed; safe RAW fallback). p11 idiom untouched (out of E03 scope). |
-| CCB-E04 u37_parse 10× free sites | DEFERRED | Goto-epilogue refactor of a 1559-line perf-critical parser: leak risk is future-edit-only (no current leak proven); belongs with the B04 split (HIGH risk there). |
-| CCB-E05 f2_est_total malloc(0) | FIXED | Callee counts captured; zero/overflow → existing `goto raw` decline before any malloc. |
-| CCC-S1 wa_tiled spendfix memcpy | EXCLUDED | Per brief: ccfix1 lane owns. Untouched (verified in diff). |
-| CCC-S2 prelim acc[8][8192] stack | FIXED | Same site as CCB-U02: `_Thread_local` (see above). |
-| CCC-S3 u38_layout caps | FIXED | Derivation comment at fn (li≤11, tokc=3, eni≤10 vs caller [16/4/12/4], re-derived from entry gates) + in-fn asserts (`tail<=15`, `n1+n3<=12`). |
-| CCC-S4 r6_l1_mx_r0 ld64 | FIXED | `pos>size \|\| size-pos<8` → 0 at entry. p23 query leg (30989) verified already guarded (`pos+9>size`) — no change needed. |
-| CCC-S5 TLS memo / reentrancy | DOCUMENTED | All cross-call state verified `_Thread_local`; header + wa_tiled-block comments state distinct-thread safety + same-thread reentrancy unsupported (no API callback path exists). ctx-struct redesign = API change, out of scope. |
-| CCC-E1 error-channel conflation | DEFERRED | OOM-vs-decline enum/thread-local is a design/API-adjacent change across hundreds of sites; not minimal or behavior-neutral in this lane. |
-| CCD-U1 fast-group suffix windows | DOCUMENTED | Proof comments at all 4 budget sites (eq gleft=16, eq margin, fast margin, tier-2 M=16/K=3): ≤62B advance, window 66≤72≤cby re-derived. Zero code change (HIGH change risk per source). |
-| CCD-U2 eq margin singles ld64 | DOCUMENTED | Budget pointer added at perfdec5 site (mleft=16, ≤2 hits/lane×31b). |
-| CCD-U3 unchecked-budget peeks | DOCUMENTED | DO-NOT-TOUCH proof comment at `lz_u6h_unchecked_budget` (sole guard for DEC windows). |
-| CCD-U4 tok mask ld64 | DOCUMENTED | In-allocation proof comments at both mask sites (ti+8≤n + tok alloc exactly n). |
-| CCD-U5 d27_dbl / match_copy preconditions | FIXED | Entry asserts (`n>=d`; `d==1 ⟹ w>0`). Free under NDEBUG; ASan+fuzz clean with asserts live. |
-| CCD-U6 decode_sym_fast tab[0] | FIXED | `p==NULL \|\| tab==NULL` FAIL moved before `tab[peek]` read — same verdicts, no read on FAIL path. |
-| CCD-U7 neon_ok init race (research) | FIXED | `_Atomic` init/on with acquire/release pairing in research branch; release stub untouched. Syntax-clean in both configs. |
-| CCD-ERR1 refusals→0 | DEFERRED | Apple-parity semantics (HIGH if changed, per source); already documented in header. Behavior-preserving brief forbids tightening. |
-| CCD-ERR2 cap-stop silent success | DEFERRED | S4.5 parity, documented in header; unchanged. |
-| CCD-ERR3 sizer/decode asymmetry | DOCUMENTED | Cross-reference added at sizer strict-trailing site (decode S4.8 leniency named). |
-| CCD-ERR4 B1 fail-open | DEFERRED | Apple-parity evidence; tightening risks valid streams (HIGH per source). Unchanged. |
-| CCD-ERR5 scratch fiction | DOCUMENTED | Header: decode scratch currently ignored, internal allocation, 0 on alloc failure. (Honoring scratch = INEFF-4 redesign, deferred there.) |
-| CCD-ERR6 DECODE_SIZE parse | FIXED | isset flag + ERANGE/sign/full-string checks: valid "0" → cap 0→1024 explicitly; invalid/negative/overflow → walk (was: wrap to huge malloc). |
-| CCD-ERR7 walk-sized malloc | DEFERRED | Documented J27b trade-off (huge-but-valid framings must decode); a cap breaks valid streams. Malloc-fail already exits 10 cleanly (ASan garbage legs confirm). |
-| CCD-ERR8 fwrite no fflush | FIXED | `fflush(stdout)` checked after both CLI writes; failure → exit 10. |
-| CCD-ERR9 dec ignores argv[2] | DOCUMENTED | Contract comment at dec dispatch (ignore is consistent with battery contract). |
-| CCD-ERR10 Makefile .PHONY | FIXED | `matrix-bins`/`matrix-gated` added. |
-| CCD-ERR11 Makefile clean | FIXED | Clean now removes `$(ABENCH) $(ENCDUMP)`; duplicate `src/port_cli.o` dropped. |
+| Stage | Change | Byte census | Unit | Perf verdict |
+|---|---|---|---|---|
+| S1 `59ebcd929` | `period_range`, `slots_clean_core`, `run_layout_core`, `shapep_layout_core`; delete dead `u18_h1/h2/h3` + C-macros | 1566/1566 vs tip | 60/60 | paired scatter both signs (load 15-23); no regression demonstrated |
+| S2a `c97d52575` | `run_emit_core` (u9/u10), `lit_block_core` (u20/h3) | 1566/1566 | 60/60 | isolated s1-vs-s2a: L9 -0.10%, others within noise (load 8-14) |
+| S2c `6a9aec683` | env-gate macros: 28 `*_on` fns, 6 variants (A/AI/B/C/D/E/F bodies + else-ret macros) | 1566 default + **1566 RESEARCH** + **288 env-set RESEARCH cells** (16 envs x 6 inputs x e01/e05/e09, tipR vs newR) | 60/60 | isolated s2a-vs-s2c worst cell +1.09% paired-med (L9 words16) |
+| S2d `19bcdd477` | edge helpers `class_at/run_end/follower/refine_end/refine_start`; fix3/fix4/fix4k drivers kept (gates/start-cuts/count preserved, incl. fix4k FIX3_SAMP refine quirk) | 1566/1566 + **76 synthetic-edge cells** (desert<->text edges, e00/e01/e05/e09) | 60/60 (incl. `test_fix3_cut`) | isolated s2c-vs-s2d: -2.28..-0.06% paired-med |
+| S2e `f41fc9761` | `lzmesh_huf_select_core` for `g1_emit`+`p16_huf_measure`: verbatim mode-loop (63L) + ceiling/bo + READJ6 keep-best (140L, candidate order/tie-breaks unchanged), sufbits memo/sbb via params; **both tails byte-untouched** (diff grep: 0 tail lines) | **first gate FAIL: 82 diff cells** — transform bug `*sbb_put[j]` for `(*sbb_put)[j]` in adapted sufbits segment; fixed, regated **1566/1566** | 60/60 (after fix; wa* tests failed pre-fix) | isolated s2d-vs-s2e: -3.78..-0.69% paired-med |
+| S2f `91766f22d` | `tc_layout_core` (`tc1`/`tc2` param) for u30/u32 layouts | 1566/1566 + **32 tc-synthetic cells** (run-pattern inputs incl. interior-r2 shapes) | 60/60 | isolated showed +4..+7% on 2 cells, **but identical-binary control** (s2f vs s2f2, bench bit-identical) swung -7.02% on same dense cell -> within proven noise band (load 10-12) |
+| S2g `ce0065e20` | canonical `u4_w23` (builtin clz; `pack1_w23` wrapper; drop `u4_clz32` walk), `u33_load` via `wl_load_n` | 1566/1566 | 60/60 | isolated s2f-vs-s2g within ±2% paired-med except dense -5.71% (faster) |
 
-## Notes
+Final cumulative gates on HEAD (`ce0065e20`, = s2g build): census **1566/1566 identical vs tip, 0 diffs**; literal `make test` in scratch copy of tree: **ROOT-TEST-GREEN** (port unit 60/60 inside + CLI smoke PASS x10); cumulative perf tip-vs-HEAD (perf2, 9 cells): paired-med -4.79%..+2.09%, load 12-15, 22-24 users.
 
-- Worst-site fix is CCB-E01 (unchecked realloc → NULL-deref crash under OOM): journal now fails open to plain stores, old entries still undoable, no abort path added anywhere in this diff.
-- U07 was the only finding whose fix could change bytes; it was landed behind the census gate and kept only because diffs were exactly 0/1068 (gate proven inert on this set; sibling-parity argument stands for off-set cells).
-- TLS conversions rely on per-call full re-zero/rewrite (verified at each site) and non-recursion of the four functions; concurrent distinct-thread encodes stay isolated (header S5 note).
-- All builds/tests ran with outputs under lane scratch (root `BUILDDIR=scratch/build-*`); census inputs/hashes, ASan + perf logs under `scratch/census`, `scratch/logs`.
-- Ready for parent merge on `lanes/ccimplsafety`.
+**Perf adjudication note (applies to every stage):** this host cannot adjudicate the ±2% ST / ±3% MT thresholds — identical-binary control pairs swing ±7% paired-med on the dense16 cell run-to-run (24 users, load 8-28 during the lane). Every stage verdict above is therefore "no regression demonstrated": per-stage isolated paired deltas are inside the identical-binary control band and flip sign between repeats, with no consistent slowdown tied to changed code (changed helpers are O(1)-call or scan-dominated paths). Same evidentiary standard as ccimpldead's accepted verdict. If the parent requires a ±2% verdict before merge, re-run the MT/dense cells on a quiet machine; removals are in low-frequency arms (run/periodic/rep shapes, env gates, edge cutters) plus one Huffman-selection call-layer (s2e isolated measured faster).
 
+## 3. Skipped (5 groups, measured reasons)
+
+1. **Rep-chain emit whole-body unification** (u21/u23/u27/u29/u30/u32/u25 emits): token/len classification state (pend, litf, fr2 fold) is recomputed inside each of the LIT/TOK/LEN passes with per-shape rules interleaved (u21-u23 emit: 24 hunks/115 changed lines, ratio .553; u30-u32 emit: pend/first_tokf coupling across passes). A shared core would restructure classification = parse decisions (brief-excluded). The layout-side twin that *was* cleanly parameterizable (u30/u32) landed as S2f.
+2. **u21/u23/u27 layouts + u29_trail layouts**: signature divergence (u21 takes `level` + fr2 fold; u23 `pend_runs`/`feat`; u27 pre-gate block + wide-gap `lit_run` paths), 14-16 diff hunks / 60-71 changed lines each pair. Not param-clean without classifier enum threaded through the scan — same parse-decision risk as (1).
+3. **Canon pair** (`pack1_canon` vs `u35_canon_fast`): different contracts — pack1 checks Kraft via `pack1_kraft_ok` (with degenerate-single adjustment) over generic nsym/maxlen; fast path requires caller-guaranteed cnt (256 syms, maxlen 10) and declines differently. Merging would re-open decline-case equivalence for ~25 lines.
+4. **Huffman builder consolidation** (ccA P07: 3 package-merge + 3 two-queue solvers) and **generic msort** (P14): tie-breaking is oracle-pinned per implementation (ccA: do not merge tie rules blindly); comparator-callback sort risks hot-path perf for ~30 lines. Emit-side candidate *selection* (the hot READJ6 machinery) is unified in S2e with verbatim search text.
+5. **Parse-adjacent + pad tails**: `h3_split` tail-subdivision copies (U3), `h3_probe`/`u37_build` stream loop (U5), p23 mirrors (U6), `i4_windows` pair, `u35m6` plan loop, `slot_best` family — all parse-decision internals (brief DO NOT). `pad_apply` (U8): padsim chain order differs by design (g1: U5>prelim>V1>V2 + g1-only lane0 forced bits; h3: V2>V1>prelim) — extracting it touches padsim selection inside the hot Huffman emit tail for ~60 lines; skipped as risk > value now that S2e already restructured that head.
+
+## 4. Notes
+
+- `u18_g1_emit` twin from the ccC audit no longer exists on tip (ccimpldead removed it); verified absent, so no action. The live twin pair is `g1_emit`/`p16_huf_measure` only.
+- `wl_ld16/32/64` "triplication" is arch-conditional variants (one compiled per build); left alone.
+- One process incident, disclosed: an early scripted replacement matched a forward declaration of `u9_run_layout` and overwrote the decl block (incl. `lzmesh_runs14_t` typedef). Caught by diff inspection before any gate/commit, restored byte-exact from HEAD (`git show`), replacement tool hardened to skip prototypes. No committed state was ever affected (first commit is S1, verified clean compile + census).
+- All builds/censuses ran from scratch binaries; repo working tree stayed clean except `port/src/lzmesh_enc.c` commits + this report. No `/tmp`, no repo `tmp/`, no in-repo build artifacts (`make test` ran in a scratch copy of the tree).
+
+CCDUPENCDONE stages=7/5 linesSaved=801 byteident=1566 perf=no-regression-demonstrated(load12-15,identical-binary-control-band±7%,quiet-rerun-recommended-for-±2%)
