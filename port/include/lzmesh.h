@@ -93,15 +93,20 @@
  * In the chunked path dst is written only on success: if
  * dst_capacity cannot hold the chunked total the call returns 0
  * with dst untouched (never partial). Below 8MiB, bytes are the
- * unchanged whole-stream form. S4 (1.0.6): the caller scratch
- * buffer IS honoured as a bounded workspace of
+ * unchanged whole-stream form; there a 0 return may leave partial
+ * writes in dst (the RAW last resort overwrites only when it fits)
+ * — do not read dst after a 0 return (CCA-R01). S4 (1.0.6): the
+ * caller scratch buffer IS honoured as a bounded workspace of
  * lzmesh_encode_scratch_size(level) bytes (the n-independent
  * compat size): encoder allocations carve it first and fall back
  * to internal allocation beyond it, so bytes are identical to the
  * NULL-scratch call and no commitment is made for large inputs.
  * For an exact-size guarantee use lzmesh_encode_ex below.
- * Thread-safe: concurrent encodes/decodes share no mutable state
- * (chunked encodes serialize their internal pool jobs).
+ * Thread-safe: concurrent encodes/decodes on distinct threads
+ * share no mutable state (per-thread TLS scratch/memos are
+ * private; chunked encodes serialize their internal pool jobs).
+ * Nested/reentrant calls on one thread are unsupported (CCC-S5;
+ * the API has no callbacks, so this cannot arise via the API).
  * Stack: encode may use up to ~400KB on some inputs (measured worst
  * static nesting); call it on threads with at least 512KB stacks
  * (1MB+ recommended). Decode stack use is small (<64KB).
@@ -149,7 +154,8 @@ size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
  * S4: a non-NULL scratch is honoured as a 65536-byte workspace
  * (the decoder's simultaneous Huffman buffers are bounded by the
  * same 65536 ceiling), so decode makes no library allocations on
- * that path. NULL keeps internal allocation. Bytes identical.
+ * that path. NULL keeps internal allocation (and returns 0 if an
+ * allocation fails). Bytes identical.
  * Returns bytes written. Returns 0 on truncated/invalid input (dst may
  * already hold a partial prefix). Bounds-checked for arbitrary bytes:
  * reads stay inside src[0..src_size], writes inside

@@ -232,7 +232,7 @@ pgo-unit: pgo $(PGO_UNIT_BIN)
 	set -e; for t in $(PGO_UNIT_BIN); do ./$$t; done
 
 clean:
-	rm -f $(OBJ) src/port_cli.o $(LIB) port_cli $(UNIT_BIN) $(BENCH)
+	rm -f $(OBJ) $(LIB) port_cli $(UNIT_BIN) $(BENCH) $(ABENCH) $(ENCDUMP)
 	rm -rf results tmp-selftest-* $(PGODIR)
 
-.PHONY: all selftest smoke full unit bench bench-gated bench-ab bench-gated-selftest bench-corpus pgo pgo-unit clean
+.PHONY: all selftest smoke full unit bench bench-gated bench-ab bench-gated-selftest bench-corpus pgo pgo-unit matrix-bins matrix-gated clean

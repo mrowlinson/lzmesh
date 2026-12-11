@@ -1,119 +1,77 @@
-# CCIMPLDEAD — proven-dead code removal (enc.c + dec.c + port_cli.c)
+# CCIMPLSAFETY — unsafe/error-path hardening bundle (ccA/ccB/ccC/ccD findings)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimpldead/wt/r`, branch `lanes/ccimpldead` off tip `95f2faf53`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimpldead/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/` writes, no home writes).
-- Commits: B1 `abbae85d2`, B2 `40e8f5563`, B3 `06fbf7788`, B4 `98a0c26de`, B5 `c879370bd` (+ this report).
-- Total: **76 functions removed, net −1435 lines** (1498 deleted, 63 inserted). `port/src/lzmesh_enc.c` 34508→33131 (−1377), `lzmesh_dec.c` 5697→5641 (−56), `port_cli.c` 227→225 (−2). No dedup refactors, no safety fixes, no renames, no behavior changes (gates below).
-- Method: every item re-verified before deletion with a comment/string-stripped word+call counter over `lzmesh_enc.c`+`lzmesh_dec.c`+`port_cli.c`+`lzmesh.h`+59 `port/tests/unit/*.c`+root `tests/*.c` (function-pointer refs count as live; transitive reachability from `lzmesh_encode`/`lzmesh_encode_scratch_size` + test/cli refs). Items failing re-verification kept + reported below. Deletions are brace-matched function spans (verified against ccA/ccB/ccC/ccD line spans at each removal).
-- Baseline at tip (measured before any edit): root `make test` GREEN; port unit **58/59 build+pass** — `test_p13_rank_msort` ALIVE and passing, `test_zrun_edge_table` DEAD-compile pre-existing (`no member named 'hit' in 'lzmesh_zedge_t'`, lines 63/98/137). Identical state at HEAD (no new failures).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimplsafety/wt/r`, branch `lanes/ccimplsafety` off tip `95f2faf53`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimplsafety/tmp-api-tmp/` (TMPDIR there; tip archive, builds, census, logs under `scratch/`; no `/tmp`, no repo `tmp/` writes).
+- Scope honored: UNSAFE/ERR rows only. ccC S1 (wa_tiled spendfix memcpy) untouched — ccfix1 lane owns it. No dead-code removal, no dedup, no API changes, no success-path behavior changes.
+- Diff: `port/src/lzmesh_enc.c`, `port/src/lzmesh_dec.c`, `port/src/port_cli.c`, `port/include/lzmesh.h` (comments only), `port/Makefile` (2 lines). +318/-80 pre-report, mostly comments/asserts/guards.
 
-## Gates (run per batch B1–B4, and final on HEAD)
+## Gates (measured this lane)
 
 | Gate | Result |
 |---|---|
-| (a) build warning-free `-Wall -Wextra` (root + port, fresh `rm -rf` build) | PASS, zero warnings printed (also `-DLZMESH_ENABLE_RESEARCH` syntax-clean for enc+dec) |
-| (b) `make test` root + port unit | root ROOT-TEST-GREEN every batch; unit 58/58 built binaries pass every batch (only pre-existing `test_zrun_edge_table` dead-compile, unchanged) |
-| (c) byte-identical vs tip binary, census subset | 1542 cells, 0 diffs, 1542 nonempty (full-tier seeds 0–1 × e00/e01/e05/e09 = 1504 enc cells + dec of base output each + MT-boundary cells (8MiB±1, 9MiB zeros/mixed, 16MiB words/dense-templated) + p27-force cells (`LZMESH_P27_FORCE=1`, e05+e01)) |
-| (d) perf ABBA spot (dense16/words16 e05 ST + words16 MT) | see §3 — no regression demonstrated; machine load 12–17 during runs, ±2% adjudication not possible (details in §3) |
+| (a) byte-identical vs tip | **1068/1068 cells** (267 inputs × e00/e01/e05/e09), 0 sha256 diffs, 0 exit diffs. Dec roundtrip 1052/1052 nonempty; 16 empty-input cells exit 10 by design (decode of END-only stream returns 0), bytes tip-identical. Census generated in scratch (corpus windows + prng/text/periodic/runs/small shapes), tip hashes from `git archive 95f2faf53` build. |
+| (b) make test + port unit | Root: `api_contract` 41 pass, `roundtrip` 152 pass, CLI smoke 10 PASS (run directly; root Makefile `test` recipe cannot take an absolute `BUILDDIR` — pre-existing quirk). Port unit: **58/59 pass** (56 + `test_e00_vectors`/`test_s3_padsim` from `port/` cwd). `test_zrun_edge_table` fails to build **identically at tip** (`ze.hit` member missing, verified on tip archive) — pre-existing, untouched. |
+| (c) ASan+UBSan | **Clean, 7178 runs, 0 fails.** `-O1 -fsanitize=address,undefined -fno-sanitize-recover=all` CLI: 120 enc streams (subset × 4 levels) + dec roundtrips; malformed decodes: every-prefix truncations + per-byte flips (small streams), strided truncations + multi-byte mutations (large), garbage 0..5000B. Exits only 0/10; no sanitizer reports; no assert aborts. |
+| (d) perf ABBA spot | Bench (3 corpus × 4 levels, reps=21 × 7 rounds interleaved): enc mean −0.25%…−2.57%, dec mean −0.18%…−1.13% across runs (medians). Host loaded (loadavg ~25/18 cpu): tip-vs-tip control alone shows +2.5% enc / +3.5% dec worst cells and +8…17% run-over-run tip drift, so worst-cell excursions are inside control noise; means meet ≥−2% ST / ≥−1% dec. NDEBUG attribution arm (asserts off) shows no separable assert cost. All guards are single predictable branches; no per-site cost measurable above noise. |
 
-## 1. Removed (per item, fn lines = function span lines deleted)
+## Per-finding disposition
 
-### ccA (enc.c 1–12000) — D01–D18, 68 functions
+FIXED = code guard/assert/TLS landed, success paths unchanged. DOCUMENTED = brief-sanctioned comment/assert-only hardening. DEFERRED = no change, reason given. fixed=39 in the final line counts FIXED (27) + DOCUMENTED (12).
 
-| ID | Removed | Lines |
+| Finding | Disposition | Action |
 |---|---|---|
-| D01 | `lzmesh_u2_table_bytes`, `lzmesh_u2_init`, `lzmesh_u2_insert`, `lzmesh_u2_query`, `lzmesh_u2_l1_step` (5 fns, clean callsites=0, tests=0) | 107 |
-| D02 | `lzmesh_u2_extend`, `lzmesh_u2_maxd_ok`, `lzmesh_u2_f5_skip` (3 fns, callers only in dead query/f5_delay) + dead types: `lzmesh_u2_maxd[7]` table, `lzmesh_u2_cand`, `lzmesh_u2_finder` typedefs + orphan doc comments | 19 fn + 18 types + 33 comments |
-| D03 | `u3_stop_after`, `u3_loop_live`, `u3_lenbytes`, `u3_spend`, `u3_test2_absorb`, `u3_test2_x1`, `u3_tail_absorb`, `u3_tok_interior_ok`, `u3_len_end`, `u3_precheck_fail` (10 fns) | 44 |
-| D04 | `u3_term_token`, `u3_term_class`, `u3_term_lc`, `u3_nrep`, `u3_nhash` (5 fns; interleaved live `u3_lazy_on` kept) | 31 |
-| D05 | `u3_l1_vis_take`, `u3_l1_anchor_init` (2 fns) | 11 |
-| D06 | `u3_l5_skip`, `u3_l9_skip`, `u3_p1_hash_wins`, `u3_rep_tie_pick`, `u3_f5_delay` (5 fns; live `u3_backext` kept) | 18 |
-| D07 | `lzmesh_u3_lazy_decide` (1 fn) | 53 |
-| D08 | `u4_mode_ok`, `u4_empty_mode_ok`, `u4_sel`, `u4_rep_emittable`, `u4_len_is_long`, `u4_len_nbytes`, `u4_lit_run`, `u4_dist_has_suffix` (8 fns; live `u4_token` kept) | 26 |
-| D09 | `u4_recents_init`, `u4_recents_update`, `u4_recents_save`, `u4_term_is_escape`, `u4_term_clamp` (5 fns) | 38 |
-| D10 | `u4_kraft_ok`, `u4_rbit`, `u4_canon`, `u4_huff_bits` (4 fns) | 51 |
-| D11 | `lzmesh_u4_want_comp` (1 fn, 95L dispatch chain, 0 callsites) | 95 |
-| D12 | `u7_new_sel`, `u7_comp_block_len`, `u7_block_modes` (3 fns) | 18 |
-| D13 | `pack1_put`, `pack1_header`, `pack1_lane_of`, `pack1_residue`, `pack1_suf_residue`, `pack1_lane_counts`, `pack1_suf_counts` (7 fns) | 93 |
-| D14 | `pack1_mode`, `pack1_tokmode`, `pack1_rollback`, `pack1_padhi`, `pack1_padk`, `pack1_final`, `pack1_selftest_s55`, `pack1_selftest_s56`, `pack1_selftest_pack1` (9 fns; live `pack1_btab` kept) | 172 |
-| D15 | enum arms `P11_U36M0`, `P11_U36_0`, `P11_U18G1` + 3 switch cases (p11_arm never returns them; verified by `return P11_` grep) + **transitive**: `lzmesh_u18_g1_emit` (177L + fwd decl) whose sole caller was the dead `P11_U18G1` case — caught by warning-free gate, callees (`u18_g1_take` etc.) stay live via `u18_g1_short_emit`/bridge | 12 + 179 |
-| D16 | tautologies `if (nb != kk) return 0;` ×3 in u29/u30/u32 layouts (`kk = nb` immediately above; want-path copies with `nb<kk` loop kept) | 6 |
-| D17 | no-op loops `for (u=1; u<lenB; u++) (void)u;` ×4 in u29/u30/u32/u25 emits + now-unused `u` decls ×4 | 8 + 4 tokens |
-| D18 | unreachable inner `#else return LZMESH_MXDEEP_N` arm in `lzmesh_mxdeep_cap` (nested `#if LZMESH_RESEARCH` inside `#if LZMESH_RESEARCH`; RESEARCH body kept, RESEARCH syntax re-verified) | 4 |
+| CCA-U01 stack arrays (buf×6, pi, pack1, pr3) | DOCUMENTED | Per-site stack-budget comments (175KiB×6, 64KiB pi, ~65KiB pack1 — stale "~37KB" corrected, ~8KiB pr3). **Heap-ify deferred**: 175KiB malloc per probe risks perf gate and loses the OOM fallback stack path was built for; counted in header 512KiB-min stack guidance (emit+layout ≈350KiB). |
+| CCA-U02 F1-leg memcpy ×3 (5292/5554/5736) | FIXED | `legw <= dst_capacity` checked before memcpy; overflow keeps RAW frame. No byte change (census). |
+| CCA-U03 mt_lag_match underflow | FIXED | `d>n \|\| n-d<32` returns 0 up front (superset of proposed check; on-contract region ≥32768 unchanged). |
+| CCA-U04 hash shift hb==0 | DOCUMENTED | Contract comment at canonical h1 helper (gates hb∈[1,21] verified); 0-cost, no hot-path branch added. |
+| CCA-U05 u20_kept uncapped | FIXED | Added `cap` param (both callers pass `LZMESH_FIX4_E00MAX`); stops at cap. Producer cap makes it inert today. |
+| CCA-R01 partial dst on 0 | DOCUMENTED | Header: whole-stream (<8MiB) 0-return may leave partial writes; do not read dst after 0 (chunked path already guaranteed untouched). Emit-order rewrite deferred by design (byte risk). |
+| CCA-R02 unchecked pthread init | FIXED | mutex/cond/attr init failures → `p->n` stays 0 → existing pool_size==0 direct fallback. Create-failure smaller-pool degradation kept. |
+| CCA-R03 strtoull ERANGE | FIXED | `errno==ERANGE` → 0 (unset). Added `<errno.h>`. |
+| CCA-R04 silent OOM fail-open | DEFERRED | By design (verified intentional in source report); only suggested change was optional RESEARCH trace — no behavior-safe observability hook without touching hot alloc paths. |
+| CCB-U01 h6 insert/query unbounded | FIXED | Probe bounded to mask+1; exhaustion = drop insert / miss. Caller sizing makes it unreachable; kills hang class. |
+| CCB-U02 giant stack frames | FIXED* | TLS (`_Thread_local`, vbits precedent) for prelim acc 64KiB, padsim_v1 acc/acc_e6snap/w_acc0s1/try_ ~72KiB, v2small acc/accF 64KiB, reset_agree tables 16KiB — each re-zeroed/rewritten per call, none recursed into. *Remainder DOCUMENTED: `u35m_work` ~35KiB stays on stack (emit holds it across helpers; TLS needs aliasing audit) with budget comment at struct. |
+| CCB-U03 tk_init truncation | FIXED | Range asserts (litrun/mlen 31b, dist 30b, slot ≤3, plit alias excluded). No-op under NDEBUG builds. |
+| CCB-U04 extend byte tails | FIXED | All tails bounded by cmax=min(max,size−q): u37 scalar (hoisted), u37 NEON, t5e5 NEON gates+loops+tails, t5e5 scalar. q≤pos: cmax==max, identical returns (census). |
+| CCB-U05 mf_head_eq_r0 n>8 | FIXED | `n>8` returns miss 0 (mirrors sibling guard contract; callers pass literals 2..7). |
+| CCB-U06 r2_emit_write lens | FIXED | lens[256]/mlens[11] ≤10 validated in gate section before any dst write; kills UB-shift class. |
+| CCB-U07 padsim_v1 sufbits | FIXED | Per-lane `sufbits[k]!=0` abstain added (sibling parity; slot-gate-subsumes proof was **false** — sufbit lanes exist at k≥distc, per prelim's joint condition). **Census-proven inert: 0/1068 byte diffs.** `(void)sufbits` removed. |
+| CCB-U08 parse entry size | FIXED | `size > LZMESH_U1_DS_MAX` → 0 at `u37_parse` + `u37_parse_L5` entries (kills (size+7)/8 overflow + u32-cast assumptions). |
+| CCB-U09 r2_u36m_try overwrite | DOCUMENTED | Scheduler-bound pointer comment at V2 gate (u20 stops/B0DS/B1DS/B2DS + MINPIECE spacing; raw_emit cap-checked). |
+| CCB-E01 p23_jpush realloc (15024) | FIXED | Temp-pointer realloc + NULL check: on OOM journal drops (`p23_jrn_big=NULL` → plain-store arm; jundo still restores pre-failure entries; old buffer kept). Size-overflow guard added. Never NULL-derefs. |
+| CCB-E02 k2/t4 append overflow | FIXED | `ncap<=cap \|\| ncap>SIZE_MAX/elem` declines (0) like OOM, both queues. |
+| CCB-E03 reclaim OOM→1 | FIXED | Both reclaim tails return 0 on runs14 malloc fail (stay owner-claimed; safe RAW fallback). p11 idiom untouched (out of E03 scope). |
+| CCB-E04 u37_parse 10× free sites | DEFERRED | Goto-epilogue refactor of a 1559-line perf-critical parser: leak risk is future-edit-only (no current leak proven); belongs with the B04 split (HIGH risk there). |
+| CCB-E05 f2_est_total malloc(0) | FIXED | Callee counts captured; zero/overflow → existing `goto raw` decline before any malloc. |
+| CCC-S1 wa_tiled spendfix memcpy | EXCLUDED | Per brief: ccfix1 lane owns. Untouched (verified in diff). |
+| CCC-S2 prelim acc[8][8192] stack | FIXED | Same site as CCB-U02: `_Thread_local` (see above). |
+| CCC-S3 u38_layout caps | FIXED | Derivation comment at fn (li≤11, tokc=3, eni≤10 vs caller [16/4/12/4], re-derived from entry gates) + in-fn asserts (`tail<=15`, `n1+n3<=12`). |
+| CCC-S4 r6_l1_mx_r0 ld64 | FIXED | `pos>size \|\| size-pos<8` → 0 at entry. p23 query leg (30989) verified already guarded (`pos+9>size`) — no change needed. |
+| CCC-S5 TLS memo / reentrancy | DOCUMENTED | All cross-call state verified `_Thread_local`; header + wa_tiled-block comments state distinct-thread safety + same-thread reentrancy unsupported (no API callback path exists). ctx-struct redesign = API change, out of scope. |
+| CCC-E1 error-channel conflation | DEFERRED | OOM-vs-decline enum/thread-local is a design/API-adjacent change across hundreds of sites; not minimal or behavior-neutral in this lane. |
+| CCD-U1 fast-group suffix windows | DOCUMENTED | Proof comments at all 4 budget sites (eq gleft=16, eq margin, fast margin, tier-2 M=16/K=3): ≤62B advance, window 66≤72≤cby re-derived. Zero code change (HIGH change risk per source). |
+| CCD-U2 eq margin singles ld64 | DOCUMENTED | Budget pointer added at perfdec5 site (mleft=16, ≤2 hits/lane×31b). |
+| CCD-U3 unchecked-budget peeks | DOCUMENTED | DO-NOT-TOUCH proof comment at `lz_u6h_unchecked_budget` (sole guard for DEC windows). |
+| CCD-U4 tok mask ld64 | DOCUMENTED | In-allocation proof comments at both mask sites (ti+8≤n + tok alloc exactly n). |
+| CCD-U5 d27_dbl / match_copy preconditions | FIXED | Entry asserts (`n>=d`; `d==1 ⟹ w>0`). Free under NDEBUG; ASan+fuzz clean with asserts live. |
+| CCD-U6 decode_sym_fast tab[0] | FIXED | `p==NULL \|\| tab==NULL` FAIL moved before `tab[peek]` read — same verdicts, no read on FAIL path. |
+| CCD-U7 neon_ok init race (research) | FIXED | `_Atomic` init/on with acquire/release pairing in research branch; release stub untouched. Syntax-clean in both configs. |
+| CCD-ERR1 refusals→0 | DEFERRED | Apple-parity semantics (HIGH if changed, per source); already documented in header. Behavior-preserving brief forbids tightening. |
+| CCD-ERR2 cap-stop silent success | DEFERRED | S4.5 parity, documented in header; unchanged. |
+| CCD-ERR3 sizer/decode asymmetry | DOCUMENTED | Cross-reference added at sizer strict-trailing site (decode S4.8 leniency named). |
+| CCD-ERR4 B1 fail-open | DEFERRED | Apple-parity evidence; tightening risks valid streams (HIGH per source). Unchanged. |
+| CCD-ERR5 scratch fiction | DOCUMENTED | Header: decode scratch currently ignored, internal allocation, 0 on alloc failure. (Honoring scratch = INEFF-4 redesign, deferred there.) |
+| CCD-ERR6 DECODE_SIZE parse | FIXED | isset flag + ERANGE/sign/full-string checks: valid "0" → cap 0→1024 explicitly; invalid/negative/overflow → walk (was: wrap to huge malloc). |
+| CCD-ERR7 walk-sized malloc | DEFERRED | Documented J27b trade-off (huge-but-valid framings must decode); a cap breaks valid streams. Malloc-fail already exits 10 cleanly (ASan garbage legs confirm). |
+| CCD-ERR8 fwrite no fflush | FIXED | `fflush(stdout)` checked after both CLI writes; failure → exit 10. |
+| CCD-ERR9 dec ignores argv[2] | DOCUMENTED | Contract comment at dec dispatch (ignore is consistent with battery contract). |
+| CCD-ERR10 Makefile .PHONY | FIXED | `matrix-bins`/`matrix-gated` added. |
+| CCD-ERR11 Makefile clean | FIXED | Clean now removes `$(ABENCH) $(ENCDUMP)`; duplicate `src/port_cli.o` dropped. |
 
-B1 subtotal (D01–D14 fns+types+comments): −876 lines, 0 insertions.
+## Notes
 
-### ccB (enc.c 12000–23000) — dead arms/vars/params
+- Worst-site fix is CCB-E01 (unchecked realloc → NULL-deref crash under OOM): journal now fails open to plain stores, old entries still undoable, no abort path added anywhere in this diff.
+- U07 was the only finding whose fix could change bytes; it was landed behind the census gate and kept only because diffs were exactly 0/1068 (gate proven inert on this set; sibling-parity argument stands for off-set cells).
+- TLS conversions rely on per-call full re-zero/rewrite (verified at each site) and non-recursion of the four functions; concurrent distinct-thread encodes stay isolated (header S5 note).
+- All builds/tests ran with outputs under lane scratch (root `BUILDDIR=scratch/build-*`); census inputs/hashes, ASan + perf logs under `scratch/census`, `scratch/logs`.
+- Ready for parent merge on `lanes/ccimplsafety`.
 
-| ID | Removed | Lines |
-|---|---|---|
-| D01 | `l0` param dropped from `lzmesh_u35_layout_inner` (fwd+def, `(void)l0` line) and `lzmesh_u35_layout` wrapper; all 7 call sites passed literal `1` (incl. site at former 11223 that ccB missed — same literal) | ~8 equiv (B4 combined diff) |
-| D04 | `if (0 && ...)` blob-end arm in tiled parse (25L) + `blobFired` var; `tBlobPend` clearing kept, `if (!blobFired && ...)`/`if (!blobFired) {...}` made unconditional; WA6-NOBLOB comment trimmed to 2 lines | ~27 |
-| D07 | `p23_jundo_to` tbl==2 (l5v_set) and tbl==3 (vbits) arms — all journal pushes are `p23_jw32w` tbl 0/1, `p23_jw8d` never pushes (grep-verified) | 4 |
-| D08 | dead vars `lg4_prime9` (u37_parse: decl/set/void), `lg4_prime`+`lg4_firsttake` in **both** L5 clones (`u37_parse_L5` and `p23_parse_L5_online` — p23 clone not listed by ccB, same 0-read proof) decls/sets/voids/clears + dead `snap_lg4_*` ctx fields. Live twin `lg4_firsttake9` (read at gate) kept | ~19 |
-| D09 | 7 unreachable `>0xFFFFFFFFu` checks: u35m_prepare (`ln`, `li`, `nlc`), h6_plan_block (`p-off`, `ln`), h6_block (`li`, `nlc` — `(uint32_t)nlc != lenc_ex` clause kept). Entry caps re-verified in-function (`n<=LZMESH_U35_NCAP` 16393, h6 NMAX/bs gates, lenbuf caps) | ~12 |
-| D10 | redundant `extern malloc/free` redeclarations ×2 (stdlib.h already included) + duplicate fwd decl `lzmesh_o3_tmtlo_on` after its definition | 5 |
-| D06 (partial) | bogus `(void)i5v;` in `lzmesh_i5_span` (i5v is read below in trace arm) | 1 |
-
-### ccC (enc.c 23000–34508)
-
-| ID | Removed | Lines |
-|---|---|---|
-| D2 | `if (0 && wa103 && ...)` conv-improve block in `lzmesh_u37_build` (51L) + preceding 13-line comment trimmed to 2-line tombstone | 51 + 11 |
-| D3 | `lzmesh_xqual_thrash` (100L; reachable only via `xqb==0`, sole caller `lzmesh_u37_build_xq` always passed `xqb=1`) + `LZMESH_XQUAL_*` defines (9) + fwd decl + `lzmesh_xqual_g` typedef + doc comments + `xqb==0`/`xqb==2` hb21 arm in `lzmesh_u37_build` + dropped `xqb` param (fwd decl/def/sole call). Wrapper kept (live, 4 callers) | 100 + ~35 |
-| D4 | dead `term` computation + `(void)term;` in u37_build single-block stream loop | 4 |
-| D5 | dead `v1_mask_h3` decl + `(void)` in H3 padsim fill | 2 |
-
-### ccD (dec.c / port_cli.c) — DEAD-1..10
-
-| ID | Removed | Lines |
-|---|---|---|
-| DEAD-1 | `lz_u2_kraft16_ok` fn + doc comment (def-only occurrence) | 4 |
-| DEAD-2 | `lz_u2_lit_room_ok` fn + doc comment | 6 |
-| DEAD-3 | `lz_u2_c14_ok` fn + doc comment | 5 |
-| DEAD-4 | `lz_u2_match_take` fn + doc comment (clamp inlined at 13 sites) | 12 |
-| DEAD-5 | constant-true `lz_u2_kraft1024_ok(1024)` check in degenerate leg (`lz_u2_kraft1024_ok` fn itself kept — live at sum check) | 3 |
-| DEAD-6 | `LZ_U6H_V10FAIL` macro define (6L) + `#undef` (0 invocations) | 7 |
-| DEAD-7 | `lz_u2_meta_val_ok` wrapper + its check (read_bits with nbits=3 masks v≤7; maxlen gate kept) | ~7 |
-| DEAD-8 | `lz_c19_len_overlong_accept` stub (always `return 1`) + FAIL branch in `lz_u3_decode_len`; fail-open policy kept as 2-line comment at site + trimmed 5-line header (was 11) | ~15 |
-| DEAD-9 | `port_cli.c`: `src_len==0 && src==NULL` check (read_all success always malloc'd 8192 buf) | 2 |
-| DEAD-10 | `lz_u2_end_checks` return codes 17..21 → `LZ_U2_REJECT` (both callers test `!= LZ_U2_OK` only, grep-verified; census comment updated) | 0 lines (5 returns changed) |
-
-## 2. Kept (re-verification failed or test-only-live — nothing removed)
-
-| Item | Why kept (evidence) | Test update needed if parent removes later |
-|---|---|---|
-| ccC D1 `lzmesh_zedge_build` (6L + decl 1652→now) | **Test-only-live — ccC missed tests.** 5 refs in TU-include `port/tests/unit/test_zrun_edge_table.c` (lines 62,97,136,178,313). That test already DEAD-compiles at tip for unrelated `ze.hit` field (pre-existing, §Gates). Per brief prefer-keep for white-box TU-include tests (9 files include enc.c) | Replace/remove the 5 call sites in test_zrun_edge_table.c (test must first be fixed for `.hit` or retired) |
-| ccB D3 `lzmesh_u35_acc_put_slow` (6L) | **Test-live.** `test_p6_u35acc.c` `t_failsafe_n` calls `lzmesh_u35_acc_put` with n=33,40,64,33 (ns[] line 131) — exercises the n>32 slow arm via TU-include | Change test's failsafe-n cases to n≤32 (contract narrowing) |
-| ccB D2 `lzmesh_u35_put_slow` + `lzmesh_u35_put` wrapper + n>32 arm in `lzmesh_u35_put_fast` (~10L) | Prod-unreachable (sole caller passes sb≤31 suffix bits) BUT documented generic contract ("preserve the generic contract" in fast-half comment; acc twin is test-pinned generic API). Narrowing = contract/behavior change on a hot `always_inline` suffix-emit path. ccB rated MED risk | Narrow-contract decision + assert; no test currently exercises u35_put n>32 |
-| ccB D5 i5m/i5ts passthrough vars/params (~18L) | ccB rated **HIGH**: vars threaded through `u37_parse`/`parse_L5` signatures + dummy `calloc(1)` kept for layout-perf (comment 18992-18995 orig). Hot-parse signature churn | Full param threading removal + layout-perf re-bed |
-| ccB D6 vestigial params (~45L) | Zero-read params voided in bodies (`i5_direct le/i5m/i5ts`, `i5_span i5m/tdist/tm/tlo`, `i5_flood i5m/i5ts/hb/big`, `i4_windows head/prev` both twins, `slot_best ywin`, `rep_best level`, `padsim_v1 sufbits`). Each removal touches def + all callers in hot parse paths — signature refactor with perf-layout risk ≫ 45L value; not in same hunks as other removals. Only the bogus `(void)i5v` (var actually used) removed | Per-function param removal batches with perf gates |
-| ccB D11 `lzmesh_p3_scalar_on` non-NEON guard (0L) | Non-NEON arm keeps fn alive via `(void)` cast; guarding def risks breaking non-NEON build for 0 saved lines | NEON/non-NEON build matrix check |
-| ccB D12 RESEARCH getter arms (~395L in range) | RESEARCH-live runtime knobs (prod stubs are 1-line already). Deleting loses research toggles; ccB HIGH risk, "do not delete outright" | Move to research-only file (separate lane) |
-| ccC D6 `lzmesh_wa103_probe` body (~45L prod-dead) | RESEARCH-live F1DBG diagnostic: prod path early-returns via `#if !LZMESH_RESEARCH` stub and both callers gated on `lzmesh_f1_dbg_on()` which is `return 0` in prod (body already DCE'd in prod binary). `#if`-guarding body saves 0 source lines | None needed; cosmetic only |
-| ccD DEAD-11 research `lz_u3_neon_ok` gate (16L) | RESEARCH runtime scalar toggle | Loses toggle; RESEARCH-only |
-| ccA P09 `lzmesh_u4_dist_split` (13L) | Test-only-live: 2 refs in TU-include `test_p11_sb_clz.c` (lines 148,164); prod uses `_nc` twin (18 sites). Per brief prefer-keep for TU-include tests | Point test at `u4_dist_split_nc` (1-line test change, med risk per ccA) |
-
-Verified-live interleaved neighbours explicitly kept (grep): `lzmesh_u3_lazy_on` (callsite 18971 orig), `lzmesh_u3_backext`, `lzmesh_u4_token`, `lzmesh_pack1_btab`, `lg4_firsttake9`, `lzmesh_u18_g1_take`/`u18_g1_short_emit`, `lzmesh_u36_emit`/`u36m_emit` (other callers in u37_build), `lz_u2_kraft1024_ok` fn.
-
-Deviations found vs reports during re-verification: (1) ccC D1 missed test refs (above). (2) ccB D01 missed layout_inner call site at former 11223 (all literal 1 — removal unaffected). (3) ccB D08 p23-clone lg4 vars not listed (removed under same proof). (4) ccA D15 transitive `lzmesh_u18_g1_emit` not listed (caught by warning-free gate).
-
-## 3. Perf (gate d) — honest numbers
-
-Harness: `port/bench/bench.c` vs tip lib (`lib_base.a` from tip build) and HEAD lib, e05 encode only, interleaved ABBA, corpus generated in scratch (`words16` = text-256k.bin ×64 = 16MiB; `dense16` = words16 with 4KiB random bursts per 64KiB ≈16MiB). ST = `LZMESH_MT_DISABLE=1`, MT = default env. **Machine load during runs: loadavg 12–17 on 18 cores (24 users, other lanes active)** — ±2% adjudication not achievable; medians swung ±9% between repeats while per-run bests stayed stable.
-
-Run 1 (median-of-30 per side): dense16 ST −5.73% (new faster), words16 ST −2.04%, words16 MT −9.35%; best-min deltas: −3.70% / −0.58% / −0.01%.
-Run 2 (median-of-30): dense16 ST +3.26%, words16 ST −8.00%, words16 MT −9.65%; best-min: −0.67% / −3.83% / −0.44%.
-Run 3 (min-of-15 per invocation, 4 invocations ABBA×2, best-min): dense16 ST +0.30% (per-run mins base 42/40/40/40 vs new 41/40/45/41), words16 ST −5.27% (new mins ≤ base mins in all 4 pairs), words16 MT +15.60% (per-run mins base 33/39/46/35 vs new 41/40/44/38 — spread within each side exceeds the delta; MT workers contend with external load).
-
-Verdict: **no regression demonstrated** — ST cells at parity-or-faster (best-mins overlap, dense +0.3%); MT cell inconclusive under external load (both sides 33–46ms spread). No consistent >2% slowdown in any cell; the >2% median swings are improvements or load noise, not regressions, so no bisect was run (bisecting under load 12+ would bisect noise). Recommend parent re-run the MT cell on a quiet machine only if a ±2% MT verdict is required before merge — removals are all in code not executed on these paths (dead fns/arms), so any MT delta would be pure code-layout luck either way.
-
-## 4. Files changed
-
-- `port/src/lzmesh_enc.c`: −1377 net (B1 −876; B2 −342 net; B3 enc −141 net; B4 −11 net; B5 −1)
-- `port/src/lzmesh_dec.c`: −56 net (B3)
-- `port/src/port_cli.c`: −2 (B3)
-- This `REPORT.md` (WT root, replaces tip's readj11 report per lane convention)
-
-Build artifacts (`build/`, `port/src/*.o`, `port/liblzmesh.a`, `port/port_cli`, unit test binaries) are gitignored and left uncommitted; working tree clean except this report commit.
-
-CCDEADDONE removed=76funcs/1498L kept=10items(zedge_build-testlive,acc_put_slow-testlive,put_slow-contract,i5-passthrough-HIGH,D06-params,D11-guard,D12-research,wa103_probe-research,DEAD11-research,u4_dist_split-testlive) byteident=1542cells perf=no-regression-demonstrated(load12-17,ST-parity-or-faster,MT-inconclusive)

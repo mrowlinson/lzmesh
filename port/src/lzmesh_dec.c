@@ -6,6 +6,8 @@
  * in marked sections; keep -Wall -Wextra clean, C11.
  */
 #include "lzmesh.h"
+#include <assert.h> /* CCD-U5: entry precondition asserts */
+#include <stdatomic.h> /* CCD-U7: race-free research NEON gate */
 
 /* B1 production cut: same LZMESH_ENABLE_RESEARCH switch as the encoder.
  * The runtime LZMESH_SCALAR env gate compiles out of the release build;
@@ -436,15 +438,17 @@ extern char *getenv(const char *name);
  * Cached read-once (P2-getenv style); per-call cost is one static load. */
 /* R3-V1: force-inline (replay hot path; profile showed real calls/token). */
 static inline __attribute__((always_inline)) int lz_u3_neon_ok(void) {
-    static int init = 0;
-    static int on = 1;
-    if (init == 0) {
-        init = 1;
-        if (getenv("LZMESH_SCALAR") != NULL) {
-            on = 0;
-        }
+    /* CCD-U7: atomic one-time init (research build only; the
+     * release stub below is unaffected). Concurrent first calls
+     * are race-free: acquire load pairs with the release store. */
+    static _Atomic int init = 0;
+    static _Atomic int on = 1;
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
+        if (getenv("LZMESH_SCALAR") != NULL)
+            atomic_store_explicit(&on, 0, memory_order_relaxed);
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return on;
+    return atomic_load_explicit(&on, memory_order_relaxed);
 }
 #else
 /* R3-V1: force-inline (replay hot path; profile showed real calls/token). */
@@ -544,6 +548,7 @@ static inline __attribute__((always_inline)) void lz_u3_mc_tail(
  * mechanism out of the 12x-inlined hot scalar (layout). */
 static void __attribute__((noinline)) lz_u3_d27_dbl(
     uint8_t *t, const uint8_t *s, uint32_t d, size_t n) {
+    assert(n >= (size_t)d); /* CCD-U5: n-=d must not underflow */
     size_t wdone = (size_t)d;
     lz_u3_mc_tail(t, s, (size_t)d, d);
     t += (size_t)d;
@@ -568,6 +573,7 @@ static inline __attribute__((always_inline)) void lz_u3_match_copy_scalar(
     if (n == (size_t)0) {
         return;
     }
+    assert(d != (uint32_t)1 || w != (size_t)0); /* CCD-U5: dst[w-1] below */
     if (d == (uint32_t)1) {
         uint8_t v = dst[w - (size_t)1];
         uint64_t fill = (uint64_t)v;
@@ -1387,12 +1393,12 @@ static int lz_u6h_decode_sym_fast(const uint8_t *p, size_t cap_bits,
         peek = (((b0 | (b1 << 8) | (b2 << 16)) >> sh) &
                 (((uint32_t)1 << maxlen) - (uint32_t)1));
     }
+    if (p == NULL || tab == NULL) {
+        return LZ_U3_FAIL; /* CCD-U6: never read tab[peek] on FAIL path */
+    }
     e = tab[peek];
     len = e >> 8;
     if (len == (uint32_t)0 || len > maxlen) {
-        return LZ_U3_FAIL;
-    }
-    if (p == NULL) {
         return LZ_U3_FAIL;
     }
     if (pos + (size_t)len > cap_bits) {
@@ -1430,6 +1436,12 @@ static void lz_u6h_sync_bitpos(struct lz_u3_lanes *lanes, const size_t *bpos) {
  * (pos>>3)+margin <= cap_bytes for every reachable pos (R2-V1: margin
  * 4 for the u32 window; was hard 2). Closed form over monotone
  * bounds => sufficient; conservative, never wrong. */
+/* CCD-U3 DO-NOT-TOUCH: this budget is the SOLE guard for the
+ * unchecked DEC/DEC2A/DEC4A peek windows in lz_u6h_substream.
+ * Proof: m is bounded by both cap_bits and margin-room, so every
+ * symbol start pos<room implies (pos>>3)+margin<=cap_bytes, and
+ * npre=min_k(k+8*budget[k]) bounds per-lane consumption. Changing
+ * margin/maxlen accounting here reopens OOB reads on bad streams. */
 static size_t lz_u6h_unchecked_budget(const uint8_t *p, size_t start,
                                       size_t cap_bits, size_t cap_bytes,
                                       uint32_t maxlen, uint32_t margin) {
@@ -2646,10 +2658,18 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
          * precedence; recent rotation r3/r2/r1/r0 x2 equals eight
          * sequential new-dist pushes and recents are unread inside
          * the group (positional dists). */
+        /* CCD-U4: ti+8<=ss[0].n plus tok allocation of exactly n
+         * (Huffman fetch malloc / RAW src slice in [9,bo)) keeps
+         * the ld64(tok_p+ti) mask read inside the allocation. */
         if (gdead == (int)0 && ti + (uint32_t)8 <= ss[0].n &&
             dist_used + (uint32_t)8 <= dist_n &&
             (lz_u3_mc_ld64(tok_p + ti) & (uint64_t)0x2020202020202020) ==
                 (uint64_t)0x2020202020202020) {
+            /* CCD-U1 proof: gleft=16 groups; each lane advances
+             * <=1x31b per group (distinct lk, sb<=31) => <=62B;
+             * ld64 window byte start+58+8=66<=72<=lane_cby (all
+             * lanes checked). Singles clear margin (gleft=0);
+             * reps advance 0. Do not raise groups/sb unchecked. */
             if (gleft == (uint32_t)0) {
                 if (((bitpos[0] >> 3) + (size_t)72 <= lane_cby[0]) &&
                     ((bitpos[1] >> 3) + (size_t)72 <= lane_cby[1]) &&
@@ -2802,6 +2822,10 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
             /* perfdec5: margin refresh (see prologue proof). Runs
              * only off-margin; failure marks mdead (checked legs
              * below govern the rest of the block). */
+            /* CCD-U1/U2 proof: mleft=16 new-dist singles; a lane
+             * is hit <=2x in 16 consecutive didx => <=62b advance;
+             * ld64 window <=66<=72<=lane_cby (all lanes checked).
+             * Margin singles below rely on this budget. */
             if (margin_ok == (int)0 && mdead == (int)0 &&
                 mleft == (uint32_t)0) {
                 if (dist_used + (uint32_t)16 <= dist_n &&
@@ -2841,7 +2865,9 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
                 if (margin_ok != (int)0) {
                     /* perfdec5: margin-proven window (refresh
                      * proof above): lane_p non-NULL (cby>=72),
-                     * sbyte+8<=cby, spos+sb<=cbits all hold. */
+                     * sbyte+8<=cby, spos+sb<=cbits all hold.
+                     * CCD-U2: budget is refresh mleft=16 singles
+                     * (<=2 hits/lane x 31b = 62b); window <=72<=cby. */
                     uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
                     suffix = (uint32_t)(w64 >> ssh) &
                         (((uint32_t)1 << sb) - (uint32_t)1);
@@ -3113,13 +3139,17 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
             int lok;
             int grouped = (int)0;
             TSPEC_HIT(G_EVAL);
+            /* CCD-U4: ti+8<=ss[0].n plus tok allocation of exactly
+             * n keeps the ld64(tok_p+ti) mask read in-allocation. */
             if (mdead == (int)0 &&
                 blk_null == (int)0 &&
                 ti + (uint32_t)8 <= ss[0].n &&
                 dist_used + (uint32_t)8 <= dist_n &&
                 (lz_u3_mc_ld64(tok_p + ti) & (uint64_t)0x2020202020202020) == (uint64_t)0x2020202020202020) {
                 TSPEC_HIT(G_ENTER);
-                /* margin guard: 8 lanes hold M=72 bytes => next K=16 groups window-safe. */
+                /* margin guard: 8 lanes hold M=72 bytes => next K=16 groups window-safe.
+                 * CCD-U1 proof: <=62B advance over 16 groups; ld64
+                 * window 66<=72<=lane_cby, all lanes checked below. */
                 if ((margin_ok == (int)0 || mleft == (uint32_t)0) && mdead == (int)0) {
                     margin_ok = (int)0;
                     mleft = (uint32_t)0;
@@ -4694,6 +4724,9 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                 if (rbudget == (int)0 && t2_dead == (int)0) {
                     /* tier-2 proof: prior advance <=2 groups x31b=62b
                      * => byte <= orig+8, window <= orig+16<=cby. */
+                    /* CCD-U1 tier-2 proof: M=16B margin, K=3 groups:
+                     * worst byte advance floor((7+62)/8)=8, window
+                     * 8+8=16<=lane_cby (all lanes checked below). */
                     if (t2_ok == (int)0 || t2_left == (uint32_t)0) {
                         t2_ok = (int)0;
                         t2_left = (uint32_t)0;
@@ -5602,7 +5635,7 @@ size_t lzmesh_decoded_size(const uint8_t *src, size_t src_size) {
         tag = src[pos];
         if (tag == (uint8_t)LZ_U1_TAG_END) {
             if (pos + (size_t)1 != src_size) {
-                return (size_t)0; /* S2.8 strict: zero trailing */
+                return (size_t)0; /* S2.8 strict: zero trailing. CCD-ERR3 asymmetry: decode returns on END ignoring trailing (S4.8). */
             }
             return total;
         }

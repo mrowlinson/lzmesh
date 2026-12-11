@@ -28,6 +28,8 @@
 #include <string.h> /* memmove for RAW copy (u1-owned include; hoist at merge) */
 #include <stdio.h>
 #include <stdlib.h>
+#include <errno.h> /* CCA-R03: strtoull ERANGE check */
+#include <assert.h> /* CCB-U03: tk_init range asserts */
 #include <pthread.h>
 #include <stdatomic.h>
 #if defined(__APPLE__)
@@ -598,6 +600,10 @@ static uint64_t lzmesh_u2_load_n(const uint8_t *p, unsigned n) {
     return lzmesh_wl_load_n(p, n); /* LE load (GAPLOG-u2 G-END) */
 }
 
+/* CCA-U04: hb contract is 1<=hb<=21 at every caller
+ * (slots_clean/take2_clean gates; HB=18 const in mt_long_repeat).
+ * hb==0 would shift by 64 (UB) in h1/h2 and their inline copies at
+ * the finder sites; the gates keep it unreachable. */
 static uint32_t lzmesh_u2_h1(uint64_t w, unsigned hb) {
     return (uint32_t)((w * LZMESH_U2_C1) >> (64u - hb));
 }
@@ -2888,11 +2894,22 @@ static void lzmesh_mt_pool_init_once(void) {
     int want = lzmesh_mt_perf_workers();
     pthread_attr_t attr;
     int t;
-    pthread_mutex_init(&p->mu, NULL);
-    pthread_mutex_init(&p->job_mu, NULL);
-    pthread_cond_init(&p->cv_work, NULL);
-    pthread_attr_init(&attr);
-    pthread_attr_setstacksize(&attr, 2u << 20);
+    /* CCA-R02: any init failure leaves p->n==0 (pool_size()==0 ->
+     * direct whole-stream fallback at the submit gate); never run
+     * workers on half-initialized primitives. Thread-create
+     * failure keeps the smaller-pool degradation below. */
+    if (pthread_mutex_init(&p->mu, NULL) != 0)
+        return;
+    if (pthread_mutex_init(&p->job_mu, NULL) != 0)
+        return;
+    if (pthread_cond_init(&p->cv_work, NULL) != 0)
+        return;
+    if (pthread_attr_init(&attr) != 0)
+        return;
+    if (pthread_attr_setstacksize(&attr, 2u << 20) != 0) {
+        pthread_attr_destroy(&attr);
+        return;
+    }
     for (t = 0; t < want; t++) {
         lzmesh_mt_wargs[t].pool = p;
         lzmesh_mt_wargs[t].idx = t;
@@ -2932,9 +2949,10 @@ static unsigned long long lzmesh_mt_env_u64(const char *name) {
     unsigned long long v;
     if (e == NULL || *e == '\0')
         return 0u;
+    errno = 0;
     v = strtoull(e, &end, 10);
-    if (end == e || *end != '\0')
-        return 0u;
+    if (errno == ERANGE || end == e || *end != '\0')
+        return 0u; /* CCA-R03: overflow reads as unset, not ULLONG_MAX */
     return v;
 }
 
@@ -2979,6 +2997,8 @@ static int lzmesh_mt_long_repeat(const uint8_t *src, size_t n) {
 static int lzmesh_mt_periodic(const uint8_t *src, size_t n) {
     enum { PW = 8192, PFULL = 256 * 1024 };
     size_t w = n < (size_t)PW ? n : (size_t)PW;
+    /* CCA-U01 stack budget: 64KiB KMP table (8K x size_t), one
+     * geometry probe per encode; in header stack guidance. */
     size_t pi[PW];
     size_t p, i, lim, step, s0;
     if (src == NULL || w < 2u)
@@ -3048,6 +3068,11 @@ static uint64_t lzmesh_mt_win32_hash(const uint8_t *p) {
 /* READJ11: returns lag equality permille (0 = reject; pass >= 850).
  * Same screen/verify probes as the READJ7 bool form. */
 static unsigned lzmesh_mt_lag_match(const uint8_t *src, size_t n, size_t d) {
+    /* CCA-U03: (n-d) and (region-32) below assume d+32<=n (sole
+     * caller guards d<=n-32768); refuse off-contract lags instead
+     * of wrapping. */
+    if (d > n || n - d < 32u)
+        return 0;
     size_t stepv = (n - d) / 4096u;
     size_t x, probes = 0u, eq = 0u;
     {   /* Screen: 2x32B contiguous windows spread over [d, n) must
@@ -4591,7 +4616,7 @@ static size_t lzmesh_u20_stop(size_t size, int k, int j) {
 }
 
 static size_t lzmesh_u20_kept(const size_t *cuts, size_t nc,
-                              size_t size, int k, size_t *out) {
+                              size_t size, int k, size_t *out, size_t cap) {
     size_t n = 0u, c;
     int j;
     if (cuts == NULL || out == NULL)
@@ -4615,6 +4640,10 @@ static size_t lzmesh_u20_kept(const size_t *cuts, size_t nc,
         if (n > 0u && C - out[n - 1u]
             < (size_t)LZMESH_FIX3_MINPIECE)
             continue;
+        /* CCA-U05: caller stacks hold LZMESH_FIX4_E00MAX entries
+         * (producer caps nc there today); stop at cap regardless. */
+        if (n >= cap)
+            break;
         out[n++] = C;
     }
     return n;
@@ -4626,7 +4655,8 @@ static int lzmesh_u20_nblocks_fxc(const size_t *cuts, size_t nc,
     int k = lzmesh_u20_nblocks(size);
     if (k < 1 || nc == 0u)
         return k;
-    return k + (int)lzmesh_u20_kept(cuts, nc, size, k, kept);
+    return k + (int)lzmesh_u20_kept(cuts, nc, size, k, kept,
+                                    (size_t)LZMESH_FIX4_E00MAX);
 }
 
 static int lzmesh_u20_block_fxc(const size_t *cuts, size_t nc,
@@ -4641,7 +4671,8 @@ static int lzmesh_u20_block_fxc(const size_t *cuts, size_t nc,
     sk = lzmesh_u20_nblocks(size);
     if (sk < 1 || nc == 0u)
         return lzmesh_u20_block(size, k, i, off, bs);
-    nkept = lzmesh_u20_kept(cuts, nc, size, sk, kept);
+    nkept = lzmesh_u20_kept(cuts, nc, size, sk, kept,
+                            (size_t)LZMESH_FIX4_E00MAX);
     if (k != sk + (int)nkept)
         return 0;
     for (j = 0; j < sk; j++) {
@@ -5284,7 +5315,7 @@ static size_t lzmesh_u18_emit(uint8_t *dst, size_t dst_capacity,
                                       (size_t)legeni, &dsym, 1u, legd,
                                       legis_new, 1u, (uint32_t)p, 1u,
                                       lenC, 1u, ds, size);
-        if (legw != 0u) {
+        if (legw != 0u && legw <= dst_capacity) { /* CCA-U02 */
             memcpy(dst, legbuf, legw);
             return legw;
         }
@@ -5546,7 +5577,7 @@ static size_t lzmesh_u18_g1_short_emit(uint8_t *dst, size_t dst_capacity,
                                       (size_t)(distB > 1u ? 2u : 1u),
                                       legd, legis_new, 2u, litc, 2u, lenc,
                                       2u, ds, size);
-        if (legw != 0u) {
+        if (legw != 0u && legw <= dst_capacity) { /* CCA-U02 */
             memcpy(dst, legbuf, legw);
             return legw;
         }
@@ -7492,6 +7523,10 @@ static int lzmesh_u29_trail_layout(const uint8_t *src, size_t size,
     uint8_t first_len, first_tok, first_lit, term_tok;
     int have_llen, have_tok, have_lit;
     int len_eq, tok_eq, lit_eq;
+    /* CCA-U01 stack budget: 175KiB runs fallback (heap runs14 is
+     * preferred when supplied). Heap conversion deferred: a 175KiB
+     * malloc per probe risks perf and loses the OOM fallback;
+     * counted in the header's 512KiB-minimum stack guidance. */
     size_t buf_local[21846];
     const size_t *buf = buf_local;
     unsigned nb;
@@ -7918,6 +7953,10 @@ static int lzmesh_u30_tc1_layout(const uint8_t *src, size_t size,
     uint8_t first_len, first_tok, first_lit, term_tok;
     int have_llen, have_tok, have_lit;
     int len_eq, tok_eq, lit_eq;
+    /* CCA-U01 stack budget: 175KiB runs fallback (heap runs14 is
+     * preferred when supplied). Heap conversion deferred: a 175KiB
+     * malloc per probe risks perf and loses the OOM fallback;
+     * counted in the header's 512KiB-minimum stack guidance. */
     size_t buf_local[21846];
     const size_t *buf = buf_local;
     unsigned nb;
@@ -8255,6 +8294,9 @@ static size_t lzmesh_u30_emit(uint8_t *dst, size_t dst_capacity,
     uint32_t tokc, litc, lenC, lenB, modes, bo, fo, ds;
     size_t need, s, suf, R;
     unsigned kk, nl, t, tc, live_lits;
+    /* CCA-U01 stack budget: 175KiB runs buffer; with the layout
+     * call below (~175KiB) nesting peaks ~350KiB. Heap conversion
+     * deferred (see layout notes); in header 512KiB-min guidance. */
     size_t buf[21846];
     unsigned nb;
     size_t pos, q;
@@ -8495,6 +8537,10 @@ static int lzmesh_u32_tc2_layout(const uint8_t *src, size_t size,
     uint8_t first_len, first_tok, first_lit, term_tok;
     int have_llen, have_tok, have_lit;
     int len_eq, tok_eq, lit_eq;
+    /* CCA-U01 stack budget: 175KiB runs fallback (heap runs14 is
+     * preferred when supplied). Heap conversion deferred: a 175KiB
+     * malloc per probe risks perf and loses the OOM fallback;
+     * counted in the header's 512KiB-minimum stack guidance. */
     size_t buf_local[21846];
     const size_t *buf = buf_local;
     unsigned nb;
@@ -8800,6 +8846,9 @@ static size_t lzmesh_u32_emit(uint8_t *dst, size_t dst_capacity,
     uint32_t tokc, litc, lenC, lenB, modes, bo, fo, ds;
     size_t need, s, suf, R;
     unsigned kk, nl, t, tc, live_lits;
+    /* CCA-U01 stack budget: 175KiB runs buffer; with the layout
+     * call below (~175KiB) nesting peaks ~350KiB. Heap conversion
+     * deferred (see layout notes); in header 512KiB-min guidance. */
     size_t buf[21846];
     unsigned nb;
     size_t pos, q;
@@ -9083,6 +9132,10 @@ static int lzmesh_u25_term_layout(const uint8_t *src, size_t size,
     uint8_t first_len, first_tok, first_lit;
     int have_llen, have_tok, have_lit;
     int len_eq, tok_eq, lit_eq;
+    /* CCA-U01 stack budget: 175KiB runs buffer (no heap runs14 on
+     * this path). Heap conversion deferred: a 175KiB malloc per
+     * probe risks perf and loses the OOM fallback; counted in the
+     * header's 512KiB-minimum stack guidance. */
     size_t buf[21846];
     unsigned nb;
     size_t pos, q;
@@ -9509,7 +9562,8 @@ static unsigned lzmesh_pack1_canon(const uint8_t *lens, unsigned nsym,
  * Fail-closed (returns 0, lens zeroed): nsym>256 (no regression: the
  * R1 stub failed every multi-symbol case), limit 1..10, capacity
  * n>2^limit, pool/list overflow, short final, or lengths failing the
- * 1..limit + Kraft-exact gate. Heap-free; ~37KB stack. */
+ * 1..limit + Kraft-exact gate. Heap-free; ~65KB stack (CCA-U01:
+ * pool 2816x16B + cnt 2816x4B + sub 2816x2B + lists; was "~37KB"). */
 
 struct lzmesh_pack1_pmnode {
     uint64_t w;
@@ -9608,6 +9662,7 @@ static void lzmesh_pack1_pm_sort(const struct lzmesh_pack1_pmnode *pool,
 static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
     unsigned limit, uint8_t *lens)
 {
+    /* CCA-U01 stack budget: ~65KiB locals (see header note). */
     struct lzmesh_pack1_pmnode pool[LZMESH_PACK1_PM_POOL];
     uint16_t cur[LZMESH_PACK1_PM_MAXLIST];
     uint16_t nxt[LZMESH_PACK1_PM_MAXLIST];
@@ -10941,6 +10996,8 @@ static int lzmesh_s3_huff(const uint32_t *freq, unsigned nsym,
 #define LZMESH_PR3_MAXNSYM 64u /* retuned gate (see above) */
 static int lzmesh_pr3_exact10(const uint32_t *freq, unsigned unsym,
                               uint8_t *lens) {
+    /* CCA-U01 stack budget: declared arrays total ~8KiB (lw
+     * 10x128 u32 dominates; qw/par/pkg/sel/pw blocks below). */
     uint32_t cfreq[LZMESH_PR3_MAXNSYM];
     uint16_t syms[LZMESH_PR3_MAXNSYM], tmp[LZMESH_PR3_MAXNSYM];
     unsigned char clens[LZMESH_PR3_MAXNSYM];
@@ -12033,6 +12090,17 @@ static size_t lzmesh_r2_emit_write(uint8_t *dst, size_t dst_capacity,
         payload += laneb[k];
     if (fo != bo + (uint32_t)payload + idxsz)
         return 0;
+    /* CCB-U06: code-length contract (u35_lengths maxlen 10) checked
+     * here, before any dst write: a len>10 table would push the
+     * unrolled acc shift count toward UB. Valid tables unaffected. */
+    for (i = 0u; i < 256u; i++) {
+        if (lens[i] > 10u)
+            return 0;
+    }
+    for (i = 0u; i < 11u; i++) {
+        if (mlens[i] > 10u)
+            return 0;
+    }
     lzmesh_u7_comp_header_emit(dst, (uint32_t)size, bo, fo);
     s = 9u;
     dst[s++] = 0xc0u; /* TOK (REPEAT 1B: lit-esc + rep0 mc0) */
@@ -12811,7 +12879,13 @@ static size_t lzmesh_r2_u36m_try(uint8_t *dst, size_t dst_capacity,
      * fo+10 < bs+10 and every RAW block bs+5 < bs+10, so need =
      * outpos+1 <= size+10k (integer floor): cap >= size+10k fits
      * every block write. No size_t wrap: size <= 2^31-1,
-     * k <= size/9, size+10k < 2^63. */
+     * k <= size/9, size+10k < 2^63.
+     * CCB-U09: the k bound comes from lzmesh_u20_nblocks_fxc
+     * above (stops LZMESH_U20_B0DS/B1DS/B2DS; kept fx cuts stay
+     * >=LZMESH_FIX3_MINPIECE from stops and each other in
+     * lzmesh_u20_kept). The TIER-2-fail overwrite p14_raw_emit is
+     * itself cap-checked (0 rather than truncating), so a short
+     * cap declines cleanly instead of overflowing. */
     if (dst_capacity >= size + 10u * (size_t)k) {
         /* V2 stream: one probe+emit per block into a single reused
          * tables struct (1 build/block, O(1) mem); TIER-2 epilogue.
@@ -13021,6 +13095,10 @@ typedef struct {
     unsigned laneb[8];
     uint8_t idxbuf[24];
     unsigned idxsz;
+/* CCB-U02 stack budget: lzmesh_u35m_work (~35KiB of tables) sits on
+ * caller stacks in u35m_want/u35m_emit. Heap/TLS conversion deferred
+ * (emit holds w across helper calls; needs an aliasing audit) and
+ * counted in the public header's 512KiB-minimum stack guidance. */
 } lzmesh_u35m_work;
 /* G4: prepare (parse+tables+layout+keep). 1 with *w filled, else 0. */
 static int lzmesh_u35m_prepare(const uint8_t *s, size_t n,
@@ -13400,7 +13478,11 @@ static uint32_t lzmesh_h6_key6(const uint8_t *s) {
 static void lzmesh_h6_insert(lzmesh_h6_slot *t, uint32_t mask,
                              const uint8_t *s, size_t p) {
     uint32_t h = lzmesh_h6_key6(s + p), x = h & mask;
-    for (;;) {
+    uint32_t probe;
+    /* CCB-U01: bounded probe (mask+1 slots). Caller sizing keeps an
+     * EMPTY slot reachable; exhaustion drops the insert (queries
+     * then miss) instead of spinning forever on a full table. */
+    for (probe = 0u; probe <= mask; probe++) {
         if (t[x].pos == LZMESH_H6_EMPTY) {
             t[x].h = h;
             t[x].pos = (uint32_t)p;
@@ -13414,13 +13496,16 @@ static void lzmesh_h6_insert(lzmesh_h6_slot *t, uint32_t mask,
 static int lzmesh_h6_query(lzmesh_h6_slot *t, uint32_t mask,
                            const uint8_t *s, size_t j) {
     uint32_t h = lzmesh_h6_key6(s + j), x = h & mask;
-    for (;;) {
+    uint32_t probe;
+    /* CCB-U01: bounded probe (mask+1 slots); exhaustion is a miss. */
+    for (probe = 0u; probe <= mask; probe++) {
         if (t[x].pos == LZMESH_H6_EMPTY)
             return 0;
         if (t[x].h == h && memcmp(s + t[x].pos, s + j, 6) == 0)
             return (t[x].pos + 2u <= (uint32_t)j) ? 1 : 0;
         x = (x + 1u) & mask;
     }
+    return 0;
 }
 /* H6: 1 iff a VISIBLE fresh6 exists (H6-SHADOW, 1.0.1): eligible
  * fresh6 (G4-exact: j in [2,n-9], i in [0,j-2], 6B match) whose L1 MX
@@ -13762,8 +13847,10 @@ static size_t lzmesh_h6_walk_region(const uint8_t *s, size_t n, size_t off,
  * (blk1 floors to +9, identical walks); s15 disagrees (blk5) -> base. */
 static int lzmesh_h6_reset_agree(const uint8_t *s, size_t n,
                                  const lzmesh_h6_blk *blks, size_t nblocks) {
-    uint32_t ftpos[LZMESH_U35M6_TOKCAP], ftlen[LZMESH_U35M6_TOKCAP];
-    uint32_t rtpos[LZMESH_U35M6_TOKCAP], rtlen[LZMESH_U35M6_TOKCAP];
+    /* CCB-U02: _Thread_local tables (16KiB): written by plan_block
+     * (count-bounded) before every read; reset_agree never recurses. */
+    static _Thread_local uint32_t ftpos[LZMESH_U35M6_TOKCAP], ftlen[LZMESH_U35M6_TOKCAP];
+    static _Thread_local uint32_t rtpos[LZMESH_U35M6_TOKCAP], rtlen[LZMESH_U35M6_TOKCAP];
     size_t j, pcross = 0u;
     if (s == NULL || blks == NULL || nblocks < 2u
         || nblocks > (size_t)LZMESH_U35M6_KCAP)
@@ -14458,6 +14545,13 @@ tk_init(lzmesh_u37_tok *t, uint32_t litrun, uint32_t mlen, uint32_t dist,
         uint32_t plen, unsigned pisn) {
     uint32_t raw = 0u;
     unsigned enc = 0u;
+    /* CCB-U03: proven field ranges (see tk_* block above). Silent
+     * truncation would corrupt provenance; assert instead. */
+    assert(litrun <= 0x7FFFFFFFu);
+    assert(mlen <= 0x7FFFFFFFu);
+    assert(dist <= 0x3FFFFFFFu);
+    assert(slot <= 3u);
+    assert(!have || (plit & 0x7FFFFFFFu) != 0x40000003u);
     if (have) {
         raw = plit & 0x7FFFFFFFu;
         if (raw == 3u && plen >= 240u)
@@ -14521,7 +14615,23 @@ static inline void p23_jpush(unsigned char tbl, uint32_t idx, uint32_t old)
 {
     if (p23_jrn_n == p23_jrn_cap) {
         size_t nc = p23_jrn_cap ? p23_jrn_cap * 2u : 8192u;
-        p23_jrn_v = (p23_jent *)realloc(p23_jrn_v, nc * sizeof *p23_jrn_v);
+        p23_jent *nv;
+        if (nc < p23_jrn_cap || nc > SIZE_MAX / sizeof *nv) {
+            p23_jrn_big = NULL; /* journal off (size overflow): OOM path */
+            return;
+        }
+        nv = (p23_jent *)realloc(p23_jrn_v, nc * sizeof *nv);
+        if (nv == NULL) {
+            /* OOM (CCB-E01): realloc failure leaves the old buffer and
+             * its entries valid. Clearing p23_jrn_big drops the
+             * journal: later stores take the plain arm (p23_g6_store
+             * gate) and jundo_to still restores pre-failure entries.
+             * Post-failure stores stay undo-less (stale hash heads
+             * only; output stays valid). Never crash or abort here. */
+            p23_jrn_big = NULL;
+            return;
+        }
+        p23_jrn_v = nv;
         p23_jrn_cap = nc;
     }
     p23_jrn_v[p23_jrn_n].key = (idx << 2) | (uint32_t)tbl;
@@ -14953,9 +15063,11 @@ lzmesh_u37_extend_scalar(const uint8_t *src, size_t size,
                 return len + (uint32_t)(__builtin_ctzll(d) >> 3);
             len += 8u;
         }
+        /* CCB-U04: byte tail bounded by cmax (q-side window) too;
+         * q<=pos callers see cmax==max, identical returns. */
+        while (len < cmax && src[pos + len] == src[q + len])
+            len++;
     }
-    while (len < max && src[pos + len] == src[q + len])
-        len++;
     return len;
 }
 
@@ -15018,7 +15130,8 @@ lzmesh_u37_extend_neon(const uint8_t *src, size_t size,
             return len + (uint32_t)(__builtin_ctzll(d) >> 3);
         len += 8u;
     }
-    while (len < max && src[pos + len] == src[q + len])
+    /* CCB-U04: byte tail bounded by cmax too (q<=pos: cmax==max). */
+    while (len < cmax && src[pos + len] == src[q + len])
         len++;
     return len;
 }
@@ -15115,6 +15228,10 @@ lzmesh_mf_head_eq_r0(uint64_t wa, const uint8_t *b, unsigned n) {
     static const uint64_t mf_masks[9] = { 0ull, 0xFFull, 0xFFFFull,
         0xFFFFFFull, 0xFFFFFFFFull, 0xFFFFFFFFFFull, 0xFFFFFFFFFFFFull,
         0xFFFFFFFFFFFFFFull, 0xFFFFFFFFFFFFFFFFull };
+    /* CCB-U05: n>8 would index mf_masks OOB; decline (miss) instead.
+     * In-range callers pass literals 2..7, so this never fires. */
+    if (n > 8u)
+        return 0;
     return (((wa ^ lzmesh_wl_ld64(b)) & mf_masks[n]) == 0u);
 }
 
@@ -16500,8 +16617,10 @@ static void lzmesh_k2_free(lzmesh_k2_q *q) {
 static int lzmesh_k2_append(lzmesh_k2_q *q, const lzmesh_i4_pend *e) {
     if (q->n == q->cap) {
         size_t ncap = (q->cap == 0u) ? 16u : q->cap * 2u;
-        lzmesh_i4_pend *nv =
-            (lzmesh_i4_pend *)realloc(q->v, ncap * sizeof *nv);
+        lzmesh_i4_pend *nv;
+        if (ncap <= q->cap || ncap > SIZE_MAX / sizeof *nv)
+            return 0; /* CCB-E02: growth overflow declines like OOM */
+        nv = (lzmesh_i4_pend *)realloc(q->v, ncap * sizeof *nv);
         if (nv == NULL)
             return 0;
         q->v = nv;
@@ -17639,8 +17758,10 @@ static int lzmesh_u3_imm_k(void) {
 static int lzmesh_t4_append(lzmesh_t4_q *q, const lzmesh_t4_pend *e) {
     if (q->n == q->cap) {
         size_t ncap = (q->cap == 0u) ? 16u : q->cap * 2u;
-        lzmesh_t4_pend *nv =
-            (lzmesh_t4_pend *)realloc(q->v, ncap * sizeof *nv);
+        lzmesh_t4_pend *nv;
+        if (ncap <= q->cap || ncap > SIZE_MAX / sizeof *nv)
+            return 0; /* CCB-E02: growth overflow declines like OOM */
+        nv = (lzmesh_t4_pend *)realloc(q->v, ncap * sizeof *nv);
         if (nv == NULL)
             return 0;
         q->v = nv;
@@ -17939,6 +18060,9 @@ static int lzmesh_wa_tiled_on(unsigned level) {
     return level == 1u || level == 9u;
 }
 #endif
+/* CCC-S5: all cross-call encoder state is _Thread_local (private
+ * per thread); concurrent encodes on distinct threads cannot alias.
+ * Same-thread reentrancy unsupported (see lzmesh.h thread note). */
 static _Thread_local size_t wa_tiled_cuts[8192];
 static _Thread_local size_t wa_tiled_fire[8192]; /* FIX25-D31: pend fire landing pos per cut (self for non-pend) */
 static _Thread_local size_t wa_tiled_ncut;
@@ -18150,9 +18274,16 @@ lzmesh_t5e5_extend(const uint8_t *src, size_t size,
     uint32_t max = (uint32_t)(size - pos);
     if (len >= max)
         return len;
+    /* CCB-U04: both-windows bound for every arm below (q<=pos
+     * callers get cmax==max, identical returns). */
+    uint32_t cmax = max;
+    if (q > pos) {
+        uint32_t qmax = (q < size) ? (uint32_t)(size - q) : 0u;
+        cmax = max < qmax ? max : qmax;
+    }
 #if defined(__ARM_NEON)
     if (!lzmesh_p3_scalar_on()) {
-        if (pos + (size_t)len + 8u <= size) {
+        if (len < cmax && cmax - len >= 8u) {
             uint64_t xa = lzmesh_wl_ld64(src + pos + len);
             uint64_t xb = lzmesh_wl_ld64(src + q + len);
             uint64_t d = xa ^ xb;
@@ -18160,7 +18291,7 @@ lzmesh_t5e5_extend(const uint8_t *src, size_t size,
                 return len + (uint32_t)(__builtin_ctzll(d) >> 3);
             len += 8u;
         }
-        while (max - len >= 16u) {
+        while (len < cmax && cmax - len >= 16u) {
             uint8x16_t a = vld1q_u8(src + pos + len);
             uint8x16_t b = vld1q_u8(src + q + len);
             uint64x2_t e64 = vreinterpretq_u64_u8(vceqq_u8(a, b));
@@ -18185,7 +18316,7 @@ lzmesh_t5e5_extend(const uint8_t *src, size_t size,
                 return len + (uint32_t)(__builtin_ctzll(d) >> 3);
             len += 8u;
         }
-        while (len < max && src[pos + len] == src[q + len])
+        while (len < cmax && src[pos + len] == src[q + len])
             len++;
         return len;
     }
@@ -18194,8 +18325,6 @@ lzmesh_t5e5_extend(const uint8_t *src, size_t size,
      * on full 8B in-bounds for both windows, len<cmax guards the
      * unsigned remnant subtraction). */
     {
-        uint32_t qmax = (q < size) ? (uint32_t)(size - q) : 0u;
-        uint32_t cmax = max < qmax ? max : qmax;
         while (len < cmax && cmax - len >= 8u) {
             uint64_t d = lzmesh_wl_ld64(src + pos + len)
                        ^ lzmesh_wl_ld64(src + q + len);
@@ -18204,7 +18333,7 @@ lzmesh_t5e5_extend(const uint8_t *src, size_t size,
             len += 8u;
         }
     }
-    while (len < max && src[pos + len] == src[q + len])
+    while (len < cmax && src[pos + len] == src[q + len])
         len++;
     return len;
 }
@@ -18417,6 +18546,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                int level, const size_t *cuts,
                                size_t ncut, const size_t *bcuts,
                                size_t bncut, size_t prime) {
+    /* CCB-U08: entry size bound (bitmap allocs / u32 casts below
+     * assume it). Callers already cap; refuse oversize up front. */
+    if (size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
     uint32_t recent[4];
     size_t pos = prime + 1u, ntok = 0u, ins = prime + 1u;
     size_t last_m = 0u, last_end = 0u; /* I3: most recent take span */
@@ -19948,6 +20081,10 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                                   int full4_l5guard,
                                   const uint8_t *cutlg,
                                   const uint8_t *cutraw, size_t prime) {
+    /* CCB-U08: entry size bound ((size+7)/8 bitmap alloc below
+     * overflows without it). Callers already cap; refuse oversize. */
+    if (size > (size_t)LZMESH_U1_DS_MAX)
+        return 0;
     uint32_t recent[4];
     size_t pos = prime + 1u, ntok = 0u, ins = prime + 1u;
     uint32_t litrun = 0u;
@@ -20617,10 +20754,12 @@ static int lzmesh_xl_krun_reclaim(const uint8_t *src, size_t size,
             || lzmesh_u35m_want(src, size, level)
             || lzmesh_u35_want(src, size, level)))
         return 0;
-    /* R14-mL9 fused trio (p11 order/verbatim); OOM skips like p11. */
+    /* R14-mL9 fused trio (p11 order/verbatim). CCB-E03: OOM declines
+     * (return 0 = stay owner-claimed; safe owner/RAW fallback) instead
+     * of reading as unclaimed/reclaimable. */
     runs14 = (lzmesh_runs14_t *)malloc(sizeof *runs14);
     if (runs14 == NULL)
-        return 1;
+        return 0;
     lzmesh_runs14_scan(src, size, runs14);
     trio = lzmesh_u29_want(src, size, level, runs14)
         || lzmesh_u30_want(src, size, level, runs14)
@@ -20674,10 +20813,12 @@ static int lzmesh_u37_orphan_reclaim(const uint8_t *src, size_t size,
             || lzmesh_u35m_want(src, size, level)
             || lzmesh_u35_want(src, size, level)))
         return 0;
-    /* R14-mL9 fused trio (p11 order/verbatim); OOM skips like p11. */
+    /* R14-mL9 fused trio (p11 order/verbatim). CCB-E03: OOM declines
+     * (return 0 = stay owner-claimed; safe owner/RAW fallback) instead
+     * of reading as unclaimed/reclaimable. */
     runs14 = (lzmesh_runs14_t *)malloc(sizeof *runs14);
     if (runs14 == NULL)
-        return 1;
+        return 0;
     lzmesh_runs14_scan(src, size, runs14);
     trio = lzmesh_u29_want(src, size, level, runs14)
         || lzmesh_u30_want(src, size, level, runs14)
@@ -20738,14 +20879,21 @@ static size_t lzmesh_f2_est_total(const uint8_t *lit, size_t li,
         mode4[s] = 0u;
         used4[s] = 0u;
     }
-    items256 = (uint32_t *)malloc(
-        lzmesh_u4_build_items_u32(256u, 10u) * sizeof *items256);
-    sel256 = (unsigned char *)malloc(
-        lzmesh_u4_build_sel_bytes(256u, 10u) * sizeof *sel256);
-    items11 = (uint32_t *)malloc(
-        lzmesh_u4_build_items_u32(11u, 5u) * sizeof *items11);
-    sel11 = (unsigned char *)malloc(
-        lzmesh_u4_build_sel_bytes(11u, 5u) * sizeof *sel11);
+    { /* CCB-E05: a zero callee count would make malloc(0) alias a
+       * later build write past a 0-byte block; decline via raw. */
+        size_t n_i256 = lzmesh_u4_build_items_u32(256u, 10u);
+        size_t n_s256 = lzmesh_u4_build_sel_bytes(256u, 10u);
+        size_t n_i11 = lzmesh_u4_build_items_u32(11u, 5u);
+        size_t n_s11 = lzmesh_u4_build_sel_bytes(11u, 5u);
+        if (n_i256 == 0u || n_s256 == 0u || n_i11 == 0u || n_s11 == 0u
+            || n_i256 > SIZE_MAX / sizeof *items256
+            || n_i11 > SIZE_MAX / sizeof *items11)
+            goto raw;
+        items256 = (uint32_t *)malloc(n_i256 * sizeof *items256);
+        sel256 = (unsigned char *)malloc(n_s256 * sizeof *sel256);
+        items11 = (uint32_t *)malloc(n_i11 * sizeof *items11);
+        sel11 = (unsigned char *)malloc(n_s11 * sizeof *sel11);
+    }
     if (items256 == NULL || sel256 == NULL || items11 == NULL
         || sel11 == NULL)
         goto raw;
@@ -21753,10 +21901,14 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     const unsigned start[8], const unsigned laneb[8],
     const unsigned bitc[8], unsigned sim_pad[8])
 {
-    uint8_t acc[8][LZMESH_V1_MAXLANE];
-    uint8_t acc_e6snap[8][LZMESH_V1_MAXLANE]; /* FIX27-D32/D35 B3 */
+    /* CCB-U02: sim buffers are _Thread_local (vbits precedent):
+     * acc re-zeroed per call (acc[k][i]=0 for i<laneb[k] below),
+     * snapshots are intra-call copies, v1 never recurses. Keeps
+     * ~72KiB off caller stacks. */
+    static _Thread_local uint8_t acc[8][LZMESH_V1_MAXLANE];
+    static _Thread_local uint8_t acc_e6snap[8][LZMESH_V1_MAXLANE]; /* FIX27-D32/D35 B3 */
     int e6snap = 0;
-    uint8_t w_acc0s1[LZMESH_V1_MAXLANE];
+    static _Thread_local uint8_t w_acc0s1[LZMESH_V1_MAXLANE];
     unsigned N[8], N1[8], N2L[8], Ns[8];
     uint8_t snap3_last[8]; /* FIX26-D32: e6 lane last bytes after tok vals-call */
     unsigned k, i, q, s, f, R;
@@ -21776,7 +21928,6 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     unsigned lused6 = 0u;
     uint8_t hlens6[11];
     uint16_t hcodes6[11];
-    (void)sufbits;
     if (str == 0 || strn == 0 || mode == 0 || h == 0
         || lanebase == 0 || start == 0 || laneb == 0 || bitc == 0
         || sim_pad == 0)
@@ -22057,6 +22208,12 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                 continue; /* slot gate: suffix-slot lanes keep B-TAB */
             if (k == 0u && e6)
                 continue; /* FIX5-D6: lane0 ext image unbedded */
+            if (sufbits[k] != 0u)
+                continue; /* CCB-U07: suffix bits are not simulated
+                             * in acc; abstain like prelim/v2small
+                             * (the k>=distc slot gate above does
+                             * not subsume this: sufbit lanes exist
+                             * at k>=distc too). */
             m = bitc[k] & 7u;
             kk = (8u - m) & 7u;
             if (k == 0u) {
@@ -22072,7 +22229,7 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                  * uncovered -> U5 fallback (status quo). */
                 if (nV > N1[0] && N1[0] != 8u) {
                     unsigned sh, nfit = 0u, best = 0u;
-                    uint8_t try_[LZMESH_V1_MAXLANE];
+                    static _Thread_local uint8_t try_[LZMESH_V1_MAXLANE]; /* CCB-U02: rewritten in full (jj<laneb[0]) per shift */
                     unsigned best_end = 0u;
                     for (sh = 0u; sh < 3u && nfit == 0u; sh++) {
                         unsigned nt = (N1[0] >= sh) ? N1[0] - sh : 0u;
@@ -22286,8 +22443,10 @@ static int lzmesh_s3_padsim_v2small(const uint8_t *str[4],
     const unsigned start[8], const unsigned laneb[8],
     const unsigned bitc[8], unsigned sim_pad[8])
 {
-    uint8_t acc[8][LZMESH_V2SM_MAXLANE];
-    uint8_t accF[8][LZMESH_V2SM_MAXLANE];
+    /* CCB-U02: _Thread_local sim buffers (vbits precedent): both
+     * re-zeroed per call, never retained or recursed into. */
+    static _Thread_local uint8_t acc[8][LZMESH_V2SM_MAXLANE];
+    static _Thread_local uint8_t accF[8][LZMESH_V2SM_MAXLANE];
     unsigned N[8], NF[8];
     unsigned k, i, s;
     uint8_t rlens[256];
@@ -22522,8 +22681,12 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
     const unsigned sufbits[8], const unsigned laneb[8],
     const unsigned bitc[8], unsigned sim_pad[8])
 {
-    uint8_t acc[8][8192]; /* WA3: prelim-only cap (V1 stays 4096);
-                           * s12 blk15 lanes (5864B) prelim-exact */
+    /* CCC-S2/CCB-U02: 64KiB sim buffer is _Thread_local (vbits
+     * precedent): re-zeroed in full per call below (acc[k][i]=0 for
+     * i<laneb[k]), never retained across calls or recursed into.
+     * WA3: prelim-only cap (V1 stays 4096); s12 blk15 lanes (5864B)
+     * prelim-exact. */
+    static _Thread_local uint8_t acc[8][8192];
     unsigned N[8];
     unsigned snap_last[8];
     int snapped = 0;
@@ -33272,6 +33435,13 @@ static int lzmesh_u38_locate(const uint8_t *src, size_t size,
     return 1;
 }
 
+/* CCC-S3 capacity derivation (callers allocate lit[16] tok[4]
+ * len[12] dsym[4]): entry gates give pos>=6 and pos+10<=size, hence
+ * tail=size-pos-1>=9 (run=tail-6 cannot underflow). two_new
+ * (pos+16<=size) writes li=2 lit, tok[2], dsym[0..1]. The else
+ * branch has tail<16: its fill writes li=2+(tail-6)<=11 lit,
+ * tok[2], dsym[0]. len entries eni=n1+n3<=5+5=10 (escape writes
+ * <=5B into e1/e3[5]); tokc=3 always. Key bounds asserted in-fn. */
 static int lzmesh_u38_layout(const uint8_t *src, size_t size, size_t pos,
                              uint8_t *lit, uint8_t *tok, uint8_t *len,
                              uint8_t *dsym, uint32_t *tokc,
@@ -33324,6 +33494,7 @@ static int lzmesh_u38_layout(const uint8_t *src, size_t size, size_t pos,
         unsigned n = lzmesh_u7_len_escape_write(run - 3u, eb);
         if (n == 0u)
             return 0;
+        assert(tail <= 15u); /* CCC-S3: else-branch lit bound (li<=11<16) */
         for (u = 0u; u < tail - 6u; u++)
             lit[li++] = src[0]; /* G3: bg fill (was 0u; pos>=6) */
         tok[2] = lzmesh_u7_token_rep(3u, 0u, 0u);
@@ -33333,6 +33504,7 @@ static int lzmesh_u38_layout(const uint8_t *src, size_t size, size_t pos,
         dsym[0] = 0x06u;
         *distc = 1u;
     }
+    assert(n1 + n3 <= 12u); /* CCC-S3: len[12] bound (eni<=10 proven) */
     for (u = 0u; u < n1; u++)
         len[eni++] = e1[u];
     for (u = 0u; u < n3; u++)
@@ -33594,6 +33766,10 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
                    unsigned hb, uint32_t *blen, uint32_t *bdist,
                    size_t last_m, size_t last_end, int last_rep,
                    uint32_t rep0) {
+    /* CCC-S4: the wl_ld64(src+pos) below needs pos+8<=size in-fn
+     * (caller proves pos+9<=size today; enforce locally). */
+    if (pos > size || size - pos < 8u)
+        return 0;
     int32_t q;
     uint32_t k5_flen = 0u, k5_fdist = 0u;
     uint32_t mx_blen = 0u, mx_bdist = 0u, mx_maxlen = 0u, mx_longest = 0u;
