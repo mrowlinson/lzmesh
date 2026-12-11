@@ -26853,6 +26853,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
          * G1 must then emit (proved below) else decline. est==0 and
          * non-L1 paths are byte-identical to before. */
         int h2_huf = 0;
+        int h2_actual = 0; /* FIX9-D14: measure-actual resurrect window */
         size_t raw_total = size + (size_t)LZMESH_U1_RAW_OVERHEAD;
         size_t est_total;
         if (lzmesh_u4_comp_gates_ok(ds, bo, fo)) {
@@ -26896,8 +26897,14 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             if (est_total == 0u || est_total >= raw_total)
                 goto out;
             if (raw_total - est_total < (size_t)LZMESH_K1_MARGIN) {
-                lzmesh_u37_est_margin_declined = 1; /* FULL3 */
-                goto out;
+                /* FIX9-D14: F2 packed_bits overcounts vs G1 actual
+                 * mlens on this shape (traced: data bits exact, packed
+                 * +3/+8; est992/1028 vs actual991/1025, actual margin
+                 * 5 kept by oracle at e05/e09). Do not decline on est
+                 * alone: fall through to the h2_huf emit and keep iff
+                 * ACTUAL G1 size clears the same margin below (declined
+                 * flag set only when actual also fails: FULL3 final). */
+                h2_actual = 1;
             }
             if (litc == 0u)
                 goto out;
@@ -26912,13 +26919,20 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             size_t vw;
             if (dst == NULL) {
                 /* want(): prove G1 emits via temp (want/emit agree). */
-                uint8_t *vt = (uint8_t *)malloc(est_total);
+                size_t vtcap = h2_actual ? size + 65536u : est_total;
+                uint8_t *vt = (uint8_t *)malloc(vtcap);
                 vw = 0u;
                 if (vt != NULL) {
-                    vw = lzmesh_g1_emit(vt, est_total, lit, li, tok, ti,
+                    vw = lzmesh_g1_emit(vt, vtcap, lit, li, tok, ti,
                                         len, eni, dsym, di, toks, ntok,
                                         litc, tokc, lenc, distc, ds);
                     free(vt);
+                }
+                if (h2_actual
+                    && (vw == 0u || vw >= raw_total
+                        || raw_total - vw < (size_t)LZMESH_K1_MARGIN)) {
+                    lzmesh_u37_est_margin_declined = 1; /* FULL3 */
+                    goto out;
                 }
                 if (vw == 0u)
                     goto out;
@@ -26929,6 +26943,15 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                 len, eni, dsym, di, toks, ntok, litc,
                                 tokc, lenc, distc, ds);
             if (vw == 0u) {
+                if (h2_actual)
+                    lzmesh_u37_est_margin_declined = 1; /* FULL3 */
+                need = 0u;
+                goto out;
+            }
+            if (h2_actual
+                && (vw >= raw_total
+                    || raw_total - vw < (size_t)LZMESH_K1_MARGIN)) {
+                lzmesh_u37_est_margin_declined = 1; /* FULL3 */
                 need = 0u;
                 goto out;
             }
