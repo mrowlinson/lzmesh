@@ -21124,12 +21124,54 @@ static int lzmesh_h5_genhuff_on(int level) {
 #define LZMESH_H3_B64RUN_MIN 4096u
 #define LZMESH_H3_B64END_CAP 16u
 
+/* PERFOPT29-A: 256-entry classification table, value-identical to the
+ * old range predicate for every byte (exhaustively checked): 1 exactly
+ * for [A-Z] [a-z] [0-9] '+' '/', else 0. */
+static const uint8_t lzmesh_h3_b64tab[256] = {
+    ['A'] = 1, ['B'] = 1, ['C'] = 1, ['D'] = 1, ['E'] = 1, ['F'] = 1,
+    ['G'] = 1, ['H'] = 1, ['I'] = 1, ['J'] = 1, ['K'] = 1, ['L'] = 1,
+    ['M'] = 1, ['N'] = 1, ['O'] = 1, ['P'] = 1, ['Q'] = 1, ['R'] = 1,
+    ['S'] = 1, ['T'] = 1, ['U'] = 1, ['V'] = 1, ['W'] = 1, ['X'] = 1,
+    ['Y'] = 1, ['Z'] = 1,
+    ['a'] = 1, ['b'] = 1, ['c'] = 1, ['d'] = 1, ['e'] = 1, ['f'] = 1,
+    ['g'] = 1, ['h'] = 1, ['i'] = 1, ['j'] = 1, ['k'] = 1, ['l'] = 1,
+    ['m'] = 1, ['n'] = 1, ['o'] = 1, ['p'] = 1, ['q'] = 1, ['r'] = 1,
+    ['s'] = 1, ['t'] = 1, ['u'] = 1, ['v'] = 1, ['w'] = 1, ['x'] = 1,
+    ['y'] = 1, ['z'] = 1,
+    ['0'] = 1, ['1'] = 1, ['2'] = 1, ['3'] = 1, ['4'] = 1, ['5'] = 1,
+    ['6'] = 1, ['7'] = 1, ['8'] = 1, ['9'] = 1, ['+'] = 1, ['/'] = 1
+};
+
 static int lzmesh_h3_isb64(uint8_t c)
 {
-    return (c >= (uint8_t)'A' && c <= (uint8_t)'Z')
-        || (c >= (uint8_t)'a' && c <= (uint8_t)'z')
-        || (c >= (uint8_t)'0' && c <= (uint8_t)'9')
-        || c == (uint8_t)'+' || c == (uint8_t)'/';
+    return (int)lzmesh_h3_b64tab[c];
+}
+
+/* PERFOPT29-A: SWAR b64 classification of 8 bytes (LE lanes via
+ * lzmesh_wl_ld64: lane i = byte i). Returns a mask with bit 7 of byte
+ * i set iff byte i is b64 (same predicate). Range tests set the high
+ * bit on every lane before subtracting so no borrow crosses lanes
+ * (minuends >= 128 > every lo/hi here, all <= 'z'); the high bit of x
+ * itself is masked out so bytes >= 128 never classify. Equality lanes
+ * use ((t & 0x7f..) + 0x7f..) which cannot carry across lanes (each
+ * byte sum <= 254), giving an exact per-lane zero mask. Callers must
+ * guarantee 8 readable bytes. */
+static uint64_t lzmesh_h3_b64hi(uint64_t x)
+{
+    const uint64_t highs = 0x8080808080808080ull;
+    const uint64_t low7 = 0x7f7f7f7f7f7f7f7full;
+    uint64_t m = 0u, t;
+    m |= ((x | highs) - 0x4141414141414141ull)
+        & ((0x5a5a5a5a5a5a5a5aull | highs) - (x & low7)) & ~x;
+    m |= ((x | highs) - 0x6161616161616161ull)
+        & ((0x7a7a7a7a7a7a7a7aull | highs) - (x & low7)) & ~x;
+    m |= ((x | highs) - 0x3030303030303030ull)
+        & ((0x3939393939393939ull | highs) - (x & low7)) & ~x;
+    t = x ^ (0x2b2b2b2b2b2b2b2bull);
+    m |= ~(((t & low7) + low7) | t);
+    t = x ^ (0x2f2f2f2f2f2f2f2full);
+    m |= ~(((t & low7) + low7) | t);
+    return m & highs;
 }
 
 /* Collect ends of b64-runs (length >= MIN) ending strictly inside
@@ -21145,13 +21187,55 @@ static size_t lzmesh_h3_b64ends(const uint8_t *src, size_t lo, size_t hi,
     p = lo;
     while (p < hi && n < cap) {
         size_t rs, re, len;
-        while (p < hi && !lzmesh_h3_isb64(src[p]))
-            p++;
+        /* PERFOPT29-A: two-phase skip/run scans. Phase 1 is the
+         * stock table-scalar loop bounded to 16 bytes (short runs
+         * never pay more); phase 2 (only when phase 1 consumed all
+         * 16 without a class change) is SWAR 8B steps, taken only
+         * while 8B remain to hi so loads stay inside [lo,hi);
+         * phase 3 is the scalar tail. Every phase stops at the
+         * same first class change => same rs/re/len. */
+        {
+            size_t send = (hi - p < 16u) ? hi : p + 16u;
+            while (p < send && !lzmesh_h3_isb64(src[p]))
+                p++;
+            if (p == send && p < hi) {
+                while (hi - p >= 8u) {
+                    uint64_t m = lzmesh_h3_b64hi(lzmesh_wl_ld64(src + p));
+                    if (m == 0u) {
+                        p += 8u;
+                        continue;
+                    }
+                    if (m != 0x8080808080808080ull)
+                        p += (size_t)(__builtin_ctzll(m) >> 3);
+                    break;
+                }
+                while (p < hi && !lzmesh_h3_isb64(src[p]))
+                    p++;
+            }
+        }
         if (p >= hi)
             break;
         rs = p;
-        while (p < hi && lzmesh_h3_isb64(src[p]))
-            p++;
+        {
+            size_t send = (hi - p < 16u) ? hi : p + 16u;
+            while (p < send && lzmesh_h3_isb64(src[p]))
+                p++;
+            if (p == send && p < hi) {
+                while (hi - p >= 8u) {
+                    uint64_t m = lzmesh_h3_b64hi(lzmesh_wl_ld64(src + p));
+                    if (m == 0x8080808080808080ull) {
+                        p += 8u;
+                        continue;
+                    }
+                    if (m != 0u)
+                        p += (size_t)(__builtin_ctzll(~m
+                            & 0x8080808080808080ull) >> 3);
+                    break;
+                }
+                while (p < hi && lzmesh_h3_isb64(src[p]))
+                    p++;
+            }
+        }
         re = p;
         if (re >= hi)
             break; /* runs past hi: no end in span */
