@@ -1559,10 +1559,11 @@ static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
  * below lzmesh_encode_dispatch) + stitch driver (defined after
  * lzmesh_u37_build_xq). Env LZMESH_MT_STITCH=1 only. */
 static size_t lzm_geo_shape(size_t n, int level_bare, size_t *chunk0_out);
+static size_t lzmesh_r10_period_est(const uint8_t *src, size_t n);
 static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                                       const uint8_t *src, size_t n,
                                       int level_bare, size_t chunk,
-                                      int workers);
+                                      size_t chunk0, int workers);
 /* u38 fwd decls (D2-FD5 e01 single-spike new-dist; defined at end). */
 static int lzmesh_u38_want(const uint8_t *src, size_t size, int level);
 static size_t lzmesh_u38_emit(uint8_t *dst, size_t dst_capacity,
@@ -3632,6 +3633,15 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             chunk = lzmesh_mt_geometry(src, src_size, level_bare,
                                        &chunk0);
     }
+    /* perfRAM10 Stage B: period-adaptive chunk 0 for the stitch
+     * path (chunk0 >= period + 64KiB so chunk 0's parse can take
+     * the period-distance match the stitch then extends). */
+    if (lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u && level_bare != 0
+        && chunk != 0u && chunk < src_size && chunk0 == 0u) {
+        size_t per = lzmesh_r10_period_est(src, src_size);
+        if (per > chunk && per + 1048576u < src_size)
+            chunk0 = per + 1048576u;
+    }
     if (chunk == 0u || chunk >= src_size)
         return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
                                    NULL, level);
@@ -3663,11 +3673,10 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
      * Any stitch decline falls through to the stock chunked driver
      * below with identical geometry (bytes then equal today's
      * chunked output, never routed-whole). */
-    if (lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u && level_bare != 0
-        && chunk0 == 0u) {
+    if (lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u && level_bare != 0) {
         size_t sw = lzmesh_mt_encode_stitch(dst, dst_capacity, src,
                                             src_size, level_bare, chunk,
-                                            workers);
+                                            chunk0, workers);
         if (sw != 0u)
             return sw;
     }
@@ -29115,7 +29124,7 @@ typedef struct {
 } lzmesh_r10_chunk;
 typedef struct {
     const uint8_t *src;
-    size_t n, chunk;
+    size_t n, chunk, chunk0;
     int level;
     size_t nch;
     lzmesh_r10_chunk *chunks;
@@ -29235,38 +29244,55 @@ static size_t lzmesh_r10_parse_chunk0_L5(const uint8_t *src, size_t cl,
     } while (tokcap < cl
              && lzmesh_toks_ensure(&toks, &tokcap, tokcap * 2u + 64u, cl));
     if (ntok != 0u) {
+        /* Fixpoint-style keep-best reparses at split cuts (<=3):
+         * whole-build parity for chunk-0 discovery. Cuts come
+         * from the current best stream's split even when its
+         * exact measure declines (all-literal pass-1). */
         size_t *cuts_a = NULL, ncut_a = 0u;
         size_t need_a = lzmesh_r10_measure_L5(src, cl, toks, ntok, &ze,
                                               &eb, fx, fxn, &cuts_a,
                                               &ncut_a);
-        if (need_a != 0u && ncut_a > 0u && cuts_a != NULL) {
+        int iter;
+        if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+            fprintf(stderr, "R10 chunk0 passA ntok=%zu need=%zu ncut=%zu\n",
+                    ntok, need_a, ncut_a);
+        for (iter = 0; iter < 3 && cuts_a != NULL && ncut_a > 0u; iter++) {
             lzmesh_u37_tok *toks_b = (lzmesh_u37_tok *)malloc(
                 tokcap * sizeof *toks_b);
             size_t tokcap_b = tokcap, ntok_b = 0u;
-            if (toks_b != NULL) {
-                do {
-                    ntok_b = lzmesh_u37_parse_L5(src, cl, big, small, hb,
-                                                 toks_b, tokcap_b, vis,
-                                                 cuts_a, ncut_a, 1, NULL,
-                                                 NULL, 0u);
-                    if (ntok_b != 0u)
-                        break;
-                } while (tokcap_b < cl
-                         && lzmesh_toks_ensure(&toks_b, &tokcap_b,
-                                               tokcap_b * 2u + 64u, cl));
-                if (ntok_b != 0u) {
-                    size_t need_b = lzmesh_r10_measure_L5(
-                        src, cl, toks_b, ntok_b, &ze, &eb, fx, fxn,
-                        NULL, NULL);
-                    if (need_b != 0u && need_b < need_a) {
-                        free(toks);
-                        toks = toks_b;
-                        tokcap = tokcap_b;
-                        ntok = ntok_b;
-                        toks_b = NULL;
-                    }
-                }
+            size_t *cuts_b = NULL, ncut_b = 0u, need_b = 0u;
+            if (toks_b == NULL)
+                break;
+            do {
+                ntok_b = lzmesh_u37_parse_L5(src, cl, big, small, hb,
+                                             toks_b, tokcap_b, vis,
+                                             cuts_a, ncut_a, 1, NULL,
+                                             NULL, 0u);
+                if (ntok_b != 0u)
+                    break;
+            } while (tokcap_b < cl
+                     && lzmesh_toks_ensure(&toks_b, &tokcap_b,
+                                           tokcap_b * 2u + 64u, cl));
+            if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+                fprintf(stderr, "R10 chunk0 passB it=%d ntok=%zu\n",
+                        iter, ntok_b);
+            if (ntok_b != 0u)
+                need_b = lzmesh_r10_measure_L5(src, cl, toks_b, ntok_b,
+                                               &ze, &eb, fx, fxn,
+                                               &cuts_b, &ncut_b);
+            if (need_b != 0u && (need_a == 0u || need_b < need_a)) {
+                free(toks);
+                free(cuts_a);
+                toks = toks_b;
+                tokcap = tokcap_b;
+                ntok = ntok_b;
+                need_a = need_b;
+                cuts_a = cuts_b;
+                ncut_a = ncut_b;
+            } else {
                 free(toks_b);
+                free(cuts_b);
+                break;
             }
         }
         free(cuts_a);
@@ -29389,6 +29415,94 @@ static void *lzmesh_r10_worker(void *arg)
     return NULL;
 }
 
+/* perfRAM10 Stage B: period estimate for adaptive stitch chunk 0.
+ * Mirrors lzmesh_mt_long_period's screen (win32 table over a <=4MiB
+ * prefix + strided scan) but returns the first lag passing
+ * lzmesh_mt_lag_match (>=850 permille), 0 if none. Deterministic
+ * in (src, n). */
+static size_t lzmesh_r10_period_est(const uint8_t *src, size_t n)
+{
+    enum { WIN = 32 };
+    size_t prefix, stride, i, j, tsize, tmask, result = 0u;
+    uint64_t *ttab;
+    unsigned attempts = 0u;
+    if (src == NULL || n < (size_t)(2u << 20))
+        return 0u;
+    prefix = n / 2u;
+    if (prefix > (size_t)(4u << 20))
+        prefix = (size_t)(4u << 20);
+    stride = 64u;
+    while (n / stride > 32768u)
+        stride <<= 1u;
+    tsize = (size_t)65536u;
+    while (tsize < (prefix / stride + 16384u) * 2u
+           && tsize < (size_t)(1u << 18))
+        tsize <<= 1u;
+    tmask = tsize - 1u;
+    ttab = (uint64_t *)calloc(tsize, sizeof *ttab);
+    if (ttab == NULL)
+        return 0u;
+    for (j = 0u; j + (size_t)WIN <= prefix && j < 16384u; j++) {
+        uint64_t h = lzmesh_mt_win32_hash(src + j);
+        uint64_t tag = h >> 24u;
+        size_t slot = (size_t)h & tmask;
+        unsigned pr;
+        for (pr = 0u; pr < 16u; pr++) {
+            size_t s = (slot + pr) & tmask;
+            if (ttab[s] == 0u) {
+                ttab[s] = (tag << 24u) | (uint64_t)(uint32_t)j;
+                break;
+            }
+            if ((ttab[s] >> 24u) == tag)
+                break;
+        }
+    }
+    for (j = 0u; j + (size_t)WIN <= prefix; j += stride) {
+        uint64_t h = lzmesh_mt_win32_hash(src + j);
+        uint64_t tag = h >> 24u;
+        size_t slot = (size_t)h & tmask;
+        unsigned pr;
+        for (pr = 0u; pr < 16u; pr++) {
+            size_t s = (slot + pr) & tmask;
+            if (ttab[s] == 0u) {
+                ttab[s] = (tag << 24u) | (uint64_t)(uint32_t)j;
+                break;
+            }
+            if ((ttab[s] >> 24u) == tag)
+                break;
+        }
+    }
+    for (i = prefix; i + (size_t)WIN <= n && result == 0u; i += stride) {
+        uint64_t h = lzmesh_mt_win32_hash(src + i);
+        uint64_t tag = h >> 24u;
+        size_t slot = (size_t)h & tmask;
+        size_t jj = 0u, d;
+        unsigned pr;
+        int hit = 0;
+        for (pr = 0u; pr < 16u; pr++) {
+            size_t s = (slot + pr) & tmask;
+            if (ttab[s] == 0u)
+                break;
+            if ((ttab[s] >> 24u) == tag) {
+                jj = (size_t)(ttab[s] & 0xFFFFFFull);
+                hit = 1;
+                break;
+            }
+        }
+        if (!hit || i <= jj)
+            continue;
+        d = i - jj;
+        if (d < 4096u || d > n - 32768u)
+            continue;
+        if (++attempts > 1024u)
+            break;
+        if (lzmesh_mt_lag_match(src, n, d) >= 850u)
+            result = d;
+    }
+    free(ttab);
+    return result;
+}
+
 /* Rewrite a token with provenance dropped (litrun/mlen/dist changed
  * by stitching; stale plit/plen would misprice h3_split arms). */
 static void lzmesh_r10_rewrite(lzmesh_u37_tok *t, uint32_t lit,
@@ -29422,7 +29536,7 @@ static void lzmesh_r10_iter_load(lzmesh_r10_iter *it, size_t seg_base)
 static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                                       const uint8_t *src, size_t n,
                                       int level_bare, size_t chunk,
-                                      int workers)
+                                      size_t chunk0, int workers)
 {
     lzmesh_r10_job job;
     lzmesh_u37_tok *merged = NULL;
@@ -29440,16 +29554,23 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
     job.src = src;
     job.n = n;
     job.chunk = chunk;
+    job.chunk0 = chunk0;
     job.level = level_bare;
-    job.nch = (n + chunk - 1u) / chunk;
+    if (chunk0 != 0u && chunk0 < n)
+        job.nch = 1u + (n - chunk0 + chunk - 1u) / chunk;
+    else
+        job.nch = (n + chunk - 1u) / chunk;
     if (job.nch < 2u)
         return 0u;
     job.chunks = (lzmesh_r10_chunk *)calloc(job.nch, sizeof *job.chunks);
     if (job.chunks == NULL)
         return 0u;
     for (ci = 0u; ci < job.nch; ci++) {
-        job.chunks[ci].off = ci * chunk;
-        job.chunks[ci].cl = chunk;
+        size_t off = (chunk0 != 0u && ci != 0u)
+            ? chunk0 + (ci - 1u) * chunk : ci * chunk;
+        size_t want = (chunk0 != 0u && ci == 0u) ? chunk0 : chunk;
+        job.chunks[ci].off = off;
+        job.chunks[ci].cl = want;
         if (job.chunks[ci].off + job.chunks[ci].cl > n)
             job.chunks[ci].cl = n - job.chunks[ci].off;
     }
