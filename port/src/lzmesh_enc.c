@@ -30355,7 +30355,7 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
      * tables, l5vis, journal) is rebuilt/reset at parse entry -- so
      * a fill return (on_ntok==0 without fail) retried with a grown
      * buffer reproduces the identical walk/tokens. Empirical proof:
-     * FORCE=1 census cells baking grow rounds (dense ntok>size/8)
+     * FORCE=1 census cells baking grow rounds (dense ntok>presize)
      * byte-identical to tip (REPORT gates). */
     { int p23_guard0 = p23_guard;
       size_t tokcap_cur = *tokcap_io;
@@ -30516,7 +30516,15 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * on tokcap fill, and the stock fallback below grow-retries its
      * own parse with the same buffer. want_p27 still evaluated once
      * here and shared with the dispatch. */
-    tokcap_cur = size / 8u + 16384u;
+    /* perfRAM5: divisor 8->7. Dense-class ntok/n (0.126-0.132) sits
+     * above the old 1/8 cap, so the first parse filled the buffer and
+     * paid a grow x2 + full reparse on every dense e05 encode
+     * (ST -36..-49% time when avoided). At 16B/token the larger
+     * presize costs only +18.3MiB at 64MiB on non-growing cells and
+     * lowers dense whole HWM (no grown buffer). Growth stays x2;
+     * this one allocation feeds every u37 parse site in this build
+     * and the p27 online driver (tokcap_io). */
+    tokcap_cur = size / 7u + 16384u;
     if (tokcap_cur > size)
         tokcap_cur = size;
     toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
