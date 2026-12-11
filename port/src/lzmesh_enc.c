@@ -729,17 +729,33 @@ static unsigned lzmesh_mxdeep_cap(void) {
 /* PERFRATIO2B adaptive depth (production config: r0 twin only
  * (s2 twin stock, LZMESH_MXS2OFF=1: s2 deepening measured
  * byte-identical off on battery+corpus for this config); capf=24,
- * capu=1, fire iff dist1<=128 || len1>=14): the deep walk starts
- * optimistically with cap=capf; after the first verifying candidate
- * (len1,dist1) a cheap predictor decides cap=capf (stay deep) vs
- * cap=capu (1=stock first-wins, early return before score pick).
+ * capu=1): the deep walk starts optimistically with cap=capf;
+ * after the first verifying candidate (len1,dist1) a cheap predictor
+ * decides cap=capf (stay deep) vs cap=capu (1=stock first-wins,
+ * early return before score pick).
  * Fire iff (dist1<=MXD1MAX && len1<=MXL1MAX) || len1>=MXL1MIN ||
  * (MXPRE2 && len2>len1 at the 2nd verifying candidate). Release
  * constants = production config (B1 pattern); research envs
  * LZMESH_MXCAPF/MXCAPU/MXD1MAX/MXL1MIN/MXL1MAX/MXPRE2/MXS2FULL
  * override (MXCAPF defaults to LZMESH_MXDEEP). Measured vs pristine
  * (interleaved n=36 x3 sessions): text-e01 +12.8..13.7%, mixed-e01
- * +6.7..7.7%, battery-e01 weighted 98.382% of Apple. */
+ * +6.7..7.7%, battery-e01 weighted 98.382% of Apple.
+ * READJ5 predictor rework (supersedes the dist<=128 fire leg):
+ * token-level study vs Apple bytes shows Apple's L1 MX pick is the
+ * first verifying (most-recent >=6) candidate; the deep score walk
+ * only ever deviates from Apple, helping compressed size on some
+ * inputs (repnoise/text-like) and hurting badly on periodic ones
+ * (the 41-cell e01 deep-MX viol class). New production rule:
+ *  - fire iff len1>=MXL1MIN (dist1 leg removed: MXD1MAX_N=0; the
+ *    dist<=128 leg fired exactly on the periodic hurt inputs);
+ *  - dominance accept (r0 twin): a deep winner that overrides the
+ *    first candidate is taken only if it covers strictly more than
+ *    the first pick plus the next token the stock parse would take
+ *    at pos+len1 (peeked faithfully: rep probe with recent0=len1's
+ *    dist, else stock-first MX over the merged chain incl. the
+ *    hypothetical [pos,pos+len1) stores), plus margin MXDOM_M_N.
+ *    Periodic inputs fail dominance (next stock token is long);
+ *    irregular inputs pass it (next stock token is short). */
 #ifndef LZMESH_MXCAPF_N
 #define LZMESH_MXCAPF_N 24
 #endif
@@ -747,7 +763,10 @@ static unsigned lzmesh_mxdeep_cap(void) {
 #define LZMESH_MXCAPU_N 1
 #endif
 #ifndef LZMESH_MXD1MAX_N
-#define LZMESH_MXD1MAX_N 128u
+#define LZMESH_MXD1MAX_N 0u /* READJ5: dist fire leg off (see above) */
+#endif
+#ifndef LZMESH_MXDOM_M_N
+#define LZMESH_MXDOM_M_N 16 /* READJ5 dominance margin (bytes) */
 #endif
 #ifndef LZMESH_MXL1MIN_N
 #define LZMESH_MXL1MIN_N 14u
@@ -33320,6 +33339,65 @@ lzmesh_s2_mx_link_ng(int32_t *head, int32_t *prev,
 
 /* R8 try-2: l1_rep_r0 body DELETED (elided; see fwd-decl note). */
 
+/* READJ5 dominance peek: len of the next token the stock parse would
+ * take at pos+flen after a hypothetical first-pick take (flen,fdist)
+ * at pos. Rep leg first (recent0'=fdist, len>=2 wins), else stock-first
+ * MX (newest verifying >=6, D3 shadow stop) over the merged chain:
+ * hypothetical stores [pos,pos+flen) (visited-direct + span, NOWIN)
+ * newest-first, then the live chain (skipping >=pos, already covered).
+ * 0 = stock parse emits literals there (peek miss). */
+static uint32_t lzmesh_mx_peek_first(const uint8_t *src, size_t size, size_t pos,
+                                     uint32_t flen, uint32_t fdist,
+                                     const int32_t *head, const int32_t *prev,
+                                     unsigned hb) {
+    size_t pos2 = pos + (size_t)flen;
+    uint32_t slot;
+    size_t q;
+    int32_t qq;
+    if (pos2 + 9u > size)
+        return 0u;
+    if (fdist >= 1u && pos2 >= (size_t)fdist && pos2 + 2u < size
+        && src[pos2] == src[pos2 - fdist]
+        && src[pos2 + 1u] == src[pos2 + 1u - fdist]) {
+        uint32_t rl = lzmesh_u37_extend(src, size, pos2,
+                                        pos2 - (size_t)fdist, 2u);
+        if (rl >= 2u)
+            return rl;
+    }
+    if (pos2 + LZMESH_S2_MXLOAD > size)
+        return 0u;
+    slot = lzmesh_s2_hx(lzmesh_u2_load_n(src + pos2, LZMESH_S2_MXLOAD), hb);
+    /* Hypo scan bounded to the last 64 span positions (perf: long
+     * first picks would otherwise re-hash the whole span here; the
+     * span store hashes them again right after the take). */
+    {
+        size_t qlo = (pos2 - pos > 64u) ? pos2 - 64u : pos;
+        for (q = pos2; q-- > qlo;) {
+            if (q + LZMESH_S2_MXLOAD > size)
+                continue;
+            if (lzmesh_s2_hx(lzmesh_u2_load_n(src + q, LZMESH_S2_MXLOAD), hb)
+                != slot)
+                continue;
+            if (!lzmesh_u2_head_eq(src + pos2, src + q, LZMESH_S2_MXHEAD))
+                return 0u;
+            return lzmesh_u37_extend(src, size, pos2, q, LZMESH_S2_MXHEAD);
+        }
+    }
+    qq = head[slot];
+    while (qq >= 0) {
+        size_t q2 = (size_t)qq;
+        qq = prev[q2];
+        if (q2 >= pos2 || q2 >= size)
+            break;
+        if (q2 >= pos)
+            continue;
+        if (!lzmesh_u2_head_eq(src + pos2, src + q2, LZMESH_S2_MXHEAD))
+            return 0u;
+        return lzmesh_u37_extend(src, size, pos2, q2, LZMESH_S2_MXHEAD);
+    }
+    return 0u;
+}
+
 /* R7 l1_mx_r0: s2_mx_best under elig-once + build-proven tables.
  * (R6-MIX1 mechanism, redispatched: QBR's u37_best L1 leg calls
  * the r0 pair directly instead of a top-of-best fork, so L5/L9
@@ -33364,6 +33442,7 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
     unsigned j1n = 0u; /* XL-J1CAP: visible links walked this query */
     unsigned j1h = 0u; /* WRAW10: hidden links (anti-cycle cap) */
     int k5_have = 0;
+    uint32_t mx_fdist = 0u; /* READJ5: first verifying candidate dist */
     int p11_dbg = lzmesh_wpins_s2dbg_at(pos);
     int p11_hide = (pos == last_end);
     /* R7-D2: w8 hoisted (loop-invariant pure load; no stores to src[]
@@ -33511,6 +33590,8 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
                 }
             }
         }
+        if (!mx_have)
+            mx_fdist = dist; /* READJ5: first verifying candidate */
         {   /* PERFRATIO2-A: score pick; strict > keeps nearer on
              * ties (chain order is nearest-first). */
 #if LZMESH_MXDIET
@@ -33542,6 +33623,20 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
         continue;
     }
     if (mx_have) { /* PERFRATIO2-A: deep-walk winner */
+        /* READJ5 dominance: an overriding winner is taken only if it
+         * covers more than first-pick + next stock token + margin. */
+        if (mx_bdist != mx_fdist) {
+            uint32_t pk = lzmesh_mx_peek_first(src, size, pos,
+                                               mx_first_len, mx_fdist,
+                                               head, prev, hb);
+            if ((long)mx_blen
+                <= (long)mx_first_len + (long)pk
+                    + (long)LZMESH_MXDOM_M_N) {
+                *blen = mx_first_len;
+                *bdist = mx_fdist;
+                return 1;
+            }
+        }
         *blen = mx_blen;
         *bdist = mx_bdist;
         return 1;

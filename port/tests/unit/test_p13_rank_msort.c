@@ -67,7 +67,7 @@ static void one_case(const uint32_t *freq, unsigned n, const char *tag,
 	for (i = 0u; i < n; i++)
 		a[i] = b[i] = (uint16_t)i;
 	ref_insertion(freq, a, n);
-	lzmesh_u35_rank_msort(freq, b, tmp, n);
+	lzmesh_u35_rank_msort(freq, b, tmp, n, 0); /* sym_asc=0: stock DESC order */
 	for (i = 0u; i < n; i++) {
 		if (a[i] != b[i]) {
 			(*mism)++;
