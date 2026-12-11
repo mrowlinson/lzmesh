@@ -14552,6 +14552,17 @@ static inline void p23_g6_store_big(uint32_t *big,
 }
 
 
+/* RAM7: cyclic prev[] (L1 MX chains): capacity LZMESH_RAM7_PREVCAP
+ * entries (32MiB), index masked. Identity for every parse span
+ * <= PREVCAP positions (mask is identity; same slot writes in same
+ * order with same values) — covers all battery/large cells (<=2MiB),
+ * every census cell, and all production MT geometry (chunk<=4MiB +
+ * prime<=chunk <= 8MiB positions). Beyond cap the walk sees aliased
+ * links (bounded by the stock qq>=pos break + J1caps + deep cap);
+ * output-changing there, gated vs Apple sizes in the RAM7 report. */
+#define LZMESH_RAM7_PREVCAP (1u << 23)
+#define LZMESH_RAM7_PREVMASK ((size_t)LZMESH_RAM7_PREVCAP - 1u)
+
 /* S2 MX chain link (L1 only): all writers kept, newest-first via
  * head[slot]/prev[pos]. Tail guard ins+8 (memo 8B load; tail-store
  * shape unbedded micro-open, filed LANE-S2). */
@@ -14561,7 +14572,7 @@ static void lzmesh_s2_mx_link(int32_t *head, int32_t *prev,
     if (ins + LZMESH_S2_MXLOAD <= size) {
         uint32_t s = lzmesh_s2_hx(
             lzmesh_u2_load_n(src + ins, LZMESH_S2_MXLOAD), hb);
-        prev[ins] = head[s];
+        prev[ins & LZMESH_RAM7_PREVMASK] = head[s]; /* RAM7 cyclic */
         head[s] = (int32_t)ins;
     }
 }
@@ -15078,10 +15089,10 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
             uint32_t dist, ln;
             if (qq >= pos || qq >= size)
                 break;
-            q = prev[qq];
+            q = prev[qq & LZMESH_RAM7_PREVMASK]; /* RAM7 cyclic */
 #if LZMESH_MXPREF
             if (mx_deep && q >= 0) {
-                __builtin_prefetch(&prev[q], 0, 0);
+                __builtin_prefetch(&prev[(size_t)q & LZMESH_RAM7_PREVMASK], 0, 0);
                 __builtin_prefetch(src + q, 0, 0);
             }
 #endif
@@ -30506,8 +30517,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         hb = lzmesh_u2_hash_bits(size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
             ((size_t)1u << hb) * sizeof *head);
+        /* RAM7: prev capped at PREVCAP entries (cyclic, see mx_link). */
         prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
-            (size + mt_prime) * sizeof *prev);
+            ((size + mt_prime) < (size_t)LZMESH_RAM7_PREVCAP
+                 ? (size + mt_prime)
+                 : (size_t)LZMESH_RAM7_PREVCAP) * sizeof *prev);
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
         hb = lzmesh_u2_hash_bits(size, level);
         /* FIX5/XQUAL: long-period text (TRW wikitext interleave,
@@ -32771,7 +32785,7 @@ lzmesh_s2_mx_link_ng(int32_t *head, int32_t *prev,
     uint32_t ms = lzmesh_s2_hx(
         lzmesh_u2_load_n(src + ins, LZMESH_S2_MXLOAD), hb);
     (void)size;
-    prev[ins] = head[ms];
+    prev[ins & LZMESH_RAM7_PREVMASK] = head[ms]; /* RAM7 cyclic */
     head[ms] = (int32_t)ins;
 }
 
@@ -32839,10 +32853,10 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
         uint32_t dist, ln;
         if (qq >= pos || qq >= size)
             break;
-        q = prev[qq];
+        q = prev[qq & LZMESH_RAM7_PREVMASK]; /* RAM7 cyclic */
 #if LZMESH_MXPREF
         if (mx_deep && q >= 0) {
-            __builtin_prefetch(&prev[q], 0, 0);
+            __builtin_prefetch(&prev[(size_t)q & LZMESH_RAM7_PREVMASK], 0, 0);
             __builtin_prefetch(src + q, 0, 0);
         }
 #endif
@@ -33041,13 +33055,13 @@ lzmesh_h1_l1_nowin(int32_t *head, int32_t *prev,
             uint32_t s3 = lzmesh_s2_hx(
                 lzmesh_u2_load_n(src + i + 3u, LZMESH_S2_MXLOAD),
                 hb);
-            prev[i] = head[s0];
+            prev[i & LZMESH_RAM7_PREVMASK] = head[s0]; /* RAM7 cyclic */
             head[s0] = (int32_t)i;
-            prev[i + 1u] = head[s1];
+            prev[(i + 1u) & LZMESH_RAM7_PREVMASK] = head[s1];
             head[s1] = (int32_t)(i + 1u);
-            prev[i + 2u] = head[s2];
+            prev[(i + 2u) & LZMESH_RAM7_PREVMASK] = head[s2];
             head[s2] = (int32_t)(i + 2u);
-            prev[i + 3u] = head[s3];
+            prev[(i + 3u) & LZMESH_RAM7_PREVMASK] = head[s3];
             head[s3] = (int32_t)(i + 3u);
         }
         for (; i < end; i++)
