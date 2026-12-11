@@ -1,45 +1,123 @@
-# CCDUPDEC — decoder token-body unification (dec.c x13 copies)
+# perfRAM8b — segmented SNAPSHOT storage (flat parse preserved): LANDED candidate
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccdupdec/wt/r`, branch `lanes/ccdupdec` off tip `7a3c7521b`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccdupdec/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/` writes).
-- Scope honored: `port/src/lzmesh_dec.c` only (+560/-2285 vs tip). No format, encoder, or API changes. No guard lines changed: ccimplsafety guards and CCD proof-carried sites (CCD-U1/U1-tier2/U2/U4) keep their call-site budgets verbatim; only the 13 token bodies were macro-templated.
+Branch `lanes/perfRAM8b` off tip `78d01e73f`, WT `lane-scratch/perfram8b/wt/r`.
+One file changed: `port/src/lzmesh_enc.c` (+570/−94).
 
-## Result (numbers first)
+## Verdict
 
-- Token-body copies: **13 -> 3** (`LZ_GRP_SLOT` macro, `LZ_SGL_SLOT` macro, generic loop kept specialized).
-- `lzmesh_dec.c`: 5697 -> 3972 lines (**1725 lines saved**).
-- Object code vs tip: stages S1-S3 byte-identical `lzmesh_dec.o` (sha256 `993392ca...` both sides); S4 differs in **15 bytes** (register rename w8/w9 + `nd++` reorder in relaxed new-dist leg, objdump-verified, same instruction count).
-- Gates green at every stage (details below): valid decode **308/308 cells**, malformed parity **1904/1904 pairs** (952 cases x 2 cap modes), ASan+UBSan **180/180 clean**, perf ABBA path medians **+0.00%**, `make test` **ROOT-TEST-GREEN**.
+Snapshot-only segmentation **passes all gates**: byte-identical 63,916
+cell-checks vs tip, dense ST e05 wins (−1.2%/−1.9%), MT dense64 within
+gate, snapshot-retained RAM on dense64 152.9MiB → ~0.04MiB. Unlike
+RAM8 (parse-side segmentation, +5% dense ST), parse toks stays the
+exact tip flat array; only `toks0`/`wa_best` snapshots are segmented.
 
-## Copy inventory on tip 7a3c7521b (13 bodies, DUP-1)
+## Design (deviation from brief conversion shape, measured)
 
-Variation axes found: **level = none** (bodies are level-agnostic; level only shapes encoder streams). **RAW/COMP** = fetch-mode axis (ptr-direct vs REPEAT/NULL/ss_byte selects fast/eq vs generic). **Fast/slow path** = `room>ds` fast loop vs `room==ds` eq out-of-line vs generic (`room<ds` cap partials). **Advance mode** = common `w_tot+wblk` dst cursor, but dist/bitpos cursors differ (grouped `skK` snapshots, singles live `bitpos[lk]`, relaxed local `nd` committed after loop, generic struct `lanes->l[lk].bitpos`). Sub-axes: suffix proof regime, cap semantics, recents representation (`r0..r3` scalars vs `recent[]` array), match-copy tails (U16 leg present only in grouped+relaxed), TSPEC census counters (fast grouped slots only).
+Brief offered convert-at-snapshot (memcpy chunks) or dual-write.
+Implemented stronger form: **zero-copy aliased conversion**.
 
-| # | Copy (tip lines) | Axis values | Verdict |
+- `lzmesh_snap_t`: descriptor of 4096-entry (64KiB) chunk slots over
+  the flat main array. Capture (`toks0`, wa_best-from-main) aliases
+  chunks in place — no bytes copied. wa_best-from-toks0 shares beside
+  descriptor (refcounted owned segments, RAM8 machinery pattern).
+- First retroactive write to a chunk copies that 64KiB chunk out to a
+  refcounted owned segment shared by all live snapshots aliasing it:
+  hooks are (a) `tk_set_*` touch (h3_split sea / wa_forced_split /
+  h3_multi L9 / p23_eval_sea / build tail — range-checked, rare),
+  (b) `detach_all` before main-toks reparse (fixpoint, r10, tiled
+  rollback sites), (c) `detach_range_for` before the 8 memcpy-restore
+  sites into main toks (h3 memo restore, toks_bak×2, r10×3, spendfix
+  adoption), (d) detach-all inside `toks_ensure` before realloc of
+  the aliased base. Invariant: aliased chunk bytes in flat always
+  equal snapshot bytes. COW malloc failure aborts (no decline path).
+- Readers: emit_score/spendfix/cp2 materialize chunkwise (same byte
+  volume as tip memcpy); `p15_p0_fire_snap`, gap walks, and
+  `spend_cuts_snap` (cp2 site) walk chunks with pointer-bump cursors.
+  h3_split/h3_multi/emit on main toks read flat exactly as tip.
+- Per-append crossing hooks were tried and **removed**: the branch at
+  6 `tk_init` sites cost ~+5–7% (dense16 ablation 0.934×) via
+  call-clobber/register pressure even inlined. Detach-all at reparse
+  starts makes initial parse tip-identical. Dual-write not pursued
+  (alias strictly dominates it: zero stores added).
+- r10_snap/toks_bak/cp2/spendfix-cur stay flat tip copies (single-use
+  materializations; no retained sharing available).
+- TLS registry per build thread; `out:` cleanup releases any residue.
+  `LZMESH_SNAPSTAT=1` env prints detach/saved/owned-peak counters.
+
+Snapshot traffic measured at tip first (instrumented dbg build):
+dense16 e05 toks0 copy 40.2MB×1, zero split mutations; dense64
+160.6MB×1, zero mutations; wa103/mixed4 fire spendfix + wa_best
+captures + emit scores. Alias design detach copies on those cells:
+dense/text **0 chunks**; wa103 41 chunks/2.55MB vs 3.35MB saved;
+mixed4 28 chunks/1.82MB vs 2.27MB saved. Detach volume is bounded by
+tip copy volume on every cell (each chunk copied at most once).
+
+## Gate (a) byte-identical vs tip — PASS
+
+In-process dump harness (tip vs new lib, size+FNV hash+roundtrip):
+
+| Set | Cells | Result |
+|---|---|---|
+| battery full tier 77 seeds ×188 inputs ×4 sel + 7 big inputs (dense/periodic/text16+64, wa103, mixed4; ≥8MiB ⇒ MT path) | 57,932 | 0 diffs, 0 rt fails |
+| webarchive-raw/webarchive/large tiers, 16 seeds (incl. 12MiB wrraw, MT) | 2,368 | 0 diffs |
+| p27-forced subset (`LZMESH_P27_FORCE=1`, 904 files; force verified live) | 3,616 | 0 diffs |
+| **Total** | **63,916** | |
+
+ASan+UBSan: 1,034 runs (inputs + sampled corpus, e01/e05) + p27-force
+spots (mixed4/wa103/wrraw1): 0 reports.
+
+## Gate (b) perf ABBA — PASS
+
+Method: dual-dylib in-process paired reps (alternating order), both
+slot orders run and median-of-medians reported; ≥21 reps/order.
+Box load 16–22 during runs (paired design cancels drift; slot-order
+bias observed ±1–3%, averaged out).
+
+| Cell | Δ new vs tip | Gate |
+|---|---|---|
+| ST dense16 e05 (w=1) | **−1.24%** | ≥−2% PASS |
+| ST dense64 e05 (w=1) | **−1.91%** | ≥−2% PASS |
+| MT dense64 e05 (w=0) | +1.23% (repeat run −2.84%) | ≥−3% PASS |
+| MT dense16 e05 | −1.22% | — |
+| MT dense64 e01 | +3.10% (orders −0.4/+6.6, noisy) | reported |
+| ST text16 e05 | −0.34% | parity PASS |
+| ST periodic16 e05 | −0.11% | parity PASS |
+| ST wa103 e05 (snapshot-heavy) | **−1.49%** | win PASS |
+| ST mixed4 e05 (non-gate) | +2.91% (both orders agree) | reported |
+
+## Gate (c) HWM snapshot-retained — PASS
+
+maxRSS via `/usr/bin/time -l` on port_cli (incl. equal I/O buffers):
+
+| Cell | Tip | New | Δ |
 |---|---|---|---|
-| 1-8 | Fast grouped slots x8 (3182, 3368, 3554, 3740, 3926, 4112, 4298, 4484; 186 lines each) | ptr-direct, room>ds, unchecked ld64 suffix (M72/K16), no cap leg, TSPEC on | **Mechanical**: token-diff identical modulo `KK`/`SKK`/`RT` (r3,r2,r1,r0 x2). S1 macro, S2 merged. |
-| 9 | EQ grouped macro `LZ_EQG_SLOT` (2435-2571) + 8 invokes | ptr-direct, room==ds, unchecked ld64 (M72/K16), cap leg, no TSPEC | Same body as #1-8 modulo TSPEC sites + cap leg (token-diff). S2: merged into `LZ_GRP_SLOT(KK,SKK,RT,CAPLEG,TSPEC_ON)`, literal flags fold dead legs. |
-| 10 | Relaxed group loop (4685-4931) | ptr-direct, room>ds, unchecked ld64 (M72/K16 or tier2 M16/K3), `nd` cursor, U16 leg, no dist check (entry reserves 8) | Singles-shaped with relaxed proof regime. S4: `LZ_SGL_SLOT` MODE=2. |
-| 11 | Fast singles (4942-5191) | ptr-direct, room>ds, checked suffix window+fallback, dist check, clears margins on new-dist, no U16, no cap | S3: `LZ_SGL_SLOT` MODE=0. |
-| 12 | EQ singles (in `lz_u3_replay_eq`, 2785-3054) | ptr-direct, room==ds, margin-refresh suffix (CCD-U2 budget) + checked fallback, cap leg, `mleft` decrement, `gleft=0`, no U16 | S3: `LZ_SGL_SLOT` MODE=1. |
-| 13 | Generic loop (5211-5437) | all fetch modes (REPEAT fill/ptr/ss_byte), room<ds cap partials (lit+match), bounds-first suffix, `recent[]`+helper calls after copy, no lit_f==0 skip, extra `lit_used>lit_n`/`wblk>ds` guards, C13 via function, memcpy/match_copy only | **KEEP specialized.** Divergence is real: cold-path mode/cap semantics, not mechanical. Forcing it into the singles macro would duplicate both bodies inside the macro (no savings) and risk hot-path layout. |
+| dense64 e05 | 604.7MiB | 397.4MiB | −207.3MiB |
+| dense16 e05 | 146.4MiB | 108.1MiB | −38.4MiB |
+| periodic64 e05 | 77.4MiB | 77.4MiB | 0 (presize-dominated; out of scope) |
 
-`LZ_SGL_SLOT(TOKIDX, DISTIDX, SUFFIX_MODE, CAPLEG, U16LEG, MARGIN_DEC, GLEFT_CLEAR, GLEFT_VAR)`: MODE 0=checked (fast), 1=eq margin-refresh, 2=unchecked margin (relaxed). All flags literal at the 3 invocations, so non-taken legs fold away; suffix proof regimes stay per-mode (MODE=2 unchecked only under relaxed budgets, MODE=1 margin window only under eq refresh budget, MODE=0 checked). `GLEFT_VAR` is a dummy (`margin_ok`) at GLEFT_CLEAR=0 sites so dead branches name-check in scopes without `gleft`.
+Per-site retained (dense64 e05): toks0 152.9MiB → ~0.04MiB descriptor
+(owned_peak=0, detach_chunks=0); wa_best n/a (not wa103); spendfix
+nx/cur n/a on this cell (fires on wa103-class: cur materializes from
+shared snap segments chunkwise, same bytes as tip).
 
-## Stages and gates (fail -> revert stage; none reverted)
+## Gate (d) tests — PASS
 
-| Stage | Change | dec.o vs tip | (a) valid | (b) malformed | (c) ASan | (d) perf ABBA | (e) make test |
-|---|---|---|---|---|---|---|---|
-| S1 `8be31bf3a` | 8 fast grouped slots -> `LZ_FASTG_SLOT` macro | identical | 308/308 | 1904/1904 | 180/180 | path medians +0.00% | GREEN |
-| S2 `501e08450` | fast+EQ grouped -> one `LZ_GRP_SLOT` | identical | 308/308 | 1904/1904 | 180/180 | path medians +0.00% | GREEN |
-| S3 `c63392d71` | fast+EQ singles -> `LZ_SGL_SLOT` MODE=0/1 | identical | 308/308 | 1904/1904 | 180/180 | path medians +0.00% | GREEN |
-| S4 `7ace94da2` | relaxed loop -> `LZ_SGL_SLOT` MODE=2 | 15 bytes (regrename/reorder) | 308/308 | 1904/1904 | 180/180 | path medians +0.00% | GREEN |
+`make test` (scratch BUILDDIR): ROOT-TEST-GREEN. `make -C port unit`:
+rc=0, all pass.
 
-Gate definitions (harness in scratch `gate.py`/`perf2.py`/`decbench2.c`, oracle = fresh `oracle_probe` build from `port/tests/battery/oracle_probe.c`):
+## Gate (e) conversion cost vs copies saved — PASS
 
-- (a) 77 inputs (text/rand/zeros/patterns/mixed/records/sparse/sequences/alphas + 3 bench corpus; sizes 1B-256KiB incl. 64KiB block edges) x levels e00/e01/e05/e09 = **308 cells**. Per cell: candidate decodes own stream (exact walk cap and slack cap), candidate decodes Apple oracle stream (slack and exact cap), Apple decoder decodes candidate stream. Byte-equal to original required.
-- (b) 952 mutated streams (truncations, byte flips, zero-runs, append-garbage, deletions; from candidate+oracle encodings of 18 inputs x 4 levels) x 2 cap modes (orig+1024, 37) = **1904 pairs**. Candidate rc+stdout compared to tip binary per pair.
-- (c) ASan+UBSan (`-fsanitize=address,undefined -fno-sanitize-recover=all`) on 160 malformed runs + 20 valid decodes per stage; rc in {0,10} and empty sanitizer stderr required.
-- (d) ABBA rotating `decbench2` (pre-encoded streams, dec-only reps, `taskpolicy` P-core pin; host load ~21/18cpu during runs): 15 invocations/side x 31 reps = 465 samples/cell/side, per-rep paired median ratios, levels 0/1/5/9 x cap modes slack64/exact. Per-path medians (text-256k/mixed-128k/zeros-64k): **+0.00% every stage**; worst cell +0.87% (within identical-binary control noise: base-vs-copy control showed path medians +0.00%, worst cell +2.07%). Zeros cells are timer-floor, recorded not gated.
-- (e) root `make test` (port unit suite + CLI smoke): ROOT-TEST-GREEN every stage. Census config `-DTSPEC_CENSUS -DT9D5_D_COUNT` syntax-clean on final tree.
+Conversion is zero-copy (alias); detach copies ≤ tip snapshot copies
+on every measured cell (dense/text: 0 vs 40–153MiB saved). Not
+rejected; line continues.
 
-CCDUPECDONE copies=13->3 linesSaved=1725 decident=308 malformed=1904 perf=PASS
+## Notes
+
+- Presize RAM (dense64 main 146MiB) untouched — snapshot-only scope.
+  RAM8's presize win requires parse-side segmentation (perf-rejected).
+- mixed4 ST +2.91% is the one negative non-gate cell; wa103.bin
+  (the wa103-class gate cell) wins −1.49%.
+- This REPORT.md replaces tip's ccdupdec report in this branch
+  (lane-report slot per brief); ccdupdec content remains in git history.
+
+RAM8BDONE verdict=landed snapcopy=153MiB-dense64-copy-eliminated(0-detach) hwmSnapDense64=0.04MiB(tip152.9) byteident=63916 perf=PASS-ST-dense-wins-MT-within-gate
