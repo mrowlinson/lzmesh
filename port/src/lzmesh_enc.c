@@ -23412,6 +23412,15 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * port cut; memo 24/24 short-prospective cuts are NEW,
                  * 0 REP, in 800+ rows; subsumes L1-REP exemption). */
                 cut = 1;
+            } else if (level == 5 && !seacut && !pmb_join
+                && S_new + cn_max == M
+                && (size_t)Cb_new + (size_t)lit_next == (size_t)B) {
+                /* FIX14-D20: max-arm equality twin: S+cnmax==M with
+                 * Cb+lit_next==B (next sea exactly exhausts lit
+                 * budget). Oracle cuts before next (s205 wrraw4 blk11
+                 * pos717600 lit2 mlen16/9 d625); census EQ joins
+                 * 44/44 sit at Cb+lit==B-1, cuts 2/2 at ==B. */
+                cut = 1;
             }
             if (cut) {
                 if (nb + 1u >= cap) {
