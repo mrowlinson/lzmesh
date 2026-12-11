@@ -35704,7 +35704,7 @@ static size_t lzmesh_u37_parse_w(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset();
+        lzmesh_g6_vreset(hb);
     }
     /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
     if (prime != 0u) {
