@@ -23831,7 +23831,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * 0 fires on CUTBEFORE/MINT in boundcensus). */
             int pmb_join = (toks[i + 1u].is_new
                 && Cb_new + cn > M && Cb_new + cn <= M + 4u
-                && (size_t)Cb_new + (size_t)lit_next <= B /* FIX16-D22: prospective lit (FIX13/FIX14 lit_next mirror): s205-wrtwq311 blk18 Cb=B-1 plit3>lit0 Cb+plit=B+2, oracle cuts (pmb false-join suppressed max arm M+4); ident pmb sites prosp-exceed 0/25 */
+                && (size_t)Cb_new + (size_t)lit_next < B /* FIX33-D39: pmb lit gate strict (was <=B; FIX16-D22 prosp lit kept): oracle cuts at Cb+plit==B (D39 ORIG blk33 Cb62447 plit1 S+cnmax=M+1; s56-wrtwq311 blk46 Cb62447 plit1; FIX14 eq arm cuts the same sum); ident pmb joins all Cb+plit<=B-1 (harvest 31/31); s205 Cb+plit=B+2 still fails */
                 && ((size_t)B - (size_t)Cb_new
                         > (size_t)toks[i + 1u].litrun
                     || (toks[i + 1u].mlen >= 40u
@@ -23850,6 +23850,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 cut = 1;
             } else if (!seacut && level == 5
                 && (size_t)Cb_new + (size_t)toks[i + 1u].litrun == (size_t)B - 1u
+                && toks[i + 1u].litrun == 1u /* FIX33-D39: VTK5 bed lit1/cn7/Cb=B-2 (s46alpha blk8 Cb62446 cn7 nlit1); D39 MIN lit2/cn8/Cb=B-3 oracle joins (cut after next tok via max arm) */
                 && S_new + cn == M - 1u
                 && toks[i + 1u].is_new && toks[i].is_new
                 && toks[i].mlen <= 7u
@@ -26395,7 +26396,7 @@ static int p23_takeend_eval(p23_ctx *C, const lzmesh_u37_tok *prev,
         seacut = 1;
     pmb_join = (cur->is_new
         && Cb_new + cn > M && Cb_new + cn <= M + 4u
-        && (size_t)Cb_new + (size_t)lit_next <= B /* FIX16-D22 tip mirror */
+        && (size_t)Cb_new + (size_t)lit_next < B /* FIX33-D39 mirror: pmb strict */
         && ((size_t)B - (size_t)Cb_new > (size_t)cur->litrun
             || (cur->mlen >= 40u
                 && (size_t)B - (size_t)Cb_new >= 1u))) ? 1 : 0;
@@ -26424,6 +26425,7 @@ static int p23_takeend_eval(p23_ctx *C, const lzmesh_u37_tok *prev,
         cut = 1; /* FIX14-D20 tip mirror (level==5 implicit: online L5 only) */
     } else if (!seacut
         && (size_t)Cb_new + (size_t)cur->litrun == (size_t)B - 1u
+        && cur->litrun == 1u /* FIX33-D39 mirror */
         && S_new + cn == M - 1u
         && cur->is_new && prev->is_new
         && prev->mlen <= 7u
