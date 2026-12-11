@@ -1116,13 +1116,11 @@ static int lzmesh_u4_pm_pass(const uint32_t *freq, unsigned nsym, unsigned L,
      * the exact Kraft gate in build -> caller rolls back to RAW (S5.5).
      * Unreachable via mode_trivial all-equal->REPEAT in any case. */
     if (n == 1u) {
-        for (i = 0; i < nsym; i++)
-            lens[i] = 0u;
+        memset(lens, 0, nsym); /* ccimplineff I07: was hand zero loop */
         lens[idx[m]] = 1u;
         return 1;
     }
-    for (i = 0; i < nsym; i++)
-        lens[i] = 0u;
+    memset(lens, 0, nsym); /* ccimplineff I07: was hand zero loop */
     if (nsym > 256u)
         return 0;
     {
@@ -1132,8 +1130,7 @@ static int lzmesh_u4_pm_pass(const uint32_t *freq, unsigned nsym, unsigned L,
         unsigned nlc[32];
         unsigned cap = 2u * n - 2u;
         unsigned dcur, k;
-        for (dcur = 0; dcur < L; dcur++)
-            nlc[dcur] = 0u;
+        memset(nlc, 0, (size_t)L * sizeof nlc[0]); /* ccimplineff I07 */
         for (i = 0; i < n; i++) { /* lists[0] = sorted singletons */
             items[3u * i] = freq[idx[m + i]];
             items[3u * i + 1u] = LZMESH_U4_PM_EMPTY;
@@ -1174,9 +1171,9 @@ static int lzmesh_u4_pm_pass(const uint32_t *freq, unsigned nsym, unsigned L,
             }
             nlc[dcur] = c;
         }
-        for (d = 0; d < L; d++) /* selection bitmaps clear */
-            for (k = 0; k < bs; k++)
-                sel[bs * d + k] = 0u;
+        /* ccimplineff I07: selection bitmaps clear (was nested loop;
+         * levels are contiguous: L rows of bs bytes). */
+        memset(sel, 0, (size_t)L * bs);
         for (k = 0; k < nlc[L - 1u]; k++) /* top level: all selected */
             sel[bs * (L - 1u) + k] = 1u;
         d = L;
