@@ -2723,7 +2723,10 @@ static int lzmesh_mt_run_chunk(lzmesh_mt_job *j, size_t ci) {
     int attempt;
     if (cl > j->chunk)
         cl = j->chunk;
-    cap = cl + cl / 8u + 65536u;
+    /* RAM3: staging cap shrunk (was cl+cl/8+64KiB). Still >= the
+     * raw-emit bound for a chunk, so attempt 0 succeeds (retries 0
+     * on the matrices) and no cap-dependent emit branch flips. */
+    cap = cl + cl / 64u + 4096u;
     for (attempt = 0; attempt < 6; attempt++) {
         uint8_t *nb = (uint8_t *)realloc(buf, cap);
         if (nb == NULL) {
@@ -14187,9 +14190,34 @@ static inline void p23_jw32w(uint32_t *arr, size_t idx,
     p23_jpush(tbl, (uint32_t)idx, arr[idx]);
     arr[idx] = v;
 }
+/* RAM3: l5vis is bit-packed (1 bit/pos, was 1B/pos). All writes are
+ * set-1 marks (landings/span/peeks), reads are boolean gates in the
+ * i4/p23 catch-up windows; the p23 journal never pushes l5vis olds
+ * (p23_jw8d is a pure set-1, the tbl-2 undo arm is dead), so marks
+ * stay monotone exactly as with bytes. Span fills use the word-wise
+ * range set (store fns never read l5vis, so hoisting the fill after
+ * the store loop preserves values). vis remains 1B/pos: its clear
+ * loops + backward-walk bit reads measured over the ST guardrail
+ * (text16-e09/incomp16-e05) in scratch prototypes -- see REPORT. */
+static inline int lzm_l5v_get(const unsigned char *b, size_t i)
+{
+    return (int)((b[i >> 3] >> (i & 7u)) & 1u);
+}
+static inline void lzm_l5v_set(unsigned char *b, size_t i, int v)
+{
+    if (v) b[i >> 3] |= (unsigned char)(1u << (i & 7u));
+    else b[i >> 3] &= (unsigned char)~(1u << (i & 7u));
+}
+static inline void lzm_l5v_range_set(unsigned char *b, size_t lo, size_t hi)
+{
+    size_t i = lo;
+    while (i < hi && (i & 7u)) { b[i >> 3] |= (unsigned char)(1u << (i & 7u)); i++; }
+    while (i + 8u <= hi) { b[i >> 3] = 0xFFu; i += 8u; }
+    while (i < hi) { b[i >> 3] |= (unsigned char)(1u << (i & 7u)); i++; }
+}
 static inline void p23_jw8d(unsigned char *arr, size_t idx)
 {
-    arr[idx] = 1u;
+    arr[idx >> 3] |= (unsigned char)(1u << (idx & 7u));
 }
 static void p23_jundo_to(size_t mark)
 {
@@ -14202,7 +14230,7 @@ static void p23_jundo_to(size_t mark)
         else if ((e.key & 3u) == 1u)
             p23_jrn_small[eidx] = e.old;
         else if ((e.key & 3u) == 2u)
-            p23_jrn_l5vis[eidx] = (unsigned char)e.old;
+            lzm_l5v_set(p23_jrn_l5vis, eidx, (int)(e.old & 1u));
         else
             lzmesh_g6_vbits[eidx >> 3] = (unsigned char)e.old;
     }
@@ -15949,7 +15977,7 @@ static void lzmesh_i4_windows(int32_t *head, int32_t *prev,
          * port-only candidates. NULL l5vis (dead u37_parse L5 arms)
          * keeps stock stores. */
         else if (nextv - i <= (size_t)(LZMESH_H1_WIN_GEN - 1u)
-                 && (l5vis == NULL || l5vis[i]))
+                 && (l5vis == NULL || lzm_l5v_get(l5vis, i)))
             lzmesh_u37_g6_store_big(big, src, size, i, hb);
     }
 }
@@ -15967,34 +15995,25 @@ lzmesh_i4_flush(int32_t *head, int32_t *prev,
     if (p->pmok) {
         lzmesh_u37_g6_store(big, small, src, size, p->pm, hb);
         if (l5vis != NULL && p->pm < size)
-            l5vis[p->pm] = 1u; /* WA4-VISWIN5 mark */
+            lzm_l5v_set(l5vis, p->pm, 1); /* WA4-VISWIN5 mark */
         p->pmok = 0;
     }
     if (p->pok) {
         /* M9E-SPANFLUSH: phi+7<=size proves every i+8<=size (max i =
          * phi-1); empty spans run 0 iters either way. */
-        /* PERFOPT30-A: l5vis NULL test hoisted out of the span loops
-         * (same per-i write order: store(i), then l5vis[i]=1). */
+        /* PERFOPT30-A: l5vis NULL test hoisted out of the span loops.
+         * RAM3: bit-fill hoisted after the store loop (stores never
+         * read l5vis; same final marks). */
         if (p->phi + 7u <= size) {
-            if (l5vis != NULL) {
-                for (i = p->plo; i < p->phi; i++) {
-                    lzmesh_u37_g6_store_ng(big, small, src, i, hb);
-                    l5vis[i] = 1u; /* WA4-VISWIN5 mark */
-                }
-            } else {
-                for (i = p->plo; i < p->phi; i++)
-                    lzmesh_u37_g6_store_ng(big, small, src, i, hb);
-            }
+            for (i = p->plo; i < p->phi; i++)
+                lzmesh_u37_g6_store_ng(big, small, src, i, hb);
+            if (l5vis != NULL)
+                lzm_l5v_range_set(l5vis, p->plo, p->phi);
         } else {
-            if (l5vis != NULL) {
-                for (i = p->plo; i < p->phi; i++) {
-                    lzmesh_u37_g6_store(big, small, src, size, i, hb);
-                    l5vis[i] = 1u; /* WA4-VISWIN5 mark */
-                }
-            } else {
-                for (i = p->plo; i < p->phi; i++)
-                    lzmesh_u37_g6_store(big, small, src, size, i, hb);
-            }
+            for (i = p->plo; i < p->phi; i++)
+                lzmesh_u37_g6_store(big, small, src, size, i, hb);
+            if (l5vis != NULL)
+                lzm_l5v_range_set(l5vis, p->plo, p->phi);
         }
         p->pok = 0;
     }
@@ -16099,7 +16118,7 @@ static void p23_i4_windows(int32_t *head, int32_t *prev,
          * port-only candidates. NULL l5vis (dead u37_parse L5 arms)
          * keeps stock stores. */
         else if (nextv - i <= (size_t)(LZMESH_H1_WIN_GEN - 1u)
-                 && (l5vis == NULL || l5vis[i]))
+                 && (l5vis == NULL || lzm_l5v_get(l5vis, i)))
             p23_g6_store_big(big, src, size, i, hb);
     }
 }
@@ -16119,7 +16138,7 @@ p23_i4_flush(int32_t *head, int32_t *prev,
             if (jon)
                 p23_jw8d(l5vis, p->pm);
             else
-                l5vis[p->pm] = 1u;
+                lzm_l5v_set(l5vis, p->pm, 1);
         } /* WA4-VISWIN5 mark */
         p->pmok = 0;
     }
@@ -16127,25 +16146,15 @@ p23_i4_flush(int32_t *head, int32_t *prev,
         /* M9E-SPANFLUSH: phi+7<=size proves every i+8<=size (max i =
          * phi-1); empty spans run 0 iters either way. */
         if (p->phi + 7u <= size) {
-            for (i = p->plo; i < p->phi; i++) {
+            for (i = p->plo; i < p->phi; i++)
                 p23_g6_store_ng(big, small, src, i, hb);
-                if (l5vis != NULL) {
-                    if (jon)
-                        p23_jw8d(l5vis, i);
-                    else
-                        l5vis[i] = 1u;
-                } /* WA4-VISWIN5 mark */
-            }
+            if (l5vis != NULL)
+                lzm_l5v_range_set(l5vis, p->plo, p->phi);
         } else {
-            for (i = p->plo; i < p->phi; i++) {
+            for (i = p->plo; i < p->phi; i++)
                 p23_g6_store(big, small, src, size, i, hb);
-                if (l5vis != NULL) {
-                    if (jon)
-                        p23_jw8d(l5vis, i);
-                    else
-                        l5vis[i] = 1u;
-                } /* WA4-VISWIN5 mark */
-            }
+            if (l5vis != NULL)
+                lzm_l5v_range_set(l5vis, p->plo, p->phi);
         }
         p->pok = 0;
     }
@@ -19506,7 +19515,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     memcpy(recsnap, recent, sizeof recent);
     /* WA4-VISWIN5: persistent visited bitmap (landings/span/peeks)
      * gating catch-up window stores at drain time. */
-    unsigned char *l5vis = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+    unsigned char *l5vis = (unsigned char *)calloc(size > 0u ? (size + 7u) / 8u : 1u, 1u);
     if (l5vis == NULL) {
         lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
         return 0;
@@ -19531,7 +19540,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     lzmesh_u37_g6_store(big, small, src, size, prime, hb);
     if (size > 0u)
-        l5vis[prime] = 1u; /* WA4-VISWIN5 mark */
+        lzm_l5v_set(l5vis, prime, 1); /* WA4-VISWIN5 mark */
     while (pos < size) {
         uint32_t clen = 0u, cdist = 0u;
         int chave, cis_rep = 0;
@@ -19615,7 +19624,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
          * BLKSTART_MISS chave=1 sites; L9 twin unchanged). */
         (void)lg4_firsttake;
         if (chave)
-            l5vis[pos] = 1u; /* WA4-VISWIN5 mark (chave probe) */
+            lzm_l5v_set(l5vis, pos, 1); /* WA4-VISWIN5 mark (chave probe) */
         if (chave) { /* WRAW16-PROV: first-hit candidate (pre-lazy) */
             pv_have = 1;
             pv_lit = globrun;
@@ -19679,7 +19688,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             /* H1: visited-direct before n1 peek (A4 36/36 immediate).
              * Peek itself stores nothing (read-only). */
             lzmesh_u37_g6_store(big, small, src, size, pos, hb);
-            l5vis[pos] = 1u; /* WA4-VISWIN5 mark */
+            lzm_l5v_set(l5vis, pos, 1); /* WA4-VISWIN5 mark */
             pre_stored = 1;
             /* +1 probes share one w8 (T5E5-E). Tier-7 implied for h1
              * (I4 FIX-A gate folded, always passes). */
@@ -19853,7 +19862,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                         && (small[vh3] == 0xFFFFFFFFu || pos - small[vh3] >= 65536u || vcd == 0u))
                         small[vh3] = (uint32_t)pos;
                 }
-                l5vis[pos] = 1u; /* WA4-VISWIN5 mark */
+                lzm_l5v_set(l5vis, pos, 1); /* WA4-VISWIN5 mark */
             }
             if (pos + step > size)
                 step = size - pos;
@@ -19950,7 +19959,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                     lzmesh_u37_g6_store(big, small, src, size,
                                         k2e.pm, hb);
                                         if (k2e.pm < size)
-                                            l5vis[k2e.pm] = 1u; /* WA4-VISWIN5 mark */
+                                            lzm_l5v_set(l5vis, k2e.pm, 1); /* WA4-VISWIN5 mark */
                     k2e.pmok = 0;
                 }
                 if (!lzmesh_k2_append(&k2q, &k2e)) {
@@ -19963,7 +19972,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 if (!chal_win && !pre_stored && !cis_rep) {
                     lzmesh_u37_g6_store(big, small, src, size, (j4_hit ? j4_qpos : m),
                                         hb);
-                    l5vis[(j4_hit ? j4_qpos : m)] = 1u; /* WA4-VISWIN5 mark */
+                    lzm_l5v_set(l5vis, (j4_hit ? j4_qpos : m), 1); /* WA4-VISWIN5 mark */
                 }
                 {
                     lzmesh_i4_pend k2e;
@@ -19984,7 +19993,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                         lzmesh_u37_g6_store(big, small, src, size,
                                             k2e.pm, hb);
                                             if (k2e.pm < size)
-                                                l5vis[k2e.pm] = 1u; /* WA4-VISWIN5 mark */
+                                                lzm_l5v_set(l5vis, k2e.pm, 1); /* WA4-VISWIN5 mark */
                         k2e.pmok = 0;
                     }
                     if (!lzmesh_k2_append(&k2q, &k2e)) {
@@ -29402,7 +29411,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
     memcpy(recsnap, recent, sizeof recent);
     /* WA4-VISWIN5: persistent visited bitmap (landings/span/peeks)
      * gating catch-up window stores at drain time. */
-    unsigned char *l5vis = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+    unsigned char *l5vis = (unsigned char *)calloc(size > 0u ? (size + 7u) / 8u : 1u, 1u);
     if (l5vis == NULL) {
         lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
         return 0;
@@ -29419,7 +29428,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     p23_g6_store(big, small, src, size, 0u, hb);
     if (size > 0u)
-        { l5vis[0] = 1u; }
+        { lzm_l5v_set(l5vis, 0, 1); }
 
     (void)cuts; (void)cutraw; (void)ncut;
     /* RAM2: blocked b64 prefix (BS=64): (size/64+2)*4B live for the
@@ -29655,7 +29664,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
          * BLKSTART_MISS chave=1 sites; L9 twin unchanged). */
         (void)lg4_firsttake;
         if (chave)
-            { l5vis[pos] = 1u; }
+            { lzm_l5v_set(l5vis, pos, 1); }
         if (chave) { /* WRAW16-PROV: first-hit candidate (pre-lazy) */
             pv_have = 1;
             pv_lit = globrun;
@@ -29719,7 +29728,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
             /* H1: visited-direct before n1 peek (A4 36/36 immediate).
              * Peek itself stores nothing (read-only). */
             p23_g6_store(big, small, src, size, pos, hb);
-            { l5vis[pos] = 1u; }
+            { lzm_l5v_set(l5vis, pos, 1); }
             pre_stored = 1;
             /* +1 probes share one w8 (T5E5-E). Tier-7 implied for h1
              * (I4 FIX-A gate folded, always passes). */
@@ -29893,7 +29902,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                         && (small[vh3] == 0xFFFFFFFFu || pos - small[vh3] >= 65536u || vcd == 0u))
                         p23_jw32w(small, vh3, 1u, (uint32_t)pos);
                 }
-                { l5vis[pos] = 1u; }
+                { lzm_l5v_set(l5vis, pos, 1); }
             }
             if (pos + step > size)
                 step = size - pos;
@@ -30060,7 +30069,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                     p23_g6_store(big, small, src, size,
                                         k2e.pm, hb);
                                         if (k2e.pm < size)
-                                            { l5vis[k2e.pm] = 1u; }
+                                            { lzm_l5v_set(l5vis, k2e.pm, 1); }
                     k2e.pmok = 0;
                 }
                 if (!lzmesh_k2_append(&k2q, &k2e)) {
@@ -30073,7 +30082,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                 if (!chal_win && !pre_stored && !cis_rep) {
                     p23_g6_store(big, small, src, size, (j4_hit ? j4_qpos : m),
                                         hb);
-                    { l5vis[(j4_hit ? j4_qpos : m)] = 1u; }
+                    { lzm_l5v_set(l5vis, (j4_hit ? j4_qpos : m), 1); }
                 }
                 {
                     lzmesh_i4_pend k2e;
@@ -30094,7 +30103,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                         p23_g6_store(big, small, src, size,
                                             k2e.pm, hb);
                                             if (k2e.pm < size)
-                                                { l5vis[k2e.pm] = 1u; }
+                                                { lzm_l5v_set(l5vis, k2e.pm, 1); }
                         k2e.pmok = 0;
                     }
                     if (!lzmesh_k2_append(&k2q, &k2e)) {
