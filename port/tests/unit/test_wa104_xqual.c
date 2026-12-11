@@ -37,8 +37,14 @@
 /* 1585297 was whole-stream; 8MiB fixture now takes deterministic
  * MT chunked path (geometry f(n,level)): 1589974 (+0.06% vs Apple
  * 1589026). LZMESH_MT_DISABLE=1 reproduces 1585297 exactly. S2 output
- * on this shape is identical to tip (pin drift pre-existing). */
-#define PIN_XQ_NF_HTML8M_E05 1589974u
+ * on this shape is identical to tip (pin drift pre-existing).
+ * PERFMTGEO re-pin: e05@8MiB geometry changed (chunk floor 256KiB ->
+ * 2MiB, prime cap 4MiB abs -> <=chunk) per MT sweep (old geometry at
+ * 8MiB: p8m-e09 x0.59 speed, +118% size vs whole; new: all matrix
+ * cells >=1.33x whole, weighted size +0.01%). Measured out=1584895
+ * (-5079 B vs old pin) under production defaults; deterministic
+ * MT geometry (workers-invariant, compat-verified at lane end). */
+#define PIN_XQ_NF_HTML8M_E05 1584895u
 #define PIN_XQ_NF_TILE2M_E05 149972u
 
 /* Untouched-level exact pins on the fire fixture. PERFRATIO3

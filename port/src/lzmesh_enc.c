@@ -65,13 +65,26 @@
  * window cap). Pmax is clamped to the 4MiB max chunk so prime
  * insert work stays within one chunk of bytes. e00 is litonly
  * (no finder), so its 64KiB prime value is documentary only. */
-#define LZMESH_MT_THRESHOLD (8u << 20) /* >=8MiB: chunked path */
-#define LZMESH_MT_CHUNK_MIN (256u << 10)
+#define LZMESH_MT_THRESHOLD (8u << 20) /* >=8MiB: chunked path (e00/e01/e05) */
+#define LZMESH_MT_THRESHOLD_E09 (8u << 20) /* e09 threshold (per-level, PERFMTGEO) */
+/* PERFMTGEO policy (sweep W/results): chunk floor 2MiB + prime<=chunk.
+ * Was floor 256KiB + prime absolute 4MiB: at 8-16MiB sizes prime insert
+ * work reached 8-16x chunk bytes (p16m-e09 MT x0.88 vs whole) and
+ * 256KiB chunks lost cross-boundary matches (p8m-e09 size +118%,
+ * texttile16-e05 +348% vs whole). Floor 2MiB + relative prime cap
+ * (below) bounds prime/chunk at 1 and keeps >=4 chunks at threshold. */
+#define LZMESH_MT_CHUNK_MIN (2u << 20)
 #define LZMESH_MT_CHUNK_MAX (4u << 20)
 #define LZMESH_MT_SNAP (256u << 10)
 #define LZMESH_MT_WORKERS_MAX 8u
 #define LZMESH_MT_PRIME_E00 (64u << 10)
 #define LZMESH_MT_PRIME_MAX (4u << 20)
+/* Prime relative cap (PERFMTGEO): permille of chunk; 0 = off (absolute
+ * cap only). When on, effective cap = min(abs, max(chunk*rel/1000,
+ * REL_FLOOR)). Bounds prime insert work per chunk relative to chunk
+ * parse work (was up to 8x chunk bytes at 512KiB geometry). */
+#define LZMESH_MT_PRIME_REL_PERMILLE 1000u /* prime <= chunk (PERFMTGEO) */
+#define LZMESH_MT_PRIME_REL_FLOOR (256u << 10)
 #define LZMESH_MT_TRANSIENT_BUDGET (1024u << 20) /* sizing guard */
 static _Thread_local int lzmesh_mt_nonfirst = 0;
 static _Thread_local size_t lzmesh_mt_prime_len = 0;
@@ -2597,7 +2610,8 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
 
 /* === PERFMT2: deterministic chunked MT driver (lanes/perfMt1) ===
  * Chunk geometry = f(n, level, input scan) only, never worker count:
- * chunk = clamp(n/32, 256KiB, 4MiB) snapped to 256KiB multiples;
+ * chunk = clamp(n/32, 2MiB, 4MiB) snapped to 256KiB multiples
+ * (PERFMTGEO floor; prime cap <= chunk, see constants above);
  * a long-range-repeat guard may raise chunk to 4MiB. Per-chunk
  * buffers are indexed and concatenated in order (END stripped per
  * chunk, one final END), so output bytes are identical for any
@@ -2628,7 +2642,12 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *   LZMESH_MT_DISABLE=1    force whole-stream path
  *   LZMESH_MT_CHUNK=<n>    force chunk size (forces chunked path
  *                          below 8MiB too; test/bench use only)
- *   LZMESH_MT_WORKERS=<n>  force worker count (clamped 1..8) */
+ *   LZMESH_MT_WORKERS=<n>  force worker count (clamped 1..8)
+ *   LZMESH_MT_THRESHOLD=<n> per-encode threshold override (bytes)
+ *   LZMESH_MT_CHUNK_MIN=<n> chunk floor override (bytes)
+ *   LZMESH_MT_PRIME_MAX=<n> prime absolute cap override (bytes)
+ *   LZMESH_MT_PRIME_REL=<n> prime relative cap, permille of chunk
+ *   LZMESH_MT_PRIME_REL_FLOOR=<n> relative-cap floor (bytes) */
 typedef struct lzmesh_mt_job {
     const uint8_t *src;
     size_t n;
@@ -2643,9 +2662,50 @@ typedef struct lzmesh_mt_job {
     int fail;
 } lzmesh_mt_job;
 
+static unsigned long long lzmesh_mt_env_u64(const char *name);
+
 static size_t lzmesh_mt_prime_max(int level_bare) {
+    unsigned long long e = lzmesh_mt_env_u64("LZMESH_MT_PRIME_MAX");
+    if (e != 0u && level_bare != 0)
+        return (size_t)e;
     return level_bare == 0 ? (size_t)LZMESH_MT_PRIME_E00
                            : (size_t)LZMESH_MT_PRIME_MAX;
+}
+
+/* Effective prime cap: absolute cap, optionally bounded relative to
+ * chunk size (permille) with a floor. Geometry stays f(n, level)
+ * only; the relative term depends on chunk = f(n, level) too. */
+static size_t lzmesh_mt_prime_cap(int level_bare, size_t chunk) {
+    size_t cap = lzmesh_mt_prime_max(level_bare);
+    unsigned long long rel = lzmesh_mt_env_u64("LZMESH_MT_PRIME_REL");
+    unsigned long long fl;
+    size_t relcap, floorb;
+    if (rel == 0u)
+        rel = (unsigned long long)LZMESH_MT_PRIME_REL_PERMILLE;
+    if (rel == 0u || level_bare == 0)
+        return cap;
+    if (rel > 1000000ull)
+        rel = 1000000ull;
+    relcap = (chunk / 1000u) * (size_t)rel
+        + ((chunk % 1000u) * (size_t)rel) / 1000u;
+    fl = lzmesh_mt_env_u64("LZMESH_MT_PRIME_REL_FLOOR");
+    floorb = fl != 0u ? (size_t)fl : (size_t)LZMESH_MT_PRIME_REL_FLOOR;
+    if (relcap < floorb)
+        relcap = floorb;
+    return relcap < cap ? relcap : cap;
+}
+
+static size_t lzmesh_mt_threshold_for(int level_bare) {
+    unsigned long long e = lzmesh_mt_env_u64("LZMESH_MT_THRESHOLD");
+    if (e != 0u)
+        return (size_t)e;
+    return level_bare == 9 ? (size_t)LZMESH_MT_THRESHOLD_E09
+                           : (size_t)LZMESH_MT_THRESHOLD;
+}
+
+static size_t lzmesh_mt_chunk_min_for(void) {
+    unsigned long long e = lzmesh_mt_env_u64("LZMESH_MT_CHUNK_MIN");
+    return e != 0u ? (size_t)e : (size_t)LZMESH_MT_CHUNK_MIN;
 }
 
 static int lzmesh_mt_run_chunk(lzmesh_mt_job *j, size_t ci) {
@@ -2669,7 +2729,7 @@ static int lzmesh_mt_run_chunk(lzmesh_mt_job *j, size_t ci) {
             w = lzmesh_encode_whole(buf, cap, j->src + off, cl, NULL,
                                     j->level_full);
         } else {
-            size_t pmax = lzmesh_mt_prime_max(j->level_bare);
+            size_t pmax = lzmesh_mt_prime_cap(j->level_bare, j->chunk);
             size_t prime = off < pmax ? off : pmax;
             lzmesh_mt_nonfirst = 1;
             lzmesh_mt_prime_len = prime;
@@ -2861,18 +2921,24 @@ static int lzmesh_mt_long_repeat(const uint8_t *src, size_t n) {
     return tot >= 1024u && hits * 10u > tot;
 }
 
-static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n) {
+static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n,
+                                 int level_bare) {
     size_t chunk;
-    if (n < (size_t)LZMESH_MT_THRESHOLD)
+    size_t cmin = lzmesh_mt_chunk_min_for();
+    if (cmin < (size_t)LZMESH_MT_SNAP)
+        cmin = (size_t)LZMESH_MT_SNAP;
+    if (cmin > (size_t)LZMESH_MT_CHUNK_MAX)
+        cmin = (size_t)LZMESH_MT_CHUNK_MAX;
+    if (n < lzmesh_mt_threshold_for(level_bare))
         return 0u;
     chunk = n / 32u;
-    if (chunk < (size_t)LZMESH_MT_CHUNK_MIN)
-        chunk = (size_t)LZMESH_MT_CHUNK_MIN;
+    if (chunk < cmin)
+        chunk = cmin;
     if (chunk > (size_t)LZMESH_MT_CHUNK_MAX)
         chunk = (size_t)LZMESH_MT_CHUNK_MAX;
     chunk = (chunk / (size_t)LZMESH_MT_SNAP) * (size_t)LZMESH_MT_SNAP;
-    if (chunk < (size_t)LZMESH_MT_CHUNK_MIN)
-        chunk = (size_t)LZMESH_MT_CHUNK_MIN;
+    if (chunk < cmin)
+        chunk = cmin;
     if (lzmesh_mt_long_repeat(src, n))
         chunk = (size_t)LZMESH_MT_CHUNK_MAX;
     return chunk;
@@ -2963,7 +3029,7 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
         if (forced != 0u)
             chunk = (size_t)forced;
         else
-            chunk = lzmesh_mt_geometry(src, src_size);
+            chunk = lzmesh_mt_geometry(src, src_size, level_bare);
     }
     if (chunk == 0u || chunk >= src_size)
         return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
@@ -2980,7 +3046,7 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
     {
         /* Sizing guard: cap simultaneous per-worker transient
          * (toks+streams ~37B/chunk byte, prev/vis ~5B/prime byte). */
-        size_t prime_worst = lzmesh_mt_prime_max(level_bare);
+        size_t prime_worst = lzmesh_mt_prime_cap(level_bare, chunk);
         size_t est = chunk * 37u + prime_worst * 5u;
         size_t capw = est != 0u
             ? (size_t)LZMESH_MT_TRANSIENT_BUDGET / est
