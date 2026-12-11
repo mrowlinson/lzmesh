@@ -22620,16 +22620,41 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
     }
 }
 
-/* GEN Huffman emit (L1-only). Streams in fetch order; S3.6 lane
- * chain; PAD1 + B-TAB pads. Returns bytes or 0 (RAW fallback). */
-static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
-                             const uint8_t *lit, size_t li,
-                             const uint8_t *tok, size_t ti,
-                             const uint8_t *len, size_t eni,
-                             const uint8_t *dsym, size_t di,
-                             const lzmesh_u37_tok *toks, size_t ntok,
-                             uint32_t litc, uint32_t tokc, uint32_t lenc,
-                             uint32_t distc, uint32_t ds) {
+/* Shared GEN-Huffman selection core (lzmesh_g1_emit /
+ * p16_huf_measure): per-stream mode select, candidate
+ * tables (stock desc/asc + READJ6 qfloor), sufbits, and
+ * the exact-fo keep-best search. Formerly the g1 head
+ * (mode select through READJ6) was duplicated verbatim
+ * in p16_huf_measure (63-line mode loop + 140-line
+ * keep-best identical). Candidate order, tie-breaks and
+ * fo accounting are preserved exactly: the search text
+ * is the former body with return 0u -> 0. Measure-only
+ * concerns (memo sufbits / sbb stash) ride along via
+ * memo_bitc/sbb_put; g1 passes NULL/NULL and the full
+ * toks range. Returns 1 selected / 0 decline. */
+typedef struct {
+    unsigned mode[4];
+    lzmesh_g1_huff h[4];
+    unsigned bitc[8];
+    unsigned laneb[8];
+    unsigned sufbits[8];
+    uint8_t idx[24];
+    unsigned idxsz;
+    uint32_t bo;
+    uint32_t fo;
+    uint32_t payload;
+    uint32_t modes;
+} lzmesh_huf_sel_t;
+
+static int lzmesh_huf_select_core(
+    const uint8_t *lit, size_t li,
+    const uint8_t *tok, size_t ti,
+    const uint8_t *len, size_t eni,
+    const uint8_t *dsym, size_t di,
+    const lzmesh_u37_tok *toks, size_t tstart, size_t tend,
+    uint32_t litc, uint32_t distc,
+    const unsigned *memo_bitc, uint8_t **sbb_put,
+    lzmesh_huf_sel_t *sel) {
     const uint8_t *str[4];
     size_t strn[4];
     lzmesh_g1_huff h[4];
@@ -22643,17 +22668,11 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     unsigned ascidx[4];
     unsigned mode[4];
     unsigned s, i, k;
-    unsigned bitc[8], laneb[8], start[8], pos[8], sufbits[8];
-    lzmesh_u35_acc uacc[8]; /* P6-W4 */
-    uint8_t lastL[8];
-    uint8_t lastS[8]; /* XL-AASP: stream of lastL (4 = none) */
+    unsigned bitc[8], laneb[8], sufbits[8];
     uint8_t idx[24];
     unsigned idxsz;
-    uint32_t bo, fo, payload = 0u, modes;
-    size_t need, b, t;
-    if (dst == NULL || lit == NULL || tok == NULL || len == NULL
-        || dsym == NULL || toks == NULL)
-        return 0u;
+    uint32_t bo, fo, payload = 0u;
+    size_t t;
     str[0] = lit;
     str[1] = tok;
     str[2] = len;
@@ -22729,7 +22748,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         mode[0] = 0u; /* S4.2 ceiling (u37 RAW path mirrors) */
     if (mode[0] != 2u && mode[1] != 2u && mode[2] != 2u
         && mode[3] != 2u)
-        return 0u; /* no-HUF: caller RAW path (byte-identical) */
+        return 0; /* no-HUF: caller RAW path (byte-identical) */
     {
         uint64_t b64 = 9u;
         for (s = 0u; s < 4u; s++) {
@@ -22741,23 +22760,37 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
                 b64 += (uint64_t)strn[s];
         }
         if (b64 > (uint64_t)0xFFFFu)
-            return 0u;
+            return 0;
         bo = (uint32_t)b64;
     }
     for (k = 0u; k < 8u; k++)
         sufbits[k] = 0u;
-    {
+    if (memo_bitc != NULL) {
+        uint32_t j;
+        if (sbb_put != NULL)
+            *sbb_put = (distc == 0u) ? NULL : (uint8_t *)malloc(distc);
+        for (k = 0u; k < 8u; k++)
+            sufbits[k] = memo_bitc[k];
+        if (sbb_put != NULL && *sbb_put != NULL) {
+            for (j = 0u; j < distc; j++)
+                (*sbb_put)[j] = (uint8_t)(dsym[j] >> 3);
+        }
+    } else {
         uint32_t slot = 0u;
-        for (t = 0u; t < ntok; t++) {
+        if (sbb_put != NULL)
+            *sbb_put = (distc == 0u) ? NULL : (uint8_t *)malloc(distc);
+        for (t = tstart; t < tend; t++) {
             unsigned sb;
             if (!tk_is_new(&toks[t]))
                 continue;
             sb = lzmesh_u3_sb_of(tk_dist(&toks[t]));
+            if (sbb_put != NULL && *sbb_put != NULL && slot < distc)
+                (*sbb_put)[slot] = (uint8_t)sb;
             sufbits[slot % 8u] += sb;
             slot++;
         }
         if (slot != distc)
-            return 0u;
+            return 0;
     }
     /* READJ6: exact-fo keep-best over per-stream candidate tables
      * (stock desc/asc + qfloor desc/asc), scored by per-lane vectors
@@ -22790,9 +22823,9 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             uint32_t part = lzmesh_r6_fo_part(bitc, &payload, &idxsz, eidx);
             unsigned tb[8];
             if (part == 0u)
-                return 0u;
+                return 0;
             if ((uint64_t)bo + (uint64_t)part > (uint64_t)0xFFFFu)
-                return 0u;
+                return 0;
             best_fo = bo + part;
             /* Start from min(all-desc, all-asc): asc candidate per
              * stream is ascidx[s] (0 when asc==desc). Descent below
@@ -22891,14 +22924,79 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         {
             uint32_t part = lzmesh_r6_fo_part(bitc, &payload, &idxsz, idx);
             if (part == 0u)
-                return 0u;
+                return 0;
             fo = bo + part;
             if (fo != best_fo)
-                return 0u; /* selection accounting: fail closed */
+                return 0; /* selection accounting: fail closed */
         }
         for (k = 0u; k < 8u; k++)
             laneb[k] = (bitc[k] + 7u) >> 3;
     }
+    memcpy(sel->mode, mode, sizeof sel->mode);
+    memcpy(sel->h, h, sizeof sel->h);
+    memcpy(sel->bitc, bitc, sizeof sel->bitc);
+    memcpy(sel->laneb, laneb, sizeof sel->laneb);
+    memcpy(sel->sufbits, sufbits, sizeof sel->sufbits);
+    memcpy(sel->idx, idx, sizeof sel->idx);
+    sel->idxsz = idxsz;
+    sel->bo = bo;
+    sel->fo = fo;
+    sel->payload = payload;
+    sel->modes = lzmesh_u4_modes_pack(mode[1], mode[2], mode[0], mode[3]);
+    return 1;
+}
+
+/* GEN Huffman emit (L1-only). Streams in fetch order; S3.6 lane
+ * chain; PAD1 + B-TAB pads. Returns bytes or 0 (RAW fallback).
+ * Selection via the shared lzmesh_huf_select_core above. */
+static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
+                             const uint8_t *lit, size_t li,
+                             const uint8_t *tok, size_t ti,
+                             const uint8_t *len, size_t eni,
+                             const uint8_t *dsym, size_t di,
+                             const lzmesh_u37_tok *toks, size_t ntok,
+                             uint32_t litc, uint32_t tokc, uint32_t lenc,
+                             uint32_t distc, uint32_t ds) {
+    const uint8_t *str[4];
+    size_t strn[4];
+    lzmesh_g1_huff h[4];
+    unsigned mode[4];
+    unsigned s, i, k;
+    unsigned bitc[8], laneb[8], start[8], pos[8], sufbits[8];
+    lzmesh_u35_acc uacc[8]; /* P6-W4 */
+    uint8_t lastL[8];
+    uint8_t lastS[8]; /* XL-AASP: stream of lastL (4 = none) */
+    uint8_t idx[24];
+    unsigned idxsz;
+    uint32_t bo, fo, payload = 0u, modes;
+    size_t need, b, t;
+    lzmesh_huf_sel_t sel;
+    if (dst == NULL || lit == NULL || tok == NULL || len == NULL
+        || dsym == NULL || toks == NULL)
+        return 0u;
+    str[0] = lit;
+    str[1] = tok;
+    str[2] = len;
+    str[3] = dsym;
+    strn[0] = li;
+    strn[1] = ti;
+    strn[2] = eni;
+    strn[3] = di;
+    if (!lzmesh_huf_select_core(lit, li, tok, ti, len, eni,
+                                    dsym, di, toks, 0u, ntok,
+                                    litc, distc, NULL, NULL, &sel))
+        return 0u;
+    memcpy(mode, sel.mode, sizeof mode);
+    memcpy(h, sel.h, sizeof h);
+    memcpy(bitc, sel.bitc, sizeof bitc);
+    memcpy(laneb, sel.laneb, sizeof laneb);
+    memcpy(sufbits, sel.sufbits, sizeof sufbits);
+    memcpy(idx, sel.idx, sizeof idx);
+    idxsz = sel.idxsz;
+    bo = sel.bo;
+    fo = sel.fo;
+    payload = sel.payload;
+    modes = sel.modes;
     if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
         return 0u;
     modes = lzmesh_u4_modes_pack(mode[1], mode[2], mode[0], mode[3]);
@@ -26594,24 +26692,13 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
                               uint32_t lenc, uint32_t distc, uint32_t ds,
                               int is_first, const unsigned *memo_bitc,
                               p16_huf_ctx *ctx) {
-    const uint8_t *str[4];
-    size_t strn[4];
     lzmesh_g1_huff h[4];
-    lzmesh_g1_huff th;
-    lzmesh_g1_huff cand[4][LZMESH_R6_MAXCAND];
-    uint32_t kb_freq[4][256];
-    uint32_t kb_cnt8[4][8][256];
-    unsigned cand_lv[4][LZMESH_R6_MAXCAND][8];
-    unsigned ncand[4];
-    unsigned chosen[4];
-    unsigned ascidx[4];
     unsigned mode[4];
-    unsigned s, i, k;
     unsigned bitc[8], laneb[8], sufbits[8];
     uint8_t idx[24];
     unsigned idxsz;
     uint32_t bo, fo, payload = 0u, modes;
-    size_t t;
+    lzmesh_huf_sel_t sel;
     if (ctx != NULL)
         ctx->sbb = NULL;
     if (lit == NULL || tok == NULL || len == NULL || dsym == NULL
@@ -26622,265 +26709,23 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
         return 0u;
     if (start > end)
         return 0u;
-    str[0] = lit;
-    str[1] = tok;
-    str[2] = len;
-    str[3] = dsym;
-    strn[0] = li;
-    strn[1] = ti;
-    strn[2] = eni;
-    strn[3] = di;
-    for (s = 0u; s < 4u; s++) {
-        const uint8_t *sp = str[s];
-        size_t n = strn[s];
-        int alleq = 1;
-        mode[s] = 0u;
-        if (n == 0u)
-            continue;
-        for (i = 1u; i < n; i++) {
-            if (sp[i] != sp[0]) {
-                alleq = 0;
-                break;
-            }
-        }
-        if (alleq) {
-            mode[s] = 1u;
-            continue;
-        }
-        if (n <= 10u)
-            continue;
-        lzmesh_g1_freq8(sp, n, kb_freq[s], kb_cnt8[s]);
-        if (!lzmesh_g1_solve(kb_freq[s], n, &cand[s][0], 0))
-            continue;
-        if (65u + cand[s][0].pack_bits + cand[s][0].data_bits
-            >= (uint64_t)8u * n)
-            continue; /* S5.5 rollback: RAW */
-        mode[s] = 2u;
-        ncand[s] = 1u;
-        ascidx[s] = 0u;
-        if (lzmesh_g1_flip(kb_freq[s], &cand[s][0], &th)
-            && memcmp(th.lens, cand[s][0].lens, 256) != 0) {
-            cand[s][ncand[s]++] = th;
-            ascidx[s] = 1u;
-        }
-        { /* READJ6 qfloor-multiset candidates: pr3 shortcut (cand0)
-           * vs stock-arm qfloor multiset (oracle-matched 76/76 in
-           * readj6 study). Only reachable when unsym<=64 (pr3 gate);
-           * dedupe by lens when stock arm already served cand0. */
-            unsigned unsym = 0u, qq2;
-            uint8_t qlens[256];
-            for (qq2 = 0u; qq2 < 256u; qq2++)
-                if (kb_freq[s][qq2] != 0u)
-                    unsym++;
-            if (unsym <= 64u
-                && lzmesh_g1_qfloor_lens(kb_freq[s], n, qlens)) {
-                int asc2;
-                for (asc2 = 0; asc2 < 2; asc2++) {
-                    unsigned dup = 0u, cc2;
-                    if (ncand[s] >= LZMESH_R6_MAXCAND)
-                        break;
-                    if (!lzmesh_g1_mkcand(kb_freq[s], qlens, asc2, &th))
-                        continue;
-                    for (cc2 = 0u; cc2 < ncand[s]; cc2++) {
-                        if (memcmp(th.lens, cand[s][cc2].lens, 256) == 0) {
-                            dup = 1u;
-                            break;
-                        }
-                    }
-                    if (!dup)
-                        cand[s][ncand[s]++] = th;
-                }
-            }
-        }
-    }
-    if (mode[0] == 1u && litc > LZMESH_U37_LITREPMAX)
-        mode[0] = 0u;
-    if (mode[0] != 2u && mode[1] != 2u && mode[2] != 2u
-        && mode[3] != 2u)
+    if (!lzmesh_huf_select_core(lit, li, tok, ti, len, eni,
+                                    dsym, di, toks, start, end,
+                                    litc, distc, memo_bitc,
+                                    ctx != NULL ? &ctx->sbb : NULL,
+                                    &sel))
         return 0u;
-    {
-        uint64_t b64 = 9u;
-        for (s = 0u; s < 4u; s++) {
-            if (mode[s] == 2u)
-                continue;
-            else if (mode[s] == 1u)
-                b64 += 1u;
-            else
-                b64 += (uint64_t)strn[s];
-        }
-        if (b64 > (uint64_t)0xFFFFu)
-            return 0u;
-        bo = (uint32_t)b64;
-    }
-    for (k = 0u; k < 8u; k++)
-        sufbits[k] = 0u;
-    if (memo_bitc != NULL) {
-        uint32_t j;
-        if (ctx != NULL)
-            ctx->sbb = (distc == 0u) ? NULL : (uint8_t *)malloc(distc);
-        for (k = 0u; k < 8u; k++)
-            sufbits[k] = memo_bitc[k];
-        if (ctx != NULL && ctx->sbb != NULL) {
-            for (j = 0u; j < distc; j++)
-                ctx->sbb[j] = (uint8_t)(dsym[j] >> 3);
-        }
-    } else {
-        uint32_t slot = 0u;
-        if (ctx != NULL)
-            ctx->sbb = (distc == 0u) ? NULL : (uint8_t *)malloc(distc);
-        for (t = start; t < end; t++) {
-            unsigned sb;
-            if (!tk_is_new(&toks[t]))
-                continue;
-            sb = lzmesh_u3_sb_of(tk_dist(&toks[t]));
-            if (ctx != NULL && ctx->sbb != NULL && slot < distc)
-                ctx->sbb[slot] = (uint8_t)sb;
-            sufbits[slot % 8u] += sb;
-            slot++;
-        }
-        if (slot != distc)
-            return 0u;
-    }
-    /* READJ6: exact-fo keep-best over per-stream candidate tables
-     * (stock desc/asc + qfloor desc/asc), scored by per-lane vectors
-     * from kb_cnt8. Stock-desc is always candidate 0; only strictly
-     * smaller fo replaces it, so block fo never grows vs stock. */
-    {
-        unsigned huf_idx[4];
-        unsigned nhuf = 0u, pass, ci;
-        uint32_t pl2;
-        unsigned iz2;
-        uint32_t best_fo;
-        uint8_t eidx[24];
-        for (s = 0u; s < 4u; s++) {
-            if (mode[s] != 2u)
-                continue;
-            huf_idx[nhuf++] = s;
-            chosen[s] = 0u;
-            for (ci = 0u; ci < ncand[s]; ci++)
-                lzmesh_r6_lanevec(kb_cnt8[s], &cand[s][ci], cand_lv[s][ci]);
-        }
-        for (k = 0u; k < 8u; k++)
-            bitc[k] = sufbits[k];
-        for (s = 0u; s < 4u; s++) {
-            if (mode[s] != 2u)
-                continue;
-            for (k = 0u; k < 8u; k++)
-                bitc[k] += cand_lv[s][0][k];
-        }
-        {
-            uint32_t part = lzmesh_r6_fo_part(bitc, &payload, &idxsz, eidx);
-            unsigned tb[8];
-            if (part == 0u)
-                return 0u;
-            if ((uint64_t)bo + (uint64_t)part > (uint64_t)0xFFFFu)
-                return 0u;
-            best_fo = bo + part;
-            /* Start from min(all-desc, all-asc): asc candidate per
-             * stream is ascidx[s] (0 when asc==desc). Descent below
-             * only improves, so fo never exceeds the readj3 tip
-             * pick (global desc/asc twin) either. */
-            for (k = 0u; k < 8u; k++)
-                tb[k] = sufbits[k];
-            for (s = 0u; s < 4u; s++) {
-                if (mode[s] != 2u)
-                    continue;
-                for (k = 0u; k < 8u; k++)
-                    tb[k] += cand_lv[s][ascidx[s]][k];
-            }
-            {
-                uint32_t part2 = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
-                if (part2 != 0u && bo + part2 < best_fo) {
-                    best_fo = bo + part2;
-                    for (s = 0u; s < 4u; s++) {
-                        if (mode[s] == 2u)
-                            chosen[s] = ascidx[s];
-                    }
-                    for (k = 0u; k < 8u; k++)
-                        bitc[k] = tb[k];
-                }
-            }
-        }
-        if (nhuf <= 2u) {
-            unsigned total = 1u, combo;
-            for (s = 0u; s < nhuf; s++)
-                total *= ncand[huf_idx[s]];
-            for (combo = 0u; combo < total; combo++) {
-                unsigned tc[4];
-                unsigned tb[8];
-                unsigned tmpc = combo;
-                uint32_t part, ftry, pl2;
-                unsigned iz2, j;
-                for (k = 0u; k < 8u; k++)
-                    tb[k] = sufbits[k];
-                for (j = 0u; j < nhuf; j++) {
-                    unsigned ss2 = huf_idx[j];
-                    unsigned cc = (ncand[ss2] != 0u)
-                        ? (tmpc % ncand[ss2]) : 0u;
-                    tmpc = (ncand[ss2] != 0u) ? (tmpc / ncand[ss2]) : 0u;
-                    tc[j] = cc;
-                    for (k = 0u; k < 8u; k++)
-                        tb[k] += cand_lv[ss2][cc][k];
-                }
-                part = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
-                if (part == 0u)
-                    continue;
-                ftry = bo + part;
-                if (ftry < best_fo) {
-                    best_fo = ftry;
-                    for (j = 0u; j < nhuf; j++)
-                        chosen[huf_idx[j]] = tc[j];
-                }
-            }
-        } else {
-            for (pass = 0u; pass < 3u; pass++) {
-                for (s = 0u; s < nhuf; s++) {
-                    unsigned ss2 = huf_idx[s];
-                    unsigned cc;
-                    for (cc = 0u; cc < ncand[ss2]; cc++) {
-                        unsigned tb[8];
-                        uint32_t part, ftry, pl2;
-                        unsigned iz2;
-                        if (cc == chosen[ss2])
-                            continue;
-                        for (k = 0u; k < 8u; k++)
-                            tb[k] = bitc[k]
-                                  - cand_lv[ss2][chosen[ss2]][k]
-                                  + cand_lv[ss2][cc][k];
-                        part = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
-                        if (part == 0u)
-                            continue;
-                        ftry = bo + part;
-                        if (ftry < best_fo) {
-                            best_fo = ftry;
-                            chosen[ss2] = cc;
-                            for (k = 0u; k < 8u; k++)
-                                bitc[k] = tb[k];
-                        }
-                    }
-                }
-            }
-        }
-        for (k = 0u; k < 8u; k++)
-            bitc[k] = sufbits[k];
-        for (s = 0u; s < 4u; s++) {
-            if (mode[s] != 2u)
-                continue;
-            h[s] = cand[s][chosen[s]];
-            for (k = 0u; k < 8u; k++)
-                bitc[k] += cand_lv[s][chosen[s]][k];
-        }
-        {
-            uint32_t part = lzmesh_r6_fo_part(bitc, &payload, &idxsz, idx);
-            if (part == 0u)
-                return 0u;
-            fo = bo + part;
-            if (fo != best_fo)
-                return 0u; /* selection accounting: fail closed */
-        }
-        for (k = 0u; k < 8u; k++)
-            laneb[k] = (bitc[k] + 7u) >> 3;
-    }
+    memcpy(mode, sel.mode, sizeof mode);
+    memcpy(h, sel.h, sizeof h);
+    memcpy(bitc, sel.bitc, sizeof bitc);
+    memcpy(laneb, sel.laneb, sizeof laneb);
+    memcpy(sufbits, sel.sufbits, sizeof sufbits);
+    memcpy(idx, sel.idx, sizeof idx);
+    idxsz = sel.idxsz;
+    bo = sel.bo;
+    fo = sel.fo;
+    payload = sel.payload;
+    modes = sel.modes;
     if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
         return 0u;
     modes = lzmesh_u4_modes_pack(mode[1], mode[2], mode[0], mode[3]);
