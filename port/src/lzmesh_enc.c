@@ -10758,6 +10758,188 @@ static int lzmesh_pr3_exact10(const uint32_t *freq, unsigned unsym,
         lens[syms[i]] = clens[i];
     return 1;
 }
+/* PERFE00C fast wide-alphabet tryq solve: stock qq loop + s3 + rank_assign
+ * in one pass. One radix sort by (freq ASC, sym ASC) serves every qq
+ * iteration: lifted weights max(freq,qq) stay nondecreasing along it, so
+ * the sorted lifted-weight sequence (the only input the two-queue Huffman
+ * merge sequence depends on) is identical to stock s3's per-iteration
+ * (qfreq,sym) sort, and the depth multiset matches stock exactly.
+ * Reversed (freq,sym) order is (freq DESC, sym DESC) = rank_assign's
+ * order, so dealing the depth multiset along it reproduces stock's
+ * post-rank lens byte-for-byte. Any anomaly declines (return 0) and the
+ * caller runs the stock loop verbatim. On success lens[256] + cnt[11]
+ * (length multiset) are filled. Locals: ~9 KiB stack. */
+static int lzmesh_u35_tryq_fast(const uint32_t *freq, unsigned unsym, size_t n,
+                                uint8_t *lens, unsigned cnt[11]) {
+    uint16_t order[256], tmp[256];
+    uint32_t cf[256];
+    uint32_t qw[512];
+    uint16_t chl[512], chr[512], pkg[256], stack_[512];
+    uint8_t leafd[256], sdepth[512];
+    unsigned n1 = 0u, i, wbound, qq, iter;
+    int success = 0;
+    if (freq == NULL || lens == NULL || cnt == NULL || unsym < 2u
+        || unsym > 256u)
+        return 0;
+    for (i = 0u; i < 256u; i++) {
+        if (freq[i] != 0u)
+            order[n1++] = (uint16_t)i;
+    }
+    if (n1 != unsym || n1 < 2u)
+        return 0;
+    lzmesh_u35_radix_idx(freq, order, tmp, n1); /* (freq, sym) ASC */
+    for (i = 0u; i < n1; i++)
+        cf[i] = freq[order[i]];
+    wbound = lzmesh_pack1_w23(unsym, 10u);
+    if (wbound == 0u || wbound > 10u || n > 0xFFFFFFFFu)
+        return 0;
+    qq = (unsigned)(((uint32_t)n >> wbound) + 1u);
+    for (iter = 0u; iter < 32u && !success; iter++) {
+        unsigned p = 0u, qh = 0u, qt = 0u, node = n1, merges, mx = 0u;
+        int fail = 0;
+        for (i = 0u; i < n1; i++)
+            qw[i] = cf[i] < qq ? qq : cf[i];
+        for (merges = 0u; merges + 1u < n1 && !fail; merges++) {
+            unsigned a, b, id;
+            uint32_t sum;
+            if (qt == qh)
+                a = p++;
+            else if (p >= n1)
+                a = pkg[qh++];
+            else if (qw[p] <= qw[pkg[qh]])
+                a = p++;
+            else
+                a = pkg[qh++];
+            if (qt == qh)
+                b = p++;
+            else if (p >= n1)
+                b = pkg[qh++];
+            else if (qw[p] <= qw[pkg[qh]])
+                b = p++;
+            else
+                b = pkg[qh++];
+            if (node >= 512u || qt >= 256u) {
+                fail = 1;
+                break;
+            }
+            sum = qw[a] + qw[b];
+            if (sum < qw[a]) { /* u32 wrap: stock s3 fails here */
+                fail = 1;
+                break;
+            }
+            id = node++;
+            qw[id] = sum;
+            chl[id] = (uint16_t)a;
+            chr[id] = (uint16_t)b;
+            pkg[qt++] = (uint16_t)id;
+        }
+        if (!fail) { /* depths by BFS from root (last internal node) */
+            unsigned sp = 0u, root = node - 1u;
+            for (i = 0u; i < n1; i++)
+                leafd[i] = 0u;
+            stack_[sp] = (uint16_t)root;
+            sdepth[sp] = 0u;
+            sp++;
+            while (sp > 0u && !fail) {
+                unsigned nd, d, c0, c1, ci;
+                sp--;
+                nd = stack_[sp];
+                d = sdepth[sp];
+                c0 = chl[nd];
+                c1 = chr[nd];
+                for (ci = 0u; ci < 2u && !fail; ci++) {
+                    unsigned c = ci == 0u ? c0 : c1;
+                    if (c < n1) {
+                        leafd[c] = (uint8_t)(d + 1u);
+                        if (d + 1u > mx)
+                            mx = d + 1u;
+                        if (d + 1u > 10u)
+                            fail = 1;
+                    } else {
+                        if (sp >= 512u) {
+                            fail = 1;
+                            break;
+                        }
+                        stack_[sp] = (uint16_t)c;
+                        sdepth[sp] = (uint8_t)(d + 1u);
+                        sp++;
+                    }
+                }
+            }
+            for (i = 0u; i < n1 && !fail; i++) {
+                if (leafd[i] == 0u)
+                    fail = 1; /* unreachable leaf: decline */
+            }
+        }
+        if (fail) { /* stock: s3 fail doubles qq (or tryq fails) */
+            if (qq > (1u << 24))
+                return 0;
+            qq <<= 1;
+            continue;
+        }
+        if (mx <= wbound) {
+            success = 1;
+        } else { /* stock: depth over wbound doubles qq */
+            if (qq > (1u << 24))
+                return 0;
+            qq <<= 1;
+        }
+    }
+    if (!success)
+        return 0;
+    for (i = 0u; i < 11u; i++)
+        cnt[i] = 0u;
+    for (i = 0u; i < n1; i++)
+        cnt[leafd[i]]++;
+    {
+        unsigned kraft = 0u, L;
+        for (L = 1u; L <= 10u; L++)
+            kraft += cnt[L] << (10u - L);
+        if (kraft != (1u << 10u))
+            return 0;
+    }
+    memset(lens, 0, 256u);
+    {
+        unsigned rank = 0u, L, c;
+        for (L = 1u; L <= 10u; L++) {
+            for (c = 0u; c < cnt[L]; c++)
+                lens[order[n1 - 1u - rank++]] = (uint8_t)L;
+        }
+    }
+    return 1;
+}
+
+/* PERFE00C canonical codes from a known length multiset: identical
+ * assignment to lzmesh_pack1_canon (first-code recurrence, sym-ASC
+ * within each length, same rev codes) without its 10x256 rescan +
+ * Kraft scan. Caller guarantees cnt matches lens and sums Kraft-exact
+ * (checked here; returns 0 else, same decline as stock canon). */
+static int lzmesh_u35_canon_fast(const uint8_t *lens, const unsigned cnt[11],
+                                 uint16_t *codes) {
+    unsigned next_[11];
+    unsigned code = 0u, L, sym, kraft = 0u;
+    if (lens == NULL || cnt == NULL || codes == NULL)
+        return 0;
+    for (L = 1u; L <= 10u; L++)
+        kraft += cnt[L] << (10u - L);
+    if (kraft != (1u << 10u))
+        return 0;
+    for (L = 1u; L <= 10u; L++) {
+        code = (code + (L > 1u ? cnt[L - 1u] : 0u)) << (L > 1u ? 1u : 0u);
+        next_[L] = code;
+    }
+    memset(codes, 0, 256u * sizeof codes[0]);
+    for (sym = 0u; sym < 256u; sym++) {
+        unsigned l = lens[sym];
+        if (l != 0u) {
+            if (l > 10u)
+                return 0;
+            codes[sym] = lzmesh_pack1_rev(next_[l]++, l);
+        }
+    }
+    return 1;
+}
+
 static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
                            uint8_t *lens, uint16_t *codes,
                            uint8_t *mlens, uint16_t *mcodes, uint8_t *vals,
@@ -10769,6 +10951,8 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
     unsigned laneb[8], idxsz;
     uint8_t idxbuf[24], lenb5[5];
     unsigned u, i, k, nz;
+    unsigned fcnt[11], fast_live = 0u;
+    int fast_done = 0;
     uint64_t tot = 0u, dbits = 0u;
     { /* D3 H5DEEP q-floor (HINT-H5DEEP-R1 stage 2; black-box 53/53
        * skeletons incl fd7 no-5s): q=(n>>w)+1, lift nonzero counts
@@ -10787,6 +10971,12 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
         if (lzmesh_pr3_exact10(freq, unsym, lens))
             pr3_done = 1;
         if (!pr3_done) {
+        /* PERFE00C: single-sort fast solve (identical lens + multiset
+         * to the stock loop below); stock runs verbatim on decline. */
+        if (lzmesh_u35_tryq_fast(freq, unsym, n, lens, fcnt)) {
+            fast_done = 1;
+            fast_live = unsym;
+        } else {
         wbound = lzmesh_pack1_w23(unsym, 10u);
         if (wbound == 0u || wbound > 10u || n > 0xFFFFFFFFu)
             return 0;
@@ -10822,9 +11012,14 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
             qq <<= 1;
         }
         } /* PERFRATIO3: end stock qq loop (u35_tryq) */
+        } /* PERFE00C: end stock else */
     }
-    lzmesh_u35_rank_assign(freq, lens); /* C2b+H5DEEP-5: orig-freq order */
-    if (!lzmesh_pack1_canon(lens, 256u, codes, 10u))
+    if (!fast_done)
+        lzmesh_u35_rank_assign(freq, lens); /* C2b+H5DEEP-5: orig-freq order */
+    if (fast_done) {
+        if (!lzmesh_u35_canon_fast(lens, fcnt, codes))
+            return 0;
+    } else if (!lzmesh_pack1_canon(lens, 256u, codes, 10u))
         return 0;
     if (!lzmesh_pack1_bitmap(lens, &bm))
         return 0;
@@ -10833,10 +11028,20 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
         return 0;
     for (i = 0u; i < 11u; i++)
         mfreq[i] = 0u;
-    for (i = 0u; i < u; i++) {
-        if (vals[i] > 10u)
-            return 0;
-        mfreq[vals[i]]++;
+    if (fast_done) {
+        /* PERFE00C: vals holds each live len once plus 0 for dead syms
+         * in present groups: mfreq[0] = u - live, mfreq[L>=1] = cnt[L]
+         * (lens <= 10 by construction; stock loop checks the same). */
+        unsigned L;
+        mfreq[0] = u - fast_live;
+        for (L = 1u; L <= 10u; L++)
+            mfreq[L] = fcnt[L];
+    } else {
+        for (i = 0u; i < u; i++) {
+            if (vals[i] > 10u)
+                return 0;
+            mfreq[vals[i]]++;
+        }
     }
     nz = 0u;
     for (i = 0u; i < 11u; i++)
