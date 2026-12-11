@@ -2638,9 +2638,24 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  * counter; jobs serialize on a mutex (one chunked encode at a
  * time); the pool lives for the process (documented retention:
  * per-thread TLS scratch is reclaimed only at exit).
- * Capacity: every chunk is buffered first; if the total exceeds
- * dst_capacity the call returns 0 with dst untouched (never
- * partial). Scratch: the stock encoder ignores the public
+ * Capacity: if the total exceeds dst_capacity the call returns 0
+ * with dst untouched (never partial), in both modes below.
+ * perfRAM6: let cap0(cl)=cl+cl/64+4096 and bound =
+ * 1+sum(cap0(cl_i)-1). cap0 >= the raw-emit bound (cl+6) and every
+ * accepted emit returns <= its dst_capacity (need guards; chunk 0
+ * last-resorts to RAW), so len_i <= cap0(cl_i) and total <= bound.
+ * When dst_capacity >= bound overflow is impossible, so workers
+ * encode into a bounded ring of reused slots (ceil(eff_workers/2)
+ * many, indexed ci%nslots) and the completed prefix streams straight
+ * into dst, freeing slots as it goes: peak staging is the slot
+ * pool plus a budgeted spill path (private shrink-to-len buffers
+ * for chunks whose slot is busy, keeping work-ahead when the
+ * prefix chunk straggles), capped so total staging never exceeds
+ * the retained-mode sumcaps peak. When dst_capacity < bound
+ * the retained mode runs as before (buffers held, total checked
+ * before any dst write), with each completed buffer shrunk to
+ * its produced length (requested bytes = lens, not caps).
+ * Scratch: the stock encoder ignores the public
  * scratch buffer, so workers pass none; per-chunk transient is
  * bounded by the geometry caps plus the worker budget clamp in
  * the wrapper (~37B/chunk byte + 5B/prime byte per worker).
@@ -2666,6 +2681,48 @@ typedef struct lzmesh_mt_job {
     _Atomic size_t next;
     int nworkers;
     int fail;
+    /* perfRAM6 streaming ring (stream != 0 only; see the capacity
+     * note above). Slot for chunk ci is ci % nslots; smu protects
+     * slot occupancy, lens publication, drain_next/drain_pos and
+     * stream_fail; scv broadcasts slot-free and fail transitions.
+     * A worker claims its slot only on its resume turn
+     * (ci == slot_resume[s], slot free); otherwise it spills
+     * (below) or waits for a drain broadcast. The resume rule
+     * stops a later same-slot chunk snatching the freed slot
+     * from the drain_next owner, whose slot_resume always
+     * equals drain_next when it has not yet started (all
+     * smaller same-slot chunks are drained). Hence the
+     * drain_next owner always progresses: no deadlock under
+     * any completion order or preemption. */
+    uint8_t *dst;
+    size_t dst_capacity;
+    int stream;
+    size_t nslots;
+    uint8_t **slots;
+    uint8_t *slot_busy;
+    uint8_t *slot_done;
+    size_t *slot_ci;
+    size_t *slot_resume; /* per slot: smallest ci not yet started */
+    /* Spill path (perfRAM6): a worker that cannot claim its slot
+     * (busy, or resume order belongs to an earlier chunk) encodes
+     * into a private buffer instead of idling — work-ahead is
+     * preserved when the prefix chunk is a straggler. Spill bytes
+     * (in-flight caps + retained lens) are budgeted so total
+     * staging never exceeds the retained-mode sumcaps peak:
+     * slot_bytes <= nslots*cap0(chunk) (reserve, lazily touched)
+     * and spill_bytes <= sumcaps - reserve, both under smu. The
+     * drain_next owner always claims its slot (free + resume ==
+     * drain_next, alloc inside the reserve), so spill denial
+     * (wait on scv) cannot deadlock the prefix. */
+    uint8_t *spill_done; /* per chunk */
+    size_t *spill_alloc; /* per chunk: live requested bytes */
+    size_t spill_bytes;
+    size_t spill_budget;
+    size_t drain_next;
+    size_t drain_pos;
+    int stream_fail;
+    pthread_mutex_t smu;
+    pthread_cond_t scv;
 } lzmesh_mt_job;
 
 static unsigned long long lzmesh_mt_env_u64(const char *name);
@@ -2714,19 +2771,58 @@ static size_t lzmesh_mt_chunk_min_for(void) {
     return e != 0u ? (size_t)e : (size_t)LZMESH_MT_CHUNK_MIN;
 }
 
-static int lzmesh_mt_run_chunk(lzmesh_mt_job *j, size_t ci) {
+static size_t lzmesh_mt_chunk_len(const lzmesh_mt_job *j, size_t ci) {
+    size_t cl = j->n - ci * j->chunk;
+    return cl > j->chunk ? j->chunk : cl;
+}
+
+/* RAM3 attempt-0 staging cap (was cl+cl/8+64KiB), factored for the
+ * perfRAM6 bound/ring. Still >= the raw-emit bound for a chunk, so
+ * attempt 0 succeeds (retries 0 on the matrices) and no
+ * cap-dependent emit branch flips. */
+static size_t lzmesh_mt_cap0(size_t cl) {
+    return cl + cl / 64u + 4096u;
+}
+
+/* One encode attempt for chunk ci into buf (capacity cap), exactly
+ * the former run_chunk attempt body: chunk 0 stock whole semantics;
+ * chunk >0 non-first u37/e00 with same-attempt RAW fallback on 0.
+ * Callers own the retry policy (retained mode) or the RAW fallback
+ * (streaming mode, where encode_whole's own RAW last resort makes
+ * the extra fallback unreachable for chunk 0). */
+static size_t lzmesh_mt_encode_one(lzmesh_mt_job *j, size_t ci,
+                                   uint8_t *buf, size_t cap) {
     size_t off = ci * j->chunk;
-    size_t cl = j->n - off;
+    size_t cl = lzmesh_mt_chunk_len(j, ci);
+    size_t w = 0u;
+    if (ci == 0u) {
+        w = lzmesh_encode_whole(buf, cap, j->src + off, cl, NULL,
+                                j->level_full);
+    } else {
+        size_t pmax = lzmesh_mt_prime_cap(j->level_bare, j->chunk);
+        size_t prime = off < pmax ? off : pmax;
+        lzmesh_mt_nonfirst = 1;
+        lzmesh_mt_prime_len = prime;
+        if (j->level_bare == 0)
+            w = lzmesh_mt_e00_emit(buf, cap, j->src + off, cl);
+        else
+            w = lzmesh_u37_build_xq(j->src + off, cl, buf, cap,
+                                    j->level_bare);
+        if (w == 0u)
+            w = p14_raw_emit(buf, cap, j->src + off, cl);
+        lzmesh_mt_nonfirst = 0;
+        lzmesh_mt_prime_len = 0u;
+    }
+    return w;
+}
+
+static int lzmesh_mt_run_chunk(lzmesh_mt_job *j, size_t ci) {
+    size_t cl = lzmesh_mt_chunk_len(j, ci);
     size_t cap;
     uint8_t *buf = NULL;
     size_t w = 0u;
     int attempt;
-    if (cl > j->chunk)
-        cl = j->chunk;
-    /* RAM3: staging cap shrunk (was cl+cl/8+64KiB). Still >= the
-     * raw-emit bound for a chunk, so attempt 0 succeeds (retries 0
-     * on the matrices) and no cap-dependent emit branch flips. */
-    cap = cl + cl / 64u + 4096u;
+    cap = lzmesh_mt_cap0(cl);
     for (attempt = 0; attempt < 6; attempt++) {
         uint8_t *nb = (uint8_t *)realloc(buf, cap);
         if (nb == NULL) {
@@ -2734,24 +2830,7 @@ static int lzmesh_mt_run_chunk(lzmesh_mt_job *j, size_t ci) {
             return 0;
         }
         buf = nb;
-        if (ci == 0u) {
-            w = lzmesh_encode_whole(buf, cap, j->src + off, cl, NULL,
-                                    j->level_full);
-        } else {
-            size_t pmax = lzmesh_mt_prime_cap(j->level_bare, j->chunk);
-            size_t prime = off < pmax ? off : pmax;
-            lzmesh_mt_nonfirst = 1;
-            lzmesh_mt_prime_len = prime;
-            if (j->level_bare == 0)
-                w = lzmesh_mt_e00_emit(buf, cap, j->src + off, cl);
-            else
-                w = lzmesh_u37_build_xq(j->src + off, cl, buf, cap,
-                                        j->level_bare);
-            if (w == 0u)
-                w = p14_raw_emit(buf, cap, j->src + off, cl);
-            lzmesh_mt_nonfirst = 0;
-            lzmesh_mt_prime_len = 0u;
-        }
+        w = lzmesh_mt_encode_one(j, ci, buf, cap);
         if (w != 0u)
             break;
         cap = cap * 2u + 65536u;
@@ -2760,9 +2839,175 @@ static int lzmesh_mt_run_chunk(lzmesh_mt_job *j, size_t ci) {
         free(buf);
         return 0;
     }
+    /* perfRAM6 shrink (retained mode): requested bytes drop to the
+     * produced length, so completed chunks retain lens bytes, not
+     * cap bytes. Only when len < cap/2: near-cap (raw) chunks save
+     * ~nothing and a shrink realloc costs more than it frees.
+     * Produced bytes unchanged; a failed shrink keeps the valid
+     * larger buffer (realloc contract). */
+    if (w + w < cap) {
+        uint8_t *nb = (uint8_t *)realloc(buf, w);
+        if (nb != NULL)
+            buf = nb;
+    }
     j->bufs[ci] = buf;
     j->lens[ci] = w;
     return 1;
+}
+
+/* Drain the completed prefix into dst (caller holds smu). Each
+ * drained chunk frees its ring slot or its spill buffer. Returns
+ * 0 only if a produced length violates len <= cap0(cl) or the
+ * bound accounting — the streaming gate (dst_capacity >= bound,
+ * no retry growth) makes both unreachable under the encoder
+ * invariants; the checks keep a violated invariant from writing
+ * past dst_capacity. */
+static int lzmesh_mt_stream_drain_locked(lzmesh_mt_job *j) {
+    while (j->drain_next < j->nch) {
+        size_t ci = j->drain_next;
+        size_t s = ci % j->nslots;
+        size_t cl, len;
+        const uint8_t *from;
+        int is_slot;
+        if (j->slot_busy[s] && j->slot_done[s] && j->slot_ci[s] == ci) {
+            from = j->slots[s];
+            is_slot = 1;
+        } else if (j->spill_done[ci]) {
+            from = j->bufs[ci];
+            is_slot = 0;
+        } else {
+            break;
+        }
+        cl = lzmesh_mt_chunk_len(j, ci);
+        len = j->lens[ci];
+        if (len == 0u || len > lzmesh_mt_cap0(cl))
+            return 0;
+        if (j->drain_pos + (len - 1u) + 1u > j->dst_capacity)
+            return 0;
+        memcpy(j->dst + j->drain_pos, from, len - 1u);
+        j->drain_pos += len - 1u;
+        if (is_slot) {
+            j->slot_busy[s] = 0;
+            j->slot_done[s] = 0;
+        } else {
+            free(j->bufs[ci]);
+            j->bufs[ci] = NULL;
+            j->spill_done[ci] = 0;
+            j->spill_bytes -= j->spill_alloc[ci];
+            j->spill_alloc[ci] = 0u;
+        }
+        j->drain_next++;
+    }
+    return 1;
+}
+
+static void lzmesh_mt_grab_loop_stream(lzmesh_mt_job *j) {
+    for (;;) {
+        size_t ci = atomic_fetch_add_explicit(&j->next, 1u,
+                                              memory_order_relaxed);
+        size_t s, cl, cap, w;
+        uint8_t *buf;
+        int ok, failed, use_slot;
+        if (ci >= j->nch)
+            return;
+        s = ci % j->nslots;
+        cl = lzmesh_mt_chunk_len(j, ci);
+        cap = lzmesh_mt_cap0(cl);
+        /* Claim the ring slot when it is free and this chunk's
+         * resume turn; otherwise spill to a private buffer while
+         * the spill budget allows (work-ahead); otherwise wait
+         * for a drain broadcast and re-decide. The drain_next
+         * owner always takes the claim branch. */
+        pthread_mutex_lock(&j->smu);
+        for (;;) {
+            if (j->stream_fail) {
+                pthread_mutex_unlock(&j->smu);
+                return;
+            }
+            if (!j->slot_busy[s] && j->slot_resume[s] == ci) {
+                if (j->slots[s] == NULL)
+                    j->slots[s] = (uint8_t *)malloc(lzmesh_mt_cap0(j->chunk));
+                if (j->slots[s] == NULL) {
+                    j->stream_fail = 1;
+                    pthread_cond_broadcast(&j->scv);
+                    pthread_mutex_unlock(&j->smu);
+                    return;
+                }
+                j->slot_busy[s] = 1;
+                j->slot_done[s] = 0;
+                j->slot_ci[s] = ci;
+                j->slot_resume[s] = ci + j->nslots;
+                use_slot = 1;
+                break;
+            }
+            if (j->spill_bytes + cap <= j->spill_budget) {
+                j->spill_bytes += cap;
+                use_slot = 0;
+                break;
+            }
+            pthread_cond_wait(&j->scv, &j->smu);
+        }
+        pthread_mutex_unlock(&j->smu);
+        if (use_slot) {
+            buf = j->slots[s];
+            w = lzmesh_mt_encode_one(j, ci, buf, cap);
+            if (w == 0u)
+                w = p14_raw_emit(buf, cap, j->src + ci * j->chunk, cl);
+            ok = w != 0u && w <= cap
+                && buf[w - 1u] == (uint8_t)LZMESH_U1_TAG_END;
+            pthread_mutex_lock(&j->smu);
+            if (ok) {
+                j->lens[ci] = w;
+                j->slot_done[s] = 1;
+                if (!lzmesh_mt_stream_drain_locked(j))
+                    j->stream_fail = 1;
+            } else {
+                j->stream_fail = 1;
+            }
+        } else {
+            buf = (uint8_t *)malloc(cap);
+            if (buf == NULL) {
+                pthread_mutex_lock(&j->smu);
+                j->spill_bytes -= cap;
+                j->stream_fail = 1;
+                pthread_cond_broadcast(&j->scv);
+                pthread_mutex_unlock(&j->smu);
+                return;
+            }
+            w = lzmesh_mt_encode_one(j, ci, buf, cap);
+            if (w == 0u)
+                w = p14_raw_emit(buf, cap, j->src + ci * j->chunk, cl);
+            ok = w != 0u && w <= cap
+                && buf[w - 1u] == (uint8_t)LZMESH_U1_TAG_END;
+            pthread_mutex_lock(&j->smu);
+            if (ok) {
+                size_t alloc = cap;
+                if (w + w < cap) {
+                    uint8_t *nb = (uint8_t *)realloc(buf, w);
+                    if (nb != NULL) {
+                        buf = nb;
+                        alloc = w;
+                        j->spill_bytes -= cap - w;
+                    }
+                }
+                j->lens[ci] = w;
+                j->bufs[ci] = buf;
+                j->spill_alloc[ci] = alloc;
+                j->spill_done[ci] = 1;
+                if (!lzmesh_mt_stream_drain_locked(j))
+                    j->stream_fail = 1;
+            } else {
+                free(buf);
+                j->spill_bytes -= cap;
+                j->stream_fail = 1;
+            }
+        }
+        pthread_cond_broadcast(&j->scv);
+        failed = j->stream_fail;
+        pthread_mutex_unlock(&j->smu);
+        if (failed)
+            return;
+    }
 }
 
 static void lzmesh_mt_grab_loop(lzmesh_mt_job *j) {
@@ -2838,8 +3083,12 @@ static void *lzmesh_mt_worker(void *arg) {
         job = p->job;
         seen = p->jobs;
         pthread_mutex_unlock(&p->mu);
-        if (wa->idx < job->nworkers)
-            lzmesh_mt_grab_loop(job);
+        if (wa->idx < job->nworkers) {
+            if (job->stream)
+                lzmesh_mt_grab_loop_stream(job);
+            else
+                lzmesh_mt_grab_loop(job);
+        }
         pthread_mutex_lock(&p->mu);
         p->done++;
         pthread_cond_broadcast(&p->cv_work);
@@ -2969,22 +3218,151 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     if (job.nch == 0u)
         job.nch = 1u;
     atomic_init(&job.next, 0u);
-    job.bufs = (uint8_t **)calloc(job.nch, sizeof *job.bufs);
     job.lens = (size_t *)calloc(job.nch, sizeof *job.lens);
-    if (job.bufs == NULL || job.lens == NULL) {
-        free(job.bufs);
-        free(job.lens);
+    if (job.lens == NULL)
         return 0u;
-    }
     if (workers > 1) {
         int pn = lzmesh_mt_pool_size();
         if (pn > 0) {
             if (workers > pn)
                 workers = pn;
-            lzmesh_mt_pool_submit(&job, workers);
         } else {
-            lzmesh_mt_grab_loop(&job);
+            workers = 1; /* no pool: direct single-thread loop */
         }
+    }
+    /* perfRAM6 streaming gate: bound on the total output (see the
+     * driver capacity note). dst_capacity >= bound proves the
+     * total fits before the first dst write, so the prefix may
+     * stream into dst through the ring. Below the bound, retained
+     * mode (total checked before any write, as before). Slot
+     * setup failure (OOM) also falls back to retained mode before
+     * any dst write. */
+    {
+        size_t bound = 1u;
+        size_t ci2;
+        for (ci2 = 0u; ci2 < job.nch; ci2++)
+            bound += lzmesh_mt_cap0(lzmesh_mt_chunk_len(&job, ci2)) - 1u;
+        if (dst_capacity >= bound) {
+            size_t nslots = (size_t)workers < job.nch
+                ? (size_t)workers : job.nch;
+            /* Half the worker count: fewer touched slot buffers
+             * (reserve), spill covers work-ahead. Measured at
+             * 64MiB: slots=workers and slots=workers/2 both pass
+             * MT ABBA, slots/2 stages ~8-28MiB less. */
+            nslots = (nslots + 1u) / 2u;
+            size_t s2;
+            int setup_ok = 1;
+            if (nslots == 0u)
+                nslots = 1u;
+            job.dst = dst;
+            job.dst_capacity = dst_capacity;
+            job.nslots = nslots;
+            /* Slot buffers are touched lazily on first claim;
+             * spill budget caps private staging so requested
+             * staging stays <= sumcaps (the retained peak). */
+            {
+                /* spill_bytes <= sumcaps - reserve, so total
+                 * staging (slots touched + spill) <= sumcaps,
+                 * the retained-mode peak: never worse than tip,
+                 * and far below it whenever drain keeps up (the
+                 * spill bytes are then mostly freed lens). */
+                size_t sumcaps = bound + job.nch - 1u;
+                size_t reserve = nslots * lzmesh_mt_cap0(job.chunk);
+                job.spill_budget = sumcaps > reserve
+                    ? sumcaps - reserve : 0u;
+            }
+            job.slots = (uint8_t **)calloc(nslots, sizeof *job.slots);
+            job.slot_busy = (uint8_t *)calloc(nslots, sizeof *job.slot_busy);
+            job.slot_done = (uint8_t *)calloc(nslots, sizeof *job.slot_done);
+            job.slot_ci = (size_t *)calloc(nslots, sizeof *job.slot_ci);
+            job.slot_resume = (size_t *)malloc(nslots * sizeof *job.slot_resume);
+            job.bufs = (uint8_t **)calloc(job.nch, sizeof *job.bufs);
+            job.spill_done = (uint8_t *)calloc(job.nch, sizeof *job.spill_done);
+            job.spill_alloc = (size_t *)calloc(job.nch, sizeof *job.spill_alloc);
+            if (job.slots == NULL || job.slot_busy == NULL
+                || job.slot_done == NULL || job.slot_ci == NULL
+                || job.slot_resume == NULL || job.bufs == NULL
+                || job.spill_done == NULL || job.spill_alloc == NULL)
+                setup_ok = 0;
+            if (setup_ok) {
+                for (s2 = 0u; s2 < nslots; s2++)
+                    job.slot_resume[s2] = s2;
+            }
+            pthread_mutex_init(&job.smu, NULL);
+            pthread_cond_init(&job.scv, NULL);
+            job.stream = setup_ok;
+            if (setup_ok) {
+                size_t total = 0u;
+                int ok;
+                if (workers > 1)
+                    lzmesh_mt_pool_submit(&job, workers);
+                else
+                    lzmesh_mt_grab_loop_stream(&job);
+                pthread_mutex_lock(&job.smu);
+                ok = !job.stream_fail
+                    && lzmesh_mt_stream_drain_locked(&job)
+                    && job.drain_next == job.nch;
+                if (ok) {
+                    total = 1u;
+                    for (ci2 = 0u; ci2 < job.nch; ci2++)
+                        total += job.lens[ci2] - 1u;
+                    if (total != job.drain_pos + 1u)
+                        ok = 0;
+                    else
+                        dst[job.drain_pos] = (uint8_t)LZMESH_U1_TAG_END;
+                }
+                pthread_mutex_unlock(&job.smu);
+                for (s2 = 0u; s2 < nslots; s2++)
+                    free(job.slots[s2]);
+                free(job.slots);
+                free(job.slot_busy);
+                free(job.slot_done);
+                free(job.slot_ci);
+                free(job.slot_resume);
+                for (ci2 = 0u; ci2 < job.nch; ci2++)
+                    free(job.bufs[ci2]);
+                free(job.bufs);
+                free(job.spill_done);
+                free(job.spill_alloc);
+                pthread_mutex_destroy(&job.smu);
+                pthread_cond_destroy(&job.scv);
+                free(job.lens);
+                return ok ? total : 0u;
+            }
+            if (job.slots != NULL) {
+                for (s2 = 0u; s2 < nslots; s2++)
+                    free(job.slots[s2]);
+            }
+            free(job.slots);
+            free(job.slot_busy);
+            free(job.slot_done);
+            free(job.slot_ci);
+            free(job.slot_resume);
+            free(job.bufs);
+            free(job.spill_done);
+            free(job.spill_alloc);
+            job.slots = NULL;
+            job.slot_busy = NULL;
+            job.slot_done = NULL;
+            job.slot_ci = NULL;
+            job.slot_resume = NULL;
+            job.bufs = NULL;
+            job.spill_done = NULL;
+            job.spill_alloc = NULL;
+            pthread_mutex_destroy(&job.smu);
+            pthread_cond_destroy(&job.scv);
+            job.stream = 0;
+            job.nslots = 0u;
+            /* fall through to retained mode */
+        }
+    }
+    job.bufs = (uint8_t **)calloc(job.nch, sizeof *job.bufs);
+    if (job.bufs == NULL) {
+        free(job.lens);
+        return 0u;
+    }
+    if (workers > 1) {
+        lzmesh_mt_pool_submit(&job, workers);
     } else {
         lzmesh_mt_grab_loop(&job);
     }

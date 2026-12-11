@@ -1,151 +1,167 @@
-# perfRAM5 report — toks presize divisor 8 -> 7 (byte-identical)
+# perfRAM6 report — MT bounded output ring + budgeted spill + shrink (byte-identical)
 
-Branch `lanes/perfRAM5` stacked on `lanes/perfRAM4` tip `76cd241b0`.
-Change in `port/src/lzmesh_enc.c` only (1 line + comments). Decoder,
-growth factor (x2), token layout, parse logic, spendfix `nx` sizing
-and API untouched.
+Branch `lanes/perfRAM6` off tip `af8e6bf96`. Change in
+`port/src/lzmesh_enc.c` only. Geometry, chunk encode, decoder,
+API untouched. Scratch harness in `$TMPDIR/r6/` (census/probe
+drivers, malloc tracker, instrumented lens/staging builds).
 
-## Why
+## Contract audit (read first, per brief)
 
-Parent bisect (dense16 e05 ST): pre-RAM 0.218s, RAM4 (size/8 presize)
-0.267s. Dense-class ntok/n is 0.126-0.132, above the old presize cap
-`size/8 + 16384` (~0.125n), so the first parse fills the token buffer
-and pays grow-x2 + full deterministic reparse on every dense e05
-encode. At 16B/token (perfRAM4) the presize cost halved, so raising
-the cap is now cheap where it does not fire. RAM3 kept size/8 at 32B
-tokens (size/16 failed HWM-strict and dense-e09 ST); that tradeoff no
-longer binds.
+- Public header ([lzmesh.h](/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram6/wt/r/port/include/lzmesh.h:89)):
+  "In the chunked path dst is written only on success: if
+  dst_capacity cannot hold the chunked total the call returns 0
+  with dst untouched (never partial)."
+- Driver assembly (tip): buffers every chunk, computes
+  `total = 1 + sum(len_i - 1)`, returns 0 before any `memcpy`
+  when `total > dst_capacity`. Chunk buffers are held precisely
+  to allow that pre-check. Early dst writes are therefore
+  forbidden unless fit is proven in advance.
 
-## Change
+Bound proof. Let `cap0(cl) = cl + cl/64 + 4096` (RAM3 attempt-0
+cap) and `bound = 1 + sum(cap0(cl_i) - 1)`. `cap0 >= cl + 6`
+(raw-emit bound) and every accepted emit returns
+`<= dst_capacity` (need guards throughout; chunk 0's
+`encode_whole` last-resorts to RAW at the same cap; non-first
+paths RAW-fallback on 0 in-attempt). So attempt 0 always
+succeeds with `len_i <= cap0(cl_i)`, hence `total <= bound`
+always (tracker: `nalloc == nchunks` on all 64MiB MT cells,
+retries 0). When `dst_capacity >= bound` overflow is
+impossible and the completed prefix may stream into dst with
+the dst-untouched-on-overflow contract preserved vacuously.
+Standard sizing `n + n/8 + 4096` (75,501,568 at 64MiB) exceeds
+bound (65.13MiB @2MiB geometry, 65.06MiB @4MiB), so streaming
+is the common case; tight dst (exact-fit) uses retained mode.
 
-One allocation site feeds everything: `tokcap_cur` in
-`lzmesh_u37_build` is the presize for all three u37 grow-retry parse
-sites in that build (initial, ze01 reparse, wa reparse) and is passed
-to the p27 online driver as `tokcap_io`:
+## Baseline (tip, instrumented, 64MiB e05 MT auto)
 
-```c
-tokcap_cur = size / 7u + 16384u;   /* was size / 8u */
-```
-
-Cap check: `1/7 = 0.143n` covers the measured dense ntok/n band
-0.126-0.132, so dense e05 no longer grows. Spendfix `nx`
-(ntok-derived 1.5x) left as-is per brief. Growth remains x2
-(`lzmesh_toks_ensure` doubling; p27 realloc `*2+64`).
-
-## Method
-
-Scratch harness in TMPDIR (`r5/`): enc-only driver (same corpus
-generators as perfRAM4 perf driver, plus `words`), census driver
-(RAM4 shape), tracked audit driver (RAM1 malloc tracker). Four
-binaries built from pristine RAM4-tip source with only the divisor
-line changed: d8 (baseline = RAM4 tip), d7, d6, d5.
-
-Perf: single-thread (`LZMESH_MT_DISABLE=1`), rotating 4-way ABBA
-(order rotated per round, reversed on odd rounds), 7 reps per visit
-(median per visit after 1 warmup), 3 rounds primary + 6-round reruns
-on the noisy cells. Box load during perf: 8.9-11.7 (it spiked to ~19
-after perf finished; gates are load-independent). Time deltas are
-vs d8 (= CURRENT RAM4 binary); negative = faster.
-
-## ST perf results (medians)
-
-Dense primary, 3 rounds x 7 reps:
-
-| cell | d8 (size/8) | d7 | d6 | d5 |
+| corpus | chunks | eff workers | sum caps | sum lens-1 |
 |---|---|---|---|---|
-| dense16 e05 | 0.247s | 0.123s (-50.3%) | 0.131s (-46.8%) | 0.158s (-36.1%) |
-| dense64 e05 | 1.005s | 0.514s (-48.8%) | 0.544s (-45.8%) | 0.513s (-49.0%) |
+| periodic | 32 x 2MiB | 8 | 65.13MiB | 9KiB |
+| text | 16 x 4MiB (long-repeat) | 6 | 65.06MiB | 1.22MiB |
+| dense | 16 x 4MiB | 6 | 65.06MiB | 14.64MiB |
+| incomp | 16 x 4MiB | 6 | 65.06MiB | 64.00MiB (cl+6 each) |
 
-Dense16 e05 6-round rerun (more reliable medians):
+Worst case for pure streaming-retention reasoning: chunk
+offsets need prefix lens; if chunk 0 finishes last, all other
+lens must be held (incomp: ~60MiB). Typical in-order
+completion bounds the window to about the worker count.
 
-| cell | d8 | d7 | d6 | d5 |
-|---|---|---|---|---|
-| dense16 e05 | 0.205s | 0.130s (-36.5%) | 0.123s (-40.1%) | 0.124s (-39.5%) |
+## Landed design (dual mode)
 
-Other cells (3 rounds; text and dense-e09 rerun at 6 rounds):
+Streaming mode (`dst_capacity >= bound`): workers encode into
+a ring of `ceil(eff_workers/2)` lazily-touched slots
+(`ci % nslots`, buffer `cap0(chunk)`; encode still called with
+capacity `cap0(cl)` so cap-dependent emit branches on the
+last partial chunk are unchanged). A worker claims its slot
+only on its resume turn (`ci == slot_resume[s]`, slot free);
+otherwise it spills to a private buffer (shrink-to-len when
+`len < cap/2`) while the spill budget allows, else waits for
+a drain broadcast. Publishers drain the completed prefix
+into dst under `smu`, freeing slots/spill buffers. The
+resume rule prevents a later same-slot chunk snatching the
+freed slot from the drain_next owner (preemption window);
+the owner always claims (free slot, resume == drain_next,
+alloc inside reserve): no deadlock under any completion
+order. Spill budget `sumcaps - reserve` caps total staging
+(slots touched + spill in-flight caps + retained spill lens)
+at `sumcaps` — never worse than tip.
 
-| cell | d8 | d7 | d6 | d5 |
-|---|---|---|---|---|
-| dense16 e09 (6r) | 0.154s | 0.156s (+1.2%) | 0.151s (-2.2%) | 0.157s (+1.8%) |
-| words16 e05 | 0.111s | 0.102s (-7.8%) | 0.100s (-9.4%) | 0.102s (-8.0%) |
-| periodic16 e05 | 0.030s | 0.029s (-5.1%) | 0.030s (-1.0%) | 0.029s (-2.9%) |
-| text16 e05 (6r) | 0.124s | 0.126s (+1.4%) | 0.130s (+5.2%) | 0.124s (+0.5%) |
+Retained mode (`dst_capacity < bound`, or slot setup OOM):
+tip structure unchanged (total checked before any dst write),
+plus shrink-to-len after encode when `len < cap/2` (near-cap
+raw chunks skip: shrink realloc measured +5.8% on incomp for
+~68KiB/chunk saved). Bytes unchanged; failed shrink keeps
+the buffer.
 
-text16 caveat: the first 3-round run showed d7 +10.1%, but d8's
-median there rested on visits [156, 117, 117]ms overlapping every
-other binary's visits; the 6-round rerun puts d7 at +1.4% with all
-visit ranges overlapping. Pooled d7 texts are within noise of d8.
-d6 text at +5.2% (6r) is likewise within overlapping noise but is
-not needed: d7 is the choice below.
+Quantified rejections (ABBA, this box, load 12-17):
+pure ring slots=workers, no spill: text64 e05 +29.5% time,
+periodic +9.1% (straggler chunk 0: lens 1.1MiB vs <=27KiB for
+text chunks 1+; workers idle at full slots). slots=16 (=nch,
+no waits) still +6.9% (broadcast herd under one cond).
+Spill budget = reserve (total <= 2*reserve): incomp +12.6%.
+Budget = sumcaps-2*reserve: incomp +4.8..+11.2%. Both
+rejected on perf; landed budget above passes (below).
 
-Gap recovery (brief proxy): with d8 = pre-RAM x 1.26, d7 dense16
-time = d8 x 0.50-0.64 recovers 154-244% of the +26% gap (dense64:
-237%); the >=80% requirement passes by a wide margin. Absolute d7
-medians (0.123-0.130s) are below the parent pre-RAM 0.218s despite
-load ~10 on this box.
+## Staging results (requested bytes)
 
-## Requested-HWM (tracked builds, MiB simultaneous-live peak)
+Generous dst (n+n/8+4096, streaming): simultaneous staging
+peak from instrumented counter (slot bytes + spill bytes):
 
-Fidelity anchor: d8 tracked values reproduce perfRAM4's report
-exactly (periodic64 whole e05 201.3, dense64 515.5, text64 211.4,
-incomp64 329.7).
+| corpus | tip staging | RAM6 staging peak | overall tracked HWM tip -> RAM6 |
+|---|---|---|---|
+| periodic | 65.13MiB | 24.42MiB | 147.8 -> 107.1MiB |
+| text | 65.06MiB | 32.59MiB | ~187 -> 154.0MiB |
+| dense | 65.06MiB | 37.5-38.4MiB | ~227 -> 199.7MiB |
+| incomp | 65.06MiB | 65.06MiB (ceiling) | ~180 -> 180.2MiB |
 
-| cell | d8 | d7 | d6 | d5 |
-|---|---|---|---|---|
-| periodic-64 e05 whole | 201.3 | 219.6 (+18.3) | 243.9 (+42.7) | 278.1 (+76.8) |
-| dense-64 e05 whole | 515.5 | 405.5 (-110.0) | 429.9 (-85.6) | 464.0 (-51.5) |
-| text-64 e05 whole | 211.4 | 229.7 (+18.3) | 254.1 (+42.7) | 288.2 (+76.8) |
-| incomp-64 e05 whole | 329.7 | 348.0 (+18.3) | 372.3 (+42.7) | 406.5 (+76.8) |
-| dense-16 e01 whole | 129.2 | 133.8 (+4.6) | 139.9 (+10.7) | 148.4 (+19.2) |
-| dense-16 e05 whole | 130.0 | 102.3 (-27.7) | 108.4 (-21.6) | 117.0 (-13.1) |
-| dense-16 e09 whole | 88.3 | 92.8 (+4.6) | 98.9 (+10.7) | 107.5 (+19.2) |
-| dense-16 e01 mt | 221.3 | 225.8 (+4.6) | 231.9 (+10.7) | 240.5 (+19.2) |
-| dense-16 e05 mt | 126.9 | 131.5 (+4.6) | 137.6 (+10.7) | 146.1 (+19.2) |
-| dense-16 e09 mt | 165.3 | 169.9 (+4.6) | 176.0 (+10.7) | 184.5 (+19.2) |
+Incomp honest residual: chunk 0 (whole semantics) straggles
+the fast primed raw chunks, workers spill ahead until the
+budget (sumcaps) fills; lens ~= caps so work-ahead buffers
+cost cap-size each. Any smaller budget fails incomp perf
+(above). Staging is nevertheless never above tip (budget
+proof), and down 27-41MiB on the other three corpora.
 
-Non-growing cells pay exactly `16B * size * (1/d - 1/8)` (+18.3MiB
-at 64MiB for d7) — the documented periodic increase. Dense e05
-whole cells DROP under d7/d6/d5 because the grown x2 buffer
-(256MiB at 64MiB) is never allocated.
+Tight dst (dcap == total, retained+shrink; tracker sites
+cap-inflight / retained-lens, overall in parens):
+per8192 16.28MiB + 9KiB (99.0 vs tip 147.8 overall);
+dense 24.40MiB + 14.67MiB (204.4 vs 224.8);
+incomp 65.06MiB + 0 (shrink skipped; 180.0 vs 178.9, noise).
+Tip staging site is 65.13/65.06MiB on every cell.
 
-## Choice: divisor 7
+## Gates (final binary vs tip af8e6bf96)
 
-All of d7/d6/d5 recover >>80% of the dense gap. d7 passes the
-other-cell guardrail (time delta <= +2%: dense-e09 +1.2%, text
-+1.4% at 6 rounds, words -7.8%, periodic -5.1%) and is the
-smallest presize of the three (least HWM on every non-growing
-cell: +18.3MiB vs +42.7/+76.8 at 64MiB). d6/d7/d5 dense-e05 times
-are within noise of each other once the grow is avoided.
+Byte-identity 1193 cells, 0 fails: census 484 (13 kinds x
+9 sizes incl 0..2MiB+1 x e00/e01/e05/e09, forced chunk
+64KiB, + seed subset) + workers 144 (1MiB/2MiB/8MiB x
+words/dense/mixed/incomp x e01/e05/e09 x workers 1/2/4/8)
++ natural 114 (8MiB-1/8MiB/8MiB+1/12MiB/16MiB/32MiB boundary
+sizes) + overflow 240 (dcap = T-1/T/T+1 per config;
+T-1 asserts rc=0 and dst byte-identical to prefill on both
+binaries) + bound 136 (dcap = B-1/B/B+1, forced and natural
+geometry; B = 68,288,481 @2MiB-geom / 68,222,961 @4MiB-geom
+at 64MiB) + skew 75. Decode-check asserted on every
+successful probe cell.
 
-## Gates (final WT binary vs RAM4 tip `76cd241b0`)
+Adversarial completion-order mixes (gate + stress): skewA
+dense chunk0 + periodic rest, skewB incomp chunk0 + dense
+rest, skewC periodic/periodic/dense/incomp/periodic
+segments, skewD alternating incomp/periodic, skewE words +
+incomp; forced 1MiB chunks at 16MiB x e01/e05/e09 x workers
+1/2/4/8, natural 4MiB segments at 64MiB, tight-dcap variants.
+Stress: 30 further repeats (24 forced + 6 natural 64MiB e09),
+60-120s timeouts, 0 timeouts/diffs.
 
-(a) Byte-identity PASS: census small 2068 + big/real 307
-+ dense-boundary 79 (dense/alpha16/alpha4/incomp/mixed/words x
-128KiB..4MiB x e05/e09, plus dense FORCE=1 whole-ST x7 sizes
-128KiB..16MiB — the grow-path-differential cells) + p27 part 48
-(36 whole-ST + 12 `LZMESH_P27_FORCE=1` over dense/incomp/per8192/
-text x 4/16/64MiB) = 2502 cells, 0 fails. Selectors e00/e01/e05/
-e09 throughout; every cell asserted rc=0 and nonempty output on
-both sides (no silent-rc10 false pass).
+Sanitizers/tests: ASan 7 cells (skew generous, incomp
+dcap=T-1/T) clean; TSan streaming skewC and tight incomp
+0 warnings (tip tight also 0); port concurrency unit
+1184 checks pass; root tests api_contract 41 + roundtrip
+152 + CLI smoke pass (run manually: root Makefile breaks
+with absolute BUILDDIR in its `./` recipe; builds used
+$TMPDIR scratch, code unaffected).
 
-(b) MT workers PASS: 16MiB x {words,dense,mixed,incomp} x
-{e01,e05,e09} x workers {1,2,4,8} = 48/48 identical to tip at
-the same settings.
+## MT perf (ABBA enc time delta, B=RAM6; neg = faster)
 
-(c) `make test` PASS (ROOT-TEST-GREEN; build dir in TMPDIR
-scratch). No ASan run this lane (no new memory paths; only the
-presize formula changed).
+| cell | delta | sets x reps | load |
+|---|---|---|---|
+| periodic64 e05 | -1.59% | 3x5 | ~14 |
+| text64 e05 | -4.64% | 6x7 | ~14 |
+| dense64 e05 | +2.95% | 3x5 | 29-36 (sets overlap fully; dec +6.9% noise) |
+| incomp64 e05 | +0.75% | 3x5 | 29-36 |
+| text64 e01 / incomp64 e01 (slots=workers variant) | -5.30% / -1.25% | 3x5 | ~14 |
 
-(d) HWM report: table above. 64MiB whole-e05 periodic 219.6MiB
-(+18.3 vs RAM4, expected, capped by choosing the smallest
-passing presize).
+All within the >=-3% throughput bar at final settings under
+load; dense e05 sets fully overlap. Decoder untouched
+(dec deltas are noise, -9.7..+6.9% across runs).
 
-Notes: parse is deterministic in (src, tokcap) — tokcap is only
-consulted at parse fill returns and all parse state rebuilds at
-entry — so a divisor change can only change how many grow rounds
-fire, never the token stream; gates confirm. Growth, layout,
-spendfix, API and decoder untouched. Scratch evidence (binaries,
-ABBA logs, gate logs, HWM cells) in `$TMPDIR/r5/` (= perfram5
-tmp-api-tmp). Parent merges RAM4+RAM5 together.
+Residuals/corners: (1) streaming chunk-fail after partial
+drain would return 0 with a dst prefix — unreachable under
+the encoder invariants (slot pre-touch allocs, RAW fallback
+at cap0 >= cl+6 always succeeds, END/len validated before
+publish; drain re-checks len <= cap0 and dst room). Slot
+alloc OOM in streaming sets fail the same way; setup OOM
+before any write falls back to retained mode. (2) Staging
+worst case = sumcaps = tip (budget), not the pure-ring
+slot bound: the price of preserving work-ahead perf.
+(3) Tight-mode incomp staging = tip (lens ~= caps).
 
-RAM5DONE divisor=7 dense16e05ST=0.130s-vs-RAM4-0.205s byteident=2502 hwm64periodic=219.6MiB
+RAM6DONE ring=landed staging64MT=65.1->24.4 byteident=1193 perf=pass-ABBA-loadnoise
