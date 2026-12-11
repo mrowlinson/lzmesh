@@ -23572,6 +23572,46 @@ static uint64_t lzmesh_h3_b64hi(uint64_t x)
     return m & highs;
 }
 
+#if defined(__ARM_NEON)
+/* PERFST1: NEON b64 mask for 16 bytes: 0xFF lane iff byte in
+ * [A-Z][a-z][0-9]+/ (exact table predicate, all 256 values). Callers
+ * guarantee 16 readable bytes. */
+static inline void lzmesh_h3_b64mask16(const uint8_t *p, uint64_t *lo,
+                                       uint64_t *hi)
+{
+    uint8x16_t x = vld1q_u8(p);
+    uint8x16_t m = vandq_u8(vcgeq_u8(x, vdupq_n_u8(0x41u)),
+                            vcleq_u8(x, vdupq_n_u8(0x5au)));
+    m = vorrq_u8(m, vandq_u8(vcgeq_u8(x, vdupq_n_u8(0x61u)),
+                             vcleq_u8(x, vdupq_n_u8(0x7au))));
+    m = vorrq_u8(m, vandq_u8(vcgeq_u8(x, vdupq_n_u8(0x30u)),
+                             vcleq_u8(x, vdupq_n_u8(0x39u))));
+    m = vorrq_u8(m, vceqq_u8(x, vdupq_n_u8(0x2bu)));
+    m = vorrq_u8(m, vceqq_u8(x, vdupq_n_u8(0x2fu)));
+    {
+        uint64x2_t e = vreinterpretq_u64_u8(m);
+        *lo = vgetq_lane_u64(e, 0);
+        *hi = vgetq_lane_u64(e, 1);
+    }
+}
+#endif
+
+/* PERFST1: exact-span memo for b64ends (pure f(src bytes, lo, hi,
+ * cap); src immutable within one build). Rollback reparses rescan
+ * identical spans (inc16-e05: 124MB of 171MB scanned was repeats).
+ * Scope = one u37_build via generation counter (flushed beside
+ * h3_memo_gen), _Thread_local like the other build memos. */
+typedef struct {
+    uint64_t gen;
+    const uint8_t *src;
+    size_t lo, hi;
+    size_t ends[16];
+    uint32_t n;
+    uint32_t cap; /* hit requires exact cap (prefix-truncation) */
+} lzmesh_b64cache_e;
+static _Thread_local lzmesh_b64cache_e lzmesh_b64cache[256];
+static _Thread_local uint64_t lzmesh_b64cache_gen;
+
 /* Collect ends of b64-runs (length >= MIN) ending strictly inside
  * [lo, hi). Runs starting before lo are back-extended (bounded) to
  * confirm length. Returns count (<= cap), ascending. Raw ends;
@@ -23580,8 +23620,68 @@ static size_t lzmesh_h3_b64ends(const uint8_t *src, size_t lo, size_t hi,
                                 size_t *out, size_t cap)
 {
     size_t n = 0u, p;
+    lzmesh_b64cache_e *ce = NULL;
     if (src == NULL || out == NULL || cap == 0u || hi <= lo)
         return 0u;
+    if (cap <= 16u) {
+        size_t h = (size_t)((uintptr_t)src >> 4) ^ lo * 0x9E3779B97F4A7C15ull
+                 ^ hi * 0xC2B2AE3D27D4EB4Full;
+        ce = &lzmesh_b64cache[h & 255u];
+        if (ce->gen == lzmesh_b64cache_gen && ce->src == src
+            && ce->lo == lo && ce->hi == hi && ce->cap == cap) {
+            memcpy(out, ce->ends, ce->n * sizeof ce->ends[0]);
+            return ce->n;
+        }
+    }
+#if defined(__ARM_NEON)
+    /* PERFST1 screen, any span: stock counts an end only for a run
+     * reaching MIN=4096 (incl. back-extension when the run starts
+     * at lo). Such a run covers >=255 consecutive aligned-to-lo
+     * all-b64 16B blocks, or (start==lo) backext+leading>=4096.
+     * Neither => no counted end in span (runs ending >=hi are
+     * excluded by stock too) => return 0 exact. */
+    if (hi - lo >= 4080u) {
+        size_t be = 0u, sp = lo, lead = 0u;
+        unsigned run = 0u;
+        int maybe = 0, lead_on = 1;
+        while (lo > be && be < 4096u && lzmesh_h3_isb64(src[lo - 1u - be]))
+            be++;
+        while (hi - sp >= 16u) {
+            uint64_t mlo, mhi;
+            lzmesh_h3_b64mask16(src + sp, &mlo, &mhi);
+            if (mlo == ~0ull && mhi == ~0ull) {
+                run++;
+                if (lead_on)
+                    lead += 16u;
+            } else {
+                if (lead_on) {
+                    lead += (mlo != ~0ull)
+                        ? (size_t)(__builtin_ctzll(~mlo) >> 3)
+                        : 8u + (size_t)(__builtin_ctzll(~mhi) >> 3);
+                    lead_on = 0;
+                }
+                run = 0u;
+            }
+            if (run >= 255u || be + lead >= 4096u) { maybe = 1; break; }
+            sp += 16u;
+        }
+        if (!maybe && lead_on) {
+            while (sp < hi && lzmesh_h3_isb64(src[sp])) {
+                sp++;
+                lead++;
+            }
+            if (be + lead >= 4096u)
+                maybe = 1;
+        }
+        if (!maybe) {
+            if (ce != NULL) {
+                ce->gen = lzmesh_b64cache_gen; ce->src = src;
+                ce->lo = lo; ce->hi = hi; ce->n = 0u; ce->cap = (uint32_t)cap;
+            }
+            return 0u;
+        }
+    }
+#endif
     p = lo;
     while (p < hi && n < cap) {
         size_t rs, re, len;
@@ -23648,6 +23748,12 @@ static size_t lzmesh_h3_b64ends(const uint8_t *src, size_t lo, size_t hi,
         }
         if (len >= (size_t)LZMESH_H3_B64RUN_MIN)
             out[n++] = re;
+    }
+    if (ce != NULL) {
+        ce->gen = lzmesh_b64cache_gen; ce->src = src;
+        ce->lo = lo; ce->hi = hi; ce->n = (uint32_t)n;
+        ce->cap = (uint32_t)cap;
+        memcpy(ce->ends, out, n * sizeof ce->ends[0]);
     }
     return n;
 }
@@ -27773,6 +27879,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
         int sok = 0;
         size_t rhsz = 0u;
         int is_comp;
+        int verdict_known = 0; /* PERFST1: probe/memo actually ran */
         /* PERFOPT8: build-side probe memo (identical inputs to the
          * probe below; probe+rescue pure per P16 note). Adopt outs +
          * lanes verbatim; downstream (save/FIX6/emit) stays stock. */
@@ -27780,6 +27887,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             && lzmesh_emit_ensure(eb, memo_in[i].litc, memo_in[i].tokc,
                                   memo_in[i].lenc, memo_in[i].tokc)) { /* RAM2: dsym sized tokc (flip headroom, cf. probe_needs nd) */
             const p16_mblk *mm = &memo_in[i];
+            verdict_known = 1;
             is_comp = mm->is_comp;
             sok = mm->sok;
             rhsz = mm->rhsz;
@@ -27801,6 +27909,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
         } else if (lzmesh_emit_ensure_needs(eb, toks, blks[i].start,
                                       blks[i].end, blks[i].term_run,
                                       blks[i].off, is_first)) { /* RAM2 */
+            verdict_known = 1;
             is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
                                       blks[i].end, blks[i].term_run,
                                       blks[i].off, blks[i].bs, is_first,
@@ -27867,6 +27976,19 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                     m->ok = 1;
                 }
             }
+        } else if (p16_mb != NULL && verdict_known && !sok
+                   && !is_comp && rhsz == 0u) {
+            /* PERFST1: pre-publish decline verdict (outs
+             * indeterminate, decision is not): save zeroed entry so
+             * loop 2 adopts RAW instead of re-probing (freq8-heavy
+             * on incompressible). OOM-decline path excluded
+             * (verdict_known). FIX6 below is skipped for exactly
+             * this state (!is_comp && !rhsz). calloc-zeroed. */
+            p16_mblk *m = &p16_mb[i];
+            m->ok = 1;
+            m->is_comp = 0;
+            m->sok = 0;
+            m->rhsz = 0;
         }
         if (lzmesh_f1_dbg_on())
             LZMESH_TRACE(stderr,
@@ -31333,6 +31455,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         }
     }
     lzmesh_h3_memo_gen++; /* PERFOPT26-D: memo scope = one build */
+    lzmesh_b64cache_gen++; /* PERFST1: b64ends memo scope = one build */
     int32_t *head = NULL, *prev = NULL;
     uint32_t *big = NULL, *small = NULL;
     void *head_raw = NULL, *prev_raw = NULL; /* S4: 32B-base owners */
@@ -31721,14 +31844,23 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         unsigned lb2[8], bc2[8]; uint8_t ix2[24];
                         unsigned ix2sz = 0u; int sk2 = 0;
                         int ic2 = 0;
-                        if (lzmesh_emit_ensure_needs(&eb, toks, h3b[fj].start, h3b[fj].end, h3b[fj].term_run, h3b[fj].off,
-                        (fj == 0u && !lzmesh_mt_nonfirst)))
+                        int ens2 = lzmesh_emit_ensure_needs(&eb, toks, h3b[fj].start, h3b[fj].end, h3b[fj].term_run, h3b[fj].off,
+                        (fj == 0u && !lzmesh_mt_nonfirst));
+                        if (ens2)
                             ic2 = lzmesh_h3_probe(src, toks, h3b[fj].start, h3b[fj].end, h3b[fj].term_run, h3b[fj].off, h3b[fj].bs, (fj == 0u && !lzmesh_mt_nonfirst), eb.lit, eb.tok, eb.len, eb.dsym, size, eb.litcap, eb.tokcap, eb.lencap, eb.dsymcap, &fo2, &bo2, &mo2, &tc2, &lc2, &li2, &di2, lb2, ix2, &ix2sz, &sk2, bc2);
                         size_t rh2 = 0u;
                         if (!ic2 && sk2)
                             rh2 = lzmesh_f1_rescue(eb.lit, li2, eb.tok, tc2, eb.len, lc2, eb.dsym, di2, toks, h3b[fj].start, h3b[fj].end, (uint32_t)h3b[fj].bs, h3b[fj].bs, (fj == 0u && !lzmesh_mt_nonfirst), level);
                         traw[fj] = (!ic2 && rh2 == 0u) ? 1u : 0u;
-                        if (traw_mb != NULL && sk2) {
+                        if (traw_mb != NULL && ens2 && !sk2) {
+                            /* PERFST1: pre-publish decline verdict
+                             * (see h3_multi twin); calloc-zeroed. */
+                            p16_mblk *m = &traw_mb[fj];
+                            m->ok = 1;
+                            m->is_comp = ic2;
+                            m->sok = 0;
+                            m->rhsz = rh2;
+                        } else if (traw_mb != NULL && sk2) {
                             p16_mblk *m = &traw_mb[fj];
                             size_t tot = (size_t)li2 + (size_t)tc2
                                 + (size_t)lc2 + (size_t)di2;
