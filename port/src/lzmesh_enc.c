@@ -23234,6 +23234,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && ((size_t)B - (size_t)Cb_new < 2048u /* WRAW18-SEACUT: mirror sea-entry bound */
                                 || (toks[i + 1u].litrun >= 8192u
                                     && (toks[i].mlen <= 8u /* WRAW6-SEA8 */
+                                        || (lenb <= 32u && toks[i].mlen <= 511u) /* FIX19-D25: prev21..511 lenb gap (s503-wril632 MIN e05 blk1: prev31 lenb11 nextNEW7 lit30701 rem30683, oracle sea-mints@51112; stock max-arm cuts before sea; anchors watail prev41 lenb165+ / mixseg prev10 lenb201 fail lenb gate; audit breaks0) */
                                         || (toks[i].mlen <= 20u
                                             && (lenb <= 32u || toks[i + 1u].litrun >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))))) /* exactall-wraw5: lenb<=32 gate -> lit>=49152. Traced raw3 s00 i9840: prevmlen8 lenb494, next sea lit50979 rem33946 -- oracle appends + P-cuts mid-sea@730900, lenb band cut before sea. mixseg384k anchor (prev10 lit32812) oracle cuts before sea: threshold 49152 keeps pin230308 exact (32768 variant changed mixseg to 230321). Census gains retained 54/54, TierA 240/240. */
                         /* LG6-AREP: REP twin (prediction mirrors the
@@ -23338,6 +23339,13 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 && (size_t)B - (size_t)Cb_new >= 40u
                 && toks[i + 1u].is_new && toks[i + 1u].mlen == 3u
                 && Cb_new + cn > M)
+                seacut = 1;
+            if (!seacut && Cb_new < B
+                && (size_t)B - (size_t)Cb_new
+                    == (size_t)toks[i + 1u].litrun
+                && (size_t)B - (size_t)Cb_new
+                    >= (size_t)LZMESH_H3_SPLITMIN
+                && !toks[i + 1u].is_new && toks[i + 1u].mlen <= 3u) /* FIX19-D25: WA7-SEAEQ REP remain==lit mirror (s503-wril632 ORIG e05 blk2: Cb30397 rem32051==lit32051 REP2, oracle mints at take-start@116434; stock FIX14 eq arm S+cnmax==M cuts before sea; WA8-PAEQ2 twin covers NEW mlen3 only) */
                 seacut = 1;
             /* exact5 B2: Apple spans take-end cuts at zero-run edges
              * (M-000001 E05/E09 block0 262144 = take-@1 end = run#1
