@@ -36,7 +36,8 @@
  * lengths change bytes (all smaller); was post==pre identical. */
 /* 1585297 was whole-stream; 8MiB fixture now takes deterministic
  * MT chunked path (geometry f(n,level)): 1589974 (+0.06% vs Apple
- * 1589026). LZMESH_MT_DISABLE=1 reproduces 1585297 exactly. */
+ * 1589026). LZMESH_MT_DISABLE=1 reproduces 1585297 exactly. S2 output
+ * on this shape is identical to tip (pin drift pre-existing). */
 #define PIN_XQ_NF_HTML8M_E05 1589974u
 #define PIN_XQ_NF_TILE2M_E05 149972u
 

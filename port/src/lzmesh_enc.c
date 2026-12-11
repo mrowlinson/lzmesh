@@ -26961,12 +26961,13 @@ static size_t lzmesh_wa103_b64count(const uint8_t *p, size_t n) {
         c += (size_t)lzmesh_h3_isb64(p[i]);
     return c;
 }
-static int lzmesh_wa103_desert(const uint8_t *src, size_t size,
-                               const lzmesh_u37_tok *toks, size_t ntok) {
+/* S2 (perfS2): shared longest-pristine-gap geometry for the wa103
+ * desert and s2 blind-gap qualifiers (one O(ntok) scan per build;
+ * loop body identical to the former per-qualifier scans). */
+static void lzmesh_gap_geometry(const lzmesh_u37_tok *toks, size_t ntok,
+                                size_t size, size_t *best_len_out,
+                                size_t *best_off_out) {
     size_t cur = 1u, d, best_off = 0u, best_len = 0u;
-    size_t d0, dm, b0, post, mo, gend;
-    if (ntok < 4u)
-        return 0;
     for (d = 0u; d < ntok; d++) {
         size_t gap = (size_t)toks[d].litrun;
         if (gap > best_len) {
@@ -26979,6 +26980,15 @@ static int lzmesh_wa103_desert(const uint8_t *src, size_t size,
         best_len = size + 1u - cur;
         best_off = cur - 1u;
     }
+    *best_len_out = best_len;
+    *best_off_out = best_off;
+}
+static int lzmesh_wa103_desert(const uint8_t *src, size_t size,
+                               size_t best_len, size_t best_off,
+                               size_t ntok) {
+    size_t d0, dm, b0, post, mo, gend;
+    if (ntok < 4u)
+        return 0;
     if (best_len <= 131072u)
         return 0;
     if (best_off + 16384u > size)
@@ -26997,6 +27007,39 @@ static int lzmesh_wa103_desert(const uint8_t *src, size_t size,
     if (post <= 64u || post > 8192u)
         return 1;
     return 0;
+}
+/* S2 (perfS2): blind-gap rescue qualifier for single-parse framing.
+ * Same physics as WA103-DESERT at a lower gap threshold: a long
+ * random-like pristine lit gap (>=32768B, >=224 distinct in a 16KB
+ * sample at gap start or mid, <75% b64) means the pass-1 stride grew
+ * inside the gap (step 1+(litrun>>8)) and jumped over structured
+ * takes after it; framing pass-1 takes cannot recover takes never
+ * sighted, so the fixpoint reparse (walk reset at cuts) is retained
+ * for these inputs only. WA103's 128KB threshold was byte-exact-era
+ * tuning; measured rescue need at 60KB blobs (watail analog:
+ * pass-1 1612 toks -> converged 2225, +0.73%..4.6% size). Speed
+ * cells unaffected (corpus longest pristine gaps: mixed 542B,
+ * text 19B). No post-gap condition (any position qualifies). */
+static int lzmesh_s2_blind_gap(const uint8_t *src, size_t size,
+                               size_t best_len, size_t best_off,
+                               size_t ntok) {
+    size_t d0, dm, mo, b0;
+    if (ntok < 4u)
+        return 0;
+    if (best_len < 32768u)
+        return 0;
+    if (best_off + 16384u > size)
+        return 0;
+    d0 = lzmesh_wa103_distinct(src + best_off, 16384u);
+    mo = best_off + (best_len - 16384u) / 2u;
+    dm = (mo + 16384u <= size)
+        ? lzmesh_wa103_distinct(src + mo, 16384u) : 0u;
+    if (d0 < 224u && dm < 224u)
+        return 0;
+    b0 = lzmesh_wa103_b64count(src + best_off, 16384u);
+    if (b0 >= 12288u)
+        return 0;
+    return 1;
 }
 /* FIX2 probe (F1DBG only, zero behavior change): longest-gap geometry
  * on the given takes. Call pre-split (pristine) and post-split
@@ -29858,8 +29901,18 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 ntok0 = ntok;
             }
         }
-        if (f1 && (level == 1 || level == 5) && size > 65536u)
-            wa103 = lzmesh_wa103_desert(src, size, toks, ntok);
+        /* S2: shared gap geometry + rescue qualifiers (pristine
+         * pass-1 takes; one scan). wa103 gate unchanged. */
+        int s2_blind = 0;
+        if (f1 && (level == 1 || level == 5)
+            && (size > 65536u || level == 5)) {
+            size_t glen = 0u, goff = 0u;
+            lzmesh_gap_geometry(toks, ntok, size, &glen, &goff);
+            if (size > 65536u)
+                wa103 = lzmesh_wa103_desert(src, size, glen, goff, ntok);
+            if (level == 5)
+                s2_blind = lzmesh_s2_blind_gap(src, size, glen, goff, ntok);
+        }
         if (lzmesh_f1_dbg_on())
             lzmesh_wa103_probe(src, size, toks, ntok, "pre");
         /* exactall-wraw3: H3 fx_cuts site-B level-scoped fx ON at
@@ -30214,7 +30267,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
          * stable cuts = fixed point). Cap 2 re-parses (WA103-DESERT
          * FIX2: 6 when qualified); else fail-safe (pass-1 takes + F1
          * split) or keep-best-valid (FIX2 qualified). */
-        if (f1 && h3n > 1u) {
+        if (f1 && h3n > 1u && (wa103 || s2_blind || level != 5)) { /* S2: single-parse framing (non-rescue L5 skips fixpoint) */
             int conv = 0;
             int it;
             /* FIX2: wa103 computed pre-split (pristine takes).
@@ -30700,6 +30753,126 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             }
             free(rawflags); /* WRAW18-ROLLBACK */
             wa_conv = conv;
+        }
+        /* S2 (perfS2): single-parse framing for non-wa103 L5. The F1
+         * fixpoint reparse is skipped above (wa103 desert/fx4 rescue
+         * keeps it: pass-1 takes there are stride-blind, and framing
+         * pass-1 takes cannot recover takes the walk never sighted).
+         * When the P0 no-op proof fails (base would reparse), score
+         * one extra framing of the SAME pass-1 takes: forced split at
+         * the spendfix budget cuts (lzmesh_spend_cuts on pristine
+         * toks0; take-list surgery only, no reparse -- replaces the
+         * lzmesh_spendfix reparse loop on this path). Emit whichever
+         * exact framing is smaller (C1 = h3_split budgets, emitted to
+         * dst first; C2 = spend-forced, scored into scratch). P0-ok
+         * cells emit C1 exactly as base with no scoring cost. */
+        if (f1 && level == 5 && !wa103 && !s2_blind && h3n > 1u) {
+            free(rawflags); /* skipped block would have freed it */
+            rawflags = NULL;
+            if (toks0 != NULL && mt_prime == 0u) {
+                p15_p0cuts_t pcs2;
+                int p0ok2;
+                pcs2.h3b = h3b;
+                pcs2.l1 = NULL;
+                pcs2.isl1 = 0;
+                p0ok2 = p15_p0_fire(toks0, ntok0, &pcs2, h3n - 1u);
+                if (raw_any_take)
+                    p0ok2 = 0;
+                if (!p0ok2) {
+                    size_t cap2 = size / 16384u + 16u;
+                    size_t *cuts2 = (size_t *)malloc(cap2 * sizeof *cuts2);
+                    if (cuts2 != NULL) {
+                        size_t nc2 = lzmesh_spend_cuts(toks0, ntok0, size,
+                                                       cuts2, cap2);
+                        if (nc2 != (size_t)-1 && nc2 > 0u && nc2 <= 8192u) {
+                            size_t esc2_cap = size + size / 8u + 65536u;
+                            uint8_t *esc2 = (uint8_t *)malloc(esc2_cap);
+                            lzmesh_u37_tok *cp2 = (lzmesh_u37_tok *)malloc(
+                                (ntok0 ? ntok0 : 1u) * sizeof *cp2);
+                            if (esc2 != NULL && cp2 != NULL) {
+                                size_t cnr2 = 0u, snb2 = 0u, s2need = 0u;
+                                uint32_t ctr2 = 0u;
+                                int rb2 = 0;
+                                lzmesh_h3_blk *sb2 = NULL;
+                                size_t saven2 = wa_tiled_ncut;
+                                size_t *savec2 = NULL, *savef2 = NULL;
+                                if (saven2 > 0u && saven2 <= 8192u) {
+                                    savec2 = (size_t *)malloc(saven2 * sizeof *savec2);
+                                    savef2 = (size_t *)malloc(saven2 * sizeof *savef2);
+                                    if (savec2 != NULL && savef2 != NULL) {
+                                        memcpy(savec2, wa_tiled_cuts, saven2 * sizeof *savec2);
+                                        memcpy(savef2, wa_tiled_fire, saven2 * sizeof *savef2);
+                                    } else {
+                                        free(savec2); free(savef2);
+                                        savec2 = NULL; savef2 = NULL;
+                                        saven2 = 0u;
+                                    }
+                                } else {
+                                    saven2 = 0u;
+                                }
+                                memcpy(cp2, toks0, ntok0 * sizeof *cp2);
+                                lzmesh_h3_term(cp2, ntok0, size, &cnr2, &ctr2);
+                                wa_tiled_ncut = nc2;
+                                memcpy(wa_tiled_cuts, cuts2, nc2 * sizeof *cuts2);
+                                { size_t q2; for (q2 = 0u; q2 < nc2; q2++) wa_tiled_fire[q2] = cuts2[q2]; }
+                                snb2 = lzmesh_wa_forced_split(cp2, cnr2, ctr2, size, level, &sb2);
+                                wa_tiled_ncut = saven2;
+                                if (savec2 != NULL && saven2 > 0u) {
+                                    memcpy(wa_tiled_cuts, savec2, saven2 * sizeof *savec2);
+                                    memcpy(wa_tiled_fire, savef2, saven2 * sizeof *savef2);
+                                }
+                                free(savec2);
+                                free(savef2);
+                                if (snb2 > 1u && sb2 != NULL) {
+                                    s2need = lzmesh_h3_multi(src, size, cp2, sb2, snb2,
+                                                             lit, tok, len, dsym, size,
+                                                             esc2, esc2_cap, level, &rb2, NULL);
+                                }
+                                free(sb2);
+                                free(cp2);
+                                cp2 = NULL;
+                                if (s2need != 0u && !rb2) {
+                                    int repb1 = 0;
+                                    size_t need1 = lzmesh_h3_multi(src, size, toks, h3b, h3n,
+                                                                   lit, tok, len, dsym, size,
+                                                                   dst, dst_capacity, level,
+                                                                   &repb1, traw_mb);
+                                    (void)repb1;
+                                    if (need1 != 0u && need1 <= s2need) {
+                                        need = need1;
+                                        free(esc2);
+                                        p16_mblk_free(traw_mb, h3n);
+                                        traw_mb = NULL;
+                                        free(h3b);
+                                        h3b = NULL;
+                                        free(toks0);
+                                        lzmesh_wa103_free_snaps(wa_snap);
+                                        goto out;
+                                    }
+                                    if (dst == NULL || s2need <= dst_capacity) {
+                                        if (dst != NULL)
+                                            memcpy(dst, esc2, s2need);
+                                        need = s2need;
+                                        free(esc2);
+                                        p16_mblk_free(traw_mb, h3n);
+                                        traw_mb = NULL;
+                                        free(h3b);
+                                        h3b = NULL;
+                                        free(toks0);
+                                        lzmesh_wa103_free_snaps(wa_snap);
+                                        goto out;
+                                    }
+                                    /* C2 does not fit dst: fall through,
+                                     * tail re-emits C1 / single-block. */
+                                }
+                            }
+                            free(esc2);
+                            free(cp2);
+                        }
+                        free(cuts2);
+                    }
+                }
+            }
         }
         if (lzmesh_f1_dbg_on()) {
             size_t d;
