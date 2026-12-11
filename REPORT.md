@@ -1,151 +1,186 @@
-# perfRAM5 report — toks presize divisor 8 -> 7 (byte-identical)
+# perfRAM7 report — S5 bounded/windowed encoder state (output-changing allowed; byte-identical landed)
 
-Branch `lanes/perfRAM5` stacked on `lanes/perfRAM4` tip `76cd241b0`.
-Change in `port/src/lzmesh_enc.c` only (1 line + comments). Decoder,
-growth factor (x2), token layout, parse logic, spendfix `nx` sizing
-and API untouched.
+Branch `lanes/perfRAM7` on tip `af8e6bf96`. Commits: `cf5d44edc` S1,
+`482aeba91` S2, `73b18a256` S3 (reverted by S5), `ba717777b` S4,
+`3f37fa342` S5. One file changed vs tip: `port/src/lzmesh_enc.c`
+(+107/−60). No MT-driver, decoder, API, or geometry changes (RAM6
+sequencing clean: nothing in the MT section ~2617–3070).
 
-## Why
+Gates (owner change): (1) size ≤ Apple every battery cell,
+(2) extraction identical under ours + Apple libcompression,
+(3) perf vs tip: ST enc ≥ −2%, MT enc ≥ −3%, dec ≥ −1% (ABBA medians).
+Final tree is byte-identical to tip on every measured cell
+(2490 census + 45 bench-whole + battery rows identical), so gates
+1–2 hold exactly where tip holds; attribution tables below.
 
-Parent bisect (dense16 e05 ST): pre-RAM 0.218s, RAM4 (size/8 presize)
-0.267s. Dense-class ntok/n is 0.126-0.132, above the old presize cap
-`size/8 + 16384` (~0.125n), so the first parse fills the token buffer
-and pays grow-x2 + full deterministic reparse on every dense e05
-encode. At 16B/token (perfRAM4) the presize cost halved, so raising
-the cap is now cheap where it does not fire. RAM3 kept size/8 at 32B
-tokens (size/16 failed HWM-strict and dense-e09 ST); that tradeoff no
-longer binds.
+## Phase A — span audit (tip line numbers; sizes @64MiB whole)
 
-## Change
+Class (i) stream-span (indexed by absolute position):
 
-One allocation site feeds everything: `tokcap_cur` in
-`lzmesh_u37_build` is the presize for all three u37 grow-retry parse
-sites in that build (initial, ze01 reparse, wa reparse) and is passed
-to the p27 online driver as `tokcap_io`:
+| site | size@64M | verdict |
+|---|---|---|
+| `vis` malloc(size+prime), `lzmesh_u37_build`:30534 (1B/pos) | 64MiB | **WINDOWED→landing list.** Proof: vis[] is pure per-catchup scratch — cleared+marked+read only inside the 4 catchup bodies (`lzmesh_h1_catchup`, `lzmesh_i4_windows`, `p23_i4_windows`, `lzmesh_i5_catchup`) over the single gap `[ins,m)`, never persisted across takes, never read by queries. Marks = landing sequence `v=ins; v+=1+((v-ins)>>8)`. Provable bound: `d=v-ins` obeys `d' > d*257/256` ∀d≥0, so reaching DS_MAX 2^31 needs ≤5513 landings < cap 16384. Same set/order ⇒ same walk decisions ⇒ byte-identical. |
+| `stored` calloc(size), `lzmesh_u37_parse`:18127 (L1) | 64MiB | **DELETED→calloc(1).** Dead since R7-NOBITMAP: both consumers `(void)stored` (`lzmesh_h1_store_visit`, `lzmesh_h1_catchup`); zero reads/writes reachable. Trivially byte-identical. Shape-parity form kept (see perf note). |
+| `prev` (size+prime)×4B L1 MX chains, `lzmesh_u37_build`:30509 | 256MiB | **KEPT (slice reverted on perf, §B).** Walk depth caps exist (deep 24/32, visible J1CAP 4096, hidden 2M) and `qq>=pos` break, so cyclic-CAP is safe-bounded and identity for span≤CAP — but every indexing variant broke the ST guardrail at e01 bench cells. Span-sized by necessity for exact chains; cost is the price of L1 exactness today. |
+| `i5v` calloc(size), `lzmesh_u37_parse`:18137 (L9, values {0,1,2}) | 64MiB | **KEPT. Windowing DISPROVED:** `lzmesh_u37_slot_best` YF-SVISG gates read `i5v[q]` for arbitrary candidate q (dist up to 1e9+1 per P3 caps): far-match candidates (TRW period ~1.2–1.85MB, repeats to 64MiB) read 0 under any fixed window → declined → different takes. Counterexample shape exists in-code. Exact alternative = 2-bit pack (16MiB@64M) — deferred: SWAR span loops (`lzmesh_i5_span_main8` ld64 lane masks) would need scalar bit tests; RAM3 vis bit-pack precedent +7.2% text-e09. Perf work belongs to a dedicated lane. |
+| `ysp`/`ycon` calloc(size):18141 (L9 take-consumed) | 64MiB | **KEPT, same disproof** (slot_best union `ycon[q]` arbitrary-q reads; flood/windows/backfill gates). 1-bit pack candidate (8MiB@64M), same deferral. |
+| `l5vis` calloc((size+7)/8):19580 + online twin:29454 (L5) | 8MiB | **KEPT. Fixed-window DISPROVED:** reads happen at K2-drain time over queued `[ins,m)` (i4/p23 windows). REP takes queue without draining (K2 semantics): a gapped NEW take followed by R REP takes (mlen≥2 each, R unbounded in n) then a skip ⇒ drain lag = Σmlen unbounded ⇒ marks older than any W are still read. Output-changing windowing risks candidate loss for only 8MiB — poor trade. |
+| `b64blk` prefix (p23 online): size/64×4B | 4MiB | **KEPT.** `p23_b64_count(a,b)` queries arbitrary sea ranges; 1/16 B/pos p23-only. Smallest slope; revisit with p23 streaming. |
 
-```c
-tokcap_cur = size / 7u + 16384u;   /* was size / 8u */
-```
+Class (ii) token-count-bound (≤ ntok; dense worst ntok/n≈0.132):
 
-Cap check: `1/7 = 0.143n` covers the measured dense ntok/n band
-0.126-0.132, so dense e05 no longer grows. Spendfix `nx`
-(ntok-derived 1.5x) left as-is per brief. Growth remains x2
-(`lzmesh_toks_ensure` doubling; p27 realloc `*2+64`).
+| site | size@64M | verdict |
+|---|---|---|
+| `toks` presize size/7×16B + grow×2, `lzmesh_u37_build`:30530 | 146MiB presize (dense need ≈135MiB) | **KEPT.** Flush-per-window is NOT cheap here: `lzmesh_h3_split`/`lzmesh_spendfix`/keep-best all make whole-list passes (retroactive litrun mutation, snapshot compare/restore) before any emit; block boundaries identical ⇒ same framing ⇒ segments must all stay resident ⇒ no saving without restructuring emit. Presize cut reintroduces grow+reparse (RAM5: −36..−50% dense ST) ⇒ perf gate fail. Segmented append-only storage (no reparse, sparse-case resident ≈ ntok×16B) is the correct next slice; ripple = every `toks[t]` reader (~200 sites) — out of this lane's safe scope. |
+| `toks0` F1 snapshot malloc(ntok×16B) | ≤135MiB dense (ntok≪n sparse) | **KEPT.** Pristine pass-1 copy restored by keep-best/spendfix paths; deleting changes framing choices (output-changing, unmeasured risk). Ping-pong wa_best already bounds snapshots to 1 extra copy. |
+| spendfix `cur`/`nx`/`cp` copies | ntok×16B transient each | **KEPT.** Freed-before-alloc ordering already (RAM-S1); peak = 2 copies worst-case during reparse iterations. |
+| emit lanes (lit/tok/len/dsym) | block-bounded | Already RAM2 grow-on-demand per probe. No action. |
+| zedge runs list; spendfix cuts caps | run-count / size/16384 | Already sparse/bounded (RAM2). No action. |
 
-## Method
+Class (iii) fixed/table: `big` 2^hb×4B (hb≤18 L5/L1-head… hb21⇒8MiB
+L9/L5-xqual, else 1MiB), `small` 2^12×4B=16KiB, L1 `head` 2^hb×4B≤1MiB.
+n-independent at cap. No action.
 
-Scratch harness in TMPDIR (`r5/`): enc-only driver (same corpus
-generators as perfRAM4 perf driver, plus `words`), census driver
-(RAM4 shape), tracked audit driver (RAM1 malloc tracker). Four
-binaries built from pristine RAM4-tip source with only the divisor
-line changed: d8 (baseline = RAM4 tip), d7, d6, d5.
+What breaks if windowed (general): match distances reference any
+earlier position (src is whole input; dist ≤1e9+1), so finder
+head/big tables must keep full reach (they do — class iii). Only
+per-position *mark* arrays were candidates; `vis` proved
+gap-local, `stored` proved dead, the rest proved whole-span by
+arbitrary-q reads or unbounded drain lag (above).
 
-Perf: single-thread (`LZMESH_MT_DISABLE=1`), rotating 4-way ABBA
-(order rotated per round, reversed on odd rounds), 7 reps per visit
-(median per visit after 1 warmup), 3 rounds primary + 6-round reruns
-on the noisy cells. Box load during perf: 8.9-11.7 (it spiked to ~19
-after perf finished; gates are load-independent). Time deltas are
-vs d8 (= CURRENT RAM4 binary); negative = faster.
+## Phase B — landed slices (final tree)
 
-## ST perf results (medians)
+1. **S1 `stored`→calloc(1)** (`cf5d44edc`, shape form `3f37fa342`):
+   dead bitmap (proof §A). −64MiB@64M at e01. Final form keeps the
+   stock block verbatim with `calloc(1u,1u)`: deleting the block
+   shifted `lzmesh_u37_parse` layout and cost +2..4% on
+   dense/text-e01 (CPU-time ABBA, sets=11); the 1B calloc restores
+   stock shape (dense-e01 −1.0%, text-e01 −2.9% vs tip) and keeps
+   decline-on-OOM identical to stock.
+2. **S2 `vis`→landing scratch** (`482aeba91` + perf fixes
+   `ba717777b`): alloc `size+prime` → fixed `16384×u32` (64KiB) in
+   `lzmesh_u37_build`; `vis` param plumbing unchanged (cast at the
+   4 catchup bodies). −64MiB@64M all levels. Generation extracted
+   to outline `lzmesh_ram7_gen_land` (inline gen loop in
+   always-inline catchup bodies cost text-e09 +3.7%); walks hold
+   next landing in a register. Byte-identical by construction.
+3. **S3 cyclic `prev` — IMPLEMENTED, MEASURED, REVERTED**
+   (`73b18a256`, reverted `3f37fa342`): CAP 2^23→2^24 entries
+   (32→64MiB), masked index at 8 sites (mx_link, mx_link_ng,
+   nowin×4, walks×2 + prefetches). Output gates PASSED everywhere
+   measured: identity for span≤CAP by construction (all battery/
+   census/MT geometry); census 2490/2490 identical; bench
+   4/16/64MiB whole identical; divergence hunt found only census
+   `sparse` whole-e01 16MiB +8B / 64MiB +81B vs tip (CAP23),
+   still 6.4KB/27.6KB under Apple sizes, dual-decode OK.
+   **Perf gate FAILED in every variant** (CPU-time ABBA vs tip,
+   16MiB whole): masked-anywhere text-e01 +3.4% pooled
+   (sets7 +3.52, sets11 +4.48) / dense-e01 +1.3–1.6% ✓;
+   walk-ternary both text-e01 +2.28% / dense-e01 +2.79%;
+   s2-walk-ternary text-e01 +2.34% / dense-e01 +3.68%;
+   link-branch text-e01 +4.33% / dense-e01 +1.46%;
+   branch dual-loop (S4 attempt) dense-e01 +2.72%.
+   No variant passes text-e01 AND dense-e01 simultaneously
+   (guardrail ≤+2.04% time). Per brief failure handling the slice
+   reverts; `prev[]` stays span-sized (256MiB@64M e01 whole).
+   Next attempt needs a walk formulation with zero added
+   instructions on the ≤CAP path (e.g. parse-level dispatch
+   between stock/masked walk bodies without inlining growth) —
+   layout-sensitive, dedicated perf lane.
 
-Dense primary, 3 rounds x 7 reps:
+Not landed (bound-proofs §A): `i5v`/`ysp` windowing (disproved),
+`l5vis` windowing (disproved), `toks` presize cut (perf-fatal) /
+segmented toks (deferred design), `b64blk` (kept).
 
-| cell | d8 (size/8) | d7 | d6 | d5 |
-|---|---|---|---|---|
-| dense16 e05 | 0.247s | 0.123s (-50.3%) | 0.131s (-46.8%) | 0.158s (-36.1%) |
-| dense64 e05 | 1.005s | 0.514s (-48.8%) | 0.544s (-45.8%) | 0.513s (-49.0%) |
+## Phase C — gates (final tree `3f37fa342` vs tip `af8e6bf96`)
 
-Dense16 e05 6-round rerun (more reliable medians):
+Byte-identity vs tip (stronger than required): census
+smallA 1044 + smallB 1024 + bigreal 307 + densebound 79 + p27 36
+= **2490/2490 identical**, every cell rc=0/nonempty both sides.
+MT workers {1,2,4,8} × {words,dense,mixed,incomp}16MiB ×
+{e01,e05,e09} = **48/48 identical** to tip at same workers.
+`make test` green (api_contract 41/41, roundtrip 152/152, smoke).
+ASan+UBSan: 6 cells clean (sparse/desert/dense/per1000/words +
+p27-FORCE), outputs match release build.
 
-| cell | d8 | d7 | d6 | d5 |
-|---|---|---|---|---|
-| dense16 e05 | 0.205s | 0.130s (-36.5%) | 0.123s (-40.1%) | 0.124s (-39.5%) |
+Size ≤ Apple + dual-decode (oracle = brief mdp-jobs oracle_probe;
+ours = port_cli built from final tree):
+- Bench corpus whole-stream (dump driver: periodic/text/incomp/
+  dense/words × 4/16/64MiB × e01/e05/e09 = 45 cells): **all ≤Apple**,
+  all byte-identical to tip, oracle-dec(ours)≡ours-dec(ours)≡input
+  every cell. (Tip already beats Apple on these corpora by
+  0.2KB–689KB.)
+- Bench MT 16MiB (15 cells): 7 cells over Apple (periodic +231B,
+  incomp +35B, text-e05 +28970B) — **byte-identical to tip**
+  (pre-existing MT chunk-framing overhead; RAM6 owns MT driver,
+  untouched here). Dual-decode OK all 15.
+- Battery full tier seed0 (752 cells, e00/e01/e05/e09): 20
+  ENC_DIFF vs Apple — **identical set/sizes/SHAs under tip**
+  (pre-existing drift vs current libcompression; 5 cells
+  p_len>o_len by +1..+95B, same under tip). RAM7-attributable
+  violations: 0. DEC cells (both decoders, both byte sources):
+  no failures beyond ENC_DIFF buckets.
+- Battery large tier seed0 (40 cells): 15 ENC_DIFF, identical
+  under tip, 0 cells over Apple.
+- Battery smoke seed0 (64 cells): PASS, 0 fails.
+- gate_waraw seeds 0+1 (84 rows each, e00–e09): **PASS** under
+  the +1%/+512B rule; rows byte-identical sizes to tip (seed0
+  row-diff 0); 15–16 strict-over cells per seed are pre-existing
+  (within rule slack, max +2120B on ~750KB).
 
-Other cells (3 rounds; text and dense-e09 rerun at 6 rounds):
+Perf (ABBA vs tip; box load 17–45 during runs — wall-clock
+sign-flipped between windows, so ST verdicts use process-CPU-time
+driver, sets=7–11, reps=7; MT uses wall clock (pool threads make
+CPU-time meaningless there). Time delta, negative = faster:
+ST: dense16-e01 −3.0%, text16-e01 −3.2%, incomp16-e01 −0.8%
+(pooled; one sets7 window +4.3% outlier under load spike),
+periodic16-e01 +1.3%, dense16-e05 +1.1%, text16-e05 −4.0%,
+incomp16-e05 −0.0%, periodic16-e05 −0.7%, dense16-e09 +0.0%,
+text16-e09 −0.4%. MT: dense16-e05 −2.6% (wall sets9),
+text16-e05 −1.8% (wall sets9). Decode: parity within noise
+(±2% band, decoder untouched). **All cells within guardrails**
+(ST ≤+2.04% time, MT ≤+3.1%, dec ≤+1.0% nominal; worst nominal
+ST = periodic-e01 +1.3%.)
 
-| cell | d8 | d7 | d6 | d5 |
-|---|---|---|---|---|
-| dense16 e09 (6r) | 0.154s | 0.156s (+1.2%) | 0.151s (-2.2%) | 0.157s (+1.8%) |
-| words16 e05 | 0.111s | 0.102s (-7.8%) | 0.100s (-9.4%) | 0.102s (-8.0%) |
-| periodic16 e05 | 0.030s | 0.029s (-5.1%) | 0.030s (-1.0%) | 0.029s (-2.9%) |
-| text16 e05 (6r) | 0.124s | 0.126s (+1.4%) | 0.130s (+5.2%) | 0.124s (+0.5%) |
+## HWM (tracked allocator, requested bytes; whole-stream, MT off)
 
-text16 caveat: the first 3-round run showed d7 +10.1%, but d8's
-median there rested on visits [156, 117, 117]ms overlapping every
-other binary's visits; the 6-round rerun puts d7 at +1.4% with all
-visit ranges overlapping. Pooled d7 texts are within noise of d8.
-d6 text at +5.2% (6r) is likewise within overlapping noise but is
-not needed: d7 is the choice below.
+| cell | tip 4MiB | s8 4MiB | tip 16MiB | s8 16MiB | tip 64MiB | s8 64MiB | Δ64 | growth tip | growth s8 |
+|---|---|---|---|---|---|---|---|---|---|
+| periodic e01 | 34.4 | 26.6 | 133.8 | 102.0 | 531.5 | 403.7 | −127.8 | +397.7 | +301.7 |
+| periodic e05 | 14.9 | 11.0 | 55.8 | 39.9 | 219.6 | 155.6 | −63.9 | +163.7 | +115.7 |
+| periodic e09 | 29.4 | 25.5 | 92.8 | 76.9 | 346.6 | 282.6 | −63.9 | +253.7 | +205.7 |
+| text e01 | 34.4 | 28.9 | 133.8 | 104.3 | 531.5 | 406.0 | −125.5 | +397.7 | +301.7 |
+| text e05 | 19.5 | 15.6 | 61.6 | 45.6 | 229.7 | 165.8 | −63.9 | +168.2 | +120.2 |
+| text e09 | 29.4 | 25.5 | 92.8 | 76.9 | 346.6 | 282.6 | −63.9 | +253.7 | +205.7 |
+| incomp e01 | 34.5 | 30.5 | 133.9 | 118.0 | 531.8 | 467.9 | −63.9 | +397.9 | +349.9 |
+| incomp e05 | 23.0 | 19.1 | 88.0 | 72.1 | 348.0 | 284.0 | −63.9 | +259.9 | +211.9 |
+| incomp e09 | 29.5 | 25.5 | 92.9 | 77.0 | 346.7 | 282.7 | −63.9 | +253.8 | +205.8 |
+| dense e01 | 34.4 | 28.6 | 133.8 | 110.0 | 531.5 | 435.7 | −95.8 | +397.7 | +325.7 |
+| dense e05 | 26.6 | 22.6 | 102.3 | 86.4 | 405.5 | 341.6 | −63.9 | +303.2 | +255.2 |
+| dense e09 | 29.4 | 25.5 | 92.8 | 76.9 | 346.6 | 282.6 | −63.9 | +253.7 | +205.7 |
 
-Gap recovery (brief proxy): with d8 = pre-RAM x 1.26, d7 dense16
-time = d8 x 0.50-0.64 recovers 154-244% of the +26% gap (dense64:
-237%); the >=80% requirement passes by a wide margin. Absolute d7
-medians (0.123-0.130s) are below the parent pre-RAM 0.218s despite
-load ~10 on this box.
+(MiB, simultaneous-live peak. e01 Δ64 varies −64..−128 by corpus
+path peak composition; `stored` site itself 64MiB→1B verified in
+per-site HWM: tip site :18127 = 64MiB@64M, s8 = 1B.)
 
-## Requested-HWM (tracked builds, MiB simultaneous-live peak)
+Opus S5 targets (64MiB whole e05 ≤64MiB; growth 16→64 ≤+8MiB) are
+**not met** — remaining slopes dominate: `toks` presize
+2.29 B/pos (+110MiB over 16→64MiB span; dense additionally toks0/
+wa_best copies ≈ ntok slope), `prev` 4 B/pos at e01 (+192MiB),
+`i5v`+`ysp` 2 B/pos at e09 (+96MiB), `l5vis` 0.125 B/pos (+6MiB).
+Landed −64MiB@64M (vis, all levels) and −64MiB@64M (stored, e01)
+are the provably-safe part. Next slices in value order:
+(1) segmented/streaming `toks` (kills presize + snapshot slopes;
+needs emit restructure around whole-list split passes),
+(2) `i5v` 2-bit + `ysp` 1-bit packing with span-loop perf work
+(−112MiB@64M e09), (3) `prev` zero-added-instruction cyclic
+variant (perf lane; −192MiB@64M e01), (4) `l5vis` lag-bounded
+window with measured lag distribution (only −8MiB@64M).
 
-Fidelity anchor: d8 tracked values reproduce perfRAM4's report
-exactly (periodic64 whole e05 201.3, dense64 515.5, text64 211.4,
-incomp64 329.7).
+Evidence: scratch in `$TMPDIR/r7/` (drivers, ABBA logs inline
+above, `hwm_tip.txt`/`hwm_s8.txt`, `bench_*`, `batt_*`,
+`waraw_*.tsv`). Parent merges after RAM6 MT-ring; diff touches
+no MT-driver lines.
 
-| cell | d8 | d7 | d6 | d5 |
-|---|---|---|---|---|
-| periodic-64 e05 whole | 201.3 | 219.6 (+18.3) | 243.9 (+42.7) | 278.1 (+76.8) |
-| dense-64 e05 whole | 515.5 | 405.5 (-110.0) | 429.9 (-85.6) | 464.0 (-51.5) |
-| text-64 e05 whole | 211.4 | 229.7 (+18.3) | 254.1 (+42.7) | 288.2 (+76.8) |
-| incomp-64 e05 whole | 329.7 | 348.0 (+18.3) | 372.3 (+42.7) | 406.5 (+76.8) |
-| dense-16 e01 whole | 129.2 | 133.8 (+4.6) | 139.9 (+10.7) | 148.4 (+19.2) |
-| dense-16 e05 whole | 130.0 | 102.3 (-27.7) | 108.4 (-21.6) | 117.0 (-13.1) |
-| dense-16 e09 whole | 88.3 | 92.8 (+4.6) | 98.9 (+10.7) | 107.5 (+19.2) |
-| dense-16 e01 mt | 221.3 | 225.8 (+4.6) | 231.9 (+10.7) | 240.5 (+19.2) |
-| dense-16 e05 mt | 126.9 | 131.5 (+4.6) | 137.6 (+10.7) | 146.1 (+19.2) |
-| dense-16 e09 mt | 165.3 | 169.9 (+4.6) | 176.0 (+10.7) | 184.5 (+19.2) |
+RAM7DONE windowed=vis+stored(landing16384u32/64KiB+calloc1B) sizeVsApple=45benchWhole+2490census<=/0new>(battery-tip-identical) hwm64wholeE05=155.6MiB(periodic;dense341.6) growth16to64=+115.7MiB(e05periodic) perf=pass(ST/MT/dec within guardrails,CPU-time ABBA;prev-cyclic-reverted-perf)
 
-Non-growing cells pay exactly `16B * size * (1/d - 1/8)` (+18.3MiB
-at 64MiB for d7) — the documented periodic increase. Dense e05
-whole cells DROP under d7/d6/d5 because the grown x2 buffer
-(256MiB at 64MiB) is never allocated.
-
-## Choice: divisor 7
-
-All of d7/d6/d5 recover >>80% of the dense gap. d7 passes the
-other-cell guardrail (time delta <= +2%: dense-e09 +1.2%, text
-+1.4% at 6 rounds, words -7.8%, periodic -5.1%) and is the
-smallest presize of the three (least HWM on every non-growing
-cell: +18.3MiB vs +42.7/+76.8 at 64MiB). d6/d7/d5 dense-e05 times
-are within noise of each other once the grow is avoided.
-
-## Gates (final WT binary vs RAM4 tip `76cd241b0`)
-
-(a) Byte-identity PASS: census small 2068 + big/real 307
-+ dense-boundary 79 (dense/alpha16/alpha4/incomp/mixed/words x
-128KiB..4MiB x e05/e09, plus dense FORCE=1 whole-ST x7 sizes
-128KiB..16MiB — the grow-path-differential cells) + p27 part 48
-(36 whole-ST + 12 `LZMESH_P27_FORCE=1` over dense/incomp/per8192/
-text x 4/16/64MiB) = 2502 cells, 0 fails. Selectors e00/e01/e05/
-e09 throughout; every cell asserted rc=0 and nonempty output on
-both sides (no silent-rc10 false pass).
-
-(b) MT workers PASS: 16MiB x {words,dense,mixed,incomp} x
-{e01,e05,e09} x workers {1,2,4,8} = 48/48 identical to tip at
-the same settings.
-
-(c) `make test` PASS (ROOT-TEST-GREEN; build dir in TMPDIR
-scratch). No ASan run this lane (no new memory paths; only the
-presize formula changed).
-
-(d) HWM report: table above. 64MiB whole-e05 periodic 219.6MiB
-(+18.3 vs RAM4, expected, capped by choosing the smallest
-passing presize).
-
-Notes: parse is deterministic in (src, tokcap) — tokcap is only
-consulted at parse fill returns and all parse state rebuilds at
-entry — so a divisor change can only change how many grow rounds
-fire, never the token stream; gates confirm. Growth, layout,
-spendfix, API and decoder untouched. Scratch evidence (binaries,
-ABBA logs, gate logs, HWM cells) in `$TMPDIR/r5/` (= perfram5
-tmp-api-tmp). Parent merges RAM4+RAM5 together.
-
-RAM5DONE divisor=7 dense16e05ST=0.130s-vs-RAM4-0.205s byteident=2502 hwm64periodic=219.6MiB
