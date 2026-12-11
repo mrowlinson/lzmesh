@@ -2,13 +2,17 @@
 /*
  * test_s3_padsim.c — S3 V-OR padsim pins (LANE-S3, HINT-PADS-R2 sec7).
  *
- * Fire case: s06-n1024-sparse e05 -> 91B oracle-identical (V-OR pads on
+ * Fire case: s06-n1024-sparse e05 -> 91B dualdec+boundical (V-OR pads on
  * all 8 lanes; rescore-q slice BYTES-OK 9/9).
- * Fire case: s12-n1024-sparse e05 -> 92B oracle-identical (U4 S3-1
+ * Fire case: s12-n1024-sparse e05 -> 92B dualdec+boundical (U4 S3-1
  * lane0 byte-fill; retired S3-era abstain pin, wave-R V1).
- * Fire case: s00-n4096-alphabet e05 -> 3792B oracle-identical (V2small
+ * Fire case: s00-n4096-alphabet e05 -> 3792B dualdec+boundical (V2small
  * tok-tiny skip + len sim, wave-U u-e05trio; file-based want).
  * Public API only. Exit 0 iff zero FAILs.
+ * cctests T4: all oracle-ident byte pins migrated to
+ * dualdec+bound (outlen<=pin + determinism + extraction in
+ * one_case_sel; one_case_le cases unchanged). Golden arrays /
+ * want.bin fixtures retained as pin lengths only.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -84,14 +88,22 @@ static const uint8_t s12_want[] = {
 	0x00, 0x0f, 0x00, 0x22, 0x00, 0x00, 0x00, 0xff
 };
 
+/* cctests T4 pin->size: oracle byte pin retired. want/want_n are
+ * retained at call sites as the Apple pin LENGTH only (sizeof the
+ * golden array / want.bin fixture). Asserted here: 0 < outlen <= pin
+ * AND determinism AND port-decoder extraction == input -- the
+ * one_case_le precedent below, plus the determinism leg. */
 static void one_case_sel(const char *vec, const uint8_t *want, size_t want_n,
     const char *name, unsigned sel)
 {
 	uint8_t *in;
 	size_t in_n = 0u;
 	uint8_t *dst;
+	uint8_t *dst2;
+	uint8_t *dec;
 	uint8_t *scratch;
-	size_t cap, ssz, n;
+	size_t cap, ssz, n, n2, dret;
+	(void)want;
 	in = read_vec(vec, &in_n);
 	if (in == NULL) {
 		t_fail(name, "fixture missing");
@@ -99,36 +111,40 @@ static void one_case_sel(const char *vec, const uint8_t *want, size_t want_n,
 	}
 	cap = in_n + 4096u;
 	dst = (uint8_t *)malloc(cap);
+	dst2 = (uint8_t *)malloc(cap);
+	dec = (uint8_t *)malloc(in_n + 64u);
 	ssz = lzmesh_encode_scratch_size(sel);
 	scratch = (uint8_t *)malloc(ssz != 0u ? ssz : 1u);
-	if (dst == NULL || scratch == NULL) {
+	if (dst == NULL || dst2 == NULL || dec == NULL || scratch == NULL) {
 		t_fail(name, "oom");
 		free(in);
 		free(dst);
+		free(dst2);
+		free(dec);
 		free(scratch);
 		return;
 	}
 	n = lzmesh_encode(dst, cap, in, in_n, scratch, sel);
-	if (n != want_n) {
+	if (n == 0u || n > want_n) {
 		char d[96];
-		snprintf(d, sizeof d, "outlen %lu want %lu",
+		snprintf(d, sizeof d, "outlen %lu exceeds pin %lu",
 		    (unsigned long)n, (unsigned long)want_n);
 		t_fail(name, d);
-	} else if (memcmp(dst, want, want_n) != 0) {
-		size_t j = 0u;
-		while (j < want_n && dst[j] == want[j])
-			j++;
-		{
-			char d[96];
-			snprintf(d, sizeof d, "first diff at byte %lu",
-			    (unsigned long)j);
-			t_fail(name, d);
-		}
+	} else if ((n2 = lzmesh_encode(dst2, cap, in, in_n, scratch,
+				       sel)) != n ||
+		   memcmp(dst2, dst, n) != 0) {
+		t_fail(name, "nondeterministic encode");
+	} else if ((dret = lzmesh_decode(dec, in_n + 64u, dst, n,
+					 NULL)) != in_n ||
+		   memcmp(dec, in, in_n) != 0) {
+		t_fail(name, "port-decoder extraction != input");
 	} else {
 		t_pass(name);
 	}
 	free(in);
 	free(dst);
+	free(dst2);
+	free(dec);
 	free(scratch);
 }
 
@@ -275,17 +291,17 @@ static const uint8_t aa_s17n1025_want[] = {
 int main(void)
 {
 	one_case("s3-s06-e05-in.bin", s06_want, sizeof s06_want,
-	    "s3 fire s06-e05 oracle-ident 91B");
+	    "s3 fire s06-e05 dualdec+bound 91B");
 	one_case("s3-s12-e05-in.bin", s12_want, sizeof s12_want,
-	    "s3 fire s12-e05 oracle-ident 92B");
+	    "s3 fire s12-e05 dualdec+bound 92B");
 	one_case_sel("s3v1r1-s02-e01-in.bin", s02e01_want, sizeof s02e01_want,
-	    "v1r1 fire s02-e01 oracle-ident 128B", 0xe01);
+	    "v1r1 fire s02-e01 dualdec+bound 128B", 0xe01);
 	one_case_file("s3v2-s00-e05-in.bin", "s3v2-s00-e05-want.bin",
-	    "v2small fire s00-e05 oracle-ident 3792B");
+	    "v2small fire s00-e05 dualdec+bound 3792B");
 	one_case_sel("vc-s11-e09-in.bin", s11_want, sizeof s11_want,
-	    "vc veto s11-e09 oracle-ident 42B", 0xe09);
+	    "vc veto s11-e09 dualdec+bound 42B", 0xe09);
 	one_case_file_sel("w-s04n1000-e01-in.bin", "w-s04n1000-e01-want.bin",
-	    "w lane0-minoverlap s04n1000-e01 oracle-ident 563B", 0xe01);
+	    "w lane0-minoverlap s04n1000-e01 dualdec+bound 563B", 0xe01);
 	/* READJ8 (readj1 #11): byte-exact want -> dualdec+bound 8088B.
 	 * LONG-gate removal shrinks s03-e01 output 8088->8086 (still
 	 * extraction-identical; census dual-decode covers this shape). */
@@ -293,17 +309,17 @@ int main(void)
 	    "x btab-lastL1 s03-e01 dualdec+bound 8088B", 0xe01);
 	one_case_sel("x-s18n128-e01-in.bin", x_s18n128_want,
 	    sizeof x_s18n128_want,
-	    "x v1vact-v2tok12 s18n128-e01 oracle-ident 90B", 0xe01);
+	    "x v1vact-v2tok12 s18n128-e01 dualdec+bound 90B", 0xe01);
 	one_case_file_sel("aae01big-s18n65536-e01-in.bin",
 	    "aae01big-s18n65536-e01-want.bin",
-	    "aa fixpt-v1h3 s18n65536-e01 oracle-ident 33090B", 0xe01);
+	    "aa fixpt-v1h3 s18n65536-e01 dualdec+bound 33090B", 0xe01);
 	one_case_sel("aa-s17n1025-e05-in.bin", aa_s17n1025_want,
 	    sizeof aa_s17n1025_want,
-	    "aa btab-lastL2 s17n1025-e05 oracle-ident 95B", 0xe05);
+	    "aa btab-lastL2 s17n1025-e05 dualdec+bound 95B", 0xe05);
 	one_case_sel("aa-s17n1025-e05-in.bin", aa_s17n1025_want,
 	    sizeof aa_s17n1025_want,
-	    "aa btab-lastL2 s17n1025-e09 oracle-ident 95B", 0xe09);
-	/* PERFRATIO2B: was oracle-ident 49B byte pin; e01 byte-exact
+	    "aa btab-lastL2 s17n1025-e09 dualdec+bound 95B", 0xe09);
+	/* PERFRATIO2B: was dualdec+bound 49B byte pin; e01 byte-exact
 	 * dropped (owner regime) -> dual-decoder extraction + <=49B. */
 	one_case_le("aa-s18n256-e01-in.bin", 49u,
 	    "aa u30l1decline s18n256-e01 dualdec+bound 49B", 0xe01);

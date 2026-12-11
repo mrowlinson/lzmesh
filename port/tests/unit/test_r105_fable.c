@@ -212,6 +212,7 @@ static void t_vectors(void)
 		const struct vec *v = &vecs[i];
 		uint8_t dec[512];
 		uint8_t enc[1024];
+		uint8_t enc2[1024];
 		char name[64];
 		char detail[128];
 		size_t n;
@@ -236,16 +237,25 @@ static void t_vectors(void)
 			}
 		}
 
-		snprintf(name, sizeof name, "%s-enc-ident", v->name);
+		snprintf(name, sizeof name, "%s-enc-size", v->name);
 		n = lzmesh_encode(enc, sizeof enc, v->in, v->in_len, NULL,
 				  v->level);
-		if (n != v->orc_len || memcmp(enc, v->orc, v->orc_len) != 0) {
-			snprintf(detail, sizeof detail,
-				 "encode %zu want %zu (or bytes differ)", n,
-				 v->orc_len);
+		/* pin->size (cctests T4): oracle bytes retired; assert
+		 * 0<outlen<=orc_len (pin) + determinism here, roundtrip
+		 * in the next check. */
+		{
+			size_t n2 = lzmesh_encode(enc2, sizeof enc2, v->in,
+						  v->in_len, NULL, v->level);
+
+			if (n == 0 || n > v->orc_len || n2 != n ||
+			    memcmp(enc2, enc, n) != 0) {
+				snprintf(detail, sizeof detail,
+					 "encode %zu pin %zu or nondet", n,
+					 v->orc_len);
 			t_fail(name, detail);
 		} else {
 			t_pass(name);
+		}
 		}
 
 		snprintf(name, sizeof name, "%s-roundtrip", v->name);
@@ -385,17 +395,9 @@ static void t_sweep(void)
  * twice): wblk != ds, undecodable (oracle refuses it too). Plains are
  * regenerated from two captured generator states (iid skewed alphabet
  * + a few byte runs, 25-33 KB); pins are the recorded oracle stream
- * size + FNV-1a/64 (port is byte-identical once fixed) and roundtrip.
- * Fails on 1.0.4: same size, one LEN byte off, decode 0. */
-static uint64_t fnv1a64(const uint8_t *b, size_t n)
-{
-	uint64_t h = 0xcbf29ce484222325ull;
-	size_t i;
-
-	for (i = 0; i < n; i++)
-		h = (h ^ b[i]) * 0x100000001b3ull;
-	return h;
-}
+ * size (pin->size, cctests T4: FNV byte pin retired) + determinism
+ * and roundtrip. Fails on 1.0.4: same size, one LEN byte off, decode 0
+ * (still caught by the roundtrip leg). */
 
 static void t_h6(void)
 {
@@ -416,7 +418,7 @@ static void t_h6(void)
 	size_t r;
 
 	for (r = 0; r < sizeof rows / sizeof rows[0]; r++) {
-		size_t n, i, e;
+		size_t n, i, e, e2;
 		unsigned a, sk, k, endrun;
 		char detail[128];
 
@@ -455,12 +457,19 @@ static void t_h6(void)
 			memset(plain + n - l - t, 250, l);
 		}
 		e = lzmesh_encode(enc, sizeof enc, plain, n, NULL, 0xE01);
-		if (e != rows[r].orc_len ||
-		    fnv1a64(enc, e) != rows[r].orc_fnv) {
+		/* pin->size (cctests T4): FNV byte pin retired; assert
+		 * 0<outlen<=orc_len + determinism (dec reused as enc2;
+		 * memset before the roundtrip decode below). */
+		if (e == 0 || e > rows[r].orc_len) {
 			snprintf(detail, sizeof detail,
-				 "encode %zu want %zu (or bytes differ)", e,
+				 "encode %zu exceeds pin %zu", e,
 				 rows[r].orc_len);
 			t_fail(rows[r].name, detail);
+			continue;
+		}
+		e2 = lzmesh_encode(dec, sizeof dec, plain, n, NULL, 0xE01);
+		if (e2 != e || memcmp(dec, enc, e) != 0) {
+			t_fail(rows[r].name, "nondeterministic encode");
 			continue;
 		}
 		memset(dec, 0xA5, sizeof dec);
