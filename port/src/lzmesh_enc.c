@@ -23349,7 +23349,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * 0 fires on CUTBEFORE/MINT in boundcensus). */
             int pmb_join = (toks[i + 1u].is_new
                 && Cb_new + cn > M && Cb_new + cn <= M + 4u
-                && (size_t)Cb_new + (size_t)toks[i + 1u].litrun <= B
+                && (size_t)Cb_new + (size_t)lit_next <= B /* FIX16-D22: prospective lit (FIX13/FIX14 lit_next mirror): s205-wrtwq311 blk18 Cb=B-1 plit3>lit0 Cb+plit=B+2, oracle cuts (pmb false-join suppressed max arm M+4); ident pmb sites prosp-exceed 0/25 */
                 && ((size_t)B - (size_t)Cb_new
                         > (size_t)toks[i + 1u].litrun
                     || (toks[i + 1u].mlen >= 40u
