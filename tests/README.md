@@ -1,19 +1,14 @@
-# tests/ — root gate harness (cleanroom, from scratch)
+# tests/ — root CLI smoke (cleanroom, from scratch)
 
-Exercised by the root `Makefile` (`make test`). Built against
-`port` sources + `include/lzmesh.h`; all binaries land under
-`build/` (never beside sources).
+The C test gate moved to `port/tests/unit/` (cctests T3
+consolidation): `test_api_contract.c` now lives there, and the root
+roundtrip corpora/cases were ported into port's
+`test_roundtrip.c` (root `test_roundtrip.c` deleted). The root
+`Makefile` (`make test`) is a thin wrapper: it builds lib + CLI,
+runs `make -C port unit`, then runs the smoke below.
 
-- `test_api_contract.c` — scratch sizes, level validation
-  (full-form-only), tiny-destination refusal, framing-walker zeros,
-  empty-input behavior.
-- `test_roundtrip.c` — encode/decode roundtrips for
-  E00/E01/E05/E09 over 5 deterministic corpora (short/period/xorshift/
-  textlike to 32 KiB): walker size, NULL- vs caller-scratch paths,
-  determinism, truncation prefix.
 - `smoke_cli.sh <port_cli> <workdir>` — `port_cli enc|dec` stdio-pipe
   roundtrip per selector + determinism.
 
-Each C binary prints a `pass/fail` tally and exits nonzero on any
-FAIL; the shell script exits nonzero on any FAIL. `make test` runs
-all three and prints `ROOT-TEST-GREEN` only when everything passes.
+Exits nonzero on any FAIL; `make test` prints `ROOT-TEST-GREEN`
+only when the port unit suite and this smoke both pass.
