@@ -10327,7 +10327,7 @@ static void lzmesh_u35_radix_idx(const uint32_t *key, uint16_t *list,
  * strict total order, so the sorted permutation is unique and every
  * correct sort produces it. tmp must hold n entries. */
 static void lzmesh_u35_rank_msort(const uint32_t *freq, uint16_t *list,
-    uint16_t *tmp, unsigned n)
+    uint16_t *tmp, unsigned n, int sym_asc)
 {
     uint16_t *a = list;
     uint16_t *b = tmp;
@@ -10347,7 +10347,7 @@ static void lzmesh_u35_rank_msort(const uint32_t *freq, uint16_t *list,
                 uint16_t lx = a[x];
                 uint16_t ry = a[y];
                 if (freq[ry] > freq[lx]
-                    || (freq[ry] == freq[lx] && ry > lx))
+                    || (freq[ry] == freq[lx] && (sym_asc ? ry < lx : ry > lx)))
                     b[o++] = a[y++];
                 else
                     b[o++] = a[x++];
@@ -10369,7 +10369,8 @@ static void lzmesh_u35_rank_msort(const uint32_t *freq, uint16_t *list,
     }
 }
 
-static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens) {
+static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens,
+                                   int sym_asc) {
     unsigned cnt[11];
     unsigned i, rank = 0u;
     uint16_t order[256];
@@ -10399,14 +10400,14 @@ static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens) {
             unsigned r;
             for (r = 0u; r < 256u; r++)
                 nfreq[r] = ~freq[r];
-            for (r = 0u; r < n / 2u; r++) {
+            for (r = 0u; !sym_asc && r < n / 2u; r++) {
                 uint16_t t = order[r];
                 order[r] = order[n - 1u - r];
                 order[n - 1u - r] = t;
             }
             lzmesh_u35_radix_idx(nfreq, order, rtmp, n);
         } else {
-            lzmesh_u35_rank_msort(freq, order, rtmp, n);
+            lzmesh_u35_rank_msort(freq, order, rtmp, n, sym_asc);
         }
     }
     for (L = 1u; L <= 10u; L++) {
@@ -11050,7 +11051,7 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
         } /* PERFE00C: end stock else */
     }
     if (!fast_done)
-        lzmesh_u35_rank_assign(freq, lens); /* C2b+H5DEEP-5: orig-freq order */
+        lzmesh_u35_rank_assign(freq, lens, 0); /* C2b+H5DEEP-5: orig-freq order */
     if (fast_done) {
         if (!lzmesh_u35_canon_fast(lens, fcnt, codes))
             return 0;
@@ -20573,17 +20574,14 @@ typedef struct {
 
 /* E6 table build for one GEN stream. Returns 1 with *h filled
  * (lens/codes/mlens/mcodes/vals/bm/used/bits), else 0 (RAW). */
-static int lzmesh_g1_build(const uint8_t *s, size_t n,
-                           lzmesh_g1_huff *h) {
-    uint32_t freq[256];
-    /* R14-TL1STACK-G1 (C-FREQ): extra histogram lanes (see below). */
+static void lzmesh_g1_freq(const uint8_t *s, size_t n, uint32_t freq[256])
+{
     uint32_t gf1[256], gf2[256], gf3[256];
-    uint32_t mfreq[11];
-    uint32_t bm = 0u;
-    unsigned u, i, nz;
-    uint64_t dbits = 0u, pbits = 0u;
-    if (s == NULL || h == NULL || n == 0u || n > 65535u)
-        return 0;
+    if (s == NULL || n == 0u || n > 65535u) {
+        memset(freq, 0, 256 * sizeof freq[0]);
+        return;
+    }
+    unsigned i;
     /* R14-TL1STACK-G1 (C-FREQ): 4-lane unrolled histogram (H1 analog
      * in u35_lengths). The scalar freq[s[i]]++ is a load-add-store
      * dependency chain; u35_lengths NEVER runs on tL1 so H1 does not
@@ -20618,6 +20616,15 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
                 freq[i] += gf1[i] + gf2[i] + gf3[i];
         }
     }
+}
+
+static int lzmesh_g1_solve(const uint32_t *freq, size_t n,
+                           lzmesh_g1_huff *h, int sym_asc)
+{
+    uint32_t mfreq[11];
+    uint32_t bm = 0u;
+    unsigned u, i, nz;
+    uint64_t dbits = 0u, pbits = 0u;
     { /* D3 H5DEEP q-floor sym (u35_tryq verbatim). */
         uint32_t qfreq[256];
         unsigned unsym = 0u, wbound, qq, mx, i2;
@@ -20659,7 +20666,7 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
         }
         } /* PERFRATIO3: end stock qq loop (g1_build) */
     }
-    lzmesh_u35_rank_assign(freq, h->lens);
+    lzmesh_u35_rank_assign(freq, h->lens, sym_asc);
     if (!lzmesh_pack1_canon(h->lens, 256u, h->codes, 10u))
         return 0;
     if (!lzmesh_pack1_bitmap(h->lens, &bm))
@@ -20703,6 +20710,36 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
     h->data_bits = dbits;
     h->pack_bits = pbits;
     return 1;
+}
+
+/* READJ3: sym-asc twin of a solved table: same length multiset
+ * (data_bits/pack_bits invariant), lens reassigned by asc rank,
+ * codes/bitmap/vals rebuilt. Meta table copied (multiset-determined). */
+static int lzmesh_g1_flip(const uint32_t *freq, const lzmesh_g1_huff *hin,
+                          lzmesh_g1_huff *hout)
+{
+    unsigned u;
+    *hout = *hin;
+    lzmesh_u35_rank_assign(freq, hout->lens, 1);
+    if (!lzmesh_pack1_canon(hout->lens, 256u, hout->codes, 10u))
+        return 0;
+    if (!lzmesh_pack1_bitmap(hout->lens, &hout->bm))
+        return 0;
+    u = lzmesh_pack1_gather(hout->lens, hout->bm, hout->vals);
+    if (u == 0u || u > 256u || (u & 7u) != 0u)
+        return 0;
+    hout->used = u;
+    return 1;
+}
+
+static int lzmesh_g1_build(const uint8_t *s, size_t n,
+                           lzmesh_g1_huff *h, int sym_asc)
+{
+    uint32_t freq[256];
+    if (s == NULL || h == NULL || n == 0u || n > 65535u)
+        return 0;
+    lzmesh_g1_freq(s, n, freq);
+    return lzmesh_g1_solve(freq, n, h, sym_asc);
 }
 
 /* === S3 V-OR padsim (HINT-PADS-R2 sec7; LANE-S3) ===
@@ -21991,7 +22028,7 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
         /* promoted-RAW tables via the encoder's own HUF builder
          * (traced: s46/s48 H3 blk0 pads match g1_build tables, not
          * s3_huff two-queue tables). */
-        if (lzmesh_g1_build(str[s], strn[s], &th[s]) != 0)
+        if (lzmesh_g1_build(str[s], strn[s], &th[s], 0) != 0)
             rok[s] = 1;
     }
     for (s = 0u; s < 3u; s++) {
@@ -22131,9 +22168,14 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     const uint8_t *str[4];
     size_t strn[4];
     lzmesh_g1_huff h[4];
+    lzmesh_g1_huff h2[4];
+    uint32_t kb_freq[4][256];
     unsigned mode[4];
     unsigned s, i, k;
     unsigned bitc[8], laneb[8], start[8], pos[8], sufbits[8];
+    unsigned bitc2[8];
+    int kb_ok = 1;
+    int kb_any = 0;
     lzmesh_u35_acc uacc[8]; /* P6-W4 */
     uint8_t lastL[8];
     uint8_t lastS[8]; /* XL-AASP: stream of lastL (4 = none) */
@@ -22171,12 +22213,19 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         }
         if (n <= 10u)
             continue;
-        if (!lzmesh_g1_build(sp, n, &h[s]))
+        lzmesh_g1_freq(sp, n, kb_freq[s]);
+        if (!lzmesh_g1_solve(kb_freq[s], n, &h[s], 0))
             continue;
         if (65u + h[s].pack_bits + h[s].data_bits
             >= (uint64_t)8u * n)
             continue; /* S5.5 rollback: RAW */
         mode[s] = 2u;
+        if (kb_ok) {
+            if (!lzmesh_g1_flip(kb_freq[s], &h[s], &h2[s]))
+                kb_ok = 0;
+            else if (memcmp(h2[s].lens, h[s].lens, 256) != 0)
+                kb_any = 1;
+        }
     }
     if (mode[0] == 1u && litc > LZMESH_U37_LITREPMAX)
         mode[0] = 0u; /* S4.2 ceiling (u37 RAW path mirrors) */
@@ -22200,34 +22249,72 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     for (k = 0u; k < 8u; k++) {
         bitc[k] = 0u;
         sufbits[k] = 0u;
+        bitc2[k] = 0u;
     }
     for (s = 0u; s < 4u; s++) {
         const uint8_t *sp = str[s];
         if (mode[s] != 2u)
             continue;
         bitc[0] += 33u + 32u;
+        if (kb_ok)
+            bitc2[0] += 33u + 32u;
         for (i = 0u; i < h[s].used; i++)
             bitc[i & 7u] += h[s].mlens[h[s].vals[i]];
+        if (kb_ok) {
+            for (i = 0u; i < h2[s].used; i++)
+                bitc2[i & 7u] += h2[s].mlens[h2[s].vals[i]];
+        }
         { /* PERFENC5 H3: 8 scalar lane sums; same per-lane terms,
-           * u32 adds commute => identical bitc. */
+           * u32 adds commute => identical bitc. READJ3: asc twin
+           * accumulated in the same pass when kb_ok. */
             unsigned b0 = bitc[0], b1 = bitc[1], b2 = bitc[2], b3 = bitc[3];
             unsigned b4 = bitc[4], b5 = bitc[5], b6 = bitc[6], b7 = bitc[7];
+            unsigned c0 = bitc2[0], c1 = bitc2[1], c2 = bitc2[2], c3 = bitc2[3];
+            unsigned c4 = bitc2[4], c5 = bitc2[5], c6 = bitc2[6], c7 = bitc2[7];
             const uint8_t *ln = h[s].lens;
+            const uint8_t *ln2 = h2[s].lens;
             size_t n8m = strn[s] & ~(size_t)7u;
-            for (i = 0u; (size_t)i < n8m; i += 8u) {
-                b0 += ln[sp[i]];
-                b1 += ln[sp[i + 1u]];
-                b2 += ln[sp[i + 2u]];
-                b3 += ln[sp[i + 3u]];
-                b4 += ln[sp[i + 4u]];
-                b5 += ln[sp[i + 5u]];
-                b6 += ln[sp[i + 6u]];
-                b7 += ln[sp[i + 7u]];
+            if (kb_ok) {
+                for (i = 0u; (size_t)i < n8m; i += 8u) {
+                    b0 += ln[sp[i]];
+                    b1 += ln[sp[i + 1u]];
+                    b2 += ln[sp[i + 2u]];
+                    b3 += ln[sp[i + 3u]];
+                    b4 += ln[sp[i + 4u]];
+                    b5 += ln[sp[i + 5u]];
+                    b6 += ln[sp[i + 6u]];
+                    b7 += ln[sp[i + 7u]];
+                    c0 += ln2[sp[i]];
+                    c1 += ln2[sp[i + 1u]];
+                    c2 += ln2[sp[i + 2u]];
+                    c3 += ln2[sp[i + 3u]];
+                    c4 += ln2[sp[i + 4u]];
+                    c5 += ln2[sp[i + 5u]];
+                    c6 += ln2[sp[i + 6u]];
+                    c7 += ln2[sp[i + 7u]];
+                }
+            } else {
+                for (i = 0u; (size_t)i < n8m; i += 8u) {
+                    b0 += ln[sp[i]];
+                    b1 += ln[sp[i + 1u]];
+                    b2 += ln[sp[i + 2u]];
+                    b3 += ln[sp[i + 3u]];
+                    b4 += ln[sp[i + 4u]];
+                    b5 += ln[sp[i + 5u]];
+                    b6 += ln[sp[i + 6u]];
+                    b7 += ln[sp[i + 7u]];
+                }
             }
             bitc[0] = b0; bitc[1] = b1; bitc[2] = b2; bitc[3] = b3;
             bitc[4] = b4; bitc[5] = b5; bitc[6] = b6; bitc[7] = b7;
+            bitc2[0] = c0; bitc2[1] = c1; bitc2[2] = c2; bitc2[3] = c3;
+            bitc2[4] = c4; bitc2[5] = c5; bitc2[6] = c6; bitc2[7] = c7;
             for (; (size_t)i < strn[s]; i++)
                 bitc[i & 7u] += ln[sp[i]];
+            if (kb_ok) {
+                for (i = (unsigned)n8m; (size_t)i < strn[s]; i++)
+                    bitc2[i & 7u] += ln2[sp[i]];
+            }
         }
     }
     {
@@ -22244,6 +22331,10 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         if (slot != distc)
             return 0u;
     }
+    if (kb_ok) {
+        for (k = 0u; k < 8u; k++)
+            bitc2[k] += sufbits[k];
+    }
     for (k = 0u; k < 8u; k++) {
         laneb[k] = (bitc[k] + 7u) >> 3;
         payload += laneb[k];
@@ -22257,6 +22348,29 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         > (uint64_t)0xFFFFu)
         return 0u;
     fo = bo + payload + idxsz;
+    if (kb_ok && kb_any) {
+        unsigned laneb2[8];
+        uint32_t payload2 = 0u;
+        unsigned idxsz2;
+        uint8_t idx2[24];
+        uint32_t fo2;
+        for (k = 0u; k < 8u; k++) {
+            laneb2[k] = (bitc2[k] + 7u) >> 3;
+            payload2 += laneb2[k];
+        }
+        idxsz2 = lzmesh_pack1_index_pack(laneb2, idx2,
+                                         (unsigned)sizeof idx2);
+        fo2 = bo + payload2 + idxsz2;
+        if (idxsz2 != 0u && fo2 < fo) {
+            memcpy(h, h2, sizeof h);
+            memcpy(bitc, bitc2, sizeof bitc);
+            memcpy(laneb, laneb2, sizeof laneb);
+            memcpy(idx, idx2, sizeof idx);
+            payload = payload2;
+            idxsz = idxsz2;
+            fo = fo2;
+        }
+    }
     if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
         return 0u;
     modes = lzmesh_u4_modes_pack(mode[1], mode[2], mode[0], mode[3]);
@@ -22559,7 +22673,7 @@ static size_t lzmesh_f1_huff_leg(uint8_t *dst, size_t dst_capacity,
         }
         if (litn == 0u || alleq || litn <= 10u)
             return 0u;
-        if (!lzmesh_g1_build(lit, litn, &hl))
+        if (!lzmesh_g1_build(lit, litn, &hl, 0))
             return 0u;
         cap = (uint64_t)8u * (uint64_t)litn;
         tot = 65u + hl.pack_bits + hl.data_bits;
@@ -26284,9 +26398,14 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
     const uint8_t *str[4];
     size_t strn[4];
     lzmesh_g1_huff h[4];
+    lzmesh_g1_huff h2[4];
+    uint32_t kb_freq[4][256];
     unsigned mode[4];
     unsigned s, i, k;
     unsigned bitc[8], laneb[8], sufbits[8];
+    unsigned bitc2[8];
+    int kb_ok = 1;
+    int kb_any = 0;
     uint8_t idx[24];
     unsigned idxsz;
     uint32_t bo, fo, payload = 0u, modes;
@@ -26328,12 +26447,19 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
         }
         if (n <= 10u)
             continue;
-        if (!lzmesh_g1_build(sp, n, &h[s]))
+        lzmesh_g1_freq(sp, n, kb_freq[s]);
+        if (!lzmesh_g1_solve(kb_freq[s], n, &h[s], 0))
             continue;
         if (65u + h[s].pack_bits + h[s].data_bits
             >= (uint64_t)8u * n)
             continue;
         mode[s] = 2u;
+        if (kb_ok) {
+            if (!lzmesh_g1_flip(kb_freq[s], &h[s], &h2[s]))
+                kb_ok = 0;
+            else if (memcmp(h2[s].lens, h[s].lens, 256) != 0)
+                kb_any = 1;
+        }
     }
     if (mode[0] == 1u && litc > LZMESH_U37_LITREPMAX)
         mode[0] = 0u;
@@ -26357,34 +26483,72 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
     for (k = 0u; k < 8u; k++) {
         bitc[k] = 0u;
         sufbits[k] = 0u;
+        bitc2[k] = 0u;
     }
     for (s = 0u; s < 4u; s++) {
         const uint8_t *sp = str[s];
         if (mode[s] != 2u)
             continue;
         bitc[0] += 33u + 32u;
+        if (kb_ok)
+            bitc2[0] += 33u + 32u;
         for (i = 0u; i < h[s].used; i++)
             bitc[i & 7u] += h[s].mlens[h[s].vals[i]];
+        if (kb_ok) {
+            for (i = 0u; i < h2[s].used; i++)
+                bitc2[i & 7u] += h2[s].mlens[h2[s].vals[i]];
+        }
         { /* PERFENC5 H3: 8 scalar lane sums; same per-lane terms,
-           * u32 adds commute => identical bitc. */
+           * u32 adds commute => identical bitc. READJ3: asc twin
+           * accumulated in the same pass when kb_ok. */
             unsigned b0 = bitc[0], b1 = bitc[1], b2 = bitc[2], b3 = bitc[3];
             unsigned b4 = bitc[4], b5 = bitc[5], b6 = bitc[6], b7 = bitc[7];
+            unsigned c0 = bitc2[0], c1 = bitc2[1], c2 = bitc2[2], c3 = bitc2[3];
+            unsigned c4 = bitc2[4], c5 = bitc2[5], c6 = bitc2[6], c7 = bitc2[7];
             const uint8_t *ln = h[s].lens;
+            const uint8_t *ln2 = h2[s].lens;
             size_t n8m = strn[s] & ~(size_t)7u;
-            for (i = 0u; (size_t)i < n8m; i += 8u) {
-                b0 += ln[sp[i]];
-                b1 += ln[sp[i + 1u]];
-                b2 += ln[sp[i + 2u]];
-                b3 += ln[sp[i + 3u]];
-                b4 += ln[sp[i + 4u]];
-                b5 += ln[sp[i + 5u]];
-                b6 += ln[sp[i + 6u]];
-                b7 += ln[sp[i + 7u]];
+            if (kb_ok) {
+                for (i = 0u; (size_t)i < n8m; i += 8u) {
+                    b0 += ln[sp[i]];
+                    b1 += ln[sp[i + 1u]];
+                    b2 += ln[sp[i + 2u]];
+                    b3 += ln[sp[i + 3u]];
+                    b4 += ln[sp[i + 4u]];
+                    b5 += ln[sp[i + 5u]];
+                    b6 += ln[sp[i + 6u]];
+                    b7 += ln[sp[i + 7u]];
+                    c0 += ln2[sp[i]];
+                    c1 += ln2[sp[i + 1u]];
+                    c2 += ln2[sp[i + 2u]];
+                    c3 += ln2[sp[i + 3u]];
+                    c4 += ln2[sp[i + 4u]];
+                    c5 += ln2[sp[i + 5u]];
+                    c6 += ln2[sp[i + 6u]];
+                    c7 += ln2[sp[i + 7u]];
+                }
+            } else {
+                for (i = 0u; (size_t)i < n8m; i += 8u) {
+                    b0 += ln[sp[i]];
+                    b1 += ln[sp[i + 1u]];
+                    b2 += ln[sp[i + 2u]];
+                    b3 += ln[sp[i + 3u]];
+                    b4 += ln[sp[i + 4u]];
+                    b5 += ln[sp[i + 5u]];
+                    b6 += ln[sp[i + 6u]];
+                    b7 += ln[sp[i + 7u]];
+                }
             }
             bitc[0] = b0; bitc[1] = b1; bitc[2] = b2; bitc[3] = b3;
             bitc[4] = b4; bitc[5] = b5; bitc[6] = b6; bitc[7] = b7;
+            bitc2[0] = c0; bitc2[1] = c1; bitc2[2] = c2; bitc2[3] = c3;
+            bitc2[4] = c4; bitc2[5] = c5; bitc2[6] = c6; bitc2[7] = c7;
             for (; (size_t)i < strn[s]; i++)
                 bitc[i & 7u] += ln[sp[i]];
+            if (kb_ok) {
+                for (i = (unsigned)n8m; (size_t)i < strn[s]; i++)
+                    bitc2[i & 7u] += ln2[sp[i]];
+            }
         }
     }
     if (memo_bitc != NULL) {
@@ -26429,6 +26593,10 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
         if (slot != distc)
             return 0u;
     }
+    if (kb_ok) {
+        for (k = 0u; k < 8u; k++)
+            bitc2[k] += sufbits[k];
+    }
     for (k = 0u; k < 8u; k++) {
         laneb[k] = (bitc[k] + 7u) >> 3;
         payload += laneb[k];
@@ -26442,6 +26610,29 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
         > (uint64_t)0xFFFFu)
         return 0u;
     fo = bo + payload + idxsz;
+    if (kb_ok && kb_any) {
+        unsigned laneb2[8];
+        uint32_t payload2 = 0u;
+        unsigned idxsz2;
+        uint8_t idx2[24];
+        uint32_t fo2;
+        for (k = 0u; k < 8u; k++) {
+            laneb2[k] = (bitc2[k] + 7u) >> 3;
+            payload2 += laneb2[k];
+        }
+        idxsz2 = lzmesh_pack1_index_pack(laneb2, idx2,
+                                         (unsigned)sizeof idx2);
+        fo2 = bo + payload2 + idxsz2;
+        if (idxsz2 != 0u && fo2 < fo) {
+            memcpy(h, h2, sizeof h);
+            memcpy(bitc, bitc2, sizeof bitc);
+            memcpy(laneb, laneb2, sizeof laneb);
+            memcpy(idx, idx2, sizeof idx);
+            payload = payload2;
+            idxsz = idxsz2;
+            fo = fo2;
+        }
+    }
     if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
         return 0u;
     modes = lzmesh_u4_modes_pack(mode[1], mode[2], mode[0], mode[3]);
