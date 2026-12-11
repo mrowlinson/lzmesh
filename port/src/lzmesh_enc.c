@@ -104,11 +104,25 @@ static int lzm_ws_in_ws(const lzm_ws_hdr_t *ws, const void *p) {
     const uint8_t *c = (const uint8_t *)p;
     return ws != NULL && c >= ws->heap_base && c < ws->heap_base + ws->heap_cap;
 }
+/* CCFIX2: is b a plausible block wholly inside the heap? */
+static int lzm_ws_blk_sane(const lzm_ws_hdr_t *ws,
+                           const lzm_ws_blk_t *b) {
+    size_t sz;
+    if (b == NULL) return 0;
+    if ((const uint8_t *)b < ws->heap_base
+        || (const uint8_t *)b >= ws->heap_base + ws->heap_cap)
+        return 0;
+    sz = lzm_ws_blk_size(b);
+    return sz >= LZM_WS_MIN_BLOCK
+        && (const uint8_t *)b + sz <= ws->heap_base + ws->heap_cap;
+}
 /* Unlink blk (known present) from the free list. */
 static void lzm_ws_fl_unlink(lzm_ws_hdr_t *ws, lzm_ws_blk_t *blk) {
     lzm_ws_blk_t **pp = (lzm_ws_blk_t **)&ws->free_head;
     while (*pp != NULL) {
         if (*pp == blk) { *pp = lzm_ws_fl_next_blk(blk); return; }
+        if (!lzm_ws_blk_sane(ws, (lzm_ws_blk_t *)*pp))
+            return; /* CCFIX2: stomped list; stop (insert rewrites) */
         pp = (lzm_ws_blk_t **)lzm_ws_fl_next(*pp);
     }
 }
@@ -119,8 +133,11 @@ static void lzm_ws_insert_free(lzm_ws_hdr_t *ws, lzm_ws_blk_t *blk) {
     lzm_ws_blk_t *prev = NULL, *cur = (lzm_ws_blk_t *)ws->free_head;
     lzm_ws_blk_t *after;
     while (cur != NULL && (uint8_t *)cur < (uint8_t *)blk) {
+        if (!lzm_ws_blk_sane(ws, cur)) { cur = NULL; break; }
         prev = cur; cur = lzm_ws_fl_next_blk(cur);
     }
+    if (cur != NULL && !lzm_ws_blk_sane(ws, cur))
+        cur = NULL; /* CCFIX2: never dereference a wild node */
     after = cur;
     if (cur != NULL && (uint8_t *)blk + merged == (uint8_t *)cur) {
         merged += lzm_ws_blk_size(cur);
@@ -157,10 +174,24 @@ static void *lzm_ws_alloc_locked(lzm_ws_hdr_t *ws, size_t n) {
     size_t need = lzm_ws_align16(n + sizeof(lzm_ws_blk_t));
     lzm_ws_blk_t *cur, *best = NULL;
     size_t best_sz = 0;
+    /* CCFIX2 hard bound: never carve outside [heap_base, heap_end).
+     * A node outside the heap or with an insane size means the
+     * list was stomped; refuse the carve (caller falls back to
+     * the real allocator, bytes identical) instead of following
+     * a wild pointer or handing out storage past scap. */
+    const uint8_t *heap_end = ws->heap_base + ws->heap_cap;
+    if (n > (size_t)-1 - 32u) return NULL;
     if (need < LZM_WS_MIN_BLOCK) need = LZM_WS_MIN_BLOCK;
     for (cur = (lzm_ws_blk_t *)ws->free_head; cur != NULL;
          cur = lzm_ws_fl_next_blk(cur)) {
-        size_t sz = lzm_ws_blk_size(cur);
+        size_t sz;
+        if ((const uint8_t *)cur < ws->heap_base
+            || (const uint8_t *)cur >= heap_end)
+            return NULL;
+        sz = lzm_ws_blk_size(cur);
+        if (sz < LZM_WS_MIN_BLOCK
+            || (const uint8_t *)cur + sz > heap_end)
+            return NULL;
         if (sz >= need && (best == NULL || sz < best_sz)) {
             best = cur; best_sz = sz;
             if (sz == need) break;
@@ -189,7 +220,18 @@ static void *lzm_ws_alloc_locked(lzm_ws_hdr_t *ws, size_t n) {
 static void lzm_ws_free_locked(lzm_ws_hdr_t *ws, void *payload) {
     lzm_ws_blk_t *blk = (lzm_ws_blk_t *)((uint8_t *)payload
                                          - sizeof(lzm_ws_blk_t));
-    blk->size_flags = (uint64_t)lzm_ws_blk_size(blk) | LZM_WS_FREE_BIT;
+    size_t sz;
+    /* CCFIX2 hard bound: refuse to insert a block that is not
+     * wholly inside the heap (stomped header); leaking the range
+     * only costs carve room (more fallback, same bytes). */
+    if ((const uint8_t *)blk < ws->heap_base
+        || (const uint8_t *)blk >= ws->heap_base + ws->heap_cap)
+        return;
+    sz = lzm_ws_blk_size(blk);
+    if (sz < LZM_WS_MIN_BLOCK
+        || (const uint8_t *)blk + sz > ws->heap_base + ws->heap_cap)
+        return;
+    blk->size_flags = (uint64_t)sz | LZM_WS_FREE_BIT;
     lzm_ws_insert_free(ws, blk);
 }
 /* Grow/shrink in the workspace (mu held); on failure old block intact. */
@@ -199,6 +241,13 @@ static void *lzm_ws_realloc_locked(lzm_ws_hdr_t *ws, void *payload, size_t n) {
     size_t sz = lzm_ws_blk_size(blk);
     size_t need = lzm_ws_align16(n + sizeof(lzm_ws_blk_t));
     size_t endoff;
+    /* CCFIX2 hard bound: a block not wholly inside the heap has a
+     * stomped header; refuse in-workspace realloc (the caller
+     * falls back with a heap-clamped copy below). */
+    if (n > (size_t)-1 - 32u) return NULL;
+    if (sz < LZM_WS_MIN_BLOCK
+        || (const uint8_t *)blk + sz > ws->heap_base + ws->heap_cap)
+        return NULL;
     if (need < LZM_WS_MIN_BLOCK) need = LZM_WS_MIN_BLOCK;
     if (need <= sz) {
         if (sz - need >= LZM_WS_MIN_BLOCK) {
@@ -209,9 +258,16 @@ static void *lzm_ws_realloc_locked(lzm_ws_hdr_t *ws, void *payload, size_t n) {
     }
     {
         uint8_t *nb_addr = (uint8_t *)blk + sz;
-        if (nb_addr < ws->heap_base + ws->heap_cap) {
+        /* CCFIX2 hard bound: grow into the next block only when
+         * that header is wholly inside the heap and sane; never
+         * extend a block past heap_end on a stomped size. */
+        if (nb_addr >= ws->heap_base
+            && nb_addr < ws->heap_base + ws->heap_cap) {
             lzm_ws_blk_t *nx = (lzm_ws_blk_t *)nb_addr;
-            if (lzm_ws_blk_free(nx) && sz + lzm_ws_blk_size(nx) >= need) {
+            size_t nsz = lzm_ws_blk_size(nx);
+            if (lzm_ws_blk_free(nx) && nsz >= LZM_WS_MIN_BLOCK
+                && nb_addr + nsz <= ws->heap_base + ws->heap_cap
+                && sz + nsz >= need) {
                 size_t total = sz + lzm_ws_blk_size(nx);
                 lzm_ws_fl_unlink(ws, nx);
                 if (total - need >= LZM_WS_MIN_BLOCK) {
@@ -297,9 +353,18 @@ void *lzmesh_internal_ws_realloc(void *ptr, size_t n) {
         {
             lzm_ws_blk_t *blk = (lzm_ws_blk_t *)((uint8_t *)ptr
                                                  - sizeof(lzm_ws_blk_t));
-            size_t oldcap = lzm_ws_blk_size(blk) - sizeof(lzm_ws_blk_t);
+            /* CCFIX2: clamp the fallback copy to the live heap:
+             * oldcap from a stomped header must never read past
+             * heap_end (the new block is n bytes; copy at most
+             * the bytes actually inside the workspace). */
+            size_t bsz = lzm_ws_blk_size(blk);
+            size_t oldcap = bsz >= sizeof(lzm_ws_blk_t)
+                ? bsz - sizeof(lzm_ws_blk_t) : 0u;
+            size_t inheap = (size_t)(ws->heap_base + ws->heap_cap
+                                     - (const uint8_t *)ptr);
             void *np = (malloc)(n);
             if (np == NULL) return NULL;
+            if (oldcap > inheap) oldcap = inheap;
             memcpy(np, ptr, oldcap < n ? oldcap : n);
             lzmesh_internal_ws_free(ptr);
             return np;
@@ -24689,11 +24754,25 @@ static _Thread_local int lzmesh_h3_memo_key_gates = 0;
 static _Thread_local const uint8_t *lzmesh_h3_memo_key_src = NULL;
 static _Thread_local const lzmesh_zedge_t *lzmesh_h3_memo_key_ze = NULL;
 static _Thread_local int lzmesh_h3_memo_valid = 0;
-/* S4: memo buffer provenance (0=none, 1=real malloc, 2=workspace
- * whose header is lzmesh_h3_memo_owner_ws). Cross-workspace reuse
- * would dereference a dead caller block; invalidated at build entry. */
-static _Thread_local int lzmesh_h3_memo_owner_kind = 0;
+/* CCFIX2: memo buffer provenance, PER BUFFER (0=none, 1=real
+ * malloc, 2=carved from the workspace whose header is
+ * lzmesh_h3_memo_owner_ws at generation lzmesh_h3_memo_owner_gen).
+ * A workspace buffer is valid only under that exact generation:
+ * reusing the same caller scratch block re-initializes the heap
+ * at the same header address with a new generation, and the old
+ * pointer-only check wrongly retained dead blocks (the publish
+ * free then inserted still-live new-heap blocks into the free
+ * list: heap aliasing, MT crash / whole-stream byte drift).
+ * Invalidated at build entry (lzmesh_r10_memo_reset). */
+static _Thread_local int lzmesh_h3_memo_kind_pre = 0;
+static _Thread_local int lzmesh_h3_memo_kind_post = 0;
+static _Thread_local int lzmesh_h3_memo_kind_blks = 0;
 static _Thread_local lzm_ws_hdr_t *lzmesh_h3_memo_owner_ws = NULL;
+static _Thread_local uint64_t lzmesh_h3_memo_owner_gen = 0u;
+static int lzm_memo_buf_kind(const void *p) {
+    return (p != NULL && lzm_ws_cur != NULL
+            && lzm_ws_in_ws(lzm_ws_cur, p)) ? 2 : 1;
+}
 static _Thread_local uint64_t lzmesh_h3_memo_calls_gen = 0u;
 static _Thread_local unsigned lzmesh_h3_memo_calls = 0u;
 
@@ -26176,8 +26255,12 @@ done:
             lzmesh_h3_memo_key_yf = yf | spcuts;
             lzmesh_h3_memo_key_gates
                 = (lzmesh_vpins_l9mid_on() * 2 + lzmesh_yquad_l1mid_on());
-            lzmesh_h3_memo_owner_kind = lzm_ws_cur != NULL ? 2 : 1; /* S4 */
-            lzmesh_h3_memo_owner_ws = lzm_ws_cur; /* S4 */
+            lzmesh_h3_memo_kind_pre = lzm_memo_buf_kind(lzmesh_h3_memo_pre);
+            lzmesh_h3_memo_kind_post = lzm_memo_buf_kind(post_c);
+            lzmesh_h3_memo_kind_blks = lzm_memo_buf_kind(blks_c);
+            lzmesh_h3_memo_owner_ws = lzm_ws_cur; /* CCFIX2 */
+            lzmesh_h3_memo_owner_gen = lzm_ws_cur != NULL
+                ? lzm_ws_cur->generation : 0u; /* CCFIX2 */
             lzmesh_h3_memo_valid = 1;
         } else {
             free(post_c);
@@ -28459,30 +28542,51 @@ typedef struct {
     _Atomic size_t next;
 } lzmesh_r10_job;
 
-/* h3_split memo reset (mirrors lzmesh_u37_build entry): drop a
- * memo set owned by a previous workspace/allocator mode and
- * scope the memo to this encode (gen++). */
+/* h3_split memo reset (build entry: lzmesh_u37_build and the
+ * r10/stitch drivers): scope the memo to this build (gen++) and
+ * drop/free buffers whose provenance died (CCFIX2 per-buffer
+ * kinds + workspace generation; see the globals). Workspace
+ * buffers from a stale generation are dropped WITHOUT free:
+ * they belong to the old heap (same address, re-initialized, or
+ * a caller block since released). Malloc-owned buffers are freed
+ * when leaving malloc mode (free() routes by range: a real
+ * malloc pointer is never inside the live heap); in malloc mode
+ * they are kept for the publish-path free, as before. */
 static void lzmesh_r10_memo_reset(void)
 {
-    if (lzmesh_h3_memo_pre != NULL || lzmesh_h3_memo_post != NULL
-        || lzmesh_h3_memo_blks != NULL) {
-        int cur_kind = lzm_ws_cur != NULL ? 2 : 1;
-        int stale = lzmesh_h3_memo_owner_kind != cur_kind
-            || (cur_kind == 2
-                && lzmesh_h3_memo_owner_ws != lzm_ws_cur);
-        if (stale) {
-            if (lzmesh_h3_memo_owner_kind == 1) {
-                free(lzmesh_h3_memo_pre);
-                free(lzmesh_h3_memo_post);
-                free(lzmesh_h3_memo_blks);
-            }
-            lzmesh_h3_memo_pre = NULL;
-            lzmesh_h3_memo_post = NULL;
-            lzmesh_h3_memo_blks = NULL;
-            lzmesh_h3_memo_valid = 0;
-            lzmesh_h3_memo_owner_kind = 0;
-            lzmesh_h3_memo_owner_ws = NULL;
-        }
+    int cur_kind = lzm_ws_cur != NULL ? 2 : 1;
+    int ws_fresh = cur_kind == 2
+        && lzmesh_h3_memo_owner_ws == lzm_ws_cur
+        && lzmesh_h3_memo_owner_gen == lzm_ws_cur->generation;
+    if (lzmesh_h3_memo_pre != NULL && lzmesh_h3_memo_kind_pre == 2
+        && !ws_fresh) {
+        lzmesh_h3_memo_pre = NULL; lzmesh_h3_memo_kind_pre = 0;
+    } else if (lzmesh_h3_memo_pre != NULL
+               && lzmesh_h3_memo_kind_pre == 1 && cur_kind != 1) {
+        free(lzmesh_h3_memo_pre);
+        lzmesh_h3_memo_pre = NULL; lzmesh_h3_memo_kind_pre = 0;
+    }
+    if (lzmesh_h3_memo_post != NULL && lzmesh_h3_memo_kind_post == 2
+        && !ws_fresh) {
+        lzmesh_h3_memo_post = NULL; lzmesh_h3_memo_kind_post = 0;
+    } else if (lzmesh_h3_memo_post != NULL
+               && lzmesh_h3_memo_kind_post == 1 && cur_kind != 1) {
+        free(lzmesh_h3_memo_post);
+        lzmesh_h3_memo_post = NULL; lzmesh_h3_memo_kind_post = 0;
+    }
+    if (lzmesh_h3_memo_blks != NULL && lzmesh_h3_memo_kind_blks == 2
+        && !ws_fresh) {
+        lzmesh_h3_memo_blks = NULL; lzmesh_h3_memo_kind_blks = 0;
+    } else if (lzmesh_h3_memo_blks != NULL
+               && lzmesh_h3_memo_kind_blks == 1 && cur_kind != 1) {
+        free(lzmesh_h3_memo_blks);
+        lzmesh_h3_memo_blks = NULL; lzmesh_h3_memo_kind_blks = 0;
+    }
+    if (lzmesh_h3_memo_pre == NULL && lzmesh_h3_memo_post == NULL
+        && lzmesh_h3_memo_blks == NULL) {
+        lzmesh_h3_memo_valid = 0;
+        lzmesh_h3_memo_owner_ws = NULL;
+        lzmesh_h3_memo_owner_gen = 0u;
     }
     lzmesh_h3_memo_gen++;
 }
@@ -31719,31 +31823,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
                                int level) {
     lzmesh_u37_est_margin_declined = 0;
-    /* S4: drop a memo set owned by a previous workspace/allocator
-     * mode (its buffers may point into a dead caller block). Malloc-
-     * owned sets are freed; workspace-owned sets are simply dropped
-     * (the block owns them). Pure cache: recompute is identical. */
-    if (lzmesh_h3_memo_pre != NULL || lzmesh_h3_memo_post != NULL
-        || lzmesh_h3_memo_blks != NULL) {
-        int cur_kind = lzm_ws_cur != NULL ? 2 : 1;
-        int stale = lzmesh_h3_memo_owner_kind != cur_kind
-            || (cur_kind == 2
-                && lzmesh_h3_memo_owner_ws != lzm_ws_cur);
-        if (stale) {
-            if (lzmesh_h3_memo_owner_kind == 1) {
-                free(lzmesh_h3_memo_pre);
-                free(lzmesh_h3_memo_post);
-                free(lzmesh_h3_memo_blks);
-            }
-            lzmesh_h3_memo_pre = NULL;
-            lzmesh_h3_memo_post = NULL;
-            lzmesh_h3_memo_blks = NULL;
-            lzmesh_h3_memo_valid = 0;
-            lzmesh_h3_memo_owner_kind = 0;
-            lzmesh_h3_memo_owner_ws = NULL;
-        }
-    }
-    lzmesh_h3_memo_gen++; /* PERFOPT26-D: memo scope = one build */
+    /* CCFIX2: drop memo buffers whose provenance died (previous
+     * workspace generation / allocator mode); scopes memo to this
+     * build (gen++ inside). Pure cache: recompute is identical. */
+    lzmesh_r10_memo_reset();
     lzmesh_b64cache_gen++; /* PERFST1: b64ends memo scope = one build */
     int32_t *head = NULL, *prev = NULL;
     uint32_t *big = NULL, *small = NULL;

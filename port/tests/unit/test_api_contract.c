@@ -233,6 +233,82 @@ static void t_decode_scratch(void) {
     free(src); free(enc); free(dec); free(sc);
 }
 
+/* CCFIX2: caller scratch REUSE across encodes (the perfRAM10 S4
+ * heap-overflow repro). The h3_split TLS memo caches buffers that
+ * may be carved from the caller workspace; retaining them across
+ * a re-activated (same-address, new-generation) workspace made
+ * the publish-path free insert still-live blocks into the new
+ * free list (MT crash / whole-stream byte drift). Every reuse
+ * below must stay byte-identical to the NULL-scratch reference
+ * and roundtrip. Covers compat scratch x3 (MT chunked 16MiB),
+ * exact ex scratch x2, and undersized ex scratch (ignored). */
+static void t_scratch_reuse_mt(void) {
+    const size_t n = 16777216u; /* 16MiB: MT chunked path */
+    size_t dcap = n + n / 8u + 65536u;
+    uint8_t *src = (uint8_t *)malloc(n);
+    uint8_t *src2 = (uint8_t *)malloc(n);
+    uint8_t *ref = (uint8_t *)malloc(dcap);
+    uint8_t *got = (uint8_t *)malloc(dcap);
+    uint8_t *dec = (uint8_t *)malloc(n);
+    CHECK(src && src2 && ref && got && dec, "alloc reuse");
+    if (!src || !src2 || !ref || !got || !dec) {
+        free(src); free(src2); free(ref); free(got); free(dec); return;
+    }
+    fill_pattern(src, n, 0xCCF120u);
+    fill_pattern(src2, n, 0x5EEDBEEFu);
+    static const int lvs[] = { 0xE01, 0xE05 };
+    for (size_t li = 0; li < sizeof lvs / sizeof lvs[0]; li++) {
+        int lv = lvs[li];
+        size_t rn = lzmesh_encode(ref, dcap, src, n, NULL, lv);
+        CHECK(rn > 0, "reuse ref lv=0x%X", (unsigned)lv);
+        if (!rn) continue;
+        /* compat-size scratch buffer reused for 3 MT encodes */
+        size_t oc = lzmesh_encode_scratch_size(lv);
+        uint8_t *osc = (uint8_t *)malloc(oc ? oc : 1u);
+        CHECK(osc != NULL, "reuse compat alloc");
+        if (osc) {
+            for (int rep = 0; rep < 3; rep++) {
+                size_t gn = lzmesh_encode(got, dcap, src, n, osc, lv);
+                CHECK(gn == rn && !memcmp(got, ref, rn),
+                      "reuse compat lv=0x%X rep=%d", (unsigned)lv, rep);
+            }
+            /* interleave a different input on the same buffer,
+             * then the original must still byte-match */
+            size_t an = lzmesh_encode(got, dcap, src2, n, osc, lv);
+            CHECK(an > 0, "reuse compat other lv=0x%X", (unsigned)lv);
+            size_t gn = lzmesh_encode(got, dcap, src, n, osc, lv);
+            CHECK(gn == rn && !memcmp(got, ref, rn),
+                  "reuse compat interleave lv=0x%X", (unsigned)lv);
+            if (gn) {
+                size_t dn = lzmesh_decode(dec, n, got, gn, NULL);
+                CHECK(dn == n && !memcmp(dec, src, n),
+                      "reuse compat decode lv=0x%X", (unsigned)lv);
+            }
+            free(osc);
+        }
+        /* exact ex scratch reused twice (MT) */
+        size_t q = lzmesh_encode_scratch_size_ex(n, lv, 0);
+        uint8_t *sc = (uint8_t *)malloc(q ? q : 1u);
+        CHECK(sc != NULL && q > 0, "reuse ex alloc lv=0x%X", (unsigned)lv);
+        if (sc) {
+            for (int rep = 0; rep < 2; rep++) {
+                size_t gn = lzmesh_encode_ex(got, dcap, src, n, lv,
+                                             sc, q, 0);
+                CHECK(gn == rn && !memcmp(got, ref, rn),
+                      "reuse ex lv=0x%X rep=%d", (unsigned)lv, rep);
+            }
+            /* undersized ex scratch (compat-size < ex need at
+             * 16MiB): ignored wholesale, internal allocation */
+            size_t gn = lzmesh_encode_ex(got, dcap, src, n, lv,
+                                         sc, oc, 0);
+            CHECK(gn == rn && !memcmp(got, ref, rn),
+                  "reuse ex-under lv=0x%X", (unsigned)lv);
+            free(sc);
+        }
+    }
+    free(src); free(src2); free(ref); free(got); free(dec);
+}
+
 int main(void) {
     t_scratch_sizes();
     t_encode_rejects();
@@ -242,6 +318,7 @@ int main(void) {
     t_encode_ex_paths();
     t_encode_ex_workers();
     t_decode_scratch();
+    t_scratch_reuse_mt();
     printf("api_contract: %d pass %d fail\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
