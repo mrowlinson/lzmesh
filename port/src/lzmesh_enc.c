@@ -25403,6 +25403,72 @@ static size_t lzmesh_spend_cuts(const lzmesh_u37_tok *toks, size_t ntok,
                 cuts[nc++] = pos;
                 S = 0u;
                 blk++;
+            } else {
+                /* FIX21-D27: max-arm twin (h3 form, L5 spendfix
+                 * only): priced first-hit next cost pushes S over
+                 * M -> cut before next. Suppressed as h3 max arm:
+                 * mint-rule seacut_sp + eq twins + pmb_join.
+                 * s505-wrraw2 e05 blk21: Cb62443 priced cnmax12
+                 * S+cnmax=M+1 -> cut@1325660 (spend-only rule
+                 * joined to Cb>=B@1325671); giant-sea max sites
+                 * (remain>=40 mint) stay suppressed. */
+                uint32_t cn_n = 1u + lzmesh_h3_tok_esc(toks[i + 1u].litrun,
+                    toks[i + 1u].mlen, toks[i + 1u].is_new ? 1 : 0)
+                    + toks[i + 1u].litrun
+                    + (toks[i + 1u].is_new ? 5u : 0u);
+                uint32_t cn_max = cn_n;
+                uint32_t lit_nx = toks[i + 1u].litrun;
+                if (toks[i + 1u].pisn
+                    && toks[i + 1u].plit != 0xFFFFFFFFu
+                    && (toks[i + 1u].plit != toks[i + 1u].litrun
+                        || toks[i + 1u].plen != toks[i + 1u].mlen
+                        || toks[i + 1u].plit == 1u
+                        || toks[i + 1u].plit == 3u
+                        || !toks[i + 1u].is_new)) {
+                    cn_max = toks[i + 1u].plit + 7u
+                        + (toks[i + 1u].plit == 3u
+                           && toks[i + 1u].plen >= 240u);
+                    lit_nx = toks[i + 1u].plit;
+                }
+                {
+                    uint32_t Msp = lzmesh_h3_max_for(blk);
+                    size_t remB = (size_t)B - (size_t)Cb;
+                    int seacut_sp = 0;
+                    int pmb_sp;
+                    /* Mint suppressor = spend sea-loop rule itself
+                     * (remain>=40 && remain<lit -> mid-sea cut at
+                     * sea+remain in the loop below): oracle joins +
+                     * mints there, never cut-before (pdf e05 blk1:
+                     * remain4978<lit5568 NEW10 -> mint@50401;
+                     * h3-leg mirror missed it prevmlen11/lit<8192).
+                     * Repro site remain5<40 -> no mint, max fires. */
+                    if (Cb < B && remB < (size_t)toks[i + 1u].litrun
+                        && remB >= 40u)
+                        seacut_sp = 1;
+                    if (!seacut_sp && Cb < B
+                        && remB == (size_t)toks[i + 1u].litrun
+                        && remB >= 40u && toks[i + 1u].is_new
+                        && toks[i + 1u].mlen == 3u && Cb + cn_n > Msp)
+                        seacut_sp = 1;
+                    if (!seacut_sp && Cb < B
+                        && remB == (size_t)toks[i + 1u].litrun
+                        && remB >= (size_t)LZMESH_H3_SPLITMIN
+                        && !toks[i + 1u].is_new
+                        && toks[i + 1u].mlen <= 3u)
+                        seacut_sp = 1;
+                    pmb_sp = (toks[i + 1u].is_new
+                        && Cb + cn_n > Msp && Cb + cn_n <= Msp + 4u
+                        && (size_t)Cb + (size_t)lit_nx <= B
+                        && (remB > (size_t)toks[i + 1u].litrun
+                            || (toks[i + 1u].mlen >= 40u && remB >= 1u))) ? 1 : 0;
+                    if (!seacut_sp && !pmb_sp && S + cn_max > Msp) {
+                        if (nc >= cap)
+                            return (size_t)-1;
+                        cuts[nc++] = pos;
+                        S = 0u;
+                        blk++;
+                    }
+                }
             }
         }
     }
