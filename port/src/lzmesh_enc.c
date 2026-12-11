@@ -17537,6 +17537,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     && tArmS + tCost == tArmM - 1u
                     && !cis_rep && !tArmPrevRep && tArmPrevLen <= 7u
                     && clen >= 8u && cdist >= 2048u && cdist < 8192u
+                    && pv_lit >= 1u /* FIX11-D17: sig cuts traced
+                     * pv_lit=1 (TMAXPROV-priced prospective);
+                     * gated sig joins (s202-prose blk10 et al.)
+                     * all pv_lit=0/pv==final, apple joins */
                     && tTokb >= 8192u && tLenb <= 32u)
                     fire = 1;
                 if (fire) {
