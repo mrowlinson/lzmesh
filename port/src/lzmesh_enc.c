@@ -13489,7 +13489,7 @@ static int lzmesh_h6_query(lzmesh_h6_slot *t, uint32_t mask,
 static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
     lzmesh_h6_slot *t;
     uint32_t mask, i;
-    size_t j, slots;
+    size_t j, slots, jresume;
     unsigned hb, nshadow;
     if (s == NULL)
         return 1;
@@ -13500,13 +13500,15 @@ static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
     /* R9-MIX1 F6-PRE: exact small-table prefilter (stack, no malloc).
      * Same open-hash semantics as the full table below over j in
      * [2,F6PRE_J): a VISIBLE hit here is a true decline (return 1
-     * sound); a shadowed hit keeps scanning (the full table below
-     * re-derives every hit toward the cap). Miss => fall through
-     * to the full table
-     * (verbatim path). Bench j_hit 292/12 << F6PRE_J; FULL 46/47
-     * hits within range, 21 full-scan cells pay +2048 probes. L1-only
-     * callers (u35m6 want/emit gate level==1 first): L5 executes zero
-     * bytes here. */
+     * sound); a shadowed hit keeps scanning. Bench j_hit 292/12 <<
+     * F6PRE_J; FULL 46/47 hits within range, 21 full-scan cells paid
+     * +2048 probes. L1-only callers (u35m6 want/emit gate level==1
+     * first): L5 executes zero bytes here.
+     * ccimplineff N03: prefilter now also counts shadowed hits toward
+     * the cap (queries are table-independent: both tables hold the
+     * same inserted prefix, never fill, first-pos-wins), and the full
+     * table resumes at jresume instead of rescanning [2,F6PRE_J). */
+    nshadow = 0u;
     {
         enum { F6PRE_K = 4096u, F6PRE_J = 2048u };
         lzmesh_h6_slot pt[F6PRE_K];
@@ -13517,11 +13519,16 @@ static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
         lzmesh_h6_insert(pt, F6PRE_K - 1u, s, 0u);
         lzmesh_h6_insert(pt, F6PRE_K - 1u, s, 1u);
         for (pj = 2u; pj + 9u <= n && pj < (size_t)F6PRE_J; pj++) {
-            if (lzmesh_h6_query(pt, F6PRE_K - 1u, s, pj)
-                && lzmesh_h6_hit_visible(s, n, pj))
-                return 1;
+            if (lzmesh_h6_query(pt, F6PRE_K - 1u, s, pj)) {
+                if (lzmesh_h6_hit_visible(s, n, pj))
+                    return 1;
+                nshadow++;
+                if (nshadow > (unsigned)LZMESH_H6_SHADOWCAP)
+                    return 1;
+            }
             lzmesh_h6_insert(pt, F6PRE_K - 1u, s, pj);
         }
+        jresume = pj;
     }
     /* ccimplineff I01: builtin clz (n >= 11 here). */
     hb = 63u - (unsigned)__builtin_clzll((uint64_t)n);
@@ -13537,10 +13544,12 @@ static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
         return 1;
     for (i = 0u; i < (uint32_t)slots; i++)
         t[i].pos = LZMESH_H6_EMPTY;
-    lzmesh_h6_insert(t, mask, s, 0u);
-    lzmesh_h6_insert(t, mask, s, 1u);
-    nshadow = 0u;
-    for (j = 2u; j + 9u <= n; j++) {
+    /* ccimplineff N03: rebuild prefilter prefix insert-only (same
+     * insert order/set as the old rescan), resume scan at jresume
+     * with the prefilter shadow count. */
+    for (j = 0u; j < jresume; j++)
+        lzmesh_h6_insert(t, mask, s, j);
+    for (; j + 9u <= n; j++) {
         if (lzmesh_h6_query(t, mask, s, j)) {
             if (lzmesh_h6_hit_visible(s, n, j)) {
                 free(t);
