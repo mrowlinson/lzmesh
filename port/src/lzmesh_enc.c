@@ -17507,7 +17507,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     if ((level == 1 || level == 9) && pv_have && pv_isn
                         && pv_lit != 0xFFFFFFFFu
                         && (pv_lit != litrun || pv_len != clen
-                            || pv_lit == 1u || pv_lit == 3u))
+                            || pv_lit == 1u || pv_lit == 3u
+                            || cis_rep)) /* FIX13-D19 twin: same-shape REP final priced at first-hit NEW (h3 cn_max mirror) */
                         cn_eff = pv_lit + 7u
                             + (pv_lit == 3u && pv_len >= 240u);
                     if (tArmS + cn_eff > tArmM && litrun >= 1u && !pmx_join)
@@ -17522,7 +17523,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (!fire && level == 1 && pv_have && pv_isn
                     && pv_lit >= 1u
                     && (pv_lit != litrun || pv_len != clen
-                        || pv_lit == 1u || pv_lit == 3u)
+                        || pv_lit == 1u || pv_lit == 3u || cis_rep) /* FIX13-D19 twin */
                     && (uint64_t)tArmS + pv_lit + 7u
                         + (pv_lit == 3u && pv_len >= 240u) > tArmM)
                     fire = 1;
@@ -23157,7 +23158,11 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 && toks[i + 1u].plit != 0xFFFFFFFFu
                 && (toks[i + 1u].plit != toks[i + 1u].litrun
                     || toks[i + 1u].plen != toks[i + 1u].mlen
-                    || toks[i + 1u].plit == 1u || toks[i + 1u].plit == 3u)) {
+                    || toks[i + 1u].plit == 1u || toks[i + 1u].plit == 3u
+                    || !toks[i + 1u].is_new)) { /* FIX13-D19: first-hit
+                    * NEW candidate priced even when lazy settles on
+                    * the same-shape REP token (s401-wrraw3 e05 blk0:
+                    * S+cn=M-2 joins, S+cn_prosp=M+2 cuts; oracle cuts) */
                 cn_max = toks[i + 1u].plit + 7u
                     + (toks[i + 1u].plit == 3u
                        && toks[i + 1u].plen >= 240u);
