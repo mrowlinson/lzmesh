@@ -23476,6 +23476,126 @@ static int lzmesh_fix3_ispure(const uint8_t *p, size_t n) {
     return 1;
 }
 
+/* Shared FIX3/FIX4/FIX4K edge-scan helpers (formerly copied into
+ * each cutter): sample classification at idx, HIGH-run advance,
+ * sustained-follower test (need==1 is the former any-low scan;
+ * need>1 counts consecutive lows, resetting on a non-low), and the
+ * two-stage end/start refines (REFWIN windows at REFSTRIDE, then
+ * 1K windows at 128B stride). Refine windows always use the FIX3
+ * constants, matching all three originals incl. FIX4K. */
+static int lzmesh_edge_class_at(const uint8_t *src, size_t size,
+                                size_t samp, size_t idx) {
+    size_t nb = size - idx * samp;
+    if (nb > samp)
+        nb = samp;
+    return lzmesh_fix3_class(src + idx * samp, nb);
+}
+
+static size_t lzmesh_edge_run_end(const uint8_t *src, size_t size,
+                                  size_t nsamp, size_t samp, size_t i) {
+    while (i < nsamp) {
+        if (lzmesh_edge_class_at(src, size, samp, i) != 2)
+            break;
+        i++;
+    }
+    return i;
+}
+
+static int lzmesh_edge_follower(const uint8_t *src, size_t size,
+                                size_t nsamp, size_t samp, size_t re,
+                                size_t need) {
+    size_t f, fl = 0u;
+    for (f = re; f < nsamp; f++) {
+        if (lzmesh_edge_class_at(src, size, samp, f) == 0) {
+            if (++fl >= need)
+                return 1;
+        } else {
+            fl = 0u;
+        }
+    }
+    return 0;
+}
+
+static size_t lzmesh_edge_refine_end(const uint8_t *src, size_t size,
+                                     size_t E) {
+    size_t lo = (E >= (size_t)LZMESH_FIX3_SAMP)
+        ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
+    size_t cut = (E < size) ? E : size;
+    size_t p;
+    for (p = lo;
+         p < E + (size_t)LZMESH_FIX3_SAMP && p < size;
+         p += (size_t)LZMESH_FIX3_REFSTRIDE) {
+        size_t wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
+            ? (size_t)LZMESH_FIX3_REFWIN : size - p;
+        if (wn == 0u)
+            break;
+        if (lzmesh_fix3_ispure(src + p, wn)) {
+            cut = p;
+            break;
+        }
+    }
+    {
+        size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
+            ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
+        size_t p2;
+        for (p2 = lo2; p2 < cut && p2 < size; p2 += 128u) {
+            size_t wn = (size - p2 > 1024u) ? 1024u : size - p2;
+            if (wn == 0u)
+                break;
+            if (lzmesh_fix3_ispure(src + p2, wn)) {
+                cut = p2;
+                break;
+            }
+        }
+    }
+    return cut;
+}
+
+static size_t lzmesh_edge_refine_start(const uint8_t *src, size_t size,
+                                       size_t E) {
+    size_t lo = (E >= (size_t)LZMESH_FIX3_SAMP)
+        ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
+    size_t cut = E;
+    size_t p;
+    int have = 0;
+    for (p = E + (size_t)LZMESH_FIX3_SAMP; p > lo;) {
+        size_t wn;
+        p -= (size_t)LZMESH_FIX3_REFSTRIDE;
+        if (p >= size)
+            continue;
+        wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
+            ? (size_t)LZMESH_FIX3_REFWIN : size - p;
+        if (wn == 0u)
+            break;
+        if (lzmesh_fix3_ispure(src + p, wn)) {
+            cut = p + wn;
+            have = 1;
+            break;
+        }
+        if (p <= lo)
+            break;
+    }
+    if (have) {
+        size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
+            ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
+        size_t p2 = cut;
+        while (p2 > lo2 && p2 >= lo2 + 128u) {
+            size_t wn;
+            p2 -= 128u;
+            if (p2 >= size)
+                continue;
+            wn = (size - p2 > 1024u) ? 1024u : size - p2;
+            if (wn == 0u)
+                break;
+            if (lzmesh_fix3_ispure(src + p2, wn)) {
+                cut = p2 + wn;
+                break;
+            }
+        }
+    }
+    return cut;
+}
+
 static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
                                size_t *out, size_t cap) {
     /* exactall-wraw RAW census: FIX3/FIX4/FIX4K entropy-edge cuts have
@@ -23485,7 +23605,8 @@ static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
      * there and diverge. With cuts off: waraw seeds0-1 +55 ident,
      * 0 breaks; TierA 240/240. Scoping (exactall-wraw3): bodies are
      * the original scans; consumers level-guard them (fx ON only at
-     * L5, OFF at L1/L9/E00 -- see wa_tiled_on decl). */
+     * L5, OFF at L1/L9/E00 -- see wa_tiled_on decl). Scan/refine via
+     * the shared edge helpers (lzmesh_edge_*). */
     size_t nsamp, i, ncut = 0u;
     if (src == NULL || out == NULL || cap == 0u)
         return 0u;
@@ -23500,11 +23621,8 @@ static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
         size_t q;
         int maybe = 0;
         for (q = 0u; q < nsamp; q += (size_t)LZMESH_FIX3_HRUN) {
-            size_t nb = size - q * (size_t)LZMESH_FIX3_SAMP;
-            if (nb > (size_t)LZMESH_FIX3_SAMP)
-                nb = (size_t)LZMESH_FIX3_SAMP;
-            if (lzmesh_fix3_class(src + q * (size_t)LZMESH_FIX3_SAMP,
-                                  nb) == 2) {
+            if (lzmesh_edge_class_at(src, size,
+                                     (size_t)LZMESH_FIX3_SAMP, q) == 2) {
                 maybe = 1;
                 break;
             }
@@ -23514,77 +23632,23 @@ static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
     }
     i = 0u;
     while (i < nsamp && ncut < cap && ncut < (size_t)LZMESH_FIX3_MAXCUT) {
-        size_t ibytes = size - i * (size_t)LZMESH_FIX3_SAMP;
-        size_t rs, re, f;
-        int fol = 0;
-        size_t E, lo, cut, p;
-        if (ibytes > (size_t)LZMESH_FIX3_SAMP)
-            ibytes = (size_t)LZMESH_FIX3_SAMP;
-        if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX3_SAMP,
-                              ibytes) != 2) {
+        size_t rs, re, cut;
+        if (lzmesh_edge_class_at(src, size,
+                                 (size_t)LZMESH_FIX3_SAMP, i) != 2) {
             i++;
             continue;
         }
         rs = i;
-        while (i < nsamp) {
-            size_t nb = size - i * (size_t)LZMESH_FIX3_SAMP;
-            if (nb > (size_t)LZMESH_FIX3_SAMP)
-                nb = (size_t)LZMESH_FIX3_SAMP;
-            if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX3_SAMP,
-                                  nb) != 2)
-                break;
-            i++;
-        }
-        re = i;
+        re = lzmesh_edge_run_end(src, size, nsamp,
+                                 (size_t)LZMESH_FIX3_SAMP, i);
+        i = re;
         if (re - rs < (size_t)LZMESH_FIX3_HRUN)
             continue;
-        for (f = re; f < nsamp; f++) {
-            size_t nb = size - f * (size_t)LZMESH_FIX3_SAMP;
-            if (nb > (size_t)LZMESH_FIX3_SAMP)
-                nb = (size_t)LZMESH_FIX3_SAMP;
-            if (lzmesh_fix3_class(src + f * (size_t)LZMESH_FIX3_SAMP,
-                                  nb) == 0) {
-                fol = 1;
-                break;
-            }
-        }
-        if (!fol)
+        if (!lzmesh_edge_follower(src, size, nsamp,
+                                  (size_t)LZMESH_FIX3_SAMP, re, 1u))
             continue;
-        E = re * (size_t)LZMESH_FIX3_SAMP;
-        lo = (E >= (size_t)LZMESH_FIX3_SAMP)
-            ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
-        cut = (E < size) ? E : size;
-        for (p = lo;
-             p < E + (size_t)LZMESH_FIX3_SAMP && p < size;
-             p += (size_t)LZMESH_FIX3_REFSTRIDE) {
-            size_t wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
-                ? (size_t)LZMESH_FIX3_REFWIN : size - p;
-            if (wn == 0u)
-                break;
-            if (lzmesh_fix3_ispure(src + p, wn)) {
-                cut = p;
-                break;
-            }
-        }
-        /* Stage 2: 1K windows at 128B stride back over [cut-8K,
-         * cut): first pure window sits within ~150B past the last
-         * random byte (1K desert ~251 distinct, 1K HTML ~37).
-         * Shaves the ~561B HTML-head-in-RAW slop (s07-raw1-e05
-         * needs 321B of it). Qualified inputs only. */
-        {
-            size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
-                ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
-            size_t p2;
-            for (p2 = lo2; p2 < cut && p2 < size; p2 += 128u) {
-                size_t wn = (size - p2 > 1024u) ? 1024u : size - p2;
-                if (wn == 0u)
-                    break;
-                if (lzmesh_fix3_ispure(src + p2, wn)) {
-                    cut = p2;
-                    break;
-                }
-            }
-        }
+        cut = lzmesh_edge_refine_end(src, size,
+                                     re * (size_t)LZMESH_FIX3_SAMP);
         if (cut < (size_t)LZMESH_FIX3_MINPIECE
             || cut + (size_t)LZMESH_FIX3_MINPIECE > size)
             continue;
@@ -23629,11 +23693,8 @@ static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
         size_t q;
         int maybe = 0;
         for (q = 0u; q < nsamp; q += (size_t)LZMESH_FIX4_HRUN) {
-            size_t nb = size - q * (size_t)LZMESH_FIX3_SAMP;
-            if (nb > (size_t)LZMESH_FIX3_SAMP)
-                nb = (size_t)LZMESH_FIX3_SAMP;
-            if (lzmesh_fix3_class(src + q * (size_t)LZMESH_FIX3_SAMP,
-                                  nb) == 2) {
+            if (lzmesh_edge_class_at(src, size,
+                                     (size_t)LZMESH_FIX3_SAMP, q) == 2) {
                 maybe = 1;
                 break;
             }
@@ -23643,76 +23704,24 @@ static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
     }
     i = 0u;
     while (i < nsamp && ncut < cap && ncut < (size_t)LZMESH_FIX3_MAXCUT) {
-        size_t ibytes = size - i * (size_t)LZMESH_FIX3_SAMP;
-        size_t rs, re, f, fl = 0u;
-        int fol = 0;
-        size_t E, lo, cut, p;
-        if (ibytes > (size_t)LZMESH_FIX3_SAMP)
-            ibytes = (size_t)LZMESH_FIX3_SAMP;
-        if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX3_SAMP,
-                              ibytes) != 2) {
+        size_t rs, re, cut;
+        if (lzmesh_edge_class_at(src, size,
+                                 (size_t)LZMESH_FIX3_SAMP, i) != 2) {
             i++;
             continue;
         }
         rs = i;
-        while (i < nsamp) {
-            size_t nb = size - i * (size_t)LZMESH_FIX3_SAMP;
-            if (nb > (size_t)LZMESH_FIX3_SAMP)
-                nb = (size_t)LZMESH_FIX3_SAMP;
-            if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX3_SAMP,
-                                  nb) != 2)
-                break;
-            i++;
-        }
-        re = i;
+        re = lzmesh_edge_run_end(src, size, nsamp,
+                                 (size_t)LZMESH_FIX3_SAMP, i);
+        i = re;
         if (re - rs < (size_t)LZMESH_FIX4_HRUN)
             continue;
-        for (f = re; f < nsamp; f++) {
-            size_t nb = size - f * (size_t)LZMESH_FIX3_SAMP;
-            if (nb > (size_t)LZMESH_FIX3_SAMP)
-                nb = (size_t)LZMESH_FIX3_SAMP;
-            if (lzmesh_fix3_class(src + f * (size_t)LZMESH_FIX3_SAMP,
-                                  nb) == 0) {
-                if (++fl >= (size_t)LZMESH_FIX4_FOLLOW) {
-                    fol = 1;
-                    break;
-                }
-            } else {
-                fl = 0u;
-            }
-        }
-        if (!fol)
+        if (!lzmesh_edge_follower(src, size, nsamp,
+                                  (size_t)LZMESH_FIX3_SAMP, re,
+                                  (size_t)LZMESH_FIX4_FOLLOW))
             continue;
-        E = re * (size_t)LZMESH_FIX3_SAMP;
-        lo = (E >= (size_t)LZMESH_FIX3_SAMP)
-            ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
-        cut = (E < size) ? E : size;
-        for (p = lo;
-             p < E + (size_t)LZMESH_FIX3_SAMP && p < size;
-             p += (size_t)LZMESH_FIX3_REFSTRIDE) {
-            size_t wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
-                ? (size_t)LZMESH_FIX3_REFWIN : size - p;
-            if (wn == 0u)
-                break;
-            if (lzmesh_fix3_ispure(src + p, wn)) {
-                cut = p;
-                break;
-            }
-        }
-        {
-            size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
-                ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
-            size_t p2;
-            for (p2 = lo2; p2 < cut && p2 < size; p2 += 128u) {
-                size_t wn = (size - p2 > 1024u) ? 1024u : size - p2;
-                if (wn == 0u)
-                    break;
-                if (lzmesh_fix3_ispure(src + p2, wn)) {
-                    cut = p2;
-                    break;
-                }
-            }
-        }
+        cut = lzmesh_edge_refine_end(src, size,
+                                     re * (size_t)LZMESH_FIX3_SAMP);
         if (cut < (size_t)LZMESH_FIX3_MINPIECE
             || cut + (size_t)LZMESH_FIX3_MINPIECE > size)
             continue;
@@ -23732,50 +23741,11 @@ static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
         for (k = 0u; k < ne && ncut < cap
              && ncut < (size_t)LZMESH_FIX3_MAXCUT;
              k++) {
-            size_t E = rs0[k] * (size_t)LZMESH_FIX3_SAMP;
-            size_t lo, cut, p;
-            int have = 0;
+            size_t E, cut;
             if (rs0[k] == 0u)
                 continue;
-            lo = (E >= (size_t)LZMESH_FIX3_SAMP)
-                ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
-            cut = E;
-            for (p = E + (size_t)LZMESH_FIX3_SAMP; p > lo;) {
-                size_t wn;
-                p -= (size_t)LZMESH_FIX3_REFSTRIDE;
-                if (p >= size)
-                    continue;
-                wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
-                    ? (size_t)LZMESH_FIX3_REFWIN : size - p;
-                if (wn == 0u)
-                    break;
-                if (lzmesh_fix3_ispure(src + p, wn)) {
-                    cut = p + wn;
-                    have = 1;
-                    break;
-                }
-                if (p <= lo)
-                    break;
-            }
-            if (have) {
-                size_t hi2 = cut;
-                size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
-                    ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
-                size_t p2 = hi2;
-                while (p2 > lo2 && p2 >= lo2 + 128u) {
-                    size_t wn;
-                    p2 -= 128u;
-                    if (p2 >= size)
-                        continue;
-                    wn = (size - p2 > 1024u) ? 1024u : size - p2;
-                    if (wn == 0u)
-                        break;
-                    if (lzmesh_fix3_ispure(src + p2, wn)) {
-                        cut = p2 + wn;
-                        break;
-                    }
-                }
-            }
+            E = rs0[k] * (size_t)LZMESH_FIX3_SAMP;
+            cut = lzmesh_edge_refine_start(src, size, E);
             if (cut < (size_t)LZMESH_FIX3_MINPIECE
                 || cut + (size_t)LZMESH_FIX3_MINPIECE > size)
                 continue;
@@ -23825,82 +23795,30 @@ static size_t lzmesh_fix4k_cuts(const uint8_t *src, size_t size,
     {
         size_t q;
         for (q = nsamp - (size_t)LZMESH_FIX4K_TAIL; q < nsamp; q++) {
-            size_t nb = size - q * (size_t)LZMESH_FIX4K_SAMP;
-            if (nb > (size_t)LZMESH_FIX4K_SAMP)
-                nb = (size_t)LZMESH_FIX4K_SAMP;
-            if (lzmesh_fix3_class(src + q * (size_t)LZMESH_FIX4K_SAMP,
-                                  nb) != 0)
+            if (lzmesh_edge_class_at(src, size,
+                                     (size_t)LZMESH_FIX4K_SAMP, q) != 0)
                 return 0u;
         }
     }
     i = 0u;
     while (i < nsamp && nt < (size_t)LZMESH_FIX4K_MAXCUT) {
-        size_t ibytes = size - i * (size_t)LZMESH_FIX4K_SAMP;
-        size_t rs, re, f;
-        int fol = 0;
-        size_t E, lo, cut, p;
-        if (ibytes > (size_t)LZMESH_FIX4K_SAMP)
-            ibytes = (size_t)LZMESH_FIX4K_SAMP;
-        if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX4K_SAMP,
-                              ibytes) != 2) {
+        size_t rs, re, cut;
+        if (lzmesh_edge_class_at(src, size,
+                                 (size_t)LZMESH_FIX4K_SAMP, i) != 2) {
             i++;
             continue;
         }
         rs = i;
-        while (i < nsamp) {
-            size_t nb = size - i * (size_t)LZMESH_FIX4K_SAMP;
-            if (nb > (size_t)LZMESH_FIX4K_SAMP)
-                nb = (size_t)LZMESH_FIX4K_SAMP;
-            if (lzmesh_fix3_class(src + i * (size_t)LZMESH_FIX4K_SAMP,
-                                  nb) != 2)
-                break;
-            i++;
-        }
-        re = i;
+        re = lzmesh_edge_run_end(src, size, nsamp,
+                                 (size_t)LZMESH_FIX4K_SAMP, i);
+        i = re;
         if (re - rs < (size_t)LZMESH_FIX4K_HRUN)
             continue;
-        for (f = re; f < nsamp; f++) {
-            size_t nb = size - f * (size_t)LZMESH_FIX4K_SAMP;
-            if (nb > (size_t)LZMESH_FIX4K_SAMP)
-                nb = (size_t)LZMESH_FIX4K_SAMP;
-            if (lzmesh_fix3_class(src + f * (size_t)LZMESH_FIX4K_SAMP,
-                                  nb) == 0) {
-                fol = 1;
-                break;
-            }
-        }
-        if (!fol)
+        if (!lzmesh_edge_follower(src, size, nsamp,
+                                  (size_t)LZMESH_FIX4K_SAMP, re, 1u))
             continue;
-        E = re * (size_t)LZMESH_FIX4K_SAMP;
-        lo = (E >= (size_t)LZMESH_FIX3_SAMP)
-            ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
-        cut = (E < size) ? E : size;
-        for (p = lo;
-             p < E + (size_t)LZMESH_FIX3_SAMP && p < size;
-             p += (size_t)LZMESH_FIX3_REFSTRIDE) {
-            size_t wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
-                ? (size_t)LZMESH_FIX3_REFWIN : size - p;
-            if (wn == 0u)
-                break;
-            if (lzmesh_fix3_ispure(src + p, wn)) {
-                cut = p;
-                break;
-            }
-        }
-        {
-            size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
-                ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
-            size_t p2;
-            for (p2 = lo2; p2 < cut && p2 < size; p2 += 128u) {
-                size_t wn = (size - p2 > 1024u) ? 1024u : size - p2;
-                if (wn == 0u)
-                    break;
-                if (lzmesh_fix3_ispure(src + p2, wn)) {
-                    cut = p2;
-                    break;
-                }
-            }
-        }
+        cut = lzmesh_edge_refine_end(src, size,
+                                     re * (size_t)LZMESH_FIX4K_SAMP);
         if (cut < (size_t)LZMESH_FIX3_MINPIECE
             || cut + (size_t)LZMESH_FIX3_MINPIECE > size)
             continue;
@@ -23921,50 +23839,11 @@ static size_t lzmesh_fix4k_cuts(const uint8_t *src, size_t size,
         size_t ne = nt, k;
         for (k = 0u; k < ne && nt < (size_t)LZMESH_FIX4K_MAXCUT;
              k++) {
-            size_t E = rs0[k] * (size_t)LZMESH_FIX4K_SAMP;
-            size_t lo, cut, p;
-            int have = 0;
+            size_t E, cut;
             if (rs0[k] == 0u)
                 continue;
-            lo = (E >= (size_t)LZMESH_FIX3_SAMP)
-                ? E - (size_t)LZMESH_FIX3_SAMP : 0u;
-            cut = E;
-            for (p = E + (size_t)LZMESH_FIX3_SAMP; p > lo;) {
-                size_t wn;
-                p -= (size_t)LZMESH_FIX3_REFSTRIDE;
-                if (p >= size)
-                    continue;
-                wn = (size - p > (size_t)LZMESH_FIX3_REFWIN)
-                    ? (size_t)LZMESH_FIX3_REFWIN : size - p;
-                if (wn == 0u)
-                    break;
-                if (lzmesh_fix3_ispure(src + p, wn)) {
-                    cut = p + wn;
-                    have = 1;
-                    break;
-                }
-                if (p <= lo)
-                    break;
-            }
-            if (have) {
-                size_t hi2 = cut;
-                size_t lo2 = (cut >= (size_t)LZMESH_FIX3_REFWIN)
-                    ? cut - (size_t)LZMESH_FIX3_REFWIN : 0u;
-                size_t p2 = hi2;
-                while (p2 > lo2 && p2 >= lo2 + 128u) {
-                    size_t wn;
-                    p2 -= 128u;
-                    if (p2 >= size)
-                        continue;
-                    wn = (size - p2 > 1024u) ? 1024u : size - p2;
-                    if (wn == 0u)
-                        break;
-                    if (lzmesh_fix3_ispure(src + p2, wn)) {
-                        cut = p2 + wn;
-                        break;
-                    }
-                }
-            }
+            E = rs0[k] * (size_t)LZMESH_FIX4K_SAMP;
+            cut = lzmesh_edge_refine_start(src, size, E);
             if (cut < (size_t)LZMESH_FIX3_MINPIECE
                 || cut + (size_t)LZMESH_FIX3_MINPIECE > size)
                 continue;
