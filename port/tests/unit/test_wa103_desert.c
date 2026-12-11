@@ -24,6 +24,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
+#include "test_harness.h"
 
 /* Behavior pins: between pre-fix and post-fix sizes (n=687060:
  * e01 618908 -> 611372, pin 615100; e05 635265 -> 608910, pin
@@ -31,20 +32,6 @@
  * sizes are stock-identical (no rescue there by construction). */
 #define PIN_WA103_E01 615100u
 #define PIN_WA103_E05 622000u
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
 
 static uint32_t g_xs;
 
@@ -55,13 +42,7 @@ static void xs_seed(uint32_t s)
 
 static uint8_t xs_next(void)
 {
-	uint32_t x = g_xs;
-
-	x ^= x << 13;
-	x ^= x >> 17;
-	x ^= x << 5;
-	g_xs = x;
-	return (uint8_t)((x >> 24) & 0xFFu);
+	return (uint8_t)(th_xs32(&g_xs) >> 24);
 }
 
 /* Replica of the lzmesh_wa103_distinct counting loop (pins the

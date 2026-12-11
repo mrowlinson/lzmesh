@@ -24,37 +24,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail, g_xfail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
-
-static void t_xfail(const char *name, const char *reason)
-{
-	g_xfail++;
-	printf("XFAIL %s :: %s\n", name, reason);
-}
-
-static uint32_t xs32(uint32_t *s)
-{
-	uint32_t x = *s;
-
-	x ^= x << 13;
-	x ^= x >> 17;
-	x ^= x << 5;
-	*s = x;
-	return x;
-}
+#include "test_harness.h"
 
 static const int LEVELS[] = { 0xE00, 0xE01, 0xE05, 0xE09 };
 
@@ -468,7 +438,7 @@ int main(void)
 	rnd.n = 3000;
 	rnd.buf = malloc(3000);
 	for (i = 0; i < 3000; i++)
-		rnd.buf[i] = (uint8_t)(xs32(&seed) & 0xFF);
+		rnd.buf[i] = (uint8_t)(th_xs32(&seed) & 0xFF);
 
 	z21.tag = "zeros-21";
 	z21.n = 21;

@@ -19,32 +19,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail, g_xfail, g_xpass;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
-
-static void t_xfail(const char *name, const char *reason)
-{
-	g_xfail++;
-	printf("XFAIL %s :: %s\n", name, reason);
-}
-
-static void t_xpass(const char *name, const char *detail)
-{
-	g_xpass++;
-	printf("XPASS %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 static uint32_t fnv1a(const uint8_t *b, size_t n)
 {

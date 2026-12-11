@@ -40,20 +40,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 /* Q1 tag-11 leg: 124 B plain, level e00, oracle stream 59 B. */
 static const uint8_t in_q1_tag11[124] = {
@@ -334,10 +321,7 @@ static uint64_t g_rs;
 
 static uint32_t rnd(void)
 {
-	g_rs ^= g_rs << 13;
-	g_rs ^= g_rs >> 7;
-	g_rs ^= g_rs << 17;
-	return (uint32_t)(g_rs >> 16);
+	return th_rs64shr16(&g_rs);
 }
 
 static void t_sweep(void)

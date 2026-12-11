@@ -28,26 +28,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail, g_xfail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
-
-static void t_xfail(const char *name, const char *reason)
-{
-	g_xfail++;
-	printf("XFAIL %s :: %s\n", name, reason);
-}
+#include "test_harness.h"
 
 /* s64-n26-period: p4 unit ca d4 f9 05 x6 + ca d4 (u12 FIX-A min repro). */
 static const uint8_t IN_P4N26[] = {

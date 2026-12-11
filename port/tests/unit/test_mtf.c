@@ -24,26 +24,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail, g_xfail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
-
-static void t_xfail(const char *name, const char *reason)
-{
-	g_xfail++;
-	printf("XFAIL %s :: %s\n", name, reason);
-}
+#include "test_harness.h"
 
 /* Flip token sel 0->3 preserving lit/len; decode must stay exact. */
 static void rep3_one(int level, size_t n, size_t tok_off, uint8_t want_tok,

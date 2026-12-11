@@ -26,6 +26,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
+#include "test_harness.h"
 
 /* Fire-fixture size pins (n=110000: 50000 random + 60000 html).
  * exactall-wraw re-pin (FIX4/FIX4K cuts off, oracle-cmp): e01
@@ -56,20 +57,6 @@
 #define PIN_FIRE_E00 92912u
 #define PIN_FIRE_E09 62331u
 
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
-
 static uint32_t g_xs;
 
 static void xs_seed(uint32_t s)
@@ -79,13 +66,7 @@ static void xs_seed(uint32_t s)
 
 static uint8_t xs_next(void)
 {
-	uint32_t x = g_xs;
-
-	x ^= x << 13;
-	x ^= x >> 17;
-	x ^= x << 5;
-	g_xs = x;
-	return (uint8_t)((x >> 24) & 0xFFu);
+	return (uint8_t)(th_xs32(&g_xs) >> 24);
 }
 
 static const char *const W[] = {

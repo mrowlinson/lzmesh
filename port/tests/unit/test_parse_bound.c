@@ -46,20 +46,7 @@
 
 #include "lzmesh.h"
 #include "../../src/lzmesh_enc.c"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 #ifndef __wasi__
 static void alarm_fail(int sig)
@@ -237,12 +224,7 @@ static uint64_t g_rng;
 
 static uint32_t rnd(void)
 {
-	uint64_t x = g_rng;
-	x ^= x << 13;
-	x ^= x >> 7;
-	x ^= x << 17;
-	g_rng = x;
-	return (uint32_t)(x >> 11);
+	return th_rnd64shr11(&g_rng);
 }
 
 /* 30 CPU-seconds per encode; observed worst is <0.2s. Only a true

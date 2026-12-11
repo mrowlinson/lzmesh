@@ -16,20 +16,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 static const char *roots[] = { "tests/unit/vectors/", "vectors/" };
 
@@ -144,7 +131,6 @@ static void one_case_sel(const char *vec, const uint8_t *want, size_t want_n,
 	free(dst);
 	free(scratch);
 }
-
 
 /* PERFRATIO2B pin conversion (owner regime change: e01 byte-exact
  * dropped; hard gate = extraction identical under BOTH decoders).
