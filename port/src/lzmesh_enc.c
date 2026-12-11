@@ -3299,7 +3299,9 @@ static uint64_t lzmesh_mt_win32_hash(const uint8_t *p) {
     return h;
 }
 
-static int lzmesh_mt_lag_match(const uint8_t *src, size_t n, size_t d) {
+/* READJ11: returns lag equality permille (0 = reject; pass >= 850).
+ * Same screen/verify probes as the READJ7 bool form. */
+static unsigned lzmesh_mt_lag_match(const uint8_t *src, size_t n, size_t d) {
     size_t stepv = (n - d) / 4096u;
     size_t x, probes = 0u, eq = 0u;
     {   /* Screen: 2x32B contiguous windows spread over [d, n) must
@@ -3326,16 +3328,33 @@ static int lzmesh_mt_lag_match(const uint8_t *src, size_t n, size_t d) {
         if (probes >= 64u && eq * 2u < probes)
             return 0; /* early reject: junk lags score <= ~8% */
     }
-    return probes >= 1024u && eq * 100u >= probes * 85u;
+    if (probes < 1024u || eq * 100u < probes * 85u)
+        return 0u;
+    return (unsigned)(eq * 1000u / probes);
 }
 
-static int lzmesh_mt_long_period(const uint8_t *src, size_t n) {
+/* READJ11 (e09 only): first-pass routing kept for e00/e01/e05. At
+ * e09 the detector collects up to 8 passing lags and routes whole
+ * iff mean equality >= 986 permille (98.60%) or gcd(passed lags)
+ * >= 1MiB; otherwise falls through chunked. Measured (4096-probe
+ * verify, first-8-pass means): pool16/pool64 tiles (period 393216,
+ * ~1.9% corrupt) mean 98.04/97.93%, gcd 393216 -> chunked e09 wins
+ * by 1970/19667B vs whole (+1051/+4219 over Apple, lagband in whole
+ * parse +1067/+4299B); ladder 1/256-flip tiles mean >=99.18% ->
+ * whole; 1/16-flip spot mean 88.88%, gcd 1048576 -> whole (gcd leg;
+ * chunked e09 +4359 over Apple); 1/64-flip spot mean 97.02%,
+ * gcd 1000003 -> chunked e09 passes -5982B. Non-e09 levels and
+ * no-pass files: identical scan/probe work to READJ7. */
+static int lzmesh_mt_long_period(const uint8_t *src, size_t n,
+                                 int level_bare) {
     enum { WIN = 32, MAXCAND = 1024, SEEN_BITS = 12 };
     size_t prefix, stride, i, j, tsize, tmask;
     uint64_t *ttab; /* packed (tag40 << 24) | pos; 0 = empty */
     uint32_t seen[1 << SEEN_BITS];
     unsigned attempts = 0u;
     int found = 0;
+    unsigned npass = 0u, sumpm = 0u; /* READJ11 e09 collection */
+    size_t gcd_d = 0u;
     if (src == NULL || n < (size_t)(2u << 20))
         return 0;
     prefix = n / 2u;
@@ -3434,11 +3453,25 @@ static int lzmesh_mt_long_period(const uint8_t *src, size_t n) {
         attempts++;
         if (attempts > (unsigned)MAXCAND)
             break;
-        if (lzmesh_mt_lag_match(src, n, d)) {
-            found = 1;
-            break;
+        {   unsigned pm = lzmesh_mt_lag_match(src, n, d);
+            if (pm != 0u) {
+                if (level_bare != 9) {
+                    found = 1;
+                    break;
+                }
+                npass++; /* READJ11 e09: aggregate, keep scanning */
+                sumpm += pm;
+                {   size_t a = gcd_d, b = d;
+                    while (b != 0u) { size_t t = a % b; a = b; b = t; }
+                    gcd_d = a;
+                }
+                if (npass >= 8u)
+                    break;
+            }
         }
     }
+    if (level_bare == 9 && npass > 0u && !found)
+        found = (sumpm >= 986u * npass) || (gcd_d >= (size_t)(1u << 20));
     free(ttab);
     return found;
 }
@@ -3463,7 +3496,7 @@ static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n,
     /* READJ7: long-period (incl. noisy-tile) inputs go whole-stream:
      * chunked non-first parses lose the period-distance matches
      * (prime widening measured identical-bytes: no recovery). */
-    if (lzmesh_mt_long_period(src, n))
+    if (lzmesh_mt_long_period(src, n, level_bare)) /* READJ11: level-aware */
         return n;
     chunk = n / 32u;
     if (chunk < cmin)
