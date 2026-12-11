@@ -99,6 +99,11 @@ static int do_enc(const char *selector, const uint8_t *src, size_t src_len)
 	 * block cannot be allocated, fall back to NULL scratch (the
 	 * library allocates internally; bytes are identical). */
 	scratch_sz = lzmesh_encode_scratch_size_ex(src_len, level, 0);
+	/* ccimplineff INEFF-3 (ccD): query returns 0 iff invalid level
+	 * (lzmesh.h contract; valid levels always >= 4096). Fail before
+	 * the grow-retry loop burns 3 encodes; same exit 10, no output. */
+	if (scratch_sz == 0)
+		return 10;
 	if (scratch_sz != 0)
 		scratch = malloc(scratch_sz);
 	if (scratch == NULL)
