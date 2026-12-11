@@ -113,13 +113,26 @@ enum {
 #define LZ_U1_DS_MAX ((uint32_t)0x7FFFFFFFu)
 #define LZ_U1_DEC_SCRATCH ((size_t)65536u)
 
+/* ccimplineff INEFF-2 (ccD): rd via mc_ld word loads on LE hosts
+ * (identical values); byte-assemble kept for BE hosts where a
+ * memcpy load would decode BE. mc_ld bodies defined below. */
+static uint16_t lz_u3_mc_ld16(const uint8_t *p);
+static uint32_t lz_u3_mc_ld32(const uint8_t *p);
 static uint32_t lz_u1_rd32le(const uint8_t *p) {
+#if defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+    return lz_u3_mc_ld32(p);
+#else
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
            ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+#endif
 }
 
 static uint32_t lz_u1_rd16le(const uint8_t *p) {
+#if defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+    return lz_u3_mc_ld16(p);
+#else
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8);
+#endif
 }
 
 /* memmove-class copy (RAW path overlap-safe, S4.4). No <string.h>:
