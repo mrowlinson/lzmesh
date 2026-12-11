@@ -25840,25 +25840,32 @@ static void lzmesh_probe_needs(const lzmesh_u37_tok *toks, size_t start,
 static int lzmesh_emit_ensure(lzmesh_emit_bufs *eb, size_t nl, size_t nt,
                               size_t ne, size_t nd)
 {
-    if (eb->litcap < nl) {
+    /* RAM2: lanes stay non-NULL even at need 0 (h3_probe entry
+     * declines on NULL lanes; a zero-count lane must still publish).
+     * Found by census: dense-e09 MT blocks with lenc==0 declined. */
+    if (eb->litcap < nl || eb->lit == NULL) {
         uint8_t *nv = (uint8_t *)realloc(eb->lit, nl ? nl : 1u);
         if (nv == NULL) return 0;
-        eb->lit = nv; eb->litcap = nl;
+        eb->lit = nv;
+        if (eb->litcap < nl) eb->litcap = nl;
     }
-    if (eb->tokcap < nt) {
+    if (eb->tokcap < nt || eb->tok == NULL) {
         uint8_t *nv = (uint8_t *)realloc(eb->tok, nt ? nt : 1u);
         if (nv == NULL) return 0;
-        eb->tok = nv; eb->tokcap = nt;
+        eb->tok = nv;
+        if (eb->tokcap < nt) eb->tokcap = nt;
     }
-    if (eb->lencap < ne) {
+    if (eb->lencap < ne || eb->len == NULL) {
         uint8_t *nv = (uint8_t *)realloc(eb->len, ne ? ne : 1u);
         if (nv == NULL) return 0;
-        eb->len = nv; eb->lencap = ne;
+        eb->len = nv;
+        if (eb->lencap < ne) eb->lencap = ne;
     }
-    if (eb->dsymcap < nd) {
+    if (eb->dsymcap < nd || eb->dsym == NULL) {
         uint8_t *nv = (uint8_t *)realloc(eb->dsym, nd ? nd : 1u);
         if (nv == NULL) return 0;
-        eb->dsym = nv; eb->dsymcap = nd;
+        eb->dsym = nv;
+        if (eb->dsymcap < nd) eb->dsymcap = nd;
     }
     return 1;
 }
@@ -26848,7 +26855,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
          * lanes verbatim; downstream (save/FIX6/emit) stays stock. */
         if (memo_in != NULL && memo_in[i].ok
             && lzmesh_emit_ensure(eb, memo_in[i].litc, memo_in[i].tokc,
-                                  memo_in[i].lenc, memo_in[i].distc)) { /* RAM2 */
+                                  memo_in[i].lenc, memo_in[i].tokc)) { /* RAM2: dsym sized tokc (flip headroom, cf. probe_needs nd) */
             const p16_mblk *mm = &memo_in[i];
             is_comp = mm->is_comp;
             sok = mm->sok;
