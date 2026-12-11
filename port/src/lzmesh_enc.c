@@ -25814,25 +25814,21 @@ static void lzmesh_probe_needs(const lzmesh_u37_tok *toks, size_t start,
                                int is_first, size_t *nl, size_t *nt,
                                size_t *ne, size_t *nd)
 {
-    size_t lit = is_first ? 1u : 0u, tok = 0u, len = 0u, t;
-    for (t = start; t < end; t++) {
-        uint32_t run = toks[t].litrun;
-        if (lzmesh_mt_nonfirst && t == start && off == 0u)
-            run += 1u; /* probe's mt byte0 adjustment */
-        lit += run;
-        tok += 1u;
-        len += lzmesh_h3_tok_esc(run, toks[t].mlen,
-                                 toks[t].is_new ? 1 : 0);
-    }
+    size_t lit = is_first ? 1u : 0u, tok = 0u, t;
+    /* RAM2 perf: lit is the only lane needing a scan (sum of runs);
+     * tok/dsym are counts, and len uses the O(1) bound 10/token+5
+     * (per-token esc = run esc1 + len esc1 <= 5+5, term esc <= 5;
+     * exact tok_esc prescans cost ~4% ST dense, measured). The bound
+     * is >= every probe's actual esc writes (same legs). */
+    for (t = start; t < end; t++)
+        lit += toks[t].litrun;
+    if (lzmesh_mt_nonfirst && off == 0u && end > start)
+        lit += 1u; /* probe's mt byte0 adjustment */
     lit += term_run;
-    if (term_run > 0u) {
-        tok += 1u;
-        if (term_run > 2u)
-            len += lzmesh_h3_esc1(term_run - 3u);
-    }
+    tok = (end - start) + (term_run > 0u ? 1u : 0u);
     *nl = lit;
     *nt = tok;
-    *ne = len;
+    *ne = tok * 10u + 5u; /* len bound (see above) */
     *nd = tok; /* dsym count <= tok count; also covers h3_multi
                   REP->NEW rewrites (dsym +1/flip, len esc never
                   grows under a flip: new-leg esc <= rep-leg esc) */
@@ -27131,9 +27127,12 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                 }
                 p16_hsz = m->rhsz;
                 p16_memo = 1;
-            } else if (lzmesh_emit_ensure_needs(eb, toks, blks[i].start,
-                                          blks[i].end, blks[i].term_run,
-                                          blks[i].off, is_first)) { /* RAM2 */
+            } else {
+                /* RAM2: no re-ensure here -- loop 1 ensured exact
+                 * needs for every block (memo counts or probe
+                 * needs), caps only grow, and REP->NEW flips never
+                 * increase lit/tok counts, esc (<=10/tok bound), or
+                 * dsym (<= tokc). Stock loop-2 re-probe verbatim. */
                 is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
                                           blks[i].end, blks[i].term_run,
                                           blks[i].off, blks[i].bs,
@@ -27143,11 +27142,6 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                           &tokc, &lenc, &litc, &distc,
                                           laneb, idx, &idxsz, &sok,
                                           NULL);
-            } else { /* RAM2: OOM-only decline (RAW emit below) */
-                is_comp = 0; sok = 0;
-                fo = bo = modes = tokc = lenc = litc = distc = 0;
-                memset(laneb, 0, sizeof laneb);
-                idxsz = 0;
             }
             uint32_t ds = (uint32_t)blks[i].bs;
             uint32_t m_lit, m_tok, m_len, m_dist;
