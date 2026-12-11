@@ -17504,14 +17504,24 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                  * cost10 cuts at S+10==M+1). */
                 {
                     uint32_t cn_eff = tCost;
+                    int tmax_priced = 0;
                     if ((level == 1 || level == 9) && pv_have && pv_isn
                         && pv_lit != 0xFFFFFFFFu
                         && (pv_lit != litrun || pv_len != clen
                             || pv_lit == 1u || pv_lit == 3u
-                            || cis_rep)) /* FIX13-D19 twin: same-shape REP final priced at first-hit NEW (h3 cn_max mirror) */
+                            || cis_rep)) { /* FIX13-D19 twin: same-shape REP final priced at first-hit NEW (h3 cn_max mirror) */
+                        tmax_priced = 1;
                         cn_eff = pv_lit + 7u
                             + (pv_lit == 3u && pv_len >= 240u);
-                    if (tArmS + cn_eff > tArmM && litrun >= 1u && !pmx_join)
+                    }
+                    /* FIX15-D21: L1 max arm is priced-only. Unpriced
+                     * (first-hit == final) S+cn>M joins at Cb+lit==B-1
+                     * (s205-wrtwq211 blk19: ob0 dM+1 lit7, oracle joins,
+                     * immediate Cb>=B cuts at token end 1613893); census
+                     * 168 ident e01 cells: 0 sole-unpriced fires, every
+                     * ident fire prosp- or priced-covered. */
+                    if (tArmS + cn_eff > tArmM && litrun >= 1u && !pmx_join
+                        && !(level == 1 && !tmax_priced))
                         fire = 1; /* S_new + cn > M */
                 }
                 /* WRAW17-TMAXPROV: L1 tiled max-arm prov twin (h3
