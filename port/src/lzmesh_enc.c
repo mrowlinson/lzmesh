@@ -4063,14 +4063,21 @@ static int lzmesh_u9_run_layout(size_t size, uint32_t *lenB, uint32_t *modes,
                                   lenB, modes, bo, fo);
 }
 
-static size_t lzmesh_u9_run_emit(uint8_t *dst, size_t dst_capacity, size_t size,
-                          uint8_t value) {
+/* Shared single-token run emit core (u9/u10): identical gate,
+ * header, payload and footer sequence; (rest_off, size_cap) select
+ * the layout, tok is the precomputed token byte, litc the footer
+ * lit-count field. Formerly two verbatim copies. */
+static size_t lzmesh_run_emit_core(uint8_t *dst, size_t dst_capacity,
+                                   size_t size, uint8_t value,
+                                   uint32_t rest_off, size_t size_cap,
+                                   uint8_t tok, uint32_t litc) {
     uint32_t lenB, modes, bo, fo, ds;
-    uint8_t tok, lenb[5];
+    uint8_t lenb[5];
     size_t need, s;
     if (dst == NULL)
         return 0;
-    if (!lzmesh_u9_run_layout(size, &lenB, &modes, &bo, &fo))
+    if (!lzmesh_run_layout_core(size, rest_off, size_cap, &lenB, &modes,
+                                &bo, &fo))
         return 0;
     need = (size_t)fo + 10u + 1u; /* block + END */
     if (dst_capacity < need)
@@ -4080,12 +4087,10 @@ static size_t lzmesh_u9_run_emit(uint8_t *dst, size_t dst_capacity, size_t size,
         return 0; /* belt-and-braces; comp_keep already gated */
     if (9u + 2u + lenB != bo)
         return 0; /* layout invariant; emit nothing */
-    tok = lzmesh_u4_token(0u, 0u, 7u); /* lit0/rep0/esc = 0x07 (Q6+Q18; U7-LIT0: lit field 0 for litc==1, first byte pre-token per MERGE-M7) */
-    if (lzmesh_u7_len_escape_write((uint32_t)size - 10u, lenb) != lenB)
+    if (lzmesh_u7_len_escape_write((uint32_t)size - rest_off, lenb) != lenB)
         return 0;
     lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
-    /* Payload in [9,bo): fetch order lit,tok,len (U9-R1 flip site:
-     * reorder these stores if the oracle cell rejects). */
+    /* Payload in [9,bo): fetch order lit,tok,len (U9-R1 confirmed). */
     s = 9u;
     dst[s++] = value; /* LIT (REPEAT 1B = first byte, Q18) */
     dst[s++] = tok; /* TOK (REPEAT 1B) */
@@ -4099,9 +4104,17 @@ static size_t lzmesh_u9_run_emit(uint8_t *dst, size_t dst_capacity, size_t size,
         dst[s++] = lenb[4];
     }
     /* DIST c0: 0 bytes. */
-    lzmesh_u4_footer_emit(dst + fo, modes, 1u, lenB, 1u, 0u);
+    lzmesh_u4_footer_emit(dst + fo, modes, 1u, lenB, litc, 0u);
     dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
     return need;
+}
+
+static size_t lzmesh_u9_run_emit(uint8_t *dst, size_t dst_capacity, size_t size,
+                          uint8_t value) {
+    /* tok lit0/rep0/esc = 0x07 (Q6+Q18; U7-LIT0) */
+    return lzmesh_run_emit_core(dst, dst_capacity, size, value, 10u,
+                                (size_t)LZMESH_U1_DS_MAX,
+                                lzmesh_u4_token(0u, 0u, 7u), 1u);
 }
 
 /* === L0 litonly run-shape no-H COMP (owner: u10) === */
@@ -4124,42 +4137,10 @@ static int lzmesh_u10_l0_layout(size_t size, uint32_t *lenB, uint32_t *modes,
 
 static size_t lzmesh_u10_l0_emit(uint8_t *dst, size_t dst_capacity, size_t size,
                           uint8_t value) {
-    uint32_t lenB, modes, bo, fo, ds;
-    uint8_t tok, lenb[5];
-    size_t need, s;
-    if (dst == NULL)
-        return 0;
-    if (!lzmesh_u10_l0_layout(size, &lenB, &modes, &bo, &fo))
-        return 0;
-    need = (size_t)fo + 10u + 1u; /* block + END */
-    if (dst_capacity < need)
-        return 0;
-    ds = (uint32_t)size;
-    if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
-        return 0; /* belt-and-braces; comp_keep already gated */
-    if (9u + 2u + lenB != bo)
-        return 0; /* layout invariant; emit nothing */
-    tok = lzmesh_u4_token(3u, 0u, 0u); /* lit3-esc/rep0/ml2 = 0xC0 (S3.13) */
-    if (lzmesh_u7_len_escape_write((uint32_t)size - 4u, lenb) != lenB)
-        return 0;
-    lzmesh_u7_comp_header_emit(dst, ds, bo, fo);
-    /* Payload in [9,bo): fetch order lit,tok,len (U9-R1 CONFIRMED). */
-    s = 9u;
-    dst[s++] = value; /* LIT (REPEAT 1B = first byte, Q18) */
-    dst[s++] = tok; /* TOK (REPEAT 1B) */
-    if (lenB == 1u) {
-        dst[s++] = lenb[0]; /* LEN (REPEAT 1B) */
-    } else {
-        dst[s++] = lenb[0]; /* LEN (RAW 5B) */
-        dst[s++] = lenb[1];
-        dst[s++] = lenb[2];
-        dst[s++] = lenb[3];
-        dst[s++] = lenb[4];
-    }
-    /* DIST c0: 0 bytes. */
-    lzmesh_u4_footer_emit(dst + fo, modes, 1u, lenB, (uint32_t)size, 0u);
-    dst[fo + 10u] = (uint8_t)LZMESH_U1_TAG_END;
-    return need;
+    /* tok lit3-esc/rep0/ml2 = 0xC0 (S3.13) */
+    return lzmesh_run_emit_core(dst, dst_capacity, size, value, 4u, 65535u,
+                                lzmesh_u4_token(3u, 0u, 0u),
+                                (uint32_t)size);
 }
 
 /* === periodic single-new-dist no-H COMP, levels 1/5/9 (owner: u12) === */
@@ -4595,12 +4576,19 @@ static int lzmesh_u20_nblocks(size_t size) {
  * Positional O(1): full-cap blocks follow prefix sums (P0=0,
  * P1=16385, P2=49153, Pj=49153+(j-2)*62448); the last block takes
  * the rest (absorb folds <9 in). Returns 1 ok / 0 bad. */
-static int lzmesh_u20_block(size_t size, int k, unsigned i, size_t *off,
-                            size_t *bs) {
+/* Block i geometry core (u20 walker / h3 lit walker): *off = byte
+ * offset, *bs = block ds. Positional O(1): full-cap blocks follow
+ * prefix sums (P0=0, P1=16385, P2=49153, Pj=49153+(j-2)*62448); the
+ * last block takes the rest (absorb folds <9 in). k_expect is the
+ * caller's own nblocks(size) (u20 and h3 absorb rules differ, so
+ * the count is validated by each family separately). Returns
+ * 1 ok / 0 bad. Formerly two verbatim copies. */
+static int lzmesh_lit_block_core(size_t size, int k, unsigned i,
+                                 size_t *off, size_t *bs, int k_expect) {
     size_t p;
     if (off == NULL || bs == NULL || k < 1 || (int)i >= k)
         return 0;
-    if (k != lzmesh_u20_nblocks(size))
+    if (k != k_expect)
         return 0;
     if (i == 0u)
         p = 0u;
@@ -4623,6 +4611,12 @@ static int lzmesh_u20_block(size_t size, int k, unsigned i, size_t *off,
     else
         *bs = (size_t)LZMESH_U20_B2DS;
     return 1;
+}
+
+static int lzmesh_u20_block(size_t size, int k, unsigned i, size_t *off,
+                            size_t *bs) {
+    return lzmesh_lit_block_core(size, k, i, off, bs,
+                                 lzmesh_u20_nblocks(size));
 }
 
 /* FIX3 e00: u20 schedule + content cuts (1.0.3 invariant). Stock
@@ -24689,32 +24683,8 @@ static int lzmesh_h3_lit_nblocks(size_t size) {
 
 static int lzmesh_h3_lit_block(size_t size, int k, unsigned i, size_t *off,
                                size_t *bs) {
-    size_t p;
-    if (off == NULL || bs == NULL || k < 1 || (int)i >= k)
-        return 0;
-    if (k != lzmesh_h3_lit_nblocks(size))
-        return 0;
-    if (i == 0u)
-        p = 0u;
-    else if (i == 1u)
-        p = (size_t)LZMESH_U20_B0DS;
-    else
-        p = (size_t)LZMESH_U20_B0DS + (size_t)LZMESH_U20_B1DS
-            + (size_t)(i - 2u) * (size_t)LZMESH_U20_B2DS;
-    *off = p;
-    if (i == (unsigned)k - 1u) {
-        if (size < p)
-            return 0;
-        *bs = size - p;
-        return *bs != 0u;
-    }
-    if (i == 0u)
-        *bs = (size_t)LZMESH_U20_B0DS;
-    else if (i == 1u)
-        *bs = (size_t)LZMESH_U20_B1DS;
-    else
-        *bs = (size_t)LZMESH_U20_B2DS;
-    return 1;
+    return lzmesh_lit_block_core(size, k, i, off, bs,
+                                 lzmesh_h3_lit_nblocks(size));
 }
 
 /* READJ8: lzmesh_edge_distinct/lzmesh_take_end_edge deleted (wave2 E
