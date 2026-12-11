@@ -3275,6 +3275,182 @@ static int lzmesh_mt_periodic(const uint8_t *src, size_t n) {
     return 1;
 }
 
+/* READJ7: long-period detection for the MT size gate. Periods above
+ * the 8KiB KMP window (16KiB..~n) with a random/text tile defeat
+ * lzmesh_mt_periodic (candidate period too large to see) and defeat
+ * lzmesh_mt_long_repeat (sampled-grid alignment requires stride |
+ * period; strict dist > 1MiB misses period == 1MiB; text short
+ * repeats overwrite the last-write slot). Chunked MT then loses
+ * long-distance matches the whole-stream parse takes (measured:
+ * e05 tiled-1MiB 8MiB = 2,161,155B chunked vs 1,048,701B whole =
+ * Apple; 5MiB block x12MiB chunked collapses to merged RAW).
+ * Prime widening does not recover it (identical bytes with prime
+ * raised to 64MiB: the non-first finder does not reach distant
+ * primed positions), so routing whole-stream is the fix (READJ4
+ * precedent; whole-stream is <= Apple on every such cell).
+ * Method: 32B-window hashes of stride-sampled prefix positions
+ * (first occurrence kept); scanning stride-sampled positions past
+ * the prefix, a hash hit yields a candidate lag d; the lag is
+ * verified by sampled byte equality src[x] == src[x-d] over the
+ * whole [d, n) region (~4096 probes, early reject below 50% after
+ * 64 probes, accept >=85%). Pure tiles score 100%, 1/256-flip
+ * tiles ~99%, non-periodic text/rand score <=8% at every lag.
+ * Deterministic in (src, n); O(n/stride) probes. */
+static uint64_t lzmesh_mt_win32_hash(const uint8_t *p) {
+    uint64_t h = lzmesh_wl_ld64(p)
+        ^ lzmesh_wl_ld64(p + 8u) * 0x9E3779B97F4A7C15ull
+        ^ lzmesh_wl_ld64(p + 16u) * 0xC2B2AE3D27D4EB4Full
+        ^ lzmesh_wl_ld64(p + 24u) * 0x165667B19E3779F9ull;
+    h ^= h >> 29u;
+    h *= 0xBF58476D1CE4E5B9ull;
+    h ^= h >> 32u;
+    return h;
+}
+
+static int lzmesh_mt_lag_match(const uint8_t *src, size_t n, size_t d) {
+    size_t stepv = (n - d) / 4096u;
+    size_t x, probes = 0u, eq = 0u;
+    {   /* Screen: 2x32B contiguous windows spread over [d, n) must
+         * score >=85% byte equality (junk lags score ~7%). Cheap
+         * (hot cache) vs the scattered spread probes below, which
+         * only screen survivors pay. */
+        size_t region = n - d, scr_eq = 0u;
+        unsigned w, k;
+        for (w = 0u; w < 2u; w++) {
+            size_t base = d + (region - 32u) * (w + 1u) / 3u;
+            for (k = 0u; k < 32u; k++)
+                if (src[base + k] == src[base + k - d])
+                    scr_eq++;
+        }
+        if (scr_eq * 100u < 64u * 85u)
+            return 0;
+    }
+    if (stepv < 1u)
+        stepv = 1u;
+    for (x = d + stepv / 2u; x < n && probes < 4096u; x += stepv) {
+        probes++;
+        if (src[x] == src[x - d])
+            eq++;
+        if (probes >= 64u && eq * 2u < probes)
+            return 0; /* early reject: junk lags score <= ~8% */
+    }
+    return probes >= 1024u && eq * 100u >= probes * 85u;
+}
+
+static int lzmesh_mt_long_period(const uint8_t *src, size_t n) {
+    enum { WIN = 32, MAXCAND = 1024, SEEN_BITS = 12 };
+    size_t prefix, stride, i, j, tsize, tmask;
+    uint64_t *ttab; /* packed (tag40 << 24) | pos; 0 = empty */
+    uint32_t seen[1 << SEEN_BITS];
+    unsigned attempts = 0u;
+    int found = 0;
+    if (src == NULL || n < (size_t)(2u << 20))
+        return 0;
+    prefix = n / 2u;
+    if (prefix > (size_t)(4u << 20))
+        prefix = (size_t)(4u << 20);
+    stride = 64u;
+    while (n / stride > 32768u)
+        stride <<= 1u;
+    /* Table sized to entries (load <= ~1/2): 2^16..2^18. Entries =
+     * dense first-16KiB anchors + strided prefix positions. The
+     * dense anchors make odd periods detectable: a scan hit needs
+     * a prefix occurrence at the same tile offset, which for odd
+     * period p on a stride-128 grid requires kp = 0 (mod 128)
+     * (k = 128 crossings, out of range); dense anchors cover every
+     * tile offset < 16KiB at any alignment. */
+    tsize = (size_t)65536u;
+    while (tsize < (prefix / stride + 16384u) * 2u
+           && tsize < (size_t)(1u << 18))
+        tsize <<= 1u;
+    tmask = tsize - 1u;
+    ttab = (uint64_t *)calloc(tsize, sizeof *ttab);
+    if (ttab == NULL)
+        return 0;
+    memset(seen, 0, sizeof seen);
+    for (j = 0u; j + (size_t)WIN <= prefix && j < 16384u; j++) {
+        uint64_t h = lzmesh_mt_win32_hash(src + j);
+        uint64_t tag = h >> 24u;
+        size_t slot = (size_t)h & tmask;
+        unsigned pr;
+        for (pr = 0u; pr < 16u; pr++) {
+            size_t s = (slot + pr) & tmask;
+            if (ttab[s] == 0u) {
+                ttab[s] = (tag << 24u) | (uint64_t)(uint32_t)j;
+                break;
+            }
+            if ((ttab[s] >> 24u) == tag)
+                break; /* first occurrence wins */
+        }
+    }
+    for (j = 0u; j + (size_t)WIN <= prefix; j += stride) {
+        uint64_t h = lzmesh_mt_win32_hash(src + j);
+        uint64_t tag = h >> 24u;
+        size_t slot = (size_t)h & tmask;
+        unsigned pr;
+        for (pr = 0u; pr < 16u; pr++) {
+            size_t s = (slot + pr) & tmask;
+            if (ttab[s] == 0u) {
+                ttab[s] = (tag << 24u) | (uint64_t)(uint32_t)j;
+                break;
+            }
+            if ((ttab[s] >> 24u) == tag)
+                break; /* first occurrence wins (dense anchors kept) */
+        }
+    }
+    for (i = prefix; i + (size_t)WIN <= n; i += stride) {
+        uint64_t h = lzmesh_mt_win32_hash(src + i);
+        uint64_t tag = h >> 24u;
+        size_t slot = (size_t)h & tmask;
+        size_t jj = 0u, d;
+        unsigned pr;
+        int hit = 0;
+        for (pr = 0u; pr < 16u; pr++) {
+            size_t s = (slot + pr) & tmask;
+            if (ttab[s] == 0u)
+                break;
+            if ((ttab[s] >> 24u) == tag) {
+                jj = (size_t)(ttab[s] & 0xFFFFFFull);
+                hit = 1;
+                break;
+            }
+        }
+        if (!hit || i <= jj)
+            continue;
+        d = i - jj;
+        if (d < 4096u || d > n - 32768u)
+            continue;
+        {   /* dedup candidate lags (seen set, key d; 0 = empty) */
+            size_t s0 = (size_t)(((uint32_t)d * 2654435761u) >> 20u)
+                & ((size_t)1u << SEEN_BITS) - 1u;
+            unsigned pr2;
+            int dup = 0;
+            for (pr2 = 0u; pr2 < (unsigned)(1 << SEEN_BITS); pr2++) {
+                size_t s = (s0 + (size_t)pr2) & (((size_t)1u << SEEN_BITS) - 1u);
+                if (seen[s] == 0u) {
+                    seen[s] = (uint32_t)d;
+                    break;
+                }
+                if (seen[s] == (uint32_t)d) {
+                    dup = 1;
+                    break;
+                }
+            }
+            if (dup)
+                continue;
+        }
+        attempts++;
+        if (attempts > (unsigned)MAXCAND)
+            break;
+        if (lzmesh_mt_lag_match(src, n, d)) {
+            found = 1;
+            break;
+        }
+    }
+    free(ttab);
+    return found;
+}
+
 static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n,
                                  int level_bare, size_t *chunk0_out) {
     size_t chunk;
@@ -3291,6 +3467,11 @@ static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n,
      * encode_whole in the wrapper): any chunked split of an O(1)-
      * byte whole-stream template loses the size gate outright. */
     if (lzmesh_mt_periodic(src, n))
+        return n;
+    /* READJ7: long-period (incl. noisy-tile) inputs go whole-stream:
+     * chunked non-first parses lose the period-distance matches
+     * (prime widening measured identical-bytes: no recovery). */
+    if (lzmesh_mt_long_period(src, n))
         return n;
     chunk = n / 32u;
     if (chunk < cmin)
