@@ -86,6 +86,12 @@
 #define LZMESH_MT_PRIME_REL_PERMILLE 1000u /* prime <= chunk (PERFMTGEO) */
 #define LZMESH_MT_PRIME_REL_FLOOR (256u << 10)
 #define LZMESH_MT_TRANSIENT_BUDGET (1024u << 20) /* sizing guard */
+/* READJ4: e00 (level 0) u20 block grid stops (mirror LZMESH_U20_B0DS/
+ * B1DS/B2DS below; stops are 49153+m*62448 from stream start, fx cuts
+ * are OFF for e00 so the grid is the whole schedule). e00 chunk sizes
+ * snap onto this grid so chunk boundaries land on global block stops. */
+#define LZMESH_MT_E00_STOP2 (size_t)(16385u + 32768u)
+#define LZMESH_MT_E00_STEP (size_t)62448u
 static _Thread_local int lzmesh_mt_nonfirst = 0;
 static _Thread_local size_t lzmesh_mt_prime_len = 0;
 
@@ -2617,8 +2623,11 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
 /* === PERFMT2: deterministic chunked MT driver (lanes/perfMt1) ===
  * Chunk geometry = f(n, level, input scan) only, never worker count:
  * chunk = clamp(n/32, 2MiB, 4MiB) snapped to 256KiB multiples
- * (PERFMTGEO floor; prime cap <= chunk, see constants above);
- * a long-range-repeat guard may raise chunk to 4MiB. Per-chunk
+ * (PERFMTGEO floor; prime cap <= chunk, see constants above).
+ * READJ4 size gate: genuinely periodic inputs and long-lag-repeat
+ * inputs route whole-stream (geometry returns n); e00 chunks snap
+ * onto the global u20 stop grid (special chunk0 + STEP-multiple
+ * chunk). Per-chunk
  * buffers are indexed and concatenated in order (END stripped per
  * chunk, one final END), so output bytes are identical for any
  * worker count. Chunk 0 uses stock whole semantics; chunk>0 uses
@@ -2673,6 +2682,10 @@ typedef struct lzmesh_mt_job {
     const uint8_t *src;
     size_t n;
     size_t chunk;
+    size_t chunk0; /* READJ4: length of chunk 0 when nonzero (e00
+                    * stop-aligned boundaries: chunk0 is a global
+                    * u20 stop, later chunks are chunk each, keeping
+                    * every boundary on a stop); 0 = uniform chunk */
     int level_full;
     int level_bare;
     size_t nch;
@@ -2703,6 +2716,9 @@ typedef struct lzmesh_mt_job {
     uint8_t *slot_done;
     size_t *slot_ci;
     size_t *slot_resume; /* per slot: smallest ci not yet started */
+    size_t *slot_cap; /* READJ4: per-slot buffer capacity, the
+                       * first-claim cap0(cl) (chunk0 >= chunk keeps
+                       * slot0's buffer valid for later chunks) */
     /* Spill path (perfRAM6): a worker that cannot claim its slot
      * (busy, or resume order belongs to an earlier chunk) encodes
      * into a private buffer instead of idling — work-ahead is
@@ -2771,9 +2787,18 @@ static size_t lzmesh_mt_chunk_min_for(void) {
     return e != 0u ? (size_t)e : (size_t)LZMESH_MT_CHUNK_MIN;
 }
 
+/* READJ4: chunk start offset (chunk0 special length, see job). */
+static size_t lzmesh_mt_chunk_off(const lzmesh_mt_job *j, size_t ci) {
+    if (j->chunk0 == 0u || ci == 0u)
+        return ci * j->chunk;
+    return j->chunk0 + (ci - 1u) * j->chunk;
+}
+
 static size_t lzmesh_mt_chunk_len(const lzmesh_mt_job *j, size_t ci) {
-    size_t cl = j->n - ci * j->chunk;
-    return cl > j->chunk ? j->chunk : cl;
+    size_t off = lzmesh_mt_chunk_off(j, ci);
+    size_t want = (j->chunk0 != 0u && ci == 0u) ? j->chunk0 : j->chunk;
+    size_t cl = j->n - off;
+    return cl > want ? want : cl;
 }
 
 /* RAM3 attempt-0 staging cap (was cl+cl/8+64KiB), factored for the
@@ -2792,7 +2817,7 @@ static size_t lzmesh_mt_cap0(size_t cl) {
  * the extra fallback unreachable for chunk 0). */
 static size_t lzmesh_mt_encode_one(lzmesh_mt_job *j, size_t ci,
                                    uint8_t *buf, size_t cap) {
-    size_t off = ci * j->chunk;
+    size_t off = lzmesh_mt_chunk_off(j, ci);
     size_t cl = lzmesh_mt_chunk_len(j, ci);
     size_t w = 0u;
     if (ci == 0u) {
@@ -2924,9 +2949,12 @@ static void lzmesh_mt_grab_loop_stream(lzmesh_mt_job *j) {
                 pthread_mutex_unlock(&j->smu);
                 return;
             }
-            if (!j->slot_busy[s] && j->slot_resume[s] == ci) {
-                if (j->slots[s] == NULL)
-                    j->slots[s] = (uint8_t *)malloc(lzmesh_mt_cap0(j->chunk));
+            if (!j->slot_busy[s] && j->slot_resume[s] == ci
+                && (j->slots[s] == NULL || j->slot_cap[s] >= cap)) {
+                if (j->slots[s] == NULL) {
+                    j->slots[s] = (uint8_t *)malloc(cap);
+                    j->slot_cap[s] = cap;
+                }
                 if (j->slots[s] == NULL) {
                     j->stream_fail = 1;
                     pthread_cond_broadcast(&j->scv);
@@ -2952,7 +2980,8 @@ static void lzmesh_mt_grab_loop_stream(lzmesh_mt_job *j) {
             buf = j->slots[s];
             w = lzmesh_mt_encode_one(j, ci, buf, cap);
             if (w == 0u)
-                w = p14_raw_emit(buf, cap, j->src + ci * j->chunk, cl);
+                w = p14_raw_emit(buf, cap,
+                                 j->src + lzmesh_mt_chunk_off(j, ci), cl);
             ok = w != 0u && w <= cap
                 && buf[w - 1u] == (uint8_t)LZMESH_U1_TAG_END;
             pthread_mutex_lock(&j->smu);
@@ -2976,7 +3005,8 @@ static void lzmesh_mt_grab_loop_stream(lzmesh_mt_job *j) {
             }
             w = lzmesh_mt_encode_one(j, ci, buf, cap);
             if (w == 0u)
-                w = p14_raw_emit(buf, cap, j->src + ci * j->chunk, cl);
+                w = p14_raw_emit(buf, cap,
+                                 j->src + lzmesh_mt_chunk_off(j, ci), cl);
             ok = w != 0u && w <= cap
                 && buf[w - 1u] == (uint8_t)LZMESH_U1_TAG_END;
             pthread_mutex_lock(&j->smu);
@@ -3152,9 +3182,10 @@ static unsigned long long lzmesh_mt_env_u64(const char *name) {
 }
 
 /* Strong long-range repeats (sampled 7B-hash hits at dist>1MiB
- * covering >10% of samples) raise the chunk to the 4MiB max, where
- * priming plus chunk-local tables recover most cross-boundary
- * matches. Deterministic in (src, n); O(n/step) probes. */
+ * covering >10% of samples). READJ4: geometry routes these inputs
+ * whole-stream (chunk-local block splits reschedule vs whole and
+ * lose the size gate; see lzmesh_mt_geometry). Deterministic in
+ * (src, n); O(n/step) probes. */
 static int lzmesh_mt_long_repeat(const uint8_t *src, size_t n) {
     enum { HB = 18 };
     size_t step = n / 65536u;
@@ -3179,16 +3210,69 @@ static int lzmesh_mt_long_repeat(const uint8_t *src, size_t n) {
     return tot >= 1024u && hits * 10u > tot;
 }
 
+/* READJ4: genuine small-period detection for the MT size gate.
+ * Whole-stream owned templates compress a periodic input to O(1)
+ * bytes (period-7 8.4MiB = 35B); ANY chunking costs >=1 block per
+ * chunk and loses, and chunk>0 owned shapes decline the u37 parse
+ * (RAW fallback). Candidate period = KMP minimal period of the
+ * first 8KiB; verified over the first 256KiB fully plus ~64K
+ * spread samples over the whole input (mismatch exits at once, so
+ * non-periodic inputs pay O(8KiB) + a few probes). Deterministic
+ * in (src, n). Genuine = 2+ periods (owned predicate). */
+static int lzmesh_mt_periodic(const uint8_t *src, size_t n) {
+    enum { PW = 8192, PFULL = 256 * 1024 };
+    size_t w = n < (size_t)PW ? n : (size_t)PW;
+    size_t pi[PW];
+    size_t p, i, lim, step, s0;
+    if (src == NULL || w < 2u)
+        return 0;
+    pi[0] = 0u;
+    for (i = 1u; i < w; i++) {
+        size_t j = pi[i - 1u];
+        while (j > 0u && src[i] != src[j])
+            j = pi[j - 1u];
+        if (src[i] == src[j])
+            j++;
+        pi[i] = j;
+    }
+    p = w - pi[w - 1u];
+    if (p == 0u || p * 2u > n)
+        return 0;
+    lim = n < (size_t)PFULL ? n : (size_t)PFULL;
+    if (lim > w) {
+        for (i = w; i < lim; i++)
+            if (src[i] != src[i - p])
+                return 0;
+    }
+    step = n / 65536u;
+    if (step < 1u)
+        step = 1u;
+    s0 = step / 2u;
+    if (s0 < p)
+        s0 = p;
+    for (i = s0; i + p <= n; i += step)
+        if (src[i] != src[i - p])
+            return 0;
+    return 1;
+}
+
 static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n,
-                                 int level_bare) {
+                                 int level_bare, size_t *chunk0_out) {
     size_t chunk;
     size_t cmin = lzmesh_mt_chunk_min_for();
+    if (chunk0_out != NULL)
+        *chunk0_out = 0u;
     if (cmin < (size_t)LZMESH_MT_SNAP)
         cmin = (size_t)LZMESH_MT_SNAP;
     if (cmin > (size_t)LZMESH_MT_CHUNK_MAX)
         cmin = (size_t)LZMESH_MT_CHUNK_MAX;
     if (n < lzmesh_mt_threshold_for(level_bare))
         return 0u;
+    /* READJ4: periodic inputs go whole-stream (chunk >= n routes to
+     * encode_whole in the wrapper): any chunked split of an O(1)-
+     * byte whole-stream template loses the size gate outright. */
+    if (lzmesh_mt_periodic(src, n))
+        return n;
     chunk = n / 32u;
     if (chunk < cmin)
         chunk = cmin;
@@ -3197,24 +3281,68 @@ static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n,
     chunk = (chunk / (size_t)LZMESH_MT_SNAP) * (size_t)LZMESH_MT_SNAP;
     if (chunk < cmin)
         chunk = cmin;
+    /* READJ4: long-lag-repeat inputs (waraw tw/h10/html class) go
+     * whole-stream. Tip raised chunk to 4MiB here; chunk-local
+     * h3 block splits still reschedule vs whole-stream (primed
+     * parse tokens match, Huffman block tables do not; measured
+     * +126..+2172B vs Apple while whole-stream is <= Apple on
+     * every such cell). Returning n routes to encode_whole. */
     if (lzmesh_mt_long_repeat(src, n))
-        chunk = (size_t)LZMESH_MT_CHUNK_MAX;
+        return n;
+    if (level_bare == 0) {
+        /* READJ4: e00 boundaries land on global u20 stops exactly:
+        * chunk0 = smallest stop >= cmin (49153+m*STEP), later
+        * chunks = STEP-multiple size, so every boundary stays a
+        * stop (uniform chunking cannot: k*chunk drifts off the
+        * 49153-phase grid from the second boundary on). The
+        * non-first e00 emit then reproduces the whole-stream
+        * block sequence exactly (fx cuts OFF for e00, so stops
+        * are the entire schedule). Chunk size stays within
+        * [cmin, CHUNK_MAX] via STEP rounding. */
+        size_t cand = ((chunk + LZMESH_MT_E00_STEP - 1u)
+                       / LZMESH_MT_E00_STEP) * LZMESH_MT_E00_STEP;
+        size_t want0, m1, c0;
+        if (cand < cmin)
+            cand += LZMESH_MT_E00_STEP;
+        if (cand > (size_t)LZMESH_MT_CHUNK_MAX
+            && cand - LZMESH_MT_E00_STEP >= cmin)
+            cand -= LZMESH_MT_E00_STEP;
+        /* chunk0 >= chunk (smallest stop at/above cand): slot0's
+         * first-claim buffer then covers every later slot0 chunk,
+         * so the streaming reserve stays exact (see slot_cap). */
+        want0 = cand > cmin ? cand : cmin;
+        m1 = want0 > LZMESH_MT_E00_STOP2
+            ? (want0 - LZMESH_MT_E00_STOP2 + LZMESH_MT_E00_STEP - 1u)
+                  / LZMESH_MT_E00_STEP
+            : 0u;
+        c0 = LZMESH_MT_E00_STOP2 + m1 * LZMESH_MT_E00_STEP;
+        if (c0 >= n)
+            return n; /* degenerate (env threshold): whole-stream */
+        if (chunk0_out != NULL)
+            *chunk0_out = c0;
+        return cand;
+    }
     return chunk;
 }
 
 static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
                                        const uint8_t *src, size_t n,
                                        int level_full, int level_bare,
-                                       size_t chunk, int workers) {
+                                       size_t chunk, size_t chunk0,
+                                       int workers) {
     lzmesh_mt_job job;
     size_t i, total, pos;
     memset(&job, 0, sizeof job);
     job.src = src;
     job.n = n;
     job.chunk = chunk;
+    job.chunk0 = chunk0;
     job.level_full = level_full;
     job.level_bare = level_bare;
-    job.nch = (n + chunk - 1u) / chunk;
+    if (chunk0 != 0u && chunk0 < n)
+        job.nch = 1u + (n - chunk0 + chunk - 1u) / chunk;
+    else
+        job.nch = (n + chunk - 1u) / chunk;
     if (job.nch == 0u)
         job.nch = 1u;
     atomic_init(&job.next, 0u);
@@ -3267,7 +3395,20 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
                  * and far below it whenever drain keeps up (the
                  * spill bytes are then mostly freed lens). */
                 size_t sumcaps = bound + job.nch - 1u;
-                size_t reserve = nslots * lzmesh_mt_cap0(job.chunk);
+                /* READJ4: reserve from first-claim caps (slot s
+                 * first serves chunk s, malloc'd cap0(cl_s); with
+                 * chunk0 >= chunk every later same-slot chunk fits
+                 * that buffer, so staging stays <= sumcaps exact
+                 * and spill admission never denies a chunk the
+                 * drain prefix needs). The old nslots*cap0(chunk)
+                 * over-reserved against chunk0 > chunk geometry
+                 * (slot0 would need cap0(chunk0)), starving the
+                 * spill budget by the cap0 diff. Uniform geometry:
+                 * identical to the old reserve. */
+                size_t reserve = 0u, s3;
+                for (s3 = 0u; s3 < nslots; s3++)
+                    reserve += lzmesh_mt_cap0(
+                        lzmesh_mt_chunk_len(&job, s3));
                 job.spill_budget = sumcaps > reserve
                     ? sumcaps - reserve : 0u;
             }
@@ -3276,12 +3417,14 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
             job.slot_done = (uint8_t *)calloc(nslots, sizeof *job.slot_done);
             job.slot_ci = (size_t *)calloc(nslots, sizeof *job.slot_ci);
             job.slot_resume = (size_t *)malloc(nslots * sizeof *job.slot_resume);
+            job.slot_cap = (size_t *)calloc(nslots, sizeof *job.slot_cap);
             job.bufs = (uint8_t **)calloc(job.nch, sizeof *job.bufs);
             job.spill_done = (uint8_t *)calloc(job.nch, sizeof *job.spill_done);
             job.spill_alloc = (size_t *)calloc(job.nch, sizeof *job.spill_alloc);
             if (job.slots == NULL || job.slot_busy == NULL
                 || job.slot_done == NULL || job.slot_ci == NULL
-                || job.slot_resume == NULL || job.bufs == NULL
+                || job.slot_resume == NULL || job.slot_cap == NULL
+                || job.bufs == NULL
                 || job.spill_done == NULL || job.spill_alloc == NULL)
                 setup_ok = 0;
             if (setup_ok) {
@@ -3312,6 +3455,54 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
                         dst[job.drain_pos] = (uint8_t)LZMESH_U1_TAG_END;
                 }
                 pthread_mutex_unlock(&job.smu);
+                if (ok && job.nch > 1u) {
+                    /* READJ4: all-RAW merge. When every chunk emitted
+                     * a single RAW block (len == cl+6), the drained
+                     * stream carries one 5B block header per chunk;
+                     * whole-stream RAW pays it once (random 8MiB:
+                     * +15B at 4 chunks = 5B x (nch-1) over Apple).
+                     * Compact in place to one RAW block over n:
+                     * forward pass, write pos <= read pos per chunk.
+                     * Streaming mode only (dst >= bound): retained
+                     * mode keeps tip bytes/refuse behavior exactly. */
+                    size_t offp = 0u, wpos = 5u, ci3;
+                    int allraw = 1;
+                    for (ci3 = 0u; ci3 < job.nch && allraw; ci3++) {
+                        size_t cl = lzmesh_mt_chunk_len(&job, ci3);
+                        uint32_t rds;
+                        if (job.lens[ci3] != cl + 6u) {
+                            allraw = 0;
+                            break;
+                        }
+                        rds = (uint32_t)dst[offp + 1u]
+                            | ((uint32_t)dst[offp + 2u] << 8)
+                            | ((uint32_t)dst[offp + 3u] << 16)
+                            | ((uint32_t)dst[offp + 4u] << 24);
+                        if (dst[offp] != (uint8_t)LZMESH_U1_TAG_RAW
+                            || rds != (uint32_t)cl) {
+                            allraw = 0;
+                            break;
+                        }
+                        offp += job.lens[ci3] - 1u;
+                    }
+                    if (allraw) {
+                        offp = 0u;
+                        for (ci3 = 0u; ci3 < job.nch; ci3++) {
+                            size_t cl = lzmesh_mt_chunk_len(&job, ci3);
+                            if (ci3 > 0u)
+                                memmove(dst + wpos, dst + offp + 5u, cl);
+                            wpos += cl;
+                            offp += job.lens[ci3] - 1u;
+                        }
+                        dst[0] = (uint8_t)LZMESH_U1_TAG_RAW;
+                        dst[1] = (uint8_t)(job.n & 0xffu);
+                        dst[2] = (uint8_t)((job.n >> 8) & 0xffu);
+                        dst[3] = (uint8_t)((job.n >> 16) & 0xffu);
+                        dst[4] = (uint8_t)((job.n >> 24) & 0xffu);
+                        dst[5u + job.n] = (uint8_t)LZMESH_U1_TAG_END;
+                        total = job.n + 6u;
+                    }
+                }
                 for (s2 = 0u; s2 < nslots; s2++)
                     free(job.slots[s2]);
                 free(job.slots);
@@ -3319,6 +3510,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
                 free(job.slot_done);
                 free(job.slot_ci);
                 free(job.slot_resume);
+                free(job.slot_cap);
                 for (ci2 = 0u; ci2 < job.nch; ci2++)
                     free(job.bufs[ci2]);
                 free(job.bufs);
@@ -3338,6 +3530,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
             free(job.slot_done);
             free(job.slot_ci);
             free(job.slot_resume);
+            free(job.slot_cap);
             free(job.bufs);
             free(job.spill_done);
             free(job.spill_alloc);
@@ -3346,6 +3539,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
             job.slot_done = NULL;
             job.slot_ci = NULL;
             job.slot_resume = NULL;
+            job.slot_cap = NULL;
             job.bufs = NULL;
             job.spill_done = NULL;
             job.spill_alloc = NULL;
@@ -3399,6 +3593,7 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
     size_t chunk = 0u;
+    size_t chunk0 = 0u; /* READJ4: e00 stop-aligned first chunk */
     int level_bare, workers;
     unsigned long long ew;
     if (!lzmesh_u1_level_ok(level))
@@ -3416,7 +3611,8 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
         if (forced != 0u)
             chunk = (size_t)forced;
         else
-            chunk = lzmesh_mt_geometry(src, src_size, level_bare);
+            chunk = lzmesh_mt_geometry(src, src_size, level_bare,
+                                       &chunk0);
     }
     if (chunk == 0u || chunk >= src_size)
         return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
@@ -3444,7 +3640,8 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
             workers = (int)capw;
     }
     return lzmesh_mt_encode_chunked(dst, dst_capacity, src, src_size,
-                                    level, level_bare, chunk, workers);
+                                    level, level_bare, chunk, chunk0,
+                                    workers);
 }
 
 size_t lzmesh_encode_scratch_size(int level) {
@@ -12631,33 +12828,33 @@ static size_t lzmesh_u36m_emit(uint8_t *dst, size_t dst_capacity,
  * Per-block TIER-1 lives in the probe; if the COMP total would
  * exceed size (global TIER-2 analog) falls back to one RAW block,
  * so a chunk is never worse than RAW+overhead vs whole-stream e00.
- * Priming: e00 is litonly (no finder) -- nothing to prime. */
+ * Priming: e00 is litonly (no finder) -- nothing to prime.
+ * READJ4: cutter is the GLOBAL u20 stop grid phase (fixed B2DS
+ * pieces from the chunk start; geometry snaps e00 chunk sizes
+ * onto stop boundaries so chunk starts sit on global stops).
+ * fx cuts are permanently OFF for e00 (lzmesh_fx_e00_cuts returns
+ * 0), so global stops are the entire whole-stream schedule and
+ * this emit reproduces the global block sequence chunk-locally.
+ * TEST2 absorb: a final sliver < SPLITMIN folds into the previous
+ * block (ds <= B2DS+8 = U36M_BMAX), mirroring u20_nblocks. */
 static size_t lzmesh_mt_e00_emit(uint8_t *dst, size_t dst_capacity,
                                  const uint8_t *src, size_t size) {
     int k;
     unsigned i;
     size_t s = 0u, need = 1u; /* +END */
-    size_t fx_cuts[LZMESH_FIX4_E00MAX];
-    size_t fx_ncut = 0u;
     if (dst == NULL || src == NULL || size < 4u
         || size > (size_t)LZMESH_U1_DS_MAX)
         return p14_raw_emit(dst, dst_capacity, src, size);
-    {
-        lzmesh_zedge_t ze;
-        lzmesh_zedge_lazy_init(src, size, &ze);
-        fx_ncut = lzmesh_fx_e00_cuts(src, size, fx_cuts,
-                                     (size_t)LZMESH_FIX4_E00MAX, &ze);
-        lzmesh_zedge_free(&ze);
-    }
-    k = lzmesh_u20_nblocks_fxc(fx_cuts, fx_ncut, size);
-    if (k < 1)
-        return p14_raw_emit(dst, dst_capacity, src, size);
+    k = (int)((size - 1u) / (size_t)LZMESH_U20_B2DS) + 1;
+    if (k >= 2
+        && size - (size_t)(k - 1) * (size_t)LZMESH_U20_B2DS
+               < (size_t)LZMESH_U22_SPLITMIN)
+        k--; /* absorb sliver tail (global TEST2 analog) */
     for (i = 0u; i < (unsigned)k; i++) {
-        size_t off, bs;
+        size_t off = (size_t)i * (size_t)LZMESH_U20_B2DS;
+        size_t bs = (int)i == k - 1 ? size - off
+                                     : (size_t)LZMESH_U20_B2DS;
         uint32_t fo;
-        if (!lzmesh_u20_block_fxc(fx_cuts, fx_ncut, size, k, i,
-                                  &off, &bs))
-            return p14_raw_emit(dst, dst_capacity, src, size);
         if (lzmesh_u36m_block(src + off, bs, 1, &fo))
             need += (size_t)fo + 10u;
         else
@@ -12668,13 +12865,13 @@ static size_t lzmesh_mt_e00_emit(uint8_t *dst, size_t dst_capacity,
     if (dst_capacity < need)
         return 0;
     for (i = 0u; i < (unsigned)k; i++) { /* write pass, all later */
-        size_t off, bs, w;
+        size_t off = (size_t)i * (size_t)LZMESH_U20_B2DS;
+        size_t bs = (int)i == k - 1 ? size - off
+                                     : (size_t)LZMESH_U20_B2DS;
+        size_t w;
         uint32_t fo, rds;
         size_t j;
         int kind;
-        if (!lzmesh_u20_block_fxc(fx_cuts, fx_ncut, size, k, i,
-                                  &off, &bs))
-            return 0;
         kind = lzmesh_u36m_block(src + off, bs, 1, &fo);
         if (kind == 0) {
             if (bs == 0u || bs > (size_t)LZMESH_U1_DS_MAX)
@@ -31039,7 +31236,12 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     if (lzmesh_u37_owned(src, size)
         && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
         && !lzmesh_xl_krun_reclaim(src, size, level)
-        && !lzmesh_u37_orphan_reclaim(src, size, level))
+        && !lzmesh_u37_orphan_reclaim(src, size, level)
+        && !lzmesh_mt_nonfirst /* READJ4: non-first chunks parse owned
+                                * shapes directly (owners assume
+                                * stream-start shapes and cannot run
+                                * primed; decline here fell back to a
+                                * full RAW chunk, the per7 catastrophe) */)
         return 0;
     if (level == 1 && lzmesh_u37_e01_sparse_bail(src, size))
         return 0; /* E3: oracle-STORE census shape; TIER-2 over-keeps. */
