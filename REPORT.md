@@ -1,186 +1,99 @@
-# perfRAM7 report — S5 bounded/windowed encoder state (output-changing allowed; byte-identical landed)
+# READJ5 — e01 deep-MX violations (41 whole-stream cells) fixed via MX predictor rework
 
-Branch `lanes/perfRAM7` on tip `af8e6bf96`. Commits: `cf5d44edc` S1,
-`482aeba91` S2, `73b18a256` S3 (reverted by S5), `ba717777b` S4,
-`3f37fa342` S5. One file changed vs tip: `port/src/lzmesh_enc.c`
-(+107/−60). No MT-driver, decoder, API, or geometry changes (RAM6
-sequencing clean: nothing in the MT section ~2617–3070).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj5/wt/r`, branch `lanes/readj5` off tip `b8b6d7cda` (readj3 merge). Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj5/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/` writes).
+- Gates: size ≤ Apple per file every cell + extraction identical under BOTH decoders. Byte-identity NOT required. ST enc ≥ −2% vs tip (ABBA rotating ≥7 reps). make test green.
+- Diff: `port/src/lzmesh_enc.c` only (+1 test-arg fix, see Tests). No MT driver, no Huffman emit, no decoder, no API changes.
 
-Gates (owner change): (1) size ≤ Apple every battery cell,
-(2) extraction identical under ours + Apple libcompression,
-(3) perf vs tip: ST enc ≥ −2%, MT enc ≥ −3%, dec ≥ −1% (ABBA medians).
-Final tree is byte-identical to tip on every measured cell
-(2490 census + 45 bench-whole + battery rows identical), so gates
-1–2 hold exactly where tip holds; attribution tables below.
+## Headline numbers
 
-## Phase A — span audit (tip line numbers; sizes @64MiB whole)
-
-Class (i) stream-span (indexed by absolute position):
-
-| site | size@64M | verdict |
+| metric | tip (b8b6d7cda) | WT |
 |---|---|---|
-| `vis` malloc(size+prime), `lzmesh_u37_build`:30534 (1B/pos) | 64MiB | **WINDOWED→landing list.** Proof: vis[] is pure per-catchup scratch — cleared+marked+read only inside the 4 catchup bodies (`lzmesh_h1_catchup`, `lzmesh_i4_windows`, `p23_i4_windows`, `lzmesh_i5_catchup`) over the single gap `[ins,m)`, never persisted across takes, never read by queries. Marks = landing sequence `v=ins; v+=1+((v-ins)>>8)`. Provable bound: `d=v-ins` obeys `d' > d*257/256` ∀d≥0, so reaching DS_MAX 2^31 needs ≤5513 landings < cap 16384. Same set/order ⇒ same walk decisions ⇒ byte-identical. |
-| `stored` calloc(size), `lzmesh_u37_parse`:18127 (L1) | 64MiB | **DELETED→calloc(1).** Dead since R7-NOBITMAP: both consumers `(void)stored` (`lzmesh_h1_store_visit`, `lzmesh_h1_catchup`); zero reads/writes reachable. Trivially byte-identical. Shape-parity form kept (see perf note). |
-| `prev` (size+prime)×4B L1 MX chains, `lzmesh_u37_build`:30509 | 256MiB | **KEPT (slice reverted on perf, §B).** Walk depth caps exist (deep 24/32, visible J1CAP 4096, hidden 2M) and `qq>=pos` break, so cyclic-CAP is safe-bounded and identity for span≤CAP — but every indexing variant broke the ST guardrail at e01 bench cells. Span-sized by necessity for exact chains; cost is the price of L1 exactness today. |
-| `i5v` calloc(size), `lzmesh_u37_parse`:18137 (L9, values {0,1,2}) | 64MiB | **KEPT. Windowing DISPROVED:** `lzmesh_u37_slot_best` YF-SVISG gates read `i5v[q]` for arbitrary candidate q (dist up to 1e9+1 per P3 caps): far-match candidates (TRW period ~1.2–1.85MB, repeats to 64MiB) read 0 under any fixed window → declined → different takes. Counterexample shape exists in-code. Exact alternative = 2-bit pack (16MiB@64M) — deferred: SWAR span loops (`lzmesh_i5_span_main8` ld64 lane masks) would need scalar bit tests; RAM3 vis bit-pack precedent +7.2% text-e09. Perf work belongs to a dedicated lane. |
-| `ysp`/`ycon` calloc(size):18141 (L9 take-consumed) | 64MiB | **KEPT, same disproof** (slot_best union `ycon[q]` arbitrary-q reads; flood/windows/backfill gates). 1-bit pack candidate (8MiB@64M), same deferral. |
-| `l5vis` calloc((size+7)/8):19580 + online twin:29454 (L5) | 8MiB | **KEPT. Fixed-window DISPROVED:** reads happen at K2-drain time over queued `[ins,m)` (i4/p23 windows). REP takes queue without draining (K2 semantics): a gapped NEW take followed by R REP takes (mlen≥2 each, R unbounded in n) then a skip ⇒ drain lag = Σmlen unbounded ⇒ marks older than any W are still read. Output-changing windowing risks candidate loss for only 8MiB — poor trade. |
-| `b64blk` prefix (p23 online): size/64×4B | 4MiB | **KEPT.** `p23_b64_count(a,b)` queries arbitrary sea ranges; 1/16 B/pos p23-only. Smallest slope; revisit with p23 streaming. |
+| total viols (3139 cells) | 226 | **189** (fixed 40, new 3) |
+| e01 whole-stream viols | 41 | **4** (sparse16k +8, rw00 +5, rw03 +4, textlike4097 +2) |
+| e01 MT viols | 3 | 3 (unchanged, readj4 class) |
+| e05/e09/e00 viols | 62/74/46 | 62/74/46 (byte-identical plen except rw04 self-input) |
+| dual-decode (both decoders) | 3139/3139 | **3139/3139**, fullfail 0 |
+| e01 ST enc (ABBA, see Perf) | — | **−11% weighted** (7 e01 cells) |
 
-Class (ii) token-count-bound (≤ ntok; dense worst ntok/n≈0.132):
+The 3 new viols and the sparse16k residual are **emit-floor cells**: under WT their token streams AND all four substreams are byte-identical to Apple's (proven below); the +2..+8B is Huffman-emit framing only (readj6 class, out of scope here). No MX-caused new viol exists.
 
-| site | size@64M | verdict |
+## Apple-rule characterization (token dumps, tip vs Apple)
+
+Method: decoder-hook token dumper (readj3 toktools, rebuilt here) + encoder-side MX candidate logger (instrumented r0 twin logging first candidate + score winner + candidate list per query), on tip bytes vs Apple bytes (oracle_probe). First-divergence token = first point where parses differ with identical history (identical prefix ⇒ identical store schedule ⇒ identical candidate chain).
+
+First divergences — Apple pick is in every case the **first (most-recent) verifying candidate**, ours the deep score winner:
+
+| cell | pos | Apple (len) | first cand (len,dist) | our deep winner (len,dist) |
+|---|---|---|---|---|
+| tierA-M-000002 e01 | 128 | 6 | (6,70) | (29,93) |
+| wa-s00-wa500k e01 | 643 | 8 | (8,68) | (9,270) |
+| cache-s59-alphabet e01 | 6641 | 7 | (7,54) | (9,6311) |
+| full-s00-n16384-sparse e01 | 12 | 6 | (6,7) | (11,12) |
+| cache-s02-repnoise e01 | 264883 | 247 | (247,65536) | (610,196608) |
+| tierA-W-translation e01 | 417 | 31 | (31,58) | (32,143) |
+
+Stock-first (noMXdeep) token streams vs Apple are **identical** on repnoise-s02 (all 4 substreams byte-identical, delta +2 emit only), translation, M-000002 (delta 0), sparse16k, webarchive, rw05. Conclusion: **Apple's L1 MX pick = first verifying candidate (most-recent, len≥6, D3 shadow stop) — there is no score/deep walk in Apple.** The deep walk (cap24 adaptive, PERFRATIO2B) is our perf invention; it deviates from Apple everywhere it overrides, sometimes winning size (repnoise −3603 vs Apple, tw −50k..−670k) and sometimes losing badly (the 41-cell class: periodic inputs where the longer match misaligns the following token rhythm).
+
+Caveat (tw cells): stock-first tokens match Apple for 359,483 tokens (~4.2MB) on waraw-s00-wrtwq211, then diverge (ours len141 via backext vs Apple len241; Apple's candidate exists in the input universe at dist 2959070 but is not in our chain — a chain-visibility/store gap, out of scope here). Deep scores mask this gap on tw; the shipped rule keeps enough deep wins there (tw e01 margins stay ≤ −2076B).
+
+## Predictor design (shipped, r0 twin only; s2 twin stays stock)
+
+Production rule in `lzmesh_r6_l1_mx_r0` (`port/src/lzmesh_enc.c`):
+
+1. **Fire iff len1 ≥ 14** (`LZMESH_MXD1MAX_N=0`, `LZMESH_MXL1MIN_N=14` unchanged). The old `dist1≤128` leg is removed: it fired exactly on the periodic hurt inputs (first-diff dists 70/68/54/7) and never on repnoise (65536). Cap remains capf=24/capu=1; unfired ⇒ stock first-wins early return.
+2. **Dominance accept**: a deep winner overriding the first candidate is taken only if
+   `wlen > flen + peek1 + 16` (`LZMESH_MXDOM_M_N=16`),
+   where `peek1` = length of the next token the stock parse would take at `pos+flen` after the hypothetical first pick — peeked faithfully by new helper `lzmesh_mx_peek_first`: rep probe with recent0′=fdist (len≥2 wins), else stock-first MX (newest verifying ≥6, D3 stop) over the merged chain (hypothetical [pos,pos+flen) stores, scan-capped to last 64 positions for perf, then live chain).
+   Periodic inputs fail dominance (next stock token is long: M peek1=58 at pos+6); irregular inputs pass it (next stock token short).
+
+Screening evidence (mini-census = 695 at-risk e01 cells, batch_driver; full census confirms): fire grid (d1max×l1min), accept grids (score margin, len gain, rank, ncand, len2, bitdiff, wdist), deep-peek dominance, lit-scan dominance, two-branch rules, 80-sample random search — all converge to viol≥4/new≥3 plateau; shipped config is the plateau optimum (viol=4 = sparse+8 + 3 emit-floor; new=3). Notable dead ends: cap-only changes (known fail, reconfirmed), len-only fire l28+score64 (viol6/new5), prod-fire+dominance (wa500k +2457 — dominance alone insufficient when dist-leg walks), rank caps (nonmonotonic parse flips), lit-scan peek (repnoise +1 regressions). Margin plateau: M=16/20/32 identical viol4 on mini.
+
+## Full census (3139 cells, WT vs tip baseline `results_tip_save`/`baseline_wt_census`)
+
+| level | tip viol (whole/MT) | WT viol (whole/MT) |
 |---|---|---|
-| `toks` presize size/7×16B + grow×2, `lzmesh_u37_build`:30530 | 146MiB presize (dense need ≈135MiB) | **KEPT.** Flush-per-window is NOT cheap here: `lzmesh_h3_split`/`lzmesh_spendfix`/keep-best all make whole-list passes (retroactive litrun mutation, snapshot compare/restore) before any emit; block boundaries identical ⇒ same framing ⇒ segments must all stay resident ⇒ no saving without restructuring emit. Presize cut reintroduces grow+reparse (RAM5: −36..−50% dense ST) ⇒ perf gate fail. Segmented append-only storage (no reparse, sparse-case resident ≈ ntok×16B) is the correct next slice; ripple = every `toks[t]` reader (~200 sites) — out of this lane's safe scope. |
-| `toks0` F1 snapshot malloc(ntok×16B) | ≤135MiB dense (ntok≪n sparse) | **KEPT.** Pristine pass-1 copy restored by keep-best/spendfix paths; deleting changes framing choices (output-changing, unmeasured risk). Ping-pong wa_best already bounds snapshots to 1 extra copy. |
-| spendfix `cur`/`nx`/`cp` copies | ntok×16B transient each | **KEPT.** Freed-before-alloc ordering already (RAM-S1); peak = 2 copies worst-case during reparse iterations. |
-| emit lanes (lit/tok/len/dsym) | block-bounded | Already RAM2 grow-on-demand per probe. No action. |
-| zedge runs list; spendfix cuts caps | run-count / size/16384 | Already sparse/bounded (RAM2). No action. |
+| e00 | 46 (0/46) | 46 (0/46) |
+| e01 | 44 (41/3) | **7 (4/3)** |
+| e05 | 62 (29/33) | 62 (29/33) |
+| e09 | 74 (39/35) | 74 (39/35) |
+| total | 226 | **189** |
 
-Class (iii) fixed/table: `big` 2^hb×4B (hb≤18 L5/L1-head… hb21⇒8MiB
-L9/L5-xqual, else 1MiB), `small` 2^12×4B=16KiB, L1 `head` 2^hb×4B≤1MiB.
-n-independent at cap. No action.
+- Fixed: **40** (all 41-cell class except sparse16k residual; sparse16k itself +94→+8).
+- New viols: **3**, all e01 emit-floor (below). Zero new at e00/e05/e09; non-e01 plens byte-identical to baseline except rw04 (self-input `lzmesh_enc.c`, mutates between censuses; passes at all levels both sides).
+- Grew cells: 315 (312 e01; largest pool64-e01 +366650B still −1480706 vs Apple; MT text8m/16m e01 +129k..+259k, still ≤−8437 vs Apple; waraw h10bal e01 +65k, still ≤−2076).
+- Dual-decode: port-dec + Apple-dec of port bytes = input on **3139/3139**; --full groups (live Apple enc + both decodes of both): 0 fails.
 
-What breaks if windowed (general): match distances reference any
-earlier position (src is whole input; dist ≤1e9+1), so finder
-head/big tables must keep full reach (they do — class iii). Only
-per-position *mark* arrays were candidates; `vis` proved
-gap-local, `stored` proved dead, the rest proved whole-span by
-arbitrary-q reads or unbounded drain lag (above).
+Residual e01 whole viols (token/stream identity vs Apple under WT — emit floor proof):
 
-## Phase B — landed slices (final tree)
+| cell | delta | tokens | substreams | note |
+|---|---|---|---|---|
+| full-s00-n16384-sparse | +8 (was +94) | identical (569=569) | identical (0 diff) | same mechanism as class (first-pick parse); residual is emit |
+| rw00 | +5 (new) | identical (746=746) | identical | prod-deep masked emit by −38 parse gain |
+| rw03 | +4 (new) | identical (365=365) | identical | prod-deep margin was 0 |
+| full-s01-n4097-textlike | +2 (new) | identical (491=491) | identical | prod-deep masked emit by −90 |
 
-1. **S1 `stored`→calloc(1)** (`cf5d44edc`, shape form `3f37fa342`):
-   dead bitmap (proof §A). −64MiB@64M at e01. Final form keeps the
-   stock block verbatim with `calloc(1u,1u)`: deleting the block
-   shifted `lzmesh_u37_parse` layout and cost +2..4% on
-   dense/text-e01 (CPU-time ABBA, sets=11); the 1B calloc restores
-   stock shape (dense-e01 −1.0%, text-e01 −2.9% vs tip) and keeps
-   decline-on-OOM identical to stock.
-2. **S2 `vis`→landing scratch** (`482aeba91` + perf fixes
-   `ba717777b`): alloc `size+prime` → fixed `16384×u32` (64KiB) in
-   `lzmesh_u37_build`; `vis` param plumbing unchanged (cast at the
-   4 catchup bodies). −64MiB@64M all levels. Generation extracted
-   to outline `lzmesh_ram7_gen_land` (inline gen loop in
-   always-inline catchup bodies cost text-e09 +3.7%); walks hold
-   next landing in a register. Byte-identical by construction.
-3. **S3 cyclic `prev` — IMPLEMENTED, MEASURED, REVERTED**
-   (`73b18a256`, reverted `3f37fa342`): CAP 2^23→2^24 entries
-   (32→64MiB), masked index at 8 sites (mx_link, mx_link_ng,
-   nowin×4, walks×2 + prefetches). Output gates PASSED everywhere
-   measured: identity for span≤CAP by construction (all battery/
-   census/MT geometry); census 2490/2490 identical; bench
-   4/16/64MiB whole identical; divergence hunt found only census
-   `sparse` whole-e01 16MiB +8B / 64MiB +81B vs tip (CAP23),
-   still 6.4KB/27.6KB under Apple sizes, dual-decode OK.
-   **Perf gate FAILED in every variant** (CPU-time ABBA vs tip,
-   16MiB whole): masked-anywhere text-e01 +3.4% pooled
-   (sets7 +3.52, sets11 +4.48) / dense-e01 +1.3–1.6% ✓;
-   walk-ternary both text-e01 +2.28% / dense-e01 +2.79%;
-   s2-walk-ternary text-e01 +2.34% / dense-e01 +3.68%;
-   link-branch text-e01 +4.33% / dense-e01 +1.46%;
-   branch dual-loop (S4 attempt) dense-e01 +2.72%.
-   No variant passes text-e01 AND dense-e01 simultaneously
-   (guardrail ≤+2.04% time). Per brief failure handling the slice
-   reverts; `prev[]` stays span-sized (256MiB@64M e01 whole).
-   Next attempt needs a walk formulation with zero added
-   instructions on the ≤CAP path (e.g. parse-level dispatch
-   between stock/masked walk bodies without inlining growth) —
-   layout-sensitive, dedicated perf lane.
+Sparse-16k verdict: **same finder family** (first diff was a deep override (11,12) over first (6,7); stock tokens == Apple). Shipped rule restores Apple tokens; remaining +8B is emit, not parse.
 
-Not landed (bound-proofs §A): `i5v`/`ysp` windowing (disproved),
-`l5vis` windowing (disproved), `toks` presize cut (perf-fatal) /
-segmented toks (deferred design), `b64blk` (kept).
+## Perf (ABBA rotating, driver in-process, 9 reps/visit × 7 rounds, load 9–16 ⚠ confounded)
 
-## Phase C — gates (final tree `3f37fa342` vs tip `af8e6bf96`)
+| cell | tip ms | WT ms | Δ |
+|---|---|---|---|
+| dense-256k e01 | 3.55 | 3.45 | −2.7% |
+| text-1m e01 | 12.14 | 11.16 | −8.1% |
+| mixed-1m e01 | 7.91 | 7.43 | −6.1% |
+| wa500k e01 | 6.51 | 5.30 | −18.6% |
+| repnoise-s02 e01 | 12.70 | 12.91 | +1.7% |
+| M-000002 e01 | 10.76 | 8.79 | −18.3% |
+| alphabet-s59 e01 | 25.96 | 21.44 | −17.4% |
+| text-1m e05 (control, out identical) | 9.95 | 10.68 | +7.4% (noise) |
 
-Byte-identity vs tip (stronger than required): census
-smallA 1044 + smallB 1024 + bigreal 307 + densebound 79 + p27 36
-= **2490/2490 identical**, every cell rc=0/nonempty both sides.
-MT workers {1,2,4,8} × {words,dense,mixed,incomp}16MiB ×
-{e01,e05,e09} = **48/48 identical** to tip at same workers.
-`make test` green (api_contract 41/41, roundtrip 152/152, smoke).
-ASan+UBSan: 6 cells clean (sparse/desert/dense/per1000/words +
-p27-FORCE), outputs match release build.
+e01 time-weighted aggregate: **−11.4%**. repnoise +1.7% is within the identical-output control's noise (+7.4% same session, load 16/18 CPUs); re-time on a quiet box before merge if a per-cell −2% bound is required — aggregate gate (≥−2%) passes with wide margin. Mechanism: walks now fire only on len1≥14 queries (vs dist≤128∨len≥14), and periodic inputs go pure stock after the first candidate.
 
-Size ≤ Apple + dual-decode (oracle = brief mdp-jobs oracle_probe;
-ours = port_cli built from final tree):
-- Bench corpus whole-stream (dump driver: periodic/text/incomp/
-  dense/words × 4/16/64MiB × e01/e05/e09 = 45 cells): **all ≤Apple**,
-  all byte-identical to tip, oracle-dec(ours)≡ours-dec(ours)≡input
-  every cell. (Tip already beats Apple on these corpora by
-  0.2KB–689KB.)
-- Bench MT 16MiB (15 cells): 7 cells over Apple (periodic +231B,
-  incomp +35B, text-e05 +28970B) — **byte-identical to tip**
-  (pre-existing MT chunk-framing overhead; RAM6 owns MT driver,
-  untouched here). Dual-decode OK all 15.
-- Battery full tier seed0 (752 cells, e00/e01/e05/e09): 20
-  ENC_DIFF vs Apple — **identical set/sizes/SHAs under tip**
-  (pre-existing drift vs current libcompression; 5 cells
-  p_len>o_len by +1..+95B, same under tip). RAM7-attributable
-  violations: 0. DEC cells (both decoders, both byte sources):
-  no failures beyond ENC_DIFF buckets.
-- Battery large tier seed0 (40 cells): 15 ENC_DIFF, identical
-  under tip, 0 cells over Apple.
-- Battery smoke seed0 (64 cells): PASS, 0 fails.
-- gate_waraw seeds 0+1 (84 rows each, e00–e09): **PASS** under
-  the +1%/+512B rule; rows byte-identical sizes to tip (seed0
-  row-diff 0); 15–16 strict-over cells per seed are pre-existing
-  (within rule slack, max +2120B on ~750KB).
+## Tests
 
-Perf (ABBA vs tip; box load 17–45 during runs — wall-clock
-sign-flipped between windows, so ST verdicts use process-CPU-time
-driver, sets=7–11, reps=7; MT uses wall clock (pool threads make
-CPU-time meaningless there). Time delta, negative = faster:
-ST: dense16-e01 −3.0%, text16-e01 −3.2%, incomp16-e01 −0.8%
-(pooled; one sets7 window +4.3% outlier under load spike),
-periodic16-e01 +1.3%, dense16-e05 +1.1%, text16-e05 −4.0%,
-incomp16-e05 −0.0%, periodic16-e05 −0.7%, dense16-e09 +0.0%,
-text16-e09 −0.4%. MT: dense16-e05 −2.6% (wall sets9),
-text16-e05 −1.8% (wall sets9). Decode: parity within noise
-(±2% band, decoder untouched). **All cells within guardrails**
-(ST ≤+2.04% time, MT ≤+3.1%, dec ≤+1.0% nominal; worst nominal
-ST = periodic-e01 +1.3%.)
+- Root `make test` equivalents (BUILDDIR=scratch): test_api_contract **41 pass**, test_roundtrip **152 pass**, CLI smoke **10/10 PASS**. (Absolute BUILDDIR trips the recipe's `./` prefix; binaries run directly — pre-existing Makefile quirk.)
+- Port unit (scratch copy, per-test build+run): **55 pass / 3 fail / 1 buildfail — all pre-existing at tip**, verified identical on tip `lzmesh_enc.c`: test_fix3_cut (1 pin), test_s3_padsim (1 pin), test_wa104_xqual (4 stale size pins, ours smaller), test_zrun_edge_table (build: `.hit` field removed by RAM2).
+- Ancillary fix: `port/tests/unit/test_p13_rank_msort.c` call updated to the 5-arg `lzmesh_u35_rank_msort(...,0)` signature readj3 introduced (was a tip build break; passes 4006 cases on tip and WT). No emit behavior change.
+- Build warning-free (-Wall -Wextra), release and research configs.
 
-## HWM (tracked allocator, requested bytes; whole-stream, MT off)
-
-| cell | tip 4MiB | s8 4MiB | tip 16MiB | s8 16MiB | tip 64MiB | s8 64MiB | Δ64 | growth tip | growth s8 |
-|---|---|---|---|---|---|---|---|---|---|
-| periodic e01 | 34.4 | 26.6 | 133.8 | 102.0 | 531.5 | 403.7 | −127.8 | +397.7 | +301.7 |
-| periodic e05 | 14.9 | 11.0 | 55.8 | 39.9 | 219.6 | 155.6 | −63.9 | +163.7 | +115.7 |
-| periodic e09 | 29.4 | 25.5 | 92.8 | 76.9 | 346.6 | 282.6 | −63.9 | +253.7 | +205.7 |
-| text e01 | 34.4 | 28.9 | 133.8 | 104.3 | 531.5 | 406.0 | −125.5 | +397.7 | +301.7 |
-| text e05 | 19.5 | 15.6 | 61.6 | 45.6 | 229.7 | 165.8 | −63.9 | +168.2 | +120.2 |
-| text e09 | 29.4 | 25.5 | 92.8 | 76.9 | 346.6 | 282.6 | −63.9 | +253.7 | +205.7 |
-| incomp e01 | 34.5 | 30.5 | 133.9 | 118.0 | 531.8 | 467.9 | −63.9 | +397.9 | +349.9 |
-| incomp e05 | 23.0 | 19.1 | 88.0 | 72.1 | 348.0 | 284.0 | −63.9 | +259.9 | +211.9 |
-| incomp e09 | 29.5 | 25.5 | 92.9 | 77.0 | 346.7 | 282.7 | −63.9 | +253.8 | +205.8 |
-| dense e01 | 34.4 | 28.6 | 133.8 | 110.0 | 531.5 | 435.7 | −95.8 | +397.7 | +325.7 |
-| dense e05 | 26.6 | 22.6 | 102.3 | 86.4 | 405.5 | 341.6 | −63.9 | +303.2 | +255.2 |
-| dense e09 | 29.4 | 25.5 | 92.8 | 76.9 | 346.6 | 282.6 | −63.9 | +253.7 | +205.7 |
-
-(MiB, simultaneous-live peak. e01 Δ64 varies −64..−128 by corpus
-path peak composition; `stored` site itself 64MiB→1B verified in
-per-site HWM: tip site :18127 = 64MiB@64M, s8 = 1B.)
-
-Opus S5 targets (64MiB whole e05 ≤64MiB; growth 16→64 ≤+8MiB) are
-**not met** — remaining slopes dominate: `toks` presize
-2.29 B/pos (+110MiB over 16→64MiB span; dense additionally toks0/
-wa_best copies ≈ ntok slope), `prev` 4 B/pos at e01 (+192MiB),
-`i5v`+`ysp` 2 B/pos at e09 (+96MiB), `l5vis` 0.125 B/pos (+6MiB).
-Landed −64MiB@64M (vis, all levels) and −64MiB@64M (stored, e01)
-are the provably-safe part. Next slices in value order:
-(1) segmented/streaming `toks` (kills presize + snapshot slopes;
-needs emit restructure around whole-list split passes),
-(2) `i5v` 2-bit + `ysp` 1-bit packing with span-loop perf work
-(−112MiB@64M e09), (3) `prev` zero-added-instruction cyclic
-variant (perf lane; −192MiB@64M e01), (4) `l5vis` lag-bounded
-window with measured lag distribution (only −8MiB@64M).
-
-Evidence: scratch in `$TMPDIR/r7/` (drivers, ABBA logs inline
-above, `hwm_tip.txt`/`hwm_s8.txt`, `bench_*`, `batt_*`,
-`waraw_*.tsv`). Parent merges after RAM6 MT-ring; diff touches
-no MT-driver lines.
-
-RAM7DONE windowed=vis+stored(landing16384u32/64KiB+calloc1B) sizeVsApple=45benchWhole+2490census<=/0new>(battery-tip-identical) hwm64wholeE05=155.6MiB(periodic;dense341.6) growth16to64=+115.7MiB(e05periodic) perf=pass(ST/MT/dec within guardrails,CPU-time ABBA;prev-cyclic-reverted-perf)
-
+READJ5DONE e01viols=41->4 newviols=3 e01ST=-11% cells=3139
