@@ -499,10 +499,8 @@ static int lzmesh_u1_strip(int level) {
 #define LZMESH_U2_HEAD3 3u
 
 static unsigned lzmesh_u2_log2_u64(uint64_t v) {
-    unsigned r = 0;
-    while ((v >>= 1) != 0)
-        r++;
-    return r;
+    /* ccimplineff I01: builtin clz (was shift loop); v==0 -> 0. */
+    return v == 0u ? 0u : 63u - (unsigned)__builtin_clzll(v);
 }
 
 /* S5.7d: hb = min(cap, floor(log2(size+1))+5), cap 18 (L1/L5) / 21 (L9). */
@@ -1068,15 +1066,8 @@ static int lzmesh_u4_comp_gates_ok(uint32_t ds, uint32_t bo, uint32_t fo) {
 
 /* --- Huffman core (S3.7): package-merge + w23 + Kraft + canonical rbit --- */
 static uint32_t lzmesh_u4_clz32(uint32_t v) {
-    uint32_t n = 0;
-    uint32_t bit = 1u << 31;
-    if (v == 0u)
-        return 32u;
-    while ((v & bit) == 0u) {
-        n++;
-        bit >>= 1;
-    }
-    return n;
+    /* ccimplineff I01: builtin clz (was bit walk); v==0 -> 32. */
+    return v == 0u ? 32u : (uint32_t)__builtin_clz(v);
 }
 
 static unsigned lzmesh_u4_w23(unsigned nsym, unsigned maxlen) {
@@ -3820,9 +3811,9 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
             /* u35m6 h6-gate transient (before the build, freed
              * after): slots = 2^clamp(bits(n)+2,10,22), 8 B/slot.
              * Dominates the affine fit below ~4 MiB at e01. */
-            unsigned hb = 0u;
-            size_t m = n, h6b;
-            while (m > 1u) { m >>= 1; hb++; }
+            /* ccimplineff I01: builtin clz (n >= 1 here). */
+            unsigned hb = 63u - (unsigned)__builtin_clzll((uint64_t)n);
+            size_t h6b;
             hb += 2u;
             if (hb < 10u) hb = 10u;
             if (hb > 22u) hb = 22u;
@@ -9476,17 +9467,11 @@ static size_t lzmesh_u25_term_emit(uint8_t *dst, size_t dst_capacity,
 
 static unsigned lzmesh_pack1_w23(unsigned nsym, unsigned maxlen)
 {
-    unsigned n = 0u;
-    unsigned v = nsym;
     unsigned w;
     if (nsym == 0u)
         return 0u;
-    if ((v & 0xFFFF0000u) == 0u) { n += 16u; v <<= 16; }
-    if ((v & 0xFF000000u) == 0u) { n += 8u; v <<= 8; }
-    if ((v & 0xF0000000u) == 0u) { n += 4u; v <<= 4; }
-    if ((v & 0xC0000000u) == 0u) { n += 2u; v <<= 2; }
-    if ((v & 0x80000000u) == 0u) { n += 1u; }
-    w = 34u - n;
+    /* ccimplineff I01: builtin clz (was branch ladder); same 34-clz. */
+    w = 34u - (unsigned)__builtin_clz(nsym);
     return w < maxlen ? w : maxlen;
 }
 
@@ -13520,7 +13505,7 @@ static int lzmesh_h6_query(lzmesh_h6_slot *t, uint32_t mask,
 static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
     lzmesh_h6_slot *t;
     uint32_t mask, i;
-    size_t j, slots, m;
+    size_t j, slots;
     unsigned hb, nshadow;
     if (s == NULL)
         return 1;
@@ -13554,12 +13539,8 @@ static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
             lzmesh_h6_insert(pt, F6PRE_K - 1u, s, pj);
         }
     }
-    hb = 0u;
-    m = n;
-    while (m > 1u) {
-        m >>= 1;
-        hb++;
-    }
+    /* ccimplineff I01: builtin clz (n >= 11 here). */
+    hb = 63u - (unsigned)__builtin_clzll((uint64_t)n);
     hb += 2u;
     if (hb < 10u)
         hb = 10u;
