@@ -20996,13 +20996,62 @@ static void lzmesh_g1_freq(const uint8_t *s, size_t n, uint32_t freq[256])
     }
 }
 
-static int lzmesh_g1_solve(const uint32_t *freq, size_t n,
-                           lzmesh_g1_huff *h, int sym_asc)
+/* READJ6: table finish from dealt lens (g1_solve tail verbatim):
+ * canon codes + bitmap/gather + meta build + pack/data bits. */
+static int lzmesh_g1_finish(const uint32_t *freq, lzmesh_g1_huff *h)
 {
     uint32_t mfreq[11];
     uint32_t bm = 0u;
     unsigned u, i, nz;
     uint64_t dbits = 0u, pbits = 0u;
+    if (freq == NULL || h == NULL)
+        return 0;
+    if (!lzmesh_pack1_canon(h->lens, 256u, h->codes, 10u))
+        return 0;
+    if (!lzmesh_pack1_bitmap(h->lens, &bm))
+        return 0;
+    u = lzmesh_pack1_gather(h->lens, bm, h->vals);
+    if (u == 0u || u > 256u || (u & 7u) != 0u)
+        return 0;
+    for (i = 0u; i < 11u; i++)
+        mfreq[i] = 0u;
+    for (i = 0u; i < u; i++) {
+        if (h->vals[i] > 10u)
+            return 0;
+        mfreq[h->vals[i]]++;
+    }
+    nz = 0u;
+    for (i = 0u; i < 11u; i++)
+        if (mfreq[i] != 0u)
+            nz++;
+    if (nz < 2u) { /* R6-A5 phantom (u35_tryq verbatim). */
+        if (nz != 1u || mfreq[0] != 0u)
+            return 0;
+        mfreq[0] = 1u;
+        nz = 2u;
+    }
+    { /* QM-D1 single build on raw mfreq (u35_tryq twin). */
+        if (lzmesh_qm_meta_build(mfreq, u, h->mlens) == 0)
+            return 0;
+    }
+    if (!lzmesh_pack1_canon(h->mlens, 11u, h->mcodes, 5u))
+        return 0;
+    for (i = 0u; i < u; i++)
+        pbits += h->mlens[h->vals[i]];
+    /* PERFENC5 H4: dbits == sum freq*len (exact histogram). */
+    for (i = 0u; i < 256u; i++)
+        if (freq[i] != 0u)
+            dbits += (uint64_t)freq[i] * h->lens[i];
+    h->bm = bm;
+    h->used = u;
+    h->data_bits = dbits;
+    h->pack_bits = pbits;
+    return 1;
+}
+
+static int lzmesh_g1_solve(const uint32_t *freq, size_t n,
+                           lzmesh_g1_huff *h, int sym_asc)
+{
     { /* D3 H5DEEP q-floor sym (u35_tryq verbatim). */
         uint32_t qfreq[256];
         unsigned unsym = 0u, wbound, qq, mx, i2;
@@ -21045,49 +21094,7 @@ static int lzmesh_g1_solve(const uint32_t *freq, size_t n,
         } /* PERFRATIO3: end stock qq loop (g1_build) */
     }
     lzmesh_u35_rank_assign(freq, h->lens, sym_asc);
-    if (!lzmesh_pack1_canon(h->lens, 256u, h->codes, 10u))
-        return 0;
-    if (!lzmesh_pack1_bitmap(h->lens, &bm))
-        return 0;
-    u = lzmesh_pack1_gather(h->lens, bm, h->vals);
-    if (u == 0u || u > 256u || (u & 7u) != 0u)
-        return 0;
-    for (i = 0u; i < 11u; i++)
-        mfreq[i] = 0u;
-    for (i = 0u; i < u; i++) {
-        if (h->vals[i] > 10u)
-            return 0;
-        mfreq[h->vals[i]]++;
-    }
-    nz = 0u;
-    for (i = 0u; i < 11u; i++)
-        if (mfreq[i] != 0u)
-            nz++;
-    if (nz < 2u) { /* R6-A5 phantom (u35_tryq verbatim). */
-        if (nz != 1u || mfreq[0] != 0u)
-            return 0;
-        mfreq[0] = 1u;
-        nz = 2u;
-    }
-    { /* QM-D1 single build on raw mfreq (u35_tryq twin; gate stack
-       * deleted per HINT-QM-R2 D1+D10; 766/766 oracle-exact). */
-        if (lzmesh_qm_meta_build(mfreq, u, h->mlens) == 0)
-            return 0;
-    }
-    if (!lzmesh_pack1_canon(h->mlens, 11u, h->mcodes, 5u))
-        return 0;
-    for (i = 0u; i < u; i++)
-        pbits += h->mlens[h->vals[i]];
-    /* PERFENC5 H4: dbits == sum freq*len (exact histogram; tryq
-     * R13-D2b algebra). O(256) replaces O(n). */
-    for (i = 0u; i < 256u; i++)
-        if (freq[i] != 0u)
-            dbits += (uint64_t)freq[i] * h->lens[i];
-    h->bm = bm;
-    h->used = u;
-    h->data_bits = dbits;
-    h->pack_bits = pbits;
-    return 1;
+    return lzmesh_g1_finish(freq, h);
 }
 
 /* READJ3: sym-asc twin of a solved table: same length multiset
@@ -21109,6 +21116,142 @@ static int lzmesh_g1_flip(const uint32_t *freq, const lzmesh_g1_huff *hin,
     hout->used = u;
     return 1;
 }
+
+/* READJ6: q-floor length multiset (g1_solve stock arm verbatim,
+ * pr3 shortcut skipped). Black-box study (readj6 pmtest2): this
+ * multiset matches the oracle table multiset on 76/76 compared
+ * streams where the pr3 raw-freq multiset differs on 31. */
+static int lzmesh_g1_qfloor_lens(const uint32_t *freq, size_t n,
+                                 uint8_t *lens)
+{
+    uint32_t qfreq[256];
+    unsigned unsym = 0u, wbound, qq, mx, i2;
+    if (freq == NULL || lens == NULL || n == 0u)
+        return 0;
+    for (i2 = 0u; i2 < 256u; i2++)
+        if (freq[i2] != 0u)
+            unsym++;
+    wbound = lzmesh_pack1_w23(unsym, 10u);
+    if (wbound == 0u || wbound > 10u)
+        return 0;
+    qq = (unsigned)(((uint32_t)n >> wbound) + 1u);
+    for (;;) {
+        for (i2 = 0u; i2 < 256u; i2++)
+            qfreq[i2] = (freq[i2] != 0u && freq[i2] < qq) ? qq : freq[i2];
+        if (lzmesh_s3_huff(qfreq, 256u, lens) == 0) {
+            if (qq > (1u << 24))
+                return 0;
+            qq <<= 1;
+            continue;
+        }
+        mx = 0u;
+        for (i2 = 0u; i2 < 256u; i2++)
+            if (lens[i2] > mx)
+                mx = lens[i2];
+        if (mx <= wbound)
+            break;
+        if (qq > (1u << 24))
+            return 0;
+        qq <<= 1;
+    }
+    return 1;
+}
+
+/* READJ6: fresh candidate table from a length multiset (rank deal +
+ * finish). Fails closed like g1_solve. */
+static int lzmesh_g1_mkcand(const uint32_t *freq, const uint8_t *mult,
+                            int sym_asc, lzmesh_g1_huff *h)
+{
+    if (freq == NULL || mult == NULL || h == NULL)
+        return 0;
+    memcpy(h->lens, mult, 256);
+    lzmesh_u35_rank_assign(freq, h->lens, sym_asc);
+    return lzmesh_g1_finish(freq, h);
+}
+
+/* READJ6: per-lane (mod-8 class) histogram + total freq. Classes by
+ * absolute position: data lane bits for any lens table are exactly
+ * sum_sym cnt8[k][sym]*lens[sym], so candidate tables score in
+ * O(8*256) without rescanning the stream. */
+static void lzmesh_g1_freq8(const uint8_t *s, size_t n, uint32_t freq[256],
+                            uint32_t cnt8[8][256])
+{
+    unsigned i, k, sym;
+    if (s == NULL || n == 0u || n > 65535u) {
+        memset(freq, 0, 256 * sizeof freq[0]);
+        memset(cnt8, 0, 8u * 256u * sizeof cnt8[0][0]);
+        return;
+    }
+    memset(cnt8, 0, 8u * 256u * sizeof cnt8[0][0]);
+    {
+        unsigned n8 = (unsigned)n, m8 = n8 & ~7u;
+        for (i = 0u; i < m8; i += 8u) {
+            cnt8[0][s[i]]++;
+            cnt8[1][s[i + 1u]]++;
+            cnt8[2][s[i + 2u]]++;
+            cnt8[3][s[i + 3u]]++;
+            cnt8[4][s[i + 4u]]++;
+            cnt8[5][s[i + 5u]]++;
+            cnt8[6][s[i + 6u]]++;
+            cnt8[7][s[i + 7u]]++;
+        }
+        for (; i < n8; i++)
+            cnt8[i & 7u][s[i]]++;
+    }
+    for (sym = 0u; sym < 256u; sym++) {
+        uint32_t t = 0u;
+        for (k = 0u; k < 8u; k++)
+            t += cnt8[k][sym];
+        freq[sym] = t;
+    }
+}
+
+/* READJ6: per-lane bit contribution of one candidate table for one
+ * stream (65b header on lane0 + meta vals dealt i%8 + data bits).
+ * Sum over streams + sufbits == bitc, identical to the fused-pass
+ * accumulation in the emit twins. */
+static void lzmesh_r6_lanevec(const uint32_t cnt8[8][256],
+                              const lzmesh_g1_huff *h, unsigned lv[8])
+{
+    unsigned k, sym, i;
+    for (k = 0u; k < 8u; k++)
+        lv[k] = 0u;
+    for (sym = 0u; sym < 256u; sym++) {
+        unsigned l = h->lens[sym];
+        if (l != 0u) {
+            for (k = 0u; k < 8u; k++)
+                lv[k] += cnt8[k][sym] * l;
+        }
+    }
+    for (i = 0u; i < h->used; i++)
+        lv[i & 7u] += h->mlens[h->vals[i]];
+    lv[0] += 65u;
+}
+
+/* READJ6: exact fo component (payload + index size) for a bitc
+ * vector; 0 = invalid (empty payload / index pack fail). */
+static uint32_t lzmesh_r6_fo_part(const unsigned bitc[8],
+                                  uint32_t *payload_out,
+                                  unsigned *idxsz_out, uint8_t *idxbuf)
+{
+    unsigned laneb[8];
+    uint32_t payload = 0u;
+    unsigned idxsz, k;
+    for (k = 0u; k < 8u; k++) {
+        laneb[k] = (bitc[k] + 7u) >> 3;
+        payload += laneb[k];
+    }
+    if (payload == 0u)
+        return 0u;
+    idxsz = lzmesh_pack1_index_pack(laneb, idxbuf, 24u);
+    if (idxsz == 0u)
+        return 0u;
+    *payload_out = payload;
+    *idxsz_out = idxsz;
+    return payload + idxsz;
+}
+
+#define LZMESH_R6_MAXCAND 6u
 
 static int lzmesh_g1_build(const uint8_t *s, size_t n,
                            lzmesh_g1_huff *h, int sym_asc)
@@ -22546,14 +22689,17 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
     const uint8_t *str[4];
     size_t strn[4];
     lzmesh_g1_huff h[4];
-    lzmesh_g1_huff h2[4];
+    lzmesh_g1_huff th;
+    lzmesh_g1_huff cand[4][LZMESH_R6_MAXCAND];
     uint32_t kb_freq[4][256];
+    uint32_t kb_cnt8[4][8][256];
+    unsigned cand_lv[4][LZMESH_R6_MAXCAND][8];
+    unsigned ncand[4];
+    unsigned chosen[4];
+    unsigned ascidx[4];
     unsigned mode[4];
     unsigned s, i, k;
     unsigned bitc[8], laneb[8], start[8], pos[8], sufbits[8];
-    unsigned bitc2[8];
-    int kb_ok = 1;
-    int kb_any = 0;
     lzmesh_u35_acc uacc[8]; /* P6-W4 */
     uint8_t lastL[8];
     uint8_t lastS[8]; /* XL-AASP: stream of lastL (4 = none) */
@@ -22591,18 +22737,48 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         }
         if (n <= 10u)
             continue;
-        lzmesh_g1_freq(sp, n, kb_freq[s]);
-        if (!lzmesh_g1_solve(kb_freq[s], n, &h[s], 0))
+        lzmesh_g1_freq8(sp, n, kb_freq[s], kb_cnt8[s]);
+        if (!lzmesh_g1_solve(kb_freq[s], n, &cand[s][0], 0))
             continue;
-        if (65u + h[s].pack_bits + h[s].data_bits
+        if (65u + cand[s][0].pack_bits + cand[s][0].data_bits
             >= (uint64_t)8u * n)
             continue; /* S5.5 rollback: RAW */
         mode[s] = 2u;
-        if (kb_ok) {
-            if (!lzmesh_g1_flip(kb_freq[s], &h[s], &h2[s]))
-                kb_ok = 0;
-            else if (memcmp(h2[s].lens, h[s].lens, 256) != 0)
-                kb_any = 1;
+        ncand[s] = 1u;
+        ascidx[s] = 0u;
+        if (lzmesh_g1_flip(kb_freq[s], &cand[s][0], &th)
+            && memcmp(th.lens, cand[s][0].lens, 256) != 0) {
+            cand[s][ncand[s]++] = th;
+            ascidx[s] = 1u;
+        }
+        { /* READJ6 qfloor-multiset candidates: pr3 shortcut (cand0)
+           * vs stock-arm qfloor multiset (oracle-matched 76/76 in
+           * readj6 study). Only reachable when unsym<=64 (pr3 gate);
+           * dedupe by lens when stock arm already served cand0. */
+            unsigned unsym = 0u, qq2;
+            uint8_t qlens[256];
+            for (qq2 = 0u; qq2 < 256u; qq2++)
+                if (kb_freq[s][qq2] != 0u)
+                    unsym++;
+            if (unsym <= 64u
+                && lzmesh_g1_qfloor_lens(kb_freq[s], n, qlens)) {
+                int asc2;
+                for (asc2 = 0; asc2 < 2; asc2++) {
+                    unsigned dup = 0u, cc2;
+                    if (ncand[s] >= LZMESH_R6_MAXCAND)
+                        break;
+                    if (!lzmesh_g1_mkcand(kb_freq[s], qlens, asc2, &th))
+                        continue;
+                    for (cc2 = 0u; cc2 < ncand[s]; cc2++) {
+                        if (memcmp(th.lens, cand[s][cc2].lens, 256) == 0) {
+                            dup = 1u;
+                            break;
+                        }
+                    }
+                    if (!dup)
+                        cand[s][ncand[s]++] = th;
+                }
+            }
         }
     }
     if (mode[0] == 1u && litc > LZMESH_U37_LITREPMAX)
@@ -22624,77 +22800,8 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             return 0u;
         bo = (uint32_t)b64;
     }
-    for (k = 0u; k < 8u; k++) {
-        bitc[k] = 0u;
+    for (k = 0u; k < 8u; k++)
         sufbits[k] = 0u;
-        bitc2[k] = 0u;
-    }
-    for (s = 0u; s < 4u; s++) {
-        const uint8_t *sp = str[s];
-        if (mode[s] != 2u)
-            continue;
-        bitc[0] += 33u + 32u;
-        if (kb_ok)
-            bitc2[0] += 33u + 32u;
-        for (i = 0u; i < h[s].used; i++)
-            bitc[i & 7u] += h[s].mlens[h[s].vals[i]];
-        if (kb_ok) {
-            for (i = 0u; i < h2[s].used; i++)
-                bitc2[i & 7u] += h2[s].mlens[h2[s].vals[i]];
-        }
-        { /* PERFENC5 H3: 8 scalar lane sums; same per-lane terms,
-           * u32 adds commute => identical bitc. READJ3: asc twin
-           * accumulated in the same pass when kb_ok. */
-            unsigned b0 = bitc[0], b1 = bitc[1], b2 = bitc[2], b3 = bitc[3];
-            unsigned b4 = bitc[4], b5 = bitc[5], b6 = bitc[6], b7 = bitc[7];
-            unsigned c0 = bitc2[0], c1 = bitc2[1], c2 = bitc2[2], c3 = bitc2[3];
-            unsigned c4 = bitc2[4], c5 = bitc2[5], c6 = bitc2[6], c7 = bitc2[7];
-            const uint8_t *ln = h[s].lens;
-            const uint8_t *ln2 = h2[s].lens;
-            size_t n8m = strn[s] & ~(size_t)7u;
-            if (kb_ok) {
-                for (i = 0u; (size_t)i < n8m; i += 8u) {
-                    b0 += ln[sp[i]];
-                    b1 += ln[sp[i + 1u]];
-                    b2 += ln[sp[i + 2u]];
-                    b3 += ln[sp[i + 3u]];
-                    b4 += ln[sp[i + 4u]];
-                    b5 += ln[sp[i + 5u]];
-                    b6 += ln[sp[i + 6u]];
-                    b7 += ln[sp[i + 7u]];
-                    c0 += ln2[sp[i]];
-                    c1 += ln2[sp[i + 1u]];
-                    c2 += ln2[sp[i + 2u]];
-                    c3 += ln2[sp[i + 3u]];
-                    c4 += ln2[sp[i + 4u]];
-                    c5 += ln2[sp[i + 5u]];
-                    c6 += ln2[sp[i + 6u]];
-                    c7 += ln2[sp[i + 7u]];
-                }
-            } else {
-                for (i = 0u; (size_t)i < n8m; i += 8u) {
-                    b0 += ln[sp[i]];
-                    b1 += ln[sp[i + 1u]];
-                    b2 += ln[sp[i + 2u]];
-                    b3 += ln[sp[i + 3u]];
-                    b4 += ln[sp[i + 4u]];
-                    b5 += ln[sp[i + 5u]];
-                    b6 += ln[sp[i + 6u]];
-                    b7 += ln[sp[i + 7u]];
-                }
-            }
-            bitc[0] = b0; bitc[1] = b1; bitc[2] = b2; bitc[3] = b3;
-            bitc[4] = b4; bitc[5] = b5; bitc[6] = b6; bitc[7] = b7;
-            bitc2[0] = c0; bitc2[1] = c1; bitc2[2] = c2; bitc2[3] = c3;
-            bitc2[4] = c4; bitc2[5] = c5; bitc2[6] = c6; bitc2[7] = c7;
-            for (; (size_t)i < strn[s]; i++)
-                bitc[i & 7u] += ln[sp[i]];
-            if (kb_ok) {
-                for (i = (unsigned)n8m; (size_t)i < strn[s]; i++)
-                    bitc2[i & 7u] += ln2[sp[i]];
-            }
-        }
-    }
     {
         uint32_t slot = 0u;
         for (t = 0u; t < ntok; t++) {
@@ -22702,52 +22809,151 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             if (!tk_is_new(&toks[t]))
                 continue;
             sb = lzmesh_u3_sb_of(tk_dist(&toks[t]));
-            bitc[slot % 8u] += sb;
             sufbits[slot % 8u] += sb;
             slot++;
         }
         if (slot != distc)
             return 0u;
     }
-    if (kb_ok) {
+    /* READJ6: exact-fo keep-best over per-stream candidate tables
+     * (stock desc/asc + qfloor desc/asc), scored by per-lane vectors
+     * from kb_cnt8. Stock-desc is always candidate 0; only strictly
+     * smaller fo replaces it, so block fo never grows vs stock. */
+    {
+        unsigned huf_idx[4];
+        unsigned nhuf = 0u, pass, ci;
+        uint32_t pl2;
+        unsigned iz2;
+        uint32_t best_fo;
+        uint8_t eidx[24];
+        for (s = 0u; s < 4u; s++) {
+            if (mode[s] != 2u)
+                continue;
+            huf_idx[nhuf++] = s;
+            chosen[s] = 0u;
+            for (ci = 0u; ci < ncand[s]; ci++)
+                lzmesh_r6_lanevec(kb_cnt8[s], &cand[s][ci], cand_lv[s][ci]);
+        }
         for (k = 0u; k < 8u; k++)
-            bitc2[k] += sufbits[k];
-    }
-    for (k = 0u; k < 8u; k++) {
-        laneb[k] = (bitc[k] + 7u) >> 3;
-        payload += laneb[k];
-    }
-    if (payload == 0u)
-        return 0u;
-    idxsz = lzmesh_pack1_index_pack(laneb, idx, (unsigned)sizeof idx);
-    if (idxsz == 0u)
-        return 0u;
-    if ((uint64_t)bo + (uint64_t)payload + (uint64_t)idxsz
-        > (uint64_t)0xFFFFu)
-        return 0u;
-    fo = bo + payload + idxsz;
-    if (kb_ok && kb_any) {
-        unsigned laneb2[8];
-        uint32_t payload2 = 0u;
-        unsigned idxsz2;
-        uint8_t idx2[24];
-        uint32_t fo2;
-        for (k = 0u; k < 8u; k++) {
-            laneb2[k] = (bitc2[k] + 7u) >> 3;
-            payload2 += laneb2[k];
+            bitc[k] = sufbits[k];
+        for (s = 0u; s < 4u; s++) {
+            if (mode[s] != 2u)
+                continue;
+            for (k = 0u; k < 8u; k++)
+                bitc[k] += cand_lv[s][0][k];
         }
-        idxsz2 = lzmesh_pack1_index_pack(laneb2, idx2,
-                                         (unsigned)sizeof idx2);
-        fo2 = bo + payload2 + idxsz2;
-        if (idxsz2 != 0u && fo2 < fo) {
-            memcpy(h, h2, sizeof h);
-            memcpy(bitc, bitc2, sizeof bitc);
-            memcpy(laneb, laneb2, sizeof laneb);
-            memcpy(idx, idx2, sizeof idx);
-            payload = payload2;
-            idxsz = idxsz2;
-            fo = fo2;
+        {
+            uint32_t part = lzmesh_r6_fo_part(bitc, &payload, &idxsz, eidx);
+            unsigned tb[8];
+            if (part == 0u)
+                return 0u;
+            if ((uint64_t)bo + (uint64_t)part > (uint64_t)0xFFFFu)
+                return 0u;
+            best_fo = bo + part;
+            /* Start from min(all-desc, all-asc): asc candidate per
+             * stream is ascidx[s] (0 when asc==desc). Descent below
+             * only improves, so fo never exceeds the readj3 tip
+             * pick (global desc/asc twin) either. */
+            for (k = 0u; k < 8u; k++)
+                tb[k] = sufbits[k];
+            for (s = 0u; s < 4u; s++) {
+                if (mode[s] != 2u)
+                    continue;
+                for (k = 0u; k < 8u; k++)
+                    tb[k] += cand_lv[s][ascidx[s]][k];
+            }
+            {
+                uint32_t part2 = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
+                if (part2 != 0u && bo + part2 < best_fo) {
+                    best_fo = bo + part2;
+                    for (s = 0u; s < 4u; s++) {
+                        if (mode[s] == 2u)
+                            chosen[s] = ascidx[s];
+                    }
+                    for (k = 0u; k < 8u; k++)
+                        bitc[k] = tb[k];
+                }
+            }
         }
+        if (nhuf <= 2u) {
+            unsigned total = 1u, combo;
+            for (s = 0u; s < nhuf; s++)
+                total *= ncand[huf_idx[s]];
+            for (combo = 0u; combo < total; combo++) {
+                unsigned tc[4];
+                unsigned tb[8];
+                unsigned tmpc = combo;
+                uint32_t part, ftry, pl2;
+                unsigned iz2, j;
+                for (k = 0u; k < 8u; k++)
+                    tb[k] = sufbits[k];
+                for (j = 0u; j < nhuf; j++) {
+                    unsigned ss2 = huf_idx[j];
+                    unsigned cc = (ncand[ss2] != 0u)
+                        ? (tmpc % ncand[ss2]) : 0u;
+                    tmpc = (ncand[ss2] != 0u) ? (tmpc / ncand[ss2]) : 0u;
+                    tc[j] = cc;
+                    for (k = 0u; k < 8u; k++)
+                        tb[k] += cand_lv[ss2][cc][k];
+                }
+                part = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
+                if (part == 0u)
+                    continue;
+                ftry = bo + part;
+                if (ftry < best_fo) {
+                    best_fo = ftry;
+                    for (j = 0u; j < nhuf; j++)
+                        chosen[huf_idx[j]] = tc[j];
+                }
+            }
+        } else {
+            for (pass = 0u; pass < 3u; pass++) {
+                for (s = 0u; s < nhuf; s++) {
+                    unsigned ss2 = huf_idx[s];
+                    unsigned cc;
+                    for (cc = 0u; cc < ncand[ss2]; cc++) {
+                        unsigned tb[8];
+                        uint32_t part, ftry, pl2;
+                        unsigned iz2;
+                        if (cc == chosen[ss2])
+                            continue;
+                        for (k = 0u; k < 8u; k++)
+                            tb[k] = bitc[k]
+                                  - cand_lv[ss2][chosen[ss2]][k]
+                                  + cand_lv[ss2][cc][k];
+                        part = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
+                        if (part == 0u)
+                            continue;
+                        ftry = bo + part;
+                        if (ftry < best_fo) {
+                            best_fo = ftry;
+                            chosen[ss2] = cc;
+                            for (k = 0u; k < 8u; k++)
+                                bitc[k] = tb[k];
+                        }
+                    }
+                }
+            }
+        }
+        for (k = 0u; k < 8u; k++)
+            bitc[k] = sufbits[k];
+        for (s = 0u; s < 4u; s++) {
+            if (mode[s] != 2u)
+                continue;
+            h[s] = cand[s][chosen[s]];
+            for (k = 0u; k < 8u; k++)
+                bitc[k] += cand_lv[s][chosen[s]][k];
+        }
+        {
+            uint32_t part = lzmesh_r6_fo_part(bitc, &payload, &idxsz, idx);
+            if (part == 0u)
+                return 0u;
+            fo = bo + part;
+            if (fo != best_fo)
+                return 0u; /* selection accounting: fail closed */
+        }
+        for (k = 0u; k < 8u; k++)
+            laneb[k] = (bitc[k] + 7u) >> 3;
     }
     if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
         return 0u;
@@ -26776,14 +26982,17 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
     const uint8_t *str[4];
     size_t strn[4];
     lzmesh_g1_huff h[4];
-    lzmesh_g1_huff h2[4];
+    lzmesh_g1_huff th;
+    lzmesh_g1_huff cand[4][LZMESH_R6_MAXCAND];
     uint32_t kb_freq[4][256];
+    uint32_t kb_cnt8[4][8][256];
+    unsigned cand_lv[4][LZMESH_R6_MAXCAND][8];
+    unsigned ncand[4];
+    unsigned chosen[4];
+    unsigned ascidx[4];
     unsigned mode[4];
     unsigned s, i, k;
     unsigned bitc[8], laneb[8], sufbits[8];
-    unsigned bitc2[8];
-    int kb_ok = 1;
-    int kb_any = 0;
     uint8_t idx[24];
     unsigned idxsz;
     uint32_t bo, fo, payload = 0u, modes;
@@ -26825,18 +27034,48 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
         }
         if (n <= 10u)
             continue;
-        lzmesh_g1_freq(sp, n, kb_freq[s]);
-        if (!lzmesh_g1_solve(kb_freq[s], n, &h[s], 0))
+        lzmesh_g1_freq8(sp, n, kb_freq[s], kb_cnt8[s]);
+        if (!lzmesh_g1_solve(kb_freq[s], n, &cand[s][0], 0))
             continue;
-        if (65u + h[s].pack_bits + h[s].data_bits
+        if (65u + cand[s][0].pack_bits + cand[s][0].data_bits
             >= (uint64_t)8u * n)
-            continue;
+            continue; /* S5.5 rollback: RAW */
         mode[s] = 2u;
-        if (kb_ok) {
-            if (!lzmesh_g1_flip(kb_freq[s], &h[s], &h2[s]))
-                kb_ok = 0;
-            else if (memcmp(h2[s].lens, h[s].lens, 256) != 0)
-                kb_any = 1;
+        ncand[s] = 1u;
+        ascidx[s] = 0u;
+        if (lzmesh_g1_flip(kb_freq[s], &cand[s][0], &th)
+            && memcmp(th.lens, cand[s][0].lens, 256) != 0) {
+            cand[s][ncand[s]++] = th;
+            ascidx[s] = 1u;
+        }
+        { /* READJ6 qfloor-multiset candidates: pr3 shortcut (cand0)
+           * vs stock-arm qfloor multiset (oracle-matched 76/76 in
+           * readj6 study). Only reachable when unsym<=64 (pr3 gate);
+           * dedupe by lens when stock arm already served cand0. */
+            unsigned unsym = 0u, qq2;
+            uint8_t qlens[256];
+            for (qq2 = 0u; qq2 < 256u; qq2++)
+                if (kb_freq[s][qq2] != 0u)
+                    unsym++;
+            if (unsym <= 64u
+                && lzmesh_g1_qfloor_lens(kb_freq[s], n, qlens)) {
+                int asc2;
+                for (asc2 = 0; asc2 < 2; asc2++) {
+                    unsigned dup = 0u, cc2;
+                    if (ncand[s] >= LZMESH_R6_MAXCAND)
+                        break;
+                    if (!lzmesh_g1_mkcand(kb_freq[s], qlens, asc2, &th))
+                        continue;
+                    for (cc2 = 0u; cc2 < ncand[s]; cc2++) {
+                        if (memcmp(th.lens, cand[s][cc2].lens, 256) == 0) {
+                            dup = 1u;
+                            break;
+                        }
+                    }
+                    if (!dup)
+                        cand[s][ncand[s]++] = th;
+                }
+            }
         }
     }
     if (mode[0] == 1u && litc > LZMESH_U37_LITREPMAX)
@@ -26858,103 +27097,20 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
             return 0u;
         bo = (uint32_t)b64;
     }
-    for (k = 0u; k < 8u; k++) {
-        bitc[k] = 0u;
+    for (k = 0u; k < 8u; k++)
         sufbits[k] = 0u;
-        bitc2[k] = 0u;
-    }
-    for (s = 0u; s < 4u; s++) {
-        const uint8_t *sp = str[s];
-        if (mode[s] != 2u)
-            continue;
-        bitc[0] += 33u + 32u;
-        if (kb_ok)
-            bitc2[0] += 33u + 32u;
-        for (i = 0u; i < h[s].used; i++)
-            bitc[i & 7u] += h[s].mlens[h[s].vals[i]];
-        if (kb_ok) {
-            for (i = 0u; i < h2[s].used; i++)
-                bitc2[i & 7u] += h2[s].mlens[h2[s].vals[i]];
-        }
-        { /* PERFENC5 H3: 8 scalar lane sums; same per-lane terms,
-           * u32 adds commute => identical bitc. READJ3: asc twin
-           * accumulated in the same pass when kb_ok. */
-            unsigned b0 = bitc[0], b1 = bitc[1], b2 = bitc[2], b3 = bitc[3];
-            unsigned b4 = bitc[4], b5 = bitc[5], b6 = bitc[6], b7 = bitc[7];
-            unsigned c0 = bitc2[0], c1 = bitc2[1], c2 = bitc2[2], c3 = bitc2[3];
-            unsigned c4 = bitc2[4], c5 = bitc2[5], c6 = bitc2[6], c7 = bitc2[7];
-            const uint8_t *ln = h[s].lens;
-            const uint8_t *ln2 = h2[s].lens;
-            size_t n8m = strn[s] & ~(size_t)7u;
-            if (kb_ok) {
-                for (i = 0u; (size_t)i < n8m; i += 8u) {
-                    b0 += ln[sp[i]];
-                    b1 += ln[sp[i + 1u]];
-                    b2 += ln[sp[i + 2u]];
-                    b3 += ln[sp[i + 3u]];
-                    b4 += ln[sp[i + 4u]];
-                    b5 += ln[sp[i + 5u]];
-                    b6 += ln[sp[i + 6u]];
-                    b7 += ln[sp[i + 7u]];
-                    c0 += ln2[sp[i]];
-                    c1 += ln2[sp[i + 1u]];
-                    c2 += ln2[sp[i + 2u]];
-                    c3 += ln2[sp[i + 3u]];
-                    c4 += ln2[sp[i + 4u]];
-                    c5 += ln2[sp[i + 5u]];
-                    c6 += ln2[sp[i + 6u]];
-                    c7 += ln2[sp[i + 7u]];
-                }
-            } else {
-                for (i = 0u; (size_t)i < n8m; i += 8u) {
-                    b0 += ln[sp[i]];
-                    b1 += ln[sp[i + 1u]];
-                    b2 += ln[sp[i + 2u]];
-                    b3 += ln[sp[i + 3u]];
-                    b4 += ln[sp[i + 4u]];
-                    b5 += ln[sp[i + 5u]];
-                    b6 += ln[sp[i + 6u]];
-                    b7 += ln[sp[i + 7u]];
-                }
-            }
-            bitc[0] = b0; bitc[1] = b1; bitc[2] = b2; bitc[3] = b3;
-            bitc[4] = b4; bitc[5] = b5; bitc[6] = b6; bitc[7] = b7;
-            bitc2[0] = c0; bitc2[1] = c1; bitc2[2] = c2; bitc2[3] = c3;
-            bitc2[4] = c4; bitc2[5] = c5; bitc2[6] = c6; bitc2[7] = c7;
-            for (; (size_t)i < strn[s]; i++)
-                bitc[i & 7u] += ln[sp[i]];
-            if (kb_ok) {
-                for (i = (unsigned)n8m; (size_t)i < strn[s]; i++)
-                    bitc2[i & 7u] += ln2[sp[i]];
-            }
-        }
-    }
     if (memo_bitc != NULL) {
-        /* R15-TL1-T2 S4-THREAD (ANSWER-r15-tl1-1-ADD1): consume the
-         * probe-published take bitc (same takes/subrange; takes
-         * immutable loop1->loop2, no new assumption: emit already
-         * mixes memo lanes + takes). bitc ADDS (stream bits already
-         * in); sufbits == take bitc (identical += sb from 0);
-         * sbb[j] = dsym[j]>>3 (dsym=(sb<<3)|low, slot order == di
-         * order); slot!=distc vacuous (same takes probe counted).
-         * Malloc-fail shape == stock (NULL sbb, continue, emit
-         * falls back to split_nc). */
         uint32_t j;
         if (ctx != NULL)
             ctx->sbb = (distc == 0u) ? NULL : (uint8_t *)malloc(distc);
-        for (k = 0u; k < 8u; k++) {
-            bitc[k] += memo_bitc[k];
+        for (k = 0u; k < 8u; k++)
             sufbits[k] = memo_bitc[k];
-        }
-        /* dsym non-NULL: h3_multi entry-guards it; memo path only
-         * runs there. di == distc validated at S4 entry. */
         if (ctx != NULL && ctx->sbb != NULL) {
             for (j = 0u; j < distc; j++)
                 ctx->sbb[j] = (uint8_t)(dsym[j] >> 3);
         }
     } else {
         uint32_t slot = 0u;
-        /* P17-PACK S-SBSTASH: stash sb per NEW take for emit. */
         if (ctx != NULL)
             ctx->sbb = (distc == 0u) ? NULL : (uint8_t *)malloc(distc);
         for (t = start; t < end; t++) {
@@ -26964,52 +27120,151 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
             sb = lzmesh_u3_sb_of(tk_dist(&toks[t]));
             if (ctx != NULL && ctx->sbb != NULL && slot < distc)
                 ctx->sbb[slot] = (uint8_t)sb;
-            bitc[slot % 8u] += sb;
             sufbits[slot % 8u] += sb;
             slot++;
         }
         if (slot != distc)
             return 0u;
     }
-    if (kb_ok) {
+    /* READJ6: exact-fo keep-best over per-stream candidate tables
+     * (stock desc/asc + qfloor desc/asc), scored by per-lane vectors
+     * from kb_cnt8. Stock-desc is always candidate 0; only strictly
+     * smaller fo replaces it, so block fo never grows vs stock. */
+    {
+        unsigned huf_idx[4];
+        unsigned nhuf = 0u, pass, ci;
+        uint32_t pl2;
+        unsigned iz2;
+        uint32_t best_fo;
+        uint8_t eidx[24];
+        for (s = 0u; s < 4u; s++) {
+            if (mode[s] != 2u)
+                continue;
+            huf_idx[nhuf++] = s;
+            chosen[s] = 0u;
+            for (ci = 0u; ci < ncand[s]; ci++)
+                lzmesh_r6_lanevec(kb_cnt8[s], &cand[s][ci], cand_lv[s][ci]);
+        }
         for (k = 0u; k < 8u; k++)
-            bitc2[k] += sufbits[k];
-    }
-    for (k = 0u; k < 8u; k++) {
-        laneb[k] = (bitc[k] + 7u) >> 3;
-        payload += laneb[k];
-    }
-    if (payload == 0u)
-        return 0u;
-    idxsz = lzmesh_pack1_index_pack(laneb, idx, (unsigned)sizeof idx);
-    if (idxsz == 0u)
-        return 0u;
-    if ((uint64_t)bo + (uint64_t)payload + (uint64_t)idxsz
-        > (uint64_t)0xFFFFu)
-        return 0u;
-    fo = bo + payload + idxsz;
-    if (kb_ok && kb_any) {
-        unsigned laneb2[8];
-        uint32_t payload2 = 0u;
-        unsigned idxsz2;
-        uint8_t idx2[24];
-        uint32_t fo2;
-        for (k = 0u; k < 8u; k++) {
-            laneb2[k] = (bitc2[k] + 7u) >> 3;
-            payload2 += laneb2[k];
+            bitc[k] = sufbits[k];
+        for (s = 0u; s < 4u; s++) {
+            if (mode[s] != 2u)
+                continue;
+            for (k = 0u; k < 8u; k++)
+                bitc[k] += cand_lv[s][0][k];
         }
-        idxsz2 = lzmesh_pack1_index_pack(laneb2, idx2,
-                                         (unsigned)sizeof idx2);
-        fo2 = bo + payload2 + idxsz2;
-        if (idxsz2 != 0u && fo2 < fo) {
-            memcpy(h, h2, sizeof h);
-            memcpy(bitc, bitc2, sizeof bitc);
-            memcpy(laneb, laneb2, sizeof laneb);
-            memcpy(idx, idx2, sizeof idx);
-            payload = payload2;
-            idxsz = idxsz2;
-            fo = fo2;
+        {
+            uint32_t part = lzmesh_r6_fo_part(bitc, &payload, &idxsz, eidx);
+            unsigned tb[8];
+            if (part == 0u)
+                return 0u;
+            if ((uint64_t)bo + (uint64_t)part > (uint64_t)0xFFFFu)
+                return 0u;
+            best_fo = bo + part;
+            /* Start from min(all-desc, all-asc): asc candidate per
+             * stream is ascidx[s] (0 when asc==desc). Descent below
+             * only improves, so fo never exceeds the readj3 tip
+             * pick (global desc/asc twin) either. */
+            for (k = 0u; k < 8u; k++)
+                tb[k] = sufbits[k];
+            for (s = 0u; s < 4u; s++) {
+                if (mode[s] != 2u)
+                    continue;
+                for (k = 0u; k < 8u; k++)
+                    tb[k] += cand_lv[s][ascidx[s]][k];
+            }
+            {
+                uint32_t part2 = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
+                if (part2 != 0u && bo + part2 < best_fo) {
+                    best_fo = bo + part2;
+                    for (s = 0u; s < 4u; s++) {
+                        if (mode[s] == 2u)
+                            chosen[s] = ascidx[s];
+                    }
+                    for (k = 0u; k < 8u; k++)
+                        bitc[k] = tb[k];
+                }
+            }
         }
+        if (nhuf <= 2u) {
+            unsigned total = 1u, combo;
+            for (s = 0u; s < nhuf; s++)
+                total *= ncand[huf_idx[s]];
+            for (combo = 0u; combo < total; combo++) {
+                unsigned tc[4];
+                unsigned tb[8];
+                unsigned tmpc = combo;
+                uint32_t part, ftry, pl2;
+                unsigned iz2, j;
+                for (k = 0u; k < 8u; k++)
+                    tb[k] = sufbits[k];
+                for (j = 0u; j < nhuf; j++) {
+                    unsigned ss2 = huf_idx[j];
+                    unsigned cc = (ncand[ss2] != 0u)
+                        ? (tmpc % ncand[ss2]) : 0u;
+                    tmpc = (ncand[ss2] != 0u) ? (tmpc / ncand[ss2]) : 0u;
+                    tc[j] = cc;
+                    for (k = 0u; k < 8u; k++)
+                        tb[k] += cand_lv[ss2][cc][k];
+                }
+                part = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
+                if (part == 0u)
+                    continue;
+                ftry = bo + part;
+                if (ftry < best_fo) {
+                    best_fo = ftry;
+                    for (j = 0u; j < nhuf; j++)
+                        chosen[huf_idx[j]] = tc[j];
+                }
+            }
+        } else {
+            for (pass = 0u; pass < 3u; pass++) {
+                for (s = 0u; s < nhuf; s++) {
+                    unsigned ss2 = huf_idx[s];
+                    unsigned cc;
+                    for (cc = 0u; cc < ncand[ss2]; cc++) {
+                        unsigned tb[8];
+                        uint32_t part, ftry, pl2;
+                        unsigned iz2;
+                        if (cc == chosen[ss2])
+                            continue;
+                        for (k = 0u; k < 8u; k++)
+                            tb[k] = bitc[k]
+                                  - cand_lv[ss2][chosen[ss2]][k]
+                                  + cand_lv[ss2][cc][k];
+                        part = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
+                        if (part == 0u)
+                            continue;
+                        ftry = bo + part;
+                        if (ftry < best_fo) {
+                            best_fo = ftry;
+                            chosen[ss2] = cc;
+                            for (k = 0u; k < 8u; k++)
+                                bitc[k] = tb[k];
+                        }
+                    }
+                }
+            }
+        }
+        for (k = 0u; k < 8u; k++)
+            bitc[k] = sufbits[k];
+        for (s = 0u; s < 4u; s++) {
+            if (mode[s] != 2u)
+                continue;
+            h[s] = cand[s][chosen[s]];
+            for (k = 0u; k < 8u; k++)
+                bitc[k] += cand_lv[s][chosen[s]][k];
+        }
+        {
+            uint32_t part = lzmesh_r6_fo_part(bitc, &payload, &idxsz, idx);
+            if (part == 0u)
+                return 0u;
+            fo = bo + part;
+            if (fo != best_fo)
+                return 0u; /* selection accounting: fail closed */
+        }
+        for (k = 0u; k < 8u; k++)
+            laneb[k] = (bitc[k] + 7u) >> 3;
     }
     if (!lzmesh_u4_comp_gates_ok(ds, bo, fo))
         return 0u;
