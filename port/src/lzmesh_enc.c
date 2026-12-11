@@ -14268,9 +14268,9 @@ static inline void p23_jw32w(uint32_t *arr, size_t idx,
  * (p23_jw8d is a pure set-1, the tbl-2 undo arm is dead), so marks
  * stay monotone exactly as with bytes. Span fills use the word-wise
  * range set (store fns never read l5vis, so hoisting the fill after
- * the store loop preserves values). vis remains 1B/pos: its clear
- * loops + backward-walk bit reads measured over the ST guardrail
- * (text16-e09/incomp16-e05) in scratch prototypes -- see REPORT. */
+ * the store loop preserves values). RAM7 supersedes the RAM3 vis
+ * note: vis[] is gone (landing lists, LZMESH_RAM7_LAND_CAP); the RAM3
+ * bit-pack rejection measured per-byte bit ops, not landing lists. */
 static inline int lzm_l5v_get(const unsigned char *b, size_t i)
 {
     return (int)((b[i >> 3] >> (i & 7u)) & 1u);
@@ -15865,6 +15865,14 @@ static void lzmesh_u37_recents_rep(uint32_t r[4], unsigned k) {
  * Widths/cascade untouched (E4/G6). */
 #define LZMESH_H1_WIN_L1 5u
 #define LZMESH_H1_WIN_GEN 8u
+/* RAM7: catchup landing scratch entries. The vis parameter (type kept
+ * unsigned char * for plumbing) carries this u32 array (alloc site in
+ * lzmesh_u37_build). Landing count bound: d=v-ins obeys
+ * d' = d+1+(d>>8) > d*257/256 for all d>=0 (d>>8 >= (d-255)/256), so
+ * from d=1 reaching DS_MAX (2^31) takes <= 1+ln(2^31)/ln(257/256)
+ * ~= 5513 steps < cap. Same landings, same backward-walk decisions:
+ * byte-identical (vis[] was pure per-catchup scratch over [ins,m)). */
+#define LZMESH_RAM7_LAND_CAP 16384u
 
 /* Direct store at visited pos (all tables). stored = S4 L1
  * once-bitmap (NULL off-L1): re-storing a chained pos links
@@ -15898,8 +15906,9 @@ lzmesh_h1_store_visit(int32_t *head, int32_t *prev,
 
 /* Match catch-up [ins, end), take [m, end): span forward (all tables)
  * from span_lo (m+1 when m direct-stored, m on challenger-win peek),
- * then gap backward (unvisited windowed-i only). vis = caller-owned
- * size bytes; marks visits in [ins, m). */
+ * then gap backward (unvisited windowed-i only). vis carries the
+ * RAM7 landing scratch (LZMESH_RAM7_LAND_CAP u32); visit landings in
+ * [ins, m) are regenerated into it per catchup. */
 /* R9-TEXT1-E3: L1-nowin span loops force-INLINE (reverses R8
  * noinline; 34.6k outline calls/rep on text-L1 at ~25 instr/call
  * saved vs ~25 instr parse growth. L1-only caller (catchup L1-nowin
@@ -15918,7 +15927,8 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
                               unsigned char *stored) {
     size_t v = ins, i, nextv;
     unsigned w = (level == 1) ? LZMESH_H1_WIN_L1 : LZMESH_H1_WIN_GEN;
-    size_t k;
+    uint32_t *land = (uint32_t *)(void *)vis; /* RAM7 landing scratch */
+    size_t nland = 0u;
     /* R6-MIX1 L1-nowin fast path: span only. The vis prologue is
      * unread when the gap walk is skipped (stock NOWIN return below);
      * vis is caller scratch no L1 path reads (i4/k2 windows are
@@ -15938,11 +15948,10 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
      * scratch: skip clear+mark+walk. Fails open (m<ins underflows to
      * a huge gap, running stock). */
     int win256 = (m - ins > 256u) ? 1 : 0;
-    if (win256) {
-        for (k = ins; k < m; k++)
-            vis[k] = 0u;
+    if (win256) { /* RAM7: landings list replaces vis[] marks (cap proof
+     * at LZMESH_RAM7_LAND_CAP; same set, same order). */
         while (v < m) {
-            vis[v] = 1u;
+            land[nland++] = (uint32_t)v;
             v += (size_t)1u + ((v - ins) >> 8);
         }
     }
@@ -15969,15 +15978,19 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
     if (!win256) /* P17-FINDER win256: no else-leg fires (see above) */
         return;
     /* R8 try-3: DEHOISTED to stock loop shape (D1 deletion kept). */
-    for (i = m; i > ins;) {
-        --i;
-        if (vis[i])
-            nextv = i;
-        else if (nextv - i <= (size_t)(w - 1u)) {
-            if (level == 1) { /* S2 MX link */
-                lzmesh_s2_mx_link(head, prev, src, size, i, hb);
-            } else {
-                lzmesh_u37_g6_store_big(big, src, size, i, hb);
+    {
+        size_t li = nland;
+        for (i = m; i > ins;) {
+            --i;
+            if (li != 0u && (size_t)land[li - 1u] == i) { /* RAM7 */
+                nextv = i;
+                li--;
+            } else if (nextv - i <= (size_t)(w - 1u)) {
+                if (level == 1) { /* S2 MX link */
+                    lzmesh_s2_mx_link(head, prev, src, size, i, hb);
+                } else {
+                    lzmesh_u37_g6_store_big(big, src, size, i, hb);
+                }
             }
         }
     }
@@ -16023,7 +16036,8 @@ static void lzmesh_i4_windows(int32_t *head, int32_t *prev,
                               const uint8_t *src, size_t size,
                               size_t ins, size_t m, unsigned hb) {
     size_t v = ins, i, nextv;
-    size_t k;
+    uint32_t *land = (uint32_t *)(void *)vis; /* RAM7 landing scratch */
+    size_t nland = 0u, li;
     (void)head;
     (void)prev;
     if (ins <= 1u) return; /* LG2-D: initial-entry windows */
@@ -16031,17 +16045,20 @@ static void lzmesh_i4_windows(int32_t *head, int32_t *prev,
      * else-leg; vis[] is pure scratch. */
     if (m - ins <= 256u)
         return;
-    for (k = ins; k < m; k++)
-        vis[k] = 0u;
+    /* RAM7: landings list replaces vis[] marks (cap proof at
+     * LZMESH_RAM7_LAND_CAP; same set/order as h1_catchup). */
     while (v < m) {
-        vis[v] = 1u;
+        land[nland++] = (uint32_t)v;
         v += (size_t)1u + ((v - ins) >> 8);
     }
     nextv = m;
+    li = nland;
     for (i = m; i > ins;) {
         --i;
-        if (vis[i])
+        if (li != 0u && (size_t)land[li - 1u] == i) { /* RAM7 */
             nextv = i;
+            li--;
+        }
         /* WA4-VISWIN5 (exactall-wa4): oracle L5 catch-up windows
          * store visited positions only (landings/span/peeks marked
          * in parse_L5 l5vis; cf. L9 WA4-VISWIN + FLOOD-GATE union).
@@ -16164,7 +16181,8 @@ static void p23_i4_windows(int32_t *head, int32_t *prev,
                               const uint8_t *src, size_t size,
                               size_t ins, size_t m, unsigned hb) {
     size_t v = ins, i, nextv;
-    size_t k;
+    uint32_t *land = (uint32_t *)(void *)vis; /* RAM7 landing scratch */
+    size_t nland = 0u, li;
     (void)head;
     (void)prev;
     if (ins <= 1u) return; /* LG2-D: initial-entry windows */
@@ -16172,17 +16190,20 @@ static void p23_i4_windows(int32_t *head, int32_t *prev,
      * else-leg; vis[] is pure scratch. */
     if (m - ins <= 256u)
         return;
-    for (k = ins; k < m; k++)
-        vis[k] = 0u;
+    /* RAM7: landings list replaces vis[] marks (cap proof at
+     * LZMESH_RAM7_LAND_CAP; same set/order as h1_catchup). */
     while (v < m) {
-        vis[v] = 1u;
+        land[nland++] = (uint32_t)v;
         v += (size_t)1u + ((v - ins) >> 8);
     }
     nextv = m;
+    li = nland;
     for (i = m; i > ins;) {
         --i;
-        if (vis[i])
+        if (li != 0u && (size_t)land[li - 1u] == i) { /* RAM7 */
             nextv = i;
+            li--;
+        }
         /* WA4-VISWIN5 (exactall-wa4): oracle L5 catch-up windows
          * store visited positions only (landings/span/peeks marked
          * in parse_L5 l5vis; cf. L9 WA4-VISWIN + FLOOD-GATE union).
@@ -17045,15 +17066,15 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
                               const lzmesh_i5_mode *md) {
     size_t v = ins, i, nextv;
     unsigned w = (level == 1) ? LZMESH_H1_WIN_L1 : LZMESH_H1_WIN_GEN;
-    size_t k;
+    uint32_t *land = (uint32_t *)(void *)vis; /* RAM7 landing scratch */
+    size_t nland = 0u;
     /* P17-FINDER win256 (same proof as h1_catchup): gap<=256 takes no
-     * else-leg; vis[] is pure scratch. */
+     * else-leg; vis[] is pure scratch. RAM7: landings list (cap proof
+     * at LZMESH_RAM7_LAND_CAP). */
     int win256 = (m - ins > 256u) ? 1 : 0;
     if (win256) {
-        for (k = ins; k < m; k++)
-            vis[k] = 0u;
         while (v < m) {
-            vis[v] = 1u;
+            land[nland++] = (uint32_t)v;
             v += (size_t)1u + ((v - ins) >> 8);
         }
     }
@@ -17069,11 +17090,14 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
     nextv = m;
     if (!win256) /* P17-FINDER win256: no else-leg fires (see above) */
         return;
+    {
+        size_t li = nland;
     for (i = m; i > ins;) {
         --i;
-        if (vis[i])
+        if (li != 0u && (size_t)land[li - 1u] == i) { /* RAM7 */
             nextv = i;
-        else if (nextv - i <= (size_t)(w - 1u)) {
+            li--;
+        } else if (nextv - i <= (size_t)(w - 1u)) {
             if (level == 1) {
                 lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
             /* WA4-VISWIN (exactall-wa4): oracle catch-up windows
@@ -17091,6 +17115,7 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
                 big[s] = (uint32_t)i;
             }
         }
+    }
     }
 }
 
@@ -30528,9 +30553,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         tokcap_cur = size;
     toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
     /* RAM2: emit lanes are grow-on-demand (lzmesh_emit_ensure at
-     * every probe/h3_multi site); vis stays span-sized (pos-indexed
-     * parse scratch, size+mt_prime <= parse span). */
-    vis = (unsigned char *)malloc(size + mt_prime);
+     * every probe/h3_multi site). RAM7: vis allocation is now the
+     * fixed landing scratch (LZMESH_RAM7_LAND_CAP u32; vis param
+     * plumbing unchanged, cast at the four catchup bodies). */
+    vis = (unsigned char *)malloc((size_t)LZMESH_RAM7_LAND_CAP
+                                  * sizeof(uint32_t));
     if (toks == NULL || vis == NULL)
         goto out;
     if (level == 1) {
