@@ -49,7 +49,9 @@
 #define PIN_XQ_NF_TILE2M_E05 149972u
 
 /* Untouched-level exact pins on the fire fixture. PERFRATIO3
- * re-pins (was oracle-identical sizes). */
+ * re-pins (was oracle-identical sizes).
+ * READJ12: fire-e00 pin== -> pin<= (u35 keep-best shrinks
+ * 3544581->3544567; roundtrip-checked by test_pin_le). */
 #define PIN_XQ_FIRE_E00 3544581u
 #define PIN_XQ_FIRE_E01 333995u
 #define PIN_XQ_FIRE_E09 298722u
@@ -347,8 +349,9 @@ int main(void)
 		    PIN_XQ_NF_HTML8M_E05);
 	test_pin_le(tile2m, n2m, 0xE05, "nf-tile2m-e05",
 		    PIN_XQ_NF_TILE2M_E05);
-	/* Untouched-level exact pins on the fire fixture. */
-	test_pin_eq(tile5m, n5m, 0xE00, "fire-e00", PIN_XQ_FIRE_E00);
+	/* Untouched-level exact pins on the fire fixture.
+	 * READJ12: e00 pin== -> pin<= (u35 keep-best shrink). */
+	test_pin_le(tile5m, n5m, 0xE00, "fire-e00", PIN_XQ_FIRE_E00);
 	/* PERFRATIO2B: was exact pin; e01 byte-exact dropped (owner
 	 * regime) -> port-decoder extraction (roundtrip_ok; Apple
 	 * oracle_probe extraction verified at lane acceptance) +

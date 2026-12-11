@@ -3388,6 +3388,114 @@ static int lzmesh_mt_long_period_info(const uint8_t *src, size_t n,
     return found;
 }
 
+/* READJ12: run-heavy detection for the MT size gate. Sampled
+ * probes (~4096) with a forward same-byte run >=64 (byte 0
+ * excluded: sparse/zero backgrounds are long zero runs). Census
+ * runs inputs measure 99-100% hits; every other >=8MiB census
+ * class measures 0%. Chunked loses ~100B/chunk on run inputs
+ * (chunk-local block/Huffman restart; runs-16MiB +399B), stitch
+ * merge recovers it (measured <= Apple). Deterministic, O(probes). */
+static int lzmesh_mt_run_heavy(const uint8_t *src, size_t n) {
+    size_t step, tot = 0u, hits = 0u, i;
+    if (src == NULL || n < 4096u)
+        return 0;
+    step = n / 4096u;
+    if (step < 1u)
+        step = 1u;
+    for (i = step / 2u; i < n; i += step) {
+        uint8_t b = src[i];
+        size_t j = i + 1u, lim = i + 64u;
+        tot++;
+        if (b == 0u)
+            continue;
+        if (lim > n)
+            lim = n;
+        while (j < lim && src[j] == b)
+            j++;
+        if (j - i >= 64u)
+            hits++;
+    }
+    return tot >= 1024u && hits * 2u > tot;
+}
+
+/* READJ12: fragment-pool detection for the MT size gate (e05/e09
+ * only, caller-gated). Inputs built from shuffled repeats of a
+ * small pool of fragments (census pool-16MiB: 64 x 4KiB words
+ * blocks, random order): no single lag passes the long-period
+ * screen, and chunk-local parses lose fragment matches at
+ * distances beyond the prime window (chunked +17983B over Apple;
+ * whole-stream -5465B). Signature: sampled 32B windows (stride
+ * 4096, >=8 distinct bytes for entropy) repeating an earlier
+ * sampled window at distance >=1MiB, first occurrence kept.
+ * Census: pool 92%; periodic/longrep classes (88-98%) return in
+ * earlier detectors; all other classes <=2% or ineligible
+ * (sparse/runs windows have <8 distinct bytes). */
+static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
+    enum { WIN = 32 };
+    size_t stride = 4096u, nsamp, tsize, tmask, i;
+    uint64_t *thash;
+    uint32_t *tpos;
+    size_t elig = 0u, hits = 0u;
+    if (src == NULL || n < (size_t)(2u << 20))
+        return 0;
+    while (n / stride > 131072u)
+        stride <<= 1u;
+    nsamp = n / stride;
+    tsize = 65536u;
+    while (tsize < nsamp * 2u && tsize < (size_t)(1u << 18))
+        tsize <<= 1u;
+    tmask = tsize - 1u;
+    thash = (uint64_t *)calloc(tsize, sizeof *thash);
+    tpos = (uint32_t *)calloc(tsize, sizeof *tpos);
+    if (thash == NULL || tpos == NULL) {
+        free(thash);
+        free(tpos);
+        return 0;
+    }
+    for (i = 0u; i + (size_t)WIN <= n; i += stride) {
+        uint64_t mask[4] = { 0u, 0u, 0u, 0u };
+        unsigned nd = 0u, k2;
+        uint64_t h, slot;
+        for (k2 = 0u; k2 < (unsigned)WIN; k2++) {
+            uint8_t by = src[i + (size_t)k2];
+            uint64_t bit = 1ull << (by & 63u);
+            unsigned w = by >> 6;
+            if ((mask[w] & bit) == 0u) {
+                mask[w] |= bit;
+                nd++;
+            }
+        }
+        if (nd < 8u)
+            continue;
+        elig++;
+        h = lzmesh_mt_win32_hash(src + i) | 1u;
+        slot = (size_t)h & tmask;
+        for (;;) {
+            uint64_t cur = thash[slot];
+            if (cur == 0u) {
+                thash[slot] = h;
+                tpos[slot] = (uint32_t)i;
+                break;
+            }
+            if (cur == h) {
+                if (i - (size_t)tpos[slot] >= (size_t)(1u << 20))
+                    hits++;
+                break; /* first occurrence kept */
+            }
+            slot = (slot + 1u) & tmask;
+        }
+        /* Early reject: pool signature is ~92% throughout the
+         * stream; <50% hits after 1024 eligible samples cannot
+         * reach the 75% gate on census-class inputs. Keeps the
+         * scan cost negligible on non-pool inputs (words-16MiB). */
+        if (elig >= 1024u && hits * 2u < elig)
+            break;
+    }
+    free(thash);
+    free(tpos);
+    return elig >= 1024u && hits * 100u >= elig * 75u;
+}
+
 /* RAM11 C2: geometry with routing-class outputs (1 periodic,
  * 2 long-period, 3 long-repeat; mean/gcd from the long-period
  * detector for the pool signature). Same returns as stock. */
@@ -3428,6 +3536,15 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
             *cls_out = 2;
         return n;
     }
+    /* READJ12 cls=4: fragment-pool inputs route whole-stream at
+     * e05/e09 (detector doc above). e01 stays chunked (measured
+     * -682KiB vs Apple there); e00 untouched (clean). */
+    if ((level_bare == 5 || level_bare == 9)
+        && lzmesh_mt_pool_frag(src, n)) {
+        if (cls_out != NULL)
+            *cls_out = 4;
+        return n;
+    }
     chunk = n / 32u;
     if (chunk < cmin)
         chunk = cmin;
@@ -3445,6 +3562,14 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
     if (lzmesh_mt_long_repeat(src, n)) {
         if (cls_out != NULL)
             *cls_out = 3;
+        return n;
+    }
+    /* READJ12 cls=5: run-heavy inputs un-route to stitch in the
+     * dispatch (like cls=1): stitch merge recovers the chunked
+     * loss while staying MT; stitch decline falls back whole. */
+    if (level_bare != 0 && lzmesh_mt_run_heavy(src, n)) {
+        if (cls_out != NULL)
+            *cls_out = 5;
         return n;
     }
     if (level_bare == 0) {
@@ -3816,6 +3941,8 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             if (level_bare != 0 && chunk != 0u && chunk >= src_size) {
                 if (cls == 1)
                     stitch_want = 1;
+                else if (cls == 5)
+                    stitch_want = 1; /* READJ12: run-heavy -> stitch */
                 else if (cls == 2 && level_bare != 9
                          && mean_pm >= 960u && mean_pm < 990u
                          && gcd_d < (size_t)(1u << 20))
@@ -11226,21 +11353,150 @@ static int lzmesh_u35_canon_fast(const uint8_t *lens, const unsigned cnt[11],
     return 1;
 }
 
-static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
-                           uint8_t *lens, uint16_t *codes,
-                           uint8_t *mlens, uint16_t *mcodes, uint8_t *vals,
-                           unsigned *used, unsigned *bitc, uint64_t *ctot,
-                           uint64_t *data, unsigned *tot_b, unsigned ncap,
-                           const uint32_t *cnt8) {
+/* READJ12 fwd (defined at g1 section below): q-floor length
+ * multiset for the u35 keep-best candidate pool. */
+static int lzmesh_g1_qfloor_lens(const uint32_t *freq, size_t n,
+                                 uint8_t *lens);
+
+/* READJ12: u35_tryq finish extracted verbatim (canon -> bitmap ->
+ * gather -> meta -> bitc -> rollback -> layout) so the keep-best
+ * loop can score alternative tables. fcnt_in != NULL selects the
+ * PERFE00C fast arm (canon_fast + fcnt mfreq), stock cand0 only;
+ * all other candidates take the pack1_canon arm. Returns 1 with
+ * *tot_b_out = fo+11 (score), 0 decline (same gates as stock). */
+static int lzmesh_u35_tryq_finish(const uint8_t *s, size_t n,
+                                  const uint32_t *freq, uint8_t *lens,
+                                  const unsigned *fcnt_in,
+                                  unsigned fast_live,
+                                  const uint32_t *cnt8, unsigned ncap,
+                                  uint16_t *codes, uint8_t *mlens,
+                                  uint16_t *mcodes, uint8_t *vals,
+                                  unsigned *used_out, unsigned *bitc,
+                                  uint64_t *ctot_out, uint64_t *data_out,
+                                  unsigned *tot_b_out)
+{
     uint32_t mfreq[11];
     uint32_t bm = 0u;
     uint32_t lenB, lenC, modes, bo, fo;
     unsigned laneb[8], idxsz;
     uint8_t idxbuf[24], lenb5[5];
     unsigned u, i, k, nz;
+    uint64_t tot = 0u, dbits = 0u;
+    if (fcnt_in != NULL) {
+        if (!lzmesh_u35_canon_fast(lens, fcnt_in, codes))
+            return 0;
+    } else if (!lzmesh_pack1_canon(lens, 256u, codes, 10u))
+        return 0;
+    if (!lzmesh_pack1_bitmap(lens, &bm))
+        return 0;
+    u = lzmesh_pack1_gather(lens, bm, vals);
+    if (u == 0u || u > 256u || (u & 7u) != 0u)
+        return 0;
+    for (i = 0u; i < 11u; i++)
+        mfreq[i] = 0u;
+    if (fcnt_in != NULL) {
+        unsigned L;
+        mfreq[0] = u - fast_live;
+        for (L = 1u; L <= 10u; L++)
+            mfreq[L] = fcnt_in[L];
+    } else {
+        for (i = 0u; i < u; i++) {
+            if (vals[i] > 10u)
+                return 0;
+            mfreq[vals[i]]++;
+        }
+    }
+    nz = 0u;
+    for (i = 0u; i < 11u; i++)
+        if (mfreq[i] != 0u)
+            nz++;
+    if (nz < 2u) {
+        if (nz != 1u || mfreq[0] != 0u)
+            return 0;
+        mfreq[0] = 1u;
+        nz = 2u;
+    }
+    if (lzmesh_qm_meta_build(mfreq, u, mlens) == 0)
+        return 0;
+    if (!lzmesh_pack1_canon(mlens, 11u, mcodes, 5u))
+        return 0;
+    for (k = 0u; k < 8u; k++)
+        bitc[k] = 0u;
+    bitc[0] = 33u + 32u; /* meta + bitmap, no-align (h1-PROVEN) */
+    for (i = 0u; i < u; i++)
+        bitc[i & 7u] += mlens[vals[i]];
+    {
+        uint64_t mbits = 0u, fbits = 0u;
+        unsigned f;
+        for (i = 0u; i < u; i++)
+            mbits += mlens[vals[i]];
+        for (f = 0u; f < 256u; f++)
+            fbits += (uint64_t)freq[f] * (uint64_t)lens[f];
+        if (65u + mbits + fbits >= (uint64_t)8u * (uint64_t)n)
+            return 0;
+        dbits = fbits;
+    }
+    if (cnt8 != NULL) {
+        unsigned kk, ss;
+        for (kk = 0u; kk < 8u; kk++) {
+            const uint32_t *ck = cnt8 + kk * 256u;
+            uint64_t acc = 0u;
+            for (ss = 0u; ss < 256u; ss++)
+                acc += (uint64_t)ck[ss] * (uint64_t)lens[ss];
+            bitc[kk] += (unsigned)acc;
+        }
+    } else {
+        unsigned n8 = (unsigned)n, m8 = n8 & ~7u;
+        uint8_t L0, L1, L2, L3, L4, L5, L6, L7;
+        for (i = 0u; i < m8; i += 8u) {
+            L0 = lens[s[i]];
+            L1 = lens[s[i + 1u]];
+            L2 = lens[s[i + 2u]];
+            L3 = lens[s[i + 3u]];
+            L4 = lens[s[i + 4u]];
+            L5 = lens[s[i + 5u]];
+            L6 = lens[s[i + 6u]];
+            L7 = lens[s[i + 7u]];
+            bitc[0] += L0;
+            bitc[1] += L1;
+            bitc[2] += L2;
+            bitc[3] += L3;
+            bitc[4] += L4;
+            bitc[5] += L5;
+            bitc[6] += L6;
+            bitc[7] += L7;
+        }
+        for (i = m8; i < n8; i++) {
+            L0 = lens[s[i]];
+            bitc[i & 7u] += L0;
+        }
+    }
+    for (k = 0u; k < 8u; k++) {
+        if (bitc[k] == 0u)
+            return 0; /* empty lane: shape unowned */
+        tot += bitc[k];
+    }
+    if (!lzmesh_u35_layout_inner(n, bitc, &lenB, &lenC, &modes,
+                                 &bo, &fo, laneb, idxbuf,
+                                 (unsigned)sizeof idxbuf, lenb5, &idxsz,
+                                 ncap, 0))
+        return 0;
+    *used_out = u;
+    *ctot_out = tot;
+    *data_out = dbits;
+    *tot_b_out = (unsigned)(fo + 11u);
+    return 1;
+}
+
+static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
+                           uint8_t *lens, uint16_t *codes,
+                           uint8_t *mlens, uint16_t *mcodes, uint8_t *vals,
+                           unsigned *used, unsigned *bitc, uint64_t *ctot,
+                           uint64_t *data, unsigned *tot_b, unsigned ncap,
+                           const uint32_t *cnt8) {
     unsigned fcnt[11], fast_live = 0u;
     int fast_done = 0;
-    uint64_t tot = 0u, dbits = 0u;
+    int r12_pr3 = 0; /* READJ12: pr3 arm fired (qfloor candidates) */
     { /* D3 H5DEEP q-floor (HINT-H5DEEP-R1 stage 2; black-box 53/53
        * skeletons incl fd7 no-5s): q=(n>>w)+1, lift nonzero counts
        * below q, PM@10; any depth>w doubles q and rebuilds. w is
@@ -11255,8 +11511,10 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
          * (unsym <= 64, retuned gate); stock below otherwise.
          * Rank-assign after this block re-deals the length
          * multiset by original-freq rank in both arms. */
-        if (lzmesh_pr3_exact10(freq, unsym, lens))
+        if (lzmesh_pr3_exact10(freq, unsym, lens)) {
             pr3_done = 1;
+            r12_pr3 = 1;
+        }
         if (!pr3_done) {
         /* PERFE00C: single-sort fast solve (identical lens + multiset
          * to the stock loop below); stock runs verbatim on decline. */
@@ -11303,137 +11561,69 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
     }
     if (!fast_done)
         lzmesh_u35_rank_assign(freq, lens, 0); /* C2b+H5DEEP-5: orig-freq order */
-    if (fast_done) {
-        if (!lzmesh_u35_canon_fast(lens, fcnt, codes))
-            return 0;
-    } else if (!lzmesh_pack1_canon(lens, 256u, codes, 10u))
-        return 0;
-    if (!lzmesh_pack1_bitmap(lens, &bm))
-        return 0;
-    u = lzmesh_pack1_gather(lens, bm, vals);
-    if (u == 0u || u > 256u || (u & 7u) != 0u)
-        return 0;
-    for (i = 0u; i < 11u; i++)
-        mfreq[i] = 0u;
-    if (fast_done) {
-        /* PERFE00C: vals holds each live len once plus 0 for dead syms
-         * in present groups: mfreq[0] = u - live, mfreq[L>=1] = cnt[L]
-         * (lens <= 10 by construction; stock loop checks the same). */
-        unsigned L;
-        mfreq[0] = u - fast_live;
-        for (L = 1u; L <= 10u; L++)
-            mfreq[L] = fcnt[L];
-    } else {
-        for (i = 0u; i < u; i++) {
-            if (vals[i] > 10u)
-                return 0;
-            mfreq[vals[i]]++;
+    { /* READJ12 keep-best: stock-desc (cand0: exact stock finish via
+       * helper, hard-decline semantics preserved) + asc flip +
+       * (pr3 arm only) qfloor desc/asc, scored by exact tot_b
+       * (fo+11); strictly smaller replaces, so the result never
+       * grows vs stock. Mirrors READJ6 for the u35/e00 twin, which
+       * previously took a single desc table (sparse-8MiB-e00 +5B:
+       * pr3-multiset blocks where qfloor/asc deals match Apple). */
+        uint8_t cand[4][256];
+        uint16_t tcodes[256], tmcodes[11];
+        uint8_t tmlens[11], tvals[256];
+        unsigned tbitc[8], tused, ttotb, best_totb = 0u, ncand = 0u, ci;
+        uint64_t tctot, tdata;
+        memcpy(cand[0], lens, 256u);
+        ncand = 1u;
+        memcpy(cand[1], cand[0], 256u);
+        lzmesh_u35_rank_assign(freq, cand[1], 1);
+        if (memcmp(cand[1], cand[0], 256u) != 0)
+            ncand = 2u;
+        if (r12_pr3) {
+            uint8_t qlens[256];
+            int asc2;
+            if (lzmesh_g1_qfloor_lens(freq, n, qlens)) {
+                for (asc2 = 0; asc2 < 2 && ncand < 4u; asc2++) {
+                    uint8_t tmp[256];
+                    unsigned dup = 0u, cc;
+                    memcpy(tmp, qlens, 256u);
+                    lzmesh_u35_rank_assign(freq, tmp, asc2);
+                    for (cc = 0u; cc < ncand; cc++)
+                        if (memcmp(tmp, cand[cc], 256u) == 0)
+                            dup = 1u;
+                    if (!dup)
+                        memcpy(cand[ncand++], tmp, 256u);
+                }
+            }
         }
-    }
-    nz = 0u;
-    for (i = 0u; i < 11u; i++)
-        if (mfreq[i] != 0u)
-            nz++;
-    if (nz < 2u) {
-        /* R6-A5 (E-B6 degenerate meta): oracle pads singleton mfreq
-         * with a phantom 0 (cyc08-PROVEN: mfreq{6:64} -> mlens{0:1,
-         * 6:1}, vals cost 1 bit each, NOT 0). Fully-packed groups
-         * only (off-corpus); nz==1 sole is always nonzero here. */
-        if (nz != 1u || mfreq[0] != 0u)
-            return 0;
-        mfreq[0] = 1u;
-        nz = 2u;
-    }
-    { /* QM-D1 single build on raw mfreq (replaces D3 large-alpha +
-       * FAM-N/J2-RSD + qm ladder/5-clause + E6 liftgap stack, all
-       * deleted per HINT-QM-R2 D1+D10; 766/766 oracle-exact). */
-        if (lzmesh_qm_meta_build(mfreq, u, mlens) == 0)
-            return 0;
-    }
-    if (!lzmesh_pack1_canon(mlens, 11u, mcodes, 5u))
-        return 0;
-    for (k = 0u; k < 8u; k++)
-        bitc[k] = 0u;
-    bitc[0] = 33u + 32u; /* meta + bitmap, no-align (h1-PROVEN) */
-    for (i = 0u; i < u; i++)
-        bitc[i & 7u] += mlens[vals[i]];
-    { /* R2-STORE V2c: rollback-early. tot is exactly 65 + meta +
-       * data regardless of accumulation order (all sums commute):
-       * data bits from freq (O(256)) + meta bits re-summed here
-       * equal the O(n) loop's dbits + lane sums bit-for-bit, so a
-       * tot>=8n verdict now returns BEFORE the O(n) bitc loop.
-       * Decline blocks skip the loop; keep blocks pay O(256). */
-        uint64_t mbits = 0u, fbits = 0u;
-        unsigned f;
-        for (i = 0u; i < u; i++)
-            mbits += mlens[vals[i]];
-        for (f = 0u; f < 256u; f++)
-            fbits += (uint64_t)freq[f] * (uint64_t)lens[f];
-        if (65u + mbits + fbits >= (uint64_t)8u * (uint64_t)n)
-            return 0;
-        /* R13-L0RES-D2b: V2c's fbits == V2d's dbits bit-for-bit (same
-         * freq-weighted sum, R12-proven comment above); keep-path
-         * reuses it, V2d drops its accumulation (lanes only). */
-        dbits = fbits;
-    }
-    if (cnt8 != NULL) {
-        /* PERFE00B: per-lane bit sums from the mod-8 class counts:
-         * bitc[k] += sum_s cnt8[k][s]*lens[s], exactly the data-bit
-         * sum of lane k (sum_{i==k (mod 8)} lens[s[i]]; integer sums
-         * commute, lens==0 terms contribute 0). Identical bitc =>
-         * identical layout + emitted bytes; skips the O(n) V2d
-         * recount on the n>=1024 lengths path (stock loop below
-         * retained for the n<1024 path, where cnt8 is NULL). */
-        unsigned kk, ss;
-        for (kk = 0u; kk < 8u; kk++) {
-            const uint32_t *ck = cnt8 + kk * 256u;
-            uint64_t acc = 0u;
-            for (ss = 0u; ss < 256u; ss++)
-                acc += (uint64_t)ck[ss] * (uint64_t)lens[ss];
-            bitc[kk] += (unsigned)acc;
+        for (ci = 0u; ci < ncand; ci++) {
+            const unsigned *fcntp =
+                (ci == 0u && fast_done) ? fcnt : NULL;
+            if (!lzmesh_u35_tryq_finish(s, n, freq, cand[ci], fcntp,
+                                        fast_live, cnt8, ncap,
+                                        tcodes, tmlens, tmcodes, tvals,
+                                        &tused, tbitc, &tctot, &tdata,
+                                        &ttotb)) {
+                if (ci == 0u)
+                    return 0; /* stock decline semantics */
+                continue;
+            }
+            if (ci == 0u || ttotb < best_totb) {
+                memcpy(lens, cand[ci], 256u);
+                memcpy(codes, tcodes, sizeof tcodes);
+                memcpy(mlens, tmlens, sizeof tmlens);
+                memcpy(mcodes, tmcodes, sizeof tmcodes);
+                memcpy(vals, tvals, sizeof tvals);
+                memcpy(bitc, tbitc, sizeof tbitc);
+                *used = tused;
+                *ctot = tctot;
+                *data = tdata;
+                *tot_b = ttotb;
+                best_totb = ttotb;
+            }
         }
-    } else { /* R2-STORE V2d: x8 lane unroll + single lens lookup per byte
-       * (the two lens[s[i]] reads are one value; dbits sum commutes). */
-        unsigned n8 = (unsigned)n, m8 = n8 & ~7u;
-        uint8_t L0, L1, L2, L3, L4, L5, L6, L7;
-        for (i = 0u; i < m8; i += 8u) {
-            L0 = lens[s[i]];
-            L1 = lens[s[i + 1u]];
-            L2 = lens[s[i + 2u]];
-            L3 = lens[s[i + 3u]];
-            L4 = lens[s[i + 4u]];
-            L5 = lens[s[i + 5u]];
-            L6 = lens[s[i + 6u]];
-            L7 = lens[s[i + 7u]];
-            bitc[0] += L0;
-            bitc[1] += L1;
-            bitc[2] += L2;
-            bitc[3] += L3;
-            bitc[4] += L4;
-            bitc[5] += L5;
-            bitc[6] += L6;
-            bitc[7] += L7;
-        }
-        for (i = m8; i < n8; i++) {
-            L0 = lens[s[i]];
-            bitc[i & 7u] += L0;
-        }
+        return 1;
     }
-    for (k = 0u; k < 8u; k++) {
-        if (bitc[k] == 0u)
-            return 0; /* empty lane: shape unowned */
-        tot += bitc[k];
-    }
-    if (!lzmesh_u35_layout_inner(n, bitc, &lenB, &lenC, &modes,
-                                 &bo, &fo, laneb, idxbuf,
-                                 (unsigned)sizeof idxbuf, lenb5, &idxsz,
-                                 ncap, 0))
-        return 0;
-    *used = u;
-    *ctot = tot;
-    *data = dbits;
-    *tot_b = (unsigned)(fo + 11u);
-    return 1;
 }
 
 /* Lengths + codes + vals + per-lane bit counts. Caller bufs: lens[256],
@@ -23101,10 +23291,16 @@ static int lzmesh_huf_select_core(
                 }
             }
         }
-        if (nhuf <= 2u) {
-            unsigned total = 1u, combo;
-            for (s = 0u; s < nhuf; s++)
-                total *= ncand[huf_idx[s]];
+        /* READJ12: exhaustive whenever the combo product is small
+         * (was nhuf<=2 only): 3-stream blocks (e.g. mixed16385-e01:
+         * tok/len/dist) stuck in coordinate descent at a local
+         * optimum 1B over Apple (per-stream flips only pay combined).
+         * Strictly-smaller replaces, so fo never grows vs stock. */
+        unsigned r12_total = 1u;
+        for (s = 0u; s < nhuf; s++)
+            r12_total *= ncand[huf_idx[s]];
+        if (r12_total <= 64u) {
+            unsigned total = r12_total, combo;
             for (combo = 0u; combo < total; combo++) {
                 unsigned tc[4];
                 unsigned tb[8];
@@ -30489,6 +30685,14 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
         job.chunks[ci].cl = want;
         if (job.chunks[ci].off + job.chunks[ci].cl > n)
             job.chunks[ci].cl = n - job.chunks[ci].off;
+    }
+    /* READJ12: merge a tiny tail chunk into the previous chunk
+     * instead of declining the whole stitch (r10 parse declines
+     * cl<4; runs-8388609 geo leaves a 1B tail -> stitch declined
+     * -> stock chunked +182B over Apple). */
+    if (job.nch >= 2u && job.chunks[job.nch - 1u].cl < 4096u) {
+        job.chunks[job.nch - 2u].cl += job.chunks[job.nch - 1u].cl;
+        job.nch--;
     }
     atomic_init(&job.next, 0u);
     if (workers > 1) {
