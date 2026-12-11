@@ -29131,6 +29131,34 @@ typedef struct {
     _Atomic size_t next;
 } lzmesh_r10_job;
 
+/* h3_split memo reset (mirrors lzmesh_u37_build entry): drop a
+ * memo set owned by a previous workspace/allocator mode and
+ * scope the memo to this encode (gen++). */
+static void lzmesh_r10_memo_reset(void)
+{
+    if (lzmesh_h3_memo_pre != NULL || lzmesh_h3_memo_post != NULL
+        || lzmesh_h3_memo_blks != NULL) {
+        int cur_kind = lzm_ws_cur != NULL ? 2 : 1;
+        int stale = lzmesh_h3_memo_owner_kind != cur_kind
+            || (cur_kind == 2
+                && lzmesh_h3_memo_owner_ws != lzm_ws_cur);
+        if (stale) {
+            if (lzmesh_h3_memo_owner_kind == 1) {
+                free(lzmesh_h3_memo_pre);
+                free(lzmesh_h3_memo_post);
+                free(lzmesh_h3_memo_blks);
+            }
+            lzmesh_h3_memo_pre = NULL;
+            lzmesh_h3_memo_post = NULL;
+            lzmesh_h3_memo_blks = NULL;
+            lzmesh_h3_memo_valid = 0;
+            lzmesh_h3_memo_owner_kind = 0;
+            lzmesh_h3_memo_owner_ws = NULL;
+        }
+    }
+    lzmesh_h3_memo_gen++;
+}
+
 /* Exact emit-size measure of a pristine toks stream over
  * (src, cl) via stock split (f1=1) + NULL-dst multi query.
  * Optionally returns the split block cuts (malloced). */
@@ -29199,6 +29227,7 @@ static size_t lzmesh_r10_parse_chunk0_L5(const uint8_t *src, size_t cl,
     lzmesh_emit_bufs eb;
     size_t fx[LZMESH_FIX3_MAXCUT];
     size_t fxn = 0u, ntok = 0u;
+    lzmesh_r10_memo_reset();
     memset(&eb, 0, sizeof eb);
     lzmesh_zedge_lazy_init(src, cl, &ze);
     fxn = lzmesh_fix3_cuts(src, cl, fx, (size_t)LZMESH_FIX3_MAXCUT);
@@ -29789,7 +29818,7 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
             uint32_t dist = tk_dist(&merged[vt]);
             if (dist == 0u || ms < (size_t)dist || ms + ml > n
                 || lzmesh_u37_extend(src, n, ms, ms - (size_t)dist,
-                                     ml) < ml) {
+                                     0u) < ml) {
                 if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
                     fprintf(stderr, "R10 VALIDATE-FAIL tok=%zu ms=%zu ml=%u dist=%u isn=%u slot=%u lit=%u cov2=%zu\n",
                             vt, ms, ml, dist, tk_is_new(&merged[vt]),
@@ -29799,6 +29828,11 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                 break;
             }
             cov2 = ms + ml;
+            if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 2u
+                && ms >= 15000u && ms <= 20000u)
+                fprintf(stderr, "R10 tok=%zu ms=%zu ml=%u dist=%u isn=%u slot=%u lit=%u\n",
+                        vt, ms, ml, dist, tk_is_new(&merged[vt]),
+                        tk_slot(&merged[vt]), tk_litrun(&merged[vt]));
         }
         if (!fail && cov2 + vtr != n) {
             if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
@@ -29842,6 +29876,7 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
         }
         /* Emit: stock global split + multi (v1 full re-cut). */
         {
+            lzmesh_r10_memo_reset();
             lzmesh_zedge_t ze;
             lzmesh_emit_bufs eb;
             size_t fx_cuts[LZMESH_FIX3_MAXCUT];
@@ -32323,11 +32358,11 @@ static size_t lzmesh_r10_chunk0_online(const uint8_t *src, size_t size,
                 }
                 if (ms_a >= (size_t)dist
                     && lzmesh_u37_extend(src, size, ms_a,
-                                         ms_a - (size_t)dist, ml) >= ml) {
+                                         ms_a - (size_t)dist, 0u) >= ml) {
                     /* globrun reading verifies: keep mutated value */
                 } else if (ms_b >= (size_t)dist
                     && lzmesh_u37_extend(src, size, ms_b,
-                                         ms_b - (size_t)dist, ml) >= ml) {
+                                         ms_b - (size_t)dist, 0u) >= ml) {
                     tk_set_litrun(&toks[idx], (uint32_t)(ms_b - cov));
                 } else {
                     bad = 1;
