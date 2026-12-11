@@ -3159,7 +3159,32 @@ static int lzmesh_u9_is_run(const uint8_t *src, size_t size) {
     if (src == NULL || size == 0u)
         return 0;
     v = src[0];
-    for (i = 1u; i < size; i++)
+    i = 1u;
+    /* Word-parallel scan (PERFE00B, was scalar byte loop): 16B NEON
+     * broadcast-XOR chunks, then 8B SWAR broadcast-compare, then
+     * scalar tail. Same boolean on every input (1 iff all bytes
+     * equal src[0]); in-bounds loads only (i+16<=size / i+8<=size
+     * gates), so every downstream decision is unchanged. */
+#if defined(__ARM_NEON)
+    {
+        uint8x16_t bv = vdupq_n_u8(v);
+        while (i + 16u <= size) {
+            uint8x16_t d = veorq_u8(vld1q_u8(src + i), bv);
+            if (vmaxvq_u8(d) != 0u)
+                return 0;
+            i += 16u;
+        }
+    }
+#endif
+    if (i + 8u <= size) {
+        uint64_t bw = (uint64_t)v * 0x0101010101010101ull;
+        while (i + 8u <= size) {
+            if (lzmesh_wl_ld64(src + i) != bw)
+                return 0;
+            i += 8u;
+        }
+    }
+    for (; i < size; i++)
         if (src[i] != v)
             return 0;
     return 1;
@@ -10762,7 +10787,8 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
                            uint8_t *lens, uint16_t *codes,
                            uint8_t *mlens, uint16_t *mcodes, uint8_t *vals,
                            unsigned *used, unsigned *bitc, uint64_t *ctot,
-                           uint64_t *data, unsigned *tot_b, unsigned ncap) {
+                           uint64_t *data, unsigned *tot_b, unsigned ncap,
+                           const uint32_t *cnt8) {
     uint32_t mfreq[11];
     uint32_t bm = 0u;
     uint32_t lenB, lenC, modes, bo, fo;
@@ -10884,7 +10910,23 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
          * reuses it, V2d drops its accumulation (lanes only). */
         dbits = fbits;
     }
-    { /* R2-STORE V2d: x8 lane unroll + single lens lookup per byte
+    if (cnt8 != NULL) {
+        /* PERFE00B: per-lane bit sums from the mod-8 class counts:
+         * bitc[k] += sum_s cnt8[k][s]*lens[s], exactly the data-bit
+         * sum of lane k (sum_{i==k (mod 8)} lens[s[i]]; integer sums
+         * commute, lens==0 terms contribute 0). Identical bitc =>
+         * identical layout + emitted bytes; skips the O(n) V2d
+         * recount on the n>=1024 lengths path (stock loop below
+         * retained for the n<1024 path, where cnt8 is NULL). */
+        unsigned kk, ss;
+        for (kk = 0u; kk < 8u; kk++) {
+            const uint32_t *ck = cnt8 + kk * 256u;
+            uint64_t acc = 0u;
+            for (ss = 0u; ss < 256u; ss++)
+                acc += (uint64_t)ck[ss] * (uint64_t)lens[ss];
+            bitc[kk] += (unsigned)acc;
+        }
+    } else { /* R2-STORE V2d: x8 lane unroll + single lens lookup per byte
        * (the two lens[s[i]] reads are one value; dbits sum commutes). */
         unsigned n8 = (unsigned)n, m8 = n8 & ~7u;
         uint8_t L0, L1, L2, L3, L4, L5, L6, L7;
@@ -10944,49 +10986,57 @@ static int lzmesh_u35_lengths(const uint8_t *s, size_t n, uint8_t *lens,
     uint16_t tcodes[256], tmcodes[11];
     unsigned tbitc[8], tused, ttot;
     uint64_t tctot, tdata;
-    /* R12-L0-H1 (C-FREQ): extra histogram lanes (see below). */
-    uint32_t f1[256], f2[256], f3[256];
+    /* PERFE00B: mod-8 class counts, n>=1024 arm only (see below).
+     * Stack: c8 is 8*256*4 = 8 KiB on this frame. Encode callers run
+     * on MT worker stacks (2 MiB) or the primary thread stack; both
+     * leave ample headroom (documented encode stack use >>400 KiB
+     * budget is unaffected in kind: +8 KiB < 0.5% of a worker stack). */
+    uint32_t c8[8][256];
+    const uint32_t *cnt8p = NULL;
     unsigned u10 = 0u, i, k;
     if (s == NULL || lens == NULL || codes == NULL || mlens == NULL
         || mcodes == NULL || vals == NULL || used == NULL || bitc == NULL
         || ctot == NULL || n == 0u || ncap == 0u || n > ncap)
         return 0;
-    /* R12-L0-H1 (C-FREQ): 4-lane unrolled histogram. The scalar
-     * freq[s[i]]++ is a load-add-store dependency chain (~31%
-     * mixed / ~20% text L0-enc time, sample + PMU). 4 independent
-     * tables x 4-way unroll break the chain; histogram sums
-     * commute so the combine is exact. Each lane <= n <= ncap
-     * (no u32 overflow); tail handles n%4 (n<4 possible: layout
-     * rejects later, freq must still be exact here). N-GATE: the
-     * 3 extra tables + combine cost ~1800 fixed ops, a net loss
-     * under ~700B (L1 per-block litbufs; PMU +1.8% cyc mixed-L1
-     * ungated) => scalar-verbatim under 1024B, 4-lane above.
-     * Matrix L0 blocks are all >= 16385B (prize intact). */
+    /* PERFE00B: mod-8 class histogram (was R12-L0-H1 4-lane %4
+     * freq). The scalar freq[s[i]]++ is a load-add-store chain
+     * (~31% mixed / ~20% text L0-enc time, sample + PMU); 8
+     * independent class tables x stride-8 unroll break the chain.
+     * Classes are by absolute position mod 8, so freq[] (the class
+     * sum, identical to the old combine; sums commute) is exact and
+     * tryq derives each lane's bit sum from c8 directly, skipping
+     * its O(n) V2d recount on this path. Each class count <= n <=
+     * ncap (no u32 overflow); tail handles n%8 by absolute index.
+     * N-GATE retained: the extra tables + combine cost fixed ops,
+     * a net loss under ~700B (L1 per-block litbufs; PMU +1.8% cyc
+     * mixed-L1 ungated) => scalar-verbatim under 1024B (tryq then
+     * runs the stock V2d loop), class histogram above. Matrix L0
+     * blocks are all >= 16385B (prize intact). */
     if ((unsigned)n < 1024u) {
         for (i = 0u; i < 256u; i++)
             freq[i] = 0u;
         for (i = 0u; i < (unsigned)n; i++)
             freq[s[i]]++;
     } else {
-        for (i = 0u; i < 256u; i++) {
-            freq[i] = 0u;
-            f1[i] = 0u;
-            f2[i] = 0u;
-            f3[i] = 0u;
+        unsigned n8 = (unsigned)n, m8 = n8 & ~7u;
+        memset(freq, 0, sizeof freq);
+        memset(c8, 0, sizeof c8);
+        for (i = 0u; i < m8; i += 8u) {
+            c8[0][s[i]]++;
+            c8[1][s[i + 1u]]++;
+            c8[2][s[i + 2u]]++;
+            c8[3][s[i + 3u]]++;
+            c8[4][s[i + 4u]]++;
+            c8[5][s[i + 5u]]++;
+            c8[6][s[i + 6u]]++;
+            c8[7][s[i + 7u]]++;
         }
-        {
-            unsigned n4 = (unsigned)n, m4 = n4 & ~3u;
-            for (i = 0u; i < m4; i += 4u) {
-                freq[s[i]]++;
-                f1[s[i + 1u]]++;
-                f2[s[i + 2u]]++;
-                f3[s[i + 3u]]++;
-            }
-            for (; i < n4; i++)
-                freq[s[i]]++;
-            for (i = 0u; i < 256u; i++)
-                freq[i] += f1[i] + f2[i] + f3[i];
-        }
+        for (; i < n8; i++)
+            c8[i & 7u][s[i]]++;
+        for (i = 0u; i < 256u; i++)
+            freq[i] = c8[0][i] + c8[1][i] + c8[2][i] + c8[3][i]
+                    + c8[4][i] + c8[5][i] + c8[6][i] + c8[7][i];
+        cnt8p = &c8[0][0];
     }
     for (i = 0u; i < 256u; i++) {
         if (freq[i] != 0u)
@@ -10996,7 +11046,7 @@ static int lzmesh_u35_lengths(const uint8_t *s, size_t n, uint8_t *lens,
         return 0;
     if (!lzmesh_u35_tryq(s, n, freq, tlens, tcodes, tmlens, tmcodes,
                          tvals, &tused, tbitc, &tctot, &tdata, &ttot,
-                         ncap))
+                         ncap, cnt8p))
         return 0;
     for (i = 0u; i < 256u; i++) {
         lens[i] = tlens[i];
