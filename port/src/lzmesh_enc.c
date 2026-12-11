@@ -16421,7 +16421,6 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
     /* P18-FINDER S-SPANHOIST: loop-inside (was 1 call/pos from catchup);
      * take-consts hoisted; per-pos body verbatim.
      * P23-MIRROR V5b: rule consts deleted with the rules (below). */
-    (void)i5v;
     (void)i5m;
     (void)tdist;
     (void)tm;
