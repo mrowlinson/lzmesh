@@ -18985,6 +18985,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * the local is tested first and short-circuits). L1 saves the
          * level-dispatch + m1/wpins calls; L5 +1 predictable dispatch,
          * L9 same count, stock order otherwise. Same predicate value. */
+        /* ccimplineff N01: capture backext once (pure); gate arm assigns,
+         * body recomputes only when an earlier arm passed (j4back==0). */
+        uint32_t j4back = 0u;
         if (chave && !cis_rep
             && (level == 1
                 ? (litrun >= 1u
@@ -18995,9 +18998,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                    && (!lzmesh_m1_long_take(level, clen)
                        || lzmesh_f1fix_interperiod(src, size, pos, clen,
                                                   cdist, level, ntok)
-                       || lzmesh_u3_backext(src, pos, cdist) > 0u) /* XH4-MB */
+                       || (j4back = lzmesh_u3_backext(src, pos, cdist)) > 0u) /* XH4-MB */
                    && (size_t)cdist + 8u <= pos))) {
-            uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            if (j4back == 0u)
+                j4back = lzmesh_u3_backext(src, pos, cdist);
             /* HOT-IMPL S1 (HOT-backext-4): L9 takes the backmatch capped
              * by litrun (WPINS raw-back1-only, ZDUEL-j4lit1).
              * B3: L9 caps at 7 like L1/L5 (uncapped backext overshoots
@@ -20215,10 +20219,12 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         }
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
          * Apple-pinned per A-t5e5-4-ADDENDUM; S4 cap-7 kept). */
+        /* ccimplineff N01: capture backext once (pure), as in parse. */
+        uint32_t j4back = 0u;
         if (chave && !cis_rep
             && litrun >= 1u
             && (clen < 40u
-                || (clen >= 40u && lzmesh_u3_backext(src, pos, cdist) > 0u) /* XH4-MB */
+                || (clen >= 40u && (j4back = lzmesh_u3_backext(src, pos, cdist)) > 0u) /* XH4-MB */
                 || litrun == 1u /* exact47 S3: single-skip backext for
                                    long takes (W-rawhtml E05 duel B:
                                    len79@153057 at +1 absorbs the skipped
@@ -20226,7 +20232,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 || lzmesh_f1fix_interperiod(src, size, pos, clen, cdist,
                                            5, ntok))
             && (size_t)cdist + 8u <= pos) {
-            uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            if (j4back == 0u)
+                j4back = lzmesh_u3_backext(src, pos, cdist);
             if (j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
@@ -30581,10 +30588,12 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
         }
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
          * Apple-pinned per A-t5e5-4-ADDENDUM; S4 cap-7 kept). */
+        /* ccimplineff N01: capture backext once (pure), as in parse. */
+        uint32_t j4back = 0u;
         if (chave && !cis_rep
             && litrun >= 1u
             && (clen < 40u
-                || (clen >= 40u && lzmesh_u3_backext(src, pos, cdist) > 0u) /* XH4-MB */
+                || (clen >= 40u && (j4back = lzmesh_u3_backext(src, pos, cdist)) > 0u) /* XH4-MB */
                 || litrun == 1u /* exact47 S3: single-skip backext for
                                    long takes (W-rawhtml E05 duel B:
                                    len79@153057 at +1 absorbs the skipped
@@ -30592,7 +30601,8 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                 || lzmesh_f1fix_interperiod(src, size, pos, clen, cdist,
                                            5, ntok))
             && (size_t)cdist + 8u <= pos) {
-            uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            if (j4back == 0u)
+                j4back = lzmesh_u3_backext(src, pos, cdist);
             if (j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
