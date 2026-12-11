@@ -19388,8 +19388,9 @@ static int lzmesh_s3_padsim(const uint8_t *str[4], const size_t strn[4],
         return 0;
     /* Dist contributes lane bits only via mode-2 writes (excluded by the
      * mode gate) or suffix (excluded below); distc/strn[3] alone (a
-     * header byte) need not abstain. */
-    (void)distc;
+     * header byte) need not abstain the cell -- but suffix-slot lanes
+     * (k < distc) are never trusted per-lane (FIX46-D46 slot gate in
+     * the verify loop below, mirroring V1/V2small/prelim). */
     if (strn[1] == 0u || strn[1] > LZMESH_S3_MAXTOK)
         return 0;
     /* len RAW envelope (big-RAW S2-deep still OPEN: T2-2 lens family). */
@@ -19540,6 +19541,15 @@ static int lzmesh_s3_padsim(const uint8_t *str[4], const size_t strn[4],
                 continue;
             if (bitc[k] == 0u)
                 continue;
+            /* FIX46-D46: slot gate (suffix-slot lanes never trusted;
+             * traced MIN190/ORIG1000 e05+e09 fd58/62 lane1: U5 sim
+             * pad 13/12 vs oracle fallback pad0|B-TAB=1, distc3/2,
+             * sufbits0, lastS1 tok-last, modes lit0/tok2/len0/dist1
+             * -- V1/V2small/prelim already gate k<distc (TRUE=B-TAB
+             * +pad0 there); U5 lacked it). G1 caller then falls to
+             * prelim/V1/V2 (all slot-gated) -> fallback. */
+            if (k < distc)
+                continue; /* slot gate: suffix-slot lanes keep B-TAB */
             m = bitc[k] & 7u;
             ok = 1u;
             if (k == 0u) {
