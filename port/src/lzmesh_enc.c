@@ -12935,17 +12935,27 @@ static void p23_jundo_to(size_t mark)
     }
     p23_jrn_big = p23_jrn_on_save ? p23_jrn_big_save : NULL;
 }
-static void lzmesh_g6_vset(uint32_t slot) {
+/* PERFOPT30-A: always_inline pure bit ops (same read-modify-write
+ * values/order; drops outlined call + repeated TLS resolution at
+ * store call sites). */
+static inline __attribute__((always_inline)) void
+lzmesh_g6_vset(uint32_t slot) {
     lzmesh_g6_vbits[slot >> 3] |= (unsigned char)(1u << (slot & 7u));
 }
-static int lzmesh_g6_vget(uint32_t slot) {
+static inline __attribute__((always_inline)) int
+lzmesh_g6_vget(uint32_t slot) {
     return (lzmesh_g6_vbits[slot >> 3] >> (slot & 7u)) & 1;
 }
 static void lzmesh_g6_vreset(void) {
     memset(lzmesh_g6_vbits, 0, sizeof lzmesh_g6_vbits);
 }
 
-static inline void lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
+/* PERFOPT30-A: always_inline (body verbatim: same slot writes in
+ * the same order with the same values, incl. vset side effects);
+ * the outlined copy cost a call + arg setup + TLS resolution per
+ * store on the parse_L5/i4_flush hot paths. */
+static inline __attribute__((always_inline)) void
+lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
                                 const uint8_t *src, size_t size, size_t ins,
                                 unsigned hb) {
     /* P11-WINS: one u64 load feeds all three tiers (LE low bytes equal
@@ -12995,7 +13005,9 @@ lzmesh_u37_g6_store_ng(uint32_t *big, uint32_t *small,
 
 /* H1 big-only store (lit-gap windows never touch small; probeO3 12/12
  * e05 + 4/4 e09: skipped pos absent from small). */
-static inline void lzmesh_u37_g6_store_big(uint32_t *big,
+/* PERFOPT30-A: always_inline (body verbatim; see g6_store). */
+static inline __attribute__((always_inline)) void
+lzmesh_u37_g6_store_big(uint32_t *big,
                                     const uint8_t *src, size_t size, size_t ins,
                                     unsigned hb) {
     /* P11-WINS: fused u64 (see g6_store). */
@@ -14556,17 +14568,27 @@ lzmesh_i4_flush(int32_t *head, int32_t *prev,
     if (p->pok) {
         /* M9E-SPANFLUSH: phi+7<=size proves every i+8<=size (max i =
          * phi-1); empty spans run 0 iters either way. */
+        /* PERFOPT30-A: l5vis NULL test hoisted out of the span loops
+         * (same per-i write order: store(i), then l5vis[i]=1). */
         if (p->phi + 7u <= size) {
-            for (i = p->plo; i < p->phi; i++) {
-                lzmesh_u37_g6_store_ng(big, small, src, i, hb);
-                if (l5vis != NULL)
+            if (l5vis != NULL) {
+                for (i = p->plo; i < p->phi; i++) {
+                    lzmesh_u37_g6_store_ng(big, small, src, i, hb);
                     l5vis[i] = 1u; /* WA4-VISWIN5 mark */
+                }
+            } else {
+                for (i = p->plo; i < p->phi; i++)
+                    lzmesh_u37_g6_store_ng(big, small, src, i, hb);
             }
         } else {
-            for (i = p->plo; i < p->phi; i++) {
-                lzmesh_u37_g6_store(big, small, src, size, i, hb);
-                if (l5vis != NULL)
+            if (l5vis != NULL) {
+                for (i = p->plo; i < p->phi; i++) {
+                    lzmesh_u37_g6_store(big, small, src, size, i, hb);
                     l5vis[i] = 1u; /* WA4-VISWIN5 mark */
+                }
+            } else {
+                for (i = p->plo; i < p->phi; i++)
+                    lzmesh_u37_g6_store(big, small, src, size, i, hb);
             }
         }
         p->pok = 0;
