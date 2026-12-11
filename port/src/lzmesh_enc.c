@@ -3623,10 +3623,14 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             chunk = (size_t)forced;
         else if (lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u
                  && level_bare != 0
-                 && src_size >= lzmesh_mt_threshold_for(level_bare))
+                 && src_size >= lzmesh_mt_threshold_for(level_bare)
+                 && !lzmesh_mt_long_repeat(src, src_size))
             /* perfRAM10 Stage A measurement: content-free geometry
-             * (detectors bypassed) so the stitch path can be sized
-             * on routed classes. Production routing unchanged when
+             * (periodic/long-period detectors bypassed) so the
+             * stitch path can be sized on those routed classes.
+             * The long-repeat class (waraw wrtwq*) stays routed
+             * whole: stitch census showed 85 new violations there
+             * (Stage B gate). Production routing unchanged when
              * the env flag is unset. */
             chunk = lzm_geo_shape(src_size, level_bare, &chunk0);
         else
