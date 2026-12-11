@@ -14146,6 +14146,35 @@ static inline void p23_jpush(unsigned char tbl, uint32_t idx, uint32_t old)
     p23_jrn_v[p23_jrn_n].old = old;
     p23_jrn_n++;
 }
+/* RAM2: presize the TLS journal once per online parse (size-derived,
+ * capped at 256K entries = 2MiB; growth past it stays realloc-doubling
+ * in p23_jpush, which preserves entries mid-parse, so no reparse is
+ * involved). Freed at build end in lzmesh_p27_build_online: the
+ * journal is parse-local scratch (n is reset at every snap and the
+ * pointers are cleared on return), so freeing cannot change output
+ * or cross-call state. Presize failure keeps any existing buffer. */
+static void p23_jrn_presize(size_t size)
+{
+    size_t want = size / 256u + 8192u;
+    if (want > 262144u)
+        want = 262144u;
+    p23_jrn_n = 0u;
+    if (p23_jrn_cap < want) {
+        p23_jent *nv = (p23_jent *)realloc(p23_jrn_v,
+                                           want * sizeof *nv);
+        if (nv != NULL) {
+            p23_jrn_v = nv;
+            p23_jrn_cap = want;
+        }
+    }
+}
+static void p23_jrn_free(void)
+{
+    free(p23_jrn_v);
+    p23_jrn_v = NULL;
+    p23_jrn_n = 0u;
+    p23_jrn_cap = 0u;
+}
 static inline void p23_jw32w(uint32_t *arr, size_t idx,
                                unsigned char tbl, uint32_t v)
 {
@@ -28007,8 +28036,6 @@ typedef struct {
     uint32_t blk_b64;
     size_t blk_seen_off;
     size_t blk_cov;
-    uint32_t *b64pref;
-    size_t b64pref_size;
     int snap_mightraw;
     int jrn_on;
     int jrn_latched;
@@ -28601,8 +28628,17 @@ static int p23_eval_sea(p23_ctx *C, lzmesh_u37_tok *toks, size_t idx)
         }
         if (bp_end > C->blk_cov)
             C->blk_cov = bp_end;
-        if (bp_end > C->sea_off)
-            C->blk_b64 += C->b64pref[bp_end] - C->b64pref[C->sea_off];
+        if (bp_end > C->sea_off) {
+            /* RAM2: direct count (was b64pref[bp_end]-b64pref[sea_off],
+             * a 4B/pos prefix table). Same value; the scan range is
+             * this token's span, disjoint across tokens in a commit
+             * sequence (blk_seen loop above scans the same span). */
+            size_t bq, bq_end = bp_end < C->size ? bp_end : C->size;
+            uint32_t bcnt = 0u;
+            for (bq = C->sea_off; bq < bq_end; bq++)
+                bcnt += (uint32_t)lzmesh_h3_isb64(C->src[bq]);
+            C->blk_b64 += bcnt;
+        }
     }
     {
         int nw = cur->is_new ? 1 : 0;
@@ -29077,7 +29113,6 @@ static void p23_ctx_free(p23_ctx *C)
     free(C->snap_k2v);
     free(C->sea_recs);
     free(C->gaps);
-    free(C->b64pref);
     free(C);
 }
 
@@ -29199,15 +29234,9 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
         { l5vis[0] = 1u; }
 
     (void)cuts; (void)cutraw; (void)ncut;
-    if (ctx->b64pref_size != size + 1u) {
-        uint32_t *np = (uint32_t *)realloc(ctx->b64pref, (size + 1u) * sizeof *np);
-        size_t pi2;
-        if (np == NULL) { lzmesh_k2_free(&k2q); free(l5vis); return 0; }
-        ctx->b64pref = np; ctx->b64pref_size = size + 1u;
-        np[0] = 0u;
-        for (pi2 = 0u; pi2 < size; pi2++)
-            np[pi2 + 1u] = np[pi2] + (uint32_t)lzmesh_h3_isb64(src[pi2]);
-    }
+    /* RAM2: no b64pref table (was (size+1)*4B live for the whole
+     * parse; blk_b64 now counts token spans directly at the single
+     * query site in p23_eval_sea, exact same values). */
     ctx->S = 1u; ctx->blk = 0u; ctx->tokb = 0u; ctx->lenb = 0u;
     ctx->off = 0u; ctx->start_idx = 0u; ctx->pend_armed = 0;
     ctx->fail = 0; ctx->stop_walk = 0; ctx->done_flag = 0;
@@ -29220,6 +29249,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
       } }
     p23_jrn_big = big; p23_jrn_small = small; p23_jrn_l5vis = l5vis;
     p23_jrn_big_save = big; p23_jrn_on_save = 1;
+    p23_jrn_presize(size); /* RAM2 */
     ctx->jrn_on = 1; ctx->pre_last_cut = 0u; ctx->jwin_n = 0u;
 
     { p23_ctx *C = ctx;
@@ -29768,8 +29798,14 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
           } }
         /* Take catch-up (K2 lag verbatim: NEW/gapped-REP drains,
          * U2 J3+1 queueing, abutting/gapped appends, T2 SPAN40).
-         * Drains guarded by V-drain (n!=0); t2 condition L5-folded. */
-        {
+         * Drains guarded by V-drain (n!=0); t2 condition L5-folded.
+         * RAM2: journal off for this block -- the sea eval above has
+         * already decided this token (no rollback can fire between
+         * here and the snap reset that discards the journal), so
+         * pushes here are dead and only inflate the cap watermark
+         * (span flushes of long matches). Plain stores identical. */
+        { uint32_t *jrn_save_r2 = p23_jrn_big;
+          p23_jrn_big = NULL;
             size_t m = pos, end = pos + (size_t)clen;
             size_t span_lo = chal_win ? m : (j4_hit ? j4_qpos + 1u : m + 1u); /* J4 anchor */
             int t2_big = (!cis_rep
@@ -29859,6 +29895,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                 }
             }
             ins = end;
+          p23_jrn_big = jrn_save_r2; /* RAM2: journal back on */
         }
         litrun = 0u;
         desert_eval = 0; /* WA-DESERT3 */
@@ -29915,10 +29952,15 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
       }
     }
     /* I4: flush trailing pending catch-up (table completeness).
-     * K2: drains the FIFO (guarded). */
-    if (k2q.n != 0u)
+     * K2: drains the FIFO (guarded). RAM2: journal off here -- the
+     * walk is over (no rollback can fire; eof_finalize does not
+     * journal), so span-flush pushes are dead cap watermark only. */
+    { uint32_t *jrn_save_r2 = p23_jrn_big;
+      p23_jrn_big = NULL;
+      if (k2q.n != 0u)
         p23_k2_drain(NULL, NULL, big, small, vis, l5vis, src, size, hb,
                         &k2q);
+      p23_jrn_big = jrn_save_r2; }
     litrun += (uint32_t)(size - pos);
     globrun += (uint32_t)(size - pos); /* F1 */
     if (globrun > 0u) {
@@ -30028,7 +30070,8 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
                                       uint8_t *dst, size_t dst_capacity,
                                       int level,
                                       uint32_t *big, uint32_t *small,
-                                      unsigned hb, lzmesh_u37_tok *toks,
+                                      unsigned hb, lzmesh_u37_tok **toks_io,
+                                      size_t *tokcap_io,
                                       uint8_t *lit, uint8_t *tok,
                                       uint8_t *len, uint8_t *dsym,
                                       unsigned char *vis,
@@ -30059,10 +30102,24 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
         p23_fxn = w;
     }
     p23_guard = p23_fx4kb ? 0 : 1;
+    /* RAM2: presized toks + grow-retry. The online parse is
+     * deterministic in (src, tokcap) -- tokcap is consulted only at
+     * the two ntok>=tokcap fill returns, all parse state (ctx,
+     * tables, l5vis, journal) is rebuilt/reset at parse entry -- so
+     * a fill return (on_ntok==0 without fail) retried with a grown
+     * buffer reproduces the identical walk/tokens. Empirical proof:
+     * FORCE=1 census cells baking grow rounds (dense ntok>size/8)
+     * byte-identical to tip (REPORT gates). */
+    { int p23_guard0 = p23_guard;
+      size_t tokcap_cur = *tokcap_io;
+      for (;;) {
+        int p23_grow = 0;
+        p23_guard = p23_guard0;
     for (p23_att = 0; p23_att < 2; p23_att++) {
         p23_ctx *p23c = (p23_ctx *)calloc(1, sizeof *p23c);
         size_t on_ntok;
         int p23_wa;
+        lzmesh_u37_tok *toks = *toks_io;
         if (p23c == NULL)
             break;
         p23c->src = src; p23c->size = size;
@@ -30071,12 +30128,15 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
         p23c->fx_cuts = p23_fx; p23c->fx_ncut = p23_fxn;
         p23c->f1mid = 1; p23c->ze = ze;
         on_ntok = p23_parse_L5_online(src, size, big, small, hb,
-            toks, size, vis, NULL, 0u, p23_guard, NULL, NULL, p23c);
+            toks, tokcap_cur, vis, NULL, 0u, p23_guard, NULL, NULL, p23c);
         p23_jrn_big = NULL; p23_jrn_small = NULL;
         p23_jrn_l5vis = NULL;
         p23_jrn_big_save = NULL; p23_jrn_on_save = 0;
+        p23_jrn_free(); /* RAM2: no cross-call journal retention */
         if (on_ntok == 0u || on_ntok > size || p23c->fail
             || p23c->nb == 0u || p23c->nb == 1u) {
+            if (on_ntok == 0u && !p23c->fail && tokcap_cur < size)
+                p23_grow = 1; /* RAM2: tokcap fill, grow + reparse */
             p23_ctx_free(p23c);
             break;
         }
@@ -30102,6 +30162,23 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
         }
         p23_ctx_free(p23c);
         break;
+    }
+        if (!p23_grow)
+            break;
+        { size_t nc = tokcap_cur * 2u + 64u;
+          lzmesh_u37_tok *nv;
+          if (nc > size)
+              nc = size;
+          if (nc <= tokcap_cur)
+              break;
+          nv = (lzmesh_u37_tok *)realloc(*toks_io, nc * sizeof *nv);
+          if (nv == NULL)
+              break;
+          *toks_io = nv;
+          tokcap_cur = nc;
+          *tokcap_io = nc;
+        }
+      }
     }
     return 0u;
 }
@@ -30183,18 +30260,18 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * = 32B/input byte regardless of ntok). Parse-cap fills return 0
      * and are retried with a grown buffer (toks_ensure) at each parse
      * site in this build -- deterministic reparse, identical tokens.
-     * The p27 online driver owns its token writes/rollbacks and is
-     * excluded: want_p27 (evaluated once here, shared with the
-     * dispatch below) keeps the stock full-size allocation there. */
+     * RAM2: the p27 online driver is included (grow-retry inside
+     * lzmesh_p27_build_online). */
     want_p27 = (level == 5 && lzmesh_f1_on()
                 && lzmesh_p27_want_online(src, size));
-    if (want_p27)
+    /* RAM2: presize on the p27 path too (was full size entries);
+     * p27_build_online grow-retries the deterministic online parse
+     * on tokcap fill, and the stock fallback below grow-retries its
+     * own parse with the same buffer. want_p27 still evaluated once
+     * here and shared with the dispatch. */
+    tokcap_cur = size / 8u + 16384u;
+    if (tokcap_cur > size)
         tokcap_cur = size;
-    else {
-        tokcap_cur = size / 8u + 16384u;
-        if (tokcap_cur > size)
-            tokcap_cur = size;
-    }
     toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
     lit = (uint8_t *)malloc(size);
     tok = (uint8_t *)malloc(size);
@@ -30261,7 +30338,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * (shared stores/flush pristine; hooks only in p23_* arm). */
     if (want_p27) { /* RAM-S1: predicate evaluated once at toks alloc */
         need = lzmesh_p27_build_online(src, size, dst, dst_capacity, level,
-                                       big, small, hb, toks, lit, tok, len,
+                                       big, small, hb, &toks, &tokcap_cur,
+                                       lit, tok, len,
                                        dsym, vis, &zedge);
         if (need != 0u)
             goto out;
