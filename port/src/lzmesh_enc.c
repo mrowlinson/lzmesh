@@ -23875,7 +23875,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && ((size_t)B - (size_t)Cb_new < 2048u /* WRAW18-SEACUT: mirror sea-entry bound */
                                 || (toks[i + 1u].litrun >= 8192u
                                     && (toks[i].mlen <= 8u /* WRAW6-SEA8 */
-                                        || (lenb <= 32u && toks[i].mlen <= 511u) /* FIX19-D25: prev21..511 lenb gap (s503-wril632 MIN e05 blk1: prev31 lenb11 nextNEW7 lit30701 rem30683, oracle sea-mints@51112; stock max-arm cuts before sea; anchors watail prev41 lenb165+ / mixseg prev10 lenb201 fail lenb gate; audit breaks0) */
+                                        || ((lenb <= 32u || toks[i + 1u].litrun >= 49152u) && toks[i].mlen <= 511u) /* FIX19-D25 + FIX47-D47: lit>=49152 arm for prev21..511 (MIN prev350 lenb36 nextNEW8 lit53290 rem48738 Cb13710; ORIG prev214 lenb145 lit60735 rem27016 -- oracle sea-mints P=pos+rem, stock max-arm cut-before at take-end; anchors watail/mixseg lit<49152 fail; scan 543 ident e05 sole fires D47) */
                                         || (toks[i].mlen <= 20u
                                             && (lenb <= 32u || toks[i + 1u].litrun >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))))) /* exactall-wraw5: lenb<=32 gate -> lit>=49152. Traced raw3 s00 i9840: prevmlen8 lenb494, next sea lit50979 rem33946 -- oracle appends + P-cuts mid-sea@730900, lenb band cut before sea. mixseg384k anchor (prev10 lit32812) oracle cuts before sea: threshold 49152 keeps pin230308 exact (32768 variant changed mixseg to 230321). Census gains retained 54/54, TierA 240/240. */
                         /* LG6-AREP: REP twin (prediction mirrors the
@@ -26529,7 +26529,7 @@ static int p23_takeend_eval(p23_ctx *C, const lzmesh_u37_tok *prev,
                 && ((size_t)B - (size_t)Cb_new < 2048u
                     || (cur->litrun >= 8192u
                         && (prev->mlen <= 8u
-                            || (C->lenb <= 32u && prev->mlen <= 511u) /* FIX19-D25 tip mirror */
+                            || ((C->lenb <= 32u || cur->litrun >= 49152u) && prev->mlen <= 511u) /* FIX19-D25 + FIX47-D47 tip mirror (lit>=49152 arm; ORIG online prev214 lenb145) */
                             || (prev->mlen <= 20u
                                 && (C->lenb <= 32u
                                     || cur->litrun >= 49152u))))))
