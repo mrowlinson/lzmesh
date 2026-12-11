@@ -19281,6 +19281,7 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     uint8_t acc[8][LZMESH_V1_MAXLANE];
     uint8_t w_acc0s1[LZMESH_V1_MAXLANE];
     unsigned N[8], N1[8], N2L[8], Ns[8];
+    uint8_t snap3_last[8]; /* FIX26-D32: e6 lane last bytes after tok vals-call */
     unsigned k, i, q, s, f, R;
     uint8_t rlens[256];
     uint8_t rvals[256];
@@ -19436,6 +19437,7 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
         N[k] = 0u;
         N1[k] = 0u;
         N2L[k] = 0u;
+        snap3_last[k] = 0u;
         for (i = 0u; i < laneb[k]; i++)
             acc[k][i] = 0u;
     }
@@ -19526,6 +19528,16 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                 lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
             N[k] += l;
         }
+        /* FIX26-D32: snapshot lane last bytes after tok vals-call.
+         * The e6 envelope's len stream (strn 1..10) is never
+         * speculatively encoded (S5.5: n<=10 -> RAW, no attempt), so
+         * its lens/vals calls leave no residue; D32 ORIG lane7 /
+         * MIN lane3 oracle pads equal this snapshot, and the
+         * len-lens bits the full sim deals into the pad range are
+         * absent in oracle (randmut2 sibling MIN lane4 same). The
+         * len calls below still run for N/coverage only. */
+        for (k = 0u; k < 8u; k++)
+            snap3_last[k] = (laneb[k] != 0u) ? acc[k][laneb[k] - 1u] : 0u;
         for (q = 0u; q < lused6; q++) {
             unsigned v = lvals6[q];
             unsigned l = hlens6[v];
@@ -19717,7 +19729,7 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                 }
                 last = byte;
             } else {
-                last = acc[k][laneb[k] - 1u];
+                last = e6 ? snap3_last[k] : acc[k][laneb[k] - 1u]; /* FIX26-D32 */
             }
             if (kk == 0u)
                 sim_pad[k] = 0u;
