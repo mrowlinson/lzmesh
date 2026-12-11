@@ -13468,7 +13468,7 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
     }
     /* K5: no visible->=6; fall back to hidden->=7 (NEW-last only;
      * defer to rep@P+1, len>=2). */
-    if (k5_have && !last_rep) {
+    if (k5_have && !last_rep && pos + 9u < size) { /* FIX28-D34 */
         if (rep0 >= 1u && rep0 <= pos + 1u && pos + 2u < size
             && src[pos + 1u] == src[pos + 1u - rep0]
             && src[pos + 2u] == src[pos + 2u - rep0])
@@ -27858,7 +27858,7 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
     }
     /* K5: no visible->=6; fall back to hidden->=7 (NEW-last only;
      * defer to rep@P+1, len>=2). */
-    if (k5_have && !last_rep) {
+    if (k5_have && !last_rep && pos + 9u < size) { /* FIX28-D34 */
         if (rep0 >= 1u && rep0 <= pos + 1u && pos + 2u < size
             && src[pos + 1u] == src[pos + 1u - rep0]
             && src[pos + 2u] == src[pos + 2u - rep0])
