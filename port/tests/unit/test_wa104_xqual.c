@@ -32,14 +32,16 @@
  * (now deleted) hb21 dual arm. */
 #define PIN_XQ_FIRE_E05 299723u
 
-/* Nofire exact-size pins (post == pre byte-identical). */
-#define PIN_XQ_NF_HTML8M_E05 1589026u
-#define PIN_XQ_NF_TILE2M_E05 150480u
+/* Nofire exact-size pins. PERFRATIO3 re-pins: gated exact PM@10
+ * lengths change bytes (all smaller); was post==pre identical. */
+#define PIN_XQ_NF_HTML8M_E05 1585297u
+#define PIN_XQ_NF_TILE2M_E05 149972u
 
-/* Untouched-level exact pins on the fire fixture. */
-#define PIN_XQ_FIRE_E00 3545069u
-#define PIN_XQ_FIRE_E01 334162u
-#define PIN_XQ_FIRE_E09 299468u
+/* Untouched-level exact pins on the fire fixture. PERFRATIO3
+ * re-pins (was oracle-identical sizes). */
+#define PIN_XQ_FIRE_E00 3544581u
+#define PIN_XQ_FIRE_E01 333995u
+#define PIN_XQ_FIRE_E09 298722u
 
 /* Skew guard pin (5MB aligned-template text: skew leg fires but
  * hb21 loses the greedy flip (3064581) => keep-best holds hb18.
@@ -49,7 +51,7 @@
  * remain>=40 mint gate + cd0 cut-store + cap6, port skew-e05 is
  * BYTE-IDENTICAL to Apple oracle (cmp vs oracle_probe enc e05
  * output, 3034461 bytes). */
-#define PIN_XQ_SKEW_E05 3034461u
+#define PIN_XQ_SKEW_E05 3029650u /* PERFRATIO3 re-pin: gated exact PM@10 unsym<=64 (was oracle-ident 3034461) */
 
 static int g_pass, g_fail;
 

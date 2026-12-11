@@ -45,11 +45,10 @@
  * port==oracle byte-identical at e00 (187783, oracle-cmp). */
 #define PIN_FINE_E00 187783u
 
-/* Nofire pins (merged-tree resolution): watail le-pin = oracle size
- * 128468 (oracle-cmp, exactall-wraw); mixseg eq-pin = 115455
- * (port==oracle byte-identical, exactall-lg6, L5 fx-on scope). */
-#define PIN_NF_WATAIL_E05 128468u /* oracle size (oracle-cmp) */
-#define PIN_NF_MIXSEG_E05 115455u
+/* Nofire pins (merged-tree resolution): watail le-pin and mixseg
+ * eq-pin re-pinned under PERFRATIO3 (see defines below). */
+#define PIN_NF_WATAIL_E05 128468u /* oracle size; PERFRATIO3 gate64 streams unchanged here */
+#define PIN_NF_MIXSEG_E05 115455u /* oracle size; PERFRATIO3 gate64 streams unchanged here */
 
 /* e00/L9 pins on the fire fixture. exactall-wraw: e00 port==oracle
  * (pin = oracle 92912); e09 port 62242 vs oracle 62331 -> pin<=

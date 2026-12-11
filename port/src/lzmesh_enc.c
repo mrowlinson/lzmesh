@@ -1084,6 +1084,31 @@ static int lzmesh_u4_pm_pass(const uint32_t *freq, unsigned nsym, unsigned L,
 /* Forward: Kraft gate used by build below, defined after (C11, no implicits). */
 static uint32_t lzmesh_u4_kraft16(const unsigned char *lens, unsigned nsym);
 
+/* PERFRATIO3 D-production: exact length-limited Huffman lengths.
+ * Default ON behind the wbound gate below; in research builds
+ * LZMESH_PR3_HUF=0 restores stock lengths for A/B measurement.
+ * Gate (pure function of nsym): stock w23(nsym,maxlen) =
+ * min(bitlen(nsym)+2, maxlen), so wbound(unsym,10) < 10 iff
+ * unsym <= 127 (derived threshold). Measured at that gate,
+ * encode time ran +3..4% on some corpus cells (over the +3%
+ * budget), so the production gate is retuned to unsym <= 64
+ * (wbound <= 9): exact PM@10 applies only for 2..64 live
+ * symbols, retaining ~96-100% of the naive-D battery gain at
+ * <= +1% measured encode time. Above 64 stock runs unchanged. */
+#if LZMESH_RESEARCH
+static int lzmesh_pr3_huf_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_PR3_HUF");
+        init = 1;
+        on = (e == NULL || atoi(e) != 0);
+    }
+    return on;
+}
+#else
+static int lzmesh_pr3_huf_on(void) { return 1; }
+#endif
+
 /* Caller scratch sizes for lzmesh_u4_build (PERF: carve from u1 scratch;
  * idx needs nsym u32 on top). */
 static size_t lzmesh_u4_build_items_u32(unsigned nsym, unsigned maxlen) {
@@ -1107,6 +1132,12 @@ static int lzmesh_u4_build(const uint32_t *freq, unsigned nsym, unsigned maxlen,
         || sel == NULL)
         return 0;
     lim = lzmesh_u4_w23(nsym, maxlen);
+    /* PERFRATIO3: gated exact start at maxlen where the stock
+     * w23 cap binds (lim < maxlen); elsewhere lim already equals
+     * maxlen, so this is a no-op for the 256/10 and 11/{3,4,5}
+     * callers and costs one cached-branch check. */
+    if (lzmesh_pr3_huf_on() && lim < maxlen)
+        lim = maxlen;
     if (lim == 0u)
         lim = 1u;
     for (;;) {
@@ -9766,6 +9797,11 @@ static int lzmesh_qm_meta_build(const uint32_t *mfreq, unsigned used,
         }
     }
     effmax = lzmesh_pack1_w23(n, 5u);
+    /* PERFRATIO3: gated exact meta limit. Stock cap binds only
+     * for n <= 3 (w23(n,5) = 4 there, 5 for n >= 4), so forcing
+     * the format limit 5 when it binds is the whole change. */
+    if (lzmesh_pr3_huf_on() && effmax < 5u)
+        effmax = 5u;
     if (effmax == 0u || effmax > 5u)
         return 0;
     q = (used >> effmax) + 1u;
@@ -9896,6 +9932,199 @@ static int lzmesh_qm_meta_build(const uint32_t *mfreq, unsigned used,
  * leaf-first ties, depths 1..10 or fail). */
 static int lzmesh_s3_huff(const uint32_t *freq, unsigned nsym,
     uint8_t *lens);
+
+/* PERFRATIO3 exact PM@10 for one 256-symbol table, gated.
+ * Applies only when enabled and 2 <= unsym <= 64 (retuned
+ * gate, see lzmesh_pr3_huf_on). Live symbols
+ * are compacted (n = unsym) and sorted ascending by (freq,sym);
+ * a compact two-queue Huffman attempt on that order is exact
+ * whenever depth <= 10 (see below), else a compact
+ * package-merge@10 (same KMT pairing/tie rules as
+ * lzmesh_u4_pm_pass: consecutive pairing, packages win ties)
+ * runs on the same sorted order. The generic pm_pass inner
+ * measured hot here (~6 us/run at n~85, 60 us/encode on text,
+ * stats build) due to 3-wide item stride arithmetic over a
+ * 256-wide layout; the compact form below keeps identical
+ * pairing on n <= 64 entries with direct per-level arrays.
+ * Sort: radix at n >= 64 (lzmesh_u35_radix_idx, stable:
+ * identical total order to the pm_pass insertion sort),
+ * insertion below.
+ * All scratch is stack resident, NO malloc: cfreq/syms/tmp
+ * <= 64 entries, clens 64 B, PM level weights 10*128 u32
+ * (5120 B) + children 2*10*128 i16 (5120 B) + sel 1280 B;
+ * total < 14 KiB worst case (frame is fixed-size).
+ * Returns 1 with lens[256] filled (dead symbols 0, live 1..10,
+ * Kraft-exact) or 0 for "caller runs the stock heuristic". */
+#define LZMESH_PR3_MAXNSYM 64u /* retuned gate (see above) */
+static int lzmesh_pr3_exact10(const uint32_t *freq, unsigned unsym,
+                              uint8_t *lens) {
+    uint32_t cfreq[LZMESH_PR3_MAXNSYM];
+    uint16_t syms[LZMESH_PR3_MAXNSYM], tmp[LZMESH_PR3_MAXNSYM];
+    unsigned char clens[LZMESH_PR3_MAXNSYM];
+    unsigned n = 0u, i;
+    if (!lzmesh_pr3_huf_on() || freq == NULL || lens == NULL
+        || unsym < 2u || unsym > LZMESH_PR3_MAXNSYM)
+        return 0;
+    for (i = 0u; i < 256u; i++) {
+        if (freq[i] != 0u) {
+            if (n >= LZMESH_PR3_MAXNSYM)
+                return 0; /* unsym hint stale: stock path */
+            syms[n++] = (uint16_t)i;
+        }
+    }
+    if (n != unsym || n < 2u)
+        return 0;
+    if (n >= 64u) {
+        lzmesh_u35_radix_idx(freq, syms, tmp, n); /* (freq,sym) ASC */
+    } else {
+        for (i = 1u; i < n; i++) {
+            uint16_t x = syms[i];
+            unsigned j = i;
+            while (j > 0u && freq[x] < freq[syms[j - 1u]]) {
+                syms[j] = syms[j - 1u];
+                j--;
+            }
+            syms[j] = x;
+        }
+    }
+    for (i = 0u; i < n; i++)
+        cfreq[i] = freq[syms[i]];
+    /* Compact unconstrained two-queue Huffman on the sorted
+     * cfreq (one sort shared with the PM path below; no 256
+     * rescan). When every depth is <= 10 the unconstrained
+     * optimum is the length-limited optimum -- its length
+     * multiset equals PM@10's in that case (P12-W8 note at the
+     * stock loop below) -- so it is exact PM@10 without the
+     * package-merge levels. Any depth > 10 falls through. */
+    {
+        uint32_t qw[2u * LZMESH_PR3_MAXNSYM];
+        uint16_t par[2u * LZMESH_PR3_MAXNSYM];
+        uint16_t pkg[LZMESH_PR3_MAXNSYM];
+        unsigned p = 0u, qh = 0u, qt = 0u, node = n, merges, kraft = 0u;
+        int fit = 1;
+        for (i = 0u; i < n; i++) {
+            qw[i] = cfreq[i];
+            par[i] = 0xFFFFu;
+        }
+        for (merges = 0u; merges + 1u < n; merges++) {
+            unsigned a, b, id;
+            if (qt == qh || (p < n && cfreq[p] <= qw[pkg[qh]]))
+                a = p++;
+            else
+                a = pkg[qh++];
+            if (qt == qh || (p < n && cfreq[p] <= qw[pkg[qh]]))
+                b = p++;
+            else
+                b = pkg[qh++];
+            if (qw[a] > 0xFFFFFFFFu - qw[b]) {
+                fit = 0; /* u32 wrap: PM path (same guard as s3) */
+                break;
+            }
+            id = node++;
+            qw[id] = qw[a] + qw[b];
+            par[a] = (uint16_t)id;
+            par[b] = (uint16_t)id;
+            par[id] = 0xFFFFu;
+            pkg[qt++] = (uint16_t)id;
+        }
+        for (i = 0u; i < n && fit; i++) {
+            unsigned d = 0u, c = i;
+            while (par[c] != 0xFFFFu) {
+                c = par[c];
+                d++;
+                if (d > 10u) {
+                    fit = 0;
+                    break;
+                }
+            }
+            if (fit) {
+                clens[i] = (unsigned char)d;
+                kraft += 1u << (10u - d);
+            }
+        }
+        if (fit && kraft == (1u << 10)) {
+            for (i = 0u; i < 256u; i++)
+                lens[i] = 0u;
+            for (i = 0u; i < n; i++)
+                lens[syms[i]] = clens[i];
+            return 1;
+        }
+    }
+    /* Compact package-merge@10 on sorted cfreq (depth > 10 arm).
+     * Per level: package consecutive pairs of the previous list,
+     * merge packages with leaves keeping the cap = 2n-2 smallest
+     * (packages win ties, as in lzmesh_u4_pm_pass). Top level is
+     * fully selected; selection propagates to package children;
+     * a symbol's length is its selected-leaf level count. */
+    {
+        uint32_t lw[10][2u * LZMESH_PR3_MAXNSYM];
+        int16_t ca[10][2u * LZMESH_PR3_MAXNSYM];
+        int16_t cb[10][2u * LZMESH_PR3_MAXNSYM];
+        unsigned char sel[10][2u * LZMESH_PR3_MAXNSYM];
+        uint32_t pw[LZMESH_PR3_MAXNSYM];
+        int16_t pa[LZMESH_PR3_MAXNSYM], pb[LZMESH_PR3_MAXNSYM];
+        unsigned nlc[10];
+        unsigned cap = 2u * n - 2u, d, k;
+        nlc[0] = n;
+        for (i = 0u; i < n; i++) {
+            lw[0][i] = cfreq[i];
+            ca[0][i] = -1;
+            cb[0][i] = (int16_t)i;
+        }
+        for (d = 1u; d < 10u; d++) {
+            unsigned np = 0u, a = 0u, b = 0u, c = 0u;
+            for (i = 0u; i + 1u < nlc[d - 1u]; i += 2u) {
+                pw[np] = lw[d - 1u][i] + lw[d - 1u][i + 1u];
+                pa[np] = (int16_t)i;
+                pb[np] = (int16_t)(i + 1u);
+                np++;
+            }
+            while (c < cap && (a < np || b < n)) {
+                if (a < np && (b >= n || pw[a] <= cfreq[b])) {
+                    lw[d][c] = pw[a];
+                    ca[d][c] = pa[a];
+                    cb[d][c] = pb[a];
+                    a++;
+                } else {
+                    lw[d][c] = cfreq[b];
+                    ca[d][c] = -1;
+                    cb[d][c] = (int16_t)b;
+                    b++;
+                }
+                c++;
+            }
+            nlc[d] = c;
+        }
+        memset(sel, 0, sizeof sel);
+        for (k = 0u; k < nlc[9]; k++)
+            sel[9][k] = 1u;
+        for (d = 9u; d > 0u; d--) {
+            for (k = 0u; k < nlc[d]; k++) {
+                if (sel[d][k] != 0u && ca[d][k] >= 0) {
+                    sel[d - 1u][ca[d][k]] = 1u;
+                    sel[d - 1u][cb[d][k]] = 1u;
+                }
+            }
+        }
+        memset(clens, 0, n);
+        for (d = 0u; d < 10u; d++) {
+            for (k = 0u; k < nlc[d]; k++) {
+                if (sel[d][k] != 0u && ca[d][k] < 0)
+                    clens[cb[d][k]]++;
+            }
+        }
+    }
+    if (lzmesh_u4_kraft16(clens, n) != LZMESH_U4_KRAFT16)
+        return 0;
+    for (i = 0u; i < n; i++)
+        if (clens[i] == 0u || clens[i] > 10u)
+            return 0; /* unreachable on Kraft-exact pass; fail closed */
+    for (i = 0u; i < 256u; i++)
+        lens[i] = 0u;
+    for (i = 0u; i < n; i++)
+        lens[syms[i]] = clens[i];
+    return 1;
+}
 static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
                            uint8_t *lens, uint16_t *codes,
                            uint8_t *mlens, uint16_t *mcodes, uint8_t *vals,
@@ -9914,9 +10143,17 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
        * the nsym bound; rank below still uses ORIGINAL freq. */
         uint32_t qfreq[256];
         unsigned unsym = 0u, wbound, qq, mx, i2;
+        int pr3_done = 0;
         for (i2 = 0u; i2 < 256u; i2++)
             if (freq[i2] != 0u)
                 unsym++;
+        /* PERFRATIO3: exact PM@10 on raw freq where gated
+         * (unsym <= 64, retuned gate); stock below otherwise.
+         * Rank-assign after this block re-deals the length
+         * multiset by original-freq rank in both arms. */
+        if (lzmesh_pr3_exact10(freq, unsym, lens))
+            pr3_done = 1;
+        if (!pr3_done) {
         wbound = lzmesh_pack1_w23(unsym, 10u);
         if (wbound == 0u || wbound > 10u || n > 0xFFFFFFFFu)
             return 0;
@@ -9951,6 +10188,7 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
                 return 0; /* unreachable: uniform always fits */
             qq <<= 1;
         }
+        } /* PERFRATIO3: end stock qq loop (u35_tryq) */
     }
     lzmesh_u35_rank_assign(freq, lens); /* C2b+H5DEEP-5: orig-freq order */
     if (!lzmesh_pack1_canon(lens, 256u, codes, 10u))
@@ -19100,9 +19338,15 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
     { /* D3 H5DEEP q-floor sym (u35_tryq verbatim). */
         uint32_t qfreq[256];
         unsigned unsym = 0u, wbound, qq, mx, i2;
+        int pr3_done = 0;
         for (i2 = 0u; i2 < 256u; i2++)
             if (freq[i2] != 0u)
                 unsym++;
+        /* PERFRATIO3: exact PM@10 on raw freq where gated
+         * (unsym <= 64, retuned gate); stock below otherwise. */
+        if (lzmesh_pr3_exact10(freq, unsym, h->lens))
+            pr3_done = 1;
+        if (!pr3_done) {
         wbound = lzmesh_pack1_w23(unsym, 10u);
         if (wbound == 0u || wbound > 10u)
             return 0;
@@ -19130,6 +19374,7 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
                 return 0;
             qq <<= 1;
         }
+        } /* PERFRATIO3: end stock qq loop (g1_build) */
     }
     lzmesh_u35_rank_assign(freq, h->lens);
     if (!lzmesh_pack1_canon(h->lens, 256u, h->codes, 10u))
