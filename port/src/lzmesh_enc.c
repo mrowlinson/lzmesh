@@ -20899,7 +20899,18 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             if (k == 0u && sufbits[k] == 0u && distc == 0u && (s3_ok & 1) != 0
                 && !g1_pre_src0 && lastS[k] != 2u)
                 fld = 1u;
-if (k == 0u && g1_pre_src0 && (sufbits[k] != 0u || lastS[k] != 2u))
+/* FIX42-D42: prelim lane0 forced bit vetoed on the tok-tiny
+             * lit-last shape (traced MIN52/ORIG62 e01, fd22 single-bit:
+             * g1pre=1, lastS==0 lit-last, suf0, distc==0, tok RAW
+             * strn==2 <11 -- prelim pad read from the pre-tok snapshot
+             * (FIX27-D33) already equals oracle fld=0, forced bit1
+             * wrong; exactall rule above is !g1_pre_src0-disjoint,
+             * untouched). Scans: b1302x3lv 564 cells sole firing =
+             * contra; 7-seed full 3948 cells prelim rows 2 (both
+             * fldpre=1, tok REPEAT); lg9-383 prelim rows 0. */
+if (k == 0u && g1_pre_src0 && (sufbits[k] != 0u || lastS[k] != 2u)
+                && !(sufbits[k] == 0u && distc == 0u && lastS[k] == 0u
+                     && mode[1] == 0u && strn[1] > 0u && strn[1] < 11u))
                 fld |= 1u; /* prelim lane0 pad bit0 (traced 23/23) */
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
             dst[bo + start[k] + laneb[k] - 1u] |=
