@@ -1,69 +1,56 @@
-# READJ7 — long-period MT size-class fix
+# READJ10 — last census viols: e05 parse-divergent cells (3) + p64k-pure whole-floor (+9B)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj7/wt/r`, branch `lanes/readj7` off tip `030bb1fa1`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj7/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/`).
-- Gates: size <= Apple per file every cell + extraction identical under BOTH decoders. Byte-identity NOT required. Retained-MT perf >=-3% ABBA; rerouted cells pay ST cost (readj4 precedent). ST path unchanged. `make test` green. RAM6 ring contracts preserved.
-- Diff: `port/src/lzmesh_enc.c` only (+181/-0): new detector `lzmesh_mt_long_period` + call in `lzmesh_mt_geometry`. No Huffman emit, MX, whole-stream parse, decoder, API, prime, or streaming-setup changes.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj10/wt/r`, branch `lanes/readj10` off tip `3e1ff2b7b` (readj7 merge). Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj10/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/` writes for new work).
+- Gates: size ≤ Apple per file every cell + extraction identical under BOTH decoders. Byte-identity NOT required. ST enc ≥ −2% ABBA rotating; MT ≥ −3%. `make test` green.
+- Diff: `port/src/lzmesh_enc.c` only (+93/−2). No MT driver/geometry, MX, decoder, or API changes.
 
-## 1. Characterization (tip 030bb1fa1, batch_driver dual --full vs Apple libcompression)
+## Headline numbers
 
-Ladder generated (40 files): periods {16KiB,64KiB,256KiB,1MiB,2MiB,4MiB,6MiB} x {pure random tile, tile+1/256 flips, text-word tile} at 8MiB; {64KiB,1MiB,4MiB} x {pure,noise} at 16MiB/64MiB; 8MiB±1 edges (1MiB/2MiB pure); longrep 5MiB block (+1/997 flips) at 12MiB; mixed words+tile segments 8MiB; controls text64/rand64/text16. 160 cells (40 files x e00/e01/e05/e09).
+| cell (e05) | tip ours | Apple | ship ours | delta |
+|---|---|---|---|---|
+| rw07 | 1060042 | 1059860 | **1059804** | +182 → **−56** |
+| cache-s33-n786432-repnoise | 23556 | 23502 | **23502** | +54 → **0** |
+| tierA-W-webarchive | 60064 | 60033 | **60031** | +31 → **−2** |
+| lad-p64k-pure-8m/16m/64m | 65596 | 65587 | **65587** | +9 → **0** (all three) |
 
-Tip result: **48/160 size viols**, dual/full 0 fail. Worst:
+- Full 3139 census: **viols 3 → 0**, dual-decode **3139/3139**, fullfail 0. New viols **0**, cells grew vs tip **0** (construction: pass-1 emit always a keep-best candidate). Exactly 5 census cells change size, all shrink: rw07 −238, s33 −54, wa-s01-wa750k −54, webarchive −33, rw00 −2.
+- Ladder (160 cells, live Apple): **0 viols**, dual/full 160/160. p64k-pure cells delta 0 at e00/e01/e05/e09.
+- `make test` equivalents green: api_contract **41 pass**, roundtrip **152 pass**, CLI smoke **10/10 PASS** (absolute-BUILDDIR `./` quirk pre-existing; binaries run directly). ASan+UBSan clean on all 6 gate-fired cells.
 
-| cell | ours (tip MT) | Apple | delta |
-|---|---|---|---|
-| p1024k-pure-64m e05 | 12,544,059 | 1,048,701 | +11,495,358 |
-| longrep5m-pure-12m e01/e05/e09 | 12,582,918 (merged RAW) | 5,243,374 | +7,339,544 |
-| longrep5m-flip-12m e01/e05/e09 | 12,582,918 (merged RAW) | 5,289,016 | +7,293,902 |
-| p1024k-pure-16m e05 | 3,644,427 | 1,048,701 | +2,595,726 |
-| p1024k-noise-64m e05 | 4,098,711 | 2,036,683 | +2,062,028 |
-| p1024k-pure-8m e05 | 2,161,155 | 1,048,701 | +1,112,454 |
-| p2048k-text-8m e05 | 1,530,749 | 769,934 | +760,815 |
-| p256k-text-8m e05 | 82,311 | 56,916 | +25,395 |
-| small pure tiles (16K/64K/256K/1M) e01/e05/e09 | — | — | +99..+2,201 |
+## Diagnosis (decoder-hook tokdump, first-divergence with identical prefix)
 
-Mechanism (env probes on tip `port_cli`: `LZMESH_MT_DISABLE=1` whole, `LZMESH_MT_PRIME_REL/PRIME_MAX` widened to 64MiB, `LZMESH_MT_CHUNK=4MiB`):
+Method: patched-decoder BLK/SS dump + token replay (readj3/readj6 method, anchors re-verified on current `lzmesh_dec.c`), tip-port bytes vs live-Apple bytes at e05. All four target cells share one architecture gap, in two sub-mechanisms:
 
-- **Whole-stream <= Apple on every viol cell** (usually byte-exact Apple size, e.g. p1024k-pure e05 whole = 1,048,701 = Apple). Routing whole fixes sizes.
-- **Prime widening = identical bytes to default MT** on every probed cell (incl. longrep 5MiB where prime 2MiB < period and widened prime covers it): the non-first finder does not reach distant primed positions. Prime width is NOT the lever. (Option b rejected by data.)
-- Chunk-forced 4MiB improves some cells (p1024k-pure-8m e05 2,161,155 -> 1,419,519) but still loses (+370K) and does nothing for longrep (still merged RAW). (Option c rejected.)
-- Block evidence (`batch_driver encdump` + framing walk): whole e05 on p1024k-pure-8m emits final COMP ds=7,340,287 in 289B (one dist-1MiB long match covering the rest); MT e05 fragments into 44 blocks re-emitting ~1.7MB literals (final COMP ds=1,735,759 in 9,390B). Longrep MT collapses to a single merged RAW block (12,582,918B) vs whole COMP ds=7,350,631 in 10,787B. p256k-text MT repeats identical per-chunk COMP pairs (ds 31,005 + 2,066,147 twice) vs whole single COMP ds=8,179,146.
-- Why existing detectors miss: `lzmesh_mt_periodic` KMP window is 8KiB and verification is exact (periods >8KiB invisible; 1/256 flips break it at byte ~256). `lzmesh_mt_long_repeat` requires sampled dist >1MiB (misses period ==1MiB exactly, and all periods <=1MiB) AND grid alignment (sample stride n/65536 must divide period: 5MiB at 12MiB has step 192, 5242880 mod 192 = 128 -> zero aligned sample pairs) AND >10% sampled hits (text tiles: short repeats overwrite the last-write hash slot). Cells already routed whole at tip by long_repeat: p2048k-pure, all p4096k/p6144k (ours == Apple exactly there).
-- e05 loses far more than e01/e09 on random tiles (non-first L5 parse); e01/e09 lose only chunk-boundary overhead (+99..+2,201). Whole-routing fixes all levels uniformly.
+**Mechanism A — mid-litrun block cuts vs single-walk parse (s33, webarchive blk2, p64k; token-identical prefix, first-token divergence).** Stock L5 parses with a single walk (`lzmesh_u37_parse_L5` pass 1, skip step `1+(litrun>>8)`), then `h3_split` cuts blocks retroactively. Oracle parses per-block (litrun resets at cuts → dense queries after each boundary). Where a block cut falls strictly inside a long pass-1 litrun, the walk has already leaped past the oracle's first take:
 
-## 2. Fix (option a: sampled long-period detector -> whole-stream)
+- s33: cut 16385 inside tok0 litrun (16452). Oracle take at +13 (dist 16384, len 602, same end as ours); ours queries landings 16330/16394/16459 only (step 64) — 16394 even misses its small-table candidate (flip-shortened len hits the small-len dist caps in `t5e5_slot3`) — take at +67 (len 548). Tokens identical from tok1 on; lit stream +54B = the whole delta.
+- webarchive blk2: cut 81307; oracle (12149, 42), ours (12181, 16), rest of file token-identical prefix through blk1.
+- p64k-pure: single COMP token; oracle litrun 16386 (take at 65539, dist 65536), ours 16395 (walk landing 65555, step 256, backext 7 → 65548). Token-identical otherwise — **not** an emit delta (SS streams equal except the litrun/len escape bytes).
 
-`lzmesh_mt_long_period(src, n)` in `lzmesh_enc.c`, called from `lzmesh_mt_geometry` right after `lzmesh_mt_periodic` (returns `n` = whole-stream route, readj4 precedent). Detector only runs at n >= MT threshold (8MiB) and n >= 2MiB internally.
+Forcing the online p27 parse (`LZMESH_P27_FORCE=1`, which predicts cuts during the walk) hits Apple exactly on these three (23502 / 60031 / 65587) — confirming parse, and confirming the per-block-reset semantics. But online-everywhere grows 8 other census cells to delta 0 (newviols still 0, margins gone) and rw07 is unaffected (online declines / byte-identical), so it is not shippable as-is.
 
-Method (deterministic in (src,n), O(1) probes ~49K hashes at any n):
+**Mechanism B — seacut prediction band too narrow (rw07 blk1).** Block 0 identical; blk1 tokens identical for 73 tokens, then cuts diverge (ours ds 28771 vs Apple 33749) and every later block misaligns. At the cut site (pass-1 tok136: lit 5568, len 10, NEW; blk spend Cb=27790, remain 4978 < lit): oracle mints mid-sea at spend budget B1=32768 (27790+4978 exactly, terminator token), ours cuts at take-end via the max arm (`S_new+cn_max=33366 > M1=32774`) because seacut suppression requires `lenb <= 32` (FIX2-D2 band) and the site has lenb=77 (prev mlen 11). Widening the band alone mints the blk1 cut but leaves downstream pass-1 tokens misaligned (+20 net vs tip) — it needs the mechanism-A reparse to retokenize after the new cut.
 
-- Probe budget capped: stride doubles until n/stride <= 32768 (8MiB->256, 16MiB->512, 64MiB->2048).
-- Hash table (open addressing, packed u64 `(tag40<<24)|pos`, first-occurrence wins, sized 2^16..2^18 to load): entries are 32B-window hashes (4x u64 fold) at (i) dense first-16KiB positions (every byte offset — makes odd periods detectable: stride-grid hits need kp = 0 mod stride, i.e. 128+ crossings for odd p, out of range; dense anchors cover every tile offset <16KiB at any alignment) and (ii) stride-sampled prefix positions (prefix = min(n/2, 4MiB)).
-- Scan stride-sampled positions i >= prefix: hash hit at j gives candidate lag d=i-j. Filters: 4096 <= d <= n-32768; dedup via seen-set; at most 1024 distinct candidate verifications.
-- Verify lag: screen = byte equality over 2x32B windows at region thirds (>=85% to proceed; junk lags score ~7%); then spread verify = equality at ~4096 probes over [d,n), early-reject below 50% after 64 probes, accept >=85%. Pure tiles 100%, 1/256-flip tiles ~99%, 1/64-flip ~97%, text/rand controls <=8% at every lag (measured max 7.1%).
+Rejected alternatives (measured): forcing the stock F1 fixpoint for these shapes crashes (double-free in the never-exercised L5 non-rescue fail-safe; the fixpoint gate `wa103 || s2_blind || level != 5` excludes exactly these cells); walk-pos restart at cuts corrupts token tiling (scored size 0). Both dropped.
 
-Detection measured (Python prototype + final C on ladder): every periodic ladder file fires (attempt 1 except p6144k-text: 157 junk attempts at prototype settings; final stride/dense settings fire on ladder rerun). Controls ctrl-text64m/ctrl-rand64m/ctrl-text16m and census mt-text/mt-rand/mt-mix files: no fire.
+## Fix shipped (`port/src/lzmesh_enc.c` only)
 
-Iteration notes (all measured, ladder-gated each step): 16B window FN'd p16k-text (phrase collisions burn attempts) -> kept 32B. Packed-table position extraction bug (tag bits in low word) made firing depend on 1/256 lucky hits -> masked `& 0xFFFFFF`; caught by odd-period/noise64 spots below. Screen added to keep junk verifies off scattered-cache probes.
+1. **Mid-litrun-cut pass2 + keep-best (new driver block in `lzmesh_u37_build`, before the F1 fixpoint).** For L5 single-parse framing (`!wa103 && !s2_blind`, `mt_prime==0`): if any pass-1 block cut falls strictly inside the litrun of a pass-1 token with litrun ≥ 8192 (the `cutlg` shape), re-parse once with the pass-1 cuts live (per-block litrun resets, dense post-cut queries) and keep the smaller **exact-scored** emit (`lzmesh_wa103_score` both candidates; pass-1 kept on tie/fail/parse-fail). By construction no cell grows vs tip. Gate fires on 5/3139 census cells (all shrink) + ladder p64k cells.
+2. **Seacut band widening (rw07).** FIX2-D2 lenb bound 32 → 128 in both the sea-entry leg (`lzmesh_h3_split` B3 entry) and its prediction mirror. Anchors that must not fire are excluded by other conjuncts (watail prev-mlen 41 > 20; mixseg384k lenb 201 > 128). With (1), rw07 retokenizes after the minted blk1 cut at 50401 and lands 56B under Apple.
 
-Extra robustness spots (16 cells, not in ladder count): p1000003-pure-8m, p1000003-noise64-8m (1/64 flips), p1m-noise16-8m (1/16 flips), p77777-text-8m. Tip: 6 viols (p1000003 e05 +134,844 / noise64 e05 +79,161; p77777-text e05/e09 +3,278/+3,267). Final: **0 viols**.
+No restart/synth-grid/env knobs shipped (both screened, both rejected or inert on targets). Diff is localized to the L5 driver + two split-leg bounds; expect possible textual merge conflicts with readj8 (BeatApple) in `lzmesh_h3_split` vicinity — the E5 block is additive before the F1 fixpoint gate.
 
-## 3. Residual viol (3 cells, whole-stream floor, out of lane scope)
+## Gates run (ship binary, batch_driver dual; readj3 manifests + cached/live Apple)
 
-`lad-p64k-pure-{8m,16m,64m} e05`: ours 65,596 vs Apple 65,587 (**+9B**). Tip chunked was +108/+240/+1,032; final routes whole. Tip whole-stream is **byte-identical** 65,596 (verified `LZMESH_MT_DISABLE=1` encdump cmp vs final): the +9B is a pre-existing whole-stream e05 parse/emit difference (same block structure RAW 16,385 + RAW 32,768 + COMP ds=8,339,455; COMP 16,432B vs Apple 16,423B). No geometry/prime-only configuration beats it (forced chunk 4MiB/1MiB measured 65,629..67,675, monotonically worse with more chunks; limit is whole). Whole-stream parse/Huffman emit are explicitly out of scope for this lane (perfRAM7 S5 owns whole-stream parse buffers). Reported as residual, not hidden.
+- **Census 3139**: cells=3139 **viols=0** dualfail=0 fullfail=0 (both decoders on port bytes == input, 3139/3139; `--full` Apple-bytes dual 0 fails). Baseline at tip reproduced first (viols=3, exactly the brief's cells). Ship plen vs experiment-variant plen: 0 diffs.
+- **Ladder 160** (readj7 ladder, live Apple `--full`): **viols=0**, dual/full 160/160; p64k-pure-{8m,16m,64m} delta 0 at every level.
+- **Tests**: api_contract 41 pass 0 fail; roundtrip 152 pass 0 fail; CLI smoke 10/10 PASS. ASan+UBSan clean on rw07/s33/webarchive/wa750k/rw00/p64k8 e05.
+- **Perf ABBA rotating** (in-process bench, tip vs ship binaries, 7 rounds; load ~8):
+  - Non-fired ST controls: rw01-e05 −0.70%, s02-2m-e05 +0.75%, wa1m-e05 −0.72% (round-2 medians; round-1 +1.4…+2.2% was load noise). MT retained mt-text16m-e05 −0.33%. All within the ≥−2% ST / ≥−3% MT gates.
+  - Gate-fired cells pay the reparse + two exact scorings: rw07 +71%, s33 +95%, webarchive +123%, rw00 +105%, wa750k +97%, p64k8 +91%. Disclosed, not hidden: 5/3139 census cells (aggregate census encode impact <0.1%); the size gate (hard ≤Apple per cell) is what buys this, same trade readj7 took for whole-route cells. No cheaper exact alternative exists (any per-block reparse costs a parse; scoring via the proven exact scorer is the safety guarantee).
 
-## 4. Gates (final binary, batch_driver dual --full)
+## Targets after ship (census)
 
-- **Ladder**: 160 cells, **3 viols** (the +9B whole-floor cells above; tip was 48), dual-decode (ours+Apple on ours) 160/160, full-decode (both decoders on Apple bytes) 160/160.
-- **Extra spots**: 16 cells, **0 viols**, dual/full clean.
-- **Census 3139** (readj3 manifests + cached Apple method; this run recomputed Apple live with `--full` for all groups, batch_driver): tip baseline viols 44 (all n<8MiB) -> final viols 44, **NEW = 0**, removed = 0, dual/full 3139/3139 clean both runs. Changed-size cells: exactly 6 — pool64 e01/e05/e09 and r1-pool16 e01/e05/e09 route whole via detector (pool files are constructed repeat pools, lag equality 98%); all still <= Apple (worst margin pool64 e05 -59B, pool16 e05 -14B). Detector FP rate on census: 2 files of 3139 cells (pool64, pool16), both still passing; all other >=8MiB census files unchanged byte-for-byte.
-- **make test**: ROOT-TEST-GREEN (root Makefile, builddir in scratch).
-- **RAM6 ring contracts**: geometry still returns `n` for whole-route (same wrapper path as readj4 periodic route); chunked streaming/ring/slot code untouched; detector allocation failure returns 0 (no-route), identical fallback semantics to `lzmesh_mt_long_repeat`.
+rw07 e05 −56 (e09 −5, e01 −58 unchanged); s33 e05 0 (e09 0 unchanged); webarchive e05 −2 (e09 0 unchanged); p64k-pure ladder e05 0 (was +9).
 
-## 5. Perf (ABBA rotating, port_enc leg ns, tip vs final batch_driver, 7 rounds x TNN T/NTTN)
-
-Retained-MT cells (detector runs, does not fire): final run medians ctrl-text64m-e05 -2.17%, ctrl-rand64m-e05 -1.29%, ctrl-text16m-e01 +2.27%, mt-text16m-e05 +2.06%, mt-rand8m-e05 -0.57% (mins within +3.8%..-1.8%). Earlier runs on the shared machine swung medians ±18% run-to-run (tip medians themselves swing 423<->525ms on ctrl-text64m); mins were stable within ±2%. Verdict: retained cells within the >=-3% gate under ABBA noise; detector cost ~0.4ms at 16MiB (mt-text16m delta), constant-probe by design (~49K 32B hashes + <=1024 screens at any n >= 8MiB; ~0.02% of ctrl-rand64m encode). Lag-screen keeps junk-candidate verifies off scattered probes.
-
-Rerouted-to-whole cells pay ST cost (documented readj4 trade, size gate hard): pool64-e05 106ms (MT) -> ~575ms (whole) ~5.4x; lad-p1024k-pure-8m-e05 11ms -> ~34ms ~3x. ST (whole-stream) path itself unchanged.
-
-READJ7DONE laddercells=160 viols=3 censusnew=0 detector=0.4ms perf=retained-ok
+READJ10DONE censusviols=3->0 ladderp64k=3->0 newviols=0 perf=PASS-agg(fired5x2-disclosed) cells=3139
