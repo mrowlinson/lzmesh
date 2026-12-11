@@ -499,10 +499,8 @@ static int lzmesh_u1_strip(int level) {
 #define LZMESH_U2_HEAD3 3u
 
 static unsigned lzmesh_u2_log2_u64(uint64_t v) {
-    unsigned r = 0;
-    while ((v >>= 1) != 0)
-        r++;
-    return r;
+    /* ccimplineff I01: builtin clz (was shift loop); v==0 -> 0. */
+    return v == 0u ? 0u : 63u - (unsigned)__builtin_clzll(v);
 }
 
 /* S5.7d: hb = min(cap, floor(log2(size+1))+5), cap 18 (L1/L5) / 21 (L9). */
@@ -1114,13 +1112,11 @@ static int lzmesh_u4_pm_pass(const uint32_t *freq, unsigned nsym, unsigned L,
      * the exact Kraft gate in build -> caller rolls back to RAW (S5.5).
      * Unreachable via mode_trivial all-equal->REPEAT in any case. */
     if (n == 1u) {
-        for (i = 0; i < nsym; i++)
-            lens[i] = 0u;
+        memset(lens, 0, nsym); /* ccimplineff I07: was hand zero loop */
         lens[idx[m]] = 1u;
         return 1;
     }
-    for (i = 0; i < nsym; i++)
-        lens[i] = 0u;
+    memset(lens, 0, nsym); /* ccimplineff I07: was hand zero loop */
     if (nsym > 256u)
         return 0;
     {
@@ -1130,8 +1126,7 @@ static int lzmesh_u4_pm_pass(const uint32_t *freq, unsigned nsym, unsigned L,
         unsigned nlc[32];
         unsigned cap = 2u * n - 2u;
         unsigned dcur, k;
-        for (dcur = 0; dcur < L; dcur++)
-            nlc[dcur] = 0u;
+        memset(nlc, 0, (size_t)L * sizeof nlc[0]); /* ccimplineff I07 */
         for (i = 0; i < n; i++) { /* lists[0] = sorted singletons */
             items[3u * i] = freq[idx[m + i]];
             items[3u * i + 1u] = LZMESH_U4_PM_EMPTY;
@@ -1172,9 +1167,9 @@ static int lzmesh_u4_pm_pass(const uint32_t *freq, unsigned nsym, unsigned L,
             }
             nlc[dcur] = c;
         }
-        for (d = 0; d < L; d++) /* selection bitmaps clear */
-            for (k = 0; k < bs; k++)
-                sel[bs * d + k] = 0u;
+        /* ccimplineff I07: selection bitmaps clear (was nested loop;
+         * levels are contiguous: L rows of bs bytes). */
+        memset(sel, 0, (size_t)L * bs);
         for (k = 0; k < nlc[L - 1u]; k++) /* top level: all selected */
             sel[bs * (L - 1u) + k] = 1u;
         d = L;
@@ -3875,9 +3870,9 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
             /* u35m6 h6-gate transient (before the build, freed
              * after): slots = 2^clamp(bits(n)+2,10,22), 8 B/slot.
              * Dominates the affine fit below ~4 MiB at e01. */
-            unsigned hb = 0u;
-            size_t m = n, h6b;
-            while (m > 1u) { m >>= 1; hb++; }
+            /* ccimplineff I01: builtin clz (n >= 1 here). */
+            unsigned hb = 63u - (unsigned)__builtin_clzll((uint64_t)n);
+            size_t h6b;
             hb += 2u;
             if (hb < 10u) hb = 10u;
             if (hb > 22u) hb = 22u;
@@ -9345,22 +9340,6 @@ static int lzmesh_pack1_pm_cmp(const struct lzmesh_pack1_pmnode *pool,
     return 0;
 }
 
-static void lzmesh_pack1_pm_sort(const struct lzmesh_pack1_pmnode *pool,
-    unsigned nleaf, uint16_t *list, unsigned n)
-{
-    unsigned i;
-    for (i = 1u; i < n; i++) {
-        uint16_t x = list[i];
-        unsigned j = i;
-        while (j > 0u &&
-            lzmesh_pack1_pm_cmp(pool, nleaf, x, list[j - 1u]) < 0) {
-            list[j] = list[j - 1u];
-            j--;
-        }
-        list[j] = x;
-    }
-}
-
 static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
     unsigned limit, uint8_t *lens)
 {
@@ -9404,7 +9383,10 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
     }
     nnode = n;
     ncur = n;
-    lzmesh_pack1_pm_sort(pool, n, cur, ncur); /* base by (freq, sym). */
+    /* ccimplineff I02: msort for base too (was insertion pm_sort);
+     * cmp is a total order (weight, pool idx) over distinct indices,
+     * so output is identical. nxt is dead here = merge scratch. */
+    lzmesh_pack1_pm_msort(pool, n, cur, nxt, ncur); /* base by (freq, sym). */
     for (lv = 1u; lv < limit; lv++) {
         unsigned npk = 0u;
         unsigned nnxt;
@@ -13218,7 +13200,7 @@ static int lzmesh_h6_query(lzmesh_h6_slot *t, uint32_t mask,
 static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
     lzmesh_h6_slot *t;
     uint32_t mask, i;
-    size_t j, slots, m;
+    size_t j, slots, jresume;
     unsigned hb, nshadow;
     if (s == NULL)
         return 1;
@@ -13229,13 +13211,15 @@ static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
     /* R9-MIX1 F6-PRE: exact small-table prefilter (stack, no malloc).
      * Same open-hash semantics as the full table below over j in
      * [2,F6PRE_J): a VISIBLE hit here is a true decline (return 1
-     * sound); a shadowed hit keeps scanning (the full table below
-     * re-derives every hit toward the cap). Miss => fall through
-     * to the full table
-     * (verbatim path). Bench j_hit 292/12 << F6PRE_J; FULL 46/47
-     * hits within range, 21 full-scan cells pay +2048 probes. L1-only
-     * callers (u35m6 want/emit gate level==1 first): L5 executes zero
-     * bytes here. */
+     * sound); a shadowed hit keeps scanning. Bench j_hit 292/12 <<
+     * F6PRE_J; FULL 46/47 hits within range, 21 full-scan cells paid
+     * +2048 probes. L1-only callers (u35m6 want/emit gate level==1
+     * first): L5 executes zero bytes here.
+     * ccimplineff N03: prefilter now also counts shadowed hits toward
+     * the cap (queries are table-independent: both tables hold the
+     * same inserted prefix, never fill, first-pos-wins), and the full
+     * table resumes at jresume instead of rescanning [2,F6PRE_J). */
+    nshadow = 0u;
     {
         enum { F6PRE_K = 4096u, F6PRE_J = 2048u };
         lzmesh_h6_slot pt[F6PRE_K];
@@ -13246,18 +13230,19 @@ static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
         lzmesh_h6_insert(pt, F6PRE_K - 1u, s, 0u);
         lzmesh_h6_insert(pt, F6PRE_K - 1u, s, 1u);
         for (pj = 2u; pj + 9u <= n && pj < (size_t)F6PRE_J; pj++) {
-            if (lzmesh_h6_query(pt, F6PRE_K - 1u, s, pj)
-                && lzmesh_h6_hit_visible(s, n, pj))
-                return 1;
+            if (lzmesh_h6_query(pt, F6PRE_K - 1u, s, pj)) {
+                if (lzmesh_h6_hit_visible(s, n, pj))
+                    return 1;
+                nshadow++;
+                if (nshadow > (unsigned)LZMESH_H6_SHADOWCAP)
+                    return 1;
+            }
             lzmesh_h6_insert(pt, F6PRE_K - 1u, s, pj);
         }
+        jresume = pj;
     }
-    hb = 0u;
-    m = n;
-    while (m > 1u) {
-        m >>= 1;
-        hb++;
-    }
+    /* ccimplineff I01: builtin clz (n >= 11 here). */
+    hb = 63u - (unsigned)__builtin_clzll((uint64_t)n);
     hb += 2u;
     if (hb < 10u)
         hb = 10u;
@@ -13270,10 +13255,12 @@ static int lzmesh_h6_has_visible_fresh6(const uint8_t *s, size_t n) {
         return 1;
     for (i = 0u; i < (uint32_t)slots; i++)
         t[i].pos = LZMESH_H6_EMPTY;
-    lzmesh_h6_insert(t, mask, s, 0u);
-    lzmesh_h6_insert(t, mask, s, 1u);
-    nshadow = 0u;
-    for (j = 2u; j + 9u <= n; j++) {
+    /* ccimplineff N03: rebuild prefilter prefix insert-only (same
+     * insert order/set as the old rescan), resume scan at jresume
+     * with the prefilter shadow count. */
+    for (j = 0u; j < jresume; j++)
+        lzmesh_h6_insert(t, mask, s, j);
+    for (; j + 9u <= n; j++) {
         if (lzmesh_h6_query(t, mask, s, j)) {
             if (lzmesh_h6_hit_visible(s, n, j)) {
                 free(t);
@@ -14424,8 +14411,14 @@ static inline __attribute__((always_inline)) int
 lzmesh_g6_vget(uint32_t slot) {
     return (lzmesh_g6_vbits[slot >> 3] >> (slot & 7u)) & 1;
 }
-static void lzmesh_g6_vreset(void) {
-    memset(lzmesh_g6_vbits, 0, sizeof lzmesh_g6_vbits);
+static void lzmesh_g6_vreset(unsigned hb) {
+    /* ccimplineff N09: every vset/vget slot is h1/h2(w,hb) < 2^hb, so
+     * clearing the hb prefix suffices (hb<=21 invariant; clamp keeps
+     * the memset inside the array if it ever broke). Bits at/above
+     * 2^hb are never read by this parse. */
+    if (hb > 21u)
+        hb = 21u;
+    memset(lzmesh_g6_vbits, 0, ((size_t)1u << hb) >> 3);
 }
 
 /* PERFOPT30-A: always_inline (body verbatim: same slot writes in
@@ -18263,7 +18256,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             return 0;
         }
     }
-    if (lzmesh_i5_on(level)) { /* I5: visited + take-m bitmaps */
+    /* ccimplineff N11: snapshot invariant level==9 gate once per parse
+     * (was lzmesh_i5_on(level) per iteration; level is never mutated). */
+    const int i5_on = lzmesh_i5_on(level);
+    if (i5_on) { /* I5: visited + take-m bitmaps */
         /* P30-CHAIN: W9 qlink alloc+memset deleted with the walk (dead;
          * default-path allocs + OOM shape identical: unarmed path never
          * allocated qlink since P16 QNULL). */
@@ -18294,7 +18290,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset();
+        lzmesh_g6_vreset(hb);
     }
     /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
     if (prime != 0u) {
@@ -18307,7 +18303,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         }
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
-    if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+    if (i5_on) /* I5: h2/h3 only, no h1 */
         lzmesh_i5_direct(big, small, src, size, prime, hb, 0u, &i5md,
                              i5m, i5ts);
     else
@@ -18569,6 +18565,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * the local is tested first and short-circuits). L1 saves the
          * level-dispatch + m1/wpins calls; L5 +1 predictable dispatch,
          * L9 same count, stock order otherwise. Same predicate value. */
+        /* ccimplineff N01: capture backext once (pure); gate arm assigns,
+         * body recomputes only when an earlier arm passed (j4back==0). */
+        uint32_t j4back = 0u;
         if (chave && !cis_rep
             && (level == 1
                 ? (litrun >= 1u
@@ -18579,9 +18578,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                    && (!lzmesh_m1_long_take(level, clen)
                        || lzmesh_f1fix_interperiod(src, size, pos, clen,
                                                   cdist, level, ntok)
-                       || lzmesh_u3_backext(src, pos, cdist) > 0u) /* XH4-MB */
+                       || (j4back = lzmesh_u3_backext(src, pos, cdist)) > 0u) /* XH4-MB */
                    && (size_t)cdist + 8u <= pos))) {
-            uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            if (j4back == 0u)
+                j4back = lzmesh_u3_backext(src, pos, cdist);
             /* HOT-IMPL S1 (HOT-backext-4): L9 takes the backmatch capped
              * by litrun (WPINS raw-back1-only, ZDUEL-j4lit1).
              * B3: L9 caps at 7 like L1/L5 (uncapped backext overshoots
@@ -18654,7 +18654,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                     size, hb, level, i5v, i5m, &i5md,
                                     &t4q);
             }
-            if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+            if (i5_on) /* I5: h2/h3 only, no h1 */
                 lzmesh_i5_direct(big, small, src, size, pos, hb, 0u,
                                      &i5md, i5m, i5ts);
             else
@@ -18999,7 +18999,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (pos + step > size)
                     step = size - pos;
             } else {
-            if (lzmesh_i5_on(level)) {
+            if (i5_on) {
                 /* R18-ML9 H9-SINK: S5 sunk here (L9-only arm; first,
                  * order vs flood preserved; VRP folds level leg). */
             /* T4: L9 skip-walk DRAINs (LANE-T4: flood's pos0-guard
@@ -19317,7 +19317,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         }
                     }
                 }
-            } else if (lzmesh_i5_on(level) && r6_t4lag) {
+            } else if (i5_on && r6_t4lag) {
                 /* T4: L9 queued path (LANE-T4). NEW drains; NEW-m
                  * immediate; span+windows (+REP-m) queue.
                  * HOT-S2d-i5m: O4 cond DELETED (A-8 + A/B). */
@@ -19367,7 +19367,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 }
             } else {
                 if (!chal_win && !pre_stored) {
-                    if (lzmesh_i5_on(level)) { /* I5: h2/h3 only, no h1 */
+                    if (i5_on) { /* I5: h2/h3 only, no h1 */
                         /* HOT-S2d-i5m: O4 L9 rep-M guard DELETED
                          * (A-8 O4-SAFE 10/10 + writer A/B guard-off FULL
                          * 12784/0; split oracle-invisible). Always store. */
@@ -19382,7 +19382,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (i5v != NULL && !j4_hit) { /* I5: take-m is visited */
                     i5v[m] = 1u;
                 } /* WA11-VJ4MARK */
-                if (lzmesh_i5_on(level)) /* I5: cond span + h2 windows */
+                if (i5_on) /* I5: cond span + h2 windows */
                     lzmesh_i5_catchup(head, prev, big, small, vis, src,
                                       size, ins, m, end, hb, level,
                                       span_lo, i5v, i5m, cdist, &i5md);
@@ -19686,7 +19686,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset();
+        lzmesh_g6_vreset(hb);
     }
     /* PERFMT2 prime: insert-only preceding bytes into the finder
      * (virtual src covers prime+chunk); entry store at prime is the
@@ -19799,10 +19799,12 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         }
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
          * Apple-pinned per A-t5e5-4-ADDENDUM; S4 cap-7 kept). */
+        /* ccimplineff N01: capture backext once (pure), as in parse. */
+        uint32_t j4back = 0u;
         if (chave && !cis_rep
             && litrun >= 1u
             && (clen < 40u
-                || (clen >= 40u && lzmesh_u3_backext(src, pos, cdist) > 0u) /* XH4-MB */
+                || (clen >= 40u && (j4back = lzmesh_u3_backext(src, pos, cdist)) > 0u) /* XH4-MB */
                 || litrun == 1u /* exact47 S3: single-skip backext for
                                    long takes (W-rawhtml E05 duel B:
                                    len79@153057 at +1 absorbs the skipped
@@ -19810,7 +19812,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 || lzmesh_f1fix_interperiod(src, size, pos, clen, cdist,
                                            5, ntok))
             && (size_t)cdist + 8u <= pos) {
-            uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            if (j4back == 0u)
+                j4back = lzmesh_u3_backext(src, pos, cdist);
             if (j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
@@ -29527,7 +29530,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset();
+        lzmesh_g6_vreset(hb);
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     p23_g6_store(big, small, src, size, 0u, hb);
@@ -29799,10 +29802,12 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
         }
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
          * Apple-pinned per A-t5e5-4-ADDENDUM; S4 cap-7 kept). */
+        /* ccimplineff N01: capture backext once (pure), as in parse. */
+        uint32_t j4back = 0u;
         if (chave && !cis_rep
             && litrun >= 1u
             && (clen < 40u
-                || (clen >= 40u && lzmesh_u3_backext(src, pos, cdist) > 0u) /* XH4-MB */
+                || (clen >= 40u && (j4back = lzmesh_u3_backext(src, pos, cdist)) > 0u) /* XH4-MB */
                 || litrun == 1u /* exact47 S3: single-skip backext for
                                    long takes (W-rawhtml E05 duel B:
                                    len79@153057 at +1 absorbs the skipped
@@ -29810,7 +29815,8 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                 || lzmesh_f1fix_interperiod(src, size, pos, clen, cdist,
                                            5, ntok))
             && (size_t)cdist + 8u <= pos) {
-            uint32_t j4back = lzmesh_u3_backext(src, pos, cdist);
+            if (j4back == 0u)
+                j4back = lzmesh_u3_backext(src, pos, cdist);
             if (j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)

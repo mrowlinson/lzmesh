@@ -113,36 +113,38 @@ enum {
 #define LZ_U1_DS_MAX ((uint32_t)0x7FFFFFFFu)
 #define LZ_U1_DEC_SCRATCH ((size_t)65536u)
 
+/* ccimplineff INEFF-2 (ccD): rd via mc_ld word loads on LE hosts
+ * (identical values); byte-assemble kept for BE hosts where a
+ * memcpy load would decode BE. mc_ld bodies defined below. */
+static uint16_t lz_u3_mc_ld16(const uint8_t *p);
+static uint32_t lz_u3_mc_ld32(const uint8_t *p);
 static uint32_t lz_u1_rd32le(const uint8_t *p) {
+#if defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+    return lz_u3_mc_ld32(p);
+#else
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
            ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+#endif
 }
 
 static uint32_t lz_u1_rd16le(const uint8_t *p) {
+#if defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+    return lz_u3_mc_ld16(p);
+#else
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8);
+#endif
 }
 
-/* memmove-class copy (RAW path overlap-safe, S4.4). No <string.h>. */
+/* memmove-class copy (RAW path overlap-safe, S4.4). No <string.h>:
+ * local decl mirrors the memcpy/memset convention below. */
+#ifdef memmove
+#undef memmove
+#endif
+extern void *memmove(void *dst, const void *src, size_t n);
+/* ccimplineff INEFF-1 (ccD): libc memmove replaces the hand byte loop;
+ * identical results for every dst/src/n (overlap cases included). */
 static void lz_u1_move(uint8_t *dst, const uint8_t *src, size_t n) {
-    const uint8_t *cdst;
-    if (n == (size_t)0) {
-        return;
-    }
-    cdst = (const uint8_t *)dst;
-    if (cdst == src) {
-        return;
-    }
-    if (cdst < src || cdst >= src + n) {
-        size_t i;
-        for (i = 0; i < n; i++) {
-            dst[i] = src[i];
-        }
-    } else {
-        size_t i;
-        for (i = n; i > (size_t)0; i--) {
-            dst[i - (size_t)1] = src[i - (size_t)1];
-        }
-    }
+    (void)memmove(dst, src, n);
 }
 
 /* === check chain (owner: u2) === */
