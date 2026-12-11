@@ -9628,22 +9628,6 @@ static int lzmesh_pack1_pm_cmp(const struct lzmesh_pack1_pmnode *pool,
     return 0;
 }
 
-static void lzmesh_pack1_pm_sort(const struct lzmesh_pack1_pmnode *pool,
-    unsigned nleaf, uint16_t *list, unsigned n)
-{
-    unsigned i;
-    for (i = 1u; i < n; i++) {
-        uint16_t x = list[i];
-        unsigned j = i;
-        while (j > 0u &&
-            lzmesh_pack1_pm_cmp(pool, nleaf, x, list[j - 1u]) < 0) {
-            list[j] = list[j - 1u];
-            j--;
-        }
-        list[j] = x;
-    }
-}
-
 static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
     unsigned limit, uint8_t *lens)
 {
@@ -9687,7 +9671,10 @@ static unsigned lzmesh_pack1_solve(const uint32_t *freq, unsigned nsym,
     }
     nnode = n;
     ncur = n;
-    lzmesh_pack1_pm_sort(pool, n, cur, ncur); /* base by (freq, sym). */
+    /* ccimplineff I02: msort for base too (was insertion pm_sort);
+     * cmp is a total order (weight, pool idx) over distinct indices,
+     * so output is identical. nxt is dead here = merge scratch. */
+    lzmesh_pack1_pm_msort(pool, n, cur, nxt, ncur); /* base by (freq, sym). */
     for (lv = 1u; lv < limit; lv++) {
         unsigned npk = 0u;
         unsigned nnxt;
