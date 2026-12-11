@@ -1,77 +1,45 @@
-# CCIMPLSAFETY — unsafe/error-path hardening bundle (ccA/ccB/ccC/ccD findings)
+# CCDUPDEC — decoder token-body unification (dec.c x13 copies)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimplsafety/wt/r`, branch `lanes/ccimplsafety` off tip `95f2faf53`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimplsafety/tmp-api-tmp/` (TMPDIR there; tip archive, builds, census, logs under `scratch/`; no `/tmp`, no repo `tmp/` writes).
-- Scope honored: UNSAFE/ERR rows only. ccC S1 (wa_tiled spendfix memcpy) untouched — ccfix1 lane owns it. No dead-code removal, no dedup, no API changes, no success-path behavior changes.
-- Diff: `port/src/lzmesh_enc.c`, `port/src/lzmesh_dec.c`, `port/src/port_cli.c`, `port/include/lzmesh.h` (comments only), `port/Makefile` (2 lines). +318/-80 pre-report, mostly comments/asserts/guards.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccdupdec/wt/r`, branch `lanes/ccdupdec` off tip `7a3c7521b`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccdupdec/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/` writes).
+- Scope honored: `port/src/lzmesh_dec.c` only (+560/-2285 vs tip). No format, encoder, or API changes. No guard lines changed: ccimplsafety guards and CCD proof-carried sites (CCD-U1/U1-tier2/U2/U4) keep their call-site budgets verbatim; only the 13 token bodies were macro-templated.
 
-## Gates (measured this lane)
+## Result (numbers first)
 
-| Gate | Result |
-|---|---|
-| (a) byte-identical vs tip | **1068/1068 cells** (267 inputs × e00/e01/e05/e09), 0 sha256 diffs, 0 exit diffs. Dec roundtrip 1052/1052 nonempty; 16 empty-input cells exit 10 by design (decode of END-only stream returns 0), bytes tip-identical. Census generated in scratch (corpus windows + prng/text/periodic/runs/small shapes), tip hashes from `git archive 95f2faf53` build. |
-| (b) make test + port unit | Root: `api_contract` 41 pass, `roundtrip` 152 pass, CLI smoke 10 PASS (run directly; root Makefile `test` recipe cannot take an absolute `BUILDDIR` — pre-existing quirk). Port unit: **58/59 pass** (56 + `test_e00_vectors`/`test_s3_padsim` from `port/` cwd). `test_zrun_edge_table` fails to build **identically at tip** (`ze.hit` member missing, verified on tip archive) — pre-existing, untouched. |
-| (c) ASan+UBSan | **Clean, 7178 runs, 0 fails.** `-O1 -fsanitize=address,undefined -fno-sanitize-recover=all` CLI: 120 enc streams (subset × 4 levels) + dec roundtrips; malformed decodes: every-prefix truncations + per-byte flips (small streams), strided truncations + multi-byte mutations (large), garbage 0..5000B. Exits only 0/10; no sanitizer reports; no assert aborts. |
-| (d) perf ABBA spot | Bench (3 corpus × 4 levels, reps=21 × 7 rounds interleaved): enc mean −0.25%…−2.57%, dec mean −0.18%…−1.13% across runs (medians). Host loaded (loadavg ~25/18 cpu): tip-vs-tip control alone shows +2.5% enc / +3.5% dec worst cells and +8…17% run-over-run tip drift, so worst-cell excursions are inside control noise; means meet ≥−2% ST / ≥−1% dec. NDEBUG attribution arm (asserts off) shows no separable assert cost. All guards are single predictable branches; no per-site cost measurable above noise. |
+- Token-body copies: **13 -> 3** (`LZ_GRP_SLOT` macro, `LZ_SGL_SLOT` macro, generic loop kept specialized).
+- `lzmesh_dec.c`: 5697 -> 3972 lines (**1725 lines saved**).
+- Object code vs tip: stages S1-S3 byte-identical `lzmesh_dec.o` (sha256 `993392ca...` both sides); S4 differs in **15 bytes** (register rename w8/w9 + `nd++` reorder in relaxed new-dist leg, objdump-verified, same instruction count).
+- Gates green at every stage (details below): valid decode **308/308 cells**, malformed parity **1904/1904 pairs** (952 cases x 2 cap modes), ASan+UBSan **180/180 clean**, perf ABBA path medians **+0.00%**, `make test` **ROOT-TEST-GREEN**.
 
-## Per-finding disposition
+## Copy inventory on tip 7a3c7521b (13 bodies, DUP-1)
 
-FIXED = code guard/assert/TLS landed, success paths unchanged. DOCUMENTED = brief-sanctioned comment/assert-only hardening. DEFERRED = no change, reason given. fixed=39 in the final line counts FIXED (27) + DOCUMENTED (12).
+Variation axes found: **level = none** (bodies are level-agnostic; level only shapes encoder streams). **RAW/COMP** = fetch-mode axis (ptr-direct vs REPEAT/NULL/ss_byte selects fast/eq vs generic). **Fast/slow path** = `room>ds` fast loop vs `room==ds` eq out-of-line vs generic (`room<ds` cap partials). **Advance mode** = common `w_tot+wblk` dst cursor, but dist/bitpos cursors differ (grouped `skK` snapshots, singles live `bitpos[lk]`, relaxed local `nd` committed after loop, generic struct `lanes->l[lk].bitpos`). Sub-axes: suffix proof regime, cap semantics, recents representation (`r0..r3` scalars vs `recent[]` array), match-copy tails (U16 leg present only in grouped+relaxed), TSPEC census counters (fast grouped slots only).
 
-| Finding | Disposition | Action |
-|---|---|---|
-| CCA-U01 stack arrays (buf×6, pi, pack1, pr3) | DOCUMENTED | Per-site stack-budget comments (175KiB×6, 64KiB pi, ~65KiB pack1 — stale "~37KB" corrected, ~8KiB pr3). **Heap-ify deferred**: 175KiB malloc per probe risks perf gate and loses the OOM fallback stack path was built for; counted in header 512KiB-min stack guidance (emit+layout ≈350KiB). |
-| CCA-U02 F1-leg memcpy ×3 (5292/5554/5736) | FIXED | `legw <= dst_capacity` checked before memcpy; overflow keeps RAW frame. No byte change (census). |
-| CCA-U03 mt_lag_match underflow | FIXED | `d>n \|\| n-d<32` returns 0 up front (superset of proposed check; on-contract region ≥32768 unchanged). |
-| CCA-U04 hash shift hb==0 | DOCUMENTED | Contract comment at canonical h1 helper (gates hb∈[1,21] verified); 0-cost, no hot-path branch added. |
-| CCA-U05 u20_kept uncapped | FIXED | Added `cap` param (both callers pass `LZMESH_FIX4_E00MAX`); stops at cap. Producer cap makes it inert today. |
-| CCA-R01 partial dst on 0 | DOCUMENTED | Header: whole-stream (<8MiB) 0-return may leave partial writes; do not read dst after 0 (chunked path already guaranteed untouched). Emit-order rewrite deferred by design (byte risk). |
-| CCA-R02 unchecked pthread init | FIXED | mutex/cond/attr init failures → `p->n` stays 0 → existing pool_size==0 direct fallback. Create-failure smaller-pool degradation kept. |
-| CCA-R03 strtoull ERANGE | FIXED | `errno==ERANGE` → 0 (unset). Added `<errno.h>`. |
-| CCA-R04 silent OOM fail-open | DEFERRED | By design (verified intentional in source report); only suggested change was optional RESEARCH trace — no behavior-safe observability hook without touching hot alloc paths. |
-| CCB-U01 h6 insert/query unbounded | FIXED | Probe bounded to mask+1; exhaustion = drop insert / miss. Caller sizing makes it unreachable; kills hang class. |
-| CCB-U02 giant stack frames | FIXED* | TLS (`_Thread_local`, vbits precedent) for prelim acc 64KiB, padsim_v1 acc/acc_e6snap/w_acc0s1/try_ ~72KiB, v2small acc/accF 64KiB, reset_agree tables 16KiB — each re-zeroed/rewritten per call, none recursed into. *Remainder DOCUMENTED: `u35m_work` ~35KiB stays on stack (emit holds it across helpers; TLS needs aliasing audit) with budget comment at struct. |
-| CCB-U03 tk_init truncation | FIXED | Range asserts (litrun/mlen 31b, dist 30b, slot ≤3, plit alias excluded). No-op under NDEBUG builds. |
-| CCB-U04 extend byte tails | FIXED | All tails bounded by cmax=min(max,size−q): u37 scalar (hoisted), u37 NEON, t5e5 NEON gates+loops+tails, t5e5 scalar. q≤pos: cmax==max, identical returns (census). |
-| CCB-U05 mf_head_eq_r0 n>8 | FIXED | `n>8` returns miss 0 (mirrors sibling guard contract; callers pass literals 2..7). |
-| CCB-U06 r2_emit_write lens | FIXED | lens[256]/mlens[11] ≤10 validated in gate section before any dst write; kills UB-shift class. |
-| CCB-U07 padsim_v1 sufbits | FIXED | Per-lane `sufbits[k]!=0` abstain added (sibling parity; slot-gate-subsumes proof was **false** — sufbit lanes exist at k≥distc, per prelim's joint condition). **Census-proven inert: 0/1068 byte diffs.** `(void)sufbits` removed. |
-| CCB-U08 parse entry size | FIXED | `size > LZMESH_U1_DS_MAX` → 0 at `u37_parse` + `u37_parse_L5` entries (kills (size+7)/8 overflow + u32-cast assumptions). |
-| CCB-U09 r2_u36m_try overwrite | DOCUMENTED | Scheduler-bound pointer comment at V2 gate (u20 stops/B0DS/B1DS/B2DS + MINPIECE spacing; raw_emit cap-checked). |
-| CCB-E01 p23_jpush realloc (15024) | FIXED | Temp-pointer realloc + NULL check: on OOM journal drops (`p23_jrn_big=NULL` → plain-store arm; jundo still restores pre-failure entries; old buffer kept). Size-overflow guard added. Never NULL-derefs. |
-| CCB-E02 k2/t4 append overflow | FIXED | `ncap<=cap \|\| ncap>SIZE_MAX/elem` declines (0) like OOM, both queues. |
-| CCB-E03 reclaim OOM→1 | FIXED | Both reclaim tails return 0 on runs14 malloc fail (stay owner-claimed; safe RAW fallback). p11 idiom untouched (out of E03 scope). |
-| CCB-E04 u37_parse 10× free sites | DEFERRED | Goto-epilogue refactor of a 1559-line perf-critical parser: leak risk is future-edit-only (no current leak proven); belongs with the B04 split (HIGH risk there). |
-| CCB-E05 f2_est_total malloc(0) | FIXED | Callee counts captured; zero/overflow → existing `goto raw` decline before any malloc. |
-| CCC-S1 wa_tiled spendfix memcpy | EXCLUDED | Per brief: ccfix1 lane owns. Untouched (verified in diff). |
-| CCC-S2 prelim acc[8][8192] stack | FIXED | Same site as CCB-U02: `_Thread_local` (see above). |
-| CCC-S3 u38_layout caps | FIXED | Derivation comment at fn (li≤11, tokc=3, eni≤10 vs caller [16/4/12/4], re-derived from entry gates) + in-fn asserts (`tail<=15`, `n1+n3<=12`). |
-| CCC-S4 r6_l1_mx_r0 ld64 | FIXED | `pos>size \|\| size-pos<8` → 0 at entry. p23 query leg (30989) verified already guarded (`pos+9>size`) — no change needed. |
-| CCC-S5 TLS memo / reentrancy | DOCUMENTED | All cross-call state verified `_Thread_local`; header + wa_tiled-block comments state distinct-thread safety + same-thread reentrancy unsupported (no API callback path exists). ctx-struct redesign = API change, out of scope. |
-| CCC-E1 error-channel conflation | DEFERRED | OOM-vs-decline enum/thread-local is a design/API-adjacent change across hundreds of sites; not minimal or behavior-neutral in this lane. |
-| CCD-U1 fast-group suffix windows | DOCUMENTED | Proof comments at all 4 budget sites (eq gleft=16, eq margin, fast margin, tier-2 M=16/K=3): ≤62B advance, window 66≤72≤cby re-derived. Zero code change (HIGH change risk per source). |
-| CCD-U2 eq margin singles ld64 | DOCUMENTED | Budget pointer added at perfdec5 site (mleft=16, ≤2 hits/lane×31b). |
-| CCD-U3 unchecked-budget peeks | DOCUMENTED | DO-NOT-TOUCH proof comment at `lz_u6h_unchecked_budget` (sole guard for DEC windows). |
-| CCD-U4 tok mask ld64 | DOCUMENTED | In-allocation proof comments at both mask sites (ti+8≤n + tok alloc exactly n). |
-| CCD-U5 d27_dbl / match_copy preconditions | FIXED | Entry asserts (`n>=d`; `d==1 ⟹ w>0`). Free under NDEBUG; ASan+fuzz clean with asserts live. |
-| CCD-U6 decode_sym_fast tab[0] | FIXED | `p==NULL \|\| tab==NULL` FAIL moved before `tab[peek]` read — same verdicts, no read on FAIL path. |
-| CCD-U7 neon_ok init race (research) | FIXED | `_Atomic` init/on with acquire/release pairing in research branch; release stub untouched. Syntax-clean in both configs. |
-| CCD-ERR1 refusals→0 | DEFERRED | Apple-parity semantics (HIGH if changed, per source); already documented in header. Behavior-preserving brief forbids tightening. |
-| CCD-ERR2 cap-stop silent success | DEFERRED | S4.5 parity, documented in header; unchanged. |
-| CCD-ERR3 sizer/decode asymmetry | DOCUMENTED | Cross-reference added at sizer strict-trailing site (decode S4.8 leniency named). |
-| CCD-ERR4 B1 fail-open | DEFERRED | Apple-parity evidence; tightening risks valid streams (HIGH per source). Unchanged. |
-| CCD-ERR5 scratch fiction | DOCUMENTED | Header: decode scratch currently ignored, internal allocation, 0 on alloc failure. (Honoring scratch = INEFF-4 redesign, deferred there.) |
-| CCD-ERR6 DECODE_SIZE parse | FIXED | isset flag + ERANGE/sign/full-string checks: valid "0" → cap 0→1024 explicitly; invalid/negative/overflow → walk (was: wrap to huge malloc). |
-| CCD-ERR7 walk-sized malloc | DEFERRED | Documented J27b trade-off (huge-but-valid framings must decode); a cap breaks valid streams. Malloc-fail already exits 10 cleanly (ASan garbage legs confirm). |
-| CCD-ERR8 fwrite no fflush | FIXED | `fflush(stdout)` checked after both CLI writes; failure → exit 10. |
-| CCD-ERR9 dec ignores argv[2] | DOCUMENTED | Contract comment at dec dispatch (ignore is consistent with battery contract). |
-| CCD-ERR10 Makefile .PHONY | FIXED | `matrix-bins`/`matrix-gated` added. |
-| CCD-ERR11 Makefile clean | FIXED | Clean now removes `$(ABENCH) $(ENCDUMP)`; duplicate `src/port_cli.o` dropped. |
+| # | Copy (tip lines) | Axis values | Verdict |
+|---|---|---|---|
+| 1-8 | Fast grouped slots x8 (3182, 3368, 3554, 3740, 3926, 4112, 4298, 4484; 186 lines each) | ptr-direct, room>ds, unchecked ld64 suffix (M72/K16), no cap leg, TSPEC on | **Mechanical**: token-diff identical modulo `KK`/`SKK`/`RT` (r3,r2,r1,r0 x2). S1 macro, S2 merged. |
+| 9 | EQ grouped macro `LZ_EQG_SLOT` (2435-2571) + 8 invokes | ptr-direct, room==ds, unchecked ld64 (M72/K16), cap leg, no TSPEC | Same body as #1-8 modulo TSPEC sites + cap leg (token-diff). S2: merged into `LZ_GRP_SLOT(KK,SKK,RT,CAPLEG,TSPEC_ON)`, literal flags fold dead legs. |
+| 10 | Relaxed group loop (4685-4931) | ptr-direct, room>ds, unchecked ld64 (M72/K16 or tier2 M16/K3), `nd` cursor, U16 leg, no dist check (entry reserves 8) | Singles-shaped with relaxed proof regime. S4: `LZ_SGL_SLOT` MODE=2. |
+| 11 | Fast singles (4942-5191) | ptr-direct, room>ds, checked suffix window+fallback, dist check, clears margins on new-dist, no U16, no cap | S3: `LZ_SGL_SLOT` MODE=0. |
+| 12 | EQ singles (in `lz_u3_replay_eq`, 2785-3054) | ptr-direct, room==ds, margin-refresh suffix (CCD-U2 budget) + checked fallback, cap leg, `mleft` decrement, `gleft=0`, no U16 | S3: `LZ_SGL_SLOT` MODE=1. |
+| 13 | Generic loop (5211-5437) | all fetch modes (REPEAT fill/ptr/ss_byte), room<ds cap partials (lit+match), bounds-first suffix, `recent[]`+helper calls after copy, no lit_f==0 skip, extra `lit_used>lit_n`/`wblk>ds` guards, C13 via function, memcpy/match_copy only | **KEEP specialized.** Divergence is real: cold-path mode/cap semantics, not mechanical. Forcing it into the singles macro would duplicate both bodies inside the macro (no savings) and risk hot-path layout. |
 
-## Notes
+`LZ_SGL_SLOT(TOKIDX, DISTIDX, SUFFIX_MODE, CAPLEG, U16LEG, MARGIN_DEC, GLEFT_CLEAR, GLEFT_VAR)`: MODE 0=checked (fast), 1=eq margin-refresh, 2=unchecked margin (relaxed). All flags literal at the 3 invocations, so non-taken legs fold away; suffix proof regimes stay per-mode (MODE=2 unchecked only under relaxed budgets, MODE=1 margin window only under eq refresh budget, MODE=0 checked). `GLEFT_VAR` is a dummy (`margin_ok`) at GLEFT_CLEAR=0 sites so dead branches name-check in scopes without `gleft`.
 
-- Worst-site fix is CCB-E01 (unchecked realloc → NULL-deref crash under OOM): journal now fails open to plain stores, old entries still undoable, no abort path added anywhere in this diff.
-- U07 was the only finding whose fix could change bytes; it was landed behind the census gate and kept only because diffs were exactly 0/1068 (gate proven inert on this set; sibling-parity argument stands for off-set cells).
-- TLS conversions rely on per-call full re-zero/rewrite (verified at each site) and non-recursion of the four functions; concurrent distinct-thread encodes stay isolated (header S5 note).
-- All builds/tests ran with outputs under lane scratch (root `BUILDDIR=scratch/build-*`); census inputs/hashes, ASan + perf logs under `scratch/census`, `scratch/logs`.
-- Ready for parent merge on `lanes/ccimplsafety`.
+## Stages and gates (fail -> revert stage; none reverted)
 
+| Stage | Change | dec.o vs tip | (a) valid | (b) malformed | (c) ASan | (d) perf ABBA | (e) make test |
+|---|---|---|---|---|---|---|---|
+| S1 `8be31bf3a` | 8 fast grouped slots -> `LZ_FASTG_SLOT` macro | identical | 308/308 | 1904/1904 | 180/180 | path medians +0.00% | GREEN |
+| S2 `501e08450` | fast+EQ grouped -> one `LZ_GRP_SLOT` | identical | 308/308 | 1904/1904 | 180/180 | path medians +0.00% | GREEN |
+| S3 `c63392d71` | fast+EQ singles -> `LZ_SGL_SLOT` MODE=0/1 | identical | 308/308 | 1904/1904 | 180/180 | path medians +0.00% | GREEN |
+| S4 `7ace94da2` | relaxed loop -> `LZ_SGL_SLOT` MODE=2 | 15 bytes (regrename/reorder) | 308/308 | 1904/1904 | 180/180 | path medians +0.00% | GREEN |
+
+Gate definitions (harness in scratch `gate.py`/`perf2.py`/`decbench2.c`, oracle = fresh `oracle_probe` build from `port/tests/battery/oracle_probe.c`):
+
+- (a) 77 inputs (text/rand/zeros/patterns/mixed/records/sparse/sequences/alphas + 3 bench corpus; sizes 1B-256KiB incl. 64KiB block edges) x levels e00/e01/e05/e09 = **308 cells**. Per cell: candidate decodes own stream (exact walk cap and slack cap), candidate decodes Apple oracle stream (slack and exact cap), Apple decoder decodes candidate stream. Byte-equal to original required.
+- (b) 952 mutated streams (truncations, byte flips, zero-runs, append-garbage, deletions; from candidate+oracle encodings of 18 inputs x 4 levels) x 2 cap modes (orig+1024, 37) = **1904 pairs**. Candidate rc+stdout compared to tip binary per pair.
+- (c) ASan+UBSan (`-fsanitize=address,undefined -fno-sanitize-recover=all`) on 160 malformed runs + 20 valid decodes per stage; rc in {0,10} and empty sanitizer stderr required.
+- (d) ABBA rotating `decbench2` (pre-encoded streams, dec-only reps, `taskpolicy` P-core pin; host load ~21/18cpu during runs): 15 invocations/side x 31 reps = 465 samples/cell/side, per-rep paired median ratios, levels 0/1/5/9 x cap modes slack64/exact. Per-path medians (text-256k/mixed-128k/zeros-64k): **+0.00% every stage**; worst cell +0.87% (within identical-binary control noise: base-vs-copy control showed path medians +0.00%, worst cell +2.07%). Zeros cells are timer-floor, recorded not gated.
+- (e) root `make test` (port unit suite + CLI smoke): ROOT-TEST-GREEN every stage. Census config `-DTSPEC_CENSUS -DT9D5_D_COUNT` syntax-clean on final tree.
+
+CCDUPECDONE copies=13->3 linesSaved=1725 decident=308 malformed=1904 perf=PASS
