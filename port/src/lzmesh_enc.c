@@ -10126,7 +10126,7 @@ static int lzmesh_u35_layout_inner(size_t n, const unsigned *bitc,
                       uint32_t *lenB, uint32_t *lenC, uint32_t *modes,
                       uint32_t *bo, uint32_t *fo, unsigned *laneb,
                       uint8_t *idxbuf, unsigned idxcap, uint8_t *lenb5,
-                      unsigned *idxsz, int l0, unsigned ncap, int later);
+                      unsigned *idxsz, unsigned ncap, int later);
 /* QM-D1 single-build meta (HINT-QM-R2 D1+D10 verbatim; black-box
  * 766/766 oracle-exact). inputs: raw mfreq[11], used (gather count).
  * no reshaping, no cost compare, no gates. order syms ascending raw
@@ -10878,7 +10878,7 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
     if (!lzmesh_u35_layout_inner(n, bitc, &lenB, &lenC, &modes,
                                  &bo, &fo, laneb, idxbuf,
                                  (unsigned)sizeof idxbuf, lenb5, &idxsz,
-                                 1, ncap, 0))
+                                 ncap, 0))
         return 0;
     *used = u;
     *ctot = tot;
@@ -10993,9 +10993,8 @@ static int lzmesh_u35_layout_inner(size_t n, const unsigned *bitc,
                       uint32_t *lenB, uint32_t *lenC, uint32_t *modes,
                       uint32_t *bo, uint32_t *fo, unsigned *laneb,
                       uint8_t *idxbuf, unsigned idxcap, uint8_t *lenb5,
-                      unsigned *idxsz, int l0, unsigned ncap, int later) {
+                      unsigned *idxsz, unsigned ncap, int later) {
     uint64_t tot = 0u;
-    (void)l0; /* R21-BTAB: legacy decline removed; l0 kept for signature. */
     unsigned k, payload = 0u, isz;
     uint8_t eb[5];
     unsigned li, i;
@@ -11064,11 +11063,10 @@ static int lzmesh_u35_layout_inner(size_t n, const unsigned *bitc,
 static int lzmesh_u35_layout(size_t n, const unsigned *bitc, uint32_t *lenB,
                       uint32_t *lenC, uint32_t *modes, uint32_t *bo,
                       uint32_t *fo, unsigned *laneb, uint8_t *idxbuf,
-                      unsigned idxcap, uint8_t *lenb5, unsigned *idxsz,
-                      int l0) {
+                      unsigned idxcap, uint8_t *lenb5, unsigned *idxsz) {
     return lzmesh_u35_layout_inner(n, bitc, lenB, lenC, modes, bo, fo,
                                    laneb, idxbuf, idxcap, lenb5, idxsz,
-                                   l0, LZMESH_U36_NCAP, 0);
+                                   LZMESH_U36_NCAP, 0);
 }
 
 /* R21-BTAB exact decline: legacy (L,kk)-listed AND any lane would
@@ -11124,7 +11122,7 @@ static int lzmesh_u35_want(const uint8_t *src, size_t size, int level) {
     (void)ctot;
     if (!lzmesh_u35_layout(size, bitc, &lenB, &lenC, &modes, &bo, &fo,
                            laneb, idxbuf, (unsigned)sizeof idxbuf, lenb5,
-                           &idxsz, 1))
+                           &idxsz))
         return 0;
     (void)lenB;
     (void)lenC;
@@ -11174,7 +11172,7 @@ static int lzmesh_u36_want(const uint8_t *src, size_t size, int level) {
     (void)ctot;
     if (!lzmesh_u35_layout(size, bitc, &lenB, &lenC, &modes, &bo, &fo,
                            laneb, idxbuf, (unsigned)sizeof idxbuf, lenb5,
-                           &idxsz, 1))
+                           &idxsz))
         return 0;
     (void)lenB;
     (void)lenC;
@@ -11696,7 +11694,7 @@ static size_t lzmesh_u35_emit_inner(uint8_t *dst, size_t dst_capacity,
     if (!lzmesh_u35_layout_inner(size, t.bitc, &t.lenB, &t.lenC,
                                  &t.modes, &t.bo, &t.fo, t.laneb,
                                  t.idxbuf, (unsigned)sizeof t.idxbuf,
-                                 t.lenb5, &t.idxsz, 1, ncap, later))
+                                 t.lenb5, &t.idxsz, ncap, later))
         return 0;
     if (!l0
         && lzmesh_u35_bprime_decline(src, size, t.lens, t.bitc,
@@ -11782,7 +11780,7 @@ static int lzmesh_u36m_block_tables(const uint8_t *blk, size_t bs,
     if (!lzmesh_u35_layout_inner(bs, d->bitc, &d->lenB, &d->lenC,
                                  &d->modes, &d->bo, &d->fo, d->laneb,
                                  d->idxbuf, (unsigned)sizeof d->idxbuf,
-                                 d->lenb5, &d->idxsz, 1,
+                                 d->lenb5, &d->idxsz,
                                  LZMESH_U36M_BMAX, later))
         return 0;
     bo = d->bo;
@@ -12157,8 +12155,7 @@ static size_t lzmesh_r2_u36_try(uint8_t *dst, size_t dst_capacity,
         return p14_raw_emit(dst, dst_capacity, src, size);
     if (!lzmesh_u35_layout(size, t.bitc, &t.lenB, &t.lenC, &t.modes,
                            &t.bo, &t.fo, t.laneb, t.idxbuf,
-                           (unsigned)sizeof t.idxbuf, t.lenb5, &t.idxsz,
-                           1))
+                           (unsigned)sizeof t.idxbuf, t.lenb5, &t.idxsz))
         return p14_raw_emit(dst, dst_capacity, src, size);
     if (!lzmesh_u7_comp_keep((uint32_t)size, t.fo, (size_t)t.fo + 10u,
                              size, (uint32_t)size, t.bo,
@@ -12311,7 +12308,7 @@ static size_t lzmesh_r2_u36m_try(uint8_t *dst, size_t dst_capacity,
                                          &t.modes, &t.bo, &t.fo,
                                          t.laneb, t.idxbuf,
                                          (unsigned)sizeof t.idxbuf,
-                                         t.lenb5, &t.idxsz, 1,
+                                         t.lenb5, &t.idxsz,
                                          LZMESH_U36M_BMAX, i > 0u))
                 return 0;
             w = lzmesh_r2_emit_write(dst + s, need - s, blk, bs, 0, 1,
@@ -12373,7 +12370,7 @@ static size_t lzmesh_u35m_parse(const uint8_t *s, size_t n, uint32_t *tpos,
             size_t q = p - 1u, ln = 2u;
             while (p + ln < n && s[p + ln] == s[q + ln])
                 ln++;
-            if (ntok >= cap || ln > 0xFFFFFFFFu)
+            if (ntok >= cap)
                 return 0u;
             tpos[ntok] = (uint32_t)p;
             tlen[ntok] = (uint32_t)ln;
@@ -12455,7 +12452,7 @@ static int lzmesh_u35m_prepare(const uint8_t *s, size_t n,
     }
     if (ti != w->ntakes || li + (size_t)sumlen != n)
         return 0;
-    if (li < 1u || li > 0xFFFFFFFFu)
+    if (li < 1u)
         return 0;
     w->litc = (uint32_t)li;
     if (!lzmesh_u35_lengths(w->litbuf, (size_t)w->litc, w->lens, w->codes,
@@ -12539,8 +12536,6 @@ static int lzmesh_u35m_prepare(const uint8_t *s, size_t n,
                 w->lenbuf[nlc++] = eb[ebi];
         }
     }
-    if (nlc > 0xFFFFFFFFu)
-        return 0;
     w->lenc = (uint32_t)nlc;
     /* G4 stopgap: long-lenc multis hit missing B-TAB (4,kk) pads
      * (s04 lenc11 + s07 lenc29 fire, port btab has no (4,kk)). Open
@@ -12924,8 +12919,7 @@ static size_t lzmesh_h6_parse(const uint8_t *s, size_t n, size_t off,
             size_t ln = 2u;
             while (p + ln < n && s[p + ln] == s[p - 1u + ln])
                 ln++;
-            if (ntok >= cap || p - off > 0xFFFFFFFFu
-                || ln > 0xFFFFFFFFu) {
+            if (ntok >= cap) {
                 *err = 1;
                 return 0u;
             }
@@ -13122,10 +13116,6 @@ static size_t lzmesh_h6_walk_region(const uint8_t *s, size_t n, size_t off,
             size_t ln = 2u;
             while (p + ln < n && s[p + ln] == s[p - 1u + ln])
                 ln++;
-            if (p - off > 0xFFFFFFFFu || ln > 0xFFFFFFFFu) {
-                *err = 1;
-                return 0u;
-            }
             if (p - off < (size_t)ds) {
                 if (ntok >= cap) {
                     *err = 1;
@@ -13264,8 +13254,7 @@ static int lzmesh_h6_block(const uint8_t *s, size_t n, size_t off,
             litbuf[li++] = s[off + si];
         }
     }
-    if (ti != (size_t)nt || li + (size_t)sumlen != (size_t)bs || li < 1u
-        || li > 0xFFFFFFFFu) {
+    if (ti != (size_t)nt || li + (size_t)sumlen != (size_t)bs || li < 1u) {
         free(litbuf);
         return 0;
     }
@@ -13370,7 +13359,7 @@ static int lzmesh_h6_block(const uint8_t *s, size_t n, size_t off,
                 lenbuf[nlc++] = eb[ebi];
         }
     }
-    if (nlc > 0xFFFFFFFFu || (uint32_t)nlc != lenc_ex) {
+    if ((uint32_t)nlc != lenc_ex) {
         free(litbuf);
         return 0;
     }
