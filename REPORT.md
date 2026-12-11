@@ -1,66 +1,67 @@
-# READJ11 — pool64/pool16 e09 violations (last 2 census viols) → 0
+# CCFIX1 — wa_tiled_cuts spendfix-adoption overflow fix
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj11/wt/r`, branch `lanes/readj11` off tip `4c3227832`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj11/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/` writes).
-- Gates: size ≤ Apple every cell + extraction identical under BOTH decoders (byte-identity not required); retained-MT perf ≥−3% ABBA; `make test` green. Diff: `port/src/lzmesh_enc.c` only (+42/−9), detector/geometry area. No Huffman emit, MX, decoder, API, lagband-parse, or prime changes.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccfix1/wt/r`, branch `lanes/ccfix1` off tip `95f2faf53`. Scratch: only `lane-scratch/ccfix1/tmp-api-tmp/ccfix1work/` (TMPDIR there; no `/tmp`, no repo `tmp/`).
+- Diff: `port/src/lzmesh_enc.c` only, 2 hunks (adoption clamp/decline at line 32902, reader guard at line 25312). No parse changes beyond clamp semantics.
 
-## 1. Disentanglement (tip binary, batch_driver dual --full, live Apple)
+## Finding
 
-Pool sizes (ours; Apple in header). Routed == whole-forced at every level (detector fires):
+`wa_tiled_cuts`/`wa_tiled_fire` are `_Thread_local size_t[8192]` (`lzmesh_enc.c:18376`). The spendfix adoption copied `sp_nc` entries uncapped:
 
-| cell | Apple | tip routed=whole | lagband-off whole | chunked 2MiB forced | chunked default-geom (detector stubbed) |
-|---|---|---|---|---|---|
-| pool64 e00 | 41,851,430 | 41,851,430 (0) | = | 41,829,966 | 41,851,430 (0) |
-| pool64 e01 | 14,407,809 | 12,935,060 | = | 12,926,783 | 12,926,783 |
-| pool64 e05 | 2,569,824 | 2,569,765 (−59) | = | 2,563,545 | 2,563,545 |
-| pool64 e09 | 2,577,806 | **2,582,025 (+4,219)** | 2,577,726 (−80) | 2,558,139 | 2,558,139 (−19,667) |
-| pool16 e00 | 10,467,073 | 10,467,073 (0) | = | 10,468,419 (+1,346*) | 10,467,073 (0) |
-| pool16 e01 | 3,612,820 | 3,272,628 | = | 3,278,956 | 3,278,956 |
-| pool16 e05 | 725,339 | 725,325 (−14) | = | 723,676 | 723,676 |
-| pool16 e09 | 724,652 | **725,703 (+1,051)** | 724,636 (−16) | 722,682 | 722,682 (−1,970) |
+```c
+wa_tiled_ncut = sp_nc;
+memcpy(wa_tiled_cuts, sp_cuts, sp_nc * sizeof *sp_cuts);   /* pre-fix */
+```
 
-*forced-uniform 2MiB breaks e00 stop-grid; default geometry (stop-aligned) measures exact — artifact, not a real chunked loss.
+`wa_tiled_fire` follows `wa_tiled_cuts` in TLS, so `sp_nc > 8192` corrupts adjacent TLS. The adjacent fire fill already clamped `qfi < 8192`; the cuts memcpy did not.
 
-Verdicts per mechanism:
+## 1. Reachability — verdict: no:bound (no trigger constructed; bound proven for default dispatch)
 
-- **Whole-routing itself**: at e09 chunked beats whole by 23,886B (pool64) / 3,021B (pool16). Whole alone (lagband off) passes by only −80/−16B.
-- **Lagband (≥2MiB band) in whole parse**: +4,299B / +1,067B at e09 — exactly the excess over Apple. In chunked context lagband is already priced into the chunked margins above (probe builds: lagband-block neutralized vs detector stubbed; seacut 128→32 probe byte-identical sizes → readj10 seacut innocent on pools).
-- **MX predictor**: innocent at e09/e05 by code scope — MX/r0 is the L1 leg only (`lzmesh_r6_l1_mx_r0`: “L5/L9 execute zero added branches”; `mx_capf` gated `level==1`).
-- **Which detector routes pools**: `lzmesh_mt_long_period` (pass at attempt 1). Stubbing it alone reproduces default-chunked sizes exactly; `lzmesh_mt_periodic`/`lzmesh_mt_long_repeat` do not fire on pools.
+Bound chain from code:
 
-Pools are not scattered-fragment files: every passing lag is a multiple of 393216 with equality 97.6–98.5% — a 384KiB tile with ~1.9% corruption (brief candidate (d) distinct-lag count does not separate; gcd/equality do, below).
+1. Hard cap: `lzmesh_spendfix` allocates `cap = size/16384 + 16` (`:29278`); every append in `lzmesh_spend_cuts` (`:29120`) returns `(size_t)-1` when `nc >= cap` (`:29149`, `:29164`, `:29228`), and spendfix only returns a converged `nc` from a successful call. So `sp_nc <= size/16384 + 16` for the `size` argument of that call.
+2. Consequence: `sp_nc <= 8192` is guaranteed whenever `size <= 133,971,967` (quotient 8176 + 16 = 8192).
+3. Default chunked dispatch: chunked geometry clamps chunk to `LZMESH_MT_CHUNK_MAX = 4MiB` (`:77`), and the spendfix `size` argument is chunk-relative (prime excluded). Per-call bound: `sp_nc <= 4194304/16384 + 16 = 272`.
+4. Whole-stream path (size > 133,971,967) is reachable only via env-forced whole (`LZMESH_MT_DISABLE=1`, forced `LZMESH_MT_CHUNK`), or geometry whole-routing (periodic / long-period / long-repeat detectors return `n`), and additionally requires level 5, `!conv`, and exact spendfix convergence including raw-flag stability. The cap alone does not exclude `sp_nc > 8192` in that residual window; this is closed by the fix regardless (decline, below).
 
-## 2. Detector equality distribution (instrumented scratch build; 4096-probe verifies)
+Measurements (instrumented scratch build logging every spendfix iteration `nc` and every converged adoption; logging removed before commit):
 
-First-8-passing-lag mean equality + gcd of passed lags:
+- Battery tiers (webarchive + webarchive-raw + large + full, seeds 0–15 as applicable): 792 cells scanned, spendfix converged on 3 cells only — `s01/s02/s06-wril370` (310,664 B), all `nc=5`. `max_sp_nc = 5`, `max_iter_nc = 5`.
+- Adversarial generators (desert-repeat structured+random, seacut-dense lit/structured alternation, il370 clones scaled ×20/×200, desert+alpha16, desert+alpha64): spendfix entered on desert shapes but never converged at scale (raw-flag oscillation / projection bail at iteration 3). Iteration `nc` measured: 244 @ 16MiB, 539 @ 32MiB, 2,151 @ 146,800,640 B — spacing ≈62–69kB/cut, matching the blk≥2 budget clamp `BCLAMP=62448`. Extrapolated iteration count >8192 needs ≳530MiB whole-stream, plus exact convergence incl. flags, which was never observed.
+- Mixed/textlike/random/alpha16/alpha64 stationary classes (4–8MiB): spendfix never entered (F1 converges).
 
-| file | mean eq | gcd | e09 chunked delta | e09 whole delta |
-|---|---|---|---|---|
-| pool16 / pool64 | 98.04% / 97.93% | 393216 | −1,970 / −19,667 | +1,051 / +4,219 (lagband on) |
-| ladder noise core (16k/64k/1024k, 1/256 flips) | 99.18–99.32% | =period | ≤0 mostly; small pure/text +99..+25,342 | ≤0 |
-| longrep5m-flip (1/997) | 99.70% | 5242880 | +7,294,860 | ≤0 |
-| pure/text tiles (ladder + spots) | 100% | =period | +99..+758,670 | ≤0 |
-| spot p1m-noise16 (1/16 flips) | 88.88% | 1048576 | +4,359 | ≤0 |
-| spot p1000003-noise64 (1/64 flips) | 97.02% | 1000003 | −5,982 | −4,685 |
+Verdict: no triggering input constructed despite the adversarial search; `sp_nc <= 8192` is proven under default dispatch (chunk bound 272, and ≤133,971,967B whole). The env-forced whole-stream residual above that is theoretical only — the fix makes it safe by construction.
 
-Single-lag threshold (candidate (a)) cannot work: pools (98.0%) sit above noise64 (97.0%) and noise16 (88.9%), and within 0.3pp of ladder-noise single-lag minimum (98.83%). Level-aware routing alone (candidate (b)) breaks ladder e09 chunked losses. Fix = aggregate + gcd at e09 only (candidates (a)+(b)+(d) combined, e09-scoped).
+## 2. Fix
 
-## 3. Fix (level-aware long-period detector, e09 only)
+Adoption site (`:32902`): adopt only when `sp_nc <= 8192` (assignment + memcpy + fire fill unchanged inside the guard). On overflow, `h3n = 0` declines the forced-split adoption and falls through to the existing stock `lzmesh_h3_split` on the same spendfix takes — byte-identical for every `<=8192` outcome.
 
-`lzmesh_mt_lag_match` now returns equality permille (same screen/verify probes; 0 = reject). `lzmesh_mt_long_period(src,n,level_bare)`: e00/e01/e05 unchanged (first pass ≥85% routes whole). At e09, collect up to 8 passing lags (mean permille + gcd), route whole iff **mean ≥986 permille (98.60%) or gcd ≥1MiB**, else fall through to chunked geometry.
+Defense-in-depth (`:25312`): `lzmesh_wa_forced_split` returns 0 (decline to stock split) if `wa_tiled_ncut > 8192`, so no reader can walk past the TLS lists even if a future writer breaks the invariant.
 
-Routing change per class (documented): at e09, long-period-firing inputs — (i) mean ≥98.60% → whole (all ladder core incl. p64k, flips ≥99.18% mean; unchanged bytes), (ii) gcd ≥1MiB → whole (noise16 class; unchanged), (iii) else → chunked (pool class: census exactly pool64/pool16 e09). Threshold sits 0.55pp above pool means, 0.58pp below ladder-noise means (mean-of-8 SE ≈0.08pp). e00/e01/e05 routing unchanged; `lzmesh_mt_periodic`/`lzmesh_mt_long_repeat` untouched. No-pass files pay identical scan work (collection only continues after a pass; ≤7 extra verifies on routed e09 files only).
+Decline-branch exercise (scratch-only simulation, threshold lowered to 4 so the real `nc=5` fired cells take the decline path): all 3 fired cells encode + roundtrip correctly via stock split (sizes 240,433 / 240,063 / 240,399 vs tip 241,302 / 241,106 / 241,455). Proves the decline path is decode-sound.
 
-## 4. Gates (ship binary, batch_driver dual --full unless noted)
+### Mirror audit — every `wa_tiled_cuts`/`wa_tiled_fire` write in the file
 
-- **Pools**: all 8 cells ≤ Apple (e09 now 2,558,139 / 722,682 chunked; e00/e01/e05 whole unchanged). dual/full clean.
-- **Ladder 160** (readj7 manifest, live Apple): tip 0 viols → **ship 0 viols, 0 changed cells**, dual/full 160/160. p64k-pure cells verified ≤ Apple at tip and ship (readj10 fix holds).
-- **Spots 16** (readj7 extras): **0 viols** — noise64 e09 chunked −5,982, noise16 e09 whole via gcd leg, pure/text whole.
-- **Census 3139** (readj3 manifests; FULL groups live Apple, others cached Apple + dual): tip viols 2 (exactly brief cells) → **ship viols 0, dualfail 0, fullfail 0**. Changed cells vs tip: **exactly 2** (pool64-e09 −23,886; pool16-e09 −3,021), 0 grew.
-- **make test**: ROOT-TEST-GREEN (relative BUILDDIR into scratch; absolute-BUILDDIR `./` recipe quirk pre-existing, binaries also run direct: api 41/41, roundtrip 152/152, smoke 10/10).
-- **ASan+UBSan**: clean on pool16-e09 + spots-e09 (extra).
+| Site | Kind | Guard |
+|---|---|---|
+| `:19081`, `:20179`, `:20322`, `:20347` | parse appends | `wa_tiled_ncut < 8192` each ✓ |
+| `:29343` (spendfix internal probe) | memcpy adopt | clamped at `:29342` (`nc < 8192 ? nc : 8192`) ✓ |
+| `:29335`, `:29348` | save/restore snapshot | size = entry `wa_tiled_ncut` snapshot (invariant ≤8192) ✓ |
+| `:32059`, `:32257` | memmove inserts | `if (wa_tiled_ncut >= 8192) break` before insert ✓ |
+| `:32241`, `:32279` restore pair | memcpy restore `tncut_bak` | snapshot of `wa_tiled_ncut` ✓ |
+| `:33015`→`:33044` | S2 adoption memcpy | requires `nc2 <= 8192` ✓ |
+| `:33031`, `:33049` | save/restore | explicit `saven2 <= 8192` malloc guard, else zeroed ✓ |
+| `:32902` (was 32890) | spendfix adoption memcpy | **was unguarded — FIXED (clamp/decline)** |
+| `:25312` | `wa_forced_split` reader | **added >8192 decline guard** |
 
-## 5. Perf (ABBA rotating T-S-S-T, port_enc legs ns; retained-MT no-fire cells)
+Invariant after fix: every writer sets `wa_tiled_ncut <= 8192`, so the snapshot save/restore sites (which copy `wa_tiled_ncut` entries) are safe by induction from the TLS zero initial value.
 
-Same-binary visit spread (±25% on 64MiB cells, shared machine) exceeds cross-binary deltas. Min-deltas ship/tip: ctrl-text64m-e09 +2.88% (run1) / −1.35% (run2, 12 visits, median −3.93%), ctrl-rand64m-e05 −0.07% min / −0.23% median (run2; run1 median +5.92% was one load-spike visit), ctrl-text16m-e09 −4.9%, mt-text16m-e09 −2.3%, mt-rand8m-e09 −1.9%, e05 controls −7.6..+0.5%. No retained cell shows a systematic slowdown beyond noise; no-fire scan work is identical by construction. Verdict: **PASS ≥−3% gate** (noise-disclosed). Rerouted pool e09 cells now encode chunked-MT (faster than tip whole-ST; census pool64-group wall 2.97s→2.15s).
+## 3. Gates (all vs tip 95f2faf53 unless noted)
 
-READJ11DONE poolviols=2->0 ladderviols=0 censusviols=0 fix=e09-aggregate-mean986+gcd1MiB-long-period-gate
+- Byte-identity: **632 cells, 0 diffs** (tip CLI vs fixed CLI). Corpus: webarchive seeds 0–7 × {e05,e01}, webarchive-raw seeds 0–3 × e05, large seeds 3/9 × {e05,e09,e00}, full seeds 3/9 × e05, custom mixed/textlike/random/alpha16 seed3/9 @4MiB+8MiB × e05. Includes the spendfix-fired cells `s01/s02-wril370` e05.
+- `make test`: ROOT-TEST-GREEN (api_contract 41/0, roundtrip 152/0, CLI smoke e00/e01/e05/e09 + determinism + garbage + empty all PASS).
+- ASan+UBSan (`-fsanitize=address,undefined -fno-sanitize-recover=all`, fixed build): clean (rc=0, no reports, roundtrip OK) on `s01/s02/s06-wril370` e05, desertrep-16MiB e05 (spendfix-entered), desert-a64-32MiB e05.
+- Dual-decode spot (fixed enc → Apple dec = input; Apple enc → fixed dec = input; fixed roundtrip): OK on all 6 spot cells (`s01/s02-wril370`, mixed seed3/9 @4MiB+8MiB, e05).
+- Size ≤ Apple spot (e05): pass on fired + 4MiB cells (`s01-wril370` 241,302≤241,332; `s02` 241,106≤241,140; mixed-s3-4m 736,931≤737,925; mixed-s9-4m 1,229,217≤1,229,314). Two 8MiB mixed cells exceed Apple (+21,508B/+0.91%, +83,583B/+3.50%) but are byte-identical to tip — pre-existing tip delta, fix introduces 0B.
+- Perf ABBA (best of 4 interleaved, non-fired cells): mixed-8MiB-s3 e05 tip 0.065s vs fix 0.067s (medians equal 0.068s, ratio 1.033); alpha16-8MiB tip 0.128s vs fix 0.127s (ratio 0.994). Within noise; non-fired cells unchanged by construction (guard not taken).
+
+CCFIX1DONE reachable=no:bound maxspnc=5 fixed=2 byteident=632
