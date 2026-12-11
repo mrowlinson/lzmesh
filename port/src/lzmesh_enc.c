@@ -27172,8 +27172,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         } else if (level == 1) {
             est_total = lzmesh_f2_est_total(lit, li, tok, ti, len, eni,
                                             dsym, di, toks, ntok, distc);
-            if (est_total == 0u || est_total >= raw_total)
+            if (est_total == 0u || est_total >= raw_total) {
+                if (est_total != 0u)
+                    lzmesh_u37_est_margin_declined = 1; /* D37: est decline final */
                 goto out;
+            }
             if (raw_total - est_total < (size_t)LZMESH_H2_MARGIN) {
                 /* FIX30-D36: F2 packed_bits overcounts vs G1 actual
                  * on this shape (traced D36 orig/MIN: lit packed
@@ -27198,8 +27201,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * h2_huf block below; want/emit proved by temp). D0 fix. */
             est_total = lzmesh_f2_est_total(lit, li, tok, ti, len, eni,
                                             dsym, di, toks, ntok, distc);
-            if (est_total == 0u || est_total >= raw_total)
+            if (est_total == 0u || est_total >= raw_total) {
+                if (est_total != 0u)
+                    lzmesh_u37_est_margin_declined = 1; /* D37: est decline final */
                 goto out;
+            }
             if (raw_total - est_total < (size_t)LZMESH_K1_MARGIN) {
                 /* FIX9-D14: F2 packed_bits overcounts vs G1 actual
                  * mlens on this shape (traced: data bits exact, packed
