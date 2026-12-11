@@ -1482,7 +1482,6 @@ static size_t lzmesh_f1_huff_leg(uint8_t *dst, size_t dst_capacity,
 static int lzmesh_u18_g1_short_viable(const uint8_t *src, size_t size);
 static size_t lzmesh_u18_g1_short_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
-static int lzmesh_u18_g1_viable(const uint8_t *src, size_t size);
 static size_t lzmesh_u18_g1_emit(uint8_t *dst, size_t dst_capacity,
                        const uint8_t *src, size_t size);
 /* R1 fwd decl (frontierR1: E01 three-match bridge; defined after g1_emit). */
@@ -2327,17 +2326,9 @@ static int lzmesh_u18_e01_floor(int pp) {
     default: return -1;
     }
 }
-static int lzmesh_u18_g1_viable(const uint8_t *src, size_t size) {
-    int pp;
-    if (!lzmesh_u18_g1_take(src, size))
-        return 0;
-    pp = lzmesh_u18_period(src, size);
-    if (pp < 35 || pp > 64)
-        return 0; /* G1 geometry range (35 has empty 2nd lit run) */
-    if (size < (size_t)pp + 33u)
-        return 0; /* TIER-2 keep room for the G1 form */
-    return 1;
-}
+/* READJ8: lzmesh_u18_g1_viable deleted with the P11_U18G1 dispatch
+ * (wave1 Item A semantic in tip context; g1_take kept for
+ * bridge/orphan/floor callers, g1_emit kept dormant). */
 static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
     uint32_t lenB, modes, bo, fo;
     if (!lzmesh_u3_level_parse_ok(level))
@@ -2364,9 +2355,10 @@ static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
             return P11_U12;
         if (lzmesh_u15_want(src, size, level))
             return P11_U12;
-        if ((level == 5 || level == 9)
-            && lzmesh_u18_g1_viable(src, size))
-            return P11_U18G1; /* G1 Apple take (exact47 S1) */
+        /* READJ8-BEATAPPLE G1: P11_U18G1 dispatch removed (wave1
+         * Item A). E05/E09 period-36..64 fox now takes stock
+         * u18/r1-bridge one-shot, 1B smaller than G1 form.
+         * lzmesh_u18_g1_take kept: bridge/orphan/floor callers. */
         if ((level == 5 || level == 9)
             && lzmesh_u18_g1_short_viable(src, size))
             return P11_U18G1S; /* G1 sub-viability short-take (M6) */
@@ -18711,6 +18703,30 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     int r6_u8 = lzmesh_u8_relax_on();
     int r6_m4 = lzmesh_m4_on();
     int r6_t4lag = lzmesh_t4_lag_on();
+    /* READJ8-BEATAPPLE3-LAGBAND (wave3 b0aa7fe64, tip-guarded):
+     * T4 lag-off (immediate stores) at L9 in traced bands only.
+     * Wave bands (<=128KB, >=1MB) measured on tip census 3139:
+     * wins: small textlike/WA/M4-class + >=1MB broad text/html;
+     * losses: zero-heavy sparse (98% zeros, +1..+866B, 4 new
+     * viols), 1.43MB wrraw2 family (+877..1475B, 3 new viols),
+     * 61B alphabet (+1B). Tip guard: lag-off iff size in
+     * [4KB,128KB] or >=2MB ([1MiB,1.2MiB] dropped on perf,
+     * see below), and sampled
+     * zero fraction (stride 1024) <= 50%. Mid bands keep lag
+     * (wave anf/rawhtml split-cascade losses). Revert = delete. */
+    if (level == 9 && r6_t4lag
+        && ((size >= 4096u && size <= 131072u)
+            /* READJ8: [1MiB,1.2MiB] band dropped on perf (ST e09 +2..5% on text-1m/mixed-1m; census loss ~8KB incl M4E09 -712 foregone) */
+            || size >= 2097152u)) {
+        size_t zi, zc = 0u, zn = 0u;
+        for (zi = 0u; zi < size; zi += 1024u) {
+            zn++;
+            if (src[zi] == 0u)
+                zc++;
+        }
+        if (zc * 2u <= zn)
+            r6_t4lag = 0;
+    }
     int r6_t4pd = lzmesh_t4_peekdrain_on();
     int r6_t4peek = lzmesh_t4_peek_on();
     int r6_wj4 = lzmesh_wpins_l9j4_on();
@@ -24534,10 +24550,55 @@ static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
     size_t n3, n4, nk, i, n = 0u;
     if (out == NULL || cap == 0u)
         return 0u;
-    return 0u; /* exactall-wraw3: e00 union fx OFF (its callers are
-     * the level-0/E00 u36m+r2 paths, never L5). wraw2 bisect: fxoff
-     * e00 ident-optimal (111 e00 gained vs stock base); fix4konly
-     * alone breaks 5/35 C-other e00 cells. Body retained below. */
+    (void)ze; /* READJ8: drop-filter gone, ze table no longer consulted here */
+    /* READJ8-BEATAPPLE fx_e00: union fx resurrected (wave1 B
+     * semantic in tip context; tip had fx OFF + dead body).
+     * Perf qualifier (tip census-bedded): all three cutters need a
+     * HIGH-entropy span with a LOW follower. Probe-classify 1KB
+     * windows at 64KB stride (early-exit distinct>=224 = HIGH,
+     * distinct<=160 = LOW): fire full scans iff a HIGH probe is
+     * followed by a LOW probe, or a HIGH probe exists and the last
+     * probe is not HIGH (fix4k tail shape). Census 3139 audit over
+     * all 689 e00 cells: retains 119/119 fx-shrunk cells, fires
+     * wastefully on 4, skips 566 (text/mixedseg/random shapes pay
+     * only ~16KB/MB probe touches). False negatives only lose
+     * shrink (fxoff == tip bytes), never viols. Sizes <=49152 skip
+     * the qualifier (cutter floors dominate). */
+    if (size >= 2097152u)
+        return 0u; /* READJ8: MT chunk floor (2MiB) cap: whole/chunk encodes >=2MiB pay no fx scans (MT e00 +6.5% measured); census beds 855840/919193 retained */
+    if (size > 49152u) {
+        size_t off;
+        int pending = 0, fire = 0, last_hi = 0;
+        for (off = 0u; off < size; off += 65536u) {
+            size_t nb = size - off, q;
+            unsigned char seen[256];
+            unsigned d = 0u;
+            if (nb > 1024u)
+                nb = 1024u;
+            memset(seen, 0, sizeof seen);
+            for (q = 0u; q < nb; q++) {
+                if (!seen[src[off + q]]) {
+                    seen[src[off + q]] = 1u;
+                    if (++d >= 224u)
+                        break;
+                }
+            }
+            if (d >= 224u) {
+                pending = 1;
+                last_hi = 1;
+            } else {
+                if (pending && d <= 160u) {
+                    fire = 1;
+                    break;
+                }
+                last_hi = 0;
+            }
+        }
+        if (!fire && pending && !last_hi)
+            fire = 1;
+        if (!fire)
+            return 0u;
+    }
     n3 = lzmesh_fix3_cuts(src, size, t3, (size_t)LZMESH_FIX3_MAXCUT);
     n4 = lzmesh_fix4_cuts(src, size, t4, (size_t)LZMESH_FIX3_MAXCUT);
     nk = lzmesh_fix4k_cuts(src, size, tk, (size_t)LZMESH_FIX4K_MAXCUT);
@@ -24588,16 +24649,7 @@ static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
         out[at] = tk[i];
         n++;
     }
-    { /* exact47 S2: Apple spans zero-run edges: drop union cuts at
-       * long-zero-run edges (M-000001 E00: 262272/524160). */
-        size_t w = 0u, r;
-        for (r = 0u; r < n; r++) {
-            if (lzmesh_zedge_hit(ze, src, size, out[r]))
-                continue;
-            out[w++] = out[r];
-        }
-        n = w;
-    }
+    /* READJ8-BEATAPPLE fx_e00: exact47 S2 zero-run cut-drop removed. */
     return n;
 }
 
@@ -25010,50 +25062,10 @@ static int lzmesh_h3_lit_block(size_t size, int k, unsigned i, size_t *off,
     return 1;
 }
 
-/* exact47 S2: take-end edge test. Returns 1 iff pos is a non-run
- * content edge (fresh block warranted): a long zero run touching pos
- * means run edge (span/fill, Apple spans run edges per M-000001);
- * else an entropy-class jump across pos (LOW<=160 vs HIGH>=224
- * distinct/2K, fix3 LMAX/HMIN mirrors) means content edge (take-end
- * cut). Uniform regions fill to spend budget. */
-static unsigned lzmesh_edge_distinct(const uint8_t *src, size_t lo,
-                                     size_t hi) {
-    unsigned char seen[256];
-    unsigned d = 0u;
-    size_t i;
-    if (src == NULL || hi <= lo)
-        return 0u;
-    memset(seen, 0, sizeof seen);
-    for (i = lo; i < hi; i++) {
-        if (!seen[src[i]]) {
-            seen[src[i]] = 1;
-            d++;
-        }
-    }
-    return d;
-}
-
-static int lzmesh_take_end_edge(const uint8_t *src, size_t size,
-                                size_t pos,
-                                const lzmesh_zedge_t *ze) {
-    size_t lo, hi;
-    unsigned dl, dr;
-    if (src == NULL || size == 0u || pos > size)
-        return 0;
-    if (lzmesh_zedge_hit(ze, src, size, pos))
-        return 0; /* run edge: span */
-    lo = (pos >= 2048u) ? pos - 2048u : 0u;
-    hi = pos + 2048u;
-    if (hi > size)
-        hi = size;
-    if (pos <= lo || pos >= hi)
-        return 0;
-    dl = lzmesh_edge_distinct(src, lo, pos);
-    dr = lzmesh_edge_distinct(src, pos, hi);
-    if ((dl <= 160u && dr >= 224u) || (dl >= 224u && dr <= 160u))
-        return 1;
-    return 0;
-}
+/* READJ8: lzmesh_edge_distinct/lzmesh_take_end_edge deleted (wave2 E
+ * semantic in tip context: LONG take-end gate removed at both
+ * mirrors, helpers had no remaining callers; zrun_edge/zedge table
+ * kept for fx/build sites). */
 
 /* WA-TILED forced framing: split at the parse-recorded online cuts
  * (wa_tiled_cuts), mirroring the stock mse/take-end tiling. Returns
@@ -25917,12 +25929,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * desertend blk1 site patched==oracle. */
                 int edge_fall = (blk <= 3u && Cb < Bcur
                     && rem > (size_t)Bcur - (size_t)Cb) ? 1 : 0; /* FIX10-D16: blk2 twin (mut514-MIN e05 mlen6 rem30966 remain30736 -> fill P+remain=119802; blk5 mix384 pin keeps take-end). FIX20-D26: blk3 twin (mut731 e05 blk3 mlen4 rem31728/3750 remain3745 edge1 -> fill P+remain / absorb-all stub5; census ident longfire=0 at all blk, blk3 ident sites rem>=32768 no-fire) */
-                if (tk_mlen(&toks[n_real - 1u]) > 3u && !edge_fall
-                    && (rem < (size_t)LZMESH_H3_SPLITMIN
-                        || ((rem < 32768u
-                             || tk_mlen(&toks[n_real - 1u]) >= 32u)
-                            && lzmesh_take_end_edge(src, size, pos_new,
-                                                    ze)))) {
+                if (tk_mlen(&toks[n_real - 1u]) > 3u && !edge_fall) { /* READJ8 LONG */
                     /* LONG last take: baseline framing (no subdiv). */
                     /* FIX3: split the take-free tail at content cuts
                      * (split-only; stock single tail when none). */
@@ -30165,12 +30172,7 @@ static int p23_eof_finalize(p23_ctx *C, const lzmesh_u37_tok *toks,
             unsigned tblk;
             int edge_fall = (blk <= 3u && Cb < Bcur
                 && rem > (size_t)Bcur - (size_t)Cb) ? 1 : 0; /* FIX8-D10/FIX10-D16/FIX20-D26 tip mirror */
-            if (tk_mlen(&toks[n_real - 1u]) > 3u && !edge_fall
-                && (rem < (size_t)LZMESH_H3_SPLITMIN
-                    || ((rem < 32768u
-                         || tk_mlen(&toks[n_real - 1u]) >= 32u)
-                        && lzmesh_take_end_edge(C->src, C->size, pos_new,
-                                                C->ze)))) {
+            if (tk_mlen(&toks[n_real - 1u]) > 3u && !edge_fall) { /* READJ8 LONG p23 mirror */
                 lzmesh_h3_blk r;
                 r.off = off;
                 r.bs = pos_new - off;

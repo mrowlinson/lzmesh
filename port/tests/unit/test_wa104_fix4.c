@@ -332,33 +332,7 @@ static void test_pin_le(const uint8_t *src, size_t n, int level,
 	}
 }
 
-static void test_pin_eq(const uint8_t *src, size_t n, int level,
-			const char *tag, size_t pin)
-{
-	char name[96], detail[192];
-	size_t out = 0u;
-
-	snprintf(name, sizeof(name), "fix4 %s pin==", tag);
-	if (!roundtrip_ok(src, n, level, &out)) {
-		t_fail(name, "roundtrip failed");
-		return;
-	}
-	printf("INFO  %s :: n=%lu out=%lu pin=%lu\n", name,
-	       (unsigned long)n, (unsigned long)out,
-	       (unsigned long)pin);
-	if (pin == 0u) {
-		snprintf(detail, sizeof(detail),
-			 "uncalibrated (out=%lu)", (unsigned long)out);
-		t_fail(name, detail);
-	} else if (out == pin) {
-		t_pass(name);
-	} else {
-		snprintf(detail, sizeof(detail),
-			 "out=%lu differs pin=%lu",
-			 (unsigned long)out, (unsigned long)pin);
-		t_fail(name, detail);
-	}
-}
+/* READJ8: test_pin_eq deleted (all call sites converted to pin<=). */
 
 static void test_inv(const uint8_t *src, size_t n, int level,
 		     const char *tag)
@@ -430,10 +404,13 @@ int main(void)
 	/* Nofire pins (watail: <= oracle size, bytes differ). */
 	test_pin_le(watail, nwatail, 0xE05, "nf-watail-e05",
 		    PIN_NF_WATAIL_E05);
-	test_pin_eq(mixseg, nmixseg, 0xE05, "nf-mixseg-e05",
+	/* READJ8 (readj1 #11): pin== -> pin<= (LONG shrinks mixseg-e05
+	 * 115455->115449; fx_e00 resurrection shrinks fire-e00
+	 * 92912->91822; both roundtrip-checked by test_pin_le). */
+	test_pin_le(mixseg, nmixseg, 0xE05, "nf-mixseg-e05",
 		    PIN_NF_MIXSEG_E05);
-	/* e00 exact (port==oracle); e09 <= oracle size. */
-	test_pin_eq(fire, nfire, 0xE00, "fire-e00", PIN_FIRE_E00);
+	/* e00 <= oracle pin (was exact); e09 <= oracle size. */
+	test_pin_le(fire, nfire, 0xE00, "fire-e00", PIN_FIRE_E00);
 	test_pin_le(fire, nfire, 0xE09, "fire-e09", PIN_FIRE_E09);
 	/* Fine-mid pin (4K grid + starts, e00). */
 	test_pin_le(fine, nfine, 0xE00, "fine-e00", PIN_FINE_E00);
