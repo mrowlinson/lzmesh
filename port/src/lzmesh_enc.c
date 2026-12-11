@@ -25534,6 +25534,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     size_t need = 0u, s;
     lzmesh_zedge_t zedge;
     int lit_eq = 1, tok_eq = 1, len_eq = 1, dist_eq = 1;
+    int est0_rescue = 0; /* FIX18-D24: est==0 RAW-TIER2 rescue */
     if (src == NULL || size < 4u
         || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
@@ -26913,8 +26914,26 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                             dsym, di, toks, ntok, distc);
             if (est_total == 0u) {
                 if (!lzmesh_u7_comp_keep(ds, fo, (size_t)fo + 10u, size,
-                                         ds, bo, litc, 1))
-                    goto out;
+                                         ds, bo, litc, 1)) {
+                    /* FIX18-D24: F2 est==0 (no stream clears its
+                     * 73+data+packed rollback) but G1 actual rollback
+                     * is 65+pack+data: traced D24 lit n12 data12
+                     * pack16 (F2 101>=96 RAW vs G1 93<96 HUF, oracle
+                     * HUF-fo52). RAW-fo TIER-2 (fo+10=63/65 > n)
+                     * declines here before H5 ever runs, yet HUF-fo
+                     * passes TIER-2 exactly (62/64<=n). Rescue scoped
+                     * to the traced shape (L5/L9, litc>0, RAW TIER-2
+                     * fail; TIER-1 is implied by gates_ok above):
+                     * fall through to H5, whose TIER-2-on-actual
+                     * (equiv. margin>=5 vs RAW block) decides; a
+                     * G1 no-emit declines below instead of emitting
+                     * the keep-failed RAW-fo. */
+                    if (!((level == 5 || level == 9) && litc > 0u
+                          && !lzmesh_u3_tier2_keep((size_t)fo + 10u,
+                                                   size)))
+                        goto out;
+                    est0_rescue = 1;
+                }
             } else {
                 if (!lzmesh_u3_tier1_comp(ds, fo))
                     goto out;
@@ -27047,6 +27066,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             need = w;
             goto out;
         }
+        if (est0_rescue) { /* FIX18-D24: G1 no-HUF: RAW-fo already
+                            * failed keep, decline (no RAW-fo emit). */
+            need = 0u;
+            goto out;
+        }
     }
     if (dst == NULL
         && (level == 1 || lzmesh_h5_genhuff_on(level))) {
@@ -27067,6 +27091,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                             lenc, distc, ds);
         free(vt);
         if (vw != 0u && !lzmesh_u3_tier2_keep(vw - 1u, size)) {
+            need = 0u;
+            goto out;
+        }
+        if (vw == 0u && est0_rescue) { /* FIX18-D24 want twin. */
             need = 0u;
             goto out;
         }
