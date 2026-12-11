@@ -22261,6 +22261,41 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
     return nb;
 }
 
+/* PERFOPT26-D: single-entry _Thread_local h3_split memo (pure
+ * function memoization; no decision change). Driver calls h3_split
+ * repeatedly per build on successive reparse token streams; the
+ * final confirming call often repeats the previous call's pristine
+ * token stream + all parameters exactly (measured: 1 hit/encode on
+ * waraw e05, 1 of 4-5 splits). Key = build generation (src is
+ * immutable within a build; generation bumped at u37_build entry)
+ * + src/size/level/f1mid/gterm/n_real/ze pointer + fx_cuts contents
+ * + env-gate snapshot + pristine toks[0..n_real) memcmp. Split reads
+ * only toks[0..n_real) (every toks[i+1] arm is under i+1<n_real,
+ * cost[i+1] proves it) and mutates only toks[i].litrun for i<n_real,
+ * so restoring cached post toks[0..n_real) + blocks copy + yftwin
+ * reproduces the call exactly. Any key mismatch or malloc failure
+ * falls through to the stock body untouched. */
+static _Thread_local uint64_t lzmesh_h3_memo_gen = 0u;
+static _Thread_local lzmesh_u37_tok *lzmesh_h3_memo_pre = NULL;
+static _Thread_local lzmesh_u37_tok *lzmesh_h3_memo_post = NULL;
+static _Thread_local lzmesh_h3_blk *lzmesh_h3_memo_blks = NULL;
+static _Thread_local size_t lzmesh_h3_memo_fx[LZMESH_FIX3_MAXCUT];
+static _Thread_local uint64_t lzmesh_h3_memo_key_gen = 0u;
+static _Thread_local size_t lzmesh_h3_memo_key_size = 0u;
+static _Thread_local size_t lzmesh_h3_memo_key_nreal = 0u;
+static _Thread_local size_t lzmesh_h3_memo_key_nb = 0u;
+static _Thread_local size_t lzmesh_h3_memo_key_fxn = 0u;
+static _Thread_local uint32_t lzmesh_h3_memo_key_gterm = 0u;
+static _Thread_local unsigned lzmesh_h3_memo_key_yf = 0u;
+static _Thread_local int lzmesh_h3_memo_key_level = 0;
+static _Thread_local int lzmesh_h3_memo_key_f1mid = 0;
+static _Thread_local int lzmesh_h3_memo_key_gates = 0;
+static _Thread_local const uint8_t *lzmesh_h3_memo_key_src = NULL;
+static _Thread_local const lzmesh_zedge_t *lzmesh_h3_memo_key_ze = NULL;
+static _Thread_local int lzmesh_h3_memo_valid = 0;
+static _Thread_local uint64_t lzmesh_h3_memo_calls_gen = 0u;
+static _Thread_local unsigned lzmesh_h3_memo_calls = 0u;
+
 /* Find GEN block cuts from global takes (causal, prefix-frozen).
  * Returns nblocks>=1 with *out malloced (caller frees), 0 on fail.
  * FIX3 cuts hoisted by the caller (one scan per build). */
@@ -22279,6 +22314,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     unsigned spcuts = 0u; /* S-SPLITSKIP: arms cuts */
     uint32_t tokb = 0u, lenb = 0u;
     uint32_t *cost = NULL, *esc = NULL;
+    lzmesh_u37_tok *memo_stage = NULL; /* PERFOPT26-D pristine copy */
     int l1mid = 0; /* Y-E01QUAD: L1 mid-sea twin gate. */
     int r8_mse59 = 0, r8_mse1 = 0; /* R8-L9NEW R-c (see below). */
     (void)gterm;
@@ -22287,6 +22323,51 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         return 0u;
     if (n_real > size)
         return 0u;
+    /* PERFOPT26-D: per-build split-call counter. Staging (pristine
+     * copy) is skipped on the 1st call of a build: measured hits are
+     * always the final confirming split (call >=3), and single-split
+     * encodes (p0skip) would otherwise pay staging for no possible
+     * hit. Miss path remains the stock body either way. */
+    if (lzmesh_h3_memo_calls_gen != lzmesh_h3_memo_gen) {
+        lzmesh_h3_memo_calls_gen = lzmesh_h3_memo_gen;
+        lzmesh_h3_memo_calls = 0u;
+    }
+    lzmesh_h3_memo_calls++;
+    /* PERFOPT26-D memo hit: identical pristine stream + parameters
+     * within this build => restore cached post-split toks/blocks. */
+    if (n_real > 0u && lzmesh_h3_memo_valid
+        && lzmesh_h3_memo_key_gen == lzmesh_h3_memo_gen
+        && lzmesh_h3_memo_key_src == src && lzmesh_h3_memo_key_size == size
+        && lzmesh_h3_memo_key_level == level
+        && lzmesh_h3_memo_key_f1mid == f1mid
+        && lzmesh_h3_memo_key_gterm == gterm
+        && lzmesh_h3_memo_key_nreal == n_real
+        && lzmesh_h3_memo_key_ze == ze
+        && lzmesh_h3_memo_key_fxn == (fx_cuts == NULL ? 0u : fx_ncut)
+        && lzmesh_h3_memo_key_gates
+            == (lzmesh_vpins_l9mid_on() * 2 + lzmesh_yquad_l1mid_on())
+        && (fx_cuts == NULL || fx_ncut == 0u
+            || memcmp(fx_cuts, lzmesh_h3_memo_fx,
+                      fx_ncut * sizeof *fx_cuts) == 0)
+        && memcmp(toks, lzmesh_h3_memo_pre,
+                  n_real * sizeof *toks) == 0) {
+        lzmesh_h3_blk *hb_out = (lzmesh_h3_blk *)malloc(
+            lzmesh_h3_memo_key_nb * sizeof *hb_out);
+        if (hb_out != NULL) {
+            memcpy(hb_out, lzmesh_h3_memo_blks,
+                   lzmesh_h3_memo_key_nb * sizeof *hb_out);
+            memcpy(toks, lzmesh_h3_memo_post, n_real * sizeof *toks);
+            if (yftwin != NULL)
+                *yftwin = lzmesh_h3_memo_key_yf;
+            *out = hb_out;
+            return lzmesh_h3_memo_key_nb;
+        }
+        /* malloc failure: fall through to stock body (no stage). */
+    } else if (n_real > 0u && lzmesh_h3_memo_calls >= 2u) {
+        memo_stage = (lzmesh_u37_tok *)malloc(n_real * sizeof *memo_stage);
+        if (memo_stage != NULL)
+            memcpy(memo_stage, toks, n_real * sizeof *memo_stage);
+    }
     b = (lzmesh_h3_blk *)malloc(cap * sizeof *b);
     cost = (uint32_t *)malloc((n_real > 0u ? n_real : 1u)
         * sizeof *cost);
@@ -23629,8 +23710,48 @@ done:
     free(esc);
     if (nb == 0u) {
         free(b);
+        free(memo_stage);
         return 0u;
     }
+    /* PERFOPT26-D publish memo (best-effort; failure = no cache). */
+    if (memo_stage != NULL && (fx_cuts == NULL || fx_ncut <= LZMESH_FIX3_MAXCUT)) {
+        lzmesh_u37_tok *post_c = (lzmesh_u37_tok *)malloc(
+            n_real * sizeof *post_c);
+        lzmesh_h3_blk *blks_c = (lzmesh_h3_blk *)malloc(
+            nb * sizeof *blks_c);
+        if (post_c != NULL && blks_c != NULL) {
+            memcpy(post_c, toks, n_real * sizeof *post_c);
+            memcpy(blks_c, b, nb * sizeof *blks_c);
+            free(lzmesh_h3_memo_pre);
+            free(lzmesh_h3_memo_post);
+            free(lzmesh_h3_memo_blks);
+            lzmesh_h3_memo_pre = memo_stage;
+            memo_stage = NULL;
+            lzmesh_h3_memo_post = post_c;
+            lzmesh_h3_memo_blks = blks_c;
+            lzmesh_h3_memo_key_gen = lzmesh_h3_memo_gen;
+            lzmesh_h3_memo_key_src = src;
+            lzmesh_h3_memo_key_size = size;
+            lzmesh_h3_memo_key_level = level;
+            lzmesh_h3_memo_key_f1mid = f1mid;
+            lzmesh_h3_memo_key_gterm = gterm;
+            lzmesh_h3_memo_key_nreal = n_real;
+            lzmesh_h3_memo_key_nb = nb;
+            lzmesh_h3_memo_key_ze = ze;
+            lzmesh_h3_memo_key_fxn = (fx_cuts == NULL ? 0u : fx_ncut);
+            if (fx_cuts != NULL && fx_ncut > 0u)
+                memcpy(lzmesh_h3_memo_fx, fx_cuts,
+                       fx_ncut * sizeof *fx_cuts);
+            lzmesh_h3_memo_key_yf = yf | spcuts;
+            lzmesh_h3_memo_key_gates
+                = (lzmesh_vpins_l9mid_on() * 2 + lzmesh_yquad_l1mid_on());
+            lzmesh_h3_memo_valid = 1;
+        } else {
+            free(post_c);
+            free(blks_c);
+        }
+    }
+    free(memo_stage);
     *out = b;
     return nb;
 fail:
@@ -23640,6 +23761,7 @@ fail:
         free(cost);
     if (esc != NULL)
         free(esc);
+    free(memo_stage);
     return 0u;
 }
 
@@ -25762,6 +25884,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
                                int level, int xqb) {
     lzmesh_u37_est_margin_declined = 0;
+    lzmesh_h3_memo_gen++; /* PERFOPT26-D: memo scope = one build */
     int32_t *head = NULL, *prev = NULL;
     uint32_t *big = NULL, *small = NULL;
     void *head_raw = NULL, *prev_raw = NULL; /* S4: 32B-base owners */
