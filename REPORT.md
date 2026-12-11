@@ -1,88 +1,123 @@
-# CCFIX3 — port/bench/bench.c dense-input segfault/hang fix (harness only)
+# perfRAM8b — segmented SNAPSHOT storage (flat parse preserved): LANDED candidate
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccfix3/wt/r`, branch `lanes/ccfix3` off tip `cc21fa564`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccfix3/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/`). Prior attempt's scratch state reused and verified (ASan bench/CLI + dense16/inc16/words16 corpus, all rebuilt fresh for the gates below).
-- Diff: `port/bench/bench.c` only (+ this REPORT). No library/CLI changes.
+Branch `lanes/perfRAM8b` off tip `78d01e73f`, WT `lane-scratch/perfram8b/wt/r`.
+One file changed: `port/src/lzmesh_enc.c` (+570/−94).
 
-## Root cause (reproduced, ASan-pinpointed)
+## Verdict
 
-`bench_file` allocated ONE encode scratch block per level
-(`lzmesh_encode_scratch_size(level)`; e05 = 1,388,428 B) and reused the
-same block for the warmup encode and every rep encode
-(`port/bench/bench.c` warmup + rep loop, old lines 129/154).
+Snapshot-only segmentation **passes all gates**: byte-identical 63,916
+cell-checks vs tip, dense ST e05 wins (−1.2%/−1.9%), MT dense64 within
+gate, snapshot-retained RAM on dense64 152.9MiB → ~0.04MiB. Unlike
+RAM8 (parse-side segmentation, +5% dense ST), parse toks stays the
+exact tip flat array; only `toks0`/`wa_best` snapshots are segmented.
 
-The encoder's TLS h3 memo (`pre/post/blks`) is carved from that caller
-workspace and tagged only by the workspace header pointer
-(`lzmesh_h3_memo_owner_ws`, `port/src/lzmesh_enc.c:26179-26180`); the
-stale check at `port/src/lzmesh_enc.c:28470` and `:31729` compares that
-pointer (and kind), never the workspace generation. On the second
-encode with the same block, `lzmesh_internal_ws_activate` resets the
-heap at the same address, the pointer-only stale check passes, and the
-stale memo pointers into the reset heap are reused as live — writes
-corrupt the workspace free list, so `lzm_ws_alloc_locked` walks garbage
-(SEGV) or cycles (hang).
+## Design (deviation from brief conversion shape, measured)
 
-Evidence (dense16 = 16 MiB random, e05):
+Brief offered convert-at-snapshot (memcpy chunks) or dual-write.
+Implemented stronger form: **zero-copy aliased conversion**.
 
-- Old bench, MT off (`LZMESH_MT_DISABLE=1`): hang 3/3 at >30 s. Phase
-  trace of a scratch copy: warmup encode returns 16777222 (CLI-identical),
-  warmup decode OK, rep-0 encode (2nd encode, same scratch) never returns.
-- Old bench, MT on: 1 SEGV in 10 runs — ASan stack `lzm_ws_alloc_locked`
-  <- `lzmesh_internal_ws_malloc` <- `lzmesh_h3_multi` <- `lzmesh_u37_build`
-  on MT worker T3; 1 hang in 10; rest pass (race-shaped).
-- Double-encode probe (3 encodes/call mode, MT off): compat-scratch
-  reuse → hang at iter1; exact-scratch (`encode_ex`) reuse → SEGV at
-  iter1 in `lzm_ws_alloc_locked` (main thread); NULL scratch → 3/3 OK;
-  fresh-address scratch each call → 3/3 OK. Decode-scratch reuse → 3/3 OK.
-- perfST1's inc16-e05 cell passed the old bench (tiny 523 B output;
-  memo path not exercised the same way) — failure is dense/token-heavy
-  input + level dependent, consistent with both field reports.
+- `lzmesh_snap_t`: descriptor of 4096-entry (64KiB) chunk slots over
+  the flat main array. Capture (`toks0`, wa_best-from-main) aliases
+  chunks in place — no bytes copied. wa_best-from-toks0 shares beside
+  descriptor (refcounted owned segments, RAM8 machinery pattern).
+- First retroactive write to a chunk copies that 64KiB chunk out to a
+  refcounted owned segment shared by all live snapshots aliasing it:
+  hooks are (a) `tk_set_*` touch (h3_split sea / wa_forced_split /
+  h3_multi L9 / p23_eval_sea / build tail — range-checked, rare),
+  (b) `detach_all` before main-toks reparse (fixpoint, r10, tiled
+  rollback sites), (c) `detach_range_for` before the 8 memcpy-restore
+  sites into main toks (h3 memo restore, toks_bak×2, r10×3, spendfix
+  adoption), (d) detach-all inside `toks_ensure` before realloc of
+  the aliased base. Invariant: aliased chunk bytes in flat always
+  equal snapshot bytes. COW malloc failure aborts (no decline path).
+- Readers: emit_score/spendfix/cp2 materialize chunkwise (same byte
+  volume as tip memcpy); `p15_p0_fire_snap`, gap walks, and
+  `spend_cuts_snap` (cp2 site) walk chunks with pointer-bump cursors.
+  h3_split/h3_multi/emit on main toks read flat exactly as tip.
+- Per-append crossing hooks were tried and **removed**: the branch at
+  6 `tk_init` sites cost ~+5–7% (dense16 ablation 0.934×) via
+  call-clobber/register pressure even inlined. Detach-all at reparse
+  starts makes initial parse tip-identical. Dual-write not pursued
+  (alias strictly dominates it: zero stores added).
+- r10_snap/toks_bak/cp2/spendfix-cur stay flat tip copies (single-use
+  materializations; no retained sharing available).
+- TLS registry per build thread; `out:` cleanup releases any residue.
+  `LZMESH_SNAPSTAT=1` env prints detach/saved/owned-peak counters.
 
-Library implication (reported, NOT fixed here per lane scope): the
-`lzmesh_encode_ex` header promises "the block may be reused immediately
-(no library pointers into it survive the call)" (`port/include/lzmesh.h:139-141`);
-the second-call crash above violates that. Library-side candidate fix
-for the parent: make the memo stale check generation-aware (store the
-workspace `generation` alongside `lzmesh_h3_memo_owner_ws` and treat a
-generation change as stale). Two prior lanes cleared library
-encode/decode *bytes* (census-identical) — this is a scratch-reuse
-liveness bug, invisible to single-call-per-process CLI calls.
+Snapshot traffic measured at tip first (instrumented dbg build):
+dense16 e05 toks0 copy 40.2MB×1, zero split mutations; dense64
+160.6MB×1, zero mutations; wa103/mixed4 fire spendfix + wa_best
+captures + emit scores. Alias design detach copies on those cells:
+dense/text **0 chunks**; wa103 41 chunks/2.55MB vs 3.35MB saved;
+mixed4 28 chunks/1.82MB vs 2.27MB saved. Detach volume is bounded by
+tip copy volume on every cell (each chunk copied at most once).
 
-## Is bench.c dead tooling? No.
+## Gate (a) byte-identical vs tip — PASS
 
-Live refs: `port/Makefile` targets `bench`, `bench-gated`, `bench-ab`,
-`matrix-gated` (via `bench/bench`), and the PGO training build drives
-`bench/bench.c`. Fixed in place, not retired.
+In-process dump harness (tip vs new lib, size+FNV hash+roundtrip):
 
-## Fix (bench.c only)
+| Set | Cells | Result |
+|---|---|---|
+| battery full tier 77 seeds ×188 inputs ×4 sel + 7 big inputs (dense/periodic/text16+64, wa103, mixed4; ≥8MiB ⇒ MT path) | 57,932 | 0 diffs, 0 rt fails |
+| webarchive-raw/webarchive/large tiers, 16 seeds (incl. 12MiB wrraw, MT) | 2,368 | 0 diffs |
+| p27-forced subset (`LZMESH_P27_FORCE=1`, 904 files; force verified live) | 3,616 | 0 diffs |
+| **Total** | **63,916** | |
 
-1. Encode via `lzmesh_encode_ex(..., NULL, 0, 0)` on every call
-   (warmup + reps); the reused caller encode-scratch block is gone.
-   NULL scratch is documented byte-identical. Level validity guard via
-   `lzmesh_encode_scratch_size_ex(n, level, 0) == 0` → counted failure.
-2. dst capacity: documented capacity-independent `n + n/8 + 4096`
-   (same formula as `port_cli`), with an overflow guard that fails the
-   file cleanly. Replaces `n + 65536`, under which MT-on chunked
-   framing diverged from CLI (dense16 e05: 16777257 vs CLI 16777222).
-3. Decode path unchanged (scratch reuse probed safe 3/3 on dense;
-   bench already checks `decoded_size == n` and per-rep `dr == n`).
+ASan+UBSan: 1,034 runs (inputs + sampled corpus, e01/e05) + p27-force
+spots (mixed4/wa103/wrraw1): 0 reports.
 
-## Gates
+## Gate (b) perf ABBA — PASS
 
-- Builds warning-free: `cc -O2 -std=c11 -Wall -Wextra -Werror`
-  (ASan and plain) exit 0, empty logs; `make -C port bench BENCH_REPS=1`
-  pinned-corpus run exit 0, no warnings.
-- ASan gate (fixed bench, reps=2 + warmup, levels 1/5/9, MT on and off):
-  dense16/words16/inc16 × e01/e05/e09 = 9 cells × 2 modes = 18/18 OK,
-  36 TSV rows per mode, exit 0, zero ASan output. Encoded sizes match
-  `port_cli` (ASan build) in the same MT mode ±0 on all 18:
-  dense 16777222 (all levels), words e01/e05/e09 MT-off
-  2837066/2523521/2516825 and MT-on 2838135/2524507/2517849 (chunked
-  framing; CLI MT-on bytes differ from MT-off the same way),
-  inc 1064/523/523.
-- Repeat race check: fixed bench dense16 e05 MT-on ×4 and MT-off ×2
-  (ASan, reps=2) all exit 0 clean; plain `-O2` build dense16 e05
-  MT-off reps=2 clean.
-- Scope: `git diff` confined to `port/bench/bench.c` (+ this REPORT);
-  library and CLI untouched (verified by diff stat before commit).
+Method: dual-dylib in-process paired reps (alternating order), both
+slot orders run and median-of-medians reported; ≥21 reps/order.
+Box load 16–22 during runs (paired design cancels drift; slot-order
+bias observed ±1–3%, averaged out).
 
-CCFIX3DONE rootcause=bench.c-reused-encode-scratch(stale-lib-memo-owner-ptr) fixed=y:NULL-scratch-encode_ex+CLI-cap-formula asan=clean benchcells=18
+| Cell | Δ new vs tip | Gate |
+|---|---|---|
+| ST dense16 e05 (w=1) | **−1.24%** | ≥−2% PASS |
+| ST dense64 e05 (w=1) | **−1.91%** | ≥−2% PASS |
+| MT dense64 e05 (w=0) | +1.23% (repeat run −2.84%) | ≥−3% PASS |
+| MT dense16 e05 | −1.22% | — |
+| MT dense64 e01 | +3.10% (orders −0.4/+6.6, noisy) | reported |
+| ST text16 e05 | −0.34% | parity PASS |
+| ST periodic16 e05 | −0.11% | parity PASS |
+| ST wa103 e05 (snapshot-heavy) | **−1.49%** | win PASS |
+| ST mixed4 e05 (non-gate) | +2.91% (both orders agree) | reported |
+
+## Gate (c) HWM snapshot-retained — PASS
+
+maxRSS via `/usr/bin/time -l` on port_cli (incl. equal I/O buffers):
+
+| Cell | Tip | New | Δ |
+|---|---|---|---|
+| dense64 e05 | 604.7MiB | 397.4MiB | −207.3MiB |
+| dense16 e05 | 146.4MiB | 108.1MiB | −38.4MiB |
+| periodic64 e05 | 77.4MiB | 77.4MiB | 0 (presize-dominated; out of scope) |
+
+Per-site retained (dense64 e05): toks0 152.9MiB → ~0.04MiB descriptor
+(owned_peak=0, detach_chunks=0); wa_best n/a (not wa103); spendfix
+nx/cur n/a on this cell (fires on wa103-class: cur materializes from
+shared snap segments chunkwise, same bytes as tip).
+
+## Gate (d) tests — PASS
+
+`make test` (scratch BUILDDIR): ROOT-TEST-GREEN. `make -C port unit`:
+rc=0, all pass.
+
+## Gate (e) conversion cost vs copies saved — PASS
+
+Conversion is zero-copy (alias); detach copies ≤ tip snapshot copies
+on every measured cell (dense/text: 0 vs 40–153MiB saved). Not
+rejected; line continues.
+
+## Notes
+
+- Presize RAM (dense64 main 146MiB) untouched — snapshot-only scope.
+  RAM8's presize win requires parse-side segmentation (perf-rejected).
+- mixed4 ST +2.91% is the one negative non-gate cell; wa103.bin
+  (the wa103-class gate cell) wins −1.49%.
+- This REPORT.md replaces tip's ccdupdec report in this branch
+  (lane-report slot per brief); ccdupdec content remains in git history.
+
+RAM8BDONE verdict=landed snapcopy=153MiB-dense64-copy-eliminated(0-detach) hwmSnapDense64=0.04MiB(tip152.9) byteident=63916 perf=PASS-ST-dense-wins-MT-within-gate
