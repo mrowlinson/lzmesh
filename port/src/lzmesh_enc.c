@@ -6826,6 +6826,52 @@ static int lzmesh_u30_want(const uint8_t *src, size_t size, int level,
      * L5/L9 finder misses the d7 match). Falls through to u37. */
     if (level == 1)
         return 0;
+    /* FIX32-D38: veto U30 when a live long run of len 3..5 follows a
+     * singleton spike and the long run before the spike has the same
+     * byte (spike in a same-byte desert). Traced D38 orig/MIN (L5/L9
+     * general parse): at the short run start the hash candidate
+     * (5@6 orig/MIN, 3@4 len-3 bed) wins the lazy duel against the
+     * +1 rep peek (4@1 / 2@1; lhs 8 !< cost 8), so oracle takes
+     * lit1+hash there, while U30 emits lit2+d1. Runs >=6: rep peek
+     * wins (5@6 vs 5@1) and general == U30 == oracle, guard inert.
+     * Falls through to u37 general, oracle-identical on orig/MIN. */
+    {
+        unsigned kk32 = lzmesh_u19_runs(src, size, NULL);
+        if (kk32 >= 3u && kk32 <= 21845u) {
+            size_t *buf32 = (size_t *)malloc((size_t)kk32 * sizeof *buf32);
+            if (buf32 != NULL) {
+                unsigned nb32 = 0u, tt32;
+                size_t pos32 = 0u;
+                int veto32 = 0;
+                while (pos32 < size && nb32 < kk32) {
+                    size_t q32 = pos32 + 1u;
+                    buf32[nb32++] = pos32;
+                    while (q32 < size && src[q32] == src[pos32])
+                        q32++;
+                    pos32 = q32;
+                }
+                if (nb32 == kk32) {
+                    for (tt32 = 2u; tt32 < nb32; tt32++) {
+                        size_t rs2 = buf32[tt32 - 2u];
+                        size_t rs1 = buf32[tt32 - 1u];
+                        size_t rs0 = buf32[tt32];
+                        size_t re0 = (tt32 + 1u < nb32) ? buf32[tt32 + 1u]
+                                                        : size;
+                        unsigned r0 = (unsigned)(re0 - rs0);
+                        if (r0 >= 3u && r0 <= 5u && rs0 - rs1 == 1u
+                            && rs1 - rs2 >= 3u && src[rs2] == src[rs0]
+                            && rs0 + 9u <= size) {
+                            veto32 = 1;
+                            break;
+                        }
+                    }
+                }
+                free(buf32);
+                if (veto32)
+                    return 0;
+            }
+        }
+    }
     if (!lzmesh_u30_tc1_layout(src, size, &tokc, &litc, &lenC,
                                &lenB, &modes, &bo, &fo, runs14))
         return 0;
