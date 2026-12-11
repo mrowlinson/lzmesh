@@ -22381,7 +22381,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     || (level == 5 && toks[i].is_new
                         && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
                         && i > start
-                        && toks[i - 1u].mlen <= 8u
+                        && toks[i - 1u].mlen <= 20u /* FIX22-D28: prev band 8->20 (mut999-s101 e05 blk0 prev10 lenb10/8 nextNEW9 lit3021 remain2827/2922 -> sea P-mint; anchors watail/mixseg fail lenb<=32; LG5-A1 prev20 band) */
                         && lenb <= 32u
                         && h2B > S - (blk == 0u ? 1u : 0u)
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
@@ -23260,7 +23260,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                         < (size_t)toks[i + 1u].litrun
                     && toks[i + 1u].is_new
                     && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                    && toks[i].mlen <= 8u && lenb <= 32u)
+                    && toks[i].mlen <= 20u && lenb <= 32u) /* FIX22-D28: prediction mirror of sea-entry prev band 8->20 (mut999-s101 e05 blk0: prev10 lenb10/8 remain2827/2922, stock max-arm cut before sea, oracle sea P-mint@23015/22929) */
                     seacut = 1;
                 /* WA6-B3PM: widened leg gated on anchor-token
                  * mlen<=5 (oracle census7+battery e05/e09 mlen>=6
