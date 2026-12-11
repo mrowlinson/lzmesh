@@ -28187,6 +28187,11 @@ typedef struct {
     uint32_t blk_b64;
     size_t blk_seen_off;
     size_t blk_cov;
+    uint32_t *b64blk; /* RAM2: blocked b64 prefix (BS=64, 4B/64pos) */
+    size_t b64blk_size;
+    uint32_t b64_ca; /* RAM2: cached count[0,sea_off) edge */
+    size_t b64_ca_off;
+    int b64_ca_valid;
     int snap_mightraw;
     int jrn_on;
     int jrn_latched;
@@ -28616,6 +28621,41 @@ static int p23_sea_eval(p23_ctx *C, const lzmesh_u37_tok *cur, size_t idx,
     return 1;
 }
 
+/* RAM2: exact b64 count in [a,b) from the blocked prefix
+ * (b64blk[k] = count in [0, k*64)). The a-edge (block-start side)
+ * is cached in ctx (sea_off is constant within a block); the
+ * b-edge scans <=63 bytes. Same values as the stock full prefix
+ * diff pref[b]-pref[a] for all a<=b<=size. */
+static uint32_t p23_b64_count(p23_ctx *C, size_t a, size_t b)
+{
+    size_t ba, bb, q;
+    uint32_t ca, cb;
+    if (b <= a)
+        return 0u;
+    ba = a >> 6;
+    bb = b >> 6;
+    if (ba == bb) {
+        uint32_t cnt = 0u;
+        for (q = a; q < b; q++)
+            cnt += (uint32_t)lzmesh_h3_isb64(C->src[q]);
+        return cnt;
+    }
+    if (C->b64_ca_valid && C->b64_ca_off == a) {
+        ca = C->b64_ca;
+    } else {
+        ca = C->b64blk[ba];
+        for (q = ba << 6; q < a; q++)
+            ca += (uint32_t)lzmesh_h3_isb64(C->src[q]);
+        C->b64_ca = ca;
+        C->b64_ca_off = a;
+        C->b64_ca_valid = 1;
+    }
+    cb = C->b64blk[bb];
+    for (q = bb << 6; q < b; q++)
+        cb += (uint32_t)lzmesh_h3_isb64(C->src[q]);
+    return cb - ca;
+}
+
 static int p23_desired_eq_hyp(p23_ctx *C)
 {
     size_t k;
@@ -28785,15 +28825,12 @@ static int p23_eval_sea(p23_ctx *C, lzmesh_u37_tok *toks, size_t idx)
         if (bp_end > C->blk_cov)
             C->blk_cov = bp_end;
         if (bp_end > C->sea_off) {
-            /* RAM2: direct count (was b64pref[bp_end]-b64pref[sea_off],
-             * a 4B/pos prefix table). Same value; the scan range is
-             * this token's span, disjoint across tokens in a commit
-             * sequence (blk_seen loop above scans the same span). */
-            size_t bq, bq_end = bp_end < C->size ? bp_end : C->size;
-            uint32_t bcnt = 0u;
-            for (bq = C->sea_off; bq < bq_end; bq++)
-                bcnt += (uint32_t)lzmesh_h3_isb64(C->src[bq]);
-            C->blk_b64 += bcnt;
+            /* RAM2: blocked-prefix count (was full (size+1)*4B
+             * prefix table, same exact values; a direct span scan
+             * here is quadratic in block size because sea_off is
+             * the block start). */
+            size_t bq_end = bp_end < C->size ? bp_end : C->size;
+            C->blk_b64 += p23_b64_count(C, C->sea_off, bq_end);
         }
     }
     {
@@ -29269,6 +29306,7 @@ static void p23_ctx_free(p23_ctx *C)
     free(C->snap_k2v);
     free(C->sea_recs);
     free(C->gaps);
+    free(C->b64blk); /* RAM2 */
     free(C);
 }
 
@@ -29390,9 +29428,30 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
         { l5vis[0] = 1u; }
 
     (void)cuts; (void)cutraw; (void)ncut;
-    /* RAM2: no b64pref table (was (size+1)*4B live for the whole
-     * parse; blk_b64 now counts token spans directly at the single
-     * query site in p23_eval_sea, exact same values). */
+    /* RAM2: blocked b64 prefix (BS=64): (size/64+2)*4B live for the
+     * parse (was (size+1)*4B full prefix). Exact same cumulative
+     * counts at block granularity; p23_b64_count adds edge scans.
+     * Build is the same single O(size) pass as the stock table. */
+    {
+        size_t nb = size / 64u + 2u;
+        if (ctx->b64blk_size != nb) {
+            uint32_t *nbp = (uint32_t *)realloc(ctx->b64blk,
+                                                nb * sizeof *nbp);
+            size_t pi2, pk;
+            uint32_t cnt = 0u;
+            if (nbp == NULL) { lzmesh_k2_free(&k2q); free(l5vis); return 0; }
+            ctx->b64blk = nbp; ctx->b64blk_size = nb;
+            nbp[0] = 0u;
+            for (pi2 = 0u; pi2 < size; pi2++) {
+                cnt += (uint32_t)lzmesh_h3_isb64(src[pi2]);
+                if (((pi2 + 1u) & 63u) == 0u)
+                    nbp[(pi2 + 1u) >> 6] = cnt;
+            }
+            for (pk = (size >> 6) + 1u; pk < nb; pk++)
+                nbp[pk] = cnt;
+            ctx->b64_ca_valid = 0;
+        }
+    }
     ctx->S = 1u; ctx->blk = 0u; ctx->tokb = 0u; ctx->lenb = 0u;
     ctx->off = 0u; ctx->start_idx = 0u; ctx->pend_armed = 0;
     ctx->fail = 0; ctx->stop_walk = 0; ctx->done_flag = 0;
@@ -30287,6 +30346,7 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
         p23_jrn_l5vis = NULL;
         p23_jrn_big_save = NULL; p23_jrn_on_save = 0;
         p23_jrn_free(); /* RAM2: no cross-call journal retention */
+        free(p23c->b64blk); p23c->b64blk = NULL; p23c->b64blk_size = 0u; /* RAM2: parse-local, free before emit */
         if (on_ntok == 0u || on_ntok > size || p23c->fail
             || p23c->nb == 0u || p23c->nb == 1u) {
             if (on_ntok == 0u && !p23c->fail && tokcap_cur < size)
