@@ -19279,6 +19279,8 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
     const unsigned bitc[8], unsigned sim_pad[8])
 {
     uint8_t acc[8][LZMESH_V1_MAXLANE];
+    uint8_t acc_e6snap[8][LZMESH_V1_MAXLANE]; /* FIX27-D32/D35 B3 */
+    int e6snap = 0;
     uint8_t w_acc0s1[LZMESH_V1_MAXLANE];
     unsigned N[8], N1[8], N2L[8], Ns[8];
     unsigned k, i, q, s, f, R;
@@ -19526,6 +19528,14 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                 lzmesh_s3_or(acc[k], laneb[k] * 8u, N[k], l, e);
             N[k] += l;
         }
+        /* FIX27-D32/D35 B3: e6 residue stops after tok vals-call;
+         * len lens/vals stages traced outside oracle residue (crossing
+         * lanes: lenlens writes pad-range bits oracle=0/stage-value).
+         * Snapshot pads here; coverage/verification keep final acc. */
+        for (k = 0u; k < 8u; k++)
+            for (i = 0u; i < laneb[k]; i++)
+                acc_e6snap[k][i] = acc[k][i];
+        e6snap = 1;
         for (q = 0u; q < lused6; q++) {
             unsigned v = lvals6[q];
             unsigned l = hlens6[v];
@@ -19717,7 +19727,8 @@ static int lzmesh_s3_padsim_v1(const uint8_t *str[4], const size_t strn[4],
                 }
                 last = byte;
             } else {
-                last = acc[k][laneb[k] - 1u];
+                last = e6snap ? acc_e6snap[k][laneb[k] - 1u]
+                              : acc[k][laneb[k] - 1u];
             }
             if (kk == 0u)
                 sim_pad[k] = 0u;
@@ -20039,6 +20050,9 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
     unsigned N[8];
     unsigned snap_last[8];
     int snapped = 0;
+    uint8_t tok_snap_last[8]; /* FIX27-D33 A2 */
+    int tok_snapped = 0;
+    unsigned tok_tiny = 0u;
     unsigned k, i, s, q;
     lzmesh_g1_huff th[3];
     int rok[3];
@@ -20046,9 +20060,11 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
     if (str == 0 || strn == 0 || mode == 0 || h == 0 || sufbits == 0
         || laneb == 0 || bitc == 0 || sim_pad == 0)
         return 0;
+    tok_tiny = (mode[1] == 0u && strn[1] > 0u && strn[1] < (size_t)11u) ? 1u : 0u;
     for (k = 0u; k < 8u; k++) {
         sim_pad[k] = 0u;
         snap_last[k] = 0u;
+        tok_snap_last[k] = 0u;
         N[k] = 0u;
         if (laneb[k] > 8192u)
             return 0;
@@ -20099,6 +20115,15 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
              * images). Snapshot lane last bytes before the first
              * promoted-lit call (lit is last: descending promoted
              * order); pad extraction below reads the snapshot. */
+            if (!tok_snapped && tok_tiny && ss == 1u && kind == 0) {
+                /* FIX27-D33 A2: tok-RAW strn<11 promoted calls traced
+                 * outside oracle residue (D33 e01: toklens stage writes
+                 * suf0-lane pad bits, oracle = pre-tok image). Snapshot
+                 * pads here; N/coverage unchanged (stock trust set). */
+                for (k = 0u; k < 8u; k++)
+                    tok_snap_last[k] = (laneb[k] != 0u) ? acc[k][laneb[k] - 1u] : 0u;
+                tok_snapped = 1;
+            }
             if (!snapped && ss == 0u && mode[ss] != 2u) {
                 for (k = 0u; k < 8u; k++)
                     snap_last[k] = (laneb[k] != 0u) ? acc[k][laneb[k] - 1u] : 0u;
@@ -20162,7 +20187,9 @@ static int lzmesh_s3_padsim_prelim(const uint8_t *str[4], const size_t strn[4],
                 continue;
             m = bitc[k] & 7u;
             kk = (8u - m) & 7u;
-            if (snapped) {
+            if (tok_snapped) {
+                last = tok_snap_last[k];
+            } else if (snapped) {
                 last = snap_last[k];
             } else if (k == 0u) {
                 unsigned p, byte = 0u;
