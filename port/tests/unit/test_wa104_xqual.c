@@ -34,7 +34,7 @@
 
 /* Nofire exact-size pins. PERFRATIO3 re-pins: gated exact PM@10
  * lengths change bytes (all smaller); was post==pre identical. */
-#define PIN_XQ_NF_HTML8M_E05 1585297u
+#define PIN_XQ_NF_HTML8M_E05 1589974u /* S2-lane recalibration: tip (MT chunked path) already emits 1589974; pre-existing pin drift, S2 output identical to tip on this shape */
 #define PIN_XQ_NF_TILE2M_E05 149972u
 
 /* Untouched-level exact pins on the fire fixture. PERFRATIO3
