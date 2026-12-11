@@ -22351,10 +22351,13 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                      * leg above) with prevmlen<=8 + lenb<=32 mints
                      * mid-sea (mut38-e05: mlen7 lit7357 prev5 lenb16
                      * rem7170 -> cut16363; census audit 0 stock
-                     * sites in band). Mirror: prediction leg. */
+                     * sites in band). Mirror: prediction leg.
+                     * FIX8-D9: lit>=4096 floor dropped (lit>remain
+                     * below already bounds it; mut426-e05 mlen9
+                     * lit4058 prev3 lenb8/10 rem3979/2956 mints at
+                     * P+remain; no floor in oracle mint traced). */
                     || (level == 5 && toks[i].is_new
                         && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                        && toks[i].litrun >= 4096u
                         && i > start
                         && toks[i - 1u].mlen <= 8u
                         && lenb <= 32u
@@ -22713,8 +22716,18 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 /* LG6-TAIL: edge leg gated rem<32768 unless the
                  * last take is long (mlen>=32; census: absorb=0+
                  * edge tail sites in ident Tier-A/383 all fill,
-                 * mix384 pin site mlen38 take-end). */
-                if (toks[n_real - 1u].mlen > 3u
+                 * mix384 pin site mlen38 take-end).
+                 * FIX8-D10: edge leg yields to the spend fill below
+                 * when the tail exceeds the fill remain (B-Cb):
+                 * mut418-e05/e09 mlen10 rem6149/32718 remain6144,
+                 * oracle fills to P+remain (prefix scan: absorb-all
+                 * iff size-cutpos<=16, fill+tail block iff >=17).
+                 * blk<=1 only: blk5 mix384 pin site (mlen38 rem32768
+                 * remain16683) keeps take-end (unit pin 230308);
+                 * desertend blk1 site patched==oracle. */
+                int edge_fall = (blk <= 1u && Cb < Bcur
+                    && rem > (size_t)Bcur - (size_t)Cb) ? 1 : 0;
+                if (toks[n_real - 1u].mlen > 3u && !edge_fall
                     && (rem < (size_t)LZMESH_H3_SPLITMIN
                         || ((rem < 32768u
                              || toks[n_real - 1u].mlen >= 32u)
@@ -22797,9 +22810,13 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                      * (size-cutpos<37, last take L<=3 (c)-leg):
                      * oracle joins (traced e05/e09: join tail<=36,
                      * cut at 16365 tail>=37; S0 take-close above
-                     * stays M+4 for L>=4 P2 probes). */
-                    if (size - cutpos < 37u
-                        && toks[n_real - 1u].mlen <= 3u) {
+                     * stays M+4 for L>=4 P2 probes).
+                     * FIX8-D10: edge_fall twin absorbs stub<=16
+                     * (mut418 prefix scan: join tail<=16, split
+                     * >=17 at mlen10; scoped to edge_fall sites). */
+                    if ((size - cutpos < 37u
+                        && toks[n_real - 1u].mlen <= 3u)
+                        || (edge_fall && size - cutpos <= 16u)) {
                         if (nb + 1u >= cap) {
                             size_t nc = cap * 2u;
                             lzmesh_h3_blk *nb2 = (lzmesh_h3_blk *)malloc(
@@ -23206,7 +23223,9 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     seacut = 1;
                 /* FIX2-D2: prediction mirror of sea-entry leg above
                  * (NEW mlen>=6, lit>=4096, prevmlen<=8, lenb<=32,
-                 * remain>=2048; subsumed by stock legs below that). */
+                 * remain>=2048; subsumed by stock legs below that).
+                 * FIX8-D9: lit>=4096 floor dropped (remain>=2048 +
+                 * remain<lit bound it; mut426-e05 lit4058). */
                 if (f1mid && level == 5 && !seacut && Cb_new < B
                     && (size_t)B - (size_t)Cb_new >= 2048u
                     && (size_t)B - (size_t)Cb_new >= 40u
@@ -23214,7 +23233,6 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                         < (size_t)toks[i + 1u].litrun
                     && toks[i + 1u].is_new
                     && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                    && toks[i + 1u].litrun >= 4096u
                     && toks[i].mlen <= 8u && lenb <= 32u)
                     seacut = 1;
                 /* WA6-B3PM: widened leg gated on anchor-token
