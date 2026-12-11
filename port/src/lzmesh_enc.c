@@ -4020,15 +4020,21 @@ static int lzmesh_u9_is_run(const uint8_t *src, size_t size) {
     return 1;
 }
 
-static int lzmesh_u9_run_layout(size_t size, uint32_t *lenB, uint32_t *modes,
-                         uint32_t *bo, uint32_t *fo) {
+/* Shared single-token run layout core (u9/u10/u16-later): rest =
+ * size-rest_off selects the len-escape value; size_cap is the
+ * caller's size ceiling. Formerly three verbatim copies differing
+ * only in (rest_off, cap). */
+static int lzmesh_run_layout_core(size_t size, uint32_t rest_off,
+                                  size_t size_cap, uint32_t *lenB,
+                                  uint32_t *modes, uint32_t *bo,
+                                  uint32_t *fo) {
     uint32_t rest, lb, m;
     int len_eq;
-    if (size < 10u || size > (size_t)LZMESH_U1_DS_MAX)
+    if (size < 10u || size > size_cap)
         return 0;
     if (lenB == NULL || modes == NULL || bo == NULL || fo == NULL)
         return 0;
-    rest = (uint32_t)size - 10u; /* ml=size-1, mc=size-3, esc 7 */
+    rest = (uint32_t)size - rest_off;
     lb = rest <= 254u ? 1u : 5u;
     if (lb == 1u) {
         len_eq = 1; /* single value trivially all-equal */
@@ -4048,6 +4054,13 @@ static int lzmesh_u9_run_layout(size_t size, uint32_t *lenB, uint32_t *modes,
     *fo = *bo;
     *lenB = lb;
     return 1;
+}
+
+static int lzmesh_u9_run_layout(size_t size, uint32_t *lenB, uint32_t *modes,
+                         uint32_t *bo, uint32_t *fo) {
+    /* rest = size-10 (ml=size-1, mc=size-3, esc 7) */
+    return lzmesh_run_layout_core(size, 10u, (size_t)LZMESH_U1_DS_MAX,
+                                  lenB, modes, bo, fo);
 }
 
 static size_t lzmesh_u9_run_emit(uint8_t *dst, size_t dst_capacity, size_t size,
@@ -4105,32 +4118,8 @@ static size_t lzmesh_u9_run_emit(uint8_t *dst, size_t dst_capacity, size_t size,
  * single parse. PERF: O(1) past u9 is_run scan; scratch-free. */
 static int lzmesh_u10_l0_layout(size_t size, uint32_t *lenB, uint32_t *modes,
                          uint32_t *bo, uint32_t *fo) {
-    uint32_t rest, lb, m;
-    int len_eq;
-    if (size < 10u || size > 65535u)
-        return 0; /* TIER-2 vetoes <22 anyway; u16 litc (U10-CNT) */
-    if (lenB == NULL || modes == NULL || bo == NULL || fo == NULL)
-        return 0;
-    rest = (uint32_t)size - 4u; /* lit_run=size-1, esc 3 (Q5) */
-    lb = rest <= 254u ? 1u : 5u;
-    if (lb == 1u) {
-        len_eq = 1; /* single value trivially all-equal */
-    } else {
-        uint8_t b0 = 0xffu;
-        uint8_t b1 = (uint8_t)(rest & 0xffu);
-        uint8_t b2 = (uint8_t)((rest >> 8) & 0xffu);
-        uint8_t b3 = (uint8_t)((rest >> 16) & 0xffu);
-        uint8_t b4 = (uint8_t)((rest >> 24) & 0xffu);
-        len_eq = (b0 == b1 && b1 == b2 && b2 == b3 && b3 == b4);
-    }
-    m = lzmesh_u4_mode_trivial(lb, len_eq);
-    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_REPEAT, m,
-                                  LZMESH_U4_MODE_REPEAT,
-                                  LZMESH_U4_MODE_RAW);
-    *bo = 9u + 1u + 1u + lb; /* hdr + lit1B + tok1B + len + dist0B */
-    *fo = *bo;
-    *lenB = lb;
-    return 1;
+    /* rest = size-4 (lit_run=size-1, esc 3); cap 65535 (U10-CNT) */
+    return lzmesh_run_layout_core(size, 4u, 65535u, lenB, modes, bo, fo);
 }
 
 static size_t lzmesh_u10_l0_emit(uint8_t *dst, size_t dst_capacity, size_t size,
@@ -4193,14 +4182,17 @@ static size_t lzmesh_u10_l0_emit(uint8_t *dst, size_t dst_capacity, size_t size,
 #define LZMESH_U12_C2 0x97CB4C1DB1000000ULL /* CONST-TABLE #2 (u2-dup) */
 #define LZMESH_U12_C3 0x3779B100U /* CONST-TABLE #3 (u2-dup) */
 
-/* Smallest p in 2..8 with s[i]==s[i-p] for all i>=p; 0 if none.
- * Runs never reach here (want_comp is_run arm first). */
-static int lzmesh_u12_period(const uint8_t *src, size_t size) {
+/* Smallest p in [pmin,pmax] with s[i]==s[i-p] for all i>=p; 0 if
+ * none. Runs never reach here (want_comp is_run arm first). Shared
+ * core for u12_period (2..8) / u18_period (9..64), formerly two
+ * verbatim copies. */
+static int lzmesh_period_range(const uint8_t *src, size_t size,
+                               unsigned pmin, unsigned pmax) {
     unsigned p;
     size_t i;
     if (src == NULL)
         return 0;
-    for (p = LZMESH_U12_PMIN; p <= LZMESH_U12_PMAX; p++) {
+    for (p = pmin; p <= pmax; p++) {
         if (size < (size_t)p + 2u)
             continue; /* FORMAT min ml>=2 (S3.9.b) */
         for (i = (size_t)p; i < size; i++)
@@ -4210,6 +4202,11 @@ static int lzmesh_u12_period(const uint8_t *src, size_t size) {
             return (int)p;
     }
     return 0;
+}
+
+static int lzmesh_u12_period(const uint8_t *src, size_t size) {
+    return lzmesh_period_range(src, size, LZMESH_U12_PMIN,
+                               LZMESH_U12_PMAX);
 }
 
 /* 2B rep-d1 head live at q (S5.8 slot0)? Unloadable/pos0 -> 0. */
@@ -4269,14 +4266,15 @@ static unsigned lzmesh_u12_head_prefix(const uint8_t *a, unsigned na,
  * vetoed: strictly safer). Big table (h1/h2) and small table (h3)
  * scoped separately. Checked under hb(n) AND hb(n-p) (S5.7d
  * size-input OPEN U12-HB). L1 (h1-only) needs h1 live: n>=p+7;
- * L5/L9 h3 live via floor. */
-static int lzmesh_u12_slots_clean(const uint8_t *s, size_t n, size_t p,
-                           int level) {
+ * L5/L9 h3 live via floor. Body shared as lzmesh_slots_clean_core
+ * for the u18 twin (p in 9..64); u12 wrapper below passes (2,8). */
+static int lzmesh_slots_clean_core(const uint8_t *s, size_t n, size_t p,
+                           int level, size_t pmin, size_t pmax) {
     static const unsigned bigL[2] = { 7u, 5u };
     unsigned hbv[2];
     int hbi, q, h;
     size_t i;
-    if (s == NULL || p < 2u || p > 8u || n < p + 2u)
+    if (s == NULL || p < pmin || p > pmax || n < p + 2u)
         return 0;
     if (level == 1 && p + 7u > n)
         return 0; /* G6: L1 h1 must be loadable at p */
@@ -4362,19 +4360,42 @@ static int lzmesh_u12_slots_clean(const uint8_t *s, size_t n, size_t p,
     return 1;
 }
 
-static int lzmesh_u12_layout(size_t size, unsigned p, uint32_t *lenB,
-                      uint32_t *lenC, uint32_t *modes, uint32_t *bo,
-                      uint32_t *fo) {
+static int lzmesh_u12_slots_clean(const uint8_t *s, size_t n, size_t p,
+                           int level) {
+    return lzmesh_slots_clean_core(s, n, p, level, 2u, 8u);
+}
+
+/* Shared SHAPE-P layout core (u12 p2..8 / u18 p9..64): identical
+ * len-extra/mode/bo computation; u18 adds the dist-split suf guard
+ * (check_suf) and lane+index fo_extra. The p-1>2 lit-extra guard is
+ * always true in the u18 range, matching its former unconditional
+ * store. */
+static int lzmesh_shapep_layout_core(size_t size, unsigned p,
+                              unsigned pmin, unsigned pmax,
+                              uint32_t fo_extra, int check_suf,
+                              uint32_t *lenB, uint32_t *lenC,
+                              uint32_t *modes, uint32_t *bo,
+                              uint32_t *fo) {
     uint32_t mc, lc, mlen, lenb;
+    unsigned sb, low;
+    uint32_t suf;
     uint8_t lb[6];
     unsigned li = 0u, i;
     int all_eq = 1;
-    if (p < LZMESH_U12_PMIN || p > LZMESH_U12_PMAX
+    if (p < pmin || p > pmax
         || size < (size_t)p + 2u || size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
     if (lenB == NULL || lenC == NULL || modes == NULL || bo == NULL
         || fo == NULL)
         return 0;
+    if (check_suf) {
+        lzmesh_u4_dist_split_nc((uint32_t)p, &sb, &low, &suf);
+        if (sb == 0u || sb > 7u)
+            return 0; /* d>=9 => sb>=1; 1 lane byte fits sb<=7 */
+        if (suf >= (1u << sb))
+            return 0; /* suf width invariant (S3.11) */
+        (void)low;
+    }
     if (p - 1u > 2u) /* V1=p-1>2 -> lit esc3, extra p-4 1B */
         lb[li++] = (uint8_t)(p - 4u);
     mc = (uint32_t)size - (uint32_t)p - 2u;
@@ -4396,10 +4417,18 @@ static int lzmesh_u12_layout(size_t size, unsigned p, uint32_t *lenB,
                                   LZMESH_U4_MODE_RAW,
                                   LZMESH_U4_MODE_REPEAT);
     *bo = 9u + (uint32_t)p + 1u + lenb + 1u; /* hdr+lit+tok+len+dist */
-    *fo = *bo;
+    *fo = *bo + fo_extra;
     *lenB = lenb;
     *lenC = lc;
     return 1;
+}
+
+static int lzmesh_u12_layout(size_t size, unsigned p, uint32_t *lenB,
+                      uint32_t *lenC, uint32_t *modes, uint32_t *bo,
+                      uint32_t *fo) {
+    return lzmesh_shapep_layout_core(size, p, LZMESH_U12_PMIN,
+                                     LZMESH_U12_PMAX, 0u, 0,
+                                     lenB, lenC, modes, bo, fo);
 }
 
 static int lzmesh_u12_want(const uint8_t *src, size_t size, int level) {
@@ -4731,32 +4760,8 @@ static size_t lzmesh_u16_l0_blocksize(size_t size, unsigned k, unsigned i) {
 static int lzmesh_u16_l0_later_layout(size_t size, uint32_t *lenB,
                                uint32_t *modes, uint32_t *bo,
                                uint32_t *fo) {
-    uint32_t rest, lb, m;
-    int len_eq;
-    if (size < 10u || size > 65535u)
-        return 0;
-    if (lenB == NULL || modes == NULL || bo == NULL || fo == NULL)
-        return 0;
-    rest = (uint32_t)size - 3u; /* later: no +1 (S4.1/Q18/S3.10) */
-    lb = rest <= 254u ? 1u : 5u;
-    if (lb == 1u) {
-        len_eq = 1;
-    } else {
-        uint8_t b0 = 0xffu;
-        uint8_t b1 = (uint8_t)(rest & 0xffu);
-        uint8_t b2 = (uint8_t)((rest >> 8) & 0xffu);
-        uint8_t b3 = (uint8_t)((rest >> 16) & 0xffu);
-        uint8_t b4 = (uint8_t)((rest >> 24) & 0xffu);
-        len_eq = (b0 == b1 && b1 == b2 && b2 == b3 && b3 == b4);
-    }
-    m = lzmesh_u4_mode_trivial(lb, len_eq);
-    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_REPEAT, m,
-                                  LZMESH_U4_MODE_REPEAT,
-                                  LZMESH_U4_MODE_RAW);
-    *bo = 9u + 1u + 1u + lb;
-    *fo = *bo;
-    *lenB = lb;
-    return 1;
+    /* rest = size-3 (later: no +1); cap 65535 */
+    return lzmesh_run_layout_core(size, 3u, 65535u, lenB, modes, bo, fo);
 }
 
 static int lzmesh_u16_l0_want(const uint8_t *src, size_t size) {
@@ -4952,52 +4957,30 @@ static int lzmesh_u15_want(const uint8_t *src, size_t size, int level) {
  * + O(1) emit; scratch-free. */
 #define LZMESH_U18_PMIN 9u
 #define LZMESH_U18_PMAX 64u /* R3: 56->64 (sb3 d57..64; lane0 1B fits sb<=7, dist-split general, PAD1+btab(1,k) rule verified byte-identical on 135 corpus p64 cells x e01/e05/e09); pack8: T5 p51 (h6/t5b); bounded lit-RAW */
-#define LZMESH_U18_C1 0x995D97CB4C1DB100ULL /* CONST-TABLE #1 (u2-dup) */
-#define LZMESH_U18_C2 0x97CB4C1DB1000000ULL /* CONST-TABLE #2 (u2-dup) */
-#define LZMESH_U18_C3 0x3779B100U /* CONST-TABLE #3 (u2-dup) */
 #define LZMESH_U18_LANEB 1u /* lane0 payload bytes (sb<=7 fits) */
 #define LZMESH_U18_IDXB 4u /* index bytes at ib=1 */
 #define LZMESH_U18_IB 1u
 
 /* Smallest p in 9..64 with s[i]==s[i-p] for all i>=p; 0 if none.
- * Runs never reach here (want_comp is_run arm first). p<=8 inputs
- * are rejected by the u18_want guard (u12/u15 class), so a hit here
- * is the global smallest period. */
+ * Shared lzmesh_period_range core. Runs never reach here
+ * (want_comp is_run arm first). p<=8 inputs are rejected by the
+ * u18_want guard (u12/u15 class), so a hit here is the global
+ * smallest period. */
 static int lzmesh_u18_period(const uint8_t *src, size_t size) {
-    unsigned p;
-    size_t i;
-    if (src == NULL)
-        return 0;
-    for (p = LZMESH_U18_PMIN; p <= LZMESH_U18_PMAX; p++) {
-        if (size < (size_t)p + 2u)
-            continue; /* FORMAT min ml>=2 (S3.9.b) */
-        for (i = (size_t)p; i < size; i++)
-            if (src[i] != src[i - (size_t)p])
-                break;
-        if (i == size)
-            return (int)p;
-    }
-    return 0;
+    return lzmesh_period_range(src, size, LZMESH_U18_PMIN,
+                               LZMESH_U18_PMAX);
 }
 
+/* test_p5_wordload TU-includes enc.c and calls this directly;
+ * prod path goes through lzmesh_wl_load_n (slots core). */
+__attribute__((unused))
 static uint64_t lzmesh_u18_load(const uint8_t *p, unsigned n) {
     return lzmesh_wl_load_n(p, n); /* LE (S5.7/Q25); P5-W3 word load */
 }
 
-static uint32_t lzmesh_u18_h1(uint64_t w, unsigned hb) {
-    return (uint32_t)((w * LZMESH_U18_C1) >> (64u - hb));
-}
-
-static uint32_t lzmesh_u18_h2(uint64_t w, unsigned hb) {
-    return (uint32_t)((w * LZMESH_U18_C2) >> (64u - hb));
-}
-
-static uint32_t lzmesh_u18_h3(uint32_t w) {
-    return (w * LZMESH_U18_C3) >> 20u;
-}
-
 /* Exact finder-slot agreement at take pos p (S5.7/S5.8, Q26/Q31).
- * u12_slots_clean verbatim for p in 9..64 (u12 func frozen; dup),
+ * Shared lzmesh_slots_clean_core for p in 9..64 (formerly the u12
+ * body duplicated verbatim here),
  * R3 FIX-A included (head-prefix<3 aliases ignorable + >=1 sole-
  * writer same-head i=0 hit probe per hb; see u12 comment for the
  * soundness case; prefix helper shared per u12_period precedent).
@@ -5008,95 +4991,9 @@ static uint32_t lzmesh_u18_h3(uint32_t w) {
  * share the full head, prefix>=3, still vetoed). */
 static int lzmesh_u18_slots_clean(const uint8_t *s, size_t n, size_t p,
                            int level) {
-    static const unsigned bigL[2] = { 7u, 5u };
-    unsigned hbv[2];
-    int hbi, q, h;
-    size_t i;
-    if (s == NULL || p < (size_t)LZMESH_U18_PMIN
-        || p > (size_t)LZMESH_U18_PMAX || n < p + 2u)
-        return 0;
-    if (level == 1 && p + 7u > n)
-        return 0; /* G6: L1 h1 must be loadable at p */
-    hbv[0] = lzmesh_u2_hash_bits(n, level);
-    hbv[1] = lzmesh_u2_hash_bits(n - p, level);
-    for (hbi = 0; hbi < 2; hbi++) {
-        unsigned hb = hbv[hbi];
-        int hit = 0;
-        if (hb == 0u || hb > 21u)
-            return 0;
-        for (q = 0; q < 2; q++) { /* big-table queries h1,h2 */
-            unsigned Lq = bigL[q];
-            uint64_t hqp;
-            uint32_t S;
-            int alias_ge1 = 0, matched_ge1 = 0, w0_same = 0,
-                w0_cross = 0;
-            if (level == 1 && q > 0)
-                break; /* L1 h1-only */
-            if (p + Lq > n)
-                continue; /* dead query */
-            hqp = lzmesh_u18_load(s + p, Lq);
-            S = (q == 0) ? lzmesh_u18_h1(hqp, hb)
-                : lzmesh_u18_h2(hqp, hb);
-            for (i = 0u; i < p; i++) {
-                for (h = 0; h < 2; h++) { /* big-table inserts */
-                    unsigned Lh = bigL[h];
-                    uint32_t T;
-                    if (level == 1 && h > 0)
-                        break;
-                    if (i + Lh > n)
-                        continue;
-                    T = (h == 0)
-                        ? lzmesh_u18_h1(lzmesh_u18_load(s + i, Lh), hb)
-                        : lzmesh_u18_h2(lzmesh_u18_load(s + i, Lh), hb);
-                    if (T != S)
-                        continue;
-                    if (i == 0u) {
-                        if (h == q)
-                            w0_same = 1;
-                        else
-                            w0_cross = 1;
-                        continue;
-                    }
-                    alias_ge1 = 1;
-                    if (lzmesh_u12_head_prefix(s + i, Lh, s + p, Lq)
-                        >= 3u)
-                        matched_ge1 = 1;
-                }
-            }
-            if (matched_ge1)
-                return 0;
-            if (!alias_ge1 && w0_same && !w0_cross)
-                hit = 1;
-        }
-        if (level != 1) { /* small-table query h3 */
-            uint32_t S, T;
-            int alias_ge1 = 0, matched_ge1 = 0, w0_same = 0;
-            if (p + 3u > n)
-                return 0; /* h3 must be live */
-            S = lzmesh_u18_h3((uint32_t)lzmesh_u18_load(s + p, 3u));
-            for (i = 0u; i < p; i++) {
-                if (i + 3u > n)
-                    continue;
-                T = lzmesh_u18_h3((uint32_t)lzmesh_u18_load(s + i, 3u));
-                if (T != S)
-                    continue;
-                if (i == 0u) {
-                    w0_same = 1;
-                    continue;
-                }
-                alias_ge1 = 1;
-                if (lzmesh_u12_head_prefix(s + i, 3u, s + p, 3u) >= 3u)
-                    matched_ge1 = 1;
-            }
-            if (matched_ge1)
-                return 0;
-            if (!alias_ge1 && w0_same)
-                hit = 1;
-        }
-        if (!hit)
-            return 0;
-    }
-    return 1;
+    return lzmesh_slots_clean_core(s, n, p, level,
+                                   (size_t)LZMESH_U18_PMIN,
+                                   (size_t)LZMESH_U18_PMAX);
 }
 
 /* SHAPE-P-SUF layout: len extras [lit-extra p-4 1B]+[len-extra?],
@@ -5105,48 +5002,10 @@ static int lzmesh_u18_slots_clean(const uint8_t *s, size_t n, size_t p,
 static int lzmesh_u18_layout(size_t size, unsigned p, uint32_t *lenB,
                       uint32_t *lenC, uint32_t *modes, uint32_t *bo,
                       uint32_t *fo) {
-    uint32_t mc, lc, mlen, lenb;
-    unsigned sb, low;
-    uint32_t suf;
-    uint8_t lb[6];
-    unsigned li = 0u, i;
-    int all_eq = 1;
-    if (p < LZMESH_U18_PMIN || p > LZMESH_U18_PMAX
-        || size < (size_t)p + 2u || size > (size_t)LZMESH_U1_DS_MAX)
-        return 0;
-    if (lenB == NULL || lenC == NULL || modes == NULL || bo == NULL
-        || fo == NULL)
-        return 0;
-    lzmesh_u4_dist_split_nc((uint32_t)p, &sb, &low, &suf);
-    if (sb == 0u || sb > 7u)
-        return 0; /* d>=9 => sb>=1; 1 lane byte fits sb<=7 */
-    if (suf >= (1u << sb))
-        return 0; /* suf width invariant (S3.11) */
-    (void)low;
-    lb[li++] = (uint8_t)(p - 4u); /* V1=p-1>2 always: lit esc3 */
-    mc = (uint32_t)size - (uint32_t)p - 2u;
-    if (mc > 30u) { /* new-len esc31 (Q6); rest<=254->1B else 5B */
-        uint8_t eb[5];
-        unsigned eb_n = lzmesh_u7_len_escape_write(mc - 31u, eb);
-        for (i = 0u; i < eb_n; i++)
-            lb[li++] = eb[i];
-    }
-    lc = li;
-    for (i = 1u; i < li; i++)
-        if (lb[i] != lb[0])
-            all_eq = 0;
-    mlen = lzmesh_u4_mode_trivial(lc, all_eq);
-    if (mlen == LZMESH_U4_MODE_HUFFMAN)
-        return 0; /* lc<=6: unreachable; no-H only */
-    lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
-    *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_REPEAT, mlen,
-                                  LZMESH_U4_MODE_RAW,
-                                  LZMESH_U4_MODE_REPEAT);
-    *bo = 9u + (uint32_t)p + 1u + lenb + 1u; /* hdr+lit+tok+len+dist */
-    *fo = *bo + LZMESH_U18_LANEB + LZMESH_U18_IDXB; /* +lane+index */
-    *lenB = lenb;
-    *lenC = lc;
-    return 1;
+    return lzmesh_shapep_layout_core(size, p, LZMESH_U18_PMIN,
+                                     LZMESH_U18_PMAX,
+                                     LZMESH_U18_LANEB + LZMESH_U18_IDXB, 1,
+                                     lenB, lenC, modes, bo, fo);
 }
 
 static int lzmesh_u18_want(const uint8_t *src, size_t size, int level) {
