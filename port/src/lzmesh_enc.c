@@ -15681,6 +15681,7 @@ static int lzmesh_wa_tiled_on(unsigned level) {
 }
 #endif
 static _Thread_local size_t wa_tiled_cuts[8192];
+static _Thread_local size_t wa_tiled_fire[8192]; /* FIX25-D31: pend fire landing pos per cut (self for non-pend) */
 static _Thread_local size_t wa_tiled_ncut;
 static _Thread_local const uint8_t *wa_tiled_raw = NULL; /* WRAW18-ROLLBACK */
 static _Thread_local size_t wa_tiled_raw_n = 0u; /* WRAW18-ROLLBACK */
@@ -16326,8 +16327,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             tCutR = tRNext; tRNext = 0u;
             tCutPos = tPendPos;
             tCutLive = 1;
-            if (wa_tiled_ncut < 8192u)
+            if (wa_tiled_ncut < 8192u) {
+                wa_tiled_fire[wa_tiled_ncut] = pos; /* FIX25-D31: fire landing */
                 wa_tiled_cuts[wa_tiled_ncut++] = tPendPos;
+            }
             tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
             if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
                 if (wa_tiled_raw[tBlk - 1u])
@@ -17419,8 +17422,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         uint32_t lit2 = (uint32_t)(pos - tT);
                         uint32_t e2 = lzmesh_h3_tok_esc(lit2, clen,
                                                         cis_rep ? 0 : 1);
-                        if (wa_tiled_ncut < 8192u)
+                        if (wa_tiled_ncut < 8192u) {
+                            wa_tiled_fire[wa_tiled_ncut] = tT;
                             wa_tiled_cuts[wa_tiled_ncut++] = tT;
+                        }
                         tBlkStart = tT;
                         tBlk++;
                         tS = 1u + e2 + lit2 + (cis_rep ? 0u : 5u);
@@ -17560,8 +17565,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                     tCutR = tCutOld; /* WA10-VARC neutral (take-end cut) */
                     tCutPos = tArmAnchor;
                     tCutLive = 1;
-                    if (wa_tiled_ncut < 8192u)
+                    if (wa_tiled_ncut < 8192u) {
+                        wa_tiled_fire[wa_tiled_ncut] = tArmAnchor;
                         wa_tiled_cuts[wa_tiled_ncut++] = tArmAnchor;
+                    }
                     tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
             if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
                 if (wa_tiled_raw[tBlk - 1u])
@@ -17583,8 +17590,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 tCutR = tCutOld; /* WA10-VARC neutral (take-end cut) */
                 tCutPos = pos + (size_t)clen;
                 tCutLive = 1;
-                if (wa_tiled_ncut < 8192u)
+                if (wa_tiled_ncut < 8192u) {
+                    wa_tiled_fire[wa_tiled_ncut] = pos + (size_t)clen;
                     wa_tiled_cuts[wa_tiled_ncut++] = pos + (size_t)clen;
+                }
                 tBlk++; tS = 0u; tTokb = 0u; tLenb = 0u;
             if (wa_tiled_raw != NULL && tBlk >= 1u && tBlk - 1u < wa_tiled_raw_n) {
                 if (wa_tiled_raw[tBlk - 1u])
@@ -20469,7 +20478,7 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             } else {
                 if (lzmesh_u4_pad0_one(distc, k))
                     fld |= 1u;
-                if (sufbits[k] == 0u && (lastS[k] == 0u || lastS[k] == 1u || (s3_ok & (1u << k)) != 0u)) /* LG9-VH2 + FIX1-D1: lit-last fires (u16-ctr e05/e09 traced 43/43 lanes, 0 contra/1294-lane audit) */
+                if (sufbits[k] == 0u && (lastS[k] == 0u || lastS[k] == 1u || (s3_ok & (1u << k)) != 0u || (lastS[k] == 2u && !lzmesh_u4_pad0_one(distc, k)))) /* LG9-VH2 + FIX1-D1: lit-last fires (u16-ctr e05/e09 traced 43/43 lanes, 0 contra/1294-lane audit). FIX25-D31: len-last fires when lane has no suffix slot (!pad0_one): MIN lane4 (distc4 suf0 lastL7 kk7) oracle fld96=B-TAB(7,7); contra s42 lane5 (distc18 pad0=1) oracle fld=pad0 only */
                     fld |= lzmesh_pack1_btab(lastL[k], kk);
                 /* XL-RAZOR (1.0.1): X-E01RAZOR (B-TAB row lastL=1,
                  * kk 6,7 = bit0) REMOVED. Firing census over full
@@ -22064,7 +22073,10 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
         return 0u;
     if (n_real == 0u) {
         while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] < size) {
-            size_t cutpos = wa_tiled_cuts[ci++];
+            size_t cutpos = wa_tiled_cuts[ci];
+            size_t firepos = wa_tiled_fire[ci++];
+            if (size - firepos < (size_t)LZMESH_H3_SPLITMIN)
+                continue; /* FIX25-D31: pend fire <9B from end absorbs (landing-gated) */
             b[nb].off = off;
             b[nb].bs = cutpos - off;
             b[nb].start = 0u;
@@ -22125,17 +22137,22 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
     }
     /* Cuts inside the trailing terminator run (after the last real
      * token): split the gterm run at each remaining cut, except
-     * cuts leaving a trailing segment <37: oracle absorbs those
-     * into the previous block (s39 pend16361 trailing23 -> single
-     * ds16384 block; s75 trailing137 still splits). FULL4 threshold
-     * tightened 42->37 (FIX5-D7 traced e09: join tail<=36, cut
-     * tail>=37, twin of the h3_split F1 trailing absorb). */
+     * pend cuts whose fire landing sits <9B from size: oracle
+     * absorbs those into the previous block (FIX25-D31: absorb iff
+     * size-firepos<9 -- s39 e01 fire16380 size16384 remain4 absorb,
+     * D7 e09 ext17 fire16393 size16401 remain8 absorb / ext18
+     * remain9 split, ORIG e01 fire16361 remain8 absorb/remain9
+     * split on truncation scan. The old <37 absorb on size-cutpos
+     * conflated landing offset (cutpos..firepos) with trailing
+     * size; non-pend cuts carry firepos==cutpos so they absorb
+     * iff trailing<9 (SPLITMIN), as before for that subset. */
     {
         size_t term_start = pos;
         while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] > term_start
                && wa_tiled_cuts[ci] < size) {
-            size_t cutpos = wa_tiled_cuts[ci++];
-            if (size - cutpos < 37u)
+            size_t cutpos = wa_tiled_cuts[ci];
+            size_t firepos = wa_tiled_fire[ci++];
+            if (size - firepos < (size_t)LZMESH_H3_SPLITMIN)
                 continue; /* absorb: off/term_start unchanged */
             if (nb >= cap)
                 break;
@@ -25926,7 +25943,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     break;
                 memmove(&wa_tiled_cuts[oi + 1u], &wa_tiled_cuts[oi],
                         (wa_tiled_ncut - oi) * sizeof(size_t));
+                memmove(&wa_tiled_fire[oi + 1u], &wa_tiled_fire[oi],
+                        (wa_tiled_ncut - oi) * sizeof(size_t));
                 wa_tiled_cuts[oi] = C;
+                wa_tiled_fire[oi] = C;
                 wa_tiled_ncut++;
             }
         }
@@ -25983,6 +26003,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             uint8_t *traw = (uint8_t *)calloc(h3n, 1);
             lzmesh_u37_tok *toks_bak = NULL;
             size_t *tcuts_bak = NULL;
+            size_t *tfire_bak = NULL; /* FIX25-D31 */
             size_t tncut_bak = 0u, tntok_bak = 0u;
             int ttit;
             int traw_any = 0; /* PERFOPT8: any RAW block in pass-1 probe */
@@ -26066,14 +26087,17 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 for (oj = 0u; oj < nold; oj++)
                     oldoffs[oj] = h3b[oj].off;
                 /* backup post-split pair (restore on fail) */
-                free(toks_bak); free(tcuts_bak);
+                free(toks_bak); free(tcuts_bak); free(tfire_bak);
                 toks_bak = (lzmesh_u37_tok *)malloc((ntok_old ? ntok_old : 1u) * sizeof *toks_bak);
                 tcuts_bak = (size_t *)malloc((tc2n ? tc2n : 1u) * sizeof *tcuts_bak);
-                if (toks_bak == NULL || tcuts_bak == NULL)
+                tfire_bak = (size_t *)malloc((tc2n ? tc2n : 1u) * sizeof *tfire_bak);
+                if (toks_bak == NULL || tcuts_bak == NULL || tfire_bak == NULL)
                     { free(oldoffs); break; }
                 memcpy(toks_bak, toks, ntok_old * sizeof *toks_bak);
-                if (tc2n > 0u)
+                if (tc2n > 0u) {
                     memcpy(tcuts_bak, wa_tiled_cuts, tc2n * sizeof *tcuts_bak);
+                    memcpy(tfire_bak, wa_tiled_fire, tc2n * sizeof *tfire_bak);
+                }
                 tncut_bak = tc2n; tntok_bak = ntok_old;
                 wa_tiled_raw = traw; wa_tiled_raw_n = nold;
                 ntok = lzmesh_u37_parse(src, size, head, prev, big, small, hb, toks,
@@ -26084,8 +26108,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 if (ntok == 0u || ntok > size) {
                     memcpy(toks, toks_bak, tntok_bak * sizeof *toks);
                     ntok = tntok_bak;
-                    if (tncut_bak > 0u)
+                    if (tncut_bak > 0u) {
                         memcpy(wa_tiled_cuts, tcuts_bak, tncut_bak * sizeof *wa_tiled_cuts);
+                        memcpy(wa_tiled_fire, tfire_bak, tncut_bak * sizeof *wa_tiled_fire);
+                    }
                     wa_tiled_ncut = tncut_bak;
                     free(oldoffs);
                     break;
@@ -26103,7 +26129,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                             break;
                         memmove(&wa_tiled_cuts[oi + 1u], &wa_tiled_cuts[oi],
                                 (wa_tiled_ncut - oi) * sizeof(size_t));
+                        memmove(&wa_tiled_fire[oi + 1u], &wa_tiled_fire[oi],
+                                (wa_tiled_ncut - oi) * sizeof(size_t));
                         wa_tiled_cuts[oi] = C;
+                        wa_tiled_fire[oi] = C;
                         wa_tiled_ncut++;
                     }
                 }
@@ -26117,8 +26146,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     memcpy(toks, toks_bak, tntok_bak * sizeof *toks);
                     ntok = tntok_bak;
                     lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
-                    if (tncut_bak > 0u)
+                    if (tncut_bak > 0u) {
                         memcpy(wa_tiled_cuts, tcuts_bak, tncut_bak * sizeof *wa_tiled_cuts);
+                        memcpy(wa_tiled_fire, tfire_bak, tncut_bak * sizeof *wa_tiled_fire);
+                    }
                     wa_tiled_ncut = tncut_bak;
                     free(oldoffs);
                     break;
@@ -26174,6 +26205,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             free(traw);
             free(toks_bak);
             free(tcuts_bak);
+            free(tfire_bak);
         }
         /* F1: T2-3a fixpoint (L5, gated). Re-parse with walk-phase
          * reset at pass-1 cuts (oracle parses per-block); re-split;
@@ -26582,6 +26614,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         wa_tiled_ncut = sp_nc;
                         memcpy(wa_tiled_cuts, sp_cuts,
                                sp_nc * sizeof *sp_cuts);
+                        { size_t qfi; for (qfi = 0u; qfi < sp_nc && qfi < 8192u; qfi++) wa_tiled_fire[qfi] = sp_cuts[qfi]; } /* FIX25-D31: self-fire */
                         h3n = lzmesh_wa_forced_split(toks, h3nr, h3tr,
                                                      size, &h3b);
                         wa_tiled_ncut = 0u;
