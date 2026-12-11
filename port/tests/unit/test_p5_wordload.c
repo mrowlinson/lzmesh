@@ -29,20 +29,7 @@
 #include <unistd.h>
 
 #include "../../src/lzmesh_enc.c"
-
-static int w3_pass, w3_fail;
-
-static void w3_ok(const char *name)
-{
-	w3_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void w3_bad(const char *name, const char *detail)
-{
-	w3_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 /* Base byte loops, verbatim from f333e4ac (reference oracle). */
 static uint64_t ref_load_n(const uint8_t *p, unsigned n)
@@ -68,8 +55,7 @@ static uint64_t w3_rng = 0x243F6A8885A308D3ull;
 
 static unsigned w3_next(unsigned m)
 {
-	w3_rng = w3_rng * 6364136223846793005ull + 1442695040888963407ull;
-	return (unsigned)((w3_rng >> 33) % m);
+	return (unsigned)(th_lcg64shr33(&w3_rng) % m);
 }
 
 /* (a) load differential: all n, unaligned offsets, PRNG + patterns. */
@@ -100,7 +86,7 @@ static void t_load_diff(void)
 				    lzmesh_wl_load_n(buf + off, n) != e) {
 					snprintf(detail, sizeof detail,
 					    "n=%u off=%u rep=%u", n, off, t);
-					w3_bad("load-diff", detail);
+					t_fail("load-diff", detail);
 					return;
 				}
 				checked++;
@@ -116,7 +102,7 @@ static void t_load_diff(void)
 					pats[pi] + off, n) != 1) {
 					snprintf(detail, sizeof detail,
 					    "pat=%u n=%u off=%u", pi, n, off);
-					w3_bad("load-pat", detail);
+					t_fail("load-pat", detail);
 					return;
 				}
 				checked++;
@@ -128,13 +114,13 @@ static void t_load_diff(void)
 		if (lzmesh_wl_load_n(buf + off, 9u) !=
 		    ref_load_n(buf + off, 8u)) {
 			snprintf(detail, sizeof detail, "clamp off=%u", off);
-			w3_bad("load-clamp9", detail);
+			t_fail("load-clamp9", detail);
 			return;
 		}
 		checked++;
 	}
 	printf("note  load-diff checked=%lu\n", checked);
-	w3_ok("load-diff");
+	t_pass("load-diff");
 }
 
 /* (a2) head_eq differential: equal + every single-byte-mismatch site. */
@@ -159,7 +145,7 @@ static void t_heq_diff(void)
 						snprintf(detail, sizeof detail,
 						    "eq n=%u oa=%u ob=%u rep=%u",
 						    n, oa, ob, t);
-						w3_bad("heq-diff", detail);
+						t_fail("heq-diff", detail);
 						return;
 					}
 					checked++;
@@ -174,7 +160,7 @@ static void t_heq_diff(void)
 							    sizeof detail,
 							    "mis n=%u oa=%u ob=%u m=%u rep=%u",
 							    n, oa, ob, m, t);
-							w3_bad("heq-diff", detail);
+							t_fail("heq-diff", detail);
 							return;
 						}
 						(b + ob)[m] = save;
@@ -185,7 +171,7 @@ static void t_heq_diff(void)
 		}
 	}
 	printf("note  heq-diff checked=%lu\n", checked);
-	w3_ok("heq-diff");
+	t_pass("heq-diff");
 }
 
 /* (b1) ASan tripwire: exact-size mallocs; any read past n aborts. */
@@ -198,7 +184,7 @@ static void t_exact_alloc(void)
 		uint8_t *b = (uint8_t *)malloc(n ? n : 1);
 		unsigned i;
 		if (a == NULL || b == NULL) {
-			w3_bad("exact-alloc", "oom");
+			t_fail("exact-alloc", "oom");
 			free(a);
 			free(b);
 			return;
@@ -211,7 +197,7 @@ static void t_exact_alloc(void)
 		    lzmesh_u2_load_n(a, n) != ref_load_n(a, n) ||
 		    !lzmesh_u2_head_eq(a, b, n)) {
 			snprintf(detail, sizeof detail, "n=%u", n);
-			w3_bad("exact-alloc", detail);
+			t_fail("exact-alloc", detail);
 			free(a);
 			free(b);
 			return;
@@ -221,7 +207,7 @@ static void t_exact_alloc(void)
 			if (lzmesh_u2_head_eq(a, b, n)) {
 				snprintf(detail, sizeof detail, "mis n=%u",
 				    n);
-				w3_bad("exact-alloc", detail);
+				t_fail("exact-alloc", detail);
 				free(a);
 				free(b);
 				return;
@@ -230,7 +216,7 @@ static void t_exact_alloc(void)
 		free(a);
 		free(b);
 	}
-	w3_ok("exact-alloc");
+	t_pass("exact-alloc");
 }
 
 /* (b2) guard page: n bytes ending exactly at PROT_NONE. Any fixed-8
@@ -247,11 +233,11 @@ static void t_guard_page(void)
 	map = (uint8_t *)mmap(NULL, (size_t)ps * 2, PROT_READ | PROT_WRITE,
 	    MAP_PRIVATE | MAP_ANON, -1, 0);
 	if (map == MAP_FAILED) {
-		w3_bad("guard-page", "mmap failed");
+		t_fail("guard-page", "mmap failed");
 		return;
 	}
 	if (mprotect(map + ps, (size_t)ps, PROT_NONE) != 0) {
-		w3_bad("guard-page", "mprotect failed");
+		t_fail("guard-page", "mprotect failed");
 		munmap(map, (size_t)ps * 2);
 		return;
 	}
@@ -267,7 +253,7 @@ static void t_guard_page(void)
 		    lzmesh_u2_load_n(a, n) != ref_load_n(a, n) ||
 		    !lzmesh_u2_head_eq(a, b, n)) {
 			snprintf(detail, sizeof detail, "n=%u", n);
-			w3_bad("guard-page", detail);
+			t_fail("guard-page", detail);
 			munmap(map, (size_t)ps * 2);
 			return;
 		}
@@ -279,7 +265,7 @@ static void t_guard_page(void)
 			if (!lzmesh_u2_head_eq(a, c, n)) {
 				snprintf(detail, sizeof detail, "ab n=%u",
 				    n);
-				w3_bad("guard-page", detail);
+				t_fail("guard-page", detail);
 				munmap(map, (size_t)ps * 2);
 				return;
 			}
@@ -287,14 +273,14 @@ static void t_guard_page(void)
 			if (n > 0 && lzmesh_u2_head_eq(a, c, n)) {
 				snprintf(detail, sizeof detail, "mab n=%u",
 				    n);
-				w3_bad("guard-page", detail);
+				t_fail("guard-page", detail);
 				munmap(map, (size_t)ps * 2);
 				return;
 			}
 		}
 	}
 	munmap(map, (size_t)ps * 2);
-	w3_ok("guard-page");
+	t_pass("guard-page");
 }
 
 /* (b3) 1.0.5 guard page, whole encoder: plain[0..n) ends exactly at
@@ -306,10 +292,7 @@ static uint64_t g3_rs;
 
 static uint32_t g3_rnd(void)
 {
-	g3_rs ^= g3_rs << 13;
-	g3_rs ^= g3_rs >> 7;
-	g3_rs ^= g3_rs << 17;
-	return (uint32_t)(g3_rs >> 16);
+	return th_rs64shr16(&g3_rs);
 }
 
 static void t_guard_encode(void)
@@ -328,11 +311,11 @@ static void t_guard_encode(void)
 	map = (uint8_t *)mmap(NULL, (size_t)ps * 2, PROT_READ | PROT_WRITE,
 	    MAP_PRIVATE | MAP_ANON, -1, 0);
 	if (map == MAP_FAILED) {
-		w3_bad("guard-encode", "mmap failed");
+		t_fail("guard-encode", "mmap failed");
 		return;
 	}
 	if (mprotect(map + ps, (size_t)ps, PROT_NONE) != 0) {
-		w3_bad("guard-encode", "mprotect failed");
+		t_fail("guard-encode", "mprotect failed");
 		munmap(map, (size_t)ps * 2);
 		return;
 	}
@@ -366,14 +349,14 @@ static void t_guard_encode(void)
 				snprintf(detail, sizeof detail,
 				    "it=%d n=%zu lv=%x a=%zu b=%zu", it, n,
 				    (unsigned)lv[l], a, b);
-				w3_bad("guard-encode", detail);
+				t_fail("guard-encode", detail);
 				munmap(map, (size_t)ps * 2);
 				return;
 			}
 		}
 	}
 	munmap(map, (size_t)ps * 2);
-	w3_ok("guard-encode");
+	t_pass("guard-encode");
 }
 
 int main(void)
@@ -383,6 +366,6 @@ int main(void)
 	t_exact_alloc();
 	t_guard_page();
 	t_guard_encode();
-	printf("wordload: pass=%d fail=%d\n", w3_pass, w3_fail);
-	return w3_fail ? 1 : 0;
+	printf("wordload: pass=%d fail=%d\n", g_pass, g_fail);
+	return g_fail ? 1 : 0;
 }

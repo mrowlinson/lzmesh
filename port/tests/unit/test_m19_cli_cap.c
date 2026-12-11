@@ -35,21 +35,9 @@
 #include <unistd.h>
 
 #include "lzmesh.h"
+#include "test_harness.h"
 
-static int g_pass, g_fail;
 static int g_skip_cli;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
 
 static void w16le(uint8_t *p, uint16_t v)
 {

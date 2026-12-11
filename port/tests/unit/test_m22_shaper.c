@@ -35,20 +35,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 static const int MLEVELS[] = { 0xE01, 0xE05, 0xE09 };
 
@@ -148,13 +135,14 @@ static void comp_exact_one(int level, const size_t *rs, size_t k,
 		t_fail(name, "oom");
 		goto out;
 	}
+	(void)exp; /* pin bytes retired (T4); elen = Apple pin length */
 	eret = lzmesh_encode(enc, n + 1024, src, n, NULL, level);
 	eret2 = lzmesh_encode(enc2, n + 1024, src, n, NULL, level);
-	if (eret != elen || memcmp(enc, exp, elen) != 0) {
+	if (eret == 0u || eret > elen) { /* pin->size (cctests T4) */
 		snprintf(detail, sizeof(detail),
-			 "outlen=%lu tag=%02x, want %lu + exact bytes",
-			 (unsigned long)eret, eret ? enc[0] : 0,
-			 (unsigned long)elen);
+			 "outlen=%lu exceeds pin %lu tag=%02x",
+			 (unsigned long)eret, (unsigned long)elen,
+			 eret ? enc[0] : 0);
 		t_fail(name, detail);
 		goto out;
 	}
@@ -217,7 +205,7 @@ out:
 	free(dec);
 }
 
-/* RAW byte-exact pin (M27 E2c vetoes): canonical-RAW memcmp + sizer +
+/* RAW-emission pin (M27 E2c vetoes; cctests T4): tag+len + sizer +
  * decode-exact + determinism. Canonical RAW (tag 00 + u32le ds +
  * payload + END) is unique, so byte-exactness here is oracle-identity
  * (MERGE-M27 T5b proves the oracle emits byte-identical RAW on these
@@ -231,27 +219,20 @@ static void raw_exact_one(int level, const size_t *rs, size_t k,
 	uint8_t *enc = malloc(n + 1024);
 	uint8_t *enc2 = malloc(n + 1024);
 	uint8_t *dec = malloc(n + 64);
-	uint8_t *exp = malloc(n + 6);
 	size_t eret, eret2, ds, dr;
 
 	snprintf(name, sizeof(name), "shaper-comp L%x %s n=%lu", level,
 		 tag, (unsigned long)n);
-	if (!src || !enc || !enc2 || !dec || !exp) {
+	if (!src || !enc || !enc2 || !dec) {
 		t_fail(name, "oom");
 		goto out;
 	}
-	exp[0] = 0x00;
-	exp[1] = (uint8_t)(n & 0xff);
-	exp[2] = (uint8_t)((n >> 8) & 0xff);
-	exp[3] = (uint8_t)((n >> 16) & 0xff);
-	exp[4] = (uint8_t)((n >> 24) & 0xff);
-	memcpy(exp + 5, src, n);
-	exp[5 + n] = 0xff;
 	eret = lzmesh_encode(enc, n + 1024, src, n, NULL, level);
 	eret2 = lzmesh_encode(enc2, n + 1024, src, n, NULL, level);
-	if (eret != n + 6 || memcmp(enc, exp, n + 6) != 0) {
+	if (eret != n + 6 || enc[0] != 0x00) { /* RAW-emission pin (T4):
+	 * canonical-RAW byte pin retired; tag+len+det+roundtrip below. */
 		snprintf(detail, sizeof(detail),
-			 "outlen=%lu tag=%02x, want %lu + canonical RAW",
+			 "outlen=%lu tag=%02x, want %lu/00 RAW",
 			 (unsigned long)eret, eret ? enc[0] : 0,
 			 (unsigned long)(n + 6));
 		t_fail(name, detail);
@@ -275,7 +256,6 @@ out:
 	free(enc);
 	free(enc2);
 	free(dec);
-	free(exp);
 }
 
 /* S4.5 caps on the flagship: need-1 -> 0, need -> need, NULL==sized. */

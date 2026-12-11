@@ -35,6 +35,7 @@
 #include <string.h>
 
 #include "../../src/lzmesh_enc.c"
+#include "test_harness.h"
 
 /* ==== oracle (ce3c3dc5, renamed) ==== */
 unsigned orp1_w23(unsigned nsym, unsigned maxlen)
@@ -551,17 +552,29 @@ int main(void)
         "sub_lt=%lu sub_eq256=%lu sub_gt=%lu na=%lu maxsub=%u\n",
         g_cases, g_mm, g_r00, g_r11, g_b_lt, g_b_eq, g_b_gt, g_b_na,
         g_maxsub);
+    /* Aggregate-counter design: per-case mismatches print MM lines
+     * above; the harness reporters carry only the final verdicts
+     * (cctests T2) -- exit codes unchanged. */
     if (g_mm != 0u) {
-        printf("FAIL  pm-diff :: %lu mismatches / %lu cases\n",
+        char detail[128];
+        snprintf(detail, sizeof detail, "%lu mismatches / %lu cases",
             g_mm, g_cases);
+        t_fail("pm-diff", detail);
         return 1;
     }
     if (g_maxsub < 250u) {
-        printf("FAIL  pm-diff :: near-boundary blind (maxsub=%u)\n",
-            g_maxsub);
+        char detail[128];
+        snprintf(detail, sizeof detail,
+            "near-boundary blind (maxsub=%u)", g_maxsub);
+        t_fail("pm-diff", detail);
         return 1;
     }
-    printf("PASS  pm-diff %lu cases 0 mismatch (maxsub=%u eq256=%lu)\n",
-        g_cases, g_maxsub, g_b_eq);
+    {
+        char name[160];
+        snprintf(name, sizeof name,
+            "pm-diff %lu cases 0 mismatch (maxsub=%u eq256=%lu)",
+            g_cases, g_maxsub, g_b_eq);
+        t_pass(name);
+    }
     return 0;
 }

@@ -18,20 +18,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
-
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 static const int LEVELS[] = { 0xE00, 0xE01, 0xE05, 0xE09 };
 static const size_t ENCSZ[] = { 323468, 1372044, 1388428, 8728460 };
@@ -134,8 +121,8 @@ static void invalid_sweep(void)
 static void edge_vectors(void)
 {
 	static const uint8_t A[1] = { 0x41 };
-	static const uint8_t WANT[7] = { 0x00, 0x01, 0x00, 0x00, 0x00,
-					 0x41, 0xFF };
+	/* pin->size (cctests T4): 7B canonical-RAW byte pin retired;
+	 * assert 0 < outlen <= 7 AND own stream decodes to A. */
 	static const uint8_t FF[1] = { 0xFF };
 	uint8_t enc[32], dec[32];
 	char detail[128];
@@ -147,8 +134,11 @@ static void edge_vectors(void)
 					 LEVELS[i]);
 
 		snprintf(name, sizeof(name), "enc1 L%x", LEVELS[i]);
-		if (e != 7 || memcmp(enc, WANT, 7) != 0) {
-			snprintf(detail, sizeof(detail), "outlen=%lu",
+		if (e == 0u || e > 7u ||
+		    lzmesh_decode(dec, sizeof(dec), enc, e, NULL) != 1 ||
+		    dec[0] != 0x41) {
+			snprintf(detail, sizeof(detail),
+				 "outlen=%lu exceeds pin 7 or no roundtrip",
 				 (unsigned long)e);
 			t_fail(name, detail);
 		} else {

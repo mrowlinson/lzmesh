@@ -1,20 +1,23 @@
-/* test_api_contract.c — root gate: public API contract checks.
+/* SPDX-License-Identifier: 0BSD */
+/* test_api_contract.c — public API contract checks.
  *
- * Written from scratch from port/include/lzmesh.h prose only.
- * No sibling reads, no port-source reads. Exits nonzero on any FAIL.
+ * Moved from tests/test_api_contract.c (cctests T3 consolidation;
+ * port suite is now the single C gate) and converted to the shared
+ * test_harness.h dialect. Written from scratch from
+ * port/include/lzmesh.h prose only. Exits nonzero on any FAIL.
  */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "lzmesh.h"
+#include "test_harness.h"
 
-static int fails = 0;
-static int passes = 0;
-
-#define CHECK(cond, fmt, ...) do { \
-    if (cond) { passes++; } \
-    else { fails++; printf("FAIL %s:%d: " fmt "\n", __func__, __LINE__, ##__VA_ARGS__); } \
+/* CHECK(cond, fmt, ...) -> harness t_pass/t_fail under __func__. */
+#define CHECK(cond, ...) do { \
+    if (cond) { t_pass(__func__); } \
+    else { char d_[256]; snprintf(d_, sizeof d_, __VA_ARGS__); \
+           t_fail(__func__, d_); } \
 } while (0)
 
 static const uint8_t hello[] = "hello lzmesh api contract";
@@ -239,6 +242,6 @@ int main(void) {
     t_encode_ex_paths();
     t_encode_ex_workers();
     t_decode_scratch();
-    printf("api_contract: %d pass %d fail\n", passes, fails);
-    return fails ? 1 : 0;
+    printf("api_contract: %d pass %d fail\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
 }

@@ -6,6 +6,7 @@ tmp/
 __pycache__/
 port/tests/unit/test_*
 !port/tests/unit/test_*.c
+!port/tests/unit/test_harness.h
 port/bench/bench
 port/bench/abench
 port/bench/encdump

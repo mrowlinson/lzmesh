@@ -1,315 +1,224 @@
-# perfS4 — caller-provided scratch API (exact size query + encode_ex)
+# CCTESTS lane report — test-suite consolidation (ccE §2 plan)
 
-Branch `lanes/perfS4` off tip `95f2faf53`. Scratch/tmp only under
-`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfs4/tmp-api-tmp/`.
-Files changed (+876/−22): `port/include/lzmesh.h`,
-`port/src/lzmesh_enc.c`, `port/src/lzmesh_dec.c`, `port/src/port_cli.c`,
-`tests/test_api_contract.c`. No parse/emit/MT-geometry/decoder-format
-behavior change (byte-identity gates below; allocation routing only).
+Branch `lanes/cctests` off `95f2faf53` (readj11 tip). Tests only:
+`git diff 95f2faf53..HEAD --stat -- port/src` is empty (no codec
+change), battery harness untouched.
 
-## API design
+## Headline numbers
 
-New symbols (also renamed under `LZMESH_API_PREFIX`, verified):
+| metric | value |
+|---|---:|
+| Unit files | 59 → 60 (api_contract moved in) |
+| Files including `test_harness.h` | 58/60 (2 documented exceptions) |
+| Test-C lines, gross scaffold removed at T2 | 862 (18,168 → 17,306 over the original 59) |
+| Test-C lines, net final | 693 saved (18,390 incl. root tests → 17,697 incl. 145-line harness) |
+| Byte-pin check sites migrated | 21 sites in 14 files |
+| Port unit gate | 60/60 files, PASS 1354, FAIL 0, XFAIL 4, XPASS 6, warnings 0 |
+| Root `make test` | `ROOT-TEST-GREEN` (port unit + CLI smoke 10/10) |
 
-```c
-size_t lzmesh_encode_scratch_size_ex(size_t n, int level, unsigned max_workers);
-size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
-                        const uint8_t *src, size_t n, int level,
-                        void *scratch, size_t scap, unsigned max_workers);
-```
+Commits: `1b3c9f95c` T1 zrun fix · `0760aa454`+`c3f1ea14c` T2 harness
+(+gitignore) · `d065f3089`+`ccb058fd3` T3 root consolidation ·
+`d69d73c71` T4 pin migration · this report.
 
-| path | scratch use | library mallocs | bytes |
-|---|---|---|---|
-| `encode_ex`, scap ≥ query | honoured (exact-fit workspace) | 0 (gate b) | = tip |
-| `encode_ex`, NULL or scap < query | ignored wholesale, internal alloc | n/a (fallback by design) | = tip |
-| `lzmesh_encode` + compat scratch | honoured up to old `encode_scratch_size(level)` bytes, fallback beyond | may occur | = tip |
-| `lzmesh_encode` NULL | internal alloc | as tip | = tip |
-| `lzmesh_decode` + scratch | honoured as 65536 B workspace | 0 (gate, decode cells) | = tip |
-| `lzmesh_decode` NULL | internal alloc | as tip | = tip |
+## T1 — `test_zrun_edge_table.c` (was the only compile-dead file)
 
-Decisions (documented in `lzmesh.h`): old `lzmesh_encode` scratch is
-**honored-or-fallback** (never silently ignored anymore, never an
-error); undersized Ex scratch is ignored wholesale rather than
-partially carved (matches the brief wording). `max_workers=0` =
-legacy default policy; `>8` clamps to 8; the value only caps the
-env-derived worker count and also respects the existing pool-size
-and transient-budget clamps (scheduling only — geometry is
-worker-independent, gate asserts bytes equal for 1/2/8). Invalid
-level: query returns 0, encode_ex returns 0 (full-form only, as
-legacy). Scratch contents are unspecified on return; no library
-pointer into the block survives the call (TLS journal is freed at
-build end as before; the h3-split memo is provenance-tagged and
-dropped/re-freed at build entry when its owning workspace differs —
-see allocator notes). Version bumped 1.0.5 → 1.0.6.
+RAM2 redesign removed `lzmesh_zedge_t.hit`; struct is now
+`src/size/runs/nruns/runcap/built/failed` (`port/src/lzmesh_enc.c`
+~1639). The 3 `ze.hit == NULL` uses port to OOM/lazy semantics —
+`runs==NULL` alone is a *valid* empty table (no ≥64K run), so:
 
-`port_cli` now encodes through `encode_ex` with an exact-size block
-(NULL fallback if that malloc fails) and decodes through the
-honored compat scratch as before. CLI bytes unchanged (smoke +
-census via tip CLI comparison).
+- one_case: `size>0 && ze.hit==NULL` → `size>0 && (!ze.built || ze.failed)`
+- run_case: `ze.hit==NULL` → `!ze.built || ze.failed`
+- empty-null: `ze.hit==NULL` → `ze.built && !ze.failed && ze.runs==NULL && ze.nruns==0`
 
-## Workspace allocator (lzmesh_enc.c, top section)
+Differential intent unchanged (table vs `lzmesh_zrun_edge` over
+every crafted shape + fallback pins). Result: 31 pass / 0 fail.
 
-Every allocation in the encoder TU routes through
-`lzmesh_internal_ws_malloc/calloc/realloc/free` via macros defined
-before the first call site (the only real-allocator calls left in
-the TU are inside the wrappers themselves — grep-audited).
-Decoder Huffman buffers route through the same wrappers
-(`lz_u6h_alloc`/`lz_u6h_free_ss`).
+## T2 — `port/tests/unit/test_harness.h` (145 lines)
 
-- Layout: caller block → 16 B align pad + 256 B header (magic,
-  mutex, heap bounds, generation, peak/fallback counters) → heap.
-  Blocks: 16 B header {total size | free bit}, payload 16 B-aligned,
-  min block 32 B. Free list address-ordered, best-fit carve,
-  split-on-alloc, coalesce-on-free (both neighbours).
-- `realloc`: shrink splits the tail free; grow extends in place
-  into a free successor when possible, else alloc+copy+free
-  (failure leaves the old block intact for the malloc fallback).
-- `calloc`: carve + memset 0 (caller memory is untrusted/poisoned;
-  poison-variant gates pass). Overflow of a*b rejected.
-- Fallback provenance: a pointer is workspace-owned iff it lies in
-  the active heap range; anything else is real-allocator owned.
-  Mixed ownership (memo sets allocated under a previous mode,
-  chunk buffers freed by a different thread) is handled by range
-  checks plus the memo provenance tag. Counters (atomic, exported
-  for tests as `lzmesh_internal_ws_fallback_count()` /
-  `lzmesh_internal_ws_last_peak()`): every real-allocator escape
-  while a workspace was active, and the peak carved offset of the
-  last finished top-level activation. "0 mallocs" below means this
-  fallback counter delta == 0, i.e. no library-TU allocation
-  escaped to malloc/calloc/realloc (libc-internal allocations such
-  as pthread pool creation are outside the TU and uncounted, same
-  scope as the perfRAM1 tracker).
-- Threading: workspace pointer is `_Thread_local`; heap ops hold
-  the header mutex. MT pool workers borrow the submitting job's
-  workspace (`job.ws`, set/cleared in `lzmesh_mt_worker` around the
-  grab loop; the submitter barrier guarantees no use after
-  deactivate). Concurrent whole-stream encodes on distinct threads
-  use distinct blocks (6-thread × 12-rep × 4-level probe: 0 fails).
-  Nested activation (encoder-internal decode validation) just
-  bumps a depth counter and inherits the enclosing workspace.
-- Not workspace-resident (unchanged from tip, not malloc-requested
-  bytes): static TLS arrays (`lzmesh_g6_vbits` 256 KiB,
-  `p27_tab` 128 KiB, `wa_tiled_cuts/fire` 128 KiB, memo fx keys) and
-  stack (~400 KiB worst case, already documented in the header).
-  The TLS p23 journal **is** workspace-resident: presize + doubling
-  reallocs go through the wrappers, freed at build end (RAM2), so
-  its peak (≤2 MiB presize cap, growth beyond on some inputs) is
-  inside the carved heap and inside the query margin.
+Codec-free by construction (includes only stdint/stdio/stdlib/
+string; no `lzmesh.h`, no codec calls), so white-box files include
+it *after* `#include "../../src/lzmesh_enc.c"` (or `lzmesh_dec.c`)
+and black-box files after `"lzmesh.h"`. Provides:
 
-## Site inventory (tip `95f2faf53` lines, tracker-measured)
+- counters `g_pass/g_fail/g_xfail/g_xpass` (unused-marked: a TU
+  using only `t_pass` stays warning-free — the old per-file copies
+  declared only the counters they used);
+- `t_pass/t_fail/t_xfail/t_xpass` with the exact old output dialect
+  (`PASS  %s`, `FAIL  %s :: %s`, …) plus `t_ok/t_bad` aliases;
+- pure rnd helpers (state by pointer, seeds stay in each file):
+  `th_xs32` (13/17/5), `th_rnd64shr11` / `th_rs64shr16` (13/7/17),
+  `th_lcg64shr33` (MMIX), `th_lcg32byte` (1103515245). File-local
+  wrappers keep old names/signatures, so every pinned random
+  stream is bit-identical (verified by the unchanged green runs).
+  Directly migrated: `xs32` in roundtrip/m16_shapep_eb4 (calls
+  renamed); wrappers in fix3/wa103/wa104x2/wa_e05/wa_residual/
+  zrun (xs_next), p2/q2 (xnext), p12/p13/parse_bound (rnd shr11),
+  r105 + p5-g3 (shr16), p4/p5-w3/p6_mcopy/p6_u35acc (lcg64 shr33),
+  wa_b64/wa_regress/wa_residual (lcg32). Left local as
+  stream-unique: pm_diff `xnext` (xorshift64*), p11 `rng_next`
+  (1664525 LCG, in the exception file);
+- `th_alloc(n)` = `malloc(max(n,1))`. The per-file
+  `malloc(n+1024)`/`malloc(n+64)` + oom stanzas were *not*
+  mass-rewritten: sizes, labels and goto-outs differ per file and
+  the stanza is one line each; the helper is available and used
+  where the pin migration added new allocations.
 
-Method: scratch copy of tip sources, malloc/calloc/realloc/free
-macro-wrapped to a mutex-guarded tracker (16 B header, per-site
-file:line, requested-bytes live peak). 72 matrix cells
-{periodic,text,dense,incomp}×{4,16,64 MiB}×{e01,e05,e09}×{whole,
-MT-auto} + 24 forced-chunk MT cells + 64 probe cells
-(words/zeros/mixed/per3/per64/alpha4/alpha16/runs ×{4,16 MiB}×
-4 levels). **108 distinct sites** with peak > 0 observed; every
-one is covered by the TU-wide macro routing (no per-site edits
-were needed beyond macro routing + the memo provenance tag). Dominant sites
-(peak = max simultaneous live at that site over all cells):
+Migration categories (mechanical, diff-reviewed per file):
+A) standard `g_*`+`t_pass/t_fail[/xfail/xpass]` (50 files): defs
+deleted, include inserted. B) `t_ok/t_bad` + `t_pass/t_fail`
+*variables* (p12, p13, p6_u35acc, zrun): calls renamed to
+`t_pass/t_fail`, variables to `g_pass/g_fail`. C) prefixed
+helpers (p5 `w3_ok/w3_bad`, p6_mcopy `mc_ok/mc_bad`): renamed to
+harness names. D) `test_pm_diff.c`: aggregate-counter design kept
+(100k cases, MM diagnostics); only the 3 final verdict printfs
+became `t_fail/t_pass` (exit codes unchanged).
 
-| tip site | what | size formula | max peak |
-|---|---|---|---:|
-| enc:28721 | finder tables via `s4_alloc32` (prev/head/big/small) | prev (size+prime)·4 B e01; big 2^hb·4 B | 257.0 MiB |
-| enc:31836 | `toks` presize, grow ×2 | (size/7+16384)·16 B → ntok need | 146.5 MiB |
-| enc:31952 | `toks0` pass-1 snapshot | ntok·16 B | 129.2 MiB |
-| enc:31722, 29257 | toks grow reallocs (ensure paths) | doubling to ntok | 73.6 MiB |
-| enc:33002 | spendfix esc2/cp2 | (size+size/8+64 KiB), ntok0·16 B | 72.1 MiB |
-| enc:29024 | wa103 pick esc | size+70000 | 64.1 MiB |
-| enc:28288, 32166 | emit-memo lane packs `ln` | per-take tot (≤62 KiB each, many live) | 64.0 MiB |
-| enc:19007, 19011 | i5v/ysp calloc e09 | size·1 B each | 64.0 MiB |
-| enc:25600, 25602 | h3_split cost/esc | ntok·4 B each | 32.3 MiB |
-| enc:30150 | p23 gaps realloc | doubling, ≤ size/64·8 B-ish | 32.0 MiB |
-| enc:13977 | u35m6 h6 gate table (e01, n≤2 MiB) | 2^clamp(bits(n)+2,10,22)·8 B | 32.0 MiB |
-| enc:29065/29066 | wa103 validate esc/dec (+internal decode) | size+70 KiB / size | 16.1 MiB |
-| enc:20450, 30755 | l5vis calloc (L5 + online twin) | (size+7)/8 B | 8.0 MiB |
-| enc:3008, 2966 | MT spill/slot chunk buffers | cap0(cl)=cl+cl/64+4096 | 57.0/8.1 MiB |
-| enc:3027 | MT chunk shrink/grow realloc | cap0 → len | 4.3 MiB |
-| enc:30783 | p23 b64blk realloc | (size/64+2)·4 B | 4.0 MiB |
-| enc:15024, 15046 | p23 journal realloc/presize (TLS) | ≤256K entries presize, doubling | 4.0 MiB |
-| enc:3207, 3378 | geometry detector tabs | 2^18·4 B; calloc ≤2^18·8 B | 1.0/0.5 MiB |
-| enc:27068–27090 | emit lanes lit/tok/len/dsym realloc | block-bounded growth | ≤0.8 MiB |
-| enc:2419, 21101+ | runs14 structs | ~174 KiB/build | 0.17 MiB |
-| dec:968 | Huffman substream buffers (only dec site) | counts sum ≤ 62960 (scratch ceiling) | ≤62.7 KiB measured |
+Documented exceptions (local scaffold kept, still inventoried):
+`test_concurrency.c` — its `t_fail` is mutex-protected (threaded
+reporters); the harness `t_fail` is not thread-safe, and the file
+has no `t_pass`. `test_p11_sb_clz.c` — custom 4-arg
+`t_fail(name, dist, got, want)` signature reporting numeric
+dist-split triples; harness `t_fail` has a different signature.
 
-Remaining ~80 sites are ≤0.2 MiB each (cuts/fpos/hpos/gaps arrays,
-k2/t4 pending queues, zedge runs, xqual/items, MT job arrays
-(enc:3574–3648), detector/split block arrays with realloc growth
-enc:25312–26981, spendfix cuts enc:29286+, wa snapshots). e00
-whole-stream emits measured **0 allocations** on every corpus;
-e00 chunked emits are alloc-free too (only MT staging allocates).
+`.gitignore` gained `!port/tests/unit/test_harness.h` (the stock
+`test_*` ignore pattern swallowed the header on first commit).
 
-## Query model
+## T3 — root `tests/` consolidation
 
-`lzmesh_encode_scratch_size_ex` returns, saturating:
+Coverage diff, root `tests/test_roundtrip.c` (131L, CHECK-macro,
+5 corpora × 4 levels) vs port `test_roundtrip.c` (529L, 21 shapes
+× 4 levels + det/scratch/undersize/refusal/comp-emit/invalid):
 
-```
-max(whole_bound, chunked_bound) · 1.05  (+1% extra on chunked branch)
-  + 458752 B if result < 64 MiB  + 256 B header + 64 KiB + 16 B
-```
-
-- `whole_bound(n, level) = A·n + B` (live requested-bytes peak,
-  affine because the dominant terms are per-position capacities):
-
-  | level | A (B/pos) | B (B) | prime coeff Aprime |
-  |---|---:|---:|---:|
-  | e01 | 7.288902 | 1,439,196 | 4.125 |
-  | e05 | 5.313510 | 1,460,240 | 0.125 |
-  | e09 | 4.286770 | 8,795,410 | 2.125 |
-
-  A/B are the exact fits to the tracker shape maxima over the
-  4 matrix corpora at 4/16/64 MiB (residual ≤24 KiB). Aprime =
-  per-position terms sized by `cl+prime` instead of `cl` (e01:
-  prev 4 + l5vis 0.125; e09: i5v 1 + ysp 1 + l5vis 0.125; e05:
-  l5vis 0.125). e01 additionally takes max with the h6-gate
-  transient `2^clamp(bits(n)+2,10,22)·8 B + 1 MiB` for n ≤ 2 MiB
-  (found by the odd-size gate: a lone 16 MiB fallback at
-  n=1,000,003). e00 whole bound is a flat 1 MiB (measured 0).
-- `chunked_bound`: `w_eff · build_bound(chunk, prime_cap) +
-  staging + fixed`, with chunk from a replication of the
-  content-free part of `lzmesh_mt_geometry` (clamp/snap/e00 stop
-  shape; env `LZMESH_MT_CHUNK` forced value mirrored,
-  `LZMESH_MT_DISABLE=1` selects whole-only), `w_eff` mirroring the
-  dispatch exactly (env workers, ex cap, `lzmesh_mt_perf_workers`
-  pool size, transient-budget clamp), staging = 0.62·n + 4096·nch
-  (streaming-mode measured fit; e00 uses the analytic sumcaps
-  n+n/64+4096·nch since its builds are free and spill runs to the
-  budget), fixed = 2 MiB detectors/job arrays + 64 B/chunk.
-  Content detectors in geometry only pick between the whole and
-  chunked branches, both of which the query max'es — no content
-  input needed.
-- **Per-cell 1.10× tightness is mathematically impossible** for an
-  (n, level, workers)-only query: at 64 MiB e05 whole, live HWM is
-  163,173,888 B (periodic) vs 358,043,856 B (dense), a 2.19×
-  spread, so any single q has q/HWM ≤1.10 on one corpus and
-  q < HWM on the other. The drift gate is therefore evaluated
-  against the **shape maximum** (max live HWM over the 4 corpora
-  and over routings whole/chunked achievable at that shape) —
-  the only tightness notion an n-only exact bound can meet.
-  Per-cell ratios are in the gate table notes; e.g. q/HWM for
-  periodic-64M-e05-whole is 2.304 while dense is 1.050.
-
-## Gates
-
-Harness: tip-code malloc tracker (hashes/HWM refs) + new-code
-`driver_ex` (paths null/exact-poisoned/under-poisoned/old-scratch/
-workers/decboth; prints out len, FNV hash, query, fallback-count
-delta, allocator last-peak). Tip byte refs cross-checked against
-tip `port_cli` (cmp) on spot cells.
-
-### (a) Byte-identical vs tip — PASS
-
-| set | cells | result |
-|---|---:|---|
-| census: 12 kinds × 10 sizes (0 B…1 MiB incl. 65535/65536/65537) × 4 levels × paths {ex-NULL, ex-exact, ex-under, legacy+scratch} (whole env) | 1920 | 1920/1920 = tip |
-| workers: 5 kinds × {8,388,613; 16 MiB} × 4 levels × caps {1,2,8 exact + 0 NULL} (forced chunk 2 MiB) | 160 | 160/160 = tip, identical across caps |
-| matrix exact-poison (below) vs tip tracker hashes | 96 | 96/96 |
-
-Total ≥1000 path-cells: **2080** vs tip `port_cli` (+96 matrix).
-
-### (b) 0-malloc proof — PASS on matrix classes
-
-Instrumented-build scope: fallback counter (library-TU escapes to
-the real allocator while a workspace is active). Exact-scratch
-(scap = query, poisoned 0xA5) cells:
-
-| set | cells | fallback==0 |
-|---|---:|---:|
-| matrix {4 corpora}×{4,16,64 MiB}×{e01,e05,e09}×{whole, MT-auto w8, MT-forced-chunk w8} | 96 | **96/96** |
-| odd/intermediate n {1,000,003; 8,388,608; 25,165,824; 100,000,000; 12,345} × 4 corpora × 3 levels × {whole, auto} | 120 | 120/120 |
-| MT scheduling variance reps (dense16-e05, incomp16-e01/e09, text16-e05 forced, 12 reps each) | 48 | 48/48 |
-| probes whole {alpha4,alpha16,words,mixed,runs,per3,per64,zeros}×{4,16 MiB}×{e01,e05,e09} | 48 | 40/48 (see limitations) |
-| decode scratch (48 cells, incl. poisoned) | 48 | 48/48, peak ≤62,720 < 65,536 |
-
-Allocator peak ≤ query on every exact cell above (whole-stream
-peak is within ~+0.1% of live HWM; MT-forced up to ~+7% over the
-tracker single-run live peak, scheduling-dependent — the +1%
-chunked margin covers the observed rep range).
-
-### (c) Query drift — PASS (shape-max grouping, see model note)
-
-q ≥ HWM_max ≥ q/1.10 per shape (n, level, workers-class):
-
-| shape | whole q/HWMmax | w8 q/HWMmax (denominator) |
+| root case/operation | port before T3 | disposition |
 |---|---|---|
-| 4 MiB e01/e05/e09 | 1.066 / 1.073 / 1.070 | same (below MT threshold) |
-| 16 MiB e01 | 1.051 | 1.038 (forced MT 220,232,463 B) |
-| 16 MiB e05 | 1.051 | **1.098** (forced MT 111,595,656 B) |
-| 16 MiB e09 | 1.051 | 1.071 (forced MT 188,723,300 B) |
-| 64 MiB e01/e05/e09 | 1.050 / 1.050 / 1.050 | 1.050 / 1.050 / 1.050 (whole dominates) |
+| hello38 text corpus | absent (shapes differ) | shape ported (`root-text38`) |
+| ABCD period 256 / 4096 | absent (`uni-4` is bytes 0..3) | shapes ported |
+| fox-sentence 32768 | text-like 2048 only | shape ported (`root-fox32768`) |
+| xorshift1024 seed 0x12345678 | xorshift-3000 seed 0xC0FFEE | shape ported |
+| exact-capacity decode (cap==n) | decode slack n+64 | `exactcap_one` added, all 5 root shapes ×4 |
+| scratch-encode byte-identity vs NULL (corpus 0) | roundtrip-only | `scratch_enc_ident_one` added ×4 |
+| determinism on short corpora | det on skew/fib/rnd3000 only | det list extended (+rtext, +rabcd256) |
+| truncation (half dst) on all corpora | text2048 only | `undersize_one` loop over root shapes ×4 |
+| scratch-decode, decoded_size, NULL decode | covered | already in port |
 
-Max drift (binding shape) = **1.0978**. Per-cell q/HWM ranges
-1.05 (dense/incomp) to 3.03 (forced-MT-64M-e05 vs its chunked
-live peak, where the query correctly carries the whole-stream
-branch the content might have routed to).
+Port was *not* a superset, so the root-unique cases were ported
+first (+72 runtime checks; port roundtrip 131→203 PASS), then the
+root copy deleted. `tests/test_api_contract.c` moved to
+`port/tests/unit/` and converted to the harness dialect
+(`CHECK(cond, fmt, …)` → `t_pass/t_fail(__func__, …)` macro;
+15 CHECK sites → 15, 41 runtime checks). Root `Makefile` is now a
+thin wrapper: build lib+CLI, `make -C port unit`, then
+`tests/smoke_cli.sh`. Root `tests/` retains only `smoke_cli.sh`
+and its README (updated).
 
-### (d) make test + API contract — PASS
+## T4 — byte-pin → size-gate migration (14 files, 21 check sites)
 
-`ROOT-TEST-GREEN`: api_contract **133 pass / 0 fail** (41 legacy
-checks unchanged + 92 new: query validity/monotonicity in the
-affine region, bad/bare level rejection, NULL/exact-poisoned/
-undersized/legacy-scratch byte-equality at all levels, workers
-{0,1,2,8} byte-equality at 9,000,001 B, decode scratch
-roundtrips incl. reuse), roundtrip 152/152, CLI smoke PASS.
-Prefix build (`-DLZMESH_API_PREFIX=ak_`) compiles, links, runs.
+Formula per ccE §2.5 / `test_s3_padsim.c` `one_case_le` precedent:
+`0 < outlen ≤ Apple_pin_len` + determinism + roundtrip/extraction.
+Most shaper helpers already had det+roundtrip after the pin check;
+only the pin condition changed (check-site count ±0). Golden
+arrays are retained only as pin lengths (`sizeof` at call sites);
+`EXP_F5_TERM32` (m27) and `EXP_L0E` (m30) were sizeof-only after
+migration and are replaced by `*_LEN` constants (clang
+`-Wunneeded-internal-declaration`). Canonical-RAW constructor pins
+(`raw_exact_one` in m22/m27/m29) are not Apple goldens — the
+expected bytes are built in-test — so they became RAW-emission
+pins (`tag==0x00 && len==n+6`, det+roundtrip kept, constructor
+deleted), preserving their veto-cell intent.
 
-### (e) Perf — PASS (guardrails: ST enc ≥ −2%, i.e. ≤+2.04% time)
+| file | pin site(s) | now |
+|---|---|---|
+| test_m22_shaper.c | comp_exact_one, raw_exact_one | len≤pin; tag+len RAW |
+| test_m25_shaper12.c | comp_exact_one | len≤pin |
+| test_m25_shaper12_veto.c | comp_exact_one | len≤pin |
+| test_m26_shaper12b.c | comp_exact_one | len≤pin |
+| test_m26_shaper12b_veto.c | comp_exact_one | len≤pin |
+| test_m27_e2c_veto.c | comp_exact_one, raw_exact_one, f5_one | len≤pin; tag+len RAW; len≤32 |
+| test_m27_tokrepeat.c | comp_exact_one | len≤pin |
+| test_m29_e2b_term.c | comp_exact_one, raw_exact_one, cap_one | len≤pin; tag+len RAW; need-cap len≤32+tag01 |
+| test_m30_shaper12cd.c | comp_exact_one, E-L0 block | len≤pin; E-L0: len≤87∧roundtrip (XFAIL→PASS) |
+| test_m32_slots_fixa.c | comp_pin_one | len≤pin |
+| test_p3n1_extend.c | run_one fixture check | len≤pin (len via `fx_*_len`) |
+| test_r105_fable.c | t_vectors enc-ident, t_h6 FNV | len≤orc_len∧det; FNV retired, len≤pin∧det (+1 site) |
+| test_s3_padsim.c | one_case_sel (+file wrappers) | len≤pin∧det∧extraction (+1 site) |
+| test_boundary.c | edge_vectors enc1 WANT[7] | len≤7∧roundtrip (array deleted) |
 
-CPU-time ABBA (sets=7, median-of-5 per set; load avg ~8 during
-runs), 16 MiB whole-stream, seconds are process CPU:
+Kept untouched, by design: white-box differential pins (all
+enc.c/dec.c includers incl. m29/m27 internal checks beyond the
+sites above), decode-side pins (`memcmp(dec, want)` plaintext,
+e00 oracle-stream decode vectors), determinism memcmps
+(`enc` vs `enc2`), and concurrency's self-reference compare.
+One intentional flip: m30 `shaper12cd-L0 E n=315` XFAIL→PASS —
+bytes differ from oracle (pack1 tie-break R4-A4) at equal length
+87, which the size gate accepts; roundtrip leg added.
+`test_e00_vectors.c` reads `*-want.bin` only as *decode* fixtures
+(oracle streams decoded to plaintext) — not an encode pin.
 
-| cell | tip NULL | new NULL | new exact |
-|---|---:|---:|---:|
-| text e05 | 103.75 ms | −0.87% | **−1.41%** |
-| dense e05 | 123.64 ms | −10.90% | **−11.48%** |
-| periodic e01 | 27.34 ms | −2.52% | **−0.38%** |
-| incomp e09 | 286.74 ms | +2.54% | **+1.47%** |
+## Assert-count table (check sites, before → after)
 
-MT wall-clock ABBA (text16 e05 forced chunk, 9 rounds): tip
-41.54 ms, new-exact **−3.09%**. Exact path is within guardrails
-on every cell (workspace carve is neutral-to-faster; one
-wall-clock pilot showed +7% on text under a load spike, CPU-time
-ABBA with reversed order shows −1.4% — measurement noise, both
-binaries spiked together).
+Sites = `t_pass/t_fail/t_ok/t_bad/t_xfail/t_xpass` call sites
+(definitions excluded; api_contract counted by CHECK sites).
+Baseline = `95f2faf53`. Every file ±0 except the documented
+additions below the table.
 
-### (f) ASan+UBSan — PASS
+| file | before | after | | file | before | after |
+|---|---:|---:|---|---|---:|
+| test_api_contract.c (new in port) | 15 CHECK | 15 CHECK | | test_p3n1_extend.c | 5 | 5 |
+| test_boundary.c | 26 | 26 | | test_p4n3_gate.c | 18 | 18 |
+| test_comp_roundtrip.c | 20 | 20 | | test_p5_wordload.c | 21 | 21 |
+| test_concurrency.c (exception) | 11 | 11 | | test_p6_mcopy.c | 7 | 7 |
+| test_e00_vectors.c | 9 | 9 | | test_p6_u35acc.c | 17 | 17 |
+| test_fix3_cut.c | 26 | 26 | | test_parse_bound.c | 20 | 20 |
+| test_framing.c | 14 | 14 | | test_pm_diff.c | 0 | 3 |
+| test_huff_suffix.c | 9 | 9 | | test_q2_splitemit.c | 12 | 12 |
+| test_m16_db7.c | 7 | 7 | | test_r105_fable.c | 17 | 18 |
+| test_m16_mtf_za.c | 7 | 7 | | test_roundtrip.c | 32 | 39 |
+| test_m16_shapep_eb4.c | 27 | 27 | | test_s3_padsim.c | 12 | 13 |
+| test_m19_c21.c | 6 | 6 | | test_wa103_desert.c | 37 | 37 |
+| test_m19_cli_cap.c | 31 | 31 | | test_wa104_fix4.c | 10 | 10 |
+| test_m19_m12.c | 20 | 20 | | test_wa104_xqual.c | 9 | 9 |
+| test_m19_shapep_long.c | 16 | 16 | | test_wa_b64_e01.c | 8 | 8 |
+| test_m21_shapep_suf.c | 23 | 23 | | test_wa_e05.c | 7 | 7 |
+| test_m21_wrap_split.c | 8 | 8 | | test_wa_regress.c | 7 | 7 |
+| test_m22_e2a.c | 18 | 18 | | test_wa_residual.c | 7 | 7 |
+| test_m22_shaper.c | 20 | 20 | | test_zrun_edge_table.c | 13 | 13 |
+| test_m23_match_wrap.c | 5 | 5 | | test_m25_shaper12.c | 15 | 15 |
+| test_m24_e2a_tail.c | 7 | 7 | | test_m25_shaper12_veto.c | 10 | 10 |
+| test_m24_u6q_dec.c | 5 | 5 | | test_m26_shaper12b.c | 15 | 15 |
+| test_m27_e2c_veto.c | 22 | 22 | | test_m26_shaper12b_veto.c | 10 | 10 |
+| test_m27_tokrepeat.c | 9 | 9 | | test_m29_e2b_term.c | 17 | 17 |
+| test_m30_shaper12cd.c | 17 | 17 | | test_m30_shaper12cd_veto.c | 5 | 5 |
+| test_m31_b1_len.c | 8 | 8 | | test_m31_b3_index.c | 5 | 5 |
+| test_m31_q1_gate.c | 2 | 2 | | test_m31_q1_skip.c | 11 | 11 |
+| test_m32_slots_fixa.c | 9 | 9 | | test_mtf.c | 10 | 10 |
+| test_p11_sb_clz.c (exception) | 12 | 12 | | test_p12_w8_skip.c | 4 | 4 |
+| test_p13_rank_msort.c | 2 | 2 | | test_p2_tailsplit.c | 17 | 17 |
 
-`-fsanitize=address,undefined` build of lib + driver: exact-
-poisoned, undersized fallback, legacy-scratch, h6-path
-(periodic 1,000,003 e01), alpha16, MT-forced (incomp16 e05 w4),
-decode scratch poisoned, garbage-input decode — all clean, hashes
-match release build. (ASan does not redzone intra-workspace
-carves; heap-bound correctness is covered by the peak≤cap and
-poison gates above.)
+Documented deltas (additions only, nothing dropped):
+`test_pm_diff.c` +3 (implicit FAIL/PASS printfs → harness
+reporters, T2); `test_roundtrip.c` +7 (`exactcap_one` 4 sites +
+`scratch_enc_ident_one` 3 sites, T3 root-case ports);
+`test_r105_fable.c` +1 and `test_s3_padsim.c` +1 (determinism /
+extraction asserts added by the T4 formula). Root
+`test_roundtrip.c`'s 11 CHECK sites are subsumed by the ported
+cases above (its runtime checks are the +72).
 
-## Known limitations (documented, fallback-safe)
+## Gates (all run in this WT, foreground)
 
-1. **Token-dense small-alphabet inputs exceed the bound.**
-   alpha16 (random 16-symbol) live HWM exceeds the matrix-fitted
-   bound at all levels (q/HWM 0.71–0.95; fallback counts 1–156,
-   bytes still identical); alpha4-e01 likewise (0.83–0.85, fb=1).
-   Raising A to cover them would push matrix drift to ~1.36×,
-   violating the tightness gate — the same impossibility as the
-   per-cell drift note. The bound is exact over the matrix corpus
-   classes (ntok/n ≤ ~0.13); denser classes fall back per
-   allocation with identical output. Words/mixed/runs/per3/per64/
-   zeros probes all fit with fb=0.
-2. **MT tail variance.** Allocator peak varies run-to-run with
-   worker overlap (observed ±3%); the +1% chunked margin covers
-   48/48 reps, but an adversarial schedule could still tip a
-   rare allocation to fallback (output identical). First-fit
-   flaked 1/5 reps on dense16-e05 during development; best-fit
-   + margin: 0/48.
-3. **Retained-mode MT staging** (dst_capacity < sumcaps bound):
-   live staging can approach the analytic sumcaps ≈ n, above the
-   streaming-fit staging term; tight-dst calls may fall back.
-   Generous dst (the documented sizing `n + n/8 + 4096`, always
-   ≥ bound) takes the streaming path the bound models.
-4. **Env geometry knobs** beyond the mirrored ones
-   (`LZMESH_MT_CHUNK_MIN/PRIME_*` affect chunk/prime geometry and
-   are read by the query helpers; `LZMESH_MT_THRESHOLD` likewise;
-   research-only knobs are compiled out of release builds) — any
-   residual mismatch degrades to fallback, never to wrong bytes.
-
-S4DONE ex=landed mallocs0=96 drift=1.0978 byteident=2080 perf=pass
+- `make -C port clean && make -C port unit` → exit 0; 63 `cc`
+  lines (3 lib + 60 tests), **0 warnings**; PASS 1354, FAIL 0,
+  XFAIL 4, XPASS 6. (59-file stage after T2 was PASS 1240;
+  +41 api_contract +72 ported root checks +1 m30 flip = 1354.)
+- `make test` (root) → exit 0, `ROOT-TEST-GREEN`; CLI smoke
+  10/10 PASS (e00/e01/e05/e09 roundtrip, determinism, garbage
+  refusal ×4, empty-enc). 0 warnings.
+- Port battery `make smoke`: **not run** — needs the prebuilt
+  Apple oracle at `port/../tmp/portrepo/oracle_probe`, absent in
+  this worktree (verified by `ls`; pre-existing scratch artifact,
+  not produced by this lane). The root CLI smoke above is the
+  smoke gate that runs without it; battery behavior unchanged
+  (no harness/src changes).
+- Per-file runtime spot evidence: zrun 31/0, api_contract 41/0,
+  port roundtrip 203/0, all 14 pin-migrated files green
+  individually before the full-suite runs.

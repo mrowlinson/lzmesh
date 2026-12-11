@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
+#include "test_harness.h"
 
 /* Regression pins: pre-fix -> post-fix sizes (E01, 256KB LCG
  * alphabet seas). seed1: 237709 -> 237607. seed173: 233677 ->
@@ -32,20 +33,6 @@
 #define SEA_N 262144u
 #define SEA_K 256u
 
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
-
 /* glibc-rand-style LCG; byte per step from bits 16..23. */
 static uint32_t g_lcg;
 
@@ -56,8 +43,7 @@ static void lcg_seed(uint32_t s)
 
 static uint8_t lcg_next(void)
 {
-	g_lcg = g_lcg * 1103515245u + 12345u;
-	return (uint8_t)((g_lcg >> 16) & 0xFFu);
+	return th_lcg32byte(&g_lcg);
 }
 
 /* Battery-alphabet analog: 256-entry skewed alpha (LCG bytes, dupes

@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include "lzmesh.h"
+#include "test_harness.h"
 
 /* Regression pins: pre-fix -> post-fix sizes. Desert300k:
  * 257624 -> 253092. Desert250k: 222113 -> 217794. Pins sit
@@ -30,20 +31,6 @@
 #define PIN_E05_DESERT300K 255300u
 #define PIN_E05_DESERT250K 220935u
 
-static int g_pass, g_fail;
-
-static void t_pass(const char *name)
-{
-	g_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_fail(const char *name, const char *detail)
-{
-	g_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
-
 static uint32_t g_xs;
 
 static void xs_seed(uint32_t s)
@@ -53,13 +40,7 @@ static void xs_seed(uint32_t s)
 
 static uint8_t xs_next(void)
 {
-	uint32_t x = g_xs;
-
-	x ^= x << 13;
-	x ^= x >> 17;
-	x ^= x << 5;
-	g_xs = x;
-	return (uint8_t)((x >> 24) & 0xFFu);
+	return (uint8_t)(th_xs32(&g_xs) >> 24);
 }
 
 static const char B64[] =

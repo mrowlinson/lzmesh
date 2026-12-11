@@ -18,20 +18,7 @@
 #include <string.h>
 
 #include "../../src/lzmesh_enc.c"
-
-static int t_pass, t_fail;
-
-static void t_ok(const char *name)
-{
-	t_pass++;
-	printf("PASS  %s\n", name);
-}
-
-static void t_bad(const char *name, const char *detail)
-{
-	t_fail++;
-	printf("FAIL  %s :: %s\n", name, detail);
-}
+#include "test_harness.h"
 
 /* Compare table vs scalar on every c in [lo_c, hi_c]; returns mismatches. */
 static unsigned long cmp_range(const lzmesh_zedge_t *ze, const uint8_t *src,
@@ -60,8 +47,11 @@ static void one_case(uint8_t *src, size_t size, const char *name,
 	unsigned long mism = 0u;
 	size_t c;
 	lzmesh_zedge_build(src, size, &ze);
-	if (size > 0u && ze.hit == NULL) {
-		t_bad(name, "build failed (OOM?) on small input");
+	/* RAM2 struct: runs==NULL alone is a valid empty table (no
+	 * >=64K run); OOM is failed==1 (runs dropped), lazy-not-built
+	 * is built==0. Eager build sets built==1 immediately. */
+	if (size > 0u && (!ze.built || ze.failed)) {
+		t_fail(name, "build failed (OOM?) on small input");
 		return;
 	}
 	if (exhaustive) {
@@ -82,9 +72,9 @@ static void one_case(uint8_t *src, size_t size, const char *name,
 	}
 	lzmesh_zedge_free(&ze);
 	if (mism == 0u)
-		t_ok(name);
+		t_pass(name);
 	else
-		t_bad(name, "table/scalar mismatch");
+		t_fail(name, "table/scalar mismatch");
 }
 
 /* Targeted neighborhoods around one run [s, q) plus global samples. */
@@ -95,8 +85,8 @@ static void run_case(uint8_t *src, size_t size, size_t s, size_t q,
 	unsigned long mism = 0u;
 	size_t lo, hi;
 	lzmesh_zedge_build(src, size, &ze);
-	if (ze.hit == NULL) {
-		t_bad(name, "build failed");
+	if (!ze.built || ze.failed) {
+		t_fail(name, "build failed");
 		return;
 	}
 	lo = (s >= 4000u) ? s - 4000u : 0u;
@@ -110,19 +100,16 @@ static void run_case(uint8_t *src, size_t size, size_t s, size_t q,
 		mism += cmp_range(&ze, src, size, size - 3000u, size);
 	lzmesh_zedge_free(&ze);
 	if (mism == 0u)
-		t_ok(name);
+		t_pass(name);
 	else
-		t_bad(name, "table/scalar mismatch near run");
+		t_fail(name, "table/scalar mismatch near run");
 }
 
 static uint32_t g_xs;
 
 static uint32_t xs_next(void)
 {
-	g_xs ^= g_xs << 13;
-	g_xs ^= g_xs >> 17;
-	g_xs ^= g_xs << 5;
-	return g_xs;
+	return th_xs32(&g_xs);
 }
 
 int main(void)
@@ -134,14 +121,15 @@ int main(void)
 		if (lzmesh_zrun_edge(NULL, 0u, 0u) == 0
 		    && lzmesh_zedge_hit(NULL, NULL, 0u, 0u) == 0) {
 			lzmesh_zedge_build(NULL, 0u, &ze);
-			if (ze.hit == NULL
+			if (ze.built && !ze.failed && ze.runs == NULL
+			    && ze.nruns == 0u
 			    && lzmesh_zedge_hit(&ze, NULL, 0u, 0u) == 0)
-				t_ok("empty-null");
+				t_pass("empty-null");
 			else
-				t_bad("empty-null", "fallback mismatch");
+				t_fail("empty-null", "fallback mismatch");
 			lzmesh_zedge_free(&ze);
 		} else {
-			t_bad("empty-null", "scalar nonzero on empty");
+			t_fail("empty-null", "scalar nonzero on empty");
 		}
 		one_case(&one, 1u, "one-nonzero", 1);
 	}
@@ -192,9 +180,9 @@ int main(void)
 						sizeof az) == 1);
 			lzmesh_zedge_free(&ze);
 			if (ok)
-				t_ok("zeros-70000-hand");
+				t_pass("zeros-70000-hand");
 			else
-				t_bad("zeros-70000-hand",
+				t_fail("zeros-70000-hand",
 				      "edge/interior hand value wrong");
 		}
 	}
@@ -331,11 +319,11 @@ int main(void)
 					     sizeof a + 5000u));
 		lzmesh_zedge_free(&ze);
 		if (ok)
-			t_ok("fallback-paths");
+			t_pass("fallback-paths");
 		else
-			t_bad("fallback-paths", "fallback != scalar");
+			t_fail("fallback-paths", "fallback != scalar");
 	}
 
-	printf("zrun_edge_table: %d pass %d fail\n", t_pass, t_fail);
-	return t_fail ? 1 : 0;
+	printf("zrun_edge_table: %d pass %d fail\n", g_pass, g_fail);
+	return g_fail ? 1 : 0;
 }

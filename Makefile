@@ -1,17 +1,21 @@
 # Root build — LZMESH cleanroom.
 #
 # Compiles the cleanroom port sources under port/src against
-# port/include/lzmesh.h, then builds + runs the tests/ harness.
-# Written from scratch for the root-Makefile gate. No sibling reads.
+# port/include/lzmesh.h. Thin wrapper (cctests T3): the C test gate
+# lives in port/tests/unit (make -C port unit, 60 files incl. the
+# former root test_api_contract.c + root roundtrip cases ported into
+# port's test_roundtrip.c); this Makefile builds lib + CLI and runs
+# that suite plus the root CLI smoke.
 #
 # Targets:
-#   all    lib + CLI + test binaries
-#   test   build all, run C tests + CLI smoke (nonzero exit on any FAIL)
+#   all    lib + CLI
+#   test   build all, run port unit suite + CLI smoke (nonzero on FAIL)
 #   check  alias of test
 #   clean  remove $(BUILDDIR)
 #
 # Knobs: BUILDDIR (default build), TESTDIR (default tests),
-# PORTDIR (default port). All outputs stay under $(BUILDDIR).
+# PORTDIR (default port). Root build outputs stay under $(BUILDDIR);
+# the port unit suite builds under port/ per port/Makefile.
 
 CC ?= cc
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra
@@ -29,11 +33,9 @@ LIB := $(BUILDDIR)/liblzmesh.a
 CLIOBJ := $(BUILDDIR)/port_cli.o
 CLI := $(BUILDDIR)/port_cli
 
-TEST_SRC := $(wildcard $(TESTDIR)/test_*.c)
-TEST_BIN := $(patsubst $(TESTDIR)/%.c,$(BUILDDIR)/tests/%,$(TEST_SRC))
 SMOKE := $(TESTDIR)/smoke_cli.sh
 
-all: $(LIB) $(CLI) $(TEST_BIN)
+all: $(LIB) $(CLI)
 
 $(BUILDDIR)/lzmesh_dec.o: $(SRCDIR)/lzmesh_dec.c $(INCDIR)/lzmesh.h
 	@mkdir -p $(BUILDDIR)
@@ -53,13 +55,8 @@ $(LIB): $(LIBOBJ)
 $(CLI): $(LIB) $(CLIOBJ)
 	$(CC) $(CFLAGS) -o $@ $(LIBOBJ) $(CLIOBJ)
 
-$(BUILDDIR)/tests/%: $(TESTDIR)/%.c $(LIB)
-	@mkdir -p $(BUILDDIR)/tests
-	$(CC) $(CFLAGS) -I$(INCDIR) -o $@ $< $(LIB)
-
 test: all
-	@if [ -z "$(TEST_BIN)" ]; then echo "FAIL: no $(TESTDIR)/test_*.c"; exit 1; fi
-	@set -e; for t in $(TEST_BIN); do ./$$t; done
+	$(MAKE) -C $(PORTDIR) unit
 	@if [ -f "$(SMOKE)" ]; then sh "$(SMOKE)" "$(CLI)" "$(BUILDDIR)/cli-smoke"; \
 	else echo "FAIL: no $(SMOKE)"; exit 1; fi
 	@echo "ROOT-TEST-GREEN"
