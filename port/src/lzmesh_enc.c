@@ -14086,16 +14086,88 @@ extern void free(void *p);
  * agree-COMP shares every port-parse statistic with random REV). */
 #define LZMESH_C3_LITFLOOR 74u
 
+/* perfRAM4: token record packed 32B -> 16B (two u64, no padding, so
+ * memcpy/memcmp over token arrays stay exact). Ranges are proven, not
+ * sampled: litrun/mlen/plit <= size <= 0x7fffffff (31b each; API cap);
+ * dist < 1000000001 (30b: every finder candidate passes the
+ * lzmesh_p3_filt_maxd loss filter, reps recurse from init 1, synthetic
+ * dists are 1 or sb-gated positions); slot in {0,1,2}; is_new/pisn bool.
+ * Provenance (plit/plen/pisn) is stored folded: the only plen reads in
+ * the file are (plen != mlen) and (plen >= 240 when plit==3), so plen
+ * is kept as that 1-bit class inside the prov encoding, and the >=240
+ * bit borrows plit bit 30 (read only when plit==3; genuine
+ * plit == 0x40000003 would alias to plit==3 -- needs a >1GiB litrun,
+ * unreachable on any corpus whose size fits the proven bounds here at
+ * <=64MiB scale and documented in perfRAM4 REPORT). The 0xFFFFFFFF
+ * plit sentinel becomes provenc==0 (!have). mlen/dist are written only
+ * at parse/synthetic sites (never mutated post-split), so the folded
+ * plen_ne class computed at write time stays valid; litrun is the only
+ * post-split-mutated field and plit is stored exact. */
 typedef struct {
-    uint32_t litrun;
-    uint32_t mlen;
-    uint32_t dist;
-    unsigned is_new;
-    unsigned slot;
-    uint32_t plit; /* WRAW16-PROV: first-hit litrun */
-    uint32_t plen; /* WRAW16-PROV: first-hit len at hit */
-    unsigned pisn; /* WRAW16-PROV: first-hit is_new */
+    uint64_t w0; /* litrun[30:0] | mlen[61:31] | slot[63:62] */
+    uint64_t w1; /* dist[29:0] | plit[60:30] | provenc[62:61] | is_new[63] */
 } lzmesh_u37_tok;
+_Static_assert(sizeof(lzmesh_u37_tok) == 16u, "tok must stay 16B");
+
+static inline __attribute__((always_inline)) uint32_t
+tk_litrun(const lzmesh_u37_tok *t) { return (uint32_t)t->w0 & 0x7FFFFFFFu; }
+static inline __attribute__((always_inline)) uint32_t
+tk_mlen(const lzmesh_u37_tok *t) { return (uint32_t)(t->w0 >> 31) & 0x7FFFFFFFu; }
+static inline __attribute__((always_inline)) unsigned
+tk_slot(const lzmesh_u37_tok *t) { return (unsigned)(t->w0 >> 62); }
+static inline __attribute__((always_inline)) uint32_t
+tk_dist(const lzmesh_u37_tok *t) { return (uint32_t)t->w1 & 0x3FFFFFFFu; }
+static inline __attribute__((always_inline)) uint32_t
+tk_plit_raw(const lzmesh_u37_tok *t) { return (uint32_t)(t->w1 >> 30) & 0x7FFFFFFFu; }
+static inline __attribute__((always_inline)) uint32_t
+tk_plit(const lzmesh_u37_tok *t) {
+    uint32_t r = tk_plit_raw(t);
+    return ((r & 0x3FFFFFFFu) == 3u && (r >> 30) != 0u) ? 3u : r;
+}
+static inline __attribute__((always_inline)) unsigned
+tk_is_new(const lzmesh_u37_tok *t) { return (unsigned)(t->w1 >> 63); }
+static inline __attribute__((always_inline)) unsigned
+tk_prov_enc(const lzmesh_u37_tok *t) { return (unsigned)((t->w1 >> 61) & 3u); }
+static inline __attribute__((always_inline)) int
+tk_have(const lzmesh_u37_tok *t) { return tk_prov_enc(t) != 0u; }
+static inline __attribute__((always_inline)) int
+tk_pisn(const lzmesh_u37_tok *t) { return tk_prov_enc(t) >= 2u; }
+static inline __attribute__((always_inline)) int
+tk_plen_ne(const lzmesh_u37_tok *t) { return tk_prov_enc(t) == 3u; }
+static inline __attribute__((always_inline)) int
+tk_plen_ge240(const lzmesh_u37_tok *t) {
+    uint32_t r = tk_plit_raw(t);
+    return (r & 0x3FFFFFFFu) == 3u && (r >> 30) != 0u;
+}
+static inline __attribute__((always_inline)) void
+tk_set_litrun(lzmesh_u37_tok *t, uint32_t v) {
+    t->w0 = (t->w0 & ~0x7FFFFFFFull) | (v & 0x7FFFFFFFu);
+}
+static inline __attribute__((always_inline)) void
+tk_set_slot(lzmesh_u37_tok *t, unsigned v) {
+    t->w0 = (t->w0 & ~(3ull << 62)) | ((uint64_t)(v & 3u) << 62);
+}
+static inline __attribute__((always_inline)) void
+tk_set_is_new(lzmesh_u37_tok *t, unsigned v) {
+    t->w1 = (t->w1 & ~(1ull << 63)) | ((uint64_t)(v & 1u) << 63);
+}
+static inline __attribute__((always_inline)) void
+tk_init(lzmesh_u37_tok *t, uint32_t litrun, uint32_t mlen, uint32_t dist,
+        unsigned is_new, unsigned slot, int have, uint32_t plit,
+        uint32_t plen, unsigned pisn) {
+    uint32_t raw = 0u;
+    unsigned enc = 0u;
+    if (have) {
+        raw = plit & 0x7FFFFFFFu;
+        if (raw == 3u && plen >= 240u)
+            raw |= 1u << 30;
+        enc = pisn ? (plen != mlen ? 3u : 2u) : 1u;
+    }
+    t->w0 = (litrun & 0x7FFFFFFFu) | ((uint64_t)(mlen & 0x7FFFFFFFu) << 31)
+        | ((uint64_t)(slot & 3u) << 62);
+    t->w1 = (dist & 0x3FFFFFFFu) | ((uint64_t)raw << 30)
+        | ((uint64_t)enc << 61) | ((uint64_t)(is_new & 1u) << 63);
+}
 
 /* S2: u37_hash3 chain hash retired (MX lane; HINT-FINDER-R2 sec2). */
 
@@ -18917,14 +18989,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 }
             }
             lg4_firsttake9 = 0;
-            toks[ntok].litrun = globrun; /* F1: global run (tiling) */
-            toks[ntok].mlen = clen;
-            toks[ntok].dist = cdist;
-            toks[ntok].is_new = rep ? 0u : 1u;
-            toks[ntok].slot = slot;
-            toks[ntok].plit = pv_have ? pv_lit : 0xFFFFFFFFu; /* WRAW16-PROV */
-            toks[ntok].plen = pv_have ? pv_len : 0u;
-            toks[ntok].pisn = pv_have ? (unsigned)pv_isn : 0u;
+            tk_init(&toks[ntok], globrun, clen, cdist, rep ? 0u : 1u, slot,
+                    pv_have, pv_lit, pv_len, (unsigned)pv_isn);
             ntok++;
             if (rep) {
                 if (level == 1)
@@ -19452,11 +19518,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             free(stored); /* S4 */
             return 0;
         }
-        toks[ntok].litrun = globrun;
-        toks[ntok].mlen = 2u; /* overhang-clamped terminator match */
-        toks[ntok].dist = recent[0];
-        toks[ntok].is_new = 0u;
-        toks[ntok].slot = 0u;
+        tk_init(&toks[ntok], globrun, 2u, recent[0], 0u, 0u, 0, 0u, 0u, 0u);
         ntok++;
     }
     if (ntok == 0u || ntok > size) {
@@ -19896,14 +19958,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 }
             }
             lg4_firsttake = 0;
-            toks[ntok].litrun = globrun; /* F1: global run (tiling) */
-            toks[ntok].mlen = clen;
-            toks[ntok].dist = cdist;
-            toks[ntok].is_new = rep ? 0u : 1u;
-            toks[ntok].slot = slot;
-            toks[ntok].plit = pv_have ? pv_lit : 0xFFFFFFFFu; /* WRAW16-PROV */
-            toks[ntok].plen = pv_have ? pv_len : 0u;
-            toks[ntok].pisn = pv_have ? (unsigned)pv_isn : 0u;
+            tk_init(&toks[ntok], globrun, clen, cdist, rep ? 0u : 1u, slot,
+                    pv_have, pv_lit, pv_len, (unsigned)pv_isn);
             ntok++;
             if (rep)
                 lzmesh_u37_recents_rep(recent, slot);
@@ -20022,11 +20078,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
             return 0;
         }
-        toks[ntok].litrun = globrun;
-        toks[ntok].mlen = 2u; /* overhang-clamped terminator match */
-        toks[ntok].dist = recent[0];
-        toks[ntok].is_new = 0u;
-        toks[ntok].slot = 0u;
+        tk_init(&toks[ntok], globrun, 2u, recent[0], 0u, 0u, 0, 0u, 0u, 0u);
         ntok++;
     }
     if (ntok == 0u || ntok > size) {
@@ -20456,9 +20508,9 @@ static size_t lzmesh_f2_est_total(const uint8_t *lit, size_t li,
         bo_est = (uint32_t)b;
     }
     for (t = 0u; t < ntok; t++) {
-        if (!toks[t].is_new)
+        if (!tk_is_new(&toks[t]))
             continue;
-        bitc[slot % 8u] += lzmesh_u3_sb_of(toks[t].dist);
+        bitc[slot % 8u] += lzmesh_u3_sb_of(tk_dist(&toks[t]));
         slot++;
     }
     if (slot != distc)
@@ -22182,9 +22234,9 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         uint32_t slot = 0u;
         for (t = 0u; t < ntok; t++) {
             unsigned sb;
-            if (!toks[t].is_new)
+            if (!tk_is_new(&toks[t]))
                 continue;
-            sb = lzmesh_u3_sb_of(toks[t].dist);
+            sb = lzmesh_u3_sb_of(tk_dist(&toks[t]));
             bitc[slot % 8u] += sb;
             sufbits[slot % 8u] += sb;
             slot++;
@@ -22282,9 +22334,9 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
         for (t = 0u; t < ntok; t++) {
             unsigned sb, low, bb;
             uint32_t suf, kk;
-            if (!toks[t].is_new)
+            if (!tk_is_new(&toks[t]))
                 continue;
-            lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
+            lzmesh_u4_dist_split_nc(tk_dist(&toks[t]), &sb, &low, &suf);
             kk = slot % 8u;
             for (bb = 0u; bb < sb; bb++) {
                 unsigned p = pos[kk]++;
@@ -22444,26 +22496,18 @@ static size_t lzmesh_u35m_g1_route(uint8_t *dst, size_t dst_capacity,
     for (ti2 = 0u; ti2 < w->ntakes; ti2++) {
         uint32_t pe = (ti2 == 0u) ? 1u
                                   : (w->tpos[ti2 - 1u] + w->tlen[ti2 - 1u]);
-        tk[ti2].litrun = (ti2 == 0u) ? (w->tpos[0u] - 1u)
-                                     : (w->tpos[ti2] - pe + 1u);
-        tk[ti2].mlen = w->tlen[ti2];
-        tk[ti2].dist = 1u;
-        tk[ti2].is_new = 0u;
-        tk[ti2].slot = 0u;
-        tk[ti2].plit = tk[ti2].litrun;
-        tk[ti2].plen = tk[ti2].mlen;
-        tk[ti2].pisn = 0u;
+        tk_init(&tk[ti2],
+                (ti2 == 0u) ? (w->tpos[0u] - 1u)
+                            : (w->tpos[ti2] - pe + 1u),
+                w->tlen[ti2], 1u, 0u, 0u, 1,
+                (ti2 == 0u) ? (w->tpos[0u] - 1u)
+                            : (w->tpos[ti2] - pe + 1u),
+                w->tlen[ti2], 0u);
     }
     if (w->tokc > w->ntakes) {
         uint32_t le = w->tpos[w->ntakes - 1u] + w->tlen[w->ntakes - 1u];
-        tk[w->ntakes].litrun = (uint32_t)size - le;
-        tk[w->ntakes].mlen = 0u;
-        tk[w->ntakes].dist = 1u;
-        tk[w->ntakes].is_new = 0u;
-        tk[w->ntakes].slot = 0u;
-        tk[w->ntakes].plit = tk[w->ntakes].litrun;
-        tk[w->ntakes].plen = 0u;
-        tk[w->ntakes].pisn = 0u;
+        tk_init(&tk[w->ntakes], (uint32_t)size - le, 0u, 1u, 0u, 0u, 1,
+                (uint32_t)size - le, 0u, 0u);
     }
     return lzmesh_g1_emit(dst, dst_capacity, w->litbuf, w->litc,
                           w->tokbuf, w->tokc, w->lenbuf, w->lenc,
@@ -22525,11 +22569,7 @@ static size_t lzmesh_f1_huff_leg(uint8_t *dst, size_t dst_capacity,
             return 0u; /* outside the Apple-traced keep band */
     }
     for (t = 0u; t < ndist; t++) {
-        tk[t].litrun = 0u;
-        tk[t].mlen = 0u;
-        tk[t].dist = dists[t];
-        tk[t].is_new = is_new[t];
-        tk[t].slot = 0u;
+        tk_init(&tk[t], 0u, 0u, dists[t], is_new[t], 0u, 0, 0u, 0u, 0u);
     }
     w = lzmesh_g1_emit(dst, dst_capacity, lit, litn, tok, tokn, lenb_,
                        lenn, dsym, dsymn, tk, ndist, litc, tokc, lenc,
@@ -23955,19 +23995,19 @@ static void lzmesh_h3_term(const lzmesh_u37_tok *toks, size_t ntok,
         return;
     }
     for (t = 0u; t < ntok; t++) {
-        uint32_t run = toks[t].litrun;
+        uint32_t run = tk_litrun(&toks[t]);
         cpos += (size_t)run;
-        if (t + 1u == ntok && toks[t].mlen == 2u
-            && toks[t].is_new == 0u && toks[t].slot == 0u
+        if (t + 1u == ntok && tk_mlen(&toks[t]) == 2u
+            && tk_is_new(&toks[t]) == 0u && tk_slot(&toks[t]) == 0u
             && cpos == size) {
             has = 1;
         } else {
-            cpos += (size_t)toks[t].mlen;
+            cpos += (size_t)tk_mlen(&toks[t]);
         }
     }
     if (has) {
         *n_real = ntok - 1u;
-        *term_run = toks[ntok - 1u].litrun;
+        *term_run = tk_litrun(&toks[ntok - 1u]);
     } else {
         *n_real = ntok;
         *term_run = 0u;
@@ -24116,10 +24156,10 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
     for (i = 0u; i < n_real; i++) {
         size_t pos_new;
         while (ci < wa_tiled_ncut && wa_tiled_cuts[ci] > pos
-               && wa_tiled_cuts[ci] <= pos + (size_t)toks[i].litrun) {
+               && wa_tiled_cuts[ci] <= pos + (size_t)tk_litrun(&toks[i])) {
             size_t cutpos = wa_tiled_cuts[ci++];
             uint32_t trm = (uint32_t)(cutpos - pos);
-            toks[i].litrun -= trm;
+            tk_set_litrun(&toks[i], tk_litrun(&toks[i]) - (trm));
             b[nb].off = off;
             b[nb].bs = cutpos - off;
             b[nb].start = start;
@@ -24130,9 +24170,9 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
             pos = cutpos;
             start = i;
         }
-        pos_new = pos + (size_t)toks[i].litrun + (size_t)toks[i].mlen;
+        pos_new = pos + (size_t)tk_litrun(&toks[i]) + (size_t)tk_mlen(&toks[i]);
         if (ci < wa_tiled_ncut && wa_tiled_cuts[ci] > pos && wa_tiled_cuts[ci] < pos_new
-            && wa_tiled_cuts[ci] >= pos + (size_t)toks[i].litrun) {
+            && wa_tiled_cuts[ci] >= pos + (size_t)tk_litrun(&toks[i])) {
             free(b);
             return 0u; /* cut inside match: decline to stock split */
         }
@@ -24171,12 +24211,12 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
         uint64_t Srec = (nb == 0u) ? 1u : 0u;
         size_t tokb = 0u, lenb = 0u, ti;
         for (ti = start; ti < n_real; ti++) {
-            int nw = toks[ti].is_new ? 1 : 0;
-            uint32_t e = lzmesh_h3_tok_esc(toks[ti].litrun, toks[ti].mlen,
+            int nw = tk_is_new(&toks[ti]) ? 1 : 0;
+            uint32_t e = lzmesh_h3_tok_esc(tk_litrun(&toks[ti]), tk_mlen(&toks[ti]),
                                            nw);
             lenb += e;
             tokb++;
-            Srec += 1u + e + toks[ti].litrun + (nw ? 5u : 0u);
+            Srec += 1u + e + tk_litrun(&toks[ti]) + (nw ? 5u : 0u);
         }
         if (tokb < 16384u && lenb < 16384u) {
             uint32_t tc = 1u + lzmesh_h3_tok_esc(gterm, 2u, 0) + gterm;
@@ -24195,7 +24235,7 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
              * pending fire <9B from size, oracle absorbs; term_cut
              * fills at >=9B stay). */
             if (!term_cut && Srec + tc > (uint64_t)M + 4u
-                && !(toks[n_real - 1u].mlen <= 3u
+                && !(tk_mlen(&toks[n_real - 1u]) <= 3u
                      && Srec - (nb == 0u ? 1u : 0u)
                          < (uint64_t)lzmesh_u3_budget_for((unsigned)nb)
                      && (uint64_t)gterm
@@ -24273,7 +24313,7 @@ static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
  * + src/size/level/f1mid/gterm/n_real/ze pointer + fx_cuts contents
  * + env-gate snapshot + pristine toks[0..n_real) memcmp. Split reads
  * only toks[0..n_real) (every toks[i+1] arm is under i+1<n_real,
- * cost[i+1] proves it) and mutates only toks[i].litrun for i<n_real,
+ * cost[i+1] proves it) and mutates only tk_litrun(&toks[i]) for i<n_real,
  * so restoring cached post toks[0..n_real) + blocks copy + yftwin
  * reproduces the call exactly. Any key mismatch or malloc failure
  * falls through to the stock body untouched. */
@@ -24378,9 +24418,9 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     if (b == NULL || cost == NULL || esc == NULL)
         goto fail;
     for (i = 0u; i < n_real; i++) {
-        int nw = toks[i].is_new ? 1 : 0;
-        esc[i] = lzmesh_h3_tok_esc(toks[i].litrun, toks[i].mlen, nw);
-        cost[i] = 1u + esc[i] + toks[i].litrun
+        int nw = tk_is_new(&toks[i]) ? 1 : 0;
+        esc[i] = lzmesh_h3_tok_esc(tk_litrun(&toks[i]), tk_mlen(&toks[i]), nw);
+        cost[i] = 1u + esc[i] + tk_litrun(&toks[i])
             + (nw ? 5u : 0u);
     }
     /* V-PINS: mid-sea arms (F1 L5 + L9 gated twin). */
@@ -24474,19 +24514,19 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * still runs; its ends face the same T/P algebra). */
             int mse_skip = 0;
             if (level == 5 && r8_mse59
-                && (i != start || toks[i].litrun < 4105u)) {
+                && (i != start || tk_litrun(&toks[i]) < 4105u)) {
                 uint32_t Cb2 = S - (blk == 0u ? 1u : 0u);
                 if (Cb2 >= h2B) {
                     mse_skip = 1;
                 } else {
                     size_t rem2 = (size_t)h2B - (size_t)Cb2;
-                    size_t lr = (size_t)toks[i].litrun;
+                    size_t lr = (size_t)tk_litrun(&toks[i]);
                     if (rem2 > lr || (rem2 < lr && rem2 < 40u)) {
                         mse_skip = 1;
                     } else if (rem2 == lr) {
-                        int p_leg = (!toks[i].is_new
+                        int p_leg = (!tk_is_new(&toks[i])
                                 && rem2 >= (size_t)LZMESH_H3_SPLITMIN)
-                            || (toks[i].is_new && toks[i].mlen == 3u
+                            || (tk_is_new(&toks[i]) && tk_mlen(&toks[i]) == 3u
                                 && rem2 >= 40u
                                 && (uint64_t)Cb2 + 1u + esc[i] + lr + 5u
                                     > (uint64_t)h2M);
@@ -24497,7 +24537,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             }
             if (!mse_skip) {
                 mse_ntend = lzmesh_h3_b64ends(src, pos,
-                    pos + (size_t)toks[i].litrun, mse_tends,
+                    pos + (size_t)tk_litrun(&toks[i]), mse_tends,
                     (size_t)LZMESH_H3_B64END_CAP);
                 mse_t = (mse_ntend > 0u) ? 1 : 0;
             }
@@ -24505,7 +24545,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         /* FIX3: content cuts strictly inside this sea, merged
          * ascending (L1/L5/L9; b64 order preserved when both). */
         if ((r8_mse1 || r8_mse59) && fx_ncut > 0u) {
-            size_t sea_hi = pos + (size_t)toks[i].litrun;
+            size_t sea_hi = pos + (size_t)tk_litrun(&toks[i]);
             size_t fx_c;
             for (fx_c = 0u; fx_c < fx_ncut; fx_c++) {
                 size_t C = fx_cuts[fx_c], at = mse_ntend;
@@ -24523,12 +24563,12 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         /* B3: matching non-fitting NEW seas enter mid-sea cut. */
         if (r8_mse1
             || (r8_mse59
-                && (toks[i].mlen <= 3u
-                    || (toks[i].is_new
-                        && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                && (tk_mlen(&toks[i]) <= 3u
+                    || (tk_is_new(&toks[i])
+                        && tk_mlen(&toks[i]) >= (uint32_t)LZMESH_H3_LSTAR
                         && h2B > S - (blk == 0u ? 1u : 0u)
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
-                            < (size_t)toks[i].litrun
+                            < (size_t)tk_litrun(&toks[i])
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
                             >= (size_t)LZMESH_H3_SPLITMIN
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u)) < 2048u)
@@ -24536,14 +24576,14 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                      * remain<2048 bound (oracle mints mlen>=6
                      * lit>=12857 at remain2945+). Separate leg:
                      * stock leg above unchanged (driver feedback). */
-                    || (level == 5 && toks[i].is_new
-                        && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                        && toks[i].litrun >= 8192u
+                    || (level == 5 && tk_is_new(&toks[i])
+                        && tk_mlen(&toks[i]) >= (uint32_t)LZMESH_H3_LSTAR
+                        && tk_litrun(&toks[i]) >= 8192u
                         && h2B > S - (blk == 0u ? 1u : 0u)
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
                             >= 40u /* WA6-T40 */
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
-                            < (size_t)toks[i].litrun)
+                            < (size_t)tk_litrun(&toks[i]))
                     /* FIX2-D2: NEW mlen>=6 sea lit>=4096 (<8192 WA6
                      * leg above) with prevmlen<=8 + lenb<=32 mints
                      * mid-sea (mut38-e05: mlen7 lit7357 prev5 lenb16
@@ -24553,42 +24593,42 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                      * below already bounds it; mut426-e05 mlen9
                      * lit4058 prev3 lenb8/10 rem3979/2956 mints at
                      * P+remain; no floor in oracle mint traced). */
-                    || (level == 5 && toks[i].is_new
-                        && toks[i].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                    || (level == 5 && tk_is_new(&toks[i])
+                        && tk_mlen(&toks[i]) >= (uint32_t)LZMESH_H3_LSTAR
                         && i > start
-                        && toks[i - 1u].mlen <= 20u /* FIX22-D28: prev band 8->20 (mut999-s101 e05 blk0 prev10 lenb10/8 nextNEW9 lit3021 remain2827/2922 -> sea P-mint; anchors watail/mixseg fail lenb<=32; LG5-A1 prev20 band) */
+                        && tk_mlen(&toks[i - 1u]) <= 20u /* FIX22-D28: prev band 8->20 (mut999-s101 e05 blk0 prev10 lenb10/8 nextNEW9 lit3021 remain2827/2922 -> sea P-mint; anchors watail/mixseg fail lenb<=32; LG5-A1 prev20 band) */
                         && lenb <= 32u
                         && h2B > S - (blk == 0u ? 1u : 0u)
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
                             >= 40u /* WA6-T40 */
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
-                            < (size_t)toks[i].litrun)
-                    || toks[i].litrun > LZMESH_XL_SEACUT
-                    || (toks[i].is_new
-                        && toks[i].litrun > h2B)
+                            < (size_t)tk_litrun(&toks[i]))
+                    || tk_litrun(&toks[i]) > LZMESH_XL_SEACUT
+                    || (tk_is_new(&toks[i])
+                        && tk_litrun(&toks[i]) > h2B)
                     /* WA6-T40: NEW mlen4/5 sea not fitting with
                      * remain>=40 enters (oracle mlen5 rem42 mint
                      * skew blk95; mlen4 rem43 battery mint). */
-                    || (level == 5 && toks[i].is_new
-                        && toks[i].mlen < (uint32_t)LZMESH_H3_LSTAR
-                        && toks[i].mlen > 3u
+                    || (level == 5 && tk_is_new(&toks[i])
+                        && tk_mlen(&toks[i]) < (uint32_t)LZMESH_H3_LSTAR
+                        && tk_mlen(&toks[i]) > 3u
                         && h2B > S - (blk == 0u ? 1u : 0u)
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
                             >= 40u /* WA6-T40 */
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
-                            < (size_t)toks[i].litrun)
+                            < (size_t)tk_litrun(&toks[i]))
                     /* LG6-AREP: REP twin of the WA6 huge-sea leg
                      * (oracle mints REP mlen10 lit32784 remain28591
                      * s18 blk5->6; census: 0 ident e05 arm-cut sites
                      * match the REP leg). */
-                    || (level == 5 && !toks[i].is_new
-                        && toks[i].mlen >= 4u /* LG11-V30: REP mlen4/5 huge-sea mint (s30mix blk5 mlen5; ident REP-sea mlen4/5 all mint) */
-                        && toks[i].litrun >= 8192u
+                    || (level == 5 && !tk_is_new(&toks[i])
+                        && tk_mlen(&toks[i]) >= 4u /* LG11-V30: REP mlen4/5 huge-sea mint (s30mix blk5 mlen5; ident REP-sea mlen4/5 all mint) */
+                        && tk_litrun(&toks[i]) >= 8192u
                         && h2B > S - (blk == 0u ? 1u : 0u)
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
                             >= 40u
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
-                            < (size_t)toks[i].litrun)
+                            < (size_t)tk_litrun(&toks[i]))
                     || (level == 5 && mse_t)
                     || (level == 9 && mse_t)))) {
             int firstcut = 1;
@@ -24605,24 +24645,24 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 } else {
                     remain = (size_t)Bcur - (size_t)Cb;
                     have_rem = 1;
-                    if (remain >= (size_t)toks[i].litrun) {
+                    if (remain >= (size_t)tk_litrun(&toks[i])) {
                         /* sea fits, or == join: no budget cut
                          * (a transition cut below may still fire).
                          * WA7-SEAEQ: REP token at remain==litrun cuts
                          * at take-start (1.5m-e05 ti426: Cb61347
                          * rem1101=lit1101 cn1107; census oracle
                          * remain==lit REP trims 86/86, NEW joins). */
-                        if (remain == (size_t)toks[i].litrun
+                        if (remain == (size_t)tk_litrun(&toks[i])
                             && remain >= (size_t)LZMESH_H3_SPLITMIN
-                            && !toks[i].is_new)
+                            && !tk_is_new(&toks[i]))
                             P = pos + remain;
-                        else if (remain == (size_t)toks[i].litrun
+                        else if (remain == (size_t)tk_litrun(&toks[i])
                             && remain >= 40u /* WA8-PAEQ */
-                            && toks[i].is_new && toks[i].mlen == 3u
+                            && tk_is_new(&toks[i]) && tk_mlen(&toks[i]) == 3u
                             && Cb + 1u
-                                + lzmesh_h3_tok_esc(toks[i].litrun,
-                                                    toks[i].mlen, 1)
-                                + (size_t)toks[i].litrun + 5u > h2M)
+                                + lzmesh_h3_tok_esc(tk_litrun(&toks[i]),
+                                                    tk_mlen(&toks[i]), 1)
+                                + (size_t)tk_litrun(&toks[i]) + 5u > h2M)
                             /* WA8-PAEQ: NEW mlen3 at remain==litrun
                              * with Cb+cn>M mints at take-start
                              * (oracle MINT 10/10 remain>=43 vs
@@ -24651,8 +24691,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     mse_ctend++;
                 if (have_rem && mse_ctend < mse_ntend
                     && mse_tends[mse_ctend]
-                        < pos + (size_t)toks[i].litrun
-                    && pos + (size_t)toks[i].litrun - mse_tends[mse_ctend]
+                        < pos + (size_t)tk_litrun(&toks[i])
+                    && pos + (size_t)tk_litrun(&toks[i]) - mse_tends[mse_ctend]
                         >= 4096u /* exactall-wraw5: sea-remainder guard.
                          * A transition cut landing <4096B before the
                          * sea end splits a block oracle resumes at
@@ -24699,7 +24739,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 b[nb].end = i;
                 b[nb].term_run = (uint32_t)(cutpos - pos);
                 nb++;
-                toks[i].litrun -= (uint32_t)(cutpos - pos);
+                tk_set_litrun(&toks[i], tk_litrun(&toks[i]) - ((uint32_t)(cutpos - pos)));
                 litcut = 1;
                 spcuts++;
                 off = cutpos;
@@ -24716,7 +24756,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 start = i;
             }
         }
-        nwi = toks[i].is_new ? 1 : 0;
+        nwi = tk_is_new(&toks[i]) ? 1 : 0;
         /* P17-PACK S-ESC: esc[i]/cost[i] reuse for uncut toks
          * (tok_esc pure, args identical iff litrun unmutated;
          * sole mutation is the arms cut above; bed cuts=0). */
@@ -24724,11 +24764,11 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             esci = esc[i];
             costi = cost[i];
         } else {
-            esci = lzmesh_h3_tok_esc(toks[i].litrun, toks[i].mlen, nwi);
-            costi = 1u + esci + toks[i].litrun + (nwi ? 5u : 0u);
+            esci = lzmesh_h3_tok_esc(tk_litrun(&toks[i]), tk_mlen(&toks[i]), nwi);
+            costi = 1u + esci + tk_litrun(&toks[i]) + (nwi ? 5u : 0u);
         }
-        pos_new = pos + (size_t)toks[i].litrun
-            + (size_t)toks[i].mlen;
+        pos_new = pos + (size_t)tk_litrun(&toks[i])
+            + (size_t)tk_mlen(&toks[i]);
         if (pos_new <= pos || pos_new > size)
             goto fail;
         rem = size - pos_new;
@@ -24861,7 +24901,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * randmut-081/132 fill via recorded cut elsewhere).
              * L1 stock only (f1mid==0); L5/L9 fill arms untouched. */
             if (S_new + tc <= M + 4u
-                || (!f1mid && level == 1 && toks[i].mlen <= 3u
+                || (!f1mid && level == 1 && tk_mlen(&toks[i]) <= 3u
                     && S_new - (blk == 0u ? 1u : 0u) < h2B
                     && rem - ((size_t)h2B
                               - (S_new - (blk == 0u ? 1u : 0u))) <= 32u)) {
@@ -24937,10 +24977,10 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * desertend blk1 site patched==oracle. */
                 int edge_fall = (blk <= 3u && Cb < Bcur
                     && rem > (size_t)Bcur - (size_t)Cb) ? 1 : 0; /* FIX10-D16: blk2 twin (mut514-MIN e05 mlen6 rem30966 remain30736 -> fill P+remain=119802; blk5 mix384 pin keeps take-end). FIX20-D26: blk3 twin (mut731 e05 blk3 mlen4 rem31728/3750 remain3745 edge1 -> fill P+remain / absorb-all stub5; census ident longfire=0 at all blk, blk3 ident sites rem>=32768 no-fire) */
-                if (toks[n_real - 1u].mlen > 3u && !edge_fall
+                if (tk_mlen(&toks[n_real - 1u]) > 3u && !edge_fall
                     && (rem < (size_t)LZMESH_H3_SPLITMIN
                         || ((rem < 32768u
-                             || toks[n_real - 1u].mlen >= 32u)
+                             || tk_mlen(&toks[n_real - 1u]) >= 32u)
                             && lzmesh_take_end_edge(src, size, pos_new,
                                                     ze)))) {
                     /* LONG last take: baseline framing (no subdiv). */
@@ -25025,7 +25065,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                      * (mut418 prefix scan: join tail<=16, split
                      * >=17 at mlen10; scoped to edge_fall sites). */
                     if ((size - cutpos < 37u
-                        && toks[n_real - 1u].mlen <= 3u)
+                        && tk_mlen(&toks[n_real - 1u]) <= 3u)
                         || (edge_fall && size - cutpos <= 16u)
                         /* FIX44-D44: blk1 stub absorb (traced MIN
                          * e05: last take mlen3@29738, blk1 Cb49
@@ -25036,7 +25076,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                          * exact at Cb49/50/55/62 lenb0 (102/103/
                          * 108/115) and Cb156/146 lenb1 (81/71).
                          * blk==1 only; blk0 <37 leg (D7) kept. */
-                        || (blk == 1u && toks[n_real - 1u].mlen <= 3u
+                        || (blk == 1u && tk_mlen(&toks[n_real - 1u]) <= 3u
                             && (size - cutpos) + 128u * (size_t)lenb
                                 <= (size_t)Cb + 53u)) {
                         if (nb + 1u >= cap) {
@@ -25364,20 +25404,20 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * from the final token: P=plit+7+[(plit==3)
              * && plen>=240] (graft-measured NEW; cf. final cn). */
             uint32_t cn_max = cn;
-            uint32_t lit_next = toks[i + 1u].litrun;
-            if ((level == 1 || level == 5 || level == 9) && toks[i + 1u].pisn
-                && toks[i + 1u].plit != 0xFFFFFFFFu
-                && (toks[i + 1u].plit != toks[i + 1u].litrun
-                    || toks[i + 1u].plen != toks[i + 1u].mlen
-                    || toks[i + 1u].plit == 1u || toks[i + 1u].plit == 3u
-                    || !toks[i + 1u].is_new)) { /* FIX13-D19: first-hit
+            uint32_t lit_next = tk_litrun(&toks[i + 1u]);
+            if ((level == 1 || level == 5 || level == 9) && tk_pisn(&toks[i + 1u])
+                && tk_have(&toks[i + 1u])
+                && (tk_plit(&toks[i + 1u]) != tk_litrun(&toks[i + 1u])
+                    || tk_plen_ne(&toks[i + 1u])
+                    || tk_plit(&toks[i + 1u]) == 1u || tk_plit(&toks[i + 1u]) == 3u
+                    || !tk_is_new(&toks[i + 1u]))) { /* FIX13-D19: first-hit
                     * NEW candidate priced even when lazy settles on
                     * the same-shape REP token (s401-wrraw3 e05 blk0:
                     * S+cn=M-2 joins, S+cn_prosp=M+2 cuts; oracle cuts) */
-                cn_max = toks[i + 1u].plit + 7u
-                    + (toks[i + 1u].plit == 3u
-                       && toks[i + 1u].plen >= 240u);
-                lit_next = toks[i + 1u].plit; /* WRAW16-PROV prosp. */
+                cn_max = tk_plit(&toks[i + 1u]) + 7u
+                    + (tk_plit(&toks[i + 1u]) == 3u
+                       && tk_plen_ge240(&toks[i + 1u]));
+                lit_next = tk_plit(&toks[i + 1u]); /* WRAW16-PROV prosp. */
             }
             uint32_t Cb_new = S_new - (blk == 0u ? 1u : 0u);
             int cut = 0;
@@ -25389,7 +25429,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * gate). Verbatim condition. */
                 if (l1mid && Cb_new < B
                     && (size_t)B - (size_t)Cb_new
-                        < (size_t)toks[i + 1u].litrun
+                        < (size_t)tk_litrun(&toks[i + 1u])
                     && (size_t)B - (size_t)Cb_new
                         >= (size_t)LZMESH_YQUAD_L1REMAIN)
                     seacut = 1;
@@ -25423,30 +25463,30 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * (oracle mints NEW mlen5 rem42, mlen13 rem2945). */
                 if (f1mid && level == 5 && Cb_new < B
                     && (size_t)B - (size_t)Cb_new
-                        < (size_t)toks[i + 1u].litrun
+                        < (size_t)tk_litrun(&toks[i + 1u])
                     && (size_t)B - (size_t)Cb_new >= 40u /* WA6-T40 */
-                    && (toks[i + 1u].mlen <= 3u
-                        || (toks[i + 1u].is_new
-                            && toks[i + 1u].mlen < (uint32_t)LZMESH_H3_LSTAR)
-                        || (toks[i + 1u].is_new
-                            && toks[i + 1u].litrun > B)
-                        || (toks[i + 1u].is_new
-                            && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                    && (tk_mlen(&toks[i + 1u]) <= 3u
+                        || (tk_is_new(&toks[i + 1u])
+                            && tk_mlen(&toks[i + 1u]) < (uint32_t)LZMESH_H3_LSTAR)
+                        || (tk_is_new(&toks[i + 1u])
+                            && tk_litrun(&toks[i + 1u]) > B)
+                        || (tk_is_new(&toks[i + 1u])
+                            && tk_mlen(&toks[i + 1u]) >= (uint32_t)LZMESH_H3_LSTAR
                             && ((size_t)B - (size_t)Cb_new < 2048u /* WRAW18-SEACUT: mirror sea-entry bound */
-                                || (toks[i + 1u].litrun >= 8192u
-                                    && (toks[i].mlen <= 8u /* WRAW6-SEA8 */
-                                        || ((lenb <= 32u || toks[i + 1u].litrun >= 49152u) && toks[i].mlen <= 511u) /* FIX19-D25 + FIX47-D47: lit>=49152 arm for prev21..511 (MIN prev350 lenb36 nextNEW8 lit53290 rem48738 Cb13710; ORIG prev214 lenb145 lit60735 rem27016 -- oracle sea-mints P=pos+rem, stock max-arm cut-before at take-end; anchors watail/mixseg lit<49152 fail; scan 543 ident e05 sole fires D47) */
-                                        || (toks[i].mlen <= 20u
-                                            && (lenb <= 32u || toks[i + 1u].litrun >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))))) /* exactall-wraw5: lenb<=32 gate -> lit>=49152. Traced raw3 s00 i9840: prevmlen8 lenb494, next sea lit50979 rem33946 -- oracle appends + P-cuts mid-sea@730900, lenb band cut before sea. mixseg384k anchor (prev10 lit32812) oracle cuts before sea: threshold 49152 keeps pin230308 exact (32768 variant changed mixseg to 230321). Census gains retained 54/54, TierA 240/240. */
+                                || (tk_litrun(&toks[i + 1u]) >= 8192u
+                                    && (tk_mlen(&toks[i]) <= 8u /* WRAW6-SEA8 */
+                                        || ((lenb <= 32u || tk_litrun(&toks[i + 1u]) >= 49152u) && tk_mlen(&toks[i]) <= 511u) /* FIX19-D25 + FIX47-D47: lit>=49152 arm for prev21..511 (MIN prev350 lenb36 nextNEW8 lit53290 rem48738 Cb13710; ORIG prev214 lenb145 lit60735 rem27016 -- oracle sea-mints P=pos+rem, stock max-arm cut-before at take-end; anchors watail/mixseg lit<49152 fail; scan 543 ident e05 sole fires D47) */
+                                        || (tk_mlen(&toks[i]) <= 20u
+                                            && (lenb <= 32u || tk_litrun(&toks[i + 1u]) >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))))) /* exactall-wraw5: lenb<=32 gate -> lit>=49152. Traced raw3 s00 i9840: prevmlen8 lenb494, next sea lit50979 rem33946 -- oracle appends + P-cuts mid-sea@730900, lenb band cut before sea. mixseg384k anchor (prev10 lit32812) oracle cuts before sea: threshold 49152 keeps pin230308 exact (32768 variant changed mixseg to 230321). Census gains retained 54/54, TierA 240/240. */
                         /* LG6-AREP: REP twin (prediction mirrors the
                          * sea-entry REP leg; prevmlen/lenb band as
                          * LG5-A1). */
-                        || (!toks[i + 1u].is_new
-                            && toks[i + 1u].mlen >= 4u /* LG11-V30: REP twin mirror */
-                            && toks[i + 1u].litrun >= 8192u
-                            && (toks[i].mlen <= 5u
-                                || (toks[i].mlen <= 20u
-                                    && (lenb <= 32u || toks[i + 1u].litrun >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))) || (toks[i + 1u].is_new && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR && toks[i + 1u].litrun >= 8192u && toks[i].mlen >= 512u /* FIX10-D16: prev-huge mint (mut514-e05 prev7412 lenb184 nextNEW30 lit48516 remain14933 -> sea P-mint@214240; anchors prev41 watail / prev10 mixseg stay cut-before). FIX12-D18: band widened 4096->512 (mut637-e05 prev814 lit39123 nextNEW14 lit40210 remain6990 + MIN prev1120 lit22611 next30 lit40066 remain39821 -> sea P-mint; anchors prev41/prev10 unchanged) */))) /* WA6-B3PM + LG5-A1 + LG6-AREP; exactall-wraw5: REP twin lenb -> lit>=49152 (il370 i3285 prev7 lenb47 sea lit70013 REP, oracle appends+P-cuts@182703 rem12328; mixseg pin preserved at 49152) */
+                        || (!tk_is_new(&toks[i + 1u])
+                            && tk_mlen(&toks[i + 1u]) >= 4u /* LG11-V30: REP twin mirror */
+                            && tk_litrun(&toks[i + 1u]) >= 8192u
+                            && (tk_mlen(&toks[i]) <= 5u
+                                || (tk_mlen(&toks[i]) <= 20u
+                                    && (lenb <= 32u || tk_litrun(&toks[i + 1u]) >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))) || (tk_is_new(&toks[i + 1u]) && tk_mlen(&toks[i + 1u]) >= (uint32_t)LZMESH_H3_LSTAR && tk_litrun(&toks[i + 1u]) >= 8192u && tk_mlen(&toks[i]) >= 512u /* FIX10-D16: prev-huge mint (mut514-e05 prev7412 lenb184 nextNEW30 lit48516 remain14933 -> sea P-mint@214240; anchors prev41 watail / prev10 mixseg stay cut-before). FIX12-D18: band widened 4096->512 (mut637-e05 prev814 lit39123 nextNEW14 lit40210 remain6990 + MIN prev1120 lit22611 next30 lit40066 remain39821 -> sea P-mint; anchors prev41/prev10 unchanged) */))) /* WA6-B3PM + LG5-A1 + LG6-AREP; exactall-wraw5: REP twin lenb -> lit>=49152 (il370 i3285 prev7 lenb47 sea lit70013 REP, oracle appends+P-cuts@182703 rem12328; mixseg pin preserved at 49152) */
                     seacut = 1;
                 /* FIX2-D2: prediction mirror of sea-entry leg above
                  * (NEW mlen>=6, lit>=4096, prevmlen<=8, lenb<=32,
@@ -25457,10 +25497,10 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     && (size_t)B - (size_t)Cb_new >= 2048u
                     && (size_t)B - (size_t)Cb_new >= 40u
                     && (size_t)B - (size_t)Cb_new
-                        < (size_t)toks[i + 1u].litrun
-                    && toks[i + 1u].is_new
-                    && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
-                    && toks[i].mlen <= 20u && lenb <= 32u) /* FIX22-D28: prediction mirror of sea-entry prev band 8->20 (mut999-s101 e05 blk0: prev10 lenb10/8 remain2827/2922, stock max-arm cut before sea, oracle sea P-mint@23015/22929) */
+                        < (size_t)tk_litrun(&toks[i + 1u])
+                    && tk_is_new(&toks[i + 1u])
+                    && tk_mlen(&toks[i + 1u]) >= (uint32_t)LZMESH_H3_LSTAR
+                    && tk_mlen(&toks[i]) <= 20u && lenb <= 32u) /* FIX22-D28: prediction mirror of sea-entry prev band 8->20 (mut999-s101 e05 blk0: prev10 lenb10/8 remain2827/2922, stock max-arm cut before sea, oracle sea P-mint@23015/22929) */
                     seacut = 1;
                 /* WA6-B3PM: widened leg gated on anchor-token
                  * mlen<=5 (oracle census7+battery e05/e09 mlen>=6
@@ -25496,14 +25536,14 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     && lzmesh_yf_l9cut_on()
                     && Cb_new < B
                     && (size_t)B - (size_t)Cb_new
-                        < (size_t)toks[i + 1u].litrun
+                        < (size_t)tk_litrun(&toks[i + 1u])
                     && (size_t)B - (size_t)Cb_new
                         >= (size_t)LZMESH_H3_SPLITMIN
-                    && (toks[i + 1u].mlen <= 3u
-                        || (toks[i + 1u].is_new
-                            && toks[i + 1u].litrun > B)
-                        || (toks[i + 1u].is_new
-                            && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                    && (tk_mlen(&toks[i + 1u]) <= 3u
+                        || (tk_is_new(&toks[i + 1u])
+                            && tk_litrun(&toks[i + 1u]) > B)
+                        || (tk_is_new(&toks[i + 1u])
+                            && tk_mlen(&toks[i + 1u]) >= (uint32_t)LZMESH_H3_LSTAR
                             && (size_t)B - (size_t)Cb_new < 1280u)))
                     seacut = 1;
                 /* P17-PACK S-SPLITSKIP count: YF-twin condition sans
@@ -25519,14 +25559,14 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                     && Cb_new < B
                     && lzmesh_yf_l9cut_on()
                     && (size_t)B - (size_t)Cb_new
-                        < (size_t)toks[i + 1u].litrun
+                        < (size_t)tk_litrun(&toks[i + 1u])
                     && (size_t)B - (size_t)Cb_new
                         >= (size_t)LZMESH_H3_SPLITMIN
-                    && (toks[i + 1u].mlen <= 3u
-                        || (toks[i + 1u].is_new
-                            && toks[i + 1u].litrun > B)
-                        || (toks[i + 1u].is_new
-                            && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR
+                    && (tk_mlen(&toks[i + 1u]) <= 3u
+                        || (tk_is_new(&toks[i + 1u])
+                            && tk_litrun(&toks[i + 1u]) > B)
+                        || (tk_is_new(&toks[i + 1u])
+                            && tk_mlen(&toks[i + 1u]) >= (uint32_t)LZMESH_H3_LSTAR
                             && (size_t)B - (size_t)Cb_new < 1280u)))
                     yf++;
             }
@@ -25536,17 +25576,17 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * Census: MINT 10/10 remain>=43, CUTBEFORE 4/4 <=36. */
             if (!seacut && Cb_new < B
                 && (size_t)B - (size_t)Cb_new
-                    == (size_t)toks[i + 1u].litrun
+                    == (size_t)tk_litrun(&toks[i + 1u])
                 && (size_t)B - (size_t)Cb_new >= 40u
-                && toks[i + 1u].is_new && toks[i + 1u].mlen == 3u
+                && tk_is_new(&toks[i + 1u]) && tk_mlen(&toks[i + 1u]) == 3u
                 && Cb_new + cn > M)
                 seacut = 1;
             if (!seacut && Cb_new < B
                 && (size_t)B - (size_t)Cb_new
-                    == (size_t)toks[i + 1u].litrun
+                    == (size_t)tk_litrun(&toks[i + 1u])
                 && (size_t)B - (size_t)Cb_new
                     >= (size_t)LZMESH_H3_SPLITMIN
-                && !toks[i + 1u].is_new && toks[i + 1u].mlen <= 3u) /* FIX19-D25: WA7-SEAEQ REP remain==lit mirror (s503-wril632 ORIG e05 blk2: Cb30397 rem32051==lit32051 REP2, oracle mints at take-start@116434; stock FIX14 eq arm S+cnmax==M cuts before sea; WA8-PAEQ2 twin covers NEW mlen3 only) */
+                && !tk_is_new(&toks[i + 1u]) && tk_mlen(&toks[i + 1u]) <= 3u) /* FIX19-D25: WA7-SEAEQ REP remain==lit mirror (s503-wril632 ORIG e05 blk2: Cb30397 rem32051==lit32051 REP2, oracle mints at take-start@116434; stock FIX14 eq arm S+cnmax==M cuts before sea; WA8-PAEQ2 twin covers NEW mlen3 only) */
                 seacut = 1;
             /* exact5 B2: Apple spans take-end cuts at zero-run edges
              * (M-000001 E05/E09 block0 262144 = take-@1 end = run#1
@@ -25556,12 +25596,12 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             /* WA8-PMB: overshoot join (oracle JOIN-over events
              * 8/8: NEW, over 1..4, Cb+lit<=B, R>L or mlen>=40&R>=1;
              * 0 fires on CUTBEFORE/MINT in boundcensus). */
-            int pmb_join = (toks[i + 1u].is_new
+            int pmb_join = (tk_is_new(&toks[i + 1u])
                 && Cb_new + cn > M && Cb_new + cn <= M + 4u
                 && (size_t)Cb_new + (size_t)lit_next < B /* FIX33-D39: pmb lit gate strict (was <=B; FIX16-D22 prosp lit kept): oracle cuts at Cb+plit==B (D39 ORIG blk33 Cb62447 plit1 S+cnmax=M+1; s56-wrtwq311 blk46 Cb62447 plit1; FIX14 eq arm cuts the same sum); ident pmb joins all Cb+plit<=B-1 (harvest 31/31); s205 Cb+plit=B+2 still fails */
                 && ((size_t)B - (size_t)Cb_new
-                        > (size_t)toks[i + 1u].litrun
-                    || (toks[i + 1u].mlen >= 40u
+                        > (size_t)tk_litrun(&toks[i + 1u])
+                    || (tk_mlen(&toks[i + 1u]) >= 40u
                         && (size_t)B - (size_t)Cb_new >= 1u))) ? 1 : 0;
             /* PERFOPT11: Cb>=B first (pure reorder: stock first
              * condition is false there regardless of hit value, so
@@ -25576,22 +25616,22 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             } else if (!seacut && !pmb_join && S_new + cn_max > M) {
                 cut = 1;
             } else if (!seacut && level == 5
-                && (size_t)Cb_new + (size_t)toks[i + 1u].litrun == (size_t)B - 1u
-                && toks[i + 1u].litrun == 1u /* FIX33-D39: VTK5 bed lit1/cn7/Cb=B-2 (s46alpha blk8 Cb62446 cn7 nlit1); D39 MIN lit2/cn8/Cb=B-3 oracle joins (cut after next tok via max arm) */
+                && (size_t)Cb_new + (size_t)tk_litrun(&toks[i + 1u]) == (size_t)B - 1u
+                && tk_litrun(&toks[i + 1u]) == 1u /* FIX33-D39: VTK5 bed lit1/cn7/Cb=B-2 (s46alpha blk8 Cb62446 cn7 nlit1); D39 MIN lit2/cn8/Cb=B-3 oracle joins (cut after next tok via max arm) */
                 && S_new + cn == M - 1u
-                && toks[i + 1u].is_new && toks[i].is_new
-                && toks[i].mlen <= 7u
-                && toks[i + 1u].mlen >= 4u && toks[i + 1u].mlen <= 6u
-                && toks[i + 1u].dist >= 2048u && toks[i + 1u].dist < 8192u
+                && tk_is_new(&toks[i + 1u]) && tk_is_new(&toks[i])
+                && tk_mlen(&toks[i]) <= 7u
+                && tk_mlen(&toks[i + 1u]) >= 4u && tk_mlen(&toks[i + 1u]) <= 6u
+                && tk_dist(&toks[i + 1u]) >= 2048u && tk_dist(&toks[i + 1u]) < 8192u
                 && tokb >= 8192u && lenb <= 512u) {
                 /* LG11-VTK5: sum-1 equality arm (s46alpha blk8).
                  * 660 ident sig events FP0 (3 tiers, last-iter). */
                 cut = 1;
-            } else if (!seacut && !pmb_join && !toks[i + 1u].is_new
-                && !(toks[i + 1u].plit != 0xFFFFFFFFu && toks[i + 1u].pisn) /* WRAW17-REPFRESH: prov NEW joins */
-                && tokb >= 9000u && tokb <= 10000u && lenb <= 1000u && toks[i + 1u].dist != 1u && toks[i + 1u].litrun >= 1u
+            } else if (!seacut && !pmb_join && !tk_is_new(&toks[i + 1u])
+                && !(tk_have(&toks[i + 1u]) && tk_pisn(&toks[i + 1u])) /* WRAW17-REPFRESH: prov NEW joins */
+                && tokb >= 9000u && tokb <= 10000u && lenb <= 1000u && tk_dist(&toks[i + 1u]) != 1u && tk_litrun(&toks[i + 1u]) >= 1u
                 && S_new + cn + 5u
-                    + lzmesh_h3_tok_esc(toks[i + 1u].litrun, toks[i + 1u].mlen, 1)
+                    + lzmesh_h3_tok_esc(tk_litrun(&toks[i + 1u]), tk_mlen(&toks[i + 1u]), 1)
                     - esc[i + 1u] > M) {
                 /* exactall-wraw7 REP-FRESH: projected fresh-block cost
                  * (recents reset {1,1,1,1}) for REP-next tokens: oracle
@@ -25611,16 +25651,16 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                      * fires for NEW anchors with lenb>=32 (census
                      * s03/s13/s21/s46 cuts vs s30/s53 lenb<=22 and
                      * s00blk9/s02blk5 REP-anchor joins). */
-                    || (level == 5 && !toks[i + 1u].is_new
+                    || (level == 5 && !tk_is_new(&toks[i + 1u])
                         && ((blk == 0u && Cb_new == B - 1u)
-                            || (lenb >= 4096u && !toks[i].is_new)
-                            || (toks[i + 1u].mlen == 2u && lenb >= 90u && toks[i + 1u].dist >= 400u))) /* WA11-PMY2REP */
-                    || (level == 5 && toks[i + 1u].is_new
-                        && toks[i].is_new && lenb >= 32u
-                        && toks[i + 1u].dist >= 2048u
-                        && (toks[i + 1u].mlen <= 6u || Cb_new < B - 1u)) /* LG8-PROSP-NEW gates (census pure cuts s03/s21 nlen6, s13 dB-2; html8m nf joins blk7/27/44/47 dB-1 nlen>=12) */
-                    || (toks[i + 1u].mlen < LZMESH_H3_LSTAR
-                        && toks[i + 1u].is_new))) { /* LG3-VE1c */
+                            || (lenb >= 4096u && !tk_is_new(&toks[i]))
+                            || (tk_mlen(&toks[i + 1u]) == 2u && lenb >= 90u && tk_dist(&toks[i + 1u]) >= 400u))) /* WA11-PMY2REP */
+                    || (level == 5 && tk_is_new(&toks[i + 1u])
+                        && tk_is_new(&toks[i]) && lenb >= 32u
+                        && tk_dist(&toks[i + 1u]) >= 2048u
+                        && (tk_mlen(&toks[i + 1u]) <= 6u || Cb_new < B - 1u)) /* LG8-PROSP-NEW gates (census pure cuts s03/s21 nlen6, s13 dB-2; html8m nf joins blk7/27/44/47 dB-1 nlen>=12) */
+                    || (tk_mlen(&toks[i + 1u]) < LZMESH_H3_LSTAR
+                        && tk_is_new(&toks[i + 1u])))) { /* LG3-VE1c */
                 /* LG3-VE1b (E clusters s29/s28/s66 e01, s44 e05): at
                  * Cb==B-1 the prospective cut fires for any next token
                  * with litrun>=1 at L1; at L5 only REP-next with
@@ -25830,7 +25870,7 @@ static void lzmesh_probe_needs(const lzmesh_u37_tok *toks, size_t start,
      * exact tok_esc prescans cost ~4% ST dense, measured). The bound
      * is >= every probe's actual esc writes (same legs). */
     for (t = start; t < end; t++)
-        lit += toks[t].litrun;
+        lit += tk_litrun(&toks[t]);
     if (lzmesh_mt_nonfirst && off == 0u && end > start)
         lit += 1u; /* probe's mt byte0 adjustment */
     lit += term_run;
@@ -25942,12 +25982,12 @@ static int lzmesh_h3_probe(const uint8_t *src,
         bitc[k] = 0u;
     dslot = 0u;
     for (t = start; t < end; t++) {
-        uint32_t run = toks[t].litrun;
+        uint32_t run = tk_litrun(&toks[t]);
         if (lzmesh_mt_nonfirst && t == start && off == 0u)
             run += 1u; /* PERFMT2: chunk byte0 is a real literal (no pre-emit) */
-        uint32_t mlen = toks[t].mlen;
-        uint32_t dist = toks[t].dist;
-        int nw = toks[t].is_new ? 1 : 0;
+        uint32_t mlen = tk_mlen(&toks[t]);
+        uint32_t dist = tk_dist(&toks[t]);
+        int nw = tk_is_new(&toks[t]) ? 1 : 0;
         unsigned lit_f;
         uint32_t mc, ms, u;
         for (u = 0u; u < run; u++) {
@@ -26001,7 +26041,7 @@ static int lzmesh_h3_probe(const uint8_t *src,
                 return 0;
             cpos += (size_t)mlen;
         } else {
-            unsigned slot = toks[t].slot;
+            unsigned slot = tk_slot(&toks[t]);
             if (slot > 2u || mlen < 2u)
                 return 0;
             mc = mlen - 2u;
@@ -26377,9 +26417,9 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
             ctx->sbb = (distc == 0u) ? NULL : (uint8_t *)malloc(distc);
         for (t = start; t < end; t++) {
             unsigned sb;
-            if (!toks[t].is_new)
+            if (!tk_is_new(&toks[t]))
                 continue;
-            sb = lzmesh_u3_sb_of(toks[t].dist);
+            sb = lzmesh_u3_sb_of(tk_dist(&toks[t]));
             if (ctx != NULL && ctx->sbb != NULL && slot < distc)
                 ctx->sbb[slot] = (uint8_t)sb;
             bitc[slot % 8u] += sb;
@@ -26611,13 +26651,13 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
         for (t = start; t < end; t++) {
             unsigned sb, low;
             uint32_t suf, kk;
-            if (!toks[t].is_new)
+            if (!tk_is_new(&toks[t]))
                 continue;
             /* P17-PACK S-SBSTASH: sb stashed by measure; derive
              * (low,suf) without sb_of (split_nc body sans clz).
              * Guards fall back to split_nc (fail-safe). */
             if (ctx != NULL && ctx->sbb != NULL && slot < distc) {
-                uint32_t d = toks[t].dist;
+                uint32_t d = tk_dist(&toks[t]);
                 uint32_t base;
                 uint32_t tt;
                 sb = ctx->sbb[slot];
@@ -26626,7 +26666,7 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
                 low = (unsigned)(tt & 7u);
                 suf = tt >> 3;
             } else {
-                lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
+                lzmesh_u4_dist_split_nc(tk_dist(&toks[t]), &sb, &low, &suf);
             }
             kk = slot % 8u;
             /* P2-bitio: identical bit-OR via u35_put (was inline loop). */
@@ -26981,19 +27021,19 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                 loc_rec[2] = dec_rec[2];
                 loc_rec[3] = dec_rec[3];
                 for (tt = blks[i].start; tt < blks[i].end; tt++) {
-                    if (toks[tt].is_new) {
+                    if (tk_is_new(&toks[tt])) {
                         if (level == 1)
-                            loc_rec[0] = toks[tt].dist;
+                            loc_rec[0] = tk_dist(&toks[tt]);
                         else
                             lzmesh_u37_recents_push(loc_rec,
-                                                    toks[tt].dist);
+                                                    tk_dist(&toks[tt]));
                     } else {
-                        unsigned slot = toks[tt].slot;
+                        unsigned slot = tk_slot(&toks[tt]);
                         if (slot > 3u)
                             break;
-                        if (toks[tt].dist == loc_rec[slot]) {
+                        if (tk_dist(&toks[tt]) == loc_rec[slot]) {
                             if (level == 1)
-                                loc_rec[0] = toks[tt].dist;
+                                loc_rec[0] = tk_dist(&toks[tt]);
                             else
                                 lzmesh_u37_recents_rep(loc_rec, slot);
                         } else if (level == 9 || lzmesh_mt_nonfirst) {
@@ -27018,14 +27058,14 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                 if (!bad || (level != 9 && !lzmesh_mt_nonfirst)) {
                     /* Stock decline (non-L9, or corrupt slot). */
                     unsigned slot = (tt < blks[i].end
-                                     && !toks[tt].is_new)
-                        ? toks[tt].slot : 0u;
+                                     && !tk_is_new(&toks[tt]))
+                        ? tk_slot(&toks[tt]) : 0u;
                     (void)slot;
                     if (lzmesh_f1_dbg_on())
                         LZMESH_TRACE(stderr,
                                 "F1DBG multi REPBAD b%u t=%u d=%u slot=%u rec=%u\n",
                                 (unsigned)i, (unsigned)tt,
-                                (tt < blks[i].end) ? toks[tt].dist : 0u,
+                                (tt < blks[i].end) ? tk_dist(&toks[tt]) : 0u,
                                 slot,
                                 (slot <= 3u) ? loc_rec[slot] : 0u);
                     if (rep_bad != NULL)
@@ -27034,8 +27074,8 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                     return 0u;
                 }
                 /* L9 rewrite: REP->NEW (dist/len kept), re-probe. */
-                ((lzmesh_u37_tok *)toks)[t].is_new = 1u;
-                ((lzmesh_u37_tok *)toks)[t].slot = 0u;
+                tk_set_is_new(&((lzmesh_u37_tok *)toks)[t], 1u);
+                tk_set_slot(&((lzmesh_u37_tok *)toks)[t], 0u);
                 /* Memo invalid: saved pre-rewrite outs/lanes.
                  * Force loop-2 stock re-probe from rewritten
                  * takes (lanes still freed at return). */
@@ -27044,7 +27084,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                 if (lzmesh_f1_dbg_on())
                     LZMESH_TRACE(stderr,
                             "F1DBG multi REPNEW b%u t=%u d=%u\n",
-                            (unsigned)i, (unsigned)t, toks[t].dist);
+                            (unsigned)i, (unsigned)t, tk_dist(&toks[t]));
                 is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
                                           blks[i].end, blks[i].term_run,
                                           blks[i].off, blks[i].bs,
@@ -27296,9 +27336,9 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                     for (t = blks[i].start; t < blks[i].end; t++) {
                         unsigned sb, low, bb;
                         uint32_t suf, kk;
-                        if (!toks[t].is_new)
+                        if (!tk_is_new(&toks[t]))
                             continue;
-                        lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low,
+                        lzmesh_u4_dist_split_nc(tk_dist(&toks[t]), &sb, &low,
                                              &suf);
                         kk = slot % 8u;
                         for (bb = 0u; bb < sb; bb++) {
@@ -27322,11 +27362,11 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                             continue;
                         for (tt = blks[i].start; tt < blks[i].end;
                              tt++) {
-                            if (!toks[tt].is_new)
+                            if (!tk_is_new(&toks[tt]))
                                 continue;
                             if (ss2 % 8u == k)
                                 bc += lzmesh_u3_sb_of(
-                                    toks[tt].dist);
+                                    tk_dist(&toks[tt]));
                             ss2++;
                         }
                         if (posb[k] != bc) {
@@ -27403,8 +27443,8 @@ static int p15_p0_fire(const lzmesh_u37_tok *toks, size_t ntok,
     size_t cur = 1u, d = 0u, k;
     size_t st = 0u, en = 1u;
     if (ntok > 0u) {
-        st = cur + (size_t)toks[0].litrun;
-        en = st + (size_t)toks[0].mlen;
+        st = cur + (size_t)tk_litrun(&toks[0]);
+        en = st + (size_t)tk_mlen(&toks[0]);
     }
     for (k = 0u; k < ncut; k++) {
         size_t c = p15_p0_cut_at(s, k);
@@ -27414,8 +27454,8 @@ static int p15_p0_fire(const lzmesh_u37_tok *toks, size_t ntok,
             d++;
             cur = en;
             if (d < ntok) {
-                st = cur + (size_t)toks[d].litrun;
-                en = st + (size_t)toks[d].mlen;
+                st = cur + (size_t)tk_litrun(&toks[d]);
+                en = st + (size_t)tk_mlen(&toks[d]);
             } else {
                 st = (size_t)-1;
                 en = (size_t)-1;
@@ -27482,12 +27522,12 @@ static void lzmesh_gap_geometry(const lzmesh_u37_tok *toks, size_t ntok,
                                 size_t *best_off_out) {
     size_t cur = 1u, d, best_off = 0u, best_len = 0u;
     for (d = 0u; d < ntok; d++) {
-        size_t gap = (size_t)toks[d].litrun;
+        size_t gap = (size_t)tk_litrun(&toks[d]);
         if (gap > best_len) {
             best_len = gap;
             best_off = cur - 1u;
         }
-        cur += gap + (size_t)toks[d].mlen;
+        cur += gap + (size_t)tk_mlen(&toks[d]);
     }
     if (size + 1u > cur && size + 1u - cur > best_len) {
         best_len = size + 1u - cur;
@@ -27571,7 +27611,7 @@ static void lzmesh_wa103_probe(const uint8_t *src, size_t size,
     return;
 #endif
     for (d = 0u; d < ntok; d++) {
-        size_t gap = (size_t)toks[d].litrun;
+        size_t gap = (size_t)tk_litrun(&toks[d]);
         if (gap > 65536u)
             ng++;
         if (gap > best_len) {
@@ -27579,7 +27619,7 @@ static void lzmesh_wa103_probe(const uint8_t *src, size_t size,
             best_off = cur - 1u;
             best_istail = 0;
         }
-        cur += gap + (size_t)toks[d].mlen;
+        cur += gap + (size_t)tk_mlen(&toks[d]);
     }
     if (size + 1u > cur) {
         size_t tgap = size + 1u - cur;
@@ -27774,9 +27814,9 @@ static size_t lzmesh_spend_cuts(const lzmesh_u37_tok *toks, size_t ntok,
     size_t pos = 1u, nc = 0u, i;
     (void)size;
     for (i = 0u; i < ntok; i++) {
-        uint32_t lit = toks[i].litrun;
-        uint32_t esc = lzmesh_h3_tok_esc(lit, toks[i].mlen,
-                                         toks[i].is_new ? 1 : 0);
+        uint32_t lit = tk_litrun(&toks[i]);
+        uint32_t esc = lzmesh_h3_tok_esc(lit, tk_mlen(&toks[i]),
+                                         tk_is_new(&toks[i]) ? 1 : 0);
         size_t sea = pos, start = pos;
         uint32_t left = lit;
         while (left > 0u) {
@@ -27805,8 +27845,8 @@ static size_t lzmesh_spend_cuts(const lzmesh_u37_tok *toks, size_t ntok,
             blk++;
         }
         pos = start + (size_t)lit;
-        S += 1u + esc + (toks[i].is_new ? 5u : 0u);
-        pos += (size_t)toks[i].mlen;
+        S += 1u + esc + (tk_is_new(&toks[i]) ? 5u : 0u);
+        pos += (size_t)tk_mlen(&toks[i]);
         if (i + 1u < ntok) {
             uint32_t B = lzmesh_u3_budget_for(blk);
             uint32_t Cb = S - (blk == 0u ? 1u : 0u);
@@ -27825,23 +27865,23 @@ static size_t lzmesh_spend_cuts(const lzmesh_u37_tok *toks, size_t ntok,
                  * S+cnmax=M+1 -> cut@1325660 (spend-only rule
                  * joined to Cb>=B@1325671); giant-sea max sites
                  * (remain>=40 mint) stay suppressed. */
-                uint32_t cn_n = 1u + lzmesh_h3_tok_esc(toks[i + 1u].litrun,
-                    toks[i + 1u].mlen, toks[i + 1u].is_new ? 1 : 0)
-                    + toks[i + 1u].litrun
-                    + (toks[i + 1u].is_new ? 5u : 0u);
+                uint32_t cn_n = 1u + lzmesh_h3_tok_esc(tk_litrun(&toks[i + 1u]),
+                    tk_mlen(&toks[i + 1u]), tk_is_new(&toks[i + 1u]) ? 1 : 0)
+                    + tk_litrun(&toks[i + 1u])
+                    + (tk_is_new(&toks[i + 1u]) ? 5u : 0u);
                 uint32_t cn_max = cn_n;
-                uint32_t lit_nx = toks[i + 1u].litrun;
-                if (toks[i + 1u].pisn
-                    && toks[i + 1u].plit != 0xFFFFFFFFu
-                    && (toks[i + 1u].plit != toks[i + 1u].litrun
-                        || toks[i + 1u].plen != toks[i + 1u].mlen
-                        || toks[i + 1u].plit == 1u
-                        || toks[i + 1u].plit == 3u
-                        || !toks[i + 1u].is_new)) {
-                    cn_max = toks[i + 1u].plit + 7u
-                        + (toks[i + 1u].plit == 3u
-                           && toks[i + 1u].plen >= 240u);
-                    lit_nx = toks[i + 1u].plit;
+                uint32_t lit_nx = tk_litrun(&toks[i + 1u]);
+                if (tk_pisn(&toks[i + 1u])
+                    && tk_have(&toks[i + 1u])
+                    && (tk_plit(&toks[i + 1u]) != tk_litrun(&toks[i + 1u])
+                        || tk_plen_ne(&toks[i + 1u])
+                        || tk_plit(&toks[i + 1u]) == 1u
+                        || tk_plit(&toks[i + 1u]) == 3u
+                        || !tk_is_new(&toks[i + 1u]))) {
+                    cn_max = tk_plit(&toks[i + 1u]) + 7u
+                        + (tk_plit(&toks[i + 1u]) == 3u
+                           && tk_plen_ge240(&toks[i + 1u]));
+                    lit_nx = tk_plit(&toks[i + 1u]);
                 }
                 {
                     uint32_t Msp = lzmesh_h3_max_for(blk);
@@ -27855,25 +27895,25 @@ static size_t lzmesh_spend_cuts(const lzmesh_u37_tok *toks, size_t ntok,
                      * remain4978<lit5568 NEW10 -> mint@50401;
                      * h3-leg mirror missed it prevmlen11/lit<8192).
                      * Repro site remain5<40 -> no mint, max fires. */
-                    if (Cb < B && remB < (size_t)toks[i + 1u].litrun
+                    if (Cb < B && remB < (size_t)tk_litrun(&toks[i + 1u])
                         && remB >= 40u)
                         seacut_sp = 1;
                     if (!seacut_sp && Cb < B
-                        && remB == (size_t)toks[i + 1u].litrun
-                        && remB >= 40u && toks[i + 1u].is_new
-                        && toks[i + 1u].mlen == 3u && Cb + cn_n > Msp)
+                        && remB == (size_t)tk_litrun(&toks[i + 1u])
+                        && remB >= 40u && tk_is_new(&toks[i + 1u])
+                        && tk_mlen(&toks[i + 1u]) == 3u && Cb + cn_n > Msp)
                         seacut_sp = 1;
                     if (!seacut_sp && Cb < B
-                        && remB == (size_t)toks[i + 1u].litrun
+                        && remB == (size_t)tk_litrun(&toks[i + 1u])
                         && remB >= (size_t)LZMESH_H3_SPLITMIN
-                        && !toks[i + 1u].is_new
-                        && toks[i + 1u].mlen <= 3u)
+                        && !tk_is_new(&toks[i + 1u])
+                        && tk_mlen(&toks[i + 1u]) <= 3u)
                         seacut_sp = 1;
-                    pmb_sp = (toks[i + 1u].is_new
+                    pmb_sp = (tk_is_new(&toks[i + 1u])
                         && Cb + cn_n > Msp && Cb + cn_n <= Msp + 4u
                         && (size_t)Cb + (size_t)lit_nx <= B
-                        && (remB > (size_t)toks[i + 1u].litrun
-                            || (toks[i + 1u].mlen >= 40u && remB >= 1u))) ? 1 : 0;
+                        && (remB > (size_t)tk_litrun(&toks[i + 1u])
+                            || (tk_mlen(&toks[i + 1u]) >= 40u && remB >= 1u))) ? 1 : 0;
                     if (!seacut_sp && !pmb_sp && S + cn_max > Msp) {
                         if (nc >= cap)
                             return (size_t)-1;
@@ -28300,87 +28340,87 @@ static int p23_takeend_eval(p23_ctx *C, const lzmesh_u37_tok *prev,
     uint32_t B = lzmesh_u3_budget_for(C->blk);
     uint32_t M = lzmesh_h3_max_for(C->blk);
     uint32_t esc_cur =
-        lzmesh_h3_tok_esc(cur->litrun, cur->mlen, cur->is_new ? 1 : 0);
-    uint32_t cn = 1u + esc_cur + cur->litrun + (cur->is_new ? 5u : 0u);
+        lzmesh_h3_tok_esc(tk_litrun(cur), tk_mlen(cur), tk_is_new(cur) ? 1 : 0);
+    uint32_t cn = 1u + esc_cur + tk_litrun(cur) + (tk_is_new(cur) ? 5u : 0u);
     uint32_t cn_max = cn;
-    uint32_t lit_next = cur->litrun;
+    uint32_t lit_next = tk_litrun(cur);
     uint32_t Cb_new, S_new;
     int cut = 0, seacut = 0, pmb_join, seacut_sp = 0;
     C->st_teeval++;
-    if (cur->pisn && cur->plit != 0xFFFFFFFFu
-        && (cur->plit != cur->litrun || cur->plen != cur->mlen
-            || cur->plit == 1u || cur->plit == 3u
-            || !cur->is_new)) { /* FIX13-D19 tip mirror */
-        cn_max = cur->plit + 7u
-            + (cur->plit == 3u && cur->plen >= 240u);
-        lit_next = cur->plit;
+    if (tk_pisn(cur) && tk_have(cur)
+        && (tk_plit(cur) != tk_litrun(cur) || tk_plen_ne(cur)
+            || tk_plit(cur) == 1u || tk_plit(cur) == 3u
+            || !tk_is_new(cur))) { /* FIX13-D19 tip mirror */
+        cn_max = tk_plit(cur) + 7u
+            + (tk_plit(cur) == 3u && tk_plen_ge240(cur));
+        lit_next = tk_plit(cur);
     }
     Cb_new = C->S - (C->blk == 0u ? 1u : 0u);
     S_new = C->S;
     if (C->f1mid && Cb_new < B
-        && (size_t)B - (size_t)Cb_new < (size_t)cur->litrun
+        && (size_t)B - (size_t)Cb_new < (size_t)tk_litrun(cur)
         && (size_t)B - (size_t)Cb_new >= 40u
-        && (cur->mlen <= 3u
-            || (cur->is_new
-                && cur->mlen < (uint32_t)LZMESH_H3_LSTAR)
-            || (cur->is_new && cur->litrun > B)
-            || (cur->is_new
-                && cur->mlen >= (uint32_t)LZMESH_H3_LSTAR
+        && (tk_mlen(cur) <= 3u
+            || (tk_is_new(cur)
+                && tk_mlen(cur) < (uint32_t)LZMESH_H3_LSTAR)
+            || (tk_is_new(cur) && tk_litrun(cur) > B)
+            || (tk_is_new(cur)
+                && tk_mlen(cur) >= (uint32_t)LZMESH_H3_LSTAR
                 && ((size_t)B - (size_t)Cb_new < 2048u
-                    || (cur->litrun >= 8192u
-                        && (prev->mlen <= 8u
-                            || ((C->lenb <= 32u || cur->litrun >= 49152u) && prev->mlen <= 511u) /* FIX19-D25 + FIX47-D47 tip mirror (lit>=49152 arm; ORIG online prev214 lenb145) */
-                            || (prev->mlen <= 20u
+                    || (tk_litrun(cur) >= 8192u
+                        && (tk_mlen(prev) <= 8u
+                            || ((C->lenb <= 32u || tk_litrun(cur) >= 49152u) && tk_mlen(prev) <= 511u) /* FIX19-D25 + FIX47-D47 tip mirror (lit>=49152 arm; ORIG online prev214 lenb145) */
+                            || (tk_mlen(prev) <= 20u
                                 && (C->lenb <= 32u
-                                    || cur->litrun >= 49152u))))))
-            || (!cur->is_new && cur->mlen >= 4u
-                && cur->litrun >= 8192u
-                && (prev->mlen <= 5u
-                    || (prev->mlen <= 20u
+                                    || tk_litrun(cur) >= 49152u))))))
+            || (!tk_is_new(cur) && tk_mlen(cur) >= 4u
+                && tk_litrun(cur) >= 8192u
+                && (tk_mlen(prev) <= 5u
+                    || (tk_mlen(prev) <= 20u
                         && (C->lenb <= 32u
-                            || cur->litrun >= 49152u))))
-            || (cur->is_new
-                && cur->mlen >= (uint32_t)LZMESH_H3_LSTAR
-                && cur->litrun >= 8192u && prev->mlen >= 512u))) /* FIX10-D16/FIX12-D18 tip mirror */
+                            || tk_litrun(cur) >= 49152u))))
+            || (tk_is_new(cur)
+                && tk_mlen(cur) >= (uint32_t)LZMESH_H3_LSTAR
+                && tk_litrun(cur) >= 8192u && tk_mlen(prev) >= 512u))) /* FIX10-D16/FIX12-D18 tip mirror */
         seacut = 1;
     if (C->f1mid && !seacut && Cb_new < B
         && (size_t)B - (size_t)Cb_new >= 2048u
         && (size_t)B - (size_t)Cb_new >= 40u
-        && (size_t)B - (size_t)Cb_new < (size_t)cur->litrun
-        && cur->is_new
-        && cur->mlen >= (uint32_t)LZMESH_H3_LSTAR
-        && prev->mlen <= 20u && C->lenb <= 32u) /* FIX8-D9/FIX22-D28 tip mirror */
+        && (size_t)B - (size_t)Cb_new < (size_t)tk_litrun(cur)
+        && tk_is_new(cur)
+        && tk_mlen(cur) >= (uint32_t)LZMESH_H3_LSTAR
+        && tk_mlen(prev) <= 20u && C->lenb <= 32u) /* FIX8-D9/FIX22-D28 tip mirror */
         seacut = 1;
     if (!seacut && Cb_new < B
-        && (size_t)B - (size_t)Cb_new == (size_t)cur->litrun
+        && (size_t)B - (size_t)Cb_new == (size_t)tk_litrun(cur)
         && (size_t)B - (size_t)Cb_new >= 40u
-        && cur->is_new && cur->mlen == 3u
+        && tk_is_new(cur) && tk_mlen(cur) == 3u
         && Cb_new + cn > M)
         seacut = 1;
     if (!seacut && Cb_new < B
-        && (size_t)B - (size_t)Cb_new == (size_t)cur->litrun
+        && (size_t)B - (size_t)Cb_new == (size_t)tk_litrun(cur)
         && (size_t)B - (size_t)Cb_new
             >= (size_t)LZMESH_H3_SPLITMIN
-        && !cur->is_new && cur->mlen <= 3u) /* FIX19-D25 tip mirror */
+        && !tk_is_new(cur) && tk_mlen(cur) <= 3u) /* FIX19-D25 tip mirror */
         seacut = 1;
-    pmb_join = (cur->is_new
+    pmb_join = (tk_is_new(cur)
         && Cb_new + cn > M && Cb_new + cn <= M + 4u
         && (size_t)Cb_new + (size_t)lit_next < B /* FIX33-D39 mirror: pmb strict */
-        && ((size_t)B - (size_t)Cb_new > (size_t)cur->litrun
-            || (cur->mlen >= 40u
+        && ((size_t)B - (size_t)Cb_new > (size_t)tk_litrun(cur)
+            || (tk_mlen(cur) >= 40u
                 && (size_t)B - (size_t)Cb_new >= 1u))) ? 1 : 0;
     { /* FIX21-D27 spend-form suppressors (tip spend_cuts mirror); pmb_sp == pmb_join form */
         size_t remB_sp = (Cb_new < B) ? (size_t)B - (size_t)Cb_new : 0u;
-        if (Cb_new < B && remB_sp < (size_t)cur->litrun && remB_sp >= 40u)
+        if (Cb_new < B && remB_sp < (size_t)tk_litrun(cur) && remB_sp >= 40u)
             seacut_sp = 1;
         if (!seacut_sp && Cb_new < B
-            && remB_sp == (size_t)cur->litrun && remB_sp >= 40u
-            && cur->is_new && cur->mlen == 3u && Cb_new + cn > M)
+            && remB_sp == (size_t)tk_litrun(cur) && remB_sp >= 40u
+            && tk_is_new(cur) && tk_mlen(cur) == 3u && Cb_new + cn > M)
             seacut_sp = 1;
         if (!seacut_sp && Cb_new < B
-            && remB_sp == (size_t)cur->litrun
+            && remB_sp == (size_t)tk_litrun(cur)
             && remB_sp >= (size_t)LZMESH_H3_SPLITMIN
-            && !cur->is_new && cur->mlen <= 3u)
+            && !tk_is_new(cur) && tk_mlen(cur) <= 3u)
             seacut_sp = 1;
     }
     if (Cb_new >= B) {
@@ -28393,35 +28433,35 @@ static int p23_takeend_eval(p23_ctx *C, const lzmesh_u37_tok *prev,
         && (size_t)Cb_new + (size_t)lit_next == (size_t)B) {
         cut = 1; /* FIX14-D20 tip mirror (level==5 implicit: online L5 only) */
     } else if (!seacut
-        && (size_t)Cb_new + (size_t)cur->litrun == (size_t)B - 1u
-        && cur->litrun == 1u /* FIX33-D39 mirror */
+        && (size_t)Cb_new + (size_t)tk_litrun(cur) == (size_t)B - 1u
+        && tk_litrun(cur) == 1u /* FIX33-D39 mirror */
         && S_new + cn == M - 1u
-        && cur->is_new && prev->is_new
-        && prev->mlen <= 7u
-        && cur->mlen >= 4u && cur->mlen <= 6u
-        && cur->dist >= 2048u && cur->dist < 8192u
+        && tk_is_new(cur) && tk_is_new(prev)
+        && tk_mlen(prev) <= 7u
+        && tk_mlen(cur) >= 4u && tk_mlen(cur) <= 6u
+        && tk_dist(cur) >= 2048u && tk_dist(cur) < 8192u
         && C->tokb >= 8192u && C->lenb <= 512u) {
         cut = 1;
-    } else if (!seacut && !pmb_join && !cur->is_new
-        && !(cur->plit != 0xFFFFFFFFu && cur->pisn)
+    } else if (!seacut && !pmb_join && !tk_is_new(cur)
+        && !(tk_have(cur) && tk_pisn(cur))
         && C->tokb >= 9000u && C->tokb <= 10000u && C->lenb <= 1000u
-        && cur->dist != 1u && cur->litrun >= 1u
+        && tk_dist(cur) != 1u && tk_litrun(cur) >= 1u
         && S_new + cn + 5u
-            + lzmesh_h3_tok_esc(cur->litrun, cur->mlen, 1)
+            + lzmesh_h3_tok_esc(tk_litrun(cur), tk_mlen(cur), 1)
             - esc_cur > M) {
         cut = 1;
     } else if (!seacut && Cb_new + lit_next > B - 1u
-        && ((!cur->is_new
+        && ((!tk_is_new(cur)
              && ((C->blk == 0u && Cb_new == B - 1u)
-                 || (C->lenb >= 4096u && !prev->is_new)
-                 || (cur->mlen == 2u && C->lenb >= 90u
-                     && cur->dist >= 400u)))
-            || (cur->is_new
-                && prev->is_new && C->lenb >= 32u
-                && cur->dist >= 2048u
-                && (cur->mlen <= 6u || Cb_new < B - 1u))
-            || (cur->mlen < (uint32_t)LZMESH_H3_LSTAR
-                && cur->is_new))) {
+                 || (C->lenb >= 4096u && !tk_is_new(prev))
+                 || (tk_mlen(cur) == 2u && C->lenb >= 90u
+                     && tk_dist(cur) >= 400u)))
+            || (tk_is_new(cur)
+                && tk_is_new(prev) && C->lenb >= 32u
+                && tk_dist(cur) >= 2048u
+                && (tk_mlen(cur) <= 6u || Cb_new < B - 1u))
+            || (tk_mlen(cur) < (uint32_t)LZMESH_H3_LSTAR
+                && tk_is_new(cur)))) {
         cut = 1;
     } else if (!seacut_sp && !pmb_join && S_new + cn_max > M) {
         cut = 1; /* FIX21-D27: spend_cuts max-arm twin (tip mirror) */
@@ -28435,7 +28475,7 @@ static int p23_sea_eval(p23_ctx *C, const lzmesh_u37_tok *cur, size_t idx,
                         int te_cut, uint32_t prev_mlen)
 {
     size_t sea_start = C->snap_pos;
-    uint32_t litrun0 = cur->litrun;
+    uint32_t litrun0 = tk_litrun(cur);
     uint32_t S_cur = te_cut ? 0u : C->snap_S;
     unsigned blk_cur = C->snap_blk + (te_cut ? 1u : 0u);
     uint32_t tokb_cur = te_cut ? 0u : C->snap_tokb;
@@ -28462,12 +28502,12 @@ static int p23_sea_eval(p23_ctx *C, const lzmesh_u37_tok *cur, size_t idx,
                 if (rem2 > lr || (rem2 < lr && rem2 < 40u)) {
                     mse_skip = 1;
                 } else if (rem2 == lr) {
-                    int p_leg = (!cur->is_new
+                    int p_leg = (!tk_is_new(cur)
                             && rem2 >= (size_t)LZMESH_H3_SPLITMIN)
-                        || (cur->is_new && cur->mlen == 3u
+                        || (tk_is_new(cur) && tk_mlen(cur) == 3u
                             && rem2 >= 40u
                             && (uint64_t)Cb2 + 1u
-                                + lzmesh_h3_tok_esc(litrun0, cur->mlen, 1) + lr + 5u
+                                + lzmesh_h3_tok_esc(litrun0, tk_mlen(cur), 1) + lr + 5u
                                 > (uint64_t)M_cur);
                     if (!p_leg)
                         mse_skip = 1;
@@ -28500,22 +28540,22 @@ static int p23_sea_eval(p23_ctx *C, const lzmesh_u37_tok *cur, size_t idx,
     {
         uint32_t Cb_s = S_cur - (blk_cur == 0u ? 1u : 0u);
         entry = (C->f1mid
-            && (cur->mlen <= 3u
-                || (cur->is_new
-                    && cur->mlen >= (uint32_t)LZMESH_H3_LSTAR
+            && (tk_mlen(cur) <= 3u
+                || (tk_is_new(cur)
+                    && tk_mlen(cur) >= (uint32_t)LZMESH_H3_LSTAR
                     && B_cur > Cb_s
                     && (size_t)B_cur - (size_t)Cb_s < (size_t)litrun0
                     && (size_t)B_cur - (size_t)Cb_s
                         >= (size_t)LZMESH_H3_SPLITMIN
                     && (size_t)B_cur - (size_t)Cb_s < 2048u)
-                || (cur->is_new
-                    && cur->mlen >= (uint32_t)LZMESH_H3_LSTAR
+                || (tk_is_new(cur)
+                    && tk_mlen(cur) >= (uint32_t)LZMESH_H3_LSTAR
                     && litrun0 >= 8192u
                     && B_cur > Cb_s
                     && (size_t)B_cur - (size_t)Cb_s >= 40u
                     && (size_t)B_cur - (size_t)Cb_s < (size_t)litrun0)
-                || (cur->is_new
-                    && cur->mlen >= (uint32_t)LZMESH_H3_LSTAR
+                || (tk_is_new(cur)
+                    && tk_mlen(cur) >= (uint32_t)LZMESH_H3_LSTAR
                     && idx > start_cur
                     && prev_mlen <= 20u /* FIX8-D9/FIX22-D28 tip mirror */
                     && lenb_cur <= 32u
@@ -28523,15 +28563,15 @@ static int p23_sea_eval(p23_ctx *C, const lzmesh_u37_tok *cur, size_t idx,
                     && (size_t)B_cur - (size_t)Cb_s >= 40u
                     && (size_t)B_cur - (size_t)Cb_s < (size_t)litrun0)
                 || litrun0 > LZMESH_XL_SEACUT
-                || (cur->is_new && litrun0 > B_cur)
-                || (cur->is_new
-                    && cur->mlen < (uint32_t)LZMESH_H3_LSTAR
-                    && cur->mlen > 3u
+                || (tk_is_new(cur) && litrun0 > B_cur)
+                || (tk_is_new(cur)
+                    && tk_mlen(cur) < (uint32_t)LZMESH_H3_LSTAR
+                    && tk_mlen(cur) > 3u
                     && B_cur > Cb_s
                     && (size_t)B_cur - (size_t)Cb_s >= 40u
                     && (size_t)B_cur - (size_t)Cb_s < (size_t)litrun0)
-                || (!cur->is_new
-                    && cur->mlen >= 4u
+                || (!tk_is_new(cur)
+                    && tk_mlen(cur) >= 4u
                     && litrun0 >= 8192u
                     && B_cur > Cb_s
                     && (size_t)B_cur - (size_t)Cb_s >= 40u
@@ -28552,13 +28592,13 @@ static int p23_sea_eval(p23_ctx *C, const lzmesh_u37_tok *cur, size_t idx,
                 if (remain >= (size_t)litrun_cur) {
                     if (remain == (size_t)litrun_cur
                         && remain >= (size_t)LZMESH_H3_SPLITMIN
-                        && !cur->is_new)
+                        && !tk_is_new(cur))
                         P = pos_cur + remain;
                     else if (remain == (size_t)litrun_cur
                         && remain >= 40u
-                        && cur->is_new && cur->mlen == 3u
+                        && tk_is_new(cur) && tk_mlen(cur) == 3u
                         && Cb + 1u
-                            + lzmesh_h3_tok_esc(litrun_cur, cur->mlen, 1)
+                            + lzmesh_h3_tok_esc(litrun_cur, tk_mlen(cur), 1)
                             + (size_t)litrun_cur + 5u > M_cur)
                         P = pos_cur + remain;
                 } else if (remain < (size_t)LZMESH_H3_SPLITMIN) {
@@ -28678,20 +28718,20 @@ static int p23_eval_sea(p23_ctx *C, lzmesh_u37_tok *toks, size_t idx)
     const lzmesh_u37_tok *prev = idx > 0u ? &toks[idx - 1u] : NULL;
     size_t sea_start = C->snap_pos;
     int te_cut = 0;
-    uint32_t glob_orig = cur->litrun;
+    uint32_t glob_orig = tk_litrun(cur);
     uint32_t prev_mlen = 0u;
     if (C->snap_pend_armed && prev != NULL) {
         uint32_t pB = lzmesh_u3_budget_for(C->snap_blk);
         uint32_t pM = lzmesh_h3_max_for(C->snap_blk);
         uint32_t pCb = C->snap_S - (C->snap_blk == 0u ? 1u : 0u);
-        if (C->snap_S + cur->litrun + 24u >= pM
-            || pCb + cur->litrun + 16u >= pB)
+        if (C->snap_S + tk_litrun(cur) + 24u >= pM
+            || pCb + tk_litrun(cur) + 16u >= pB)
             te_cut = p23_takeend_eval(C, prev, cur, sea_start);
     }
     if (idx > (te_cut ? idx : C->snap_start) && prev != NULL)
-        prev_mlen = prev->mlen;
+        prev_mlen = tk_mlen(prev);
     else if (prev != NULL)
-        prev_mlen = prev->mlen;
+        prev_mlen = tk_mlen(prev);
     {
         unsigned blk_s = C->snap_blk + (te_cut ? 1u : 0u);
         uint32_t S_s = te_cut ? 0u : C->snap_S;
@@ -28699,7 +28739,7 @@ static int p23_eval_sea(p23_ctx *C, lzmesh_u37_tok *toks, size_t idx)
         uint32_t Cb_s = S_s - (blk_s == 0u ? 1u : 0u);
         size_t start_s = te_cut ? idx : C->snap_start;
         if (Cb_s >= B_s
-            || ((size_t)B_s - (size_t)Cb_s > (size_t)cur->litrun
+            || ((size_t)B_s - (size_t)Cb_s > (size_t)tk_litrun(cur)
                 && idx != start_s)) {
             C->sea_nrec = 0u;
             C->sea_S = S_s;
@@ -28708,7 +28748,7 @@ static int p23_eval_sea(p23_ctx *C, lzmesh_u37_tok *toks, size_t idx)
             C->sea_lenb = te_cut ? 0u : C->snap_lenb;
             C->sea_off = te_cut ? sea_start : C->snap_off;
             C->sea_startx = start_s;
-            C->sea_litrun_cur = cur->litrun;
+            C->sea_litrun_cur = tk_litrun(cur);
         } else if (!p23_sea_eval(C, cur, idx, te_cut, prev_mlen)) {
             return 2;
         }
@@ -28808,7 +28848,7 @@ static int p23_eval_sea(p23_ctx *C, lzmesh_u37_tok *toks, size_t idx)
         C->gaps_cap = nc;
     }
     C->gaps[idx] = glob_orig;
-    toks[idx].litrun = C->sea_litrun_cur;
+    tk_set_litrun(&toks[idx], C->sea_litrun_cur);
     if (C->sea_off != C->blk_seen_off) {
         memset(C->blk_seen, 0, sizeof C->blk_seen);
         C->blk_b64 = 0u;
@@ -28817,7 +28857,7 @@ static int p23_eval_sea(p23_ctx *C, lzmesh_u37_tok *toks, size_t idx)
     }
     {
         size_t bp;
-        size_t bp_end = sea_start + (size_t)glob_orig + (size_t)cur->mlen;
+        size_t bp_end = sea_start + (size_t)glob_orig + (size_t)tk_mlen(cur);
         size_t bp_lo = C->blk_cov > C->sea_off ? C->blk_cov : C->sea_off;
         if (bp_lo > bp_end)
             bp_lo = bp_end;
@@ -28837,12 +28877,12 @@ static int p23_eval_sea(p23_ctx *C, lzmesh_u37_tok *toks, size_t idx)
         }
     }
     {
-        int nw = cur->is_new ? 1 : 0;
-        uint32_t esci = lzmesh_h3_tok_esc(C->sea_litrun_cur, cur->mlen, nw);
+        int nw = tk_is_new(cur) ? 1 : 0;
+        uint32_t esci = lzmesh_h3_tok_esc(C->sea_litrun_cur, tk_mlen(cur), nw);
         uint32_t costi = 1u + esci + C->sea_litrun_cur + (nw ? 5u : 0u);
         uint32_t S_new = C->S + costi;
         size_t pos_new = sea_start + (size_t)glob_orig
-            + (size_t)cur->mlen;
+            + (size_t)tk_mlen(cur);
         size_t rem = C->size - pos_new;
         C->pt_valid = 0;
         C->pl_valid = 0;
@@ -29059,10 +29099,10 @@ static int p23_eof_finalize(p23_ctx *C, const lzmesh_u37_tok *toks,
             unsigned tblk;
             int edge_fall = (blk <= 3u && Cb < Bcur
                 && rem > (size_t)Bcur - (size_t)Cb) ? 1 : 0; /* FIX8-D10/FIX10-D16/FIX20-D26 tip mirror */
-            if (toks[n_real - 1u].mlen > 3u && !edge_fall
+            if (tk_mlen(&toks[n_real - 1u]) > 3u && !edge_fall
                 && (rem < (size_t)LZMESH_H3_SPLITMIN
                     || ((rem < 32768u
-                         || toks[n_real - 1u].mlen >= 32u)
+                         || tk_mlen(&toks[n_real - 1u]) >= 32u)
                         && lzmesh_take_end_edge(C->src, C->size, pos_new,
                                                 C->ze)))) {
                 lzmesh_h3_blk r;
@@ -29091,11 +29131,11 @@ static int p23_eof_finalize(p23_ctx *C, const lzmesh_u37_tok *toks,
                 lzmesh_h3_blk r;
                 size_t cutpos = pos_new + ((size_t)Bcur - (size_t)Cb);
                 if ((C->size - cutpos < 37u
-                    && toks[n_real - 1u].mlen <= 3u)
+                    && tk_mlen(&toks[n_real - 1u]) <= 3u)
                     || (edge_fall && C->size - cutpos <= 16u)
                     /* FIX44-D44 blk1 stub absorb, tip mirror (stock
                      * h3_split leg; pt_lenb = stock lenb snapshot) */
-                    || (blk == 1u && toks[n_real - 1u].mlen <= 3u
+                    || (blk == 1u && tk_mlen(&toks[n_real - 1u]) <= 3u
                         && (C->size - cutpos) + 128u * (size_t)C->pt_lenb
                             <= (size_t)Cb + 53u)) { /* FIX5-D7/FIX8-D10/FIX44-D44 tip mirror */
                     r.off = off;
@@ -29347,7 +29387,7 @@ static int p23_wa103_gaps(p23_ctx *C, const lzmesh_u37_tok *toks,
             best_len = gap;
             best_off = cur - 1u;
         }
-        cur += gap + (size_t)toks[d].mlen;
+        cur += gap + (size_t)tk_mlen(&toks[d]);
     }
     if (size + 1u > cur && size + 1u - cur > best_len) {
         best_len = size + 1u - cur;
@@ -29936,14 +29976,8 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                 }
             }
             lg4_firsttake = 0;
-            toks[ntok].litrun = globrun; /* F1: global run (tiling) */
-            toks[ntok].mlen = clen;
-            toks[ntok].dist = cdist;
-            toks[ntok].is_new = rep ? 0u : 1u;
-            toks[ntok].slot = slot;
-            toks[ntok].plit = pv_have ? pv_lit : 0xFFFFFFFFu; /* WRAW16-PROV */
-            toks[ntok].plen = pv_have ? pv_len : 0u;
-            toks[ntok].pisn = pv_have ? (unsigned)pv_isn : 0u;
+            tk_init(&toks[ntok], globrun, clen, cdist, rep ? 0u : 1u, slot,
+                    pv_have, pv_lit, pv_len, (unsigned)pv_isn);
             ntok++;
             if (rep)
                 lzmesh_u37_recents_rep(recent, slot);
@@ -30186,12 +30220,8 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
             lzmesh_k2_free(&k2q); free(l5vis); /* WA4-VISWIN5 */
             return 0;
         }
-        toks[ntok].litrun = globrun;
-        toks[ntok].mlen = 2u; /* overhang-clamped terminator match */
+        tk_init(&toks[ntok], globrun, 2u, recent[0], 0u, 0u, 0, 0u, 0u, 0u);
         ctx->term_present = 1; ctx->term_gap = globrun;
-        toks[ntok].dist = recent[0];
-        toks[ntok].is_new = 0u;
-        toks[ntok].slot = 0u;
         ntok++;
     }
     if (p23_eof_finalize(ctx, toks, ntok) != 0) { ctx->fail = 1; }
@@ -30325,7 +30355,7 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
      * tables, l5vis, journal) is rebuilt/reset at parse entry -- so
      * a fill return (on_ntok==0 without fail) retried with a grown
      * buffer reproduces the identical walk/tokens. Empirical proof:
-     * FORCE=1 census cells baking grow rounds (dense ntok>size/8)
+     * FORCE=1 census cells baking grow rounds (dense ntok>presize)
      * byte-identical to tip (REPORT gates). */
     { int p23_guard0 = p23_guard;
       size_t tokcap_cur = *tokcap_io;
@@ -30486,7 +30516,15 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * on tokcap fill, and the stock fallback below grow-retries its
      * own parse with the same buffer. want_p27 still evaluated once
      * here and shared with the dispatch. */
-    tokcap_cur = size / 8u + 16384u;
+    /* perfRAM5: divisor 8->7. Dense-class ntok/n (0.126-0.132) sits
+     * above the old 1/8 cap, so the first parse filled the buffer and
+     * paid a grow x2 + full reparse on every dense e05 encode
+     * (ST -36..-49% time when avoided). At 16B/token the larger
+     * presize costs only +18.3MiB at 64MiB on non-growing cells and
+     * lowers dense whole HWM (no grown buffer). Growth stays x2;
+     * this one allocation feeds every u37 parse site in this build
+     * and the p27 online driver (tokcap_io). */
+    tokcap_cur = size / 7u + 16384u;
     if (tokcap_cur > size)
         tokcap_cur = size;
     toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
@@ -30693,8 +30731,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             for (d = 0u; d < ntok && d < 8u; d++)
                 LZMESH_TRACE(stderr,
                         "F1DBG  t%u run=%u eb.len=%u dist=%u isn=%u slot=%u\n",
-                        (unsigned)d, toks[d].litrun, toks[d].mlen,
-                        toks[d].dist, toks[d].is_new, toks[d].slot);
+                        (unsigned)d, tk_litrun(&toks[d]), tk_mlen(&toks[d]),
+                        tk_dist(&toks[d]), tk_is_new(&toks[d]), tk_slot(&toks[d]));
         }
         unsigned yftwin0 = 1u; /* S-SPLITSKIP: 1 = unknown/no-skip */
         if (lzmesh_wa_tiled_on(level) && fxpre_ncut > 0u) {
@@ -31037,9 +31075,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                              * Narrow: dist>=64K + len>=32K take in block j. */
                             size_t t;
                             for (t = h3b[j].start; t < h3b[j].end; t++) {
-                                if (t < ntok && toks[t].is_new
-                                    && toks[t].dist >= 65536u
-                                    && toks[t].mlen >= 32768u) {
+                                if (t < ntok && tk_is_new(&toks[t])
+                                    && tk_dist(&toks[t]) >= 65536u
+                                    && tk_mlen(&toks[t]) >= 32768u) {
                                     l1cuts[l1ncut++] = h3b[j].off;
                                     l1mbcut++;
                                     break;
@@ -31225,8 +31263,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                             size_t st5 = (size_t)-1, en5 = (size_t)-1;
                             cutlg5 = (uint8_t *)calloc(ncut, 1);
                             if (ntok0 > 0u) {
-                                st5 = cur5 + (size_t)toks0[0].litrun;
-                                en5 = st5 + (size_t)toks0[0].mlen;
+                                st5 = cur5 + (size_t)tk_litrun(&toks0[0]);
+                                en5 = st5 + (size_t)tk_mlen(&toks0[0]);
                             }
                             for (cq5 = 0u; cq5 < ncut; cq5++) {
                                 size_t c5 = cuts[cq5];
@@ -31236,8 +31274,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                     d5++;
                                     cur5 = en5;
                                     if (d5 < ntok0) {
-                                        st5 = cur5 + (size_t)toks0[d5].litrun;
-                                        en5 = st5 + (size_t)toks0[d5].mlen;
+                                        st5 = cur5 + (size_t)tk_litrun(&toks0[d5]);
+                                        en5 = st5 + (size_t)tk_mlen(&toks0[d5]);
                                     } else {
                                         st5 = (size_t)-1;
                                         en5 = (size_t)-1;
@@ -31658,8 +31696,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             for (d = 0u; d < ntok && d < 8u; d++)
                 LZMESH_TRACE(stderr,
                         "F1DBG  pt%u run=%u eb.len=%u dist=%u isn=%u slot=%u\n",
-                        (unsigned)d, toks[d].litrun, toks[d].mlen,
-                        toks[d].dist, toks[d].is_new, toks[d].slot);
+                        (unsigned)d, tk_litrun(&toks[d]), tk_mlen(&toks[d]),
+                        tk_dist(&toks[d]), tk_is_new(&toks[d]), tk_slot(&toks[d]));
             for (d = 0u; d < h3n; d++)
                 LZMESH_TRACE(stderr, "F1DBG  pb%u off=%u bs=%u s=%u e=%u tr=%u\n",
                         (unsigned)d, (unsigned)h3b[d].off,
@@ -31853,10 +31891,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     if (lzmesh_mt_nonfirst) {
         cpos = 0u;
         if (ntok > 0u)
-            toks[0].litrun += 1u;
+            tk_set_litrun(&toks[0], tk_litrun(&toks[0]) + (1u));
         for (t = 0u; t < ntok; t++) {
-            toks[t].is_new = 1u;
-            toks[t].slot = 0u;
+            tk_set_is_new(&toks[t], 1u);
+            tk_set_slot(&toks[t], 0u);
         }
     } else {
         cpos = 1u;
@@ -31869,7 +31907,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         bitc[k] = 0u;
     dslot = 0u;
     for (t = 0u; t < ntok; t++) {
-        uint32_t run = toks[t].litrun;
+        uint32_t run = tk_litrun(&toks[t]);
         uint32_t mc, ms;
         unsigned lit_f, term;
         uint32_t u;
@@ -31878,28 +31916,28 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 goto out;
             eb.lit[li++] = src[cpos++];
         }
-        term = (t + 1u == ntok && toks[t].mlen == 2u
-            && toks[t].is_new == 0u && toks[t].slot == 0u
+        term = (t + 1u == ntok && tk_mlen(&toks[t]) == 2u
+            && tk_is_new(&toks[t]) == 0u && tk_slot(&toks[t]) == 0u
             && cpos + 0u == size) ? 1u : 0u;
         (void)term;
         lit_f = (run <= 2u) ? (unsigned)run : 3u;
-        if (toks[t].is_new) {
+        if (tk_is_new(&toks[t])) {
             unsigned sb, low;
             uint32_t suf;
-            if (toks[t].mlen < 2u)
+            if (tk_mlen(&toks[t]) < 2u)
                 goto out;
-            mc = toks[t].mlen - 2u;
+            mc = tk_mlen(&toks[t]) - 2u;
             ms = mc > 30u ? 31u : mc;
             if (ti >= eb.tokcap)
                 goto out;
             eb.tok[ti++] = lzmesh_u7_token_new(lit_f, ms);
-            lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
+            lzmesh_u4_dist_split_nc(tk_dist(&toks[t]), &sb, &low, &suf);
             /* R15-TL1-T2 S6-FUSE: accumulate (sb == sb_of(dist);
              * same NEW order => identical lanes). */
             bitc[dslot % 8u] += sb;
             dslot++;
             if (sb > 28u || suf >= (sb >= 31u ? 0xFFFFFFFFu : (1u << sb))
-                || toks[t].dist == 0u)
+                || tk_dist(&toks[t]) == 0u)
                 goto out;
             if (di >= eb.dsymcap)
                 goto out;
@@ -31920,15 +31958,15 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 for (u = 0u; u < n; u++)
                     eb.len[eni++] = escb[u];
             }
-            cpos += toks[t].mlen;
+            cpos += tk_mlen(&toks[t]);
         } else {
-            if (toks[t].slot > 2u || toks[t].mlen < 2u)
+            if (tk_slot(&toks[t]) > 2u || tk_mlen(&toks[t]) < 2u)
                 goto out;
-            mc = toks[t].mlen - 2u;
+            mc = tk_mlen(&toks[t]) - 2u;
             ms = mc > 6u ? 7u : mc;
             if (ti >= eb.tokcap)
                 goto out;
-            eb.tok[ti++] = lzmesh_u7_token_rep(lit_f, toks[t].slot, ms);
+            eb.tok[ti++] = lzmesh_u7_token_rep(lit_f, tk_slot(&toks[t]), ms);
             if (lit_f == 3u) {
                 uint8_t escb[5]; /* RAM2: was eb[5], shadows emit bufs */
                 unsigned n = lzmesh_u7_len_escape_write(run - 3u, escb);
@@ -31946,9 +31984,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     eb.len[eni++] = escb[u];
             }
             /* Terminator match clamps to the ds room (0 here). */
-            if (cpos + toks[t].mlen <= size
+            if (cpos + tk_mlen(&toks[t]) <= size
                 && !(t + 1u == ntok && cpos == size))
-                cpos += toks[t].mlen;
+                cpos += tk_mlen(&toks[t]);
             else if (!(t + 1u == ntok && cpos == size))
                 goto out;
         }
@@ -32334,9 +32372,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         for (t = 0u; t < ntok; t++) {
             unsigned sb, low, b;
             uint32_t suf, kk;
-            if (!toks[t].is_new)
+            if (!tk_is_new(&toks[t]))
                 continue;
-            lzmesh_u4_dist_split_nc(toks[t].dist, &sb, &low, &suf);
+            lzmesh_u4_dist_split_nc(tk_dist(&toks[t]), &sb, &low, &suf);
             kk = slot % 8u;
             for (b = 0u; b < sb; b++) {
                 unsigned p = posb[kk]++;
