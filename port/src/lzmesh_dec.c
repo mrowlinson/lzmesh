@@ -2631,6 +2631,345 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                             wblk += take; \
     } while ((int)0)
 
+/* CCDUPDEC S3: ptr-direct single-token body unified for fast singles
+ * (SUFFIX_MODE=0 checked suffix, room>ds), eq singles (MODE=1 eq
+ * margin-refresh suffix + cap leg, room==ds) and relaxed group
+ * iterations (MODE=2 unchecked margin suffix + U16 leg, DISTIDX=nd).
+ * All mode flags are literal constants at invocation, so non-taken
+ * legs fold away; each instantiation is token-identical to its
+ * former body modulo the folded legs (object-checked). Suffix
+ * proof regimes stay per-mode: MODE=2 unchecked window only under
+ * the relaxed M72K16/M16K3 budgets (CCD-U1), MODE=1 margin window
+ * only under the eq refresh budget (CCD-U2), MODE=0 checked. */
+#define LZ_SGL_SLOT(TOKIDX, DISTIDX, SUFFIX_MODE, CAPLEG, U16LEG, MARGIN_DEC, GLEFT_CLEAR, GLEFT_VAR) \
+    do { \
+                    /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the \
+                     * old wblk>ds check below (both pre-write pure FAILs; \
+                     * lit-escape len_used effects are locals, dead on FAIL). */ \
+                    if (wblk >= (size_t)ds) { \
+                        return LZ_U3_FAIL; \
+                    } \
+    t = tok_p[(TOKIDX)]; \
+                    lit_f = ((uint32_t)t >> 6) & (uint32_t)3; \
+                    sel = ((uint32_t)t >> 3) & (uint32_t)7; \
+                    len_f = (uint32_t)t & (uint32_t)7; \
+                    /* (1) lit-len (short inline, escape calls out; same as generic). \
+                     * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block: \
+                     * run==0 => take==0, and both bounds checks are vacuous \
+                     * under the lit_used<=lit_n invariant (base: 1 gated by \
+                     * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used \
+                     * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1 \
+                     * by loop bound). lit_used/wblk += 0 no-ops. Same bytes, \
+                     * same FAILs (skip fires only when checks provably pass). */ \
+                    if (lit_f == (uint32_t)0) { \
+                        run = (uint32_t)0; \
+                        take = (size_t)0; \
+                    } else { \
+                        if (lit_f != (uint32_t)3) { \
+                            run = lit_f; \
+                            lok = LZ_U3_OK; \
+                        } else { \
+                            lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run); \
+                        } \
+                        if (lz_u2_c16_ok(lok) != LZ_U2_OK) { \
+                            return LZ_U3_FAIL; \
+                        } \
+                        /* (2) lit-copy (same bounds as generic; room checks dead: \
+                         * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp). \
+                         * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n \
+                         * single check (lit_used<=lit_n invariant: first-block \
+                         * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take \
+                         * clamped every iter, so no size_t wrap). */ \
+                        if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) { \
+                            return LZ_U3_FAIL; \
+                        } \
+                        take = (size_t)run; \
+                        if (take > (size_t)ds - wblk) { \
+                            take = (size_t)ds - wblk; \
+                        } \
+                        if (take > (size_t)lit_n - (size_t)lit_used) { \
+                            return LZ_U3_FAIL; \
+                        } \
+                        if (take <= (size_t)3) { \
+                            if (take != (size_t)0) { \
+                                dst[w_tot + wblk] = lit_p[lit_used]; \
+                                if (take > (size_t)1) { \
+                                    dst[w_tot + wblk + (size_t)1] = \
+                                        lit_p[lit_used + (uint32_t)1]; \
+                                    if (take > (size_t)2) { \
+                                        dst[w_tot + wblk + (size_t)2] = \
+                                            lit_p[lit_used + (uint32_t)2]; \
+                                    } \
+                                } \
+                            } \
+                        } else { \
+                            memcpy(dst + w_tot + wblk, lit_p + lit_used, take); \
+                        } \
+                    } /* P4 else (lit_f != 0) */ \
+                    lit_used += (uint32_t)take; \
+                    wblk += take; \
+            if ((MARGIN_DEC) != 0 && margin_ok != (int)0) { \
+                if (mleft != (uint32_t)0) { \
+                    mleft -= (uint32_t)1; \
+                } \
+                if (mleft == (uint32_t)0) { \
+                    margin_ok = (int)0; \
+                } \
+            } \
+                    /* (3) dist-resolve (ptr-direct; lanes!=NULL by guard). \
+                     * R10-TEXTDEC: rep leg selects+shuffles scalar recents and \
+                     * sets match-len short/esc inline (dedups the two sel<=3 \
+                     * branches below; recents writes dead on later FAILs). */ \
+                    if (sel <= (uint32_t)3) { \
+                        if (sel == (uint32_t)0) { \
+                            d = r0; \
+                        } else if (sel == (uint32_t)1) { \
+                            d = r1; \
+                            r1 = r0; \
+                            r0 = d; \
+                        } else if (sel == (uint32_t)2) { \
+                            d = r2; \
+                            r2 = r1; \
+                            r1 = r0; \
+                            r0 = d; \
+                        } else { \
+                            d = r3; \
+                            r3 = r2; \
+                            r2 = r1; \
+                            r1 = r0; \
+                            r0 = d; \
+                        } \
+                        ml_short = len_f; \
+                        ml_esc = (uint32_t)7; \
+                    } else { \
+                        uint8_t dsym; \
+                        uint32_t didx; \
+                        uint32_t sb; \
+                        uint32_t slow3; \
+                        uint32_t suffix = (uint32_t)0; \
+                        if ((SUFFIX_MODE) == 1) { \
+                    /* perfdec5: margin refresh (see prologue proof). Runs \
+                     * only off-margin; failure marks mdead (checked legs \
+                     * below govern the rest of the block). */ \
+                    /* CCD-U1/U2 proof: mleft=16 new-dist singles; a lane \
+                     * is hit <=2x in 16 consecutive didx => <=62b advance; \
+                     * ld64 window <=66<=72<=lane_cby (all lanes checked). \
+                     * Margin singles below rely on this budget. */ \
+                    if (margin_ok == (int)0 && mdead == (int)0 && \
+                        mleft == (uint32_t)0) { \
+                        if ((DISTIDX) + (uint32_t)16 <= dist_n && \
+                            ((bitpos[0] >> 3) + (size_t)72 <= lane_cby[0]) && \
+                            ((bitpos[1] >> 3) + (size_t)72 <= lane_cby[1]) && \
+                            ((bitpos[2] >> 3) + (size_t)72 <= lane_cby[2]) && \
+                            ((bitpos[3] >> 3) + (size_t)72 <= lane_cby[3]) && \
+                            ((bitpos[4] >> 3) + (size_t)72 <= lane_cby[4]) && \
+                            ((bitpos[5] >> 3) + (size_t)72 <= lane_cby[5]) && \
+                            ((bitpos[6] >> 3) + (size_t)72 <= lane_cby[6]) && \
+                            ((bitpos[7] >> 3) + (size_t)72 <= lane_cby[7])) { \
+                            margin_ok = (int)1; \
+                            mleft = (uint32_t)16; \
+                        } else { \
+                            mdead = (int)1; \
+                        } \
+                    } \
+                    if (margin_ok == (int)0 && (DISTIDX) >= dist_n) { \
+                        return LZ_U3_FAIL; \
+                    } \
+                        } \
+                        if ((SUFFIX_MODE) == 0) { \
+                            if ((DISTIDX) >= dist_n) { \
+                                return LZ_U3_FAIL; \
+                            } \
+                        } \
+                        dsym = dist_p[(DISTIDX)]; \
+                        didx = (DISTIDX); \
+                        (DISTIDX) += (uint32_t)1; \
+                        if ((GLEFT_CLEAR) != 0) { \
+                            (GLEFT_VAR) = (uint32_t)0; \
+                        } \
+                        sb = (uint32_t)dsym >> 3; \
+                        slow3 = (uint32_t)dsym & (uint32_t)7; \
+                        if (sb != (uint32_t)0) { \
+                        if ((SUFFIX_MODE) == 2) { \
+                                    uint32_t lk = didx & (uint32_t)7; \
+                                    size_t sbyte = bitpos[lk] >> 3; \
+                                    uint32_t ssh = (uint32_t)(bitpos[lk] & (size_t)7); \
+                                    uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte); \
+                                    suffix = (uint32_t)(w64 >> ssh) & \
+                                        (((uint32_t)1 << sb) - (uint32_t)1); \
+                                    bitpos[lk] += (size_t)sb; \
+                        } else if ((SUFFIX_MODE) == 1) { \
+                    uint32_t lk; \
+                    size_t spos; \
+                    size_t sbyte; \
+                    uint32_t ssh; \
+                    lk = didx & (uint32_t)7; \
+                    spos = bitpos[lk]; \
+                    sbyte = spos >> 3; \
+                    ssh = (uint32_t)(spos & (size_t)7); \
+                    if (margin_ok != (int)0) { \
+                        /* perfdec5: margin-proven window (refresh \
+                         * proof above): lane_p non-NULL (cby>=72), \
+                         * sbyte+8<=cby, spos+sb<=cbits all hold. \
+                         * CCD-U2: budget is refresh mleft=16 singles \
+                         * (<=2 hits/lane x 31b = 62b); window <=72<=cby. */ \
+                        uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte); \
+                        suffix = (uint32_t)(w64 >> ssh) & \
+                            (((uint32_t)1 << sb) - (uint32_t)1); \
+                        bitpos[lk] = spos + (size_t)sb; \
+                    } else if (lane_p[lk] == NULL) { \
+                        return LZ_U3_FAIL; \
+                    /* R10-TEXTDEC: local bitpos (never written back); \
+                     * window check first: sb<=31 makes sbyte+8<=cby \
+                     * imply spos+sb<=cbits, so the bounds check runs \
+                     * only when the window misses (same FAILs, dst \
+                     * unwritten before either; bitpos<=cbits+31 by \
+                     * checked-advance induction, so no size_t wrap). */ \
+                    } else if (sbyte + (size_t)8 <= lane_cby[lk]) { \
+                        uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte); \
+                        suffix = (uint32_t)(w64 >> ssh) & \
+                            (((uint32_t)1 << sb) - (uint32_t)1); \
+                        bitpos[lk] = spos + (size_t)sb; \
+                    } else if (spos + (size_t)sb > lane_cbits[lk]) { \
+                        return LZ_U3_FAIL; \
+                    } else { \
+                        lanes->l[lk].bitpos = bitpos[lk]; \
+                        if (lz_u3_suffix_bits(&lanes->l[lk], sb, \
+                                              &suffix) != LZ_U3_OK) { \
+                            return LZ_U3_FAIL; \
+                        } \
+                        bitpos[lk] = lanes->l[lk].bitpos; \
+                    } \
+                        } else { \
+                            uint32_t lk; \
+                            size_t spos; \
+                            size_t sbyte; \
+                            uint32_t ssh; \
+                            lk = didx & (uint32_t)7; \
+                            if (lane_p[lk] == NULL) { \
+                                return LZ_U3_FAIL; \
+                            } \
+                            /* R10-TEXTDEC: local bitpos (never written back); \
+                             * window check first: sb<=31 makes sbyte+8<=cby \
+                             * imply spos+sb<=cbits, so the bounds check runs \
+                             * only when the window misses (same FAILs, dst \
+                             * unwritten before either; bitpos<=cbits+31 by \
+                             * checked-advance induction, so no size_t wrap). */ \
+                            spos = bitpos[lk]; \
+                            sbyte = spos >> 3; \
+                            ssh = (uint32_t)(spos & (size_t)7); \
+                            if (sbyte + (size_t)8 <= lane_cby[lk]) { \
+                                uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte); \
+                                suffix = (uint32_t)(w64 >> ssh) & \
+                                    (((uint32_t)1 << sb) - (uint32_t)1); \
+                                bitpos[lk] = spos + (size_t)sb; \
+                            } else if (spos + (size_t)sb > lane_cbits[lk]) { \
+                                return LZ_U3_FAIL; \
+                            } else { \
+                                lanes->l[lk].bitpos = bitpos[lk]; \
+                                if (lz_u3_suffix_bits(&lanes->l[lk], sb, \
+                                                      &suffix) != LZ_U3_OK) { \
+                                    return LZ_U3_FAIL; \
+                                } \
+                                bitpos[lk] = lanes->l[lk].bitpos; \
+                            } \
+                        } \
+                        } \
+                        d = lz_u3_dist(sb, slow3, suffix); \
+                        /* R10-TEXTDEC: new-leg match-len short/esc + scalar \
+                         * push inline (dedups the sel<=3 branches below). */ \
+                        ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31; \
+                        ml_esc = (uint32_t)31; \
+                        r3 = r2; \
+                        r2 = r1; \
+                        r1 = r0; \
+                        r0 = d; \
+                    } \
+                    /* (4) C13 single unsigned compare: (d-1)>=w is exact \
+                     * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0 \
+                     * wraps to UINT32_MAX which always fails; w==0 fails \
+                     * both forms on every d). */ \
+                    if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) { \
+                        return LZ_U3_FAIL; \
+                    } \
+                    /* (5) match-len (short inline, escape calls out; sel split \
+                     * hoisted into the dist legs above). */ \
+                    if (ml_short != ml_esc) { \
+                        mlen = ml_short + (uint32_t)2; \
+                        lok = LZ_U3_OK; \
+                    } else { \
+                        lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen); \
+                    } \
+                    if (lz_u2_c16_ok(lok) != LZ_U2_OK) { \
+                        return LZ_U3_FAIL; \
+                    } \
+                    /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room, \
+                     * take<=ds-wblk<room-wblk). \
+                     * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1% \
+                     * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past \
+                     * 16, match_copy past d<take). d>=take ranges are disjoint \
+                     * (src end w-d+take<=w=dst start, c13 d>=1); overlapping \
+                     * wide stores rewrite identical bytes, so every form is \
+                     * byte-exact with no overrun (R-014); take==0 skips (the \
+                     * old match_copy(0) leg is a proven no-op). */ \
+                    take = (size_t)mlen; \
+                    if (take > (size_t)ds - wblk) { \
+                        take = (size_t)ds - wblk; \
+                    } \
+            if ((CAPLEG) != 0 && wblk >= room) { \
+                *out_n = room; \
+                *cap_hit = 1; \
+                return LZ_U3_OK; \
+            } \
+                    if ((U16LEG) != 0 && d >= (uint32_t)16 && take <= (size_t)16 && \
+                        wblk + (size_t)16 <= (size_t)ds) { \
+                                size_t umoff = w_tot + wblk; \
+                                uint64_t umlo = \
+                                    lz_u3_mc_ld64(dst + umoff - (size_t)d); \
+                                uint64_t umhi = \
+                                    lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8); \
+                                lz_u3_mc_st64(dst + umoff, umlo); \
+                                lz_u3_mc_st64(dst + umoff + (size_t)8, umhi); \
+                    } else if ((size_t)d >= take) { \
+                        size_t moff = w_tot + wblk; \
+                        if (take <= (size_t)8) { \
+                            if (take <= (size_t)3) { \
+                                if (take != (size_t)0) { \
+                                    dst[moff] = dst[moff - (size_t)d]; \
+                                    if (take > (size_t)1) { \
+                                        dst[moff + (size_t)1] = \
+                                            dst[moff + (size_t)1 - (size_t)d]; \
+                                        if (take > (size_t)2) { \
+                                            dst[moff + (size_t)2] = \
+                                                dst[moff + (size_t)2 - (size_t)d]; \
+                                        } \
+                                    } \
+                                } \
+                            } else { \
+                                uint32_t mlo = \
+                                    lz_u3_mc_ld32(dst + moff - (size_t)d); \
+                                uint32_t mhi = \
+                                    lz_u3_mc_ld32(dst + moff - (size_t)d + take - \
+                                                  (size_t)4); \
+                                lz_u3_mc_st32(dst + moff, mlo); \
+                                lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi); \
+                            } \
+                        } else if (take <= (size_t)16) { \
+                            uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d); \
+                            uint64_t mhi = \
+                                lz_u3_mc_ld64(dst + moff - (size_t)d + take - \
+                                              (size_t)8); \
+                            lz_u3_mc_st64(dst + moff, mlo); \
+                            lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi); \
+                        } else { \
+                            memcpy(dst + moff, dst + moff - (size_t)d, take); \
+                        } \
+                    } else { \
+                        lz_u3_match_copy(dst, w_tot + wblk, d, take); \
+                    } \
+                    wblk += take; \
+    } while ((int)0)
+
 static __attribute__((noinline)) int lz_u3_replay_eq(
     uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
     const struct lz_u3_ss *ss, struct lz_u3_lanes *lanes, uint32_t *recent,
@@ -2779,278 +3118,7 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
                 continue;
             }
         }
-        /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-         * old wblk>ds check below (both pre-write pure FAILs;
-         * lit-escape len_used effects are locals, dead on FAIL). */
-        if (wblk >= (size_t)ds) {
-            return LZ_U3_FAIL;
-        }
-        t = tok_p[ti];
-        lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-        sel = ((uint32_t)t >> 3) & (uint32_t)7;
-        len_f = (uint32_t)t & (uint32_t)7;
-        /* perfdec5: lit_f==0 skip (fast-loop P4 shape): run==0 =>
-         * take==0 and both bounds checks are vacuous under the
-         * lit_used<=lit_n invariant (entry gated, take checked every
-         * non-skip iter) + lit_n<=lit_bound (tok_n>=1 by loop bound).
-         * Same bytes/FAILs; fires only where checks provably pass. */
-        if (lit_f == (uint32_t)0) {
-            run = (uint32_t)0;
-            take = (size_t)0;
-        } else {
-        /* (1) lit-len (short inline, escape calls out; same as generic). */
-        if (lit_f != (uint32_t)3) {
-            run = lit_f;
-            lok = LZ_U3_OK;
-        } else {
-            lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-        }
-        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-            return LZ_U3_FAIL;
-        }
-        /* (2) lit-copy (same bounds as generic; room checks dead:
-         * wblk<ds<=room here (==: room==ds), take<=ds-wblk=room-wblk after clamp).
-         * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-         * single check (lit_used<=lit_n invariant: first-block
-         * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-         * clamped every iter, so no size_t wrap). */
-        if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-            return LZ_U3_FAIL;
-        }
-        take = (size_t)run;
-        if (take > (size_t)ds - wblk) {
-            take = (size_t)ds - wblk;
-        }
-        if (take > (size_t)lit_n - (size_t)lit_used) {
-            return LZ_U3_FAIL;
-        }
-        if (take <= (size_t)3) {
-            if (take != (size_t)0) {
-                dst[w_tot + wblk] = lit_p[lit_used];
-                if (take > (size_t)1) {
-                    dst[w_tot + wblk + (size_t)1] =
-                        lit_p[lit_used + (uint32_t)1];
-                    if (take > (size_t)2) {
-                        dst[w_tot + wblk + (size_t)2] =
-                            lit_p[lit_used + (uint32_t)2];
-                    }
-                }
-            }
-        } else {
-            memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-        }
-        } /* perfdec5 lit_f!=0 leg */
-        lit_used += (uint32_t)take;
-        wblk += take;
-        if (margin_ok != (int)0) {
-            if (mleft != (uint32_t)0) {
-                mleft -= (uint32_t)1;
-            }
-            if (mleft == (uint32_t)0) {
-                margin_ok = (int)0;
-            }
-        }
-        /* (3) dist-resolve (ptr-direct; lanes!=NULL by guard).
-         * R10-TEXTDEC: rep leg selects+shuffles scalar recents and
-         * sets match-len short/esc inline (dedups the two sel<=3
-         * branches below; recents writes dead on later FAILs). */
-        if (sel <= (uint32_t)3) {
-            if (sel == (uint32_t)0) {
-                d = r0;
-            } else if (sel == (uint32_t)1) {
-                d = r1;
-                r1 = r0;
-                r0 = d;
-            } else if (sel == (uint32_t)2) {
-                d = r2;
-                r2 = r1;
-                r1 = r0;
-                r0 = d;
-            } else {
-                d = r3;
-                r3 = r2;
-                r2 = r1;
-                r1 = r0;
-                r0 = d;
-            }
-            ml_short = len_f;
-            ml_esc = (uint32_t)7;
-        } else {
-            uint8_t dsym;
-            uint32_t didx;
-            uint32_t sb;
-            uint32_t slow3;
-            uint32_t suffix = (uint32_t)0;
-            /* perfdec5: margin refresh (see prologue proof). Runs
-             * only off-margin; failure marks mdead (checked legs
-             * below govern the rest of the block). */
-            /* CCD-U1/U2 proof: mleft=16 new-dist singles; a lane
-             * is hit <=2x in 16 consecutive didx => <=62b advance;
-             * ld64 window <=66<=72<=lane_cby (all lanes checked).
-             * Margin singles below rely on this budget. */
-            if (margin_ok == (int)0 && mdead == (int)0 &&
-                mleft == (uint32_t)0) {
-                if (dist_used + (uint32_t)16 <= dist_n &&
-                    ((bitpos[0] >> 3) + (size_t)72 <= lane_cby[0]) &&
-                    ((bitpos[1] >> 3) + (size_t)72 <= lane_cby[1]) &&
-                    ((bitpos[2] >> 3) + (size_t)72 <= lane_cby[2]) &&
-                    ((bitpos[3] >> 3) + (size_t)72 <= lane_cby[3]) &&
-                    ((bitpos[4] >> 3) + (size_t)72 <= lane_cby[4]) &&
-                    ((bitpos[5] >> 3) + (size_t)72 <= lane_cby[5]) &&
-                    ((bitpos[6] >> 3) + (size_t)72 <= lane_cby[6]) &&
-                    ((bitpos[7] >> 3) + (size_t)72 <= lane_cby[7])) {
-                    margin_ok = (int)1;
-                    mleft = (uint32_t)16;
-                } else {
-                    mdead = (int)1;
-                }
-            }
-            if (margin_ok == (int)0 && dist_used >= dist_n) {
-                return LZ_U3_FAIL;
-            }
-            dsym = dist_p[dist_used];
-            didx = dist_used;
-            dist_used += (uint32_t)1;
-            gleft = (uint32_t)0; /* perfdec6: single new-dist advance
-                                  * breaks the group margin budget */
-            sb = (uint32_t)dsym >> 3;
-            slow3 = (uint32_t)dsym & (uint32_t)7;
-            if (sb != (uint32_t)0) {
-                uint32_t lk;
-                size_t spos;
-                size_t sbyte;
-                uint32_t ssh;
-                lk = didx & (uint32_t)7;
-                spos = bitpos[lk];
-                sbyte = spos >> 3;
-                ssh = (uint32_t)(spos & (size_t)7);
-                if (margin_ok != (int)0) {
-                    /* perfdec5: margin-proven window (refresh
-                     * proof above): lane_p non-NULL (cby>=72),
-                     * sbyte+8<=cby, spos+sb<=cbits all hold.
-                     * CCD-U2: budget is refresh mleft=16 singles
-                     * (<=2 hits/lane x 31b = 62b); window <=72<=cby. */
-                    uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
-                    suffix = (uint32_t)(w64 >> ssh) &
-                        (((uint32_t)1 << sb) - (uint32_t)1);
-                    bitpos[lk] = spos + (size_t)sb;
-                } else if (lane_p[lk] == NULL) {
-                    return LZ_U3_FAIL;
-                /* R10-TEXTDEC: local bitpos (never written back);
-                 * window check first: sb<=31 makes sbyte+8<=cby
-                 * imply spos+sb<=cbits, so the bounds check runs
-                 * only when the window misses (same FAILs, dst
-                 * unwritten before either; bitpos<=cbits+31 by
-                 * checked-advance induction, so no size_t wrap). */
-                } else if (sbyte + (size_t)8 <= lane_cby[lk]) {
-                    uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
-                    suffix = (uint32_t)(w64 >> ssh) &
-                        (((uint32_t)1 << sb) - (uint32_t)1);
-                    bitpos[lk] = spos + (size_t)sb;
-                } else if (spos + (size_t)sb > lane_cbits[lk]) {
-                    return LZ_U3_FAIL;
-                } else {
-                    lanes->l[lk].bitpos = bitpos[lk];
-                    if (lz_u3_suffix_bits(&lanes->l[lk], sb,
-                                          &suffix) != LZ_U3_OK) {
-                        return LZ_U3_FAIL;
-                    }
-                    bitpos[lk] = lanes->l[lk].bitpos;
-                }
-            }
-            d = lz_u3_dist(sb, slow3, suffix);
-            /* R10-TEXTDEC: new-leg match-len short/esc + scalar
-             * push inline (dedups the sel<=3 branches below). */
-            ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-            ml_esc = (uint32_t)31;
-            r3 = r2;
-            r2 = r1;
-            r1 = r0;
-            r0 = d;
-        }
-        /* (4) C13 single unsigned compare: (d-1)>=w is exact
-         * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-         * wraps to UINT32_MAX which always fails; w==0 fails
-         * both forms on every d). */
-        if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-            return LZ_U3_FAIL;
-        }
-        /* (5) match-len (short inline, escape calls out; sel split
-         * hoisted into the dist legs above). */
-        if (ml_short != ml_esc) {
-            mlen = ml_short + (uint32_t)2;
-            lok = LZ_U3_OK;
-        } else {
-            lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-        }
-        if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-            return LZ_U3_FAIL;
-        }
-        /* (6) match-copy (same clamp; room checks dead: wblk<=ds<=room (==),
-         * take<=ds-wblk=room-wblk).
-         * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-         * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-         * 16, match_copy past d<take). d>=take ranges are disjoint
-         * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-         * wide stores rewrite identical bytes, so every form is
-         * byte-exact with no overrun (R-014); take==0 skips (the
-         * old match_copy(0) leg is a proven no-op). */
-        take = (size_t)mlen;
-        if (take > (size_t)ds - wblk) {
-            take = (size_t)ds - wblk;
-        }
-        /* R11-LASTBLOCK: room==ds cap-stop, generic match-leg
-         * wblk>=room check verbatim (same position AFTER
-         * dist/c13/mlen, so their FAILs keep precedence, same
-         * operands). With room==ds the other three cap checks
-         * are statically dead (lit legs see wblk<ds=room and
-         * take<=ds-wblk; match take<=ds-wblk=room-wblk); this
-         * one fires iff the lit leg exactly filled the block
-         * mid-token (S4.5 silent prefix, end checks skipped;
-         * recent/lanes dead: walker returns on cap_hit). */
-        if (wblk >= room) {
-            *out_n = room;
-            *cap_hit = 1;
-            return LZ_U3_OK;
-        }
-        if ((size_t)d >= take) {
-            size_t moff = w_tot + wblk;
-            if (take <= (size_t)8) {
-                if (take <= (size_t)3) {
-                    if (take != (size_t)0) {
-                        dst[moff] = dst[moff - (size_t)d];
-                        if (take > (size_t)1) {
-                            dst[moff + (size_t)1] =
-                                dst[moff + (size_t)1 - (size_t)d];
-                            if (take > (size_t)2) {
-                                dst[moff + (size_t)2] =
-                                    dst[moff + (size_t)2 - (size_t)d];
-                            }
-                        }
-                    }
-                } else {
-                    uint32_t mlo =
-                        lz_u3_mc_ld32(dst + moff - (size_t)d);
-                    uint32_t mhi =
-                        lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                      (size_t)4);
-                    lz_u3_mc_st32(dst + moff, mlo);
-                    lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                }
-            } else if (take <= (size_t)16) {
-                uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                uint64_t mhi =
-                    lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                  (size_t)8);
-                lz_u3_mc_st64(dst + moff, mlo);
-                lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-            } else {
-                memcpy(dst + moff, dst + moff - (size_t)d, take);
-            }
-        } else {
-            lz_u3_match_copy(dst, w_tot + wblk, d, take);
-        }
-        wblk += take;
+        LZ_SGL_SLOT(ti, dist_used, (int)1, (int)1, (int)0, (int)1, (int)1, gleft);
         ti += (uint32_t)1; /* perfdec6: manual increment (grouped leg
                               advances ti by 8 and continues) */
         /* (7) recents update hoisted into the dist legs above. */
@@ -3530,223 +3598,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                 uint32_t ml_esc = (uint32_t)0;
                 size_t take;
                 int lok;
-                /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the
-                 * old wblk>ds check below (both pre-write pure FAILs;
-                 * lit-escape len_used effects are locals, dead on FAIL). */
-                if (wblk >= (size_t)ds) {
-                    return LZ_U3_FAIL;
-                }
-                t = tok_p[ti];
-                lit_f = ((uint32_t)t >> 6) & (uint32_t)3;
-                sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                len_f = (uint32_t)t & (uint32_t)7;
-                /* (1) lit-len (short inline, escape calls out; same as generic).
-                 * R23-TL9D-P4: lit_f==0 (82% text-L9) skips the lit block:
-                 * run==0 => take==0, and both bounds checks are vacuous
-                 * under the lit_used<=lit_n invariant (base: 1 gated by
-                 * first_lit_ok+ss_byte / 0; step: take<=lit_n-lit_used
-                 * checked every non-skip iter) + lit_n<=lit_bound (tok_n>=1
-                 * by loop bound). lit_used/wblk += 0 no-ops. Same bytes,
-                 * same FAILs (skip fires only when checks provably pass). */
-                if (lit_f == (uint32_t)0) {
-                    run = (uint32_t)0;
-                    take = (size_t)0;
-                } else {
-                    if (lit_f != (uint32_t)3) {
-                        run = lit_f;
-                        lok = LZ_U3_OK;
-                    } else {
-                        lok = lz_u3_lit_run(lit_f, &ss[1], &len_used, &run);
-                    }
-                    if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                        return LZ_U3_FAIL;
-                    }
-                    /* (2) lit-copy (same bounds as generic; room checks dead:
-                     * wblk<ds<room here, take<=ds-wblk<room-wblk after clamp).
-                     * R10-TEXTDEC: wblk>ds fused into the top >=ds check; lit_n
-                     * single check (lit_used<=lit_n invariant: first-block
-                     * lit_used=1 gated by first_lit_ok+ss_byte, else 0; take
-                     * clamped every iter, so no size_t wrap). */
-                    if ((uint64_t)lit_used + (uint64_t)run > (uint64_t)lit_bound) {
-                        return LZ_U3_FAIL;
-                    }
-                    take = (size_t)run;
-                    if (take > (size_t)ds - wblk) {
-                        take = (size_t)ds - wblk;
-                    }
-                    if (take > (size_t)lit_n - (size_t)lit_used) {
-                        return LZ_U3_FAIL;
-                    }
-                    if (take <= (size_t)3) {
-                        if (take != (size_t)0) {
-                            dst[w_tot + wblk] = lit_p[lit_used];
-                            if (take > (size_t)1) {
-                                dst[w_tot + wblk + (size_t)1] =
-                                    lit_p[lit_used + (uint32_t)1];
-                                if (take > (size_t)2) {
-                                    dst[w_tot + wblk + (size_t)2] =
-                                        lit_p[lit_used + (uint32_t)2];
-                                }
-                            }
-                        }
-                    } else {
-                        memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-                    }
-                } /* P4 else (lit_f != 0) */
-                lit_used += (uint32_t)take;
-                wblk += take;
-                /* (3) dist-resolve (ptr-direct; lanes!=NULL by guard).
-                 * R10-TEXTDEC: rep leg selects+shuffles scalar recents and
-                 * sets match-len short/esc inline (dedups the two sel<=3
-                 * branches below; recents writes dead on later FAILs). */
-                if (sel <= (uint32_t)3) {
-                    if (sel == (uint32_t)0) {
-                        d = r0;
-                    } else if (sel == (uint32_t)1) {
-                        d = r1;
-                        r1 = r0;
-                        r0 = d;
-                    } else if (sel == (uint32_t)2) {
-                        d = r2;
-                        r2 = r1;
-                        r1 = r0;
-                        r0 = d;
-                    } else {
-                        d = r3;
-                        r3 = r2;
-                        r2 = r1;
-                        r1 = r0;
-                        r0 = d;
-                    }
-                    ml_short = len_f;
-                    ml_esc = (uint32_t)7;
-                } else {
-                    uint8_t dsym;
-                    uint32_t didx;
-                    uint32_t sb;
-                    uint32_t slow3;
-                    uint32_t suffix = (uint32_t)0;
-                    if (dist_used >= dist_n) {
-                        return LZ_U3_FAIL;
-                    }
-                    dsym = dist_p[dist_used];
-                    didx = dist_used;
-                    dist_used += (uint32_t)1;
-                    sb = (uint32_t)dsym >> 3;
-                    slow3 = (uint32_t)dsym & (uint32_t)7;
-                    if (sb != (uint32_t)0) {
-                        uint32_t lk;
-                        size_t spos;
-                        size_t sbyte;
-                        uint32_t ssh;
-                        lk = didx & (uint32_t)7;
-                        if (lane_p[lk] == NULL) {
-                            return LZ_U3_FAIL;
-                        }
-                        /* R10-TEXTDEC: local bitpos (never written back);
-                         * window check first: sb<=31 makes sbyte+8<=cby
-                         * imply spos+sb<=cbits, so the bounds check runs
-                         * only when the window misses (same FAILs, dst
-                         * unwritten before either; bitpos<=cbits+31 by
-                         * checked-advance induction, so no size_t wrap). */
-                        spos = bitpos[lk];
-                        sbyte = spos >> 3;
-                        ssh = (uint32_t)(spos & (size_t)7);
-                        if (sbyte + (size_t)8 <= lane_cby[lk]) {
-                            uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + sbyte);
-                            suffix = (uint32_t)(w64 >> ssh) &
-                                (((uint32_t)1 << sb) - (uint32_t)1);
-                            bitpos[lk] = spos + (size_t)sb;
-                        } else if (spos + (size_t)sb > lane_cbits[lk]) {
-                            return LZ_U3_FAIL;
-                        } else {
-                            lanes->l[lk].bitpos = bitpos[lk];
-                            if (lz_u3_suffix_bits(&lanes->l[lk], sb,
-                                                  &suffix) != LZ_U3_OK) {
-                                return LZ_U3_FAIL;
-                            }
-                            bitpos[lk] = lanes->l[lk].bitpos;
-                        }
-                    }
-                    d = lz_u3_dist(sb, slow3, suffix);
-                    /* R10-TEXTDEC: new-leg match-len short/esc + scalar
-                     * push inline (dedups the sel<=3 branches below). */
-                    ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31;
-                    ml_esc = (uint32_t)31;
-                    r3 = r2;
-                    r2 = r1;
-                    r1 = r0;
-                    r0 = d;
-                }
-                /* (4) C13 single unsigned compare: (d-1)>=w is exact
-                 * (w<=dst_capacity<=0x7FFFFFFF by the entry gate; d==0
-                 * wraps to UINT32_MAX which always fails; w==0 fails
-                 * both forms on every d). */
-                if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
-                    return LZ_U3_FAIL;
-                }
-                /* (5) match-len (short inline, escape calls out; sel split
-                 * hoisted into the dist legs above). */
-                if (ml_short != ml_esc) {
-                    mlen = ml_short + (uint32_t)2;
-                    lok = LZ_U3_OK;
-                } else {
-                    lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen);
-                }
-                if (lz_u2_c16_ok(lok) != LZ_U2_OK) {
-                    return LZ_U3_FAIL;
-                }
-                /* (6) match-copy (same clamp; room checks dead: wblk<=ds<room,
-                 * take<=ds-wblk<room-wblk).
-                 * R10-TEXTDEC: inline take<=16 on the d>=take leg (66.1%
-                 * take<=8, 33.8% take 9-16 on text-L9; memcpy kept past
-                 * 16, match_copy past d<take). d>=take ranges are disjoint
-                 * (src end w-d+take<=w=dst start, c13 d>=1); overlapping
-                 * wide stores rewrite identical bytes, so every form is
-                 * byte-exact with no overrun (R-014); take==0 skips (the
-                 * old match_copy(0) leg is a proven no-op). */
-                take = (size_t)mlen;
-                if (take > (size_t)ds - wblk) {
-                    take = (size_t)ds - wblk;
-                }
-                if ((size_t)d >= take) {
-                    size_t moff = w_tot + wblk;
-                    if (take <= (size_t)8) {
-                        if (take <= (size_t)3) {
-                            if (take != (size_t)0) {
-                                dst[moff] = dst[moff - (size_t)d];
-                                if (take > (size_t)1) {
-                                    dst[moff + (size_t)1] =
-                                        dst[moff + (size_t)1 - (size_t)d];
-                                    if (take > (size_t)2) {
-                                        dst[moff + (size_t)2] =
-                                            dst[moff + (size_t)2 - (size_t)d];
-                                    }
-                                }
-                            }
-                        } else {
-                            uint32_t mlo =
-                                lz_u3_mc_ld32(dst + moff - (size_t)d);
-                            uint32_t mhi =
-                                lz_u3_mc_ld32(dst + moff - (size_t)d + take -
-                                              (size_t)4);
-                            lz_u3_mc_st32(dst + moff, mlo);
-                            lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
-                        }
-                    } else if (take <= (size_t)16) {
-                        uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
-                        uint64_t mhi =
-                            lz_u3_mc_ld64(dst + moff - (size_t)d + take -
-                                          (size_t)8);
-                        lz_u3_mc_st64(dst + moff, mlo);
-                        lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
-                    } else {
-                        memcpy(dst + moff, dst + moff - (size_t)d, take);
-                    }
-                } else {
-                    lz_u3_match_copy(dst, w_tot + wblk, d, take);
-                }
-                wblk += take;
+                LZ_SGL_SLOT(ti, dist_used, (int)0, (int)0, (int)0, (int)0, (int)0, margin_ok);
                 /* (7) recents update hoisted into the dist legs above. */
                 if (sel >= (uint32_t)4) {
                     margin_ok = (int)0;
@@ -4025,6 +3877,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
 
 
 #undef LZ_GRP_SLOT
+#undef LZ_SGL_SLOT
 
 /* Decode one COMP block. blk points at the block tag; bo/fo already gated
  * (C4/C5/C6) by the caller. Returns bytes written (<=ds, cap-clamped) or
