@@ -422,8 +422,9 @@ static void t_h6(void)
 		size_t orc_len;
 		uint64_t orc_fnv;
 	} rows[] = {
-		{ "h6-blk0-take-25k", 0x66b51148a0417278ull, 25322, 15157,
-		  0x399cf48890b3145full },
+		{ "h6-blk0-take-25k", 0x66b51148a0417278ull, 25322, 15149,
+		  0xeca6261dca1baf20ull }, /* PERFRATIO3 re-pin: gated exact
+		    PM@10 (was oracle 15157 / 0x399cf48890b3145f) */
 		{ "h6-blk0-take-33k", 0x91e06fec2180acfeull, 33241, 32388,
 		  0xc55b526369bb0fe9ull },
 	};

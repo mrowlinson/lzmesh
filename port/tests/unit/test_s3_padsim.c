@@ -255,7 +255,8 @@ int main(void)
 	one_case_file_sel("w-s04n1000-e01-in.bin", "w-s04n1000-e01-want.bin",
 	    "w lane0-minoverlap s04n1000-e01 oracle-ident 563B", 0xe01);
 	one_case_file_sel("x-s03-e01-in.bin", "x-s03-e01-want.bin",
-	    "x btab-lastL1 s03-e01 oracle-ident 8087B", 0xe01);
+	    "x btab-lastL1 s03-e01 8088B", 0xe01); /* PERFRATIO3 re-pin:
+	      gated exact PM@10 lengths (was oracle-ident 8087B) */
 	one_case_sel("x-s18n128-e01-in.bin", x_s18n128_want,
 	    sizeof x_s18n128_want,
 	    "x v1vact-v2tok12 s18n128-e01 oracle-ident 90B", 0xe01);
