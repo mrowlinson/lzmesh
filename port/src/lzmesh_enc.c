@@ -95,6 +95,21 @@
 static _Thread_local int lzmesh_mt_nonfirst = 0;
 static _Thread_local size_t lzmesh_mt_prime_len = 0;
 
+/* RAM9 S1: long-match interior-insert cap. A take whose catch-up
+ * span exceeds RAM9_SPAN_MIN has already saved that many literal
+ * bytes for one token (cost ~10B: tok byte + len/dist escapes,
+ * lzmesh_h3_tok_esc), so rehashing every interior position into
+ * the finder is pure ST cost: whole-stream encode of a 64MiB
+ * periodic tile spends ~66M span inserts inside its single match
+ * (measured: RAM9 counters, spanP23/spanU = 66,060,287). For such
+ * spans only the first/last RAM9_SPAN_KEEP positions are inserted
+ * (span visited-marks are kept whole); later queries still find
+ * the match start/end neighbourhoods, and census gates the size
+ * risk on general data. Applies to every span-flush loop (L5
+ * stock + online, L1 nowin/stock, L9 i5). */
+#define LZMESH_RAM9_SPAN_MIN 65536u
+#define LZMESH_RAM9_SPAN_KEEP 32u
+
 /* Boundary level dispatch: plain cmp on FULL-form per S1.3/Q20 (entry
  * matches full-form; bare lives below the strip point per S5.3 /
  * CONST-TABLE #23). Single source of truth: nonzero scratch == valid
@@ -16761,7 +16776,14 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
      * loops are L1-only dead bytes at L5/L9. One predicted call per
      * L1-nowin catchup. */
     if (level == 1 && lzmesh_wstore_nowin()) {
-        lzmesh_h1_l1_nowin(head, prev, src, size, span_lo, end, hb);
+        if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+            /* RAM9 S1: cap interior inserts (see top def). */
+            lzmesh_h1_l1_nowin(head, prev, src, size, span_lo,
+                               span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP, hb);
+            lzmesh_h1_l1_nowin(head, prev, src, size,
+                               end - (size_t)LZMESH_RAM9_SPAN_KEEP, end, hb);
+        } else
+            lzmesh_h1_l1_nowin(head, prev, src, size, span_lo, end, hb);
         return;
     }
     /* P17-FINDER win256: gap<=256 visits every pos (step is 1 while
@@ -16778,6 +16800,24 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
      * above returns; gcov taken IDENTICAL to try-2). R7-NOBITMAP L1
      * guard+mark deletion KEPT (prize, proof at visit site). */
     (void)stored;
+    if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+        /* RAM9 S1: cap interior inserts (see top def). */
+        size_t e2 = end - (size_t)LZMESH_RAM9_SPAN_KEEP;
+        for (i = span_lo; i < span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++) {
+            if (level == 1) { /* S2 MX link */
+                lzmesh_s2_mx_link(head, prev, src, size, i, hb);
+            } else {
+                lzmesh_u37_g6_store(big, small, src, size, i, hb);
+            }
+        }
+        for (i = e2; i < end; i++) {
+            if (level == 1) { /* S2 MX link */
+                lzmesh_s2_mx_link(head, prev, src, size, i, hb);
+            } else {
+                lzmesh_u37_g6_store(big, small, src, size, i, hb);
+            }
+        }
+    } else
     for (i = span_lo; i < end; i++) {
         if (level == 1) { /* S2 MX link */
             lzmesh_s2_mx_link(head, prev, src, size, i, hb);
@@ -16911,11 +16951,26 @@ lzmesh_i4_flush(int32_t *head, int32_t *prev,
          * RAM3: bit-fill hoisted after the store loop (stores never
          * read l5vis; same final marks). */
         if (p->phi + 7u <= size) {
+            if (p->phi - p->plo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+                /* RAM9 S1: cap interior inserts (see top def). */
+                size_t e2 = p->phi - (size_t)LZMESH_RAM9_SPAN_KEEP;
+                for (i = p->plo; i < p->plo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
+                    lzmesh_u37_g6_store_ng(big, small, src, i, hb);
+                for (i = e2; i < p->phi; i++)
+                    lzmesh_u37_g6_store_ng(big, small, src, i, hb);
+            } else
             for (i = p->plo; i < p->phi; i++)
                 lzmesh_u37_g6_store_ng(big, small, src, i, hb);
             if (l5vis != NULL)
                 lzm_l5v_range_set(l5vis, p->plo, p->phi);
         } else {
+            if (p->phi - p->plo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+                size_t e2 = p->phi - (size_t)LZMESH_RAM9_SPAN_KEEP;
+                for (i = p->plo; i < p->plo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
+                    lzmesh_u37_g6_store(big, small, src, size, i, hb);
+                for (i = e2; i < p->phi; i++)
+                    lzmesh_u37_g6_store(big, small, src, size, i, hb);
+            } else
             for (i = p->plo; i < p->phi; i++)
                 lzmesh_u37_g6_store(big, small, src, size, i, hb);
             if (l5vis != NULL)
@@ -17055,11 +17110,26 @@ p23_i4_flush(int32_t *head, int32_t *prev,
         /* M9E-SPANFLUSH: phi+7<=size proves every i+8<=size (max i =
          * phi-1); empty spans run 0 iters either way. */
         if (p->phi + 7u <= size) {
+            if (p->phi - p->plo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+                /* RAM9 S1: cap interior inserts (see top def). */
+                size_t e2 = p->phi - (size_t)LZMESH_RAM9_SPAN_KEEP;
+                for (i = p->plo; i < p->plo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
+                    p23_g6_store_ng(big, small, src, i, hb);
+                for (i = e2; i < p->phi; i++)
+                    p23_g6_store_ng(big, small, src, i, hb);
+            } else
             for (i = p->plo; i < p->phi; i++)
                 p23_g6_store_ng(big, small, src, i, hb);
             if (l5vis != NULL)
                 lzm_l5v_range_set(l5vis, p->plo, p->phi);
         } else {
+            if (p->phi - p->plo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+                size_t e2 = p->phi - (size_t)LZMESH_RAM9_SPAN_KEEP;
+                for (i = p->plo; i < p->plo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
+                    p23_g6_store(big, small, src, size, i, hb);
+                for (i = e2; i < p->phi; i++)
+                    p23_g6_store(big, small, src, size, i, hb);
+            } else
             for (i = p->plo; i < p->phi; i++)
                 p23_g6_store(big, small, src, size, i, hb);
             if (l5vis != NULL)
@@ -17891,8 +17961,25 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
     if (win256)
         lzmesh_ram7_gen_land(land, ins, m, &nland);
     if (level == 1) {
+        if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+            /* RAM9 S1: cap interior inserts (see top def). */
+            size_t e2 = end - (size_t)LZMESH_RAM9_SPAN_KEEP;
+            for (i = span_lo; i < span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
+                lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
+            for (i = e2; i < end; i++)
+                lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
+        } else
         for (i = span_lo; i < end; i++)
             lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
+    } else if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+        /* RAM9 S1: cap interior inserts (see top def); stamp args
+         * tm/tlo stay the take's (per-pos stores identical). */
+        lzmesh_i5_span(big, small, src, size, span_lo,
+                       span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP, hb, i5v,
+                       i5m, tdist, m, span_lo, md);
+        lzmesh_i5_span(big, small, src, size,
+                       end - (size_t)LZMESH_RAM9_SPAN_KEEP, end, hb, i5v,
+                       i5m, tdist, m, span_lo, md);
     } else {
         /* P18-FINDER S-SPANHOIST: single range call (loop moved inside). */
         lzmesh_i5_span(big, small, src, size, span_lo, end, hb, i5v,
@@ -30786,10 +30873,25 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
             if (nbp == NULL) { lzmesh_k2_free(&k2q); free(l5vis); return 0; }
             ctx->b64blk = nbp; ctx->b64blk_size = nb;
             nbp[0] = 0u;
-            for (pi2 = 0u; pi2 < size; pi2++) {
-                cnt += (uint32_t)lzmesh_h3_isb64(src[pi2]);
-                if (((pi2 + 1u) & 63u) == 0u)
-                    nbp[(pi2 + 1u) >> 6] = cnt;
+            /* RAM9 S1 (profile-found): SWAR build, counts identical
+             * to the per-byte pass (b64hi mask popcount per 8B lane
+             * group; full 64B blocks only, scalar tail <64B). The
+             * per-byte pass cost ~57ms of the 64MiB periodic ST
+             * encode (S0 profile); SWAR is ~8x that pass. */
+            {
+                size_t nfull = size >> 6;
+                size_t blk;
+                pi2 = 0u;
+                for (blk = 0u; blk < nfull; blk++) {
+                    unsigned k;
+                    for (k = 0u; k < 8u; k++)
+                        cnt += (uint32_t)__builtin_popcountll(
+                            lzmesh_h3_b64hi(lzmesh_wl_ld64(src + pi2 + 8u * k)));
+                    pi2 += 64u;
+                    nbp[blk + 1u] = cnt;
+                }
+                for (; pi2 < size; pi2++)
+                    cnt += (uint32_t)lzmesh_h3_isb64(src[pi2]);
             }
             for (pk = (size >> 6) + 1u; pk < nb; pk++)
                 nbp[pk] = cnt;
