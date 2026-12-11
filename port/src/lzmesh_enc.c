@@ -18669,7 +18669,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             return 0;
         }
     }
-    if (lzmesh_i5_on(level)) { /* I5: visited + take-m bitmaps */
+    /* ccimplineff N11: snapshot invariant level==9 gate once per parse
+     * (was lzmesh_i5_on(level) per iteration; level is never mutated). */
+    const int i5_on = lzmesh_i5_on(level);
+    if (i5_on) { /* I5: visited + take-m bitmaps */
         /* P30-CHAIN: W9 qlink alloc+memset deleted with the walk (dead;
          * default-path allocs + OOM shape identical: unarmed path never
          * allocated qlink since P16 QNULL). */
@@ -18713,7 +18716,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         }
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
-    if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+    if (i5_on) /* I5: h2/h3 only, no h1 */
         lzmesh_i5_direct(big, small, src, size, prime, hb, 0u, &i5md,
                              i5m, i5ts);
     else
@@ -19064,7 +19067,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                                     size, hb, level, i5v, i5m, &i5md,
                                     &t4q);
             }
-            if (lzmesh_i5_on(level)) /* I5: h2/h3 only, no h1 */
+            if (i5_on) /* I5: h2/h3 only, no h1 */
                 lzmesh_i5_direct(big, small, src, size, pos, hb, 0u,
                                      &i5md, i5m, i5ts);
             else
@@ -19409,7 +19412,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (pos + step > size)
                     step = size - pos;
             } else {
-            if (lzmesh_i5_on(level)) {
+            if (i5_on) {
                 /* R18-ML9 H9-SINK: S5 sunk here (L9-only arm; first,
                  * order vs flood preserved; VRP folds level leg). */
             /* T4: L9 skip-walk DRAINs (LANE-T4: flood's pos0-guard
@@ -19727,7 +19730,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         }
                     }
                 }
-            } else if (lzmesh_i5_on(level) && r6_t4lag) {
+            } else if (i5_on && r6_t4lag) {
                 /* T4: L9 queued path (LANE-T4). NEW drains; NEW-m
                  * immediate; span+windows (+REP-m) queue.
                  * HOT-S2d-i5m: O4 cond DELETED (A-8 + A/B). */
@@ -19777,7 +19780,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 }
             } else {
                 if (!chal_win && !pre_stored) {
-                    if (lzmesh_i5_on(level)) { /* I5: h2/h3 only, no h1 */
+                    if (i5_on) { /* I5: h2/h3 only, no h1 */
                         /* HOT-S2d-i5m: O4 L9 rep-M guard DELETED
                          * (A-8 O4-SAFE 10/10 + writer A/B guard-off FULL
                          * 12784/0; split oracle-invisible). Always store. */
@@ -19792,7 +19795,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (i5v != NULL && !j4_hit) { /* I5: take-m is visited */
                     i5v[m] = 1u;
                 } /* WA11-VJ4MARK */
-                if (lzmesh_i5_on(level)) /* I5: cond span + h2 windows */
+                if (i5_on) /* I5: cond span + h2 windows */
                     lzmesh_i5_catchup(head, prev, big, small, vis, src,
                                       size, ins, m, end, hb, level,
                                       span_lo, i5v, i5m, cdist, &i5md);
