@@ -25481,9 +25481,13 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
                            uint8_t *vis, const lzmesh_u37_tok *pin,
                            size_t npin, int wa103,
                            lzmesh_u37_tok **out_toks, size_t *out_n,
-                           size_t **out_cuts, size_t *out_nc) {
+                           size_t **out_cuts, size_t *out_nc,
+                           int level, uint8_t *lit, uint8_t *tok,
+                           uint8_t *len, uint8_t *dsym) {
     size_t cap = size / 16384u + 16u;
     size_t *cuts = NULL, *prev = NULL;
+    uint8_t *prevflags = NULL, *cutraw = NULL; /* FIX23-D29 */
+    size_t nprevflags = 0u; /* FIX23-D29 */
     lzmesh_u37_tok *cur = NULL;
     size_t ncur = 0u, nprev = 0u;
     int it, ok = 0;
@@ -25494,6 +25498,7 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
         return 0;
     cuts = (size_t *)malloc(cap * sizeof *cuts);
     prev = (size_t *)malloc(cap * sizeof *prev);
+    prevflags = (uint8_t *)calloc(cap, 1); /* FIX23-D29 */
     cur = (lzmesh_u37_tok *)malloc(npin * sizeof *cur);
     if (cuts == NULL || prev == NULL || cur == NULL)
         goto out;
@@ -25505,6 +25510,72 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
         int same = 0;
         if (nc == (size_t)-1)
             break;
+        /* FIX23-D29: spendfix parse recents rollback (WRAW18 twin):
+         * oracle parses online per block with decoder recents, so
+         * takes in a RAW-framed spend block must not push parse
+         * recents for the next block. Probe current takes framed
+         * at these cuts (driver rawflags decision: !comp && no
+         * rescue) and pass flags to parse_L5. D29-wril100 e05:
+         * spendfix stem blk2 tok9 rep1556 len2 carried from RAW
+         * blk1 takes -> REPBAD (rec4) -> conv-invalid keep-best
+         * picked the far-match snapshot (smaller). Forced-split
+         * decline / OOM => all-zero flags (stock behavior). */
+        free(cutraw); cutraw = NULL;
+        if (lit != NULL && nc > 0u) {
+            lzmesh_u37_tok *cp = (lzmesh_u37_tok *)malloc(
+                (ncur ? ncur : 1u) * sizeof *cp);
+            if (cp != NULL) {
+                size_t cnr = 0u, snb, fj;
+                uint32_t ctr = 0u;
+                lzmesh_h3_blk *sb = NULL;
+                size_t save_ncut23 = wa_tiled_ncut;
+                size_t *save_cuts23 = NULL;
+                if (save_ncut23 > 0u) {
+                    save_cuts23 = (size_t *)malloc(
+                        save_ncut23 * sizeof *save_cuts23);
+                    if (save_cuts23 != NULL)
+                        memcpy(save_cuts23, wa_tiled_cuts,
+                               save_ncut23 * sizeof *save_cuts23);
+                    else
+                        save_ncut23 = 0u;
+                }
+                memcpy(cp, cur, ncur * sizeof *cp);
+                lzmesh_h3_term(cp, ncur, size, &cnr, &ctr);
+                wa_tiled_ncut = nc < 8192u ? nc : 8192u;
+                memcpy(wa_tiled_cuts, cuts,
+                       wa_tiled_ncut * sizeof *wa_tiled_cuts);
+                snb = lzmesh_wa_forced_split(cp, cnr, ctr, size, &sb);
+                wa_tiled_ncut = save_ncut23;
+                if (save_cuts23 != NULL) {
+                    memcpy(wa_tiled_cuts, save_cuts23,
+                           save_ncut23 * sizeof *save_cuts23);
+                    free(save_cuts23);
+                }
+                cutraw = (uint8_t *)calloc(nc, 1);
+                if (cutraw != NULL && snb > 0u) {
+                    for (fj = 0u; fj < snb; fj++) {
+                        uint32_t fo2, bo2, mo2, tc2, lc2, li2, di2;
+                        unsigned lb2[8], bc2[8]; uint8_t ix2[24];
+                        unsigned ix2sz = 0u; int sk2 = 0;
+                        int ic2 = lzmesh_h3_probe(src, cp, sb[fj].start,
+                            sb[fj].end, sb[fj].term_run, sb[fj].off,
+                            sb[fj].bs, fj == 0u, lit, tok, len, dsym,
+                            size, &fo2, &bo2, &mo2, &tc2, &lc2, &li2,
+                            &di2, lb2, ix2, &ix2sz, &sk2, bc2);
+                        size_t rh2 = 0u;
+                        if (!ic2 && sk2)
+                            rh2 = lzmesh_f1_rescue(lit, li2, tok, tc2,
+                                len, lc2, dsym, di2, cp, sb[fj].start,
+                                sb[fj].end, (uint32_t)sb[fj].bs,
+                                sb[fj].bs, fj == 0u, level);
+                        if (fj < nc)
+                            cutraw[fj] = (!ic2 && rh2 == 0u) ? 1u : 0u;
+                    }
+                }
+                free(sb);
+                free(cp);
+            }
+        }
         if (nc == nprev && nc > 0u) {
             same = 1;
             for (j = 0u; j < nc; j++) {
@@ -25514,6 +25585,10 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
                 }
             }
         }
+        if (same && cutraw != NULL && prevflags != NULL
+            && nprevflags > 0u
+            && (nc != nprevflags || memcmp(cutraw, prevflags, nc) != 0))
+            same = 0; /* FIX23-D29: flags must stabilize too */
         if (same) {
             *out_toks = cur;
             *out_n = ncur;
@@ -25528,6 +25603,11 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
         }
         memcpy(prev, cuts, nc * sizeof *prev);
         nprev = nc;
+        if (cutraw != NULL && prevflags != NULL) { /* FIX23-D29 */
+            memcpy(prevflags, cutraw, nc);
+            nprevflags = nc;
+        } else
+            nprevflags = 0u;
         {
             /* parse into a scratch-sized buffer (cur may grow) */
             lzmesh_u37_tok *nx = (lzmesh_u37_tok *)malloc(
@@ -25536,7 +25616,7 @@ static int lzmesh_spendfix(const uint8_t *src, size_t size,
                 break;
             nn = lzmesh_u37_parse_L5(src, size, big, small, hb, nx,
                                      size, vis, nc ? cuts : NULL, nc,
-                                     !wa103, NULL, NULL);
+                                     !wa103, NULL, cutraw); /* FIX23-D29 */
             if (nn == 0u || nn > size) {
                 free(nx);
                 break;
@@ -25553,6 +25633,8 @@ out:
     }
     free(cuts);
     free(prev);
+    free(prevflags); /* FIX23-D29 */
+    free(cutraw); /* FIX23-D29 */
     free(cur);
     return ok;
 }
@@ -26490,7 +26572,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                     size_t *sp_cuts = NULL, sp_n = 0u, sp_nc = 0u;
                     if (lzmesh_spendfix(src, size, big, small, hb, vis,
                                         toks0, ntok0, wa103, &sp_toks,
-                                        &sp_n, &sp_cuts, &sp_nc)) {
+                                        &sp_n, &sp_cuts, &sp_nc,
+                                        level, lit, tok, len, dsym)) { /* FIX23-D29 */
                         ntok = sp_n;
                         memcpy(toks, sp_toks, ntok * sizeof *toks);
                         lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
