@@ -24946,8 +24946,9 @@ static size_t lzmesh_h3_huf_block(const uint8_t *lit, size_t li,
 /* F1: HUF-rescue measure (L5, gated). Probe-RAW blocks with complete
  * streams (take-poor: RAW fo fails TIER-1) can still be HUF-COMP
  * (oracle lit-HUF: s14 blk1 fo 14863 < ds 16383). Returns hsz (fo+10)
- * iff HUF viable AND strictly beats RAW, else 0. huf_block's own
- * gates (TIER-1/b1/first/comp) apply inside. */
+ * iff HUF viable, else 0. huf_block's own gates (TIER-1/b1/first/comp)
+ * apply inside; no beats-RAW size test (FIX34-D40: oracle keeps
+ * hsz=bs+9 rescues, e.g. randmut4-150 e01 blk1 bs92 hsz101). */
 static size_t lzmesh_f1_rescue(const uint8_t *lit, uint32_t litc,
                                const uint8_t *tok, uint32_t tokc,
                                const uint8_t *len, uint32_t lenc,
@@ -24967,7 +24968,8 @@ static size_t lzmesh_f1_rescue(const uint8_t *lit, uint32_t litc,
                               len, (size_t)lenc, dsym, (size_t)distc,
                               toks, start, end, litc, tokc, lenc,
                               distc, ds, is_first, NULL, 0u);
-    if (hsz == 0u || hsz >= bs + 5u)
+    (void)bs; /* FIX34-D40: keep iff hsz!=0 (measure fo<ds gates only) */
+    if (hsz == 0u)
         return 0u;
     return hsz;
 }
