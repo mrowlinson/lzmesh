@@ -961,11 +961,21 @@ static int lz_u6v_b1_gate(uint32_t ds, const uint8_t *blk, uint32_t bo,
  * hoist to #include <stdlib.h>). Buffers: malloc per Huffman substream
  * (G-u6h-MALLOC: counts<=64K each; stack too small; scratch layout+ceiling
  * OPEN per D-B7; statics forbidden per M9). Malloc-fail -> reject. */
-extern void *malloc(size_t n);
-extern void free(void *p);
+/* S4 (lanes/perfS4): Huffman buffers route through the encoder
+ * workspace allocator (lzmesh_enc.c): carves the active caller
+ * workspace when one is present (lzmesh_decode with scratch, or an
+ * enclosing encode's internal validation decode), else the real
+ * allocator. Worst-case simultaneous bytes are bounded by the
+ * lz_u2_scratch_ok ceiling (counts sum <= 65536-2576, dist counted
+ * 5x), under the 65536 lzmesh_decode_scratch_size, so a scratch of
+ * that size always suffices (header+block overhead included). */
+extern void *lzmesh_internal_ws_malloc(size_t n);
+extern void lzmesh_internal_ws_free(void *p);
+extern int lzmesh_internal_ws_activate(void *scratch, size_t scap);
+extern void lzmesh_internal_ws_deactivate(void);
 
 static uint8_t *lz_u6h_alloc(uint32_t n) {
-    return (uint8_t *)malloc((size_t)n);
+    return (uint8_t *)lzmesh_internal_ws_malloc((size_t)n);
 }
 
 /* Free Huffman-decoded buffers (mode 2 with p set); no-op otherwise.
@@ -977,7 +987,7 @@ static void lz_u6h_free_ss(struct lz_u3_ss *ss) {
     }
     for (k = 0; k < 4; k++) {
         if (ss[k].mode == (uint32_t)2 && ss[k].p != NULL) {
-            free((void *)ss[k].p); /* const-cast: block-alloc'd above */
+            lzmesh_internal_ws_free((void *)ss[k].p); /* const-cast */
             ss[k].p = NULL;
         }
     }
@@ -5506,15 +5516,13 @@ static size_t lz_u3_comp_block(uint8_t *dst, size_t w_tot, size_t room,
 }
 
 /* === API glue (owner: u1) === */
-size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
-                     const uint8_t *src, size_t src_size,
-                     void *scratch) {
+static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
+                     const uint8_t *src, size_t src_size) {
     /* u1 glue: entry gate S6.5, NULL/edge S1.7/API-SAFETY, cap-stop S4.5,
      * END-return S4.8, RAW copy S2.2/S4.4. COMP body deferred to u3. */
     size_t pos = (size_t)0;
     size_t written = (size_t)0;
     uint32_t recent[4];
-    (void)scratch; /* NULL always legal (S1.6); COMP scratch use GAP-deferred */
     lz_u3_recents_init(recent); /* S3.12 {1,1,1,1}; carries across RAW */
     if (src_size > (size_t)LZ_U1_DS_MAX ||
         dst_capacity > (size_t)LZ_U1_DS_MAX) {
@@ -5611,6 +5619,21 @@ size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
         }
         return (size_t)0; /* S2.1 bad tag; S4.5 cap20-hits-it */
     }
+}
+
+size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
+                     const uint8_t *src, size_t src_size,
+                     void *scratch) {
+    size_t r;
+    /* S4: honour caller scratch at the compat size (65536): the
+     * Huffman buffers carve it (see lz_u6h_alloc note); NULL keeps
+     * internal allocation. Nested inside an encode workspace this
+     * just bumps the activation depth (scratch ignored). */
+    lzmesh_internal_ws_activate(scratch,
+                                scratch != NULL ? LZ_U1_DEC_SCRATCH : 0u);
+    r = lzmesh_decode_impl(dst, dst_capacity, src, src_size);
+    lzmesh_internal_ws_deactivate();
+    return r;
 }
 
 size_t lzmesh_decode_scratch_size(void) {

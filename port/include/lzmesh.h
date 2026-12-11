@@ -42,8 +42,8 @@
  */
 #define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
-#define LZMESH_VERSION_PATCH 5
-#define LZMESH_VERSION_STRING "1.0.5"
+#define LZMESH_VERSION_PATCH 6
+#define LZMESH_VERSION_STRING "1.0.6"
 
 /*
  * Migration prefix (B4): compile with -DLZMESH_API_PREFIX=<pfx> (e.g.
@@ -63,6 +63,10 @@
     LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_decode_scratch_size)
 #define lzmesh_decoded_size \
     LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_decoded_size)
+#define lzmesh_encode_scratch_size_ex \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_encode_scratch_size_ex)
+#define lzmesh_encode_ex \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_encode_ex)
 #endif
 
 /*
@@ -89,8 +93,13 @@
  * In the chunked path dst is written only on success: if
  * dst_capacity cannot hold the chunked total the call returns 0
  * with dst untouched (never partial). Below 8MiB, bytes are the
- * unchanged whole-stream form. The caller scratch buffer is not
- * used by the encoder internals in either path.
+ * unchanged whole-stream form. S4 (1.0.6): the caller scratch
+ * buffer IS honoured as a bounded workspace of
+ * lzmesh_encode_scratch_size(level) bytes (the n-independent
+ * compat size): encoder allocations carve it first and fall back
+ * to internal allocation beyond it, so bytes are identical to the
+ * NULL-scratch call and no commitment is made for large inputs.
+ * For an exact-size guarantee use lzmesh_encode_ex below.
  * Thread-safe: concurrent encodes/decodes share no mutable state
  * (chunked encodes serialize their internal pool jobs).
  * Stack: encode may use up to ~400KB on some inputs (measured worst
@@ -102,8 +111,45 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                      void *scratch, int level);
 
 /*
+ * Exact-size encode (S4, 1.0.6): like lzmesh_encode, with caller
+ * scratch honoured exactly and a worker cap.
+ *   lzmesh_encode_scratch_size_ex(n, level, max_workers) returns the
+ *   number of scratch bytes that covers every library-owned
+ *   allocation of the call for that shape (n = input size, level as
+ *   for lzmesh_encode) with zero library mallocs, including the
+ *   workspace header. Returns 0 for an invalid level. The bound is
+ *   calibrated exact over the perfRAM1 corpus classes (see
+ *   REPORT.md); token-denser inputs may exceed it, in which case
+ *   the call still succeeds byte-identically via internal fallback
+ *   allocation below. max_workers=0 selects the default policy;
+ *   values >8 are clamped to 8. The LZMESH_MT_* env geometry knobs
+ *   are mirrored by the query (default build); a forced chunk
+ *   override is included when set.
+ *   lzmesh_encode_ex honours scratch when scratch!=NULL and
+ *   scap >= the query result (zero library mallocs on that path);
+ *   with NULL or undersized scratch it allocates internally.
+ *   Output bytes are identical in every case, and identical across
+ *   max_workers values (workers cap scheduling only, never chunk
+ *   geometry or parse). dst-capacity and level-rejection rules are
+ *   exactly as for lzmesh_encode. Scratch bytes are unspecified on
+ *   return and the block may be reused immediately (no library
+ *   pointers into it survive the call). Concurrent calls with
+ *   distinct scratch blocks are supported (also in MT mode).
+ */
+size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
+                                     unsigned max_workers);
+size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
+                        const uint8_t *src, size_t n, int level,
+                        void *scratch, size_t scap,
+                        unsigned max_workers);
+
+/*
  * Decode src[0..src_size] into dst[0..dst_capacity].
  * scratch may be NULL or point to at least lzmesh_decode_scratch_size().
+ * S4: a non-NULL scratch is honoured as a 65536-byte workspace
+ * (the decoder's simultaneous Huffman buffers are bounded by the
+ * same 65536 ceiling), so decode makes no library allocations on
+ * that path. NULL keeps internal allocation. Bytes identical.
  * Returns bytes written. Returns 0 on truncated/invalid input (dst may
  * already hold a partial prefix). Bounds-checked for arbitrary bytes:
  * reads stay inside src[0..src_size], writes inside

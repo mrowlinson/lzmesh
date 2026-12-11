@@ -94,12 +94,14 @@ static int do_enc(const char *selector, const uint8_t *src, size_t src_len)
 
 	if (parse_level(selector, &level) != 0)
 		return 10;
-	scratch_sz = lzmesh_encode_scratch_size(level);
-	if (scratch_sz == 0)
-		scratch_sz = 1;
-	scratch = malloc(scratch_sz);
+	/* S4: exact-size caller scratch via the Ex API. If the exact
+	 * block cannot be allocated, fall back to NULL scratch (the
+	 * library allocates internally; bytes are identical). */
+	scratch_sz = lzmesh_encode_scratch_size_ex(src_len, level, 0);
+	if (scratch_sz != 0)
+		scratch = malloc(scratch_sz);
 	if (scratch == NULL)
-		return 10;
+		scratch_sz = 0;
 
 	/* Generous first capacity; grow-and-retry since 0 is ambiguous
 	 * (failure vs. too-small destination). Encode is deterministic,
@@ -116,7 +118,8 @@ static int do_enc(const char *selector, const uint8_t *src, size_t src_len)
 			return 10;
 		}
 		dst = ndst;
-		n = lzmesh_encode(dst, cap, src, src_len, scratch, level);
+		n = lzmesh_encode_ex(dst, cap, src, src_len, level,
+				     scratch, scratch_sz, 0);
 		if (n > 0)
 			break;
 		ncap = cap * 2 + 4096;

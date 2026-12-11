@@ -81,11 +81,164 @@ static void t_empty_roundtrip(void) {
     }
 }
 
+/* S4 (1.0.6): exact-size query + encode_ex paths. All paths must
+ * produce byte-identical output to the NULL-scratch legacy call. */
+static void fill_pattern(uint8_t *p, size_t n, uint32_t seed) {
+    uint32_t s = seed ? seed : 1u;
+    for (size_t i = 0; i < n; i++) {
+        s ^= s << 13; s ^= s >> 17; s ^= s << 5;
+        p[i] = (uint8_t)(((i / 4096u) & 3u) ? (s >> 24) : (uint8_t)('a' + (i % 23u)));
+    }
+}
+
+static void t_scratch_ex(void) {
+    static const size_t ns[] = { 0u, 1u, 4096u, 1048576u };
+    for (size_t i = 0; i < sizeof full_levels / sizeof full_levels[0]; i++) {
+        int lv = full_levels[i];
+        for (size_t k = 0; k < sizeof ns / sizeof ns[0]; k++)
+            CHECK(lzmesh_encode_scratch_size_ex(ns[k], lv, 0) > 0,
+                  "scratch_ex(0x%X,n=%zu)==0", (unsigned)lv, ns[k]);
+        /* monotone in the affine region (>=4MiB); below that the
+         * e01 h6-gate transient (<=2MiB only) makes the exact bound
+         * stepwise, so no monotonicity is promised there. */
+        size_t q1 = lzmesh_encode_scratch_size_ex(4194304u, lv, 0);
+        size_t q2 = lzmesh_encode_scratch_size_ex(16777216u, lv, 0);
+        CHECK(q2 >= q1, "scratch_ex not monotone lv=0x%X", (unsigned)lv);
+    }
+    for (size_t i = 0; i < sizeof bad_levels / sizeof bad_levels[0]; i++)
+        CHECK(lzmesh_encode_scratch_size_ex(4096u, bad_levels[i], 0) == 0,
+              "scratch_ex(bad 0x%X)!=0", (unsigned)bad_levels[i]);
+    for (size_t i = 0; i < sizeof bare_levels / sizeof bare_levels[0]; i++)
+        CHECK(lzmesh_encode_scratch_size_ex(4096u, bare_levels[i], 0) == 0,
+              "scratch_ex(bare %d)!=0", bare_levels[i]);
+    /* worker cap never shrinks the bound at chunked sizes */
+    for (size_t i = 0; i < sizeof full_levels / sizeof full_levels[0]; i++) {
+        int lv = full_levels[i];
+        size_t qw1 = lzmesh_encode_scratch_size_ex(16777216u, lv, 1);
+        size_t qw8 = lzmesh_encode_scratch_size_ex(16777216u, lv, 8);
+        CHECK(qw8 >= qw1, "scratch_ex workers lv=0x%X qw8<qw1", (unsigned)lv);
+    }
+}
+
+static void t_encode_ex_paths(void) {
+    enum { N = 200001 };
+    uint8_t *src = (uint8_t *)malloc(N);
+    size_t dcap = (size_t)N + N / 8u + 65536u;
+    uint8_t *ref = (uint8_t *)malloc(dcap);
+    uint8_t *got = (uint8_t *)malloc(dcap);
+    CHECK(src && ref && got, "alloc");
+    if (!src || !ref || !got) { free(src); free(ref); free(got); return; }
+    fill_pattern(src, N, 0xC0FFEEu);
+    for (size_t li = 0; li < sizeof full_levels / sizeof full_levels[0]; li++) {
+        int lv = full_levels[li];
+        size_t rn = lzmesh_encode(ref, dcap, src, N, NULL, lv);
+        CHECK(rn > 0, "ref enc lv=0x%X", (unsigned)lv);
+        if (!rn) continue;
+        size_t q = lzmesh_encode_scratch_size_ex(N, lv, 0);
+        CHECK(q > 0, "q lv=0x%X", (unsigned)lv);
+        uint8_t *sc = (uint8_t *)malloc(q ? q : 1u);
+        CHECK(sc != NULL, "scratch alloc");
+        if (!sc) continue;
+        /* NULL scratch, exact scratch (poisoned), undersized scratch */
+        size_t gn = lzmesh_encode_ex(got, dcap, src, N, lv, NULL, 0, 0);
+        CHECK(gn == rn && !memcmp(got, ref, rn), "ex null lv=0x%X", (unsigned)lv);
+        memset(sc, 0xA5, q);
+        gn = lzmesh_encode_ex(got, dcap, src, N, lv, sc, q, 0);
+        CHECK(gn == rn && !memcmp(got, ref, rn), "ex exact lv=0x%X", (unsigned)lv);
+        gn = lzmesh_encode_ex(got, dcap, src, N, lv, sc, q / 2u, 0);
+        CHECK(gn == rn && !memcmp(got, ref, rn), "ex under lv=0x%X", (unsigned)lv);
+        /* legacy call with compat scratch buffer: same bytes */
+        size_t oc = lzmesh_encode_scratch_size(lv);
+        uint8_t *osc = (uint8_t *)malloc(oc ? oc : 1u);
+        CHECK(osc != NULL, "old scratch alloc");
+        if (osc) {
+            memset(osc, 0xA5, oc);
+            gn = lzmesh_encode(got, dcap, src, N, osc, lv);
+            CHECK(gn == rn && !memcmp(got, ref, rn), "old scratch lv=0x%X", (unsigned)lv);
+            free(osc);
+        }
+        free(sc);
+    }
+    /* bad level rejects even with an exact-size scratch */
+    {
+        uint8_t one = 0;
+        uint8_t buf[64];
+        CHECK(lzmesh_encode_ex(buf, sizeof buf, &one, 1, 0xE02, NULL, 0, 0) == 0,
+              "ex bad level nonzero");
+        CHECK(lzmesh_encode_ex(buf, sizeof buf, &one, 0, 0xE05, NULL, 0, 0) == 1,
+              "ex empty != 1");
+    }
+    free(src); free(ref); free(got);
+}
+
+static void t_encode_ex_workers(void) {
+    const size_t n = 9000001u; /* above the 8MiB MT threshold */
+    size_t dcap = n + n / 8u + 65536u;
+    uint8_t *src = (uint8_t *)malloc(n);
+    uint8_t *ref = (uint8_t *)malloc(dcap);
+    uint8_t *got = (uint8_t *)malloc(dcap);
+    CHECK(src && ref && got, "alloc workers");
+    if (!src || !ref || !got) { free(src); free(ref); free(got); return; }
+    fill_pattern(src, n, 0xBEEF1234u);
+    static const int lvs[] = { 0xE01, 0xE05 };
+    static const unsigned ws[] = { 0u, 1u, 2u, 8u };
+    for (size_t li = 0; li < sizeof lvs / sizeof lvs[0]; li++) {
+        int lv = lvs[li];
+        size_t rn = lzmesh_encode(ref, dcap, src, n, NULL, lv);
+        CHECK(rn > 0, "workers ref lv=0x%X", (unsigned)lv);
+        if (!rn) continue;
+        for (size_t wi = 0; wi < sizeof ws / sizeof ws[0]; wi++) {
+            unsigned w = ws[wi];
+            size_t q = lzmesh_encode_scratch_size_ex(n, lv, w);
+            uint8_t *sc = (uint8_t *)malloc(q ? q : 1u);
+            CHECK(sc != NULL, "workers scratch alloc");
+            if (!sc) continue;
+            size_t gn = lzmesh_encode_ex(got, dcap, src, n, lv, sc, q, w);
+            CHECK(gn == rn && !memcmp(got, ref, rn),
+                  "workers lv=0x%X w=%u", (unsigned)lv, w);
+            free(sc);
+        }
+    }
+    free(src); free(ref); free(got);
+}
+
+static void t_decode_scratch(void) {
+    enum { N = 200001 };
+    uint8_t *src = (uint8_t *)malloc(N);
+    size_t dcap = (size_t)N + N / 8u + 65536u;
+    uint8_t *enc = (uint8_t *)malloc(dcap);
+    uint8_t *dec = (uint8_t *)malloc(N);
+    uint8_t *sc = (uint8_t *)malloc(lzmesh_decode_scratch_size());
+    CHECK(src && enc && dec && sc, "alloc dec");
+    if (!src || !enc || !dec || !sc) {
+        free(src); free(enc); free(dec); free(sc); return;
+    }
+    fill_pattern(src, N, 0xDEC0DEu);
+    size_t en = lzmesh_encode_ex(enc, dcap, src, N, 0xE05, NULL, 0, 0);
+    CHECK(en > 0, "dec enc");
+    if (en) {
+        size_t dn = lzmesh_decode(dec, N, enc, en, NULL);
+        CHECK(dn == (size_t)N && !memcmp(dec, src, N), "dec null roundtrip");
+        memset(sc, 0xA5, lzmesh_decode_scratch_size());
+        memset(dec, 0, N);
+        dn = lzmesh_decode(dec, N, enc, en, sc);
+        CHECK(dn == (size_t)N && !memcmp(dec, src, N), "dec scratch roundtrip");
+        /* poisoned undersized-ish compat buffer reuse: second decode */
+        dn = lzmesh_decode(dec, N, enc, en, sc);
+        CHECK(dn == (size_t)N && !memcmp(dec, src, N), "dec scratch reuse");
+    }
+    free(src); free(enc); free(dec); free(sc);
+}
+
 int main(void) {
     t_scratch_sizes();
     t_encode_rejects();
     t_framing_walker();
     t_empty_roundtrip();
+    t_scratch_ex();
+    t_encode_ex_paths();
+    t_encode_ex_workers();
+    t_decode_scratch();
     printf("api_contract: %d pass %d fail\n", passes, fails);
     return fails ? 1 : 0;
 }
