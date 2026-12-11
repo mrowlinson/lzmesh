@@ -20493,8 +20493,14 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
             if (k == 0u && sufbits[k] == 0u && distc == 0u && (s3_ok & 1) != 0
                 && !g1_pre_src0)
                 fld = 1u;
-            if (k == 0u && g1_pre_src0)
-                fld |= 1u; /* prelim lane0 pad bit0 (traced 23/23) */
+            if (k == 0u && g1_pre_src0
+                && !(sufbits[k] == 0u && lastS[k] == 2u))
+                fld |= 1u; /* prelim lane0 pad bit0 (traced 23/23);
+                              FIX7-D8/D12: LG5-C len-last veto above
+                              (suf0 + lastS==2) makes incumbent
+                              pad0/B-TAB oracle-true; prelim bit0
+                              over-fires there (port 1 vs oracle 0,
+                              D8/D12 krun lane0, traced G1PAD) */
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
             dst[bo + start[k] + laneb[k] - 1u] |=
                 (uint8_t)((fld << m) & 0xFFu);
