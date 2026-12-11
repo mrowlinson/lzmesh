@@ -1067,23 +1067,12 @@ static int lzmesh_u4_comp_gates_ok(uint32_t ds, uint32_t bo, uint32_t fo) {
 }
 
 /* --- Huffman core (S3.7): package-merge + w23 + Kraft + canonical rbit --- */
-static uint32_t lzmesh_u4_clz32(uint32_t v) {
-    uint32_t n = 0;
-    uint32_t bit = 1u << 31;
-    if (v == 0u)
-        return 32u;
-    while ((v & bit) == 0u) {
-        n++;
-        bit >>= 1;
-    }
-    return n;
-}
 
 static unsigned lzmesh_u4_w23(unsigned nsym, unsigned maxlen) {
     unsigned w;
     if (nsym == 0u)
         return 0u;
-    w = 34u - lzmesh_u4_clz32((uint32_t)nsym);
+    w = 34u - (unsigned)__builtin_clz((uint32_t)nsym);
     return w < maxlen ? w : maxlen;
 }
 
@@ -9200,18 +9189,7 @@ static size_t lzmesh_u25_term_emit(uint8_t *dst, size_t dst_capacity,
 
 static unsigned lzmesh_pack1_w23(unsigned nsym, unsigned maxlen)
 {
-    unsigned n = 0u;
-    unsigned v = nsym;
-    unsigned w;
-    if (nsym == 0u)
-        return 0u;
-    if ((v & 0xFFFF0000u) == 0u) { n += 16u; v <<= 16; }
-    if ((v & 0xFF000000u) == 0u) { n += 8u; v <<= 8; }
-    if ((v & 0xF0000000u) == 0u) { n += 4u; v <<= 4; }
-    if ((v & 0xC0000000u) == 0u) { n += 2u; v <<= 2; }
-    if ((v & 0x80000000u) == 0u) { n += 1u; }
-    w = 34u - n;
-    return w < maxlen ? w : maxlen;
+    return lzmesh_u4_w23(nsym, maxlen);
 }
 
 static unsigned lzmesh_pack1_kraft_ok(const uint8_t *lens, unsigned nsym)
@@ -9775,11 +9753,7 @@ static unsigned lzmesh_pack1_btab(unsigned lastL, unsigned k)
 #define LZMESH_U33_C3 0x3779B100U /* CONST-TABLE #3 (u2-dup) */
 
 static uint64_t lzmesh_u33_load(const uint8_t *p, unsigned n) {
-    uint64_t w = 0u;
-    unsigned i;
-    for (i = 0u; i < n; i++)
-        w |= (uint64_t)p[i] << (8u * i); /* LE (S5.7/Q25) */
-    return w;
+    return lzmesh_wl_load_n(p, n); /* LE (S5.7/Q25); callers pass n<=8 */
 }
 
 static uint32_t lzmesh_u33_h1(uint64_t w, unsigned hb) {
