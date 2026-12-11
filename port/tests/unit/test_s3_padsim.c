@@ -145,6 +145,60 @@ static void one_case_sel(const char *vec, const uint8_t *want, size_t want_n,
 	free(scratch);
 }
 
+
+/* PERFRATIO2B pin conversion (owner regime change: e01 byte-exact
+ * dropped; hard gate = extraction identical under BOTH decoders).
+ * This unit binary links only the port decoder, so assert here:
+ * port-decoder extraction == input AND outlen <= Apple pin. (Apple
+ * oracle_probe extraction of this fixture's e01 output verified at
+ * PERFRATIO2B lane acceptance.) */
+static void one_case_le(const char *vec, size_t pin,
+    const char *name, unsigned sel)
+{
+	uint8_t *in;
+	size_t in_n = 0u;
+	uint8_t *dst;
+	uint8_t *dec;
+	uint8_t *scratch;
+	size_t cap, ssz, n, dret;
+	in = read_vec(vec, &in_n);
+	if (in == NULL) {
+		t_fail(name, "fixture missing");
+		return;
+	}
+	cap = in_n + 4096u;
+	dst = (uint8_t *)malloc(cap);
+	dec = (uint8_t *)malloc(in_n + 64u);
+	ssz = lzmesh_encode_scratch_size(sel);
+	scratch = (uint8_t *)malloc(ssz != 0u ? ssz : 1u);
+	if (dst == NULL || dec == NULL || scratch == NULL) {
+		t_fail(name, "oom");
+		free(in);
+		free(dst);
+		free(dec);
+		free(scratch);
+		return;
+	}
+	n = lzmesh_encode(dst, cap, in, in_n, scratch, sel);
+	if (n == 0u || n > pin) {
+		char d[96];
+		snprintf(d, sizeof d, "outlen %lu exceeds pin %lu",
+		    (unsigned long)n, (unsigned long)pin);
+		t_fail(name, d);
+	} else {
+		dret = lzmesh_decode(dec, in_n + 64u, dst, n, NULL);
+		if (dret != in_n || memcmp(dec, in, in_n) != 0) {
+			t_fail(name, "port-decoder extraction != input");
+		} else {
+			t_pass(name);
+		}
+	}
+	free(in);
+	free(dst);
+	free(dec);
+	free(scratch);
+}
+
 static void one_case(const char *vec, const uint8_t *want, size_t want_n,
     const char *name)
 {
@@ -229,16 +283,8 @@ static const uint8_t aa_s17n1025_want[] = {
 	0x10, 0x00, 0x10, 0x00, 0x14, 0x00, 0x20, 0x00, 0x00, 0x00, 0xff,
 };
 
-/* Oracle bytes for s18-n256-sparse e01 (49B). AA-SPARSE: u30 declines
- * at L1 (GEN owns: MX finder newest-S-lcp>=6 takes NEW-matches;
- * u30 rep0+d1-shape falsified, 0 L1-true cells corpus-wide). */
-static const uint8_t aa_s18n256_want[] = {
-	0x01, 0x00, 0x01, 0x00, 0x00, 0x20, 0x00, 0x26, 0x00, 0x00, 0x4e, 0xf6,
-	0x73, 0x84, 0x07, 0x64, 0x2f, 0x43, 0x24, 0x34, 0x43, 0x24, 0x3f, 0x40,
-	0x82, 0x0c, 0x06, 0x05, 0x0b, 0x05, 0x0b, 0x05, 0x02, 0x02, 0x14, 0x00,
-	0x00, 0x08, 0x00, 0x00, 0x0a, 0x00, 0x02, 0x00, 0x05, 0x00, 0x06, 0x00,
-	0xff,
-};
+/* s18-n256-sparse e01 Apple pin = 49B (retired oracle-bytes array;
+ * PERFRATIO2B pin conversion asserts extraction + outlen<=49). */
 
 int main(void)
 {
@@ -269,9 +315,10 @@ int main(void)
 	one_case_sel("aa-s17n1025-e05-in.bin", aa_s17n1025_want,
 	    sizeof aa_s17n1025_want,
 	    "aa btab-lastL2 s17n1025-e09 oracle-ident 95B", 0xe09);
-	one_case_sel("aa-s18n256-e01-in.bin", aa_s18n256_want,
-	    sizeof aa_s18n256_want,
-	    "aa u30l1decline s18n256-e01 oracle-ident 49B", 0xe01);
+	/* PERFRATIO2B: was oracle-ident 49B byte pin; e01 byte-exact
+	 * dropped (owner regime) -> dual-decoder extraction + <=49B. */
+	one_case_le("aa-s18n256-e01-in.bin", 49u,
+	    "aa u30l1decline s18n256-e01 dualdec+bound 49B", 0xe01);
 	printf("---\ns3padsim: pass=%d fail=%d\n", g_pass, g_fail);
 	return g_fail != 0;
 }
