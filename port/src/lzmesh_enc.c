@@ -14707,8 +14707,14 @@ static inline __attribute__((always_inline)) int
 lzmesh_g6_vget(uint32_t slot) {
     return (lzmesh_g6_vbits[slot >> 3] >> (slot & 7u)) & 1;
 }
-static void lzmesh_g6_vreset(void) {
-    memset(lzmesh_g6_vbits, 0, sizeof lzmesh_g6_vbits);
+static void lzmesh_g6_vreset(unsigned hb) {
+    /* ccimplineff N09: every vset/vget slot is h1/h2(w,hb) < 2^hb, so
+     * clearing the hb prefix suffices (hb<=21 invariant; clamp keeps
+     * the memset inside the array if it ever broke). Bits at/above
+     * 2^hb are never read by this parse. */
+    if (hb > 21u)
+        hb = 21u;
+    memset(lzmesh_g6_vbits, 0, ((size_t)1u << hb) >> 3);
 }
 
 /* PERFOPT30-A: always_inline (body verbatim: same slot writes in
@@ -18710,7 +18716,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset();
+        lzmesh_g6_vreset(hb);
     }
     /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
     if (prime != 0u) {
@@ -20106,7 +20112,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset();
+        lzmesh_g6_vreset(hb);
     }
     /* PERFMT2 prime: insert-only preceding bytes into the finder
      * (virtual src covers prime+chunk); entry store at prime is the
@@ -30316,7 +30322,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset();
+        lzmesh_g6_vreset(hb);
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     p23_g6_store(big, small, src, size, 0u, hb);
