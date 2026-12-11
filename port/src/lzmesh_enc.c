@@ -22746,8 +22746,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * blk<=1 only: blk5 mix384 pin site (mlen38 rem32768
                  * remain16683) keeps take-end (unit pin 230308);
                  * desertend blk1 site patched==oracle. */
-                int edge_fall = (blk <= 2u && Cb < Bcur
-                    && rem > (size_t)Bcur - (size_t)Cb) ? 1 : 0; /* FIX10-D16: blk2 twin (mut514-MIN e05 mlen6 rem30966 remain30736 -> fill P+remain=119802; blk5 mix384 pin keeps take-end) */
+                int edge_fall = (blk <= 3u && Cb < Bcur
+                    && rem > (size_t)Bcur - (size_t)Cb) ? 1 : 0; /* FIX10-D16: blk2 twin (mut514-MIN e05 mlen6 rem30966 remain30736 -> fill P+remain=119802; blk5 mix384 pin keeps take-end). FIX20-D26: blk3 twin (mut731 e05 blk3 mlen4 rem31728/3750 remain3745 edge1 -> fill P+remain / absorb-all stub5; census ident longfire=0 at all blk, blk3 ident sites rem>=32768 no-fire) */
                 if (toks[n_real - 1u].mlen > 3u && !edge_fall
                     && (rem < (size_t)LZMESH_H3_SPLITMIN
                         || ((rem < 32768u
