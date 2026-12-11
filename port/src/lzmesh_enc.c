@@ -3177,8 +3177,16 @@ static unsigned lzmesh_mt_lag_match(const uint8_t *src, size_t n, size_t d) {
  * chunked e09 +4359 over Apple); 1/64-flip spot mean 97.02%,
  * gcd 1000003 -> chunked e09 passes -5982B. Non-e09 levels and
  * no-pass files: identical scan/probe work to READJ7. */
-static int lzmesh_mt_long_period(const uint8_t *src, size_t n,
-                                 int level_bare) {
+/* RAM11 C2: extended form also reports the passing-lag mean
+ * permille + gcd (pool signature: mean < 990 with gcd < 1MiB at
+ * e01/e05 = corrupt-repeat pool tiles, not pure periods ~1000).
+ * Routing outcome identical to the bool form at every level:
+ * collection of up to 8 passes (was e09-only) does not change
+ * the e01/e05 any-pass verdict or the e09 aggregate rule. */
+static int lzmesh_mt_long_period_info(const uint8_t *src, size_t n,
+                                      int level_bare,
+                                      unsigned *mean_pm_out,
+                                      size_t *gcd_out) {
     enum { WIN = 32, MAXCAND = 1024, SEEN_BITS = 12 };
     size_t prefix, stride, i, j, tsize, tmask;
     uint64_t *ttab; /* packed (tag40 << 24) | pos; 0 = empty */
@@ -3287,15 +3295,18 @@ static int lzmesh_mt_long_period(const uint8_t *src, size_t n,
             break;
         {   unsigned pm = lzmesh_mt_lag_match(src, n, d);
             if (pm != 0u) {
-                if (level_bare != 9) {
-                    found = 1;
-                    break;
-                }
-                npass++; /* READJ11 e09: aggregate, keep scanning */
+                npass++; /* aggregate (READJ11 e09; RAM11: all levels
+                            for pool mean/gcd, verdict unchanged) */
                 sumpm += pm;
                 {   size_t a = gcd_d, b = d;
                     while (b != 0u) { size_t t = a % b; a = b; b = t; }
                     gcd_d = a;
+                }
+                if (level_bare != 9) {
+                    found = 1;
+                    if (npass >= 8u)
+                        break;
+                    continue;
                 }
                 if (npass >= 8u)
                     break;
@@ -3304,12 +3315,21 @@ static int lzmesh_mt_long_period(const uint8_t *src, size_t n,
     }
     if (level_bare == 9 && npass > 0u && !found)
         found = (sumpm >= 986u * npass) || (gcd_d >= (size_t)(1u << 20));
+    if (mean_pm_out != NULL)
+        *mean_pm_out = npass > 0u ? sumpm / npass : 0u;
+    if (gcd_out != NULL)
+        *gcd_out = gcd_d;
     free(ttab);
     return found;
 }
 
-static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n,
-                                 int level_bare, size_t *chunk0_out) {
+/* RAM11 C2: geometry with routing-class outputs (1 periodic,
+ * 2 long-period, 3 long-repeat; mean/gcd from the long-period
+ * detector for the pool signature). Same returns as stock. */
+static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
+                                  int level_bare, size_t *chunk0_out,
+                                  int *cls_out, unsigned *mean_pm_out,
+                                  size_t *gcd_out) {
     size_t chunk;
     size_t cmin = lzmesh_mt_chunk_min_for();
     if (chunk0_out != NULL)
@@ -3323,13 +3343,26 @@ static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n,
     /* READJ4: periodic inputs go whole-stream (chunk >= n routes to
      * encode_whole in the wrapper): any chunked split of an O(1)-
      * byte whole-stream template loses the size gate outright. */
-    if (lzmesh_mt_periodic(src, n))
+    if (cls_out != NULL)
+        *cls_out = 0;
+    if (mean_pm_out != NULL)
+        *mean_pm_out = 0u;
+    if (gcd_out != NULL)
+        *gcd_out = 0u;
+    if (lzmesh_mt_periodic(src, n)) {
+        if (cls_out != NULL)
+            *cls_out = 1;
         return n;
+    }
     /* READJ7: long-period (incl. noisy-tile) inputs go whole-stream:
      * chunked non-first parses lose the period-distance matches
      * (prime widening measured identical-bytes: no recovery). */
-    if (lzmesh_mt_long_period(src, n, level_bare)) /* READJ11: level-aware */
+    if (lzmesh_mt_long_period_info(src, n, level_bare,
+                                   mean_pm_out, gcd_out)) { /* READJ11 */
+        if (cls_out != NULL)
+            *cls_out = 2;
         return n;
+    }
     chunk = n / 32u;
     if (chunk < cmin)
         chunk = cmin;
@@ -3344,8 +3377,11 @@ static size_t lzmesh_mt_geometry(const uint8_t *src, size_t n,
      * parse tokens match, Huffman block tables do not; measured
      * +126..+2172B vs Apple while whole-stream is <= Apple on
      * every such cell). Returning n routes to encode_whole. */
-    if (lzmesh_mt_long_repeat(src, n))
+    if (lzmesh_mt_long_repeat(src, n)) {
+        if (cls_out != NULL)
+            *cls_out = 3;
         return n;
+    }
     if (level_bare == 0) {
         /* READJ4: e00 boundaries land on global u20 stops exactly:
         * chunk0 = smallest stop >= cmin (49153+m*STEP), later
@@ -3658,6 +3694,7 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
     size_t chunk = 0u;
     size_t chunk0 = 0u; /* READJ4: e00 stop-aligned first chunk */
     int level_bare, workers;
+    int stitch_want = 0; /* RAM11 C2: internal per-class un-route */
     unsigned long long ew;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
@@ -3685,14 +3722,52 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
              * (Stage B gate). Production routing unchanged when
              * the env flag is unset. */
             chunk = lzm_geo_shape(src_size, level_bare, &chunk0);
-        else
-            chunk = lzmesh_mt_geometry(src, src_size, level_bare,
-                                       &chunk0);
+        else {
+            int cls = 0;
+            unsigned mean_pm = 0u;
+            size_t gcd_d = 0u;
+            chunk = lzmesh_mt_geometry2(src, src_size, level_bare,
+                                        &chunk0, &cls, &mean_pm, &gcd_d);
+            /* RAM11 C2 internal un-routes (env flag unset; measured
+             * on the ladder: stitch <= Apple AND faster than the
+             * routed whole-stream path):
+             *  - periodic (cls=1), all levels e01/e05/e09: p7 tile
+             *    delta 0, stitch 12-29ms vs ST 32-39ms.
+             *  - pool signature (cls=2 with mean lag permille in
+             *    [960,990) and lag gcd < 1MiB; census pool tiles
+             *    measure ~980, ladder pool tiles 962, heavier-
+             *    corrupt pools ~928 stay routed: stitch measured
+             *    +2478B over Apple there at e05), e01/e05 only:
+             *    delta -40..-69KB vs Apple, stitch 3.4-3.9x faster
+             *    than routed ST. At e09 pool stays stock chunked
+             *    (detector does not route it whole; stitch measured
+             *    slower than stock MT there).
+             * Pure long-period (mean ~1000: p64k/p1024k) stays
+             * routed: stitch slower at e01/e09 and noisy-period
+             * e05 size fails. Long-repeat (cls=3) stays routed:
+             * RAM10 census violations + ladder longrep e05 +8.
+             * LZMESH_MT_STITCH=1 keeps the RAM10 force-stitch
+             * experiment path (all non-long-repeat classes). */
+            if (level_bare != 0 && chunk != 0u && chunk >= src_size) {
+                if (cls == 1)
+                    stitch_want = 1;
+                else if (cls == 2 && level_bare != 9
+                         && mean_pm >= 960u && mean_pm < 990u
+                         && gcd_d < (size_t)(1u << 20))
+                    stitch_want = 1;
+            }
+            if (lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u)
+                fprintf(stderr, "R11CLS lvl=%d cls=%d mean=%u gcd=%zu want=%d\n",
+                        level_bare, cls, mean_pm, gcd_d, stitch_want);
+            if (stitch_want)
+                chunk = lzm_geo_shape(src_size, level_bare, &chunk0);
+        }
     }
     /* perfRAM10 Stage B: period-adaptive chunk 0 for the stitch
      * path (chunk0 >= period + 64KiB so chunk 0's parse can take
      * the period-distance match the stitch then extends). */
-    if (lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u && level_bare != 0
+    if ((lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u || stitch_want)
+        && level_bare != 0
         && chunk != 0u && chunk < src_size && chunk0 == 0u) {
         size_t per;
         uint64_t r11_pt0 = (lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u)
@@ -3735,13 +3810,22 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
     /* perfRAM10 Stage A: parse/frame decoupling behind env flag.
      * Any stitch decline falls through to the stock chunked driver
      * below with identical geometry (bytes then equal today's
-     * chunked output, never routed-whole). */
-    if (lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u && level_bare != 0) {
+     * chunked output, never routed-whole). RAM11 C2 exception: an
+     * internally un-routed class (stitch_want, env unset) declines
+     * to the whole-stream build instead -- chunked geo_shape
+     * output on a periodic/pool class could exceed Apple, while
+     * whole-stream preserves the tip routed bytes exactly. */
+    if ((lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u || stitch_want)
+        && level_bare != 0) {
         size_t sw = lzmesh_mt_encode_stitch(dst, dst_capacity, src,
                                             src_size, level_bare, chunk,
                                             chunk0, workers);
         if (sw != 0u)
             return sw;
+        if (stitch_want
+            && lzmesh_mt_env_u64("LZMESH_MT_STITCH") != 1u)
+            return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
+                                       NULL, level);
     }
     return lzmesh_mt_encode_chunked(dst, dst_capacity, src, src_size,
                                     level, level_bare, chunk, chunk0,
