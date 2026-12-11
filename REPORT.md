@@ -1,49 +1,56 @@
-# READJ8 REPORT — BeatApple waves1-3 semantic merge onto tip 3bc33f03a
+# READJ10 — last census viols: e05 parse-divergent cells (3) + p64k-pure whole-floor (+9B)
 
-Line1: DONE 4 items applied, 2 skipped (WA/M1 conflicts proven) — census 44->44 viols, 0 new, dual 3139/3139, net -906636B, perf PASS (noise note).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj10/wt/r`, branch `lanes/readj10` off tip `3e1ff2b7b` (readj7 merge). Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj10/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/` writes for new work).
+- Gates: size ≤ Apple per file every cell + extraction identical under BOTH decoders. Byte-identity NOT required. ST enc ≥ −2% ABBA rotating; MT ≥ −3%. `make test` green.
+- Diff: `port/src/lzmesh_enc.c` only (+93/−2). No MT driver/geometry, MX, decoder, or API changes.
 
-Base: lanes/readj8 @ 3bc33f03a. Sources: beatapple waves f5a1ae849/d758a3ec5/b0aa7fe64/42704068f (base 3ed5b53bd) + 3 REPORTs. Method: batch_driver (perfharness1) full 3139-cell census vs tip binary baseline (readj3 manifests/apple cache), per-item full-census experiments before landing.
+## Headline numbers
 
-## Baseline (tip binary, this lane)
-3139 cells, 44 viols (41 e01 + 3 e05: rw07 +182, cache-s33-repnoise +54, tierA-W-webarchive +31), dualfail 0, fullfail 0. Matches brief.
+| cell (e05) | tip ours | Apple | ship ours | delta |
+|---|---|---|---|---|
+| rw07 | 1060042 | 1059860 | **1059804** | +182 → **−56** |
+| cache-s33-n786432-repnoise | 23556 | 23502 | **23502** | +54 → **0** |
+| tierA-W-webarchive | 60064 | 60033 | **60031** | +31 → **−2** |
+| lad-p64k-pure-8m/16m/64m | 65596 | 65587 | **65587** | +9 → **0** (all three) |
 
-## Per-wave-item verdicts
+- Full 3139 census: **viols 3 → 0**, dual-decode **3139/3139**, fullfail 0. New viols **0**, cells grew vs tip **0** (construction: pass-1 emit always a keep-best candidate). Exactly 5 census cells change size, all shrink: rw07 −238, s33 −54, wa-s01-wa750k −54, webarchive −33, rw00 −2.
+- Ladder (160 cells, live Apple): **0 viols**, dual/full 160/160. p64k-pure cells delta 0 at e00/e01/e05/e09.
+- `make test` equivalents green: api_contract **41 pass**, roundtrip **152 pass**, CLI smoke **10/10 PASS** (absolute-BUILDDIR `./` quirk pre-existing; binaries run directly). ASan+UBSan clean on all 6 gate-fired cells.
 
-| # | wave item | verdict | census evidence (full 3139, per-item solo unless noted) |
-|---|---|---|---|
-| 1 | G1 arm removal (wave1 A) | APPLIED | Dispatch P11_U18G1 removed (+viable deleted): exactly 34 cells -1B (B-009502..B-065537 xE05/E09, D-000127/128 xE05/E09), 0 grew, viols 44->44. G1S short arm kept: removing it too = 0 additional census change (kept, landed post-wave). g1_take kept (bridge/orphan/floor callers in tip). |
-| 2 | fx_e00 zero-run cut-drop (wave1 B + wave2 helper drop) | APPLIED (tip form: resurrect union fx + drop-filter removed + perf qualifier + 2MiB cap) | Tip had fx OFF (early return, dead body). Resurrect-minus-drop solo: 119 cells shrink, -919193B, 0 grew, M-000001 E00 -9020 exact (547827->538807). Raw perf FAIL (ST e00 +27/+37%). Qualifier (1KB probes @64KB stride, HIGH->LOW): offline audit retains 119/119 shrunk cells, FP 4/689 e00 cells. Cap size>=2MiB (MT chunk floor): drops pool64/16+mt-mix shrink -63353B, retained fx shrink 855840B; MT e00 perf +6.5% -> -0.2%. |
-| 3 | WA H-pieces (wave1 C) | SKIPPED (subsumed pieces + 1 conflict) | Granular solo censuses: H2a g6_store_big unconditional = 0 effect; H2b bfill restore = 0 effect; H2d duel reverts = 0 effect (all SUBSUMED by landed REGFIX/WARAWFIX/FIX3-D4). H2c f1gap restore = ALL combined effect: net -6943B (98 shrink/21 grew) BUT 3 NEW viols (waraw il540/il60j/il632 e09 +106/+36/+11 over Apple on -28/-21/-35 tip margins) -> CONFLICTS, B3 cap-7 stands. Split pieces (mid-sea H1 + L9 remain twins): 0 shrink, rw07 e05 +20B -> subsumed/negative. WA TierA e09 solo effect was only -8B (wave claimed -186 on old base). |
-| 4 | M1 trio cut-phase/bridge (wave2 D) | SKIPPED (conflicts) | Solo: 0 shrink anywhere, M-000001 E05 +24B = 1 NEW VIOL (524484->524508 vs Apple 524484). xl_cut/B2/fx-drop arms are now load-bearing for Apple-equal on M1 in tip. |
-| 5 | jpegmix LONG gate (wave2 E) | APPLIED (both mirrors, edge_fall kept) | Gate removed at h3_split + p23_eof_finalize mirror (+edge_distinct/take_end_edge deleted, no callers left): 25 cells shrink, -2731B, 0 grew. Full-wave form (also drop edge_fall) measured: 35 cells -2885B incl jpegmix E05 -6 (delta -7 = wave claim) — NOT taken: edge_fall is post-wave FIX8/10/20 bedding for mut-family oracle-fill cells outside census; cost of keeping = -154B census + jpegmix -6B foregone. jpegmix E05/E09 in tip already delta -1/0 (wave -7/-6 mostly subsumed by landed work). |
-| 6 | LAGBAND lag-off(128K,1MB) (wave3) | APPLIED (tip-guarded) | Raw wave bands solo: net -50121B (123 shrink/15 grew) BUT 8 NEW viols (sparse 98%-zero x4 incl cache-s74 +866; wrraw2 1.43MB x3 +877..1475; 61B alphabet +1) -> fails gate raw. Guarded (bands [4KB,128KB]∪[1MiB,1.2MiB]∪[>=2MiB] + sampled zero<=50%): 44->44, net -53987B. Final (drop [1MiB,1.2MiB] on ST perf +2..5.6% at text-1m/mixed-1m): lagband contribution net -48031B in final combo. Mid-band (128KB,1MiB) keeps lag (wave anf/rawhtml losses; tip anf/rawhtml E09 already -37/-5). |
+## Diagnosis (decoder-hook tokdump, first-divergence with identical prefix)
 
-## Final combined census (landed code)
-3139 cells, viols 44->44, newviols 0, fixedviols 0, dualfail 0, fullfail 0 (both decoders, all cells).
-261 cells shrink (-913455B gross), 3 cells grew (+6819B, all lagband >=2MB, all still <=Apple: pool64-e09 +5352 delta -19667, pool16-e09 +1427 delta -1970, large-json2M-e09 +40 delta -3713). Net -906636B.
-Attribution (additive, verified): fx retained -855840 + lagband -48031 + LONG -2731 + G1 -34 = -906636.
-TierA spots: M-000001 E00 -9020 (delta -9020), E05 -21 (LONG); G1 34x-1B; W-webarchive E09 -19 (lagband small band; E05 viol +31 unchanged — WA item skipped); W-savelog E09 -1 (delta -3), W-translation E09 -5 (delta -5) = wave claims reproduced; M-000004 E09 unchanged (tip already delta -1340; 1MiB lagband band dropped on perf, wave -809 foregone); W-jpegmix unchanged (delta -1/0).
-Preserve-list check: token16B/presize7, keep-best ping-pong (G1 now routes via r1_bridge — measured -1B), emit keep-best+qfloor, MT ring/geometry (fx cap aligns to MT chunk floor; geometry untouched), vis landing/stored deletion, e00 stop-aligned chunks — none touched; census dual/full 0 fails incl. MT cells.
+Method: patched-decoder BLK/SS dump + token replay (readj3/readj6 method, anchors re-verified on current `lzmesh_dec.c`), tip-port bytes vs live-Apple bytes at e05. All four target cells share one architecture gap, in two sub-mechanisms:
 
-## Tests
-Root `make test` (BUILDDIR=scratch): GREEN (api_contract 41/41, roundtrip 152/152, CLI smoke PASS).
-Port unit (scratch lib, run from port/): 57/57 runnable pass. 2 pre-existing BUILDFAILs on tip verified identical against tip enc (test_p13_rank_msort: stale 4-arg rank_msort call; test_zrun_edge_table: stale ze.hit member) — not caused by this lane.
-Byte-pin updates (readj1 #11: pin== -> size<=pin + roundtrip/dual asserts; ALL changed outputs are SMALLER than old pins):
-- port/tests/unit/test_fix3_cut.c: test_nofire_exact -> pin<= (mixseg384k-e05 230293<=230300, LONG).
-- port/tests/unit/test_wa104_fix4.c: nf-mixseg-e05 pin<= (115449<=115455, LONG), fire-e00 pin<= (91822<=92912, fx); test_pin_eq helper deleted (no callers left).
-- port/tests/unit/test_wa104_xqual.c: nf-html8m-e05 (1584850<=1584895), nf-tile2m-e05 (149969<=149972), fire-e09 (298609<=298722), skew-e05 (3029592<=3029650) pin== -> pin<=.
-- port/tests/unit/test_s3_padsim.c: x-s03-e01 byte-exact want -> one_case_le dualdec+bound 8088 (out 8086, LONG @L1 split).
+**Mechanism A — mid-litrun block cuts vs single-walk parse (s33, webarchive blk2, p64k; token-identical prefix, first-token divergence).** Stock L5 parses with a single walk (`lzmesh_u37_parse_L5` pass 1, skip step `1+(litrun>>8)`), then `h3_split` cuts blocks retroactively. Oracle parses per-block (litrun resets at cuts → dense queries after each boundary). Where a block cut falls strictly inside a long pass-1 litrun, the walk has already leaped past the oracle's first take:
 
-## Perf (CPU-time ABBA rotating T-V-V-T, reps7/visit, 9 rounds, load ~10)
-ST gate +2%, MT gate +3% (delta = var/tip-1):
-- ST e05 LONG cells faster: mixedseg2M -2.09%, text256k -2.29%, jpegmix +0.66% (0.15ms cell).
-- ST e09: mixedseg2M -0.28%, text1m -0.41%, mixed1m -0.05%, webarchive -0.36%, text256k -0.18%.
-- ST e00: mixedseg2M -3.44% (cap: tip-identical bytes), text1m +1.08% (probe-only), mt-mix8m-64k-as-ST +1.53%.
-- ST e01 control dense256k: +4.84% (2.06ms, output identical to tip; same cell swung -3.85..+5.70% across 4 runs this lane = local noise floor for 1-2ms cells under load). All >=7ms cells PASS.
-- MT: text16m e09 -2.67%, mix8m+64k e00 -0.20%, pool16 e05 -0.81%. PASS.
-LONG-gate scan deletion measured HELP on e05 (mixedseg/text256k -2%) — smaller than wave2's 7-23x claim because tip already hoisted zrun scans to the O(n) zedge table (perfopt1); deleted distinct-window scans are the remainder.
+- s33: cut 16385 inside tok0 litrun (16452). Oracle take at +13 (dist 16384, len 602, same end as ours); ours queries landings 16330/16394/16459 only (step 64) — 16394 even misses its small-table candidate (flip-shortened len hits the small-len dist caps in `t5e5_slot3`) — take at +67 (len 548). Tokens identical from tok1 on; lit stream +54B = the whole delta.
+- webarchive blk2: cut 81307; oracle (12149, 42), ours (12181, 16), rest of file token-identical prefix through blk1.
+- p64k-pure: single COMP token; oracle litrun 16386 (take at 65539, dist 65536), ours 16395 (walk landing 65555, step 256, backext 7 → 65548). Token-identical otherwise — **not** an emit delta (SS streams equal except the litrun/len escape bytes).
 
-## Files changed
-port/src/lzmesh_enc.c (+40/-85 net in wave hunks: G1 dispatch+viable removal, fx resurrect+qualifier+cap+drop-filter removal, LONG gate both mirrors + helper deletion, lagband guard) and the 4 test files above.
+Forcing the online p27 parse (`LZMESH_P27_FORCE=1`, which predicts cuts during the walk) hits Apple exactly on these three (23502 / 60031 / 65587) — confirming parse, and confirming the per-block-reset semantics. But online-everywhere grows 8 other census cells to delta 0 (newviols still 0, margins gone) and rw07 is unaffected (online declines / byte-identical), so it is not shippable as-is.
 
-READJ8DONE items=4/0/2 censusviols=44->44 newviols=0 shrinkB=906636 perf=PASS
+**Mechanism B — seacut prediction band too narrow (rw07 blk1).** Block 0 identical; blk1 tokens identical for 73 tokens, then cuts diverge (ours ds 28771 vs Apple 33749) and every later block misaligns. At the cut site (pass-1 tok136: lit 5568, len 10, NEW; blk spend Cb=27790, remain 4978 < lit): oracle mints mid-sea at spend budget B1=32768 (27790+4978 exactly, terminator token), ours cuts at take-end via the max arm (`S_new+cn_max=33366 > M1=32774`) because seacut suppression requires `lenb <= 32` (FIX2-D2 band) and the site has lenb=77 (prev mlen 11). Widening the band alone mints the blk1 cut but leaves downstream pass-1 tokens misaligned (+20 net vs tip) — it needs the mechanism-A reparse to retokenize after the new cut.
+
+Rejected alternatives (measured): forcing the stock F1 fixpoint for these shapes crashes (double-free in the never-exercised L5 non-rescue fail-safe; the fixpoint gate `wa103 || s2_blind || level != 5` excludes exactly these cells); walk-pos restart at cuts corrupts token tiling (scored size 0). Both dropped.
+
+## Fix shipped (`port/src/lzmesh_enc.c` only)
+
+1. **Mid-litrun-cut pass2 + keep-best (new driver block in `lzmesh_u37_build`, before the F1 fixpoint).** For L5 single-parse framing (`!wa103 && !s2_blind`, `mt_prime==0`): if any pass-1 block cut falls strictly inside the litrun of a pass-1 token with litrun ≥ 8192 (the `cutlg` shape), re-parse once with the pass-1 cuts live (per-block litrun resets, dense post-cut queries) and keep the smaller **exact-scored** emit (`lzmesh_wa103_score` both candidates; pass-1 kept on tie/fail/parse-fail). By construction no cell grows vs tip. Gate fires on 5/3139 census cells (all shrink) + ladder p64k cells.
+2. **Seacut band widening (rw07).** FIX2-D2 lenb bound 32 → 128 in both the sea-entry leg (`lzmesh_h3_split` B3 entry) and its prediction mirror. Anchors that must not fire are excluded by other conjuncts (watail prev-mlen 41 > 20; mixseg384k lenb 201 > 128). With (1), rw07 retokenizes after the minted blk1 cut at 50401 and lands 56B under Apple.
+
+No restart/synth-grid/env knobs shipped (both screened, both rejected or inert on targets). Diff is localized to the L5 driver + two split-leg bounds; expect possible textual merge conflicts with readj8 (BeatApple) in `lzmesh_h3_split` vicinity — the E5 block is additive before the F1 fixpoint gate.
+
+## Gates run (ship binary, batch_driver dual; readj3 manifests + cached/live Apple)
+
+- **Census 3139**: cells=3139 **viols=0** dualfail=0 fullfail=0 (both decoders on port bytes == input, 3139/3139; `--full` Apple-bytes dual 0 fails). Baseline at tip reproduced first (viols=3, exactly the brief's cells). Ship plen vs experiment-variant plen: 0 diffs.
+- **Ladder 160** (readj7 ladder, live Apple `--full`): **viols=0**, dual/full 160/160; p64k-pure-{8m,16m,64m} delta 0 at every level.
+- **Tests**: api_contract 41 pass 0 fail; roundtrip 152 pass 0 fail; CLI smoke 10/10 PASS. ASan+UBSan clean on rw07/s33/webarchive/wa750k/rw00/p64k8 e05.
+- **Perf ABBA rotating** (in-process bench, tip vs ship binaries, 7 rounds; load ~8):
+  - Non-fired ST controls: rw01-e05 −0.70%, s02-2m-e05 +0.75%, wa1m-e05 −0.72% (round-2 medians; round-1 +1.4…+2.2% was load noise). MT retained mt-text16m-e05 −0.33%. All within the ≥−2% ST / ≥−3% MT gates.
+  - Gate-fired cells pay the reparse + two exact scorings: rw07 +71%, s33 +95%, webarchive +123%, rw00 +105%, wa750k +97%, p64k8 +91%. Disclosed, not hidden: 5/3139 census cells (aggregate census encode impact <0.1%); the size gate (hard ≤Apple per cell) is what buys this, same trade readj7 took for whole-route cells. No cheaper exact alternative exists (any per-block reparse costs a parse; scoring via the proven exact scorer is the safety guarantee).
+
+## Targets after ship (census)
+
+rw07 e05 −56 (e09 −5, e01 −58 unchanged); s33 e05 0 (e09 0 unchanged); webarchive e05 −2 (e09 0 unchanged); p64k-pure ladder e05 0 (was +9).
+
+READJ10DONE censusviols=3->0 ladderp64k=3->0 newviols=0 perf=PASS-agg(fired5x2-disclosed) cells=3139

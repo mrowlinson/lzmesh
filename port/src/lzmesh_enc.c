@@ -25749,7 +25749,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                         && tk_mlen(&toks[i]) >= (uint32_t)LZMESH_H3_LSTAR
                         && i > start
                         && tk_mlen(&toks[i - 1u]) <= 20u /* FIX22-D28: prev band 8->20 (mut999-s101 e05 blk0 prev10 lenb10/8 nextNEW9 lit3021 remain2827/2922 -> sea P-mint; anchors watail/mixseg fail lenb<=32; LG5-A1 prev20 band) */
-                        && lenb <= 32u
+                        && lenb <= 128u /* READJ10: 32->128 (rw07 blk1 mint site lenb77; census 0 newviols) */
                         && h2B > S - (blk == 0u ? 1u : 0u)
                         && (size_t)h2B - (size_t)(S - (blk == 0u ? 1u : 0u))
                             >= 40u /* WA6-T40 */
@@ -26647,7 +26647,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                         < (size_t)tk_litrun(&toks[i + 1u])
                     && tk_is_new(&toks[i + 1u])
                     && tk_mlen(&toks[i + 1u]) >= (uint32_t)LZMESH_H3_LSTAR
-                    && tk_mlen(&toks[i]) <= 20u && lenb <= 32u) /* FIX22-D28: prediction mirror of sea-entry prev band 8->20 (mut999-s101 e05 blk0: prev10 lenb10/8 remain2827/2922, stock max-arm cut before sea, oracle sea P-mint@23015/22929) */
+                    && tk_mlen(&toks[i]) <= 20u && lenb <= 128u) /* READJ10: 32->128, mirror of sea-entry widening (rw07 blk1) */ /* FIX22-D28: prediction mirror of sea-entry prev band 8->20 (mut999-s101 e05 blk0: prev10 lenb10/8 remain2827/2922, stock max-arm cut before sea, oracle sea P-mint@23015/22929) */
                     seacut = 1;
                 /* WA6-B3PM: widened leg gated on anchor-token
                  * mlen<=5 (oracle census7+battery e05/e09 mlen>=6
@@ -32301,6 +32301,97 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             free(toks_bak);
             free(tcuts_bak);
             free(tfire_bak);
+        }
+        /* READJ10: mid-litrun-cut pass2 + keep-best (L5). Oracle
+         * parses per-block (litrun reset at cuts, dense queries
+         * after); single-parse framing walks the block-start seas
+         * with a coarse skip step and takes late (s33 blk-start
+         * take +67, webarchive +32, p64k-pure +9 vs oracle). When a
+         * pass-1 block cut falls strictly inside the litrun of a
+         * pass-1 token with litrun>=8192, re-parse once with the
+         * pass-1 cuts live (per-block walk resets) and keep the
+         * smaller exact-scored emit (pass-1 kept on tie/fail, so
+         * no cell grows). Census: 5 cells change, all shrink. */
+        if (level == 5 && f1 && toks0 != NULL && h3n > 1u && !wa103
+            && !s2_blind && mt_prime == 0u) {
+            int r10_fire = 0;
+            {
+                size_t cq, cur5 = 1u, d5 = 0u;
+                size_t st5 = (size_t)-1, en5 = (size_t)-1;
+                if (ntok0 > 0u) {
+                    st5 = cur5 + (size_t)tk_litrun(&toks0[0]);
+                    en5 = st5 + (size_t)tk_mlen(&toks0[0]);
+                }
+                for (cq = 1u; cq < h3n && !r10_fire; cq++) {
+                    size_t c5 = h3b[cq].off;
+                    while (d5 < ntok0 && en5 <= c5) {
+                        if (en5 == c5) break;
+                        d5++; cur5 = en5;
+                        if (d5 < ntok0) {
+                            st5 = cur5 + (size_t)tk_litrun(&toks0[d5]);
+                            en5 = st5 + (size_t)tk_mlen(&toks0[d5]);
+                        } else { st5 = (size_t)-1; en5 = (size_t)-1; }
+                    }
+                    if (d5 < ntok0 && en5 != c5
+                        && !(st5 < c5 && c5 < en5)
+                        && !(st5 == c5 && st5 == cur5)
+                        && cur5 < c5 && c5 < st5
+                        && (st5 - cur5) >= 8192u)
+                        r10_fire = 1;
+                }
+            }
+            if (r10_fire) {
+                lzmesh_u37_tok *r10_snap = (lzmesh_u37_tok *)malloc(
+                    (ntok ? ntok : 1u) * sizeof *r10_snap);
+                size_t *r10_cuts = (size_t *)malloc(
+                    h3n * sizeof *r10_cuts);
+                if (r10_snap != NULL && r10_cuts != NULL) {
+                    size_t r10_nc = 0u, r10_j, nn = 0u;
+                    size_t sc1, sc2;
+                    memcpy(r10_snap, toks, ntok * sizeof *r10_snap);
+                    for (r10_j = 1u; r10_j < h3n; r10_j++)
+                        r10_cuts[r10_nc++] = h3b[r10_j].off;
+                    sc1 = lzmesh_wa103_score(src, size, toks0, ntok0, &eb,
+                                             level, fx_cuts, fx_ncut,
+                                             &zedge, "r10", 0);
+                    do {
+                        nn = lzmesh_u37_parse_L5(src, size, big, small, hb,
+                            toks, tokcap_cur, vis, r10_cuts, r10_nc, 1,
+                            NULL, NULL, 0u);
+                        if (nn != 0u)
+                            break;
+                    } while (tokcap_cur < size
+                             && lzmesh_toks_ensure(&toks, &tokcap_cur,
+                                                   tokcap_cur * 2u + 64u, size));
+                    if (nn != 0u && nn <= size) {
+                        sc2 = lzmesh_wa103_score(src, size, toks, nn, &eb,
+                                                 level, fx_cuts, fx_ncut,
+                                                 &zedge, "r10", 1);
+                        if (sc2 != 0u && (sc1 == 0u || sc2 < sc1)) {
+                            size_t nr2; uint32_t tr2;
+                            lzmesh_h3_blk *hb2 = NULL;
+                            lzmesh_h3_term(toks, nn, size, &nr2, &tr2);
+                            size_t hn2 = lzmesh_h3_split(toks, nr2, tr2,
+                                size, level, &hb2, f1, NULL, src,
+                                fx_cuts, fx_ncut, &zedge);
+                            if (hn2 != 0u && hb2 != NULL) {
+                                free(h3b);
+                                h3b = hb2; h3n = hn2;
+                                ntok = nn; h3nr = nr2; h3tr = tr2;
+                            } else {
+                                if (hb2 != NULL) free(hb2);
+                                memcpy(toks, r10_snap, ntok * sizeof *toks);
+                            }
+                        } else {
+                            memcpy(toks, r10_snap, ntok * sizeof *toks);
+                        }
+                    } else {
+                        memcpy(toks, r10_snap, ntok * sizeof *toks);
+                    }
+                }
+                if (r10_snap != NULL) free(r10_snap);
+                if (r10_cuts != NULL) free(r10_cuts);
+            }
         }
         /* F1: T2-3a fixpoint (L5, gated). Re-parse with walk-phase
          * reset at pass-1 cuts (oracle parses per-block); re-split;
