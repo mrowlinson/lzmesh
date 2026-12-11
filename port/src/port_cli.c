@@ -12,6 +12,7 @@
  * gigabyte buffer. Scratch buffers are malloc'd via lzmesh_*_scratch_size.
  */
 
+#include <errno.h> /* CCD-ERR6: DECODE_SIZE range check */
 #include <limits.h>
 #include <signal.h>
 #include <stddef.h>
@@ -133,6 +134,10 @@ static int do_enc(const char *selector, const uint8_t *src, size_t src_len)
 		free(dst);
 		return 10;
 	}
+	if (fflush(stdout) != 0) { /* CCD-ERR8: buffered loss to /dev/full */
+		free(dst);
+		return 10;
+	}
 	free(dst);
 	return 0;
 }
@@ -141,6 +146,7 @@ static int do_dec(const uint8_t *src, size_t src_len)
 {
 	const char *env = getenv("DECODE_SIZE");
 	size_t env_cap = 0;
+	int env_set = 0;
 	size_t walk;
 	size_t cap;
 	size_t scratch_sz;
@@ -149,10 +155,22 @@ static int do_dec(const uint8_t *src, size_t src_len)
 	size_t n;
 
 	if (env != NULL && *env != '\0') {
+		/* CCD-ERR6: isset flag separates "unset/invalid" (walk)
+		 * from a valid 0 (cap 0 -> 1024 fallback below). Range
+		 * and sign checked: "-1"/overflow no longer wrap to a
+		 * huge malloc, they read as unset. */
 		char *end = NULL;
-		unsigned long v = strtoul(env, &end, 10);
-		if (end != NULL && *end == '\0')
+		const char *p = env;
+		unsigned long v;
+		while (*p == ' ' || *p == '\t')
+			p++;
+		errno = 0;
+		v = strtoul(env, &end, 10);
+		if (errno != ERANGE && *p != '-' && end != NULL && end != env
+		    && *end == '\0') {
 			env_cap = (size_t)v;
+			env_set = 1;
+		}
 	}
 	/* Caller-side EXP-CAP (u6k finding, R3 expansion-5; M20 fix): the
 	 * oracle harness sizes its decode buffer at fixed DECODE_SIZE, so
@@ -168,8 +186,8 @@ static int do_dec(const uint8_t *src, size_t src_len)
 	 * arithmetic: env already carries +1024. J27b: walk itself is never
 	 * capped, so huge-but-valid framings (2G ds) still decode fully. */
 	walk = lzmesh_decoded_size(src, src_len);
-	if (env_cap != 0)
-		cap = env_cap;
+	if (env_set)
+		cap = env_cap; /* CCD-ERR6: env "0" lands here; 0 -> 1024 below */
 	else
 		cap = walk;
 	if (cap == 0)
@@ -193,6 +211,10 @@ static int do_dec(const uint8_t *src, size_t src_len)
 		return 10; /* clean refusal: truncated/invalid input */
 	}
 	if (fwrite(dst, 1, n, stdout) != n) {
+		free(dst);
+		return 10;
+	}
+	if (fflush(stdout) != 0) { /* CCD-ERR8: buffered loss to /dev/full */
 		free(dst);
 		return 10;
 	}
@@ -221,7 +243,7 @@ int main(int argc, char **argv)
 	if (strcmp(argv[1], "enc") == 0)
 		rc = do_enc(argv[2], src, src_len);
 	else
-		rc = do_dec(src, src_len);
+		rc = do_dec(src, src_len); /* CCD-ERR9: argv[2] ignored for dec by contract */
 	free(src);
 	return rc;
 }

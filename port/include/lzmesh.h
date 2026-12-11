@@ -89,10 +89,15 @@
  * In the chunked path dst is written only on success: if
  * dst_capacity cannot hold the chunked total the call returns 0
  * with dst untouched (never partial). Below 8MiB, bytes are the
- * unchanged whole-stream form. The caller scratch buffer is not
- * used by the encoder internals in either path.
- * Thread-safe: concurrent encodes/decodes share no mutable state
- * (chunked encodes serialize their internal pool jobs).
+ * unchanged whole-stream form; there a 0 return may leave partial
+ * writes in dst (the RAW last resort overwrites only when it fits)
+ * — do not read dst after a 0 return (CCA-R01). The caller scratch
+ * buffer is not used by the encoder internals in either path.
+ * Thread-safe: concurrent encodes/decodes on distinct threads
+ * share no mutable state (per-thread TLS scratch/memos are
+ * private; chunked encodes serialize their internal pool jobs).
+ * Nested/reentrant calls on one thread are unsupported (CCC-S5;
+ * the API has no callbacks, so this cannot arise via the API).
  * Stack: encode may use up to ~400KB on some inputs (measured worst
  * static nesting); call it on threads with at least 512KB stacks
  * (1MB+ recommended). Decode stack use is small (<64KB).
@@ -104,6 +109,8 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
 /*
  * Decode src[0..src_size] into dst[0..dst_capacity].
  * scratch may be NULL or point to at least lzmesh_decode_scratch_size().
+ * scratch is currently ignored (CCD-ERR5): decode allocates its
+ * work buffers internally and returns 0 if an allocation fails.
  * Returns bytes written. Returns 0 on truncated/invalid input (dst may
  * already hold a partial prefix). Bounds-checked for arbitrary bytes:
  * reads stay inside src[0..src_size], writes inside
