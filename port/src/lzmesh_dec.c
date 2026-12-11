@@ -146,9 +146,9 @@ static void lz_u1_move(uint8_t *dst, const uint8_t *src, size_t n) {
 /* === check chain (owner: u2) === */
 /* u2: COMP-block check chain C7..C21 + order/precedence + reject paths.
  * Reject census is 0-only (S4.5): every predicate returns LZ_U2_OK (0)
- * or LZ_U2_REJECT (1) / a C-code 17..21; the decoder maps any nonzero
- * to return 0. No -1, no partial, no errno. End-check codes are
- * diagnostic only — all collapse to ret 0 at the API.
+ * or LZ_U2_REJECT (1); the decoder maps any nonzero
+ * to return 0. No -1, no partial, no errno. End-check failures are
+ * plain rejects — all collapse to ret 0 at the API.
  *
  * E1-model order contract (S4.3; u3's replay loop MUST call in this order):
  *  per token: (1) lit-len-decode, C16 fail -> reject BEFORE any copy;
@@ -233,10 +233,6 @@ static int lz_u2_bitmap_ok(uint32_t bitmap) {
     return (bitmap != (uint32_t)0) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
-/* S3.8: each transmitted meta length (11x3b) MUST be <= 7. */
-static int lz_u2_meta_val_ok(uint32_t v) {
-    return (v <= (uint32_t)7) ? LZ_U2_OK : LZ_U2_REJECT;
-}
 
 /* S3.7: table maxlen 10 symbols / 5 meta (build param + quantum). */
 static int lz_u2_maxlen_ok(uint32_t maxlen, int is_meta) {
@@ -249,14 +245,9 @@ static int lz_u2_maxlen_ok(uint32_t maxlen, int is_meta) {
 
 /* S3.7/S3.8 Kraft exact: 10-bit-level sum of 2^(10-len) MUST == 1024
  * at BOTH levels (over/under/single-len10-sum1 all reject). Caller
- * accumulates the sum; 0x10000 fixed-point form is lz_u2_kraft16_ok. */
+ * accumulates the sum. */
 static int lz_u2_kraft1024_ok(uint32_t sum) {
     return (sum == (uint32_t)1024) ? LZ_U2_OK : LZ_U2_REJECT;
-}
-
-/* S3.7 table form: fixed-point sum of 2^(16-len) MUST == 0x10000. */
-static __attribute__((unused)) int lz_u2_kraft16_ok(uint32_t sum) {
-    return (sum == (uint32_t)0x10000) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
 /* S4.1.b/Q18: first COMP block MUST carry literal_count>0 (first byte
@@ -323,18 +314,7 @@ static int lz_u2_c16_ok(int len_decode_ok) {
     return (len_decode_ok != 0) ? LZ_U2_OK : LZ_U2_REJECT;
 }
 
-/* Mid-loop C18 (S4.4): lit-copy MUST NOT push wblk past ds. u3 checks
- * BEFORE copying each lit run (LIT overhang rejects; only MATCH
- * clamps). Port emits no speculative bytes (R-014). */
-static __attribute__((unused)) int lz_u2_lit_room_ok(size_t wblk_after_lit, size_t ds) {
-    return (wblk_after_lit <= ds) ? LZ_U2_OK : LZ_U2_REJECT;
-}
 
-/* C14 order point (S4.3): dist-resolve (rep select incl MTF lookup,
- * new-dist suffix fetch) MUST succeed before C13. Forward like C16. */
-static __attribute__((unused)) int lz_u2_c14_ok(int dist_resolve_ok) {
-    return (dist_resolve_ok != 0) ? LZ_U2_OK : LZ_U2_REJECT;
-}
 
 /* C13 post-literal strict (S4.3): reject iff d==0 or d>w, where w is
  * TOTAL bytes written so far across all blocks (cross-block window,
@@ -350,40 +330,29 @@ static int lz_u2_c13_ok(uint32_t d, size_t w) {
     return LZ_U2_OK;
 }
 
-/* S4.4 term-clamp: intra-token MATCH overhang truncates to ds (any
- * amount, 1..3+ tested). Returns bytes to copy. Never use for lit
- * runs (those reject via C18, never clamp). */
-static __attribute__((unused)) size_t lz_u2_match_take(size_t wblk, size_t ds, size_t mlen) {
-    size_t room;
-    if (wblk >= ds) {
-        return (size_t)0;
-    }
-    room = ds - wblk;
-    return (mlen < room) ? mlen : room;
-}
 
-/* End checks after full replay (S4.3). Returns LZ_U2_OK or the failing
- * gate code 17..21 (diagnostic; decoder maps all to ret 0). Numeric
- * order chosen; relative order is open (R-116, GAPLOG-u2 G4). */
+/* End checks after full replay (S4.3). Returns LZ_U2_OK or
+ * LZ_U2_REJECT (callers test != LZ_U2_OK only; decoder maps all
+ * nonzero to ret 0). */
 static int lz_u2_end_checks(uint32_t tok_used, uint32_t tok_count,
                      uint32_t lit_used, uint32_t lit_count,
                      uint32_t len_used, uint32_t len_count,
                      uint32_t dist_used, uint32_t dist_count,
                      size_t wblk, size_t ds) {
     if (tok_used != tok_count) {
-        return 17; /* C17 tok-exact */
+        return LZ_U2_REJECT; /* C17 tok-exact */
     }
     if (lit_used != lit_count) {
-        return 18; /* C18 lit-overhang (C15 collapses here) */
+        return LZ_U2_REJECT; /* C18 lit-overhang (C15 collapses here) */
     }
     if (len_used != len_count) {
-        return 19; /* C19 len-leftover */
+        return LZ_U2_REJECT; /* C19 len-leftover */
     }
     if (dist_used != dist_count) {
-        return 20; /* C20 dist-leftover */
+        return LZ_U2_REJECT; /* C20 dist-leftover */
     }
     if (wblk != ds) {
-        return 21; /* C21 whole-token remainder */
+        return LZ_U2_REJECT; /* C21 whole-token remainder */
     }
     return LZ_U2_OK;
 }
@@ -1191,9 +1160,6 @@ static int lz_u6h_scatter_apply(const uint32_t *ncount, const uint16_t *nz,
         for (i = 0; i < tab_n; i++) {
             tab[i] = nz[0];
         }
-        if (lz_u2_kraft1024_ok((uint32_t)1024) != LZ_U2_OK) {
-            return LZ_U3_FAIL;
-        }
         return LZ_U3_OK;
     }
     if (lz_u2_kraft1024_ok(sum) != LZ_U2_OK) {
@@ -1587,12 +1553,6 @@ static inline uint64_t lz_u6h_peek64(const uint8_t *p, size_t byte_off) {
         v = te & (uint32_t)0xFF;                                               \
         sh4 += (te >> 8);                                                      \
     } while (0)
-#define LZ_U6H_V10FAIL()                                                       \
-    do {                                                                       \
-        LZ_U6H_WB8();                                                          \
-        lz_u6h_sync_bitpos(lanes, bpos);                                       \
-        return LZ_U3_FAIL;                                                     \
-    } while (0)
 
 /* One HUFFMAN substream (S3.8/Q4): 11x3b meta + 32b bitmap from lane 0,
  * meta table (maxlen 5), used=8*popcount lengths round-robin, ascending
@@ -1630,9 +1590,6 @@ __attribute__((noinline)) static int lz_u6h_substream(struct lz_u3_lanes *lanes,
     for (i = (uint32_t)0; i < (uint32_t)11; i++) {
         uint32_t v = (uint32_t)0;
         if (lz_u6h_read_bits(&lanes->l[0], (uint32_t)3, &v) != LZ_U3_OK) {
-            return LZ_U3_FAIL;
-        }
-        if (lz_u2_meta_val_ok(v) != LZ_U2_OK) {
             return LZ_U3_FAIL;
         }
         meta_lens[i] = (uint8_t)v;
@@ -2107,7 +2064,6 @@ __attribute__((noinline)) static int lz_u6h_substream(struct lz_u3_lanes *lanes,
 #undef LZ_U6H_DEC2B
 #undef LZ_U6H_DEC4A
 #undef LZ_U6H_DEC4B
-#undef LZ_U6H_V10FAIL
 
 /* u6b D-B1: fetch RAW/REPEAT from [9,bo) in fetch order (lit,tok,len,dist
  * per S3.1/Q2) + lanes for suffix when dist>0 (Q3/Q7, no-Huffman only).
@@ -2280,20 +2236,10 @@ static inline __attribute__((always_inline)) int lz_u3_ss_byte(
 }
 
 /* === c19 B2-accept leg (owner: c19-driver; claim-19b ZA-bulk followup) ===
- * P1-ANSWERS Q2 Rule B2: rep-pre/payload DATA bytes are ranges/all-accept
- * in Apple (bulk DECODES THROUGH, 14/16 DIFF; e00 payload n=256 ALL-accept);
- * port direction = DROP data-value exactness, keep STRUCTURAL checks
- * (tags/counts/sums). S3.10 pins decode-through ("extra==255 -> u32le,
- * return escape+extra") with NO over-long refusal clause; the only
- * value-based refuse in fetch/replay is u6q's 5B u<=254 FAIL (lane
- * inference, not spec-pinned). S3.9/Q17 precedent flips fail-closed gates
- * to MUST-accept on grammar-legal forms. This predicate fail-opens that
- * one check (accept-only: FAIL->OK on over-long-5B shapes only; every
- * other path byte-identical). u6v/u6w hunks untouched (frozen priors). */
-static int lz_c19_len_overlong_accept(uint32_t u) {
-    (void)u;
-    return 1;
-}
+ * P1-ANSWERS Q2 Rule B2: data values are ranges/all-accept in Apple;
+ * keep STRUCTURAL checks only. S3.10 pins decode-through with NO
+ * over-long refusal clause, so decode_len accepts over-long 5B
+ * forms (u<=254) instead of failing (accept-only policy point). */
 
 /* u6b D-B2: decode_len(short,escape) per S3.10/Q5 PROVEN. short!=escape ->
  * short (no consume). Else extra=len[len_used++]: extra!=255 ->
@@ -2336,10 +2282,8 @@ static inline __attribute__((always_inline)) int lz_u3_decode_len(
     *len_used += (uint32_t)4;
     u = (uint32_t)b0 | ((uint32_t)b1 << 8) | ((uint32_t)b2 << 16) |
         ((uint32_t)b3 << 24);
-    if (u <= (uint32_t)254 && lz_c19_len_overlong_accept(u) == 0) {
-        return LZ_U3_FAIL; /* u6q e00: 5B over-long (1B covers
-         * escape..escape+254; 255 triggers 5B) -> C16-class FAIL */
-    }
+    /* c19 B2-accept: over-long 5B forms (u<=254) ACCEPT (fail-open
+     * policy; structural checks only). */
     if (u > UINT32_MAX - escape) {
         *out = UINT32_MAX; /* u6p WRAP: saturate, caller splits */
         *wrapped = 1;

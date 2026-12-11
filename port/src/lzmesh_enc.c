@@ -1137,18 +1137,6 @@ static size_t lzmesh_fix3_cuts(const uint8_t *src, size_t size,
 #define LZMESH_FIX4_FOLLOW 3u /* 3x16K low later (WA followers max 2) */
 static size_t lzmesh_fix4_cuts(const uint8_t *src, size_t size,
                                size_t *out, size_t cap);
-/* FIX5/XQUAL fwd decls (table-thrash periodicity qualifier). */
-#define LZMESH_XQUAL_FLOOR (4u * 1024u * 1024u) /* scan floor (tiers < it) */
-#define LZMESH_XQUAL_STRIDE 256u /* gram sampling stride */
-#define LZMESH_XQUAL_GRAM 64u /* gram length (template-proof) */
-#define LZMESH_XQUAL_MINLAG 65536u /* long-lag vote floor */
-#define LZMESH_XQUAL_BUCKET 65536u /* lag histogram bucket */
-#define LZMESH_XQUAL_THRESH 16u /* fire: max bucket (TRW min 48) */
-#define LZMESH_XQUAL_MAXG 65536u /* gram cap (stride scales past) */
-#define LZMESH_XQUAL_SKEWHB 18u /* skew hash bits (== G6 table) */
-#define LZMESH_XQUAL_SKEW 220u /* fire: max slot (tw min 290,
-                                * guards max 155) */
-static int lzmesh_xqual_thrash(const uint8_t *src, size_t size);
 /* FIX4e00: merged fix3+fix4 cuts for the e00 u20 walker. */
 #define LZMESH_FIX4_E00MAX 16u /* merged e00 cuts per input */
 /* PERF: precomputed >=64K zero-run edge table (one O(n) pass per
@@ -1206,9 +1194,9 @@ static size_t lzmesh_u37_emit(uint8_t *dst, size_t dst_capacity,
 /* P14-S1: fusion calls build directly (defined at end). */
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
-                               int level, int xqb);
-/* FIX5/XQUAL keep-best wrapper (defined at end, before u37_build):
- * xqb: 0 = auto (XQUAL decides), 1 = force hb18, 2 = force hb21. */
+                               int level);
+/* FIX5/XQUAL wrapper (defined at end, before u37_build): stock
+ * geometry only (hb<=18 at L5; hb21 dual arm removed, see below). */
 static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
                                   uint8_t *dst, size_t dst_capacity,
                                   int level);
@@ -23745,126 +23733,6 @@ static size_t lzmesh_fx_e00_cuts(const uint8_t *src, size_t size,
     return n;
 }
 
-/* FIX5/XQUAL table-thrash periodicity qualifier (1.0.4 X-family).
- * L5's G6 table (hb18, 256K slots) holds ~40 inserts/slot at 10MB;
- * long-match seeds for 1MB+ chunk cycles evict before use (~1% e05
- * loss on TRW wikitext interleave; L1 chains + e09 hb21 unaffected).
- * Detect mass long-lag repetition: FNV-1a 64B grams at stride 256,
- * stable radix sort by hash, consecutive-occurrence lags >= 64K
- * vote into 64K buckets; fire iff a bucket reaches 16. Bedded:
- * TRW shapes/seeds min 48 (TR-5M) .. 148, waraw html8m x8 EXACTLY 0
- * (fresh rng: no 64B repeat at long lag), everything else under the
- * 4MB floor (XL max 2M, WA 1.5M, raw2 1.5M, full 256K). Second leg:
- * h1 slot skew (same stride): Zipf-skewed vocab (hermetic tw*:
- * tw min 290) vs uniform-fresh (guards max 155); fires >= 220.
- * Catches hot-slot thrash with no 64B long repeats (tw-s05: 0
- * period votes, skew 307). O(size/256) time (~5ms @10MB), ~2MB
- * transient. Deterministic (stable sort, exact thresholds);
- * OOM => 0 (no fire). */
-typedef struct {
-    uint64_t h;
-    uint32_t p;
-} lzmesh_xqual_g;
-static int lzmesh_xqual_thrash(const uint8_t *src, size_t size) {
-    size_t stride, ng, i, nb;
-    lzmesh_xqual_g *a = NULL, *b = NULL;
-    uint32_t *cnt = NULL, *votes = NULL, *skew = NULL;
-    size_t pass;
-    int fire = 0;
-    if (src == NULL || size < (size_t)LZMESH_XQUAL_FLOOR)
-        return 0;
-    if (size > 0xFFFFFFFFu)
-        return 0;
-    stride = (size_t)LZMESH_XQUAL_STRIDE;
-    ng = (size - (size_t)LZMESH_XQUAL_GRAM) / stride + 1u;
-    if (ng > (size_t)LZMESH_XQUAL_MAXG) {
-        stride = size / (size_t)LZMESH_XQUAL_MAXG;
-        ng = (size - (size_t)LZMESH_XQUAL_GRAM) / stride + 1u;
-    }
-    nb = size / (size_t)LZMESH_XQUAL_BUCKET + 1u;
-    a = (lzmesh_xqual_g *)malloc(ng * sizeof *a);
-    b = (lzmesh_xqual_g *)malloc(ng * sizeof *b);
-    cnt = (uint32_t *)malloc(65536u * sizeof *cnt);
-    votes = (uint32_t *)malloc(nb * sizeof *votes);
-    skew = (uint32_t *)calloc((size_t)1u << LZMESH_XQUAL_SKEWHB,
-                              sizeof *skew);
-    if (a == NULL || b == NULL || cnt == NULL || votes == NULL
-        || skew == NULL)
-        goto out;
-    for (i = 0u; i < ng; i++) {
-        /* FNV-1a 64 over the gram. */
-        static const uint64_t FNV_OFF = 14695981039346656037ull;
-        static const uint64_t FNV_PRM = 1099511628211ull;
-        uint64_t h = FNV_OFF;
-        size_t p = i * stride, k;
-        uint32_t s;
-        for (k = 0u; k < (size_t)LZMESH_XQUAL_GRAM; k++) {
-            h ^= (uint64_t)src[p + k];
-            h *= FNV_PRM;
-        }
-        a[i].h = h;
-        a[i].p = (uint32_t)p;
-        /* Skew leg: h1 slot of the 7B head (G6 geometry). */
-        s = lzmesh_u2_h1(lzmesh_u2_load_n(src + p, 7u),
-                         (unsigned)LZMESH_XQUAL_SKEWHB);
-        if (++skew[s] >= (uint32_t)LZMESH_XQUAL_SKEW) {
-            fire = 1;
-            goto out;
-        }
-    }
-    /* Stable radix sort by hash (4 x 16-bit passes, a<->b). */
-    for (pass = 0u; pass < 4u; pass++) {
-        size_t t, sum = 0u;
-        lzmesh_xqual_g *tmp;
-        for (t = 0u; t < 65536u; t++)
-            cnt[t] = 0u;
-        for (t = 0u; t < ng; t++)
-            cnt[(a[t].h >> (pass * 16u)) & 0xFFFFu]++;
-        for (t = 0u; t < 65536u; t++) {
-            uint32_t c = cnt[t];
-            cnt[t] = (uint32_t)sum;
-            sum += (size_t)c;
-        }
-        for (t = 0u; t < ng; t++) {
-            uint32_t s = (uint32_t)((a[t].h >> (pass * 16u)) & 0xFFFFu);
-            b[cnt[s]++] = a[t];
-        }
-        tmp = a;
-        a = b;
-        b = tmp;
-    }
-    for (i = 0u; i < nb; i++)
-        votes[i] = 0u;
-    /* Equal-hash runs (poss ascending: stable sort of pos-ordered
-     * input): consecutive lags >= MINLAG vote. Early fire. */
-    i = 0u;
-    while (i < ng) {
-        size_t j = i + 1u;
-        while (j < ng && a[j].h == a[i].h)
-            j++;
-        if (j - i >= 2u) {
-            size_t k;
-            for (k = i + 1u; k < j; k++) {
-                size_t d = (size_t)a[k].p - (size_t)a[k - 1u].p;
-                if (d >= (size_t)LZMESH_XQUAL_MINLAG) {
-                    size_t v = d / (size_t)LZMESH_XQUAL_BUCKET;
-                    if (v < nb && ++votes[v] >= (size_t)LZMESH_XQUAL_THRESH) {
-                        fire = 1;
-                        goto out;
-                    }
-                }
-            }
-        }
-        i = j;
-    }
-out:
-    free(a);
-    free(b);
-    free(cnt);
-    free(votes);
-    free(skew);
-    return fire;
-}
 
 typedef struct {
     size_t off;
@@ -28318,25 +28186,20 @@ out:
     return ok;
 }
 
-/* FIX5/XQUAL keep-best (L5). hb21's different hash values can
- * lose the greedy coin flip on skewed-but-unperiodic shapes
- * (5MB {{Cite}} records: hb18 3034471 vs hb21 3064581, bound
- * 3064806). On XQUAL-fired inputs build BOTH geometries and keep
- * the smallest nonzero (ties: hb18 stock); 0 iff both decline.
- * Validity by construction (each build is self-consistent; multi
- * declines dirty framings as 0, never corrupt bytes -- same trust
- * as the stock single build). Cost: 2x L5 build on fired inputs
- * only (tw*: ~250ms/10MB); unfired inputs pay one XQUAL check. */
+/* FIX5/XQUAL wrapper (L5): stock geometry only. The hb21 dual
+ * arm (keep-best over both geometries) was removed: it diverged
+ * on waraw TRW e05 (see body comment); hb18-only census gains
+ * 9 tw-e05 ident, breaks 0. */
 static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
                                   uint8_t *dst, size_t dst_capacity,
                                   int level) {
-    /* exactall-wraw4: stock geometry only (xqb=1, hb<=18 at L5).
+    /* exactall-wraw4: stock geometry only (hb<=18 at L5).
      * The hb21 dual arm diverged on waraw TRW e05: at s00-twq211
      * pos4298 the cur offer len6@3120 is visible in both geometries
      * and oracle takes it, while the +1 len11@2354 offer is visible
      * only at hb21 (lazy defer -> 1.55MB vs oracle 2.13MB). Census:
      * hb18-only gains 9 tw-e05 ident, breaks 0; Tier-A 240/240. */
-    return lzmesh_u37_build(src, size, dst, dst_capacity, level, 1);
+    return lzmesh_u37_build(src, size, dst, dst_capacity, level);
 }
 
 /* FULL3 (s44n100): last u37_build declined on K1 est-margin<5
@@ -30581,7 +30444,7 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
 
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
-                               int level, int xqb) {
+                               int level) {
     lzmesh_u37_est_margin_declined = 0;
     lzmesh_h3_memo_gen++; /* PERFOPT26-D: memo scope = one build */
     int32_t *head = NULL, *prev = NULL;
@@ -30640,18 +30503,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             (size + mt_prime) * sizeof *prev);
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
         hb = lzmesh_u2_hash_bits(size, level);
-        /* FIX5/XQUAL: long-period text (TRW wikitext interleave,
-         * 1.2-1.85MB chunk cycles at 10MB) thrashes the hb18 table
-         * (load 40: long-match seeds evicted, ~1% e05 loss vs
-         * oracle; L1 chains unaffected). Raise L5 to hb21 (L9's
-         * geometry; oracle's own table is bigger here too: e09
-         * load-5 shows only +515/+987). The qualifier fires only
-         * on mass long-lag 64B-gram repeats (TRW min 48 votes vs
-         * html8m 0); all other tiers are under the 4MB floor. */
-        if (level == 5 && (xqb == 2
-                           || (xqb == 0
-                               && lzmesh_xqual_thrash(src, size))))
-            hb = 21u;
+        /* FIX5/XQUAL hb21 arm removed: stock geometry only
+         * (exactall-wraw4 census in lzmesh_u37_build_xq). */
         big = (uint32_t *)lzmesh_s4_alloc32(&big_raw,
             ((size_t)1u << hb) * sizeof *big);
         small = (uint32_t *)lzmesh_s4_alloc32(&small_raw,

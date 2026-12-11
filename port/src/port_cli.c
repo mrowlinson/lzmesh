@@ -215,8 +215,6 @@ int main(int argc, char **argv)
 
 	if (read_all(stdin, &src, &src_len) != 0)
 		return 10;
-	if (src_len == 0 && src == NULL)
-		return 10;
 
 	if (strcmp(argv[1], "enc") == 0)
 		rc = do_enc(argv[2], src, src_len);
