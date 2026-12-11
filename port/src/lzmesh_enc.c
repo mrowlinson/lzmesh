@@ -1605,6 +1605,15 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
 static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
                                   uint8_t *dst, size_t dst_capacity,
                                   int level);
+/* perfRAM10 S2b Stage A: content-free chunk geometry (defined
+ * below lzmesh_encode_dispatch) + stitch driver (defined after
+ * lzmesh_u37_build_xq). Env LZMESH_MT_STITCH=1 only. */
+static size_t lzm_geo_shape(size_t n, int level_bare, size_t *chunk0_out);
+static size_t lzmesh_r10_period_est(const uint8_t *src, size_t n);
+static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
+                                      const uint8_t *src, size_t n,
+                                      int level_bare, size_t chunk,
+                                      size_t chunk0, int workers);
 /* u38 fwd decls (D2-FD5 e01 single-spike new-dist; defined at end). */
 static int lzmesh_u38_want(const uint8_t *src, size_t size, int level);
 static size_t lzmesh_u38_emit(uint8_t *dst, size_t dst_capacity,
@@ -3662,9 +3671,30 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
         unsigned long long forced = lzmesh_mt_env_u64("LZMESH_MT_CHUNK");
         if (forced != 0u)
             chunk = (size_t)forced;
+        else if (lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u
+                 && level_bare != 0
+                 && src_size >= lzmesh_mt_threshold_for(level_bare)
+                 && !lzmesh_mt_long_repeat(src, src_size))
+            /* perfRAM10 Stage A measurement: content-free geometry
+             * (periodic/long-period detectors bypassed) so the
+             * stitch path can be sized on those routed classes.
+             * The long-repeat class (waraw wrtwq*) stays routed
+             * whole: stitch census showed 85 new violations there
+             * (Stage B gate). Production routing unchanged when
+             * the env flag is unset. */
+            chunk = lzm_geo_shape(src_size, level_bare, &chunk0);
         else
             chunk = lzmesh_mt_geometry(src, src_size, level_bare,
                                        &chunk0);
+    }
+    /* perfRAM10 Stage B: period-adaptive chunk 0 for the stitch
+     * path (chunk0 >= period + 64KiB so chunk 0's parse can take
+     * the period-distance match the stitch then extends). */
+    if (lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u && level_bare != 0
+        && chunk != 0u && chunk < src_size && chunk0 == 0u) {
+        size_t per = lzmesh_r10_period_est(src, src_size);
+        if (per > chunk && per + 1048576u < src_size)
+            chunk0 = per + 1048576u;
     }
     if (chunk == 0u || chunk >= src_size)
         return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
@@ -3692,6 +3722,17 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             capw = 1u;
         if ((size_t)workers > capw)
             workers = (int)capw;
+    }
+    /* perfRAM10 Stage A: parse/frame decoupling behind env flag.
+     * Any stitch decline falls through to the stock chunked driver
+     * below with identical geometry (bytes then equal today's
+     * chunked output, never routed-whole). */
+    if (lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u && level_bare != 0) {
+        size_t sw = lzmesh_mt_encode_stitch(dst, dst_capacity, src,
+                                            src_size, level_bare, chunk,
+                                            chunk0, workers);
+        if (sw != 0u)
+            return sw;
     }
     return lzmesh_mt_encode_chunked(dst, dst_capacity, src, src_size,
                                     level, level_bare, chunk, chunk0,
@@ -28373,6 +28414,905 @@ static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
     return lzmesh_u37_build(src, size, dst, dst_capacity, level);
 }
 
+/* === perfRAM10 S2b Stage A: parse/frame decoupling (env-gated) ===
+ * Parallel per-chunk parse (stock entries, primed exactly as the
+ * chunked driver) -> serial boundary stitch over one merged token
+ * stream -> stock global h3_split/h3_multi over the whole input.
+ * Chunk boundaries therefore never become block boundaries. Token
+ * state carried per chunk: the 16B toks verbatim (litrun/mlen/dist/
+ * is_new/slot/provenance). Decoder recents are NOT carried; the
+ * stitch recomputes them over the merged stream (the only cross-
+ * block decoder state per V4; Huffman state is per-block). Finder
+ * state (heads/prev/big/small/vis, skip phase, p23 sea/journal) is
+ * not carried and not needed by extension-only stitching; chunk>0
+ * parses use the stock paths exactly as today's chunked driver.
+ * Any decline returns 0 and the caller falls through to the stock
+ * chunked driver (refuse-before-write preserved: h3_multi checks
+ * need <= dst_capacity before its emit loop). */
+#define LZMESH_R10_TOK_CAP 524288u /* 8MiB/chunk of 16B toks (seal cap) */
+/* Chunk-0 online parse (defined after lzmesh_p27_build_online):
+ * returns ntok>0 on success, 0 on tokcap fill (grow+retry), or
+ * (size_t)-1 on hard decline (caller uses the stock parse). */
+static int lzmesh_p27_want_online(const uint8_t *src, size_t size);
+/* Chunk-0 online parse (defined after lzmesh_p27_build_online):
+ * returns ntok>0 (pristine globrun toks, sea mutations undone),
+ * 0 on tokcap fill, (size_t)-1 on hard decline. */
+static size_t lzmesh_r10_chunk0_online(const uint8_t *src, size_t size,
+                                       uint32_t *big, uint32_t *small,
+                                       unsigned hb,
+                                       lzmesh_u37_tok *toks,
+                                       size_t tokcap,
+                                       unsigned char *vis,
+                                       lzmesh_zedge_t *ze);
+typedef struct {
+    lzmesh_u37_tok *toks;
+    size_t ntok;
+    size_t off, cl;
+    int ok;
+} lzmesh_r10_chunk;
+typedef struct {
+    const uint8_t *src;
+    size_t n, chunk, chunk0;
+    int level;
+    size_t nch;
+    lzmesh_r10_chunk *chunks;
+    _Atomic size_t next;
+} lzmesh_r10_job;
+
+/* h3_split memo reset (mirrors lzmesh_u37_build entry): drop a
+ * memo set owned by a previous workspace/allocator mode and
+ * scope the memo to this encode (gen++). */
+static void lzmesh_r10_memo_reset(void)
+{
+    if (lzmesh_h3_memo_pre != NULL || lzmesh_h3_memo_post != NULL
+        || lzmesh_h3_memo_blks != NULL) {
+        int cur_kind = lzm_ws_cur != NULL ? 2 : 1;
+        int stale = lzmesh_h3_memo_owner_kind != cur_kind
+            || (cur_kind == 2
+                && lzmesh_h3_memo_owner_ws != lzm_ws_cur);
+        if (stale) {
+            if (lzmesh_h3_memo_owner_kind == 1) {
+                free(lzmesh_h3_memo_pre);
+                free(lzmesh_h3_memo_post);
+                free(lzmesh_h3_memo_blks);
+            }
+            lzmesh_h3_memo_pre = NULL;
+            lzmesh_h3_memo_post = NULL;
+            lzmesh_h3_memo_blks = NULL;
+            lzmesh_h3_memo_valid = 0;
+            lzmesh_h3_memo_owner_kind = 0;
+            lzmesh_h3_memo_owner_ws = NULL;
+        }
+    }
+    lzmesh_h3_memo_gen++;
+}
+
+/* Exact emit-size measure of a pristine toks stream over
+ * (src, cl) via stock split (f1=1) + NULL-dst multi query.
+ * Optionally returns the split block cuts (malloced). */
+static size_t lzmesh_r10_measure_L5(const uint8_t *src, size_t cl,
+                                    const lzmesh_u37_tok *toks,
+                                    size_t ntok, lzmesh_zedge_t *ze,
+                                    lzmesh_emit_bufs *eb,
+                                    const size_t *fx, size_t fxn,
+                                    size_t **cuts_out, size_t *ncut_out)
+{
+    lzmesh_u37_tok *cand;
+    lzmesh_h3_blk *blks = NULL;
+    size_t nr = 0u, hn, need;
+    uint32_t tr = 0u;
+    if (cuts_out != NULL)
+        *cuts_out = NULL;
+    if (ncut_out != NULL)
+        *ncut_out = 0u;
+    cand = (lzmesh_u37_tok *)malloc((ntok ? ntok : 1u) * sizeof *cand);
+    if (cand == NULL)
+        return 0u;
+    memcpy(cand, toks, ntok * sizeof *cand);
+    lzmesh_h3_term(cand, ntok, cl, &nr, &tr);
+    hn = lzmesh_h3_split(cand, nr, tr, cl, 5, &blks, 1, NULL, src,
+                         fx, fxn, ze);
+    if (hn == 0u || blks == NULL) {
+        free(cand);
+        free(blks);
+        return 0u;
+    }
+    if (cuts_out != NULL && hn > 1u) {
+        size_t *cuts = (size_t *)malloc((hn - 1u) * sizeof *cuts);
+        size_t q;
+        if (cuts == NULL) {
+            free(cand);
+            free(blks);
+            return 0u;
+        }
+        for (q = 1u; q < hn; q++)
+            cuts[q - 1u] = blks[q].off;
+        *cuts_out = cuts;
+        if (ncut_out != NULL)
+            *ncut_out = hn - 1u;
+    }
+    need = lzmesh_h3_multi(src, cl, cand, blks, hn, eb, cl + 8u, NULL,
+                           0, 5, NULL, NULL);
+    free(cand);
+    free(blks);
+    return need;
+}
+
+/* Chunk-0 L5 parse for stitch: online (when the whole-stream
+ * predicate fires) with pristine recovery; else stock pass-1
+ * plus one fixpoint-style reparse at pass-1 split cuts, keeping
+ * the smaller exact-measured stream. Returns ntok or 0. On
+ * success the ptoks/ptokcap pair owns the (possibly grown) buffer. */
+static size_t lzmesh_r10_parse_chunk0_L5(const uint8_t *src, size_t cl,
+                                         uint32_t *big, uint32_t *small,
+                                         unsigned hb, unsigned char *vis,
+                                         lzmesh_u37_tok **ptoks,
+                                         size_t *ptokcap)
+{
+    lzmesh_u37_tok *toks = *ptoks;
+    size_t tokcap = *ptokcap;
+    lzmesh_zedge_t ze;
+    lzmesh_emit_bufs eb;
+    size_t fx[LZMESH_FIX3_MAXCUT];
+    size_t fxn = 0u, ntok = 0u;
+    lzmesh_r10_memo_reset();
+    memset(&eb, 0, sizeof eb);
+    lzmesh_zedge_lazy_init(src, cl, &ze);
+    fxn = lzmesh_fix3_cuts(src, cl, fx, (size_t)LZMESH_FIX3_MAXCUT);
+    if (fxn == 0u)
+        fxn = lzmesh_fix4_cuts(src, cl, fx, (size_t)LZMESH_FIX3_MAXCUT);
+    {
+        size_t w = 0u, r;
+        for (r = 0u; r < fxn; r++) {
+            if (lzmesh_zedge_hit(&ze, src, cl, fx[r]))
+                continue;
+            fx[w++] = fx[r];
+        }
+        fxn = w;
+    }
+    if (lzmesh_p27_want_online(src, cl)) {
+        for (;;) {
+            size_t r = lzmesh_r10_chunk0_online(src, cl, big, small, hb,
+                                                toks, tokcap, vis, &ze);
+            if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+                fprintf(stderr, "R10 chunk0_online r=%zu\n", r);
+            if (r != (size_t)-1 && r != 0u) {
+                ntok = r;
+                break;
+            }
+            if (r == (size_t)-1)
+                break; /* hard decline: stock path below */
+            if (tokcap >= cl
+                || !lzmesh_toks_ensure(&toks, &tokcap,
+                                       tokcap * 2u + 64u, cl))
+                break;
+        }
+        if (ntok != 0u) {
+            *ptoks = toks;
+            *ptokcap = tokcap;
+            goto done;
+        }
+    }
+    do {
+        ntok = lzmesh_u37_parse_L5(src, cl, big, small, hb, toks, tokcap,
+                                   vis, NULL, 0u, 0, NULL, NULL, 0u);
+        if (ntok != 0u)
+            break;
+    } while (tokcap < cl
+             && lzmesh_toks_ensure(&toks, &tokcap, tokcap * 2u + 64u, cl));
+    if (ntok != 0u) {
+        /* Fixpoint-style keep-best reparses at split cuts (<=3):
+         * whole-build parity for chunk-0 discovery. Cuts come
+         * from the current best stream's split even when its
+         * exact measure declines (all-literal pass-1). */
+        size_t *cuts_a = NULL, ncut_a = 0u;
+        size_t need_a = lzmesh_r10_measure_L5(src, cl, toks, ntok, &ze,
+                                              &eb, fx, fxn, &cuts_a,
+                                              &ncut_a);
+        int iter;
+        if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+            fprintf(stderr, "R10 chunk0 passA ntok=%zu need=%zu ncut=%zu\n",
+                    ntok, need_a, ncut_a);
+        for (iter = 0; iter < 3 && cuts_a != NULL && ncut_a > 0u; iter++) {
+            lzmesh_u37_tok *toks_b = (lzmesh_u37_tok *)malloc(
+                tokcap * sizeof *toks_b);
+            size_t tokcap_b = tokcap, ntok_b = 0u;
+            size_t *cuts_b = NULL, ncut_b = 0u, need_b = 0u;
+            if (toks_b == NULL)
+                break;
+            do {
+                ntok_b = lzmesh_u37_parse_L5(src, cl, big, small, hb,
+                                             toks_b, tokcap_b, vis,
+                                             cuts_a, ncut_a, 1, NULL,
+                                             NULL, 0u);
+                if (ntok_b != 0u)
+                    break;
+            } while (tokcap_b < cl
+                     && lzmesh_toks_ensure(&toks_b, &tokcap_b,
+                                           tokcap_b * 2u + 64u, cl));
+            if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+                fprintf(stderr, "R10 chunk0 passB it=%d ntok=%zu\n",
+                        iter, ntok_b);
+            if (ntok_b != 0u)
+                need_b = lzmesh_r10_measure_L5(src, cl, toks_b, ntok_b,
+                                               &ze, &eb, fx, fxn,
+                                               &cuts_b, &ncut_b);
+            if (need_b != 0u && (need_a == 0u || need_b < need_a)) {
+                free(toks);
+                free(cuts_a);
+                toks = toks_b;
+                tokcap = tokcap_b;
+                ntok = ntok_b;
+                need_a = need_b;
+                cuts_a = cuts_b;
+                ncut_a = ncut_b;
+            } else {
+                free(toks_b);
+                free(cuts_b);
+                break;
+            }
+        }
+        free(cuts_a);
+    }
+    *ptoks = toks;
+    *ptokcap = tokcap;
+done:
+    free(eb.lit);
+    free(eb.tok);
+    free(eb.len);
+    free(eb.dsym);
+    lzmesh_zedge_free(&ze);
+    return ntok;
+}
+
+static int lzmesh_r10_parse_chunk(lzmesh_r10_job *j, size_t ci)
+{
+    lzmesh_r10_chunk *c = &j->chunks[ci];
+    const uint8_t *src = j->src + c->off;
+    size_t cl = c->cl;
+    size_t prime = 0u;
+    unsigned hb = 0u;
+    int32_t *head = NULL, *prev = NULL;
+    void *head_raw = NULL, *prev_raw = NULL;
+    uint32_t *big = NULL, *small = NULL;
+    void *big_raw = NULL, *small_raw = NULL;
+    unsigned char *vis = NULL;
+    lzmesh_u37_tok *toks = NULL;
+    size_t tokcap = 0u, ntok = 0u;
+    int ok = 0;
+    c->toks = NULL;
+    c->ntok = 0u;
+    c->ok = 0;
+    if (cl < 4u)
+        return 0;
+    if (ci != 0u) {
+        size_t pmax = lzmesh_mt_prime_cap(j->level, j->chunk);
+        prime = c->off < pmax ? c->off : pmax;
+    }
+    hb = lzmesh_u2_hash_bits(cl, j->level);
+    if (hb == 0u || hb > 21u)
+        return 0;
+    if (j->level == 1) {
+        head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
+            ((size_t)1u << hb) * sizeof *head);
+        prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
+            (cl + prime) * sizeof *prev);
+        if (head == NULL || prev == NULL)
+            goto out;
+    } else {
+        big = (uint32_t *)lzmesh_s4_alloc32(&big_raw,
+            ((size_t)1u << hb) * sizeof *big);
+        small = (uint32_t *)lzmesh_s4_alloc32(&small_raw,
+            (size_t)LZMESH_U2_H3SIZE * sizeof *small);
+        if (big == NULL || small == NULL)
+            goto out;
+    }
+    tokcap = cl / 7u + 16384u;
+    if (tokcap > cl)
+        tokcap = cl;
+    toks = (lzmesh_u37_tok *)malloc(tokcap * sizeof *toks);
+    vis = (unsigned char *)malloc((size_t)LZMESH_RAM7_LAND_CAP
+                                  * sizeof(uint32_t));
+    if (toks == NULL || vis == NULL)
+        goto out;
+    if (ci == 0u && j->level == 5) {
+        ntok = lzmesh_r10_parse_chunk0_L5(src, cl, big, small, hb, vis,
+                                          &toks, &tokcap);
+    } else {
+        const uint8_t *psrc = src - prime;
+        size_t psize = cl + prime;
+        do {
+            ntok = (j->level == 5)
+                ? lzmesh_u37_parse_L5(psrc, psize, big, small, hb, toks,
+                                      tokcap, vis, NULL, 0u, 0, NULL,
+                                      NULL, prime)
+                : lzmesh_u37_parse(psrc, psize, head, prev, big, small,
+                                   hb, toks, tokcap, vis, j->level,
+                                   NULL, 0u, NULL, 0u, prime);
+            if (ntok != 0u)
+                break;
+        } while (tokcap < cl
+                 && lzmesh_toks_ensure(&toks, &tokcap,
+                                       tokcap * 2u + 64u, cl));
+    }
+    if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+        fprintf(stderr, "R10 parse ci=%zu off=%zu cl=%zu prime=%zu hb=%u ntok=%zu\n",
+                ci, c->off, cl, prime, hb, ntok);
+    if (ntok == 0u || ntok > cl || ntok > (size_t)LZMESH_R10_TOK_CAP)
+        goto out; /* seal cap: decline -> stock chunked fallback */
+    c->toks = toks;
+    c->ntok = ntok;
+    c->ok = 1;
+    ok = 1;
+    toks = NULL;
+out:
+    free(toks);
+    free(vis);
+    if (head != NULL)
+        free(head_raw);
+    if (prev != NULL)
+        free(prev_raw);
+    if (big != NULL)
+        free(big_raw);
+    if (small != NULL)
+        free(small_raw);
+    return ok;
+}
+
+static void *lzmesh_r10_worker(void *arg)
+{
+    lzmesh_r10_job *j = (lzmesh_r10_job *)arg;
+    for (;;) {
+        size_t ci = atomic_fetch_add_explicit(&j->next, 1u,
+                                              memory_order_relaxed);
+        if (ci >= j->nch)
+            break;
+        (void)lzmesh_r10_parse_chunk(j, ci);
+    }
+    return NULL;
+}
+
+/* perfRAM10 Stage B: period estimate for adaptive stitch chunk 0.
+ * Mirrors lzmesh_mt_long_period's screen (win32 table over a <=4MiB
+ * prefix + strided scan) but returns the first lag passing
+ * lzmesh_mt_lag_match (>=850 permille), 0 if none. Deterministic
+ * in (src, n). */
+static size_t lzmesh_r10_period_est(const uint8_t *src, size_t n)
+{
+    enum { WIN = 32 };
+    size_t prefix, stride, i, j, tsize, tmask, result = 0u;
+    uint64_t *ttab;
+    unsigned attempts = 0u;
+    if (src == NULL || n < (size_t)(2u << 20))
+        return 0u;
+    prefix = n / 2u;
+    if (prefix > (size_t)(4u << 20))
+        prefix = (size_t)(4u << 20);
+    stride = 64u;
+    while (n / stride > 32768u)
+        stride <<= 1u;
+    tsize = (size_t)65536u;
+    while (tsize < (prefix / stride + 16384u) * 2u
+           && tsize < (size_t)(1u << 18))
+        tsize <<= 1u;
+    tmask = tsize - 1u;
+    ttab = (uint64_t *)calloc(tsize, sizeof *ttab);
+    if (ttab == NULL)
+        return 0u;
+    for (j = 0u; j + (size_t)WIN <= prefix && j < 16384u; j++) {
+        uint64_t h = lzmesh_mt_win32_hash(src + j);
+        uint64_t tag = h >> 24u;
+        size_t slot = (size_t)h & tmask;
+        unsigned pr;
+        for (pr = 0u; pr < 16u; pr++) {
+            size_t s = (slot + pr) & tmask;
+            if (ttab[s] == 0u) {
+                ttab[s] = (tag << 24u) | (uint64_t)(uint32_t)j;
+                break;
+            }
+            if ((ttab[s] >> 24u) == tag)
+                break;
+        }
+    }
+    for (j = 0u; j + (size_t)WIN <= prefix; j += stride) {
+        uint64_t h = lzmesh_mt_win32_hash(src + j);
+        uint64_t tag = h >> 24u;
+        size_t slot = (size_t)h & tmask;
+        unsigned pr;
+        for (pr = 0u; pr < 16u; pr++) {
+            size_t s = (slot + pr) & tmask;
+            if (ttab[s] == 0u) {
+                ttab[s] = (tag << 24u) | (uint64_t)(uint32_t)j;
+                break;
+            }
+            if ((ttab[s] >> 24u) == tag)
+                break;
+        }
+    }
+    for (i = prefix; i + (size_t)WIN <= n && result == 0u; i += stride) {
+        uint64_t h = lzmesh_mt_win32_hash(src + i);
+        uint64_t tag = h >> 24u;
+        size_t slot = (size_t)h & tmask;
+        size_t jj = 0u, d;
+        unsigned pr;
+        int hit = 0;
+        for (pr = 0u; pr < 16u; pr++) {
+            size_t s = (slot + pr) & tmask;
+            if (ttab[s] == 0u)
+                break;
+            if ((ttab[s] >> 24u) == tag) {
+                jj = (size_t)(ttab[s] & 0xFFFFFFull);
+                hit = 1;
+                break;
+            }
+        }
+        if (!hit || i <= jj)
+            continue;
+        d = i - jj;
+        if (d < 4096u || d > n - 32768u)
+            continue;
+        if (++attempts > 1024u)
+            break;
+        if (lzmesh_mt_lag_match(src, n, d) >= 850u)
+            result = d;
+    }
+    free(ttab);
+    return result;
+}
+
+/* Rewrite a token with provenance dropped (litrun/mlen/dist changed
+ * by stitching; stale plit/plen would misprice h3_split arms). */
+static void lzmesh_r10_rewrite(lzmesh_u37_tok *t, uint32_t lit,
+                               uint32_t ml, uint32_t dist,
+                               unsigned isn, unsigned slot)
+{
+    tk_init(t, lit, ml, dist, isn, slot, 0, 0u, 0u, 0u);
+}
+
+typedef struct {
+    const lzmesh_u37_tok *toks;
+    size_t n_real;      /* toks excluding synthetic term */
+    size_t off, cl;
+    size_t j;           /* current tok index */
+    size_t mstart;      /* absolute global match start of tok j */
+    size_t mend;        /* absolute global match end of tok j */
+} lzmesh_r10_iter;
+
+/* (Re)materialize tok j in absolute global coordinates. Chunk-local
+ * coverage starts at off+1 (virtual prime+1); seg_base is the
+ * previous tok's mend (off+1 for j==0). Extension trims leading
+ * literals simply by advancing cov (mstart/mend are absolute and
+ * do not move); a kept suffix moves mstart forward explicitly. */
+static void lzmesh_r10_iter_load(lzmesh_r10_iter *it, size_t seg_base)
+{
+    const lzmesh_u37_tok *t = &it->toks[it->j];
+    it->mstart = seg_base + (size_t)tk_litrun(t);
+    it->mend = it->mstart + (size_t)tk_mlen(t);
+}
+
+static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
+                                      const uint8_t *src, size_t n,
+                                      int level_bare, size_t chunk,
+                                      size_t chunk0, int workers)
+{
+    lzmesh_r10_job job;
+    lzmesh_u37_tok *merged = NULL;
+    size_t merged_cap = 0u, nm = 0u;
+    size_t cov = 1u;
+    long last = -1;
+    size_t ci;
+    size_t w = 0u;
+    int fail = 0;
+    if (src == NULL || dst == NULL || chunk == 0u || n < 4u
+        || n > (size_t)LZMESH_U1_DS_MAX
+        || (level_bare != 1 && level_bare != 5 && level_bare != 9))
+        return 0u;
+    memset(&job, 0, sizeof job);
+    job.src = src;
+    job.n = n;
+    job.chunk = chunk;
+    job.chunk0 = chunk0;
+    job.level = level_bare;
+    if (chunk0 != 0u && chunk0 < n)
+        job.nch = 1u + (n - chunk0 + chunk - 1u) / chunk;
+    else
+        job.nch = (n + chunk - 1u) / chunk;
+    if (job.nch < 2u)
+        return 0u;
+    job.chunks = (lzmesh_r10_chunk *)calloc(job.nch, sizeof *job.chunks);
+    if (job.chunks == NULL)
+        return 0u;
+    for (ci = 0u; ci < job.nch; ci++) {
+        size_t off = (chunk0 != 0u && ci != 0u)
+            ? chunk0 + (ci - 1u) * chunk : ci * chunk;
+        size_t want = (chunk0 != 0u && ci == 0u) ? chunk0 : chunk;
+        job.chunks[ci].off = off;
+        job.chunks[ci].cl = want;
+        if (job.chunks[ci].off + job.chunks[ci].cl > n)
+            job.chunks[ci].cl = n - job.chunks[ci].off;
+    }
+    atomic_init(&job.next, 0u);
+    if (workers > 1) {
+        pthread_t th[LZMESH_MT_WORKERS_MAX];
+        int created[LZMESH_MT_WORKERS_MAX];
+        int tw;
+        pthread_attr_t attr;
+        pthread_attr_init(&attr);
+        (void)pthread_attr_setstacksize(&attr, (size_t)8u << 20);
+        for (tw = 0; tw < workers; tw++) {
+            created[tw] = pthread_create(&th[tw], &attr,
+                                         lzmesh_r10_worker, &job) == 0;
+            if (!created[tw])
+                break;
+        }
+        pthread_attr_destroy(&attr);
+        if (tw == 0)
+            lzmesh_r10_worker(&job);
+        for (tw = 0; tw < workers && created[tw]; tw++)
+            pthread_join(th[tw], NULL);
+    } else {
+        lzmesh_r10_worker(&job);
+    }
+    for (ci = 0u; ci < job.nch && !fail; ci++)
+        if (!job.chunks[ci].ok)
+            fail = 1;
+    /* Serial stitch. */
+    for (ci = 0u; ci < job.nch && !fail; ci++) {
+        lzmesh_r10_chunk *c = &job.chunks[ci];
+        lzmesh_r10_iter it;
+        size_t n_real = 0u;
+        uint32_t term_run = 0u;
+        memset(&it, 0, sizeof it);
+        it.toks = c->toks;
+        it.off = c->off;
+        it.cl = c->cl;
+        {
+            size_t seg_base = c->off + 1u;
+            int loaded = 0;
+        lzmesh_h3_term(c->toks, c->ntok, c->cl, &n_real, &term_run);
+        it.n_real = n_real;
+        (void)term_run; /* trailing lits = gap to next mstart */
+        /* Boundary extension: extend merged last match (dist d)
+         * forward while src matches, swallowing chunk ci toks.
+         * Single extension computation per boundary (ext_end is
+         * maximal from cov); the consume loop below walks toks
+         * while ext_end > cov. A fully swallowed chunk continues
+         * extension at the next chunk's boundary visit. */
+        if (ci != 0u && last >= 0
+            && lzmesh_mt_env_u64("LZMESH_R10_NOEXT") != 1u) {
+            do {
+                uint32_t d = tk_dist(&merged[last]);
+                uint32_t ext_len;
+                size_t ext_end;
+                int progressed = 0, chunk_done = 0;
+                if (d == 0u || cov >= n)
+                    break;
+                ext_len = lzmesh_u37_extend(src, n, cov, cov - (size_t)d, 0u);
+                ext_end = cov + (size_t)ext_len;
+                if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+                    fprintf(stderr, "R10 bnd ci=%zu cov=%zu d=%u ext=%u last=%ld\n",
+                            ci, cov, d, ext_len, last);
+                if (ext_end <= cov)
+                    break;
+                while (ext_end > cov && !chunk_done) {
+                    if (it.j < it.n_real) {
+                        if (!loaded) {
+                            lzmesh_r10_iter_load(&it, seg_base);
+                            loaded = 1;
+                        }
+                        if (ext_end <= it.mstart) {
+                            uint32_t add = (uint32_t)(ext_end - cov);
+                            lzmesh_u37_tok *lt = &merged[last];
+                            lzmesh_r10_rewrite(lt, tk_litrun(lt),
+                                tk_mlen(lt) + add, tk_dist(lt),
+                                tk_is_new(lt), tk_slot(lt));
+                            cov = ext_end; /* mstart stays absolute */
+                            progressed = 1;
+                        } else if (ext_end >= it.mend) {
+                            uint32_t add = (uint32_t)(it.mend - cov);
+                            lzmesh_u37_tok *lt = &merged[last];
+                            lzmesh_r10_rewrite(lt, tk_litrun(lt),
+                                tk_mlen(lt) + add, tk_dist(lt),
+                                tk_is_new(lt), tk_slot(lt));
+                            cov = it.mend;
+                            seg_base = it.mend;
+                            it.j++;
+                            loaded = 0;
+                            progressed = 1;
+                            if (it.j >= it.n_real) {
+                                /* trailing-lits pseudo segment */
+                                size_t cend = it.off + it.cl;
+                                if (cov < cend) {
+                                    size_t tgt = ext_end < cend
+                                        ? ext_end : cend;
+                                    uint32_t add2 = (uint32_t)(tgt - cov);
+                                    lzmesh_r10_rewrite(lt, tk_litrun(lt),
+                                        tk_mlen(lt) + add2, tk_dist(lt),
+                                        tk_is_new(lt), tk_slot(lt));
+                                    cov = tgt;
+                                }
+                                chunk_done = 1;
+                            }
+                        } else {
+                            size_t suffix = it.mend - ext_end;
+                            if (suffix >= (size_t)LZMESH_U37_MINREP) {
+                                uint32_t add = (uint32_t)(ext_end - cov);
+                                lzmesh_u37_tok *lt = &merged[last];
+                                lzmesh_r10_rewrite(lt, tk_litrun(lt),
+                                    tk_mlen(lt) + add, tk_dist(lt),
+                                    tk_is_new(lt), tk_slot(lt));
+                                it.mstart = ext_end; /* keep suffix */
+                                cov = ext_end;
+                            } else {
+                                uint32_t add = (uint32_t)(it.mstart - cov);
+                                lzmesh_u37_tok *lt = &merged[last];
+                                lzmesh_r10_rewrite(lt, tk_litrun(lt),
+                                    tk_mlen(lt) + add, tk_dist(lt),
+                                    tk_is_new(lt), tk_slot(lt));
+                                cov = it.mstart;
+                            }
+                            progressed = 1;
+                            chunk_done = 1; /* partial stop: do not re-enter */
+                        }
+                    } else {
+                        /* No real toks: trailing lits [cov, off+cl). */
+                        size_t cend = it.off + it.cl;
+                        if (cov >= cend) {
+                            chunk_done = 1;
+                            break;
+                        }
+                        if (ext_end >= cend) {
+                            uint32_t add = (uint32_t)(cend - cov);
+                            lzmesh_u37_tok *lt = &merged[last];
+                            lzmesh_r10_rewrite(lt, tk_litrun(lt),
+                                tk_mlen(lt) + add, tk_dist(lt),
+                                tk_is_new(lt), tk_slot(lt));
+                            cov = cend;
+                        } else {
+                            uint32_t add = (uint32_t)(ext_end - cov);
+                            lzmesh_u37_tok *lt = &merged[last];
+                            lzmesh_r10_rewrite(lt, tk_litrun(lt),
+                                tk_mlen(lt) + add, tk_dist(lt),
+                                tk_is_new(lt), tk_slot(lt));
+                            cov = ext_end;
+                        }
+                        progressed = 1;
+                        chunk_done = 1;
+                    }
+                }
+                (void)progressed;
+                (void)chunk_done;
+            } while (0);
+        }
+        /* Append remaining toks of this chunk. */
+        while (it.j < it.n_real && !fail) {
+            const lzmesh_u37_tok *ot;
+            size_t lit_g;
+            if (!loaded) {
+                lzmesh_r10_iter_load(&it, seg_base);
+                loaded = 1;
+            }
+            if (it.mstart < cov || it.mend > n) {
+                fail = 1;
+                break;
+            }
+            lit_g = it.mstart - cov;
+            if (!lzmesh_toks_ensure(&merged, &merged_cap, nm + 1u, n)) {
+                fail = 1;
+                break;
+            }
+            ot = &it.toks[it.j];
+            if (lit_g == (size_t)tk_litrun(ot)
+                && it.mend - it.mstart == (size_t)tk_mlen(ot))
+                merged[nm] = *ot;
+            else
+                lzmesh_r10_rewrite(&merged[nm], (uint32_t)lit_g,
+                                   (uint32_t)(it.mend - it.mstart),
+                                   tk_dist(ot), tk_is_new(ot),
+                                   tk_slot(ot));
+            cov = it.mend;
+            last = (long)nm;
+            nm++;
+            seg_base = it.mend;
+            it.j++;
+            loaded = 0;
+        }
+        }
+        if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+            fprintf(stderr, "R10 chunk ci=%zu n_real=%zu j=%zu nm=%zu cov=%zu fail=%d term=%u\n",
+                    ci, it.n_real, it.j, nm, cov, fail, term_run);
+    }
+    if (!fail && nm == 0u)
+        fail = 1;
+    if (!fail && cov < n) {
+        uint32_t trail = (uint32_t)(n - cov);
+        if (!lzmesh_toks_ensure(&merged, &merged_cap, nm + 1u, n))
+            fail = 1;
+        else {
+            lzmesh_r10_rewrite(&merged[nm], trail, 2u, 1u, 0u, 0u);
+            nm++;
+        }
+    }
+    if (!fail) {
+        /* Merged-stream validation: every match must verify
+         * against src at its merged position and segments must
+         * tile [1, n). A failure declines the stitch (fallback). */
+        size_t vn_real = 0u, vt, cov2 = 1u;
+        uint32_t vtr = 0u;
+        lzmesh_h3_term(merged, nm, n, &vn_real, &vtr);
+        for (vt = 0u; vt < vn_real && !fail; vt++) {
+            size_t ms = cov2 + (size_t)tk_litrun(&merged[vt]);
+            uint32_t ml = tk_mlen(&merged[vt]);
+            uint32_t dist = tk_dist(&merged[vt]);
+            if (dist == 0u || ms < (size_t)dist || ms + ml > n
+                || lzmesh_u37_extend(src, n, ms, ms - (size_t)dist,
+                                     0u) < ml) {
+                if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+                    fprintf(stderr, "R10 VALIDATE-FAIL tok=%zu ms=%zu ml=%u dist=%u isn=%u slot=%u lit=%u cov2=%zu\n",
+                            vt, ms, ml, dist, tk_is_new(&merged[vt]),
+                            tk_slot(&merged[vt]), tk_litrun(&merged[vt]),
+                            cov2);
+                fail = 1;
+                break;
+            }
+            cov2 = ms + ml;
+            if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 2u
+                && ms >= 15000u && ms <= 20000u)
+                fprintf(stderr, "R10 tok=%zu ms=%zu ml=%u dist=%u isn=%u slot=%u lit=%u\n",
+                        vt, ms, ml, dist, tk_is_new(&merged[vt]),
+                        tk_slot(&merged[vt]), tk_litrun(&merged[vt]));
+        }
+        if (!fail && cov2 + vtr != n) {
+            if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+                fprintf(stderr, "R10 VALIDATE-FAIL cov2=%zu vtr=%u n=%zu\n",
+                        cov2, vtr, n);
+            fail = 1;
+        }
+    }
+    if (!fail) {
+        /* Recents normalization (V4): simulate decoder recents over
+         * the merged stream; REP toks whose dist no longer matches
+         * their slot (chunk-local recents differed) become NEW. */
+        size_t n_real = 0u, t;
+        uint32_t term_run = 0u, rec[4];
+        lzmesh_h3_term(merged, nm, n, &n_real, &term_run);
+        rec[0] = rec[1] = rec[2] = rec[3] = 1u;
+        for (t = 0u; t < n_real; t++) {
+            lzmesh_u37_tok *tk = &merged[t];
+            uint32_t dist = tk_dist(tk);
+            if (tk_is_new(tk)) {
+                if (level_bare == 1)
+                    rec[0] = dist;
+                else
+                    lzmesh_u37_recents_push(rec, dist);
+            } else {
+                unsigned slot = tk_slot(tk);
+                if (slot <= 3u && dist == rec[slot]) {
+                    if (level_bare == 1)
+                        rec[0] = dist;
+                    else
+                        lzmesh_u37_recents_rep(rec, slot);
+                } else {
+                    lzmesh_r10_rewrite(tk, tk_litrun(tk), tk_mlen(tk),
+                                       dist, 1u, 0u);
+                    if (level_bare == 1)
+                        rec[0] = dist;
+                    else
+                        lzmesh_u37_recents_push(rec, dist);
+                }
+            }
+        }
+        /* Emit: stock global split + multi (v1 full re-cut). */
+        {
+            lzmesh_r10_memo_reset();
+            lzmesh_zedge_t ze;
+            lzmesh_emit_bufs eb;
+            size_t fx_cuts[LZMESH_FIX3_MAXCUT];
+            size_t fx_ncut = 0u;
+            int f1;
+            memset(&eb, 0, sizeof eb);
+            lzmesh_zedge_lazy_init(src, n, &ze);
+            if (level_bare == 5) {
+                fx_ncut = lzmesh_fix3_cuts(src, n, fx_cuts,
+                                           (size_t)LZMESH_FIX3_MAXCUT);
+                if (fx_ncut == 0u)
+                    fx_ncut = lzmesh_fix4_cuts(src, n, fx_cuts,
+                                               (size_t)LZMESH_FIX3_MAXCUT);
+                {
+                    size_t w2 = 0u, r;
+                    for (r = 0u; r < fx_ncut; r++) {
+                        if (lzmesh_zedge_hit(&ze, src, n, fx_cuts[r]))
+                            continue;
+                        fx_cuts[w2++] = fx_cuts[r];
+                    }
+                    fx_ncut = w2;
+                }
+            }
+            f1 = (!lzmesh_wa_tiled_on((unsigned)level_bare)
+                  && ((level_bare == 5 && lzmesh_f1_on())
+                      || (level_bare == 9 && lzmesh_yf_l9cut_on())
+                      || (level_bare == 1 && lzmesh_ze01_l1cut_on()))) ? 1 : 0;
+            /* Keep-best over split arms (exact measured emit size,
+             * h3_multi NULL-dst query): the stock global re-cut can
+             * differ from whole-stream's online/fixpoint cuts by a
+             * few framing bytes on collapsed streams. Candidates:
+             * computed f1, then f1=0 when distinct. Split mutates
+             * litruns, so each candidate works on a fresh copy. */
+            {
+                int arms[2];
+                int na = 0, ai;
+                size_t best_need = 0u;
+                lzmesh_u37_tok *best_toks = NULL;
+                lzmesh_h3_blk *best_blks = NULL;
+                size_t best_h3n = 0u;
+                arms[na++] = f1;
+                if (f1 != 0)
+                    arms[na++] = 0;
+                for (ai = 0; ai < na; ai++) {
+                    lzmesh_u37_tok *cand = (lzmesh_u37_tok *)malloc(
+                        (nm ? nm : 1u) * sizeof *cand);
+                    lzmesh_h3_blk *hb2 = NULL;
+                    size_t hn2, need2;
+                    if (cand == NULL)
+                        continue;
+                    memcpy(cand, merged, nm * sizeof *cand);
+                    hn2 = lzmesh_h3_split(cand, n_real, term_run, n,
+                                          level_bare, &hb2, arms[ai],
+                                          NULL, src,
+                                          fx_ncut > 0u ? fx_cuts : NULL,
+                                          fx_ncut, &ze);
+                    if (hn2 == 0u || hb2 == NULL) {
+                        free(cand);
+                        free(hb2);
+                        continue;
+                    }
+                    /* bufcap n+8 (stock passes n): a fully collapsed
+                     * stream is a single block with bs==n, which the
+                     * probe entry gate (bufcap < bs+8) would
+                     * RAW-decline (whole-stream avoids this via P11
+                     * shape arms). Lane writes stay eb-cap bounded. */
+                    need2 = lzmesh_h3_multi(src, n, cand, hb2, hn2, &eb,
+                                            n + 8u, NULL, 0, level_bare,
+                                            NULL, NULL);
+                    if (need2 != 0u
+                        && (best_need == 0u || need2 < best_need)) {
+                        free(best_toks);
+                        free(best_blks);
+                        best_toks = cand;
+                        best_blks = hb2;
+                        best_h3n = hn2;
+                        best_need = need2;
+                    } else {
+                        free(cand);
+                        free(hb2);
+                    }
+                }
+                if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
+                    fprintf(stderr, "R10 emit nm=%zu n_real=%zu term=%u h3n=%zu cov=%zu need=%zu\n",
+                            nm, n_real, term_run, best_h3n, cov, best_need);
+                if (best_toks != NULL) {
+                    w = lzmesh_h3_multi(src, n, best_toks, best_blks,
+                                        best_h3n, &eb, n + 8u, dst,
+                                        dst_capacity, level_bare,
+                                        NULL, NULL);
+                    free(best_toks);
+                    free(best_blks);
+                }
+            }
+            free(eb.lit);
+            free(eb.tok);
+            free(eb.len);
+            free(eb.dsym);
+            lzmesh_zedge_free(&ze);
+        }
+    }
+    free(merged);
+    for (ci = 0u; ci < job.nch; ci++)
+        free(job.chunks[ci].toks);
+    free(job.chunks);
+    return w;
+}
+
 /* FULL3 (s44n100): last u37_build declined on K1 est-margin<5
  * (L5/L9). The u36 litonly fallback in u37_want/u37_emit must not
  * bypass that decline (s44: est103 raw106 margin3 declined in build,
@@ -30629,6 +31569,150 @@ static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
       }
     }
     return 0u;
+}
+
+/* perfRAM10: chunk-0 online parse for the stitch path. Mirrors the
+ * lzmesh_p27_build_online driver core (fx cuts, zedge filter,
+ * guard retry on wa103 gaps) but returns pristine globrun toks
+ * instead of emitting. The online parse fuses split simulation
+ * and rewrites the litrun of sea-cut toks to block-local form
+ * (single tk_set_litrun site in the sea convergence path); those
+ * toks are exactly the online block starts. Recovery: walk the
+ * stream once; at each block start try the mutated litrun as
+ * globrun (candidate A) and reinterpreted as block-local
+ * (candidate B = blk.off + litrun); keep the candidate whose
+ * match verifies by extension, rewrite to pristine globrun.
+ * Neither verifying (or dist==0) is a hard decline. Returns
+ * ntok>0, 0 on tokcap fill, (size_t)-1 on hard decline. */
+static size_t lzmesh_r10_chunk0_online(const uint8_t *src, size_t size,
+                                       uint32_t *big, uint32_t *small,
+                                       unsigned hb,
+                                       lzmesh_u37_tok *toks,
+                                       size_t tokcap,
+                                       unsigned char *vis,
+                                       lzmesh_zedge_t *ze)
+{
+    size_t fx[LZMESH_FIX3_MAXCUT];
+    size_t fxn = 0u;
+    int fx4kb = 0, guard, att;
+    lzmesh_emit_bufs eb;
+    size_t result = (size_t)-1;
+    memset(&eb, 0, sizeof eb);
+    fxn = lzmesh_fix3_cuts(src, size, fx, (size_t)LZMESH_FIX3_MAXCUT);
+    if (fxn == 0u) {
+        fxn = lzmesh_fix4_cuts(src, size, fx, (size_t)LZMESH_FIX3_MAXCUT);
+        if (fxn > 0u)
+            fx4kb = 1;
+    } else {
+        size_t probe1[1];
+        if (lzmesh_fix4_cuts(src, size, probe1, 1u) > 0u)
+            fx4kb = 1;
+    }
+    {
+        size_t w = 0u, r;
+        for (r = 0u; r < fxn; r++) {
+            if (lzmesh_zedge_hit(ze, src, size, fx[r]))
+                continue;
+            fx[w++] = fx[r];
+        }
+        fxn = w;
+    }
+    guard = fx4kb ? 0 : 1;
+    for (att = 0; att < 2; att++) {
+        p23_ctx *c = (p23_ctx *)calloc(1, sizeof *c);
+        size_t ntok;
+        int wa;
+        if (c == NULL)
+            break;
+        c->src = src;
+        c->size = size;
+        c->eb = &eb;
+        c->fx_cuts = fx;
+        c->fx_ncut = fxn;
+        c->f1mid = 1;
+        c->ze = ze;
+        ntok = p23_parse_L5_online(src, size, big, small, hb, toks,
+                                   tokcap, vis, NULL, 0u, guard, NULL,
+                                   NULL, c);
+        p23_jrn_big = NULL;
+        p23_jrn_small = NULL;
+        p23_jrn_l5vis = NULL;
+        p23_jrn_big_save = NULL;
+        p23_jrn_on_save = 0;
+        p23_jrn_free();
+        free(c->b64blk);
+        c->b64blk = NULL;
+        c->b64blk_size = 0u;
+        if (ntok == 0u || ntok > size || c->fail || c->nb == 0u) {
+            if (ntok == 0u && !c->fail && tokcap < size)
+                result = 0u; /* tokcap fill: caller grows + retries */
+            p23_ctx_free(c);
+            break;
+        }
+        if (c->term_present)
+            (void)p23_gap_set(c, ntok - 1u, c->term_gap);
+        wa = fx4kb ? 1 : (size > 65536u
+            ? p23_wa103_gaps(c, toks, ntok) : 0);
+        if ((wa || c->wa103_longest > 65536u) && guard == 1) {
+            guard = 0;
+            p23_ctx_free(c);
+            continue;
+        }
+        /* Pristine recovery at online block starts. */
+        {
+            size_t cov = 1u, walked = 0u, b;
+            int bad = 0;
+            size_t last_idx = ntok;
+            if (c->term_present && ntok > 0u)
+                last_idx = ntok - 1u; /* term tok litrun is pristine */
+            for (b = 0u; b < c->nb && !bad; b++) {
+                size_t idx = c->blks[b].start;
+                size_t ms_a, ms_b;
+                uint32_t ml, dist;
+                if (idx >= last_idx)
+                    continue;
+                while (walked < idx) {
+                    cov += (size_t)tk_litrun(&toks[walked])
+                        + (size_t)tk_mlen(&toks[walked]);
+                    walked++;
+                }
+                ml = tk_mlen(&toks[idx]);
+                dist = tk_dist(&toks[idx]);
+                ms_a = cov + (size_t)tk_litrun(&toks[idx]);
+                ms_b = c->blks[b].off + (size_t)tk_litrun(&toks[idx]);
+                if (ms_a == ms_b)
+                    continue;
+                if (dist == 0u || ms_a > size || ms_b > size
+                    || ms_b < cov) {
+                    bad = 1;
+                    break;
+                }
+                if (ms_a >= (size_t)dist
+                    && lzmesh_u37_extend(src, size, ms_a,
+                                         ms_a - (size_t)dist, 0u) >= ml) {
+                    /* globrun reading verifies: keep mutated value */
+                } else if (ms_b >= (size_t)dist
+                    && lzmesh_u37_extend(src, size, ms_b,
+                                         ms_b - (size_t)dist, 0u) >= ml) {
+                    tk_set_litrun(&toks[idx], (uint32_t)(ms_b - cov));
+                } else {
+                    bad = 1;
+                }
+            }
+            if (bad) {
+                p23_ctx_free(c);
+                break; /* result stays (size_t)-1: hard decline */
+            }
+        }
+        result = ntok;
+        p23_ctx_free(c);
+        break;
+    }
+    free(eb.lit);
+    free(eb.tok);
+    free(eb.len);
+    free(eb.dsym);
+    return result;
 }
 
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,

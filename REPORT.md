@@ -1,100 +1,67 @@
-# PERFST1 — ST encode hot-spot hunt + optimization
+# READJ-perfRAM10 — S2b parse/frame decoupling + boundary stitch (MT periodic fix)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfst1/wt/r`, branch `lanes/perfst1` off tip `7a3c7521b`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfst1/tmp-api-tmp/` (TMPDIR there; corpus/builds/logs there; no `/tmp`, no repo `tmp/` writes).
-- Diff: `port/src/lzmesh_enc.c` only (+136/−3 pre-report). No MT geometry/routing, decoder, or API changes. Byte-identity vs tip holds on every gated cell (stronger than the size/dual-decode gate requires).
-- Profile method: sandbox blocks `sample`/`xctrace` (verified: `sample` rc255, xctrace kext policy error), so used counter instrumentation in scratch builds + an in-process SIGPROF sampling driver (2ms ITIMER_PROF, backtrace PCs resolved offline via nm + `atos` line attribution) on scratch copies only. Timing: in-process driver (NULL scratch per encode, determinism + roundtrip verified), ours with `LZMESH_MT_DISABLE=1` (whole-stream ST) vs Apple `compression_encode_buffer` via dlopen, ABBA-rotating.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram10/wt/r`, branch `lanes/perfRAM10` off tip `7a3c7521b`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram10/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/`).
+- Diff: `port/src/lzmesh_enc.c` only. Commits: `cac849f70` (Stage A), `55084f30e` (Stage B1), `9596c1dc4` (extend/memo fixes), + census/perf follow-ups.
+- Design source: Opus note §4-rank1/§5-S2 + perfRAM9 REPORT S2b section (read in full), RAM6 ring contract preserved (stitch declines fall through to the stock chunked driver; refuse-before-write via h3_multi need check).
 
-## Corpus (defined here; names were not defined in-repo)
+## Mechanism recap (from perfRAM9 S0, confirmed)
 
-| cell | definition |
-|---|---|
-| text16 | 16MiB word-text (mkcorpus word list, seed 11) |
-| dense16 | 16MiB dense small-token records (8B structured records, seed 22) |
-| words64 | 64MiB word-text (seed 33) |
-| inc16 | 16MiB incompressible (random bytes, seed 44) |
+Chunked MT loses on periodic/long inputs by (a) eviction-delayed discovery in non-first primed parses (e05 single-slot heads: predecessor survival λ≈20/leg at P=5MiB, λ≈2.6/leg at the p1MiB discovery point), (b) per-chunk framing H=27B/chunk (fatal alone at P=7: 440B vs Apple 35B at 64MiB), (c) matches truncated at chunk boundaries. Format probes V1–V4 (perfRAM9 S2a) clear the way: single blocks ≥267MiB, single-token matches ≥267M, dist ≥48MiB, rep recents carry across blocks/RAW, Huffman state per-block.
 
-Sizes checked ≤ Apple on all 12 profile cells at tip (ours smaller by 22KB–183KB compressible; inc equal RAW framing +22B both).
+## Stage A — token-stream stitch (LANDED, env `LZMESH_MT_STITCH=1`)
 
-## 1. Timing vs Apple (tip, ST whole-stream, MT off; medians of 7 ABBA reps)
+Pipeline in `lzmesh_enc.c` (all behind the env flag; default routing/bytes unchanged):
 
-Cycles/byte at nominal 3.9GHz P-core (ratio is frequency-independent; box load 13–17 during runs, same-session ABBA).
+1. **Parallel parse per chunk** (`lzmesh_r10_parse_chunk`): stock entries (`lzmesh_u37_parse_L5` / `lzmesh_u37_parse`) primed exactly as the chunked driver (`prime=min(off, prime_cap)`), own pthreads (8MiB stacks, atomic grab). Per-chunk token cap 8MiB (524288 toks of 16B); over-cap declines to stock chunked (seal mode not implemented — see missing-state inventory).
+   - Chunk 0 at L5 uses `lzmesh_r10_parse_chunk0_L5`: online parse (whole-stream predicate) with **pristine-litruns recovery** (the fused online parse rewrites sea-cut tok litruns to block-local form; recovery re-derives globrun at online block starts, validating candidates by match extension with `need=0`), else stock pass-1 + up to 3 keep-best fixpoint reparses at split cuts (exact-measured via split+NULL-multi).
+2. **Serial stitch** (`lzmesh_mt_encode_stitch`): absolute-position iterator over chunk toks (chunk coverage starts at `off+1`; first-tok litrun absorbs the prime-window gap). Extends the merged last match forward with `lzmesh_u37_extend` (need=0), swallowing toks (full swallow, literal trim, or keep-suffix ≥ MINREP; stop-at-match-start otherwise). Recents normalization pass simulates decoder recents over the merged stream and rewrites mismatched REP→NEW (V4 state rebuilt, not carried).
+3. **Validation**: every merged match re-verified against src (extend need=0) and tiling `[1,n)` checked; failure declines the whole stitch.
+4. **Emit**: keep-best over global split arms (computed f1, then f1=0) measured by exact NULL-dst `h3_multi` size, winner emitted with `bufcap=n+8` (single-block `bs==n` collapsed streams would otherwise hit the probe `bufcap<bs+8` RAW gate; whole-stream avoids it via P11 shape arms). Memo ownership reset mirrors `u37_build` entry. Ordered single-writer emit preserves refuse-before-write (need ≤ capacity checked before any dst write in `h3_multi`).
 
-| cell | ours ms | Apple ms | ratio | ours ns/B (cyc/B) | Apple ns/B (cyc/B) | size ours vs Apple |
-|---|---|---|---|---|---|---|
-| text16 e01 | 134.1 | 34.3 | 3.91 | 8.0 (31.2) | 2.0 (8.0) | 5,128,725 vs 5,173,919 |
-| text16 e05 | 151.3 | 50.5 | 2.99 | 9.0 (35.2) | 3.0 (11.7) | 4,969,504 vs 5,003,175 |
-| text16 e09 | 221.0 | 71.4 | 3.10 | 13.2 (51.4) | 4.3 (16.6) | 4,909,819 vs 4,948,092 |
-| dense16 e01 | 87.2 | 23.3 | 3.75 | 5.2 (20.3) | 1.4 (5.4) | 3,471,801 vs 3,525,721 |
-| dense16 e05 | 118.4 | 29.4 | 4.02 | 7.1 (27.6) | 1.8 (6.9) | 3,364,070 vs 3,408,266 |
-| dense16 e09 | 132.8 | 42.3 | 3.14 | 7.9 (30.9) | 2.5 (9.9) | 3,354,982 vs 3,406,378 |
-| words64 e01 | 588.1 | 134.6 | 4.37 | 8.8 (34.2) | 2.0 (7.8) | 20,520,008 vs 20,703,291 |
-| words64 e05 | 542.0 | 202.6 | 2.68 | 8.1 (31.6) | 3.0 (11.8) | 19,892,847 vs 20,024,645 |
-| words64 e09 | 705.0 | 258.5 | 2.73 | 10.5 (41.1) | 3.9 (15.3) | 19,649,522 vs 19,814,846 |
-| inc16 e01 | 135.9 | 13.5 | 10.06 | 8.1 (31.6) | 0.8 (3.1) | 16,777,222 = |
-| inc16 e05 | 554.4 | 13.8 | 40.14 | 33.0 (128.9) | 0.8 (3.2) | 16,777,222 = |
-| inc16 e09 | 297.3 | 14.5 | 20.48 | 17.7 (69.1) | 0.9 (3.5) | 16,777,222 = |
+Missing-state inventory (measure-first clause): token streams carry litrun/mlen/dist/is_new/slot/provenance — sufficient for extension stitching. NOT carried and not needed: finder tables/head-prev/big/small/vis, skip phase, K2 pending, parse recents (recomputed), block spend state (recomputed by global split), p23 sea/journal (chunk>0 uses stock parses as today; chunk0 online toks recovered as above). Seal mode (entropy-code interior blocks when a chunk exceeds the token cap) is the one unimplemented piece: over-cap chunks decline the stitch for the whole file (stock chunked fallback).
 
-Gap ranking: inc16 (10–40×) ≫ text/dense/words (2.7–4.4×). Compressible gap is parse-loop bound (below); inc gap is repeated scan/probe work on RAW-bound output.
+## Stage B1 — period-adaptive chunk 0 (LANDED, same env gate)
 
-## 2. Profile (tip; SIGPROF leaf attribution + counters; % of encode self-time)
+`lzmesh_r10_period_est` (win32 screen + `lzmesh_mt_lag_match` verify, mirroring `lzmesh_mt_long_period`) sizes stitch `chunk0 = period + 1MiB` when period > chunk, so chunk 0's parse can take the period match the stitch extends to EOF. Geometry otherwise content-free (`lzm_geo_shape`); detectors bypassed only under the env flag.
 
-| cell | top leaf functions (self %) | counters |
-|---|---|---|
-| text16 e01 | `lzmesh_u37_build` 84.7% (unified parse inlined; line 31499 parse call), h3_multi 5.4%, p16_huf_measure 2.9% | b64ends: 1 call, 16MiB scanned; freq8: 671 calls / 4.6MB |
-| text16 e05 | u37_build 80.1% (p23 online inlined), h3_multi 10.8% | b64ends: 0 calls; freq8: 568 / 4.1MB |
-| text16 e09 | u37_build 65.5% + `lzmesh_u37_parse` 22.2% (inlined + outlined arms), h3_multi 6.0% | b64ends: 1 call / 16MiB; freq8: 559 / 4.0MB |
-| dense16 e01/e05/e09 | u37_build 61–84%, h3_multi 7–12%, h3_split 11% (e05) | b64ends: 1 call (e01/e09), 0 (e05) |
-| words64 e01/e05/e09 | u37_build 67–87%, u37_parse 22% (e09), h3_multi 5–11% | b64ends: 1 call / 64MiB (e01/e09), 0 (e05) |
-| inc16 e01 | u37_build 81.6% (parse + 1 wa_tiled reparse), g1_freq8 8.4%, u35_lengths 3.6% | b64ends: 2 calls / 33.5MB; freq8: 1080 calls / 67MB (4× input) |
-| inc16 e05 | `p23_parse_L5_online` 33.2%, `p23_jwin_add` 22.9% (b64ends windows), h3_split 10.8%, g1_freq8 10.0%, p23_g6_store 5.3%, p23_i4_windows 4.3% | b64ends: 1142 calls / 171MB scanned, **124MB of it exact-span repeats** (288 distinct spans); freq8: 4322 calls / 268MB (16× input) |
-| inc16 e09 | u37_build 89.7% (parse ×3 incl. 2 wa_tiled rounds), g1_freq8 6.0% | b64ends: 2 calls / 33.5MB; freq8: 1490 / 92MB |
+## Results (ladder tiles generated in scratch; Apple = live libcompression, dual-decode ours+Apple both directions)
 
-Ablations (scratch builds, medians): b64ends-off → inc e05 554→298ms, inc e01 136→95ms, text/dense ≈0. jwin_add-off → inc e05 −10% only. g6_store-off → slower (more rollback work). wa_tiled rounds counted: e01 1 reparse, e09 2, text 0 (PERFOPT8 skip fires) — not the pathology.
+Forced 4MiB chunks + stitch, delta vs Apple (≤0 pass), dual all 1:
 
-Top-3 hot spots: (1) parse loop in `u37_build` (inlined unified/online parse, 60–90% compressible; p23+jwin on inc-e05), (2) `lzmesh_h3_b64ends` scans (whole-buffer bcuts scan every e01/e09 encode; repeated sea/window scans on inc-e05), (3) repeated `lzmesh_g1_freq8` histograms inside redundant probes on RAW-bound blocks (inc: 4–16× input bytes histogrammed).
-
-Rejected after measurement: NEON-first b64ends block scan (classify-16B-then-find-first-change) measured **+13…+20% slower** on inc/text — short-run data pays full 16B classification per ~4B run. Superseded by the screen below (NEON only as a no-run prover, scalar path untouched for short runs). Readj1 stays-closed list honored: no NEON match finders, tagged-row, lazy-duel, or DP cuts touched; parse insert/query policy unchanged.
-
-Side finding (pre-existing at tip, not in diff scope): `port/bench/bench.c` segfaults on inc16-e05 with `LZMESH_MT_DISABLE=1` (scratch-buffer reuse across encodes; reproduces on unmodified tip at -O2/-O3; CLI single-shot fine; NULL-scratch driver fine). Filed here for parent; bench harness issue, not fixed in this lane.
-
-## 3. Optimizations landed (all exact; byte-diff vs tip = 0 on every gated cell)
-
-### OPT-1 — b64ends: exact-span memo + NEON no-run screen (`lzmesh_h3_b64ends`)
-
-- Memo: 256-entry direct-mapped `_Thread_local` cache keyed by (gen, src, lo, hi, cap); generation flushed at `lzmesh_u37_build` entry beside `h3_memo_gen` (scope = one build, src immutable inside). Exact-span repeats (inc-e05: 854 of 1142 calls) become memcpy of ≤16 ends.
-- Screen (NEON, any span ≥4080B): stock counts an end only for a run reaching 4096 (incl. back-extension at `rs==lo`). Such a run covers ≥255 consecutive aligned-to-lo all-b64 16B blocks, or backext+leading≥4096. Neither ⇒ return 0 (cached). Mask helper `lzmesh_h3_b64mask16` proven exact: unity test over all 256 byte values × 16 lane positions vs the classification table, plus b64ends equivalence vs a scalar reference on 300 randomized spans (gen flushed per trial). Loads stay inside [lo,hi) (16B gated by remaining span); scalar tail <16B unchanged.
-
-### OPT-2 — probe verdict memo for pre-publish declines (`lzmesh_h3_multi` + traw pass)
-
-- `h3_probe` returns sok=0 with indeterminate outs on pre-publish decline; the *decision* (RAW) is determinate and was being re-derived (freq8-heavy) in build probe → multi loop1 → loop2. Now: verdict-only zeroed `p16_mblk` entries (`ok=1, sok=0, is_comp=0, rhsz=0`, calloc) are saved (a) in `h3_multi` loop1 for loop2 adoption and (b) in the wa_tiled traw pass (`ens2 && !sk2`) for emit adoption. OOM-decline paths excluded (`verdict_known`/ensure-success gates): cap-grown re-probe shape preserved. FIX6 rewrite unreachable for verdict state (`!is_comp && !rhsz` skips it, as stock), so no interaction.
-
-## 4. Gates (per optimization, cumulative final tree; fail → revert rule honored by construction checks below)
-
-- (a) Census: 639 generated inputs (text/dense/inc × sizes 0…1MiB + b64/periodic/runs tiles) × e00/e01/e05/e09 = **2556 cells**, tip vs final vs live Apple (oracle_probe): **byte-diff vs tip = 0/2556**, dual-decode (both decoders on our bytes) **0 fails**, violations: tip 27 → final 27, **0 new violations, 0 cells grew** (27 are pre-existing on this synthetic census at tip; readj census battery remains the parent's full-enumeration gate). Profile cells (12) byte-identical ST and MT-default. `make test` (below) covers the shipped vectors.
-- (b) Perf ABBA rotating visit design (3 visits × 5 in-process reps/side, MT off; medians):
-
-| cell | tip ms | final ms | delta |
+| tile | e01 | e05 | e09 |
 |---|---|---|---|
-| text16 e01 | 160.5 | 138.0 | **−14.0%** |
-| text16 e05 | 171.1 | 173.4 | +1.3% (noise; tip-vs-tip control on this cell: +11.3%) |
-| text16 e09 | 242.5 | 213.0 | **−12.2%** |
-| dense16 e01 | 121.3 | 122.9 | +1.3% (min −10.1%) |
-| dense16 e05 | 143.7 | 147.1 | +2.4% (control +0.8%; b64ends calls=0, verdict path not taken on COMP blocks) |
-| dense16 e09 | 130.4 | 133.1 | +2.1% (min +7.5%) |
-| inc16 e01 | 155.1 | 89.3 | **−42.4%** |
-| inc16 e05 | 663.4 | 289.7 | **−56.3%** |
-| inc16 e09 | 309.6 | 310.6 | +0.3% median (min −19.9%; earlier paired-single runs −15…−20%; tip itself swings 310–431ms across sessions) |
-| words64 e01 | 676.4 | 578.1 | **−14.5%** |
-| words64 e05 | 690.7 | 672.3 | −2.7% |
-| words64 e09 | 1005.4 | 850.1 | **−15.5%** |
+| p7-8m / p7-64m | 0 / 0 | 0 / 0 | 0 / 0 |
+| p64k-8m / p64k-64m | 0 / 0 | 0 / 0 | 0 / 0 |
+| p1024k-8m / p1024k-64m | 0 / 0 | −1 / −1 | 0 / 0 |
+| longrep5m-12m | 0 | +8 | −10 |
+| pool393k (READJ11-style, 1.9% corrupt) 16m/64m | pass | pass | pass |
+| text16m / rand8m | ≪0 / 0 | ≪0 / 0 | ≪0 / 0 |
+| mutp1m-64m (0.1% flips) | −2370 | +7.0MB (old-chunked class) | −2068 |
 
-Box load 13–17/18 CPUs during perf runs; tip-vs-tip control (text16-e05 +11.3%, dense16-e05 +0.8% medians) sets the noise floor — non-target cells are within control noise, target cells separate by multiples of it. Verdict: PASS with noise disclosed (same caveat class as perfRAM9's e01/e09 ABBA).
-- (c) `make test` ROOT-TEST-GREEN (api_contract, roundtrip 152, port unit incl. zrun_edge_table 31 pass, CLI smoke; BUILDDIR in scratch). ASan+UBSan clean: 15 enc/dec roundtrips (inc16/text16/census spots × e01/e05/e09, MT off) + MT-default text16-e05, 0 sanitizer reports. Scalar build (`-DLZMESH_SCALAR=1`) compiles warning-free, inc16-e05 byte-identical.
-- (d) Parse-affecting? **No** — all three mechanisms are exact (memo/screen/verdict); byte-diff vs tip = 0/2556 census + 12/12 profile cells, so no size/diff-rate tradeoff to report.
+Baseline (tip, forced chunked, no stitch) for reference: p1024k-64m e05 +7.5MB, p7-64m +405B, longrep e05 +7.3MB (RAW collapse).
 
-## 5. Remaining gap (not landed; for parent sequencing)
+Determinism: cli md5 identical across workers 1/2/4/8 on p1024k-8m/text16m/p64k-8m × e01/e05/e09 (stitch serial over canonical geometry).
 
-- Parse loop proper (60–90% compressible, inlined in `u37_build`): insert/query hash work is already 4/8-unrolled with hoisted gates; no exact mechanism found this lane beyond the scan/probe repeats above. Parse-affecting insert-skip policies were not attempted (census risk vs readj1 closed avenues).
-- inc16 remains 7–20× Apple (final ≈90ms e01 / 290ms e05 / 311ms e09 vs Apple ≈14ms): p23 online per-position query+insert+snapshot machinery on RAW-bound data. A proven-RAW early-out would need an exactness argument at probe level (future lane; cf. perfRAM8 segmented-toks running in parallel on the same file — this diff is localized to b64ends + probe memo + one gen++ line to ease merge sequencing).
+## Gates
 
-PERFST1DONE profile=parse-loop(inlined-u37_build,60-90%)+b64ends-scans(inc-e05-171MB-124MB-repeats)+freq8-probe-repeats(inc-268MB) opts=landed:3(b64ends-memo+NEON-screen,probe-verdict-memo-loop1loop2+buildtraw)/skipped:1(NEON-first-scan-reverted-measured-slower) stWin=inc16-e05=-56.3% census=2556cells-0bytediff-0newviol(27pre-existing)-dualfail0
+- Root `make test`: ROOT-TEST-GREEN (rc=0).
+- ASan (`-fsanitize=address` batch_driver rebuild): mt manifest × {64KiB, 1MiB} chunks + stitch, e00/e01/e05/e09: 0 sanitizer errors, 0 breaks (40+30 cells). Earlier ASan bad-free in `h3_split` (memo ownership) fixed by `lzmesh_r10_memo_reset`. Two real stitch bugs found by ASan/dual-decode and fixed: `extend(need=mlen)` vacuous verification (now `need=0` in recovery + validation) and iterator litrun double-subtraction (now absolute positions).
+- Census subset (batch_driver rebuilt from WT lib, parent manifests + apple.json cache, NULL scratch — see note): 2620 cells (mt 40 + pool64 4 + large 160 + tierA 240 + waraw 672 + full 1504), **default 0 viols / stitch 0 viols / 0 new viols** after the long-repeat gate. Full detector bypass initially produced 85 new waraw violations (all `wrtwq*` long-repeat class) — gated to stay routed whole, rerun clean.
+  - Note: freshly built batch_driver at tip segfaults with the compat-size cached scratch under MT worker workspace borrow (`lzm_ws_alloc_locked` heap overflow, reproduces on unmodified tip lib; parent prebuilt binary unaffected). Census here used a scratch copy of batch_driver.c passing NULL encode scratch (bytes identical by S4 contract). Flagged for parent: tip-level issue, not stitch-related.
+- Perf (Stage C): **FAIL** (below). Default flip therefore withheld; stitch stays env-gated.
+
+## Stage C — perf (FAIL, measured under load 16–19 on 18 cores; direction is consistent across rounds)
+
+- p1024k-64m e05: ST-routed whole 65–116ms vs stitch MT 93–172ms interleaved ABBA (6 rounds) — stitch ≈1.4× *slower*, target was ≥3× faster. Root causes: serial validation memcmp, keep-best double measure (split + NULL-multi probe ×2 arms + emit), chunk0 two-pass measures, period-estimate scan, and single-threaded global emit replacing parallel per-chunk emits. (Pre-S1 ST was 245–575ms; post-S1 ST tile is 54ms unloaded, so the ≥3× target's premise shrank — Opus W5.)
+- Retained-MT text16m e05: stock chunked 21–25ms vs stitch 170–193ms (8× slower) — serial emit + repeated measures dominate general cells. Gate was ≥−3%.
+- Serial fraction: extension memcmp itself is small (≤10ms/64MiB class); the serial cost is emit-side (validation + measures + single-thread multi), not the stitch walk. A perf lane would need design step 3 (parallel per-block entropy with precomputed incoming recents, memo reuse from measure probes, validate-touched-only) before any default flip.
+
+## Stage B decision
+
+Un-routing **withheld**: periodic/longrep-e01/e09 classes are proven size-correct under stitch (ladder + census subset), but Stage C perf fails and longrep e05 (+8B synthetic) / mutated-periodic e05 remain. Stitch stays behind `LZMESH_MT_STITCH=1` with `lzmesh_mt_long_repeat` gated routed-whole inside the bypass. Production routing and default bytes are unchanged from tip.
+
+## Known residuals
+
+- longrep e05 +8B on synthetic tile (chunk0 fixpoint cut-scheduling luck vs whole build's fuller fixpoint); e01/e09 pass.
+- Mutated-periodic e05 (0.1% flips at P=1MiB): stitch neutral vs old chunked (8.4MB vs Apple 1.4MB) — non-first primed discovery still eviction-delayed; needs Opus #2 heads-only priming (Stage B+ candidate, low risk per design note).
+- Synthetic pool-8m (invented tile): e01 +96 / e05 +29 (whole-stream also +71 on e01 for this tile); READJ11-style pool tiles pass all levels.
