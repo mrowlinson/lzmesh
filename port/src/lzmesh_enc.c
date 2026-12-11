@@ -39,6 +39,340 @@
 #include <arm_neon.h> /* P3-N1: u37_extend vector path only */
 #endif
 
+/* === S4 (lanes/perfS4): caller-scratch workspace allocator ===
+ * Every encoder allocation below routes through lzmesh_internal_ws_*
+ * (malloc/calloc/realloc/free macros at the end of this section).
+ * When a workspace is active on this thread (lzmesh_encode_ex with
+ * scratch+scap >= lzmesh_encode_scratch_size_ex, or the compat
+ * lzmesh_encode/lzmesh_decode scratch), allocations carve from the
+ * caller's single block via an address-ordered free-list heap with
+ * coalescing and in-place realloc growth; a failed carve falls back
+ * to the real allocator for that one allocation (pointers are
+ * provenance-checked by range on free/realloc, so mixed ownership
+ * is safe). With no active workspace (scratch NULL/undersized) the
+ * wrappers are the real allocator. Output bytes never depend on
+ * which side served an allocation. Threading: the workspace pointer
+ * is _Thread_local; MT pool workers borrow the submitting job's
+ * workspace (set/cleared around each job in lzmesh_mt_worker), and
+ * whole heap operations serialize on the header mutex, so concurrent
+ * whole-stream encodes on separate threads use separate blocks and
+ * MT workers share one block safely. Reachable escape hatch: the
+ * fallback counter (lzmesh_internal_ws_fallback_count) counts every
+ * real-allocator escape while a workspace was active/wanted. */
+typedef struct lzm_ws_hdr {
+    uint64_t magic;
+    size_t cap;            /* total caller bytes handed to activate */
+    size_t heap_cap;       /* bytes from heap_base to caller block end */
+    size_t peak_used;      /* max carved heap end offset from heap_base */
+    size_t used_total;     /* peak_used + header offset from caller base */
+    uint64_t generation;
+    pthread_mutex_t mu;
+    uint8_t *base;         /* caller block base as passed */
+    uint8_t *heap_base;
+    void *free_head;       /* address-ordered free blocks (blk_t*) */
+    size_t fallback_count; /* per-workspace escapes (under mu) */
+} lzm_ws_hdr_t;
+#define LZM_WS_HDR_RESERVE 256u
+#define LZM_WS_MAGIC 0x4c5a4d575331ULL
+#define LZM_WS_FREE_BIT 1ull
+#define LZM_WS_MIN_BLOCK 32u
+typedef struct { uint64_t size_flags; uint64_t pad; } lzm_ws_blk_t;
+static _Thread_local lzm_ws_hdr_t *lzm_ws_cur;
+static _Thread_local unsigned lzm_ws_depth;
+static uint64_t lzm_ws_gen_counter;
+static size_t lzm_ws_fallback_total;
+static size_t lzm_ws_last_peak_total;
+static size_t lzm_ws_blk_size(const lzm_ws_blk_t *b) {
+    return (size_t)(b->size_flags & ~LZM_WS_FREE_BIT);
+}
+static int lzm_ws_blk_free(const lzm_ws_blk_t *b) {
+    return (int)(b->size_flags & LZM_WS_FREE_BIT);
+}
+static void **lzm_ws_fl_next(lzm_ws_blk_t *b) {
+    return (void **)((uint8_t *)b + sizeof(lzm_ws_blk_t));
+}
+static lzm_ws_blk_t *lzm_ws_fl_next_blk(lzm_ws_blk_t *b) {
+    return (lzm_ws_blk_t *)(*lzm_ws_fl_next(b));
+}
+static void lzm_ws_fl_set_next(lzm_ws_blk_t *b, lzm_ws_blk_t *nx) {
+    *lzm_ws_fl_next(b) = (void *)nx;
+}
+static size_t lzm_ws_align16(size_t n) { return (n + 15u) & ~(size_t)15u; }
+static int lzm_ws_in_ws(const lzm_ws_hdr_t *ws, const void *p) {
+    const uint8_t *c = (const uint8_t *)p;
+    return ws != NULL && c >= ws->heap_base && c < ws->heap_base + ws->heap_cap;
+}
+/* Unlink blk (known present) from the free list. */
+static void lzm_ws_fl_unlink(lzm_ws_hdr_t *ws, lzm_ws_blk_t *blk) {
+    lzm_ws_blk_t **pp = (lzm_ws_blk_t **)&ws->free_head;
+    while (*pp != NULL) {
+        if (*pp == blk) { *pp = lzm_ws_fl_next_blk(blk); return; }
+        pp = (lzm_ws_blk_t **)lzm_ws_fl_next(*pp);
+    }
+}
+/* Insert blk (not in list; size_flags marks its size) address-ordered;
+ * coalesce with both neighbours. */
+static void lzm_ws_insert_free(lzm_ws_hdr_t *ws, lzm_ws_blk_t *blk) {
+    size_t merged = lzm_ws_blk_size(blk);
+    lzm_ws_blk_t *prev = NULL, *cur = (lzm_ws_blk_t *)ws->free_head;
+    lzm_ws_blk_t *after;
+    while (cur != NULL && (uint8_t *)cur < (uint8_t *)blk) {
+        prev = cur; cur = lzm_ws_fl_next_blk(cur);
+    }
+    after = cur;
+    if (cur != NULL && (uint8_t *)blk + merged == (uint8_t *)cur) {
+        merged += lzm_ws_blk_size(cur);
+        after = lzm_ws_fl_next_blk(cur);
+        lzm_ws_fl_unlink(ws, cur);
+    }
+    if (prev != NULL
+        && (uint8_t *)prev + lzm_ws_blk_size(prev) == (uint8_t *)blk) {
+        prev->size_flags = ((uint64_t)(lzm_ws_blk_size(prev) + merged))
+            | LZM_WS_FREE_BIT;
+        lzm_ws_fl_set_next(prev, after);
+        return;
+    }
+    blk->size_flags = (uint64_t)merged | LZM_WS_FREE_BIT;
+    lzm_ws_fl_set_next(blk, after);
+    if (prev != NULL) lzm_ws_fl_set_next(prev, blk);
+    else ws->free_head = blk;
+}
+/* S4: split tail of block at blk (original size sz) into a new
+ * free block; blk keeps the first keep bytes. Callers set blk's
+ * size_flags to keep themselves or rely on this store. */
+static void lzm_ws_split_free(lzm_ws_hdr_t *ws, lzm_ws_blk_t *blk,
+                              size_t keep, size_t sz) {
+    lzm_ws_blk_t *tail = (lzm_ws_blk_t *)((uint8_t *)blk + keep);
+    tail->size_flags = (uint64_t)(sz - keep) | LZM_WS_FREE_BIT;
+    blk->size_flags = (uint64_t)keep;
+    lzm_ws_insert_free(ws, tail);
+}
+
+/* Best-fit carve (mu held); returns payload or NULL. Best-fit
+ * preserves the large wilderness/holes for the large capacity
+ * allocations (toks/prev/tables) that dominate the peak. */
+static void *lzm_ws_alloc_locked(lzm_ws_hdr_t *ws, size_t n) {
+    size_t need = lzm_ws_align16(n + sizeof(lzm_ws_blk_t));
+    lzm_ws_blk_t *cur, *best = NULL;
+    size_t best_sz = 0;
+    if (need < LZM_WS_MIN_BLOCK) need = LZM_WS_MIN_BLOCK;
+    for (cur = (lzm_ws_blk_t *)ws->free_head; cur != NULL;
+         cur = lzm_ws_fl_next_blk(cur)) {
+        size_t sz = lzm_ws_blk_size(cur);
+        if (sz >= need && (best == NULL || sz < best_sz)) {
+            best = cur; best_sz = sz;
+            if (sz == need) break;
+        }
+    }
+    cur = best;
+    if (cur != NULL) {
+        size_t sz = best_sz;
+        {
+            size_t endoff;
+            lzm_ws_fl_unlink(ws, cur);
+            if (sz - need >= LZM_WS_MIN_BLOCK) {
+                cur->size_flags = (uint64_t)need;
+                lzm_ws_split_free(ws, cur, need, sz);
+            } else {
+                cur->size_flags = (uint64_t)sz;
+            }
+            endoff = (size_t)((uint8_t *)cur + lzm_ws_blk_size(cur)
+                              - ws->heap_base);
+            if (endoff > ws->peak_used) ws->peak_used = endoff;
+            return (uint8_t *)cur + sizeof(lzm_ws_blk_t);
+        }
+    }
+    return NULL;
+}
+static void lzm_ws_free_locked(lzm_ws_hdr_t *ws, void *payload) {
+    lzm_ws_blk_t *blk = (lzm_ws_blk_t *)((uint8_t *)payload
+                                         - sizeof(lzm_ws_blk_t));
+    blk->size_flags = (uint64_t)lzm_ws_blk_size(blk) | LZM_WS_FREE_BIT;
+    lzm_ws_insert_free(ws, blk);
+}
+/* Grow/shrink in the workspace (mu held); on failure old block intact. */
+static void *lzm_ws_realloc_locked(lzm_ws_hdr_t *ws, void *payload, size_t n) {
+    lzm_ws_blk_t *blk = (lzm_ws_blk_t *)((uint8_t *)payload
+                                         - sizeof(lzm_ws_blk_t));
+    size_t sz = lzm_ws_blk_size(blk);
+    size_t need = lzm_ws_align16(n + sizeof(lzm_ws_blk_t));
+    size_t endoff;
+    if (need < LZM_WS_MIN_BLOCK) need = LZM_WS_MIN_BLOCK;
+    if (need <= sz) {
+        if (sz - need >= LZM_WS_MIN_BLOCK) {
+            blk->size_flags = (uint64_t)need;
+            lzm_ws_split_free(ws, blk, need, sz);
+        }
+        return payload;
+    }
+    {
+        uint8_t *nb_addr = (uint8_t *)blk + sz;
+        if (nb_addr < ws->heap_base + ws->heap_cap) {
+            lzm_ws_blk_t *nx = (lzm_ws_blk_t *)nb_addr;
+            if (lzm_ws_blk_free(nx) && sz + lzm_ws_blk_size(nx) >= need) {
+                size_t total = sz + lzm_ws_blk_size(nx);
+                lzm_ws_fl_unlink(ws, nx);
+                if (total - need >= LZM_WS_MIN_BLOCK) {
+                    blk->size_flags = (uint64_t)need;
+                    {
+                        lzm_ws_blk_t *tail = (lzm_ws_blk_t *)(
+                            (uint8_t *)blk + need);
+                        tail->size_flags = (uint64_t)(total - need)
+                            | LZM_WS_FREE_BIT;
+                        lzm_ws_insert_free(ws, tail);
+                    }
+                } else {
+                    blk->size_flags = (uint64_t)total;
+                }
+                endoff = (size_t)((uint8_t *)blk + lzm_ws_blk_size(blk)
+                                  - ws->heap_base);
+                if (endoff > ws->peak_used) ws->peak_used = endoff;
+                return payload;
+            }
+        }
+    }
+    {
+        void *np = lzm_ws_alloc_locked(ws, n);
+        size_t oldcap;
+        if (np == NULL) return NULL;
+        oldcap = sz - sizeof(lzm_ws_blk_t);
+        memcpy(np, payload, oldcap < n ? oldcap : n);
+        lzm_ws_free_locked(ws, payload);
+        return np;
+    }
+}
+static void lzm_ws_note_fallback(lzm_ws_hdr_t *ws) {
+    pthread_mutex_lock(&ws->mu);
+    ws->fallback_count++;
+    pthread_mutex_unlock(&ws->mu);
+    (void)__atomic_add_fetch(&lzm_ws_fallback_total, 1, __ATOMIC_RELAXED);
+}
+void *lzmesh_internal_ws_malloc(size_t n) {
+    lzm_ws_hdr_t *ws = lzm_ws_cur;
+    if (ws != NULL) {
+        void *p;
+        pthread_mutex_lock(&ws->mu);
+        p = lzm_ws_alloc_locked(ws, n);
+        pthread_mutex_unlock(&ws->mu);
+        if (p != NULL) return p;
+        lzm_ws_note_fallback(ws);
+    }
+    return (malloc)(n);
+}
+void *lzmesh_internal_ws_calloc(size_t a, size_t b) {
+    size_t n;
+    void *p;
+    if (a != 0u && b > (size_t)-1 / a) return NULL;
+    n = a * b;
+    p = lzmesh_internal_ws_malloc(n);
+    if (p != NULL && n != 0u) memset(p, 0, n);
+    return p;
+}
+void lzmesh_internal_ws_free(void *ptr) {
+    lzm_ws_hdr_t *ws;
+    if (ptr == NULL) return;
+    ws = lzm_ws_cur;
+    if (ws != NULL && lzm_ws_in_ws(ws, ptr)) {
+        pthread_mutex_lock(&ws->mu);
+        lzm_ws_free_locked(ws, ptr);
+        pthread_mutex_unlock(&ws->mu);
+        return;
+    }
+    (free)(ptr);
+}
+void *lzmesh_internal_ws_realloc(void *ptr, size_t n) {
+    lzm_ws_hdr_t *ws;
+    if (ptr == NULL) return lzmesh_internal_ws_malloc(n);
+    if (n == 0u) { lzmesh_internal_ws_free(ptr); return NULL; }
+    ws = lzm_ws_cur;
+    if (ws != NULL && lzm_ws_in_ws(ws, ptr)) {
+        void *p;
+        pthread_mutex_lock(&ws->mu);
+        p = lzm_ws_realloc_locked(ws, ptr, n);
+        pthread_mutex_unlock(&ws->mu);
+        if (p != NULL) return p;
+        lzm_ws_note_fallback(ws);
+        {
+            lzm_ws_blk_t *blk = (lzm_ws_blk_t *)((uint8_t *)ptr
+                                                 - sizeof(lzm_ws_blk_t));
+            size_t oldcap = lzm_ws_blk_size(blk) - sizeof(lzm_ws_blk_t);
+            void *np = (malloc)(n);
+            if (np == NULL) return NULL;
+            memcpy(np, ptr, oldcap < n ? oldcap : n);
+            lzmesh_internal_ws_free(ptr);
+            return np;
+        }
+    }
+    return (realloc)(ptr, n);
+}
+/* Activate a workspace on this thread (nested-safe). Returns 1 when
+ * the caller must pair with lzmesh_internal_ws_deactivate (always,
+ * in the public wrappers). scratch==NULL or too small leaves
+ * cur NULL (malloc mode) with depth tracked for nesting. */
+int lzmesh_internal_ws_activate(void *scratch, size_t scap) {
+    uintptr_t addr;
+    size_t pad;
+    lzm_ws_hdr_t *ws;
+    lzm_ws_blk_t *blk;
+    if (lzm_ws_cur != NULL || lzm_ws_depth > 0u) {
+        lzm_ws_depth++;
+        return 1;
+    }
+    lzm_ws_depth = 1u;
+    if (scratch == NULL || scap < LZM_WS_HDR_RESERVE + LZM_WS_MIN_BLOCK + 16u)
+        return 1;
+    addr = (uintptr_t)scratch;
+    pad = (16u - (size_t)(addr & 15u)) & 15u;
+    if (pad + LZM_WS_HDR_RESERVE + LZM_WS_MIN_BLOCK > scap) return 1;
+    ws = (lzm_ws_hdr_t *)((uint8_t *)scratch + pad);
+    memset(ws, 0, sizeof(*ws));
+    ws->magic = LZM_WS_MAGIC;
+    ws->cap = scap;
+    ws->base = (uint8_t *)scratch;
+    ws->heap_base = (uint8_t *)ws + LZM_WS_HDR_RESERVE;
+    ws->heap_cap = (size_t)((uint8_t *)scratch + scap - ws->heap_base);
+    ws->generation = (uint64_t)__atomic_add_fetch(&lzm_ws_gen_counter, 1,
+                                                  __ATOMIC_RELAXED);
+    pthread_mutex_init(&ws->mu, NULL);
+    blk = (lzm_ws_blk_t *)ws->heap_base;
+    blk->size_flags = (uint64_t)ws->heap_cap | LZM_WS_FREE_BIT;
+    lzm_ws_fl_set_next(blk, NULL);
+    ws->free_head = blk;
+    lzm_ws_cur = ws;
+    return 1;
+}
+void lzmesh_internal_ws_deactivate(void) {
+    if (lzm_ws_depth == 0u) return;
+    if (--lzm_ws_depth == 0u && lzm_ws_cur != NULL) {
+        lzm_ws_hdr_t *ws = lzm_ws_cur;
+        size_t used = (size_t)(ws->heap_base - ws->base) + ws->peak_used;
+        ws->used_total = used;
+        (void)__atomic_store_n(&lzm_ws_last_peak_total, used,
+                               __ATOMIC_RELAXED);
+        lzm_ws_cur = NULL;
+    }
+}
+int lzmesh_internal_ws_active(void) { return lzm_ws_cur != NULL; }
+size_t lzmesh_internal_ws_fallback_count(void) {
+    return (size_t)__atomic_load_n(&lzm_ws_fallback_total, __ATOMIC_RELAXED);
+}
+size_t lzmesh_internal_ws_last_peak(void) {
+    return (size_t)__atomic_load_n(&lzm_ws_last_peak_total, __ATOMIC_RELAXED);
+}
+/* MT pool worker borrow (called only from lzmesh_mt_worker). */
+static void lzm_ws_set_borrowed(lzm_ws_hdr_t *ws) {
+    lzm_ws_cur = ws;
+    lzm_ws_depth = ws != NULL ? 1u : 0u;
+}
+static void lzm_ws_clear_borrowed(void) {
+    lzm_ws_cur = NULL;
+    lzm_ws_depth = 0u;
+}
+#define malloc(n) lzmesh_internal_ws_malloc(n)
+#define calloc(a, b) lzmesh_internal_ws_calloc(a, b)
+#define realloc(p, n) lzmesh_internal_ws_realloc(p, n)
+#define free(p) lzmesh_internal_ws_free(p)
+
 /* S1.5 encode scratch sizes. Boundary takes FULL 0xE00-form ONLY
  * (S1.3/Q20 PROVEN; flips GAPLOG-u1.md G1 bare-only choice). Interior
  * strips to bare below (S5.3/CONST#23); strip point is merge work. */
@@ -2699,6 +3033,7 @@ typedef struct lzmesh_mt_job {
                     * every boundary on a stop); 0 = uniform chunk */
     int level_full;
     int level_bare;
+    lzm_ws_hdr_t *ws; /* S4: borrowed workspace for pool workers */
     size_t nch;
     uint8_t **bufs;
     size_t *lens;
@@ -3125,10 +3460,12 @@ static void *lzmesh_mt_worker(void *arg) {
         seen = p->jobs;
         pthread_mutex_unlock(&p->mu);
         if (wa->idx < job->nworkers) {
+            lzm_ws_set_borrowed(job->ws); /* S4: this job's workspace */
             if (job->stream)
                 lzmesh_mt_grab_loop_stream(job);
             else
                 lzmesh_mt_grab_loop(job);
+            lzm_ws_clear_borrowed();
         }
         pthread_mutex_lock(&p->mu);
         p->done++;
@@ -3564,6 +3901,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     job.chunk0 = chunk0;
     job.level_full = level_full;
     job.level_bare = level_bare;
+    job.ws = lzm_ws_cur; /* S4: workers borrow the active workspace */
     if (chunk0 != 0u && chunk0 < n)
         job.nch = 1u + (n - chunk0 + chunk - 1u) / chunk;
     else
@@ -3814,9 +4152,14 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     return pos;
 }
 
-size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
+/* S4: former lzmesh_encode body. workers_cap<0 = legacy env/default
+ * policy; >=0 caps the env-derived worker count (scheduling only:
+ * geometry is worker-independent, so bytes are identical for any
+ * cap). The caller scratch is handled by the public wrappers via
+ * the workspace allocator; encode_whole ignores its scratch arg. */
+static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
-                     void *scratch, int level) {
+                     int level, int workers_cap) {
     size_t chunk = 0u;
     size_t chunk0 = 0u; /* READJ4: e00 stop-aligned first chunk */
     int level_bare, workers;
@@ -3829,7 +4172,7 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
         return 0u;
     if (src_size == 0u || src_size > (size_t)LZMESH_U1_DS_MAX)
         return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
-                                   scratch, level);
+                                   NULL, level);
     level_bare = lzmesh_u1_strip(level);
     if (lzmesh_mt_env_u64("LZMESH_MT_DISABLE") != 1u) {
         unsigned long long forced = lzmesh_mt_env_u64("LZMESH_MT_CHUNK");
@@ -3841,7 +4184,7 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
     }
     if (chunk == 0u || chunk >= src_size)
         return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
-                                   scratch, level);
+                                   NULL, level);
     ew = lzmesh_mt_env_u64("LZMESH_MT_WORKERS");
     if (ew == 0u)
         workers = (int)LZMESH_MT_WORKERS_MAX;
@@ -3851,6 +4194,8 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
         workers = (int)ew;
     if (workers < 1)
         workers = 1;
+    if (workers_cap >= 0 && workers > workers_cap) /* S4: ex cap */
+        workers = workers_cap < 1 ? 1 : workers_cap;
     {
         /* Sizing guard: cap simultaneous per-worker transient
          * (toks+streams ~37B/chunk byte, prev/vis ~5B/prime byte). */
@@ -3871,6 +4216,259 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
 
 size_t lzmesh_encode_scratch_size(int level) {
     return lzmesh_u1_scratch_for(level);
+}
+
+/* === S4: exact-size query + encode_ex (n-aware) ===
+ * Bound model (full derivation + gate tables in REPORT.md): the
+ * whole-stream live peak is affine in n per level, A[level]*n +
+ * B[level], from the size-proportional capacities in u37_build /
+ * the level parses (toks presize + growth, finder prev/head/big,
+ * i5v/ysp, l5vis, emit lanes, ntok-scaled split copies at the
+ * dense-corpus token ratio). Coefficients are the exact fits to
+ * the tracker-measured shape maxima over the perfRAM1 corpus set
+ * (periodic/text/dense/incomp) at 4/16/64 MiB (residual < 25 KiB).
+ * The chunked branch adds per-worker build bounds at the actual
+ * geometry chunk (build A*chunk + B + Aprime*prime, prime-sized
+ * terms only) times the effective worker count (env, ex cap, pool
+ * size, transient clamp — mirroring the dispatch), plus output
+ * staging. A single margin (5% + 64 KiB + workspace header) covers
+ * allocator block headers, alignment, and free-list fragmentation;
+ * saturating arithmetic caps the result. The query mirrors the
+ * dispatch env geometry (LZMESH_MT_DISABLE / LZMESH_MT_CHUNK) and
+ * the content-free part of lzmesh_mt_geometry; content detectors
+ * in geometry only choose between the whole and chunked branches
+ * already max'ed here. Token-denser-than-dense inputs (small-
+ * alphabet random data, ntok/n well above the dense corpus) can
+ * exceed the bound: encode_ex then falls back per-allocation to
+ * the real allocator (output identical; see REPORT.md). */
+static size_t lzm_sat_add(size_t a, size_t b) {
+    size_t s = a + b;
+    return s < a ? (size_t)-1 / 2u : (s > (size_t)-1 / 2u ? (size_t)-1 / 2u : s);
+}
+static size_t lzm_sat_plus_pct(size_t a, unsigned pct) {
+    size_t add = a / 100u * pct + (a % 100u) * pct / 100u;
+    return lzm_sat_add(a, add);
+}
+/* level_bare 1/5/9 whole-stream live-peak fit A (x2^20) and B. */
+static void lzm_fit_ab(int level_bare, uint64_t *a_scaled, size_t *b_out,
+                       uint64_t *a_prime_scaled) {
+    switch (level_bare) {
+    case 1: *a_scaled = 7642968u; *b_out = 1439196u;
+        *a_prime_scaled = 4325376u; break; /* 4.125 * 2^20 */
+    case 9: *a_scaled = 4495004u; *b_out = 8795410u;
+        *a_prime_scaled = 2228224u; break; /* 2.125 * 2^20 */
+    default: *a_scaled = 5571619u; *b_out = 1460240u;
+        *a_prime_scaled = 131072u; break; /* 5 and other: 0.125 * 2^20 */
+    }
+}
+static size_t lzm_scaled_term(size_t n, uint64_t a_scaled) {
+    unsigned __int128 v = (unsigned __int128)n * a_scaled;
+    v >>= 20;
+    return v > (unsigned __int128)((size_t)-1 / 2u) ? (size_t)-1 / 2u
+                                                    : (size_t)v;
+}
+static size_t lzm_build_bound(size_t cl, size_t prime, int level_bare) {
+    uint64_t a, ap;
+    size_t b;
+    if (level_bare == 0) return 0u; /* e00 chunk emits are alloc-free */
+    lzm_fit_ab(level_bare, &a, &b, &ap);
+    return lzm_sat_add(lzm_sat_add(lzm_scaled_term(cl, a), b),
+                       lzm_scaled_term(prime, ap));
+}
+/* Content-free part of lzmesh_mt_geometry (chunk clamp/snap/e00
+ * stop shape); keep in sync with that function. */
+static size_t lzm_geo_shape(size_t n, int level_bare, size_t *chunk0_out) {
+    size_t chunk;
+    size_t cmin = lzmesh_mt_chunk_min_for();
+    if (chunk0_out != NULL)
+        *chunk0_out = 0u;
+    if (cmin < (size_t)LZMESH_MT_SNAP)
+        cmin = (size_t)LZMESH_MT_SNAP;
+    if (cmin > (size_t)LZMESH_MT_CHUNK_MAX)
+        cmin = (size_t)LZMESH_MT_CHUNK_MAX;
+    chunk = n / 32u;
+    if (chunk < cmin)
+        chunk = cmin;
+    if (chunk > (size_t)LZMESH_MT_CHUNK_MAX)
+        chunk = (size_t)LZMESH_MT_CHUNK_MAX;
+    chunk = (chunk / (size_t)LZMESH_MT_SNAP) * (size_t)LZMESH_MT_SNAP;
+    if (chunk < cmin)
+        chunk = cmin;
+    if (level_bare == 0) {
+        size_t cand = ((chunk + LZMESH_MT_E00_STEP - 1u)
+                       / LZMESH_MT_E00_STEP) * LZMESH_MT_E00_STEP;
+        size_t want0, m1, c0;
+        if (cand < cmin)
+            cand += LZMESH_MT_E00_STEP;
+        if (cand > (size_t)LZMESH_MT_CHUNK_MAX
+            && cand - LZMESH_MT_E00_STEP >= cmin)
+            cand -= LZMESH_MT_E00_STEP;
+        want0 = cand > cmin ? cand : cmin;
+        m1 = want0 > LZMESH_MT_E00_STOP2
+            ? (want0 - LZMESH_MT_E00_STOP2 + LZMESH_MT_E00_STEP - 1u)
+                  / LZMESH_MT_E00_STEP
+            : 0u;
+        c0 = LZMESH_MT_E00_STOP2 + m1 * LZMESH_MT_E00_STEP;
+        if (c0 >= n)
+            return n;
+        if (chunk0_out != NULL)
+            *chunk0_out = c0;
+        return cand;
+    }
+    return chunk;
+}
+/* Effective MT workers exactly as the dispatch derives them. */
+static unsigned lzm_eff_workers(int level_bare, size_t chunk,
+                                unsigned max_workers) {
+    unsigned long long ew = lzmesh_mt_env_u64("LZMESH_MT_WORKERS");
+    unsigned workers = ew == 0u ? (unsigned)LZMESH_MT_WORKERS_MAX
+        : ew > (unsigned long long)LZMESH_MT_WORKERS_MAX
+            ? (unsigned)LZMESH_MT_WORKERS_MAX
+            : (unsigned)ew;
+    size_t prime_worst, est, capw;
+    int pool;
+    if (workers < 1u) workers = 1u;
+    if (max_workers != 0u) {
+        unsigned cap = max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
+            ? (unsigned)LZMESH_MT_WORKERS_MAX : max_workers;
+        if (workers > cap) workers = cap;
+    }
+    pool = lzmesh_mt_perf_workers();
+    if (pool >= 1 && workers > (unsigned)pool) workers = (unsigned)pool;
+    prime_worst = lzmesh_mt_prime_cap(level_bare, chunk);
+    est = chunk * 37u + prime_worst * 5u;
+    capw = est != 0u ? (size_t)LZMESH_MT_TRANSIENT_BUDGET / est
+                     : (size_t)LZMESH_MT_WORKERS_MAX;
+    if (capw < 1u) capw = 1u;
+    if ((size_t)workers > capw) workers = (unsigned)capw;
+    return workers;
+}
+static size_t lzm_chunked_bound(size_t n, int level_bare, size_t chunk,
+                                size_t chunk0, unsigned max_workers) {
+    size_t nch, prime_cap, per_worker, staging, fixed;
+    unsigned w;
+    if (chunk == 0u || chunk >= n) return 0u;
+    prime_cap = lzmesh_mt_prime_cap(level_bare, chunk);
+    w = lzm_eff_workers(level_bare, chunk, max_workers);
+    if (chunk0 != 0u && chunk0 < n)
+        nch = 1u + (n - chunk0 + chunk - 1u) / chunk;
+    else
+        nch = (n + chunk - 1u) / chunk;
+    if (nch == 0u) nch = 1u;
+    per_worker = lzm_build_bound(chunk, prime_cap, level_bare);
+    if (level_bare == 0) {
+        /* e00: alloc-free chunk emits; staging is the whole bound
+         * (sum of cap0 chunk buffers, streaming reserve+spill). */
+        staging = lzm_sat_add(n, lzm_sat_add(n / 64u, 4096u * nch));
+        fixed = 4096u + nch * 64u;
+        return lzm_sat_add(staging, fixed);
+    }
+    staging = lzm_sat_add((n / 100u) * 62u + ((n % 100u) * 62u) / 100u,
+                          4096u * nch);
+    fixed = 2097152u + nch * 64u; /* detector tabs + job/slot arrays */
+    return lzm_sat_add(lzm_sat_add(per_worker * w, staging), fixed);
+}
+
+size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
+                                     unsigned max_workers) {
+    int level_bare;
+    size_t whole, bound;
+    if (!lzmesh_u1_level_ok(level))
+        return 0u;
+    if (n == 0u)
+        return 4096u; /* empty encode allocates nothing; header room */
+    level_bare = lzmesh_u1_strip(level);
+    if (level_bare == 0) {
+        whole = 1048576u; /* e00 whole emits measured alloc-free (0 B) */
+    } else {
+        whole = lzm_build_bound(n, 0u, level_bare);
+        if (level_bare == 1 && n <= 0x200000u) {
+            /* u35m6 h6-gate transient (before the build, freed
+             * after): slots = 2^clamp(bits(n)+2,10,22), 8 B/slot.
+             * Dominates the affine fit below ~4 MiB at e01. */
+            unsigned hb = 0u;
+            size_t m = n, h6b;
+            while (m > 1u) { m >>= 1; hb++; }
+            hb += 2u;
+            if (hb < 10u) hb = 10u;
+            if (hb > 22u) hb = 22u;
+            h6b = ((size_t)1u << hb) * 8u + 1048576u;
+            if (h6b > whole) whole = h6b;
+        }
+    }
+    bound = whole;
+    if (lzmesh_mt_env_u64("LZMESH_MT_DISABLE") != 1u) {
+        unsigned long long forced = lzmesh_mt_env_u64("LZMESH_MT_CHUNK");
+        size_t chunk = 0u, chunk0 = 0u, cb = 0u;
+        if (forced != 0u) {
+            chunk = (size_t)forced;
+        } else if (n >= lzmesh_mt_threshold_for(level_bare)) {
+            chunk = lzm_geo_shape(n, level_bare, &chunk0);
+        }
+        if (chunk != 0u && chunk < n) {
+            cb = lzm_chunked_bound(n, level_bare, chunk, chunk0,
+                                   max_workers);
+            /* MT scheduling variance (simultaneous build overlap)
+             * plus realloc-copy transients move the allocator peak
+             * a few percent run-to-run; the chunked branch carries
+             * 1% extra beyond the global margin (REPORT.md). */
+            cb = lzm_sat_plus_pct(cb, 1u);
+        }
+        if (cb > bound)
+            bound = cb;
+    }
+    bound = lzm_sat_plus_pct(bound, 5u);
+    /* Small shapes: realloc-copy transients and hole fragmentation
+     * are proportionally larger; carry extra fixed slack there. */
+    if (bound < (size_t)64u * 1024u * 1024u)
+        bound = lzm_sat_add(bound, 458752u);
+    return lzm_sat_add(bound,
+                       (size_t)LZM_WS_HDR_RESERVE + 65536u + 16u);
+}
+
+size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
+                        const uint8_t *src, size_t n, int level,
+                        void *scratch, size_t scap,
+                        unsigned max_workers) {
+    size_t need, r;
+    int cap;
+    if (!lzmesh_u1_level_ok(level))
+        return 0u;
+    need = lzmesh_encode_scratch_size_ex(n, level, max_workers);
+    /* Exact-fit honouring: a too-small (or NULL) scratch is ignored
+     * wholesale and the library allocates internally; either way the
+     * output bytes are identical. A same-thread active workspace
+     * (nested call) wins over the parameters via activate depth. */
+    if (scratch == NULL || scap < need) {
+        scratch = NULL;
+        scap = 0u;
+    }
+    lzmesh_internal_ws_activate(scratch, scap);
+    cap = max_workers == 0u ? -1
+        : max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
+            ? (int)LZMESH_MT_WORKERS_MAX
+            : (int)max_workers;
+    r = lzmesh_encode_dispatch(dst, dst_capacity, src, n, level, cap);
+    lzmesh_internal_ws_deactivate();
+    return r;
+}
+
+size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
+                     const uint8_t *src, size_t src_size,
+                     void *scratch, int level) {
+    size_t r;
+    if (!lzmesh_u1_level_ok(level))
+        return 0u;
+    /* Compat honouring: the caller-sized compat scratch (no n) is
+     * used as a partial workspace up to lzmesh_encode_scratch_size
+     * bytes; allocations beyond it fall back internally. Output
+     * identical with NULL scratch (S4 REPORT). */
+    lzmesh_internal_ws_activate(
+        scratch, scratch != NULL ? lzmesh_u1_scratch_for(level) : 0u);
+    r = lzmesh_encode_dispatch(dst, dst_capacity, src, src_size,
+                               level, -1);
+    lzmesh_internal_ws_deactivate();
+    return r;
 }
 
 /* === v2 wiring: COMP header/token/escape/mode helpers (owner: u7) === */
@@ -25524,6 +26122,11 @@ static _Thread_local int lzmesh_h3_memo_key_gates = 0;
 static _Thread_local const uint8_t *lzmesh_h3_memo_key_src = NULL;
 static _Thread_local const lzmesh_zedge_t *lzmesh_h3_memo_key_ze = NULL;
 static _Thread_local int lzmesh_h3_memo_valid = 0;
+/* S4: memo buffer provenance (0=none, 1=real malloc, 2=workspace
+ * whose header is lzmesh_h3_memo_owner_ws). Cross-workspace reuse
+ * would dereference a dead caller block; invalidated at build entry. */
+static _Thread_local int lzmesh_h3_memo_owner_kind = 0;
+static _Thread_local lzm_ws_hdr_t *lzmesh_h3_memo_owner_ws = NULL;
 static _Thread_local uint64_t lzmesh_h3_memo_calls_gen = 0u;
 static _Thread_local unsigned lzmesh_h3_memo_calls = 0u;
 
@@ -27006,6 +27609,8 @@ done:
             lzmesh_h3_memo_key_yf = yf | spcuts;
             lzmesh_h3_memo_key_gates
                 = (lzmesh_vpins_l9mid_on() * 2 + lzmesh_yquad_l1mid_on());
+            lzmesh_h3_memo_owner_kind = lzm_ws_cur != NULL ? 2 : 1; /* S4 */
+            lzmesh_h3_memo_owner_ws = lzm_ws_cur; /* S4 */
             lzmesh_h3_memo_valid = 1;
         } else {
             free(post_c);
@@ -31739,6 +32344,30 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
                                int level, int xqb) {
     lzmesh_u37_est_margin_declined = 0;
+    /* S4: drop a memo set owned by a previous workspace/allocator
+     * mode (its buffers may point into a dead caller block). Malloc-
+     * owned sets are freed; workspace-owned sets are simply dropped
+     * (the block owns them). Pure cache: recompute is identical. */
+    if (lzmesh_h3_memo_pre != NULL || lzmesh_h3_memo_post != NULL
+        || lzmesh_h3_memo_blks != NULL) {
+        int cur_kind = lzm_ws_cur != NULL ? 2 : 1;
+        int stale = lzmesh_h3_memo_owner_kind != cur_kind
+            || (cur_kind == 2
+                && lzmesh_h3_memo_owner_ws != lzm_ws_cur);
+        if (stale) {
+            if (lzmesh_h3_memo_owner_kind == 1) {
+                free(lzmesh_h3_memo_pre);
+                free(lzmesh_h3_memo_post);
+                free(lzmesh_h3_memo_blks);
+            }
+            lzmesh_h3_memo_pre = NULL;
+            lzmesh_h3_memo_post = NULL;
+            lzmesh_h3_memo_blks = NULL;
+            lzmesh_h3_memo_valid = 0;
+            lzmesh_h3_memo_owner_kind = 0;
+            lzmesh_h3_memo_owner_ws = NULL;
+        }
+    }
     lzmesh_h3_memo_gen++; /* PERFOPT26-D: memo scope = one build */
     int32_t *head = NULL, *prev = NULL;
     uint32_t *big = NULL, *small = NULL;
