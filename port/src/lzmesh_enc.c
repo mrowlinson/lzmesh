@@ -22731,8 +22731,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                  * blk<=1 only: blk5 mix384 pin site (mlen38 rem32768
                  * remain16683) keeps take-end (unit pin 230308);
                  * desertend blk1 site patched==oracle. */
-                int edge_fall = (blk <= 1u && Cb < Bcur
-                    && rem > (size_t)Bcur - (size_t)Cb) ? 1 : 0;
+                int edge_fall = (blk <= 2u && Cb < Bcur
+                    && rem > (size_t)Bcur - (size_t)Cb) ? 1 : 0; /* FIX10-D16: blk2 twin (mut514-MIN e05 mlen6 rem30966 remain30736 -> fill P+remain=119802; blk5 mix384 pin keeps take-end) */
                 if (toks[n_real - 1u].mlen > 3u && !edge_fall
                     && (rem < (size_t)LZMESH_H3_SPLITMIN
                         || ((rem < 32768u
@@ -23225,7 +23225,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                             && toks[i + 1u].litrun >= 8192u
                             && (toks[i].mlen <= 5u
                                 || (toks[i].mlen <= 20u
-                                    && (lenb <= 32u || toks[i + 1u].litrun >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))))) /* WA6-B3PM + LG5-A1 + LG6-AREP; exactall-wraw5: REP twin lenb -> lit>=49152 (il370 i3285 prev7 lenb47 sea lit70013 REP, oracle appends+P-cuts@182703 rem12328; mixseg pin preserved at 49152) */
+                                    && (lenb <= 32u || toks[i + 1u].litrun >= 49152u /* exactall-lg10 WR-UNION: wraw5 lit-leg replaced LG5-A1 lenb<=32 (large e05 oracle cut-before-sea lenb<=32 lit<49152, 41 cells) while lit>=49152 lenb>32 fires waraw raw3/il370; union breaks0 both censuses (subset383 59/67, waraw 556 losses0 vs ww) */)))) || (toks[i + 1u].is_new && toks[i + 1u].mlen >= (uint32_t)LZMESH_H3_LSTAR && toks[i + 1u].litrun >= 8192u && toks[i].mlen >= 4096u /* FIX10-D16: prev-huge mint (mut514-e05 prev7412 lenb184 nextNEW30 lit48516 remain14933 -> sea P-mint@214240; anchors prev41 watail / prev10 mixseg stay cut-before) */))) /* WA6-B3PM + LG5-A1 + LG6-AREP; exactall-wraw5: REP twin lenb -> lit>=49152 (il370 i3285 prev7 lenb47 sea lit70013 REP, oracle appends+P-cuts@182703 rem12328; mixseg pin preserved at 49152) */
                     seacut = 1;
                 /* FIX2-D2: prediction mirror of sea-entry leg above
                  * (NEW mlen>=6, lit>=4096, prevmlen<=8, lenb<=32,
