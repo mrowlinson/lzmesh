@@ -27172,9 +27172,22 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         } else if (level == 1) {
             est_total = lzmesh_f2_est_total(lit, li, tok, ti, len, eni,
                                             dsym, di, toks, ntok, distc);
-            if (est_total == 0u || est_total >= raw_total
-                || raw_total - est_total < (size_t)LZMESH_H2_MARGIN)
+            if (est_total == 0u || est_total >= raw_total)
                 goto out;
+            if (raw_total - est_total < (size_t)LZMESH_H2_MARGIN) {
+                /* FIX30-D36: F2 packed_bits overcounts vs G1 actual
+                 * on this shape (traced D36 orig/MIN: lit packed
+                 * F2 38 vs G1 32 -- meta-lens choice divergence --
+                 * est 64/59 vs actual 62/57, est margin 4/3 vs
+                 * actual 6/5; oracle keeps COMP). Oracle margin is
+                 * on ACTUAL G1 size: 724-input scan (482 !gates_ok
+                 * L1 cells) decision == (vw!=0 && raw-vw>=5) with
+                 * 0 mismatches, est-margin>=5 alone misses 13 COMP
+                 * cells. Mirror FIX9-D14 (L5/L9): do not decline on
+                 * est alone; fall through to the h2_huf emit and
+                 * keep iff actual clears the same margin below. */
+                h2_actual = 1;
+            }
             if (litc == 0u)
                 goto out;
             /* HUF C6/TIER-1 implied: est<raw gives fo_est<n=ds. */
