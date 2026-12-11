@@ -20490,10 +20490,16 @@ static size_t lzmesh_g1_emit(uint8_t *dst, size_t dst_capacity,
              * q1_l0b0 unit contra (s3_ok==0, tiny tok/len, TRUE=0).
              * FIX1-D1: lane0-bit required (traced 26/26 comb&1=1 vs
              * u16-ctr scan comb&1=0 TRUE=B-TAB; block-nonzero fired wrong). */
+            /* FIX6-D11/D13/D15: LG5-C len-last veto shape (suf0 &&
+             * lastS==2) excluded from both lane0 forced-bit rules:
+             * longrun trio lane0 (len-only HUF, prelim-sourced) TRUE
+             * fld=0 == incumbent pad0|B-TAB; forced bit resurrected
+             * the vetoed sim residue bit0. Beds (23/23, 26/26) are
+             * all sim-taken shapes (suf>0 or lastS!=2). */
             if (k == 0u && sufbits[k] == 0u && distc == 0u && (s3_ok & 1) != 0
-                && !g1_pre_src0)
+                && !g1_pre_src0 && lastS[k] != 2u)
                 fld = 1u;
-            if (k == 0u && g1_pre_src0)
+            if (k == 0u && g1_pre_src0 && (sufbits[k] != 0u || lastS[k] != 2u))
                 fld |= 1u; /* prelim lane0 pad bit0 (traced 23/23) */
             fld &= (kk >= 8u) ? 0xFFu : ((1u << kk) - 1u);
             dst[bo + start[k] + laneb[k] - 1u] |=
