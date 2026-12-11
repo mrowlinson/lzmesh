@@ -8,6 +8,7 @@ THIS directory holds our track's working scratch only.
 
 - `tmp/` — all agent scratch (one subdir per agent). Throwaway, untracked.
   Moved here from `LZMESH/tmp/re/` to keep the shared repo free of track noise.
+- Live lane state: `/Volumes/NVME/lzmesh-cleanroom-ws/tmp/orch/RESUME.md` (repo `RESUME.md` removed 2026-12-11, CCHYG1; archived copy in evidence repo). Historical `FINDINGS.md`/`MAILBOX.md` are pointer stubs to the evidence repo.
 
 ## If you are the porting track (other session)
 

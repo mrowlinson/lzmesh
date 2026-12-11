@@ -1,9 +1,0 @@
-4238:- resume completed: prior behavioral 59/63 (run.log SUMMARY) + 8/8 FOLLOWUP + 20 lldb waves; resume r1/r1b/r2/r3 entry-gate map, MIS-07 rerun, Pal-leg, scan.py.
-4250:- Pal-leg: PAL-05/06 UNRUN-PAL-MISSING (dlopen iOS-simulator refused, need macOS). PAL-07 Ulit65406 litc65407 0 PASS. PAL-08 on-disk pal_decode_buffer t 0x1ac50 BUT dlopen refused FAIL-doc.
-5113:- unresolved carried: U-g1 Q-DC2-1 construction; U-g2 pad-source-(ii) micro-sequence; U-g3 x23=47; U-g4 clz-51 referent; U-g5 x10-ladder + D2-w10 + V/A1/WHY pins; U-g6 stub +3652/8040; U-g7 fn size + epilogue map; U-g8 sim/Pal legs GAP-03; U-g9 
-5120:- 26.5 predecessor: standalone arm64 961088B sha256 5b66dd288f0b1e03206ae5cb5c2b76401c0cf38c6dbaff8b1893df8f25f7d54e; nm 621 (431 t/101 s/54 T); posctl 1; Msh 0; __text 371132 __const 485569 __cstring 311; PAC 0. 26.5 Pal-leg provenance UNRESOLV
-5125:- 26.5 Pal leg: 8/3584/224/56/7900/2184/184 = 14140B; delta 27.0-26.5 = +192 (01-nm-bounds-265.txt); same UNRESOLVED-provenance caveat as CR-1264.
-5584:- Pal leg MOOT (CR-1319); B270 open owner-lane, not blocking 27.0 verdict.
-5586:CR-1319 [Pal-leg DISCARDED U11CE] per-scope 27-only.
-5595:- Part A verdict: Pal legs excluded U11CE; 27.0 record untainted.
-5597:- R-pal-required: Pal leg required for U11 closure DEAD (27.0-internal CR-1316..1317 sufficient).
