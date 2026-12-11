@@ -1,90 +1,119 @@
-# READJ-perfRAM9 — MT periodic size-gap diagnosis (S0) + ST long-match early-out (S1) + format probes (S2a) + S2b design
+# CCIMPLDEAD — proven-dead code removal (enc.c + dec.c + port_cli.c)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram9/wt/r`, branch `lanes/perfRAM9` off tip `95f2faf53`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfram9/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/`).
-- Diff: `port/src/lzmesh_enc.c` only (+107/-5). No MT geometry/routing, priming, Huffman emit, decoder, or API changes.
-- Design source: Opus note `lane-scratch/parent-verify/pivot/opus-response-mtperiodic.md`; readj4/readj7 REPORTs read in full. Brief assumptions corrected by S0 evidence below (headline: primed candidates are evaluated and do win — the zero-win prediction is false; eviction-delayed discovery + per-chunk framing are the mechanisms).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimpldead/wt/r`, branch `lanes/ccimpldead` off tip `95f2faf53`. Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ccimpldead/tmp-api-tmp/` (TMPDIR there; no `/tmp`, no repo `tmp/` writes, no home writes).
+- Commits: B1 `abbae85d2`, B2 `40e8f5563`, B3 `06fbf7788`, B4 `98a0c26de`, B5 `c879370bd` (+ this report).
+- Total: **76 functions removed, net −1435 lines** (1498 deleted, 63 inserted). `port/src/lzmesh_enc.c` 34508→33131 (−1377), `lzmesh_dec.c` 5697→5641 (−56), `port_cli.c` 227→225 (−2). No dedup refactors, no safety fixes, no renames, no behavior changes (gates below).
+- Method: every item re-verified before deletion with a comment/string-stripped word+call counter over `lzmesh_enc.c`+`lzmesh_dec.c`+`port_cli.c`+`lzmesh.h`+59 `port/tests/unit/*.c`+root `tests/*.c` (function-pointer refs count as live; transitive reachability from `lzmesh_encode`/`lzmesh_encode_scratch_size` + test/cli refs). Items failing re-verification kept + reported below. Deletions are brace-matched function spans (verified against ccA/ccB/ccC/ccD line spans at each removal).
+- Baseline at tip (measured before any edit): root `make test` GREEN; port unit **58/59 build+pass** — `test_p13_rank_msort` ALIVE and passing, `test_zrun_edge_table` DEAD-compile pre-existing (`no member named 'hit' in 'lzmesh_zedge_t'`, lines 63/98/137). Identical state at HEAD (no new failures).
 
-## S0 — instrument + reconcile (scratch builds only; counters built into a scratch copy of tip enc.c, workers=1)
+## Gates (run per batch B1–B4, and final on HEAD)
 
-Forced-chunk probes (`LZMESH_MT_CHUNK=4194304`, batch of tip sizes via block walk + instrumented `RAM9_TRACE` build). Effective prime logged at parse entry (`prime` param, virtual size = prime+chunk).
+| Gate | Result |
+|---|---|
+| (a) build warning-free `-Wall -Wextra` (root + port, fresh `rm -rf` build) | PASS, zero warnings printed (also `-DLZMESH_ENABLE_RESEARCH` syntax-clean for enc+dec) |
+| (b) `make test` root + port unit | root ROOT-TEST-GREEN every batch; unit 58/58 built binaries pass every batch (only pre-existing `test_zrun_edge_table` dead-compile, unchanged) |
+| (c) byte-identical vs tip binary, census subset | 1542 cells, 0 diffs, 1542 nonempty (full-tier seeds 0–1 × e00/e01/e05/e09 = 1504 enc cells + dec of base output each + MT-boundary cells (8MiB±1, 9MiB zeros/mixed, 16MiB words/dense-templated) + p27-force cells (`LZMESH_P27_FORCE=1`, e05+e01)) |
+| (d) perf ABBA spot (dense16/words16 e05 ST + words16 MT) | see §3 — no regression demonstrated; machine load 12–17 during runs, ±2% adjudication not possible (details in §3) |
 
-| cell | geometry | prime eff. | candidates evaluated q<prime (h1+h2 legs) | prime wins | first take in chunk>0 | chunk>0 size |
-|---|---|---|---|---|---|---|
-| p1024k-pure-8m e05 | 2×4MiB | 4MiB | 3,990 | 1 | lit 370,744 then NEW dist=1MiB len=3,823,559 | 370,818B stream |
-| p1024k-pure-64m e05 | 16×4MiB | 4MiB | (identical/chunk) | 1/chunk | lit 370,744 dist=1MiB, all 15 chunks identical | total 6,610,971 (whole 1,048,701) |
-| longrep5m-pure-12m e05 default prime | 3×4MiB | 4MiB (<P) | 5,602 | 0 | none (build declines → RAW chunk) | merged RAW 12,582,918 |
-| longrep5m e05 widened prime (PRIME_MAX=64MiB, REL floor 64MiB) | 3×4MiB | chunk2: 8,388,608 (≥P=5MiB, logged) | 5,225 | 0 | none | identical bytes 12,582,918 |
-| p1024k-pure-8m e01 | 2×4MiB | 4MiB | MX-chain (not counted; take proves) | yes | offset 37 (glob=36), dist=1MiB | 72B |
-| p1024k-pure-8m e09 | 2×4MiB | 4MiB | (slot counters 0 — fused-copy path; take proves) | yes | offset 1 (glob=0), dist=1MiB | 35B |
-| per7-64m e05 forced | 16×4MiB | 4MiB | — | yes at prime+1 | glob=0 dist=7 len=4,194,303 | 440B total (whole 35B) |
-| p64k-pure-8m e05 forced | 2×4MiB | 4MiB | — | yes | glob=0 dist=64KiB at prime+1 | chunk1 COMP 33B |
+## 1. Removed (per item, fn lines = function span lines deleted)
 
-Mechanism (replaces Opus W1/M1 as stated):
+### ccA (enc.c 1–12000) — D01–D18, 68 functions
 
-1. **No downstream clamp.** Effective prime widens exactly as configured (logged 8,388,608 on longrep chunk2); virtual parse size = prime+chunk; tokens with dist reaching into prime emit normally (p1024k chunk1 COMP block carries dist=1MiB with q<prime).
-2. **Prime candidates are evaluated (thousands/chunk) and do win** — W1's "predicts 0 even at prime=64MiB" is false for p1MiB (1 win/chunk) and as an eval statement everywhere (3,990–5,602 evals/chunk>0).
-3. **Eviction-delayed discovery (e05)**: prime inserts are dense (every position) into single-slot heads (hb=18 → 262,144 slots for a 4MiB chunk). The true predecessor at query offset x was inserted P−x positions before prime end; expected slot clobbers λ=(P−x)/262,144 per leg (h1 for the 7B gram, h2 for the 5B gram; h3's 4,096-slot table never survives). Discovery lands at the first skip-walk landing whose predecessor survives: x=370,744 for P=1MiB (λ≈2.6/leg there; 2,014 landings evaluated before). Longrep P=5MiB: λ≈20/leg → survival ≈0 even with prime≥P — explains byte-identical widened-prime result without any clamp.
-4. **e01/e09 do not suffer it**: e01 MX chains walk `prev[]` into the prime range (first take at offset 37); e09 hb=21 (2M slots, λ≈0.5 → first query wins). Their chunked overhead is framing only (+71B/+34B at 8MiB vs whole).
-5. **Framing M4 confirmed, measured H=27B/chunk** (per7 chunk>0 COMP block: 27B total for ds=4MiB, 1 token; chunk0 34B). C×H at C=16 ≈ 432B ≫ Apple's 125B whole-file overhead at p1MiB-64M → no discovery-only fix passes the per-file gate. Post-bypass (READJ4) per7 chunked = 440B at 64MiB (was 6.3MB pre-bypass at 8MiB): discovery works (glob=0), framing alone loses 405B vs Apple 35B.
+| ID | Removed | Lines |
+|---|---|---|
+| D01 | `lzmesh_u2_table_bytes`, `lzmesh_u2_init`, `lzmesh_u2_insert`, `lzmesh_u2_query`, `lzmesh_u2_l1_step` (5 fns, clean callsites=0, tests=0) | 107 |
+| D02 | `lzmesh_u2_extend`, `lzmesh_u2_maxd_ok`, `lzmesh_u2_f5_skip` (3 fns, callers only in dead query/f5_delay) + dead types: `lzmesh_u2_maxd[7]` table, `lzmesh_u2_cand`, `lzmesh_u2_finder` typedefs + orphan doc comments | 19 fn + 18 types + 33 comments |
+| D03 | `u3_stop_after`, `u3_loop_live`, `u3_lenbytes`, `u3_spend`, `u3_test2_absorb`, `u3_test2_x1`, `u3_tail_absorb`, `u3_tok_interior_ok`, `u3_len_end`, `u3_precheck_fail` (10 fns) | 44 |
+| D04 | `u3_term_token`, `u3_term_class`, `u3_term_lc`, `u3_nrep`, `u3_nhash` (5 fns; interleaved live `u3_lazy_on` kept) | 31 |
+| D05 | `u3_l1_vis_take`, `u3_l1_anchor_init` (2 fns) | 11 |
+| D06 | `u3_l5_skip`, `u3_l9_skip`, `u3_p1_hash_wins`, `u3_rep_tie_pick`, `u3_f5_delay` (5 fns; live `u3_backext` kept) | 18 |
+| D07 | `lzmesh_u3_lazy_decide` (1 fn) | 53 |
+| D08 | `u4_mode_ok`, `u4_empty_mode_ok`, `u4_sel`, `u4_rep_emittable`, `u4_len_is_long`, `u4_len_nbytes`, `u4_lit_run`, `u4_dist_has_suffix` (8 fns; live `u4_token` kept) | 26 |
+| D09 | `u4_recents_init`, `u4_recents_update`, `u4_recents_save`, `u4_term_is_escape`, `u4_term_clamp` (5 fns) | 38 |
+| D10 | `u4_kraft_ok`, `u4_rbit`, `u4_canon`, `u4_huff_bits` (4 fns) | 51 |
+| D11 | `lzmesh_u4_want_comp` (1 fn, 95L dispatch chain, 0 callsites) | 95 |
+| D12 | `u7_new_sel`, `u7_comp_block_len`, `u7_block_modes` (3 fns) | 18 |
+| D13 | `pack1_put`, `pack1_header`, `pack1_lane_of`, `pack1_residue`, `pack1_suf_residue`, `pack1_lane_counts`, `pack1_suf_counts` (7 fns) | 93 |
+| D14 | `pack1_mode`, `pack1_tokmode`, `pack1_rollback`, `pack1_padhi`, `pack1_padk`, `pack1_final`, `pack1_selftest_s55`, `pack1_selftest_s56`, `pack1_selftest_pack1` (9 fns; live `pack1_btab` kept) | 172 |
+| D15 | enum arms `P11_U36M0`, `P11_U36_0`, `P11_U18G1` + 3 switch cases (p11_arm never returns them; verified by `return P11_` grep) + **transitive**: `lzmesh_u18_g1_emit` (177L + fwd decl) whose sole caller was the dead `P11_U18G1` case — caught by warning-free gate, callees (`u18_g1_take` etc.) stay live via `u18_g1_short_emit`/bridge | 12 + 179 |
+| D16 | tautologies `if (nb != kk) return 0;` ×3 in u29/u30/u32 layouts (`kk = nb` immediately above; want-path copies with `nb<kk` loop kept) | 6 |
+| D17 | no-op loops `for (u=1; u<lenB; u++) (void)u;` ×4 in u29/u30/u32/u25 emits + now-unused `u` decls ×4 | 8 + 4 tokens |
+| D18 | unreachable inner `#else return LZMESH_MXDEEP_N` arm in `lzmesh_mxdeep_cap` (nested `#if LZMESH_RESEARCH` inside `#if LZMESH_RESEARCH`; RESEARCH body kept, RESEARCH syntax re-verified) | 4 |
 
-W7 reconcile (current tip, our p1MiB tile): C=16 exactly (64MiB/4MiB). Chunk0 = whole (1,048,701B: RAW×18 to 1,048,321 + COMP ds=66,059,543 in 289B). Each chunk>0 identical: 370,744 lit bytes (7 RAW blocks ds=361,393 + 9,351 lit bytes inside the 9,390B COMP block) + 1 match → 370,818 stream bytes. Delta = 15×370,818 = 5,562,270; total 6,610,971 ✓ exact. Readj7's 12,544,059 (Δ≈766KB/chunk) was tip `030bb1fa1`-era; current tip delta halved (different landing/eviction outcome + READJ4-era parse). Either way: partial discovery after ~35% of the period, not 0/16 and not 16/16 periods. RAW counts forced p1MiB-64M: 123 RAW + 16 COMP of 139 blocks; per7-64M: 0 RAW, 16 COMP.
+B1 subtotal (D01–D14 fns+types+comments): −876 lines, 0 insertions.
 
-### ST profile decomposition (p1MiB-64M tile, whole-stream, tip; counters + phase timers on scratch builds)
+### ccB (enc.c 12000–23000) — dead arms/vars/params
 
-Tip ST: e05 ≈245ms, e01 ≈229ms, e09 ≈349ms (bench in-process medians, load ~7; readj7's 575ms was pool64-e05, a different input). One token: lit 1,048,575 + NEW dist=1MiB len=66,060,288 (e01 trace). Decomposition:
+| ID | Removed | Lines |
+|---|---|---|
+| D01 | `l0` param dropped from `lzmesh_u35_layout_inner` (fwd+def, `(void)l0` line) and `lzmesh_u35_layout` wrapper; all 7 call sites passed literal `1` (incl. site at former 11223 that ccB missed — same literal) | ~8 equiv (B4 combined diff) |
+| D04 | `if (0 && ...)` blob-end arm in tiled parse (25L) + `blobFired` var; `tBlobPend` clearing kept, `if (!blobFired && ...)`/`if (!blobFired) {...}` made unconditional; WA6-NOBLOB comment trimmed to 2 lines | ~27 |
+| D07 | `p23_jundo_to` tbl==2 (l5v_set) and tbl==3 (vbits) arms — all journal pushes are `p23_jw32w` tbl 0/1, `p23_jw8d` never pushes (grep-verified) | 4 |
+| D08 | dead vars `lg4_prime9` (u37_parse: decl/set/void), `lg4_prime`+`lg4_firsttake` in **both** L5 clones (`u37_parse_L5` and `p23_parse_L5_online` — p23 clone not listed by ccB, same 0-read proof) decls/sets/voids/clears + dead `snap_lg4_*` ctx fields. Live twin `lg4_firsttake9` (read at gate) kept | ~19 |
+| D09 | 7 unreachable `>0xFFFFFFFFu` checks: u35m_prepare (`ln`, `li`, `nlc`), h6_plan_block (`p-off`, `ln`), h6_block (`li`, `nlc` — `(uint32_t)nlc != lenc_ex` clause kept). Entry caps re-verified in-function (`n<=LZMESH_U35_NCAP` 16393, h6 NMAX/bs gates, lenbuf caps) | ~12 |
+| D10 | redundant `extern malloc/free` redeclarations ×2 (stdlib.h already included) + duplicate fwd decl `lzmesh_o3_tmtlo_on` after its definition | 5 |
+| D06 (partial) | bogus `(void)i5v;` in `lzmesh_i5_span` (i5v is read below in trace arm) | 1 |
 
-| level | path | span-insert positions/build | extend bytes | entry scans | post-parse |
-|---|---|---|---|---|---|
-| e05 | p23 online parse (`lzmesh_p27_want_online`: first-256KiB repeat rate ≈0 < 0.58 → online; confirmed by spanP23 counter) | 66,060,287 (one `p23_i4_flush` at EOF) | 1×66.06MB ≈2ms | ~0.1ms | ~7ms |
-| e01 | unified parse ×2 (initial + recut reparse) | 66M×2 via `lzmesh_h1_l1_nowin` mx_links | 2×66.06MB ≈4ms | **124ms** WA-TILED `lzmesh_h3_b64ends` pre-scan (L1/L9 only; SWAR but ~25% b64 density → scalar-phase dominated) | ~5ms |
-| e09 | unified parse ×2 | 132,120,574 via `lzmesh_i5_span` | 18 extends ≈4ms | **124ms** same b64ends scan | ~14ms |
+### ccC (enc.c 23000–34508)
 
-Ablation (scratch): capping only the stock-L5 `lzmesh_i4_flush` changed nothing (e05 whole never reaches it — online flush `p23_i4_flush` carries the 66M). Opus W5 confirmed in substance: hash inserts inside the long match dominate e05 parse (245ms → 73ms with span cap alone). Lazy evaluation is 0 on this input (clen≥40 gate skips it; lazy counter = 0). Extension memcmp is ~2ms (NEON). Two further ST-parse costs found inside the online parse (e05): sea-eval at the single take ≈26ms, b64blk prefix build (per-byte) ≈18ms→7.7ms after SWAR (below), zedge build ≈6ms, l5vis range-set ≈2.5ms.
+| ID | Removed | Lines |
+|---|---|---|
+| D2 | `if (0 && wa103 && ...)` conv-improve block in `lzmesh_u37_build` (51L) + preceding 13-line comment trimmed to 2-line tombstone | 51 + 11 |
+| D3 | `lzmesh_xqual_thrash` (100L; reachable only via `xqb==0`, sole caller `lzmesh_u37_build_xq` always passed `xqb=1`) + `LZMESH_XQUAL_*` defines (9) + fwd decl + `lzmesh_xqual_g` typedef + doc comments + `xqb==0`/`xqb==2` hb21 arm in `lzmesh_u37_build` + dropped `xqb` param (fwd decl/def/sole call). Wrapper kept (live, 4 callers) | 100 + ~35 |
+| D4 | dead `term` computation + `(void)term;` in u37_build single-block stream loop | 4 |
+| D5 | dead `v1_mask_h3` decl + `(void)` in H3 padsim fill | 2 |
 
-## S1 — ST sufficient-length early-out: interior-insert cap (LANDED)
+### ccD (dec.c / port_cli.c) — DEAD-1..10
 
-Implemented as insert-cap only (no extension early-out; extension measured at ~2ms, not the cost):
+| ID | Removed | Lines |
+|---|---|---|
+| DEAD-1 | `lz_u2_kraft16_ok` fn + doc comment (def-only occurrence) | 4 |
+| DEAD-2 | `lz_u2_lit_room_ok` fn + doc comment | 6 |
+| DEAD-3 | `lz_u2_c14_ok` fn + doc comment | 5 |
+| DEAD-4 | `lz_u2_match_take` fn + doc comment (clamp inlined at 13 sites) | 12 |
+| DEAD-5 | constant-true `lz_u2_kraft1024_ok(1024)` check in degenerate leg (`lz_u2_kraft1024_ok` fn itself kept — live at sum check) | 3 |
+| DEAD-6 | `LZ_U6H_V10FAIL` macro define (6L) + `#undef` (0 invocations) | 7 |
+| DEAD-7 | `lz_u2_meta_val_ok` wrapper + its check (read_bits with nbits=3 masks v≤7; maxlen gate kept) | ~7 |
+| DEAD-8 | `lz_c19_len_overlong_accept` stub (always `return 1`) + FAIL branch in `lz_u3_decode_len`; fail-open policy kept as 2-line comment at site + trimmed 5-line header (was 11) | ~15 |
+| DEAD-9 | `port_cli.c`: `src_len==0 && src==NULL` check (read_all success always malloc'd 8192 buf) | 2 |
+| DEAD-10 | `lz_u2_end_checks` return codes 17..21 → `LZ_U2_REJECT` (both callers test `!= LZ_U2_OK` only, grep-verified; census comment updated) | 0 lines (5 returns changed) |
 
-- `LZMESH_RAM9_SPAN_MIN 65536` / `LZMESH_RAM9_SPAN_KEEP 32` (top of `lzmesh_enc.c`): catch-up spans longer than 64KiB insert only first/last 32 positions. Rationale in-code: a >64KiB take already saved ≥64KiB of literals for one ~10B token (tok byte + len/dist escapes, `lzmesh_h3_tok_esc` cost model), so interior rehashing is pure cost; visited-marks (`l5vis` range-set, i5v) are kept whole so window/flood logic downstream sees stock visited state.
-- Sites (every span-flush loop): stock `lzmesh_i4_flush`, online `p23_i4_flush`, `lzmesh_h1_catchup` (nowin split + stock loop), `lzmesh_i5_catchup` (L1 loop + L9 split `lzmesh_i5_span` calls on sub-ranges; per-position gate logic inside `i5_span` unchanged for kept positions).
-- SWAR b64blk prefix build in `p23_parse_L5_online` (profile-found second cost): identical per-64B counts via `lzmesh_h3_b64hi` popcounts on full blocks + scalar tail. Behavior-identical by construction (same counts, same tail fill).
+## 2. Kept (re-verification failed or test-only-live — nothing removed)
 
-Results:
+| Item | Why kept (evidence) | Test update needed if parent removes later |
+|---|---|---|
+| ccC D1 `lzmesh_zedge_build` (6L + decl 1652→now) | **Test-only-live — ccC missed tests.** 5 refs in TU-include `port/tests/unit/test_zrun_edge_table.c` (lines 62,97,136,178,313). That test already DEAD-compiles at tip for unrelated `ze.hit` field (pre-existing, §Gates). Per brief prefer-keep for white-box TU-include tests (9 files include enc.c) | Replace/remove the 5 call sites in test_zrun_edge_table.c (test must first be fixed for `.hit` or retired) |
+| ccB D3 `lzmesh_u35_acc_put_slow` (6L) | **Test-live.** `test_p6_u35acc.c` `t_failsafe_n` calls `lzmesh_u35_acc_put` with n=33,40,64,33 (ns[] line 131) — exercises the n>32 slow arm via TU-include | Change test's failsafe-n cases to n≤32 (contract narrowing) |
+| ccB D2 `lzmesh_u35_put_slow` + `lzmesh_u35_put` wrapper + n>32 arm in `lzmesh_u35_put_fast` (~10L) | Prod-unreachable (sole caller passes sb≤31 suffix bits) BUT documented generic contract ("preserve the generic contract" in fast-half comment; acc twin is test-pinned generic API). Narrowing = contract/behavior change on a hot `always_inline` suffix-emit path. ccB rated MED risk | Narrow-contract decision + assert; no test currently exercises u35_put n>32 |
+| ccB D5 i5m/i5ts passthrough vars/params (~18L) | ccB rated **HIGH**: vars threaded through `u37_parse`/`parse_L5` signatures + dummy `calloc(1)` kept for layout-perf (comment 18992-18995 orig). Hot-parse signature churn | Full param threading removal + layout-perf re-bed |
+| ccB D6 vestigial params (~45L) | Zero-read params voided in bodies (`i5_direct le/i5m/i5ts`, `i5_span i5m/tdist/tm/tlo`, `i5_flood i5m/i5ts/hb/big`, `i4_windows head/prev` both twins, `slot_best ywin`, `rep_best level`, `padsim_v1 sufbits`). Each removal touches def + all callers in hot parse paths — signature refactor with perf-layout risk ≫ 45L value; not in same hunks as other removals. Only the bogus `(void)i5v` (var actually used) removed | Per-function param removal batches with perf gates |
+| ccB D11 `lzmesh_p3_scalar_on` non-NEON guard (0L) | Non-NEON arm keeps fn alive via `(void)` cast; guarding def risks breaking non-NEON build for 0 saved lines | NEON/non-NEON build matrix check |
+| ccB D12 RESEARCH getter arms (~395L in range) | RESEARCH-live runtime knobs (prod stubs are 1-line already). Deleting loses research toggles; ccB HIGH risk, "do not delete outright" | Move to research-only file (separate lane) |
+| ccC D6 `lzmesh_wa103_probe` body (~45L prod-dead) | RESEARCH-live F1DBG diagnostic: prod path early-returns via `#if !LZMESH_RESEARCH` stub and both callers gated on `lzmesh_f1_dbg_on()` which is `return 0` in prod (body already DCE'd in prod binary). `#if`-guarding body saves 0 source lines | None needed; cosmetic only |
+| ccD DEAD-11 research `lz_u3_neon_ok` gate (16L) | RESEARCH runtime scalar toggle | Loses toggle; RESEARCH-only |
+| ccA P09 `lzmesh_u4_dist_split` (13L) | Test-only-live: 2 refs in TU-include `test_p11_sb_clz.c` (lines 148,164); prod uses `_nc` twin (18 sites). Per brief prefer-keep for TU-include tests | Point test at `u4_dist_split_nc` (1-line test change, med risk per ccA) |
 
-- **Periodic ST**: p1MiB-64M whole-stream e05 **245ms → 54ms median** (target ≤60ms ✓; ABBA paired vs tip −78%), e01 229→~140ms, e09 349→~143ms (e01/e09 floor = pre-existing 124ms b64ends entry scan, out of S1 scope, flagged for parent). Sizes **byte-identical** to tip on the tile at all levels (cmp).
-- **Census subset** (full+waraw+large+pool64+tierA+mt manifests, `batch_driver dual --full`, tip vs WT built at same tip): **2,620 cells, 0 size changes (grew=0, shrank=0), 0 violations both, 0 new violations, dual-decode breaks=0 both** (ours+Apple on ours, and both decoders on Apple's bytes).
-- **Tests**: root `make test` ROOT-TEST-GREEN (api_contract 41, roundtrip 152, CLI smoke 10/10, warning-free). Port unit suite green except `test_zrun_edge_table`, which does not compile at tip either (references `lzmesh_zedge_t.hit`, removed by RAM2 — pre-existing stale test, untouched by this diff).
-- **ABBA retained ST** (paired T V V T quads, min-of-7 iters/visit): text16 e05 median paired **+0.4%** (10 rounds, within ≥−2% gate); rand8m e05 −5.3% median (win). text16 e01/e09 paired medians +6.2%/+4.0% measured under load 10–21 are **unresolvable**: tip-vs-tip control on the same cells gives −10.6%/+1.2% medians with ±15–30% pair spread — the machine cannot adjudicate a 2% gate on e01/e09 this session. Sizes identical on 2,620 census cells (incl. text/waraw) bounds the risk to codegen layout only; parent may re-run ABBA under lower load.
+Verified-live interleaved neighbours explicitly kept (grep): `lzmesh_u3_lazy_on` (callsite 18971 orig), `lzmesh_u3_backext`, `lzmesh_u4_token`, `lzmesh_pack1_btab`, `lg4_firsttake9`, `lzmesh_u18_g1_take`/`u18_g1_short_emit`, `lzmesh_u36_emit`/`u36m_emit` (other callers in u37_build), `lz_u2_kraft1024_ok` fn.
 
-## S2a — format probes V1–V4 (hand-built + encoder-variant streams, decoded by Apple `oracle_probe` and ours)
+Deviations found vs reports during re-verification: (1) ccC D1 missed test refs (above). (2) ccB D01 missed layout_inner call site at former 11223 (all literal 1 — removal unaffected). (3) ccB D08 p23-clone lg4 vars not listed (removed under same proof). (4) ccA D15 transitive `lzmesh_u18_g1_emit` not listed (caught by warning-free gate).
 
-Block layout used for crafting (from our decoder, census-proven vs Apple): header 9B `tag|ds u32le|bo u16le|fo u16le`, payload `[9,bo)` fetch order lit,tok,len,dist (RAW=slice, REPEAT=1B fill, HUFFMAN=lanes in `[bo,fo)`), footer 10B `modes,tokc,lenc,litc,distc` u16le; block total fo+10; RAW = tag0+ds+payload; END=0xFF. Token: `(lit_f<<6)|(sel<<3)|len_f`; sel≤3 REP slot, sel≥4 NEW (short5=((sel−4)<<3)|len_f, esc31); lit_f=3 escape (base3); len escapes: extra<255 → base+extra, extra=255 → base+u32le; mlen=mc+2. Dist: `d=(8<<sb)+low3+8·suff−7`, clamps: C13 `d≤pos`, term-clamp copy to ds.
+## 3. Perf (gate d) — honest numbers
 
-- **V1 max block decoded size**: single COMP block **ds=67,108,864** (per7-64M whole stream, 35B total) Apple-decodes byte-exact ✓; single COMP block **ds=267,387,135** (256MiB tile stream) ✓; hand-built single RAW blocks **64/128/256MiB** ✓ both decoders. Format ceiling: ds is u32le → 4,294,967,295/block (encoder API caps total src at 2^31−1, ours only). Answer: **≥267MiB proven; no practical block cap below 2^32−2 seen**.
-- **V2 max match length/token**: encoder emits single-token matches of len **66,060,288** (64MiB tile) and **267,386,880** (256MiB tile, spanP23=267,386,879+1, extB) — Apple decodes both byte-exact ✓. Codec ceiling: NEW escape mc=31+u32le → mlen=33+u32le, gated only by u32 overflow (mc≤2^32−3) and term-clamp to ds. Answer: **≥267,386,880 proven; format max ≈2^32−1 (ds-bound in practice)**. No split needed for S2b collapse at 64MiB scale.
-- **V3 max distance**: encoder streams with dist=**5MiB** (longrep whole, census) and **48MiB** (48MiB-period tile, 49MiB file: saved ≈1MiB = second-period match, Apple+port decode byte-identical ✓; 16MiB/32MiB-period 64MiB files also ✓). Codec: sb≤31 suffix + u32 arithmetic, C13 admits any d≤pos. Answer: **≥48MiB proven (≫5MiB required)**; encoder-side loss-filter cap (1e9+1 for len≥6) is ours, not format.
-- **V4 cross-block state**: crafted 2-block streams (ds=1024 COMP blocks, dist3 NEW in block1). Block2 = REP0 token: Apple output copies with **d=3 from block1** (pattern `EFG…`), not reset d=1 (`GGG…`) ✓; with an intervening RAW block, REP0 still uses d=3 into the RAW tail ✓. Ours agrees byte-exact. Answers: **rep-offset recents carry across COMP blocks and across RAW blocks (RAW contributes no take, recents unchanged); dst history carries (matches reference prior blocks); Huffman/mode/lane state is per-block** (header+footer self-describe each block; lanes parsed per block in both decoders — census full-legs: Apple streams with Huffman blocks decode in ours with per-block tables).
+Harness: `port/bench/bench.c` vs tip lib (`lib_base.a` from tip build) and HEAD lib, e05 encode only, interleaved ABBA, corpus generated in scratch (`words16` = text-256k.bin ×64 = 16MiB; `dense16` = words16 with 4KiB random bursts per 64KiB ≈16MiB). ST = `LZMESH_MT_DISABLE=1`, MT = default env. **Machine load during runs: loadavg 12–17 on 18 cores (24 users, other lanes active)** — ±2% adjudication not achievable; medians swung ±9% between repeats while per-run bests stayed stable.
 
-## S2b DESIGN (report only): parse/frame decoupling per Opus #1
+Run 1 (median-of-30 per side): dense16 ST −5.73% (new faster), words16 ST −2.04%, words16 MT −9.35%; best-min deltas: −3.70% / −0.58% / −0.01%.
+Run 2 (median-of-30): dense16 ST +3.26%, words16 ST −8.00%, words16 MT −9.65%; best-min: −0.67% / −3.83% / −0.44%.
+Run 3 (min-of-15 per invocation, 4 invocations ABBA×2, best-min): dense16 ST +0.30% (per-run mins base 42/40/40/40 vs new 41/40/45/41), words16 ST −5.27% (new mins ≤ base mins in all 4 pairs), words16 MT +15.60% (per-run mins base 33/39/46/35 vs new 41/40/44/38 — spread within each side exceeds the delta; MT workers contend with external load).
 
-Current structure (all in `port/src/lzmesh_enc.c` unless noted):
+Verdict: **no regression demonstrated** — ST cells at parity-or-faster (best-mins overlap, dense +0.3%); MT cell inconclusive under external load (both sides 33–46ms spread). No consistent >2% slowdown in any cell; the >2% median swings are improvements or load noise, not regressions, so no bisect was run (bisecting under load 12+ would bisect noise). Recommend parent re-run the MT cell on a quiet machine only if a ±2% MT verdict is required before merge — removals are all in code not executed on these paths (dead fns/arms), so any MT delta would be pure code-layout luck either way.
 
-- Parse producers (today): `lzmesh_u37_parse_L5` (e05 stock tight), `lzmesh_u37_parse` (unified e01/e09, also e05 reparse arms), `p23_parse_L5_online` (e05 online when `lzmesh_p27_want_online`). All emit `lzmesh_u37_tok[ntok]` (16B packed: w0=litrun|mlen|slot, w1=dist|plit|prov|is_new; `_Static_assert 16B`) with literals referenced into src by position (tok litrun = preceding literal count; no literal bytes copied). Parses are whole-buffer today: `lzmesh_u37_build` owns toks alloc (presize size/7+16384, grow-retry), pass-1 parse → toks0 snapshot → wa103/f1 recut machinery (multiple reparse+rescore rounds) → `lzmesh_h3_term` → `lzmesh_h3_split(toks,…,src,…)` (global block cuts incl. f1mid/spend/fx/b64 arms) → `lzmesh_h3_multi(src,toks,blks,…,eb)` (per-block probe via `lzmesh_h3_probe` into grow-on-demand `lzmesh_emit_bufs` lanes, then emit; decoder-recents simulation `dec_rec` with nonfirst zeroing).
-- MT driver today: `lzmesh_mt_encode_chunked` → per-chunk `lzmesh_mt_encode_one`: chunk0 = `lzmesh_encode_whole` (full build incl. split+emit), chunk>0 = `lzmesh_u37_build_xq` primed (`mt_psrc=src−prime`, parse-only priming; emit nonfirst). Buffers concatenated in order (END stripped), streaming ring (`slots`/`spill`, RAM6) already emits in chunk order into dst. Geometry/detectors (`lzmesh_mt_geometry`: periodic/long_period/long_repeat → whole; e00 stop-aligned) sit above.
+## 4. Files changed
 
-Proposed pipeline (no format change; V1/V2/V3/V4 above remove the format risks):
+- `port/src/lzmesh_enc.c`: −1377 net (B1 −876; B2 −342 net; B3 enc −141 net; B4 −11 net; B5 −1)
+- `port/src/lzmesh_dec.c`: −56 net (B3)
+- `port/src/port_cli.c`: −2 (B3)
+- This `REPORT.md` (WT root, replaces tip's readj11 report per lane convention)
 
-1. **Worker parse → token streams.** Split `lzmesh_u37_build` at the parse return: workers run existing parse entry points (stock L5 / unified / online — online's sea-eval assumes stream-start block state, so v1 uses stock/unified for chunk>0 exactly as today, online only for chunk0-equivalent or when its block-state snapshot can start at chunk boundary with primed recents... simplest: chunk>0 workers use stock paths as today). Worker output = its `toks[]` rebased to global positions (add chunk offset to implicit positions; litrun of tok0 absorbs the prime-window gap: chunk-local globrun already counts from virtual prime+1, so rebase = fold tok0.litrun with `prime − covered`, stitch fixes precisely below). Final-match overhang: worker may extend its last match past chunk end by continuing `lzmesh_u37_extend` up to +1 chunk (cap memcmp), recorded as overhang len on last tok.
-2. **Serial stitch (new `lzmesh_u37_stitch`)** — insertion point: between per-chunk parse and `lzmesh_h3_split`, replacing the per-chunk `u37_build` emit tail. Walk chunks in order maintaining merged toks array: extend prev chunk's last match forward while `src[p]==src[p−d]` (NEON memcmp via existing `lzmesh_u37_extend`), swallowing following chunks' litruns/toks per Opus rules (partial match tok: keep suffix if ≥min-match else stop at its start). Cost O(n) memcmp worst case (~10ms/64MiB). Output: one global toks stream identical in shape to whole-stream parse output (plus primed-discovery differences at boundaries, which stitch mostly erases for exact repeats).
-3. **Boundary-local re-cut**: run stock `lzmesh_h3_split` over merged toks but seed/constrain cuts: interior blocks keep chunk-local cut positions (from each chunk's own split pass over its toks — workers can compute these in parallel cheaply, or stitch reuses chunk0-style schedule); only blocks touching a stitch boundary are re-cut (`h3_split` already supports fx_cuts/bcuts arrays — pass boundary cut candidates). v1 simpler: full global `h3_split` (wa103/f1 recut machinery in `u37_build` post-parse stays whole-stream-only; chunked path keeps today's simpler accept-first-split behavior) — decide by census churn measurement; boundary-local is the refinement if global re-cut churns general cells.
-4. **Parallel entropy**: `lzmesh_h3_multi` is already per-block (probe+emit per `lzmesh_h3_blk`), but recents simulation (`dec_rec`) is serial-by-block. Parallelize by precomputing per-block incoming recents in the stitch scan (O(ntok) token walk updating recents on NEW/REP — cheap, no src access), then workers probe/emit blocks independently into per-block buffers; ordered emit into the existing RAM6 ring (slot index = block order) replaces per-chunk slots (slot = block-range). Seal mode: if a chunk's ntok×16B > 8MiB cap (512K toks/chunk), worker entropy-codes its interior blocks itself (existing `h3_multi` on its toks subrange with incoming recents from its own stitch prefix… seal needs stitch-order recents up to chunk start — computed serially from prior chunks' toks summaries: carry only recents+last-match state, O(1) per chunk) and contributes only head/tail toks windows (±1 block) to stitch. High token density ⇒ no giant boundary match exists to lose.
-5. **Determinism**: geometry stays f(src,n,level) (detectors become advisory per Opus #3/#5: period-adaptive chunk0 sizing optional phase 2); stitch is serial-in-order; per-block emit is pure f(toks)
-   with incoming recents computed in-order. Output worker-count independent by construction.
+Build artifacts (`build/`, `port/src/*.o`, `port/liblzmesh.a`, `port/port_cli`, unit test binaries) are gitignored and left uncommitted; working tree clean except this report commit.
 
-RAM bound: toks in flight = workers×(chunk toks) capped 8MiB/chunk ⇒ ≤10 chunks×8MiB = 80MiB worst (typical 3–6MiB/chunk at e05 token density ≈ 30–60MiB), plus existing parse transients (big/small/head/prev — note e01 prev[] is span-sized 4B/pos: chunked primed prev already prime+chunk sized today). Emit lanes (`lzmesh_emit_bufs`) per in-flight block, grow-on-demand as today.
-
-Effort estimate: parse/emit split of `u37_build` (carve `u37_parse_only` returning toks+ntok+term info; ~300 LOC moved, no logic change) 0.5d; stitch + rebase 1d; seal mode + recents precompute 1d; ring re-indexing to blocks 0.5d; census/perf/determinism gates 1d. **≈4–5 days** for one lane, plus census churn risk concentrated in boundary-local re-cut choice.
-
-Risks: (a) wa103/f1 recut machinery is whole-stream-scoped (gated `mt_prime==0` in places) — chunked path today already skips most of it; S2b must not silently lose its size wins on general cells (census vs tip per-file is the gate, as readj* lanes). (b) Online p23 parse block-state (sea snapshots/journal) does not transfer to mid-stream chunks — keep stock for chunk>0. (c) Stitch edge cases: match ending exactly at boundary, terminator tok (mlen=2 synthetic) handling, e00 litonly path (no toks — keep existing stop-aligned e00 emit; S2b is e01/e05/e09 only). (d) Period > chunk0 (longrep): needs Opus #3 (chunk0 ≥ P+64KiB) or heads-only priming (#2, later lane) — S2b alone still routes those whole via detectors initially; un-route per class only after gates (Opus S5).
-
-RAM9DONE s0=eviction-delayed-discovery+framing27B(zero-win-refuted) s1=landed st64tile=54ms-e05(e01/e09~140ms-entry-bound) v1234=V1>=267MiB-COMP/256MiB-RAW,V2>=267386880,V3>=48MiB,V4=recents-carry-cross-block+RAW s2b=design-ready
+CCDEADDONE removed=76funcs/1498L kept=10items(zedge_build-testlive,acc_put_slow-testlive,put_slow-contract,i5-passthrough-HIGH,D06-params,D11-guard,D12-research,wa103_probe-research,DEAD11-research,u4_dist_split-testlive) byteident=1542cells perf=no-regression-demonstrated(load12-17,ST-parity-or-faster,MT-inconclusive)
