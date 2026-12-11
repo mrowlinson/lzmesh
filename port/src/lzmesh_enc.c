@@ -18033,7 +18033,10 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
      * the param). Decl + free(NULL)/passthrough kept (minimal diff). */
     unsigned char *ysp = NULL; /* YF: take-consumed marks (1x size, L9
      * only; HOT-S2d-ywin2: ywin half deleted, A-8 + A-10) */
-    unsigned char *stored = NULL; /* S4: L1 chain once-bitmap */
+    unsigned char *stored = NULL; /* RAM7: S4 once-bitmap DELETED (dead:
+     * R7-NOBITMAP left it unread/unwritten; (void)stored at both
+     * consumers). Decl + free(NULL)/passthrough kept (HOT-S2d-dead
+     * precedent, minimal diff); stays NULL. */
     uint32_t litrun = 0u;
     int desert_eval = 0; /* WA-DESERT2: blob check done this run */
     int desert_dense = 0; /* WA-DESERT2: blob desert: parse dense */
@@ -18123,13 +18126,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     memcpy(recsnap, recent, sizeof recent);
     if (lzmesh_f1_dbg_on())
         LZMESH_TRACE(stderr, "F1DBG parse ncut=%u\n", (unsigned)ncut);
-    if (level == 1) { /* S4: once-bitmap (calloc fail declines) */
-        stored = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
-        if (stored == NULL) {
-            lzmesh_k2_free(&k2q); lzmesh_t4_free(&t4q);
-            return 0;
-        }
-    }
+    /* RAM7: stored calloc DELETED (dead bitmap, see decl). OOM-only
+     * divergence: stock declined the encode when calloc(size) failed;
+     * no reachable state reads stored, so bytes are identical. */
     if (lzmesh_i5_on(level)) { /* I5: visited + take-m bitmaps */
         /* P30-CHAIN: W9 qlink alloc+memset deleted with the walk (dead;
          * default-path allocs + OOM shape identical: unarmed path never
