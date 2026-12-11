@@ -25307,6 +25307,10 @@ static int lzmesh_h3_lit_block(size_t size, int k, unsigned i, size_t *off,
 static size_t lzmesh_wa_forced_split(lzmesh_u37_tok *toks, size_t n_real,
                                      uint32_t gterm, size_t size, int level,
                                      lzmesh_h3_blk **out) {
+    /* CCFIX1 defense-in-depth: never read past the TLS cut lists;
+     * an over-capacity count declines to the stock split. */
+    if (wa_tiled_ncut > 8192u)
+        return 0u;
     size_t cap = wa_tiled_ncut + 2u, nb = 0u, i, ci = 0u;
     size_t off = 0u, start = 0u, pos = 1u;
     lzmesh_h3_blk *b = (lzmesh_h3_blk *)malloc(cap * sizeof *b);
@@ -32887,11 +32891,22 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
                         free(h3b);
                         h3b = NULL;
-                        wa_tiled_ncut = sp_nc;
-                        memcpy(wa_tiled_cuts, sp_cuts,
-                               sp_nc * sizeof *sp_cuts);
-                        { size_t qfi; for (qfi = 0u; qfi < sp_nc && qfi < 8192u; qfi++) wa_tiled_fire[qfi] = sp_cuts[qfi]; } /* FIX25-D31: self-fire */
-                        h3n = (mt_prime == 0u) ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, level, &h3b) : 0u;
+                        /* CCFIX1 (ccC audit): wa_tiled_cuts/fire are
+                         * _Thread_local size_t[8192] (wa_tiled_fire follows
+                         * wa_tiled_cuts in TLS); sp_nc is bounded only by
+                         * the spendfix cap (size/16384+16), so adopting it
+                         * uncapped overflows wa_tiled_cuts. Clamp to the
+                         * TLS capacity: sp_nc>8192 declines this adoption
+                         * and falls through to stock h3_split on the same
+                         * takes below; sp_nc<=8192 is unchanged. */
+                        if (sp_nc <= 8192u) {
+                            wa_tiled_ncut = sp_nc;
+                            memcpy(wa_tiled_cuts, sp_cuts,
+                                   sp_nc * sizeof *sp_cuts);
+                            { size_t qfi; for (qfi = 0u; qfi < sp_nc && qfi < 8192u; qfi++) wa_tiled_fire[qfi] = sp_cuts[qfi]; } /* FIX25-D31: self-fire */
+                            h3n = (mt_prime == 0u) ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, level, &h3b) : 0u;
+                        } else
+                            h3n = 0u;
                         wa_tiled_ncut = 0u;
                         if (h3n != 0u && h3b != NULL) {
                             wa_kept = 1;
