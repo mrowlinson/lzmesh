@@ -1,143 +1,196 @@
-# PERFMATCH — ST matcher hot-path speed, identical parse
+# FORKPOOL — fork-safety pid-guard for the chunked-MT persistent pool
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfMATCH/wt/r`, branch
-  `lanes/perfMATCH` off tip `7afc21cf3`. Scratch:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfMATCH/tmp-api-tmp/pm`
-  (TMPDIR there; no `/tmp`, no repo `tmp/`).
-- Scope: matcher inner loop only in `port/src/lzmesh_enc.c` (search /
-  compare / extend). No parse-decision changes: every shipped change is
-  return-identical by construction (proofs inline at each site) and the
-  byte gates below pass against the tip build.
-- Machine: Apple M5 Max, arm64, Apple clang 21.0.0. Load during
-  measurement: 10-13 (sibling lanes active; absolute medians drift
-  ±15% across runs, hence gated interleaved A/B for verdicts).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/forkpool/wt/r`,
+  branch `lanes/forkpool` off `df2f7f284`. Scratch only under
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/forkpool/tmp-api-tmp/`
+  (TMPDIR there; sandbox writable roots are the WT + that TMPDIR).
+- Hazard (perfMT2 report): fork after pool init leaves the child
+  with `n>0`, jobs counter, possibly-locked `mu`/`job_mu`, and a
+  `job` pointer possibly into a dead thread's stack — but no
+  worker threads. Next chunked encode in the child hangs forever.
 
-## Baseline (tip, numbers first)
+## Result (numbers first)
 
-In-process diag copy (scratch only; wrappers around `u37_best`,
-`s2_mx_best`, `slot_best`, both extends; `mach_absolute_time`,
-125/3 ns per tick verified). macOS `sample` is sandbox-blocked
-(`sysmond service not found` / no process list), hence manual timers.
-Per-encode figures (16MiB inputs, ST):
+| check | pre-fix (tip `df2f7f284`) | post-fix |
+|---|---|---|
+| repro fork-after (12MiB e05, child re-encode) | **HANG**: no exit in 5.01s, SIGKILLed (normal encode 19.7ms) | PASS, child exit 0 in 0.10s, bytes identical |
+| repro fork-during (helper mid-encode) | **HANG**: no exit in 5.00s, SIGKILLed | PASS 0.10s, parent+helper identical |
+| unit test `test_fork_pool` (11 checks) | 6 pass / **5 FAIL (all child hangs >10s)** in 50.3s | **11 pass / 0 fail in 0.48s** |
+| census2 full | — | **564 cells, viols=0, dualfail=0, fullfail=0** |
+| tip-vs-fix bytes (port_cli, census inputs ≤16MiB) | — | **556 cells, 0 diffs** (rc+len+SHA256+stderr) |
+| `make test` (root) | — | **ROOT-TEST-GREEN**, rc=0 |
+| ASan+UBSan spot (unit test + repro during) | — | clean, rc=0, no sanitizer output |
+| repro repeats post-fix | — | during ×5 PASS, after ×3 PASS |
 
-| shape/level | extend calls | extend bytes | extend share | notes |
-|---|---|---|---|---|
-| words L1 | 0.61M | 9.5M | ~4% of ~83ms | `u37_best` (rep+MX deep walk+score) ~49% |
-| words L5 | 3.6M (`t5e5`) | 40M (avg len 11.1) | ~20% of ~105ms | parse_L5 inline probes |
-| words L9 | 3.6M | 40M | ~18% of ~94ms | |
-| dense4 L5 | 5.5M | 41M (avg 7.5) | ~22% of ~131ms | |
-| dense4 L1 | 1.5k | — | ~0% | cost is failing head probes, not extends |
-| inc L5 | 0.9k | — | ~0% of ~264ms | cost is parse/probes + scoring (not matcher extend) |
-| per64k L5 | 5 calls | 44M (avg 8.3M) | ~32% of ~5.4ms | long-extend dominated |
-| mixed L5 | 21.6M | 241M | ~15% of ~810ms | rest is h3 scoring/emit (sibling scope) |
-| per7 any, L0 any | 0 | 0 | — | shape lanes / u36 path bypass u37 entirely |
+Exit-status note: `sample` of the hung pre-fix child failed under
+the sandbox (rc=255, no file), so no stack capture; the hang is
+proven by timeout+kill (200× normal encode time) and by the same
+binary passing in 0.10s post-fix.
 
-Tip ST medians (bench, n=7, first pass): words16 L1/L5/L9
-83.1/105.3/94.3ms; dense4-16 77.8/131.4/134.2ms; inc16 L5 263.8ms;
-per64k16 L1 2.2ms; longrep12 L5 50.5ms; pool16 L5 89.4ms;
-runs16 L5 115.9ms; mixed16 L5 809.8ms.
+## Repro (step 1, pre-fix evidence)
 
-## Shipped changes (all in `port/src/lzmesh_enc.c`)
+Scratch program: parent reference-encodes 12MiB fixed-seed
+incompressible input at e05 (len 12,582,918 = RAW-merged chunked
+form, 19.7ms), forks; child re-encodes with caches/buffers
+preallocated before fork; parent polls with a 5s deadline and
+SIGKILLs on expiry.
 
-1. **NEON extend cascade** (ship): stock 16B `vceqq` loop in
-   `lzmesh_u37_extend_neon` and `lzmesh_t5e5_extend` replaced by
-   64B/32B `vmaxvq_u8` fast paths (OR of per-chunk XORs; mismatch
-   iteration re-scans per 16B via new `lzmesh_u37_neon16_diff`
-   xor-lane helper) + the 16B loop. `cmx` gates unchanged.
-   First version combined chunks with XOR instead of OR; equal
-   difference patterns in two chunks cancelled, byte-compare caught
-   8 diffs (words/longrep L5/L9), fixed to `vorrq_u8`, cancellation
-   probes added to the microbench.
-2. **Scalar x2 word step**: two 8B words per iteration pre-loop in
-   `lzmesh_u37_extend_scalar` and the `t5e5` scalar arm (both words
-   gated on a full 16B in-bounds via `cmax`; same ctz identity).
-3. **hx-fused head+extend in MX walks only**: `lzmesh_u37_extend_hx`
-   (returns the stock extend total from the already-loaded head xor:
-   `hx!=0` → `ctz>>3`, else scan resumes at proven len 8) wired into
-   `lzmesh_r6_l1_mx_r0` + masked `_w` clone (also replaces the R9
-   from-6 memcpy check: diff in bytes 6..7 resolves from `hx`
-   directly, `hx==0` resumes at +8), `lzmesh_s2_mx_best` + `_w`
-   (hash word captured once; one ld64 head load vs word `head_eq`
-   pairs), and `lzmesh_mx_peek_first` + `_w` (one pos2 word feeds
-   rep leg, slot hash, verifies). Same loads/guards envelope as the
-   `mf_head_eq_r0` codes replaced.
+- `after` leg, tip build: `HANG child no-exit after 5.01s killed`.
+- `during` leg, tip build (helper thread loop-encoding, main
+  forks 5ms after helper start): `HANG ... after 5.00s killed`;
+  parent helper and parent re-encode still completed normally
+  after the child was killed (parent pool untouched by child).
 
-## Tried and rejected (measured)
+## Fix (step 2): pid-guard lazy reinit, `port/src/lzmesh_enc.c`
 
-- **hx fusion at rep/slot/t5 sites** (`r8_rep_probe`, `slot_best_r0/r1`,
-  `t5e5_rep3`, `t5e5_slot3`): same-run gated A/B vs cascade-only build
-  cost +0..7% at L5 (words +2.5%, pool +7.3%, longrep +6.9%, dense4
-  +0.1%). Reverted to stock `mf_head_eq_r0` + extend at those sites.
-- **Outlined long helper** (`noinline` shared cascade): worse than
-  inline cascade at L1/L5 in 3-way ungated A/B (words L1 +4.4% more,
-  longrep L1 +5.1% more). Reverted to inline cascades.
-- **`-DLZMESH_MXPREF=1`** (chain prefetch): L1 +9..17% (words/dense4/
-  inc/per64k). Not shipped.
-- **`-DLZMESH_MXDIET=1`** (skip non-record scores + drop maxlen bound):
-  mixed (words −0.7%, inc −4.8%, dense4 +1.0%, per64k +18%). Not shipped.
-- **32B xor-lane cascade** (variant C): micro slower than maxv forms.
+Replaces `pthread_once` pool creation (which is exactly what
+fork breaks: the once-state is copied as "done") with:
 
-## Microbench (extend-only, M5 Max, OR-combine final)
+- `lzmesh_mt_pool_pid` (`_Atomic pid_t`, line 2988): owner pid of
+  the current incarnation, published (release) only after the
+  incarnation is fully built. Fast path in
+  `lzmesh_mt_pool_ensure()` (3109): acquire-load == `getpid()` →
+  return `p->n` (safe read: `n` writes happen-before publish).
+- `lzmesh_mt_pool_claim` (`_Atomic pid_t`, 2989) +
+  `lzmesh_mt_pool_claim_acquire()` (3091): elects one initializer
+  when several threads of a child race their first chunked
+  encode. Claim word = holder pid: `0` → CAS acquire; foreign
+  pid → parent-process initializer, dead in this process, steal
+  via CAS; my pid → same-process holder, `nanosleep` spin.
+  Holder never waits on the claim → no in-process deadlock.
+  (Spin/steal branches: child-race leg exercises take+spin
+  dynamically; the foreign-claim steal CAS is the same CAS on
+  the refreshed word, covered by code path, not by a timed
+  fork-during-init race.)
+- `lzmesh_mt_pool_reinit()` (3052): `memset` the pool struct
+  (drops stale `th[]`, `job` pointer into a dead thread's stack,
+  jobs/done counters, and possibly-locked primitives without
+  ever locking/destroying them), then stock primitive init +
+  worker spawn (CCA-R02 failure semantics preserved: failure
+  publishes pid with `n==0` → direct grab loop forever in this
+  process, same as the consumed `pthread_once` before).
+- `lzmesh_mt_pool_submit()` (3135) also calls ensure; on `n==0`
+  it runs the job inline exactly as a worker would
+  (`stream` ? grab_loop_stream : grab_loop). The chunked driver
+  gate (`pool_size()` at the former line 3720) is unchanged
+  except it now goes through ensure.
 
-GB/s of scanned bytes, median of 5 interleaved reps; A = stock ceq16,
-G = shipped 64B maxv cascade, E/F = scalar u64 / x2:
+Why reinit-without-lock is sound (documented inline at 2963):
+at fork return the child is single-threaded, so no live thread
+in the child holds or waits on the inherited primitives — any
+holder was a parent-process thread and does not exist here; the
+inherited `job` pointer is never dereferenced, only overwritten
+by the memset. Fork during first-time init on another thread
+is the same shape (claim=parent pid → steal → build from
+scratch; parent unaffected, separate memory). Fork from the
+submitting thread mid-submit is impossible: encode is
+synchronous with no callbacks. No signals, no atfork handlers.
+No-fork cost: one atomic acquire-load + `getpid()` per chunked
+encode (ms-scale call). No bytes change (556-cell proof above).
 
-| case | A-ceq16 | G-maxv64 (ship) | E-u64 | F-u64x2 (ship) |
-|---|---|---|---|---|
-| diff@14 | 5.0 | 5.9 | 5.8 | 4.6 |
-| diff@32 | 10.6 | 10.1 | 9.3 | 10.7 |
-| diff@1k | 29.3 | 77.1 | 20.8 | 29.5 |
-| diff@100k | 30.3 | 55.9 | 30.9 | 30.3 |
-| match-to-EOF (8MiB) | 25.3 | 49.3 | 23.7 | 26.4 |
+## Audit: other once/statics + stitch spawns (no code change)
 
-Correctness: all variants vs byte-loop reference on 19 offsets +
-4 two-chunk cancellation probes, 0 fails (final OR forms).
+Mutex/cond inventory is exhaustive by grep
+(`pthread_mutex|pthread_cond` in both sources): only
+(1) pool `mu`/`job_mu`/`cv_work` — fixed above;
+(2) chunked job `smu`/`scv` — stack `lzmesh_mt_job`, `init` per
+encode call, `destroy` per call: post-fork a child builds a
+fresh stack job; the dead copy in a vanished thread's frame is
+never touched (pool `job` pointer reset by reinit memset);
+(3) workspace header `mu` — `lzmesh_internal_ws_activate`
+memsets + `pthread_mutex_init`s the header on every activation,
+so a post-fork encode reinitializes it on its caller buffer.
 
-## Perf verdict (gated A/B, ST, n=25/cell, pin on, load 10-13)
+Stitch spawns (4 sites, all per-call, none persistent):
+`lzmesh_r11_pmap` (~31070), stitch main worker fan-out
+(~31490), r11 parallel validation (~31745), r11 parallel split
+arm (~31910) — stack-local `pthread_t` arrays + stack job
+structs containing **no mutex/cond** (atomic `next` only),
+create→join before return. Post-fork they spawn fresh threads
+normally; fork-during-stitch from another thread leaves only
+dead stack copies, never referenced by any live pool state.
+Verdict: safe as-is; no state is static.
 
-`run_gated.sh --ab`, `BENCH_RUNS=5 BENCH_REPS=5`, warmup pair,
-`LZMESH_MT_DISABLE=1`, tip -> shipped (ratio):
+Other statics, by class:
 
-| shape | L1 | L5 | L9 |
-|---|---|---|---|
-| words-16MiB | 1.042x | 1.021x | 0.966x |
-| dense4-16MiB | 1.017x | 0.958x | 0.970x |
-| per64k-16MiB | 0.643x | 0.887x | 0.786x |
-| longrep-12MiB | 1.008x | 0.977x | 0.941x |
-| pool-16MiB | 0.996x | 0.958x | 0.906x |
+- `_Thread_local` (ws cur/depth, mt_nonfirst/prime, snap
+  registry, h3 memos, b64 cache, sim buffers, wa_tiled_*):
+  forking thread keeps its own (idle between encodes; encode is
+  synchronous so it cannot fork against itself); new threads
+  start zeroed; pool workers in the child are new threads that
+  borrow per job. Pointers in the forking thread's TLS point at
+  child-copied heap (same addresses, copied contents). Safe.
+- Env-gate function-local caches (`static int init/on` bodies,
+  mxdeep/mxadapt research caches, dec neon atomic gate): plain
+  values copied across fork, env inherited identically. Safe.
+  (Release build compiles most gates to constants anyway.)
+- Plain counters: `lzm_ws_*` (3, __atomic relaxed ops — copied
+  values stay consistent within the child); `lzmesh_snapstat_*`
+  (6, plain `+=`, print-only under `LZMESH_SNAPSTAT` — benign
+  pre-existing drift under MT, no hang, no output effect; not
+  touched by this diff); research-only `lzmesh_t4_in_drain`,
+  `lzmesh_i5_tr_*`, `lzmesh_veb_ns_*` (trace markers/env
+  parse-once; release build stubs them); dec `t9d5_*`/`tspec_*`
+  (only under `-DT9D5_D_COUNT`/`-DTSPEC_CENSUS`, destructor
+  dumps). None holds a lock or blocks. Safe, unchanged.
 
-Long-match shapes gain clearly (per64k −11..−36%, pool L9 −9%);
-words L1/L5 sit at +2..+4%, inside the ±4% cross-run noise band
-observed under sibling load (cascade-only build showed the same
-sign ungated at L1 words). Parent ABBA re-verify at merge will
-settle the words cells.
+## Test (step 3): `port/tests/unit/test_fork_pool.c`
 
-## Gates
+Harness dialect (PASS/FAIL lines, exit≠0 on FAIL), explicit
+`-pthread` rule in `port/Makefile` (line 86, mirroring
+`test_concurrency`). 12MiB fixed-seed incompressible input,
+e05, chunked route forced via documented test knob
+`LZMESH_MT_CHUNK=524288` (also routes chunked naturally).
+Every child: `alarm(15)` backstop + parent 10s deadline poll
+with SIGKILL+reap (hang = FAIL, suite never sticks); children
+use `_exit` only, destination buffers preallocated pre-fork.
 
-- **Byte-identical vs tip build**: census2 regenerated inputs
-  (`run_census2.py` logic, 115 files): **920/920 cells ST+MT
-  diffs=0** (incl. >16MiB ST e01 masked-ring paths: per1m/per64k
-  64MiB). Bench corpus + bench inputs: 136/136 diffs=0.
-  `-DLZMESH_SCALAR=1` build: 136/136 diffs=0.
-- **make test**: ROOT-TEST-GREEN (full unit suite + CLI smoke).
-- **ASan+UBSan** bench subset (bench corpus + 5 census shapes,
-  all levels, roundtrip-verified): rc=0, 0 runtime errors.
-- **Viols vs Apple** (encdump, census2 regen, 460 cells, cross-decode
-  all X-OK): 8 viols — inc-8388608 (+15B ×4 levels) and
-  inc-8388609 (+15/+20B ×4) — **byte-identical on tip** (verified:
-  tip encdump sizes/FNV equal on both files; grew=0 by the
-  byte-identity proof above). Parent `finalcensus2` inputs are no
-  longer on disk, so the original 564-cell driver could not be
-  re-run here; flagging for parent merge verify (tip may carry
-  these 8 post-readj12).
-- Research build: tip-research itself differs from tip-release on
-  e01 cells (12 bench-corpus cells, pre-existing); new-vs-tip under
-  `-DLZMESH_ENABLE_RESEARCH`: 136/136 diffs=0 (final source).
-  Unit vectors: 200/200 cells diffs=0 (final source).
+- virgin race: 4 threads released together race first pool
+  creation (claim election, `0`→CAS take + same-pid spin);
+  racer 0's output seeds the reference. Decode roundtrip check.
+- `fork-after`: child re-encodes byte-identical, then forks a
+  **grandchild** that re-encodes again (second pid change →
+  reinit must repeat). Parent re-encode identical.
+- `fork-child-race`: forked child spawns 4 racer threads that
+  race reinit (inherited claim word 0 → take + spin); all
+  byte-identical.
+- `fork-during` ×3: helper thread loop-encodes (job_mu held,
+  pool job in flight on its stack) while main forks; child
+  re-encodes identical; helper completes accurate + parent
+  re-encode identical each round.
 
-## Files changed
+Falsifiability: same test binary built against tip `enc.c`
+(`git show HEAD:`) → 5 FAIL (after, child-race, during ×3),
+each "child hung >10s (SIGKILLed)", 50.3s wall, rc=1 (parent
+legs + virgin race PASS on tip: `pthread_once` handles the
+same-process race; only fork legs fail). Post-fix: 11/11, 0.48s.
 
-- `port/src/lzmesh_enc.c` only (plus this report). No decoder/API,
-  no parse/logic changes.
+Bonus (non-gate): TSan build — TSan runtime itself aborts
+children ("starting new threads after multi-threaded fork is
+not supported"), so TSan cannot validate the child path; its
+one race report was the pre-existing `lzmesh_snapstat_saved_bytes`
+counter above (grep: absent from this diff). Parent-side pool
+paths reported no pool races. ASan is the sanitizer gate.
 
-PERFMATCHDONE match_gain=per64kL9-21pct,per64kL1-36pct,poolL9-9pct,wordsL5+2pct(noise) neon=ship64Bmaxv(1k:29.3->77.1GB/s,EOF:25.3->49.3) byteident=yes
+## Docs (step 4)
+
+`port/include/lzmesh.h` (~line 110), fork-safety paragraph on
+`lzmesh_encode`: fork outside an encode call on the forking
+thread is safe (pool reinitializes lazily in the child, bytes
+identical); forking while an encode is in flight on another
+thread leaves no pool hang in the child, but everything else
+about that moment is undefined as with any library (locks/TLS/
+workspace of the vanished threads) — only "the child's next
+encode does not hang on pool state" is guaranteed.
+
+## Files
+
+- `port/src/lzmesh_enc.c`: pid-guard (pool section only,
+  +87/−7), `unistd.h`/`sched.h` includes.
+- `port/include/lzmesh.h`: fork-safety doc paragraph.
+- `port/tests/unit/test_fork_pool.c`: new unit test.
+- `port/Makefile`: explicit `-pthread` rule for it.
+- `REPORT.md`: this file.
+
+Scratch evidence (not committed): repro + tip/fix CLIs +
+census inputs/results under the TMPDIR scratch above.

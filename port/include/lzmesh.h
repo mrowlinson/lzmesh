@@ -107,6 +107,18 @@
  * private; chunked encodes serialize their internal pool jobs).
  * Nested/reentrant calls on one thread are unsupported (CCC-S5;
  * the API has no callbacks, so this cannot arise via the API).
+ * Fork safety: fork() outside an encode call on the forking
+ * thread is safe — the chunked pool records its owner pid and,
+ * in a child whose pid differs, lazily discards the inherited
+ * pool state (possibly-locked mutexes included) and respawns
+ * its workers on first chunked encode, with byte-identical
+ * output in parent and child. Forking while an encode is in
+ * flight on another thread leaves no pool hang in the child
+ * (same reinit), but everything else about that moment is
+ * undefined as with any library: locks held by the threads
+ * that do not exist in the child, their TLS, and any workspace
+ * they were using are gone — only "the child's next encode
+ * does not hang on pool state" is guaranteed.
  * Stack: encode may use up to ~400KB on some inputs (measured worst
  * static nesting); call it on threads with at least 512KB stacks
  * (1MB+ recommended). Decode stack use is small (<64KB).

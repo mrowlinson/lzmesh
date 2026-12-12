@@ -35,9 +35,8 @@
 #include <time.h> /* RAM11: stitch phase timers */
 #if defined(__APPLE__)
 #include <sys/sysctl.h>
-#else
-#include <unistd.h>
 #endif
+#include <unistd.h> /* FORKPOOL: getpid() pool owner guard */
 #if defined(__ARM_NEON)
 #include <arm_neon.h> /* P3-N1: u37_extend vector path only */
 #endif
@@ -3155,7 +3154,32 @@ typedef struct {
 
 static lzmesh_mt_pool lzmesh_mt_pool_inst;
 static lzmesh_mt_warg lzmesh_mt_wargs[LZMESH_MT_WORKERS_MAX];
-static pthread_once_t lzmesh_mt_pool_once = PTHREAD_ONCE_INIT;
+/* FORKPOOL pid-guard (perfMT2 finding): the persistent pool is
+ * created once per process, but fork() copies only the calling
+ * thread into the child. The child inherited n>0, the jobs counter
+ * and possibly-locked mu/job_mu (locked by parent-process threads
+ * that do not exist in the child) with no workers to ever clear
+ * them, so a chunked encode in the child waited forever. Guard:
+ * lzmesh_mt_pool_pid records the owning pid at (re)creation; every
+ * ensure/submit compares getpid(). On mismatch this process owns
+ * no pool incarnation (virgin, or inherited from a parent pid):
+ * one elected thread memsets + reinitializes the primitives and
+ * respawns workers for this pid, then publishes the pid.
+ * Why reinit without lock/destroy is sound here: at fork return
+ * the child is single-threaded, so no live thread in this process
+ * holds or waits on the inherited primitives (any holder was a
+ * parent-process thread, absent here); the inherited job pointer
+ * (possibly into a dead thread's stack frame) is never
+ * dereferenced, only overwritten by the memset. The claim word
+ * elects the single initializer if several threads of the child
+ * race their first chunked encode: same-pid holder = spin,
+ * foreign-pid holder = dead parent initializer, steal via CAS.
+ * No signals, no atfork handlers. Failure semantics unchanged
+ * (CCA-R02): a failed (re)init publishes the pid with n==0, so
+ * this process uses the direct grab loop thereafter, exactly as
+ * the consumed pthread_once did before. */
+static _Atomic pid_t lzmesh_mt_pool_pid; /* pool owner pid; 0 = none */
+static _Atomic pid_t lzmesh_mt_pool_claim; /* initializer pid; 0 = free */
 
 static int lzmesh_mt_perf_workers(void) {
     int v = 0;
@@ -3214,15 +3238,20 @@ static void *lzmesh_mt_worker(void *arg) {
     return NULL;
 }
 
-static void lzmesh_mt_pool_init_once(void) {
+/* (Re)create the pool for the current process. Caller holds the
+ * init claim and has verified pool_pid != getpid(). The memset
+ * drops any inherited incarnation wholesale (see pid-guard note
+ * above); on the virgin path the struct is already zero. */
+static void lzmesh_mt_pool_reinit(void) {
     lzmesh_mt_pool *p = &lzmesh_mt_pool_inst;
     int want = lzmesh_mt_perf_workers();
     pthread_attr_t attr;
     int t;
     /* CCA-R02: any init failure leaves p->n==0 (pool_size()==0 ->
-     * direct whole-stream fallback at the submit gate); never run
+     * direct grab-loop fallback at the submit gate); never run
      * workers on half-initialized primitives. Thread-create
      * failure keeps the smaller-pool degradation below. */
+    memset(p, 0, sizeof *p);
     if (pthread_mutex_init(&p->mu, NULL) != 0)
         return;
     if (pthread_mutex_init(&p->job_mu, NULL) != 0)
@@ -3246,14 +3275,65 @@ static void lzmesh_mt_pool_init_once(void) {
     pthread_attr_destroy(&attr);
 }
 
-static int lzmesh_mt_pool_size(void) {
-    pthread_once(&lzmesh_mt_pool_once, lzmesh_mt_pool_init_once);
+/* Elect one initializer among threads racing first (re)init. The
+ * claim word holds the holder's pid: 0 = free (CAS to mine),
+ * foreign pid = initializer of a parent process, dead here, so
+ * steal it (CAS); my pid = another thread of this process holds
+ * it, spin until it releases. The holder never waits on the
+ * claim, so this cannot deadlock in-process. */
+static void lzmesh_mt_pool_claim_acquire(pid_t me) {
+    for (;;) {
+        pid_t cur = atomic_load_explicit(&lzmesh_mt_pool_claim,
+                                         memory_order_seq_cst);
+        if (cur == me) {
+            struct timespec ts = { 0, 1000000L };
+            nanosleep(&ts, NULL);
+            continue;
+        }
+        if (atomic_compare_exchange_weak_explicit(
+                &lzmesh_mt_pool_claim, &cur, me,
+                memory_order_seq_cst, memory_order_seq_cst))
+            return;
+    }
+}
+
+/* Ensure a pool incarnation exists for this process; return its
+ * worker count (0 = unavailable, caller runs the grab loop). */
+static int lzmesh_mt_pool_ensure(void) {
+    pid_t me = getpid();
+    /* Fast path: pool_pid published (release) only after the
+     * incarnation is fully built, so p->n is safe to read here. */
+    if (atomic_load_explicit(&lzmesh_mt_pool_pid,
+                             memory_order_acquire) == me)
+        return lzmesh_mt_pool_inst.n;
+    lzmesh_mt_pool_claim_acquire(me);
+    if (atomic_load_explicit(&lzmesh_mt_pool_pid,
+                             memory_order_seq_cst) != me) {
+        lzmesh_mt_pool_reinit();
+        atomic_store_explicit(&lzmesh_mt_pool_pid, me,
+                              memory_order_release);
+    }
+    atomic_store_explicit(&lzmesh_mt_pool_claim, (pid_t)0,
+                          memory_order_release);
     return lzmesh_mt_pool_inst.n;
+}
+
+static int lzmesh_mt_pool_size(void) {
+    return lzmesh_mt_pool_ensure();
 }
 
 static void lzmesh_mt_pool_submit(lzmesh_mt_job *job, int workers) {
     lzmesh_mt_pool *p = &lzmesh_mt_pool_inst;
     job->nworkers = workers;
+    if (lzmesh_mt_pool_ensure() <= 0) {
+        /* No pool in this process (init failure): run the job
+         * inline exactly as a pool worker would. */
+        if (job->stream)
+            lzmesh_mt_grab_loop_stream(job);
+        else
+            lzmesh_mt_grab_loop(job);
+        return;
+    }
     pthread_mutex_lock(&p->job_mu);
     pthread_mutex_lock(&p->mu);
     p->job = job;
