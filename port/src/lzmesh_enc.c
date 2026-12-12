@@ -36038,6 +36038,145 @@ static size_t lzmesh_u37_parse_w(const uint8_t *src, size_t size,
                                size_t ncut, const size_t *bcuts,
                                size_t bncut, size_t prime);
 
+/* RAMCHAIN adaptive prev window: masked L1 builds (span > thresh)
+ * size the prev ring from a sampled repeat-distance profile of the
+ * input instead of the fixed LZMESH_PREV_CAP_ENTRIES ring. Profile:
+ * sampled positions (stride 64, doubled until <= 65536 samples),
+ * 7B key in a direct-mapped 2^18-slot
+ * table (key|1 store; bit0 collisions only overestimate distance,
+ * the safe direction), log2 histogram of last-occurrence distances
+ * over sampled hits. Window = smallest 2^lg entries (lg in
+ * [20,23]) whose beyond-window hit count (bins >= lg) is <=
+ * max(8, nhit/4096), else the stock 2^23. The max distance alone
+ * is tail-dominated (rare keys recur after MiB gaps on every
+ * shape), hence tail counts. Profile scratch overlays the toks
+ * allocation (allocated first on this path; parse overwrites it),
+ * so the profile adds no peak. Alloc failure falls back to the
+ * stock ring. Content-only and fixed-stride, hence deterministic
+ * and worker-invariant; MT chunks never dispatch masked (span
+ * <= 8MiB < thresh), so the profile runs only on whole-stream L1
+ * builds. The mask reaches the EOF masked bodies via TLS (set
+ * once per build, read at the ring index sites); one build at a
+ * time per thread (API contract), MT workers each own their TLS.
+ * A match of length >= stride+7 always contains sampled anchors
+ * in both copies, so only shorter far matches can evade the
+ * profile; beds + census2 gate the tail rule (see REPORT.md).
+ * LZMESH_PREV_WIN_LOG (18..23) pins the window for A/B
+ * measurement; unset = adaptive. */
+static _Thread_local size_t lzmesh_prev_pmask_tls;
+static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
+                                       void *scratch) {
+    enum { HB = 18 };
+    const size_t nslots = (size_t)1u << HB;
+    const size_t winmax = (size_t)LZMESH_PREV_CAP_ENTRIES;
+    const size_t winmin = (size_t)2u << 19; /* 2^20 entries (4MiB) */
+    unsigned long long wl = lzmesh_mt_env_u64("LZMESH_PREV_WIN_LOG");
+    uint64_t *keys;
+    uint32_t *poss;
+    size_t hist[32] = { 0u };
+    size_t nhit = 0u;
+    size_t i, dmax = 0u, need, win;
+    if (wl != 0u) {
+        if (wl < 18u || wl > 23u)
+            return winmax;
+        return (size_t)1u << (unsigned)wl;
+    }
+    {
+        unsigned char *bm = NULL; /* lazy-init page bitmap (scratch) */
+        if (scratch != NULL) {
+            /* Overlay on the caller's toks buffer (>= 3MiB whenever
+             * masked: tokcap*16B with span > 16MiB is > 36MiB).
+             * Pages (512 slots) are zeroed on first touch via the
+             * bitmap after poss; untouched toks pages stay
+             * untouched, so sparse-token parses (periodic/runs)
+             * pay RSS only for sampled pages. */
+            keys = (uint64_t *)scratch;
+            poss = (uint32_t *)(keys + nslots);
+            bm = (unsigned char *)(poss + nslots);
+            memset(bm, 0, nslots / 4096u + 1u);
+        } else {
+            keys = (uint64_t *)calloc(nslots, sizeof *keys);
+            poss = (uint32_t *)calloc(nslots, sizeof *poss);
+            if (keys == NULL || poss == NULL) {
+                free(keys);
+                free(poss);
+                return winmax;
+            }
+        }
+    /* Histogram of sampled-repeat distances in log2 bins (bin b:
+     * 2^b <= d < 2^(b+1)). The max alone is tail-dominated (rare
+     * 7B keys recur after MiB gaps on every shape), so the window
+     * rule below uses tail counts instead. */
+    {
+        size_t stride = 64u;
+        while (n / stride > 65536u)
+            stride <<= 1;
+    for (i = 0u; i + 7u <= n; i += stride) {
+        uint64_t key = lzmesh_u2_load_n(src + i, 7u) | 1u;
+        size_t slot = (size_t)((key * 0x9E3779B97F4A7C15ULL) >> (64u - HB));
+        if (bm != NULL) {
+            size_t pg = slot >> 9;
+            if (!(bm[pg >> 3] & (unsigned char)(1u << (pg & 7u)))) {
+                bm[pg >> 3] |= (unsigned char)(1u << (pg & 7u));
+                memset(keys + pg * 512u, 0, 512u * sizeof *keys);
+                memset(poss + pg * 512u, 0, 512u * sizeof *poss);
+            }
+        }
+        if (keys[slot] == key) {
+            size_t d = i - (size_t)poss[slot];
+            if (d > dmax)
+                dmax = d;
+            hist[lzmesh_u2_log2_u64((uint64_t)d)]++;
+            nhit++;
+        }
+        keys[slot] = key;
+        poss[slot] = (uint32_t)i;
+    }
+    }
+    if (scratch == NULL) {
+        free(keys);
+        free(poss);
+    }
+    if (lzmesh_mt_env_u64("LZMESH_PREV_PROFILE_DEBUG") != 0u) {
+        unsigned b;
+        fprintf(stderr, "PREVPROF n=%zu nhit=%zu dmax=%zu hist:", n, nhit,
+                dmax);
+        for (b = 0u; b < 32u; b++)
+            if (hist[b] != 0u)
+                fprintf(stderr, " 2^%u:%zu", b, hist[b]);
+        fprintf(stderr, "\n");
+    }
+    /* Tail rule: smallest window in [2^20, 2^23] entries whose
+     * beyond-count (sampled repeat pairs with dist >= window,
+     * bins >= lg) is <= max(8, nhit/4096); 2^23 (stock) if none
+     * qualifies. Bin granularity is the safety margin: a window
+     * covers every bin below lg outright. Beds gate this rule. */
+    need = winmax;
+    {
+        unsigned lg;
+        size_t thresh = nhit / 4096u;
+        if (thresh < 8u)
+            thresh = 8u;
+        for (lg = 20u; lg <= 23u; lg++) {
+            size_t beyond = 0u;
+            unsigned b;
+            for (b = lg; b < 32u; b++)
+                beyond += hist[b];
+            if (beyond <= thresh) {
+                need = (size_t)1u << lg;
+                break;
+            }
+        }
+    }
+    } /* end lazy-init block */
+    if (need < winmin)
+        return winmin;
+    win = winmin;
+    while (win < need && win < winmax)
+        win <<= 1;
+    return win;
+}
+
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                uint8_t *dst, size_t dst_capacity,
                                int level) {
@@ -36107,9 +36246,25 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         hb = lzmesh_u2_hash_bits(size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
             ((size_t)1u << hb) * sizeof *head);
-        prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
-            (prev_masked ? (size_t)LZMESH_PREV_CAP_ENTRIES : prev_span)
-            * sizeof *prev);
+        if (prev_masked) {
+            /* RAMCHAIN: adaptive ring window (see profile fn).
+             * Allocate toks first so the profile scratch overlays
+             * it (zero added peak); the presize block below finds
+             * toks already allocated on this path. */
+            size_t pwin = (size_t)LZMESH_PREV_CAP_ENTRIES;
+            tokcap_cur = size / 7u + 16384u;
+            if (tokcap_cur > size)
+                tokcap_cur = size;
+            toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
+            if (toks != NULL)
+                pwin = lzmesh_prev_adaptive_win(mt_psrc, mt_psize, toks);
+            lzmesh_prev_pmask_tls = pwin - 1u;
+            prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
+                pwin * sizeof *prev);
+        } else {
+            prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
+                prev_span * sizeof *prev);
+        }
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
         hb = lzmesh_u2_hash_bits(size, level);
         /* FIX5/XQUAL hb21 arm removed: stock geometry only
@@ -36145,7 +36300,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     tokcap_cur = size / 7u + 16384u;
     if (tokcap_cur > size)
         tokcap_cur = size;
-    toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
+    if (toks == NULL) /* RAMCHAIN: masked path pre-allocated toks */
+        toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
     /* RAM2: emit lanes are grow-on-demand (lzmesh_emit_ensure at
      * every probe/h3_multi site). RAM7: vis allocation is now the
      * fixed landing scratch (LZMESH_RAM7_LAND_CAP u32; vis param
@@ -38832,7 +38988,7 @@ static void lzmesh_s2_mx_link_w(int32_t *head, int32_t *prev,
     if (ins + LZMESH_S2_MXLOAD <= size) {
         uint32_t s = lzmesh_s2_hx(
             lzmesh_u2_load_n(src + ins, LZMESH_S2_MXLOAD), hb);
-        prev[ins & LZMESH_PREV_MASK] = head[s];
+        prev[ins & lzmesh_prev_pmask_tls] = head[s];
         head[s] = (int32_t)ins;
     }
 }
@@ -38843,7 +38999,7 @@ lzmesh_s2_mx_link_ng_w(int32_t *head, int32_t *prev,
     uint32_t ms = lzmesh_s2_hx(
         lzmesh_u2_load_n(src + ins, LZMESH_S2_MXLOAD), hb);
     (void)size;
-    prev[ins & LZMESH_PREV_MASK] = head[ms];
+    prev[ins & lzmesh_prev_pmask_tls] = head[ms];
     head[ms] = (int32_t)ins;
 }
 static inline __attribute__((always_inline)) void
@@ -38861,13 +39017,13 @@ lzmesh_h1_l1_nowin_w(int32_t *head, int32_t *prev,
                 lzmesh_u2_load_n(src + i + 2u, LZMESH_S2_MXLOAD), hb);
             uint32_t s3 = lzmesh_s2_hx(
                 lzmesh_u2_load_n(src + i + 3u, LZMESH_S2_MXLOAD), hb);
-            prev[i & LZMESH_PREV_MASK] = head[s0];
+            prev[i & lzmesh_prev_pmask_tls] = head[s0];
             head[s0] = (int32_t)i;
-            prev[(i + 1u) & LZMESH_PREV_MASK] = head[s1];
+            prev[(i + 1u) & lzmesh_prev_pmask_tls] = head[s1];
             head[s1] = (int32_t)(i + 1u);
-            prev[(i + 2u) & LZMESH_PREV_MASK] = head[s2];
+            prev[(i + 2u) & lzmesh_prev_pmask_tls] = head[s2];
             head[s2] = (int32_t)(i + 2u);
-            prev[(i + 3u) & LZMESH_PREV_MASK] = head[s3];
+            prev[(i + 3u) & lzmesh_prev_pmask_tls] = head[s3];
             head[s3] = (int32_t)(i + 3u);
         }
         for (; i < end; i++)
@@ -38960,13 +39116,13 @@ lzmesh_s2_mx_best_w(const uint8_t *src, size_t size, size_t pos,
             if (qq >= pos || qq >= size)
                 break;
             {   /* PREVDISP masked: ring step (age-rejected past window) */
-            q = prev[qq & LZMESH_PREV_MASK];
-            if (pos - qq > (size_t)LZMESH_PREV_CAP_ENTRIES)
+            q = prev[qq & lzmesh_prev_pmask_tls];
+            if (pos - qq > (lzmesh_prev_pmask_tls + 1u))
                 q = -1; /* older than window: slot may be overwritten */
         }
 #if LZMESH_MXPREF
             if (mx_deep && q >= 0) {
-                __builtin_prefetch(&prev[(size_t)q & LZMESH_PREV_MASK], 0, 0);
+                __builtin_prefetch(&prev[(size_t)q & lzmesh_prev_pmask_tls], 0, 0);
                 __builtin_prefetch(src + q, 0, 0);
             }
 #endif
@@ -39183,8 +39339,8 @@ static uint32_t lzmesh_mx_peek_first_w(const uint8_t *src, size_t size, size_t p
         if (q2 >= pos2 || q2 >= size)
             break;
         {   /* PREVDISP masked: ring step (age-rejected past window) */
-            qq = prev[q2 & LZMESH_PREV_MASK];
-            if (pos2 - q2 > (size_t)LZMESH_PREV_CAP_ENTRIES)
+            qq = prev[q2 & lzmesh_prev_pmask_tls];
+            if (pos2 - q2 > (lzmesh_prev_pmask_tls + 1u))
                 qq = -1; /* older than window: slot may be overwritten */
         }
         if (q2 >= pos)
@@ -39260,13 +39416,13 @@ lzmesh_r6_l1_mx_r0_w(const uint8_t *src, size_t size, size_t pos,
         if (qq >= pos || qq >= size)
             break;
         {   /* PREVDISP masked: ring step (age-rejected past window) */
-            q = prev[qq & LZMESH_PREV_MASK];
-            if (pos - qq > (size_t)LZMESH_PREV_CAP_ENTRIES)
+            q = prev[qq & lzmesh_prev_pmask_tls];
+            if (pos - qq > (lzmesh_prev_pmask_tls + 1u))
                 q = -1; /* older than window: slot may be overwritten */
         }
 #if LZMESH_MXPREF
         if (mx_deep && q >= 0) {
-            __builtin_prefetch(&prev[(size_t)q & LZMESH_PREV_MASK], 0, 0);
+            __builtin_prefetch(&prev[(size_t)q & lzmesh_prev_pmask_tls], 0, 0);
             __builtin_prefetch(src + q, 0, 0);
         }
 #endif
