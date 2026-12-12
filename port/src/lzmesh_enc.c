@@ -27904,7 +27904,20 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     unsigned yf = 0u; /* S-SPLITSKIP count */
     unsigned spcuts = 0u; /* S-SPLITSKIP: arms cuts */
     uint32_t tokb = 0u, lenb = 0u;
-    uint32_t *cost = NULL, *esc = NULL;
+    /* RAMESCFUSE (ramHWM R6): tok esc fused into cost hi-bits, one
+     * 4B array replaces the cost+esc 8B/token pair. Layout: bits
+     * 0-23 cost, bits 24-27 esc (tok_esc <= 10 by construction:
+     * two esc1 terms, each 0/1/5), bit 28 cost>0xFFFFFF overflow.
+     * Fill never fails (stock lazy costi>0xFFFFFF goto fail at the
+     * token's own iteration is preserved via bit 28, incl.
+     * mutation-then-fail journal semantics); the cn lookahead
+     * saturates to 0x7FFFFFFF on overflow (exact in every cn arm:
+     * S_new < 2^25 there since S resets per block and costi was
+     * validated < 2^24, so sums never wrap and >M / ==M outcomes
+     * match the raw huge cost). Journal/memo untouched: esc/cost
+     * are per-call derived scratch, never journaled or persisted
+     * (memo stores toks/blks/litrun journal only). */
+    uint32_t *fused = NULL; /* RAMESCFUSE: cost lo24 | esc<<24 | ovf<<28 */
     lzmesh_h3_jent *jbuf = NULL; /* RAMSTITCHARM B delta journal */
     size_t jn = 0u, jcap = 0u;
     int jwant = 0, jfail = 0;
@@ -27974,17 +27987,17 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         jwant = 1; /* journal litrun mutations instead of staging a copy */
     }
     b = (lzmesh_h3_blk *)malloc(cap * sizeof *b);
-    cost = (uint32_t *)malloc((n_real > 0u ? n_real : 1u)
-        * sizeof *cost);
-    esc = (uint32_t *)malloc((n_real > 0u ? n_real : 1u)
-        * sizeof *esc);
-    if (b == NULL || cost == NULL || esc == NULL)
+    fused = (uint32_t *)malloc((n_real > 0u ? n_real : 1u)
+        * sizeof *fused);
+    if (b == NULL || fused == NULL)
         goto fail;
     for (i = 0u; i < n_real; i++) {
         int nw = tk_is_new(&toks[i]) ? 1 : 0;
-        esc[i] = lzmesh_h3_tok_esc(tk_litrun(&toks[i]), tk_mlen(&toks[i]), nw);
-        cost[i] = 1u + esc[i] + tk_litrun(&toks[i])
-            + (nw ? 5u : 0u);
+        uint32_t ei = lzmesh_h3_tok_esc(tk_litrun(&toks[i]),
+                                         tk_mlen(&toks[i]), nw);
+        uint32_t ci = 1u + ei + tk_litrun(&toks[i]) + (nw ? 5u : 0u);
+        fused[i] = (ci & 0xFFFFFFu) | (ei << 24)
+            | (ci > 0xFFFFFFu ? (1u << 28) : 0u);
     }
     /* V-PINS: mid-sea arms (F1 L5 + L9 gated twin). */
     {
@@ -28030,6 +28043,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         uint32_t S_new;
         uint32_t esci, costi;
         int nwi;
+        int ovf = 0; /* RAMESCFUSE: fused cost-overflow flag */
         /* F1: continuous-spend mid-sea cuts (L5, gated). Oracle cuts
          * mid-sea when block spend hits budget (s14 blk0 [0,16385)
          * take-free; s05 blk0 cut at 1200+15177=16377 mid-sea;
@@ -28070,7 +28084,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
              * when mse entry is provably a no-op. T-cut needs
              * i==start (WA6-TGATE) and head>=9 + sea-remainder>=4096
              * (litrun>=4105); P-cut needs remain<litrun&&remain>=40
-             * or an ==litrun leg (REP SPLITMIN / WA8-PAEQ, esc[i]
+             * or an ==litrun leg (REP SPLITMIN / WA8-PAEQ, fused esc
              * precomputed == tok_esc(litrun,mlen,1) for is_new).
              * Cb>=B breaks the sea loop outright. When none can
              * fire, mse_tends content is never read (fx merge below
@@ -28091,7 +28105,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                                 && rem2 >= (size_t)LZMESH_H3_SPLITMIN)
                             || (tk_is_new(&toks[i]) && tk_mlen(&toks[i]) == 3u
                                 && rem2 >= 40u
-                                && (uint64_t)Cb2 + 1u + esc[i] + lr + 5u
+                                && (uint64_t)Cb2 + 1u + ((fused[i] >> 24) & 0xFu) + lr + 5u
                                     > (uint64_t)h2M);
                         if (!p_leg)
                             mse_skip = 1;
@@ -28341,13 +28355,16 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
             }
         }
         nwi = tk_is_new(&toks[i]) ? 1 : 0;
-        /* P17-PACK S-ESC: esc[i]/cost[i] reuse for uncut toks
+        /* P17-PACK S-ESC: fused[i] reuse for uncut toks
          * (tok_esc pure, args identical iff litrun unmutated;
          * sole mutation is the arms cut above; bed cuts=0). */
         if (!litcut) {
-            esci = esc[i];
-            costi = cost[i];
+            uint32_t fu = fused[i];
+            esci = (fu >> 24) & 0xFu;
+            costi = fu & 0xFFFFFFu;
+            ovf = (fu >> 28) & 1u;
         } else {
+            ovf = 0;
             esci = lzmesh_h3_tok_esc(tk_litrun(&toks[i]), tk_mlen(&toks[i]), nwi);
             costi = 1u + esci + tk_litrun(&toks[i]) + (nwi ? 5u : 0u);
         }
@@ -28356,7 +28373,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         if (pos_new <= pos || pos_new > size)
             goto fail;
         rem = size - pos_new;
-        if (costi > 0xFFFFFFu)
+        if (costi > 0xFFFFFFu || ovf)
             goto fail;
         S_new = S + costi;
         if (S_new < S)
@@ -28977,7 +28994,8 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         } {
             uint32_t B = h2B;
             uint32_t M = h2M;
-            uint32_t cn = cost[i + 1u];
+            uint32_t cn = ((fused[i + 1u] >> 28) & 1u) ? 0x7FFFFFFFu
+                : (fused[i + 1u] & 0xFFFFFFu); /* RAMESCFUSE: ovf saturates */
             /* WRAW16-PROV: max-arm prices first-hit (pre-lazy/
              * pre-backext) candidate at sites where it differs
              * from the final token: P=plit+7+[(plit==3)
@@ -29211,7 +29229,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 && tokb >= 9000u && tokb <= 10000u && lenb <= 1000u && tk_dist(&toks[i + 1u]) != 1u && tk_litrun(&toks[i + 1u]) >= 1u
                 && S_new + cn + 5u
                     + lzmesh_h3_tok_esc(tk_litrun(&toks[i + 1u]), tk_mlen(&toks[i + 1u]), 1)
-                    - esc[i + 1u] > M) {
+                    - ((fused[i + 1u] >> 24) & 0xFu) > M) {
                 /* exactall-wraw7 REP-FRESH: projected fresh-block cost
                  * (recents reset {1,1,1,1}) for REP-next tokens: oracle
                  * mints at REP-flip sites (sel0/1 framings, tok-synced
@@ -29353,8 +29371,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
 done:
     if (yftwin != NULL)
         *yftwin = yf | spcuts;
-    free(cost);
-    free(esc);
+    free(fused);
     if (nb == 0u) {
         free(b);
         free(jbuf);
@@ -29428,10 +29445,8 @@ done:
 fail:
     if (b != NULL)
         free(b);
-    if (cost != NULL)
-        free(cost);
-    if (esc != NULL)
-        free(esc);
+    if (fused != NULL)
+        free(fused);
     free(jbuf);
     return 0u;
 }
