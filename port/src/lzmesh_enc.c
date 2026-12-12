@@ -31,6 +31,7 @@
 #include <errno.h> /* CCA-R03: strtoull ERANGE check */
 #include <assert.h> /* CCB-U03: tk_init range asserts */
 #include <pthread.h>
+#include <sched.h> /* RAMTOKS: sched_yield in streaming stitch wait */
 #include <stdatomic.h>
 #include <time.h> /* RAM11: stitch phase timers */
 #if defined(__APPLE__)
@@ -31049,6 +31050,7 @@ typedef struct {
     size_t ntok;
     size_t off, cl;
     int ok;
+    _Atomic int ready; /* RAMTOKS: release-store by worker after parse */
 } lzmesh_r10_chunk;
 typedef struct {
     const uint8_t *src;
@@ -31058,6 +31060,7 @@ typedef struct {
     size_t nch;
     lzmesh_r10_chunk *chunks;
     _Atomic size_t next;
+    size_t next_hi; /* RAMTOKS: parse bound (streaming launch end) */
 } lzmesh_r10_job;
 /* RAM11: parallel NULL-dst measure (defined in the r11 section
  * below); returns stock-equivalent need, sets *hard_fail when
@@ -31433,9 +31436,11 @@ static void *lzmesh_r10_worker(void *arg)
     for (;;) {
         size_t ci = atomic_fetch_add_explicit(&j->next, 1u,
                                               memory_order_relaxed);
-        if (ci >= j->nch)
+        if (ci >= j->next_hi)
             break;
         (void)lzmesh_r10_parse_chunk(j, ci);
+        atomic_store_explicit(&j->chunks[ci].ready, 1,
+                              memory_order_release);
     }
     return NULL;
 }
@@ -32364,6 +32369,52 @@ static void *lzmesh_r11_vwork(void *arg)
     }
     return NULL;
 }
+/* RAMTOKS: streaming parse launch/join for the stitch walk.
+ * Launch sets the parse bound and spawns workers; the main
+ * thread then walks chunks as their ready flags land while
+ * workers parse later chunks (per-chunk slots are disjoint
+ * until the ready release-store publishes them). */
+typedef struct {
+    pthread_t th[LZMESH_MT_WORKERS_MAX];
+    int created[LZMESH_MT_WORKERS_MAX];
+    int tw;
+} lzmesh_r10_launch_t;
+static void lzmesh_r10_tile_launch(lzmesh_r10_job *job, size_t lo,
+                                   size_t hi, int workers,
+                                   lzmesh_r10_launch_t *lw)
+{
+    job->next_hi = hi;
+    atomic_store_explicit(&job->next, lo, memory_order_relaxed);
+    lw->tw = 0;
+    if (workers > 1) {
+        pthread_attr_t attr;
+        int tw;
+        pthread_attr_init(&attr);
+        (void)pthread_attr_setstacksize(&attr, (size_t)8u << 20);
+        for (tw = 0; tw < workers; tw++) {
+            lw->created[tw] = pthread_create(&lw->th[tw], &attr,
+                                             lzmesh_r10_worker, job) == 0;
+            if (!lw->created[tw])
+                break;
+        }
+        lw->tw = tw;
+        pthread_attr_destroy(&attr);
+    }
+}
+/* Join launched workers (no main-thread parse help: in the
+ * streaming stitch the main thread walks chunks as they
+ * become ready; the tw==0 case is handled by the caller
+ * running the worker inline before the walk). */
+static void lzmesh_r10_tile_join(lzmesh_r10_job *job, int workers,
+                                 lzmesh_r10_launch_t *lw)
+{
+    int tw;
+    /* stop new fetches (failure path: workers exit after the
+     * chunk in hand instead of parsing the remaining range) */
+    atomic_store_explicit(&job->next, job->nch, memory_order_relaxed);
+    for (tw = 0; tw < lw->tw && tw < workers && lw->created[tw]; tw++)
+        pthread_join(lw->th[tw], NULL);
+}
 static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                                       const uint8_t *src, size_t n,
                                       int level_bare, size_t chunk,
@@ -32418,6 +32469,7 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
         size_t want = (chunk0 != 0u && ci == 0u) ? chunk0 : chunk;
         job.chunks[ci].off = off;
         job.chunks[ci].cl = want;
+        atomic_init(&job.chunks[ci].ready, 0); /* RAMTOKS streaming */
         if (job.chunks[ci].off + job.chunks[ci].cl > n)
             job.chunks[ci].cl = n - job.chunks[ci].off;
     }
@@ -32430,39 +32482,43 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
         job.nch--;
     }
     atomic_init(&job.next, 0u);
-    if (workers > 1) {
-        pthread_t th[LZMESH_MT_WORKERS_MAX];
-        int created[LZMESH_MT_WORKERS_MAX];
-        int tw;
-        pthread_attr_t attr;
-        pthread_attr_init(&attr);
-        (void)pthread_attr_setstacksize(&attr, (size_t)8u << 20);
-        for (tw = 0; tw < workers; tw++) {
-            created[tw] = pthread_create(&th[tw], &attr,
-                                         lzmesh_r10_worker, &job) == 0;
-            if (!created[tw])
-                break;
-        }
-        pthread_attr_destroy(&attr);
-        if (tw == 0)
-            lzmesh_r10_worker(&job);
-        for (tw = 0; tw < workers && created[tw]; tw++)
-            pthread_join(th[tw], NULL);
-    } else {
-        lzmesh_r10_worker(&job);
-    }
-    for (ci = 0u; ci < job.nch && !fail; ci++)
-        if (!job.chunks[ci].ok)
-            fail = 1;
-    if (r11_tm)
-        r11_t1 = lzmesh_r11_now_ns();
-    /* Serial stitch. */
+    /* RAMTOKS: streaming stitch. Workers parse all chunks with
+     * the stock atomic work-stealing (per-chunk results are
+     * unchanged); the main thread walks chunks in order as
+     * each chunk's ready flag lands (release-store by its
+     * worker), freeing chunk toks as consumed (below), instead
+     * of joining all parses first and holding every chunk's
+     * toks until emit. Merged contents (hence output bytes)
+     * are identical; only lifetimes/overlap change. Live
+     * token bytes peak near parsed-sofar + merged_sofar
+     * (consumed chunks freed) rather than all chunks + merged.
+     * With no worker thread created (workers==1 or spawn
+     * failure) the main thread parses everything inline first,
+     * exactly as before. Workers are joined right after the
+     * walk on both success and failure paths. R11_TIME marks
+     * blur: t1 is stamped after the walk (parse overlapped
+     * it). */
+    {
+    lzmesh_r10_launch_t lw;
+    lzmesh_r10_tile_launch(&job, 0u, job.nch, workers, &lw);
+    if (lw.tw == 0)
+        lzmesh_r10_worker(&job); /* inline: all chunks ready */
+    /* Serial stitch (streaming). */
     for (ci = 0u; ci < job.nch && !fail; ci++) {
         lzmesh_r10_chunk *c = &job.chunks[ci];
         lzmesh_r10_iter it;
         size_t n_real = 0u;
         uint32_t term_run = 0u;
         memset(&it, 0, sizeof it);
+        /* RAMTOKS: stream-wait for this chunk's parse (workers
+         * fetch chunks in atomic order, so chunk ci is always
+         * in progress or done; inline mode preset all flags). */
+        while (!atomic_load_explicit(&c->ready, memory_order_acquire))
+            sched_yield();
+        if (!c->ok) {
+            fail = 1;
+            break;
+        }
         it.toks = c->toks;
         it.off = c->off;
         it.cl = c->cl;
@@ -32635,9 +32691,24 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
             loaded = 0;
         }
         }
+        /* RAMTOKS: free this chunk's toks once consumed (the
+         * walk is forward-only: extension and append above are
+         * the last reads; later chunks read only merged[] and
+         * their own toks). Bounds live chunk-tok bytes during
+         * the stitch to the unconsumed suffix instead of all
+         * chunks until emit; final cleanup is NULL-safe. */
+        free(c->toks);
+        c->toks = NULL;
         if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
             fprintf(stderr, "R10 chunk ci=%zu n_real=%zu j=%zu nm=%zu cov=%zu fail=%d term=%u\n",
                     ci, it.n_real, it.j, nm, cov, fail, term_run);
+    }
+    /* RAMTOKS: join parse workers before any cleanup touches
+     * chunk slots (on failure they may still be parsing later
+     * chunks; on success all are ready and exiting). */
+    lzmesh_r10_tile_join(&job, workers, &lw);
+    if (r11_tm)
+        r11_t1 = lzmesh_r11_now_ns();
     }
     if (!fail && nm == 0u)
         fail = 1;
@@ -32837,7 +32908,22 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                         pfail = 1;
                         break;
                     }
-                    memcpy(cands[ai_p], merged, nm * sizeof *cands[ai_p]);
+                    /* RAMTOKS: arm 1 copies arm 0 (identical
+                     * pristine bytes), then merged is released
+                     * before the concurrent splits/measures:
+                     * live token copies peak at 2 cands instead
+                     * of merged + 2 cands. A later hard failure
+                     * declines the stitch (serial block below
+                     * is skipped on merged==NULL) and the caller
+                     * falls back to its stock path. */
+                    memcpy(cands[ai_p],
+                           ai_p == 0 || cands[0] == NULL ? merged : cands[0],
+                           nm * sizeof *cands[ai_p]);
+                }
+                if (!pfail) {
+                    free(merged);
+                    merged = NULL;
+                    merged_cap = 0u;
                 }
                 if (!pfail && na_p == 2 && workers > 1) {
                     /* RAM11 C1: run the two arm splits concurrently. */
@@ -32957,7 +33043,7 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                     fprintf(stderr, "R11P done=%d pfail=%d w=%zu need=%zu\n",
                             r11_done, pfail, w, pbest_need);
             }
-            if (!r11_done) {
+            if (!r11_done && merged != NULL) {
                 int arms[2];
                 int na = 0, ai;
                 size_t best_need = 0u;
