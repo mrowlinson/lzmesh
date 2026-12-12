@@ -67,6 +67,24 @@
     LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_encode_scratch_size_ex)
 #define lzmesh_encode_ex \
     LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_encode_ex)
+#define lzmesh_encode_strict \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_encode_strict)
+#define lzmesh_decode_strict \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_decode_strict)
+#define lzmesh_stream_encode_ctx_size \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_ctx_size)
+#define lzmesh_stream_encode_init \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_init)
+#define lzmesh_stream_encode_update \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_update)
+#define lzmesh_stream_encode_finish \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_finish)
+#define lzmesh_stream_encode_pending \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_pending)
+#define lzmesh_stream_encode_error \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_error)
+#define lzmesh_stream_encode_done \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_done)
 #endif
 
 /*
@@ -107,6 +125,18 @@
  * private; chunked encodes serialize their internal pool jobs).
  * Nested/reentrant calls on one thread are unsupported (CCC-S5;
  * the API has no callbacks, so this cannot arise via the API).
+ * Fork safety: fork() outside an encode call on the forking
+ * thread is safe — the chunked pool records its owner pid and,
+ * in a child whose pid differs, lazily discards the inherited
+ * pool state (possibly-locked mutexes included) and respawns
+ * its workers on first chunked encode, with byte-identical
+ * output in parent and child. Forking while an encode is in
+ * flight on another thread leaves no pool hang in the child
+ * (same reinit), but everything else about that moment is
+ * undefined as with any library: locks held by the threads
+ * that do not exist in the child, their TLS, and any workspace
+ * they were using are gone — only "the child's next encode
+ * does not hang on pool state" is guaranteed.
  * Stack: encode may use up to ~400KB on some inputs (measured worst
  * static nesting); call it on threads with at least 512KB stacks
  * (1MB+ recommended). Decode stack use is small (<64KB).
@@ -149,6 +179,37 @@ size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
                         unsigned max_workers);
 
 /*
+ * Strict caller-scratch encode (RAMAPI): like lzmesh_encode_ex,
+ * but the caller scratch block is the ONLY allocation source.
+ *   - scratch==NULL or scap < lzmesh_encode_scratch_size_ex(n,
+ *     level, max_workers): returns 0 before dst is touched.
+ *   - Mid-call exhaustion (the query is a calibrated bound; a
+ *     token-denser input or allocator fragmentation can exceed
+ *     it) returns 0 and never mallocs: any strict refusal during
+ *     the call converts the result to 0 even if a decline path
+ *     produced bytes. Grow scap (e.g. x1.5) and retry, or choose
+ *     lzmesh_encode_ex explicitly as the opt-in malloc-fallback
+ *     path. After a 0 return dst may hold partial writes (the
+ *     lzmesh_encode rule); after the pre-check 0 it is untouched.
+ *   - Success bytes are identical to lzmesh_encode_ex with NULL
+ *     scratch (same n/level/max_workers). Scratch bytes are
+ *     unspecified on return; the block may be reused immediately,
+ *     including after a 0 return (reuse-after-error is safe).
+ *   - Zero library mallocs on every path, including failures.
+ *     Scoping: the MT pool may be spawned once per process by a
+ *     chunked (>=8MiB) call with max_workers>1 (libc-owned thread
+ *     stacks, no library allocation); max_workers=1 never spawns
+ *     it. Thread contract: one scratch block serves one call at a
+ *     time; concurrent calls need distinct blocks (as encode_ex).
+ *     A block must not be shared concurrently, and nested calls
+ *     on one thread remain unsupported.
+ */
+size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
+                            const uint8_t *src, size_t n, int level,
+                            void *scratch, size_t scap,
+                            unsigned max_workers);
+
+/*
  * Decode src[0..src_size] into dst[0..dst_capacity].
  * scratch may be NULL or point to at least lzmesh_decode_scratch_size().
  * S4: a non-NULL scratch is honoured as a 65536-byte workspace
@@ -171,6 +232,100 @@ size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
 size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch);
+
+/*
+ * Strict caller-scratch decode (RAMAPI): scratch (at least
+ * lzmesh_decode_scratch_size() bytes) is the only allocation
+ * source. NULL or undersized scratch returns 0 before dst is
+ * touched; exhaustion also returns 0 and never mallocs (at the
+ * full queried size exhaustion cannot happen: simultaneous
+ * Huffman buffers are ceiling-bounded below it). Success bytes
+ * identical to lzmesh_decode; all other decode rules (partial
+ * prefix on truncation, silent-prefix on small dst) unchanged.
+ * Scratch reusable immediately, including after a 0 return.
+ * One block serves one call at a time (thread contract as
+ * lzmesh_encode_strict). Opt-in malloc fallback: lzmesh_decode
+ * with NULL scratch.
+ */
+size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
+                            const uint8_t *src, size_t src_size,
+                            void *scratch, size_t scap);
+
+/*
+ * Bounded-window streaming encode (RAMAPI): feed input in any
+ * chunk sizes, emit one chunk-framed stream incrementally.
+ * Retention is bounded by the window parameter W (history)
+ * plus one internal segment S (256KiB..4MiB, derived from W)
+ * plus one segment of output staging — all inside the caller
+ * ctx block; stream length does not grow retention. Segment 0
+ * uses stock whole-segment semantics; later segments use the
+ * proven non-first chunk semantics (dictionary priming from
+ * the retained history tail, prime capped exactly as the MT
+ * chunked driver caps it), END stripped per segment and one
+ * final END at finish, so the emitted stream decodes with
+ * lzmesh_decode and with Apple's decoder. Output may exceed
+ * the whole-stream encode (and Apple's) on inputs whose
+ * repeats fall beyond the retained window (far-repeat pool /
+ * long-period shapes): W is the size/retention knob, and the
+ * next section / docs/API.md quantify the tradeoff per W.
+ * Effective reach saturates at segment+prime <= ~8MiB for
+ * W above that (prime cap), so larger W does not keep
+ * improving size. Thread contract: one ctx is driven by one
+ * thread at a time; distinct ctxs may run concurrently.
+ */
+struct lzmesh_stream_ctx;
+typedef struct lzmesh_stream_ctx lzmesh_stream_ctx_t;
+#define LZMESH_STREAM_WINDOW_MIN ((size_t)256u << 10)
+#define LZMESH_STREAM_WINDOW_MAX ((size_t)32u << 20)
+#define LZMESH_STREAM_ERR_NONE 0
+#define LZMESH_STREAM_ERR_STATE 1
+#define LZMESH_STREAM_ERR_ARG 2
+#define LZMESH_STREAM_ERR_INTERNAL 3
+#define LZMESH_STREAM_ERR_FAR_LOSS 4
+/* Opt-in: refuse (ERR_FAR_LOSS) when the sampled far-repeat
+ * profile predicts the bounded window loses to a whole-stream
+ * encode; see docs/API.md for the measured predictor. */
+#define LZMESH_STREAM_FLAG_REFUSE_FAR_LOSS 0x1u
+/* Bytes of caller storage for a stream ctx (0 = invalid level,
+ * window outside [MIN,MAX], or unknown flags). Storage must be
+ * 16-byte aligned (malloc satisfies this). */
+size_t lzmesh_stream_encode_ctx_size(int level, size_t window,
+                                     unsigned flags);
+/* Initialise ctx over caller storage of ctx_size bytes (larger
+ * is accepted). Returns 1 on success, 0 on invalid arguments. */
+int lzmesh_stream_encode_init(lzmesh_stream_ctx_t *ctx,
+                              size_t ctx_size, int level,
+                              size_t window, unsigned flags);
+/* Feed src[0..src_len]; write any completed output into
+ * dst[0..dst_capacity] (dst may be NULL iff capacity is 0).
+ * Returns bytes written, or (size_t)-1 on error (sticky; query
+ * lzmesh_stream_encode_error). *consumed_out (when non-NULL)
+ * receives the input bytes accepted into the ctx by this call:
+ * with a small dst the call may accept less than src_len
+ * (staged output not yet drained blocks further input), and
+ * the caller must advance by exactly *consumed_out. When
+ * consumed_out is NULL the caller asserts dst drains every
+ * staged segment (dst_capacity >= pending + seg staging), and
+ * short acceptance is then the caller's own contract break.
+ * Deterministic: same level+W+input bytes give identical
+ * output regardless of feed chunking. */
+size_t lzmesh_stream_encode_update(lzmesh_stream_ctx_t *ctx,
+                                   uint8_t *dst, size_t dst_capacity,
+                                   const uint8_t *src, size_t src_len,
+                                   size_t *consumed_out);
+/* Encode the final partial segment and append the stream END.
+ * Returns bytes written, or (size_t)-1 on error. May be called
+ * again to drain pending output (or the END byte) into a
+ * larger dst; returns 0 when dst fills before completion.
+ * After lzmesh_stream_encode_done() it returns 0. */
+size_t lzmesh_stream_encode_finish(lzmesh_stream_ctx_t *ctx,
+                                   uint8_t *dst, size_t dst_capacity);
+/* Staged bytes not yet drained (segment output + pending END). */
+size_t lzmesh_stream_encode_pending(const lzmesh_stream_ctx_t *ctx);
+/* Sticky error code (LZMESH_STREAM_ERR_*), 0 = none. */
+int lzmesh_stream_encode_error(const lzmesh_stream_ctx_t *ctx);
+/* 1 once the final END byte has been written to dst. */
+int lzmesh_stream_encode_done(const lzmesh_stream_ctx_t *ctx);
 
 /* Scratch sizes. Decode scratch is level-independent. */
 size_t lzmesh_encode_scratch_size(int level);

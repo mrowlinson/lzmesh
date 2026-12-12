@@ -340,9 +340,9 @@ int main(void)
 		}
 		free(oob);
 		t_pass("cli dec small-env prefix");
-		/* 5. dec env 0 -> walk-sized full (0 treated as unset; the
-		 * M17 "0 -> 1024 fallback" note reads as the computed-cap-0
-		 * path, unobservable here: binary emits full 2048B). */
+		/* 5. dec env 0 -> computed-cap-0 -> 1024 fallback prefix
+		 * (CCD-ERR6: valid 0 is env_set with env_cap 0; cap==0
+		 * falls back to 1024 before decode). */
 		if (!write_file("results/clitest/raw.bin", raw, 2048)) {
 			t_fail("cli setup", "cannot write 2048B input");
 			goto cli_done;
@@ -359,16 +359,16 @@ int main(void)
 			 CLI);
 		rc = run_exit(cmd);
 		oob = read_file("results/clitest/dec.bin", &on);
-		if (rc != 0 || !oob || on != 2048 || !all_a(oob, 2048)) {
+		if (rc != 0 || !oob || on != 1024 || !all_a(oob, 1024)) {
 			char d[96];
 
 			snprintf(d, sizeof(d), "rc=%d outlen=%lu", rc,
 				 (unsigned long)(oob ? on : 0));
-			t_fail("cli dec env0 walk-full", d);
+			t_fail("cli dec env0 1024-fallback", d);
 			free(oob);
 		} else {
 			free(oob);
-			t_pass("cli dec env0 walk-full");
+			t_pass("cli dec env0 1024-fallback");
 		}
 		/* 6. giant-ds mutant via CLI: 1536B prefix rc=0 (P0 proof). */
 		gn = forge_giant(giant, DS_R3);
