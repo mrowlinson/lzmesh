@@ -2574,6 +2574,11 @@ typedef struct lzmesh_mt_job {
                     * every boundary on a stop); 0 = uniform chunk */
     int level_full;
     int level_bare;
+    size_t prime_all; /* POOLSTITCH cls=4: non-first prime cap
+                       * override (0 = stock prime_cap); prime =
+                       * min(off, prime_all). e05/e09 finder tables
+                       * are chunk-sized (hb from cl), so the stock
+                       * transient guard stays accurate. */
     lzm_ws_hdr_t *ws; /* S4: borrowed workspace for pool workers */
     size_t nch;
     uint8_t **bufs;
@@ -2711,7 +2716,8 @@ static size_t lzmesh_mt_encode_one(lzmesh_mt_job *j, size_t ci,
         w = lzmesh_encode_whole(buf, cap, j->src + off, cl, NULL,
                                 j->level_full);
     } else {
-        size_t pmax = lzmesh_mt_prime_cap(j->level_bare, j->chunk);
+        size_t pmax = j->prime_all != 0u ? j->prime_all
+            : lzmesh_mt_prime_cap(j->level_bare, j->chunk);
         size_t prime = off < pmax ? off : pmax;
         lzmesh_mt_nonfirst = 1;
         lzmesh_mt_prime_len = prime;
@@ -3536,14 +3542,29 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
             *cls_out = 2;
         return n;
     }
-    /* READJ12 cls=4: fragment-pool inputs route whole-stream at
-     * e05/e09 (detector doc above). e01 stays chunked (measured
-     * -682KiB vs Apple there); e00 untouched (clean). */
+    /* READJ12 cls=4: fragment-pool inputs at e05/e09 (detector doc
+     * above). e01 stays chunked (measured -682KiB vs Apple there);
+     * e00 untouched (clean). POOLSTITCH: chunked MT with full-prefix
+     * prime (dispatch sets job prime_all; READJ12 routed whole:
+     * -5467/-8942B vs Apple but ST 69ms vs MT 41ms @16MiB). Large
+     * chunks (n/2, cap 8MiB): census pool 16MiB = 2 chunks, residual
+     * vs whole +262/+227B (per-chunk emit restart only; all fragment
+     * matches reachable via prime), wall 40/45ms < whole 68/67ms.
+     * Detector/thresholds unchanged; whole route remains the fallback
+     * via LZMESH_MT_DISABLE and every non-cls4 path. */
     if ((level_bare == 5 || level_bare == 9)
         && lzmesh_mt_pool_frag(src, n)) {
         if (cls_out != NULL)
             *cls_out = 4;
-        return n;
+        chunk = n / 2u;
+        if (chunk < cmin)
+            chunk = cmin;
+        if (chunk > (size_t)(8u << 20))
+            chunk = (size_t)(8u << 20);
+        chunk = (chunk / (size_t)LZMESH_MT_SNAP) * (size_t)LZMESH_MT_SNAP;
+        if (chunk < cmin)
+            chunk = cmin;
+        return chunk;
     }
     chunk = n / 32u;
     if (chunk < cmin)
@@ -3612,7 +3633,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
                                        const uint8_t *src, size_t n,
                                        int level_full, int level_bare,
                                        size_t chunk, size_t chunk0,
-                                       int workers) {
+                                       int workers, size_t prime_all) {
     lzmesh_mt_job job;
     size_t i, total, pos;
     memset(&job, 0, sizeof job);
@@ -3622,6 +3643,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     job.chunk0 = chunk0;
     job.level_full = level_full;
     job.level_bare = level_bare;
+    job.prime_all = prime_all;
     job.ws = lzm_ws_cur; /* S4: workers borrow the active workspace */
     if (chunk0 != 0u && chunk0 < n)
         job.nch = 1u + (n - chunk0 + chunk - 1u) / chunk;
@@ -3885,6 +3907,7 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
     size_t chunk0 = 0u; /* READJ4: e00 stop-aligned first chunk */
     int level_bare, workers;
     int stitch_want = 0; /* RAM11 C2: internal per-class un-route */
+    size_t prime_all = 0u; /* POOLSTITCH cls=4 full-prefix prime */
     unsigned long long ew;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
@@ -3951,6 +3974,14 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             if (lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u)
                 fprintf(stderr, "R11CLS lvl=%d cls=%d mean=%u gcd=%zu want=%d\n",
                         level_bare, cls, mean_pm, gcd_d, stitch_want);
+            /* POOLSTITCH cls=4: chunked MT (geometry2 chunk) with
+             * full-prefix prime capped at 16MiB; chunked-driver
+             * decline (0) falls back whole below as before. Stitch
+             * measured slower than whole at full prime (96ms vs
+             * 74ms e05 @16MiB) -- not used here. */
+            if (cls == 4 && chunk != 0u && chunk < src_size)
+                prime_all = src_size < (size_t)(16u << 20)
+                    ? src_size : (size_t)(16u << 20);
             if (stitch_want)
                 chunk = lzm_geo_shape(src_size, level_bare, &chunk0);
         }
@@ -4019,9 +4050,19 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
                                        NULL, level);
     }
-    return lzmesh_mt_encode_chunked(dst, dst_capacity, src, src_size,
-                                    level, level_bare, chunk, chunk0,
-                                    workers);
+    {
+        size_t cw = lzmesh_mt_encode_chunked(dst, dst_capacity, src,
+                                            src_size, level, level_bare,
+                                            chunk, chunk0, workers,
+                                            prime_all);
+        /* POOLSTITCH: cls=4 chunked decline falls back to the
+         * READJ12 whole-stream route (bytes preserved, never a
+         * new failure mode for the class). */
+        if (cw == 0u && prime_all != 0u)
+            return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
+                                       NULL, level);
+        return cw;
+    }
 }
 
 size_t lzmesh_encode_scratch_size(int level) {

@@ -1,80 +1,93 @@
-# DOCSFIX — stale public docs corrected to current gates (1.0.6)
+# POOLSTITCH — MT path for fragment-pool class (cls=4), kill whole-route trade
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/docsfix/wt/r`,
-  branch `lanes/docsfix` off `7afc21cf3`. Docs commit `49b621eda`.
-- Current gates stated everywhere: (1) encoded size <= Apple per
-  file/level, (2) extraction identical under both decoders.
-  Evidence: census-v2 at `7afc21cf3` — 564 cells, viols 0,
-  dualfail 0, fullfail 0 (`summary-v2-final.json`; harness
-  `run_census2.py` + `batch_driver` in lane evidence at
-  `/Volumes/NVME/lzmesh-cleanroom-ws/evidence/lane-reports/`,
-  not shipped in tree — noted in docs).
-- Gates run: grep sweep clean (remaining byte-identity hits are
-  historical/R28-scoped or corpus self-checks); `make test`
-  ROOT-TEST-GREEN (BUILDDIR scratch); `export.sh 49b621eda`
-  exit 0, 142 files, tree-sha256
-  `4525fa6036572be87688b9f63d93a55f9bdf0fc505c33c17fff87e77d5591631`.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/poolstitch/wt/r`, branch
+  `lanes/poolstitch` off `7afc21cf3`. Scratch: lane scratch only
+  (TMPDIR=`.../poolstitch/tmp-api-tmp`; builds under WT `build/`).
+- Foreground only. Detector thresholds, decoder, API: untouched.
+  READJ12 whole-route kept as fallback (chunked decline -> whole, and
+  `LZMESH_MT_DISABLE=1`).
 
-## Per-file claim fixes (23 stale claims, 11 files)
+## Verdict: SHIP (a) — chunked MT + full-prefix prime for cls=4
 
-1. `port/README.md` (8): title "bit-exact" claim; intro "proven by
-   encode byte-identity … 15792 … no cross-decoder battery";
-   "Byte-exactness claim 15792/15792" present-tense section; tier
-   list (full/holdout/fresh/large/WA/waraw) present tense;
-   fresh-slice NOT-covered framing; perf tables reading as current
-   standings (now framed R28/R27-tip records, current-tip vs Apple
-   TBD); byte note 9/12 present tense (now R27/R28-scoped); PGO
-   byte-identity present tense (now R28 past record). New current
-   section states both gates, census-v2 564/0/0/0 + harness note,
-   pool e05/e09 whole-route trade (71.5 vs 15.7 ms e05, 71.8 vs
-   20.8 ms e09 @16MiB ≈4.4x/3.5x, readj12 `57cbbdf6e`), ST-vs-Apple
-   TBD; 15792 battery moved under "Historical: 1.0.5-era (pre-pivot)".
-2. `port/CHANGELOG.md` (3): "versioning OPEN, no version claimed"
-   framing → header-macro truth (1.0.6); [Unreleased] Tier-A
-   byte-exact framing → pivot note (history, not tip claim); added
-   [1.0.6] 2026-12-11 entry (gates pivot, census-v2, RAM merges
-   perfRAM1–11/perfS4/prevdisp, MT stitch perfRAM10/11 + perfST1,
-   cleanliness ccimpldead/ccimplsafety/ccdupdec/ccdupenc/
-   ccimplineff/cchyg1/cchyg2/cctests/ccfix1–3, readj3–12 census
-   fixes; pool + sparse trades sourced, ST-vs-Apple TBD) with
-   commit refs. Older dated entries left as history.
-3. `port/BUILD.md` (2): 2026-09-19 baselines framed historical +
-   current gates pointer; `make full` FAIL-on-ENC_DIFF present
-   framing superseded (ENC_DIFF passes when <=Apple + dual-decode).
-4. `port/RELEASE-CHECKLIST.md` (2): gate 4 zero-divergence /
-   findings-empty → size+dual-decode gates (ENC_DIFF rows may pass);
-   gate 5 zero-tolerance/findings-empty → same gates + census-v2.
-5. `port/docs/API.md` (1): `LZMESH_VERSION_*` block 1.0.5 → 1.0.6.
-6. `port/docs/BUILD.md` (2): "until lanes land make fails" →
-   sources present, version 1.0.6; `make unit` "(35 tests)" count
-   dropped (unverified at tip).
-7. `port/docs/TESTING.md` (1): verdict "any divergence row blocks"
-   → size-violation/dual-decode blockers + census-v2 evidence;
-   old rule marked superseded pre-pivot.
-8. `port/docs/PERF.md` (1): record note — tables are dated
-   pre-pivot records, current-tip ST-vs-Apple TBD, pool trade cited.
-9. `port/docs/RELEASING.md` (1): current version 1.0.6 (header)
-   stated; publication identity items remain OPEN as before.
-10. `port/docs/README.md` (1): "(stub until lanes land)" → header
-    is live API at 1.0.6.
-11. `port/docs/SPEC-S9CR.md` (1): framing note — 2026-09-22
-    pre-pivot spec record; byte-identity clauses describe that
-    program, current gates per README. Clauses themselves untouched.
+Pool 16MiB census cell, production path (default env):
 
-Checked, no change needed: `port/bench/README.md` (`--check`
-byte-identity is corpus self-consistency, still true);
-`port/docs/CLEANROOM-LOG.md` (append-only history, no present-tense
-claim); `port/docs/DERIVATION.md` (no byte/version claims found).
+| level | Apple | whole (tip) | shipped MT | shipped vs Apple | shipped vs whole |
+|---|---|---|---|---|---|
+| e05 | 1886000 | 1880533 (-5467) | 1880795 | **-5205** | +262 |
+| e09 | 1884603 | 1875661 (-8942) | 1875888 | **-8715** | +227 |
 
-## Out of scope, flagged (not edited)
+Wall (in-process ABBA, 9 reps alternating, median): e05 MT 40.6ms vs
+whole-ST 68.6ms (0.59x); e09 MT 45.1ms vs 68.7ms (0.66x). Both gates
+pass: <= Apple AND MT < whole. Residual vs whole (+262/+227) is
+per-chunk emit restart at the single 8MiB boundary; all fragment
+matches are reachable via prime.
 
-- `port/include/lzmesh.h` comment block (lines 33–42) still narrates
-  "Release version 1.0.5 … every previously-gated cell is
-  byte-identical" while macros read 1.0.6. Code file — docs-only
-  brief; parent may want a comment-only follow-up.
-- WT-root `README.md` / `RELEASE-NOTES.md` carry the same 1.0.5
-  byte-exact headline; outside `port/` scope of this lane.
-- `port/DECISIONS.md`, `port/WAVES.md`: historical logs, not in
-  brief file list; left intact.
+## Approach evaluation (data first, losers dropped)
 
-DOCSFIXDONE files=11 stale_claims_fixed=23 export_ok=yes
+Baseline reproduced exactly (tip): chunk2M stock-prime e05 1903977
+(+17977 vs Apple), e09 1899747 (+15144); stitch +16791/+13888;
+chunk4M stock +4992/+2051; whole -5467/-8942.
+
+- **(a) Enlarged prime (WINNER).** Env probes on tip binary
+  (`LZMESH_MT_CHUNK` + `LZMESH_MT_PRIME_MAX/REL`), sizes e05/e09:
+  chunk2M+fullprime 1881775/1876845 (35.0/33.8ms in-process);
+  chunk4M+fullprime 1881079/1876176 (**27.6/29.8ms**, fastest);
+  chunk6M+fullprime 1880920/1876016 (30.3/34.8ms);
+  chunk8M+fullprime 1880795/1875888 (40.4/44.5ms, smallest residual).
+  Prime-cap sweep at chunk4M: prime<=4M +10459/+10993 vs whole,
+  <=6M +4350/+4911, <=8M +1761/+2418, <=12M +546/+515 (= full).
+  Shipped geometry: chunk = clamp(n/2, cmin, 8MiB) snapped 256KiB
+  (16MiB -> 2 chunks), prime cap = min(n, 16MiB). 8MiB cap bounds
+  boundary-restart residual on large inputs while keeping wall
+  margin >=1.5x: pool-32MiB variant prodMT 83.4ms vs whole 170.3ms.
+- **Stitch + full prime (REJECTED, slower-but-smaller).** Size best
+  (+77/+79 vs whole at chunk4M) but wall 96.7/72.9ms vs whole
+  74.5/64.8ms (same ABBA run) — fails time gate. Not shipped.
+- **(b) Global fragment index / gathered prime (NOT BUILT).**
+  Prescan-indexed non-contiguous prime needs per-position dist
+  remap inside u37 parse/emit (token dists are virtual-buffer
+  relative). (a) already passes both hard gates with 5-9KB Apple
+  margin; surgery risk not justified. Revisit only if a >16MiB
+  pool cell ever threatens the Apple margin.
+- **(c) Per-chunk preferred-lag tables (NOT BUILT).** Parsers have
+  no lag-hint API; feeding lags = prime by another name. Subsumed
+  by (a).
+
+Robustness (non-census pool variants, shipped path): 8MiB seed777
+e05/e09 deltaWhole +101/+158, deltaApple -2218/-5281; 16MiB seed4242
++55/+198, -4031/-14428; 32MiB seed777 +1723/+2031 vs whole but
+-8024/-20954 vs Apple (margin grows with n).
+
+## Prototype (only src change: port/src/lzmesh_enc.c, +50/-9)
+
+1. `lzmesh_mt_geometry2` cls=4: returns chunked geometry
+   clamp(n/2, cmin, 8MiB) instead of `n` (was whole-route).
+   `lzmesh_mt_pool_frag` detector + thresholds unchanged.
+2. `lzmesh_mt_job.prime_all` (0 = stock): non-first prime =
+   min(off, prime_all) in `lzmesh_mt_encode_one`.
+3. Dispatch: cls==4 sets prime_all = min(src_size, 16MiB), threads
+   it through `lzmesh_mt_encode_chunked` (new param); chunked
+   decline (0) for cls=4 retries `lzmesh_encode_whole` (READJ12
+   bytes). Stock transient guard unchanged: e05/e09 finder tables
+   are chunk-sized (hb from cl), prime span adds no sized alloc.
+
+## Gates
+
+- Census-v2: batch_driver binary absent on this host; replica
+  (same generators/manifest as `run_census2.py`, port_cli +
+  oracle_probe subprocesses, dual = cross-decode both ways,
+  full = self-decode both sides): **564 cells, viols=0,
+  dualfail=0, fullfail=0**. Pool e05 -5205, e09 -8715 vs Apple.
+- Determinism: workers 1 vs 8 byte-identical 15/15 cells
+  (pool/words/mixed/runs/per64k-16MiB x e01/e05/e09). Roundtrip
+  pool e05/e09 OK.
+- `make test`: ROOT-TEST-GREEN.
+- Byte-identity vs tip (`7afc21cf3` build, stash-compare): 34/36
+  neighbor cells identical (words/mixed/longrep/per64k/runs/
+  sparse/inc/dense4-16MiB x e00-e09); diffs are exactly pool
+  e05/e09 (the intended route change).
+- ABBA wall: see table above (prodMT vs wholeST, 9 reps).
+
+No decoder/API changes. Only intended byte changes: pool-class
+e05/e09 outputs (1880533->1880795, 1875661->1875888), still
+<= Apple with >=5.2KB margin, at 0.59x/0.66x whole-ST wall.
