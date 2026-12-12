@@ -226,6 +226,102 @@ if worst-case/owned-heavy throughput becomes a goal.
   under `tmp/verify-p9-air/p9-{t2confirm,w7}/`; all cmp files
   reproduce byte-identically from committed TSVs.
 
+## Results — compiler flags (PERFBUILD lane, 2026-12-11)
+
+Question: does any compiler-flag change vs the stock
+`-O2 -std=c11 -Wall -Wextra` (port/Makefile `CFLAGS`) buy >= 2%
+median encode+decode time with byte-identical output?
+
+Variants measured (all `-std=c11 -Wall -Wextra -Iinclude` plus):
+`-O3`, `-O2 -flto`, `-O3 -flto`, PGO (`-O2` + `-fprofile-instr-use`,
+trained per the Makefile `pgo` pipeline plus generated 9 MiB shapes
+and unit-vector inputs), `-O2 -march=native`, `-O2 -fno-strict-aliasing`,
+`-O2 -fstrict-aliasing`, `-O2 -fomit-frame-pointer`.
+
+Method: in-process timing (`bench/bench.c` for < 8 MiB shapes;
+lane `flagbench` harness, same TSV schema, for 9 MiB shapes with
+`lzmesh_encode_ex` workers=1 (ST) and workers=8 (MT)). Interleaved
+ABBA-style variant order (rotated orders over 8 rounds, plus tight
+pairwise A/B/A/B windows vs `-O2`), medians per cell
+(file x level 0/1/5/9 x enc/dec). Ship bar: >= 2% median gain,
+byte-identical encode output, no portability break for the
+default target. Host: Mac Studio, Apple M5 Max (18 cores),
+Apple clang 21.0.0, arm64. Load during measurement was heavy
+(load1 10-21, shared box); zeros-64k cells sit at the timer
+floor and are excluded from verdicts. One early MT rotation
+window was discarded: its ST-decode rows disagreed with the
+ST window for the same binaries (window artefact under falling
+load), which the pairwise windows then replaced.
+
+Median delta vs `-O2` baseline (negative = faster):
+
+| Variant | ST corpus | ST 9 MiB | MT 9 MiB (pairwise pooled) |
+|---------|-----------|----------|----------------------------|
+| `-O3` | -0.5% | -1.3% | -2.6% |
+| `-O2 -flto` | +3.3% | +0.7% | n/m (see text) |
+| `-O3 -flto` | +6.7% | -0.1% | -0.5% |
+| PGO (`-O2` base) | -7.0%* | -0.2% | -1.2% |
+| `-march=native` | +0.2% | -2.1% | +0.3% |
+| `-fno-strict-aliasing` | +1.3% | +0.7% | n/m |
+| `-fomit-frame-pointer` | +7.2%* | +0.5% | n/m |
+
+\* small-corpus µs-scale cells; inconsistent across windows
+(PGO ST 9 MiB windows: -0.2%; do not quote the -7.0%).
+
+Pooled pairwise windows vs `-O2` for `-O3`: ST -0.90%
+(40 cells), MT -2.56% (24 cells; three windows -3.29%, -0.44%,
+-2.60%), overall -1.23% (64 cells). Below the 2% ship bar
+overall; the MT-only gain does not carry the ST rows.
+
+Verdict: ship nothing. Default flags stay
+`-O2 -std=c11 -Wall -Wextra -Iinclude`. Notes per variant:
+
+- `-O3`: ~1% overall here (MT ~2.6%, ST ~0.9%), lib +19% size.
+  Re-measure on a quiet box before revisiting; embedders may
+  still pick `-O3` deliberately. No byte-output change and no
+  unit-test breakage observed (below), so no UB signal.
+- LTO: no gain (ST 9 MiB +0.7% / -0.1%; pairwise MT `-O3 -flto`
+  -0.5%). Apple clang has no `-ffat-lto-objects`; `-flto`
+  objects are bitcode-only wrappers, so a default-LTO
+  `liblzmesh.a` would only link with `-flto` at the final
+  link — a portability break for embedders. Not shipped.
+- PGO: re-measured ~0% ST / ~-1% MT on this tree under load.
+  The existing opt-in `make pgo` target stays as-is (default
+  off); earlier uplift claims in this file predate it.
+- `-march=native`: ~0% (arm64 codegen identical size to `-O2`;
+  NEON paths are runtime-gated). Measure-only by policy;
+  never a default (breaks redistribution to older arm64).
+- Strict aliasing: explicit `-fstrict-aliasing` is identical
+  to baseline (it is the `-O2` default); `-fno-strict-aliasing`
+  is ~1% slower and changes no output bytes. No aliasing-UB
+  signal: `-O3`, `-O3 -fno-strict-aliasing`, and `-O2` builds
+  all encode byte-identically (below).
+- `-fomit-frame-pointer`: no-op at `-O2` on arm64 (frame
+  pointer already omitted); no gain.
+
+Byte-identity gate (all variants): encoded bytes compared
+against the `-O2` build over 32 inputs (pinned bench corpus,
+generated rand/text/mixed/periodic shapes, unit-vector inputs)
+x 4 levels = 128 outputs, sha256: 0 differences for every
+variant, including `-O3`, `-O3 -fno-strict-aliasing`, LTO, PGO,
+and `-march=native`. Unit suite (60 test binaries) green
+against `-O2`, `-O3`, `-O3 -flto`, PGO, and `-O3
+-fno-strict-aliasing` libraries. Caveat: the `census2` corpus
+proper lives outside this tree; the gate above uses the
+in-tree corpus + generated shapes + unit vectors as proxy.
+
+Scope note: library consumers compile `src/*.c` themselves;
+Makefile flags govern the in-tree CLI/tests/bench builds and
+serve as copyable defaults for embedders. A flag win here
+would not have changed library-consumer binaries unless they
+copy these flags.
+
+Provenance — PERFBUILD runs: 2026-12-11, lane branch
+`lanes/perfBUILD` off `7afc21cf3`, Mac Studio M5 Max,
+Apple clang 21.0.0 (clang-2100.4.1.1), arm64-apple-darwin27.2.0.
+Raw TSVs + harness retained in lane scratch; medians above
+recompute from them.
+
 ## Placeholders
 
 None left for baseline scope. Future work (not this lane):
