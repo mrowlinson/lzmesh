@@ -1,116 +1,171 @@
-# PERFP27 — skip p27 online parse when it provably declines
+# PERFF1 — F1 fixpoint iteration economics: ship cap 24->12 (L5 wa103)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfP27/wt/r`, branch
-  `lanes/perfP27` off `d08a8b6d9`. Scratch + TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfP27/tmp-api-tmp/`
-  (harness/: bench.c ABBA tip-vs-new, gen*.py corpora, equiv scripts;
-  census2 inputs generated there, batch_driver built from WT sources).
-- Machine: Apple M5 Max, load 9-38 during measurement (other lanes) —
-  ABBA interleaving throughout; rounds quoted are interleaved medians.
-- Change: one function `lzmesh_p27_will_decline` in
-  [port/src/lzmesh_enc.c](port/src/lzmesh_enc.c) (+89/-1 incl. consult
-  sites), consulted only where the online arm was already selected
-  (`want_p27` in `lzmesh_u37_build`, and `lzmesh_r10_parse_chunk0_L5`).
-  `LZMESH_P27_FORCE=1` keeps its meaning (predictor never fires).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfF1/wt/r`, branch
+  `lanes/perfF1` off `d08a8b6d9`. Scratch (all outputs):
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfF1/tmp-api-tmp/`
+  (harness/: `mapping.py`, `caprun.py`, `abba.py`, `batch_driver.c`,
+  `census_regen.py`, instrumented copies `enc_inst*.c`).
+- Scope honored: F1 fixpoint loop only (`lzmesh_u37_build` in
+  `port/src/lzmesh_enc.c`). No decoder/API/detector-threshold changes.
+- Ship: one line — L5 wa103 iteration cap `24 -> 12`. All other caps
+  unchanged (L5 non-wa103 base 6 + wave-to-40, L1 wa103 6, else 2).
+  Iterations >=6 are unscored (scored pool `LZMESH_WA103_MAXIT=6`):
+  cutting them only switches the outcome from converged framing to
+  the existing `!conv` fallbacks (spendfix rescue, then keep-best,
+  then pass-1 fail-safe).
 
-## 1) Instrumentation: where online is attempted, why it declines, cost
+## Iteration economics (mapped)
 
-Online attempt sites (level 5 only): `lzmesh_u37_build` dispatch
-(`want_p27 = level==5 && f1_on && lzmesh_p27_want_online`, rep4-stride16
-first-256KB gate <0.58, size>=256KB) -> `lzmesh_p27_build_online`;
-MT chunk0: `lzmesh_r10_parse_chunk0_L5` -> `lzmesh_r10_chunk0_online`.
-Temporary env-traced build (removed before ship) logged per attempt:
-outcome, attempts, ntok/nb/fail, phase ns (online parse / wa103 /
-h3_multi). Decline sites inside `lzmesh_p27_build_online`:
+Method: instrumented copy of tip `lzmesh_enc.c` (scratch only; sizes
+verified byte-identical to release base on every mapped cell) timing
+each iteration's reparse / shipped-score / split / rawflags-probe and
+scoring every iteration offline. Beds: 47 custom mixed-family files
+(words/inc halves, reversed, 64K-interleaved, desert 64K..4M inserts,
+zip synthetics; 256K-64M) + census2 inputs >=256K, ST, e05 primary
+(100 cells) + e01/e09 controls on heavy cells.
 
-| reason | predicate | where |
-|---|---|---|
-| 3 fail | `p23_parse_L5_online` sets `ctx->fail` (`p23_eval_sea` returns 2: sea rollback `sea_iter>6` or sea-eval reject), ntok=1, nb=0 | inc 256K-1M, mixedseg>=1M, mixed-4M (FORCE1) |
-| 12 tier2 | `lzmesh_h3_multi` measure: `!lzmesh_u3_tier2_keep(outpos,size)`, outpos>size (RAW blocks bs+5 each) | inc >=4M (after guard att2) |
-| 4 nb==1 | `nb==1` at parse end | runs (all sizes), sparse <=1M (FORCE1) |
-| 13 repbad | REP-take recents mismatch in `lzmesh_h3_multi` | not observed on corpus |
+Iteration counts (e05, 100 cells): its=0 x75, 1-5 x15, 6 x1, 7 x1,
+8 x1, 11 x1, 12 x1, 17 x1, 24 x4. Fixpoint-heavy cells are exactly:
+mixed family (words->inc: wa103 fires, gap = inc tail) and
+interleave family (wa103, never converges: its=24 exhausted).
+incwords/words/inc/desert<=1M: its<=3. e01/e09 controls: its=0
+everywhere (fixpoint block is L5-only in practice: L1/L9 run the
+wa_tiled driver, `f1=0`). One s2_blind-only cell seen (zipc1m,
+wa=0 sb=1, conv it2); the !wa103 wave-to-40 extension was exercised
+by no bed — left untouched.
 
-Auto-gate reality (ST, e05): `want_online=1` only on inc (all sizes,
-declines), incwords (accepts), mixed-262K (accepts) among census2-kind
-corpus; every other kind is want=0 (never attempted). Cost share of the
-declined online attempt in tip inc-e05 encode (trace totals): 256K
-0.52ms/~1.06ms, 1M 1.4-1.8ms/~3.9ms (~40%), 4M 18-23ms/~26.5ms,
-8M 35-39ms/~55ms, 16M 79-89ms/~128ms (parse dominates; h3 ~2-7ms).
-Per-shape FORCE1 labels: accept = words/dense2/dense4/pool/per64k/
-incwords/mixed<=1M/sparse-4M; decline = inc (all), runs, sparse<=1M,
-mixedseg>=1M, mixed-4M.
+Per-iteration cost at 16M (load-inflated medians, 64 tail-cell
+iterations): reparse 42ms, shipped score 33ms (iterations 0-5 only;
+populates the h3_split memo so split ~1ms there vs ~10ms unscored),
+rawflags probe ~6ms. Unscored tail iteration ~= 58ms; scored ~= 82ms.
 
-## 2) Predictor + equivalence proof
+Score trajectories (offline score of every iteration's takes):
+- mixed family (census + custom, 1M-64M): score CONSTANT across all
+  iterations (uniq=1, range 0B). Iterations move cuts (first-diff
+  block index advances 68->202 over 17 iters on mixed16) without
+  changing framed size. Converged size == every iteration score.
+  Pass-1 score is SMALLER than converged on every mixed cell
+  (mixed16: 9706084 vs 9706974) — converged framing never wins here.
+- desert4M-insert cells: minimum at it0 (6172364 / 14074778),
+  converged worse by +261B / +36B.
+- interleave cells: scores oscillate per iteration (range 674B-3.8KB,
+  min at it1/it3/it20 by size), all worse than pass-1; final outcome
+  at tip is already pass-1 via keep-best/fail-safe after spendfix
+  declines. Late iterations never win on any measured cell:
+  min(pass1, it0..it5) <= converged on 12/12 heavy cells.
 
-Shipped predicate (`lzmesh_p27_will_decline`, input-only): one
-whole-input pass over LCG-gap sampled positions (avg gap
-A=max(16, size/2^20), <=~2^20 probes, deterministic seed). Count
-probes whose 6-gram occurred at an earlier probe in a bounded
-4-probe exact-key table (measured hits subset of exact hits), and
-distinct sampled first-bytes. **Fire iff hit6 <= 3 AND distinct >= 250.**
-Early abort at hit6>3. Skipping is byte-identical wherever the
-prediction holds: the stock fallthrough after an online decline is
-exactly the path taken when the predictor fires.
+Spendfix (the !conv L5 rescue that preempts keep-best) is itself a
+fixpoint loop (cap 24 parse+probe iterations): mixed16 converges at
+internal it9 (~350ms load-inflated, ~9 iterations), interleave
+declines after ~190ms (S3 projection bail). This cost bounds what a
+cap can save: cutting iterations only pays where saved tail
+iterations exceed spendfix cost.
 
-Failed predecessors (kept out, recorded because census caught them):
-- v1 stride-16 lattice: census2 viol `gen-per1000003-8388608 e05`
-  +4B over Apple (plen 1000162 vs alen 1000158). Period 1000003
-  mod 16 = 3 hides every sampled repeat at 8MiB (exact hit6=0 while
-  online accepts via period matches).
-- v2 dual 15/16 lattice with block-skip scaling: blind to
-  per8388607-16M / per20000039-32M / per33554393-64M (exact hits 0;
-  shift-by-period maps the sampled residue set off itself).
-Random LCG gaps decorrelate occurrence pairs at any distance d
-(both-sampled ~1/A^2): exact hit6 on those periods = 34802 /
-8255+ / 112878, while uniform-random input has ~0 collisions in
-2^48 space at <=2^20 probes. Measured margins (exact counts,
-predictor-as-implemented verified by byte-identity below):
-pure inc hit6=0 at 256K/1M/4M/8M/16M (5 seeds x 3 sizes);
-nearest accepting cell inc-head-99.9%-words-1M hit6=14;
-nearest declining-but-not-fired cell inc+0.1%-words-tail-1M hit6=11;
-all other accepting corpus cells hit6>=113 or distinct<250.
-Threshold 3 sits in the empty gap [0,11].
+## Options measured (sizes vs base/converged, ground truth)
 
-Equivalence runs (tip vs shipped binary, byte-compare):
-- corpus1 (census2 kinds x 256K/1M/4M + 8M/16M specials, 44 files) +
-  corpus2 (inc seeds, inc/words fraction sweeps 0.1%-50% head/tail/
-  mid, mixed-262K seeds; 44 files): **704/704 identical**
-  (4 levels x ST/MT x 88 files, auto/predictor active).
-- corpus3 periodic adversarial (20 files: periods 17..33554393,
-  sizes 256K..64M): **160/160 identical** (e05 40 + e00/e01/e09 120).
-- FORCE1 tip labels vs predictor decisions: fires exactly on the
-  20 pure-inc cells of corpus1+2 (all decline); zero fires on any
-  accepting cell; inctail0.1%-1M declines unfired (safe miss).
-- census2 full (141 inputs incl. 25 unit vectors, driver rebuilt
-  from WT sources, --full vs live Apple): **564 cells, viols=0,
-  dualfail=0, fullfail=0**.
-- ASan spot (inc/words/mixedseg/per1000003 e05 ST): clean.
-- `make test`: **ROOT-TEST-GREEN**.
+12 heavy cells x {cap4,cap6,cap8,cap12} + early-stop eps={0,64,1024}
+(score improvement < eps twice consecutively, offline-scored):
 
-Residual risk (honest): proof is corpus-exact, not a theorem over
-all inputs. A crafted input whose compressible mass mostly evades
-sampled 6-gram collisions (<=3 measured hits with >=250 distinct
-sampled bytes) could in principle be false-fired; both-occurrences
-sampling ~1/A^2 makes this require the compressible structure to be
-invisible at ~1/16..1/64 of positions everywhere — no census2 kind,
-fraction variant, or period in the 108-file corpus does this
-(nearest accept miss distance: hit6 14 vs threshold 3).
+| cell (e05 ST) | base its | cap4 | cap6 | cap8 | cap12 | early64 |
+|---|---|---|---|---|---|---|
+| census gen-mixed-8388607 | 12 conv | =base | =base | =base | =base | =base |
+| census gen-mixed-8388608 | 8 conv | =base | =base | =base | =base | =base |
+| census gen-mixed-16M | 11 conv | =base | =base | =base | =base | =base |
+| custom mixed-16M | 17 conv | =base | =base | =base | =base | =base |
+| custom mixed-64M | 24 !conv | =base | =base | =base | =base | =base |
+| interleave-4M/16M/64M | 24 !conv | =base | =base | =base | =base | =base |
+| desert4194304-16M | 6 conv | =base | =base | =base | =base | =base |
+| desert4194304-64M | 5 conv | +7B | =base | =base | =base | =base(+7B)* |
+| interleave-1M | 7 conv | +164B | +164B | =base | =base | +164B |
+| mixed-4M | 4 conv | =base | =base | =base | =base | =base |
 
-## 3) ABBA results (ST, tip vs new, interleaved medians, 3 rounds)
+*=early64 bails at it2 -> spendfix (+7B vs converged). "="+delta vs
+base size; every capped size still <= Apple (margins in results/).
+Mechanism: capped cells land on spendfix framing, which equals
+converged framing on all >=8M measured cells (byte-identical on
+mixed16, direct cmp) and <= +164B at 1M. !conv24 cells are
+cap-invariant for any cap>=6 (spendfix declines identically;
+keep-best pool is frozen after it5) — pure wasted iterations at tip.
 
-inc e05 (target): 256K +29% (v3; +18/+22% in v1 rounds), 1M +23%
-(+25/+20%), 4M +42% (+46/+47%), 8M +47% (+51/+50%), 16M +48%
-(+54/+54%). Neighbors: inc e09 +1.1/+0.2/-1.2% (predictor is
-level-5-gated; pure noise band at load 9-38, earlier rounds
--8..+10%), incwords-1M/4M -2.1/-0.5%, mixed-262K +4.2%, words-1M
--0.4%, dense4-1M +1.9%, pool-1M +1.4%, sparse-4M +0.4%,
-mixedseg-1M -0.1%. MT spot (chunk0 site): inc-4M -45%, inc-16M
--28%, incwords neutral; all byte-identical. Predictor isolated
-cost (auto minus FORCE=0, sequential): ~0.2ms@1M, ~2-3ms@4M,
-~5ms@16M — versus 1.8/23/89ms declined-online cost removed.
+Not shipped:
+- Early-stop (eps 0/64/1024): eps=0 never fires on flat mixed scores
+  (improvement 0 not < 0); eps>=1 bails at it2 on mixed/desert and
+  matches cap4 outcomes (incl. +7B desert64, +164B interleave1M
+  spendfix deltas). Gains ~2 scored iterations over cap6 on flat
+  cells only; needs a tuned constant and pool-shrink risk when
+  spendfix declines. Dominated by cap12 on risk-adjusted basis.
+- Pick-best-before-spendfix reorder (measured in instrumented copy):
+  pool-best <= converged on 12/12 cells and skipping spendfix would
+  gain ~+10% even on census mixed16 — but pool framing is
+  stock-split framing, and the pdf-e05 class is documented
+  (wraw10/11 reports) at +178B over oracle under stock framing vs
+  spendfix oracle-exact at tip. That is exactly the
+  late-iterations-win shape the brief protects. Rejected.
+- Incremental reparse: not attempted. (a)/(b) sufficient; split-mutates-
+  litruns hazard (perfST2 dead-end note) makes block-level reuse
+  unsound without a full suggested-key redesign.
 
-## Verdict
+Cap choice: 12 (not 6) because (i) it preserves every measured
+converged cell byte-identically (max census conv = it11; zip-e05
+conv it8 from WRAW18 also preserved), (ii) !conv24 waste harvest is
+the dominant measured cost (+30-38% below), (iii) cap6's pocket
+(conv it6-11 cells paying spendfix) hit 4 measured cells incl. the
+canonical census mixed16, cap12's pocket (conv it13-23) hit 1
+(custom mixed16, size still == base via spendfix).
 
-Ship: exact-region gated skip, byte-identical on 864 identity cells
-+ census2 564/564, inc e05 +23..+54% by size, neighbors neutral
-within load noise. Parent quiet ABBA is the merge gate.
+## Gates (patched, cap12)
+
+- census2 (own driver built from WT sources, --full semantics:
+  port vs live Apple sizes + dual cross-decode; driver validated by
+  reproducing tip census2 exactly: 564/0/0/0 at base):
+  **cells=564 viols=0 dualfail=0 fullfail=0**, MT and ST modes.
+  Size diffs vs base: 0 cells both modes.
+  Note: `parent-verify/finalcensus2/` was cleaned mid-lane; inputs
+  regenerated in scratch with the original census2 generators
+  (evidence/lane-reports/run_census2.py) and verified identical
+  (gen-mixed-16M: its=11, scores match pre-cleanup mapping).
+- Mixed beds (47 files x 4 levels = 188 cells, same driver):
+  ST **viols=0**, size diffs vs base: 0 cells.
+  MT: 1 viol — `desert1048576-16777216 e05` (3532502 vs Apple
+  3523538) present IDENTICALLY at base tip (pre-existing on this
+  synthetic bed, size unchanged by patch); MT diff vs base is only
+  interleave-16M e05 -839B (improvement).
+- `make test`: ROOT-TEST-GREEN.
+- Byte identity: ST sizes identical to base on 188/188 bed cells and
+  564/564 census2 cells; mixed16 ST output byte-identical (cmp).
+
+## Timing (ABBA release base vs patched12, ST, interleaved medians)
+
+Machine load 9-24 during measurement (other lanes active) — absolute
+times indicative, interleaved ABBA authoritative; parent quiet ABBA
+will re-measure.
+
+| cell | base | patched | gain |
+|---|---|---|---|
+| interleave-16M e05 | 1.733s | 1.176s | +32.2% |
+| interleave-64M e05 | 6.538s | 4.299s | +34.3% |
+| mixed-64M e05 | 7.531s | 5.263s | +30.1% |
+| census gen-mixed-16M e05 | 0.680s | 0.694s | -2.0% (identical work; noise) |
+| custom mixed-16M e05 | 1.062s | 1.242s | -16.9% (pocket: conv it16 -> 12 iters + spendfix) |
+| words-16M e05 (neighbor) | 0.111s | 0.114s | -2.3% (noise, identical path) |
+| mixed-16M e01 / e09 (neighbors) | 0.103s / 0.229s | 0.102s / 0.231s | +1.5% / -0.9% (flat) |
+
+For comparison cap6 measured (same method): interleave16 +54.2%,
+mixed64 +40.5%, interleave64 +50.9%, custom mixed16 +15.9% median —
+at the cost of spendfix pockets on conv it6-11 cells incl. census
+mixed16 (-5.8% median of 3 runs) and +164B on interleave-1M.
+
+## Residual risks (disclosed)
+
+- Conv it13-23 pocket: capped cells pay K iterations + spendfix
+  (~9 parse+probe iterations) and can regress up to ~17% time
+  (custom mixed16 measured) — size unaffected (spendfix == converged
+  measured). Cells in this pocket are slow-wave convergers; rarer
+  than cap6's pocket in mapped distribution.
+- s2_blind wave-to-40 path untouched and unexercised by beds; a
+  wave-heavy unseen cell keeps tip behavior exactly.
+- Real zip-e05 (conv it8) preserved byte-identically under cap12;
+  synthetic zip beds (stored/deflated mixes, 0.6-9.4MB) all
+  size-identical base vs patched.
+- MT chunk0 runs the same loop; census2 MT diffs = 0, beds MT diff
+  is one improvement (-839B interleave16 e05).
