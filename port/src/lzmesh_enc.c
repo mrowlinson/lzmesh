@@ -18046,14 +18046,76 @@ static int lzmesh_a9_h1skip(const uint8_t *src, size_t size, uint32_t occ,
     return occ != LZMESH_U2_EMPTY && (size_t)occ < size
         && !lzmesh_a9_eqn(src, size, occ, i, 7u);
 }
-__attribute__((noinline)) static void
-lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
+/* PERFSPAN: hoisted span-gate evaluation, byte-identical decisions.
+ * The helpers below evaluate the same pure predicates as
+ * lzmesh_a9_h3skip/lzmesh_a9_h1skip at the main8/non-h1 span sites,
+ * where the caller has already loaded w8 = ld64(src+i) under a proof
+ * i+8<=size (so the i-side bound of eqn is discharged) and the
+ * span-invariant conjunctions (tdist<=19, tlen<=3, i5m!=NULL, and
+ * the end-1 runlen verdict) are computed once per span instead of
+ * per position. Head compares reuse w8: one masked ld64 at the
+ * occupant (occ+8<=size) replaces the memcmp call; the occ+7==size
+ * corner falls back to memcmp (ld64 would read past src). Pure
+ * reads only, guard order preserved (no load before its bound). */
+static inline __attribute__((always_inline)) int
+lzmesh_a9_eq3w(const uint8_t *src, size_t size, uint32_t cur, size_t i,
+               uint64_t wi) {
+    /* eqn(cur,i,3); caller guarantees i+3<=size. */
+    if ((size_t)cur + 3u > size)
+        return 0;
+    if ((size_t)cur + 8u <= size)
+        return (lzmesh_wl_ld64(src + cur) & 0xFFFFFFu)
+            == (wi & 0xFFFFFFu);
+    return memcmp(src + cur, src + i, 3u) == 0;
+}
+static inline __attribute__((always_inline)) int
+lzmesh_a9_eq7w(const uint8_t *src, size_t size, uint32_t occ, size_t i,
+               uint64_t wi) {
+    /* eqn(occ,i,7); caller guarantees i+7<=size. */
+    if ((size_t)occ + 8u <= size)
+        return (lzmesh_wl_ld64(src + occ) & 0xFFFFFFFFFFFFFFull)
+            == (wi & 0xFFFFFFFFFFFFFFull);
+    if ((size_t)occ + 7u <= size)
+        return memcmp(src + occ, src + i, 7u) == 0;
+    return 0;
+}
+static inline __attribute__((always_inline)) int
+lzmesh_a9_end1skip(const uint8_t *src, size_t size, size_t end) {
+    /* runlen4(src,size,end-1) in O(1): the counting loop reaches
+     * rl>=4 iff end+2<size (loop guard at rl==3) and the first 4
+     * bytes at end-1 are all equal. Short-circuit keeps reads
+     * in-bounds. */
+    size_t p;
+    if (end == 0u)
+        return 0;
+    p = end - 1u;
+    return p + 3u < size && src[p + 1u] == src[p] && src[p + 2u] == src[p]
+        && src[p + 3u] == src[p];
+}
+/* PERFSPAN: span loop (always_inline into the wrapper below).
+ * Decisions identical to per-pos lzmesh_a9_h3skip/h1skip:
+ * legBc/end1skipc/h3gatedr are the wrapper-hoisted span-invariant
+ * terms (mid-span td/tlen/i5m conjunction and the end-1 runlen
+ * verdict); with h3gatedr==0 every h3 store is unconditional
+ * (small[s] occupant load skipped entirely). The h1 diff-key
+ * guard stays per-pos (occupant-dependent) but compares heads by
+ * masked word load (lzmesh_a9_eq7w) reusing w8; the occ==j shortcut
+ * covers s1==s2 (h2 just stored j: eqn true). All ranges here have
+ * i+8<=size_ (i<e8<=size_-7), discharging the i-side eqn bounds. */
+static inline __attribute__((always_inline)) void
+lzmesh_i5_span_main8_loop(const uint8_t *src, uint32_t *big,
                      uint32_t *small, size_t i0, size_t e8,
                      unsigned hb, const unsigned char *i5v,
-                     int rule5, uint32_t tdist_, size_t tlen_,
+                     const int rule5c, const int legBc, const int h3gatedr,
+                     const int end1skipc, uint32_t tdist_, size_t tlen_,
                      size_t tlo_, size_t end_, size_t size_,
                      const unsigned char *i5m_) {
     size_t i = i0;
+    const int legB = legBc;
+    const int end1skip = end1skipc;
+    const size_t endpos = end_ - 1u; /* wraps iff end_==0: loop empty */
+    (void)tdist_;
+    (void)tlen_;
     for (; i + 8u <= e8; i += 8u) {
         uint64_t wv = (i5v != NULL) ? lzmesh_wl_ld64(i5v + i) : 0ull;
         uint64_t z2m = (((wv >> 1) & ~wv)
@@ -18065,13 +18127,33 @@ lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
                 uint64_t w8 = lzmesh_wl_ld64(src + j);
                 uint32_t s = lzmesh_u2_h3(
                     (uint32_t)(w8 & 0xFFFFFFu));
-                if (!rule5 || !lzmesh_a9_h3skip(src, size_, j, end_, tdist_, tlen_, tlo_, i5m_, small[s]))
+                int skip3 = 0;
+                if (h3gatedr) {
+                    if (j == endpos)
+                        skip3 = end1skip;
+                    else if (legB) {
+                        uint32_t cur = small[s];
+                        skip3 = (size_t)cur < size_
+                            && cur != (uint32_t)tlo_ && i5m_[cur]
+                            && lzmesh_a9_eq3w(src, size_, cur, j, w8);
+                    }
+                }
+                if (!skip3)
                     small[s] = (uint32_t)j;
                 s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
                 big[s] = (uint32_t)j;
                 s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-                if (!rule5 || !1 || !lzmesh_a9_h1skip(src, size_, big[s], j))
-                    big[s] = (uint32_t)j;
+                {
+                    int skip1 = 0;
+                    if (rule5c) {
+                        uint32_t occ = big[s];
+                        if (occ != LZMESH_U2_EMPTY && (size_t)occ < size_
+                            && (size_t)occ != j)
+                            skip1 = !lzmesh_a9_eq7w(src, size_, occ, j, w8);
+                    }
+                    if (!skip1)
+                        big[s] = (uint32_t)j;
+                }
             }
         } else {
             for (k = 0u; k < 8u; k++) {
@@ -18082,13 +18164,35 @@ lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
                     continue; /* LG9-VSPAN */
                 w8 = lzmesh_wl_ld64(src + j);
                 s = lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu));
-                if (!rule5 || !lzmesh_a9_h3skip(src, size_, j, end_, tdist_, tlen_, tlo_, i5m_, small[s]))
-                    small[s] = (uint32_t)j;
+                {
+                    int skip3 = 0;
+                    if (h3gatedr) {
+                        if (j == endpos)
+                            skip3 = end1skip;
+                        else if (legB) {
+                            uint32_t cur = small[s];
+                            skip3 = (size_t)cur < size_
+                                && cur != (uint32_t)tlo_ && i5m_[cur]
+                                && lzmesh_a9_eq3w(src, size_, cur, j, w8);
+                        }
+                    }
+                    if (!skip3)
+                        small[s] = (uint32_t)j;
+                }
                 s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
                 big[s] = (uint32_t)j;
                 s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-                if (!rule5 || !1 || !lzmesh_a9_h1skip(src, size_, big[s], j))
-                    big[s] = (uint32_t)j;
+                {
+                    int skip1 = 0;
+                    if (rule5c) {
+                        uint32_t occ = big[s];
+                        if (occ != LZMESH_U2_EMPTY && (size_t)occ < size_
+                            && (size_t)occ != j)
+                            skip1 = !lzmesh_a9_eq7w(src, size_, occ, j, w8);
+                    }
+                    if (!skip1)
+                        big[s] = (uint32_t)j;
+                }
             }
         }
     }
@@ -18097,15 +18201,54 @@ lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
         {
             uint64_t w8 = lzmesh_wl_ld64(src + i);
             uint32_t s = lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu));
-            if (!rule5 || !lzmesh_a9_h3skip(src, size_, i, end_, tdist_, tlen_, tlo_, i5m_, small[s]))
+            int skip3 = 0;
+            if (h3gatedr) {
+                if (i == endpos)
+                    skip3 = end1skip;
+                else if (legB) {
+                    uint32_t cur = small[s];
+                    skip3 = (size_t)cur < size_
+                        && cur != (uint32_t)tlo_ && i5m_[cur]
+                        && lzmesh_a9_eq3w(src, size_, cur, i, w8);
+                }
+            }
+            if (!skip3)
                 small[s] = (uint32_t)i;
             s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
             big[s] = (uint32_t)i;
             s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-            if (!rule5 || !1 || !lzmesh_a9_h1skip(src, size_, big[s], i))
-                big[s] = (uint32_t)i;
+            {
+                int skip1 = 0;
+                if (rule5c) {
+                    uint32_t occ = big[s];
+                    if (occ != LZMESH_U2_EMPTY && (size_t)occ < size_
+                        && (size_t)occ != i)
+                        skip1 = !lzmesh_a9_eq7w(src, size_, occ, i, w8);
+                }
+                if (!skip1)
+                    big[s] = (uint32_t)i;
+            }
         }
     }
+}
+/* PERFSPAN: main8 wrapper: hoists the span-invariant gate terms
+ * once per span and runs the single runtime-flag loop (legB /
+ * h3gated / end1skip as values; end-1 precedence over legB
+ * preserved in the loop). */
+__attribute__((noinline)) static void
+lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
+                     uint32_t *small, size_t i0, size_t e8,
+                     unsigned hb, const unsigned char *i5v,
+                     int rule5, uint32_t tdist_, size_t tlen_,
+                     size_t tlo_, size_t end_, size_t size_,
+                     const unsigned char *i5m_) {
+    const int legB = (rule5 && i5m_ != NULL && tdist_ <= 19u
+                      && tlen_ <= 3u) ? 1 : 0;
+    const int end1skip = rule5 ? lzmesh_a9_end1skip(src, size_, end_) : 0;
+    const int h3gated = (legB || end1skip) ? 1 : 0;
+    lzmesh_i5_span_main8_loop(src, big, small, i0, e8, hb, i5v,
+                              rule5, legB, h3gated, end1skip, tdist_,
+                              tlen_, tlo_, end_, size_, i5m_);
 }
 
 /* R2-ENC9 A4: fuse (de-outlined x7 in parse after catchup fuse; sole caller). */
@@ -18262,12 +18405,33 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
                                  rule5, tdist, tlen_, tlo, end, size, i5m);
             i = e8;
         } else {
+            /* PERFSPAN: same hoisted h3 gate as main8 (no h1 leg
+             * here): legB/end1skip once per span; h3gated==0 skips
+             * the small[s] occupant load and stores unconditional.
+             * i<e8 proves i+8<=size for the eq3w word compare. */
+            const int legB = (rule5 && i5m != NULL && tdist <= 19u
+                              && tlen_ <= 3u) ? 1 : 0;
+            const int end1skip = rule5
+                ? lzmesh_a9_end1skip(src, size, end) : 0;
+            const int h3gated = (legB || end1skip) ? 1 : 0;
+            const size_t endpos = end - 1u;
             for (; i < e8; i++) {
             if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
                 uint64_t w8 = lzmesh_wl_ld64(src + i);
                 uint32_t s = lzmesh_u2_h3(
                     (uint32_t)(w8 & 0xFFFFFFu));
-                if (!rule5 || !lzmesh_a9_h3skip(src, size, i, end, tdist, tlen_, tlo, i5m, small[s]))
+                int skip3 = 0;
+                if (h3gated) {
+                    if (i == endpos)
+                        skip3 = end1skip;
+                    else if (legB) {
+                        uint32_t cur = small[s];
+                        skip3 = (size_t)cur < size
+                            && cur != (uint32_t)tlo && i5m[cur]
+                            && lzmesh_a9_eq3w(src, size, cur, i, w8);
+                    }
+                }
+                if (!skip3)
                     small[s] = (uint32_t)i;
                 s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
                 big[s] = (uint32_t)i;
