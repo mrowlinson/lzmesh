@@ -1,216 +1,140 @@
-# PERFFIND — finder/parse-core speed (decision-identical), TAG shipped
+# RAME09BITS — e09 byte arrays (i5v/i5m/ysp) to bitsets (ramHWM R2)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfFIND/wt/r`, branch
-  `lanes/perfFIND` off `2c3adf917`. Scratch + TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfFIND/tmp-api-tmp/`
-  (harness in `work/`: `bench.c` = perfST2 ABBA bench, `abba.py` gated
-  interleaved port-vs-port driver, `gen_inputs.py` census2-gen regen,
-  `make_inst.py` counter patcher, variant patchers `make_tag.py` etc.).
-- Machine: Apple M5 Max, 18 cpu; load 4-22 during measurement (sibling
-  lanes active). ABBA interleaving + load gate (<22) throughout;
-  absolute medians indicative, interleaved ratios authoritative.
-  ST = `LZMESH_MT_DISABLE=1`. Shapes: census-gen words/mixed/dense4 at
-  1M + 16M, levels e01/e05/e09 (brief cells), vs tip `2c3adf917`.
-- Scope: finder/parse-store path only (`port/src/lzmesh_enc.c`).
-  No parse-decision changes: shipped change is byte-identical on every
-  gated corpus below (proof sketch + gates). No decoder/API changes.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramE09Bits/wt/r`, branch
+  `lanes/ramE09Bits` off `5a8dc4169`. Scratch (harnesses, inputs, raw results,
+  variant patches): `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramE09Bits/tmp-api-tmp/`
+  (`hwm/hwm.c`, `hwm/tbench.c`, `hwm/abba2.py`, `hwm/bytediff.py`, `results/`).
+- One file changed: `port/src/lzmesh_enc.c` (+212/−157).
 
-## Baseline (tip, ST medians, bench ABBA internal rounds)
+## Headline
 
-| cell | e01 ms | e05 ms | e09 ms |
+| cell (ST, e09) | peak before | peak after | Δ |
 |---|---|---|---|
-| words 1M | 5.97 | 7.49 | 9.97 |
-| words 16M | 83.1 | 101.1 | 100.4 |
-| mixed 1M | 6.68 | 9.76 | 11.4 |
-| mixed 16M | 109.2 | 763.9 (fixpoint) | 183.4 |
-| dense4 1M | 3.72 | 6.68 | 9.89 |
-| dense4 16M | 56.7 | 104.3 | 156.9 |
+| words 16MiB | 97,412,304 B (5.8062 B/B) | 55,469,328 B (3.3062 B/B) | −41,942,976 (−43.06%) |
+| words 4MiB | 30,902,624 B (7.3678) | 20,416,928 B (4.8678) | −10,485,696 (−33.93%) |
+| dense4 16MiB | 97,412,304 B (5.8062) | 55,620,723 B (3.3153) | −41,791,581 (−42.90%) |
+| dense4 4MiB | 30,902,624 B (7.3678) | 20,563,338 B (4.9027) | −10,339,286 (−33.46%) |
+| mixed 16MiB | 108,457,371 B (6.4646) | 66,514,395 B (3.9646) | −41,942,976 (−38.67%) |
+| mixed 4MiB | 33,805,853 B (8.0599) | 23,320,157 B (5.5600) | −10,485,696 (−31.02%) |
+| sparse 16MiB | 97,413,200 B (5.8063) | 55,470,224 B (3.3063) | −41,942,976 (−43.06%) |
+| sparse 4MiB | 30,903,520 B (7.3680) | 20,417,824 B (4.8680) | −10,485,696 (−33.93%) |
+| inc 16MiB | 97,492,579 B (5.8110) | 63,974,147 B (3.8132) | −33,518,432 (−34.38%) |
 
-Port/Apple ratios at tip: words ~3.5x, dense4 2.1-4.1x, mixed16 e05
-~39x (F1 fixpoint/spendfix territory, out of scope here).
+Arrays converted: **3** (i5v, i5m, ysp/ycon) in the stock parse; i5v+ysp in
+the masked `_w` parse clone (i5m stays NULL there, as before).
+Storage: 3×1 B/B → i5v 0.25 B/B + i5m 0.125 + ysp 0.125 = 0.50 B/B
+(saving exactly 2.5 B/B where all three are live at peak; inc's peak
+sits in retry-churn phases, hence the smaller measured Δ).
+e05 control (words 16MiB): peak/plen/hash identical (50,590,176 B,
+3.0154 B/B) — untouched path.
 
-## Counters (instrumented scratch copy, ST, destructor dump)
+Note vs the ramHWM R2 estimate (−45–48%): i5v is ternary {0,1,2}, not
+boolean, so it packs to 2 bits/pos (0.25 B/B), not 1 bit. Measured
+−43.1% @16MiB words is the true figure for this encoding.
 
-Per-encode totals on the hot cells (16M unless noted):
+## Design
 
-- words e05: parse_L5 iterations 1,353,675; skip landings **66**;
-  lazy pre-stores 1,308,601; span (ng) stores **15,423,533** of
-  16.8M total g6 stores; vset RMWs 33,554,422 of which already-set
-  33,552,906 (99.995%; only ~1.5K distinct slots, text-concentrated).
-  Slot cascade: h1 valid 1,353,529, head-ok 1,353,361 (99.99%);
-  h2 tier reached 232 times; h3 19 times.
-- dense4 e05: iterations 2,120,094; span stores 14,657,121; vset
-  33,554,422 (99.4% redundant). h1 head-ok 1,966,718/2,116,978 (92.9%);
-  h2 reached 150,558 (91% head-ok); h3 15,441.
-- mixed e05 (16M, ~10 fixpoint reparses): iterations 10,343,882;
-  span stores 92,542,191; vset 205,772,170. h1 head-ok
-  8,118,468/9,210,961 (88%); h2 head-ok 1,788/1,098,019; h3 head-ok
-  841/2,177,144 — but h2+h3 candidate loads (~3.3M) are noise next to
-  103M stores.
-- words e01: queries 1,857,012; visible chain links 5,661,720
-  (3.05/query); extends 2,092,976; byte-prefilter skips 3,568,743;
-  D3 shadow stops **1**; deep-walk queries 165,541 (8.9%).
-  dense4 e01: vislinks 2,169,683 ≈ queries (1.0/query), deep 524.
+Helpers inserted before `lzmesh_u37_slot_best` in `lzmesh_enc.c`:
 
-Store path dominates e05 (span ng stores = 92% of stores on words);
-query head-loads are cache-hot and near-always verify. This dictated
-the technique outcomes below.
+- Bool bitmaps (`lzmesh_bit_test`/`lzmesh_bit_set`, `lzmesh_bits8`):
+  i5m (take-start) and ysp (`md->ycon`, take-consumed), 1 bit/pos.
+- i5v ternary: interleaved word pairs per 64 positions —
+  `word[2w]` = visited (val≠0), `word[2w+1]` = suppressed (val==2).
+  `is0` = !visited, `is1` = visited && !suppressed, `is2` = suppressed.
+  `set1`: visited|=bit, suppressed&=~bit (== byte store of 1);
+  `set2`: both |=bit (== byte store of 2).
+- Hot loops word-parallel where they already were:
+  - `lzmesh_i5_span_main8_loop`: suppressed-lane mask per 8-block now
+    `lzmesh_i5v_bits8` (unaligned 8-lane extraction) instead of the
+    byte SWAR `ld64` + `==2` fold; lane test `(z2m>>k)&1`.
+  - `lzmesh_i5_flood` SWAR main: store mask =
+    `(v8|y8) & ~s8` from three `bits8` extractions (== stock
+    `!(v==2) && (v!=0 || ycon)` per lane, ctz iteration unchanged).
+  - `lzmesh_r17_yf_mark`: byte-range fill → bit-range fill
+    (head/tail masks, whole-word stores between), signature
+    `(uint64_t *d, size_t lo, size_t n)`.
+- Allocations: `bw = (size>>6)+2` words (incl. 1 guard word so
+  `bits8` tail reads `w+1` stay in bounds for `pos+8<=size`);
+  i5v `calloc(2*bw, 8)`, i5m/ysp `calloc(bw, 8)`. Generation stamps
+  evaluated and rejected: calloc cost drops 8×/4× with the shrink,
+  stamping would add a word-compare per test for no gain.
+- Types: `unsigned char *` → `uint64_t *` for i5v/i5m/ysp/ycon/ywin/
+  i5ts params, locals, `lzmesh_i5_mode.ycon/.ywin`, and the `_w`
+  clones. NULL semantics unchanged (L5/L1 pass NULL i5v; stock
+  i5m NULL-on-OOM tolerance preserved: failure check still does not
+  include i5m, and every i5m read is NULL-guarded as before).
+- Scratch-size bound (`lzmesh_encode_scratch_size_ex`): untouched.
+  Requests only shrink, so the bound still covers; exact-scratch
+  fallback behaviour is unchanged.
 
-## Technique dispositions (brief a-e)
+## Gates
 
-### (a) Candidate prefilter — NO-GO (measured, counters above)
+- **Byte-identical vs tip: 673 cells, 0 diffs** (SHA-256 of
+  `port_cli enc` output, base binary built from pristine tip vs new):
+  - default MT routing, all levels e00/e01/e05/e09: 552 cells
+    (113 census inputs ≤16MiB + 25 unit vectors, ×4 levels) + 4 cells
+    (2×64MiB inputs at e05/e09) + 4 cells (64MiB at e00/e01, shasum) —
+    i.e. all 560 census2 cells (140 inputs × 4 levels);
+  - ST (`LZMESH_MT_DISABLE=1`) e09: 113 cells.
+  Census2 viols=0 is inherited: plen identical on every census2 cell
+  to the tip build whose census2 viols=0 (parent-verified summary in
+  `evidence/lane-reports/run_census2.py` outputs). The prebuilt
+  `batch_driver_final` binary has no source in scratch, so the
+  oracle-side viol count was not re-run directly.
+- **make test: ROOT-TEST-GREEN** (root unit suite + CLI smoke,
+  BUILDDIR in scratch).
+- **ASan spot: clean** — 8 e09 cells (100B…4MiB: words/dense4/sparse/
+  inc/mixed), hashes match base.
+- **HWM harness validated**: base peaks reproduce ramHWM §1 exactly
+  (words e09 5.8062 / 7.3678 B/B @16MiB/4MiB). Method: lib TUs with
+  `-Dmalloc/-Dcalloc/-Drealloc/-Dfree` remapped to trackers (header-
+  prefixed sizes), armed only around `lzmesh_encode_ex`, NULL
+  scratch, `LZMESH_MT_DISABLE=1`, one process per cell.
 
-Slot cascade h1 already verifies on 88-99.99% of valid probes; a tag
-screen could only save the candidate-word load on head mismatches
-(words: 168 loads per encode; dense4: ~165K h2/h3 + 150K h1 loads per
-16M encode, <0.2% of parse work) at the cost of wider entries or a
-second touched array on every store. perfMATCH already measured the
-related hx-fusion at slot sites as +0..7% (worse). L1 chain: visible
-non-verify ends the walk at the first link (D3), so a tag saves at
-most one load on queries that miss anyway; verifying links still need
-the word for extend. No superset-screen variant cleared noise.
+## Timing (ST e09, ABBA, 16MiB)
 
-### (b) Chain-walk bounds — NO-GO (measured)
+Protocol: alternating base/new processes (12 invocations/side,
+ABBA-paired), per-invocation min-of-reps; table = final run.
+Machine load was 7–10 throughout (other lanes active), so ±2–5%
+run-to-run swings were observed on repeated words/mixed runs; the
+parent gated re-check is the arbiter. Hashes identical in every run.
 
-Stock deep walk already has (i) perfect-extend score bound (chain
-stop) and (ii) one-byte prefilter at `mx_longest` (3.57M links skipped
-without extend on words16 e01). Strengthened variant tested: check
-byte at `Lmax = floor((bscore + bitlen(dist) + 5)/4)` (max len that
-cannot beat best score at this dist; provably `>= mx_longest`, and
-mismatch at `Lmax` caps len <= `Lmax` so score <= bscore — identical
-winner). ABBA vs TAG build, e01: +0.22/+0.55/−1.35/−0.89/−0.98/−0.08%
-— nothing: `Lmax == mx_longest` whenever bitlen(dist) − bitlen(best)
-< 4 (common case within a 24-link walk). Per-slot recorded
-max-match bounds do not transfer across query positions (match
-length is a function of the query suffix, not the slot); no sound
-invalidation scheme found that beats the byte check.
+| shape | base med-of-mins | new med-of-mins | Δ (min-stat) | Δ (med-stat) |
+|---|---|---|---|---|
+| words | 84.22 ms | 86.01 ms | +2.13% | +2.02% |
+| dense4 | 253.91 ms | 249.06 ms | −1.91% | −5.21% |
+| mixed | 202.47 ms | 213.34 ms | +5.37% | +2.50% |
+| sparse | 35.86 ms | 35.90 ms | +0.11% | −3.86% |
+| inc | 139.80 ms | 132.04 ms | −5.56% | −5.18% |
 
-### (c) Skip-acceleration audit — NO-GO (no identical-output trick)
+Repeated runs: words +1.8…+3.3% (consistent small cost), sparse
+−0.4…+2.4%, mixed swung −2.4…+5.4% between runs (paired signs flip;
+inc −5.6% in its only run argues the mixed swing is load/layout
+noise, not a stable regression). No shape showed a reproducible
+regression beyond the brief's 3% gate except words at the margin
+(+2.1% final); see variants below.
 
-Skip step is `1 + (litrun>>8)`; positions between landings are
-charged **zero** (no load, hash, or store — verified in parse_L5 /
-generic parse skip arms). On parse-bound shapes the walk almost
-never skips (words e05: 66 landings vs 1.35M iterations; step stays
-1 at observed litruns). Any step change alters the landing set,
-hence the store set and all downstream query results — decision
-changing by construction. The real per-visited-position charge is
-query + store, addressed under (d)/(e).
+### Variants tried (all rejected, patches in scratch `results/`)
 
-### (d) Hash-table layout — SHIP (established-tag packing); open addressing NO-GO
+- **V2 word-paths** (aligned 64-pos word loops in span_main8 +
+  flood): words +4.24% min-stat vs base — worse than V1 (+2–3%);
+  code bloat in the hot loop. Rejected.
+- **V3 set1 branch-clear** (skip suppressed-word store when bit
+  already clear): sparse +10.1% paired (6/6 pairs positive) —
+  rejected; reverted to unconditional clear.
+- **V4 2-bit packed i5v** (single-RMW field stores, SWAR lane
+  gather): head-to-head vs V1 words +5.30% min-stat (6/6 pairs
+  positive), dense4 −4.76%, mixed +1.59%, sparse +1.22% — loses on
+  the primary bed. Rejected; V1's dual-bitmap tests are cheaper.
 
-Open addressing for L1 heads rejected by construction: candidate
-order is newest-first and semantic (D3 shadow stop, nearest-wins
-ties); OA probe order cannot reproduce it without an online sorted
-structure. L5/L9 tables are already direct-mapped O(1).
+Shipped: V1 (dual-bitmap i5v pairs + bool i5m/ysp, bits8 lane masks).
 
-**Shipped: pack the visit-established bit into bit31 of `big[]`
-entries** (details below). This deletes the TLS bit-packed bitmap
-(`lzmesh_g6_vbits`) and both per-store RMW `vset`s from every
-g6 store (stock/ng/p23 families + LG9 landing arms), and replaces
-`vget` in `store_big` guards with a tag test on the entry the guard
-already loads. Query loads mask `0x7FFFFFFFu`.
+## Risks / notes for parent re-check
 
-Sub-variants measured en route (all byte-identical, all superseded):
-byte-per-slot marks (plain store, no load): words e05 +5.2..+6.8% in
-3 sessions but dense4 e05 −3.3..−6.1% (256KB array vs 32KB bits
-streams through L1 on spread slots) — rejected. Bit check-first
-(store only on 0→1): words ~0% (the load/store-to-load chain is the
-cost on concentrated slots) — rejected. Concentration-adaptive
-(prescan distinct h1 slots over 8192 positions, byte vs bit):
-dense fixed (+0.5/+1.1) but words halved (+2.6/+3.3; per-vset mode
-branch + prescan) — rejected in favor of TAG, which needs no branch,
-no extra array, and no prescan.
-
-Equivalence proof (inline at the REGFIX comment, `lzmesh_enc.c`
-~15900): guard predicate identical — `established(slot)` was bit
-`vbits[slot]`; now tag bit of `big[slot]`. Writers classified
-exactly as tip: g6-family + LG9-L5/p23 landing stores set the bit
-(tagged writes, vsets deleted); `store_big` fills, direct span /
-flood / backfill stores (generic-parse L9 arms, `hot_bf_store`)
-never set it (plain writes). Readers masked at every position-use:
-slot_best family + t5e5 query loads (`& 0x7FFFFFFFu`), `a9_h1skip` /
-`a9_eq7w` entry masks, `hot_bf_store` fast-arm compare (raw EMPTY
-test kept, masked `<=` compare), LG9 age arithmetic (masked;
-unmasked `==0xFFFFFFFFu` emptiness tests unchanged and still exact:
-tagged entries != EMPTY). Soundness bound: `pos <= DS_MAX =
-0x7fffffff`, stores require `ins+3<=size` (tail arms) or `ins+8<=size`
-(fast arms), so tagged values `<= 0xFFFFFFFE < EMPTY` and masked
-EMPTY `0x7FFFFFFF` is never a valid query candidate (`q < pos`
-requires q <= pos−1 <= DS_MAX−10 on elig-gated queries). p23 journal:
-tagged values journal/restore verbatim inside entries (tip persisted
-the separate bitmap across rollbacks; census identity incl. online
-shapes below verifies no observable difference).
-
-### (e) Software pipelining — NO-GO (measured three ways)
-
-- **E1 query-slot reuse** (slot3 returns h1/h2/h3 indices; skip/lazy
-  stores reuse them, no reload/remultiply): alone +0.3..+2.4% e05
-  (compiler already CSEs the hash work query→store when the K2 drain
-  is empty, the common case); stacked on TAG: words/mixed +0.5..+2.4%,
-  dense4 −1.1/−1.6% — mixed, not shipped (extra parse_L5 churn).
-- **E3 span-store x4 unroll** (hoist 4 loads/muls ahead of stores,
-  mirroring `h1_l1_nowin`): e05 +0.3..+1.65% (noise), e01 −3..−9.5%
-  on all cells (layout) — rejected.
-- **E5 L1 nowin span x8**: e01 −2.2..+1.1% vs TAG — rejected.
-
-## Shipped change (all in `port/src/lzmesh_enc.c`, +81/−118)
-
-TAG packing as above: `g6_store`/`g6_store_ng`/`p23_g6_store`/
-`p23_g6_store_ng` (plain + journaled arms, fast + tail) write
-`pos | 0x80000000u` to `big[h1i]/big[h2i]` with vsets deleted;
-`g6_store_big`/`p23_g6_store_big` guards test the tag bit on the
-loaded entry (fill writes stay plain); LG9 landing arms in
-parse_L5 + p23 twin tag their writes (vsets deleted), generic +
-masked-generic LG9 arms keep plain writes with masked age reads;
-query/occupant reads masked (`slot_best`, `slot_best_h1only`,
-`slot_best_r0`, `slot_best_r1`, `t5e5_slot3`, `t5e5_h1`,
-`a9_h1skip`, `a9_eq7w`, `hot_bf_store`); `lzmesh_g6_vbits` +
-`vset`/`vget`/`vreset` deleted (4 vreset calls removed; parse-entry
-`big[]` memset 0xFF clears tags). SMALL table untouched (no
-established predicate exists there). L1 head/prev untouched.
-
-## Perf measured (gated interleaved ABBA, ST, tip → shipped)
-
-Final session (outer=5, ROUNDS=3, load ~4-6), medians:
-
-| cell | e01 | e05 | e09 |
-|---|---|---|---|
-| words 1M | +0.7% | **+7.0%** | −1.9% |
-| words 16M | −1.0% | **+6.7%** | −0.8% |
-| mixed 1M | −1.0% | **+6.0%** | −2.1% |
-| mixed 16M | −1.1% | **+6.1%** | −2.8% |
-| dense4 1M | −1.6% | **+10.2%** | −4.7% |
-| dense4 16M | −1.9% | **+8.9%** | −2.8% |
-
-First TAG session (outer=5, ROUNDS=3): e05 dense +9.8/+9.1, words
-+8.3/+7.8, mixed +5.6/+5.7; e01 −1.0..+1.8; e09 dense −3.3/−4.8.
-Dedicated e09 repeat session: all six cells within ±1.8% (signs
-mixed). e01 does not execute the changed code (L1 chain path;
-big[] untouched) and e09 executes only the query masks (+2 ANDs on
-h1/h2 tiers): both sit in the ±2-5% layout/noise band across
-sessions (sign flips between sessions) — parent quiet-machine ABBA
-re-verify at merge is the arbiter for those cells. e05 gains are
-large, sign-consistent across three independent sessions, and all
-six e05 cells clear +5% in every session.
-
-## Gates (shipped WT build)
-
-- **Byte-identical vs tip**: bench corpus (18 cells ST) diff 0;
-  census2 regen (deterministic census `gen()` inputs + unit vectors,
-  141 rows × e00/e01/e05/e09): **560 unique `.portenc` files,
-  diff 0** (4 duplicate-tag rows share filenames/inputs; the
-  564-row parent driver counts them separately — identical inputs
-  ⇒ identical rows). MT-default bench-corpus dump (workers on):
-  diff 0.
-- **Viols vs Apple** (same census2 regen dumps, file sizes):
-  **0 viols** at tip and at shipped (560 cells; no cross-decode run
-  needed beyond byte-identity: outputs equal tip bytes, tip is
-  census-validated; `make test` roundtrips below).
-- `make test`: **ROOT-TEST-GREEN** (full unit suite + CLI smoke).
-- ASan+UBSan (`-fsanitize=address,undefined`, bench corpus ST dump):
-  rc=0, output identical to optimized build.
-
-## Files changed
-
-- `port/src/lzmesh_enc.c` only (plus this report). No decoder/API,
-  no parse/logic/cap changes.
+- Perf: re-run gated ABBA (load-gated protocol) on
+  words/dense4/mixed/sparse/inc; lane-side numbers above are
+  load-noise-limited (±2–5%).
+- `scratch_ex` bound now over-covers e09 by ~2.5 B/B (bound model
+  unchanged, R11 recalibration candidate); no correctness impact.
+- `_w` masked parse is unreachable at level 9 (prev_masked is
+  level-1-only), but was converted identically for consistency.
