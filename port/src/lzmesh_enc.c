@@ -35934,7 +35934,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             int osc_wp_prev = -1;
             size_t osc_h_prev = 0u, osc_h_prev2 = 0u;
             int osc_hist = 0;
-            for (it = 0; ((it < ((level == 5 && wa103) ? 24 : ((wa103 || level == 5) ? 6 : 2))) /* WRAW18-CAP24: zip-e05 converges it8 */
+            for (it = 0; ((it < ((level == 5 && wa103) ? 12 : ((wa103 || level == 5) ? 6 : 2))) /* PERFF1: L5 wa103 cap 24->12 (WRAW18-CAP24 was 24 for zip-e05 it8; iters >=6 are unscored, !conv cells fall to spendfix/pick-best whose cost replaces the wasted reparse tail; conv<=11 cells unchanged) */
                           || (level == 5 && !wa103 && it < 40 && wave_ok))
                          && !conv; it++) {
                 size_t ncut = h3n - 1u;
