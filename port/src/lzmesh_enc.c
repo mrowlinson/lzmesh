@@ -31860,11 +31860,11 @@ static int lzmesh_toks_ensure(lzmesh_u37_tok **ptoks, size_t *pcap,
  * ~265K (dense4), and ~374K (dense2 e05, above presize -> x2 grow).
  * Mixed inputs are chunk-heterogeneous, so no fixed divisor fits.
  * This sampler runs a greedy chain-probe token-density simulation on
- * up to 4 spread 64KiB windows of the chunk (own transient tables,
+ * 2 spread 32KiB windows of the chunk (own transient tables,
  * freed before the build's tables allocate: sequential peak), scales
  * the sampled density to the chunk, and presizes with a per-level
  * margin calibrated so observed real/sim ntok ratios (max e01 1.04
- * words, e05 0.80 dense2, e09 0.77 dense2) keep >=8% headroom; the
+ * words, e05 0.88 dense2, e09 0.84 dense2) keep >=8% headroom; the
  * result is floored at size/64+1024 and capped at the tip presize.
  * Presize is allocation-only: every parse site grow-retries on fill
  * (lzmesh_toks_ensure / p27 grow loop) with deterministic reparse, so
@@ -31873,8 +31873,8 @@ static int lzmesh_toks_ensure(lzmesh_u37_tok **ptoks, size_t *pcap,
  * (lzmesh_mt_in_chunked): ST keeps the perfRAM5 /7 presize verbatim.
  * Skipped under a strict workspace (estimator carve could trip a
  * strict refusal the tip presize never would) and for small sizes. */
-#define LZMESH_TOKSAMP_WIN 65536u
-#define LZMESH_TOKSAMP_TAB (1u << 16)
+#define LZMESH_TOKSAMP_WIN 32768u
+#define LZMESH_TOKSAMP_TAB (1u << 15)
 static size_t lzmesh_tok_presize(const uint8_t *src, size_t size, int level) {
     size_t tip = size / 7u + 16384u;
     size_t nw, wi, sampled = 0u, toks_est = 0u;
@@ -31888,10 +31888,16 @@ static size_t lzmesh_tok_presize(const uint8_t *src, size_t size, int level) {
         return tip;
     if (lzmesh_mt_env_u64("LZMESH_MT_TOKPRESIZE_OFF") != 0u)
         return tip;
-    nw = size >= (512u << 10) ? 4u : 2u;
+    /* Two spread 32KiB windows (cost: quarter the 4-window draft, whose
+     * ABBA wall overhead reached +14% on cheap-parse cells; density
+     * expectation is identical, chunk-to-chunk variance stays ~1%).
+     * Early exit below stops after window 1 when the running estimate
+     * already reaches the tip cap (dense chunks: presize = tip). */
+    nw = 2u;
     /* Transient tables, freed before return (sequential peak). A
      * thread-local retained cache was measured and rejected (REPORT):
-     * 512KiB/thread retention does not lower the concurrent peak
+     * 512KiB/thread retention (64KiB-window draft) does not lower the
+     * concurrent peak
      * (steady live set unchanged) but lands in cold first-call peak
      * and live_end residue; the allocator free-list already reuses
      * the block across chunks at no measured wall cost. */
@@ -31910,7 +31916,7 @@ static size_t lzmesh_tok_presize(const uint8_t *src, size_t size, int level) {
             memset(head, 0, (size_t)LZMESH_TOKSAMP_TAB * sizeof *head);
             while (pos + 4u <= wl) {
                 uint32_t v = lzmesh_wl_ld32(w + pos);
-                uint32_t h = (v * 0x9E3779B1u) >> 16;
+                uint32_t h = (v * 0x9E3779B1u) >> 17;
                 uint32_t cand = head[h] - 1u;
                 size_t bestlen = 0u;
                 int steps = 0;
@@ -31940,7 +31946,7 @@ static size_t lzmesh_tok_presize(const uint8_t *src, size_t size, int level) {
                         if (k + 4u > wl)
                             break;
                         vv = lzmesh_wl_ld32(w + k);
-                        hh = (vv * 0x9E3779B1u) >> 16;
+                        hh = (vv * 0x9E3779B1u) >> 17;
                         prev[k] = head[hh] - 1u;
                         head[hh] = (uint32_t)k + 1u;
                     }
@@ -31953,13 +31959,22 @@ static size_t lzmesh_tok_presize(const uint8_t *src, size_t size, int level) {
             if (lit)
                 toks_est++;
             sampled += wl;
+            /* early exit: running estimate at/above tip cap -> tip */
+            {
+                uint64_t sc = (uint64_t)toks_est * (uint64_t)size
+                    / (uint64_t)sampled;
+                uint64_t mg = level == 1 ? 1120u
+                    : (level == 5 ? 950u : 920u);
+                if (sc * mg / 1000u + 2048u >= (uint64_t)tip)
+                    break;
+            }
         }
     }
     free(tab);
     if (sampled == 0u)
         return tip;
     scaled = (uint64_t)toks_est * (uint64_t)size / (uint64_t)sampled;
-    marg = level == 1 ? 1120u : (level == 5 ? 920u : 890u);
+    marg = level == 1 ? 1120u : (level == 5 ? 950u : 920u);
     est = scaled * marg / 1000u + 2048u;
     floor_e = (uint64_t)(size / 64u + 1024u);
     if (est < floor_e)
