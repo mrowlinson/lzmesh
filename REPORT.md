@@ -1,193 +1,190 @@
-# RAMSTAGERING — MT staging ring ceil(w/2) → ceil(w/4) (ramHWM R7)
+# RAMINCSNAP — R9 retained-memo lane cap + R10 snap-retry esc2 by emit need
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramStageRing/wt/r`, branch
-  `lanes/ramStageRing` off `20f02a2bb`. Scratch/TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramStageRing/tmp-api-tmp/`
-  (harness `work/meas.c`, driver `work/sweep.py`, ABBA `work/abba.py`).
-- Machine: Apple M5 Max, macOS 27.2, cc -O2. Perf pool = 6 threads
-  (`hw.perflevel0.logicalcpu=6`, cap 8), so env workers=8 → eff 6
-  (also transient-budget capped); env workers=4 → eff 4; =2 → eff 2.
-  Load was very high throughout (loadavg 50–124, sibling lanes):
-  absolute walls are meaningless, only paired/interleaved ratios are used.
-- Ship: divisor **D=4** (`LZMESH_MT_SLOTS_DIV_DEFAULT 2u → 4u` in
-  `port/src/lzmesh_enc.c`, plus `lzmesh_mt_slots_divisor()` env hook
-  `LZMESH_MT_SLOTS_DIV` mirroring the other `LZMESH_MT_*` test hooks).
-  New unit test `port/tests/unit/test_ramstagediv.c` (38 pass).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramIncSnap/wt/r`, branch
+  `lanes/ramIncSnap` off `20f02a2bb`. Scratch + TMPDIR:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramIncSnap/tmp-api-tmp/`
+  (tracker/plain harnesses, `stress.c`, `bench2.c`, census2+inc-bed inputs,
+  `batch_base`/`batch_new` drivers, ASan builds, `hwm_grid.tsv`).
+- Scope: `port/src/lzmesh_enc.c` only (+ new unit test). No API signature
+  changes; `lzmesh_encode_scratch_size_ex` bound unchanged (still covers,
+  fb=0 at query on spot cells). Machine load avg ~90 during the lane
+  (timing caveat below).
 
-## 1) Ring map (port/src/lzmesh_enc.c)
+## Result (numbers first)
 
-One sizing site only: `lzmesh_mt_encode_chunked` streaming setup
-(now ~line 4197). Before: `nslots = ceil(min(workers, nch) / 2)`;
-now `ceil(min(workers, nch) / D)`, D default 4, min 1.
+Tracker peak = steady live malloc bytes, NULL scratch, one process per
+cell (ramHWM method). Inc-class ST peak, base → new (both caps on):
 
-| eff workers | D=1(all) | D=2 (tip) | D=3 | D=4 (ship) | D=6 | D=8 |
-|---|---|---|---|---|---|---|
-| 2 | 2 | 1 | 1 | 1 | 1 | 1 |
-| 4 | 4 | 2 | 2 | 1 | 1 | 1 |
-| 6 (=env8 here) | 6 | 3 | 2 | 2 | 1 | 1 |
-| 8 (8P machines) | 8 | 4 | 3 | 2 | 2 | 1 |
+| cell | base | new | delta |
+|---|---|---|---|
+| inc16M e05 | 75,673,153 | 57,854,083 | **−23.5%** |
+| inc16M e01 | 60,812,015 | 45,081,588 | **−25.9%** |
+| inc16M e09 | 63,974,147 | 55,549,603 | **−13.2%** |
+| inc8M e05 | 38,629,997 | 29,697,948 | −23.1% |
+| inc4M e05 | 20,108,451 | 15,644,553 | −22.2% |
+| inc1M e05 | 6,217,071 | 5,104,594 | −17.9% |
+| inc256K e05 | 2,744,677 | 2,454,366 | −10.6% |
+| inc4M e09 / inc1M e09 | 22,590,291 / 12,244,330 | 20,484,006 / 11,717,564 | −9.3% / −4.3% |
+| inc4M e01 | 32,011,068 | 28,066,162 | −12.3% |
 
-(capped by nch; slot for chunk ci is `ci % nslots`, lazily malloc'd
-cap0(cl)=cl+cl/64+4096 on first claim.)
+Ablation on inc16M e05 (env knobs; all four arms fnv-identical, and
+neither-arm peak+fnv+gross equal the base binary exactly):
 
-Consumers/producers/spill (unchanged mechanics, any nslots ≥ 1):
-- Producers: pool workers in `lzmesh_mt_grab_loop_stream` grab chunks
-  via atomic `next`. Claim slot iff free AND `slot_resume[s] == ci`
-  AND buffer cap fits; else spill to a private malloc'd buffer
-  (shrink-to-len when len < cap/2) if `spill_bytes + cap <= spill_budget`;
-  else `pthread_cond_wait` on `scv` (smu released while waiting).
-- Consumer: whoever completes a chunk calls
-  `lzmesh_mt_stream_drain_locked` under smu, copying the completed
-  prefix into dst and freeing the slot/spill.
-- Budget: `reserve = Σ first-nslots cap0(cl_s)`,
-  `spill_budget = sumcaps − reserve`, sumcaps = bound+nch−1
-  (≈ n + n/64 + 4096·nch). **Total staging admission is sumcaps for
-  every D** — smaller D only moves budget reserve → spill. Hence
-  `lzm_chunked_bound` (staging term = sumcaps) stays valid unchanged;
-  verified fb_query=0 in §4 at D=4 (and strict@query D=4/D=8, §3).
-- Retained mode (`dst_capacity < bound`): no ring at all
-  (`lzmesh_mt_grab_loop`, per-chunk buffers held to end). Divisor
-  irrelevant there; verified identical anyway (§3).
-- Workers=1 streaming: raw=1 → 1 slot for every D (unchanged).
-- ramAPI streaming encode (`lzmesh_stream_encode_*`): sequential
-  in-ctx segment staging, no workers, no ring; shares only the
-  sumcaps bound term above. No interaction.
+| arm | peak | delta |
+|---|---|---|
+| neither (= base) | 75,673,153 | — |
+| R10 only (`LZMESH_INCSNAP_BUDGET`=huge) | 73,584,546 | −2.8% |
+| R9 only (`LZMESH_INCSNAP_ESC2=0`) | 59,942,746 | −20.8% |
+| both (shipped default) | 57,854,083 | −23.5% |
 
-Deadlock/backpressure audit (pool job mutex included):
-- Lock graph: submitter holds `job_mu` → `mu` (cond_wait releases
-  `mu`); workers hold neither during the grab loop (pool `mu`
-  released before, re-taken after to bump `done`); inside the loop
-  only `smu`/`scv`, held briefly, never during encode;
-  `cond_wait(scv)` releases `smu`. No nested smu↔pool-mutex order.
-- Progress for any nslots ≥ 1 (pre-existing proof, restated):
-  `slot_resume[s]` is always the smallest unstarted chunk of slot s.
-  All smaller same-slot chunks than `drain_next` are drained, so the
-  drain_next owner's resume == drain_next; its slot is free (any
-  earlier occupant would be drain_next itself). It therefore always
-  takes the claim branch (malloc inside reserve) — spill denial can
-  only make *other* workers wait on scv, and every completion/drain
-  broadcasts scv. A worker preempted between atomic grab and smu
-  lock holds no lock; the OS runs it eventually. No circular wait.
-- Slot-cap fit for later same-slot chunks: first claim per slot is
-  chunk s (cap0(cl_s)); later chunks on the slot are uniform-`chunk`
-  sized (chunk0 ≥ chunk geometry, last chunk ≤ chunk), so
-  `slot_cap ≥ cap` invariant holds for every D.
+Interaction: peak is the max over build phases. R10 alone only −2.8%
+because the wa103 scoring phase (`esc = malloc(size+70000)` in
+`lzmesh_wa103_score`, out of scope) becomes the peak once the C2 phase
+drops; R9 caps lanes in that phase too, hence both-on −23.5%. R10's
+phase-local effect is the full esc2 allocation: on inc it declines
+(stats: calls=1/rep, decline=1, meas=0) so 18,939,904 B that used to be
+live across the doomed C2 emit are never allocated; on success cells
+(per64k census2 files, 8 with meas>0) esc2 is allocated at exactly
+meas=65,596 B vs old `size+size/8+65536`.
 
-## 2) Sweep (divisors {1,2,3,4,6,8} × workers {2,4,8} × shapes × sizes)
+Neighbors @16MiB e05 (35-cell tracker grid, all plen+fnv identical):
+words 0.0%, dense4 0.0%, dense2 0.0%, runs/pool/sparse/per7 0.0%,
+mixed −4.2% (e09: words/mixed 0.0%). Zero-eviction arms verified by
+stats (`evictn=0` on words/dense4/dense2): the ntok budget term
+retains token-heavy lanes in full. MT-default spots: inc16M e05
+whole-routed = ST values; inc16M e09 chunked −0.7%; words16M e05
+chunked +1.0% single-run with gross identical to the byte =
+w8 scheduling jitter (ramHWM ±1%), bytes identical.
 
-Method: one fresh subprocess per run (env `LZMESH_MT_WORKERS`,
-`LZMESH_MT_SLOTS_DIV`), harness prints plen + FNV-1a hash + internal
-encode wall; parent collects per-child `ru_maxrss` via wait4.
-Level 0xE05, shapes words/inc/mixed/pool, sizes 8/16/64MiB,
-reps 3 (8/16MiB) / 2 (64MiB), round-robin divisor order per rep.
-576 runs. Tip hashes from a pre-change binary (`meas_base`, 36 cells).
+Time: load avg ~90 made wall-clock ABBA unresolvable (paired-ratio
+quartiles spanned 0.35–2.27). In-process min-of-15 (both arms,
+3 rounds): inc16M e05 mins base {62.3,67.2,66.6}ms vs new
+{66.2,67.4,68.6}ms (≈+1% median-of-mins); zero-change controls
+(words/dense4, no evictions, no esc2) showed ±6% min spread, so e05
+time is within noise. inc16M e09 medians suggest ~+8% (L9 re-probe of
+evicted traw/p16 blocks) with very wide spread — **parent perf
+re-check requested on a quiet/gated bench**. Gross allocated on
+inc16M e05 drops 165.1MB → 129.4MB (no esc2 malloc, no measure-call
+lane copies); e01/e09 gross unchanged (eviction frees+reallocs the
+same volume, peak down).
 
-Identity: **576/576 plen+hash == tip** (all divisors, workers, sizes).
-Determinism: every rep identical.
+## R9 — retained memo lane budget (`lzmesh_enc.c:30391` budget,
+`:30424` evict, `:30569` h3_multi save, `:37356` traw save)
 
-Aggregate (median of per-cell medians vs D2; round-robin sweep):
+The per-block probe-memo lanes saved by `lzmesh_h3_multi` loop 1
+(`p16_mblk.lanes`, lit+tok+len+dist per block) and its twin
+`traw_mb` in `u37_build` sum to ~1 B/B on inc-class (16,778,880 B at
+16MiB: Σlitc=16,777,187, Σtokc=282) and stay live across the emit.
+Cap: retain at most `budget = min(max(size/16, 4*ntok_est), 16MiB)`
+bytes (ntok_est = last block end in h3_multi, pass-1 ntok at the
+traw site); beyond it, free the oldest saved lanes (`ok=0`). Σlanes
+≈ Σlitc + 2·Σtokc measured @16MiB — inc 16.8MB (tokc 282), words
+3.0MB (1.35M tokc, budget 5.4MB → no eviction), dense4 4.2MB (2.1M),
+dense2 8.9MB (3.0M), mixed 9.9MB (0.68M, budget 2.7MB → evicts lit
+bulk). An evicted/unsaved block takes the pre-existing malloc-fail
+path (stock re-probe in loop 2 / memo_in adoption; probe+rescue are
+pure per the P16 note, FIX6 flips already force ok=0+re-probe), so
+bytes are unchanged by construction. Measure-only calls
+(dst==NULL) save nothing (memo freed unconsumed at the dst check).
+`LZMESH_INCSNAP_BUDGET=<bytes>` overrides (0 = retain nothing,
+huge = pre-R9), read once; budget=0 vs base pins pass in the new
+unit test. Stats via `lzmesh_incsnap_stats` (`:30358`).
 
-| D | wall med | wall mean | rss med | rss mean |
-|---|---|---|---|---|
-| 1 (all) | 0.998 | 1.098 | 0.998 | 0.994 |
-| 3 | 0.999 | 1.006 | 0.997 | 0.997 |
-| 4 | 1.037 | 1.024 | 1.000 | 0.999 |
-| 6 | 1.025 | 1.048 | 1.000 | 0.997 |
-| 8 | 1.003 | 1.070 | 1.000 | 0.995 |
+Ambistate compliance: both capped memos are call-scoped locals,
+never TLS — eviction cannot create cross-call stale reads, and the
+TLS generation rules (`lzmesh_h3_memo_*` ccfix2 provenance,
+b64ends gen in `lzmesh_r10_memo_reset`) are untouched. Sequence
+stress (below) covers reused-buffer/store-overwrite/stitch/streaming
+interleavings at budgets 0/default/huge.
 
-Round-robin wall under loadavg 50–124 is drift-dominated (even
-w2 D≥2 — identical configs —show cell ratios 0.49–1.16). Decision
-therefore from tight ABBA:
+## R10 — esc2 sized by first-pass emit need (`lzmesh_enc.c:38272`)
 
-ABBA: blocks of (D2, Dc, Dc, D2), 4 blocks/cell, cells = shapes ×
-{8,16,64MiB} × workers {4,8} (where slots actually differ),
-768 runs/candidate. Per-cell median-of-blocks vs D2:
+The S2 snap-retry C2 candidate emitted into
+`esc2 = malloc(size+size/8+65536)` (18,939,904 B @16MiB) before
+knowing whether C2 declines. Now a NULL-dst measure pass returns
+the dst-independent need (outpos+1, or 0 on the same
+tier2/outpos/REPBAD declines); esc2 is allocated only on
+meas>0, at exactly meas. Bound: a nonzero measure is
+≤ size+65537 (loop-1 outpos ceiling), so esc2 never exceeds the old
+cap. The emit call recomputes identical loop-1 verdicts on identical
+inputs (only mutation between calls is FIX6 REP->NEW flips on the
+private cp2 copy — idempotent, and already reflected in the
+measure's post-rewrite accounting), so its internal need equals the
+measure and cap==need passes its capacity/per-block guards exactly
+as the old cap did; emitted bytes and the C1-vs-C2 comparison
+(actual emit lengths) are unchanged. Fallbacks preserved: meas==0
+or REPBAD → skip C2; malloc failure → skip C2; emit 0 despite
+meas>0 → existing fall-through to the C1 tail.
+`LZMESH_INCSNAP_ESC2=0` restores the old allocation verbatim
+(neither-arm above). Decline path is strictly less work than before
+(measure replaces the doomed emit's loop 1, minus esc2 malloc and
+minus lane copies via the R9 measure-skip); success path adds one
+probe-only measure pass (per64k cells: fnv identical, ~equal ms).
 
-| cand | wall agg (cellmed med) | wall agg (block med) | rss agg (cellmed med) | worst cell (cellmed) |
-|---|---|---|---|---|
-| D4 | **0.9967 (−0.3%)** | 0.9953 | **0.9992 (−0.1%)** | +5.5% (mixed16 w4, blocks wild: 1.26/0.85/0.66/1.44) |
-| D8 | 1.0049 (+0.5%) | 0.9963 | 1.0015 (+0.2%) | +9.5% (pool16 w8, blocks 1.15/1.08/1.02/1.11 — consistent) |
+Note on sizes: Σlanes for the emit itself is bounded by
+lit-bytes + ~2·ntok (each token contributes ≤1 tok symbol, ≤1 len
+escape symbol class and ≤1 dist symbol class per block partition),
+which is what the measure returns exactly per block as
+fo+10/rhsz/bs+5 — no formula approximation remains in the shipped
+path.
 
-D8 cell medians > +5%: pool16 w8 +9.5%, words64 w4 +8.8%,
-inc64 w4 +5.6%. D4 w8 aggregate −0.1%, w4 −0.8%; by size
-8M −4.8% / 16M +2.2% / 64M +0.0%.
+## Gates
 
-WS-carve peak (`lzmesh_encode_ex`, scratch = query+256MiB,
-`lzmesh_internal_ws_last_peak`; 192 runs, D{2,4,6,8}, w{4,8},
-16/64MiB): **byte-identical peaks for all geo-chunked shapes**
-(build transients set the heap-end peak; staging carve sits below).
-Only pool-geometry (cls4, 8MiB chunks) moves: pool64 w8
-87.4MiB (D2) → 82.6MiB (D4, −4.8MiB) / 82.7MiB (D8, −4.7MiB);
-pool64 w4 45.9 → 40.9MiB (D4). fb=0 all 192 runs.
-RSS (NULL scratch) agrees: no cell shows a D8-over-D4 gain
-(ABBA rss deltas mostly ≤ ±2MiB, mixed64 schedule noise ±40MiB).
+- Census2 (batch_driver `dual --full` vs live Apple, regenerated
+  inputs): **564 rows, viols=0, dualfail=0, fullfail=0**; plen diffs
+  vs base-driver run = 0 (560 unique keys). Inc-bed (6 seeds ×
+  {256K,1M,4M,16M} × e01/e05/e09 = 72 cells, dual --full):
+  **viols=0**, plen diffs 0, also viols=0 with `LZMESH_INCSNAP_ESC2=0`.
+- Battery smoke (port_cli vs oracle_probe, e01/e05/e09): **3696
+  cells PASS**, 0 fail cells (209.6s).
+- Unit: new `test_incsnap.c` 14/14 at budget=0 vs base-harvested
+  pins (inc e01/e05/e09, words, dense4, mixed, runs + sequence).
+  Full unit loop: every binary passes except `test_ramapi`
+  `t_strict_exhaustion` (2 FAILs) — reproduced **identically on base
+  HEAD** standalone (500 pass / 2 fail both arms; esc count
+  nondeterministic 21–72 across runs; R10 is e05-only and this cell
+  is e09-pool, budget=huge arm fails too). Pre-existing in this
+  environment (load/MT-scheduling sensitive), not introduced here;
+  parent verify on a quiet machine advised. CLI smoke green.
+- Sequence stress (scratch `stress.c`, base vs new fnv logs):
+  identical in ST / MT-default / forced-stitch configs; new at
+  budget 0 and huge identical to default. Covers reused src/dst/
+  scratch buffers, in-place src overwrite, small-dst partial writes,
+  exact-scratch reuse, decode interleaves, streaming feed interleave
+  with whole encodes, 4-thread concurrent encodes.
+- Determinism: fresh-process outputs cmp-identical (inc16M e05,
+  mixed16M e09); census2 lens identical base vs new.
+- ASan: stress ST+MT, test_incsnap, 5 bench cells (inc/words/mixed/
+  dense4, e01/e05/e09) — 0 reports, fnv match plain builds.
+- `lzmesh_encode_scratch_size_ex` spot: fb=0 and ident=1 at query
+  scratch on inc16M e01/e05/e09, words16M, mixed16M, dense4-16M e09,
+  inc4M e05 (bound unchanged; peaks only decreased).
 
-**Ship decision: D=4 (the measured knee; title target ceil(w/4)).**
-D8 passes the aggregate-median ≤2% reading (+0.5%) but has
-consistent per-cell regressions and *zero* peak gain over D4
-anywhere measured (RSS +0.2% vs D4 −0.1%; ws pool64 −4.7 vs −4.8MiB).
-D6: sweep wall mean worst (1.048), collapses to 1 slot at eff≤6
-like D8, ws pool64 gain (−3.3MiB) below D4. Halving slots from the
-tip does **not** realize ramHWM's estimated −11% MT w8 peak:
-staging slots are ≤4MiB (geo) / ≤8MiB (pool) against 40–680MiB
-peaks dominated by per-worker build transients + src/dst.
+## Residuals / notes for parent
 
-## 3) Backpressure/deadlock stress (timeout-guarded, all rc=0)
+- After both caps the inc16M e05 peak (57.9MB) is bounded by the
+  wa103 scoring phase's `esc = malloc(size+70000)` buffers
+  (16.8MB) + toks presize (38.6MB) — next target if pursued, out of
+  this brief's scope.
+- e09 time: ~+8% median under load ~90 (min-of-15 and paired ABBA
+  both unresolved at this load; controls ±6%). Re-run gated bench
+  at merge.
+- `test_ramapi` strict-exhaustion failure is pre-existing here
+  (base-identical); if it passes on the parent machine it should
+  pass for both arms.
+- Scratch-size bound intentionally unchanged (envelope overcovers;
+  reducing it is a separate recalibration with fb risk).
 
-Env `LZMESH_MT_SLOTS_DIV=8` (1 slot) × workers=8 (eff 6 > slots):
-- Forced `LZMESH_MT_CHUNK=1MiB`: 16/64MiB × 4 shapes × D{2,8} × reps2
-  = 32 runs (64 chunks @64MiB). Hashes identical across D per cell.
-- Forced chunk 256KiB @16MiB (64 chunks): 12 runs, identical.
-- Forced chunk 64KiB @8MiB (128 chunks): 8 runs, rc=0.
-- mixed64 default chunk D8 ×6 direct reps: identical, 1.3–3.3s.
-- Retained mode (dstcap=n/2) D{4,8} w8 16/64MiB: 16/16 identical
-  to streaming tip bytes.
-- workers=1 D8 streaming 16MiB × 4 shapes: identical to tip.
-- Strict `lzmesh_encode_strict` @query D{4,8} w{4,8} 16/64MiB:
-  32/32 succeed byte-identical (spill-heavy carve fits bound).
+## Files changed
 
-## 4) Gates
+- `port/src/lzmesh_enc.c` (+218/−25): R9 budget/evict/skip-save at
+  both p16 save sites + stats accessor + env knobs; R10
+  measure-first esc2 in the S2 C2 block.
+- `port/tests/unit/test_incsnap.c` (new): budget=0 pins vs base +
+  sequence invariance.
+- `REPORT.md`: this file.
+- Scratch (not committed): harnesses, census2/inc-bed inputs +
+  results, stress/ASan builds under
+  `.../ramIncSnap/tmp-api-tmp/work/`.
 
-- Byte-identical vs tip: sweep 576/576 + ABBA 768×2 campaigns
-  internally identical + dump `cmp` (base vs shipped-default,
-  16MiB ×4 shapes w8 + mixed64 w8) clean. `identical=yes`.
-- Census-bound (rederived subset; parent 564-cell census2 harness
-  is not in-tree): mode2 cells = 8 shapes × {8,16,64MiB} ×
-  {E01,E05,E09} MT-default (72) + 4 shapes × {8,64MiB} × 3 lv ST
-  (24) at shipped D4: **96/96 ident, viol=0 (min query/peak 1.069,
-  dense4@64M E01 MT), fb_query=0 all**. Bound unchanged by
-  construction (sumcaps, §1), so the recorded census2 result is
-  unaffected; parent re-verify recommended as usual.
-- make test: **RED at the pre-existing ramapi witness, not this
-  change.** `test_ramapi: 500 pass 2 fail`
-  (`t_strict_exhaustion`: strict succeeds where encode_ex escapes
-  29–63×, nondeterministic count). Identical failure reproduced
-  with the **tip** library (esc=63) — witness is 4MiB E09 whole
-  path, never enters the chunked ring. All other 65 unit binaries
-  pass (run from `port/`; e00/s3 fixture paths are cwd-relative as
-  documented). New `test_ramstagediv`: 38 pass 0 fail.
-- ASan: 15/15 clean (meas_asan: MT D8 slots=1 shapes×{8,16MiB} E05,
-  pool16 E09, forced-256KiB-chunk mixed, ST 1MiB E00/E01/E09,
-  strict mode, retained mode). First ASan run flagged a harness
-  bug (`words[rnd(5)]` over-read in the pool generator, not the
-  library); harness fixed, pool identity base==new==D8 re-verified
-  on the fixed input (6 cells). Sweep-phase pool numbers used the
-  pre-fix harness input (same binary for base/new, paired
-  comparisons unaffected in kind).
-- Determinism: all reps/campaigns hash-stable.
-
-## Residual risk
-
-- Realized peak saving is ~0% RSS / −0.1% ABBA-median (pool-geometry
-  ws peak −5.5% at 64MiB): R7's −11% estimate does not materialize
-  because build transients dominate. Ship still strictly reduces
-  lazily-touched slot reserve (3→2 slots at eff6, 4→2 at eff8)
-  at measured −0.3% wall — parent re-check on a quieter machine
-  may resolve the 16MiB +2.2% ABBA size slice either way.
-- Walls measured under extreme sibling-lane load; ABBA adjacency
-  cancels drift but per-cell worst cases remain noisy (see blocks).
-- D6 was not ABBA'd (slots ≡ D8 at eff≤6 here; sweep aggregate
-  worst). On 8-perf-core machines D6 = 2 slots — if parent wants
-  it, ABBA there; D4 ships the title target regardless.
-
-RAMSTAGERINGDONE slots=4 peak_d=-0.1% wall_d=-0.3% identical=yes
+RAMINCSNAPDONE r9=ship-20.8% r10=ship-2.8% identical=yes viols=0

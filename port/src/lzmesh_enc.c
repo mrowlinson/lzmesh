@@ -30374,6 +30374,120 @@ static void p16_mblk_free(p16_mblk *mb, size_t n) {
         free(mb[j].lanes);
     free(mb);
 }
+/* RAMINCSNAP R9: retained probe-memo lane budget. The p16_mblk
+ * lanes saved in h3_multi loop 1 (and the twin traw_mb save in
+ * u37_build) sum to ~1B/B on incompressible-class input (lit lane
+ * = block bytes) and are live across the whole emit: at
+ * inc@16MiB that is 16.8MB of the 75.7MB ST peak. Cap the retained
+ * sum at a budget (default max(size/16, 4*ntok), <=16MiB; see
+ * lzmesh_incsnap_budget); beyond it, evict the
+ * oldest saved lanes (free + ok=0). An evicted/unsaved block takes
+ * the pre-existing malloc-fail path in loop 2 / memo_in adoption:
+ * stock re-probe of identical inputs (probe+rescue pure per the
+ * P16 note above; FIX6 flips already force ok=0 + re-probe), so
+ * bytes are unchanged by construction and census-gated. Both
+ * memos are call-scoped locals (never TLS), so eviction cannot
+ * create cross-call stale reads -- the ambistate generation rules
+ * for the TLS memos (lzmesh_h3_memo_*, b64ends) are untouched.
+ * Measure-only calls (dst==NULL) never consume the memo (freed at
+ * the dst check), so they save nothing at all.
+ * LZMESH_INCSNAP_BUDGET=<bytes> overrides the budget (0 = retain
+ * nothing; huge = pre-R9 behaviour), read once at first use;
+ * changing it changes only RAM/time, never bytes. */
+static size_t lzmesh_incsnap_stat_save_bytes;
+static size_t lzmesh_incsnap_stat_evict_bytes;
+static unsigned long lzmesh_incsnap_stat_evict_blocks;
+static unsigned long lzmesh_incsnap_stat_esc2_calls;
+static unsigned long lzmesh_incsnap_stat_esc2_decline;
+static size_t lzmesh_incsnap_stat_esc2_meas_bytes;
+static size_t lzmesh_incsnap_stat_esc2_cap_bytes;
+void lzmesh_incsnap_stats(size_t *save_bytes, size_t *evict_bytes,
+                          unsigned long *evict_blocks,
+                          unsigned long *esc2_calls,
+                          unsigned long *esc2_decline,
+                          size_t *esc2_meas_bytes,
+                          size_t *esc2_cap_bytes) {
+    if (save_bytes != NULL)
+        *save_bytes = lzmesh_incsnap_stat_save_bytes;
+    if (evict_bytes != NULL)
+        *evict_bytes = lzmesh_incsnap_stat_evict_bytes;
+    if (evict_blocks != NULL)
+        *evict_blocks = lzmesh_incsnap_stat_evict_blocks;
+    if (esc2_calls != NULL)
+        *esc2_calls = lzmesh_incsnap_stat_esc2_calls;
+    if (esc2_decline != NULL)
+        *esc2_decline = lzmesh_incsnap_stat_esc2_decline;
+    if (esc2_meas_bytes != NULL)
+        *esc2_meas_bytes = lzmesh_incsnap_stat_esc2_meas_bytes;
+    if (esc2_cap_bytes != NULL)
+        *esc2_cap_bytes = lzmesh_incsnap_stat_esc2_cap_bytes;
+}
+/* R10 A/B knob: LZMESH_INCSNAP_ESC2=0 restores the old n+n/8 esc2
+ * allocation (bytes identical either way; read once at first use). */
+static int lzmesh_incsnap_esc2_on(void) {
+    static int init = 0, on = 1;
+    if (!init) {
+        const char *e = getenv("LZMESH_INCSNAP_ESC2");
+        init = 1;
+        if (e != NULL && e[0] == '0' && e[1] == '\0')
+            on = 0;
+    }
+    return on;
+}
+static size_t lzmesh_incsnap_budget(size_t size, size_t ntok_est) {
+    static int init = 0, has = 0;
+    static size_t env_b = 0;
+    size_t b, t;
+    if (!init) {
+        const char *e = getenv("LZMESH_INCSNAP_BUDGET");
+        init = 1;
+        if (e != NULL) {
+            has = 1;
+            env_b = (size_t)strtoull(e, NULL, 10);
+        }
+    }
+    if (has)
+        return env_b;
+    /* Default: max(size/16, 4*ntok_est), capped at 16MiB. Retained
+     * lanes sum to lit_bytes + ~2*ntok (tok+len+dist lanes), so
+     * the ntok term keeps token-heavy blocks (words/dense-class:
+     * re-probe is Huffman-heavy) fully retained while the size
+     * term bounds lit-bulk classes (inc-class: ~1 token per block,
+     * lanes are pure literal copies). Measured @16MiB: inc
+     * Sigma=16.8MB/ntok~282, words 3.0MB/1.35M, dense4 4.2MB/2.1M,
+     * dense2 8.9MB/3.0M, mixed 9.9MB/0.68M. */
+    b = size >> 4;
+    t = ntok_est > (size_t)-1 / 4u ? (size_t)-1 : ntok_est * 4u;
+    if (t > b)
+        b = t;
+    if (b > (size_t)(16u << 20))
+        b = (size_t)(16u << 20);
+    return b;
+}
+/* Free oldest retained lanes (< cur) until retained+need fits the
+ * budget or no lanes-bearing entry remains below cur. Zero-lane
+ * verdict entries (ok=1, lanes==NULL) cost no bytes and stay. */
+static void p16_mblk_evict_oldest(p16_mblk *mb, size_t *head_io,
+                                  size_t cur, size_t *retained_io,
+                                  size_t need_tot, size_t budget) {
+    while (*retained_io + need_tot > budget) {
+        size_t j = *head_io;
+        while (j < cur && mb[j].lanes == NULL)
+            j++;
+        if (j >= cur)
+            break;
+        *retained_io -= (size_t)mb[j].litc + (size_t)mb[j].tokc
+            + (size_t)mb[j].lenc + (size_t)mb[j].distc;
+        lzmesh_incsnap_stat_evict_bytes += (size_t)mb[j].litc
+            + (size_t)mb[j].tokc + (size_t)mb[j].lenc
+            + (size_t)mb[j].distc;
+        lzmesh_incsnap_stat_evict_blocks++;
+        free(mb[j].lanes);
+        mb[j].lanes = NULL;
+        mb[j].ok = 0;
+        *head_io = j + 1u;
+    }
+}
 static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                               const lzmesh_u37_tok *toks,
                               const lzmesh_h3_blk *blks, size_t nblocks,
@@ -30383,6 +30497,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                               int *rep_bad, const p16_mblk *memo_in) {
     size_t i, outpos = 0u, need = 1u;
     p16_mblk *p16_mb = NULL;
+    size_t p16_budget = 0u, p16_retained = 0u, p16_head = 0u;
     uint32_t dec_rec[4];
     if (lzmesh_mt_nonfirst) {
         dec_rec[0] = 0u; dec_rec[1] = 0u; dec_rec[2] = 0u; dec_rec[3] = 0u;
@@ -30394,6 +30509,10 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
     if (src == NULL || toks == NULL || blks == NULL || nblocks == 0u
         || eb == NULL)
         return 0u;
+    /* RAMINCSNAP R9: ntok estimate = last block end (blocks
+     * partition the token stream; forced-split tokenless arms
+     * report 0 and fall back to the size term). */
+    p16_budget = lzmesh_incsnap_budget(size, blks[nblocks - 1u].end);
     p16_mb = (p16_mblk *)calloc(nblocks, sizeof *p16_mb);
     /* calloc fail => NULL => both loops run stock (fail-safe). */
     for (i = 0u; i < nblocks; i++) {
@@ -30492,18 +30611,28 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             m->ok = 0;
             if (tot == 0u) {
                 m->ok = 1;
-            } else {
-                uint8_t *ln = (uint8_t *)malloc(tot);
-                if (ln != NULL) {
-                    memcpy(ln, eb->lit, litc);
-                    memcpy(ln + litc, eb->tok, tokc);
-                    memcpy(ln + litc + tokc, eb->len, lenc);
-                    memcpy(ln + litc + tokc + lenc, eb->dsym, distc);
-                    m->lanes = ln;
-                    m->ok = 1;
+            } else if (dst != NULL) {
+                /* RAMINCSNAP R9: budget-capped retain (see the
+                 * budget note at p16_mblk_free). Measure-only
+                 * calls (dst==NULL) skip the save entirely: the
+                 * memo is freed unconsumed at the dst check. */
+                p16_mblk_evict_oldest(p16_mb, &p16_head, i,
+                                      &p16_retained, tot, p16_budget);
+                if (p16_retained + tot <= p16_budget) {
+                    uint8_t *ln = (uint8_t *)malloc(tot);
+                    if (ln != NULL) {
+                        memcpy(ln, eb->lit, litc);
+                        memcpy(ln + litc, eb->tok, tokc);
+                        memcpy(ln + litc + tokc, eb->len, lenc);
+                        memcpy(ln + litc + tokc + lenc, eb->dsym, distc);
+                        m->lanes = ln;
+                        m->ok = 1;
+                        p16_retained += tot;
+                        lzmesh_incsnap_stat_save_bytes += tot;
+                    }
                 }
             }
-        } else if (p16_mb != NULL && verdict_known && !sok
+        } else if (p16_mb != NULL && dst != NULL && verdict_known && !sok
                    && !is_comp && rhsz == 0u) {
             /* PERFST1: pre-publish decline verdict (outs
              * indeterminate, decision is not): save zeroed entry so
@@ -37267,6 +37396,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                      * the emit h3_multi (same inputs; pure probe).
                      * Alloc fail => NULL => stock re-probe at emit. */
                     traw_mb = (p16_mblk *)calloc(h3n, sizeof *traw_mb);
+                    /* RAMINCSNAP R9: same lane budget as the
+                     * h3_multi twin (evicted => memo_in ok=0 =>
+                     * stock probe at emit, bytes identical). */
+                    size_t traw_budget = lzmesh_incsnap_budget(size, ntok);
+                    size_t traw_retained = 0u, traw_head = 0u;
                     for (fj = 0u; fj < h3n; fj++) {
                         uint32_t fo2, bo2, mo2, tc2, lc2, li2, di2;
                         unsigned lb2[8], bc2[8]; uint8_t ix2[24];
@@ -37310,14 +37444,21 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                             if (tot == 0u) {
                                 m->ok = 1;
                             } else {
-                                uint8_t *ln = (uint8_t *)malloc(tot);
-                                if (ln != NULL) {
-                                    memcpy(ln, eb.lit, li2);
-                                    memcpy(ln + li2, eb.tok, tc2);
-                                    memcpy(ln + li2 + tc2, eb.len, lc2);
-                                    memcpy(ln + li2 + tc2 + lc2, eb.dsym, di2);
-                                    m->lanes = ln;
-                                    m->ok = 1;
+                                p16_mblk_evict_oldest(traw_mb, &traw_head,
+                                                      fj, &traw_retained,
+                                                      tot, traw_budget);
+                                if (traw_retained + tot <= traw_budget) {
+                                    uint8_t *ln = (uint8_t *)malloc(tot);
+                                    if (ln != NULL) {
+                                        memcpy(ln, eb.lit, li2);
+                                        memcpy(ln + li2, eb.tok, tc2);
+                                        memcpy(ln + li2 + tc2, eb.len, lc2);
+                                        memcpy(ln + li2 + tc2 + lc2, eb.dsym, di2);
+                                        m->lanes = ln;
+                                        m->ok = 1;
+                                        traw_retained += tot;
+                                        lzmesh_incsnap_stat_save_bytes += tot;
+                                    }
                                 }
                             }
                         }
@@ -38174,11 +38315,41 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                         size_t nc2 = lzmesh_spend_cuts_snap(toks0, size,
                                                        cuts2, cap2);
                         if (nc2 != (size_t)-1 && nc2 > 0u && nc2 <= 8192u) {
-                            size_t esc2_cap = size + size / 8u + 65536u;
-                            uint8_t *esc2 = (uint8_t *)malloc(esc2_cap);
-                            lzmesh_u37_tok *cp2 = (lzmesh_u37_tok *)malloc(
+                            /* RAMINCSNAP R10: esc2 is sized by the
+                             * first-pass emit need, not n+n/8. The
+                             * measure call below (dst==NULL) returns
+                             * the dst-independent need (outpos+1, or
+                             * 0 on the same declines the emit call
+                             * would hit: tier2/outpos/REPBAD); the
+                             * emit call recomputes identical loop-1
+                             * verdicts on identical inputs (only
+                             * mutation between the calls is FIX6
+                             * REP->NEW flips on cp2, idempotent and
+                             * already reflected in the measure's
+                             * post-rewrite accounting), its internal
+                             * need is therefore the measured value,
+                             * and cap==need passes its capacity and
+                             * per-block guards exactly as the old
+                             * n+n/8 cap did. Bound: a nonzero measure
+                             * is <= size+65537 (loop-1 outpos ceiling),
+                             * so esc2 never exceeds the old cap; a
+                             * zero measure (the inc-class case) now
+                             * allocates nothing instead of n+n/8+64K
+                             * live across the doomed emit. Emit
+                             * returning 0 despite a nonzero measure
+                             * (or malloc failure) keeps the old
+                             * fall-through to the C1 tail. */
+                            int esc2_meas_on = lzmesh_incsnap_esc2_on();
+                            uint8_t *esc2 = NULL;
+                            size_t esc2_cap = 0u;
+                            lzmesh_u37_tok *cp2;
+                            if (!esc2_meas_on) {
+                                esc2_cap = size + size / 8u + 65536u;
+                                esc2 = (uint8_t *)malloc(esc2_cap);
+                            }
+                            cp2 = (lzmesh_u37_tok *)malloc(
                                 (ntok0 ? ntok0 : 1u) * sizeof *cp2);
-                            if (esc2 != NULL && cp2 != NULL) {
+                            if (cp2 != NULL && (esc2_meas_on || esc2 != NULL)) {
                                 size_t cnr2 = 0u, snb2 = 0u, s2need = 0u;
                                 uint32_t ctr2 = 0u;
                                 int rb2 = 0;
@@ -38213,9 +38384,31 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                 free(savec2);
                                 free(savef2);
                                 if (snb2 > 1u && sb2 != NULL) {
-                                    s2need = lzmesh_h3_multi(src, size, cp2, sb2, snb2,
-                                                             &eb, size,
-                                                             esc2, esc2_cap, level, &rb2, NULL);
+                                    lzmesh_incsnap_stat_esc2_calls++;
+                                    if (!esc2_meas_on) {
+                                        s2need = lzmesh_h3_multi(src, size, cp2, sb2, snb2,
+                                                                 &eb, size,
+                                                                 esc2, esc2_cap, level, &rb2, NULL);
+                                    } else {
+                                        int rb_meas = 0;
+                                        size_t s2meas;
+                                        s2meas = lzmesh_h3_multi(src, size, cp2, sb2, snb2,
+                                                                 &eb, size,
+                                                                 NULL, 0u, level, &rb_meas, NULL);
+                                        if (s2meas == 0u || rb_meas) {
+                                            lzmesh_incsnap_stat_esc2_decline++;
+                                        } else {
+                                            esc2_cap = s2meas;
+                                            lzmesh_incsnap_stat_esc2_meas_bytes += s2meas;
+                                            esc2 = (uint8_t *)malloc(esc2_cap);
+                                            if (esc2 != NULL) {
+                                                lzmesh_incsnap_stat_esc2_cap_bytes += esc2_cap;
+                                                s2need = lzmesh_h3_multi(src, size, cp2, sb2, snb2,
+                                                                         &eb, size,
+                                                                         esc2, esc2_cap, level, &rb2, NULL);
+                                            }
+                                        }
+                                    }
                                 }
                                 free(sb2);
                                 free(cp2);
