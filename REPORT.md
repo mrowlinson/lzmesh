@@ -1,216 +1,142 @@
-# PERFFIND — finder/parse-core speed (decision-identical), TAG shipped
+# RAMSCRATCHBOUND — recalibrate lzmesh_encode_scratch_size_ex bounds
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfFIND/wt/r`, branch
-  `lanes/perfFIND` off `2c3adf917`. Scratch + TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfFIND/tmp-api-tmp/`
-  (harness in `work/`: `bench.c` = perfST2 ABBA bench, `abba.py` gated
-  interleaved port-vs-port driver, `gen_inputs.py` census2-gen regen,
-  `make_inst.py` counter patcher, variant patchers `make_tag.py` etc.).
-- Machine: Apple M5 Max, 18 cpu; load 4-22 during measurement (sibling
-  lanes active). ABBA interleaving + load gate (<22) throughout;
-  absolute medians indicative, interleaved ratios authoritative.
-  ST = `LZMESH_MT_DISABLE=1`. Shapes: census-gen words/mixed/dense4 at
-  1M + 16M, levels e01/e05/e09 (brief cells), vs tip `2c3adf917`.
-- Scope: finder/parse-store path only (`port/src/lzmesh_enc.c`).
-  No parse-decision changes: shipped change is byte-identical on every
-  gated corpus below (proof sketch + gates). No decoder/API changes.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramScratchBound/wt/r`, branch
+  `lanes/ramScratchBound` off `5a8dc4169`. Scratch + TMPDIR:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramScratchBound/tmp-api-tmp/`
+  (harness in `work/`: `meas.c` tracker harness, `census_check.c`).
+- Scope: bound functions only in `port/src/lzmesh_enc.c`
+  (`lzm_build_bound`/`lzm_h6_bound`/`lzm_sat_mul` new, `lzm_chunked_bound`,
+  `lzmesh_encode_scratch_size_ex`). No API signature changes. No other file touched.
+- Machine: Apple silicon (M5 Max class per sibling lanes), macOS, stock cc -O2.
 
-## Baseline (tip, ST medians, bench ABBA internal rounds)
+## Defect (pre-fix, measured this lane, seed0 ST grid 8 shapes x 9 sizes x lv1/5/9)
 
-| cell | e01 ms | e05 ms | e09 ms |
-|---|---|---|---|
-| words 1M | 5.97 | 7.49 | 9.97 |
-| words 16M | 83.1 | 101.1 | 100.4 |
-| mixed 1M | 6.68 | 9.76 | 11.4 |
-| mixed 16M | 109.2 | 763.9 (fixpoint) | 183.4 |
-| dense4 1M | 3.72 | 6.68 | 9.89 |
-| dense4 16M | 56.7 | 104.3 | 156.9 |
+Tracker high-water (`lzmesh_internal_ws_last_peak` with oversized scratch,
+fallback-count delta at query-size scratch) vs query at base `5a8dc4169`:
 
-Port/Apple ratios at tip: words ~3.5x, dense4 2.1-4.1x, mixed16 e05
-~39x (F1 fixpoint/spendfix territory, out of scope here).
+- ST: 71/216 cells undercovered (query/peak < 1), worst 0.278
+  (mixed@256K e05: query 3.52 MB vs peak 12.64 MB).
+- e09: 0.70-0.93x at >=1 MiB (all shapes; peak is capacity-driven:
+  5.42 B/B at 64 MiB, +8.35 MiB intercept from the hb=21 big[] table).
+- e05 runs/mixed: 0.28-0.86x (E05SCHED keep-best second build + first-build
+  token-growth transients unmodeled; mixed peaks reach 48 B/B at 256 KiB,
+  11-15 B/B at large sizes across seeds).
+- e01 dense4: 0.71-0.72x at 4-16 MiB (prev[] 4 B/B uncapped there).
+- MT-default: pool (cls=4, chunk n/2 cap 8 MiB + prime_all 16 MiB) peak
+  exceeds the geo-chunk bound (pool@32M e09: peak 330 MB vs query 213 MB);
+  retained-mode staging (sumcaps) exceeded the old 0.62*n staging term.
+- Matches ramHWM R11 §8 classes (e09 under, e05 runs/mixed under, e01 dense
+  under at 4-16 MiB); absolute ratios differ where this lane's shapes/seeds
+  are more adversarial (mixed family). All undercovering cells still encoded
+  byte-identically via malloc fallback (fb>0, ident=1 pre-fix too).
 
-## Counters (instrumented scratch copy, ST, destructor dump)
+## Fix
 
-Per-encode totals on the hot cells (16M unless noted):
+`lzm_build_bound(cl, prime, lv)` rebuilt from the measured envelope
+(max peak over shapes x seeds per (lv,size); see tables below):
 
-- words e05: parse_L5 iterations 1,353,675; skip landings **66**;
-  lazy pre-stores 1,308,601; span (ng) stores **15,423,533** of
-  16.8M total g6 stores; vset RMWs 33,554,422 of which already-set
-  33,552,906 (99.995%; only ~1.5K distinct slots, text-concentrated).
-  Slot cascade: h1 valid 1,353,529, head-ok 1,353,361 (99.99%);
-  h2 tier reached 232 times; h3 19 times.
-- dense4 e05: iterations 2,120,094; span stores 14,657,121; vset
-  33,554,422 (99.4% redundant). h1 head-ok 1,966,718/2,116,978 (92.9%);
-  h2 reached 150,558 (91% head-ok); h3 15,441.
-- mixed e05 (16M, ~10 fixpoint reparses): iterations 10,343,882;
-  span stores 92,542,191; vset 205,772,170. h1 head-ok
-  8,118,468/9,210,961 (88%); h2 head-ok 1,788/1,098,019; h3 head-ok
-  841/2,177,144 — but h2+h3 candidate loads (~3.3M) are noise next to
-  103M stores.
-- words e01: queries 1,857,012; visible chain links 5,661,720
-  (3.05/query); extends 2,092,976; byte-prefilter skips 3,568,743;
-  D3 shadow stops **1**; deep-walk queries 165,541 (8.9%).
-  dense4 e01: vislinks 2,169,683 ≈ queries (1.0/query), deep 524.
+- e01: `7.15*cl + prev_alloc(cl+prime) + 1 MiB + prime/8`, max with h6 term.
+  `prev_alloc(span) = 4*span` for span <= 16 MiB else 32 MiB (masked ring,
+  `LZMESH_PREV_CAP_ENTRIES`). Captures the 11.15 -> 7.15 slope drop.
+  h6 term (unchanged formula, now inside build bound for all cl):
+  `2^clamp(bits(cl)+2,10,22)*8 + 1 MiB` — matches measured incompressible
+  peaks byte-exactly at 256K/512K/1M/2M (8/16/32/32 MiB).
+- e05: `max(13.6*cl + 12 MiB, 17 MiB if cl >= 256 KiB) + prime/8`.
+  13.6 B/B is the multi-seed first-build token-growth envelope
+  (toks x2 growth with old vector live + lane growth + snapshots;
+  runs' keep-best window peak = e09-baseline + tmp buffer = 6.42*cl+8.35MiB
+  is subsumed). Seed variance at fixed (shape,size) reaches 5x (content-path
+  dependent: p27-online/spendfix arms), hence the proportional term.
+- e09: `7.10*cl + 8.8 MiB + 2.125*prime`.
+- Chunked: staging `0.62*n` -> retained-mode sumcaps `n + n/64 + 4096*nch`
+  (streaming slots+spill are budgeted to sumcaps in the driver);
+  simultaneous builds `per_worker * min(workers, nch)`; saturating mul.
+- Pool cls=4 term (e05/e09, MT on, n >= threshold, no forced chunk):
+  geometry mirrored from `lzmesh_mt_geometry2` cls=4 arm
+  (chunk = clamp(snap(n/2), cmin, 8 MiB), prime = min(n, 16 MiB)),
+  own staging/fixed, margin +8% (prime_all extrapolates Aprime past
+  prime<=chunk; measured pool@48M e09 peak sat 0.5% over the +1% bound,
+  now 1.056x under query run-to-run incl. scheduling variance).
+- Margins: geo-chunked +1%, pool +8%, global 5% -> 3%, small-shape fixed
+  slack 448 KiB -> 256 KiB (<64 MiB), plus workspace header reserve as before.
 
-Store path dominates e05 (span ng stores = 92% of stores on words);
-query head-loads are cache-hot and near-always verify. This dictated
-the technique outcomes below.
+## Validation (post-fix code, tracker harness meas.c)
 
-## Technique dispositions (brief a-e)
+Method per cell: peak = ws high-water with 3*query+64MiB fresh scratch
+(fb_huge must be 0); fb_q = fallback-count delta encoding at exactly
+query-size scratch via `lzmesh_encode_ex`; ident = bytes(query-scratch)
+== bytes(NULL scratch) == bytes(huge scratch). Shapes: words, inc, runs,
+dense4, sparse, mixed, pool, periodic (+ adversarial mixedNR, mixRD, dense2).
+Sizes 256K..64MiB (9) + intermediate 3/6/12/24/48 MiB spot. Levels e00/e01/e05/e09.
 
-### (a) Candidate prefilter — NO-GO (measured, counters above)
+| Grid | Cells | fb>0 | ident fail | min query/peak |
+|---|---|---|---|---|
+| ST seed0 (11 shapes x 9 x 4 lv) | 396 | 0 | 0 | 1.044 |
+| MT-default seed0 | 396 | 0 | 0 | 1.045 |
+| ST seeds 111/222/333 (lv159) | 891 | 0 | 0 | (env table) |
+| ST intermediate sizes (3-48M) | 220 | 0 | 0 | 1.032* |
+| MT intermediate sizes | 220 | 0 | 0 | 1.056 (pool@48M) |
+| MT retained mode (dcap=4096, forces retained) seed0 | 396 | 0 | 0 | - |
+| MT workers=1 / workers=8 (inc,dense4,pool,mixed) | 216+216 | 0 | 0 | - |
 
-Slot cascade h1 already verifies on 88-99.99% of valid probes; a tag
-screen could only save the candidate-word load on head mismatches
-(words: 168 loads per encode; dense4: ~165K h2/h3 + 150K h1 loads per
-16M encode, <0.2% of parse work) at the cost of wider entries or a
-second touched array on every store. perfMATCH already measured the
-related hx-fusion at slot sites as +0..7% (worse). L1 chain: visible
-non-verify ends the walk at the first link (D3), so a tag saves at
-most one load on queries that miss anyway; verifying links still need
-the word for extend. No superset-screen variant cleared noise.
+* pre-slope-bump value 1.032 (dense4@3M e01); post-bump recheck 1.041 fb=0.
+Retained/intermediate/worker runs at pre-final-slope queries are covered by
+monotonicity (final queries >= those) plus the post-bump full ST/MT seed0
+grids (396+396, fb=0) rerun on final coefficients.
 
-### (b) Chain-walk bounds — NO-GO (measured)
+Envelope ratios query/max-peak (ST, multi-seed 4 seeds x 11 shapes; lv0 excluded):
 
-Stock deep walk already has (i) perfect-extend score bound (chain
-stop) and (ii) one-byte prefilter at `mx_longest` (3.57M links skipped
-without extend on words16 e01). Strengthened variant tested: check
-byte at `Lmax = floor((bscore + bitlen(dist) + 5)/4)` (max len that
-cannot beat best score at this dist; provably `>= mx_longest`, and
-mismatch at `Lmax` caps len <= `Lmax` so score <= bscore — identical
-winner). ABBA vs TAG build, e01: +0.22/+0.55/−1.35/−0.89/−0.98/−0.08%
-— nothing: `Lmax == mx_longest` whenever bitlen(dist) − bitlen(best)
-< 4 (common case within a 24-link walk). Per-slot recorded
-max-match bounds do not transfer across query positions (match
-length is a function of the query suffix, not the slot); no sound
-invalidation scheme found that beats the byte check.
+| lv | 256K | 512K | 1M | 2M | 4M | 8M | 16M | 32M | 64M |
+|---|---|---|---|---|---|---|---|---|---|
+| e01 | 1.198 | 1.114 | 1.072 | 1.072 | 1.045 | 1.048 | 1.053 | 1.065 | 1.069 |
+| e05 | 1.478 | 1.230 | 1.324 | 1.438 | 1.157 | 1.044 | 1.069 | 1.109 | 1.084 |
+| e09 | 1.087 | 1.071 | 1.067 | 1.058 | 1.050 | 1.065 | 1.044 | 1.051 | 1.070 |
 
-### (c) Skip-acceleration audit — NO-GO (no identical-output trick)
+Envelope argmax shapes: e01 inc (<=2M, h6 term) / dense4 (>=4M); e05 mixed
+(<=2M) / mixedNR (>=4M); e09 mixed/mixedNR throughout. e09 envelope sits
+1.044-1.087x — within ~5% + fixed header/slack. e01 <=2M and e05 <=512K
+ratios >1.1 are the h6/flat-floor terms matching the envelope shape at
+those sizes (per-shape ratios for non-envelope shapes are inherently
+larger: content-free query bound, same (n,lv) peaks differ up to ~4x
+across shapes, e.g. e01@1M inc 32.0 MiB vs runs 7.65 MiB).
 
-Skip step is `1 + (litrun>>8)`; positions between landings are
-charged **zero** (no load, hash, or store — verified in parse_L5 /
-generic parse skip arms). On parse-bound shapes the walk almost
-never skips (words e05: 66 landings vs 1.35M iterations; step stays
-1 at observed litruns). Any step change alters the landing set,
-hence the store set and all downstream query results — decision
-changing by construction. The real per-visited-position charge is
-query + store, addressed under (d)/(e).
+Per-cell query/peak extremes (peak >= 1 MiB cells only):
+ST max 9.133 (sparse@256K e05, peak 1.95 MiB vs flat-floor query);
+MT max 199.861 (runs@16M e05, stitch peak 1.74 MiB vs whole-covering query).
+Template-degenerate cells excluded from headline: e00 whole peak = 256 B
+(ratio ~5500x), MT periodic stitch peaks ~0.5 MiB at all sizes.
 
-### (d) Hash-table layout — SHIP (established-tag packing); open addressing NO-GO
+## Byte identity / census2
 
-Open addressing for L1 heads rejected by construction: candidate
-order is newest-first and semantic (D3 shadow stop, nearest-wins
-ties); OA probe order cannot reproduce it without an online sorted
-structure. L5/L9 tables are already direct-mapped O(1).
+- Harness ident=1 on every grid cell above (query-scratch vs NULL vs huge).
+- Census2 (parent-verify finalcensus2, 564 cells): plen with post-fix lib
+  vs pre-fix (base `5a8dc4169`) lib under identical tool methodology:
+  564/564 equal. 556/564 also equal the recorded driver plens; the 8
+  differing cells (per64k@16M e01/e09 +3B, per1m@8M e01 +1B, longrep@12M
+  e01/e05, pool@16M e01/e05/e09) differ identically under base code —
+  driver dst-capacity/worker methodology difference, pre-existing.
+  Recorded census2 result stands: viols=0, dualfail=0, fullfail=0 (564 cells).
+- `make test`: ROOT-TEST-GREEN (full port unit suite + CLI smoke).
 
-**Shipped: pack the visit-established bit into bit31 of `big[]`
-entries** (details below). This deletes the TLS bit-packed bitmap
-(`lzmesh_g6_vbits`) and both per-store RMW `vset`s from every
-g6 store (stock/ng/p23 families + LG9 landing arms), and replaces
-`vget` in `store_big` guards with a tag test on the entry the guard
-already loads. Query loads mask `0x7FFFFFFFu`.
+## ASan spot
 
-Sub-variants measured en route (all byte-identical, all superseded):
-byte-per-slot marks (plain store, no load): words e05 +5.2..+6.8% in
-3 sessions but dense4 e05 −3.3..−6.1% (256KB array vs 32KB bits
-streams through L1 on spread slots) — rejected. Bit check-first
-(store only on 0→1): words ~0% (the load/store-to-load chain is the
-cost on concentrated slots) — rejected. Concentration-adaptive
-(prescan distinct h1 slots over 8192 positions, byte vs bit):
-dense fixed (+0.5/+1.1) but words halved (+2.6/+3.3; per-vset mode
-branch + prescan) — rejected in favor of TAG, which needs no branch,
-no extra array, and no prescan.
+`meas` built -fsanitize=address: shapes words/inc/mixed/dense4/pool,
+sizes 256K-4M, levels e00/e01/e05/e09, ST and MT-default: no sanitizer
+reports, fb=0, ident=1 on all cells.
 
-Equivalence proof (inline at the REGFIX comment, `lzmesh_enc.c`
-~15900): guard predicate identical — `established(slot)` was bit
-`vbits[slot]`; now tag bit of `big[slot]`. Writers classified
-exactly as tip: g6-family + LG9-L5/p23 landing stores set the bit
-(tagged writes, vsets deleted); `store_big` fills, direct span /
-flood / backfill stores (generic-parse L9 arms, `hot_bf_store`)
-never set it (plain writes). Readers masked at every position-use:
-slot_best family + t5e5 query loads (`& 0x7FFFFFFFu`), `a9_h1skip` /
-`a9_eq7w` entry masks, `hot_bf_store` fast-arm compare (raw EMPTY
-test kept, masked `<=` compare), LG9 age arithmetic (masked;
-unmasked `==0xFFFFFFFFu` emptiness tests unchanged and still exact:
-tagged entries != EMPTY). Soundness bound: `pos <= DS_MAX =
-0x7fffffff`, stores require `ins+3<=size` (tail arms) or `ins+8<=size`
-(fast arms), so tagged values `<= 0xFFFFFFFE < EMPTY` and masked
-EMPTY `0x7FFFFFFF` is never a valid query candidate (`q < pos`
-requires q <= pos−1 <= DS_MAX−10 on elig-gated queries). p23 journal:
-tagged values journal/restore verbatim inside entries (tip persisted
-the separate bitmap across rollbacks; census identity incl. online
-shapes below verifies no observable difference).
+## Residual risk
 
-### (e) Software pipelining — NO-GO (measured three ways)
-
-- **E1 query-slot reuse** (slot3 returns h1/h2/h3 indices; skip/lazy
-  stores reuse them, no reload/remultiply): alone +0.3..+2.4% e05
-  (compiler already CSEs the hash work query→store when the K2 drain
-  is empty, the common case); stacked on TAG: words/mixed +0.5..+2.4%,
-  dense4 −1.1/−1.6% — mixed, not shipped (extra parse_L5 churn).
-- **E3 span-store x4 unroll** (hoist 4 loads/muls ahead of stores,
-  mirroring `h1_l1_nowin`): e05 +0.3..+1.65% (noise), e01 −3..−9.5%
-  on all cells (layout) — rejected.
-- **E5 L1 nowin span x8**: e01 −2.2..+1.1% vs TAG — rejected.
-
-## Shipped change (all in `port/src/lzmesh_enc.c`, +81/−118)
-
-TAG packing as above: `g6_store`/`g6_store_ng`/`p23_g6_store`/
-`p23_g6_store_ng` (plain + journaled arms, fast + tail) write
-`pos | 0x80000000u` to `big[h1i]/big[h2i]` with vsets deleted;
-`g6_store_big`/`p23_g6_store_big` guards test the tag bit on the
-loaded entry (fill writes stay plain); LG9 landing arms in
-parse_L5 + p23 twin tag their writes (vsets deleted), generic +
-masked-generic LG9 arms keep plain writes with masked age reads;
-query/occupant reads masked (`slot_best`, `slot_best_h1only`,
-`slot_best_r0`, `slot_best_r1`, `t5e5_slot3`, `t5e5_h1`,
-`a9_h1skip`, `a9_eq7w`, `hot_bf_store`); `lzmesh_g6_vbits` +
-`vset`/`vget`/`vreset` deleted (4 vreset calls removed; parse-entry
-`big[]` memset 0xFF clears tags). SMALL table untouched (no
-established predicate exists there). L1 head/prev untouched.
-
-## Perf measured (gated interleaved ABBA, ST, tip → shipped)
-
-Final session (outer=5, ROUNDS=3, load ~4-6), medians:
-
-| cell | e01 | e05 | e09 |
-|---|---|---|---|
-| words 1M | +0.7% | **+7.0%** | −1.9% |
-| words 16M | −1.0% | **+6.7%** | −0.8% |
-| mixed 1M | −1.0% | **+6.0%** | −2.1% |
-| mixed 16M | −1.1% | **+6.1%** | −2.8% |
-| dense4 1M | −1.6% | **+10.2%** | −4.7% |
-| dense4 16M | −1.9% | **+8.9%** | −2.8% |
-
-First TAG session (outer=5, ROUNDS=3): e05 dense +9.8/+9.1, words
-+8.3/+7.8, mixed +5.6/+5.7; e01 −1.0..+1.8; e09 dense −3.3/−4.8.
-Dedicated e09 repeat session: all six cells within ±1.8% (signs
-mixed). e01 does not execute the changed code (L1 chain path;
-big[] untouched) and e09 executes only the query masks (+2 ANDs on
-h1/h2 tiers): both sit in the ±2-5% layout/noise band across
-sessions (sign flips between sessions) — parent quiet-machine ABBA
-re-verify at merge is the arbiter for those cells. e05 gains are
-large, sign-consistent across three independent sessions, and all
-six e05 cells clear +5% in every session.
-
-## Gates (shipped WT build)
-
-- **Byte-identical vs tip**: bench corpus (18 cells ST) diff 0;
-  census2 regen (deterministic census `gen()` inputs + unit vectors,
-  141 rows × e00/e01/e05/e09): **560 unique `.portenc` files,
-  diff 0** (4 duplicate-tag rows share filenames/inputs; the
-  564-row parent driver counts them separately — identical inputs
-  ⇒ identical rows). MT-default bench-corpus dump (workers on):
-  diff 0.
-- **Viols vs Apple** (same census2 regen dumps, file sizes):
-  **0 viols** at tip and at shipped (560 cells; no cross-decode run
-  needed beyond byte-identity: outputs equal tip bytes, tip is
-  census-validated; `make test` roundtrips below).
-- `make test`: **ROOT-TEST-GREEN** (full unit suite + CLI smoke).
-- ASan+UBSan (`-fsanitize=address,undefined`, bench corpus ST dump):
-  rc=0, output identical to optimized build.
-
-## Files changed
-
-- `port/src/lzmesh_enc.c` only (plus this report). No decoder/API,
-  no parse/logic/cap changes.
+- Bound is content-free; worst-case content beyond the measured
+  shape/seed envelope (e.g. ntok/n above the mixed-family envelope via a
+  different code arm) can still exceed it — encode_ex then falls back
+  per-allocation with identical bytes (header disclaimer unchanged in
+  kind). Envelope now covers: 11 shapes x 4 seeds x 13 sizes x 4 levels
+  ST, MT-default, retained-dst, worker caps 1/8, census2 inputs.
+- MT peaks carry scheduling variance (observed ~1.5% run-to-run on pool);
+  worst observed query/peak margin on MT grid is 1.045.
+- e00 whole term unchanged (1 MiB; measured whole peak 256 B); e00 MT
+  covered by staging term (MT lv0 env ratios 1.06-2.05).
+- Queries grew where previously undercovered: e05@64M ST query
+  376 MB -> 953 MB (envelope peak 879 MB); e09@64M 311 MB -> 500 MB
+  (peak 458 MB incl. mixedNR seed envelope). Callers sizing exact
+  scratch by query must budget the larger (correct) sizes.
