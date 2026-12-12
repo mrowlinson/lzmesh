@@ -3400,8 +3400,22 @@ static int lzmesh_mt_long_period_info(const uint8_t *src, size_t n,
  * runs inputs measure 99-100% hits; every other >=8MiB census
  * class measures 0%. Chunked loses ~100B/chunk on run inputs
  * (chunk-local block/Huffman restart; runs-16MiB +399B), stitch
- * merge recovers it (measured <= Apple). Deterministic, O(probes). */
-static int lzmesh_mt_run_heavy(const uint8_t *src, size_t n) {
+ * merge recovers it (measured <= Apple). Deterministic, O(probes).
+ * CENSUS3: returns 2 = heavy (hits > 50%, cls=5 stitch route),
+ * 1 = moderate (hits >= 12.5% and <= 50%, cls=6 whole route),
+ * 0 = none. Census3 run-density sweep at 8MiB+1KB (incompressible
+ * fill between >=64B runs): probe fractions 9.7% (rd10) pass
+ * chunked; 14.6% (rd15) viol e05 +151; 29.4-49.4% (rd30-rd50)
+ * viol e01 (+26..+237, rd50 all levels +806..+1679). Whole-stream
+ * measures <= Apple on every sweep cell in 12.5-50% (deltas
+ * -39..-1190) while stitch does not (rd35-e01 +44, rd50 +541..
+ * +1456); chunked restart losses on the run segments are not
+ * recovered by stitch boundary merge when half the stream is
+ * incompressible. Every other >=8MiB census3/census2 class
+ * measures 0.0000 probe hits, so the >=12.5% floor (rd15 14.6%
+ * fires, rd10 9.7% stays chunked) has no false positives on
+ * either census. */
+static int lzmesh_mt_run_probe(const uint8_t *src, size_t n) {
     size_t step, tot = 0u, hits = 0u, i;
     if (src == NULL || n < 4096u)
         return 0;
@@ -3421,7 +3435,13 @@ static int lzmesh_mt_run_heavy(const uint8_t *src, size_t n) {
         if (j - i >= 64u)
             hits++;
     }
-    return tot >= 1024u && hits * 2u > tot;
+    if (tot < 1024u)
+        return 0;
+    if (hits * 2u > tot)
+        return 2;
+    if (hits * 8u >= tot)
+        return 1;
+    return 0;
 }
 
 /* READJ12: fragment-pool detection for the MT size gate (e05/e09
@@ -3435,13 +3455,23 @@ static int lzmesh_mt_run_heavy(const uint8_t *src, size_t n) {
  * sampled window at distance >=1MiB, first occurrence kept.
  * Census: pool 92%; periodic/longrep classes (88-98%) return in
  * earlier detectors; all other classes <=2% or ineligible
- * (sparse/runs windows have <8 distinct bytes). */
+ * (sparse/runs windows have <8 distinct bytes).
+ * CENSUS3: gate 75% -> 70% and the early reject made optimistic
+ * (below). Growing-pool sweep at 16MiB (repeat choice over all
+ * seen fragments): full-scan hit fractions rise 39.3% (pool50)
+ * to 80.8% (pool95); pool90 measures 73.3% but only 47.7% at
+ * sample 1024 (distances >=1MiB cannot exist early), so the old
+ * <50%-at-1024 reject cut it and the 75% gate missed it by 1.7pt
+ * (e05 +599 vs Apple; whole-stream -14707). pool85 measures
+ * 68.3% and stays chunked (pass, -5607). No other >=8MiB class
+ * on census2/census3 measures in (70%, 75%) except periodic
+ * tiles that return in earlier detectors. */
 static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
     enum { WIN = 32 };
     size_t stride = 4096u, nsamp, tsize, tmask, i;
     uint64_t *thash;
     uint32_t *tpos;
-    size_t elig = 0u, hits = 0u;
+    size_t elig = 0u, hits = 0u, samp = 0u;
     if (src == NULL || n < (size_t)(2u << 20))
         return 0;
     while (n / stride > 131072u)
@@ -3459,6 +3489,7 @@ static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
         return 0;
     }
     for (i = 0u; i + (size_t)WIN <= n; i += stride) {
+        samp++;
         uint64_t mask[4] = { 0u, 0u, 0u, 0u };
         unsigned nd = 0u, k2;
         uint64_t h, slot;
@@ -3490,16 +3521,26 @@ static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
             }
             slot = (slot + 1u) & tmask;
         }
-        /* Early reject: pool signature is ~92% throughout the
-         * stream; <50% hits after 1024 eligible samples cannot
-         * reach the 75% gate on census-class inputs. Keeps the
-         * scan cost negligible on non-pool inputs (words-16MiB). */
-        if (elig >= 1024u && hits * 2u < elig)
-            break;
+        /* Early reject (CENSUS3 optimistic form): break only
+         * when even counting every remaining sample as an
+         * eligible hit cannot reach the 70% gate. The previous
+         * <50%-at-1024 form assumed a stationary hit rate; a
+         * growing fragment pool cannot produce >=1MiB-distance
+         * hits early, so its rate climbs through the scan
+         * (pool90: 47.7% at sample 1024 -> 73.3% full). Cost on
+         * non-pool inputs: the scan runs to roughly the halfway
+         * point instead of sample 1024 (words-16MiB: break at
+         * ~2048/4096 eligible with ~0 hits); still negligible
+         * next to the encode itself. */
+        if (elig >= 1024u && samp < nsamp) {
+            size_t rem = nsamp - samp;
+            if ((hits + rem) * 100u < (elig + rem) * 70u)
+                break;
+        }
     }
     free(thash);
     free(tpos);
-    return elig >= 1024u && hits * 100u >= elig * 75u;
+    return elig >= 1024u && hits * 100u >= elig * 70u;
 }
 
 /* RAM11 C2: geometry with routing-class outputs (1 periodic,
@@ -3587,11 +3628,22 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
     }
     /* READJ12 cls=5: run-heavy inputs un-route to stitch in the
      * dispatch (like cls=1): stitch merge recovers the chunked
-     * loss while staying MT; stitch decline falls back whole. */
-    if (level_bare != 0 && lzmesh_mt_run_heavy(src, n)) {
-        if (cls_out != NULL)
-            *cls_out = 5;
-        return n;
+     * loss while staying MT; stitch decline falls back whole.
+     * CENSUS3 cls=6: moderate run density (probe 12.5-50%, see
+     * lzmesh_mt_run_probe) routes whole-stream (return n with no
+     * stitch_want): stitch measured insufficient there. */
+    if (level_bare != 0) {
+        int rp = lzmesh_mt_run_probe(src, n);
+        if (rp == 2) {
+            if (cls_out != NULL)
+                *cls_out = 5;
+            return n;
+        }
+        if (rp == 1) {
+            if (cls_out != NULL)
+                *cls_out = 6;
+            return n;
+        }
     }
     if (level_bare == 0) {
         /* READJ4: e00 boundaries land on global u20 stops exactly:
