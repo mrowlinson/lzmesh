@@ -4630,8 +4630,9 @@ size_t lzmesh_encode_scratch_size(int level) {
  * geometry chunk (build A*chunk + B + Aprime*prime, prime-sized
  * terms only) times the effective worker count (env, ex cap, pool
  * size, transient clamp — mirroring the dispatch), plus output
- * staging. A single margin (5% + 64 KiB + workspace header) covers
- * allocator block headers, alignment, and free-list fragmentation;
+ * staging (retained-mode sumcaps, the streaming worst). A single
+ * margin (3% + 256 KiB + workspace header) covers allocator block
+ * headers, alignment, and free-list fragmentation;
  * saturating arithmetic caps the result. The query mirrors the
  * dispatch env geometry (LZMESH_MT_DISABLE / LZMESH_MT_CHUNK) and
  * the content-free part of lzmesh_mt_geometry; content detectors
@@ -4648,17 +4649,31 @@ static size_t lzm_sat_plus_pct(size_t a, unsigned pct) {
     size_t add = a / 100u * pct + (a % 100u) * pct / 100u;
     return lzm_sat_add(a, add);
 }
-/* level_bare 1/5/9 whole-stream live-peak fit A (x2^20) and B. */
-static void lzm_fit_ab(int level_bare, uint64_t *a_scaled, size_t *b_out,
-                       uint64_t *a_prime_scaled) {
-    switch (level_bare) {
-    case 1: *a_scaled = 7642968u; *b_out = 1439196u;
-        *a_prime_scaled = 4325376u; break; /* 4.125 * 2^20 */
-    case 9: *a_scaled = 4495004u; *b_out = 8795410u;
-        *a_prime_scaled = 2228224u; break; /* 2.125 * 2^20 */
-    default: *a_scaled = 5571619u; *b_out = 1460240u;
-        *a_prime_scaled = 131072u; break; /* 5 and other: 0.125 * 2^20 */
-    }
+/* ramScratchBound recalibration (ramHWM R11 §8 follow-up): the
+ * pre-1.0.6 affine fits (perfRAM1 periodic/text/dense/incomp only)
+ * undercover token-dense and keep-best shapes: measured ST peaks
+ * (tracker high-water, 8 shapes x 9 sizes x 3 levels x multi-seed,
+ * REPORT.md gate table) exceed them e09 x0.70-0.86, e05 runs/mixed
+ * x0.28-0.85, e01 dense4 x0.71 at 4-16 MiB. The fits below are the
+ * measured envelope maxima with structural terms for the regimes
+ * the old model missed:
+ *  - e01: prev[] is 4 B/span-byte up to the 16 MiB masked-ring
+ *    switch, then a capped 32 MiB ring (slope drop 11.15 -> 7.15);
+ *    plus the u35m6 h6-gate slot table (2^clamp(bits+2,10,22) x 8 B)
+ *    that dominates incompressible inputs at <=2 MiB.
+ *  - e05: first-build token-growth transient envelope (~13.6 B/B on
+ *    mixed content: toks x2 growth with the old vector live, emit
+ *    lane growth, snapshot copies) dominates the E05SCHED keep-best
+ *    second build (e09 peak + tmp buffer); a 17 MiB floor covers
+ *    the <=512 KiB table regime. The keep-best term is subsumed.
+ *  - e09: 7.10 B/B + 8.8 MiB (8 MiB big[] at hb=21 + slack); the
+ *    mixed-content envelope sits within +5% of this affine.
+ * Prime terms: e01 prev spans chunk+prime (4 B/B) plus 0.125 B/B
+ * rest; e05/e09 keep the prior Aprime fits (0.125 / 2.125). */
+static size_t lzm_sat_mul(size_t a, size_t b) {
+    if (a != 0u && b > ((size_t)-1 / 2u) / a)
+        return (size_t)-1 / 2u;
+    return a * b > (size_t)-1 / 2u ? (size_t)-1 / 2u : a * b;
 }
 static size_t lzm_scaled_term(size_t n, uint64_t a_scaled) {
     unsigned __int128 v = (unsigned __int128)n * a_scaled;
@@ -4666,13 +4681,45 @@ static size_t lzm_scaled_term(size_t n, uint64_t a_scaled) {
     return v > (unsigned __int128)((size_t)-1 / 2u) ? (size_t)-1 / 2u
                                                     : (size_t)v;
 }
+/* u35m6 h6-gate transient (before the e01 build, freed after):
+ * slots = 2^clamp(bits(x)+2,10,22), 8 B/slot, + 1 MiB working room.
+ * Dominates the e01 affine fit below ~4 MiB on incompressible
+ * inputs (measured peak matches this term byte-exactly). */
+static size_t lzm_h6_bound(size_t x) {
+    unsigned hb;
+    if (x == 0u) return 0u;
+    hb = 63u - (unsigned)__builtin_clzll((uint64_t)x);
+    hb += 2u;
+    if (hb < 10u) hb = 10u;
+    if (hb > 22u) hb = 22u;
+    return lzm_sat_add(((size_t)1u << hb) * 8u, 1048576u);
+}
 static size_t lzm_build_bound(size_t cl, size_t prime, int level_bare) {
-    uint64_t a, ap;
-    size_t b;
+    size_t base;
     if (level_bare == 0) return 0u; /* e00 chunk emits are alloc-free */
-    lzm_fit_ab(level_bare, &a, &b, &ap);
-    return lzm_sat_add(lzm_sat_add(lzm_scaled_term(cl, a), b),
-                       lzm_scaled_term(prime, ap));
+    if (level_bare == 1) {
+        size_t span = lzm_sat_add(cl, prime);
+        size_t prev = span > ((size_t)1u << 24)
+            ? (size_t)32u * 1024u * 1024u
+            : lzm_sat_mul(span, 4u);
+        size_t h6 = lzm_h6_bound(cl);
+        base = lzm_sat_add(lzm_sat_add(lzm_scaled_term(cl, 7497318u), /* 7.15 */
+                                       prev),
+                           lzm_sat_add(1048576u,
+                                       lzm_scaled_term(prime, 131072u)));
+        return h6 > base ? h6 : base;
+    }
+    if (level_bare == 9) {
+        return lzm_sat_add(lzm_sat_add(lzm_scaled_term(cl, 7444890u), /* 7.10 */
+                                       9227469u /* 8.8 MiB */),
+                           lzm_scaled_term(prime, 2228224u)); /* 2.125 */
+    }
+    /* level 5 (and any other bare): token-growth envelope. */
+    base = lzm_sat_add(lzm_scaled_term(cl, 14260634u), /* 13.6 */
+                       12582912u /* 12 MiB */);
+    if (cl >= 262144u && base < 17825792u) /* 17 MiB floor */
+        base = 17825792u;
+    return lzm_sat_add(base, lzm_scaled_term(prime, 131072u)); /* 0.125 */
 }
 /* Content-free part of lzmesh_mt_geometry (chunk clamp/snap/e00
  * stop shape); keep in sync with that function. */
@@ -4758,14 +4805,20 @@ static size_t lzm_chunked_bound(size_t n, int level_bare, size_t chunk,
     if (level_bare == 0) {
         /* e00: alloc-free chunk emits; staging is the whole bound
          * (sum of cap0 chunk buffers, streaming reserve+spill). */
-        staging = lzm_sat_add(n, lzm_sat_add(n / 64u, 4096u * nch));
+        staging = lzm_sat_add(n, lzm_sat_add(n / 64u, lzm_sat_mul(4096u, nch)));
         fixed = 4096u + nch * 64u;
         return lzm_sat_add(staging, fixed);
     }
-    staging = lzm_sat_add((n / 100u) * 62u + ((n % 100u) * 62u) / 100u,
-                          4096u * nch);
+    /* Staging worst is the retained-mode sum of cap0 chunk buffers
+     * (streaming slots + spill are budgeted to sumcaps in the
+     * driver, so sumcaps bounds both modes): n + n/64 + 4096*nch.
+     * Simultaneous builds cap at min(workers, nch). */
+    staging = lzm_sat_add(lzm_sat_add(n, n / 64u), lzm_sat_mul(4096u, nch));
     fixed = 2097152u + nch * 64u; /* detector tabs + job/slot arrays */
-    return lzm_sat_add(lzm_sat_add(per_worker * w, staging), fixed);
+    if ((size_t)w > nch)
+        w = (unsigned)nch;
+    return lzm_sat_add(lzm_sat_add(lzm_sat_mul(per_worker, w), staging),
+                       fixed);
 }
 
 size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
@@ -4780,20 +4833,7 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
     if (level_bare == 0) {
         whole = 1048576u; /* e00 whole emits measured alloc-free (0 B) */
     } else {
-        whole = lzm_build_bound(n, 0u, level_bare);
-        if (level_bare == 1 && n <= 0x200000u) {
-            /* u35m6 h6-gate transient (before the build, freed
-             * after): slots = 2^clamp(bits(n)+2,10,22), 8 B/slot.
-             * Dominates the affine fit below ~4 MiB at e01. */
-            /* ccimplineff I01: builtin clz (n >= 1 here). */
-            unsigned hb = 63u - (unsigned)__builtin_clzll((uint64_t)n);
-            size_t h6b;
-            hb += 2u;
-            if (hb < 10u) hb = 10u;
-            if (hb > 22u) hb = 22u;
-            h6b = ((size_t)1u << hb) * 8u + 1048576u;
-            if (h6b > whole) whole = h6b;
-        }
+        whole = lzm_build_bound(n, 0u, level_bare); /* incl. e01 h6 */
     }
     bound = whole;
     if (lzmesh_mt_env_u64("LZMESH_MT_DISABLE") != 1u) {
@@ -4815,12 +4855,57 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
         }
         if (cb > bound)
             bound = cb;
+        /* POOLSTITCH cls=4 (e05/e09 fragment-pool inputs): the
+         * dispatch chunks at n/2 capped 8 MiB with full-prefix prime
+         * (<=16 MiB), not the geo-shape chunk above. Content-free
+         * bound must cover that geometry too (measured MT pool peak
+         * at 32 MiB e09 exceeds the geo-chunk bound). Mirrors the
+         * cls=4 arm of lzmesh_mt_geometry2. */
+        if (forced == 0u && (level_bare == 5 || level_bare == 9)
+            && n >= lzmesh_mt_threshold_for(level_bare)) {
+            size_t cmin = lzmesh_mt_chunk_min_for();
+            size_t cp, nchp, primep, per_worker, staging, fixed, cbp;
+            unsigned wp;
+            if (cmin < (size_t)LZMESH_MT_SNAP)
+                cmin = (size_t)LZMESH_MT_SNAP;
+            if (cmin > (size_t)LZMESH_MT_CHUNK_MAX)
+                cmin = (size_t)LZMESH_MT_CHUNK_MAX;
+            cp = n / 2u;
+            if (cp < cmin)
+                cp = cmin;
+            if (cp > (size_t)(8u << 20))
+                cp = (size_t)(8u << 20);
+            cp = (cp / (size_t)LZMESH_MT_SNAP) * (size_t)LZMESH_MT_SNAP;
+            if (cp < cmin)
+                cp = cmin;
+            if (cp != 0u && cp < n) {
+                nchp = (n + cp - 1u) / cp;
+                if (nchp == 0u)
+                    nchp = 1u;
+                wp = lzm_eff_workers(level_bare, cp, max_workers);
+                if ((size_t)wp > nchp)
+                    wp = (unsigned)nchp;
+                primep = n < (size_t)(16u << 20) ? n : (size_t)(16u << 20);
+                per_worker = lzm_build_bound(cp, primep, level_bare);
+                staging = lzm_sat_add(lzm_sat_add(n, n / 64u),
+                                      lzm_sat_mul(4096u, nchp));
+                fixed = 2097152u + nchp * 64u;
+                cbp = lzm_sat_add(lzm_sat_add(
+                    lzm_sat_mul(per_worker, wp), staging), fixed);
+                /* 8% (vs geo 1%): prime_all=16 MiB extrapolates the
+                 * Aprime fit past prime<=chunk; measured pool peak
+                 * at 48 MiB e09 sat 0.5% over the 1% bound. */
+                cbp = lzm_sat_plus_pct(cbp, 8u);
+                if (cbp > bound)
+                    bound = cbp;
+            }
+        }
     }
-    bound = lzm_sat_plus_pct(bound, 5u);
+    bound = lzm_sat_plus_pct(bound, 3u);
     /* Small shapes: realloc-copy transients and hole fragmentation
      * are proportionally larger; carry extra fixed slack there. */
     if (bound < (size_t)64u * 1024u * 1024u)
-        bound = lzm_sat_add(bound, 458752u);
+        bound = lzm_sat_add(bound, 262144u);
     return lzm_sat_add(bound,
                        (size_t)LZM_WS_HDR_RESERVE + 65536u + 16u);
 }
