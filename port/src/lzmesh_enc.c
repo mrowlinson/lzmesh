@@ -2356,7 +2356,7 @@ static int lzmesh_p11_arm(const uint8_t *src, size_t size, int level) {
  * Public lzmesh_encode below wraps this with the chunked MT driver;
  * below the 8MiB threshold (default) it is called unchanged, so
  * small-input bytes are identical to the pre-MT tip build. */
-static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
+static size_t lzmesh_encode_whole_stock(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
     (void)scratch; /* RAW fallback is scratch-free; NULL==explicit identical. */
@@ -2503,6 +2503,43 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
 
     /* P14-S1: RAW tail shared with TRY slow paths (exact motion). */
     return p14_raw_emit(dst, dst_capacity, src, src_size);
+}
+
+/* E05SCHED keep-best (census3 open class B): moderate-run inputs
+ * (existing run-probe tier>=1, the cls=6 family; probe thresholds
+ * and cls routing unchanged) at bare level 5, >=256KiB. The L5
+ * online emit take-end-cuts where Apple mints mid-sea on REP0 run
+ * seas (traced rd20 blk2: REP mlen1995 lit8005 prev1972 rem6175;
+ * port ds steady 70000 vs Apple 76179 schedule, +1018 @8MiB+1K),
+ * while the e09 schedule matches Apple there (e01 diverges at
+ * >=4MiB on this family). Schedule-rule legs measured-fail
+ * (churn both ways across the family), so: emit the e09
+ * candidate as well and keep the smaller measured output.
+ * Never larger than the stock e05 emit; malloc/cap failure keeps
+ * the stock bytes. Cost: one extra e09 whole encode on the gated
+ * class only. */
+static int lzmesh_mt_run_probe(const uint8_t *src, size_t n);
+static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
+                     const uint8_t *src, size_t src_size,
+                     void *scratch, int level) {
+    size_t w = lzmesh_encode_whole_stock(dst, dst_capacity, src,
+                                         src_size, scratch, level);
+    if (w != 0u && src != NULL && src_size >= 262144u
+        && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 5
+        && lzmesh_mt_run_probe(src, src_size) >= 1) {
+        size_t tcap = src_size + (src_size >> 3) + 4096u;
+        uint8_t *tmp = (uint8_t *)malloc(tcap);
+        if (tmp != NULL) {
+            size_t w1 = lzmesh_encode_whole_stock(tmp, tcap, src,
+                                                  src_size, NULL, 0xE09);
+            if (w1 != 0u && w1 < w && w1 <= dst_capacity) {
+                memmove(dst, tmp, w1);
+                w = w1;
+            }
+            free(tmp);
+        }
+    }
+    return w;
 }
 
 
