@@ -10909,6 +10909,72 @@ static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens,
     }
 }
 
+/* PERFHUF: precomputed rank orders for one freq table. ord_asc is
+ * (freq DESC, sym ASC) over the support, computed with the exact
+ * same sort branches rank_assign uses (radix on ~freq at n>=64,
+ * msort below); both produce the unique total-order permutation.
+ * ord_desc is ord_asc with each equal-freq group reversed, i.e.
+ * (freq DESC, sym DESC) -- rank_assign's desc order. has_ties=1 iff
+ * some equal-freq group has >=2 syms (else asc deal == desc deal
+ * provably). Deals along these orders reproduce rank_assign output
+ * for the same length multiset. Returns unsym (support size). */
+static unsigned lzmesh_u35_rank_orders(const uint32_t *freq,
+                                       uint16_t *ord_asc,
+                                       uint16_t *ord_desc,
+                                       int *has_ties) {
+    unsigned n = 0u, i;
+    if (has_ties != NULL)
+        *has_ties = 0;
+    if (freq == NULL || ord_asc == NULL || ord_desc == NULL)
+        return 0u;
+    for (i = 0u; i < 256u; i++)
+        if (freq[i] != 0u)
+            ord_asc[n++] = (uint16_t)i;
+    if (n < 2u) {
+        memcpy(ord_desc, ord_asc, n * sizeof ord_asc[0]);
+        return n;
+    }
+    if (n >= 64u) {
+        uint32_t nfreq[256];
+        uint16_t rtmp[256];
+        for (i = 0u; i < n; i++)
+            nfreq[ord_asc[i]] = ~freq[ord_asc[i]];
+        lzmesh_u35_radix_idx(nfreq, ord_asc, rtmp, n);
+    } else {
+        uint16_t rtmp[256];
+        lzmesh_u35_rank_msort(freq, ord_asc, rtmp, n, 1);
+    }
+    memcpy(ord_desc, ord_asc, n * sizeof ord_asc[0]);
+    for (i = 0u; i < n;) {
+        unsigned j = i + 1u, a, b;
+        while (j < n && freq[ord_asc[j]] == freq[ord_asc[i]])
+            j++;
+        if (j - i >= 2u && has_ties != NULL)
+            *has_ties = 1;
+        for (a = i, b = j - 1u; a < b; a++, b--) {
+            uint16_t t = ord_desc[a];
+            ord_desc[a] = ord_desc[b];
+            ord_desc[b] = t;
+        }
+        i = j;
+    }
+    return n;
+}
+
+/* PERFHUF: deal length multiset cnt[1..10] (sum = order length)
+ * along a precomputed rank order. Dead syms get 0. */
+static void lzmesh_u35_deal(const uint16_t *order, unsigned n,
+                            const unsigned cnt[11], uint8_t *lens) {
+    unsigned rank = 0u, L, c;
+    if (order == NULL || cnt == NULL || lens == NULL)
+        return;
+    memset(lens, 0, 256u);
+    for (L = 1u; L <= 10u; L++)
+        for (c = 0u; c < cnt[L]; c++)
+            if (rank < n)
+                lens[order[rank++]] = (uint8_t)L;
+}
+
 static int lzmesh_u35_layout_inner(size_t n, const unsigned *bitc,
                       uint32_t *lenB, uint32_t *lenC, uint32_t *modes,
                       uint32_t *bo, uint32_t *fo, unsigned *laneb,
@@ -11470,6 +11536,9 @@ static int lzmesh_u35_canon_fast(const uint8_t *lens, const unsigned cnt[11],
  * multiset for the u35 keep-best candidate pool. */
 static int lzmesh_g1_qfloor_lens(const uint32_t *freq, size_t n,
                                  uint8_t *lens);
+/* PERFHUF fwd: qfloor multiset counts (fast core, stock fallback). */
+static int lzmesh_g1_qfloor_cnt(const uint32_t *freq, size_t n,
+                                unsigned cnt[11]);
 
 /* READJ12: u35_tryq finish extracted verbatim (canon -> bitmap ->
  * gather -> meta -> bitc -> rollback -> layout) so the keep-best
@@ -11498,8 +11567,19 @@ static int lzmesh_u35_tryq_finish(const uint8_t *s, size_t n,
     if (fcnt_in != NULL) {
         if (!lzmesh_u35_canon_fast(lens, fcnt_in, codes))
             return 0;
-    } else if (!lzmesh_pack1_canon(lens, 256u, codes, 10u))
-        return 0;
+    } else { /* PERFHUF: canon_fast from counted lens (identical
+              * assignment when Kraft-exact); stock canon decides
+              * on any fast-arm decline, preserving semantics. */
+        unsigned cntl[11], ci2;
+        for (ci2 = 0u; ci2 < 11u; ci2++)
+            cntl[ci2] = 0u;
+        for (ci2 = 0u; ci2 < 256u; ci2++)
+            if (lens[ci2] <= 10u)
+                cntl[lens[ci2]]++;
+        if (!lzmesh_u35_canon_fast(lens, cntl, codes)
+            && !lzmesh_pack1_canon(lens, 256u, codes, 10u))
+            return 0;
+    }
     if (!lzmesh_pack1_bitmap(lens, &bm))
         return 0;
     u = lzmesh_pack1_gather(lens, bm, vals);
@@ -11601,6 +11681,159 @@ static int lzmesh_u35_tryq_finish(const uint8_t *s, size_t n,
     return 1;
 }
 
+/* PERFHUF: score-only twin of lzmesh_u35_tryq_finish for the
+ * keep-best pool: identical decline conditions and identical
+ * tot_b (= fo+11), but no canon codes / meta codes are built
+ * (materialized once for the winner by the full finish), mfreq
+ * comes from the candidate's known length counts, and fo is
+ * computed by formula (layout_inner's bo depends only on n;
+ * payload/idxsz via the index_pack arithmetic; lane k/pad gates
+ * are vacuous here -- kk always in 0..7, pad0(0,k)==0 -- and any
+ * unexpected gate returns -1 for the full finish to decide).
+ * Lane data bits run over the support only when cnt8 present.
+ * Returns 1 scored, 0 decline (exactly finish's declines), -1
+ * fallback (caller runs the full finish for this candidate).
+ * bm/gsym/u describe the shared gather order (identical support
+ * for every pool candidate); cntl is the candidate's counts. */
+static int lzmesh_u35_tryq_score(const uint8_t *s, size_t n,
+                                 const uint32_t *freq,
+                                 const uint8_t *lens,
+                                 const uint16_t *support, unsigned unsym,
+                                 const uint32_t *cnt8, unsigned ncap,
+                                 const uint16_t *gsym, unsigned u,
+                                 const unsigned cntl[11],
+                                 unsigned *bitc_out,
+                                 unsigned *tot_b_out) {
+    uint32_t mfreq[11];
+    uint8_t mlens[11];
+    unsigned i, k, nz;
+    uint64_t mbits = 0u, fbits = 0u;
+    if (s == NULL || freq == NULL || lens == NULL || support == NULL
+        || gsym == NULL || cntl == NULL || bitc_out == NULL
+        || tot_b_out == NULL || u == 0u || u > 256u)
+        return -1;
+    for (i = 0u; i < 11u; i++)
+        mfreq[i] = cntl[i];
+    mfreq[0] = u - unsym; /* dead syms inside used groups */
+    nz = 0u;
+    for (i = 0u; i < 11u; i++)
+        if (mfreq[i] != 0u)
+            nz++;
+    if (nz < 2u) {
+        if (nz != 1u || mfreq[0] != 0u)
+            return 0;
+        mfreq[0] = 1u;
+        nz = 2u;
+    }
+    if (lzmesh_qm_meta_build(mfreq, u, mlens) == 0)
+        return 0;
+    { /* meta canon provable? (else full finish decides) */
+        unsigned kraft5 = 0u, L;
+        for (L = 0u; L <= 10u; L++) {
+            if (mlens[L] > 5u)
+                return -1;
+            if (mlens[L] != 0u)
+                kraft5 += 1u << (5u - mlens[L]);
+        }
+        if (kraft5 != (1u << 5u))
+            return -1;
+    }
+    for (k = 0u; k < 8u; k++)
+        bitc_out[k] = 0u;
+    bitc_out[0] = 65u;
+    for (i = 0u; i < u; i++) {
+        unsigned lv = lens[gsym[i]];
+        unsigned mv;
+        if (lv > 10u)
+            return -1; /* generation envelope broken: finish decides */
+        mv = mlens[lv];
+        bitc_out[i & 7u] += mv;
+        mbits += mv;
+    }
+    if (cnt8 != NULL) {
+        for (i = 0u; i < unsym; i++) {
+            unsigned sym = support[i];
+            unsigned l = lens[sym];
+            fbits += (uint64_t)freq[sym] * (uint64_t)l;
+            for (k = 0u; k < 8u; k++)
+                bitc_out[k] += cnt8[k * 256u + sym] * l;
+        }
+    } else {
+        unsigned n8 = (unsigned)n, m8 = n8 & ~7u;
+        uint8_t L0, L1, L2, L3, L4, L5, L6, L7;
+        for (i = 0u; i < unsym; i++)
+            fbits += (uint64_t)freq[support[i]]
+                     * (uint64_t)lens[support[i]];
+        for (i = 0u; i < m8; i += 8u) {
+            L0 = lens[s[i]];
+            L1 = lens[s[i + 1u]];
+            L2 = lens[s[i + 2u]];
+            L3 = lens[s[i + 3u]];
+            L4 = lens[s[i + 4u]];
+            L5 = lens[s[i + 5u]];
+            L6 = lens[s[i + 6u]];
+            L7 = lens[s[i + 7u]];
+            bitc_out[0] += L0;
+            bitc_out[1] += L1;
+            bitc_out[2] += L2;
+            bitc_out[3] += L3;
+            bitc_out[4] += L4;
+            bitc_out[5] += L5;
+            bitc_out[6] += L6;
+            bitc_out[7] += L7;
+        }
+        for (i = m8; i < n8; i++) {
+            L0 = lens[s[i]];
+            bitc_out[i & 7u] += L0;
+        }
+    }
+    if (65u + mbits + fbits >= (uint64_t)8u * (uint64_t)n)
+        return 0;
+    for (k = 0u; k < 8u; k++)
+        if (bitc_out[k] == 0u)
+            return 0;
+    { /* fo by formula (layout_inner twin; see header note) */
+        uint8_t eb[5];
+        unsigned li, payload = 0u, mx = 0u, ib, isz, fo;
+        uint32_t bo, lenB, mlen;
+        int alleq = 1;
+        if (ncap == 0u || n < 4u || n > ncap || n > 0xffffu)
+            return -1;
+        li = lzmesh_u7_len_escape_write((uint32_t)(n - 4u), eb);
+        if (li == 0u || li > 5u)
+            return -1;
+        for (i = 1u; i < li; i++)
+            if (eb[i] != eb[0])
+                alleq = 0;
+        mlen = lzmesh_u4_mode_trivial(li, alleq);
+        if (mlen != LZMESH_U4_MODE_RAW && mlen != LZMESH_U4_MODE_REPEAT)
+            return -1;
+        lenB = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : li;
+        bo = 9u + 1u + lenB;
+        for (k = 0u; k < 8u; k++) {
+            unsigned lane = (bitc_out[k] + 7u) >> 3;
+            if (lane >= (1u << 23))
+                return -1;
+            if (lane > mx)
+                mx = lane;
+            payload += lane;
+        }
+        if (payload == 0u)
+            return -1;
+        ib = lzmesh_pack1_index_bits(mx);
+        if (ib == 0u)
+            return -1;
+        isz = lzmesh_pack1_index_size(ib);
+        if (isz == 0u || isz > 24u || 7u * ib + 5u > isz * 8u)
+            return -1;
+        fo = bo + payload + isz;
+        if (fo > 0xffffu)
+            return -1;
+        *tot_b_out = fo + 11u;
+    }
+    return 1;
+}
+
 static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
                            uint8_t *lens, uint16_t *codes,
                            uint8_t *mlens, uint16_t *mcodes, uint8_t *vals,
@@ -11680,33 +11913,216 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
        * (fo+11); strictly smaller replaces, so the result never
        * grows vs stock. Mirrors READJ6 for the u35/e00 twin, which
        * previously took a single desc table (sparse-8MiB-e00 +5B:
-       * pr3-multiset blocks where qfloor/asc deals match Apple). */
+       * pr3-multiset blocks where qfloor/asc deals match Apple).
+       * PERFHUF: candidates are dealt from precomputed rank orders
+       * (one sort per tryq instead of one per candidate; asc flip
+       * skipped provably when no equal-freq ties, qfloor pair
+       * skipped provably when its multiset equals cand0's) and
+       * scored score-only (see lzmesh_u35_tryq_score); the full
+       * finish runs once for the winner. Any doubt falls back to
+       * the original generation/finish loop below verbatim. */
         uint8_t cand[4][256];
         uint16_t tcodes[256], tmcodes[11];
         uint8_t tmlens[11], tvals[256];
         unsigned tbitc[8], tused, ttotb, best_totb = 0u, ncand = 0u, ci;
         uint64_t tctot, tdata;
+        uint16_t support[256], ord_asc[256], ord_desc[256], gsym[256];
+        unsigned unsym2 = 0u, cnt0[11], cand_cnt[4][11], i3;
+        unsigned qcnt[11];
+        int have_qcnt = 0;
+        int has_ties = 0, valid0 = 1;
+        uint32_t bm = 0u;
+        unsigned uu = 0u;
+        for (i3 = 0u; i3 < 11u; i3++)
+            cnt0[i3] = 0u;
+        for (i3 = 0u; i3 < 256u; i3++) {
+            if (freq[i3] != 0u) {
+                support[unsym2++] = (uint16_t)i3;
+                if (lens[i3] == 0u || lens[i3] > 10u)
+                    valid0 = 0;
+                else
+                    cnt0[lens[i3]]++;
+            } else if (lens[i3] != 0u) {
+                valid0 = 0;
+            }
+        }
         memcpy(cand[0], lens, 256u);
+        memcpy(cand_cnt[0], cnt0, sizeof cnt0);
         ncand = 1u;
-        memcpy(cand[1], cand[0], 256u);
-        lzmesh_u35_rank_assign(freq, cand[1], 1);
-        if (memcmp(cand[1], cand[0], 256u) != 0)
-            ncand = 2u;
-        if (r12_pr3) {
-            uint8_t qlens[256];
-            int asc2;
-            if (lzmesh_g1_qfloor_lens(freq, n, qlens)) {
+        if (valid0) { /* Kraft-exact multiset required for score path */
+            unsigned kraft0 = 0u, L3;
+            for (L3 = 1u; L3 <= 10u; L3++)
+                kraft0 += cnt0[L3] << (10u - L3);
+            if (kraft0 != (1u << 10u))
+                valid0 = 0;
+        }
+        if (valid0 && r12_pr3 && lzmesh_g1_qfloor_cnt(freq, n, qcnt)) {
+            unsigned kraftq = 0u, L3;
+            for (L3 = 1u; L3 <= 10u; L3++)
+                kraftq += qcnt[L3] << (10u - L3);
+            if (kraftq == (1u << 10u))
+                have_qcnt = 1;
+            else
+                valid0 = 0;
+        }
+        if (valid0) {
+            unsigned nu = lzmesh_u35_rank_orders(freq, ord_asc,
+                                                 ord_desc, &has_ties);
+            if (nu != unsym2)
+                valid0 = 0;
+        }
+        if (valid0) {
+            if (has_ties) {
+                uint8_t tmp[256];
+                lzmesh_u35_deal(ord_asc, unsym2, cnt0, tmp);
+                if (memcmp(tmp, cand[0], 256u) != 0) {
+                    memcpy(cand_cnt[ncand], cnt0, sizeof cnt0);
+                    memcpy(cand[ncand++], tmp, 256u);
+                }
+            }
+            if (have_qcnt && memcmp(qcnt, cnt0, sizeof cnt0) != 0) {
+                int asc2;
                 for (asc2 = 0; asc2 < 2 && ncand < 4u; asc2++) {
                     uint8_t tmp[256];
                     unsigned dup = 0u, cc;
-                    memcpy(tmp, qlens, 256u);
-                    lzmesh_u35_rank_assign(freq, tmp, asc2);
+                    lzmesh_u35_deal(asc2 ? ord_asc : ord_desc,
+                                    unsym2, qcnt, tmp);
                     for (cc = 0u; cc < ncand; cc++)
                         if (memcmp(tmp, cand[cc], 256u) == 0)
                             dup = 1u;
-                    if (!dup)
+                    if (!dup) {
+                        memcpy(cand_cnt[ncand], qcnt, sizeof qcnt);
                         memcpy(cand[ncand++], tmp, 256u);
+                    }
                 }
+            }
+            if (ncand > 1u && lzmesh_pack1_bitmap(cand[0], &bm)) {
+                unsigned gg;
+                uu = 0u;
+                for (gg = 0u; gg < 32u; gg++) {
+                    if (((bm >> gg) & 1u) != 0u) {
+                        unsigned jj;
+                        for (jj = 0u; jj < 8u; jj++)
+                            gsym[uu++] = (uint16_t)(gg * 8u + jj);
+                    }
+                }
+            }
+        } else {
+            memcpy(cand[1], cand[0], 256u);
+            lzmesh_u35_rank_assign(freq, cand[1], 1);
+            if (memcmp(cand[1], cand[0], 256u) != 0)
+                ncand = 2u;
+            if (r12_pr3) {
+                uint8_t qlens[256];
+                int asc2;
+                if (lzmesh_g1_qfloor_lens(freq, n, qlens)) {
+                    for (asc2 = 0; asc2 < 2 && ncand < 4u; asc2++) {
+                        uint8_t tmp[256];
+                        unsigned dup = 0u, cc;
+                        memcpy(tmp, qlens, 256u);
+                        lzmesh_u35_rank_assign(freq, tmp, asc2);
+                        for (cc = 0u; cc < ncand; cc++)
+                            if (memcmp(tmp, cand[cc], 256u) == 0)
+                                dup = 1u;
+                        if (!dup)
+                            memcpy(cand[ncand++], tmp, 256u);
+                    }
+                }
+            }
+        }
+        if (valid0 && ncand > 1u && bm != 0u && uu != 0u) {
+            /* PERFHUF score-only selection (same order and
+             * strictly-smaller rule as the loop below); full
+             * finish materializes codes for the winner only. */
+            uint16_t bcodes[256], bmcodes[11];
+            uint8_t bmlens[11], bvals[256];
+            unsigned bbitc[8], bused = 0u, sbest_totb = 0u,
+                     sbest_idx = 0u;
+            uint64_t bctot = 0u, bdata = 0u;
+            int sbest_finished = 0, slegacy = 0;
+            for (ci = 0u; ci < ncand && !slegacy; ci++) {
+                unsigned tbitc2[8], ttotb2 = 0u;
+                int r = lzmesh_u35_tryq_score(s, n, freq, cand[ci],
+                                              support, unsym2, cnt8,
+                                              ncap, gsym, uu,
+                                              cand_cnt[ci],
+                                              tbitc2, &ttotb2);
+                if (r == 0) {
+                    if (ci == 0u)
+                        return 0; /* stock decline semantics */
+                    continue;
+                }
+                if (r < 0) { /* envelope: full finish decides */
+                    const unsigned *fcntp =
+                        (ci == 0u && fast_done) ? fcnt : NULL;
+                    if (!lzmesh_u35_tryq_finish(s, n, freq, cand[ci],
+                                                fcntp, fast_live, cnt8,
+                                                ncap, tcodes, tmlens,
+                                                tmcodes, tvals, &tused,
+                                                tbitc, &tctot, &tdata,
+                                                &ttotb)) {
+                        if (ci == 0u)
+                            return 0;
+                        continue;
+                    }
+                    if (ci == 0u || ttotb < sbest_totb) {
+                        memcpy(bcodes, tcodes, sizeof bcodes);
+                        memcpy(bmlens, tmlens, sizeof bmlens);
+                        memcpy(bmcodes, tmcodes, sizeof bmcodes);
+                        memcpy(bvals, tvals, sizeof bvals);
+                        memcpy(bbitc, tbitc, sizeof bbitc);
+                        bused = tused;
+                        bctot = tctot;
+                        bdata = tdata;
+                        sbest_totb = ttotb;
+                        sbest_idx = ci;
+                        sbest_finished = 1;
+                    }
+                    continue;
+                }
+                if (ci == 0u || ttotb2 < sbest_totb) {
+                    sbest_totb = ttotb2;
+                    sbest_idx = ci;
+                    sbest_finished = 0;
+                }
+            }
+            if (!slegacy && sbest_finished) {
+                memcpy(lens, cand[sbest_idx], 256u);
+                memcpy(codes, bcodes, sizeof bcodes);
+                memcpy(mlens, bmlens, sizeof bmlens);
+                memcpy(mcodes, bmcodes, sizeof bmcodes);
+                memcpy(vals, bvals, sizeof bvals);
+                memcpy(bitc, bbitc, sizeof bbitc);
+                *used = bused;
+                *ctot = bctot;
+                *data = bdata;
+                *tot_b = sbest_totb;
+                return 1;
+            }
+            if (!slegacy) {
+                const unsigned *fcntp =
+                    (sbest_idx == 0u && fast_done) ? fcnt : NULL;
+                if (lzmesh_u35_tryq_finish(s, n, freq,
+                                           cand[sbest_idx], fcntp,
+                                           fast_live, cnt8, ncap,
+                                           tcodes, tmlens, tmcodes,
+                                           tvals, &tused, tbitc,
+                                           &tctot, &tdata, &ttotb)
+                    && ttotb == sbest_totb) {
+                    memcpy(lens, cand[sbest_idx], 256u);
+                    memcpy(codes, tcodes, sizeof tcodes);
+                    memcpy(mlens, tmlens, sizeof tmlens);
+                    memcpy(mcodes, tmcodes, sizeof tmcodes);
+                    memcpy(vals, tvals, sizeof tvals);
+                    memcpy(bitc, tbitc, sizeof tbitc);
+                    *used = tused;
+                    *ctot = tctot;
+                    *data = tdata;
+                    *tot_b = ttotb;
+                    return 1;
+                }
+                /* Score/finish disagreement (never expected):
+                 * fall through to the verbatim finish loop. */
             }
         }
         for (ci = 0u; ci < ncand; ci++) {
@@ -21477,9 +21893,31 @@ static void lzmesh_g1_freq(const uint8_t *s, size_t n, uint32_t freq[256])
     }
 }
 
+/* PERFHUF: Kraft-exact at maxlen scale with all lens <= maxlen
+ * (canonical assignment then provably succeeds with no overflow). */
+static int lzmesh_huf_kraft_exact(const uint8_t *lens, unsigned nsym,
+                                  unsigned maxlen) {
+    unsigned sum = 0u, i;
+    if (lens == NULL || (maxlen != 5u && maxlen != 10u))
+        return 0;
+    for (i = 0u; i < nsym; i++) {
+        unsigned l = lens[i];
+        if (l > maxlen)
+            return 0;
+        if (l != 0u)
+            sum += 1u << (maxlen - l);
+    }
+    return sum == (1u << maxlen);
+}
+
 /* READJ6: table finish from dealt lens (g1_solve tail verbatim):
- * canon codes + bitmap/gather + meta build + pack/data bits. */
-static int lzmesh_g1_finish(const uint32_t *freq, lzmesh_g1_huff *h)
+ * canon codes + bitmap/gather + meta build + pack/data bits.
+ * PERFHUF score_only: canon codes/meta-codes are skipped when
+ * provably successful (Kraft-exact envelopes above); the chosen
+ * candidate's codes are materialized once by the caller. Outside
+ * the envelope the full canon runs exactly as before. */
+static int lzmesh_g1_finish(const uint32_t *freq, lzmesh_g1_huff *h,
+                            int score_only)
 {
     uint32_t mfreq[11];
     uint32_t bm = 0u;
@@ -21487,8 +21925,10 @@ static int lzmesh_g1_finish(const uint32_t *freq, lzmesh_g1_huff *h)
     uint64_t dbits = 0u, pbits = 0u;
     if (freq == NULL || h == NULL)
         return 0;
-    if (!lzmesh_pack1_canon(h->lens, 256u, h->codes, 10u))
-        return 0;
+    if (!score_only || !lzmesh_huf_kraft_exact(h->lens, 256u, 10u)) {
+        if (!lzmesh_pack1_canon(h->lens, 256u, h->codes, 10u))
+            return 0;
+    }
     if (!lzmesh_pack1_bitmap(h->lens, &bm))
         return 0;
     u = lzmesh_pack1_gather(h->lens, bm, h->vals);
@@ -21515,8 +21955,10 @@ static int lzmesh_g1_finish(const uint32_t *freq, lzmesh_g1_huff *h)
         if (lzmesh_qm_meta_build(mfreq, u, h->mlens) == 0)
             return 0;
     }
-    if (!lzmesh_pack1_canon(h->mlens, 11u, h->mcodes, 5u))
-        return 0;
+    if (!score_only || !lzmesh_huf_kraft_exact(h->mlens, 11u, 5u)) {
+        if (!lzmesh_pack1_canon(h->mlens, 11u, h->mcodes, 5u))
+            return 0;
+    }
     for (i = 0u; i < u; i++)
         pbits += h->mlens[h->vals[i]];
     /* PERFENC5 H4: dbits == sum freq*len (exact histogram). */
@@ -21531,7 +21973,7 @@ static int lzmesh_g1_finish(const uint32_t *freq, lzmesh_g1_huff *h)
 }
 
 static int lzmesh_g1_solve(const uint32_t *freq, size_t n,
-                           lzmesh_g1_huff *h, int sym_asc)
+                           lzmesh_g1_huff *h, int sym_asc, int score_only)
 {
     { /* D3 H5DEEP q-floor sym (u35_tryq verbatim). */
         uint32_t qfreq[256];
@@ -21575,21 +22017,40 @@ static int lzmesh_g1_solve(const uint32_t *freq, size_t n,
         } /* PERFRATIO3: end stock qq loop (g1_build) */
     }
     lzmesh_u35_rank_assign(freq, h->lens, sym_asc);
-    return lzmesh_g1_finish(freq, h);
+    return lzmesh_g1_finish(freq, h, score_only);
 }
 
 /* READJ3: sym-asc twin of a solved table: same length multiset
  * (data_bits/pack_bits invariant), lens reassigned by asc rank,
- * codes/bitmap/vals rebuilt. Meta table copied (multiset-determined). */
+ * codes/bitmap/vals rebuilt. Meta table copied (multiset-determined).
+ * PERFHUF: deal along the caller's precomputed asc order; canon
+ * skipped when score_only and the dealt lens are Kraft-exact
+ * (same multiset as the valid hin table, so this is the norm). */
 static int lzmesh_g1_flip(const uint32_t *freq, const lzmesh_g1_huff *hin,
-                          lzmesh_g1_huff *hout)
+                          lzmesh_g1_huff *hout,
+                          const uint16_t *ord_asc, unsigned unsym,
+                          int score_only)
 {
-    unsigned u;
-    *hout = *hin;
-    lzmesh_u35_rank_assign(freq, hout->lens, 1);
-    if (!lzmesh_pack1_canon(hout->lens, 256u, hout->codes, 10u))
+    unsigned u, cnt[11], i;
+    if (freq == NULL || hin == NULL || hout == NULL
+        || ord_asc == NULL)
         return 0;
-    if (!lzmesh_pack1_bitmap(hout->lens, &hout->bm))
+    *hout = *hin;
+    for (i = 0u; i < 11u; i++)
+        cnt[i] = 0u;
+    for (i = 0u; i < unsym; i++) {
+        unsigned l = hin->lens[ord_asc[i]];
+        if (l == 0u || l > 10u)
+            return 0;
+        cnt[l]++;
+    }
+    lzmesh_u35_deal(ord_asc, unsym, cnt, hout->lens);
+    if (!score_only || !lzmesh_huf_kraft_exact(hout->lens, 256u, 10u)) {
+        if (!lzmesh_pack1_canon(hout->lens, 256u, hout->codes, 10u))
+            return 0;
+    }
+    hout->bm = hin->bm; /* PERFHUF: same support => same bitmap */
+    if (hout->bm == 0u)
         return 0;
     u = lzmesh_pack1_gather(hout->lens, hout->bm, hout->vals);
     if (u == 0u || u > 256u || (u & 7u) != 0u)
@@ -21638,16 +22099,39 @@ static int lzmesh_g1_qfloor_lens(const uint32_t *freq, size_t n,
     return 1;
 }
 
-/* READJ6: fresh candidate table from a length multiset (rank deal +
- * finish). Fails closed like g1_solve. */
-static int lzmesh_g1_mkcand(const uint32_t *freq, const uint8_t *mult,
-                            int sym_asc, lzmesh_g1_huff *h)
-{
-    if (freq == NULL || mult == NULL || h == NULL)
+/* PERFHUF: qfloor multiset counts via the stock
+ * lzmesh_g1_qfloor_lens build (counted over the 256 syms). */
+static int lzmesh_g1_qfloor_cnt(const uint32_t *freq, size_t n,
+                                unsigned cnt[11]) {
+    unsigned i;
+    uint8_t qlens[256];
+    if (freq == NULL || cnt == NULL || n == 0u)
         return 0;
-    memcpy(h->lens, mult, 256);
-    lzmesh_u35_rank_assign(freq, h->lens, sym_asc);
-    return lzmesh_g1_finish(freq, h);
+    if (!lzmesh_g1_qfloor_lens(freq, n, qlens))
+        return 0;
+    for (i = 0u; i < 11u; i++)
+        cnt[i] = 0u;
+    for (i = 0u; i < 256u; i++) {
+        if (qlens[i] > 10u)
+            return 0;
+        cnt[qlens[i]]++;
+    }
+    cnt[0] = 0u;
+    return 1;
+}
+
+/* READJ6: fresh candidate table from a length multiset (rank deal +
+ * finish). Fails closed like g1_solve.
+ * PERFHUF: multiset arrives as counts + a precomputed rank order;
+ * finish runs score-only when score_only (see g1_finish). */
+static int lzmesh_g1_mkcand(const uint32_t *freq, const unsigned cnt[11],
+                            const uint16_t *order, unsigned unsym,
+                            lzmesh_g1_huff *h, int score_only)
+{
+    if (freq == NULL || cnt == NULL || order == NULL || h == NULL)
+        return 0;
+    lzmesh_u35_deal(order, unsym, cnt, h->lens);
+    return lzmesh_g1_finish(freq, h, score_only);
 }
 
 /* READJ6: per-lane (mod-8 class) histogram + total freq. Classes by
@@ -21692,12 +22176,16 @@ static void lzmesh_g1_freq8(const uint8_t *s, size_t n, uint32_t freq[256],
  * Sum over streams + sufbits == bitc, identical to the fused-pass
  * accumulation in the emit twins. */
 static void lzmesh_r6_lanevec(const uint32_t cnt8[8][256],
-                              const lzmesh_g1_huff *h, unsigned lv[8])
+                              const lzmesh_g1_huff *h,
+                              const uint16_t *support, unsigned unsym,
+                              unsigned lv[8])
 {
-    unsigned k, sym, i;
+    unsigned k, si, i;
     for (k = 0u; k < 8u; k++)
         lv[k] = 0u;
-    for (sym = 0u; sym < 256u; sym++) {
+    /* PERFHUF: support-only (dead syms have cnt8==0, contribute 0). */
+    for (si = 0u; si < unsym; si++) {
+        unsigned sym = support[si];
         unsigned l = h->lens[sym];
         if (l != 0u) {
             for (k = 0u; k < 8u; k++)
@@ -21732,6 +22220,41 @@ static uint32_t lzmesh_r6_fo_part(const unsigned bitc[8],
     return payload + idxsz;
 }
 
+/* PERFHUF: fo_part score without packing index bits. Replicates
+ * lzmesh_pack1_index_pack's success checks arithmetically:
+ * lane>=2^23 reject, payload==0 reject, ib/size from the same
+ * formulas, size>cap(24) reject, 7*ib+5>size*8 reject; the
+ * cumulative-start check is vacuous (partial sums of nonnegative
+ * lanes never exceed payload). Returns payload+idxsz or 0. The
+ * final chosen vector still goes through the real pack above. */
+static uint32_t lzmesh_r6_fo_part_fast(const unsigned bitc[8],
+                                       uint32_t *payload_out,
+                                       unsigned *idxsz_out) {
+    unsigned mx = 0u, ib, size, k;
+    uint32_t payload = 0u;
+    for (k = 0u; k < 8u; k++) {
+        unsigned lane = (bitc[k] + 7u) >> 3;
+        if (lane >= (1u << 23))
+            return 0u;
+        if (lane > mx)
+            mx = lane;
+        payload += lane;
+    }
+    if (payload == 0u)
+        return 0u;
+    ib = lzmesh_pack1_index_bits(mx);
+    if (ib == 0u)
+        return 0u;
+    size = lzmesh_pack1_index_size(ib);
+    if (size == 0u || size > 24u)
+        return 0u;
+    if (7u * ib + 5u > size * 8u)
+        return 0u;
+    *payload_out = payload;
+    *idxsz_out = size;
+    return payload + size;
+}
+
 #define LZMESH_R6_MAXCAND 6u
 
 static int lzmesh_g1_build(const uint8_t *s, size_t n,
@@ -21741,7 +22264,7 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
     if (s == NULL || h == NULL || n == 0u || n > 65535u)
         return 0;
     lzmesh_g1_freq(s, n, freq);
-    return lzmesh_g1_solve(freq, n, h, sym_asc);
+    return lzmesh_g1_solve(freq, n, h, sym_asc, 0);
 }
 
 /* === S3 V-OR padsim (HINT-PADS-R2 sec7; LANE-S3) ===
@@ -23215,6 +23738,10 @@ static int lzmesh_huf_select_core(
     uint32_t kb_freq[4][256];
     uint32_t kb_cnt8[4][8][256];
     unsigned cand_lv[4][LZMESH_R6_MAXCAND][8];
+    /* PERFHUF: per-stream support + precomputed rank orders. */
+    uint16_t kb_support[4][256];
+    uint16_t kb_ordasc[4][256], kb_orddesc[4][256];
+    unsigned kb_unsym[4];
     unsigned ncand[4];
     unsigned chosen[4];
     unsigned ascidx[4];
@@ -23253,7 +23780,13 @@ static int lzmesh_huf_select_core(
         if (n <= 10u)
             continue;
         lzmesh_g1_freq8(sp, n, kb_freq[s], kb_cnt8[s]);
-        if (!lzmesh_g1_solve(kb_freq[s], n, &cand[s][0], 0))
+        /* PERFHUF: support list (for lanevec + orders) while the
+         * freq table is hot. */
+        kb_unsym[s] = 0u;
+        for (i = 0u; i < 256u; i++)
+            if (kb_freq[s][i] != 0u)
+                kb_support[s][kb_unsym[s]++] = (uint16_t)i;
+        if (!lzmesh_g1_solve(kb_freq[s], n, &cand[s][0], 0, 1))
             continue;
         if (65u + cand[s][0].pack_bits + cand[s][0].data_bits
             >= (uint64_t)8u * n)
@@ -23261,37 +23794,54 @@ static int lzmesh_huf_select_core(
         mode[s] = 2u;
         ncand[s] = 1u;
         ascidx[s] = 0u;
-        if (lzmesh_g1_flip(kb_freq[s], &cand[s][0], &th)
-            && memcmp(th.lens, cand[s][0].lens, 256) != 0) {
-            cand[s][ncand[s]++] = th;
-            ascidx[s] = 1u;
-        }
-        { /* READJ6 qfloor-multiset candidates: pr3 shortcut (cand0)
-           * vs stock-arm qfloor multiset (oracle-matched 76/76 in
-           * readj6 study). Only reachable when unsym<=64 (pr3 gate);
-           * dedupe by lens when stock arm already served cand0. */
-            unsigned unsym = 0u, qq2;
-            uint8_t qlens[256];
-            for (qq2 = 0u; qq2 < 256u; qq2++)
-                if (kb_freq[s][qq2] != 0u)
-                    unsym++;
-            if (unsym <= 64u
-                && lzmesh_g1_qfloor_lens(kb_freq[s], n, qlens)) {
-                int asc2;
-                for (asc2 = 0; asc2 < 2; asc2++) {
-                    unsigned dup = 0u, cc2;
-                    if (ncand[s] >= LZMESH_R6_MAXCAND)
-                        break;
-                    if (!lzmesh_g1_mkcand(kb_freq[s], qlens, asc2, &th))
-                        continue;
-                    for (cc2 = 0u; cc2 < ncand[s]; cc2++) {
-                        if (memcmp(th.lens, cand[s][cc2].lens, 256) == 0) {
-                            dup = 1u;
+        { /* PERFHUF: one rank-order computation per HUF stream
+           * serves flip + qfloor deals. No equal-freq ties =>
+           * asc deal == desc deal provably, flip skipped. */
+            int has_ties = 0;
+            unsigned cnt0[11], qi;
+            for (qi = 0u; qi < 11u; qi++)
+                cnt0[qi] = 0u;
+            for (qi = 0u; qi < kb_unsym[s]; qi++)
+                cnt0[cand[s][0].lens[kb_support[s][qi]]]++;
+            lzmesh_u35_rank_orders(kb_freq[s], kb_ordasc[s],
+                                   kb_orddesc[s], &has_ties);
+            if (has_ties
+                && lzmesh_g1_flip(kb_freq[s], &cand[s][0], &th,
+                                  kb_ordasc[s], kb_unsym[s], 1)
+                && memcmp(th.lens, cand[s][0].lens, 256) != 0) {
+                cand[s][ncand[s]++] = th;
+                ascidx[s] = 1u;
+            }
+            /* READJ6 qfloor-multiset candidates: pr3 shortcut
+             * (cand0) vs stock-arm qfloor multiset (oracle-matched
+             * 76/76 in readj6 study). Only reachable when
+             * unsym<=64 (pr3 gate); dedupe by lens when stock arm
+             * already served cand0. PERFHUF: qfloor pair skipped
+             * provably when its multiset equals cand0's (deals
+             * would duplicate cand0/asc exactly). */
+            if (kb_unsym[s] <= 64u) {
+                unsigned qcnt[11];
+                if (lzmesh_g1_qfloor_cnt(kb_freq[s], n, qcnt)
+                    && memcmp(qcnt, cnt0, sizeof cnt0) != 0) {
+                    int asc2;
+                    for (asc2 = 0; asc2 < 2; asc2++) {
+                        unsigned dup = 0u, cc2;
+                        if (ncand[s] >= LZMESH_R6_MAXCAND)
                             break;
+                        if (!lzmesh_g1_mkcand(kb_freq[s], qcnt,
+                                              asc2 ? kb_ordasc[s]
+                                                   : kb_orddesc[s],
+                                              kb_unsym[s], &th, 1))
+                            continue;
+                        for (cc2 = 0u; cc2 < ncand[s]; cc2++) {
+                            if (memcmp(th.lens, cand[s][cc2].lens, 256) == 0) {
+                                dup = 1u;
+                                break;
+                            }
                         }
+                        if (!dup)
+                            cand[s][ncand[s]++] = th;
                     }
-                    if (!dup)
-                        cand[s][ncand[s]++] = th;
                 }
             }
         }
@@ -23354,14 +23904,29 @@ static int lzmesh_huf_select_core(
         uint32_t pl2;
         unsigned iz2;
         uint32_t best_fo;
-        uint8_t eidx[24];
+        /* PERFHUF: per-candidate lane totals + suf sum for the
+         * fo lower-bound prune (payload >= ceil(sum/8), idxsz>=4,
+         * so bo + ceil(sum/8) + 4 >= best_fo cannot strictly
+         * improve and the exact score is skipped). */
+        uint32_t cand_tot[4][LZMESH_R6_MAXCAND];
+        uint32_t suf_sum = 0u;
+        for (k = 0u; k < 8u; k++)
+            suf_sum += sufbits[k];
         for (s = 0u; s < 4u; s++) {
             if (mode[s] != 2u)
                 continue;
             huf_idx[nhuf++] = s;
             chosen[s] = 0u;
-            for (ci = 0u; ci < ncand[s]; ci++)
-                lzmesh_r6_lanevec(kb_cnt8[s], &cand[s][ci], cand_lv[s][ci]);
+            for (ci = 0u; ci < ncand[s]; ci++) {
+                uint32_t tsum = 0u;
+                unsigned kk2;
+                lzmesh_r6_lanevec(kb_cnt8[s], &cand[s][ci],
+                                  kb_support[s], kb_unsym[s],
+                                  cand_lv[s][ci]);
+                for (kk2 = 0u; kk2 < 8u; kk2++)
+                    tsum += cand_lv[s][ci][kk2];
+                cand_tot[s][ci] = tsum;
+            }
         }
         for (k = 0u; k < 8u; k++)
             bitc[k] = sufbits[k];
@@ -23372,7 +23937,7 @@ static int lzmesh_huf_select_core(
                 bitc[k] += cand_lv[s][0][k];
         }
         {
-            uint32_t part = lzmesh_r6_fo_part(bitc, &payload, &idxsz, eidx);
+            uint32_t part = lzmesh_r6_fo_part_fast(bitc, &payload, &idxsz);
             unsigned tb[8];
             if (part == 0u)
                 return 0;
@@ -23392,7 +23957,7 @@ static int lzmesh_huf_select_core(
                     tb[k] += cand_lv[s][ascidx[s]][k];
             }
             {
-                uint32_t part2 = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
+                uint32_t part2 = lzmesh_r6_fo_part_fast(tb, &pl2, &iz2);
                 if (part2 != 0u && bo + part2 < best_fo) {
                     best_fo = bo + part2;
                     for (s = 0u; s < 4u; s++) {
@@ -23418,7 +23983,7 @@ static int lzmesh_huf_select_core(
                 unsigned tc[4];
                 unsigned tb[8];
                 unsigned tmpc = combo;
-                uint32_t part, ftry, pl2;
+                uint32_t part, ftry, pl2, sumtb = suf_sum;
                 unsigned iz2, j;
                 for (k = 0u; k < 8u; k++)
                     tb[k] = sufbits[k];
@@ -23428,10 +23993,16 @@ static int lzmesh_huf_select_core(
                         ? (tmpc % ncand[ss2]) : 0u;
                     tmpc = (ncand[ss2] != 0u) ? (tmpc / ncand[ss2]) : 0u;
                     tc[j] = cc;
+                    sumtb += cand_tot[ss2][cc];
                     for (k = 0u; k < 8u; k++)
                         tb[k] += cand_lv[ss2][cc][k];
                 }
-                part = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
+                /* PERFHUF LB prune: part >= ceil(sumtb/8)+4, so
+                 * bo+that >= best_fo cannot strictly improve. */
+                if ((uint64_t)bo + ((sumtb + 7u) >> 3) + 4u
+                    >= (uint64_t)best_fo)
+                    continue;
+                part = lzmesh_r6_fo_part_fast(tb, &pl2, &iz2);
                 if (part == 0u)
                     continue;
                 ftry = bo + part;
@@ -23456,7 +24027,15 @@ static int lzmesh_huf_select_core(
                             tb[k] = bitc[k]
                                   - cand_lv[ss2][chosen[ss2]][k]
                                   + cand_lv[ss2][cc][k];
-                        part = lzmesh_r6_fo_part(tb, &pl2, &iz2, eidx);
+                        { /* PERFHUF LB prune (see exhaustive). */
+                            uint32_t sumtb = 0u, kk2;
+                            for (kk2 = 0u; kk2 < 8u; kk2++)
+                                sumtb += tb[kk2];
+                            if ((uint64_t)bo + ((sumtb + 7u) >> 3) + 4u
+                                >= (uint64_t)best_fo)
+                                continue;
+                        }
+                        part = lzmesh_r6_fo_part_fast(tb, &pl2, &iz2);
                         if (part == 0u)
                             continue;
                         ftry = bo + part;
@@ -23476,6 +24055,26 @@ static int lzmesh_huf_select_core(
             if (mode[s] != 2u)
                 continue;
             h[s] = cand[s][chosen[s]];
+            /* PERFHUF: materialize chosen codes once (score-only
+             * candidates skipped canon; canon_fast first with
+             * stock canon deciding on decline). */
+            {
+                unsigned cntl[11], ci2;
+                int cok;
+                for (ci2 = 0u; ci2 < 11u; ci2++)
+                    cntl[ci2] = 0u;
+                for (ci2 = 0u; ci2 < 256u; ci2++)
+                    if (h[s].lens[ci2] <= 10u)
+                        cntl[h[s].lens[ci2]]++;
+                cok = lzmesh_u35_canon_fast(h[s].lens, cntl, h[s].codes);
+                if (!cok)
+                    cok = lzmesh_pack1_canon(h[s].lens, 256u,
+                                             h[s].codes, 10u);
+                if (!cok
+                    || !lzmesh_pack1_canon(h[s].mlens, 11u,
+                                           h[s].mcodes, 5u))
+                    return 0; /* fail closed */
+            }
             for (k = 0u; k < 8u; k++)
                 bitc[k] += cand_lv[s][chosen[s]][k];
         }
