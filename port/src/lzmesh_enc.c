@@ -16693,11 +16693,17 @@ static inline void p23_g6_store_big(uint32_t *big,
  * (Epoch+offset packing was measured first: identical census,
  * +9.6% dense64-e01 under load -- rejected on perf; absolute+
  * age-reject is the landed masked formulation. MT chunks
- * (chunk+prime<=8MiB) never dispatch masked.) */
+ * (chunk+prime<=8MiB) never dispatch masked.) *
+ * RAMPREVCAP: dispatch threshold lowered 16MiB->4MiB (1<<22) with
+ * masked alloc min(CAP,span) at the build site, so spans >4MiB cap
+ * prev at 32MiB while the 4..8MiB band (span<=CAP) stays token-
+ * identical to stock (mask=identity, age never fires) at stock
+ * alloc size. r10 MT chunk parse (chunk+prime<=8MiB, bounded prev)
+ * unchanged.*/
 #define LZMESH_PREV_CAP_LOG 23u
 #define LZMESH_PREV_CAP_ENTRIES (1u << LZMESH_PREV_CAP_LOG)
 #define LZMESH_PREV_MASK ((size_t)LZMESH_PREV_CAP_ENTRIES - 1u)
-#define LZMESH_PREV_THRESH_POS (1u << 24)
+#define LZMESH_PREV_THRESH_POS (1u << 22)
 /* S2 MX chain link (L1 only): all writers kept, newest-first via
  * head[slot]/prev[pos]. Tail guard ins+8 (memo 8B load; tail-store
  * shape unbedded micro-open, filed LANE-S2). */
@@ -36246,7 +36252,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         hb = lzmesh_u2_hash_bits(size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
             ((size_t)1u << hb) * sizeof *head);
-        if (prev_masked) {
+        if (prev_masked
+            && prev_span > (size_t)LZMESH_PREV_CAP_ENTRIES) {
             /* RAMCHAIN: adaptive ring window (see profile fn).
              * Allocate toks first so the profile scratch overlays
              * it (zero added peak); the presize block below finds
@@ -36262,6 +36269,14 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
                 pwin * sizeof *prev);
         } else {
+            /* RAMPREVCAP identity band (4MiB<span<=CAP, masked):
+             * alloc = span entries with the full-cap mask, so
+             * ins&mask==ins<span and the age test (pos-qq>CAP)
+             * can never fire — masked bodies are token-identical
+             * to stock at stock alloc size. Unmasked path: stock
+             * alloc, mask unused. */
+            if (prev_masked)
+                lzmesh_prev_pmask_tls = (size_t)LZMESH_PREV_MASK;
             prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
                 prev_span * sizeof *prev);
         }
