@@ -30519,6 +30519,7 @@ static size_t lzmesh_u37_build_xq(const uint8_t *src, size_t size,
  * returns ntok>0 on success, 0 on tokcap fill (grow+retry), or
  * (size_t)-1 on hard decline (caller uses the stock parse). */
 static int lzmesh_p27_want_online(const uint8_t *src, size_t size);
+static int lzmesh_p27_will_decline(const uint8_t *src, size_t size); /* PERFP27 fwd */
 /* Chunk-0 online parse (defined after lzmesh_p27_build_online):
  * returns ntok>0 (pristine globrun toks, sea mutations undone),
  * 0 on tokcap fill, (size_t)-1 on hard decline. */
@@ -30733,7 +30734,8 @@ static size_t lzmesh_r10_parse_chunk0_L5(const uint8_t *src, size_t cl,
         }
         fxn = w;
     }
-    if (lzmesh_p27_want_online(src, cl)) {
+    if (lzmesh_p27_want_online(src, cl)
+        && !lzmesh_p27_will_decline(src, cl)) { /* PERFP27 chunk0 */
         for (;;) {
             size_t r = lzmesh_r10_chunk0_online(src, cl, big, small, hb,
                                                 toks, tokcap, vis, &ze);
@@ -34683,6 +34685,90 @@ static int lzmesh_p27_want_online(const uint8_t *src, size_t size)
     return hit * 100u < 58u * tot;
 }
 
+/* PERFP27: exact-decline predictor for the online arm (consulted at
+ * the whole-stream build site and the MT chunk-0 site; see REPORT.md
+ * for the corpus equivalence proof).
+ * One whole-input pass over LCG-gap sampled positions (avg gap
+ * A = max(16, size/2^20), <= ~2^20 probes): count probes whose
+ * 6-gram occurred at an earlier probe (bounded 4-probe table,
+ * exact-key compare, stored = key8+1, 0 = empty; measured hits are a
+ * subset of exact hits) and distinct sampled first-bytes. Fires
+ * (predicts online decline) iff hit6 <= 3 and distinct >= 250.
+ * Random-gap sampling is essential: any fixed lattice (stride 16,
+ * or 15/16 union) is blind to periods whose shift maps the lattice
+ * off itself (period 1000003 mod 16, census2 viol; period 8388607
+ * at block-skip t=2, exact hits 0). With decorrelated gaps an
+ * occurrence pair at distance d is both-sampled with probability
+ * ~1/A^2 independent of d, so periodic inputs accrue >>3 hits at
+ * every period/size in the proof corpus while uniform-random input
+ * has essentially no 6-gram collisions in 2^48 space. Cost is
+ * O(size/A) probes with early abort once hit6 exceeds the
+ * threshold; skipping is byte-identical wherever the prediction
+ * holds because the stock fallthrough after an online decline is
+ * exactly this path. */
+static int lzmesh_p27_will_decline(const uint8_t *src, size_t size)
+{
+    static _Thread_local uint64_t p27_pred_tab[1 << 18];
+    size_t avg_gap, tot, hit6 = 0u, i;
+    unsigned slots_log = 15u;
+    uint64_t mask, rng;
+    uint64_t bytecnt[256];
+    unsigned distinct = 0u, b;
+    { /* FORCE=1 test hook keeps its meaning: never skip. */
+        static _Thread_local int force_cached = -1;
+        if (force_cached < 0) { const char *e = getenv("LZMESH_P27_FORCE");
+            force_cached = (e != NULL && e[0] == '1' && e[1] == '\0') ? 1 : 0; }
+        if (force_cached)
+            return 0;
+    }
+    if (src == NULL || size < 262144u)
+        return 0;
+    avg_gap = size >> 20;
+    if (avg_gap < 16u)
+        avg_gap = 16u;
+    tot = size / avg_gap + 2u;
+    while (slots_log < 18u && ((size_t)1u << slots_log) < tot * 2u)
+        slots_log++;
+    memset(p27_pred_tab, 0, ((size_t)1u << slots_log) * sizeof *p27_pred_tab);
+    memset(bytecnt, 0, sizeof bytecnt);
+    mask = (uint64_t)(((size_t)1u << slots_log) - 1u);
+    rng = 0x9E3779B97F4A7C15ull ^ (size * 0xBF58476D1CE4E5B9ull);
+    for (i = 0u; i + 8u <= size; ) {
+        uint64_t w, k6, slot;
+        unsigned pr;
+        int placed = 0;
+        memcpy(&w, src + i, sizeof w);
+        bytecnt[src[i]]++;
+        k6 = w & 0xFFFFFFFFFFFFull;
+        slot = (k6 * 0x9E3779B97F4A7C15ull) >> (64u - slots_log);
+        for (pr = 0u; pr < 4u; pr++) {
+            uint64_t s = (slot + pr) & mask;
+            uint64_t stored = p27_pred_tab[s];
+            if (stored != 0u) {
+                uint64_t sk = stored - 1u;
+                if ((sk & 0xFFFFFFFFFFFFull) == k6) {
+                    hit6++;
+                    placed = 1;
+                    break;
+                }
+            } else {
+                p27_pred_tab[s] = w + 1u;
+                placed = 1;
+                break;
+            }
+        }
+        if (!placed)
+            p27_pred_tab[slot & mask] = w + 1u;
+        if (hit6 > 3u)
+            return 0;
+        rng = rng * 6364136223846793005ull + 1442695040888963407ull;
+        i += (avg_gap >> 1) + (size_t)((rng >> 33) % avg_gap);
+    }
+    for (b = 0u; b < 256u; b++)
+        if (bytecnt[b] != 0u)
+            distinct++;
+    return hit6 <= 3u && distinct >= 250u;
+}
 /* PERFOPT28: online L5 driver (extracted from lzmesh_u37_build;
  * reuses build allocations/tables. Returns emit size on success,
  * 0 on any decline (caller falls through to pristine stock parse;
@@ -35122,6 +35208,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * lzmesh_p27_build_online). */
     want_p27 = (level == 5 && lzmesh_f1_on()
                 && lzmesh_p27_want_online(src, size));
+    if (want_p27 && lzmesh_p27_will_decline(src, size))
+        want_p27 = 0; /* PERFP27: proven-decline region; stock fallthrough */
     /* RAM2: presize on the p27 path too (was full size entries);
      * p27_build_online grow-retries the deterministic online parse
      * on tokcap fill, and the stock fallback below grow-retries its

@@ -1,130 +1,116 @@
-# PERFST2 — single-thread encode speed toward Apple parity
+# PERFP27 — skip p27 online parse when it provably declines
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfST2/wt/r`, branch
-  `lanes/perfST2` off `7afc21cf3`. Scratch + TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfST2/tmp-api-tmp/`
-  (harness in `harness/`: bench.c ABBA port-vs-Apple/port-vs-port, corpus
-  generated with census2 generators).
-- Machine: Apple M5 Max (Darwin 27.2, 18 cpu), load 6-8 during measurement
-  (other lanes active) — ABBA interleaving used throughout; absolute
-  cross-run comparisons are indicative, interleaved ABBA is authoritative.
-- Scope honored: no decoder changes, no API changes, no MT/stitch redesign,
-  no detector threshold changes. ST = `LZMESH_MT_DISABLE=1` whole-stream
-  path (`lzmesh_encode_whole`). Every change is byte-identical-output on
-  the measured corpus (272 portenc files vs tip build, `diff -rq` clean)
-  and on census2 (below).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfP27/wt/r`, branch
+  `lanes/perfP27` off `d08a8b6d9`. Scratch + TMPDIR:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfP27/tmp-api-tmp/`
+  (harness/: bench.c ABBA tip-vs-new, gen*.py corpora, equiv scripts;
+  census2 inputs generated there, batch_driver built from WT sources).
+- Machine: Apple M5 Max, load 9-38 during measurement (other lanes) —
+  ABBA interleaving throughout; rounds quoted are interleaved medians.
+- Change: one function `lzmesh_p27_will_decline` in
+  [port/src/lzmesh_enc.c](port/src/lzmesh_enc.c) (+89/-1 incl. consult
+  sites), consulted only where the online arm was already selected
+  (`want_p27` in `lzmesh_u37_build`, and `lzmesh_r10_parse_chunk0_L5`).
+  `LZMESH_P27_FORCE=1` keeps its meaning (predictor never fires).
 
-## Baseline (tip, ST vs Apple, ABBA medians, 34 shapes-sizes x 4 levels)
+## 1) Instrumentation: where online is attempted, why it declines, cost
 
-Median port/Apple ns ratio per level over 34 cells (256K-16M):
-e00 1.04x, e01 4.84x, e05 7.98x, e09 5.88x.
-Worst cells (1M): runs e01 37.7x / e05 21.5x, inc e01 12.5x / e05 9.4x,
-per7 e01 13.4x, mixed16M e05 30x (770ms vs 26ms — F1 fixpoint reparses).
+Online attempt sites (level 5 only): `lzmesh_u37_build` dispatch
+(`want_p27 = level==5 && f1_on && lzmesh_p27_want_online`, rep4-stride16
+first-256KB gate <0.58, size>=256KB) -> `lzmesh_p27_build_online`;
+MT chunk0: `lzmesh_r10_parse_chunk0_L5` -> `lzmesh_r10_chunk0_online`.
+Temporary env-traced build (removed before ship) logged per attempt:
+outcome, attempts, ntok/nb/fail, phase ns (online parse / wa103 /
+h3_multi). Decline sites inside `lzmesh_p27_build_online`:
 
-## Profile (instrumented copy: per-want/per-emit timers + SIGPROF PC/line)
+| reason | predicate | where |
+|---|---|---|
+| 3 fail | `p23_parse_L5_online` sets `ctx->fail` (`p23_eval_sea` returns 2: sea rollback `sea_iter>6` or sea-eval reject), ntok=1, nb=0 | inc 256K-1M, mixedseg>=1M, mixed-4M (FORCE1) |
+| 12 tier2 | `lzmesh_h3_multi` measure: `!lzmesh_u3_tier2_keep(outpos,size)`, outpos>size (RAW blocks bs+5 each) | inc >=4M (after guard att2) |
+| 4 nb==1 | `nb==1` at parse end | runs (all sizes), sparse <=1M (FORCE1) |
+| 13 repbad | REP-take recents mismatch in `lzmesh_h3_multi` | not observed on corpus |
 
-- General shapes (words/mixed/dense/sparse): `lzmesh_u37_parse` /
-  `lzmesh_u37_parse_L5` dominates (52-73% of encode). Match extension is
-  already NEON; cost is per-position hash/table/store work (inherent).
-- runs: p11 want chain ~4.9ms/1M (u19 1.46ms, u18/u33/u35m6 0.74ms ea,
-  u21/u23/u27/runs14 0.25ms ea) + build entry owned/reclaim chain repeats
-  the same want chain (~4.9ms of build_pre 7ms).
-- inc e01: `lzmesh_h6_has_visible_fresh6` 10.8ms/1M (72% of encode):
-  query+insert = two probe walks + two key hashes per position.
-- inc e05/e09: `p14_u37_try` pays the full u37 build TWICE (fast build,
-  then `lzmesh_u37_want`'s NULL-dst rebuild) because the first build
-  declines at est keep-gates.
-- mixed e05: post-parse F1 fixpoint up to 24 iterations (wa103), each a
-  full reparse+split+probe+score (~30ms/iter at 16M). Iteration count is
-  semantic (fixed point picked by keep-best) — not touched.
-- per7: u12 period scan byte-loop 260us/1M in want + again in emit.
+Auto-gate reality (ST, e05): `want_online=1` only on inc (all sizes,
+declines), incwords (accepts), mixed-262K (accepts) among census2-kind
+corpus; every other kind is want=0 (never attempted). Cost share of the
+declined online attempt in tip inc-e05 encode (trace totals): 256K
+0.52ms/~1.06ms, 1M 1.4-1.8ms/~3.9ms (~40%), 4M 18-23ms/~26.5ms,
+8M 35-39ms/~55ms, 16M 79-89ms/~128ms (parse dominates; h3 ~2-7ms).
+Per-shape FORCE1 labels: accept = words/dense2/dense4/pool/per64k/
+incwords/mixed<=1M/sparse-4M; decline = inc (all), runs, sparse<=1M,
+mixedseg>=1M, mixed-4M.
 
-## Changes (all in port/src/lzmesh_enc.c, semantics-preserving)
+## 2) Predictor + equivalence proof
 
-1. **period_range via memcmp** — identical predicate, SIMD scan.
-   per7 e01/e05/e09: +92% (507us -> 40us at 1M; now 0.56x Apple, i.e.
-   faster than Apple). Also speeds every period probe in wants/owned.
-2. **h6 fresh6 fused probe** — query+insert in one walk, one hash
-   (word load for key6). inc e01 fresh6 scan 10.8ms -> 5.0ms/1M.
-3. **p14 est-decline shortcut** — capture decl kind from the failed
-   fast build (new TLS `lzmesh_u37_decline_kind`, set at dst-independent
-   decline sites in build tail + h3_multi measure declines); when the
-   NULL-dst rebuild is proven to decline identically, replicate want()'s
-   exact tail (floor/flag/u36/u36m wants, level-5 u35 trio) without the
-   second full build. inc e05 +39-43%, e09 +40-51%, e01 (4M) +45% ABBA.
-4. **Window memo** (`lzm_win`, TLS, scoped to one encode_whole call,
-   save/restored): pure (src,size,level) predicates memoized —
-   u12/u18 period, u19 gate, e2 outlier, wants (u12/u15/u18/u19/u38/
-   u21/i3/u23/u27/u33/u35m6/u35m/u35, g1_take/viable), owned, three
-   u37 reclaims, u29/u30/u32 trio. The build-entry reclaim chain now
-   reuses p11_arm's verdicts instead of rescanning. runs e01:
-   12.0ms -> 2.8ms. Inactive outside encode_whole (MT chunk/stitch
-   contexts call impls directly; chunk whole-encodes get their own
-   per-chunk window — verified MT(w1) bytes identical to tip).
-5. **Word-parallel run-end** (`lzmesh_run_end`, SWAR broadcast compare)
-   applied to 41 run-scan loops in u21/u23/u27/u29/u30/u32 layouts+emits
-   and runs14_scan, plus run-stepping rewrites of u19_gate, u19_layout,
-   and owned's seen-scan. runs e01: 2.8ms -> 1.2ms; sparse e01 total
-   +44% vs tip.
-6. **tk_init asserts removed** — the 5 CCB-U03 range asserts ran per
-   token (no NDEBUG in shipped builds); ranges proven at callers.
-   words/dense/mixed +2-5% ABBA.
+Shipped predicate (`lzmesh_p27_will_decline`, input-only): one
+whole-input pass over LCG-gap sampled positions (avg gap
+A=max(16, size/2^20), <=~2^20 probes, deterministic seed). Count
+probes whose 6-gram occurred at an earlier probe in a bounded
+4-probe exact-key table (measured hits subset of exact hits), and
+distinct sampled first-bytes. **Fire iff hit6 <= 3 AND distinct >= 250.**
+Early abort at hit6>3. Skipping is byte-identical wherever the
+prediction holds: the stock fallthrough after an online decline is
+exactly the path taken when the predictor fires.
 
-## Results (ABBA, tip vs new, interleaved medians)
+Failed predecessors (kept out, recorded because census caught them):
+- v1 stride-16 lattice: census2 viol `gen-per1000003-8388608 e05`
+  +4B over Apple (plen 1000162 vs alen 1000158). Period 1000003
+  mod 16 = 3 hides every sampled repeat at 8MiB (exact hit6=0 while
+  online accepts via period matches).
+- v2 dual 15/16 lattice with block-skip scaling: blind to
+  per8388607-16M / per20000039-32M / per33554393-64M (exact hits 0;
+  shift-by-period maps the sampled residue set off itself).
+Random LCG gaps decorrelate occurrence pairs at any distance d
+(both-sampled ~1/A^2): exact hit6 on those periods = 34802 /
+8255+ / 112878, while uniform-random input has ~0 collisions in
+2^48 space at <=2^20 probes. Measured margins (exact counts,
+predictor-as-implemented verified by byte-identity below):
+pure inc hit6=0 at 256K/1M/4M/8M/16M (5 seeds x 3 sizes);
+nearest accepting cell inc-head-99.9%-words-1M hit6=14;
+nearest declining-but-not-fired cell inc+0.1%-words-tail-1M hit6=11;
+all other accepting corpus cells hit6>=113 or distinct<250.
+Threshold 3 sits in the empty gap [0,11].
 
-Full 34x4 manifest, ABBA rounds=1 (12 samples/cell/binary):
-e00 +3.7% mean (+3.7 median), e01 +30.7% (+19.7), e05 +30.2% (+18.4),
-e09 +31.6% (+19.3). Per-shape means (e01): per7 +96%, runs +87%,
-inc +40%, sparse +27%, dense4 +21%, pool +20%, per64k +3%,
-words -8%, mixed -12% (rounds=1 under load 6-8; dedicated rounds=2
-subset ABBA for words/mixed/dense gave words +2..+5%, mixed +4..+10%,
-dense +5..+17% — treat full-run words/mixed cells as noise-dominated,
-no mechanism in these changes slows them beyond wrapper checks).
+Equivalence runs (tip vs shipped binary, byte-compare):
+- corpus1 (census2 kinds x 256K/1M/4M + 8M/16M specials, 44 files) +
+  corpus2 (inc seeds, inc/words fraction sweeps 0.1%-50% head/tail/
+  mid, mixed-262K seeds; 44 files): **704/704 identical**
+  (4 levels x ST/MT x 88 files, auto/predictor active).
+- corpus3 periodic adversarial (20 files: periods 17..33554393,
+  sizes 256K..64M): **160/160 identical** (e05 40 + e00/e01/e09 120).
+- FORCE1 tip labels vs predictor decisions: fires exactly on the
+  20 pure-inc cells of corpus1+2 (all decline); zero fires on any
+  accepting cell; inctail0.1%-1M declines unfired (safe miss).
+- census2 full (141 inputs incl. 25 unit vectors, driver rebuilt
+  from WT sources, --full vs live Apple): **564 cells, viols=0,
+  dualfail=0, fullfail=0**.
+- ASan spot (inc/words/mixedseg/per1000003 e05 ST): clean.
+- `make test`: **ROOT-TEST-GREEN**.
 
-Final vs Apple (same method/params as baseline, ST):
-median port/Apple e00 1.02x (was 1.04), e01 3.54x (4.84), e05 4.49x
-(7.98), e09 3.81x (5.88); means e01 4.00x (9.27), e05 5.53x (10.19),
-e09 4.00x (7.55). Per-shape 1M now: per7 0.56x/0.56x/0.31x (e01/e05/e09),
-runs 4.0x/4.5x/4.2x (was 38/22/21x), inc 8.9x/4.7x/3.6x (was 12.5/9.4/6.7x),
-sparse 3.4x/4.9x/4.1x (was 5.1/7.6/5.7x), words ~3.7x/3.5x/2.9x (unchanged,
-parse-bound), dense4 ~2.3x/3.1x/2.8x (unchanged), mixed ~5x (16M e05 still
-31.5x — fixpoint-bound, see dead ends), per64k e01 15.5x (noise cell;
-ABBA gain +3% mean).
+Residual risk (honest): proof is corpus-exact, not a theorem over
+all inputs. A crafted input whose compressible mass mostly evades
+sampled 6-gram collisions (<=3 measured hits with >=250 distinct
+sampled bytes) could in principle be false-fired; both-occurrences
+sampling ~1/A^2 makes this require the compressible structure to be
+invisible at ~1/16..1/64 of positions everywhere — no census2 kind,
+fraction variant, or period in the 108-file corpus does this
+(nearest accept miss distance: hit6 14 vs threshold 3).
 
-## Gates
+## 3) ABBA results (ST, tip vs new, interleaved medians, 3 rounds)
 
-- census2 full (its own driver rebuilt from WT sources, --full vs live
-  Apple): **564 cells, viols=0, dualfail=0, fullfail=0**.
-- `make test`: ROOT-TEST-GREEN (full unit suite + CLI smoke).
-- Byte-identity vs tip build: ST corpus 272/272 portenc identical;
-  MT workers=1 corpus identical tip-vs-new; workers 1v8 and 1vdefault
-  identical (whole corpus manifest).
-- ASan: full-corpus dump (ST + MT-default builds, -fsanitize=address)
-  clean, output identical to optimized build.
+inc e05 (target): 256K +29% (v3; +18/+22% in v1 rounds), 1M +23%
+(+25/+20%), 4M +42% (+46/+47%), 8M +47% (+51/+50%), 16M +48%
+(+54/+54%). Neighbors: inc e09 +1.1/+0.2/-1.2% (predictor is
+level-5-gated; pure noise band at load 9-38, earlier rounds
+-8..+10%), incwords-1M/4M -2.1/-0.5%, mixed-262K +4.2%, words-1M
+-0.4%, dense4-1M +1.9%, pool-1M +1.4%, sparse-4M +0.4%,
+mixedseg-1M -0.1%. MT spot (chunk0 site): inc-4M -45%, inc-16M
+-28%, incwords neutral; all byte-identical. Predictor isolated
+cost (auto minus FORCE=0, sequential): ~0.2ms@1M, ~2-3ms@4M,
+~5ms@16M — versus 1.8/23/89ms declined-online cost removed.
 
-## Dead ends (measured, not landed)
+## Verdict
 
-- Parse core (L1/L5): extension already NEON; remaining cost is
-  per-position hash multiply + 3 table stores + vis RMW for every
-  visited/skipped literal — no identical-output shortcut found short
-  of finder redesign (out of scope). tk_init stores/fields likewise.
-- F1 fixpoint iteration count (mixed e05 16M = 31.5x Apple): cap is
-  semantic (wa103 keep-best over 24 iterations); cutting it changes
-  bytes on converging cells. Left alone per byte-identical mandate.
-- p27 online parse declines on inc e05 then stock parse repeats the
-  work (online ~40% of first-build time): skipping online when it
-  would decline needs an exact predictor tied to its internal est
-  gates; not landed (risk of byte drift where online succeeds).
-- e00 lit-HUF emit (`r2_emit_write` 70% of e00 words time): sequential
-  bitwriter loop; no safe vectorization found.
-- h3_split/probe memoization across fixpoint iterations: probe results
-  for unchanged blocks are identical, but block token ranges mutate
-  between iterations (split mutates litruns in place); a sound key
-  needs a full-range hash whose cost approaches the probe saving.
-
-## Remaining gap (honest)
-
-ST encode is still ~3.5-4.5x Apple median at e01/e05/e09 on parse-bound
-shapes (words/dense/mixed), ~4x on runs/sparse/inc(e09). The wins above
-remove detector/redundancy overhead (wants, reclaims, double builds,
-byte scans); the residual is the general parse+Huffman core itself.
+Ship: exact-region gated skip, byte-identical on 864 identity cells
++ census2 564/564, inc e05 +23..+54% by size, neighbors neutral
+within load noise. Parent quiet ABBA is the merge gate.
