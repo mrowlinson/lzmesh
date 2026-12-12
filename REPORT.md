@@ -1,149 +1,111 @@
-# PERFDEC2 — decoder speed vs Apple (numbers first)
+# E05SCHED — e05 whole-stream emit schedule on moderate-run inputs (census3 open class B)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfDEC2/wt/r`, branch
-  `lanes/perfDEC2` off `7afc21cf3`. Scratch: lane `tmp-api-tmp` only.
-- Machine: Apple M5 Max, 18 cores. Load avg 8.5–15 during all runs
-  (sibling lanes) — all comparisons ABBA-interleaved in one process
-  (own `bench_dec`: port dec vs Apple dec on identical streams, both
-  stream sources, alternating order, medians) unless noted. Per-cell
-  noise ±10–20% under this load; level/aggregate sums are the signal.
-- Gates: census2 564 cells byte-identical (below), `make test` green,
-  ASan+UBSan subset + mutation clean. No encoder changes
-  (diff = `port/src/lzmesh_dec.c` only).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/e05sched/wt/r`, branch
+  `lanes/e05sched` off `525938edf`. Scratch (all artifacts):
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/e05sched/tmp-api-tmp/e05/`
+  (TMPDIR there; no `/tmp`, no repo `tmp/`).
+- Gates: size <= Apple per cell + dual-decode identical + full legs clean
+  (`batch_driver dual --full` vs live Apple libcompression, in-process).
+- Bed generator: census3 `gen_census3.py` `rundensity_file` replicated
+  verbatim (SEED 20261211, seed+1000+pct, unit 10000, runlen=pct%). Prefix
+  property asserted (slice == regenerate-at-n bit-identical).
 
-## Baseline vs Apple (1MiB census shapes x L0/1/5/9 x both enc sources, ABBA n=9)
+## Result (numbers first)
 
-- Median-sum ratio port/apple = **1.013 overall**, but level-split is
-  the story: **L0 = 1.31**, L1 = 0.99, L5 = 0.91, L9 = 0.86.
-- Worst cells (port slower): words L1 **1.88–2.00x**, words L5 1.68–1.74x,
-  words L9 1.51–1.53x, words/mixed/per7/dense4/runs/sparse L0 1.16–1.50x.
-- Port already much faster where matches are long: per7/runs/zero at
-  L1+ ratio 0.05–0.20 (Apple decodes those streams token-by-token;
-  port rides exponential memcpy / wide stores). inc (RAW) ≈ 1.00.
+- Family bed: rd{10,15,20,25,30,35}% x {256KiB,1MiB,4MiB,8MiB+1KiB,16MiB}
+  x {e01,e05,e09} = **90 cells, viols 8 -> 0**, dualfail 0, fullfail 0,
+  grew 0 / shrank 8 (exactly the 8 pre-fix viols).
+- Pre-fix viols (all e05): rd20 +2053@16MiB, +1018@8MiB+1K, +464@4MiB,
+  +67@1MiB, +10@256K; rd15 +33@256K, +14@1MiB; rd30 +5@256K.
+  Census3 cell rd20-e05 +1018 @8MiB+1K reproduced byte-size exact.
+- Census3 rd sweep (rd30..70 step5 @8MiB+1K, e01/e05/e09 = 27 cells):
+  **viols 0 -> 0**, grew 0 / shrank 1 (rds50-e05 -3295, bonus).
+- Census2 rerun (564 script cells / 560 keys, levels e00/e01/e05/e09,
+  parent-verify manifest+inputs): **viols 0**, dual/full clean.
+  vs tip batch: grew 2 (pool-16MiB e05 +262 / e09 +227, both still
+  -5205/-8715 vs Apple; isolated reruns byte-identical pre/post fix —
+  pre-existing batch-order effect in tip, see below), shrank 0.
+- `make test BUILDDIR=<scratch>/build_root`: **ROOT-TEST-GREEN**.
+- Determinism spot (`encode_ex`, workers 1/2/4/8/16 + plain encode):
+  rd20-8MiB+1K e05/e01/e09, rd25-16MiB e05, rd15-256K e05 all
+  byte-identical per cell (len+fnv64).
+- Perf (single-pass leg sums): bed port_enc 3.407s -> 4.780s (+40% over
+  90 cells; only probe-tier>=1 e05 cells pay a second whole encode);
+  rd-sweep leg 0.888s -> 1.091s. Gated class already pays cls=6
+  whole-stream cost (census3 measured 2.09x accepted).
 
-## Profile (phase timers on a scratch copy; 200 decodes/cell)
+## Diagnosis — exact condition
 
-- Words L0: fetch (Huffman) 96.7ms vs replay 3.6ms — **Huffman-bound**.
-  Words L1: fetch 24.3ms vs replay 194.7ms — **replay-bound (~85%)**.
-  Words L9: fetch 23.0ms vs replay 115.5ms. Dense4 L0 fetch-bound;
-  mixed L9 replay-bound (fetch 12.3ms vs replay 53.8ms).
-- Huffman internals (words L0, 200 dec): main symbol decode 81.0ms of
-  82.8ms fetch; meta header+build 0.2ms, meta decode 0.3ms, main table
-  fill+scatter 1.0ms. DEC4 rounds cover **99.9%** of main symbols
-  (checked tail 1,600 of 209.7M); DEC4 rate ≈ 1.35 cycles/symbol.
-- Replay internals (token census, words L1: 115,875 tok/decode):
-  lit_f=0 99.9%, sel>=4 ~100%, match take mostly 6–17, d>=take 99%,
-  d<16 11%. Per-token cost ≈ 28 cycles (~84 insns incl. slot legs):
-  instruction-bound, not branch/memory-bound (objdump: replay is a
-  ~35KB multi-leg body; relaxed-group rk loop already unrolled by
-  the compiler — explicit unroll measured neutral, see dead ends).
+Block parse (`parse_blocks.py` over `batch_driver encdump` streams),
+rd20-1MiB e05: Apple e01=e05=e09 byte-identical streams (842442), ds
+schedule 22300/40624/76179/78163... (lit 16357/32724/62371/62360, tokc
+4/5/8/9, modes 128). Port e01=e09 match that schedule (842431). Port e05
+emits steady ds=22000/40000/70000x14 + RAW tail (lit 16057/32112/56196,
+tokc 3/4/7, modes 136), 842509.
 
-## Shipped (2 changes, `port/src/lzmesh_dec.c` only)
+Instrumented trace (`p23_takeend_eval`, rd20-1MiB e05, blk2 site):
+`Cb=56273 B=62448 rem=6175 lit=8005 mlen=1995 prevmlen=1972 lenb=70
+new=0 dist=1` — run takes are REP0 (dist=1), not NEW. Apple mints
+mid-sea at P=pos+rem; port take-end-cuts before the take
+(`S_new+cn_max > M`). Every existing mid-sea entry leg misses this band
+in all three mirror sites (`lzmesh_h3_split` B3 entry,
+`p23_takeend_eval` seacut, `p23_sea_eval` entry):
+stock leg needs rem<2048 (rem=6175); WA6/LG6 REP legs need lit>=8192
+(lit=8005, misses by 187B); FIX2/FIX10 legs need NEW or prevmlen<=20
+(prevmlen=1972). Same band at blk0 (rem=300, lit=8016) and blk1
+(rem=612), and on rd15 (lit=8503, prevmlen=1472: takeend REP leg
+prev<=20 gate misses; sea_eval entry exists but takeend fires first).
 
-1. **DEC4 symbol-major interleave** (Huffman main rounds): all 8 lanes'
-   sym1, then sym2, … (was lane-major: 4 syms of lane 0, then lane 1…).
-   Per-lane words/shifts in `w40..w47/s40..s47` (new `LZ_U6H_D4A/B`),
-   so the 8 table loads per symbol row are independent. Same ld64
-   windows, table entries, cursors, and the margin-8
-   `unchecked_budget` guard unchanged — only scheduling order.
-   Fetch-heavy cells gain 5–13% (below).
-2. **Fast-loop primary margin M72/K16 → M40/K8** (strict + relaxed
-   primary attempts; eq replay keeps M72/K16, tier-2 keeps M16/K3):
-   refresh every 8 groups instead of 16, dies at 40B lane remainder
-   instead of 72B, so strict groups cover more of the suffix tail.
-   Proof (updated in-tree): prior advance ≤7 groups×31b=217b ⇒
-   byte ≤ orig+28; ld64 window 36 ≤ 40 ≤ lane_cby. Same refresh
-   checks; unchecked windows only under the proven budget (CCD-U1/U2
-   shape). Corrupt-stream checks untouched (C13/C16/dist/lit bounds,
-   checked tails, budget guard all verbatim).
+## Fix options measured
 
-No bounds check was removed anywhere. DEC4 budget guard, checked
-Huffman tail, suffix checked windows, and all replay FAIL legs are
-byte-verbatim; the two changes only reorder independent loads and
-shrink a proven margin budget.
+**(a) Schedule-rule correction — measured-fail (both directions).**
+Added REP leg (`!NEW && mlen>=6 && prevmlen>=512 && lenb<=128 &&
+rem>=40 && rem<lit`) in the three mirror sites:
+- lit>=4096 version: rd20 all sizes fixed, rd30-256K fixed, but
+  **6 new viols** (rd25 +90@8M/+53@4M/+24@16M, rd30 +84@8M/+45@4M,
+  rd35 +10@1M) — viols 8 -> 9. Minting at port-spend positions churns
+  alignments on cells the take-end schedule already wins.
+- lit>=8000 version: rd20 fixed, rd15-256K/1M fixed, but rd15-big
+  **new viols** (+172@8M, +139@16M, +35@4M) and rd30-256K +5 remains —
+  viols 8 -> 4.
+Any floor that mints rd20/rd15-small breaks rd15-big/rd25/30/35
+elsewhere; oracle-exact entry would need token-exact spawn parity
+across the 39k-line split labyrinth. Not shipped.
 
-## Final ABBA (base vs new, -O2 ship flags, 2 runs x n=15 merged, vs Apple in-process)
+**(b) Keep-best — SHIPPED.** `lzmesh_encode_whole` wrapper
+(`port/src/lzmesh_enc.c` only): stock body renamed
+`lzmesh_encode_whole_stock`; wrapper, at bare level 5 with
+size>=256KiB and existing run-probe tier>=1 (moderate/heavy runs,
+probe thresholds and cls=6 routing unchanged), emits the e09
+candidate into a scratch buffer and keeps the smaller measured
+output (malloc/cap failure keeps stock bytes; never larger than
+stock e05). Verified exact on the bed: post e05 plen ==
+min(pre e05, pre e09) on all 30 e05 cells, 0 mismatches.
+Candidate choice measured: port-e09 <= Apple-e05 on all 30 family
+e05 cells (deltas -3..-326); port-e01 was rejected — it diverges
+at >=4MiB on this family (+69@rd20-4M .. +11938@rd25-16M vs
+Apple-e05) and keep-best(e05,e01) still left 3 viols.
 
-- Overall ratio-to-Apple (1MiB shapes, both sources): **1.0715 → 1.0335**
-  (**+3.5%** gap closure). By level (port median-sum): **L0 +6.7%**
-  (ratio 1.311→1.283), **L1 +4.3%** (1.081→1.050), **L5 −2.1%**
-  (noise; ratio 0.932→0.907), **L9 +8.7%** (0.953→0.899).
-- Fetch-bound L0 cells: dense4 +10.5/+11.5%, per7 +9.6/+12.7%,
-  words-apple-src +8.5% (DEC4 interleave).
-- Replay-bound words L1/L9 cells: within noise (L1 −2%, L9 −12..−16%
-  this run; loop-timing showed −2..−4% — treat as ~0, see dead ends).
-- Large shapes (loop timing, interleaved ×5, -O2): words-16MiB e05
-  10.20→10.22ms (−0.3%), e01 10.57→10.84ms (−2.5%), words-64MiB e05
-  79.3→80.8ms (−1.8%), per1m-16MiB e05 0.403→0.394ms (+2.2%) — all
-  within ±3% noise; gains are cache-resident-size effects only.
+**(c) Gated route to e01 schedule — not needed** ((b) subsumes it
+where measured-safe; e01 measured-fails the family gate above).
+No decoder, API, or detector-threshold changes.
 
-## Dead ends (measured, not shipped)
+## Census2 pool grow note (pre-existing, not this fix)
 
-- `restrict` on Huffman substream out/lanes: ±3–5% noise, fetch cells
-  mixed (−3% words L0, +5% dense4 L0). Dropped.
-- DEC4 ×2 unroll (64 syms/iter): prototype incorrect (byte mismatch),
-  dropped.
-- Explicit relaxed-group unroll (8 explicit slots vs rk loop):
-  neutral-to-worse (+0..+4%); compiler already unrolls. Dropped.
-- Margin M24/K4: neutral vs M40/K8 (±2%). Dropped (kept M40/K8).
-- Token-field LUT / wide lit store: analyzed, not attempted — a wide
-  lit store past `take` is unsafe in general (the following match may
-  read the overwritten positions as pattern history); token LUT saves
-  ~3 extract ops/token against an extra dependent load. Skip.
-- `-O3` vs `-O2` (subset ratio-of-ratios 1.245 vs 1.258): noise.
-  Ship flags unchanged.
-- Residual replay gap (words L1 still ~1.9x Apple): the grouped/single
-  slot machinery costs ~2x Apple's per-token instructions on
-  token-dense streams. Closing it needs a compact branchless replay
-  rewrite — out of scope here (risk to corrupt-stream FAIL precedence
-  is high; census3 is fuzzing this decoder concurrently).
+Tip batch results for gen-pool-16777216 (1880533 e05 / 1875661 e09)
+differ from isolated reruns of tip code (1880795 / 1875888) — the
+tip encoder is batch-order dependent on this cell (ambient memo/TLS
+state across cells in one process). Post-fix batch == post-fix
+isolated == tip isolated, byte-exact. Viols unaffected (0).
 
-## MT parallel decode: NO-GO (implemented, measured, removed)
+## Files changed
 
-Framing has **no chunk markers**; encoder chunk boundaries are
-decoder-side guesses (cumulative-ds multiples). Prototype built and
-measured (then deleted from the tree; no threading ships):
+- `port/src/lzmesh_enc.c` only (+38/-1): `lzmesh_encode_whole_stock`
+  rename + keep-best wrapper (`lzmesh_mt_run_probe` forward decl,
+  existing thresholds untouched). No decoder/API/test changes.
+  Scratch harness/scripts/results under
+  `.../e05sched/tmp-api-tmp/e05/` (`gen_bed.py`, `parse_blocks.py`,
+  `batch_driver.c`, `det_driver.c`, `enc_dbg.c` trace builds,
+  `results_*`, `streams_pre/`, `inputs/`).
 
-- Snapshot-parallel ideal (history pre-filled from a sequential
-  decode, chunks at guessed cuts, threads): words-16MiB e05
-  9.88ms → 1.59ms (**6.2x**, thread-create included). But verify
-  **FAILs** on Apple-16MiB (36 wrong bytes: cross-cut match in seg4)
-  and words-64MiB (5 wrong bytes + transient wide-store race:
-  a segment reads neighbor bytes a concurrent thread has written
-  wide past its logical position).
-- Speculative attempt + dependency tracking (new-dist reads before
-  segment start; rep reads of non-local slots) + in-order sequential
-  redo of dependent segments (provenance-resolved recents): output
-  correct by construction, but **every segment >0 is dependent** on
-  port MT streams (prime matches at chunk starts — the encoder
-  primes up to a full chunk back, P≤chunk; e05/e09 words-16MiB dep=1
-  in all 7 non-zero segments) and e00/e01 attempts abort on the
-  first block (REPEAT-mode generic leg). Result: **2.1x slower than
-  sequential** on words-16MiB e05 (wasted attempt + full redo).
-  Per1m-16MiB has no cuts at all (whole-stream route, 19 blocks).
-- Pipelined variant (attempt only with finalized history) serializes
-  attempts by construction — no parallelism left to gain.
-
-Format does not guarantee segment independence (prime/cross-chunk
-distances are encoder policy, not framing), and the safe speculative
-scheme never pays. **mtdec=nogo.**
-
-## Gates
-
-- `make test` (root, -O2): **ROOT-TEST-GREEN** (1481 unit PASS +
-  CLI smoke).
-- Census2 (own regenerated inputs, seed-identical generators;
-  141 rows = 116 gen + 25 unit vectors, ×4 levels = **564 cells**):
-  `batch_driver dual --full` with new decoder: **viols 0, dualfail 0,
-  fullfail 0**, breaks 0.
-- Base-vs-new decoder compare (dual-lib harness, base dec prefixed
-  `bz_` vs new dec, same process): **1128 decodes** (564 cells ×
-  port-stream + Apple-stream) — return values, output bytes, and
-  `decoded_size` **identical on every cell** (exact-cap dst).
-- ASan+UBSan (`-fsanitize=address,undefined -fno-sanitize-recover=all`):
-  census subset 12 rows × 4 levels = 48 cells --full clean, 0 sanitizer
-  reports; mutation fuzz 2,460 mutated decodes (byte flips /
-  truncations / extensions on words-1MiB e01/e05, dense4-1MiB e00,
-  words-16MiB e05 streams) clean, no aborts.
-
-PERFDEC2DONE dec_gain=L0+7%(dense4/per7+10-13%) L1+4% L5~0% L9+9%(words~0%) overall+3.5% mtdec=nogo identical=yes
+E05SCHEDDONE family_cells=90 viols=8->0 fix=keepbest
