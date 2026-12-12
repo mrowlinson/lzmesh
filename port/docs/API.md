@@ -112,9 +112,14 @@ mallocs (any strict refusal converts the result to 0, so a
 strict success is always byte-identical to the NULL-scratch
 `lzmesh_encode_ex` call; grow `scap`, e.g. ×1.5, and retry).
 Measured witness: pool-shaped 4 MiB at `0xE09` escapes the exact
-query 4 times through `lzmesh_encode_ex`'s fallback; strict
-returns 0 with zero escapes, and a ×1.5 block then succeeds
-byte-identically. Scratch bytes are unspecified on return and
+query repeatedly through `lzmesh_encode_ex`'s fallback (the
+concurrent chunked leg's per-worker spans exceed the bound; the
+count varies with scheduling). Strict execution sequentializes
+that leg, so at the exact query it fits with zero refusals and
+zero escapes and succeeds byte-identically — an `ex` escape
+count above zero does not by itself imply strict refusal, which
+occurs only on an actual mid-call carve failure under strict
+execution. A ×1.5 block likewise succeeds byte-identically. Scratch bytes are unspecified on return and
 the block is reusable immediately, including after a 0 return.
 Zero library mallocs includes failures; scoping: a chunked
 (≥8 MiB) call with `max_workers > 1` may spawn the process MT

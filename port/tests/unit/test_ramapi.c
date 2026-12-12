@@ -4,10 +4,12 @@
  *
  * Strict: identity vs lzmesh_encode/NULL-ex at the queried size;
  * undersized/NULL scratch fails 0 with dst untouched and zero
- * allocator escapes (fallback counter); mid-call exhaustion on
- * the calibrated bound fails 0 (pool/e09 witness, sf>0, fb==0)
- * and the same block stays reusable; grown scratch then succeeds
- * byte-identically (documented retry).
+ * allocator escapes (fallback counter); at the calibrated bound
+ * a mid-call carve failure fails 0 (sf>0, fb==0) and the same
+ * block stays reusable; grown scratch then succeeds
+ * byte-identically (documented retry). Pool/e09 witness below:
+ * ex escapes there come from the concurrent chunked leg, which
+ * strict sequentializes, so strict fits the bound and succeeds.
  * Streaming: roundtrip + feed-chunk invariance + small-dst
  * drain via consumed_out; far-loss refusal (flag) on periodic
  * beyond-window shapes, no refusal on text/dense; arg/state
@@ -151,9 +153,18 @@ static void t_strict_undersized(void) {
     free(src); free(ref); free(got);
 }
 
-/* Calibrated-bound witness: pool 4MiB e09 escapes the exact-size
- * query (fb=4 measured at tip); strict must fail 0 with no malloc,
- * and a grown block must then succeed byte-identically. */
+/* Calibrated-bound witness: pool 4MiB e09 is the cls9
+ * double-keep-best route. At exact q, lzmesh_encode_ex escapes
+ * (fb>0, race-variant count): its chunked leg runs workers x
+ * prime_all concurrently in the one workspace, exceeding q, and
+ * the excess allocations fall back to malloc. Strict mode
+ * sequentializes that leg (workers=1, lzmesh_enc.c cls9 route),
+ * so the carved need fits q: zero carve failures, zero mallocs,
+ * byte-identical success. ex escapes therefore do NOT imply
+ * strict refusal — strict refuses only on a counted mid-call
+ * carve failure under strict execution (or the scap<q
+ * pre-check, covered in t_strict_undersized). A grown block
+ * must likewise succeed byte-identically. */
 static void t_strict_exhaustion(void) {
     const size_t n = 4194304u, dcap = n + n / 8u + 65536u + 4096u;
     uint8_t *src = gen(3, n, 0, 9u);
@@ -162,9 +173,10 @@ static void t_strict_exhaustion(void) {
     size_t rn, q, fb0, sf0, w;
     CHECK(src && ref && got, "alloc exh");
     if (!src || !ref || !got) { free(src); free(ref); free(got); return; }
-    /* NOTE: gen seed here differs from scratch probes; witness is
-     * re-derived below against encode_ex escape count, and strict
-     * must agree (0 iff ex escapes, ident iff ex clean). */
+    /* NOTE: gen seed here differs from scratch probes; the strict
+     * expectation is derived from strict-mode execution (cls9 leg
+     * sequentialized, need fits q), not from the ex escape count,
+     * which measures only ex-mode concurrent demand. */
     rn = lzmesh_encode(ref, dcap, src, n, NULL, 0xE09);
     q = lzmesh_encode_scratch_size_ex(n, 0xE09, 0);
     uint8_t *sc = (uint8_t *)malloc(q);
@@ -180,13 +192,13 @@ static void t_strict_exhaustion(void) {
         w = lzmesh_encode_strict(got, dcap, src, n, 0xE09, sc, q, 0);
         CHECK(lzmesh_internal_ws_fallback_count() == fb0,
               "exh strict no-malloc w=%zu", w);
-        if (esc > 0) {
-            CHECK(w == 0, "exh strict refuses w=%zu esc=%zu", w, esc);
-            CHECK(lzmesh_internal_ws_strict_count() > sf0,
-                  "exh strict counted");
-        } else {
-            CHECK(w == rn && !memcmp(got, ref, rn), "exh strict ident w=%zu", w);
-        }
+        /* Strict sequentializes the cls9 chunked leg, so at q it
+         * fits with zero refusals and succeeds byte-identically,
+         * regardless of how many times ex escaped (esc>0 here). */
+        CHECK(w == rn && !memcmp(got, ref, rn),
+              "exh strict ident at q w=%zu esc=%zu", w, esc);
+        CHECK(lzmesh_internal_ws_strict_count() == sf0,
+              "exh strict no refusal counted");
         /* grown retry on the same allocation size class: q*3/2 */
         {
             size_t q2 = q + q / 2u;
