@@ -1,115 +1,149 @@
-# PERFHUF — Huffman table-build/emit speed (byte-identical)
+# PERFDEC2 — decoder speed vs Apple (numbers first)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfHUF/wt/r`, branch
-  `lanes/perfHUF` off `7afc21cf3`. Scratch only under
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfHUF/tmp-api-tmp/work`
-  (tip + new drivers/benches built there from tip/new sources).
-- Gates: census2 (564 cells) **viols=0, dualfail=0, fullfail=0**;
-  **byte-identical vs tip** (batch_driver encdump both sides: 564 TSV
-  rows identical, 560 unique `.portenc` files 0 diffs; 4 rows are
-  duplicate-tag rows on identical inputs); `make test` **ROOT-TEST-GREEN**.
-- Semantics preserved exactly: candidate order and
-  strictly-smaller-replaces unchanged everywhere; every fast path
-  falls back to the stock finish/canon on any envelope doubt;
-  candidate generation changes only where provably identical
-  (proofs inline). No cap changes, no candidate-type drops.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfDEC2/wt/r`, branch
+  `lanes/perfDEC2` off `7afc21cf3`. Scratch: lane `tmp-api-tmp` only.
+- Machine: Apple M5 Max, 18 cores. Load avg 8.5–15 during all runs
+  (sibling lanes) — all comparisons ABBA-interleaved in one process
+  (own `bench_dec`: port dec vs Apple dec on identical streams, both
+  stream sources, alternating order, medians) unless noted. Per-cell
+  noise ±10–20% under this load; level/aggregate sums are the signal.
+- Gates: census2 564 cells byte-identical (below), `make test` green,
+  ASan+UBSan subset + mutation clean. No encoder changes
+  (diff = `port/src/lzmesh_dec.c` only).
 
-## 1) Profile: share of encode in table build/score/emit (tip)
+## Baseline vs Apple (1MiB census shapes x L0/1/5/9 x both enc sources, ABBA n=9)
 
-Thread-CPU timers (ST, instrumented scratch build) + counters:
+- Median-sum ratio port/apple = **1.013 overall**, but level-split is
+  the story: **L0 = 1.31**, L1 = 0.99, L5 = 0.91, L9 = 0.86.
+- Worst cells (port slower): words L1 **1.88–2.00x**, words L5 1.68–1.74x,
+  words L9 1.51–1.53x, words/mixed/per7/dense4/runs/sparse L0 1.16–1.50x.
+- Port already much faster where matches are long: per7/runs/zero at
+  L1+ ratio 0.05–0.20 (Apple decodes those streams token-by-token;
+  port rides exponential memcpy / wide stores). inc (RAW) ≈ 1.00.
 
-| shape/level | table-region CPU/enc | breakdown |
-|---|---|---|
-| sparse-e00 (8MiB) | tryq 2.16 ms (~23% enc) | finishes 331/enc (2.4/block) 1.23 ms incl canon 0.56; rank_assign 0.44; pr3 0.13; qfloor(s3) 0.16 |
-| mixed-e05 (4MiB) | core ~7.1 ms (~10% enc) | freq8 1.56, solve 2.42, flip 0.88, mkcand 1.20, fo_part+index 0.92, lanevec 0.22, qfloor 0.21 |
-| words-e05 / mixed-e01 / dense4-e01 | core 5-8% enc | same shape, canon 0.35-0.64 ms/enc inside solve/flip/mkcand |
-| inc-e05 | attempts wasted | 1106 stream attempts/enc, 0 HUF (all rollback): freq8+solve+finish spent then discarded |
+## Profile (phase timers on a scratch copy; 200 decodes/cell)
 
-Census-wide counters (564 cells, tip): u35 blocks 14371, finishes
-17676; core attempts 42307, HUF streams 14737; canon calls 168069;
-rank_assign 110585; index_pack 81294. Freq8 microbench (n=512..65535,
-dense): freq8 = scalar = 4-lane (0.28 ns/B) — lazy cnt8 (scalar first)
-measured 2x worse when HUF passes, no win when RAW; **not shipped**.
+- Words L0: fetch (Huffman) 96.7ms vs replay 3.6ms — **Huffman-bound**.
+  Words L1: fetch 24.3ms vs replay 194.7ms — **replay-bound (~85%)**.
+  Words L9: fetch 23.0ms vs replay 115.5ms. Dense4 L0 fetch-bound;
+  mixed L9 replay-bound (fetch 12.3ms vs replay 53.8ms).
+- Huffman internals (words L0, 200 dec): main symbol decode 81.0ms of
+  82.8ms fetch; meta header+build 0.2ms, meta decode 0.3ms, main table
+  fill+scatter 1.0ms. DEC4 rounds cover **99.9%** of main symbols
+  (checked tail 1,600 of 209.7M); DEC4 rate ≈ 1.35 cycles/symbol.
+- Replay internals (token census, words L1: 115,875 tok/decode):
+  lit_f=0 99.9%, sel>=4 ~100%, match take mostly 6–17, d>=take 99%,
+  d<16 11%. Per-token cost ≈ 28 cycles (~84 insns incl. slot legs):
+  instruction-bound, not branch/memory-bound (objdump: replay is a
+  ~35KB multi-leg body; relaxed-group rk loop already unrolled by
+  the compiler — explicit unroll measured neutral, see dead ends).
 
-## 2) Speedups shipped (all in `port/src/lzmesh_enc.c`)
+## Shipped (2 changes, `port/src/lzmesh_dec.c` only)
 
-- **u35 score-only keep-best** (`lzmesh_u35_tryq_score`): candidates
-  scored without canon codes/meta-codes; mfreq from the candidate's
-  known length counts; meta lane bits walk the shared gather order;
-  lane data bits over the support only (cnt8 arm); `fo` by formula
-  (layout bo is n-only; payload/idxsz via index_pack arithmetic;
-  lane gates vacuous here — any doubt returns -1 and the full
-  `lzmesh_u35_tryq_finish` decides). Full finish runs **once for
-  the winner** (+ per-candidate fallback outside the envelope).
-  Finish itself now tries `canon_fast` (counted lens) before stock
-  canon, stock deciding on any decline.
-- **Rank orders once** (`lzmesh_u35_rank_orders` + `lzmesh_u35_deal`):
-  one sort per tryq / per HUF stream serves asc-flip and qfloor
-  deals (was one rank_assign sort per candidate). Provable skips:
-  asc flip when no equal-freq ties (asc deal == desc deal);
-  qfloor pair when its multiset equals cand0's (deals duplicate
-  cand0/asc exactly). Kraft guards route any doubt to the verbatim
-  original generation+finish loop.
-- **Core score-only candidates**: `g1_finish` skips canon/meta-canon
-  when Kraft-exact-provable (stock canon otherwise); flip deals via
-  order and copies the bitmap (same support); mkcand takes counts +
-  order; chosen candidate's codes materialized once (`canon_fast`
-  first, stock fallback, fail-closed). Rollback gate bits unchanged.
-- **Exhaustive/descent scoring**: `lzmesh_r6_fo_part_fast` computes
-  payload+idxsz arithmetically (same success checks as
-  `index_pack`; final vector still goes through the real pack and
-  the `fo != best_fo` fail-closed check). Lower-bound prune in both
-  searches: `part >= ceil(sum(bitc)/8)+4`, so
-  `bo + ceil(sum/8)+4 >= best_fo` cannot strictly improve — skipped
-  provably. Combo order unchanged (tie behaviour preserved).
-- **Lanevec support-only** (dead syms contribute 0 via cnt8).
-- **Measured and reverted**: fast qfloor/solve multiset core
-  (tryq_fast-style one-sort two-queue). Timers: 2.2 us/call vs stock
-  s3 1.6 us/call (radix fixed cost dominates small streams);
-  mixed-e01 ST wall +5% with it, gone without it. Package-merge
-  proper already lives in pr3_exact10 for unsym<=64.
+1. **DEC4 symbol-major interleave** (Huffman main rounds): all 8 lanes'
+   sym1, then sym2, … (was lane-major: 4 syms of lane 0, then lane 1…).
+   Per-lane words/shifts in `w40..w47/s40..s47` (new `LZ_U6H_D4A/B`),
+   so the 8 table loads per symbol row are independent. Same ld64
+   windows, table entries, cursors, and the margin-8
+   `unchecked_budget` guard unchanged — only scheduling order.
+   Fetch-heavy cells gain 5–13% (below).
+2. **Fast-loop primary margin M72/K16 → M40/K8** (strict + relaxed
+   primary attempts; eq replay keeps M72/K16, tier-2 keeps M16/K3):
+   refresh every 8 groups instead of 16, dies at 40B lane remainder
+   instead of 72B, so strict groups cover more of the suffix tail.
+   Proof (updated in-tree): prior advance ≤7 groups×31b=217b ⇒
+   byte ≤ orig+28; ld64 window 36 ≤ 40 ≤ lane_cby. Same refresh
+   checks; unchecked windows only under the proven budget (CCD-U1/U2
+   shape). Corrupt-stream checks untouched (C13/C16/dist/lit bounds,
+   checked tails, budget guard all verbatim).
 
-Thread-CPU timer deltas (ST, tip -> new, per enc):
-mixed-e05 core regions 7.09 -> 4.90 ms (solve 2.42->1.85,
-flip 0.88->0.15, mkcand 1.20->0.36, canon 1.77->0.62,
-rank 0.82->0.41 incl orders 0.30, fo_part+index 0.92->0.18);
-words-e05 solve/flip/mkcand/canon roughly halved;
-sparse-e00 finishes 1.23->0.56 + score 0.61, rank 0.44->0.15.
+No bounds check was removed anywhere. DEC4 budget guard, checked
+Huffman tail, suffix checked windows, and all replay FAIL legs are
+byte-verbatim; the two changes only reorder independent loads and
+shrink a proven margin budget.
 
-## 3) Exhaustive <=64 revisit
+## Final ABBA (base vs new, -O2 ship flags, 2 runs x n=15 merged, vs Apple in-process)
 
-Census-wide: all 5071 core selections take exhaustive (descent
-never fires), 40959 combos (8.1/call avg). Cost per combo is now
-LB-prune + formula score (~0.1 us). Cap left at 64: raising it
-changes selection vs tip wherever descent would have stopped
-early (byte-identity risk), and at <=64 combos the cost is
-already in the noise. MT neighbors untouched.
+- Overall ratio-to-Apple (1MiB shapes, both sources): **1.0715 → 1.0335**
+  (**+3.5%** gap closure). By level (port median-sum): **L0 +6.7%**
+  (ratio 1.311→1.283), **L1 +4.3%** (1.081→1.050), **L5 −2.1%**
+  (noise; ratio 0.932→0.907), **L9 +8.7%** (0.953→0.899).
+- Fetch-bound L0 cells: dense4 +10.5/+11.5%, per7 +9.6/+12.7%,
+  words-apple-src +8.5% (DEC4 interleave).
+- Replay-bound words L1/L9 cells: within noise (L1 −2%, L9 −12..−16%
+  this run; loop-timing showed −2..−4% — treat as ~0, see dead ends).
+- Large shapes (loop timing, interleaved ×5, -O2): words-16MiB e05
+  10.20→10.22ms (−0.3%), e01 10.57→10.84ms (−2.5%), words-64MiB e05
+  79.3→80.8ms (−1.8%), per1m-16MiB e05 0.403→0.394ms (+2.2%) — all
+  within ±3% noise; gains are cache-resident-size effects only.
 
-## 4) Keep-best win-rates (census2, 564 cells, tip counters)
+## Dead ends (measured, not shipped)
 
-u35 (14371 blocks): asc offered 3005, wins-at-turn 843 (28%);
-qfloor-desc 251 -> 20 (8%); qfloor-asc 162 -> 13 (8%).
-Core (14737 HUF streams): cand0 chosen 12708 (86%), idx1 1648
-(11%), idx2 325, idx3 59. **Every candidate type wins somewhere —
-none dropped.** Only the provable-identical skips above ship
-(no-tie asc, equal-multiset qfloor), which by construction cannot
-change any output.
+- `restrict` on Huffman substream out/lanes: ±3–5% noise, fetch cells
+  mixed (−3% words L0, +5% dense4 L0). Dropped.
+- DEC4 ×2 unroll (64 syms/iter): prototype incorrect (byte mismatch),
+  dropped.
+- Explicit relaxed-group unroll (8 explicit slots vs rk loop):
+  neutral-to-worse (+0..+4%); compiler already unrolls. Dropped.
+- Margin M24/K4: neutral vs M40/K8 (±2%). Dropped (kept M40/K8).
+- Token-field LUT / wide lit store: analyzed, not attempted — a wide
+  lit store past `take` is unsafe in general (the following match may
+  read the overwritten positions as pattern history); token LUT saves
+  ~3 extract ops/token against an extra dependent load. Skip.
+- `-O3` vs `-O2` (subset ratio-of-ratios 1.245 vs 1.258): noise.
+  Ship flags unchanged.
+- Residual replay gap (words L1 still ~1.9x Apple): the grouped/single
+  slot machinery costs ~2x Apple's per-token instructions on
+  token-dense streams. Closing it needs a compact branchless replay
+  rewrite — out of scope here (risk to corrupt-stream FAIL precedence
+  is high; census3 is fuzzing this decoder concurrently).
 
-## Perf measured (wall ABBA, machine load ~13/18 — noisy ±7%)
+## MT parallel decode: NO-GO (implemented, measured, removed)
 
-Final 11-round interleaved MT ABBA (tip -> new medians):
-sparse-e00 11.14 -> 10.82 ms (-2.9%; earlier sessions -7..-10% ST),
-sparse-e01 +5.2% (noise band), inc-e00 -4.3%, inc-e05 +0.6%,
-dense4-e01 +7.0% / dense4-e05 -1.3% (sign flips across sessions),
-words-e01 +0.2%, words-e05 +2.8%, mixed-e01 -0.6%, mixed-e05 +1.2%.
-Thread-CPU timers (load-immune) show the Huffman regions
-consistently faster (section 2); wall deltas under current load
-are within noise — parent quiet ABBA re-verify at merge is the
-arbiter. No cell's output bytes changed (gate above).
+Framing has **no chunk markers**; encoder chunk boundaries are
+decoder-side guesses (cumulative-ds multiples). Prototype built and
+measured (then deleted from the tree; no threading ships):
 
-## Files changed
+- Snapshot-parallel ideal (history pre-filled from a sequential
+  decode, chunks at guessed cuts, threads): words-16MiB e05
+  9.88ms → 1.59ms (**6.2x**, thread-create included). But verify
+  **FAILs** on Apple-16MiB (36 wrong bytes: cross-cut match in seg4)
+  and words-64MiB (5 wrong bytes + transient wide-store race:
+  a segment reads neighbor bytes a concurrent thread has written
+  wide past its logical position).
+- Speculative attempt + dependency tracking (new-dist reads before
+  segment start; rep reads of non-local slots) + in-order sequential
+  redo of dependent segments (provenance-resolved recents): output
+  correct by construction, but **every segment >0 is dependent** on
+  port MT streams (prime matches at chunk starts — the encoder
+  primes up to a full chunk back, P≤chunk; e05/e09 words-16MiB dep=1
+  in all 7 non-zero segments) and e00/e01 attempts abort on the
+  first block (REPEAT-mode generic leg). Result: **2.1x slower than
+  sequential** on words-16MiB e05 (wasted attempt + full redo).
+  Per1m-16MiB has no cuts at all (whole-stream route, 19 blocks).
+- Pipelined variant (attempt only with finalized history) serializes
+  attempts by construction — no parallelism left to gain.
 
-- `port/src/lzmesh_enc.c` only (encoder emit/selection; no
-  decoder/API changes).
+Format does not guarantee segment independence (prime/cross-chunk
+distances are encoder policy, not framing), and the safe speculative
+scheme never pays. **mtdec=nogo.**
 
-PERFHUFONE huf_gain=mixed/e05:-3% sparse_e00=11.14/10.82ms byteident=yes
+## Gates
+
+- `make test` (root, -O2): **ROOT-TEST-GREEN** (1481 unit PASS +
+  CLI smoke).
+- Census2 (own regenerated inputs, seed-identical generators;
+  141 rows = 116 gen + 25 unit vectors, ×4 levels = **564 cells**):
+  `batch_driver dual --full` with new decoder: **viols 0, dualfail 0,
+  fullfail 0**, breaks 0.
+- Base-vs-new decoder compare (dual-lib harness, base dec prefixed
+  `bz_` vs new dec, same process): **1128 decodes** (564 cells ×
+  port-stream + Apple-stream) — return values, output bytes, and
+  `decoded_size` **identical on every cell** (exact-cap dst).
+- ASan+UBSan (`-fsanitize=address,undefined -fno-sanitize-recover=all`):
+  census subset 12 rows × 4 levels = 48 cells --full clean, 0 sanitizer
+  reports; mutation fuzz 2,460 mutated decodes (byte flips /
+  truncations / extensions on words-1MiB e01/e05, dense4-1MiB e00,
+  words-16MiB e05 streams) clean, no aborts.
+
+PERFDEC2DONE dec_gain=L0+7%(dense4/per7+10-13%) L1+4% L5~0% L9+9%(words~0%) overall+3.5% mtdec=nogo identical=yes
