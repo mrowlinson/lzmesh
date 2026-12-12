@@ -1,172 +1,152 @@
-# CENSUS3 — adversarial coverage: detector boundaries + size boundaries + decoder fuzz
+# ALPHAE09 — close census3 open class A (alpha5-64K e09 +14)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/census3/wt/r`, branch
-  `lanes/census3` off tip `7afc21cf3`. Scratch (all artifacts):
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/census3/tmp-api-tmp/c3/`
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/alphaE09/wt/r`, branch
+  `lanes/alphaE09` off `525938edf`. Scratch (all artifacts):
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/alphaE09/tmp-api-tmp/`
   (TMPDIR there; no `/tmp`, no repo `tmp/`).
-- Gates: size <= Apple per file + dual-decode identical + full legs clean
-  (`batch_driver dual --full` vs live Apple libcompression, in-process).
-- Harness: `batch_driver.c` (evidence `perfharness1-src/`), census2-pattern
-  driver copied to scratch. Generators: `gen_census3.py` (seeded,
-  deterministic; main shapes generated at 8MiB max and sliced per size).
+- Gates: size <= Apple per file + dual-decode (encdump cross-decode both
+  ways vs live Apple libcompression) + census2/census3 subsets 0-growth
+  in viols + `make test` green + determinism spot.
 
 ## Result (numbers first)
 
-- Part A census3: **1143 cells, viols 8 -> 1**, dualfail 0, fullfail 0
-  (post-fix). Fixed classes **2** (moderate-run routing, pool gate).
-  Open class **1** (alpha5-e09 parse, below — reported, not guess-fixed).
-- Extra probes below the brief sweep floor (rd10/15/20/25/27 x e01/e05/e09,
-  15 cells): pre-fix 7 viols -> post-fix **1** (rd20-e05, below).
-- Census2 full rerun post-fix: **564 cells, viols 0**, dual/full clean,
-  grew 0 / shrank 0 vs tip (560 unique tag-keys; script count 564).
-- `make test` (BUILDDIR=scratch): **ROOT-TEST-GREEN**, no pin changes.
-- Part B fuzz: **2868 cases, crashes 0** (0 hang, 0 ASan, 0 UBSan).
-- Part C determinism: **150 MT cells, workers 1/2/4/8/16 all identical**
-  (enc plen+hash; 16 clamps to 8 per API). encode_ex vs encode lengths
-  agree on 135 overlapping cells.
+- Family bed: 80 files / **240 cells, viols 16 -> 0**, dualfail 0.
+  Census3 cell reproduced pre-fix exactly (alpha5-65536 e09 port 23155
+  vs Apple 23141 = **+14**; ds schedules 13909/33265/18362 vs
+  14018/33483/18035; blk2 lit 950 vs 899).
+- Fix class **1** (option (a) parse-rule correction, below).
+  Route (b) rejected by bed; keep-best (c) unnecessary.
+- Census2 (564 cells, encdump harness): stock 8 viols -> post 8 viols
+  (identical gen-inc-8MiB cells, all levels incl. e00 — encdump-vs-
+  batch_driver harness artifact present in stock too, below). **No new
+  viols**; same-harness grew 3 cells (+2/+2/+1 B, all still pass),
+  shrank 8 (dense e09).
+- Census3 alpha sweep: alpha5-65536 e09 now **-182** vs Apple; extra
+  alphas {16,64,255,256}@64K 0 viols pre and post.
+- `make test BUILDDIR=<scratch>`: **ROOT-TEST-GREEN**.
+- Determinism: encode_ex workers 0/1/2/4/8 byte-identical
+  (alpha5-64K e09 len 22959 fnv fda17fbc00c269b1; pool-16MiB e09
+  len 1875888 fnv ca4b3fd67206d6bb).
+- ASan+UBSan spot (alpha5-64K, skew8-1M, iid6-64K, skew4-4096 x
+  e01/e05/e09 via encdump_asan): clean, X-OK all.
 
-## Part A coverage (1143 cells)
+## Family bed (task 1): full viol extent
 
-- Main grid: 29 boundary sizes {0,1,15,16,17,63,64,65,4095..4097,16383..16385,
-  65535..65537,262143..262145,1048575..1048577,4194303..4194305,8388607..8388609}
-  x shapes {zero,inc,words,runs,sparse,dense2,dense4,per7} x 4 levels = 928.
-  Pre/post: **0 viols** (466 shrank/same split unchanged by fixes).
-- Run-density sweep: fraction of >=64B same-byte runs 30..70% step 5 at
-  8MiB+1KB, e01/e05/e09 = 27. **Pre-fix 6 viols** (below).
-- Pool-repeat sweep: fragment repeat 50..95% step 5, 16MiB, e05/e09 = 20.
-  **Pre-fix 1 viol** (below).
-- Periodic periods {4093,4096,65521,65536,1000003,2^20-1} at 8388609 x4 = 24. 0 viols.
-- Alphabet sweep n=64K symbols {2,3,4,5,8,16,64,255,256} x4 = 36.
-  **Pre-fix 1 viol** (alpha5-e09 +14; below).
-- Distance repeats dist 2^k+{-1,0,+1}, k=12..20, n=2*dist+64KiB, x4 = 108. 0 viols.
+Generator `gen_family.py` (scratch): iid uniform alphabets
+{2,3,4,5,6,8} + geometric-skewed variants x sizes
+{4096,16384,65536,262144,1048576,4194304} + extra-seed alpha5 cells;
+e01/e05 controls vs live Apple (`encdump`, sizes + cross-decode).
 
-## Fixed class 1 — moderate run density (cls=6, whole route)
+Pre-fix: **16 viols, all e09** (e01/e05 worst delta 0). Worst:
+skew8-65536 +179, skew6-65536 +155, iid6s1-65536 +83, skew5-16384 +50,
+skew8-16384 +40, skew4-4096 +31, iid5-16384 +23, skew3-16384 +22,
+iid6-65536 +18, alpha5-65536 +14, skew8-4096 +14, iid4-16384 +13,
+skew5-4096 +12, skew3-4096 +8, iid3-4096 +7, iid3-16384 +5.
+Pattern: small n (4K..64K), all alphabets 3..8, iid and skewed.
+At >=256K: 0 viols (slack grows faster than divergence).
 
-Cells pre-fix: rd30-e01 +26, rd35-e01 +237, rd40-e01 +86, rd50-e01 +1679 /
-e05 +806 / e09 +1627 (8MiB+1KB). Extra probes: rd15-e05 +151, rd20-e01 +34,
-rd25-e01 +593, rd27 all levels +1424..+2244.
+Option (b) route assessment (bed-proven REJECT): port-e05-parse >
+Apple-e09 on **39/80** family inputs, max **+56057** (iid6-4MiB;
+Apple e09 beats Apple e05 by up to 81516 there). Census3 warning
+(alpha5 Apple e09 23141 < e05 23472) generalizes: e05-parse routing
+creates large-size viols. Option (c) keep-best {e05,e09}: still
+14 viols (both parses lose); {e01,e09}: 0 viols on this bed but
+doubles encode cost on the class and leaves the parse defect.
+Option (a) shipped instead (below); (c) remains fallback evidence.
 
-Diagnosis (route matrix default/whole/stitch x rd10..70, all levels):
-probe fractions (readj12 run probe, replicated): rd10 9.7%, rd15 14.6%,
-rd20 ~19.5%, rd25 ~24.4%, rd27 ~26.5%, rd30 29.4%, rd35 34.5%, rd40 39.5%,
-rd45 44.5%, rd50 49.4%, rd55+ >50% (cls=5 stitch, passes). Whole-stream
-measures <= Apple on every sweep cell except rd20-e05 (deltas mostly
--39..-1190); stitch does not (rd35-e01 +44, rd50 +541..+1456, rd25-e01 +469,
-rd27 +1167..+2168). The >50% stitch gate misses rd50 (49.4%) outright.
+## Diagnosis (task 2): token/block dumps
 
-Fix (`lzmesh_mt_run_probe` + geometry2): probe returns 2=heavy (>50%, cls=5
-stitch, unchanged), 1=moderate (>=12.5%, <=50%) -> **cls=6 whole route**
-(return n, no stitch_want), 0=none. Floor 12.5% sits between rd10 (9.7%,
-stays chunked, pass) and rd15 (14.6%, fires). FP scan: every other >=8MiB
-class on census3 (main shapes) and census2 measures 0.0000 probe hits;
-census2 rerun grew=0/shrank=0 proves no census2 cell re-routed.
+Instrumented scratch decoder copy dumps tokens (pos/lit/len/dist/sel)
+for port and Apple streams; stock `walk.py` framing for schedules.
 
-Result: det chunk 47 cells viols 7 -> 0. Six previously-passing rd cells
-grow under whole route but stay <= Apple (rd30-e09 -59, rd35-e09 -60,
-rd40-e05 -616, rd40-e09 -72, rd45-e01 -82, rd45-e09 -106 deltas vs Apple).
-Perf: det-chunk port_enc leg totals 1.082s -> 2.264s per 47 cells (2.09x,
-single-pass sums); 3-cell median wall now vs forced-chunk (`LZMESH_MT_CHUNK`)
-1.91x. Whole-ST trade on a narrow gated class (pool precedent 4.4x).
+- Port e01 tokens == Apple e01 tokens exactly (9687/9687, alpha5-64K);
+  port e05 == Apple e05 exactly (11073/11073). Only e09 diverges.
+- Port-vs-Apple e09: 211 divergence blocks. First diff token 183
+  @pos757 (same pos, lit 0): port len3@1 (cand 756) vs Apple len4@17
+  (cand 740, brute-force best). 756 is end-1 of the previous take
+  (rep len3 @754-756) with runlen 4; port span stored it into the h3
+  slot, evicting Apple occupant 740. Store-log (scratch encoder)
+  confirms `lzmesh_i5_span_main8` + flood write h3=756.
+- Second mechanism @1298: Apple len5@945 (cand 353, sole 5B match);
+  port len3@66 (cand 1232 via h3). Occupant dump at query: h2 slot
+  holds 1296 — h1(1296) collides with h2(1298) in the shared big
+  table (hash-verified); port span h1 store at 1296 evicted h2
+  occupant 353. Apple retains 353.
+- Root: P23-MIRROR deleted the rule-5 span-store gating (and the i5m
+  take-start bitmap), leaving unconditional span stores. On
+  text/mixed/dense beds the gates rarely fire; on small-alphabet iid
+  (dense short matches, constant span stores) they fire everywhere.
+  Pre-mirror rule recovered from this repo's git history
+  (`ee4c38fff` J5 + Q1/L4/O3 refinements, deleted in `a37260aa1`).
+  Note: even full historical rule-5 would not fix @1298/@811 sites
+  (take-dist/len outside joint) — the h1 diff-key guard is the
+  additional evidence-backed piece (below).
 
-## Fixed class 2 — pool gate 75% -> 70% + optimistic early reject
+## Fix (task 3, option (a)): restored span gating subset
 
-Cell pre-fix: pool90-16MiB-e05 +599 (e09 passed chunked by -1558).
+`port/src/lzmesh_enc.c` only (+79/-25). No decoder/API/MT changes.
 
-Diagnosis: growing-pool sweep full-scan hit fractions 39.3% (pool50) ..
-73.3% (pool90) .. 80.8% (pool95). Pool90 sits at 47.7% hits at sample 1024
-(distances >=1MiB cannot exist early in a growing pool), so the old
-<50%-at-1024 early reject cut the scan, and 73.3% missed the 75% gate
-anyway. Whole-stream measures -14707 vs Apple on pool90-e05. Pool85
-(68.3%) stays chunked and passes (-5607).
+- i5m take-start bitmap restored in `lzmesh_u37_parse` only (calloc +
+  mark at take sites via the existing ycon-mark block); twins
+  (`parse_L5`, `parse_w`) keep NULL.
+- `lzmesh_i5_span` gains `rule5` param (catchup passes `level==9`);
+  hot arm (default `I5_RUN=0`) gates stores via `lzmesh_a9_*` helpers:
+  - h3 store skipped at end-1 run-heads (runlen>=4, Q1);
+  - h3 store skipped mid-span under legB: occupant head-eq3,
+    take-start-marked (`i5m[cur]`), take-dist<=19, take-len<=3,
+    occupant != span-start (stock gate defaults: ho_t4h3=1/f1cap=3,
+    ho_o3=1, lega/f2/f3 off);
+  - h1 store skipped on diff-key occupant (shared-table eviction
+    guard; empty/same-key stores unchanged).
+- h2 rule-5 skip NOT restored (no alpha-family evidence; h2 stores
+  stay unconditional). Trace/qbr_run arms untouched. L5 paths pass
+  rule5=0: alpha5 e05 tokens still identical to Apple post-fix.
 
-Fix (`lzmesh_mt_pool_frag`): fire gate 75% -> 70%; early reject now breaks
-only when hits + all remaining samples cannot reach 70% (optimistic bound
-over `nsamp - samp`). Census2 pool (92%) already fired; no other >=8MiB
-class on census2/census3 measures in (70%,75%) except periodic tiles that
-return in earlier detectors (per4096/per65536 = 87.5% but cls=1 first).
-
-## Open class A — alpha5-65536 e09 (+14) NOT fixed (parse divergence)
-
-Block framing parse (port vs Apple encdump streams; parser in scratch
-`parse_blocks.py`):
-- e01: schedules + footer counts identical port vs Apple (16505/34055/14976 ds).
-- e05: schedules + counts identical (13541/32863/19132); port smaller in
-  every block (-73/-294/-22 = -389 total).
-- e09: Apple ds schedule 14018/33483/18035 vs port 13909/33265/18362;
-  modes match per block, tok/lit counts diverge (blk2 lit 950 port vs 899
-  Apple). Net +14 (blk1 -48, blk2 -57, blk3 +119).
-
-Token sequences/schedules differ, so this is not a table-selection miss on
-identical tokens (readj12 sparse/mixed pattern does not apply); it is the
-e09 parse/block-split choice diverging from Apple's e09 parse on 5-symbol
-iid input. No bounded gated fix is evidenced; a guess-route (e.g. e05 parse
-for small alphabets) has no bed support and risks new viols where Apple
-e09 beats e05 by more (here Apple e09 23141 vs Apple e05 23472). Reported
-precisely; needs a parse-exactness bed lane for the e09 small-alphabet family.
-
-## Open class B — rd20-e05 whole-stream emit schedule (+1018 @8MiB+1KB) NOT fixed
-
-Extra-probe cell below the brief sweep floor (whole route via cls=6 applied;
-still +1018 vs Apple; chunked was +1192). Evidence it is whole-stream, not MT:
-slices of the same input (all <8MiB, whole-stream path) e05 deltas grow
-+10 @256KiB, +67 @1MiB, +464 @4MiB; e01/e09 negative at every size.
-Block parse @1MiB slice: Apple e01=e05=e09 identical streams/schedule
-(22300/40624/76179/78163... ds); port e01=e09 match that schedule
-(842431 vs Apple 842442); port e05 instead emits a steady ds=70000 schedule
-(lit 56196/block, modes 136 vs Apple 128) totalling 842509. Root cause is
-the port e05 emit/block-cut path diverging from Apple where Apple e05==e01;
-not a routing or table-selection issue evidenced anywhere in this lane.
-Needs an e05-schedule bed; not guess-fixed.
-
-## Part B — decoder robustness fuzz (ASan+UBSan, 2868 cases, 0 crashes)
-
-Harness: `fuzz_driver.c` (scratch) — exact-size src/dst mallocs (ASan
-redzones), per-case `lzmesh_decoded_size` + `lzmesh_decode` at dst_cap =
-original n; CASE-line-before-decode attribution, batch restart on
-crash/timeout (120s/batch). Bases: 14 cells (inc/words/dense2/dense4/runs/
-sparse/per7 @64KiB, alpha2/5/64, dist-2^12, words/inc/rd20 @256KiB) x
-{portenc, appleenc} = 28 streams from encdump.
-
-Cases (seed 424242, `gen_cases.py` + `cases_meta.json`):
-- truncations {0,1,2,50%,99%,len-1} x28 = 168
-- single-bit flips 1400 + multi-bit (2-8 flips) 700 = 2100
-- garbage valid-ish headers 300 (base-header prefix + random tail;
-  COMP header copy + tail; RAW tag + random ds incl 0x7FFFFFFF + tail)
-- supplement: 300 flip cases re-run at dst_cap {0,1,17,4096}
-
-Result: **completed 2568/2568 (main) + 300/300 (cap), 0 crash, 0 hang,
-0 ASan/UBSan hit.** Rejects (ret=0) 1212, accepts (ret>0) 1356 — corrupt
-streams decoding to wrong bytes without crashing is the documented
-no-checksum behavior; per brief, acceptance alone is not a failure here.
-No decoder fix made (no root cause found; `lzmesh_dec.c` untouched).
-
-## Part C — determinism (150 MT cells)
-
-Manifest: all Part A cells >= 8MiB (main 8388608/8388609 x8 shapes x4,
-rd30-70 pinned, rd10-27 probes, pool90s, periodic) = 84 rows / 150 cells.
-`det_driver` via `lzmesh_encode_ex(max_workers)`:
-workers **1/2/4/8/16 byte-identical** (len+fnv64, `cmp` clean, 0 fails).
+Post-fix alpha5 tokens vs Apple: divergence blocks **211 -> 50**,
+first diff 183 -> 82 (residual = sites where gated port stores a
+candidate Apple also misses, plus flood/direct legs left stock;
+all sizes pass). End-1-only variant (V1) moved first diff 183->196;
+legB alone (V2) was inert on this family (208 blocks); h1 guard is
+the load-bearing piece (V3 = shipped).
 
 ## Gates run
 
-- Census3 full post-fix: 1143 cells, viols **1** (alpha5-e09), dualfail 0,
-  fullfail 0. Pre-fix plen compare: grew 6 (all rd whole-route, still
-  <= Apple), shrank 11, same 1126.
-- Census2 full post-fix (adapted `run_census2_c3.py`, gen code identical
-  to parent script except ROOT/TMPDIR paths; exact47 vectors): 564 cells,
-  viols **0**, dual/full clean, grew 0 / shrank 0 vs tip build.
-- `make test BUILDDIR=<scratch>/build_root`: **ROOT-TEST-GREEN**.
-- ASan+UBSan `batch_driver` subset (8 viol cells, `--full`): clean, 0 viols.
-- Detector FP scans: python replicas of both detectors over census3 +
-  census2-class inputs (`scan_detectors.py`); numbers in fix sections above.
+- Family bed post: 240 cells **viols 0**, X-OK all. vs stock sizes:
+  9 cells grew (max +239 @iid6-1MiB, still -2770 vs Apple; tightest
+  margin iid8-4096 -1 vs Apple).
+- Census2 manifest (141 files / 564 cells, encdump): stock-encdump
+  8 viols (gen-inc-8388608/9 x e00/e01/e05/e09, +15/+20) = post-fix
+  same 8; grew 3 (dense4-16383 e09 +2 -> -17 vs Apple; mixed-8MiB-1
+  e09 +2 -> -2635; dense4-16385 e09 +1 -> -11), shrank 8 (dense2-4MiB
+  e09 -30887, dense4 e09 -27..-2735). The inc cells pass under
+  parent `batch_driver` (plen==alen in finalcensus2 results.tsv);
+  encdump compat-scratch path differs at exactly 8MiB MT threshold
+  for stock and V3 alike (harness artifact, not a regression).
+- Census3 alpha extras {16,64,255,256}@64K: 0 viols post (alpha16
+  e09 +3 B vs stock, -271 vs Apple).
+- `make test BUILDDIR=<scratch>/build_root`: ROOT-TEST-GREEN.
+- Determinism encode_ex workers 0/1/2/4/8 identical (above).
+- ASan+UBSan encdump spot: clean (above).
+
+## Perf (ABBA, e09, process-level incl. startup)
+
+Interleaved medians, stock vs fixed (same harness):
+alpha5-64K +3..8% (6.8->7.3ms class, startup-dominated);
+skew8-1M **16.8 -> 21.3ms (+27%)**; iid6-4M **63.7 -> 81.1ms (+27%)**;
+text-256k +16%. Cost = per-span-store gate checks (h3skip/h1skip)
+in span loops + one i5m calloc. No perf gate in brief; cost is
+confined to e09 span stores (e01/e05 paths byte-unchanged).
+Follow-up perf lane could hoist the eq checks (prefix loads);
+// micro-variants measured within noise here.
 
 ## Files changed
 
-- `port/src/lzmesh_enc.c` only: `lzmesh_mt_run_probe` (was run_heavy;
-  2/1/0 return), geometry2 cls=6 moderate-run whole route,
-  `lzmesh_mt_pool_frag` gate 70% + optimistic early reject. No decoder,
-  API, or test changes. Scratch harness/scripts/results under
-  `.../census3/tmp-api-tmp/c3/` (`gen_census3.py`, `gen_cases.py`,
-  `run_fuzz.py`, `fuzz_driver.c`, `det_driver.c`, `results/`, `inputs/`).
+- `port/src/lzmesh_enc.c` only: `lzmesh_a9_*` helpers,
+  `lzmesh_i5_span_main8`/`lzmesh_i5_span` rule5 params + gated
+  stores (main8 lanes + hot tails), catchup call sites pass
+  `level==9`, i5m alloc/mark restored in `lzmesh_u37_parse`.
+  Scratch harness/scripts/results under
+  `.../alphaE09/tmp-api-tmp/` (`gen_family.py`, `run_bed.py`,
+  `firstdiff.py`, `sites.py`, `eval_variant.py`, `results/`).
 
-CENSUS3DONE cells=1143 viols=2fixed+1open(alpha5-e09) fuzzcases=2868 crashes=0 determinism=pass
+ALPHAE09DONE family_cells=240 viols=16->0 fix=parse
