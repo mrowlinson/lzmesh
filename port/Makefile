@@ -82,6 +82,10 @@ tests/unit/test_%: tests/unit/test_%.c $(LIB)
 tests/unit/test_concurrency: tests/unit/test_concurrency.c $(LIB)
 	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
 
+# FORKPOOL: fork-pool test links pthreads (host gate only, like above).
+tests/unit/test_fork_pool: tests/unit/test_fork_pool.c $(LIB)
+	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
+
 BENCH := bench/bench
 BENCH_REPS ?= 7
 CORPUS := $(wildcard bench/corpus/*.bin)
