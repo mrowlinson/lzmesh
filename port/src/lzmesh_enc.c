@@ -16271,11 +16271,17 @@ static inline void p23_g6_store_big(uint32_t *big,
  * (Epoch+offset packing was measured first: identical census,
  * +9.6% dense64-e01 under load -- rejected on perf; absolute+
  * age-reject is the landed masked formulation. MT chunks
- * (chunk+prime<=8MiB) never dispatch masked.) */
+ * (chunk+prime<=8MiB) never dispatch masked.) *
+ * RAMPREVCAP: dispatch threshold lowered 16MiB->4MiB (1<<22) with
+ * masked alloc min(CAP,span) at the build site, so spans >4MiB cap
+ * prev at 32MiB while the 4..8MiB band (span<=CAP) stays token-
+ * identical to stock (mask=identity, age never fires) at stock
+ * alloc size. r10 MT chunk parse (chunk+prime<=8MiB, bounded prev)
+ * unchanged.*/
 #define LZMESH_PREV_CAP_LOG 23u
 #define LZMESH_PREV_CAP_ENTRIES (1u << LZMESH_PREV_CAP_LOG)
 #define LZMESH_PREV_MASK ((size_t)LZMESH_PREV_CAP_ENTRIES - 1u)
-#define LZMESH_PREV_THRESH_POS (1u << 24)
+#define LZMESH_PREV_THRESH_POS (1u << 22)
 /* S2 MX chain link (L1 only): all writers kept, newest-first via
  * head[slot]/prev[pos]. Tail guard ins+8 (memo 8B load; tail-store
  * shape unbedded micro-open, filed LANE-S2). */
@@ -35685,8 +35691,13 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         hb = lzmesh_u2_hash_bits(size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
             ((size_t)1u << hb) * sizeof *head);
+        /* RAMPREVCAP: masked alloc is min(CAP,span) entries: when
+         * span<=CAP every masked index ins&mask==ins<size=span, so
+         * span entries suffice (age test never fires: pos-qq<span
+         * <=CAP) and the 4MiB..CAP band keeps stock-size prev. */
         prev = (int32_t *)lzmesh_s4_alloc32(&prev_raw,
-            (prev_masked ? (size_t)LZMESH_PREV_CAP_ENTRIES : prev_span)
+            (prev_masked && prev_span > (size_t)LZMESH_PREV_CAP_ENTRIES
+                 ? (size_t)LZMESH_PREV_CAP_ENTRIES : prev_span)
             * sizeof *prev);
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
         hb = lzmesh_u2_hash_bits(size, level);
