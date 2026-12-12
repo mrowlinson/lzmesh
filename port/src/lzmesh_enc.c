@@ -561,6 +561,11 @@ static void lzm_ws_clear_borrowed(void) {
 #define LZMESH_MT_E00_STEP (size_t)62448u
 static _Thread_local int lzmesh_mt_nonfirst = 0;
 static _Thread_local size_t lzmesh_mt_prime_len = 0;
+/* RAMTOKWORker: set only by the chunked driver (lzmesh_mt_encode_one)
+ * for the duration of one chunk build on this thread. Gates the
+ * chunk-local sampled toks presize in lzmesh_u37_build; ST whole-stream
+ * and stitch builds keep the tip presize untouched. */
+static _Thread_local int lzmesh_mt_in_chunked = 0;
 
 /* RAM9 S1: long-match interior-insert cap. A take whose catch-up
  * span exceeds RAM9_SPAN_MIN has already saved that many literal
@@ -3004,6 +3009,8 @@ static size_t lzmesh_mt_encode_one(lzmesh_mt_job *j, size_t ci,
     size_t off = lzmesh_mt_chunk_off(j, ci);
     size_t cl = lzmesh_mt_chunk_len(j, ci);
     size_t w = 0u;
+    int saved_in_chunked = lzmesh_mt_in_chunked; /* RAMTOKWORker */
+    lzmesh_mt_in_chunked = 1;
     if (ci == 0u) {
         w = lzmesh_encode_whole(buf, cap, j->src + off, cl, NULL,
                                 j->level_full);
@@ -3023,6 +3030,7 @@ static size_t lzmesh_mt_encode_one(lzmesh_mt_job *j, size_t ci,
         lzmesh_mt_nonfirst = 0;
         lzmesh_mt_prime_len = 0u;
     }
+    lzmesh_mt_in_chunked = saved_in_chunked; /* RAMTOKWORker */
     return w;
 }
 
@@ -31868,6 +31876,137 @@ static int lzmesh_toks_ensure(lzmesh_u37_tok **ptoks, size_t *pcap,
     return 1;
 }
 
+/* RAMTOKWORker: chunk-local sampled toks presize for MT chunked worker
+ * builds. Tip presize is size/7+16384 entries (16B each) regardless of
+ * the chunk's actual token density: measured first-parse ntok per 2MiB
+ * chunk is ~169K (words e05/e09, 53% of presize), ~1 (incompressible),
+ * ~265K (dense4), and ~374K (dense2 e05, above presize -> x2 grow).
+ * Mixed inputs are chunk-heterogeneous, so no fixed divisor fits.
+ * This sampler runs a greedy chain-probe token-density simulation on
+ * 2 spread 32KiB windows of the chunk (own transient tables,
+ * freed before the build's tables allocate: sequential peak), scales
+ * the sampled density to the chunk, and presizes with a per-level
+ * margin calibrated so observed real/sim ntok ratios (max e01 1.04
+ * words, e05 0.88 dense2, e09 0.84 dense2) keep >=8% headroom; the
+ * result is floored at size/64+1024 and capped at the tip presize.
+ * Presize is allocation-only: every parse site grow-retries on fill
+ * (lzmesh_toks_ensure / p27 grow loop) with deterministic reparse, so
+ * tokens and output bytes are identical for any presize; a misestimate
+ * costs at most grow+reparse wall. Gated to chunked-driver builds
+ * (lzmesh_mt_in_chunked): ST keeps the perfRAM5 /7 presize verbatim.
+ * Skipped under a strict workspace (estimator carve could trip a
+ * strict refusal the tip presize never would) and for small sizes. */
+#define LZMESH_TOKSAMP_WIN 32768u
+#define LZMESH_TOKSAMP_TAB (1u << 15)
+static size_t lzmesh_tok_presize(const uint8_t *src, size_t size, int level) {
+    size_t tip = size / 7u + 16384u;
+    size_t nw, wi, sampled = 0u, toks_est = 0u;
+    uint32_t *tab;
+    uint64_t scaled, est, marg, floor_e;
+    if (tip > size)
+        tip = size;
+    if (!lzmesh_mt_in_chunked || size < (256u << 10))
+        return tip;
+    if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
+        return tip;
+    if (lzmesh_mt_env_u64("LZMESH_MT_TOKPRESIZE_OFF") != 0u)
+        return tip;
+    /* Two spread 32KiB windows (cost: quarter the 4-window draft, whose
+     * ABBA wall overhead reached +14% on cheap-parse cells; density
+     * expectation is identical, chunk-to-chunk variance stays ~1%).
+     * Early exit below stops after window 1 when the running estimate
+     * already reaches the tip cap (dense chunks: presize = tip). */
+    nw = 2u;
+    /* Transient tables, freed before return (sequential peak). A
+     * thread-local retained cache was measured and rejected (REPORT):
+     * 512KiB/thread retention (64KiB-window draft) does not lower the
+     * concurrent peak
+     * (steady live set unchanged) but lands in cold first-call peak
+     * and live_end residue; the allocator free-list already reuses
+     * the block across chunks at no measured wall cost. */
+    tab = (uint32_t *)malloc((size_t)LZMESH_TOKSAMP_TAB * 2u * sizeof *tab);
+    if (tab == NULL)
+        return tip;
+    {
+        uint32_t *head = tab;
+        uint32_t *prev = tab + LZMESH_TOKSAMP_TAB;
+        for (wi = 0u; wi < nw; wi++) {
+            size_t wl = (size_t)LZMESH_TOKSAMP_WIN;
+            size_t off = nw > 1u ? (size - wl) * wi / (nw - 1u) : 0u;
+            const uint8_t *w = src + off;
+            size_t pos = 0u;
+            int lit = 0;
+            memset(head, 0, (size_t)LZMESH_TOKSAMP_TAB * sizeof *head);
+            while (pos + 4u <= wl) {
+                uint32_t v = lzmesh_wl_ld32(w + pos);
+                uint32_t h = (v * 0x9E3779B1u) >> 17;
+                uint32_t cand = head[h] - 1u;
+                size_t bestlen = 0u;
+                int steps = 0;
+                while (cand != 0xFFFFFFFFu && steps < 4) {
+                    if (lzmesh_wl_ld32(w + cand) == v) {
+                        size_t len = 4u;
+                        while (pos + len < wl
+                               && w[cand + len] == w[pos + len])
+                            len++;
+                        if (len > bestlen) {
+                            bestlen = len;
+                            if (pos + len >= wl)
+                                break;
+                        }
+                    }
+                    cand = prev[cand];
+                    steps++;
+                }
+                prev[pos] = head[h] - 1u;
+                head[h] = (uint32_t)pos + 1u;
+                if (bestlen >= 4u) {
+                    size_t lim = pos + bestlen, k;
+                    toks_est++;
+                    lit = 0;
+                    for (k = pos + 1u; k < lim; k++) {
+                        uint32_t vv, hh;
+                        if (k + 4u > wl)
+                            break;
+                        vv = lzmesh_wl_ld32(w + k);
+                        hh = (vv * 0x9E3779B1u) >> 17;
+                        prev[k] = head[hh] - 1u;
+                        head[hh] = (uint32_t)k + 1u;
+                    }
+                    pos += bestlen;
+                    continue;
+                }
+                lit = 1;
+                pos++;
+            }
+            if (lit)
+                toks_est++;
+            sampled += wl;
+            /* early exit: running estimate at/above tip cap -> tip */
+            {
+                uint64_t sc = (uint64_t)toks_est * (uint64_t)size
+                    / (uint64_t)sampled;
+                uint64_t mg = level == 1 ? 1120u
+                    : (level == 5 ? 950u : 920u);
+                if (sc * mg / 1000u + 2048u >= (uint64_t)tip)
+                    break;
+            }
+        }
+    }
+    free(tab);
+    if (sampled == 0u)
+        return tip;
+    scaled = (uint64_t)toks_est * (uint64_t)size / (uint64_t)sampled;
+    marg = level == 1 ? 1120u : (level == 5 ? 950u : 920u);
+    est = scaled * marg / 1000u + 2048u;
+    floor_e = (uint64_t)(size / 64u + 1024u);
+    if (est < floor_e)
+        est = floor_e;
+    if (est > (uint64_t)tip)
+        est = (uint64_t)tip;
+    return (size_t)est;
+}
+
 /* Returns 1 with malloced converged takes + cuts on exact cut
  * stability within cap; else 0 (caller keeps stock path). */
 static int lzmesh_spendfix(const uint8_t *src, size_t size,
@@ -37056,6 +37195,12 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         && prev_span > (size_t)LZMESH_PREV_THRESH_POS);
     const lzmesh_parse_fn parse_fn
         = prev_masked ? lzmesh_u37_parse_w : lzmesh_u37_parse;
+    /* RAMTOKWORker: presize decided once here (before any table/base
+     * allocation, so the sampler's transient tables are sequential,
+     * never concurrent with the build peak). Chunked worker builds
+     * sample chunk-local token density; all other builds get the tip
+     * size/7+16384 formula from the helper verbatim. */
+    tokcap_cur = lzmesh_tok_presize(src, size, level);
     if (level == 1) { /* S2: MX-slot chains (head 2^hb + prev n); S4: 32B bases */
         hb = lzmesh_u2_hash_bits(size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
@@ -37067,9 +37212,13 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * it (zero added peak); the presize block below finds
              * toks already allocated on this path. */
             size_t pwin = (size_t)LZMESH_PREV_CAP_ENTRIES;
-            tokcap_cur = size / 7u + 16384u;
-            if (tokcap_cur > size)
-                tokcap_cur = size;
+            /* tokcap_cur preset above (RAMTOKWORker helper). The
+             * adaptive-win profile overlays ~3.05MiB of scratch on
+             * this buffer (keys 2MiB + poss 1MiB + page bitmap);
+             * a chunk-sampled presize below that must not shrink
+             * the overlay (tip /7 presize always covered it). */
+            if (tokcap_cur * sizeof *toks < 3145792u)
+                tokcap_cur = 3145792u / sizeof *toks + 64u;
             toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
             if (toks != NULL)
                 pwin = lzmesh_prev_adaptive_win(mt_psrc, mt_psize, toks);
@@ -37119,10 +37268,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * presize costs only +18.3MiB at 64MiB on non-growing cells and
      * lowers dense whole HWM (no grown buffer). Growth stays x2;
      * this one allocation feeds every u37 parse site in this build
-     * and the p27 online driver (tokcap_io). */
-    tokcap_cur = size / 7u + 16384u;
-    if (tokcap_cur > size)
-        tokcap_cur = size;
+     * and the p27 online driver (tokcap_io). RAMTOKWORker: the /7
+     * formula above is now the helper's fallback (ST builds); MT
+     * chunked worker builds use the chunk-sampled presize computed
+     * at build top (tokcap_cur already set, grow-retry identical). */
     if (toks == NULL) /* RAMCHAIN: masked path pre-allocated toks */
         toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
     /* RAM2: emit lanes are grow-on-demand (lzmesh_emit_ensure at
