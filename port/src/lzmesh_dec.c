@@ -949,6 +949,8 @@ static int lz_u6v_b1_gate(uint32_t ds, const uint8_t *blk, uint32_t bo,
 extern void *lzmesh_internal_ws_malloc(size_t n);
 extern void lzmesh_internal_ws_free(void *p);
 extern int lzmesh_internal_ws_activate(void *scratch, size_t scap);
+extern int lzmesh_internal_ws_activate_ex(void *scratch, size_t scap, int strict);
+extern uint64_t lzmesh_internal_ws_strict_fails_cur(void);
 extern void lzmesh_internal_ws_deactivate(void);
 
 static uint8_t *lz_u6h_alloc(uint32_t n) {
@@ -3929,6 +3931,30 @@ size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
 
 size_t lzmesh_decode_scratch_size(void) {
     return LZ_U1_DEC_SCRATCH; /* S1.5: 65536 all selectors */
+}
+
+/* RAMAPI strict decode: caller scratch (at least
+ * lzmesh_decode_scratch_size() bytes) is the only allocation
+ * source. NULL/undersized scratch fails 0 before dst is touched;
+ * mid-call exhaustion (cannot happen at the full 65536 size: the
+ * lz_u2_scratch_ok ceiling bounds simultaneous Huffman buffers
+ * below it) also fails 0 and never mallocs. Success bytes are
+ * identical to lzmesh_decode. Scratch reusable immediately,
+ * including after a 0 return. */
+size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
+                            const uint8_t *src, size_t src_size,
+                            void *scratch, size_t scap) {
+    size_t r;
+    uint64_t fails0;
+    if (scratch == NULL || scap < LZ_U1_DEC_SCRATCH)
+        return (size_t)0; /* dst untouched */
+    lzmesh_internal_ws_activate_ex(scratch, scap, 1);
+    fails0 = lzmesh_internal_ws_strict_fails_cur();
+    r = lzmesh_decode_impl(dst, dst_capacity, src, src_size);
+    if (lzmesh_internal_ws_strict_fails_cur() != fails0)
+        r = (size_t)0;
+    lzmesh_internal_ws_deactivate();
+    return r;
 }
 
 size_t lzmesh_decoded_size(const uint8_t *src, size_t src_size) {
