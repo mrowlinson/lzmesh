@@ -1,142 +1,193 @@
-# RAMSCRATCHBOUND — recalibrate lzmesh_encode_scratch_size_ex bounds
+# RAMSTAGERING — MT staging ring ceil(w/2) → ceil(w/4) (ramHWM R7)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramScratchBound/wt/r`, branch
-  `lanes/ramScratchBound` off `5a8dc4169`. Scratch + TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramScratchBound/tmp-api-tmp/`
-  (harness in `work/`: `meas.c` tracker harness, `census_check.c`).
-- Scope: bound functions only in `port/src/lzmesh_enc.c`
-  (`lzm_build_bound`/`lzm_h6_bound`/`lzm_sat_mul` new, `lzm_chunked_bound`,
-  `lzmesh_encode_scratch_size_ex`). No API signature changes. No other file touched.
-- Machine: Apple silicon (M5 Max class per sibling lanes), macOS, stock cc -O2.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramStageRing/wt/r`, branch
+  `lanes/ramStageRing` off `20f02a2bb`. Scratch/TMPDIR:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramStageRing/tmp-api-tmp/`
+  (harness `work/meas.c`, driver `work/sweep.py`, ABBA `work/abba.py`).
+- Machine: Apple M5 Max, macOS 27.2, cc -O2. Perf pool = 6 threads
+  (`hw.perflevel0.logicalcpu=6`, cap 8), so env workers=8 → eff 6
+  (also transient-budget capped); env workers=4 → eff 4; =2 → eff 2.
+  Load was very high throughout (loadavg 50–124, sibling lanes):
+  absolute walls are meaningless, only paired/interleaved ratios are used.
+- Ship: divisor **D=4** (`LZMESH_MT_SLOTS_DIV_DEFAULT 2u → 4u` in
+  `port/src/lzmesh_enc.c`, plus `lzmesh_mt_slots_divisor()` env hook
+  `LZMESH_MT_SLOTS_DIV` mirroring the other `LZMESH_MT_*` test hooks).
+  New unit test `port/tests/unit/test_ramstagediv.c` (38 pass).
 
-## Defect (pre-fix, measured this lane, seed0 ST grid 8 shapes x 9 sizes x lv1/5/9)
+## 1) Ring map (port/src/lzmesh_enc.c)
 
-Tracker high-water (`lzmesh_internal_ws_last_peak` with oversized scratch,
-fallback-count delta at query-size scratch) vs query at base `5a8dc4169`:
+One sizing site only: `lzmesh_mt_encode_chunked` streaming setup
+(now ~line 4197). Before: `nslots = ceil(min(workers, nch) / 2)`;
+now `ceil(min(workers, nch) / D)`, D default 4, min 1.
 
-- ST: 71/216 cells undercovered (query/peak < 1), worst 0.278
-  (mixed@256K e05: query 3.52 MB vs peak 12.64 MB).
-- e09: 0.70-0.93x at >=1 MiB (all shapes; peak is capacity-driven:
-  5.42 B/B at 64 MiB, +8.35 MiB intercept from the hb=21 big[] table).
-- e05 runs/mixed: 0.28-0.86x (E05SCHED keep-best second build + first-build
-  token-growth transients unmodeled; mixed peaks reach 48 B/B at 256 KiB,
-  11-15 B/B at large sizes across seeds).
-- e01 dense4: 0.71-0.72x at 4-16 MiB (prev[] 4 B/B uncapped there).
-- MT-default: pool (cls=4, chunk n/2 cap 8 MiB + prime_all 16 MiB) peak
-  exceeds the geo-chunk bound (pool@32M e09: peak 330 MB vs query 213 MB);
-  retained-mode staging (sumcaps) exceeded the old 0.62*n staging term.
-- Matches ramHWM R11 §8 classes (e09 under, e05 runs/mixed under, e01 dense
-  under at 4-16 MiB); absolute ratios differ where this lane's shapes/seeds
-  are more adversarial (mixed family). All undercovering cells still encoded
-  byte-identically via malloc fallback (fb>0, ident=1 pre-fix too).
+| eff workers | D=1(all) | D=2 (tip) | D=3 | D=4 (ship) | D=6 | D=8 |
+|---|---|---|---|---|---|---|
+| 2 | 2 | 1 | 1 | 1 | 1 | 1 |
+| 4 | 4 | 2 | 2 | 1 | 1 | 1 |
+| 6 (=env8 here) | 6 | 3 | 2 | 2 | 1 | 1 |
+| 8 (8P machines) | 8 | 4 | 3 | 2 | 2 | 1 |
 
-## Fix
+(capped by nch; slot for chunk ci is `ci % nslots`, lazily malloc'd
+cap0(cl)=cl+cl/64+4096 on first claim.)
 
-`lzm_build_bound(cl, prime, lv)` rebuilt from the measured envelope
-(max peak over shapes x seeds per (lv,size); see tables below):
+Consumers/producers/spill (unchanged mechanics, any nslots ≥ 1):
+- Producers: pool workers in `lzmesh_mt_grab_loop_stream` grab chunks
+  via atomic `next`. Claim slot iff free AND `slot_resume[s] == ci`
+  AND buffer cap fits; else spill to a private malloc'd buffer
+  (shrink-to-len when len < cap/2) if `spill_bytes + cap <= spill_budget`;
+  else `pthread_cond_wait` on `scv` (smu released while waiting).
+- Consumer: whoever completes a chunk calls
+  `lzmesh_mt_stream_drain_locked` under smu, copying the completed
+  prefix into dst and freeing the slot/spill.
+- Budget: `reserve = Σ first-nslots cap0(cl_s)`,
+  `spill_budget = sumcaps − reserve`, sumcaps = bound+nch−1
+  (≈ n + n/64 + 4096·nch). **Total staging admission is sumcaps for
+  every D** — smaller D only moves budget reserve → spill. Hence
+  `lzm_chunked_bound` (staging term = sumcaps) stays valid unchanged;
+  verified fb_query=0 in §4 at D=4 (and strict@query D=4/D=8, §3).
+- Retained mode (`dst_capacity < bound`): no ring at all
+  (`lzmesh_mt_grab_loop`, per-chunk buffers held to end). Divisor
+  irrelevant there; verified identical anyway (§3).
+- Workers=1 streaming: raw=1 → 1 slot for every D (unchanged).
+- ramAPI streaming encode (`lzmesh_stream_encode_*`): sequential
+  in-ctx segment staging, no workers, no ring; shares only the
+  sumcaps bound term above. No interaction.
 
-- e01: `7.15*cl + prev_alloc(cl+prime) + 1 MiB + prime/8`, max with h6 term.
-  `prev_alloc(span) = 4*span` for span <= 16 MiB else 32 MiB (masked ring,
-  `LZMESH_PREV_CAP_ENTRIES`). Captures the 11.15 -> 7.15 slope drop.
-  h6 term (unchanged formula, now inside build bound for all cl):
-  `2^clamp(bits(cl)+2,10,22)*8 + 1 MiB` — matches measured incompressible
-  peaks byte-exactly at 256K/512K/1M/2M (8/16/32/32 MiB).
-- e05: `max(13.6*cl + 12 MiB, 17 MiB if cl >= 256 KiB) + prime/8`.
-  13.6 B/B is the multi-seed first-build token-growth envelope
-  (toks x2 growth with old vector live + lane growth + snapshots;
-  runs' keep-best window peak = e09-baseline + tmp buffer = 6.42*cl+8.35MiB
-  is subsumed). Seed variance at fixed (shape,size) reaches 5x (content-path
-  dependent: p27-online/spendfix arms), hence the proportional term.
-- e09: `7.10*cl + 8.8 MiB + 2.125*prime`.
-- Chunked: staging `0.62*n` -> retained-mode sumcaps `n + n/64 + 4096*nch`
-  (streaming slots+spill are budgeted to sumcaps in the driver);
-  simultaneous builds `per_worker * min(workers, nch)`; saturating mul.
-- Pool cls=4 term (e05/e09, MT on, n >= threshold, no forced chunk):
-  geometry mirrored from `lzmesh_mt_geometry2` cls=4 arm
-  (chunk = clamp(snap(n/2), cmin, 8 MiB), prime = min(n, 16 MiB)),
-  own staging/fixed, margin +8% (prime_all extrapolates Aprime past
-  prime<=chunk; measured pool@48M e09 peak sat 0.5% over the +1% bound,
-  now 1.056x under query run-to-run incl. scheduling variance).
-- Margins: geo-chunked +1%, pool +8%, global 5% -> 3%, small-shape fixed
-  slack 448 KiB -> 256 KiB (<64 MiB), plus workspace header reserve as before.
+Deadlock/backpressure audit (pool job mutex included):
+- Lock graph: submitter holds `job_mu` → `mu` (cond_wait releases
+  `mu`); workers hold neither during the grab loop (pool `mu`
+  released before, re-taken after to bump `done`); inside the loop
+  only `smu`/`scv`, held briefly, never during encode;
+  `cond_wait(scv)` releases `smu`. No nested smu↔pool-mutex order.
+- Progress for any nslots ≥ 1 (pre-existing proof, restated):
+  `slot_resume[s]` is always the smallest unstarted chunk of slot s.
+  All smaller same-slot chunks than `drain_next` are drained, so the
+  drain_next owner's resume == drain_next; its slot is free (any
+  earlier occupant would be drain_next itself). It therefore always
+  takes the claim branch (malloc inside reserve) — spill denial can
+  only make *other* workers wait on scv, and every completion/drain
+  broadcasts scv. A worker preempted between atomic grab and smu
+  lock holds no lock; the OS runs it eventually. No circular wait.
+- Slot-cap fit for later same-slot chunks: first claim per slot is
+  chunk s (cap0(cl_s)); later chunks on the slot are uniform-`chunk`
+  sized (chunk0 ≥ chunk geometry, last chunk ≤ chunk), so
+  `slot_cap ≥ cap` invariant holds for every D.
 
-## Validation (post-fix code, tracker harness meas.c)
+## 2) Sweep (divisors {1,2,3,4,6,8} × workers {2,4,8} × shapes × sizes)
 
-Method per cell: peak = ws high-water with 3*query+64MiB fresh scratch
-(fb_huge must be 0); fb_q = fallback-count delta encoding at exactly
-query-size scratch via `lzmesh_encode_ex`; ident = bytes(query-scratch)
-== bytes(NULL scratch) == bytes(huge scratch). Shapes: words, inc, runs,
-dense4, sparse, mixed, pool, periodic (+ adversarial mixedNR, mixRD, dense2).
-Sizes 256K..64MiB (9) + intermediate 3/6/12/24/48 MiB spot. Levels e00/e01/e05/e09.
+Method: one fresh subprocess per run (env `LZMESH_MT_WORKERS`,
+`LZMESH_MT_SLOTS_DIV`), harness prints plen + FNV-1a hash + internal
+encode wall; parent collects per-child `ru_maxrss` via wait4.
+Level 0xE05, shapes words/inc/mixed/pool, sizes 8/16/64MiB,
+reps 3 (8/16MiB) / 2 (64MiB), round-robin divisor order per rep.
+576 runs. Tip hashes from a pre-change binary (`meas_base`, 36 cells).
 
-| Grid | Cells | fb>0 | ident fail | min query/peak |
+Identity: **576/576 plen+hash == tip** (all divisors, workers, sizes).
+Determinism: every rep identical.
+
+Aggregate (median of per-cell medians vs D2; round-robin sweep):
+
+| D | wall med | wall mean | rss med | rss mean |
 |---|---|---|---|---|
-| ST seed0 (11 shapes x 9 x 4 lv) | 396 | 0 | 0 | 1.044 |
-| MT-default seed0 | 396 | 0 | 0 | 1.045 |
-| ST seeds 111/222/333 (lv159) | 891 | 0 | 0 | (env table) |
-| ST intermediate sizes (3-48M) | 220 | 0 | 0 | 1.032* |
-| MT intermediate sizes | 220 | 0 | 0 | 1.056 (pool@48M) |
-| MT retained mode (dcap=4096, forces retained) seed0 | 396 | 0 | 0 | - |
-| MT workers=1 / workers=8 (inc,dense4,pool,mixed) | 216+216 | 0 | 0 | - |
+| 1 (all) | 0.998 | 1.098 | 0.998 | 0.994 |
+| 3 | 0.999 | 1.006 | 0.997 | 0.997 |
+| 4 | 1.037 | 1.024 | 1.000 | 0.999 |
+| 6 | 1.025 | 1.048 | 1.000 | 0.997 |
+| 8 | 1.003 | 1.070 | 1.000 | 0.995 |
 
-* pre-slope-bump value 1.032 (dense4@3M e01); post-bump recheck 1.041 fb=0.
-Retained/intermediate/worker runs at pre-final-slope queries are covered by
-monotonicity (final queries >= those) plus the post-bump full ST/MT seed0
-grids (396+396, fb=0) rerun on final coefficients.
+Round-robin wall under loadavg 50–124 is drift-dominated (even
+w2 D≥2 — identical configs —show cell ratios 0.49–1.16). Decision
+therefore from tight ABBA:
 
-Envelope ratios query/max-peak (ST, multi-seed 4 seeds x 11 shapes; lv0 excluded):
+ABBA: blocks of (D2, Dc, Dc, D2), 4 blocks/cell, cells = shapes ×
+{8,16,64MiB} × workers {4,8} (where slots actually differ),
+768 runs/candidate. Per-cell median-of-blocks vs D2:
 
-| lv | 256K | 512K | 1M | 2M | 4M | 8M | 16M | 32M | 64M |
-|---|---|---|---|---|---|---|---|---|---|
-| e01 | 1.198 | 1.114 | 1.072 | 1.072 | 1.045 | 1.048 | 1.053 | 1.065 | 1.069 |
-| e05 | 1.478 | 1.230 | 1.324 | 1.438 | 1.157 | 1.044 | 1.069 | 1.109 | 1.084 |
-| e09 | 1.087 | 1.071 | 1.067 | 1.058 | 1.050 | 1.065 | 1.044 | 1.051 | 1.070 |
+| cand | wall agg (cellmed med) | wall agg (block med) | rss agg (cellmed med) | worst cell (cellmed) |
+|---|---|---|---|---|
+| D4 | **0.9967 (−0.3%)** | 0.9953 | **0.9992 (−0.1%)** | +5.5% (mixed16 w4, blocks wild: 1.26/0.85/0.66/1.44) |
+| D8 | 1.0049 (+0.5%) | 0.9963 | 1.0015 (+0.2%) | +9.5% (pool16 w8, blocks 1.15/1.08/1.02/1.11 — consistent) |
 
-Envelope argmax shapes: e01 inc (<=2M, h6 term) / dense4 (>=4M); e05 mixed
-(<=2M) / mixedNR (>=4M); e09 mixed/mixedNR throughout. e09 envelope sits
-1.044-1.087x — within ~5% + fixed header/slack. e01 <=2M and e05 <=512K
-ratios >1.1 are the h6/flat-floor terms matching the envelope shape at
-those sizes (per-shape ratios for non-envelope shapes are inherently
-larger: content-free query bound, same (n,lv) peaks differ up to ~4x
-across shapes, e.g. e01@1M inc 32.0 MiB vs runs 7.65 MiB).
+D8 cell medians > +5%: pool16 w8 +9.5%, words64 w4 +8.8%,
+inc64 w4 +5.6%. D4 w8 aggregate −0.1%, w4 −0.8%; by size
+8M −4.8% / 16M +2.2% / 64M +0.0%.
 
-Per-cell query/peak extremes (peak >= 1 MiB cells only):
-ST max 9.133 (sparse@256K e05, peak 1.95 MiB vs flat-floor query);
-MT max 199.861 (runs@16M e05, stitch peak 1.74 MiB vs whole-covering query).
-Template-degenerate cells excluded from headline: e00 whole peak = 256 B
-(ratio ~5500x), MT periodic stitch peaks ~0.5 MiB at all sizes.
+WS-carve peak (`lzmesh_encode_ex`, scratch = query+256MiB,
+`lzmesh_internal_ws_last_peak`; 192 runs, D{2,4,6,8}, w{4,8},
+16/64MiB): **byte-identical peaks for all geo-chunked shapes**
+(build transients set the heap-end peak; staging carve sits below).
+Only pool-geometry (cls4, 8MiB chunks) moves: pool64 w8
+87.4MiB (D2) → 82.6MiB (D4, −4.8MiB) / 82.7MiB (D8, −4.7MiB);
+pool64 w4 45.9 → 40.9MiB (D4). fb=0 all 192 runs.
+RSS (NULL scratch) agrees: no cell shows a D8-over-D4 gain
+(ABBA rss deltas mostly ≤ ±2MiB, mixed64 schedule noise ±40MiB).
 
-## Byte identity / census2
+**Ship decision: D=4 (the measured knee; title target ceil(w/4)).**
+D8 passes the aggregate-median ≤2% reading (+0.5%) but has
+consistent per-cell regressions and *zero* peak gain over D4
+anywhere measured (RSS +0.2% vs D4 −0.1%; ws pool64 −4.7 vs −4.8MiB).
+D6: sweep wall mean worst (1.048), collapses to 1 slot at eff≤6
+like D8, ws pool64 gain (−3.3MiB) below D4. Halving slots from the
+tip does **not** realize ramHWM's estimated −11% MT w8 peak:
+staging slots are ≤4MiB (geo) / ≤8MiB (pool) against 40–680MiB
+peaks dominated by per-worker build transients + src/dst.
 
-- Harness ident=1 on every grid cell above (query-scratch vs NULL vs huge).
-- Census2 (parent-verify finalcensus2, 564 cells): plen with post-fix lib
-  vs pre-fix (base `5a8dc4169`) lib under identical tool methodology:
-  564/564 equal. 556/564 also equal the recorded driver plens; the 8
-  differing cells (per64k@16M e01/e09 +3B, per1m@8M e01 +1B, longrep@12M
-  e01/e05, pool@16M e01/e05/e09) differ identically under base code —
-  driver dst-capacity/worker methodology difference, pre-existing.
-  Recorded census2 result stands: viols=0, dualfail=0, fullfail=0 (564 cells).
-- `make test`: ROOT-TEST-GREEN (full port unit suite + CLI smoke).
+## 3) Backpressure/deadlock stress (timeout-guarded, all rc=0)
 
-## ASan spot
+Env `LZMESH_MT_SLOTS_DIV=8` (1 slot) × workers=8 (eff 6 > slots):
+- Forced `LZMESH_MT_CHUNK=1MiB`: 16/64MiB × 4 shapes × D{2,8} × reps2
+  = 32 runs (64 chunks @64MiB). Hashes identical across D per cell.
+- Forced chunk 256KiB @16MiB (64 chunks): 12 runs, identical.
+- Forced chunk 64KiB @8MiB (128 chunks): 8 runs, rc=0.
+- mixed64 default chunk D8 ×6 direct reps: identical, 1.3–3.3s.
+- Retained mode (dstcap=n/2) D{4,8} w8 16/64MiB: 16/16 identical
+  to streaming tip bytes.
+- workers=1 D8 streaming 16MiB × 4 shapes: identical to tip.
+- Strict `lzmesh_encode_strict` @query D{4,8} w{4,8} 16/64MiB:
+  32/32 succeed byte-identical (spill-heavy carve fits bound).
 
-`meas` built -fsanitize=address: shapes words/inc/mixed/dense4/pool,
-sizes 256K-4M, levels e00/e01/e05/e09, ST and MT-default: no sanitizer
-reports, fb=0, ident=1 on all cells.
+## 4) Gates
+
+- Byte-identical vs tip: sweep 576/576 + ABBA 768×2 campaigns
+  internally identical + dump `cmp` (base vs shipped-default,
+  16MiB ×4 shapes w8 + mixed64 w8) clean. `identical=yes`.
+- Census-bound (rederived subset; parent 564-cell census2 harness
+  is not in-tree): mode2 cells = 8 shapes × {8,16,64MiB} ×
+  {E01,E05,E09} MT-default (72) + 4 shapes × {8,64MiB} × 3 lv ST
+  (24) at shipped D4: **96/96 ident, viol=0 (min query/peak 1.069,
+  dense4@64M E01 MT), fb_query=0 all**. Bound unchanged by
+  construction (sumcaps, §1), so the recorded census2 result is
+  unaffected; parent re-verify recommended as usual.
+- make test: **RED at the pre-existing ramapi witness, not this
+  change.** `test_ramapi: 500 pass 2 fail`
+  (`t_strict_exhaustion`: strict succeeds where encode_ex escapes
+  29–63×, nondeterministic count). Identical failure reproduced
+  with the **tip** library (esc=63) — witness is 4MiB E09 whole
+  path, never enters the chunked ring. All other 65 unit binaries
+  pass (run from `port/`; e00/s3 fixture paths are cwd-relative as
+  documented). New `test_ramstagediv`: 38 pass 0 fail.
+- ASan: 15/15 clean (meas_asan: MT D8 slots=1 shapes×{8,16MiB} E05,
+  pool16 E09, forced-256KiB-chunk mixed, ST 1MiB E00/E01/E09,
+  strict mode, retained mode). First ASan run flagged a harness
+  bug (`words[rnd(5)]` over-read in the pool generator, not the
+  library); harness fixed, pool identity base==new==D8 re-verified
+  on the fixed input (6 cells). Sweep-phase pool numbers used the
+  pre-fix harness input (same binary for base/new, paired
+  comparisons unaffected in kind).
+- Determinism: all reps/campaigns hash-stable.
 
 ## Residual risk
 
-- Bound is content-free; worst-case content beyond the measured
-  shape/seed envelope (e.g. ntok/n above the mixed-family envelope via a
-  different code arm) can still exceed it — encode_ex then falls back
-  per-allocation with identical bytes (header disclaimer unchanged in
-  kind). Envelope now covers: 11 shapes x 4 seeds x 13 sizes x 4 levels
-  ST, MT-default, retained-dst, worker caps 1/8, census2 inputs.
-- MT peaks carry scheduling variance (observed ~1.5% run-to-run on pool);
-  worst observed query/peak margin on MT grid is 1.045.
-- e00 whole term unchanged (1 MiB; measured whole peak 256 B); e00 MT
-  covered by staging term (MT lv0 env ratios 1.06-2.05).
-- Queries grew where previously undercovered: e05@64M ST query
-  376 MB -> 953 MB (envelope peak 879 MB); e09@64M 311 MB -> 500 MB
-  (peak 458 MB incl. mixedNR seed envelope). Callers sizing exact
-  scratch by query must budget the larger (correct) sizes.
+- Realized peak saving is ~0% RSS / −0.1% ABBA-median (pool-geometry
+  ws peak −5.5% at 64MiB): R7's −11% estimate does not materialize
+  because build transients dominate. Ship still strictly reduces
+  lazily-touched slot reserve (3→2 slots at eff6, 4→2 at eff8)
+  at measured −0.3% wall — parent re-check on a quieter machine
+  may resolve the 16MiB +2.2% ABBA size slice either way.
+- Walls measured under extreme sibling-lane load; ABBA adjacency
+  cancels drift but per-cell worst cases remain noisy (see blocks).
+- D6 was not ABBA'd (slots ≡ D8 at eff≤6 here; sweep aggregate
+  worst). On 8-perf-core machines D6 = 2 slots — if parent wants
+  it, ABBA there; D4 ships the title target regardless.
+
+RAMSTAGERINGDONE slots=4 peak_d=-0.1% wall_d=-0.3% identical=yes

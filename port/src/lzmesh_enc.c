@@ -542,6 +542,17 @@ static void lzm_ws_clear_borrowed(void) {
 #define LZMESH_MT_PRIME_REL_PERMILLE 1000u /* prime <= chunk (PERFMTGEO) */
 #define LZMESH_MT_PRIME_REL_FLOOR (256u << 10)
 #define LZMESH_MT_TRANSIENT_BUDGET (1024u << 20) /* sizing guard */
+/* RAMSTAGERING (ramHWM R7): streaming ring slots = ceil(min(workers,
+ * nch) / D). D=2 was the perfRAM6 ship (ceil(w/2)); larger D trades
+ * slot reserve for spill budget (total staging stays <= sumcaps for
+ * any D >= 1, see the driver setup), fewer lazily-touched slot
+ * buffers at the cost of more spill work-ahead / scv waits. D=4
+ * (ceil(w/4)) is the measured knee (REPORT.md): D6/D8 collapse to
+ * one slot at eff_workers <= 6 with no further peak gain and
+ * consistent per-cell wall regressions (pool@16M w8 +9.5% ABBA).
+ * LZMESH_MT_SLOTS_DIV overrides per encode (test hook, unset in
+ * production). */
+#define LZMESH_MT_SLOTS_DIV_DEFAULT 4u
 /* READJ4: e00 (level 0) u20 block grid stops (mirror LZMESH_U20_B0DS/
  * B1DS/B2DS below; stops are 49153+m*62448 from stream start, fx cuts
  * are OFF for e00 so the grid is the whole schedule). e00 chunk sizes
@@ -2810,8 +2821,9 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  * accepted emit returns <= its dst_capacity (need guards; chunk 0
  * last-resorts to RAW), so len_i <= cap0(cl_i) and total <= bound.
  * When dst_capacity >= bound overflow is impossible, so workers
- * encode into a bounded ring of reused slots (ceil(eff_workers/2)
- * many, indexed ci%nslots) and the completed prefix streams straight
+ * encode into a bounded ring of reused slots (ceil(min(eff_workers,
+ * nch)/D) many, D = LZMESH_MT_SLOTS_DIV_DEFAULT; indexed ci%nslots)
+ * and the completed prefix streams straight
  * into dst, freeing slots as it goes: peak staging is the slot
  * pool plus a budgeted spill path (private shrink-to-len buffers
  * for chunks whose slot is busy, keeping work-ahead when the
@@ -2831,6 +2843,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *   LZMESH_MT_WORKERS=<n>  force worker count (clamped 1..8)
  *   LZMESH_MT_THRESHOLD=<n> per-encode threshold override (bytes)
  *   LZMESH_MT_CHUNK_MIN=<n> chunk floor override (bytes)
+ *   LZMESH_MT_SLOTS_DIV=<n> streaming ring slot divisor (RAMSTAGERING)
  *   LZMESH_MT_PRIME_MAX=<n> prime absolute cap override (bytes)
  *   LZMESH_MT_PRIME_REL=<n> prime relative cap, permille of chunk
  *   LZMESH_MT_PRIME_REL_FLOOR=<n> relative-cap floor (bytes) */
@@ -2947,6 +2960,15 @@ static size_t lzmesh_mt_threshold_for(int level_bare) {
 static size_t lzmesh_mt_chunk_min_for(void) {
     unsigned long long e = lzmesh_mt_env_u64("LZMESH_MT_CHUNK_MIN");
     return e != 0u ? (size_t)e : (size_t)LZMESH_MT_CHUNK_MIN;
+}
+
+/* RAMSTAGERING: ring-slot divisor D, slots = ceil(min(w, nch) / D).
+ * Env override mirrors the other LZMESH_MT_* test hooks. */
+static size_t lzmesh_mt_slots_divisor(void) {
+    unsigned long long e = lzmesh_mt_env_u64("LZMESH_MT_SLOTS_DIV");
+    if (e != 0u)
+        return e > 1024u ? 1024u : (size_t)e;
+    return (size_t)LZMESH_MT_SLOTS_DIV_DEFAULT;
 }
 
 /* READJ4: chunk start offset (chunk0 special length, see job). */
@@ -4172,11 +4194,20 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
         if (dst_capacity >= bound) {
             size_t nslots = (size_t)workers < job.nch
                 ? (size_t)workers : job.nch;
-            /* Half the worker count: fewer touched slot buffers
-             * (reserve), spill covers work-ahead. Measured at
-             * 64MiB: slots=workers and slots=workers/2 both pass
-             * MT ABBA, slots/2 stages ~8-28MiB less. */
-            nslots = (nslots + 1u) / 2u;
+            /* RAMSTAGERING: ceil(min(w, nch) / D) slots (D default
+             * LZMESH_MT_SLOTS_DIV_DEFAULT, perfRAM6 shipped D=2:
+             * fewer touched slot buffers (reserve), spill covers
+             * work-ahead). Measured at 64MiB under perfRAM6:
+             * slots=workers and slots=workers/2 both pass MT ABBA,
+             * slots/2 stages ~8-28MiB less. The drain_next-owner
+             * progress proof (job struct) holds for any nslots>=1:
+             * that owner's slot is always free with resume ==
+             * drain_next, and spill denial only waits on scv, which
+             * the owner broadcasts after every completion/drain. */
+            {
+                size_t div = lzmesh_mt_slots_divisor();
+                nslots = (nslots + div - 1u) / div;
+            }
             size_t s2;
             int setup_ok = 1;
             if (nslots == 0u)
