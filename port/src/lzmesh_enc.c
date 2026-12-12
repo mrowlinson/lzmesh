@@ -18004,15 +18004,55 @@ LZ_GATE_RET0(lzmesh_upins_lega_on)
  * Q1: h3 end-1 skip iff runlen>=4 (n=15 natural 3|4 exact + RIG2 causal
  * s14@25 rl3->5 STORE->SKIP at fixed EMPTY slot/geometry; EMPTY dead).
  * h3 path only; h2 end-1 untouched (boundary open, filed). L9-only. */
+/* ALPHAE09 (census3 open class A): span-store gating restored subset.
+ * Stock unconditional span stores let recent span positions evict the
+ * h3/h2 occupants Apple retains on small-alphabet iid e09 (first token
+ * divergence alpha5-64K @757: port h3 held end-1 run-head 756, Apple
+ * held 740). rule5 (catchup level==9 only): h3 store skipped at end-1
+ * run-heads (runlen>=4, Q1) and mid-span under legB (cur head-eq3,
+ * take-start-marked, take-dist<=19, take-len<=3, cur != span-start);
+ * h1 store skipped on diff-key occupant (shared big table: an h1
+ * store must not evict an h2 occupant, cf. @1298 h1(1296)==h2 slot).
+ * h2 rule5 skip NOT restored (no alpha-family evidence; h2 stores
+ * stay unconditional). L5/parse_w twins pass rule5=0 (NULL i5m). */
 /* PERFOPT9-HA: outlined h1 span main [i0,e8) with SWAR i5v==2
  * prefilter (exact on audited {0,1,2} set; flood twin masks).
  * Outlined so the 8-block loop stays out of u37_parse (inlining
  * it there polluted L1/L9 codegen: L9 +2-7% but L1 -5% paired).
  * Stores/values/order verbatim; bounds as stock (j<e8). */
+static int lzmesh_a9_eqn(const uint8_t *src, size_t size, uint32_t cur,
+                         size_t i, unsigned n) {
+    return (size_t)cur + n <= size && i + n <= size
+        && memcmp(src + cur, src + i, n) == 0;
+}
+static int lzmesh_a9_runlen4(const uint8_t *src, size_t size, size_t i) {
+    size_t rl = 1u;
+    while (i + rl < size && src[i + rl] == src[i])
+        rl++;
+    return rl >= 4u;
+}
+static int lzmesh_a9_h3skip(const uint8_t *src, size_t size, size_t i,
+                            size_t end, uint32_t tdist, size_t tlen,
+                            size_t tlo, const unsigned char *i5m,
+                            uint32_t cur) {
+    if (i + 1u == end)
+        return lzmesh_a9_runlen4(src, size, i);
+    return tdist <= 19u && tlen <= 3u && i5m != NULL
+        && (size_t)cur < size && cur != (uint32_t)tlo && i5m[cur]
+        && lzmesh_a9_eqn(src, size, cur, i, 3u);
+}
+static int lzmesh_a9_h1skip(const uint8_t *src, size_t size, uint32_t occ,
+                            size_t i) {
+    return occ != LZMESH_U2_EMPTY && (size_t)occ < size
+        && !lzmesh_a9_eqn(src, size, occ, i, 7u);
+}
 __attribute__((noinline)) static void
 lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
                      uint32_t *small, size_t i0, size_t e8,
-                     unsigned hb, const unsigned char *i5v) {
+                     unsigned hb, const unsigned char *i5v,
+                     int rule5, uint32_t tdist_, size_t tlen_,
+                     size_t tlo_, size_t end_, size_t size_,
+                     const unsigned char *i5m_) {
     size_t i = i0;
     for (; i + 8u <= e8; i += 8u) {
         uint64_t wv = (i5v != NULL) ? lzmesh_wl_ld64(i5v + i) : 0ull;
@@ -18025,11 +18065,13 @@ lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
                 uint64_t w8 = lzmesh_wl_ld64(src + j);
                 uint32_t s = lzmesh_u2_h3(
                     (uint32_t)(w8 & 0xFFFFFFu));
-                small[s] = (uint32_t)j;
+                if (!rule5 || !lzmesh_a9_h3skip(src, size_, j, end_, tdist_, tlen_, tlo_, i5m_, small[s]))
+                    small[s] = (uint32_t)j;
                 s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
                 big[s] = (uint32_t)j;
                 s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-                big[s] = (uint32_t)j;
+                if (!rule5 || !1 || !lzmesh_a9_h1skip(src, size_, big[s], j))
+                    big[s] = (uint32_t)j;
             }
         } else {
             for (k = 0u; k < 8u; k++) {
@@ -18040,11 +18082,13 @@ lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
                     continue; /* LG9-VSPAN */
                 w8 = lzmesh_wl_ld64(src + j);
                 s = lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu));
-                small[s] = (uint32_t)j;
+                if (!rule5 || !lzmesh_a9_h3skip(src, size_, j, end_, tdist_, tlen_, tlo_, i5m_, small[s]))
+                    small[s] = (uint32_t)j;
                 s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
                 big[s] = (uint32_t)j;
                 s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-                big[s] = (uint32_t)j;
+                if (!rule5 || !1 || !lzmesh_a9_h1skip(src, size_, big[s], j))
+                    big[s] = (uint32_t)j;
             }
         }
     }
@@ -18053,11 +18097,13 @@ lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
         {
             uint64_t w8 = lzmesh_wl_ld64(src + i);
             uint32_t s = lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu));
-            small[s] = (uint32_t)i;
+            if (!rule5 || !lzmesh_a9_h3skip(src, size_, i, end_, tdist_, tlen_, tlo_, i5m_, small[s]))
+                small[s] = (uint32_t)i;
             s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
             big[s] = (uint32_t)i;
             s = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-            big[s] = (uint32_t)i;
+            if (!rule5 || !1 || !lzmesh_a9_h1skip(src, size_, big[s], i))
+                big[s] = (uint32_t)i;
         }
     }
 }
@@ -18070,7 +18116,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
                            unsigned hb, const unsigned char *i5v,
                            const unsigned char *i5m, uint32_t tdist,
                            size_t tm, size_t tlo,
-                           const lzmesh_i5_mode *md) {
+                           const lzmesh_i5_mode *md, int rule5) {
     /* P18-FINDER S-SPANHOIST: loop-inside (was 1 call/pos from catchup);
      * take-consts hoisted; per-pos body verbatim.
      * P23-MIRROR V5b: rule consts deleted with the rules (below). */
@@ -18210,8 +18256,10 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
         /* R8-L9NEW C2: one u64 feeds h3/h2/h1 in the mains below
          * (P11 pattern; i+8<=size proven by e8). Tails keep stock
          * load_n (8B read unsafe there; <=4 iters each). */
+        size_t tlen_ = (end > tm) ? end - tm : 0u;
         if (md->h1) {
-            lzmesh_i5_span_main8(src, big, small, i, e8, hb, i5v);
+            lzmesh_i5_span_main8(src, big, small, i, e8, hb, i5v,
+                                 rule5, tdist, tlen_, tlo, end, size, i5m);
             i = e8;
         } else {
             for (; i < e8; i++) {
@@ -18219,7 +18267,8 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
                 uint64_t w8 = lzmesh_wl_ld64(src + i);
                 uint32_t s = lzmesh_u2_h3(
                     (uint32_t)(w8 & 0xFFFFFFu));
-                small[s] = (uint32_t)i;
+                if (!rule5 || !lzmesh_a9_h3skip(src, size, i, end, tdist, tlen_, tlo, i5m, small[s]))
+                    small[s] = (uint32_t)i;
                 s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
                 big[s] = (uint32_t)i;
             }
@@ -18228,19 +18277,22 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
             if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             uint32_t s = lzmesh_u2_h3(
                 (uint32_t)lzmesh_u2_load_n(src + i, 3u));
-            small[s] = (uint32_t)i;
+            if (!rule5 || !lzmesh_a9_h3skip(src, size, i, end, tdist, tlen_, tlo, i5m, small[s]))
+                small[s] = (uint32_t)i;
             s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u), hb);
             big[s] = (uint32_t)i;
             if (md->h1) {
                 s = lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u), hb);
-                big[s] = (uint32_t)i;
+                if (!rule5 || !1 || !lzmesh_a9_h1skip(src, size, big[s], i))
+                    big[s] = (uint32_t)i;
             }
         }
         for (; i < e5; i++) {
             if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             uint32_t s = lzmesh_u2_h3(
                 (uint32_t)lzmesh_u2_load_n(src + i, 3u));
-            small[s] = (uint32_t)i;
+            if (!rule5 || !lzmesh_a9_h3skip(src, size, i, end, tdist, tlen_, tlo, i5m, small[s]))
+                small[s] = (uint32_t)i;
             s = lzmesh_u2_h2(lzmesh_u2_load_n(src + i, 5u), hb);
             big[s] = (uint32_t)i;
         }
@@ -18248,7 +18300,8 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
             if (i5v != NULL && i5v[i] == 2u) continue; /* LG9-VSPAN */
             uint32_t s = lzmesh_u2_h3(
                 (uint32_t)lzmesh_u2_load_n(src + i, 3u));
-            small[s] = (uint32_t)i;
+            if (!rule5 || !lzmesh_a9_h3skip(src, size, i, end, tdist, tlen_, tlo, i5m, small[s]))
+                small[s] = (uint32_t)i;
         }
     }
 }
@@ -18440,14 +18493,14 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
          * tm/tlo stay the take's (per-pos stores identical). */
         lzmesh_i5_span(big, small, src, size, span_lo,
                        span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP, hb, i5v,
-                       i5m, tdist, m, span_lo, md);
+                       i5m, tdist, m, span_lo, md, level == 9);
         lzmesh_i5_span(big, small, src, size,
                        end - (size_t)LZMESH_RAM9_SPAN_KEEP, end, hb, i5v,
-                       i5m, tdist, m, span_lo, md);
+                       i5m, tdist, m, span_lo, md, level == 9);
     } else {
         /* P18-FINDER S-SPANHOIST: single range call (loop moved inside). */
         lzmesh_i5_span(big, small, src, size, span_lo, end, hb, i5v,
-                       i5m, tdist, m, span_lo, md);
+                       i5m, tdist, m, span_lo, md, level == 9);
     }
     if (ins <= 1u) return; /* LG2-D: initial-entry windows */
     nextv = m;
@@ -19327,10 +19380,9 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
     /* HOT-S2d-dead: f3arr/f3skip DELETED (write-only: set + memset,
      * never read anywhere; md.f3skip stays NULL-off). */
     unsigned char *i5v = NULL; /* I5: visited bitmap (L9 only) */
-    unsigned char *i5m = NULL; /* HOT-S2d-i5m: take-m bitmap DELETED
-     * (A-8 O4-SAFE + writer A/B: guard-off FULL 12784/0 => guard +
-     * bitmap dead). Decl + free(NULL)/passthrough kept (minimal diff,
-     * S2d-dead precedent); stays NULL. */
+    unsigned char *i5m = NULL; /* ALPHAE09: take-start bitmap (span
+     * rule5 legB marks); allocated below in this parse only (L9 span
+     * gating); parse_L5/parse_w twins keep NULL (rule5=0 there). */
     unsigned char *i5ts = NULL; /* HOT-S2d-dead: take-start bitmap
      * DELETED (write-only: 2 marks, never read; direct/flood void
      * the param). Decl + free(NULL)/passthrough kept (minimal diff). */
@@ -19471,7 +19523,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * default-path allocs + OOM shape identical: unarmed path never
          * allocated qlink since P16 QNULL). */
         i5v = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
-        /* HOT-S2d-i5m: i5m calloc DELETED (stays NULL). */
+        i5m = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
+        /* ALPHAE09: i5m calloc restored (take-start marks). */
         /* HOT-S2d-dead: i5ts calloc DELETED (stays NULL). */
         /* HOT-S2d-ywin2: ywin half DELETED (A-8; ysp 2x -> 1x size). */
         ysp = (unsigned char *)calloc(size > 0u ? size : 1u, 1u);
@@ -20613,6 +20666,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 size_t ylo = j4_hit ? j4_qpos : m; /* WA11-VJ4MARK: backext region unconsumed */
                 if (hi >= ylo)
                     lzmesh_r17_yf_mark(i5md.ycon + ylo, hi - ylo + 1u);
+                if (i5m != NULL) i5m[m] = 1u;
             }
         }
         if (tiled_on) {
@@ -38163,14 +38217,14 @@ lzmesh_i5_catchup_w(int32_t *head, int32_t *prev,
          * tm/tlo stay the take's (per-pos stores identical). */
         lzmesh_i5_span(big, small, src, size, span_lo,
                        span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP, hb, i5v,
-                       i5m, tdist, m, span_lo, md);
+                       i5m, tdist, m, span_lo, md, level == 9);
         lzmesh_i5_span(big, small, src, size,
                        end - (size_t)LZMESH_RAM9_SPAN_KEEP, end, hb, i5v,
-                       i5m, tdist, m, span_lo, md);
+                       i5m, tdist, m, span_lo, md, level == 9);
     } else {
         /* P18-FINDER S-SPANHOIST: single range call (loop moved inside). */
         lzmesh_i5_span(big, small, src, size, span_lo, end, hb, i5v,
-                       i5m, tdist, m, span_lo, md);
+                       i5m, tdist, m, span_lo, md, level == 9);
     }
     if (ins <= 1u) return; /* LG2-D: initial-entry windows */
     nextv = m;
