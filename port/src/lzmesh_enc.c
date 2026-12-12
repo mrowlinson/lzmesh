@@ -30140,6 +30140,15 @@ static void lzmesh_r10_memo_reset(void)
         lzmesh_h3_memo_owner_gen = 0u;
     }
     lzmesh_h3_memo_gen++;
+    /* AMBISTATE: the b64ends memo shares this build scope. Its gen
+     * bump used to live only at lzmesh_u37_build entry, so drivers
+     * that reach b64ends without a build (stitch chunk-0 online
+     * parse via lzmesh_r10_parse_chunk0_L5, which resets here) kept
+     * the previous build's gen on this thread: with a reused src
+     * buffer, entries from an earlier encode matched (src,lo,hi,cap)
+     * and returned ends for different bytes. Bump here so every
+     * build-scoped driver invalidates both memos together. */
+    lzmesh_b64cache_gen++;
 }
 
 /* Exact emit-size measure of a pristine toks stream over
@@ -34557,8 +34566,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     /* CCFIX2: drop memo buffers whose provenance died (previous
      * workspace generation / allocator mode); scopes memo to this
      * build (gen++ inside). Pure cache: recompute is identical. */
-    lzmesh_r10_memo_reset();
-    lzmesh_b64cache_gen++; /* PERFST1: b64ends memo scope = one build */
+    lzmesh_r10_memo_reset(); /* AMBISTATE: also bumps b64cache gen */
     int32_t *head = NULL, *prev = NULL;
     uint32_t *big = NULL, *small = NULL;
     void *head_raw = NULL, *prev_raw = NULL; /* S4: 32B-base owners */
