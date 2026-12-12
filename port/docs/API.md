@@ -86,6 +86,132 @@ only; decodes no entropy data.
 Release version for downstream feature-gating; the header is the
 source of truth.
 
+## RAMAPI additions (additive; existing symbols unchanged)
+
+### `lzmesh_encode_strict` / `lzmesh_decode_strict` — caller-scratch-only
+
+```c
+size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
+                            const uint8_t *src, size_t n, int level,
+                            void *scratch, size_t scap,
+                            unsigned max_workers);
+size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
+                            const uint8_t *src, size_t src_size,
+                            void *scratch, size_t scap);
+```
+
+The caller scratch block is the only allocation source; there is
+no silent malloc fallback on any path (the opt-in fallback is
+`lzmesh_encode_ex` / `lzmesh_decode` with NULL scratch, chosen
+explicitly by calling those symbols). Encode: `scratch == NULL`
+or `scap < lzmesh_encode_scratch_size_ex(n, level, max_workers)`
+returns 0 before `dst` is touched. Mid-call exhaustion — the
+size query is a calibrated bound, so a token-denser input or
+allocator fragmentation can exceed it — also returns 0 and never
+mallocs (any strict refusal converts the result to 0, so a
+strict success is always byte-identical to the NULL-scratch
+`lzmesh_encode_ex` call; grow `scap`, e.g. ×1.5, and retry).
+Measured witness: pool-shaped 4 MiB at `0xE09` escapes the exact
+query 4 times through `lzmesh_encode_ex`'s fallback; strict
+returns 0 with zero escapes, and a ×1.5 block then succeeds
+byte-identically. Scratch bytes are unspecified on return and
+the block is reusable immediately, including after a 0 return.
+Zero library mallocs includes failures; scoping: a chunked
+(≥8 MiB) call with `max_workers > 1` may spawn the process MT
+pool once (libc-owned thread stacks, no library allocation);
+`max_workers = 1` never spawns it. Thread contract: one scratch
+block serves one call at a time; concurrent calls need distinct
+blocks; nested calls on one thread are unsupported (as before).
+
+Decode inventory (why strict decode needs no size query):
+`lzmesh_decode_scratch_size()` is 65536 bytes for every level,
+independent of input size. The only decoder allocations are the
+per-COMP-block Huffman substream buffers (≤4 lanes, counts bytes
+each, freed per block); RAW blocks allocate nothing. Simultaneous
+bytes are ceiling-gated below the 65536 size in the decoder
+itself (count sum with dist counted ×5 ≤ 65536−2576), and
+measured workspace peaks over text/dense/periodic/pool/random
+shapes at all levels were 256 B (RAW-only streams, header only)
+to 62,720 B (largest COMP blocks), always with zero fallback
+escapes at the queried size. `lzmesh_decode_strict` therefore
+only pre-checks `scap ≥ 65536` (NULL/undersized → 0, dst
+untouched) and arms the same no-malloc workspace. Success bytes
+are identical to `lzmesh_decode`; all other decode rules are
+unchanged. (`lzmesh_decode` with a non-NULL compat scratch
+already carves the same 65536 workspace and falls back to
+malloc only if a carve fails, which the ceiling makes
+unreachable at the full size.)
+
+### Bounded-window streaming encode
+
+```c
+size_t lzmesh_stream_encode_ctx_size(int level, size_t window,
+                                     unsigned flags);
+int    lzmesh_stream_encode_init(lzmesh_stream_ctx_t *ctx,
+                                 size_t ctx_size, int level,
+                                 size_t window, unsigned flags);
+size_t lzmesh_stream_encode_update(lzmesh_stream_ctx_t *ctx,
+                                   uint8_t *dst, size_t dst_capacity,
+                                   const uint8_t *src, size_t src_len,
+                                   size_t *consumed_out);
+size_t lzmesh_stream_encode_finish(lzmesh_stream_ctx_t *ctx,
+                                   uint8_t *dst, size_t dst_capacity);
+size_t lzmesh_stream_encode_pending(const lzmesh_stream_ctx_t *ctx);
+int    lzmesh_stream_encode_error(const lzmesh_stream_ctx_t *ctx);
+int    lzmesh_stream_encode_done(const lzmesh_stream_ctx_t *ctx);
+```
+
+Feed input in any chunk sizes; emit one chunk-framed stream
+incrementally (segment 0 stock whole-segment, later segments
+non-first with history priming, per-segment END stripped, one
+final END at finish) that decodes with both this library and
+Apple's decoder. Retention is bounded independent of stream
+length: caller ctx storage (16-byte aligned) laid out as
+header 256 B + history `window` W (right-aligned) + segment S +
+staging `cap0(S)`, where S = clamp(W/2 snapped up to 256 KiB,
+256 KiB, 4 MiB) and cap0(S) = S + S/64 + 4096; e.g. ctx sizes
+are 794,880 B at W=256 KiB and 42,012,928 B at W=32 MiB (levels
+share the layout). Priming per segment is the MT driver's cap
+`min(history, prime_cap(level, S))`, so effective reach
+(segment + prime) is ≈W for W ≤ 8 MiB and saturates at ≈8 MiB
+above that — larger W beyond 8 MiB does not improve size.
+`update` returns bytes written or `(size_t)-1` on sticky error
+(`LZMESH_STREAM_ERR_*`); `*consumed_out` reports input accepted
+(with a small dst, acceptance can be less than `src_len` — advance
+by exactly that; NULL asserts dst drains all staged output).
+`finish` may be repeated to drain staged output/END into small
+dst buffers; `pending`/`done`/`error` report state. Output is
+deterministic for fixed level+W+input regardless of feed
+chunking. One ctx is driven by one thread at a time.
+
+Size honesty (measured vs Apple, 8 MiB shapes, e05): at
+W=256 KiB periodic-300K streaming is 1,056,547 B vs Apple
+194,473 B (5.4×) and pool-64K is 7,936,235 B vs Apple 5,424,471 B;
+text/random/dense at W=256 KiB stay within ~0.5% of Apple.
+At W=4 MiB–8 MiB most periodic/pool shapes return to
+whole-stream sizes (per300K@2MiB and pool64K-e01@4MiB already
+beat Apple); periodic-4M at e01 remains +27% over whole even
+at W=8 MiB (segment-geometry effect, reach saturated).
+Small W on far-repeat shapes therefore loses, badly — pick W
+for the repeat distance of your data, or use the refusal flag.
+
+`LZMESH_STREAM_FLAG_REFUSE_FAR_LOSS` (opt-in, +1 MiB detector
+table in ctx): samples every 16th input position's 8-byte hash
+into a bounded latest-position table and counts "runs" —
+consecutive sampled far hits (previous occurrence beyond the
+segment's encoder reach prime+offset) at the same distance,
+which mark long repeats the window cannot reach. When the
+cumulative run-rate over hit-samples exceeds 1% (≥2048 samples)
+the stream refuses with `LZMESH_STREAM_ERR_FAR_LOSS` (sticky;
+discard emitted output and fall back to a whole-buffer encode).
+Measured run-rates: loss shapes 0.016–0.74 (periodic beyond W,
+pool at W ≤ 1 MiB), no-loss shapes 0.000 (text, random, dense
+small-alphabet — its raw far-hit rate 0.44 collapses to 0.000
+under the run weighting, since coincidental repeats are short).
+Refusal is conservative and level-independent, may trigger
+late on sparse-hit shapes (periodic-4M), and predicts loss
+versus the whole-stream encode, not directly versus Apple.
+
 ## Notes
 
 - The simplified shape (level on encode only, no selector on decode)

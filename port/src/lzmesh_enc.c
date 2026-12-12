@@ -73,6 +73,8 @@ typedef struct lzm_ws_hdr {
     uint8_t *heap_base;
     void *free_head;       /* address-ordered free blocks (blk_t*) */
     size_t fallback_count; /* per-workspace escapes (under mu) */
+    unsigned strict;       /* RAMAPI: carve failure -> NULL, never malloc */
+    uint64_t strict_fails; /* RAMAPI: strict carve/realloc refusals (mu) */
 } lzm_ws_hdr_t;
 #define LZM_WS_HDR_RESERVE 256u
 #define LZM_WS_MAGIC 0x4c5a4d575331ULL
@@ -109,6 +111,7 @@ static int lzm_win_key_ns(const uint8_t *src, size_t size) {
 static _Thread_local unsigned lzm_ws_depth;
 static uint64_t lzm_ws_gen_counter;
 static size_t lzm_ws_fallback_total;
+static size_t lzm_ws_strict_total;
 static size_t lzm_ws_last_peak_total;
 static size_t lzm_ws_blk_size(const lzm_ws_blk_t *b) {
     return (size_t)(b->size_flags & ~LZM_WS_FREE_BIT);
@@ -331,6 +334,13 @@ static void lzm_ws_note_fallback(lzm_ws_hdr_t *ws) {
     pthread_mutex_unlock(&ws->mu);
     (void)__atomic_add_fetch(&lzm_ws_fallback_total, 1, __ATOMIC_RELAXED);
 }
+/* RAMAPI strict: count a refusal (mu held by caller path here). */
+static void lzm_ws_note_strict_fail(lzm_ws_hdr_t *ws) {
+    pthread_mutex_lock(&ws->mu);
+    ws->strict_fails++;
+    pthread_mutex_unlock(&ws->mu);
+    (void)__atomic_add_fetch(&lzm_ws_strict_total, 1, __ATOMIC_RELAXED);
+}
 void *lzmesh_internal_ws_malloc(size_t n) {
     lzm_ws_hdr_t *ws = lzm_ws_cur;
     if (ws != NULL) {
@@ -339,6 +349,7 @@ void *lzmesh_internal_ws_malloc(size_t n) {
         p = lzm_ws_alloc_locked(ws, n);
         pthread_mutex_unlock(&ws->mu);
         if (p != NULL) return p;
+        if (ws->strict) { lzm_ws_note_strict_fail(ws); return NULL; }
         lzm_ws_note_fallback(ws);
     }
     return (malloc)(n);
@@ -375,6 +386,7 @@ void *lzmesh_internal_ws_realloc(void *ptr, size_t n) {
         p = lzm_ws_realloc_locked(ws, ptr, n);
         pthread_mutex_unlock(&ws->mu);
         if (p != NULL) return p;
+        if (ws->strict) { lzm_ws_note_strict_fail(ws); return NULL; }
         lzm_ws_note_fallback(ws);
         {
             lzm_ws_blk_t *blk = (lzm_ws_blk_t *)((uint8_t *)ptr
@@ -396,13 +408,17 @@ void *lzmesh_internal_ws_realloc(void *ptr, size_t n) {
             return np;
         }
     }
+    /* RAMAPI strict: a foreign (malloc-owned) block must never be
+     * realloc'd through the real allocator under a strict
+     * workspace; refuse (old block intact) and count it. */
+    if (ws != NULL && ws->strict) { lzm_ws_note_strict_fail(ws); return NULL; }
     return (realloc)(ptr, n);
 }
 /* Activate a workspace on this thread (nested-safe). Returns 1 when
  * the caller must pair with lzmesh_internal_ws_deactivate (always,
  * in the public wrappers). scratch==NULL or too small leaves
  * cur NULL (malloc mode) with depth tracked for nesting. */
-int lzmesh_internal_ws_activate(void *scratch, size_t scap) {
+int lzmesh_internal_ws_activate_ex(void *scratch, size_t scap, int strict) {
     uintptr_t addr;
     size_t pad;
     lzm_ws_hdr_t *ws;
@@ -424,6 +440,7 @@ int lzmesh_internal_ws_activate(void *scratch, size_t scap) {
     ws->base = (uint8_t *)scratch;
     ws->heap_base = (uint8_t *)ws + LZM_WS_HDR_RESERVE;
     ws->heap_cap = (size_t)((uint8_t *)scratch + scap - ws->heap_base);
+    ws->strict = strict ? 1u : 0u;
     ws->generation = (uint64_t)__atomic_add_fetch(&lzm_ws_gen_counter, 1,
                                                   __ATOMIC_RELAXED);
     pthread_mutex_init(&ws->mu, NULL);
@@ -444,6 +461,17 @@ void lzmesh_internal_ws_deactivate(void) {
                                __ATOMIC_RELAXED);
         lzm_ws_cur = NULL;
     }
+}
+int lzmesh_internal_ws_activate(void *scratch, size_t scap) {
+    return lzmesh_internal_ws_activate_ex(scratch, scap, 0);
+}
+/* RAMAPI: strict refusals on the currently active workspace (0 when
+ * none). Wrappers snapshot this around a strict call. */
+uint64_t lzmesh_internal_ws_strict_fails_cur(void) {
+    return lzm_ws_cur != NULL ? lzm_ws_cur->strict_fails : 0u;
+}
+size_t lzmesh_internal_ws_strict_count(void) {
+    return (size_t)__atomic_load_n(&lzm_ws_strict_total, __ATOMIC_RELAXED);
 }
 int lzmesh_internal_ws_active(void) { return lzm_ws_cur != NULL; }
 size_t lzmesh_internal_ws_fallback_count(void) {
@@ -4647,6 +4675,400 @@ size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
     r = lzmesh_encode_dispatch(dst, dst_capacity, src, n, level, cap);
     lzmesh_internal_ws_deactivate();
     return r;
+}
+
+/* RAMAPI strict encode: like lzmesh_encode_ex, but the caller
+ * scratch is the ONLY allocation source. scratch==NULL or
+ * scap < lzmesh_encode_scratch_size_ex(n,level,max_workers) fails
+ * with 0 before dst is touched. Mid-call exhaustion (calibrated
+ * query exceeded by a token-denser input, or fragmentation) also
+ * fails with 0 — it never falls back to malloc, and any strict
+ * refusal during the call converts the result to 0 even if a
+ * decline path (e.g. RAW last resort) produced bytes, so a
+ * strict success is always byte-identical to the encode_ex NULL
+ * call. The scratch block is reusable immediately, including
+ * after a 0 return. Opt-in fallback is lzmesh_encode_ex itself
+ * (separate symbol; strict callers choose it explicitly). */
+size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
+                            const uint8_t *src, size_t n, int level,
+                            void *scratch, size_t scap,
+                            unsigned max_workers) {
+    size_t need, r;
+    int cap;
+    uint64_t fails0;
+    if (!lzmesh_u1_level_ok(level))
+        return 0u;
+    if (scratch == NULL)
+        return 0u;
+    need = lzmesh_encode_scratch_size_ex(n, level, max_workers);
+    if (scap < need)
+        return 0u; /* dst untouched */
+    lzmesh_internal_ws_activate_ex(scratch, scap, 1);
+    fails0 = lzmesh_internal_ws_strict_fails_cur();
+    cap = max_workers == 0u ? -1
+        : max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
+            ? (int)LZMESH_MT_WORKERS_MAX
+            : (int)max_workers;
+    r = lzmesh_encode_dispatch(dst, dst_capacity, src, n, level, cap);
+    if (lzmesh_internal_ws_strict_fails_cur() != fails0)
+        r = 0u;
+    lzmesh_internal_ws_deactivate();
+    /* Nested calls on one thread are unsupported (header): if an
+     * outer workspace was already active, activate_ex only bumped
+     * the depth and the outer (non-strict) terms govern. */
+    return r;
+}
+
+/* === RAMAPI bounded-window streaming encode ===
+ * One caller-storage ctx: [header 256B][history W][segment S]
+ * [staging cap0(S)]. History is kept right-aligned in its
+ * region so the retained tail is contiguous with the segment
+ * buffer (prime bytes sit immediately before seg[0], exactly
+ * the MT chunk driver's virtual-[src-prime,...] layout).
+ * Segment geometry: S = clamp(W/2 snapped up to 256KiB,
+ * 256KiB, 4MiB); prime = min(hist_len, mt_prime_cap(bare,S))
+ * (the driver's cap, incl. its env mirrors). Segment 0 is
+ * stock whole-segment; later segments mirror
+ * lzmesh_mt_encode_one's non-first branch verbatim (TLS
+ * nonfirst/prime_len, u37_build_xq / e00 emit, RAW on 0).
+ * Segment staging capacity is the driver's cap0(S); its
+ * attempt-0 argument (cap0 >= raw bound, RAW last resort)
+ * makes a 0 here an internal error, never a silent retry. */
+#define LZM_STREAM_HDR_RESERVE 256u
+#define LZM_STREAM_MAGIC 0x4c5a4d53545231ULL
+struct lzmesh_stream_ctx {
+    uint64_t magic;
+    uint32_t level_full;
+    int level_bare;
+    uint32_t flags;
+    int error;
+    int finished;     /* finish() entered: no more update */
+    int done;         /* END byte written */
+    int pending_end;  /* final END staged but not yet written */
+    size_t window;
+    size_t seg_size;
+    size_t seg_len;
+    size_t hist_len;
+    size_t seg_index;
+    size_t staged_len;
+    size_t staged_off;
+    size_t stage_cap;
+    uint64_t total_in;
+    uint8_t *hist;    /* window bytes, history right-aligned */
+    uint8_t *seg;     /* seg_size bytes, right after hist region */
+    uint8_t *stage;   /* stage_cap bytes */
+    /* RAMAPI far-loss detector (flag-gated): sampled 8B-hash
+     * table of latest positions; see encode_segment scan. */
+    uint64_t *det_hash;
+    uint64_t *det_pos; /* stored pos+1; 0 = empty slot */
+    size_t det_samples;
+    size_t det_run;
+    int64_t det_prevd;
+    size_t det_previ;
+    int det_have_prev;
+};
+#define LZM_STREAM_DET_BITS 16u
+#define LZM_STREAM_DET_SIZE (1u << LZM_STREAM_DET_BITS)
+#define LZM_STREAM_DET_MIN_SAMPLES 2048u
+static uint64_t lzm_stream_hash8(const uint8_t *p) {
+    uint64_t x;
+    memcpy(&x, p, 8);
+    x ^= x >> 33; x *= 0xff51afd7ed558ccdULL;
+    x ^= x >> 33; x *= 0xc4ceb9fe1a85ec53ULL;
+    x ^= x >> 33;
+    return x;
+}
+static size_t lzm_stream_seg_for(size_t window) {
+    size_t s = (window / 2u + (size_t)LZMESH_MT_SNAP - 1u)
+        / (size_t)LZMESH_MT_SNAP * (size_t)LZMESH_MT_SNAP;
+    if (s < (size_t)LZMESH_MT_SNAP)
+        s = (size_t)LZMESH_MT_SNAP;
+    if (s > (size_t)LZMESH_MT_CHUNK_MAX)
+        s = (size_t)LZMESH_MT_CHUNK_MAX;
+    return s;
+}
+static size_t lzm_stream_layout(size_t window, unsigned flags,
+                                size_t *seg_out,
+                                size_t *stage_out) {
+    size_t seg = lzm_stream_seg_for(window);
+    size_t stage = lzmesh_mt_cap0(seg);
+    size_t wr = (window + 15u) & ~(size_t)15u;
+    size_t det = (flags & LZMESH_STREAM_FLAG_REFUSE_FAR_LOSS)
+        ? (size_t)LZM_STREAM_DET_SIZE * 16u : 0u;
+    if (seg_out != NULL) *seg_out = seg;
+    if (stage_out != NULL) *stage_out = stage;
+    return (size_t)LZM_STREAM_HDR_RESERVE + wr + seg + stage + det;
+}
+static int lzm_stream_args_ok(int level, size_t window,
+                              unsigned flags) {
+    if (!lzmesh_u1_level_ok(level))
+        return 0;
+    if (window < LZMESH_STREAM_WINDOW_MIN
+        || window > LZMESH_STREAM_WINDOW_MAX)
+        return 0;
+    if (flags & ~LZMESH_STREAM_FLAG_REFUSE_FAR_LOSS)
+        return 0;
+    return 1;
+}
+size_t lzmesh_stream_encode_ctx_size(int level, size_t window,
+                                     unsigned flags) {
+    if (!lzm_stream_args_ok(level, window, flags))
+        return 0u;
+    return lzm_stream_layout(window, flags, NULL, NULL);
+}
+int lzmesh_stream_encode_init(lzmesh_stream_ctx_t *ctx,
+                              size_t ctx_size, int level,
+                              size_t window, unsigned flags) {
+    size_t seg, stage_cap, wr;
+    uint8_t *base;
+    if (ctx == NULL)
+        return 0;
+    if (((uintptr_t)ctx & 15u) != 0u)
+        return 0;
+    if (!lzm_stream_args_ok(level, window, flags))
+        return 0;
+    if (ctx_size < lzm_stream_layout(window, flags, &seg, &stage_cap))
+        return 0;
+    memset(ctx, 0, sizeof(*ctx));
+    ctx->magic = LZM_STREAM_MAGIC;
+    ctx->level_full = (uint32_t)level;
+    ctx->level_bare = lzmesh_u1_strip(level);
+    ctx->flags = flags;
+    ctx->window = window;
+    ctx->seg_size = seg;
+    ctx->stage_cap = stage_cap;
+    wr = (window + 15u) & ~(size_t)15u;
+    base = (uint8_t *)ctx;
+    ctx->hist = base + LZM_STREAM_HDR_RESERVE;
+    ctx->seg = ctx->hist + wr;
+    ctx->stage = ctx->seg + seg;
+    if (flags & LZMESH_STREAM_FLAG_REFUSE_FAR_LOSS) {
+        ctx->det_hash = (uint64_t *)(ctx->stage + stage_cap);
+        ctx->det_pos = ctx->det_hash + LZM_STREAM_DET_SIZE;
+        memset(ctx->det_hash, 0,
+               (size_t)LZM_STREAM_DET_SIZE * 16u);
+        ctx->det_prevd = -1;
+    }
+    return 1;
+}
+static int lzm_stream_valid(const lzmesh_stream_ctx_t *ctx) {
+    return ctx != NULL && ctx->magic == LZM_STREAM_MAGIC;
+}
+static size_t lzm_stream_fail(lzmesh_stream_ctx_t *ctx, int err) {
+    if (ctx->error == LZMESH_STREAM_ERR_NONE)
+        ctx->error = err;
+    return (size_t)-1;
+}
+/* Drain staged segment bytes into dst; returns bytes copied. */
+static size_t lzm_stream_drain(lzmesh_stream_ctx_t *c,
+                               uint8_t *dst, size_t cap) {
+    size_t avail = c->staged_len - c->staged_off;
+    size_t n = avail < cap ? avail : cap;
+    if (n != 0u)
+        memcpy(dst, c->stage + c->staged_off, n);
+    c->staged_off += n;
+    if (c->staged_off >= c->staged_len) {
+        c->staged_len = 0u;
+        c->staged_off = 0u;
+    }
+    return n;
+}
+/* Encode ctx->seg[0..seg_len] (seg_len>0) into staging (END
+ * stripped), roll history, reset seg_len. Returns 1 ok, 0 fail. */
+static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
+    size_t w = 0u;
+    size_t prime = 0u;
+    if (c->seg_index != 0u) {
+        size_t pmax = lzmesh_mt_prime_cap(c->level_bare, c->seg_size);
+        prime = c->hist_len < pmax ? c->hist_len : pmax;
+    }
+    /* RAMAPI far-loss scan (flag-gated): sample every 16th
+     * global position; a hit is "far" when its latest previous
+     * occurrence is beyond this segment's encoder reach
+     * (prime + offset-in-segment). Consecutive far hits at the
+     * same distance mark a long lost repeat (run). Refuse when
+     * cumulative run-rate over hit-samples exceeds 1% with at
+     * least 2048 samples (measured separation in REPORT.md:
+     * loss shapes 0.016..0.74, no-loss shapes 0.000). Refusal
+     * sets the sticky error; the caller discards the stream. */
+    if (c->flags & LZMESH_STREAM_FLAG_REFUSE_FAR_LOSS) {
+        size_t start = (size_t)(c->total_in - c->seg_len);
+        size_t j = (16u - (start & 15u)) & 15u;
+        for (; j + 8u <= c->seg_len; j += 16u) {
+            size_t gpos = start + j;
+            uint64_t h = lzm_stream_hash8(c->seg + j);
+            size_t slot = (size_t)h & (LZM_STREAM_DET_SIZE - 1u);
+            int64_t d = -1;
+            if (c->det_pos[slot] != 0u && c->det_hash[slot] == h) {
+                size_t ppos = (size_t)c->det_pos[slot] - 1u;
+                c->det_samples++;
+                if (gpos - ppos > prime + j) {
+                    d = (int64_t)(gpos - ppos);
+                    if (c->det_have_prev && gpos == c->det_previ + 16u
+                        && d == c->det_prevd)
+                        c->det_run++;
+                }
+            }
+            c->det_prevd = d;
+            c->det_previ = gpos;
+            c->det_have_prev = 1;
+            c->det_hash[slot] = h;
+            c->det_pos[slot] = (uint64_t)gpos + 1u;
+        }
+        if (c->seg_index >= 1u
+            && c->det_samples >= LZM_STREAM_DET_MIN_SAMPLES
+            && c->det_run * 100u > c->det_samples) {
+            c->error = LZMESH_STREAM_ERR_FAR_LOSS;
+            return 0;
+        }
+    }
+    if (c->seg_index == 0u) {
+        w = lzmesh_encode_whole(c->stage, c->stage_cap, c->seg,
+                                c->seg_len, NULL, (int)c->level_full);
+    } else {
+        lzmesh_mt_nonfirst = 1;
+        lzmesh_mt_prime_len = prime;
+        if (c->level_bare == 0)
+            w = lzmesh_mt_e00_emit(c->stage, c->stage_cap, c->seg,
+                                   c->seg_len);
+        else
+            w = lzmesh_u37_build_xq(c->seg, c->seg_len, c->stage,
+                                    c->stage_cap, c->level_bare);
+        if (w == 0u)
+            w = p14_raw_emit(c->stage, c->stage_cap, c->seg, c->seg_len);
+        lzmesh_mt_nonfirst = 0;
+        lzmesh_mt_prime_len = 0u;
+    }
+    if (w == 0u || w > c->stage_cap
+        || c->stage[w - 1u] != (uint8_t)LZMESH_U1_TAG_END)
+        return 0;
+    c->staged_len = w - 1u; /* strip END; one final END at finish */
+    c->staged_off = 0u;
+    /* Roll history: keep the last window bytes of (hist ++ seg).
+     * History is right-aligned: valid bytes end at hist+window. */
+    {
+        size_t sl = c->seg_len, hl = c->hist_len, W = c->window;
+        if (sl >= W) {
+            memcpy(c->hist + (W - W), c->seg + (sl - W), W);
+            c->hist_len = W;
+        } else {
+            size_t nh = hl + sl;
+            if (nh > W) {
+                size_t drop = nh - W;
+                memmove(c->hist + (W - hl + drop - sl), c->hist + W - hl,
+                        hl - drop);
+                memcpy(c->hist + W - sl, c->seg, sl);
+                c->hist_len = W;
+            } else {
+                memmove(c->hist + W - nh, c->hist + W - hl, hl);
+                memcpy(c->hist + W - sl, c->seg, sl);
+                c->hist_len = nh;
+            }
+        }
+    }
+    c->seg_len = 0u;
+    c->seg_index++;
+    return 1;
+}
+size_t lzmesh_stream_encode_update(lzmesh_stream_ctx_t *ctx,
+                                   uint8_t *dst, size_t dst_capacity,
+                                   const uint8_t *src, size_t src_len,
+                                   size_t *consumed_out) {
+    size_t out = 0u;
+    size_t consumed = 0u;
+    if (!lzm_stream_valid(ctx))
+        return (size_t)-1;
+    if (ctx->error != LZMESH_STREAM_ERR_NONE)
+        return (size_t)-1;
+    if (ctx->finished)
+        return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_STATE);
+    if (src == NULL && src_len != 0u)
+        return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
+    if (dst == NULL && dst_capacity != 0u)
+        return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
+    /* Drain staged output first; if it cannot drain, consume no
+     * new input (previous input stays buffered in the ctx). */
+    out += lzm_stream_drain(ctx, dst, dst_capacity);
+    if (ctx->staged_len != 0u) {
+        if (consumed_out != NULL) *consumed_out = 0u;
+        return out;
+    }
+    while (src_len != 0u) {
+        size_t need = ctx->seg_size - ctx->seg_len;
+        size_t take = need < src_len ? need : src_len;
+        memcpy(ctx->seg + ctx->seg_len, src, take);
+        ctx->seg_len += take;
+        ctx->total_in += take;
+        consumed += take;
+        src += take;
+        src_len -= take;
+        if (ctx->seg_len == ctx->seg_size) {
+            if (!lzm_stream_encode_segment(ctx)) {
+                if (consumed_out != NULL) *consumed_out = consumed;
+                return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_INTERNAL);
+            }
+            out += lzm_stream_drain(ctx,
+                                    dst != NULL ? dst + out : NULL,
+                                    dst_capacity - out);
+            if (ctx->staged_len != 0u)
+                break; /* dst full; rest of src unconsumed */
+        }
+    }
+    if (consumed_out != NULL) *consumed_out = consumed;
+    return out;
+}
+size_t lzmesh_stream_encode_finish(lzmesh_stream_ctx_t *ctx,
+                                   uint8_t *dst, size_t dst_capacity) {
+    size_t out = 0u;
+    if (!lzm_stream_valid(ctx))
+        return (size_t)-1;
+    if (ctx->error != LZMESH_STREAM_ERR_NONE)
+        return (size_t)-1;
+    if (dst == NULL && dst_capacity != 0u)
+        return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
+    if (ctx->done)
+        return 0u;
+    out += lzm_stream_drain(ctx, dst, dst_capacity);
+    if (ctx->staged_len != 0u)
+        return out;
+    if (!ctx->finished) {
+        ctx->finished = 1;
+        if (ctx->seg_len != 0u) {
+            if (!lzm_stream_encode_segment(ctx))
+                return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_INTERNAL);
+            /* Arm END now: the staged bytes drain before it (the
+             * END write below is reached only once staged is
+             * empty), possibly over several finish calls. */
+            ctx->pending_end = 1;
+            out += lzm_stream_drain(ctx,
+                                    dst != NULL ? dst + out : NULL,
+                                    dst_capacity - out);
+            if (ctx->staged_len != 0u)
+                return out;
+        } else {
+            ctx->pending_end = 1;
+        }
+    }
+    if (ctx->pending_end && out < dst_capacity) {
+        dst[out++] = (uint8_t)LZMESH_U1_TAG_END;
+        ctx->pending_end = 0;
+        ctx->done = 1;
+    }
+    return out;
+}
+size_t lzmesh_stream_encode_pending(const lzmesh_stream_ctx_t *ctx) {
+    if (!lzm_stream_valid(ctx))
+        return 0u;
+    return (ctx->staged_len - ctx->staged_off)
+        + (ctx->pending_end ? 1u : 0u);
+}
+int lzmesh_stream_encode_error(const lzmesh_stream_ctx_t *ctx) {
+    if (!lzm_stream_valid(ctx))
+        return LZMESH_STREAM_ERR_ARG;
+    return ctx->error;
+}
+int lzmesh_stream_encode_done(const lzmesh_stream_ctx_t *ctx) {
+    return lzm_stream_valid(ctx) && ctx->done;
 }
 
 size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
