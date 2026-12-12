@@ -3290,13 +3290,18 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  * its produced length (requested bytes = lens, not caps).
  * Scratch: the stock encoder ignores the public
  * scratch buffer, so workers pass none; per-chunk transient is
- * bounded by the geometry caps plus the worker budget clamp in
- * the wrapper (~37B/chunk byte + 5B/prime byte per worker).
+ * bounded by the geometry caps, the sizing guard in the wrapper
+ * (~37B/chunk byte + 5B/prime byte per worker, stitch path), and
+ * the RAMWORKCLAMP transient budget on the chunked path (64MiB of
+ * modeled per-worker build bound by default; see
+ * lzmesh_mt_budget_capw).
  * Test hooks (env, read per encode; unset in production):
  *   LZMESH_MT_DISABLE=1    force whole-stream path
  *   LZMESH_MT_CHUNK=<n>    force chunk size (forces chunked path
  *                          below 8MiB too; test/bench use only)
  *   LZMESH_MT_WORKERS=<n>  force worker count (clamped 1..8)
+ *   LZMESH_MT_WORK_BUDGET=<bytes> chunked transient budget;
+ *                          0 disables the clamp (speed)
  *   LZMESH_MT_THRESHOLD=<n> per-encode threshold override (bytes)
  *   LZMESH_MT_CHUNK_MIN=<n> chunk floor override (bytes)
  *   LZMESH_MT_SLOTS_DIV=<n> streaming ring slot divisor (RAMSTAGERING)
@@ -3427,6 +3432,58 @@ static size_t lzmesh_mt_slots_divisor(void) {
     if (e != 0u)
         return e > 1024u ? 1024u : (size_t)e;
     return (size_t)LZMESH_MT_SLOTS_DIV_DEFAULT;
+}
+/* RAMWORKCLAMP (ramHWM R3): default MT chunked transient budget.
+ * Effective chunked workers = min(requested/default/ex-cap,
+ * floor(budget / per-worker build bound)), floored at 1. The
+ * per-worker bound is lzm_build_bound(chunk, prime_cap, level)
+ * (S4 section below): the affine A*chunk + B + Aprime*prime fit
+ * calibrated over the perfRAM1 corpus classes, so one conservative
+ * model covers every shape at this geometry, not a per-shape slope.
+ * At the default geometry (chunk 2MiB, prime 2MiB at 8-64MiB) the
+ * bound is e01 24.2MiB, e05 12.3MiB, e09 21.2MiB per worker, so a
+ * 64MiB budget caps workers at 2/5/3 (vs the measured w8 peaks of
+ * 193/72/209MiB at words16MiB; ramHWM §2). The budget covers build
+ * transient only; output staging (ring slots + spill, bounded by
+ * sumcaps) and TLS memo retention sit outside it. Deterministic:
+ * chunk/prime are geometry f(n, level, path) and level is the
+ * caller's; no load or environment probing. Env override (bytes,
+ * MT_THRESHOLD style): LZMESH_MT_WORK_BUDGET unset = 64MiB default,
+ * =0 disables the clamp (embedders preferring speed; the sizing
+ * guard above still applies), invalid reads as unset. The stitch
+ * path is intentionally not budget-clamped: its peak is dominated
+ * by shared merged-arm copies, not per-worker builds (ramHWM §3),
+ * and it keeps the sizing guard unchanged. */
+#define LZMESH_MT_WORK_BUDGET_DEF ((size_t)64u << 20)
+static size_t lzm_build_bound(size_t cl, size_t prime, int level_bare);
+static size_t lzmesh_mt_work_budget(void) {
+    const char *e = getenv("LZMESH_MT_WORK_BUDGET");
+    char *end = NULL;
+    unsigned long long v;
+    if (e == NULL || *e == '\0')
+        return (size_t)LZMESH_MT_WORK_BUDGET_DEF;
+    errno = 0;
+    v = strtoull(e, &end, 10);
+    if (errno == ERANGE || end == e || *end != '\0')
+        return (size_t)LZMESH_MT_WORK_BUDGET_DEF; /* invalid = unset */
+    return (size_t)v; /* 0 disables */
+}
+/* Worker cap from the transient budget; >= LZMESH_MT_WORKERS_MAX
+ * means unclamped (disabled, e00 alloc-free builds, or tiny est). */
+static unsigned lzmesh_mt_budget_capw(int level_bare, size_t chunk) {
+    size_t budget = lzmesh_mt_work_budget();
+    size_t est, capw;
+    if (budget == 0u)
+        return (unsigned)LZMESH_MT_WORKERS_MAX;
+    est = lzm_build_bound(chunk, lzmesh_mt_prime_cap(level_bare, chunk),
+                          level_bare);
+    if (est == 0u)
+        return (unsigned)LZMESH_MT_WORKERS_MAX;
+    capw = budget / est;
+    if (capw < 1u)
+        capw = 1u;
+    return capw > (size_t)LZMESH_MT_WORKERS_MAX
+        ? (unsigned)LZMESH_MT_WORKERS_MAX : (unsigned)capw;
 }
 
 /* READJ4: chunk start offset (chunk0 special length, see job). */
@@ -5833,6 +5890,16 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                                        NULL, level);
     }
     {
+        /* RAMWORKCLAMP: budget-clamp chunked workers. The stitch
+         * attempt above intentionally keeps the guard-clamped
+         * count; a stitch decline lands here and is clamped like
+         * any chunked encode. Ex-cap/env/default choice above is
+         * the request this caps (min semantics, bytes unchanged). */
+        unsigned capw = lzmesh_mt_budget_capw(level_bare, chunk);
+        if ((unsigned)workers > capw)
+            workers = capw < 1u ? 1 : (int)capw;
+    }
+    {
         size_t cw = lzmesh_mt_encode_chunked(dst, dst_capacity, src,
                                             src_size, level, level_bare,
                                             chunk, chunk0, workers,
@@ -6112,7 +6179,7 @@ static unsigned lzm_eff_workers(int level_bare, size_t chunk,
         : ew > (unsigned long long)LZMESH_MT_WORKERS_MAX
             ? (unsigned)LZMESH_MT_WORKERS_MAX
             : (unsigned)ew;
-    size_t prime_worst, est, capw;
+    unsigned capw;
     int pool;
     if (workers < 1u) workers = 1u;
     if (max_workers != 0u) {
@@ -6122,12 +6189,12 @@ static unsigned lzm_eff_workers(int level_bare, size_t chunk,
     }
     pool = lzmesh_mt_perf_workers();
     if (pool >= 1 && workers > (unsigned)pool) workers = (unsigned)pool;
-    prime_worst = lzmesh_mt_prime_cap(level_bare, chunk);
-    est = chunk * 37u + prime_worst * 5u;
-    capw = est != 0u ? (size_t)LZMESH_MT_TRANSIENT_BUDGET / est
-                     : (size_t)LZMESH_MT_WORKERS_MAX;
-    if (capw < 1u) capw = 1u;
-    if ((size_t)workers > capw) workers = (unsigned)capw;
+    /* RAMWORKCLAMP: mirror the dispatch budget clamp so the query
+     * bound sizes the clamped schedule, not the requested one. A
+     * disabled budget (env =0) restores the requested count here
+     * exactly as in dispatch. */
+    capw = lzmesh_mt_budget_capw(level_bare, chunk);
+    if (workers > capw) workers = capw < 1u ? 1u : capw;
     return workers;
 }
 static size_t lzm_chunked_bound(size_t n, int level_bare, size_t chunk,
