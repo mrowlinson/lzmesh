@@ -4,6 +4,14 @@ Baseline landed 2026-09-28 (lane p1-bench). RELEASE-CHECKLIST gate 7
 inputs are recorded below; the gate verdict itself stays with the
 coordinator.
 
+Record note (1.0.6): every table below is a dated record on its
+named tree (2026-09-28 baseline, P9 Air pins) — pre-pivot history,
+not current-tip standings. Current-tip single-thread speed vs
+Apple: TBD (no 1.0.6 gated matrix in tree yet). Known current trade:
+pool-fragment e05/e09 whole-route encoding costs ST speed vs the
+chunked route to meet the size gate (readj12 `57cbbdf6e`: ~4.4x e05
+/ ~3.5x e09 at 16 MiB; see `../README.md`).
+
 ## Method (O5 settled: in-process timing)
 
 - Harness: `bench/bench.c`, linked against `liblzmesh.a`, times

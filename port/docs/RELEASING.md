@@ -24,6 +24,9 @@ gate 6 (fuzzers unwired), gate 7 (no perf data), gate 8 (audit), gate
 
 Coordinator provides:
 
+- Current tree version: 1.0.6 via `LZMESH_VERSION_*` in
+  `include/lzmesh.h` (header is the source of truth; `X.Y.Z` scheme
+  in use). Publication identity under this heading stays OPEN:
 - OPEN: version number and versioning scheme (e.g. semver — scheme
   itself undecided; nothing in the allowed reads mandates one).
 - OPEN: tag name derived from the version (e.g. `vX.Y.Z` — convention

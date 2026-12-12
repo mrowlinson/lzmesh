@@ -53,7 +53,11 @@ make full       # full 77-seed tier, ORACLE_LIB selects Apple build
 ```
 
 Baselines below are the 2026-09-19 candidate record (evidence not
-shipped in this tree; re-run on this tree planned):
+shipped in this tree; re-run on this tree planned). They predate the
+current release gates — encoded size <= Apple per file plus
+identical extraction under both decoders (see `README.md`
+## Correctness gates (current); census-v2 at `7afc21cf3`: 564 cells,
+0 violations/failures). Historical baselines:
 
 - `make unit` green baseline (decoder-complete candidate 2026-09-19):
   35/35 binaries exit 0; 950 PASS + 6 XPASS + 13 XFAIL + 0 FAIL.
@@ -64,10 +68,12 @@ shipped in this tree; re-run on this tree planned):
   CROSS_FAIL / ROUNDTRIP_FAIL = breakage, stop.
 - 4-selector smoke (`--selectors e00,e01,e05,e09`, same tier): PASS,
   4928 cells, buckets EMPTY — decoder-fix domains at battery level.
-- `make full` verdict is FAIL on ENC_DIFF buckets only (encoder OPEN,
-  encbatt-owned, ~3,957 diffs); gates publish per
-  RELEASE-CHECKLIST.md (two Apple builds) once the encoder lands.
-  Zero decoder buckets anywhere is the decoder gate.
+- `make full` historical framing (candidate era): FAIL on ENC_DIFF
+  buckets only (encoder OPEN, encbatt-owned, ~3,957 diffs). Superseded:
+  under current gates an ENC_DIFF cell passes when its size is
+  <= Apple's and extraction is identical under both decoders; gates
+  publish per RELEASE-CHECKLIST.md (two Apple builds). Zero decoder
+  buckets anywhere remains the decoder gate.
 
 ## port_cli contract
 

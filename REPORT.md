@@ -1,134 +1,80 @@
-# READJ12 — census-v2 violation classes fix (11 cells)
+# DOCSFIX — stale public docs corrected to current gates (1.0.6)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj12/wt/r`, branch
-  `lanes/readj12` off tip `93ec070bc`. Scratch:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj12/tmp-api-tmp/r12sc/`
-  (TMPDIR there; no `/tmp`, no repo `tmp/`).
-- Gates: census-v2 (564 cells, batch_driver `--full` vs live Apple) viols
-  11->0 + dual/full clean; make test green; perf ABBA documented per class.
-- Inputs regenerated with parent's deterministic generators
-  (`run_census2.py`): 115/115 generated inputs byte-identical to parent
-  (`finalcensus2/inputs`, sha256 checked). Tip driver reproduced parent
-  summary exactly: 11 viols, every plen/alen matches `summary.json`.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/docsfix/wt/r`,
+  branch `lanes/docsfix` off `7afc21cf3`. Docs commit `49b621eda`.
+- Current gates stated everywhere: (1) encoded size <= Apple per
+  file/level, (2) extraction identical under both decoders.
+  Evidence: census-v2 at `7afc21cf3` — 564 cells, viols 0,
+  dualfail 0, fullfail 0 (`summary-v2-final.json`; harness
+  `run_census2.py` + `batch_driver` in lane evidence at
+  `/Volumes/NVME/lzmesh-cleanroom-ws/evidence/lane-reports/`,
+  not shipped in tree — noted in docs).
+- Gates run: grep sweep clean (remaining byte-identity hits are
+  historical/R28-scoped or corpus self-checks); `make test`
+  ROOT-TEST-GREEN (BUILDDIR scratch); `export.sh 49b621eda`
+  exit 0, 142 files, tree-sha256
+  `4525fa6036572be87688b9f63d93a55f9bdf0fc505c33c17fff87e77d5591631`.
 
-## Result (numbers first)
+## Per-file claim fixes (23 stale claims, 11 files)
 
-- Census-v2 full: **viols 11 -> 0**, dualfail 0, fullfail 0, cells grew
-  vs tip **0**, shrank 78, same 482. New viols **0**.
-- `make test`: **ROOT-TEST-GREEN** (1481 PASS; one pin conversion, below).
-- Determinism: workers 1 vs 8 portenc identical 48/48 subset cells.
-  ASan+UBSan subset (48 cells): clean, 0 viols.
-- Perf ABBA (7-9 rounds rotating, median port_enc ns/cell): runs stitch
-  **0.42-0.58x tip** (faster); pool whole-route **4.4x/3.5x** ST trade
-  (documented, readj4/7 style); sparse-e00 **+10%** (8.2 vs 7.5 ms @8MiB,
-  u35 keep-best cost); neighbors (words/mixed/inc/dense4) within ~±3%.
+1. `port/README.md` (8): title "bit-exact" claim; intro "proven by
+   encode byte-identity … 15792 … no cross-decoder battery";
+   "Byte-exactness claim 15792/15792" present-tense section; tier
+   list (full/holdout/fresh/large/WA/waraw) present tense;
+   fresh-slice NOT-covered framing; perf tables reading as current
+   standings (now framed R28/R27-tip records, current-tip vs Apple
+   TBD); byte note 9/12 present tense (now R27/R28-scoped); PGO
+   byte-identity present tense (now R28 past record). New current
+   section states both gates, census-v2 564/0/0/0 + harness note,
+   pool e05/e09 whole-route trade (71.5 vs 15.7 ms e05, 71.8 vs
+   20.8 ms e09 @16MiB ≈4.4x/3.5x, readj12 `57cbbdf6e`), ST-vs-Apple
+   TBD; 15792 battery moved under "Historical: 1.0.5-era (pre-pivot)".
+2. `port/CHANGELOG.md` (3): "versioning OPEN, no version claimed"
+   framing → header-macro truth (1.0.6); [Unreleased] Tier-A
+   byte-exact framing → pivot note (history, not tip claim); added
+   [1.0.6] 2026-12-11 entry (gates pivot, census-v2, RAM merges
+   perfRAM1–11/perfS4/prevdisp, MT stitch perfRAM10/11 + perfST1,
+   cleanliness ccimpldead/ccimplsafety/ccdupdec/ccdupenc/
+   ccimplineff/cchyg1/cchyg2/cctests/ccfix1–3, readj3–12 census
+   fixes; pool + sparse trades sourced, ST-vs-Apple TBD) with
+   commit refs. Older dated entries left as history.
+3. `port/BUILD.md` (2): 2026-09-19 baselines framed historical +
+   current gates pointer; `make full` FAIL-on-ENC_DIFF present
+   framing superseded (ENC_DIFF passes when <=Apple + dual-decode).
+4. `port/RELEASE-CHECKLIST.md` (2): gate 4 zero-divergence /
+   findings-empty → size+dual-decode gates (ENC_DIFF rows may pass);
+   gate 5 zero-tolerance/findings-empty → same gates + census-v2.
+5. `port/docs/API.md` (1): `LZMESH_VERSION_*` block 1.0.5 → 1.0.6.
+6. `port/docs/BUILD.md` (2): "until lanes land make fails" →
+   sources present, version 1.0.6; `make unit` "(35 tests)" count
+   dropped (unverified at tip).
+7. `port/docs/TESTING.md` (1): verdict "any divergence row blocks"
+   → size-violation/dual-decode blockers + census-v2 evidence;
+   old rule marked superseded pre-pivot.
+8. `port/docs/PERF.md` (1): record note — tables are dated
+   pre-pivot records, current-tip ST-vs-Apple TBD, pool trade cited.
+9. `port/docs/RELEASING.md` (1): current version 1.0.6 (header)
+   stated; publication identity items remain OPEN as before.
+10. `port/docs/README.md` (1): "(stub until lanes land)" → header
+    is live API at 1.0.6.
+11. `port/docs/SPEC-S9CR.md` (1): framing note — 2026-09-22
+    pre-pivot spec record; byte-identity clauses describe that
+    program, current gates per README. Clauses themselves untouched.
 
-## Per-class diagnosis + fix
+Checked, no change needed: `port/bench/README.md` (`--check`
+byte-identity is corpus self-consistency, still true);
+`port/docs/CLEANROOM-LOG.md` (append-only history, no present-tense
+claim); `port/docs/DERIVATION.md` (no byte/version claims found).
 
-### runs (7 cells: 8388608-e09 +172, 8388609 +182/+184/+184, 16MiB +246/+399/+399) — FIXED (stitch)
+## Out of scope, flagged (not edited)
 
-- Diagnosis: `LZMESH_MT_DISABLE=1` (whole) <= Apple on all runs cells
-  (Δ 0/-1); forced chunk4m loses +75..+187B (chunk restart cost).
-  `LZMESH_MT_STITCH=1` fixed 16MiB + 8388608-e09 but 8388609 stayed at
-  chunked bytes: stitch trace shows ci=4 (cl=1 tail chunk) never parses
-  (`lzmesh_r10_parse_chunk` declines `cl<4`) -> whole stitch declines
-  -> stock chunked fallback. Chunked loss = per-chunk block/Huffman
-  restart + cross-boundary run re-emission (~100B/chunk).
-- Fix (2 parts, both gated):
-  1. Stitch tail merge: final chunk `cl<4096` merges into previous
-     chunk in `lzmesh_mt_encode_stitch` setup (was: decline-all).
-     Env-stitch alone now fixes 8388609-e05 (1069 <= 1070).
-  2. Run-heavy detector `lzmesh_mt_run_heavy` (cls=5 in geometry2,
-     e01/e05/e09): ~4096 sampled probes, forward same-byte run >=64
-     (byte 0 excluded), fires at >50%. Census scan >=8MiB: runs
-     99-100%, every other class 0%. Dispatch un-routes cls=5 to
-     stitch (`stitch_want`, like cls=1); stitch decline -> whole.
-- Result: 16MiB e01 -341 (beats whole Δ0), e05/e09 Δ0; 8388609
-  e01 -79, e05/e09 -1; 8388608-e09 -1. Perf: stitch MT beats tip
-  chunked MT (0.42-0.58x enc ns); whole-ST would be 3-6x tip.
+- `port/include/lzmesh.h` comment block (lines 33–42) still narrates
+  "Release version 1.0.5 … every previously-gated cell is
+  byte-identical" while macros read 1.0.6. Code file — docs-only
+  brief; parent may want a comment-only follow-up.
+- WT-root `README.md` / `RELEASE-NOTES.md` carry the same 1.0.5
+  byte-exact headline; outside `port/` scope of this lane.
+- `port/DECISIONS.md`, `port/WAVES.md`: historical logs, not in
+  brief file list; left intact.
 
-### pool (2 cells: 16MiB e05 +17983, e09 +15148) — ROUTED (whole)
-
-- Diagnosis: 64x4KiB fragments in random order. No single lag reaches
-  the long-period screen (lag equality ~1/64 fragment repeats), so
-  cls=0 chunked; chunk-local parse + prime window cannot reach
-  fragment matches at multi-MiB distances. Stitch only extends the
-  last match across boundaries: still +16807/+13891. Whole-stream:
-  -5465/-8940 vs Apple. e01 chunked beats Apple by 682KiB (kept).
-- Fix: fragment-pool detector `lzmesh_mt_pool_frag` (cls=4,
-  e05/e09 only, in geometry2 after long-period): sampled 32B windows
-  (stride 4096, >=8 distinct bytes) repeating an earlier sampled
-  window at dist >=1MiB (first occurrence kept), fires at >=75% of
-  >=1024 eligible, early-reject <50% after 1024 (scan cost ~0).
-  Census scan: pool 92%; periodic/longrep (88-98%) return in earlier
-  detectors; all other >=8MiB classes <=2% or ineligible
-  (sparse/runs windows <8 distinct bytes). Zero FP on census-v2.
-- Result: e05 -5467, e09 -8942 (whole route). Perf trade: whole-ST
-  72ms vs chunked-MT 16ms @16MiB e05 (4.4x) — size gate wins,
-  readj4/7 precedent. e01 stays chunked MT (win kept).
-
-### sparse (1 cell: 8388608 e00 +5) — FIXED (u35 keep-best)
-
-- Diagnosis (hypothesis corrected: NOT chunk framing — whole-stream
-  also +5, block ds schedules identical port vs Apple, 136 blocks):
-  16 blocks differ by Δfo ±1..2 (first diff at the fo header byte).
-  Parsed blk11 tables (python lane parser): symbol seqs identical;
-  Apple lit multiset {(1,1),(6,16),(7,32)} vs tip
-  {(1,1),(5,1),(6,13),(7,34)} (unsym=49 -> pr3_exact10 arm).
-  `lzmesh_u35_tryq` took a single desc-dealt table: no asc flip, no
-  qfloor candidates (readj6 covered only the g1/p16 twins).
-- Fix: keep-best in `lzmesh_u35_tryq` (mirrors READJ6): stock-desc
-  (exact stock finish via extracted `lzmesh_u35_tryq_finish`, stock
-  hard-decline semantics preserved) + asc flip + pr3-arm qfloor
-  desc/asc, scored by exact tot_b=fo+11, strictly-smaller replaces.
-  blk11 winner is the asc flip (fo 7917 = Apple). Never grows vs
-  stock by construction. Cost: +10% ST e00 on sparse-like blocks
-  (extra finishes; absolute +0.8ms @8MiB).
-- Result: 8388608-e00 +5 -> **-33**; neighbors improve too
-  (8388607 -5->-35, 8388609 -1->-39).
-
-### mixed (1 cell: 16385 e01 +1) — FIXED (core exhaustive ≤64)
-
-- Diagnosis: single COMP block; footer counts/modes and dist-RAW
-  region identical to Apple; parsed tables: seqs equal all streams.
-  tok multiset tip {(2,2),(3,1),(4,3),(5,2),(6,2),(7,5),(8,6),(9,16)}
-  (pr3 PM@10, maxlen 9) vs Apple maxlen-8 multiset; len/dist: tip
-  desc-deal, Apple asc-deal. 3 HUF streams -> coordinate descent
-  (3 passes) stuck at local optimum: each flip alone doesn't pay,
-  combined flip pays 1B (lane2 183->182).
-- Fix: shared `lzmesh_huf_select_core` exhaustive search whenever
-  combo product <=64 (was nhuf<=2 only; cap keeps MT neighbors at
-  tip perf — words-16MiB-e05 back to 1.001x after detector trim).
-  Strictly-smaller replaces: fo never grows vs stock-desc.
-- Result: mixed-16385-e01 9793 -> **9792** (= Apple).
-
-## Gates run
-
-- Census-v2 full (564 rows incl. duplicate inc-16MiB tag rows x4,
-  batch_driver `--full`, live Apple): tip 11 viols (parent-exact)
-  -> new **0 viols, 0 dualfail, 0 fullfail, grew 0**.
-- `make test` (BUILDDIR=scratch): ROOT-TEST-GREEN. One pin:
-  `xqual fire-e00` pin== -> pin<= (u35 keep-best shrink
-  3544581->3544567, roundtrip-checked; READJ8 precedent in-file).
-- Perf ABBA medians (port_enc ns/cell, tip -> new):
-  runs-16MiB-e05 18.4ms -> 10.7ms (0.58x);
-  runs-8388609-e05 18.3ms -> 7.7ms (0.42x);
-  pool-16MiB-e05 15.7ms -> 71.5ms (4.57x, whole-ST route);
-  pool-16MiB-e09 20.8ms -> 71.8ms (3.46x);
-  sparse-8388608-e00 7.5ms -> 8.4ms (1.10x, u35 candidates);
-  mixed-16385-e01 137us -> 138us (1.01x);
-  words-16MiB-e05 1.00x, mixed-16MiB-e05 ~0.99-1.04x,
-  inc-16MiB-e05 0.98x, dense4-16MiB-e05 0.99x.
-- Determinism (workers 1 vs 8, encdump portenc): 48/48 identical.
-  ASan+UBSan subset: clean.
-
-## Files changed
-
-- `port/src/lzmesh_enc.c`: pool/run detectors (cls=4/5), stitch
-  tail merge, u35 keep-best (+finish helper), core exhaustive ≤64.
-- `port/tests/unit/test_wa104_xqual.c`: fire-e00 pin== -> pin<=.
-
-No decoder/API changes. No stitch architecture redesign (decline
-conditions only). Scope: encoder emit/dispatch only.
-
-READJ12DONE classes=runs:fixed(stitch+tailmerge),pool:routed(whole-e05/e09),sparse:fixed(u35-keepbest),mixed:fixed(exhaustive64) viols=11->0 newviols=0 perf=runs-faster-stitch,pool-whole4.4x-trade,sparse-e00+10pct,neighbors-flat
+DOCSFIXDONE files=11 stale_claims_fixed=23 export_ok=yes
