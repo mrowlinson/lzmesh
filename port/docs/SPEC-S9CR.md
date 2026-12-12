@@ -4,6 +4,7 @@
 - Status: codec H3/H4/H5 flipped (V523, 6 flips). H9 accept-closed (V524, open 0). Publish GO P808 (H3/H2/B1/P0 MET + B5 dropped vestigial).
 - Old caps DEAD: 3/4096, 4/65536, 5/1048576-as-stated. Superseded by CR-H3-01..03.
 - Normative = SHALL. Informative = notes + owed. Port SHALL satisfy all CR clauses; owed items SHALL NOT gate port.
+- Note (1.0.6): this draft is the pre-pivot spec record (2026-09-22). Its byte-identity clauses and proofs describe that program; current release gates are encoded size <= Apple plus identical extraction under both decoders (see `../README.md`).
 
 ## CR-H3 enc-take (e00 COMP-bed, oracle==port)
 

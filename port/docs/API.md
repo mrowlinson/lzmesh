@@ -79,8 +79,8 @@ only; decodes no entropy data.
 ```c
 #define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
-#define LZMESH_VERSION_PATCH 5
-#define LZMESH_VERSION_STRING "1.0.5"
+#define LZMESH_VERSION_PATCH 6
+#define LZMESH_VERSION_STRING "1.0.6"
 ```
 
 Release version for downstream feature-gating; the header is the

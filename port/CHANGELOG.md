@@ -3,11 +3,18 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Versioning scheme: OPEN — no versioning directive found in the allowed
-reads (KICKOFF-CLEANROOM.md names no scheme; DECISIONS.md records none).
-No version number or date is claimed below until the coordinator decides.
+Versioning: `X.Y.Z` in the `LZMESH_VERSION_*` macros in
+`include/lzmesh.h` (the header is the source of truth). Current
+release: [1.0.6] below.
 
 ## [Unreleased]
+
+Pivot note (1.0.6): the byte-exact program recorded in this section
+is pre-pivot history. The 1.0.6 encoder deliberately emits
+smaller-than-Apple bytes where it finds them, so byte-identity
+counts below (e.g. Tier-A 240/240) are not claimed at the 1.0.6 tip.
+Release gates are now: (1) encoded size <= Apple per input/level,
+(2) identical extraction under both decoders. See [1.0.6].
 
 ### Byte-exact line: Tier-A 193/240 -> 240/240 (2026-12-09)
 
@@ -134,6 +141,65 @@ parent gates on the merged tip. No version bump.
   identical (-O2 and -O0), units 58/58 exit 0,
   waraw size+invariant 672/672 PASS (local + MBP
   cross-host identical worst cell).
+
+## [1.0.6] - 2026-12-11
+
+Gate pivot plus RAM minimization, MT stitch, cleanliness passes, and
+census-v2 size fixes over 1.0.5 (`b72313bad`). Byte-identity with
+Apple is no longer the release gate: the encoder deliberately
+diverges where smaller. Current gates: (1) encoded size <= Apple
+per input/level, (2) identical extraction under both decoders
+(port bytes under Apple, Apple bytes under the port). Evidence at
+tip `7afc21cf3`: census-v2 564 cells, violations 0, dual-decode
+failures 0, full-decode failures 0 (`summary-v2-final.json`;
+harness `run_census2.py` + `batch_driver` kept with lane evidence,
+not shipped in this tree). The 15792-cell byte-exact battery in
+[1.0.5] and the [Unreleased] entries above are pre-pivot history.
+Version macros in `include/lzmesh.h` read 1.0.6.
+
+### Changed
+
+- Gates: byte-identity replaced by size + dual-decode (above).
+  Keep-best-by-size Huffman emit (readj3 `b8b6d7cda`, readj6
+  `7838db048`): candidate tables scored by exact emitted size,
+  strictly-smaller wins; never grows vs stock by construction.
+- RAM minimization (perfRAM line): retention/presize and bounded
+  state — perfRAM1 `ff902e0fa`, perfRAM2 `366870e6d`, perfRAM3
+  `262d8e6e8`, perfRAM4+5 `af8e6bf96` (16B token packing), perfRAM6
+  `f2e4c1ec1` (MT bounded ring), perfRAM7 `3bc33f03a` (bounded
+  landing scratch; cyclic prev[] reverted on perf), perfRAM8b
+  `97f25fe6d` (aliased segmented snapshots; dense toks0 retained
+  152.9MiB -> 0.04MiB), prev[] ring dispatch `6d79f328f`,
+  perfRAM9 `60006d851`. Caller-scratch exact-size API:
+  perfS4 `df43f4634`, overflow fix ccfix2 `202e16862`.
+- MT stitch: perfRAM10 `cc21fa564` (parallel parse + boundary
+  stitch, env-gated), perfRAM11 `93ec070bc` (parallel stitch
+  entropy; periodic and pool e01/e05 un-routed to chunked stitch).
+  ST hot-spot opts: perfST1 `6141f086f`.
+- Cleanliness/safety passes: ccimpldead `57a99eda8` (dead code),
+  ccimplsafety `7a3c7521b` (error-path hardening), ccdupdec
+  `78d01e73f` and ccdupenc `8265e55d8` (dedup), ccimplineff
+  `31edb975f` (inefficiency items), cchyg1 `b592c5726` and cchyg2
+  `088efc69a` (repo hygiene), cctests `04f756b56` (test harness;
+  byte-pin -> size-gate migration), ccfix1 `79060ee85`, ccfix3
+  `b6722fab0` (bench harness).
+- Census size fixes (readj line): readj3 `b8b6d7cda`, readj4
+  `030bb1fa1` (MT size violations), readj5 `ec356acd3`, readj6
+  `7838db048`, readj7 `3e1ff2b7b`, readj8 `ecbc25a36`, readj10
+  `4c3227832`, readj11 `95f2faf53`, readj12 `57cbbdf6e` merged
+  `7afc21cf3` (census-v2 classes: runs stitch tail-merge +
+  run-heavy detector, pool-frag whole-route e05/e09, sparse u35
+  keep-best, mixed core exhaustive <=64; viols 11 -> 0).
+
+### Notes
+
+- Known trade: pool-fragment e05/e09 whole-route encoding costs
+  single-thread speed vs chunked MT (readj12 measured ~4.4x e05 /
+  ~3.5x e09 at 16MiB; sparse e00 keep-best +10% ST at 8MiB). Size
+  gate wins in both cases. Current-tip ST speed vs Apple overall:
+  TBD (no 1.0.6 gated matrix in tree yet).
+- No format change intended by the gate pivot itself; output
+  remains decodable by both decoders (gate 2).
 
 ## [1.0.5] - 2026-11-15
 

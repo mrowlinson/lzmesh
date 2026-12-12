@@ -29,26 +29,34 @@ before the next counts (`docs/TESTING.md`).
 
 ## 4. Smoke tier PASS against two Apple builds
 
-- [ ] `make smoke` verdict PASS with zero divergence cells, crashes,
-      timeouts, or skipped cells — run once per Apple build with separate
-      `--out` dirs (see `docs/TESTING.md` oracle setup).
+Current gates (1.0.6): per cell, (1) port encoded size <= Apple
+encoded size, and (2) extraction identical under both decoders in
+both directions. Byte-difference alone is not a failure — the
+encoder deliberately diverges where smaller; a cell fails only on
+size excess, dual-decode mismatch, crash, timeout, or skip.
+
+- [ ] `make smoke` PASS under those gates with zero size-violation,
+      dual-decode, crash, timeout, or skipped cells — run once per
+      Apple build with separate `--out` dirs (see `docs/TESTING.md`
+      oracle setup).
 - Verify:
   `ORACLE_LIB=<build-1> make smoke` and
   `ORACLE_LIB=<build-2> make smoke` (distinct builds; default
   `/usr/lib/libcompression.dylib` counts as one); each run's
-  `summary.json` reads PASS and `findings.jsonl` is empty.
+  `summary.json` reads PASS with no size/dual-decode failures
+  (`findings.jsonl` may contain ENC_DIFF rows that pass both gates).
 
 ## 5. Full tier PASS against two Apple builds
 
-- [ ] `make full` (77 seeds, selectors `e00,e01,e05,e09`) verdict PASS
-      under the same zero-tolerance rule, once per Apple build.
+- [ ] `make full` (77 seeds, selectors `e00,e01,e05,e09`) PASS under
+      the same size + dual-decode gates, once per Apple build.
+      Census-v2 evidence at tip `7afc21cf3`: 564 cells, violations 0,
+      dualfail 0, fullfail 0 (see `README.md`).
 - Verify:
   `ORACLE_LIB=<build-1> make full` and
   `ORACLE_LIB=<build-2> make full`; each run's `summary.json` reads PASS
-  and `findings.jsonl` is empty. Single-build-only evidence blocks the
-  release. Threshold confirmation OPEN (O7): if the coordinator sets a
-  nonzero threshold, record it here and in `docs/TESTING.md` before
-  counting this gate.
+  with no size/dual-decode failures. Single-build-only evidence blocks
+  the release.
 
 ## 6. Fuzz clean
 

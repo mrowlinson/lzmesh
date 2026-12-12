@@ -12,9 +12,8 @@ Stock compiler only. No configure step, no third-party dependencies.
 - Single `Makefile`, direct `cc` invocation. There is no CMake or
   second build system (DECISIONS.md D2).
 
-Library sources live in `src/` (added by implementer lanes); the public
-API is `include/lzmesh.h`. Until lanes land, `make` fails loudly with
-`no lane sources yet`.
+Library sources live in `src/`; the public API is
+`include/lzmesh.h` (`LZMESH_VERSION_*` currently 1.0.6).
 
 ## Make targets
 
@@ -89,6 +88,7 @@ SDKs. The library is unaffected. iOS notes:
 
 ## OPEN
 
-- `make unit` hook: LANDED (35 tests, `make unit` wired).
+- `make unit` hook: LANDED (`make unit` wired; test count varies —
+  run it for the current count).
 - Bench build wiring: pending bench-scope decision (DECISIONS.md O5).
 - Linux build: unrun, expected-trivial (see above).

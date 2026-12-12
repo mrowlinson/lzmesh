@@ -70,14 +70,23 @@ release record per `docs/RELEASING.md` §4). Planned gates, with the
 
 ## Verdict criteria
 
-Zero-tolerance default (threshold confirmation OPEN, DECISIONS.md O7).
-Ship is blocked by any of:
+Current gates (1.0.6): per cell, (1) port encoded size <= Apple
+encoded size, (2) extraction identical under both decoders in both
+directions. Byte-difference alone does not fail a cell — the encoder
+deliberately diverges where smaller. Ship is blocked by any of:
 
-- any divergence cell (`findings.jsonl` non-empty),
+- any size cell over Apple's (size violation),
+- any dual-decode mismatch (either direction),
 - any crash (non-0/10 exit, signal, stderr traceback on either side),
 - any timeout,
 - any skipped cell,
 - single-build-only evidence (a tier run against only one Apple build).
+
+Current evidence: census-v2 at tip `7afc21cf3` — 564 cells,
+violations 0, dualfail 0, fullfail 0 (`summary-v2-final.json`;
+harness kept with lane evidence, not shipped in this tree).
+The superseded zero-divergence rule (any `findings.jsonl` row blocks)
+was the pre-pivot byte-identity gate; see `../README.md`.
 
 Full verdict procedure: verdict record not shipped in this tree;
 per-tier verdicts are the `summary.json` files in each `--out` dir.
