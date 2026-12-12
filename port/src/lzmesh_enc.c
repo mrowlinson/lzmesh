@@ -581,6 +581,25 @@ static _Thread_local int lzmesh_mt_in_chunked = 0;
  * stock + online, L1 nowin/stock, L9 i5). */
 #define LZMESH_RAM9_SPAN_MIN 65536u
 #define LZMESH_RAM9_SPAN_KEEP 32u
+/* E09CAPGATE (Variant A, class-gated): the 64KiB cap above can miss
+ * interior donors on fragment-pool inputs (f64k-p16-8m e09: +201B
+ * vs Apple); an ungated raise to 4MiB/8MiB fixes size but slows
+ * periodic whole-stream encodes ~2.4-3.4x (parent Air ABBA: the
+ * 64MiB periodic tile's single span rehashes every interior
+ * position). Dispatch classes separate the two shapes (traced:
+ * f64k e09 = geometry2 cls=9 pool double-keep-best; 64MiB periodic
+ * tiles = cls=2 long-period whole, cls never 9; ST whole-stream
+ * never computes a class). So the raised 4MiB cap applies ONLY on
+ * the cls=9 dispatch legs (whole-stock memo leg here on the
+ * dispatch thread; chunked leg via lzmesh_mt_job.span_loose set
+ * per worker in lzmesh_mt_encode_one, mirroring lzmesh_mt_nonfirst).
+ * Every other route keeps 65536u and its exact tip bytes/speed. */
+#define LZMESH_RAM9_SPAN_MIN_LOOSE (4u << 20)
+static _Thread_local int lzmesh_span_loose = 0;
+static inline size_t lzmesh_span_min(void) {
+    return lzmesh_span_loose ? (size_t)LZMESH_RAM9_SPAN_MIN_LOOSE
+                             : (size_t)LZMESH_RAM9_SPAN_MIN;
+}
 
 /* Boundary level dispatch: plain cmp on FULL-form per S1.3/Q20 (entry
  * matches full-form; bare lives below the strip point per S5.3 /
@@ -2867,6 +2886,8 @@ typedef struct lzmesh_mt_job {
                        * min(off, prime_all). e05/e09 finder tables
                        * are chunk-sized (hb from cl), so the stock
                        * transient guard stays accurate. */
+    int span_loose; /* E09CAPGATE: cls=9 chunked leg only; workers
+                     * mirror it into lzmesh_span_loose per chunk. */
     lzm_ws_hdr_t *ws; /* S4: borrowed workspace for pool workers */
     size_t nch;
     uint8_t **bufs;
@@ -3010,7 +3031,9 @@ static size_t lzmesh_mt_encode_one(lzmesh_mt_job *j, size_t ci,
     size_t cl = lzmesh_mt_chunk_len(j, ci);
     size_t w = 0u;
     int saved_in_chunked = lzmesh_mt_in_chunked; /* RAMTOKWORker */
+    int saved_span_loose = lzmesh_span_loose; /* E09CAPGATE: cls=9 leg */
     lzmesh_mt_in_chunked = 1;
+    lzmesh_span_loose = j->span_loose;
     if (ci == 0u) {
         w = lzmesh_encode_whole(buf, cap, j->src + off, cl, NULL,
                                 j->level_full);
@@ -3031,6 +3054,7 @@ static size_t lzmesh_mt_encode_one(lzmesh_mt_job *j, size_t ci,
         lzmesh_mt_prime_len = 0u;
     }
     lzmesh_mt_in_chunked = saved_in_chunked; /* RAMTOKWORker */
+    lzmesh_span_loose = saved_span_loose; /* E09CAPGATE */
     return w;
 }
 
@@ -4156,7 +4180,8 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
                                        const uint8_t *src, size_t n,
                                        int level_full, int level_bare,
                                        size_t chunk, size_t chunk0,
-                                       int workers, size_t prime_all) {
+                                       int workers, size_t prime_all,
+                                       int span_loose) {
     lzmesh_mt_job job;
     size_t i, total, pos;
     memset(&job, 0, sizeof job);
@@ -4167,6 +4192,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     job.level_full = level_full;
     job.level_bare = level_bare;
     job.prime_all = prime_all;
+    job.span_loose = span_loose;
     job.ws = lzm_ws_cur; /* S4: workers borrow the active workspace */
     if (chunk0 != 0u && chunk0 < n)
         job.nch = 1u + (n - chunk0 + chunk - 1u) / chunk;
@@ -4582,9 +4608,13 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
      * one ST whole + one MT chunked encode on the gated class
      * only (ABBA in lane REPORT). */
     if (route_cls == 9 && chunk != 0u && chunk < src_size) {
-        size_t wbest = lzmesh_encode_whole_memo(dst, dst_capacity,
-                                                src, src_size, NULL,
-                                                level);
+        /* E09CAPGATE: raised span cap on both cls=9 legs only. */
+        int saved_span_loose9 = lzmesh_span_loose;
+        size_t wbest;
+        lzmesh_span_loose = 1;
+        wbest = lzmesh_encode_whole_memo(dst, dst_capacity,
+                                         src, src_size, NULL, level);
+        lzmesh_span_loose = saved_span_loose9;
         size_t nch = (src_size + chunk - 1u) / chunk;
         size_t bound = 1u, ci9;
         uint8_t *tmp;
@@ -4608,7 +4638,7 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             size_t cw9 = lzmesh_mt_encode_chunked(tmp, bound, src,
                                                   src_size, level,
                                                   level_bare, chunk, 0u,
-                                                  workers9, prime_all);
+                                                  workers9, prime_all, 1);
             if (cw9 != 0u && cw9 <= dst_capacity
                 && (wbest == 0u || cw9 < wbest)) {
                 memcpy(dst, tmp, cw9);
@@ -4642,7 +4672,7 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
         size_t cw = lzmesh_mt_encode_chunked(dst, dst_capacity, src,
                                             src_size, level, level_bare,
                                             chunk, chunk0, workers,
-                                            prime_all);
+                                            prime_all, route_cls == 9);
         /* POOLFRAGXL: cls=9 chunked decline falls back to the
          * whole-stream route (never a new failure mode). */
         if (cw == 0u && prime_all != 0u)
@@ -18699,7 +18729,7 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
      * loops are L1-only dead bytes at L5/L9. One predicted call per
      * L1-nowin catchup. */
     if (level == 1 && lzmesh_wstore_nowin()) {
-        if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+        if (end - span_lo > lzmesh_span_min()) {
             /* RAM9 S1: cap interior inserts (see top def). */
             lzmesh_h1_l1_nowin(head, prev, src, size, span_lo,
                                span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP, hb);
@@ -18723,7 +18753,7 @@ static void lzmesh_h1_catchup(int32_t *head, int32_t *prev,
      * above returns; gcov taken IDENTICAL to try-2). R7-NOBITMAP L1
      * guard+mark deletion KEPT (prize, proof at visit site). */
     (void)stored;
-    if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+    if (end - span_lo > lzmesh_span_min()) {
         /* RAM9 S1: cap interior inserts (see top def). */
         size_t e2 = end - (size_t)LZMESH_RAM9_SPAN_KEEP;
         for (i = span_lo; i < span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++) {
@@ -18874,7 +18904,7 @@ lzmesh_i4_flush(int32_t *head, int32_t *prev,
          * RAM3: bit-fill hoisted after the store loop (stores never
          * read l5vis; same final marks). */
         if (p->phi + 7u <= size) {
-            if (p->phi - p->plo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+            if (p->phi - p->plo > lzmesh_span_min()) {
                 /* RAM9 S1: cap interior inserts (see top def). */
                 size_t e2 = p->phi - (size_t)LZMESH_RAM9_SPAN_KEEP;
                 for (i = p->plo; i < p->plo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
@@ -18887,7 +18917,7 @@ lzmesh_i4_flush(int32_t *head, int32_t *prev,
             if (l5vis != NULL)
                 lzm_l5v_range_set(l5vis, p->plo, p->phi);
         } else {
-            if (p->phi - p->plo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+            if (p->phi - p->plo > lzmesh_span_min()) {
                 size_t e2 = p->phi - (size_t)LZMESH_RAM9_SPAN_KEEP;
                 for (i = p->plo; i < p->plo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
                     lzmesh_u37_g6_store(big, small, src, size, i, hb);
@@ -19035,7 +19065,7 @@ p23_i4_flush(int32_t *head, int32_t *prev,
         /* M9E-SPANFLUSH: phi+7<=size proves every i+8<=size (max i =
          * phi-1); empty spans run 0 iters either way. */
         if (p->phi + 7u <= size) {
-            if (p->phi - p->plo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+            if (p->phi - p->plo > lzmesh_span_min()) {
                 /* RAM9 S1: cap interior inserts (see top def). */
                 size_t e2 = p->phi - (size_t)LZMESH_RAM9_SPAN_KEEP;
                 for (i = p->plo; i < p->plo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
@@ -19048,7 +19078,7 @@ p23_i4_flush(int32_t *head, int32_t *prev,
             if (l5vis != NULL)
                 lzm_l5v_range_set(l5vis, p->plo, p->phi);
         } else {
-            if (p->phi - p->plo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+            if (p->phi - p->plo > lzmesh_span_min()) {
                 size_t e2 = p->phi - (size_t)LZMESH_RAM9_SPAN_KEEP;
                 for (i = p->plo; i < p->plo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
                     p23_g6_store(big, small, src, size, i, hb);
@@ -20061,7 +20091,7 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
     if (win256)
         lzmesh_ram7_gen_land(land, ins, m, &nland);
     if (level == 1) {
-        if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+        if (end - span_lo > lzmesh_span_min()) {
             /* RAM9 S1: cap interior inserts (see top def). */
             size_t e2 = end - (size_t)LZMESH_RAM9_SPAN_KEEP;
             for (i = span_lo; i < span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
@@ -20071,7 +20101,7 @@ lzmesh_i5_catchup(int32_t *head, int32_t *prev,
         } else
         for (i = span_lo; i < end; i++)
             lzmesh_s2_mx_link(head, prev, src, size, i, hb); /* S2 */
-    } else if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+    } else if (end - span_lo > lzmesh_span_min()) {
         /* RAM9 S1: cap interior inserts (see top def); stamp args
          * tm/tlo stay the take's (per-pos stores identical). */
         lzmesh_i5_span(big, small, src, size, span_lo,
@@ -40775,7 +40805,7 @@ static void lzmesh_h1_catchup_w(int32_t *head, int32_t *prev,
      * loops are L1-only dead bytes at L5/L9. One predicted call per
      * L1-nowin catchup. */
     if (level == 1 && lzmesh_wstore_nowin()) {
-        if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+        if (end - span_lo > lzmesh_span_min()) {
             /* RAM9 S1: cap interior inserts (see top def). */
             lzmesh_h1_l1_nowin_w(head, prev, src, size, span_lo,
                                span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP, hb);
@@ -40799,7 +40829,7 @@ static void lzmesh_h1_catchup_w(int32_t *head, int32_t *prev,
      * above returns; gcov taken IDENTICAL to try-2). R7-NOBITMAP L1
      * guard+mark deletion KEPT (prize, proof at visit site). */
     (void)stored;
-    if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+    if (end - span_lo > lzmesh_span_min()) {
         /* RAM9 S1: cap interior inserts (see top def). */
         size_t e2 = end - (size_t)LZMESH_RAM9_SPAN_KEEP;
         for (i = span_lo; i < span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++) {
@@ -40875,7 +40905,7 @@ lzmesh_i5_catchup_w(int32_t *head, int32_t *prev,
     if (win256)
         lzmesh_ram7_gen_land(land, ins, m, &nland);
     if (level == 1) {
-        if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+        if (end - span_lo > lzmesh_span_min()) {
             /* RAM9 S1: cap interior inserts (see top def). */
             size_t e2 = end - (size_t)LZMESH_RAM9_SPAN_KEEP;
             for (i = span_lo; i < span_lo + (size_t)LZMESH_RAM9_SPAN_KEEP; i++)
@@ -40885,7 +40915,7 @@ lzmesh_i5_catchup_w(int32_t *head, int32_t *prev,
         } else
         for (i = span_lo; i < end; i++)
             lzmesh_s2_mx_link_w(head, prev, src, size, i, hb); /* S2 */
-    } else if (end - span_lo > (size_t)LZMESH_RAM9_SPAN_MIN) {
+    } else if (end - span_lo > lzmesh_span_min()) {
         /* RAM9 S1: cap interior inserts (see top def); stamp args
          * tm/tlo stay the take's (per-pos stores identical). */
         lzmesh_i5_span(big, small, src, size, span_lo,
