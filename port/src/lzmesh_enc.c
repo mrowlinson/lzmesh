@@ -27030,11 +27030,119 @@ static _Thread_local int lzmesh_h3_memo_valid = 0;
 static _Thread_local int lzmesh_h3_memo_kind_pre = 0;
 static _Thread_local int lzmesh_h3_memo_kind_post = 0;
 static _Thread_local int lzmesh_h3_memo_kind_blks = 0;
+/* RAMSTITCHARM B (memo delta COW): the pristine memo image is no
+ * longer stored as a full token copy. h3_split mutates only tk_litrun
+ * (single tk_set_litrun site in the body; mlen/slot/dist/provenance
+ * untouched), so pristine == post except litrun at journaled indices
+ * (ascending, duplicates consecutive). The memo retains post + this
+ * journal; the transient pristine staging copy is gone. */
+typedef struct { uint32_t idx; uint32_t old_lit; uint32_t new_lit; } lzmesh_h3_jent;
+static _Thread_local lzmesh_h3_jent *lzmesh_h3_memo_jrnl = NULL;
+static _Thread_local size_t lzmesh_h3_memo_jn = 0u;
+static _Thread_local int lzmesh_h3_memo_kind_jrnl = 0;
+static int lzmesh_h3_memo_pre_match(const lzmesh_u37_tok *toks, size_t n_real) {
+    const lzmesh_u37_tok *post = lzmesh_h3_memo_post;
+    const lzmesh_h3_jent *j = lzmesh_h3_memo_jrnl;
+    size_t ji = 0u, i;
+    if (post == NULL)
+        return 0;
+    if (j == NULL || lzmesh_h3_memo_jn == 0u)
+        return memcmp(toks, post, n_real * sizeof *toks) == 0;
+    for (i = 0u; i < n_real; i++) {
+        uint32_t want;
+        while (ji < lzmesh_h3_memo_jn && (size_t)j[ji].idx < i)
+            ji++;
+        want = tk_litrun(&post[i]);
+        if (ji < lzmesh_h3_memo_jn && (size_t)j[ji].idx == i)
+            want = j[ji].old_lit; /* first entry of the group = pristine */
+        if (toks[i].w1 != post[i].w1)
+            return 0;
+        if ((toks[i].w0 >> 31) != (post[i].w0 >> 31))
+            return 0;
+        if (tk_litrun(&toks[i]) != want)
+            return 0;
+    }
+    return 1;
+}
 static _Thread_local lzm_ws_hdr_t *lzmesh_h3_memo_owner_ws = NULL;
 static _Thread_local uint64_t lzmesh_h3_memo_owner_gen = 0u;
 static int lzm_memo_buf_kind(const void *p) {
     return (p != NULL && lzm_ws_cur != NULL
             && lzm_ws_in_ws(lzm_ws_cur, p)) ? 2 : 1;
+}
+/* RAMSTITCHARM C: stitch arm journal capture. When armed (TLS), the
+ * tok mutation sites reachable during a stitch arm eval append
+ * (idx, old, new) entries: h3_split litrun writes (1 site + memo-hit
+ * restore) and REP->NEW flips in stock h3_multi / r11 sim. Undo
+ * (reverse old) restores the pristine stream exactly; replay
+ * (forward new) reproduces the evaluated arm's post state. No other
+ * writes to an evaluated arm buffer exist (direct w0/w1 stores live
+ * only inside tk_setters and tk_init; parse-time tk_init sites
+ * precede the arm baseline). Capture OOM sets fail: the stitch
+ * driver then declines the whole stitch (pre-emit, dst untouched)
+ * so a partial journal is never trusted. */
+typedef struct {
+    uint32_t idx, old_lit, new_lit;
+    uint8_t kind; /* 0 litrun, 1 flip */
+    uint8_t old_slot, old_isn, new_slot, new_isn;
+} lzmesh_jcap_ent;
+typedef struct { lzmesh_jcap_ent *v; size_t n, cap; int fail; } lzmesh_jcap;
+static _Thread_local lzmesh_jcap *lzmesh_jcap_cur;
+static void lzmesh_jcap_rec_lit(uint32_t idx, uint32_t o, uint32_t nw) {
+    lzmesh_jcap *c = lzmesh_jcap_cur;
+    lzmesh_jcap_ent *e;
+    if (c == NULL || o == nw)
+        return;
+    if (c->n == c->cap) {
+        size_t nc = c->cap ? c->cap * 2u : 128u;
+        lzmesh_jcap_ent *nv = (lzmesh_jcap_ent *)realloc(c->v, nc * sizeof *nv);
+        if (nv == NULL) { c->fail = 1; return; }
+        c->v = nv; c->cap = nc;
+    }
+    e = &c->v[c->n++];
+    e->idx = idx; e->old_lit = o; e->new_lit = nw; e->kind = 0;
+    e->old_slot = e->old_isn = e->new_slot = e->new_isn = 0;
+}
+static void lzmesh_jcap_rec_flip_at(const lzmesh_u37_tok *toks, size_t idx) {
+    lzmesh_jcap *c = lzmesh_jcap_cur;
+    lzmesh_jcap_ent *e;
+    if (c == NULL)
+        return;
+    if (c->n == c->cap) {
+        size_t nc = c->cap ? c->cap * 2u : 128u;
+        lzmesh_jcap_ent *nv = (lzmesh_jcap_ent *)realloc(c->v, nc * sizeof *nv);
+        if (nv == NULL) { c->fail = 1; return; }
+        c->v = nv; c->cap = nc;
+    }
+    e = &c->v[c->n++];
+    e->idx = (uint32_t)idx; e->old_lit = e->new_lit = 0; e->kind = 1;
+    e->old_slot = (uint8_t)tk_slot(&toks[idx]);
+    e->old_isn = (uint8_t)tk_is_new(&toks[idx]);
+    e->new_slot = 0; e->new_isn = 1;
+}
+static void lzmesh_jcap_undo(lzmesh_u37_tok *toks, const lzmesh_jcap_ent *v,
+                             size_t n) {
+    size_t k = n;
+    while (k-- > 0u) {
+        if (v[k].kind == 0) {
+            tk_set_litrun(&toks[v[k].idx], v[k].old_lit);
+        } else {
+            tk_set_is_new(&toks[v[k].idx], v[k].old_isn);
+            tk_set_slot(&toks[v[k].idx], v[k].old_slot);
+        }
+    }
+}
+static void lzmesh_jcap_replay(lzmesh_u37_tok *toks, const lzmesh_jcap_ent *v,
+                               size_t n) {
+    size_t k;
+    for (k = 0u; k < n; k++) {
+        if (v[k].kind == 0) {
+            tk_set_litrun(&toks[v[k].idx], v[k].new_lit);
+        } else {
+            tk_set_is_new(&toks[v[k].idx], v[k].new_isn);
+            tk_set_slot(&toks[v[k].idx], v[k].new_slot);
+        }
+    }
 }
 static _Thread_local uint64_t lzmesh_h3_memo_calls_gen = 0u;
 static _Thread_local unsigned lzmesh_h3_memo_calls = 0u;
@@ -27057,7 +27165,9 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
     unsigned spcuts = 0u; /* S-SPLITSKIP: arms cuts */
     uint32_t tokb = 0u, lenb = 0u;
     uint32_t *cost = NULL, *esc = NULL;
-    lzmesh_u37_tok *memo_stage = NULL; /* PERFOPT26-D pristine copy */
+    lzmesh_h3_jent *jbuf = NULL; /* RAMSTITCHARM B delta journal */
+    size_t jn = 0u, jcap = 0u;
+    int jwant = 0, jfail = 0;
     int l1mid = 0; /* Y-E01QUAD: L1 mid-sea twin gate. */
     int r8_mse59 = 0, r8_mse1 = 0; /* R8-L9NEW R-c (see below). */
     (void)gterm;
@@ -27066,11 +27176,12 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         return 0u;
     if (n_real > size)
         return 0u;
-    /* PERFOPT26-D: per-build split-call counter. Staging (pristine
-     * copy) is skipped on the 1st call of a build: measured hits are
-     * always the final confirming split (call >=3), and single-split
-     * encodes (p0skip) would otherwise pay staging for no possible
-     * hit. Miss path remains the stock body either way. */
+    /* PERFOPT26-D: per-build split-call counter. Journal staging
+     * (RAMSTITCHARM B delta) is skipped on the 1st call of a build:
+     * measured hits are always the final confirming split (call
+     * >=3), and single-split encodes (p0skip) would otherwise pay
+     * journaling for no possible hit. Miss path is the stock body
+     * either way. */
     if (lzmesh_h3_memo_calls_gen != lzmesh_h3_memo_gen) {
         lzmesh_h3_memo_calls_gen = lzmesh_h3_memo_gen;
         lzmesh_h3_memo_calls = 0u;
@@ -27092,13 +27203,25 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         && (fx_cuts == NULL || fx_ncut == 0u
             || memcmp(fx_cuts, lzmesh_h3_memo_fx,
                       fx_ncut * sizeof *fx_cuts) == 0)
-        && memcmp(toks, lzmesh_h3_memo_pre,
-                  n_real * sizeof *toks) == 0) {
+        && lzmesh_h3_memo_pre_match(toks, n_real)) {
         lzmesh_h3_blk *hb_out = (lzmesh_h3_blk *)malloc(
             lzmesh_h3_memo_key_nb * sizeof *hb_out);
         if (hb_out != NULL) {
             memcpy(hb_out, lzmesh_h3_memo_blks,
                    lzmesh_h3_memo_key_nb * sizeof *hb_out);
+            /* RAMSTITCHARM C: journal the restore for an armed stitch
+             * capture (groups of equal idx; first old = pristine). */
+            if (lzmesh_jcap_cur != NULL && lzmesh_h3_memo_jrnl != NULL) {
+                size_t ji2 = 0u;
+                while (ji2 < lzmesh_h3_memo_jn) {
+                    uint32_t gidx = lzmesh_h3_memo_jrnl[ji2].idx;
+                    lzmesh_jcap_rec_lit(gidx, lzmesh_h3_memo_jrnl[ji2].old_lit,
+                                        tk_litrun(&lzmesh_h3_memo_post[gidx]));
+                    while (ji2 < lzmesh_h3_memo_jn
+                           && lzmesh_h3_memo_jrnl[ji2].idx == gidx)
+                        ji2++;
+                }
+            }
             lzmesh_snap_detach_range_for(toks, n_real);
             memcpy(toks, lzmesh_h3_memo_post, n_real * sizeof *toks);
             if (yftwin != NULL)
@@ -27108,9 +27231,7 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
         }
         /* malloc failure: fall through to stock body (no stage). */
     } else if (n_real > 0u && lzmesh_h3_memo_calls >= 2u) {
-        memo_stage = (lzmesh_u37_tok *)malloc(n_real * sizeof *memo_stage);
-        if (memo_stage != NULL)
-            memcpy(memo_stage, toks, n_real * sizeof *memo_stage);
+        jwant = 1; /* journal litrun mutations instead of staging a copy */
     }
     b = (lzmesh_h3_blk *)malloc(cap * sizeof *b);
     cost = (uint32_t *)malloc((n_real > 0u ? n_real : 1u)
@@ -27441,7 +27562,28 @@ static size_t lzmesh_h3_split(lzmesh_u37_tok *toks, size_t n_real,
                 b[nb].end = i;
                 b[nb].term_run = (uint32_t)(cutpos - pos);
                 nb++;
-                tk_set_litrun(&toks[i], tk_litrun(&toks[i]) - ((uint32_t)(cutpos - pos)));
+                {
+                    uint32_t old_lit_h = tk_litrun(&toks[i]);
+                    uint32_t new_lit_h = old_lit_h - ((uint32_t)(cutpos - pos));
+                    if (jwant && !jfail && old_lit_h != new_lit_h) {
+                        if (jn == jcap) {
+                            size_t nc = jcap ? jcap * 2u : 64u;
+                            lzmesh_h3_jent *nv = (lzmesh_h3_jent *)realloc(
+                                jbuf, nc * sizeof *nv);
+                            if (nv == NULL)
+                                jfail = 1;
+                            else { jbuf = nv; jcap = nc; }
+                        }
+                        if (!jfail) {
+                            jbuf[jn].idx = (uint32_t)i;
+                            jbuf[jn].old_lit = old_lit_h;
+                            jbuf[jn].new_lit = new_lit_h;
+                            jn++;
+                        }
+                    }
+                    lzmesh_jcap_rec_lit((uint32_t)i, old_lit_h, new_lit_h);
+                    tk_set_litrun(&toks[i], new_lit_h);
+                }
                 litcut = 1;
                 spcuts++;
                 off = cutpos;
@@ -28475,11 +28617,14 @@ done:
     free(esc);
     if (nb == 0u) {
         free(b);
-        free(memo_stage);
+        free(jbuf);
         return 0u;
     }
-    /* PERFOPT26-D publish memo (best-effort; failure = no cache). */
-    if (memo_stage != NULL && (fx_cuts == NULL || fx_ncut <= LZMESH_FIX3_MAXCUT)) {
+    /* PERFOPT26-D publish memo (best-effort; failure = no cache).
+     * RAMSTITCHARM B: publish post copy + delta journal; the pristine
+     * image is virtual (post with journaled litruns reverted), so no
+     * full pristine copy is retained. */
+    if (jwant && !jfail && (fx_cuts == NULL || fx_ncut <= LZMESH_FIX3_MAXCUT)) {
         lzmesh_u37_tok *post_c;
         lzmesh_h3_blk *blks_c;
         /* RAM-S1 free-before-alloc: drop the old memo set first (pure
@@ -28488,9 +28633,12 @@ done:
         free(lzmesh_h3_memo_pre);
         free(lzmesh_h3_memo_post);
         free(lzmesh_h3_memo_blks);
+        free(lzmesh_h3_memo_jrnl);
         lzmesh_h3_memo_pre = NULL;
         lzmesh_h3_memo_post = NULL;
         lzmesh_h3_memo_blks = NULL;
+        lzmesh_h3_memo_jrnl = NULL;
+        lzmesh_h3_memo_jn = 0u;
         lzmesh_h3_memo_valid = 0;
         post_c = (lzmesh_u37_tok *)malloc(
             n_real * sizeof *post_c);
@@ -28499,8 +28647,10 @@ done:
         if (post_c != NULL && blks_c != NULL) {
             memcpy(post_c, toks, n_real * sizeof *post_c);
             memcpy(blks_c, b, nb * sizeof *blks_c);
-            lzmesh_h3_memo_pre = memo_stage;
-            memo_stage = NULL;
+            lzmesh_h3_memo_pre = NULL;
+            lzmesh_h3_memo_jrnl = jbuf;
+            jbuf = NULL;
+            lzmesh_h3_memo_jn = jn;
             lzmesh_h3_memo_post = post_c;
             lzmesh_h3_memo_blks = blks_c;
             lzmesh_h3_memo_key_gen = lzmesh_h3_memo_gen;
@@ -28519,7 +28669,8 @@ done:
             lzmesh_h3_memo_key_yf = yf | spcuts;
             lzmesh_h3_memo_key_gates
                 = (lzmesh_vpins_l9mid_on() * 2 + lzmesh_yquad_l1mid_on());
-            lzmesh_h3_memo_kind_pre = lzm_memo_buf_kind(lzmesh_h3_memo_pre);
+            lzmesh_h3_memo_kind_pre = 0;
+            lzmesh_h3_memo_kind_jrnl = lzm_memo_buf_kind(lzmesh_h3_memo_jrnl);
             lzmesh_h3_memo_kind_post = lzm_memo_buf_kind(post_c);
             lzmesh_h3_memo_kind_blks = lzm_memo_buf_kind(blks_c);
             lzmesh_h3_memo_owner_ws = lzm_ws_cur; /* CCFIX2 */
@@ -28531,7 +28682,7 @@ done:
             free(blks_c);
         }
     }
-    free(memo_stage);
+    free(jbuf);
     *out = b;
     return nb;
 fail:
@@ -28541,7 +28692,7 @@ fail:
         free(cost);
     if (esc != NULL)
         free(esc);
-    free(memo_stage);
+    free(jbuf);
     return 0u;
 }
 
@@ -29664,6 +29815,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                     return 0u;
                 }
                 /* L9 rewrite: REP->NEW (dist/len kept), re-probe. */
+                lzmesh_jcap_rec_flip_at(toks, t); /* RAMSTITCHARM C */
                 tk_set_is_new(&((lzmesh_u37_tok *)toks)[t], 1u);
                 tk_set_slot(&((lzmesh_u37_tok *)toks)[t], 0u);
                 /* Memo invalid: saved pre-rewrite outs/lanes.
@@ -31109,7 +31261,26 @@ static void lzmesh_r10_memo_reset(void)
         free(lzmesh_h3_memo_blks);
         lzmesh_h3_memo_blks = NULL; lzmesh_h3_memo_kind_blks = 0;
     }
-    if (lzmesh_h3_memo_pre == NULL && lzmesh_h3_memo_post == NULL
+    /* RAMSTITCHARM B: journal provenance like the other memo buffers.
+     * A dropped journal with a retained post makes the virtual
+     * pristine image unreconstructible, so a journal drop forces a
+     * memo miss below (recompute is always byte-identical). */
+    {
+        int jrnl_dropped = 0;
+        if (lzmesh_h3_memo_jrnl != NULL && lzmesh_h3_memo_kind_jrnl == 2
+            && !ws_fresh) {
+            lzmesh_h3_memo_jrnl = NULL; lzmesh_h3_memo_kind_jrnl = 0;
+            lzmesh_h3_memo_jn = 0u; jrnl_dropped = 1;
+        } else if (lzmesh_h3_memo_jrnl != NULL
+                   && lzmesh_h3_memo_kind_jrnl == 1 && cur_kind != 1) {
+            free(lzmesh_h3_memo_jrnl);
+            lzmesh_h3_memo_jrnl = NULL; lzmesh_h3_memo_kind_jrnl = 0;
+            lzmesh_h3_memo_jn = 0u; jrnl_dropped = 1;
+        }
+        if (jrnl_dropped)
+            lzmesh_h3_memo_valid = 0;
+    }
+    if (lzmesh_h3_memo_post == NULL
         && lzmesh_h3_memo_blks == NULL) {
         lzmesh_h3_memo_valid = 0;
         lzmesh_h3_memo_owner_ws = NULL;
@@ -32072,6 +32243,7 @@ static int lzmesh_r11_sim_round(lzmesh_r11_arm *a, size_t *dirty_blk)
         }
         if (!bad || a->level != 9)
             return 0; /* stock decline (rep_bad / corrupt slot) */
+        lzmesh_jcap_rec_flip_at(a->toks, tt); /* RAMSTITCHARM C */
         tk_set_is_new(&a->toks[tt], 1u);
         tk_set_slot(&a->toks[tt], 0u);
         *dirty_blk = i;
@@ -32635,6 +32807,12 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
             loaded = 0;
         }
         }
+        /* RAMSTITCHARM A: chunk toks are consumed (extension + append
+         * read only this chunk's toks + merged); free now instead of
+         * holding every chunk copy through validation and the split
+         * arms. The end-of-function sweep frees NULL safely. */
+        free(c->toks);
+        c->toks = NULL;
         if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
             fprintf(stderr, "R10 chunk ci=%zu n_real=%zu j=%zu nm=%zu cov=%zu fail=%d term=%u\n",
                     ci, it.n_real, it.j, nm, cov, fail, term_run);
@@ -32933,6 +33111,20 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                         pbest = ai_p;
                     }
                 }
+                /* RAMSTITCHARM A: free losing arms before winner emit
+                 * (emit reads only the winner arm; the sweep below
+                 * re-frees NULL/zeroed slots safely). */
+                if (!pfail) {
+                    for (ai_p = 0; ai_p < na_p; ai_p++) {
+                        if (ai_p != pbest) {
+                            lzmesh_r11_arm_free(&arms2[ai_p]);
+                            free(cands[ai_p]);
+                            free(blks2[ai_p]);
+                            cands[ai_p] = NULL;
+                            blks2[ai_p] = NULL;
+                        }
+                    }
+                }
                 if (!pfail) {
                     if (pbest >= 0) {
                         r11_h3n = hns[pbest];
@@ -32958,53 +33150,75 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                             r11_done, pfail, w, pbest_need);
             }
             if (!r11_done) {
+                /* RAMSTITCHARM C: both arms evaluate in place on the
+                 * shared merged stream (pristine after recents-norm),
+                 * captured in a journal and undone after each eval;
+                 * the winner journal is replayed for emit. Split and
+                 * measure are pure functions of the pristine stream
+                 * and undo restores it exactly (lzmesh_jcap_*), so the
+                 * evaluated states and emit bytes match the per-arm
+                 * copy version. Capture OOM abandons the stitch
+                 * pre-emit (w stays 0; caller falls back). */
                 int arms[2];
                 int na = 0, ai;
                 size_t best_need = 0u;
-                lzmesh_u37_tok *best_toks = NULL;
                 lzmesh_h3_blk *best_blks = NULL;
-                size_t best_h3n = 0u;
+                lzmesh_jcap_ent *best_jv = NULL;
+                size_t best_jn = 0u, best_h3n = 0u;
+                int jcap_abandon = 0;
                 arms[na++] = f1;
                 if (f1 != 0)
                     arms[na++] = 0;
-                for (ai = 0; ai < na; ai++) {
-                    lzmesh_u37_tok *cand = (lzmesh_u37_tok *)malloc(
-                        (nm ? nm : 1u) * sizeof *cand);
+                for (ai = 0; ai < na && !jcap_abandon; ai++) {
+                    lzmesh_jcap cap;
                     lzmesh_h3_blk *hb2 = NULL;
-                    size_t hn2, need2;
-                    if (cand == NULL)
-                        continue;
-                    memcpy(cand, merged, nm * sizeof *cand);
-                    hn2 = lzmesh_h3_split(cand, n_real, term_run, n,
+                    size_t hn2, need2 = 0u;
+                    memset(&cap, 0, sizeof cap);
+                    lzmesh_jcap_cur = &cap;
+                    hn2 = lzmesh_h3_split(merged, n_real, term_run, n,
                                           level_bare, &hb2, arms[ai],
                                           NULL, src,
                                           fx_ncut > 0u ? fx_cuts : NULL,
                                           fx_ncut, &ze);
-                    if (hn2 == 0u || hb2 == NULL) {
-                        free(cand);
-                        free(hb2);
-                        continue;
-                    }
                     /* bufcap n+8 (stock passes n): a fully collapsed
                      * stream is a single block with bs==n, which the
                      * probe entry gate (bufcap < bs+8) would
                      * RAW-decline (whole-stream avoids this via P11
                      * shape arms). Lane writes stay eb-cap bounded. */
-                    need2 = lzmesh_h3_multi(src, n, cand, hb2, hn2, &eb,
-                                            n + 8u, NULL, 0, level_bare,
-                                            NULL, NULL);
+                    if (hn2 != 0u && hb2 != NULL && !cap.fail)
+                        need2 = lzmesh_h3_multi(src, n, merged, hb2, hn2,
+                                                &eb, n + 8u, NULL, 0,
+                                                level_bare, NULL, NULL);
+                    lzmesh_jcap_cur = NULL;
+                    if (cap.fail) {
+                        jcap_abandon = 1;
+                        free(cap.v);
+                        free(hb2);
+                        break;
+                    }
+                    lzmesh_jcap_undo(merged, cap.v, cap.n);
                     if (need2 != 0u
                         && (best_need == 0u || need2 < best_need)) {
-                        free(best_toks);
+                        free(best_jv);
                         free(best_blks);
-                        best_toks = cand;
+                        best_jv = cap.v;
+                        best_jn = cap.n;
+                        cap.v = NULL;
                         best_blks = hb2;
                         best_h3n = hn2;
                         best_need = need2;
                     } else {
-                        free(cand);
+                        free(cap.v);
                         free(hb2);
                     }
+                }
+                if (jcap_abandon) {
+                    free(best_jv);
+                    free(best_blks);
+                    best_jv = NULL;
+                    best_blks = NULL;
+                    best_need = 0u;
+                    best_h3n = 0u;
                 }
                 r11_h3n = best_h3n;
                 if (r11_tm)
@@ -33012,14 +33226,15 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                 if (lzmesh_mt_env_u64("LZMESH_R10_TRACE") == 1u)
                     fprintf(stderr, "R10 emit nm=%zu n_real=%zu term=%u h3n=%zu cov=%zu need=%zu\n",
                             nm, n_real, term_run, best_h3n, cov, best_need);
-                if (best_toks != NULL) {
-                    w = lzmesh_h3_multi(src, n, best_toks, best_blks,
+                if (best_blks != NULL) {
+                    lzmesh_jcap_replay(merged, best_jv, best_jn);
+                    w = lzmesh_h3_multi(src, n, merged, best_blks,
                                         best_h3n, &eb, n + 8u, dst,
                                         dst_capacity, level_bare,
                                         NULL, NULL);
-                    free(best_toks);
                     free(best_blks);
                 }
+                free(best_jv);
             }
             free(eb.lit);
             free(eb.tok);
