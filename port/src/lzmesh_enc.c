@@ -2702,6 +2702,10 @@ static size_t lzmesh_encode_whole_stock(uint8_t *dst, size_t dst_capacity,
  * the stock bytes. Cost: one extra e09 whole encode on the gated
  * class only. */
 static int lzmesh_mt_run_probe(const uint8_t *src, size_t n);
+/* POOLFRAGXL fwd decls (definitions at their homes below). */
+static int lzmesh_mt_periodic(const uint8_t *src, size_t n);
+static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
+                              int *strong_out, int *weak_out);
 static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
@@ -2720,6 +2724,51 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                 w = w1;
             }
             free(tmp);
+        }
+    }
+    /* POOLFRAGXL keep-best (E05SCHED pattern, pool signature):
+     * on fragment-pool inputs >=2MiB the stock parse at the
+     * called level can decline to RAW (e05 64K/64: single RAW
+     * block vs Apple COMP 5.82M@8MiB) or gap Apple by up to
+     * +99K, while another level's stock parse passes by a wide
+     * margin (bed route matrix: min-of-levels whole passes
+     * 18/26 whole-viol cells; residual e09 micro-gaps in REPORT).
+     * Gate: weak-or-strong pool signature (5% / 64KiB hit run;
+     * text controls 0.73%/4KiB, random 0%) and not periodic
+     * (periodic classes already route whole with stock <= Apple;
+     * their signature hits would only add candidate cost).
+     * Candidates are the other two levels' stock whole encodes;
+     * strictly-smaller wins, ties keep stock bytes. Cost: two
+     * extra whole encodes on the gated class only. */
+    if (w != 0u && src != NULL && src_size >= (size_t)(2u << 20)
+        && lzmesh_u1_level_ok(level)
+        && lzmesh_u1_strip(level) != 0
+        && !lzmesh_mt_periodic(src, src_size)) {
+        int pool_strong = 0, pool_weak = 0;
+        (void)lzmesh_mt_pool_sig(src, src_size,
+                                 &pool_strong, &pool_weak);
+        if (pool_weak) {
+            static const int cand_lv[3] = { 0xE01, 0xE05, 0xE09 };
+            int bare = lzmesh_u1_strip(level);
+            size_t tcap = src_size + (src_size >> 3) + 4096u;
+            uint8_t *tmp = (uint8_t *)malloc(tcap);
+            if (tmp != NULL) {
+                int ci;
+                for (ci = 0; ci < 3; ci++) {
+                    size_t w1;
+                    if (cand_lv[ci] == level
+                        || lzmesh_u1_strip(cand_lv[ci]) == bare)
+                        continue;
+                    w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
+                                                  src_size, NULL,
+                                                  cand_lv[ci]);
+                    if (w1 != 0u && w1 < w && w1 <= dst_capacity) {
+                        memmove(dst, tmp, w1);
+                        w = w1;
+                    }
+                }
+                free(tmp);
+            }
         }
     }
     return w;
@@ -2794,7 +2843,7 @@ typedef struct lzmesh_mt_job {
                     * every boundary on a stop); 0 = uniform chunk */
     int level_full;
     int level_bare;
-    size_t prime_all; /* POOLSTITCH cls=4: non-first prime cap
+    size_t prime_all; /* POOLFRAGXL cls=9: non-first prime cap
                        * override (0 = stock prime_cap); prime =
                        * min(off, prime_all). e05/e09 finder tables
                        * are chunk-sized (hb from cl), so the stock
@@ -3775,13 +3824,29 @@ static int lzmesh_mt_run_probe(const uint8_t *src, size_t n) {
  * while every census2 class measures <=2% or >=88%; gate 85%
  * un-routes the 90%-exact pool (+21279B), so the band is
  * load-bearing both ways. Census3 growing-pool classes
- * (39-81%) route whole at 20% (size-safe; perf cost accepted). */
-static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
+ * (39-81%) route whole at 20% (size-safe; perf cost accepted).
+ * POOLFRAGXL: same scan reports strong (the 20% gate above) and
+ * weak (5% gate, or a >=64KiB run of consecutive hit samples)
+ * tiers. Bed (216 cells, random-byte fragments F=4K..1M x pool
+ * 16/64/256 x n=4/8/16/32MiB x e01/e05/e09): large-fragment pools
+ * dilute the hit rate (F256K/pool256@16MiB 3.12%, one 256KiB hit
+ * run; F1M/pool256@32MiB 6.25%) while text controls measure
+ * 0.73% with a 4KiB max run, so the run leg separates exact-
+ * fragment repeats from coincidental short repeats. Routing
+ * (geometry2) and the encode_whole keep-best consume the tiers. */
+static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
+                              int *strong_out, int *weak_out) {
     enum { WIN = 32 };
     size_t stride = 4096u, nsamp, tsize, tmask, i;
     uint64_t *thash;
     uint32_t *tpos;
     size_t elig = 0u, hits = 0u, samp = 0u;
+    size_t run = 0u, maxrun = 0u; /* in samples; xstride = bytes */
+    /* Strong tier preserves the pre-POOLFRAGXL truncated-scan
+     * verdict bit-for-bit: snapshot elig/hits at the first sample
+     * where the old 20% optimistic reject would have broken. */
+    size_t snap_elig = 0u, snap_hits = 0u;
+    int snap_set = 0;
     if (src == NULL || n < (size_t)(2u << 20))
         return 0;
     while (n / stride > 131072u)
@@ -3799,6 +3864,7 @@ static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
         return 0;
     }
     for (i = 0u; i + (size_t)WIN <= n; i += stride) {
+        int is_hit = 0;
         samp++;
         uint64_t mask[4] = { 0u, 0u, 0u, 0u };
         unsigned nd = 0u, k2;
@@ -3812,8 +3878,10 @@ static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
                 nd++;
             }
         }
-        if (nd < 8u)
+        if (nd < 8u) {
+            run = 0u; /* ineligible sample breaks a hit run */
             continue;
+        }
         elig++;
         h = lzmesh_mt_win32_hash(src + i) | 1u;
         slot = (size_t)h & tmask;
@@ -3825,11 +3893,20 @@ static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
                 break;
             }
             if (cur == h) {
-                if (i - (size_t)tpos[slot] >= (size_t)(1u << 20))
+                if (i - (size_t)tpos[slot] >= (size_t)(1u << 20)) {
                     hits++;
+                    is_hit = 1;
+                }
                 break; /* first occurrence kept */
             }
             slot = (slot + 1u) & tmask;
+        }
+        if (is_hit) {
+            run++;
+            if (run > maxrun)
+                maxrun = run;
+        } else {
+            run = 0u;
         }
         /* Early reject (CENSUS3 optimistic form at the PERFMT2
          * 20% gate): break only when even counting every
@@ -3842,16 +3919,39 @@ static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
          * non-pool inputs: scan runs to about the halfway point
          * (words-16MiB ~0 hits: break when (elig+rem)*20% > rem,
          * i.e. elig > 4*rem); still negligible vs encode. */
-        if (elig >= 1024u && samp < nsamp) {
+        if (samp < nsamp) {
             size_t rem = nsamp - samp;
-            if ((hits + rem) * 100u < (elig + rem) * 20u)
+            if (!snap_set && elig >= 1024u
+                && (hits + rem) * 100u < (elig + rem) * 20u) {
+                snap_set = 1;
+                snap_elig = elig;
+                snap_hits = hits;
+            }
+            /* POOLFRAGXL: break only when neither tier stays
+             * reachable (5% leg optimistic over final elig>=elig,
+             * run leg over run+rem / fresh rem samples). */
+            int pct_ok = elig == 0u
+                || (hits + rem) * 100u >= elig * 5u;
+            int run_ok = maxrun * stride >= (size_t)(64u << 10)
+                || (run + rem) * stride >= (size_t)(64u << 10);
+            if (!pct_ok && !run_ok)
                 break;
         }
     }
     free(thash);
     free(tpos);
-    return elig >= 1024u && hits * 100u >= elig * 20u;
+    if (strong_out != NULL)
+        *strong_out = snap_set
+            ? (snap_elig >= 1024u && snap_hits * 100u >= snap_elig * 20u)
+            : (elig >= 1024u && hits * 100u >= elig * 20u);
+    if (weak_out != NULL)
+        *weak_out = elig >= 512u
+            && (hits * 100u >= elig * 5u
+                || maxrun * stride >= (size_t)(64u << 10));
+    return (strong_out != NULL && *strong_out)
+        || (weak_out != NULL && *weak_out);
 }
+
 
 /* RAM11 C2: geometry with routing-class outputs (1 periodic,
  * 2 long-period, 3 long-repeat; mean/gcd from the long-period
@@ -3868,6 +3968,25 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
         cmin = (size_t)LZMESH_MT_SNAP;
     if (cmin > (size_t)LZMESH_MT_CHUNK_MAX)
         cmin = (size_t)LZMESH_MT_CHUNK_MAX;
+    /* POOLFRAGXL: pool signature at e09 routes to the cls=9
+     * double-keep-best dispatch (below) even below the MT
+     * threshold: whole-stream e09 parse gaps +16K..+18K on 4MiB
+     * large-frag pools (256K/16) where chunk1MiB+prime16MiB
+     * passes -2.8K, and chunked+prime alone fails small-frag
+     * censes (route sweep vs Apple, bed in REPORT). Other
+     * levels stay whole below threshold (keep-best in
+     * encode_whole). */
+    if (level_bare == 9 && n >= (size_t)(2u << 20)
+        && n < lzmesh_mt_threshold_for(level_bare)) {
+        int pool_strong = 0, pool_weak = 0;
+        (void)lzmesh_mt_pool_sig(src, n, &pool_strong, &pool_weak);
+        if (pool_strong || pool_weak) {
+            if (cls_out != NULL)
+                *cls_out = 9;
+            return (size_t)(1u << 20);
+        }
+        return 0u;
+    }
     if (n < lzmesh_mt_threshold_for(level_bare))
         return 0u;
     /* READJ4: periodic inputs go whole-stream (chunk >= n routes to
@@ -3893,29 +4012,40 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
             *cls_out = 2;
         return n;
     }
-    /* READJ12 cls=4: fragment-pool inputs at e05/e09 (detector doc
-     * above). e01 stays chunked (measured -682KiB vs Apple there);
-     * e00 untouched (clean). POOLSTITCH: chunked MT with full-prefix
-     * prime (dispatch sets job prime_all; READJ12 routed whole:
-     * -5467/-8942B vs Apple but ST 69ms vs MT 41ms @16MiB). Large
-     * chunks (n/2, cap 8MiB): census pool 16MiB = 2 chunks, residual
-     * vs whole +262/+227B (per-chunk emit restart only; all fragment
-     * matches reachable via prime), wall 40/45ms < whole 68/67ms.
-     * Detector/thresholds unchanged; whole route remains the fallback
-     * via LZMESH_MT_DISABLE and every non-cls4 path. */
-    if ((level_bare == 5 || level_bare == 9)
-        && lzmesh_mt_pool_frag(src, n)) {
-        if (cls_out != NULL)
-            *cls_out = 4;
-        chunk = n / 2u;
-        if (chunk < cmin)
-            chunk = cmin;
-        if (chunk > (size_t)(8u << 20))
-            chunk = (size_t)(8u << 20);
-        chunk = (chunk / (size_t)LZMESH_MT_SNAP) * (size_t)LZMESH_MT_SNAP;
-        if (chunk < cmin)
-            chunk = cmin;
-        return chunk;
+    /* POOLFRAGXL cls=7/9 (was READJ12 cls=4 + POOLSTITCH chunked
+     * n/2+prime16M at e05/e09; detector doc above). Bed (216 cells,
+     * random-byte fragments; route matrix default/whole/stitch +
+     * chunk/prime sweep): the cls=4 chunked+prime route loses to
+     * whole-stream on every large-fragment e01/e05 viol cell
+     * (worst 512K/16@8MiB e05 +1,401,958 vs -683,528 whole), stock
+     * chunked misses diluted pools the 20% gate cannot see
+     * (256K/64@8MiB 6.25% hits, +209K..+505K chunked, whole <=0),
+     * and at e09 neither whole nor any uniform chunk+prime route
+     * covers all cells (whole gaps 256K/16 +16K..+4.7M; chunk1M+
+     * prime16M fails small-frag 4K/16K +59..+2871 and 32MiB
+     * strong cells +0.6M..+3.1M). Census 4KiB-word pools pass
+     * under every route (whole -5467/-8942B vs Apple READJ12),
+     * so the policy is size-safe there; perf cost documented in
+     * the lane REPORT (ABBA). Policy: e01/e05 strong-or-weak ->
+     * whole (cls=7, keep-best inside encode_whole); e09 sig ->
+     * cls=9 dispatch double-keep-best {whole-stock,
+     * chunked(2MiB, prime16M)} (1MiB chunk below threshold),
+     * min wins -- covers every bed e09 pool cell except the
+     * 64K/16 parse micro-gap (+146..+208B, REPORT nogo). e00
+     * untouched. */
+    if (level_bare != 0) {
+        int pool_strong = 0, pool_weak = 0;
+        (void)lzmesh_mt_pool_sig(src, n, &pool_strong, &pool_weak);
+        if (pool_strong || pool_weak) {
+            if (level_bare == 9) {
+                if (cls_out != NULL)
+                    *cls_out = 9;
+                return (size_t)(2u << 20);
+            }
+            if (cls_out != NULL)
+                *cls_out = 7;
+            return n;
+        }
     }
     chunk = n / 32u;
     if (chunk < cmin)
@@ -4269,7 +4399,8 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
     size_t chunk0 = 0u; /* READJ4: e00 stop-aligned first chunk */
     int level_bare, workers;
     int stitch_want = 0; /* RAM11 C2: internal per-class un-route */
-    size_t prime_all = 0u; /* POOLSTITCH cls=4 full-prefix prime */
+    size_t prime_all = 0u; /* POOLFRAGXL cls=9 full-prefix prime */
+    int route_cls = 0; /* POOLFRAGXL: geometry2 class, dispatch scope */
     unsigned long long ew;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
@@ -4347,14 +4478,13 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             if (lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u)
                 fprintf(stderr, "R11CLS lvl=%d cls=%d mean=%u gcd=%zu want=%d\n",
                         level_bare, cls, mean_pm, gcd_d, stitch_want);
-            /* POOLSTITCH cls=4: chunked MT (geometry2 chunk) with
-             * full-prefix prime capped at 16MiB; chunked-driver
-             * decline (0) falls back whole below as before. Stitch
-             * measured slower than whole at full prime (96ms vs
-             * 74ms e05 @16MiB) -- not used here. */
-            if (cls == 4 && chunk != 0u && chunk < src_size)
+            /* POOLFRAGXL cls=9: chunked leg (geometry2 chunk) with
+             * full-prefix prime capped at 16MiB, double-kept-best
+             * against whole-stock below. */
+            if (cls == 9 && chunk != 0u && chunk < src_size)
                 prime_all = src_size < (size_t)(16u << 20)
                     ? src_size : (size_t)(16u << 20);
+            route_cls = cls;
             if (stitch_want)
                 chunk = lzm_geo_shape(src_size, level_bare, &chunk0);
         }
@@ -4403,6 +4533,51 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
         if ((size_t)workers > capw)
             workers = (int)capw;
     }
+    /* POOLFRAGXL cls=9 double-keep-best (e09 pool signature):
+     * candidates whole-stock (memo wrapper: stock parse only,
+     * no pool keep-best leg) and chunked(geometry chunk,
+     * prime_all). Strictly smaller wins; chunked decline (0)
+     * keeps the whole bytes. Deterministic: fixed candidates
+     * and order, chunked bytes are worker-independent. Cost:
+     * one ST whole + one MT chunked encode on the gated class
+     * only (ABBA in lane REPORT). */
+    if (route_cls == 9 && chunk != 0u && chunk < src_size) {
+        size_t wbest = lzmesh_encode_whole_memo(dst, dst_capacity,
+                                                src, src_size, NULL,
+                                                level);
+        size_t nch = (src_size + chunk - 1u) / chunk;
+        size_t bound = 1u, ci9;
+        uint8_t *tmp;
+        for (ci9 = 0u; ci9 < nch; ci9++) {
+            size_t off9 = ci9 * chunk;
+            size_t cl9 = src_size - off9;
+            if (cl9 > chunk)
+                cl9 = chunk;
+            bound += lzmesh_mt_cap0(cl9) - 1u;
+        }
+        tmp = (uint8_t *)malloc(bound);
+        if (tmp != NULL) {
+            /* Strict workspace: sequentialize the chunked leg so
+             * its per-worker builds reuse the whole leg's freed
+             * carve instead of demanding workers x prime-span
+             * concurrently (query bound models stock prime, not
+             * prime_all). Bytes are worker-independent. */
+            int workers9 = workers;
+            if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
+                workers9 = 1;
+            size_t cw9 = lzmesh_mt_encode_chunked(tmp, bound, src,
+                                                  src_size, level,
+                                                  level_bare, chunk, 0u,
+                                                  workers9, prime_all);
+            if (cw9 != 0u && cw9 <= dst_capacity
+                && (wbest == 0u || cw9 < wbest)) {
+                memcpy(dst, tmp, cw9);
+                wbest = cw9;
+            }
+            free(tmp);
+        }
+        return wbest;
+    }
     /* perfRAM10 Stage A: parse/frame decoupling behind env flag.
      * Any stitch decline falls through to the stock chunked driver
      * below with identical geometry (bytes then equal today's
@@ -4428,9 +4603,8 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
                                             src_size, level, level_bare,
                                             chunk, chunk0, workers,
                                             prime_all);
-        /* POOLSTITCH: cls=4 chunked decline falls back to the
-         * READJ12 whole-stream route (bytes preserved, never a
-         * new failure mode for the class). */
+        /* POOLFRAGXL: cls=9 chunked decline falls back to the
+         * whole-stream route (never a new failure mode). */
         if (cw == 0u && prime_all != 0u)
             return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
                                        NULL, level);
