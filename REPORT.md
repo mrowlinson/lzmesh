@@ -1,123 +1,130 @@
-# PERFBUILD — compiler-flag gains measurement
+# PERFST2 — single-thread encode speed toward Apple parity
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfBUILD/wt/r`,
-  branch `lanes/perfBUILD` off `7afc21cf3`. Scratch (all builds/raw
-  TSVs/harness): `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfBUILD/tmp-api-tmp/perfbuild/`.
-- Host: Mac Studio, Apple M5 Max (18 cores), Apple clang 21.0.0
-  (`clang-2100.4.1.1`), arm64-apple-darwin27.2.0. Load during
-  measurement heavy (load1 10–21, shared box) — see noise note.
-- Baseline flags (port/Makefile `CFLAGS`): `-O2 -std=c11 -Wall -Wextra -Iinclude`.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfST2/wt/r`, branch
+  `lanes/perfST2` off `7afc21cf3`. Scratch + TMPDIR:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfST2/tmp-api-tmp/`
+  (harness in `harness/`: bench.c ABBA port-vs-Apple/port-vs-port, corpus
+  generated with census2 generators).
+- Machine: Apple M5 Max (Darwin 27.2, 18 cpu), load 6-8 during measurement
+  (other lanes active) — ABBA interleaving used throughout; absolute
+  cross-run comparisons are indicative, interleaved ABBA is authoritative.
+- Scope honored: no decoder changes, no API changes, no MT/stitch redesign,
+  no detector threshold changes. ST = `LZMESH_MT_DISABLE=1` whole-stream
+  path (`lzmesh_encode_whole`). Every change is byte-identical-output on
+  the measured corpus (272 portenc files vs tip build, `diff -rq` clean)
+  and on census2 (below).
 
-## Variants measured
+## Baseline (tip, ST vs Apple, ABBA medians, 34 shapes-sizes x 4 levels)
 
-`-O2` (baseline), `-O3`, `-O2 -flto`, `-O3 -flto`, PGO
-(`-O2 -fprofile-instr-use`, trained per Makefile `pgo` pipeline +
-generated 9 MiB shapes + unit-vector inputs, `-n 3` corpus +
-`-n 200 -l 0` boost + generated/unit runs), `-O2 -march=native`,
-`-O2 -fno-strict-aliasing`, `-O2 -fstrict-aliasing`,
-`-O2 -fomit-frame-pointer`. Identity-only extra: `-O3 -fno-strict-aliasing`.
+Median port/Apple ns ratio per level over 34 cells (256K-16M):
+e00 1.04x, e01 4.84x, e05 7.98x, e09 5.88x.
+Worst cells (1M): runs e01 37.7x / e05 21.5x, inc e01 12.5x / e05 9.4x,
+per7 e01 13.4x, mixed16M e05 30x (770ms vs 26ms — F1 fixpoint reparses).
 
-Notes: Apple clang rejects `-ffat-lto-objects` — LTO objects are
-bitcode-only wrappers (`file`: "LLVM bitcode, wrapper"), linkable
-only with `-flto` at final link. `-march=native` accepted by
-clang 21 arm64. `-fomit-frame-pointer` is already the `-O2` arm64
-default behaviour (no-op confirmed by lib size/perf parity).
+## Profile (instrumented copy: per-want/per-emit timers + SIGPROF PC/line)
 
-## Method
+- General shapes (words/mixed/dense/sparse): `lzmesh_u37_parse` /
+  `lzmesh_u37_parse_L5` dominates (52-73% of encode). Match extension is
+  already NEON; cost is per-position hash/table/store work (inherent).
+- runs: p11 want chain ~4.9ms/1M (u19 1.46ms, u18/u33/u35m6 0.74ms ea,
+  u21/u23/u27/runs14 0.25ms ea) + build entry owned/reclaim chain repeats
+  the same want chain (~4.9ms of build_pre 7ms).
+- inc e01: `lzmesh_h6_has_visible_fresh6` 10.8ms/1M (72% of encode):
+  query+insert = two probe walks + two key hashes per position.
+- inc e05/e09: `p14_u37_try` pays the full u37 build TWICE (fast build,
+  then `lzmesh_u37_want`'s NULL-dst rebuild) because the first build
+  declines at est keep-gates.
+- mixed e05: post-parse F1 fixpoint up to 24 iterations (wa103), each a
+  full reparse+split+probe+score (~30ms/iter at 16M). Iteration count is
+  semantic (fixed point picked by keep-best) — not touched.
+- per7: u12 period scan byte-loop 260us/1M in want + again in emit.
 
-In-process timing. ST: `port/bench/bench.c` over pinned corpus
-(text-256k, mixed-128k, zeros-64k; zeros cells at timer floor,
-excluded from verdicts). ST/MT large: lane `flagbench`
-(same TSV schema) over generated 9 MiB text/mixed/periodic shapes
-(mkcorpus generators, seeds 777/888; periodic = 4 KiB pattern)
-via `lzmesh_encode_ex` workers=1 (ST) / workers=8 (MT); decode
-rows are ST decode in both. Levels 0/1/5/9 (e00/e01/e05/e09),
-enc+dec separately.
+## Changes (all in port/src/lzmesh_enc.c, semantics-preserving)
 
-Interleaving: 8-round rotated-order ABBA-style windows
-(ST corpus 8×15 reps; ST 9 MiB 8×5 reps), then tight pairwise
-A/B/A/B windows vs `-O2` (12 rounds × 3–15 reps; MT `-O3`
-run in three windows, third under `taskpolicy -t 0 -l 0` pin).
-Medians per cell; pooled across windows per mode.
+1. **period_range via memcmp** — identical predicate, SIMD scan.
+   per7 e01/e05/e09: +92% (507us -> 40us at 1M; now 0.56x Apple, i.e.
+   faster than Apple). Also speeds every period probe in wants/owned.
+2. **h6 fresh6 fused probe** — query+insert in one walk, one hash
+   (word load for key6). inc e01 fresh6 scan 10.8ms -> 5.0ms/1M.
+3. **p14 est-decline shortcut** — capture decl kind from the failed
+   fast build (new TLS `lzmesh_u37_decline_kind`, set at dst-independent
+   decline sites in build tail + h3_multi measure declines); when the
+   NULL-dst rebuild is proven to decline identically, replicate want()'s
+   exact tail (floor/flag/u36/u36m wants, level-5 u35 trio) without the
+   second full build. inc e05 +39-43%, e09 +40-51%, e01 (4M) +45% ABBA.
+4. **Window memo** (`lzm_win`, TLS, scoped to one encode_whole call,
+   save/restored): pure (src,size,level) predicates memoized —
+   u12/u18 period, u19 gate, e2 outlier, wants (u12/u15/u18/u19/u38/
+   u21/i3/u23/u27/u33/u35m6/u35m/u35, g1_take/viable), owned, three
+   u37 reclaims, u29/u30/u32 trio. The build-entry reclaim chain now
+   reuses p11_arm's verdicts instead of rescanning. runs e01:
+   12.0ms -> 2.8ms. Inactive outside encode_whole (MT chunk/stitch
+   contexts call impls directly; chunk whole-encodes get their own
+   per-chunk window — verified MT(w1) bytes identical to tip).
+5. **Word-parallel run-end** (`lzmesh_run_end`, SWAR broadcast compare)
+   applied to 41 run-scan loops in u21/u23/u27/u29/u30/u32 layouts+emits
+   and runs14_scan, plus run-stepping rewrites of u19_gate, u19_layout,
+   and owned's seen-scan. runs e01: 2.8ms -> 1.2ms; sparse e01 total
+   +44% vs tip.
+6. **tk_init asserts removed** — the 5 CCB-U03 range asserts ran per
+   token (no NDEBUG in shipped builds); ranges proven at callers.
+   words/dense/mixed +2-5% ABBA.
 
-Noise handling: the first 8-round MT window was discarded —
-its ST-decode deltas contradicted the ST window for identical
-binaries (e.g. `-march=native` decode +0.7% ST vs +14.7% MT
-window), a falling-load artefact the rotation did not cancel.
-Pairwise windows replaced it. Residual noise floor on this
-loaded box is ≈±1–3% per window.
+## Results (ABBA, tip vs new, interleaved medians)
 
-## Results — median delta vs `-O2` (negative = faster)
+Full 34x4 manifest, ABBA rounds=1 (12 samples/cell/binary):
+e00 +3.7% mean (+3.7 median), e01 +30.7% (+19.7), e05 +30.2% (+18.4),
+e09 +31.6% (+19.3). Per-shape means (e01): per7 +96%, runs +87%,
+inc +40%, sparse +27%, dense4 +21%, pool +20%, per64k +3%,
+words -8%, mixed -12% (rounds=1 under load 6-8; dedicated rounds=2
+subset ABBA for words/mixed/dense gave words +2..+5%, mixed +4..+10%,
+dense +5..+17% — treat full-run words/mixed cells as noise-dominated,
+no mechanism in these changes slows them beyond wrapper checks).
 
-| Variant | ST corpus | ST 9 MiB | MT 9 MiB |
-|---|---|---|---|
-| `-O3` | −0.46% (8r) / −0.90% (pair pooled) | −1.27% (8r) / −0.38% enc (pair) | −2.56% pooled (windows −3.29, −0.44, −2.60 pinned) |
-| `-O2 -flto` | +3.29% | +0.72% | slower in discarded window; ST9 + pairwise evidence ≈ 0 |
-| `-O3 -flto` | +6.71% | −0.08% | −0.45% (pair, all cells) |
-| PGO | −7.03%* | −0.19% | −1.15% (pair, all cells) |
-| `-march=native` | +0.17% | −2.13% | +0.28% (pair, all cells) |
-| `-fno-strict-aliasing` | +1.31% | +0.67% | n/m |
-| `-fomit-frame-pointer` | +7.18%* | +0.52% | n/m |
-
-\* µs-scale small-corpus cells, inconsistent across windows
-(PGO ST 9 MiB −0.19%; omitfp ST 9 MiB +0.52%) — do not quote.
-
-`-O3` pooled overall (ST 40 cells + MT 24 cells): **−1.23%**
-(ST −0.90%, MT −2.56%). Below the ≥2% ship bar overall.
-Lib sizes: `-O2` 643,848 B; `-O3` 768,312 B (+19%);
-`-march=native` identical to `-O2`; LTO archives larger
-(bitcode + fat wrapper payload).
+Final vs Apple (same method/params as baseline, ST):
+median port/Apple e00 1.02x (was 1.04), e01 3.54x (4.84), e05 4.49x
+(7.98), e09 3.81x (5.88); means e01 4.00x (9.27), e05 5.53x (10.19),
+e09 4.00x (7.55). Per-shape 1M now: per7 0.56x/0.56x/0.31x (e01/e05/e09),
+runs 4.0x/4.5x/4.2x (was 38/22/21x), inc 8.9x/4.7x/3.6x (was 12.5/9.4/6.7x),
+sparse 3.4x/4.9x/4.1x (was 5.1/7.6/5.7x), words ~3.7x/3.5x/2.9x (unchanged,
+parse-bound), dense4 ~2.3x/3.1x/2.8x (unchanged), mixed ~5x (16M e05 still
+31.5x — fixpoint-bound, see dead ends), per64k e01 15.5x (noise cell;
+ABBA gain +3% mean).
 
 ## Gates
 
-- Byte-identity vs `-O2` build: 32 inputs (pinned bench corpus
-  + generated rand1m/text9m/mixed9m/perio9m + unit-vector inputs)
-  × 4 levels = 128 encoded outputs, sha256 compared for every
-  variant (`-O3`, `-O3 -fno-strict-aliasing`, LTO ×2, PGO,
-  native, nostrict, strict, omitfp): **0 differences**.
-  Caveat: `census2` corpus proper is outside this tree
-  (no `batch_driver.c` / census corpus in WT); in-tree corpus +
-  generated shapes + unit vectors used as proxy.
-- Unit suite: 60/60 test binaries pass against `-O2`, `-O3`,
-  `-O3 -flto`, PGO, and `-O3 -fno-strict-aliasing` libs
-  (built in scratch, run from `port/`).
-- In-tree gate at shipped (unchanged) flags: `make -C port unit`
-  exit 0; `make -C port selftest` OK. (`make clean` side-effect
-  on tracked `port/results/` reverted via `git checkout`.)
+- census2 full (its own driver rebuilt from WT sources, --full vs live
+  Apple): **564 cells, viols=0, dualfail=0, fullfail=0**.
+- `make test`: ROOT-TEST-GREEN (full unit suite + CLI smoke).
+- Byte-identity vs tip build: ST corpus 272/272 portenc identical;
+  MT workers=1 corpus identical tip-vs-new; workers 1v8 and 1vdefault
+  identical (whole corpus manifest).
+- ASan: full-corpus dump (ST + MT-default builds, -fsanitize=address)
+  clean, output identical to optimized build.
 
-## UB / strict-aliasing sensitivity
+## Dead ends (measured, not landed)
 
-No signal. `-O3` and `-O2` outputs byte-identical on the gate
-corpus; `-O3 -fno-strict-aliasing` also identical; explicit
-`-fstrict-aliasing` ≡ baseline (it's the `-O2` default);
-`-fno-strict-aliasing` ≈1% slower, same bytes. If a future
-flag change ever flips bytes, treat as a code UB bug hunt,
-not a flag workaround (per brief; none observed here).
+- Parse core (L1/L5): extension already NEON; remaining cost is
+  per-position hash multiply + 3 table stores + vis RMW for every
+  visited/skipped literal — no identical-output shortcut found short
+  of finder redesign (out of scope). tk_init stores/fields likewise.
+- F1 fixpoint iteration count (mixed e05 16M = 31.5x Apple): cap is
+  semantic (wa103 keep-best over 24 iterations); cutting it changes
+  bytes on converging cells. Left alone per byte-identical mandate.
+- p27 online parse declines on inc e05 then stock parse repeats the
+  work (online ~40% of first-build time): skipping online when it
+  would decline needs an exact predictor tied to its internal est
+  gates; not landed (risk of byte drift where online succeeds).
+- e00 lit-HUF emit (`r2_emit_write` 70% of e00 words time): sequential
+  bitwriter loop; no safe vectorization found.
+- h3_split/probe memoization across fixpoint iterations: probe results
+  for unchanged blocks are identical, but block token ranges mutate
+  between iterations (split mutates litruns in place); a sound key
+  needs a full-range hash whose cost approaches the probe saving.
 
-## Ship decision
+## Remaining gap (honest)
 
-**Ship nothing.** No variant clears ≥2% overall median gain:
-
-- `-O3`: −1.23% overall (MT-only −2.56% doesn't carry ST).
-  Closest candidate; re-measure on a quiet box before
-  revisiting. Embedders remain free to choose `-O3`.
-- LTO: ≈0% gain and a portability break (bitcode-only archive
-  on Apple clang; no `-ffat-lto-objects`). Not shippable as
-  default regardless of gain.
-- PGO: ≈0% ST / −1.2% MT re-measured. Existing opt-in
-  `make pgo` target unchanged (default off, as required).
-- `-march=native`: ≈0%; measure-only per brief, never default.
-- `-fomit-frame-pointer`: no-op on arm64 `-O2`.
-- `-fno-strict-aliasing`: slower, no output change. No ship.
-
-Makefile therefore unchanged. Documentation shipped:
-`port/docs/PERF.md` new section "Results — compiler flags
-(PERFBUILD lane, 2026-12-11)" with method, table, verdicts,
-gates, provenance. `port/BUILD.md` left unchanged (its PGO
-section remains accurate: opt-in, default off).
-
-Scope reminder: consumers compile `src/*.c` themselves;
-Makefile flags govern in-tree CLI/tests/bench and act as
-copyable embedder defaults only.
-
-PERFBUILDDONE flags=O2:-0.00%,O3:-1.23%(ST-0.90/MT-2.56),O2LTO:+0.7%ST9-bitcode-only,O3LTO:-0.45%MTpair,PGO:-0.19%ST9/-1.15%MTpair,native:-2.13%ST9/+0.28%MTpair,nostrict:+0.67%ST9,omitfp:+0.52%ST9 shipped=none gain=1.23%
+ST encode is still ~3.5-4.5x Apple median at e01/e05/e09 on parse-bound
+shapes (words/dense/mixed), ~4x on runs/sparse/inc(e09). The wins above
+remove detector/redundancy overhead (wants, reclaims, double builds,
+byte scans); the residual is the general parse+Huffman core itself.
