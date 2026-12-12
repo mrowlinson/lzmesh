@@ -1,166 +1,116 @@
-# AMBISTATE — cross-call ambient-state dependence in encoder
+# PERFP27 — skip p27 online parse when it provably declines
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ambistate/wt/r`, branch
-  `lanes/ambistate` off `4d23fc954`. Scratch (all artifacts):
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ambistate/tmp-api-tmp/`
-  (harness, `census2/` regenerated inputs, `old5259/` @525938edf build,
-  `precc/` @cc21fa564 build, `dbg/` instrumented tip build, `tip/` clean
-  tip build for ABBA, `asanfix/`).
-- Gates: census2 iso-vs-seq hash invariance (564 cells), census2 viols=0
-  (lens vs parent-verified tip seq), `make test` green incl. new test,
-  ASan spot clean, perf ABBA tip-vs-fixed reported.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfP27/wt/r`, branch
+  `lanes/perfP27` off `d08a8b6d9`. Scratch + TMPDIR:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfP27/tmp-api-tmp/`
+  (harness/: bench.c ABBA tip-vs-new, gen*.py corpora, equiv scripts;
+  census2 inputs generated there, batch_driver built from WT sources).
+- Machine: Apple M5 Max, load 9-38 during measurement (other lanes) —
+  ABBA interleaving throughout; rounds quoted are interleaved medians.
+- Change: one function `lzmesh_p27_will_decline` in
+  [port/src/lzmesh_enc.c](port/src/lzmesh_enc.c) (+89/-1 incl. consult
+  sites), consulted only where the online arm was already selected
+  (`want_p27` in `lzmesh_u37_build`, and `lzmesh_r10_parse_chunk0_L5`).
+  `LZMESH_P27_FORCE=1` keeps its meaning (predictor never fires).
 
-## Result (numbers first)
+## 1) Instrumentation: where online is attempted, why it declines, cost
 
-- Pool cell at tip (`gen-pool-16777216`, parent-verify census2 inputs):
-  isolated e05 = 1880795 `de8e8a92710eee49`, e09 = 1875888
-  `b5df75ece2e55521` — identical in every pattern tried (NULL scratch,
-  reused compat scratch, `encode_ex` exact scratch, workers 1/8/default,
-  dstcap big/`n+n/8+4096`/`n+4096`, fresh src per cell / reused src buffer,
-  interleaved decodes, 8-thread concurrent, level-major order).
-- Full census2 sweep (141 files x e00/e01/e05/e09 = 564 cells): at tip,
-  in-sequence == isolated byte-for-byte (len+FNV64) under **all** patterns
-  above, including single-predecessor bisect (113 preceding files x
-  4 levels x pool e05/e09, smode0 + smode1: 0 diffs) and the same sweeps
-  rebuilt at `525938edf` (0 diffs). The e05sched-flagged batch drift
-  (1880533/1875661 in-sequence) does **not** reproduce at HEAD or at
-  525938edf in any pattern constructible from the public API; those
-  numbers match the pre-ccfix2 memo-provenance behaviour (fixed in
-  `0e73d2c1f`, ancestor of 525938edf) and the stale parent prebuilt
-  `batch_driver_final` results it was compared against. Parent's own
-  census2 rerun at `4d23fc954` already carries the isolated values.
-- One latent hole **does** fire at tip, found by audit + instrumentation:
-  58 stale `lzmesh_h3_b64ends` memo hits in the stitch-workers=1
-  reused-src census sweep (all returning benign `n=0` there; 0 byte
-  diffs on that sweep). See Root cause.
-- Fix: 2 hunks in `port/src/lzmesh_enc.c` (gen bump moved into the
-  shared build-entry reset). Post-fix: all sweeps byte-identical to tip
-  isolated values (564/564 + stitch-w1-reuse 564/564).
-- `make test BUILDDIR=<scratch>/build_root`: **ROOT-TEST-GREEN** (1488
-  PASS lines; new `test_ambistate` 7/7). White-box site check fails on
-  pre-fix code, passes post-fix.
-- Census2 viols: parent-verify dir was pruned mid-lane; inputs
-  regenerated deterministically into scratch (verified: pool outputs
-  FNV-identical to pre-prune values). Fixed-lib sequence on regenerated
-  census2 == parent-verified tip lens (564/564, diffs=0) with 0 decode
-  failures => viols=0 preserved (lens unchanged from the viols=0 census).
-- ASan: 256-cell ≥1MiB subset sequence + stitch-w1 trigger manifest +
-  new unit test, 0 sanitizer errors.
-- Perf ABBA (interleaved, 7 rounds, medians; tip vs fixed, outputs
-  identical): inc-16MiB e05 +2.49%, e09 −3.35%; pool-16MiB e05 −7.73%,
-  e09 −2.16%; words-16MiB e05 −1.77%; mixed-16MiB e09 +1.90%;
-  inc-8MiB e05 −0.27%; **total −2.03%** (369.8ms → 362.3ms). No material
-  regression; memo reuse within a build unchanged (only cross-build
-  invalidation tightened).
+Online attempt sites (level 5 only): `lzmesh_u37_build` dispatch
+(`want_p27 = level==5 && f1_on && lzmesh_p27_want_online`, rep4-stride16
+first-256KB gate <0.58, size>=256KB) -> `lzmesh_p27_build_online`;
+MT chunk0: `lzmesh_r10_parse_chunk0_L5` -> `lzmesh_r10_chunk0_online`.
+Temporary env-traced build (removed before ship) logged per attempt:
+outcome, attempts, ntok/nb/fail, phase ns (online parse / wa103 /
+h3_multi). Decline sites inside `lzmesh_p27_build_online`:
 
-## Root cause
+| reason | predicate | where |
+|---|---|---|
+| 3 fail | `p23_parse_L5_online` sets `ctx->fail` (`p23_eval_sea` returns 2: sea rollback `sea_iter>6` or sea-eval reject), ntok=1, nb=0 | inc 256K-1M, mixedseg>=1M, mixed-4M (FORCE1) |
+| 12 tier2 | `lzmesh_h3_multi` measure: `!lzmesh_u3_tier2_keep(outpos,size)`, outpos>size (RAW blocks bs+5 each) | inc >=4M (after guard att2) |
+| 4 nb==1 | `nb==1` at parse end | runs (all sizes), sparse <=1M (FORCE1) |
+| 13 repbad | REP-take recents mismatch in `lzmesh_h3_multi` | not observed on corpus |
 
-**Live latent hole (fixed here): `lzmesh_b64cache_gen` scope.**
-The PERFST1 b64ends memo (`port/src/lzmesh_enc.c:24674`) is scoped to
-one build by a generation counter bumped at `lzmesh_u37_build` entry.
-But drivers other than `u37_build` reach `lzmesh_h3_b64ends` without a
-build: the stitch chunk-0 online parse
-(`lzmesh_r10_parse_chunk0_L5` → `lzmesh_r10_chunk0_online` →
-`p23_parse_L5_online` → `p23_jwin_add`/sea arms), which enters through
-`lzmesh_r10_memo_reset()` — the reset that bumps the *h3_split* memo
-gen but, at tip, not the b64 gen. With workers=1 the submitter thread
-runs these parses inline, so the previous encode's b64 entries keep a
-matching gen on that thread; with a reused src buffer (the normal
-batch pattern) an entry keyed `(src,lo,hi,cap)` from an earlier,
-different input hits and returns ends computed for other bytes.
-Instrumented tip build (buildseq-tagged entries, scratch only) counted
-58 such cross-encode hits in the census stitch-w1-reuse sweep. All 58
-returned `n=0` that happened to be correct for the new content, hence
-0 byte diffs there; a span collision where the new content has a
-≥4096 b64 run ending inside the span (stale `n=0`) or vice versa would
-flip block cuts (valid tiling either way — the observed symptom class:
-valid bytes, size drift, still ≤ Apple).
+Auto-gate reality (ST, e05): `want_online=1` only on inc (all sizes,
+declines), incwords (accepts), mixed-262K (accepts) among census2-kind
+corpus; every other kind is want=0 (never attempted). Cost share of the
+declined online attempt in tip inc-e05 encode (trace totals): 256K
+0.52ms/~1.06ms, 1M 1.4-1.8ms/~3.9ms (~40%), 4M 18-23ms/~26.5ms,
+8M 35-39ms/~55ms, 16M 79-89ms/~128ms (parse dominates; h3 ~2-7ms).
+Per-shape FORCE1 labels: accept = words/dense2/dense4/pool/per64k/
+incwords/mixed<=1M/sparse-4M; decline = inc (all), runs, sparse<=1M,
+mixedseg>=1M, mixed-4M.
 
-Fix: bump `lzmesh_b64cache_gen++` inside `lzmesh_r10_memo_reset()`
-(the single build-entry reset used by `u37_build`, the stitch chunk-0
-driver, and the stitch emit driver) and drop the now-redundant bump at
-`u37_build` entry. Within-build reuse (the perf purpose) is untouched:
-gen is constant during a build/stitch phase, entries still hit on
-reparse spans.
+## 2) Predictor + equivalence proof
 
-**Historical pool drift (1880533 vs 1880795): already fixed upstream.**
-ccfix2 (`0e73d2c1f`) records per-buffer memo provenance + workspace
-generation at publish and drops stale-generation carved buffers at
-build entry — its commit message names exactly "whole-stream byte
-drift" from the old pointer-only retention. At HEAD (and at 525938edf)
-the h3 memo is gen-guarded at every build-scoped driver entry
-(`u37_build`, stitch emit @31795, chunk-0 @30240; r11 split workers are
-fresh threads with empty TLS), and no census pattern reproduces drift.
-Pre-ccfix2 code (`cc21fa564`) segfaults under the batch pattern
-(compat scratch + MT borrow) rather than drifting cleanly, so the
-1880533 batch file was almost certainly produced by the parent's
-prebuilt pre-ccfix2 `batch_driver_final` binary, as e05sched's own
-rebuilt-driver rerun (batch == isolated) already suggested.
+Shipped predicate (`lzmesh_p27_will_decline`, input-only): one
+whole-input pass over LCG-gap sampled positions (avg gap
+A=max(16, size/2^20), <=~2^20 probes, deterministic seed). Count
+probes whose 6-gram occurred at an earlier probe in a bounded
+4-probe exact-key table (measured hits subset of exact hits), and
+distinct sampled first-bytes. **Fire iff hit6 <= 3 AND distinct >= 250.**
+Early abort at hit6>3. Skipping is byte-identical wherever the
+prediction holds: the stock fallthrough after an online decline is
+exactly the path taken when the predictor fires.
 
-## Other static/TLS state audit (all sites, verdicts)
+Failed predecessors (kept out, recorded because census caught them):
+- v1 stride-16 lattice: census2 viol `gen-per1000003-8388608 e05`
+  +4B over Apple (plen 1000162 vs alen 1000158). Period 1000003
+  mod 16 = 3 hides every sampled repeat at 8MiB (exact hit6=0 while
+  online accepts via period matches).
+- v2 dual 15/16 lattice with block-skip scaling: blind to
+  per8388607-16M / per20000039-32M / per33554393-64M (exact hits 0;
+  shift-by-period maps the sampled residue set off itself).
+Random LCG gaps decorrelate occurrence pairs at any distance d
+(both-sampled ~1/A^2): exact hit6 on those periods = 34802 /
+8255+ / 112878, while uniform-random input has ~0 collisions in
+2^48 space at <=2^20 probes. Measured margins (exact counts,
+predictor-as-implemented verified by byte-identity below):
+pure inc hit6=0 at 256K/1M/4M/8M/16M (5 seeds x 3 sizes);
+nearest accepting cell inc-head-99.9%-words-1M hit6=14;
+nearest declining-but-not-fired cell inc+0.1%-words-tail-1M hit6=11;
+all other accepting corpus cells hit6>=113 or distinct<250.
+Threshold 3 sits in the empty gap [0,11].
 
-`port/src/lzmesh_enc.c` (line numbers at HEAD):
-- `lzm_ws_cur`/`lzm_ws_depth` (83): workspace activate/deactivate per
-  call; MT borrow set/clear per job. OK.
-- `lzmesh_mt_nonfirst`/`lzmesh_mt_prime_len` (497): set before each
-  non-first chunk build, cleared after (`lzmesh_mt_encode_one`). OK.
-- `ftpos/ftlen/rtpos/rtlen` (14492): count-bounded write-before-read
-  per `lzmesh_h6_reset_agree`. OK.
-- `lzmesh_snap_reg/base/basecap` (15199): snaps created only inside
-  `u37_build`; `snap_cleanup_all` at build `out:`; early returns precede
-  snap creation. OK.
-- `lzmesh_g6_vbits` (15466): `lzmesh_g6_vreset(hb)` memsets the hb
-  prefix at every parse entry (4 sites); slots are `<2^hb`. OK.
-- `p23_jrn_*` (15476): `p23_jrn_presize` zeroes count at parse entry;
-  both online-parse callers free+clear journal state unconditionally
-  after return. OK.
-- `wa_tiled_cuts/fire/ncut/raw` (18839): ncut reset at tiled parse
-  entry; `wa_tiled_raw` set only in the reparse window and cleared
-  unconditionally after it; all reads gated on `wa_tiled_on`. OK.
-- Sim buffers `acc`/`acc_e6snap`/`w_acc0s1` (22790), `try_` (23114),
-  `acc`/`accF` (23330), `acc` (23571): re-zeroed over `laneb[k]` before
-  every read, snapshot copies intra-call. OK.
-- `lzmesh_b64cache` (24674): **hole above — fixed.**
-- `lzmesh_h3_memo_*` (26029): gen bumped at every build-scoped entry
-  via `lzmesh_r10_memo_reset`; ccfix2 per-buffer kind + workspace-gen
-  provenance; hits require full pristine-toks memcmp. OK.
-- `lzmesh_u37_est_margin_declined` (32071): reset at build entry;
-  read only after `build_xq` in want/emit on the same thread. OK.
-- `p27_tab` + `f_init/f_mode` (34144): env read once (process-stable);
-  tab memset per probe. OK (env-mutation between calls is the caller's
-  contract, not ambient state).
-- Globals: `lzm_ws_gen_counter` (atomic ++ per activate; unique per
-  workspace, no wrap concern), fallback/peak counters (atomic; peak is
-  query-only, never a parse decision), MT pool instance (job_mu
-  serializes jobs; workers borrow per-job ws), `lzmesh_mxadapt_cfg`,
-  `lzmesh_u5_g1_margin`, `lzmesh_mxdeep_cap` cache, `LZ_GATE_*` env
-  caches (all init-once from env), snapstat counters (statistics only,
-  no decisions). OK.
-- `port/src/lzmesh_dec.c`: no TLS; only compile-gated census counters
-  (`T9D5_D_COUNT`/`TSPEC_CENSUS`, off in release) and an atomic-init
-  NEON gate. OK.
+Equivalence runs (tip vs shipped binary, byte-compare):
+- corpus1 (census2 kinds x 256K/1M/4M + 8M/16M specials, 44 files) +
+  corpus2 (inc seeds, inc/words fraction sweeps 0.1%-50% head/tail/
+  mid, mixed-262K seeds; 44 files): **704/704 identical**
+  (4 levels x ST/MT x 88 files, auto/predictor active).
+- corpus3 periodic adversarial (20 files: periods 17..33554393,
+  sizes 256K..64M): **160/160 identical** (e05 40 + e00/e01/e09 120).
+- FORCE1 tip labels vs predictor decisions: fires exactly on the
+  20 pure-inc cells of corpus1+2 (all decline); zero fires on any
+  accepting cell; inctail0.1%-1M declines unfired (safe miss).
+- census2 full (141 inputs incl. 25 unit vectors, driver rebuilt
+  from WT sources, --full vs live Apple): **564 cells, viols=0,
+  dualfail=0, fullfail=0**.
+- ASan spot (inc/words/mixedseg/per1000003 e05 ST): clean.
+- `make test`: **ROOT-TEST-GREEN**.
 
-Note (not changed): per-call env knobs (`LZMESH_MT_*` etc. read at each
-dispatch) intentionally reconfigure routing if the application mutates
-its environment between calls; with a fixed environment they are
-call-order invariant, as swept here.
+Residual risk (honest): proof is corpus-exact, not a theorem over
+all inputs. A crafted input whose compressible mass mostly evades
+sampled 6-gram collisions (<=3 measured hits with >=250 distinct
+sampled bytes) could in principle be false-fired; both-occurrences
+sampling ~1/A^2 makes this require the compressible structure to be
+invisible at ~1/16..1/64 of positions everywhere — no census2 kind,
+fraction variant, or period in the 108-file corpus does this
+(nearest accept miss distance: hit6 14 vs threshold 3).
 
-## Files changed
+## 3) ABBA results (ST, tip vs new, interleaved medians, 3 rounds)
 
-- `port/src/lzmesh_enc.c` (+9/−1): `lzmesh_b64cache_gen++` moved into
-  `lzmesh_r10_memo_reset()` with AMBISTATE comment; redundant bump at
-  `u37_build` entry removed.
-- `port/tests/unit/test_ambistate.c` (new): (a) white-box pin driving
-  the exact reset→query→overwrite→reset→query sequence (fails
-  pre-fix); (b) API sequence invariance over reused src/scratch
-  buffers (pool-like 8MiB+4KiB MT target, periodic 8MiB stitch target
-  default + workers=1, 1MiB words target; battery of unrelated encodes
-  + decodes between references and re-encodes) with embedded
-  fresh-process len/FNV pins (pool-e09 1009043 `dc742433959f4577`,
-  periodic-e05 35 `8a74d59de6048644`).
-- `REPORT.md`: this file.
-- Scratch harness/results under
-  `.../ambistate/tmp-api-tmp/` (harness.c, conc.c, iso/seq sweeps,
-  prebisect, dbg instrumented build, census2/ regenerated inputs).
+inc e05 (target): 256K +29% (v3; +18/+22% in v1 rounds), 1M +23%
+(+25/+20%), 4M +42% (+46/+47%), 8M +47% (+51/+50%), 16M +48%
+(+54/+54%). Neighbors: inc e09 +1.1/+0.2/-1.2% (predictor is
+level-5-gated; pure noise band at load 9-38, earlier rounds
+-8..+10%), incwords-1M/4M -2.1/-0.5%, mixed-262K +4.2%, words-1M
+-0.4%, dense4-1M +1.9%, pool-1M +1.4%, sparse-4M +0.4%,
+mixedseg-1M -0.1%. MT spot (chunk0 site): inc-4M -45%, inc-16M
+-28%, incwords neutral; all byte-identical. Predictor isolated
+cost (auto minus FORCE=0, sequential): ~0.2ms@1M, ~2-3ms@4M,
+~5ms@16M — versus 1.8/23/89ms declined-online cost removed.
 
-AMBISTATEDONE affected=0cells-drift-58benign-stalehits rootcause=lzmesh_b64cache_gen-not-bumped-by-stitch-drivers fix=bump-in-lzmesh_r10_memo_reset invariance=pass perf_d=-2.03%
+## Verdict
+
+Ship: exact-region gated skip, byte-identical on 864 identity cells
++ census2 564/564, inc e05 +23..+54% by size, neighbors neutral
+within load noise. Parent quiet ABBA is the merge gate.
