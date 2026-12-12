@@ -1,134 +1,143 @@
-# READJ12 — census-v2 violation classes fix (11 cells)
+# PERFMATCH — ST matcher hot-path speed, identical parse
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj12/wt/r`, branch
-  `lanes/readj12` off tip `93ec070bc`. Scratch:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/readj12/tmp-api-tmp/r12sc/`
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfMATCH/wt/r`, branch
+  `lanes/perfMATCH` off tip `7afc21cf3`. Scratch:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfMATCH/tmp-api-tmp/pm`
   (TMPDIR there; no `/tmp`, no repo `tmp/`).
-- Gates: census-v2 (564 cells, batch_driver `--full` vs live Apple) viols
-  11->0 + dual/full clean; make test green; perf ABBA documented per class.
-- Inputs regenerated with parent's deterministic generators
-  (`run_census2.py`): 115/115 generated inputs byte-identical to parent
-  (`finalcensus2/inputs`, sha256 checked). Tip driver reproduced parent
-  summary exactly: 11 viols, every plen/alen matches `summary.json`.
+- Scope: matcher inner loop only in `port/src/lzmesh_enc.c` (search /
+  compare / extend). No parse-decision changes: every shipped change is
+  return-identical by construction (proofs inline at each site) and the
+  byte gates below pass against the tip build.
+- Machine: Apple M5 Max, arm64, Apple clang 21.0.0. Load during
+  measurement: 10-13 (sibling lanes active; absolute medians drift
+  ±15% across runs, hence gated interleaved A/B for verdicts).
 
-## Result (numbers first)
+## Baseline (tip, numbers first)
 
-- Census-v2 full: **viols 11 -> 0**, dualfail 0, fullfail 0, cells grew
-  vs tip **0**, shrank 78, same 482. New viols **0**.
-- `make test`: **ROOT-TEST-GREEN** (1481 PASS; one pin conversion, below).
-- Determinism: workers 1 vs 8 portenc identical 48/48 subset cells.
-  ASan+UBSan subset (48 cells): clean, 0 viols.
-- Perf ABBA (7-9 rounds rotating, median port_enc ns/cell): runs stitch
-  **0.42-0.58x tip** (faster); pool whole-route **4.4x/3.5x** ST trade
-  (documented, readj4/7 style); sparse-e00 **+10%** (8.2 vs 7.5 ms @8MiB,
-  u35 keep-best cost); neighbors (words/mixed/inc/dense4) within ~±3%.
+In-process diag copy (scratch only; wrappers around `u37_best`,
+`s2_mx_best`, `slot_best`, both extends; `mach_absolute_time`,
+125/3 ns per tick verified). macOS `sample` is sandbox-blocked
+(`sysmond service not found` / no process list), hence manual timers.
+Per-encode figures (16MiB inputs, ST):
 
-## Per-class diagnosis + fix
+| shape/level | extend calls | extend bytes | extend share | notes |
+|---|---|---|---|---|
+| words L1 | 0.61M | 9.5M | ~4% of ~83ms | `u37_best` (rep+MX deep walk+score) ~49% |
+| words L5 | 3.6M (`t5e5`) | 40M (avg len 11.1) | ~20% of ~105ms | parse_L5 inline probes |
+| words L9 | 3.6M | 40M | ~18% of ~94ms | |
+| dense4 L5 | 5.5M | 41M (avg 7.5) | ~22% of ~131ms | |
+| dense4 L1 | 1.5k | — | ~0% | cost is failing head probes, not extends |
+| inc L5 | 0.9k | — | ~0% of ~264ms | cost is parse/probes + scoring (not matcher extend) |
+| per64k L5 | 5 calls | 44M (avg 8.3M) | ~32% of ~5.4ms | long-extend dominated |
+| mixed L5 | 21.6M | 241M | ~15% of ~810ms | rest is h3 scoring/emit (sibling scope) |
+| per7 any, L0 any | 0 | 0 | — | shape lanes / u36 path bypass u37 entirely |
 
-### runs (7 cells: 8388608-e09 +172, 8388609 +182/+184/+184, 16MiB +246/+399/+399) — FIXED (stitch)
+Tip ST medians (bench, n=7, first pass): words16 L1/L5/L9
+83.1/105.3/94.3ms; dense4-16 77.8/131.4/134.2ms; inc16 L5 263.8ms;
+per64k16 L1 2.2ms; longrep12 L5 50.5ms; pool16 L5 89.4ms;
+runs16 L5 115.9ms; mixed16 L5 809.8ms.
 
-- Diagnosis: `LZMESH_MT_DISABLE=1` (whole) <= Apple on all runs cells
-  (Δ 0/-1); forced chunk4m loses +75..+187B (chunk restart cost).
-  `LZMESH_MT_STITCH=1` fixed 16MiB + 8388608-e09 but 8388609 stayed at
-  chunked bytes: stitch trace shows ci=4 (cl=1 tail chunk) never parses
-  (`lzmesh_r10_parse_chunk` declines `cl<4`) -> whole stitch declines
-  -> stock chunked fallback. Chunked loss = per-chunk block/Huffman
-  restart + cross-boundary run re-emission (~100B/chunk).
-- Fix (2 parts, both gated):
-  1. Stitch tail merge: final chunk `cl<4096` merges into previous
-     chunk in `lzmesh_mt_encode_stitch` setup (was: decline-all).
-     Env-stitch alone now fixes 8388609-e05 (1069 <= 1070).
-  2. Run-heavy detector `lzmesh_mt_run_heavy` (cls=5 in geometry2,
-     e01/e05/e09): ~4096 sampled probes, forward same-byte run >=64
-     (byte 0 excluded), fires at >50%. Census scan >=8MiB: runs
-     99-100%, every other class 0%. Dispatch un-routes cls=5 to
-     stitch (`stitch_want`, like cls=1); stitch decline -> whole.
-- Result: 16MiB e01 -341 (beats whole Δ0), e05/e09 Δ0; 8388609
-  e01 -79, e05/e09 -1; 8388608-e09 -1. Perf: stitch MT beats tip
-  chunked MT (0.42-0.58x enc ns); whole-ST would be 3-6x tip.
+## Shipped changes (all in `port/src/lzmesh_enc.c`)
 
-### pool (2 cells: 16MiB e05 +17983, e09 +15148) — ROUTED (whole)
+1. **NEON extend cascade** (ship): stock 16B `vceqq` loop in
+   `lzmesh_u37_extend_neon` and `lzmesh_t5e5_extend` replaced by
+   64B/32B `vmaxvq_u8` fast paths (OR of per-chunk XORs; mismatch
+   iteration re-scans per 16B via new `lzmesh_u37_neon16_diff`
+   xor-lane helper) + the 16B loop. `cmx` gates unchanged.
+   First version combined chunks with XOR instead of OR; equal
+   difference patterns in two chunks cancelled, byte-compare caught
+   8 diffs (words/longrep L5/L9), fixed to `vorrq_u8`, cancellation
+   probes added to the microbench.
+2. **Scalar x2 word step**: two 8B words per iteration pre-loop in
+   `lzmesh_u37_extend_scalar` and the `t5e5` scalar arm (both words
+   gated on a full 16B in-bounds via `cmax`; same ctz identity).
+3. **hx-fused head+extend in MX walks only**: `lzmesh_u37_extend_hx`
+   (returns the stock extend total from the already-loaded head xor:
+   `hx!=0` → `ctz>>3`, else scan resumes at proven len 8) wired into
+   `lzmesh_r6_l1_mx_r0` + masked `_w` clone (also replaces the R9
+   from-6 memcpy check: diff in bytes 6..7 resolves from `hx`
+   directly, `hx==0` resumes at +8), `lzmesh_s2_mx_best` + `_w`
+   (hash word captured once; one ld64 head load vs word `head_eq`
+   pairs), and `lzmesh_mx_peek_first` + `_w` (one pos2 word feeds
+   rep leg, slot hash, verifies). Same loads/guards envelope as the
+   `mf_head_eq_r0` codes replaced.
 
-- Diagnosis: 64x4KiB fragments in random order. No single lag reaches
-  the long-period screen (lag equality ~1/64 fragment repeats), so
-  cls=0 chunked; chunk-local parse + prime window cannot reach
-  fragment matches at multi-MiB distances. Stitch only extends the
-  last match across boundaries: still +16807/+13891. Whole-stream:
-  -5465/-8940 vs Apple. e01 chunked beats Apple by 682KiB (kept).
-- Fix: fragment-pool detector `lzmesh_mt_pool_frag` (cls=4,
-  e05/e09 only, in geometry2 after long-period): sampled 32B windows
-  (stride 4096, >=8 distinct bytes) repeating an earlier sampled
-  window at dist >=1MiB (first occurrence kept), fires at >=75% of
-  >=1024 eligible, early-reject <50% after 1024 (scan cost ~0).
-  Census scan: pool 92%; periodic/longrep (88-98%) return in earlier
-  detectors; all other >=8MiB classes <=2% or ineligible
-  (sparse/runs windows <8 distinct bytes). Zero FP on census-v2.
-- Result: e05 -5467, e09 -8942 (whole route). Perf trade: whole-ST
-  72ms vs chunked-MT 16ms @16MiB e05 (4.4x) — size gate wins,
-  readj4/7 precedent. e01 stays chunked MT (win kept).
+## Tried and rejected (measured)
 
-### sparse (1 cell: 8388608 e00 +5) — FIXED (u35 keep-best)
+- **hx fusion at rep/slot/t5 sites** (`r8_rep_probe`, `slot_best_r0/r1`,
+  `t5e5_rep3`, `t5e5_slot3`): same-run gated A/B vs cascade-only build
+  cost +0..7% at L5 (words +2.5%, pool +7.3%, longrep +6.9%, dense4
+  +0.1%). Reverted to stock `mf_head_eq_r0` + extend at those sites.
+- **Outlined long helper** (`noinline` shared cascade): worse than
+  inline cascade at L1/L5 in 3-way ungated A/B (words L1 +4.4% more,
+  longrep L1 +5.1% more). Reverted to inline cascades.
+- **`-DLZMESH_MXPREF=1`** (chain prefetch): L1 +9..17% (words/dense4/
+  inc/per64k). Not shipped.
+- **`-DLZMESH_MXDIET=1`** (skip non-record scores + drop maxlen bound):
+  mixed (words −0.7%, inc −4.8%, dense4 +1.0%, per64k +18%). Not shipped.
+- **32B xor-lane cascade** (variant C): micro slower than maxv forms.
 
-- Diagnosis (hypothesis corrected: NOT chunk framing — whole-stream
-  also +5, block ds schedules identical port vs Apple, 136 blocks):
-  16 blocks differ by Δfo ±1..2 (first diff at the fo header byte).
-  Parsed blk11 tables (python lane parser): symbol seqs identical;
-  Apple lit multiset {(1,1),(6,16),(7,32)} vs tip
-  {(1,1),(5,1),(6,13),(7,34)} (unsym=49 -> pr3_exact10 arm).
-  `lzmesh_u35_tryq` took a single desc-dealt table: no asc flip, no
-  qfloor candidates (readj6 covered only the g1/p16 twins).
-- Fix: keep-best in `lzmesh_u35_tryq` (mirrors READJ6): stock-desc
-  (exact stock finish via extracted `lzmesh_u35_tryq_finish`, stock
-  hard-decline semantics preserved) + asc flip + pr3-arm qfloor
-  desc/asc, scored by exact tot_b=fo+11, strictly-smaller replaces.
-  blk11 winner is the asc flip (fo 7917 = Apple). Never grows vs
-  stock by construction. Cost: +10% ST e00 on sparse-like blocks
-  (extra finishes; absolute +0.8ms @8MiB).
-- Result: 8388608-e00 +5 -> **-33**; neighbors improve too
-  (8388607 -5->-35, 8388609 -1->-39).
+## Microbench (extend-only, M5 Max, OR-combine final)
 
-### mixed (1 cell: 16385 e01 +1) — FIXED (core exhaustive ≤64)
+GB/s of scanned bytes, median of 5 interleaved reps; A = stock ceq16,
+G = shipped 64B maxv cascade, E/F = scalar u64 / x2:
 
-- Diagnosis: single COMP block; footer counts/modes and dist-RAW
-  region identical to Apple; parsed tables: seqs equal all streams.
-  tok multiset tip {(2,2),(3,1),(4,3),(5,2),(6,2),(7,5),(8,6),(9,16)}
-  (pr3 PM@10, maxlen 9) vs Apple maxlen-8 multiset; len/dist: tip
-  desc-deal, Apple asc-deal. 3 HUF streams -> coordinate descent
-  (3 passes) stuck at local optimum: each flip alone doesn't pay,
-  combined flip pays 1B (lane2 183->182).
-- Fix: shared `lzmesh_huf_select_core` exhaustive search whenever
-  combo product <=64 (was nhuf<=2 only; cap keeps MT neighbors at
-  tip perf — words-16MiB-e05 back to 1.001x after detector trim).
-  Strictly-smaller replaces: fo never grows vs stock-desc.
-- Result: mixed-16385-e01 9793 -> **9792** (= Apple).
+| case | A-ceq16 | G-maxv64 (ship) | E-u64 | F-u64x2 (ship) |
+|---|---|---|---|---|
+| diff@14 | 5.0 | 5.9 | 5.8 | 4.6 |
+| diff@32 | 10.6 | 10.1 | 9.3 | 10.7 |
+| diff@1k | 29.3 | 77.1 | 20.8 | 29.5 |
+| diff@100k | 30.3 | 55.9 | 30.9 | 30.3 |
+| match-to-EOF (8MiB) | 25.3 | 49.3 | 23.7 | 26.4 |
 
-## Gates run
+Correctness: all variants vs byte-loop reference on 19 offsets +
+4 two-chunk cancellation probes, 0 fails (final OR forms).
 
-- Census-v2 full (564 rows incl. duplicate inc-16MiB tag rows x4,
-  batch_driver `--full`, live Apple): tip 11 viols (parent-exact)
-  -> new **0 viols, 0 dualfail, 0 fullfail, grew 0**.
-- `make test` (BUILDDIR=scratch): ROOT-TEST-GREEN. One pin:
-  `xqual fire-e00` pin== -> pin<= (u35 keep-best shrink
-  3544581->3544567, roundtrip-checked; READJ8 precedent in-file).
-- Perf ABBA medians (port_enc ns/cell, tip -> new):
-  runs-16MiB-e05 18.4ms -> 10.7ms (0.58x);
-  runs-8388609-e05 18.3ms -> 7.7ms (0.42x);
-  pool-16MiB-e05 15.7ms -> 71.5ms (4.57x, whole-ST route);
-  pool-16MiB-e09 20.8ms -> 71.8ms (3.46x);
-  sparse-8388608-e00 7.5ms -> 8.4ms (1.10x, u35 candidates);
-  mixed-16385-e01 137us -> 138us (1.01x);
-  words-16MiB-e05 1.00x, mixed-16MiB-e05 ~0.99-1.04x,
-  inc-16MiB-e05 0.98x, dense4-16MiB-e05 0.99x.
-- Determinism (workers 1 vs 8, encdump portenc): 48/48 identical.
-  ASan+UBSan subset: clean.
+## Perf verdict (gated A/B, ST, n=25/cell, pin on, load 10-13)
+
+`run_gated.sh --ab`, `BENCH_RUNS=5 BENCH_REPS=5`, warmup pair,
+`LZMESH_MT_DISABLE=1`, tip -> shipped (ratio):
+
+| shape | L1 | L5 | L9 |
+|---|---|---|---|
+| words-16MiB | 1.042x | 1.021x | 0.966x |
+| dense4-16MiB | 1.017x | 0.958x | 0.970x |
+| per64k-16MiB | 0.643x | 0.887x | 0.786x |
+| longrep-12MiB | 1.008x | 0.977x | 0.941x |
+| pool-16MiB | 0.996x | 0.958x | 0.906x |
+
+Long-match shapes gain clearly (per64k −11..−36%, pool L9 −9%);
+words L1/L5 sit at +2..+4%, inside the ±4% cross-run noise band
+observed under sibling load (cascade-only build showed the same
+sign ungated at L1 words). Parent ABBA re-verify at merge will
+settle the words cells.
+
+## Gates
+
+- **Byte-identical vs tip build**: census2 regenerated inputs
+  (`run_census2.py` logic, 115 files): **920/920 cells ST+MT
+  diffs=0** (incl. >16MiB ST e01 masked-ring paths: per1m/per64k
+  64MiB). Bench corpus + bench inputs: 136/136 diffs=0.
+  `-DLZMESH_SCALAR=1` build: 136/136 diffs=0.
+- **make test**: ROOT-TEST-GREEN (full unit suite + CLI smoke).
+- **ASan+UBSan** bench subset (bench corpus + 5 census shapes,
+  all levels, roundtrip-verified): rc=0, 0 runtime errors.
+- **Viols vs Apple** (encdump, census2 regen, 460 cells, cross-decode
+  all X-OK): 8 viols — inc-8388608 (+15B ×4 levels) and
+  inc-8388609 (+15/+20B ×4) — **byte-identical on tip** (verified:
+  tip encdump sizes/FNV equal on both files; grew=0 by the
+  byte-identity proof above). Parent `finalcensus2` inputs are no
+  longer on disk, so the original 564-cell driver could not be
+  re-run here; flagging for parent merge verify (tip may carry
+  these 8 post-readj12).
+- Research build: tip-research itself differs from tip-release on
+  e01 cells (12 bench-corpus cells, pre-existing); new-vs-tip under
+  `-DLZMESH_ENABLE_RESEARCH`: 136/136 diffs=0 (final source).
+  Unit vectors: 200/200 cells diffs=0 (final source).
 
 ## Files changed
 
-- `port/src/lzmesh_enc.c`: pool/run detectors (cls=4/5), stitch
-  tail merge, u35 keep-best (+finish helper), core exhaustive ≤64.
-- `port/tests/unit/test_wa104_xqual.c`: fire-e00 pin== -> pin<=.
+- `port/src/lzmesh_enc.c` only (plus this report). No decoder/API,
+  no parse/logic changes.
 
-No decoder/API changes. No stitch architecture redesign (decline
-conditions only). Scope: encoder emit/dispatch only.
-
-READJ12DONE classes=runs:fixed(stitch+tailmerge),pool:routed(whole-e05/e09),sparse:fixed(u35-keepbest),mixed:fixed(exhaustive64) viols=11->0 newviols=0 perf=runs-faster-stitch,pool-whole4.4x-trade,sparse-e00+10pct,neighbors-flat
+PERFMATCHDONE match_gain=per64kL9-21pct,per64kL1-36pct,poolL9-9pct,wordsL5+2pct(noise) neon=ship64Bmaxv(1k:29.3->77.1GB/s,EOF:25.3->49.3) byteident=yes

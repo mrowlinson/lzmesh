@@ -15388,6 +15388,22 @@ lzmesh_u37_extend_scalar(const uint8_t *src, size_t size,
             uint32_t qmax = (q < size) ? (uint32_t)(size - q) : 0u;
             cmax = max < qmax ? max : qmax;
         }
+        /* PERFMATCH scalar x2: two 8B words per iteration (both gated
+         * on a full 16B in-bounds for both windows via cmax, same
+         * ctz>>3 first-diff identity per word; returns identical to
+         * the 8B loop below). Micro: long-match throughput up, short
+         * path unchanged (first word resolves). */
+        while (len < cmax && cmax - len >= 16u) {
+            uint64_t d0 = lzmesh_wl_ld64(src + pos + len)
+                        ^ lzmesh_wl_ld64(src + q + len);
+            uint64_t d1 = lzmesh_wl_ld64(src + pos + len + 8u)
+                        ^ lzmesh_wl_ld64(src + q + len + 8u);
+            if (d0 != 0u)
+                return len + (uint32_t)(__builtin_ctzll(d0) >> 3);
+            if (d1 != 0u)
+                return len + 8u + (uint32_t)(__builtin_ctzll(d1) >> 3);
+            len += 16u;
+        }
         while (len < cmax && cmax - len >= 8u) {
             uint64_t d = lzmesh_wl_ld64(src + pos + len)
                        ^ lzmesh_wl_ld64(src + q + len);
@@ -15412,6 +15428,29 @@ lzmesh_u37_extend_scalar(const uint8_t *src, size_t size,
  * [q+len,q+len+16) ends strictly below size. size < 16 (max < 16) never
  * enters the loop: pure scalar tail. need >= max returns need unread,
  * exactly like scalar. */
+/* PERFMATCH: first-diff offset within the 16B window starting at
+ * len (both sides), or -1 when the window is byte-equal. XOR lanes:
+ * ctz>>3 of the first nonzero lane = first differing byte (LE), the
+ * same identity as the scalar u64 step. Caller gates the window
+ * fully in-bounds for both sides (extend loops below). Slow-path
+ * only in the 64B/32B cascade; the 16B tail loop calls it directly
+ * (micro-equal to the stock ceq shape at 16B, faster than ceq by
+ * one vector op). */
+static inline __attribute__((always_inline)) int
+lzmesh_u37_neon16_diff(const uint8_t *src, size_t pos, size_t q,
+                       uint32_t len) {
+    uint64x2_t x = veorq_u64(
+        vreinterpretq_u64_u8(vld1q_u8(src + pos + len)),
+        vreinterpretq_u64_u8(vld1q_u8(src + q + len)));
+    uint64_t lo = vgetq_lane_u64(x, 0);
+    uint64_t hi = vgetq_lane_u64(x, 1);
+    if (lo != 0u)
+        return (int)(__builtin_ctzll(lo) >> 3);
+    if (hi != 0u)
+        return 8 + (int)(__builtin_ctzll(hi) >> 3);
+    return -1;
+}
+
 static inline __attribute__((always_inline)) uint32_t
 lzmesh_u37_extend_neon(const uint8_t *src, size_t size,
                                        size_t pos, size_t q, uint32_t need) {
@@ -15439,20 +15478,69 @@ lzmesh_u37_extend_neon(const uint8_t *src, size_t size,
             return len + (uint32_t)(__builtin_ctzll(d) >> 3);
         len += 8u;
     }
+    /* PERFMATCH NEON cascade (replaces the stock 16B ceq loop;
+     * micro M5 Max: long-match 64B maxv path ~2-2.6x the ceq loop,
+     * 16B-equal at short lengths where the u64 step above resolves
+     * first). Fast path per width: OR of the per-chunk XORs reduced
+     * by vmaxvq_u8 (all-equal iff max == 0; OR, never XOR, so equal
+     * difference patterns in two chunks cannot cancel). Mismatch
+     * iteration re-scans per 16B via neon16_diff (same first-diff
+     * return as stock). Every load gated on cmax-len>=width, both
+     * windows in-bounds exactly as the stock loop. */
+    while (len < cmax && cmax - len >= 64u) {
+        uint8x16_t x = vorrq_u8(
+            veorq_u8(vld1q_u8(src + pos + len),
+                     vld1q_u8(src + q + len)),
+            veorq_u8(vld1q_u8(src + pos + len + 16u),
+                     vld1q_u8(src + q + len + 16u)));
+        uint8x16_t y = vorrq_u8(
+            veorq_u8(vld1q_u8(src + pos + len + 32u),
+                     vld1q_u8(src + q + len + 32u)),
+            veorq_u8(vld1q_u8(src + pos + len + 48u),
+                     vld1q_u8(src + q + len + 48u)));
+        if (vmaxvq_u8(vorrq_u8(x, y)) == 0u) {
+            len += 64u;
+            continue;
+        }
+        {
+            uint32_t k;
+            for (k = 0u; k < 4u; k++) {
+                int d = lzmesh_u37_neon16_diff(src, pos, q,
+                                               len + 16u * k);
+                if (d >= 0)
+                    return len + 16u * k + (uint32_t)d;
+            }
+        }
+        len += 64u;
+    }
+    while (len < cmax && cmax - len >= 32u) {
+        uint8x16_t x = vorrq_u8(
+            veorq_u8(vld1q_u8(src + pos + len),
+                     vld1q_u8(src + q + len)),
+            veorq_u8(vld1q_u8(src + pos + len + 16u),
+                     vld1q_u8(src + q + len + 16u)));
+        if (vmaxvq_u8(x) == 0u) {
+            len += 32u;
+            continue;
+        }
+        {
+            uint32_t k;
+            for (k = 0u; k < 2u; k++) {
+                int d = lzmesh_u37_neon16_diff(src, pos, q,
+                                               len + 16u * k);
+                if (d >= 0)
+                    return len + 16u * k + (uint32_t)d;
+            }
+        }
+        len += 32u;
+    }
     while (len < cmax && cmax - len >= 16u) {
-        uint8x16_t a = vld1q_u8(src + pos + len);
-        uint8x16_t b = vld1q_u8(src + q + len);
-        uint64x2_t e64 = vreinterpretq_u64_u8(vceqq_u8(a, b));
-        uint64_t lo = vgetq_lane_u64(e64, 0);
-        uint64_t hi = vgetq_lane_u64(e64, 1);
-        if (lo == 0xFFFFFFFFFFFFFFFFull && hi == 0xFFFFFFFFFFFFFFFFull) {
+        int d = lzmesh_u37_neon16_diff(src, pos, q, len);
+        if (d < 0) {
             len += 16u;
             continue;
         }
-        /* First diff byte: ctz over inverted lanes (equal byte = 0xFF). */
-        if (lo != 0xFFFFFFFFFFFFFFFFull)
-            return len + (uint32_t)(__builtin_ctzll(~lo) >> 3);
-        return len + 8u + (uint32_t)(__builtin_ctzll(~hi) >> 3);
+        return len + (uint32_t)d;
     }
     /* PERFOPT4-A: u64 tail for the 8..15 remnant the 16B loop leaves. */
     if (len < cmax && cmax - len >= 8u) {
@@ -15501,6 +15589,131 @@ lzmesh_u37_extend(const uint8_t *src, size_t size,
     (void)lzmesh_p3_scalar_on;
 #endif
     return lzmesh_u37_extend_scalar(src, size, pos, q, need);
+}
+
+/* PERFMATCH hx-fused extend. Contract (every caller proves it, the
+ * same envelope the mf_head_eq_r0 call it replaces already loaded
+ * under): q < pos, pos+8<=size, q+8<=size, hx == ld64(src+pos) ^
+ * ld64(src+qq) with the first `need` bytes verified equal
+ * ((hx & masks9[need]) == 0). Return is identical to
+ * lzmesh_u37_extend(src,size,pos,q,need) for every such call: when
+ * hx != 0 the first differing byte is ctz(hx)>>3 (LE), which the
+ * masked verify places at >= need, and < 8 <= both windows; when
+ * hx == 0 the first 8 bytes are proven equal, so the scan resumes
+ * at len=8 (NEON cascade / scalar word loops identical to the
+ * stock bodies from that offset, cmax=min(max,size-q) gates). The
+ * fused u64 first step the stock extend would re-load at [need,
+ * need+8) is the saving; no load is added (hx reuses the head
+ * check's loads). */
+static const uint64_t lzmesh_mf_masks9[9] = { 0ull, 0xFFull, 0xFFFFull,
+    0xFFFFFFull, 0xFFFFFFFFull, 0xFFFFFFFFFFull, 0xFFFFFFFFFFFFull,
+    0xFFFFFFFFFFFFFFull, 0xFFFFFFFFFFFFFFFFull };
+
+static inline __attribute__((always_inline)) uint32_t
+lzmesh_u37_extend_hx(const uint8_t *src, size_t size,
+                     size_t pos, size_t q, uint32_t need,
+                     uint64_t hx) {
+    uint32_t len;
+    uint32_t cmax;
+    (void)need; /* contract carries the verify; scan state is hx */
+    if (hx != 0u)
+        return (uint32_t)(__builtin_ctzll(hx) >> 3);
+    len = 8u;
+    cmax = (uint32_t)(size - pos);
+    if (q > pos) {
+        uint32_t qmax = (q < size) ? (uint32_t)(size - q) : 0u;
+        cmax = cmax < qmax ? cmax : qmax;
+    }
+#if defined(__ARM_NEON)
+    if (!lzmesh_p3_scalar_on()) {
+        while (len < cmax && cmax - len >= 64u) {
+            uint8x16_t x = vorrq_u8(
+                veorq_u8(vld1q_u8(src + pos + len),
+                         vld1q_u8(src + q + len)),
+                veorq_u8(vld1q_u8(src + pos + len + 16u),
+                         vld1q_u8(src + q + len + 16u)));
+            uint8x16_t y = vorrq_u8(
+                veorq_u8(vld1q_u8(src + pos + len + 32u),
+                         vld1q_u8(src + q + len + 32u)),
+                veorq_u8(vld1q_u8(src + pos + len + 48u),
+                         vld1q_u8(src + q + len + 48u)));
+            if (vmaxvq_u8(vorrq_u8(x, y)) == 0u) {
+                len += 64u;
+                continue;
+            }
+            {
+                uint32_t k;
+                for (k = 0u; k < 4u; k++) {
+                    int d = lzmesh_u37_neon16_diff(src, pos, q,
+                                                   len + 16u * k);
+                    if (d >= 0)
+                        return len + 16u * k + (uint32_t)d;
+                }
+            }
+            len += 64u;
+        }
+        while (len < cmax && cmax - len >= 32u) {
+            uint8x16_t x = vorrq_u8(
+                veorq_u8(vld1q_u8(src + pos + len),
+                         vld1q_u8(src + q + len)),
+                veorq_u8(vld1q_u8(src + pos + len + 16u),
+                         vld1q_u8(src + q + len + 16u)));
+            if (vmaxvq_u8(x) == 0u) {
+                len += 32u;
+                continue;
+            }
+            {
+                uint32_t k;
+                for (k = 0u; k < 2u; k++) {
+                    int d = lzmesh_u37_neon16_diff(src, pos, q,
+                                                   len + 16u * k);
+                    if (d >= 0)
+                        return len + 16u * k + (uint32_t)d;
+                }
+            }
+            len += 32u;
+        }
+        while (len < cmax && cmax - len >= 16u) {
+            int d = lzmesh_u37_neon16_diff(src, pos, q, len);
+            if (d < 0) {
+                len += 16u;
+                continue;
+            }
+            return len + (uint32_t)d;
+        }
+        if (len < cmax && cmax - len >= 8u) {
+            uint64_t d = lzmesh_wl_ld64(src + pos + len)
+                       ^ lzmesh_wl_ld64(src + q + len);
+            if (d != 0u)
+                return len + (uint32_t)(__builtin_ctzll(d) >> 3);
+            len += 8u;
+        }
+        while (len < cmax && src[pos + len] == src[q + len])
+            len++;
+        return len;
+    }
+#endif
+    while (len < cmax && cmax - len >= 16u) {
+        uint64_t d0 = lzmesh_wl_ld64(src + pos + len)
+                    ^ lzmesh_wl_ld64(src + q + len);
+        uint64_t d1 = lzmesh_wl_ld64(src + pos + len + 8u)
+                    ^ lzmesh_wl_ld64(src + q + len + 8u);
+        if (d0 != 0u)
+            return len + (uint32_t)(__builtin_ctzll(d0) >> 3);
+        if (d1 != 0u)
+            return len + 8u + (uint32_t)(__builtin_ctzll(d1) >> 3);
+        len += 16u;
+    }
+    while (len < cmax && cmax - len >= 8u) {
+        uint64_t d = lzmesh_wl_ld64(src + pos + len)
+                   ^ lzmesh_wl_ld64(src + q + len);
+        if (d != 0u)
+            return len + (uint32_t)(__builtin_ctzll(d) >> 3);
+        len += 8u;
+    }
+    while (len < cmax && src[pos + len] == src[q + len])
+        len++;
+    return len;
 }
 
 /* Best match at pos (E3 oracle-proven order, token beds P1-P13):
@@ -15813,8 +16026,11 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
     if (pos + LZMESH_S2_MXLOAD > size || head == NULL || prev == NULL
         || hb == 0u || hb > 21u)
         return 0;
-    q = head[lzmesh_s2_hx(
-        lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
+    /* PERFMATCH: capture the hash word once for hx-fused verifies
+     * below (load_n(...,MXLOAD=8) is ld64 value-identical; the gate
+     * above proves pos+8<=size). */
+    uint64_t mx_w8 = lzmesh_wl_ld64(src + pos);
+    q = head[lzmesh_s2_hx(mx_w8, hb)];
     mx_maxlen = (uint32_t)(size - pos);
     /* P11-WINS (W9-shape): hoist pos-constant predicates out of the link
      * loop. hide fires only if level==1 && pos==last_end (bedded peq
@@ -15851,24 +16067,31 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
                                           last_end, last_rep)) {
             if (++j1h > (unsigned)LZMESH_XL_J1HCAP)
                 break;
-            /* I3 hidden: K5-remember first hidden-verifying->=7. */
-            if (!k5_have
-                && lzmesh_u2_head_eq(src + pos, src + qq,
-                                     LZMESH_S2_MXHEAD)) {
-                dist = (uint32_t)(pos - qq);
-                ln = lzmesh_u37_extend(src, size, pos, qq,
-                                       LZMESH_S2_MXHEAD);
-                if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
-                    k5_flen = ln;
-                    k5_fdist = dist;
-                    k5_have = 1;
+            /* I3 hidden: K5-remember first hidden-verifying->=7.
+             * PERFMATCH: hx-fused head+extend (qq<pos guard above
+             * plus the MXLOAD gate prove both 8B loads in-bounds;
+             * masked-6 zero == head_eq). */
+            if (!k5_have) {
+                uint64_t hx = mx_w8 ^ lzmesh_wl_ld64(src + qq);
+                if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) == 0u) {
+                    dist = (uint32_t)(pos - qq);
+                    ln = lzmesh_u37_extend_hx(src, size, pos, qq,
+                                               LZMESH_S2_MXHEAD, hx);
+                    if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
+                        k5_flen = ln;
+                        k5_fdist = dist;
+                        k5_have = 1;
+                    }
                 }
             }
             continue;
         }
         if (++j1n > (unsigned)LZMESH_XL_J1CAP)
             break;
-        if (!lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD)) {
+        /* PERFMATCH: hx-fused head check (one ld64 q-side vs the
+         * word head_eq's ld32+ld16 pairs; masked-6 zero identical). */
+        uint64_t hx = mx_w8 ^ lzmesh_wl_ld64(src + qq);
+        if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) != 0u) {
             if (mx_deep && mx_have)
                 break; /* PERFRATIO2-A: D3 shadow ends deep walk */
             return 0; /* D3 shadow: non-verifying blocks older */
@@ -15903,7 +16126,8 @@ lzmesh_s2_mx_best(const uint8_t *src, size_t size, size_t pos,
             }
             mx_miss = 0u;
         }
-        ln = lzmesh_u37_extend(src, size, pos, qq, LZMESH_S2_MXHEAD);
+        ln = lzmesh_u37_extend_hx(src, size, pos, qq,
+                                  LZMESH_S2_MXHEAD, hx);
         if (ln < 6u)
             continue;
         if (!lzmesh_u37_loss_ok(ln, dist, 0))
@@ -18490,20 +18714,64 @@ lzmesh_t5e5_extend(const uint8_t *src, size_t size,
                 return len + (uint32_t)(__builtin_ctzll(d) >> 3);
             len += 8u;
         }
+        /* PERFMATCH NEON cascade: mirror of lzmesh_u37_extend_neon
+         * (64B/32B vmaxv fast paths, per-16B xor-lane slow path,
+         * 16B tail loop; same gates and same first-diff returns;
+         * chunk combines are vorrq_u8 ORs, never XORs). */
+        while (len < cmax && cmax - len >= 64u) {
+            uint8x16_t x = vorrq_u8(
+                veorq_u8(vld1q_u8(src + pos + len),
+                         vld1q_u8(src + q + len)),
+                veorq_u8(vld1q_u8(src + pos + len + 16u),
+                         vld1q_u8(src + q + len + 16u)));
+            uint8x16_t y = vorrq_u8(
+                veorq_u8(vld1q_u8(src + pos + len + 32u),
+                         vld1q_u8(src + q + len + 32u)),
+                veorq_u8(vld1q_u8(src + pos + len + 48u),
+                         vld1q_u8(src + q + len + 48u)));
+            if (vmaxvq_u8(vorrq_u8(x, y)) == 0u) {
+                len += 64u;
+                continue;
+            }
+            {
+                uint32_t k;
+                for (k = 0u; k < 4u; k++) {
+                    int d = lzmesh_u37_neon16_diff(src, pos, q,
+                                                   len + 16u * k);
+                    if (d >= 0)
+                        return len + 16u * k + (uint32_t)d;
+                }
+            }
+            len += 64u;
+        }
+        while (len < cmax && cmax - len >= 32u) {
+            uint8x16_t x = vorrq_u8(
+                veorq_u8(vld1q_u8(src + pos + len),
+                         vld1q_u8(src + q + len)),
+                veorq_u8(vld1q_u8(src + pos + len + 16u),
+                         vld1q_u8(src + q + len + 16u)));
+            if (vmaxvq_u8(x) == 0u) {
+                len += 32u;
+                continue;
+            }
+            {
+                uint32_t k;
+                for (k = 0u; k < 2u; k++) {
+                    int d = lzmesh_u37_neon16_diff(src, pos, q,
+                                                   len + 16u * k);
+                    if (d >= 0)
+                        return len + 16u * k + (uint32_t)d;
+                }
+            }
+            len += 32u;
+        }
         while (len < cmax && cmax - len >= 16u) {
-            uint8x16_t a = vld1q_u8(src + pos + len);
-            uint8x16_t b = vld1q_u8(src + q + len);
-            uint64x2_t e64 = vreinterpretq_u64_u8(vceqq_u8(a, b));
-            uint64_t lo = vgetq_lane_u64(e64, 0);
-            uint64_t hi = vgetq_lane_u64(e64, 1);
-            if (lo == 0xFFFFFFFFFFFFFFFFull
-                && hi == 0xFFFFFFFFFFFFFFFFull) {
+            int d = lzmesh_u37_neon16_diff(src, pos, q, len);
+            if (d < 0) {
                 len += 16u;
                 continue;
             }
-            if (lo != 0xFFFFFFFFFFFFFFFFull)
-                return len + (uint32_t)(__builtin_ctzll(~lo) >> 3);
-            return len + 8u + (uint32_t)(__builtin_ctzll(~hi) >> 3);
+            return len + (uint32_t)d;
         }
         /* PERFOPT4-A: u64 tail for the 8..15 remnant; both-sides gate,
          * same ctz>>3 identity as the u64 first step above. */
@@ -18522,8 +18790,21 @@ lzmesh_t5e5_extend(const uint8_t *src, size_t size,
 #endif
     /* PERFOPT4-A: scalar-arm u64 scan (identical return; chunk gated
      * on full 8B in-bounds for both windows, len<cmax guards the
-     * unsigned remnant subtraction). */
+     * unsigned remnant subtraction). PERFMATCH scalar x2 pre-loop
+     * (mirror of lzmesh_u37_extend_scalar; both words gated on a
+     * full 16B in-bounds via cmax). */
     {
+        while (len < cmax && cmax - len >= 16u) {
+            uint64_t d0 = lzmesh_wl_ld64(src + pos + len)
+                        ^ lzmesh_wl_ld64(src + q + len);
+            uint64_t d1 = lzmesh_wl_ld64(src + pos + len + 8u)
+                        ^ lzmesh_wl_ld64(src + q + len + 8u);
+            if (d0 != 0u)
+                return len + (uint32_t)(__builtin_ctzll(d0) >> 3);
+            if (d1 != 0u)
+                return len + 8u + (uint32_t)(__builtin_ctzll(d1) >> 3);
+            len += 16u;
+        }
         while (len < cmax && cmax - len >= 8u) {
             uint64_t d = lzmesh_wl_ld64(src + pos + len)
                        ^ lzmesh_wl_ld64(src + q + len);
@@ -36218,19 +36499,27 @@ static uint32_t lzmesh_mx_peek_first(const uint8_t *src, size_t size, size_t pos
     uint32_t slot;
     size_t q;
     int32_t qq;
+    uint64_t w8p2;
     if (pos2 + 9u > size)
         return 0u;
-    if (fdist >= 1u && pos2 >= (size_t)fdist && pos2 + 2u < size
-        && src[pos2] == src[pos2 - fdist]
-        && src[pos2 + 1u] == src[pos2 + 1u - fdist]) {
-        uint32_t rl = lzmesh_u37_extend(src, size, pos2,
-                                        pos2 - (size_t)fdist, 2u);
-        if (rl >= 2u)
-            return rl;
+    /* PERFMATCH: one pos2 word feeds the rep leg, the slot hash and
+     * every hx verify below (pos2+9<=size proves all loads; the
+     * rep-leg byte pair == masked-2 zero). */
+    w8p2 = lzmesh_wl_ld64(src + pos2);
+    if (fdist >= 1u && pos2 >= (size_t)fdist) {
+        uint64_t hx = w8p2
+            ^ lzmesh_wl_ld64(src + pos2 - (size_t)fdist);
+        if ((hx & lzmesh_mf_masks9[2]) == 0u) {
+            uint32_t rl = lzmesh_u37_extend_hx(src, size, pos2,
+                                               pos2 - (size_t)fdist,
+                                               2u, hx);
+            if (rl >= 2u)
+                return rl;
+        }
     }
     if (pos2 + LZMESH_S2_MXLOAD > size)
         return 0u;
-    slot = lzmesh_s2_hx(lzmesh_u2_load_n(src + pos2, LZMESH_S2_MXLOAD), hb);
+    slot = lzmesh_s2_hx(w8p2, hb);
     /* Hypo scan bounded to the last 64 span positions (perf: long
      * first picks would otherwise re-hash the whole span here; the
      * span store hashes them again right after the take). */
@@ -36242,9 +36531,13 @@ static uint32_t lzmesh_mx_peek_first(const uint8_t *src, size_t size, size_t pos
             if (lzmesh_s2_hx(lzmesh_u2_load_n(src + q, LZMESH_S2_MXLOAD), hb)
                 != slot)
                 continue;
-            if (!lzmesh_u2_head_eq(src + pos2, src + q, LZMESH_S2_MXHEAD))
-                return 0u;
-            return lzmesh_u37_extend(src, size, pos2, q, LZMESH_S2_MXHEAD);
+            {
+                uint64_t hx = w8p2 ^ lzmesh_wl_ld64(src + q);
+                if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) != 0u)
+                    return 0u;
+                return lzmesh_u37_extend_hx(src, size, pos2, q,
+                                            LZMESH_S2_MXHEAD, hx);
+            }
         }
     }
     qq = head[slot];
@@ -36255,9 +36548,13 @@ static uint32_t lzmesh_mx_peek_first(const uint8_t *src, size_t size, size_t pos
             break;
         if (q2 >= pos)
             continue;
-        if (!lzmesh_u2_head_eq(src + pos2, src + q2, LZMESH_S2_MXHEAD))
-            return 0u;
-        return lzmesh_u37_extend(src, size, pos2, q2, LZMESH_S2_MXHEAD);
+        {
+            uint64_t hx = w8p2 ^ lzmesh_wl_ld64(src + q2);
+            if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) != 0u)
+                return 0u;
+            return lzmesh_u37_extend_hx(src, size, pos2, q2,
+                                        LZMESH_S2_MXHEAD, hx);
+        }
     }
     return 0u;
 }
@@ -36348,24 +36645,29 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
                                       last_end, last_rep)) {
             if (++j1h > (unsigned)LZMESH_XL_J1HCAP)
                 break;
-            /* I3 hidden: K5-remember first hidden-verifying->=7. */
-            if (!k5_have
-                && lzmesh_mf_head_eq_r0(w8, src + qq,
-                                        LZMESH_S2_MXHEAD)) {
-                dist = (uint32_t)(pos - qq);
-                ln = lzmesh_u37_extend(src, size, pos, qq,
-                                       LZMESH_S2_MXHEAD);
-                if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
-                    k5_flen = ln;
-                    k5_fdist = dist;
-                    k5_have = 1;
+            /* I3 hidden: K5-remember first hidden-verifying->=7.
+             * PERFMATCH: hx-fused head+extend (same loads). */
+            if (!k5_have) {
+                uint64_t hx = w8 ^ lzmesh_wl_ld64(src + qq);
+                if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) == 0u) {
+                    dist = (uint32_t)(pos - qq);
+                    ln = lzmesh_u37_extend_hx(src, size, pos, qq,
+                                               LZMESH_S2_MXHEAD, hx);
+                    if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
+                        k5_flen = ln;
+                        k5_fdist = dist;
+                        k5_have = 1;
+                    }
                 }
             }
             continue;
         }
         if (++j1n > (unsigned)LZMESH_XL_J1CAP)
             break;
-        if (!lzmesh_mf_head_eq_r0(w8, src + qq, LZMESH_S2_MXHEAD)) {
+        /* PERFMATCH: hx-fused head check (same ld64 q-side load the
+         * mf_head_eq_r0 verify made; masked-6 zero == head_eq). */
+        uint64_t hx = w8 ^ lzmesh_wl_ld64(src + qq);
+        if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) != 0u) {
             if (mx_deep && mx_have)
                 break; /* PERFRATIO2-A: D3 shadow ends deep walk */
             return 0; /* D3 shadow: non-verifying blocks older */
@@ -36396,30 +36698,27 @@ lzmesh_r6_l1_mx_r0(const uint8_t *src, size_t size, size_t pos,
             }
             mx_miss = 0u;
         }
-        /* R9-TEXT1-E6: scalar extend pre-check (L1-only leg): 6B
-         * heq-verified above; when pos+14<=size (one predictable
-         * guard; proves qq+14<=size too since qq<pos via the stale
-         * break above), the next 8B decide inline: xor+ctz resolves
-         * ln 6..13 with no extend call (LE ctz = first differing
-         * byte; census text-L1: 80.8% of extends <=8, 99.8% <=14).
-         * Equal-8B (ln>=14) or tail falls to stock extend (need 14
-         * when 6..13 proven equal = same total). Exact: same ln the
-         * stock extend-from-6 computes; R7-D2 short/loss deletion
-         * covers ln>=6 identically. */
-        if (pos + 14u <= size) {
-            uint64_t xa, xb;
-            memcpy(&xa, src + pos + 6u, 8);
-            memcpy(&xb, src + qq + 6u, 8);
-            xa ^= xb;
+        /* PERFMATCH hx resolve (replaces R9-TEXT1-E6 from-6 check;
+         * same ln on every path): masked-6 zero verified above, so
+         * hx != 0 puts the first diff in bytes 6..7 and ctz>>3 is
+         * ln directly. hx == 0 proves 8 bytes; the next 8B decide
+         * inline when pos+16<=size (proves qq+16<=size too since
+         * qq<pos via the stale break above), else stock extend
+         * resumes from the proven offset (8, or 16 when the +8 word
+         * also matched = same total). R7-D2 deletion below covers
+         * ln>=6 identically. */
+        if (hx != 0u) {
+            ln = (uint32_t)(__builtin_ctzll(hx) >> 3);
+        } else if (pos + 16u <= size) {
+            uint64_t xa = lzmesh_wl_ld64(src + pos + 8u)
+                        ^ lzmesh_wl_ld64(src + qq + 8u);
             if (xa != 0u) {
-                ln = 6u + (uint32_t)((unsigned)__builtin_ctzll(xa)
-                                     >> 3);
+                ln = 8u + (uint32_t)(__builtin_ctzll(xa) >> 3);
             } else {
-                ln = lzmesh_u37_extend(src, size, pos, qq, 14u);
+                ln = lzmesh_u37_extend(src, size, pos, qq, 16u);
             }
         } else {
-            ln = lzmesh_u37_extend(src, size, pos, qq,
-                                   LZMESH_S2_MXHEAD);
+            ln = lzmesh_u37_extend(src, size, pos, qq, 8u);
         }
         /* R7-D2: short/loss legs deleted (dead: ANSWER-r6-mix1-1
          * short=0 loss=0 over 6.57M queries; noshortloss variant 0
@@ -36677,8 +36976,10 @@ lzmesh_s2_mx_best_w(const uint8_t *src, size_t size, size_t pos,
     if (pos + LZMESH_S2_MXLOAD > size || head == NULL || prev == NULL
         || hb == 0u || hb > 21u)
         return 0;
-    q = head[lzmesh_s2_hx(
-        lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD), hb)];
+    /* PERFMATCH: capture the hash word once for hx-fused verifies
+     * below (mirror of stock s2_mx_best; load_n(...,8) == ld64). */
+    uint64_t mx_w8 = lzmesh_wl_ld64(src + pos);
+    q = head[lzmesh_s2_hx(mx_w8, hb)];
     mx_maxlen = (uint32_t)(size - pos);
     /* P11-WINS (W9-shape): hoist pos-constant predicates out of the link
      * loop. hide fires only if level==1 && pos==last_end (bedded peq
@@ -36719,24 +37020,28 @@ lzmesh_s2_mx_best_w(const uint8_t *src, size_t size, size_t pos,
                                           last_end, last_rep)) {
             if (++j1h > (unsigned)LZMESH_XL_J1HCAP)
                 break;
-            /* I3 hidden: K5-remember first hidden-verifying->=7. */
-            if (!k5_have
-                && lzmesh_u2_head_eq(src + pos, src + qq,
-                                     LZMESH_S2_MXHEAD)) {
-                dist = (uint32_t)(pos - qq);
-                ln = lzmesh_u37_extend(src, size, pos, qq,
-                                       LZMESH_S2_MXHEAD);
-                if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
-                    k5_flen = ln;
-                    k5_fdist = dist;
-                    k5_have = 1;
+            /* I3 hidden: K5-remember first hidden-verifying->=7.
+             * PERFMATCH: hx-fused head+extend (same loads/guards
+             * as stock twin; masked-6 zero == head_eq). */
+            if (!k5_have) {
+                uint64_t hx = mx_w8 ^ lzmesh_wl_ld64(src + qq);
+                if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) == 0u) {
+                    dist = (uint32_t)(pos - qq);
+                    ln = lzmesh_u37_extend_hx(src, size, pos, qq,
+                                               LZMESH_S2_MXHEAD, hx);
+                    if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
+                        k5_flen = ln;
+                        k5_fdist = dist;
+                        k5_have = 1;
+                    }
                 }
             }
             continue;
         }
         if (++j1n > (unsigned)LZMESH_XL_J1CAP)
             break;
-        if (!lzmesh_u2_head_eq(src + pos, src + qq, LZMESH_S2_MXHEAD)) {
+        uint64_t hx = mx_w8 ^ lzmesh_wl_ld64(src + qq);
+        if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) != 0u) {
             if (mx_deep && mx_have)
                 break; /* PERFRATIO2-A: D3 shadow ends deep walk */
             return 0; /* D3 shadow: non-verifying blocks older */
@@ -36771,7 +37076,8 @@ lzmesh_s2_mx_best_w(const uint8_t *src, size_t size, size_t pos,
             }
             mx_miss = 0u;
         }
-        ln = lzmesh_u37_extend(src, size, pos, qq, LZMESH_S2_MXHEAD);
+        ln = lzmesh_u37_extend_hx(src, size, pos, qq,
+                                  LZMESH_S2_MXHEAD, hx);
         if (ln < 6u)
             continue;
         if (!lzmesh_u37_loss_ok(ln, dist, 0))
@@ -36869,19 +37175,26 @@ static uint32_t lzmesh_mx_peek_first_w(const uint8_t *src, size_t size, size_t p
     uint32_t slot;
     size_t q;
     int32_t qq;
+    uint64_t w8p2;
     if (pos2 + 9u > size)
         return 0u;
-    if (fdist >= 1u && pos2 >= (size_t)fdist && pos2 + 2u < size
-        && src[pos2] == src[pos2 - fdist]
-        && src[pos2 + 1u] == src[pos2 + 1u - fdist]) {
-        uint32_t rl = lzmesh_u37_extend(src, size, pos2,
-                                        pos2 - (size_t)fdist, 2u);
-        if (rl >= 2u)
-            return rl;
+    /* PERFMATCH: mirror of stock peek (one pos2 word for rep leg,
+     * slot hash and hx verifies; masked-2 zero == rep byte pair). */
+    w8p2 = lzmesh_wl_ld64(src + pos2);
+    if (fdist >= 1u && pos2 >= (size_t)fdist) {
+        uint64_t hx = w8p2
+            ^ lzmesh_wl_ld64(src + pos2 - (size_t)fdist);
+        if ((hx & lzmesh_mf_masks9[2]) == 0u) {
+            uint32_t rl = lzmesh_u37_extend_hx(src, size, pos2,
+                                               pos2 - (size_t)fdist,
+                                               2u, hx);
+            if (rl >= 2u)
+                return rl;
+        }
     }
     if (pos2 + LZMESH_S2_MXLOAD > size)
         return 0u;
-    slot = lzmesh_s2_hx(lzmesh_u2_load_n(src + pos2, LZMESH_S2_MXLOAD), hb);
+    slot = lzmesh_s2_hx(w8p2, hb);
     /* Hypo scan bounded to the last 64 span positions (perf: long
      * first picks would otherwise re-hash the whole span here; the
      * span store hashes them again right after the take). */
@@ -36893,9 +37206,13 @@ static uint32_t lzmesh_mx_peek_first_w(const uint8_t *src, size_t size, size_t p
             if (lzmesh_s2_hx(lzmesh_u2_load_n(src + q, LZMESH_S2_MXLOAD), hb)
                 != slot)
                 continue;
-            if (!lzmesh_u2_head_eq(src + pos2, src + q, LZMESH_S2_MXHEAD))
-                return 0u;
-            return lzmesh_u37_extend(src, size, pos2, q, LZMESH_S2_MXHEAD);
+            {
+                uint64_t hx = w8p2 ^ lzmesh_wl_ld64(src + q);
+                if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) != 0u)
+                    return 0u;
+                return lzmesh_u37_extend_hx(src, size, pos2, q,
+                                            LZMESH_S2_MXHEAD, hx);
+            }
         }
     }
     qq = head[slot];
@@ -36910,9 +37227,13 @@ static uint32_t lzmesh_mx_peek_first_w(const uint8_t *src, size_t size, size_t p
         }
         if (q2 >= pos)
             continue;
-        if (!lzmesh_u2_head_eq(src + pos2, src + q2, LZMESH_S2_MXHEAD))
-            return 0u;
-        return lzmesh_u37_extend(src, size, pos2, q2, LZMESH_S2_MXHEAD);
+        {
+            uint64_t hx = w8p2 ^ lzmesh_wl_ld64(src + q2);
+            if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) != 0u)
+                return 0u;
+            return lzmesh_u37_extend_hx(src, size, pos2, q2,
+                                        LZMESH_S2_MXHEAD, hx);
+        }
     }
     return 0u;
 }
@@ -36999,24 +37320,29 @@ lzmesh_r6_l1_mx_r0_w(const uint8_t *src, size_t size, size_t pos,
                                       last_end, last_rep)) {
             if (++j1h > (unsigned)LZMESH_XL_J1HCAP)
                 break;
-            /* I3 hidden: K5-remember first hidden-verifying->=7. */
-            if (!k5_have
-                && lzmesh_mf_head_eq_r0(w8, src + qq,
-                                        LZMESH_S2_MXHEAD)) {
-                dist = (uint32_t)(pos - qq);
-                ln = lzmesh_u37_extend(src, size, pos, qq,
-                                       LZMESH_S2_MXHEAD);
-                if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
-                    k5_flen = ln;
-                    k5_fdist = dist;
-                    k5_have = 1;
+            /* I3 hidden: K5-remember first hidden-verifying->=7.
+             * PERFMATCH: hx-fused head+extend (same loads). */
+            if (!k5_have) {
+                uint64_t hx = w8 ^ lzmesh_wl_ld64(src + qq);
+                if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) == 0u) {
+                    dist = (uint32_t)(pos - qq);
+                    ln = lzmesh_u37_extend_hx(src, size, pos, qq,
+                                               LZMESH_S2_MXHEAD, hx);
+                    if (ln >= 7u && lzmesh_u37_loss_ok(ln, dist, 0)) {
+                        k5_flen = ln;
+                        k5_fdist = dist;
+                        k5_have = 1;
+                    }
                 }
             }
             continue;
         }
         if (++j1n > (unsigned)LZMESH_XL_J1CAP)
             break;
-        if (!lzmesh_mf_head_eq_r0(w8, src + qq, LZMESH_S2_MXHEAD)) {
+        /* PERFMATCH: hx-fused head check (same ld64 q-side load the
+         * mf_head_eq_r0 verify made; masked-6 zero == head_eq). */
+        uint64_t hx = w8 ^ lzmesh_wl_ld64(src + qq);
+        if ((hx & lzmesh_mf_masks9[LZMESH_S2_MXHEAD]) != 0u) {
             if (mx_deep && mx_have)
                 break; /* PERFRATIO2-A: D3 shadow ends deep walk */
             return 0; /* D3 shadow: non-verifying blocks older */
@@ -37047,30 +37373,26 @@ lzmesh_r6_l1_mx_r0_w(const uint8_t *src, size_t size, size_t pos,
             }
             mx_miss = 0u;
         }
-        /* R9-TEXT1-E6: scalar extend pre-check (L1-only leg): 6B
-         * heq-verified above; when pos+14<=size (one predictable
-         * guard; proves qq+14<=size too since qq<pos via the stale
-         * break above), the next 8B decide inline: xor+ctz resolves
-         * ln 6..13 with no extend call (LE ctz = first differing
-         * byte; census text-L1: 80.8% of extends <=8, 99.8% <=14).
-         * Equal-8B (ln>=14) or tail falls to stock extend (need 14
-         * when 6..13 proven equal = same total). Exact: same ln the
-         * stock extend-from-6 computes; R7-D2 short/loss deletion
-         * covers ln>=6 identically. */
-        if (pos + 14u <= size) {
-            uint64_t xa, xb;
-            memcpy(&xa, src + pos + 6u, 8);
-            memcpy(&xb, src + qq + 6u, 8);
-            xa ^= xb;
+        /* PERFMATCH hx resolve (mirror of stock l1_mx_r0; replaces
+         * the R9 from-6 check, same ln on every path): masked-6
+         * zero verified above, so hx != 0 puts the first diff in
+         * bytes 6..7 and ctz>>3 is ln directly. hx == 0 proves 8
+         * bytes; the next 8B decide inline when pos+16<=size
+         * (proves qq+16<=size, qq<pos stale break), else stock
+         * extend resumes from the proven offset (8, or 16 when the
+         * +8 word also matched). R7-D2 deletion below identical. */
+        if (hx != 0u) {
+            ln = (uint32_t)(__builtin_ctzll(hx) >> 3);
+        } else if (pos + 16u <= size) {
+            uint64_t xa = lzmesh_wl_ld64(src + pos + 8u)
+                        ^ lzmesh_wl_ld64(src + qq + 8u);
             if (xa != 0u) {
-                ln = 6u + (uint32_t)((unsigned)__builtin_ctzll(xa)
-                                     >> 3);
+                ln = 8u + (uint32_t)(__builtin_ctzll(xa) >> 3);
             } else {
-                ln = lzmesh_u37_extend(src, size, pos, qq, 14u);
+                ln = lzmesh_u37_extend(src, size, pos, qq, 16u);
             }
         } else {
-            ln = lzmesh_u37_extend(src, size, pos, qq,
-                                   LZMESH_S2_MXHEAD);
+            ln = lzmesh_u37_extend(src, size, pos, qq, 8u);
         }
         /* R7-D2: short/loss legs deleted (dead: ANSWER-r6-mix1-1
          * short=0 loss=0 over 6.57M queries; noshortloss variant 0
