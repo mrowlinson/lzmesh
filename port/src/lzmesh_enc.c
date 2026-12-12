@@ -31373,8 +31373,8 @@ static void lzmesh_wa103_probe(const uint8_t *src, size_t size,
 static size_t lzmesh_wa103_emit_score_work(const uint8_t *src, size_t size,
                                            lzmesh_u37_tok *w, size_t snapn,
                                            lzmesh_emit_bufs *eb, int level,
-                                           int *rb_out, uint8_t *esc,
-                                           size_t esc_cap, const char *tag,
+                                           int *rb_out, uint8_t **esc_out,
+                                           const char *tag,
                                            int idx, const size_t *fx_cuts,
                                            size_t fx_ncut,
                                            const lzmesh_zedge_t *ze) {
@@ -31385,12 +31385,49 @@ static size_t lzmesh_wa103_emit_score_work(const uint8_t *src, size_t size,
     size_t s = 0u;
     if (rb_out != NULL)
         *rb_out = 0;
+    if (esc_out != NULL)
+        *esc_out = NULL;
     lzmesh_h3_term(w, snapn, size, &h3nr, &h3tr);
     hn = lzmesh_h3_split(w, h3nr, h3tr, size, level, &hb, 1, NULL,
                          src, fx_cuts, fx_ncut, ze);
-    if (hn > 1u && hb != NULL)
-        s = lzmesh_h3_multi(src, size, w, hb, hn, eb,
-                            size, esc, esc_cap, level, &rb, NULL);
+    if (hn > 1u && hb != NULL) {
+        /* RAMWAESC: esc sized by emit need, not size+70000. The
+         * NULL-dst measure returns the dst-independent need
+         * (outpos+1, or 0 on the same tier2/outpos/REPBAD declines
+         * the emit would hit; R10 pattern). Decline -> no alloc,
+         * score 0. Success -> malloc(meas) exact; the emit call
+         * recomputes identical loop-1 verdicts on the private copy
+         * w (only mutation between calls is idempotent FIX6
+         * REP->NEW flips, already reflected in the measure's
+         * post-rewrite accounting), so cap==meas passes its
+         * capacity guard exactly as size+70000 did (a nonzero
+         * measure is <= size+65537, under the old cap). Emit 0
+         * despite meas>0 (or malloc failure) -> unkeepable, as
+         * before. Bytes are handed to *esc_out only when the
+         * caller asks to keep them (pick_best validation);
+         * scoring callers free them here. */
+        int rb_meas = 0;
+        size_t meas = lzmesh_h3_multi(src, size, w, hb, hn, eb,
+                                      size, NULL, 0u, level,
+                                      &rb_meas, NULL);
+        if (meas == 0u || rb_meas) {
+            rb = rb_meas;
+        } else {
+            uint8_t *esc = (uint8_t *)malloc(meas);
+            if (esc != NULL) {
+                s = lzmesh_h3_multi(src, size, w, hb, hn, eb,
+                                    size, esc, meas, level, &rb, NULL);
+                if (s == 0u || rb) {
+                    free(esc);
+                    s = 0u;
+                } else if (esc_out != NULL) {
+                    *esc_out = esc;
+                } else {
+                    free(esc);
+                }
+            }
+        }
+    }
     free(hb);
     free(w);
     if (rb_out != NULL)
@@ -31407,34 +31444,34 @@ static size_t lzmesh_wa103_emit_score(const uint8_t *src, size_t size,
                                       const lzmesh_u37_tok *snap,
                                       size_t snapn, lzmesh_emit_bufs *eb,
                                       int level, int *rb_out,
-                                      uint8_t *esc, size_t esc_cap,
+                                      uint8_t **esc_out,
                                       const char *tag, int idx,
                                       const size_t *fx_cuts,
                                       size_t fx_ncut,
                                       const lzmesh_zedge_t *ze) {
     lzmesh_u37_tok *w;
-    if (snap == NULL || snapn == 0u || esc == NULL)
+    if (snap == NULL || snapn == 0u)
         return 0u;
     w = (lzmesh_u37_tok *)malloc(snapn * sizeof *w);
     if (w == NULL)
         return 0u;
     memcpy(w, snap, snapn * sizeof *w);
     return lzmesh_wa103_emit_score_work(src, size, w, snapn, eb, level,
-                                        rb_out, esc, esc_cap, tag, idx,
+                                        rb_out, esc_out, tag, idx,
                                         fx_cuts, fx_ncut, ze);
 }
 /* perfRAM8b: aliased-snapshot emit score (chunkwise materialize). */
 static size_t lzmesh_wa103_emit_score_snap(const uint8_t *src, size_t size,
                                            const lzmesh_snap_t *snap,
                                            lzmesh_emit_bufs *eb, int level,
-                                           int *rb_out, uint8_t *esc,
-                                           size_t esc_cap, const char *tag,
+                                           int *rb_out, uint8_t **esc_out,
+                                           const char *tag,
                                            int idx, const size_t *fx_cuts,
                                            size_t fx_ncut,
                                            const lzmesh_zedge_t *ze) {
     lzmesh_u37_tok *w;
     size_t snapn;
-    if (snap == NULL || snap->ntok == 0u || esc == NULL)
+    if (snap == NULL || snap->ntok == 0u)
         return 0u;
     snapn = snap->ntok;
     w = (lzmesh_u37_tok *)malloc(snapn * sizeof *w);
@@ -31442,7 +31479,7 @@ static size_t lzmesh_wa103_emit_score_snap(const uint8_t *src, size_t size,
         return 0u;
     lzmesh_snap_copy_to_flat(w, snap);
     return lzmesh_wa103_emit_score_work(src, size, w, snapn, eb, level,
-                                        rb_out, esc, esc_cap, tag, idx,
+                                        rb_out, esc_out, tag, idx,
                                         fx_cuts, fx_ncut, ze);
 }
 /* RAM-S1: score one keep-best candidate at capture time (esc buffer
@@ -31456,18 +31493,12 @@ static size_t lzmesh_wa103_score(const uint8_t *src, size_t size,
                                  const size_t *fx_cuts, size_t fx_ncut,
                                  const lzmesh_zedge_t *ze,
                                  const char *tag, int idx) {
-    uint8_t *esc;
-    size_t esc_cap = size + 70000u;
-    size_t s;
     int rb = 0;
-    esc = (uint8_t *)malloc(esc_cap ? esc_cap : 1u);
-    if (esc == NULL)
-        return 0u;
-    s = lzmesh_wa103_emit_score(src, size, snap, snapn, eb,
-                                level, &rb, esc, esc_cap, tag, idx,
-                                fx_cuts, fx_ncut, ze);
-    free(esc);
-    return s;
+    /* RAMWAESC: esc allocated inside the work fn at exact emit
+     * need (nothing on decline); scoring keeps only the count. */
+    return lzmesh_wa103_emit_score(src, size, snap, snapn, eb,
+                                   level, &rb, NULL, tag, idx,
+                                   fx_cuts, fx_ncut, ze);
 }
 /* perfRAM8b: aliased-snapshot score wrapper (toks0 captures). */
 static size_t lzmesh_wa103_score_snap(const uint8_t *src, size_t size,
@@ -31476,18 +31507,11 @@ static size_t lzmesh_wa103_score_snap(const uint8_t *src, size_t size,
                                       const size_t *fx_cuts, size_t fx_ncut,
                                       const lzmesh_zedge_t *ze,
                                       const char *tag, int idx) {
-    uint8_t *esc;
-    size_t esc_cap = size + 70000u;
-    size_t s;
     int rb = 0;
-    esc = (uint8_t *)malloc(esc_cap ? esc_cap : 1u);
-    if (esc == NULL)
-        return 0u;
-    s = lzmesh_wa103_emit_score_snap(src, size, snap, eb,
-                                     level, &rb, esc, esc_cap, tag, idx,
-                                     fx_cuts, fx_ncut, ze);
-    free(esc);
-    return s;
+    /* RAMWAESC: see lzmesh_wa103_score. */
+    return lzmesh_wa103_emit_score_snap(src, size, snap, eb,
+                                        level, &rb, NULL, tag, idx,
+                                        fx_cuts, fx_ncut, ze);
 }
 
 /* Returns 1 with *best_k (-1 = pass-1, else snapshot idx) and *best_s
@@ -31512,7 +31536,6 @@ static int lzmesh_wa103_pick_best(const uint8_t *src, size_t size,
                                   size_t fx_ncut,
                                   const lzmesh_zedge_t *ze) {
     uint8_t *esc = NULL, *dec = NULL;
-    size_t esc_cap = size + 70000u;
     size_t bs = 0u;
     int rb = 0, ok = 0;
     size_t dec_sz = 0u, dret = 0u;
@@ -31521,14 +31544,14 @@ static int lzmesh_wa103_pick_best(const uint8_t *src, size_t size,
     *best_s = 0u;
     if (best_s_in == 0u)
         goto out;
-    esc = (uint8_t *)malloc(esc_cap ? esc_cap : 1u);
     dec = (uint8_t *)malloc(size ? size : 1u);
-    if (esc == NULL || dec == NULL)
+    if (dec == NULL)
         goto out;
+    /* RAMWAESC: work fn mallocs esc at exact emit need and hands
+     * it back here for validation (freed at out). */
     bs = lzmesh_wa103_emit_score_snap(src, size,
                                       best_kin >= 0 ? best_snap : toks0,
-                                      eb, level, &rb, esc,
-                                 esc_cap,
+                                      eb, level, &rb, &esc,
                                  best_kin >= 0 ? "it" : "p",
                                  best_kin >= 0 ? best_kin : 0,
                                  fx_cuts, fx_ncut, ze);
