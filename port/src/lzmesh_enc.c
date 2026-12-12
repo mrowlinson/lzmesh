@@ -15893,22 +15893,29 @@ tk_init(lzmesh_u37_tok *t, uint32_t litrun, uint32_t mlen, uint32_t dist,
  * order: h1 wins same-pos same-slot ties; pos identical either way).
  * Tables are caller-owned u32 arrays (big 2^hb, small 2^12), EMPTY
  * filled. Dense: every visited pos stored (thinning unverified). */
-/* REGFIX provenance: one visit-established bit per big slot (hb <= 21, so
- * 32 KiB; zero-init + reset with the tables). A gap-window fill must not
- * shadow a visit/take/span-established source (Apple keeps citing it:
- * W-webarchive E05), but fill-vs-fill stays last-writer (a stale fill
- * shadowing a fresh one costs +2B: s05-wa300k E05). Thread-local: each
- * thread gets its own zero-init bitmap, so concurrent encodes can no
- * longer lose bits to reset-vs-set races (the pre-existing file-static
- * codec state is idempotent caches, benign under races; this bitmap is
- * not, hence _Thread_local rather than sharing that precedent). */
-static _Thread_local unsigned char lzmesh_g6_vbits[((size_t)1 << 21) >> 3];
+/* REGFIX provenance: one visit-established bit per big slot. A
+ * gap-window fill must not shadow a visit/take/span-established
+ * source (Apple keeps citing it: W-webarchive E05), but fill-vs-fill
+ * stays last-writer (a stale fill shadowing a fresh one costs +2B:
+ * s05-wa300k E05). PERFFIND-TAG: the bit lives in bit31 of the big[]
+ * entry itself (visit stores write pos|0x80000000u, fills/plain span
+ * stores write plain pos, query loads mask 0x7FFFFFFFu; EMPTY
+ * 0xFFFFFFFFu stays distinct since pos <= DS_MAX < 2^31 and stores
+ * require ins+3<=size). Replaces the former TLS bit-packed bitmap
+ * (lzmesh_g6_vbits + vset/vget/vreset): identical guard predicate
+ * (established(slot) == entry tag bit; entry==EMPTY handled by the
+ * shared first disjunct), no per-store RMW. Parse-entry big[]
+ * memset 0xFF clears tags with the tables. Journaled (p23) writes
+ * carry the tag inside the journaled value. */
 
 /* PERF23 journal + PERF25 journal-lite: packed 8B records
  * {key=(idx<<2)|tbl, old} for big/small hash heads only (idx bounded
- * by table sizes hb<=21 / H3BITS=12). l5vis/vbits speculative marks
- * are not journaled (ablation: byte-identical on gates; cand already
- * persisted them across jon-off rollbacks). Snap-point small-state
+ * by table sizes hb<=21 / H3BITS=12). l5vis speculative marks are
+ * not journaled (ablation: byte-identical on gates; cand already
+ * persisted them across jon-off rollbacks); big[] established tags
+ * ride inside journaled entries and restore verbatim with them
+ * (PERFFIND-TAG; census2 identity incl. online shapes verified).
+ * Snap-point small-state
  * restore (recents/k2/scalars) unchanged; jundo big save/restore
  * (perfopt24 crash fix) preserved. */
 typedef struct { uint32_t key; uint32_t old; } p23_jent;
@@ -16025,26 +16032,9 @@ static void p23_jundo_to(size_t mark)
 /* PERFOPT30-A: always_inline pure bit ops (same read-modify-write
  * values/order; drops outlined call + repeated TLS resolution at
  * store call sites). */
-static inline __attribute__((always_inline)) void
-lzmesh_g6_vset(uint32_t slot) {
-    lzmesh_g6_vbits[slot >> 3] |= (unsigned char)(1u << (slot & 7u));
-}
-static inline __attribute__((always_inline)) int
-lzmesh_g6_vget(uint32_t slot) {
-    return (lzmesh_g6_vbits[slot >> 3] >> (slot & 7u)) & 1;
-}
-static void lzmesh_g6_vreset(unsigned hb) {
-    /* ccimplineff N09: every vset/vget slot is h1/h2(w,hb) < 2^hb, so
-     * clearing the hb prefix suffices (hb<=21 invariant; clamp keeps
-     * the memset inside the array if it ever broke). Bits at/above
-     * 2^hb are never read by this parse. */
-    if (hb > 21u)
-        hb = 21u;
-    memset(lzmesh_g6_vbits, 0, ((size_t)1u << hb) >> 3);
-}
 
 /* PERFOPT30-A: always_inline (body verbatim: same slot writes in
- * the same order with the same values, incl. vset side effects);
+ * the same order with the same values, incl. established tags);
  * the outlined copy cost a call + arg setup + TLS resolution per
  * store on the parse_L5/i4_flush hot paths. */
 static inline __attribute__((always_inline)) void
@@ -16058,10 +16048,8 @@ lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
         uint32_t h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
         uint32_t h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
         small[lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu))] = (uint32_t)ins;
-        lzmesh_g6_vset(h2i);
-        lzmesh_g6_vset(h1i);
-        big[h2i] = (uint32_t)ins;
-        big[h1i] = (uint32_t)ins;
+        big[h2i] = (uint32_t)ins | 0x80000000u;
+        big[h1i] = (uint32_t)ins | 0x80000000u;
         return;
     }
     if (ins + 3u <= size)
@@ -16069,13 +16057,11 @@ lzmesh_u37_g6_store(uint32_t *big, uint32_t *small,
             (uint32_t)lzmesh_u2_load_n(src + ins, 3u))] = (uint32_t)ins;
     if (ins + 5u <= size) {
         uint32_t h2i = lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u), hb);
-        lzmesh_g6_vset(h2i);
-        big[h2i] = (uint32_t)ins;
+        big[h2i] = (uint32_t)ins | 0x80000000u;
     }
     if (ins + 7u <= size) {
         uint32_t h1i = lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u), hb);
-        lzmesh_g6_vset(h1i);
-        big[h1i] = (uint32_t)ins;
+        big[h1i] = (uint32_t)ins | 0x80000000u;
     }
 }
 
@@ -16090,10 +16076,8 @@ lzmesh_u37_g6_store_ng(uint32_t *big, uint32_t *small,
     uint32_t h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
     uint32_t h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
     small[lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu))] = (uint32_t)ins;
-    lzmesh_g6_vset(h2i);
-    lzmesh_g6_vset(h1i);
-    big[h2i] = (uint32_t)ins;
-    big[h1i] = (uint32_t)ins;
+    big[h2i] = (uint32_t)ins | 0x80000000u;
+    big[h1i] = (uint32_t)ins | 0x80000000u;
 }
 
 /* H1 big-only store (lit-gap windows never touch small; probeO3 12/12
@@ -16113,20 +16097,20 @@ lzmesh_u37_g6_store_big(uint32_t *big,
         uint64_t w8 = lzmesh_wl_ld64(src + ins);
         h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
         h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-        if (big[h2i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h2i))
+        if (big[h2i] == LZMESH_U2_EMPTY || !(big[h2i] & 0x80000000u))
             big[h2i] = (uint32_t)ins;
-        if (big[h1i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h1i))
+        if (big[h1i] == LZMESH_U2_EMPTY || !(big[h1i] & 0x80000000u))
             big[h1i] = (uint32_t)ins;
         return;
     }
     if (ins + 5u <= size) {
         h2i = lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u), hb);
-        if (big[h2i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h2i))
+        if (big[h2i] == LZMESH_U2_EMPTY || !(big[h2i] & 0x80000000u))
             big[h2i] = (uint32_t)ins;
     }
     if (ins + 7u <= size) {
         h1i = lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u), hb);
-        if (big[h1i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h1i))
+        if (big[h1i] == LZMESH_U2_EMPTY || !(big[h1i] & 0x80000000u))
             big[h1i] = (uint32_t)ins;
     }
 }
@@ -16146,10 +16130,8 @@ static inline void p23_g6_store(uint32_t *big, uint32_t *small,
             uint32_t h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
             uint32_t h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
             small[lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu))] = (uint32_t)ins;
-            lzmesh_g6_vset(h2i);
-            lzmesh_g6_vset(h1i);
-            big[h2i] = (uint32_t)ins;
-            big[h1i] = (uint32_t)ins;
+            big[h2i] = (uint32_t)ins | 0x80000000u;
+            big[h1i] = (uint32_t)ins | 0x80000000u;
             return;
         }
         if (ins + 3u <= size)
@@ -16157,13 +16139,11 @@ static inline void p23_g6_store(uint32_t *big, uint32_t *small,
                 (uint32_t)lzmesh_u2_load_n(src + ins, 3u))] = (uint32_t)ins;
         if (ins + 5u <= size) {
             uint32_t h2i = lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u), hb);
-            lzmesh_g6_vset(h2i);
-            big[h2i] = (uint32_t)ins;
+            big[h2i] = (uint32_t)ins | 0x80000000u;
         }
         if (ins + 7u <= size) {
             uint32_t h1i = lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u), hb);
-            lzmesh_g6_vset(h1i);
-            big[h1i] = (uint32_t)ins;
+            big[h1i] = (uint32_t)ins | 0x80000000u;
         }
         return;
     }
@@ -16173,10 +16153,8 @@ static inline void p23_g6_store(uint32_t *big, uint32_t *small,
         uint32_t h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
         p23_jw32w(small, lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu)), 1u,
                   (uint32_t)ins);
-        lzmesh_g6_vset(h2i);
-        lzmesh_g6_vset(h1i);
-        p23_jw32w(big, h2i, 0u, (uint32_t)ins);
-        p23_jw32w(big, h1i, 0u, (uint32_t)ins);
+        p23_jw32w(big, h2i, 0u, (uint32_t)ins | 0x80000000u);
+        p23_jw32w(big, h1i, 0u, (uint32_t)ins | 0x80000000u);
         return;
     }
     if (ins + 3u <= size)
@@ -16185,13 +16163,11 @@ static inline void p23_g6_store(uint32_t *big, uint32_t *small,
             (uint32_t)ins);
     if (ins + 5u <= size) {
         uint32_t h2i = lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u), hb);
-        lzmesh_g6_vset(h2i);
-        p23_jw32w(big, h2i, 0u, (uint32_t)ins);
+        p23_jw32w(big, h2i, 0u, (uint32_t)ins | 0x80000000u);
     }
     if (ins + 7u <= size) {
         uint32_t h1i = lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u), hb);
-        lzmesh_g6_vset(h1i);
-        p23_jw32w(big, h1i, 0u, (uint32_t)ins);
+        p23_jw32w(big, h1i, 0u, (uint32_t)ins | 0x80000000u);
     }
 }
 
@@ -16204,10 +16180,8 @@ p23_g6_store_ng(uint32_t *big, uint32_t *small,
         uint32_t h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
         uint32_t h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
         small[lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu))] = (uint32_t)ins;
-        lzmesh_g6_vset(h2i);
-        lzmesh_g6_vset(h1i);
-        big[h2i] = (uint32_t)ins;
-        big[h1i] = (uint32_t)ins;
+        big[h2i] = (uint32_t)ins | 0x80000000u;
+        big[h1i] = (uint32_t)ins | 0x80000000u;
         return;
     }
     uint64_t w8 = lzmesh_wl_ld64(src + ins);
@@ -16215,10 +16189,8 @@ p23_g6_store_ng(uint32_t *big, uint32_t *small,
     uint32_t h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
     p23_jw32w(small, lzmesh_u2_h3((uint32_t)(w8 & 0xFFFFFFu)), 1u,
               (uint32_t)ins);
-    lzmesh_g6_vset(h2i);
-    lzmesh_g6_vset(h1i);
-    p23_jw32w(big, h2i, 0u, (uint32_t)ins);
-    p23_jw32w(big, h1i, 0u, (uint32_t)ins);
+    p23_jw32w(big, h2i, 0u, (uint32_t)ins | 0x80000000u);
+    p23_jw32w(big, h1i, 0u, (uint32_t)ins | 0x80000000u);
 }
 
 static inline void p23_g6_store_big(uint32_t *big,
@@ -16230,20 +16202,20 @@ static inline void p23_g6_store_big(uint32_t *big,
             uint64_t w8 = lzmesh_wl_ld64(src + ins);
             h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
             h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-            if (big[h2i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h2i))
+            if (big[h2i] == LZMESH_U2_EMPTY || !(big[h2i] & 0x80000000u))
                 big[h2i] = (uint32_t)ins;
-            if (big[h1i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h1i))
+            if (big[h1i] == LZMESH_U2_EMPTY || !(big[h1i] & 0x80000000u))
                 big[h1i] = (uint32_t)ins;
             return;
         }
         if (ins + 5u <= size) {
             h2i = lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u), hb);
-            if (big[h2i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h2i))
+            if (big[h2i] == LZMESH_U2_EMPTY || !(big[h2i] & 0x80000000u))
                 big[h2i] = (uint32_t)ins;
         }
         if (ins + 7u <= size) {
             h1i = lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u), hb);
-            if (big[h1i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h1i))
+            if (big[h1i] == LZMESH_U2_EMPTY || !(big[h1i] & 0x80000000u))
                 big[h1i] = (uint32_t)ins;
         }
         return;
@@ -16253,20 +16225,20 @@ static inline void p23_g6_store_big(uint32_t *big,
         uint64_t w8 = lzmesh_wl_ld64(src + ins);
         h2i = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
         h1i = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-        if (big[h2i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h2i))
+        if (big[h2i] == LZMESH_U2_EMPTY || !(big[h2i] & 0x80000000u))
             p23_jw32w(big, h2i, 0u, (uint32_t)ins);
-        if (big[h1i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h1i))
+        if (big[h1i] == LZMESH_U2_EMPTY || !(big[h1i] & 0x80000000u))
             p23_jw32w(big, h1i, 0u, (uint32_t)ins);
         return;
     }
     if (ins + 5u <= size) {
         h2i = lzmesh_u2_h2(lzmesh_u2_load_n(src + ins, 5u), hb);
-        if (big[h2i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h2i))
+        if (big[h2i] == LZMESH_U2_EMPTY || !(big[h2i] & 0x80000000u))
             p23_jw32w(big, h2i, 0u, (uint32_t)ins);
     }
     if (ins + 7u <= size) {
         h1i = lzmesh_u2_h1(lzmesh_u2_load_n(src + ins, 7u), hb);
-        if (big[h1i] == LZMESH_U2_EMPTY || !lzmesh_g6_vget(h1i))
+        if (big[h1i] == LZMESH_U2_EMPTY || !(big[h1i] & 0x80000000u))
             p23_jw32w(big, h1i, 0u, (uint32_t)ins);
     }
 }
@@ -17363,7 +17335,7 @@ lzmesh_u37_slot_best_h1only(const uint8_t *src, size_t size, size_t pos,
     if (pos + 7u <= size) {
         q = big[lzmesh_u2_h1(p11_fused ? (p11_w8 & 0xFFFFFFFFFFFFFFull)
                                        : lzmesh_u2_load_n(src + pos, 7u),
-                             hb)];
+                             hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
         if (q != LZMESH_U2_EMPTY && (size_t)q < pos
             && lzmesh_mf_head_eq(src + pos, p11_w8, p11_fused, src + q,
                                  (size_t)q + 8u <= size, 7u)) {
@@ -17408,7 +17380,7 @@ lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
     if (pos + 7u <= size) {
         q = big[lzmesh_u2_h1(p11_fused ? (p11_w8 & 0xFFFFFFFFFFFFFFull)
                                        : lzmesh_u2_load_n(src + pos, 7u),
-                             hb)];
+                             hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
         if (q != LZMESH_U2_EMPTY && (size_t)q < pos
             && lzmesh_mf_head_eq(src + pos, p11_w8, p11_fused, src + q,
                                  (size_t)q + 8u <= size, 7u)) {
@@ -17428,7 +17400,7 @@ lzmesh_u37_slot_best(const uint8_t *src, size_t size, size_t pos,
     if (pos + 5u <= size) {
         q = big[lzmesh_u2_h2(p11_fused ? (p11_w8 & 0xFFFFFFFFFFull)
                                        : lzmesh_u2_load_n(src + pos, 5u),
-                             hb)];
+                             hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
         if (q != LZMESH_U2_EMPTY && (size_t)q < pos
             && lzmesh_mf_head_eq(src + pos, p11_w8, p11_fused, src + q,
                                  (size_t)q + 8u <= size, 5u)) {
@@ -17508,7 +17480,7 @@ lzmesh_u37_slot_best_r0(const uint8_t *src, size_t size, size_t pos,
                                     blen, bdist, 0, level, i5v,
                                     ycon, ywin, NULL);
     p11_w8 = lzmesh_wl_ld64(src + pos);
-    q = big[lzmesh_u2_h1(p11_w8 & 0xFFFFFFFFFFFFFFull, hb)];
+    q = big[lzmesh_u2_h1(p11_w8 & 0xFFFFFFFFFFFFFFull, hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
     if ((size_t)q < pos
         && lzmesh_mf_head_eq_r0(p11_w8, src + q, 7u)) {
         uint32_t dist = (uint32_t)pos - q;
@@ -17520,7 +17492,7 @@ lzmesh_u37_slot_best_r0(const uint8_t *src, size_t size, size_t pos,
         *bdist = dist;
         return 1;
     }
-    q = big[lzmesh_u2_h2(p11_w8 & 0xFFFFFFFFFFull, hb)];
+    q = big[lzmesh_u2_h2(p11_w8 & 0xFFFFFFFFFFull, hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
     if ((size_t)q < pos
         && lzmesh_mf_head_eq_r0(p11_w8, src + q, 5u)) {
         uint32_t dist = (uint32_t)pos - q;
@@ -17608,7 +17580,7 @@ lzmesh_u37_slot_best_r1(const uint8_t *src, size_t size, size_t pp,
                                     blen, bdist, 1, 9, i5v,
                                     ycon, ywin, NULL);
     p11_w8 = lzmesh_wl_ld64(src + pp);
-    q = big[lzmesh_u2_h1(p11_w8 & 0xFFFFFFFFFFFFFFull, hb)];
+    q = big[lzmesh_u2_h1(p11_w8 & 0xFFFFFFFFFFFFFFull, hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
     if ((size_t)q < pp
         && lzmesh_mf_head_eq_r0(p11_w8, src + q, 7u)) {
         uint32_t dist = (uint32_t)pp - q;
@@ -17620,7 +17592,7 @@ lzmesh_u37_slot_best_r1(const uint8_t *src, size_t size, size_t pp,
         *bdist = dist;
         return 1;
     }
-    q = big[lzmesh_u2_h2(p11_w8 & 0xFFFFFFFFFFull, hb)];
+    q = big[lzmesh_u2_h2(p11_w8 & 0xFFFFFFFFFFull, hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
     if ((size_t)q < pp
         && lzmesh_mf_head_eq_r0(p11_w8, src + q, 5u)) {
         uint32_t dist = (uint32_t)pp - q;
@@ -18706,6 +18678,7 @@ static int lzmesh_a9_h3skip(const uint8_t *src, size_t size, size_t i,
 }
 static int lzmesh_a9_h1skip(const uint8_t *src, size_t size, uint32_t occ,
                             size_t i) {
+    occ &= 0x7FFFFFFFu; /* PERFFIND-TAG: big[] established bit (see g6_store) */
     return occ != LZMESH_U2_EMPTY && (size_t)occ < size
         && !lzmesh_a9_eqn(src, size, occ, i, 7u);
 }
@@ -18734,6 +18707,7 @@ lzmesh_a9_eq3w(const uint8_t *src, size_t size, uint32_t cur, size_t i,
 static inline __attribute__((always_inline)) int
 lzmesh_a9_eq7w(const uint8_t *src, size_t size, uint32_t occ, size_t i,
                uint64_t wi) {
+    occ &= 0x7FFFFFFFu; /* PERFFIND-TAG */
     /* eqn(occ,i,7); caller guarantees i+7<=size. */
     if ((size_t)occ + 8u <= size)
         return (lzmesh_wl_ld64(src + occ) & 0xFFFFFFFFFFFFFFull)
@@ -19797,7 +19771,8 @@ static int lzmesh_hot_bf_store(uint32_t *big, uint32_t *small,
         uint64_t w8 = lzmesh_wl_ld64(src + pos);
         uint32_t s = lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb);
         uint32_t s1 = lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-        uint32_t o2 = big[s];
+        uint32_t o2r = big[s];
+        uint32_t o2 = o2r & 0x7FFFFFFFu; /* PERFFIND-TAG */
         /* T9E-1d: h3 tier lazy (shipped h3leg=0 skips it; s3 hash +
          * small[s3] load were unconditional). Store order unchanged. */
         if (h3leg) {
@@ -19813,7 +19788,7 @@ static int lzmesh_hot_bf_store(uint32_t *big, uint32_t *small,
          * 750K/1.5M inputs: +1-2% vs Apple, whole-vs-windowsum VIOL).
          * Keep first-claimed only for small inputs (WA E09 126869 stays
          * byte-identical); large inputs use stock last-writer. */
-        if (o2 == LZMESH_U2_EMPTY
+        if (o2r == LZMESH_U2_EMPTY
             || (size > 524288u && o2 <= p32)) {
             big[s] = p32;
             n++;
@@ -20102,7 +20077,7 @@ lzmesh_t5e5_slot3(const uint8_t *src, size_t size, size_t pos, uint64_t w8,
         return lzmesh_u37_slot_best(src, size, pos, big, small, hb,
                                     blen, bdist, 0, 5, NULL,
                                     NULL, NULL, NULL);
-    q = big[lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb)];
+    q = big[lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
     if ((size_t)q < pos
         && lzmesh_mf_head_eq_r0(w8, src + q, 7u)) {
         dist = (uint32_t)pos - q;
@@ -20113,7 +20088,7 @@ lzmesh_t5e5_slot3(const uint8_t *src, size_t size, size_t pos, uint64_t w8,
         *bdist = dist;
         return 1;
     }
-    q = big[lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb)];
+    q = big[lzmesh_u2_h2(w8 & 0xFFFFFFFFFFull, hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
     if ((size_t)q < pos
         && lzmesh_mf_head_eq_r0(w8, src + q, 5u)) {
         dist = (uint32_t)pos - q;
@@ -20186,7 +20161,7 @@ lzmesh_t5e5_h1(const uint8_t *src, size_t size, size_t pos,
         return 0;
     q = big[lzmesh_u2_h1(fused ? (w8 & 0xFFFFFFFFFFFFFFull)
                                : lzmesh_u2_load_n(src + pos, 7u),
-                         hb)];
+                         hb)] & 0x7FFFFFFFu; /* PERFFIND-TAG */
     if (q == LZMESH_U2_EMPTY || (size_t)q >= pos)
         return 0;
     if (!lzmesh_mf_head_eq(src + pos, w8, fused, src + q,
@@ -20434,7 +20409,6 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset(hb);
     }
     /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
     if (prime != 0u) {
@@ -21207,7 +21181,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                         size_t vcd = pos - tCutPos;
                         if (i5md.h1 && vcd >= 32u && small[vh3] != 0xFFFFFFFFu)
                             big[vh1] = (uint32_t)pos;
-                        if (big[vh2] == 0xFFFFFFFFu || pos - big[vh2] >= 32768u) /* LG9-VG2 */
+                        if (big[vh2] == 0xFFFFFFFFu || pos - (big[vh2] & 0x7FFFFFFFu) >= 32768u) /* LG9-VG2 */
                             big[vh2] = (uint32_t)pos;
                         if (vcd >= 100u /* LG9-VH3 */
                             && (small[vh3] == 0xFFFFFFFFu || pos - small[vh3] >= 65536u))
@@ -21831,7 +21805,6 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset(hb);
     }
     /* PERFMT2 prime: insert-only preceding bytes into the finder
      * (virtual src covers prime+chunk); entry store at prime is the
@@ -22137,11 +22110,9 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                         uint32_t vh1 = lzmesh_u2_h1(w8v & 0xFFFFFFFFFFFFFFull, hb);
                         uint32_t vh2 = lzmesh_u2_h2(w8v & 0xFFFFFFFFFFull, hb);
                         uint32_t vh3 = lzmesh_u2_h3((uint32_t)(w8v & 0xFFFFFFu));
-                        lzmesh_g6_vset(vh2);
-                        lzmesh_g6_vset(vh1);
-                        big[vh1] = (uint32_t)pos;
-                        if (big[vh2] == 0xFFFFFFFFu || pos - big[vh2] < 16384u || pos - big[vh2] >= 32768u) /* LG9-VG10 */
-                            big[vh2] = (uint32_t)pos;
+                        big[vh1] = (uint32_t)pos | 0x80000000u;
+                        if (big[vh2] == 0xFFFFFFFFu || pos - (big[vh2] & 0x7FFFFFFFu) < 16384u || pos - (big[vh2] & 0x7FFFFFFFu) >= 32768u) /* LG9-VG10 */
+                            big[vh2] = (uint32_t)pos | 0x80000000u;
                         small[vh3] = (uint32_t)pos;
                     } else
                         lzmesh_u37_g6_store(big, small, src, size, pos, hb);
@@ -22155,12 +22126,10 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                     uint32_t vh2 = lzmesh_u2_h2(w8v & 0xFFFFFFFFFFull, hb);
                     uint32_t vh3 = lzmesh_u2_h3((uint32_t)(w8v & 0xFFFFFFu));
                     size_t vcd = pos - cuts[ncut_seen - 1u];
-                    lzmesh_g6_vset(vh2);
-                    lzmesh_g6_vset(vh1);
                     if (vcd == 0u || (vcd >= 32u && small[vh3] != 0xFFFFFFFFu)) /* LG9-VF+VG6 */
-                        big[vh1] = (uint32_t)pos;
-                    if (big[vh2] == 0xFFFFFFFFu || (vcd > 0u && pos - big[vh2] >= 32768u)) /* LG9-VG5: cd0 iff empty */
-                        big[vh2] = (uint32_t)pos;
+                        big[vh1] = (uint32_t)pos | 0x80000000u;
+                    if (big[vh2] == 0xFFFFFFFFu || (vcd > 0u && pos - (big[vh2] & 0x7FFFFFFFu) >= 32768u)) /* LG9-VG5: cd0 iff empty */
+                        big[vh2] = (uint32_t)pos | 0x80000000u;
                     if ((vcd == 0u || vcd >= 100u /* LG9-VH3+VG6 */)
                         && (small[vh3] == 0xFFFFFFFFu || pos - small[vh3] >= 65536u || vcd == 0u))
                         small[vh3] = (uint32_t)pos;
@@ -34360,7 +34329,6 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset(hb);
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     p23_g6_store(big, small, src, size, 0u, hb);
@@ -34825,11 +34793,9 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                         uint32_t vh1 = lzmesh_u2_h1(w8v & 0xFFFFFFFFFFFFFFull, hb);
                         uint32_t vh2 = lzmesh_u2_h2(w8v & 0xFFFFFFFFFFull, hb);
                         uint32_t vh3 = lzmesh_u2_h3((uint32_t)(w8v & 0xFFFFFFu));
-                        lzmesh_g6_vset(vh2);
-                        lzmesh_g6_vset(vh1);
-                        p23_jw32w(big, vh1, 0u, (uint32_t)pos);
-                        if (big[vh2] == 0xFFFFFFFFu || pos - big[vh2] < 16384u || pos - big[vh2] >= 32768u) /* LG9-VG10 */
-                            p23_jw32w(big, vh2, 0u, (uint32_t)pos);
+                        p23_jw32w(big, vh1, 0u, (uint32_t)pos | 0x80000000u);
+                        if (big[vh2] == 0xFFFFFFFFu || pos - (big[vh2] & 0x7FFFFFFFu) < 16384u || pos - (big[vh2] & 0x7FFFFFFFu) >= 32768u) /* LG9-VG10 */
+                            p23_jw32w(big, vh2, 0u, (uint32_t)pos | 0x80000000u);
                         p23_jw32w(small, vh3, 1u, (uint32_t)pos);
                     } else
                         p23_g6_store(big, small, src, size, pos, hb);
@@ -34843,12 +34809,10 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                     uint32_t vh2 = lzmesh_u2_h2(w8v & 0xFFFFFFFFFFull, hb);
                     uint32_t vh3 = lzmesh_u2_h3((uint32_t)(w8v & 0xFFFFFFu));
                     size_t vcd = pos - ctx->cuts[ncut_seen - 1u];
-                    lzmesh_g6_vset(vh2);
-                    lzmesh_g6_vset(vh1);
                     if (vcd == 0u || (vcd >= 32u && small[vh3] != 0xFFFFFFFFu)) /* LG9-VF+VG6 */
-                        p23_jw32w(big, vh1, 0u, (uint32_t)pos);
-                    if (big[vh2] == 0xFFFFFFFFu || (vcd > 0u && pos - big[vh2] >= 32768u)) /* LG9-VG5: cd0 iff empty */
-                        p23_jw32w(big, vh2, 0u, (uint32_t)pos);
+                        p23_jw32w(big, vh1, 0u, (uint32_t)pos | 0x80000000u);
+                    if (big[vh2] == 0xFFFFFFFFu || (vcd > 0u && pos - (big[vh2] & 0x7FFFFFFFu) >= 32768u)) /* LG9-VG5: cd0 iff empty */
+                        p23_jw32w(big, vh2, 0u, (uint32_t)pos | 0x80000000u);
                     if ((vcd == 0u || vcd >= 100u /* LG9-VH3+VG6 */)
                         && (small[vh3] == 0xFFFFFFFFu || pos - small[vh3] >= 65536u || vcd == 0u))
                         p23_jw32w(small, vh3, 1u, (uint32_t)pos);
@@ -35306,7 +35270,7 @@ static int lzmesh_p27_will_decline(const uint8_t *src, size_t size)
 /* PERFOPT28: online L5 driver (extracted from lzmesh_u37_build;
  * reuses build allocations/tables. Returns emit size on success,
  * 0 on any decline (caller falls through to pristine stock parse;
- * stock parse re-memsets tables + vreset, so decline is safe). */
+ * stock parse re-memsets tables (tags cleared), so decline is safe). */
 static size_t lzmesh_p27_build_online(const uint8_t *src, size_t size,
                                       uint8_t *dst, size_t dst_capacity,
                                       int level,
@@ -39575,7 +39539,6 @@ static size_t lzmesh_u37_parse_w(const uint8_t *src, size_t size,
         memset(big, 0xFF, nbig * sizeof *big);
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
-        lzmesh_g6_vreset(hb);
     }
     /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
     if (prime != 0u) {
@@ -40344,7 +40307,7 @@ static size_t lzmesh_u37_parse_w(const uint8_t *src, size_t size,
                         size_t vcd = pos - tCutPos;
                         if (i5md.h1 && vcd >= 32u && small[vh3] != 0xFFFFFFFFu)
                             big[vh1] = (uint32_t)pos;
-                        if (big[vh2] == 0xFFFFFFFFu || pos - big[vh2] >= 32768u) /* LG9-VG2 */
+                        if (big[vh2] == 0xFFFFFFFFu || pos - (big[vh2] & 0x7FFFFFFFu) >= 32768u) /* LG9-VG2 */
                             big[vh2] = (uint32_t)pos;
                         if (vcd >= 100u /* LG9-VH3 */
                             && (small[vh3] == 0xFFFFFFFFu || pos - small[vh3] >= 65536u))
