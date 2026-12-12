@@ -3086,7 +3086,13 @@ static unsigned long long lzmesh_mt_env_u64(const char *name) {
  * covering >10% of samples). READJ4: geometry routes these inputs
  * whole-stream (chunk-local block splits reschedule vs whole and
  * lose the size gate; see lzmesh_mt_geometry). Deterministic in
- * (src, n); O(n/step) probes. */
+ * (src, n); O(n/step) probes. PERFMT2: a hit additionally requires
+ * the 7 sampled bytes to match at the stored position. Without the
+ * verify, 18-bit slot collisions alone exceed 10% on random data
+ * at >=16MiB (65536 samples into 262144 slots), false-routing
+ * incompressible inputs to slow whole-stream (inc-16MiB e05
+ * 247ms vs 17ms verified, byte-identical via chunked RAW merge;
+ * census2 sizes unchanged 560/560, genuine repeats still fire). */
 static int lzmesh_mt_long_repeat(const uint8_t *src, size_t n) {
     enum { HB = 18 };
     size_t step = n / 65536u;
@@ -3102,7 +3108,8 @@ static int lzmesh_mt_long_repeat(const uint8_t *src, size_t n) {
         uint32_t slot = lzmesh_u2_h1(lzmesh_wl_ld64(src + i)
                                      & 0xFFFFFFFFFFFFFFull, HB);
         uint32_t q = tab[slot];
-        if (q != 0xFFFFFFFFu && i - (size_t)q > (1u << 20))
+        if (q != 0xFFFFFFFFu && i - (size_t)q > (1u << 20)
+            && memcmp(src + (size_t)q, src + i, 7u) == 0)
             hits++;
         tab[slot] = (uint32_t)i;
         tot++;
@@ -3429,7 +3436,15 @@ static int lzmesh_mt_run_heavy(const uint8_t *src, size_t n) {
  * sampled window at distance >=1MiB, first occurrence kept.
  * Census: pool 92%; periodic/longrep classes (88-98%) return in
  * earlier detectors; all other classes <=2% or ineligible
- * (sparse/runs windows have <8 distinct bytes). */
+ * (sparse/runs windows have <8 distinct bytes). PERFMT2: gate
+ * lowered 75% -> 20% (early reject 50% -> 5%): heavily diluted
+ * fragment pools (70% exact-fragment repeats, hit rate in
+ * [20%,50%)) still lose the size gate chunked (+17457B over
+ * Apple at e05 on the PERFMT2 boundary battery) while every
+ * census2 class measures <=2% or >=88%, so the census2 cell set
+ * is unchanged (verified: same 559 / shrank 1 / grew 0 vs tip);
+ * raising the gate to 85% instead un-routes the 90%-exact pool
+ * (+21279B violation), so the band is load-bearing both ways. */
 static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
     enum { WIN = 32 };
     size_t stride = 4096u, nsamp, tsize, tmask, i;
@@ -3484,16 +3499,16 @@ static int lzmesh_mt_pool_frag(const uint8_t *src, size_t n) {
             }
             slot = (slot + 1u) & tmask;
         }
-        /* Early reject: pool signature is ~92% throughout the
-         * stream; <50% hits after 1024 eligible samples cannot
-         * reach the 75% gate on census-class inputs. Keeps the
-         * scan cost negligible on non-pool inputs (words-16MiB). */
-        if (elig >= 1024u && hits * 2u < elig)
+        /* Early reject: <5% hits after 1024 eligible samples
+         * cannot reach the 20% gate (PERFMT2; was <50% vs the
+         * 75% gate). Keeps the scan cost negligible on non-pool
+         * inputs (words-16MiB measures <=2%). */
+        if (elig >= 1024u && hits * 20u < elig)
             break;
     }
     free(thash);
     free(tpos);
-    return elig >= 1024u && hits * 100u >= elig * 75u;
+    return elig >= 1024u && hits * 100u >= elig * 20u;
 }
 
 /* RAM11 C2: geometry with routing-class outputs (1 periodic,
@@ -3924,7 +3939,7 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
              *  - periodic (cls=1), all levels e01/e05/e09: p7 tile
              *    delta 0, stitch 12-29ms vs ST 32-39ms.
              *  - pool signature (cls=2 with mean lag permille in
-             *    [960,990) and lag gcd < 1MiB; census pool tiles
+             *    [960,995) and lag gcd < 1MiB; census pool tiles
              *    measure ~980, ladder pool tiles 962, heavier-
              *    corrupt pools ~928 stay routed: stitch measured
              *    +2478B over Apple there at e05), e01/e05 only:
@@ -3932,6 +3947,15 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
              *    than routed ST. At e09 pool stays stock chunked
              *    (detector does not route it whole; stitch measured
              *    slower than stock MT there).
+             *  - PERFMT2 band edges: upper 990->995 (1/256-flip
+             *    tile mean991: stitch 36.5/77.2ms vs whole-ST
+             *    120ms, size -84/-331B vs whole; pure mean~1000
+             *    tiles stay routed) and a spurious-lag leg
+             *    mean in [850,995) with lag gcd <= 4096 (no true
+             *    tile period; runs-8MiB mean871/gcd256: stitch
+             *    3.9/7.5ms vs whole-ST 49/59ms, census size -81B;
+             *    true-period tiles gcd>=65536 stay routed per
+             *    the RAM11 pool-tile measurement above).
              * Pure long-period (mean ~1000: p64k/p1024k) stays
              * routed: stitch slower at e01/e09 and noisy-period
              * e05 size fails. Long-repeat (cls=3) stays routed:
@@ -3944,8 +3968,10 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
                 else if (cls == 5)
                     stitch_want = 1; /* READJ12: run-heavy -> stitch */
                 else if (cls == 2 && level_bare != 9
-                         && mean_pm >= 960u && mean_pm < 990u
-                         && gcd_d < (size_t)(1u << 20))
+                         && ((mean_pm >= 960u && mean_pm < 995u
+                              && gcd_d < (size_t)(1u << 20))
+                             || (mean_pm >= 850u && mean_pm < 995u
+                                 && gcd_d <= 4096u)))
                     stitch_want = 1;
             }
             if (lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u)
