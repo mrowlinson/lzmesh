@@ -1,172 +1,221 @@
-# CENSUS3 — adversarial coverage: detector boundaries + size boundaries + decoder fuzz
+# PERFMT2 — MT scaling + geometry tuning
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/census3/wt/r`, branch
-  `lanes/census3` off tip `7afc21cf3`. Scratch (all artifacts):
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/census3/tmp-api-tmp/c3/`
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfMT2/wt/r`, branch
+  `lanes/perfMT2` off tip `7afc21cf3`. Scratch:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/perfMT2/tmp-api-tmp/perfMT2sc/`
   (TMPDIR there; no `/tmp`, no repo `tmp/`).
-- Gates: size <= Apple per file + dual-decode identical + full legs clean
-  (`batch_driver dual --full` vs live Apple libcompression, in-process).
-- Harness: `batch_driver.c` (evidence `perfharness1-src/`), census2-pattern
-  driver copied to scratch. Generators: `gen_census3.py` (seeded,
-  deterministic; main shapes generated at 8MiB max and sliced per size).
+- Machine: Apple M5 Max, 18 physical/logical cores (`hw.ncpu=18`;
+  `sysctlbyname hw.perflevel1count` FAILS here, rc=-1, so the chunked
+  pool falls back to `hw.ncpu` capped at `LZMESH_MT_WORKERS_MAX`=8).
+  Load averages ~8 during measurement (other lanes active): all ns
+  below are min-of-reps (round-robin interleaved across worker counts),
+  so treat ±20% as noise; orderings and >2x effects are solid.
+- Harness: scratch `bench.c` (in-process, env `LZMESH_MT_WORKERS` set per
+  round, decode self-check + FNV hash every cell, Apple outlen via
+  dlopen libcompression per cell) + `gen_inputs.py` (census2-shaped
+  bulk generators; shapes words/mixed/inc/runs/per64k/pool).
+  Workers 16/32 measured with a scratch-only MAX=32 variant binary
+  (tip caps workers at 8 in code and in the `lzmesh_encode_ex` API);
+  shipped cap unchanged. Census: `batch_driver` (evidence
+  perfharness1-src) + adapted `run_census2.py` gen/manifest, 564 cells.
 
 ## Result (numbers first)
 
-- Part A census3: **1143 cells, viols 8 -> 1**, dualfail 0, fullfail 0
-  (post-fix). Fixed classes **2** (moderate-run routing, pool gate).
-  Open class **1** (alpha5-e09 parse, below — reported, not guess-fixed).
-- Extra probes below the brief sweep floor (rd10/15/20/25/27 x e01/e05/e09,
-  15 cells): pre-fix 7 viols -> post-fix **1** (rd20-e05, below).
-- Census2 full rerun post-fix: **564 cells, viols 0**, dual/full clean,
-  grew 0 / shrank 0 vs tip (560 unique tag-keys; script count 564).
-- `make test` (BUILDDIR=scratch): **ROOT-TEST-GREEN**, no pin changes.
-- Part B fuzz: **2868 cases, crashes 0** (0 hang, 0 ASan, 0 UBSan).
-- Part C determinism: **150 MT cells, workers 1/2/4/8/16 all identical**
-  (enc plen+hash; 16 clamps to 8 per API). encode_ex vs encode lengths
-  agree on 135 overlapping cells.
+- Shipped geometry/detector fixes: **3**. Census2 full (final code):
+  **564 cells, viols 0, dualfail 0, fullfail 0**; vs tip sizes
+  **same 559, shrank 1 (gen-runs-8388608 e01, -81B), grew 0**.
+  Census `port_enc` total 6.94s (tip) -> 5.53s (final), same-session
+  reruns (load caveat; single-cell numbers below are the evidence).
+- Determinism: 6 spot cells x workers {1,2,4,8,16} byte-identical
+  (hash + decode-ok every cell; w16 via MAX32 scratch variant).
+- `make test`: ROOT-TEST-GREEN (rc=0). ASan+UBSan subset: 99 cells
+  (33 inputs >=8MiB x e01/e05/e09, dual+full), viols 0, rc=0, no
+  sanitizer output.
+- Pool: **nogo** (spawn overhead 0.5-3% on stitch calls at production
+  sizes; chunked path already uses the persistent pool). See below.
 
-## Part A coverage (1143 cells)
+## Shipped changes (all in `port/src/lzmesh_enc.c`, no API change)
 
-- Main grid: 29 boundary sizes {0,1,15,16,17,63,64,65,4095..4097,16383..16385,
-  65535..65537,262143..262145,1048575..1048577,4194303..4194305,8388607..8388609}
-  x shapes {zero,inc,words,runs,sparse,dense2,dense4,per7} x 4 levels = 928.
-  Pre/post: **0 viols** (466 shrank/same split unchanged by fixes).
-- Run-density sweep: fraction of >=64B same-byte runs 30..70% step 5 at
-  8MiB+1KB, e01/e05/e09 = 27. **Pre-fix 6 viols** (below).
-- Pool-repeat sweep: fragment repeat 50..95% step 5, 16MiB, e05/e09 = 20.
-  **Pre-fix 1 viol** (below).
-- Periodic periods {4093,4096,65521,65536,1000003,2^20-1} at 8388609 x4 = 24. 0 viols.
-- Alphabet sweep n=64K symbols {2,3,4,5,8,16,64,255,256} x4 = 36.
-  **Pre-fix 1 viol** (alpha5-e09 +14; below).
-- Distance repeats dist 2^k+{-1,0,+1}, k=12..20, n=2*dist+64KiB, x4 = 108. 0 viols.
+### 1. `lzmesh_mt_long_repeat`: verify the 7 sampled bytes on a hash hit
 
-## Fixed class 1 — moderate run density (cls=6, whole route)
+The detector counted 18-bit hash-slot collisions as long-range
+repeats. With 65536 samples into 262144 slots, pure random data
+exceeds the >10% hit gate at >=16MiB and false-routes to slow
+whole-stream. Fix: `memcmp(src+q, src+i, 7)==0` in addition to
+slot+distance (genuine repeats still fire; words-64MiB routes whole
+identically before/after).
 
-Cells pre-fix: rd30-e01 +26, rd35-e01 +237, rd40-e01 +86, rd50-e01 +1679 /
-e05 +806 / e09 +1627 (8MiB+1KB). Extra probes: rd15-e05 +151, rd20-e01 +34,
-rd25-e01 +593, rd27 all levels +1424..+2244.
+| cell | tip (whole-ST) | shipped (chunked MT) | bytes |
+|---|---|---|---|
+| inc-16MiB e05 | 246.8ms | 17.1ms w8-empty-env (15.3ms w8) | identical (RAW merge) |
+| inc-64MiB e09 | 2409ms | 241ms once / 197ms w8 | identical |
+| inc-16MiB e05 scale | flat ~1.0x all w | w1 54.1ms -> w8 15.3ms (3.5x) | identical |
 
-Diagnosis (route matrix default/whole/stitch x rd10..70, all levels):
-probe fractions (readj12 run probe, replicated): rd10 9.7%, rd15 14.6%,
-rd20 ~19.5%, rd25 ~24.4%, rd27 ~26.5%, rd30 29.4%, rd35 34.5%, rd40 39.5%,
-rd45 44.5%, rd50 49.4%, rd55+ >50% (cls=5 stitch, passes). Whole-stream
-measures <= Apple on every sweep cell except rd20-e05 (deltas mostly
--39..-1190); stitch does not (rd35-e01 +44, rd50 +541..+1456, rd25-e01 +469,
-rd27 +1167..+2168). The >50% stitch gate misses rd50 (49.4%) outright.
+Census2 sizes unchanged by this fix alone (560/560 same plen in the
+G1-isolated run; inc census cells are RAW either way).
 
-Fix (`lzmesh_mt_run_probe` + geometry2): probe returns 2=heavy (>50%, cls=5
-stitch, unchanged), 1=moderate (>=12.5%, <=50%) -> **cls=6 whole route**
-(return n, no stitch_want), 0=none. Floor 12.5% sits between rd10 (9.7%,
-stays chunked, pass) and rd15 (14.6%, fires). FP scan: every other >=8MiB
-class on census3 (main shapes) and census2 measures 0.0000 probe hits;
-census2 rerun grew=0/shrank=0 proves no census2 cell re-routed.
+### 2. Stitch band edges `lzmesh_mt_geometry2` dispatch (cls=2, non-e09)
 
-Result: det chunk 47 cells viols 7 -> 0. Six previously-passing rd cells
-grow under whole route but stay <= Apple (rd30-e09 -59, rd35-e09 -60,
-rd40-e05 -616, rd40-e09 -72, rd45-e01 -82, rd45-e09 -106 deltas vs Apple).
-Perf: det-chunk port_enc leg totals 1.082s -> 2.264s per 47 cells (2.09x,
-single-pass sums); 3-cell median wall now vs forced-chunk (`LZMESH_MT_CHUNK`)
-1.91x. Whole-ST trade on a narrow gated class (pool precedent 4.4x).
+- Upper edge 990 -> 995 permille: 1/256-flip tile (mean991) stitch
+  36.5ms e01 / 77.2ms e05 vs whole-ST 120ms, size -84B/-331B vs whole.
+  Pure mean~1000 tiles (per64k/per1m) stay routed whole.
+- Spurious-lag leg: mean in [850,995) with lag gcd <= 4096 also
+  un-routes to stitch. runs-8MiB (mean871, gcd256): 48.9 -> 3.9ms
+  e01 (12.4x), 59.0 -> 7.5ms e05 (7.9x); census size -81B vs tip.
+  True-period tiles (gcd>=65536) stay routed: RAM11 measured stitch
+  +2478B over Apple on its heavier-corrupt pool tile (mean~928,
+  gcd 393216) — a blanket [850,995) widening was tested and
+  **rejected** for that reason (my replica tile at mean866 passed
+  stitch at -5530B vs Apple, but the bedded ladder measurement
+  wins). nt16-class (mean882, gcd65536) stays whole-ST.
 
-## Fixed class 2 — pool gate 75% -> 70% + optimistic early reject
+### 3. `lzmesh_mt_pool_frag`: gate 75% -> 20%, early reject 50% -> 5%
 
-Cell pre-fix: pool90-16MiB-e05 +599 (e09 passed chunked by -1558).
+Heavily diluted fragment pools violate at tip thresholds: invented
+pool70-16MiB (70% exact 4KiB fragments) chunked = **+17457B (e05) /
++8690B (e09) over Apple**; whole-stream passes (-4191/-13567B),
+forced stitch still fails (+16385/+7492B). Its hit rate is in
+[20%,50%): gates of 75/60/50% all miss it (50% is unreachable due
+to the old early-reject). At the shipped 20% gate it routes whole
+(86/75ms — a 4-5x speed cost on that class, paid for size).
+Census2 impact: zero cells flip (all census classes measure <=2%
+or >=88% hits; final diff same 559 / shrank 1 / grew 0 with all
+three fixes). Raising the gate to 85% was tested and **rejected**:
+pool90-16MiB un-routes and violates (+21279B e05). The band is
+load-bearing both ways; 20% keeps the 85%-side failure out while
+covering the diluted-pool side.
 
-Diagnosis: growing-pool sweep full-scan hit fractions 39.3% (pool50) ..
-73.3% (pool90) .. 80.8% (pool95). Pool90 sits at 47.7% hits at sample 1024
-(distances >=1MiB cannot exist early in a growing pool), so the old
-<50%-at-1024 early reject cut the scan, and 73.3% missed the 75% gate
-anyway. Whole-stream measures -14707 vs Apple on pool90-e05. Pool85
-(68.3%) stays chunked and passes (-5607).
+## Scaling curves (tip code, pre-fix routing; workers {1,2,4,8,16,32})
 
-Fix (`lzmesh_mt_pool_frag`): fire gate 75% -> 70%; early reject now breaks
-only when hits + all remaining samples cannot reach 70% (optimistic bound
-over `nsamp - samp`). Census2 pool (92%) already fired; no other >=8MiB
-class on census2/census3 measures in (70%,75%) except periodic tiles that
-return in earlier detectors (per4096/per65536 = 87.5% but cls=1 first).
+54 cells (6 shapes x {8,16,64}MiB x e01/e05/e09), min-ns, decode-ok
+and hash-identical across all worker counts in every cell, Apple
+size viol 0 in all 54. Mean speedups vs w1:
 
-## Open class A — alpha5-65536 e09 (+14) NOT fixed (parse divergence)
+| group | sp8 | sp16 | sp32 |
+|---|---|---|---|
+| words | 4.01 | 3.93 | 3.99 |
+| mixed | 4.85 | 5.44 | 5.46 |
+| inc (tip routing, see fix 1) | 1.36 | 1.37 | 1.38 |
+| runs | 3.58 | 3.88 | 3.98 |
+| per64k (cls2 whole-ST) | 0.99 | 1.01 | 0.98 |
+| pool | 2.57 | 2.80 | 2.78 |
+| by size 8MiB / 16MiB / 64MiB (sp8) | 2.25 | 3.54 | 2.88 |
 
-Block framing parse (port vs Apple encdump streams; parser in scratch
-`parse_blocks.py`):
-- e01: schedules + footer counts identical port vs Apple (16505/34055/14976 ds).
-- e05: schedules + counts identical (13541/32863/19132); port smaller in
-  every block (-73/-294/-22 = -389 total).
-- e09: Apple ds schedule 14018/33483/18035 vs port 13909/33265/18362;
-  modes match per block, tok/lit counts diverge (blk2 lit 950 port vs 899
-  Apple). Net +14 (blk1 -48, blk2 -57, blk3 +119).
+Knees and ceilings, honestly:
 
-Token sequences/schedules differ, so this is not a table-selection miss on
-identical tokens (readj12 sparse/mixed pattern does not apply); it is the
-e09 parse/block-split choice diverging from Apple's e09 parse on 5-symbol
-iid input. No bounded gated fix is evidenced; a guess-route (e.g. e05 parse
-for small alphabets) has no bed support and risks new viols where Apple
-e09 beats e05 by more (here Apple e09 23141 vs Apple e05 23472). Reported
-precisely; needs a parse-exactness bed lane for the e09 small-alphabet family.
+- **Chunk-count ceiling dominates at 8MiB.** Auto chunk is the 2MiB
+  floor, so 8MiB = 4 chunks: words-8MiB sp8 = 4.09 (every level),
+  mixed-8MiB sp8 = 2.5-2.9. Workers beyond nch idle. 16MiB = 8
+  chunks (words sp8 6.4-7.3). This is geometry, not cores.
+- **w16 gains only where nch >= 16** (64MiB chunked cells):
+  mixed-64MiB sp16/sp8 = 1.26-1.30, pool-64MiB-e01 1.30,
+  runs-64MiB 1.13-1.29. Elsewhere sp16 = sp8 (chunk-bound).
+- **w32 never gains** (mean sp32/sp16 <= 1.02 in every group):
+  oversubscription knee is the 18 physical cores; 32 workers on
+  chunked = pool gates idx<32 over 18 pool threads, on stitch =
+  32 spawned threads timesharing 18 cores. Shipped cap stays 8
+  (public `lzmesh_encode_ex` clamp is API; raising it is an owner
+  API decision — measured upside would be only the 64MiB-chunked
+  1.3x above, and default-on-8 already saturates <=16MiB cells).
+- **Flat cells are routing, not scaling failure:** 19/54 cells have
+  sp8 in [0.9,1.1] because geometry routes them whole-ST (per64k
+  cls2 all levels; pool e05/e09 cls4; words-64MiB cls3; inc>=16MiB
+  cls3 **false positive**, fixed above; runs-8MiB e01 cls2).
+  Whole-ST cells ignore workers by construction.
+- **inc knee at w4** (inc-8MiB e05: 38.3 -> 20.9 -> 16.5 -> 16.5ms
+  for w1/2/4/8): incompressible parse is hash-insert random access
+  + RAW streaming; at the knee effective traffic is ~1GB/s, two
+  orders below DRAM bandwidth — the ceiling is cache/TLB pressure
+  on the finder tables plus the serial geometry/drain fraction,
+  not memory bandwidth. Mixed-64MiB scaling to 10.6x at w16 shows
+  the machine/core ceiling is not hit by compressible parse work.
+- **Serial fractions cap stitch classes:** per64k whole-ST parse is
+  1.4-26ms of mostly serial work (1-3 toks); runs stitch phases at
+  16MiB e05: parse 6.7ms / split+meas 2.8ms / valid 0.3ms of 9.8ms
+  (`LZMESH_R11_TIME`). Amdahl, not thread overhead, bounds these.
 
-## Open class B — rd20-e05 whole-stream emit schedule (+1018 @8MiB+1KB) NOT fixed
+Post-fix inc scaling (shipped code): inc-16MiB e05 w1 54.1ms ->
+w4 16.2ms -> w8 15.3ms -> w16 15.1ms (same w4 knee, now reachable);
+inc-64MiB e09 w1 868ms -> w8 197ms.
 
-Extra-probe cell below the brief sweep floor (whole route via cls=6 applied;
-still +1018 vs Apple; chunked was +1192). Evidence it is whole-stream, not MT:
-slices of the same input (all <8MiB, whole-stream path) e05 deltas grow
-+10 @256KiB, +67 @1MiB, +464 @4MiB; e01/e09 negative at every size.
-Block parse @1MiB slice: Apple e01=e05=e09 identical streams/schedule
-(22300/40624/76179/78163... ds); port e01=e09 match that schedule
-(842431 vs Apple 842442); port e05 instead emits a steady ds=70000 schedule
-(lit 56196/block, modes 136 vs Apple 128) totalling 842509. Root cause is
-the port e05 emit/block-cut path diverging from Apple where Apple e05==e01;
-not a routing or table-selection issue evidenced anywhere in this lane.
-Needs an e05-schedule bed; not guess-fixed.
+## Geometry sweeps not shipped (measured)
 
-## Part B — decoder robustness fuzz (ASan+UBSan, 2868 cases, 0 crashes)
+- **Chunk floor 2MiB -> 1MiB** (`LZMESH_MT_CHUNK_MIN`): 1.3-2.7x
+  faster at 8MiB (nch 4->8 load balance; words-8MiB e01 12.7 ->
+  7.6ms), census2 viols still 0 — but 22 census cells **grow**
+  vs tip (+231B mixed-8MiB e01 .. +28096B pool-16MiB e01; margins
+  vs Apple shrink accordingly) and census `port_enc` total barely
+  moves (6.19s G1 -> 6.11s). Rejected under the
+  size-equal-or-smaller-vs-tip clause + the PERFMTGEO precedent
+  (256KiB chunks lost +348% on texttile). Revisit only as an
+  explicit size-margin trade.
+- **Chunk 4MiB/8MiB/16MiB**: slower everywhere tested (nch < workers;
+  16MiB chunk at 64MiB = 4 chunks, 3-6x slower than auto). Auto
+  `clamp(n/32, 2MiB, 4MiB)` snap-256KiB stands.
+- **Stitch chunk** (forced-stitch sweep 1/2/4/8MiB on runs/per64k/
+  words): 1MiB and 2MiB within noise of auto; 4/8MiB slower. No change.
+- **run-heavy gate 50% -> 30%**: runs30-16MiB un-routes to stitch
+  but 3.7x *slower* (59.9 vs 15.9ms e01; stitch serial phases on
+  token-rich input). Rejected; 50% stands.
+- **pool_frag gate 85%**: violates pool90 (+21279B). Rejected (above).
 
-Harness: `fuzz_driver.c` (scratch) — exact-size src/dst mallocs (ASan
-redzones), per-case `lzmesh_decoded_size` + `lzmesh_decode` at dst_cap =
-original n; CASE-line-before-decode attribution, batch restart on
-crash/timeout (120s/batch). Bases: 14 cells (inc/words/dense2/dense4/runs/
-sparse/per7 @64KiB, alpha2/5/64, dist-2^12, words/inc/rd20 @256KiB) x
-{portenc, appleenc} = 28 streams from encdump.
+## Thread lifecycle: persistent pool vs spawn
 
-Cases (seed 424242, `gen_cases.py` + `cases_meta.json`):
-- truncations {0,1,2,50%,99%,len-1} x28 = 168
-- single-bit flips 1400 + multi-bit (2-8 flips) 700 = 2100
-- garbage valid-ish headers 300 (base-header prefix + random tail;
-  COMP header copy + tail; RAW tag + random ds incl 0x7FFFFFFF + tail)
-- supplement: 300 flip cases re-run at dst_cap {0,1,17,4096}
+Structure today (`port/src/lzmesh_enc.c`): the **chunked driver
+already uses a persistent pool** (`lzmesh_mt_pool`, pthread_once,
+2MiB stacks, QoS USER_INITIATED, threads = perf-count fallback
+`hw.ncpu` capped 8; jobs serialize on `job_mu`). The **stitch path
+spawns per call** at 4 sites: parse workers (all `workers` threads,
+8MiB stacks, main idles), validation (`workers-1`), C1 entropy
+pmap (`nw-1` per phase per arm), split arms (1). Spawn microbench
+(same 8MiB-stack attr, this machine): **17-20us per thread**
+create+join serial wall; a 7-thread batch = ~118us; 31 threads =
+519us. Per stitch call that is ~0.3-1.2ms against call times of
+7-112ms at production sizes (>=8MiB, the only size where stitch
+routes by default): parse-phase spawns are 0.14ms of 5.3-6.7ms
+(runs-16MiB), validation spawns ~0.12ms of a 0.26ms phase (1.5% of
+call), pmap spawns ~0.7-1.2ms of 30-43ms split+meas (words-16MiB
+forced stitch). **Pool=nogo**: expected saving <=3% on
+stitch-routed classes, ~0% elsewhere, against real deadlock risk
+(chunk0's measure pmap-submits from inside the parse job — a
+single shared pool needs per-generation ack accounting or a serial
+chunk0 measure to avoid corrupting the outer job's done-count).
 
-Result: **completed 2568/2568 (main) + 300/300 (cap), 0 crash, 0 hang,
-0 ASan/UBSan hit.** Rejects (ret=0) 1212, accepts (ret>0) 1356 — corrupt
-streams decoding to wrong bytes without crashing is the documented
-no-checksum behavior; per brief, acceptance alone is not a failure here.
-No decoder fix made (no root cause found; `lzmesh_dec.c` untouched).
+Small inputs: below the 8MiB MT threshold no threads exist at all
+(whole-stream; w8 env is a no-op — verified identical times/hashes
+at 256KiB-4MiB). Forced-chunked at 1MiB (threshold overridden) runs
+1.3-2.2ms/call through the pool — submit/wake overhead is inside
+noise there. Forced-stitch at 1MiB is slower than whole for
+words/pool (6.1 vs 4.3ms) but that is serial stitch phases, not
+spawn cost; production never stitch-routes below 8MiB.
 
-## Part C — determinism (150 MT cells)
+Fork-safety note (existing, unchanged by this lane): the chunked
+pool is created once per process; a fork during/after a chunked
+encode leaves the child with pool state (`n>0`, mutexes possibly
+locked by dead threads) but no worker threads — a subsequent
+chunked encode in the child would wait forever. This hazard
+pre-dates PERFMT2 and is not worsened (no new threads were added).
+A future pool lane should add a pid-guard lazy reinit in
+`lzmesh_mt_pool_submit` (reinit mutexes/cond + respawn when
+`getpid()` differs from the init pid; safe because the child is
+single-threaded at fork return) and a fork-mid-encode test;
+document "do not fork while an encode is in flight" until then.
 
-Manifest: all Part A cells >= 8MiB (main 8388608/8388609 x8 shapes x4,
-rd30-70 pinned, rd10-27 probes, pool90s, periodic) = 84 rows / 150 cells.
-`det_driver` via `lzmesh_encode_ex(max_workers)`:
-workers **1/2/4/8/16 byte-identical** (len+fnv64, `cmp` clean, 0 fails).
+## Gates (final code, this session)
 
-## Gates run
-
-- Census3 full post-fix: 1143 cells, viols **1** (alpha5-e09), dualfail 0,
-  fullfail 0. Pre-fix plen compare: grew 6 (all rd whole-route, still
-  <= Apple), shrank 11, same 1126.
-- Census2 full post-fix (adapted `run_census2_c3.py`, gen code identical
-  to parent script except ROOT/TMPDIR paths; exact47 vectors): 564 cells,
-  viols **0**, dual/full clean, grew 0 / shrank 0 vs tip build.
-- `make test BUILDDIR=<scratch>/build_root`: **ROOT-TEST-GREEN**.
-- ASan+UBSan `batch_driver` subset (8 viol cells, `--full`): clean, 0 viols.
-- Detector FP scans: python replicas of both detectors over census3 +
-  census2-class inputs (`scan_detectors.py`); numbers in fix sections above.
+- census2 full (`batch_driver --full`, live Apple): **564 cells,
+  viols 0, dualfail 0, fullfail 0**; vs tip same 559 / shrank 1 /
+  grew 0.
+- Determinism: words16-e05, runs16-e01, per64k64-e09, pool16-e01,
+  inc16-e09, mixed8-e05 identical bytes at w1/w2/w4/w8/w16.
+- Scaling grid: 54 cells x w{1,2,4,8,16,32} all decode-ok,
+  hash-identical per cell, 0 size viols vs Apple.
+- `make test` (BUILDDIR in scratch): ROOT-TEST-GREEN, rc=0.
+- ASan+UBSan subset: 99 cells, viols 0, rc=0, clean.
 
 ## Files changed
 
-- `port/src/lzmesh_enc.c` only: `lzmesh_mt_run_probe` (was run_heavy;
-  2/1/0 return), geometry2 cls=6 moderate-run whole route,
-  `lzmesh_mt_pool_frag` gate 70% + optimistic early reject. No decoder,
-  API, or test changes. Scratch harness/scripts/results under
-  `.../census3/tmp-api-tmp/c3/` (`gen_census3.py`, `gen_cases.py`,
-  `run_fuzz.py`, `fuzz_driver.c`, `det_driver.c`, `results/`, `inputs/`).
-
-CENSUS3DONE cells=1143 viols=2fixed+1open(alpha5-e09) fuzzcases=2868 crashes=0 determinism=pass
+- `port/src/lzmesh_enc.c` only (3 detector/geometry fixes above;
+  comments updated at each site). No header/API change; workers cap
+  8 unchanged; stitch/chunked thread structure unchanged.
+- This `REPORT.md` (replaces readj12's at tip, per lane convention).
