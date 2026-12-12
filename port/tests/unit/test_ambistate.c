@@ -132,8 +132,11 @@ static void test_b64_scope(void)
 
 /* ---- (b) black-box sequence invariance ---- */
 
-#define PIN_T1_E09_LEN 1009043u
-#define PIN_T1_E09_FNV 0xdc742433959f4577ull
+/* POOLFRAGXL re-pin: T1 pool-like e09 now routes cls=9
+ * double-keep-best (whole-stock vs chunk2M+prime16M); 988276B
+ * < tip cls4-chunked 1009043B < Apple 1015548B (lane REPORT). */
+#define PIN_T1_E09_LEN 988276u
+#define PIN_T1_E09_FNV 0x3bb1d1f923c6523aull
 #define PIN_T2_E05_LEN 35u
 #define PIN_T2_E05_FNV 0x8a74d59de6048644ull
 
