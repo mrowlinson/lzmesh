@@ -4226,7 +4226,12 @@ static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
  * template text 2 (no fire), census words/mixed 3, true classes
  * 6-80 (isolated 4KiB donor 6, Mach-O vi 47, diluted pools 80);
  * low-entropy windows (<8 distinct bytes) are ineligible and
- * break runs.
+ * break runs. R2-9: the third hit of a run must also pass a
+ * contiguous verbatim span check (donor vs copy from the run's
+ * first hit through the current hit+32B); sampled-aligned fakes
+ * whose unsampled bytes differ restart the run instead of
+ * firing. True repeats (incl. sparsely mutated copies whose
+ * runs complete inside one intact span) are unaffected.
  * Cost: O(n) rolling scan + sampled inserts, only on the cls0
  * fallthrough path (periodic/long-period/pool/long-repeat miss). */
 static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
@@ -4236,6 +4241,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
     uint32_t *tpos;
     uint64_t h = 0u, powb = 1u;
     size_t run = 0u, run_lag = 0u;
+    size_t run_first = 0u, run_donor = 0u; /* R2-9: run span anchors */
     int fire = 0;
     if (src == NULL || n < ((size_t)(2u << 20) + (size_t)WIN))
         return 0;
@@ -4303,11 +4309,27 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
                     size_t dist = pos - p0;
                     if (dist > (size_t)(2u << 20)
                         && memcmp(src + p0, src + pos, (size_t)WIN) == 0) {
-                        if (run > 0u && dist == run_lag)
-                            run++;
-                        else {
+                        if (run > 0u && dist == run_lag) {
+                            if (run == 2u
+                                && memcmp(src + run_donor, src + run_first,
+                                          (pos + (size_t)WIN) - run_first) != 0) {
+                                /* R2-9 span verify: a run of 3 sampled
+                                 * hits claims a ~3KiB verbatim repeat;
+                                 * sampled-aligned fakes (sampled windows
+                                 * repeat, bytes between them differ)
+                                 * fail the contiguous span check.
+                                 * Restart the run at this hit. */
+                                run = 1u;
+                                run_first = pos;
+                                run_donor = p0;
+                            } else {
+                                run++;
+                            }
+                        } else {
                             run = 1u;
                             run_lag = dist;
+                            run_first = pos;
+                            run_donor = p0;
                         }
                         if (run >= 3u)
                             fire = 1;
