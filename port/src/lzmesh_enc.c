@@ -636,6 +636,14 @@ static int lzmesh_fixfib_small_alphabet(const uint8_t *src, size_t size) {
     step = size / 4096u;
     if (step < 1u)
         step = 1u;
+    step |= 1u; /* FRESHHOLD: de-alias strided probes. Even strides
+                   * alias with periodic line text (hexdump-C 78B
+                   * lines: step 624=78*8 probed a single column,
+                   * 1 distinct byte, misfiring this <=8 gate on
+                   * three >=2MiB hex e09 cells at +35K..+66K vs
+                   * pre-fixfib sizes, bisected to f0f23b4f5).
+                   * Dense small-alphabet classes (fib/tm/
+                   * debruijn/sparse) probe <=8 under any stride. */
     for (i = step / 2u; i < size; i += step) {
         if (seen[src[i]] == 0u) {
             seen[src[i]] = 1u;
