@@ -1,197 +1,248 @@
-# archcov — x86-ifdef audit (item 11) + decoder uncovered-branch itemization
+# fixlarge — large-bucket real-file encode time (holdout2 R3-8)
 
-Base tip `085e180cb` (lanes/archcov). Scratch/TMPDIR:
-`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/archcov/tmp-api-tmp/`
-only; no installs (SIMDe present via Homebrew but not needed, see §1).
-No codec source change: `git diff 085e180cb HEAD -- port/src
-port/include` is empty. Commits: `6ed8ca9bd` (replay driver + corpus
-+ regression test), this REPORT.
+Base tip `fc509f21e` (lanes/fixlarge). Scratch/TMPDIR:
+`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fixlarge/tmp-api-tmp/`
+(drivers, manifests, TSVs under `work/`). Machine: Apple M5 Max,
+`hw.ncpu`=18, clang `-O2 -std=c11`, default workers 8.
 
-## 1. Item 11 — arch-ifdef census: ZERO x86 lines, CLEAN
+**Verdict: all size/test gates green; time target (<1.30x vs
+base `1e1860c19`) NOT met — residual 1.37x med-of-medians /
+1.39x paired median, down from 1.91x (tip, same session) /
+2.00x (holdout2 lane).** The remaining excess is load-bearing
+work the size gates require (BetterDisplay e01 whole leg,
+rules-shot1 candidate legs) plus a diffuse tip-vs-base
+chunked-leg residual outside this lane's (a)/(b) scope.
+Per-subfix NO-GOs with numbers below. No merge/push.
 
-Census over `port/src` (lzmesh_dec.c 4067 lines, lzmesh_enc.c 43482,
-port_cli.c 255; 47804 total) plus extended patterns over
-`port/include`, `port/fuzz`, `port/bench`, `port/tests`:
+Commits: `2085e5e9c` parallel far-repeat scan, `9911253ff`
+(a) wide-prime legs, `ad55bbdf7` (b) w>=n predictors,
+`a0ac66382` (a2) adaptive prime + (b2) kbzip margin rule.
 
-| pattern | lines in port/src | lines in rest of port/ |
+## Diagnosis (measured before any fix)
+
+Reproduction first: tip vs base plen on the 26-file >2MiB
+freshhold bucket is byte-identical to holdout2 Item 2
+(total -794,233B, 14 shrank / 90 same / 0 grew; BetterDisplay
+-770,954B). Route census (R11CLS): only BetterDisplay routes
+cls8 in the bucket; no cls10 anywhere on any bed >=2MiB;
+knowledgeC e09 is the lone cls9. The 2x is three taxes, proven
+by ablation builds (detectors off / keep-bests off):
+
+| tax | evidence |
+|---|---|
+| far-repeat O(n) rolling scan on every cls0-fallthrough encode | claude-logs e05: tip 92ms, no-far 35ms, no-geometry 34ms, base 16ms (57ms = scan) |
+| encode_whole keep-best candidate legs (whole route + chunk0) | opus e01 52->15ms nokb, e05 96->38ms; df2-004 e05 chunk0 kbzip 23->7ms for -135B; claude-logs chunk0 33->14ms |
+| cls8 whole legs single-threaded (e05 pays TWO) | BetterDisplay e05: whole pair 2027ms (e05 parse 1061 + e09 cand ~960) vs chunked 78ms; e09 whole 772ms vs chunked 178ms |
+
+With detectors+keep-bests ablated, tip == base speed on every
+probed file. Instrumented all beds (766 files x 4 levels,
+per-block win/loss vs stock plen, nokb counterfactual runs):
+kbzip 86 candidates / 38 wins / 6 load-bearing cells;
+e01near 69 / 51 / 9 LB; pool 68 / 17 wins / 0 LB but wins up
+to -635K; sched 5 / 0 wins; cls8e05 dispatch 10 / 10 wins.
+Load-bearing = nokb plen > Apple >= tip plen (25 cells:
+kbzip 6, e01near 9, smallkb 11 minus overlaps).
+
+## Fix 0 — parallel far-repeat scan (`2085e5e9c`)
+
+Verdict-identical parallelization: <=8 workers roll the same
+polynomial hash over segments of the sampled-position range;
+the merge replays the sequential table/run state machine in
+position order. Segment-count independent by construction;
+sequential fallback on any failure or n<8MiB; max verified
+lag reported for Fix A2. Gates: plen diffs vs tip 0/104
+large, 0/1256 fresh, 0/564 census (holdout2 4 = live-DB
+drift); R11CLS route sequences identical on all beds.
+claude-logs e05 scan 57ms -> ~10ms.
+
+## Fix A — cls8/cls10 wide-prime legs at n>=16MiB (`9911253ff`, `a0ac66382`)
+
+Geometry2 cls8 at n>=16MiB bare 5/9 returns the geo chunk
+(cls10 mirrors). Dispatch legs (geo chunk, span_loose as the
+cls9 leg, strict sequentialized like cls9):
+
+- bare 9: wide-prime chunked alone (decline -> whole at
+  cap>=n+6). Bare 5: chunked@e05 (stock prime) keep-best vs
+  wide@e09 candidate, replacing the whole@e05+whole@e09 pair.
+- bare 1 keeps whole — **NO-GO for wide@e01**: wide@e01 is
+  chunked-blind (BetterDisplay +229,109 vs whole; torchDF_onnx
+  e01 wide 18,828,666 = +1,955,253 over Apple; stitch same).
+  n<16MiB keeps whole (words/mixed-8MiB, sqlite-server-011).
+- Adaptive prime (A2): prime = clamp(snap256k(detector
+  maxlag)+2*chunk, 8MiB, 16MiB); far_lag==0 keeps 16MiB.
+  Detector maxima: BetterDisplay 8,414,722 (8MiB plen ==
+  16MiB plen; 7MiB fails +268,209), words-16M 5,948,890,
+  mixed-16M 3,923,572 (8MiB-identical), torchDF_onnx
+  12,929,854 (+1 chunk headroom undershoots finder lags:
+  plen +767,124, only -64,069 under Apple; +2 chunks caps
+  at 16MiB, plen restored). A fixed 8MiB prime is **NO-GO**
+  (torchDF e09 +6.24M over Apple). Scratch query: existing
+  16MiB-prime term over-covers (unchanged bound).
+
+BetterDisplay (29MiB): e05 2027ms/28,908,123 ->
+~490ms/28,899,827 (now -6,159 under Apple e05; was +2,137
+viol — the cell keeps <=Apple and retains the full -771KB
+class win, in fact -16,592B more than tip across e05+e09).
+e09 810ms -> ~390ms, same plen. e01 unchanged whole
+28,950,055 (<=Apple by -37).
+
+## Fix B — keep-best predictors (`ad55bbdf7`, `a0ac66382`)
+
+- kbzip + e01-near-raw (B): skip candidate when stock
+  w>=n (RAW/expanding emit). Instrumented: kbzip wins from
+  w>=n stock = 0/26 events (every win has w<n, incl.
+  load-bearing chunk0 DeepFilterNet2 at margin n-w=3B and
+  rules-shot1 whole-route); e01near w>=n wins are only
+  DeepFilterNet3 e01 +78/+29B from a stock==Apple tie
+  (never load-bearing; all 9 LB wins have w<n). w==0
+  tight-cap admission (R2-5) unchanged.
+- kbzip margin rule (B2, whole-route only): also skip when
+  stock margin n-w <= n/1024. All 34 whole-route wins exceed
+  2*(n/1024) (LB minimum 2308B = 2.9x threshold); skipped
+  events are ties/losses (df3 margin 72B, curl 243B).
+  Chunk0 legs exempt (df2 margin-3B load-bearing win).
+- **NO-GO pool-block predictor**: 0 load-bearing on beds but
+  wins are size retention up to -635K (knowledgeC, client,
+  longrep, pool-16M); win/tie split does not separate on
+  strong/weak tier (weak-only wins are the big ones) or
+  stock ratio (per1m ties at 12.5% vs pool wins at 11.2%).
+  Bucket pool cost is knowledgeC wins only (productive).
+- **NO-GO sched predictor**: 5 events, all ties on beds,
+  but census3 rd20-class evidence (outside beds) needs it;
+  zero bucket cost. Left unchanged.
+- **NO-GO smallkb / cls9 / gcdleg changes**: smallkb is
+  load-bearing x11 (all <256KiB, outside bucket); cls9
+  double leg wins 1/6 and whole leg is load-bearing on
+  knowledgeC/per64k (chunked-alone viols +2840/+99) with no
+  separating feature; gcdleg is 2 tiny census cells.
+- **NO-GO chunked-candidate swap for e01near**: chunked@e05
+  on erb_dec = 3,061,423 > Apple 3,054,764 (would break the
+  LB win); on rules-shot1 chunked@e05 is slower than the
+  whole candidate anyway (475ms vs ~180ms).
+
+## Bed gates (fx4 vs tip, same manifests)
+
+Manifests rebuilt from source columns (corpus copies in the
+originating lanes' scratch are gone): fresh 314/315 files
+(turn_metadata_1-001 live DB changed size on disk; its 4
+cells were 4 of the tip-48), holdout2 311/312
+(session-names-018 gone; its e09 cell was 1 of tip-30).
+Baselines recomputed on the available rows; gate applied
+as viol-set inclusion (0 new) on those rows.
+
+| bed | cells | tip viols | fx4 viols | new | fixed |
+|---|---|---|---|---|---|
+| census2 | 564 | 0 | 0 | 0 | — |
+| freshhold | 1256 | 44 | 43 | 0 | BetterDisplay e05 |
+| holdout2 | 1244 | 29 | 29 | 0 | — |
+| large bucket subset | 104 | 13 | 12 | 0 | BetterDisplay e05 |
+
+Plen diffs vs tip (complete enumeration, excl. live-DB
+drift cells app-004/client-010/server-011, verified by a
+tip-vs-tip rerun — fx4 vs same-time tip differs only on
+torchDF_onnx):
+
+- census2 (4): words-16777216 e05/e09 +918 (still <=Apple
+  by -10396/-10078), mixed-16777216 e05/e09 -581.
+- fresh/large (5): BetterDisplay e05/e09 -8296,
+  DeepFilterNet3-006/010 e01 +78, torchDF-011 e01 +29
+  (all to ==Apple ties, still passing).
+- holdout2 (2): torchDF_onnx-002 e05/e09 +1,254,416
+  (wide@e09 10,108,659 vs whole-pair 8,854,243; still
+  <=Apple by -7,481,920 / -831,193). This is the one real
+  size-retention loss: the whole@e09 parse finds repeats
+  wide-prime chunking misses on this file. Gate-legal
+  (<=Apple, enumerated); BetterDisplay-class cells inside
+  the >2MiB bucket all retain or improve.
+
+Bucket plen totals: base 794,055,636B; tip -794,233B vs
+base; fx4 -810,640B vs base (fx4 buys 16,407B more than tip).
+
+## ABBA — large bucket (>2MiB real, 26 files / 104 cells)
+
+Method: batch_driver port_enc leg totals, warmup run per
+driver discarded, 6 rounds rotated order (fx/base/tip),
+medians + paired ratios. Same protocol reproduces holdout2:
+tip/base 1.91x here vs their 2.00x.
+
+| driver | median ms | rounds ms |
 |---|---|---|
-| `__x86_64__` / `__i386__` / `_M_X64` / `_M_IX86` / `__amd64__` | 0 | 0 |
-| `__SSE__` / `__SSE2/3/SSSE3/SSE4` / `__AVX` | 0 | 0 |
-| `immintrin.h` / `emmintrin.h` / `tmmintrin.h` / `smmintrin.h` / `x86intrin.h` | 0 | 0 |
-| `_mm*` intrinsics / `__m128` / `__m256` types | 0 | 0 |
+| base `1e1860c19` | 5074 | 5398 5419 5062 5086 4842 4895 |
+| tip `fc509f21e` | 9676 | 12138 9765 9662 9237 9167 9691 |
+| fx4 (this lane) | 6969 | 7439 6920 7043 6858 6755 7017 |
 
-Full preprocessor inventory of `port/src` (for the record): dec.c has
-9 `#if` + 6 `#ifdef`; enc.c 78 `#if` + 14 `#ifndef` + 1 `#ifdef` —
-every arch-relevant guard is one of:
+- tip/base: med-of-med 1.907x, paired median 1.901x.
+- **fx4/base: med-of-med 1.373x, paired median 1.385x**
+  (pairs 1.378 1.277 1.391 1.348 1.395 1.434). Target
+  <1.30x **not met**; excess 1895ms over base (tip excess
+  4602ms; this lane removes 59% of it).
+- Excluding BetterDisplay (per-file batch medians):
+  fx4/base ~= 5758/4846 = 1.19x. BetterDisplay alone is
+  982ms (52%) of the residual excess.
 
-- `__ARM_NEON` (dec.c:96 include guard, 3 lines; enc.c 9 sites,
-  400 lines union: 41-42, 6334-6343, 18003-18138, 18168-18170,
-  18210-18277, 21633-21715, 27359-27380, 27420-27467, 28102-28103,
-  28107-28132). Every NEON block has a scalar fallback in the `#else`
-  leg; `-DLZMESH_SCALAR=1` forces scalar at compile time, and off
-  `__ARM_NEON` the build defaults to scalar (dec.c:92-100 comment).
-  NEON intrinsic lines: 39 (dec.c 1, enc.c 38).
-- `__APPLE__` (enc.c: 37-38 sysctl include, 3577-3591, 3606-3607;
-  non-Apple legs exist).
-- `__BYTE_ORDER__` little/big-endian legs (dec.c 122/131/1372/1488/
-  1551; enc.c 732/745) — portable, both legs value-identical.
-- `LZMESH_SCALAR` / `LZMESH_RESEARCH` feature gates (not arch).
+Per-file extremes (batch ABBA, single-file manifests,
+5 alternating rounds, medians; fx4/base):
 
-**SIMDe/execution: not needed and not attempted.** Zero x86-guarded
-lines means there is no x86 TU to force-compile. SIMDe is present on
-this machine (`brew --prefix simde` → `/opt/homebrew/opt/simde`),
-but nothing was fetched or installed. As the scalar-equivalence
-half of the item-11 matrix pattern, current-tip vs tip vs
-`-DLZMESH_SCALAR=1` builds were compared on 24 cells (12 inputs ×
-e05/e09: empty, 1B, zeros-100K, rand-64K, text-200K, sa4-256K,
-per251-130K, inc-300K, farrep, runs, sparse-1M, small-257):
-plen and sha256 identical in 24/24 cells (`same=True` every row),
-decode roundtrips clean except the empty-input CLI quirk below.
-The decoder NEON-off outcome (`lz_u3_neon_ok()==0`, dec.c:688) is
-additionally covered under a `-DLZMESH_ENABLE_RESEARCH=1` replay
-with `LZMESH_SCALAR=1` (False:387 at 688:49; §3 residual A-config).
+| file | ratio | excess ms |
+|---|---|---|
+| BetterDisplay-v5.1.1-000 (29.2MB) | 5.31 | +982 |
+| ml-df_dec-001 | 1.78 | +50 |
+| ml-erb_dec-004 / -002 | 1.76 / 1.75 | +68 / +49 |
+| image-rules-shot1-048 | 1.53 | +339 |
+| DeepFilterNet2-004 / -008 | 1.49 / 1.46 | +32 / +28 |
+| macho-ctest-019 | 1.41 | +99 |
+| dragnet_HTML.tar-013 | 1.30 | +68 |
+| ggml-vocab-command-r-006 | 1.25 | +42 |
+| claude-logs-lzma-032 | 1.23 | +40 |
+| DeepFilterNet3-006 / -010 / torchDF-011 | 0.88 / 0.97 / 0.94 | -42 / -6 / -11 |
+| knowledgeC-010, opus, qwen2, falcon, llama-bpe | 0.87-1.08 | -31..+28 |
+| remaining 10 files | 0.97-1.20 | -8..+73 |
 
-## 2. Decoder coverage — method and campaign
+Residual attribution (1895ms): BetterDisplay 982ms — e01
+whole leg +215ms is irreducible under the size gate
+(every chunked/wide/stitch variant viols by +229K..+1.96M;
+wide@e09 candidate is slower than whole@e01), e05/e09 wide
+legs +690ms are prime-insert cost at the adaptive prime
+(16MiB fixed would be slower; 8MiB floor is NO-GO per
+torchDF). rules-shot1 339ms — e05 kbzip candidate is
+load-bearing, e01 e01near candidate wins -17,342B from a
+stock that passes Apple by only 76B (no runtime feature
+separates it from LB wins; margins overlap). Diffuse
+~570ms across 24 files — far-parallel scan residual,
+pool/long-period detector scans, and a tip-vs-base e05
+chunked-leg serial regression (~+20% at w1 on ctest,
+detectors ablated out) that predates this lane.
 
-Same method as encfuzz2 (profile replay + trace-pc-guard feedback),
-driver now committed as `port/fuzz/lzmesh_dec_replay.c`. Profile
-build: clang `-O1 -fprofile-instr-generate -fcoverage-mapping`
-(dec.c + enc.c + replay driver), merged with llvm-profdata,
-measured with llvm-cov report/show on `lzmesh_dec.c` (2686 branches,
-64 functions at this tip; encfuzz2 measured 2682 at its tip).
+## Other gates
 
-Corpus evolution (all ASan+UBSan for fuzz/sweep legs, 0 reports):
+- `make test`: ROOT-TEST-GREEN rc=0 (BUILDDIR in scratch).
+- ASan+UBSan: test_api_contract 235 pass rc=0; batch dual
+  --full on large bucket breaks=0, plen identical to fx4.
+- Strict exact-fit scratch (`lzmesh_encode_strict` at
+  query size): BetterDisplay e05/e09, words-16M e09,
+  torchDF_onnx e05/e09 all succeed, plen == non-strict,
+  roundtrip ok (query term covers wide legs).
+- Workers spot: BetterDisplay e05/e09 plen identical at
+  workers {1,4,default} (wide legs use the chunked driver).
 
-| stage | branches | missed | lines | regions |
-|---|---|---|---|---|
-| seed replay (624 valid + 8 streaming, v1 driver) | 72.67% (1952/2686) | 734 | 85.14% | 78.76% |
-| + feedback round 1 (6×300s, 7,978,287 execs) | 81.61% | 494 | 94.20% | 83.82% |
-| + feedback round 2 (6×300s, 5,896,758 execs) | 83.28% | 449 | 94.29% | 84.64% |
-| + deterministic sweep (7,204,378 execs: every truncation + 5-value single-byte flips over ≤4KiB seeds) | 84.51% | 416 | 94.38% | 85.06% |
-| + targeted crafts (§3) + room>ds driver call | 85.48% (full 13,124-file scratch campaign) | 390 | 94.77% | 85.28% |
-| **committed corpus (411 files, guard-minimized + force-added crafts)** | **85.29% (2291/2686)** | **395** | **94.77%** | **85.09%** |
+## Reproduction (scratch)
 
-Feedback totals: 13,875,045 mutational execs + 7,204,378 sweep
-execs ≈ 21.08M, 0 sanitizer reports (one crash in the first 20s
-smoke was a mutator memcpy-overlap in the scratch driver itself,
-fixed with memmove; not codec). Reproduced from the committed
-corpus + committed driver: 85.29% (rebuilt and re-measured).
+```
+S=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fixlarge/tmp-api-tmp/work
+cc -O2 -std=c11 -Iport/include -o $S/batch_fx4 \
+  /Volumes/NVME/lzmesh-cleanroom-ws/evidence/lane-reports/perfharness1-src/batch_driver.c \
+  port/src/lzmesh_enc.c port/src/lzmesh_dec.c -ldl -lpthread
+$S/batch_fx4 dual $S/manifest-large.tsv --levels e00,e01,e05,e09 --full
+$S/batch_fx4 dual $S/manifest-fresh.tsv --levels e00,e01,e05,e09 --full
+$S/batch_fx4 dual $S/manifest-holdout2.tsv --levels e00,e01,e05,e09 --full
+$S/batch_fx4 dual /Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/parent-verify/finalcensus2/manifest.tsv --levels e00,e01,e05,e09 --full
+make BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fixlarge/tmp-api-tmp/build-final test
+```
 
-Streaming (class C source): there is no streaming decode TU —
-decode is buffer-only (`lzmesh.h:13`); streaming exists for encode
-only. Class-C seeds are streaming-*encode* outputs (8 files: 1-byte
-feeds at W=256KiB e01/e05, W=32MiB, segment feeds) plus the driver's
-every-prefix truncations (decoded_size at every length ≤8KiB,
-decode at every 7th length ≤1KiB), which cover the segment/framing
-walker paths a 1-byte-feed decode would take. No class-C branch
-remains uncovered.
-
-## 3. Bucket table — every uncovered branch itemized
-
-Bucketing unit: distinct source branch sites from
-`llvm-cov show --show-branches=count` (579 distinct sites, 1102
-annotations; llvm-cov's summary counts per-instantiation outcomes,
-hence 395 summary-missed vs 131 distinct-site outcomes below — every
-summary-missed branch is an instantiation of a listed site).
-Baseline distinct uncovered was 334 outcomes (311 sites); 203
-outcomes were closed by seeds in this lane, all class B/C.
-
-| class | distinct sites | distinct outcomes | status |
-|---|---|---|---|
-| A unreachable/defensive | 126 | 131 | justified below |
-| B error-path reachable from crafted input | 0 | 0 | all hit by seeds |
-| C streaming-only state | 0 | 0 | all hit by streaming seeds + prefixes |
-
-Class-B sites closed during the lane (representative): COMP header
-ds=0/ds>MAX/bo<9 (dec.c:3884,3887,4042), impl/walker DS_MAX entry
-gates + overlap wraps (3820,3821,3923,3929,3941,3978,3997), footer
-counts/modes rejects, b1_gate legs (870 lit-mode2, 873 dist-mode2,
-883 tok-mode≠0, 899 br_len<3, 904 tok&7==7, 912 L-field FF leg),
-c13 d==0 via sb29-wrap dist symbol (328), suffix-bit overruns
-(2869,3673), eq lit clamp (2524), match-len wrap leg (2397), decode
-pos≥cap operand (1361:22), grouped lit-escape C16 (GRP_SLOT),
-grouped match-escape C16 (2589), eq CAPLEG stop (2607), margin
-lane-false operands (2798,2799,2801,3112,3113,3115,3328), RAW
-ds>DS_MAX (3855,4019), exact-end/no-END and END+trailing framing.
-
-All 126 residual sites are class A, grouped by justification
-(sites / outcomes):
-
-1. Internal NULL/argument guards, single-caller stack invariants —
-   50 sites / 50 outcomes (193, 224, 746-747, 767, 860, 964,
-   1131-1141, 1295-1297, 1361:9, 1400, 1455:9, 1636, 1673, 2145,
-   2420-2433 partially, 3032-3034, 3214-3216, 3665, 3923:9). Every
-   caller passes stack/array pointers or lanes_parse-built lanes
-   (p = bs+starts[k] ≤ bs+payload < bs+bs_len = bs_end, non-NULL).
-2. Earlier-gate preconditions — 20 / 20 (228, 254F, 298F, 810, 867,
-   885, 899:33, 1185, 1310, 1817, 2148, 2164-2165, 2208, 2258,
-   3235, 3827). modes_ok (count0-RAW, reserved modes) runs before
-   fetch/b1 in comp_block; impl C4/C5/C6 (bo≥9, bo≤fo, fo<ds) run
-   before comp_block (hence b1 ds<4 and fetch bo<9/fo<bo dead);
-   counts_ok C8 runs before scratch_ok (tok==0); lanes_parse's own
-   cumulative checks precede starts_ok; scatter's sum≠1024 leg
-   precedes kraft1024_ok; first_lit_ok precedes the pre-emit read.
-3. Replay dispatch-order / margin-pairing invariants — 30 / 35
-   (2533, 2730, 2748, 2795, 2873, 2906, 3259-3262, 3320, 3339, 3407,
-   3436, 3498-3501, 3534-3623, 3651, 3683). tok_p/lit_p/dist_p are
-   NULL exactly for REPEAT modes (fetch invariant), so the ptr legs
-   are dead behind the mode checks; margin_ok⇒mleft≥1 and
-   margin_ok==0⇒mleft==0 by paired assignments; the grouped-mdead
-   operand is behind the mdead==0 outer guard; suffix_bits calls
-   are preceded by sb≠0, lane-nonnull and spos+sb≤lane_cbits.
-4. Table/arithmetic invariants — 8 / 8 (791, 1267, 1389, 1393,
-   1405, 1464F, 1642). Lane-index byte_idx < index_size by the
-   index_size formula at ib≤23; scatter tail loop unreachable
-   (q0<step and 4·step∣1024); decode_sym_fast byte legs behind the
-   pos<cap_bits entry gate and the else-leg recheck; len==0/>maxlen
-   impossible under a Kraft-complete scatter; budget m2<m always
-   true at call-site constants (maxlen∈{5,10}, margin∈{4,8} ⇒
-   8·margin+1−maxlen ≥ 23); meta header reads (33 bits) always fit
-   lane0 (cap ≥ 40 bits by region_ok).
-5. Loop/accumulation invariants — 5 / 5 (346, 415, 512F, 2220,
-   2433). Token loops exit ti==tok_count by construction; rep
-   callers pass sel≤3; mc_tail r≥4⇒d≥4 at both callers (d27_dbl
-   r=d, d≥8 bulk path); fetch off≤br_len by accumulation;
-   suffix_bits cap check behind the callers' identical check.
-6. Config / host-width / defensive — 13 / 13 (553, 688F, 2263,
-   2289, 2320, 2424, 3238, 3923:35, 3984, 4002, 4026, 4058,
-   1455:53). 688: neon_ok()==0 exists only in RESEARCH builds
-   (release stub returns 1; covered False:387 under RESEARCH+
-   LZMESH_SCALAR=1 replay). 4026/4058: total cannot overflow a
-   64-bit size_t (≤2^31/6 blocks × ds≤2^31 ≈ 7.7e17 < 2^64).
-   4002: preceding RAW/COMP length checks guarantee pos<src_size.
-   553: precondition assert (n≥d at the d27_dbl caller).
-   3923:35: an is const 65536 / scap≥65536-gated. 3984: strict-ws
-   failure impossible at full scratch by the scratch_ok ceiling
-   (header comment, dec.c:3969). 2320/2424/2289: caller guards
-   (escape-only / sb≠0-only / fetch-set p). 2263: allocation
-   failure only. 1455:53: budget calls always follow bounded reads
-   leaving start<cap_bits. 3238: impl cap-stop gives room≥1.
-
-## 4. Seeds, tests, fixes
-
-- `port/fuzz/lzmesh_dec_replay.c` (new): committed replay driver.
-- `port/fuzz/corpus/` (new, 411 files, 4.2MB): valid + streaming +
-  targeted crafts + hand-built streams + guard-minimized fuzz finds
-  (§2 table; generation classes in `corpus/README.md`).
-- `port/tests/unit/test_archcov_dec.c` (new, 65 checks): hand-stream
-  builder pins (valid, grouped lit/match C16 rejects, CAPLEG stop,
-  margin-false decodes), API-edge pins (oversize gates, NULL/wrap
-  overlaps, strict overlap), 45 corpus return-value pins at fixed
-  1MiB cap. Runs in `make test` (wildcard).
-- Fixes: none — no codec defect found. 21.08M ASan/UBSan fuzz/sweep
-  execs and all crafted rejects behaved per spec (ret 0, no OOB).
-
-## 5. Gates
-
-- Census-subset plen vs tip: codec diff vs `085e180cb` is empty;
-  24-cell matrix (tip vs current vs scalar, e05/e09) plen+sha256
-  identical 24/24 (§1). Empty-input decode returns 0-length success
-  via API on all three builds; the CLI exits 10 on it (decode
-  return 0) identically on tip — pre-existing, not a regression.
-- `make test`: ROOT-TEST-GREEN (incl. new test_archcov_dec, 65 pass).
-- ASan spot: test_archcov_dec under ASan+UBSan 65 pass 0 fail;
-  replay driver under ASan+UBSan over the full committed corpus
-  rc=0; feedback/sweep campaigns ASan+UBSan clean (§2).
-
+Files changed: `port/src/lzmesh_enc.c` (4 commits above),
+`REPORT.md` (this file; invariance report in git history).
 No merge/push.
+
+FIXLARGE DONE-WITH-NOGO gates-green(census2=0,fresh43<=44/0new,holdout2=29/0new,maketest=GREEN,asan-clean,strict-spot-ok) abba tip1.91x->fx4 1.37x(med)/1.39x(paired) target<1.3 NOT-MET residual=BD-e01-whole+rules-LB-cands+diffuse-leg-regression plen fx4-base=-810640B BD-e05-viol-fixed
+
+
