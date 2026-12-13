@@ -133,8 +133,11 @@
  * Buffer overlap: src, dst and scratch must not overlap one
  * another. All encode/decode entries (legacy, ex, strict) return 0
  * before dst is touched when the scratch range overlaps src or
- * dst. Overlapping src/dst (in-place operation) is undefined, as
- * with libcompression.
+ * dst. Adjacent ranges (one ending where the next begins) and
+ * zero-length ranges do not overlap. A zero dst_capacity returns
+ * 0 without touching dst or scratch on every entry. Overlapping
+ * src/dst (in-place operation) is undefined, as with
+ * libcompression.
  * Thread-safe: concurrent encodes/decodes on distinct threads
  * share no mutable state (per-thread TLS scratch/memos are
  * private; chunked encodes serialize their internal pool jobs).
@@ -167,7 +170,9 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
  *   number of scratch bytes that covers every library-owned
  *   allocation of the call for that shape (n = input size, level as
  *   for lzmesh_encode) with zero library mallocs, including the
- *   workspace header. Returns 0 for an invalid level. The bound is
+ *   workspace header. Returns 0 for an invalid level. Huge n
+ *   saturates the result at SIZE_MAX/2 (never wraps to a small
+ *   value). The bound is
  *   calibrated exact over the perfRAM1 corpus classes (see
  *   REPORT.md); token-denser inputs may exceed it, in which case
  *   the call still succeeds byte-identically via internal fallback
@@ -247,7 +252,11 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
  * 0 before dst is touched, so a stream whose total decoded size
  * exceeds that bound (only producible via the streaming encode)
  * cannot be buffer-decoded in one call; lzmesh_decoded_size()
- * still walks and reports such totals.
+ * still walks and reports such totals. The bound gates the two
+ * call sizes and each block's declared ds field (ds==0 or
+ * ds>0x7FFFFFFF rejects); no sum gate applies: decode stops at
+ * the dst_capacity prefix and the walker accumulates the total
+ * in size_t with an overflow check (0 on overflow).
  */
 size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,

@@ -5431,6 +5431,8 @@ size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
     int cap;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
+    if (dst_capacity == 0u)
+        return 0u; /* DSMAX11: zero-cap touches neither dst nor scratch */
     need = lzmesh_encode_scratch_size_ex(n, level, max_workers);
     /* Exact-fit honouring: a too-small (or NULL) scratch is ignored
      * wholesale and the library allocates internally; either way the
@@ -5475,6 +5477,8 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
     uint64_t fails0;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
+    if (dst_capacity == 0u)
+        return 0u; /* DSMAX11: zero-cap touches neither dst nor scratch */
     if (scratch == NULL)
         return 0u;
     need = lzmesh_encode_scratch_size_ex(n, level, max_workers);
@@ -5872,6 +5876,8 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
     size_t compat;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
+    if (dst_capacity == 0u)
+        return 0u; /* DSMAX11: zero-cap touches neither dst nor scratch */
     compat = scratch != NULL ? lzmesh_u1_scratch_for(level) : 0u;
     if (scratch != NULL
         && (lzm_ranges_overlap(scratch, compat, dst, dst_capacity)
