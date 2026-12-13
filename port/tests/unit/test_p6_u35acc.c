@@ -277,8 +277,10 @@ static void t_guard_page(void)
 	static const unsigned lens[] = { 1, 2, 3, 4, 5, 8, 9, 33, 65 };
 	unsigned li;
 	uint8_t *map;
-	if (ps < 16)
-		return; /* cannot probe; sentinel test still guards */
+	if (ps < 16) {
+		t_fail("guard-page", "pagesize probe failed");
+		return;
+	}
 	map = (uint8_t *)mmap(NULL, (size_t)ps * 2u, PROT_READ | PROT_WRITE,
 			      MAP_PRIVATE | MAP_ANON, -1, 0);
 	if (map == MAP_FAILED) {

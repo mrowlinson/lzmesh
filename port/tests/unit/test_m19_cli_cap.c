@@ -21,8 +21,12 @@
  * and big-dst-returns-ds. Part B (CLI, needs ./port_cli): enc/dec
  * roundtrip, env-unset full, small-env prefix, env-0 1024 fallback,
  * giant-mutant 1536B CLI prefix, corrupt -> exit 10, bare/wide
- * selector -> exit 10. Part B SKIPs green (0 asserts) when no CLI
- * binary is present (run `make all` first); Part A still gates.
+ * selector -> exit 10. Part B FAILS LOUD when no CLI binary is
+ * present (audit: a green skip here masked 9 asserts under the
+ * root `make test` cwd, where neither ./port_cli nor ../../port_cli
+ * existed); `make unit` now builds port_cli itself so the
+ * canonical runner always finds ./port_cli. LZMESH_PORT_CLI env
+ * overrides the candidate search.
  * Temp files live under results/clitest/ (gitignored) and are removed.
  * Public API only. Exit 0 iff zero FAILs.
  */
@@ -158,9 +162,20 @@ static char CLI[64];
 
 static int cli_present(void)
 {
-	static const char *CAND[] = { "./port_cli", "../../port_cli" };
+	/* cwd-relative candidates: port/ (./port_cli, ../build/port_cli
+	 * for the root default BUILDDIR, build-pgo/port_cli for
+	 * pgo-unit) and repo root (./port_cli, build/port_cli,
+	 * ../../port_cli for the legacy two-up invocation). */
+	static const char *CAND[] = { "./port_cli", "../../port_cli",
+				      "../build/port_cli", "build/port_cli",
+				      "build-pgo/port_cli", "../build-pgo/port_cli" };
+	const char *env = getenv("LZMESH_PORT_CLI");
 	size_t i;
 
+	if (env && access(env, X_OK) == 0) {
+		snprintf(CLI, sizeof(CLI), "%s", env);
+		return 1;
+	}
 	for (i = 0; i < sizeof(CAND) / sizeof(CAND[0]); i++) {
 		if (access(CAND[i], X_OK) == 0) {
 			snprintf(CLI, sizeof(CLI), "%s", CAND[i]);
@@ -255,9 +270,13 @@ int main(void)
 	api_cap_one(DS_R3, 1536);
 	api_cap_one(DS_R3, 1024);
 
-	/* Part B: CLI edges (skip green when no binary). */
+	/* Part B: CLI edges (fail loud when no binary: a green skip
+	 * here masks the 9 CLI asserts below). */
 	if (!cli_present()) {
-		printf("SKIP m19-cli-cap CLI edges (no ./port_cli; run `make all`)\n");
+		t_fail("cli edges present",
+		       "no port_cli found (./port_cli, ../build/port_cli, "
+		       "build-pgo/port_cli, $LZMESH_PORT_CLI); run `make unit` "
+		       "or `make all` first");
 		g_skip_cli = 1;
 		goto done;
 	}
@@ -445,6 +464,6 @@ cli_done:
 
 done:
 	printf("---\nm19-cli-cap: pass=%d fail=%d%s\n", g_pass, g_fail,
-	       g_skip_cli ? " (CLI edges skipped)" : "");
+	       g_skip_cli ? " (CLI edges not run: FAIL above)" : "");
 	return g_fail ? 1 : 0;
 }
