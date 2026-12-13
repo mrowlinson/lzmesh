@@ -177,10 +177,18 @@ header 256 B + history `window` W (right-aligned) + segment S +
 staging `cap0(S)`, where S = clamp(W/2 snapped up to 256 KiB,
 256 KiB, 4 MiB) and cap0(S) = S + S/64 + 4096; e.g. ctx sizes
 are 794,880 B at W=256 KiB and 42,012,928 B at W=32 MiB (levels
-share the layout). Priming per segment is the MT driver's cap
-`min(history, prime_cap(level, S))`, so effective reach
-(segment + prime) is ≈W for W ≤ 8 MiB and saturates at ≈8 MiB
-above that — larger W beyond 8 MiB does not improve size.
+share the layout). Priming per segment uses the full retained
+history (`prime = history`, ≤ W; e00 keeps the driver's 64 KiB
+cap — its emit has no finder), so effective reach is segment +
+window (W + S): repeats at lag ≤ W (+ segment offset) are
+primed at every W, including far repeats the buffer route
+handles whole-stream (cls=8-class cells measure ≤ Apple at
+W=32 MiB and at W=8 MiB for lags ≤ 8 MiB; lag > W still loses,
+as below). Segment-local keep-best/loose-span legs mirror the
+whole-stream bands (segment 0 already routes through the
+whole-stream encoder). (R2-6; previously prime was capped at
+the MT driver's chunk-relative cap, saturating reach at
+≈8 MiB — the W=256 KiB size figures below are unchanged.)
 `update` returns bytes written or `(size_t)-1` on sticky error
 (`LZMESH_STREAM_ERR_*`); `*consumed_out` reports input accepted
 (with a small dst, acceptance can be less than `src_len` — advance
@@ -196,8 +204,10 @@ W=256 KiB periodic-300K streaming is 1,056,547 B vs Apple
 text/random/dense at W=256 KiB stay within ~0.5% of Apple.
 At W=4 MiB–8 MiB most periodic/pool shapes return to
 whole-stream sizes (per300K@2MiB and pool64K-e01@4MiB already
-beat Apple); periodic-4M at e01 remains +27% over whole even
-at W=8 MiB (segment-geometry effect, reach saturated).
+beat Apple). (Pre-R2-6, periodic-4M at e01 remained +27% over
+whole even at W=8 MiB because prime saturated at the MT cap;
+reach is now W+S, so that shape's window loss is gone — the
+W=256 KiB figures above are unchanged.)
 Small W on far-repeat shapes therefore loses, badly — pick W
 for the repeat distance of your data, or use the refusal flag.
 

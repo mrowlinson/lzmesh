@@ -580,6 +580,11 @@ static void lzm_ws_clear_borrowed(void) {
 #define LZMESH_MT_E00_STEP (size_t)62448u
 static _Thread_local int lzmesh_mt_nonfirst = 0;
 static _Thread_local size_t lzmesh_mt_prime_len = 0;
+/* R2-6: set only by the streaming segment encoder around non-first
+ * segment builds. Gates span-sized finder tables + sampled prime
+ * inserts for primes beyond the MT driver's cap (buffer chunked,
+ * stitch and whole-stream builds never set it: bytes unchanged). */
+static _Thread_local int lzmesh_stream_prime_fast = 0;
 /* RAMTOKWORker: set only by the chunked driver (lzmesh_mt_encode_one)
  * for the duration of one chunk build on this thread. Gates the
  * chunk-local sampled toks presize in lzmesh_u37_build; ST whole-stream
@@ -2810,9 +2815,45 @@ static int lzmesh_mt_periodic(const uint8_t *src, size_t n);
 static size_t lzmesh_mt_periodic_p(const uint8_t *src, size_t n);
 static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
                               int *strong_out, int *weak_out);
+/* R2-5 keep-best cap rule: a stock leg encoded straight into dst can
+ * return 0 at a tight capacity (working room past the final size)
+ * even when its exact size fits, or succeed with a cap-dependent
+ * size between the legs. Before running keep-best candidates (or
+ * returning wbest), when the capacity is tight (0 return, or below
+ * the capacity-independent tmp size) re-encode the stock leg once
+ * into the caller's full-capacity tmp buffer and copy it back iff
+ * it fits dst_capacity and is no larger than the direct result.
+ * A cap-fail on the larger leg then never aborts a smaller-leg (or
+ * exact-stock) success: cap == min(legs) succeeds with the min size
+ * and its big-capacity bytes, cap < min returns 0 (RAW last resort
+ * aside, as documented); the returned size is capacity-independent
+ * for cap >= min within keep-best bands (Apple convention). At
+ * ample capacity (dst_capacity >= tcap, w != 0) this is a no-op
+ * (bytes unchanged). */
+static size_t lzmesh_kb_stock_retry(uint8_t *dst, size_t dst_capacity,
+                                    const uint8_t *src, size_t src_size,
+                                    int level, uint8_t *tmp, size_t tcap,
+                                    size_t w) {
+    size_t wt;
+    if (tmp == NULL || (w != 0u && dst_capacity >= tcap))
+        return w;
+    wt = lzmesh_encode_whole_memo(tmp, tcap, src, src_size, NULL, level);
+    if (wt != 0u && wt <= dst_capacity && (w == 0u || wt <= w)) {
+        memmove(dst, tmp, wt);
+        return wt;
+    }
+    return w;
+}
 static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
+    /* R2-5 guard: oversize claims must refuse before any src probe
+     * (keep-best blocks below admit w==0 stock declines at tight
+     * capacities and would otherwise stride a claimed-huge size
+     * over a small caller buffer; the memo leg's own DS_MAX check
+     * decline is what tip relied on via the w!=0 gate order). */
+    if (src_size > (size_t)LZMESH_U1_DS_MAX)
+        return 0u;
     /* PARSEGAP span gate: on e01 whole-stream inputs <2MiB that are
      * not (small-)periodic, raise the RAM9 span-insert cap to the
      * E09CAPGATE loose value for the stock leg only. Evidence: the
@@ -2836,15 +2877,18 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
     size_t w = lzmesh_encode_whole_memo(dst, dst_capacity, src,
                                         src_size, scratch, level);
     lzmesh_span_loose = saved_span_loose_pg;
-    if (w != 0u && src != NULL && src_size >= 262144u
+    if (src != NULL && src_size >= 262144u
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 5
         && lzmesh_mt_run_probe(src, src_size) >= 1) {
         size_t tcap = src_size + (src_size >> 3) + 4096u;
         uint8_t *tmp = (uint8_t *)malloc(tcap);
         if (tmp != NULL) {
-            size_t w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
-                                                 src_size, NULL, 0xE09);
-            if (w1 != 0u && w1 < w && w1 <= dst_capacity) {
+            size_t w1;
+            w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                      level, tmp, tcap, w);
+            w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
+                                          src_size, NULL, 0xE09);
+            if (w1 != 0u && w1 <= dst_capacity && (w == 0u || w1 < w)) {
                 memmove(dst, tmp, w1);
                 w = w1;
             }
@@ -2867,7 +2911,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
      * census cells are unit vectors only (ABBA census total within
      * the 2% gate). e00 excluded (POOLFRAGXL precedent). Ties keep
      * stock bytes. */
-    if (w != 0u && src != NULL && src_size >= (20u << 10) && src_size < (256u << 10)
+    if (src != NULL && src_size >= (20u << 10) && src_size < (256u << 10)
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) != 0
         && !lzmesh_mt_periodic(src, src_size)) {
         static const int pg_lv[3] = { 0xE01, 0xE05, 0xE09 };
@@ -2876,6 +2920,8 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
         uint8_t *pg_tmp = (uint8_t *)malloc(pg_cap);
         if (pg_tmp != NULL) {
             int pg_ci;
+            w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                      level, pg_tmp, pg_cap, w);
             for (pg_ci = 0; pg_ci < 3; pg_ci++) {
                 size_t pg_w;
                 if (pg_lv[pg_ci] == level
@@ -2895,7 +2941,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                     continue;
                 pg_w = lzmesh_encode_whole_memo(pg_tmp, pg_cap, src,
                                                 src_size, NULL, pg_lv[pg_ci]);
-                if (pg_w != 0u && pg_w < w && pg_w <= dst_capacity) {
+                if (pg_w != 0u && pg_w <= dst_capacity && (w == 0u || pg_w < w)) {
                     memmove(dst, pg_tmp, pg_w);
                     w = pg_w;
                 }
@@ -2919,19 +2965,28 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
      * (fires on census only on random-class cells whose candidate
      * never wins, 0 plen diffs). The e05 whole bound already covers
      * the e09 candidate (sequential reuse), so no query change. */
-    if (w != 0u && src != NULL && src_size >= (256u << 10)
-        && src_size < (16u << 20)
+    if (src != NULL && src_size >= (256u << 10)
+        && src_size < (16u << 20) /* FRESHHOLD range; no w!=0 guard:
+                              * routes2 R2-5 tight-cap admission needs
+                              * w==0 entry (candidate smaller-leg win) */
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 5
-        && w > src_size - (src_size >> 3) - (src_size / 40u)
         && !lzmesh_mt_periodic(src, src_size)) {
         size_t kz_cap = src_size + (src_size >> 3) + 4096u;
         uint8_t *kz_tmp = (uint8_t *)malloc(kz_cap);
         if (kz_tmp != NULL) {
-            size_t kz_w = lzmesh_encode_whole_memo(kz_tmp, kz_cap, src,
-                                                   src_size, NULL, 0xE09);
-            if (kz_w != 0u && kz_w < w && kz_w <= dst_capacity) {
-                memmove(dst, kz_tmp, kz_w);
-                w = kz_w;
+            /* Retry first (R2-5): restores the stock size at tight
+             * caps so the ~85% ratio gate sees the true stock plen;
+             * if stock still does not fit, w==0 admits the candidate
+             * below (smaller-leg success at cap == candidate size). */
+            w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                      level, kz_tmp, kz_cap, w);
+            if (w == 0u || w > src_size - (src_size >> 3) - (src_size / 40u)) {
+                size_t kz_w = lzmesh_encode_whole_memo(kz_tmp, kz_cap, src,
+                                                       src_size, NULL, 0xE09);
+                if (kz_w != 0u && kz_w <= dst_capacity && (w == 0u || kz_w < w)) {
+                    memmove(dst, kz_tmp, kz_w);
+                    w = kz_w;
+                }
             }
             free(kz_tmp);
         }
@@ -2950,7 +3005,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
      * Candidates are the other two levels' stock whole encodes;
      * strictly-smaller wins, ties keep stock bytes. Cost: two
      * extra whole encodes on the gated class only. */
-    if (w != 0u && src != NULL && src_size >= (size_t)(2u << 20)
+    if (src != NULL && src_size >= (size_t)(2u << 20)
         && lzmesh_u1_level_ok(level)
         && lzmesh_u1_strip(level) != 0
         && !lzmesh_mt_periodic(src, src_size)) {
@@ -2964,6 +3019,8 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
             uint8_t *tmp = (uint8_t *)malloc(tcap);
             if (tmp != NULL) {
                 int ci;
+                w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                          level, tmp, tcap, w);
                 for (ci = 0; ci < 3; ci++) {
                     size_t w1;
                     if (cand_lv[ci] == level
@@ -2972,7 +3029,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                     w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
                                                   src_size, NULL,
                                                   cand_lv[ci]);
-                    if (w1 != 0u && w1 < w && w1 <= dst_capacity) {
+                    if (w1 != 0u && w1 <= dst_capacity && (w == 0u || w1 < w)) {
                         memmove(dst, tmp, w1);
                         w = w1;
                     }
@@ -4232,7 +4289,18 @@ static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
  * template text 2 (no fire), census words/mixed 3, true classes
  * 6-80 (isolated 4KiB donor 6, Mach-O vi 47, diluted pools 80);
  * low-entropy windows (<8 distinct bytes) are ineligible and
- * break runs.
+ * break runs. R2-9: the third hit of a run must also pass a
+ * contiguous verbatim span check (donor vs copy from the run's
+ * first hit through the current hit+32B); sampled-aligned fakes
+ * whose unsampled bytes differ restart the run instead of
+ * firing. True repeats (incl. sparsely mutated copies whose
+ * runs complete inside one intact span) are unaffected.
+ * Returns 1 = verified fire (cls=8 whole route), 2 = unverified
+ * candidate (a run-of-3 span-failed: sampled hits repeat but the
+ * span between them differs; cls=10 keep-best whole-vs-chunked
+ * route below — whole parse still wins size on such shapes by
+ * taking the inter-flip verbatim spans, chunked wins time when
+ * they are truly scattered), 0 = no evidence.
  * Cost: O(n) rolling scan + sampled inserts, only on the cls0
  * fallthrough path (periodic/long-period/pool/long-repeat miss). */
 static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
@@ -4242,7 +4310,9 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
     uint32_t *tpos;
     uint64_t h = 0u, powb = 1u;
     size_t run = 0u, run_lag = 0u;
+    size_t run_first = 0u, run_donor = 0u; /* R2-9: run span anchors */
     int fire = 0;
+    int cand = 0; /* R2-9: unverified run-of-3 seen (cls=10 candidate) */
     if (src == NULL || n < ((size_t)(2u << 20) + (size_t)WIN))
         return 0;
     while (tsize < (n / 1024u) * 4u && tsize < (size_t)(1u << 20))
@@ -4296,7 +4366,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
                     if (ins >= tsize - 1u) { /* table full: stop scan */
                         free(thash);
                         free(tpos);
-                        return fire;
+                        return fire ? 1 : (cand ? 2 : 0);
                     }
                     thash[slot] = key;
                     tpos[slot] = (uint32_t)pos;
@@ -4309,11 +4379,29 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
                     size_t dist = pos - p0;
                     if (dist > (size_t)(2u << 20)
                         && memcmp(src + p0, src + pos, (size_t)WIN) == 0) {
-                        if (run > 0u && dist == run_lag)
-                            run++;
-                        else {
+                        if (run > 0u && dist == run_lag) {
+                            if (run == 2u
+                                && memcmp(src + run_donor, src + run_first,
+                                          (pos + (size_t)WIN) - run_first) != 0) {
+                                /* R2-9 span verify: a run of 3 sampled
+                                 * hits claims a ~3KiB verbatim repeat;
+                                 * sampled-aligned fakes (sampled windows
+                                 * repeat, bytes between them differ)
+                                 * fail the contiguous span check.
+                                 * Record candidate (cls=10 keep-best),
+                                 * restart the run at this hit. */
+                                cand = 1;
+                                run = 1u;
+                                run_first = pos;
+                                run_donor = p0;
+                            } else {
+                                run++;
+                            }
+                        } else {
                             run = 1u;
                             run_lag = dist;
+                            run_first = pos;
+                            run_donor = p0;
                         }
                         if (run >= 3u)
                             fire = 1;
@@ -4330,7 +4418,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
     }
     free(thash);
     free(tpos);
-    return fire;
+    return fire ? 1 : (cand ? 2 : 0);
 }
 
 
@@ -4479,11 +4567,21 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
     /* HELDOUT cls=8: content-defined distant repeats (lag >2MiB,
      * same-lag sampled run) route whole-stream; chunked prime
      * cannot see them (see lzmesh_mt_far_repeat). e00 excluded
-     * (stop-aligned chunking; no held-out e00 far-repeat viols). */
-    if (level_bare != 0 && lzmesh_mt_far_repeat(src, n)) {
-        if (cls_out != NULL)
-            *cls_out = 8;
-        return n;
+     * (stop-aligned chunking; no held-out e00 far-repeat viols).
+     * R2-9 cls=10: unverified candidate (span-failed run) routes
+     * keep-best whole-vs-chunked in the dispatch. */
+    if (level_bare != 0) {
+        int fr = lzmesh_mt_far_repeat(src, n);
+        if (fr == 1) {
+            if (cls_out != NULL)
+                *cls_out = 8;
+            return n;
+        }
+        if (fr == 2) {
+            if (cls_out != NULL)
+                *cls_out = 10;
+            return lzm_geo_shape(n, level_bare, NULL);
+        }
     }
     /* READJ12 cls=5: run-heavy inputs un-route to stitch in the
      * dispatch (like cls=1): stitch merge recovers the chunked
@@ -4830,6 +4928,7 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
     size_t chunk0 = 0u; /* READJ4: e00 stop-aligned first chunk */
     int level_bare, workers;
     int stitch_want = 0; /* RAM11 C2: internal per-class un-route */
+    int stitch_gcdleg = 0; /* R2-15: stitch_want set by the cls=2 gcd clause */
     size_t prime_all = 0u; /* POOLFRAGXL cls=9 full-prefix prime */
     int route_cls = 0; /* POOLFRAGXL: geometry2 class, dispatch scope */
     unsigned long long ew;
@@ -4933,7 +5032,10 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
                      * coprime-lag fib class gcd==1 stitch 5x Apple at
                      * e05; whole ==Apple). Pool tiles/runs keep legs
                      * (gcd = tile period / run lag >= 2). */
-                    stitch_want = 1;
+                    {
+                        stitch_want = 1;
+                        stitch_gcdleg = 1; /* R2-15 keep-best leg below */
+                    }
             }
             if (lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u)
                 fprintf(stderr, "R11CLS lvl=%d cls=%d mean=%u gcd=%zu want=%d\n",
@@ -4978,8 +5080,11 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             size_t tcap = src_size + (src_size >> 3) + 4096u;
             uint8_t *tmp = (uint8_t *)malloc(tcap);
             if (tmp != NULL) {
-                size_t w9 = lzmesh_encode_whole_memo(tmp, tcap, src,
-                                                     src_size, NULL, 0xE09);
+                size_t w9;
+                wbest = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                              level, tmp, tcap, wbest);
+                w9 = lzmesh_encode_whole_memo(tmp, tcap, src,
+                                              src_size, NULL, 0xE09);
                 if (w9 != 0u && w9 <= dst_capacity
                     && (wbest == 0u || w9 < wbest)) {
                     memcpy(dst, tmp, w9);
@@ -5016,6 +5121,70 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
         if ((size_t)workers > capw)
             workers = (int)capw;
     }
+    /* R2-9 cls=10 unverified far-repeat candidate: keep-best
+     * whole leg (mirrors the cls=8 whole path byte-exactly: e05
+     * memo + e09 candidate leg, else encode_whole) vs chunked leg
+     * (geometry chunk, driver prime cap, span_loose=0 as the
+     * plain chunked route). Strictly smaller wins; either leg
+     * declining keeps the other. Never larger than the tip
+     * cls=8 whole bytes (whole leg wins ties) and never larger
+     * than the plain chunked route. Cost: one whole + one
+     * chunked encode on this narrow candidate class only. */
+    if (route_cls == 10 && chunk != 0u && chunk < src_size
+        && level_bare != 0) {
+        size_t wbest10;
+        size_t bound10 = 1u, ci10;
+        size_t nch10 = (src_size + chunk - 1u) / chunk;
+        uint8_t *tmp10;
+        if (level_bare == 5) {
+            size_t tcap10 = src_size + (src_size >> 3) + 4096u;
+            uint8_t *tmpw10 = (uint8_t *)malloc(tcap10);
+            wbest10 = lzmesh_encode_whole_memo(dst, dst_capacity,
+                                               src, src_size, NULL,
+                                               level);
+            if (tmpw10 != NULL) {
+                size_t w9_10;
+                wbest10 = lzmesh_kb_stock_retry(dst, dst_capacity, src,
+                                                src_size, level, tmpw10,
+                                                tcap10, wbest10);
+                w9_10 = lzmesh_encode_whole_memo(tmpw10, tcap10, src,
+                                                 src_size, NULL, 0xE09);
+                if (w9_10 != 0u && w9_10 <= dst_capacity
+                    && (wbest10 == 0u || w9_10 < wbest10)) {
+                    memcpy(dst, tmpw10, w9_10);
+                    wbest10 = w9_10;
+                }
+                free(tmpw10);
+            }
+        } else {
+            wbest10 = lzmesh_encode_whole(dst, dst_capacity, src,
+                                          src_size, NULL, level);
+        }
+        for (ci10 = 0u; ci10 < nch10; ci10++) {
+            size_t off10 = ci10 * chunk;
+            size_t cl10 = src_size - off10;
+            if (cl10 > chunk)
+                cl10 = chunk;
+            bound10 += lzmesh_mt_cap0(cl10) - 1u;
+        }
+        tmp10 = (uint8_t *)malloc(bound10);
+        if (tmp10 != NULL) {
+            int workers10 = workers;
+            size_t cw10;
+            if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
+                workers10 = 1;
+            cw10 = lzmesh_mt_encode_chunked(tmp10, bound10, src, src_size,
+                                            level, level_bare, chunk, 0u,
+                                            workers10, 0u, 0);
+            if (cw10 != 0u && cw10 <= dst_capacity
+                && (wbest10 == 0u || cw10 < wbest10)) {
+                memcpy(dst, tmp10, cw10);
+                wbest10 = cw10;
+            }
+            free(tmp10);
+        }
+        return wbest10;
+    }
     /* POOLFRAGXL cls=9 double-keep-best (e09 pool signature):
      * candidates whole-stock (memo wrapper: stock parse only,
      * no pool keep-best leg) and chunked(geometry chunk,
@@ -5044,6 +5213,12 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
         }
         tmp = (uint8_t *)malloc(bound);
         if (tmp != NULL) {
+            if (wbest == 0u) { /* R2-5: exact-stock leg at tight caps */
+                lzmesh_span_loose = 1;
+                wbest = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                              level, tmp, bound, wbest);
+                lzmesh_span_loose = saved_span_loose9;
+            }
             /* Strict workspace: sequentialize the chunked leg so
              * its per-worker builds reuse the whole leg's freed
              * carve instead of demanding workers x prime-span
@@ -5082,6 +5257,40 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
      * whole-stream preserves the tip routed bytes exactly. */
     if ((lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u || stitch_want)
         && level_bare != 0) {
+        /* R2-15: the cls=2 gcd clause measured stitch > whole on
+         * uniformly-noisy small-period tiles (e01 +45K..+304K over
+         * whole in the boundary sweep; e05 +47..+1691), violating
+         * size <= no-stitch. Keep-best on this clause only: whole
+         * route first (dst), stitch into tmp, strictly smaller
+         * stitch bytes win. Never larger than either leg; census
+         * stitch-win cells keep stitch bytes. Cost: one whole
+         * encode on this narrow class (cls1/cls5 stitch, whose
+         * census size evidence is exact-periodic/runs based, keep
+         * the plain stitch return). Env-forced stitch unchanged. */
+        if (stitch_gcdleg
+            && lzmesh_mt_env_u64("LZMESH_MT_STITCH") != 1u) {
+            size_t ww = lzmesh_encode_whole(dst, dst_capacity, src,
+                                            src_size, NULL, level);
+            size_t tcap_g = src_size + (src_size >> 3) + 4096u;
+            uint8_t *tmp_g = (uint8_t *)malloc(tcap_g);
+            if (tmp_g != NULL) {
+                size_t sw_g = lzmesh_mt_encode_stitch(tmp_g, tcap_g, src,
+                                                      src_size, level_bare,
+                                                      chunk, chunk0, workers);
+                if (sw_g != 0u && sw_g <= dst_capacity
+                    && (ww == 0u || sw_g < ww)) {
+                    memcpy(dst, tmp_g, sw_g);
+                    free(tmp_g);
+                    return sw_g;
+                }
+                free(tmp_g);
+                if (ww != 0u)
+                    return ww;
+            } else if (ww != 0u) {
+                return ww;
+            }
+            /* both legs declined at this capacity: fall through */
+        }
         size_t sw = lzmesh_mt_encode_stitch(dst, dst_capacity, src,
                                             src_size, level_bare, chunk,
                                             chunk0, workers);
@@ -5565,11 +5774,12 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
  * buffer (prime bytes sit immediately before seg[0], exactly
  * the MT chunk driver's virtual-[src-prime,...] layout).
  * Segment geometry: S = clamp(W/2 snapped up to 256KiB,
- * 256KiB, 4MiB); prime = min(hist_len, mt_prime_cap(bare,S))
- * (the driver's cap, incl. its env mirrors). Segment 0 is
- * stock whole-segment; later segments mirror
- * lzmesh_mt_encode_one's non-first branch verbatim (TLS
- * nonfirst/prime_len, u37_build_xq / e00 emit, RAW on 0).
+ * 256KiB, 4MiB); prime = hist_len (full retained window, R2-6;
+ * e00 keeps the driver cap). Segment 0 is stock
+ * whole-segment; later segments mirror lzmesh_mt_encode_one's
+ * non-first branch (TLS nonfirst/prime_len, u37_build_xq /
+ * e00 emit, RAW on 0) plus segment-local keep-best/loose-span
+ * parity legs (see lzm_stream_encode_segment).
  * Segment staging capacity is the driver's cap0(S); its
  * attempt-0 argument (cap0 >= raw bound, RAW last resort)
  * makes a 0 here an internal error, never a silent retry. */
@@ -5718,8 +5928,21 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
     size_t w = 0u;
     size_t prime = 0u;
     if (c->seg_index != 0u) {
-        size_t pmax = lzmesh_mt_prime_cap(c->level_bare, c->seg_size);
-        prime = c->hist_len < pmax ? c->hist_len : pmax;
+        /* R2-6 route parity: prime with the full retained window
+         * (hist_len <= window by construction), not the MT driver's
+         * chunk-relative cap. The window is the caller's stated
+         * reach knob: repeats at lag <= window + seg offset are
+         * primed (finder survival via span-sized tables + sampled
+         * prime inserts, see lzmesh_stream_prime_fast). Repeats
+         * beyond the window still lose, as documented. */
+        prime = c->hist_len;
+        if (c->level_bare == 0) { /* e00 emit has no finder: keep the
+                                   * driver cap so the far-loss reach
+                                   * estimate stays honest */
+            size_t pmax0 = lzmesh_mt_prime_cap(0, c->seg_size);
+            if (prime > pmax0)
+                prime = pmax0;
+        }
     }
     /* RAMAPI far-loss scan (flag-gated): sample every 16th
      * global position; a hit is "far" when its latest previous
@@ -5765,8 +5988,25 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
         w = lzmesh_encode_whole(c->stage, c->stage_cap, c->seg,
                                 c->seg_len, NULL, (int)c->level_full);
     } else {
+        /* R2-6 segment route parity (seg0 already gets it via
+         * encode_whole): loose-span TLS for seg-local <2MiB e01
+         * (encode_whole gate mirrored on the segment), and
+         * keep-best candidate legs (other levels' non-first builds)
+         * under the same size/plen bands as encode_whole's small /
+         * near-raw / run / pool legs, applied segment-locally.
+         * Strictly smaller candidate bytes win; declines keep the
+         * stock segment bytes. Buffer routes are untouched. */
+        int seg_periodic = (c->level_bare != 0
+                            && c->seg_len >= (20u << 10))
+            ? lzmesh_mt_periodic(c->seg, c->seg_len) : 0;
+        int saved_span_loose_s = lzmesh_span_loose;
+        uint8_t *seg_tmp = NULL;
         lzmesh_mt_nonfirst = 1;
         lzmesh_mt_prime_len = prime;
+        lzmesh_stream_prime_fast = 1;
+        if (c->level_bare == 1 && c->seg_len >= 2u
+            && c->seg_len < (size_t)(2u << 20) && !seg_periodic)
+            lzmesh_span_loose = 1;
         if (c->level_bare == 0)
             w = lzmesh_mt_e00_emit(c->stage, c->stage_cap, c->seg,
                                    c->seg_len);
@@ -5775,8 +6015,55 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
                                     c->stage_cap, c->level_bare);
         if (w == 0u)
             w = p14_raw_emit(c->stage, c->stage_cap, c->seg, c->seg_len);
+        if (w != 0u && c->level_bare != 0 && !seg_periodic
+            && c->seg_len >= (20u << 10)) {
+            static const int seg_kb_lv[3] = { 1, 5, 9 };
+            int seg_try9 = 0, seg_try_other = 0;
+            seg_tmp = (uint8_t *)malloc(c->stage_cap);
+            if (seg_tmp != NULL) {
+                int ci2;
+                if (c->seg_len < (256u << 10))
+                    seg_try_other = 1; /* small-input keep-best band */
+                if (c->level_bare == 5 && c->seg_len >= (256u << 10)) {
+                    if ((c->seg_len < (size_t)(2u << 20)
+                        && w > c->seg_len - (c->seg_len >> 3)
+                                 - (c->seg_len / 40u))
+                        || w > c->seg_len)
+                        seg_try9 = 1; /* near-raw band; RAW-declined seg
+                                       * mirrors the cls=8 e05 leg (stock
+                                       * e05 parse can miss a far donor the
+                                       * e09 parse takes) at any seg size */
+                    if (lzmesh_mt_run_probe(c->seg, c->seg_len) >= 1)
+                        seg_try9 = 1; /* run-probe band */
+                }
+                if (c->seg_len >= (size_t)(2u << 20)) {
+                    int ps2 = 0, pw2 = 0;
+                    (void)lzmesh_mt_pool_sig(c->seg, c->seg_len, &ps2, &pw2);
+                    if (pw2)
+                        seg_try_other = 1; /* pool keep-best band */
+                }
+                for (ci2 = 0; ci2 < 3; ci2++) {
+                    size_t wc2;
+                    if (seg_kb_lv[ci2] == c->level_bare)
+                        continue;
+                    if (seg_kb_lv[ci2] == 9 && !seg_try9 && !seg_try_other)
+                        continue;
+                    if (seg_kb_lv[ci2] != 9 && !seg_try_other)
+                        continue;
+                    wc2 = lzmesh_u37_build_xq(c->seg, c->seg_len, seg_tmp,
+                                              c->stage_cap, seg_kb_lv[ci2]);
+                    if (wc2 != 0u && wc2 < w) {
+                        memcpy(c->stage, seg_tmp, wc2);
+                        w = wc2;
+                    }
+                }
+            }
+        }
+        lzmesh_span_loose = saved_span_loose_s;
+        lzmesh_stream_prime_fast = 0;
         lzmesh_mt_nonfirst = 0;
         lzmesh_mt_prime_len = 0u;
+        free(seg_tmp);
     }
     if (w == 0u || w > c->stage_cap
         || c->stage[w - 1u] != (uint8_t)LZMESH_U1_TAG_END)
@@ -5794,8 +6081,13 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
             size_t nh = hl + sl;
             if (nh > W) {
                 size_t drop = nh - W;
-                memmove(c->hist + (W - hl + drop - sl), c->hist + W - hl,
-                        hl - drop);
+                /* Keep the NEWEST hl-drop history bytes (skip the
+                 * oldest drop): source starts drop bytes into the
+                 * right-aligned valid region. (R2-6: full-window
+                 * prime reads the whole region; the old source
+                 * offset kept stale oldest bytes in [0, W-sl).) */
+                memmove(c->hist + (W - hl + drop - sl),
+                        c->hist + W - hl + drop, hl - drop);
                 memcpy(c->hist + W - sl, c->seg, sl);
                 c->hist_len = W;
             } else {
@@ -21857,10 +22149,16 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
     }
-    /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
+    /* PERFMT2 prime: insert-only preceding bytes (see parse_L5).
+       R2-6: streaming primes beyond the MT cap insert every 16th
+       position (distant-donor slot survival beats full inserts
+       into span-sized tables; entry store at prime is separate). */
     if (prime != 0u) {
         size_t pp;
         for (pp = 0u; pp < prime; pp++) {
+            if (lzmesh_stream_prime_fast && prime > (size_t)(256u << 10)
+                && pp + (size_t)(256u << 10) < prime && (pp & 15u) != 0u)
+                continue; /* distant prime sampled; recent 256KiB full */
             if (level == 1)
                 lzmesh_s2_mx_link(head, prev, src, size, pp, hb);
             else
@@ -23258,8 +23556,12 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
      * chunk-byte0 analog of the stock pos0 store. No emission. */
     if (prime != 0u) {
         size_t pp;
-        for (pp = 0u; pp < prime; pp++)
+        for (pp = 0u; pp < prime; pp++) {
+            if (lzmesh_stream_prime_fast && prime > (size_t)(256u << 10)
+                && pp + (size_t)(256u << 10) < prime && (pp & 15u) != 0u)
+                continue;
             lzmesh_u37_g6_store(big, small, src, size, pp, hb);
+        }
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     lzmesh_u37_g6_store(big, small, src, size, prime, hb);
@@ -37885,7 +38187,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * size/7+16384 formula from the helper verbatim. */
     tokcap_cur = lzmesh_tok_presize(src, size, level);
     if (level == 1) { /* S2: MX-slot chains (head 2^hb + prev n); S4: 32B bases */
-        hb = lzmesh_u2_hash_bits(size, level);
+        /* R2-6: streaming primed builds size finder tables by the
+         * virtual span (prime+seg), not the segment alone. */
+        hb = lzmesh_u2_hash_bits(lzmesh_stream_prime_fast ? mt_psize : size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
             ((size_t)1u << hb) * sizeof *head);
         if (prev_masked
@@ -37921,7 +38225,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 prev_span * sizeof *prev);
         }
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
-        hb = lzmesh_u2_hash_bits(size, level);
+        hb = lzmesh_u2_hash_bits(lzmesh_stream_prime_fast ? mt_psize : size, level);
         /* FIX5/XQUAL hb21 arm removed: stock geometry only
          * (exactall-wraw4 census in lzmesh_u37_build_xq). */
         big = (uint32_t *)lzmesh_s4_alloc32(&big_raw,
@@ -41840,10 +42144,14 @@ static size_t lzmesh_u37_parse_w(const uint8_t *src, size_t size,
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
     }
-    /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
+    /* PERFMT2 prime: insert-only preceding bytes (see parse_L5).
+       R2-6 sampled streaming prime inserts: see lzmesh_u37_parse. */
     if (prime != 0u) {
         size_t pp;
         for (pp = 0u; pp < prime; pp++) {
+            if (lzmesh_stream_prime_fast && prime > (size_t)(256u << 10)
+                && pp + (size_t)(256u << 10) < prime && (pp & 15u) != 0u)
+                continue; /* distant prime sampled; recent 256KiB full */
             if (level == 1)
                 lzmesh_s2_mx_link_w(head, prev, src, size, pp, hb);
             else

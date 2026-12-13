@@ -1,364 +1,210 @@
-# FRESHHOLD — fresh disjoint holdout ≥300, small-alphabet families, common-case ABBA
+# routes2 — keep-best cap/alloc (R2-5), streaming-vs-buffer (R2-6), cls=8 adversarial (R2-9), determinism (R2-13), stitch gcd (R2-15)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/freshhold/wt/r`, branch
-  `lanes/freshhold` off `2e243bed8`. Scratch/TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/freshhold/tmp-api-tmp/`
-  (corpus, drivers, results under `work/`).
-- Harness: evidence `batch_driver` (perfharness1-src), `dual --full` vs live
-  Apple libcompression. FAIL = any `plen>alen` cell or decode break.
-  Token-diff: scratch `tokdump` = forced-generic copy of `lzmesh_dec.c`
-  (fast/eq replay legs disabled; decode output verified byte-identical to
-  source per stream), parsegap method.
+Base tip `2e243bed8` (lanes/routes2). All harnesses/generators in scratch
+(`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/routes2/tmp-api-tmp/work/`):
+deterministic xorshift generators, PROT_NONE guard-page dst (dst+cap on a
+page boundary), Apple oracle via dlopen `libcompression` (same plumbing as
+`abench.c`), link-time malloc/calloc/realloc counter (DYLD_INSERT_LIBRARIES
+does not interpose this two-level-namespace binary — verified: count stays 0
+even with `DYLD_FORCE_FLAT_NAMESPACE=1`; the linked shim counts exnull
+control calls, so it is sensitive), leg-size instrumented copy of enc.c
+(scratch only), detector/stitch replicas copied from source.
 
-## Frozen manifest (committed before any gate ran)
+Commits: `8ccdf7efc` R2-5 cap rule, `a8e56d9c1` R2-6 streaming parity,
+`8ed78d41d` R2-9 span verify, `7d0f5c2b6` R2-9 cls=10 candidate keep-best,
+`4f000476d` R2-15 gcd-leg keep-best, `bdfae8def` R2-5 oversize guard.
 
-- Manifest file: `FRESHHOLD-MANIFEST.tsv` (WT root), freeze commit
-  **`2a16707927da7cef2d99603938f174434292108f`**, sha256
-  `14462a29f8cab0df3e10e4539a76ba8747caf0666f793c334cb2187f492a6d65`.
-  Driver manifest (`work/manifest.tsv`, tag/path/size) is the mechanical
-  3-column projection. No code change was made before this freeze.
-- 369 rows: **315 fresh real files (1260 cells)** + 54 small-alpha (216 cells).
+## 1. R2-5 keep-best cap/alloc — FIXED (cap), CLEAN (alloc)
 
-| set | class | files | sources |
+Cells: near-raw (plen>85% n) at n = 255KiB, 256KiB−1, 256KiB, 300KiB,
+2MiB−1, 2MiB; stock-wins and candidate-wins kinds where findable by seed
+search (12 cells; 2MiB−1 stock-wins + 2MiB candidate-wins added manually,
+2MiB candidate-wins only at 77% plen — noted). Leg sizes from the
+instrumented build; caps {min−1, min, max−1, max}, PROT_NONE-guarded dst.
+
+Baseline (pre-fix, saved `item1_baseline.json`): cap-fail on the larger
+(stock) leg aborted the smaller-leg success in **every** candidate-wins
+cell (`w!=0` gates in encode_whole keep-best blocks skipped candidates
+when stock returned 0 at tight cap), and cap==max returned 0 in all
+stock-wins cells (stock working-room decline, again blocking the exact
+stock success).
+
+Fix (`8ccdf7efc`): `lzmesh_kb_stock_retry` — at tight caps (stock 0, or
+dst_capacity < capacity-independent tmp size) re-encode stock into the
+leg tmp buffer and copy back iff it fits and is no larger; candidate
+copy admits on `w==0` in run/small/near-raw/pool blocks and in the
+cls=8/cls=9 dispatch legs. Post-fix, all 12 cells × 4 caps:
+
+| cap | port return | Apple at same cap |
+|---|---|---|
+| min−1 | 0 (12/12) | 0 (12/12) |
+| min | min_leg (12/12), sha == big-cap sha | 0 or alen>min |
+| max−1 | min_leg (12/12) | 0 or alen (≥port) |
+| max | min_leg (12/12) | 0 or alen (≥port) |
+
+No guard faults (48/48 runs rc=0); port success bytes are
+capacity-independent for cap ≥ min (Apple convention analogue);
+where Apple succeeds at cap, port ret ≤ Apple ret in every row.
+
+Alloc: 22 cells (12 cap cells + poolkb e01/e05, cls9 e09, cls8 e05/e09,
+smallkb e01/e05/e09, loose e01, runkb) × entries {exnull control,
+exscratch@query, strict@query}: scratch entries **shim=0, ws
+fb_delta=0, ret/sha identical** to exnull in 22/22; exnull control
+shim 33…802 (sensitive). Second-leg buffers are ws-macro-routed and the
+existing query already covers them (poolwin term + intercepts) — no
+bound amendment needed. Strict at cap==min identical 12/12.
+One regression found by make test and fixed (`bdfae8def`): oversize
+claims relied on the old `w!=0` gate order to skip src probes;
+`lzmesh_encode_whole` now refuses `src_size > LZMESH_U1_DS_MAX` up
+front (api_contract oversize segfault → 227 pass under ASan).
+
+## 2. R2-6 streaming vs buffer — FIXED (parity), residuals documented
+
+Cells: cls=8 far-repeats (lags 3MiB+37…12MiB+37, 32KiB donor, 16MiB,
+e05/e09; isolated 4KiB donor@8MiB), keep-best small (100KiB e01/e05/e09),
+near-raw (300KiB/1MiB e05), loose-span e01 (`/usr/bin/curl`, reproduces
+226546 ≤ Apple 226767). Streaming: 4KiB feeds, big-dst and
+drain-limited (64KiB dst chunk = mid-stream flush) variants — **flush ==
+big-dst size/sha on every cell** (feed invariance holds). Buffer trace
+via `LZMESH_R11_TIME=1` (cls=8); streaming has no R11CLS (by design).
+
+Baseline: every cls=8 streaming cell exceeded Apple (donor lost beyond
+the MT prime cap (≤4MiB) and slot survival in segment-sized finder
+tables); W=256KiB keep-best/loose cells exceeded Apple by segment
+boundaries.
+
+Fix (`a8e56d9c1`, streaming-only gating, buffer bytes untouched):
+segment prime = full retained window (e00 keeps driver cap), finder
+tables sized by virtual span + sampled distant prime inserts
+(recent 256KiB full) under `lzmesh_stream_prime_fast`, segment-local
+keep-best/loose-span parity legs mirroring encode_whole bands
+(incl. RAW-declined-seg e09 candidate mirroring the cls=8 e05 leg),
+and a **latent history-roll bug fixed**: the roll kept the *oldest*
+history bytes instead of the newest (only the tail was ever read
+before; full-window prime exposed stale bytes → invalid streams,
+caught by roundtrip checks: W8 lag12M was BAD before, OK after).
+
+Post-fix (all roundtrips OK, `rt` mode):
+
+| cell class | W=32MiB stream vs Apple | W=8MiB | W=256KiB |
 |---|---|---|---|
-| fresh | macho | 75 | Xcode toolchain usr/bin + usr/lib dylibs, brew Cellar bin/lib |
-| fresh | doc | 100 | ~/Projects sources/docs, Xcode SDK headers, brew share/doc |
-| fresh | image | 50 | Xcode.app resources, ~/Projects assets, brew share |
-| fresh | archive | 35 | ~/Projects zip/tar/7z/dmg (1 dmg), ~/Downloads |
-| fresh | sqlite | 20 | SafariTP/AppSupport/Codex DBs (SQLite-header verified) |
-| fresh | font | 20 | /Library/Fonts, Xcode.app, ~/Projects (not /System/Library/Fonts) |
-| fresh | ml | 15 | ggml-vocab *.gguf (llama.cpp vendor), *.onnx exports — class prior set lacked |
-| smallalpha | dna | 12 | generated-realistic (0 FASTA found on machine; GC~41%, N~1%, wrap 60–100) |
-| smallalpha | hex | 12 | hexdump-C of real binaries at documented offsets |
-| smallalpha | b64 | 12 | 6 found .pem/.crt + 6 base64(wrap76) of real files |
-| smallalpha | bitmap | 18 | 1bpp threshold packs of real PNG/JPG (tiled), nonzero-masks + bitplanes of real files |
+| cls8 lags 3M…8M+4K (e05/e09) | ≤ Apple (10/10) | ≤ Apple (10/10) | donor lost (window) |
+| cls8 lag 12MiB+37 | ≤ Apple | RAW loss (lag>W, documented) | RAW loss |
+| donor4K@8MiB | ≤ Apple | ≤ Apple | loss (window) |
+| smallkb 100KiB | = buffer ≤ Apple | — | = buffer |
+| nearraw 300K e05 | = buffer | — | +48B over Apple (boundary framing) |
+| nearraw 1MiB e05 | = buffer | — | +6950B over Apple (4 segs) |
+| curl e01 loose | = buffer 226546 | — | +2375B over Apple (segment framing) |
 
-- Disjointness: assembler asserted every fresh source (resolved path) is
-  absent from the census2 manifest (141 census rows, exact paths) and from
-  heldout trees/tags — heldout source trees (`/bin`, `/usr/bin`, `/usr/lib`,
-  `/System/Library/Fonts`, `/System/Library/CoreServices`, brew python3.14,
-  `conversation_summaries.db`) and the 22 parsegap-bed basenames excluded
-  by construction. The heldout 152-file manifest itself does not survive
-  (scratch gone; only its REPORT in evidence), so exclusion is by exact
-  census paths + heldout trees/tags, not by the lost file list.
-- Corpus copies are symlink-free snapshots under scratch `work/corpus/`
-  (474MB). 7 duplicate-content groups exist inside the fresh set (same
-  bytes at two paths: erb_dec×2, DeepFilterNet2×2, DeepFilterNet3×2,
-  cluewebextractor×2, first_party_sets×2, 2 sqlite triplets) — cells are
-  counted as manifested; duplicates noted wherever they affect counts.
-- Absent on machine (searched): FASTA (0), sparse images (0; 1 dmg found
-  and included), ML weights in prior search form (*.mlmodel — gguf/onnx
-  found in Projects vendor/export dirs instead).
+Residuals: W=256KiB (minimum window) excesses are per-segment framing
+overhead — inherent to bounded segmentation (docs/API.md already
+quantifies 5.4× periodic at W=256KiB); `nearrawkb-1MiB-e09` at W=32MiB
+stream == buffer > Apple by 135B is a pre-existing whole-stream e09
+gap cell, not streaming-specific. Lag > W losses remain documented
+window semantics (REFUSE_FAR_LOSS flag covers refusal).
 
-## Result (numbers first)
+## 3. R2-9 cls=8 adversarial — FIXED (detector), residuals documented
 
-- Pre-fix (tip `2e243bed8`, before any fix in this lane): fresh
-  **49/1260 = 3.89%** viols, breaks 0 — between heldout pre-fix
-  27/608 (4.44%) and post-round-1 15/608 (2.47%). Small-alpha pre-fix:
-  7/216 (hex 5, bitmap 2, dna/b64 0).
-- Fixes shipped (2 commits below): freshhold bed **56 → 48 viols, 0 new**
-  (fresh-only 49 → 44 = 3.49%; small-alpha 7 → 4). Census2-subset gate:
-  **564 cells viols 0**, plen diffs vs tip = 1 grew cell (vec-aae01big
-  e05 33090→37876, still ≤ Apple by 287B). Heldout-bed6 spot (Braille×2,
-  part1, part3, trimforce, Archive1): viols 0 retained.
-  `make test` **ROOT-TEST-GREEN**; ASan+UBSan full fresh bed clean,
-  plen identical to O2 build.
-- Small-alpha regression hunt found a real FAIL: 3 hex e09 cells grew
-  +35K..+66K vs base `1e1860c19` (fixfib probe aliasing, §Fixes) —
-  restored byte-exact by the de-alias fix; final vs base has **0 new
-  viols in every family** and hex Δplen max = 0.
-- ABBA (tip vs base `1e1860c19`, interleaved): small bucket median
-  **1.544×** (>1.3× must-decide triggered), mid 1.059×, large 1.579×.
-  Resolution: small-kb gate made cheaper (single candidate, paired
-  ship/tip 0.88–0.92) → derived ship/base small ≈1.42× (range
-  1.36–1.42 across segments) with evidenced acceptance note (§ABBA).
+30 cells/family (15 seeds × e05+e09, n=8MiB), comparators: forced
+chunked (`LZMESH_MT_CHUNK=2MiB`), forced whole (`LZMESH_MT_DISABLE=1`),
+route via R11CLS, replica detector stats. Families: (a) sample-aligned
+fake (flips only at bytes covered by no sampled window — sampled
+windows repeat verbatim at lag 4MiB+37, unsampled differ every ~256B),
+(b) phase-offset true repeats (lags 3MiB/4MiB/5MiB +37…+45, 32KiB),
+(c) boundary (D=2MiB run≈3, D=2MiB+1 run≤2, D=2MiB+1 run≥3,
+replica-selected seeds), (d) per-period mutation (1 flip/4096B in copy).
 
-## Fixes shipped (port/src/lzmesh_enc.c only)
+Baseline vs post-fix (span-verify `8ed78d41d` + cls=10 `7d0f5c2b6`):
 
-1. `7638abef2` **De-alias fixfib small-alphabet probe** (`step |= 1u`).
-   Root cause (bisected): fixfib commit `f0f23b4f5` regressed exactly 3
-   hex e09 cells ≥2MiB (04 git-shell +34264, 05 gofmt +66028, 09
-   libcrypto +47728 vs Apple; base all passed). The ≤8-distinct gate
-   probes with stride `size/4096`; hexdump-C lines are 78B and
-   624 = 78×8, 1248 = 78×16, 936 = 78×12 for those sizes — probes land
-   on one column (1 distinct byte) and the oldest-same-head span keep
-   misfires. Odd stride walks columns and sees the true alphabet
-   (96 distinct). Dense small-alphabet classes probe ≤8 under any
-   stride: fib16/tm16 spot byte-identical to tip (0 plen diffs).
-2. `0f0ef803d` **Keep-best set** (wrapper `lzmesh_encode_whole`):
-   - kbzip cap 2MiB → 16MiB (e05, plen>85%n, e09 candidate): fixes
-     rules-shot1 e05 (+975) and DeepFilterNet2 e05 ×2-dup (+11).
-     Census2 byte-identical. ≥16MiB chunked cells stay NO-GO (§Residual).
-   - e01 near-raw candidate (bare==1, plen>85%n, <16MiB, placed last,
-     `!lzmesh_mt_in_chunked`): fixes erb_dec e01 ×2-dup (+353).
-     Ungated/earlier placements created DeepFilterNet2 e01 new viols
-     (+11, candidate-run state into chunk legs — measured, rejected);
-     last+non-chunked placement: census2 byte-identical, 0 grew.
-   - small-kb single candidate {1→9, 5→9, 9→1} (was both other levels):
-     part1/part3 e05 need e09, Braille e09 needs e01 (e05 candidate
-     15009 > alen 14976, measured — the {9→5} variant reopens both
-     Braille cells, rejected). Bed6 viols retained; fresh viols
-     unchanged vs two-candidate (51-class cells identical); cost cut
-     is the ABBA must-decide fix (§ABBA).
-
-Rejected variants (scratch, measured): small-kb off (fresh viols
-56→59, bed6 0→5 — the gate earns 8 cells across beds; kept, cheapened
-instead); {9→5} map (Braille reopens); e01 block ungated/early
-(2 new viols); kbzip uncapped (same viols as <16MiB cap, large-bucket
-ABBA 1.202× vs tip vs 1.102× capped — cap kept).
-
-## Residual cells (48) — token-diff classes, NO-GO per cluster
-
-Method: `encdump` streams per viol cell → `tokdump` both sides
-(decode verified == source) → first flattened-token divergence.
-Pre-fix class counts: TIE 13, LAZY-defer 12, EARLY-take 9,
-MISSED-shorter 8, EXTRA-longer 7, SCHED 5, LEN2 2 (56 total).
-Fixed 8 cells removed: SCHED×2 (DeepFilterNet2 e05), LEN2×1
-(rules-shot1 e05), EXTRA×2 (erb_dec e01), EARLY×2 + TIE×1 (hex fix).
-
-- **Parse family (45 cells: TIE 12, LAZY 12, EARLY 7, MISSED 8,
-  EXTRA 5, LEN2 1) — NO-GO.** Same residual family as parsegap
-  C-LAZY/C-EXTRA/C-TIE/C-OCC: first divergences are single-token
-  lazy/early/extra/tie choices at blk0-era positions (+1..+255B,
-  two ML-weights cells larger, below), all min-at-level by cross-level
-  table except jsoup e05. Parsegap already measured the bounded
-  variants NO-GO (sb-duel margins 0-fixed/every-cell-worse; h1
-  diff-key guard 0-fixed/9-worse; P23-MIRROR gate recovery scoped
-  to a FULL-bed lane). jsoup-custom e05 (+15, LEN2 at idx439 with blk
-  already diverged 6-vs-5): e09 candidate passes by 533B but plen/n
-  0.6534 is under the kbzip 85% ratio gate; lowering the ratio gate
-  toward 65% fires on a large fraction of compressible census cells
-  (parsegap blanket <2MiB keep-best measured +2.9% census ABBA FAIL;
-  85% gate was the parity fix) — NO-GO on perf evidence.
-  Larger parse cells in this family: ggml-vocab-command-r e09 +15571
-  (EARLY idx44), macho-ctest e09 +10112 (EARLY idx25 pos232 — same
-  Mach-O-header signature as exr_to_pq +11), ggml-vocab-qwen2 e09
-  +1439 (TIE idx36). Early-token divergence cascades through finder
-  state; no bounded gated constant is evidenced. NO-GO.
-- **SCHED chunked near-raw (2: dragnet tar e05 +8864, claude-logs e05
-  +5113) — NO-GO.** Token-diff: dragnet port RAW 2MiB chunks (79 blk)
-  vs Apple COMP (351 blk); claude-logs port single RAW vs Apple 533
-  RAW/COMP blocks. Whole e09 candidates pass size-wise (−10132/−924)
-  but both files route MT-chunked ≥16MiB and bypass `encode_whole`;
-  a dispatch-level whole candidate changes MT geometry/bounds.
-  Scoped follow-up, not shipped. Cap <16MiB in Fix 2 is this evidence.
-- **SCHED e00 (1: xerces e00 +17, token-identical prefix, blk20 cut
-  differs) — NO-GO.** e00 keep-best measured NO-GO in parsegap
-  (breaks comp-roundtrip pin; rewrites 45 census e00 cells).
-- **Boundary-only cells** (§Boundary): e00 256KiB+1 framing flips ×5
-  triples and df_dec e09 crossing 2MiB (−10 → +82) — same e00/parse
-  families, NO-GO per above.
-
-Per-cell table (post-fix residual, delta = plen−alen, first-diff short
-form; full token records in scratch `work/classify.tsv`):
-
-| cell | lvl | delta | class | first divergence (port vs Apple) |
-|---|---|---|---|---|
-| fresh-ml-ggml-vocab-command-r-006 | e09 | +15571 | EARLY-take | idx44 pos580 port(lit0,len4,d2) apple(lit1,len3,d80) |
-| fresh-macho-ctest-019 | e09 | +10112 | EARLY-take | idx25 pos232 port(lit0,len9,d1) apple(lit1,len8,d1) |
-| fresh-archive-dragnet_HTML.tar-013 | e05 | +8864 | SCHED | port RAW 2MiB chunks vs Apple COMP 351blk |
-| fresh-archive-claude-logs-lzma-032 | e05 | +5113 | SCHED | port 1 RAW blk vs Apple 533 blk |
-| fresh-archive-BetterDisplay-v5.1.1-000 | e05 | +2137 | LAZY-defer | idx28 pos2733 port(lit8,len6,d1) apple(lit7,len5,d961) |
-| fresh-ml-ggml-vocab-qwen2-013 | e09 | +1439 | TIE | idx36 pos501 port(len3,d2) apple(len3,d4) |
-| sa-bitmap-nz-01-mask-go-00 | e09 | +255 | EXTRA-longer | idx4528 pos28705 port(len5,d12313) apple(len3,d7) |
-| fresh-ml-ggml-vocab-baichuan-005 | e09 | +225 | LAZY-defer | idx49 pos623 port(lit1,len11,d58) apple(lit0,len3,d6) |
-| fresh-ml-df_dec-001 | e09 | +151 | TIE | idx139 pos3209 port(len4,d4) apple(len4,d49) |
-| fresh-font-Vollkorn-VF-008 | e09 | +142 | EARLY-take | idx3796 pos25605 port(lit0,len5) apple(lit1,len4,d1) |
-| fresh-ml-ggml-vocab-llama-bpe-010 | e09 | +136 | EARLY-take | idx56 pos678 port(lit0,len6,d6) apple(lit1,len5,d6) |
-| fresh-ml-ggml-vocab-deepseek-llm-007 | e09 | +128 | EXTRA-longer | idx37 pos474 port(len10,d87) apple(len4,d254) |
-| fresh-archive-DeepFilterNet3-006 | e09 | +64 | TIE | idx26 pos6589 port(len3,d9) apple(len3,d29) |
-| fresh-archive-DeepFilterNet3-010 | e09 | +64 | TIE | idx26 pos6589 port(len3,d9) apple(len3,d29) |
-| fresh-font-Bitter-VF-005 | e09 | +25 | MISSED-shorter | idx4228 pos44479 port(len6,d1432) apple(len8,d2991) |
-| fresh-archive-DeepFilterNet3_torchDF-011 | e09 | +20 | TIE | idx41 pos10923 port(len4,d9) apple(len4,d39) |
-| fresh-sqlite-LPLinkMetadata-016 | e09 | +20 | MISSED-shorter | idx3881 pos108998 port(len5,d709) apple(len7,d13590) |
-| fresh-archive-xerces-2.9.1-018 | e00 | +17 | SCHED | tok-identical prefix; blk20 cut 46367 vs 55908 |
-| fresh-archive-knowitall-cluewebextractor-014 | e05 | +15 | LAZY-defer | idx38 pos16777 port(lit1353,len12) apple(lit1335,len4) |
-| fresh-archive-jsoup-custom-016 | e05 | +15 | LEN2 | idx439 pos447990 port(lit5520,len10) apple(lit2645,len2 REP) |
-| fresh-archive-knowitall-cluewebextractor-017 | e05 | +15 | LAZY-defer | idx38 pos16777 port(lit1353,len12) apple(lit1335,len4) |
-| fresh-macho-exr_to_pq-036 | e09 | +11 | EARLY-take | idx26 pos232 port(lit0,len9,d1) apple(lit1,len8,d1) |
-| fresh-doc-dns_sd-028 | e09 | +9 | EXTRA-longer | idx1991 pos16239 port(len8,d4798) apple(len6,d868) |
-| fresh-doc-079-064 | e09 | +8 | EARLY-take | idx1254 pos13205 port(lit0,len12) apple(lit1,len11) |
-| fresh-doc-132-077 | e09 | +8 | LAZY-defer | idx1329 pos13804 port(lit4,len20) apple(lit0,len3) |
-| fresh-doc-013-079 | e09 | +6 | MISSED-shorter | idx113 pos1193 port(len8,d11) apple(len15,d379) |
-| sa-hex-01-hexdump-ibtoold-00 | e09 | +6 | LAZY-defer | idx2627 pos21394 port(lit1,len23) apple(lit0,len24) |
-| fresh-doc-044-059 | e09 | +5 | MISSED-shorter | idx148 pos1715 port(len8,d11) apple(len31,d440) |
-| fresh-doc-042-072 | e09 | +5 | MISSED-shorter | idx1542 pos16734 port(len8,d11) apple(len16,d386) |
-| fresh-doc-225-082 | e09 | +5 | TIE | idx2115 pos23533 port(len3,d17) apple(len3,d377) |
-| sa-hex-06-hexdump-generate_lut_template-00 | e09 | +5 | LAZY-defer | idx1016 pos7034 port(lit1,len7) apple(lit0,len5) |
-| sa-bitmap-05-1bpp-vng-minimal-after.png-00 | e01 | +4 | EXTRA-longer | idx145 pos7231 port(len378,d780) apple(len183,d585) |
-| fresh-macho-libabsl_demangle_internal-010 | e09 | +3 | LAZY-defer | idx54 pos540 port(lit1,len19) apple(lit0,len5) |
-| fresh-macho-libabsl_status_builder-015 | e09 | +3 | LAZY-defer | idx203 pos2771 port(lit1,len43) apple(lit0,len5) |
-| fresh-doc-115-060 | e09 | +3 | EARLY-take | idx1575 pos16834 port(lit0,len14) apple(lit1,len11) |
-| fresh-doc-185-061 | e09 | +3 | TIE | idx418 pos4615 port(len3,d13) apple(len3,d44) |
-| fresh-doc-062-076 | e09 | +3 | TIE | idx246 pos2477 port(len3,d7) apple(len3,d35) |
-| fresh-doc-203-078 | e09 | +3 | MISSED-shorter | idx356 pos3487 port(len8,d11) apple(len15,d397) |
-| fresh-image-completion_token_transform-044 | e09 | +3 | MISSED-shorter | idx1917 pos83825 port(len5,d23) apple(len7,d9877) |
-| fresh-doc-sqlite3-039 | e09 | +2 | LAZY-defer | idx3783 pos36779 port(lit1,len11) apple(lit0,len12) |
-| fresh-doc-112-073 | e09 | +2 | TIE | idx242 pos2419 port(len3,d10) apple(len3,d44) |
-| fresh-macho-msgexec-025 | e09 | +1 | LAZY-defer | idx864 pos18392 port(lit1,len7) apple(lit0,len3) |
-| fresh-macho-ksba-config-041 | e09 | +1 | MISSED-shorter | idx169 pos1775 port(len5,d18) apple(len7,d19) |
-| fresh-doc-SPRotation3DFloat-001 | e09 | +1 | TIE | idx9 pos190 port(len6,d8) apple(len6,d42) |
-| fresh-doc-ap_config_auto-003 | e09 | +1 | LAZY-defer | idx830 pos11644 port(lit1,len48) apple(lit0,len49) |
-| fresh-doc-host_security-031 | e09 | +1 | TIE | idx247 pos3067 port(len25,d1) apple(len25,d7) |
-| fresh-doc-fileport-041 | e09 | +1 | EXTRA-longer | idx121 pos1240 port(len7,d1088) apple(len5,d644) |
-| fresh-doc-main-049 | e09 | +1 | TIE | idx43 pos567 port(len6,d11) apple(len6,d45) |
-
-Caveat: block modes (footer mode words) were not dumped by this
-lane's tokdump (parsegap's Python framing checked them); schedules
-were compared via tokdump BLK ds lines. No residual cell's first
-divergence sits inside a mode-only difference on token evidence.
-
-## Boundary probes (20 files × {256KiB, 2MiB} ±1B, all levels, 480 cells)
-
-20 fresh files >2MiB+1 truncated to 262143/262144/262145 and
-2097151/2097152/2097153 (pre-fix and final drivers).
-
-- Pre-fix: 22/160 (file×level×threshold) triples change sign across
-  ±1B; 11 are true pass↔viol flips, rest pass↔equal (margin 0 on
-  near-raw stored streams). Post-fix: 20/160 sign changes, 9 true
-  pass↔viol. No flip is a keep-best regression: every post-fix flip
-  is a pre-existing parse/framing cell at an exact size.
-- Post-fix true flips (delta at −1/0/+1):
-  BetterDisplay e00 256k (−2/−2/+3); rules-shot1 e00 256k (−1/−1/+7);
-  df_dec e00 256k (−4/−4/+16); erb_dec e00 256k ×2-dup (−2/−2/+23) —
-  e00 near-raw framing at 256KiB+1, NO-GO per parsegap e00 precedent.
-  df_dec e09 2m (−10/+82/+82): crosses 2MiB into viol (TIE parse
-  family at full size). DeepFilterNet2 e05 2m ×2-dup (+3/−33/−33) and
-  rules-shot1 e05 2m (+49/−529/−529): viol only at 2MiB−1 truncation,
-  pass at/above threshold post-fix (kbzip extension effect); full-size
-  cells pass. Documented, no fix evidenced for the −1B truncations.
-- 85% plen-ratio edge (approx): 8 fresh e05 cells (tip) sit in
-  plen/n ∈ [0.80, 0.90] (0.808 krb5-029 +0, 0.828 completion_token
-  −36, 0.869 boilerpipe −20, 0.877 welcome-guide −35, 0.881
-  Archive-031 −1, 0.887 xerces −3230, 0.888 gradle-wrapper −4,
-  0.889 perf4 −10): all pass on both sides of 0.85 — sign stable
-  across the kbzip ratio edge at full-file sizes. Boundary-truncated
-  e05 cells land at plen/n ≈1.0 (near-raw sources) or ≈0.25, none in
-  [0.80, 0.90], so the edge is probed at full sizes only (approx).
-
-## Small-alpha BEFORE (1e1860c19) vs AFTER (final), all levels
-
-Sizes: Δplen = final − base; margins vs Apple. Times: `port_enc` leg
-totals, interleaved (tip-vs-base 3 rounds/family; hex final-vs-base
-3 rounds — see ABBA).
-
-| family | cells | Δplen med (min..max) | margin AFTER med/max | margin BEFORE max | new viols vs base | time ratio med |
-|---|---|---|---|---|---|---|
-| dna | 48 | 0 (−2675..0) | −390 / −8 | −8 | 0 | 1.040 (tip/base) |
-| hex | 48 | 0 (−6514..0) | −118 / +6 | +6 | 0 (3 restored) | 1.025 (final/base) |
-| b64 | 48 | 0 (−991..0) | 0 / 0 | +17 | 0 | 1.223 (tip/base) |
-| bitmap | 72 | 0 (−3345..0) | −1 / +255 | +255 | 0 | 1.101 (tip/base) |
-
-Pre-fix (tip) hex margins were max +66028 with 3 cells >Apple that
-passed at base — the regression FAIL — traced to fixfib probe aliasing
-(Fix 1) and restored to exact base sizes (04: 645059, 05: 1110504,
-09: 872971). Residual SA viols at final: hex-01 e09 +6 and hex-06
-e09 +5 (pre-existing at base, LAZY family), bitmap-nz-01 e09 +255
-(EXTRA), bitmap 1bpp e01 +4 (EXTRA; e09 candidate would pass at
-1255 but plen/n ≈0.0009 gives no evidenced gate — single cell NO-GO).
-DNA and b64: 0 viols before and after. No family grew vs base at
-final (Δplen max ≤ 0 everywhere).
-
-## ABBA common-case (census + freshhold, `port_enc` leg totals)
-
-Buckets by n over census2 (141 rows) + freshhold (369 rows):
-small <256KiB (347 rows, 1388 cells), mid 256KiB–2MiB (74 rows),
-large >2MiB (89 rows, 902MB incl. census 64MiB rows). Interleaved
-ABBA order per round; medians+p95 of leg totals.
-
-Tip vs base `1e1860c19` (5 rounds/bucket, 3/family):
-
-| bucket | tip med | base med | median ratio | p95 ratio |
-|---|---|---|---|---|
-| <256KiB | 2738.0ms | 1773.6ms | **1.544** | 1.506 |
-| 256KiB–2MiB | 2087.5ms | 1971.1ms | 1.059 | 1.075 |
-| >2MiB | 18045.0ms | 11425.5ms | 1.579 | 1.351 |
-
-Families (tip/base medians): dna 1.040, hex 1.075, b64 1.223,
-bitmap 1.101.
-
-Final vs tip (paired, 5 rounds/bucket; two segments run — clean
-segment and a load-noisy segment, both reported):
-
-| bucket | final/tip seg-uncapped | final/tip seg-capped16 | derived final/base* |
+| family | intent (base→now) | size≤chunked | time≤1.2×whole-forced |
 |---|---|---|---|
-| <256KiB | 0.879 | 0.921 | ≈1.36–1.42 |
-| 256KiB–2MiB | 1.052 | 1.020 | ≈1.08–1.11 |
-| >2MiB | 1.202 | 1.102 | ≈1.74 |
+| (a) fake | 30/30 fire → 28/30 cls≠8 (2 cells seed111: verified verbatim sub-span, maxrun 4) | 0 fails both | 20 fails → 28 fails (cls10 = whole+chunked legs, see below) |
+| (b) phase-true | 0 fails → 0 | 5 fails (e09) → 5 | 16–18 fails |
+| (c) D=2MiB / run2 | 0 → 0 | 0 → 0 | 0 → 0–1 |
+| (c) D+1 run3 | 0 → 0 | 5 fails (e09) → 5 | 6–7 fails |
+| (d) mut4096 | 0 → 0 | 0 → 0 | 16–18 fails |
 
-*Derived = paired final/tip median × tip/base median from the first
-ABBA segment; segments ran minutes apart under varying machine load,
-so treat the product as an estimate (±0.05 on small). Hex family
-final/base measured directly: 1.025 median (3 rounds interleaved).
+Fix: run-of-3 must pass a contiguous verbatim span check
+(donor vs copy, first hit → current hit+32B); span-failed runs record
+an unverified candidate → **cls=10 keep-best whole-vs-chunked**
+(min wins; whole leg byte-mirrors the cls=8 path). Pure-chunked on
+candidates was measured first and **rejected**: it introduces 3 census
+viols (fakefar chunked = Apple+31788; whole parse legitimately takes
+the ~255B inter-flip spans) — the census gate (viols=0) outranks the
+(a) time assert, which is mutually unsatisfiable with it on fakefar
+shapes (cls10 time = whole+chunked by construction).
 
-**Must-decide (<256KiB median >1.3×): decided — fix applied, residual
-accepted with evidence.** The small-kb gate was made cheaper
-(single candidate per stock level; paired −8..−12% vs tip) rather
-than kept at both-candidates. Residual derived ≈1.42× median vs base
-remains above 1.3×. Acceptance evidence: absolute cost ≈+0.5ms/cell
-average over the bucket (base 1.77s → final ≈2.5s per 1388 cells),
-paid only by the 151/347 bucket rows in [20KiB, 256KiB) at bare
-1/5/9 — the 196 rows ≤20KiB are untouched by the gate (floor).
-Measured benefit of keeping the gate at all (off-variant):
-heldout-bed6 viols 0→5 and fresh-bed viols 56→59 (3 cells:
-gradle-wrapper e05, welcome-guide e05, sa-b64-gen e01) — removing it
-to hit 1.0× would reopen 8 cells across beds; raising the floor past
-21.5KiB reopens part1/part3 (bed6 e05 +2/+22). The owner-visible
-trade is stated, not hidden: common-case small inputs in
-[20KiB, 256KiB) encode ~1.4× the base time for a measured
-8-cell viol reduction across the two real beds. Large-bucket
-derived ≈1.74× vs base is pre-existing tip cost (1.579× from
-heldout/fixfib routing) plus +10% paired for the capped keep-best
-extensions (fires only on near-raw plen>85% cells); no brief
-threshold binds >2MiB, recorded here for the owner.
+Residuals (documented, not fixed): (i) (b)/(c-run3) e09 whole exceeds
+primed chunked by 499…681B on 10 donor-at-0 cells — but def == Apple
+exactly on all 10 (release gate holds; chunked-forced beats Apple
+there by prime luck); (ii) time fails are inherent route costs —
+e09 whole+detector battery 1.2–1.35× detector-free whole, e05 cls8/
+cls10 = stock+e09-kb double encode (~3× stock-only) by design
+(cls8e05 leg exists for the heldout +18B Apple-gap cell);
+(iii) seed111 fake residual is a verified-verbatim fire (size-winning).
 
-## Gates (final tree `0f0ef803d` + `7638abef2`)
+## 4. R2-13 determinism — CLEAN
 
-- Freshhold bed (369 files, `--full`): **viols 56 → 48, new viols 0,
-  breaks 0** (fixed: DeepFilterNet2 e05 ×2-dup, rules-shot1 e05,
-  erb_dec e01 ×2-dup, hex04/05/09 e09). Strictly decreases ✓.
-- Census2-subset (full census2 manifest, 564 cells, `--full`):
-  **viols 0**; plen diffs vs tip `2e243bed8`: 1 cell
-  (vec-aae01big-s18n65536 e05 33090→37876, ≤ Apple by 287B; grew-only
-  diff, still passing — the single-candidate cost on that unit
-  vector, whose winning e01 candidate at e05 stock is no longer
-  tried under the {5→9} map).
-- Heldout-bed6 spot: viols 0 (all 6 files × e01/e05/e09 pass).
-- `make test BUILDDIR=<scratch>`: **ROOT-TEST-GREEN**.
-- ASan+UBSan (`batch_driver` full fresh bed, `--full`):
-  rc=0, 0 sanitizer reports, plen identical to O2 build.
-- Fib/tm spot (16MiB Fibonacci word, Thue–Morse): final plen
-  identical to tip at e01/e05/e09 (fixfib gate preserved).
+19 cells: cls8 ×6, keep-best ×10 (small ×3, near-raw ×3, runkb,
+poolkb ×2, cls9), loose-span ×2, **forced exact tie** ×1
+(`nearraw,seed=10077,n=300000,p1=5,p2=60,p3=40`: stock==cand9==273886
+by seed search, bytes differ — public e05 sha ≠ e09 sha, tie keeps
+stock). Protocol: sha256 across `LZMESH_MT_WORKERS` {1,2,3,4,6,8} ×
+50 in-process repeats each, 4 busy-spinner load processes throughout.
+Result: **uniq=1 within every (cell,workers) run and identical sha
+across all workers, 19/19 cells** (DET-BAD []).
 
-## Files changed
+## 5. R2-15 gcd boundaries — FIXED (predicate size), unit CLEAN
 
-- `FRESHHOLD-MANIFEST.tsv` (new, freeze commit `2a1670792`).
-- `port/src/lzmesh_enc.c` only:
-  `7638abef2` probe de-alias; `0f0ef803d` kbzip 16MiB cap + e01
-  near-raw candidate + small-kb single-candidate map.
-- `REPORT.md` (this file; parsegap report preserved at `2e243bed8`).
-- No decoder/API/test/pin/query changes. Scratch harness, corpus,
-  tokdump, variants, and all results under
-  `.../freshhold/tmp-api-tmp/work/` (`results-*.tsv`, `classify.tsv`,
-  `abba*.json`, `enc-viols/`, `tokdump*`, `variants*.py`).
-  Base sources for BEFORE legs: git worktree of `1e1860c19` in
-  scratch `work/base-1e1860c19/`.
+Unit (exact-copy fold + dispatch clause in harness): gcd sets
+{1,2,4096,4097,0,0∪4096,4096∪8192,4097∪8194,{6,10,15},4096∪4098,
+∅,{12288,20480},{8192,12288},{4099},{2,4,4096},{3,6,9}} and predicate
+tuples (mean 849/850/994/995, gcd 0/1/2/4096/4097, levels 0/1/5/9):
+**27/27 OK** (incl. contains-0 identity fold, singleton gcd=lag,
+outer level!=0 guard).
 
-## Reproduction (scratch)
+8 synthetics (+2 level variants): s1 tile4096/5% (cls2 mean907
+gcd4096 want1), s2 tile4097 (gcd4097 want0), s3 tile2048 (gcd2048
+want1), s4 tile65536 (want0), s5 tile4096/0.1% (mean997 want0),
+s6 tile4097/12% (cls3 preempts, want0), s7 singleton tile6MiB/16MiB
+(gcd6291456 want0), s8 tile8192 (want0). Route/gcd match expectations
+on all (s6 construction misses cls2 — screen fails at 12% flips →
+cls3 whole, documented).
 
-```
-S=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/freshhold/tmp-api-tmp/work
-python3 $S/assemble.py            # corpus + manifests (pre-freeze)
-cc -O2 -std=c11 -Iport/include -o $S/batch_tip $S/batch_driver.c \
-   port/src/lzmesh_enc.c port/src/lzmesh_dec.c -ldl -lpthread
-$S/batch_tip dual $S/manifest.tsv --levels e00,e01,e05,e09 --full
-python3 $S/setup_manifests.py     # boundary + ABBA buckets + viol manifest
-python3 $S/run_abba.py            # tip vs base ABBA (abba.json)
-python3 $S/make_tokdump.py && cc ... -o $S/tokdump $S/tokdump.c port/src/lzmesh_enc.c
-python3 $S/classify.py            # classify.tsv (56 cells)
-make test BUILDDIR=$S/build-final # ROOT-TEST-GREEN
-```
+**Predicate bug found by size assert**: on want=1 synthetics the
+stitch route exceeded no-stitch whole — e05 +47…+1691B, e01
++45K…+304K (uniformly-noisy small-period tiles; sweep 4 periods ×
+5 flip rates × e01/e05). Fix (`4f000476d`): cls=2 gcd-leg stitch
+keep-best vs whole (whole first, stitch into tmp, min wins;
+`stitch_gcdleg` scoped to that clause only, env-forced stitch
+unchanged). Post-fix: want=1 cells ret == whole exactly where whole
+wins, stitch bytes preserved where stitch wins (−42B cell);
+size≤no-stitch tautological on this clause. s1c e09 (cls9, want0)
+ret = whole+3843B is the pre-existing cls9 memo-leg delta (≤Apple in
+census matrix), outside the stitch predicate.
+Strict/shim on gcd-leg cell: fb=0 and strict-identical; shim residual
+276 calls at workers=8 is pre-existing per-call stitch pthread_create
+libc internals (baseline 290 on tip code; workers=1 → shim 0) — no new
+escape class from keep-best (whole leg ws-carved on submitter thread).
 
-FRESHHOLDONE viols=56->48 (fresh 49->44) hexregress=fixed census2viols=0 maketest=GREEN asan=clean abba-small-tip/base=1.544 mustdecide=fixed+accepted
+## Gates
 
+- **Census2-subset** (own regenerable 320-cell matrix, tip `2e243bed8`
+  vs new tree vs live Apple, dual-encode): tip-clean subset 309 cells,
+  **viols_new = 0**, diffs = 1 enumerated (tile4096 e01 gcd-leg:
+  1324034 → 1019565, Apple 1387225, ≤Apple). Full-matrix tip viols
+  (pre-existing residual classes) = 11, unchanged set.
+  (The evidence-repo 564-cell bed/batch_driver is not in this WT;
+  subset logic mirrors the gate: tip≤Apple cells must stay ≤Apple
+  with diffs enumerated.)
+- **make test**: `ROOT-TEST-GREEN` rc=0 (60-file unit suite incl.
+  new `t_stream_farprime` pins + CLI smoke).
+- **ASan spot**: probe ASan/UBSan build over cap-tight (min/min−1,
+  plain+strict), cls8/cls9/cls10/gcdleg/loose encodings, streaming
+  roundtrips (incl. flush variant) — all clean; `test_api_contract`
+  under ASan 227 pass 0 fail. (Initial ASan run caught the R2-5
+  oversize regression above, fixed in `bdfae8def`.)
 
+No merge/push. Scratch artifacts under
+`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/routes2/tmp-api-tmp/work/`
+(probe sources, drivers `item1.py…item5.py`, `census.py`, results JSON).

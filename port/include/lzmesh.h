@@ -297,18 +297,21 @@ size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
  * ctx block; stream length does not grow retention. Segment 0
  * uses stock whole-segment semantics; later segments use the
  * proven non-first chunk semantics (dictionary priming from
- * the retained history tail, prime capped exactly as the MT
- * chunked driver caps it), END stripped per segment and one
- * final END at finish, so the emitted stream decodes with
- * lzmesh_decode (subject to its 0x7FFFFFFF entry gate) and
- * with Apple's decoder. Output may exceed
- * the whole-stream encode (and Apple's) on inputs whose
+ * the retained history: prime = the full retained window, not
+ * the MT driver's chunk-relative cap; distant prime positions
+ * insert sampled into span-sized finder tables), END stripped
+ * per segment and one final END at finish, so the emitted
+ * stream decodes with lzmesh_decode (subject to its
+ * 0x7FFFFFFF entry gate) and with Apple's decoder. Output may
+ * exceed the whole-stream encode (and Apple's) on inputs whose
  * repeats fall beyond the retained window (far-repeat pool /
- * long-period shapes): W is the size/retention knob, and the
- * next section / docs/API.md quantify the tradeoff per W.
- * Effective reach saturates at segment+prime <= ~8MiB for
- * W above that (prime cap), so larger W does not keep
- * improving size. Thread contract: one ctx is driven by one
+ * long-period shapes, and by per-segment framing overhead at
+ * small W): W is the size/retention knob, and the next
+ * section / docs/API.md quantify the tradeoff per W.
+ * Effective reach is segment+window (W + S, S <= 4MiB): repeats
+ * at lag <= W (+ segment offset) are primed at every W, and
+ * larger W keeps improving reach up to the 32MiB maximum.
+ * Thread contract: one ctx is driven by one
  * thread at a time; distinct ctxs may run concurrently.
  * Buffer overlap: dst and src must not overlap the ctx storage
  * or each other; update/finish then fail with ERR_ARG.
