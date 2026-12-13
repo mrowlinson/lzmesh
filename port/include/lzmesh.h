@@ -138,6 +138,14 @@
  * Thread-safe: concurrent encodes/decodes on distinct threads
  * share no mutable state (per-thread TLS scratch/memos are
  * private; chunked encodes serialize their internal pool jobs).
+ * Environment: the LZMESH_MT_* geometry knobs (and the other
+ * release env hooks) are read with getenv; most are re-read on
+ * every encode, a few (LZMESH_INCSNAP_*, LZMESH_SNAPSTAT,
+ * LZMESH_P27_FORCE) only once at first use. Callers must not
+ * call setenv/unsetenv concurrently with any encode/decode:
+ * concurrent getenv/setenv is undefined in POSIX itself, and
+ * once-read knobs would keep their first value regardless.
+ * Set knobs before concurrent calls begin.
  * Nested/reentrant calls on one thread are unsupported (CCC-S5;
  * the API has no callbacks, so this cannot arise via the API).
  * Fork safety: fork() outside an encode call on the forking
