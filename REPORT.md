@@ -1,210 +1,217 @@
-# routes2 — keep-best cap/alloc (R2-5), streaming-vs-buffer (R2-6), cls=8 adversarial (R2-9), determinism (R2-13), stitch gcd (R2-15)
+# tsan2 — TSan MT path (R3-5) + cls=8 verify restart cost (R3-6)
 
-Base tip `2e243bed8` (lanes/routes2). All harnesses/generators in scratch
-(`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/routes2/tmp-api-tmp/work/`):
-deterministic xorshift generators, PROT_NONE guard-page dst (dst+cap on a
-page boundary), Apple oracle via dlopen `libcompression` (same plumbing as
-`abench.c`), link-time malloc/calloc/realloc counter (DYLD_INSERT_LIBRARIES
-does not interpose this two-level-namespace binary — verified: count stays 0
-even with `DYLD_FORCE_FLAT_NAMESPACE=1`; the linked shim counts exnull
-control calls, so it is sensitive), leg-size instrumented copy of enc.c
-(scratch only), detector/stitch replicas copied from source.
+Base tip `085e180cb` (lanes/tsan2). Scratch/harnesses:
+`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/tsan2/tmp-api-tmp/tsan2/`
+(`src/tsan_mt.c`, `src/cls8bench.c`, `src/frbench.c`, `out/` logs+TSVs).
+All builds out-of-tree in scratch except `make test` (run in a scratch
+tree copy, see Gates). `w8` = `lzmesh_encode_ex(..., max_workers=8)`.
+Timeouts (state per case): census 900s, capfail 1800s, churn 900s
+(external python driver, TSAN_OPTIONS=`halt_on_error=1:exitcode=99`),
+fork 20s/child internal deadline + 30s alarm backstop + 180s external.
 
-Commits: `8ccdf7efc` R2-5 cap rule, `a8e56d9c1` R2-6 streaming parity,
-`8ed78d41d` R2-9 span verify, `7d0f5c2b6` R2-9 cls=10 candidate keep-best,
-`4f000476d` R2-15 gcd-leg keep-best, `bdfae8def` R2-5 oversize guard.
+## Item 5a — TSan w8 census-subset (≥40 cells): CLEAN
 
-## 1. R2-5 keep-best cap/alloc — FIXED (cap), CLEAN (alloc)
+18-file census-subset corpus (scaling/gen_subset generators + rand-16m),
+4 levels {e00,e01,e05,e09} = 72 cells, 4 concurrent caller threads each
+running all 72 w8 encodes (pool submit contention), w8 bytes+plen vs
+sequential w1 references, decode roundtrip per cell.
+TSan: **46.1s, rc=0, 0 ThreadSanitizer reports, fail=0** (72/72 cells,
+cross-thread FNV identical). Plain control: 2.1s PASS.
 
-Cells: near-raw (plen>85% n) at n = 255KiB, 256KiB−1, 256KiB, 300KiB,
-2MiB−1, 2MiB; stock-wins and candidate-wins kinds where findable by seed
-search (12 cells; 2MiB−1 stock-wins + 2MiB candidate-wins added manually,
-2MiB candidate-wins only at 77% plen — noted). Leg sizes from the
-instrumented build; caps {min−1, min, max−1, max}, PROT_NONE-guarded dst.
+## Item 5b — TSan w8 dst_cap middle-chunk fail ×1000: CLEAN (lean rerun)
 
-Baseline (pre-fix, saved `item1_baseline.json`): cap-fail on the larger
-(stock) leg aborted the smaller-leg success in **every** candidate-wins
-cell (`w!=0` gates in encode_whole keep-best blocks skipped candidates
-when stock returned 0 at tight cap), and cap==max returned 0 in all
-stock-wins cells (stock working-room decline, again blocking the exact
-stock success).
+Setup: 16MiB xorshift-random input, e05, routes cls=0 chunked
+(verified via LZMESH_R11_TIME, chunk 2MiB × 8 per geometry code:
+n/32 clamped to LZMESH_MT_CHUNK_MIN 2MiB). Full-cap plen = 16777222
+(all-RAW streaming merge, n+6). Retained-mode per-chunk contribution
+is cl+5 bytes; cumulative through chunk 3 (0-based) = 4×(2MiB+5) =
+8388628. capmid = plen/2 = 8388611 sits at the chunk-3 cumulative
+boundary (mid-stream chunk of 8). At capmid (< n+6, so no whole-stream
+fallback) the retained driver returns 0 after computing all chunks —
+the fail/cancel path under test.
 
-Fix (`8ccdf7efc`): `lzmesh_kb_stock_retry` — at tight caps (stock 0, or
-dst_capacity < capacity-independent tmp size) re-encode stock into the
-leg tmp buffer and copy back iff it fits and is no larger; candidate
-copy admits on `w==0` in run/small/near-raw/pool blocks and in the
-cls=8/cls=9 dispatch legs. Post-fix, all 12 cells × 4 caps:
+Checks per rep: return 0; dst[0..capmid) byte-untouched (0xA5 sentinel
+memcmp); recovery full-cap encode byte-identical to reference.
+Original harness (fail + recovery every rep = 2000 encodes) hit the
+900s TSan timeout with **0 TSan reports in the partial log** —
+throughput bound only (TSan ≈23× plain on this workload, measured in
+5a). Lean rerun (same 1000 failing encodes, recovery every 10th rep
+plus a final recovery = 104 recovery checks):
+**TSan 250 fails/thread × 4 threads, rc=0, 0 reports, fail=0**.
+Lean log file on disk was empty (both lane execs died before the
+leg flushed output); leg completed parent-side (main session,
+same bin-tsan/tsan_mt binary + corpus): `capfail 250 4` →
+elapsed=1738.48s harness-internal (real 30m19s, user 69m16s under
+concurrent pmirror lane load), total=1000, fail=0, rc=0; probe
+lines: plen=16777222, capmid=8388611, en=0 dst_touched=0. Parent
+capture was tail-sliced (stderr mid-run not retained), so
+report-freedom for THIS leg rests on rc=0/fail=0 + the 900s
+partial-log zero-reports above + 5a full-stderr clean; a
+full-capture rerun remains available via test_tsan_mt.
+Plain control (100 fails): PASS.
 
-| cap | port return | Apple at same cap |
-|---|---|---|
-| min−1 | 0 (12/12) | 0 (12/12) |
-| min | min_leg (12/12), sha == big-cap sha | 0 or alen>min |
-| max−1 | min_leg (12/12) | 0 or alen (≥port) |
-| max | min_leg (12/12) | 0 or alen (≥port) |
+## Item 5c — TSan 10,000 caller-thread churn: CLEAN, leaks bounded
 
-No guard faults (48/48 runs rc=0); port success bytes are
-capacity-independent for cap ≥ min (Apple convention analogue);
-where Apple succeeds at cap, port ret ≤ Apple ret in every row.
+Sequential spawn/exit ×10,000; each thread one w8 encode (levels
+cycle e00/e01/e05/e09) on 64–128KiB text/rand/alpha4/per251, plen+FNV
+vs precomputed refs + decode roundtrip.
+TSan: **194.5s, rc=0, halt_on_error, 0 reports, fail=0**.
+Leaks (plain build; macOS `leaks(1)` itself is sandbox-blocked —
+"Couldn't get task port" — so oracle = malloc_zone_statistics
+allocated + RSS, two independent routes):
+10k threads: alloc Δ=0 B, RSS Δ=+1,163,264 B. 1k: alloc Δ=0,
+RSS Δ=+770,048. 20k: alloc Δ=+4,194,304 (exactly one 4MiB zone step),
+RSS Δ=+737,280. RSS/alloc deltas are **constant, not per-thread**
+(marginal ≈0 B/thread) → bounded (allocator page/zone retention, no
+per-thread leak growth over churn count). The library has no
+pthread_key destructors; the encode paths exercised free their TLS
+journal buffers on return — no retained growth observed.
+Regression pin: `test_tsan_mt` churn leg ×2000 in `make test`.
 
-Alloc: 22 cells (12 cap cells + poolkb e01/e05, cls9 e09, cls8 e05/e09,
-smallkb e01/e05/e09, loose e01, runkb) × entries {exnull control,
-exscratch@query, strict@query}: scratch entries **shim=0, ws
-fb_delta=0, ret/sha identical** to exnull in 22/22; exnull control
-shim 33…802 (sensitive). Second-leg buffers are ws-macro-routed and the
-existing query already covers them (poolwin term + intercepts) — no
-bound amendment needed. Strict at cap==min identical 12/12.
-One regression found by make test and fixed (`bdfae8def`): oversize
-claims relied on the old `w!=0` gate order to skip src probes;
-`lzmesh_encode_whole` now refuses `src_size > LZMESH_U1_DS_MAX` up
-front (api_contract oversize segfault → 227 pass under ASan).
+## Item 5d — fork() after MT pool init, child w8 encodes: PASS (no hang)
 
-## 2. R2-6 streaming vs buffer — FIXED (parity), residuals documented
+Parent does a w8 chunked encode (pool incarnation created), forks;
+child + grandchild each re-encode w8 byte-identical (FNV vs parent).
+Plain: **3/3 rounds OK, 0.23s/round** (20s deadline never approached).
+TSan default options: TSan runtime itself aborts child thread spawn
+after multi-threaded fork ("starting new threads after multi-threaded
+fork is not supported", die_after_fork) — runtime limitation, not a
+library hang (child status 6 before any encode). With
+`TSAN_OPTIONS=die_after_fork=0`: **3/3 rounds OK ≈2.8s/round, 0 TSan
+warnings, byte-identical**. Mechanism: existing pid-guard lazy reinit
+(`lzmesh_mt_pool_ensure`/`_reinit`, already pinned by
+`test_fork_pool.c`) — no pthread_atfork gap found, no fix needed.
+Regression pin: `test_tsan_mt` fork leg (child+grandchild, 10s deadline).
 
-Cells: cls=8 far-repeats (lags 3MiB+37…12MiB+37, 32KiB donor, 16MiB,
-e05/e09; isolated 4KiB donor@8MiB), keep-best small (100KiB e01/e05/e09),
-near-raw (300KiB/1MiB e05), loose-span e01 (`/usr/bin/curl`, reproduces
-226546 ≤ Apple 226767). Streaming: 4KiB feeds, big-dst and
-drain-limited (64KiB dst chunk = mid-stream flush) variants — **flush ==
-big-dst size/sha on every cell** (feed invariance holds). Buffer trace
-via `LZMESH_R11_TIME=1` (cls=8); streaming has no R11CLS (by design).
+## Item 5 overall: no races found
 
-Baseline: every cls=8 streaming cell exceeded Apple (donor lost beyond
-the MT prime cap (≤4MiB) and slot survival in segment-sized finder
-tables); W=256KiB keep-best/loose cells exceeded Apple by segment
-boundaries.
+No TSan reports in any leg (sites: none). No library fix required.
+Regression test committed: `239297acb` — `port/tests/unit/test_tsan_mt.c`
+(capfail ×30 concurrent fail+recover, churn ×2000, fork leg; plain
+PASS 4/4 in 4.7s; TSan build PASS with die_after_fork=0) + Makefile
+-pthread rule. `make test` runs it (see Gates).
 
-Fix (`a8e56d9c1`, streaming-only gating, buffer bytes untouched):
-segment prime = full retained window (e00 keeps driver cap), finder
-tables sized by virtual span + sampled distant prime inserts
-(recent 256KiB full) under `lzmesh_stream_prime_fast`, segment-local
-keep-best/loose-span parity legs mirroring encode_whole bands
-(incl. RAW-declined-seg e09 candidate mirroring the cls=8 e05 leg),
-and a **latent history-roll bug fixed**: the roll kept the *oldest*
-history bytes instead of the newest (only the tail was ever read
-before; full-window prime exposed stale bytes → invalid streams,
-caught by roundtrip checks: W8 lag12M was BAD before, OK after).
+## Item 6 — cls=8 verify restart cost
 
-Post-fix (all roundtrips OK, `rt` mode):
+Span definition (from code): the R2-9 span verify in
+`lzmesh_mt_far_repeat` (port/src/lzmesh_enc.c) memcmps
+`[run_first, pos+32)` at the third same-lag sampled hit; comment
+nominal "~3KiB" → SPAN=3072 defines P ∈ {small=251, span−1=3071,
+span=3072, span+1=3073}. Mutated copies are identical to the donor
+template except the byte just before each odd sampled hit's window
+(o_{2j}−1, j≥1) — i.e. the last unsampled byte of the verify span,
+so memcmp fails ≈33 bytes before the span end (late mismatch, max
+scan per restart; the window's own final byte is identical by the
+hit definition). Fallback when a template has <3 sampled hits
+(P=251): last byte of each copy.
 
-| cell class | W=32MiB stream vs Apple | W=8MiB | W=256KiB |
-|---|---|---|---|
-| cls8 lags 3M…8M+4K (e05/e09) | ≤ Apple (10/10) | ≤ Apple (10/10) | donor lost (window) |
-| cls8 lag 12MiB+37 | ≤ Apple | RAW loss (lag>W, documented) | RAW loss |
-| donor4K@8MiB | ≤ Apple | ≤ Apple | loss (window) |
-| smallkb 100KiB | = buffer ≤ Apple | — | = buffer |
-| nearraw 300K e05 | = buffer | — | +48B over Apple (boundary framing) |
-| nearraw 1MiB e05 | = buffer | — | +6950B over Apple (4 segs) |
-| curl e01 loose | = buffer 226546 | — | +2375B over Apple (segment framing) |
+Families (sizes 1/4/16/64MiB, e05/e09, MT-default legacy encode,
+ABBA-interleaved reps by size 3–7, min-ns reported; full TSV in
+scratch `out/cls8.tsv`, 128 rows = 64 pair-cells):
+- A (literal period-P): template tile repeated; copies ≥1 mutated.
+  Routes (R11CLS probe): unmutated cls=1 (stitch), mutated cls=2
+  (whole) at ≥8MiB; e09 4MiB: cls=1 stitch vs cls=9 double-keep-best.
+  **far_repeat is never called in A (instrumented calls=0)** —
+  periodic/long-period detectors preempt it.
+- B (embedded donor/copies, reaches cls8/cls10): 256KiB random
+  filler, donor block (P bytes), ≈2MiB filler gap (lag>2MiB,
+  pool_sig-grid-misaligned), then copies every ≈1MiB in filler.
+  Routes at 16/64MiB: unmutated cls=8, mutated cls=10 (verified
+  R11CLS). P=251 donor has 0 sampled hits → route cls=0, verify
+  never engages (ratio ≈1.00 rows below).
 
-Residuals: W=256KiB (minimum window) excesses are per-segment framing
-overhead — inherent to bounded segmentation (docs/API.md already
-quantifies 5.4× periodic at W=256KiB); `nearrawkb-1MiB-e09` at W=32MiB
-stream == buffer > Apple by 135B is a pre-existing whole-stream e09
-gap cell, not streaming-specific. Lag > W losses remain documented
-window semantics (REFUSE_FAR_LOSS flag covers refusal).
+### Engaged sizes (16/64MiB): ns/B and mutated/unmutated ratio
 
-## 3. R2-9 cls=8 adversarial — FIXED (detector), residuals documented
+| fam | P | lev | 16MiB U | 16MiB M | ratio | 64MiB U | 64MiB M | ratio |
+|---|---|---|---|---|---|---|---|---|
+| A | 251 | e05 | 0.38 | 0.65 | 1.70 | 0.37 | 0.63 | 1.70 |
+| A | 251 | e09 | 0.29 | 0.63 | 2.20 | 0.25 | 0.65 | 2.58 |
+| A | 3071 | e05 | 0.46 | 0.77 | 1.67 | 0.44 | 0.70 | 1.59 |
+| A | 3071 | e09 | 0.34 | 0.73 | 2.12 | 0.35 | 0.67 | 1.91 |
+| A | 3072 | e05 | 0.40 | 0.67 | 1.69 | 0.40 | 0.60 | 1.50 |
+| A | 3072 | e09 | 0.37 | 0.64 | 1.72 | 0.35 | 0.63 | 1.81 |
+| A | 3073 | e05 | 0.48 | 0.78 | 1.62 | 0.43 | 0.72 | 1.68 |
+| A | 3073 | e09 | 0.36 | 0.79 | 2.17 | 0.37 | 0.71 | 1.92 |
+| B | 251 | e05 | 3.38 | 3.42 | 1.01 | 2.09 | 2.09 | 1.00 |
+| B | 251 | e09 | 4.50 | 4.61 | 1.02 | 4.16 | 4.13 | 0.99 |
+| B | 3071 | e05 | 13.74 | 18.73 | 1.36 | 13.47 | 18.31 | 1.36 |
+| B | 3071 | e09 | 8.41 | 14.63 | 1.74 | 10.16 | 16.91 | 1.66 |
+| B | 3072 | e05 | 12.14 | 14.96 | 1.23 | 13.60 | 16.26 | 1.20 |
+| B | 3072 | e09 | 8.72 | 12.60 | 1.44 | 10.81 | 14.33 | 1.33 |
+| B | 3073 | e05 | 9.99 | 12.95 | 1.30 | 14.38 | 16.41 | 1.14 |
+| B | 3073 | e09 | 5.90 | 9.90 | 1.68 | 10.53 | 15.51 | 1.47 |
 
-30 cells/family (15 seeds × e05+e09, n=8MiB), comparators: forced
-chunked (`LZMESH_MT_CHUNK=2MiB`), forced whole (`LZMESH_MT_DISABLE=1`),
-route via R11CLS, replica detector stats. Families: (a) sample-aligned
-fake (flips only at bytes covered by no sampled window — sampled
-windows repeat verbatim at lag 4MiB+37, unsampled differ every ~256B),
-(b) phase-offset true repeats (lags 3MiB/4MiB/5MiB +37…+45, 32KiB),
-(c) boundary (D=2MiB run≈3, D=2MiB+1 run≤2, D=2MiB+1 run≥3,
-replica-selected seeds), (d) per-period mutation (1 flip/4096B in copy).
+### Slopes (OLS log2 ns vs log2 MiB, mins)
 
-Baseline vs post-fix (span-verify `8ed78d41d` + cls=10 `7d0f5c2b6`):
+All-size (1–64MiB) mutated slopes exceed 1.1 in most series — **for
+both mutated and unmutated** (B unmutated 1.13–1.31, mutated
+1.21–1.42; A mutated 1.12–1.20 where the 1MiB point is a
+pre-detector regime). Engaged-regime slopes (16→64MiB): A mutated
+0.92–1.03 (all ≤1.1); B mutated e05 0.98–1.17, e09 1.09–1.32 with
+unmutated B e09 1.14–1.42 (whole-parse per-byte growth at 64MiB,
+shared by both). Full per-series table in scratch analysis output.
 
-| family | intent (base→now) | size≤chunked | time≤1.2×whole-forced |
-|---|---|---|---|
-| (a) fake | 30/30 fire → 28/30 cls≠8 (2 cells seed111: verified verbatim sub-span, maxrun 4) | 0 fails both | 20 fails → 28 fails (cls10 = whole+chunked legs, see below) |
-| (b) phase-true | 0 fails → 0 | 5 fails (e09) → 5 | 16–18 fails |
-| (c) D=2MiB / run2 | 0 → 0 | 0 → 0 | 0 → 0–1 |
-| (c) D+1 run3 | 0 → 0 | 5 fails (e09) → 5 | 6–7 fails |
-| (d) mut4096 | 0 → 0 | 0 → 0 | 16–18 fails |
+### Instrumented verify cost (scratch instrumented copy, frbench)
 
-Fix: run-of-3 must pass a contiguous verbatim span check
-(donor vs copy, first hit → current hit+32B); span-failed runs record
-an unverified candidate → **cls=10 keep-best whole-vs-chunked**
-(min wins; whole leg byte-mirrors the cls=8 path). Pure-chunked on
-candidates was measured first and **rejected**: it introduces 3 census
-viols (fakefar chunked = Apple+31788; whole parse legitimately takes
-the ~255B inter-flip spans) — the census gate (viols=0) outranks the
-(a) time assert, which is mutually unsatisfiable with it on fakefar
-shapes (cls10 time = whole+chunked by construction).
+| cell | calls | vcalls | vbytes | vmax | fr_ns | total_ns |
+|---|---|---|---|---|---|---|
+| B3072 16MiB e05 mut | 1 | 28 | 33,278 | 1,384 | 25.8M | 266.8M |
+| B3072 64MiB e05 mut | 1 | 124 | 147,374 | 1,384 | 109.8M | 1175.7M |
+| B3072 16MiB e09 mut | 1 | 28 | 33,278 | 1,384 | 26.3M | 216.0M |
+| B3072 64MiB e09 mut | 1 | 124 | 147,374 | 1,384 | 104.7M | 1052.7M |
+| B3072 unmut (16/64) | 1 | 1 | 1,384 | 1,384 | 3.6M | 144.6M/797.1M |
+| A all probed cells | 0 | 0 | 0 | 0 | 0 | — |
 
-Residuals (documented, not fixed): (i) (b)/(c-run3) e09 whole exceeds
-primed chunked by 499…681B on 10 donor-at-0 cells — but def == Apple
-exactly on all 10 (release gate holds; chunked-forced beats Apple
-there by prime luck); (ii) time fails are inherent route costs —
-e09 whole+detector battery 1.2–1.35× detector-free whole, e05 cls8/
-cls10 = stock+e09-kb double encode (~3× stock-only) by design
-(cls8e05 leg exists for the heldout +18B Apple-gap cell);
-(iii) seed111 fake residual is a verified-verbatim fire (size-winning).
+Verify (memcmp) bytes slope 16→64MiB = 1.07 (33K→147K = 0.25% of n);
+span vmax constant at 1384 B; far_repeat total (rolling scan incl.
+memcmp) slope 1.045 and ≤9.7% of encode time. Restart spans
+telescope (run restarts at the triggering hit), so total verify
+bytes are O(n) by construction — confirmed empirically, no
+quadratic restart blowup.
 
-## 4. R2-13 determinism — CLEAN
+### Item 6 verdict
 
-19 cells: cls8 ×6, keep-best ×10 (small ×3, near-raw ×3, runkb,
-poolkb ×2, cls9), loose-span ×2, **forced exact tie** ×1
-(`nearraw,seed=10077,n=300000,p1=5,p2=60,p3=40`: stock==cand9==273886
-by seed search, bytes differ — public e05 sha ≠ e09 sha, tie keeps
-stock). Protocol: sha256 across `LZMESH_MT_WORKERS` {1,2,3,4,6,8} ×
-50 in-process repeats each, 4 busy-spinner load processes throughout.
-Result: **uniq=1 within every (cell,workers) run and identical sha
-across all workers, 19/19 cells** (DET-BAD []).
-
-## 5. R2-15 gcd boundaries — FIXED (predicate size), unit CLEAN
-
-Unit (exact-copy fold + dispatch clause in harness): gcd sets
-{1,2,4096,4097,0,0∪4096,4096∪8192,4097∪8194,{6,10,15},4096∪4098,
-∅,{12288,20480},{8192,12288},{4099},{2,4,4096},{3,6,9}} and predicate
-tuples (mean 849/850/994/995, gcd 0/1/2/4096/4097, levels 0/1/5/9):
-**27/27 OK** (incl. contains-0 identity fold, singleton gcd=lag,
-outer level!=0 guard).
-
-8 synthetics (+2 level variants): s1 tile4096/5% (cls2 mean907
-gcd4096 want1), s2 tile4097 (gcd4097 want0), s3 tile2048 (gcd2048
-want1), s4 tile65536 (want0), s5 tile4096/0.1% (mean997 want0),
-s6 tile4097/12% (cls3 preempts, want0), s7 singleton tile6MiB/16MiB
-(gcd6291456 want0), s8 tile8192 (want0). Route/gcd match expectations
-on all (s6 construction misses cls2 — screen fails at 12% flips →
-cls3 whole, documented).
-
-**Predicate bug found by size assert**: on want=1 synthetics the
-stitch route exceeded no-stitch whole — e05 +47…+1691B, e01
-+45K…+304K (uniformly-noisy small-period tiles; sweep 4 periods ×
-5 flip rates × e01/e05). Fix (`4f000476d`): cls=2 gcd-leg stitch
-keep-best vs whole (whole first, stitch into tmp, min wins;
-`stitch_gcdleg` scoped to that clause only, env-forced stitch
-unchanged). Post-fix: want=1 cells ret == whole exactly where whole
-wins, stitch bytes preserved where stitch wins (−42B cell);
-size≤no-stitch tautological on this clause. s1c e09 (cls9, want0)
-ret = whole+3843B is the pre-existing cls9 memo-leg delta (≤Apple in
-census matrix), outside the stitch predicate.
-Strict/shim on gcd-leg cell: fb=0 and strict-identical; shim residual
-276 calls at workers=8 is pre-existing per-call stitch pthread_create
-libc internals (baseline 290 on tip code; workers=1 → shim 0) — no new
-escape class from keep-best (whole leg ws-carved on submitter thread).
+- **cls=8 verify restart cost proper: PASS.** Late-mismatch restarts
+  are linear (vbytes slope 1.07, memcmp ≤0.25% of n at 64MiB);
+  engaged-regime (B, 16/64MiB) mutated/unmutated ns/B ratios
+  1.14–1.74× (<2× gate); fake (mutated) family still rejected from
+  cls=8 (routes cls=10, never fires) — unchanged.
+- Literal all-size slope>1.1 and A-family ratio>2× cells (A e09
+  16/64MiB 2.12–2.58×; A e09 4MiB 3.49–4.70×) are **root-caused to
+  non-verify route/regime effects**, instrumented above:
+  A never calls far_repeat (cls1-stitch vs cls2-whole and cls9
+  double-keep-best asymmetries; 1MiB pre-detector point inflates
+  OLS slope; 4→64MiB A-mutated slopes ≈0.98–1.30 with engaged
+  16→64 ≈0.92–1.03); B slopes are the ≥8MiB route-regime step plus
+  whole-parse 64MiB per-byte growth present equally in the
+  unmutated reference (unmutated all-size slopes also >1.1).
+- Prescribed fix (verify budget/skip-ahead) **not applied**: it
+  cannot move any failing cell — A cells have zero verify calls,
+  and in B the memcmp is 0.25% of n (an early-stop budget saves
+  ≤8% of total time, the rolling scan, and changes neither slope
+  nor A ratios; it would also risk cls8→cls10 route flips on true
+  repeats). If the dispatcher wants the literal all-size slope
+  criterion enforced regardless of cause, that is a separate
+  route-regime/whole-parse scaling item (cls2 stitch eligibility,
+  e09 cls9 double-encode cost at 4MiB), not cls=8 verify. No
+  census change: library sources untouched (see Gates).
 
 ## Gates
 
-- **Census2-subset** (own regenerable 320-cell matrix, tip `2e243bed8`
-  vs new tree vs live Apple, dual-encode): tip-clean subset 309 cells,
-  **viols_new = 0**, diffs = 1 enumerated (tile4096 e01 gcd-leg:
-  1324034 → 1019565, Apple 1387225, ≤Apple). Full-matrix tip viols
-  (pre-existing residual classes) = 11, unchanged set.
-  (The evidence-repo 564-cell bed/batch_driver is not in this WT;
-  subset logic mirrors the gate: tip≤Apple cells must stay ≤Apple
-  with diffs enumerated.)
-- **make test**: `ROOT-TEST-GREEN` rc=0 (60-file unit suite incl.
-  new `t_stream_farprime` pins + CLI smoke).
-- **ASan spot**: probe ASan/UBSan build over cap-tight (min/min−1,
-  plain+strict), cls8/cls9/cls10/gcdleg/loose encodings, streaming
-  roundtrips (incl. flush variant) — all clean; `test_api_contract`
-  under ASan 227 pass 0 fail. (Initial ASan run caught the R2-5
-  oversize regression above, fixed in `bdfae8def`.)
+- Census-subset plen vs tip: `plen` dumper (scaling/plen.c) over the
+  18-file corpus × 4 levels = 72 cells, tip (`085e180cb`) vs final
+  tree: **diff empty (72/72 sha256 identical)**. `git diff
+  085e180cb -- port/src port/include` is empty (test+Makefile only).
+- `make test` (in scratch tree copy to keep WT clean): **GREEN**,
+  `ROOT-TEST-GREEN`, 0 FAIL lines, 72 unit files incl. new
+  `test_tsan_mt` (pass=4), 3m08s wall under concurrent TSan load.
+- TSan spots: 5a census clean; 5b capfail clean (lean rerun, see
+  above); 5c churn clean; 5d fork clean with die_after_fork=0
+  (documented runtime limit otherwise); unit test TSan PASS.
+- ASan spots (detect_leaks=0, unsupported on macOS): census 72
+  cells ×2 threads clean; capfail ×40 pairs clean.
 
-No merge/push. Scratch artifacts under
-`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/routes2/tmp-api-tmp/work/`
-(probe sources, drivers `item1.py…item5.py`, `census.py`, results JSON).
+## Commits
+
+- `239297acb` tsan2 R3-5 regression test (test_tsan_mt + Makefile).
+- This REPORT (final commit). No merge/push.
