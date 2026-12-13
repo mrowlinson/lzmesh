@@ -2817,6 +2817,42 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
             free(tmp);
         }
     }
+    /* PARSEGAP small-input keep-best: bare 1/5/9 below 256KiB tries
+     * the other COMP levels' stock whole encodes and keeps the
+     * strictly smallest (E05SCHED/POOLFRAGXL pattern). Evidence:
+     * held-out whole-stream micro-gaps at small n (part1/part3 e05,
+     * Braille e09, trimforce e01) where another level's stock parse
+     * passes Apple same-level while the called level's parse gaps
+     * by +2..+22B; all existing shape detectors (run-probe/pool/
+     * periodic/longrep/farrep) read 0 on these files, so no narrower
+     * content gate separates them — the size bound is the cost gate
+     * (extra encodes are <256KiB; census2 viols 0, plen diffs all
+     * shrink, port_enc totals at parity within noise). e00 excluded
+     * (POOLFRAGXL precedent). Ties keep stock bytes. */
+    if (w != 0u && src != NULL && src_size >= (4u << 10) && src_size < (256u << 10)
+        && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) != 0
+        && !lzmesh_mt_periodic(src, src_size)) {
+        static const int pg_lv[3] = { 0xE01, 0xE05, 0xE09 };
+        int pg_bare = lzmesh_u1_strip(level);
+        size_t pg_cap = src_size + (src_size >> 3) + 4096u;
+        uint8_t *pg_tmp = (uint8_t *)malloc(pg_cap);
+        if (pg_tmp != NULL) {
+            int pg_ci;
+            for (pg_ci = 0; pg_ci < 3; pg_ci++) {
+                size_t pg_w;
+                if (pg_lv[pg_ci] == level
+                    || lzmesh_u1_strip(pg_lv[pg_ci]) == pg_bare)
+                    continue;
+                pg_w = lzmesh_encode_whole_memo(pg_tmp, pg_cap, src,
+                                                src_size, NULL, pg_lv[pg_ci]);
+                if (pg_w != 0u && pg_w < w && pg_w <= dst_capacity) {
+                    memmove(dst, pg_tmp, pg_w);
+                    w = pg_w;
+                }
+            }
+            free(pg_tmp);
+        }
+    }
     /* POOLFRAGXL keep-best (E05SCHED pattern, pool signature):
      * on fragment-pool inputs >=2MiB the stock parse at the
      * called level can decline to RAW (e05 64K/64: single RAW
@@ -5229,6 +5265,21 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
         whole = 1048576u; /* e00 whole emits measured alloc-free (0 B) */
     } else {
         whole = lzm_build_bound(n, 0u, level_bare); /* incl. e01 h6 */
+        /* PARSEGAP small-input keep-best (encode_whole wrapper): the
+         * candidate legs at the other COMP levels run sequentially
+         * after the stock leg, so the content-free peak is the max
+         * single-leg bound (same sequential-reuse model as the
+         * cls=9 leg below). Without this the e01 bound under-provisions
+         * the e05/e09 candidates and strict encodes diverge from
+         * plain encodes (ramapi t_strict_undersized). */
+        if (n >= (size_t)(4u << 10) && n < (size_t)(256u << 10)) {
+            size_t kb1 = lzm_build_bound(n, 0u, 1);
+            size_t kb5 = lzm_build_bound(n, 0u, 5);
+            size_t kb9 = lzm_build_bound(n, 0u, 9);
+            if (kb1 > whole) whole = kb1;
+            if (kb5 > whole) whole = kb5;
+            if (kb9 > whole) whole = kb9;
+        }
     }
     bound = whole;
     if (lzmesh_mt_env_u64("LZMESH_MT_DISABLE") != 1u) {
