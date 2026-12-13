@@ -184,8 +184,16 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
  *   calibrated exact over the perfRAM1 corpus classes (see
  *   REPORT.md); token-denser inputs may exceed it, in which case
  *   the call still succeeds byte-identically via internal fallback
- *   allocation below. max_workers=0 selects the default policy;
- *   values >8 are clamped to 8. The LZMESH_MT_* env geometry knobs
+ *   allocation below. max_workers=0 selects the default policy:
+ *   effective workers = min(8, machine perf-core count) further
+ *   clamped by the transient budget, where the perf-core count
+ *   comes from hw.perflevel1count / hw.perflevel1.physicalcpu /
+ *   hw.ncpu (8 when undetectable; sysconf off Apple); values >8
+ *   are clamped to 8. At chunked shapes (>=8MiB) the query result
+ *   varies with the effective worker count (LZMESH_MT_WORKERS and
+ *   the machine pool included) — query on the target machine/env
+ *   rather than caching a value across machines; encoded bytes
+ *   never vary with it. The LZMESH_MT_* env geometry knobs
  *   are mirrored by the query (default build); a forced chunk
  *   override is included when set.
  *   lzmesh_encode_ex honours scratch when scratch!=NULL and
