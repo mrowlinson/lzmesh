@@ -31659,6 +31659,15 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                 s += (size_t)fo + 10u;
             }
         }
+        if (s >= need) { /* ENCFUZZ2: loop-2 HUF acceptance (hsz<=fo+11)
+                            * can consume the END reserve loop 1 accounted
+                            * (fo+10); on the last block s==need here and
+                            * the END write would pass an exact-size dst
+                            * (wa103 esc). Decline, as the s<=need check
+                            * below already did post-write. */
+            p16_mblk_free(p16_mb, nblocks);
+            return 0u;
+        }
         dst[s++] = (uint8_t)LZMESH_U1_TAG_END;
         p16_mblk_free(p16_mb, nblocks);
         return (s != 0u && s <= need) ? s : 0u;
