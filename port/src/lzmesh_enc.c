@@ -3042,7 +3042,7 @@ typedef struct lzmesh_mt_job {
     size_t *lens;
     _Atomic size_t next;
     int nworkers;
-    int fail;
+    _Atomic int fail; /* scaling R2-3: workers read/write concurrently */
     /* perfRAM6 streaming ring (stream != 0 only; see the capacity
      * note above). Slot for chunk ci is ci % nslots; smu protects
      * slot occupancy, lens publication, drain_next/drain_pos and
@@ -3409,10 +3409,11 @@ static void lzmesh_mt_grab_loop(lzmesh_mt_job *j) {
     for (;;) {
         size_t ci = atomic_fetch_add_explicit(&j->next, 1u,
                                               memory_order_relaxed);
-        if (ci >= j->nch || j->fail != 0)
+        if (ci >= j->nch ||
+            atomic_load_explicit(&j->fail, memory_order_relaxed) != 0)
             return;
         if (!lzmesh_mt_run_chunk(j, ci))
-            j->fail = 1;
+            atomic_store_explicit(&j->fail, 1, memory_order_relaxed);
     }
 }
 
@@ -4511,6 +4512,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     if (job.nch == 0u)
         job.nch = 1u;
     atomic_init(&job.next, 0u);
+    atomic_init(&job.fail, 0);
     job.lens = (size_t *)calloc(job.nch, sizeof *job.lens);
     if (job.lens == NULL)
         return 0u;
@@ -4734,7 +4736,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     } else {
         lzmesh_mt_grab_loop(&job);
     }
-    if (job.fail != 0) {
+    if (atomic_load_explicit(&job.fail, memory_order_relaxed) != 0) {
         for (i = 0u; i < job.nch; i++)
             free(job.bufs[i]);
         free(job.bufs);
@@ -19642,32 +19644,39 @@ LZ_GATE_RET1(lzmesh_o3_tmtlo_on)
 
 /* I5: trace writes to one slot (LZMESH_I5_SLOT; T4: all tables). */
 #if LZMESH_RESEARCH
-static int lzmesh_t4_in_drain = 0; /* T4: set during queue replay. */
+static _Thread_local int lzmesh_t4_in_drain = 0; /* T4: set during queue replay (scaling R2-3: per-thread). */
 /* P5-HOIST: filter cache at file scope (was fn-static); parse verbatim incl
- * empty-string arms slot 0 (e != NULL, no e[0] check). */
-static int lzmesh_i5_tr_init = 0, lzmesh_i5_tr_have = 0;
-static long lzmesh_i5_tr_slot = -1L;
+ * empty-string arms slot 0 (e != NULL, no e[0] check). Scaling R2-3:
+ * atomic once-init guard (acquire/release) — the plain form raced
+ * concurrent cold-start first calls. */
+static _Atomic int lzmesh_i5_tr_init = 0, lzmesh_i5_tr_have = 0;
+static _Atomic long lzmesh_i5_tr_slot = -1L;
 /* R2-ENC9 A4: fuse (per-store trace gate; cold fprintf stays outline). */
 static inline __attribute__((always_inline)) void lzmesh_i5_tr_parse(void) {
-    if (!lzmesh_i5_tr_init) {
+    if (atomic_load_explicit(&lzmesh_i5_tr_init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_I5_SLOT");
-        lzmesh_i5_tr_init = 1;
         if (e != NULL) {
-            lzmesh_i5_tr_have = 1;
-            lzmesh_i5_tr_slot = atol(e);
+            atomic_store_explicit(&lzmesh_i5_tr_slot, atol(e),
+                                  memory_order_relaxed);
+            atomic_store_explicit(&lzmesh_i5_tr_have, 1,
+                                  memory_order_relaxed);
         }
+        atomic_store_explicit(&lzmesh_i5_tr_init, 1,
+                              memory_order_release);
     }
 }
 static int lzmesh_i5_tr_armed(void) {
     lzmesh_i5_tr_parse();
-    return lzmesh_i5_tr_have;
+    return atomic_load_explicit(&lzmesh_i5_tr_have, memory_order_relaxed);
 }
 /* R2-ENC9 A4: fuse (was outline x6 in parse, executed per store). */
 static inline __attribute__((always_inline)) void
 lzmesh_i5_tr(uint32_t s, size_t pos, const char *op) {
     /* P2-GETENV: slot filter parsed once (read-once-at-first-call). */
     lzmesh_i5_tr_parse();
-    if (lzmesh_i5_tr_have && (uint32_t)lzmesh_i5_tr_slot == s)
+    if (atomic_load_explicit(&lzmesh_i5_tr_have, memory_order_relaxed) &&
+        (uint32_t)atomic_load_explicit(&lzmesh_i5_tr_slot,
+                                       memory_order_relaxed) == s)
         LZMESH_TRACE(stderr, "I5SLOT %s%s s=%u pos=%u\n", op,
                 lzmesh_t4_in_drain ? "D" : "", s, (unsigned)pos);
 }
@@ -19760,13 +19769,17 @@ static int lzmesh_i5_isrun(const uint8_t *src, size_t size, size_t i) {
  * are input-specific); never shipped. L9-only via i5 call sites. */
 /* P5-HOIST: list cache at file scope (was fn-static); parse verbatim. */
 #if LZMESH_RESEARCH
-static int lzmesh_veb_ns_init = 0;
+/* Scaling R2-3: claim-once publication (0 free, 1 claiming, 2 done;
+ * mxadapt_cfg pattern) — the plain init flag raced concurrent
+ * cold-start first calls writing the shared list. List and count are
+ * plain, published by the winner's release store to the state word. */
+static _Atomic int lzmesh_veb_ns_init = 0;
 static size_t lzmesh_veb_ns_list[64];
 static unsigned lzmesh_veb_ns_n = 0;
 static void lzmesh_veb_ns_parse(void) {
-    if (!lzmesh_veb_ns_init) {
+    int exp = 0;
+    if (atomic_compare_exchange_strong(&lzmesh_veb_ns_init, &exp, 1)) {
         const char *e = getenv("LZMESH_VEB_NOSTORE");
-        lzmesh_veb_ns_init = 1;
         if (e != NULL && e[0] != '\0') {
             const char *p = e;
             while (*p != '\0' && lzmesh_veb_ns_n < 64u) {
@@ -19779,6 +19792,12 @@ static void lzmesh_veb_ns_parse(void) {
                     p++;
             }
         }
+        atomic_store_explicit(&lzmesh_veb_ns_init, 2,
+                              memory_order_release);
+    } else {
+        while (atomic_load_explicit(&lzmesh_veb_ns_init,
+                                    memory_order_acquire) != 2)
+            sched_yield();
     }
 }
 static int lzmesh_veb_nostore_armed(void) {
