@@ -4366,6 +4366,96 @@ static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
 }
 
 
+/* FXLARGE: parallel sampled-event collection for the far-repeat
+ * scan below (verdict-identical to the sequential scan). The O(n)
+ * rolling scan dominates cls0-fallthrough encode time on large
+ * near-raw inputs (measured 57ms of a 92ms 33MiB e05 encode;
+ * tip/base bucket 2.00x root cause (b)). Segments [lo,hi) of the
+ * sampled-position range are scanned concurrently; each worker
+ * rolls the identical polynomial hash (direct init at its first
+ * position equals the sequential value there) and records sampled
+ * positions ((H&1023)==0, key H|1, or key 0 = ineligible window).
+ * The merge replays the sequential table/run state machine over
+ * the concatenated events in position order, so the verdict is
+ * independent of segment count and encoded bytes are unchanged
+ * for any worker count. Any failure falls back to sequential. */
+struct lzmesh_fxfar_seg {
+    const uint8_t *src;
+    size_t lo, hi; /* sampled-pos range [lo, hi) */
+    uint64_t *keys; /* per-event key (H|1); 0 = ineligible sample */
+    uint32_t *poss;
+    size_t cnt, cap;
+    int oom;
+};
+static void lzmesh_fxfar_scan_seg(struct lzmesh_fxfar_seg *sg) {
+    enum { WIN = 32 };
+    const uint8_t *src = sg->src;
+    uint64_t h = 0u, powb = 1u;
+    size_t p;
+    for (p = 1u; p < (size_t)WIN; p++)
+        powb *= 1099511628211ull; /* B^(WIN-1) */
+    if (sg->lo >= sg->hi)
+        return;
+    for (p = 0u; p < (size_t)WIN; p++)
+        h = h * 1099511628211ull + (uint64_t)src[sg->lo + p] + 1u;
+    for (p = sg->lo; p < sg->hi; p++) {
+        uint64_t key;
+        if (p > sg->lo) {
+            size_t i = p + (size_t)WIN - 1u;
+            h = (h - ((uint64_t)src[i - (size_t)WIN] + 1u) * powb)
+                * 1099511628211ull + (uint64_t)src[i] + 1u;
+        }
+        if ((h & 1023u) != 0u)
+            continue;
+        key = h | 1ull;
+        { /* eligibility: >=8 distinct bytes (mirrors sequential) */
+            uint64_t m0 = 0u, m1 = 0u, m2 = 0u, m3 = 0u;
+            unsigned k2, nd = 0u;
+            for (k2 = 0u; k2 < (unsigned)WIN; k2++) {
+                uint8_t by = src[p + (size_t)k2];
+                uint64_t bit = 1ull << (by & 63u);
+                unsigned w = by >> 6;
+                uint64_t mm = w == 0u ? m0 : w == 1u ? m1
+                            : w == 2u ? m2 : m3;
+                if ((mm & bit) == 0u) {
+                    nd++;
+                    if (w == 0u) m0 |= bit;
+                    else if (w == 1u) m1 |= bit;
+                    else if (w == 2u) m2 |= bit;
+                    else m3 |= bit;
+                }
+            }
+            if (nd < 8u)
+                key = 0u;
+        }
+        if (sg->cnt == sg->cap) {
+            size_t nc = sg->cap ? sg->cap * 2u : 1024u;
+            uint64_t *nk = (uint64_t *)realloc(sg->keys,
+                                               nc * sizeof *nk);
+            uint32_t *np;
+            if (nk == NULL) {
+                sg->oom = 1;
+                return;
+            }
+            sg->keys = nk;
+            np = (uint32_t *)realloc(sg->poss, nc * sizeof *np);
+            if (np == NULL) {
+                sg->oom = 1;
+                return;
+            }
+            sg->poss = np;
+            sg->cap = nc;
+        }
+        sg->poss[sg->cnt] = (uint32_t)p;
+        sg->keys[sg->cnt] = key;
+        sg->cnt++;
+    }
+}
+static void *lzmesh_fxfar_thread(void *arg) {
+    lzmesh_fxfar_scan_seg((struct lzmesh_fxfar_seg *)arg);
+    return NULL;
+}
+
 /* HELDOUT FARREPEAT (cls=8): content-defined distant-repeat detector.
  * Chunked cls0 prime covers only the preceding chunk (2-4MiB), so
  * verbatim repeats at lag >2MiB are invisible chunked (dist sweep:
@@ -4396,7 +4486,150 @@ static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
  * they are truly scattered), 0 = no evidence.
  * Cost: O(n) rolling scan + sampled inserts, only on the cls0
  * fallthrough path (periodic/long-period/pool/long-repeat miss). */
+/* FXLARGE wrapper: parallel collection + sequential-state merge
+ * for n >= 8MiB (below that the sequential scan costs <15ms and
+ * thread spawn would dominate); LZMESH_FXL_FARSEQ=1 forces the
+ * sequential scan (parity testing). Verdict identical to
+ * lzmesh_mt_far_repeat_seq by construction (see segment doc). */
+static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n);
 static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
+    enum { WIN = 32 };
+    struct lzmesh_fxfar_seg segs[8];
+    pthread_t th[8];
+    int spawned[8];
+    size_t tsize = 65536u, tmask, ins = 0u, run = 0u, run_lag = 0u;
+    size_t run_first = 0u, run_donor = 0u;
+    uint64_t *thash;
+    uint32_t *tpos;
+    int workers, s, cand = 0, verdict;
+    if (src == NULL || n < ((size_t)(2u << 20) + (size_t)WIN))
+        return 0;
+    if (n < (size_t)(8u << 20)
+        || lzmesh_mt_env_u64("LZMESH_FXL_FARSEQ") == 1u)
+        return lzmesh_mt_far_repeat_seq(src, n);
+    workers = lzmesh_mt_perf_workers();
+    if (workers > 8)
+        workers = 8;
+    if (workers > (int)(n >> 20))
+        workers = (int)(n >> 20);
+    if (workers < 2)
+        return lzmesh_mt_far_repeat_seq(src, n);
+    memset(segs, 0, sizeof segs);
+    memset(spawned, 0, sizeof spawned);
+    for (s = 0; s < workers; s++) {
+        segs[s].src = src;
+        segs[s].lo = 1u + (n - (size_t)WIN) * (size_t)s
+            / (size_t)workers;
+        segs[s].hi = 1u + (n - (size_t)WIN) * (size_t)(s + 1)
+            / (size_t)workers;
+    }
+    for (s = 0; s < workers; s++) {
+        if (pthread_create(&th[s], NULL, lzmesh_fxfar_thread,
+                           &segs[s]) == 0)
+            spawned[s] = 1;
+    }
+    for (s = 0; s < workers; s++) {
+        if (spawned[s])
+            pthread_join(th[s], NULL);
+        else
+            lzmesh_fxfar_scan_seg(&segs[s]);
+    }
+    for (s = 0; s < workers; s++) {
+        if (segs[s].oom) {
+            int s2;
+            for (s2 = 0; s2 < workers; s2++) {
+                free(segs[s2].keys);
+                free(segs[s2].poss);
+            }
+            return lzmesh_mt_far_repeat_seq(src, n);
+        }
+    }
+    while (tsize < (n / 1024u) * 4u && tsize < (size_t)(1u << 20))
+        tsize <<= 1u;
+    tmask = tsize - 1u;
+    thash = (uint64_t *)calloc(tsize, sizeof *thash);
+    tpos = (uint32_t *)calloc(tsize, sizeof *tpos);
+    if (thash == NULL || tpos == NULL) {
+        int s2;
+        free(thash);
+        free(tpos);
+        for (s2 = 0; s2 < workers; s2++) {
+            free(segs[s2].keys);
+            free(segs[s2].poss);
+        }
+        return lzmesh_mt_far_repeat_seq(src, n);
+    }
+    verdict = -1; /* -1 = merge exhausted events without fire */
+    for (s = 0; s < workers && verdict < 0; s++) {
+        size_t ei;
+        for (ei = 0u; ei < segs[s].cnt; ei++) {
+            size_t pos = (size_t)segs[s].poss[ei];
+            uint64_t key = segs[s].keys[ei];
+            size_t slot;
+            if (key == 0u) { /* ineligible sample breaks runs */
+                run = 0u;
+                continue;
+            }
+            slot = (size_t)((key >> 32) ^ key) & tmask;
+            for (;;) {
+                uint64_t cur = thash[slot];
+                if (cur == 0u) {
+                    if (ins >= tsize - 1u) { /* table full: stop */
+                        verdict = cand ? 2 : 0;
+                        break;
+                    }
+                    thash[slot] = key;
+                    tpos[slot] = (uint32_t)pos;
+                    ins++;
+                    run = 0u;
+                    break;
+                }
+                if (cur == key) {
+                    size_t p0 = (size_t)tpos[slot];
+                    size_t dist = pos - p0;
+                    if (dist > (size_t)(2u << 20)
+                        && memcmp(src + p0, src + pos, (size_t)WIN) == 0) {
+                        if (run > 0u && dist == run_lag) {
+                            if (run == 2u
+                                && memcmp(src + run_donor, src + run_first,
+                                          (pos + (size_t)WIN) - run_first) != 0) {
+                                cand = 1;
+                                run = 1u;
+                                run_first = pos;
+                                run_donor = p0;
+                            } else {
+                                run++;
+                            }
+                        } else {
+                            run = 1u;
+                            run_lag = dist;
+                            run_first = pos;
+                            run_donor = p0;
+                        }
+                        if (run >= 3u)
+                            verdict = 1;
+                    } else {
+                        run = 0u;
+                    }
+                    break;
+                }
+                slot = (slot + 1u) & tmask;
+            }
+            if (verdict >= 0)
+                break;
+        }
+    }
+    if (verdict < 0)
+        verdict = cand ? 2 : 0;
+    free(thash);
+    free(tpos);
+    for (s = 0; s < workers; s++) {
+        free(segs[s].keys);
+        free(segs[s].poss);
+    }
+    return verdict;
+}
+static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n) {
     enum { WIN = 32 };
     size_t tsize = 65536u, tmask, i, ins = 0u;
     uint64_t *thash;
