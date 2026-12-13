@@ -1,162 +1,210 @@
-# PARSEGAP — 23 held-out whole-stream parse micro-gaps: 23 -> 15 (8 fixed, 15 evidenced NO-GO)
+# routes2 — keep-best cap/alloc (R2-5), streaming-vs-buffer (R2-6), cls=8 adversarial (R2-9), determinism (R2-13), stitch gcd (R2-15)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/parsegap/wt/r`, branch
-  `lanes/parsegap` off `56753fef4`. Scratch: `.../parsegap/tmp-api-tmp/work/`
-  (bed `corpus23/`, `manifest23.tsv`, streams/tokens, drivers).
-- Harness: evidence `batch_driver` (`perfharness1-src/batch_driver.c`) built
-  from WT sources, `dual --full` vs live Apple libcompression.
-- Token tooling: scratch `tokdump` = forced-generic copy of `lzmesh_dec.c`
-  (fast/eq replay legs disabled; decode output verified byte-identical per
-  stream) dumping `BLK/TOK blk,ti,pos,lit,len,dist,sel`. Block framing by
-  Python parser over container (RAW ds / COMP ds,bo,fo + footer
-  modes,cnt[tok,len,lit,dist]).
+Base tip `2e243bed8` (lanes/routes2). All harnesses/generators in scratch
+(`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/routes2/tmp-api-tmp/work/`):
+deterministic xorshift generators, PROT_NONE guard-page dst (dst+cap on a
+page boundary), Apple oracle via dlopen `libcompression` (same plumbing as
+`abench.c`), link-time malloc/calloc/realloc counter (DYLD_INSERT_LIBRARIES
+does not interpose this two-level-namespace binary — verified: count stays 0
+even with `DYLD_FORCE_FLAT_NAMESPACE=1`; the linked shim counts exnull
+control calls, so it is sensitive), leg-size instrumented copy of enc.c
+(scratch only), detector/stitch replicas copied from source.
 
-## Result (numbers first)
+Commits: `8ccdf7efc` R2-5 cap rule, `a8e56d9c1` R2-6 streaming parity,
+`8ed78d41d` R2-9 span verify, `7d0f5c2b6` R2-9 cls=10 candidate keep-best,
+`4f000476d` R2-15 gcd-leg keep-best, `bdfae8def` R2-5 oversize guard.
 
-- Bed rebuilt from heldout-REPORT system paths (22 files, 23 pinned cells):
-  pre-fix plen/alen reproduce the heldout table **exactly** on all 23 cells,
-  breaks 0. Post-fix: **viols 23 -> 15, new viols 0** (8 cells fixed below).
-- Gates on final tree (`cd1f52b85`): census2 **564 cells viols 0**
-  (plen diffs vs tip: 2 cells, both shrink, all <= Apple); `make test`
-  **ROOT-TEST-GREEN**; ASan+UBSan bed-23 clean, plen identical.
-- Perf: interleaved ABBA census2 `port_enc` (6 rounds/side): tip median
-  8.081s vs final 8.188s = **+1.3%** (gate <=2%). Periodic ABBA at parity
-  (span gate excludes >=2MiB tiles by construction; 1MiB+64MiB pair
-  medians 52.2ms vs 52.3ms).
+## 1. R2-5 keep-best cap/alloc — FIXED (cap), CLEAN (alloc)
 
-## Per-cell divergence table (token-diff first divergence, pre-fix streams)
+Cells: near-raw (plen>85% n) at n = 255KiB, 256KiB−1, 256KiB, 300KiB,
+2MiB−1, 2MiB; stock-wins and candidate-wins kinds where findable by seed
+search (12 cells; 2MiB−1 stock-wins + 2MiB candidate-wins added manually,
+2MiB candidate-wins only at 77% plen — noted). Leg sizes from the
+instrumented build; caps {min−1, min, max−1, max}, PROT_NONE-guarded dst.
 
-Class key: SCHED block-cut/split (tokens identical to a block boundary,
-cut position differs); SPAN span-insert cap; LAZY port defers 1 lit (or
-steps 1 into match) and takes longer, Apple takes immediately; EXTRA port
-takes longer/farther match Apple skips or takes shorter/nearer; TIE same
-lit/len, dist differs; LEN2 len-2 REP take timing.
+Baseline (pre-fix, saved `item1_baseline.json`): cap-fail on the larger
+(stock) leg aborted the smaller-leg success in **every** candidate-wins
+cell (`w!=0` gates in encode_whole keep-best blocks skipped candidates
+when stock returned 0 at tight cap), and cap==max returned 0 in all
+stock-wins cells (stock working-room decline, again blocking the exact
+stock success).
 
-| cell | lvl | delta | first divergence (port vs Apple) | class | disposition |
-|---|---|---|---|---|---|
-| archive-WhichPoints--Archive.zip | e05 | +1645 | identical to idx653; blk0 cut 37800 vs 40512 | SCHED | FIXED kbzip |
-| archive-Archive1.zip | e05 | +273 | pos322927 lit39315 vs 39319 len2 REP0 (take 4B early) | LEN2 | FIXED kbzip |
-| font-SFCompact.ttf | e09 | +240 | pos11686 lit2 len3 d4 REP vs lit1 len4 d1 run | LAZY | OPEN C-LAZY |
-| image-_default_preroll...png | e09 | +140 | pos155746 len5 d70 vs len7 d7600 (brute best len7) | EXTRA(missed) | OPEN C-OCC |
-| macho-curl | e01 | +127 | pos254580 len67 d2308 vs len35 d101 (both brute-valid) | SPAN | FIXED span |
-| font-Monaco.ttf | e09 | +57 | pos22377 lit1 len5 d20134 vs lit3 len2 REP (sole len5 skipped by Apple) | EXTRA | OPEN C-EXTRA |
-| font-SFNSItalic.ttf | e09 | +39 | pos1647 lit1 len9 d258 vs len5 d227 | LAZY | OPEN C-LAZY |
-| font-SFCompactItalic.ttf | e09 | +31 | pos64951 len7 d4096 vs len5 d156 | EXTRA | OPEN C-EXTRA |
-| archive-WhichPoints--Archive.zip | e00 | +22 | blk4 ds19775 vs 29425 (tok-identical prefix) | SCHED-e00 | OPEN NO-GO |
-| archive-part3_compress.zip | e05 | +22 | identical to idx35; blk0 cut 13721 vs 16604 | SCHED | FIXED small-kb |
-| doc-test_file_eintr.py | e09 | +8 | pos1021 len4 d2 vs len3 d24 | EXTRA | OPEN C-EXTRA |
-| font-Apple Braille Pinpoint 8 Dot.ttf | e09 | +6 | pos29842 lit1 len8 vs len5 (brute len28 missed by both) | LAZY | FIXED small-kb |
-| font-NewYork.ttf | e09 | +4 | pos6649 lit1 len5 d300 vs len4 d6078 | LAZY | OPEN C-LAZY |
-| font-SFNSMonoItalic.ttf | e09 | +4 | pos34194 lit5 len12 vs lit4 len13, same dist6745 | LAZY | OPEN C-LAZY |
-| macho-networkQuality | e09 | +3 | pos44175 lit1 len5 d7441 vs lit2 len4 d50 | EXTRA | OPEN C-EXTRA |
-| macho-pax | e09 | +2 | pos17860 lit1 len7 d120 vs len3 d15 | LAZY | OPEN C-LAZY |
-| macho-trimforce | e01 | +2 | pos72477 len67 d2308 vs len35 d101 (curl pattern, span-invariant) | EXTRA | FIXED small-kb |
-| doc-audiotests.py | e09 | +2 | pos583 len3 d3 vs d354 (sole candidates) | TIE | OPEN C-TIE |
-| archive-part1_core.zip | e05 | +2 | pos16853 lit3534 len20 vs lit3533 len21, same d20379 | LAZY | FIXED small-kb |
-| font-Apple Braille Pinpoint 6 Dot.ttf | e09 | +2 | pos104670 lit1 len8 vs len5 | LAZY | FIXED small-kb |
-| font-SFNSMono.ttf | e09 | +2 | pos45592 lit1 len5 d10948 vs len3 d615 | EXTRA | OPEN C-EXTRA |
-| macho-ul | e09 | +1 | pos22420 lit1 len7 d12 vs len3 d7 | LAZY | OPEN C-LAZY |
-| doc-test_pkgutil.py | e09 | +1 | pos161 len6 d7 vs d18 | TIE | OPEN C-TIE |
+Fix (`8ccdf7efc`): `lzmesh_kb_stock_retry` — at tight caps (stock 0, or
+dst_capacity < capacity-independent tmp size) re-encode stock into the
+leg tmp buffer and copy back iff it fits and is no larger; candidate
+copy admits on `w==0` in run/small/near-raw/pool blocks and in the
+cls=8/cls=9 dispatch legs. Post-fix, all 12 cells × 4 caps:
 
-Modes match at every first-divergence block; schedules (ds) diverge only
-from the first token/cut divergence onward. Level matrix (port sizes at
-e00/e01/e05/e09 vs Apple same-level): keep-best across levels fixes 9/23
-cells by size alone (WhichPoints e05/e00, Archive1, curl, part3, part1,
-trimforce, Braille8, Braille6); the 14 remaining e09 cells are min-at-e09
-(already port's smallest level) — no cross-level candidate passes.
+| cap | port return | Apple at same cap |
+|---|---|---|
+| min−1 | 0 (12/12) | 0 (12/12) |
+| min | min_leg (12/12), sha == big-cap sha | 0 or alen>min |
+| max−1 | min_leg (12/12) | 0 or alen (≥port) |
+| max | min_leg (12/12) | 0 or alen (≥port) |
 
-## Fixes shipped (port/src/lzmesh_enc.c only, 4 commits)
+No guard faults (48/48 runs rc=0); port success bytes are
+capacity-independent for cap ≥ min (Apple convention analogue);
+where Apple succeeds at cap, port ret ≤ Apple ret in every row.
 
-1. `62de0d8fe` **Route-gated loose span (curl-e01).** In
-   `lzmesh_encode_whole`: TLS `lzmesh_span_loose=1` for the stock leg only
-   when bare==1, !in_chunked, n<2MiB, !lzmesh_mt_periodic. Loose variant
-   changed only curl on the bed (226894->226546<=226767); census2 plen
-   diffs 0. Periodic protection: >=2MiB excludes the cls=2 64MiB tile
-   routes (which call the memo leg directly, never this TLS — capgate
-   precedent); ABBA pair (per64k-1MiB gated-on + per64k-64MiB gated-off)
-   medians at parity. Ungated loose = 2.4-3.4x periodic (E09CAPGATE).
-2. `c8f0b86c1` + `cd1f52b85` **Small-input keep-best [20KiB,256KiB).**
-   Bare 1/5/9, non-periodic: other COMP levels' stock whole encodes,
-   strictly-smaller wins (E05SCHED/POOLFRAGXL pattern). Fixes part3
-   (e09 cand 20341), part1 (20064), Braille8/6 (e01 cand 14406/14386),
-   trimforce (e09 cand 8944). All shape detectors read 0 on these files
-   (probe_det), so the size band is the gate. Floor fitted by perf:
-   4KiB floor cost +194% on the <256KiB census subset (+14% total ABBA,
-   FAIL); 20KiB floor (bed evidence starts 21527B; census gen rows top
-   at 16385B) brings census total to +1.3% with bed fixes retained.
-   Scratch query bumped to max-of-levels bounds in-band (strict-mode
-   identity: ramapi t_strict_undersized failed without it, green with).
-3. `13a14a324` **e05 near-raw keep-best [256KiB,2MiB), plen>85%n.**
-   e09 candidate only. Fixes WhichPoints e05 (1239809<=1240992) and
-   Archive1 e05 (847880<=847953). Blanket <2MiB keep-best measured
-   +2.9% census ABBA (FAIL); ratio gate ABBA at parity (v5 vs kbzip
-   medians 9.555s vs 9.544s), census plen diffs 0 vs prior config
-   (fires only on random-class cells whose candidate never wins).
+Alloc: 22 cells (12 cap cells + poolkb e01/e05, cls9 e09, cls8 e05/e09,
+smallkb e01/e05/e09, loose e01, runkb) × entries {exnull control,
+exscratch@query, strict@query}: scratch entries **shim=0, ws
+fb_delta=0, ret/sha identical** to exnull in 22/22; exnull control
+shim 33…802 (sensitive). Second-leg buffers are ws-macro-routed and the
+existing query already covers them (poolwin term + intercepts) — no
+bound amendment needed. Strict at cap==min identical 12/12.
+One regression found by make test and fixed (`bdfae8def`): oversize
+claims relied on the old `w!=0` gate order to skip src probes;
+`lzmesh_encode_whole` now refuses `src_size > LZMESH_U1_DS_MAX` up
+front (api_contract oversize segfault → 227 pass under ASan).
 
-## Gates (final tree)
+## 2. R2-6 streaming vs buffer — FIXED (parity), residuals documented
 
-- Heldout bed (pinned 23, `--full`): **viols 23 -> 15**, breaks 0, changed
-  cells exactly the 8 fixed (listed above), 0 new viols.
-- Census2 (adapted run_census2.py, ROOT->scratch, inputs reused):
-  **564 cells, viols 0, dual/full clean**; plen diffs vs tip 56753fef4:
-  **2 cells** — vec-aae01big-s18n65536 e05 37933->33090, e09 37876->33090
-  (both <= Apple by >=4963B); grew 0.
-- `make test`: **ROOT-TEST-GREEN** (BUILDDIR in scratch; includes
-  ramapi strict-identity + shape pins).
-- ASan+UBSan (`batch_driver` bed-23 `--full`): rc=0, 0 sanitizer reports,
-  plen identical to O2 build.
-- Perf: ABBA above (+1.3% <= 2% gate). Bench corpus unaffected in size
-  (keep-best only shrinks); no bench rerun (gate is census legs per brief).
+Cells: cls=8 far-repeats (lags 3MiB+37…12MiB+37, 32KiB donor, 16MiB,
+e05/e09; isolated 4KiB donor@8MiB), keep-best small (100KiB e01/e05/e09),
+near-raw (300KiB/1MiB e05), loose-span e01 (`/usr/bin/curl`, reproduces
+226546 ≤ Apple 226767). Streaming: 4KiB feeds, big-dst and
+drain-limited (64KiB dst chunk = mid-stream flush) variants — **flush ==
+big-dst size/sha on every cell** (feed invariance holds). Buffer trace
+via `LZMESH_R11_TIME=1` (cls=8); streaming has no R11CLS (by design).
 
-## Residual open cells (15) — NO-GO evidence per cluster
+Baseline: every cls=8 streaming cell exceeded Apple (donor lost beyond
+the MT prime cap (≤4MiB) and slot survival in segment-sized finder
+tables); W=256KiB keep-best/loose cells exceeded Apple by segment
+boundaries.
 
-- **C-LAZY (6): SFCompact, SFNSItalic, NewYork, SFNSMonoItalic, pax, ul.**
-  Port's +1 peek finds a longer match and defers; Apple takes cur. Sb-duel
-  margin variants (t4_sb_win -4 -> -12/-16, both twins via single helper):
-  **0 cells fixed, every e09 cell worse** (SFNSItalic +39 -> +1458/+1951).
-  The duel constant is measured-exact on prior s-beds (T4: 397/397
-  agree-chals, 1254/1254 agree-directs); divergence is challenger
-  *presence* (peek-slot occupant after the pre-store), not the duel.
-  No gated-safe constant fix exists. NO-GO.
-- **C-EXTRA (5): Monaco, SFCompactItalic, eintr, networkQuality, SFNSMono**
-  (+ preroll C-OCC below). Port's slot-best picks the longest candidate
-  across h-slots; Apple picks a shorter/nearer one (or skips a far len5).
-  Direct-leg h1 diff-key guard extension (alphaE09 span piece applied to
-  `lzmesh_i5_direct` fast+tail h1 stores): **0 fixed, 9 cells worsened**
-  (SFCompact +240 -> +1170). Occupant-selection rule correction needs
-  per-site store-log traces + FULL-bed validation (alpha-lane method);
-  no variant probed here is gated-safe. NO-GO.
-- **C-TIE (2): audiotests, pkgutil.** Same lit/len, dist differs — pure
-  store-history occupant divergence (h3 slot). P23-MIRROR dropped the
-  direct3/flood gates (comment in source); recovering them from git
-  history (ee4c38fff) with FULL-bed proof is a separate lane. NO-GO here.
-- **C-OCC (1): preroll.** Port misses the brute-best len7@d7600 (takes
-  len5@d70): candidate evicted/not retained in port's finder. Same
-  store-history family as C-TIE. NO-GO here.
-- **C-SCHED-e00 (1): WhichPoints e00 +22.** u36m block-split divergence
-  (blk4 19775 vs 29425). e00 keep-best *would* fix size-wise (1239809)
-  but is measured NO-GO: breaks `make test` pin (comp-roundtrip Le00
-  n=264 outlen 23 vs want 27) and rewrites 45 census e00 cells' bytes
-  (selector semantics; POOLFRAGXL bare0-exclusion precedent). Parse-rule
-  fix in the u36m cut eval not evidenced (single cell, +22B). NO-GO.
+Fix (`a8e56d9c1`, streaming-only gating, buffer bytes untouched):
+segment prime = full retained window (e00 keeps driver cap), finder
+tables sized by virtual span + sampled distant prime inserts
+(recent 256KiB full) under `lzmesh_stream_prime_fast`, segment-local
+keep-best/loose-span parity legs mirroring encode_whole bands
+(incl. RAW-declined-seg e09 candidate mirroring the cls=8 e05 leg),
+and a **latent history-roll bug fixed**: the roll kept the *oldest*
+history bytes instead of the newest (only the tail was ever read
+before; full-window prime exposed stale bytes → invalid streams,
+caught by roundtrip checks: W8 lag12M was BAD before, OK after).
 
-Root-cause honesty: the 15 residuals are the alphaE09-report residual
-family — sites where port's flood/direct-leg stores retain different
-occupants than Apple's, flipping a handful of lazy/candidate decisions
-per file (+1..+240B). They are not routing, span-cap (22/23 rejected in
-heldout lane; curl confirmed+fixed here), MT, or table-selection defects:
-modes match, prefix tokens match to the first divergence, and cross-level
-keep-best has no passing candidate (min-at-level). Closing them needs
-gate-recovery for the dropped P23-MIRROR store gates validated on a
-FULL bed — scoped as follow-up, not guess-shipped here.
+Post-fix (all roundtrips OK, `rt` mode):
 
-## Files changed
+| cell class | W=32MiB stream vs Apple | W=8MiB | W=256KiB |
+|---|---|---|---|
+| cls8 lags 3M…8M+4K (e05/e09) | ≤ Apple (10/10) | ≤ Apple (10/10) | donor lost (window) |
+| cls8 lag 12MiB+37 | ≤ Apple | RAW loss (lag>W, documented) | RAW loss |
+| donor4K@8MiB | ≤ Apple | ≤ Apple | loss (window) |
+| smallkb 100KiB | = buffer ≤ Apple | — | = buffer |
+| nearraw 300K e05 | = buffer | — | +48B over Apple (boundary framing) |
+| nearraw 1MiB e05 | = buffer | — | +6950B over Apple (4 segs) |
+| curl e01 loose | = buffer 226546 | — | +2375B over Apple (segment framing) |
 
-- `port/src/lzmesh_enc.c` only:
-  `62de0d8fe` span gate, `c8f0b86c1` small keep-best + query bump,
-  `13a14a324` e05 near-raw keep-best, `cd1f52b85` 20KiB floor.
-- No decoder/API/test/pin changes. Scratch harness/results under
-  `.../parsegap/tmp-api-tmp/work/` (`corpus23/`, `tokdump*`, `firstdiff.py`,
-  `parse_blocks.py`, `results`: repro23/v6_23/v7_23, census_*, ABBA logs).
+Residuals: W=256KiB (minimum window) excesses are per-segment framing
+overhead — inherent to bounded segmentation (docs/API.md already
+quantifies 5.4× periodic at W=256KiB); `nearrawkb-1MiB-e09` at W=32MiB
+stream == buffer > Apple by 135B is a pre-existing whole-stream e09
+gap cell, not streaming-specific. Lag > W losses remain documented
+window semantics (REFUSE_FAR_LOSS flag covers refusal).
 
-PARSEGAPDONE viols=23->15 fixes=span+smallkb+kbzip gates=census2-0/maketest/ASan/perf+1.3%
+## 3. R2-9 cls=8 adversarial — FIXED (detector), residuals documented
+
+30 cells/family (15 seeds × e05+e09, n=8MiB), comparators: forced
+chunked (`LZMESH_MT_CHUNK=2MiB`), forced whole (`LZMESH_MT_DISABLE=1`),
+route via R11CLS, replica detector stats. Families: (a) sample-aligned
+fake (flips only at bytes covered by no sampled window — sampled
+windows repeat verbatim at lag 4MiB+37, unsampled differ every ~256B),
+(b) phase-offset true repeats (lags 3MiB/4MiB/5MiB +37…+45, 32KiB),
+(c) boundary (D=2MiB run≈3, D=2MiB+1 run≤2, D=2MiB+1 run≥3,
+replica-selected seeds), (d) per-period mutation (1 flip/4096B in copy).
+
+Baseline vs post-fix (span-verify `8ed78d41d` + cls=10 `7d0f5c2b6`):
+
+| family | intent (base→now) | size≤chunked | time≤1.2×whole-forced |
+|---|---|---|---|
+| (a) fake | 30/30 fire → 28/30 cls≠8 (2 cells seed111: verified verbatim sub-span, maxrun 4) | 0 fails both | 20 fails → 28 fails (cls10 = whole+chunked legs, see below) |
+| (b) phase-true | 0 fails → 0 | 5 fails (e09) → 5 | 16–18 fails |
+| (c) D=2MiB / run2 | 0 → 0 | 0 → 0 | 0 → 0–1 |
+| (c) D+1 run3 | 0 → 0 | 5 fails (e09) → 5 | 6–7 fails |
+| (d) mut4096 | 0 → 0 | 0 → 0 | 16–18 fails |
+
+Fix: run-of-3 must pass a contiguous verbatim span check
+(donor vs copy, first hit → current hit+32B); span-failed runs record
+an unverified candidate → **cls=10 keep-best whole-vs-chunked**
+(min wins; whole leg byte-mirrors the cls=8 path). Pure-chunked on
+candidates was measured first and **rejected**: it introduces 3 census
+viols (fakefar chunked = Apple+31788; whole parse legitimately takes
+the ~255B inter-flip spans) — the census gate (viols=0) outranks the
+(a) time assert, which is mutually unsatisfiable with it on fakefar
+shapes (cls10 time = whole+chunked by construction).
+
+Residuals (documented, not fixed): (i) (b)/(c-run3) e09 whole exceeds
+primed chunked by 499…681B on 10 donor-at-0 cells — but def == Apple
+exactly on all 10 (release gate holds; chunked-forced beats Apple
+there by prime luck); (ii) time fails are inherent route costs —
+e09 whole+detector battery 1.2–1.35× detector-free whole, e05 cls8/
+cls10 = stock+e09-kb double encode (~3× stock-only) by design
+(cls8e05 leg exists for the heldout +18B Apple-gap cell);
+(iii) seed111 fake residual is a verified-verbatim fire (size-winning).
+
+## 4. R2-13 determinism — CLEAN
+
+19 cells: cls8 ×6, keep-best ×10 (small ×3, near-raw ×3, runkb,
+poolkb ×2, cls9), loose-span ×2, **forced exact tie** ×1
+(`nearraw,seed=10077,n=300000,p1=5,p2=60,p3=40`: stock==cand9==273886
+by seed search, bytes differ — public e05 sha ≠ e09 sha, tie keeps
+stock). Protocol: sha256 across `LZMESH_MT_WORKERS` {1,2,3,4,6,8} ×
+50 in-process repeats each, 4 busy-spinner load processes throughout.
+Result: **uniq=1 within every (cell,workers) run and identical sha
+across all workers, 19/19 cells** (DET-BAD []).
+
+## 5. R2-15 gcd boundaries — FIXED (predicate size), unit CLEAN
+
+Unit (exact-copy fold + dispatch clause in harness): gcd sets
+{1,2,4096,4097,0,0∪4096,4096∪8192,4097∪8194,{6,10,15},4096∪4098,
+∅,{12288,20480},{8192,12288},{4099},{2,4,4096},{3,6,9}} and predicate
+tuples (mean 849/850/994/995, gcd 0/1/2/4096/4097, levels 0/1/5/9):
+**27/27 OK** (incl. contains-0 identity fold, singleton gcd=lag,
+outer level!=0 guard).
+
+8 synthetics (+2 level variants): s1 tile4096/5% (cls2 mean907
+gcd4096 want1), s2 tile4097 (gcd4097 want0), s3 tile2048 (gcd2048
+want1), s4 tile65536 (want0), s5 tile4096/0.1% (mean997 want0),
+s6 tile4097/12% (cls3 preempts, want0), s7 singleton tile6MiB/16MiB
+(gcd6291456 want0), s8 tile8192 (want0). Route/gcd match expectations
+on all (s6 construction misses cls2 — screen fails at 12% flips →
+cls3 whole, documented).
+
+**Predicate bug found by size assert**: on want=1 synthetics the
+stitch route exceeded no-stitch whole — e05 +47…+1691B, e01
++45K…+304K (uniformly-noisy small-period tiles; sweep 4 periods ×
+5 flip rates × e01/e05). Fix (`4f000476d`): cls=2 gcd-leg stitch
+keep-best vs whole (whole first, stitch into tmp, min wins;
+`stitch_gcdleg` scoped to that clause only, env-forced stitch
+unchanged). Post-fix: want=1 cells ret == whole exactly where whole
+wins, stitch bytes preserved where stitch wins (−42B cell);
+size≤no-stitch tautological on this clause. s1c e09 (cls9, want0)
+ret = whole+3843B is the pre-existing cls9 memo-leg delta (≤Apple in
+census matrix), outside the stitch predicate.
+Strict/shim on gcd-leg cell: fb=0 and strict-identical; shim residual
+276 calls at workers=8 is pre-existing per-call stitch pthread_create
+libc internals (baseline 290 on tip code; workers=1 → shim 0) — no new
+escape class from keep-best (whole leg ws-carved on submitter thread).
+
+## Gates
+
+- **Census2-subset** (own regenerable 320-cell matrix, tip `2e243bed8`
+  vs new tree vs live Apple, dual-encode): tip-clean subset 309 cells,
+  **viols_new = 0**, diffs = 1 enumerated (tile4096 e01 gcd-leg:
+  1324034 → 1019565, Apple 1387225, ≤Apple). Full-matrix tip viols
+  (pre-existing residual classes) = 11, unchanged set.
+  (The evidence-repo 564-cell bed/batch_driver is not in this WT;
+  subset logic mirrors the gate: tip≤Apple cells must stay ≤Apple
+  with diffs enumerated.)
+- **make test**: `ROOT-TEST-GREEN` rc=0 (60-file unit suite incl.
+  new `t_stream_farprime` pins + CLI smoke).
+- **ASan spot**: probe ASan/UBSan build over cap-tight (min/min−1,
+  plain+strict), cls8/cls9/cls10/gcdleg/loose encodings, streaming
+  roundtrips (incl. flush variant) — all clean; `test_api_contract`
+  under ASan 227 pass 0 fail. (Initial ASan run caught the R2-5
+  oversize regression above, fixed in `bdfae8def`.)
+
+No merge/push. Scratch artifacts under
+`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/routes2/tmp-api-tmp/work/`
+(probe sources, drivers `item1.py…item5.py`, `census.py`, results JSON).
