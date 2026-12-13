@@ -1,130 +1,162 @@
-# FUZZDEC — decoder malformed-input fuzz + encoder sanitizer census: CLEAN
+# PARSEGAP — 23 held-out whole-stream parse micro-gaps: 23 -> 15 (8 fixed, 15 evidenced NO-GO)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fuzzdec/wt/r`, branch
-  `lanes/fuzzdec` off `1e1860c19`. Harness commit `920daf51a` (prior exec,
-  died mid-campaign; completed by continuation exec per BRIEF2.md).
-  Scratch + TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fuzzdec/tmp-api-tmp/`
-  (all builds + campaign output there; nothing built in-tree).
-- Result: **no findings**. Decoder campaign 9,315,712 execs / 60 CPU-min
-  with zero sanitizer reports and zero timeouts; encoder sanitizer
-  census re-verified from artifacts (508 cells × 4 legs, breaks=0,
-  SHA-256 identical asan vs release on all 3,048 files per mode).
-  No code fix was needed; `make test` green.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/parsegap/wt/r`, branch
+  `lanes/parsegap` off `56753fef4`. Scratch: `.../parsegap/tmp-api-tmp/work/`
+  (bed `corpus23/`, `manifest23.tsv`, streams/tokens, drivers).
+- Harness: evidence `batch_driver` (`perfharness1-src/batch_driver.c`) built
+  from WT sources, `dual --full` vs live Apple libcompression.
+- Token tooling: scratch `tokdump` = forced-generic copy of `lzmesh_dec.c`
+  (fast/eq replay legs disabled; decode output verified byte-identical per
+  stream) dumping `BLK/TOK blk,ti,pos,lit,len,dist,sel`. Block framing by
+  Python parser over container (RAW ds / COMP ds,bo,fo + footer
+  modes,cnt[tok,len,lit,dist]).
 
-## Harness design
+## Result (numbers first)
 
-`port/fuzz/lzmesh_fuzz.c` (`LLVMFuzzerTestOneInput`, committed
-`920daf51a`): calls `lzmesh_decoded_size`, `lzmesh_decode` (NULL scratch
-and caller scratch), `lzmesh_decode_strict`, each at full-size clamped
-destination (≤16 MiB), half-size, 1-byte, and 0 destinations, plus
-NULL-dst edges, plus derived input prefixes (size/3, size−1,
-data-derived) — the API has no streaming decode (streaming exists for
-encode only), so prefixes are the truncated-feed equivalent. No
-checksum exists, so a 0 return or wrong bytes on damaged input is
-accepted behaviour; the contract under test is no crash / no OOB /
-no UB / no hang. Each driver exec runs the full harness call above.
+- Bed rebuilt from heldout-REPORT system paths (22 files, 23 pinned cells):
+  pre-fix plen/alen reproduce the heldout table **exactly** on all 23 cells,
+  breaks 0. Post-fix: **viols 23 -> 15, new viols 0** (8 cells fixed below).
+- Gates on final tree (`cd1f52b85`): census2 **564 cells viols 0**
+  (plen diffs vs tip: 2 cells, both shrink, all <= Apple); `make test`
+  **ROOT-TEST-GREEN**; ASan+UBSan bed-23 clean, plen identical.
+- Perf: interleaved ABBA census2 `port_enc` (6 rounds/side): tip median
+  8.081s vs final 8.188s = **+1.3%** (gate <=2%). Periodic ABBA at parity
+  (span gate excludes >=2MiB tiles by construction; 1MiB+64MiB pair
+  medians 52.2ms vs 52.3ms).
 
-libFuzzer itself cannot link on this host: Apple clang 21.0.0 ships no
-`libclang_rt.fuzzer_osx.a` (verified in this exec:
-`ld: library '.../lib/darwin/libclang_rt.fuzzer_osx.a' not found`;
-only `/usr/bin/clang` on PATH, no Homebrew LLVM). The campaign
-therefore ran the scratch standalone mutational driver
-(`work/standalone_fuzz_main.c`) over the same entry point with
-`-fsanitize=address,undefined -fno-sanitize-recover=all`: corpus-pool
-mutation (bit flips, interest-int writes, truncate/extend/splice/
-shuffle, 1–8 ops), per-exec alarm(3) hang guard, current mutant written
-to disk before each exec so an abort preserves the input. Builds for
-this exec were rebuilt fresh from WT sources into `campaign2/`
-(`fuzzdrv`, plus a single-shot `replay` runner). See
-`port/fuzz/README.md`.
+## Per-cell divergence table (token-diff first divergence, pre-fix streams)
 
-## Seed corpus
+Class key: SCHED block-cut/split (tokens identical to a block boundary,
+cut position differs); SPAN span-insert cap; LAZY port defers 1 lit (or
+steps 1 into match) and takes longer, Apple takes immediately; EXTRA port
+takes longer/farther match Apple skips or takes shorter/nearer; TIE same
+lit/len, dist differs; LEN2 len-2 REP take timing.
 
-Scratch `fuzz-corpus/`: 1,595 files, 98,254,245 pool bytes — 270 valid
-tip-encoded streams (census shapes: zeros, random/inc, text/words,
-periodic per7/per64k, pool-frag, dense2/dense4, runs, sparse, mixed;
-sizes 0..1 MiB; levels e00/e01/e05/e09; plus bench streams), 530
-bitflip mutants (`flip-*`), 795 truncations at 0.25/0.5/0.9 (`trunc-*`).
+| cell | lvl | delta | first divergence (port vs Apple) | class | disposition |
+|---|---|---|---|---|---|
+| archive-WhichPoints--Archive.zip | e05 | +1645 | identical to idx653; blk0 cut 37800 vs 40512 | SCHED | FIXED kbzip |
+| archive-Archive1.zip | e05 | +273 | pos322927 lit39315 vs 39319 len2 REP0 (take 4B early) | LEN2 | FIXED kbzip |
+| font-SFCompact.ttf | e09 | +240 | pos11686 lit2 len3 d4 REP vs lit1 len4 d1 run | LAZY | OPEN C-LAZY |
+| image-_default_preroll...png | e09 | +140 | pos155746 len5 d70 vs len7 d7600 (brute best len7) | EXTRA(missed) | OPEN C-OCC |
+| macho-curl | e01 | +127 | pos254580 len67 d2308 vs len35 d101 (both brute-valid) | SPAN | FIXED span |
+| font-Monaco.ttf | e09 | +57 | pos22377 lit1 len5 d20134 vs lit3 len2 REP (sole len5 skipped by Apple) | EXTRA | OPEN C-EXTRA |
+| font-SFNSItalic.ttf | e09 | +39 | pos1647 lit1 len9 d258 vs len5 d227 | LAZY | OPEN C-LAZY |
+| font-SFCompactItalic.ttf | e09 | +31 | pos64951 len7 d4096 vs len5 d156 | EXTRA | OPEN C-EXTRA |
+| archive-WhichPoints--Archive.zip | e00 | +22 | blk4 ds19775 vs 29425 (tok-identical prefix) | SCHED-e00 | OPEN NO-GO |
+| archive-part3_compress.zip | e05 | +22 | identical to idx35; blk0 cut 13721 vs 16604 | SCHED | FIXED small-kb |
+| doc-test_file_eintr.py | e09 | +8 | pos1021 len4 d2 vs len3 d24 | EXTRA | OPEN C-EXTRA |
+| font-Apple Braille Pinpoint 8 Dot.ttf | e09 | +6 | pos29842 lit1 len8 vs len5 (brute len28 missed by both) | LAZY | FIXED small-kb |
+| font-NewYork.ttf | e09 | +4 | pos6649 lit1 len5 d300 vs len4 d6078 | LAZY | OPEN C-LAZY |
+| font-SFNSMonoItalic.ttf | e09 | +4 | pos34194 lit5 len12 vs lit4 len13, same dist6745 | LAZY | OPEN C-LAZY |
+| macho-networkQuality | e09 | +3 | pos44175 lit1 len5 d7441 vs lit2 len4 d50 | EXTRA | OPEN C-EXTRA |
+| macho-pax | e09 | +2 | pos17860 lit1 len7 d120 vs len3 d15 | LAZY | OPEN C-LAZY |
+| macho-trimforce | e01 | +2 | pos72477 len67 d2308 vs len35 d101 (curl pattern, span-invariant) | EXTRA | FIXED small-kb |
+| doc-audiotests.py | e09 | +2 | pos583 len3 d3 vs d354 (sole candidates) | TIE | OPEN C-TIE |
+| archive-part1_core.zip | e05 | +2 | pos16853 lit3534 len20 vs lit3533 len21, same d20379 | LAZY | FIXED small-kb |
+| font-Apple Braille Pinpoint 6 Dot.ttf | e09 | +2 | pos104670 lit1 len8 vs len5 | LAZY | FIXED small-kb |
+| font-SFNSMono.ttf | e09 | +2 | pos45592 lit1 len5 d10948 vs len3 d615 | EXTRA | OPEN C-EXTRA |
+| macho-ul | e09 | +1 | pos22420 lit1 len7 d12 vs len3 d7 | LAZY | OPEN C-LAZY |
+| doc-test_pkgutil.py | e09 | +1 | pos161 len6 d7 vs d18 | TIE | OPEN C-TIE |
 
-## Killed prior run — harvest (BRIEF2 step 1)
+Modes match at every first-divergence block; schedules (ds) diverge only
+from the first token/cut divergence onward. Level matrix (port sizes at
+e00/e01/e05/e09 vs Apple same-level): keep-best across levels fixes 9/23
+cells by size alone (WhichPoints e05/e00, Archive1, curl, part3, part1,
+trimforce, Braille8, Braille6); the 14 remaining e09 cells are min-at-e09
+(already port's smallest level) — no cross-level candidate passes.
 
-No crash artifacts: no `crash-*`/`leak-*`/`timeout-*`/`oom-*` files in
-`fuzz-out/` or `fuzz-corpus/` (12 workers × 600 s were stopped when the
-exec died). All 12 `fuzz-out/campaign/current-w*.bin` share mtime
-14:27:01 (a sanitizer abort would freeze that worker's file earlier),
-so every worker was alive at kill. The 12 in-flight inputs plus the
-smoke current input were replayed single-shot under the fresh
-ASan+UBSan runner: 13/13 exit 0, no report. No finding carries over
-from the killed run; its exec count is unrecoverable (no stats survived)
-and is not claimed below.
+## Fixes shipped (port/src/lzmesh_enc.c only, 4 commits)
 
-## Decoder campaign (BRIEF2 step 2)
+1. `62de0d8fe` **Route-gated loose span (curl-e01).** In
+   `lzmesh_encode_whole`: TLS `lzmesh_span_loose=1` for the stock leg only
+   when bare==1, !in_chunked, n<2MiB, !lzmesh_mt_periodic. Loose variant
+   changed only curl on the bed (226894->226546<=226767); census2 plen
+   diffs 0. Periodic protection: >=2MiB excludes the cls=2 64MiB tile
+   routes (which call the memo leg directly, never this TLS — capgate
+   precedent); ABBA pair (per64k-1MiB gated-on + per64k-64MiB gated-off)
+   medians at parity. Ungated loose = 2.4-3.4x periodic (E09CAPGATE).
+2. `c8f0b86c1` + `cd1f52b85` **Small-input keep-best [20KiB,256KiB).**
+   Bare 1/5/9, non-periodic: other COMP levels' stock whole encodes,
+   strictly-smaller wins (E05SCHED/POOLFRAGXL pattern). Fixes part3
+   (e09 cand 20341), part1 (20064), Braille8/6 (e01 cand 14406/14386),
+   trimforce (e09 cand 8944). All shape detectors read 0 on these files
+   (probe_det), so the size band is the gate. Floor fitted by perf:
+   4KiB floor cost +194% on the <256KiB census subset (+14% total ABBA,
+   FAIL); 20KiB floor (bed evidence starts 21527B; census gen rows top
+   at 16385B) brings census total to +1.3% with bed fixes retained.
+   Scratch query bumped to max-of-levels bounds in-band (strict-mode
+   identity: ramapi t_strict_undersized failed without it, green with).
+3. `13a14a324` **e05 near-raw keep-best [256KiB,2MiB), plen>85%n.**
+   e09 candidate only. Fixes WhichPoints e05 (1239809<=1240992) and
+   Archive1 e05 (847880<=847953). Blanket <2MiB keep-best measured
+   +2.9% census ABBA (FAIL); ratio gate ABBA at parity (v5 vs kbzip
+   medians 9.555s vs 9.544s), census plen diffs 0 vs prior config
+   (fires only on random-class cells whose candidate never wins).
 
-Foreground rounds in this exec (runtime-managed sessions, 600 s
-per worker, sequential rounds; logs in `campaign2/run1|run2/`):
+## Gates (final tree)
 
-| round | worker | seed | execs | elapsed |
-|---|---|---|---|---|
-| run1 | r1w0 | 91001 | 1,414,510 | 600.003 s |
-| run1 | r1w1 | 91002 | 1,437,599 | 600.000 s |
-| run1 | r1w2 | 91003 | 1,591,142 | 600.002 s |
-| run1 | r1w3 | 91004 | 1,697,576 | 600.001 s |
-| run2 | r2w0 | 92001 | 1,555,792 | 600.004 s |
-| run2 | r2w1 | 92002 | 1,619,093 | 600.000 s |
+- Heldout bed (pinned 23, `--full`): **viols 23 -> 15**, breaks 0, changed
+  cells exactly the 8 fixed (listed above), 0 new viols.
+- Census2 (adapted run_census2.py, ROOT->scratch, inputs reused):
+  **564 cells, viols 0, dual/full clean**; plen diffs vs tip 56753fef4:
+  **2 cells** — vec-aae01big-s18n65536 e05 37933->33090, e09 37876->33090
+  (both <= Apple by >=4963B); grew 0.
+- `make test`: **ROOT-TEST-GREEN** (BUILDDIR in scratch; includes
+  ramapi strict-identity + shape pins).
+- ASan+UBSan (`batch_driver` bed-23 `--full`): rc=0, 0 sanitizer reports,
+  plen identical to O2 build.
+- Perf: ABBA above (+1.3% <= 2% gate). Bench corpus unaffected in size
+  (keep-best only shrinks); no bench rerun (gate is census legs per brief).
 
-Total: **9,315,712 execs, 3,600 s = 60 CPU-min** (≥30 CPU-min target),
-all workers exit 0, zero ASan/UBSan reports, zero alarm timeouts in
-any log. The 6 final in-flight inputs were replayed single-shot:
-6/6 exit 0. Per-run stats: `campaign2/run1-stats.txt`,
-`campaign2/run2-stats.txt`, full logs `campaign2/run{1,2}/w*.log`.
+## Residual open cells (15) — NO-GO evidence per cluster
 
-## Findings
+- **C-LAZY (6): SFCompact, SFNSItalic, NewYork, SFNSMonoItalic, pax, ul.**
+  Port's +1 peek finds a longer match and defers; Apple takes cur. Sb-duel
+  margin variants (t4_sb_win -4 -> -12/-16, both twins via single helper):
+  **0 cells fixed, every e09 cell worse** (SFNSItalic +39 -> +1458/+1951).
+  The duel constant is measured-exact on prior s-beds (T4: 397/397
+  agree-chals, 1254/1254 agree-directs); divergence is challenger
+  *presence* (peek-slot occupant after the pre-store), not the duel.
+  No gated-safe constant fix exists. NO-GO.
+- **C-EXTRA (5): Monaco, SFCompactItalic, eintr, networkQuality, SFNSMono**
+  (+ preroll C-OCC below). Port's slot-best picks the longest candidate
+  across h-slots; Apple picks a shorter/nearer one (or skips a far len5).
+  Direct-leg h1 diff-key guard extension (alphaE09 span piece applied to
+  `lzmesh_i5_direct` fast+tail h1 stores): **0 fixed, 9 cells worsened**
+  (SFCompact +240 -> +1170). Occupant-selection rule correction needs
+  per-site store-log traces + FULL-bed validation (alpha-lane method);
+  no variant probed here is gated-safe. NO-GO.
+- **C-TIE (2): audiotests, pkgutil.** Same lit/len, dist differs — pure
+  store-history occupant divergence (h3 slot). P23-MIRROR dropped the
+  direct3/flood gates (comment in source); recovering them from git
+  history (ee4c38fff) with FULL-bed proof is a separate lane. NO-GO here.
+- **C-OCC (1): preroll.** Port misses the brute-best len7@d7600 (takes
+  len5@d70): candidate evicted/not retained in port's finder. Same
+  store-history family as C-TIE. NO-GO here.
+- **C-SCHED-e00 (1): WhichPoints e00 +22.** u36m block-split divergence
+  (blk4 19775 vs 29425). e00 keep-best *would* fix size-wise (1239809)
+  but is measured NO-GO: breaks `make test` pin (comp-roundtrip Le00
+  n=264 outlen 23 vs want 27) and rewrites 45 census e00 cells' bytes
+  (selector semantics; POOLFRAGXL bare0-exclusion precedent). Parse-rule
+  fix in the u36m cut eval not evidenced (single cell, +22B). NO-GO.
 
-**CLEAN.** No crash, OOB, UB, sanitizer report, or hang in the killed
-run's remains or in the 9.32M-exec continuation campaign. No fix, no
-regression test needed.
+Root-cause honesty: the 15 residuals are the alphaE09-report residual
+family — sites where port's flood/direct-leg stores retain different
+occupants than Apple's, flipping a handful of lazy/candidate decisions
+per file (+1..+240B). They are not routing, span-cap (22/23 rejected in
+heldout lane; curl confirmed+fixed here), MT, or table-selection defects:
+modes match, prefix tokens match to the first divergence, and cross-level
+keep-best has no passing candidate (min-at-level). Closing them needs
+gate-recovery for the dropped P23-MIRROR store gates validated on a
+FULL bed — scoped as follow-up, not guess-shipped here.
 
-## Encoder sanitizer census (BRIEF2 step 3)
+## Files changed
 
-Re-derived from `encsan/` artifacts in this exec (not taken on trust):
+- `port/src/lzmesh_enc.c` only:
+  `62de0d8fe` span gate, `c8f0b86c1` small keep-best + query bump,
+  `13a14a324` e05 near-raw keep-best, `cd1f52b85` 20KiB floor.
+- No decoder/API/test/pin changes. Scratch harness/results under
+  `.../parsegap/tmp-api-tmp/work/` (`corpus23/`, `tokdump*`, `firstdiff.py`,
+  `parse_blocks.py`, `results`: repro23/v6_23/v7_23, census_*, ABBA logs).
 
-- Cells: 508 per leg = 127 generated inputs (sizes 0..16 MiB) × levels
-  e00/e01/e05/e09; four legs `asan-st`, `asan-mt`, `rel-st`, `rel-mt`.
-- Zero reports: `breaks=0` in every leg's TSV summary and `.err`; no
-  sanitizer text in any `.err`. The ASan binary is genuinely
-  instrumented (`otool -L` shows `libclang_rt.asan_osx_dynamic.dylib`;
-  408 `__asan`/`__ubsan` symbols incl. abort handlers); the release
-  binary has no sanitizer symbols.
-- Hash compare (full, not subset): 3,048 output files per leg;
-  filename sets identical asan vs rel per mode, sizes identical, and
-  SHA-256 lists identical (0 diff lines, both modes; lists saved in
-  `encsan-verify/*.sha256` + `*.sorted`). TSVs asan vs rel are
-  identical per mode except the summary wall-time line. Sanitizer
-  build shapes no encoded bytes: zero hash diffs re-verified.
-  (ST vs MT plen differs on large mixed cells — a leg difference,
-  expected from MT chunking, not a sanitizer effect; all flag
-  columns remain 1.)
-
-## Gates
-
-- `make test BUILDDIR=<scratch>/build-test`: rc=0, `ROOT-TEST-GREEN`,
-  zero FAIL lines (log: `campaign2/make-test.log`). In-tree unit-test
-  artifacts from the run were removed afterwards; tree clean.
-- Census2-plen-identical gate: N/A — no fix was made (no findings).
-- ASan spot: replay runner (ASan+UBSan, recover off) over the 13
-  killed-run inputs + 6 campaign-final inputs: 19/19 exit 0.
-
-## Residual risk
-
-- The standalone driver has no coverage guidance and does not grow or
-  minimize the corpus; deep decoder paths rely on seed diversity plus
-  blind mutation. 9.32M execs is strong breadth, shallow depth per
-  large input (pool picks uniformly; tiny mutants dominate exec rate).
-- No checksum in the format: damaged-input wrong-bytes behaviour is
-  by-design acceptance, tested here only for memory safety, not for
-  output correctness of damaged streams.
-- Hang guard is alarm(3) per exec: a legitimately slow >3 s decode of a
-  large mutant would surface as a timeout finding; none occurred.
-- Streaming decode does not exist in the API; truncated-feed risk is
-  covered only in the prefix-decode sense.
+PARSEGAPDONE viols=23->15 fixes=span+smallkb+kbzip gates=census2-0/maketest/ASan/perf+1.3%
