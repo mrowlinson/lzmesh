@@ -2839,6 +2839,13 @@ static size_t lzmesh_kb_stock_retry(uint8_t *dst, size_t dst_capacity,
 static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
+    /* R2-5 guard: oversize claims must refuse before any src probe
+     * (keep-best blocks below admit w==0 stock declines at tight
+     * capacities and would otherwise stride a claimed-huge size
+     * over a small caller buffer; the memo leg's own DS_MAX check
+     * decline is what tip relied on via the w!=0 gate order). */
+    if (src_size > (size_t)LZMESH_U1_DS_MAX)
+        return 0u;
     /* PARSEGAP span gate: on e01 whole-stream inputs <2MiB that are
      * not (small-)periodic, raise the RAM9 span-insert cap to the
      * E09CAPGATE loose value for the stock leg only. Evidence: the
