@@ -95,6 +95,10 @@ tests/unit/test_fork_pool: tests/unit/test_fork_pool.c $(LIB)
 tests/unit/test_edges_coldstart: tests/unit/test_edges_coldstart.c $(LIB)
 	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
 
+# TSAN2 R3-5: TSan MT-path legs (capfail/churn/fork), pthread link.
+tests/unit/test_tsan_mt: tests/unit/test_tsan_mt.c $(LIB)
+	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
+
 BENCH := bench/bench
 BENCH_REPS ?= 7
 CORPUS := $(wildcard bench/corpus/*.bin)
