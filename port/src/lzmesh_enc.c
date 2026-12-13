@@ -2779,8 +2779,29 @@ static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
 static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
+    /* PARSEGAP span gate: on e01 whole-stream inputs <2MiB that are
+     * not (small-)periodic, raise the RAM9 span-insert cap to the
+     * E09CAPGATE loose value for the stock leg only. Evidence: the
+     * 64KiB stock cap misses interior donors after >64KiB match
+     * spans (macho-curl e01 +127B vs Apple; loose variant 226546
+     * passes, all other held-out cells byte-identical). The ungated
+     * raise costs periodic whole-stream 2.4-3.4x (E09CAPGATE Air
+     * ABBA: a 64MiB tile's single span rehashes every interior
+     * position), so the gate excludes chunked legs
+     * (lzmesh_mt_in_chunked), MT-route sizes (>=2MiB whole legs go
+     * through dispatch classes incl. cls=2 periodic whole, which
+     * call the memo leg directly and never see this TLS), and
+     * small-period tiles (lzmesh_mt_periodic). Census2 plen diffs
+     * 0; periodic ABBA at parity (64MiB excluded by the size bound;
+     * 1MiB tile included-class cost noise-level). */
+    int saved_span_loose_pg = lzmesh_span_loose;
+    if (src != NULL && src_size >= 2u && src_size < (size_t)(2u << 20)
+        && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 1
+        && !lzmesh_mt_in_chunked && !lzmesh_mt_periodic(src, src_size))
+        lzmesh_span_loose = 1;
     size_t w = lzmesh_encode_whole_memo(dst, dst_capacity, src,
                                         src_size, scratch, level);
+    lzmesh_span_loose = saved_span_loose_pg;
     if (w != 0u && src != NULL && src_size >= 262144u
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 5
         && lzmesh_mt_run_probe(src, src_size) >= 1) {
