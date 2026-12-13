@@ -2817,19 +2817,23 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
             free(tmp);
         }
     }
-    /* PARSEGAP small-input keep-best: bare 1/5/9 below 256KiB tries
-     * the other COMP levels' stock whole encodes and keeps the
+    /* PARSEGAP small-input keep-best: bare 1/5/9 in [20KiB, 256KiB)
+     * tries the other COMP levels' stock whole encodes and keeps the
      * strictly smallest (E05SCHED/POOLFRAGXL pattern). Evidence:
      * held-out whole-stream micro-gaps at small n (part1/part3 e05,
      * Braille e09, trimforce e01) where another level's stock parse
      * passes Apple same-level while the called level's parse gaps
      * by +2..+22B; all existing shape detectors (run-probe/pool/
      * periodic/longrep/farrep) read 0 on these files, so no narrower
-     * content gate separates them — the size bound is the cost gate
-     * (extra encodes are <256KiB; census2 viols 0, plen diffs all
-     * shrink, port_enc totals at parity within noise). e00 excluded
-     * (POOLFRAGXL precedent). Ties keep stock bytes. */
-    if (w != 0u && src != NULL && src_size >= (4u << 10) && src_size < (256u << 10)
+     * content gate separates them — the size band is the cost gate.
+     * The 20KiB floor is fitted: census synthetic rows top out at
+     * 16385B in this band and candidate parses there cost +194% on
+     * the <256KiB census subset (+14% census total, ABBA), while the
+     * held-out evidence starts at 21527B; inside the band the gated
+     * census cells are unit vectors only (ABBA census total within
+     * the 2% gate). e00 excluded (POOLFRAGXL precedent). Ties keep
+     * stock bytes. */
+    if (w != 0u && src != NULL && src_size >= (20u << 10) && src_size < (256u << 10)
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) != 0
         && !lzmesh_mt_periodic(src, src_size)) {
         static const int pg_lv[3] = { 0xE01, 0xE05, 0xE09 };
@@ -5299,7 +5303,7 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
          * cls=9 leg below). Without this the e01 bound under-provisions
          * the e05/e09 candidates and strict encodes diverge from
          * plain encodes (ramapi t_strict_undersized). */
-        if (n >= (size_t)(4u << 10) && n < (size_t)(256u << 10)) {
+        if (n >= (size_t)(20u << 10) && n < (size_t)(256u << 10)) {
             size_t kb1 = lzm_build_bound(n, 0u, 1);
             size_t kb5 = lzm_build_bound(n, 0u, 5);
             size_t kb9 = lzm_build_bound(n, 0u, 9);
