@@ -86,6 +86,12 @@ tests/unit/test_concurrency: tests/unit/test_concurrency.c $(LIB)
 tests/unit/test_fork_pool: tests/unit/test_fork_pool.c $(LIB)
 	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
 
+# EDGES item3: TSan cold-start test links pthreads (like above). Under
+# -fsanitize=thread the whole binary (lib included) must be rebuilt
+# with the sanitizer; the plain build is the functional gate.
+tests/unit/test_edges_coldstart: tests/unit/test_edges_coldstart.c $(LIB)
+	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
+
 BENCH := bench/bench
 BENCH_REPS ?= 7
 CORPUS := $(wildcard bench/corpus/*.bin)

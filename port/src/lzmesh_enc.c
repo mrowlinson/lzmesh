@@ -114,6 +114,25 @@ static uint64_t lzm_ws_gen_counter;
 static size_t lzm_ws_fallback_total;
 static size_t lzm_ws_strict_total;
 static size_t lzm_ws_last_peak_total;
+/* EDGES: caller-range overlap test for the public wrappers. The
+ * workspace carves the caller scratch block, so a scratch range
+ * overlapping src or dst would corrupt the call (and formerly
+ * crashed legacy encode with scratch==dst). Public entries refuse
+ * such calls with 0 before dst is touched. Zero-size ranges never
+ * overlap; a wrapped range counts as overlap (refuse). */
+static int lzm_ranges_overlap(const void *a, size_t an,
+                              const void *b, size_t bn) {
+    uintptr_t as, ae, bs, be;
+    if (a == NULL || b == NULL || an == 0u || bn == 0u)
+        return 0;
+    as = (uintptr_t)a;
+    ae = as + (uintptr_t)an;
+    bs = (uintptr_t)b;
+    be = bs + (uintptr_t)bn;
+    if (ae < as || be < bs)
+        return 1;
+    return as < be && bs < ae;
+}
 static size_t lzm_ws_blk_size(const lzm_ws_blk_t *b) {
     return (size_t)(b->size_flags & ~LZM_WS_FREE_BIT);
 }
@@ -946,14 +965,17 @@ static int64_t lzmesh_u3_score(uint32_t len, uint32_t dist, uint32_t extralits) 
 #endif
 #if LZMESH_RESEARCH
 static unsigned lzmesh_mxdeep_cap(void) {
-    static int cache = -1;
-    if (cache < 0) {
+    /* EDGES: atomic cache (see LZ_GATE_BODY note). */
+    static _Atomic int cache = -1;
+    int v = atomic_load_explicit(&cache, memory_order_relaxed);
+    if (v < 0) {
         const char *e = getenv("LZMESH_MXDEEP");
-        cache = e ? atoi(e) : (int)LZMESH_MXDEEP_N;
-        if (cache < 0)
-            cache = (int)LZMESH_MXDEEP_N;
+        v = e ? atoi(e) : (int)LZMESH_MXDEEP_N;
+        if (v < 0)
+            v = (int)LZMESH_MXDEEP_N;
+        atomic_store_explicit(&cache, v, memory_order_relaxed);
     }
-    return (unsigned)cache;
+    return (unsigned)v;
 }
 #endif
 
@@ -1014,9 +1036,11 @@ struct lzmesh_mxadapt_cfg {
 };
 static const struct lzmesh_mxadapt_cfg *lzmesh_mxadapt_cfg(void) {
     static struct lzmesh_mxadapt_cfg c;
-    static int init = 0;
-    if (!init) {
-        init = 1;
+    /* EDGES: claim-once under _Atomic state (0 free, 1 claiming,
+     * 2 done); losers spin until the winner publishes. */
+    static _Atomic int state = 0;
+    int exp = 0;
+    if (atomic_compare_exchange_strong(&state, &exp, 1)) {
         {
             const char *e;
             int v;
@@ -1042,6 +1066,10 @@ static const struct lzmesh_mxadapt_cfg *lzmesh_mxadapt_cfg(void) {
             v = e ? atoi(e) : -1;
             c.s2full = v >= 0 ? (unsigned)v : 0u;
         }
+        atomic_store_explicit(&state, 2, memory_order_release);
+    } else {
+        while (atomic_load_explicit(&state, memory_order_acquire) != 2)
+            sched_yield();
     }
     return &c;
 }
@@ -1369,68 +1397,72 @@ static uint32_t lzmesh_u4_kraft16(const unsigned char *lens, unsigned nsym);
  * empty env counts as on; E on iff env set and atoi!=0;
  * F raw atoi value, unset=1. Sites keep literal #if/#else/#endif
  * (directives cannot live inside a macro body); else-arm macros
- * return the former constants. */
+ * return the former constants. EDGES (TSan cold-start): bodies use
+ * atomic one-time init (acquire/release, CCD-U7 pattern); concurrent
+ * first calls raced the former plain static init/on. Env read once;
+ * release else-arms unchanged, so release bytes are untouched. */
 #define LZ_GATE_BODY_A(FN, ENV) static int FN(void) { \
-    static int init = 0, on = 1; \
-    if (!init) { \
+    static _Atomic int init = 0, on = 1; \
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) { \
     const char *e = getenv(ENV); \
-    init = 1; \
-    on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1); \
+    atomic_store_explicit(&on, (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1), memory_order_relaxed); \
+    atomic_store_explicit(&init, 1, memory_order_release); \
     } \
-    return on; \
+    return atomic_load_explicit(&on, memory_order_relaxed); \
     }
 #define LZ_GATE_BODY_AI(FN, ENV) static inline __attribute__((always_inline)) int FN(void) { \
-    static int init = 0, on = 1; \
-    if (!init) { \
+    static _Atomic int init = 0, on = 1; \
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) { \
     const char *e = getenv(ENV); \
-    init = 1; \
-    on = (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1); \
+    atomic_store_explicit(&on, (e == NULL) ? 1 : ((e[0] == '0' && e[1] == '\0') ? 0 : 1), memory_order_relaxed); \
+    atomic_store_explicit(&init, 1, memory_order_release); \
     } \
-    return on; \
+    return atomic_load_explicit(&on, memory_order_relaxed); \
     }
 #define LZ_GATE_BODY_B(FN, ENV) static int FN(void) { \
-    static int init = 0, on = 0; \
-    if (!init) { \
-    init = 1; \
-    on = (getenv(ENV) != NULL); \
+    static _Atomic int init = 0, on = 0; \
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) { \
+     \
+    atomic_store_explicit(&on, (getenv(ENV) != NULL), memory_order_relaxed); \
+    atomic_store_explicit(&init, 1, memory_order_release); \
     } \
-    return on; \
+    return atomic_load_explicit(&on, memory_order_relaxed); \
     }
 #define LZ_GATE_BODY_C(FN, ENV) static int FN(void) { \
-    static int init = 0, on = 1; \
-    if (!init) { \
+    static _Atomic int init = 0, on = 1; \
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) { \
     const char *e = getenv(ENV); \
-    on = (e == NULL || atoi(e) != 0); \
-    init = 1; \
+    atomic_store_explicit(&on, (e == NULL || atoi(e) != 0), memory_order_relaxed); \
+    atomic_store_explicit(&init, 1, memory_order_release); \
     } \
-    return on; \
+    return atomic_load_explicit(&on, memory_order_relaxed); \
     }
 #define LZ_GATE_BODY_D(FN, ENV) static int FN(void) { \
-    static int init = 0, on = 1; \
-    if (!init) { \
+    static _Atomic int init = 0, on = 1; \
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) { \
     const char *e = getenv(ENV); \
-    init = 1; \
-    on = (e == NULL || e[0] == '\0') ? 1 : atoi(e) != 0; \
+    atomic_store_explicit(&on, (e == NULL || e[0] == '\0') ? 1 : (atoi(e) != 0), memory_order_relaxed); \
+    atomic_store_explicit(&init, 1, memory_order_release); \
     } \
-    return on; \
+    return atomic_load_explicit(&on, memory_order_relaxed); \
     }
 #define LZ_GATE_BODY_E(FN, ENV) static int FN(void) { \
-    static int init = 0, on = 0; \
-    if (!init) { \
+    static _Atomic int init = 0, on = 0; \
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) { \
     const char *e = getenv(ENV); \
-    init = 1; \
-    on = (e != NULL && atoi(e) != 0); \
+    atomic_store_explicit(&on, (e != NULL && atoi(e) != 0), memory_order_relaxed); \
+    atomic_store_explicit(&init, 1, memory_order_release); \
     } \
-    return on; \
+    return atomic_load_explicit(&on, memory_order_relaxed); \
     }
 #define LZ_GATE_BODY_F(FN, ENV) static int FN(void) { \
-    static int init = 0, on = 1; \
-    if (!init) { \
+    static _Atomic int init = 0, on = 1; \
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) { \
     const char *e = getenv(ENV); \
-    on = (e == NULL) ? 1 : atoi(e); \
-    init = 1; \
+    atomic_store_explicit(&on, (e == NULL) ? 1 : atoi(e), memory_order_relaxed); \
+    atomic_store_explicit(&init, 1, memory_order_release); \
     } \
-    return on; \
+    return atomic_load_explicit(&on, memory_order_relaxed); \
     }
 #define LZ_GATE_RET1(FN) static int FN(void) { return 1; }
 #define LZ_GATE_RET0(FN) static int FN(void) { return 0; }
@@ -1955,13 +1987,14 @@ static int lzmesh_h2_huf_modes(uint32_t modes) {
  * LZMESH_U6_G1M overrides, 0 restores H2-only behavior. */
 #if LZMESH_RESEARCH
 static int lzmesh_u5_g1_margin(void) {
-    static int init = 0, m = 5;
-    if (!init) {
+    static _Atomic int init = 0, m = 5; /* EDGES: atomic once-init */
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_U6_G1M");
-        m = (e == NULL) ? 5 : atoi(e);
-        init = 1;
+        atomic_store_explicit(&m, (e == NULL) ? 5 : atoi(e),
+                              memory_order_relaxed);
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return m;
+    return atomic_load_explicit(&m, memory_order_relaxed);
 }
 #else
 static int lzmesh_u5_g1_margin(void) { return 5; }
@@ -5042,6 +5075,10 @@ size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
         scratch = NULL;
         scap = 0u;
     }
+    if (scratch != NULL
+        && (lzm_ranges_overlap(scratch, scap, dst, dst_capacity)
+            || lzm_ranges_overlap(scratch, scap, src, n)))
+        return 0u; /* EDGES: scratch must not overlap src or dst */
     lzmesh_internal_ws_activate(scratch, scap);
     cap = max_workers == 0u ? -1
         : max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
@@ -5078,6 +5115,9 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
     need = lzmesh_encode_scratch_size_ex(n, level, max_workers);
     if (scap < need)
         return 0u; /* dst untouched */
+    if (lzm_ranges_overlap(scratch, scap, dst, dst_capacity)
+        || lzm_ranges_overlap(scratch, scap, src, n))
+        return 0u; /* EDGES: dst untouched */
     lzmesh_internal_ws_activate_ex(scratch, scap, 1);
     fails0 = lzmesh_internal_ws_strict_fails_cur();
     cap = max_workers == 0u ? -1
@@ -5361,6 +5401,16 @@ size_t lzmesh_stream_encode_update(lzmesh_stream_ctx_t *ctx,
         return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
     if (dst == NULL && dst_capacity != 0u)
         return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
+    {   /* EDGES: dst/src must not overlap the ctx storage or each
+         * other (the feed copies src into the ctx and drains staged
+         * output into dst). */
+        size_t ctxspan = lzm_stream_layout(ctx->window, ctx->flags,
+                                           NULL, NULL);
+        if (lzm_ranges_overlap(dst, dst_capacity, ctx, ctxspan)
+            || lzm_ranges_overlap(src, src_len, ctx, ctxspan)
+            || lzm_ranges_overlap(dst, dst_capacity, src, src_len))
+            return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
+    }
     /* Drain staged output first; if it cannot drain, consume no
      * new input (previous input stays buffered in the ctx). */
     out += lzm_stream_drain(ctx, dst, dst_capacity);
@@ -5400,6 +5450,10 @@ size_t lzmesh_stream_encode_finish(lzmesh_stream_ctx_t *ctx,
     if (ctx->error != LZMESH_STREAM_ERR_NONE)
         return (size_t)-1;
     if (dst == NULL && dst_capacity != 0u)
+        return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
+    if (lzm_ranges_overlap(dst, dst_capacity, ctx,
+                           lzm_stream_layout(ctx->window, ctx->flags,
+                                             NULL, NULL)))
         return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
     if (ctx->done)
         return 0u;
@@ -5450,14 +5504,19 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
     size_t r;
+    size_t compat;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
+    compat = scratch != NULL ? lzmesh_u1_scratch_for(level) : 0u;
+    if (scratch != NULL
+        && (lzm_ranges_overlap(scratch, compat, dst, dst_capacity)
+            || lzm_ranges_overlap(scratch, compat, src, src_size)))
+        return 0u; /* EDGES: scratch must not overlap src or dst */
     /* Compat honouring: the caller-sized compat scratch (no n) is
      * used as a partial workspace up to lzmesh_encode_scratch_size
      * bytes; allocations beyond it fall back internally. Output
      * identical with NULL scratch (S4 REPORT). */
-    lzmesh_internal_ws_activate(
-        scratch, scratch != NULL ? lzmesh_u1_scratch_for(level) : 0u);
+    lzmesh_internal_ws_activate(scratch, compat);
     r = lzmesh_encode_dispatch(dst, dst_capacity, src, src_size,
                                level, -1);
     lzmesh_internal_ws_deactivate();
@@ -16446,12 +16505,16 @@ static size_t lzmesh_snapstat_skip_bytes;
 static size_t lzmesh_snapstat_owned_live;
 static size_t lzmesh_snapstat_owned_peak;
 static int lzmesh_snapstat_on(void) {
-    static int init = 0, on = 0;
-    if (!init) {
-        init = 1;
-        on = (getenv("LZMESH_SNAPSTAT") != NULL) ? 1 : 0;
+    /* EDGES: atomic one-time init; concurrent cold-start first calls
+     * raced the plain static init (TSan). Same pattern as the
+     * decoder's CCD-U7 research gate; env value read once. */
+    static _Atomic int init = 0, on = 0;
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
+        if (getenv("LZMESH_SNAPSTAT") != NULL)
+            atomic_store_explicit(&on, 1, memory_order_relaxed);
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return on;
+    return atomic_load_explicit(&on, memory_order_relaxed);
 }
 static void lzmesh_snap_detach_chunk(size_t k) {
     lzmesh_snap_t *s;
@@ -16479,11 +16542,24 @@ static void lzmesh_snap_detach_chunk(size_t k) {
     memcpy(o->p, lzmesh_snap_base + k * LZMESH_SNAP_SEG_ENTRIES,
            maxlen * sizeof *o->p);
     o->rc = 0u;
-    lzmesh_snapstat_detach_chunks++;
-    lzmesh_snapstat_detach_bytes += maxlen * sizeof *o->p;
-    lzmesh_snapstat_owned_live += sizeof *o;
-    if (lzmesh_snapstat_owned_live > lzmesh_snapstat_owned_peak)
-        lzmesh_snapstat_owned_peak = lzmesh_snapstat_owned_live;
+    /* EDGES: stat counters are written from every encoding thread;
+     * relaxed atomic adds keep TSan quiet and counts exact
+     * single-threaded (counters feed no encode decision). */
+    (void)__atomic_add_fetch(&lzmesh_snapstat_detach_chunks, 1,
+                             __ATOMIC_RELAXED);
+    (void)__atomic_add_fetch(&lzmesh_snapstat_detach_bytes,
+                             maxlen * sizeof *o->p, __ATOMIC_RELAXED);
+    {
+        size_t live = (size_t)__atomic_add_fetch(
+            &lzmesh_snapstat_owned_live, sizeof *o, __ATOMIC_RELAXED);
+        size_t pk = (size_t)__atomic_load_n(&lzmesh_snapstat_owned_peak,
+                                            __ATOMIC_RELAXED);
+        while (live > pk
+               && !__atomic_compare_exchange_n(
+                      &lzmesh_snapstat_owned_peak, &pk, live, 0,
+                      __ATOMIC_RELAXED, __ATOMIC_RELAXED))
+            ;
+    }
     for (s = lzmesh_snap_reg; s != NULL; s = s->next) {
         if (k < s->nseg && s->slots[k].o == NULL) {
             s->slots[k].o = o;
@@ -16545,7 +16621,8 @@ static lzmesh_snap_t *lzmesh_snap_from_flat(lzmesh_u37_tok *flat, size_t n,
     }
     s->next = lzmesh_snap_reg;
     lzmesh_snap_reg = s;
-    lzmesh_snapstat_saved_bytes += n * sizeof(lzmesh_u37_tok);
+    (void)__atomic_add_fetch(&lzmesh_snapstat_saved_bytes,
+                             n * sizeof(lzmesh_u37_tok), __ATOMIC_RELAXED);
     return s;
 }
 static lzmesh_snap_t *lzmesh_snap_share(const lzmesh_snap_t *src) {
@@ -16567,7 +16644,9 @@ static lzmesh_snap_t *lzmesh_snap_share(const lzmesh_snap_t *src) {
             s->slots[k].o->rc++;
     s->next = lzmesh_snap_reg;
     lzmesh_snap_reg = s;
-    lzmesh_snapstat_saved_bytes += s->ntok * sizeof(lzmesh_u37_tok);
+    (void)__atomic_add_fetch(&lzmesh_snapstat_saved_bytes,
+                             s->ntok * sizeof(lzmesh_u37_tok),
+                             __ATOMIC_RELAXED);
     return s;
 }
 static void lzmesh_snap_release(lzmesh_snap_t *s) {
@@ -16583,7 +16662,9 @@ static void lzmesh_snap_release(lzmesh_snap_t *s) {
     }
     for (k = 0u; k < s->nseg; k++) {
         if (s->slots[k].o != NULL && --s->slots[k].o->rc == 0u) {
-            lzmesh_snapstat_owned_live -= sizeof(lzmesh_snapseg_t);
+            (void)__atomic_add_fetch(&lzmesh_snapstat_owned_live,
+                                     (size_t)0 - sizeof(lzmesh_snapseg_t),
+                                     __ATOMIC_RELAXED);
             free(s->slots[k].o);
         }
     }
@@ -16601,10 +16682,11 @@ static void lzmesh_snap_cleanup_all(void) {
         fprintf(stderr,
                      "SNAPSTAT detach_chunks=%zu detach_bytes=%zu "
                      "saved_bytes=%zu skip_bytes=%zu owned_peak=%zu\n",
-                     lzmesh_snapstat_detach_chunks,
-                     lzmesh_snapstat_detach_bytes,
-                     lzmesh_snapstat_saved_bytes, lzmesh_snapstat_skip_bytes,
-                     lzmesh_snapstat_owned_peak);
+                     (size_t)__atomic_load_n(&lzmesh_snapstat_detach_chunks, __ATOMIC_RELAXED),
+                     (size_t)__atomic_load_n(&lzmesh_snapstat_detach_bytes, __ATOMIC_RELAXED),
+                     (size_t)__atomic_load_n(&lzmesh_snapstat_saved_bytes, __ATOMIC_RELAXED),
+                     (size_t)__atomic_load_n(&lzmesh_snapstat_skip_bytes, __ATOMIC_RELAXED),
+                     (size_t)__atomic_load_n(&lzmesh_snapstat_owned_peak, __ATOMIC_RELAXED));
 }
 static void lzmesh_snap_copy_to_flat(lzmesh_u37_tok *dst,
                                      const lzmesh_snap_t *s) {
@@ -16625,7 +16707,8 @@ static void lzmesh_snap_restore_main(lzmesh_u37_tok *dst, const lzmesh_snap_t *s
                          ? rem : (size_t)LZMESH_SNAP_SEG_ENTRIES;
         lzmesh_u37_tok *dchunk = dst + k * LZMESH_SNAP_SEG_ENTRIES;
         if (s->slots[k].o == NULL && s->slots[k].p == dchunk) {
-            lzmesh_snapstat_skip_bytes += len * sizeof *dst;
+            (void)__atomic_add_fetch(&lzmesh_snapstat_skip_bytes,
+                                     len * sizeof *dst, __ATOMIC_RELAXED);
             continue; /* aliased chunk already holds snapshot bytes */
         }
         lzmesh_snap_detach_chunk(k);
@@ -17347,13 +17430,15 @@ static inline __attribute__((always_inline)) int lzmesh_p3_scalar_on(void) {
 #if defined(LZMESH_SCALAR)
     return 1;
 #elif LZMESH_RESEARCH
-    static int init = 0, on = 0;
-    if (!init) {
+    static _Atomic int init = 0, on = 0; /* EDGES: atomic once-init */
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_SCALAR");
-        init = 1;
-        on = (e != NULL && e[0] != '\0' && atoi(e) != 0);
+        atomic_store_explicit(&on,
+            (e != NULL && e[0] != '\0' && atoi(e) != 0) ? 1 : 0,
+            memory_order_relaxed);
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return on;
+    return atomic_load_explicit(&on, memory_order_relaxed);
 #else
     return 0;
 #endif
@@ -17711,13 +17796,14 @@ static int lzmesh_i3_l1_span_hide(int level, size_t pos, size_t qq,
  * Both default ON; =0 restores stock. */
 #if LZMESH_RESEARCH
 static int lzmesh_wstore_l1rescue(void) {
-    static int init = 0, on = 1;
-    if (!init) {
+    static _Atomic int init = 0, on = 1; /* EDGES: atomic once-init */
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_WSTORE_L1RESCUE");
-        init = 1;
-        on = (e == NULL || atoi(e) != 0);
+        atomic_store_explicit(&on, (e == NULL || atoi(e) != 0) ? 1 : 0,
+                              memory_order_relaxed);
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return on;
+    return atomic_load_explicit(&on, memory_order_relaxed);
 }
 #else
 static int lzmesh_wstore_l1rescue(void) { return 1; }
@@ -17725,13 +17811,14 @@ static int lzmesh_wstore_l1rescue(void) { return 1; }
 
 #if LZMESH_RESEARCH
 static int lzmesh_wstore_nowin(void) {
-    static int init = 0, on = 1;
-    if (!init) {
+    static _Atomic int init = 0, on = 1; /* EDGES: atomic once-init */
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_WSTORE_NOWIN");
-        init = 1;
-        on = (e == NULL || atoi(e) != 0);
+        atomic_store_explicit(&on, (e == NULL || atoi(e) != 0) ? 1 : 0,
+                              memory_order_relaxed);
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return on;
+    return atomic_load_explicit(&on, memory_order_relaxed);
 }
 #else
 static int lzmesh_wstore_nowin(void) { return 1; }
@@ -17742,17 +17829,18 @@ static int lzmesh_wstore_nowin(void) { return 1; }
  * empty-string edge (atoi("") == 0 matches pos/slot 0). */
 #if LZMESH_RESEARCH
 static int lzmesh_wpins_s2dbg_at(size_t pos) {
-    static int init = 0, have = 0;
-    static long at = -1L;
-    if (!init) {
+    static _Atomic int init = 0, have = 0; /* EDGES: atomic once-init */
+    static _Atomic long at = -1L;
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_WPINS_S2DBG");
-        init = 1;
         if (e != NULL) {
-            have = 1;
-            at = atol(e);
+            atomic_store_explicit(&at, atol(e), memory_order_relaxed);
+            atomic_store_explicit(&have, 1, memory_order_relaxed);
         }
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return have && pos == (size_t)at;
+    return atomic_load_explicit(&have, memory_order_relaxed)
+        && pos == (size_t)atomic_load_explicit(&at, memory_order_relaxed);
 }
 #else
 static int lzmesh_wpins_s2dbg_at(size_t pos) {
@@ -19363,14 +19451,14 @@ static int lzmesh_veb_nostore_armed(void) { return 0; }
  * T-COMB never targets match starts). */
 #if LZMESH_RESEARCH
 static int lzmesh_veb_tc(void) {
-    static int init = 0, tc = 0; /* Z-S13TAKE: was 4 (drop take-start) */
-    if (!init) {
+    static _Atomic int init = 0, tc = 0; /* EDGES: atomic once-init */
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_VEB_TC");
-        init = 1;
         if (e != NULL && e[0] != '\0')
-            tc = atoi(e);
+            atomic_store_explicit(&tc, atoi(e), memory_order_relaxed);
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return tc;
+    return atomic_load_explicit(&tc, memory_order_relaxed);
 }
 #else
 static int lzmesh_veb_tc(void) { return 0; }
@@ -19469,17 +19557,18 @@ static int lzmesh_t4_h3_on(void);
  * (default); LZMESH_F1_TMLEN=7 restores old. L9-only via r5 callers. */
 #if LZMESH_RESEARCH
 static uint32_t lzmesh_f1_tmlen(void) {
-    static int init = 0;
-    static uint32_t cap = 3u;
-    if (!init) {
+    static _Atomic int init = 0; /* EDGES: atomic once-init */
+    static _Atomic uint32_t cap = 3u;
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_F1_TMLEN");
         if (e != NULL && e[0] != '\0') {
             long v = atol(e);
-            cap = (v < 0) ? 0u : (uint32_t)v;
+            atomic_store_explicit(&cap, (v < 0) ? 0u : (uint32_t)v,
+                                  memory_order_relaxed);
         }
-        init = 1;
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return cap;
+    return atomic_load_explicit(&cap, memory_order_relaxed);
 }
 #else
 static uint32_t lzmesh_f1_tmlen(void) { return 3u; }
@@ -20282,13 +20371,14 @@ static int lzmesh_u3_imm_k(void) {
      * KO@8925 oracle-side noop 5/5). s10-n63 raison retested clean 11/11
      * at TC4 base. Env LZMESH_U3_IMM=3 restores stock. */
 #if LZMESH_RESEARCH
-    static int init = 0, k = 0;
-    if (!init) {
+    static _Atomic int init = 0, k = 0; /* EDGES: atomic once-init */
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_U3_IMM");
-        k = (e == NULL) ? 0 : atoi(e);
-        init = 1;
+        atomic_store_explicit(&k, (e == NULL) ? 0 : atoi(e),
+                              memory_order_relaxed);
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return k;
+    return atomic_load_explicit(&k, memory_order_relaxed);
 #else
     return 0;
 #endif
@@ -30492,46 +30582,50 @@ void lzmesh_incsnap_stats(size_t *save_bytes, size_t *evict_bytes,
                           size_t *esc2_meas_bytes,
                           size_t *esc2_cap_bytes) {
     if (save_bytes != NULL)
-        *save_bytes = lzmesh_incsnap_stat_save_bytes;
+        *save_bytes = (size_t)__atomic_load_n(&lzmesh_incsnap_stat_save_bytes, __ATOMIC_RELAXED);
     if (evict_bytes != NULL)
-        *evict_bytes = lzmesh_incsnap_stat_evict_bytes;
+        *evict_bytes = (size_t)__atomic_load_n(&lzmesh_incsnap_stat_evict_bytes, __ATOMIC_RELAXED);
     if (evict_blocks != NULL)
-        *evict_blocks = lzmesh_incsnap_stat_evict_blocks;
+        *evict_blocks = (unsigned long)__atomic_load_n(&lzmesh_incsnap_stat_evict_blocks, __ATOMIC_RELAXED);
     if (esc2_calls != NULL)
-        *esc2_calls = lzmesh_incsnap_stat_esc2_calls;
+        *esc2_calls = (unsigned long)__atomic_load_n(&lzmesh_incsnap_stat_esc2_calls, __ATOMIC_RELAXED);
     if (esc2_decline != NULL)
-        *esc2_decline = lzmesh_incsnap_stat_esc2_decline;
+        *esc2_decline = (unsigned long)__atomic_load_n(&lzmesh_incsnap_stat_esc2_decline, __ATOMIC_RELAXED);
     if (esc2_meas_bytes != NULL)
-        *esc2_meas_bytes = lzmesh_incsnap_stat_esc2_meas_bytes;
+        *esc2_meas_bytes = (size_t)__atomic_load_n(&lzmesh_incsnap_stat_esc2_meas_bytes, __ATOMIC_RELAXED);
     if (esc2_cap_bytes != NULL)
-        *esc2_cap_bytes = lzmesh_incsnap_stat_esc2_cap_bytes;
+        *esc2_cap_bytes = (size_t)__atomic_load_n(&lzmesh_incsnap_stat_esc2_cap_bytes, __ATOMIC_RELAXED);
 }
 /* R10 A/B knob: LZMESH_INCSNAP_ESC2=0 restores the old n+n/8 esc2
  * allocation (bytes identical either way; read once at first use). */
 static int lzmesh_incsnap_esc2_on(void) {
-    static int init = 0, on = 1;
-    if (!init) {
+    /* EDGES: atomic one-time init (see lzmesh_snapstat_on). */
+    static _Atomic int init = 0, on = 1;
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_INCSNAP_ESC2");
-        init = 1;
         if (e != NULL && e[0] == '0' && e[1] == '\0')
-            on = 0;
+            atomic_store_explicit(&on, 0, memory_order_relaxed);
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    return on;
+    return atomic_load_explicit(&on, memory_order_relaxed);
 }
 static size_t lzmesh_incsnap_budget(size_t size, size_t ntok_est) {
-    static int init = 0, has = 0;
-    static size_t env_b = 0;
+    /* EDGES: atomic one-time init (idempotent stores; concurrent
+     * cold-start first calls raced the plain statics). */
+    static _Atomic int init = 0, has = 0;
+    static _Atomic size_t env_b = 0;
     size_t b, t;
-    if (!init) {
+    if (atomic_load_explicit(&init, memory_order_acquire) == 0) {
         const char *e = getenv("LZMESH_INCSNAP_BUDGET");
-        init = 1;
         if (e != NULL) {
-            has = 1;
-            env_b = (size_t)strtoull(e, NULL, 10);
+            atomic_store_explicit(&env_b, (size_t)strtoull(e, NULL, 10),
+                                  memory_order_relaxed);
+            atomic_store_explicit(&has, 1, memory_order_relaxed);
         }
+        atomic_store_explicit(&init, 1, memory_order_release);
     }
-    if (has)
-        return env_b;
+    if (atomic_load_explicit(&has, memory_order_relaxed))
+        return atomic_load_explicit(&env_b, memory_order_relaxed);
     /* Default: max(size/16, 4*ntok_est), capped at 16MiB. Retained
      * lanes sum to lit_bytes + ~2*ntok (tok+len+dist lanes), so
      * the ntok term keeps token-heavy blocks (words/dense-class:
@@ -30562,10 +30656,12 @@ static void p16_mblk_evict_oldest(p16_mblk *mb, size_t *head_io,
             break;
         *retained_io -= (size_t)mb[j].litc + (size_t)mb[j].tokc
             + (size_t)mb[j].lenc + (size_t)mb[j].distc;
-        lzmesh_incsnap_stat_evict_bytes += (size_t)mb[j].litc
-            + (size_t)mb[j].tokc + (size_t)mb[j].lenc
-            + (size_t)mb[j].distc;
-        lzmesh_incsnap_stat_evict_blocks++;
+        (void)__atomic_add_fetch(&lzmesh_incsnap_stat_evict_bytes,
+                                 (size_t)mb[j].litc + (size_t)mb[j].tokc
+                                 + (size_t)mb[j].lenc + (size_t)mb[j].distc,
+                                 __ATOMIC_RELAXED);
+        (void)__atomic_add_fetch(&lzmesh_incsnap_stat_evict_blocks, 1,
+                                 __ATOMIC_RELAXED);
         free(mb[j].lanes);
         mb[j].lanes = NULL;
         mb[j].ok = 0;
@@ -30712,7 +30808,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                         m->lanes = ln;
                         m->ok = 1;
                         p16_retained += tot;
-                        lzmesh_incsnap_stat_save_bytes += tot;
+                        (void)__atomic_add_fetch(&lzmesh_incsnap_stat_save_bytes, tot, __ATOMIC_RELAXED); /* EDGES: TSan */
                     }
                 }
             }
@@ -37705,7 +37801,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                         m->lanes = ln;
                                         m->ok = 1;
                                         traw_retained += tot;
-                                        lzmesh_incsnap_stat_save_bytes += tot;
+                                        (void)__atomic_add_fetch(&lzmesh_incsnap_stat_save_bytes, tot, __ATOMIC_RELAXED); /* EDGES: TSan */
                                     }
                                 }
                             }
@@ -38632,7 +38728,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                 free(savec2);
                                 free(savef2);
                                 if (snb2 > 1u && sb2 != NULL) {
-                                    lzmesh_incsnap_stat_esc2_calls++;
+                                    (void)__atomic_add_fetch(&lzmesh_incsnap_stat_esc2_calls, 1, __ATOMIC_RELAXED); /* EDGES */
                                     if (!esc2_meas_on) {
                                         s2need = lzmesh_h3_multi(src, size, cp2, sb2, snb2,
                                                                  &eb, size,
@@ -38644,13 +38740,13 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                                                                  &eb, size,
                                                                  NULL, 0u, level, &rb_meas, NULL);
                                         if (s2meas == 0u || rb_meas) {
-                                            lzmesh_incsnap_stat_esc2_decline++;
+                                            (void)__atomic_add_fetch(&lzmesh_incsnap_stat_esc2_decline, 1, __ATOMIC_RELAXED); /* EDGES */
                                         } else {
                                             esc2_cap = s2meas;
-                                            lzmesh_incsnap_stat_esc2_meas_bytes += s2meas;
+                                            (void)__atomic_add_fetch(&lzmesh_incsnap_stat_esc2_meas_bytes, s2meas, __ATOMIC_RELAXED); /* EDGES */
                                             esc2 = (uint8_t *)malloc(esc2_cap);
                                             if (esc2 != NULL) {
-                                                lzmesh_incsnap_stat_esc2_cap_bytes += esc2_cap;
+                                                (void)__atomic_add_fetch(&lzmesh_incsnap_stat_esc2_cap_bytes, esc2_cap, __ATOMIC_RELAXED); /* EDGES */
                                                 s2need = lzmesh_h3_multi(src, size, cp2, sb2, snb2,
                                                                          &eb, size,
                                                                          esc2, esc2_cap, level, &rb2, NULL);
