@@ -4901,6 +4901,14 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
         if (fr == 1) {
             if (cls_out != NULL)
                 *cls_out = 8;
+            /* FXLARGE: at n >= 16MiB, bare 5/9 route to the geo
+             * chunk for the wide-prime dispatch legs below (the
+             * ST whole leg costs 6-26x the chunked pass there);
+             * bare 1 keeps whole (wide-prime chunked is blind at
+             * e01, measured) and n < 16MiB keeps whole. */
+            if (n >= (size_t)(16u << 20)
+                && (level_bare == 5 || level_bare == 9))
+                return lzm_geo_shape(n, level_bare, NULL);
             return n;
         }
         if (fr == 2) {
@@ -5447,6 +5455,78 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
             capw = 1u;
         if ((size_t)workers > capw)
             workers = (int)capw;
+    }
+    /* FXLARGE cls8/cls10 at n>=16MiB, bare 5/9 (geometry2 returns
+     * the geo chunk for these; see there): the single-threaded
+     * whole leg (cls8) or whole+chunked keep-best (cls10) costs
+     * 6-26x the chunked pass (BetterDisplay 29MiB e05: two ST
+     * whole encodes 2027ms vs 78ms chunked). Wide-prime chunked
+     * (geo chunks, prime_all 16MiB, span_loose as the cls=9 leg)
+     * recovers the far repeats at e09 (BetterDisplay e09 wide
+     * 28899827 < whole 28908123 < chunked 29172220; census
+     * words/mixed-16MiB wide <= Apple) while e01 wide-prime stays
+     * chunked-blind (torchDF_onnx e01 wide +1955253 over Apple)
+     * -- e01 keeps the whole route. Legs: bare 9 = wide alone
+     * (decline falls back whole at cap>=n+6, chunked-tail rule);
+     * bare 5 = chunked@e05 (stock prime) keep-best vs wide@e09
+     * candidate (replaces the whole@e05 + whole@e09 double leg;
+     * BetterDisplay e05 min 28899827 <= Apple where the tip
+     * whole pair is +2137 over). Strict workspace sequentializes
+     * the legs (cls=9 precedent); bytes are worker-independent. */
+    if ((route_cls == 8 || route_cls == 10) && chunk != 0u
+        && chunk < src_size && src_size >= (size_t)(16u << 20)
+        && (level_bare == 5 || level_bare == 9)) {
+        size_t prime8 = (size_t)(16u << 20);
+        int workers8 = workers;
+        if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
+            workers8 = 1;
+        if (level_bare == 9) {
+            size_t cw8 = lzmesh_mt_encode_chunked(dst, dst_capacity,
+                                                  src, src_size, level,
+                                                  level_bare, chunk, 0u,
+                                                  workers8, prime8, 1);
+            if (cw8 == 0u && dst_capacity >= src_size + 6u)
+                return lzmesh_encode_whole(dst, dst_capacity, src,
+                                           src_size, NULL, level);
+            return cw8;
+        }
+        {
+            size_t bound8 = 1u, ci8;
+            size_t nch8 = (src_size + chunk - 1u) / chunk;
+            uint8_t *tmp8;
+            size_t wbest8 = 0u, cw8;
+            for (ci8 = 0u; ci8 < nch8; ci8++) {
+                size_t off8 = ci8 * chunk;
+                size_t cl8 = src_size - off8;
+                if (cl8 > chunk)
+                    cl8 = chunk;
+                bound8 += lzmesh_mt_cap0(cl8) - 1u;
+            }
+            tmp8 = (uint8_t *)malloc(bound8);
+            if (tmp8 == NULL)
+                return lzmesh_encode_whole(dst, dst_capacity, src,
+                                           src_size, NULL, level);
+            cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
+                                           level, level_bare, chunk, 0u,
+                                           workers8, 0u, 0);
+            if (cw8 != 0u && cw8 <= dst_capacity) {
+                memcpy(dst, tmp8, cw8);
+                wbest8 = cw8;
+            }
+            cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
+                                           0xE09, 9, chunk, 0u,
+                                           workers8, prime8, 1);
+            if (cw8 != 0u && cw8 <= dst_capacity
+                && (wbest8 == 0u || cw8 < wbest8)) {
+                memcpy(dst, tmp8, cw8);
+                wbest8 = cw8;
+            }
+            free(tmp8);
+            if (wbest8 == 0u && dst_capacity >= src_size + 6u)
+                return lzmesh_encode_whole(dst, dst_capacity, src,
+                                           src_size, NULL, level);
+            return wbest8;
+        }
     }
     /* R2-9 cls=10 unverified far-repeat candidate: keep-best
      * whole leg (mirrors the cls=8 whole path byte-exactly: e05
@@ -6042,6 +6122,36 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
                 /* 3% (vs geo 1%): prime_all extrapolates past the
                  * geo prime<=chunk shape; worst measured cls9 cell
                  * (pool@8M) sits at query/peak 1.041 incl. this. */
+                cbp = lzm_sat_plus_pct(cbp, 3u);
+                if (cbp > bound)
+                    bound = cbp;
+            }
+        }
+        /* FXLARGE cls8/cls10 wide legs (e05 chunked+wide@e09 and
+         * e09 wide-alone at n>=16MiB, geo chunk 2-4MiB, prime_all
+         * 16MiB): content-free term at the geo chunk (the cls=9
+         * term above uses its fixed 2MiB chunk; this covers geo
+         * chunks up to 4MiB at very large n). Sequential legs:
+         * peak = max(geo cb, wide term). e01 keeps whole (whole
+         * term above covers it); n<16MiB keeps whole. */
+        if (forced == 0u && (level_bare == 5 || level_bare == 9)
+            && n >= (size_t)(16u << 20)) {
+            size_t cp = lzm_geo_shape(n, level_bare, NULL);
+            if (cp != 0u && cp < n) {
+                size_t nchp = (n + cp - 1u) / cp;
+                unsigned wp;
+                size_t per_worker, staging, fixed, cbp;
+                if (nchp == 0u)
+                    nchp = 1u;
+                wp = lzm_eff_workers(9, cp, max_workers);
+                if ((size_t)wp > nchp)
+                    wp = (unsigned)nchp;
+                per_worker = lzm_build_bound(cp, (size_t)(16u << 20), 9);
+                staging = lzm_sat_add(lzm_sat_add(n, n / 64u),
+                                      lzm_sat_mul(4096u, nchp));
+                fixed = 2097152u + nchp * 64u;
+                cbp = lzm_sat_add(lzm_sat_add(
+                    lzm_sat_mul(per_worker, wp), staging), fixed);
                 cbp = lzm_sat_plus_pct(cbp, 3u);
                 if (cbp > bound)
                     bound = cbp;
