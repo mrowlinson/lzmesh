@@ -3073,7 +3073,15 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
              * below (smaller-leg success at cap == candidate size). */
             w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
                                       level, kz_tmp, kz_cap, w);
-            if (w == 0u || w > src_size - (src_size >> 3) - (src_size / 40u)) {
+            /* FXLARGE predictor: skip the candidate when the stock
+             * emit is already RAW/expanding (w >= n): across all
+             * beds (766 files x 4 levels instrumented) the e09
+             * candidate never won from a w>=n stock (0/26 events;
+             * every win incl. the load-bearing chunk0 DeepFilterNet2
+             * -135B at margin n-w=3 has w<n). w==0 (tight-cap stock
+             * decline) still admits per R2-5 above. */
+            if (w == 0u || (w < src_size
+                            && w > src_size - (src_size >> 3) - (src_size / 40u))) {
                 size_t kz_w = lzmesh_encode_whole_memo(kz_tmp, kz_cap, src,
                                                        src_size, NULL, 0xE09);
                 if (kz_w != 0u && kz_w <= dst_capacity && (w == 0u || kz_w < w)) {
@@ -3145,6 +3153,11 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
         && src_size < (16u << 20)
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 1
         && w > src_size - (src_size >> 3) - (src_size / 40u)
+        /* FXLARGE predictor: same w>=n skip as kbzip above. The
+         * only w>=n-stock wins on beds are DeepFilterNet3 e01
+         * (+78/+29B, stock == Apple tie, never load-bearing);
+         * all 9 load-bearing wins have w<n (COMP stock). */
+        && w < src_size
         && !lzmesh_mt_in_chunked && !lzmesh_mt_periodic(src, src_size)) {
         size_t k1_cap = src_size + (src_size >> 3) + 4096u;
         uint8_t *k1_tmp = (uint8_t *)malloc(k1_cap);
