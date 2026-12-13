@@ -1,212 +1,228 @@
-# RAMBOUND2 — recalibrate scratch bounds after EscFuse/IncSnap/StageRing shrinks
+# EDGES — dst_cap/guard pages, streaming invariance, TSan cold-start, build-matrix hashes (Opus items 7, 9, 14, 15)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramBound2/wt/r`, branch
-  `lanes/ramBound2` off `c39d67129`. Scratch + TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramBound2/tmp-api-tmp/`
-  (`work/`: `meas.c` tracker harness copied from
-  `evidence/lane-reports/ramScratchBound-meas.c`, `qprobe.c`,
-  `fit3.py` mirror+fit, grid/gate TSVs, census drivers).
-- Scope: bound functions only in `port/src/lzmesh_enc.c`
-  (`lzm_build_bound` + new `lzm_pl3_bound`/`lzm_poolwin_bound`,
-  `lzmesh_encode_scratch_size_ex` pool term). Bound-only: encoded
-  bytes identical (proven below). No API signature changes.
-- Prior calibration ramScratchBound (`9dae4c00f`) predates poolfragXL,
-  ramEscFuse, ramIncSnap, ramStageRing. This lane re-measures the
-  envelope on the current tip (11 shapes × 14 sizes × levels e00/e01/
-  e05/e09, ST + MT-default, seeds 0/111/222/333 — seed formula
-  `0x9E3779B9+shapeIdx*7919+sizeIdx+SEEDADD`) and recalibrates terms
-  DOWN to envelope + ≤5% total margin where safe.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/edges/wt/r`, branch
+  `lanes/edges` off `1e1860c19`. Scratch/TMPDIR (all harnesses, builds,
+  corpus): `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/edges/tmp-api-tmp/`
+  (`harness/`: `guard_probe.c`, `stream_probe.c`, `apple_alias.c`,
+  coldstart/plain/tsan/asan binaries and `.out` logs, `buildmatrix.tsv`;
+  `builds/`: matrix + tip CLIs; `corpus/`: 24 cells).
+- Commits (this lane, no merge/push): `edfe7c45a` (item1 overlap fix),
+  `f9b4e2151` (item3 TSan fixes + coldstart test),
+  `2f24702d2` (durable `test_edges.c`), `21df6e6f3` (test harness
+  empty-cell cap fix), plus this report.
+- Verdicts: item1 **FAIL→FIXED** (crash/corrupt on scratch overlap;
+  dst_cap sweep itself clean). Item2 **PASS/CLEAN** (0 divergences;
+  two mapping limits documented). Item3 **FAIL→FIXED** (24 release +
+  8 research TSan races). Item4 **PASS** on executable builds
+  (x86_64 execution limit documented).
 
-## Defects found on tip (pre-fix, measured this lane)
+## Item 1 — guard-page dst_cap sweep + scratch cases
 
-Old bound vs measured peaks on tip `c39d67129` (tracker high-water,
-fallback delta at query scratch):
+Harness (`guard_probe guard`, fork-per-case so a fault is recorded,
+not fatal): mmap regions ending at a `PROT_NONE` guard page; dst ends
+exactly at the guard (primary mode) or starts at alignment 0..15 with
+a checked sentinel past `dst_capacity`; src likewise ending at a
+guard in the src-guard subset. 55 cells (20 inputs × levels
+e00/e01/e05/e09), caps {0, 1, need−1, need, need+1} where need =
+generous-cap encoded length (encode) / decoded size (decode).
 
-- ST seed0 envelope query/peak: e01 1.045–1.198 (16M 1.288);
-  e05 1.344–2.248; e09 1.099–1.757. Bounds overcover (shrinks landed).
-- MT-default fb>0 on OLD bound, 4 cells seed0 (+4 @3M/6M intermediates):
-  pool/periodic e09 @2M ratio 0.893 (peak 28.20MB vs query 25.17MB),
-  @4M 0.694 (58.41MB vs 40.51MB), @3M 0.763, @6M 0.616. Cause:
-  poolfragXL cls=9 dispatch (chunk 1MiB below 8MiB threshold / 2MiB
-  above, `prime_all=min(n,16MiB)`, double-keep-best) landed after the
-  ramScratchBound base; the bound's pool term still mirrors the
-  retired POOLSTITCH cls=4 geometry (chunk n/2 cap 8MiB) gated to
-  `n >= threshold`, so the cls=9 leg is uncovered at 2–6MiB. MT cls=9
-  peaks are byte-identical across seeds 0/111/222 (capacity-driven).
-- ST multi-seed fb>0 on OLD bound, 2 cells: pool@2M e09 seeds
-  111/333 ratio 0.701 (peak 35,918,112B vs query 25,168,718B).
-  Cause: POOLFRAGXL whole keep-best wrapper (`lzmesh_encode_whole`,
-  gate n≥2MiB, pool_weak sig): peak = tmp(n+n/8+4096) + max
-  other-level stock peak. At n=2MiB exactly, seeds 111/333 take the
-  e01 candidate's u35m6 h6 gate (gate size ≤2MiB,
-  `LZMESH_U35M6_NMAX=0x200000`; slot table 2^22×8B=32MiB) while tmp
-  is live → binary peak modes 17.33MB (gate off) / 35.92MB (gate on),
-  identical for lv5/lv9. Prior lane could not see this: its base
-  predates the wrapper. fb cells still encode byte-identically via
-  malloc fallback (ident=1 pre-fix too).
+- Ours: **1138 cases, faults=0, sentinel violations=0, ret>cap=0,
+  contract anomalies=0** (post-fix rerun identical counts).
+  Assertions: encode ret==0 at cap 0; ret>0 ⇒ ret≤cap and bytes are
+  the reference prefix or a decode-valid alternate form; cap ≥
+  src+6 ⇒ ret>0 (header guarantee held on every cell); decode
+  ret==min(cap, need) with correct prefix (empty need=0 ⇒ ret 0).
+- Apple analogue (`guard_probe aguard`, dlopen libcompression,
+  `compression_{en,de}code_buffer`): 526 cases, faults=0. Mapping:
+  Apple algorithm values 0xE00/0xE01/0xE05/0xE09 passed straight
+  through (public enum names only 0xE05; the library accepts the
+  level values, battery precedent). Scratch sizes happen to match
+  ours exactly (e05 enc 1388428 B, dec 65536 B).
+  - Decode return classes: **identical ours-vs-Apple on every shared
+    case (0 diffs)**, incl. silent-prefix caps.
+  - Encode at cap==need: ours returns need on 38/51 cells, **0 on 10
+    cells** (text64k e01/e05/e09, text256k e05/e09, per256k
+    e01/e05/e09, per1m e05), Apple returns need on 51/51. Ours also
+    returns 0 at need+1 on the same 10. This is the header-documented
+    working-room behavior ("a capacity equal to the eventual output
+    size can still return 0"); not a fault/overrun, left as designed
+    and now quantified in the header. Apple need == ours on 33/55
+    cells; 22 cells differ in encoded length (known residual byte
+    divergences, ours shorter on the sampled cells — outside edges
+    scope, sizes only affect the cap classes, which were computed
+    per-side).
+  - Cap-dependent alternate forms: on 3 dense cells ours returns a
+    shorter decode-valid stream (e.g. 16538 B vs need 19644 B) at
+    cap need−1/need where Apple returns 0/need. Contract-allowed
+    (header promises capacity-independent bytes only at the generous
+    sizing); bytes verified decode-equal in-child.
+- Scratch sweep (`guard_probe scratch`, scratch ending at guard,
+  sentinel past scap): **510 cases, faults=0, anomalies=0** over
+  6 shapes — strict at exactly `lzmesh_encode_scratch_size_ex`,
+  strict query−1 (ret 0, dst untouched verified bytewise), ex at
+  query/query−1, legacy compat sizes, decode 65536, strict decode,
+  each exact-size case at unaligned offsets 1..15. Unaligned results:
+  ex/legacy/decode all succeed byte-identically (workspace pads to
+  16 internally, malloc fallback covers the pad); strict-encode
+  exact-q unaligned also succeeded byte-identically on all 90 sampled
+  cases; the only ret=0 records are the empty-input strict-decode
+  cases where success and refusal both read 0 (vacuous). Two
+  contract-breach probes (legacy scratch 1 byte under the promised
+  size, i.e. caller breaking the "at least size" contract) succeeded
+  without fault on sampled shapes because peak use stays under the
+  size — recorded as contract-trust behavior, **not** tested-as-pass.
+- Alias probe (`guard_probe alias` + `apple_alias`, pre-fix):
+  encode `src==dst`: OK on text shapes, **CORRUPT on rand64k and
+  1-byte inputs** (ret>0, decoded bytes ≠ src) — Apple libcompression
+  shows the identical classes (text OK, rand CORRUPT, 1B CORRUPT,
+  `scratch==dst` enc CORRUPT, dec `src==dst` REFUSED). Ours diverged
+  only by being worse: **legacy encode with scratch==dst crashed**
+  (child signal, no report), strict/ex with scratch==src returned
+  corrupt bytes, decode `src==dst` cleanly refused (0).
+  Fix `edfe7c45a`: all five buffer entries (legacy/ex/strict encode,
+  decode, strict decode) return 0 before touching dst when the
+  scratch range overlaps src or dst; stream update/finish fail
+  `ERR_ARG` when dst/src overlap the ctx or each other. Header now
+  states the overlap contract (scratch overlap ⇒ 0; src/dst overlap
+  undefined as in libcompression). Post-fix alias rerun: faults=0,
+  refused=8, ok=12, corrupt=2 (the two documented-undefined
+  encode `src==dst` shapes).
 
-## Fix (bound-only, `port/src/lzmesh_enc.c`)
+## Item 2 — streaming feed invariance
 
-- e01: slope 7.15, const 1MiB, h6 max-term unchanged (multi-seed
-  envelope still tight: fit would need slope 7.29 at const 1MiB —
-  NO-GO, see below). Prev switch corrected 16MiB → 8MiB span:
-  actual alloc is 4·span up to span 8MiB, then RAMCHAIN adaptive
-  ring ≤2^23 entries = 32MiB (`LZMESH_PREV_CAP_ENTRIES`,
-  threshold 2^22). Removes 32MiB overcharge at span 16MiB,
-  16MiB at 12MiB.
-- e05: single affine 13.6·n+12MiB + 17MiB floor →
-  three-slope PL envelope **11.5 / 10.0 / 11.75 B/B** (kinks
-  8/16MiB) + 8.375MiB, prime/8 kept. Floor subsumed (PL@256K
-  11.25MiB ≥ envelope×1.02). Fit on non-pool multi-seed envelope
-  (mixed/mixedNR token-growth; incl. mixedNR@16M 176.0MiB spike
-  and mixed@64M multi-seed max 728.6MiB).
-- e09: 7.10·n + 8.8MiB, prime 2.125 →
-  **4.34·n + 8.9375MiB, prime 0.85**. Affine fit on non-pool
-  envelope (capacity slope was ~2.79/MiB; mixedNR envelope ~4.1;
-  fit A=4.34/B=8.9375MiB ≥ envelope×1.02 at all 14 sizes,
-  build-level ratios 1.020–1.077). Prime 0.85 from workers-sweep
-  per-worker build slopes (pool cls=9: (1M,2M)≈12.8MB,
-  (1M,4M)≈12.3MB, (2M,8M)≈19.9MB, (2M,16M)≈28.1MB per worker;
-  geo inc e09 (2M,2M) slope ≈19–22MB) — minimal Ap9 passing every
-  MT cell at total ratio ≥1.04 in the exact mirror (0.80 fails
-  pool@8M at 1.025; 0.85 passes at 1.041).
-- POOLFRAGXL whole-window term `lzm_poolwin_bound` (lv5/lv9,
-  prime==0 whole builds, gate n≥2MiB): tmp(n) + Pb(n), Pb PL
-  **6.5 / 0.25 / 3.0 B/B** (kinks 8/16MiB) + 1.625MiB, fit on
-  poolbase points (pool peak − tmp; 2M point uses gate-off mode).
-  At n==2MiB exactly, window = max(above, tmp + h6_bound(n))
-  (gate intersection derived above). lv1 needs no window term
-  (pool peaks ≤ lv1 envelope; own h6 max covers @2M: measured
-  32.00MiB vs query 35.97MB).
-- Chunked pool term: retired cls=4 block replaced by cls=9 leg
-  term (lv9 only, n≥2MiB, no forced chunk): chunk9 = 1MiB
-  (n < threshold) / 2MiB, prime_all=min(n,16MiB),
-  term = w_eff·build(chunk9,prime_all) + staging(sumcaps) +
-  fixed(2MiB+64·nch), margin +3% (geo keeps +1%). cls=7 (e01/e05
-  pool → whole) covered by whole term incl. poolwin.
-- Unchanged: geo chunk term + staging sumcaps `n+n/64+4096·nch`,
-  fixed 2MiB, lv0 terms (whole 1MiB; staging-only chunked),
-  global margin +3% + 256KiB (<64MiB) + header reserve.
+Harness (`stream_probe`): bounded-window streaming encode,
+10 cells (text/rand/dense/zeros/periodic/pool/ramp, 256KiB–4MiB,
+W ∈ {256KiB, 1MiB, 4MiB}, levels e00/e01/e05/e09), feed patterns
+{1B, 4093B, seeded-random, all-at-once} × out-buffers {1B, 4KiB,
+1MiB}; 1B feed on the three ≤300KiB cells (runtime bound, stated).
 
-## NO-GO terms (kept, with reason)
+- **99 pattern runs (89 non-reference combos): byte-identical across
+  every pattern, diverges=0, errors=0.** Output is a pure function of
+  (level, W, input bytes), as the header promises.
+- Cross-decode 30/30: Apple buffer decoder decodes our streaming
+  output 10/10; our buffer decoder decodes our streaming output
+  10/10; our buffer decoder decodes Apple buffer output 10/10.
+- Size gate (stream / ours-buffer / Apple-buffer bytes):
+  text300k 45570/45378/45682; text1m 158200/157596/158428;
+  per300k-2m W256KiB 366777/183424/194461 (ratio 2.000 — the
+  documented far-loss shape beyond the window; the opt-in
+  `REFUSE_FAR_LOSS` flag exists for it), W1MiB 194205/183424/194461
+  (1.059); rand1m 1048587/1048582/1048582; pool4m
+  2778274/2772573/2854538; dense256k 77773/77773/78308;
+  zeros1m 547/491/491; ramp1m 321/289/289. Stream/ours-buffer ratio
+  range 1.0000–1.9996 (only the beyond-window periodic cell above
+  1.12).
+- Mapping limits (both verified empirically, per brief):
+  - **No Apple LZMESH streaming exists.** SDK `compression.h`:
+    `COMPRESSION_LZMESH = 0xE05 // buffer API only`. Runtime probe:
+    `compression_stream_init(ENCODE, alg)` returns −1 (ERROR) for
+    0xE05/0xE00/0xE01/0xE09; controls LZ4 (0x100) and LZMA (0x306)
+    init+process succeed. Size/cross-decode gates therefore use the
+    Apple buffer API, as the brief prescribes for this case.
+  - **No our-side streaming decoder exists** (no declaration in
+    `lzmesh.h`, no symbol in the lib — only the 7 stream-encode
+    symbols), so "streaming decoder with 1B feeds" has no analogue;
+    the buffer decoder (the only decoder) is the cross-decode path
+    used above. The header already scopes streaming to encode-only,
+    so there is nothing to fix here.
+- Stream ctx-overlap refusals (post-`edfe7c45a`): update dst-in-ctx,
+  update src-in-ctx, update src==dst, finish dst-in-ctx — **4/4
+  return (size_t)−1 with ERR_ARG**.
 
-- lv1 slope 7.15 / const 1MiB: multi-seed envelope fit at target
-  ×1.02 build-level requires A=7.29 (const capped 1MiB) — queries
-  would *grow* ~+2% at 32–64MiB. Shrink only via prev-switch band
-  (span 8–16MiB). Binding cell dense4@3M/4M total ratio 1.041/1.045
-  (same class prior lane shipped at 1.044).
-- lv1 h6 `+1MiB` slack: slot term is byte-exact vs measured peaks
-  (8.00/16.00/32.00MiB at 256K/512K/1M–2M); ≤2% at ≤2MiB only.
-- Chunked staging sumcaps + lv0 terms: retained mode reserves
-  sumcaps by construction (driver budgets slots+spill to sumcaps);
-  StageRing halves *streaming* slot reserve, not the retained
-  worst. Retained-mode gate below verifies (min ratio 1.050).
-- Geo +1% / global +3% margins: unchanged (MT scheduling variance
-  measured ±1.5% run-to-run; worst MT ratio 1.041 incl. margins).
+## Item 3 — TSan cold-start
 
-## Validation (post-fix binary, tracker harness meas_new)
+Committed harness `port/tests/unit/test_edges_coldstart.c` (+ Makefile
+pthread rule, `f9b4e2151`): main makes **no codec call** before
+spawning; 8 threads rendezvous (generation barrier — Darwin has no
+`pthread_barrier`) so first calls race lazy init; 200 iterations per
+thread rotating 4 levels × 8 shapes × 4 scratch modes (NULL, compat,
+ex-exact, strict-exact) with encode+decode roundtrips and
+cross-thread FNV determinism, streaming roundtrips every 25th
+iteration on distinct ctxs, then a second rendezvous and one 9MiB
+chunked (MT pool) encode+decode per thread. Checks=3280.
 
-Method per cell: peak = ws high-water with oversized scratch
-(fb_huge=0 required); fb_q = fallback delta at exactly query
-scratch; ident = bytes(query) == bytes(NULL) == bytes(huge).
+- Pre-fix, release build (`-fsanitize=thread`, whole lib+harness):
+  **24 data-race warnings, 0 functional failures.** Every race was a
+  plain-stat `+=`/`++` on encoder stat counters written by all
+  encoding threads (and MT pool workers):
+  `lzmesh_incsnap_stat_save_bytes` (14 reports),
+  `lzmesh_snapstat_saved_bytes`, `lzmesh_incsnap_stat_evict_bytes`,
+  `lzmesh_incsnap_stat_evict_blocks`, `lzmesh_snapstat_skip_bytes`.
+  Root cause: counters increment unconditionally on hot paths (only
+  the snapstat *print* is gated by `LZMESH_SNAPSTAT`), and the
+  associated env once-init statics (`lzmesh_snapstat_on`,
+  `lzmesh_incsnap_esc2_on`, `lzmesh_incsnap_budget`) were plain.
+  Research build additionally flagged 8 races on gate lazy-init
+  pairs (`lzmesh_f1_on`, `lzmesh_p3_scalar_on`, `lzmesh_pr3_huf_on`,
+  `lzmesh_yf_svisg_on`).
+- Fix `f9b4e2151`: counters → relaxed `__atomic_add_fetch`/loads
+  (the file's existing ws-counter pattern; counts stay exact
+  single-threaded and feed no encode decision); once-inits →
+  `_Atomic` acquire/release (CCD-U7 pattern) for snapstat/incsnap
+  and, in research code, all `LZ_GATE_BODY_*` macro bodies plus
+  `lzmesh_p3_scalar_on`, `lzmesh_mxdeep_cap`,
+  `lzmesh_mxadapt_cfg` (CAS-claim + publish), `lzmesh_u5_g1_margin`,
+  `lzmesh_wstore_*`, `lzmesh_wpins_s2dbg_at`, `lzmesh_veb_tc`,
+  `lzmesh_f1_tmlen`, `lzmesh_u3_imm_k`. Release else-arms compile to
+  the same constants, so release bytes cannot change (proven by the
+  census gate below).
+- Post-fix: **release TSan 0 warnings exit 0; research TSan
+  0 warnings exit 0** (3280 checks pass both). No TLS/shared-workspace
+  race was found beyond the counters/inits (TLS memos and the MT pool
+  claim atomics are clean under the same harness).
 
-| Grid | Cells | fb>0 | ident fail | min query/peak* |
-|---|---|---|---|---|
-| ST seed0 lv0159 | 396 | 0 | 0 | 1.045 |
-| MT-default seed0 lv0159 | 396 | 0 | 0 | 1.041 |
-| ST seed111 lv159 | 297 | 0 | 0 | 1.045 |
-| MT seed111 spots lv159 | 192 | 0 | 0 | 1.045 |
-| ST intermediates seed0 | 165 | 0 | 0 | 1.041 |
-| MT intermediates seed0 | 120 | 0 | 0 | 1.041 |
-| MT retained (dcap=4096) spots | 108 | 0 | 0 | 1.050 |
-| MT workers=1 spots | 81 | 0 | 0 | 1.072 |
-| MT workers=8 spots | 81 | 0 | 0 | 1.041 |
+## Item 4 — build-matrix hashes
 
-*peak ≥1MiB cells. Binding cells: pool@8M lv9 MT 1.041 (cls9 term),
-dense4@3M lv1 1.041, dense4@4M lv1 1.045, pool@8M lv9 ST 1.049.
-Multi-seed envelope (ST, 4 seeds × 11 shapes) new-query/max-peak:
-e01 1.041–1.198 (≤2M = h6 structural), e05 1.052–1.249 at standard
-sizes (intermediates seed0-only dips @24M 2.251/@48M 2.336 — monotone
-PL interpolates; seed0 envelope there is a lower bound), e09
-1.049–1.205. ST seeds 222/333 were measured pre-fix for the fit
-mirror (all rows pass predicted query ≥ peak×1.04); post-fix
-binary rerun on seeds 0/111 full + spots above.
+Builds from the WT (`port_cli`, enc stdout | sha256): `-O0`, `-O2`,
+`-O3`, `-O2 -DLZMESH_SCALAR=1`, and `-O2 -arch x86_64` — all compile
+with exit 0 and empty warning logs. Corpus: 24 cells (empty…2MiB
+text/rand/zeros/periodic/dense/ramp/sparse/pool + the 3 pinned bench
+corpus files) × levels e05/e09.
 
-Pre-fix fb cells now covered: MT pool/periodic lv9 @2M ratio 1.362,
-@3M 1.366, @4M 1.388, @6M 1.453; ST pool@2M lv9/lv5 mode-B seeds
-ratio 1.069 (query 38,403,344B vs peak 35,918,112B).
+- Executable builds: **192 runs (24×2×4), hash mismatches=0** —
+  (exit, length, sha256) identical across O0/O2/O3/scalar on every
+  cell. Roundtrip through each build's own `dec`: 184/184 nonempty
+  cells byte-equal; the empty cell decodes to empty stdout with exit
+  10 on all builds (the CLI's known empty-output/refusal ambiguity,
+  unanimous across builds). No UB/path-split divergence found;
+  scalar (forced) == NEON paths byte-for-byte here.
+- x86_64: clang produced a Mach-O x86_64 binary, but it **cannot
+  execute on this host** — no Rosetta (`arch -x86_64` → "Bad CPU type
+  in executable"), no qemu. Outputs are therefore unverified by
+  execution; the intermediate evidence is that x86_64 runs the scalar
+  paths and scalar==NEON on all 192 arm64 runs. Per-build gate need:
+  run this matrix on an x86_64 host (or with Rosetta installed)
+  before claiming x86_64 byte-identity; nothing in the executable
+  builds contradicts it.
 
-## Byte identity / census2
+## Gates (all green)
 
-- Harness ident=1 on every gate cell (1,836 cells).
-- Cross-binary enclen (old tip binary vs new binary, same cells):
-  ST s0 396/396, MT s0 396/396, ST s111 297/297, MT s111 192/192,
-  intermediates 165/165 + 120/120 — **0 diffs**.
-- Census2 (batch_driver dual --full, manifest finalcensus2):
-  base lib (tip c39d67129) vs new lib drivers built from
-  `perfharness1-src/batch_driver.c`: **plen diffs=0** on 560
-  unique cells (564 rows; 4 duplicate tag/level rows dedup
-  identically both sides; driver reports cells=564 breaks=0 both
-  runs). New lib: **viols=0, dualfail=0, fullfail=0**.
-- `make test`: ROOT-TEST-GREEN (port unit suite + CLI smoke).
+- **Census-subset plen vs tip**: tip `1e1860c19` rebuilt in scratch;
+  24 cells × e00/e01/e05/e09 = **96 runs, plen+hash diffs=0** vs the
+  final tree. (Census harness itself lives in lane evidence, not the
+  repo; this is the same port_cli plen/hash comparison on the subset
+  corpus.)
+- **`make test BUILDDIR=<scratch>`**: exit 0, `ROOT-TEST-GREEN`,
+  0 FAIL lines. Includes the new `test_edges` (6 pass) and
+  `test_edges_coldstart` (3280 checks); neighbours:
+  api_contract 158 pass, ramapi 502 pass, concurrency 1184 checks.
+- **Sanitizer spot**: ASan+UBSan (`-fno-sanitize-recover=all`) builds
+  of `test_edges`, `test_edges_coldstart`, `test_api_contract`,
+  `test_ramapi` — all exit 0, no reports (after `21df6e6f3`, which
+  fixed a SIZE_MAX wrap in the new test's own empty-cell cap; the
+  codec was clean). TSan evidence under item 3.
+- Guard/scratch/streaming harnesses in scratch were rerun on the
+  final sources where the item's fix touched their paths (item1
+  sweeps post-`edfe7c45a`; TSan binaries rebuilt post-`f9b4e2151`).
 
-## ASan spot
+## Fixes landed / documented residuals
 
-`meas_asan` (new sources, -fsanitize=address): shapes inc/pool/
-mixed, sizes 256K–4M, levels e00/e01/e05/e09, ST + MT-default
-(60+60 cells) + pool@2M lv9 seed111 mode-B cell: no sanitizer
-reports (stderr empty), fb=0, ident=1 on all cells; pool@2M
-ratio 1.069 reproduced under ASan.
-
-## Query-size reduction (embedder-visible, new vs old)
-
-ST query (whole bound) / MT query (max of branches), % change:
-
-| lv | path | 256K | 1M | 2M | 4M | 8M | 16M | 32M | 64M |
-|---|---|---|---|---|---|---|---|---|---|
-| e01 | ST | 0 | 0 | 0 | 0 | 0 | **−17.8** | 0 | 0 |
-| e01 | MT | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| e05 | ST | −33.2 | −22.1 | −10.0 | −17.7 | −16.9 | −21.4 | −17.6 | −15.6 |
-| e05 | MT | −33.2 | −22.1 | −10.0 | −17.7 | −18.6 | −18.7 | −17.6 | −15.6 |
-| e09 | ST | −5.1 | −16.2 | **+52.6†** | −13.5 | −4.5 | −35.9 | −37.4 | −38.1 |
-| e09 | MT | −5.1 | −16.2 | **+52.6†** | **+100.1†** | −13.3 | +15.7 | −18.7 | −29.5 |
-
-Ranges over 14 sizes: lv0 0% (NO-GO); lv1 ST −17.8..0% (only
-12M −11.9% / 16M −17.8% nonzero), MT 0%; lv5 ST −33.2..−10.0%,
-MT −33.8..−10.0%; lv9 ST −38.1..−4.5% excl. †, MT −29.5..+15.7%
-excl. † sizes 2M/3M (+52.6/+79.0%), 4M (+100.1%), 6M (+136.0%).
-
-† fb-fix increases: old queries at lv9 2–6MiB (MT) and 2MiB (ST)
-were *undercovered* (fb>0 on measured pool/periodic contents —
-see Defects). New queries cover measured peaks at 1.36–1.45×
-there (shared `build_bound` conservatism at chunk=1MiB: intercept
-dominates) and 1.069× at ST 2MiB. lv9 MT@16M +15.7% (old query
-covered pool peak at 1.39×; new 1.61× — per-worker build bound
-from sweep maxima, concurrency-safe vs load-staggered measured
-overlap). Callers sizing exact scratch by query must budget the
-larger (correct) sizes at those cells.
-
-## Residual risk
-
-- Bound is content-free; worst-case content beyond the measured
-  shape/seed envelope (e.g. ntok/n above the mixed-family envelope,
-  or a pool content taking the h6 gate at a size shape not in the
-  grid — gate is size-capped ≤2MiB and poolwin window is exact at
-  2MiB) can still exceed it: `encode_ex` falls back per-allocation
-  with identical bytes; `lzmesh_encode_strict` fails safe with 0.
-  Envelope now covers: 11 shapes × 4 seeds × 14 sizes × 4 levels
-  ST (222/333 at 64M on envelope-candidate shapes), MT-default,
-  MT intermediates, retained-dst, worker caps 1/8, census2 inputs.
-- MT peaks carry scheduling variance (±1.5% run-to-run on pool;
-  measured under load avg 60–90 — quiet-machine concurrency can be
-  fuller; per-worker terms are sweep-max based, worst MT total
-  ratio 1.041 at pool@8M lv9).
-- Intermediate sizes (3/6/12/24/48MiB) envelope is seed0 (+pool
-  seed111 spots); monotone PL terms interpolate between standard
-  multi-seed sizes.
-- Queries shrank where previously overcovered: e05@64M ST
-  953MB → 804MB (envelope peak 764MB incl. multi-seed spike);
-  e09@64M ST 500MB → 310MB (peak 287MB). lv9@2M ST query grows
-  25.2MB → 38.4MB (mode-B pool peak 35.9MB; previously fb).
-
-RAMBOUND2DONE query_d=lv1:0..-17.8% lv5:-33..-10% lv9:-38..+53% fb_grid=0/1836cells identical=yes
+Fixed: scratch-overlap crash/corruption → clean refusal at all
+entries (`edfe7c45a`, +header contract); 24+8 TSan races → atomic
+counters/inits (`f9b4e2151`). Documented, not changed (contract or
+missing-API limits, evidence above): encode return-0 at exact-need
+capacity on 10/51 cells vs Apple's always-need; cap-dependent valid
+alternate encodings on dense shapes; src/dst overlap undefined
+(Apple-matching); no Apple LZMESH streaming and no our-side
+streaming decoder exist to gate against; x86_64 outputs
+compile-verified only on this host. No merge/push performed.
