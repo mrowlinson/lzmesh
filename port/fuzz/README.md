@@ -40,3 +40,9 @@ Run: `lzmesh_enc_harness sweep <seedbase> <shardmod> <shardrem> <out.tsv>`
 (390 cells per seed) or `one <n> <D> <L> <k> <filler> <levelbare>
 <workers> <seed> [fam]` for a single cell. See REPORT.md at the repo
 root for the campaign record.
+
+`lzmesh_dec_replay.c` is the decoder coverage replay driver
+(archcov lane): it replays corpus files through the fuzzdec harness
+sequence plus API-edge calls for llvm-cov branch profiling of
+`lzmesh_dec.c`. Seeds live in `corpus/` (see `corpus/README.md`);
+behavior pins are in `port/tests/unit/test_archcov_dec.c`.
