@@ -2740,6 +2740,7 @@ static size_t lzmesh_encode_whole_stock(uint8_t *dst, size_t dst_capacity,
 static int lzmesh_mt_run_probe(const uint8_t *src, size_t n);
 /* POOLFRAGXL fwd decls (definitions at their homes below). */
 static int lzmesh_mt_periodic(const uint8_t *src, size_t n);
+static size_t lzmesh_mt_periodic_p(const uint8_t *src, size_t n);
 static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
                               int *strong_out, int *weak_out);
 static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
@@ -3538,7 +3539,9 @@ static int lzmesh_mt_long_repeat(const uint8_t *src, size_t n) {
  * spread samples over the whole input (mismatch exits at once, so
  * non-periodic inputs pay O(8KiB) + a few probes). Deterministic
  * in (src, n). Genuine = 2+ periods (owned predicate). */
-static int lzmesh_mt_periodic(const uint8_t *src, size_t n) {
+/* FIXMTDET: _p form returns the verified minimal period (0 = none);
+ * the bool form above is unchanged for existing callers. */
+static size_t lzmesh_mt_periodic_p(const uint8_t *src, size_t n) {
     enum { PW = 8192, PFULL = 256 * 1024 };
     size_t w = n < (size_t)PW ? n : (size_t)PW;
     /* CCA-U01 stack budget: 64KiB KMP table (8K x size_t), one
@@ -3546,7 +3549,7 @@ static int lzmesh_mt_periodic(const uint8_t *src, size_t n) {
     size_t pi[PW];
     size_t p, i, lim, step, s0;
     if (src == NULL || w < 2u)
-        return 0;
+        return 0u;
     pi[0] = 0u;
     for (i = 1u; i < w; i++) {
         size_t j = pi[i - 1u];
@@ -3558,12 +3561,12 @@ static int lzmesh_mt_periodic(const uint8_t *src, size_t n) {
     }
     p = w - pi[w - 1u];
     if (p == 0u || p * 2u > n)
-        return 0;
+        return 0u;
     lim = n < (size_t)PFULL ? n : (size_t)PFULL;
     if (lim > w) {
         for (i = w; i < lim; i++)
             if (src[i] != src[i - p])
-                return 0;
+                return 0u;
     }
     step = n / 65536u;
     if (step < 1u)
@@ -3573,8 +3576,12 @@ static int lzmesh_mt_periodic(const uint8_t *src, size_t n) {
         s0 = p;
     for (i = s0; i + p <= n; i += step)
         if (src[i] != src[i - p])
-            return 0;
-    return 1;
+            return 0u;
+    return p;
+}
+
+static int lzmesh_mt_periodic(const uint8_t *src, size_t n) {
+    return lzmesh_mt_periodic_p(src, n) != 0u;
 }
 
 /* READJ7: long-period detection for the MT size gate. Periods above
@@ -4014,7 +4021,7 @@ static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
 static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
                                   int level_bare, size_t *chunk0_out,
                                   int *cls_out, unsigned *mean_pm_out,
-                                  size_t *gcd_out) {
+                                  size_t *gcd_out, size_t *per_out) {
     size_t chunk;
     size_t cmin = lzmesh_mt_chunk_min_for();
     if (chunk0_out != NULL)
@@ -4053,10 +4060,16 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
         *mean_pm_out = 0u;
     if (gcd_out != NULL)
         *gcd_out = 0u;
-    if (lzmesh_mt_periodic(src, n)) {
-        if (cls_out != NULL)
-            *cls_out = 1;
-        return n;
+    if (per_out != NULL)
+        *per_out = 0u;
+    {   size_t per = lzmesh_mt_periodic_p(src, n);
+        if (per != 0u) {
+            if (cls_out != NULL)
+                *cls_out = 1;
+            if (per_out != NULL)
+                *per_out = per;
+            return n;
+        }
     }
     /* READJ7: long-period (incl. noisy-tile) inputs go whole-stream:
      * chunked non-first parses lose the period-distance matches
@@ -4498,8 +4511,10 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             int cls = 0;
             unsigned mean_pm = 0u;
             size_t gcd_d = 0u;
+            size_t per = 0u; /* FIXMTDET: cls=1 verified period */
             chunk = lzmesh_mt_geometry2(src, src_size, level_bare,
-                                        &chunk0, &cls, &mean_pm, &gcd_d);
+                                        &chunk0, &cls, &mean_pm, &gcd_d,
+                                        &per);
             /* RAM11 C2 internal un-routes (env flag unset; measured
              * on the ladder: stitch <= Apple AND faster than the
              * routed whole-stream path):
@@ -4530,8 +4545,30 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
              * LZMESH_MT_STITCH=1 keeps the RAM10 force-stitch
              * experiment path (all non-long-repeat classes). */
             if (level_bare != 0 && chunk != 0u && chunk >= src_size) {
-                if (cls == 1)
-                    stitch_want = 1;
+                /* FIXMTDET: exact tiny-period (per<=64: the whole-stream
+                 * template arms u12 2..8 / u18 9..64, run arm per=1)
+                 * skips stitch. Evidence: stitch cost here is per-chunk
+                 * non-first parses + serial split/measure (zero16 e05
+                 * 5.3ms, per2 16.6ms vs whole 0.5ms; detector itself
+                 * <0.2ms, r10_period_est 0.09ms), while bytes are
+                 * identical: exact-periodic stitch==whole byte-for-byte
+                 * across p<=4096 x seeds x {8,16,64}MiB x e01/e05/e09
+                 * (lane sweep; census2 gate in REPORT). Exactness is
+                 * the load-bearing predicate (lzmesh_period_range's
+                 * memcmp): sampled-periodic but impure inputs (splice/
+                 * hidden flips) keep stitch and tip bytes; their
+                 * whole bytes differ. Impure tiny-per memcmp exits at
+                 * first mismatch (early inputs ~free; splice pays one
+                 * partial scan before stitch, bounded by splice point).
+                 * p>64 keeps stitch (whole there is a full parse,
+                 * stitch ~neutral: per251-16M MT 7.1 vs ST 6.1ms). */
+                if (cls == 1) {
+                    int exact_tiny = per >= 1u && per <= 64u
+                        && src_size > per
+                        && memcmp(src + per, src, src_size - per) == 0;
+                    if (!exact_tiny)
+                        stitch_want = 1;
+                }
                 else if (cls == 5)
                     stitch_want = 1; /* READJ12: run-heavy -> stitch */
                 else if (cls == 2 && level_bare != 9
