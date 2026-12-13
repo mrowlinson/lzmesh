@@ -4008,6 +4008,124 @@ static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
 }
 
 
+/* HELDOUT FARREPEAT (cls=8): content-defined distant-repeat detector.
+ * Chunked cls0 prime covers only the preceding chunk (2-4MiB), so
+ * verbatim repeats at lag >2MiB are invisible chunked (dist sweep:
+ * isolated 4KiB donor @8MiB e09 STORE vs Apple COMP; diluted
+ * growing pools 2-15% repeats gap Apple by 0.3-1.8MB; held-out
+ * Mach-O vi e09 +263182 chunked, whole-stream passes). Sampled-grid
+ * detectors (pool_sig/long_repeat) miss repeats whose fragment
+ * alignment is shifted vs the sample grid, so sampling here is
+ * content-defined: rolling 32B-window hash, sampled when
+ * (H & 1023)==0 (~1/1024 positions; the same relative offsets are
+ * sampled in both copies by content). Fires (whole route) on a
+ * same-lag run of >=3 sampled hits at dist >2MiB (a >=~3KiB
+ * verbatim repeat chunked cannot see): measured maxruns -- html
+ * template text 2 (no fire), census words/mixed 3, true classes
+ * 6-80 (isolated 4KiB donor 6, Mach-O vi 47, diluted pools 80);
+ * low-entropy windows (<8 distinct bytes) are ineligible and
+ * break runs.
+ * Cost: O(n) rolling scan + sampled inserts, only on the cls0
+ * fallthrough path (periodic/long-period/pool/long-repeat miss). */
+static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
+    enum { WIN = 32 };
+    size_t tsize = 65536u, tmask, i, ins = 0u;
+    uint64_t *thash;
+    uint32_t *tpos;
+    uint64_t h = 0u, powb = 1u;
+    size_t run = 0u, run_lag = 0u;
+    int fire = 0;
+    if (src == NULL || n < ((size_t)(2u << 20) + (size_t)WIN))
+        return 0;
+    while (tsize < (n / 1024u) * 4u && tsize < (size_t)(1u << 20))
+        tsize <<= 1u;
+    tmask = tsize - 1u;
+    thash = (uint64_t *)calloc(tsize, sizeof *thash);
+    tpos = (uint32_t *)calloc(tsize, sizeof *tpos);
+    if (thash == NULL || tpos == NULL) {
+        free(thash);
+        free(tpos);
+        return 0;
+    }
+    for (i = 1u; i < (size_t)WIN; i++)
+        powb *= 1099511628211ull; /* B^(WIN-1) */
+    for (i = 0u; i < (size_t)WIN; i++)
+        h = h * 1099511628211ull + (uint64_t)src[i] + 1u;
+    for (i = (size_t)WIN; i < n; i++) {
+        size_t pos;
+        h = (h - ((uint64_t)src[i - (size_t)WIN] + 1u) * powb)
+            * 1099511628211ull + (uint64_t)src[i] + 1u;
+        if ((h & 1023u) != 0u)
+            continue;
+        pos = i - (size_t)WIN + 1u; /* window start */
+        { /* eligibility: >=8 distinct bytes in window */
+            uint64_t m0 = 0u, m1 = 0u, m2 = 0u, m3 = 0u;
+            unsigned k2, nd = 0u;
+            for (k2 = 0u; k2 < (unsigned)WIN; k2++) {
+                uint8_t by = src[pos + (size_t)k2];
+                uint64_t bit = 1ull << (by & 63u);
+                unsigned w = by >> 6;
+                uint64_t mm = w == 0u ? m0 : w == 1u ? m1 : w == 2u ? m2 : m3;
+                if ((mm & bit) == 0u) {
+                    nd++;
+                    if (w == 0u) m0 |= bit;
+                    else if (w == 1u) m1 |= bit;
+                    else if (w == 2u) m2 |= bit;
+                    else m3 |= bit;
+                }
+            }
+            if (nd < 8u) {
+                run = 0u;
+                continue;
+            }
+        }
+        {
+            uint64_t key = h | 1ull;
+            size_t slot = (size_t)((key >> 32) ^ key) & tmask;
+            for (;;) {
+                uint64_t cur = thash[slot];
+                if (cur == 0u) {
+                    if (ins >= tsize - 1u) { /* table full: stop scan */
+                        free(thash);
+                        free(tpos);
+                        return fire;
+                    }
+                    thash[slot] = key;
+                    tpos[slot] = (uint32_t)pos;
+                    ins++;
+                    run = 0u;
+                    break;
+                }
+                if (cur == key) {
+                    size_t p0 = (size_t)tpos[slot];
+                    size_t dist = pos - p0;
+                    if (dist > (size_t)(2u << 20)
+                        && memcmp(src + p0, src + pos, (size_t)WIN) == 0) {
+                        if (run > 0u && dist == run_lag)
+                            run++;
+                        else {
+                            run = 1u;
+                            run_lag = dist;
+                        }
+                        if (run >= 3u)
+                            fire = 1;
+                    } else {
+                        run = 0u;
+                    }
+                    break;
+                }
+                slot = (slot + 1u) & tmask;
+            }
+        }
+        if (fire)
+            break;
+    }
+    free(thash);
+    free(tpos);
+    return fire;
+}
+
+
 /* RAM11 C2: geometry with routing-class outputs (1 periodic,
  * 2 long-period, 3 long-repeat; mean/gcd from the long-period
  * detector for the pool signature). Same returns as stock. */
@@ -4119,6 +4237,15 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
     if (lzmesh_mt_long_repeat(src, n)) {
         if (cls_out != NULL)
             *cls_out = 3;
+        return n;
+    }
+    /* HELDOUT cls=8: content-defined distant repeats (lag >2MiB,
+     * same-lag sampled run) route whole-stream; chunked prime
+     * cannot see them (see lzmesh_mt_far_repeat). e00 excluded
+     * (stop-aligned chunking; no held-out e00 far-repeat viols). */
+    if (level_bare != 0 && lzmesh_mt_far_repeat(src, n)) {
+        if (cls_out != NULL)
+            *cls_out = 8;
         return n;
     }
     /* READJ12 cls=5: run-heavy inputs un-route to stitch in the
@@ -4535,10 +4662,15 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
                 else if (cls == 5)
                     stitch_want = 1; /* READJ12: run-heavy -> stitch */
                 else if (cls == 2 && level_bare != 9
-                         && ((mean_pm >= 960u && mean_pm < 995u
-                              && gcd_d < (size_t)(1u << 20))
-                             || (mean_pm >= 850u && mean_pm < 995u
-                                 && gcd_d <= 4096u)))
+                         && mean_pm >= 850u && mean_pm < 995u
+                         && gcd_d <= 4096u)
+                    /* HELDOUT: first clause (mean 960-995, gcd<1MiB)
+                     * dropped: splice-damaged 64KiB-period tile
+                     * (mean989 gcd65536) stitch-merged +65581 over
+                     * Apple while whole ==Apple; noisy-tile beds
+                     * show stitch winning only at gcd<=4096 (P4096
+                     * -1084B) and losing at P65536 (+590B). Whole
+                     * fallback is size-safe on every bed cell. */
                     stitch_want = 1;
             }
             if (lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u)
@@ -4572,9 +4704,32 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
         if (per > chunk && per + 1048576u < src_size)
             chunk0 = per + 1048576u;
     }
-    if (chunk == 0u || chunk >= src_size)
+    if (chunk == 0u || chunk >= src_size) {
+        /* HELDOUT cls=8 at e05: whole@e05 parse can still gap Apple
+         * where the e05 schedule diverges (dist-random D8M: whole
+         * e05 +18, whole e09 ==Apple); keep-best vs stock e09 memo
+         * leg (POOLFRAGXL pattern) on this narrow class. */
+        if (route_cls == 8 && level_bare == 5) {
+            size_t wbest = lzmesh_encode_whole_memo(dst, dst_capacity,
+                                                    src, src_size, NULL,
+                                                    level);
+            size_t tcap = src_size + (src_size >> 3) + 4096u;
+            uint8_t *tmp = (uint8_t *)malloc(tcap);
+            if (tmp != NULL) {
+                size_t w9 = lzmesh_encode_whole_memo(tmp, tcap, src,
+                                                     src_size, NULL, 0xE09);
+                if (w9 != 0u && w9 <= dst_capacity
+                    && (wbest == 0u || w9 < wbest)) {
+                    memcpy(dst, tmp, w9);
+                    wbest = w9;
+                }
+                free(tmp);
+            }
+            return wbest;
+        }
         return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
                                    NULL, level);
+    }
     ew = lzmesh_mt_env_u64("LZMESH_MT_WORKERS");
     if (ew == 0u)
         workers = (int)LZMESH_MT_WORKERS_MAX;

@@ -1,212 +1,260 @@
-# RAMBOUND2 — recalibrate scratch bounds after EscFuse/IncSnap/StageRing shrinks
+# HELDOUT — held-out real corpus + distance/classifier sweep + packed-field asserts
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramBound2/wt/r`, branch
-  `lanes/ramBound2` off `c39d67129`. Scratch + TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramBound2/tmp-api-tmp/`
-  (`work/`: `meas.c` tracker harness copied from
-  `evidence/lane-reports/ramScratchBound-meas.c`, `qprobe.c`,
-  `fit3.py` mirror+fit, grid/gate TSVs, census drivers).
-- Scope: bound functions only in `port/src/lzmesh_enc.c`
-  (`lzm_build_bound` + new `lzm_pl3_bound`/`lzm_poolwin_bound`,
-  `lzmesh_encode_scratch_size_ex` pool term). Bound-only: encoded
-  bytes identical (proven below). No API signature changes.
-- Prior calibration ramScratchBound (`9dae4c00f`) predates poolfragXL,
-  ramEscFuse, ramIncSnap, ramStageRing. This lane re-measures the
-  envelope on the current tip (11 shapes × 14 sizes × levels e00/e01/
-  e05/e09, ST + MT-default, seeds 0/111/222/333 — seed formula
-  `0x9E3779B9+shapeIdx*7919+sizeIdx+SEEDADD`) and recalibrates terms
-  DOWN to envelope + ≤5% total margin where safe.
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/heldout/wt/r`, branch
+  `lanes/heldout` off `1e1860c19`. Scratch + TMPDIR:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/heldout/tmp-api-tmp/`
+  (all inputs, drivers, generators under `work/` there).
+- Harness: `batch_driver.c` (evidence `perfharness1-src/`), built from WT
+  sources (`port/src/lzmesh_enc.c` + `lzmesh_dec.c`), `dual --full` vs live
+  Apple libcompression in-process. FAIL = any `plen>alen` cell or decode
+  break (`our_ok`/`apple_ok`/`full_ok != 1`).
+- This file supersedes the ramBound2 lane REPORT.md in-tree (in git history
+  at `87fc7e20b`).
 
-## Defects found on tip (pre-fix, measured this lane)
+## Result (numbers first)
 
-Old bound vs measured peaks on tip `c39d67129` (tracker high-water,
-fallback delta at query scratch):
+- Item 1 held-out corpus: **152 files, 608 cells, pre-fix viols 27 →
+  post-fix 23, decode breaks 0 throughout.** Routing subclass (Mach-O
+  distant repeats, 4 cells incl. worst +263182) FIXED by cls=8 below.
+  Remaining 23 = whole-stream parse micro-gaps (+1..+1645B, all n<8MiB),
+  documented open (below). Verdict: **FAIL (open micro-gap class)**.
+- Item 2 distance sweep: **280 cells, pre-fix viols 10 → post-fix 5,
+  breaks 0.** Fixed classes: distant-donor chunked miss (random bg),
+  periodic stitch loss. Remaining 5 = poolfrag e05 small-n schedule
+  divergence (census3 open class B analog), documented open.
+- Item 3 classifier-flip: **71-cell coarse grid viols 0 pre/post** (both
+  sides of the flip verified). Boundary probes found a real flip-OUT
+  failure: diluted growing pools (repeat 2–15%) flip out of cls=9 to
+  cls=0 and violated by +0.31..+1.80MB pre-fix; **fixed by cls=8**
+  (all pass post-fix). Residual: fliprep-20% stays cls=9 with +9109
+  parse gap (POOLFRAGXL residual analog), documented open.
+- Item 4 packed-field asserts: **83 cells, zero assert fires**, assert
+  build plen-identical to fixed build on every cell (census shapes,
+  64MiB sweep cells, generated 256MiB inputs).
+- Gates: census2 **564 cells viols 0** (plen vs tip: ident 542, grew 6
+  all ≤Apple, shrank 12); `make test` **ROOT-TEST-GREEN** (BUILDDIR in
+  scratch). No pin changes.
 
-- ST seed0 envelope query/peak: e01 1.045–1.198 (16M 1.288);
-  e05 1.344–2.248; e09 1.099–1.757. Bounds overcover (shrinks landed).
-- MT-default fb>0 on OLD bound, 4 cells seed0 (+4 @3M/6M intermediates):
-  pool/periodic e09 @2M ratio 0.893 (peak 28.20MB vs query 25.17MB),
-  @4M 0.694 (58.41MB vs 40.51MB), @3M 0.763, @6M 0.616. Cause:
-  poolfragXL cls=9 dispatch (chunk 1MiB below 8MiB threshold / 2MiB
-  above, `prime_all=min(n,16MiB)`, double-keep-best) landed after the
-  ramScratchBound base; the bound's pool term still mirrors the
-  retired POOLSTITCH cls=4 geometry (chunk n/2 cap 8MiB) gated to
-  `n >= threshold`, so the cls=9 leg is uncovered at 2–6MiB. MT cls=9
-  peaks are byte-identical across seeds 0/111/222 (capacity-driven).
-- ST multi-seed fb>0 on OLD bound, 2 cells: pool@2M e09 seeds
-  111/333 ratio 0.701 (peak 35,918,112B vs query 25,168,718B).
-  Cause: POOLFRAGXL whole keep-best wrapper (`lzmesh_encode_whole`,
-  gate n≥2MiB, pool_weak sig): peak = tmp(n+n/8+4096) + max
-  other-level stock peak. At n=2MiB exactly, seeds 111/333 take the
-  e01 candidate's u35m6 h6 gate (gate size ≤2MiB,
-  `LZMESH_U35M6_NMAX=0x200000`; slot table 2^22×8B=32MiB) while tmp
-  is live → binary peak modes 17.33MB (gate off) / 35.92MB (gate on),
-  identical for lv5/lv9. Prior lane could not see this: its base
-  predates the wrapper. fb cells still encode byte-identically via
-  malloc fallback (ident=1 pre-fix too).
+## Item 1 — held-out corpus
 
-## Fix (bound-only, `port/src/lzmesh_enc.c`)
+Inventory (real files copied into scratch `work/corpus/`, native sizes,
+≤32MiB/file; symlink-free copies so the gate is self-contained):
 
-- e01: slope 7.15, const 1MiB, h6 max-term unchanged (multi-seed
-  envelope still tight: fit would need slope 7.29 at const 1MiB —
-  NO-GO, see below). Prev switch corrected 16MiB → 8MiB span:
-  actual alloc is 4·span up to span 8MiB, then RAMCHAIN adaptive
-  ring ≤2^23 entries = 32MiB (`LZMESH_PREV_CAP_ENTRIES`,
-  threshold 2^22). Removes 32MiB overcharge at span 16MiB,
-  16MiB at 12MiB.
-- e05: single affine 13.6·n+12MiB + 17MiB floor →
-  three-slope PL envelope **11.5 / 10.0 / 11.75 B/B** (kinks
-  8/16MiB) + 8.375MiB, prime/8 kept. Floor subsumed (PL@256K
-  11.25MiB ≥ envelope×1.02). Fit on non-pool multi-seed envelope
-  (mixed/mixedNR token-growth; incl. mixedNR@16M 176.0MiB spike
-  and mixed@64M multi-seed max 728.6MiB).
-- e09: 7.10·n + 8.8MiB, prime 2.125 →
-  **4.34·n + 8.9375MiB, prime 0.85**. Affine fit on non-pool
-  envelope (capacity slope was ~2.79/MiB; mixedNR envelope ~4.1;
-  fit A=4.34/B=8.9375MiB ≥ envelope×1.02 at all 14 sizes,
-  build-level ratios 1.020–1.077). Prime 0.85 from workers-sweep
-  per-worker build slopes (pool cls=9: (1M,2M)≈12.8MB,
-  (1M,4M)≈12.3MB, (2M,8M)≈19.9MB, (2M,16M)≈28.1MB per worker;
-  geo inc e09 (2M,2M) slope ≈19–22MB) — minimal Ap9 passing every
-  MT cell at total ratio ≥1.04 in the exact mirror (0.80 fails
-  pool@8M at 1.025; 0.85 passes at 1.041).
-- POOLFRAGXL whole-window term `lzm_poolwin_bound` (lv5/lv9,
-  prime==0 whole builds, gate n≥2MiB): tmp(n) + Pb(n), Pb PL
-  **6.5 / 0.25 / 3.0 B/B** (kinks 8/16MiB) + 1.625MiB, fit on
-  poolbase points (pool peak − tmp; 2M point uses gate-off mode).
-  At n==2MiB exactly, window = max(above, tmp + h6_bound(n))
-  (gate intersection derived above). lv1 needs no window term
-  (pool peaks ≤ lv1 envelope; own h6 max covers @2M: measured
-  32.00MiB vs query 35.97MB).
-- Chunked pool term: retired cls=4 block replaced by cls=9 leg
-  term (lv9 only, n≥2MiB, no forced chunk): chunk9 = 1MiB
-  (n < threshold) / 2MiB, prime_all=min(n,16MiB),
-  term = w_eff·build(chunk9,prime_all) + staging(sumcaps) +
-  fixed(2MiB+64·nch), margin +3% (geo keeps +1%). cls=7 (e01/e05
-  pool → whole) covered by whole term incl. poolwin.
-- Unchanged: geo chunk term + staging sumcaps `n+n/64+4096·nch`,
-  fixed 2MiB, lv0 terms (whole 1MiB; staging-only chunked),
-  global margin +3% + 256KiB (<64MiB) + header reserve.
+| class | files | sources |
+|---|---|---|
+| macho | 60 | `/bin`, `/usr/bin`, `/usr/lib/*.dylib`, `lib/system`, `lib/swift`, framework dylibs, homebrew python binary |
+| image | 30 | `/Library` help PNGs, `/System/Library/CoreServices` JPG/PNG wallpapers/icons |
+| doc | 40 | system `Info.plist`, homebrew python3.14 stdlib `.py`/`.json` |
+| sqlite | 1 | `~/.gemini/antigravity-cli/conversation_summaries.db` (16.3MB) |
+| archive | 6 | `~/Projects/**/*.zip` (SwiftParquet parts, app Archive.zips) |
+| font | 15 | `/System/Library/Fonts/*.ttf` |
+| total | **152** | **67,850,909 bytes** |
 
-## NO-GO terms (kept, with reason)
+Absent on this machine (searched): ML weights (`*.onnx`, `*.mlmodel` —
+none), sparse/VM images (`*.sparseimage`, `*.dmg`, `*.vhd*` — none),
+tar archives (zip only). SQLite availability was thin under the
+32MiB cap in the assembled set (1 file; a top-up assembly job was
+stopped after >1h in recursive system-tree glob walks — the completed
+152-file run1 manifest above is what was gated, ≥60 minimum met).
 
-- lv1 slope 7.15 / const 1MiB: multi-seed envelope fit at target
-  ×1.02 build-level requires A=7.29 (const capped 1MiB) — queries
-  would *grow* ~+2% at 32–64MiB. Shrink only via prev-switch band
-  (span 8–16MiB). Binding cell dense4@3M/4M total ratio 1.041/1.045
-  (same class prior lane shipped at 1.044).
-- lv1 h6 `+1MiB` slack: slot term is byte-exact vs measured peaks
-  (8.00/16.00/32.00MiB at 256K/512K/1M–2M); ≤2% at ≤2MiB only.
-- Chunked staging sumcaps + lv0 terms: retained mode reserves
-  sumcaps by construction (driver budgets slots+spill to sumcaps);
-  StageRing halves *streaming* slot reserve, not the retained
-  worst. Retained-mode gate below verifies (min ratio 1.050).
-- Geo +1% / global +3% margins: unchanged (MT scheduling variance
-  measured ±1.5% run-to-run; worst MT ratio 1.041 incl. margins).
+Pre-fix gate (tip `1e1860c19`): 608 cells, **viols 27, breaks 0**,
+margin histogram: min −263182, median +1, ≤0B: 242, ≤16B: 496,
+≤256B: 583. Port tracks Apple within a few bytes on most real files
+(median margin 1B), so tiny parse divergences flip the sign.
 
-## Validation (post-fix binary, tracker harness meas_new)
+Worst pre-fix cells (tag/level, plen vs alen):
 
-Method per cell: peak = ws high-water with oversized scratch
-(fb_huge=0 required); fb_q = fallback delta at exactly query
-scratch; ident = bytes(query) == bytes(NULL) == bytes(huge).
+- `macho-rvim` e09 +263182 (3308391 vs 3045209), `macho-vi` e09 same
+  (identical binary), both e01 +40750. n=8469280 (just over the 8MiB
+  MT threshold): default chunked cls=0 (R11 trace), whole-stream
+  passes at every level (e09 whole 3036288 < Apple). Distant-repeat
+  chunked-prime miss — same class as Item 2A/3 below. **Fixed (cls=8).**
+- `archive-WhichPoints--Archive.zip` e05 +1645, `archive-Archive1.zip`
+  e05 +273: whole-stream (<8MiB) e05 parse gaps (Item 2C analog).
+- `font-SFCompact.ttf` e09 +240, `image-...preroll...png` e09 +140,
+  `macho-curl` e01 +127, fonts e09 +31..+57, assorted macho/doc e09
+  +1..+8: whole-stream parse micro-gaps.
 
-| Grid | Cells | fb>0 | ident fail | min query/peak* |
+Post-fix gate: **viols 23, breaks 0, fixed cells 4 (rvim/vi e01+e09),
+new viols 0, grew cells 0.** Margin histogram: min −1645, median +1,
+≤16B: 492. Remaining viols (all n<8MiB whole-stream):
+
+| tag | level | plen | alen | delta |
 |---|---|---|---|---|
-| ST seed0 lv0159 | 396 | 0 | 0 | 1.045 |
-| MT-default seed0 lv0159 | 396 | 0 | 0 | 1.041 |
-| ST seed111 lv159 | 297 | 0 | 0 | 1.045 |
-| MT seed111 spots lv159 | 192 | 0 | 0 | 1.045 |
-| ST intermediates seed0 | 165 | 0 | 0 | 1.041 |
-| MT intermediates seed0 | 120 | 0 | 0 | 1.041 |
-| MT retained (dcap=4096) spots | 108 | 0 | 0 | 1.050 |
-| MT workers=1 spots | 81 | 0 | 0 | 1.072 |
-| MT workers=8 spots | 81 | 0 | 0 | 1.041 |
+| archive-WhichPoints--Archive.zip | e05 | 1242637 | 1240992 | +1645 |
+| archive-Archive1.zip | e05 | 848226 | 847953 | +273 |
+| font-SFCompact.ttf | e09 | 710493 | 710253 | +240 |
+| image-_default_preroll_cg_s45_01.png | e09 | 537976 | 537836 | +140 |
+| macho-curl | e01 | 226894 | 226767 | +127 |
+| font-Monaco.ttf | e09 | 152235 | 152178 | +57 |
+| font-SFNSItalic.ttf | e09 | 458741 | 458702 | +39 |
+| font-SFCompactItalic.ttf | e09 | 442590 | 442559 | +31 |
+| archive-WhichPoints--Archive.zip | e00 | 1314169 | 1314147 | +22 |
+| archive-part3_compress.zip | e05 | 20366 | 20344 | +22 |
+| doc-test_file_eintr.py | e09 | 3164 | 3156 | +8 |
+| font-Apple Braille Pinpoint 8 Dot.ttf | e09 | 14982 | 14976 | +6 |
+| font-NewYork.ttf | e09 | 334047 | 334043 | +4 |
+| font-SFNSMonoItalic.ttf | e09 | 101478 | 101474 | +4 |
+| macho-networkQuality | e09 | 87799 | 87796 | +3 |
+| macho-pax | e09 | 97444 | 97442 | +2 |
+| macho-trimforce | e01 | 9857 | 9855 | +2 |
+| doc-audiotests.py | e09 | 2167 | 2165 | +2 |
+| archive-part1_core.zip | e05 | 20067 | 20065 | +2 |
+| font-Apple Braille Pinpoint 6 Dot.ttf | e09 | 14830 | 14828 | +2 |
+| font-SFNSMono.ttf | e09 | 103452 | 103450 | +2 |
+| macho-ul | e09 | 12117 | 12116 | +1 |
+| doc-test_pkgutil.py | e09 | 5469 | 5468 | +1 |
 
-*peak ≥1MiB cells. Binding cells: pool@8M lv9 MT 1.041 (cls9 term),
-dense4@3M lv1 1.041, dense4@4M lv1 1.045, pool@8M lv9 ST 1.049.
-Multi-seed envelope (ST, 4 seeds × 11 shapes) new-query/max-peak:
-e01 1.041–1.198 (≤2M = h6 structural), e05 1.052–1.249 at standard
-sizes (intermediates seed0-only dips @24M 2.251/@48M 2.336 — monotone
-PL interpolates; seed0 envelope there is a lower bound), e09
-1.049–1.205. ST seeds 222/333 were measured pre-fix for the fit
-mirror (all rows pass predicted query ≥ peak×1.04); post-fix
-binary rerun on seeds 0/111 full + spots above.
+Root-cause note (tested, rejected): span-insert cap
+(`LZMESH_RAM9_SPAN_MIN` 64KiB) — a loose-span variant build
+(`lzmesh_span_loose=1` default) changed only `macho-curl` e01
+(226894→226546, passes); the other 10 probed cells byte-identical.
+Remaining gaps are whole-stream parse token-choice divergences
+(port e09/e05 parse vs Apple parse differ in a few tokens), the same
+family as census3's open alpha5-e09/rd20-e05 classes. No bounded
+gated fix is evidenced; reported, not guess-fixed. curl-e01 is a
+span-cap micro-gap (+348B swing) — ungated loose span costs periodic
+whole-stream 2.4–3.4× (E09CAPGATE measurement), not shipped.
 
-Pre-fix fb cells now covered: MT pool/periodic lv9 @2M ratio 1.362,
-@3M 1.366, @4M 1.388, @6M 1.453; ST pool@2M lv9/lv5 mode-B seeds
-ratio 1.069 (query 38,403,344B vs peak 35,918,112B).
+## Item 2 — distance sweep
 
-## Byte identity / census2
+Grid: donor block (random bytes) at position 0, repeat at exactly
+distance D; D ∈ {32KiB,64KiB,128KiB,256KiB,512KiB,1MiB,2MiB,4MiB,
+8MiB,16MiB,32MiB,64MiB} (log-spaced), L ∈ {256,4KiB,64KiB} (D<L
+skipped: 8 cells), backgrounds {random, text words, periodic
+(64KiB tile), pool-frag (64×4KiB)} × {e05,e09}, input ≥ D+L+64KiB.
+140 files, **280 cells**. Pre-fix: **viols 10, breaks 0**, min margin
+−65581, median +4, ≤16B: 154.
 
-- Harness ident=1 on every gate cell (1,836 cells).
-- Cross-binary enclen (old tip binary vs new binary, same cells):
-  ST s0 396/396, MT s0 396/396, ST s111 297/297, MT s111 192/192,
-  intermediates 165/165 + 120/120 — **0 diffs**.
-- Census2 (batch_driver dual --full, manifest finalcensus2):
-  base lib (tip c39d67129) vs new lib drivers built from
-  `perfharness1-src/batch_driver.c`: **plen diffs=0** on 560
-  unique cells (564 rows; 4 duplicate tag/level rows dedup
-  identically both sides; driver reports cells=564 breaks=0 both
-  runs). New lib: **viols=0, dualfail=0, fullfail=0**.
-- `make test`: ROOT-TEST-GREEN (port unit suite + CLI smoke).
+Pre-fix viols by class (route-forced comparisons: whole / chunk 1MiB /
+chunk 2MiB / R11 trace):
 
-## ASan spot
+- **Class A — random bg, L=4KiB, D≥8MiB, e05+e09** (4 cells, worst
+  D8M +3289 both levels): chunked cls=0 emitted all-RAW (merged
+  single RAW, plen=n+6) — donor at lag 8–32MiB invisible to chunk
+  prime (2–4MiB). Whole-stream finds it (e09 whole ==Apple exactly;
+  e05 whole +18 residual). FIXED by cls=8 (+e05 keep-best leg).
+- **Class B — periodic bg, L=64KiB, D=16MiB, e05 +65581** (1 cell):
+  cls=2 mean=989 gcd=65536, stitch_want=1 at e05 (first stitch
+  clause) → stitch emits 197111; whole ==Apple 131530. FIXED by
+  stitch clause tightening (below). e09 unaffected (want=0).
+- **Class C — poolfrag bg, e05 only, n≤1.2MiB** (5 cells: L4096/D1M
+  +3366, L64K/D1M +2233, L4096/D32K +1935, L256/D256K +20, L256/D512K
+  +13): default == whole (below MT threshold); e01 and e09 pass at
+  every cell (e01 ≤Apple same-level on all 5). Port e05
+  parse/schedule diverges from Apple e05 where Apple e05 gains more
+  over e01 than port does — census3 open class B analog (rd20-e05,
+  whole-stream emit schedule). Chunk1M improves two cells but still
+  violates (+1398/+442), so not an MT-routing defect. **Documented
+  open** (needs an e05-schedule bed; census3 precedent: no
+  guess-fix without one).
 
-`meas_asan` (new sources, -fsanitize=address): shapes inc/pool/
-mixed, sizes 256K–4M, levels e00/e01/e05/e09, ST + MT-default
-(60+60 cells) + pool@2M lv9 seed111 mode-B cell: no sanitizer
-reports (stderr empty), fb=0, ident=1 on all cells; pool@2M
-ratio 1.069 reproduced under ASan.
+Post-fix: **viols 5 (Class C only), breaks 0**, min margin −3366,
+median +6, ≤16B: 152. Classes A/B cells now plen ≤ alen (A: e09
+==Apple at D8M points; B: 131530==131530).
 
-## Query-size reduction (embedder-visible, new vs old)
+## Item 3 — classifier-flip (cls=9 boundary)
 
-ST query (whole bound) / MT query (max of branches), % change:
+Method: `LZMESH_R11_TIME=1` trace on batch_driver (one R11CLS line
+per cell, `lvl/cls/mean/gcd/want`). Grids (all e09 unless noted):
 
-| lv | path | 256K | 1M | 2M | 4M | 8M | 16M | 32M | 64M |
-|---|---|---|---|---|---|---|---|---|---|
-| e01 | ST | 0 | 0 | 0 | 0 | 0 | **−17.8** | 0 | 0 |
-| e01 | MT | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| e05 | ST | −33.2 | −22.1 | −10.0 | −17.7 | −16.9 | −21.4 | −17.6 | −15.6 |
-| e05 | MT | −33.2 | −22.1 | −10.0 | −17.7 | −18.6 | −18.7 | −17.6 | −15.6 |
-| e09 | ST | −5.1 | −16.2 | **+52.6†** | −13.5 | −4.5 | −35.9 | −37.4 | −38.1 |
-| e09 | MT | −5.1 | −16.2 | **+52.6†** | **+100.1†** | −13.3 | +15.7 | −18.7 | −29.5 |
+- Coarse pool-frag grid: F ∈ {4K,16K,64K,256K,1M} × pool ∈
+  {16,64,256,1024} × n ∈ {8MiB,16MiB} (40 cells) + repeat-fraction
+  sweep 40–60% (21 cells) + interior-donor dilution (6 cells) +
+  e05 controls (4 cells) = **71 cells, viols 0 pre/post, breaks 0**.
+  cls map: cls=9 almost everywhere; flip-out side verified passing:
+  F256K/P1024/n8M cls=0 margin 0, F1M/P64/n8M cls=0 margin 0,
+  F1M/P256+P1024 (both sizes) cls=0 margin 0 (plen==alen), one cls=2
+  whole cell (F256K/P16/n8M, +21830 margin). e05 controls cls=7 PASS.
+  Min margin 0, ≤16B: 9 cells (ties).
+- Boundary probes (this lane, 14 cells): growing-pool repeat
+  fraction {2,4,5,6,8,10,15}% at F=64K/n=16MiB **flips OUT of cls=9
+  (cls=0) and violates pre-fix by +306515..+1802504** — sampled-grid
+  pool_sig misses shifted fragment repeats (fragment alignment vs
+  stride grid), chunked prime (≤4MiB) misses lags to 16MiB. At 20%
+  cls=9 fires but still gaps Apple +9109 (both cls=9 legs >Apple;
+  POOLFRAGXL residual analog, documented open); 30% passes.
+  Interior-donor dilution (random donor 0/256K/512K/1M/2M/4M/6M/8M
+  spliced mid-stream in F4K/P16/n16M pool): stays cls=9, all PASS
+  (margins +268..+870; dn≥8M splices truncate to the same file —
+  noted). F1M/P256 flip-out cell at e01/e05: PASS (tie, both STORE).
+- Post-fix (cls=8): repeat 2–15% all route cls=8 and **PASS**
+  (15%: 14625625 < Apple 14691093); 20% residual +9109 unchanged
+  (cls=9 path untouched by the fix).
 
-Ranges over 14 sizes: lv0 0% (NO-GO); lv1 ST −17.8..0% (only
-12M −11.9% / 16M −17.8% nonzero), MT 0%; lv5 ST −33.2..−10.0%,
-MT −33.8..−10.0%; lv9 ST −38.1..−4.5% excl. †, MT −29.5..+15.7%
-excl. † sizes 2M/3M (+52.6/+79.0%), 4M (+100.1%), 6M (+136.0%).
+## Item 4 — packed-field asserts
 
-† fb-fix increases: old queries at lv9 2–6MiB (MT) and 2MiB (ST)
-were *undercovered* (fb>0 on measured pool/periodic contents —
-see Defects). New queries cover measured peaks at 1.36–1.45×
-there (shared `build_bound` conservatism at chunk=1MiB: intercept
-dominates) and 1.069× at ST 2MiB. lv9 MT@16M +15.7% (old query
-covered pool peak at 1.39×; new 1.61× — per-worker build bound
-from sweep maxima, concurrency-safe vs load-staggered measured
-overlap). Callers sizing exact scratch by query must budget the
-larger (correct) sizes at those cells.
+Debug build: scratch copy of `lzmesh_enc.c` with hard asserts at
+11 packed-field store sites (repo source untouched by this item;
+asserts active — no NDEBUG): `lzmesh_u4_modes_pack` (3b/lane),
+`lzmesh_u4_token` (lit2/sel3/len3), `lzmesh_u7_token_rep`
+(lit2/rep≤2/len3), `lzmesh_u7_token_new` (lit2/len5), `tk_init`
+(litrun/mlen 31b, slot 2b, dist 30b, plit 31b), `lzmesh_u4_footer_emit`
+(modes + 4 counts u16), ctab `codes|lens<<16`, fused esc cost
+(`ei≤15` at <<24; ci overflow is by-design ovf bit, not asserted),
+`lzmesh_u2_hash_bits` cap, `lzmesh_u35_put_fast` /
+`lzmesh_u35_acc_put_fast` width (n≤32 claimed-unreachable guard).
 
-## Residual risk
+Coverage (assert driver vs live Apple, `--full`):
 
-- Bound is content-free; worst-case content beyond the measured
-  shape/seed envelope (e.g. ntok/n above the mixed-family envelope,
-  or a pool content taking the h6 gate at a size shape not in the
-  grid — gate is size-capped ≤2MiB and poolwin window is exact at
-  2MiB) can still exceed it: `encode_ex` falls back per-allocation
-  with identical bytes; `lzmesh_encode_strict` fails safe with 0.
-  Envelope now covers: 11 shapes × 4 seeds × 14 sizes × 4 levels
-  ST (222/333 at 64M on envelope-candidate shapes), MT-default,
-  MT intermediates, retained-dst, worker caps 1/8, census2 inputs.
-- MT peaks carry scheduling variance (±1.5% run-to-run on pool;
-  measured under load avg 60–90 — quiet-machine concurrency can be
-  fuller; per-worker terms are sweep-max based, worst MT total
-  ratio 1.041 at pool@8M lv9).
-- Intermediate sizes (3/6/12/24/48MiB) envelope is seed0 (+pool
-  seed111 spots); monotone PL terms interpolate between standard
-  multi-seed sizes.
-- Queries shrank where previously overcovered: e05@64M ST
-  953MB → 804MB (envelope peak 764MB incl. multi-seed spike);
-  e09@64M ST 500MB → 310MB (peak 287MB). lv9@2M ST query grows
-  25.2MB → 38.4MB (mode-B pool peak 35.9MB; previously fb).
+- Census-shape subset: 16 generated inputs (zero/per7/per64k/
+  dense4/words/inc/runs/sparse/mixed/pool/per1m/longrep/dense2/
+  per1000003 at 4–16MiB) × 4 levels = **64 cells, rc=0**.
+- 64MiB sweep cells: 5 files (D=64MiB random/text/periodic/poolfrag
+  + periodic D16M) × e05/e09 = **10 cells, rc=0**.
+- Generated 256MiB inputs: text-words, random+64KiB donor@128MiB,
+  periodic-1MiB-tile × e01/e05/e09 = **9 cells, rc=0** (all PASS vs
+  Apple; e09 donor cell plen==alen exactly).
 
-RAMBOUND2DONE query_d=lv1:0..-17.8% lv5:-33..-10% lv9:-38..+53% fb_grid=0/1836cells identical=yes
+**Zero assert fires**; assert-build plen byte-identical to the fixed
+build on every shared cell. Process note: an early assert-build
+prototype flipped e00 mixed128k COMP→STORE — root-caused to my own
+patch (assert statement became the unbraced ctab loop body, leaving
+the ctab store at index 256; UBSan caught `index 256 out of bounds
+for uint32_t[256]`, blank-line control clean). Stock encoder was
+innocent; patch fixed with braces and re-verified plen-identical.
+
+## Fixes (this lane, port/src/lzmesh_enc.c only)
+
+1. **cls=8 far-repeat whole routing** (`lzmesh_mt_far_repeat` +
+   geometry2 leg + dispatch leg). Content-defined detector:
+   rolling 32B-window polynomial hash sampled at `(H&1023)==0`
+   (~1/1024 positions, alignment-free by content), first-occurrence
+   hash table, fires on a same-lag run of ≥3 sampled 32B-verified
+   hits at dist >2MiB (beyond chunk prime reach). Calibration
+   (maxruns): html template text 2 (no fire — keeps
+   `test_wa104_xqual` nf-html8m pin), census words/mixed 3 (fire;
+   whole verified ≤Apple), true classes 6 (isolated 4KiB donor),
+   47 (Mach-O vi), 80 (diluted pool). Placed after pool/long-repeat
+   detectors (cls0 fallthrough only, level_bare≠0); cost O(n)
+   rolling scan on that path only. Dispatch: cls=8 at e05 keeps
+   best of whole@e05 vs stock-whole@e09 memo legs (fixes the e05
+   whole +18 residual on Class A; POOLFRAGXL pattern).
+2. **Stitch cls=2 clause tightening**: dropped the first clause
+   (mean 960–995, gcd<1MiB); stitch now requires mean∈[850,995)
+   && gcd≤4096 (the former second clause alone). Beds: splice-tile
+   P65536 mean989/gcd65536 (+65581 stitch → whole ==Apple), noisy
+   tiles P4096 stitch −1084B (kept), P65536 stitch +590B vs whole
+   (whole still <Apple), census runs gcd256 stitch kept. Census2
+   has zero first-clause cells (only runs fires stitch), so census
+   plen moves only via fix 1.
+
+Gates (final build): census2 564 cells viols 0 / breaks 0, plen vs
+tip ident 542 / grew 6 (gen-mixed e01/e09 @8MiB+1B variants,
++67..+588B, margins to Apple ≥2937B) / shrank 12 (words + mixed
+e05); dist 280 viols 5 (Class C only); flip 71+14 viols 1 residual
+(fliprep-20 +9109); heldout 608 viols 23 (micro-gap class);
+`make test` ROOT-TEST-GREEN, no pin changes; ASan+UBSan clean on
+dist/flip/html8m/rvim cells. Perf note: words/mixed
+≥8MiB inputs that fire cls=8 now encode whole-stream ST (slower
+than MT chunked; bench corpus <8MiB unaffected) — accepted cost of
+the size fix, same trade as cls=3/6/7 precedents.
+
+## Open (documented, not guess-fixed)
+
+- Class C / census3-B analog: e05 whole-stream schedule divergence
+  on poolfrag small inputs (dist 5 cells +1645/+273 zip cells in
+  Item 1 share the signature: e05 gaps, e01/e09 pass).
+- Held-out parse micro-gaps: 23 cells +1..+1645B (whole-stream
+  token-choice divergence; span-cap test above covers curl-e01 only).
+- fliprep-20% cls=9 residual +9109 (both keep-best legs gap Apple).
