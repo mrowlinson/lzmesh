@@ -336,6 +336,9 @@ static void lzm_ws_free_locked(lzm_ws_hdr_t *ws, void *payload) {
     if (sz < LZM_WS_MIN_BLOCK
         || (const uint8_t *)blk + sz > ws->heap_base + ws->heap_cap)
         return;
+    /* R3-1: fl_next occupies payload[0..8); expose it even when
+     * the old request was < 8B (partial shadow). */
+    lzm_psn_unpoison((uint8_t *)blk + 16u, 8u);
     blk->size_flags = (uint64_t)sz | LZM_WS_FREE_BIT;
     lzm_ws_insert_free(ws, blk);
 }
