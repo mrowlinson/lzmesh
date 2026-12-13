@@ -1,210 +1,120 @@
-# routes2 — keep-best cap/alloc (R2-5), streaming-vs-buffer (R2-6), cls=8 adversarial (R2-9), determinism (R2-13), stitch gcd (R2-15)
+# streamrep — streaming replication of round-2 buffer fixes (R3-2) + >2GiB streaming 2x2 matrix (R3-7)
 
-Base tip `2e243bed8` (lanes/routes2). All harnesses/generators in scratch
-(`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/routes2/tmp-api-tmp/work/`):
-deterministic xorshift generators, PROT_NONE guard-page dst (dst+cap on a
-page boundary), Apple oracle via dlopen `libcompression` (same plumbing as
-`abench.c`), link-time malloc/calloc/realloc counter (DYLD_INSERT_LIBRARIES
-does not interpose this two-level-namespace binary — verified: count stays 0
-even with `DYLD_FORCE_FLAT_NAMESPACE=1`; the linked shim counts exnull
-control calls, so it is sensitive), leg-size instrumented copy of enc.c
-(scratch only), detector/stitch replicas copied from source.
+Base tip `085e180cb` (lanes/streamrep). Scratch harnesses (not committed):
+`.../lane-scratch/streamrep/tmp-api-tmp/work/` (`streamrep.c` families,
+`matrix7.c` Item-7 legs, `streamprobe.c` Apple enum probe, outputs
+`out_*.txt`). No `port/src` changes in this lane: the audit found no
+stale streaming copies to fix (evidence below). Changes: new committed
+test `port/tests/unit/test_streamrep.c`, header/API doc clauses for the
+>DS_MAX streaming total, this REPORT.
 
-Commits: `8ccdf7efc` R2-5 cap rule, `a8e56d9c1` R2-6 streaming parity,
-`8ed78d41d` R2-9 span verify, `7d0f5c2b6` R2-9 cls=10 candidate keep-best,
-`4f000476d` R2-15 gcd-leg keep-best, `bdfae8def` R2-5 oversize guard.
+## 1. R3-2 per-fix replication audit
 
-## 1. R2-5 keep-best cap/alloc — FIXED (cap), CLEAN (alloc)
+Buffer entry is `lzmesh_encode_dispatch` (routing: geometry detectors,
+stitch, chunked driver, whole). Streaming entry is
+`lzm_stream_encode_segment` (`port/src/lzmesh_enc.c:5927`): segment 0 via
+`lzmesh_encode_whole`, later segments via primed `lzmesh_u37_build_xq`
+(non-first chunk semantics, `mt_psrc = src - prime`). Streaming never
+calls the dispatch/geometry/stitch drivers.
 
-Cells: near-raw (plen>85% n) at n = 255KiB, 256KiB−1, 256KiB, 300KiB,
-2MiB−1, 2MiB; stock-wins and candidate-wins kinds where findable by seed
-search (12 cells; 2MiB−1 stock-wins + 2MiB candidate-wins added manually,
-2MiB candidate-wins only at 77% plen — noted). Leg sizes from the
-instrumented build; caps {min−1, min, max−1, max}, PROT_NONE-guarded dst.
+| Round-2 fix | Buffer site | Streaming site | Verdict |
+|---|---|---|---|
+| cls=8 verbatim-span verify (+cls=10 candidate) `8ed78d41d`, `7d0f5c2b6` | `lzmesh_mt_far_repeat` (`lzmesh_enc.c:4306`), called from `lzmesh_mt_geometry2` (`:4574`) ← dispatch | none (no geometry/dispatch call in streaming path) | ABSENT-BY-DESIGN: routing detector, no stale copy. Cross-segment repeats handled by full-window prime; within-segment parse verifies matches verbatim. |
+| hex odd-stride de-alias `7638abef2` | `lzmesh_fixfib_small_alphabet` (`:636`), sole caller `lzmesh_u37_parse` gate (`:21963`) | same function via `lzmesh_u37_build` (primed builds evaluate on the virtual span `mt_psrc/mt_psize`) | SHARED (single definition/caller for both entries) |
+| gcd-clause keep-best `4f000476d` | `stitch_gcdleg` in dispatch (`:4931`, set `:5037`, leg `:5270`); stitch callers only `:5277`/`:5294` | none (streaming never stitches) | ABSENT-BY-DESIGN: buffer MT routing leg; no stale copy. Streaming analog is the window knob. |
+| h3_multi END accounting `e830d41ea` | `lzmesh_h3_multi` (`:31475`), guard before END write | same function (all `u37_build` emits, incl. primed/non-first) | SHARED (single definition; buffer-whole, chunked, stitch and streaming builds all emit through it) |
 
-Baseline (pre-fix, saved `item1_baseline.json`): cap-fail on the larger
-(stock) leg aborted the smaller-leg success in **every** candidate-wins
-cell (`w!=0` gates in encode_whole keep-best blocks skipped candidates
-when stock returned 0 at tight cap), and cap==max returned 0 in all
-stock-wins cells (stock working-room decline, again blocking the exact
-stock success).
+Cross-cutting replication proof (release build, FNV-1a64 of full outputs):
+streaming at matched segment size is **byte-identical** to buffer
+forced-chunked (`LZMESH_MT_CHUNK=<S>`) at the same chunk size —
+gcd251-noisy@256KiB (`1844d70de7066510`), gcd1024-noisy@256KiB
+(`f25b8c968bbc1cb9`), gcdpure@4MiB (`2afca9b3c2a4abc2`),
+hexpat@256KiB (`dc20f6f572da5a8a`). Streaming segment builds therefore run
+the exact fixed chunk code; residual size gaps vs Apple below are
+chunking-inherent losses that buffer geometry routing avoids by going
+whole/stitch (streaming has fixed segmentation + W by design; header
+already documents may-exceed).
 
-Fix (`8ccdf7efc`): `lzmesh_kb_stock_retry` — at tight caps (stock 0, or
-dst_capacity < capacity-independent tmp size) re-encode stock into the
-leg tmp buffer and copy back iff it fits and is no larger; candidate
-copy admits on `w==0` in run/small/near-raw/pool blocks and in the
-cls=8/cls=9 dispatch legs. Post-fix, all 12 cells × 4 caps:
+## 2. Regression families through the streaming API
 
-| cap | port return | Apple at same cap |
+Harness `streamrep` (release + ASan/UBSan, 63 cells): each cell encodes
+via streaming at the stated W, roundtrips via `lzmesh_decode` (memcmp),
+and compares vs Apple buffer encode (dlopen libcompression, sizes).
+Parity assert (viol) = stream > Apple at W≥lag configs. Times: streaming
+within ~1.5x of buffer on every cell (no time viols).
+
+| Family | Cells | Result |
 |---|---|---|
-| min−1 | 0 (12/12) | 0 (12/12) |
-| min | min_leg (12/12), sha == big-cap sha | 0 or alen>min |
-| max−1 | min_leg (12/12) | 0 or alen (≥port) |
-| max | min_leg (12/12) | 0 or alen (≥port) |
+| cls=8 fake/true (8MiB, lag 4MiB+37, 32KiB donor, seeds 1-2, e05/e09) | 18 | TRUE: buffer route cls=8 (4/4), buffer 8365313 < forced-chunked 8388614; stream W32/W8 8358030/8358025 ≤ Apple (e05 8388614, e09 8365313). FAKE (32B verbatim chunks/256B, rest flipped): buffer cls=0 — does NOT fire cls=8 (also no cls=10 on these seeds; buffer == forced-chunked 8388614, the keep-best outcome bound); stream W32/W8 8385230/8385232 ≤ Apple (-3384). W=256KiB TRUE seed1 e05 8388769 (+155, documented window loss). Viol=0. |
+| hex e09 (hexdump-C of 3MiB source, 15.5MB text) | 7 | rand: W32 7130559 ≤ Apple 7136932 (-6373; buffer 7096198), W8 7128220 ≤ Apple. W1MiB 7192637 (+55705; buffer forced-chunked-512KiB 7133308 — R2-6 streaming-prime tradeoff residual, non-parity W), W256KiB 7228995 (buffer chunked-256KiB 7229315, streaming better). pat: W32 **VIOL +3765** (33100 vs Apple 29335; buffer whole 29309; buffer chunked-4MiB 43183 — streaming beats equivalent chunking, loses only the whole-stream template arm). Stride replica (python, harness-exact generators): every segment at W∈{32MiB,1MiB,256KiB} probes 9 distinct bytes → small-alphabet gate correctly OFF in all primed segments (de-alias shared code effective on virtual spans). |
+| gcd synthetics (noisy tiles per251/per1024, 8MiB; buffer route cls=2 confirmed) | 7 | Noisy W32 ≤ Apple all (per251 e01 131612 ≤ 157994, e05 131612 ≤ 135929; per1024 e01 127396 ≤ 161011, e05 127396 ≤ 128287; buffer gcd-leg 134734/132306/128016/127399). W256KiB equals buffer forced-chunked-256KiB byte-for-byte (951058 / 435470). Pure per251 W32 **VIOL +32** (316 vs Apple 284; byte-identical to buffer chunked-4MiB 316; per-segment non-template framing class). |
+| h3_multi reproducer (encfuzz2 cell regenerated byte-exact, seedbase 16; variants 17/18) | 4 | Roundtrip exact through streaming at W=256KiB (199805; +66641 is the documented >W lag loss of the 8MiB-lag block copies) and W32MiB (132236 ≤ Apple 133164). ASan/UBSan clean on all seeds (the fo+11 END overflow class cannot recur: shared guarded `lzmesh_h3_multi`). |
+| NEW history-roll straddle (W=256KiB/1MiB, donor 4KiB crossing roll drop boundary G-W-k and segment starts, k∈{1,17,251,2048,4095}, all levels) | 27 | All roundtrips byte-exact (release + ASan): no false-accept (a wrong-prime match would corrupt decode). k=4095 cells gain ~-3955 vs Apple (retained suffix taken correctly); k=1/17 +75 (donor dropped beyond window, framing class). Sizes vs Apple -3958..+1318 at min W (segmentation class, §1). Viol=0 on the load-bearing assert (exact bytes). |
 
-No guard faults (48/48 runs rc=0); port success bytes are
-capacity-independent for cap ≥ min (Apple convention analogue);
-where Apple succeeds at cap, port ret ≤ Apple ret in every row.
+Streaming-vs-buffer byte diffs (enumerated): stream bytes differ from
+dispatch-routed buffer bytes on 63/63 harness cells (segmentation and/or
+routing; sizes+FNV in harness logs). The equality class that matters —
+streaming vs buffer forced-chunked at matched chunk size — is
+byte-identical (4/4 spot checks above; sizes also match at every
+256KiB-config cell: gcd 951058/435470, hexpat 1738820, hexrand
+7228995 vs 7229315 within 320B where prime sampling differs).
 
-Alloc: 22 cells (12 cap cells + poolkb e01/e05, cls9 e09, cls8 e05/e09,
-smallkb e01/e05/e09, loose e01, runkb) × entries {exnull control,
-exscratch@query, strict@query}: scratch entries **shim=0, ws
-fb_delta=0, ret/sha identical** to exnull in 22/22; exnull control
-shim 33…802 (sensitive). Second-leg buffers are ws-macro-routed and the
-existing query already covers them (poolwin term + intercepts) — no
-bound amendment needed. Strict at cap==min identical 12/12.
-One regression found by make test and fixed (`bdfae8def`): oversize
-claims relied on the old `w!=0` gate order to skip src probes;
-`lzmesh_encode_whole` now refuses `src_size > LZMESH_U1_DS_MAX` up
-front (api_contract oversize segfault → 227 pass under ASan).
+Strict parity-W viols (stream > Apple): 2 cells, both
+segmentation-inherent with chunked-equivalence evidence (hexpat +3765,
+gcdpure +32). Neither is a stale-copy replication defect; no code fix
+applies (fixing them means whole-stream template routing inside a
+fixed-segmentation encoder). Recorded as residuals; committed test pins
+the replication bounds actually owned by streaming (rt, ≤Apple where
+parity expected, ≤/== buffer forced-chunked where chunking-inherent).
 
-## 2. R2-6 streaming vs buffer — FIXED (parity), residuals documented
+## 3. R3-7 >2GiB streaming matrix
 
-Cells: cls=8 far-repeats (lags 3MiB+37…12MiB+37, 32KiB donor, 16MiB,
-e05/e09; isolated 4KiB donor@8MiB), keep-best small (100KiB e01/e05/e09),
-near-raw (300KiB/1MiB e05), loose-span e01 (`/usr/bin/curl`, reproduces
-226546 ≤ Apple 226767). Streaming: 4KiB feeds, big-dst and
-drain-limited (64KiB dst chunk = mid-stream flush) variants — **flush ==
-big-dst size/sha on every cell** (feed invariance holds). Buffer trace
-via `LZMESH_R11_TIME=1` (cls=8); streaming has no R11CLS (by design).
+Apple streaming LZMesh is unavailable via the public API — evidence:
+(1) SDK `compression.h`: `COMPRESSION_LZMESH = 0xE05 // buffer API only`;
+the four LZMESH selector values (0xE00/E01/E05/E09) appear only as buffer
+algorithms. (2) Runtime probe (`streamprobe`, SDK header + libcompression):
+`compression_stream_init` returns ERROR (-1) for 0xE00/E01/E05/E09 in both
+ENCODE and DECODE (8/8); LZ4/LZMA controls init OK and process (probe
+valid). No codec substitution was made. Ours has no streaming decoder by
+design (decode is buffer-only). The runnable matrix is therefore:
+ours-stream-enc → {ours, Apple} buffer-dec, and Apple-buffer-enc →
+ours-buffer-dec.
 
-Baseline: every cls=8 streaming cell exceeded Apple (donor lost beyond
-the MT prime cap (≤4MiB) and slot survival in segment-sized finder
-tables); W=256KiB keep-best/loose cells exceeded Apple by segment
-boundaries.
+Leg B — 3GiB zeros + 1MiB random tail, W=32MiB (procedural feed):
 
-Fix (`a8e56d9c1`, streaming-only gating, buffer bytes untouched):
-segment prime = full retained window (e00 keeps driver cap), finder
-tables sized by virtual span + sampled distant prime inserts
-(recent 256KiB full) under `lzmesh_stream_prime_fast`, segment-local
-keep-best/loose-span parity legs mirroring encode_whole bands
-(incl. RAW-declined-seg e09 candidate mirroring the cls=8 e05 leg),
-and a **latent history-roll bug fixed**: the roll kept the *oldest*
-history bytes instead of the newest (only the tail was ever read
-before; full-window prime exposed stale bytes → invalid streams,
-caught by roundtrip checks: W8 lag12M was BAD before, OK after).
+| Level | Stream out | Enc time | decoded_size | Ours dec full (cap=total) | Ours dec prefix (cap=DS_MAX) | Apple dec full | Apple dec prefix (control) |
+|---|---|---|---|---|---|---|---|
+| E01 | 1,069,317 | 12.2s | 3,222,274,048 exact | 0, dst untouched | 2,147,483,647 all-zero | 0 (immediate refuse) | 2,147,483,647 all-zero |
+| E05 | 1,069,317 | 11.8s | exact | 0 untouched | exact prefix | 0 refuse | exact prefix |
+| E09 | 1,069,317 | 11.7s | exact | 0 untouched | exact prefix | 0 refuse | exact prefix |
 
-Post-fix (all roundtrips OK, `rt` mode):
+Leg B2 — DS_MAX+1 zeros (E05): out 13,824; decoded_size 2,147,483,648
+exact; ours decode refuses (0, untouched).
 
-| cell class | W=32MiB stream vs Apple | W=8MiB | W=256KiB |
-|---|---|---|---|
-| cls8 lags 3M…8M+4K (e05/e09) | ≤ Apple (10/10) | ≤ Apple (10/10) | donor lost (window) |
-| cls8 lag 12MiB+37 | ≤ Apple | RAW loss (lag>W, documented) | RAW loss |
-| donor4K@8MiB | ≤ Apple | ≤ Apple | loss (window) |
-| smallkb 100KiB | = buffer ≤ Apple | — | = buffer |
-| nearraw 300K e05 | = buffer | — | +48B over Apple (boundary framing) |
-| nearraw 1MiB e05 | = buffer | — | +6950B over Apple (4 segs) |
-| curl e01 loose | = buffer 226546 | — | +2375B over Apple (segment framing) |
+Leg C — 1.5GiB sparse-distance (≤DS_MAX; donor copies at lag 16MiB,
+~700MiB, ~1.5GiB): E05 ours-stream 1,098,721 → ours-dec exact, Apple-dec
+exact (interop ✓); Apple-enc 565,606 → ours-dec exact; ours-buffer-enc
+566,274. E09 ours-stream 1,098,807 → both decoders exact; Apple-enc
+566,333 → ours-dec exact; ours-buffer-enc 566,382.
 
-Residuals: W=256KiB (minimum window) excesses are per-segment framing
-overhead — inherent to bounded segmentation (docs/API.md already
-quantifies 5.4× periodic at W=256KiB); `nearrawkb-1MiB-e09` at W=32MiB
-stream == buffer > Apple by 135B is a pre-existing whole-stream e09
-gap cell, not streaming-specific. Lag > W losses remain documented
-window semantics (REFUSE_FAR_LOSS flag covers refusal).
+Verdict: no asymmetry at ≤2GiB (ours→Apple streaming interop works;
+must-fix not triggered). Above DS_MAX both buffer decoders refuse a
+one-call decode of the total (mirrored entry gate; Apple prefix control
+proves the stream bytes are valid and the refusal is the total-size
+gate), while streaming encode itself is unbounded and
+`lzmesh_decoded_size` reports the total. Behavior pinned in committed
+test `t_dsmax_stream` (DS_MAX+1MiB zeros: encode ok, decoded_size
+exact, decode refuse untouched) and documented in `lzmesh.h` streaming
+section + `port/docs/API.md` ("not buffer-decodable in one call above
+0x7FFFFFFF by either decoder" clauses added this lane).
 
-## 3. R2-9 cls=8 adversarial — FIXED (detector), residuals documented
+## 4. Gates
 
-30 cells/family (15 seeds × e05+e09, n=8MiB), comparators: forced
-chunked (`LZMESH_MT_CHUNK=2MiB`), forced whole (`LZMESH_MT_DISABLE=1`),
-route via R11CLS, replica detector stats. Families: (a) sample-aligned
-fake (flips only at bytes covered by no sampled window — sampled
-windows repeat verbatim at lag 4MiB+37, unsampled differ every ~256B),
-(b) phase-offset true repeats (lags 3MiB/4MiB/5MiB +37…+45, 32KiB),
-(c) boundary (D=2MiB run≈3, D=2MiB+1 run≤2, D=2MiB+1 run≥3,
-replica-selected seeds), (d) per-period mutation (1 flip/4096B in copy).
-
-Baseline vs post-fix (span-verify `8ed78d41d` + cls=10 `7d0f5c2b6`):
-
-| family | intent (base→now) | size≤chunked | time≤1.2×whole-forced |
-|---|---|---|---|
-| (a) fake | 30/30 fire → 28/30 cls≠8 (2 cells seed111: verified verbatim sub-span, maxrun 4) | 0 fails both | 20 fails → 28 fails (cls10 = whole+chunked legs, see below) |
-| (b) phase-true | 0 fails → 0 | 5 fails (e09) → 5 | 16–18 fails |
-| (c) D=2MiB / run2 | 0 → 0 | 0 → 0 | 0 → 0–1 |
-| (c) D+1 run3 | 0 → 0 | 5 fails (e09) → 5 | 6–7 fails |
-| (d) mut4096 | 0 → 0 | 0 → 0 | 16–18 fails |
-
-Fix: run-of-3 must pass a contiguous verbatim span check
-(donor vs copy, first hit → current hit+32B); span-failed runs record
-an unverified candidate → **cls=10 keep-best whole-vs-chunked**
-(min wins; whole leg byte-mirrors the cls=8 path). Pure-chunked on
-candidates was measured first and **rejected**: it introduces 3 census
-viols (fakefar chunked = Apple+31788; whole parse legitimately takes
-the ~255B inter-flip spans) — the census gate (viols=0) outranks the
-(a) time assert, which is mutually unsatisfiable with it on fakefar
-shapes (cls10 time = whole+chunked by construction).
-
-Residuals (documented, not fixed): (i) (b)/(c-run3) e09 whole exceeds
-primed chunked by 499…681B on 10 donor-at-0 cells — but def == Apple
-exactly on all 10 (release gate holds; chunked-forced beats Apple
-there by prime luck); (ii) time fails are inherent route costs —
-e09 whole+detector battery 1.2–1.35× detector-free whole, e05 cls8/
-cls10 = stock+e09-kb double encode (~3× stock-only) by design
-(cls8e05 leg exists for the heldout +18B Apple-gap cell);
-(iii) seed111 fake residual is a verified-verbatim fire (size-winning).
-
-## 4. R2-13 determinism — CLEAN
-
-19 cells: cls8 ×6, keep-best ×10 (small ×3, near-raw ×3, runkb,
-poolkb ×2, cls9), loose-span ×2, **forced exact tie** ×1
-(`nearraw,seed=10077,n=300000,p1=5,p2=60,p3=40`: stock==cand9==273886
-by seed search, bytes differ — public e05 sha ≠ e09 sha, tie keeps
-stock). Protocol: sha256 across `LZMESH_MT_WORKERS` {1,2,3,4,6,8} ×
-50 in-process repeats each, 4 busy-spinner load processes throughout.
-Result: **uniq=1 within every (cell,workers) run and identical sha
-across all workers, 19/19 cells** (DET-BAD []).
-
-## 5. R2-15 gcd boundaries — FIXED (predicate size), unit CLEAN
-
-Unit (exact-copy fold + dispatch clause in harness): gcd sets
-{1,2,4096,4097,0,0∪4096,4096∪8192,4097∪8194,{6,10,15},4096∪4098,
-∅,{12288,20480},{8192,12288},{4099},{2,4,4096},{3,6,9}} and predicate
-tuples (mean 849/850/994/995, gcd 0/1/2/4096/4097, levels 0/1/5/9):
-**27/27 OK** (incl. contains-0 identity fold, singleton gcd=lag,
-outer level!=0 guard).
-
-8 synthetics (+2 level variants): s1 tile4096/5% (cls2 mean907
-gcd4096 want1), s2 tile4097 (gcd4097 want0), s3 tile2048 (gcd2048
-want1), s4 tile65536 (want0), s5 tile4096/0.1% (mean997 want0),
-s6 tile4097/12% (cls3 preempts, want0), s7 singleton tile6MiB/16MiB
-(gcd6291456 want0), s8 tile8192 (want0). Route/gcd match expectations
-on all (s6 construction misses cls2 — screen fails at 12% flips →
-cls3 whole, documented).
-
-**Predicate bug found by size assert**: on want=1 synthetics the
-stitch route exceeded no-stitch whole — e05 +47…+1691B, e01
-+45K…+304K (uniformly-noisy small-period tiles; sweep 4 periods ×
-5 flip rates × e01/e05). Fix (`4f000476d`): cls=2 gcd-leg stitch
-keep-best vs whole (whole first, stitch into tmp, min wins;
-`stitch_gcdleg` scoped to that clause only, env-forced stitch
-unchanged). Post-fix: want=1 cells ret == whole exactly where whole
-wins, stitch bytes preserved where stitch wins (−42B cell);
-size≤no-stitch tautological on this clause. s1c e09 (cls9, want0)
-ret = whole+3843B is the pre-existing cls9 memo-leg delta (≤Apple in
-census matrix), outside the stitch predicate.
-Strict/shim on gcd-leg cell: fb=0 and strict-identical; shim residual
-276 calls at workers=8 is pre-existing per-call stitch pthread_create
-libc internals (baseline 290 on tip code; workers=1 → shim 0) — no new
-escape class from keep-best (whole leg ws-carved on submitter thread).
-
-## Gates
-
-- **Census2-subset** (own regenerable 320-cell matrix, tip `2e243bed8`
-  vs new tree vs live Apple, dual-encode): tip-clean subset 309 cells,
-  **viols_new = 0**, diffs = 1 enumerated (tile4096 e01 gcd-leg:
-  1324034 → 1019565, Apple 1387225, ≤Apple). Full-matrix tip viols
-  (pre-existing residual classes) = 11, unchanged set.
-  (The evidence-repo 564-cell bed/batch_driver is not in this WT;
-  subset logic mirrors the gate: tip≤Apple cells must stay ≤Apple
-  with diffs enumerated.)
-- **make test**: `ROOT-TEST-GREEN` rc=0 (60-file unit suite incl.
-  new `t_stream_farprime` pins + CLI smoke).
-- **ASan spot**: probe ASan/UBSan build over cap-tight (min/min−1,
-  plain+strict), cls8/cls9/cls10/gcdleg/loose encodings, streaming
-  roundtrips (incl. flush variant) — all clean; `test_api_contract`
-  under ASan 227 pass 0 fail. (Initial ASan run caught the R2-5
-  oversize regression above, fixed in `bdfae8def`.)
-
-No merge/push. Scratch artifacts under
-`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/routes2/tmp-api-tmp/work/`
-(probe sources, drivers `item1.py…item5.py`, `census.py`, results JSON).
+- Census-subset plen vs tip (`scaling/plen.c`, `scaling/gen_subset.py`
+  corpus, 15 files × 4 levels): **identical 68/68** (no src changes).
+- `make test` (root): **ROOT-TEST-GREEN** (2m34s), incl. new
+  `test_streamrep` 85 pass / 0 fail (12s standalone).
+- ASan/UBSan (`-fsanitize=address,undefined -fno-sanitize-recover=all`):
+  harness all 63 cells clean (stderr empty; sizes/FNV identical to
+  release); `test_streamrep` under ASan 85/0 clean (24.7s, incl. the
+  DS_MAX+1MiB lying-cap refuse path).

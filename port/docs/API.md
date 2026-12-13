@@ -171,7 +171,13 @@ Feed input in any chunk sizes; emit one chunk-framed stream
 incrementally (segment 0 stock whole-segment, later segments
 non-first with history priming, per-segment END stripped, one
 final END at finish) that decodes with both this library and
-Apple's decoder. Retention is bounded independent of stream
+Apple's decoder. The streaming encode has no total-size
+limit, but a stream whose total decoded size exceeds
+0x7FFFFFFF is not buffer-decodable in one call by either
+decoder (Apple's buffer decoder refuses sizes above the
+same bound); `lzmesh_decoded_size` still reports the total
+and a decode capped at 0x7FFFFFFF returns the correct
+prefix. Retention is bounded independent of stream
 length: caller ctx storage (16-byte aligned) laid out as
 header 256 B + history `window` W (right-aligned) + segment S +
 staging `cap0(S)`, where S = clamp(W/2 snapped up to 256 KiB,
