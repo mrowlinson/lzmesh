@@ -6216,9 +6216,15 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
     c->staged_len = w - 1u; /* strip END; one final END at finish */
     c->staged_off = 0u;
     /* Roll history: keep the last window bytes of (hist ++ seg).
-     * History is right-aligned: valid bytes end at hist+window. */
+     * History is right-aligned: valid bytes end at hist+wr, where
+     * wr is the 16B-aligned window region (seg == hist+wr, so the
+     * prime virtual buffer [seg-prime, seg) is exactly the valid
+     * region; anchoring at the unaligned window shifted prime
+     * content by wr-window bytes and corrupted multi-segment
+     * streams at odd W — R3-3 odd-W fix, invariance lane). */
     {
-        size_t sl = c->seg_len, hl = c->hist_len, W = c->window;
+        size_t sl = c->seg_len, hl = c->hist_len;
+        size_t W = (c->window + 15u) & ~(size_t)15u;
         if (sl >= W) {
             /* R3-1: dest enters the poisoned prefix; expose it. */
             lzm_psn_unpoison(c->hist, W);
