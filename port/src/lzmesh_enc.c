@@ -3081,7 +3081,19 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
              * -135B at margin n-w=3 has w<n). w==0 (tight-cap stock
              * decline) still admits per R2-5 above. */
             if (w == 0u || (w < src_size
-                            && w > src_size - (src_size >> 3) - (src_size / 40u))) {
+                            && w > src_size - (src_size >> 3) - (src_size / 40u)
+                            /* FXLARGE margin rule (whole-route
+                             * only): skip when the stock margin
+                             * n-w is <= n/1024. All 34 whole-route
+                             * kbzip wins on beds have margin >
+                             * 2*(n/1024) (load-bearing min 2308B =
+                             * 2.9x the threshold); the skipped
+                             * events are ties/losses (DeepFilterNet3
+                             * margin 72B, curl 243B). Chunk0 legs
+                             * keep the w<n rule alone (DeepFilterNet2
+                             * chunk0 load-bearing win at margin 3B). */
+                            && (lzmesh_mt_in_chunked
+                                || src_size - w > (src_size >> 10)))) {
                 size_t kz_w = lzmesh_encode_whole_memo(kz_tmp, kz_cap, src,
                                                        src_size, NULL, 0xE09);
                 if (kz_w != 0u && kz_w <= dst_capacity && (w == 0u || kz_w < w)) {
@@ -4504,14 +4516,17 @@ static void *lzmesh_fxfar_thread(void *arg) {
  * thread spawn would dominate); LZMESH_FXL_FARSEQ=1 forces the
  * sequential scan (parity testing). Verdict identical to
  * lzmesh_mt_far_repeat_seq by construction (see segment doc). */
-static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n);
-static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
+static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n,
+                                    size_t *max_lag_out);
+static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
+                                size_t *max_lag_out) {
     enum { WIN = 32 };
     struct lzmesh_fxfar_seg segs[8];
     pthread_t th[8];
     int spawned[8];
     size_t tsize = 65536u, tmask, ins = 0u, run = 0u, run_lag = 0u;
     size_t run_first = 0u, run_donor = 0u;
+    size_t maxlag = 0u; /* FXLARGE: max memcmp-pass hit dist >2MiB */
     uint64_t *thash;
     uint32_t *tpos;
     int workers, s, cand = 0, verdict;
@@ -4519,14 +4534,14 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
         return 0;
     if (n < (size_t)(8u << 20)
         || lzmesh_mt_env_u64("LZMESH_FXL_FARSEQ") == 1u)
-        return lzmesh_mt_far_repeat_seq(src, n);
+        return lzmesh_mt_far_repeat_seq(src, n, max_lag_out);
     workers = lzmesh_mt_perf_workers();
     if (workers > 8)
         workers = 8;
     if (workers > (int)(n >> 20))
         workers = (int)(n >> 20);
     if (workers < 2)
-        return lzmesh_mt_far_repeat_seq(src, n);
+        return lzmesh_mt_far_repeat_seq(src, n, max_lag_out);
     memset(segs, 0, sizeof segs);
     memset(spawned, 0, sizeof spawned);
     for (s = 0; s < workers; s++) {
@@ -4554,7 +4569,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
                 free(segs[s2].keys);
                 free(segs[s2].poss);
             }
-            return lzmesh_mt_far_repeat_seq(src, n);
+            return lzmesh_mt_far_repeat_seq(src, n, max_lag_out);
         }
     }
     while (tsize < (n / 1024u) * 4u && tsize < (size_t)(1u << 20))
@@ -4570,7 +4585,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
             free(segs[s2].keys);
             free(segs[s2].poss);
         }
-        return lzmesh_mt_far_repeat_seq(src, n);
+        return lzmesh_mt_far_repeat_seq(src, n, max_lag_out);
     }
     verdict = -1; /* -1 = merge exhausted events without fire */
     for (s = 0; s < workers && verdict < 0; s++) {
@@ -4602,6 +4617,8 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
                     size_t dist = pos - p0;
                     if (dist > (size_t)(2u << 20)
                         && memcmp(src + p0, src + pos, (size_t)WIN) == 0) {
+                        if (dist > maxlag)
+                            maxlag = dist;
                         if (run > 0u && dist == run_lag) {
                             if (run == 2u
                                 && memcmp(src + run_donor, src + run_first,
@@ -4634,6 +4651,8 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
     }
     if (verdict < 0)
         verdict = cand ? 2 : 0;
+    if (max_lag_out != NULL)
+        *max_lag_out = maxlag;
     free(thash);
     free(tpos);
     for (s = 0; s < workers; s++) {
@@ -4642,7 +4661,8 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
     }
     return verdict;
 }
-static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n) {
+static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n,
+                                    size_t *max_lag_out) {
     enum { WIN = 32 };
     size_t tsize = 65536u, tmask, i, ins = 0u;
     uint64_t *thash;
@@ -4650,6 +4670,7 @@ static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n) {
     uint64_t h = 0u, powb = 1u;
     size_t run = 0u, run_lag = 0u;
     size_t run_first = 0u, run_donor = 0u; /* R2-9: run span anchors */
+    size_t maxlag = 0u; /* FXLARGE: max memcmp-pass hit dist >2MiB */
     int fire = 0;
     int cand = 0; /* R2-9: unverified run-of-3 seen (cls=10 candidate) */
     if (src == NULL || n < ((size_t)(2u << 20) + (size_t)WIN))
@@ -4705,6 +4726,8 @@ static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n) {
                     if (ins >= tsize - 1u) { /* table full: stop scan */
                         free(thash);
                         free(tpos);
+                        if (max_lag_out != NULL)
+                            *max_lag_out = maxlag;
                         return fire ? 1 : (cand ? 2 : 0);
                     }
                     thash[slot] = key;
@@ -4718,6 +4741,8 @@ static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n) {
                     size_t dist = pos - p0;
                     if (dist > (size_t)(2u << 20)
                         && memcmp(src + p0, src + pos, (size_t)WIN) == 0) {
+                        if (dist > maxlag)
+                            maxlag = dist;
                         if (run > 0u && dist == run_lag) {
                             if (run == 2u
                                 && memcmp(src + run_donor, src + run_first,
@@ -4757,6 +4782,8 @@ static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n) {
     }
     free(thash);
     free(tpos);
+    if (max_lag_out != NULL)
+        *max_lag_out = maxlag;
     return fire ? 1 : (cand ? 2 : 0);
 }
 
@@ -4767,7 +4794,8 @@ static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n) {
 static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
                                   int level_bare, size_t *chunk0_out,
                                   int *cls_out, unsigned *mean_pm_out,
-                                  size_t *gcd_out, size_t *per_out) {
+                                  size_t *gcd_out, size_t *per_out,
+                                  size_t *far_lag_out) {
     size_t chunk;
     size_t cmin = lzmesh_mt_chunk_min_for();
     if (chunk0_out != NULL)
@@ -4910,10 +4938,13 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
      * R2-9 cls=10: unverified candidate (span-failed run) routes
      * keep-best whole-vs-chunked in the dispatch. */
     if (level_bare != 0) {
-        int fr = lzmesh_mt_far_repeat(src, n);
+        size_t far_lag = 0u;
+        int fr = lzmesh_mt_far_repeat(src, n, &far_lag);
         if (fr == 1) {
             if (cls_out != NULL)
                 *cls_out = 8;
+            if (far_lag_out != NULL)
+                *far_lag_out = far_lag;
             /* FXLARGE: at n >= 16MiB, bare 5/9 route to the geo
              * chunk for the wide-prime dispatch legs below (the
              * ST whole leg costs 6-26x the chunked pass there);
@@ -4927,6 +4958,8 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
         if (fr == 2) {
             if (cls_out != NULL)
                 *cls_out = 10;
+            if (far_lag_out != NULL)
+                *far_lag_out = far_lag;
             return lzm_geo_shape(n, level_bare, NULL);
         }
     }
@@ -5279,6 +5312,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
     int stitch_gcdleg = 0; /* R2-15: stitch_want set by the cls=2 gcd clause */
     size_t prime_all = 0u; /* POOLFRAGXL cls=9 full-prefix prime */
     int route_cls = 0; /* POOLFRAGXL: geometry2 class, dispatch scope */
+    size_t far_lag = 0u; /* FXLARGE: detector max lag (cls8/10 prime) */
     unsigned long long ew;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
@@ -5313,7 +5347,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
             size_t per = 0u; /* FIXMTDET: cls=1 verified period */
             chunk = lzmesh_mt_geometry2(src, src_size, level_bare,
                                         &chunk0, &cls, &mean_pm, &gcd_d,
-                                        &per);
+                                        &per, &far_lag);
             /* RAM11 C2 internal un-routes (env flag unset; measured
              * on the ladder: stitch <= Apple AND faster than the
              * routed whole-stream path):
@@ -5490,6 +5524,27 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
         && chunk < src_size && src_size >= (size_t)(16u << 20)
         && (level_bare == 5 || level_bare == 9)) {
         size_t prime8 = (size_t)(16u << 20);
+        /* FXLARGE adaptive prime: cover the detector's max
+         * verified lag (+ two chunks headroom for finder-used
+         * lags the sampled detector cannot see -- at +1 chunk
+         * torchDF_onnx undershoots finder lags beyond its
+         * 12929854 detector max, plen +767124 vs the 16MiB leg
+         * and only -64069 under Apple; +2 chunks caps it back
+         * at 16MiB), floored at 8MiB and capped at 16MiB.
+         * Measured detector maxima: BetterDisplay 8414722
+         * (prime 8MiB plen-identical to 16MiB, 7MiB fails),
+         * words-16MiB 5948890, mixed-16MiB 3923572 (both 8MiB-
+         * identical). far_lag==0 (no sampled hit / fallback)
+         * keeps the 16MiB cap. */
+        if (far_lag != 0u) {
+            size_t pl = (far_lag + (size_t)LZMESH_MT_SNAP - 1u)
+                / (size_t)LZMESH_MT_SNAP * (size_t)LZMESH_MT_SNAP
+                + 2u * chunk;
+            if (pl < (size_t)(8u << 20))
+                pl = (size_t)(8u << 20);
+            if (pl < prime8)
+                prime8 = pl;
+        }
         int workers8 = workers;
         if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
             workers8 = 1;
