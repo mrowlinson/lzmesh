@@ -3935,6 +3935,8 @@ size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch) {
     size_t r;
+    if (dst_capacity == (size_t)0)
+        return (size_t)0; /* DSMAX11: zero-cap touches neither dst nor scratch */
     if (scratch != NULL
         && (lz_ranges_overlap(scratch, LZ_U1_DEC_SCRATCH, dst,
                               dst_capacity)
@@ -3969,6 +3971,8 @@ size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
                             void *scratch, size_t scap) {
     size_t r;
     uint64_t fails0;
+    if (dst_capacity == (size_t)0)
+        return (size_t)0; /* DSMAX11: zero-cap touches neither dst nor scratch */
     if (scratch == NULL || scap < LZ_U1_DEC_SCRATCH)
         return (size_t)0; /* dst untouched */
     if (lz_ranges_overlap(scratch, scap, dst, dst_capacity)

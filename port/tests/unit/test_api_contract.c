@@ -210,17 +210,19 @@ static void t_scratch_ex(void) {
         CHECK(lzmesh_encode_scratch_size_ex(16777216u, lv, 100) == qw8,
               "scratch_ex clamp lv=0x%X", (unsigned)lv);
     }
-    /* Overflow edges (audit): at n = 2^31-1, 2^31, 2^32-1, 2^32,
-     * 2^32+1, SIZE_MAX/2 the bound is monotonic non-decreasing
-     * per level and saturates at SIZE_MAX/2 (no wrap-to-small).
-     * Mid-range steps (2MiB poolwin spike, geometry switches)
-     * are calibrated-bound shape, not overflow; only the
-     * overflow points are pinned here. */
+    /* Overflow edges (audit + DSMAX12): at n = 2^31-1, 2^31,
+     * 2^32-1, 2^32, 2^32+1, SIZE_MAX/2, SIZE_MAX-1, SIZE_MAX the
+     * bound is monotonic non-decreasing per level and saturates
+     * at SIZE_MAX/2 (no wrap-to-small). Mid-range steps (2MiB
+     * poolwin spike, geometry switches) are calibrated-bound
+     * shape, not overflow; only the overflow points are pinned
+     * here. */
     {
         static const size_t edge[] = {
             (size_t)2147483647ull, (size_t)2147483648ull,
             (size_t)4294967295ull, (size_t)4294967296ull,
-            (size_t)4294967297ull, (size_t)-1 / 2u };
+            (size_t)4294967297ull, (size_t)-1 / 2u,
+            (size_t)-1 - 1u, (size_t)-1 };
         for (size_t i = 0; i < sizeof full_levels / sizeof full_levels[0]; i++) {
             int lv = full_levels[i];
             size_t prev = 0;
