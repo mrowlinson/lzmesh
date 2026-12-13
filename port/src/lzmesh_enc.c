@@ -4232,6 +4232,12 @@ static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
  * whose unsampled bytes differ restart the run instead of
  * firing. True repeats (incl. sparsely mutated copies whose
  * runs complete inside one intact span) are unaffected.
+ * Returns 1 = verified fire (cls=8 whole route), 2 = unverified
+ * candidate (a run-of-3 span-failed: sampled hits repeat but the
+ * span between them differs; cls=10 keep-best whole-vs-chunked
+ * route below — whole parse still wins size on such shapes by
+ * taking the inter-flip verbatim spans, chunked wins time when
+ * they are truly scattered), 0 = no evidence.
  * Cost: O(n) rolling scan + sampled inserts, only on the cls0
  * fallthrough path (periodic/long-period/pool/long-repeat miss). */
 static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
@@ -4243,6 +4249,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
     size_t run = 0u, run_lag = 0u;
     size_t run_first = 0u, run_donor = 0u; /* R2-9: run span anchors */
     int fire = 0;
+    int cand = 0; /* R2-9: unverified run-of-3 seen (cls=10 candidate) */
     if (src == NULL || n < ((size_t)(2u << 20) + (size_t)WIN))
         return 0;
     while (tsize < (n / 1024u) * 4u && tsize < (size_t)(1u << 20))
@@ -4296,7 +4303,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
                     if (ins >= tsize - 1u) { /* table full: stop scan */
                         free(thash);
                         free(tpos);
-                        return fire;
+                        return fire ? 1 : (cand ? 2 : 0);
                     }
                     thash[slot] = key;
                     tpos[slot] = (uint32_t)pos;
@@ -4318,7 +4325,9 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
                                  * sampled-aligned fakes (sampled windows
                                  * repeat, bytes between them differ)
                                  * fail the contiguous span check.
-                                 * Restart the run at this hit. */
+                                 * Record candidate (cls=10 keep-best),
+                                 * restart the run at this hit. */
+                                cand = 1;
                                 run = 1u;
                                 run_first = pos;
                                 run_donor = p0;
@@ -4346,7 +4355,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n) {
     }
     free(thash);
     free(tpos);
-    return fire;
+    return fire ? 1 : (cand ? 2 : 0);
 }
 
 
@@ -4495,11 +4504,21 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
     /* HELDOUT cls=8: content-defined distant repeats (lag >2MiB,
      * same-lag sampled run) route whole-stream; chunked prime
      * cannot see them (see lzmesh_mt_far_repeat). e00 excluded
-     * (stop-aligned chunking; no held-out e00 far-repeat viols). */
-    if (level_bare != 0 && lzmesh_mt_far_repeat(src, n)) {
-        if (cls_out != NULL)
-            *cls_out = 8;
-        return n;
+     * (stop-aligned chunking; no held-out e00 far-repeat viols).
+     * R2-9 cls=10: unverified candidate (span-failed run) routes
+     * keep-best whole-vs-chunked in the dispatch. */
+    if (level_bare != 0) {
+        int fr = lzmesh_mt_far_repeat(src, n);
+        if (fr == 1) {
+            if (cls_out != NULL)
+                *cls_out = 8;
+            return n;
+        }
+        if (fr == 2) {
+            if (cls_out != NULL)
+                *cls_out = 10;
+            return lzm_geo_shape(n, level_bare, NULL);
+        }
     }
     /* READJ12 cls=5: run-heavy inputs un-route to stitch in the
      * dispatch (like cls=1): stitch merge recovers the chunked
@@ -5037,6 +5056,70 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             capw = 1u;
         if ((size_t)workers > capw)
             workers = (int)capw;
+    }
+    /* R2-9 cls=10 unverified far-repeat candidate: keep-best
+     * whole leg (mirrors the cls=8 whole path byte-exactly: e05
+     * memo + e09 candidate leg, else encode_whole) vs chunked leg
+     * (geometry chunk, driver prime cap, span_loose=0 as the
+     * plain chunked route). Strictly smaller wins; either leg
+     * declining keeps the other. Never larger than the tip
+     * cls=8 whole bytes (whole leg wins ties) and never larger
+     * than the plain chunked route. Cost: one whole + one
+     * chunked encode on this narrow candidate class only. */
+    if (route_cls == 10 && chunk != 0u && chunk < src_size
+        && level_bare != 0) {
+        size_t wbest10;
+        size_t bound10 = 1u, ci10;
+        size_t nch10 = (src_size + chunk - 1u) / chunk;
+        uint8_t *tmp10;
+        if (level_bare == 5) {
+            size_t tcap10 = src_size + (src_size >> 3) + 4096u;
+            uint8_t *tmpw10 = (uint8_t *)malloc(tcap10);
+            wbest10 = lzmesh_encode_whole_memo(dst, dst_capacity,
+                                               src, src_size, NULL,
+                                               level);
+            if (tmpw10 != NULL) {
+                size_t w9_10;
+                wbest10 = lzmesh_kb_stock_retry(dst, dst_capacity, src,
+                                                src_size, level, tmpw10,
+                                                tcap10, wbest10);
+                w9_10 = lzmesh_encode_whole_memo(tmpw10, tcap10, src,
+                                                 src_size, NULL, 0xE09);
+                if (w9_10 != 0u && w9_10 <= dst_capacity
+                    && (wbest10 == 0u || w9_10 < wbest10)) {
+                    memcpy(dst, tmpw10, w9_10);
+                    wbest10 = w9_10;
+                }
+                free(tmpw10);
+            }
+        } else {
+            wbest10 = lzmesh_encode_whole(dst, dst_capacity, src,
+                                          src_size, NULL, level);
+        }
+        for (ci10 = 0u; ci10 < nch10; ci10++) {
+            size_t off10 = ci10 * chunk;
+            size_t cl10 = src_size - off10;
+            if (cl10 > chunk)
+                cl10 = chunk;
+            bound10 += lzmesh_mt_cap0(cl10) - 1u;
+        }
+        tmp10 = (uint8_t *)malloc(bound10);
+        if (tmp10 != NULL) {
+            int workers10 = workers;
+            size_t cw10;
+            if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
+                workers10 = 1;
+            cw10 = lzmesh_mt_encode_chunked(tmp10, bound10, src, src_size,
+                                            level, level_bare, chunk, 0u,
+                                            workers10, 0u, 0);
+            if (cw10 != 0u && cw10 <= dst_capacity
+                && (wbest10 == 0u || cw10 < wbest10)) {
+                memcpy(dst, tmp10, cw10);
+                wbest10 = cw10;
+            }
+            free(tmp10);
+        }
+        return wbest10;
     }
     /* POOLFRAGXL cls=9 double-keep-best (e09 pool signature):
      * candidates whole-stock (memo wrapper: stock parse only,
