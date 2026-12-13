@@ -145,7 +145,8 @@ static void t_guard_caps(void)
             /* decode caps */
             {
                 size_t dcap = cls == 0 ? 0 : cls == 1 ? 1
-                            : cls == 2 ? cd->n - 1 : cls == 3 ? cd->n : cd->n + 1;
+                            : cls == 2 ? (cd->n ? cd->n - 1 : 0)
+                            : cls == 3 ? cd->n : cd->n + 1;
                 size_t want = cd->n == 0 ? 0 : dcap < cd->n ? dcap : cd->n;
                 size_t dr;
                 if (gmap(&gd, dcap + PSZ) != 0) { bad++; continue; }
