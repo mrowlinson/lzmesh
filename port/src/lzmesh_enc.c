@@ -636,6 +636,14 @@ static int lzmesh_fixfib_small_alphabet(const uint8_t *src, size_t size) {
     step = size / 4096u;
     if (step < 1u)
         step = 1u;
+    step |= 1u; /* FRESHHOLD: de-alias strided probes. Even strides
+                   * alias with periodic line text (hexdump-C 78B
+                   * lines: step 624=78*8 probed a single column,
+                   * 1 distinct byte, misfiring this <=8 gate on
+                   * three >=2MiB hex e09 cells at +35K..+66K vs
+                   * pre-fixfib sizes, bisected to f0f23b4f5).
+                   * Dense small-alphabet classes (fib/tm/
+                   * debruijn/sparse) probe <=8 under any stride. */
     for (i = step / 2u; i < size; i += step) {
         if (seen[src[i]] == 0u) {
             seen[src[i]] = 1u;
@@ -2873,6 +2881,18 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                 if (pg_lv[pg_ci] == level
                     || lzmesh_u1_strip(pg_lv[pg_ci]) == pg_bare)
                     continue;
+                /* FRESHHOLD: single candidate per stock level
+                 * (was both other levels = 2 extra encodes;
+                 * tip-vs-base ABBA small bucket 1.54x median).
+                 * {1->9, 5->9, 9->1} is the measured map:
+                 * part1/part3 e05 need the e09 candidate,
+                 * Braille e09 needs the e01 candidate (e05
+                 * candidate 15009 > alen 14976, measured);
+                 * heldout-bed6 cells all retained. */
+                if ((pg_bare == 9 && pg_lv[pg_ci] != 0xE01)
+                    || (pg_bare == 1 && pg_lv[pg_ci] != 0xE09)
+                    || (pg_bare == 5 && pg_lv[pg_ci] != 0xE09))
+                    continue;
                 pg_w = lzmesh_encode_whole_memo(pg_tmp, pg_cap, src,
                                                 src_size, NULL, pg_lv[pg_ci]);
                 if (pg_w != 0u && pg_w < w && pg_w <= dst_capacity) {
@@ -2883,7 +2903,13 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
             free(pg_tmp);
         }
     }
-    /* PARSEGAP e05 near-raw keep-best: bare==5 in [256KiB, 2MiB)
+    /* PARSEGAP e05 near-raw keep-best: bare==5 in [256KiB, 16MiB)
+     * (FRESHHOLD: cap raised 2MiB -> 16MiB; freshhold evidence
+     * rules-shot1 e05 4.8MiB +975B and DeepFilterNet2 e05
+     * 8.6MiB pass via the e09 candidate, census2 byte-identical;
+     * >=16MiB chunked-route near-raw cells (dragnet tar 21.8MiB,
+     * claude-logs 33MiB) stay NO-GO — whole candidate at dispatch
+     * would change MT geometry/bounds, token-diff SCHED class.)
      * whose stock output exceeds ~85% of n (zip-like near-raw
      * inputs) tries the e09 stock parse, strictly-smaller wins.
      * Evidence: held-out zip cells gap Apple same-level by
@@ -2894,7 +2920,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
      * never wins, 0 plen diffs). The e05 whole bound already covers
      * the e09 candidate (sequential reuse), so no query change. */
     if (w != 0u && src != NULL && src_size >= (256u << 10)
-        && src_size < (2u << 20)
+        && src_size < (16u << 20)
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 5
         && w > src_size - (src_size >> 3) - (src_size / 40u)
         && !lzmesh_mt_periodic(src, src_size)) {
@@ -2953,6 +2979,33 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                 }
                 free(tmp);
             }
+        }
+    }
+    /* FRESHHOLD e01 near-raw keep-best: bare==1 whose final stock
+     * output exceeds ~85% of n tries the e05 stock parse (same ratio
+     * gate as kbzip), strictly-smaller wins. Placed last in the
+     * wrapper and gated !lzmesh_mt_in_chunked: ungated/earlier
+     * placements perturbed chunked-route cells via candidate-run
+     * state (DeepFilterNet2 e01 +11B new viol, measured in scratch
+     * variants); last+non-chunked placement cannot grow output.
+     * Evidence: erb_dec e01 +353B (EXTRA-longer parse divergence)
+     * passes via the e05 candidate (3054429 <= alen 3054764);
+     * census2 byte-identical. */
+    if (w != 0u && src != NULL && src_size >= (256u << 10)
+        && src_size < (16u << 20)
+        && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 1
+        && w > src_size - (src_size >> 3) - (src_size / 40u)
+        && !lzmesh_mt_in_chunked && !lzmesh_mt_periodic(src, src_size)) {
+        size_t k1_cap = src_size + (src_size >> 3) + 4096u;
+        uint8_t *k1_tmp = (uint8_t *)malloc(k1_cap);
+        if (k1_tmp != NULL) {
+            size_t k1_w = lzmesh_encode_whole_memo(k1_tmp, k1_cap, src,
+                                                   src_size, NULL, 0xE05);
+            if (k1_w != 0u && k1_w < w && k1_w <= dst_capacity) {
+                memmove(dst, k1_tmp, k1_w);
+                w = k1_w;
+            }
+            free(k1_tmp);
         }
     }
     return w;
