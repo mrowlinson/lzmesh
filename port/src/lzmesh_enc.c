@@ -42,6 +42,48 @@
 #include <arm_neon.h> /* P3-N1: u37_extend vector path only */
 #endif
 
+/* === R3-1 debug poison (invariance lane; default OFF) ===
+ * Build with -DLZMESH_DEBUG_POISON plus ASan to arm intra-scratch
+ * overflow detection on the workspace heap: free payloads, the
+ * 64B gutter after every carve, header-reserve gaps, and (in the
+ * stream ctx) unused history prefix + segment slack are
+ * ASAN_POISON_MEMORY_REGION-poisoned; carves unpoison exactly the
+ * requested bytes. All sites go through the two helpers below,
+ * which compile to no-ops when the gate is off, so release bytes
+ * and layout are identical with the gate off (gates verified in
+ * the lane REPORT). With the gate on, carve sizes grow by the
+ * gutter, so strict-mode bounds may need matching slack; output
+ * bytes are unchanged (the allocator is address-invisible to the
+ * codec). The prev-profile overlay in lzmesh_prev_adaptive_win
+ * gets poisoned 64B gutters between its keys/poss sub-regions
+ * under the same gate. Kept gated (not removed) per REPORT. */
+#if defined(LZMESH_DEBUG_POISON) \
+    && (defined(__SANITIZE_ADDRESS__) \
+        || (defined(__has_feature) && __has_feature(address_sanitizer)))
+#define LZM_PSN 1
+#include <sanitizer/asan_interface.h>
+#else
+#define LZM_PSN 0
+#endif
+#define LZM_PSN_GUTTER (LZM_PSN ? 64u : 0u)
+#define LZM_PSN_OVL_PAD (LZM_PSN ? 128u : 0u)
+static void lzm_psn_poison(const void *p, size_t n) {
+#if LZM_PSN
+    if (n != 0u)
+        ASAN_POISON_MEMORY_REGION((void *)p, n);
+#else
+    (void)p; (void)n;
+#endif
+}
+static void lzm_psn_unpoison(void *p, size_t n) {
+#if LZM_PSN
+    if (n != 0u)
+        ASAN_UNPOISON_MEMORY_REGION(p, n);
+#else
+    (void)p; (void)n;
+#endif
+}
+
 /* === S4 (lanes/perfS4): caller-scratch workspace allocator ===
  * Every encoder allocation below routes through lzmesh_internal_ws_*
  * (malloc/calloc/realloc/free macros at the end of this section).
@@ -198,12 +240,17 @@ static void lzm_ws_insert_free(lzm_ws_hdr_t *ws, lzm_ws_blk_t *blk) {
         prev->size_flags = ((uint64_t)(lzm_ws_blk_size(prev) + merged))
             | LZM_WS_FREE_BIT;
         lzm_ws_fl_set_next(prev, after);
+        /* R3-1: free payload poisoned past header+next (24B). */
+        lzm_psn_poison((uint8_t *)prev + 24u,
+                       lzm_ws_blk_size(prev) - 24u);
         return;
     }
     blk->size_flags = (uint64_t)merged | LZM_WS_FREE_BIT;
     lzm_ws_fl_set_next(blk, after);
     if (prev != NULL) lzm_ws_fl_set_next(prev, blk);
     else ws->free_head = blk;
+    /* R3-1: free payload poisoned past header+next (24B). */
+    lzm_psn_poison((uint8_t *)blk + 24u, merged - 24u);
 }
 /* S4: split tail of block at blk (original size sz) into a new
  * free block; blk keeps the first keep bytes. Callers set blk's
@@ -211,6 +258,8 @@ static void lzm_ws_insert_free(lzm_ws_hdr_t *ws, lzm_ws_blk_t *blk) {
 static void lzm_ws_split_free(lzm_ws_hdr_t *ws, lzm_ws_blk_t *blk,
                               size_t keep, size_t sz) {
     lzm_ws_blk_t *tail = (lzm_ws_blk_t *)((uint8_t *)blk + keep);
+    /* R3-1: tail header+next lands in poisoned slack/gutter. */
+    lzm_psn_unpoison(tail, 24u);
     tail->size_flags = (uint64_t)(sz - keep) | LZM_WS_FREE_BIT;
     blk->size_flags = (uint64_t)keep;
     lzm_ws_insert_free(ws, tail);
@@ -220,7 +269,8 @@ static void lzm_ws_split_free(lzm_ws_hdr_t *ws, lzm_ws_blk_t *blk,
  * preserves the large wilderness/holes for the large capacity
  * allocations (toks/prev/tables) that dominate the peak. */
 static void *lzm_ws_alloc_locked(lzm_ws_hdr_t *ws, size_t n) {
-    size_t need = lzm_ws_align16(n + sizeof(lzm_ws_blk_t));
+    size_t need = lzm_ws_align16(n + sizeof(lzm_ws_blk_t)
+                                 + LZM_PSN_GUTTER);
     lzm_ws_blk_t *cur, *best = NULL;
     size_t best_sz = 0;
     /* CCFIX2 hard bound: never carve outside [heap_base, heap_end).
@@ -229,7 +279,7 @@ static void *lzm_ws_alloc_locked(lzm_ws_hdr_t *ws, size_t n) {
      * the real allocator, bytes identical) instead of following
      * a wild pointer or handing out storage past scap. */
     const uint8_t *heap_end = ws->heap_base + ws->heap_cap;
-    if (n > (size_t)-1 - 32u) return NULL;
+    if (n > (size_t)-1 - 32u - LZM_PSN_GUTTER) return NULL;
     if (need < LZM_WS_MIN_BLOCK) need = LZM_WS_MIN_BLOCK;
     for (cur = (lzm_ws_blk_t *)ws->free_head; cur != NULL;
          cur = lzm_ws_fl_next_blk(cur)) {
@@ -261,6 +311,12 @@ static void *lzm_ws_alloc_locked(lzm_ws_hdr_t *ws, size_t n) {
             endoff = (size_t)((uint8_t *)cur + lzm_ws_blk_size(cur)
                               - ws->heap_base);
             if (endoff > ws->peak_used) ws->peak_used = endoff;
+            /* R3-1: unpoison exactly the requested bytes; gutter
+             * (64B under poison) + alignment slack stays poisoned. */
+            lzm_psn_unpoison((uint8_t *)cur + sizeof(lzm_ws_blk_t), n);
+            lzm_psn_poison((uint8_t *)cur + sizeof(lzm_ws_blk_t) + n,
+                           lzm_ws_blk_size(cur) - sizeof(lzm_ws_blk_t)
+                           - n);
             return (uint8_t *)cur + sizeof(lzm_ws_blk_t);
         }
     }
@@ -280,6 +336,9 @@ static void lzm_ws_free_locked(lzm_ws_hdr_t *ws, void *payload) {
     if (sz < LZM_WS_MIN_BLOCK
         || (const uint8_t *)blk + sz > ws->heap_base + ws->heap_cap)
         return;
+    /* R3-1: fl_next occupies payload[0..8); expose it even when
+     * the old request was < 8B (partial shadow). */
+    lzm_psn_unpoison((uint8_t *)blk + 16u, 8u);
     blk->size_flags = (uint64_t)sz | LZM_WS_FREE_BIT;
     lzm_ws_insert_free(ws, blk);
 }
@@ -288,12 +347,13 @@ static void *lzm_ws_realloc_locked(lzm_ws_hdr_t *ws, void *payload, size_t n) {
     lzm_ws_blk_t *blk = (lzm_ws_blk_t *)((uint8_t *)payload
                                          - sizeof(lzm_ws_blk_t));
     size_t sz = lzm_ws_blk_size(blk);
-    size_t need = lzm_ws_align16(n + sizeof(lzm_ws_blk_t));
+    size_t need = lzm_ws_align16(n + sizeof(lzm_ws_blk_t)
+                                 + LZM_PSN_GUTTER);
     size_t endoff;
     /* CCFIX2 hard bound: a block not wholly inside the heap has a
      * stomped header; refuse in-workspace realloc (the caller
      * falls back with a heap-clamped copy below). */
-    if (n > (size_t)-1 - 32u) return NULL;
+    if (n > (size_t)-1 - 32u - LZM_PSN_GUTTER) return NULL;
     if (sz < LZM_WS_MIN_BLOCK
         || (const uint8_t *)blk + sz > ws->heap_base + ws->heap_cap)
         return NULL;
@@ -303,6 +363,11 @@ static void *lzm_ws_realloc_locked(lzm_ws_hdr_t *ws, void *payload, size_t n) {
             blk->size_flags = (uint64_t)need;
             lzm_ws_split_free(ws, blk, need, sz);
         }
+        /* R3-1: kept range is exactly n; rest of kept block
+         * (gutter/slack) poisoned. */
+        lzm_psn_unpoison(payload, n);
+        lzm_psn_poison((uint8_t *)payload + n,
+                       lzm_ws_blk_size(blk) - sizeof(lzm_ws_blk_t) - n);
         return payload;
     }
     {
@@ -324,6 +389,9 @@ static void *lzm_ws_realloc_locked(lzm_ws_hdr_t *ws, void *payload, size_t n) {
                     {
                         lzm_ws_blk_t *tail = (lzm_ws_blk_t *)(
                             (uint8_t *)blk + need);
+                        /* R3-1: tail header lands in poisoned
+                         * next-block payload. */
+                        lzm_psn_unpoison(tail, 24u);
                         tail->size_flags = (uint64_t)(total - need)
                             | LZM_WS_FREE_BIT;
                         lzm_ws_insert_free(ws, tail);
@@ -334,6 +402,11 @@ static void *lzm_ws_realloc_locked(lzm_ws_hdr_t *ws, void *payload, size_t n) {
                 endoff = (size_t)((uint8_t *)blk + lzm_ws_blk_size(blk)
                                   - ws->heap_base);
                 if (endoff > ws->peak_used) ws->peak_used = endoff;
+                /* R3-1: merged payload valid exactly to n. */
+                lzm_psn_unpoison(payload, n);
+                lzm_psn_poison((uint8_t *)payload + n,
+                               lzm_ws_blk_size(blk)
+                               - sizeof(lzm_ws_blk_t) - n);
                 return payload;
             }
         }
@@ -343,6 +416,9 @@ static void *lzm_ws_realloc_locked(lzm_ws_hdr_t *ws, void *payload, size_t n) {
         size_t oldcap;
         if (np == NULL) return NULL;
         oldcap = sz - sizeof(lzm_ws_blk_t);
+        /* R3-1: oldcap includes poisoned gutter/slack past the
+         * old request; expose the copy range, free re-poisons. */
+        lzm_psn_unpoison(payload, oldcap < n ? oldcap : n);
         memcpy(np, payload, oldcap < n ? oldcap : n);
         lzm_ws_free_locked(ws, payload);
         return np;
@@ -423,6 +499,9 @@ void *lzmesh_internal_ws_realloc(void *ptr, size_t n) {
             void *np = (malloc)(n);
             if (np == NULL) return NULL;
             if (oldcap > inheap) oldcap = inheap;
+            /* R3-1: expose copy range (gutter included in oldcap);
+             * the free below re-poisons it. */
+            lzm_psn_unpoison(ptr, oldcap < n ? oldcap : n);
             memcpy(np, ptr, oldcap < n ? oldcap : n);
             lzmesh_internal_ws_free(ptr);
             return np;
@@ -454,6 +533,9 @@ int lzmesh_internal_ws_activate_ex(void *scratch, size_t scap, int strict) {
     pad = (16u - (size_t)(addr & 15u)) & 15u;
     if (pad + LZM_WS_HDR_RESERVE + LZM_WS_MIN_BLOCK > scap) return 1;
     ws = (lzm_ws_hdr_t *)((uint8_t *)scratch + pad);
+    /* R3-1: clear any poison from a prior deactivate before the
+     * header memset below; gaps are re-poisoned after init. */
+    lzm_psn_unpoison(scratch, scap);
     memset(ws, 0, sizeof(*ws));
     ws->magic = LZM_WS_MAGIC;
     ws->cap = scap;
@@ -468,6 +550,13 @@ int lzmesh_internal_ws_activate_ex(void *scratch, size_t scap, int strict) {
     blk->size_flags = (uint64_t)ws->heap_cap | LZM_WS_FREE_BIT;
     lzm_ws_fl_set_next(blk, NULL);
     ws->free_head = blk;
+    /* R3-1: poison pad + reserve tail gaps and the wilderness
+     * free payload (past header+next). Header stays accessible. */
+    lzm_psn_poison(scratch, pad);
+    lzm_psn_poison((uint8_t *)ws + sizeof(*ws),
+                   (size_t)(ws->heap_base
+                            - ((uint8_t *)ws + sizeof(*ws))));
+    lzm_psn_poison(ws->heap_base + 24u, ws->heap_cap - 24u);
     lzm_ws_cur = ws;
     return 1;
 }
@@ -480,6 +569,10 @@ void lzmesh_internal_ws_deactivate(void) {
         (void)__atomic_store_n(&lzm_ws_last_peak_total, used,
                                __ATOMIC_RELAXED);
         lzm_ws_cur = NULL;
+        /* R3-1: hand the block back fully accessible (the caller
+         * owns it between calls and may prefill/reuse it at once);
+         * poisoning lives only for the duration of the call. */
+        lzm_psn_unpoison(ws->base, ws->cap);
     }
 }
 int lzmesh_internal_ws_activate(void *scratch, size_t scap) {
@@ -4921,7 +5014,8 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
  * geometry is worker-independent, so bytes are identical for any
  * cap). The caller scratch is handled by the public wrappers via
  * the workspace allocator; encode_whole ignores its scratch arg. */
-static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
+static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
+                     size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      int level, int workers_cap) {
     size_t chunk = 0u;
@@ -5329,6 +5423,49 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
     }
 }
 
+/* R3-3 capacity invariance (invariance lane): below the
+ * capacity-independent bound (src + src/8 + 4096) the inner
+ * dispatch can decline its canonical form for working room and
+ * either return 0 (fib e09 at cap==plen) or succeed with a
+ * different, smaller fallback form (u36m/e00-form bytes on
+ * alpha-class inputs at cap==plen) — decision paths must not
+ * depend on the tight capacity. When the capacity is tight,
+ * re-encode once at the bound into a scratch tmp and, iff the
+ * canonical bytes fit dst_capacity, return them; otherwise keep
+ * the inner result (0, or a documented cap-dependent fallback
+ * such as the chunked-decline whole form at cap >= n+6 whose
+ * canonical chunked total exceeds the capacity). At ample
+ * capacity this is a no-op. Bound-capacity bytes are unchanged
+ * by construction (the tmp encode IS the bound encode). Under a
+ * strict workspace a tmp carve failure counts as a strict
+ * refusal (wrapper converts to 0), matching strict semantics. */
+static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
+                     const uint8_t *src, size_t src_size,
+                     int level, int workers_cap) {
+    size_t w = lzmesh_encode_dispatch_inner(dst, dst_capacity, src,
+                                            src_size, level, workers_cap);
+    size_t bound_tmp;
+    uint8_t *tmp;
+    size_t wt;
+    if (src_size == 0u || src_size > (size_t)LZMESH_U1_DS_MAX
+        || dst == NULL || src == NULL
+        || !lzmesh_u1_level_ok(level))
+        return w;
+    bound_tmp = src_size + (src_size >> 3) + 4096u;
+    if (dst_capacity >= bound_tmp)
+        return w;
+    tmp = (uint8_t *)malloc(bound_tmp);
+    if (tmp == NULL)
+        return w;
+    wt = lzmesh_encode_dispatch_inner(tmp, bound_tmp, src, src_size,
+                                      level, workers_cap);
+    if (wt != 0u && wt <= dst_capacity) {
+        memcpy(dst, tmp, wt);
+        w = wt;
+    }
+    free(tmp);
+    return w;
+}
 size_t lzmesh_encode_scratch_size(int level) {
     return lzmesh_u1_scratch_for(level);
 }
@@ -5898,6 +6035,14 @@ int lzmesh_stream_encode_init(lzmesh_stream_ctx_t *ctx,
                (size_t)LZM_STREAM_DET_SIZE * 16u);
         ctx->det_prevd = -1;
     }
+    /* R3-1: poison reserve tail gap, unused history (valid
+     * right-aligned region is unpoisoned as it fills), and the
+     * whole segment until update copies bytes in. Stage stays
+     * accessible (segment encodes write it). */
+    lzm_psn_poison(base + sizeof(*ctx),
+                   (size_t)(ctx->hist - (base + sizeof(*ctx))));
+    lzm_psn_poison(ctx->hist, wr);
+    lzm_psn_poison(ctx->seg, seg);
     return 1;
 }
 static int lzm_stream_valid(const lzmesh_stream_ctx_t *ctx) {
@@ -6071,10 +6216,18 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
     c->staged_len = w - 1u; /* strip END; one final END at finish */
     c->staged_off = 0u;
     /* Roll history: keep the last window bytes of (hist ++ seg).
-     * History is right-aligned: valid bytes end at hist+window. */
+     * History is right-aligned: valid bytes end at hist+wr, where
+     * wr is the 16B-aligned window region (seg == hist+wr, so the
+     * prime virtual buffer [seg-prime, seg) is exactly the valid
+     * region; anchoring at the unaligned window shifted prime
+     * content by wr-window bytes and corrupted multi-segment
+     * streams at odd W — R3-3 odd-W fix, invariance lane). */
     {
-        size_t sl = c->seg_len, hl = c->hist_len, W = c->window;
+        size_t sl = c->seg_len, hl = c->hist_len;
+        size_t W = (c->window + 15u) & ~(size_t)15u;
         if (sl >= W) {
+            /* R3-1: dest enters the poisoned prefix; expose it. */
+            lzm_psn_unpoison(c->hist, W);
             memcpy(c->hist + (W - W), c->seg + (sl - W), W);
             c->hist_len = W;
         } else {
@@ -6086,17 +6239,25 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
                  * right-aligned valid region. (R2-6: full-window
                  * prime reads the whole region; the old source
                  * offset kept stale oldest bytes in [0, W-sl).) */
+                lzm_psn_unpoison(c->hist + (W - hl + drop - sl),
+                                 hl - drop);
                 memmove(c->hist + (W - hl + drop - sl),
                         c->hist + W - hl + drop, hl - drop);
+                lzm_psn_unpoison(c->hist + W - sl, sl);
                 memcpy(c->hist + W - sl, c->seg, sl);
                 c->hist_len = W;
             } else {
+                lzm_psn_unpoison(c->hist + W - nh, hl);
                 memmove(c->hist + W - nh, c->hist + W - hl, hl);
+                lzm_psn_unpoison(c->hist + W - sl, sl);
                 memcpy(c->hist + W - sl, c->seg, sl);
                 c->hist_len = nh;
             }
         }
     }
+    /* R3-1: segment bytes consumed; re-poison the whole segment
+     * until update copies the next segment in. */
+    lzm_psn_poison(c->seg, c->seg_size);
     c->seg_len = 0u;
     c->seg_index++;
     return 1;
@@ -6137,6 +6298,8 @@ size_t lzmesh_stream_encode_update(lzmesh_stream_ctx_t *ctx,
     while (src_len != 0u) {
         size_t need = ctx->seg_size - ctx->seg_len;
         size_t take = need < src_len ? need : src_len;
+        /* R3-1: expose exactly the bytes about to be copied in. */
+        lzm_psn_unpoison(ctx->seg + ctx->seg_len, take);
         memcpy(ctx->seg + ctx->seg_len, src, take);
         ctx->seg_len += take;
         ctx->total_in += take;
@@ -38011,6 +38174,7 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
     unsigned long long wl = lzmesh_mt_env_u64("LZMESH_PREV_WIN_LOG");
     uint64_t *keys;
     uint32_t *poss;
+    size_t psn_ovl_total = 0u; /* R3-1: overlay bytes to unpoison */
     size_t hist[32] = { 0u };
     size_t nhit = 0u;
     size_t i, dmax = 0u, need, win;
@@ -38029,9 +38193,17 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
              * untouched, so sparse-token parses (periodic/runs)
              * pay RSS only for sampled pages. */
             keys = (uint64_t *)scratch;
-            poss = (uint32_t *)(keys + nslots);
-            bm = (unsigned char *)(poss + nslots);
+            /* R3-1: under poison, 64B gutters separate the keys
+             * and poss sub-regions (offsets only; presize bumped
+             * at the caller by LZM_PSN_OVL_PAD). */
+            poss = (uint32_t *)(keys + nslots + (LZM_PSN ? 8u : 0u));
+            bm = (unsigned char *)(poss + nslots)
+                 + (LZM_PSN ? (size_t)LZM_PSN_GUTTER : 0u);
             memset(bm, 0, nslots / 4096u + 1u);
+            lzm_psn_poison(keys + nslots, LZM_PSN_GUTTER);
+            lzm_psn_poison((uint8_t *)(poss + nslots), LZM_PSN_GUTTER);
+            psn_ovl_total = (size_t)(bm - (unsigned char *)scratch)
+                            + nslots / 4096u + 1u;
         } else {
             keys = (uint64_t *)calloc(nslots, sizeof *keys);
             poss = (uint32_t *)calloc(nslots, sizeof *poss);
@@ -38107,6 +38279,9 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
         }
     }
     } /* end lazy-init block */
+    /* R3-1: toks reuse overwrites the overlay; expose it fully. */
+    if (psn_ovl_total != 0u)
+        lzm_psn_unpoison(scratch, psn_ovl_total);
     if (need < winmin)
         return winmin;
     win = winmin;
@@ -38204,8 +38379,10 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
              * this buffer (keys 2MiB + poss 1MiB + page bitmap);
              * a chunk-sampled presize below that must not shrink
              * the overlay (tip /7 presize always covered it). */
-            if (tokcap_cur * sizeof *toks < 3145792u)
-                tokcap_cur = 3145792u / sizeof *toks + 64u;
+            if (tokcap_cur * sizeof *toks
+                < 3145792u + LZM_PSN_OVL_PAD)
+                tokcap_cur = (3145792u + LZM_PSN_OVL_PAD)
+                             / sizeof *toks + 64u;
             toks = (lzmesh_u37_tok *)malloc(tokcap_cur * sizeof *toks);
             if (toks != NULL)
                 pwin = lzmesh_prev_adaptive_win(mt_psrc, mt_psize, toks);
