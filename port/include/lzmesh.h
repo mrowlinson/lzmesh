@@ -236,6 +236,11 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
  * If dst_capacity is smaller than the decoded size, returns dst_capacity
  * with a correct prefix and NO error signal — size the destination with
  * lzmesh_decoded_size() first.
+ * Entry gate: src_size or dst_capacity above 0x7FFFFFFF returns
+ * 0 before dst is touched, so a stream whose total decoded size
+ * exceeds that bound (only producible via the streaming encode)
+ * cannot be buffer-decoded in one call; lzmesh_decoded_size()
+ * still walks and reports such totals.
  */
 size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
@@ -271,7 +276,8 @@ size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
  * the retained history tail, prime capped exactly as the MT
  * chunked driver caps it), END stripped per segment and one
  * final END at finish, so the emitted stream decodes with
- * lzmesh_decode and with Apple's decoder. Output may exceed
+ * lzmesh_decode (subject to its 0x7FFFFFFF entry gate) and
+ * with Apple's decoder. Output may exceed
  * the whole-stream encode (and Apple's) on inputs whose
  * repeats fall beyond the retained window (far-repeat pool /
  * long-period shapes): W is the size/retention knob, and the

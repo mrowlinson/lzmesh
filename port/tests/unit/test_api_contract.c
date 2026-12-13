@@ -86,6 +86,42 @@ static void t_oversize_refuse(void) {
         CHECK(r == 0 && untouched, "oversize strict n=%zu r=%zu unt=%d",
               big[i], r, untouched);
     }
+    /* Decode entry gate (header): dst_capacity or src_size
+     * above 0x7FFFFFFF returns 0 before dst is touched. The
+     * real buffers here are small; the gate must refuse on the
+     * claimed sizes without dereferencing them. */
+    {
+        uint8_t enc[128], dec[128];
+        size_t en = lzmesh_encode(enc, sizeof enc, src, 32, NULL, 0xE05);
+        size_t r;
+        int untouched;
+        CHECK(en > 0, "oversize dec setup en=%zu", en);
+        memset(dec, 0x5A, sizeof dec);
+        r = en ? lzmesh_decode(dec, (size_t)2147483648ull, enc, en, NULL) : 99;
+        untouched = 1;
+        for (size_t k = 0; k < sizeof dec; k++)
+            if (dec[k] != 0x5A) untouched = 0;
+        CHECK(r == 0 && untouched, "oversize dec dstcap r=%zu unt=%d", r, untouched);
+        memset(dec, 0x5A, sizeof dec);
+        r = en ? lzmesh_decode(dec, sizeof dec, enc,
+                               (size_t)2147483648ull, NULL) : 99;
+        untouched = 1;
+        for (size_t k = 0; k < sizeof dec; k++)
+            if (dec[k] != 0x5A) untouched = 0;
+        CHECK(r == 0 && untouched, "oversize dec srcsz r=%zu unt=%d", r, untouched);
+        memset(dec, 0x5A, sizeof dec);
+        {
+            size_t dq = lzmesh_decode_scratch_size();
+            uint8_t *dsc = (uint8_t *)malloc(dq ? dq : 1);
+            r = (en && dsc) ? lzmesh_decode_strict(dec, (size_t)2147483648ull,
+                                                   enc, en, dsc, dq) : 99;
+            free(dsc);
+        }
+        untouched = 1;
+        for (size_t k = 0; k < sizeof dec; k++)
+            if (dec[k] != 0x5A) untouched = 0;
+        CHECK(r == 0 && untouched, "oversize decstrict r=%zu unt=%d", r, untouched);
+    }
 }
 
 static void t_encode_rejects(void) {
@@ -173,6 +209,31 @@ static void t_scratch_ex(void) {
         /* header: max_workers >8 clamped to 8 in the query */
         CHECK(lzmesh_encode_scratch_size_ex(16777216u, lv, 100) == qw8,
               "scratch_ex clamp lv=0x%X", (unsigned)lv);
+    }
+    /* Overflow edges (audit): at n = 2^31-1, 2^31, 2^32-1, 2^32,
+     * 2^32+1, SIZE_MAX/2 the bound is monotonic non-decreasing
+     * per level and saturates at SIZE_MAX/2 (no wrap-to-small).
+     * Mid-range steps (2MiB poolwin spike, geometry switches)
+     * are calibrated-bound shape, not overflow; only the
+     * overflow points are pinned here. */
+    {
+        static const size_t edge[] = {
+            (size_t)2147483647ull, (size_t)2147483648ull,
+            (size_t)4294967295ull, (size_t)4294967296ull,
+            (size_t)4294967297ull, (size_t)-1 / 2u };
+        for (size_t i = 0; i < sizeof full_levels / sizeof full_levels[0]; i++) {
+            int lv = full_levels[i];
+            size_t prev = 0;
+            for (size_t k = 0; k < sizeof edge / sizeof edge[0]; k++) {
+                size_t v = lzmesh_encode_scratch_size_ex(edge[k], lv, 0);
+                CHECK(v >= prev && v <= (size_t)-1 / 2u,
+                      "scratch_ex edge lv=0x%X n=%zu v=%zu prev=%zu",
+                      (unsigned)lv, edge[k], v, prev);
+                prev = v;
+            }
+            CHECK(prev == (size_t)-1 / 2u,
+                  "scratch_ex saturates lv=0x%X", (unsigned)lv);
+        }
     }
 }
 
