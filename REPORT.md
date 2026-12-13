@@ -1,228 +1,260 @@
-# EDGES — dst_cap/guard pages, streaming invariance, TSan cold-start, build-matrix hashes (Opus items 7, 9, 14, 15)
+# HELDOUT — held-out real corpus + distance/classifier sweep + packed-field asserts
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/edges/wt/r`, branch
-  `lanes/edges` off `1e1860c19`. Scratch/TMPDIR (all harnesses, builds,
-  corpus): `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/edges/tmp-api-tmp/`
-  (`harness/`: `guard_probe.c`, `stream_probe.c`, `apple_alias.c`,
-  coldstart/plain/tsan/asan binaries and `.out` logs, `buildmatrix.tsv`;
-  `builds/`: matrix + tip CLIs; `corpus/`: 24 cells).
-- Commits (this lane, no merge/push): `edfe7c45a` (item1 overlap fix),
-  `f9b4e2151` (item3 TSan fixes + coldstart test),
-  `2f24702d2` (durable `test_edges.c`), `21df6e6f3` (test harness
-  empty-cell cap fix), plus this report.
-- Verdicts: item1 **FAIL→FIXED** (crash/corrupt on scratch overlap;
-  dst_cap sweep itself clean). Item2 **PASS/CLEAN** (0 divergences;
-  two mapping limits documented). Item3 **FAIL→FIXED** (24 release +
-  8 research TSan races). Item4 **PASS** on executable builds
-  (x86_64 execution limit documented).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/heldout/wt/r`, branch
+  `lanes/heldout` off `1e1860c19`. Scratch + TMPDIR:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/heldout/tmp-api-tmp/`
+  (all inputs, drivers, generators under `work/` there).
+- Harness: `batch_driver.c` (evidence `perfharness1-src/`), built from WT
+  sources (`port/src/lzmesh_enc.c` + `lzmesh_dec.c`), `dual --full` vs live
+  Apple libcompression in-process. FAIL = any `plen>alen` cell or decode
+  break (`our_ok`/`apple_ok`/`full_ok != 1`).
+- This file supersedes the ramBound2 lane REPORT.md in-tree (in git history
+  at `87fc7e20b`).
 
-## Item 1 — guard-page dst_cap sweep + scratch cases
+## Result (numbers first)
 
-Harness (`guard_probe guard`, fork-per-case so a fault is recorded,
-not fatal): mmap regions ending at a `PROT_NONE` guard page; dst ends
-exactly at the guard (primary mode) or starts at alignment 0..15 with
-a checked sentinel past `dst_capacity`; src likewise ending at a
-guard in the src-guard subset. 55 cells (20 inputs × levels
-e00/e01/e05/e09), caps {0, 1, need−1, need, need+1} where need =
-generous-cap encoded length (encode) / decoded size (decode).
+- Item 1 held-out corpus: **152 files, 608 cells, pre-fix viols 27 →
+  post-fix 23, decode breaks 0 throughout.** Routing subclass (Mach-O
+  distant repeats, 4 cells incl. worst +263182) FIXED by cls=8 below.
+  Remaining 23 = whole-stream parse micro-gaps (+1..+1645B, all n<8MiB),
+  documented open (below). Verdict: **FAIL (open micro-gap class)**.
+- Item 2 distance sweep: **280 cells, pre-fix viols 10 → post-fix 5,
+  breaks 0.** Fixed classes: distant-donor chunked miss (random bg),
+  periodic stitch loss. Remaining 5 = poolfrag e05 small-n schedule
+  divergence (census3 open class B analog), documented open.
+- Item 3 classifier-flip: **71-cell coarse grid viols 0 pre/post** (both
+  sides of the flip verified). Boundary probes found a real flip-OUT
+  failure: diluted growing pools (repeat 2–15%) flip out of cls=9 to
+  cls=0 and violated by +0.31..+1.80MB pre-fix; **fixed by cls=8**
+  (all pass post-fix). Residual: fliprep-20% stays cls=9 with +9109
+  parse gap (POOLFRAGXL residual analog), documented open.
+- Item 4 packed-field asserts: **83 cells, zero assert fires**, assert
+  build plen-identical to fixed build on every cell (census shapes,
+  64MiB sweep cells, generated 256MiB inputs).
+- Gates: census2 **564 cells viols 0** (plen vs tip: ident 542, grew 6
+  all ≤Apple, shrank 12); `make test` **ROOT-TEST-GREEN** (BUILDDIR in
+  scratch). No pin changes.
 
-- Ours: **1138 cases, faults=0, sentinel violations=0, ret>cap=0,
-  contract anomalies=0** (post-fix rerun identical counts).
-  Assertions: encode ret==0 at cap 0; ret>0 ⇒ ret≤cap and bytes are
-  the reference prefix or a decode-valid alternate form; cap ≥
-  src+6 ⇒ ret>0 (header guarantee held on every cell); decode
-  ret==min(cap, need) with correct prefix (empty need=0 ⇒ ret 0).
-- Apple analogue (`guard_probe aguard`, dlopen libcompression,
-  `compression_{en,de}code_buffer`): 526 cases, faults=0. Mapping:
-  Apple algorithm values 0xE00/0xE01/0xE05/0xE09 passed straight
-  through (public enum names only 0xE05; the library accepts the
-  level values, battery precedent). Scratch sizes happen to match
-  ours exactly (e05 enc 1388428 B, dec 65536 B).
-  - Decode return classes: **identical ours-vs-Apple on every shared
-    case (0 diffs)**, incl. silent-prefix caps.
-  - Encode at cap==need: ours returns need on 38/51 cells, **0 on 10
-    cells** (text64k e01/e05/e09, text256k e05/e09, per256k
-    e01/e05/e09, per1m e05), Apple returns need on 51/51. Ours also
-    returns 0 at need+1 on the same 10. This is the header-documented
-    working-room behavior ("a capacity equal to the eventual output
-    size can still return 0"); not a fault/overrun, left as designed
-    and now quantified in the header. Apple need == ours on 33/55
-    cells; 22 cells differ in encoded length (known residual byte
-    divergences, ours shorter on the sampled cells — outside edges
-    scope, sizes only affect the cap classes, which were computed
-    per-side).
-  - Cap-dependent alternate forms: on 3 dense cells ours returns a
-    shorter decode-valid stream (e.g. 16538 B vs need 19644 B) at
-    cap need−1/need where Apple returns 0/need. Contract-allowed
-    (header promises capacity-independent bytes only at the generous
-    sizing); bytes verified decode-equal in-child.
-- Scratch sweep (`guard_probe scratch`, scratch ending at guard,
-  sentinel past scap): **510 cases, faults=0, anomalies=0** over
-  6 shapes — strict at exactly `lzmesh_encode_scratch_size_ex`,
-  strict query−1 (ret 0, dst untouched verified bytewise), ex at
-  query/query−1, legacy compat sizes, decode 65536, strict decode,
-  each exact-size case at unaligned offsets 1..15. Unaligned results:
-  ex/legacy/decode all succeed byte-identically (workspace pads to
-  16 internally, malloc fallback covers the pad); strict-encode
-  exact-q unaligned also succeeded byte-identically on all 90 sampled
-  cases; the only ret=0 records are the empty-input strict-decode
-  cases where success and refusal both read 0 (vacuous). Two
-  contract-breach probes (legacy scratch 1 byte under the promised
-  size, i.e. caller breaking the "at least size" contract) succeeded
-  without fault on sampled shapes because peak use stays under the
-  size — recorded as contract-trust behavior, **not** tested-as-pass.
-- Alias probe (`guard_probe alias` + `apple_alias`, pre-fix):
-  encode `src==dst`: OK on text shapes, **CORRUPT on rand64k and
-  1-byte inputs** (ret>0, decoded bytes ≠ src) — Apple libcompression
-  shows the identical classes (text OK, rand CORRUPT, 1B CORRUPT,
-  `scratch==dst` enc CORRUPT, dec `src==dst` REFUSED). Ours diverged
-  only by being worse: **legacy encode with scratch==dst crashed**
-  (child signal, no report), strict/ex with scratch==src returned
-  corrupt bytes, decode `src==dst` cleanly refused (0).
-  Fix `edfe7c45a`: all five buffer entries (legacy/ex/strict encode,
-  decode, strict decode) return 0 before touching dst when the
-  scratch range overlaps src or dst; stream update/finish fail
-  `ERR_ARG` when dst/src overlap the ctx or each other. Header now
-  states the overlap contract (scratch overlap ⇒ 0; src/dst overlap
-  undefined as in libcompression). Post-fix alias rerun: faults=0,
-  refused=8, ok=12, corrupt=2 (the two documented-undefined
-  encode `src==dst` shapes).
+## Item 1 — held-out corpus
 
-## Item 2 — streaming feed invariance
+Inventory (real files copied into scratch `work/corpus/`, native sizes,
+≤32MiB/file; symlink-free copies so the gate is self-contained):
 
-Harness (`stream_probe`): bounded-window streaming encode,
-10 cells (text/rand/dense/zeros/periodic/pool/ramp, 256KiB–4MiB,
-W ∈ {256KiB, 1MiB, 4MiB}, levels e00/e01/e05/e09), feed patterns
-{1B, 4093B, seeded-random, all-at-once} × out-buffers {1B, 4KiB,
-1MiB}; 1B feed on the three ≤300KiB cells (runtime bound, stated).
+| class | files | sources |
+|---|---|---|
+| macho | 60 | `/bin`, `/usr/bin`, `/usr/lib/*.dylib`, `lib/system`, `lib/swift`, framework dylibs, homebrew python binary |
+| image | 30 | `/Library` help PNGs, `/System/Library/CoreServices` JPG/PNG wallpapers/icons |
+| doc | 40 | system `Info.plist`, homebrew python3.14 stdlib `.py`/`.json` |
+| sqlite | 1 | `~/.gemini/antigravity-cli/conversation_summaries.db` (16.3MB) |
+| archive | 6 | `~/Projects/**/*.zip` (SwiftParquet parts, app Archive.zips) |
+| font | 15 | `/System/Library/Fonts/*.ttf` |
+| total | **152** | **67,850,909 bytes** |
 
-- **99 pattern runs (89 non-reference combos): byte-identical across
-  every pattern, diverges=0, errors=0.** Output is a pure function of
-  (level, W, input bytes), as the header promises.
-- Cross-decode 30/30: Apple buffer decoder decodes our streaming
-  output 10/10; our buffer decoder decodes our streaming output
-  10/10; our buffer decoder decodes Apple buffer output 10/10.
-- Size gate (stream / ours-buffer / Apple-buffer bytes):
-  text300k 45570/45378/45682; text1m 158200/157596/158428;
-  per300k-2m W256KiB 366777/183424/194461 (ratio 2.000 — the
-  documented far-loss shape beyond the window; the opt-in
-  `REFUSE_FAR_LOSS` flag exists for it), W1MiB 194205/183424/194461
-  (1.059); rand1m 1048587/1048582/1048582; pool4m
-  2778274/2772573/2854538; dense256k 77773/77773/78308;
-  zeros1m 547/491/491; ramp1m 321/289/289. Stream/ours-buffer ratio
-  range 1.0000–1.9996 (only the beyond-window periodic cell above
-  1.12).
-- Mapping limits (both verified empirically, per brief):
-  - **No Apple LZMESH streaming exists.** SDK `compression.h`:
-    `COMPRESSION_LZMESH = 0xE05 // buffer API only`. Runtime probe:
-    `compression_stream_init(ENCODE, alg)` returns −1 (ERROR) for
-    0xE05/0xE00/0xE01/0xE09; controls LZ4 (0x100) and LZMA (0x306)
-    init+process succeed. Size/cross-decode gates therefore use the
-    Apple buffer API, as the brief prescribes for this case.
-  - **No our-side streaming decoder exists** (no declaration in
-    `lzmesh.h`, no symbol in the lib — only the 7 stream-encode
-    symbols), so "streaming decoder with 1B feeds" has no analogue;
-    the buffer decoder (the only decoder) is the cross-decode path
-    used above. The header already scopes streaming to encode-only,
-    so there is nothing to fix here.
-- Stream ctx-overlap refusals (post-`edfe7c45a`): update dst-in-ctx,
-  update src-in-ctx, update src==dst, finish dst-in-ctx — **4/4
-  return (size_t)−1 with ERR_ARG**.
+Absent on this machine (searched): ML weights (`*.onnx`, `*.mlmodel` —
+none), sparse/VM images (`*.sparseimage`, `*.dmg`, `*.vhd*` — none),
+tar archives (zip only). SQLite availability was thin under the
+32MiB cap in the assembled set (1 file; a top-up assembly job was
+stopped after >1h in recursive system-tree glob walks — the completed
+152-file run1 manifest above is what was gated, ≥60 minimum met).
 
-## Item 3 — TSan cold-start
+Pre-fix gate (tip `1e1860c19`): 608 cells, **viols 27, breaks 0**,
+margin histogram: min −263182, median +1, ≤0B: 242, ≤16B: 496,
+≤256B: 583. Port tracks Apple within a few bytes on most real files
+(median margin 1B), so tiny parse divergences flip the sign.
 
-Committed harness `port/tests/unit/test_edges_coldstart.c` (+ Makefile
-pthread rule, `f9b4e2151`): main makes **no codec call** before
-spawning; 8 threads rendezvous (generation barrier — Darwin has no
-`pthread_barrier`) so first calls race lazy init; 200 iterations per
-thread rotating 4 levels × 8 shapes × 4 scratch modes (NULL, compat,
-ex-exact, strict-exact) with encode+decode roundtrips and
-cross-thread FNV determinism, streaming roundtrips every 25th
-iteration on distinct ctxs, then a second rendezvous and one 9MiB
-chunked (MT pool) encode+decode per thread. Checks=3280.
+Worst pre-fix cells (tag/level, plen vs alen):
 
-- Pre-fix, release build (`-fsanitize=thread`, whole lib+harness):
-  **24 data-race warnings, 0 functional failures.** Every race was a
-  plain-stat `+=`/`++` on encoder stat counters written by all
-  encoding threads (and MT pool workers):
-  `lzmesh_incsnap_stat_save_bytes` (14 reports),
-  `lzmesh_snapstat_saved_bytes`, `lzmesh_incsnap_stat_evict_bytes`,
-  `lzmesh_incsnap_stat_evict_blocks`, `lzmesh_snapstat_skip_bytes`.
-  Root cause: counters increment unconditionally on hot paths (only
-  the snapstat *print* is gated by `LZMESH_SNAPSTAT`), and the
-  associated env once-init statics (`lzmesh_snapstat_on`,
-  `lzmesh_incsnap_esc2_on`, `lzmesh_incsnap_budget`) were plain.
-  Research build additionally flagged 8 races on gate lazy-init
-  pairs (`lzmesh_f1_on`, `lzmesh_p3_scalar_on`, `lzmesh_pr3_huf_on`,
-  `lzmesh_yf_svisg_on`).
-- Fix `f9b4e2151`: counters → relaxed `__atomic_add_fetch`/loads
-  (the file's existing ws-counter pattern; counts stay exact
-  single-threaded and feed no encode decision); once-inits →
-  `_Atomic` acquire/release (CCD-U7 pattern) for snapstat/incsnap
-  and, in research code, all `LZ_GATE_BODY_*` macro bodies plus
-  `lzmesh_p3_scalar_on`, `lzmesh_mxdeep_cap`,
-  `lzmesh_mxadapt_cfg` (CAS-claim + publish), `lzmesh_u5_g1_margin`,
-  `lzmesh_wstore_*`, `lzmesh_wpins_s2dbg_at`, `lzmesh_veb_tc`,
-  `lzmesh_f1_tmlen`, `lzmesh_u3_imm_k`. Release else-arms compile to
-  the same constants, so release bytes cannot change (proven by the
-  census gate below).
-- Post-fix: **release TSan 0 warnings exit 0; research TSan
-  0 warnings exit 0** (3280 checks pass both). No TLS/shared-workspace
-  race was found beyond the counters/inits (TLS memos and the MT pool
-  claim atomics are clean under the same harness).
+- `macho-rvim` e09 +263182 (3308391 vs 3045209), `macho-vi` e09 same
+  (identical binary), both e01 +40750. n=8469280 (just over the 8MiB
+  MT threshold): default chunked cls=0 (R11 trace), whole-stream
+  passes at every level (e09 whole 3036288 < Apple). Distant-repeat
+  chunked-prime miss — same class as Item 2A/3 below. **Fixed (cls=8).**
+- `archive-WhichPoints--Archive.zip` e05 +1645, `archive-Archive1.zip`
+  e05 +273: whole-stream (<8MiB) e05 parse gaps (Item 2C analog).
+- `font-SFCompact.ttf` e09 +240, `image-...preroll...png` e09 +140,
+  `macho-curl` e01 +127, fonts e09 +31..+57, assorted macho/doc e09
+  +1..+8: whole-stream parse micro-gaps.
 
-## Item 4 — build-matrix hashes
+Post-fix gate: **viols 23, breaks 0, fixed cells 4 (rvim/vi e01+e09),
+new viols 0, grew cells 0.** Margin histogram: min −1645, median +1,
+≤16B: 492. Remaining viols (all n<8MiB whole-stream):
 
-Builds from the WT (`port_cli`, enc stdout | sha256): `-O0`, `-O2`,
-`-O3`, `-O2 -DLZMESH_SCALAR=1`, and `-O2 -arch x86_64` — all compile
-with exit 0 and empty warning logs. Corpus: 24 cells (empty…2MiB
-text/rand/zeros/periodic/dense/ramp/sparse/pool + the 3 pinned bench
-corpus files) × levels e05/e09.
+| tag | level | plen | alen | delta |
+|---|---|---|---|---|
+| archive-WhichPoints--Archive.zip | e05 | 1242637 | 1240992 | +1645 |
+| archive-Archive1.zip | e05 | 848226 | 847953 | +273 |
+| font-SFCompact.ttf | e09 | 710493 | 710253 | +240 |
+| image-_default_preroll_cg_s45_01.png | e09 | 537976 | 537836 | +140 |
+| macho-curl | e01 | 226894 | 226767 | +127 |
+| font-Monaco.ttf | e09 | 152235 | 152178 | +57 |
+| font-SFNSItalic.ttf | e09 | 458741 | 458702 | +39 |
+| font-SFCompactItalic.ttf | e09 | 442590 | 442559 | +31 |
+| archive-WhichPoints--Archive.zip | e00 | 1314169 | 1314147 | +22 |
+| archive-part3_compress.zip | e05 | 20366 | 20344 | +22 |
+| doc-test_file_eintr.py | e09 | 3164 | 3156 | +8 |
+| font-Apple Braille Pinpoint 8 Dot.ttf | e09 | 14982 | 14976 | +6 |
+| font-NewYork.ttf | e09 | 334047 | 334043 | +4 |
+| font-SFNSMonoItalic.ttf | e09 | 101478 | 101474 | +4 |
+| macho-networkQuality | e09 | 87799 | 87796 | +3 |
+| macho-pax | e09 | 97444 | 97442 | +2 |
+| macho-trimforce | e01 | 9857 | 9855 | +2 |
+| doc-audiotests.py | e09 | 2167 | 2165 | +2 |
+| archive-part1_core.zip | e05 | 20067 | 20065 | +2 |
+| font-Apple Braille Pinpoint 6 Dot.ttf | e09 | 14830 | 14828 | +2 |
+| font-SFNSMono.ttf | e09 | 103452 | 103450 | +2 |
+| macho-ul | e09 | 12117 | 12116 | +1 |
+| doc-test_pkgutil.py | e09 | 5469 | 5468 | +1 |
 
-- Executable builds: **192 runs (24×2×4), hash mismatches=0** —
-  (exit, length, sha256) identical across O0/O2/O3/scalar on every
-  cell. Roundtrip through each build's own `dec`: 184/184 nonempty
-  cells byte-equal; the empty cell decodes to empty stdout with exit
-  10 on all builds (the CLI's known empty-output/refusal ambiguity,
-  unanimous across builds). No UB/path-split divergence found;
-  scalar (forced) == NEON paths byte-for-byte here.
-- x86_64: clang produced a Mach-O x86_64 binary, but it **cannot
-  execute on this host** — no Rosetta (`arch -x86_64` → "Bad CPU type
-  in executable"), no qemu. Outputs are therefore unverified by
-  execution; the intermediate evidence is that x86_64 runs the scalar
-  paths and scalar==NEON on all 192 arm64 runs. Per-build gate need:
-  run this matrix on an x86_64 host (or with Rosetta installed)
-  before claiming x86_64 byte-identity; nothing in the executable
-  builds contradicts it.
+Root-cause note (tested, rejected): span-insert cap
+(`LZMESH_RAM9_SPAN_MIN` 64KiB) — a loose-span variant build
+(`lzmesh_span_loose=1` default) changed only `macho-curl` e01
+(226894→226546, passes); the other 10 probed cells byte-identical.
+Remaining gaps are whole-stream parse token-choice divergences
+(port e09/e05 parse vs Apple parse differ in a few tokens), the same
+family as census3's open alpha5-e09/rd20-e05 classes. No bounded
+gated fix is evidenced; reported, not guess-fixed. curl-e01 is a
+span-cap micro-gap (+348B swing) — ungated loose span costs periodic
+whole-stream 2.4–3.4× (E09CAPGATE measurement), not shipped.
 
-## Gates (all green)
+## Item 2 — distance sweep
 
-- **Census-subset plen vs tip**: tip `1e1860c19` rebuilt in scratch;
-  24 cells × e00/e01/e05/e09 = **96 runs, plen+hash diffs=0** vs the
-  final tree. (Census harness itself lives in lane evidence, not the
-  repo; this is the same port_cli plen/hash comparison on the subset
-  corpus.)
-- **`make test BUILDDIR=<scratch>`**: exit 0, `ROOT-TEST-GREEN`,
-  0 FAIL lines. Includes the new `test_edges` (6 pass) and
-  `test_edges_coldstart` (3280 checks); neighbours:
-  api_contract 158 pass, ramapi 502 pass, concurrency 1184 checks.
-- **Sanitizer spot**: ASan+UBSan (`-fno-sanitize-recover=all`) builds
-  of `test_edges`, `test_edges_coldstart`, `test_api_contract`,
-  `test_ramapi` — all exit 0, no reports (after `21df6e6f3`, which
-  fixed a SIZE_MAX wrap in the new test's own empty-cell cap; the
-  codec was clean). TSan evidence under item 3.
-- Guard/scratch/streaming harnesses in scratch were rerun on the
-  final sources where the item's fix touched their paths (item1
-  sweeps post-`edfe7c45a`; TSan binaries rebuilt post-`f9b4e2151`).
+Grid: donor block (random bytes) at position 0, repeat at exactly
+distance D; D ∈ {32KiB,64KiB,128KiB,256KiB,512KiB,1MiB,2MiB,4MiB,
+8MiB,16MiB,32MiB,64MiB} (log-spaced), L ∈ {256,4KiB,64KiB} (D<L
+skipped: 8 cells), backgrounds {random, text words, periodic
+(64KiB tile), pool-frag (64×4KiB)} × {e05,e09}, input ≥ D+L+64KiB.
+140 files, **280 cells**. Pre-fix: **viols 10, breaks 0**, min margin
+−65581, median +4, ≤16B: 154.
 
-## Fixes landed / documented residuals
+Pre-fix viols by class (route-forced comparisons: whole / chunk 1MiB /
+chunk 2MiB / R11 trace):
 
-Fixed: scratch-overlap crash/corruption → clean refusal at all
-entries (`edfe7c45a`, +header contract); 24+8 TSan races → atomic
-counters/inits (`f9b4e2151`). Documented, not changed (contract or
-missing-API limits, evidence above): encode return-0 at exact-need
-capacity on 10/51 cells vs Apple's always-need; cap-dependent valid
-alternate encodings on dense shapes; src/dst overlap undefined
-(Apple-matching); no Apple LZMESH streaming and no our-side
-streaming decoder exist to gate against; x86_64 outputs
-compile-verified only on this host. No merge/push performed.
+- **Class A — random bg, L=4KiB, D≥8MiB, e05+e09** (4 cells, worst
+  D8M +3289 both levels): chunked cls=0 emitted all-RAW (merged
+  single RAW, plen=n+6) — donor at lag 8–32MiB invisible to chunk
+  prime (2–4MiB). Whole-stream finds it (e09 whole ==Apple exactly;
+  e05 whole +18 residual). FIXED by cls=8 (+e05 keep-best leg).
+- **Class B — periodic bg, L=64KiB, D=16MiB, e05 +65581** (1 cell):
+  cls=2 mean=989 gcd=65536, stitch_want=1 at e05 (first stitch
+  clause) → stitch emits 197111; whole ==Apple 131530. FIXED by
+  stitch clause tightening (below). e09 unaffected (want=0).
+- **Class C — poolfrag bg, e05 only, n≤1.2MiB** (5 cells: L4096/D1M
+  +3366, L64K/D1M +2233, L4096/D32K +1935, L256/D256K +20, L256/D512K
+  +13): default == whole (below MT threshold); e01 and e09 pass at
+  every cell (e01 ≤Apple same-level on all 5). Port e05
+  parse/schedule diverges from Apple e05 where Apple e05 gains more
+  over e01 than port does — census3 open class B analog (rd20-e05,
+  whole-stream emit schedule). Chunk1M improves two cells but still
+  violates (+1398/+442), so not an MT-routing defect. **Documented
+  open** (needs an e05-schedule bed; census3 precedent: no
+  guess-fix without one).
+
+Post-fix: **viols 5 (Class C only), breaks 0**, min margin −3366,
+median +6, ≤16B: 152. Classes A/B cells now plen ≤ alen (A: e09
+==Apple at D8M points; B: 131530==131530).
+
+## Item 3 — classifier-flip (cls=9 boundary)
+
+Method: `LZMESH_R11_TIME=1` trace on batch_driver (one R11CLS line
+per cell, `lvl/cls/mean/gcd/want`). Grids (all e09 unless noted):
+
+- Coarse pool-frag grid: F ∈ {4K,16K,64K,256K,1M} × pool ∈
+  {16,64,256,1024} × n ∈ {8MiB,16MiB} (40 cells) + repeat-fraction
+  sweep 40–60% (21 cells) + interior-donor dilution (6 cells) +
+  e05 controls (4 cells) = **71 cells, viols 0 pre/post, breaks 0**.
+  cls map: cls=9 almost everywhere; flip-out side verified passing:
+  F256K/P1024/n8M cls=0 margin 0, F1M/P64/n8M cls=0 margin 0,
+  F1M/P256+P1024 (both sizes) cls=0 margin 0 (plen==alen), one cls=2
+  whole cell (F256K/P16/n8M, +21830 margin). e05 controls cls=7 PASS.
+  Min margin 0, ≤16B: 9 cells (ties).
+- Boundary probes (this lane, 14 cells): growing-pool repeat
+  fraction {2,4,5,6,8,10,15}% at F=64K/n=16MiB **flips OUT of cls=9
+  (cls=0) and violates pre-fix by +306515..+1802504** — sampled-grid
+  pool_sig misses shifted fragment repeats (fragment alignment vs
+  stride grid), chunked prime (≤4MiB) misses lags to 16MiB. At 20%
+  cls=9 fires but still gaps Apple +9109 (both cls=9 legs >Apple;
+  POOLFRAGXL residual analog, documented open); 30% passes.
+  Interior-donor dilution (random donor 0/256K/512K/1M/2M/4M/6M/8M
+  spliced mid-stream in F4K/P16/n16M pool): stays cls=9, all PASS
+  (margins +268..+870; dn≥8M splices truncate to the same file —
+  noted). F1M/P256 flip-out cell at e01/e05: PASS (tie, both STORE).
+- Post-fix (cls=8): repeat 2–15% all route cls=8 and **PASS**
+  (15%: 14625625 < Apple 14691093); 20% residual +9109 unchanged
+  (cls=9 path untouched by the fix).
+
+## Item 4 — packed-field asserts
+
+Debug build: scratch copy of `lzmesh_enc.c` with hard asserts at
+11 packed-field store sites (repo source untouched by this item;
+asserts active — no NDEBUG): `lzmesh_u4_modes_pack` (3b/lane),
+`lzmesh_u4_token` (lit2/sel3/len3), `lzmesh_u7_token_rep`
+(lit2/rep≤2/len3), `lzmesh_u7_token_new` (lit2/len5), `tk_init`
+(litrun/mlen 31b, slot 2b, dist 30b, plit 31b), `lzmesh_u4_footer_emit`
+(modes + 4 counts u16), ctab `codes|lens<<16`, fused esc cost
+(`ei≤15` at <<24; ci overflow is by-design ovf bit, not asserted),
+`lzmesh_u2_hash_bits` cap, `lzmesh_u35_put_fast` /
+`lzmesh_u35_acc_put_fast` width (n≤32 claimed-unreachable guard).
+
+Coverage (assert driver vs live Apple, `--full`):
+
+- Census-shape subset: 16 generated inputs (zero/per7/per64k/
+  dense4/words/inc/runs/sparse/mixed/pool/per1m/longrep/dense2/
+  per1000003 at 4–16MiB) × 4 levels = **64 cells, rc=0**.
+- 64MiB sweep cells: 5 files (D=64MiB random/text/periodic/poolfrag
+  + periodic D16M) × e05/e09 = **10 cells, rc=0**.
+- Generated 256MiB inputs: text-words, random+64KiB donor@128MiB,
+  periodic-1MiB-tile × e01/e05/e09 = **9 cells, rc=0** (all PASS vs
+  Apple; e09 donor cell plen==alen exactly).
+
+**Zero assert fires**; assert-build plen byte-identical to the fixed
+build on every shared cell. Process note: an early assert-build
+prototype flipped e00 mixed128k COMP→STORE — root-caused to my own
+patch (assert statement became the unbraced ctab loop body, leaving
+the ctab store at index 256; UBSan caught `index 256 out of bounds
+for uint32_t[256]`, blank-line control clean). Stock encoder was
+innocent; patch fixed with braces and re-verified plen-identical.
+
+## Fixes (this lane, port/src/lzmesh_enc.c only)
+
+1. **cls=8 far-repeat whole routing** (`lzmesh_mt_far_repeat` +
+   geometry2 leg + dispatch leg). Content-defined detector:
+   rolling 32B-window polynomial hash sampled at `(H&1023)==0`
+   (~1/1024 positions, alignment-free by content), first-occurrence
+   hash table, fires on a same-lag run of ≥3 sampled 32B-verified
+   hits at dist >2MiB (beyond chunk prime reach). Calibration
+   (maxruns): html template text 2 (no fire — keeps
+   `test_wa104_xqual` nf-html8m pin), census words/mixed 3 (fire;
+   whole verified ≤Apple), true classes 6 (isolated 4KiB donor),
+   47 (Mach-O vi), 80 (diluted pool). Placed after pool/long-repeat
+   detectors (cls0 fallthrough only, level_bare≠0); cost O(n)
+   rolling scan on that path only. Dispatch: cls=8 at e05 keeps
+   best of whole@e05 vs stock-whole@e09 memo legs (fixes the e05
+   whole +18 residual on Class A; POOLFRAGXL pattern).
+2. **Stitch cls=2 clause tightening**: dropped the first clause
+   (mean 960–995, gcd<1MiB); stitch now requires mean∈[850,995)
+   && gcd≤4096 (the former second clause alone). Beds: splice-tile
+   P65536 mean989/gcd65536 (+65581 stitch → whole ==Apple), noisy
+   tiles P4096 stitch −1084B (kept), P65536 stitch +590B vs whole
+   (whole still <Apple), census runs gcd256 stitch kept. Census2
+   has zero first-clause cells (only runs fires stitch), so census
+   plen moves only via fix 1.
+
+Gates (final build): census2 564 cells viols 0 / breaks 0, plen vs
+tip ident 542 / grew 6 (gen-mixed e01/e09 @8MiB+1B variants,
++67..+588B, margins to Apple ≥2937B) / shrank 12 (words + mixed
+e05); dist 280 viols 5 (Class C only); flip 71+14 viols 1 residual
+(fliprep-20 +9109); heldout 608 viols 23 (micro-gap class);
+`make test` ROOT-TEST-GREEN, no pin changes; ASan+UBSan clean on
+dist/flip/html8m/rvim cells. Perf note: words/mixed
+≥8MiB inputs that fire cls=8 now encode whole-stream ST (slower
+than MT chunked; bench corpus <8MiB unaffected) — accepted cost of
+the size fix, same trade as cls=3/6/7 precedents.
+
+## Open (documented, not guess-fixed)
+
+- Class C / census3-B analog: e05 whole-stream schedule divergence
+  on poolfrag small inputs (dist 5 cells +1645/+273 zip cells in
+  Item 1 share the signature: e05 gaps, e01/e09 pass).
+- Held-out parse micro-gaps: 23 cells +1..+1645B (whole-stream
+  token-choice divergence; span-cap test above covers curl-e01 only).
+- fliprep-20% cls=9 residual +9109 (both keep-best legs gap Apple).
