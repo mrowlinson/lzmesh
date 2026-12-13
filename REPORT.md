@@ -1,162 +1,347 @@
-# PARSEGAP — 23 held-out whole-stream parse micro-gaps: 23 -> 15 (8 fixed, 15 evidenced NO-GO)
+# DSMAX — DS_MAX crafted-header parity (item 2), overlap-refusal parity (item 11), bound-saturation parity + expansion hill-climb (item 12)
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/parsegap/wt/r`, branch
-  `lanes/parsegap` off `56753fef4`. Scratch: `.../parsegap/tmp-api-tmp/work/`
-  (bed `corpus23/`, `manifest23.tsv`, streams/tokens, drivers).
-- Harness: evidence `batch_driver` (`perfharness1-src/batch_driver.c`) built
-  from WT sources, `dual --full` vs live Apple libcompression.
-- Token tooling: scratch `tokdump` = forced-generic copy of `lzmesh_dec.c`
-  (fast/eq replay legs disabled; decode output verified byte-identical per
-  stream) dumping `BLK/TOK blk,ti,pos,lit,len,dist,sel`. Block framing by
-  Python parser over container (RAW ds / COMP ds,bo,fo + footer
-  modes,cnt[tok,len,lit,dist]).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/dsmax/wt/r`, branch
+  `lanes/dsmax` off `2e243bed8`. Scratch:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/dsmax/tmp-api-tmp/`
+  (`work/`: probe source + `matrix.tsv`/`matrix2.tsv`, `bounds.txt`,
+  `climb.log`, tip/final libs; sources in `port/src`, tests in
+  `port/tests/unit`).
+- Harness: fork-isolated probe (`work/dsmax_probe.c`) linked against
+  ours and `dlopen("/usr/lib/libcompression.dylib")` Apple
+  (`compression_encode_buffer`/`compression_decode_buffer`, selector
+  `0xE05` for matrix rows). Per case per lib a child runs one call
+  with `dst` prefilled `0xA5` (512B window; guard-page cases use a
+  128B window ending at `PROT_NONE`), reports return + sentinel-diff
+  bitmap/hash over a pipe; parent records faults by signal. PASS
+  (item 2): returns equal AND ours writes ⊆ Apple writes.
 
 ## Result (numbers first)
 
-- Bed rebuilt from heldout-REPORT system paths (22 files, 23 pinned cells):
-  pre-fix plen/alen reproduce the heldout table **exactly** on all 23 cells,
-  breaks 0. Post-fix: **viols 23 -> 15, new viols 0** (8 cells fixed below).
-- Gates on final tree (`cd1f52b85`): census2 **564 cells viols 0**
-  (plen diffs vs tip: 2 cells, both shrink, all <= Apple); `make test`
-  **ROOT-TEST-GREEN**; ASan+UBSan bed-23 clean, plen identical.
-- Perf: interleaved ABBA census2 `port_enc` (6 rounds/side): tip median
-  8.081s vs final 8.188s = **+1.3%** (gate <=2%). Periodic ABBA at parity
-  (span gate excludes >=2MiB tiles by construction; 1MiB+64MiB pair
-  medians 52.2ms vs 52.3ms).
+- Item 2: **24/24 cases return-equal; writes equal on 23, strict
+  subset on 1** (truncated-RAW pin below). No wrap acceptance.
+  Gate decomposition pinned identically in both libs (below).
+- Item 11: adjacent + zero-len rows **return-equal with identical
+  write bitmaps** on every entry. Scratch-overlap rows: ours
+  refuses 0 untouched (documented protection; Apple proceeds under
+  `__restrict` UB). One non-UB mismatch found and **fixed**: zero
+  `dst_capacity` carved workspace over scratch in ours (commit
+  `34c98000b`); post-fix rows match Apple exactly (ret 0, 0 writes).
+- Item 12: compat scratch sizes **bit-identical** to Apple at
+  E00/E01/E05/E09 (323468 / 1372044 / 1388428 / 8728460; decode
+  65536). `_ex` monotone + saturates at `SIZE_MAX/2` on the brief's
+  n-sequence at all levels/workers. **0 bound violations** in the
+  expansion hill-climb (max plen/n reported per cell below);
+  `plen_ours <= plen_apple` on every climbed best input.
+- Gates: census-subset plen tip==final on 12/12 cells; `make test`
+  ROOT-TEST-GREEN (incl. new `test_dsmax` 28/28; 6 cap0 pins fail
+  on tip); ASan+UBSan spot clean.
 
-## Per-cell divergence table (token-diff first divergence, pre-fix streams)
+## Item 2 — DS_MAX crafted headers (decode unless noted)
 
-Class key: SCHED block-cut/split (tokens identical to a block boundary,
-cut position differs); SPAN span-insert cap; LAZY port defers 1 lit (or
-steps 1 into match) and takes longer, Apple takes immediately; EXTRA port
-takes longer/farther match Apple skips or takes shorter/nearer; TIE same
-lit/len, dist differs; LEN2 len-2 REP take timing.
+Streams are headers-only/truncated-payload crafted framing (RAW:
+tag+u32 ds+payload-present; COMP: tag+u32 ds+bo9/fo9+10B zero body).
+`w` = sentinel-diff byte count in dst window.
 
-| cell | lvl | delta | first divergence (port vs Apple) | class | disposition |
-|---|---|---|---|---|---|
-| archive-WhichPoints--Archive.zip | e05 | +1645 | identical to idx653; blk0 cut 37800 vs 40512 | SCHED | FIXED kbzip |
-| archive-Archive1.zip | e05 | +273 | pos322927 lit39315 vs 39319 len2 REP0 (take 4B early) | LEN2 | FIXED kbzip |
-| font-SFCompact.ttf | e09 | +240 | pos11686 lit2 len3 d4 REP vs lit1 len4 d1 run | LAZY | OPEN C-LAZY |
-| image-_default_preroll...png | e09 | +140 | pos155746 len5 d70 vs len7 d7600 (brute best len7) | EXTRA(missed) | OPEN C-OCC |
-| macho-curl | e01 | +127 | pos254580 len67 d2308 vs len35 d101 (both brute-valid) | SPAN | FIXED span |
-| font-Monaco.ttf | e09 | +57 | pos22377 lit1 len5 d20134 vs lit3 len2 REP (sole len5 skipped by Apple) | EXTRA | OPEN C-EXTRA |
-| font-SFNSItalic.ttf | e09 | +39 | pos1647 lit1 len9 d258 vs len5 d227 | LAZY | OPEN C-LAZY |
-| font-SFCompactItalic.ttf | e09 | +31 | pos64951 len7 d4096 vs len5 d156 | EXTRA | OPEN C-EXTRA |
-| archive-WhichPoints--Archive.zip | e00 | +22 | blk4 ds19775 vs 29425 (tok-identical prefix) | SCHED-e00 | OPEN NO-GO |
-| archive-part3_compress.zip | e05 | +22 | identical to idx35; blk0 cut 13721 vs 16604 | SCHED | FIXED small-kb |
-| doc-test_file_eintr.py | e09 | +8 | pos1021 len4 d2 vs len3 d24 | EXTRA | OPEN C-EXTRA |
-| font-Apple Braille Pinpoint 8 Dot.ttf | e09 | +6 | pos29842 lit1 len8 vs len5 (brute len28 missed by both) | LAZY | FIXED small-kb |
-| font-NewYork.ttf | e09 | +4 | pos6649 lit1 len5 d300 vs len4 d6078 | LAZY | OPEN C-LAZY |
-| font-SFNSMonoItalic.ttf | e09 | +4 | pos34194 lit5 len12 vs lit4 len13, same dist6745 | LAZY | OPEN C-LAZY |
-| macho-networkQuality | e09 | +3 | pos44175 lit1 len5 d7441 vs lit2 len4 d50 | EXTRA | OPEN C-EXTRA |
-| macho-pax | e09 | +2 | pos17860 lit1 len7 d120 vs len3 d15 | LAZY | OPEN C-LAZY |
-| macho-trimforce | e01 | +2 | pos72477 len67 d2308 vs len35 d101 (curl pattern, span-invariant) | EXTRA | FIXED small-kb |
-| doc-audiotests.py | e09 | +2 | pos583 len3 d3 vs d354 (sole candidates) | TIE | OPEN C-TIE |
-| archive-part1_core.zip | e05 | +2 | pos16853 lit3534 len20 vs lit3533 len21, same d20379 | LAZY | FIXED small-kb |
-| font-Apple Braille Pinpoint 6 Dot.ttf | e09 | +2 | pos104670 lit1 len8 vs len5 | LAZY | FIXED small-kb |
-| font-SFNSMono.ttf | e09 | +2 | pos45592 lit1 len5 d10948 vs len3 d615 | EXTRA | OPEN C-EXTRA |
-| macho-ul | e09 | +1 | pos22420 lit1 len7 d12 vs len3 d7 | LAZY | OPEN C-LAZY |
-| doc-test_pkgutil.py | e09 | +1 | pos161 len6 d7 vs d18 | TIE | OPEN C-TIE |
+| case | ours ret/w | Apple ret/w | verdict |
+|---|---|---|---|
+| RAW ds=0x7FFFFFFF cap64 pay64 | 64/64 | 64/64 | PASS eq (prefix; gate is `>MAX`) |
+| RAW ds=0x7FFFFFFF cap32 pay64 | 32/32 | 32/32 | PASS eq |
+| RAW ds=0x80000000 cap64 | 0/0 | 0/0 | PASS (per-chunk reject) |
+| RAW ds=0xFFFFFFFF cap64 | 0/0 | 0/0 | PASS |
+| RAW ds=1000 cap64 | 64/64 | 64/64 | PASS eq |
+| COMP ds=0x7FFFFFFF cap64 | 0/0 | 0/0 | PASS (replay reject, both) |
+| COMP ds=0x80000000 cap64 | 0/0 | 0/0 | PASS |
+| COMP ds=0xFFFFFFFF cap64 | 0/0 | 0/0 | PASS |
+| COMP 2x ds=MAX cap64 | 0/0 | 0/0 | PASS |
+| COMP 3x ds=MAX cap64 | 0/0 | 0/0 | PASS |
+| COMP sum=2^32+16 cap64 | 0/0 | 0/0 | PASS (no sum gate) |
+| COMP sum=2^32-16 cap64 | 0/0 | 0/0 | PASS |
+| RAW2 MAX+MAX trunc64 cap64 | 64/64 | 64/64 | PASS eq (cap-stop chunk 1) |
+| RAW2 sum=2^32-16 trunc64 | 64/64 | 64/64 | PASS eq |
+| RAW ds=0 | 0/0 | 0/0 | PASS |
+| RAW ds=100 pay10 trunc cap64 | 0/0 | 0/10 | PASS-subset; pin WRITE-ON-TRUNC* |
+| guard dst_cap=0x7FFFFFFF (valid 16B stream) | 16/16 | 16/16 | PASS eq (entry gate `>MAX`) |
+| guard dst_cap=0x80000000 | 0/0 | 0/0 | PASS (entry reject untouched) |
+| guard dst_cap=SIZE_MAX | 0/0 | 0/0 | PASS |
+| guard src_size=0x80000000 (real 22B) | 0/0 | 0/0 | PASS |
+| guard src_size=SIZE_MAX | 0/0 | 0/0 | PASS |
+| encode claim n=0x80000000 (real 64B guard) | 0/0 | 0/0 | PASS |
+| encode claim n=SIZE_MAX | 0/0 | 0/0 | PASS |
+| encode claim n=2^32+1 | 0/0 | 0/0 | PASS |
 
-Modes match at every first-divergence block; schedules (ds) diverge only
-from the first token/cut divergence onward. Level matrix (port sizes at
-e00/e01/e05/e09 vs Apple same-level): keep-best across levels fixes 9/23
-cells by size alone (WhichPoints e05/e00, Archive1, curl, part3, part1,
-trimforce, Braille8, Braille6); the 14 remaining e09 cells are min-at-e09
-(already port's smallest level) — no cross-level candidate passes.
+\* WRITE-ON-TRUNC pin: on a truncated RAW payload Apple copies the
+available prefix (10B) into dst before returning 0; ours checks the
+needed prefix is present and rejects with dst untouched. Returns
+equal; ours writes ⊆ Apple writes, so item-2 PASS holds. Documented
+divergence, no fix (changing error-path writes is out of this item's
+MUST-FIX scope; header already permits partial prefixes on failure).
 
-## Fixes shipped (port/src/lzmesh_enc.c only, 4 commits)
+`lzmesh_decoded_size` (ours-only; Apple exposes no walker), same
+crafted streams:
 
-1. `62de0d8fe` **Route-gated loose span (curl-e01).** In
-   `lzmesh_encode_whole`: TLS `lzmesh_span_loose=1` for the stock leg only
-   when bare==1, !in_chunked, n<2MiB, !lzmesh_mt_periodic. Loose variant
-   changed only curl on the bed (226894->226546<=226767); census2 plen
-   diffs 0. Periodic protection: >=2MiB excludes the cls=2 64MiB tile
-   routes (which call the memo leg directly, never this TLS — capgate
-   precedent); ABBA pair (per64k-1MiB gated-on + per64k-64MiB gated-off)
-   medians at parity. Ungated loose = 2.4-3.4x periodic (E09CAPGATE).
-2. `c8f0b86c1` + `cd1f52b85` **Small-input keep-best [20KiB,256KiB).**
-   Bare 1/5/9, non-periodic: other COMP levels' stock whole encodes,
-   strictly-smaller wins (E05SCHED/POOLFRAGXL pattern). Fixes part3
-   (e09 cand 20341), part1 (20064), Braille8/6 (e01 cand 14406/14386),
-   trimforce (e09 cand 8944). All shape detectors read 0 on these files
-   (probe_det), so the size band is the gate. Floor fitted by perf:
-   4KiB floor cost +194% on the <256KiB census subset (+14% total ABBA,
-   FAIL); 20KiB floor (bed evidence starts 21527B; census gen rows top
-   at 16385B) brings census total to +1.3% with bed fixes retained.
-   Scratch query bumped to max-of-levels bounds in-band (strict-mode
-   identity: ramapi t_strict_undersized failed without it, green with).
-3. `13a14a324` **e05 near-raw keep-best [256KiB,2MiB), plen>85%n.**
-   e09 candidate only. Fixes WhichPoints e05 (1239809<=1240992) and
-   Archive1 e05 (847880<=847953). Blanket <2MiB keep-best measured
-   +2.9% census ABBA (FAIL); ratio gate ABBA at parity (v5 vs kbzip
-   medians 9.555s vs 9.544s), census plen diffs 0 vs prior config
-   (fires only on random-class cells whose candidate never wins).
+| stream | value | note |
+|---|---|---|
+| RAW ds=16 valid | 16 | |
+| RAW ds=MAX pay64 trunc | 0 | payload-present check |
+| COMP ds=MAX | 2147483647 | exact |
+| COMP 2xMAX | 4294967294 | exact, >DS_MAX reported |
+| COMP sum 2^32+16 | 4294967312 | no 32-bit wrap |
+| COMP sum 2^32-16 | 4294967280 | exact |
+| COMP 1000xMAX (19001B stream) | 2147483647000 | ~2^41 exact |
+| COMP ds=MAX+1 | 0 | per-chunk gate |
 
-## Gates (final tree)
+**Gate pinning (which total is gated):** three distinct gates, all
+32-bit `> 0x7FFFFFFF` (strict), identical in ours and Apple where
+comparable — (1) entry: `src_size` and `dst_capacity` each vs
+DS_MAX, reject 0 before dst touched (guard rows above; ours
+`lzmesh_decode_impl` in `../port/src/lzmesh_dec.c`); (2) per-block:
+declared `ds==0 || ds>DS_MAX` rejects (RAW rows pin the boundary
+exactly; COMP zero-body rows reject in replay on both libs so the
+boundary is pinned via RAW + shared code shape);
+(3) **no sum gate**: decode cap-stops at `dst_capacity` (multi-chunk
+sums past DS_MAX/2^32 behave as prefix copies in both libs), and the
+walker accumulates in checked 64-bit `size_t` (overflow → 0; a
+2^64 sum is unreachable: entry gate caps `src_size`, and per-chunk
+gate + minimum block sizes cap the chunk count far below the
+2^33 chunks a wrap would need). No wrap acceptance anywhere; no
+MUST-FIX in item 2. Header wording corrected to state this
+decomposition (`34c98000b`).
 
-- Heldout bed (pinned 23, `--full`): **viols 23 -> 15**, breaks 0, changed
-  cells exactly the 8 fixed (listed above), 0 new viols.
-- Census2 (adapted run_census2.py, ROOT->scratch, inputs reused):
-  **564 cells, viols 0, dual/full clean**; plen diffs vs tip 56753fef4:
-  **2 cells** — vec-aae01big-s18n65536 e05 37933->33090, e09 37876->33090
-  (both <= Apple by >=4963B); grew 0.
-- `make test`: **ROOT-TEST-GREEN** (BUILDDIR in scratch; includes
-  ramapi strict-identity + shape pins).
-- ASan+UBSan (`batch_driver` bed-23 `--full`): rc=0, 0 sanitizer reports,
-  plen identical to O2 build.
-- Perf: ABBA above (+1.3% <= 2% gate). Bench corpus unaffected in size
-  (keep-best only shrinks); no bench rerun (gate is census legs per brief).
+## Item 11 — overlap parity matrix
 
-## Residual open cells (15) — NO-GO evidence per cluster
+Geometry: arena placement; `eq` scratch==other start, `ov1`
+scratch starts at other's last byte, `adj` scratch starts at other
+end, `in` scratch starts 8B inside other, `zero` other length 0 with
+scratch==other, `null` scratch NULL (or dst NULL for srcXdst rows).
+Entries: enc-legacy/ex/ex-under/strict, dec-legacy/strict (strict
+and ex-under have no Apple analogue — ours-only pins). Scratch
+ranges use each lib's implied size (ours compat/`scap`; Apple
+queried size). `w` = sentinel diffs in the dst window.
 
-- **C-LAZY (6): SFCompact, SFNSItalic, NewYork, SFNSMonoItalic, pax, ul.**
-  Port's +1 peek finds a longer match and defers; Apple takes cur. Sb-duel
-  margin variants (t4_sb_win -4 -> -12/-16, both twins via single helper):
-  **0 cells fixed, every e09 cell worse** (SFNSItalic +39 -> +1458/+1951).
-  The duel constant is measured-exact on prior s-beds (T4: 397/397
-  agree-chals, 1254/1254 agree-directs); divergence is challenger
-  *presence* (peek-slot occupant after the pre-store), not the duel.
-  No gated-safe constant fix exists. NO-GO.
-- **C-EXTRA (5): Monaco, SFCompactItalic, eintr, networkQuality, SFNSMono**
-  (+ preroll C-OCC below). Port's slot-best picks the longest candidate
-  across h-slots; Apple picks a shorter/nearer one (or skips a far len5).
-  Direct-leg h1 diff-key guard extension (alphaE09 span piece applied to
-  `lzmesh_i5_direct` fast+tail h1 stores): **0 fixed, 9 cells worsened**
-  (SFCompact +240 -> +1170). Occupant-selection rule correction needs
-  per-site store-log traces + FULL-bed validation (alpha-lane method);
-  no variant probed here is gated-safe. NO-GO.
-- **C-TIE (2): audiotests, pkgutil.** Same lit/len, dist differs — pure
-  store-history occupant divergence (h3 slot). P23-MIRROR dropped the
-  direct3/flood gates (comment in source); recovering them from git
-  history (ee4c38fff) with FULL-bed proof is a separate lane. NO-GO here.
-- **C-OCC (1): preroll.** Port misses the brute-best len7@d7600 (takes
-  len5@d70): candidate evicted/not retained in port's finder. Same
-  store-history family as C-TIE. NO-GO here.
-- **C-SCHED-e00 (1): WhichPoints e00 +22.** u36m block-split divergence
-  (blk4 19775 vs 29425). e00 keep-best *would* fix size-wise (1239809)
-  but is measured NO-GO: breaks `make test` pin (comp-roundtrip Le00
-  n=264 outlen 23 vs want 27) and rewrites 45 census e00 cells' bytes
-  (selector semantics; POOLFRAGXL bare0-exclusion precedent). Parse-rule
-  fix in the u36m cut eval not evidenced (single cell, +22B). NO-GO.
+Scratch∩src and scratch∩dst (decode rows use a 60B-class encoded
+stream as src):
 
-Root-cause honesty: the 15 residuals are the alphaE09-report residual
-family — sites where port's flood/direct-leg stores retain different
-occupants than Apple's, flipping a handful of lazy/candidate decisions
-per file (+1..+240B). They are not routing, span-cap (22/23 rejected in
-heldout lane; curl confirmed+fixed here), MT, or table-selection defects:
-modes match, prefix tokens match to the first divergence, and cross-level
-keep-best has no passing candidate (min-at-level). Closing them needs
-gate-recovery for the dropped P23-MIRROR store gates validated on a
-FULL bed — scoped as follow-up, not guess-shipped here.
+| case | ours ret/w | Apple ret/w | verdict |
+|---|---|---|---|
+| enc_leg scrXsrc eq | 0/0 | 60/60 | REFUSE-pin (Apple under __restrict UB) |
+| enc_leg scrXsrc ov1 | 0/0 | 60/60 | REFUSE-pin |
+| enc_leg scrXsrc adj | 60/60 | 60/60 | PARITY eq bitmap |
+| enc_leg scrXsrc in | 0/0 | 60/60 | REFUSE-pin |
+| enc_leg scrXsrc zero | 1/1 | 1/1 | PARITY (empty encode) |
+| enc_leg scrXsrc null | 60/60 | 60/60 | PARITY |
+| enc_leg scrXdst eq | 0/0 | 6/288 | REFUSE-pin (Apple garbage ret) |
+| enc_leg scrXdst ov1 | 0/0 | 60/60 | REFUSE-pin |
+| enc_leg scrXdst adj | 60/60 | 60/60 | PARITY eq |
+| enc_leg scrXdst in | 0/0 | 60/320 | REFUSE-pin |
+| enc_leg scrXdst zero (cap0) | 0/176 → 0/0 post-fix | 0/0 | **FIXED** (`34c98000b`) |
+| enc_leg scrXdst null | 60/60 | 60/60 | PARITY |
+| enc_ex scrXsrc eq | 0/0 | 60/60 | REFUSE-pin |
+| enc_ex scrXsrc adj | 60/60 | 60/60 | PARITY eq |
+| enc_ex scrXsrc in | 0/0 | 60/60 | REFUSE-pin |
+| enc_ex-under scrXsrc eq | 60/60 | n/a | ignored-scratch pin* |
+| enc_ex-under scrXdst adj | 60/60 | n/a | ignored-scratch pin |
+| enc_strict scrXsrc eq/ov1 | 0/0 | n/a | REFUSE-pin |
+| enc_strict scrXsrc adj | 60/60 | n/a | accept-pin |
+| enc_strict scrXsrc zero | 1/1 | n/a | accept-pin |
+| enc_strict scrXdst eq | 0/0 | n/a | REFUSE-pin |
+| enc_strict scrXdst adj | 60/60 | n/a | accept-pin |
+| dec_leg scrXsrc eq | 0/0 | 0/1 | REFUSE-pin (ret eq, SUB) |
+| dec_leg scrXsrc ov1 | 0/0 | 64/64 | REFUSE-pin |
+| dec_leg scrXsrc adj | 64/64 | 64/64 | PARITY eq |
+| dec_leg scrXsrc zero | 0/0 | 0/0 | PARITY |
+| dec_leg scrXdst eq | 0/0 | 0/160 | REFUSE-pin (ret eq, SUB) |
+| dec_leg scrXdst ov1 | 0/0 | 64/64 | REFUSE-pin |
+| dec_leg scrXdst adj | 64/64 | 64/64 | PARITY eq |
+| dec_leg scrXdst zero (cap0) | 0/176 → 0/0 post-fix | 0/0 | **FIXED** |
+| dec_strict scrXsrc eq / scrXdst eq | 0/0 | n/a | REFUSE-pin |
+| dec_strict scrXsrc adj | 64/64 | n/a | accept-pin |
+
+\* The first probe build misrouted entry 5 as decode (encoded the
+encoded stream, ret 66); corrected probe shows ret 60 with bitmap
+identical to legacy/exact (undersized scratch ignored wholesale,
+bytes == NULL-scratch call, per header contract).
+
+src∩dst (in-place; documented UB both sides — parity recorded,
+not required):
+
+| case | ours ret/w | Apple ret/w | verdict |
+|---|---|---|---|
+| enc eq / ov1 / adj / in | 60/60-64 | 60/60-64 | PARITY (identical bitmaps) |
+| enc zero (n=0, dst==src) | 1/1 | 1/1 | PARITY |
+| enc dst NULL cap512 | 0/0 | FAULT SIGSEGV | PIN (pre-documented) |
+| dec eq / ov1 / in | 0/64 | 0/64 | PARITY (same bitmap) |
+| dec adj | 64/64 | 64/64 | PARITY eq |
+| dec zero | 0/0 | 0/0 | PARITY |
+| dec dst NULL cap512 | 0/0 | FAULT SIGSEGV | PIN |
+
+Overflow-refusal rows (ours-only; fake/wrapped ranges must refuse
+before any deref):
+
+| case | ours ret/w | verdict |
+|---|---|---|
+| dec_strict scratch@SIZE_MAX-32 scap=65536 (wraps) | 0/0 | refuse-pin |
+| enc_strict dst_cap=SIZE_MAX claim | 0/0 | refuse-pin |
+| enc_leg dst_cap=SIZE_MAX claim + real scratch | 0/0 | refuse-pin |
+| dec_strict dst_cap=SIZE_MAX claim | 0/0 | refuse-pin |
+| enc_ex-under dst_cap=SIZE_MAX claim | 60/60 | ignored-scratch (no range check by design; writes stay in real dst) |
+
+Streaming (ours-only; no Apple analogue):
+
+| case | ours | verdict |
+|---|---|---|
+| update dst∈ctx / src∈ctx / dst∩src ov1 / finish dst∈ctx | -1, ERR_ARG(2), w0 | refuse-pin |
+| update dst∩src adjacent | accept, consumed=64 | accept-pin |
+| update dst==src zero-len src | accept, consumed=0 | accept-pin |
+| update clean | accept, consumed=16 | control |
+
+**ptr+len overflow audit:** both refusal helpers
+(`lzm_ranges_overlap` in `../port/src/lzmesh_enc.c`,
+`lz_ranges_overlap` in `../port/src/lzmesh_dec.c`) convert to
+`uintptr_t`, add lengths, and treat a wrapped end (`ae<as` or
+`be<bs`) as overlap (refuse). No raw pointer arithmetic in any
+refusal comparison; streaming reuses the same helper. Rows above
+exercise wrapped scratch pointers and wrapped dst_cap claims on
+strict + legacy entries — all refuse 0 untouched. No fix needed.
+
+**Decisions pinned:** (1) adjacent and zero-length ranges never
+overlap (already the helper semantics; now regression-pinned in
+`test_dsmax.c`). (2) Scratch-overlap refusal stays ours-only
+protection: Apple proceeds under its `__restrict` contract
+(sometimes with garbage output); ours writes ∅ ⊆ Apple's in every
+refusal row. (3) Zero `dst_capacity` now returns 0 before scratch
+activation on all five entries (was: legacy/strict carved the
+workspace over a scratch==dst buffer). (4) src∩dst remains
+documented UB; observed parity recorded above.
+
+## Item 12 — bound parity + saturation + expansion search
+
+API mapping (from the SDK `compression.h`): Apple exposes only
+level-keyed scratch queries
+(`compression_encode_scratch_buffer_size(algo)`,
+`compression_decode_scratch_buffer_size(algo)`) — no n-dependent
+bound and no output-size bound. Ours analogues:
+`lzmesh_encode_scratch_size(level)` ↔ Apple encode query (decoded
+analogue: ours is level-less `lzmesh_decode_scratch_size(void)`);
+`lzmesh_encode_scratch_size_ex(n, level, workers)` has **no Apple
+analogue** (ours-only extension, pinned by monotonicity +
+no-wrap + saturation assertions below). There is likewise no
+Apple output-bound query; the output sizing rule asserted in the
+climb is the documented header rule `n + n/8 + 4096`.
+
+Compat/query parity (bit-for-bit):
+
+| selector | ours enc scratch | Apple enc scratch | Apple dec scratch | ours dec scratch |
+|---|---|---|---|---|
+| 0xE00 | 323468 | 323468 | 65536 | 65536 (level-less) |
+| 0xE01 | 1372044 | 1372044 | 65536 | 65536 |
+| 0xE05 | 1388428 | 1388428 | 65536 | 65536 |
+| 0xE09 | 8728460 | 8728460 | 65536 | 65536 |
+| 0/1/5/9, 0xE02, -1 | 0 | 0 | 0 | 65536 (no selector arg) |
+
+`_ex` ours-only pins (workers 0/1/8 all checked; table shows w=0):
+monotonic non-decreasing over the brief sequence at every
+level/worker; saturates at exactly `SIZE_MAX/2` =
+9223372036854775807 for n ∈ {SIZE_MAX/2, SIZE_MAX-1, SIZE_MAX};
+never wraps to a small value (max over the sequence == the
+saturation value in all 12 level×worker series).
+
+| n | E00 | E01 | E05 | E09 |
+|---|---|---|---|---|
+| 0 | 4096 | 4096 | 4096 | 4096 |
+| 1 | 1407985 | 1416423 | 9373242 | 9980753 |
+| 65536 | 1407985 | 10273708 | 10273708 | 10273708 |
+| 2^31-1 | 2271228392 | 15850849379 | 25981751391 | 9609400341 |
+| 2^31 | 2271228394 | 15850849388 | 25981751404 | 9609400346 |
+| 2^32 | 4542382392 | 31665991870 | 51971672254 | 19209082087 |
+| 2^32+1 | 4542382393 | 31665991877 | 51971672265 | 19209082091 |
+| SIZE_MAX/2 | 9223372036854775807 | 9223372036854775807 | 9223372036854775807 | 9223372036854775807 |
+| SIZE_MAX-1 | 9223372036854775807 | 9223372036854775807 | 9223372036854775807 | 9223372036854775807 |
+| SIZE_MAX | 9223372036854775807 | 9223372036854775807 | 9223372036854775807 | 9223372036854775807 |
+
+(The identical E01/E05/E09 values at 65536 are the small-input
+keep-best max-of-levels term, not a copy defect.)
+
+Saturation decision: Apple has no n-input query, so there is no
+Apple saturation convention to match; ours saturates at
+`SIZE_MAX/2` (not `SIZE_MAX`, not 0) via the `lzm_sat_*` helpers.
+Pinned here + in `test_api_contract.c` (edge list extended to
+SIZE_MAX-1/SIZE_MAX) and now documented in `lzmesh.h`. No code
+change needed (incl. the `lzm_chunked_bound` `(n+chunk-1)` term:
+at n=SIZE_MAX the saturating staging term dominates and the
+result stays `SIZE_MAX/2` — verified empirically above).
+
+Expansion hill-climb: seeds = uniform random, alphabet-4 random,
+word text, periodic-64KiB+1% flips, zero/random blocks; mutations
+(byte flips, slice copies, run fills), keep-if-larger, 4005 evals
+per main-run cell; the six top-up cells ran at a 65s-per-invocation
+budget (260s wall total, ≤420s), truncated only by that budget at
+1337–4005 evals per cell (see note + `climb_top2.log`).
+Asserted every eval: `plen <= n + n/8 + 4096` (documented sizing
+rule). Result: **viol=0 on every eval**; the maximizer at every
+cell is uniform-random input at plen = n+6 (single RAW block +
+END; mutations never beat pure random, seedkind=0 everywhere);
+Apple plen on ours' best input equals ours exactly at every cell.
+
+| n | levels | ours_best | Apple best-input | plen/n |
+|---|---|---|---|---|
+| 262143 | E00/E01/E05/E09 | 262149 | 262149 | 1.00002 |
+| 262144 | E00/E01/E05/E09 | 262150 | 262150 | 1.00002 |
+| 262145 | E00/E01/E05/E09 | 262151 | 262151 | 1.00002 |
+| 2097151 | E00/E01/E05/E09 | 2097157 | 2097157 | 1.00000 |
+| 2097152 | E00/E01/E05/E09 | 2097158 | 2097158 | 1.00000 |
+| 2097153 | E00/E01/E05/E09 top-up | 2097159 | 2097159 | 1.00000 |
+
+Note: the first climb run (tip binary, heap caps >> plen) covered
+18/24 cells inside its 900s budget; a top-up on the final tree
+(`climb_top2.log`, seed 0xD5AA as main) covers the remaining 6
+cells — 2097152 E05/E09 (1768/2983 evals) and 2097153 E00/E01/E05/E09
+(4005/4005/1337/3553 evals) — all viol=0, seedkind=0, best n+6.
+The cap0 fix cannot affect climb plen (all climb calls use
+cap0=false capacities n+n/8+1MiB); census-subset plen identity
+(below) proves it.
+
+## Fix shipped (commit `34c98000b`)
+
+Zero `dst_capacity` returns 0 before workspace activation in
+`lzmesh_encode`, `lzmesh_encode_ex`, `lzmesh_encode_strict`
+(`port/src/lzmesh_enc.c`) and `lzmesh_decode`,
+`lzmesh_decode_strict` (`port/src/lzmesh_dec.c`). Return values
+unchanged (already 0); only the scratch side effect is removed,
+matching Apple (ret 0, buffer untouched). `port/include/lzmesh.h`
+documents the zero-cap rule, the DS_MAX gate decomposition, and
+`_ex` saturation. Regression pins: new `port/tests/unit/test_dsmax.c`
+(28 checks, incl. 6 cap0 checks that fail on tip) and the extended
+overflow-edge list in `port/tests/unit/test_api_contract.c`.
+No encoder/decoder byte changes for any nonzero-capacity call.
+No bound-term changes (no bound violation found).
+
+## Gates (final tree `34c98000b`)
+
+- Census-subset plen vs tip (`port_cli enc`, bench corpus):
+  **12/12 identical** (mixed-128k: 87874/32703/32703/32703;
+  text-256k: 138250/81816/79250/78734; zeros-64k: 79/27/27/27 for
+  e00/e01/e05/e09). Bound-only documentation + cap0-only code
+  change: zero plen drift, as required.
+- `make test` (root, `BUILDDIR` in scratch): **ROOT-TEST-GREEN**,
+  rc=0, 0 FAIL lines across the 70-file unit suite incl.
+  test_dsmax 28/28 and CLI smoke.
+- ASan+UBSan spot: `test_dsmax` rebuilt with
+  `-fsanitize=address,undefined -fno-sanitize-recover=all`
+  (lib sources in-binary): **28/28 pass, rc=0, no reports**.
+- Matrix diff tip→final (probe rerun): exactly 2 rows change
+  (enc/dec scrXdst_zero: 176 scratch-carve writes → 0), all other
+  139 rows identical.
 
 ## Files changed
 
-- `port/src/lzmesh_enc.c` only:
-  `62de0d8fe` span gate, `c8f0b86c1` small keep-best + query bump,
-  `13a14a324` e05 near-raw keep-best, `cd1f52b85` 20KiB floor.
-- No decoder/API/test/pin changes. Scratch harness/results under
-  `.../parsegap/tmp-api-tmp/work/` (`corpus23/`, `tokdump*`, `firstdiff.py`,
-  `parse_blocks.py`, `results`: repro23/v6_23/v7_23, census_*, ABBA logs).
+- `port/src/lzmesh_enc.c`, `port/src/lzmesh_dec.c`: cap0 early
+  returns (5 entries).
+- `port/include/lzmesh.h`: zero-cap rule, DS_MAX decomposition,
+  `_ex` saturation docs.
+- `port/tests/unit/test_dsmax.c` (new), `port/tests/unit/test_api_contract.c`
+  (edge list).
+- This `REPORT.md`. Probe/harness/results stay in scratch
+  (`work/matrix.tsv`, `matrix2.tsv`, `bounds.txt`, `climb.log`,
+  `climb_top.log`, `climb_top2.log`, `dsmax_probe.c`).
 
-PARSEGAPDONE viols=23->15 fixes=span+smallkb+kbzip gates=census2-0/maketest/ASan/perf+1.3%
+DSMAXDONE item2=parity24/24 item11=parity+cap0fix item12=boundparity+climb0viol gates=census12/12+maketest+ASan
