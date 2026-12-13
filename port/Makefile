@@ -70,7 +70,10 @@ full: port_cli
 # e00-vector fixtures resolve under tests/unit/vectors/.
 UNIT_SRC := $(wildcard tests/unit/test_*.c)
 UNIT_BIN := $(UNIT_SRC:.c=)
-unit: $(LIB) $(UNIT_BIN)
+# port_cli is a prerequisite: test_m19_cli_cap Part B needs ./port_cli
+# in this cwd and fails loud without it (audit: root `make test` used
+# to skip those 9 asserts green); building it here self-provides.
+unit: $(LIB) port_cli $(UNIT_BIN)
 	set -e; for t in $(UNIT_BIN); do ./$$t; done
 
 tests/unit/test_%: tests/unit/test_%.c $(LIB)

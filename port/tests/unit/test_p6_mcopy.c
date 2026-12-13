@@ -145,23 +145,29 @@ static int mc_guard(uint32_t d, size_t n, int fn)
 	uint8_t *ref;
 	size_t w, i, fails0;
 	char detail[128];
-	if (ps < 4096)
-		return 0;
+	if (ps < 4096) {
+		t_fail("mcopy-guard", "pagesize probe failed");
+		return 1;
+	}
 	two = (uint8_t *)mmap(NULL, (size_t)2 * (size_t)ps,
 			       PROT_READ | PROT_WRITE,
 			       MAP_PRIVATE | MAP_ANON, -1, 0);
-	if (two == MAP_FAILED)
-		return 0;
+	if (two == MAP_FAILED) {
+		t_fail("mcopy-guard", "mmap failed");
+		return 1;
+	}
 	if (mprotect(two + ps, (size_t)ps, PROT_NONE) != 0) {
+		t_fail("mcopy-guard", "mprotect failed");
 		munmap(two, (size_t)2 * (size_t)ps);
-		return 0;
+		return 1;
 	}
 	/* w+n == ps (end at edge); w-d >= 64 (headroom for history). */
 	w = (size_t)ps - n;
 	dst = two;
 	if (w < (size_t)d + (size_t)64) {
+		t_fail("mcopy-guard", "probe geometry does not fit page");
 		munmap(two, (size_t)2 * (size_t)ps);
-		return 0;
+		return 1;
 	}
 	for (i = w - (size_t)d; i < w; i++)
 		dst[i] = (uint8_t)(i & 0xFFu);
@@ -173,9 +179,10 @@ static int mc_guard(uint32_t d, size_t n, int fn)
 	/* Value-verify vs forward-loop truth on a malloc mirror. */
 	ref = (uint8_t *)malloc(w + n);
 	if (ref == NULL) {
+		t_fail("mcopy-guard", "oom mirror");
 		mprotect(two + ps, (size_t)ps, PROT_READ | PROT_WRITE);
 		munmap(two, (size_t)2 * (size_t)ps);
-		return 0;
+		return 1;
 	}
 	for (i = w - (size_t)d; i < w; i++)
 		ref[i] = (uint8_t)(i & 0xFFu);

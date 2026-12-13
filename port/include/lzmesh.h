@@ -2,14 +2,15 @@
 /*
  * lzmesh.h — public API of the standalone clean-room LZMESH port.
  *
- * STUB: declarations only. No bodies, no constants, no internals.
- * Implementer lanes provide definitions from the final spec prose.
+ * Declarations only (no bodies or internals here); definitions are
+ * in src/lzmesh_enc.c and src/lzmesh_dec.c.
  *
  * Shape mirrors Apple's public libcompression *buffer* API
  * (compression_encode_buffer / compression_decode_buffer /
  * compression_{encode,decode}_scratch_buffer_size), simplified where the
  * spec settles behaviour:
- *   - buffer API only; no streaming path exists in the format;
+ *   - buffer-framed format; the streaming encode below emits the
+ *     same framing incrementally (decode stays buffer-only);
  *   - encode takes a level (0xE00/0xE01/0xE05/0xE09, full-form only);
  *     decode takes no selector — one decoder handles all levels;
  *   - a decoded-size walker is part of the API so callers cannot
@@ -31,14 +32,16 @@
 #include <stdint.h>
 
 /*
- * Release version 1.0.5 (2026-11-15): review-pass robustness
- * patch over 1.0.4. Decoder no longer refuses valid streams
- * (Q1 lane-head gate removed); L1 exact-end lit-HUF multitok
- * stream fixed (was undecodable); encode no longer returns 0
- * on valid input (R12 fold decline + RAW last resort); one
- * 1-byte source over-read closed. Every previously-gated
- * cell is byte-identical (full/holdout green, same 5 fresh +
- * 46 XL + 143 WA residuals, waraw 672/672).
+ * Release version 1.0.6 (2026-12-11): gate pivot plus RAM
+ * minimization, MT stitch, cleanliness passes and census-v2
+ * size fixes over 1.0.5 (2026-11-15, review-pass robustness:
+ * Q1 gate removed, L1 exact-end lit-HUF fix, encode never 0
+ * on valid input via RAW last resort, one 1-byte over-read
+ * closed). Byte-identity with Apple is no longer the release
+ * gate: gates are (1) encoded size <= Apple per input/level
+ * and (2) identical extraction under both decoders. Adds the
+ * caller-scratch exact-size and strict APIs and the
+ * bounded-window streaming encode documented below.
  */
 #define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
@@ -47,7 +50,7 @@
 
 /*
  * Migration prefix (B4): compile with -DLZMESH_API_PREFIX=<pfx> (e.g.
- * ak_) to rename all five public symbols (ak_lzmesh_encode, ...),
+ * ak_) to rename all public symbols (ak_lzmesh_encode, ...),
  * so this library links beside another LZMESH implementation during
  * migration. Both the library sources and consumers rename through
  * this header; default names are unchanged when undefined.
@@ -85,6 +88,8 @@
     LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_error)
 #define lzmesh_stream_encode_done \
     LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_done)
+#define lzmesh_stream_ctx_t \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_ctx_t)
 #endif
 
 /*
@@ -103,10 +108,13 @@
  * the output size there). Size dst at src_size + src_size/8 + 4096 for
  * capacity-independent bytes. With dst_capacity >= src_size + 6 (one
  * RAW block + END) a valid call never returns 0: if the compressed
- * form does not fit its working room, the RAW form is returned.
+ * form does not fit its working room, the RAW form is returned
+ * (a chunked decline at such a capacity falls back to the
+ * whole-stream encode, which carries the same last resort).
  * src_size above 0x7FFFFFFF is not encodable (returns 0).
- * Parallel chunked encode (PERFMT2): inputs >= 8MiB are encoded as
- * independent chunks in parallel (chunk 0 stock whole-stream
+ * Parallel chunked encode (PERFMT2): inputs >= 8MiB may be encoded
+ * as independent chunks in parallel (geometry/content classes
+ * routed whole-stream keep the whole-stream form; chunk 0 stock whole-stream
  * semantics, later chunks non-first with dictionary priming;
  * geometry derived only from input size/level/content scan).
  * Output bytes are identical regardless of worker/thread count.
@@ -235,6 +243,11 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
  * If dst_capacity is smaller than the decoded size, returns dst_capacity
  * with a correct prefix and NO error signal — size the destination with
  * lzmesh_decoded_size() first.
+ * Entry gate: src_size or dst_capacity above 0x7FFFFFFF returns
+ * 0 before dst is touched, so a stream whose total decoded size
+ * exceeds that bound (only producible via the streaming encode)
+ * cannot be buffer-decoded in one call; lzmesh_decoded_size()
+ * still walks and reports such totals.
  */
 size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
@@ -270,7 +283,8 @@ size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
  * the retained history tail, prime capped exactly as the MT
  * chunked driver caps it), END stripped per segment and one
  * final END at finish, so the emitted stream decodes with
- * lzmesh_decode and with Apple's decoder. Output may exceed
+ * lzmesh_decode (subject to its 0x7FFFFFFF entry gate) and
+ * with Apple's decoder. Output may exceed
  * the whole-stream encode (and Apple's) on inputs whose
  * repeats fall beyond the retained window (far-repeat pool /
  * long-period shapes): W is the size/retention knob, and the
