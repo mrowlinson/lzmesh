@@ -580,6 +580,11 @@ static void lzm_ws_clear_borrowed(void) {
 #define LZMESH_MT_E00_STEP (size_t)62448u
 static _Thread_local int lzmesh_mt_nonfirst = 0;
 static _Thread_local size_t lzmesh_mt_prime_len = 0;
+/* R2-6: set only by the streaming segment encoder around non-first
+ * segment builds. Gates span-sized finder tables + sampled prime
+ * inserts for primes beyond the MT driver's cap (buffer chunked,
+ * stitch and whole-stream builds never set it: bytes unchanged). */
+static _Thread_local int lzmesh_stream_prime_fast = 0;
 /* RAMTOKWORker: set only by the chunked driver (lzmesh_mt_encode_one)
  * for the duration of one chunk build on this thread. Gates the
  * chunk-local sampled toks presize in lzmesh_u37_build; ST whole-stream
@@ -5558,11 +5563,12 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
  * buffer (prime bytes sit immediately before seg[0], exactly
  * the MT chunk driver's virtual-[src-prime,...] layout).
  * Segment geometry: S = clamp(W/2 snapped up to 256KiB,
- * 256KiB, 4MiB); prime = min(hist_len, mt_prime_cap(bare,S))
- * (the driver's cap, incl. its env mirrors). Segment 0 is
- * stock whole-segment; later segments mirror
- * lzmesh_mt_encode_one's non-first branch verbatim (TLS
- * nonfirst/prime_len, u37_build_xq / e00 emit, RAW on 0).
+ * 256KiB, 4MiB); prime = hist_len (full retained window, R2-6;
+ * e00 keeps the driver cap). Segment 0 is stock
+ * whole-segment; later segments mirror lzmesh_mt_encode_one's
+ * non-first branch (TLS nonfirst/prime_len, u37_build_xq /
+ * e00 emit, RAW on 0) plus segment-local keep-best/loose-span
+ * parity legs (see lzm_stream_encode_segment).
  * Segment staging capacity is the driver's cap0(S); its
  * attempt-0 argument (cap0 >= raw bound, RAW last resort)
  * makes a 0 here an internal error, never a silent retry. */
@@ -5711,8 +5717,21 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
     size_t w = 0u;
     size_t prime = 0u;
     if (c->seg_index != 0u) {
-        size_t pmax = lzmesh_mt_prime_cap(c->level_bare, c->seg_size);
-        prime = c->hist_len < pmax ? c->hist_len : pmax;
+        /* R2-6 route parity: prime with the full retained window
+         * (hist_len <= window by construction), not the MT driver's
+         * chunk-relative cap. The window is the caller's stated
+         * reach knob: repeats at lag <= window + seg offset are
+         * primed (finder survival via span-sized tables + sampled
+         * prime inserts, see lzmesh_stream_prime_fast). Repeats
+         * beyond the window still lose, as documented. */
+        prime = c->hist_len;
+        if (c->level_bare == 0) { /* e00 emit has no finder: keep the
+                                   * driver cap so the far-loss reach
+                                   * estimate stays honest */
+            size_t pmax0 = lzmesh_mt_prime_cap(0, c->seg_size);
+            if (prime > pmax0)
+                prime = pmax0;
+        }
     }
     /* RAMAPI far-loss scan (flag-gated): sample every 16th
      * global position; a hit is "far" when its latest previous
@@ -5758,8 +5777,25 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
         w = lzmesh_encode_whole(c->stage, c->stage_cap, c->seg,
                                 c->seg_len, NULL, (int)c->level_full);
     } else {
+        /* R2-6 segment route parity (seg0 already gets it via
+         * encode_whole): loose-span TLS for seg-local <2MiB e01
+         * (encode_whole gate mirrored on the segment), and
+         * keep-best candidate legs (other levels' non-first builds)
+         * under the same size/plen bands as encode_whole's small /
+         * near-raw / run / pool legs, applied segment-locally.
+         * Strictly smaller candidate bytes win; declines keep the
+         * stock segment bytes. Buffer routes are untouched. */
+        int seg_periodic = (c->level_bare != 0
+                            && c->seg_len >= (20u << 10))
+            ? lzmesh_mt_periodic(c->seg, c->seg_len) : 0;
+        int saved_span_loose_s = lzmesh_span_loose;
+        uint8_t *seg_tmp = NULL;
         lzmesh_mt_nonfirst = 1;
         lzmesh_mt_prime_len = prime;
+        lzmesh_stream_prime_fast = 1;
+        if (c->level_bare == 1 && c->seg_len >= 2u
+            && c->seg_len < (size_t)(2u << 20) && !seg_periodic)
+            lzmesh_span_loose = 1;
         if (c->level_bare == 0)
             w = lzmesh_mt_e00_emit(c->stage, c->stage_cap, c->seg,
                                    c->seg_len);
@@ -5768,8 +5804,55 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
                                     c->stage_cap, c->level_bare);
         if (w == 0u)
             w = p14_raw_emit(c->stage, c->stage_cap, c->seg, c->seg_len);
+        if (w != 0u && c->level_bare != 0 && !seg_periodic
+            && c->seg_len >= (20u << 10)) {
+            static const int seg_kb_lv[3] = { 1, 5, 9 };
+            int seg_try9 = 0, seg_try_other = 0;
+            seg_tmp = (uint8_t *)malloc(c->stage_cap);
+            if (seg_tmp != NULL) {
+                int ci2;
+                if (c->seg_len < (256u << 10))
+                    seg_try_other = 1; /* small-input keep-best band */
+                if (c->level_bare == 5 && c->seg_len >= (256u << 10)) {
+                    if ((c->seg_len < (size_t)(2u << 20)
+                        && w > c->seg_len - (c->seg_len >> 3)
+                                 - (c->seg_len / 40u))
+                        || w > c->seg_len)
+                        seg_try9 = 1; /* near-raw band; RAW-declined seg
+                                       * mirrors the cls=8 e05 leg (stock
+                                       * e05 parse can miss a far donor the
+                                       * e09 parse takes) at any seg size */
+                    if (lzmesh_mt_run_probe(c->seg, c->seg_len) >= 1)
+                        seg_try9 = 1; /* run-probe band */
+                }
+                if (c->seg_len >= (size_t)(2u << 20)) {
+                    int ps2 = 0, pw2 = 0;
+                    (void)lzmesh_mt_pool_sig(c->seg, c->seg_len, &ps2, &pw2);
+                    if (pw2)
+                        seg_try_other = 1; /* pool keep-best band */
+                }
+                for (ci2 = 0; ci2 < 3; ci2++) {
+                    size_t wc2;
+                    if (seg_kb_lv[ci2] == c->level_bare)
+                        continue;
+                    if (seg_kb_lv[ci2] == 9 && !seg_try9 && !seg_try_other)
+                        continue;
+                    if (seg_kb_lv[ci2] != 9 && !seg_try_other)
+                        continue;
+                    wc2 = lzmesh_u37_build_xq(c->seg, c->seg_len, seg_tmp,
+                                              c->stage_cap, seg_kb_lv[ci2]);
+                    if (wc2 != 0u && wc2 < w) {
+                        memcpy(c->stage, seg_tmp, wc2);
+                        w = wc2;
+                    }
+                }
+            }
+        }
+        lzmesh_span_loose = saved_span_loose_s;
+        lzmesh_stream_prime_fast = 0;
         lzmesh_mt_nonfirst = 0;
         lzmesh_mt_prime_len = 0u;
+        free(seg_tmp);
     }
     if (w == 0u || w > c->stage_cap
         || c->stage[w - 1u] != (uint8_t)LZMESH_U1_TAG_END)
@@ -5787,8 +5870,13 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
             size_t nh = hl + sl;
             if (nh > W) {
                 size_t drop = nh - W;
-                memmove(c->hist + (W - hl + drop - sl), c->hist + W - hl,
-                        hl - drop);
+                /* Keep the NEWEST hl-drop history bytes (skip the
+                 * oldest drop): source starts drop bytes into the
+                 * right-aligned valid region. (R2-6: full-window
+                 * prime reads the whole region; the old source
+                 * offset kept stale oldest bytes in [0, W-sl).) */
+                memmove(c->hist + (W - hl + drop - sl),
+                        c->hist + W - hl + drop, hl - drop);
                 memcpy(c->hist + W - sl, c->seg, sl);
                 c->hist_len = W;
             } else {
@@ -21831,10 +21919,16 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
     }
-    /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
+    /* PERFMT2 prime: insert-only preceding bytes (see parse_L5).
+       R2-6: streaming primes beyond the MT cap insert every 16th
+       position (distant-donor slot survival beats full inserts
+       into span-sized tables; entry store at prime is separate). */
     if (prime != 0u) {
         size_t pp;
         for (pp = 0u; pp < prime; pp++) {
+            if (lzmesh_stream_prime_fast && prime > (size_t)(256u << 10)
+                && pp + (size_t)(256u << 10) < prime && (pp & 15u) != 0u)
+                continue; /* distant prime sampled; recent 256KiB full */
             if (level == 1)
                 lzmesh_s2_mx_link(head, prev, src, size, pp, hb);
             else
@@ -23232,8 +23326,12 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
      * chunk-byte0 analog of the stock pos0 store. No emission. */
     if (prime != 0u) {
         size_t pp;
-        for (pp = 0u; pp < prime; pp++)
+        for (pp = 0u; pp < prime; pp++) {
+            if (lzmesh_stream_prime_fast && prime > (size_t)(256u << 10)
+                && pp + (size_t)(256u << 10) < prime && (pp & 15u) != 0u)
+                continue;
             lzmesh_u37_g6_store(big, small, src, size, pp, hb);
+        }
     }
     /* H1: pos0 init-stored (B0b 18/18 take with no prior match). */
     lzmesh_u37_g6_store(big, small, src, size, prime, hb);
@@ -37850,7 +37948,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * size/7+16384 formula from the helper verbatim. */
     tokcap_cur = lzmesh_tok_presize(src, size, level);
     if (level == 1) { /* S2: MX-slot chains (head 2^hb + prev n); S4: 32B bases */
-        hb = lzmesh_u2_hash_bits(size, level);
+        /* R2-6: streaming primed builds size finder tables by the
+         * virtual span (prime+seg), not the segment alone. */
+        hb = lzmesh_u2_hash_bits(lzmesh_stream_prime_fast ? mt_psize : size, level);
         head = (int32_t *)lzmesh_s4_alloc32(&head_raw,
             ((size_t)1u << hb) * sizeof *head);
         if (prev_masked
@@ -37886,7 +37986,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 prev_span * sizeof *prev);
         }
     } else { /* G6: hashed single-slot cascade tables (L5/L9) */
-        hb = lzmesh_u2_hash_bits(size, level);
+        hb = lzmesh_u2_hash_bits(lzmesh_stream_prime_fast ? mt_psize : size, level);
         /* FIX5/XQUAL hb21 arm removed: stock geometry only
          * (exactall-wraw4 census in lzmesh_u37_build_xq). */
         big = (uint32_t *)lzmesh_s4_alloc32(&big_raw,
@@ -41805,10 +41905,14 @@ static size_t lzmesh_u37_parse_w(const uint8_t *src, size_t size,
         memset(small, 0xFF,
                (size_t)LZMESH_U2_H3SIZE * sizeof *small);
     }
-    /* PERFMT2 prime: insert-only preceding bytes (see parse_L5). */
+    /* PERFMT2 prime: insert-only preceding bytes (see parse_L5).
+       R2-6 sampled streaming prime inserts: see lzmesh_u37_parse. */
     if (prime != 0u) {
         size_t pp;
         for (pp = 0u; pp < prime; pp++) {
+            if (lzmesh_stream_prime_fast && prime > (size_t)(256u << 10)
+                && pp + (size_t)(256u << 10) < prime && (pp & 15u) != 0u)
+                continue; /* distant prime sampled; recent 256KiB full */
             if (level == 1)
                 lzmesh_s2_mx_link_w(head, prev, src, size, pp, hb);
             else

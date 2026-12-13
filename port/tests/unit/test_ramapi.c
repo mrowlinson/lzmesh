@@ -539,9 +539,48 @@ static void t_stream_pending(void) {
     free(buf); free(src);
 }
 
-/* Header: effective reach saturates at segment+prime <= ~8MiB,
- * so W above that does not keep improving size. Segment and
- * prime caps make W=8MiB and W=32MiB byte-identical. */
+/* R2-6: full-window prime (prime = retained history, reach =
+ * W+S). A far donor at lag 8MiB+4KiB must be captured at W=8MiB
+ * (stream size beats RAW by ~the copy length) and the stream
+ * must roundtrip byte-exactly (pins the history-roll newest-bytes
+ * fix: full-window prime reads the whole history region). */
+static void t_stream_farprime(void) {
+    const size_t n = 16777216u;
+    uint8_t *src = gen(1, n, 0, 0xFA9u); /* random fill */
+    uint8_t *dec = (uint8_t *)malloc(n);
+    size_t olen = 0;
+    int err = 0;
+    uint8_t *so;
+    CHECK(src && dec, "farprime alloc");
+    if (!src || !dec) { free(src); free(dec); return; }
+    memcpy(src + 8392704u, src, 32768u); /* donor copy at 8MiB+4KiB */
+    so = stream_all(src, n, 0xE09, 8388608u, 0, 4096u, 1u << 20,
+                    &olen, &err);
+    CHECK(so != NULL, "farprime W8 e09 err=%d", err);
+    if (so) {
+        size_t dn = lzmesh_decode(dec, n, so, olen, NULL);
+        CHECK(dn == n && !memcmp(dec, src, n),
+              "farprime rt e09 dn=%zu olen=%zu", dn, olen);
+        CHECK(olen + 16000u < n, "farprime copy captured olen=%zu", olen);
+        free(so);
+    }
+    so = stream_all(src, n, 0xE05, 8388608u, 0, 4096u, 1u << 20,
+                    &olen, &err);
+    CHECK(so != NULL, "farprime W8 e05 err=%d", err);
+    if (so) {
+        size_t dn = lzmesh_decode(dec, n, so, olen, NULL);
+        CHECK(dn == n && !memcmp(dec, src, n),
+              "farprime rt e05 dn=%zu olen=%zu", dn, olen);
+        CHECK(olen + 16000u < n, "farprime copy captured e05 olen=%zu", olen);
+        free(so);
+    }
+    free(src); free(dec);
+}
+
+/* Header (pre-R2-6): effective reach saturated at
+ * segment+prime <= ~8MiB, so W=8MiB and W=32MiB were
+ * byte-identical on this lag-8MiB shape. Still identical now
+ * (both prime the full 8MiB history at the copy segment). */
 static void t_stream_saturation(void) {
     const size_t n = 10485760u;
     uint8_t *src = gen(2, n, 8388608u, 0x5A7u);
@@ -574,6 +613,7 @@ int main(void) {
     t_stream_args();
     t_stream_refusal();
     t_stream_pending();
+    t_stream_farprime();
     t_stream_saturation();
     printf("ramapi: %d pass %d fail\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
