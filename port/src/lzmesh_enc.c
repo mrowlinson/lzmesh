@@ -619,6 +619,32 @@ static inline size_t lzmesh_span_min(void) {
     return lzmesh_span_loose ? (size_t)LZMESH_RAM9_SPAN_MIN_LOOSE
                              : (size_t)LZMESH_RAM9_SPAN_MIN;
 }
+/* FIXFIB: dense small-alphabet gate for the oldest-same-head h1
+ * span keep (i5_span sites below). Set once per stock parse
+ * (lzmesh_u37_parse entry, level 9 only); read once per span call.
+ * Strided probes (4096 over the input) seeing <=8 distinct bytes
+ * mark the Fibonacci/Thue-Morse/de-Bruijn-cycle/zero/tiny-period
+ * class, where nearest-donor overwrite destroys long matches;
+ * runs (random run bytes), words/pool/longrep text (~30 probe
+ * symbols), sparse/mixed/inc (>>8) stay on tip span stores. */
+static _Thread_local int lzmesh_span_oldest_ok = 0;
+static int lzmesh_fixfib_small_alphabet(const uint8_t *src, size_t size) {
+    uint8_t seen[256];
+    unsigned nd = 0u;
+    size_t step, i;
+    memset(seen, 0, sizeof seen);
+    step = size / 4096u;
+    if (step < 1u)
+        step = 1u;
+    for (i = step / 2u; i < size; i += step) {
+        if (seen[src[i]] == 0u) {
+            seen[src[i]] = 1u;
+            if (++nd > 8u)
+                return 0;
+        }
+    }
+    return 1;
+}
 
 /* Boundary level dispatch: plain cmp on FULL-form per S1.3/Q20 (entry
  * matches full-form; bare lives below the strip point per S5.3 /
@@ -4274,6 +4300,21 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
             return n;
         }
     }
+    /* FIXFIB: coprime-lag self-similar class at e09 (Fibonacci-word:
+     * sampled lags span coprime Fibonacci distances, mean 984 < 986
+     * so the level-9 long-period verdict above declines, gcd==1).
+     * Chunked e09 loses the long matches (176389B vs whole 33680B
+     * == Apple at 16MiB); routed whole matches the e05 cls=2 route
+     * (dispatch stitch legs are level!=9-only, so e09 stays whole).
+     * Placed after the pool-signature leg: fragment pools (gcd =
+     * tile period >= 2, cls=7/9 above) keep their routes. */
+    if (level_bare == 9 && mean_pm_out != NULL && gcd_out != NULL
+        && *mean_pm_out >= 960u && *mean_pm_out < 995u
+        && *gcd_out == 1u) {
+        if (cls_out != NULL)
+            *cls_out = 2;
+        return n;
+    }
     chunk = n / 32u;
     if (chunk < cmin)
         chunk = cmin;
@@ -4741,14 +4782,14 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
                     stitch_want = 1; /* READJ12: run-heavy -> stitch */
                 else if (cls == 2 && level_bare != 9
                          && mean_pm >= 850u && mean_pm < 995u
-                         && gcd_d <= 4096u)
-                    /* HELDOUT: first clause (mean 960-995, gcd<1MiB)
-                     * dropped: splice-damaged 64KiB-period tile
-                     * (mean989 gcd65536) stitch-merged +65581 over
-                     * Apple while whole ==Apple; noisy-tile beds
-                     * show stitch winning only at gcd<=4096 (P4096
-                     * -1084B) and losing at P65536 (+590B). Whole
-                     * fallback is size-safe on every bed cell. */
+                         && gcd_d >= 2u && gcd_d <= 4096u)
+                    /* HELDOUT+FIXFIB composed: first clause (mean
+                     * 960-995, gcd<1MiB) dropped (heldout: splice tile
+                     * stitch +65581 over Apple, whole ==Apple; stitch
+                     * wins only at gcd<=4096). gcd>=2 (fixfib:
+                     * coprime-lag fib class gcd==1 stitch 5x Apple at
+                     * e05; whole ==Apple). Pool tiles/runs keep legs
+                     * (gcd = tile period / run lag >= 2). */
                     stitch_want = 1;
             }
             if (lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u)
@@ -19921,7 +19962,7 @@ static inline __attribute__((always_inline)) void
 lzmesh_i5_span_main8_loop(const uint8_t *src, uint32_t *big,
                      uint32_t *small, size_t i0, size_t e8,
                      unsigned hb, const uint64_t *i5v,
-                     const int rule5c, const int legBc, const int h3gatedr,
+                     const int rule5c, const int oldest_, const int legBc, const int h3gatedr,
                      const int end1skipc, uint32_t tdist_, size_t tlen_,
                      size_t tlo_, size_t end_, size_t size_,
                      const uint64_t *i5m_) {
@@ -19964,6 +20005,21 @@ lzmesh_i5_span_main8_loop(const uint8_t *src, uint32_t *big,
                             && (size_t)occ != j)
                             skip1 = !lzmesh_a9_eq7w(src, size_, occ, j, w8);
                     }
+                    /* FIXFIB: at >=2MiB keep the oldest same-head h1
+                     * donor in span stores (skip when occupant head
+                     * equals). Nearest-donor overwrite on dense
+                     * small-alphabet repeats (Fibonacci-word class)
+                     * poisoned every later query (e09 output 10x);
+                     * oldest same-head donor extends longest there.
+                     * Combined with rule5 above (skip on differing
+                     * head) the span h1 store claims empty slots
+                     * only at >=2MiB; landing stores unchanged. */
+                    if (!skip1 && oldest_) {
+                        uint32_t occ = big[s];
+                        if (occ != LZMESH_U2_EMPTY && (size_t)occ < size_
+                            && lzmesh_a9_eq7w(src, size_, occ, j, w8))
+                            skip1 = 1;
+                    }
                     if (!skip1)
                         big[s] = (uint32_t)j;
                 }
@@ -20003,6 +20059,21 @@ lzmesh_i5_span_main8_loop(const uint8_t *src, uint32_t *big,
                             && (size_t)occ != j)
                             skip1 = !lzmesh_a9_eq7w(src, size_, occ, j, w8);
                     }
+                    /* FIXFIB: at >=2MiB keep the oldest same-head h1
+                     * donor in span stores (skip when occupant head
+                     * equals). Nearest-donor overwrite on dense
+                     * small-alphabet repeats (Fibonacci-word class)
+                     * poisoned every later query (e09 output 10x);
+                     * oldest same-head donor extends longest there.
+                     * Combined with rule5 above (skip on differing
+                     * head) the span h1 store claims empty slots
+                     * only at >=2MiB; landing stores unchanged. */
+                    if (!skip1 && oldest_) {
+                        uint32_t occ = big[s];
+                        if (occ != LZMESH_U2_EMPTY && (size_t)occ < size_
+                            && lzmesh_a9_eq7w(src, size_, occ, j, w8))
+                            skip1 = 1;
+                    }
                     if (!skip1)
                         big[s] = (uint32_t)j;
                 }
@@ -20038,6 +20109,12 @@ lzmesh_i5_span_main8_loop(const uint8_t *src, uint32_t *big,
                         && (size_t)occ != i)
                         skip1 = !lzmesh_a9_eq7w(src, size_, occ, i, w8);
                 }
+                if (!skip1 && oldest_) {
+                    uint32_t occ = big[s];
+                    if (occ != LZMESH_U2_EMPTY && (size_t)occ < size_
+                        && lzmesh_a9_eq7w(src, size_, occ, i, w8))
+                        skip1 = 1;
+                }
                 if (!skip1)
                     big[s] = (uint32_t)i;
             }
@@ -20060,7 +20137,10 @@ lzmesh_i5_span_main8(const uint8_t *src, uint32_t *big,
     const int end1skip = rule5 ? lzmesh_a9_end1skip(src, size_, end_) : 0;
     const int h3gated = (legB || end1skip) ? 1 : 0;
     lzmesh_i5_span_main8_loop(src, big, small, i0, e8, hb, i5v,
-                              rule5, legB, h3gated, end1skip, tdist_,
+                              rule5,
+                              (lzmesh_span_oldest_ok
+                               && size_ >= (size_t)(2u << 20)) ? 1 : 0,
+                              legB, h3gated, end1skip, tdist_,
                               tlen_, tlo_, end_, size_, i5m_);
 }
 
@@ -20083,6 +20163,7 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
     size_t i;
     /* R5-QBR: hoist loop-invariant run-gate out of the span loop. */
     int qbr_run = ((md->run) & 2) ? 1 : 0;
+    const int span_oldest = lzmesh_span_oldest_ok; /* FIXFIB gate */
     /* R6-T9: trace-split + size-split. Trace arm = stock verbatim.
      * Clean arm: main [span_lo,gm) gateless (i+7<=size proven), tail
      * [gm,end) size-gated; stores + run-gate verbatim in both. */
@@ -20157,7 +20238,14 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
             if (md->h1) {
                 uint32_t s1 =
                     lzmesh_u2_h1(w8 & 0xFFFFFFFFFFFFFFull, hb);
-                big[s1] = (uint32_t)i;
+                /* FIXFIB: same oldest-same-head h1 keep as main8. */
+                if (size >= (size_t)(2u << 20) && span_oldest) {
+                    uint32_t occ = big[s1];
+                    if (!(occ != LZMESH_U2_EMPTY && (size_t)occ < size
+                          && lzmesh_a9_eq7w(src, size, occ, i, w8)))
+                        big[s1] = (uint32_t)i;
+                } else
+                    big[s1] = (uint32_t)i;
             }
         }
         for (i = gm; i < end; i++) {
@@ -20176,7 +20264,14 @@ lzmesh_i5_span(uint32_t *big, uint32_t *small,
                 if (md->h1 && i + 7u <= size) {
                     uint32_t s1 =
                         lzmesh_u2_h1(lzmesh_u2_load_n(src + i, 7u), hb);
-                    big[s1] = (uint32_t)i;
+                    /* FIXFIB: same oldest-same-head h1 keep as main8. */
+                    if (size >= (size_t)(2u << 20) && span_oldest) {
+                        uint32_t occ = big[s1];
+                        if (!(occ != LZMESH_U2_EMPTY && (size_t)occ + 7u <= size
+                              && lzmesh_u2_head_eq(src + occ, src + i, 7u)))
+                            big[s1] = (uint32_t)i;
+                    } else
+                        big[s1] = (uint32_t)i;
                 }
             }
         }
@@ -21388,6 +21483,11 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
      * assume it). Callers already cap; refuse oversize up front. */
     if (size > (size_t)LZMESH_U1_DS_MAX)
         return 0;
+    /* FIXFIB: oldest-same-head span gate for this parse (level 9,
+     * >=2MiB, dense small alphabet; see helper at lzmesh_span_min). */
+    lzmesh_span_oldest_ok = (level == 9
+        && size >= (size_t)(2u << 20)
+        && lzmesh_fixfib_small_alphabet(src, size)) ? 1 : 0;
     uint32_t recent[4];
     size_t pos = prime + 1u, ntok = 0u, ins = prime + 1u;
     size_t last_m = 0u, last_end = 0u; /* I3: most recent take span */
