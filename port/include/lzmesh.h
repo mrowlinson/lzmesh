@@ -103,10 +103,13 @@
  * level yields identical bytes on every run.
  * Capacity: the encoder may need working room in dst beyond the bytes
  * it finally returns, so a capacity equal to the eventual output size
- * can still return 0 (edges sweep: even one byte past the output
- * size returned 0 on 10 of 51 cells; Apple's buffer encoder returns
- * the output size there). Size dst at src_size + src_size/8 + 4096 for
- * capacity-independent bytes. With dst_capacity >= src_size + 6 (one
+ * could historically return 0 or a different fallback form. Below
+ * the bound (src_size + src_size/8 + 4096) a tight call now retries
+ * once at the bound and returns the capacity-independent bytes
+ * whenever they fit the capacity (R3-3); otherwise the inner result
+ * stands (0, or a documented fallback form below). Size dst at
+ * src_size + src_size/8 + 4096 for capacity-independent bytes
+ * without the retry. With dst_capacity >= src_size + 6 (one
  * RAW block + END) a valid call never returns 0: if the compressed
  * form does not fit its working room, the RAW form is returned
  * (a chunked decline at such a capacity falls back to the

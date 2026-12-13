@@ -5011,7 +5011,8 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
  * geometry is worker-independent, so bytes are identical for any
  * cap). The caller scratch is handled by the public wrappers via
  * the workspace allocator; encode_whole ignores its scratch arg. */
-static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
+static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
+                     size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      int level, int workers_cap) {
     size_t chunk = 0u;
@@ -5419,6 +5420,49 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
     }
 }
 
+/* R3-3 capacity invariance (invariance lane): below the
+ * capacity-independent bound (src + src/8 + 4096) the inner
+ * dispatch can decline its canonical form for working room and
+ * either return 0 (fib e09 at cap==plen) or succeed with a
+ * different, smaller fallback form (u36m/e00-form bytes on
+ * alpha-class inputs at cap==plen) — decision paths must not
+ * depend on the tight capacity. When the capacity is tight,
+ * re-encode once at the bound into a scratch tmp and, iff the
+ * canonical bytes fit dst_capacity, return them; otherwise keep
+ * the inner result (0, or a documented cap-dependent fallback
+ * such as the chunked-decline whole form at cap >= n+6 whose
+ * canonical chunked total exceeds the capacity). At ample
+ * capacity this is a no-op. Bound-capacity bytes are unchanged
+ * by construction (the tmp encode IS the bound encode). Under a
+ * strict workspace a tmp carve failure counts as a strict
+ * refusal (wrapper converts to 0), matching strict semantics. */
+static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
+                     const uint8_t *src, size_t src_size,
+                     int level, int workers_cap) {
+    size_t w = lzmesh_encode_dispatch_inner(dst, dst_capacity, src,
+                                            src_size, level, workers_cap);
+    size_t bound_tmp;
+    uint8_t *tmp;
+    size_t wt;
+    if (src_size == 0u || src_size > (size_t)LZMESH_U1_DS_MAX
+        || dst == NULL || src == NULL
+        || !lzmesh_u1_level_ok(level))
+        return w;
+    bound_tmp = src_size + (src_size >> 3) + 4096u;
+    if (dst_capacity >= bound_tmp)
+        return w;
+    tmp = (uint8_t *)malloc(bound_tmp);
+    if (tmp == NULL)
+        return w;
+    wt = lzmesh_encode_dispatch_inner(tmp, bound_tmp, src, src_size,
+                                      level, workers_cap);
+    if (wt != 0u && wt <= dst_capacity) {
+        memcpy(dst, tmp, wt);
+        w = wt;
+    }
+    free(tmp);
+    return w;
+}
 size_t lzmesh_encode_scratch_size(int level) {
     return lzmesh_u1_scratch_for(level);
 }
