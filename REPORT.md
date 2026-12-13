@@ -1,297 +1,316 @@
-# AUDIT — silent-skip census, header-doc map + stale-doc fix, clamp hash-diff,
-# bound-overflow + 4GiB edges, oracle-build record (Opus items 17,18,8-residual,10-partial)
+# fixcls9ord — periodic-before-pool ordering in below-threshold e09 MT geometry
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/audit/wt/r`, branch
-  `lanes/audit` off tip `1e1860c19`. Scratch/TMPDIR (only):
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/audit/tmp-api-tmp/`.
-- Commits on this lane: `5692333c3` skip fixes, `0ccfeb8f5` header-doc map +
-  chunked-capacity fallback + mapped tests, `09073b989` decode-gate doc/pin,
-  this REPORT commit. No merge/push.
-- Final gate: `make test BUILDDIR=<scratch>/build-final` exit 0,
-  ROOT-TEST-GREEN, 137s: **PASS 2201, FAIL 0, SKIP 0** (XFAIL 4 / XPASS 6 are
-  explicit printed known-pending, see §1). Census-subset gate for the one
-  encoder code change: current-vs-tip(1e1860c19) **108/108 cells plen+hash
-  identical** (§3).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fixcls9ord/wt/r`,
+  branch `lanes/fixcls9ord` off `f79fe76d2`. Scratch/TMPDIR only under
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fixcls9ord/tmp-api-tmp/`.
+- Fix commit: `509c9ea07` (code only, 8 insertions in
+  `port/src/lzmesh_enc.c`). This REPORT is the follow-up commit.
+  No merge, no push.
 
-## 1. SKIP AUDIT (item 17)
+## Verdict numbers first
 
-Method: grep `port/tests/unit/*.c` for `g_skip`, `SKIP`, `access/X_OK`,
-`getenv`, fixture `fopen`, `sysconf/mmap` setups, and every early `return`
-(without a preceding `t_fail`/`CHECK`); then run the tip suite both ways.
+| Gate | Result |
+| --- | --- |
+| 1 census2 adapted | PASS: 564 cells, viols=0, dualfail=0, fullfail=0 both sides; plen diffs vs tip = 0 cells; byte-hash diffs (e09, MT) = 0 cells |
+| 2 pool-frag family sweep | NO REGRESSION: 36/36 cells plen-identical before/after, cls-identical 36/36, hash-identical 36/36. Literal "0 cells > Apple" NOT met: 4 cells > Apple on BOTH sides (pre-existing tip viols on this grid, enumerated below; ordering-only scope cannot fix them) |
+| 3 per251 4M e09 MT ABBA x5 | IMPROVED, target missed: median ratio vs Apple 61.1x before -> 13.97x / 12.97x after (two corroborating 5-round runs). Target <2x NOT met; cls=1 stitch parse itself is ~5-6x Apple (ST whole control 5.5x, 16M cls=1 control 6.3x) |
+| 4 make test + ASan | PASS: `make test BUILDDIR=<scratch>/build-after` -> ROOT-TEST-GREEN (ramapi 502/0, poolfragxl 10/0, ambistate 7/0). ASan spot clean (family 36 + census in-range 19 + per251 1, all rc=0, no sanitizer lines, rows identical to non-ASan after) |
 
-| Condition | Result (before fix) | Silent skips |
-|---|---|---|
-| Tip `make test BUILDDIR=scratch` (cwd=`port/` for unit bins; CLI at `<scratch>/build-root/port_cli`, neither `./port_cli` nor `../../port_cli` exists) | 2063 PASS, 0 FAIL, 4 XFAIL, 6 XPASS, **1 SKIP line** | `test_m19_cli_cap` Part B: **9 CLI asserts masked green** (enc e05, dec full, dec env-unset, dec small-env prefix, dec env0 1024-fallback, dec giant-1536, dec corrupt→10, enc bare-0→10, enc e02→10). Same defect class as the tip commit message describes (stale env0 expectation was masked here). |
-| Main-export-equivalent (`make -C port port_cli`, cwd=`port/` so `./port_cli` present) | `test_m19_cli_cap`: pass=16 fail=0 (Part A 7 + Part B 9) | 0. Part B passes at tip once the binary is found (env0 expectation already fixed at `1e1860c19`). |
-| Latent env-absent sites (not triggered on this host, pagesize 16384) | `test_p6_u35acc:t_guard_page` returned silently when `sysconf(_SC_PAGESIZE)<16`; `test_p6_mcopy:mc_guard` returned 0 (caller ignores) on pagesize/mmap/mprotect/geometry/oom setup failure — guard asserts silently skipped if the probe cannot run | 2 latent silent-skip sites, 0 triggered here |
-| Loud sites verified not skipping | `test_e00_vectors:load_vec` → `t_fail` on missing fixture; `test_s3_padsim:read_vec` → `t_fail("fixture missing")`; `test_p5_wordload` guard probes `t_fail` on mmap/mprotect failure; `t_xfail` sites print with reason | — |
+Sub-questions, answered with evidence below:
 
-Explicit non-silent outcomes in tip run (printed and counted, kept as-is):
-XFAIL×4 (`test_m32_slots_fixa` ×2 "now COMP outlen=44: promote to comp_pin",
-`test_mtf` ×2 multi-block decode pending) and XPASS×6 (`test_e00_vectors` comp
-vectors now decode exact). These mask nothing silently.
+1. Does reordering change any census cell bytes? **No.** 0/564 plen diffs
+   (all levels), 0/140 e09-MT FNV hash diffs. Only 4 in-range census cells
+   change route cls (0->1: zero/per7 at 4MiB and 8MiB-1) and their bytes
+   are identical. per251 itself (not a census2 kind) also byte-identical:
+   plen 284 = Apple both sides, same FNV.
+2. Does any true pool-frag input near the boundary lose cls=9?
+   **No.** Family cls lines before/after are identical on all 36 cells
+   (35x cls=9, 1x cls=0 at F128K-P32-2M), plen and bytes identical on all
+   36. Periodic detection is false on random-fragment pools (first-8KiB
+   KMP candidate fails the 256KiB verification), so pool routing is
+   untouched there.
 
-Fixes (minimal diff, `5692333c3`):
+## 1) Code evidence: ordering before/after
 
-- `test_m19_cli_cap.c`: SKIP-green → **fail-loud** `t_fail("cli edges present",…)`;
-  candidate search widened (`./port_cli`, `../../port_cli`, `../build/port_cli`,
-  `build/port_cli`, `build-pgo/port_cli`, `../build-pgo/port_cli`, `$LZMESH_PORT_CLI`).
-- `port/Makefile`: `unit` now depends on `port_cli` — the canonical runner
-  self-provides `./port_cli` (Part-A-style self-provision), so root
-  `make test` runs all 9 CLI asserts.
-- `test_p6_u35acc.c` / `test_p6_mcopy.c`: probe-setup failures now `t_fail`.
+File: `port/src/lzmesh_enc.c`, `lzmesh_mt_geometry2`.
 
-After fix:
+Threshold: `lzmesh_mt_threshold_for(9)` = `LZMESH_MT_THRESHOLD_E09` =
+8MiB (`port/src/lzmesh_enc.c:525,2978`), so the branch in question is
+2MiB <= n < 8MiB at bare level 9.
 
-| Condition | Result |
-|---|---|
-| `make test BUILDDIR=scratch` (final gate) | **SKIP=0**, m19-cli-cap pass=16 fail=0, totals above |
-| m19 binary run from an empty cwd (no candidate CLI) | `FAIL cli edges present :: no port_cli found …`, exit 1 (verified) |
-| m19 binary run from `port/` (CLI present) | pass=16 fail=0, exit 0 (verified) |
+Before (f79fe76d2, lines 4034-4044): pool first, periodic never reached
+in this branch:
 
-**Target met: zero silent skips.** Census before → after: 1 SKIP line /
-9 masked asserts (tip condition) → 0 / 0; 2 latent silent setups → fail-loud.
+```c
+if (level_bare == 9 && n >= (size_t)(2u << 20)
+    && n < lzmesh_mt_threshold_for(level_bare)) {
+    int pool_strong = 0, pool_weak = 0;
+    (void)lzmesh_mt_pool_sig(src, n, &pool_strong, &pool_weak);
+    if (pool_strong || pool_weak) {
+        if (cls_out != NULL)
+            *cls_out = 9;
+        return (size_t)(1u << 20);
+    }
+    return 0u;
+}
+```
 
-## 2. HEADER-DOC MAP (item 18)
+At/above threshold (unchanged, lines 4064-4102 after the edit; 4056/4091
+before): periodic first (`lzmesh_mt_periodic` -> cls=1, `return n`),
+then long-period (cls=2), then `lzmesh_mt_pool_sig` (e09 -> cls=9,
+`return 2MiB`). The >=8MiB ordering is periodic-before-pool. Verified
+in code, as the brief required.
 
-Read `port/include/lzmesh.h` fully; every documented clause mapped to an
-asserting test (`file:function`), a probe in this audit, or marked UNMAPPED
-with reason. New tests added where cheap are marked ★.
+After (`509c9ea07`, lines 4034-4052): the same periodic short-circuit
+mirrored into the below-threshold branch, ahead of pool_sig. Nothing
+else in the function changes; pool arm and `return 0u` arm are verbatim:
 
-### Stale docs / drift found and fixed
+```c
+if (level_bare == 9 && n >= (size_t)(2u << 20)
+    && n < lzmesh_mt_threshold_for(level_bare)) {
+    /* Periodic before pool, mirroring the >=threshold order
+     * below (cls=1 ahead of pool_sig): a small-period stream's
+     * sampled windows repeat at >=1MiB and tripped pool_sig. */
+    if (lzmesh_mt_periodic(src, n)) {
+        if (cls_out != NULL)
+            *cls_out = 1;
+        return n;
+    }
+    int pool_strong = 0, pool_weak = 0;
+    (void)lzmesh_mt_pool_sig(src, n, &pool_strong, &pool_weak);
+    if (pool_strong || pool_weak) {
+        if (cls_out != NULL)
+            *cls_out = 9;
+        return (size_t)(1u << 20);
+    }
+    return 0u;
+}
+```
 
-| # | Location | Was | Fix |
-|---|---|---|---|
-| D1 | `lzmesh.h:34` version comment | "Release version 1.0.5 (2026-11-15)…" while macros read 1.0.6 | Rewritten as 1.0.6 (2026-12-11) per `port/CHANGELOG.md` [1.0.6]: gate pivot (size≤Apple + dual-decode extraction), RAM minimization, MT stitch, exact/strict/stream APIs. Prior 1.0.5 facts retained as history. |
-| D2 | `lzmesh.h:5` | "STUB: declarations only… Implementer lanes provide definitions" | "Declarations only; definitions in src/lzmesh_enc.c and src/lzmesh_dec.c" |
-| D3 | `lzmesh.h:12` | "buffer API only; no streaming path exists in the format" | "buffer-framed format; streaming encode emits the same framing (decode stays buffer-only)" (+ same two lines in `port/docs/API.md`:3,7 and "in the stub" at API.md:228) |
-| D4 | `lzmesh.h:50` | "rename all **five** public symbols" (16 symbols + typedef now) | "rename all public symbols"; missing rename added: `lzmesh_stream_ctx_t` typedef now renames under `LZMESH_API_PREFIX` (link error in the new prefix test exposed it) |
-| D5 | Capacity clause vs code | "`dst_capacity >= src_size+6` a valid call **never returns 0**" — **false for chunked path**: 16MiB incompressible at cap n+6 returned 0 at all 4 levels (probe2: retained-mode chunked total n+21 > cap; streaming all-RAW merge unreachable below the mode bound) | Code fix in `lzmesh_encode_dispatch` (chunked tail + cls9 route): decline at cap≥n+6 falls back to whole-stream encode (RAW last resort fits). Header sentence extended to state the fallback. Regression pin ★`test_api_contract:t_cap_never_zero` (incl. the 16MiB cell, r==n+6 + roundtrip). Census-subset vs tip: 0 diffs (§3), make test green. |
-| D6 | Decode entry gate undocumented | `lzmesh_decode_impl` returns 0 before touching dst when `src_size` or `dst_capacity` > `0x7FFFFFFF` (dec.c:3820); header said nothing (found via §5: 4GiB+1 stream decode refused instantly; Apple mirrors the gate) | Documented in decode + stream sections; pinned ★`test_api_contract:t_oversize_refuse` decode legs (dstcap/srcsz/strict, canary-untouched). No behavior change. |
-| D7 | Chunked-scope wording | "inputs >= 8MiB **are** encoded as independent chunks" — geometry routes some classes whole-stream | "may be encoded… (classes routed whole-stream keep the whole-stream form)" |
+Caller consequence (unchanged code, `lzmesh_encode` dispatch): cls=1
+with chunk>=n sets `stitch_want=1` and chunk becomes
+`lzm_geo_shape(n)` (2MiB floor). At n=2MiB geo chunk == n, so the
+encode stays whole; above 2MiB it takes the same cls=1 stitch path a
+>=8MiB periodic input already takes. At exactly 2MiB per251 measured
+cls 0->1 with plen/time unchanged (whole either way).
 
-Code changed in this section: only D5 (2 fallback sites in `lzmesh_enc.c`,
-+21 lines) and D4 typedef macro. Everything else is docs/tests.
+Scope guard honored: only this ordering insertion in this branch
+(+ reuse of the existing `lzmesh_mt_periodic` helper, `const`-correct,
+already declared at line 2742 for the earlier keep-best guard). No
+other routing change. `git diff f79fe76d2..HEAD -- port/src/lzmesh_enc.c`
+is exactly the 8-line insertion above.
 
-### Clause → test map
+## 2) Census2 gate (adapted ROOT -> scratch, before/after binaries)
 
-| ID | Header clause (short) | Asserting test | Status |
-|---|---|---|---|
-| V1 | Version macros = release | ★`test_api_contract:t_version_macros` (1.0.6 triple+string) | MAPPED (new) |
-| V2 | `LZMESH_API_PREFIX` renames all public symbols | ★`test_api_prefix` (white-box both bodies; every renamed symbol exercised incl. typedef) + scratch full prefixed build probe (roundtrip ok) | MAPPED (new) |
-| C1 | Levels full-form only; bare/other rejected (enc 0, scratch 0, no masking) | `test_boundary:invalid_sweep/invalid_one`, `test_api_contract:t_encode_rejects/t_scratch_sizes` | MAPPED |
-| C2 | scratch NULL or ≥`encode_scratch_size(level)` | `test_roundtrip:scratch_enc_ident_one`, `test_api_contract:t_encode_ex_paths` (compat leg) | MAPPED |
-| C3 | Returns bytes written or 0 | pervasive (all roundtrip/boundary tests) | MAPPED |
-| C4 | Deterministic bytes | `test_roundtrip` determinism legs, `test_ramapi:t_stream_invariance` (repeat), byte-pin suites | MAPPED |
-| C5 | cap == eventual output can still return 0 (working room) | `test_boundary:caps` (tiny caps); audit probe: text16MiB e05/e09 at cap=outlen(84) → 0 | PARTIAL (existential "can"; probe-mapped, no brittle route pin) |
-| C6 | Size dst at n+n/8+4096 → capacity-independent bytes | ★`test_api_contract:t_encode_ex_paths` capacity-independent leg; probe2 stdident=1 on 48 cells | MAPPED (new leg) |
-| C7 | cap ≥ n+6 never returns 0 (RAW last resort) | ★`test_api_contract:t_cap_never_zero` (was violated chunked, see D5) | MAPPED (new; code fixed) |
-| C8 | src_size > 0x7FFFFFFF not encodable (0) | ★`test_api_contract:t_oversize_refuse` (enc/ex/strict, canary) | MAPPED (new) |
-| C9 | ≥8MiB chunked geometry (chunk0 stock, later primed) | byte pins at 9–16MiB: `test_api_contract:t_encode_ex_workers/t_scratch_reuse_mt`, `test_ramstagediv`, `test_fork_pool` | MAPPED (output-level) |
-| C10 | Bytes identical regardless of workers | `test_api_contract:t_encode_ex_workers` (0,1,2,8 ★+100), `test_ramstagediv:leg_divs` | MAPPED |
-| C11 | Chunked: small cap → 0, dst untouched | ★`test_api_contract:t_chunked_cap_refuse` (16MiB random, e01/e05, canary incl. beyond cap) | MAPPED (new) |
-| C12 | <8MiB: 0 may leave partial writes; don't read dst after 0 | — | UNMAPPED (permission/warning, no guarantee to assert) |
-| C13 | Compat scratch honoured as bounded workspace, fallback internal, bytes = NULL | `test_api_contract:t_encode_ex_paths/t_scratch_reuse_mt`, `test_roundtrip:scratch_enc_ident_one` | MAPPED |
-| C14 | Thread-safe concurrent use | `test_concurrency` (8 threads, NULL+sized scratch) | MAPPED |
-| C15 | Nested/reentrant unsupported | — | UNMAPPED (unsupported-by-contract; no API callbacks exist to trigger it) |
-| C16 | Fork outside encode: pool reinit, byte-identical child | `test_fork_pool:after` | MAPPED |
-| C17 | Fork during encode (other thread): next encode must not hang | `test_fork_pool:during` | MAPPED |
-| C18 | Stack: encode ~400KB worst; ≥512KB stacks (decode <64KB) | guard-page tests cover page edges, not stack depth | UNMAPPED (measurement claim; needs stack-usage instrumentation, not a cheap unit assert) |
-| E1 | `scratch_size_ex` covers all allocations, zero mallocs | `test_ramapi:t_strict_identity` (fallback counter ==0 at query size) | MAPPED |
-| E2 | Query returns 0 for invalid level | `test_api_contract:t_scratch_ex` (bad+bare) | MAPPED |
-| E3 | Bound calibrated (perfRAM1 classes); denser may exceed → fallback succeeds identical | `test_ramapi:t_strict_exhaustion` (ex escapes >0 on pool cell, still identical) | MAPPED |
-| E4 | max_workers=0 default; >8 clamped to 8 | ★`test_api_contract:t_scratch_ex` (q100==q8) + workers leg w=100 | MAPPED (new) |
-| E5 | `LZMESH_MT_*` env knobs mirrored by query; forced chunk included | ★`test_ramstagediv:leg_query_env` (forced 256KiB/4MiB differ, restore equal) | MAPPED (new) |
-| E6 | `encode_ex` honours scratch iff scap≥query (0 mallocs); else internal | `test_api_contract:t_encode_ex_paths` (null/exact/under bytes); zero-malloc via E1 strict counter | MAPPED |
-| E7 | Bytes identical across scratch/workers cases | `test_api_contract:t_encode_ex_paths/t_encode_ex_workers` | MAPPED |
-| E8 | encode_ex dst-cap/level rules = encode | bad-level leg in `t_encode_ex_paths`; oversize ★; C7/C11 legs are encode-path | MAPPED |
-| E9 | Scratch unspecified on return, reusable immediately, no surviving pointers | `test_api_contract:t_scratch_reuse_mt`, `test_ramapi` reuse-after-error legs | MAPPED |
-| E10 | Concurrent distinct-scratch calls (MT mode) | `test_concurrency` sized-scratch mode | MAPPED |
-| S1 | Strict: caller scratch is ONLY source | `test_ramapi:t_strict_identity` (fallback==0) | MAPPED |
-| S2 | NULL/undersized strict → 0 before dst touched | `test_ramapi:t_strict_undersized` (q−1 canary) + ★oversize legs | MAPPED |
-| S3 | Mid-call exhaustion → 0, never mallocs, even over a decline- produced result; grow ×1.5 | `t_strict_exhaustion` grown-retry leg; pre-check leg mapped | PARTIAL — no known witness input exhausts mid-call at q under strict execution (strict sequentializes the cls9 leg, so it fits); trigger UNMAPPED |
-| S4 | After mid-call 0 dst may hold partial; after pre-check 0 untouched | pre-check leg in `t_strict_undersized` | PARTIAL (same missing witness as S3) |
-| S5 | Strict success bytes = encode_ex NULL | `test_ramapi:t_strict_identity` | MAPPED |
-| S6 | Strict scratch reusable incl. after 0 | `test_ramapi:t_strict_undersized` reuse-after-error | MAPPED |
-| S7 | Zero mallocs every path; MT pool spawn scoping (max_workers=1 never spawns) | fallback counters in `test_ramapi` legs | PARTIAL — spawn-scoping observable only via pool internals; UNMAPPED |
-| S8 | One scratch block per concurrent call; no nested | `test_concurrency` (distinct buffers) | MAPPED (concurrent-distinct); nested = C15 |
-| D1 | Decode scratch NULL or ≥`decode_scratch_size()` | `test_api_contract:t_decode_scratch` (65536 pinned in `test_boundary:scratch_exact`) | MAPPED |
-| D2 | Non-NULL decode scratch honoured as 65536 workspace, no allocs, bytes identical | ★`test_ramapi:t_decode_strict` decscratch legs (ident + fallback==0) | MAPPED (new) |
-| D3 | Returns 0 truncated/invalid, partial prefix may remain | `test_framing` truncation legs, `test_api_contract:t_framing_walker` | MAPPED |
-| D4 | Bounds-checked for arbitrary bytes (ASan/UBSan fuzz claim) | guard-page suites (`test_p5_wordload`, `test_p6_*`) + forged-stream suites; fuzz run itself is CHANGELOG evidence, not a unit assert | PARTIAL (evidence claim) |
-| D5 | Damaged-stream rejection best-effort (some decode wrong) | — | UNMAPPED (existential permission, by design) |
-| D6 | Declared size attacker-controlled (≤2GiB from few bytes); cap walker result | `test_m19_cli_cap:api_cap_one` (ds=1526727168 sizer) | MAPPED |
-| D7 | Small dst → returns cap, correct prefix, no error | `test_roundtrip:undersize_one`, `test_m19_cli_cap` cap-api legs (1536/1024/64/1/0) | MAPPED |
-| D8 | ★Entry gate >0x7FFFFFFF (found, documented) | ★`test_api_contract:t_oversize_refuse` decode legs | MAPPED (new doc+test) |
-| DS1 | decode_strict: NULL/under → 0 untouched; no mallocs | `test_ramapi:t_decode_strict` | MAPPED |
-| DS2 | decode_strict success = decode; other rules unchanged | `test_ramapi:t_decode_strict` ident leg | MAPPED |
-| DS3 | Strict decode scratch reusable incl. after 0 | `test_ramapi:t_decode_strict` reuse-after-error | MAPPED |
-| ST1 | Feed any chunk sizes, incremental emit | `test_ramapi:t_stream_roundtrip/t_stream_invariance` | MAPPED |
-| ST2 | Retention bounded by W+segment+staging in ctx; length-independent | ctx_size arg legs in `t_stream_args`; retention growth is internal (white-box struct fields only) | PARTIAL — literal retention bound UNMAPPED black-box |
-| ST3 | Seg0 stock, later primed, one final END; decodes ours + Apple | ours: `t_stream_roundtrip`; Apple leg: battery/census evidence (§5 spot: Apple decodes our stream at 256MiB+1, FNV-verified) | PARTIAL (Apple leg external to unit suite) |
-| ST4 | Output may exceed whole-stream on far repeats | ★`test_ramapi:t_stream_refusal` (stream 596564 > whole 183354 in probe; asserted >) | MAPPED (new) |
-| ST5 | Reach saturates seg+prime ≤~8MiB; larger W no improvement | ★`test_ramapi:t_stream_saturation` (W=8MiB ≡ W=32MiB bytes) | MAPPED (new) |
-| ST6 | One ctx driven by one thread at a time; distinct ctxs concurrent | — | UNMAPPED (needs pthread-linked stream test; only concurrency/fork binaries link pthread today) |
-| ST7 | ctx_size 0 on bad level/W/flags; 16B alignment | `test_ramapi:t_stream_args` (incl. misaligned init) | MAPPED |
-| ST8 | Init accepts larger storage; 1 ok / 0 invalid | ★`t_stream_args` larger-storage leg (init csz+4096) | MAPPED (new) |
-| ST9 | update: NULL dst iff cap0; −1/sticky; consumed_out protocol | `t_stream_invariance` small-dst legs; ★`t_stream_args` NULL-dst0 leg (w=0,cons=1) | MAPPED |
-| ST10 | Deterministic regardless of feed chunking | `test_ramapi:t_stream_invariance` | MAPPED |
-| ST11 | finish drains on repeat; 0 when dst full; 0 after done | `t_stream_args` after-done leg; ★`t_stream_pending` cap0-finish leg | MAPPED (new) |
-| ST12 | pending = staged undrained bytes | ★`test_ramapi:t_stream_pending` | MAPPED (new) |
-| ST13 | Sticky error code, 0 none | `t_stream_args` STATE leg, `t_stream_refusal` FAR_LOSS leg | MAPPED |
-| ST14 | done=1 once final END written | `t_stream_args`, ★pending drain leg | MAPPED |
-| W1 | decoded_size walks framing, sums to END, 0 if invalid, framing-only | `test_framing`, `test_api_contract:t_framing_walker`, `t_empty_roundtrip` (sizer==0 valid empty) | MAPPED |
-| W2 | Walker reports totals >0x7FFFFFFF (stream totals) | §5 probe (4294967297) — no unit pin (needs >2GiB stream fixture) | PARTIAL (probe-mapped; cheap unit pin would need a forged multi-block walker input — gap accepted) |
+Harness: `run_census2.py` from evidence, adapted only for paths
+(ROOT=`<scratch>/census-{before,after}`, vectors from this WT
+`port/tests/unit/vectors`, TMPDIR=scratch, BIN=before/after
+`batch_driver` built from f79fe76d2 / 509c9ea07 sources with the
+evidence `perfharness1-src/batch_driver.c`). `--full`, levels
+e00,e01,e05,e09, live Apple sizes, dual cross-decode.
 
-UNMAPPED summary (7): C12, C15, C18, D5, S3/S4 trigger, S7 spawn-scoping,
-ST2 literal retention, ST6 ctx concurrency. Each is a permission,
-unsupported-use, measurement, internal-observability, or missing-witness
-clause — none is a silent behavioral gap in the mapped set above. New unit
-tests added this lane: `test_api_prefix` (new file) + legs in
-`test_api_contract`, `test_ramapi`, `test_ramstagediv` (65+ new asserts;
-api_contract 195→227 PASS in its binary).
+Results: before `cells=564 viols=0 dualfail=0 fullfail=0`;
+after `cells=564 viols=0 dualfail=0 fullfail=0`. Plen diff vs tip
+baseline enumerated per cell by scripted join on (tag,level):
+**0 differing cells out of 564** (4 duplicate-tag rows collapse to
+560 unique keys; both runs carry the same 564 driver cells).
+Every diff trivially stays <= Apple because there are none.
 
-## 3. CLAMP HASH-DIFF (item 8-residual)
+Byte identity (sub-question 1): a probe driver encoded every census
+input once at e09 MT (default env) with before/after binaries and
+compared plen + FNV-1a64 of the encoded bytes: **0 diffs on 140
+unique tags** (141 manifest rows). The only rows whose route can
+change are e09 with 2MiB <= n < 8MiB (19 rows below); 4 change cls,
+0 change bytes.
 
-Method: three batch drivers built from `git show` sources in scratch
-(driver source identical; only library sources differ): `tip` =
-`1e1860c19`, `clamp` = `lanes/ramWorkClamp` (`65c617da7`), `parent` =
-`65c617da7^` (`5a8dc4169`). Driver: 10 deterministic shapes × sizes
-{1K, 64K, 256K, 2MiB, 9MiB, 16MiB(subset)} × {e05,e09}, MT-default
-(`env -i`, no knobs), dst cap n+n/8+65536; prints plen + FNV-1a64 +
-djb2-64 + self-decode-ok per cell. **108 cells (54/level)**, all
-self-decodes OK in every build.
+In-range e09 census cells (the complete set that can route-change;
+plen before = plen after = plen shown, hash identical on all 19):
 
-| Comparison | plen diffs | hash-only diffs | identical |
-|---|---|---|---|
-| tip vs clamp | **13** | 0 | 95/108 |
-| parent vs clamp (clamp commit isolated) | **0** | 0 | 108/108 |
-| tip vs parent | 13 (same cells/values) | 0 | 95/108 |
-| current-lane vs tip (gate for §2-D5 code change) | 0 | 0 | 108/108 |
+| tag | n | plen (=after) | Apple | delta vs Apple | cls before -> after |
+| --- | --- | --- | --- | --- | --- |
+| gen-zero-4194304 | 4194304 | 27 | 27 | 0 | 0 -> 1 |
+| gen-zero-8388607 | 8388607 | 27 | 27 | 0 | 0 -> 1 |
+| gen-per7-4194304 | 4194304 | 35 | 35 | 0 | 0 -> 1 |
+| gen-per7-8388607 | 8388607 | 35 | 35 | 0 | 0 -> 1 |
+| gen-per64k-4194304 | 4194304 | 65587 | 65587 | 0 | 9 -> 9 |
+| gen-per64k-8388607 | 8388607 | 65587 | 65587 | 0 | 9 -> 9 |
+| gen-dense4-4194304 | 4194304 | 949220 | 957431 | -8211 | 0 -> 0 |
+| gen-dense4-8388607 | 8388607 | 1892576 | 1907821 | -15245 | 0 -> 0 |
+| gen-words-4194304 | 4194304 | 657173 | 660148 | -2975 | 0 -> 0 |
+| gen-words-8388607 | 8388607 | 1313682 | 1319063 | -5381 | 0 -> 0 |
+| gen-inc-4194304 | 4194304 | 4194310 | 4194310 | 0 | 0 -> 0 |
+| gen-inc-8388607 | 8388607 | 8388613 | 8388613 | 0 | 0 -> 0 |
+| gen-runs-4194304 | 4194304 | 555 | 556 | -1 | 0 -> 0 |
+| gen-runs-8388607 | 8388607 | 1114 | 1116 | -2 | 0 -> 0 |
+| gen-sparse-4194304 | 4194304 | 27441 | 27476 | -35 | 0 -> 0 |
+| gen-sparse-8388607 | 8388607 | 55381 | 55475 | -94 | 0 -> 0 |
+| gen-mixed-4194304 | 4194304 | 2426827 | 2428089 | -1262 | 0 -> 0 |
+| gen-mixed-8388607 | 8388607 | 4852371 | 4855006 | -2635 | 0 -> 0 |
+| gen-dense2-4194304 | 4194304 | 1961227 | 1996955 | -35728 | 0 -> 0 |
 
-The 13 tip-vs-clamp diffs are exactly the tip-vs-parent diffs (shapes 4
-periodic-64K, 5 pool, 9 mixed at 2MiB/9MiB/16MiB; e05 diffs=7, e09=6;
-e.g. pool@16MiB e05 tip 4262335 vs clamp/parent 11276469). Every diff is
-attributable to encoder merges that landed between the clamp base
-`5a8dc4169` and tip `1e1860c19` — **not** to the clamp commit, which is
-byte-identical to its parent on this subset (consistent with its own
-census2-564 claim).
+Notes: zero/per7 previously returned 0 (whole, cls_out untouched 0)
+because pool_sig is ineligible/false there (windows have <8 distinct
+bytes; per7 tile has at most 7); they now return cls=1 like >=8MiB
+periodics, and the cls=1 stitch emit is byte-identical to the whole
+emit on these cells (hash-proven). per64k stays cls=9: its 64KiB
+period exceeds the 8KiB KMP window of `lzmesh_mt_periodic`, so the
+new check is false and pool routing is reached exactly as before.
 
-**Merge rule (recorded): any plen/hash diff ⇒ full re-census before
-merge.** Tip-vs-clamp diffs exist ⇒ rule triggers: `lanes/ramWorkClamp`
-must not merge as-is; port the clamp change onto current tip and re-run
-the full census (564 cells, plen+hash vs tip) before merge. The isolated
-parent-vs-clamp 0-diff result says the clamp mechanism itself is
-byte-neutral; the re-census is about the intervening divergence.
+## 3) Pool-frag family sweep (frag 32K/64K/128K x pool 8/16/32 x 2/4/8/16MiB, e09 MT)
 
-## 4. BOUND OVERFLOW (item 8-residual)
+Generation: the documented bed-A recipe (`test_poolfragxl.c`
+`frag_bytes`/`gen_pool`: fragment id k = xorshift32 stream seeded
+`0x9E3779B9 ^ (k+1)*2654435761 ^ 0x504F4F4C`, byte `xs>>24`; picks
+seeded `0xC0FFEE ^ F ^ P*1000003`, id=`xs%P`, prefix-consistent in n).
+Recipe validated byte-exact against the bed witness before use:
+F64K/P64@8M e05 Apple 5,818,797 and port 3,654,716 match the
+POOLFRAGXL report exactly. Sizes 2/4/8/16MiB (the brief's 2M..16M
+range) x frag {32K,64K,128K} x pool {8,16,32} = 36 cells, e09 MT,
+`--full` dual decode, run with before and after binaries on the
+same input files. Breaks=0 both runs.
 
-Probe of `lzmesh_encode_scratch_size_ex(n,lv,0)` (scratch, clean env),
-required points, all levels. Compat size is n-independent
-(E00=323468, E01=1372044, E05=1388428, E09=8728460; decode=65536).
+Outcome: plen delta after-before = 0 on all 36 cells; FNV hash
+delta = 0 on all 36; R11CLS lines identical on all 36 (35x cls=9,
+1x cls=0 at F128K-P32-2M; the F32K-P8@8M/16M cls=9 cells are the
+>=8MiB arm, untouched by construction). No true pool-frag input
+loses its cls=9 route; no size regression vs Apple is introduced.
 
-| n | E00 | E01 | E05 | E09 |
-|---|---|---|---|---|
-| 2147483647 (2^31−1) | 2271228392 | 15850849379 | 25981751391 | 9609400341 |
-| 2147483648 (2^31) | 2271228394 | 15850849388 | 25981751404 | 9609400346 |
-| 4294967295 (2^32−1) | 4542382389 | 31665991861 | 51971672241 | 19209082081 |
-| 4294967296 (2^32) | 4542382392 | 31665991870 | 51971672254 | 19209082087 |
-| 4294967297 (2^32+1) | 4542382393 | 31665991877 | 51971672265 | 19209082091 |
-| 9223372036854775807 (SIZE_MAX/2) | 9223372036854775807 | 9223372036854775807 | 9223372036854775807 | 9223372036854775807 |
+Four cells are > Apple on BOTH sides (plen shown is before=after):
 
-**No wrap at any required point**: strictly increasing across the five
-overflow edges per level, then saturated at the code cap
-`(size_t)-1/2` (= SIZE_MAX/2) for every level and every
-max_workers ∈ {0,1,8,100}. Invalid level at SIZE_MAX/2 → 0.
- saturating arithmetic (`lzm_sat_add/mul`, `__int128` scaled terms in
-`lzmesh_enc.c`) holds; no code fix needed. Pinned in
-`test_api_contract:t_scratch_ex` ★overflow-edge leg (monotonic +
-saturates at (size_t)-1/2).
+| tag | plen (before=after) | Apple | plen-Apple | note |
+| --- | --- | --- | --- | --- |
+| pool-F32K-P8-2M | 297200 | 297198 | +2 | pre-existing tip viol |
+| pool-F64K-P32-2M | 1380122 | 1364201 | +15921 | pre-existing tip viol |
+| pool-F128K-P16-8M | 2142416 | 2141933 | +483 | pre-existing tip viol |
+| pool-F128K-P16-16M | 2142650 | 2142166 | +484 | pre-existing tip viol |
 
-Sweep note (not overflow): a 27-point sweep 1…SIZE_MAX/2 shows two
-mid-range dips, both calibrated-bound shape rather than wrap —
-E05 at 2MiB+1 (38403344→34214007: the exact-2MiB poolwin+h6 spike term
-applies only at cl==2MiB, by construction) and E09 at 8MiB
-(190043723→119998329: cls9 geometry switch at the MT threshold changes
-modeled simultaneous builds 8→4). The bound is per-shape calibrated
-(not a monotone contract; existing `t_scratch_ex` comment already
-disclaims monotonicity in the stepwise region). No fix: at the
-required overflow points (the item's criterion) the bound is monotone
-and saturated. Coverage of the E09 8MiB step rests on the ramBound2
-fb=0 gate evidence, not re-measured here.
+Gate 2 literal ("0 cells > Apple") therefore fails on the tip
+baseline itself for this grid; the change-introduced count is 0.
+Fixing those four cells would need routing changes outside the
+brief's scope guard, so they are reported, not hidden and not fixed
+here. Full 36-cell table (plen before = after on every row):
 
-## 5. 4GiB+1 ENCODE (item 10-partial)
+| tag | plen | Apple | plen-Apple | |
+| --- | --- | --- | --- | --- |
+| pool-F32K-P8-2M | 297200 | 297198 | +2 | VIOL |
+| pool-F32K-P8-4M | 297379 | 297379 | +0 | |
+| pool-F32K-P8-8M | 268392 | 297798 | -29406 | |
+| pool-F32K-P8-16M | 269451 | 298529 | -29078 | |
+| pool-F32K-P16-2M | 471556 | 471596 | -40 | |
+| pool-F32K-P16-4M | 537456 | 537467 | -11 | |
+| pool-F32K-P16-8M | 537889 | 537902 | -13 | |
+| pool-F32K-P16-16M | 538720 | 538742 | -22 | |
+| pool-F32K-P32-2M | 975991 | 985496 | -9505 | |
+| pool-F32K-P32-4M | 1074873 | 1090197 | -15324 | |
+| pool-F32K-P32-8M | 1081608 | 1090695 | -9087 | |
+| pool-F32K-P32-16M | 1082853 | 1091668 | -8815 | |
+| pool-F64K-P8-2M | 553982 | 553982 | +0 | |
+| pool-F64K-P8-4M | 554093 | 554095 | -2 | |
+| pool-F64K-P8-8M | 554266 | 554288 | -22 | |
+| pool-F64K-P8-16M | 554630 | 554664 | -34 | |
+| pool-F64K-P16-2M | 863757 | 863929 | -172 | |
+| pool-F64K-P16-4M | 1060740 | 1060833 | -93 | |
+| pool-F64K-P16-8M | 1061056 | 1061056 | +0 | |
+| pool-F64K-P16-16M | 1061464 | 1061467 | -3 | |
+| pool-F64K-P32-2M | 1380122 | 1364201 | +15921 | VIOL |
+| pool-F64K-P32-4M | 1908388 | 1933447 | -25059 | |
+| pool-F64K-P32-8M | 2008569 | 2065024 | -56455 | |
+| pool-F64K-P32-16M | 2140578 | 2196799 | -56221 | |
+| pool-F128K-P8-2M | 930051 | 930051 | +0 | |
+| pool-F128K-P8-4M | 1061329 | 1061329 | +0 | |
+| pool-F128K-P8-8M | 1061440 | 1061440 | +0 | |
+| pool-F128K-P8-16M | 1061629 | 1061636 | -7 | |
+| pool-F128K-P16-2M | 1323533 | 1354229 | -30696 | |
+| pool-F128K-P16-4M | 1585922 | 1616920 | -30998 | |
+| pool-F128K-P16-8M | 2142416 | 2141933 | +483 | VIOL |
+| pool-F128K-P16-16M | 2142650 | 2142166 | +484 | VIOL |
+| pool-F128K-P32-2M | 1704470 | 1704470 | +0 | |
+| pool-F128K-P32-4M | 2783874 | 2797400 | -13526 | |
+| pool-F128K-P32-8M | 3541169 | 3599390 | -58221 | |
+| pool-F128K-P32-16M | 4198491 | 4261644 | -63153 | |
 
-Input generated streaming to a scratch file (no 2 RAM copies): N =
-4294967297 (4GiB+1), zeros [0, N−1MiB), xorshift64 random tail 1MiB.
-Gen FNV-1a64 `ddda2aa6aae7bbc2`, gen time 6.19s (release harness).
+## 4) ABBA: per251 4M e09 MT (5 rounds, before/after vs Apple)
 
-| Leg | Result | Time |
-|---|---|---|
-| Direct `lzmesh_encode`/`_ex`/`_strict` (mmap src, claimed N) | all return **0, dst untouched** — by contract (>0x7FFFFFFF not encodable, §2-C8; refusal before any src read) | instant |
-| Streaming encode (W=32MiB, E05, seg 4MiB, file→file) release | enclen=1076325, FNV `df3351b6f44c35c7` | 5.22s |
-| Streaming encode **ASan** full 4GiB+1 | identical enclen/FNV, **no ASan report** | 19.30s (whole run 24.75s) |
-| ASan 256MiB+1 spot (same shape, full roundtrip in-process) | clean; enclen/FNV match release spot byte-for-byte | enc 1.44s |
-| Our buffer decode of the 4GiB+1 stream | **0 instantly** — dst_capacity >0x7FFFFFFF entry gate (§2-D8) | 0.00s |
-| Our decode at cap=0x7FFFFFFF into mmap file | returns cap (silent prefix), all-zero prefix FNV-verified over 2147483647 B | 0.30s |
-| `lzmesh_decoded_size` on the stream | 4294967297 (walker sums past the gate) | — |
-| Apple decode (`oracle_probe dec e05`, DECODE_SIZE=4294967297) | **exit 10 (codec 0) instantly** — Apple entry-gates the same way | 0.08s |
-| Apple decode at DECODE_SIZE=2147483647 | exit 0, 2147483647 B written, all-zero verified | 1.22s |
-| Apple encode (4GiB+1 stdin) | **exit 10 instantly** — Apple encode refuses >2GiB-ish identically | 1.20s (read 3.0GiB RSS before refusal path) |
-| Full cross-decode at 256MiB+1 (both decoders) | ours: FNV `d100ddb8eae7bbc2` == gen FNV; Apple: exit 0, file FNV identical | ours enc 0.34s / dec 0.04s; Apple dec 0.21s |
+Harness (`th.c` in scratch): period-251 tile from xorshift32
+(seed 0x9E3779B9, byte `xs>>24`) repeated to 4MiB, in-process
+ours (`lzmesh_encode`, MT default env) vs Apple
+(`compression_encode_buffer` via dlopen, cap n+64). One untimed
+warmup encode per side (spawns the MT pool), then 5 rounds
+alternating OA/AO (round orders OA,AO,OA,AO,OA within each run).
+Before/after runs corroborated twice each; Apple medians are
+stable across all four runs (163-178us), so the before/after
+comparison is not load-driven. The timing lane's own harness
+measured 89.97x before on its tile/machine; this harness's tile
+bytes differ in detail but plen, cls and magnitudes match
+(before median ours ~10.2ms vs timing lane 16.2ms; Apple
+0.167ms vs 0.18ms).
 
-**Limit statement**: a >2GiB−1 total stream (producible only via the
-streaming encode) cannot be buffer-decoded in one call by either
-decoder — both entry-gate dst_capacity >0x7FFFFFFF to 0. Correctness
-at 4GiB+1 is therefore: stream-encode verified end-to-end under ASan +
-release (identical hashes), prefix-decode verified to the DS_MAX cap
-in both decoders, and full cross-decode (ours+Apple) verified at
-256MiB+1 with identical FNV. Memory: release whole-run peak RSS
-≤67MB for gen+stream phases (decode-prefix leg 2.16GiB for the mmap
-destination); ASan full run peak RSS 157MB.
+Run 1 (ours ns / Apple ns / ratio per round):
 
-## 6. ORACLE RECORD (item 10-partial)
+| side | r0 OA | r1 AO | r2 OA | r3 AO | r4 OA | median ours | median Apple | median ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before | 10577000/168000=62.96 | 10265000/172000=59.68 | 10460000/172000=60.81 | 10214000/162000=63.05 | 10271000/168000=61.14 | 10271000 | 168000 | 61.137 |
+| after | 2677000/183000=14.63 | 2478000/176000=14.08 | 2201000/167000=13.18 | 2259000/173000=13.06 | 2416000/166000=14.55 | 2416000 | 173000 | 13.965 |
 
-Local oracle (this machine):
+Run 2 (corroboration): before median 10198000/167000 = 61.066x
+(rounds 61.65/62.40/58.27/62.42/56.79); after median
+2192000/169000 = 12.970x (rounds 12.82/13.70/12.52/13.29/13.06).
+Before/after median improvement: 61.1x -> 13.0-14.0x, ours
+10.2ms -> 2.2-2.4ms (~4.5x faster). plen=284=Apple in every round.
 
-| Fact | Value | Source |
-|---|---|---|
-| Host OS | macOS 27.2.1 (26B131), arm64 | `sw_vers`, `uname -m` |
-| Toolchain | Apple clang 21.0.0 (clang-2100.4.1.1), arm64-apple-darwin27.2.0 | `clang --version` |
-| Library | `/usr/lib/libcompression.dylib` [arm64e], **dyld-cache resident** (no on-disk file; `ls` → No such file) | `dyld_info` |
-| UUID | 0003DDED-DD4E-3A6E-8F6D-949115215149 | `dyld_info -uuid` |
-| Source version | 212.41.1 (LC_SOURCE_VERSION), cur-vers 1.0 | `dyld_info -load_commands` |
-| Build version | macOS sdk 27.2, minOS 11.0 | LC_BUILD_VERSION |
-| Exports | 57 (incl. `compression_decode_buffer`, scratch queries) | `dyld_info -exports` |
-| Harness | `port/tests/battery/oracle_probe.c` built `-O2 -ldl` in scratch, dlopens `/usr/lib/libcompression.dylib` (default; `ORACLE_LIB` override) | §5 legs |
+Cls probe (`LZMESH_R11_TIME=1`): before `cls=9 mean=0 gcd=0
+want=0`; after `cls=1 mean=0 gcd=0 want=1` (stitch). Probe-encoded
+bytes identical before/after (FNV 6cec588137dd895d, plen 284).
 
-Air leg: **BLOCKED (evidence)**. `easy-ssh --remote prescreen run
-"sw_vers; …"` → `error: ssh connection to 'MacBookAir' failed` before
-any sync (nothing staged on the Air, nothing to clean). Direct ssh:
-resolves to 10.0.2.175:22 then `Operation not permitted` (sandbox
-network denial in this session; unsandboxed retry denied — approval
-prompts disabled). mDNS ping also fails under sandbox
-(`cannot resolve MacBookAir.local`). Last-known Air OS from project
-records (`EASY-SSH-NOTE.md`, 2026-09-29): macOS 27.0.1, arm64 — same
-major as local, not an oldest-OS machine.
+Controls (same harness, 3 rounds each unless noted): 16M e09 MT
+before median 6.085x (cls=1 arm already, untouched) and after
+6.262x — unchanged within noise, as expected (>=8MiB arm). 4M e09
+ST (`LZMESH_MT_DISABLE=1`) before 5.388x / after 5.494x — unchanged,
+whole-stream parse cost itself. Honest read: the reorder removes
+the cls=9 double-encode (~4.5x), but neither the cls=1 stitch path
+nor plain whole-stream e09 on this input is anywhere near <2x
+Apple; the residual ~5-14x is parse cost, out of this lane's scope.
+Gate 3 target (<2x) is NOT met and is not claimed.
 
-Oldest-OS decode leg: **BLOCKED (evidence)**. Available machines:
-local 27.2.1 only (Air unreachable, and 27.0.1 regardless). No
-macOS VM tooling found (`lima`/`colima`/`qemu-system-aarch64`/
-`prlctl`/`VBoxManage` absent; docker client only). No old-OS decode
-evidence is claimed; the leg needs an old-macOS host/VM or an
-unsandboxed session that can reach the Air.
+Boundary spot (cls probe): 2MiB per251 before cls=0 / after cls=1
+(plen 284 both; geo chunk == n so whole either way, round ratio
+6.09x before / 6.70x in a single after round). 7MiB after cls=1.
 
-## Gates
+## 5) make test + ASan spot
 
-- `make test BUILDDIR=<scratch>` final: exit 0, ROOT-TEST-GREEN,
-  PASS 2201 / FAIL 0 / SKIP 0 (137s).
-- Census-subset plen+hash vs tip for the §2-D5 encoder change:
-  108/108 identical (§3, current-vs-tip row).
-- New/changed tests run individually green during development:
-  test_api_contract (227), test_ramapi (546), test_ramstagediv (41),
-  test_api_prefix (13), test_m19_cli_cap (16/16 with CLI, exit 1 loud
-  without), test_p6_mcopy, test_p6_u35acc.
+`make test BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fixcls9ord/tmp-api-tmp/build-after`
+(TMPDIR=scratch): full unit suite + CLI smoke green,
+`ROOT-TEST-GREEN`. Excerpts: `ambistate: pass=7 fail=0`,
+`poolfragxl: 10 pass 0 fail`, `ramapi: 502 pass 0 fail`,
+`ramstagediv: 38 pass 0 fail`, `roundtrip: pass=203 fail=0`.
+(One pre-existing unused-function warning in
+`test_wa104_xqual.c`, untouched by this change.)
 
-AUDITDONE skip=1to0 docmapped=57clauses clamp13diffs-parent0 bound_sat=SIZE_MAX/2 4gib_stream_ok_asandelegatedecgate oracle_local_recorded air=BLOCKED-sandbox
+ASan spot: `batch_driver` rebuilt with `-fsanitize=address -O1 -g`
+from after sources, run `--full` on (a) family manifest (36 cells,
+rc=0, rows byte-identical to the non-ASan after run), (b) census
+in-range manifest at e09 (19 cells, rc=0, all dual/full ok,
+plen/Apple as in section 2), (c) per251 4M manifest (1 cell rc=0,
+plen=Apple=284). No AddressSanitizer error lines in any log
+(`detect_leaks=0`).
+
+## 6) Reproduction (scratch only)
+
+```
+S=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fixcls9ord/tmp-api-tmp
+export TMPDIR=$S
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -o $S/work/batch_driver_before $S/work/batch_driver.c port/src/lzmesh_enc.c port/src/lzmesh_dec.c -ldl -lpthread   # at f79fe76d2
+cc -O2 -std=c11 -Wall -Wextra -Iport/include -o $S/work/batch_driver_after  $S/work/batch_driver.c port/src/lzmesh_enc.c port/src/lzmesh_dec.c -ldl -lpthread   # at 509c9ea07
+CENSUS_ROOT=$S/census-after BATCH_BIN=$S/work/batch_driver_after python3 $S/work/run_census2_adapted.py
+$S/work/batch_driver_after dual $S/family/manifest.tsv --full
+$S/work/th_after 4 9 5
+make test BUILDDIR=$S/build-after
+```
+
+All inputs, binaries, logs and intermediate TSVs live under the
+scratch dir above; nothing was written outside the WT (the one
+`port` unit-suite build inside `make test` writes only
+gitignored artifacts, removed after the run).
+
+
 

@@ -4184,6 +4184,14 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
      * encode_whole). */
     if (level_bare == 9 && n >= (size_t)(2u << 20)
         && n < lzmesh_mt_threshold_for(level_bare)) {
+        /* Periodic before pool, mirroring the >=threshold order
+         * below (cls=1 ahead of pool_sig): a small-period stream's
+         * sampled windows repeat at >=1MiB and tripped pool_sig. */
+        if (lzmesh_mt_periodic(src, n)) {
+            if (cls_out != NULL)
+                *cls_out = 1;
+            return n;
+        }
         int pool_strong = 0, pool_weak = 0;
         (void)lzmesh_mt_pool_sig(src, n, &pool_strong, &pool_weak);
         if (pool_strong || pool_weak) {
