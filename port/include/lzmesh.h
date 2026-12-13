@@ -302,7 +302,13 @@ size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
  * insert sampled into span-sized finder tables), END stripped
  * per segment and one final END at finish, so the emitted
  * stream decodes with lzmesh_decode (subject to its
- * 0x7FFFFFFF entry gate) and with Apple's decoder. Output may
+ * 0x7FFFFFFF entry gate) and with Apple's decoder. The
+ * streaming encode itself has no total-size limit, but a
+ * stream whose total decoded size exceeds 0x7FFFFFFF is not
+ * buffer-decodable in one call by either decoder (Apple's
+ * buffer decoder refuses src/dst sizes above the same bound;
+ * lzmesh_decoded_size still reports the total, and a decode
+ * capped at 0x7FFFFFFF returns the correct prefix). Output may
  * exceed the whole-stream encode (and Apple's) on inputs whose
  * repeats fall beyond the retained window (far-repeat pool /
  * long-period shapes, and by per-segment framing overhead at
