@@ -4845,6 +4845,7 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
     size_t chunk0 = 0u; /* READJ4: e00 stop-aligned first chunk */
     int level_bare, workers;
     int stitch_want = 0; /* RAM11 C2: internal per-class un-route */
+    int stitch_gcdleg = 0; /* R2-15: stitch_want set by the cls=2 gcd clause */
     size_t prime_all = 0u; /* POOLFRAGXL cls=9 full-prefix prime */
     int route_cls = 0; /* POOLFRAGXL: geometry2 class, dispatch scope */
     unsigned long long ew;
@@ -4948,7 +4949,10 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
                      * coprime-lag fib class gcd==1 stitch 5x Apple at
                      * e05; whole ==Apple). Pool tiles/runs keep legs
                      * (gcd = tile period / run lag >= 2). */
-                    stitch_want = 1;
+                    {
+                        stitch_want = 1;
+                        stitch_gcdleg = 1; /* R2-15 keep-best leg below */
+                    }
             }
             if (lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u)
                 fprintf(stderr, "R11CLS lvl=%d cls=%d mean=%u gcd=%zu want=%d\n",
@@ -5106,6 +5110,40 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
      * whole-stream preserves the tip routed bytes exactly. */
     if ((lzmesh_mt_env_u64("LZMESH_MT_STITCH") == 1u || stitch_want)
         && level_bare != 0) {
+        /* R2-15: the cls=2 gcd clause measured stitch > whole on
+         * uniformly-noisy small-period tiles (e01 +45K..+304K over
+         * whole in the boundary sweep; e05 +47..+1691), violating
+         * size <= no-stitch. Keep-best on this clause only: whole
+         * route first (dst), stitch into tmp, strictly smaller
+         * stitch bytes win. Never larger than either leg; census
+         * stitch-win cells keep stitch bytes. Cost: one whole
+         * encode on this narrow class (cls1/cls5 stitch, whose
+         * census size evidence is exact-periodic/runs based, keep
+         * the plain stitch return). Env-forced stitch unchanged. */
+        if (stitch_gcdleg
+            && lzmesh_mt_env_u64("LZMESH_MT_STITCH") != 1u) {
+            size_t ww = lzmesh_encode_whole(dst, dst_capacity, src,
+                                            src_size, NULL, level);
+            size_t tcap_g = src_size + (src_size >> 3) + 4096u;
+            uint8_t *tmp_g = (uint8_t *)malloc(tcap_g);
+            if (tmp_g != NULL) {
+                size_t sw_g = lzmesh_mt_encode_stitch(tmp_g, tcap_g, src,
+                                                      src_size, level_bare,
+                                                      chunk, chunk0, workers);
+                if (sw_g != 0u && sw_g <= dst_capacity
+                    && (ww == 0u || sw_g < ww)) {
+                    memcpy(dst, tmp_g, sw_g);
+                    free(tmp_g);
+                    return sw_g;
+                }
+                free(tmp_g);
+                if (ww != 0u)
+                    return ww;
+            } else if (ww != 0u) {
+                return ww;
+            }
+            /* both legs declined at this capacity: fall through */
+        }
         size_t sw = lzmesh_mt_encode_stitch(dst, dst_capacity, src,
                                             src_size, level_bare, chunk,
                                             chunk0, workers);
