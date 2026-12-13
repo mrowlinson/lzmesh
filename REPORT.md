@@ -314,3 +314,73 @@ gitignored artifacts, removed after the run).
 
 
 
+---
+
+# fixmtdet — MT detector/stitch overhead on trivial-periodic inputs (zero/per2/per3 MT 8-19x vs ST ~1x)
+
+Lane `lanes/fixmtdet` off `f79fe76d2`. Code commit `0d59f3a04`; this section is the follow-up REPORT commit. No merge/push. Scratch/TMPDIR used throughout: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/fixmtdet/tmp-api-tmp/` (harness `work/probe.c`, logs `work/gate2-*.log`, census `census2/` + `work/census-*.tsv`; probe/batch drivers built from tip sources for baseline and from fixed sources for after).
+
+## Root cause (correction to the Item1 hypothesis)
+
+Item1 (evidence/lane-reports/timing-REPORT.md §Item1) attributed the zero/per2/per3 MT excess to "detector + stitch-split work before the whole encode". Profiling on this lane (in-process probe, `LZMESH_R11_TIME=1` phase timers, 16MiB e05) shows the detector is a minor cost and there is no wasted whole encode: stitch succeeds (`fail=0`, `w=27`) and never falls back.
+
+Cost breakdown, zero16 e05 MT (5.3-5.5ms total; ST whole 0.49ms; Apple 0.53ms):
+
+| phase | ms | note |
+|---|---|---|
+| `lzmesh_mt_periodic` (geometry2 cls=1 leg) | <0.2 | 8KiB KMP + 256KiB full verify + ~64K spread samples; bounded by ST total 0.49ms which re-pays it in the `encode_whole` pool guard |
+| `lzmesh_mt_long_period_info` | 0.00 | NOT paid on cls=1: geometry2 returns at the periodic check (R11CLS `mean=0 gcd=0`) |
+| `lzmesh_r10_period_est` (dispatch, chunk0 adapt) | 0.07-0.11 | long-period twin scan paid only to size chunk0 (`per=4194303`) |
+| stitch chunk parses (7 chunks, 8 workers) | 2.4-2.8 wall | `R11T parse=2.78`; non-first u37 parses have no template shortcut |
+| stitch serial walk + extension | 0.42 | `ext=0.17/1call` (one 11.5MB extension), `valid=0.25` |
+| stitch h3 split+measure | 2.50 (zero) / 12.05 (per2) / 10.06 (per3) | `R11T split+meas`; serial candidate measure rounds over a 1-token merged stream (`nm=1 h3n=1`) |
+
+Excess ≈ stitch parse+split (whole template emits the same 1-token stream in ~0.5ms). Detector total <0.3ms of the 5-17ms excess at 16MiB.
+
+## Fix (`0d59f3a04`, `port/src/lzmesh_enc.c` only)
+
+- `lzmesh_mt_periodic_p` core returns the verified minimal period; bool `lzmesh_mt_periodic` wrapper unchanged for existing callers (encode_whole guard).
+- `lzmesh_mt_geometry2` threads period out (`per_out`, sole caller updated; NULL-safe).
+- Dispatch cls=1 leg: when `1<=per<=64` (run arm per=1, u12 template 2..8, u18 template 9..64 — the whole-stream template arms) AND the input is exactly periodic (`memcmp(src+per, src, n-per)==0`, the `lzmesh_period_range` predicate), `stitch_want` stays 0 → whole-stream encode (also skips `r10_period_est`). All other cls=1 inputs keep stitch and tip bytes exactly. e00 untouched (leg already level-gated); `LZMESH_MT_STITCH=1` force path untouched; below-threshold routing untouched (2-8MiB periodic e09 cells never reach this leg).
+
+Exactness is load-bearing, proven by counterexample on tip: sampled-periodic but impure inputs take cls=1 stitch and their stitch bytes differ from whole bytes — splice per7@16M e05 MT 48B vs whole/Apple 49B; hidden-flip per7 MT 128B vs whole/Apple 103B; hidden-flip per251 MT 453B vs whole 423B vs Apple 384B. Post-fix these four cells are hash-identical to tip stitch (90606393…/48, 01e533f1…/128, 7197c0d6…/453, 7faf2dc4…/37). Exact-periodic identity sweep on tip (MT stitch vs ST whole, byte hash + length): p in {1,2,3,4,5,6,7,8,9,12,16,32,33,64,128,251,1024,4096} x seeds x {8,16,64}MiB x e01/e05/e09 — 60/60 cells in the multi-seed sweep, all remaining cells likewise identical, lengths == Apple throughout.
+
+## Gate 2 — ABBA 5 rounds, zero/per2/per3/per251 @16M/64M e05/e09 (in-process probe, medians, ms)
+
+Baseline absolutes on this run are below timing-REPORT's (quieter machine); before/after below are interleaved in one session each.
+
+| cell | MT before | MT after | ST | Apple | after/ST | after/Apple | excess vs ST |
+|---|---|---|---|---|---|---|---|
+| zero 16 e05 | 5.20 | 0.90 | 0.44 | 0.53 | 2.07 | 1.72 | 0.47 |
+| zero 16 e09 | 3.48 | 0.90 | 0.45 | 0.55 | 1.98 | 1.64 | 0.44 |
+| zero 64 e05 | 18.07 | 3.10 | 1.56 | 2.18 | 1.99 | 1.42 | 1.54 |
+| zero 64 e09 | 12.22 | 3.00 | 1.38 | 2.13 | 2.17 | 1.41 | 1.62 |
+| per2 16 e05 | 17.73 | 0.95 | 0.49 | 0.52 | 1.95 | 1.83 | 0.46 |
+| per2 16 e09 | 13.13 | 0.93 | 0.47 | 0.54 | 2.00 | 1.73 | 0.47 |
+| per2 64 e05 | 59.70 | 3.19 | 1.60 | 2.05 | 2.00 | 1.56 | 1.59 |
+| per2 64 e09 | 50.40 | 3.14 | 1.56 | 2.05 | 2.02 | 1.54 | 1.59 |
+| per3 16 e05 | 14.43 | 0.96 | 0.49 | 0.47 | 1.97 | 1.84 | 0.47 |
+| per3 16 e09 | 10.65 | 0.94 | 0.47 | 0.54 | 2.01 | 1.75 | 0.47 |
+| per3 64 e05 | 49.86 | 3.23 | 1.58 | 2.05 | 2.04 | 1.58 | 1.64 |
+| per3 64 e09 | 40.33 | 3.13 | 1.57 | 2.07 | 1.99 | 1.52 | 1.56 |
+| per251 16 e05 | 5.78 | 5.31 | 4.48 | 0.52 | 1.18 | 10.15 | 0.83 |
+| per251 16 e09 | 3.71 | 3.43 | 2.89 | 0.56 | 1.19 | 6.17 | 0.54 |
+| per251 64 e05 | 19.80 | 19.73 | 17.83 | 2.28 | 1.11 | 8.66 | 1.90 |
+| per251 64 e09 | 12.47 | 12.74 | 11.40 | 2.07 | 1.12 | 6.16 | 1.34 |
+
+Target met for zero/per2/per3: @16M excess 0.44-0.47ms (<1ms) and ratio vs Apple 1.64-1.84 (<2x); @64M ratio vs Apple 1.41-1.58 (<2x), excess 1.5-1.6ms (exact memcmp + detector re-pay inside whole guard; linear in n). MT bytes baseline==fixed==ST and length==Apple on 16/16 cells. per251 unchanged by design (per>64 keeps stitch; its ~6-10x vs Apple is pre-existing whole-parse cost, MT≈ST, not detector/stitch excess).
+
+## Gate 1 — census2 (adapted ROOT→scratch, batch_driver from evidence perfharness1-src, dual --full)
+
+141 inputs (generated kinds + 25 unit vectors) x e00/e01/e05/e09 = 564 cells, run against tip-built and fixed-built drivers. Both: `viols=0 dualfail=0 fullfail=0 breaks=0`. Fixed vs tip plen diffs: **0** (raw TSV diff = SUMMARY wall-time line only). Includes the 2-8MiB periodic e09 watch-out cells (per7 @4MiB/8MiB-1/8MiB/8MiB+1, e09): plen identical. No byte-changing cells; no diffs to enumerate.
+
+## Gate 3 — make test + ASan
+
+`make test BUILDDIR=<scratch>/build-test` → `ROOT-TEST-GREEN` (port unit suite + CLI smoke all PASS; in-tree port test artifacts cleaned after, tracked `port/results/` restored — `make -C port clean` removes it, noted for future lanes). ASan spot (probe built `-fsanitize=address`): zero16 e05 MT (fixed path), per2-16M e09 MT, per64-8M e05 (threshold edge), splice-per7 impure (stitch kept), `LZMESH_MT_STITCH=1` zero16 e05 (force path) — all clean, hashes match optimized builds.
+
+## Residuals / honest notes
+
+- per251-class MT latency vs Apple (~6-10x) is whole-parse cost shared with ST; out of this lane's scope (brief families zero/per2/per3 fixed).
+- Exact-tiny memcmp is O(n) SIMD scan (~0.45ms @16M of the remaining excess); impure tiny-per inputs pay memcmp-to-first-mismatch before stitch (splice pays to the splice point; measured splice per2 MT 8.7→8.9ms noise band).
+- Query/scratch bound unchanged: fix only removes a stitch attempt on cells already modeled whole-branch-max; unit suite (incl. query tests) green.
+
