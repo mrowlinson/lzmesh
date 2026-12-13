@@ -98,7 +98,9 @@
  * level yields identical bytes on every run.
  * Capacity: the encoder may need working room in dst beyond the bytes
  * it finally returns, so a capacity equal to the eventual output size
- * can still return 0. Size dst at src_size + src_size/8 + 4096 for
+ * can still return 0 (edges sweep: even one byte past the output
+ * size returned 0 on 10 of 51 cells; Apple's buffer encoder returns
+ * the output size there). Size dst at src_size + src_size/8 + 4096 for
  * capacity-independent bytes. With dst_capacity >= src_size + 6 (one
  * RAW block + END) a valid call never returns 0: if the compressed
  * form does not fit its working room, the RAW form is returned.
@@ -120,6 +122,11 @@
  * to internal allocation beyond it, so bytes are identical to the
  * NULL-scratch call and no commitment is made for large inputs.
  * For an exact-size guarantee use lzmesh_encode_ex below.
+ * Buffer overlap: src, dst and scratch must not overlap one
+ * another. All encode/decode entries (legacy, ex, strict) return 0
+ * before dst is touched when the scratch range overlaps src or
+ * dst. Overlapping src/dst (in-place operation) is undefined, as
+ * with libcompression.
  * Thread-safe: concurrent encodes/decodes on distinct threads
  * share no mutable state (per-thread TLS scratch/memos are
  * private; chunked encodes serialize their internal pool jobs).
@@ -272,6 +279,8 @@ size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
  * W above that (prime cap), so larger W does not keep
  * improving size. Thread contract: one ctx is driven by one
  * thread at a time; distinct ctxs may run concurrently.
+ * Buffer overlap: dst and src must not overlap the ctx storage
+ * or each other; update/finish then fail with ERR_ARG.
  */
 struct lzmesh_stream_ctx;
 typedef struct lzmesh_stream_ctx lzmesh_stream_ctx_t;

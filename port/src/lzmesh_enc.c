@@ -114,6 +114,25 @@ static uint64_t lzm_ws_gen_counter;
 static size_t lzm_ws_fallback_total;
 static size_t lzm_ws_strict_total;
 static size_t lzm_ws_last_peak_total;
+/* EDGES: caller-range overlap test for the public wrappers. The
+ * workspace carves the caller scratch block, so a scratch range
+ * overlapping src or dst would corrupt the call (and formerly
+ * crashed legacy encode with scratch==dst). Public entries refuse
+ * such calls with 0 before dst is touched. Zero-size ranges never
+ * overlap; a wrapped range counts as overlap (refuse). */
+static int lzm_ranges_overlap(const void *a, size_t an,
+                              const void *b, size_t bn) {
+    uintptr_t as, ae, bs, be;
+    if (a == NULL || b == NULL || an == 0u || bn == 0u)
+        return 0;
+    as = (uintptr_t)a;
+    ae = as + (uintptr_t)an;
+    bs = (uintptr_t)b;
+    be = bs + (uintptr_t)bn;
+    if (ae < as || be < bs)
+        return 1;
+    return as < be && bs < ae;
+}
 static size_t lzm_ws_blk_size(const lzm_ws_blk_t *b) {
     return (size_t)(b->size_flags & ~LZM_WS_FREE_BIT);
 }
@@ -5042,6 +5061,10 @@ size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
         scratch = NULL;
         scap = 0u;
     }
+    if (scratch != NULL
+        && (lzm_ranges_overlap(scratch, scap, dst, dst_capacity)
+            || lzm_ranges_overlap(scratch, scap, src, n)))
+        return 0u; /* EDGES: scratch must not overlap src or dst */
     lzmesh_internal_ws_activate(scratch, scap);
     cap = max_workers == 0u ? -1
         : max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
@@ -5078,6 +5101,9 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
     need = lzmesh_encode_scratch_size_ex(n, level, max_workers);
     if (scap < need)
         return 0u; /* dst untouched */
+    if (lzm_ranges_overlap(scratch, scap, dst, dst_capacity)
+        || lzm_ranges_overlap(scratch, scap, src, n))
+        return 0u; /* EDGES: dst untouched */
     lzmesh_internal_ws_activate_ex(scratch, scap, 1);
     fails0 = lzmesh_internal_ws_strict_fails_cur();
     cap = max_workers == 0u ? -1
@@ -5361,6 +5387,16 @@ size_t lzmesh_stream_encode_update(lzmesh_stream_ctx_t *ctx,
         return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
     if (dst == NULL && dst_capacity != 0u)
         return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
+    {   /* EDGES: dst/src must not overlap the ctx storage or each
+         * other (the feed copies src into the ctx and drains staged
+         * output into dst). */
+        size_t ctxspan = lzm_stream_layout(ctx->window, ctx->flags,
+                                           NULL, NULL);
+        if (lzm_ranges_overlap(dst, dst_capacity, ctx, ctxspan)
+            || lzm_ranges_overlap(src, src_len, ctx, ctxspan)
+            || lzm_ranges_overlap(dst, dst_capacity, src, src_len))
+            return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
+    }
     /* Drain staged output first; if it cannot drain, consume no
      * new input (previous input stays buffered in the ctx). */
     out += lzm_stream_drain(ctx, dst, dst_capacity);
@@ -5400,6 +5436,10 @@ size_t lzmesh_stream_encode_finish(lzmesh_stream_ctx_t *ctx,
     if (ctx->error != LZMESH_STREAM_ERR_NONE)
         return (size_t)-1;
     if (dst == NULL && dst_capacity != 0u)
+        return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
+    if (lzm_ranges_overlap(dst, dst_capacity, ctx,
+                           lzm_stream_layout(ctx->window, ctx->flags,
+                                             NULL, NULL)))
         return lzm_stream_fail(ctx, LZMESH_STREAM_ERR_ARG);
     if (ctx->done)
         return 0u;
@@ -5450,14 +5490,19 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
     size_t r;
+    size_t compat;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
+    compat = scratch != NULL ? lzmesh_u1_scratch_for(level) : 0u;
+    if (scratch != NULL
+        && (lzm_ranges_overlap(scratch, compat, dst, dst_capacity)
+            || lzm_ranges_overlap(scratch, compat, src, src_size)))
+        return 0u; /* EDGES: scratch must not overlap src or dst */
     /* Compat honouring: the caller-sized compat scratch (no n) is
      * used as a partial workspace up to lzmesh_encode_scratch_size
      * bytes; allocations beyond it fall back internally. Output
      * identical with NULL scratch (S4 REPORT). */
-    lzmesh_internal_ws_activate(
-        scratch, scratch != NULL ? lzmesh_u1_scratch_for(level) : 0u);
+    lzmesh_internal_ws_activate(scratch, compat);
     r = lzmesh_encode_dispatch(dst, dst_capacity, src, src_size,
                                level, -1);
     lzmesh_internal_ws_deactivate();
