@@ -4646,6 +4646,13 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             }
             free(tmp);
         }
+        /* Same src+6 capacity contract as the chunked tail
+         * below: memo-stock carries the RAW last resort, so a
+         * 0 here at cap >= n+6 means an allocation failure in
+         * the legs; retry the full whole encode. */
+        if (wbest == 0u && dst_capacity >= src_size + 6u)
+            return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
+                                       NULL, level);
         return wbest;
     }
     /* perfRAM10 Stage A: parse/frame decoupling behind env flag.
@@ -4676,6 +4683,20 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
         /* POOLFRAGXL: cls=9 chunked decline falls back to the
          * whole-stream route (never a new failure mode). */
         if (cw == 0u && prime_all != 0u)
+            return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
+                                       NULL, level);
+        /* Header contract: dst_capacity >= src_size+6 never
+         * returns 0 on a valid call. The retained-mode chunked
+         * total can exceed that bound by the per-chunk block
+         * headers (all-RAW 16MiB: n+21 > n+6, streaming mode's
+         * all-RAW merge unreachable below the mode bound), so a
+         * chunked decline at such a capacity falls back to the
+         * whole-stream encode, whose RAW last resort fits.
+         * src_size <= DS_MAX here, so src_size+6 cannot wrap.
+         * Bytes then differ from the big-capacity chunked form;
+         * capacity-independent bytes remain the documented
+         * src+src/8+4096 sizing rule. */
+        if (cw == 0u && dst_capacity >= src_size + 6u)
             return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
                                        NULL, level);
         return cw;

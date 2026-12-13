@@ -1,10 +1,11 @@
 # API.md — function reference
 
-Source of truth: `include/lzmesh.h` (stub: declarations + one-line docs
-only) and the API-shape record in `DECISIONS.md` D5. Nothing here goes
+Source of truth: `include/lzmesh.h` (declarations + contract docs)
+and the API-shape record in `DECISIONS.md` D5. Nothing here goes
 beyond those two sources; constants and internals are lane work.
 
-Buffer API only; no streaming path exists in the format. Naming uses the
+Buffer-framed format; the streaming encode below emits the same
+framing incrementally (decode stays buffer-only). Naming uses the
 `lzmesh_` prefix; upstream `mesh_*`/`MESH_*` and Apple-private
 `Msh*`/`msh_*` identifiers are forbidden here.
 
@@ -224,5 +225,5 @@ versus the whole-stream encode, not directly versus Apple.
   Apple buffer-API shape is the documented origin (DECISIONS.md D5).
   Shape confirmation is OPEN (O3): simplified vs Apple-exact 6-arg
   mirror — coordinator decides.
-- Level representation is a bare `int` in the stub; a header enum would
+- Level representation is a bare `int`; a header enum would
   add spec values to the skeleton and stays deferred (O4).

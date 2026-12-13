@@ -38,6 +38,56 @@ static void t_scratch_sizes(void) {
               "enc_scratch(0x%X)!=0", (unsigned)bad_levels[i]);
 }
 
+/* Header version macros: pin the current release triple and
+ * string consistency (audit doc-map; the 1.0.5 comment block
+ * above them was stale while macros already read 1.0.6). */
+static void t_version_macros(void) {
+    CHECK(LZMESH_VERSION_MAJOR == 1 && LZMESH_VERSION_MINOR == 0 &&
+          LZMESH_VERSION_PATCH == 6 &&
+          strcmp(LZMESH_VERSION_STRING, "1.0.6") == 0,
+          "version macros %d.%d.%d %s",
+          LZMESH_VERSION_MAJOR, LZMESH_VERSION_MINOR,
+          LZMESH_VERSION_PATCH, LZMESH_VERSION_STRING);
+}
+
+/* Header: src_size above 0x7FFFFFFF is not encodable (returns 0).
+ * Small real buffers with an oversize claim: the encoder must
+ * refuse before touching src or dst (canary-checked). */
+static void t_oversize_refuse(void) {
+    static const size_t big[] = { (size_t)0x80000000u,
+                                  (size_t)0x100000001ull };
+    uint8_t src[64];
+    uint8_t dst[128];
+    uint8_t sc[16];
+    memset(src, 0x41, sizeof src);
+    for (size_t i = 0; i < sizeof big / sizeof big[0]; i++) {
+        size_t r;
+        int untouched = 1;
+        memset(dst, 0x5A, sizeof dst);
+        r = lzmesh_encode(dst, sizeof dst, src, big[i], NULL, 0xE05);
+        for (size_t k = 0; k < sizeof dst; k++)
+            if (dst[k] != 0x5A) untouched = 0;
+        CHECK(r == 0 && untouched, "oversize enc n=%zu r=%zu unt=%d",
+              big[i], r, untouched);
+        memset(dst, 0x5A, sizeof dst);
+        r = lzmesh_encode_ex(dst, sizeof dst, src, big[i], 0xE05,
+                             NULL, 0, 0);
+        untouched = 1;
+        for (size_t k = 0; k < sizeof dst; k++)
+            if (dst[k] != 0x5A) untouched = 0;
+        CHECK(r == 0 && untouched, "oversize ex n=%zu r=%zu unt=%d",
+              big[i], r, untouched);
+        memset(dst, 0x5A, sizeof dst);
+        r = lzmesh_encode_strict(dst, sizeof dst, src, big[i], 0xE05,
+                                 sc, sizeof sc, 0);
+        untouched = 1;
+        for (size_t k = 0; k < sizeof dst; k++)
+            if (dst[k] != 0x5A) untouched = 0;
+        CHECK(r == 0 && untouched, "oversize strict n=%zu r=%zu unt=%d",
+              big[i], r, untouched);
+    }
+}
+
 static void t_encode_rejects(void) {
     uint8_t dst[1024];
     for (size_t i = 0; i < sizeof bad_levels / sizeof bad_levels[0]; i++) {
@@ -120,6 +170,9 @@ static void t_scratch_ex(void) {
         size_t qw1 = lzmesh_encode_scratch_size_ex(16777216u, lv, 1);
         size_t qw8 = lzmesh_encode_scratch_size_ex(16777216u, lv, 8);
         CHECK(qw8 >= qw1, "scratch_ex workers lv=0x%X qw8<qw1", (unsigned)lv);
+        /* header: max_workers >8 clamped to 8 in the query */
+        CHECK(lzmesh_encode_scratch_size_ex(16777216u, lv, 100) == qw8,
+              "scratch_ex clamp lv=0x%X", (unsigned)lv);
     }
 }
 
@@ -150,6 +203,15 @@ static void t_encode_ex_paths(void) {
         CHECK(gn == rn && !memcmp(got, ref, rn), "ex exact lv=0x%X", (unsigned)lv);
         gn = lzmesh_encode_ex(got, dcap, src, N, lv, sc, q / 2u, 0);
         CHECK(gn == rn && !memcmp(got, ref, rn), "ex under lv=0x%X", (unsigned)lv);
+        /* header capacity rule: dst at src+src/8+4096 yields
+         * capacity-independent bytes (identical to the big-cap
+         * reference rn above) */
+        {
+            size_t cap2 = (size_t)N + (size_t)N / 8u + 4096u;
+            size_t cn = lzmesh_encode(got, cap2, src, N, NULL, lv);
+            CHECK(cn == rn && !memcmp(got, ref, rn),
+                  "capacity-independent lv=0x%X", (unsigned)lv);
+        }
         /* legacy call with compat scratch buffer: same bytes */
         size_t oc = lzmesh_encode_scratch_size(lv);
         uint8_t *osc = (uint8_t *)malloc(oc ? oc : 1u);
@@ -184,7 +246,7 @@ static void t_encode_ex_workers(void) {
     if (!src || !ref || !got) { free(src); free(ref); free(got); return; }
     fill_pattern(src, n, 0xBEEF1234u);
     static const int lvs[] = { 0xE01, 0xE05 };
-    static const unsigned ws[] = { 0u, 1u, 2u, 8u };
+    static const unsigned ws[] = { 0u, 1u, 2u, 8u, 100u };
     for (size_t li = 0; li < sizeof lvs / sizeof lvs[0]; li++) {
         int lv = lvs[li];
         size_t rn = lzmesh_encode(ref, dcap, src, n, NULL, lv);
@@ -203,6 +265,83 @@ static void t_encode_ex_workers(void) {
         }
     }
     free(src); free(ref); free(got);
+}
+
+/* Header: dst_capacity >= src_size+6 (one RAW block + END) a
+ * valid call never returns 0. Audit found the chunked path
+ * violating this at 16MiB incompressible (retained total n+21
+ * > cap n+6 returned 0); dispatch now falls back to the
+ * whole-stream RAW last resort. The 16MiB random cell is the
+ * regression pin; smaller cells pin the whole-path rule. */
+static void fill_rand(uint8_t *p, size_t n, uint32_t seed) {
+    uint32_t s = seed ? seed : 1u;
+    for (size_t i = 0; i < n; i++) {
+        s ^= s << 13; s ^= s >> 17; s ^= s << 5;
+        p[i] = (uint8_t)(s >> 24);
+    }
+}
+
+static void t_cap_never_zero(void) {
+    enum { N = 100000 };
+    uint8_t *src = malloc(N);
+    uint8_t *enc = malloc((size_t)N + 6u);
+    uint8_t *dec = malloc(N);
+    CHECK(src && enc && dec, "alloc cap6");
+    if (!src || !enc || !dec) { free(src); free(enc); free(dec); return; }
+    for (int kind = 0; kind < 3; kind++) {
+        if (kind == 0) memset(src, 0, N);
+        else if (kind == 1) fill_pattern(src, N, 0xCA96u);
+        else fill_rand(src, N, 0xCA97u);
+        for (size_t li = 0; li < sizeof full_levels / sizeof full_levels[0]; li++) {
+            int lv = full_levels[li];
+            size_t r = lzmesh_encode(enc, (size_t)N + 6u, src, N, NULL, lv);
+            size_t dn = r ? lzmesh_decode(dec, N, enc, r, NULL) : 0;
+            CHECK(r > 0 && dn == (size_t)N && !memcmp(dec, src, N),
+                  "cap>=n+6 kind=%d lv=0x%X r=%zu dn=%zu",
+                  kind, (unsigned)lv, r, dn);
+        }
+    }
+    free(src); free(enc); free(dec);
+    /* chunked drift cell: 16MiB incompressible at cap n+6 */
+    {
+        const size_t n = 16777216u;
+        uint8_t *s2 = malloc(n);
+        uint8_t *e2 = malloc(n + 6u);
+        uint8_t *d2 = malloc(n);
+        CHECK(s2 && e2 && d2, "alloc cap6 chunked");
+        if (s2 && e2 && d2) {
+            fill_rand(s2, n, 0xCA98u);
+            size_t r = lzmesh_encode(e2, n + 6u, s2, n, NULL, 0xE05);
+            size_t dn = r ? lzmesh_decode(d2, n, e2, r, NULL) : 0;
+            CHECK(r == n + 6u && dn == n && !memcmp(d2, s2, n),
+                  "cap>=n+6 chunked16M r=%zu dn=%zu", r, dn);
+        }
+        free(s2); free(e2); free(d2);
+    }
+}
+
+/* Header: in the chunked path a too-small dst_capacity returns
+ * 0 with dst untouched (never partial). 16MiB incompressible
+ * routes chunked at every level; canary beyond the cap too. */
+static void t_chunked_cap_refuse(void) {
+    const size_t n = 16777216u;
+    uint8_t *src = malloc(n);
+    uint8_t *dst = malloc(8192);
+    CHECK(src && dst, "alloc chunkedcap");
+    if (!src || !dst) { free(src); free(dst); return; }
+    fill_rand(src, n, 0xC10Cu);
+    static const int lvs[] = { 0xE01, 0xE05 };
+    for (size_t li = 0; li < sizeof lvs / sizeof lvs[0]; li++) {
+        int untouched = 1;
+        size_t r;
+        memset(dst, 0x5A, 8192);
+        r = lzmesh_encode(dst, 4096, src, n, NULL, lvs[li]);
+        for (size_t k = 0; k < 8192; k++)
+            if (dst[k] != 0x5A) untouched = 0;
+        CHECK(r == 0 && untouched, "chunked smallcap lv=0x%X r=%zu unt=%d",
+              (unsigned)lvs[li], r, untouched);
+    }
+    free(src); free(dst);
 }
 
 static void t_decode_scratch(void) {
@@ -310,6 +449,8 @@ static void t_scratch_reuse_mt(void) {
 }
 
 int main(void) {
+    t_version_macros();
+    t_oversize_refuse();
     t_scratch_sizes();
     t_encode_rejects();
     t_framing_walker();
@@ -317,6 +458,8 @@ int main(void) {
     t_scratch_ex();
     t_encode_ex_paths();
     t_encode_ex_workers();
+    t_cap_never_zero();
+    t_chunked_cap_refuse();
     t_decode_scratch();
     t_scratch_reuse_mt();
     printf("api_contract: %d pass %d fail\n", g_pass, g_fail);

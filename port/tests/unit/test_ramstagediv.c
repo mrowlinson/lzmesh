@@ -127,8 +127,29 @@ static void leg_divs(int shape, const char *sname)
     free(src); free(ref); free(got);
 }
 
+/* Header: the LZMESH_MT_* env geometry knobs are mirrored by
+ * lzmesh_encode_scratch_size_ex; a forced chunk override is
+ * included when set. At 16MiB the forced-chunk bound differs
+ * from the default-geometry bound in both directions probed
+ * (256KiB and 4MiB), and unsetting restores the default. */
+static void leg_query_env(void)
+{
+    unsetenv("LZMESH_MT_CHUNK");
+    size_t q0 = lzmesh_encode_scratch_size_ex(16777216u, 0xE05, 0);
+    setenv("LZMESH_MT_CHUNK", "262144", 1);
+    size_t q1 = lzmesh_encode_scratch_size_ex(16777216u, 0xE05, 0);
+    setenv("LZMESH_MT_CHUNK", "4194304", 1);
+    size_t q2 = lzmesh_encode_scratch_size_ex(16777216u, 0xE05, 0);
+    unsetenv("LZMESH_MT_CHUNK");
+    size_t q3 = lzmesh_encode_scratch_size_ex(16777216u, 0xE05, 0);
+    CHECK(q0 > 0 && q1 > 0 && q1 != q0, "query mirror forced256k q0=%zu q1=%zu", q0, q1);
+    CHECK(q2 > 0 && q2 != q0, "query mirror forced4M q0=%zu q2=%zu", q0, q2);
+    CHECK(q3 == q0, "query mirror restored q3=%zu q0=%zu", q3, q0);
+}
+
 int main(void)
 {
+    leg_query_env();
     leg_divs(0, "inc9");
     leg_divs(1, "frag9");
     printf("ramstagediv: %d pass %d fail\n", g_pass, g_fail);

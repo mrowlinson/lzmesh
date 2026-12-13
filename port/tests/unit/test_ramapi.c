@@ -245,6 +245,15 @@ static void t_decode_strict(void) {
     CHECK(dn == (size_t)N && !memcmp(got, ref, N), "decstrict ident dn=%zu", dn);
     CHECK(lzmesh_internal_ws_fallback_count() == fb0, "decstrict no-malloc");
     memset(got, 0x5A, N);
+    /* plain decode honours the 65536 caller scratch with no
+     * allocator escapes (header S4 decode clause) */
+    fb0 = lzmesh_internal_ws_fallback_count();
+    memset(sc, 0xA5, dq);
+    memset(got, 0, N);
+    dn = lzmesh_decode(got, N, enc, en, sc);
+    CHECK(dn == (size_t)N && !memcmp(got, ref, N), "decscratch ident dn=%zu", dn);
+    CHECK(lzmesh_internal_ws_fallback_count() == fb0, "decscratch no-malloc");
+    memset(got, 0x5A, N);
     dn = lzmesh_decode_strict(got, N, enc, en, sc, dq - 1u);
     for (size_t k = 0; k < (size_t)N; k++) if (got[k] != 0x5A) untouched = 0;
     CHECK(dn == 0 && untouched, "decstrict under dn=%zu untouched=%d", dn, untouched);
@@ -377,7 +386,7 @@ static void t_stream_invariance(void) {
 
 static void t_stream_args(void) {
     size_t csz = lzmesh_stream_encode_ctx_size(0xE05, 262144u, 0);
-    uint8_t *buf = (uint8_t *)malloc(csz ? csz : 1);
+    uint8_t *buf = (uint8_t *)malloc(csz ? csz + 4096u : 1);
     uint8_t dst[64];
     uint8_t one = 0x41;
     lzmesh_stream_ctx_t *ctx;
@@ -398,8 +407,19 @@ static void t_stream_args(void) {
                                     csz - 1u, 0xE05, 262144u, 0) == 0,
           "init misaligned");
     CHECK(lzmesh_stream_encode_init(ctx, csz, 0xE05, 262144u, 0) == 1, "init ok");
+    /* header: larger-than-ctx_size storage is accepted */
+    CHECK(lzmesh_stream_encode_init(ctx, csz + 4096u, 0xE05, 262144u, 0) == 1,
+          "init larger storage");
     CHECK(lzmesh_stream_encode_error(ctx) == 0, "init no error");
     CHECK(lzmesh_stream_encode_done(ctx) == 0, "init not done");
+    /* header: dst may be NULL iff capacity is 0; the byte is
+     * accepted into the segment buffer (cons=1, no output) */
+    cons = 99;
+    w = lzmesh_stream_encode_update(ctx, NULL, 0, &one, 1, &cons);
+    CHECK(w == 0 && cons == 1 && lzmesh_stream_encode_error(ctx) == 0,
+          "update NULL dst cap0 w=%zu cons=%zu", w, cons);
+    CHECK(lzmesh_stream_encode_init(ctx, csz, 0xE05, 262144u, 0) == 1,
+          "init reset after NULL-dst probe");
     /* empty stream: finish writes just END */
     w = lzmesh_stream_encode_finish(ctx, dst, sizeof dst);
     CHECK(w == 1 && dst[0] == 0xFF, "empty stream END w=%zu", w);
@@ -440,6 +460,19 @@ static void t_stream_refusal(void) {
     free(so);
     so = stream_all(per, n, 0xE05, 262144u, 0, 65536u, 1u << 20, &olen, &err);
     CHECK(so != NULL, "noflag periodic ok err=%d", err);
+    /* header: bounded-window output may exceed the whole-stream
+     * encode when repeats fall beyond the retained window */
+    if (so) {
+        size_t wcap = n + n / 8u + 65536u;
+        uint8_t *whole = (uint8_t *)malloc(wcap);
+        CHECK(whole != NULL, "whole alloc farloss");
+        if (whole) {
+            size_t wn = lzmesh_encode(whole, wcap, per, n, NULL, 0xE05);
+            CHECK(wn > 0 && olen > wn,
+                  "stream exceeds whole stream=%zu whole=%zu", olen, wn);
+            free(whole);
+        }
+    }
     if (so) {
         size_t dn = lzmesh_decode(dec, n, so, olen, NULL);
         CHECK(dn == n && !memcmp(dec, per, n), "noflag periodic rt");
@@ -458,6 +491,79 @@ static void t_stream_refusal(void) {
     free(per); free(txt); free(dec);
 }
 
+/* Header pending/finish legs: pending counts staged bytes not
+ * yet drained; finish with a full (zero-capacity) dst returns 0
+ * before completion and does not mark done; repeated finish
+ * drains to done, after which pending is 0. */
+static void t_stream_pending(void) {
+    size_t csz = lzmesh_stream_encode_ctx_size(0xE05, 262144u, 0);
+    uint8_t *buf = (uint8_t *)malloc(csz ? csz : 1);
+    uint8_t *src = (uint8_t *)malloc(300000);
+    lzmesh_stream_ctx_t *ctx;
+    uint8_t wb[1];
+    size_t off = 0, fw;
+    int saw_pending = 0, guard = 0;
+    CHECK(csz > 0 && buf != NULL && src != NULL, "pending alloc");
+    if (!buf || !src) { free(buf); free(src); return; }
+    memset(src, 'x', 300000);
+    ctx = (lzmesh_stream_ctx_t *)buf;
+    CHECK(lzmesh_stream_encode_init(ctx, csz, 0xE05, 262144u, 0) == 1,
+          "pending init");
+    CHECK(lzmesh_stream_encode_pending(ctx) == 0, "pending zero at init");
+    while (off < 300000 && guard++ < 400000) {
+        size_t cons = 0;
+        size_t w = lzmesh_stream_encode_update(ctx, wb, 1, src + off,
+                                               300000 - off, &cons);
+        CHECK(w != (size_t)-1, "pending update err=%d",
+              lzmesh_stream_encode_error(ctx));
+        if (w == (size_t)-1) break;
+        if (lzmesh_stream_encode_pending(ctx) > 0) saw_pending = 1;
+        if (w + cons == 0) break;
+        off += cons;
+    }
+    CHECK(off == 300000, "pending fed all off=%zu", off);
+    CHECK(saw_pending, "pending observed staged bytes");
+    fw = lzmesh_stream_encode_finish(ctx, NULL, 0);
+    CHECK(fw == 0 && !lzmesh_stream_encode_done(ctx) &&
+          lzmesh_stream_encode_pending(ctx) > 0,
+          "finish cap0 w=%zu pend=%zu", fw,
+          lzmesh_stream_encode_pending(ctx));
+    guard = 0;
+    while (!lzmesh_stream_encode_done(ctx) && guard++ < 100000) {
+        fw = lzmesh_stream_encode_finish(ctx, wb, 1);
+        if (fw == (size_t)-1 || fw == 0) break;
+    }
+    CHECK(lzmesh_stream_encode_done(ctx) &&
+          lzmesh_stream_encode_pending(ctx) == 0,
+          "pending drained done");
+    free(buf); free(src);
+}
+
+/* Header: effective reach saturates at segment+prime <= ~8MiB,
+ * so W above that does not keep improving size. Segment and
+ * prime caps make W=8MiB and W=32MiB byte-identical. */
+static void t_stream_saturation(void) {
+    const size_t n = 10485760u;
+    uint8_t *src = gen(2, n, 8388608u, 0x5A7u);
+    size_t olen8 = 0, olen32 = 0;
+    int err = 0;
+    uint8_t *o8, *o32;
+    CHECK(src != NULL, "sat alloc");
+    if (!src) return;
+    /* repeat at lag 8MiB so the prime/window reach is exercised */
+    memcpy(src + 8388608u, src, 1048576u);
+    o8 = stream_all(src, n, 0xE05, 8388608u, 0, 262144u, 1u << 20,
+                    &olen8, &err);
+    CHECK(o8 != NULL, "sat W8 err=%d", err);
+    o32 = stream_all(src, n, 0xE05, 33554432u, 0, 262144u, 1u << 20,
+                     &olen32, &err);
+    CHECK(o32 != NULL, "sat W32 err=%d", err);
+    if (o8 && o32)
+        CHECK(olen8 == olen32 && !memcmp(o8, o32, olen8),
+              "saturation W8==W32 len=%zu/%zu", olen8, olen32);
+    free(o8); free(o32); free(src);
+}
+
 int main(void) {
     t_strict_identity();
     t_strict_undersized();
@@ -467,6 +573,8 @@ int main(void) {
     t_stream_invariance();
     t_stream_args();
     t_stream_refusal();
+    t_stream_pending();
+    t_stream_saturation();
     printf("ramapi: %d pass %d fail\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
