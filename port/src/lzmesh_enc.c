@@ -2802,6 +2802,35 @@ static int lzmesh_mt_periodic(const uint8_t *src, size_t n);
 static size_t lzmesh_mt_periodic_p(const uint8_t *src, size_t n);
 static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
                               int *strong_out, int *weak_out);
+/* R2-5 keep-best cap rule: a stock leg encoded straight into dst can
+ * return 0 at a tight capacity (working room past the final size)
+ * even when its exact size fits, or succeed with a cap-dependent
+ * size between the legs. Before running keep-best candidates (or
+ * returning wbest), when the capacity is tight (0 return, or below
+ * the capacity-independent tmp size) re-encode the stock leg once
+ * into the caller's full-capacity tmp buffer and copy it back iff
+ * it fits dst_capacity and is no larger than the direct result.
+ * A cap-fail on the larger leg then never aborts a smaller-leg (or
+ * exact-stock) success: cap == min(legs) succeeds with the min size
+ * and its big-capacity bytes, cap < min returns 0 (RAW last resort
+ * aside, as documented); the returned size is capacity-independent
+ * for cap >= min within keep-best bands (Apple convention). At
+ * ample capacity (dst_capacity >= tcap, w != 0) this is a no-op
+ * (bytes unchanged). */
+static size_t lzmesh_kb_stock_retry(uint8_t *dst, size_t dst_capacity,
+                                    const uint8_t *src, size_t src_size,
+                                    int level, uint8_t *tmp, size_t tcap,
+                                    size_t w) {
+    size_t wt;
+    if (tmp == NULL || (w != 0u && dst_capacity >= tcap))
+        return w;
+    wt = lzmesh_encode_whole_memo(tmp, tcap, src, src_size, NULL, level);
+    if (wt != 0u && wt <= dst_capacity && (w == 0u || wt <= w)) {
+        memmove(dst, tmp, wt);
+        return wt;
+    }
+    return w;
+}
 static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch, int level) {
@@ -2828,15 +2857,18 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
     size_t w = lzmesh_encode_whole_memo(dst, dst_capacity, src,
                                         src_size, scratch, level);
     lzmesh_span_loose = saved_span_loose_pg;
-    if (w != 0u && src != NULL && src_size >= 262144u
+    if (src != NULL && src_size >= 262144u
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 5
         && lzmesh_mt_run_probe(src, src_size) >= 1) {
         size_t tcap = src_size + (src_size >> 3) + 4096u;
         uint8_t *tmp = (uint8_t *)malloc(tcap);
         if (tmp != NULL) {
-            size_t w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
-                                                 src_size, NULL, 0xE09);
-            if (w1 != 0u && w1 < w && w1 <= dst_capacity) {
+            size_t w1;
+            w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                      level, tmp, tcap, w);
+            w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
+                                          src_size, NULL, 0xE09);
+            if (w1 != 0u && w1 <= dst_capacity && (w == 0u || w1 < w)) {
                 memmove(dst, tmp, w1);
                 w = w1;
             }
@@ -2859,7 +2891,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
      * census cells are unit vectors only (ABBA census total within
      * the 2% gate). e00 excluded (POOLFRAGXL precedent). Ties keep
      * stock bytes. */
-    if (w != 0u && src != NULL && src_size >= (20u << 10) && src_size < (256u << 10)
+    if (src != NULL && src_size >= (20u << 10) && src_size < (256u << 10)
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) != 0
         && !lzmesh_mt_periodic(src, src_size)) {
         static const int pg_lv[3] = { 0xE01, 0xE05, 0xE09 };
@@ -2868,6 +2900,8 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
         uint8_t *pg_tmp = (uint8_t *)malloc(pg_cap);
         if (pg_tmp != NULL) {
             int pg_ci;
+            w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                      level, pg_tmp, pg_cap, w);
             for (pg_ci = 0; pg_ci < 3; pg_ci++) {
                 size_t pg_w;
                 if (pg_lv[pg_ci] == level
@@ -2875,7 +2909,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                     continue;
                 pg_w = lzmesh_encode_whole_memo(pg_tmp, pg_cap, src,
                                                 src_size, NULL, pg_lv[pg_ci]);
-                if (pg_w != 0u && pg_w < w && pg_w <= dst_capacity) {
+                if (pg_w != 0u && pg_w <= dst_capacity && (w == 0u || pg_w < w)) {
                     memmove(dst, pg_tmp, pg_w);
                     w = pg_w;
                 }
@@ -2893,19 +2927,26 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
      * (fires on census only on random-class cells whose candidate
      * never wins, 0 plen diffs). The e05 whole bound already covers
      * the e09 candidate (sequential reuse), so no query change. */
-    if (w != 0u && src != NULL && src_size >= (256u << 10)
+    if (src != NULL && src_size >= (256u << 10)
         && src_size < (2u << 20)
         && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 5
-        && w > src_size - (src_size >> 3) - (src_size / 40u)
         && !lzmesh_mt_periodic(src, src_size)) {
         size_t kz_cap = src_size + (src_size >> 3) + 4096u;
         uint8_t *kz_tmp = (uint8_t *)malloc(kz_cap);
         if (kz_tmp != NULL) {
-            size_t kz_w = lzmesh_encode_whole_memo(kz_tmp, kz_cap, src,
-                                                   src_size, NULL, 0xE09);
-            if (kz_w != 0u && kz_w < w && kz_w <= dst_capacity) {
-                memmove(dst, kz_tmp, kz_w);
-                w = kz_w;
+            /* Retry first (R2-5): restores the stock size at tight
+             * caps so the ~85% ratio gate sees the true stock plen;
+             * if stock still does not fit, w==0 admits the candidate
+             * below (smaller-leg success at cap == candidate size). */
+            w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                      level, kz_tmp, kz_cap, w);
+            if (w == 0u || w > src_size - (src_size >> 3) - (src_size / 40u)) {
+                size_t kz_w = lzmesh_encode_whole_memo(kz_tmp, kz_cap, src,
+                                                       src_size, NULL, 0xE09);
+                if (kz_w != 0u && kz_w <= dst_capacity && (w == 0u || kz_w < w)) {
+                    memmove(dst, kz_tmp, kz_w);
+                    w = kz_w;
+                }
             }
             free(kz_tmp);
         }
@@ -2924,7 +2965,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
      * Candidates are the other two levels' stock whole encodes;
      * strictly-smaller wins, ties keep stock bytes. Cost: two
      * extra whole encodes on the gated class only. */
-    if (w != 0u && src != NULL && src_size >= (size_t)(2u << 20)
+    if (src != NULL && src_size >= (size_t)(2u << 20)
         && lzmesh_u1_level_ok(level)
         && lzmesh_u1_strip(level) != 0
         && !lzmesh_mt_periodic(src, src_size)) {
@@ -2938,6 +2979,8 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
             uint8_t *tmp = (uint8_t *)malloc(tcap);
             if (tmp != NULL) {
                 int ci;
+                w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                          level, tmp, tcap, w);
                 for (ci = 0; ci < 3; ci++) {
                     size_t w1;
                     if (cand_lv[ci] == level
@@ -2946,7 +2989,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                     w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
                                                   src_size, NULL,
                                                   cand_lv[ci]);
-                    if (w1 != 0u && w1 < w && w1 <= dst_capacity) {
+                    if (w1 != 0u && w1 <= dst_capacity && (w == 0u || w1 < w)) {
                         memmove(dst, tmp, w1);
                         w = w1;
                     }
@@ -4923,8 +4966,11 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
             size_t tcap = src_size + (src_size >> 3) + 4096u;
             uint8_t *tmp = (uint8_t *)malloc(tcap);
             if (tmp != NULL) {
-                size_t w9 = lzmesh_encode_whole_memo(tmp, tcap, src,
-                                                     src_size, NULL, 0xE09);
+                size_t w9;
+                wbest = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                              level, tmp, tcap, wbest);
+                w9 = lzmesh_encode_whole_memo(tmp, tcap, src,
+                                              src_size, NULL, 0xE09);
                 if (w9 != 0u && w9 <= dst_capacity
                     && (wbest == 0u || w9 < wbest)) {
                     memcpy(dst, tmp, w9);
@@ -4989,6 +5035,12 @@ static size_t lzmesh_encode_dispatch(uint8_t *dst, size_t dst_capacity,
         }
         tmp = (uint8_t *)malloc(bound);
         if (tmp != NULL) {
+            if (wbest == 0u) { /* R2-5: exact-stock leg at tight caps */
+                lzmesh_span_loose = 1;
+                wbest = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
+                                              level, tmp, bound, wbest);
+                lzmesh_span_loose = saved_span_loose9;
+            }
             /* Strict workspace: sequentialize the chunked leg so
              * its per-worker builds reuse the whole leg's freed
              * carve instead of demanding workers x prime-span
