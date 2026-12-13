@@ -2853,6 +2853,33 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
             free(pg_tmp);
         }
     }
+    /* PARSEGAP e05 near-raw keep-best: bare==5 in [256KiB, 2MiB)
+     * whose stock output exceeds ~85% of n (zip-like near-raw
+     * inputs) tries the e09 stock parse, strictly-smaller wins.
+     * Evidence: held-out zip cells gap Apple same-level by
+     * +1645/+273B via e05 block-cut / len-2 lazy divergences while
+     * the e09 stock parse passes; the blanket <2MiB keep-best costs
+     * +2.9% census port_enc (ABBA), this ratio gate is at parity
+     * (fires on census only on random-class cells whose candidate
+     * never wins, 0 plen diffs). The e05 whole bound already covers
+     * the e09 candidate (sequential reuse), so no query change. */
+    if (w != 0u && src != NULL && src_size >= (256u << 10)
+        && src_size < (2u << 20)
+        && lzmesh_u1_level_ok(level) && lzmesh_u1_strip(level) == 5
+        && w > src_size - (src_size >> 3) - (src_size / 40u)
+        && !lzmesh_mt_periodic(src, src_size)) {
+        size_t kz_cap = src_size + (src_size >> 3) + 4096u;
+        uint8_t *kz_tmp = (uint8_t *)malloc(kz_cap);
+        if (kz_tmp != NULL) {
+            size_t kz_w = lzmesh_encode_whole_memo(kz_tmp, kz_cap, src,
+                                                   src_size, NULL, 0xE09);
+            if (kz_w != 0u && kz_w < w && kz_w <= dst_capacity) {
+                memmove(dst, kz_tmp, kz_w);
+                w = kz_w;
+            }
+            free(kz_tmp);
+        }
+    }
     /* POOLFRAGXL keep-best (E05SCHED pattern, pool signature):
      * on fragment-pool inputs >=2MiB the stock parse at the
      * called level can decline to RAW (e05 64K/64: single RAW
