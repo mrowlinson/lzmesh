@@ -6774,6 +6774,8 @@ static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
      * are buffered; at span end the buffer is radix-sorted by
      * home bucket and merged into the global table in ascending
      * bucket order (sequential fill instead of random inserts).
+     * PRAND4: the sort is 2x12-bit LSD (was 3x8-bit); the sorted
+     * order, slot placement and walk bookkeeping are unchanged.
      * A probe walks the global table first (history sources,
      * all strictly earlier than the span), then the mini table
      * (span sources inserted strictly before the probe, in
@@ -6926,29 +6928,32 @@ static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
             }
             if (abort_det)
                 break;
-            /* Merge: stable radix sort by home bucket (3x8-bit
-             * LSD), then fill the global table in ascending
+            /* Merge: stable radix sort by home bucket
+             * (PRAND4: 2x12-bit LSD replacing 3x8-bit; same
+             * ascending-home order and slot placement as the
+             * shipped sort, one fewer pass over the span
+             * buffer), then fill the global table in ascending
              * bucket order; duplicates keep the earliest
              * position (history entry or first in span). */
             {
                 uint64_t *sh = mrg_h, *dh = mrg_h2;
                 uint32_t *sp = mrg_p, *dp = mrg_p2;
                 int pass;
-                for (pass = 0; pass < 3; pass++) {
-                    size_t cnt[256];
+                for (pass = 0; pass < 2; pass++) {
+                    size_t cnt[4096];
                     size_t k, off = 0u;
                     memset(cnt, 0, sizeof cnt);
                     for (k = 0; k < nins; k++)
                         cnt[((size_t)(sh[k] >> tabshift)
-                             >> (pass * 8)) & 255u]++;
-                    for (k = 0; k < 256u; k++) {
+                             >> (pass * 12)) & 4095u]++;
+                    for (k = 0; k < 4096u; k++) {
                         size_t c = cnt[k];
                         cnt[k] = off;
                         off += c;
                     }
                     for (k = 0; k < nins; k++) {
                         size_t home = (size_t)(sh[k] >> tabshift);
-                        size_t d = cnt[(home >> (pass * 8)) & 255u]++;
+                        size_t d = cnt[(home >> (pass * 12)) & 4095u]++;
                         dh[d] = sh[k];
                         dp[d] = sp[k];
                     }

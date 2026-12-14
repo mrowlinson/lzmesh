@@ -8,6 +8,8 @@
 #include "lzmesh.h"
 #include <assert.h> /* CCD-U5: entry precondition asserts */
 #include <stdatomic.h> /* CCD-U7: race-free research NEON gate */
+#include <pthread.h> /* pchunkdec: one-ahead fetch worker (decode_impl) */
+#include <stdlib.h> /* pchunkdec: worker private workspace malloc/free */
 
 /* B1 production cut: same LZMESH_ENABLE_RESEARCH switch as the encoder.
  * The runtime LZMESH_SCALAR env gate compiles out of the release build;
@@ -4362,61 +4364,368 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
 #undef LZ_GRP_SLOT
 #undef LZ_SGL_SLOT
 
-/* Decode one COMP block. blk points at the block tag; bo/fo already gated
- * (C4/C5/C6) by the caller. Returns bytes written (<=ds, cap-clamped) or
- * (size_t)-1 on reject. Updates recents (carry across blocks, S3.12). */
-static size_t lz_u3_comp_block(uint8_t *dst, size_t w_tot, size_t room,
-                               uint32_t ds, const uint8_t *blk, uint32_t bo,
-                               uint32_t fo, uint32_t *recent,
-                               int is_first_block, int *cap_hit) {
+/* Fetch half of one COMP block: footer gates + substream fetch, no dst
+ * writes. Split from the former lz_u3_comp_block so the decode loop can
+ * run this half for the NEXT COMP block on a worker thread while the
+ * calling thread replays the current block (pchunkdec avenue 3). Gate
+ * order and FAILs are verbatim the old comp_block prefix; on OK ss/lanes
+ * hold the fetched views (Huffman buffers caller-owned, freed via
+ * lz_u6h_free_ss after replay, exactly as before). blk points at the
+ * block tag; bo/fo already gated (C4/C5/C6) by the caller. */
+static int lz_u3_fetch_half(const uint8_t *blk, uint32_t bo, uint32_t fo,
+                            uint32_t ds, int is_first_block,
+                            struct lz_u3_ss *ss, struct lz_u3_lanes *lanes) {
     uint32_t modes;
     uint16_t cnt[4];
-    struct lz_u3_ss ss[4];
-    struct lz_u3_lanes lanes;
-    size_t out_n = (size_t)0;
     lz_u3_footer_parse(blk + fo, &modes, cnt);
     if (lz_u2_modes_ok(modes, cnt) != LZ_U2_OK) {
-        return (size_t)-1;
+        return LZ_U3_FAIL;
     }
     if (lz_u2_counts_ok((uint32_t)cnt[0], (uint32_t)cnt[1], (uint32_t)cnt[2],
                         (uint32_t)cnt[3], ds) != LZ_U2_OK) {
-        return (size_t)-1; /* C8..C12 (D-B4) */
+        return LZ_U3_FAIL; /* C8..C12 (D-B4) */
     }
     if (lz_u3_mode(modes, 0) == (uint32_t)1 &&
         (uint32_t)cnt[2] > LZ_U3_REPEAT_LIT_MAX) {
-        return (size_t)-1; /* S4.2 REPEAT-lit ceiling 62880/62881; lit=lane0 (Q2) */
+        return LZ_U3_FAIL; /* S4.2 REPEAT-lit ceiling 62880/62881; lit=lane0 (Q2) */
     }
     if (lz_u2_scratch_ok((uint32_t)cnt[0], (uint32_t)cnt[1],
                          (uint32_t)cnt[2],
                          (uint32_t)cnt[3]) != LZ_U2_OK) {
-        return (size_t)-1; /* S4.2 scratch ceiling (D-B7/R-D-B7 T-PIN) */
+        return LZ_U3_FAIL; /* S4.2 scratch ceiling (D-B7/R-D-B7 T-PIN) */
     }
     /* u6v Q2-B1: UNIFIED LENGTH reject leg (P1 B1, bo==fo run shape).
      * u6w M31: first-block-only (later blocks SKIP inside the gate). */
     if (lz_u6v_b1_gate(ds, blk, bo, fo, modes, cnt,
                        is_first_block) != LZ_U3_OK) {
-        return (size_t)-1;
+        return LZ_U3_FAIL;
     }
-    if (lz_u3_fetch(blk, bo, fo, modes, cnt, ss, &lanes) != LZ_U3_OK) {
-        return (size_t)-1;
+    if (lz_u3_fetch(blk, bo, fo, modes, cnt, ss, lanes) != LZ_U3_OK) {
+        return LZ_U3_FAIL;
     }
-    if (lz_u3_replay(dst, w_tot, room, ds, ss, &lanes, recent, is_first_block,
-                     &out_n, cap_hit) != LZ_U3_OK) {
-        lz_u6h_free_ss(ss); /* u6h: Huffman bufs (no-op if none) */
-        return (size_t)-1;
+    return LZ_U3_OK;
+}
+
+/* === pchunkdec avenue 3: one-ahead fetch pipeline ======================
+ * A single worker thread runs lz_u3_fetch_half for the next COMP block
+ * while the calling thread replays the current block. Identity argument
+ * (FAIL precedence preserved): the worker writes only its slot's ss/lanes
+ * (+ Huffman buffers in its own private workspace, freed by the worker
+ * itself; the calling thread never frees worker buffers). It never
+ * touches dst, recents, or stream position. The fetch result is consulted only when
+ * the main loop sequentially reaches that block — after every prior
+ * replay succeeded — exactly where the sequential fetch ran; on any
+ * earlier error or cap-stop the prefetch is joined and discarded
+ * unchecked. Header lookahead (lz_pf_scan_next) is pure reads with the
+ * sequential gates duplicated; a scan miss simply means no prefetch.
+ * Any spawn failure disables the pipeline permanently for this call and
+ * the sequential path (fetch_half + replay on this thread) is taken. */
+
+/* PF slot states (guarded by pf.mu). EMPTY slots are never touched by
+ * the worker; RUNNING slots are worker-owned until DONE_* publishes. */
+enum {
+    LZ_PF_EMPTY = 0,
+    LZ_PF_RUNNING = 1,
+    LZ_PF_DONE_OK = 2,
+    LZ_PF_DONE_FAIL = 3
+};
+
+struct lz_pf_slot {
+    int state;
+    size_t comp_pos;
+    const uint8_t *blk;
+    uint32_t bo;
+    uint32_t fo;
+    uint32_t ds;
+    int is_first;
+    int rc;
+    int used;
+    struct lz_u3_ss ss[4];
+    struct lz_u3_lanes lanes;
+};
+
+struct lz_pf {
+    pthread_t th;
+    int spawned;
+    int prims;
+    int disabled;
+    int stop;
+    pthread_mutex_t mu;
+    pthread_cond_t cv_job;
+    pthread_cond_t cv_done;
+    struct lz_pf_slot *job_slot;
+    struct lz_pf_slot slots[2];
+};
+
+/* Worker loop: wait for a job slot, run fetch_half with no lock held
+ * (the slot is exclusively worker-owned from pickup to DONE publish),
+ * then publish rc/state under mu. Exits when stop is set with no queued
+ * job; a queued job under stop is still run to completion so the slot
+ * state is always DONE_* (or untouched EMPTY) at join time. */
+static void *lz_pf_worker(void *arg) {
+    struct lz_pf *pf = (struct lz_pf *)arg;
+    /* Private carved workspace (plain mallocs measured slower than the
+     * calling thread's scratch carve on the chunked lit lane). All
+     * Huffman buffers fetched here live in this workspace; the calling
+     * thread must therefore NEVER free them (its ws_free would route a
+     * foreign carve pointer to real free()). Instead the worker frees
+     * a slot's previous buffers at its next pickup (after the caller
+     * released the slot post-replay) and both slots at exit, always
+     * with this workspace active. Malloc/activate failure leaves the
+     * plain allocator active, with matching plain frees. */
+    void *wsbuf = malloc((size_t)LZ_U1_DEC_SCRATCH);
+    int k;
+    if (wsbuf != NULL) {
+        (void)lzmesh_internal_ws_activate_ex(wsbuf,
+                                             (size_t)LZ_U1_DEC_SCRATCH, 0);
     }
-    lz_u6h_free_ss(ss);
-    return out_n;
+    for (;;) {
+        struct lz_pf_slot *s;
+        const uint8_t *blk;
+        uint32_t bo;
+        uint32_t fo;
+        uint32_t ds;
+        int first;
+        int rc;
+        pthread_mutex_lock(&pf->mu);
+        while (pf->job_slot == NULL && pf->stop == 0) {
+            pthread_cond_wait(&pf->cv_job, &pf->mu);
+        }
+        if (pf->job_slot == NULL) { /* stop with no queued job */
+            pthread_mutex_unlock(&pf->mu);
+            break;
+        }
+        s = pf->job_slot;
+        pf->job_slot = NULL;
+        blk = s->blk;
+        bo = s->bo;
+        fo = s->fo;
+        ds = s->ds;
+        first = s->is_first;
+        pthread_mutex_unlock(&pf->mu);
+        /* Free the previous occupant's buffers (replayed+released by
+         * the caller before this launch; happens-before via mu). */
+        lz_u6h_free_ss(s->ss);
+        rc = lz_u3_fetch_half(blk, bo, fo, ds, first, s->ss, &s->lanes);
+        pthread_mutex_lock(&pf->mu);
+        s->rc = rc;
+        s->state = (rc == LZ_U3_OK) ? LZ_PF_DONE_OK : LZ_PF_DONE_FAIL;
+        pthread_cond_broadcast(&pf->cv_done);
+        pthread_mutex_unlock(&pf->mu);
+    }
+    for (k = 0; k < 2; k++) {
+        lz_u6h_free_ss(pf->slots[k].ss);
+    }
+    if (wsbuf != NULL) {
+        lzmesh_internal_ws_deactivate();
+        free(wsbuf);
+    }
+    return NULL;
+}
+
+/* Queue a fetch of the COMP block at cpos into a free slot. Spawns the
+ * worker on first use; any primitive/spawn failure disables the
+ * pipeline for this call (launches become no-ops, takes miss). Returns
+ * 1 when queued (slot may still be RUNNING at take time). */
+static int lz_pf_launch(struct lz_pf *pf, const uint8_t *blk, size_t cpos,
+                        uint32_t ds, uint32_t bo, uint32_t fo) {
+    struct lz_pf_slot *s = NULL;
+    int k;
+    if (pf->disabled) {
+        return 0;
+    }
+    pthread_mutex_lock(&pf->mu);
+    if (pf->spawned == 0) {
+        if (pthread_create(&pf->th, NULL, lz_pf_worker, pf) != 0) {
+            pf->disabled = 1;
+            pthread_mutex_unlock(&pf->mu);
+            return 0;
+        }
+        pf->spawned = 1;
+    }
+    for (k = 0; k < 2; k++) {
+        if (pf->slots[k].state == LZ_PF_EMPTY) {
+            s = &pf->slots[k];
+            break;
+        }
+    }
+    if (s == NULL || pf->job_slot != NULL) {
+        /* No free slot, or the single queue position is taken (a queued
+         * job must never be overwritten or its take would wait forever).
+         * The caller retries at the next COMP block. */
+        pthread_mutex_unlock(&pf->mu);
+        return 0;
+    }
+    if (s->used == 0) {
+        /* First use: ss must start zeroed. Later uses keep the previous
+         * occupant's ss pointers so the worker can free those buffers
+         * at pickup (fetch re-zeroes ss itself; lanes reset here). */
+        memset(s->ss, 0, sizeof(s->ss));
+        s->used = 1;
+    }
+    memset(&s->lanes, 0, sizeof(s->lanes));
+    s->blk = blk;
+    s->comp_pos = cpos;
+    s->bo = bo;
+    s->fo = fo;
+    s->ds = ds;
+    s->is_first = (cpos == (size_t)0) ? 1 : 0;
+    s->rc = LZ_U3_FAIL;
+    s->state = LZ_PF_RUNNING;
+    pf->job_slot = s;
+    pthread_cond_signal(&pf->cv_job);
+    pthread_mutex_unlock(&pf->mu);
+    return 1;
+}
+
+/* Take the prefetched slot for block cpos, waiting for the worker if
+ * still RUNNING. Returns the slot (ownership with caller; release via
+ * lz_pf_release after replay+free) or NULL when no prefetch exists for
+ * cpos (caller fetches sequentially on this thread). rc_out receives
+ * the fetch_half verdict exactly when the slot is taken. */
+static struct lz_pf_slot *lz_pf_take(struct lz_pf *pf, size_t cpos,
+                                     int *rc_out) {
+    struct lz_pf_slot *s = NULL;
+    int k;
+    if (pf->disabled || pf->spawned == 0) {
+        return NULL;
+    }
+    pthread_mutex_lock(&pf->mu);
+    for (k = 0; k < 2; k++) {
+        if (pf->slots[k].state != LZ_PF_EMPTY
+            && pf->slots[k].comp_pos == cpos) {
+            s = &pf->slots[k];
+            break;
+        }
+    }
+    if (s == NULL) {
+        pthread_mutex_unlock(&pf->mu);
+        return NULL;
+    }
+    while (s->state == LZ_PF_RUNNING) {
+        pthread_cond_wait(&pf->cv_done, &pf->mu);
+    }
+    *rc_out = s->rc;
+    pthread_mutex_unlock(&pf->mu);
+    return s;
+}
+
+/* Release a taken slot after replay + buffer free: back to EMPTY for
+ * reuse. The worker cannot touch it in between (job_slot is NULL and
+ * launches happen only from this thread). */
+static void lz_pf_release(struct lz_pf *pf, struct lz_pf_slot *s) {
+    pthread_mutex_lock(&pf->mu);
+    s->state = LZ_PF_EMPTY;
+    s->comp_pos = (size_t)0;
+    pthread_mutex_unlock(&pf->mu);
+}
+
+/* Pure header lookahead: find the next COMP block at or after `from`,
+ * validating intervening RAW headers with the sequential gates and the
+ * COMP header gates (C2..C6 + block presence) duplicated verbatim.
+ * Returns 1 with outputs on success; 0 on END, bad tag, or any gate
+ * failure (the sequential loop will reach the same point and fail or
+ * stop there exactly as without prefetch). No writes, no dst access;
+ * cap state is deliberately ignored (a cap-stop discards the
+ * prefetch, which is unobservable). */
+static int lz_pf_scan_next(const uint8_t *src, size_t src_size, size_t from,
+                           size_t *cpos_out, uint32_t *ds_out,
+                           uint32_t *bo_out, uint32_t *fo_out) {
+    size_t p = from;
+    for (;;) {
+        uint8_t tag;
+        uint32_t ds;
+        if (p >= src_size) {
+            return 0;
+        }
+        tag = src[p];
+        if (tag == (uint8_t)LZ_U1_TAG_END) {
+            return 0;
+        }
+        if (tag == (uint8_t)LZ_U1_TAG_RAW) {
+            if (src_size - p < (size_t)LZ_U1_RAW_HDR) {
+                return 0;
+            }
+            ds = lz_u1_rd32le(src + p + (size_t)1);
+            if (ds == (uint32_t)0 || ds > LZ_U1_DS_MAX) {
+                return 0;
+            }
+            if (src_size - p - (size_t)LZ_U1_RAW_HDR < (size_t)ds) {
+                return 0;
+            }
+            p += (size_t)LZ_U1_RAW_HDR + (size_t)ds;
+            continue;
+        }
+        if (tag == (uint8_t)LZ_U1_TAG_COMP) {
+            uint32_t bo;
+            uint32_t fo;
+            if (src_size - p < (size_t)LZ_U1_COMP_HDR) {
+                return 0;
+            }
+            ds = lz_u1_rd32le(src + p + (size_t)1);
+            bo = lz_u1_rd16le(src + p + (size_t)5);
+            fo = lz_u1_rd16le(src + p + (size_t)7);
+            if (ds == (uint32_t)0 || ds > LZ_U1_DS_MAX) {
+                return 0;
+            }
+            if (bo < (uint32_t)LZ_U1_COMP_HDR) {
+                return 0;
+            }
+            if (bo > fo) {
+                return 0;
+            }
+            if (fo >= ds) {
+                return 0;
+            }
+            if (src_size - p < lz_u2_block_len(fo)) {
+                return 0;
+            }
+            *cpos_out = p;
+            *ds_out = ds;
+            *bo_out = bo;
+            *fo_out = fo;
+            return 1;
+        }
+        return 0;
+    }
+}
+
+/* Stop and join the worker (if spawned) and destroy primitives. Called
+ * on every decode_impl exit past the entry gates; a no-op when the
+ * pipeline never engaged. Slot buffers are freed by the worker itself
+ * before it exits (its private workspace is still active then); the
+ * calling thread never frees them. Slots never launched into hold no
+ * buffers. A RUNNING slot completes its fetch before the join returns. */
+static void lz_pf_shutdown(struct lz_pf *pf) {
+    if (pf->prims == 0) {
+        return;
+    }
+    pthread_mutex_lock(&pf->mu);
+    pf->stop = 1;
+    pthread_cond_broadcast(&pf->cv_job);
+    pthread_cond_broadcast(&pf->cv_done);
+    pthread_mutex_unlock(&pf->mu);
+    if (pf->spawned) {
+        pthread_join(pf->th, NULL);
+        pf->spawned = 0;
+    }
+    pthread_mutex_destroy(&pf->mu);
+    pthread_cond_destroy(&pf->cv_job);
+    pthread_cond_destroy(&pf->cv_done);
+    pf->prims = 0;
 }
 
 /* === API glue (owner: u1) === */
 static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
-                     const uint8_t *src, size_t src_size) {
+                     const uint8_t *src, size_t src_size, int allow_pipe) {
     /* u1 glue: entry gate S6.5, NULL/edge S1.7/API-SAFETY, cap-stop S4.5,
      * END-return S4.8, RAW copy S2.2/S4.4. COMP body deferred to u3. */
     size_t pos = (size_t)0;
     size_t written = (size_t)0;
+    size_t result = (size_t)0;
     uint32_t recent[4];
+    struct lz_pf pf;
+    int pf_on;
     lz_u3_recents_init(recent); /* S3.12 {1,1,1,1}; carries across RAW */
     if (src_size > (size_t)LZ_U1_DS_MAX ||
         dst_capacity > (size_t)LZ_U1_DS_MAX) {
@@ -4434,39 +4743,70 @@ static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
     if (src_size == (size_t)0) {
         return (size_t)0; /* no END: truncation */
     }
+    /* pchunkdec avenue 3: engage the one-ahead fetch pipeline only for
+     * non-strict decodes (allow_pipe=0 from lzmesh_decode_strict keeps
+     * its zero-malloc contract) of large buffers (smaller inputs never
+     * repay the spawn). The worker thread itself spawns lazily at the
+     * first launch; primitives init here (failure disables pipeline). */
+    pf_on = (allow_pipe && src_size >= (size_t)256 * (size_t)1024) ? 1 : 0;
+    pf.spawned = 0;
+    pf.prims = 0;
+    pf.disabled = 0;
+    pf.stop = 0;
+    pf.job_slot = NULL;
+    /* Zero whole slots (incl. ss/lanes): the worker's exit frees both
+     * slots unconditionally, so a never-launched slot must read as
+     * empty (mode 0, p NULL), not stack garbage. */
+    memset(pf.slots, 0, sizeof(pf.slots));
+    if (pf_on) {
+        if (pthread_mutex_init(&pf.mu, NULL) == 0
+            && pthread_cond_init(&pf.cv_job, NULL) == 0
+            && pthread_cond_init(&pf.cv_done, NULL) == 0) {
+            pf.prims = 1;
+        } else {
+            pf_on = 0;
+        }
+    }
     while (1) {
         uint8_t tag;
         if (written == dst_capacity) {
-            return dst_capacity; /* cap-stop before bad tag/trunc */
+            result = dst_capacity; /* cap-stop before bad tag/trunc */
+            goto pf_out;
         }
         if (pos >= src_size) {
-            return (size_t)0;
+            result = (size_t)0;
+            goto pf_out;
         }
         tag = src[pos];
         if (tag == (uint8_t)LZ_U1_TAG_END) {
-            return written; /* S4.8: return on END, ignore trailing */
+            result = written; /* S4.8: return on END, ignore trailing */
+            goto pf_out;
         }
         if (tag == (uint8_t)LZ_U1_TAG_RAW) {
             uint32_t ds;
             size_t need, avail, take;
             if (src_size - pos < (size_t)LZ_U1_RAW_HDR) {
-                return (size_t)0;
+                result = (size_t)0;
+                goto pf_out;
             }
             ds = lz_u1_rd32le(src + pos + (size_t)1);
             if (ds == (uint32_t)0 || ds > LZ_U1_DS_MAX) {
-                return (size_t)0; /* C2/C3; ds0 copies 0 then rejects */
+                result = (size_t)0;
+                goto pf_out; /* C2/C3; ds0 copies 0 then rejects */
             }
             need = (size_t)ds;
             avail = dst_capacity - written;
             take = need < avail ? need : avail;
             if (src_size - pos - (size_t)LZ_U1_RAW_HDR < take) {
-                return (size_t)0; /* needed prefix itself truncated */
+                result = (size_t)0;
+                goto pf_out; /* needed prefix itself truncated */
             }
             lz_u1_move(dst + written, src + pos + (size_t)LZ_U1_RAW_HDR,
                        take);
             written += take;
             if (written == dst_capacity) {
-                return dst_capacity; /* silent correct prefix S4.5 */
+                result = dst_capacity; /* silent correct prefix S4.5 */
+                goto pf_out;
             }
             pos += (size_t)LZ_U1_RAW_HDR + need; /* take==need here */
             continue;
@@ -4474,45 +4814,112 @@ static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
         if (tag == (uint8_t)LZ_U1_TAG_COMP) {
             uint32_t ds, bo, fo;
             size_t blk;
-            size_t got;
+            size_t out_n = (size_t)0;
             int cap_hit = 0;
             if (src_size - pos < (size_t)LZ_U1_COMP_HDR) {
-                return (size_t)0;
+                result = (size_t)0;
+                goto pf_out;
             }
             ds = lz_u1_rd32le(src + pos + (size_t)1);
             bo = lz_u1_rd16le(src + pos + (size_t)5);
             fo = lz_u1_rd16le(src + pos + (size_t)7);
             if (ds == (uint32_t)0 || ds > LZ_U1_DS_MAX) {
-                return (size_t)0; /* C2/C3 */
+                result = (size_t)0;
+                goto pf_out; /* C2/C3 */
             }
             if (bo < (uint32_t)LZ_U1_COMP_HDR) {
-                return (size_t)0; /* C4 */
+                result = (size_t)0;
+                goto pf_out; /* C4 */
             }
             if (bo > fo) {
-                return (size_t)0; /* C5 */
+                result = (size_t)0;
+                goto pf_out; /* C5 */
             }
             if (fo >= ds) {
-                return (size_t)0; /* C6 strict fo<ds */
+                result = (size_t)0;
+                goto pf_out; /* C6 strict fo<ds */
             }
             blk = lz_u2_block_len(fo);
             if (src_size - pos < blk) {
-                return (size_t)0; /* truncated block */
+                result = (size_t)0;
+                goto pf_out; /* truncated block */
             }
-            got = lz_u3_comp_block(dst, written, dst_capacity - written,
-                                   ds, src + pos, bo, fo, recent,
-                                   pos == (size_t)0, &cap_hit);
-            if (got == (size_t)-1) {
-                return (size_t)0;
+            /* Queue the next COMP block's fetch before this block's
+             * fetch/replay so it overlaps the replay below. The slot
+             * holding THIS block (when prefetched) is a different slot;
+             * a refused launch (queue busy) just retries next block. */
+            if (pf_on) {
+                size_t npos;
+                uint32_t nds, nbo, nfo;
+                if (lz_pf_scan_next(src, src_size, pos + blk,
+                                    &npos, &nds, &nbo, &nfo)) {
+                    (void)lz_pf_launch(&pf, src + npos, npos, nds, nbo, nfo);
+                }
             }
-            written += got;
+            {
+                struct lz_u3_ss stack_ss[4];
+                struct lz_u3_lanes stack_lanes;
+                struct lz_pf_slot *taken = NULL;
+                struct lz_u3_ss *ssu;
+                struct lz_u3_lanes *lnu;
+                int prc = LZ_U3_OK;
+                if (pf_on) {
+                    taken = lz_pf_take(&pf, pos, &prc);
+                }
+                if (taken != NULL) {
+                    /* Prefetch verdict surfaces here, after every prior
+                     * replay succeeded: the sequential point. Slot
+                     * buffers (any state) stay worker-owned; the worker
+                     * frees them at exit. */
+                    if (prc != LZ_U3_OK) {
+                        result = (size_t)0;
+                        goto pf_out;
+                    }
+                    ssu = taken->ss;
+                    lnu = &taken->lanes;
+                } else if (lz_u3_fetch_half(src + pos, bo, fo, ds,
+                                            pos == (size_t)0, stack_ss,
+                                            &stack_lanes) != LZ_U3_OK) {
+                    result = (size_t)0;
+                    goto pf_out;
+                } else {
+                    ssu = stack_ss;
+                    lnu = &stack_lanes;
+                }
+                if (lz_u3_replay(dst, written, dst_capacity - written, ds,
+                                 ssu, lnu, recent, pos == (size_t)0,
+                                 &out_n, &cap_hit) != LZ_U3_OK) {
+                    /* Sync-fetched buffers are ours to free; prefetched
+                     * buffers belong to the worker workspace and are
+                     * freed by the worker at its next pickup/exit. */
+                    if (taken == NULL) {
+                        lz_u6h_free_ss(ssu);
+                    } else {
+                        lz_pf_release(&pf, taken);
+                    }
+                    result = (size_t)0;
+                    goto pf_out;
+                }
+                if (taken == NULL) {
+                    lz_u6h_free_ss(ssu);
+                } else {
+                    lz_pf_release(&pf, taken);
+                }
+            }
+            written += out_n;
             if (cap_hit != 0) {
-                return dst_capacity; /* silent correct prefix S4.5 */
+                result = dst_capacity; /* silent correct prefix S4.5 */
+                goto pf_out;
             }
             pos += blk;
             continue;
         }
-        return (size_t)0; /* S2.1 bad tag; S4.5 cap20-hits-it */
+        result = (size_t)0; /* S2.1 bad tag; S4.5 cap20-hits-it */
+        goto pf_out;
     }
+pf_out:
+    lz_pf_shutdown(&pf);
+    return result;
 }
 
 /* EDGES: see the encoder's twin helper. A scratch range overlapping
@@ -4550,7 +4957,7 @@ size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
      * just bumps the activation depth (scratch ignored). */
     lzmesh_internal_ws_activate(scratch,
                                 scratch != NULL ? LZ_U1_DEC_SCRATCH : 0u);
-    r = lzmesh_decode_impl(dst, dst_capacity, src, src_size);
+    r = lzmesh_decode_impl(dst, dst_capacity, src, src_size, 1);
     lzmesh_internal_ws_deactivate();
     return r;
 }
@@ -4581,7 +4988,7 @@ size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
         return (size_t)0; /* EDGES: dst untouched */
     lzmesh_internal_ws_activate_ex(scratch, scap, 1);
     fails0 = lzmesh_internal_ws_strict_fails_cur();
-    r = lzmesh_decode_impl(dst, dst_capacity, src, src_size);
+    r = lzmesh_decode_impl(dst, dst_capacity, src, src_size, 0);
     if (lzmesh_internal_ws_strict_fails_cur() != fails0)
         r = (size_t)0;
     lzmesh_internal_ws_deactivate();
