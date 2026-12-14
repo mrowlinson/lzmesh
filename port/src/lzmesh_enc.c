@@ -1264,6 +1264,43 @@ static uint32_t lzmesh_u4_modes_pack(unsigned m_tok, unsigned m_len,
         | ((m_dist & 7u) << 9);
 }
 
+/* parity2 B2: the 3 ours-only mode tuples (lit,tok,len,dist order)
+ * 0002, 0100, 2201 never appear in Apple streams (holdout2
+ * inventory: 3992 streams, 5 blocks total, all e01). They are novel
+ * combinations of individually valid lane modes, so a spec decoder
+ * handles them, but an old Apple decoder gating on tuple
+ * combinations its own encoder never emits is untestable locally.
+ * Suppression downgrades one lane to RAW (dist, then tok, then len,
+ * then lit) until the tuple is allowed; all-RAW 0000 terminates.
+ * Measured cost over census2+fresh+holdout2+heldout beds is a
+ * handful of bytes (parity2 REPORT). Default ON (tuples disabled);
+ * compile with -DLZMESH_BAN_OURS_ONLY_TUPLES=0 to restore the old
+ * emission for A/B measurement. mode[] order: lit,tok,len,dist. */
+#ifndef LZMESH_BAN_OURS_ONLY_TUPLES
+#define LZMESH_BAN_OURS_ONLY_TUPLES 1
+#endif
+#if LZMESH_BAN_OURS_ONLY_TUPLES
+static void lzmesh_ban_ours_only_tuple(unsigned mode[4]) {
+    for (;;) {
+        unsigned t0 = mode[0], t1 = mode[1], t2 = mode[2], t3 = mode[3];
+        if (!((t0 == 0u && t1 == 0u && t2 == 0u && t3 == 2u)
+              || (t0 == 0u && t1 == 1u && t2 == 0u && t3 == 0u)
+              || (t0 == 2u && t1 == 2u && t2 == 0u && t3 == 1u)))
+            break;
+        if (t3 != 0u)
+            mode[3] = 0u;
+        else if (t1 != 0u)
+            mode[1] = 0u;
+        else if (t2 != 0u)
+            mode[2] = 0u;
+        else if (t0 != 0u)
+            mode[0] = 0u;
+        else
+            break;
+    }
+}
+#endif
+
 
 /* S2.6: count0 MUST be RAW. */
 
@@ -27181,6 +27218,9 @@ static int lzmesh_huf_select_core(
     }
     if (mode[0] == 1u && litc > LZMESH_U37_LITREPMAX)
         mode[0] = 0u; /* S4.2 ceiling (u37 RAW path mirrors) */
+#if LZMESH_BAN_OURS_ONLY_TUPLES
+    lzmesh_ban_ours_only_tuple(mode); /* parity2 B2 */
+#endif
     if (mode[0] != 2u && mode[1] != 2u && mode[2] != 2u
         && mode[3] != 2u)
         return 0; /* no-HUF: caller RAW path (byte-identical) */
@@ -31360,6 +31400,14 @@ static int lzmesh_h3_probe(const uint8_t *src,
         m_dist = LZMESH_U4_MODE_RAW;
     if (m_lit == LZMESH_U4_MODE_REPEAT && litc > LZMESH_U37_LITREPMAX)
         m_lit = LZMESH_U4_MODE_RAW;
+#if LZMESH_BAN_OURS_ONLY_TUPLES
+    { /* parity2 B2: same downgrade as the Huffman core */
+        unsigned mm[4];
+        mm[0] = m_lit; mm[1] = m_tok; mm[2] = m_len; mm[3] = m_dist;
+        lzmesh_ban_ours_only_tuple(mm);
+        m_lit = mm[0]; m_tok = mm[1]; m_len = mm[2]; m_dist = mm[3];
+    }
+#endif
     modes = lzmesh_u4_modes_pack(m_tok, m_len, m_lit, m_dist);
     litB = (litc == 0u) ? 0u
         : ((m_lit == LZMESH_U4_MODE_REPEAT) ? 1u : litc);
@@ -40512,6 +40560,14 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         m_dist = LZMESH_U4_MODE_RAW;
     if (m_lit == LZMESH_U4_MODE_REPEAT && litc > LZMESH_U37_LITREPMAX)
         m_lit = LZMESH_U4_MODE_RAW;
+#if LZMESH_BAN_OURS_ONLY_TUPLES
+    { /* parity2 B2: same downgrade as the Huffman core */
+        unsigned mm[4];
+        mm[0] = m_lit; mm[1] = m_tok; mm[2] = m_len; mm[3] = m_dist;
+        lzmesh_ban_ours_only_tuple(mm);
+        m_lit = mm[0]; m_tok = mm[1]; m_len = mm[2]; m_dist = mm[3];
+    }
+#endif
     modes = lzmesh_u4_modes_pack(m_tok, m_len, m_lit, m_dist);
     litB = (litc == 0u) ? 0u
         : ((m_lit == LZMESH_U4_MODE_REPEAT) ? 1u : litc);
