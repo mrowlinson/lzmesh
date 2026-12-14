@@ -134,9 +134,13 @@ static void test_b64_scope(void)
 
 /* POOLFRAGXL re-pin: T1 pool-like e09 now routes cls=9
  * double-keep-best (whole-stock vs chunk2M+prime16M); 988276B
- * < tip cls4-chunked 1009043B < Apple 1015548B (lane REPORT). */
-#define PIN_T1_E09_LEN 988276u
-#define PIN_T1_E09_FNV 0x3bb1d1f923c6523aull
+ * < tip cls4-chunked 1009043B < Apple 1015548B (lane REPORT).
+ * PDISC re-pin: AUTO mirror (pool-like content: hit8 0.99,
+ * distinct 23) fires on the e05 legs feeding cls9 geometry,
+ * e09 out 988276 -> 934405 (smaller, still < Apple 1015548);
+ * =0 reproduces the old pin exactly (lane REPORT). */
+#define PIN_T1_E09_LEN 934405u
+#define PIN_T1_E09_FNV 0xddac9f6722d9f130ull
 #define PIN_T2_E05_LEN 35u
 #define PIN_T2_E05_FNV 0x8a74d59de6048644ull
 

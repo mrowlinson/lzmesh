@@ -96,7 +96,10 @@ typedef struct {
 } pin_cell;
 
 /* Pins harvested from the pre-change encoder (fresh process per
- * cell, MAX budget = uncapped) on these exact generators. */
+ * cell, MAX budget = uncapped) on these exact generators.
+ * PDISC re-pin: words1m-e05 AUTO-mirrors (hit8 0.99, distinct 23)
+ * 164729 -> 150452 (smaller; =0 reproduces the old pin; dense4 and
+ * mixed cells stock under AUTO and are unchanged). */
 static const pin_cell PINS[] = {
     { "inc256k-e05", 0, 262144u, 0xE05, 1, 262150, 0x403a8cf1283912b3ull },
     { "inc1m-e05", 0, 1048576u, 0xE05, 1, 1048582, 0x7e0eec573f6927f4ull },
@@ -104,7 +107,7 @@ static const pin_cell PINS[] = {
     { "inc1m-e09", 0, 1048576u, 0xE09, 1, 1048582, 0x7e0eec573f6927f4ull },
     { "inc1m-e01", 0, 1048576u, 0xE01, 1, 1048582, 0x7e0eec573f6927f4ull },
     { "inc4m-e05w8", 0, 4194304u, 0xE05, 8, 4194310, 0x1d73e2fae1d7043eull },
-    { "words1m-e05", 1, 1048576u, 0xE05, 1, 164729, 0xd898c24f8a44ff5bull },
+    { "words1m-e05", 1, 1048576u, 0xE05, 1, 150452, 0x60555415c4855162ull },
     { "words2m-e09", 1, 2097152u, 0xE09, 1, 328502, 0xd4f4ebaff2fc7a79ull },
     { "dense4-1m-e05", 2, 1048576u, 0xE05, 1, 240453, 0x921e7768de4e55b0ull },
     { "dense4-1m-e09", 2, 1048576u, 0xE09, 1, 237644, 0x81dccd47c3f1f1edull },
