@@ -65,7 +65,15 @@
 #else
 #define LZM_PSN 0
 #endif
+/* B6 (poison2): gutter width is overridable for alignment builds
+ * (-DLZMESH_DEBUG_POISON_GUTTER=8|24|64); default 64B stock. The
+ * overlay presize pad covers two gutters at the default; smaller
+ * gutters need strictly less, so the pad stays sufficient. */
+#if defined(LZMESH_DEBUG_POISON_GUTTER)
+#define LZM_PSN_GUTTER (LZM_PSN ? (size_t)LZMESH_DEBUG_POISON_GUTTER : 0u)
+#else
 #define LZM_PSN_GUTTER (LZM_PSN ? 64u : 0u)
+#endif
 #define LZM_PSN_OVL_PAD (LZM_PSN ? 128u : 0u)
 static void lzm_psn_poison(const void *p, size_t n) {
 #if LZM_PSN
@@ -38655,7 +38663,8 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
             /* R3-1: under poison, 64B gutters separate the keys
              * and poss sub-regions (offsets only; presize bumped
              * at the caller by LZM_PSN_OVL_PAD). */
-            poss = (uint32_t *)(keys + nslots + (LZM_PSN ? 8u : 0u));
+            poss = (uint32_t *)(keys + nslots
+                 + (LZM_PSN ? (size_t)LZM_PSN_GUTTER / sizeof *keys : 0u));
             bm = (unsigned char *)(poss + nslots)
                  + (LZM_PSN ? (size_t)LZM_PSN_GUTTER : 0u);
             memset(bm, 0, nslots / 4096u + 1u);
