@@ -500,6 +500,45 @@ static void lz_u3_mc_st32(uint8_t *p, uint32_t v) {
 static void lz_u3_mc_st64(uint8_t *p, uint64_t v) {
     memcpy(p, &v, 8);
 }
+/* pdec1: disjoint-range copy (callers guarantee src end <= dst start:
+ * d>=take match legs + generic d>=take leg). Exact-n word copy: u64
+ * sequential chunks + overlapping tail word (source bytes are never
+ * written, dst tail overwrite rewrites identical bytes). Replaces a
+ * libc memcpy call per token on the 17..256B take legs. Byte-identical
+ * to memcpy on disjoint ranges. */
+static inline __attribute__((always_inline)) void lz_u3_mc_copy_disjoint(
+    uint8_t *t, const uint8_t *s, size_t n) {
+    if (n > (size_t)512) {
+        /* Large disjoint copies: libc memcpy (wide vector loops)
+         * beats the scalar word loop; call overhead amortizes. */
+        memcpy(t, s, n);
+    } else if (n >= (size_t)8) {
+        size_t i = (size_t)0;
+        size_t n32 = n & ~((size_t)31);
+        for (; i < n32; i += (size_t)32) {
+            lz_u3_mc_st64(t + i, lz_u3_mc_ld64(s + i));
+            lz_u3_mc_st64(t + i + (size_t)8, lz_u3_mc_ld64(s + i + (size_t)8));
+            lz_u3_mc_st64(t + i + (size_t)16,
+                          lz_u3_mc_ld64(s + i + (size_t)16));
+            lz_u3_mc_st64(t + i + (size_t)24,
+                          lz_u3_mc_ld64(s + i + (size_t)24));
+        }
+        for (; i + (size_t)8 <= n; i += (size_t)8) {
+            lz_u3_mc_st64(t + i, lz_u3_mc_ld64(s + i));
+        }
+        lz_u3_mc_st64(t + n - (size_t)8, lz_u3_mc_ld64(s + n - (size_t)8));
+    } else if (n >= (size_t)4) {
+        uint32_t lo = lz_u3_mc_ld32(s);
+        uint32_t hi = lz_u3_mc_ld32(s + n - (size_t)4);
+        lz_u3_mc_st32(t, lo);
+        lz_u3_mc_st32(t + n - (size_t)4, hi);
+    } else {
+        size_t i;
+        for (i = (size_t)0; i < n; i++) {
+            t[i] = s[i];
+        }
+    }
+}
 /* Width-capped tail: copies r bytes t[0..r) = s[0..r) with op widths
  * <= d (u32 only when d>=4; u16/u8 need d>=2/1, always true here).
  * Safety rule (forward, low-to-high): an op of width k at dest t
@@ -592,8 +631,21 @@ static inline __attribute__((always_inline)) void lz_u3_match_copy_scalar(
         return;
     }
     if (d >= (uint32_t)8) {
+        /* pdec1: 32B/iter u64x4 (sequential 8B sub-chunks, each safe
+         * for d>=8 exactly as the old 8B loop) + 8B remainder + tail. */
+        size_t n32 = n & ~((size_t)31);
         n8 = n & ~((size_t)7);
-        for (i = (size_t)0; i < n8; i += (size_t)8) {
+        for (i = (size_t)0; i < n32; i += (size_t)32) {
+            lz_u3_mc_st64(dst + w + i,
+                           lz_u3_mc_ld64(dst + w + i - (size_t)d));
+            lz_u3_mc_st64(dst + w + i + (size_t)8,
+                           lz_u3_mc_ld64(dst + w + i + (size_t)8 - (size_t)d));
+            lz_u3_mc_st64(dst + w + i + (size_t)16,
+                           lz_u3_mc_ld64(dst + w + i + (size_t)16 - (size_t)d));
+            lz_u3_mc_st64(dst + w + i + (size_t)24,
+                           lz_u3_mc_ld64(dst + w + i + (size_t)24 - (size_t)d));
+        }
+        for (; i < n8; i += (size_t)8) {
             lz_u3_mc_st64(dst + w + i,
                            lz_u3_mc_ld64(dst + w + i - (size_t)d));
         }
@@ -686,9 +738,23 @@ static inline __attribute__((always_inline)) void lz_u3_match_copy(
     }
 #if LZ_U3_HAVE_NEON
     if (d >= (uint32_t)16 && n >= (size_t)16 && lz_u3_neon_ok() != 0) {
+        /* pdec1: 64B/iter (4 sequential 16B sub-chunks; each sub-chunk
+         * load precedes its store and d>=16 keeps every sub-chunk
+         * source strictly below its dest, so overlap safety is the
+         * old 16B loop's proof per sub-chunk) + 16B remainder loop. */
+        size_t n64 = n & ~((size_t)63);
         size_t n16 = n & ~((size_t)15);
         size_t i;
-        for (i = (size_t)0; i < n16; i += (size_t)16) {
+        for (i = (size_t)0; i < n64; i += (size_t)64) {
+            vst1q_u8(dst + w + i, vld1q_u8(dst + w + i - (size_t)d));
+            vst1q_u8(dst + w + i + (size_t)16,
+                     vld1q_u8(dst + w + i + (size_t)16 - (size_t)d));
+            vst1q_u8(dst + w + i + (size_t)32,
+                     vld1q_u8(dst + w + i + (size_t)32 - (size_t)d));
+            vst1q_u8(dst + w + i + (size_t)48,
+                     vld1q_u8(dst + w + i + (size_t)48 - (size_t)d));
+        }
+        for (; i < n16; i += (size_t)16) {
             vst1q_u8(dst + w + i, vld1q_u8(dst + w + i - (size_t)d));
         }
         w += n16;
@@ -2658,7 +2724,8 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                                     lz_u3_mc_st64(dst + moff, mlo); \
                                     lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi); \
                                 } else { \
-                                    memcpy(dst + moff, dst + moff - (size_t)d, take); \
+                                    lz_u3_mc_copy_disjoint(dst + moff, \
+                                        dst + moff - (size_t)d, take); \
                                 } \
                             } else { \
                                 if ((TSPEC_ON) != 0) { TSPEC_DLT(take); } \
@@ -2677,7 +2744,7 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
  * proof regimes stay per-mode: MODE=2 unchecked window only under
  * the relaxed M72K16/M16K3 budgets (CCD-U1), MODE=1 margin window
  * only under the eq refresh budget (CCD-U2), MODE=0 checked. */
-#define LZ_SGL_SLOT(TOKIDX, DISTIDX, SUFFIX_MODE, CAPLEG, U16LEG, MARGIN_DEC, GLEFT_CLEAR, GLEFT_VAR) \
+#define LZ_SGL_SLOT(TOKV, DISTIDX, SUFFIX_MODE, CAPLEG, U16LEG, MARGIN_DEC, GLEFT_CLEAR, GLEFT_VAR) \
     do { \
                     /* R10-TEXTDEC: wblk>=ds fuses the top ==ds check with the \
                      * old wblk>ds check below (both pre-write pure FAILs; \
@@ -2685,7 +2752,7 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                     if (wblk >= (size_t)ds) { \
                         return LZ_U3_FAIL; \
                     } \
-    t = tok_p[(TOKIDX)]; \
+    t = (TOKV); \
                     lit_f = ((uint32_t)t >> 6) & (uint32_t)3; \
                     sel = ((uint32_t)t >> 3) & (uint32_t)7; \
                     len_f = (uint32_t)t & (uint32_t)7; \
@@ -2757,9 +2824,7 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                      * sets match-len short/esc inline (dedups the two sel<=3 \
                      * branches below; recents writes dead on later FAILs). */ \
                     if (sel <= (uint32_t)3) { \
-                        if (sel == (uint32_t)0) { \
-                            d = r0; \
-                        } else if (sel == (uint32_t)1) { \
+                        if (sel == (uint32_t)1) { \
                             d = r1; \
                             r1 = r0; \
                             r0 = d; \
@@ -2768,6 +2833,8 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                             r2 = r1; \
                             r1 = r0; \
                             r0 = d; \
+                        } else if (sel == (uint32_t)0) { \
+                            d = r0; \
                         } else { \
                             d = r3; \
                             r3 = r2; \
@@ -2933,6 +3000,22 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                     if (ml_short != ml_esc) { \
                         mlen = ml_short + (uint32_t)2; \
                         lok = LZ_U3_OK; \
+                    } else if (ss[1].mode != (uint32_t)1 && ss[1].p != NULL && \
+                               len_used < ss[1].n && \
+                               ss[1].p[len_used] != (uint8_t)255) { \
+                        /* pdec1: 1-byte escape fast leg. Helper chain \
+                         * (match_len->decode_len->ss_byte) on this leg: \
+                         * short==esc, eb=p[len_used] (mode!=1, p!=NULL, \
+                         * in-range guards above), eb!=255 => mc=esc+eb \
+                         * (<=31+254, no wrap/overflow FAIL), mlen=mc+2, \
+                         * len_used+=1. ml_short/ml_esc here equal the \
+                         * helper's recomputed lshort/esc (both dist legs \
+                         * above set them identically). Every guard miss \
+                         * (REPEAT len, NULL, overrun, 5B form) falls to \
+                         * the helper verbatim below. */ \
+                        mlen = ml_esc + (uint32_t)ss[1].p[len_used] + (uint32_t)2; \
+                        len_used += (uint32_t)1; \
+                        lok = LZ_U3_OK; \
                     } else { \
                         lok = lz_u3_match_len(sel, len_f, &ss[1], &len_used, &mlen); \
                     } \
@@ -2998,7 +3081,8 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                             lz_u3_mc_st64(dst + moff, mlo); \
                             lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi); \
                         } else { \
-                            memcpy(dst + moff, dst + moff - (size_t)d, take); \
+                            lz_u3_mc_copy_disjoint(dst + moff, \
+                                dst + moff - (size_t)d, take); \
                         } \
                     } else { \
                         lz_u3_match_copy(dst, w_tot + wblk, d, take); \
@@ -3154,7 +3238,7 @@ static __attribute__((noinline)) int lz_u3_replay_eq(
                 continue;
             }
         }
-        LZ_SGL_SLOT(ti, dist_used, (int)1, (int)1, (int)0, (int)1, (int)1, gleft);
+        LZ_SGL_SLOT(tok_p[ti], dist_used, (int)1, (int)1, (int)0, (int)1, (int)1, gleft);
         ti += (uint32_t)1; /* perfdec6: manual increment (grouped leg
                               advances ti by 8 and continues) */
         /* (7) recents update hoisted into the dist legs above. */
@@ -3247,7 +3331,12 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
             return LZ_U3_OK;
         }
     }
-    /* R4-DECRES fast loop: hoisted ptr-direct tok/lit/dist + room>ds (strict:
+    /* pdec1: REPEAT tok admitted to the singles legs (tok_rep: token
+     * byte is tok_fill every iteration; groups stay disabled via
+     * blk_null because their ld64 tok mask read needs tok_p). FAIL/
+     * clamp/cap precedence is the singles slot's own, identical to
+     * the generic loop's for these blocks (room>ds leg conditions).
+     * R4-DECRES fast loop: hoisted ptr-direct tok/lit/dist + room>ds (strict:
      * room==ds exact-fill takes the cap_hit early-out in generic, NOT the
      * FAIL/end-check path, so == stays generic). Guard also excludes REPEAT
      * modes (fill wins over ptr even when ptr != NULL) and NULL streams.
@@ -3256,7 +3345,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
      * the libc memcpy call on ~9/10 tokens); dge>=98%. Generic loop below
      * is byte-verbatim (kept at old indent deliberately); both paths share
      * the pre-emit above and the end checks below. */
-    if (tok_mode != (uint32_t)1 && tok_p != NULL &&
+    if ((tok_mode == (uint32_t)1 || tok_p != NULL) &&
         lit_mode != (uint32_t)1 && lit_p != NULL &&
         dist_mode != (uint32_t)1 && dist_p != NULL &&
         lanes != NULL && room > (size_t)ds) {
@@ -3286,12 +3375,142 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
             bitpos[bq] = lanes->l[bq].bitpos;
             if (lane_p[bq] == NULL) { blk_null = (int)1; }
         }
+        /* pdec1: tok_rep (REPEAT tok byte = tok_fill; groups off via
+         * blk_null since the tok ld64 mask read needs tok_p) and
+         * grp_possible: block-level necessary condition for both
+         * group entries (dist_n>=8 and no null lane/tok source);
+         * dist_n<8 makes dist_used+8<=dist_n false at every iteration,
+         * so the shortcut changes no verdict, it only skips the
+         * per-token entry checks on rep-heavy blocks. */
+        int tok_rep = (tok_mode == (uint32_t)1) ? (int)1 : (int)0;
+        if (tok_rep != 0) { blk_null = (int)1; }
+        int grp_possible = (dist_n >= (uint32_t)8 && blk_null == (int)0)
+                               ? (int)1 : (int)0;
+        /* pdec1: rep-only fast loop. Pre-scan (pure read of the tok
+         * buffer; REPEAT tok checks the fill byte once) proves every
+         * token has lit_f==0 and sel<=3, i.e. (t & 0xE0)==0. The loop
+         * below then runs the singles slot's exact leg order with the
+         * lit/dist/suffix/group legs removed as provably no-ops:
+         * lit take==0 (lit_used/wblk unchanged by lit), dist resolve
+         * is the recents shuffle only (dist_used stays 0, suffix
+         * unread), C13, match-len (short / 1-byte escape fast leg /
+         * helper fallback, same guard as LZ_SGL_SLOT), clamp to ds,
+         * match-copy legs. FAIL precedence per token matches the
+         * slot (top wblk>=ds, C13, match-len C16); counters ti/
+         * len_used/wblk advance identically, so the shared end
+         * checks (incl. dist_used==dist_n and lit_used==lit_n) see
+         * identical state. On completion ti==ss[0].n and the grouped
+         * loop below is a no-op; recents writeback is shared. */
+        ti = (uint32_t)0;
+        {
+            int rep_only = (int)0;
+            if (tok_rep != 0) {
+                rep_only = ((tok_fill & (uint8_t)0xE0) == (uint8_t)0)
+                               ? (int)1 : (int)0;
+            } else {
+                uint32_t ri;
+                rep_only = (int)1;
+                for (ri = (uint32_t)0; ri < ss[0].n; ri++) {
+                    if ((tok_p[ri] & (uint8_t)0xE0) != (uint8_t)0) {
+                        rep_only = (int)0;
+                        break;
+                    }
+                }
+            }
+            if (rep_only != (int)0) {
+                const uint8_t *len_p = ss[1].p;
+                uint32_t len_n = ss[1].n;
+                uint32_t len_mode = ss[1].mode;
+                for (ti = (uint32_t)0; ti < ss[0].n; ti++) {
+                    uint8_t t;
+                    uint32_t sel;
+                    uint32_t len_f;
+                    uint32_t d;
+                    uint32_t mlen;
+                    size_t take;
+                    size_t moff;
+                    if (wblk >= (size_t)ds) {
+                        return LZ_U3_FAIL;
+                    }
+                    t = tok_rep ? tok_fill : tok_p[ti];
+                    sel = ((uint32_t)t >> 3) & (uint32_t)7;
+                    len_f = (uint32_t)t & (uint32_t)7;
+                    if (sel == (uint32_t)1) {
+                        d = r1; r1 = r0; r0 = d;
+                    } else if (sel == (uint32_t)2) {
+                        d = r2; r2 = r1; r1 = r0; r0 = d;
+                    } else if (sel == (uint32_t)0) {
+                        d = r0;
+                    } else {
+                        d = r3; r3 = r2; r2 = r1; r1 = r0; r0 = d;
+                    }
+                    if ((uint32_t)(d - (uint32_t)1) >= (uint32_t)(w_tot + wblk)) {
+                        return LZ_U3_FAIL;
+                    }
+                    if (len_f != (uint32_t)7) {
+                        mlen = len_f + (uint32_t)2;
+                    } else if (len_mode != (uint32_t)1 && len_p != NULL &&
+                               len_used < len_n &&
+                               len_p[len_used] != (uint8_t)255) {
+                        mlen = (uint32_t)7 + (uint32_t)len_p[len_used] +
+                               (uint32_t)2;
+                        len_used += (uint32_t)1;
+                    } else {
+                        if (lz_u3_match_len(sel, len_f, &ss[1], &len_used,
+                                            &mlen) != LZ_U3_OK) {
+                            return LZ_U3_FAIL;
+                        }
+                    }
+                    take = (size_t)mlen;
+                    if (take > (size_t)ds - wblk) {
+                        take = (size_t)ds - wblk;
+                    }
+                    moff = w_tot + wblk;
+                    if ((size_t)d >= take) {
+                        if (take <= (size_t)3) {
+                            if (take != (size_t)0) {
+                                dst[moff] = dst[moff - (size_t)d];
+                                if (take > (size_t)1) {
+                                    dst[moff + (size_t)1] =
+                                        dst[moff + (size_t)1 - (size_t)d];
+                                    if (take > (size_t)2) {
+                                        dst[moff + (size_t)2] =
+                                            dst[moff + (size_t)2 - (size_t)d];
+                                    }
+                                }
+                            }
+                        } else if (take <= (size_t)8) {
+                            uint32_t mlo = lz_u3_mc_ld32(dst + moff - (size_t)d);
+                            uint32_t mhi = lz_u3_mc_ld32(dst + moff - (size_t)d +
+                                                          take - (size_t)4);
+                            lz_u3_mc_st32(dst + moff, mlo);
+                            lz_u3_mc_st32(dst + moff + take - (size_t)4, mhi);
+                        } else if (take <= (size_t)16) {
+                            uint64_t mlo = lz_u3_mc_ld64(dst + moff - (size_t)d);
+                            uint64_t mhi = lz_u3_mc_ld64(dst + moff - (size_t)d +
+                                                          take - (size_t)8);
+                            lz_u3_mc_st64(dst + moff, mlo);
+                            lz_u3_mc_st64(dst + moff + take - (size_t)8, mhi);
+                        } else {
+                            lz_u3_mc_copy_disjoint(dst + moff,
+                                                   dst + moff - (size_t)d,
+                                                   take);
+                        }
+                    } else {
+                        lz_u3_match_copy(dst, moff, d, take);
+                    }
+                    wblk += take;
+                }
+            }
+        }
         /* T9D5-TRUE3 (W=8 K=8 M=40 R=1 G=mask, re-derived wchkdec/lit/dist-pos/ml/c13/copy;
          * PERFDEC2 shrank the fast primary margin M72/K16 -> M40/K8: same CCD-U1
          * proof shape (prior advance <=7 groups*31b=217b => byte<=orig+28, ld64
          * window 36<=40<=lane_cby), refresh every 8 groups; dies later (40B remain)
          * so strict groups cover more of the suffix tail. Eq keeps M72/K16. */
-        for (ti = 0; ti < ss[0].n; ) {
+        /* pdec1: ti initialized above (rep-only block); no re-init here
+         * so a completed rep-only pass (ti==ss[0].n) skips this loop. */
+        for (; ti < ss[0].n; ) {
             uint8_t t;
             uint32_t lit_f;
             uint32_t sel;
@@ -3307,7 +3526,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
             TSPEC_HIT(G_EVAL);
             /* CCD-U4: ti+8<=ss[0].n plus tok allocation of exactly
              * n keeps the ld64(tok_p+ti) mask read in-allocation. */
-            if (mdead == (int)0 &&
+            if (grp_possible != 0 && mdead == (int)0 &&
                 blk_null == (int)0 &&
                 ti + (uint32_t)8 <= ss[0].n &&
                 dist_used + (uint32_t)8 <= dist_n &&
@@ -3379,7 +3598,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
              * singles checked window leg (lane_p non-NULL via blk_null).
              * Rep legs rotate r0..r3 exactly as singles; FAIL/cap order
              * per token verbatim. */
-            if (grouped == (int)0 &&
+            if (grp_possible != 0 && grouped == (int)0 &&
                 blk_null == (int)0 &&
                 ti + (uint32_t)8 <= ss[0].n &&
                 dist_used + (uint32_t)8 <= dist_n) {
@@ -3453,7 +3672,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                         uint32_t ml_esc = (uint32_t)0;
                         size_t take;
                         int lok;
-                        LZ_SGL_SLOT((ti + rk), nd, (int)2, (int)0, (int)1, (int)0, (int)0, margin_ok);
+                        LZ_SGL_SLOT((tok_rep ? tok_fill : tok_p[(ti + rk)]), nd, (int)2, (int)0, (int)1, (int)0, (int)0, margin_ok);
                     }
                     dist_used = nd;
                     ti += (uint32_t)8;
@@ -3480,7 +3699,7 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                 uint32_t ml_esc = (uint32_t)0;
                 size_t take;
                 int lok;
-                LZ_SGL_SLOT(ti, dist_used, (int)0, (int)0, (int)0, (int)0, (int)0, margin_ok);
+                LZ_SGL_SLOT((tok_rep ? tok_fill : tok_p[ti]), dist_used, (int)0, (int)0, (int)0, (int)0, (int)0, margin_ok);
                 /* (7) recents update hoisted into the dist legs above. */
                 if (sel >= (uint32_t)4) {
                     margin_ok = (int)0;
@@ -3612,18 +3831,23 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
             return LZ_U3_OK;
         }
         /* P2-bitio: direct lit copy (bounds verified above).
-         * R3-MIXDEC: word copy (see cap-hit leg above). */
-        if (lit_mode == (uint32_t)1) {
-            memset(dst + w_tot + wblk, lit_fill, take);
-        } else if (lit_p != NULL) {
-            memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
-        } else {
-            for (i = (uint32_t)0; i < take; i++) {
-                uint8_t lb = (uint8_t)0;
-                if (lz_u3_ss_byte(&ss[2], lit_used + i, &lb) != LZ_U3_OK) {
-                    return LZ_U3_FAIL;
+         * R3-MIXDEC: word copy (see cap-hit leg above).
+         * pdec1: take==0 skips the copy legs (memcpy/memset of 0 and
+         * the zero-iteration ss_byte loop are all no-ops with no FAIL
+         * leg; every check above already ran in the same order). */
+        if (take != (size_t)0) {
+            if (lit_mode == (uint32_t)1) {
+                memset(dst + w_tot + wblk, lit_fill, take);
+            } else if (lit_p != NULL) {
+                memcpy(dst + w_tot + wblk, lit_p + lit_used, take);
+            } else {
+                for (i = (uint32_t)0; i < take; i++) {
+                    uint8_t lb = (uint8_t)0;
+                    if (lz_u3_ss_byte(&ss[2], lit_used + i, &lb) != LZ_U3_OK) {
+                        return LZ_U3_FAIL;
+                    }
+                    dst[w_tot + wblk + (size_t)i] = lb;
                 }
-                dst[w_tot + wblk + (size_t)i] = lb;
             }
         }
         lit_used += (uint32_t)take;
@@ -3730,10 +3954,13 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
             return LZ_U3_OK;
         }
         /* R3-MIXDEC: d>=take short-circuits the call (same memcpy as
-         * the match_copy fast path; C13 above gives d>=1, d<=w). */
-        if (take != (size_t)0 && (size_t)d >= take) {
-            memcpy(dst + w_tot + wblk, dst + w_tot + wblk - (size_t)d,
-                   take);
+         * the match_copy fast path; C13 above gives d>=1, d<=w).
+         * pdec1: disjoint inline copy replaces the per-token libc
+         * memcpy call (take==0 falls into the n==0 no-op leg, exactly
+         * as the old match_copy(0) else-leg). */
+        if ((size_t)d >= take) {
+            lz_u3_mc_copy_disjoint(dst + w_tot + wblk,
+                                   dst + w_tot + wblk - (size_t)d, take);
         } else {
             lz_u3_match_copy(dst, w_tot + wblk, d, take);
         }

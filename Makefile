@@ -70,7 +70,10 @@ full: port_cli
 # e00-vector fixtures resolve under tests/unit/vectors/.
 UNIT_SRC := $(wildcard tests/unit/test_*.c)
 UNIT_BIN := $(UNIT_SRC:.c=)
-unit: $(LIB) $(UNIT_BIN)
+# port_cli is a prerequisite: test_m19_cli_cap Part B needs ./port_cli
+# in this cwd and fails loud without it (audit: root `make test` used
+# to skip those 9 asserts green); building it here self-provides.
+unit: $(LIB) port_cli $(UNIT_BIN)
 	set -e; for t in $(UNIT_BIN); do ./$$t; done
 
 tests/unit/test_%: tests/unit/test_%.c $(LIB)
@@ -80,6 +83,20 @@ tests/unit/test_%: tests/unit/test_%.c $(LIB)
 # (not target-specific CFLAGS, which would propagate -pthread into the
 # library objects built as prerequisites).
 tests/unit/test_concurrency: tests/unit/test_concurrency.c $(LIB)
+	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
+
+# FORKPOOL: fork-pool test links pthreads (host gate only, like above).
+tests/unit/test_fork_pool: tests/unit/test_fork_pool.c $(LIB)
+	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
+
+# EDGES item3: TSan cold-start test links pthreads (like above). Under
+# -fsanitize=thread the whole binary (lib included) must be rebuilt
+# with the sanitizer; the plain build is the functional gate.
+tests/unit/test_edges_coldstart: tests/unit/test_edges_coldstart.c $(LIB)
+	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
+
+# TSAN2 R3-5: TSan MT-path legs (capfail/churn/fork), pthread link.
+tests/unit/test_tsan_mt: tests/unit/test_tsan_mt.c $(LIB)
 	$(CC) $(CFLAGS) -pthread -o $@ $< $(LIB)
 
 BENCH := bench/bench

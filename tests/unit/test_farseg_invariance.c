@@ -237,6 +237,10 @@ int main(void) {
     if (src == NULL) { t_fail("alloc", "oom"); return 1; }
     set_env("LZMESH_MT_FARSEG", NULL);
     set_env("LZMESH_FXL_FARSEQ", NULL);
+    /* PWORDCERT is default-OFF; pin this test to the default route
+     * so an outer LZMESH_MT_PWORDCERT=1 cannot flip the geometry2
+     * pin below (opt-in whole route clears cls to 0). */
+    set_env("LZMESH_MT_PWORDCERT", NULL);
 
     /* words16: cls=8 in geometry2 (detector reached via encode) */
     fill_words(src, N16, 4242u);
@@ -290,6 +294,7 @@ int main(void) {
 
     set_env("LZMESH_MT_FARSEG", NULL);
     set_env("LZMESH_FXL_FARSEQ", NULL);
+    set_env("LZMESH_MT_PWORDCERT", NULL);
     free(src);
     printf("farseg_invariance: %d pass %d fail\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

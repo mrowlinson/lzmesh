@@ -65,27 +65,32 @@ static void alarm_fail(int sig)
 
 /* Build head/prev for a 64B zero input with a hidden link set per spec:
  * mode 0 = valid (single link, prev=-1); 1 = self-loop; 2 = 2-cycle.
- * Returns the slot used. last_m=16, last_end=32=pos, hidden=[lo,32). */
-static uint32_t mkchain(int32_t *head, int32_t *prev, const uint8_t *src,
-			size_t pos, unsigned mode)
+ * Returns the slot used. last_m=16, last_end=32=pos, hidden=[lo,32).
+ * PPROBE: prev entries are interleaved {prev,val}; val mirrors the
+ * link write (first 4 bytes at the linked position) so the corrupt
+ * shapes below vary only the .prev fields, as before. */
+static uint32_t mkchain(int32_t *head, lzmesh_chain_ent *prev,
+			const uint8_t *src, size_t pos, unsigned mode)
 {
 	uint32_t s;
 	size_t i;
 
 	for (i = 0; i < NSLOT; i++)
 		head[i] = -1;
-	for (i = 0; i < 64; i++)
-		prev[i] = -1;
+	for (i = 0; i < 64; i++) {
+		prev[i].prev = -1;
+		prev[i].val = lzmesh_probe_val(src, 64, i);
+	}
 	s = lzmesh_s2_hx(lzmesh_u2_load_n(src + pos, LZMESH_S2_MXLOAD),
 			 HB10);
 	head[s] = 20;
 	if (mode == 0) {
-		prev[20] = -1;
+		prev[20].prev = -1;
 	} else if (mode == 1) {
-		prev[20] = 20;
+		prev[20].prev = 20;
 	} else {
-		prev[20] = 21;
-		prev[21] = 20;
+		prev[20].prev = 21;
+		prev[21].prev = 20;
 	}
 	return s;
 }
@@ -110,7 +115,7 @@ static void disarm_alarm(void)
 static void corrupt_miss_pins(void)
 {
 	static uint8_t src[64];
-	int32_t head[NSLOT], prev[64];
+	int32_t head[NSLOT]; lzmesh_chain_ent prev[64];
 	uint32_t blen, bdist;
 	int r0, r1, r2, q0, q1, q2;
 
@@ -168,7 +173,7 @@ static void corrupt_miss_pins(void)
 static void corrupt_k5_pins(void)
 {
 	static uint8_t src[64];
-	int32_t head[NSLOT], prev[64];
+	int32_t head[NSLOT]; lzmesh_chain_ent prev[64];
 	uint32_t blen0, bdist0, blen1, bdist1, blen2, bdist2;
 	uint32_t clen0, cdist0, clen1, cdist1, clen2, cdist2;
 	int r0, r1, r2, q0, q1, q2;

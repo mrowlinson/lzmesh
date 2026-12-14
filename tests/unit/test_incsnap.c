@@ -102,7 +102,10 @@ typedef struct {
  * mixed cells stock under AUTO and are unchanged).
  * P9FLIP re-pin: words2m-e09 AUTO-mirrors (same clause-1 signal)
  * 328502 -> 325552 (smaller; MIRROR9=0 reproduces the old pin
- * byte-exact, =1 == AUTO; Apple e09 329735, bound never over). */
+ * byte-exact, =1 == AUTO; Apple e09 329735, bound never over).
+ * PSKIP3 re-pin: mixed2m-e05 fnv only (len 1214102 unchanged,
+ * <= Apple 1214305; BUDGET=0 and uncapped both produce the new
+ * bytes, verified; all other pins byte-identical). */
 static const pin_cell PINS[] = {
     { "inc256k-e05", 0, 262144u, 0xE05, 1, 262150, 0x403a8cf1283912b3ull },
     { "inc1m-e05", 0, 1048576u, 0xE05, 1, 1048582, 0x7e0eec573f6927f4ull },
@@ -114,7 +117,7 @@ static const pin_cell PINS[] = {
     { "words2m-e09", 1, 2097152u, 0xE09, 1, 325552, 0x9af63e11cd4de066ull },
     { "dense4-1m-e05", 2, 1048576u, 0xE05, 1, 240453, 0x921e7768de4e55b0ull },
     { "dense4-1m-e09", 2, 1048576u, 0xE09, 1, 237644, 0x81dccd47c3f1f1edull },
-    { "mixed2m-e05", 3, 2097152u, 0xE05, 1, 1214102, 0x71a65a125ecd20f1ull },
+    { "mixed2m-e05", 3, 2097152u, 0xE05, 1, 1214102, 0xd61eea813a3a0cdbull },
     { "runs1m-e05", 4, 1048576u, 0xE05, 1, 211, 0xf4af450735d6ba39ull },
 };
 
