@@ -1,164 +1,220 @@
-# r7b — opus R7 test/doc findings F9-F11 — DONE
+# pperiod — exact-period closed-form route + lane-decision estimate (perf parity P1-A4/A3) — DONE
 
-Branch `lanes/r7b`, base `b4a5a7d4f` (`lanes/exact47`, r7a merged).
-Verdict: DONE — implemented and proven by the gates below. Local
-commit only, no push.
+Branch `lanes/pperiod`, base `4fc7ac0a3`. Local commit only, no push.
+Production diff vs base: `port/src/lzmesh_enc.c` only (+298/−8);
+`port/src/lzmesh_dec.c` and `port/include/lzmesh.h` untouched.
+Scratch (base archive tree, benches, probes, census inputs/results)
+lived under the lane dir `.pp-scratch/` in this WT with
+`TMPDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/pperiod/tmp-api-tmp`;
+removed before commit. Host: Apple Silicon, perflevel0 = 6 workers
+(default MT count 6 in traces below).
 
-Hard invariant honored: no production byte/behavior change except
-the F9 test hook default. Source diff vs base `b4a5a7d4f` (extracted
-via `git archive` into scratch, WT untouched) is exactly: the hook
-block, two hook-doc comment hunks, one F11 comment hunk in
-`port/src/lzmesh_enc.c`, and wording-only hunks in
-`port/include/lzmesh.h`. `port/src/lzmesh_dec.c` is byte-identical
-to base. Gate 3 proves encoded bytes identical on all matrix shapes.
-Scratch (probes, base tree, build dirs, logs) lives under
-`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/r7b/tmp-api-tmp/`
-(`TMPDIR`); host: perflevel0.physicalcpu=6 (default workers 6),
-perflevel1=12, ncpu=18.
+Verdict: both avenues implemented and proven by the gates below.
+periodic251 encode is at Apple parity in ST and MT at e05/e09;
+zeros16 is now faster than Apple; rand16 ST/MT improves on the
+Huffman-build side; fib16/words16 sizes unchanged (fib time
+neutral, words ≤3% sampling overhead on non-flipping lanes, see
+census/bench notes). Census2 stays viols=0, dualfail=0.
 
-## F9 — far-repeat segmentation invariance (hook + test)
+## Avenue 4 — exact-period closed-form route (stitch entry)
 
-Hook (test-only, default-inert): in `lzmesh_mt_far_repeat`,
-`port/src/lzmesh_enc.c:4770` keeps the existing derivation
-`workers = lzmesh_mt_perf_workers();` byte-identical. The new block
-`:4771-4779` reads `lzmesh_mt_env_u64("LZMESH_MT_FARSEG")`
-(`lzmesh_mt_env_u64` :4086; unset/empty/unparseable reads 0) and
-only when the value is >= 2 forces the segment count, clamped to 8
-(larger values clamp to 8; 0/unset/invalid and 1 keep the
-perf_workers derivation; the existing MT_MAX and `n>>20` clamps
-below the block still apply and are no-ops for seg<=8 at n>=8MiB).
-Documented in the enc.c env hook list comment `:3304-3306` and the
-far-repeat wrapper comment `:4743-4745`. Unset path executes the
-same derivation statements in the same order as base (gate 4 diff
-below).
+Insertion point: top of `lzmesh_mt_encode_stitch` (after its existing
+guards), i.e. exactly where the old route spent 9.4ms parsing chunks
+serially at workers=1 (R11T base trace: parse=9.36ms,
+split+meas=2.73ms for periodic251-16M e05 ST). The synth attempt
+seeds the same `merged` token stream the stitch walk would build and
+jumps to the stock stitch emit section (`pp_emit` label: trailing
+token, validation, recents normalization, `h3_split` keep-best arms,
+`h3_multi` emit, cleanup) — framing/block-splitting is therefore
+exactly stitch framing, not a new format.
 
-Trigger shapes — detector hits established with an instrumented
-white-box probe in scratch calling `lzmesh_mt_geometry2` /
-`lzmesh_mt_far_repeat_seq` / `lzmesh_mt_far_repeat` directly
-(probe1/probe2, not assumed):
-- words16 (16MiB words stream, seed 4242): geometry2 cls=8 at
-  e01/e05/e09, far verdict 1, lag 4566258 (seq == parallel);
-  e05/e09 route FXLARGE-wide chunked (geometry chunk 2MiB).
-- words12 (12MiB prefix): cls=8 whole route, verdict 1,
-  lag 4566258.
-- longrep16 (census2 model, 5MiB words block repeated with 50
-  sparse mutations/copy): direct detector verdict 1, lag 4918726
-  (seq == parallel), BUT geometry2 cls=2 (long-period detector
-  fires first, mean=999 gcd=5242880, `lzmesh_mt_geometry2`
-  long-period leg before the far-repeat call at :5183), so public
-  encodes never reach far_repeat on this shape. A block-repeat
-  variant (A+B+A'+C) probes cls=7 (pool_sig), likewise
-  pre-empting. The words shapes reach the detector because
-  periodic/long-period/pool_sig/long_repeat all miss (probe:
-  pool 0/0, long_repeat 0).
+Detector bounds (existing bounds, unchanged):
 
-New test `port/tests/unit/test_farseg_invariance.c` (white-box TU
-include, wildcard-built): per shape above — direct detector
-verdict+lag identical for seg in {unset,2,3,4,5,6,7,8} (setenv/
-unsetenv in-test) and vs sequential scan; FARSEQ=1 precedence over
-FARSEG; encoded bytes (`encode_ex` e01/e05/e09) identical across
-all seg values and vs the FARSEQ=1 sequential reference encode;
-explicit pins unset == seg==`lzmesh_mt_perf_workers()` at both
-detector and encode level (host value 6); geometry2 cls pins
-(words16/words12 cls=8 with lag, longrep16 cls=2). Result:
-**96 pass 0 fail**.
+- Candidate sources, in order: (a) dispatch hint `per_hint` — the
+  `lzmesh_mt_periodic_p` result geometry2 already computed for cls=1
+  (KMP minimal period of the first 8KiB + 256KiB full verify +
+  ~64K spread samples; P ≤ 8192, genuine = 2+ periods); (b) fallback
+  `lzmesh_pp_prefix_candidate` — the same KMP head over the first
+  8KiB with no sampled verify, so periodic-prefix-plus-tail inputs
+  (which fail the sampled whole-input verify by construction) are
+  reachable for the partial handback.
+- Route range: `65 ≤ P ≤ 8192` (8192 = detector bound; single-block
+  framing needs fo ≤ 65535, satisfied with >57K headroom).
+  P ≤ 64 keeps the stock u12/u18 whole templates (dispatch
+  `exact_tiny` leg unchanged); P > 8192 (census per64k/per1m/
+  per1000003 shapes) keeps stock stitch/whole routes. Non-exact and
+  pool-tile shapes keep stitch: the blockwise verify below exits at
+  the first mismatch, and prefixes < 2MiB decline to the stock walk.
 
-## F10 — worker/route/strict/budget matrix (test)
+Exactness proof (NEON verify): `lzmesh_pp_first_mismatch` walks
+64KiB blocks with `memcmp(src+off, src+off-P, chunk)` (NEON memcmp
+on arm64; measured 0.28ms per 16MiB pass) and rescans the first
+failing block scalar to return the exact first-mismatch index M
+(M = n iff whole-input periodic). No sampling in the acceptance
+predicate.
 
-New test `port/tests/unit/test_w16_route_matrix.c` (black-box):
-w in {0,8,9,12,16,100} x levels {E01,E05,E09} x
-`LZMESH_MT_WORK_BUDGET` in {unset,1,64} (setenv in-test; 216
-cells) on:
-- (a) chunked16: ramworkclamp `fill_pattern` generator, 16MiB,
-  as briefed. Observed route (R11CLS trace at dispatch,
-  `port/src/lzmesh_enc.c:5673`): cls=7 want=0 e01/e05 (pool-sig
-  whole route), cls=9 e09 (chunked double-keep-best legs).
-- (b) periodic251: period-251 tile 16MiB (r7a probe shape).
-  Observed: cls=1 want=1 all levels (stitch legs; trace shows
-  stitch driver timing lines).
-- (c) words16 seed 4242, 16MiB: cls=8 all levels — e01 whole,
-  e05/e09 FXLARGE wide-prime chunked legs. Deviation from the
-  brief's parenthetical generator, with probe evidence: the
-  census longrep generator (5MiB block + sparse mutations)
-  routes cls=2 whole-stream and never reaches cls8/FXLARGE
-  (probe1), so the words shape carries the FXLARGE/cls8 route
-  the brief names; longrep16 is retained in the F9 test as a
-  direct-detector shape.
-- (d) small200: 200B words, whole route.
+Whole-input emit: one synthetic token
+`{litrun=P−1, mlen=n−P, dist=P, NEW}` (byte 0 is emit's pre-emit
+lit, so lit stream total = P). This is the token the stitch merge
+produces for an exact-periodic stream up to the finder's first-take
+delta: the finder token has litrun larger by δ ≥ 0 and mlen smaller
+by δ (observed δ=3 at P=1000, δ=22 at P=8192, δ=0 at P=251/65).
+Both len-escape lengths are monotone nondecreasing in their values,
+and at stitch sizes (n ≥ 8MiB threshold) the mlen escape is already
+in its saturated 5-byte class on both sides, so emit size never
+grows vs the finder token: measured deltas are exactly −δ lit bytes
+(per1000: 1040→1037, per8192: 8252→8230, per251/per65 byte-identical
+284/98, modes 0208 single block as base). Size ≤ stitch-current and
+≤ Apple on every probed exact cell (probe6 below).
 
-Per shape x level (aggregated PASS lines, first failing cell
-named on failure): encode_ex bytes identical across all w/budget
-(reference budget-unset w=0); `lzmesh_encode_strict` at exactly
-`lzmesh_encode_scratch_size_ex(n,level,w)` under every budget
-succeeds (nonzero) with bytes equal to encode_ex; decode
-roundtrip == source per cell; legacy `lzmesh_encode` bytes
-identical under budgets unset/1/64. Result: **60 pass 0 fail**
-(216 ex + 216 strict + 216 roundtrips + 36 legacy cells, ~62s).
+Synth-exact shortcuts inside the shared emit section (all
+value-preserving for the single-token stream): validation extend
+rescan skipped (it is exactly the blockwise memcmp already proven;
+cov2 set to n directly); fx-cut scan skipped at e05 and zedge table
+build skipped (built+failed ⇒ `zedge_hit` answers via the scalar
+`zrun_edge` fallback, value-identical to the table; with one token
+the only evaluation point is the token end = n, where no fx cut
+(< n by construction) can land); parallel split arms forced serial
+(the parallel twin is byte-identical by construction; spawning it
+for 1 token cost ~1.4ms at MT e05). Resulting stitch-internal
+totals (R11T, periodic251-16M): parse(incl. verify)=0.30ms,
+valid=0.00, split+meas≤0.07, emit≤0.05.
 
-## F11 — budget wording (sizing guard vs WORK_BUDGET opt-in)
+Partial-period handback: if `2MiB ≤ M < n`, `M ≥ 4P` and tail
+≥ 4096 bytes, the synth token covers [0,M) exactly
+(`mlen=M−P`), then the remainder [M,n) is parsed by the stock
+primed chunk parse (`lzmesh_r10_parse_chunk` on a fabricated
+1-segment job, same prime cap `lzmesh_mt_prime_cap(level, chunk)`
+as stitch chunks) and appended in global coordinates with the
+same conversion the stitch walk applies to chunk toks
+(`mstart = seg_base + litrun`, `lit_g = mstart − cov`); the stock
+trailing-token, validation and recents passes then apply verbatim.
+Any failure (segment parse decline, bounds) frees the synth stream
+and falls through to the stock stitch walk with bytes unchanged.
+Trace evidence: partial synth fires with nm=2 (per251×8MiB+zeros
+case, all levels/workers) and its bytes are base-identical.
 
-Header (`port/include/lzmesh.h`, encode_ex block): always-on guard
-now reads "sizing guard (LZMESH_MT_TRANSIENT_BUDGET, always on)"
-at :208-209 and :216-217; opt-in reads "WORK_BUDGET opt-in
-budget" at :220-221 and :232-234. No other header text changed.
+P=1 degenerate (zeros16): dispatch-level exact-run shortcut in
+`lzmesh_encode_dispatch_inner` before geometry probes. `memcmp`
+is the `is_run` predicate at NEON speed (exits at first differing
+byte on non-runs); gates replicate the p11 U9RUN arm exactly
+(`lzmesh_u9_run_layout` + `lzmesh_u7_comp_keep`), so bytes are the
+stock whole-stream run bytes at every worker count; short capacity
+falls through to stock dispatch. Skips geometry probes and the
+encode_whole e05 keep-best legs (~0.65ms of the old 0.95ms).
 
-enc.c "transient budget" sweep (all sites; only :6122 was
-genuinely ambiguous and changed):
-- :665 define comment "sizing guard" — correct, unchanged.
-- :3294/:3296 wrapper doc: sizing guard named, then "opt-in
-  RAMWORKCLAMP transient budget on chunked legs only" —
-  distinguished, unchanged.
-- :3307 env list "opt-in chunked transient budget" — unchanged.
-- :3442-3444 work-budget doc "applied ONLY when env
-  LZMESH_MT_WORK_BUDGET..." — opt-in explicit, unchanged.
-- :3450/:3467 "tip sizing guard" / "keeps the sizing guard
-  unchanged" — correct, unchanged.
-- :3490 "opt-in transient budget for ONE leg" — unchanged.
-- :3879 "transient sizing guard, and (via
-  lzm_workers_budgeted) opt-in budget" — contrast explicit in
-  the same sentence, unchanged (no churn).
-- :3921 "Sizing guard:" derivation comment — correct, unchanged.
-- :5543, :6310 "sizing guard" — correct, unchanged.
-- :6122 query doc "(env, ex cap, pool size, transient clamp —"
-  covered BOTH clamps under one ambiguous name; changed to
-  "sizing guard and WORK_BUDGET opt-in budget".
-Remaining "transient" hits (:3330, :6178, :6410, :6493, :29631,
-:33723, :39063) are temporary-allocation uses (`_transients`,
-"own transient tables"), not budget wording; unchanged.
+## Avenue 3 — lane-decision estimate before Huffman build
 
-## Gates (exact numbers)
+Insertion point: `lzmesh_huf_select_core`, per lane, after the
+all-equal (REPEAT) test and before `lzmesh_g1_freq8`/package-merge
+— i.e. before any Huffman codes are materialized, on every caller
+(`p16_huf_measure` loop2 attempt, `lzmesh_f1_rescue` measure,
+single-block `lzmesh_g1_emit`). Estimator
+(`lzmesh_pp_lane_est_skip`): 1/16-strided sample of the
+probe-materialized lane stream → sampled Shannon entropy H in
+x256 fixed point (integer log2 via clz); estimated Huffman bits =
+H·n + 65 (the S5.5 rollback header constant); skip (lane stays RAW,
+mode 0) when estimated gain over the RAW lane (8n bits) is below
+`LZMESH_PP_EST_PERMILLE = 5` (0.5% of lane bytes). Lanes < 8192
+syms always build exact; lanes > 262144 syms build exact (sample
+cost/overflow guard; block lanes are ≤ 65535 in practice).
+Skipped lanes publish through the existing raw-mode paths only
+(mode-0 lane in the Huffman block when sibling lanes build, else
+select returns 0 → caller's raw-mode COMP emit; probe-declined
+blocks keep the RAW-tag emit). Never both: the freq8 histogram,
+package-merge solve, candidate scoring and suffix-bit pass for a
+skipped lane are never built. Token counts (litc/tokc/lenc/distc)
+are the probe outs already at hand; the sampled histogram is over
+the lane bytes themselves (the literal lane is the dominant term).
 
-1. `make test` from WT root, clean env (`env -i PATH TMPDIR HOME`),
-   `BUILDDIR=$TMPDIR/build` under scratch: **GREEN** —
-   `ROOT-TEST-GREEN`, exit 0, 2671 PASS lines, 0 FAIL lines.
-   New tests inside the suite: `farseg_invariance: 96 pass 0 fail`,
-   `w16_route_matrix: 60 pass 0 fail`.
-2. New tests run externally under `LZMESH_MT_WORK_BUDGET=64`:
-   `test_farseg_invariance` **96 pass 0 fail** (exit 0),
-   `test_w16_route_matrix` **60 pass 0 fail** (exit 0).
-3. Bytes vs base `b4a5a7d4f` identical on all matrix shapes:
-   base built in scratch from `git archive b4a5a7d4f` (WT not
-   disturbed); scratch probe4 linked against base lib and WT lib,
-   FNV-1a64 over full encode_ex bytes for 4 shapes x 3 levels x
-   w{0,8,9,12,16,100} x budget{unset,1,64} = **216/216 rows
-   identical** (diff empty). Per shape x level (all w/budget rows
-   share the hash):
+Calibration (scratch logging build of base: sampled-est vs true
+gain `(8n − (65+pack+data))` per lane ≥8192 syms, bench shapes
+ST e05/e09): flips at the 5‰ threshold occur only on rand16 and
+chunked16 lit lanes (947/1003 and 1210/1234 lanes logged at e05),
+and every flipped lane's true gain is ≤ 0 (worst −0.643‰, i.e.
+rollback already declined it in base) → size delta 0. At 10‰ the
+same holds (worst true still −0.643‰); fib16 (10 lanes), words16
+(510/240), tm16 (152/96) have zero lanes below 10‰ estimated gain
+— no flips at any threshold ≤ 1%. True Huffman gain ≤ Shannon
+estimate (redundancy + real header ≥ 0) bounds flip cost at
+~threshold of lane bytes in the worst case; the measured flip
+population is the negative-gain population, and census (below)
+confirms zero size flips on 564 cells. Census margin distribution
+(WT run, fully-parsed rows): 379/560 cells at margin 0
+(plen == alen), 432/560 within 10B — the binding constraint the
+threshold was calibrated against; flips vs the r7bmerge evidence
+results: 0 cells.
 
-| shape | E01 | E05 | E09 |
-|---|---|---|---|
-| chunked16 | ff9aebfa3d0f2a50 (12610201B) | ff9aebfa3d0f2a50 | 28ce606ef1ad6940 (12611132B) |
-| periodic251 | 65f7d29a5b147913 (284B) | 65f7d29a5b147913 | 65f7d29a5b147913 |
-| words16 | 660506237dfaf5dc (2857285B) | 19440d423c929c80 (2629026B) | 19440d423c929c80 |
-| small200 | a93efb8dbe48d050 (121B) | 5834fadd576932d8 (118B) | 5834fadd576932d8 |
+## Bench before/after (exact, this machine)
 
-4. F9 hook default-inert proof: `diff` base vs WT
-   `port/src/lzmesh_enc.c` shows the derivation line
-   `workers = lzmesh_mt_perf_workers();` unchanged at :4770 and
-   the only code addition the `:4771-4779` block, which assigns
-   `workers` only when the env value parses >= 2
-   (`lzmesh_mt_env_u64` :4086 returns 0 for unset/empty/
-   unparseable/ERANGE); every other hunk is a comment. With
-   FARSEG unset the executed statement sequence is identical to
-   base, and gate 3 confirms identical bytes 216/216 rows.
+Method: `bench.c` copied from
+`lane-scratch/parent-verify/perfr8/bench.c`; base built from
+`git archive 4fc7ac0a3` in scratch, WT from this tree; back-to-back
+runs, median of 9 (bench.c). Ours ms (ST = max_workers 1,
+MT = default). Apple ms from the WT run (Apple column varies
+±10% run-to-run; r8 baseline table in evidence is consistent).
 
-No census run (parent-run, as in r7a). No other production change.
+| shape | lvl | ST base | ST WT | MT base | MT WT | Apple |
+|---|---|---|---|---|---|---|
+| periodic251 | e05 | 13.134 | 0.626 | 6.458 | 0.622 | 0.579 |
+| periodic251 | e09 | 12.015 | 0.614 | 4.229 | 0.622 | 0.591 |
+| zeros16 | e05 | 0.956 | 0.296 | 0.968 | 0.302 | 0.523 |
+| zeros16 | e09 | 0.927 | 0.307 | 0.948 | 0.312 | 0.549 |
+| rand16 | e05 | 53.631 | 39.098 | 23.565 | 15.902 | 13.776 |
+| rand16 | e09 | 138.570 | 126.577 | 54.456 | 52.181 | 14.175 |
+| fib16 | e05 | 24.086 | 23.843 | 23.879 | 23.822 | 1.263 |
+| fib16 | e09 | 39.707 | 40.036 | 40.971 | 39.865 | 1.300 |
+| words16 | e05 | 253.326 | 254.125 | 64.820 | 65.334 | 24.880 |
+| words16 | e09 | 149.668 | 154.801 | 41.524 | 42.463 | 25.764 |
+
+Sizes (olen) unchanged on every bench row except none: periodic251
+284=284, zeros16 27=27, rand16 16777222=16777222, fib16 33680=33680,
+words16 2629026 (≤ Apple 2639329/2638610). periodic251 ST speedup
+21.0×/19.6× (e05/e09), now 1.08×/1.04× of Apple time (the r8
+baseline was 25.9×/21.6×). zeros16 now 0.57× Apple time. rand16 ST
+−27%/−9%, MT −33%/−4% (Huffman builds skipped on negative-gain
+lit lanes; parse still dominates rand). fib16 neutral (its lanes
+are mostly <8192 syms and its split+parse costs are untouched —
+avenue 3 correctly does not fire there). words16: +0.3%/+3.4% ST —
+per-lane sampling overhead on lanes that never flip; sizes
+unchanged. tm16/chunked16 rows (not brief targets) also ran:
+sizes identical to base, times within noise.
+
+## Gates
+
+- `make test` GREEN clean-env (`env -i PATH TMPDIR HOME`), run
+  twice (before and after the prefix-candidate change): exit 0,
+  `ROOT-TEST-GREEN`, 0 FAIL lines (5 pre-existing XFAIL expected
+  lines only).
+- census2 (564 cells): `run_census2.py` copied from evidence to
+  scratch, ROOT=scratch/census2, `batch_driver_final` built from
+  WT sources (`batch_driver.c` from evidence perfharness1-src +
+  WT `lzmesh_enc.c`/`lzmesh_dec.c`): `FINALCENSUS2 cells=564
+  viols=0 dualfail=0 fullfail=0`, driver breaks=0. Vs evidence
+  r7bmerge/finalcensus2 results: 0 size-flip cells (no census
+  shape has P∈[65,8192] exact or a positive-gain lane <5‰).
+- Worker invariance: probe6 (57 cells: exact per65/251/1000/
+  8192/8193/64, partial prefixes at 100KiB/1MiB/2MiB−1/3MiB/5MiB/
+  8MiB/10MiB with rand/words/zeros tails, zeros16, rand4M;
+  e01/e05/e09 × workers {1,2,8,default}): bytes identical across
+  workers on every cell, our decode roundtrip = source, Apple
+  decode of our bytes = source on every cell. Vs base lib: only
+  6 cells differ — the exact per1000/per8192 cells above
+  (−3B/−22B, still ≤ Apple). One synthetic partial case
+  (per251×8MiB+zeros, e05/e09) is +1B over Apple in WT and
+  byte-identical in base (pre-existing gap, not introduced here;
+  not a census shape). `test_w16_route_matrix` in `make test`
+  covers worker/budget invariance incl. periodic251-16M.
+- Scratch-only probe6/probe1 outputs retained in lane evidence;
+  census inputs generated under scratch ROOT.
+
+## Files changed
+
+- `port/src/lzmesh_enc.c`: `lzmesh_pp_first_mismatch` +
+  `lzmesh_pp_prefix_candidate` + synth attempt/pp_emit join and
+  synth-exact emit guards in `lzmesh_mt_encode_stitch` (signature
+  gains `per_hint`; dispatch passes the cls=1 detector period);
+  P=1 run shortcut in `lzmesh_encode_dispatch_inner`;
+  `lzmesh_pp_lane_est_skip` + `lzmesh_pp_log2x256` in
+  `lzmesh_huf_select_core`.
+- `REPORT.md`: this file.
