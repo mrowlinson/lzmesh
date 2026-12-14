@@ -1,220 +1,135 @@
-# pperiod — exact-period closed-form route + lane-decision estimate (perf parity P1-A4/A3) — DONE
+# pskip — literal-run skip acceleration with backward extension (perf parity P1-A2)
 
-Branch `lanes/pperiod`, base `4fc7ac0a3`. Local commit only, no push.
-Production diff vs base: `port/src/lzmesh_enc.c` only (+298/−8);
-`port/src/lzmesh_dec.c` and `port/include/lzmesh.h` untouched.
-Scratch (base archive tree, benches, probes, census inputs/results)
-lived under the lane dir `.pp-scratch/` in this WT with
-`TMPDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/pperiod/tmp-api-tmp`;
-removed before commit. Host: Apple Silicon, perflevel0 = 6 workers
-(default MT count 6 in traces below).
+Base `4fc7ac0a3`, branch `lanes/pskip`. One production file changed:
+`port/src/lzmesh_enc.c` (+107/-6). No other source or test changes.
 
-Verdict: both avenues implemented and proven by the gates below.
-periodic251 encode is at Apple parity in ST and MT at e05/e09;
-zeros16 is now faster than Apple; rand16 ST/MT improves on the
-Huffman-build side; fib16/words16 sizes unchanged (fib time
-neutral, words ≤3% sampling overhead on non-flipping lanes, see
-census/bench notes). Census2 stays viols=0, dualfail=0.
+## Change
 
-## Avenue 4 — exact-period closed-form route (stitch entry)
+In the three existing L5/L9 literal-run probe loops —
+`lzmesh_u37_parse` (L9; L1 gated out), `lzmesh_u37_parse_L5` (L5 stock),
+`p23_parse_L5_online` (L5 online twin) —
 
-Insertion point: top of `lzmesh_mt_encode_stitch` (after its existing
-guards), i.e. exactly where the old route spent 9.4ms parsing chunks
-serially at workers=1 (R11T base trace: parse=9.36ms,
-split+meas=2.73ms for periodic251-16M e05 ST). The synth attempt
-seeds the same `merged` token stream the stitch walk would build and
-jumps to the stock stitch emit section (`pp_emit` label: trailing
-token, validation, recents normalization, `h3_split` keep-best arms,
-`h3_multi` emit, cleanup) — framing/block-splitting is therefore
-exactly stitch framing, not a new format.
+1. **Miss counting.** `pskip_miss` counts consecutive probe misses in the
+   current litrun; reset on hit, at cut/phase resets, and at the p23
+   rollback. `pskip_skipped` records that a step > 1 was taken this litrun
+   (stock step exceeds 1 once litrun > 255).
+2. **Miss-count step.** Miss term `1 + (misses >> SHIFT)`, capped at
+   `LZMESH_PSKIP_CAP`, combined in `lzmesh_pskip_step_lit` as
+   `max(stock 1+(litrun>>8), miss term gated to litrun >= 8192)`.
+   Shipped defaults: **SHIFT=5, CAP=64, gate=8192** (compile-time
+   overridable). L1 keeps the stock walk verbatim.
+3. **Backward extension on hit after skipping.** When a hit follows a
+   >1 step (`pskip_armed`):
+   - NEW candidate: existing J4 `lzmesh_u3_backext` cap of 7 is lifted
+     (still capped by pending `litrun`); tandem accounting unchanged
+     (`pos -= back`, `clen += back`, `litrun/globrun -= back`, `j4_hit=1`).
+   - REP candidate (new twin block): same backward extension over pending
+     literals at the rep distance, same accounting, before the take.
 
-Detector bounds (existing bounds, unchanged):
+All state derives only from content/position (miss counts, litrun,
+distances): no worker, thread, env, or size inputs. ST/MT output is
+byte-identical (verified below).
 
-- Candidate sources, in order: (a) dispatch hint `per_hint` — the
-  `lzmesh_mt_periodic_p` result geometry2 already computed for cls=1
-  (KMP minimal period of the first 8KiB + 256KiB full verify +
-  ~64K spread samples; P ≤ 8192, genuine = 2+ periods); (b) fallback
-  `lzmesh_pp_prefix_candidate` — the same KMP head over the first
-  8KiB with no sampled verify, so periodic-prefix-plus-tail inputs
-  (which fail the sampled whole-input verify by construction) are
-  reachable for the partial handback.
-- Route range: `65 ≤ P ≤ 8192` (8192 = detector bound; single-block
-  framing needs fo ≤ 65535, satisfied with >57K headroom).
-  P ≤ 64 keeps the stock u12/u18 whole templates (dispatch
-  `exact_tiny` leg unchanged); P > 8192 (census per64k/per1m/
-  per1000003 shapes) keeps stock stitch/whole routes. Non-exact and
-  pool-tile shapes keep stitch: the blockwise verify below exits at
-  the first mismatch, and prefixes < 2MiB decline to the stock walk.
+## Tuning outcome and deviation disclosure (measured, per brief risk clause)
 
-Exactness proof (NEON verify): `lzmesh_pp_first_mismatch` walks
-64KiB blocks with `memcmp(src+off, src+off-P, chunk)` (NEON memcmp
-on arm64; measured 0.28ms per 16MiB pass) and rescans the first
-failing block scalar to return the exact first-mismatch index M
-(M = n iff whole-input periodic). No sampling in the acceptance
-predicate.
+The brief formula taken literally (`step = 1+(misses>>SHIFT)` capped,
+replacing the stock walk) was implemented first and measured:
 
-Whole-input emit: one synthetic token
-`{litrun=P−1, mlen=n−P, dist=P, NEW}` (byte 0 is emit's pre-emit
-lit, so lit stream total = P). This is the token the stitch merge
-produces for an exact-periodic stream up to the finder's first-take
-delta: the finder token has litrun larger by δ ≥ 0 and mlen smaller
-by δ (observed δ=3 at P=1000, δ=22 at P=8192, δ=0 at P=251/65).
-Both len-escape lengths are monotone nondecreasing in their values,
-and at stitch sizes (n ≥ 8MiB threshold) the mlen escape is already
-in its saturated 5-byte class on both sides, so emit size never
-grows vs the finder token: measured deltas are exactly −δ lit bytes
-(per1000: 1040→1037, per8192: 8252→8230, per251/per65 byte-identical
-284/98, modes 0208 single block as base). Size ≤ stitch-current and
-≤ Apple on every probed exact cell (probe6 below).
+| variant | chunked16 ST e05/e09 | rand16 ST e05/e09 | periodic251 olen | fix3/fix4 pins |
+|---|---|---|---|---|
+| pure S5/C32 | 263.2 / 227.2 ms (x18.2/13.7) | 71.3 / 134.9 ms — **worse than base** | 286 vs Apple 284 — **over** | — |
+| pure S4/C32..C64, S6 | chunked e05 down to 213 ms | 63.7–75.6 / 124–157 ms — **worse** | 286 — over | — |
+| composite max(stock,miss), gate 512, S5/C64 | 191.2 / 251.3 ms (x12.7/13.3) | 54.1 / 123.8 ms (x4.0/8.8) | 284 ✓ | **FAIL**: fix3-fire +237/+262 B, mixseg +79 B over oracle pins; census2 viols=0 (see below) |
+| gate 2048 / 4096 / 5120 (S5/C64) | x16.4–16.9 / 14.2–15.0 | ~neutral | 284 ✓ | mixseg fails (+39 / +4 / +233 B, chaotic) |
+| gate 6144 (S5/C64) | x16.5 / 14.2 | x3.8 / 8.8 | 284 ✓ | fix3 ✓, **fix4 imp-e05 +364 B FAIL** |
+| gate 8192, S4/C64 | — | — | 284 ✓ | fix3 mixseg +122 B, fix4 imp +431 B FAIL |
+| **gate 8192, S5/C64 (shipped)** | **270.4 / 283.0 ms (x17.1/14.2)** | **53.8 / 134.7 ms (x3.9/9.5)** | **284 ✓** | **all pass** |
 
-Synth-exact shortcuts inside the shared emit section (all
-value-preserving for the single-token stream): validation extend
-rescan skipped (it is exactly the blockwise memcmp already proven;
-cov2 set to n directly); fx-cut scan skipped at e05 and zedge table
-build skipped (built+failed ⇒ `zedge_hit` answers via the scalar
-`zrun_edge` fallback, value-identical to the table; with one token
-the only evaluation point is the token end = n, where no fx cut
-(< n by construction) can land); parallel split arms forced serial
-(the parallel twin is byte-identical by construction; spawning it
-for 1 token cost ~1.4ms at MT e05). Resulting stitch-internal
-totals (R11T, periodic251-16M): parse(incl. verify)=0.30ms,
-valid=0.00, split+meas≤0.07, emit≤0.05.
+Findings behind the shipped gate:
 
-Partial-period handback: if `2MiB ≤ M < n`, `M ≥ 4P` and tail
-≥ 4096 bytes, the synth token covers [0,M) exactly
-(`mlen=M−P`), then the remainder [M,n) is parsed by the stock
-primed chunk parse (`lzmesh_r10_parse_chunk` on a fabricated
-1-segment job, same prime cap `lzmesh_mt_prime_cap(level, chunk)`
-as stitch chunks) and appended in global coordinates with the
-same conversion the stitch walk applies to chunk toks
-(`mstart = seg_base + litrun`, `lit_g = mstart − cov`); the stock
-trailing-token, validation and recents passes then apply verbatim.
-Any failure (segment parse decline, bounds) frees the synth stream
-and falls through to the stock stitch walk with bytes unchanged.
-Trace evidence: partial synth fires with nm=2 (per251×8MiB+zeros
-case, all levels/workers) and its bytes are base-identical.
+- At SHIFT=5 the miss term exceeds the stock term only for litrun
+  roughly 512..7700 (stock step grows linearly with litrun, miss step
+  logarithmically in probe count). Landing changes in that window alter
+  hash-slot inserts that downstream structured regions cite; on
+  desert→html and alternating random/structured fixtures this costs
+  +79..+364 B over oracle pins, non-monotonically in gate/CAP (chaotic
+  slot pollution). Gate 512 was census2-clean (564 cells, viols=0) but
+  breaks `make test` fix3/fix4 exact pins, so it cannot ship under the
+  hard gates. Per the brief mitigation clause the aggressiveness was
+  reduced (gate raised above the dominance window) and re-measured.
+- At the shipped gate the step equals the stock walk on every measured
+  input; the shipped gain comes from the backward-extension half of the
+  brief (uncapped J4 + rep twin when a >1 step was taken), which is
+  pin-safe (stepoff bisect: stock step + uncapped backext passes
+  fix3/fix4 and keeps the same chunked olen improvement).
+- Pure capped miss step also regresses rand16 (stock's unbounded step
+  in long deserts probes far sparser than any 32..64 cap), so the
+  stock floor is retained regardless of gate.
 
-P=1 degenerate (zeros16): dispatch-level exact-run shortcut in
-`lzmesh_encode_dispatch_inner` before geometry probes. `memcmp`
-is the `is_run` predicate at NEON speed (exits at first differing
-byte on non-runs); gates replicate the p11 U9RUN arm exactly
-(`lzmesh_u9_run_layout` + `lzmesh_u7_comp_keep`), so bytes are the
-stock whole-stream run bytes at every worker count; short capacity
-falls through to stock dispatch. Skips geometry probes and the
-encode_whole e05 keep-best legs (~0.65ms of the old 0.95ms).
+If a future lane wants the gate-512 chunked numbers (ST x~12.7/13.4),
+it must first solve insert preservation for skipped landings or accept
+re-pinning fix3/fix4 over oracle on those fixtures.
 
-## Avenue 3 — lane-decision estimate before Huffman build
-
-Insertion point: `lzmesh_huf_select_core`, per lane, after the
-all-equal (REPEAT) test and before `lzmesh_g1_freq8`/package-merge
-— i.e. before any Huffman codes are materialized, on every caller
-(`p16_huf_measure` loop2 attempt, `lzmesh_f1_rescue` measure,
-single-block `lzmesh_g1_emit`). Estimator
-(`lzmesh_pp_lane_est_skip`): 1/16-strided sample of the
-probe-materialized lane stream → sampled Shannon entropy H in
-x256 fixed point (integer log2 via clz); estimated Huffman bits =
-H·n + 65 (the S5.5 rollback header constant); skip (lane stays RAW,
-mode 0) when estimated gain over the RAW lane (8n bits) is below
-`LZMESH_PP_EST_PERMILLE = 5` (0.5% of lane bytes). Lanes < 8192
-syms always build exact; lanes > 262144 syms build exact (sample
-cost/overflow guard; block lanes are ≤ 65535 in practice).
-Skipped lanes publish through the existing raw-mode paths only
-(mode-0 lane in the Huffman block when sibling lanes build, else
-select returns 0 → caller's raw-mode COMP emit; probe-declined
-blocks keep the RAW-tag emit). Never both: the freq8 histogram,
-package-merge solve, candidate scoring and suffix-bit pass for a
-skipped lane are never built. Token counts (litc/tokc/lenc/distc)
-are the probe outs already at hand; the sampled histogram is over
-the lane bytes themselves (the literal lane is the dominant term).
-
-Calibration (scratch logging build of base: sampled-est vs true
-gain `(8n − (65+pack+data))` per lane ≥8192 syms, bench shapes
-ST e05/e09): flips at the 5‰ threshold occur only on rand16 and
-chunked16 lit lanes (947/1003 and 1210/1234 lanes logged at e05),
-and every flipped lane's true gain is ≤ 0 (worst −0.643‰, i.e.
-rollback already declined it in base) → size delta 0. At 10‰ the
-same holds (worst true still −0.643‰); fib16 (10 lanes), words16
-(510/240), tm16 (152/96) have zero lanes below 10‰ estimated gain
-— no flips at any threshold ≤ 1%. True Huffman gain ≤ Shannon
-estimate (redundancy + real header ≥ 0) bounds flip cost at
-~threshold of lane bytes in the worst case; the measured flip
-population is the negative-gain population, and census (below)
-confirms zero size flips on 564 cells. Census margin distribution
-(WT run, fully-parsed rows): 379/560 cells at margin 0
-(plen == alen), 432/560 within 10B — the binding constraint the
-threshold was calibrated against; flips vs the r7bmerge evidence
-results: 0 cells.
-
-## Bench before/after (exact, this machine)
+## Bench before/after (exact)
 
 Method: `bench.c` copied from
-`lane-scratch/parent-verify/perfr8/bench.c`; base built from
-`git archive 4fc7ac0a3` in scratch, WT from this tree; back-to-back
-runs, median of 9 (bench.c). Ours ms (ST = max_workers 1,
-MT = default). Apple ms from the WT run (Apple column varies
-±10% run-to-run; r8 baseline table in evidence is consistent).
+`lane-scratch/parent-verify/perfr8/bench.c` into scratch; base built
+from `git archive 4fc7ac0a3` in scratch, new built from WT sources,
+both `cc -O2 -std=c11 ... -ldl -lpthread`, same machine/session.
+Before = local base run (sizes match evidence `perf-baseline-r8.txt`
+on every row; times within ~2%). After = shipped WT run r2 of 2
+(r1 chunked/rand ST x-ratios identical to 2 decimals / ±0.4;
+machine load ~3.2 during tuning, so ratios to in-run Apple time are
+the load-normalized figures). 16 MiB inputs, median of 9.
 
-| shape | lvl | ST base | ST WT | MT base | MT WT | Apple |
-|---|---|---|---|---|---|---|
-| periodic251 | e05 | 13.134 | 0.626 | 6.458 | 0.622 | 0.579 |
-| periodic251 | e09 | 12.015 | 0.614 | 4.229 | 0.622 | 0.591 |
-| zeros16 | e05 | 0.956 | 0.296 | 0.968 | 0.302 | 0.523 |
-| zeros16 | e09 | 0.927 | 0.307 | 0.948 | 0.312 | 0.549 |
-| rand16 | e05 | 53.631 | 39.098 | 23.565 | 15.902 | 13.776 |
-| rand16 | e09 | 138.570 | 126.577 | 54.456 | 52.181 | 14.175 |
-| fib16 | e05 | 24.086 | 23.843 | 23.879 | 23.822 | 1.263 |
-| fib16 | e09 | 39.707 | 40.036 | 40.971 | 39.865 | 1.300 |
-| words16 | e05 | 253.326 | 254.125 | 64.820 | 65.334 | 24.880 |
-| words16 | e09 | 149.668 | 154.801 | 41.524 | 42.463 | 25.764 |
+| shape | lvl | ST before ms | ST after ms | MT before ms | MT after ms | Apple ms (after run) | ST x before | ST x after | olen before | olen after | alen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fib16 | e05 | 23.737 | 23.685 | 23.643 | 23.753 | 1.254 | 18.75 | 18.89 | 33680 | 33680 | 33680 |
+| fib16 | e09 | 37.053 | 37.633 | 37.216 | 37.479 | 1.303 | 28.99 | 28.88 | 33680 | 33680 | 33680 |
+| tm16 | e05 | 139.294 | 138.867 | 41.596 | 41.023 | 10.196 | 13.80 | 13.62 | 668115 | 668115 | 706257 |
+| tm16 | e09 | 152.281 | 157.661 | 45.705 | 46.477 | 10.194 | 15.71 | 15.47 | 362411 | 362411 | 706257 |
+| words16 | e05 | 242.785 | 254.386 | 65.001 | 65.310 | 24.925 | 10.09 | 10.21 | 2629026 | 2629026 | 2639329 |
+| words16 | e09 | 146.766 | 151.416 | 41.632 | 41.724 | 25.309 | 5.80 | 5.89 | 2629026 | 2629026 | 2638610 |
+| chunked16 | e05 | 288.979 | 270.412 | 288.618 | 271.220 | 15.850 | 20.27 | 17.06 | 12610201 | 12598514 | 12611784 |
+| chunked16 | e09 | 294.784 | 283.048 | 187.644 | 164.949 | 19.907 | 18.88 | 14.22 | 12611132 | 12599504 | 12611784 |
+| rand16 | e05 | 50.575 | 53.776 | 22.695 | 23.760 | 13.777 | 4.08 | 3.90 | 16777222 | 16777222 | 16777222 |
+| rand16 | e09 | 113.078 | 134.668 | 49.738 | 55.009 | 12.533→14.154 | 9.02 | 9.51 | 16777222 | 16777222 | 16777222 |
 
-Sizes (olen) unchanged on every bench row except none: periodic251
-284=284, zeros16 27=27, rand16 16777222=16777222, fib16 33680=33680,
-words16 2629026 (≤ Apple 2639329/2638610). periodic251 ST speedup
-21.0×/19.6× (e05/e09), now 1.08×/1.04× of Apple time (the r8
-baseline was 25.9×/21.6×). zeros16 now 0.57× Apple time. rand16 ST
-−27%/−9%, MT −33%/−4% (Huffman builds skipped on negative-gain
-lit lanes; parse still dominates rand). fib16 neutral (its lanes
-are mostly <8192 syms and its split+parse costs are untouched —
-avenue 3 correctly does not fire there). words16: +0.3%/+3.4% ST —
-per-lane sampling overhead on lanes that never flip; sizes
-unchanged. tm16/chunked16 rows (not brief targets) also ran:
-sizes identical to base, times within noise.
+(Apple ms column shows the after-run value; rand16 e09 Apple was
+12.533 ms in the before run vs 14.154 ms in the after run — load.
+ST x ratios use each run's own Apple median.)
 
-## Gates
+Targets in the brief were chunked16 ST 20.4x/18.1x and rand16 ST
+4.2x/9.0x. Shipped result: chunked 17.1x/14.2x (improved, olen also
+11.7 KB / 11.6 KB smaller than base and below Apple), rand16
+3.9x/9.5x (neutral within load noise; absolute ST ms inflated by
+shared-machine load in the after runs, ratios within ±5% of base).
+No bench row exceeds Apple size; periodic251 (not in the required
+rows) stays 284 = Apple in the shipped form (286 in pure/gate-512
+forms). fib16/tm16/words16 sizes identical to base.
 
-- `make test` GREEN clean-env (`env -i PATH TMPDIR HOME`), run
-  twice (before and after the prefix-candidate change): exit 0,
-  `ROOT-TEST-GREEN`, 0 FAIL lines (5 pre-existing XFAIL expected
-  lines only).
-- census2 (564 cells): `run_census2.py` copied from evidence to
-  scratch, ROOT=scratch/census2, `batch_driver_final` built from
-  WT sources (`batch_driver.c` from evidence perfharness1-src +
-  WT `lzmesh_enc.c`/`lzmesh_dec.c`): `FINALCENSUS2 cells=564
-  viols=0 dualfail=0 fullfail=0`, driver breaks=0. Vs evidence
-  r7bmerge/finalcensus2 results: 0 size-flip cells (no census
-  shape has P∈[65,8192] exact or a positive-gain lane <5‰).
-- Worker invariance: probe6 (57 cells: exact per65/251/1000/
-  8192/8193/64, partial prefixes at 100KiB/1MiB/2MiB−1/3MiB/5MiB/
-  8MiB/10MiB with rand/words/zeros tails, zeros16, rand4M;
-  e01/e05/e09 × workers {1,2,8,default}): bytes identical across
-  workers on every cell, our decode roundtrip = source, Apple
-  decode of our bytes = source on every cell. Vs base lib: only
-  6 cells differ — the exact per1000/per8192 cells above
-  (−3B/−22B, still ≤ Apple). One synthetic partial case
-  (per251×8MiB+zeros, e05/e09) is +1B over Apple in WT and
-  byte-identical in base (pre-existing gap, not introduced here;
-  not a census shape). `test_w16_route_matrix` in `make test`
-  covers worker/budget invariance incl. periodic251-16M.
-- Scratch-only probe6/probe1 outputs retained in lane evidence;
-  census inputs generated under scratch ROOT.
+## Hard gates
 
-## Files changed
+- **census2**: `FINALCENSUS2 cells=564 viols=0 dualfail=0 fullfail=0`
+  (driver built from WT sources; `run_census2.py` copied to scratch
+  with ROOT=scratch/census2; same line also obtained for the rejected
+  gate-512 variant).
+- **make test**: `env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin
+  TMPDIR=<lane scratch> make test` → `ROOT-TEST-GREEN`, exit 0
+  (shipped gate-8192 form; gate-512 form fails fix3-cut 3 pins,
+  gate-6144 fails fix4 1 pin — see tuning table).
+- **Worker invariance**: ST vs MT byte-identical on
+  fib16/tm16/words16/chunked16/rand16 × e05/e09 (10/10 IDENT,
+  checker in scratch; base sanity also 10/10).
+- **Size ≤ Apple**: census2 viols=0; every bench row olen ≤ alen.
 
-- `port/src/lzmesh_enc.c`: `lzmesh_pp_first_mismatch` +
-  `lzmesh_pp_prefix_candidate` + synth attempt/pp_emit join and
-  synth-exact emit guards in `lzmesh_mt_encode_stitch` (signature
-  gains `per_hint`; dispatch passes the cls=1 detector period);
-  P=1 run shortcut in `lzmesh_encode_dispatch_inner`;
-  `lzmesh_pp_lane_est_skip` + `lzmesh_pp_log2x256` in
-  `lzmesh_huf_select_core`.
-- `REPORT.md`: this file.
+## Scratch / reproduction
+
+All scratch under
+`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/pskip/tmp-api-tmp/pskip-scratch/`
+(`TMPDIR` set to the lane tmp dir): `bench.c`, `base/` (git-archive
+base build), `new/`, `run_census2.py` (ROOT adjusted),
+`batch_driver.c` (from evidence perfharness1-src), `census2/`
+(driver + inputs + results), `workinv.c`, variant sources/logs
+(`var/`, `bench-*.txt`, `make-test-*.log`, `census2-run-*.log`).
+Nothing pushed; commit is local on `lanes/pskip`.
