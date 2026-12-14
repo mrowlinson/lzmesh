@@ -207,10 +207,14 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
  *   effective workers = min(8, machine perf-core count) further
  *   clamped by the transient budget, where the perf-core count
  *   comes from hw.perflevel1count / hw.perflevel1.physicalcpu /
- *   hw.ncpu (8 when undetectable; sysconf off Apple); values >8
- *   are clamped to 8. At chunked shapes (>=8MiB) the query result
- *   varies with the effective worker count (LZMESH_MT_WORKERS and
- *   the machine pool included) — query on the target machine/env
+ *   hw.ncpu (8 when undetectable; sysconf off Apple). Explicit
+ *   values above 16 are clamped to 16 (hard cap); explicit values
+ *   up to 16 are honoured as the scheduling cap, still subject to
+ *   LZMESH_MT_WORKERS when set and to the transient budget. At
+ *   chunked shapes (>=8MiB) the query result varies with the
+ *   effective worker count (LZMESH_MT_WORKERS, the machine pool
+ *   for the default policy, and the transient budget included)
+ *   — query on the target machine/env
  *   rather than caching a value across machines; encoded bytes
  *   never vary with it. The LZMESH_MT_* env geometry knobs
  *   are mirrored by the query (default build); a forced chunk
@@ -220,7 +224,18 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
  *   with NULL or undersized scratch it allocates internally.
  *   Output bytes are identical in every case, and identical across
  *   max_workers values (workers cap scheduling only, never chunk
- *   geometry or parse). dst-capacity and level-rejection rules are
+ *   geometry or parse). Opt-in only: when env
+ *   LZMESH_MT_WORK_BUDGET is set to a positive integer, read as
+ *   MiB of modeled transient budget (deterministic in input
+ *   size/level/geometry; the stitch and whole-stream paths are
+ *   not capped), chunked-path effective workers are further
+ *   capped at floor(budget / per-worker build bound), floored
+ *   at 1, so an explicit max_workers is a request the budget can
+ *   only lower (the query mirrors the env). Unset, empty, 0, or
+ *   unparseable values mean no budget clamp: worker choice and
+ *   the query are exactly the default policy above. No env
+ *   combination enables the clamp by default. dst-capacity and
+ *   level-rejection rules are
  *   exactly as for lzmesh_encode. Scratch bytes are unspecified on
  *   return and the block may be reused immediately (no library
  *   pointers into it survive the call). Concurrent calls with
