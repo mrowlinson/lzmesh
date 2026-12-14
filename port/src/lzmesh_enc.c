@@ -3366,6 +3366,18 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *                          e09 whole route (default off; independent
  *                          of LZMESH_MT_MIRROR; lazy-1 there is
  *                          governed by LZMESH_MT_MIRROR9_LAZY /
+ *   LZMESH_MT_MIRROR_CHUNK=<n> nonzero forces the mirror parse on
+ *                          e05 primed chunk legs (prime>0 /
+ *                          non-first chunks; default off,
+ *                          independent of LZMESH_MT_MIRROR; prime
+ *                          seeded sparse-style, see PMIRROR)
+ *   LZMESH_MT_MIRROR9=<n>  e09 whole-route mirror parse selection:
+ *                          unset/empty/unparseable = AUTO (the
+ *                          PDISC content discriminator decides per
+ *                          input, default), nonzero = force mirror,
+ *                          0 = force stock (independent of
+ *                          LZMESH_MT_MIRROR; lazy-1 there is governed
+ *                          by LZMESH_MT_MIRROR9_LAZY /
  *                          LZMESH_MIRROR9_LAZY*, see the PMIRROR
  *                          block at lzmesh_mirror_parse_L5)
  *   LZMESH_MT_MIRROR9_CHUNK=<n> nonzero forces the mirror parse
@@ -40201,8 +40213,10 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
     return ntok;
 }
 
-/* === PDISC: AUTO discriminator for the e05 mirror parse ===
- * (whole route, and primed chunk legs since PCHUNKFLIP).
+/* === PDISC: AUTO discriminator for the whole-route mirror parses ===
+ * (e05 since PDISC, primed chunk legs since PCHUNKFLIP; e09 since
+ * P9FLIP -- one shared (src,size) probe, thresholds validated per
+ * route in the P9FLIP report) ===
  * Unconditional mirror-on (pflip) is census-clean but ships two
  * measured losses: html-like text (mirror greedy loses >Apple on
  * size: html8m +7193B) and incompressible data (mirror probe+insert
@@ -40234,24 +40248,51 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
  * input, sub-ms at 16MiB, paid only on AUTO builds (whole route
  * and, since PCHUNKFLIP, primed chunk legs on the virtual buffer)
  * meeting the proven conditions. Alloc failure stocks (safe). */
-static uint32_t lzmesh_mirror_disc_extend64(const uint8_t *src, size_t size,
-                                            size_t pos, size_t cand) {
-    uint32_t l = 0u;
-    while (l < 64u) {
-        if (pos + (size_t)l + 8u <= size
-            && lzmesh_wl_ld64(src + pos + l) == lzmesh_wl_ld64(src + cand + l)) {
-            l += 8u;
-            continue;
-        }
-        while (l < 64u && pos + l < size && src[pos + l] == src[cand + l])
-            l++;
-        break;
+enum { LZMESH_MIRROR_DISC_WIN = 4096, LZMESH_MIRROR_DISC_NWIN = 32,
+       LZMESH_MIRROR_DISC_BITS = 18 };
+
+static void lzmesh_mirror_disc_window(size_t size, unsigned i,
+                                      size_t *start_out, size_t *wend_out) {
+    size_t start, wend;
+    if (size <= (size_t)LZMESH_MIRROR_DISC_WIN) {
+        start = 0u;
+    } else {
+        size_t ctr = (size * (size_t)(i + 1u))
+            / ((size_t)LZMESH_MIRROR_DISC_NWIN + 1u);
+        start = ctr >= (size_t)LZMESH_MIRROR_DISC_WIN / 2u
+            ? ctr - (size_t)LZMESH_MIRROR_DISC_WIN / 2u : 0u;
+        if (start + (size_t)LZMESH_MIRROR_DISC_WIN > size)
+            start = size - (size_t)LZMESH_MIRROR_DISC_WIN;
     }
-    return l;
+    wend = start + (size_t)LZMESH_MIRROR_DISC_WIN;
+    if (wend > size)
+        wend = size;
+    *start_out = start;
+    *wend_out = wend;
+}
+
+/* len>=64 vs donor (bytes 0..63 all match; the caller has tapped
+ * the tag-hit entry and verified bytes 0..7 via the hit8 word
+ * compare, so this checks bytes 8..63, word at +56 first -- fails
+ * fast on short matches). Identical predicate to the former
+ * extend64>=64 (P9FLIP decision-identical speedup: the tag is a
+ * fold hash, so hit8 still needs the exact 8-byte compare). */
+static int lzmesh_mirror_disc_ge64(const uint8_t *src, size_t size,
+                                   size_t pos, size_t cand) {
+    unsigned off;
+    if (pos + 64u > size)
+        return 0;
+    for (off = 56u;; off -= 8u) {
+        if (lzmesh_wl_ld64(src + pos + off)
+            != lzmesh_wl_ld64(src + cand + off))
+            return 0;
+        if (off == 8u)
+            break;
+    }
+    return 1;
 }
 
 static int lzmesh_mirror_auto_want(const uint8_t *src, size_t size) {
-    enum { DISC_WIN = 4096, DISC_NWIN = 32, DISC_BITS = 18 };
     const unsigned hit_min = lzmesh_mirror_env_u("LZMESH_MIRROR_DISC_HIT", 500u);
     const unsigned dist_max = lzmesh_mirror_env_u("LZMESH_MIRROR_DISC_DIST", 40u);
     const unsigned ge64_min = lzmesh_mirror_env_u("LZMESH_MIRROR_DISC_GE64", 400u);
@@ -40259,52 +40300,75 @@ static int lzmesh_mirror_auto_want(const uint8_t *src, size_t size) {
     const int stats = lzmesh_mirror_env_u("LZMESH_MIRROR_DISC_STATS", 0u) != 0;
     lzmesh_mirror_ent *tab;
     uint8_t hist[256];
-    size_t probes = 0u, hit8 = 0u, ge64 = 0u;
+    size_t probes = 0u, hit8 = 0u, ge64 = 0u, total_probes = 0u;
     unsigned distinct = 0u, i;
     int want;
     if (src == NULL || size < 8u)
         return 0;
+    /* Pass A (P9FLIP): distinct-byte count + warmed-probe total over
+     * the same windows pass B probes -- both pure functions of
+     * (src,size), so pass B can stop as soon as the rule outcome is
+     * forced for every completion of the remaining probes. Counts
+     * (hence decisions) are identical to the full scan; only cost
+     * changes. Disabled under DISC_STATS so the debug line always
+     * reports full-scan counts. */
+    memset(hist, 0, sizeof hist);
+    for (i = 0u; i < (unsigned)LZMESH_MIRROR_DISC_NWIN; i++) {
+        size_t start, wend, p;
+        lzmesh_mirror_disc_window(size, i, &start, &wend);
+        for (p = start; p + 8u <= wend; p++) {
+            hist[src[p]] = 1u;
+            if (i > 0u)
+                total_probes++;
+        }
+    }
+    for (i = 0u; i < 256u; i++)
+        distinct += hist[i];
     tab = (lzmesh_mirror_ent *)malloc(
-        ((size_t)1u << DISC_BITS) * sizeof *tab);
+        ((size_t)1u << LZMESH_MIRROR_DISC_BITS) * sizeof *tab);
     if (tab == NULL)
         return 0; /* safe default: stock */
-    memset(tab, 0xFF, ((size_t)1u << DISC_BITS) * sizeof *tab);
-    memset(hist, 0, sizeof hist);
-    for (i = 0u; i < (unsigned)DISC_NWIN; i++) {
+    memset(tab, 0xFF, ((size_t)1u << LZMESH_MIRROR_DISC_BITS) * sizeof *tab);
+    for (i = 0u; i < (unsigned)LZMESH_MIRROR_DISC_NWIN; i++) {
         size_t start, wend, p;
-        if (size <= (size_t)DISC_WIN) {
-            start = 0u;
-        } else {
-            size_t ctr = (size * (size_t)(i + 1u)) / ((size_t)DISC_NWIN + 1u);
-            start = ctr >= (size_t)DISC_WIN / 2u ? ctr - (size_t)DISC_WIN / 2u : 0u;
-            if (start + (size_t)DISC_WIN > size)
-                start = size - (size_t)DISC_WIN;
-        }
-        wend = start + (size_t)DISC_WIN;
-        if (wend > size)
-            wend = size;
+        lzmesh_mirror_disc_window(size, i, &start, &wend);
         for (p = start; p + 8u <= wend; p++) {
-            uint32_t tg, len = 0u;
+            uint32_t tg;
             size_t idx;
-            hist[src[p]] = 1u;
             tg = lzmesh_mirror_tag(src + p, 8u);
-            idx = (size_t)((tg * 0x9E3779B1u) >> (32u - DISC_BITS));
-            if (tab[idx].head == tg && tab[idx].pos < p)
-                len = lzmesh_mirror_disc_extend64(src, size, p, tab[idx].pos);
-            if (i > 0u) { /* first window warms the table */
-                probes++;
-                if (len >= 8u)
-                    hit8++;
-                if (len >= 64u)
+            idx = (size_t)((tg * 0x9E3779B1u)
+                >> (32u - LZMESH_MIRROR_DISC_BITS));
+            if (tab[idx].head == tg && tab[idx].pos < p && i > 0u
+                && lzmesh_wl_ld64(src + p)
+                    == lzmesh_wl_ld64(src + tab[idx].pos)) {
+                hit8++; /* exact: first 8 bytes equal => len>=8 */
+                if (lzmesh_mirror_disc_ge64(src, size, p, tab[idx].pos))
                     ge64++;
             }
+            if (i > 0u) /* first window warms the table */
+                probes++;
             tab[idx].pos = (uint32_t)p;
             tab[idx].head = tg;
         }
+        if (!stats && i > 0u && probes < total_probes) {
+            const size_t rem = total_probes - probes;
+            const int c1_forced = distinct <= dist_max
+                && hit8 * 1000u >= (size_t)hit_min * total_probes;
+            const int c2_forced = ge64 * 1000u >= (size_t)ge64_min * total_probes
+                && hit8 * 1000u >= (size_t)hit2_min * total_probes;
+            const int c1_alive = distinct <= dist_max
+                && (hit8 + rem) * 1000u >= (size_t)hit_min * total_probes;
+            const int c2_alive = (ge64 + rem) * 1000u
+                    >= (size_t)ge64_min * total_probes
+                && (hit8 + rem) * 1000u >= (size_t)hit2_min * total_probes;
+            if (c1_forced || c2_forced || (!c1_alive && !c2_alive)) {
+                want = (c1_forced || c2_forced) ? 1 : 0;
+                free(tab);
+                return want;
+            }
+        }
     }
     free(tab);
-    for (i = 0u; i < 256u; i++)
-        distinct += hist[i];
     want = (probes > 0u
         && ((hit8 * 1000u >= (size_t)hit_min * probes && distinct <= dist_max)
             || (ge64 * 1000u >= (size_t)ge64_min * probes
@@ -40315,13 +40379,13 @@ static int lzmesh_mirror_auto_want(const uint8_t *src, size_t size) {
     return want;
 }
 
-/* Mirror-knob selection (LZMESH_MT_MIRROR whole route,
- * LZMESH_MT_MIRROR_CHUNK primed chunk legs): 0 = force stock,
- * 1 = force mirror, 2 = AUTO (discriminator). Unset/empty/
- * unparseable = AUTO. Parse rules mirror lzmesh_mt_env_u64
- * exactly (strtoull base 10, whole string, ERANGE =
- * unparseable); presence is tested directly because the u64
- * helper cannot tell unset from 0. */
+/* Mirror-knob selection (LZMESH_MT_MIRROR whole route e05,
+ * LZMESH_MT_MIRROR_CHUNK primed chunk legs, LZMESH_MT_MIRROR9 whole
+ * route e09 -- P9FLIP): 0 = force stock, 1 = force mirror,
+ * 2 = AUTO (discriminator). Unset/empty/unparseable = AUTO. Parse
+ * rules mirror lzmesh_mt_env_u64 exactly (strtoull base 10, whole
+ * string, ERANGE = unparseable); presence is tested directly
+ * because the u64 helper cannot tell unset from 0. */
 static int lzmesh_mt_env_mirror_mode(const char *name) {
     const char *e = getenv(name);
     char *end = NULL;
@@ -40406,6 +40470,16 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * worker-invariant; measured decisions match chunk-bytes
      * evaluation on every probed shape (REPORT.md). Forced
      * framing primary below applies to mirror toks on both routes.
+     * PE09 (P1-A9) / P9FLIP (P1-A9 flip, gated): same whole-route
+     * mirror for e09 under the independent LZMESH_MT_MIRROR9
+     * selection -- unset/empty/unparseable = AUTO (the PDISC
+     * discriminator decides per build input; default), nonzero =
+     * force mirror, 0 = force stock (lazy-1 inside the parse;
+     * mirror_toks feed the stock tail with forced framing primary
+     * exactly like e05; the L9 tiled-rollback reparse is gated off
+     * under either mirror route below). Cross-level keep-best
+     * candidate legs stay suppressed (lzmesh_mt_mirror9_suppress),
+     * so non-e09 outputs never change under MIRROR9 alone.
      * PE09 (P1-A9): same whole-route mirror for e09 behind the
      * independent LZMESH_MT_MIRROR9 knob (lazy-1 inside the parse;
      * mirror_toks feed the stock tail with forced framing primary
@@ -40421,6 +40495,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * non-e09 output. Chunk-0 legs stay on the whole route above
      * (MIRROR9 knob); stitch chunk parses keep stock. */
     const int mirror_mode = lzmesh_mt_mirror_mode(); /* 0 stock, 1 force, 2 auto */
+    const int mirror9_mode = lzmesh_mt_env_mirror_mode("LZMESH_MT_MIRROR9");
     const int mirror5_on = (level == 5 && mt_prime == 0u
         && !lzmesh_mt_nonfirst
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MT_MIRROR_MIN", 262144u)
@@ -40435,7 +40510,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     const int mirror9_on = (level == 9 && !lzmesh_mt_mirror9_suppress
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MT_MIRROR_MIN", 262144u)
         && (((mt_prime == 0u && !lzmesh_mt_nonfirst)
-             && lzmesh_mt_env_u64("LZMESH_MT_MIRROR9") != 0u)
+             && (mirror9_mode == 1
+                 || (mirror9_mode == 2 && lzmesh_mirror_auto_want(src, size))))
             || ((mt_prime != 0u || lzmesh_mt_nonfirst)
                 && lzmesh_mt_env_u64("LZMESH_MT_MIRROR9_CHUNK") != 0u))) ? 1 : 0; /* PE9CHUNK: primed arm shares the is9 parse + tail gates below */
     const int mirror_on = (mirror5_on || mirror_chunk_on || mirror9_on) ? 1 : 0;
