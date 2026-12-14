@@ -682,6 +682,15 @@ static void lzm_ws_clear_borrowed(void) {
 #define LZMESH_MT_E00_STEP (size_t)62448u
 static _Thread_local int lzmesh_mt_nonfirst = 0;
 static _Thread_local size_t lzmesh_mt_prime_len = 0;
+/* PE09: set around every cross-level e09 keep-best candidate
+ * encode (lzmesh_encode_whole blocks, dispatch cls8/cls10 whole
+ * legs; the FXLARGE chunked candidate carries it via
+ * lzmesh_mt_job.mirror9_suppress instead, since pool workers do
+ * not share the caller's TLS). A candidate leg is not the e09
+ * whole route of an e09 encode; suppressing mirror9 there keeps
+ * every non-e09 output byte-identical under LZMESH_MT_MIRROR9=1
+ * alone (knob independence), while direct e09 encodes run it. */
+static _Thread_local int lzmesh_mt_mirror9_suppress = 0;
 /* R2-6: set only by the streaming segment encoder around non-first
  * segment builds. Gates span-sized finder tables + sampled prime
  * inserts for primes beyond the MT driver's cap (buffer chunked,
@@ -3037,8 +3046,14 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
             size_t w1;
             w = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
                                       level, tmp, tcap, w);
-            w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
-                                          src_size, NULL, 0xE09);
+            { /* PE09: mirror9 off inside the e09 keep-best
+               * candidate (see lzmesh_mt_mirror9_suppress). */
+                int saved_suppress = lzmesh_mt_mirror9_suppress;
+                lzmesh_mt_mirror9_suppress = 1;
+                w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
+                                              src_size, NULL, 0xE09);
+                lzmesh_mt_mirror9_suppress = saved_suppress;
+            }
             if (w1 != 0u && w1 <= dst_capacity && (w == 0u || w1 < w)) {
                 memmove(dst, tmp, w1);
                 w = w1;
@@ -3090,8 +3105,13 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                     || (pg_bare == 1 && pg_lv[pg_ci] != 0xE09)
                     || (pg_bare == 5 && pg_lv[pg_ci] != 0xE09))
                     continue;
-                pg_w = lzmesh_encode_whole_memo(pg_tmp, pg_cap, src,
-                                                src_size, NULL, pg_lv[pg_ci]);
+                { /* PE09: mirror9 off in keep-best candidates */
+                    int saved_suppress = lzmesh_mt_mirror9_suppress;
+                    lzmesh_mt_mirror9_suppress = 1;
+                    pg_w = lzmesh_encode_whole_memo(pg_tmp, pg_cap, src,
+                                                    src_size, NULL, pg_lv[pg_ci]);
+                    lzmesh_mt_mirror9_suppress = saved_suppress;
+                }
                 if (pg_w != 0u && pg_w <= dst_capacity && (w == 0u || pg_w < w)) {
                     memmove(dst, pg_tmp, pg_w);
                     w = pg_w;
@@ -3152,8 +3172,14 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                              * chunk0 load-bearing win at margin 3B). */
                             && (lzmesh_mt_in_chunked
                                 || src_size - w > (src_size >> 10)))) {
-                size_t kz_w = lzmesh_encode_whole_memo(kz_tmp, kz_cap, src,
-                                                       src_size, NULL, 0xE09);
+                size_t kz_w;
+                { /* PE09: mirror9 off in keep-best candidates */
+                    int saved_suppress = lzmesh_mt_mirror9_suppress;
+                    lzmesh_mt_mirror9_suppress = 1;
+                    kz_w = lzmesh_encode_whole_memo(kz_tmp, kz_cap, src,
+                                                    src_size, NULL, 0xE09);
+                    lzmesh_mt_mirror9_suppress = saved_suppress;
+                }
                 if (kz_w != 0u && kz_w <= dst_capacity && (w == 0u || kz_w < w)) {
                     memmove(dst, kz_tmp, kz_w);
                     w = kz_w;
@@ -3197,9 +3223,14 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                     if (cand_lv[ci] == level
                         || lzmesh_u1_strip(cand_lv[ci]) == bare)
                         continue;
-                    w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
-                                                  src_size, NULL,
-                                                  cand_lv[ci]);
+                    { /* PE09: mirror9 off in keep-best candidates */
+                        int saved_suppress = lzmesh_mt_mirror9_suppress;
+                        lzmesh_mt_mirror9_suppress = 1;
+                        w1 = lzmesh_encode_whole_memo(tmp, tcap, src,
+                                                      src_size, NULL,
+                                                      cand_lv[ci]);
+                        lzmesh_mt_mirror9_suppress = saved_suppress;
+                    }
                     if (w1 != 0u && w1 <= dst_capacity && (w == 0u || w1 < w)) {
                         memmove(dst, tmp, w1);
                         w = w1;
@@ -3317,7 +3348,13 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *   LZMESH_MT_MIRROR=<n>   nonzero forces the greedy sparse-insert
  *                          mirror parse on the e05 whole route
  *                          (default off; tuning hooks
- *                          LZMESH_MIRROR_BITS/SLOTS/HEAD) */
+ *                          LZMESH_MIRROR_BITS/SLOTS/HEAD)
+ *   LZMESH_MT_MIRROR9=<n>  nonzero forces the mirror parse on the
+ *                          e09 whole route (default off; independent
+ *                          of LZMESH_MT_MIRROR; lazy-1 there is
+ *                          governed by LZMESH_MT_MIRROR9_LAZY /
+ *                          LZMESH_MIRROR9_LAZY*, see the PMIRROR
+ *                          block at lzmesh_mirror_parse_L5) */
 typedef struct lzmesh_mt_job {
     const uint8_t *src;
     size_t n;
@@ -3335,6 +3372,11 @@ typedef struct lzmesh_mt_job {
                        * transient guard stays accurate. */
     int span_loose; /* E09CAPGATE: cls=9 chunked leg only; workers
                      * mirror it into lzmesh_span_loose per chunk. */
+    int mirror9_suppress; /* PE09: FXLARGE wide@e09 chunked
+                           * candidate during a bare-5 encode only;
+                           * workers mirror it into
+                           * lzmesh_mt_mirror9_suppress per chunk
+                           * (caller TLS cannot reach pool threads). */
     lzm_ws_hdr_t *ws; /* S4: borrowed workspace for pool workers */
     size_t nch;
     uint8_t **bufs;
@@ -3554,8 +3596,10 @@ static size_t lzmesh_mt_encode_one(lzmesh_mt_job *j, size_t ci,
     size_t w = 0u;
     int saved_in_chunked = lzmesh_mt_in_chunked; /* RAMTOKWORker */
     int saved_span_loose = lzmesh_span_loose; /* E09CAPGATE: cls=9 leg */
+    int saved_suppress = lzmesh_mt_mirror9_suppress; /* PE09 */
     lzmesh_mt_in_chunked = 1;
     lzmesh_span_loose = j->span_loose;
+    lzmesh_mt_mirror9_suppress = j->mirror9_suppress;
     if (ci == 0u) {
         w = lzmesh_encode_whole(buf, cap, j->src + off, cl, NULL,
                                 j->level_full);
@@ -3577,6 +3621,7 @@ static size_t lzmesh_mt_encode_one(lzmesh_mt_job *j, size_t ci,
     }
     lzmesh_mt_in_chunked = saved_in_chunked; /* RAMTOKWORker */
     lzmesh_span_loose = saved_span_loose; /* E09CAPGATE */
+    lzmesh_mt_mirror9_suppress = saved_suppress; /* PE09 */
     return w;
 }
 
@@ -5269,7 +5314,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
                                        int level_full, int level_bare,
                                        size_t chunk, size_t chunk0,
                                        int workers, size_t prime_all,
-                                       int span_loose) {
+                                       int span_loose, int mirror9_suppress) {
     lzmesh_mt_job job;
     size_t i, total, pos;
     memset(&job, 0, sizeof job);
@@ -5281,6 +5326,7 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     job.level_bare = level_bare;
     job.prime_all = prime_all;
     job.span_loose = span_loose;
+    job.mirror9_suppress = mirror9_suppress;
     job.ws = lzm_ws_cur; /* S4: workers borrow the active workspace */
     if (chunk0 != 0u && chunk0 < n)
         job.nch = 1u + (n - chunk0 + chunk - 1u) / chunk;
@@ -5744,8 +5790,13 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                 size_t w9;
                 wbest = lzmesh_kb_stock_retry(dst, dst_capacity, src, src_size,
                                               level, tmp, tcap, wbest);
-                w9 = lzmesh_encode_whole_memo(tmp, tcap, src,
-                                              src_size, NULL, 0xE09);
+                { /* PE09: mirror9 off in keep-best candidates */
+                    int saved_suppress = lzmesh_mt_mirror9_suppress;
+                    lzmesh_mt_mirror9_suppress = 1;
+                    w9 = lzmesh_encode_whole_memo(tmp, tcap, src,
+                                                  src_size, NULL, 0xE09);
+                    lzmesh_mt_mirror9_suppress = saved_suppress;
+                }
                 if (w9 != 0u && w9 <= dst_capacity
                     && (wbest == 0u || w9 < wbest)) {
                     memcpy(dst, tmp, w9);
@@ -5828,7 +5879,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
             size_t cw8 = lzmesh_mt_encode_chunked(dst, dst_capacity,
                                                   src, src_size, level,
                                                   level_bare, chunk, 0u,
-                                                  workers8, prime8, 1);
+                                                  workers8, prime8, 1, 0);
             if (cw8 == 0u && dst_capacity >= src_size + 6u)
                 return lzmesh_encode_whole(dst, dst_capacity, src,
                                            src_size, NULL, level);
@@ -5852,14 +5903,14 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                                            src_size, NULL, level);
             cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
                                            level, level_bare, chunk, 0u,
-                                           workers8s, 0u, 0);
+                                           workers8s, 0u, 0, 0);
             if (cw8 != 0u && cw8 <= dst_capacity) {
                 memcpy(dst, tmp8, cw8);
                 wbest8 = cw8;
             }
             cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
                                            0xE09, 9, chunk, 0u,
-                                           workers8, prime8, 1);
+                                           workers8, prime8, 1, 1); /* PE09: cross-level candidate, mirror9 off */
             if (cw8 != 0u && cw8 <= dst_capacity
                 && (wbest8 == 0u || cw8 < wbest8)) {
                 memcpy(dst, tmp8, cw8);
@@ -5898,8 +5949,13 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                 wbest10 = lzmesh_kb_stock_retry(dst, dst_capacity, src,
                                                 src_size, level, tmpw10,
                                                 tcap10, wbest10);
-                w9_10 = lzmesh_encode_whole_memo(tmpw10, tcap10, src,
-                                                 src_size, NULL, 0xE09);
+                { /* PE09: mirror9 off in keep-best candidates */
+                    int saved_suppress = lzmesh_mt_mirror9_suppress;
+                    lzmesh_mt_mirror9_suppress = 1;
+                    w9_10 = lzmesh_encode_whole_memo(tmpw10, tcap10, src,
+                                                     src_size, NULL, 0xE09);
+                    lzmesh_mt_mirror9_suppress = saved_suppress;
+                }
                 if (w9_10 != 0u && w9_10 <= dst_capacity
                     && (wbest10 == 0u || w9_10 < wbest10)) {
                     memcpy(dst, tmpw10, w9_10);
@@ -5928,7 +5984,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                 workers10 = 1;
             cw10 = lzmesh_mt_encode_chunked(tmp10, bound10, src, src_size,
                                             level, level_bare, chunk, 0u,
-                                            workers10, 0u, 0);
+                                            workers10, 0u, 0, 0);
             if (cw10 != 0u && cw10 <= dst_capacity
                 && (wbest10 == 0u || cw10 < wbest10)) {
                 memcpy(dst, tmp10, cw10);
@@ -5985,7 +6041,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
             size_t cw9 = lzmesh_mt_encode_chunked(tmp, bound, src,
                                                   src_size, level,
                                                   level_bare, chunk, 0u,
-                                                  workers9, prime_all, 1);
+                                                  workers9, prime_all, 1, 0);
             if (cw9 != 0u && cw9 <= dst_capacity
                 && (wbest == 0u || cw9 < wbest)) {
                 memcpy(dst, tmp, cw9);
@@ -6067,7 +6123,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
         size_t cw = lzmesh_mt_encode_chunked(dst, dst_capacity, src,
                                             src_size, level, level_bare,
                                             chunk, chunk0, workers_tail,
-                                            prime_all, route_cls == 9);
+                                            prime_all, route_cls == 9, 0);
         /* POOLFRAGXL: cls=9 chunked decline falls back to the
          * whole-stream route (never a new failure mode). */
         if (cw == 0u && prime_all != 0u)
@@ -39405,13 +39461,28 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
  * (litrun/mlen/dist/is_new/slot, first-hit provenance pv like
  * stock toks) fed to the unchanged split/emit pipeline.
  * Whole-route only (prime==0, not MT non-first, size>=256KiB);
- * gated by LZMESH_MT_MIRROR (see lzmesh_u37_build). Tuning hooks
+ * gated by LZMESH_MT_MIRROR (e05) / LZMESH_MT_MIRROR9 (e09, see
+ * lzmesh_u37_build). The e09 route adds lazy-1 (PE09): at each
+ * accepted match, probe ip+1 once (rep slots + hash, same selection
+ * as the main probe) and defer one literal when the ip+1 match is
+ * at least LAZY_GAIN longer; skipped when the current match is
+ * already >= LAZY_MAXLEN or the pending litrun is >= LAZY_LITRUN.
+ * Lazy knobs (e09 only): LZMESH_MT_MIRROR9_LAZY (or
+ * LZMESH_MIRROR9_LAZY) 0/1, default 1; LZMESH_MIRROR9_LAZY_GAIN
+ * (default 1), LZMESH_MIRROR9_LAZY_MAXLEN (default 32),
+ * LZMESH_MIRROR9_LAZY_LITRUN (default 8192). Tuning hooks
  * (unset = defaults above): LZMESH_MIRROR_BITS/SLOTS/HEAD,
- * LZMESH_MIRROR_MINNEW, LZMESH_MIRROR_REPBIAS (default 4),
- * LZMESH_MIRROR_SKIP (1 = visit thinning), LZMESH_MIRROR_SPAN
- * (0 sparse / 1 full / 2 short-span; default 2),
+ * LZMESH_MIRROR_MINNEW, LZMESH_MIRROR_REPBIAS (default 4, e09
+ * default 12),
+ * LZMESH_MIRROR_SKIP (1 = visit thinning; default 1 on the e09
+ * route (dense inserts over the skipped span there), 0 on e05),
+ * LZMESH_MIRROR_SPAN
+ * (0 sparse / 1 full / 2 short-span / 3 short+dist1; default 2,
+ * e09 default 3),
  * LZMESH_MIRROR_SPANLEN (default 16), LZMESH_MIRROR_DUAL (default
- * on), LZMESH_MIRROR_DUALBITS (default 16),
+ * on), LZMESH_MIRROR_DUALBITS (default 16, e09 default 18),
+ * LZMESH_MIRROR_DUALDISTMAX (dual len<6 dist gate; e09 default
+ * 16384, off on e05),
  * LZMESH_MIRROR_DUALSLOTS, LZMESH_MIRROR_DUALHEAD (3/4),
  * LZMESH_MIRROR_DUALMARGIN, LZMESH_MIRROR_DUALMINNEW (default 4),
  * LZMESH_MIRROR_DISTMIN/DISTBASE/DISTPER (default off),
@@ -39550,8 +39621,98 @@ lzmesh_mirror_backext(const uint8_t *src, size_t pos, size_t cand,
     return b;
 }
 
+/* PE09 lazy-1 probe: chosen forward match length at pos under the
+ * same rep/hash selection as the main loop (rep slots 0..2, hash +
+ * dual winner, MINNEW/distmin gates, repbias choice), returned as
+ * the pre-backext length. 0 = no acceptable match. Read-only: no
+ * recents/table mutation, so the main loop's probe at the same pos
+ * (after a lazy deferral) recomputes identically plus the donor at
+ * the deferred position itself. */
+static inline __attribute__((always_inline)) uint32_t
+lzmesh_mirror_probe_pos(const lzmesh_mirror_tbl *tbls, unsigned ntbl,
+                        const uint8_t *src, size_t size, size_t pos,
+                        const uint32_t *recent, unsigned minnew,
+                        unsigned repbias, unsigned dualmargin,
+                        unsigned dualminnew, int distmin_on,
+                        unsigned distbase, unsigned distper,
+                        unsigned dualdistmax) {
+    uint32_t rep_len = 0u, new_len = 0u;
+    unsigned new_min = minnew, s;
+    size_t new_cand = 0u;
+    int new_have = 0;
+    if (pos + LZMESH_U37_MINREP > size)
+        return 0u;
+    {
+        uint16_t w2 = lzmesh_wl_ld16(src + pos);
+        for (s = 0u; s < 3u; s++) {
+            uint32_t d = recent[s];
+            unsigned t;
+            int dup = 0;
+            if (d == 0u || (size_t)d > pos)
+                continue;
+            for (t = 0u; t < s; t++)
+                if (recent[t] == d) {
+                    dup = 1;
+                    break;
+                }
+            if (dup)
+                continue;
+            if (lzmesh_wl_ld16(src + pos - (size_t)d) != w2)
+                continue;
+            {
+                uint32_t len = lzmesh_u37_extend(src, size, pos,
+                                                 pos - (size_t)d,
+                                                 LZMESH_U37_MINREP);
+                if (len > rep_len)
+                    rep_len = len;
+            }
+        }
+    }
+    {
+        uint32_t len0 = 0u;
+        size_t cand0 = 0u;
+        int have0 = lzmesh_mirror_probe(&tbls[0], src, size, pos,
+                                        &len0, &cand0);
+        if (ntbl == 2u) {
+            uint32_t len1 = 0u;
+            size_t cand1 = 0u;
+            if (lzmesh_mirror_probe(&tbls[1], src, size, pos,
+                                    &len1, &cand1)
+                && (!have0 || len1 >= len0 + dualmargin)
+                && (len1 >= 6u || pos - cand1 <= (size_t)dualdistmax)) {
+                have0 = 1;
+                len0 = len1;
+                cand0 = cand1;
+                new_min = dualminnew;
+            }
+        }
+        if (have0) {
+            new_have = 1;
+            new_len = len0;
+            new_cand = cand0;
+        }
+    }
+    if (new_have && new_len < new_min)
+        new_have = 0;
+    if (new_have && distmin_on) {
+        uint32_t d = (uint32_t)(pos - new_cand);
+        uint32_t sb = d ? (31u - (uint32_t)__builtin_clz(d)) : 0u;
+        if (new_len * 8u < distbase + distper * sb)
+            new_have = 0;
+    }
+    if (rep_len >= LZMESH_U37_MINREP
+        && (!new_have || rep_len + repbias >= new_len))
+        return rep_len;
+    if (new_have)
+        return new_len;
+    if (rep_len >= LZMESH_U37_MINREP)
+        return rep_len;
+    return 0u;
+}
+
 static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
-                                     lzmesh_u37_tok *toks, size_t tokcap) {
+                                     lzmesh_u37_tok *toks, size_t tokcap,
+                                     int is9) {
     unsigned bits = lzmesh_mirror_env_u("LZMESH_MIRROR_BITS", 18u);
     unsigned slots = lzmesh_mirror_env_u("LZMESH_MIRROR_SLOTS", 2u) == 1u ? 1u : 2u;
     unsigned headlen;
@@ -39562,7 +39723,12 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
          * reachable on small/vector cells). Explicit env wins. */
         const char *he = getenv("LZMESH_MIRROR_HEAD");
         if (he == NULL || *he == '\0') {
-            headlen = size >= (256u << 10) ? 8u : 4u;
+            /* PE09: e09 route defaults 6B heads (census-tuned:
+             * richer short-donor pool than 8B against Apple e09
+             * sizes on dense classes; 8B head6-fold misses were
+             * the dense4 viols). Mirror floor keeps is9 inputs
+             * >=256KiB at default tuning. */
+            headlen = is9 ? 6u : (size >= (256u << 10) ? 8u : 4u);
         } else {
             unsigned headenv = lzmesh_mirror_env_u("LZMESH_MIRROR_HEAD", 4u);
             headlen = (headenv == 3u) ? 3u : (headenv == 6u) ? 6u
@@ -39571,16 +39737,66 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
         }
     }
     unsigned minnew = lzmesh_mirror_env_u("LZMESH_MIRROR_MINNEW", headlen);
-    unsigned repbias = lzmesh_mirror_env_u("LZMESH_MIRROR_REPBIAS", 4u);
-    int skip_on = lzmesh_mirror_env_u("LZMESH_MIRROR_SKIP", 0u) != 0u;
+    unsigned repbias = lzmesh_mirror_env_u("LZMESH_MIRROR_REPBIAS", is9 ? 12u : 4u);
+    /* PE09: e09 route defaults visit thinning ON (stock L9 parse
+     * strides through literal seas; dense mirror visits cost
+     * 2-3x on chunked/rand-class inputs). Explicit env wins on
+     * both routes; e05 default stays OFF (pcore behavior). */
+    int skip_on;
+    {
+        const char *se = getenv("LZMESH_MIRROR_SKIP");
+        skip_on = (se == NULL || *se == '\0')
+            ? (is9 ? 1 : 0)
+            : (lzmesh_mirror_env_u("LZMESH_MIRROR_SKIP", 0u) != 0u);
+    }
     int distmin_on = lzmesh_mirror_env_u("LZMESH_MIRROR_DISTMIN", 0u) != 0u;
     unsigned distbase = lzmesh_mirror_env_u("LZMESH_MIRROR_DISTBASE", 28u);
     unsigned distper = lzmesh_mirror_env_u("LZMESH_MIRROR_DISTPER", 2u);
     unsigned dualmargin = lzmesh_mirror_env_u("LZMESH_MIRROR_DUALMARGIN", 0u);
     unsigned dualminnew = lzmesh_mirror_env_u("LZMESH_MIRROR_DUALMINNEW", 4u);
-    unsigned spanmode = lzmesh_mirror_env_u("LZMESH_MIRROR_SPAN", 2u);
+    /* PE09: dual short wins (len<6) only at dist<=dualdistmax on
+     * the e09 route (default 16384): far len-4 dual hits in random
+     * tiles cost more than the literals they replace (per64k
+     * first-tile junk matches); tighter gates starve dense2
+     * fragment donors (measured: 4096 -> +235711B on
+     * dense2-4194304, 16384 clean). Off (no gate) on e05 route
+     * and when the env is unset there; explicit env wins both. */
+    unsigned dualdistmax = 0xFFFFFFFFu;
+    {
+        const char *dde = getenv("LZMESH_MIRROR_DUALDISTMAX");
+        if (dde != NULL && *dde != '\0')
+            dualdistmax = lzmesh_mirror_env_u("LZMESH_MIRROR_DUALDISTMAX", 0xFFFFFFFFu);
+        else if (is9)
+            dualdistmax = 16384u;
+    }
+    unsigned spanmode = lzmesh_mirror_env_u("LZMESH_MIRROR_SPAN", is9 ? 3u : 2u);
     unsigned spanlen = lzmesh_mirror_env_u("LZMESH_MIRROR_SPANLEN", 16u);
     int stats = lzmesh_mirror_env_u("LZMESH_MIRROR_STATS", 0u) != 0u;
+    /* PE09 lazy-1 (e09 route only; is9==0 keeps the e05 loop
+     * byte-identical). Default ON under LZMESH_MT_MIRROR9=1;
+     * LZMESH_MT_MIRROR9_LAZY=0 (or LZMESH_MIRROR9_LAZY=0) ships
+     * the plain greedy e09 mirror. */
+    int lazy_on = 0;
+    unsigned lazy_gain = 1u, lazy_maxlen = 32u, lazy_litrun_max = 8192u;
+    size_t lazy_probes = 0u, lazy_defers = 0u;
+    if (is9) {
+        const char *le = getenv("LZMESH_MT_MIRROR9_LAZY");
+        if (le == NULL || *le == '\0')
+            le = getenv("LZMESH_MIRROR9_LAZY");
+        if (le == NULL || *le == '\0') {
+            lazy_on = 1;
+        } else {
+            char *end = NULL;
+            unsigned long long v;
+            errno = 0;
+            v = strtoull(le, &end, 10);
+            lazy_on = (errno != ERANGE && end != le && *end == '\0'
+                       && v != 0u) ? 1 : 0;
+        }
+        lazy_gain = lzmesh_mirror_env_u("LZMESH_MIRROR9_LAZY_GAIN", 1u);
+        lazy_maxlen = lzmesh_mirror_env_u("LZMESH_MIRROR9_LAZY_MAXLEN", 32u);
+        lazy_litrun_max = lzmesh_mirror_env_u("LZMESH_MIRROR9_LAZY_LITRUN", 8192u);
+    }
     size_t ntok = 0u, pos = 1u;
     lzmesh_mirror_tbl tbls[2];
     unsigned ntbl = 1u;
@@ -39604,7 +39820,7 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
         memset(tbls[0].tab, 0xFF,
                ((size_t)1u << bits) * slots * sizeof *tbls[0].tab);
         if (dual) {
-            unsigned dbits = lzmesh_mirror_env_u("LZMESH_MIRROR_DUALBITS", 16u);
+            unsigned dbits = lzmesh_mirror_env_u("LZMESH_MIRROR_DUALBITS", is9 ? 18u : 16u);
             if (dbits < 10u)
                 dbits = 10u;
             if (dbits > 18u)
@@ -39677,7 +39893,8 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
                 size_t cand1 = 0u;
                 if (lzmesh_mirror_probe(&tbls[1], src, size, pos,
                                         &len1, &cand1)
-                    && (!have0 || len1 >= len0 + dualmargin)) {
+                    && (!have0 || len1 >= len0 + dualmargin)
+                    && (len1 >= 6u || pos - cand1 <= (size_t)dualdistmax)) { /* PE09 dualdistmax gate (off on e05) */
                     have0 = 1;
                     len0 = len1;
                     cand0 = cand1;
@@ -39708,13 +39925,56 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
             take_new = 1;
         else if (rep_len >= LZMESH_U37_MINREP)
             take_rep = 1;
+        /* PE09 lazy-1 (e09 only): probe ip+1 once; defer one
+         * literal (insert pos, advance 1; the loop recomputes at
+         * ip+1) when its chosen match beats the current forward
+         * length by >= lazy_gain. Skipped for long current
+         * matches and inside long litruns. Deferral chains need
+         * strictly longer matches each step, so they terminate;
+         * pos strictly advances regardless. */
+        if (lazy_on && (take_rep || take_new)
+            && litrun < lazy_litrun_max) {
+            uint32_t curlen = take_rep ? rep_len : new_len;
+            if (curlen < lazy_maxlen && pos + 1u + LZMESH_U37_MINREP <= size) {
+                uint32_t nextlen = lzmesh_mirror_probe_pos(
+                    tbls, ntbl, src, size, pos + 1u, recent, minnew,
+                    repbias, dualmargin, dualminnew, distmin_on,
+                    distbase, distper, dualdistmax);
+                lazy_probes++;
+                if (nextlen >= curlen + lazy_gain) {
+                    unsigned ti;
+                    for (ti = 0u; ti < ntbl; ti++)
+                        lzmesh_mirror_insert(&tbls[ti], src, size, pos);
+                    litrun++;
+                    globrun++;
+                    pos++;
+                    lazy_defers++;
+                    continue;
+                }
+            }
+        }
         if (!take_rep && !take_new) {
             /* Miss: insert + advance. Dense by default; env
-             * SKIP=1 thins visits stock-style (1+(litrun>>8)). */
+             * SKIP=1 thins visits stock-style (1+(litrun>>8)).
+             * PE09 e09 route: thinned probes but dense inserts
+             * over the skipped span (donor coverage preserved;
+             * probe-only thinning starves period donors and the
+             * build declines RAW on per1000003-class inputs). */
             size_t step = skip_on ? (size_t)1u + (litrun >> 8) : 1u;
-            { unsigned ti; for (ti = 0u; ti < ntbl; ti++) lzmesh_mirror_insert(&tbls[ti], src, size, pos); }
             if (pos + step > size)
                 step = size - pos;
+            if (is9 && skip_on) {
+                size_t sp;
+                for (sp = pos; sp < pos + step; sp++) {
+                    unsigned ti;
+                    for (ti = 0u; ti < ntbl; ti++)
+                        lzmesh_mirror_insert(&tbls[ti], src, size, sp);
+                }
+            } else {
+                unsigned ti;
+                for (ti = 0u; ti < ntbl; ti++)
+                    lzmesh_mirror_insert(&tbls[ti], src, size, pos);
+            }
             litrun += (uint32_t)step;
             globrun += (uint32_t)step;
             pos += step;
@@ -39772,21 +40032,44 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
             /* Sparse inserts: match start + last two match positions
              * only (interior positions stay uninserted). SPAN tuning:
              * 1 = full-span inserts, 2 = full span for short matches
-             * (mlen<=16) else sparse (short-match donor coverage). */
-            if (spanmode == 1u || (spanmode == 2u && mlen <= spanlen)) {
-                size_t sp;
-                for (sp = mstart; sp < end; sp++) {
-                    unsigned ti;
-                    for (ti = 0u; ti < ntbl; ti++)
-                        lzmesh_mirror_insert(&tbls[ti], src, size, sp);
-                }
-            } else {
+             * (mlen<=16) else sparse (short-match donor coverage),
+             * 3 = mode 2 plus full span for dist==1 matches (byte-run
+             * interior donors), 4 = mode 3 plus full span when
+             * mlen <= dist/8, 5 = primary as mode 3, dual table
+             * full-span always (PE09 e09 candidate: fragment-sequence
+             * interior donors via the head4 table while the primary
+             * donor set stays fib-safe; mode 1 full-span on the
+             * primary evicts fib-word donors wholesale). Modes 0-4
+             * insert identically per table as before. */
+            {
+                int full0, full1;
                 unsigned ti;
+                if (spanmode == 1u) {
+                    full0 = full1 = 1;
+                } else if (spanmode == 2u) {
+                    full0 = full1 = (mlen <= spanlen);
+                } else if (spanmode == 3u) {
+                    full0 = full1 = (mlen <= spanlen || dist == 1u);
+                } else if (spanmode == 4u) {
+                    full0 = full1 = (mlen <= spanlen || dist == 1u
+                                     || (uint64_t)mlen <= (uint64_t)dist / 8u);
+                } else if (spanmode == 5u) {
+                    full0 = (mlen <= spanlen || dist == 1u);
+                    full1 = 1;
+                } else {
+                    full0 = full1 = 0;
+                }
                 for (ti = 0u; ti < ntbl; ti++) {
-                    lzmesh_mirror_insert(&tbls[ti], src, size, mstart);
-                    if (mlen >= 2u) {
-                        lzmesh_mirror_insert(&tbls[ti], src, size, end - 2u);
-                        lzmesh_mirror_insert(&tbls[ti], src, size, end - 1u);
+                    if (ti == 0u ? full0 : full1) {
+                        size_t sp;
+                        for (sp = mstart; sp < end; sp++)
+                            lzmesh_mirror_insert(&tbls[ti], src, size, sp);
+                    } else {
+                        lzmesh_mirror_insert(&tbls[ti], src, size, mstart);
+                        if (mlen >= 2u) {
+                            lzmesh_mirror_insert(&tbls[ti], src, size, end - 2u);
+                            lzmesh_mirror_insert(&tbls[ti], src, size, end - 1u);
+                        }
                     }
                 }
             }
@@ -39811,6 +40094,10 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
                 size, ntok, bits, slots, headlen, ntbl,
                 ((size_t)1u << bits) * slots * sizeof(lzmesh_mirror_ent)
                 + (ntbl == 2u ? ((size_t)1u << tbls[1].bits) * tbls[1].slots * sizeof(lzmesh_mirror_ent) : 0u));
+    if (stats && is9)
+        fprintf(stderr, "MIRROR9 lazy_on=%d probes=%zu defers=%zu gain=%u maxlen=%u litrun=%u\n",
+                lazy_on, lazy_probes, lazy_defers, lazy_gain,
+                lazy_maxlen, lazy_litrun_max);
     { unsigned ti; for (ti = 0u; ti < ntbl; ti++) free(tbls[ti].tab); }
     if (ntok == 0u || ntok > size)
         return 0;
@@ -39863,11 +40150,26 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * keep stock). Default OFF: unset/0/unparseable reads 0 via
      * lzmesh_mt_env_u64 and every statement below is inert. Nonzero
      * forces the mirror token stream into the stock split/emit tail
-     * (single parse; p27 online and the f1 cut fixpoint bypassed). */
-    const int mirror_on = (level == 5 && mt_prime == 0u
+     * (single parse; p27 online and the f1 cut fixpoint bypassed).
+     * PE09 (P1-A9): same whole-route mirror for e09 behind the
+     * independent LZMESH_MT_MIRROR9 knob (lazy-1 inside the parse;
+     * mirror_toks feed the stock tail with forced framing primary
+     * exactly like e05; the L9 tiled-rollback reparse is gated off
+     * under either mirror route below). */
+    const int mirror5_on = (level == 5 && mt_prime == 0u
         && !lzmesh_mt_nonfirst
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MIRROR_MIN", 262144u)
         && lzmesh_mt_env_u64("LZMESH_MT_MIRROR") != 0u) ? 1 : 0;
+    const int mirror9_on = (level == 9 && mt_prime == 0u
+        && !lzmesh_mt_nonfirst && !lzmesh_mt_mirror9_suppress
+        && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MIRROR_MIN", 262144u)
+        && lzmesh_mt_env_u64("LZMESH_MT_MIRROR9") != 0u) ? 1 : 0;
+    const int mirror_on = (mirror5_on || mirror9_on) ? 1 : 0;
+    if (mirror9_on)
+        wa_tiled_ncut = 0u; /* PE09: mirror parse records no tiled
+                             * cuts; drop any stale list from a prior
+                             * tiled parse on this thread so the
+                             * forced-split arm below stays closed */
     if (lzmesh_u37_owned(src, size)
         && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
         && !lzmesh_xl_krun_reclaim(src, size, level)
@@ -40002,9 +40304,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     size_t fxpre_ncut = 0u;
     size_t bcuts[16];
     size_t bncut = 0u;
-    if (lzmesh_wa_tiled_on(level))
+    if (lzmesh_wa_tiled_on(level) && !mirror9_on)
         bncut = lzmesh_h3_b64ends(src, 0u, size, bcuts,
                                   (size_t)LZMESH_H3_B64END_CAP);
+    /* PE09: mirror9 parse takes no b64end cuts (bcuts feed only the
+     * stock tiled parse, gated off below); skip the scan. */
     /* exactall-wraw3: fxpre is the L1/L9-tiled fx consumer; the
      * level==5 guard scopes fx OFF there (wa_tiled_on is L1/L9-only,
      * so this block is inert today -- guard states the scope). */
@@ -40053,8 +40357,9 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     /* RAM-S1: grow+reparse on token-cap fill (parse returns 0). */
     do {
         ntok = (level == 5)
-            ? (mirror_on ? lzmesh_mirror_parse_L5(mt_psrc, mt_psize, toks, tokcap_cur)
+            ? (mirror_on ? lzmesh_mirror_parse_L5(mt_psrc, mt_psize, toks, tokcap_cur, 0)
                : lzmesh_u37_parse_L5(mt_psrc, mt_psize, big, small, hb, toks, tokcap_cur, vis, NULL, 0u, 0, NULL, NULL, mt_prime))
+            : mirror9_on ? lzmesh_mirror_parse_L5(mt_psrc, mt_psize, toks, tokcap_cur, 1)
             : parse_fn(mt_psrc, mt_psize, head, prev, big, small, hb, toks, tokcap_cur, vis, level, (fxpre_ncut && !mt_prime) ? fxpre_cuts : NULL, mt_prime ? 0u : fxpre_ncut, (!bncut || mt_prime) ? NULL : bcuts, mt_prime ? 0u : bncut, mt_prime);
         if (ntok != 0u)
             break;
@@ -40287,7 +40592,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             }
         }
         /* WRAW18-ROLLBACK: tiled recents-rollback fixpoint (L1/L9) */
-        if (lzmesh_wa_tiled_on(level) && h3n > 1u) {
+        if (!mirror_on && lzmesh_wa_tiled_on(level) && h3n > 1u) { /* PE09: no stock reparse on mirror toks (big/small unallocated; e05 already excluded via wa_tiled_on) */
             uint8_t *traw = (uint8_t *)calloc(h3n, 1);
             lzmesh_u37_tok *toks_bak = NULL;
             size_t *tcuts_bak = NULL;
