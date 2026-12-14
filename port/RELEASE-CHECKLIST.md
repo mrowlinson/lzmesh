@@ -20,6 +20,11 @@ before the next counts (`docs/TESTING.md`).
       `liblzmesh.a` and each binary exits 0 (XFAIL/XPASS lines never fail
       the gate; run from repo root so fixtures resolve).
 - Verify: `make clean && make unit`
+- [ ] Poison off in the land artifact (detectors R5-6): default build
+      has `LZM_PSN=0` (poison gutters are debug-only:
+      `-DLZMESH_DEBUG_POISON` + ASan). Verify:
+      `nm liblzmesh.a | grep __asan_poison` prints nothing and
+      `cc -E -dM src/lzmesh_enc.c | grep '^#define LZM_PSN '` reads 0.
 
 ## 3. Battery framework sanity
 
