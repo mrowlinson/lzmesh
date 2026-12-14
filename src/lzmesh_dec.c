@@ -3914,10 +3914,35 @@ static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
     }
 }
 
+/* EDGES: see the encoder's twin helper. A scratch range overlapping
+ * src or dst would be carved over by the workspace heap; the public
+ * entries refuse such calls with 0 before dst is touched. */
+static int lz_ranges_overlap(const void *a, size_t an,
+                             const void *b, size_t bn) {
+    uintptr_t as, ae, bs, be;
+    if (a == NULL || b == NULL || an == 0u || bn == 0u)
+        return 0;
+    as = (uintptr_t)a;
+    ae = as + (uintptr_t)an;
+    bs = (uintptr_t)b;
+    be = bs + (uintptr_t)bn;
+    if (ae < as || be < bs)
+        return 1;
+    return as < be && bs < ae;
+}
+
 size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      void *scratch) {
     size_t r;
+    if (dst_capacity == (size_t)0)
+        return (size_t)0; /* DSMAX11: zero-cap touches neither dst nor scratch */
+    if (scratch != NULL
+        && (lz_ranges_overlap(scratch, LZ_U1_DEC_SCRATCH, dst,
+                              dst_capacity)
+            || lz_ranges_overlap(scratch, LZ_U1_DEC_SCRATCH, src,
+                                 src_size)))
+        return (size_t)0; /* EDGES: scratch must not overlap src/dst */
     /* S4: honour caller scratch at the compat size (65536): the
      * Huffman buffers carve it (see lz_u6h_alloc note); NULL keeps
      * internal allocation. Nested inside an encode workspace this
@@ -3946,8 +3971,13 @@ size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
                             void *scratch, size_t scap) {
     size_t r;
     uint64_t fails0;
+    if (dst_capacity == (size_t)0)
+        return (size_t)0; /* DSMAX11: zero-cap touches neither dst nor scratch */
     if (scratch == NULL || scap < LZ_U1_DEC_SCRATCH)
         return (size_t)0; /* dst untouched */
+    if (lz_ranges_overlap(scratch, scap, dst, dst_capacity)
+        || lz_ranges_overlap(scratch, scap, src, src_size))
+        return (size_t)0; /* EDGES: dst untouched */
     lzmesh_internal_ws_activate_ex(scratch, scap, 1);
     fails0 = lzmesh_internal_ws_strict_fails_cur();
     r = lzmesh_decode_impl(dst, dst_capacity, src, src_size);

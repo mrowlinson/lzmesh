@@ -2,14 +2,15 @@
 /*
  * lzmesh.h — public API of the standalone clean-room LZMESH port.
  *
- * STUB: declarations only. No bodies, no constants, no internals.
- * Implementer lanes provide definitions from the final spec prose.
+ * Declarations only (no bodies or internals here); definitions are
+ * in src/lzmesh_enc.c and src/lzmesh_dec.c.
  *
  * Shape mirrors Apple's public libcompression *buffer* API
  * (compression_encode_buffer / compression_decode_buffer /
  * compression_{encode,decode}_scratch_buffer_size), simplified where the
  * spec settles behaviour:
- *   - buffer API only; no streaming path exists in the format;
+ *   - buffer-framed format; the streaming encode below emits the
+ *     same framing incrementally (decode stays buffer-only);
  *   - encode takes a level (0xE00/0xE01/0xE05/0xE09, full-form only);
  *     decode takes no selector — one decoder handles all levels;
  *   - a decoded-size walker is part of the API so callers cannot
@@ -31,14 +32,16 @@
 #include <stdint.h>
 
 /*
- * Release version 1.0.5 (2026-11-15): review-pass robustness
- * patch over 1.0.4. Decoder no longer refuses valid streams
- * (Q1 lane-head gate removed); L1 exact-end lit-HUF multitok
- * stream fixed (was undecodable); encode no longer returns 0
- * on valid input (R12 fold decline + RAW last resort); one
- * 1-byte source over-read closed. Every previously-gated
- * cell is byte-identical (full/holdout green, same 5 fresh +
- * 46 XL + 143 WA residuals, waraw 672/672).
+ * Release version 1.0.6 (2026-12-11): gate pivot plus RAM
+ * minimization, MT stitch, cleanliness passes and census-v2
+ * size fixes over 1.0.5 (2026-11-15, review-pass robustness:
+ * Q1 gate removed, L1 exact-end lit-HUF fix, encode never 0
+ * on valid input via RAW last resort, one 1-byte over-read
+ * closed). Byte-identity with Apple is no longer the release
+ * gate: gates are (1) encoded size <= Apple per input/level
+ * and (2) identical extraction under both decoders. Adds the
+ * caller-scratch exact-size and strict APIs and the
+ * bounded-window streaming encode documented below.
  */
 #define LZMESH_VERSION_MAJOR 1
 #define LZMESH_VERSION_MINOR 0
@@ -47,7 +50,7 @@
 
 /*
  * Migration prefix (B4): compile with -DLZMESH_API_PREFIX=<pfx> (e.g.
- * ak_) to rename all five public symbols (ak_lzmesh_encode, ...),
+ * ak_) to rename all public symbols (ak_lzmesh_encode, ...),
  * so this library links beside another LZMESH implementation during
  * migration. Both the library sources and consumers rename through
  * this header; default names are unchanged when undefined.
@@ -85,6 +88,8 @@
     LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_error)
 #define lzmesh_stream_encode_done \
     LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_encode_done)
+#define lzmesh_stream_ctx_t \
+    LZMESH_CONCAT(LZMESH_API_PREFIX, lzmesh_stream_ctx_t)
 #endif
 
 /*
@@ -98,13 +103,31 @@
  * level yields identical bytes on every run.
  * Capacity: the encoder may need working room in dst beyond the bytes
  * it finally returns, so a capacity equal to the eventual output size
- * can still return 0. Size dst at src_size + src_size/8 + 4096 for
- * capacity-independent bytes. With dst_capacity >= src_size + 6 (one
+ * could historically return 0 or a different fallback form. Below
+ * the bound (src_size + src_size/8 + 4096) a tight call now retries
+ * once at the bound and returns the capacity-independent bytes
+ * whenever they fit the capacity (R3-3); otherwise the inner result
+ * stands (0, or a documented fallback form below). Size dst at
+ * src_size + src_size/8 + 4096 for capacity-independent bytes
+ * without the retry. With dst_capacity >= src_size + 6 (one
  * RAW block + END) a valid call never returns 0: if the compressed
- * form does not fit its working room, the RAW form is returned.
+ * form does not fit its working room, the RAW form is returned
+ * (a chunked decline at such a capacity falls back to the
+ * whole-stream encode, which carries the same last resort).
+ * Failure side (measured, parity2 B5): where our encoded length
+ * exceeds Apple's for the same input/level, a call sized at exactly
+ * Apple's length fails here (returns 0) where Apple succeeds; at
+ * one byte below our own length the call likewise fails (42 of 43
+ * freshhold viol cells; the remaining cell succeeds with a smaller
+ * leg). No bytes are written at or past dst_capacity on any path,
+ * and on the measured cells a 0 return leaves dst untouched; the
+ * do-not-read-dst-after-0 rule below still governs other paths.
+ * A tight-capacity retry re-runs a bounded number of legs
+ * (2.7x-4.8x the bound-capacity time at 64MiB), never a loop.
  * src_size above 0x7FFFFFFF is not encodable (returns 0).
- * Parallel chunked encode (PERFMT2): inputs >= 8MiB are encoded as
- * independent chunks in parallel (chunk 0 stock whole-stream
+ * Parallel chunked encode (PERFMT2): inputs >= 8MiB may be encoded
+ * as independent chunks in parallel (geometry/content classes
+ * routed whole-stream keep the whole-stream form; chunk 0 stock whole-stream
  * semantics, later chunks non-first with dictionary priming;
  * geometry derived only from input size/level/content scan).
  * Output bytes are identical regardless of worker/thread count.
@@ -120,9 +143,31 @@
  * to internal allocation beyond it, so bytes are identical to the
  * NULL-scratch call and no commitment is made for large inputs.
  * For an exact-size guarantee use lzmesh_encode_ex below.
+ * Buffer overlap: src, dst and scratch must not overlap one
+ * another. All encode/decode entries (legacy, ex, strict) return 0
+ * before dst is touched when the scratch range overlaps src or
+ * dst. Adjacent ranges (one ending where the next begins) and
+ * zero-length ranges do not overlap. A zero dst_capacity returns
+ * 0 without touching dst or scratch on every entry. Overlapping
+ * src/dst (in-place operation) is undefined, as with
+ * libcompression.
  * Thread-safe: concurrent encodes/decodes on distinct threads
  * share no mutable state (per-thread TLS scratch/memos are
  * private; chunked encodes serialize their internal pool jobs).
+ * Environment: the LZMESH_MT_* geometry knobs (and the other
+ * release env hooks) are read with getenv; most are re-read on
+ * every encode, a few (LZMESH_INCSNAP_*, LZMESH_SNAPSTAT,
+ * LZMESH_P27_FORCE) only once at first use. Callers must not
+ * call setenv/unsetenv concurrently with any encode/decode:
+ * concurrent getenv/setenv is undefined in POSIX itself, and
+ * once-read knobs would keep their first value regardless.
+ * Set knobs before concurrent calls begin. The ours-only mode
+ * tuple suppression (0002/0100/2201 on Huffman-selection paths) is
+ * compile-time (LZMESH_BAN_OURS_ONLY_TUPLES, default on), not an
+ * environment knob: setting it in the environment has no effect.
+ * Trivial-mode legs can still emit 0100, which Apple's own encoder
+ * also emits on the same host, so residual tuple risk there equals
+ * Apple's own encoder's; no oldest-OS safety claim is made.
  * Nested/reentrant calls on one thread are unsupported (CCC-S5;
  * the API has no callbacks, so this cannot arise via the API).
  * Fork safety: fork() outside an encode call on the forking
@@ -152,12 +197,22 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
  *   number of scratch bytes that covers every library-owned
  *   allocation of the call for that shape (n = input size, level as
  *   for lzmesh_encode) with zero library mallocs, including the
- *   workspace header. Returns 0 for an invalid level. The bound is
+ *   workspace header. Returns 0 for an invalid level. Huge n
+ *   saturates the result at SIZE_MAX/2 (never wraps to a small
+ *   value). The bound is
  *   calibrated exact over the perfRAM1 corpus classes (see
  *   REPORT.md); token-denser inputs may exceed it, in which case
  *   the call still succeeds byte-identically via internal fallback
- *   allocation below. max_workers=0 selects the default policy;
- *   values >8 are clamped to 8. The LZMESH_MT_* env geometry knobs
+ *   allocation below. max_workers=0 selects the default policy:
+ *   effective workers = min(8, machine perf-core count) further
+ *   clamped by the transient budget, where the perf-core count
+ *   comes from hw.perflevel1count / hw.perflevel1.physicalcpu /
+ *   hw.ncpu (8 when undetectable; sysconf off Apple); values >8
+ *   are clamped to 8. At chunked shapes (>=8MiB) the query result
+ *   varies with the effective worker count (LZMESH_MT_WORKERS and
+ *   the machine pool included) — query on the target machine/env
+ *   rather than caching a value across machines; encoded bytes
+ *   never vary with it. The LZMESH_MT_* env geometry knobs
  *   are mirrored by the query (default build); a forced chunk
  *   override is included when set.
  *   lzmesh_encode_ex honours scratch when scratch!=NULL and
@@ -228,6 +283,15 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
  * If dst_capacity is smaller than the decoded size, returns dst_capacity
  * with a correct prefix and NO error signal — size the destination with
  * lzmesh_decoded_size() first.
+ * Entry gate: src_size or dst_capacity above 0x7FFFFFFF returns
+ * 0 before dst is touched, so a stream whose total decoded size
+ * exceeds that bound (only producible via the streaming encode)
+ * cannot be buffer-decoded in one call; lzmesh_decoded_size()
+ * still walks and reports such totals. The bound gates the two
+ * call sizes and each block's declared ds field (ds==0 or
+ * ds>0x7FFFFFFF rejects); no sum gate applies: decode stops at
+ * the dst_capacity prefix and the walker accumulates the total
+ * in size_t with an overflow check (0 on overflow).
  */
 size_t lzmesh_decode(uint8_t *dst, size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
@@ -260,18 +324,30 @@ size_t lzmesh_decode_strict(uint8_t *dst, size_t dst_capacity,
  * ctx block; stream length does not grow retention. Segment 0
  * uses stock whole-segment semantics; later segments use the
  * proven non-first chunk semantics (dictionary priming from
- * the retained history tail, prime capped exactly as the MT
- * chunked driver caps it), END stripped per segment and one
- * final END at finish, so the emitted stream decodes with
- * lzmesh_decode and with Apple's decoder. Output may exceed
- * the whole-stream encode (and Apple's) on inputs whose
+ * the retained history: prime = the full retained window, not
+ * the MT driver's chunk-relative cap; distant prime positions
+ * insert sampled into span-sized finder tables), END stripped
+ * per segment and one final END at finish, so the emitted
+ * stream decodes with lzmesh_decode (subject to its
+ * 0x7FFFFFFF entry gate) and with Apple's decoder. The
+ * streaming encode itself has no total-size limit, but a
+ * stream whose total decoded size exceeds 0x7FFFFFFF is not
+ * buffer-decodable in one call by either decoder (Apple's
+ * buffer decoder refuses src/dst sizes above the same bound;
+ * lzmesh_decoded_size still reports the total, and a decode
+ * capped at 0x7FFFFFFF returns the correct prefix). Output may
+ * exceed the whole-stream encode (and Apple's) on inputs whose
  * repeats fall beyond the retained window (far-repeat pool /
- * long-period shapes): W is the size/retention knob, and the
- * next section / docs/API.md quantify the tradeoff per W.
- * Effective reach saturates at segment+prime <= ~8MiB for
- * W above that (prime cap), so larger W does not keep
- * improving size. Thread contract: one ctx is driven by one
+ * long-period shapes, and by per-segment framing overhead at
+ * small W): W is the size/retention knob, and the next
+ * section / docs/API.md quantify the tradeoff per W.
+ * Effective reach is segment+window (W + S, S <= 4MiB): repeats
+ * at lag <= W (+ segment offset) are primed at every W, and
+ * larger W keeps improving reach up to the 32MiB maximum.
+ * Thread contract: one ctx is driven by one
  * thread at a time; distinct ctxs may run concurrently.
+ * Buffer overlap: dst and src must not overlap the ctx storage
+ * or each other; update/finish then fail with ERR_ARG.
  */
 struct lzmesh_stream_ctx;
 typedef struct lzmesh_stream_ctx lzmesh_stream_ctx_t;
