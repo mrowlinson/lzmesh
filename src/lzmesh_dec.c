@@ -506,6 +506,20 @@ static void lz_u3_mc_st64(uint8_t *p, uint64_t v) {
  * written, dst tail overwrite rewrites identical bytes). Replaces a
  * libc memcpy call per token on the 17..256B take legs. Byte-identical
  * to memcpy on disjoint ranges. */
+/* pdec2: exact-16B copy for the U16 match leg (callers guarantee
+ * d>=16 so src[0..16) sits below dst[0..16); writes exactly 16 bytes,
+ * same bytes as the u64 pair it replaces. (A NEON-pair leg measured
+ * neutral on words and the disjoint-NEON variant regressed fib/tm
+ * 8-10% via inline bloat in the rep-only loop, so both stay scalar.) */
+static inline __attribute__((always_inline)) void lz_u3_mc_copy16(
+    uint8_t *t, const uint8_t *s) {
+    {
+        uint64_t lo = lz_u3_mc_ld64(s);
+        uint64_t hi = lz_u3_mc_ld64(s + (size_t)8);
+        lz_u3_mc_st64(t, lo);
+        lz_u3_mc_st64(t + (size_t)8, hi);
+    }
+}
 static inline __attribute__((always_inline)) void lz_u3_mc_copy_disjoint(
     uint8_t *t, const uint8_t *s, size_t n) {
     if (n > (size_t)512) {
@@ -2566,6 +2580,23 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                                 if ((TSPEC_ON) != 0) { TSPEC_HIT(LITSKIP); } \
                                 run = (uint32_t)0; \
                                 take = (size_t)0; \
+                            } else if (lit_f == (uint32_t)1) { \
+                                /* pdec2: lit_f==1 fast leg (run==take==1). \
+                                 * C16 vacuous (short!=escape); clamp dead \
+                                 * (ds-wblk>=1 by the top wblk>=ds check); \
+                                 * staging-bound check dropped: lit_n<= \
+                                 * lit_bound (tok_n>=1, round32up(lit_n)>= \
+                                 * lit_n) so lit_used+1<=lit_n (the check \
+                                 * kept, same expression) implies the bound \
+                                 * check passes; both are pure FAILs before \
+                                 * any write, so the verdict is identical. */ \
+                                if ((TSPEC_ON) != 0) { TSPEC_HIT(LITSHORT); TSPEC_HIT(LITLAD3); TSPEC_HIT(LITNZ); } \
+                                if ((size_t)1 > (size_t)lit_n - (size_t)lit_used) { \
+                                    return LZ_U3_FAIL; \
+                                } \
+                                dst[w_tot + wblk] = lit_p[lit_used]; \
+                                run = (uint32_t)1; \
+                                take = (size_t)1; \
                             } else { \
                                 if (lit_f != (uint32_t)3) { \
                                     if ((TSPEC_ON) != 0) { TSPEC_HIT(LITSHORT); } \
@@ -2633,7 +2664,9 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                                 } \
                                 d = lz_u3_dist(jsb, jslow3, jsuffix); \
                             } \
-                                ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31; \
+                                /* pdec2: sel>=4 (group mask) => sel-4==sel&3, \
+                                 * so ((sel-4)<<3)|len_f == t&31 exactly. */ \
+                                ml_short = (uint32_t)t & (uint32_t)31; \
                                 ml_esc = (uint32_t)31; \
                                 (RT) = d; \
                             /* (4) C13 single unsigned compare: (d-1)>=w is exact \
@@ -2678,13 +2711,8 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                             if (d >= (uint32_t)16 && take <= (size_t)16 && \
                                 wblk + (size_t)16 <= (size_t)ds) { \
                                 if ((TSPEC_ON) != 0) { TSPEC_HIT(U16); } \
-                                size_t umoff = w_tot + wblk; \
-                                uint64_t umlo = \
-                                    lz_u3_mc_ld64(dst + umoff - (size_t)d); \
-                                uint64_t umhi = \
-                                    lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8); \
-                                lz_u3_mc_st64(dst + umoff, umlo); \
-                                lz_u3_mc_st64(dst + umoff + (size_t)8, umhi); \
+                                lz_u3_mc_copy16(dst + w_tot + wblk, \
+                                    dst + w_tot + wblk - (size_t)d); \
                             } else if ((size_t)d >= take) { \
                                 if ((TSPEC_ON) != 0) { TSPEC_HIT(DGE); } \
                                 size_t moff = w_tot + wblk; \
@@ -2767,6 +2795,14 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                     if (lit_f == (uint32_t)0) { \
                         run = (uint32_t)0; \
                         take = (size_t)0; \
+                    } else if (lit_f == (uint32_t)1) { \
+                        /* pdec2: lit_f==1 fast leg (see LZ_GRP_SLOT). */ \
+                        if ((size_t)1 > (size_t)lit_n - (size_t)lit_used) { \
+                            return LZ_U3_FAIL; \
+                        } \
+                        dst[w_tot + wblk] = lit_p[lit_used]; \
+                        run = (uint32_t)1; \
+                        take = (size_t)1; \
                     } else { \
                         if (lit_f != (uint32_t)3) { \
                             run = lit_f; \
@@ -2981,7 +3017,8 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                         d = lz_u3_dist(sb, slow3, suffix); \
                         /* R10-TEXTDEC: new-leg match-len short/esc + scalar \
                          * push inline (dedups the sel<=3 branches below). */ \
-                        ml_short = (((sel - (uint32_t)4) << 3) | len_f) & (uint32_t)31; \
+                        /* pdec2: sel>=4 in this branch => ml_short==t&31 (see GRP). */ \
+                        ml_short = (uint32_t)t & (uint32_t)31; \
                         ml_esc = (uint32_t)31; \
                         r3 = r2; \
                         r2 = r1; \
@@ -3042,13 +3079,8 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
             } \
                     if ((U16LEG) != 0 && d >= (uint32_t)16 && take <= (size_t)16 && \
                         wblk + (size_t)16 <= (size_t)ds) { \
-                                size_t umoff = w_tot + wblk; \
-                                uint64_t umlo = \
-                                    lz_u3_mc_ld64(dst + umoff - (size_t)d); \
-                                uint64_t umhi = \
-                                    lz_u3_mc_ld64(dst + umoff - (size_t)d + (size_t)8); \
-                                lz_u3_mc_st64(dst + umoff, umlo); \
-                                lz_u3_mc_st64(dst + umoff + (size_t)8, umhi); \
+                                lz_u3_mc_copy16(dst + w_tot + wblk, \
+                                    dst + w_tot + wblk - (size_t)d); \
                     } else if ((size_t)d >= take) { \
                         size_t moff = w_tot + wblk; \
                         if (take <= (size_t)8) { \
@@ -3089,6 +3121,330 @@ static inline __attribute__((always_inline)) int lz_u3_suffix_bits(
                     } \
                     wblk += take; \
     } while ((int)0)
+
+/* pdec3: outlined slow match-copy for the lean loop's d<take legs
+ * (rare on lean-served streams; keeps match_copy's scalar/NEON bulk
+ * out of the lean body's hot footprint). */
+static void __attribute__((noinline)) lz_u3_lean_match_copy_slow(
+    uint8_t *dst, size_t w, uint32_t d, size_t n) {
+    lz_u3_match_copy(dst, w, d, n);
+}
+
+/* pdec3: exact-n disjoint copy for the lean loop's d>=take legs (loads
+ * complete before stores; every source byte sits below out by d>=take,
+ * so overlapping tail stores rewrite only bytes already read). */
+static inline __attribute__((always_inline)) void lz_u3_lean_copy_exact(
+    uint8_t *out, const uint8_t *src, size_t take) {
+    if (take <= (size_t)3) {
+        if (take != (size_t)0) {
+            out[0] = src[0];
+            if (take > (size_t)1) {
+                out[1] = src[1];
+                if (take > (size_t)2) {
+                    out[2] = src[2];
+                }
+            }
+        }
+    } else if (take <= (size_t)8) {
+        uint32_t lo = lz_u3_mc_ld32(src);
+        uint32_t hi = lz_u3_mc_ld32(src + take - (size_t)4);
+        lz_u3_mc_st32(out, lo);
+        lz_u3_mc_st32(out + take - (size_t)4, hi);
+    } else if (take <= (size_t)16) {
+        uint64_t lo = lz_u3_mc_ld64(src);
+        uint64_t hi = lz_u3_mc_ld64(src + take - (size_t)8);
+        lz_u3_mc_st64(out, lo);
+        lz_u3_mc_st64(out + take - (size_t)8, hi);
+    } else {
+        lz_u3_mc_copy_disjoint(out, src, take);
+    }
+}
+
+/* pdec3 lean replay (fast leg, room>ds): cursor-pointer singles loop for
+ * the common token classes in its own small function (lz_u3_replay's
+ * grouped slots spill heavily: ~62KB body, folded spill/reload traffic
+ * on sk/len_used/lane indexes per token). Returns 1 = all tokens done,
+ * 0 = stop at a token boundary (state synced via *_io + recent[] +
+ * bitpos[]; caller continues in its main loop), -1 = FAIL (dst/rc legs
+ * identical to the slot bodies; recent/bitpos stale, dead on FAIL).
+ * Preconditions (fast-leg guards): room>ds, lit/dist ptr non-NULL,
+ * tok ptr or REPEAT, lanes != NULL. Per-token order mirrors
+ * LZ_SGL_SLOT (lit, dist, C13, match-len, clamp, copy). Boundary
+ * peeks precede any consumption for the token: loop guard
+ * out<blk_end-34 (short lit<=2 + mlen<=32 < remaining, so top/clamp/
+ * copy16-room checks are dead until an escape sets clamp_live),
+ * margin refresh M132/K256 (256 new advances a lane <=32x31b=992b=124B,
+ * window byte+8<=orig+132<=lane_cby; dist+256<=dist_n; unchecked ld64 equals
+ * the checked window value), sb>28 peek (sb<=28: d>=1 unwrapped, so
+ * pointer C13 src<dst is exact; sb>=29 wrap domain stays main-loop).
+ * Rep d>=1 by induction (init 1, stored values passed C13). lit_f==2
+ * drops the staging-bound check: bound>=lit_n and clamp is dead here,
+ * so the kept lit-end check FAILs whenever the bound check would. */
+static int lz_u3_replay_lean(uint8_t *restrict dst, size_t w_tot, uint32_t ds,
+                             const struct lz_u3_ss *ss,
+                             struct lz_u3_lanes *lanes, uint32_t *recent,
+                             uint32_t lit_used0, size_t wblk0,
+                             int tok_rep, uint8_t tok_fill,
+                             size_t *bitpos, uint32_t *ti_io,
+                             uint32_t *lit_used_io, uint32_t *len_used_io,
+                             uint32_t *dist_used_io, size_t *wblk_io) {
+    const uint8_t *restrict tok_p = ss[0].p;
+    uint32_t tok_n = ss[0].n;
+    const uint8_t *restrict lit_base = ss[2].p;
+    const uint8_t *lit_end = lit_base + (size_t)ss[2].n;
+    const uint8_t *restrict dist_base = ss[3].p;
+    const uint8_t *dist_end = dist_base + (size_t)ss[3].n;
+    const uint8_t *restrict len_p = ss[1].p;
+    uint32_t len_n = ss[1].n;
+    uint32_t len_mode = ss[1].mode;
+    size_t lit_bound =
+        (size_t)ss[0].n + (size_t)lz_u2_round32(ss[2].n) - (size_t)1;
+    uint8_t *restrict blk_end = dst + w_tot + (size_t)ds;
+    uint8_t *restrict out = dst + w_tot + wblk0;
+    const uint8_t *lit_cur = lit_base + (size_t)lit_used0;
+    const uint8_t *dist_cur = dist_base + (size_t)(*dist_used_io);
+    uint32_t ti = *ti_io;
+    uint32_t len_used = *len_used_io;
+    uint32_t r0 = recent[0];
+    uint32_t r1 = recent[1];
+    uint32_t r2 = recent[2];
+    uint32_t r3 = recent[3];
+    const uint8_t *restrict lane_p[8];
+    size_t lane_cby[8];
+    size_t bp[8];
+    uint32_t lk = (*dist_used_io) & (uint32_t)7;
+    const uint8_t *dist_margin_end = dist_base;
+    int lane_null = (int)0;
+    int done = (int)0;
+    int fq;
+    for (fq = 0; fq < 8; fq++) {
+        bp[fq] = bitpos[fq];
+        if (lanes == NULL || lanes->l[fq].p == NULL ||
+            lanes->l[fq].bs_end == NULL || lanes->l[fq].bs_end < lanes->l[fq].p) {
+            lane_p[fq] = NULL;
+            lane_cby[fq] = (size_t)0;
+            lane_null = (int)1;
+        } else {
+            lane_p[fq] = lanes->l[fq].p;
+            lane_cby[fq] = (size_t)(lanes->l[fq].bs_end - lanes->l[fq].p);
+        }
+    }
+    if (ds >= (uint32_t)64 && lane_null == (int)0) {
+        uint8_t *out_limit = blk_end - (size_t)34;
+        while (ti < tok_n) {
+            uint8_t t;
+            uint32_t lit_f;
+            uint32_t d;
+            uint32_t mlen;
+            uint32_t dsym = (uint32_t)0;
+            uint32_t sb = (uint32_t)0;
+            size_t take;
+            int new_dist;
+            int clamp_live = (int)0;
+            const uint8_t *src;
+            if (out >= out_limit) {
+                break;
+            }
+            t = tok_rep != 0 ? tok_fill : tok_p[ti];
+            new_dist = ((uint32_t)t & (uint32_t)0x20) != (uint32_t)0;
+            if (new_dist != 0) {
+                if (dist_cur >= dist_margin_end) {
+                    int ok = (int)1;
+                    int i;
+                    /* pdec4: margin widened K64->K256 (256 new advances
+                     * a lane <=32x31b=124B; check +132 = 124+8 window). */
+                    if ((size_t)(dist_end - dist_cur) < (size_t)256) {
+                        ok = (int)0;
+                    } else {
+                        for (i = 0; i < 8; i++) {
+                            if ((bp[i] >> 3) + (size_t)132 > lane_cby[i]) {
+                                ok = (int)0;
+                                break;
+                            }
+                        }
+                    }
+                    if (ok == (int)0) {
+                        break;
+                    }
+                    dist_margin_end = dist_cur + (size_t)256;
+                }
+                dsym = (uint32_t)(*dist_cur);
+                sb = dsym >> 3;
+                if (sb > (uint32_t)28) {
+                    break;
+                }
+            }
+            lit_f = (uint32_t)t >> 6;
+            if (lit_f == (uint32_t)0) {
+                /* dominant: no lit bytes */
+            } else if (lit_f == (uint32_t)1) {
+                if (lit_cur >= lit_end) {
+                    return -1;
+                }
+                *out = *lit_cur;
+                out += (size_t)1;
+                lit_cur += (size_t)1;
+            } else if (lit_f != (uint32_t)0) {
+                if (lit_f == (uint32_t)2) {
+                    if ((size_t)(lit_end - lit_cur) < (size_t)2) {
+                        return -1;
+                    }
+                    out[0] = lit_cur[0];
+                    out[1] = lit_cur[1];
+                    lit_cur += (size_t)2;
+                    out += (size_t)2;
+                } else {
+                    uint32_t run;
+                    size_t tk;
+                    uint32_t lu = (uint32_t)(lit_cur - lit_base);
+                    if (lz_u3_lit_run(lit_f, &ss[1], &len_used, &run) !=
+                        LZ_U3_OK) {
+                        return -1;
+                    }
+                    if ((uint64_t)lu + (uint64_t)run > (uint64_t)lit_bound) {
+                        return -1;
+                    }
+                    tk = (size_t)run;
+                    if (tk > (size_t)(blk_end - out)) {
+                        tk = (size_t)(blk_end - out);
+                    }
+                    if ((size_t)(lit_end - lit_cur) < tk) {
+                        return -1;
+                    }
+                    if (tk <= (size_t)3) {
+                        if (tk != (size_t)0) {
+                            out[0] = lit_cur[0];
+                            if (tk > (size_t)1) {
+                                out[1] = lit_cur[1];
+                                if (tk > (size_t)2) {
+                                    out[2] = lit_cur[2];
+                                }
+                            }
+                        }
+                    } else {
+                        memcpy(out, lit_cur, tk);
+                    }
+                    lit_cur += tk;
+                    out += tk;
+                    clamp_live = (int)1;
+                }
+            }
+            if (new_dist != 0) {
+                uint32_t suffix = (uint32_t)0;
+                dist_cur += (size_t)1;
+                if (sb != (uint32_t)0) {
+                    uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + (bp[lk] >> 3));
+                    suffix = (uint32_t)(w64 >> (uint32_t)(bp[lk] & (size_t)7)) &
+                             (((uint32_t)1 << sb) - (uint32_t)1);
+                    bp[lk] += (size_t)sb;
+                }
+                lk = (lk + (uint32_t)1) & (uint32_t)7;
+                d = lz_u3_dist(sb, dsym & (uint32_t)7, suffix);
+                r3 = r2;
+                r2 = r1;
+                r1 = r0;
+                r0 = d;
+            } else {
+                uint32_t sel = ((uint32_t)t >> 3) & (uint32_t)7;
+                if (sel == (uint32_t)1) {
+                    d = r1;
+                    r1 = r0;
+                    r0 = d;
+                } else if (sel == (uint32_t)2) {
+                    d = r2;
+                    r2 = r1;
+                    r1 = r0;
+                    r0 = d;
+                } else if (sel == (uint32_t)0) {
+                    d = r0;
+                } else {
+                    d = r3;
+                    r3 = r2;
+                    r2 = r1;
+                    r1 = r0;
+                    r0 = d;
+                }
+            }
+            src = out - (size_t)d;
+            if (src < dst) {
+                return -1;
+            }
+            if (new_dist != 0) {
+                uint32_t ms = (uint32_t)t & (uint32_t)31;
+                if (ms != (uint32_t)31) {
+                    mlen = ms + (uint32_t)2;
+                } else if (len_mode != (uint32_t)1 && len_p != NULL &&
+                           len_used < len_n && len_p[len_used] != (uint8_t)255) {
+                    mlen = (uint32_t)31 + (uint32_t)len_p[len_used] + (uint32_t)2;
+                    len_used += (uint32_t)1;
+                    clamp_live = (int)1;
+                } else {
+                    if (lz_u3_match_len(((uint32_t)t >> 3) & (uint32_t)7,
+                                        (uint32_t)t & (uint32_t)7, &ss[1],
+                                        &len_used, &mlen) != LZ_U3_OK) {
+                        return -1;
+                    }
+                    clamp_live = (int)1;
+                }
+            } else {
+                uint32_t lf = (uint32_t)t & (uint32_t)7;
+                if (lf != (uint32_t)7) {
+                    mlen = lf + (uint32_t)2;
+                } else if (len_mode != (uint32_t)1 && len_p != NULL &&
+                           len_used < len_n && len_p[len_used] != (uint8_t)255) {
+                    mlen = (uint32_t)7 + (uint32_t)len_p[len_used] + (uint32_t)2;
+                    len_used += (uint32_t)1;
+                    clamp_live = (int)1;
+                } else {
+                    if (lz_u3_match_len(((uint32_t)t >> 3) & (uint32_t)7,
+                                        (uint32_t)t & (uint32_t)7, &ss[1],
+                                        &len_used, &mlen) != LZ_U3_OK) {
+                        return -1;
+                    }
+                    clamp_live = (int)1;
+                }
+            }
+            take = (size_t)mlen;
+            if (clamp_live != 0) {
+                if (take > (size_t)(blk_end - out)) {
+                    take = (size_t)(blk_end - out);
+                }
+                if (d >= (uint32_t)16 && take <= (size_t)16 &&
+                    (size_t)(blk_end - out) >= (size_t)16) {
+                    lz_u3_mc_copy16(out, src);
+                } else if ((size_t)d >= take) {
+                    lz_u3_lean_copy_exact(out, src, take);
+                } else {
+                    lz_u3_lean_match_copy_slow(dst, (size_t)(out - dst), d, take);
+                }
+            } else {
+                if (d >= (uint32_t)16 && take <= (size_t)16) {
+                    lz_u3_mc_copy16(out, src);
+                } else if ((size_t)d >= take) {
+                    lz_u3_lean_copy_exact(out, src, take);
+                } else {
+                    lz_u3_lean_match_copy_slow(dst, (size_t)(out - dst), d, take);
+                }
+            }
+            out += take;
+            ti += (uint32_t)1;
+        }
+        done = (ti >= tok_n) ? (int)1 : (int)0;
+    }
+    *ti_io = ti;
+    *lit_used_io = (uint32_t)(lit_cur - lit_base);
+    *len_used_io = len_used;
+    *dist_used_io = (uint32_t)(dist_cur - dist_base);
+    *wblk_io = (size_t)(out - (dst + w_tot));
+    recent[0] = r0;
+    recent[1] = r1;
+    recent[2] = r2;
+    recent[3] = r3;
+    for (fq = 0; fq < 8; fq++) {
+        bitpos[fq] = bp[fq];
+    }
+    return done != 0 ? 1 : 0;
+}
 
 static __attribute__((noinline)) int lz_u3_replay_eq(
     uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
@@ -3502,6 +3858,24 @@ static int lz_u3_replay(uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
                     wblk += take;
                 }
             }
+        }
+        /* pdec3 lean replay first (rep-only blocks already completed
+         * above leave ti==ss[0].n and skip this): cursor singles loop
+         * to a token boundary (done/stop/fail); on stop the grouped
+         * loop below continues from synced ti/counters/recents/bitpos
+         * (margin vars still 0, it refreshes its own proofs). */
+        if (ti == (uint32_t)0 && dist_n >= (uint32_t)8) {
+            int lstat = lz_u3_replay_lean(dst, w_tot, ds, ss, lanes, recent,
+                                          lit_used, wblk, tok_rep, tok_fill,
+                                          bitpos, &ti, &lit_used, &len_used,
+                                          &dist_used, &wblk);
+            if (lstat < 0) {
+                return LZ_U3_FAIL;
+            }
+            r0 = recent[0];
+            r1 = recent[1];
+            r2 = recent[2];
+            r3 = recent[3];
         }
         /* T9D5-TRUE3 (W=8 K=8 M=40 R=1 G=mask, re-derived wchkdec/lit/dist-pos/ml/c13/copy;
          * PERFDEC2 shrank the fast primary margin M72/K16 -> M40/K8: same CCD-U1
