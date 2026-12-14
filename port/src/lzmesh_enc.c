@@ -3317,7 +3317,12 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *   LZMESH_MT_MIRROR=<n>   nonzero forces the greedy sparse-insert
  *                          mirror parse on the e05 whole route
  *                          (default off; tuning hooks
- *                          LZMESH_MIRROR_BITS/SLOTS/HEAD) */
+ *                          LZMESH_MIRROR_BITS/SLOTS/HEAD)
+ *   LZMESH_MT_MIRROR_CHUNK=<n> nonzero forces the mirror parse on
+ *                          e05 primed chunk legs (prime>0 /
+ *                          non-first chunks; default off,
+ *                          independent of LZMESH_MT_MIRROR; prime
+ *                          seeded sparse-style, see PMIRROR) */
 typedef struct lzmesh_mt_job {
     const uint8_t *src;
     size_t n;
@@ -39404,8 +39409,21 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
  * backup). Output is the stock 16B token stream
  * (litrun/mlen/dist/is_new/slot, first-hit provenance pv like
  * stock toks) fed to the unchanged split/emit pipeline.
- * Whole-route only (prime==0, not MT non-first, size>=256KiB);
- * gated by LZMESH_MT_MIRROR (see lzmesh_u37_build). Tuning hooks
+ * Whole-route gated by LZMESH_MT_MIRROR (prime==0, not MT
+ * non-first, size>=256KiB). Primed chunk legs (prime>0 / MT
+ * non-first, e05 only) gated independently by
+ * LZMESH_MT_MIRROR_CHUNK (see lzmesh_u37_build): the parse runs
+ * on the virtual [src-prime, size+prime) buffer starting at
+ * prime+1 exactly like stock primed parse_L5 (chunk byte0
+ * store-analog insert, tokens chunk-relative, recents init).
+ * Prime seeding is sparse-style and a pure function of the
+ * virtual bytes + prime length (worker-invariant): positions
+ * in the last LZMESH_MIRROR_CHUNK_TAIL (default 256KiB) bytes
+ * before prime insert densely (the end inserts), earlier prime
+ * positions insert at LZMESH_MIRROR_CHUNK_STRIDE (default 16,
+ * the start-phase strided inserts) -- the mirror analogue of
+ * stock's stream_prime_fast seeding shape, but fixed (never
+ * dependent on stream/chunked driver state). Tuning hooks
  * (unset = defaults above): LZMESH_MIRROR_BITS/SLOTS/HEAD,
  * LZMESH_MIRROR_MINNEW, LZMESH_MIRROR_REPBIAS (default 4),
  * LZMESH_MIRROR_SKIP (1 = visit thinning), LZMESH_MIRROR_SPAN
@@ -39417,7 +39435,10 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
  * LZMESH_MIRROR_DISTMIN/DISTBASE/DISTPER (default off),
  * LZMESH_MIRROR_MIN (size floor, default 262144),
  * LZMESH_MIRROR_FRAME (1 = split framing primary),
- * LZMESH_MIRROR_STATS (one line per parse). */
+ * LZMESH_MIRROR_STATS (one line per parse),
+ * LZMESH_MIRROR_CHUNK_STRIDE (default 16),
+ * LZMESH_MIRROR_CHUNK_TAIL (default 262144),
+ * LZMESH_MIRROR_CHUNK_BITS (0 = inherit BITS). */
 typedef struct {
     uint32_t pos;  /* 0xFFFFFFFF = empty */
     uint32_t head; /* first headlen bytes at pos (LE, masked) */
@@ -39551,8 +39572,14 @@ lzmesh_mirror_backext(const uint8_t *src, size_t pos, size_t cand,
 }
 
 static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
-                                     lzmesh_u37_tok *toks, size_t tokcap) {
+                                     lzmesh_u37_tok *toks, size_t tokcap,
+                                     size_t prime) {
     unsigned bits = lzmesh_mirror_env_u("LZMESH_MIRROR_BITS", 18u);
+    if (prime != 0u) {
+        unsigned cbits = lzmesh_mirror_env_u("LZMESH_MIRROR_CHUNK_BITS", 0u);
+        if (cbits != 0u)
+            bits = cbits;
+    }
     unsigned slots = lzmesh_mirror_env_u("LZMESH_MIRROR_SLOTS", 2u) == 1u ? 1u : 2u;
     unsigned headlen;
     {
@@ -39581,13 +39608,15 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
     unsigned spanmode = lzmesh_mirror_env_u("LZMESH_MIRROR_SPAN", 2u);
     unsigned spanlen = lzmesh_mirror_env_u("LZMESH_MIRROR_SPANLEN", 16u);
     int stats = lzmesh_mirror_env_u("LZMESH_MIRROR_STATS", 0u) != 0u;
-    size_t ntok = 0u, pos = 1u;
+    size_t ntok = 0u, pos = prime + 1u;
     lzmesh_mirror_tbl tbls[2];
     unsigned ntbl = 1u;
     uint32_t recent[4];
     uint32_t litrun = 0u, globrun = 0u;
     if (size > (size_t)LZMESH_U1_DS_MAX || size < 4u)
         return 0;
+    if (prime >= size)
+        return 0; /* PMIRROR-CHUNK: virtual span must cover chunk */
     if (bits < 10u)
         bits = 10u;
     if (bits > 18u)
@@ -39624,7 +39653,33 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
         }
     }
     lzmesh_u37_recents_init(recent);
-    { unsigned ti; for (ti = 0u; ti < ntbl; ti++) lzmesh_mirror_insert(&tbls[ti], src, size, 0u); }
+    if (prime == 0u) {
+        unsigned ti;
+        for (ti = 0u; ti < ntbl; ti++)
+            lzmesh_mirror_insert(&tbls[ti], src, size, 0u);
+    } else {
+        /* PMIRROR-CHUNK prime seeding (sparse-style, fixed rule):
+         * dense inserts over the last CHUNK_TAIL prime bytes (end
+         * inserts), strided inserts over the earlier prime span
+         * (start-phase inserts); then the chunk-byte0 store-analog
+         * insert at prime, mirroring stock primed parse_L5 entry.
+         * Pure function of (src, prime): worker-invariant. */
+        size_t tail = (size_t)lzmesh_mirror_env_u("LZMESH_MIRROR_CHUNK_TAIL", 262144u);
+        unsigned stride = lzmesh_mirror_env_u("LZMESH_MIRROR_CHUNK_STRIDE", 16u);
+        size_t pp;
+        if (stride == 0u)
+            stride = 1u;
+        for (pp = 0u; pp < prime; pp++) {
+            unsigned ti;
+            if (tail == 0u || pp + tail < prime) {
+                if ((pp % stride) != 0u)
+                    continue;
+            }
+            for (ti = 0u; ti < ntbl; ti++)
+                lzmesh_mirror_insert(&tbls[ti], src, size, pp);
+        }
+        { unsigned ti; for (ti = 0u; ti < ntbl; ti++) lzmesh_mirror_insert(&tbls[ti], src, size, prime); }
+    }
     while (pos + LZMESH_U37_MINREP <= size) {
         uint32_t rep_len = 0u, rep_dist = 0u, new_len = 0u;
         unsigned new_min = minnew;
@@ -39807,8 +39862,8 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
         ntok++;
     }
     if (stats)
-        fprintf(stderr, "MIRROR size=%zu ntok=%zu bits=%u slots=%u head=%u ntbl=%u tabbytes=%zu\n",
-                size, ntok, bits, slots, headlen, ntbl,
+        fprintf(stderr, "MIRROR size=%zu prime=%zu ntok=%zu bits=%u slots=%u head=%u ntbl=%u tabbytes=%zu\n",
+                size, prime, ntok, bits, slots, headlen, ntbl,
                 ((size_t)1u << bits) * slots * sizeof(lzmesh_mirror_ent)
                 + (ntbl == 2u ? ((size_t)1u << tbls[1].bits) * tbls[1].slots * sizeof(lzmesh_mirror_ent) : 0u));
     { unsigned ti; for (ti = 0u; ti < ntbl; ti++) free(tbls[ti].tab); }
@@ -39863,11 +39918,19 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * keep stock). Default OFF: unset/0/unparseable reads 0 via
      * lzmesh_mt_env_u64 and every statement below is inert. Nonzero
      * forces the mirror token stream into the stock split/emit tail
-     * (single parse; p27 online and the f1 cut fixpoint bypassed). */
-    const int mirror_on = (level == 5 && mt_prime == 0u
-        && !lzmesh_mt_nonfirst
+     * (single parse; p27 online and the f1 cut fixpoint bypassed).
+     * PMIRROR-CHUNK (perf parity P1-A7/A10 partial): primed chunk
+     * legs (prime>0 or MT non-first) take the same mirror parse on
+     * the virtual primed buffer under the independent knob
+     * LZMESH_MT_MIRROR_CHUNK (default off; e05 only -- e09 primed
+     * legs are a separate lane). Forced framing primary below
+     * applies to mirror toks on both routes. */
+    const int mirror_on = (level == 5
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MIRROR_MIN", 262144u)
-        && lzmesh_mt_env_u64("LZMESH_MT_MIRROR") != 0u) ? 1 : 0;
+        && ((mt_prime == 0u && !lzmesh_mt_nonfirst
+             && lzmesh_mt_env_u64("LZMESH_MT_MIRROR") != 0u)
+            || ((mt_prime != 0u || lzmesh_mt_nonfirst)
+                && lzmesh_mt_env_u64("LZMESH_MT_MIRROR_CHUNK") != 0u))) ? 1 : 0;
     if (lzmesh_u37_owned(src, size)
         && !(level == 1 && lzmesh_u1_u37_reclaim(src, size))
         && !lzmesh_xl_krun_reclaim(src, size, level)
@@ -40053,7 +40116,7 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
     /* RAM-S1: grow+reparse on token-cap fill (parse returns 0). */
     do {
         ntok = (level == 5)
-            ? (mirror_on ? lzmesh_mirror_parse_L5(mt_psrc, mt_psize, toks, tokcap_cur)
+            ? (mirror_on ? lzmesh_mirror_parse_L5(mt_psrc, mt_psize, toks, tokcap_cur, mt_prime)
                : lzmesh_u37_parse_L5(mt_psrc, mt_psize, big, small, hb, toks, tokcap_cur, vis, NULL, 0u, 0, NULL, NULL, mt_prime))
             : parse_fn(mt_psrc, mt_psize, head, prev, big, small, hb, toks, tokcap_cur, vis, level, (fxpre_ncut && !mt_prime) ? fxpre_cuts : NULL, mt_prime ? 0u : fxpre_ncut, (!bncut || mt_prime) ? NULL : bcuts, mt_prime ? 0u : bncut, mt_prime);
         if (ntok != 0u)
