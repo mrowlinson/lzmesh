@@ -1,153 +1,227 @@
-# parity2 — B1 claim denominators, B2 ours-only tuples off-test, B5 bound-retry failure side
+# invar2 — B3 invariance rerun ≥16MiB, B4 parallel-scan determinism, B8 16MiB monotonicity
 
-- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/parity2/wt/r`, branch
-  `lanes/parity2` off `ccf08c78d`. Scratch/TMPDIR:
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/parity2/tmp-api-tmp/` only.
-- Method: `batch_driver dual --full` (evidence `perfharness1-src`) vs live
-  Apple libcompression, corpora regenerated in-scratch from
-  `FRESHHOLD-MANIFEST.tsv` / `HOLDOUT2-MANIFEST.tsv` source columns
-  (truncated to manifest sizes), census2 from
-  `parent-verify/finalcensus2` manifest+inputs (read-only), heldout22
-  rebuilt from holdout-REPORT system paths (22 files named in the
-  parsegap residual table). Tip re-measurement differs from lane-tip
-  counts by one fixed cell on fresh (44->43) and heldout (15->14).
+Base tip `509218121` (Merge pmine; fast-forwarded from `ccf08c78d` on
+`lanes/invar2` per BRIEF2. pmine diff = REPORT + meas-only py, no encoder
+change — `git diff --stat ccf08c78d 509218121` = 4 files, 0 codec).
+Scratch (harness+generators+evidence):
+`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/invar2/tmp-api-tmp/work/`
+(`src/inv2.c` modes workers/caps/prefill/farseq/pert/prefixcaps/tsancmp/
+stream4g/walksize/plenall; `src/gen.c`; perturbed encoder copy
+`src/enc_pert.c` via `src/mkpert.py` — diff vs `port/src/lzmesh_enc.c`
+is only seg-entry usleep/yield + loop yield + `LZMESH_B4_SEG` override,
+11 diff lines; binaries `bin/inv2-rel|inv2-pert|inv2-tsan|inv2-asan|
+plen-rel`; evidence `ev/*.tsv|log|*-analysis.txt`).
 
-## Item 1 (B1) — denominators + claim restatement: DONE (`63b7f80c5`)
+**Verdict: all items CLEAN. No codec divergence found, no fix applied**
+(`git diff HEAD -- port/src port/include` = 0 lines at final).
+Three scratch-harness/analyzer bugs were found and fixed in scratch
+only (caps plen-row routing, prefix plenmap key, stream4g RNG word
+carry — each initially masqueraded as a codec failure; details per item).
 
-Distinct files among viol cells, per-cell and per-file rates, worst
-absolute (+B) and worst relative (+%) excess, dual `--full` at tip
-`ccf08c78d`, breaks 0 on every bed:
+Corpus: synthetic sizes 16777215/16777216/16777217/67108864 ×
+{rand, text, per4096, poolper} + tie/straddle 20971520 + nearraw×3.
+Real inputs: manifest corpus paths in `FRESHHOLD-MANIFEST.tsv` /
+`HOLDOUT2-MANIFEST.tsv` do not exist in this environment (checked);
+used local real Mach-O from the same Xcode tree the manifests point to:
+`real-xcresulttool.bin` = whole `/Applications/Xcode.app/.../usr/bin/
+xcresulttool`, 22433824 B, sha256 `092c62e5…24071f7`;
+`real-clang24m.bin` = first 25165824 B of toolchain `clang` (119M),
+sha256 `194003c3…1fff9`. Census-subset: 18-file regenerable subset
+(`subset/`, mirrors `scaling/gen_subset.py` shapes), 72 cells.
 
-| bed | files | cells | viol cells | per-cell | distinct viol files | per-file | worst abs | worst rel |
-|---|---|---|---|---|---|---|---|---|
-| census2 | 141 | 564 | 0 | 0% | 0 | 0% | — | — |
-| holdout2 | 312 | 1248 | 30 | 2.40% | 28 | 9.0% | +9,512 B (gemma-4-006 e09, +0.233%) | +0.284% (sqlite-app-004 e09, +236 B) |
-| freshhold fresh | 315 | 1260 | 43 | 3.41% | 43 | 13.7% | +15,571 B (command-r-006 e09) | +0.478% (same cell) |
-| heldout pinned-22 | 22 | 88 | 14 | 15.9% | 14 | 63.6% | +240 B (SFCompact e09) | +0.253% (eintr e09, +8 B) |
+## B3 — invariance rerun at post-fixlarge tip
 
-By level: holdout2 e09 27, e05 1, e00 2, e01 0; fresh e09 37, e05 5,
-e00 1, e01 0; heldout e09 13, e00 1. Briefed lane-tip sets for
-cross-check: holdout2 30 cells/28 distinct of 312 files (matches),
-fresh 44 cells/44 distinct (freshhold residual table tags all distinct;
-one cell fixed since), heldout 15 cells/15 distinct (parsegap OPEN
-list, each file once; one cell fixed since). The heldout22 bed is
-viol-selected (files chosen because they violated at an earlier tip),
-so its per-cell/per-file rates are pinned-residual figures, not
-population rates — docs say so.
+### Workers {default(0),1,4,8,10} — CLEAN (72 cells, 360 encodes)
 
-Docs restated (adopting the holdout2 lane's REPORT-only draft,
-updated to current-tip numbers): `port/README.md` intro claim +
-Correctness gates (absolute census2 claim scoped, statistical
-holdout table with both denominators + worst B/%),
-`port/RELEASE-CHECKLIST.md` gates 4-5, `port/CHANGELOG.md`
-[Unreleased] claim-restatement note. The absolute "never exceeds"
-form now appears only scoped to census2.
+`inv2 workers` at bound cap, levels {e00,e01,e05,e09}, roundtrip on
+every encode. sha256+plen identical across all 5 worker settings in
+every cell (`WORKERS cells=72 fails=0`, rc=0). Canonical (w0) plen:
 
-## Item 2 (B2) — ours-only tuples off-test: DONE, adopted disabled-by-default (`639cb8977`)
-
-Inventory (holdout2 Item 3): tuples (lit,tok,len,dist) `0002`,
-`0100`, `2201` — 5 blocks, all e01, in fresh cells
-dragnet_HTML.tar-013 e01 (0100 x2, 0002 x1), rules-shot1-048 e01
-(0100 x1), ctest-019 e01 (2201 x1); absent from all 3992 Apple
-streams sampled there. Re-verified at tip by footer scan: exactly
-those 5 blocks (off-build scan, 1260 fresh cells).
-
-Fix: `lzmesh_ban_ours_only_tuple()` in `port/src/lzmesh_enc.c`
-downgrades one lane to RAW (dist, tok, len, dist order) until the
-tuple is allowed (terminus 0000; 2201 -> 2200, which Apple emits in
-the ctest stream itself). Wired at the shared Huffman selection
-core (`lzmesh_huf_select_core`) and the two no-Huffman mode
-finalisations (u37 build + twin leg). Compile-time flag
-`LZMESH_BAN_OURS_ONLY_TUPLES`, default 1 (disabled-by-default =
-tuples off); `=0` restores tip emission for A/B. Pin:
-`port/tests/unit/test_tuple_ban.c` (24 checks: footer walk over
-6 shapes x 4 levels, no banned tuple + exact roundtrip; note the
-synthetic shapes do not themselves trigger the tuples even with
-the ban off — the bed footer-scan below is the triggering
-evidence, the test pins the invariant).
-
-Measured delta, ban vs tip (dual `--full`, all beds; viols and
-breaks unchanged everywhere, new viols 0):
-
-| bed | cells | changed cells | total delta | viols tip->ban |
+| file | e00 | e01 | e05 | e09 |
 |---|---|---|---|---|
-| census2 | 564 | 0 | 0 B | 0 -> 0 |
-| fresh | 1260 | 2 | +4 B (dragnet e01 +3 B, rules-shot1 e01 +1 B; ctest e01 +0 B) | 43 -> 43 |
-| holdout2 | 1248 | 0 | 0 B | 30 -> 30 |
-| heldout22 | 88 | 0 | 0 B | 14 -> 14 |
+| rand-16777215 | 16777221 | 16777221 | 16777221 | 16777221 |
+| rand-16777216 | 16777222 | 16777222 | 16777222 | 16777222 |
+| rand-16777217 | 16777223 | 16777223 | 16777223 | 16777223 |
+| rand-67108864 | 67108870 | 67108870 | 67108870 | 67108870 |
+| text-16777215 | 8670761 | 4086701 | 3974750 | 3964193 |
+| text-16777216 | 8670761 | 4086701 | 3974750 | 3964193 |
+| text-16777217 | 8670762 | 4086697 | 3974745 | 3964189 |
+| text-67108864 | 34685026 | 16346343 | 15905015 | 15861676 |
+| per4096-16777215 | 16767549 | 4139 | 4139 | 4139 |
+| per4096-16777216 | 16767550 | 4139 | 4139 | 4139 |
+| per4096-16777217 | 16767551 | 4139 | 4139 | 4139 |
+| per4096-67108864 | 67070027 | 4139 | 4139 | 4139 |
+| poolper-16777215 | 16777221 | 486642 | 486642 | 486671 |
+| poolper-16777216 | 16777222 | 482574 | 482574 | 482574 |
+| poolper-16777217 | 16777223 | 478503 | 478503 | 478503 |
+| poolper-67108864 | 67108870 | 541126 | 541126 | 541126 |
+| real-xcresulttool (22433824 B) | 15979120 | 5357983 | 4754294 | 4754294 |
+| real-clang24m (25165824 B) | 20954847 | 11169574 | 9612042 | 9612042 |
 
-Total delta +4 B (<= handful) => adopted default-on per brief gate;
-census2 viols=0 holds. Footer scan (encode-only walker,
-`tuple_scan`) over all four beds with ban on: **0 banned blocks in
-3160 cells** (off-build: the same 5). Residual scope note: tuples
-`0002`/`2201` need Huffman lanes, which only the patched core
-legs emit; `0100` is in principle reachable from unpatched
-specialised trivial-mode legs on shapes outside these beds — the
-3160-cell scan is the evidence bound, and any future bed footer
-scan showing a banned tuple from another leg takes the same
-one-line downgrade there.
+### Caps {plen-1, plen, plen+1, bound} — CLEAN (72 cells)
 
-## Item 3 (B5) — bound-retry failure side: DONE, clean, documented (`13b46e456`)
+`inv2 caps` (canary guard past cap on every row). At cap ∈
+{plen, plen+1, bound}: canonical bytes + roundtrip in 72/72 cells
+(`CAPS cells=72 fails=0`), guard breaches 0. At plen-1: 71/72 clean
+0 (dst untouched), 1 valid smaller-leg success:
+`text-16777215 e05 cap=3974749 ret=3964193 rt=1` — sha
+`7ce280e4…cc65` is byte-identical to the same input's e09 canonical
+encode (verified against its plen row). This is the documented
+below-plen class (header: byte-identity vs bound guaranteed only for
+cap ≥ canonical plen); roundtrip valid, no divergence.
 
-Harness (scratch `b5.c`): for each of the 43 fresh viol cells
-(regenerated in-scratch from `FRESHHOLD-MANIFEST.tsv`; ban-build
-plen/alen), fork-child encodes with dst ending exactly at a
-PROT_NONE guard page, dst pre-filled 0xA5 sentinel, at
-cap in {Apple_len, plen-1, plen}; Apple control at cap=Apple_len
-in parent. 129 cases, **0 signals** (nothing written at/past cap):
+### Prefill {00, FF} — CLEAN (168 rows)
 
-| cap | ours | detail |
-|---|---|---|
-| Apple_len | 42 ret 0, 1 success | Apple succeeds 43/43 at this cap (control); ours fails cleanly 42/43 (plen > alen there), jsoup-custom-016 e05 succeeds smaller (ret 551,982 < alen 552,515, decodes exact) |
-| plen-1 | 42 ret 0, 1 success | same jsoup cell (ret 551,982); all other cells fail cleanly |
-| plen (control) | 43 ret == plen | all decode exact |
+`inv2 prefill`: exact-query scratch prefilled 0x00/0xFF, levels
+{e01,e05,e09}, `encode_ex` + `encode_strict` + decoder (prefilled
+scratch and dst), on the 12 synthetic 16MiB±1 files + both reals.
+`PREFILL rows=144 fails=0` (synthetic) + `rows=24 fails=0` (reals):
+every ret/sha identical to the NULL-scratch reference, strict at
+exact query succeeded everywhere (real scrq 304–317 MB), decoder
+roundtrips all ok.
 
-Residue: on all 84 ret-0 cases dst is byte-identical to the
-sentinel fill (no partial writes within cap on these cells); on
-the jsoup successes sentinel in [ret, cap) is intact (533/547 B).
-The header's general "do not read dst after a 0 return" rule
-(below-8MiB paths may leave partial writes) still stands and is
-not narrowed by this measurement.
+### TSan w8 subset — CLEAN
 
-Timing (64 MiB census cells, median-of-5, bound cap vs plen-1):
-per1m e09 76.6 ms -> 209.2 ms (**2.73x**), per64k e09 37.1 -> 122.9 ms
-(**3.31x**), per1m e05 76.3 -> 368.3 ms (**4.83x**). Fail-path leg
-accounting: direct leg(s) + bounded tmp retry (+ keep-best
-candidate in band) = up to 4 whole encodes; e09 ratios sit inside
-that, e05 per1m exceeds a strict 4-leg ratio by ~0.8x — recorded
-as an open residual, no retry-policy change shipped (restructuring
-the retry risks the exact-capacity and size gates it exists for).
-No unbounded loop: all fail-cap encodes terminate in one bounded
-pass set.
+`inv2-tsan tsancmp` on straddle-20971520 (cls8), text-16777216 (cls3),
+poolper-16777216 (cls7): sequential w1 refs, then 4 caller threads ×
+6 cells (e05/e09) at w8. **183.8s, rc=0, 0 ThreadSanitizer reports**
+(`TSAN_OPTIONS=halt_on_error=1:exitcode=99`), `TSANDONE fails=0`,
+all 24 thread cells byte-identical to w1 refs (refs match the release
+workers hashes above).
 
-Docs: "fails where Apple succeeds at cap=Apple_len" stated in
-`port/include/lzmesh.h` encode contract and `port/docs/API.md`
-Capacity section, with the 42/43 + guard/residue + timing numbers.
-Pin: `port/tests/unit/test_capfail_guard.c` (12 checks: plen-1
-guard-page encodes, no past-cap write, success decodes, sentinel
-past ret intact).
+### 4GiB+1 streaming — CLEAN (release leg + ASan spot)
 
-## Gates (final tree `13b46e456` + this REPORT)
+`inv2 stream4g` W=1048576, total=4294967297 (4GiB+1 zeros + 1MiB+1
+random tail), e05:
 
-- census2: 564 cells, viols **0**, breaks 0 (ban build, dual --full).
-- Beds not worse: fresh 43=43, holdout2 30=30, heldout 14=14 viols;
-  new viols 0; breaks 0 everywhere.
-- `make test` (BUILDDIR scratch): **ROOT-TEST-GREEN** rc=0,
-  incl. new `test_tuple_ban` (24/24) and `test_capfail_guard` (12/12).
-- ASan+UBSan spot (`detect_leaks=0`): capfail test 12/12 clean;
-  tuple scan on tuple cells (12) + heldout22 (88) clean, 0 banned.
+| feed | outlen | sha256 | err/done |
+|---|---|---|---|
+| 1048576 | 1269722 | de4145ef…d7684 | 0/1 |
+| 65536 | 1269722 | de4145ef…d7684 | 0/1 |
+| 1048577 (odd, after harness RNG-carry fix) | 1269722 | de4145ef…d7684 | 0/1 |
+
+Saved 1MiB-feed stream: `walksize` decoded=4294967297 (== total),
+file sha256 == reported hash. First odd-feed run differed
+(sha 569ee7a5…, same outlen) — root-caused to the harness: its random
+tail discarded partial RNG words at chunk ends, so the *input*
+differed by feed. After carrying RNG state across chunks in the
+harness, all feeds hash-identical. ASan/UBSan spot at total
+67108865 (64MiB+1): ASan hash == release hash
+(`e143bc5f…95c35`), 0 sanitizer reports — 4GiB leg is release-only
+by the brief's allowance, with ASan proven on the same pattern here
+and in the merged invariance lane. ASan census-subset plenall:
+72/72 identical to release, 0 reports.
+
+## B4 — parallel far-repeat scan determinism under perturbation — CLEAN
+
+Code fact (inspected): `lzmesh_mt_far_repeat` (port/src/lzmesh_enc.c)
+collects per-segment sampled hits in worker threads, joins all
+threads, then merges segments **sequentially in segment-index order**
+into the run/verdict state machine (same transition rules as
+`_seq`). The reduction therefore cannot depend on thread completion
+order; `maxlag` is a max over the same ordered event stream. No
+schedule-dependent winner exists by construction — legs below prove
+it empirically under injected perturbation.
+
+Engagement (LZMESH_R11_TIME route probe): straddle e01/e05/e09 =
+cls8, real-xcresulttool e05 = cls8, real-clang24m e01/e05 = cls8 —
+cls8 is assigned only from `lzmesh_mt_far_repeat` verdict 1
+(lzmesh_enc.c:4942), so the parallel scan (n ≥ 8MiB) genuinely ran.
+rand-16777216 e05 = cls0 fallthrough: scan ran, verdict 0.
+tie-20971520 e05 = cls7 (pool detector preempts; far_repeat not
+called — control row only, stated honestly).
+
+### Farseq sweep (perturbed build) — `FARSEQ cells=8 fails=0`
+
+`inv2-pert farseq` per cell: sequential ref (LZMESH_FXL_FARSEQ=1),
+parallel default, and forced segment counts {1,2,3,4,5,8}
+(LZMESH_B4_SEG, scratch copy only). All 8 settings byte-identical
+in every cell:
+
+| cell | plen | cell | plen |
+|---|---|---|---|
+| rand-16777216 e05 | 16777222 | straddle-20971520 e05 | 20931908 |
+| real-clang24m e01 | 11169574 | straddle-20971520 e09 | 20931908 |
+| real-clang24m e05 | 9612042 | straddle-20971520 e01 | 20935748 |
+| real-xcresulttool e05 | 4754294 | tie-20971520 e05 (cls7 ctrl) | 20802373 |
+
+Straddle copies are centred on the 8-partition boundaries, so the
+seg sweep also varies which segment owns each repeat hit.
+
+### Perturbation ×1000 (injected usleep/yield in scan workers) — mism=0
+
+`inv2-pert pert <file> e05 1000 8` (seg-entry counter-varied
+usleep ≤2ms + sched_yield, loop yields every 64KiB positions):
+
+| file (route) | iters | mism | plen | wall |
+|---|---|---|---|---|
+| rand-16777216 (cls0, verdict 0) | 1000 | 0 | 16777222 | 29.9s |
+| straddle-20971520 (cls8) | 1000 | 0 | 20931908 | 198.7s |
+| real-clang24m (cls8) | 1000 | 0 | 9612042 | 577.3s |
+
+sha256 identical every iteration in all legs (0 PERTFAIL rows);
+hashes equal the release workers/farseq canonical hashes. No fix
+needed; no deterministic-reduction change made.
+
+## B8 — 16MiB threshold monotonicity — CLEAN
+
+`inv2 prefixcaps <16777217 file> 16777215 16777216 16777217 -- e01
+e05 e09`: per (file, n, level) bound plen + caps {plen-1, plen,
+bound} with guard canary and roundtrip. Encode prefixes are exact
+(`src[0..n)` of one file). Combined verdict:
+`CAPS cells=45 fails=0`, `PREFIX groups=45 capfails=0 mono_fails=0`
+rc=0 — i.e. whenever the plen-cap encode at n succeeds canonical,
+the same holds at n−1 (and plen−1 is clean-zero or a valid smaller
+leg, below). No threshold-crossing non-monotonicity at 16MiB±1.
+
+| file | n | e01 | e05 | e09 |
+|---|---|---|---|---|
+| rand-16777217 | 16777215 | 16777221 | 16777221 | 16777221 |
+| rand-16777217 | 16777216 | 16777222 | 16777222 | 16777222 |
+| rand-16777217 | 16777217 | 16777223 | 16777223 | 16777223 |
+| text-16777217 | 16777215 | 4086701 | 3974750 | 3964193 |
+| text-16777217 | 16777216 | 4086701 | 3974750 | 3964193 |
+| text-16777217 | 16777217 | 4086697 | 3974745 | 3964189 |
+| per4096-16777217 | 16777215–16777217 | 4139 | 4139 | 4139 |
+| poolper-16777217 | 16777215 | 478498 | 478498 | 478498 |
+| poolper-16777217 | 16777216 | 478497 | 478497 | 478497 |
+| poolper-16777217 | 16777217 | 478503 | 478503 | 478503 |
+| b8-nearraw-16777217 | 16777215 | 16776378 | 16777013 | 16776988 |
+| b8-nearraw-16777217 | 16777216 | 16776379 | 16777014 | 16776989 |
+| b8-nearraw-16777217 | 16777217 | 16776385 | 16777020 | 16776995 |
+
+plen-1 outcomes across the 45 groups: 44 clean 0 (dst untouched,
+guard ok), 1 smaller-leg success — `text@n=16777215 e05
+ret=3964193 rt=1`, byte-identical to that prefix's e09 canonical
+(same documented class as B3 caps). No invalid success anywhere.
+
+Near-raw tight-cap cells (≥16MiB, routes2 rule at new sizes):
+`inv2 caps` on b8-nearraw{64,16,256}-16777217 (zero-run per 64KiB
+chunk = 64/16/256) × {e00,e01,e05,e09} — `CAPS cells=12 fails=0`:
+plen ∈ {16777223 (raw-form lanes), 16776385, 16777020, 16776995,
+16732143, 16724995, 16768695}; every plen-1 row is clean 0 with
+dst untouched (touched=0) and guard=1. No smaller-leg admission
+triggered on near-raw shapes (their canonical form is already the
+RAW/near-raw floor); no partial or invalid tight-cap success.
+
+## Gates
+
+| gate | result |
+|---|---|
+| census-subset plen tip vs final (72 cells, `plen-rel`, subset/) | **diffs=0** (`cmp` identical; tip baseline taken before any lane edit, final rerun after) |
+| census2 viols | bed not present in this WT (prior lanes note same); **no codec change in this lane** (`git diff` port/src+include = 0), so tip census status (fixlarge/tsan2 merges: viols=0) is unchanged by construction |
+| `make test` (scratch tree copy, WT kept clean) | **GREEN rc=0**, `ROOT-TEST-GREEN`, 2m37.7s; FAIL grep hits = 4 XFAIL + `0 FAIL` lines only; includes `tsan_mt: pass=4` |
+| TSan spot | B3 tsancmp w8 clean (above) |
+| ASan/UBSan spot | subset plenall diffs=0 vs release; stream64MiB+1 hash-equal; 0 reports |
+| codec diff vs tip `509218121` | 0 lines (REPORT.md only) |
+
+Scratch analyzer fixes (evidence tooling only, no WT change):
+`analyze.py check_caps` routed plen-kind cap rows as plen-info rows
+(all-72-cells false FAIL `plen:missing`); `check_prefix` plenmap key
+used the level field as n (crash after correct verdicts). Both fixed
+in scratch and reruns are the numbers above.
 
 ## Commits
 
-- `63b7f80c5` B1 docs restatement (README/RELEASE-CHECKLIST/CHANGELOG).
-- `639cb8977` B2 tuple suppression default-on + test pin.
-- `13b46e456` B5 failure-side docs (header/API) + guard test.
-- This REPORT.md.
-
-Reproduction (scratch `.../parity2/tmp-api-tmp/work/`):
-`assemble.py` (corpora+manifests), `batch_tip`/`batch_ban`
-(evidence batch_driver + tip/ban enc), `results-*-{tip,ban}.tsv`,
-`tuple_scan{,_ban,_off}`, `footers.py`, `b5.c` (guard matrix +
-time64), `b5-results.txt`, `b5-cells.tsv`.
-
-PARITY2DONE b1=both-denominators-docs-committed b2=tuples-off-default delta=+4B census2=0 b5=guard129-faults0-fails-at-applelen-documented maketest=GREEN asan=clean
+- `cb60c7a5b` invar2: skeleton REPORT.
+- This REPORT (final). No merge/push.
