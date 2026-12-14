@@ -114,6 +114,16 @@
  * form does not fit its working room, the RAW form is returned
  * (a chunked decline at such a capacity falls back to the
  * whole-stream encode, which carries the same last resort).
+ * Failure side (measured, parity2 B5): where our encoded length
+ * exceeds Apple's for the same input/level, a call sized at exactly
+ * Apple's length fails here (returns 0) where Apple succeeds; at
+ * one byte below our own length the call likewise fails (42 of 43
+ * freshhold viol cells; the remaining cell succeeds with a smaller
+ * leg). No bytes are written at or past dst_capacity on any path,
+ * and on the measured cells a 0 return leaves dst untouched; the
+ * do-not-read-dst-after-0 rule below still governs other paths.
+ * A tight-capacity retry re-runs a bounded number of legs
+ * (2.7x-4.8x the bound-capacity time at 64MiB), never a loop.
  * src_size above 0x7FFFFFFF is not encodable (returns 0).
  * Parallel chunked encode (PERFMT2): inputs >= 8MiB may be encoded
  * as independent chunks in parallel (geometry/content classes
