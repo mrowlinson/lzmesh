@@ -3352,11 +3352,16 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *                          0 = force stock (tuning hooks
  *                          LZMESH_MIRROR_BITS/SLOTS/HEAD,
  *                          LZMESH_MIRROR_DISC_*)
- *   LZMESH_MT_MIRROR_CHUNK=<n> nonzero forces the mirror parse on
- *                          e05 primed chunk legs (prime>0 /
- *                          non-first chunks; default off,
- *                          independent of LZMESH_MT_MIRROR; prime
- *                          seeded sparse-style, see PMIRROR)
+ *   LZMESH_MT_MIRROR_CHUNK=<n> e05 primed chunk legs (prime>0 /
+ *                          non-first chunks) mirror parse
+ *                          selection: unset/empty/unparseable =
+ *                          AUTO (PDISC discriminator on the
+ *                          virtual primed buffer decides per
+ *                          chunk build, default), nonzero =
+ *                          force mirror, 0 = force stock;
+ *                          independent of LZMESH_MT_MIRROR;
+ *                          prime seeded sparse-style, see
+ *                          PMIRROR)
  *   LZMESH_MT_MIRROR9=<n>  nonzero forces the mirror parse on the
  *                          e09 whole route (default off; independent
  *                          of LZMESH_MT_MIRROR; lazy-1 there is
@@ -39473,7 +39478,9 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
  * (PDISC discriminator below decides from content alone),
  * nonzero = force mirror, 0 = force stock. Primed chunk legs (prime>0 / MT
  * non-first, e05 only) gated independently by
- * LZMESH_MT_MIRROR_CHUNK (see lzmesh_u37_build): the parse runs
+ * LZMESH_MT_MIRROR_CHUNK (see lzmesh_u37_build; unset/empty/
+ * unparseable = AUTO discriminator on the virtual buffer,
+ * nonzero = force, 0 = force stock): the parse runs
  * on the virtual [src-prime, size+prime) buffer starting at
  * prime+1 exactly like stock primed parse_L5 (chunk byte0
  * store-analog insert, tokens chunk-relative, recents init).
@@ -40167,7 +40174,8 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
     return ntok;
 }
 
-/* === PDISC: AUTO discriminator for the e05 whole-route mirror parse ===
+/* === PDISC: AUTO discriminator for the e05 mirror parse ===
+ * (whole route, and primed chunk legs since PCHUNKFLIP).
  * Unconditional mirror-on (pflip) is census-clean but ships two
  * measured losses: html-like text (mirror greedy loses >Apple on
  * size: html8m +7193B) and incompressible data (mirror probe+insert
@@ -40196,7 +40204,8 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
  * long-match content regardless of alphabet (sparse/runs/per64k)
  * takes clause 2; html-like (short matches, wide alphabet) and
  * incompressible (no hits) stock. Cost: 128KiB probed of any-sized
- * input, sub-ms at 16MiB, paid only on AUTO whole-route builds
+ * input, sub-ms at 16MiB, paid only on AUTO builds (whole route
+ * and, since PCHUNKFLIP, primed chunk legs on the virtual buffer)
  * meeting the proven conditions. Alloc failure stocks (safe). */
 static uint32_t lzmesh_mirror_disc_extend64(const uint8_t *src, size_t size,
                                             size_t pos, size_t cand) {
@@ -40279,13 +40288,15 @@ static int lzmesh_mirror_auto_want(const uint8_t *src, size_t size) {
     return want;
 }
 
-/* LZMESH_MT_MIRROR selection: 0 = force stock, 1 = force mirror,
- * 2 = AUTO (discriminator). Unset/empty/unparseable = AUTO. Parse
- * rules mirror lzmesh_mt_env_u64 exactly (strtoull base 10, whole
- * string, ERANGE = unparseable); presence is tested directly
- * because the u64 helper cannot tell unset from 0. */
-static int lzmesh_mt_mirror_mode(void) {
-    const char *e = getenv("LZMESH_MT_MIRROR");
+/* Mirror-knob selection (LZMESH_MT_MIRROR whole route,
+ * LZMESH_MT_MIRROR_CHUNK primed chunk legs): 0 = force stock,
+ * 1 = force mirror, 2 = AUTO (discriminator). Unset/empty/
+ * unparseable = AUTO. Parse rules mirror lzmesh_mt_env_u64
+ * exactly (strtoull base 10, whole string, ERANGE =
+ * unparseable); presence is tested directly because the u64
+ * helper cannot tell unset from 0. */
+static int lzmesh_mt_env_mirror_mode(const char *name) {
+    const char *e = getenv(name);
     char *end = NULL;
     unsigned long long v;
     if (e == NULL || *e == '\0')
@@ -40295,6 +40306,14 @@ static int lzmesh_mt_mirror_mode(void) {
     if (errno == ERANGE || end == e || *end != '\0')
         return 2;
     return v != 0u ? 1 : 0;
+}
+
+static int lzmesh_mt_mirror_mode(void) {
+    return lzmesh_mt_env_mirror_mode("LZMESH_MT_MIRROR");
+}
+
+static int lzmesh_mt_mirror_chunk_mode(void) {
+    return lzmesh_mt_env_mirror_mode("LZMESH_MT_MIRROR_CHUNK");
 }
 
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
@@ -40349,9 +40368,17 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * PMIRROR-CHUNK (perf parity P1-A7/A10 partial): primed chunk
      * legs (prime>0 or MT non-first) take the same mirror parse on
      * the virtual primed buffer under the independent knob
-     * LZMESH_MT_MIRROR_CHUNK (default off; e05 only -- e09 primed
-     * legs are a separate lane). Forced framing primary below
-     * applies to mirror toks on both routes.
+     * LZMESH_MT_MIRROR_CHUNK (e05 only -- e09 primed legs are a
+     * separate lane). PCHUNKFLIP (P1-A7/A10 flip): that knob gets
+     * the same AUTO selection -- unset/empty/unparseable = AUTO
+     * (default), nonzero = force mirror, 0 = force stock primed
+     * parses. In AUTO the PDISC discriminator runs on the virtual
+     * [src-prime, size+prime) buffer the parse would consume (its
+     * donor pool includes the prime-seeded positions), a pure
+     * function of virtual bytes + length + prime, hence
+     * worker-invariant; measured decisions match chunk-bytes
+     * evaluation on every probed shape (REPORT.md). Forced
+     * framing primary below applies to mirror toks on both routes.
      * PE09 (P1-A9): same whole-route mirror for e09 behind the
      * independent LZMESH_MT_MIRROR9 knob (lazy-1 inside the parse;
      * mirror_toks feed the stock tail with forced framing primary
@@ -40363,10 +40390,12 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MT_MIRROR_MIN", 262144u)
         && (mirror_mode == 1
             || (mirror_mode == 2 && lzmesh_mirror_auto_want(src, size)))) ? 1 : 0;
+    const int mirror_chunk_mode = lzmesh_mt_mirror_chunk_mode(); /* 0 stock, 1 force, 2 auto */
     const int mirror_chunk_on = (level == 5
         && (mt_prime != 0u || lzmesh_mt_nonfirst)
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MT_MIRROR_MIN", 262144u)
-        && lzmesh_mt_env_u64("LZMESH_MT_MIRROR_CHUNK") != 0u) ? 1 : 0;
+        && (mirror_chunk_mode == 1
+            || (mirror_chunk_mode == 2 && lzmesh_mirror_auto_want(mt_psrc, mt_psize)))) ? 1 : 0;
     const int mirror9_on = (level == 9 && mt_prime == 0u
         && !lzmesh_mt_nonfirst && !lzmesh_mt_mirror9_suppress
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MT_MIRROR_MIN", 262144u)
