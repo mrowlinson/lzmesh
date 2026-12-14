@@ -36,6 +36,17 @@ capacity-independent bytes. With `dst_capacity >= src_size + 6` a valid
 call never returns 0 (1.0.5): if the compressed form does not fit its
 working room, the single-RAW-block form is returned instead.
 
+Failure side (measured, parity2): where our encoded length exceeds
+Apple's for the same input and level, a call sized at exactly Apple's
+length fails here (returns 0) where Apple succeeds; at one byte below
+our own length the call likewise fails (42 of the 43 freshhold viol
+cells; the remaining cell succeeds with a smaller leg). No bytes are
+written at or past `dst_capacity` on any path (guard-page verified,
+129 cases, 0 faults), and on the measured cells a 0 return leaves
+`dst` untouched — the header's do-not-read-`dst`-after-0 rule still
+governs other paths. A tight-capacity retry re-runs a bounded number
+of legs (2.7x–4.8x the bound-capacity time at 64 MiB), never a loop.
+
 ## `lzmesh_decode`
 
 ```c

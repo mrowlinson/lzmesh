@@ -33,7 +33,15 @@ Current gates (1.0.6): per cell, (1) port encoded size <= Apple
 encoded size, and (2) extraction identical under both decoders in
 both directions. Byte-difference alone is not a failure — the
 encoder deliberately diverges where smaller; a cell fails only on
-size excess, dual-decode mismatch, crash, timeout, or skip.
+size excess, dual-decode mismatch, crash, timeout, or skip. The
+size rule is absolute on the census2 bed (564 cells, 0 violations
+at tip `ccf08c78d`) and statistical on disjoint real-file holdouts:
+holdout2 30/1248 cells (2.40%), 28/312 files (9.0%), worst
++9,512 B / +0.284%; freshhold fresh 43/1260 cells (3.41%),
+43/315 files (13.7%), worst +15,571 B / +0.478% (see `README.md`
+Correctness gates). A release claim of "never exceeds Apple" is
+only valid scoped to census2; holdout cells are validation-only
+and must not be tuned against.
 
 - [ ] `make smoke` PASS under those gates with zero size-violation,
       dual-decode, crash, timeout, or skipped cells — run once per
@@ -50,8 +58,9 @@ size excess, dual-decode mismatch, crash, timeout, or skip.
 
 - [ ] `make full` (77 seeds, selectors `e00,e01,e05,e09`) PASS under
       the same size + dual-decode gates, once per Apple build.
-      Census-v2 evidence at tip `7afc21cf3`: 564 cells, violations 0,
-      dualfail 0, fullfail 0 (see `README.md`).
+      Census-v2 evidence at tip `ccf08c78d`: 564 cells, violations 0,
+      dualfail 0, fullfail 0 (see `README.md`; holdout rates there
+      are statistical and are not this gate).
 - Verify:
   `ORACLE_LIB=<build-1> make full` and
   `ORACLE_LIB=<build-2> make full`; each run's `summary.json` reads PASS

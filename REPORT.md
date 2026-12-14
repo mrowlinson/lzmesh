@@ -1,155 +1,153 @@
-# pmine — A4 offline log mining: pmirror3 go/no-go (MEASUREMENT ONLY)
+# parity2 — B1 claim denominators, B2 ours-only tuples off-test, B5 bound-retry failure side
 
-Base `ccf08c78d` (lanes/pmine). No encoder changes. No new encodes on
-tuning beds beyond feature regeneration with existing pmirror-branch
-binaries (`dual-tip` + `tokdump` copies in scratch; every regenerated
-token dump decode-verified byte-identical to source, 315/315).
+- WT: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/parity2/wt/r`, branch
+  `lanes/parity2` off `ccf08c78d`. Scratch/TMPDIR:
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/parity2/tmp-api-tmp/` only.
+- Method: `batch_driver dual --full` (evidence `perfharness1-src`) vs live
+  Apple libcompression, corpora regenerated in-scratch from
+  `FRESHHOLD-MANIFEST.tsv` / `HOLDOUT2-MANIFEST.tsv` source columns
+  (truncated to manifest sizes), census2 from
+  `parent-verify/finalcensus2` manifest+inputs (read-only), heldout22
+  rebuilt from holdout-REPORT system paths (22 files named in the
+  parsegap residual table). Tip re-measurement differs from lane-tip
+  counts by one fixed cell on fresh (44->43) and heldout (15->14).
 
-Sources (read-only; copies in scratch
-`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/pmine/tmp-api-tmp/data/`):
-pmirror v1 dual TSVs (`fresh-tip/v1`, `heldout-tip/v1`), pmirror2
-profiler TSVs (`prof4-e09` 8-leg + features, `prof3-e05`,
-`census2-v1repro`), ABBA logs. Corpus files read read-only from the
-pmirror lane corpus copies for the gate replica.
+## Item 1 (B1) — denominators + claim restatement: DONE (`63b7f80c5`)
 
-Discipline: **holdout2 not used at all** — no holdout2 file contents
-were opened, joined, or encoded in this lane; every number below keys
-to fresh / heldout / census2 only. Fresh = training-legal per brief.
+Distinct files among viol cells, per-cell and per-file rates, worst
+absolute (+B) and worst relative (+%) excess, dual `--full` at tip
+`ccf08c78d`, breaks 0 on every bed:
 
-Criteria (Opus R4-A4, verbatim thresholds): (2) top-2 legs cover ≥90%
-of violation fixes; (3) fire ≤5% at recall ≥80% of the 39 fresh
-violations v1 fixed (44→5); (4) proceed iff (2)∧(3) ∧ f·L·c ≤0.10.
-Labels verified from bed TSVs: fresh tip viols 44 (e09 37, e05 6,
-e00 1), v1 fixed 39 (e09 32, e05 6, e00 1), 5 resisters =
-013-079/042-072/062-076/115-060/deepseek-llm (all e09), exactly as
-briefed. Heldout 15→0.
+| bed | files | cells | viol cells | per-cell | distinct viol files | per-file | worst abs | worst rel |
+|---|---|---|---|---|---|---|---|---|
+| census2 | 141 | 564 | 0 | 0% | 0 | 0% | — | — |
+| holdout2 | 312 | 1248 | 30 | 2.40% | 28 | 9.0% | +9,512 B (gemma-4-006 e09, +0.233%) | +0.284% (sqlite-app-004 e09, +236 B) |
+| freshhold fresh | 315 | 1260 | 43 | 3.41% | 43 | 13.7% | +15,571 B (command-r-006 e09) | +0.478% (same cell) |
+| heldout pinned-22 | 22 | 88 | 14 | 15.9% | 14 | 63.6% | +240 B (SFCompact e09) | +0.253% (eintr e09, +8 B) |
 
-## (1) Fire rate f per bucket (measured, shipped gate)
+By level: holdout2 e09 27, e05 1, e00 2, e01 0; fresh e09 37, e05 5,
+e00 1, e01 0; heldout e09 13, e00 1. Briefed lane-tip sets for
+cross-check: holdout2 30 cells/28 distinct of 312 files (matches),
+fresh 44 cells/44 distinct (freshhold residual table tags all distinct;
+one cell fixed since), heldout 15 cells/15 distinct (parsegap OPEN
+list, each file once; one cell fixed since). The heldout22 bed is
+viol-selected (files chosen because they violated at an earlier tip),
+so its per-cell/per-file rates are pinned-residual figures, not
+population rates — docs say so.
 
-Exact Python replica of `lzmesh_pm_gate_pass` + eligibility
-([1KiB,8MiB), bare5/9, non-periodic) from lanes/pmirror tip
-(`pmine_gate.py`); cross-validated: census fires 0 files, matching
-pmirror2 REPORT §8/§9. Gate decisions are level-independent in
-practice (e09 and e05 rows identical; the ratio branch never splits
-a bucket): the probe is an input statistic.
+Docs restated (adopting the holdout2 lane's REPORT-only draft,
+updated to current-tip numbers): `port/README.md` intro claim +
+Correctness gates (absolute census2 claim scoped, statistical
+holdout table with both denominators + worst B/%),
+`port/RELEASE-CHECKLIST.md` gates 4-5, `port/CHANGELOG.md`
+[Unreleased] claim-restatement note. The absolute "never exceeds"
+form now appears only scoped to census2.
 
-| bucket (<256KiB unless noted) | files | eligible | file% (elig) | byte% (bucket) |
+## Item 2 (B2) — ours-only tuples off-test: DONE, adopted disabled-by-default (`639cb8977`)
+
+Inventory (holdout2 Item 3): tuples (lit,tok,len,dist) `0002`,
+`0100`, `2201` — 5 blocks, all e01, in fresh cells
+dragnet_HTML.tar-013 e01 (0100 x2, 0002 x1), rules-shot1-048 e01
+(0100 x1), ctest-019 e01 (2201 x1); absent from all 3992 Apple
+streams sampled there. Re-verified at tip by footer scan: exactly
+those 5 blocks (off-build scan, 1260 fresh cells).
+
+Fix: `lzmesh_ban_ours_only_tuple()` in `port/src/lzmesh_enc.c`
+downgrades one lane to RAW (dist, tok, len, dist order) until the
+tuple is allowed (terminus 0000; 2201 -> 2200, which Apple emits in
+the ctest stream itself). Wired at the shared Huffman selection
+core (`lzmesh_huf_select_core`) and the two no-Huffman mode
+finalisations (u37 build + twin leg). Compile-time flag
+`LZMESH_BAN_OURS_ONLY_TUPLES`, default 1 (disabled-by-default =
+tuples off); `=0` restores tip emission for A/B. Pin:
+`port/tests/unit/test_tuple_ban.c` (24 checks: footer walk over
+6 shapes x 4 levels, no banned tuple + exact roundtrip; note the
+synthetic shapes do not themselves trigger the tuples even with
+the ban off — the bed footer-scan below is the triggering
+evidence, the test pins the invariant).
+
+Measured delta, ban vs tip (dual `--full`, all beds; viols and
+breaks unchanged everywhere, new viols 0):
+
+| bed | cells | changed cells | total delta | viols tip->ban |
 |---|---|---|---|---|
-| e09 fresh small | 254 | 241 | 76.3% | 83.8% |
-| e09 tuning (fresh+held) small | 265 | 252 | 77.4% | 85.4% |
-| e09 combined (+census) small | 335 | 286 | 68.2% | 81.6% |
-| e09 census small | 70 | 34 | 0.0% | 0.0% |
-| e05 (all rows above) | — | — | identical | identical |
-| e09 fresh all sizes | 315 | 293 | 78.8% | 46.4% (95.0% of elig bytes) |
-| e09 census all sizes | 140 | 63 | 0.0% | 0.0% |
+| census2 | 564 | 0 | 0 B | 0 -> 0 |
+| fresh | 1260 | 2 | +4 B (dragnet e01 +3 B, rules-shot1 e01 +1 B; ctest e01 +0 B) | 43 -> 43 |
+| holdout2 | 1248 | 0 | 0 B | 30 -> 30 |
+| heldout22 | 88 | 0 | 0 B | 14 -> 14 |
 
-The inferred f≥0.65 is confirmed and understated: measured
-combined-small file-f = 0.682, and the cost-relevant byte-weighted
-f = 0.82 (combined) / 0.84 (fresh) / 0.85 (tuning). Census bucket
-f = 0 measured (cost there is gate-probe overhead only).
+Total delta +4 B (<= handful) => adopted default-on per brief gate;
+census2 viols=0 holds. Footer scan (encode-only walker,
+`tuple_scan`) over all four beds with ban on: **0 banned blocks in
+3160 cells** (off-build: the same 5). Residual scope note: tuples
+`0002`/`2201` need Huffman lanes, which only the patched core
+legs emit; `0100` is in principle reachable from unpatched
+specialised trivial-mode legs on shapes outside these beds — the
+3160-cell scan is the evidence bound, and any future bed footer
+scan showing a banned tuple from another leg takes the same
+one-line downgrade there.
 
-## (2) Winning-leg histogram — FAIL (43% top-2, need ≥90%)
+## Item 3 (B5) — bound-retry failure side: DONE, clean, documented (`13b46e456`)
 
-Winner = smallest-plen leg ≤ Apple (argmin; ties → lowest index),
-prof4 e09 8-leg profiler on tuning beds. Fresh violation fixes in
-profiler universe = 30 (bed e09-fixed 32 minus ctest/command-r,
-≥8MiB dispatch-class cells outside the profiler window).
+Harness (scratch `b5.c`): for each of the 43 fresh viol cells
+(regenerated in-scratch from `FRESHHOLD-MANIFEST.tsv`; ban-build
+plen/alen), fork-child encodes with dst ending exactly at a
+PROT_NONE guard page, dst pre-filled 0xA5 sentinel, at
+cap in {Apple_len, plen-1, plen}; Apple control at cap=Apple_len
+in parent. 129 cases, **0 signals** (nothing written at/past cap):
 
-| leg | mask | fresh fixes | tuning fixes | fresh saves≥1B |
-|---|---|---|---|---|
-| 0 | LAG0\|TC1\|SB0 | 9 | 18 | 61 |
-| 1 | F2NS | 2 | 2 | 14 |
-| 2 | F3NS | 4 | 4 | 18 |
-| 3 | TC1 | 4 | 5 | 12 |
-| 4 | TC7 (TC1\|TC2\|TC4) | 4 | 5 | 10 |
-| 5 | RUN2 | 4 | 4 | 24 |
-| 6 | RSPAN3 | 3 | 5 | 12 |
-| 7 | RSPAN3\|RMO3 | 0 | 1 | 17 |
-
-Top-2 argmin coverage: fresh 13/30 = **43.3%**; tuning 23/44 = 52.3%.
-Generous membership bound (cell credited to every leg that alone
-≤Apple; best pair by coverage): fresh best pair (F2NS,TC1) 20/30 =
-66.7%; tuning best pair 30/44 = 68.2%. Every leg is a sole fixer
-(sole-fixer counts fresh: legs 0–6 each ≥1; tuning: all 8 legs ≥1),
-so no 2-leg subset preserves the fixes under any counting rule.
-Criterion (2) fails by ≥23 points under the most generous reading.
-
-## (3) Separability — FAIL (best fire 24–27% at 80% recall, need ≤5%)
-
-Fits: exhaustive single thresholds + depth-2 trees (frontier search)
-on fresh violators (v1-fixed) vs non-violators; fire = overall
-flagged fraction of the evaluated universe (FPRs also shown — the
-verdict is the same under an FPR reading). Resisters excluded from
-positive/negative denominators (they are v2 SBB-healed, not in the 39).
-
-| feature set | universe | P | best single @rec≥80% | best depth-2 @rec≥80% | best depth-2 @fire≤5% |
-|---|---|---|---|---|---|
-| input probe (prof4, 14 feats) | fresh e09 prof4, N=301 | 30 | fire 48.8% (`n≥51713`) | fire 27.2%, FPR 21.4% | recall 33.3% |
-| stock-parse moments (23 feats) | fresh e09 all, N=310 | 32 | fire 48.7% (`ntok≥789`) | fire 25.2%, FPR 18.7% (`logdist_std≥3.12` → `n≥253759` / `dist_ent≥3.38`) | recall 34.4% |
-| parse+input combined (36 feats) | prof4 fresh, N=301 | 30 | fire 48.8% | fire 23.9%, FPR 17.7% (`sdist≥255` → `frac_dist_ge64k≥0.0043` / `frac_lit0≥0.535`) | recall 33.3% |
-
-Parse features (match-length moments, literal-run stats, distance
-entropy, parse density from regenerated stock token dumps) buy
-~2–3 points over input features and nothing more: residual files
-are ordinary same-class files (fonts/docs/macho) whose parses are
-statistically indistinguishable from non-residual same-class files
-at depth ≤2. Shipped gate point on the input universe: recall 100%
-at fire 79.1% (FPR 76.8%). No single threshold or depth-2 tree on
-any measured free feature set gets within 4× of the (fire ≤5%,
-recall ≥80%) box. Criterion (3) fails.
-
-Note on the 39 denominator: fits above use the e09 subsets of the
-39 (30–32 cells; the 6 e05 + 1 e00 dispatch fixes plus 2 ≥8MiB e09
-dispatch fixes need level-specific parses). Including them as
-positives raises the TP bar to ≥32/39 while adding FP surface, so
-the all-39 reading is strictly harder than the numbers above.
-
-## (4) f·L·c arithmetic — FAIL by >12× even at L=2
-
-- f (byte-weighted, combined-small e09) = 0.816 measured above
-  (fresh-small 0.838; same to 3 points either way).
-- L = legs run per firing: shipped final 10 (8 v1 + SBB1/SBB4) at
-  bare9; v1 = 8; hypothetical top-2 trim (already refuted by (2)) = 2.
-- c = per-leg cost / base cost, ABBA-implied from pmirror2 logs
-  (REPORT §9: combined-small ratios e09 ×7.333 at L=10, e05 ×1.621
-  at L=1): c = (7.333−1)/(0.816×10) = 0.776; fresh e09:
-  (7.500−1)/(0.838×10) = 0.776; e05: (1.621−1)/0.816 = 0.761.
-  Consistent c ≈ 0.78 (legs are full encodes; <1.0 from memo reuse).
-
-| L | f·L·c (f=0.816, c=0.78) | vs ≤0.10 |
+| cap | ours | detail |
 |---|---|---|
-| 10 (shipped) | 6.36 | 64× over |
-| 8 (v1) | 5.09 | 51× over |
-| 2 (hypothetical trim) | 1.27 | 13× over |
+| Apple_len | 42 ret 0, 1 success | Apple succeeds 43/43 at this cap (control); ours fails cleanly 42/43 (plen > alen there), jsoup-custom-016 e05 succeeds smaller (ret 551,982 < alen 552,515, decodes exact) |
+| plen-1 | 42 ret 0, 1 success | same jsoup cell (ret 551,982); all other cells fail cleanly |
+| plen (control) | 43 ret == plen | all decode exact |
 
-Passing would need f ≤ 0.10/(L·c): 1.3% at L=10, 6.4% at L=2.
-Measured f is 82%. (At the brief's hypothetical f=5%, L=2, c=0.78
-the product would be 0.078 — pass — but (2) and (3) show no measured
-route to f=5% at usable recall, and no 2-leg subset exists.)
+Residue: on all 84 ret-0 cases dst is byte-identical to the
+sentinel fill (no partial writes within cap on these cells); on
+the jsoup successes sentinel in [ret, cap) is intact (533/547 B).
+The header's general "do not read dst after a 0 return" rule
+(below-8MiB paths may leave partial writes) still stands and is
+not narrowed by this measurement.
 
-## Verdict
+Timing (64 MiB census cells, median-of-5, bound cap vs plen-1):
+per1m e09 76.6 ms -> 209.2 ms (**2.73x**), per64k e09 37.1 -> 122.9 ms
+(**3.31x**), per1m e05 76.3 -> 368.3 ms (**4.83x**). Fail-path leg
+accounting: direct leg(s) + bounded tmp retry (+ keep-best
+candidate in band) = up to 4 whole encodes; e09 ratios sit inside
+that, e05 per1m exceeds a strict 4-leg ratio by ~0.8x — recorded
+as an open residual, no retry-policy change shipped (restructuring
+the retry risks the exact-capacity and size gates it exists for).
+No unbounded loop: all fail-cap encodes terminate in one bounded
+pass set.
 
-(2) FAIL, (3) FAIL, f·L·c FAIL — each by a wide measured margin, in
-agreement with pmirror2's §8 overlap finding, now quantified on
-parse features as well as input features. The replica legs are
-real (fresh 44→5, heldout 15→0 ungated) but there is no measured
-free-feature signature that fires rarely enough, and no leg subset
-small enough, to bound the cost. Park permanently; resurrecting
-would need a signature outside every measured feature family
-(input probe + stock-parse moments at depth ≤2), which is a new
-research problem, not a tuning pass.
+Docs: "fails where Apple succeeds at cap=Apple_len" stated in
+`port/include/lzmesh.h` encode contract and `port/docs/API.md`
+Capacity section, with the 42/43 + guard/residue + timing numbers.
+Pin: `port/tests/unit/test_capfail_guard.c` (12 checks: plen-1
+guard-page encodes, no past-cap write, success decodes, sentinel
+past ret intact).
 
-`PMINE-CALL: PARK-PERMANENT`
+## Gates (final tree `13b46e456` + this REPORT)
 
-## Reproduction
+- census2: 564 cells, viols **0**, breaks 0 (ban build, dual --full).
+- Beds not worse: fresh 43=43, holdout2 30=30, heldout 14=14 viols;
+  new viols 0; breaks 0 everywhere.
+- `make test` (BUILDDIR scratch): **ROOT-TEST-GREEN** rc=0,
+  incl. new `test_tuple_ban` (24/24) and `test_capfail_guard` (12/12).
+- ASan+UBSan spot (`detect_leaks=0`): capfail test 12/12 clean;
+  tuple scan on tuple cells (12) + heldout22 (88) clean, 0 banned.
 
-Scripts (this branch): `pmine_analyze.py` (labels, histogram, gate
-approximation, input-feature fits), `pmine_parse.py` (tokdump parse
-features + fits), `pmine_gate.py` (exact gate replica + fire rates).
-Inputs are scratch copies listed above; token dumps regenerated in
-scratch by copied `dual-tip`/`tokdump` (`--dump -l 9` on the fresh
-corpus, 315/315 decode-verified; regenerated plens match
-`fresh-tip` e09 on 314/315 — the one mismatch,
-`fresh-sqlite-turn_metadata_1-001`, differs identically between
-pmirror's own prof and tip logs and is a non-violator).
-No code changes; branch is measurement-only by construction.
+## Commits
+
+- `63b7f80c5` B1 docs restatement (README/RELEASE-CHECKLIST/CHANGELOG).
+- `639cb8977` B2 tuple suppression default-on + test pin.
+- `13b46e456` B5 failure-side docs (header/API) + guard test.
+- This REPORT.md.
+
+Reproduction (scratch `.../parity2/tmp-api-tmp/work/`):
+`assemble.py` (corpora+manifests), `batch_tip`/`batch_ban`
+(evidence batch_driver + tip/ban enc), `results-*-{tip,ban}.tsv`,
+`tuple_scan{,_ban,_off}`, `footers.py`, `b5.c` (guard matrix +
+time64), `b5-results.txt`, `b5-cells.tsv`.
+
+PARITY2DONE b1=both-denominators-docs-committed b2=tuples-off-default delta=+4B census2=0 b5=guard129-faults0-fails-at-applelen-documented maketest=GREEN asan=clean
