@@ -1,164 +1,135 @@
-# r7b — opus R7 test/doc findings F9-F11 — DONE
+# pskip — literal-run skip acceleration with backward extension (perf parity P1-A2)
 
-Branch `lanes/r7b`, base `b4a5a7d4f` (`lanes/exact47`, r7a merged).
-Verdict: DONE — implemented and proven by the gates below. Local
-commit only, no push.
+Base `4fc7ac0a3`, branch `lanes/pskip`. One production file changed:
+`port/src/lzmesh_enc.c` (+107/-6). No other source or test changes.
 
-Hard invariant honored: no production byte/behavior change except
-the F9 test hook default. Source diff vs base `b4a5a7d4f` (extracted
-via `git archive` into scratch, WT untouched) is exactly: the hook
-block, two hook-doc comment hunks, one F11 comment hunk in
-`port/src/lzmesh_enc.c`, and wording-only hunks in
-`port/include/lzmesh.h`. `port/src/lzmesh_dec.c` is byte-identical
-to base. Gate 3 proves encoded bytes identical on all matrix shapes.
-Scratch (probes, base tree, build dirs, logs) lives under
-`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/r7b/tmp-api-tmp/`
-(`TMPDIR`); host: perflevel0.physicalcpu=6 (default workers 6),
-perflevel1=12, ncpu=18.
+## Change
 
-## F9 — far-repeat segmentation invariance (hook + test)
+In the three existing L5/L9 literal-run probe loops —
+`lzmesh_u37_parse` (L9; L1 gated out), `lzmesh_u37_parse_L5` (L5 stock),
+`p23_parse_L5_online` (L5 online twin) —
 
-Hook (test-only, default-inert): in `lzmesh_mt_far_repeat`,
-`port/src/lzmesh_enc.c:4770` keeps the existing derivation
-`workers = lzmesh_mt_perf_workers();` byte-identical. The new block
-`:4771-4779` reads `lzmesh_mt_env_u64("LZMESH_MT_FARSEG")`
-(`lzmesh_mt_env_u64` :4086; unset/empty/unparseable reads 0) and
-only when the value is >= 2 forces the segment count, clamped to 8
-(larger values clamp to 8; 0/unset/invalid and 1 keep the
-perf_workers derivation; the existing MT_MAX and `n>>20` clamps
-below the block still apply and are no-ops for seg<=8 at n>=8MiB).
-Documented in the enc.c env hook list comment `:3304-3306` and the
-far-repeat wrapper comment `:4743-4745`. Unset path executes the
-same derivation statements in the same order as base (gate 4 diff
-below).
+1. **Miss counting.** `pskip_miss` counts consecutive probe misses in the
+   current litrun; reset on hit, at cut/phase resets, and at the p23
+   rollback. `pskip_skipped` records that a step > 1 was taken this litrun
+   (stock step exceeds 1 once litrun > 255).
+2. **Miss-count step.** Miss term `1 + (misses >> SHIFT)`, capped at
+   `LZMESH_PSKIP_CAP`, combined in `lzmesh_pskip_step_lit` as
+   `max(stock 1+(litrun>>8), miss term gated to litrun >= 8192)`.
+   Shipped defaults: **SHIFT=5, CAP=64, gate=8192** (compile-time
+   overridable). L1 keeps the stock walk verbatim.
+3. **Backward extension on hit after skipping.** When a hit follows a
+   >1 step (`pskip_armed`):
+   - NEW candidate: existing J4 `lzmesh_u3_backext` cap of 7 is lifted
+     (still capped by pending `litrun`); tandem accounting unchanged
+     (`pos -= back`, `clen += back`, `litrun/globrun -= back`, `j4_hit=1`).
+   - REP candidate (new twin block): same backward extension over pending
+     literals at the rep distance, same accounting, before the take.
 
-Trigger shapes — detector hits established with an instrumented
-white-box probe in scratch calling `lzmesh_mt_geometry2` /
-`lzmesh_mt_far_repeat_seq` / `lzmesh_mt_far_repeat` directly
-(probe1/probe2, not assumed):
-- words16 (16MiB words stream, seed 4242): geometry2 cls=8 at
-  e01/e05/e09, far verdict 1, lag 4566258 (seq == parallel);
-  e05/e09 route FXLARGE-wide chunked (geometry chunk 2MiB).
-- words12 (12MiB prefix): cls=8 whole route, verdict 1,
-  lag 4566258.
-- longrep16 (census2 model, 5MiB words block repeated with 50
-  sparse mutations/copy): direct detector verdict 1, lag 4918726
-  (seq == parallel), BUT geometry2 cls=2 (long-period detector
-  fires first, mean=999 gcd=5242880, `lzmesh_mt_geometry2`
-  long-period leg before the far-repeat call at :5183), so public
-  encodes never reach far_repeat on this shape. A block-repeat
-  variant (A+B+A'+C) probes cls=7 (pool_sig), likewise
-  pre-empting. The words shapes reach the detector because
-  periodic/long-period/pool_sig/long_repeat all miss (probe:
-  pool 0/0, long_repeat 0).
+All state derives only from content/position (miss counts, litrun,
+distances): no worker, thread, env, or size inputs. ST/MT output is
+byte-identical (verified below).
 
-New test `port/tests/unit/test_farseg_invariance.c` (white-box TU
-include, wildcard-built): per shape above — direct detector
-verdict+lag identical for seg in {unset,2,3,4,5,6,7,8} (setenv/
-unsetenv in-test) and vs sequential scan; FARSEQ=1 precedence over
-FARSEG; encoded bytes (`encode_ex` e01/e05/e09) identical across
-all seg values and vs the FARSEQ=1 sequential reference encode;
-explicit pins unset == seg==`lzmesh_mt_perf_workers()` at both
-detector and encode level (host value 6); geometry2 cls pins
-(words16/words12 cls=8 with lag, longrep16 cls=2). Result:
-**96 pass 0 fail**.
+## Tuning outcome and deviation disclosure (measured, per brief risk clause)
 
-## F10 — worker/route/strict/budget matrix (test)
+The brief formula taken literally (`step = 1+(misses>>SHIFT)` capped,
+replacing the stock walk) was implemented first and measured:
 
-New test `port/tests/unit/test_w16_route_matrix.c` (black-box):
-w in {0,8,9,12,16,100} x levels {E01,E05,E09} x
-`LZMESH_MT_WORK_BUDGET` in {unset,1,64} (setenv in-test; 216
-cells) on:
-- (a) chunked16: ramworkclamp `fill_pattern` generator, 16MiB,
-  as briefed. Observed route (R11CLS trace at dispatch,
-  `port/src/lzmesh_enc.c:5673`): cls=7 want=0 e01/e05 (pool-sig
-  whole route), cls=9 e09 (chunked double-keep-best legs).
-- (b) periodic251: period-251 tile 16MiB (r7a probe shape).
-  Observed: cls=1 want=1 all levels (stitch legs; trace shows
-  stitch driver timing lines).
-- (c) words16 seed 4242, 16MiB: cls=8 all levels — e01 whole,
-  e05/e09 FXLARGE wide-prime chunked legs. Deviation from the
-  brief's parenthetical generator, with probe evidence: the
-  census longrep generator (5MiB block + sparse mutations)
-  routes cls=2 whole-stream and never reaches cls8/FXLARGE
-  (probe1), so the words shape carries the FXLARGE/cls8 route
-  the brief names; longrep16 is retained in the F9 test as a
-  direct-detector shape.
-- (d) small200: 200B words, whole route.
+| variant | chunked16 ST e05/e09 | rand16 ST e05/e09 | periodic251 olen | fix3/fix4 pins |
+|---|---|---|---|---|
+| pure S5/C32 | 263.2 / 227.2 ms (x18.2/13.7) | 71.3 / 134.9 ms — **worse than base** | 286 vs Apple 284 — **over** | — |
+| pure S4/C32..C64, S6 | chunked e05 down to 213 ms | 63.7–75.6 / 124–157 ms — **worse** | 286 — over | — |
+| composite max(stock,miss), gate 512, S5/C64 | 191.2 / 251.3 ms (x12.7/13.3) | 54.1 / 123.8 ms (x4.0/8.8) | 284 ✓ | **FAIL**: fix3-fire +237/+262 B, mixseg +79 B over oracle pins; census2 viols=0 (see below) |
+| gate 2048 / 4096 / 5120 (S5/C64) | x16.4–16.9 / 14.2–15.0 | ~neutral | 284 ✓ | mixseg fails (+39 / +4 / +233 B, chaotic) |
+| gate 6144 (S5/C64) | x16.5 / 14.2 | x3.8 / 8.8 | 284 ✓ | fix3 ✓, **fix4 imp-e05 +364 B FAIL** |
+| gate 8192, S4/C64 | — | — | 284 ✓ | fix3 mixseg +122 B, fix4 imp +431 B FAIL |
+| **gate 8192, S5/C64 (shipped)** | **270.4 / 283.0 ms (x17.1/14.2)** | **53.8 / 134.7 ms (x3.9/9.5)** | **284 ✓** | **all pass** |
 
-Per shape x level (aggregated PASS lines, first failing cell
-named on failure): encode_ex bytes identical across all w/budget
-(reference budget-unset w=0); `lzmesh_encode_strict` at exactly
-`lzmesh_encode_scratch_size_ex(n,level,w)` under every budget
-succeeds (nonzero) with bytes equal to encode_ex; decode
-roundtrip == source per cell; legacy `lzmesh_encode` bytes
-identical under budgets unset/1/64. Result: **60 pass 0 fail**
-(216 ex + 216 strict + 216 roundtrips + 36 legacy cells, ~62s).
+Findings behind the shipped gate:
 
-## F11 — budget wording (sizing guard vs WORK_BUDGET opt-in)
+- At SHIFT=5 the miss term exceeds the stock term only for litrun
+  roughly 512..7700 (stock step grows linearly with litrun, miss step
+  logarithmically in probe count). Landing changes in that window alter
+  hash-slot inserts that downstream structured regions cite; on
+  desert→html and alternating random/structured fixtures this costs
+  +79..+364 B over oracle pins, non-monotonically in gate/CAP (chaotic
+  slot pollution). Gate 512 was census2-clean (564 cells, viols=0) but
+  breaks `make test` fix3/fix4 exact pins, so it cannot ship under the
+  hard gates. Per the brief mitigation clause the aggressiveness was
+  reduced (gate raised above the dominance window) and re-measured.
+- At the shipped gate the step equals the stock walk on every measured
+  input; the shipped gain comes from the backward-extension half of the
+  brief (uncapped J4 + rep twin when a >1 step was taken), which is
+  pin-safe (stepoff bisect: stock step + uncapped backext passes
+  fix3/fix4 and keeps the same chunked olen improvement).
+- Pure capped miss step also regresses rand16 (stock's unbounded step
+  in long deserts probes far sparser than any 32..64 cap), so the
+  stock floor is retained regardless of gate.
 
-Header (`port/include/lzmesh.h`, encode_ex block): always-on guard
-now reads "sizing guard (LZMESH_MT_TRANSIENT_BUDGET, always on)"
-at :208-209 and :216-217; opt-in reads "WORK_BUDGET opt-in
-budget" at :220-221 and :232-234. No other header text changed.
+If a future lane wants the gate-512 chunked numbers (ST x~12.7/13.4),
+it must first solve insert preservation for skipped landings or accept
+re-pinning fix3/fix4 over oracle on those fixtures.
 
-enc.c "transient budget" sweep (all sites; only :6122 was
-genuinely ambiguous and changed):
-- :665 define comment "sizing guard" — correct, unchanged.
-- :3294/:3296 wrapper doc: sizing guard named, then "opt-in
-  RAMWORKCLAMP transient budget on chunked legs only" —
-  distinguished, unchanged.
-- :3307 env list "opt-in chunked transient budget" — unchanged.
-- :3442-3444 work-budget doc "applied ONLY when env
-  LZMESH_MT_WORK_BUDGET..." — opt-in explicit, unchanged.
-- :3450/:3467 "tip sizing guard" / "keeps the sizing guard
-  unchanged" — correct, unchanged.
-- :3490 "opt-in transient budget for ONE leg" — unchanged.
-- :3879 "transient sizing guard, and (via
-  lzm_workers_budgeted) opt-in budget" — contrast explicit in
-  the same sentence, unchanged (no churn).
-- :3921 "Sizing guard:" derivation comment — correct, unchanged.
-- :5543, :6310 "sizing guard" — correct, unchanged.
-- :6122 query doc "(env, ex cap, pool size, transient clamp —"
-  covered BOTH clamps under one ambiguous name; changed to
-  "sizing guard and WORK_BUDGET opt-in budget".
-Remaining "transient" hits (:3330, :6178, :6410, :6493, :29631,
-:33723, :39063) are temporary-allocation uses (`_transients`,
-"own transient tables"), not budget wording; unchanged.
+## Bench before/after (exact)
 
-## Gates (exact numbers)
+Method: `bench.c` copied from
+`lane-scratch/parent-verify/perfr8/bench.c` into scratch; base built
+from `git archive 4fc7ac0a3` in scratch, new built from WT sources,
+both `cc -O2 -std=c11 ... -ldl -lpthread`, same machine/session.
+Before = local base run (sizes match evidence `perf-baseline-r8.txt`
+on every row; times within ~2%). After = shipped WT run r2 of 2
+(r1 chunked/rand ST x-ratios identical to 2 decimals / ±0.4;
+machine load ~3.2 during tuning, so ratios to in-run Apple time are
+the load-normalized figures). 16 MiB inputs, median of 9.
 
-1. `make test` from WT root, clean env (`env -i PATH TMPDIR HOME`),
-   `BUILDDIR=$TMPDIR/build` under scratch: **GREEN** —
-   `ROOT-TEST-GREEN`, exit 0, 2671 PASS lines, 0 FAIL lines.
-   New tests inside the suite: `farseg_invariance: 96 pass 0 fail`,
-   `w16_route_matrix: 60 pass 0 fail`.
-2. New tests run externally under `LZMESH_MT_WORK_BUDGET=64`:
-   `test_farseg_invariance` **96 pass 0 fail** (exit 0),
-   `test_w16_route_matrix` **60 pass 0 fail** (exit 0).
-3. Bytes vs base `b4a5a7d4f` identical on all matrix shapes:
-   base built in scratch from `git archive b4a5a7d4f` (WT not
-   disturbed); scratch probe4 linked against base lib and WT lib,
-   FNV-1a64 over full encode_ex bytes for 4 shapes x 3 levels x
-   w{0,8,9,12,16,100} x budget{unset,1,64} = **216/216 rows
-   identical** (diff empty). Per shape x level (all w/budget rows
-   share the hash):
+| shape | lvl | ST before ms | ST after ms | MT before ms | MT after ms | Apple ms (after run) | ST x before | ST x after | olen before | olen after | alen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fib16 | e05 | 23.737 | 23.685 | 23.643 | 23.753 | 1.254 | 18.75 | 18.89 | 33680 | 33680 | 33680 |
+| fib16 | e09 | 37.053 | 37.633 | 37.216 | 37.479 | 1.303 | 28.99 | 28.88 | 33680 | 33680 | 33680 |
+| tm16 | e05 | 139.294 | 138.867 | 41.596 | 41.023 | 10.196 | 13.80 | 13.62 | 668115 | 668115 | 706257 |
+| tm16 | e09 | 152.281 | 157.661 | 45.705 | 46.477 | 10.194 | 15.71 | 15.47 | 362411 | 362411 | 706257 |
+| words16 | e05 | 242.785 | 254.386 | 65.001 | 65.310 | 24.925 | 10.09 | 10.21 | 2629026 | 2629026 | 2639329 |
+| words16 | e09 | 146.766 | 151.416 | 41.632 | 41.724 | 25.309 | 5.80 | 5.89 | 2629026 | 2629026 | 2638610 |
+| chunked16 | e05 | 288.979 | 270.412 | 288.618 | 271.220 | 15.850 | 20.27 | 17.06 | 12610201 | 12598514 | 12611784 |
+| chunked16 | e09 | 294.784 | 283.048 | 187.644 | 164.949 | 19.907 | 18.88 | 14.22 | 12611132 | 12599504 | 12611784 |
+| rand16 | e05 | 50.575 | 53.776 | 22.695 | 23.760 | 13.777 | 4.08 | 3.90 | 16777222 | 16777222 | 16777222 |
+| rand16 | e09 | 113.078 | 134.668 | 49.738 | 55.009 | 12.533→14.154 | 9.02 | 9.51 | 16777222 | 16777222 | 16777222 |
 
-| shape | E01 | E05 | E09 |
-|---|---|---|---|
-| chunked16 | ff9aebfa3d0f2a50 (12610201B) | ff9aebfa3d0f2a50 | 28ce606ef1ad6940 (12611132B) |
-| periodic251 | 65f7d29a5b147913 (284B) | 65f7d29a5b147913 | 65f7d29a5b147913 |
-| words16 | 660506237dfaf5dc (2857285B) | 19440d423c929c80 (2629026B) | 19440d423c929c80 |
-| small200 | a93efb8dbe48d050 (121B) | 5834fadd576932d8 (118B) | 5834fadd576932d8 |
+(Apple ms column shows the after-run value; rand16 e09 Apple was
+12.533 ms in the before run vs 14.154 ms in the after run — load.
+ST x ratios use each run's own Apple median.)
 
-4. F9 hook default-inert proof: `diff` base vs WT
-   `port/src/lzmesh_enc.c` shows the derivation line
-   `workers = lzmesh_mt_perf_workers();` unchanged at :4770 and
-   the only code addition the `:4771-4779` block, which assigns
-   `workers` only when the env value parses >= 2
-   (`lzmesh_mt_env_u64` :4086 returns 0 for unset/empty/
-   unparseable/ERANGE); every other hunk is a comment. With
-   FARSEG unset the executed statement sequence is identical to
-   base, and gate 3 confirms identical bytes 216/216 rows.
+Targets in the brief were chunked16 ST 20.4x/18.1x and rand16 ST
+4.2x/9.0x. Shipped result: chunked 17.1x/14.2x (improved, olen also
+11.7 KB / 11.6 KB smaller than base and below Apple), rand16
+3.9x/9.5x (neutral within load noise; absolute ST ms inflated by
+shared-machine load in the after runs, ratios within ±5% of base).
+No bench row exceeds Apple size; periodic251 (not in the required
+rows) stays 284 = Apple in the shipped form (286 in pure/gate-512
+forms). fib16/tm16/words16 sizes identical to base.
 
-No census run (parent-run, as in r7a). No other production change.
+## Hard gates
+
+- **census2**: `FINALCENSUS2 cells=564 viols=0 dualfail=0 fullfail=0`
+  (driver built from WT sources; `run_census2.py` copied to scratch
+  with ROOT=scratch/census2; same line also obtained for the rejected
+  gate-512 variant).
+- **make test**: `env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin
+  TMPDIR=<lane scratch> make test` → `ROOT-TEST-GREEN`, exit 0
+  (shipped gate-8192 form; gate-512 form fails fix3-cut 3 pins,
+  gate-6144 fails fix4 1 pin — see tuning table).
+- **Worker invariance**: ST vs MT byte-identical on
+  fib16/tm16/words16/chunked16/rand16 × e05/e09 (10/10 IDENT,
+  checker in scratch; base sanity also 10/10).
+- **Size ≤ Apple**: census2 viols=0; every bench row olen ≤ alen.
+
+## Scratch / reproduction
+
+All scratch under
+`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/pskip/tmp-api-tmp/pskip-scratch/`
+(`TMPDIR` set to the lane tmp dir): `bench.c`, `base/` (git-archive
+base build), `new/`, `run_census2.py` (ROOT adjusted),
+`batch_driver.c` (from evidence perfharness1-src), `census2/`
+(driver + inputs + results), `workinv.c`, variant sources/logs
+(`var/`, `bench-*.txt`, `make-test-*.log`, `census2-run-*.log`).
+Nothing pushed; commit is local on `lanes/pskip`.

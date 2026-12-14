@@ -17920,6 +17920,36 @@ static size_t lzmesh_u35m6_emit(uint8_t *dst, size_t dst_capacity,
 #define LZMESH_U37_MINREP 2u
 /* WA-DESERT: L1 skip-walk goes dense past this litrun (see use). */
 #define LZMESH_U37_DESERT_LIT 65536u
+/* PSKIP (perf P1-A2): L5/L9 literal-run miss-count skip. Miss term
+ * 1+(misses>>SHIFT) capped at CAP, misses reset on hit, floored by the
+ * stock 1+(litrun>>8) walk and gated to litrun>=8192 (see step_lit); a
+ * hit after a >1 step backward-extends over pending literals (J4 cap
+ * lifted / rep twin below) to recover skipped match starts. Depends
+ * only on content/position, hence worker-invariant. L1 keeps the stock
+ * walk. SHIFT=5/CAP=64 tuned by bench (see REPORT). */
+#ifndef LZMESH_PSKIP_SHIFT
+#define LZMESH_PSKIP_SHIFT 5u
+#endif
+#ifndef LZMESH_PSKIP_CAP
+#define LZMESH_PSKIP_CAP 64u
+#endif
+static inline size_t lzmesh_pskip_step(uint32_t miss) {
+    size_t s = (size_t)1u + (miss >> LZMESH_PSKIP_SHIFT);
+    return s > (size_t)LZMESH_PSKIP_CAP ? (size_t)LZMESH_PSKIP_CAP : s;
+}
+/* PSKIP shipped step: max(stock litrun walk, miss step past 8192 pending
+ * literals). Pure capped miss step regressed long deserts (stock step
+ * grows unbounded there), short exact-parity runs (periodic251 +2B) and
+ * desert/mixseg pins (fix3-cut +79..262B at gate 512, fix4 imp +364B
+ * at gate 6144: landing inserts feed downstream slots). At SHIFT=5
+ * the miss term exceeds the stock term only for litrun ~512..7700;
+ * gate 8192 sits above that window, so shipped step == stock walk
+ * and the gain ships in backward extension. Tuned by bench + gates. */
+static inline size_t lzmesh_pskip_step_lit(uint32_t miss, uint32_t litrun) {
+    size_t s = (litrun >= 8192u) ? lzmesh_pskip_step(miss) : (size_t)1u;
+    size_t stock = (size_t)1u + (litrun >> 8);
+    return stock > s ? stock : s;
+}
 #define LZMESH_S2_MXLOAD 8u /* memo 8B load (6B effective) */
 #define LZMESH_S2_MXHEAD 6u /* memo 6B verify, BedD edge 5|6 */
 /* XL-J1CAP (1.0.1): max L1 chain links walked per query (both J1
@@ -22827,6 +22857,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
      * consumers). Alloc shrunk to calloc(1) at the stock site (see
      * below); decl/passthrough/frees kept (HOT-S2d-dead precedent). */
     uint32_t litrun = 0u;
+    uint32_t pskip_miss = 0u; /* PSKIP: consecutive misses this litrun */
+    int pskip_skipped = 0; /* PSKIP: a step>1 taken this litrun */
     int desert_eval = 0; /* WA-DESERT2: blob check done this run */
     int desert_dense = 0; /* WA-DESERT2: blob desert: parse dense */
     int tiled_on = lzmesh_wa_tiled_on(level);
@@ -23052,6 +23084,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             }
             tBlkStart = tPendPos;
             litrun = tLastStep ? (uint32_t)(pos - tPendPos) : 0u; /* WA10-VARE */
+            pskip_miss = 0u; pskip_skipped = 0; /* PSKIP: phase reset */
             desert_eval = 0; desert_dense = 0;
             tPending = 0;
         }
@@ -23092,6 +23125,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 tCutPos = cuts[nh - 1u];
                 tCutLive = 1;
                 litrun = tLastStep ? (uint32_t)(pos - cuts[nh - 1u]) : 0u; /* WA10-VARE */
+                pskip_miss = 0u; pskip_skipped = 0; /* PSKIP: phase reset */
                 desert_eval = 0; /* WA-DESERT2 */
                 desert_dense = 0;
                 if (tiled_on) { /* fx boundary: fresh spend block */
@@ -23271,6 +23305,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
          * L9 same count, stock order otherwise. Same predicate value. */
         /* ccimplineff N01: capture backext once (pure); gate arm assigns,
          * body recomputes only when an earlier arm passed (j4back==0). */
+        int pskip_armed = (chave && pskip_skipped) ? 1 : 0; /* PSKIP */
+        if (chave) { pskip_miss = 0u; pskip_skipped = 0; } /* PSKIP: reset on hit */
         uint32_t j4back = 0u;
         if (chave && !cis_rep
             && (level == 1
@@ -23290,7 +23326,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
              * by litrun (WPINS raw-back1-only, ZDUEL-j4lit1).
              * B3: L9 caps at 7 like L1/L5 (uncapped backext overshoots
              * Apple takes at 93458/110209); interperiod shape subsumed. */
-            if (j4back > 7u)
+            if (!pskip_armed && j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
                 j4back = litrun;
@@ -23304,6 +23340,22 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 litrun -= j4back;
                 globrun -= j4back; /* F1 */
                 j4_hit = 1; /* extended: skip lazy, take now */
+            }
+        }
+        /* PSKIP: rep hit after skipping: backward-extend over pending
+         * literals (same tandem accounting as J4 above). */
+        if (pskip_armed && chave && cis_rep && litrun >= 1u
+            && cdist != 0u && (size_t)cdist < pos) {
+            uint32_t pskip_back = lzmesh_u3_backext(src, pos, cdist);
+            if (pskip_back > litrun)
+                pskip_back = litrun;
+            if (pskip_back > 0u) {
+                j4_qpos = pos;
+                pos -= (size_t)pskip_back;
+                clen += pskip_back;
+                litrun -= pskip_back;
+                globrun -= pskip_back;
+                j4_hit = 1;
             }
         }
         /* E3: rep-cur takes immediately, no lazy (oracle-proven P8D/P9D:
@@ -23610,7 +23662,7 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
         }
         if (!chave) {
             /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
-            size_t step = (size_t)1u + (litrun >> 8);
+            size_t step = (level == 1) ? (size_t)1u + (litrun >> 8) : lzmesh_pskip_step_lit(pskip_miss, litrun); /* PSKIP (L1 stock) */
             /* WA-DESERT (L1-only): past a 64K+ tokenless run the skip
              * lands so sparsely (1+/256B) that whole compressible
              * regions after the desert (plist subs after a b64 blob)
@@ -23631,6 +23683,8 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
                 if (desert_dense)
                     step = 1u;
             }
+            if (level != 1 && step > 1u) pskip_skipped = 1; /* PSKIP */
+            if (level != 1) pskip_miss++; /* PSKIP: count this miss */
             /* WA10-VARE: no clamp at cuts (pending probe carries over) */
             if (tiled_on) {
                 uint32_t tCb = tS - (tBlk == 0u ? 1u : 0u);
@@ -24358,6 +24412,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
     uint32_t recent[4];
     size_t pos = prime + 1u, ntok = 0u, ins = prime + 1u;
     uint32_t litrun = 0u;
+    uint32_t pskip_miss = 0u; /* PSKIP: consecutive misses this litrun */
+    int pskip_skipped = 0; /* PSKIP: a step>1 taken this litrun */
     int desert_eval = 0; /* WA-DESERT3: blob check done this run (L5) */
     int desert_dense = 0; /* WA-DESERT3: blob desert: parse dense (L5) */
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
@@ -24442,6 +24498,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 cut_oldstep = 1u + (litrun >> 8); /* FULL4 */
                 wb_rcur = wb_rnext; wb_rnext = 0u;
                 litrun = wb_laststep ? (uint32_t)(pos - cuts[nh - 1u]) : 0u; /* WA10-VARD */
+                pskip_miss = 0u; pskip_skipped = 0; /* PSKIP: phase reset */
                 if (cutraw != NULL) { /* WRAW18-ROLLBACK */
                     size_t rbk;
                     for (rbk = ncut_seen; rbk < nh; rbk++) {
@@ -24508,6 +24565,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
          * Apple-pinned per A-t5e5-4-ADDENDUM; S4 cap-7 kept). */
         /* ccimplineff N01: capture backext once (pure), as in parse. */
+        int pskip_armed = (chave && pskip_skipped) ? 1 : 0; /* PSKIP */
+        if (chave) { pskip_miss = 0u; pskip_skipped = 0; } /* PSKIP: reset on hit */
         uint32_t j4back = 0u;
         if (chave && !cis_rep
             && litrun >= 1u
@@ -24522,7 +24581,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
             && (size_t)cdist + 8u <= pos) {
             if (j4back == 0u)
                 j4back = lzmesh_u3_backext(src, pos, cdist);
-            if (j4back > 7u)
+            if (!pskip_armed && j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
                 j4back = litrun;
@@ -24536,6 +24595,22 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 litrun -= j4back;
                 globrun -= j4back; /* F1 */
                 j4_hit = 1; /* extended: skip lazy, take now */
+            }
+        }
+        /* PSKIP: rep hit after skipping: backward-extend over pending
+         * literals (same tandem accounting as J4 above). */
+        if (pskip_armed && chave && cis_rep && litrun >= 1u
+            && cdist != 0u && (size_t)cdist < pos) {
+            uint32_t pskip_back = lzmesh_u3_backext(src, pos, cdist);
+            if (pskip_back > litrun)
+                pskip_back = litrun;
+            if (pskip_back > 0u) {
+                j4_qpos = pos;
+                pos -= (size_t)pskip_back;
+                clen += pskip_back;
+                litrun -= pskip_back;
+                globrun -= pskip_back;
+                j4_hit = 1;
             }
         }
         /* Lazy gate (h4_lazy==1 const at L5; m1 inlined; sc omitted:
@@ -24619,7 +24694,7 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
         }
         if (!chave) {
             /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
-            size_t step = (size_t)1u + (litrun >> 8);
+            size_t step = lzmesh_pskip_step_lit(pskip_miss, litrun); /* PSKIP */
             /* WA-DESERT3 (L5): parse_L5 twin of the WA-DESERT2 dense
              * arm. Past a 64K+ tokenless b64-blob run the skip lands
              * so sparsely (~1/KB) that compressible plist subs after
@@ -24640,6 +24715,8 @@ static size_t lzmesh_u37_parse_L5(const uint8_t *src, size_t size,
                 if (desert_dense)
                     step = 1u;
             }
+            if (step > 1u) pskip_skipped = 1; /* PSKIP */
+            pskip_miss++; /* PSKIP: count this miss */
             /* WA10-VARD: no clamp at cuts (pending probe carries over) */
             /* I4 FIX-B: skip-walk store IS a flush trigger (K2 FIFO);
              * empty drains skipped (V-drain). */
@@ -37521,6 +37598,8 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
     uint32_t recent[4];
     size_t pos = 1u, ntok = 0u, ins = 1u;
     uint32_t litrun = 0u;
+    uint32_t pskip_miss = 0u; /* PSKIP: consecutive misses this litrun */
+    int pskip_skipped = 0; /* PSKIP: a step>1 taken this litrun */
     int desert_eval = 0; /* WA-DESERT3: blob check done this run (L5) */
     int desert_dense = 0; /* WA-DESERT3: blob desert: parse dense (L5) */
     uint32_t globrun = 0u; /* F1: recorded run (never cut-reset; tiling) */
@@ -37739,6 +37818,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                 cut_oldstep = 1u + (litrun >> 8); /* FULL4 */
                 wb_rcur = wb_rnext; wb_rnext = 0u;
                 litrun = wb_laststep ? (uint32_t)(pos - ctx->cuts[nh - 1u]) : 0u; /* WA10-VARD */
+                pskip_miss = 0u; pskip_skipped = 0; /* PSKIP: phase reset */
                 if (ctx->cutraw != NULL) { /* WRAW18-ROLLBACK */
                     size_t rbk;
                     for (rbk = ncut_seen; rbk < nh; rbk++) {
@@ -37827,6 +37907,8 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
         /* J4 backext-1 (L5 arm verbatim; m1(5,.) inlined as len>=40,
          * Apple-pinned per A-t5e5-4-ADDENDUM; S4 cap-7 kept). */
         /* ccimplineff N01: capture backext once (pure), as in parse. */
+        int pskip_armed = (chave && pskip_skipped) ? 1 : 0; /* PSKIP */
+        if (chave) { pskip_miss = 0u; pskip_skipped = 0; } /* PSKIP: reset on hit */
         uint32_t j4back = 0u;
         if (chave && !cis_rep
             && litrun >= 1u
@@ -37841,7 +37923,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
             && (size_t)cdist + 8u <= pos) {
             if (j4back == 0u)
                 j4back = lzmesh_u3_backext(src, pos, cdist);
-            if (j4back > 7u)
+            if (!pskip_armed && j4back > 7u)
                 j4back = 7u; /* S4: backlen-cap-7 (SCHED sec3) */
             if (j4back > litrun)
                 j4back = litrun;
@@ -37855,6 +37937,22 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                 litrun -= j4back;
                 globrun -= j4back; /* F1 */
                 j4_hit = 1; /* extended: skip lazy, take now */
+            }
+        }
+        /* PSKIP: rep hit after skipping: backward-extend over pending
+         * literals (same tandem accounting as J4 above). */
+        if (pskip_armed && chave && cis_rep && litrun >= 1u
+            && cdist != 0u && (size_t)cdist < pos) {
+            uint32_t pskip_back = lzmesh_u3_backext(src, pos, cdist);
+            if (pskip_back > litrun)
+                pskip_back = litrun;
+            if (pskip_back > 0u) {
+                j4_qpos = pos;
+                pos -= (size_t)pskip_back;
+                clen += pskip_back;
+                litrun -= pskip_back;
+                globrun -= pskip_back;
+                j4_hit = 1;
             }
         }
         /* Lazy gate (h4_lazy==1 const at L5; m1 inlined; sc omitted:
@@ -37938,7 +38036,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
         }
         if (!chave) {
             /* H1: skip walk step 1+(litrun>>8), clamped at tail. */
-            size_t step = (size_t)1u + (litrun >> 8);
+            size_t step = lzmesh_pskip_step_lit(pskip_miss, litrun); /* PSKIP */
             /* WA-DESERT3 (L5): parse_L5 twin of the WA-DESERT2 dense
              * arm. Past a 64K+ tokenless b64-blob run the skip lands
              * so sparsely (~1/KB) that compressible plist subs after
@@ -37959,6 +38057,8 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
                 if (desert_dense)
                     step = 1u;
             }
+            if (step > 1u) pskip_skipped = 1; /* PSKIP */
+            pskip_miss++; /* PSKIP: count this miss */
             /* WA10-VARD: no clamp at cuts (pending probe carries over) */
             /* I4 FIX-B: skip-walk store IS a flush trigger (K2 FIFO);
              * empty drains skipped (V-drain). */
@@ -38092,6 +38192,7 @@ static size_t p23_parse_L5_online(const uint8_t *src, size_t size,
             p23_jundo_to(0u);
             pos = ctx->snap_pos; ins = ctx->snap_pos;
             litrun = 0u; globrun = 0u;
+            pskip_miss = 0u; pskip_skipped = 0; /* PSKIP: rollback reset */
             memcpy(recent, ctx->snap_recent, sizeof recent);
             memcpy(recsnap, ctx->snap_recsnap, sizeof recsnap);
             desert_eval = 0; desert_dense = 0;
