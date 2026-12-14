@@ -138,9 +138,13 @@ static void test_b64_scope(void)
  * PDISC re-pin: AUTO mirror (pool-like content: hit8 0.99,
  * distinct 23) fires on the e05 legs feeding cls9 geometry,
  * e09 out 988276 -> 934405 (smaller, still < Apple 1015548);
- * =0 reproduces the old pin exactly (lane REPORT). */
-#define PIN_T1_E09_LEN 934405u
-#define PIN_T1_E09_FNV 0xddac9f6722d9f130ull
+ * =0 reproduces the old pin exactly (lane REPORT).
+ * P9CHUNKFLIP re-pin: e09 primed AUTO mirror fires on the
+ * pool-like primed legs, e09 out 934405 -> 621058 (smaller,
+ * still < Apple 1015548); MIRROR9_CHUNK=0 reproduces the old
+ * pin exactly (lane REPORT). */
+#define PIN_T1_E09_LEN 621058u
+#define PIN_T1_E09_FNV 0x0310b88929a2c661ull
 #define PIN_T2_E05_LEN 35u
 #define PIN_T2_E05_FNV 0x8a74d59de6048644ull
 
