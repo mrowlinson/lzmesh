@@ -1,142 +1,125 @@
-# w16cap — MT worker hard cap 8 -> 16 (Q-PERFMT2-W16)
+# ramclamp opt-in (Q-RAM-R3-WORKCLAMP revised) — DONE
 
-Lane: `w16cap`, branch `lanes/w16cap`, base `6a3d1b18a` (`lanes/exact47`).
-Owner decision Q-PERFMT2-W16 (Recommended YES): raise the MT worker HARD
-CAP from 8 to 16. Default policy UNCHANGED: `max_workers=0` still selects
-`min(8, perf-core count)`. Encoded bytes unchanged for every
-input/level/worker count (encoding is worker-invariant; gate below).
+Branch `lanes/ramclamp-optin`, tip `6a3d1b18a` (`lanes/exact47`).
+Verdict: DONE — implemented and proven by the gates below.
+Original `lanes/ramWorkClamp` untouched at `65c617da7`. Local commit only, no push.
 
-Verdict: DONE (implemented and proven). One process deviation, forced by
-the sandbox and disclosed first:
+## 1. Rebase result
 
-- The brief build path `BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/build`
-  is not writable from this sandboxed session: `cc` failed with
-  `Operation not permitted` creating the `.o` there, a direct `touch`
-  probe and a symlink-through-`$TMPDIR` probe were both denied the same
-  way, and an escalated retry was refused (approval prompts disabled).
-  The gate was therefore run with
-  `BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/tmp-api-tmp/build`
-  (still under the brief scratch root
-  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/`, `TMPDIR` as
-  briefed, clean env `-u LZMESH_MT_WORKERS -u LZMESH_MT_WORK_BUDGET`).
-  `port/Makefile` in-tree artifacts are gitignored and were removed
-  after the run (`git status` shows only the files below).
+`65c617da7` rebased onto `6a3d1b18a` → `41973159d`
+(3 files: `port/include/lzmesh.h`, `port/src/lzmesh_enc.c`,
+`port/tests/unit/test_ramworkclamp.c`; no REPORT.md diff in that commit).
 
-## Design: two caps that used to be one macro
+Conflicts (2):
 
-`LZMESH_MT_WORKERS_MAX` carried both meanings at 8. Raising it alone would
-have silently raised the default policy to 16, so the sites split:
+- `REPORT.md` — content conflict (branch report vs tip report).
+  Resolved `--ours` (tip): the branch report is superseded by this file.
+- `port/src/lzmesh_enc.c` — one insert/insert conflict after
+  `lzmesh_mt_chunk_min_for` (tip added `lzmesh_mt_slots_divisor`
+  RAMSTAGERING; branch added the RAMWORKCLAMP block at the same anchor).
+  Resolved by keeping both blocks verbatim.
 
-- Hard cap: `LZMESH_MT_WORKERS_MAX` 8u -> 16u. Explicit `max_workers`,
-  the `LZMESH_MT_WORKERS` env clamp, pool/job arrays, and every
-  `min(value, MAX)` clamp follow the single macro.
-- Default policy: new `LZMESH_MT_WORKERS_DEFAULT_MAX` = 8u, used exactly
-  where `max_workers=0` (or the legacy entry) selects workers:
-  `lzmesh_mt_perf_workers()` (pool thread count, fxfar scan width,
-  query-mirror pool clamp), the `lzm_eff_workers` default branch, and
-  the `workers_cap` the public wrappers pass to dispatch for
-  `max_workers=0` (was `-1` = uncapped; now the default macro) and for
-  legacy `lzmesh_encode` (was `-1`). Pre-change outcomes are preserved
-  for every env value: e.g. legacy with env=16 was clamped to 8 by the
-  old MAX and is now capped to 8 by DEFAULT_MAX; env unset was 8 and
-  stays 8 (budget clamp still applies last in both derivations).
-- `lzm_eff_workers` explicit branch no longer applies the perf-pool
-  clamp: dispatch (`lzmesh_encode_dispatch_inner`) never pool-clamped,
-  and the query comment requires an exact mirror. The transient-budget
-  clamp (`LZMESH_MT_TRANSIENT_BUDGET` / est) is unchanged and still
-  bounds simultaneous per-worker workspace for explicit caps. Keeping
-  the pool clamp would have made `max_workers=16` unobservable on any
-  machine with <=8 perf cores (this machine reports
-  `hw.perflevel1.physicalcpu`=12, `hw.ncpu`=18, perflevel1count absent).
+Auto-merged at rebase: header budget paragraph, encoder doc hunk,
+dispatch clamp hunk (final-tail site), `lzm_eff_workers` hunk, new test file.
 
-## Sites changed (post-edit line numbers)
+Step-2 adaptations on top of the auto-merge (clamp logic preserved:
+same `lzm_build_bound` model, min semantics, stitch/whole untouched):
 
-`port/src/lzmesh_enc.c`:
+- Dispatch: tip `lzmesh_encode_dispatch_inner` grew FXLARGE/cls10/cls9
+  chunked legs between the sizing guard and the old final-tail site, all
+  deriving workers from `workers`. The clamp therefore moved to
+  immediately after the tip sizing guard, with the pre-clamp count saved
+  in `workers_stitch` for the two stitch calls — stitch keeps the exact
+  tip guard-clamped count, every chunked leg inherits the clamp.
+- `lzm_eff_workers`: the branch had replaced the tip 1GiB sizing guard
+  with the budget cap. That replacement was undone — tip guard restored
+  verbatim, budget cap applied as an additional min — because with the
+  replacement, env-unset would diverge from tip at geometries where the
+  guard binds (e.g. 4MiB chunk: guard caps at 6).
 
-- `:655` `LZMESH_MT_WORKERS_MAX 8u` -> `16u` (hard cap, single macro).
-- `:656` new `LZMESH_MT_WORKERS_DEFAULT_MAX 8u` (default policy).
-- `:3300` env doc: `LZMESH_MT_WORKERS=<n> (clamped 1..8)` -> `1..16`.
-- `:3772-3773` `lzmesh_mt_perf_workers()` clamp -> `DEFAULT_MAX`
-  (default-policy site; pool size and fxfar behaviour unchanged).
-- `:4581-4583` fxfar `segs[8]/th[8]/spawned[8]` -> `[LZMESH_MT_WORKERS_MAX]`.
-- `:4596-4597` fxfar `if (workers > 8) workers = 8;` -> MAX clamp
-  (workers still come from `lzmesh_mt_perf_workers()`, so <=8 here).
-- `:5356-5360` dispatch comment: `workers_cap<0` semantics + wrappers
-  passing DEFAULT_MAX for `max_workers=0` / legacy.
-- `:6117-6119` (`lzm_eff_workers` base: env-or-MAX; macro now 16),
-  `:6125-6126` explicit cap vs MAX (16), `:6128-6132` explicit branch
-  keeps budget clamp only, `:6135-6136` default branch clamps to
-  DEFAULT_MAX then perf pool, `:6144` budget fallback stays MAX.
-- `:6334` `lzmesh_encode_ex`: `max_workers==0` cap `-1` -> DEFAULT_MAX.
-- `:6376` `lzmesh_encode_strict`: same.
-- `:6885` legacy `lzmesh_encode`: dispatch cap `-1` -> DEFAULT_MAX.
-- No-text-change followers of the macro: pool arrays `:3706`, `:3722`;
-  dispatch env clamp `:5546-5548` and budget fallback `:5562`;
-  r11 arrays/clamp `:34877-34879`, `:35268-35269`, `:35633-35637`.
+## 2. Final env semantics (opt-in only)
 
-`port/include/lzmesh.h`:
+`LZMESH_MT_WORK_BUDGET` positive integer = MiB of modeled transient
+budget → clamp applies. Unset, empty, `0`, or unparseable (including
+ERANGE overflow) = NO clamp, behavior identical to tip in every path.
+No env combination enables the clamp by default. The old branch
+mechanism (unset = 64MiB default, `=0` disables, value in bytes) is
+removed entirely (`LZMESH_MT_WORK_BUDGET_DEF` gone); parsing reuses the
+sibling `lzmesh_mt_env_u64` helper (unset/empty/invalid/ERANGE all read 0).
 
-- `:207` default text kept verbatim:
-  `effective workers = min(8, machine perf-core count)`.
-- `:211` `values >8 are clamped to 8` replaced: explicit values above
-  16 clamp to 16 (hard cap); explicit values up to 16 honoured as the
-  scheduling cap, still subject to `LZMESH_MT_WORKERS` and the
-  transient budget; query-variance sentence updated to match.
+When opted in: effective chunked workers =
+min(requested/default/ex-cap/pool, tip sizing guard,
+floor(budget / per-worker build bound)), floored at 1.
+Per-worker bound = `lzm_build_bound(chunk, prime_cap, level)` at geo
+chunk 2MiB / prime 2MiB (8–64MiB shapes): e01 34,603,008 B (33.0MiB, h6
+slot term dominates), e05 33,161,216 B (31.6MiB), e09 20,255,868 B
+(19.3MiB). Env=64 therefore caps workers at e01 1 / e05 2 / e09 3.
+(Note: the original branch's "2/5/3" came from the pre-tip bound model;
+numbers above are the tip model's.)
 
-Sweep method: `grep -rn` over `port/src port/include port/tests` for
-`MT_WORKERS_MAX`, `workers > 8`, `> 8`, `min(8`, `1..8`, `[8]`,
-`workers_cap`, `nworkers`. Only the sites above are worker caps; all
-other hits are shifts/Huffman lane arrays. `port_cli.c` and
-`lzmesh_dec.c` have no worker-cap sites.
+Gating sites:
 
-## Tests (`port/tests/unit/test_api_contract.c`)
+| Site | Location |
+|---|---|
+| Env parse (MiB, 0 = no clamp) | `port/src/lzmesh_enc.c:3465` `lzmesh_mt_work_budget` |
+| Budget → worker cap (0 ⇒ `WORKERS_MAX`) | `port/src/lzmesh_enc.c:3475` `lzmesh_mt_budget_capw` |
+| Dispatch clamp + stitch save | `port/src/lzmesh_enc.c:5629` (`workers_stitch`), `:5631` clamp |
+| Stitch legs keep tip count | `port/src/lzmesh_enc.c:5884`, `:5901` (`workers_stitch`) |
+| Query mirror (tip guard `:6200`, then budget min) | `port/src/lzmesh_enc.c:6211` `lzm_eff_workers` |
+| Hook list doc | `port/src/lzmesh_enc.c:3303` |
+| Public semantics doc | `port/include/lzmesh.h:223` |
 
-- (clamp pin moved) `:208-212`: `qw16 >= qw8` per level and
-  `scratch_size_ex(16MiB, lv, 100) == qw16` (was `== qw8`).
-- (a) honoured `:228`: env-unset leg at 32MiB E01 (chunked >=16MiB
-  shape; transient budget admits >8 workers there on any machine):
-  `q16 > q8` — measured q16=469738920 > q8=325748882; plus
-  `q100 == q16` (hard-cap clamp).
-- (c) default `:230-231` (same leg): `q0 <= q8` and `q0 < q16`.
-- (b) bytes identical `:333`: `t_encode_ex_workers` worker list
-  `{0,1,2,8,100}` -> `{0,1,2,8,16,100}`; each compared byte-for-byte
-  (`memcmp`, equal length) against the `lzmesh_encode` reference at
-  n=9000001, levels E01/E05 — so bytes at 8 and at 16 are identical.
+## 3. Test adaptation (`port/tests/unit/test_ramworkclamp.c`, 54 checks)
 
-## Gate results (exact numbers)
+- Env-unset dispatch: legacy + encode_ex w0/w1/w2/w8 byte-identical to
+  the env-unset w8 reference at e01/e05/e09 (16MiB chunked pattern);
+  query pins unset == empty == `0` == garbage == overflow value.
+- Env=64: legacy + ex w8 byte-identical, deterministic on repeat;
+  query equals the env-unset query at the model cap (w1/w2/w3 per
+  level) and is strictly below the env-unset w8 query. Env=1 query
+  equals w1. (At 16MiB the e01/e05 bounds sit on whole-bound plateaus
+  at/below their caps, so equality there pins cap ≤ model jointly with
+  env=1/w1 and the strict w8 drop; e09's w3 value is distinct.)
+- Roundtrip: decode == source in both modes (unset and env=64), all levels.
+- e00 query unaffected; periodic stitch-route and small whole-route
+  bytes identical clamp off vs on.
 
-Command (clean env, scratch TMPDIR; see deviation note for BUILDDIR):
+## 4. Gates (exact numbers)
 
-```
-TMPDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/tmp-api-tmp \
-env -u LZMESH_MT_WORKERS -u LZMESH_MT_WORK_BUDGET \
-make test BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/tmp-api-tmp/build
-```
+Build note: the instructed `BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramclamp/build`
+is sandbox-write-denied (EPERM; escalation unavailable with approval
+prompts off), so builds used the same scratch tree's TMPDIR:
+`BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/ramclamp/tmp-api-tmp/build`
+(TMPDIR as instructed). Port unit suite builds in-tree per its Makefile.
 
-- Exit 0, `ROOT-TEST-GREEN`.
-- Unit suite: 76 `test_*.c` binaries built and run under the
-  Makefile `set -e` loop (any nonzero binary fails the gate).
-  Case-insensitive summary sum over the log:
-  13 summary lines, pass=1103 fail=0.
-- `api_contract: 247 pass 0 fail` (includes the new w16 pins above).
-- CLI smoke: 10/10 `PASS cli` lines (e00/e01/e05/e09, determinism,
-  garbage x4, empty-enc).
-- Warnings: 1, pre-existing in untouched
-  `port/tests/unit/test_wa104_xqual.c:265` (unused function
-  `test_pin_eq`). No warnings in the changed files.
-- Log `FAIL` grep hits (5) are 4 expected `XFAIL` lines plus one
-  `0 FAIL` summary; true failures 0.
+- `make test` clean-env (`env -u LZMESH_MT_WORK_BUDGET`): rc 0,
+  `ROOT-TEST-GREEN`, 2503 PASS lines, 0 FAIL lines;
+  `ramworkclamp: 54 pass 0 fail` inside the suite.
+  One pre-existing warning in untouched `test_wa104_xqual.c`.
+- Clamp test alone under external `LZMESH_MT_WORK_BUDGET=64`: 54 pass 0 fail, rc 0.
+- Independent tip comparison (tip `6a3d1b18a` sources built in scratch,
+  same 16MiB pattern, encode_ex w8; probe `probe2`):
 
-Probe (throwaway `probe_w16.c` in scratch TMPDIR, linked to the built
-lib; n in {9,16,32,64}MiB x lv {E01,E05,E09} x w {0,1,8,16,100},
-default geometry and forced `LZMESH_MT_CHUNK=2097152`, 48 rows):
+| Shape | len (both modes) | FNV-1a (both modes) | q8 tip = new-unset = new-env0 | q8 new env=64 |
+|---|---|---|---|---|
+| e00 | 16278348 | `07fda0ed778034c4` | 18092880 | 18092880 |
+| e01 | 12610201 | `50c951c2c314b1da` | 307988215 | 159262706 (= unset w1) |
+| e05 | 12610201 | `50c951c2c314b1da` | 298222433 | 194876810 (= unset w2 plateau) |
+| e09 | 12611132 | `2e1460a8adb395a6` | 298222433 | 124585312 (= unset w3) |
+| periodic e05 | 35 | `faa7e8dd1b7857dd` | 298222433 (shape query) | 194876810 (query is content-free; bytes identical) |
 
-- Pre-change: w0 == w8 == w16 == w100 at every row (cap 8).
-- Post-change: w0 and w8 values byte-identical to pre-change at every
-  row (default policy and explicit-8 unchanged). w16 exceeds w8 where
-  the budget admits >8 workers, e.g. 32MiB default geometry:
-  E01 469738920 > 325748882, E05 455244494 > 397923067,
-  E09 455244494 > 316334797; w100 == w16 at every row.
+  `diff` tip vs new-unset output: identical. `diff` tip vs new env=0:
+  identical. Env=64 bytes identical on every shape above, queries
+  clamped exactly per model caps 1/2/3.
 
-Commit: `w16cap hard cap 16 Q-PERFMT2-W16 default policy unchanged`
-on `lanes/w16cap`, local only, not pushed.
+Not run in this lane (not an instructed gate): census2 / perf ABBA —
+the original branch's numbers belonged to the default-on clamp on the
+old base and are not claimed here.
+
+## 5. Files
+
+- `port/src/lzmesh_enc.c` — opt-in parser/cap, dispatch clamp +
+  `workers_stitch`, query guard+budget min, docs.
+- `port/include/lzmesh.h` — final env semantics paragraph.
+- `port/tests/unit/test_ramworkclamp.c` — inverted contract above.
+- `REPORT.md` — this file.

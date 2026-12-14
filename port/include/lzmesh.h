@@ -224,7 +224,18 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
  *   with NULL or undersized scratch it allocates internally.
  *   Output bytes are identical in every case, and identical across
  *   max_workers values (workers cap scheduling only, never chunk
- *   geometry or parse). dst-capacity and level-rejection rules are
+ *   geometry or parse). Opt-in only: when env
+ *   LZMESH_MT_WORK_BUDGET is set to a positive integer, read as
+ *   MiB of modeled transient budget (deterministic in input
+ *   size/level/geometry; the stitch and whole-stream paths are
+ *   not capped), chunked-path effective workers are further
+ *   capped at floor(budget / per-worker build bound), floored
+ *   at 1, so an explicit max_workers is a request the budget can
+ *   only lower (the query mirrors the env). Unset, empty, 0, or
+ *   unparseable values mean no budget clamp: worker choice and
+ *   the query are exactly the default policy above. No env
+ *   combination enables the clamp by default. dst-capacity and
+ *   level-rejection rules are
  *   exactly as for lzmesh_encode. Scratch bytes are unspecified on
  *   return and the block may be reused immediately (no library
  *   pointers into it survive the call). Concurrent calls with
