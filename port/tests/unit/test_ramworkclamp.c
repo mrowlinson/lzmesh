@@ -16,11 +16,16 @@
  *   - repeat env=64 encodes are deterministic;
  *   - query: unset == empty == "0" == garbage == overflow value
  *     (the no-clamp tip choice, byte-for-byte the same bound);
- *   - query: env=64 equals the env-unset query at the model cap
- *     max_workers (e01 1, e05 2, e09 3: floor(64MiB /
+ *   - query under opt-in (F3, opus R7): at the geo chunk both
+ *     chunked and stitch routes are possible for the shape
+ *     class, so the bound is the max of the budgeted chunked
+ *     term and the stitch term at the guard-only pre-budget
+ *     count; env=64 and env=1 therefore sit between the
+ *     model-cap bound (e01 1, e05 2, e09 3: floor(64MiB /
  *     lzm_build_bound(2MiB chunk, 2MiB prime)) with tip bounds
- *     34,603,008 / 33,161,216 / 20,255,868) and is strictly below
- *     the env-unset w8 bound; env=1 equals the w1 query;
+ *     34,603,008 / 33,161,216 / 20,255,868) and the env-unset
+ *     w8 bound, inclusive, and env=1 equals env=64 (the stitch
+ *     term dominates both at this shape);
  *   - e00 query is unaffected in both modes (alloc-free builds);
  *   - stitch-routed (periodic) and small whole-stream inputs are
  *     untouched: identical bytes with the clamp on/off.
@@ -140,27 +145,50 @@ int main(void) {
         size_t qbad = lzmesh_encode_scratch_size_ex(NBYTES, lv, 8u);
         set_budget("999999999999999999999");
         size_t qovf = lzmesh_encode_scratch_size_ex(NBYTES, lv, 8u);
-        snprintf(name, sizeof name, "query unset==empty==0==bad==ovf lv=0x%X",
+        /* F6: sign/whitespace/suffix spellings read as unset too
+         * (leading-char digit check in lzmesh_mt_work_budget). */
+        set_budget("-1");
+        size_t qneg = lzmesh_encode_scratch_size_ex(NBYTES, lv, 8u);
+        set_budget("+5");
+        size_t qplus = lzmesh_encode_scratch_size_ex(NBYTES, lv, 8u);
+        set_budget(" 5");
+        size_t qspace = lzmesh_encode_scratch_size_ex(NBYTES, lv, 8u);
+        set_budget("5M");
+        size_t q5m = lzmesh_encode_scratch_size_ex(NBYTES, lv, 8u);
+        set_budget("0x40");
+        size_t qhex = lzmesh_encode_scratch_size_ex(NBYTES, lv, 8u);
+        snprintf(name, sizeof name,
+                 "query unset==empty==0==bad==ovf==neg==plus==space==5M==hex lv=0x%X",
                  (unsigned)lv);
         if (qunset > 0 && qempty == qunset && qzero == qunset
-            && qbad == qunset && qovf == qunset) t_pass(name);
+            && qbad == qunset && qovf == qunset && qneg == qunset
+            && qplus == qunset && qspace == qunset && q5m == qunset
+            && qhex == qunset) t_pass(name);
         else t_fail(name, "no-clamp env variants diverged");
-        /* env=64 clamps to the model cap; strictly below w8 tip */
+        /* env=64: query = max(budgeted chunked term, stitch term
+         * at the guard-only count) (F3: both routes possible at
+         * the geo chunk), so it lies between the model-cap bound
+         * and the env-unset w8 bound, inclusive. The strict
+         * q64<qunset / q64==qcap equalities pre-F3 encoded the
+         * undersized-stitch mirror and are replaced by these
+         * inequalities (see REPORT.md). */
         set_budget("64");
         size_t q64 = lzmesh_encode_scratch_size_ex(NBYTES, lv, 8u);
-        snprintf(name, sizeof name, "query env64==unset w%u lv=0x%X",
+        snprintf(name, sizeof name, "query env64>=unset w%u lv=0x%X",
                  cap, (unsigned)lv);
-        if (q64 == qcap && qcap > 0) t_pass(name);
-        else t_fail(name, "env64 bound != model-cap bound");
-        snprintf(name, sizeof name, "query env64<unset w8 lv=0x%X", (unsigned)lv);
-        if (q64 < qunset) t_pass(name);
-        else t_fail(name, "env64 bound not below tip bound");
-        /* env=1 clamps to 1 worker */
+        if (q64 >= qcap && qcap > 0) t_pass(name);
+        else t_fail(name, "env64 bound below model-cap bound");
+        snprintf(name, sizeof name, "query env64<=unset w8 lv=0x%X", (unsigned)lv);
+        if (q64 <= qunset) t_pass(name);
+        else t_fail(name, "env64 bound above tip bound");
+        /* env=1: budgeted terms drop further but the stitch
+         * guard term is budget-independent and dominates at
+         * this shape, so q1 == q64 (and >= the w1 bound). */
         set_budget("1");
         size_t q1 = lzmesh_encode_scratch_size_ex(NBYTES, lv, 8u);
-        snprintf(name, sizeof name, "query env1==unset w1 lv=0x%X", (unsigned)lv);
-        if (q1 == qw1 && qw1 > 0) t_pass(name);
-        else t_fail(name, "env1 bound != w1 bound");
+        snprintf(name, sizeof name, "query env1==env64 lv=0x%X", (unsigned)lv);
+        if (q1 == q64 && q1 >= qw1 && qw1 > 0) t_pass(name);
+        else t_fail(name, "env1 bound != env64 bound");
         set_budget(NULL);
     }
 
