@@ -3380,10 +3380,15 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *                          by LZMESH_MT_MIRROR9_LAZY /
  *                          LZMESH_MIRROR9_LAZY*, see the PMIRROR
  *                          block at lzmesh_mirror_parse_L5)
- *   LZMESH_MT_MIRROR9_CHUNK=<n> nonzero forces the mirror parse
- *                          (is9=1, lazy-1 on) on e09 primed chunk
- *                          legs (prime>0 / non-first chunks; default
- *                          off, independent of LZMESH_MT_MIRROR9 and
+ *   LZMESH_MT_MIRROR9_CHUNK=<n> e09 primed chunk legs (prime>0 /
+ *                          non-first chunks, is9=1, lazy-1 on)
+ *                          mirror parse selection:
+ *                          unset/empty/unparseable = AUTO (PDISC
+ *                          discriminator on the virtual primed
+ *                          buffer decides per chunk build,
+ *                          default), nonzero = force mirror,
+ *                          0 = force stock; independent of
+ *                          LZMESH_MT_MIRROR9 and
  *                          LZMESH_MT_MIRROR_CHUNK; virtual primed
  *                          buffer with pmchunk sparse seeding, see
  *                          PMIRROR) */
@@ -9043,6 +9048,32 @@ static unsigned lzmesh_u19_runs(const uint8_t *src, size_t size, unsigned *minr)
     return k;
 }
 
+/* Capped run count: identical to lzmesh_u19_runs when the true
+ * count is below cap; stops at cap otherwise (min(true,cap) for
+ * cap>=1; 0 for cap==0 or the same NULL/empty/oversize guards).
+ * Callers that only test against thresholds <= cap-1 (the u30
+ * FIX32-D38 veto range and the u30/u32 rep floors: kk in
+ * [2,21845]) get identical verdicts without a whole-input byte
+ * scan on run-dense shapes. Run-stepping via lzmesh_run_end
+ * keeps long-run inputs at word speed. Exact-count callers
+ * (minr outs, emit re-derives) keep lzmesh_u19_runs. */
+static unsigned lzmesh_u19_runs_capped(const uint8_t *src, size_t size,
+                                       unsigned cap) {
+    size_t i = 0u;
+    unsigned k = 0u;
+    if (src == NULL || size == 0u || cap == 0u)
+        return 0u;
+    if (size > (size_t)LZMESH_U1_DS_MAX)
+        return 0u; /* >MAX rejects, mirroring lzmesh_u19_runs */
+    while (i < size) {
+        k++;
+        if (k >= cap)
+            return k;
+        i = lzmesh_run_end(src, i + 1u, size, src[i]);
+    }
+    return k;
+}
+
 /* P4-N3: fail-fast gate for the (k>=2 && mn>=RMIN) run-split predicate.
  * Returns 1 with out k/mn filled EXACT (the values u19_runs would return)
  * iff kk>=2 && mn>=RMIN; else 0 (outs untouched, may be NULL).
@@ -11531,7 +11562,7 @@ static int lzmesh_u30_want(const uint8_t *src, size_t size, int level,
      * wins (5@6 vs 5@1) and general == U30 == oracle, guard inert.
      * Falls through to u37 general, oracle-identical on orig/MIN. */
     {
-        unsigned kk32 = lzmesh_u19_runs(src, size, NULL);
+        unsigned kk32 = lzmesh_u19_runs_capped(src, size, 21846u);
         if (kk32 >= 3u && kk32 <= 21845u) {
             size_t *buf32 = (size_t *)malloc((size_t)kk32 * sizeof *buf32);
             if (buf32 != NULL) {
@@ -11575,7 +11606,7 @@ static int lzmesh_u30_want(const uint8_t *src, size_t size, int level,
         size_t *buf;
         unsigned kk, nl, t, nb, mnl;
         size_t pos, q;
-        kk = lzmesh_u19_runs(src, size, NULL);
+        kk = lzmesh_u19_runs_capped(src, size, 21846u);
         if (kk < 2u || kk > 21845u)
             return 0;
         buf = (size_t *)malloc((size_t)kk * sizeof *buf);
@@ -11891,7 +11922,7 @@ static int lzmesh_u32_want(const uint8_t *src, size_t size, int level,
         size_t *buf;
         unsigned kk, nl, t, nb, mnl;
         size_t pos, q;
-        kk = lzmesh_u19_runs(src, size, NULL);
+        kk = lzmesh_u19_runs_capped(src, size, 21846u);
         if (kk < 2u || kk > 21845u)
             return 0;
         buf = (size_t *)malloc((size_t)kk * sizeof *buf);
@@ -39513,7 +39544,10 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
  * unparseable = AUTO discriminator on the virtual buffer,
  * nonzero = force, 0 = force stock); e09 primed legs are gated
  * by LZMESH_MT_MIRROR9_CHUNK (PE9CHUNK: same virtual primed parse
- * with is9=1 tuning + lazy-1; see lzmesh_u37_build): the parse runs
+ * with is9=1 tuning + lazy-1; P9CHUNKFLIP: unset/empty/
+ * unparseable = AUTO discriminator on the virtual buffer,
+ * nonzero = force, 0 = force stock; see lzmesh_u37_build): the
+ * parse runs
  * on the virtual [src-prime, size+prime) buffer starting at
  * prime+1 exactly like stock primed parse_L5 (chunk byte0
  * store-analog insert, tokens chunk-relative, recents init).
@@ -40380,8 +40414,10 @@ static int lzmesh_mirror_auto_want(const uint8_t *src, size_t size) {
 }
 
 /* Mirror-knob selection (LZMESH_MT_MIRROR whole route e05,
- * LZMESH_MT_MIRROR_CHUNK primed chunk legs, LZMESH_MT_MIRROR9 whole
- * route e09 -- P9FLIP): 0 = force stock, 1 = force mirror,
+ * LZMESH_MT_MIRROR_CHUNK primed chunk legs e05,
+ * LZMESH_MT_MIRROR9 whole route e09 -- P9FLIP,
+ * LZMESH_MT_MIRROR9_CHUNK primed chunk legs e09 -- P9CHUNKFLIP):
+ * 0 = force stock, 1 = force mirror,
  * 2 = AUTO (discriminator). Unset/empty/unparseable = AUTO. Parse
  * rules mirror lzmesh_mt_env_u64 exactly (strtoull base 10, whole
  * string, ERANGE = unparseable); presence is tested directly
@@ -40405,6 +40441,10 @@ static int lzmesh_mt_mirror_mode(void) {
 
 static int lzmesh_mt_mirror_chunk_mode(void) {
     return lzmesh_mt_env_mirror_mode("LZMESH_MT_MIRROR_CHUNK");
+}
+
+static int lzmesh_mt_mirror9_chunk_mode(void) {
+    return lzmesh_mt_env_mirror_mode("LZMESH_MT_MIRROR9_CHUNK");
 }
 
 static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
@@ -40485,10 +40525,18 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * mirror_toks feed the stock tail with forced framing primary
      * exactly like e05; the L9 tiled-rollback reparse is gated off
      * under either mirror route below).
-     * PE9CHUNK (P1-A9 completion): e09 primed chunk legs take the
-     * same is9=1 mirror parse on the virtual primed buffer (pmchunk
-     * sparse prime seeding, pe09 tuning defaults) behind the
-     * independent LZMESH_MT_MIRROR9_CHUNK knob (default off). The
+     * PE9CHUNK (P1-A9 completion) / P9CHUNKFLIP (P1-A9 flip
+     * completion): e09 primed chunk legs take the same is9=1
+     * mirror parse on the virtual primed buffer (pmchunk sparse
+     * prime seeding, pe09 tuning defaults; primed legs default
+     * 8B heads, see lzmesh_mirror_parse_L5) behind the independent
+     * LZMESH_MT_MIRROR9_CHUNK selection -- unset/empty/unparseable
+     * = AUTO (default), nonzero = force mirror, 0 = force stock
+     * primed e09 parses. In AUTO the PDISC discriminator runs on
+     * the virtual [src-prime, size+prime) buffer the parse would
+     * consume, exactly like pchunkflip's e05 primed arm (pure
+     * function of virtual bytes + length + prime, hence
+     * worker-invariant). The
      * pe09 keep-best suppression (lzmesh_mt_mirror9_suppress, incl.
      * the FXLARGE job flag and streaming segment candidates) gates
      * this route too, so MIRROR9_CHUNK=1 alone cannot change any
@@ -40507,13 +40555,15 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MT_MIRROR_MIN", 262144u)
         && (mirror_chunk_mode == 1
             || (mirror_chunk_mode == 2 && lzmesh_mirror_auto_want(mt_psrc, mt_psize)))) ? 1 : 0;
+    const int mirror9_chunk_mode = lzmesh_mt_mirror9_chunk_mode(); /* 0 stock, 1 force, 2 auto */
     const int mirror9_on = (level == 9 && !lzmesh_mt_mirror9_suppress
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MT_MIRROR_MIN", 262144u)
         && (((mt_prime == 0u && !lzmesh_mt_nonfirst)
              && (mirror9_mode == 1
                  || (mirror9_mode == 2 && lzmesh_mirror_auto_want(src, size))))
             || ((mt_prime != 0u || lzmesh_mt_nonfirst)
-                && lzmesh_mt_env_u64("LZMESH_MT_MIRROR9_CHUNK") != 0u))) ? 1 : 0; /* PE9CHUNK: primed arm shares the is9 parse + tail gates below */
+                && (mirror9_chunk_mode == 1
+                    || (mirror9_chunk_mode == 2 && lzmesh_mirror_auto_want(mt_psrc, mt_psize)))))) ? 1 : 0; /* PE9CHUNK+P9CHUNKFLIP: primed arm shares the is9 parse + tail gates below */
     const int mirror_on = (mirror5_on || mirror_chunk_on || mirror9_on) ? 1 : 0;
     if (mirror9_on)
         wa_tiled_ncut = 0u; /* PE09: mirror parse records no tiled
@@ -40607,7 +40657,11 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * site in this build -- deterministic reparse, identical tokens.
      * RAM2: the p27 online driver is included (grow-retry inside
      * lzmesh_p27_build_online). */
-    want_p27 = (level == 5 && lzmesh_f1_on()
+    /* pfibemit: mirror builds force want_p27=0 below anyway (single
+     * mirror parse into the stock tail); skip the online/decline
+     * probes whose verdicts are discarded there. Identical
+     * decisions on every route. */
+    want_p27 = (!mirror_on && level == 5 && lzmesh_f1_on()
                 && lzmesh_p27_want_online(src, size));
     if (want_p27 && lzmesh_p27_will_decline(src, size))
         want_p27 = 0; /* PERFP27: proven-decline region; stock fallthrough */
@@ -40753,6 +40807,8 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
          * splits + scoring (0 on unqualified inputs). */
         size_t fx_cuts[LZMESH_FIX3_MAXCUT] = { 0u, 0u, 0u, 0u };
         size_t fx_ncut = 0u;
+        int mirror_forced_ok = 0; /* pfibemit: mirror spend-forced split won */
+        int mirror_pre_tried = 0; /* pfibemit: spend-forced pre-attempt ran */
         if (f1) {
             toks0 = lzmesh_snap_from_flat(toks, ntok, tokcap_cur);
             if (toks0 == NULL) {
@@ -40775,6 +40831,44 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         }
         if (lzmesh_f1_dbg_on())
             lzmesh_wa103_probe(src, size, toks, ntok, "pre");
+        /* pfibemit: h3_term (pure read of pristine toks) hoisted
+         * above the fx scans so the mirror spend-forced pre-attempt
+         * can run before them; identical values either way. */
+        lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
+        if (mirror_on
+            && lzmesh_mirror_env_u("LZMESH_MIRROR_FRAME", 0u) == 0u) {
+            /* pfibemit: mirror spend-forced framing pre-attempt (the
+             * PMIRROR primary arm below, hoisted above the fx scans):
+             * when it wins, the fx content-cut scans are dead (fx_cuts
+             * reach only the h3_split backup and the gated-off
+             * fixpoint scorers; the S2/rawflags scorers below do not
+             * consume fx_cuts), so the scans are skipped. wa103 then
+             * keeps its desert value (the fx4kb leg that can raise it
+             * is scan-side): the only gate that reads it under mirror
+             * is S2 entry, which can then only widen to emit
+             * min(C1,C2) -- never larger. Decline falls through to
+             * the scans + backup exactly as before (single attempt;
+             * the arm below is gated by !mirror_pre_tried). */
+            size_t spcap = size / 16384u + 16u;
+            size_t *spcuts = (size_t *)malloc(spcap * sizeof *spcuts);
+            mirror_pre_tried = 1;
+            if (spcuts != NULL) {
+                size_t spnc = lzmesh_spend_cuts(toks, ntok, size,
+                                                spcuts, spcap);
+                if (spnc != (size_t)-1 && spnc <= 8192u) {
+                    wa_tiled_ncut = spnc;
+                    memcpy(wa_tiled_cuts, spcuts, spnc * sizeof *spcuts);
+                    memcpy(wa_tiled_fire, spcuts, spnc * sizeof *spcuts);
+                    h3n = lzmesh_wa_forced_split(toks, h3nr, h3tr, size,
+                                                 level, &h3b);
+                    wa_tiled_ncut = 0u;
+                }
+                free(spcuts);
+            }
+            if (h3n != 0u)
+                mirror_forced_ok = 1;
+        }
+        if (!mirror_forced_ok) {
         /* exactall-wraw3: H3 fx_cuts site-B level-scoped fx ON at
          * L5 only (was L1/L5/L9 stock; L1/L9 fxoff per wraw2 bisect
          * at the wa_tiled_on decl). */
@@ -40829,13 +40923,14 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
             }
             fx_ncut = w;
         }
+        } /* pfibemit: fx scans ran (stock path or mirror decline) */
         if (lzmesh_f1_dbg_on())
             LZMESH_TRACE(stderr,
                     "F1DBG fix3 ncut=%u c0=%u c1=%u c2=%u c3=%u\n",
                     (unsigned)fx_ncut, (unsigned)fx_cuts[0],
                     (unsigned)fx_cuts[1], (unsigned)fx_cuts[2],
                     (unsigned)fx_cuts[3]);
-        lzmesh_h3_term(toks, ntok, size, &h3nr, &h3tr);
+        /* pfibemit: lzmesh_h3_term hoisted above the fx scans. */
         if (lzmesh_f1_dbg_on()) {
             size_t d;
             LZMESH_TRACE(stderr, "F1DBG ntok=%u nreal=%u tr=%u\n",
@@ -40867,10 +40962,16 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
                 wa_tiled_ncut++;
             }
         }
-        h3n = ((mt_prime == 0u) && lzmesh_wa_tiled_on(level) && wa_tiled_ncut > 0u)
-            ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, level, &h3b)
-            : 0u;
-        if (h3n == 0u && mirror_on
+        /* pfibemit: skip when the hoisted mirror pre-attempt already
+         * produced framing (h3n!=0): this ternary assigns h3n
+         * unconditionally and would clobber it back to 0. On every
+         * path without a pre-attempt win h3n is still 0 here (build
+         * entry), so the guard changes nothing there. */
+        if (h3n == 0u)
+            h3n = ((mt_prime == 0u) && lzmesh_wa_tiled_on(level) && wa_tiled_ncut > 0u)
+                ? lzmesh_wa_forced_split(toks, h3nr, h3tr, size, level, &h3b)
+                : 0u;
+        if (h3n == 0u && mirror_on && !mirror_pre_tried
             && lzmesh_mirror_env_u("LZMESH_MIRROR_FRAME", 0u) == 0u) {
             /* PMIRROR: spend-cut forced framing primary under
              * mirror (the stock split arms decline match-dense
