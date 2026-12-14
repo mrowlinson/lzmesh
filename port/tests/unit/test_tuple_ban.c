@@ -15,6 +15,16 @@
  * ban-off library (verified) — the pin cannot pass vacuously if
  * the suppression regresses. The original six shapes emit no
  * banned tuple even with the ban off (verified, detectors lane).
+ *
+ * Population restriction (opus r6 scoping, parent-verified): this
+ * scanner covers CORE-LEG shapes only (all shapes here are large).
+ * The trivial leg bypasses the suppressor by construction and
+ * Apple itself emits tuple 0100 there (modes word 8, e.g. the
+ * 26-byte Apple-identical EXP_X1_A20_B12 stream pinned in
+ * test_m25_shaper12.c; 0100 trivial-leg ban was reverted on that
+ * evidence). Core-leg and trivial-leg 0100 share the identical
+ * modes word, so streams are indistinguishable by the word alone;
+ * do not feed trivial-leg outputs to this scanner.
  */
 #include <stdint.h>
 #include <stdio.h>
