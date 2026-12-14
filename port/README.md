@@ -59,6 +59,16 @@ this tree; the battery framework below remains the in-tree
 black-box comparator. `make unit` / `make test` green at this tip
 (see `CHANGELOG.md` [1.0.6]).
 
+Mode tuples: the encoder suppresses the three mode tuples absent
+from Apple bed streams (0002/0100/2201, lit/tok/len/dist order) on
+its Huffman-selection paths, so it emits no ours-only mode tuple
+there (footer-scan evidence in the tuplecov REPORT). Trivial-mode
+legs can still emit 0100, which Apple's own encoder also emits on
+the same host (u21 rep-chain shapes), so residual tuple risk there
+equals Apple's own encoder's on the same host. No oldest-OS safety
+claim is made; suppression is compile-time
+(`LZMESH_BAN_OURS_ONLY_TUPLES`, default on), not an environment knob.
+
 Known trade: pool-fragment inputs (many repeated fragments in random
 order) at e05/e09 are routed to whole-stream encoding, because the
 chunked path cannot reach cross-fragment matches and would exceed

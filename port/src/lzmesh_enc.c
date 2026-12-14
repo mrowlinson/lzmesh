@@ -1283,7 +1283,18 @@ static uint32_t lzmesh_u4_modes_pack(unsigned m_tok, unsigned m_len,
  * Measured cost over census2+fresh+holdout2+heldout beds is a
  * handful of bytes (parity2 REPORT). Default ON (tuples disabled);
  * compile with -DLZMESH_BAN_OURS_ONLY_TUPLES=0 to restore the old
- * emission for A/B measurement. mode[] order: lit,tok,len,dist. */
+ * emission for A/B measurement. mode[] order: lit,tok,len,dist.
+ * tuplecov: suppression is applied at the Huffman selection core
+ * and the two no-Huffman finalisations only -- the legs that emit
+ * the bed tuples. The trivial-mode legs (u21/u23/u27/u29/tc/u25/u33
+ * and kin) are NOT suppressed: 0100 is in-domain there by the
+ * mode_trivial rules, but it is not ours-only -- Apple's own
+ * encoder emits modes 0x08 (0100) on u21 rep-chain shapes
+ * (test_m25_shaper12 EXP pins, live Apple length equal), so
+ * suppressing there only exceeds Apple size. Residual tuple risk
+ * on those legs equals Apple's own encoder's on the same host.
+ * No unscanned-shape emission from the other trivial legs was
+ * observed in the tuplecov population (see REPORT). */
 #ifndef LZMESH_BAN_OURS_ONLY_TUPLES
 #define LZMESH_BAN_OURS_ONLY_TUPLES 1
 #endif

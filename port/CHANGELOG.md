@@ -26,6 +26,14 @@ heldout residual bed stands at 14/88 cells (15 at its lane tip),
 worst +240 B. Dual-decode failures are 0 on every bed. See
 `README.md` Correctness gates for the full table.
 
+Mode-tuple note (tuplecov): the three bed-observed ours-only mode
+tuples (0002/0100/2201) are suppressed on Huffman-selection paths
+(compile-time `LZMESH_BAN_OURS_ONLY_TUPLES`, default on; not an
+environment knob). Trivial-mode legs can still emit 0100, which
+Apple's own encoder also emits on the same host (u21 rep-chain
+shapes, modes 0x08 oracle pins), so residual tuple risk there
+equals Apple's own encoder's. No oldest-OS safety claim is made.
+
 ### Byte-exact line: Tier-A 193/240 -> 240/240 (2026-12-09)
 
 Black-box byte-identity program against the recorded Apple
