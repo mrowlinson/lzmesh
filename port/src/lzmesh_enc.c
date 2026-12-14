@@ -2006,7 +2006,8 @@ static uint64_t lzmesh_r11_now_ns(void); /* RAM11 timer (def. r10 sect.) */
 static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                                       const uint8_t *src, size_t n,
                                       int level_bare, size_t chunk,
-                                      size_t chunk0, int workers);
+                                      size_t chunk0, int workers,
+                                      size_t per_hint);
 /* u38 fwd decls (D2-FD5 e01 single-spike new-dist; defined at end). */
 static int lzmesh_u38_want(const uint8_t *src, size_t size, int level);
 static size_t lzmesh_u38_emit(uint8_t *dst, size_t dst_capacity,
@@ -5560,6 +5561,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
     size_t chunk0 = 0u; /* READJ4: e00 stop-aligned first chunk */
     int level_bare, workers;
     int stitch_want = 0; /* RAM11 C2: internal per-class un-route */
+    size_t stitch_per = 0u; /* PPERIOD A4: cls=1 detector period hint */
     int stitch_gcdleg = 0; /* R2-15: stitch_want set by the cls=2 gcd clause */
     size_t prime_all = 0u; /* POOLFRAGXL cls=9 full-prefix prime */
     int route_cls = 0; /* POOLFRAGXL: geometry2 class, dispatch scope */
@@ -5574,6 +5576,28 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
         return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
                                    NULL, level);
     level_bare = lzmesh_u1_strip(level);
+    /* PPERIOD A4 (P=1 degenerate): exact-run shortcut. memcmp is
+     * the is_run predicate (all bytes equal src[0] iff src[1..]==
+     * src[0..n-1]) at NEON speed and exits at the first differing
+     * byte on non-runs. Gates replicate the p11 U9RUN arm exactly
+     * (layout + comp_keep); emit bytes are therefore the stock
+     * whole-stream run bytes at every worker count, and a short
+     * capacity falls through to the stock dispatch below. Skips
+     * the geometry probes + whole-wrapper keep-best legs that
+     * cost ~2x Apple on zeros16. */
+    if ((level_bare == 1 || level_bare == 5 || level_bare == 9)
+        && src_size >= 22u && memcmp(src + 1, src, src_size - 1u) == 0) {
+        uint32_t lenB, modes, bo, fo;
+        if (lzmesh_u9_run_layout(src_size, &lenB, &modes, &bo, &fo)
+            && lzmesh_u7_comp_keep((uint32_t)src_size, fo,
+                                   (size_t)fo + 10u, src_size,
+                                   (uint32_t)src_size, bo, 1u, 1)) {
+            size_t w = lzmesh_u9_run_emit(dst, dst_capacity, src_size,
+                                          src[0]);
+            if (w != 0u)
+                return w;
+        }
+    }
     if (lzmesh_mt_env_u64("LZMESH_MT_DISABLE") != 1u) {
         unsigned long long forced = lzmesh_mt_env_u64("LZMESH_MT_CHUNK");
         if (forced != 0u)
@@ -5646,6 +5670,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                  * p>64 keeps stitch (whole there is a full parse,
                  * stitch ~neutral: per251-16M MT 7.1 vs ST 6.1ms). */
                 if (cls == 1) {
+                    stitch_per = per; /* PPERIOD A4: stitch synth hint */
                     int exact_tiny = per >= 1u && per <= 64u
                         && src_size > per
                         && memcmp(src + per, src, src_size - per) == 0;
@@ -6003,7 +6028,8 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                 size_t sw_g = lzmesh_mt_encode_stitch(tmp_g, tcap_g, src,
                                                       src_size, level_bare,
                                                       chunk, chunk0,
-                                                      workers_stitch);
+                                                      workers_stitch,
+                                                      stitch_per);
                 if (sw_g != 0u && sw_g <= dst_capacity
                     && (ww == 0u || sw_g < ww)) {
                     memcpy(dst, tmp_g, sw_g);
@@ -6020,7 +6046,8 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
         }
         size_t sw = lzmesh_mt_encode_stitch(dst, dst_capacity, src,
                                             src_size, level_bare, chunk,
-                                            chunk0, workers_stitch);
+                                            chunk0, workers_stitch,
+                                            stitch_per);
         if (sw != 0u)
             return sw;
         if (stitch_want
@@ -27321,6 +27348,61 @@ typedef struct {
     uint32_t modes;
 } lzmesh_huf_sel_t;
 
+/* PPERIOD (lane pperiod, perf parity P1-A3): cheap lane-gain
+ * estimate before materializing Huffman codes. Per lane, a 1/16
+ * strided sample of the (already probe-materialized) lane stream
+ * gives a sampled Shannon entropy H (integer log2, x256 fixed
+ * point); estimated Huffman payload is H*n bits (Shannon lower
+ * bound) plus the 65-bit header constant of the S5.5 rollback
+ * rule. When the estimated gain over the RAW lane (8n bits) is
+ * below LZMESH_PP_EST_PERMILLE of the lane size, the lane stays
+ * RAW (mode 0): the exact freq8/package-merge build is skipped
+ * and the existing raw-mode emit path publishes the lane
+ * verbatim — never both. True Huffman gain is <= the Shannon
+ * estimate (redundancy + real header >= 0), so flips cost at
+ * most ~threshold of lane bytes; threshold calibrated on the
+ * census margin distribution (lane REPORT). Lanes < 8192 syms
+ * always build exact (build cost trivial, sample too coarse). */
+#define LZMESH_PP_EST_PERMILLE 5 /* 0.5% of lane bytes */
+static unsigned lzmesh_pp_log2x256(uint32_t x)
+{
+    unsigned fl, frac;
+    uint32_t y;
+    if (x == 0u)
+        return 0u;
+    fl = 31u - (unsigned)__builtin_clz(x);
+    y = (fl < 15u) ? (x << (15u - fl)) : (x >> (fl - 15u));
+    frac = (unsigned)(((uint64_t)(y - 32768u) * 256u) >> 15);
+    return fl * 256u + frac;
+}
+static int lzmesh_pp_lane_est_skip(const uint8_t *sp, size_t n)
+{
+    uint32_t hist[256];
+    size_t m = 0u, i;
+    uint64_t acc = 0u;
+    unsigned lm;
+    uint32_t hx;
+    int64_t gain_x256;
+    if (sp == NULL || n < 8192u || n > 262144u)
+        return 0;
+    memset(hist, 0, sizeof hist);
+    for (i = 0u; i < n; i += 16u) {
+        hist[sp[i]]++;
+        m++;
+    }
+    lm = lzmesh_pp_log2x256((uint32_t)m);
+    for (i = 0u; i < 256u; i++) {
+        uint32_t c = hist[i];
+        if (c != 0u)
+            acc += (uint64_t)c
+                * (uint64_t)(lm - lzmesh_pp_log2x256(c));
+    }
+    hx = (uint32_t)(acc / (uint64_t)m); /* sampled Shannon H, bits x256 */
+    gain_x256 = (int64_t)n * 2048 - (int64_t)hx * (int64_t)n - 65 * 256;
+    return gain_x256 * 1000
+        <= (int64_t)LZMESH_PP_EST_PERMILLE * 2048 * (int64_t)n;
+}
+
 static int lzmesh_huf_select_core(
     const uint8_t *lit, size_t li,
     const uint8_t *tok, size_t ti,
@@ -27379,6 +27461,8 @@ static int lzmesh_huf_select_core(
         }
         if (n <= 10u)
             continue;
+        if (lzmesh_pp_lane_est_skip(sp, n))
+            continue; /* PPERIOD A3: est. gain < threshold -> RAW lane */
         lzmesh_g1_freq8(sp, n, kb_freq[s], kb_cnt8[s]);
         /* PERFHUF: support list (for lanevec + orders) while the
          * freq table is hot. */
@@ -35510,10 +35594,87 @@ static void lzmesh_r10_tile_join(lzmesh_r10_job *job, int workers,
     for (tw = 0; tw < lw->tw && tw < workers && lw->created[tw]; tw++)
         pthread_join(lw->th[tw], NULL);
 }
+/* PPERIOD (lane pperiod, perf parity P1-A4): exact-period closed
+ * form. Candidate period from the existing content-free detector
+ * family (dispatch hint = lzmesh_mt_periodic_p, KMP over the first
+ * 8KiB + sampled verify; fallback = lzmesh_pp_prefix_candidate,
+ * its KMP head alone so partial prefixes are reachable; bounds
+ * P<=8192); exactness is then proven
+ * over the whole input (blockwise memcmp, NEON on arm64; the
+ * first-mismatch block is rescanned scalar). Whole-input case:
+ * the merged stream is the single synthetic token {litrun=P-1
+ * (byte0 is the emit pre-emit lit), mlen=n-P, dist=P, NEW} — the
+ * token the stitch merge produces for an exact-periodic stream
+ * up to the finder's first-take delta (litrun larger by delta>=0,
+ * mlen smaller by delta; both len-escape lengths are monotone in
+ * their values, so emit size never grows vs the finder token).
+ * The token flows through the stitch emit section unchanged
+ * (validation, recents norm, h3_split keep-best, h3_multi), so
+ * framing/block-splitting is exactly stitch framing. Partial
+ * periods (first mismatch M<n with M>=2MiB): the synth token
+ * covers [0,M); the remainder [M,n) is parsed by the stock primed
+ * chunk parse (lzmesh_r10_parse_chunk on a fabricated segment
+ * job, same prime cap as stitch chunks) and appended in global
+ * coordinates exactly like the stitch walk appends chunk toks;
+ * existing trailing-token/validation/recents passes then apply
+ * verbatim. Any failure declines to the stock stitch walk with
+ * bytes unchanged. P<=64 stays with the u12/u18 whole templates
+ * (dispatch exact_tiny leg); P>8192 (per64k/per1m shapes) keeps
+ * stock routes — single-block framing needs fo<=65535 and the
+ * KMP detector bound is 8192. Non-exact/pool-tile shapes (sampled
+ * detector fails or blockwise verify finds an early mismatch)
+ * keep stitch. */
+/* Prefix candidate: KMP minimal period of the first 8KiB window
+ * (the mt_periodic_p head, bounds P<=8192), WITHOUT its sampled
+ * whole-input verify — a periodic-prefix-plus-tail input fails
+ * that sampled verify by construction, yet is exactly the
+ * partial case the handback below handles. Exactness is proven
+ * by lzmesh_pp_first_mismatch over the prefix, never sampled. */
+static size_t lzmesh_pp_prefix_candidate(const uint8_t *src, size_t n)
+{
+    enum { PW = 8192 };
+    size_t pi[PW];
+    size_t w = n < (size_t)PW ? n : (size_t)PW;
+    size_t i;
+    if (src == NULL || w < 2u)
+        return 0u;
+    pi[0] = 0u;
+    for (i = 1u; i < w; i++) {
+        size_t j = pi[i - 1u];
+        while (j > 0u && src[i] != src[j])
+            j = pi[j - 1u];
+        if (src[i] == src[j])
+            j++;
+        pi[i] = j;
+    }
+    return w - pi[w - 1u];
+}
+
+static size_t lzmesh_pp_first_mismatch(const uint8_t *src, size_t n,
+                                       size_t p)
+{
+    size_t off = p;
+    while (off < n) {
+        size_t chunk = n - off;
+        if (chunk > 65536u)
+            chunk = 65536u;
+        if (memcmp(src + off, src + off - p, chunk) != 0) {
+            size_t i;
+            for (i = 0u; i < chunk; i++)
+                if (src[off + i] != src[off + i - p])
+                    return off + i;
+            return off; /* unreachable: memcmp disagreed */
+        }
+        off += chunk;
+    }
+    return n;
+}
+
 static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                                       const uint8_t *src, size_t n,
                                       int level_bare, size_t chunk,
-                                      size_t chunk0, int workers)
+                                      size_t chunk0, int workers,
+                                      size_t per_hint)
 {
     lzmesh_r10_job job;
     lzmesh_u37_tok *merged = NULL;
@@ -35532,6 +35693,7 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
     size_t ci;
     size_t w = 0u;
     int fail = 0;
+    int pp_synth_exact = 0; /* PPERIOD A4: single-tok whole-input synth */
     const int r11_tm = lzmesh_mt_env_u64("LZMESH_R11_TIME") == 1u;
     uint64_t r11_t0 = r11_tm ? lzmesh_r11_now_ns() : 0u;
     uint64_t r11_t1 = 0u, r11_t2 = 0u, r11_t3 = 0u, r11_t4 = 0u, r11_t5 = 0u;
@@ -35542,6 +35704,111 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
         || n > (size_t)LZMESH_U1_DS_MAX
         || (level_bare != 1 && level_bare != 5 && level_bare != 9))
         return 0u;
+    /* PPERIOD A4 synth attempt (see lzmesh_pp_first_mismatch doc):
+     * on success the merged stream is seeded here and control
+     * joins the stock stitch emit section at pp_emit (trailing
+     * token, validation, recents norm, h3_split/h3_multi emit and
+     * cleanup are shared verbatim; job stays zeroed there). */
+    {
+        size_t ppP = per_hint != 0u ? per_hint
+                     : lzmesh_pp_prefix_candidate(src, n);
+        if (ppP >= 65u && ppP <= 8192u && n > ppP + 2u) {
+            size_t ppM = lzmesh_pp_first_mismatch(src, n, ppP);
+            int pp_build = (ppM == n)
+                || (ppM >= (size_t)(2u << 20) && ppM >= ppP * 4u
+                    && n - ppM >= 4096u);
+            if (pp_build) {
+                int pp_ok = 0;
+                if (ppM == n) {
+                    if (lzmesh_toks_ensure(&merged, &merged_cap, 2u, n)) {
+                        lzmesh_r10_rewrite(&merged[0],
+                                           (uint32_t)(ppP - 1u),
+                                           (uint32_t)(n - ppP),
+                                           (uint32_t)ppP, 1u, 0u);
+                        nm = 1u;
+                        cov = n;
+                        pp_synth_exact = 1;
+                        pp_ok = 1;
+                    }
+                } else {
+                    lzmesh_r10_job mj;
+                    memset(&mj, 0, sizeof mj);
+                    mj.src = src;
+                    mj.n = n;
+                    mj.chunk = chunk;
+                    mj.level = level_bare;
+                    mj.workers = workers;
+                    mj.nch = 2u;
+                    mj.chunks = (lzmesh_r10_chunk *)calloc(
+                        2u, sizeof *mj.chunks);
+                    if (mj.chunks != NULL) {
+                        mj.chunks[1].off = ppM;
+                        mj.chunks[1].cl = n - ppM;
+                        if (lzmesh_r10_parse_chunk(&mj, 1u)
+                            && mj.chunks[1].ok) {
+                            const lzmesh_u37_tok *seg = mj.chunks[1].toks;
+                            size_t seg_real = 0u, seg_base = ppM + 1u,
+                                   covc = ppM, j;
+                            uint32_t seg_term = 0u;
+                            lzmesh_h3_term(seg, mj.chunks[1].ntok,
+                                           n - ppM, &seg_real, &seg_term);
+                            (void)seg_term; /* trailing: stock tail tok */
+                            if (seg_real + 2u <= n
+                                && lzmesh_toks_ensure(&merged,
+                                                      &merged_cap,
+                                                      seg_real + 2u, n)) {
+                                lzmesh_r10_rewrite(&merged[0],
+                                                   (uint32_t)(ppP - 1u),
+                                                   (uint32_t)(ppM - ppP),
+                                                   (uint32_t)ppP, 1u, 0u);
+                                nm = 1u;
+                                for (j = 0u; j < seg_real; j++) {
+                                    size_t mstart = seg_base
+                                        + (size_t)tk_litrun(&seg[j]);
+                                    size_t mend = mstart
+                                        + (size_t)tk_mlen(&seg[j]);
+                                    if (mstart < covc || mend > n) {
+                                        nm = 0u;
+                                        break;
+                                    }
+                                    lzmesh_r10_rewrite(
+                                        &merged[nm],
+                                        (uint32_t)(mstart - covc),
+                                        (uint32_t)(mend - mstart),
+                                        tk_dist(&seg[j]),
+                                        tk_is_new(&seg[j]),
+                                        tk_slot(&seg[j]));
+                                    nm++;
+                                    covc = mend;
+                                    seg_base = mend;
+                                }
+                                if (nm != 0u) {
+                                    cov = covc;
+                                    pp_ok = 1;
+                                }
+                            }
+                        }
+                        free(mj.chunks[1].toks);
+                        free(mj.chunks);
+                    }
+                }
+                if (pp_ok) {
+                    memset(&job, 0, sizeof job);
+                    if (r11_tm) {
+                        uint64_t tnow = lzmesh_r11_now_ns();
+                        r11_t1 = tnow;
+                        r11_t2 = tnow;
+                    }
+                    goto pp_emit;
+                }
+                free(merged);
+                merged = NULL;
+                merged_cap = 0u;
+                nm = 0u;
+                cov = 1u;
+            }
+        }
+    }
     memset(&job, 0, sizeof job);
     job.src = src;
     job.n = n;
@@ -35809,6 +36076,7 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
     if (r11_tm)
         r11_t1 = lzmesh_r11_now_ns();
     }
+pp_emit: /* PPERIOD A4: synth-seeded merged stream joins here. */
     if (!fail && nm == 0u)
         fail = 1;
     if (!fail && cov < n) {
@@ -35829,12 +36097,19 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
         size_t vn_real = 0u, vt, cov2 = 1u;
         uint32_t vtr = 0u;
         lzmesh_h3_term(merged, nm, n, &vn_real, &vtr);
+        /* PPERIOD A4: for the whole-input synth token the extend
+         * check below is exactly the blockwise memcmp already
+         * proven in the synth attempt (dist P, len n-P over the
+         * full input); skip the redundant rescan (cov2 = n is the
+         * loop's arithmetic for the single token). */
+        if (pp_synth_exact)
+            cov2 = n;
         int r11_vpar_done = 0;
         {
             /* RAM11 C1: parallel validation when workers>1
              * (serial loop below unchanged as fallback). */
             size_t *r11_vms = NULL;
-            if (workers > 1 && vn_real > 0u
+            if (workers > 1 && vn_real > 0u && !pp_synth_exact
                 && lzmesh_r11_par_on())
                 r11_vms = (size_t *)malloc(vn_real * sizeof *r11_vms);
             if (r11_vms != NULL) {
@@ -35880,7 +36155,8 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
                 r11_vpar_done = 1; /* skip serial loop below */
             }
         }
-        for (vt = 0u; vt < vn_real && !fail && !r11_vpar_done; vt++) {
+        for (vt = 0u; vt < vn_real && !fail && !r11_vpar_done
+             && !pp_synth_exact; vt++) {
             size_t ms = cov2 + (size_t)tk_litrun(&merged[vt]);
             uint32_t ml = tk_mlen(&merged[vt]);
             uint32_t dist = tk_dist(&merged[vt]);
@@ -35956,7 +36232,17 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
             int f1;
             memset(&eb, 0, sizeof eb);
             lzmesh_zedge_lazy_init(src, n, &ze);
-            if (level_bare == 5) {
+            /* PPERIOD A4: single-token stream — fx cuts and zedge
+             * hits can only be evaluated at the sole token end
+             * (= n), where no cut can land (cuts < n) and the
+             * split is one block regardless. Skip both O(n) scans:
+             * built+failed makes zedge_hit answer via the scalar
+             * zrun_edge fallback (value-identical to the table). */
+            if (pp_synth_exact) {
+                ze.built = 1;
+                ze.failed = 1;
+            }
+            if (level_bare == 5 && !pp_synth_exact) {
                 fx_ncut = lzmesh_fix3_cuts(src, n, fx_cuts,
                                            (size_t)LZMESH_FIX3_MAXCUT);
                 if (fx_ncut == 0u)
@@ -35983,7 +36269,11 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
              * computed f1, then f1=0 when distinct. Split mutates
              * litruns, so each candidate works on a fresh copy. */
             int r11_done = 0;
-            if (workers > 1
+            /* PPERIOD A4: synth-exact takes the serial arms (the
+             * parallel twin is byte-identical by construction;
+             * spawning it for a 1-token stream only adds thread
+             * launch cost ~1ms at MT e05). */
+            if (workers > 1 && !pp_synth_exact
                 && lzmesh_r11_par_on()) {
                 /* RAM11 C1: parallel measure+emit over the same
                  * arms. Any hard failure abandons to the stock
