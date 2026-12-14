@@ -1,169 +1,229 @@
-# pe09 — e09 mirror parser with lazy-1 (perf parity P1-A9)
+# pdisc — mirror parser default-on WITH discriminator (e05 whole route, AUTO)
 
-- Base: `6d10e856c` ("Merge pcore … e05 mirror …"), branch `lanes/pe09`,
-  lane WT `wt/r`.
-- Verdict: **DONE under knob** — census2 (564 cells) is
-  `viols=0 dualfail=0 fullfail=0` with `LZMESH_MT_MIRROR9=1`, with both
-  knobs, with `LZMESH_MT_MIRROR=1` only, and unset (unset byte-identical
-  to base, §Gates). Lazy-1 ships **ON** (default): greedy e09 mirror
-  (`LZMESH_MT_MIRROR9_LAZY=0`) has 23 census viols — lazy is
-  load-bearing, so the brief's greedy fallback does not trigger.
-- Change: `port/src/lzmesh_enc.c` only. Knob `LZMESH_MT_MIRROR9`
-  (any nonzero via `lzmesh_mt_env_u64`; unset/0/unparseable = off =
-  stock behavior byte-identical), independent of `LZMESH_MT_MIRROR`.
+- Base: `59e148c31` (pcore+pmchunk merged, mirror knob-off default),
+  branch `lanes/pdisc`, lane WT `wt/r`.
+- Verdict: **DONE per brief gates** — census2 (564 cells) `viols=0
+  dualfail=0 fullfail=0` in AUTO (default), `=0`, and `=1` modes;
+  `make test` GREEN clean-env under AUTO with two smaller-only
+  re-pins; bench AUTO: fib16 e05 ST 4.337ms olen 225, rand16 e05 ST
+  39.823ms (base 38.059ms same session, x1.05), html8m e05
+  1584848B ≤ Apple 1589026 (stocks); worker-invariant.
+- Change: `port/src/lzmesh_enc.c` (PDISC discriminator + mode
+  parsing at the whole-route mirror gate, +163/-16 with comments)
+  plus 2 test re-pins (§Gates). Primed chunk legs keep pmchunk
+  `LZMESH_MT_MIRROR_CHUNK` semantics byte-untouched (diff touches
+  only the whole-route arm of the gate). pflip's unconditional
+  flip is NOT taken.
 
-## Design
+## Semantics
 
-Routing in `lzmesh_u37_build` (mirrors the pcore e05 predicate):
-`mirror9_on = level==9 && prime==0 && !nonfirst && !suppress &&
-size>=LZMESH_MIRROR_MIN(262144) && env!=0`. `mirror_on =
-mirror5_on||mirror9_on` feeds every existing mirror gate (no
-big/small alloc, p27 off, single parse, spend-cut forced framing
-primary with stock `h3_split` backup). `mirror_toks` feed the stock
-tail exactly like e05. Two L9-specific tail fixes were required:
+`LZMESH_MT_MIRROR` selection in `lzmesh_u37_build` via new
+`lzmesh_mt_mirror_mode()` (getenv presence check; parse rules
+mirror `lzmesh_mt_env_u64` exactly: strtoull base 10, whole string,
+ERANGE = unparseable):
 
-- **Tiled rollback gated off** (`!mirror_on` on the WRAW18 block):
-  stock L9 runs `lzmesh_wa_tiled_on` with a stock reparse that would
-  deref the unallocated big/small tables on mirror toks.
-- **Stale tiled cuts cleared** (`wa_tiled_ncut=0` when mirror9_on)
-  and the b64end scan skipped (mirror parse records/consumes no
-  tiled cuts; a stale list from a prior tiled parse on the same
-  thread could otherwise fire the forced-split arm).
+| `LZMESH_MT_MIRROR` | mode | Evidence (fib16 e05 ST, WT) |
+|---|---|---|
+| unset | AUTO | olen=225, fnv `55e2793d21134835` (discriminator mirrors) |
+| `""` (empty) | AUTO | olen=225, same fnv |
+| `abc`, `1x`, `999…9` (unparseable/ERANGE) | AUTO | olen=225, same fnv |
+| `1`, `2` (nonzero) | force mirror | olen=225, same fnv |
+| `0` | force stock | olen=33680, fnv `6ef08628f67a3f0c` = base build |
 
-Lazy-1 (e09 route only, inside `lzmesh_mirror_parse_L5` via the new
-`is9` parameter; e05 loop untouched): at each accepted match, probe
-`ip+1` once with `lzmesh_mirror_probe_pos` (rep slots 0..2 + hash +
-dual winner, same MINNEW/distmin/dualdistmax gates and repbias
-choice as the main probe, read-only). Defer one literal (insert ip,
-advance 1; the loop recomputes at ip+1) iff
-`len(ip+1) >= len(ip) + LAZY_GAIN`. Skipped when the current match
-forward length `>= LAZY_MAXLEN` or pending litrun
-`>= LAZY_LITRUN`. Knobs: `LZMESH_MT_MIRROR9_LAZY` (alias
-`LZMESH_MIRROR9_LAZY`) 0/1 default 1; `LZMESH_MIRROR9_LAZY_GAIN`
-(1), `LZMESH_MIRROR9_LAZY_MAXLEN` (32), `LZMESH_MIRROR9_LAZY_LITRUN`
-(8192). GAIN=0 measured catastrophic (dense4 +103KB) and is rejected
-by the default; deferral chains need strictly longer matches, so
-they terminate and `pos` strictly advances.
+Applies only under the proven conditions (`level==5 && prime==0 &&
+!nonfirst && size>=LZMESH_MIRROR_MIN(262144)`); the discriminator
+runs only when AUTO and those conditions hold (short-circuit), on
+the build's own `(src,size)` — for MT chunk0 legs that is the chunk
+bytes, still a pure function of bytes+length (worker-invariant,
+§Gates). Note AUTO differs from pflip here by brief: unparseable
+values select AUTO, not stock.
 
-Keep-best suppression (knob independence): stock keep-best wrappers
-(E05SCHED, PARSEGAP, kbzip, POOLFRAGXL in `lzmesh_encode_whole`;
-cls8/cls10 whole legs and the FXLARGE wide@e09 chunked candidate in
-dispatch) encode cross-level e09 candidates during non-e09 encodes
-and adopt them when smaller. Without suppression, `MIRROR9=1` alone
-changes e05 bytes (words16 e05 ST became byte-identical to e09
-mirror output, fnv `2553766b9c26433f`, via the POOLFRAGXL candidate
-on the 2MiB chunk0 leg). `lzmesh_mt_mirror9_suppress` (TLS, plus
-`lzmesh_mt_job.mirror9_suppress` for the chunked candidate whose
-legs run on pool threads) disables mirror9 inside every cross-level
-candidate leg. Direct e09 encodes are unaffected; every non-e09
-output stays byte-identical under `LZMESH_MT_MIRROR9=1` alone
-(proven §Gates).
+## Discriminator design (PDISC)
 
-## e09-route defaults (all env-overridable; e05 defaults unchanged)
+`lzmesh_mirror_auto_want(src,size)` in `lzmesh_enc.c` (just before
+`lzmesh_u37_build`): 32 strided 4KiB windows across the whole build
+input (deterministic `(src,size)`-only placement), dense positions
+probed/inserted in a persistent single-slot head8 table (2^18
+buckets, mirror tag/index shape via `lzmesh_mirror_tag`); first
+window warms the table (stats skipped). Per position: match length
+vs stored donor capped at 64B (word compares,
+`lzmesh_mirror_disc_extend64`). Signals over warmed probes
+(126759 at every size ≥256KiB): `hit8` = len≥8 rate, `ge64` =
+len≥64 rate, `distinct` = distinct bytes over window bytes.
 
-Census-driven (initial e05-default config: 10 viols — dense4×5,
-dense2, runs×3, per1000003 RAW). Each row's fix was measured on a
-28-cell mini census (viol cells + controls) then the full census.
+Rule (permille/count thresholds; env `LZMESH_MIRROR_DISC_HIT/DIST/
+GE64/HIT2`, defaults 500/40/400/150):
 
-| Knob | e05 default | e09 default | Why (measured) |
-|---|---|---|---|
-| `LZMESH_MIRROR_HEAD` | adaptive 8/4 | 6 | dense4 viols 24KB→0 with combo; HEAD8/12/4 all worse |
-| `LZMESH_MIRROR_REPBIAS` | 4 | 12 | dense4 −40% (24→12; 24 saturated) |
-| `LZMESH_MIRROR_SPAN` | 2 (short≤16) | 3 (+dist=1 full) | runs viols gone; SPAN=1 breaks fib (136696 > Apple 33680, 57ms) via donor thrash |
-| `LZMESH_MIRROR_DUALBITS` | 16 | 18 | dense2 fixed, dense4 −60% |
-| `LZMESH_MIRROR_DUALDISTMAX` | off | 16384 | dual len<6 wins gated by dist: kills per64k junk len-4s (+1B viol at off); 4096 starves dense2 (+235711B), 16384 clean both |
-| `LZMESH_MIRROR_SKIP` | 0 | 1 (dense inserts) | thinned probes for chunked/rand seas; inserts stay dense over the skipped span — probe-only thinning starves the per1000003 donor (RAW decline 8388614) |
-| lazy-1 | n/a | ON, gain 1, maxlen 32, litrun 8192 | greedy = 23 viols (below) |
+```
+mirror iff (hit8 >= DISC_HIT && distinct <= DISC_DIST)
+        || (ge64 >= DISC_GE64 && hit8 >= DISC_HIT2)
+```
 
-Span modes 4 (`len<=dist/8` full) and 5 (dual-only full-span) were
-implemented as tuning options and measured (mode 4 never triggers on
-dense2 — table donors are recent so dist is small; mode 5 does not
-fix dense2 and costs fib time) — neither is the shipped default.
-Mode 3 in the shipped config passes the full census.
+Clause 1 = small-alphabet repeat-rich content (mirror's greedy
+donor quality wins: fib/tm/words/longrep/pool). Clause 2 =
+long-match content at any alphabet (sparse/runs/per64k). Html-like
+text (short matches, wide alphabet: distinct 51 > 40, ge64 0)
+stocks; incompressible (hit8 0) stocks. No parse-quality change to
+mirror was needed: with html stocked, no measured cell ships
+>Apple in any mode (census `=1` was already clean; html8m-class is
+the only known mirror loss and AUTO never selects it).
+
+## Calibration (signals; decision; e05 ST stock→mirror outcome)
+
+Signals measured in-situ (`LZMESH_MIRROR_DISC_STATS=1`, WT) on
+bench/html shapes and with the identical scratch probe
+(32×4KiB windows, warmup skip) on census-kind inputs. Sizes/times
+ST e05, base build `=0` vs `=1`, same session (§Bench for bench
+rows; census kinds via file probe).
+
+| Shape | hit8 | ge64 | distinct | AUTO | stock→mirror olen (Δ) | time (mirror) |
+|---|---|---|---|---|---|---|
+| fib16 | 1.000 | 0.000 | 2 | MIRROR (c1) | 33680→225 (−33455) | 23.9→4.0ms WIN |
+| tm16 | 1.000 | 0.001 | 2 | MIRROR (c1) | 668115→579399 (−88716) | 132→105ms WIN |
+| words16 | 0.993 | 0.000 | 23 | MIRROR (c1) | 2629026→2607506 (−21520) | ~equal |
+| chunked16 | 0.230 | 0.225 | 256 | STOCK | 12598514→12599752 (+1238) | ~equal (correct: no win) |
+| rand16 | 0.000 | 0.000 | 256 | STOCK | RAW = RAW | 38→88ms LOSE (correct) |
+| html8m | 0.773 | 0.000 | 51 | STOCK | 1584848→1596219 (+7193, >Apple 1589026) | ~equal (correct: size) |
+| html16m | 0.768 | 0.000 | 51 | STOCK | 3155511→3263015 (+107504) | ~equal (correct) |
+| zeros16 | 1.000 | 1.000 | 1 | mirror-want (c1) | 27→27 (route preempts) | equal |
+| per251-16M | 1.000 | 1.000 | 112 | mirror-want (c2) | 284→284 (route preempts) | equal |
+| dense2-4M | 0.001 | 0.000 | 107 | STOCK | 2299872→1970180 (−329692) | win missed (note a) |
+| dense4-16M | 0.261 | 0.000 | 161 | STOCK | 3843203→3864545 (+21342) | 105→193ms LOSE (correct) |
+| per7-16M | 1.000 | 1.000 | 7 | MIRROR (c1) | 35→35 (identical bytes) | equal |
+| per64k-16M | 0.480 | 0.480 | 253 | MIRROR (c2) | 65584→65588 (+4; Apple 65590) | 11.2→9.4ms (note b) |
+| per1m-8M | 0.000 | 0.000 | 253 | STOCK | 1048701→1048701 (=) | 14.1→17.5ms LOSE (correct) |
+| per1000003-8M | 0.000 | 0.000 | 253 | STOCK | 1000126→1000131 (+5) | 8.5→13.7ms LOSE (correct) |
+| inc16 | 0.000 | 0.000 | 251 | STOCK | RAW = RAW | 40→91ms LOSE (correct) |
+| runs16 | 0.999 | 0.997 | 34 | MIRROR (c1+c2) | 1991→1991 (identical) | equal |
+| sparse16 | 0.993 | 0.936 | 113 | MIRROR (c2) | 110749→95272 (−15477) | 18.2→8.9ms WIN |
+| mixed16 (whole) | 0.479 | 0.000 | 251 | STOCK | 9702562→9677847 (−24715) | small win missed whole; MT chunk0 mirrors (note c) |
+| longrep12M | 0.994 | 0.000 | 23 | MIRROR (c1) | 1273219→1007447 (−265772) | WIN |
+| pool16 | 0.993 | 0.000 | 23 | MIRROR (c1) | 1747062→1269231 (−477831) | WIN |
+
+Notes: (a) dense2's mirror win comes from the head4 dual table; the
+head8 probe is blind to it (8B grams = 4 pool tokens never repeat)
+— AUTO stocks, which is ≤Apple and census-clean; recorded as a
+known missed win, not a gate risk. (b) per64k AUTO margin to Apple
+is 2B (65588 vs 65590; stock margin 6B) — both clean in every
+census mode. (c) Mixed inputs decide per build: whole builds stock
+(words+inc in one span, distinct 251), MT chunk0 builds (words
+half) mirror — census corroboration below shows mixed-16M e05
+taking the mirror size via chunk0.
+
+Html robustness: stocks at 262144 (mirror +1844B), 1MiB (+6273B),
+4MiB (+22804B), 8MiB and 16MiB (in-situ PDISC lines: hit8 0.77,
+distinct 51, want=0 at every size; MT chunk0 2MiB builds likewise).
+Threshold sensitivity (env overrides, WT probe): `DISC_DIST=60`
+mirrors html8m (1596219) and `DISC_DIST=20` stocks words16
+(2629026), confirming the distinct threshold is the operative
+html guard with margin 51 vs 40 (words side: 23 vs 40).
+
+Decision cost (same-process alternating AUTO/=0/=1, median of 15,
+ST e05; delta = discriminator cost per top-level encode — dispatch
+probe builds may run it 1–3× per encode on chunked shapes):
+fib16 +0.66ms vs force-mirror (saving vs stock 19.9ms, cost 3%);
+rand16 +0.47ms vs stock (+1.2% of 39.5ms); words16 +1.0ms on
+~251ms; html8m +1.0ms vs stock; tm16 +1.7ms vs force (2 runs);
+chunked16 +1.1ms vs stock. Per run ≈0.2–0.9ms on 16MiB shapes
+(128KiB probed regardless of input size) — ≪ parse savings
+everywhere mirror fires.
 
 ## Gates
 
-Scratch: `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/pe09/tmp-api-tmp/scratch`
-(census copy of `run_census2.py` with ROOT/vec/TMPDIR repointed to
-scratch + WT vectors; driver built from WT sources; before-builds
-from `git archive 6d10e856c` in scratch).
+Scratch (all harness copies/builds/outputs):
+`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/pdisc/tmp-api-tmp/scratch`
+(`TMPDIR` set there throughout; `run_census2.py` copied from
+evidence `run_census2.py` with ROOT/vec/TMPDIR repointed to scratch
++ this WT's vectors, inputs reused read-only from the pflip census
+scratch (identical deterministic generation); `batch_driver.c` from
+the same evidence built from WT `lzmesh_enc.c`/`lzmesh_dec.c`;
+bench `bench.c` copied from parent-verify `perfr8`; base builds
+from `git archive 59e148c31`; html8m shape replicated from
+`test_wa104_xqual`'s generator — stock out 1584848 confirms exact
+replication vs the pflip report).
 
-- **Census unset**: `cells=564 viols=0 dualfail=0 fullfail=0`;
-  plen/ok identical to base-archive driver run — **0 differing
-  cells** (560 unique keys).
-- **Census `LZMESH_MT_MIRROR9=1`** (shipped defaults):
-  `viols=0 dualfail=0 fullfail=0`. Minimum margin 0 — incompressible
-  RAW ties (`plen==alen==n+6`, gen-inc family) and exact ties
-  (per1m/per7); no negative margin anywhere.
-- **Census both knobs=1**: `viols=0 dualfail=0 fullfail=0`.
-- **Census `LZMESH_MT_MIRROR=1` only**: `viols=0 dualfail=0
-  fullfail=0`; **0 differing cells** vs the pre-pe09 mirror-only run
-  (pcore regression clean, incl. the span-refactor and miss-path
-  reorder, which are e05-byte-identical by construction + measurement).
-- **Census `LZMESH_MT_MIRROR9=1` + `LZMESH_MT_MIRROR9_LAZY=0`**
-  (greedy, for the both-ways record): **23 viols** — dense4×6
-  (+600…+10048), words×7 (+2095…+71783), mixed×7 (+723…+35531),
-  runs×3 (+7…+239), all e09. Lazy ON vs OFF differs on 34 e09 cells:
-  lazy smaller on 30 (max −127976, gen-longrep-12582912), larger on 4
-  (max +5270, gen-dense2-4194304, still 9260B under Apple in lazy
-  mode). Lazy ships ON per the brief's primary spec.
-- **`make test` clean-env** (`env -i PATH HOME TMPDIR`): rc=0,
-  `ROOT-TEST-GREEN`, 0 FAIL.
-- **Worker invariance**: probe matrix fib16/tm16/words16/chunked16 ×
-  e05/e09 × workers {1,0,8} × modes {unset, MIRROR9, both} —
-  **24/24 groups byte-identical** (FNV). Cross-mode: e05 fnv under
-  MIRROR9-only == unset e05 fnv on all 4 shapes; e09 fnv under both
-  == MIRROR9-only; ASan build reproduces the same fnvs, no sanitizer
-  reports (probe shapes + 28-cell mini census under ASan).
-- **Size ≤ Apple**: every census cell in every mode above (except
-  the deliberately-greedy LAZY=0 record) and every bench shape below.
+- **Census AUTO** (knob unset): `FINALCENSUS2 cells=564 viols=0
+  dualfail=0 fullfail=0`.
+- **Census `LZMESH_MT_MIRROR=0`**: same line, `viols=0 dualfail=0
+  fullfail=0`.
+- **Census `LZMESH_MT_MIRROR=1`**: same line, `viols=0 dualfail=0
+  fullfail=0`.
+- Census corroboration (560 unique keys/mode): `=0` vs `=1` differ
+  on 39 cells (pflip's count); AUTO matches `=1` on 24 of them
+  (mirror: words×7 sizes, sparse×7, longrep, pool, per64k, mixed-16M
+  e05 via chunk0 — plus e01/e09 geometry-probe side effects on
+  longrep/pool/per64k exactly as in pflip) and `=0` on 15 (stock:
+  dense2, dense4×7, mixed×6 smaller sizes, per1000003); AUTO
+  matches neither mode on 0 cells. Every AUTO cell is therefore a
+  proven-clean byte stream from a clean mode.
+- **`make test` clean-env AUTO** (`env -i PATH HOME TMPDIR`): rc=0,
+  `ROOT-TEST-GREEN`, 0 FAIL. Exactly 2 initial failures, both
+  re-pinned smaller-only (repo precedent; no bound raised, nothing
+  over Apple): `test_ambistate` T1-e09 pin 988276/`3bb1…` →
+  934405/`ddac9f6722d9f130` (pool-like T1 AUTO-mirrors its e05
+  geometry legs; still < Apple 1015548; `=0` reproduces the old pin
+  byte-exact — verified by direct T1 replication probe);
+  `test_incsnap` words1m-e05 pin 164729/`d898…` → 150452/
+  `60555415c4855162` (words AUTO-mirrors clause 1; dense4-1m and
+  mixed2m cells stock under AUTO and are unchanged). `test_wa104_xqual`
+  nf-html8m-e05 **unchanged**: out=1584848 ≤ pin 1584895 ≤ Apple
+  1589026 (AUTO stocks html; no re-pin).
+- **Worker invariance**: ST (w=1) / MT (w=0) / W8 byte-identical
+  (same olen+FNV) on fib16/tm16/words16/html8m/rand16 under AUTO,
+  and on fib16 under `=0` and `=1`. The full unit suite under AUTO
+  (incl. invariance suites at w=1/8/16) is green above.
+- **Size ≤ Apple**: every census cell in every mode and every bench
+  row below (AUTO, incl. e09 controls).
 
-## Bench (before = base `6d10e856c` archive, knob unset; after = WT,
-`LZMESH_MT_MIRROR9=1`; harness = parent-verify `perfr8/bench.c`,
-median of 9, ST=`encode_ex` workers=1, MT=workers=0)
+## Bench (base = `59e148c31` archive; WT = this branch; median of 9)
 
-| Shape (e09) | ST before | ST after | MT before | MT after | Apple ST | olen before→after (alen) |
-|---|---|---|---|---|---|---|
-| fib16 | 37.423 | **2.199 (17.0×)** | 37.602 | **2.215** | 1.262 | 33680→**234** (33680) |
-| tm16 | 156.856 | 138.117 (1.14×) | 46.363 | 39.316 (1.18×) | 10.273 | 362411→317748 (706257) |
-| words16 | 153.631 | 156.860 (0.98×) | 41.784 | 43.568 (0.96×) | 25.755 | 2629026→2625917 (2638610) |
-| chunked16 | 269.653 | 239.412 (1.13×) | 151.360 | 131.266 (1.15×) | 18.784 | 12599504→12598682 (12611784) |
-| periodic251 | 0.525 | 0.519 | 0.524 | 0.521 | 0.535 | 284→284 (284) |
-| rand16 | 124.601 | 119.851 (1.04×) | 57.518 | 53.951 (1.07×) | 13.578 | RAW→RAW (16777222) |
+Protocol: `bench.c` from parent-verify perfr8 (ST=`encode_ex`
+workers=1, MT=workers=0), 16MiB shapes, all runs same session.
+Cells are `STms/MTms`.
 
-encSTx vs Apple: fib16 e09 29.65→**1.77**, tm16 15.27→13.44,
-words16 5.97→6.10, chunked16 14.36→12.72. Headline target met:
-fib16 e09 ST 30.1× class → 1.8× (mirror parse is 40-token greedy;
-remaining gap is emit + allocation, avenue-3 territory). tm16/words16
-whole-route portions (chunk0 mirror legs; chunk>0 primed legs stay
-stock per scope) are smaller and time-neutral-to-faster; words16 ST
-is +2% time at −3109B size (repeat run 157.256ms, same olen).
+| Shape | lvl | base ST/MT | WT AUTO ST/MT | WT `=0` ST/MT | WT `=1` ST/MT | olen base→AUTO | alen |
+|---|---|---|---|---|---|---|---|
+| fib16 | e05 | 22.743/22.722 | 4.337/4.326 | 23.790/23.660 | 3.805/3.838 | 33680→225 | 33680 |
+| fib16 | e09 | 36.962/36.784 | 36.728/36.997 | 36.288/36.354 | 38.907/38.896 | 33680→33680 | 33680 |
+| tm16 | e05 | 132.004/40.203 | 109.538/32.459 | 134.998/40.720 | 105.043/32.233 | 668115→579399 | 706257 |
+| tm16 | e09 | 155.156/46.394 | 156.590/46.138 | 156.424/47.066 | 147.102/44.557 | 362411→362411 | 706257 |
+| periodic251 | e05 | 0.512/0.520 | 0.552/0.545 | 0.498/0.502 | 0.479/0.496 | 284→284 | 284 |
+| periodic251 | e09 | 0.503/0.518 | 0.503/0.539 | 0.512/0.525 | 0.510/0.540 | 284→284 | 284 |
+| words16 | e05 | 242.906/64.401 | 255.822/65.143 | 244.072/64.978 | 245.500/65.091 | 2629026→2607506 | 2639329 |
+| words16 | e09 | 147.426/41.705 | 143.591/40.773 | 147.458/41.617 | 144.845/41.305 | 2629026→2629026 | 2638610 |
+| chunked16 | e05 | 232.620/225.465 | 230.438/226.349 | 223.370/225.521 | 215.817/210.154 | 12598514→12598514 | 12611784 |
+| chunked16 | e09 | 231.647/135.166 | 262.447/148.761 | 231.837/132.699 | 238.151/137.066 | 12599504→12599504 | 12611784 |
+| zeros16 | e05 | 0.288/0.297 | 0.295/0.303 | 0.276/0.286 | 0.282/0.280 | 27→27 | 27 |
+| zeros16 | e09 | 0.291/0.295 | 0.291/0.299 | 0.298/0.309 | 0.284/0.284 | 27→27 | 27 |
+| rand16 | e05 | 38.059/16.134 | 39.823/16.977 | 37.320/16.044 | 80.541/59.940 | 16777222→16777222 | 16777222 |
+| rand16 | e09 | 118.033/51.406 | 124.430/54.643 | 106.354/49.425 | 106.152/49.008 | 16777222→16777222 | 16777222 |
 
-Lazy OFF rows (same protocol): fib16 e09 2.501ms olen 223; tm16
-159.072ms olen 375564; words16 159.565ms olen **2648589 > Apple
-2638610**; chunked16 203.146ms olen 12598682 (identical). Greedy
-wins only fib size/time locally; it fails census ×23 and words16
-bench size — lazy ON is the shipped default.
-
-**e05 unchanged check**: WT with both knobs vs base with
-`LZMESH_MT_MIRROR=1` (same session): e05 olens identical on every
-shape (fib 225, tm 579399, words 2607506, chunked 12599752,
-periodic 284, zeros 27, rand RAW) and ST times within noise
-(fib 3.969 vs 4.001ms, tm 109.401 vs 109.119, words 247.836 vs
-253.932, chunked 235.561 vs 226.890). WT with `LZMESH_MT_MIRROR9=1`
-only: e05 olens identical to base unset on every shape.
+Brief gate rows: fib16 e05 AUTO ST 4.337ms ≤5ms, olen 225 ✓;
+rand16 e05 AUTO ST 39.823 ≤ base 38.059×1.15=43.8 ✓ (×1.05);
+html8m-shape e05 AUTO 1584848 ≤ Apple 1589026 ✓ (file probe,
+ST and default-MT; §Gates); tm16/words16 AUTO sizes ≤ base ✓.
+`=0` olen equals base olen on all 14 rows (forced stock
+byte-identity); AUTO olen equals `=1` on fib/tm/words e05 and base
+on chunked/rand/zeros/per251. Times drift ±15% between runs (cf.
+e09 control rows); olen values and mode equalities are exact.
+Verbatim outputs in scratch `bench-base.txt`, `bench-wt-auto.txt`,
+`bench-wt-zero.txt`, `bench-wt-one.txt`.
 
 ## Notes
 
-- Mirror applies to the e09 whole route only: primed MT legs,
-  chunk>0 legs, stitch chunk0 direct-parse legs, e00/e01/e05, and
-  inputs <256KiB keep stock parses byte-identically (knob on or
-  off), as do all cross-level keep-best candidate legs (suppressed).
-- Known cost: dense-visit mirror parse on the whole-route candidate
-  legs of chunked/rand-class inputs remains slower than stock L9
-  skip walks in ST wall time when those legs win the route; final
-  outputs stay ≤ Apple and chunked16/rand16 bench rows above are
-  net faster under the knob with insert-dense skip thinning.
-- Reproducibility needs only `LZMESH_MT_MIRROR9=1` (lazy ON, skip
-  insert-dense); census driver + results copies live in scratch
-  `census/results-final-*.tsv`.
+- Scope unchanged beyond the gate: primed MT legs, chunk>0 legs,
+  stitch chunk0 (non-chunk0 builds), e00/e01/e09 parses, inputs
+  <256KiB keep stock parses; `LZMESH_MT_MIRROR_CHUNK` (pmchunk)
+  untouched. e01/e09 census cells move only via geometry-probe
+  e05 legs (21 cells in pflip's count; all ≤Apple here too).
+- Discriminator alloc failure (2MiB table malloc) stocks — the
+  safe direction on every axis.
+- Known missed mirror wins under AUTO (all ≤Apple via stock, no
+  gate risk): dense2 (head8-blind), mixed whole builds, per1m/
+  per1000003 long-lag periods (window donors absent; mirror was
+  size-equal but slower there anyway). A head4-probe clause could
+  recover dense2 later; not needed for this lane's gates.
+- All `LZMESH_MIRROR_*` tuning envs unchanged; new
+  `LZMESH_MIRROR_DISC_*` thresholds default to the calibrated
+  values above (release build reads them exactly like the other
+  mirror tuning hooks).
