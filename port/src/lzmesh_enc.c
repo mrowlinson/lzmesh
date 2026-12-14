@@ -3301,6 +3301,9 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *   LZMESH_MT_CHUNK=<n>    force chunk size (forces chunked path
  *                          below 8MiB too; test/bench use only)
  *   LZMESH_MT_WORKERS=<n>  force worker count (clamped 1..16)
+ *   LZMESH_MT_FARSEG=<n>   force far-repeat segment count (2..8,
+ *                          larger clamps to 8; unset/0/1 keeps the
+ *                          perf_workers derivation; F9 test hook)
  *   LZMESH_MT_WORK_BUDGET=<MiB> opt-in chunked transient budget
  *                          (positive integer MiB; unset/empty/0/
  *                          unparseable = no clamp, tip behavior)
@@ -4737,7 +4740,9 @@ static void *lzmesh_fxfar_thread(void *arg) {
 /* FXLARGE wrapper: parallel collection + sequential-state merge
  * for n >= 8MiB (below that the sequential scan costs <15ms and
  * thread spawn would dominate); LZMESH_FXL_FARSEQ=1 forces the
- * sequential scan (parity testing). Verdict identical to
+ * sequential scan (parity testing); LZMESH_MT_FARSEG=<2..8> forces
+ * the segment count (F9 invariance hook; unset = perf_workers).
+ * Verdict identical to
  * lzmesh_mt_far_repeat_seq by construction (see segment doc). */
 static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n,
                                     size_t *max_lag_out);
@@ -4763,6 +4768,15 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
         || lzmesh_mt_env_u64("LZMESH_FXL_FARSEQ") == 1u)
         return lzmesh_mt_far_repeat_seq(src, n, max_lag_out);
     workers = lzmesh_mt_perf_workers();
+    {   /* F9 research hook: LZMESH_MT_FARSEG forces the segment
+         * count (2..8; larger clamps to 8) so cross-machine
+         * segmentation invariance is testable on one host.
+         * 0/unset/invalid (env_u64 reads 0) and 1 keep the
+         * perf_workers derivation above unchanged. */
+        unsigned long long fs = lzmesh_mt_env_u64("LZMESH_MT_FARSEG");
+        if (fs >= 2u)
+            workers = fs > 8u ? 8 : (int)fs;
+    }
     if (workers > (int)LZMESH_MT_WORKERS_MAX)
         workers = (int)LZMESH_MT_WORKERS_MAX;
     if (workers > (int)(n >> 20))
@@ -6105,7 +6119,8 @@ size_t lzmesh_encode_scratch_size(int level) {
  * The chunked branch adds per-worker build bounds at the actual
  * geometry chunk (build A*chunk + B + Aprime*prime, prime-sized
  * terms only) times the effective worker count (env, ex cap, pool
- * size, transient clamp — mirroring the dispatch), plus output
+ * size, sizing guard and WORK_BUDGET opt-in budget — mirroring
+ * the dispatch), plus output
  * staging (retained-mode sumcaps, the streaming worst). A single
  * margin (3% + 256 KiB + workspace header) covers allocator block
  * headers, alignment, and free-list fragmentation;
