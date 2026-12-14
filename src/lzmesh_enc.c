@@ -3295,12 +3295,15 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  * (~37B/chunk byte + 5B/prime byte per worker, stitch path), and
  * the opt-in RAMWORKCLAMP transient budget on chunked legs only
  * (LZMESH_MT_WORK_BUDGET=<MiB>, positive integer; see
- * lzmesh_mt_budget_capw).
+ * lzmesh_mt_budget_capw_prime).
  * Test hooks (env, read per encode; unset in production):
  *   LZMESH_MT_DISABLE=1    force whole-stream path
  *   LZMESH_MT_CHUNK=<n>    force chunk size (forces chunked path
  *                          below 8MiB too; test/bench use only)
  *   LZMESH_MT_WORKERS=<n>  force worker count (clamped 1..16)
+ *   LZMESH_MT_FARSEG=<n>   force far-repeat segment count (2..8,
+ *                          larger clamps to 8; unset/0/1 keeps the
+ *                          perf_workers derivation; F9 test hook)
  *   LZMESH_MT_WORK_BUDGET=<MiB> opt-in chunked transient budget
  *                          (positive integer MiB; unset/empty/0/
  *                          unparseable = no clamp, tip behavior)
@@ -3461,24 +3464,46 @@ static size_t lzmesh_mt_slots_divisor(void) {
  * f(n, level, path) and level is the caller's; no load probing.
  * The stitch path is intentionally not budget-clamped: its peak
  * is dominated by shared merged-arm copies, not per-worker
- * builds (ramHWM §3), and it keeps the sizing guard unchanged. */
+ * builds (ramHWM §3), and it keeps the sizing guard unchanged.
+ * The query sizes the stitch term at that same guard-only
+ * (pre-budget) count, taking the max of the budgeted chunked
+ * term and the stitch term where both routes are possible for
+ * the shape (lzm_chunked_bound). */
 static size_t lzm_build_bound(size_t cl, size_t prime, int level_bare);
 static size_t lzmesh_mt_work_budget(void) {
-    unsigned long long mib = lzmesh_mt_env_u64("LZMESH_MT_WORK_BUDGET");
+    const char *e = getenv("LZMESH_MT_WORK_BUDGET");
+    unsigned long long mib;
+    /* F6: leading-char digit check. lzmesh_mt_env_u64 (strtoull)
+     * would otherwise accept a leading sign or whitespace ("-1"
+     * wraps to ULLONG_MAX, "+5"/" 5" parse as 5), none of which
+     * matches the header doc (positive integer; unparseable = 0).
+     * First char must be 0-9, else the value reads as unset. */
+    if (e == NULL || *e < '0' || *e > '9')
+        return 0u;
+    mib = lzmesh_mt_env_u64("LZMESH_MT_WORK_BUDGET");
     if (mib == 0u)
         return 0u; /* unset/empty/0/unparseable: no clamp */
     if (mib > (unsigned long long)(SIZE_MAX >> 20))
         return SIZE_MAX;
     return (size_t)mib << 20; /* positive integer, read as MiB */
 }
-/* Worker cap from the opt-in transient budget; LZMESH_MT_WORKERS_MAX
+/* Worker cap from the opt-in transient budget for ONE leg: the
+ * per-worker estimate uses that leg's prime (leg_prime), not
+ * always the stock prime_cap — FXLARGE wide legs run prime8 up
+ * to 16MiB and the cls9 leg runs prime_all up to 16MiB, far
+ * above the stock prime at the same chunk. leg_prime==0 selects
+ * the stock prime_cap(level_bare, chunk). LZMESH_MT_WORKERS_MAX
  * means no clamp (no opt-in, e00 alloc-free builds, or tiny est). */
-static unsigned lzmesh_mt_budget_capw(int level_bare, size_t chunk) {
+static unsigned lzmesh_mt_budget_capw_prime(int level_bare, size_t chunk,
+                                            size_t leg_prime) {
     size_t budget = lzmesh_mt_work_budget();
     size_t est, capw;
     if (budget == 0u)
         return (unsigned)LZMESH_MT_WORKERS_MAX;
-    est = lzm_build_bound(chunk, lzmesh_mt_prime_cap(level_bare, chunk),
+    est = lzm_build_bound(chunk,
+                          leg_prime != 0u ? leg_prime
+                                          : lzmesh_mt_prime_cap(level_bare,
+                                                                chunk),
                           level_bare);
     if (est == 0u)
         return (unsigned)LZMESH_MT_WORKERS_MAX;
@@ -3779,6 +3804,14 @@ typedef struct {
 
 static lzmesh_mt_pool lzmesh_mt_pool_inst;
 static lzmesh_mt_warg lzmesh_mt_wargs[LZMESH_MT_WORKERS_MAX];
+/* F5: worker-indexed tables must stay sized by the hard worker cap. */
+_Static_assert(sizeof(lzmesh_mt_pool_inst.th)
+               / sizeof(lzmesh_mt_pool_inst.th[0])
+               == LZMESH_MT_WORKERS_MAX,
+               "pool thread table sized by workers");
+_Static_assert(sizeof(lzmesh_mt_wargs) / sizeof(lzmesh_mt_wargs[0])
+               == LZMESH_MT_WORKERS_MAX,
+               "pool worker args sized by workers");
 /* FORKPOOL pid-guard (perfMT2 finding): the persistent pool is
  * created once per process, but fork() copies only the calling
  * thread into the child. The child inherited n>0, the jobs counter
@@ -3806,22 +3839,28 @@ static lzmesh_mt_warg lzmesh_mt_wargs[LZMESH_MT_WORKERS_MAX];
 static _Atomic pid_t lzmesh_mt_pool_pid; /* pool owner pid; 0 = none */
 static _Atomic pid_t lzmesh_mt_pool_claim; /* initializer pid; 0 = free */
 
+/* Perf-core count for the default worker policy (F8): on Apple
+ * Silicon hw.perflevel0 is the Performance cluster and
+ * hw.perflevel1 the Efficiency cluster, so the chain tries
+ * hw.perflevel0.physicalcpu first, then
+ * hw.perflevel1.physicalcpu, then hw.ncpu. Clamped to
+ * LZMESH_MT_WORKERS_DEFAULT_MAX (8 undetectable). Off Apple:
+ * sysconf(_SC_NPROCESSORS_ONLN), same clamp. */
 static int lzmesh_mt_perf_workers(void) {
     int v = 0;
 #if defined(__APPLE__)
-    size_t sz = sizeof v;
-    if (sysctlbyname("hw.perflevel1count", &v, &sz, NULL, 0) != 0
-        || v <= 0) {
-        sz = sizeof v;
+    static const char *const chain[] = {
+        "hw.perflevel0.physicalcpu",
+        "hw.perflevel1.physicalcpu",
+        "hw.ncpu",
+    };
+    size_t ci;
+    for (ci = 0u; ci < sizeof chain / sizeof chain[0]; ci++) {
+        size_t sz = sizeof v;
         v = 0;
-        if (sysctlbyname("hw.perflevel1.physicalcpu", &v, &sz, NULL, 0) != 0)
-            v = 0;
-    }
-    if (v <= 0) {
-        sz = sizeof v;
+        if (sysctlbyname(chain[ci], &v, &sz, NULL, 0) == 0 && v > 0)
+            break;
         v = 0;
-        if (sysctlbyname("hw.ncpu", &v, &sz, NULL, 0) != 0)
-            v = 0;
     }
 #else
     v = (int)sysconf(_SC_NPROCESSORS_ONLN);
@@ -3831,6 +3870,77 @@ static int lzmesh_mt_perf_workers(void) {
     if (v > (int)LZMESH_MT_WORKERS_DEFAULT_MAX)
         v = (int)LZMESH_MT_WORKERS_DEFAULT_MAX;
     return v;
+}
+
+/* Unified worker derivation (F1): the single source of truth
+ * shared by dispatch (lzmesh_encode_dispatch_inner) and the
+ * scratch query (lzm_eff_workers). Same env parse
+ * (LZMESH_MT_WORKERS), cap handling, default-pool clamp,
+ * transient sizing guard, and (via lzm_workers_budgeted) opt-in
+ * budget for every route. Ground truth this mirrors:
+ *  - chunked legs run on the persistent pool (spawned once per
+ *    process at lzmesh_mt_perf_workers() threads) and the
+ *    driver clamps workers to the pool size, so simultaneous
+ *    per-worker builds = min(workers, pool, nch);
+ *  - stitch legs spawn their own threads (lzmesh_r10_tile_launch,
+ *    no pool), so simultaneous stitch parses = the count passed
+ *    here, guard-clamped only (never budget-clamped);
+ *  - FXLARGE/cls9/cls10 legs are chunked-driver legs (pool).
+ * max_workers==0 selects the default policy: env base clamped
+ * to DEFAULT_MAX and to the perf-pool count. Explicit
+ * max_workers (1..16+) clamps the env base to the hard cap with
+ * no perf-pool clamp (query over-reserves vs the pool-limited
+ * reality, which is the safe direction for strict scratch).
+ * Returns the pre-budget guard-clamped count: the stitch-leg
+ * count verbatim, and the base the per-leg budget clamp starts
+ * from for chunked legs. */
+static unsigned lzm_workers_base(int level_bare, size_t chunk,
+                                 unsigned max_workers) {
+    unsigned long long ew = lzmesh_mt_env_u64("LZMESH_MT_WORKERS");
+    unsigned workers = ew == 0u ? (unsigned)LZMESH_MT_WORKERS_MAX
+        : ew > (unsigned long long)LZMESH_MT_WORKERS_MAX
+            ? (unsigned)LZMESH_MT_WORKERS_MAX
+            : (unsigned)ew;
+    size_t prime_worst, est, capw;
+    if (workers < 1u)
+        workers = 1u;
+    if (max_workers == 0u) {
+        /* Default policy: min(DEFAULT_MAX, perf-pool count). */
+        int pool;
+        if (workers > (unsigned)LZMESH_MT_WORKERS_DEFAULT_MAX)
+            workers = (unsigned)LZMESH_MT_WORKERS_DEFAULT_MAX;
+        pool = lzmesh_mt_perf_workers();
+        if (pool >= 1 && workers > (unsigned)pool)
+            workers = (unsigned)pool;
+    } else {
+        unsigned cap = max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
+            ? (unsigned)LZMESH_MT_WORKERS_MAX : max_workers;
+        if (workers > cap)
+            workers = cap;
+    }
+    /* Sizing guard: cap simultaneous per-worker transient
+     * (toks+streams ~37B/chunk byte, prev/vis ~5B/prime byte). */
+    prime_worst = lzmesh_mt_prime_cap(level_bare, chunk);
+    est = chunk * 37u + prime_worst * 5u;
+    capw = est != 0u ? (size_t)LZMESH_MT_TRANSIENT_BUDGET / est
+                     : (size_t)LZMESH_MT_WORKERS_MAX;
+    if (capw < 1u)
+        capw = 1u;
+    if ((size_t)workers > capw)
+        workers = (unsigned)capw;
+    return workers;
+}
+
+/* Pre-budget base count with the opt-in budget applied at this
+ * leg's prime (leg_prime==0 = stock prime). No opt-in: bcw ==
+ * WORKERS_MAX, returns base unchanged. */
+static unsigned lzm_workers_budgeted(unsigned base, int level_bare,
+                                     size_t chunk, size_t leg_prime) {
+    unsigned bcw = lzmesh_mt_budget_capw_prime(level_bare, chunk,
+                                               leg_prime);
+    if (base > bcw)
+        return bcw < 1u ? 1u : bcw;
+    return base;
 }
 
 static void *lzmesh_mt_worker(void *arg) {
@@ -4630,7 +4740,9 @@ static void *lzmesh_fxfar_thread(void *arg) {
 /* FXLARGE wrapper: parallel collection + sequential-state merge
  * for n >= 8MiB (below that the sequential scan costs <15ms and
  * thread spawn would dominate); LZMESH_FXL_FARSEQ=1 forces the
- * sequential scan (parity testing). Verdict identical to
+ * sequential scan (parity testing); LZMESH_MT_FARSEG=<2..8> forces
+ * the segment count (F9 invariance hook; unset = perf_workers).
+ * Verdict identical to
  * lzmesh_mt_far_repeat_seq by construction (see segment doc). */
 static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n,
                                     size_t *max_lag_out);
@@ -4640,6 +4752,10 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
     struct lzmesh_fxfar_seg segs[LZMESH_MT_WORKERS_MAX];
     pthread_t th[LZMESH_MT_WORKERS_MAX];
     int spawned[LZMESH_MT_WORKERS_MAX];
+    /* F5: segment/thread tables are worker-indexed at MT_MAX. */
+    _Static_assert(sizeof(segs) / sizeof(segs[0])
+                   == LZMESH_MT_WORKERS_MAX,
+                   "far-repeat segments sized by workers");
     size_t tsize = 65536u, tmask, ins = 0u, run = 0u, run_lag = 0u;
     size_t run_first = 0u, run_donor = 0u;
     size_t maxlag = 0u; /* FXLARGE: max memcmp-pass hit dist >2MiB */
@@ -4652,6 +4768,15 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
         || lzmesh_mt_env_u64("LZMESH_FXL_FARSEQ") == 1u)
         return lzmesh_mt_far_repeat_seq(src, n, max_lag_out);
     workers = lzmesh_mt_perf_workers();
+    {   /* F9 research hook: LZMESH_MT_FARSEG forces the segment
+         * count (2..8; larger clamps to 8) so cross-machine
+         * segmentation invariance is testable on one host.
+         * 0/unset/invalid (env_u64 reads 0) and 1 keep the
+         * perf_workers derivation above unchanged. */
+        unsigned long long fs = lzmesh_mt_env_u64("LZMESH_MT_FARSEG");
+        if (fs >= 2u)
+            workers = fs > 8u ? 8 : (int)fs;
+    }
     if (workers > (int)LZMESH_MT_WORKERS_MAX)
         workers = (int)LZMESH_MT_WORKERS_MAX;
     if (workers > (int)(n >> 20))
@@ -5412,14 +5537,19 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     return pos;
 }
 
-/* S4: former lzmesh_encode body. workers_cap<0 = uncapped
- * (env-derived count to the hard cap); >=0 caps the env-derived
- * worker count (scheduling only: geometry is worker-independent,
- * so bytes are identical for any cap). The public wrappers pass
- * LZMESH_MT_WORKERS_DEFAULT_MAX for max_workers=0 and the legacy
- * entry passes it directly, keeping the default policy at
- * min(8, perf-core count) in step with the query mirror while
- * explicit caps may reach the hard cap. The caller scratch is
+/* S4: former lzmesh_encode body. workers_cap semantics (F2):
+ * <0 (or 0) = default policy (max_workers=0 in the shared
+ * derivation: min(DEFAULT_MAX, perf-pool count), then the
+ * sizing guard); >0 = explicit cap on the env-derived worker
+ * count (scheduling only: geometry is worker-independent, so
+ * bytes are identical for any cap). Negative NEVER means
+ * uncapped-to-16. The public wrappers pass -1 for
+ * max_workers=0 (default) and the clamped explicit value
+ * otherwise; the legacy entry passes -1. Derivation is shared
+ * with the scratch query via lzm_workers_base +
+ * lzm_workers_budgeted (one source of truth): the opt-in budget
+ * applies per chunked leg at that leg's prime; stitch legs keep
+ * the guard-only pre-budget count. The caller scratch is
  * handled by the public wrappers via the workspace allocator;
  * encode_whole ignores its scratch arg. */
 static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
@@ -5434,7 +5564,6 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
     size_t prime_all = 0u; /* POOLFRAGXL cls=9 full-prefix prime */
     int route_cls = 0; /* POOLFRAGXL: geometry2 class, dispatch scope */
     size_t far_lag = 0u; /* FXLARGE: detector max lag (cls8/10 prime) */
-    unsigned long long ew;
     if (!lzmesh_u1_level_ok(level))
         return 0u;
     if (dst == NULL)
@@ -5600,44 +5729,17 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
         return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
                                    NULL, level);
     }
-    ew = lzmesh_mt_env_u64("LZMESH_MT_WORKERS");
-    if (ew == 0u)
-        workers = (int)LZMESH_MT_WORKERS_MAX;
-    else if (ew > (unsigned long long)LZMESH_MT_WORKERS_MAX)
-        workers = (int)LZMESH_MT_WORKERS_MAX;
-    else
-        workers = (int)ew;
-    if (workers < 1)
-        workers = 1;
-    if (workers_cap >= 0 && workers > workers_cap) /* S4: ex cap */
-        workers = workers_cap < 1 ? 1 : workers_cap;
-    {
-        /* Sizing guard: cap simultaneous per-worker transient
-         * (toks+streams ~37B/chunk byte, prev/vis ~5B/prime byte). */
-        size_t prime_worst = lzmesh_mt_prime_cap(level_bare, chunk);
-        size_t est = chunk * 37u + prime_worst * 5u;
-        size_t capw = est != 0u
-            ? (size_t)LZMESH_MT_TRANSIENT_BUDGET / est
-            : (size_t)LZMESH_MT_WORKERS_MAX;
-        if (capw < 1u)
-            capw = 1u;
-        if ((size_t)workers > capw)
-            workers = (int)capw;
-    }
-    /* RAMWORKCLAMP opt-in (Q-RAM-R3-WORKCLAMP revised): when
-     * LZMESH_MT_WORK_BUDGET is a positive MiB integer, budget-clamp
-     * the chunked-leg worker count. Every chunked leg below
-     * (FXLARGE/cls10/cls9/final tail) derives its workers from
-     * `workers`, so one clamp here covers them all; the stitch
-     * legs keep the guard-clamped count in workers_stitch,
-     * exactly as tip. With no opt-in capw == WORKERS_MAX and this
-     * is a no-op: workers == tip count in every path. */
+    /* F1+F2: unified derivation, shared with the query. Negative
+     * (or zero) workers_cap = default policy here, never
+     * uncapped; positive = explicit cap. `workers` is the
+     * pre-budget guard-clamped base; each chunked leg below
+     * budget-clamps from it at its own leg prime (FXLARGE
+     * prime8 / cls9 prime_all / stock), while the stitch legs
+     * keep the guard-only count in workers_stitch. With no
+     * opt-in every budgeted count == base: tip schedule. */
+    workers = (int)lzm_workers_base(level_bare, chunk,
+        workers_cap > 0 ? (unsigned)workers_cap : 0u);
     int workers_stitch = workers;
-    {
-        unsigned capw = lzmesh_mt_budget_capw(level_bare, chunk);
-        if ((unsigned)workers > capw)
-            workers = capw < 1u ? 1 : (int)capw;
-    }
     /* FXLARGE cls8/cls10 at n>=16MiB, bare 5/9 (geometry2 returns
      * the geo chunk for these; see there): the single-threaded
      * whole leg (cls8) or whole+chunked keep-best (cls10) costs
@@ -5680,9 +5782,19 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
             if (pl < prime8)
                 prime8 = pl;
         }
-        int workers8 = workers;
-        if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
+        /* F4: budget per leg at the leg prime. e09 wide leg:
+         * prime8 (adaptive, >=8MiB); e05 legs: stock leg at the
+         * stock prime, wide e09 candidate at prime8. */
+        int workers8 = (int)lzm_workers_budgeted((unsigned)workers,
+                                                 9, chunk, prime8);
+        int workers8s = workers8; /* e05 stock-prime leg count */
+        if (level_bare == 5)
+            workers8s = (int)lzm_workers_budgeted((unsigned)workers,
+                                                  5, chunk, 0u);
+        if (lzm_ws_cur != NULL && lzm_ws_cur->strict) {
             workers8 = 1;
+            workers8s = 1;
+        }
         if (level_bare == 9) {
             size_t cw8 = lzmesh_mt_encode_chunked(dst, dst_capacity,
                                                   src, src_size, level,
@@ -5711,7 +5823,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                                            src_size, NULL, level);
             cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
                                            level, level_bare, chunk, 0u,
-                                           workers8, 0u, 0);
+                                           workers8s, 0u, 0);
             if (cw8 != 0u && cw8 <= dst_capacity) {
                 memcpy(dst, tmp8, cw8);
                 wbest8 = cw8;
@@ -5779,7 +5891,9 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
         }
         tmp10 = (uint8_t *)malloc(bound10);
         if (tmp10 != NULL) {
-            int workers10 = workers;
+            /* F4: cls10 chunked leg at the stock prime. */
+            int workers10 = (int)lzm_workers_budgeted(
+                (unsigned)workers, level_bare, chunk, 0u);
             size_t cw10;
             if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
                 workers10 = 1;
@@ -5832,9 +5946,11 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
             /* Strict workspace: sequentialize the chunked leg so
              * its per-worker builds reuse the whole leg's freed
              * carve instead of demanding workers x prime-span
-             * concurrently (query bound models stock prime, not
-             * prime_all). Bytes are worker-independent. */
-            int workers9 = workers;
+             * concurrently (query bound models prime_all, not
+             * stock prime). Bytes are worker-independent.
+             * F4: budget at this leg's prime (prime_all). */
+            int workers9 = (int)lzm_workers_budgeted(
+                (unsigned)workers, level_bare, chunk, prime_all);
             if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
                 workers9 = 1;
             size_t cw9 = lzmesh_mt_encode_chunked(tmp, bound, src,
@@ -5913,9 +6029,13 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                                        NULL, level);
     }
     {
+        /* F4: plain chunked tail at its leg prime (prime_all is
+         * the cls9 prime when set, else stock via the 0 sentinel). */
+        int workers_tail = (int)lzm_workers_budgeted(
+            (unsigned)workers, level_bare, chunk, prime_all);
         size_t cw = lzmesh_mt_encode_chunked(dst, dst_capacity, src,
                                             src_size, level, level_bare,
-                                            chunk, chunk0, workers,
+                                            chunk, chunk0, workers_tail,
                                             prime_all, route_cls == 9);
         /* POOLFRAGXL: cls=9 chunked decline falls back to the
          * whole-stream route (never a new failure mode). */
@@ -5999,7 +6119,8 @@ size_t lzmesh_encode_scratch_size(int level) {
  * The chunked branch adds per-worker build bounds at the actual
  * geometry chunk (build A*chunk + B + Aprime*prime, prime-sized
  * terms only) times the effective worker count (env, ex cap, pool
- * size, transient clamp — mirroring the dispatch), plus output
+ * size, sizing guard and WORK_BUDGET opt-in budget — mirroring
+ * the dispatch), plus output
  * staging (retained-mode sumcaps, the streaming worst). A single
  * margin (3% + 256 KiB + workspace header) covers allocator block
  * headers, alignment, and free-list fragmentation;
@@ -6184,57 +6305,38 @@ static size_t lzm_geo_shape(size_t n, int level_bare, size_t *chunk0_out) {
     }
     return chunk;
 }
-/* Effective MT workers exactly as the dispatch derives them. */
+/* Effective MT workers for one query term, exactly as the
+ * dispatch derives the matching leg (F1/F4): shared base
+ * derivation (env, cap, default-pool clamp, sizing guard) plus
+ * the opt-in budget at THIS term's leg prime (leg_prime==0 =
+ * stock prime; FXLARGE term passes 16MiB, cls9 term passes
+ * prime_all). With no opt-in the budget step is a no-op. */
 static unsigned lzm_eff_workers(int level_bare, size_t chunk,
-                                unsigned max_workers) {
-    unsigned long long ew = lzmesh_mt_env_u64("LZMESH_MT_WORKERS");
-    unsigned workers = ew == 0u ? (unsigned)LZMESH_MT_WORKERS_MAX
-        : ew > (unsigned long long)LZMESH_MT_WORKERS_MAX
-            ? (unsigned)LZMESH_MT_WORKERS_MAX
-            : (unsigned)ew;
-    size_t prime_worst, est, capw;
-    unsigned bcw;
-    int pool;
-    if (workers < 1u) workers = 1u;
-    if (max_workers != 0u) {
-        unsigned cap = max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
-            ? (unsigned)LZMESH_MT_WORKERS_MAX : max_workers;
-        if (workers > cap) workers = cap;
-        /* Explicit cap honoured to the hard cap with no perf-pool
-         * clamp (mirrors dispatch, which derives workers the same
-         * way); the transient budget below still bounds the
-         * simultaneous per-worker workspace. */
-    } else {
-        /* Default policy (unchanged): min(8, perf-core count),
-         * further clamped by the transient budget below. */
-        if (workers > (unsigned)LZMESH_MT_WORKERS_DEFAULT_MAX)
-            workers = (unsigned)LZMESH_MT_WORKERS_DEFAULT_MAX;
-        pool = lzmesh_mt_perf_workers();
-        if (pool >= 1 && workers > (unsigned)pool)
-            workers = (unsigned)pool;
-    }
-    prime_worst = lzmesh_mt_prime_cap(level_bare, chunk);
-    est = chunk * 37u + prime_worst * 5u;
-    capw = est != 0u ? (size_t)LZMESH_MT_TRANSIENT_BUDGET / est
-                     : (size_t)LZMESH_MT_WORKERS_MAX;
-    if (capw < 1u) capw = 1u;
-    if ((size_t)workers > capw) workers = (unsigned)capw;
-    /* RAMWORKCLAMP opt-in: mirror the dispatch budget clamp so
-     * the query bound sizes the clamped schedule, not the
-     * requested one. With no opt-in (env unset/empty/0/invalid)
-     * bcw == WORKERS_MAX, this is a no-op, and the result is
-     * exactly the tip guard-clamped count above. */
-    bcw = lzmesh_mt_budget_capw(level_bare, chunk);
-    if (workers > bcw) workers = bcw < 1u ? 1u : bcw;
-    return workers;
+                                unsigned max_workers, size_t leg_prime) {
+    unsigned base = lzm_workers_base(level_bare, chunk, max_workers);
+    return lzm_workers_budgeted(base, level_bare, chunk, leg_prime);
 }
 static size_t lzm_chunked_bound(size_t n, int level_bare, size_t chunk,
-                                size_t chunk0, unsigned max_workers) {
+                                size_t chunk0, unsigned max_workers,
+                                int stitch_possible) {
     size_t nch, prime_cap, per_worker, staging, fixed;
     unsigned w;
     if (chunk == 0u || chunk >= n) return 0u;
     prime_cap = lzmesh_mt_prime_cap(level_bare, chunk);
-    w = lzm_eff_workers(level_bare, chunk, max_workers);
+    w = lzm_eff_workers(level_bare, chunk, max_workers, 0u);
+    /* F3: where a stitch route is possible for this shape class
+     * (geo chunk, level != 0), the dispatch stitch legs run the
+     * guard-only pre-budget count (workers_stitch), never the
+     * budget-clamped count. Size the max of the budgeted chunked
+     * term and the stitch term: same staging/fixed, so the
+     * guard-only count wins whenever it exceeds the budgeted
+     * count. Stitch parses use the stock prime, so per_worker
+     * below already models a stitch worker build. */
+    if (stitch_possible && level_bare != 0) {
+        unsigned wg = lzm_workers_base(level_bare, chunk, max_workers);
+        if (wg > w)
+            w = wg;
+    }
     if (chunk0 != 0u && chunk0 < n)
         nch = 1u + (n - chunk0 + chunk - 1u) / chunk;
     else
@@ -6299,8 +6401,11 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
             chunk = lzm_geo_shape(n, level_bare, &chunk0);
         }
         if (chunk != 0u && chunk < n) {
+            /* Stitch routes exist only at the geo chunk (forced
+             * chunk overrides route chunked-only); e00 never
+             * stitches (guarded inside lzm_chunked_bound). */
             cb = lzm_chunked_bound(n, level_bare, chunk, chunk0,
-                                   max_workers);
+                                   max_workers, forced == 0u);
             /* MT scheduling variance (simultaneous build overlap)
              * plus realloc-copy transients move the allocator peak
              * a few percent run-to-run; the chunked branch carries
@@ -6331,10 +6436,11 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
                 nchp = (n + cp - 1u) / cp;
                 if (nchp == 0u)
                     nchp = 1u;
-                wp = lzm_eff_workers(level_bare, cp, max_workers);
+                primep = n < (size_t)(16u << 20) ? n : (size_t)(16u << 20);
+                /* F4: budget at this leg's prime (prime_all). */
+                wp = lzm_eff_workers(level_bare, cp, max_workers, primep);
                 if ((size_t)wp > nchp)
                     wp = (unsigned)nchp;
-                primep = n < (size_t)(16u << 20) ? n : (size_t)(16u << 20);
                 per_worker = lzm_build_bound(cp, primep, level_bare);
                 staging = lzm_sat_add(lzm_sat_add(n, n / 64u),
                                       lzm_sat_mul(4096u, nchp));
@@ -6365,7 +6471,10 @@ size_t lzmesh_encode_scratch_size_ex(size_t n, int level,
                 size_t per_worker, staging, fixed, cbp;
                 if (nchp == 0u)
                     nchp = 1u;
-                wp = lzm_eff_workers(9, cp, max_workers);
+                /* F4: budget at the wide leg prime (16MiB worst
+                 * case of the adaptive prime8). */
+                wp = lzm_eff_workers(9, cp, max_workers,
+                                     (size_t)(16u << 20));
                 if ((size_t)wp > nchp)
                     wp = (unsigned)nchp;
                 per_worker = lzm_build_bound(cp, (size_t)(16u << 20), 9);
@@ -6413,7 +6522,9 @@ size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
             || lzm_ranges_overlap(scratch, scap, src, n)))
         return 0u; /* EDGES: scratch must not overlap src or dst */
     lzmesh_internal_ws_activate(scratch, scap);
-    cap = max_workers == 0u ? (int)LZMESH_MT_WORKERS_DEFAULT_MAX
+    /* F2: max_workers=0 passes -1 (default policy in the shared
+     * derivation), never DEFAULT_MAX-as-explicit-cap. */
+    cap = max_workers == 0u ? -1
         : max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
             ? (int)LZMESH_MT_WORKERS_MAX
             : (int)max_workers;
@@ -6455,7 +6566,8 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
         return 0u; /* EDGES: dst untouched */
     lzmesh_internal_ws_activate_ex(scratch, scap, 1);
     fails0 = lzmesh_internal_ws_strict_fails_cur();
-    cap = max_workers == 0u ? (int)LZMESH_MT_WORKERS_DEFAULT_MAX
+    /* F2: max_workers=0 passes -1 (default policy), as ex. */
+    cap = max_workers == 0u ? -1
         : max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
             ? (int)LZMESH_MT_WORKERS_MAX
             : (int)max_workers;
@@ -6963,8 +7075,9 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
      * bytes; allocations beyond it fall back internally. Output
      * identical with NULL scratch (S4 REPORT). */
     lzmesh_internal_ws_activate(scratch, compat);
+    /* F2: legacy entry takes the default policy (-1). */
     r = lzmesh_encode_dispatch(dst, dst_capacity, src, src_size,
-                               level, (int)LZMESH_MT_WORKERS_DEFAULT_MAX);
+                               level, -1);
     lzmesh_internal_ws_deactivate();
     return r;
 }
@@ -34971,6 +35084,11 @@ static void lzmesh_r11_pmap(lzmesh_r11_arm *a, const size_t *list,
     nw = a->workers;
     if (nw < 1)
         nw = 1;
+    /* F5: targs/th/created are worker-indexed at MT_MAX; clamp the
+     * spawn count to the array size (a->workers is dispatch-derived
+     * <= MT_MAX today, but never write past the arrays). */
+    if (nw > (int)LZMESH_MT_WORKERS_MAX)
+        nw = (int)LZMESH_MT_WORKERS_MAX;
     if ((size_t)nw > nlist)
         nw = (int)nlist;
     if (nw <= 1 || nlist == 0u) {
@@ -35358,6 +35476,11 @@ static void lzmesh_r10_tile_launch(lzmesh_r10_job *job, size_t lo,
     job->next_hi = hi;
     atomic_store_explicit(&job->next, lo, memory_order_relaxed);
     lw->tw = 0;
+    /* F5: lw->th/created are worker-indexed at MT_MAX; clamp the
+     * spawn count to the array size (workers is dispatch-derived
+     * <= MT_MAX today, but never write past the arrays). */
+    if (workers > (int)LZMESH_MT_WORKERS_MAX)
+        workers = (int)LZMESH_MT_WORKERS_MAX;
     if (workers > 1) {
         pthread_attr_t attr;
         int tw;
@@ -35472,6 +35595,10 @@ static size_t lzmesh_mt_encode_stitch(uint8_t *dst, size_t dst_capacity,
      * it). */
     {
     lzmesh_r10_launch_t lw;
+    /* F5: launch thread table is worker-indexed at MT_MAX. */
+    _Static_assert(sizeof(lw.th) / sizeof(lw.th[0])
+                   == LZMESH_MT_WORKERS_MAX,
+                   "stitch launch table sized by workers");
     lzmesh_r10_tile_launch(&job, 0u, job.nch, workers, &lw);
     if (lw.tw == 0)
         lzmesh_r10_worker(&job); /* inline: all chunks ready */

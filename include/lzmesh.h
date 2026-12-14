@@ -205,15 +205,20 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
  *   the call still succeeds byte-identically via internal fallback
  *   allocation below. max_workers=0 selects the default policy:
  *   effective workers = min(8, machine perf-core count) further
- *   clamped by the transient budget, where the perf-core count
- *   comes from hw.perflevel1count / hw.perflevel1.physicalcpu /
- *   hw.ncpu (8 when undetectable; sysconf off Apple). Explicit
+ *   clamped by the sizing guard (LZMESH_MT_TRANSIENT_BUDGET,
+ *   always on), where the perf-core
+ *   count comes from hw.perflevel0.physicalcpu (the Performance
+ *   cluster on Apple Silicon) first, then
+ *   hw.perflevel1.physicalcpu, then hw.ncpu, clamped to 8 (8
+ *   when undetectable; sysconf off Apple). Explicit
  *   values above 16 are clamped to 16 (hard cap); explicit values
  *   up to 16 are honoured as the scheduling cap, still subject to
- *   LZMESH_MT_WORKERS when set and to the transient budget. At
+ *   LZMESH_MT_WORKERS when set and to the sizing guard
+ *   (LZMESH_MT_TRANSIENT_BUDGET, always on). At
  *   chunked shapes (>=8MiB) the query result varies with the
  *   effective worker count (LZMESH_MT_WORKERS, the machine pool
- *   for the default policy, and the transient budget included)
+ *   for the default policy, and the WORK_BUDGET opt-in budget
+ *   included)
  *   — query on the target machine/env
  *   rather than caching a value across machines; encoded bytes
  *   never vary with it. The LZMESH_MT_* env geometry knobs
@@ -224,14 +229,21 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
  *   with NULL or undersized scratch it allocates internally.
  *   Output bytes are identical in every case, and identical across
  *   max_workers values (workers cap scheduling only, never chunk
- *   geometry or parse). Opt-in only: when env
- *   LZMESH_MT_WORK_BUDGET is set to a positive integer, read as
- *   MiB of modeled transient budget (deterministic in input
+ *   geometry or parse). Opt-in only (the WORK_BUDGET opt-in
+ *   budget): when env LZMESH_MT_WORK_BUDGET is set to a positive
+ *   integer, read as MiB of modeled transient budget
+ *   (deterministic in input
  *   size/level/geometry; the stitch and whole-stream paths are
  *   not capped), chunked-path effective workers are further
  *   capped at floor(budget / per-worker build bound), floored
  *   at 1, so an explicit max_workers is a request the budget can
- *   only lower (the query mirrors the env). Unset, empty, 0, or
+ *   only lower (the query mirrors the env). The per-worker bound
+ *   uses each leg's own prime (the wide-prime legs included), and
+ *   where a stitch route is possible for the shape the query
+ *   sizes the stitch term at the guard-only pre-budget count, so
+ *   the query bound is the max of the budgeted chunked term and
+ *   the stitch term and never undersizes a stitch-routed shape
+ *   under opt-in. Unset, empty, 0, or
  *   unparseable values mean no budget clamp: worker choice and
  *   the query are exactly the default policy above. No env
  *   combination enables the clamp by default. dst-capacity and
