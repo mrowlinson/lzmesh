@@ -652,7 +652,8 @@ static void lzm_ws_clear_borrowed(void) {
 #define LZMESH_MT_CHUNK_MIN (2u << 20)
 #define LZMESH_MT_CHUNK_MAX (4u << 20)
 #define LZMESH_MT_SNAP (256u << 10)
-#define LZMESH_MT_WORKERS_MAX 8u
+#define LZMESH_MT_WORKERS_MAX 16u /* hard cap (Q-PERFMT2-W16): explicit max_workers / LZMESH_MT_WORKERS above this clamp to it */
+#define LZMESH_MT_WORKERS_DEFAULT_MAX 8u /* default policy (max_workers=0): min(8, perf-core count) */
 #define LZMESH_MT_PRIME_E00 (64u << 10)
 #define LZMESH_MT_PRIME_MAX (4u << 20)
 /* Prime relative cap (PERFMTGEO): permille of chunk; 0 = off (absolute
@@ -3296,7 +3297,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *   LZMESH_MT_DISABLE=1    force whole-stream path
  *   LZMESH_MT_CHUNK=<n>    force chunk size (forces chunked path
  *                          below 8MiB too; test/bench use only)
- *   LZMESH_MT_WORKERS=<n>  force worker count (clamped 1..8)
+ *   LZMESH_MT_WORKERS=<n>  force worker count (clamped 1..16)
  *   LZMESH_MT_THRESHOLD=<n> per-encode threshold override (bytes)
  *   LZMESH_MT_CHUNK_MIN=<n> chunk floor override (bytes)
  *   LZMESH_MT_SLOTS_DIV=<n> streaming ring slot divisor (RAMSTAGERING)
@@ -3768,8 +3769,8 @@ static int lzmesh_mt_perf_workers(void) {
 #endif
     if (v < 1)
         v = 8;
-    if (v > (int)LZMESH_MT_WORKERS_MAX)
-        v = (int)LZMESH_MT_WORKERS_MAX;
+    if (v > (int)LZMESH_MT_WORKERS_DEFAULT_MAX)
+        v = (int)LZMESH_MT_WORKERS_DEFAULT_MAX;
     return v;
 }
 
@@ -4577,9 +4578,9 @@ static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n,
 static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
                                 size_t *max_lag_out) {
     enum { WIN = 32 };
-    struct lzmesh_fxfar_seg segs[8];
-    pthread_t th[8];
-    int spawned[8];
+    struct lzmesh_fxfar_seg segs[LZMESH_MT_WORKERS_MAX];
+    pthread_t th[LZMESH_MT_WORKERS_MAX];
+    int spawned[LZMESH_MT_WORKERS_MAX];
     size_t tsize = 65536u, tmask, ins = 0u, run = 0u, run_lag = 0u;
     size_t run_first = 0u, run_donor = 0u;
     size_t maxlag = 0u; /* FXLARGE: max memcmp-pass hit dist >2MiB */
@@ -4592,8 +4593,8 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
         || lzmesh_mt_env_u64("LZMESH_FXL_FARSEQ") == 1u)
         return lzmesh_mt_far_repeat_seq(src, n, max_lag_out);
     workers = lzmesh_mt_perf_workers();
-    if (workers > 8)
-        workers = 8;
+    if (workers > (int)LZMESH_MT_WORKERS_MAX)
+        workers = (int)LZMESH_MT_WORKERS_MAX;
     if (workers > (int)(n >> 20))
         workers = (int)(n >> 20);
     if (workers < 2)
@@ -5352,11 +5353,16 @@ static size_t lzmesh_mt_encode_chunked(uint8_t *dst, size_t dst_capacity,
     return pos;
 }
 
-/* S4: former lzmesh_encode body. workers_cap<0 = legacy env/default
- * policy; >=0 caps the env-derived worker count (scheduling only:
- * geometry is worker-independent, so bytes are identical for any
- * cap). The caller scratch is handled by the public wrappers via
- * the workspace allocator; encode_whole ignores its scratch arg. */
+/* S4: former lzmesh_encode body. workers_cap<0 = uncapped
+ * (env-derived count to the hard cap); >=0 caps the env-derived
+ * worker count (scheduling only: geometry is worker-independent,
+ * so bytes are identical for any cap). The public wrappers pass
+ * LZMESH_MT_WORKERS_DEFAULT_MAX for max_workers=0 and the legacy
+ * entry passes it directly, keeping the default policy at
+ * min(8, perf-core count) in step with the query mirror while
+ * explicit caps may reach the hard cap. The caller scratch is
+ * handled by the public wrappers via the workspace allocator;
+ * encode_whole ignores its scratch arg. */
 static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                      size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
@@ -6119,9 +6125,19 @@ static unsigned lzm_eff_workers(int level_bare, size_t chunk,
         unsigned cap = max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
             ? (unsigned)LZMESH_MT_WORKERS_MAX : max_workers;
         if (workers > cap) workers = cap;
+        /* Explicit cap honoured to the hard cap with no perf-pool
+         * clamp (mirrors dispatch, which derives workers the same
+         * way); the transient budget below still bounds the
+         * simultaneous per-worker workspace. */
+    } else {
+        /* Default policy (unchanged): min(8, perf-core count),
+         * further clamped by the transient budget below. */
+        if (workers > (unsigned)LZMESH_MT_WORKERS_DEFAULT_MAX)
+            workers = (unsigned)LZMESH_MT_WORKERS_DEFAULT_MAX;
+        pool = lzmesh_mt_perf_workers();
+        if (pool >= 1 && workers > (unsigned)pool)
+            workers = (unsigned)pool;
     }
-    pool = lzmesh_mt_perf_workers();
-    if (pool >= 1 && workers > (unsigned)pool) workers = (unsigned)pool;
     prime_worst = lzmesh_mt_prime_cap(level_bare, chunk);
     est = chunk * 37u + prime_worst * 5u;
     capw = est != 0u ? (size_t)LZMESH_MT_TRANSIENT_BUDGET / est
@@ -6315,7 +6331,7 @@ size_t lzmesh_encode_ex(uint8_t *dst, size_t dst_capacity,
             || lzm_ranges_overlap(scratch, scap, src, n)))
         return 0u; /* EDGES: scratch must not overlap src or dst */
     lzmesh_internal_ws_activate(scratch, scap);
-    cap = max_workers == 0u ? -1
+    cap = max_workers == 0u ? (int)LZMESH_MT_WORKERS_DEFAULT_MAX
         : max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
             ? (int)LZMESH_MT_WORKERS_MAX
             : (int)max_workers;
@@ -6357,7 +6373,7 @@ size_t lzmesh_encode_strict(uint8_t *dst, size_t dst_capacity,
         return 0u; /* EDGES: dst untouched */
     lzmesh_internal_ws_activate_ex(scratch, scap, 1);
     fails0 = lzmesh_internal_ws_strict_fails_cur();
-    cap = max_workers == 0u ? -1
+    cap = max_workers == 0u ? (int)LZMESH_MT_WORKERS_DEFAULT_MAX
         : max_workers > (unsigned)LZMESH_MT_WORKERS_MAX
             ? (int)LZMESH_MT_WORKERS_MAX
             : (int)max_workers;
@@ -6866,7 +6882,7 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
      * identical with NULL scratch (S4 REPORT). */
     lzmesh_internal_ws_activate(scratch, compat);
     r = lzmesh_encode_dispatch(dst, dst_capacity, src, src_size,
-                               level, -1);
+                               level, (int)LZMESH_MT_WORKERS_DEFAULT_MAX);
     lzmesh_internal_ws_deactivate();
     return r;
 }

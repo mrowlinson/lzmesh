@@ -207,10 +207,14 @@ size_t lzmesh_encode(uint8_t *dst, size_t dst_capacity,
  *   effective workers = min(8, machine perf-core count) further
  *   clamped by the transient budget, where the perf-core count
  *   comes from hw.perflevel1count / hw.perflevel1.physicalcpu /
- *   hw.ncpu (8 when undetectable; sysconf off Apple); values >8
- *   are clamped to 8. At chunked shapes (>=8MiB) the query result
- *   varies with the effective worker count (LZMESH_MT_WORKERS and
- *   the machine pool included) — query on the target machine/env
+ *   hw.ncpu (8 when undetectable; sysconf off Apple). Explicit
+ *   values above 16 are clamped to 16 (hard cap); explicit values
+ *   up to 16 are honoured as the scheduling cap, still subject to
+ *   LZMESH_MT_WORKERS when set and to the transient budget. At
+ *   chunked shapes (>=8MiB) the query result varies with the
+ *   effective worker count (LZMESH_MT_WORKERS, the machine pool
+ *   for the default policy, and the transient budget included)
+ *   — query on the target machine/env
  *   rather than caching a value across machines; encoded bytes
  *   never vary with it. The LZMESH_MT_* env geometry knobs
  *   are mirrored by the query (default build); a forced chunk

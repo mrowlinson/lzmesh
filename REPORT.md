@@ -1,173 +1,142 @@
-# tuplecov — R5-4 tuple-suppression coverage/mechanism (retry-leg+streaming footer scan, Apple-decode changed cells, env-read audit)
+# w16cap — MT worker hard cap 8 -> 16 (Q-PERFMT2-W16)
 
-Base `0b8511dd7` (lanes/tuplecov). Scratch/TMPDIR (only):
-`/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/tuplecov/tmp-api-tmp/`
-(harness `work/src/scan.c`, driver `work/src/driver.py`, libs
-`work/bin/lib_{on,off}.a`, evidence `work/ev/` + `work/ev1/`
-pre-revert-fix run, identical rows except one live-mutated file below).
+Lane: `w16cap`, branch `lanes/w16cap`, base `6a3d1b18a` (`lanes/exact47`).
+Owner decision Q-PERFMT2-W16 (Recommended YES): raise the MT worker HARD
+CAP from 8 to 16. Default policy UNCHANGED: `max_workers=0` still selects
+`min(8, perf-core count)`. Encoded bytes unchanged for every
+input/level/worker count (encoding is worker-invariant; gate below).
 
-Method: parity2 footer pattern (framing walk, modes u16 at `fo`,
-count 0002/0100/2201). Two builds from the same tree:
-ban-on (stock, `LZMESH_BAN_OURS_ONLY_TUPLES=1`) and ban-off
-(`-DLZMESH_BAN_OURS_ONLY_TUPLES=0`). Bound-retry forcing: tight caps
-{Apple_len (viol cells), plen−1, plen−1024, plen/2} — successes are
-candidate-leg wins (sha differs from bound). Streaming: public
-stream API at W ∈ {256KiB, 1MiB, 4MiB, 32MiB}, 64KiB feeds.
-Apple encode/decode in-process via dlopen `libcompression`
-(oracle_probe pattern). Every emitted row also own-decode checked.
+Verdict: DONE (implemented and proven). One process deviation, forced by
+the sandbox and disclosed first:
 
-## Item 1 — scan population: ban-on emitted 0 banned tuples; no bypass
+- The brief build path `BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/build`
+  is not writable from this sandboxed session: `cc` failed with
+  `Operation not permitted` creating the `.o` there, a direct `touch`
+  probe and a symlink-through-`$TMPDIR` probe were both denied the same
+  way, and an escalated retry was refused (approval prompts disabled).
+  The gate was therefore run with
+  `BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/tmp-api-tmp/build`
+  (still under the brief scratch root
+  `/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/`, `TMPDIR` as
+  briefed, clean env `-u LZMESH_MT_WORKERS -u LZMESH_MT_WORK_BUDGET`).
+  `port/Makefile` in-tree artifacts are gitignored and were removed
+  after the run (`git status` shows only the files below).
 
-| population | outputs/build | bound | tight wins | stream | banned on (0002/0100/2201 blocks) | banned off | walk fail | own-rt fail |
-|---|---|---|---|---|---|---|---|---|
-| census-subset (17 files ×4 lv) | 348 | 68 | 8 | 272 | 0 / 0 / 0 | 0 / 0 / 0 | 0 | 0 |
-| census2 (finalcensus2 inputs ×4 lv) | 606 | 564 | 42 | — | 0 / 0 / 0 | 0 / 0 / 0 | 0 | 0 |
-| fresh bed bound (315 files ×4 lv) | 1260 | 1260 | — | — | 0 / 0 / 0 | 1 / 3 / 1 | 0 | 0 |
-| fresh viol cells (43 cells) | 217 | 43 | 2 | 172 | 0 / 0 / 0 | 2 / 0 / 0 | 0 | 0 |
-| synth hunt (84 shapes ×4 lv) | 1763 | 336 | 83 | 1344 | 0 / 0 / 0 | 0 / 0 / 0 | 0 | 0 |
-| **total** | **4194** | | | | **0 emitted** | **7 blocks** | **0** | **0** |
+## Design: two caps that used to be one macro
 
-Ban-off emissions are exactly the parity2 core-site blocks plus two
-new streaming ones, all suppressed ban-on:
+`LZMESH_MT_WORKERS_MAX` carried both meanings at 8. Raising it alone would
+have silently raised the default policy to 16, so the sites split:
 
-| cell | kind | 0002 | 0100 | 2201 |
-|---|---|---|---|---|
-| dragnet_HTML.tar-013 e01 | bound | 1 | 2 | 0 |
-| rules-shot1-048 e01 | bound | 0 | 1 | 0 |
-| ctest-019 e01 | bound | 0 | 0 | 1 |
-| dragnet_HTML.tar.gz e05 | stream W=262144 | 1 | 0 | 0 |
-| dragnet_HTML.tar.gz e05 | stream W=1048576 | 1 | 0 | 0 |
+- Hard cap: `LZMESH_MT_WORKERS_MAX` 8u -> 16u. Explicit `max_workers`,
+  the `LZMESH_MT_WORKERS` env clamp, pool/job arrays, and every
+  `min(value, MAX)` clamp follow the single macro.
+- Default policy: new `LZMESH_MT_WORKERS_DEFAULT_MAX` = 8u, used exactly
+  where `max_workers=0` (or the legacy entry) selects workers:
+  `lzmesh_mt_perf_workers()` (pool thread count, fxfar scan width,
+  query-mirror pool clamp), the `lzm_eff_workers` default branch, and
+  the `workers_cap` the public wrappers pass to dispatch for
+  `max_workers=0` (was `-1` = uncapped; now the default macro) and for
+  legacy `lzmesh_encode` (was `-1`). Pre-change outcomes are preserved
+  for every env value: e.g. legacy with env=16 was clamped to 8 by the
+  old MAX and is now capped to 8 by DEFAULT_MAX; env unset was 8 and
+  stays 8 (budget clamp still applies last in both derivations).
+- `lzm_eff_workers` explicit branch no longer applies the perf-pool
+  clamp: dispatch (`lzmesh_encode_dispatch_inner`) never pool-clamped,
+  and the query comment requires an exact mirror. The transient-budget
+  clamp (`LZMESH_MT_TRANSIENT_BUDGET` / est) is unchanged and still
+  bounds simultaneous per-worker workspace for explicit caps. Keeping
+  the pool clamp would have made `max_workers=16` unobservable on any
+  machine with <=8 perf cores (this machine reports
+  `hw.perflevel1.physicalcpu`=12, `hw.ncpu`=18, perflevel1count absent).
 
-Fresh viol cells re-derived at this tip (port plen > Apple len,
-ban-on bound): **43 cells / 43 files**, worst command-r-006 e09
-+15,571 B — identical count and worst cell to parity2's table.
-Fresh manifest: 315 `fresh`-set sources all present; 54 generated
-augmentation rows (sa-bitmap/dna/hex/b64) are outside the bed.
+## Sites changed (post-edit line numbers)
 
-Emission-site audit (static): 21 `lzmesh_u4_modes_pack` sites.
-Ban present (parity2): `lzmesh_huf_select_core` (covers its two
-callers' pack at 27483/31568), h3_probe leg (31419), `lzmesh_u37_build`
-(40580). In-domain analysis for the 18 unpatched sites: 0002 needs
-dist=HUFFMAN (only core sites reach it); 2201 needs lit=HUFFMAN +
-tok=HUFFMAN + dist=REPEAT (only core); 0100 needs lit=RAW +
-tok=REPEAT + len=RAW + dist=RAW, which is in-domain at seven
-trivial legs (u21 9263, u23 9783, u27 10197, u29_trail 10634,
-tc_layout 11129, u25_term 12029, u33 13087). All other sites have a
-fixed lane that excludes every banned tuple (e.g. tok fixed RAW,
-lit fixed REPEAT/HUFFMAN, dist fixed REPEAT).
+`port/src/lzmesh_enc.c`:
 
-Fix tried and reverted (evidence below in Item 2 note): the
-seven-site downgrade (`7d476a17d`) was byte-identical on this whole
-population (8372/8380 rows identical v1→v2; 8 diffs are one live
-sqlite file (`~/.codex/turn_metadata_1.sqlite`, mtime during runs)
-changed between runs in both builds equally) but failed two unit
-pins. Reverted (`1663692d2`); final codec diff vs base is
-comment-only. **No suppression bypass emitted in the population;
-no codec fix shipped.**
+- `:655` `LZMESH_MT_WORKERS_MAX 8u` -> `16u` (hard cap, single macro).
+- `:656` new `LZMESH_MT_WORKERS_DEFAULT_MAX 8u` (default policy).
+- `:3300` env doc: `LZMESH_MT_WORKERS=<n> (clamped 1..8)` -> `1..16`.
+- `:3772-3773` `lzmesh_mt_perf_workers()` clamp -> `DEFAULT_MAX`
+  (default-policy site; pool size and fxfar behaviour unchanged).
+- `:4581-4583` fxfar `segs[8]/th[8]/spawned[8]` -> `[LZMESH_MT_WORKERS_MAX]`.
+- `:4596-4597` fxfar `if (workers > 8) workers = 8;` -> MAX clamp
+  (workers still come from `lzmesh_mt_perf_workers()`, so <=8 here).
+- `:5356-5360` dispatch comment: `workers_cap<0` semantics + wrappers
+  passing DEFAULT_MAX for `max_workers=0` / legacy.
+- `:6117-6119` (`lzm_eff_workers` base: env-or-MAX; macro now 16),
+  `:6125-6126` explicit cap vs MAX (16), `:6128-6132` explicit branch
+  keeps budget clamp only, `:6135-6136` default branch clamps to
+  DEFAULT_MAX then perf pool, `:6144` budget fallback stays MAX.
+- `:6334` `lzmesh_encode_ex`: `max_workers==0` cap `-1` -> DEFAULT_MAX.
+- `:6376` `lzmesh_encode_strict`: same.
+- `:6885` legacy `lzmesh_encode`: dispatch cap `-1` -> DEFAULT_MAX.
+- No-text-change followers of the macro: pool arrays `:3706`, `:3722`;
+  dispatch env clamp `:5546-5548` and budget fallback `:5562`;
+  r11 arrays/clamp `:34877-34879`, `:35268-35269`, `:35633-35637`.
 
-## Item 2 — changed-cell Apple decode: all suppressed outputs == source
+`port/include/lzmesh.h`:
 
-Regenerated from `FRESHHOLD-MANIFEST.tsv` source paths (full size).
-Apple decoder = dlopen `compression_decode_buffer`, algo = level.
+- `:207` default text kept verbatim:
+  `effective workers = min(8, machine perf-core count)`.
+- `:211` `values >8 are clamped to 8` replaced: explicit values above
+  16 clamp to 16 (hard cap); explicit values up to 16 honoured as the
+  scheduling cap, still subject to `LZMESH_MT_WORKERS` and the
+  transient budget; query-variance sentence updated to match.
 
-| cell | level | plen off | plen on (suppressed) | delta | banned off | own rt | Apple dec == src |
-|---|---|---|---|---|---|---|---|
-| dragnet_HTML.tar-013 | e01 | 21,801,844 | 21,801,847 | +3 B | 0002×1, 0100×2 | 1 | 1 |
-| rules-shot1-048 | e01 | 4,642,946 | 4,642,947 | +1 B | 0100×1 | 1 | 1 |
-| ctest-019 | e01 | 4,367,744 | 4,367,744 | 0 B | 2201×1 | 1 | 1 |
+Sweep method: `grep -rn` over `port/src port/include port/tests` for
+`MT_WORKERS_MAX`, `workers > 8`, `> 8`, `min(8`, `1..8`, `[8]`,
+`workers_cap`, `nworkers`. Only the sites above are worker caps; all
+other hits are shifts/Huffman lane arrays. `port_cli.c` and
+`lzmesh_dec.c` have no worker-cap sites.
 
-Deltas reproduce parity2 exactly. 2201→2200 remap in scan
-population: **1 block in 1 cell** (ctest-019 e01 bound); its
-suppressed output Apple-decodes == source (context-valid). All
-remap cells (5 cells, 7 blocks incl. streaming above) Apple-decoded
-from suppressed outputs: streaming dragnet e05 W=262144
-(slen 21,773,997 on==off) and W=1048576 (21,784,475) both
-`apple=1`, own rt=1.
+## Tests (`port/tests/unit/test_api_contract.c`)
 
-Note on 0100 ours-only scope (why the seven-site fix was reverted):
-0100 is suppression-targeted only where Apple's *bed* streams never
-show it (Huffman-core paths). Apple's encoder itself emits 0100
-(modes 0x08) on u21 rep-chain shapes: `test_m25_shaper12` EXP pins
-are recorded oracle-identical bytes (X1+A20+B12 modes 0x08,
-X1+A300+B12 modes 0x08), and live Apple length equals the
-unsuppressed plen (26 = 26; suppressed 27 > Apple; 30 vs 31).
-Suppressing at u21 therefore exceeds Apple size on Apple-emitted
-forms and breaks the pins (+1 B each). The other six trivial legs
-share the same `mode_trivial` logic and never emitted a banned
-tuple anywhere in this population, the synth hunt, or the unit
-corpus; their residual 0100 risk equals Apple's own encoder's on
-the same host (Item 4 wording). Encoded in the `lzmesh_enc.c`
-ban-function comment.
+- (clamp pin moved) `:208-212`: `qw16 >= qw8` per level and
+  `scratch_size_ex(16MiB, lv, 100) == qw16` (was `== qw8`).
+- (a) honoured `:228`: env-unset leg at 32MiB E01 (chunked >=16MiB
+  shape; transient budget admits >8 workers there on any machine):
+  `q16 > q8` — measured q16=469738920 > q8=325748882; plus
+  `q100 == q16` (hard-cap clamp).
+- (c) default `:230-231` (same leg): `q0 <= q8` and `q0 < q16`.
+- (b) bytes identical `:333`: `t_encode_ex_workers` worker list
+  `{0,1,2,8,100}` -> `{0,1,2,8,16,100}`; each compared byte-for-byte
+  (`memcmp`, equal length) against the `lzmesh_encode` reference at
+  n=9000001, levels E01/E05 — so bytes at 8 and at 16 are identical.
 
-## Item 3 — env mechanism: compile-time macro, no getenv read exists
+## Gate results (exact numbers)
 
-| knob | mechanism | evidence |
-|---|---|---|
-| `LZMESH_BAN_OURS_ONLY_TUPLES` | **compile-time only**, default 1 (`#ifndef` in `lzmesh_enc.c:1298`); guarded call sites at core/h3/u37 | zero `getenv` reads for this name anywhere in `port/src`, `port/include`, `port/tests`; A/B requires rebuild (`-D...=0`), as done here |
+Command (clean env, scratch TMPDIR; see deviation note for BUILDDIR):
 
-Neither branch of the brief's hazard split applies: there is no
-per-call `getenv` (no race with `setenv`) and no once-cached read
-(no setenv-before-first-encode ordering hazard). The header's
-existing setenv clause (scaling lane) covers the `getenv` hooks
-(`LZMESH_MT_*` re-read per encode; `LZMESH_INCSNAP_*`, `SNAPSTAT`,
-`P27_FORCE` once at first use) and does not cover this knob because
-it is not an environment hook. Header now pins that explicitly
-(`port/include/lzmesh.h` Environment paragraph): setting the var in
-the environment has no effect. Test-side `setenv(LZMESH_MT_*)` in
-`test_ramstagediv.c` is process-local to that test binary.
+```
+TMPDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/tmp-api-tmp \
+env -u LZMESH_MT_WORKERS -u LZMESH_MT_WORK_BUDGET \
+make test BUILDDIR=/Volumes/NVME/lzmesh-cleanroom-ws/lane-scratch/w16cap/tmp-api-tmp/build
+```
 
-Cleanliness: `env | grep LZMESH` → empty in the run shell; the
-scan driver asserts no `LZMESH_*` in its environment and the
-harness aborts (rc=3) if any leaks in, so all census/fresh/synth
-runs above executed with knobs unset. No harness leak found; no
-harness fix needed.
+- Exit 0, `ROOT-TEST-GREEN`.
+- Unit suite: 76 `test_*.c` binaries built and run under the
+  Makefile `set -e` loop (any nonzero binary fails the gate).
+  Case-insensitive summary sum over the log:
+  13 summary lines, pass=1103 fail=0.
+- `api_contract: 247 pass 0 fail` (includes the new w16 pins above).
+- CLI smoke: 10/10 `PASS cli` lines (e00/e01/e05/e09, determinism,
+  garbage x4, empty-enc).
+- Warnings: 1, pre-existing in untouched
+  `port/tests/unit/test_wa104_xqual.c:265` (unused function
+  `test_pin_eq`). No warnings in the changed files.
+- Log `FAIL` grep hits (5) are 4 expected `XFAIL` lines plus one
+  `0 FAIL` summary; true failures 0.
 
-## Item 4 — oldest-OS wording: no stronger claims found; scoped text added
+Probe (throwaway `probe_w16.c` in scratch TMPDIR, linked to the built
+lib; n in {9,16,32,64}MiB x lv {E01,E05,E09} x w {0,1,8,16,100},
+default geometry and forced `LZMESH_MT_CHUNK=2097152`, 48 rows):
 
-Grep for `oldest-OS|oldest os|older os|old os|backward compat|
-safe on` plus `tuple|0002|0100|2201` over README / RELEASE-CHECKLIST
-/ CHANGELOG / header / API docs: no oldest-OS safety claim existed
-and tuples were unmentioned (the only "oldest" hits are unrelated:
-BUILD.md device floor, FIXFIB identifiers). Added the scoped
-statement — no ours-only tuples on Huffman-selection paths;
-residual risk equals Apple's own encoder's on the same host; no
-oldest-OS safety claim — to all four named docs:
+- Pre-change: w0 == w8 == w16 == w100 at every row (cap 8).
+- Post-change: w0 and w8 values byte-identical to pre-change at every
+  row (default policy and explicit-8 unchanged). w16 exceeds w8 where
+  the budget admits >8 workers, e.g. 32MiB default geometry:
+  E01 469738920 > 325748882, E05 455244494 > 397923067,
+  E09 455244494 > 316334797; w100 == w16 at every row.
 
-| doc | change |
-|---|---|
-| `port/README.md` | "Mode tuples:" paragraph in Correctness gates (+10) |
-| `port/RELEASE-CHECKLIST.md` | Mode-tuples sentence in gate 4 (+7/−1) |
-| `port/CHANGELOG.md` | Mode-tuple note under [Unreleased] (+8) |
-| `port/include/lzmesh.h` | suppression/mechanism sentences in Environment paragraph (+8/−1) |
-
-## Gates
-
-- census2: **564 bound cells, viols 0** (per-row plen vs live Apple
-  len, ban-on; ban-off also 0). Tight-cap wins 42, rt/walk clean.
-- Beds not worse: fresh viols **43 = 43** (same worst cell);
-  census-subset viols 2 (mixed-1m e09 +264 B, text-1k e09 +1 B) —
-  pre-existing at base, byte-identical post-change (codec diff is
-  comment-only, so all bed bytes are unchanged by construction;
-  rescans confirm identical plen/sha on 8372/8380 rows, remainder
-  the live sqlite file above). Holdout2/heldout not rerun: no codec
-  byte changed vs base.
-- `make test` (scratch tree copy, final tree): **ROOT-TEST-GREEN**
-  rc=0 (XFAIL lines are expected-fail pins only). The reverted
-  seven-site variant failed exactly the two u21 pins above; final
-  tree passes.
-
-## Commits
-
-- `15815ee03` skeleton REPORT.
-- `7d476a17d` seven-trivial-leg ban (tried; see Item 2 note).
-- `1663692d2` revert trivial-leg ban, Apple-emitted evidence; comment-only codec diff.
-- `9bb465011` docs wording (4 files).
-- This REPORT.md. No merge/push.
-
-Reproduction (scratch `.../tuplecov/tmp-api-tmp/work/`): `src/scan.c`,
-`src/driver.py` (phases subset/census2/fresh1/fresh2/synth),
-`ev/*.tsv` (final-code runs; code == base + comment), `ev1/*.tsv`
-(seven-site-variant runs for the byte-identity comparison),
-`corpus/subset/` (gen_subset.py output), `ev/fresh-viols.tsv`.
-
-TUPLECOVDONE scan=4194-outputs-ban-on-0-banned appledec=5-remap-cells-all-eq env=compile-time-only-not-getenv wording=scoped-4docs maketest=GREEN census2-viols=0
+Commit: `w16cap hard cap 16 Q-PERFMT2-W16 default policy unchanged`
+on `lanes/w16cap`, local only, not pushed.
