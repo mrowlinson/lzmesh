@@ -8,6 +8,13 @@
  * framing block by block over assorted shapes x levels, asserts no
  * banned tuple appears in any COMP footer, and roundtrips exactly.
  * Exit 0 iff zero FAILs.
+ *
+ * detectors 3a positive control: the mixed-segments shape below
+ * (seed 21) EMITS tuple 0100 at e01/e05/e09 when built with
+ * -DLZMESH_BAN_OURS_ONLY_TUPLES=0, so this file fails against a
+ * ban-off library (verified) — the pin cannot pass vacuously if
+ * the suppression regresses. The original six shapes emit no
+ * banned tuple even with the ban off (verified, detectors lane).
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -105,6 +112,14 @@ static void shape_one(const uint8_t *src, size_t n, const char *tag) {
     free(dec);
 }
 
+/* splitmix64 step (detectors 3a shape generator; own state, pinned). */
+static uint64_t tb_rnd(uint64_t *st) {
+    uint64_t z = (*st += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+}
+
 int main(void) {
     static const char words[] =
         "the quick brown fox jumps over the lazy dog; "
@@ -160,6 +175,47 @@ int main(void) {
         buf[i] = (uint8_t)((i % 2u) ? 0x41u : 0x42u);
     shape_one(buf, n, "ab300k");
     free(buf);
+
+    /* detectors 3a: mixed-segments shape (standalone generator;
+     * emits 0100 at e01/e05/e09 with the ban off — see header). */
+    {
+        uint64_t rs = 0xB5297A4Dull + 21ull * 7919ull + (1u << 20);
+        size_t off = 0;
+        n = 1u << 20;
+        buf = malloc(n);
+        if (!buf) {
+            t_fail("tupleban oom", "mixedseg");
+        } else {
+            while (off < n) {
+                size_t seg, j;
+                unsigned kind;
+                uint64_t z;
+                seg = 4096u + (unsigned)(tb_rnd(&rs) % 262144u);
+                if (seg > n - off)
+                    seg = n - off;
+                kind = (unsigned)(tb_rnd(&rs) % 4u);
+                if (kind == 0u) {
+                    memset(buf + off, 0, seg);
+                } else if (kind == 1u) {
+                    for (j = 0; j < seg; j++)
+                        buf[off + j] = (uint8_t)(tb_rnd(&rs) >> 56);
+                } else if (kind == 2u) {
+                    static const char w2[] =
+                        "lzmesh encode decode buffer window the quick "
+                        "brown fox. ";
+                    for (j = 0; j < seg; j++)
+                        buf[off + j] =
+                            (uint8_t)w2[j % (sizeof w2 - 1)];
+                } else {
+                    z = tb_rnd(&rs);
+                    memset(buf + off, (int)(z & 0xffu), seg);
+                }
+                off += seg;
+            }
+            shape_one(buf, n, "mixedseg1m-s21");
+            free(buf);
+        }
+    }
 
     printf("---\ntupleban: pass=%d fail=%d xfail=%d\n",
            g_pass, g_fail, g_xfail);
