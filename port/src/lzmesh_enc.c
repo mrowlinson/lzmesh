@@ -1284,10 +1284,17 @@ static uint32_t lzmesh_u4_modes_pack(unsigned m_tok, unsigned m_len,
  * handful of bytes (parity2 REPORT). Default ON (tuples disabled);
  * compile with -DLZMESH_BAN_OURS_ONLY_TUPLES=0 to restore the old
  * emission for A/B measurement. mode[] order: lit,tok,len,dist.
- * tuplecov: applied at every pack site where a banned tuple is
- * in-domain (Huffman core, h3/u37 no-Huffman legs, and the trivial
- * legs u21/u23/u27/u29/tc/u25/u33 for 0100); the remaining pack
- * sites cannot reach a banned tuple (fixed lanes; see REPORT). */
+ * tuplecov: suppression is applied at the Huffman selection core
+ * and the two no-Huffman finalisations only -- the legs that emit
+ * the bed tuples. The trivial-mode legs (u21/u23/u27/u29/tc/u25/u33
+ * and kin) are NOT suppressed: 0100 is in-domain there by the
+ * mode_trivial rules, but it is not ours-only -- Apple's own
+ * encoder emits modes 0x08 (0100) on u21 rep-chain shapes
+ * (test_m25_shaper12 EXP pins, live Apple length equal), so
+ * suppressing there only exceeds Apple size. Residual tuple risk
+ * on those legs equals Apple's own encoder's on the same host.
+ * No unscanned-shape emission from the other trivial legs was
+ * observed in the tuplecov population (see REPORT). */
 #ifndef LZMESH_BAN_OURS_ONLY_TUPLES
 #define LZMESH_BAN_OURS_ONLY_TUPLES 1
 #endif
@@ -9262,14 +9269,6 @@ static int lzmesh_u21_layout(const uint8_t *src, size_t size, uint32_t *tokc,
     if (lzmesh_u4_mode_trivial(lc_lit, 0) == LZMESH_U4_MODE_HUFFMAN
         && !(fr2 != 0u && lc_lit <= 16u))
         return 0; /* lit HUF (open; R115 fold-carve: oracle m0 to 16) */
-#if LZMESH_BAN_OURS_ONLY_TUPLES
-    { /* tuplecov: 0100 in-domain here (lit/dist fixed RAW) */
-        unsigned mm[4];
-        mm[0] = 0u; mm[1] = mtok; mm[2] = mlen; mm[3] = 0u;
-        lzmesh_ban_ours_only_tuple(mm);
-        mtok = mm[1]; mlen = mm[2];
-    }
-#endif
     lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
     tokb = (mtok == LZMESH_U4_MODE_REPEAT) ? 1u : tc;
     *modes = lzmesh_u4_modes_pack(mtok, mlen,
@@ -9790,14 +9789,6 @@ static int lzmesh_u23_layout(const uint8_t *src, size_t size, uint32_t *tokc,
         return 0; /* tok HUF (large-k open) */
     if (lzmesh_u4_mode_trivial(lc_lit, 0) == LZMESH_U4_MODE_HUFFMAN)
         return 0; /* lit HUF (open) */
-#if LZMESH_BAN_OURS_ONLY_TUPLES
-    { /* tuplecov: 0100 in-domain here (lit/dist fixed RAW) */
-        unsigned mm[4];
-        mm[0] = 0u; mm[1] = mtok; mm[2] = mlen; mm[3] = 0u;
-        lzmesh_ban_ours_only_tuple(mm);
-        mtok = mm[1]; mlen = mm[2];
-    }
-#endif
     lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
     tokb = (mtok == LZMESH_U4_MODE_REPEAT) ? 1u : tc;
     *modes = lzmesh_u4_modes_pack(mtok, mlen,
@@ -10212,14 +10203,6 @@ static int lzmesh_u27_layout(const uint8_t *src, size_t size, uint32_t *tokc,
         return 0; /* tok HUF (large-k open) */
     if (lzmesh_u4_mode_trivial(lc_lit, 0) == LZMESH_U4_MODE_HUFFMAN)
         return 0; /* lit HUF (open) */
-#if LZMESH_BAN_OURS_ONLY_TUPLES
-    { /* tuplecov: 0100 in-domain here (lit/dist fixed RAW) */
-        unsigned mm[4];
-        mm[0] = 0u; mm[1] = mtok; mm[2] = mlen; mm[3] = 0u;
-        lzmesh_ban_ours_only_tuple(mm);
-        mtok = mm[1]; mlen = mm[2];
-    }
-#endif
     lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : lc;
     tokb = (mtok == LZMESH_U4_MODE_REPEAT) ? 1u : tc;
     *modes = lzmesh_u4_modes_pack(mtok, mlen,
@@ -10656,14 +10639,6 @@ static int lzmesh_u29_trail_layout(const uint8_t *src, size_t size,
     m_len = lzmesh_u4_mode_trivial(len_c, len_eq);
     if (m_len == LZMESH_U4_MODE_HUFFMAN)
         return 0;
-#if LZMESH_BAN_OURS_ONLY_TUPLES
-    { /* tuplecov: 0100 in-domain here (dist fixed RAW) */
-        unsigned mm[4];
-        mm[0] = m_lit; mm[1] = m_tok; mm[2] = m_len; mm[3] = 0u;
-        lzmesh_ban_ours_only_tuple(mm);
-        m_lit = mm[0]; m_tok = mm[1]; m_len = mm[2];
-    }
-#endif
     litb = (m_lit == LZMESH_U4_MODE_REPEAT) ? 1u : lit_c;
     tokb = (m_tok == LZMESH_U4_MODE_REPEAT) ? 1u : tok_c;
     lenb = (m_len == LZMESH_U4_MODE_REPEAT) ? 1u : len_c;
@@ -11159,14 +11134,6 @@ static int lzmesh_tc_layout_core(const uint8_t *src, size_t size,
     m_len = lzmesh_u4_mode_trivial(len_c, len_eq);
     if (m_len == LZMESH_U4_MODE_HUFFMAN)
         return 0;
-#if LZMESH_BAN_OURS_ONLY_TUPLES
-    { /* tuplecov: 0100 in-domain here (dist fixed RAW) */
-        unsigned mm[4];
-        mm[0] = m_lit; mm[1] = m_tok; mm[2] = m_len; mm[3] = 0u;
-        lzmesh_ban_ours_only_tuple(mm);
-        m_lit = mm[0]; m_tok = mm[1]; m_len = mm[2];
-    }
-#endif
     litb = (m_lit == LZMESH_U4_MODE_REPEAT) ? 1u : lit_c;
     tokb = (m_tok == LZMESH_U4_MODE_REPEAT) ? 1u : tok_c;
     lenb = (m_len == LZMESH_U4_MODE_REPEAT) ? 1u : len_c;
@@ -12067,14 +12034,6 @@ static int lzmesh_u25_term_layout(const uint8_t *src, size_t size,
     m_len = lzmesh_u4_mode_trivial(len_c, len_eq);
     if (m_len == LZMESH_U4_MODE_HUFFMAN)
         return 0;
-#if LZMESH_BAN_OURS_ONLY_TUPLES
-    { /* tuplecov: 0100 in-domain here (dist fixed RAW) */
-        unsigned mm[4];
-        mm[0] = m_lit; mm[1] = m_tok; mm[2] = m_len; mm[3] = 0u;
-        lzmesh_ban_ours_only_tuple(mm);
-        m_lit = mm[0]; m_tok = mm[1]; m_len = mm[2];
-    }
-#endif
     litb = (m_lit == LZMESH_U4_MODE_REPEAT) ? 1u : lit_c;
     tokb = (m_tok == LZMESH_U4_MODE_REPEAT) ? 1u : tok_c;
     lenb = (m_len == LZMESH_U4_MODE_REPEAT) ? 1u : len_c;
@@ -13135,14 +13094,6 @@ static int lzmesh_u33_layout(size_t size, unsigned p1, unsigned p2, size_t m1,
     mlen = lzmesh_u4_mode_trivial(li, all_eq);
     if (mlen != LZMESH_U4_MODE_RAW && mlen != LZMESH_U4_MODE_REPEAT)
         return 0;
-#if LZMESH_BAN_OURS_ONLY_TUPLES
-    { /* tuplecov: 0100 in-domain here (tok fixed REPEAT, lit/dist RAW) */
-        unsigned mm[4];
-        mm[0] = 0u; mm[1] = LZMESH_U4_MODE_REPEAT; mm[2] = mlen; mm[3] = 0u;
-        lzmesh_ban_ours_only_tuple(mm);
-        mlen = mm[2];
-    }
-#endif
     lenb = (mlen == LZMESH_U4_MODE_REPEAT) ? 1u : li;
     *modes = lzmesh_u4_modes_pack(LZMESH_U4_MODE_REPEAT, mlen,
                                   LZMESH_U4_MODE_RAW,
