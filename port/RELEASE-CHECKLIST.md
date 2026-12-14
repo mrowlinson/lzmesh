@@ -41,7 +41,12 @@ holdout2 30/1248 cells (2.40%), 28/312 files (9.0%), worst
 43/315 files (13.7%), worst +15,571 B / +0.478% (see `README.md`
 Correctness gates). A release claim of "never exceeds Apple" is
 only valid scoped to census2; holdout cells are validation-only
-and must not be tuned against.
+and must not be tuned against. Mode tuples: no ours-only mode
+tuple (0002/0100/2201) is emitted on Huffman-selection paths
+(compile-time suppression, default on); trivial-mode legs can
+emit 0100, which Apple's own encoder also emits on the same host,
+so residual tuple risk equals Apple's own encoder's there. No
+oldest-OS safety claim is made.
 
 - [ ] `make smoke` PASS under those gates with zero size-violation,
       dual-decode, crash, timeout, or skipped cells — run once per

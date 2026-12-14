@@ -161,7 +161,13 @@
  * call setenv/unsetenv concurrently with any encode/decode:
  * concurrent getenv/setenv is undefined in POSIX itself, and
  * once-read knobs would keep their first value regardless.
- * Set knobs before concurrent calls begin.
+ * Set knobs before concurrent calls begin. The ours-only mode
+ * tuple suppression (0002/0100/2201 on Huffman-selection paths) is
+ * compile-time (LZMESH_BAN_OURS_ONLY_TUPLES, default on), not an
+ * environment knob: setting it in the environment has no effect.
+ * Trivial-mode legs can still emit 0100, which Apple's own encoder
+ * also emits on the same host, so residual tuple risk there equals
+ * Apple's own encoder's; no oldest-OS safety claim is made.
  * Nested/reentrant calls on one thread are unsupported (CCC-S5;
  * the API has no callbacks, so this cannot arise via the API).
  * Fork safety: fork() outside an encode call on the forking
