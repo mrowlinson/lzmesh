@@ -3367,7 +3367,14 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
  *                          of LZMESH_MT_MIRROR; lazy-1 there is
  *                          governed by LZMESH_MT_MIRROR9_LAZY /
  *                          LZMESH_MIRROR9_LAZY*, see the PMIRROR
- *                          block at lzmesh_mirror_parse_L5) */
+ *                          block at lzmesh_mirror_parse_L5)
+ *   LZMESH_MT_MIRROR9_CHUNK=<n> nonzero forces the mirror parse
+ *                          (is9=1, lazy-1 on) on e09 primed chunk
+ *                          legs (prime>0 / non-first chunks; default
+ *                          off, independent of LZMESH_MT_MIRROR9 and
+ *                          LZMESH_MT_MIRROR_CHUNK; virtual primed
+ *                          buffer with pmchunk sparse seeding, see
+ *                          PMIRROR) */
 typedef struct lzmesh_mt_job {
     const uint8_t *src;
     size_t n;
@@ -3389,7 +3396,11 @@ typedef struct lzmesh_mt_job {
                            * candidate during a bare-5 encode only;
                            * workers mirror it into
                            * lzmesh_mt_mirror9_suppress per chunk
-                           * (caller TLS cannot reach pool threads). */
+                           * (caller TLS cannot reach pool threads).
+                           * PE9CHUNK: the same flag also gates the
+                           * e09 primed-chunk mirror route, so the
+                           * cross-level candidate stays stock on
+                           * primed legs too (knob independence). */
     lzm_ws_hdr_t *ws; /* S4: borrowed workspace for pool workers */
     size_t nch;
     uint8_t **bufs;
@@ -5923,7 +5934,7 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
             }
             cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
                                            0xE09, 9, chunk, 0u,
-                                           workers8, prime8, 1, 1); /* PE09: cross-level candidate, mirror9 off */
+                                           workers8, prime8, 1, 1); /* PE09+PE9CHUNK: cross-level candidate, mirror9 whole+chunk off */
             if (cw8 != 0u && cw8 <= dst_capacity
                 && (wbest8 == 0u || cw8 < wbest8)) {
                 memcpy(dst, tmp8, cw8);
@@ -6972,8 +6983,16 @@ static int lzm_stream_encode_segment(lzmesh_stream_ctx_t *c) {
                         continue;
                     if (seg_kb_lv[ci2] != 9 && !seg_try_other)
                         continue;
-                    wc2 = lzmesh_u37_build_xq(c->seg, c->seg_len, seg_tmp,
-                                              c->stage_cap, seg_kb_lv[ci2]);
+                    { /* PE9CHUNK: mirror9 (whole already excluded
+                       * by the primed gate; primed-chunk route is
+                       * not) off in cross-level segment candidates,
+                       * same keep-best rule as pe09 whole legs. */
+                        int saved_suppress_s = lzmesh_mt_mirror9_suppress;
+                        lzmesh_mt_mirror9_suppress = 1;
+                        wc2 = lzmesh_u37_build_xq(c->seg, c->seg_len, seg_tmp,
+                                                  c->stage_cap, seg_kb_lv[ci2]);
+                        lzmesh_mt_mirror9_suppress = saved_suppress_s;
+                    }
                     if (wc2 != 0u && wc2 < w) {
                         memcpy(c->stage, seg_tmp, wc2);
                         w = wc2;
@@ -39480,7 +39499,9 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
  * non-first, e05 only) gated independently by
  * LZMESH_MT_MIRROR_CHUNK (see lzmesh_u37_build; unset/empty/
  * unparseable = AUTO discriminator on the virtual buffer,
- * nonzero = force, 0 = force stock): the parse runs
+ * nonzero = force, 0 = force stock); e09 primed legs are gated
+ * by LZMESH_MT_MIRROR9_CHUNK (PE9CHUNK: same virtual primed parse
+ * with is9=1 tuning + lazy-1; see lzmesh_u37_build): the parse runs
  * on the virtual [src-prime, size+prime) buffer starting at
  * prime+1 exactly like stock primed parse_L5 (chunk byte0
  * store-analog insert, tokens chunk-relative, recents init).
@@ -39765,12 +39786,18 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
          * reachable on small/vector cells). Explicit env wins. */
         const char *he = getenv("LZMESH_MIRROR_HEAD");
         if (he == NULL || *he == '\0') {
-            /* PE09: e09 route defaults 6B heads (census-tuned:
+            /* PE09: e09 whole route defaults 6B heads (census-tuned:
              * richer short-donor pool than 8B against Apple e09
              * sizes on dense classes; 8B head6-fold misses were
              * the dense4 viols). Mirror floor keeps is9 inputs
-             * >=256KiB at default tuning. */
-            headlen = is9 ? 6u : (size >= (256u << 10) ? 8u : 4u);
+             * >=256KiB at default tuning.
+             * PE9CHUNK: e09 primed legs default 8B heads instead
+             * (measured: html8m-shape e09 primed legs lose to
+             * Apple at head6, 1644102 vs alen 1593584; head8
+             * 1568724 <= stock, words16 primed legs -203KB more,
+             * census chunk9 clean at head8). Whole route keeps 6B. */
+            headlen = is9 ? ((prime != 0u) ? 8u : 6u)
+                          : (size >= (256u << 10) ? 8u : 4u);
         } else {
             unsigned headenv = lzmesh_mirror_env_u("LZMESH_MIRROR_HEAD", 4u);
             headlen = (headenv == 3u) ? 3u : (headenv == 6u) ? 6u
@@ -40383,7 +40410,16 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
      * independent LZMESH_MT_MIRROR9 knob (lazy-1 inside the parse;
      * mirror_toks feed the stock tail with forced framing primary
      * exactly like e05; the L9 tiled-rollback reparse is gated off
-     * under either mirror route below). */
+     * under either mirror route below).
+     * PE9CHUNK (P1-A9 completion): e09 primed chunk legs take the
+     * same is9=1 mirror parse on the virtual primed buffer (pmchunk
+     * sparse prime seeding, pe09 tuning defaults) behind the
+     * independent LZMESH_MT_MIRROR9_CHUNK knob (default off). The
+     * pe09 keep-best suppression (lzmesh_mt_mirror9_suppress, incl.
+     * the FXLARGE job flag and streaming segment candidates) gates
+     * this route too, so MIRROR9_CHUNK=1 alone cannot change any
+     * non-e09 output. Chunk-0 legs stay on the whole route above
+     * (MIRROR9 knob); stitch chunk parses keep stock. */
     const int mirror_mode = lzmesh_mt_mirror_mode(); /* 0 stock, 1 force, 2 auto */
     const int mirror5_on = (level == 5 && mt_prime == 0u
         && !lzmesh_mt_nonfirst
@@ -40396,10 +40432,12 @@ static size_t lzmesh_u37_build(const uint8_t *src, size_t size,
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MT_MIRROR_MIN", 262144u)
         && (mirror_chunk_mode == 1
             || (mirror_chunk_mode == 2 && lzmesh_mirror_auto_want(mt_psrc, mt_psize)))) ? 1 : 0;
-    const int mirror9_on = (level == 9 && mt_prime == 0u
-        && !lzmesh_mt_nonfirst && !lzmesh_mt_mirror9_suppress
+    const int mirror9_on = (level == 9 && !lzmesh_mt_mirror9_suppress
         && size >= (size_t)lzmesh_mirror_env_u("LZMESH_MT_MIRROR_MIN", 262144u)
-        && lzmesh_mt_env_u64("LZMESH_MT_MIRROR9") != 0u) ? 1 : 0;
+        && (((mt_prime == 0u && !lzmesh_mt_nonfirst)
+             && lzmesh_mt_env_u64("LZMESH_MT_MIRROR9") != 0u)
+            || ((mt_prime != 0u || lzmesh_mt_nonfirst)
+                && lzmesh_mt_env_u64("LZMESH_MT_MIRROR9_CHUNK") != 0u))) ? 1 : 0; /* PE9CHUNK: primed arm shares the is9 parse + tail gates below */
     const int mirror_on = (mirror5_on || mirror_chunk_on || mirror9_on) ? 1 : 0;
     if (mirror9_on)
         wa_tiled_ncut = 0u; /* PE09: mirror parse records no tiled
