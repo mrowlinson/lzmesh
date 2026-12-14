@@ -3,12 +3,15 @@
 Independent C11 implementation of Apple's LZMESH codec
 (`COMPRESSION_LZMESH`), written from specification prose only.
 Correctness is gated on two rules, measured black-box against Apple's
-shipping codec: (1) the port's encoded size never exceeds Apple's for
-the same input and level, and (2) extraction is identical under both
-decoders — port bytes decoded by Apple and Apple bytes decoded by the
-port both reproduce the input. The current encoder deliberately
-diverges from Apple's bytes where it finds a smaller encoding, so
-encode byte-identity with Apple is not claimed for this release.
+shipping codec: (1) on the census2 bed the port's encoded size never
+exceeds Apple's for the same input and level — on disjoint real-file
+holdouts the size rule is statistical, not absolute (rates below) —
+and (2) extraction is identical under both decoders — port bytes
+decoded by Apple and Apple bytes decoded by the port both reproduce
+the input (dual-decode failures 0 on every bed measured). The
+current encoder deliberately diverges from Apple's bytes where it
+finds a smaller encoding, so encode byte-identity with Apple is not
+claimed for this release.
 Version 1.0.6 (`LZMESH_VERSION_*` in `include/lzmesh.h`).
 
 Stock `cc`, macOS-tested (Linux build unrun, expected-trivial).
@@ -19,14 +22,38 @@ linked. Buffer API only — no streaming API provided.
 
 Release gates, per input and level, against the Apple oracle:
 
-1. Size: port encoded size <= Apple encoded size.
+1. Size: port encoded size <= Apple encoded size (absolute on
+   census2; statistical on disjoint real-file holdouts, see below).
 2. Dual-decode: the extracted bytes are identical under the port
    decoder and the Apple decoder, in both directions (port-encoded
    decoded by Apple; Apple-encoded decoded by the port).
 
-Current evidence (census-v2 at tip `7afc21cf3`): 564 cells,
-violations 0, dual-decode failures 0, full-decode failures 0
-(`summary-v2-final.json`). Census harness (`run_census2.py` +
+Current evidence (dual `--full` vs live Apple, tip `ccf08c78d`):
+census2 564 cells, violations 0, dual-decode failures 0,
+full-decode failures 0. On disjoint real-file holdouts the port
+exceeds Apple's encoded size on a small percentage of cells —
+per-cell rate (file x level cells) and per-file rate (distinct
+files with >=1 violating cell), with the worst absolute excess in
+bytes and the worst relative excess as a percentage of Apple's
+size:
+
+| bed | cells viol | per-cell | files w/ viol | per-file | worst abs | worst rel |
+|---|---|---|---|---|---|---|
+| census2 (141 files) | 0/564 | 0% | 0/141 | 0% | — | — |
+| holdout2 (312 files) | 30/1248 | 2.40% | 28/312 | 9.0% | +9,512 B | +0.284% |
+| freshhold fresh (315 files) | 43/1260 | 3.41% | 43/315 | 13.7% | +15,571 B | +0.478% |
+
+Holdout2 violations by level: e09 27/312, e05 1/312, e00 2/312,
+e01 0/312. Freshhold by level: e09 37/315, e05 5/315, e00 1/315,
+e01 0/315. The pinned heldout residual bed (22 files selected
+because they violated at an earlier tip; not a population sample)
+stands at 14/88 cells and 14/22 files, worst +240 B (+0.253%
+relative, on an 8 B cell). Holdout2 is reserved as a validation
+set: no encoder tuning is gated against it. (At their own lane
+tips freshhold stood at 44/1260 cells and the heldout bed at
+15/88; one cell on each bed has since been fixed, hence 43 and
+14 above. The table is the current-tip re-measurement.) Census
+harness (`run_census2.py` +
 `batch_driver`) is kept with the lane evidence and is not shipped in
 this tree; the battery framework below remains the in-tree
 black-box comparator. `make unit` / `make test` green at this tip

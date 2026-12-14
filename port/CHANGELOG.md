@@ -16,6 +16,16 @@ counts below (e.g. Tier-A 240/240) are not claimed at the 1.0.6 tip.
 Release gates are now: (1) encoded size <= Apple per input/level,
 (2) identical extraction under both decoders. See [1.0.6].
 
+Claim restatement (parity2, tip `ccf08c78d`): gate (1) is absolute
+on the census2 bed only (564 cells, 0 violations). On disjoint
+real-file holdouts it is statistical: holdout2 30/1248 cells
+(2.40%) and 28/312 files (9.0%), worst +9,512 B (+0.233%) and
++0.284% relative; freshhold fresh 43/1260 cells (3.41%) and
+43/315 files (13.7%), worst +15,571 B (+0.478%). The pinned
+heldout residual bed stands at 14/88 cells (15 at its lane tip),
+worst +240 B. Dual-decode failures are 0 on every bed. See
+`README.md` Correctness gates for the full table.
+
 ### Byte-exact line: Tier-A 193/240 -> 240/240 (2026-12-09)
 
 Black-box byte-identity program against the recorded Apple
