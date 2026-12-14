@@ -205,10 +205,31 @@ static void t_scratch_ex(void) {
         int lv = full_levels[i];
         size_t qw1 = lzmesh_encode_scratch_size_ex(16777216u, lv, 1);
         size_t qw8 = lzmesh_encode_scratch_size_ex(16777216u, lv, 8);
+        size_t qw16 = lzmesh_encode_scratch_size_ex(16777216u, lv, 16);
         CHECK(qw8 >= qw1, "scratch_ex workers lv=0x%X qw8<qw1", (unsigned)lv);
-        /* header: max_workers >8 clamped to 8 in the query */
-        CHECK(lzmesh_encode_scratch_size_ex(16777216u, lv, 100) == qw8,
+        CHECK(qw16 >= qw8, "scratch_ex workers lv=0x%X qw16<qw8", (unsigned)lv);
+        /* header: max_workers >16 clamped to 16 (hard cap) in the query */
+        CHECK(lzmesh_encode_scratch_size_ex(16777216u, lv, 100) == qw16,
               "scratch_ex clamp lv=0x%X", (unsigned)lv);
+    }
+    /* Q-PERFMT2-W16: the hard cap 16 is honoured (the 32MiB E01
+     * chunked bound grows past the cap-8 value; the transient
+     * budget admits >8 workers at this shape on any machine),
+     * values above 16 clamp to it, and the default policy
+     * (max_workers=0) still selects <=8 workers. */
+    {
+        size_t q8, q16, q100, q0;
+        unsetenv("LZMESH_MT_WORKERS");
+        unsetenv("LZMESH_MT_CHUNK");
+        q8 = lzmesh_encode_scratch_size_ex(33554432u, 0xE01, 8);
+        q16 = lzmesh_encode_scratch_size_ex(33554432u, 0xE01, 16);
+        q100 = lzmesh_encode_scratch_size_ex(33554432u, 0xE01, 100);
+        q0 = lzmesh_encode_scratch_size_ex(33554432u, 0xE01, 0);
+        CHECK(q16 > q8, "scratch_ex w16 honoured q16=%zu q8=%zu", q16, q8);
+        CHECK(q100 == q16, "scratch_ex w100 clamp q100=%zu q16=%zu",
+              q100, q16);
+        CHECK(q0 <= q8, "scratch_ex default<=8 q0=%zu q8=%zu", q0, q8);
+        CHECK(q0 < q16, "scratch_ex default<w16 q0=%zu q16=%zu", q0, q16);
     }
     /* Overflow edges (audit + DSMAX12): at n = 2^31-1, 2^31,
      * 2^32-1, 2^32, 2^32+1, SIZE_MAX/2, SIZE_MAX-1, SIZE_MAX the
@@ -309,7 +330,7 @@ static void t_encode_ex_workers(void) {
     if (!src || !ref || !got) { free(src); free(ref); free(got); return; }
     fill_pattern(src, n, 0xBEEF1234u);
     static const int lvs[] = { 0xE01, 0xE05 };
-    static const unsigned ws[] = { 0u, 1u, 2u, 8u, 100u };
+    static const unsigned ws[] = { 0u, 1u, 2u, 8u, 16u, 100u };
     for (size_t li = 0; li < sizeof lvs / sizeof lvs[0]; li++) {
         int lv = lvs[li];
         size_t rn = lzmesh_encode(ref, dcap, src, n, NULL, lv);
