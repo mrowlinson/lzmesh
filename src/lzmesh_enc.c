@@ -26794,11 +26794,18 @@ static size_t lzmesh_u37_parse(const uint8_t *src, size_t size,
             /* PCHUNK9: FASTLIT tier-2 L9 grows the skip step x3
              * (grid-locked) while litrun < 4096; tier-1 and deep
              * deserts keep the stock step (structured-entry
-             * landings there carry the matches). */
-            size_t step = (level == 1) ? (size_t)1u + (litrun >> 8)
-                : (level == 9 && lzmesh_fastlit_tls == 2
-                   && litrun < 4096u)
-                    ? lzmesh_pskip_step_grow3(pskip_miss, litrun)
+             * landings there carry the matches).
+             * PCHUNK8: extension to litrun < 8192 (mid deserts):
+             * chunked16 e09 miss landings are 82% litrun>256 with
+             * the 4096..8192 segment still stock-stepped; widening
+             * that segment cuts ~110 landings/desert. Litrun>=8192
+             * stays stock (entry landings into the next structured
+             * block stay dense; mini-sweep tail cells flip
+             * catastrophically when deep landings thin past it). */
+            size_t step = (level == 9 && lzmesh_fastlit_tls == 2
+                   && litrun < 8192u)
+                ? lzmesh_pskip_step_grow3(pskip_miss, litrun)
+                : (level == 1) ? (size_t)1u + (litrun >> 8)
                     : lzmesh_pskip_step_lit(pskip_miss, litrun); /* PSKIP (L1 stock) */
             /* WA-DESERT (L1-only): past a 64K+ tokenless run the skip
              * lands so sparsely (1+/256B) that whole compressible
@@ -34942,6 +34949,64 @@ static int lzmesh_emit_ensure_needs(lzmesh_emit_bufs *eb,
                        &nl, &nt, &ne, &nd);
     return lzmesh_emit_ensure(eb, nl, nt, ne, nd);
 }
+/* PW11 backend: fused escape append (identical bytes and fail
+ * predicate to lzmesh_u7_len_escape_write plus its copy loop:
+ * capacity checked before any write; 1B for rest<=254, else
+ * 0xFF + u32LE). Returns the new eni, or (size_t)-1 on overflow
+ * (caller returns 0 with lanes unpublished, as stock). */
+static size_t lzmesh_h3_esc_put(uint8_t *len, size_t eni, size_t lencap,
+                                uint32_t rest) {
+    if (rest <= 254u) {
+        if (eni + 1u > lencap)
+            return (size_t)-1;
+        len[eni] = (uint8_t)rest;
+        return eni + 1u;
+    }
+    if (eni + 5u > lencap)
+        return (size_t)-1;
+    len[eni] = 0xffu;
+    len[eni + 1u] = (uint8_t)(rest & 0xffu);
+    len[eni + 2u] = (uint8_t)((rest >> 8) & 0xffu);
+    len[eni + 3u] = (uint8_t)((rest >> 16) & 0xffu);
+    len[eni + 4u] = (uint8_t)((rest >> 24) & 0xffu);
+    return eni + 5u;
+}
+/* PW11: per-block suffix stash view (TLS): set only around probe
+ * calls from the fused h3_multi emit path (see lzmesh_h3_multi);
+ * NULL for every other probe caller, which then writes nothing.
+ * Entries are the split_nc suf values in NEW-take order, consumed
+ * by the fused suffix emit in place of a second toks walk. */
+static _Thread_local uint32_t *lzmesh_h3_sufstash_v;
+static _Thread_local uint32_t *lzmesh_h3_sufstash_buf;
+static _Thread_local size_t lzmesh_h3_sufstash_cap;
+/* PW11: grow the per-thread stash to need entries (max block
+ * token count bounds any block's distc). NULL on OOM: the fused
+ * emit then falls back to the stock toks-walk suffix (identical
+ * bytes). Buffer is retained across calls (TLS scratch
+ * precedent); never aliased across threads. */
+static uint32_t *lzmesh_h3_sufstash_ensure(size_t need) {
+    /* PW11: this buffer outlives single encodes, so it must NOT
+     * use the ws-interposed allocator (a carve would dangle after
+     * its activation ends and corrupt later encodes sharing the
+     * thread). Plain libc realloc below; strict workspaces
+     * disable the stash entirely (stock suffix walk). */
+    uint32_t *nb;
+    if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
+        return NULL;
+    if (need == 0u)
+        need = 1u;
+    if (lzmesh_h3_sufstash_cap < need) {
+#undef realloc
+        nb = (uint32_t *)realloc(lzmesh_h3_sufstash_buf,
+                                 need * sizeof *nb);
+#define realloc(p, n) lzmesh_internal_ws_realloc(p, n)
+        if (nb == NULL)
+            return NULL;
+        lzmesh_h3_sufstash_buf = nb;
+        lzmesh_h3_sufstash_cap = need;
+    }
+    return lzmesh_h3_sufstash_buf;
+}
 /* PWORDPARSE2: _sim twin additionally fuses the h3_multi FIX6
  * recents simulation into the token loop below (sim_rec_in = entry
  * recents; on token-loop completion *sim_state_out = 1 clean /
@@ -35015,12 +35080,17 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
         bitc[k] = 0u;
     dslot = 0u;
     for (t = start; t < end; t++) {
-        uint32_t run = tk_litrun(&toks[t]);
+        /* PW11: load the token words once (byte stores below would
+         * otherwise force reloads past the char-alias barrier);
+         * field extracts are the tk_* masks verbatim. No store in
+         * this body writes toks[], so the hoist is exact. */
+        uint64_t tw0 = toks[t].w0, tw1 = toks[t].w1;
+        uint32_t run = (uint32_t)tw0 & 0x7FFFFFFFu;
         if (lzmesh_mt_nonfirst && t == start && off == 0u)
             run += 1u; /* PERFMT2: chunk byte0 is a real literal (no pre-emit) */
-        uint32_t mlen = tk_mlen(&toks[t]);
-        uint32_t dist = tk_dist(&toks[t]);
-        int nw = tk_is_new(&toks[t]) ? 1 : 0;
+        uint32_t mlen = (uint32_t)(tw0 >> 31) & 0x7FFFFFFFu;
+        uint32_t dist = (uint32_t)tw1 & 0x3FFFFFFFu;
+        int nw = (int)(tw1 >> 63);
         if (sim_rec_in != NULL && !sim_bad) {
             if (nw) {
                 if (sim_level == 1)
@@ -35028,7 +35098,7 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
                 else
                     lzmesh_u37_recents_push(sim_rec, dist);
             } else {
-                unsigned sslot = tk_slot(&toks[t]);
+                unsigned sslot = (unsigned)(tw0 >> 62);
                 if (sslot > 3u)
                     sim_bad = 1;
                 else if (dist == sim_rec[sslot]) {
@@ -35041,15 +35111,31 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
             }
         }
         unsigned lit_f;
-        uint32_t mc, ms, u;
+        uint32_t mc, ms;
         /* PWEMIT: bounds once per run (same fail predicate as the
          * per-byte checks; failure leaves buffers unpublished). */
         if (run != 0u) {
             if ((size_t)run > (off + bs) - cpos
                 || (size_t)run > litcap - li)
                 return 0;
-            if (run >= 4u) {
+            /* PW11: small runs use overlapping constant-size
+             * copies inline (variable-size memcpy is a PLT call
+             * per token); large runs keep memcpy. Same bytes,
+             * bounds already checked above. */
+            if (run >= 16u) {
                 memcpy(lit + li, src + cpos, run);
+            } else if (run >= 8u) {
+                uint64_t v0, v1;
+                memcpy(&v0, src + cpos, 8u);
+                memcpy(&v1, src + cpos + run - 8u, 8u);
+                memcpy(lit + li, &v0, 8u);
+                memcpy(lit + li + run - 8u, &v1, 8u);
+            } else if (run >= 4u) {
+                uint32_t v0, v1;
+                memcpy(&v0, src + cpos, 4u);
+                memcpy(&v1, src + cpos + run - 4u, 4u);
+                memcpy(lit + li, &v0, 4u);
+                memcpy(lit + li + run - 4u, &v1, 4u);
             } else {
                 uint32_t u2;
                 for (u2 = 0u; u2 < run; u2++)
@@ -35070,6 +35156,8 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
                 return 0;
             tok[ti++] = lzmesh_u7_token_new(lit_f, ms);
             lzmesh_u4_dist_split_nc(dist, &sb, &low, &suf);
+            if (lzmesh_h3_sufstash_v != NULL)
+                lzmesh_h3_sufstash_v[di] = suf; /* PW11: fused suffix stash (di = NEW slot) */
             /* R15-TL1-T2 S3-FUSE: accumulate (sb == sb_of(dist) by
              * split_nc; same NEW order => identical lanes). Guards
              * below return 0 => partial state unobservable. */
@@ -35083,28 +35171,22 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
                 return 0;
             dsym[di++] = (uint8_t)((sb << 3) | (low & 7u));
             if (lit_f == 3u) {
-                uint8_t eb[5];
-                unsigned n = lzmesh_u7_len_escape_write(run - 3u,
-                                                        eb);
-                if (n == 0u || eni + n > lencap)
+                size_t ne2 = lzmesh_h3_esc_put(len, eni, lencap, run - 3u);
+                if (ne2 == (size_t)-1)
                     return 0;
-                for (u = 0u; u < n; u++)
-                    len[eni++] = eb[u];
+                eni = ne2;
             }
             if (ms == 31u) {
-                uint8_t eb[5];
-                unsigned n = lzmesh_u7_len_escape_write(mc - 31u,
-                                                        eb);
-                if (n == 0u || eni + n > lencap)
+                size_t ne2 = lzmesh_h3_esc_put(len, eni, lencap, mc - 31u);
+                if (ne2 == (size_t)-1)
                     return 0;
-                for (u = 0u; u < n; u++)
-                    len[eni++] = eb[u];
+                eni = ne2;
             }
             if (cpos + (size_t)mlen > off + bs)
                 return 0;
             cpos += (size_t)mlen;
         } else {
-            unsigned slot = tk_slot(&toks[t]);
+            unsigned slot = (unsigned)(tw0 >> 62);
             if (slot > 2u || mlen < 2u)
                 return 0;
             mc = mlen - 2u;
@@ -35113,22 +35195,16 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
                 return 0;
             tok[ti++] = lzmesh_u7_token_rep(lit_f, slot, ms);
             if (lit_f == 3u) {
-                uint8_t eb[5];
-                unsigned n = lzmesh_u7_len_escape_write(run - 3u,
-                                                        eb);
-                if (n == 0u || eni + n > lencap)
+                size_t ne2 = lzmesh_h3_esc_put(len, eni, lencap, run - 3u);
+                if (ne2 == (size_t)-1)
                     return 0;
-                for (u = 0u; u < n; u++)
-                    len[eni++] = eb[u];
+                eni = ne2;
             }
             if (ms == 7u) {
-                uint8_t eb[5];
-                unsigned n = lzmesh_u7_len_escape_write(mc - 7u,
-                                                        eb);
-                if (n == 0u || eni + n > lencap)
+                size_t ne2 = lzmesh_h3_esc_put(len, eni, lencap, mc - 7u);
+                if (ne2 == (size_t)-1)
                     return 0;
-                for (u = 0u; u < n; u++)
-                    len[eni++] = eb[u];
+                eni = ne2;
             }
             if (cpos + (size_t)mlen > off + bs)
                 return 0;
@@ -35146,13 +35222,24 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
     }
     if (term_run > 0u) {
         unsigned lit_f = (term_run <= 2u) ? (unsigned)term_run : 3u;
-        uint32_t u;
         if (term_run != 0u) {
             if ((size_t)term_run > (off + bs) - cpos
                 || (size_t)term_run > litcap - li)
                 return 0;
-            if (term_run >= 4u) {
+            if (term_run >= 16u) {
                 memcpy(lit + li, src + cpos, term_run);
+            } else if (term_run >= 8u) {
+                uint64_t v0, v1;
+                memcpy(&v0, src + cpos, 8u);
+                memcpy(&v1, src + cpos + term_run - 8u, 8u);
+                memcpy(lit + li, &v0, 8u);
+                memcpy(lit + li + term_run - 8u, &v1, 8u);
+            } else if (term_run >= 4u) {
+                uint32_t v0, v1;
+                memcpy(&v0, src + cpos, 4u);
+                memcpy(&v1, src + cpos + term_run - 4u, 4u);
+                memcpy(lit + li, &v0, 4u);
+                memcpy(lit + li + term_run - 4u, &v1, 4u);
             } else {
                 uint32_t u2;
                 for (u2 = 0u; u2 < term_run; u2++)
@@ -35167,13 +35254,10 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
             return 0;
         tok[ti++] = lzmesh_u7_token_rep(lit_f, 0u, 0u);
         if (lit_f == 3u) {
-            uint8_t eb[5];
-            unsigned n = lzmesh_u7_len_escape_write(term_run - 3u,
-                                                    eb);
-            if (n == 0u || eni + n > lencap)
+            size_t ne2 = lzmesh_h3_esc_put(len, eni, lencap, term_run - 3u);
+            if (ne2 == (size_t)-1)
                 return 0;
-            for (u = 0u; u < n; u++)
-                len[eni++] = eb[u];
+            eni = ne2;
         }
     } else {
         if (cpos != off + bs)
@@ -35379,6 +35463,7 @@ typedef struct {
     uint32_t payload;
     uint32_t modes;
     uint8_t *sbb; /* P17-PACK S-SBSTASH: per-take sb stash (malloc/free) */
+    const uint32_t *sufstash; /* PW11: per-take suf stash (fused emit) */
 } p16_huf_ctx;
 
 static size_t p16_huf_measure(const uint8_t *lit, size_t li,
@@ -35397,8 +35482,10 @@ static size_t p16_huf_measure(const uint8_t *lit, size_t li,
     unsigned idxsz;
     uint32_t bo, fo, payload = 0u, modes;
     lzmesh_huf_sel_t sel;
-    if (ctx != NULL)
+    if (ctx != NULL) {
         ctx->sbb = NULL;
+        ctx->sufstash = NULL; /* PW11: fused caller sets after measure */
+    }
     if (lit == NULL || tok == NULL || len == NULL || dsym == NULL
         || toks == NULL)
         return 0u;
@@ -35628,7 +35715,17 @@ static size_t p16_huf_emit(uint8_t *dst, size_t dst_capacity,
     }
     for (k = 0u; k < 8u; k++)
         lzmesh_u35_acc_flush(&uacc[k]); /* P6-W4: drain pre-suffix loop */
-    {
+    if (ctx->sufstash != NULL) {
+        /* PW11: suffixes stashed by this block's probe in NEW
+         * order; sb recovers from the dsym byte ((sb<<3)|low).
+         * Same (suf,sb) sequence as the toks walk below. */
+        uint32_t slot;
+        for (slot = 0u; slot < distc; slot++) {
+            unsigned kk = slot & 7u;
+            lzmesh_u35_put_fast(dst + bo + startb[kk], &pos[kk],
+                                ctx->sufstash[slot], dsym[slot] >> 3);
+        }
+    } else {
         uint32_t slot = 0u;
         for (t = start; t < end; t++) {
             unsigned sb, low;
@@ -36087,8 +36184,35 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
      * partition the token stream; forced-split tokenless arms
      * report 0 and fall back to the size term). */
     p16_budget = lzmesh_incsnap_budget(size, blks[nblocks - 1u].end);
-    p16_mb = (p16_mblk *)calloc(nblocks, sizeof *p16_mb);
-    /* calloc fail => NULL => both loops run stock (fail-safe). */
+    /* PW11: fused single-pass emit. When dst is present (real
+     * emit, never pscore measure) and cannot alias src, emit each
+     * block right after its probe/measure instead of loop1-save +
+     * loop2: no memo lane copy, and the suffix stash filled by
+     * this block's probe replaces the second toks walk in the
+     * suffix segment. Declines after partial writes return 0
+     * exactly as stock declines do (every dst caller overwrites
+     * or discards on 0: u37 single-block tail, kb full-emit
+     * retry, candidate tmp buffers); per-block capacity guards
+     * keep all writes inside dst_capacity. Measure-only calls
+     * (dst==NULL) and the unfused loop2 below are unchanged. */
+    int fused = (dst != NULL && !lzmesh_pscore_exact_main
+                 && !lzm_ranges_overlap(dst, dst_capacity, src, size)) ? 1 : 0;
+    uint32_t *sufstash = NULL;
+    size_t fs = 0u; /* fused emit cursor */
+    long fextra = 0; /* PW11: cumulative HUF-vs-accounting delta */
+    if (fused) {
+        size_t maxtok = 1u, bi;
+        for (bi = 0u; bi < nblocks; bi++) {
+            size_t bt = blks[bi].end - blks[bi].start + 1u;
+            if (bt > maxtok)
+                maxtok = bt;
+        }
+        sufstash = lzmesh_h3_sufstash_ensure(maxtok);
+    }
+    p16_mb = fused ? NULL : (p16_mblk *)calloc(nblocks, sizeof *p16_mb);
+    /* calloc fail => NULL => both loops run stock (fail-safe);
+     * fused => NULL by design (no save; saves are NULL-guarded). */
+pw11_stock_restart:
     for (i = 0u; i < nblocks; i++) {
         uint32_t fo, bo, modes, tokc, lenc, litc, distc;
         unsigned laneb[8], idxsz = 0u;
@@ -36102,6 +36226,8 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
         int verdict_known = 0; /* PERFST1: probe/memo actually ran */
         uint32_t sim_rec_out[4] = { 0u, 0u, 0u, 0u };
         int sim_state = 0; /* PWORDPARSE2: fused FIX6 sim (probe_sim) */
+        int probed = 0; /* PW11: lanes+stash produced by a probe in
+                           this call (vs memo_in adoption) */
         /* PERFOPT8: build-side probe memo (identical inputs to the
          * probe below; probe+rescue pure per P16 note). Adopt outs +
          * lanes verbatim; downstream (save/FIX6/emit) stays stock. */
@@ -36132,6 +36258,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                       blks[i].end, blks[i].term_run,
                                       blks[i].off, is_first)) { /* RAM2 */
             verdict_known = 1;
+            lzmesh_h3_sufstash_v = sufstash; /* PW11 fused stash */
             is_comp = lzmesh_h3_probe_sim(src, toks, blks[i].start,
                                       blks[i].end, blks[i].term_run,
                                       blks[i].off, blks[i].bs, is_first,
@@ -36141,6 +36268,8 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                       &distc, laneb, idx, &idxsz, &sok,
                                       bitc1, dec_rec, level,
                                       sim_rec_out, &sim_state);
+            lzmesh_h3_sufstash_v = NULL;
+            probed = 1;
             (void)bo;
             (void)modes;
             (void)tokc;
@@ -36331,6 +36460,7 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                     LZMESH_TRACE(stderr,
                             "F1DBG multi REPNEW b%u t=%u d=%u\n",
                             (unsigned)i, (unsigned)t, tk_dist(&toks[t]));
+                lzmesh_h3_sufstash_v = sufstash; /* PW11 fused stash */
                 is_comp = lzmesh_h3_probe(src, toks, blks[i].start,
                                           blks[i].end, blks[i].term_run,
                                           blks[i].off, blks[i].bs,
@@ -36340,6 +36470,8 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
                                           &tokc, &lenc, &litc, &distc,
                                           laneb, idx, &idxsz, &sok,
                                           bitc1);
+                lzmesh_h3_sufstash_v = NULL;
+                probed = 1; /* PW11: stash refreshed by re-probe */
                 rhsz = 0u;
                 if (!is_comp && sok)
                     rhsz = lzmesh_f1_rescue(eb->lit, litc, eb->tok, tokc, eb->len,
@@ -36404,8 +36536,213 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
             p16_mblk_free(p16_mb, nblocks);
             return 0u;
         }
+        if (fused) {
+            /* PW11: loop2's per-block emit body, fused here with
+             * fs/dst_capacity guards (loop2 below is the unfused
+             * twin, kept verbatim). Lanes are in eb (probe wrote
+             * them; memo_in adoption copied them there). */
+            uint32_t ds_f = (uint32_t)blks[i].bs;
+            if (is_comp && (level == 1 || lzmesh_h5_genhuff_on(level))) {
+                p16_huf_ctx p16c;
+                size_t hsz = p16_huf_measure(eb->lit, (size_t)litc,
+                                             eb->tok, (size_t)tokc,
+                                             eb->len, (size_t)lenc,
+                                             eb->dsym, (size_t)distc,
+                                             toks, blks[i].start,
+                                             blks[i].end, litc, tokc,
+                                             lenc, distc, ds_f,
+                                             is_first, bitc1, &p16c);
+                if (hsz != 0u && hsz <= (size_t)fo + 11u
+                    && hsz <= dst_capacity - fs) {
+                    size_t hw;
+                    p16c.sufstash = probed ? sufstash : NULL;
+                    hw = p16_huf_emit(dst + fs, dst_capacity - fs,
+                                      eb->lit, (size_t)litc,
+                                      eb->tok, (size_t)tokc,
+                                      eb->len, (size_t)lenc,
+                                      eb->dsym, (size_t)distc,
+                                      toks, blks[i].start, blks[i].end,
+                                      litc, tokc, lenc, distc, ds_f,
+                                      &p16c);
+                    free(p16c.sbb);
+                    if (hw == hsz) {
+                        fs += hw;
+                        /* PW11: stock loop2 accepts a +1 HUF block
+                         * (hsz=fo+11) only while the global need
+                         * covers it. If the cumulative delta vs
+                         * loop1 accounting goes positive, restart
+                         * unfused: accept/decline decisions then
+                         * match stock byte-for-byte. (While the
+                         * delta stays <=0, every fused accept is
+                         * also a stock accept: need-fs_prev >=
+                         * acct_i+1-extra_prev >= hsz.) */
+                        fextra += (long)hsz - (long)((size_t)fo + 10u);
+                        if (fextra > 0)
+                            goto pw11_restart;
+                        continue;
+                    }
+                } else {
+                    free(p16c.sbb);
+                }
+            }
+            if (!is_comp && sok && rhsz != 0u) {
+                size_t hw;
+                if (rhsz > dst_capacity - fs) {
+                    p16_mblk_free(p16_mb, nblocks);
+                    return 0u;
+                }
+                hw = lzmesh_h3_huf_block(eb->lit, (size_t)litc,
+                                         eb->tok, (size_t)tokc,
+                                         eb->len, (size_t)lenc,
+                                         eb->dsym, (size_t)distc,
+                                         toks, blks[i].start,
+                                         blks[i].end, litc, tokc,
+                                         lenc, distc, ds_f, is_first,
+                                         dst + fs, dst_capacity - fs);
+                if (hw != rhsz) {
+                    p16_mblk_free(p16_mb, nblocks);
+                    return 0u;
+                }
+                fs += hw;
+                continue;
+            }
+            if (!is_comp) {
+                if (blks[i].bs + 5u > dst_capacity - fs) {
+                    p16_mblk_free(p16_mb, nblocks);
+                    return 0u;
+                }
+                dst[fs++] = (uint8_t)LZMESH_U1_TAG_RAW;
+                dst[fs++] = (uint8_t)(ds_f & 0xffu);
+                dst[fs++] = (uint8_t)((ds_f >> 8) & 0xffu);
+                dst[fs++] = (uint8_t)((ds_f >> 16) & 0xffu);
+                dst[fs++] = (uint8_t)((ds_f >> 24) & 0xffu);
+                memcpy(dst + fs, src + blks[i].off, blks[i].bs);
+                fs += blks[i].bs;
+                continue;
+            }
+            if ((size_t)fo + 10u > dst_capacity - fs) {
+                p16_mblk_free(p16_mb, nblocks);
+                return 0u;
+            }
+            {
+                uint32_t m_lit = modes & 7u;
+                uint32_t m_tok = (modes >> 3) & 7u;
+                uint32_t m_len = (modes >> 6) & 7u;
+                uint32_t m_dist = (modes >> 9) & 7u;
+                uint32_t fpayload = 0u;
+                unsigned fk;
+                size_t p;
+                lzmesh_u7_comp_header_emit(dst + fs, ds_f, bo, fo);
+                p = fs + 9u;
+                if (m_lit == LZMESH_U4_MODE_REPEAT) {
+                    dst[p++] = eb->lit[0];
+                } else {
+                    memcpy(dst + p, eb->lit, litc);
+                    p += litc;
+                }
+                if (m_tok == LZMESH_U4_MODE_REPEAT) {
+                    dst[p++] = eb->tok[0];
+                } else {
+                    memcpy(dst + p, eb->tok, tokc);
+                    p += tokc;
+                }
+                if (lenc > 0u) {
+                    if (m_len == LZMESH_U4_MODE_REPEAT) {
+                        dst[p++] = eb->len[0];
+                    } else {
+                        memcpy(dst + p, eb->len, lenc);
+                        p += lenc;
+                    }
+                }
+                if (distc > 0u) {
+                    if (m_dist == LZMESH_U4_MODE_REPEAT) {
+                        dst[p++] = eb->dsym[0];
+                    } else {
+                        memcpy(dst + p, eb->dsym, distc);
+                        p += distc;
+                    }
+                }
+                if (p != fs + bo) {
+                    p16_mblk_free(p16_mb, nblocks);
+                    return 0u;
+                }
+                for (fk = 0u; fk < 8u; fk++)
+                    fpayload += laneb[fk];
+                if (fpayload > 0u) {
+                    unsigned fstart[8], posb[8];
+                    uint32_t slot = 0u;
+                    for (fk = 0u; fk < 8u; fk++) {
+                        fstart[fk] = (unsigned)(p - (fs + bo));
+                        p += laneb[fk];
+                        posb[fk] = 0u;
+                    }
+                    memset(dst + fs + bo, 0, fpayload);
+                    for (t = blks[i].start; t < blks[i].end; t++) {
+                        unsigned sb, low, bb;
+                        uint32_t suf, kk2;
+                        if (!tk_is_new(&toks[t]))
+                            continue;
+                        lzmesh_u4_dist_split_nc(tk_dist(&toks[t]), &sb,
+                                                &low, &suf);
+                        kk2 = slot % 8u;
+                        for (bb = 0u; bb < sb; bb++) {
+                            unsigned pp = posb[kk2]++;
+                            if (((suf >> bb) & 1u) != 0u)
+                                dst[fs + bo + fstart[kk2]
+                                    + (pp >> 3)] |=
+                                    (uint8_t)(1u << (pp & 7u));
+                        }
+                        slot++;
+                    }
+                    if (slot != distc) {
+                        p16_mblk_free(p16_mb, nblocks);
+                        return 0u;
+                    }
+                    for (fk = 0u; fk < 8u; fk++) {
+                        uint32_t bc = 0u, ss2 = 0u;
+                        size_t tt;
+                        unsigned m;
+                        if (laneb[fk] == 0u)
+                            continue;
+                        for (tt = blks[i].start; tt < blks[i].end;
+                             tt++) {
+                            if (!tk_is_new(&toks[tt]))
+                                continue;
+                            if (ss2 % 8u == fk)
+                                bc += lzmesh_u3_sb_of(
+                                    tk_dist(&toks[tt]));
+                            ss2++;
+                        }
+                        if (posb[fk] != bc) {
+                            p16_mblk_free(p16_mb, nblocks);
+                            return 0u;
+                        }
+                        m = bc & 7u;
+                        if (m != 0u
+                            && lzmesh_u4_pad0_one(distc, fk))
+                            dst[fs + bo + fstart[fk] + laneb[fk] - 1u] |=
+                                (uint8_t)(1u << m);
+                    }
+                    for (t = 0u; t < idxsz; t++)
+                        dst[p++] = idx[t];
+                    if (p != fs + fo) {
+                        p16_mblk_free(p16_mb, nblocks);
+                        return 0u;
+                    }
+                } else {
+                    if (p != fs + fo) {
+                        p16_mblk_free(p16_mb, nblocks);
+                        return 0u;
+                    }
+                }
+                lzmesh_u4_footer_emit(dst + fs + fo, modes, tokc, lenc,
+                                      litc, distc);
+                fs += (size_t)fo + 10u;
+                continue;
+            }
+        }
     }
-    if (!lzmesh_u3_tier2_keep(outpos, size)) {
+    if (!fused && !lzmesh_u3_tier2_keep(outpos, size)) {
         lzmesh_u37_decline_kind = 1; /* PERFST2: dst-independent measure decline */
         p16_mblk_free(p16_mb, nblocks);
         return 0u;
@@ -36431,10 +36768,11 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
         p16_mblk_free(p16_mb, nblocks);
         return need;
     }
-    if (dst_capacity < need) {
+    if (!fused && dst_capacity < need) {
         p16_mblk_free(p16_mb, nblocks);
         return 0u;
     }
+    if (!fused) {
     {
         size_t s = 0u;
         for (i = 0u; i < nblocks; i++) {
@@ -36715,6 +37053,46 @@ static size_t lzmesh_h3_multi(const uint8_t *src, size_t size,
         p16_mblk_free(p16_mb, nblocks);
         return (s != 0u && s <= need) ? s : 0u;
     }
+    }
+    /* PW11 fused tail: tier/END accounting after the fused loop
+     * (declines here have written only within dst_capacity;
+     * every dst caller overwrites or discards on 0, as stock). */
+    if (!lzmesh_u3_tier2_keep(outpos, size)) {
+        lzmesh_u37_decline_kind = 1; /* PERFST2 */
+        p16_mblk_free(p16_mb, nblocks);
+        return 0u;
+    }
+    if (fs >= need || fs >= dst_capacity) {
+        p16_mblk_free(p16_mb, nblocks);
+        return 0u;
+    }
+    if (need > dst_capacity) { /* stock cap check (pre-loop2) */
+        p16_mblk_free(p16_mb, nblocks);
+        return 0u;
+    }
+    dst[fs++] = (uint8_t)LZMESH_U1_TAG_END;
+    p16_mblk_free(p16_mb, nblocks);
+    return fs;
+pw11_restart:
+    /* PW11: fused delta went positive (see HUF accept): reset
+     * loop1 state and rerun the stock two-loop path verbatim.
+     * FIX6 REP->NEW flips already applied stay (idempotent;
+     * stock sim sees them clean). p16_mb is NULL here (fused). */
+    fused = 0;
+    sufstash = NULL;
+    fs = 0u;
+    fextra = 0;
+    dec_rec[0] = lzmesh_mt_nonfirst ? 0u : 1u;
+    dec_rec[1] = dec_rec[0];
+    dec_rec[2] = dec_rec[0];
+    dec_rec[3] = dec_rec[0];
+    outpos = 0u;
+    pscore_exact_outpos = 0u;
+    pscore_exact_bad = 0;
+    p16_retained = 0u;
+    p16_head = 0u;
+    p16_mb = (p16_mblk *)calloc(nblocks, sizeof *p16_mb);
+    goto pw11_stock_restart;
 }
 
 
@@ -37409,13 +37787,20 @@ static size_t lzmesh_spend_cuts(const lzmesh_u37_tok *toks, size_t ntok,
     uint32_t Mcur = lzmesh_h3_max_for(0u);
     uint32_t esc_cur = 0u;
     (void)size;
-    if (ntok > 0u)
-        esc_cur = lzmesh_h3_tok_esc(tk_litrun(&toks[0]), tk_mlen(&toks[0]),
-                                    tk_is_new(&toks[0]) ? 1 : 0);
+    if (ntok > 0u) {
+        /* PW11: token words loaded once per token (tk_* masks
+         * verbatim); cuts[] stores below cannot alias toks[] at
+         * the call sites, and the hoist is a pure read. */
+        uint64_t w0 = toks[0].w0, w1 = toks[0].w1;
+        esc_cur = lzmesh_h3_tok_esc((uint32_t)w0 & 0x7FFFFFFFu,
+                                      (uint32_t)(w0 >> 31) & 0x7FFFFFFFu,
+                                      (int)(w1 >> 63));
+    }
     for (i = 0u; i < ntok; i++) {
-        uint32_t lit = tk_litrun(&toks[i]);
-        uint32_t mlen_i = tk_mlen(&toks[i]);
-        uint32_t isnew_i = tk_is_new(&toks[i]);
+        uint64_t tw0 = toks[i].w0, tw1 = toks[i].w1;
+        uint32_t lit = (uint32_t)tw0 & 0x7FFFFFFFu;
+        uint32_t mlen_i = (uint32_t)(tw0 >> 31) & 0x7FFFFFFFu;
+        uint32_t isnew_i = (uint32_t)(tw1 >> 63);
         uint32_t esc = esc_cur;
         size_t sea = pos, start = pos;
         uint32_t left = lit;
@@ -37451,9 +37836,10 @@ static size_t lzmesh_spend_cuts(const lzmesh_u37_tok *toks, size_t ntok,
         pos += (size_t)mlen_i;
         if (i + 1u < ntok) {
             const lzmesh_u37_tok *nx = &toks[i + 1u];
-            uint32_t lit_n = tk_litrun(nx);
-            uint32_t mlen_n = tk_mlen(nx);
-            uint32_t isnew_n = tk_is_new(nx);
+            uint64_t nw0 = nx->w0, nw1 = nx->w1;
+            uint32_t lit_n = (uint32_t)nw0 & 0x7FFFFFFFu;
+            uint32_t mlen_n = (uint32_t)(nw0 >> 31) & 0x7FFFFFFFu;
+            uint32_t isnew_n = (uint32_t)(nw1 >> 63);
             uint32_t esc_n = lzmesh_h3_tok_esc(lit_n, mlen_n,
                                                isnew_n ? 1 : 0);
             uint32_t B = Bcur;
@@ -37480,16 +37866,23 @@ static size_t lzmesh_spend_cuts(const lzmesh_u37_tok *toks, size_t ntok,
                     + (isnew_n ? 5u : 0u);
                 uint32_t cn_max = cn_n;
                 uint32_t lit_nx = lit_n;
-                uint32_t plit_n = tk_plit(nx);
-                if (tk_pisn(nx)
-                    && tk_have(nx)
+                /* PW11: provenance fields from the hoisted nw1
+                 * (tk_plit/tk_pisn/tk_have/tk_plen_ne/tk_plen_ge240
+                 * verbatim; pisn implies have). */
+                uint32_t praw_n = (uint32_t)(nw1 >> 30) & 0x7FFFFFFFu;
+                uint32_t plit_n = ((praw_n & 0x3FFFFFFFu) == 3u
+                                    && (praw_n >> 30) != 0u) ? 3u : praw_n;
+                unsigned prov_n = (unsigned)((nw1 >> 61) & 3u);
+                if (prov_n >= 2u
                     && (plit_n != lit_n
-                        || tk_plen_ne(nx)
+                        || prov_n == 3u
                         || plit_n == 1u
                         || plit_n == 3u
                         || !isnew_n)) {
                     cn_max = plit_n + 7u
-                        + (plit_n == 3u && tk_plen_ge240(nx));
+                        + (plit_n == 3u
+                            && ((praw_n & 0x3FFFFFFFu) == 3u
+                                && (praw_n >> 30) != 0u));
                     lit_nx = plit_n;
                 }
                 {
@@ -44749,6 +45142,42 @@ lzmesh_apple_rep_eval(const uint8_t *src, size_t size, size_t pos,
     return oc->have;
 }
 
+/* PW28 branchless first-hit rep eval (FAST bit3): identical
+ * selection to rep_eval(best=0) — first gate-passing slot (2B gate
+ * s0, 4B s1/s2, valid dists only) wins and is extended once. All
+ * three candidate loads issue unconditionally (invalid dist loads
+ * at pos, a proven in-bounds address since callers guarantee
+ * pos+8<=size; the load is discarded by the valid flag). Returns
+ * oc->have exactly as rep_eval(best=0). */
+static inline __attribute__((always_inline)) int
+lzmesh_apple_rep_eval_bl(const uint8_t *src, size_t size, size_t pos,
+                         uint64_t seq, const uint32_t *recent,
+                         lzmesh_apple_cand_t *oc, uint64_t *ext_ctr) {
+    uint32_t d0 = recent[0], d1 = recent[1], d2 = recent[2];
+    unsigned v0 = (d0 != 0u) & ((size_t)d0 <= pos);
+    unsigned v1 = (d1 != 0u) & ((size_t)d1 <= pos);
+    unsigned v2 = (d2 != 0u) & ((size_t)d2 <= pos);
+    uint64_t x0 = seq ^ lzmesh_wl_ld64(src + (v0 ? pos - (size_t)d0 : pos));
+    uint64_t x1 = seq ^ lzmesh_wl_ld64(src + (v1 ? pos - (size_t)d1 : pos));
+    uint64_t x2 = seq ^ lzmesh_wl_ld64(src + (v2 ? pos - (size_t)d2 : pos));
+    unsigned p0 = v0 & ((x0 & 0xFFFFull) == 0ull);
+    unsigned p1 = v1 & ((x1 & 0xFFFFFFFFull) == 0ull);
+    unsigned p2 = v2 & ((x2 & 0xFFFFFFFFull) == 0ull);
+    unsigned s = p0 ? 0u : (p1 ? 1u : (p2 ? 2u : 3u));
+    uint32_t d;
+    uint64_t dx;
+    oc->have = 0; oc->len = 0u; oc->dist = 0u; oc->slot = 0u; oc->is_rep = 0;
+    if (s == 3u)
+        return 0;
+    d = s == 0u ? d0 : (s == 1u ? d1 : d2);
+    dx = s == 0u ? x0 : (s == 1u ? x1 : x2);
+    (*ext_ctr)++;
+    oc->len = lzmesh_apple_extend_fast(src, size, pos, pos - (size_t)d, dx);
+    oc->dist = d; oc->slot = s;
+    oc->is_rep = 1; oc->have = 1;
+    return 1;
+}
+
 /* Hash cascade first-hit strict: A (7B) then B (5B) then C (3B);
  * B/C tier-gated by extended len (tier fail = miss, no fallthrough
  * unless mode==3). mode: 1 = A only, 2 = A+B+C strict, 3 = A+B+C
@@ -44808,9 +45237,24 @@ apple_hash_c:
     return 0;
 }
 
+/* PW29 step3: opaque inline-SoA sink (impl in PW18 section below).
+ * Parser calls take() at the main token push and term() at the
+ * terminal push when sink != NULL; toks[] writes stay unconditional
+ * (decline fallback = fused_emit/stock tail on complete toks). */
+typedef struct lzmesh_pw29_sink lzmesh_pw29_sink_t;
+lzmesh_pw29_sink_t *lzmesh_pw29_sink_new(const uint8_t *src, size_t size,
+                                         uint8_t *dst, size_t cap);
+void lzmesh_pw29_sink_free(lzmesh_pw29_sink_t *s);
+void lzmesh_pw29_sink_take(lzmesh_pw29_sink_t *s, uint32_t run,
+                           uint32_t mlen, uint32_t dist, int nw,
+                           unsigned slot);
+void lzmesh_pw29_sink_term(lzmesh_pw29_sink_t *s, uint32_t run);
+size_t lzmesh_pw29_sink_finish(lzmesh_pw29_sink_t *s, uint64_t parse_ns,
+                               size_t ntok);
+
 static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
                                     lzmesh_u37_tok *toks, size_t tokcap,
-                                    int is9) {
+                                    int is9, lzmesh_pw29_sink_t *sink) {
     unsigned sel = is9 ? 21u : 18u;
     unsigned bits = 5u + (63u - (unsigned)__builtin_clzll(
                               (uint64_t)size + 1u));
@@ -44838,6 +45282,14 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
     unsigned selmode = lzmesh_mirror_env_u("LZMESH_APPLEPARSE_SEL", 1u);
     int rep2_cost = lzmesh_mirror_env_u("LZMESH_APPLEPARSE_REP2", 1u) != 0u;
     int stats_on = lzmesh_mirror_env_u("LZMESH_APPLEPARSE_STATS", 0u) != 0u;
+    /* PW28 FAST bitmask (default 0 = stock paths byte-identical):
+     * bit0 recents shuffle open-coded at the take site (identical
+     * push/rep ops, no call), bit1 backext identity-safe prefilter
+     * (skip only when litrun==0, cand==0, or first compared byte
+     * differs — backext provably returns 0 in all three), bit2
+     * token-store direct (tk_init arithmetic specialized to this
+     * function's constant have= flags; identical w0/w1 values). */
+    unsigned pfast = lzmesh_mirror_env_u("LZMESH_APPLEPARSE_FAST", 0u);
     uint64_t n_probe = 0u, n_ext = 0u, n_rep_hit = 0u, n_hash_eval = 0u;
     uint64_t n_hash_hit = 0u, n_miss = 0u, n_defer = 0u, n_batch = 0u;
     uint64_t n_span = 0u, n_pv = 0u, n_lazy = 0u;
@@ -44902,8 +45354,10 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
             } else {
                 cur = hc;
             }
-        } else if (!lzmesh_apple_rep_eval(src, size, pos, seq, recent, 0,
-                                          &cur, &n_ext)) {
+        } else if (!((pfast & 8u) != 0u
+                ? lzmesh_apple_rep_eval_bl(src, size, pos, seq, recent, &cur, &n_ext)
+                : lzmesh_apple_rep_eval(src, size, pos, seq, recent, 0,
+                                        &cur, &n_ext))) {
             n_hash_eval++;
             (void)lzmesh_apple_hash_eval(src, size, pos, seq,
                                          oldA, oldB, oldC, hashmode, &cur, &n_ext);
@@ -45025,7 +45479,11 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
                 pv_len = cur.len;
                 pv_isn = 1u;
             }
-            back = lzmesh_mirror_backext(src, pos, cand, litrun);
+            if ((pfast & 2u) != 0u && (litrun == 0u || cand == 0u
+                    || src[pos - 1u] != src[cand - 1u]))
+                back = 0u;
+            else
+                back = lzmesh_mirror_backext(src, pos, cand, litrun);
             mstart = pos - (size_t)back;
             mlen += back;
             litrun -= back;
@@ -45034,10 +45492,42 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
                 free(big); free(small);
                 return 0;
             }
-            tk_init(&toks[ntok], globrun, mlen, dist, isn ? 1u : 0u, slot,
-                    1, pv_lit, pv_len, pv_isn);
+            if ((pfast & 4u) != 0u) {
+                uint32_t pw_raw = pv_lit & 0x7FFFFFFFu;
+                unsigned pw_enc;
+                lzmesh_u37_tok *pw_t = &toks[ntok];
+                if (pw_raw == 3u && pv_len >= 240u)
+                    pw_raw |= 1u << 30;
+                pw_enc = pv_isn ? (pv_len != mlen ? 3u : 2u) : 1u;
+                pw_t->w0 = (globrun & 0x7FFFFFFFu)
+                    | ((uint64_t)(mlen & 0x7FFFFFFFu) << 31)
+                    | ((uint64_t)(slot & 3u) << 62);
+                pw_t->w1 = (dist & 0x3FFFFFFFu)
+                    | ((uint64_t)pw_raw << 30)
+                    | ((uint64_t)pw_enc << 61)
+                    | ((uint64_t)(isn ? 1u : 0u) << 63);
+            } else {
+                tk_init(&toks[ntok], globrun, mlen, dist, isn ? 1u : 0u, slot,
+                        1, pv_lit, pv_len, pv_isn);
+            }
             ntok++;
-            if (isn)
+            if (sink != NULL)
+                lzmesh_pw29_sink_take(sink, globrun, mlen, dist,
+                                      isn ? 1 : 0, slot);
+            if ((pfast & 1u) != 0u) {
+                if (isn) {
+                    recent[3] = recent[2];
+                    recent[2] = recent[1];
+                    recent[1] = recent[0];
+                    recent[0] = dist;
+                } else if (slot != 0u && slot <= 3u) {
+                    uint32_t pw_tmp = recent[slot];
+                    unsigned pw_i;
+                    for (pw_i = slot; pw_i > 0u; pw_i--)
+                        recent[pw_i] = recent[pw_i - 1u];
+                    recent[0] = pw_tmp;
+                }
+            } else if (isn)
                 lzmesh_u37_recents_push(recent, dist);
             else
                 lzmesh_u37_recents_rep(recent, slot);
@@ -45071,8 +45561,17 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
             free(big); free(small);
             return 0;
         }
-        tk_init(&toks[ntok], globrun, 2u, recent[0], 0u, 0u, 0, 0u, 0u, 0u);
+        if ((pfast & 4u) != 0u) {
+            lzmesh_u37_tok *pw_t = &toks[ntok];
+            pw_t->w0 = (globrun & 0x7FFFFFFFu)
+                | ((uint64_t)2u << 31);
+            pw_t->w1 = (recent[0] & 0x3FFFFFFFu);
+        } else {
+            tk_init(&toks[ntok], globrun, 2u, recent[0], 0u, 0u, 0, 0u, 0u, 0u);
+        }
         ntok++;
+        if (sink != NULL)
+            lzmesh_pw29_sink_term(sink, globrun);
     }
     if (stats_on)
         fprintf(stderr,
@@ -45095,6 +45594,1514 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
         return 0;
     return ntok;
 }
+
+/* === PW18 fused block-local emitter (APPLEPARSE route only) ===
+ * Replaces the spend/split/h3_multi emit tail on the pw10 APPLEPARSE
+ * whole-route leg with the pw16-final prototype design (emit_a2.c,
+ * sha256 5767fea3... in lane scratch, ported from pw14 clamp builder
+ * lineage): parser tokens feed per-block SoA stream buffers directly
+ * (no dump replay), inline histograms with nonzero lists, REA budget
+ * block flush (init 0x4000, lit=1/tok=1/extras 1-or-5/dist=5,
+ * next=min(2*prev,0xF3F0), stream counts capped 0x3FFF), per-stream
+ * mode decide (fill single-valued; raw if entropy bound+min-header
+ * >= raw; else clamp-builder Huffman with coded>=raw rollback),
+ * u64-granular 8-lane writer, dist suffixes pre-packed per lane and
+ * spliced after Huffman codes (wire order; suffix remains after the
+ * Huffman streams per S3.11 -- pw14 proved in-round literal fuse
+ * wire-invalid, not used here).
+ * Stream-byte conversion per token is verbatim probe_sim/single-block
+ * tail (token_new/rep bytes, lit/match escapes, dist split). Parser
+ * recents semantics (push on NEW, move-to-front on REP, init
+ * {1,1,1,1}) match the decoder, and fused emit consumes toks verbatim
+ * with no litrun mutation, so no FIX6 flip pass is needed on this
+ * route. Declines (return 0) fall through to the stock tail at the
+ * dispatch intercept; per-block gate failures emit a raw block.
+ * Gated by the existing APPLEPARSE knob scope (apple_on leg only);
+ * LZMESH_PW18_FUSED=0 disables (measurement A/B), default on.
+ * LZMESH_PW18_STATS=1 prints per-encode stage timers to stderr. */
+#define PW18_CNT_CAP 0x3FFFu
+#define PW18_LANE_CAP (128u * 1024u)
+#define PW18_BUDGET0 0x4000u
+#define PW18_BUDGET_MAX 0xF3F0u
+
+/* Clamped two-queue + Kraft repair (pw14 builder A, from pw16
+ * emit_a2.c clamp_lengths): unconstrained two-queue depths, clamp to
+ * maxlen, lengthen by cheapest freq-per-Kraft-unit (chunk <= remaining
+ * overflow) to exact Kraft equality. Returns 0 on failure (caller
+ * falls back to exact package-merge, counted as pmfb). */
+static int lzmesh_pw18_clamp_lengths(const uint32_t *freq, unsigned nsym,
+                                     unsigned maxlen, uint8_t *lens) {
+    uint32_t fw[512];
+    uint16_t q1[256], q2[256], q1t[256], par[512];
+    uint16_t syms[256];
+    uint8_t ln_[256];
+    unsigned cntb[256];
+    unsigned p1, p2, n1, n2, i, nn, nnode, guard;
+    uint32_t target, S;
+    if (!freq || !lens || nsym == 0 || nsym > 256u) return 0;
+    memset(lens, 0, nsym);
+    n1 = 0;
+    for (i = 0; i < nsym; i++) if (freq[i]) q1[n1++] = (uint16_t)i;
+    if (n1 == 0) return 0;
+    if (n1 == 1) { lens[q1[0]] = 1; return 1; }
+    for (i = 0; i < n1; i++) fw[q1[i]] = freq[q1[i]];
+    {
+        uint16_t *src = q1, *dst = q1t;
+        unsigned pass;
+        for (pass = 0; pass < 2; pass++) {
+            unsigned sh = pass * 8, j, sum = 0;
+            memset(cntb, 0, sizeof(cntb));
+            for (j = 0; j < n1; j++) cntb[(fw[src[j]] >> sh) & 255u]++;
+            for (j = 0; j < 256; j++) { unsigned c = cntb[j]; cntb[j] = sum; sum += c; }
+            for (j = 0; j < n1; j++) { uint16_t s = src[j]; dst[cntb[(fw[s] >> sh) & 255u]++] = s; }
+            { uint16_t *t = src; src = dst; dst = t; }
+        }
+    }
+    for (i = 0; i < n1; i++) par[q1[i]] = 0xFFFFu;
+    nnode = nsym; p1 = 0; p2 = 0; n2 = 0; nn = n1;
+    while (nn > 1) {
+        uint16_t a, b;
+        if (n2 == p2) a = q1[p1++];
+        else if (n1 == p1) a = q2[p2++];
+        else if (fw[q1[p1]] <= fw[q2[p2]]) a = q1[p1++];
+        else a = q2[p2++];
+        if (n2 == p2) b = q1[p1++];
+        else if (n1 == p1) b = q2[p2++];
+        else if (fw[q1[p1]] <= fw[q2[p2]]) b = q1[p1++];
+        else b = q2[p2++];
+        if (nnode >= 512u || n2 >= 256u) return 0;
+        par[a] = (uint16_t)nnode; par[b] = (uint16_t)nnode;
+        par[nnode] = 0xFFFFu;
+        fw[nnode] = fw[a] + fw[b];
+        if (fw[nnode] < fw[a]) return 0;
+        q2[n2++] = (uint16_t)nnode; nnode++; nn--;
+    }
+    target = 1u << maxlen; S = 0;
+    for (i = 0; i < n1; i++) {
+        unsigned d = 0; uint16_t cnode = q1[i];
+        while (par[cnode] != 0xFFFFu) { cnode = par[cnode]; d++; if (d > 250u) return 0; }
+        if (d == 0) return 0;
+        syms[i] = q1[i];
+        ln_[i] = (uint8_t)(d < maxlen ? d : maxlen);
+        S += 1u << (maxlen - ln_[i]);
+    }
+    if (S < target) return 0;
+    guard = 0;
+    while (S > target) {
+        uint32_t O = S - target;
+        int best = -1; uint64_t bestkey = ~(uint64_t)0;
+        for (i = 0; i < n1; i++) {
+            uint32_t chunk;
+            uint64_t key;
+            if (ln_[i] >= maxlen) continue;
+            chunk = 1u << (maxlen - ln_[i] - 1u);
+            if (chunk > O) continue;
+            key = (uint64_t)freq[syms[i]] << ln_[i];
+            if (key < bestkey) { bestkey = key; best = (int)i; }
+        }
+        if (best < 0 || ++guard > 8192u) return 0;
+        S -= 1u << (maxlen - ln_[best] - 1u);
+        ln_[best]++;
+    }
+    for (i = 0; i < n1; i++) lens[syms[i]] = ln_[i];
+    return lzmesh_pack1_kraft_ok(lens, nsym) ? 1 : 0;
+}
+
+static uint64_t lzmesh_pw18_now_ns(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+static int lzmesh_pw18_fused_on(void) {
+    return lzmesh_mirror_env_u("LZMESH_PW18_FUSED", 1u) != 0u;
+}
+static int lzmesh_pw18_inline_on(void) {
+    return lzmesh_mirror_env_u("LZMESH_PW18_INLINE", 1u) != 0u;
+}
+static int lzmesh_pw18_stats_on(void) {
+    return lzmesh_mirror_env_u("LZMESH_PW18_STATS", 0u) != 0u;
+}
+/* Entropy-bound log2 table (counts <= 0x3FFF here; table to 65535 for
+ * safety), TLS-init once (atomic pattern per lzmesh_snapstat_on). */
+static double lzmesh_pw18_log2tab[65536];
+static const double *lzmesh_pw18_log2(void) {
+    static _Atomic int init = 0;
+    unsigned k;
+    if (atomic_load_explicit(&init, memory_order_acquire) != 0)
+        return lzmesh_pw18_log2tab;
+    for (k = 2; k < 65536u; k++)
+        lzmesh_pw18_log2tab[k] = log2((double)k);
+    lzmesh_pw18_log2tab[0] = 0.0;
+    lzmesh_pw18_log2tab[1] = 0.0;
+    atomic_store_explicit(&init, 1, memory_order_release);
+    return lzmesh_pw18_log2tab;
+}
+
+typedef struct {
+    uint8_t *buf[4]; /* sid order lit,tok,len,dist */
+    uint32_t *suf;
+    uint8_t *lanes[8];
+    uint8_t *sufchunk[8];
+    uint32_t freq[4][256];
+    /* pw25 step2: 4-way literal sub-histograms (by byte position mod 4),
+     * counted straight from src (no store-to-load forwarding chain);
+     * merged into freq[0] at flush (nz[0] rebuilt ascending). */
+    uint32_t freq4[4][256];
+    uint8_t litseen[256]; /* first-seen order for nz[0] (merge keeps it) */
+    uint16_t nz[4][256];
+    unsigned nzn[4];
+    uint16_t cnt[4];
+    uint8_t lens[4][256];
+    uint16_t codes[4][256];
+    uint8_t mlens[4][11];
+    uint16_t mcodes[4][11];
+    uint8_t vals[4][256];
+    unsigned usedn[4];
+    uint32_t bitmap[4];
+    unsigned mode[4];
+    uint8_t fillb[4];
+    uint32_t blk_raw; /* raw bytes in current block */
+    uint32_t spent;   /* budget spent in current block */
+    uint32_t budget;  /* current budget limit */
+    int oom;
+} lzmesh_pw18_ctx;
+
+typedef struct {
+    uint64_t ns_hist, ns_build, ns_encode, ns_pack, ns_parse;
+    uint64_t blocks_comp, blocks_raw, builds, huf_streams;
+    uint64_t mode0, mode1, mode2, pmfb, tqok, rawchoice;
+    unsigned decline_reason; /* PW18_DECL_* */
+} lzmesh_pw18_stats;
+enum { PW18_DECL_NONE = 0, PW18_DECL_NOMEM, PW18_DECL_BADTOK,
+       PW18_DECL_BIGRUN, PW18_DECL_CAP, PW18_DECL_BOUNDS, PW18_DECL_LANE };
+static const char *lzmesh_pw18_decl_name(unsigned r) {
+    switch (r) {
+    case PW18_DECL_NOMEM: return "nomem";
+    case PW18_DECL_BADTOK: return "badtok";
+    case PW18_DECL_BIGRUN: return "bigrun";
+    case PW18_DECL_CAP: return "cap";
+    case PW18_DECL_BOUNDS: return "bounds";
+    case PW18_DECL_LANE: return "lane";
+    default: return "none";
+    }
+}
+
+static lzmesh_pw18_ctx *lzmesh_pw18_ctx_new(void) {
+    lzmesh_pw18_ctx *c = (lzmesh_pw18_ctx *)calloc(1, sizeof(*c));
+    unsigned s, k;
+    if (!c) return NULL;
+    /* lit sized to max u16 count (prototype MAXC); other streams to
+     * the 0x3FFF count cap (len escapes <= 10/token worst-case). */
+    c->buf[0] = (uint8_t *)malloc(65536u);
+    c->buf[1] = (uint8_t *)malloc(PW18_CNT_CAP + 2u);
+    c->buf[2] = (uint8_t *)malloc(PW18_CNT_CAP + 16u);
+    c->buf[3] = (uint8_t *)malloc(PW18_CNT_CAP + 2u);
+    c->suf = (uint32_t *)malloc((PW18_CNT_CAP + 2u) * sizeof(uint32_t));
+    for (s = 0; s < 4; s++) if (!c->buf[s]) c->oom = 1;
+    if (!c->suf) c->oom = 1;
+    for (k = 0; k < 8; k++) {
+        c->lanes[k] = (uint8_t *)malloc(PW18_LANE_CAP);
+        c->sufchunk[k] = (uint8_t *)malloc(32768u);
+        if (!c->lanes[k] || !c->sufchunk[k]) c->oom = 1;
+    }
+    if (c->oom) {
+        unsigned kk;
+        for (kk = 0; kk < 4; kk++) free(c->buf[kk]);
+        free(c->suf);
+        for (kk = 0; kk < 8; kk++) { free(c->lanes[kk]); free(c->sufchunk[kk]); }
+        free(c);
+        return NULL;
+    }
+    return c;
+}
+static void lzmesh_pw18_ctx_free(lzmesh_pw18_ctx *c) {
+    unsigned k;
+    if (!c) return;
+    for (k = 0; k < 4; k++) free(c->buf[k]);
+    free(c->suf);
+    for (k = 0; k < 8; k++) { free(c->lanes[k]); free(c->sufchunk[k]); }
+    free(c);
+}
+static void lzmesh_pw18_blk_reset(lzmesh_pw18_ctx *c) {
+    unsigned s;
+    for (s = 0; s < 4; s++) {
+        memset(c->freq[s], 0, sizeof(c->freq[s]));
+        c->nzn[s] = 0;
+        c->cnt[s] = 0;
+        c->mode[s] = 0;
+    }
+    memset(c->freq4, 0, sizeof(c->freq4));
+    memset(c->litseen, 0, sizeof(c->litseen));
+    c->blk_raw = 0;
+    c->spent = 0;
+}
+#define PW18_HIST(c, sid, v) do { \
+    uint8_t _v = (uint8_t)(v); \
+    if ((c)->freq[sid][_v] == 0) (c)->nz[sid][(c)->nzn[sid]++] = (uint16_t)_v; \
+    (c)->freq[sid][_v]++; } while (0)
+#define PW18_ESC_COST(rest) ((rest) <= 254u ? 1u : 5u)
+
+/* pw25 step2: overlapping wildcopy (head+tail fixed-size copies; in-range
+ * for n>=2 via the size tiers, buf[0] has slack past PW18_CNT_CAP) and
+ * 4-way literal histogram straight from src. */
+static inline void lzmesh_pw25_wildcopy(uint8_t *dst, const uint8_t *src,
+                                        uint32_t n) {
+    while (n > 32u) {
+        memcpy(dst, src, 16);
+        dst += 16; src += 16; n -= 16u;
+    }
+    if (n > 16u) {
+        memcpy(dst, src, 16);
+        memcpy(dst + n - 16u, src + n - 16u, 16);
+    } else if (n > 8u) {
+        memcpy(dst, src, 8);
+        memcpy(dst + n - 8u, src + n - 8u, 8);
+    } else if (n > 4u) {
+        memcpy(dst, src, 4);
+        memcpy(dst + n - 4u, src + n - 4u, 4);
+    } else {
+        uint32_t i;
+        for (i = 0; i < n; i++) dst[i] = src[i];
+    }
+}
+static inline void lzmesh_pw25_hist4(lzmesh_pw18_ctx *c, const uint8_t *p,
+                                     uint32_t n) {
+    uint32_t i = 0;
+    for (; i + 4u <= n; i += 4u) {
+        uint8_t a = p[i], b = p[i + 1u], d = p[i + 2u], e = p[i + 3u];
+        c->freq4[0][a]++; c->freq4[1][b]++; c->freq4[2][d]++; c->freq4[3][e]++;
+        if (!c->litseen[a]) { c->litseen[a] = 1; c->nz[0][c->nzn[0]++] = a; }
+        if (!c->litseen[b]) { c->litseen[b] = 1; c->nz[0][c->nzn[0]++] = b; }
+        if (!c->litseen[d]) { c->litseen[d] = 1; c->nz[0][c->nzn[0]++] = d; }
+        if (!c->litseen[e]) { c->litseen[e] = 1; c->nz[0][c->nzn[0]++] = e; }
+    }
+    for (; i < n; i++) {
+        uint8_t a = p[i];
+        c->freq4[0][a]++;
+        if (!c->litseen[a]) { c->litseen[a] = 1; c->nz[0][c->nzn[0]++] = a; }
+    }
+}
+
+/* Flush one filled block: build modes/lengths, encode lanes, pack.
+ * Returns 1 on success (opos_io advanced by block bytes; dst==NULL is
+ * measure mode, sizes only), 0 on decline (st->decline_reason set;
+ * caller falls back to stock tail). Block-level gate failures and
+ * coded>=raw size choice emit a raw block instead of declining. */
+static int lzmesh_pw18_flush(lzmesh_pw18_ctx *c, const uint8_t *src,
+                             size_t blk_off, uint8_t *dst, size_t cap,
+                             size_t *opos_io, int is_first,
+                             int stats_on, lzmesh_pw18_stats *st,
+                             uint64_t hist_t0) {
+    uint64_t t1 = 0, t2 = 0, t3 = 0;
+    unsigned laneb[8];
+    unsigned idxsz = 0;
+    uint32_t ds = c->blk_raw;
+    uint32_t litc = c->cnt[0], tokc = c->cnt[1];
+    uint32_t lenc = c->cnt[2], distc = c->cnt[3];
+    if (stats_on) t1 = lzmesh_pw18_now_ns();
+    /* pw25 step2: merge 4-way lit sub-histograms into freq[0]
+     * (nz[0] first-seen order maintained live by hist4). */
+    {
+        unsigned v;
+        for (v = 0; v < 256u; v++)
+            c->freq[0][v] = c->freq4[0][v] + c->freq4[1][v]
+                          + c->freq4[2][v] + c->freq4[3][v];
+    }
+    /* ---- BUILD: mode decide + lengths + meta + canon ---- */
+    {
+        const double *log2tab = lzmesh_pw18_log2();
+        unsigned s;
+        for (s = 0; s < 4; s++) {
+            unsigned n = c->cnt[s];
+            unsigned i;
+            if (n == 0) { c->mode[s] = LZMESH_U4_MODE_RAW; continue; }
+            if (c->nzn[s] == 1) {
+                c->mode[s] = LZMESH_U4_MODE_REPEAT;
+                c->fillb[s] = (uint8_t)c->nz[s][0];
+                if (s == 0 && n > LZMESH_U37_LITREPMAX)
+                    c->mode[s] = LZMESH_U4_MODE_RAW;
+                continue;
+            }
+            if (n <= 10u) { c->mode[s] = LZMESH_U4_MODE_RAW; continue; }
+            {
+                double logn = log2tab[n];
+                double bound = 0;
+                for (i = 0; i < c->nzn[s]; i++) {
+                    uint32_t f = c->freq[s][c->nz[s][i]];
+                    bound += (double)f * (logn - log2tab[f]);
+                }
+                if (bound + 97.0 >= (double)n * 8.0) {
+                    c->mode[s] = LZMESH_U4_MODE_RAW;
+                    continue;
+                }
+            }
+            st->builds++;
+            {
+                int ok = lzmesh_pw18_clamp_lengths(c->freq[s], 256u, 10u,
+                                                   c->lens[s]);
+                if (ok) st->tqok++;
+                else {
+                    st->pmfb++;
+                    ok = lzmesh_pack1_lengths(c->freq[s], 256u, 10u,
+                                              c->lens[s]) != 0u;
+                }
+                if (!ok) { c->mode[s] = LZMESH_U4_MODE_RAW; continue; }
+            }
+            if (!lzmesh_pack1_bitmap(c->lens[s], &c->bitmap[s])) {
+                c->mode[s] = LZMESH_U4_MODE_RAW; continue;
+            }
+            c->usedn[s] = lzmesh_pack1_gather(c->lens[s], c->bitmap[s],
+                                              c->vals[s]);
+            {
+                uint32_t mfreq[11];
+                unsigned hdrbits, symbits = 0;
+                int ok1, ok2;
+                memset(mfreq, 0, sizeof(mfreq));
+                for (i = 0; i < c->usedn[s]; i++) mfreq[c->vals[s][i]]++;
+                {
+                    int ok = lzmesh_pw18_clamp_lengths(mfreq, 11u, 5u,
+                                                       c->mlens[s]);
+                    if (ok) st->tqok++;
+                    else {
+                        st->pmfb++;
+                        ok = lzmesh_pack1_lengths(mfreq, 11u, 5u,
+                                                  c->mlens[s]) != 0u;
+                    }
+                    if (!ok) { c->mode[s] = LZMESH_U4_MODE_RAW; continue; }
+                }
+                ok1 = lzmesh_pack1_canon(c->lens[s], 256u, c->codes[s], 10u);
+                ok2 = ok1 && lzmesh_pack1_canon(c->mlens[s], 11u,
+                                                c->mcodes[s], 5u);
+                if (!ok2) { c->mode[s] = LZMESH_U4_MODE_RAW; continue; }
+                hdrbits = 97u;
+                for (i = 0; i < c->usedn[s]; i++)
+                    hdrbits += c->mlens[s][c->vals[s][i]];
+                for (i = 0; i < c->nzn[s]; i++)
+                    symbits += c->freq[s][c->nz[s][i]]
+                             * (unsigned)c->lens[s][c->nz[s][i]];
+                if ((uint64_t)hdrbits + symbits >= (uint64_t)n * 8u) {
+                    c->mode[s] = LZMESH_U4_MODE_RAW;
+                    continue;
+                }
+                c->mode[s] = LZMESH_U4_MODE_HUFFMAN;
+            }
+        }
+#if LZMESH_BAN_OURS_ONLY_TUPLES
+        {
+            unsigned mm[4];
+            mm[0] = c->mode[0]; mm[1] = c->mode[1];
+            mm[2] = c->mode[2]; mm[3] = c->mode[3];
+            lzmesh_ban_ours_only_tuple(mm);
+            c->mode[0] = mm[0]; c->mode[1] = mm[1];
+            c->mode[2] = mm[2]; c->mode[3] = mm[3];
+        }
+#endif
+    }
+    /* pw25 census fix (gen-runs-8388607 e05 +6B): small-block candidate
+     * pool scored by EXACT fused block bytes (lane bits summed across
+     * streams + index), mirroring stock u35 keep-best (asc/desc deals
+     * of current multiset, qfloor desc/asc, PM lens; fused-meta and
+     * QM-meta variants). Coordinate descent over Huffman streams,
+     * strictly-improving only; gated to small blocks (sum counts
+     * <= 4096) so bench-granularity blocks stay byte-identical. */
+    if (c->cnt[0] + c->cnt[1] + c->cnt[2] + c->cnt[3] <= 4096u) {
+        unsigned pass25;
+        for (pass25 = 0; pass25 < 2u; pass25++) {
+            uint32_t bits25[8];
+            unsigned rawb25 = 0u, curbytes25, s25, k25;
+            int improved25 = 0;
+            memset(bits25, 0, sizeof(bits25));
+            for (s25 = 0; s25 < 4u; s25++) {
+                if (c->mode[s25] == LZMESH_U4_MODE_RAW)
+                    rawb25 += c->cnt[s25];
+                else if (c->mode[s25] == LZMESH_U4_MODE_REPEAT)
+                    rawb25 += 1u;
+            }
+            for (s25 = 0; s25 < 4u; s25++) {
+                unsigned i25;
+                if (c->mode[s25] != LZMESH_U4_MODE_HUFFMAN) continue;
+                bits25[0] += 65u;
+                for (i25 = 0; i25 < c->usedn[s25]; i25++)
+                    bits25[i25 & 7u] += c->mlens[s25][c->vals[s25][i25]];
+                for (i25 = 0; i25 < c->cnt[s25]; i25++)
+                    bits25[i25 & 7u] += c->lens[s25][c->buf[s25][i25]];
+            }
+            for (k25 = 0; k25 < c->cnt[3]; k25++)
+                bits25[k25 & 7u] += (unsigned)c->buf[3][k25] >> 3;
+#define PW25_BLOCK_BYTES(bb) ({ \
+                unsigned _pay = 0u, _mx = 0u, _k; \
+                for (_k = 0u; _k < 8u; _k++) { \
+                    unsigned _lb = ((bb)[_k] + 7u) >> 3; \
+                    _pay += _lb; if (_lb > _mx) _mx = _lb; } \
+                9u + rawb25 + _pay \
+                    + (_pay ? lzmesh_pack1_index_size( \
+                        lzmesh_pack1_index_bits(_mx)) : 0u) + 10u; })
+            curbytes25 = PW25_BLOCK_BYTES(bits25);
+            for (s25 = 0; s25 < 4u; s25++) {
+                uint8_t cand25[5][256];
+                uint8_t cmeta25[5][2][11];
+                uint8_t cvals25[5][2][256];
+                uint16_t ccodes25[5][256];
+                uint16_t cmcodes25[5][2][11];
+                uint32_t cbm25[5];
+                unsigned cused25[5][2];
+                unsigned ncand25 = 0u, ci25;
+                uint16_t ordasc25[256], orddesc25[256];
+                unsigned cntm25[11], i25, j25;
+                int best25 = -1, bestmv25 = 0;
+                unsigned bestbytes25 = curbytes25;
+                uint32_t sbits25[8];
+                if (c->mode[s25] != LZMESH_U4_MODE_HUFFMAN) continue;
+                if (c->nzn[s25] < 2u) continue;
+                memset(sbits25, 0, sizeof(sbits25));
+                sbits25[0] += 65u;
+                for (i25 = 0; i25 < c->usedn[s25]; i25++)
+                    sbits25[i25 & 7u] += c->mlens[s25][c->vals[s25][i25]];
+                for (i25 = 0; i25 < c->cnt[s25]; i25++)
+                    sbits25[i25 & 7u] += c->lens[s25][c->buf[s25][i25]];
+                memset(cntm25, 0, sizeof(cntm25));
+                for (i25 = 0; i25 < 256u; i25++)
+                    if (c->lens[s25][i25] <= 10u && c->lens[s25][i25] != 0u)
+                        cntm25[c->lens[s25][i25]]++;
+                lzmesh_u35_rank_orders(c->freq[s25], ordasc25,
+                                       orddesc25, NULL);
+#define PW25_ADD_CAND(tmp25) do { \
+                if (memcmp((tmp25), c->lens[s25], 256u) != 0 \
+                    && ncand25 < 5u) { \
+                    unsigned _dup = 0u, _cc; \
+                    for (_cc = 0u; _cc < ncand25; _cc++) \
+                        if (memcmp((tmp25), cand25[_cc], 256u) == 0) \
+                            _dup = 1u; \
+                    if (!_dup) { \
+                        memcpy(cand25[ncand25], (tmp25), 256u); \
+                        ncand25++; } } } while (0)
+                {
+                    uint8_t tmp25[256];
+                    lzmesh_u35_deal(ordasc25, c->nzn[s25], cntm25, tmp25);
+                    PW25_ADD_CAND(tmp25);
+                    lzmesh_u35_deal(orddesc25, c->nzn[s25], cntm25, tmp25);
+                    PW25_ADD_CAND(tmp25);
+                }
+                {
+                    unsigned qcnt25[11];
+                    if (lzmesh_g1_qfloor_cnt(c->freq[s25], c->cnt[s25],
+                                             qcnt25)) {
+                        unsigned _kq = 0u, _L;
+                        uint8_t tmp25[256];
+                        for (_L = 1u; _L <= 10u; _L++)
+                            _kq += qcnt25[_L] << (10u - _L);
+                        if (_kq == (1u << 10u)) {
+                            lzmesh_u35_deal(orddesc25, c->nzn[s25],
+                                            qcnt25, tmp25);
+                            PW25_ADD_CAND(tmp25);
+                            lzmesh_u35_deal(ordasc25, c->nzn[s25],
+                                            qcnt25, tmp25);
+                            PW25_ADD_CAND(tmp25);
+                        }
+                    }
+                }
+                {
+                    uint8_t tmp25[256];
+                    if (lzmesh_pack1_lengths(c->freq[s25], 256u, 10u,
+                                             tmp25) != 0u)
+                        PW25_ADD_CAND(tmp25);
+                }
+#undef PW25_ADD_CAND
+                for (ci25 = 0; ci25 < ncand25; ci25++) {
+                    uint16_t tcodes25[256];
+                    if (!lzmesh_pack1_canon(cand25[ci25], 256u,
+                                            tcodes25, 10u))
+                        continue;
+                    memcpy(ccodes25[ci25], tcodes25, sizeof(tcodes25));
+                    if (!lzmesh_pack1_bitmap(cand25[ci25], &cbm25[ci25]))
+                        continue;
+                    cused25[ci25][0] = cused25[ci25][1] =
+                        lzmesh_pack1_gather(cand25[ci25], cbm25[ci25],
+                                            cvals25[ci25][0]);
+                    memcpy(cvals25[ci25][1], cvals25[ci25][0], 256u);
+                    {
+                        int mv25;
+                        for (mv25 = 0; mv25 < 2; mv25++) {
+                            uint32_t mfreq25[11];
+                            uint64_t hdr25 = 97u, sym25 = 0u;
+                            uint32_t nbits25[8];
+                            unsigned bytes25;
+                            memset(mfreq25, 0, sizeof(mfreq25));
+                            for (j25 = 0; j25 < cused25[ci25][mv25]; j25++)
+                                mfreq25[cvals25[ci25][mv25][j25]]++;
+                            if (mv25 == 0) {
+                                int ok25 = lzmesh_pw18_clamp_lengths(
+                                    mfreq25, 11u, 5u, cmeta25[ci25][0]);
+                                if (!ok25)
+                                    ok25 = lzmesh_pack1_lengths(mfreq25,
+                                        11u, 5u, cmeta25[ci25][0]) != 0u;
+                                if (!ok25) continue;
+                            } else {
+                                if (!lzmesh_qm_meta_build(mfreq25,
+                                        cused25[ci25][mv25],
+                                        cmeta25[ci25][1]))
+                                    continue;
+                            }
+                            if (!lzmesh_pack1_canon(cmeta25[ci25][mv25],
+                                    11u, cmcodes25[ci25][mv25], 5u))
+                                continue;
+                            for (j25 = 0; j25 < cused25[ci25][mv25]; j25++)
+                                hdr25 += cmeta25[ci25][mv25]
+                                    [cvals25[ci25][mv25][j25]];
+                            for (j25 = 0; j25 < 256u; j25++)
+                                sym25 += (uint64_t)c->freq[s25][j25]
+                                       * cand25[ci25][j25];
+                            if (hdr25 + sym25 >= (uint64_t)c->cnt[s25] * 8u)
+                                continue;
+                            memcpy(nbits25, bits25, sizeof(nbits25));
+                            for (k25 = 0; k25 < 8u; k25++)
+                                nbits25[k25] -= sbits25[k25];
+                            nbits25[0] += 65u;
+                            for (j25 = 0; j25 < cused25[ci25][mv25]; j25++)
+                                nbits25[j25 & 7u] += cmeta25[ci25][mv25]
+                                    [cvals25[ci25][mv25][j25]];
+                            for (j25 = 0; j25 < c->cnt[s25]; j25++)
+                                nbits25[j25 & 7u] += cand25[ci25]
+                                    [c->buf[s25][j25]];
+                            bytes25 = PW25_BLOCK_BYTES(nbits25);
+                            if (bytes25 < bestbytes25) {
+                                bestbytes25 = bytes25;
+                                best25 = (int)ci25;
+                                bestmv25 = mv25;
+                            }
+                        }
+                    }
+                }
+                if (best25 >= 0) {
+                    memcpy(c->lens[s25], cand25[best25], 256u);
+                    memcpy(c->codes[s25], ccodes25[best25],
+                           sizeof(ccodes25[best25]));
+                    memcpy(c->mlens[s25], cmeta25[best25][bestmv25], 11u);
+                    memcpy(c->mcodes[s25], cmcodes25[best25][bestmv25],
+                           sizeof(cmcodes25[best25][bestmv25]));
+                    memcpy(c->vals[s25], cvals25[best25][bestmv25], 256u);
+                    c->usedn[s25] = cused25[best25][bestmv25];
+                    c->bitmap[s25] = cbm25[best25];
+                    curbytes25 = bestbytes25;
+                    improved25 = 1;
+                    /* refresh lane bits for next stream */
+                    memset(bits25, 0, sizeof(bits25));
+                    {
+                        unsigned s26, i26;
+                        for (s26 = 0; s26 < 4u; s26++) {
+                            if (c->mode[s26]
+                                != LZMESH_U4_MODE_HUFFMAN)
+                                continue;
+                            bits25[0] += 65u;
+                            for (i26 = 0; i26 < c->usedn[s26]; i26++)
+                                bits25[i26 & 7u] += c->mlens[s26]
+                                    [c->vals[s26][i26]];
+                            for (i26 = 0; i26 < c->cnt[s26]; i26++)
+                                bits25[i26 & 7u] += c->lens[s26]
+                                    [c->buf[s26][i26]];
+                        }
+                        for (i26 = 0; i26 < c->cnt[3]; i26++)
+                            bits25[i26 & 7u] += (unsigned)c->buf[3][i26] >> 3;
+                    }
+                }
+            }
+#undef PW25_BLOCK_BYTES
+            if (!improved25)
+                break;
+        }
+    }
+    if (stats_on) t2 = lzmesh_pw18_now_ns();
+    /* ---- ENCODE: lanes (fetch order lit,tok,len,dist) + suffix ---- */
+    {
+        uint64_t acc[8];
+        uint8_t *ptr[8];
+        unsigned cntb8[8];
+        uint32_t ctbl[256];
+        int k, s, prepacked = 0;
+        uint64_t sacc[8];
+        uint8_t *sptr[8];
+        unsigned scnt[8];
+        /* Lane-cap bound (counts <= 0x3FFF, maxlen 10, sb <= 28):
+         * per-lane codes <= ceil(cnt/8)*10 per stream, headers lane0
+         * only, suffix <= ceil(distc/8)*28 bits. */
+        {
+            uint64_t ub = 4u * 1377u;
+            for (s = 0; s < 4; s++)
+                ub += (uint64_t)(((c->cnt[s] + 7u) >> 3) * 10u);
+            ub += (uint64_t)(((distc + 7u) >> 3) * 28u);
+            if (ub / 8u + 8u > PW18_LANE_CAP) {
+                st->decline_reason = PW18_DECL_LANE;
+                return 0;
+            }
+        }
+        for (k = 0; k < 8; k++) {
+            acc[k] = 0; ptr[k] = c->lanes[k]; cntb8[k] = 0;
+            sacc[k] = 0; sptr[k] = c->sufchunk[k]; scnt[k] = 0;
+        }
+#define PW18_LWPUT(kk, vv, nn) do { \
+                unsigned _k = (kk); unsigned _n = (nn); \
+                uint64_t _v = (uint64_t)(vv); unsigned _c = cntb8[_k]; \
+                if (_c + _n < 64) { acc[_k] |= _v << _c; cntb8[_k] = _c + _n; } \
+                else { acc[_k] |= _v << _c; memcpy(ptr[_k], &acc[_k], 8); \
+                       ptr[_k] += 8; acc[_k] = _v >> (64 - _c); \
+                       cntb8[_k] = _c + _n - 64; } \
+            } while (0)
+#define PW18_CPUT(KK, EE) do { \
+                unsigned _n = (EE) >> 16; unsigned _c = cntb8[KK]; \
+                uint64_t _v = (uint64_t)((EE) & 0xFFFFu); \
+                if (_c + _n < 64) { acc[KK] |= _v << _c; cntb8[KK] = _c + _n; } \
+                else { acc[KK] |= _v << _c; memcpy(ptr[KK], &acc[KK], 8); \
+                       ptr[KK] += 8; acc[KK] = _v >> (64 - _c); \
+                       cntb8[KK] = _c + _n - 64; } \
+            } while (0)
+        for (s = 0; s < 4; s++) {
+            unsigned n, i, j;
+            if (c->mode[s] != LZMESH_U4_MODE_HUFFMAN) continue;
+            st->huf_streams++;
+            n = c->cnt[s];
+            for (i = 0; i < 11; i++) PW18_LWPUT(0, c->mlens[s][i], 3);
+            PW18_LWPUT(0, c->bitmap[s], 32);
+            for (j = 0; j < c->usedn[s]; j++) {
+                uint8_t v = c->vals[s][j];
+                PW18_LWPUT(j & 7u, c->mcodes[s][v], c->mlens[s][v]);
+            }
+            for (i = 0; i < 256; i++)
+                ctbl[i] = (uint32_t)c->codes[s][i]
+                        | ((uint32_t)c->lens[s][i] << 16);
+            {
+                const uint8_t *sym = c->buf[s];
+                unsigned rounds = n >> 3, r;
+                int isdist = (s == 3);
+                for (r = 0; r < rounds; r++) {
+                    const uint8_t *q = sym + (r << 3);
+                    uint32_t e;
+                    e = ctbl[q[0]]; PW18_CPUT(0, e);
+                    e = ctbl[q[1]]; PW18_CPUT(1, e);
+                    e = ctbl[q[2]]; PW18_CPUT(2, e);
+                    e = ctbl[q[3]]; PW18_CPUT(3, e);
+                    e = ctbl[q[4]]; PW18_CPUT(4, e);
+                    e = ctbl[q[5]]; PW18_CPUT(5, e);
+                    e = ctbl[q[6]]; PW18_CPUT(6, e);
+                    e = ctbl[q[7]]; PW18_CPUT(7, e);
+                    if (isdist) {
+                        unsigned base = r << 3;
+#define PW18_DISTPACK(KK) do { unsigned sb = (unsigned)q[KK] >> 3; \
+                        if (sb) { \
+                            unsigned _c = scnt[KK]; \
+                            uint64_t _v = (uint64_t)c->suf[base + (KK)]; \
+                            sacc[KK] |= _v << _c; \
+                            if (_c + sb < 64) { scnt[KK] = _c + sb; } \
+                            else { memcpy(sptr[KK], &sacc[KK], 8); \
+                                   sptr[KK] += 8; \
+                                   sacc[KK] = _v >> (64 - _c); \
+                                   scnt[KK] = _c + sb - 64; } } } while (0)
+                        PW18_DISTPACK(0); PW18_DISTPACK(1);
+                        PW18_DISTPACK(2); PW18_DISTPACK(3);
+                        PW18_DISTPACK(4); PW18_DISTPACK(5);
+                        PW18_DISTPACK(6); PW18_DISTPACK(7);
+#undef PW18_DISTPACK
+                    }
+                }
+                for (i = rounds << 3; i < n; i++) {
+                    PW18_LWPUT(i & 7u, c->codes[s][sym[i]], c->lens[s][sym[i]]);
+                    if (isdist) {
+                        unsigned sb = (unsigned)sym[i] >> 3, kk = i & 7u;
+                        if (sb) {
+                            unsigned _c = scnt[kk];
+                            uint64_t _v = (uint64_t)c->suf[i];
+                            sacc[kk] |= _v << _c;
+                            if (_c + sb < 64) { scnt[kk] = _c + sb; }
+                            else { memcpy(sptr[kk], &sacc[kk], 8);
+                                   sptr[kk] += 8;
+                                   sacc[kk] = _v >> (64 - _c);
+                                   scnt[kk] = _c + sb - 64; }
+                        }
+                    }
+                }
+                if (isdist) prepacked = 1;
+            }
+        }
+        if (prepacked) {
+            int k;
+            for (k = 0; k < 8; k++) {
+                unsigned flushed = (unsigned)(sptr[k] - c->sufchunk[k]);
+                unsigned remb = (scnt[k] + 7) >> 3;
+                unsigned cl, off, nbits;
+                uint64_t a;
+                unsigned cb;
+                uint8_t *op;
+                const uint8_t *cp;
+                if (remb) memcpy(c->sufchunk[k] + flushed, &sacc[k], remb);
+                cl = flushed + remb;
+                nbits = flushed * 8u + scnt[k];
+                if (!nbits) continue;
+                a = acc[k]; cb = cntb8[k]; op = ptr[k];
+                cp = c->sufchunk[k]; off = 0;
+                while (nbits >= 64) {
+                    uint64_t w;
+                    memcpy(&w, cp + off, 8); off += 8; nbits -= 64;
+                    a |= w << cb;
+                    memcpy(op, &a, 8); op += 8;
+                    a = cb ? (w >> (64 - cb)) : 0;
+                }
+                if (nbits) {
+                    uint64_t w = 0;
+                    unsigned nb = cl - off < 8u ? cl - off : 8u;
+                    unsigned done = 0;
+                    memcpy(&w, cp + off, nb);
+                    while (done < nbits) {
+                        unsigned take = nbits - done;
+                        unsigned room = 64u - cb;
+                        if (take > room) take = room;
+                        a |= ((w >> done)
+                             & (take == 64u ? ~0ull
+                                            : ((1ull << take) - 1ull))) << cb;
+                        cb += take; done += take;
+                        if (cb == 64) { memcpy(op, &a, 8); op += 8; a = 0; cb = 0; }
+                    }
+                }
+                acc[k] = a; cntb8[k] = cb; ptr[k] = op;
+            }
+        } else {
+            unsigned i;
+            for (i = 0; i < distc; i++) {
+                unsigned sb = (unsigned)c->buf[3][i] >> 3;
+                if (sb) PW18_LWPUT(i & 7u, c->suf[i], sb);
+            }
+        }
+#undef PW18_LWPUT
+#undef PW18_CPUT
+        for (k = 0; k < 8; k++) {
+            unsigned rem = (cntb8[k] + 7) >> 3;
+            if (rem) memcpy(ptr[k], &acc[k], rem);
+            ptr[k] += rem;
+            laneb[k] = (unsigned)(ptr[k] - c->lanes[k]);
+        }
+    }
+    if (stats_on) t3 = lzmesh_pw18_now_ns();
+    /* ---- PACK: gates, header + raw/fill + lanes + index + footer ---- */
+    {
+        unsigned rawbytes = 0, lane_region = 0, pay = 0;
+        uint32_t bo, fo;
+        int s, k;
+        uint32_t modes;
+        for (s = 0; s < 4; s++) {
+            if (c->mode[s] == LZMESH_U4_MODE_RAW) { rawbytes += c->cnt[s]; st->mode0++; }
+            else if (c->mode[s] == LZMESH_U4_MODE_REPEAT) { rawbytes += 1; st->mode1++; }
+            else st->mode2++;
+        }
+        for (k = 0; k < 8; k++) pay += laneb[k];
+        if (pay) {
+            unsigned mx = 0, ib;
+            for (k = 0; k < 8; k++) if (laneb[k] > mx) mx = laneb[k];
+            ib = lzmesh_pack1_index_bits(mx);
+            idxsz = lzmesh_pack1_index_size(ib);
+        }
+        lane_region = pay ? pay + idxsz : 0;
+        bo = 9u + rawbytes;
+        fo = bo + lane_region;
+        modes = lzmesh_u4_modes_pack(c->mode[1], c->mode[2],
+                                     c->mode[0], c->mode[3]);
+        /* Decoder gates (else raw block for this block): comp gates
+         * C2..C6 (incl fo<ds), u16 bo/fo, count gates, scratch
+         * ceiling, first-block litc, and comp<raw size choice. */
+        {
+            int comp_ok = 1;
+            uint32_t tot = 2576u;
+            if (!lzmesh_u4_comp_gates_ok(ds, bo, fo)) comp_ok = 0;
+            if (bo > 0xFFFFu || fo > 0xFFFFu) comp_ok = 0;
+            if (tokc == 0 || tokc > ds || lenc > ds || litc > ds) comp_ok = 0;
+            if (distc > tokc) comp_ok = 0;
+            if (is_first && litc == 0) comp_ok = 0;
+            if (tokc) tot += lzmesh_u37_round32(tokc);
+            if (lenc) tot += lzmesh_u37_round32(lenc);
+            if (litc) tot += lzmesh_u37_round32(litc);
+            if (distc) {
+                tot += lzmesh_u37_round32(distc);
+                tot += lzmesh_u37_round32(distc * 4u);
+            }
+            if ((int32_t)tot > (int32_t)65536) comp_ok = 0;
+            if (comp_ok && (uint64_t)fo + 10u >= (uint64_t)ds + 5u) comp_ok = 0;
+            if (comp_ok) {
+                size_t blk = (size_t)fo + 10u;
+                if (dst && *opos_io + blk > cap) {
+                    st->decline_reason = PW18_DECL_CAP;
+                    return 0;
+                }
+                if (dst) {
+                    uint8_t *blkp = dst + *opos_io;
+                    uint8_t *p = blkp + 9;
+                    lzmesh_u7_comp_header_emit(blkp, ds, bo, fo);
+                    for (s = 0; s < 4; s++) {
+                        if (c->mode[s] == LZMESH_U4_MODE_RAW) {
+                            memcpy(p, c->buf[s], c->cnt[s]);
+                            p += c->cnt[s];
+                        } else if (c->mode[s] == LZMESH_U4_MODE_REPEAT) {
+                            *p++ = c->fillb[s];
+                        }
+                    }
+                    {
+                        uint8_t *lp = blkp + bo;
+                        for (k = 0; k < 8; k++) {
+                            memcpy(lp, c->lanes[k], laneb[k]);
+                            lp += laneb[k];
+                        }
+                        if (idxsz) {
+                            unsigned w = lzmesh_pack1_index_pack(
+                                laneb, lp, idxsz);
+                            if (w != idxsz) {
+                                st->decline_reason = PW18_DECL_CAP;
+                                return 0;
+                            }
+                        }
+                    }
+                    lzmesh_u4_footer_emit(blkp + fo, modes, tokc, lenc,
+                                          litc, distc);
+                }
+                *opos_io += blk;
+                st->blocks_comp++;
+            } else {
+                size_t blk = (size_t)ds + 5u;
+                if (dst && *opos_io + blk > cap) {
+                    st->decline_reason = PW18_DECL_CAP;
+                    return 0;
+                }
+                if (dst) {
+                    uint8_t *blkp = dst + *opos_io;
+                    uint32_t n = ds;
+                    blkp[0] = 0;
+                    blkp[1] = (uint8_t)n; blkp[2] = (uint8_t)(n >> 8);
+                    blkp[3] = (uint8_t)(n >> 16); blkp[4] = (uint8_t)(n >> 24);
+                    memcpy(blkp + 5, src + blk_off, ds);
+                }
+                *opos_io += blk;
+                st->blocks_raw++;
+                st->rawchoice++;
+            }
+        }
+    }
+    if (stats_on) {
+        uint64_t t4 = lzmesh_pw18_now_ns();
+        st->ns_hist += t1 - hist_t0;
+        st->ns_build += t2 - t1;
+        st->ns_encode += t3 - t2;
+        st->ns_pack += t4 - t3;
+    }
+    return 1;
+}
+/* === PW29 step3 inline sink: conversion during parse (APPLEPARSE
+ * leg only, behind LZMESH_PW18_INLINE default on-when-fused) ===
+ * Replicates lzmesh_pw18_fused_emit's conversion/flush state machine
+ * fed directly from lzmesh_apple_parse_L5 push sites, eliminating
+ * the AoS toks[] re-walk (pw25 ablation: 4.47ms walk floor + 1.29ms
+ * duplicate stores on words16 lean e05). One-token delay: the last
+ * main token cannot be converted until the next take (or finish)
+ * decides whether it is the terminal carrier (mlen2/rep0/slot0 with
+ * litrun ending exactly at size, fused_emit has_term shape); the
+ * parser terminal push arrives via term() instead. Conversion order
+ * and flush-before-token semantics are identical to the walk, so
+ * output bytes match the walk route exactly. toks[] writes stay in
+ * the parser; on sink decline finish() returns 0 without printing
+ * stats and dispatch re-runs fused_emit/stock tail on complete toks
+ * (BIGRUN decline cells re-walk harmlessly, byte-identical). */
+struct lzmesh_pw29_sink {
+    lzmesh_pw18_ctx *c;
+    const uint8_t *src;
+    size_t size;
+    uint8_t *dst;
+    size_t cap;
+    size_t opos, blk_off, cpos;
+    int is_first, stats_on, declined;
+    lzmesh_pw18_stats st;
+    uint64_t hist_t0;
+    int have_pend;
+    uint32_t p_run, p_mlen, p_dist;
+    int p_nw;
+    unsigned p_slot;
+    size_t p_cpos; /* conversion cpos at pending arrival */
+};
+
+lzmesh_pw29_sink_t *lzmesh_pw29_sink_new(const uint8_t *src, size_t size,
+                                         uint8_t *dst, size_t cap) {
+    lzmesh_pw29_sink_t *s =
+        (lzmesh_pw29_sink_t *)calloc(1, sizeof(*s));
+    if (!s) return NULL;
+    s->src = src; s->size = size; s->dst = dst; s->cap = cap;
+    s->cpos = 1u; s->is_first = 1;
+    s->stats_on = lzmesh_pw18_stats_on();
+    if (src == NULL || size == 0) {
+        s->st.decline_reason = PW18_DECL_BADTOK;
+        s->declined = 1;
+        return s;
+    }
+    s->c = lzmesh_pw18_ctx_new();
+    if (!s->c) {
+        s->st.decline_reason = PW18_DECL_NOMEM;
+        s->declined = 1;
+        return s;
+    }
+    lzmesh_pw18_blk_reset(s->c);
+    s->c->budget = PW18_BUDGET0;
+    /* First-block pre-emit byte0 (mirrors fused_emit). */
+    s->c->buf[0][0] = src[0];
+    s->c->freq4[0][src[0]]++;
+    s->c->litseen[src[0]] = 1;
+    s->c->nz[0][s->c->nzn[0]++] = src[0];
+    s->c->cnt[0] = 1;
+    s->c->blk_raw = 1;
+    s->c->spent = 1;
+    if (s->stats_on) s->hist_t0 = lzmesh_pw18_now_ns();
+    return s;
+}
+
+void lzmesh_pw29_sink_free(lzmesh_pw29_sink_t *s) {
+    if (!s) return;
+    lzmesh_pw18_ctx_free(s->c);
+    free(s);
+}
+
+static int lzmesh_pw29_sink_flush(lzmesh_pw29_sink_t *s) {
+    lzmesh_pw18_ctx *c = s->c;
+    if (!lzmesh_pw18_flush(c, s->src, s->blk_off, s->dst, s->cap,
+                           &s->opos, s->is_first, s->stats_on, &s->st,
+                           s->hist_t0))
+        return 0;
+    s->blk_off += (size_t)c->blk_raw;
+    s->is_first = 0;
+    lzmesh_pw18_blk_reset(c);
+    c->budget = c->budget * 2u > PW18_BUDGET_MAX
+              ? PW18_BUDGET_MAX : c->budget * 2u;
+    if (s->stats_on) s->hist_t0 = lzmesh_pw18_now_ns();
+    return 1;
+}
+
+/* Conversion body verbatim from lzmesh_pw18_fused_emit token loop. */
+static int lzmesh_pw29_sink_convert_real(lzmesh_pw29_sink_t *s,
+                                         uint32_t run, uint32_t mlen,
+                                         uint32_t dist, int nw,
+                                         unsigned slot) {
+    lzmesh_pw18_ctx *c = s->c;
+    unsigned lit_f = (run <= 2u) ? (unsigned)run : 3u;
+    uint32_t mc, ms, esc_base;
+    uint32_t cost;
+    unsigned sb = 0, low = 0;
+    uint32_t suf = 0;
+    uint8_t tokb;
+    uint32_t u;
+    if (mlen < 2u) { s->st.decline_reason = PW18_DECL_BADTOK; return 0; }
+    if (!nw && slot > 2u) { s->st.decline_reason = PW18_DECL_BADTOK; return 0; }
+    mc = mlen - 2u;
+    if (nw) { ms = mc > 30u ? 31u : mc; esc_base = 31u; }
+    else { ms = mc > 6u ? 7u : mc; esc_base = 7u; }
+    cost = 1u + run + (nw ? 5u : 0u);
+    if (lit_f == 3u) cost += PW18_ESC_COST(run - 3u);
+    if (ms == esc_base) cost += PW18_ESC_COST(mc - esc_base);
+    if (c->cnt[1] > 0
+        && (c->cnt[1] >= PW18_CNT_CAP || c->cnt[0] + run > PW18_CNT_CAP
+            || c->cnt[2] + 10u > PW18_CNT_CAP
+            || c->spent >= c->budget)) {
+        if (!lzmesh_pw29_sink_flush(s)) return 0;
+    }
+    if (c->cnt[0] + run > PW18_CNT_CAP) {
+        s->st.decline_reason = PW18_DECL_BIGRUN;
+        return 0;
+    }
+    if (s->cpos + (size_t)run + (size_t)mlen > s->size) {
+        s->st.decline_reason = PW18_DECL_BOUNDS;
+        return 0;
+    }
+    if (run) lzmesh_pw25_wildcopy(c->buf[0] + c->cnt[0], s->src + s->cpos, run);
+    lzmesh_pw25_hist4(c, s->src + s->cpos, run);
+    c->cnt[0] += (uint16_t)run;
+    s->cpos += (size_t)run;
+    if (nw) {
+        tokb = lzmesh_u7_token_new(lit_f, ms);
+        lzmesh_u4_dist_split_nc(dist, &sb, &low, &suf);
+        if (sb > 28u || dist == 0u) {
+            s->st.decline_reason = PW18_DECL_BADTOK;
+            return 0;
+        }
+        if (sb < 31u && suf >= (1u << sb)) {
+            s->st.decline_reason = PW18_DECL_BADTOK;
+            return 0;
+        }
+    } else {
+        tokb = lzmesh_u7_token_rep(lit_f, slot, ms);
+    }
+    c->buf[1][c->cnt[1]] = tokb;
+    PW18_HIST(c, 1, tokb);
+    c->cnt[1]++;
+    if (nw) {
+        uint8_t dv = (uint8_t)((sb << 3) | (low & 7u));
+        c->buf[3][c->cnt[3]] = dv;
+        PW18_HIST(c, 3, dv);
+        c->suf[c->cnt[3]] = suf;
+        c->cnt[3]++;
+    }
+    if (lit_f == 3u) {
+        uint32_t rest = run - 3u;
+        if (rest <= 254u) {
+            c->buf[2][c->cnt[2]] = (uint8_t)rest;
+            PW18_HIST(c, 2, (uint8_t)rest);
+            c->cnt[2]++;
+        } else {
+            c->buf[2][c->cnt[2]] = 0xffu;
+            PW18_HIST(c, 2, 0xffu);
+            c->cnt[2]++;
+            for (u = 0; u < 4; u++) {
+                uint8_t b = (uint8_t)(rest >> (8u * u));
+                c->buf[2][c->cnt[2]] = b;
+                PW18_HIST(c, 2, b);
+                c->cnt[2]++;
+            }
+        }
+    }
+    if (ms == esc_base) {
+        uint32_t rest = mc - esc_base;
+        if (rest <= 254u) {
+            c->buf[2][c->cnt[2]] = (uint8_t)rest;
+            PW18_HIST(c, 2, (uint8_t)rest);
+            c->cnt[2]++;
+        } else {
+            c->buf[2][c->cnt[2]] = 0xffu;
+            PW18_HIST(c, 2, 0xffu);
+            c->cnt[2]++;
+            for (u = 0; u < 4; u++) {
+                uint8_t b = (uint8_t)(rest >> (8u * u));
+                c->buf[2][c->cnt[2]] = b;
+                PW18_HIST(c, 2, b);
+                c->cnt[2]++;
+            }
+        }
+    }
+    s->cpos += (size_t)mlen;
+    c->blk_raw += run + mlen;
+    c->spent += cost;
+    return 1;
+}
+
+/* Terminal-carrier body verbatim from fused_emit has_term tail. */
+static int lzmesh_pw29_sink_convert_term(lzmesh_pw29_sink_t *s,
+                                         uint32_t run) {
+    lzmesh_pw18_ctx *c = s->c;
+    unsigned lit_f = (run <= 2u) ? (unsigned)run : 3u;
+    uint32_t cost = 1u + run;
+    uint32_t u;
+    if (lit_f == 3u) cost += PW18_ESC_COST(run - 3u);
+    if (c->cnt[1] > 0
+        && (c->cnt[1] >= PW18_CNT_CAP || c->cnt[0] + run > PW18_CNT_CAP
+            || c->cnt[2] + 5u > PW18_CNT_CAP
+            || c->spent >= c->budget)) {
+        if (!lzmesh_pw29_sink_flush(s)) return 0;
+    }
+    if (c->cnt[0] + run > PW18_CNT_CAP) {
+        s->st.decline_reason = PW18_DECL_BIGRUN;
+        return 0;
+    }
+    if (s->cpos + (size_t)run > s->size) {
+        s->st.decline_reason = PW18_DECL_BOUNDS;
+        return 0;
+    }
+    if (run) lzmesh_pw25_wildcopy(c->buf[0] + c->cnt[0], s->src + s->cpos, run);
+    lzmesh_pw25_hist4(c, s->src + s->cpos, run);
+    c->cnt[0] += (uint16_t)run;
+    s->cpos += (size_t)run;
+    {
+        uint8_t tokb = lzmesh_u7_token_rep(lit_f, 0u, 0u);
+        c->buf[1][c->cnt[1]] = tokb;
+        PW18_HIST(c, 1, tokb);
+        c->cnt[1]++;
+    }
+    if (lit_f == 3u) {
+        uint32_t rest = run - 3u;
+        if (rest <= 254u) {
+            c->buf[2][c->cnt[2]] = (uint8_t)rest;
+            PW18_HIST(c, 2, (uint8_t)rest);
+            c->cnt[2]++;
+        } else {
+            c->buf[2][c->cnt[2]] = 0xffu;
+            PW18_HIST(c, 2, 0xffu);
+            c->cnt[2]++;
+            for (u = 0; u < 4; u++) {
+                uint8_t b = (uint8_t)(rest >> (8u * u));
+                c->buf[2][c->cnt[2]] = b;
+                PW18_HIST(c, 2, b);
+                c->cnt[2]++;
+            }
+        }
+    }
+    c->blk_raw += run;
+    c->spent += cost;
+    return 1;
+}
+
+static int lzmesh_pw29_sink_convert_pending(lzmesh_pw29_sink_t *s) {
+    if (!s->have_pend) return 1;
+    s->have_pend = 0;
+    if (!lzmesh_pw29_sink_convert_real(s, s->p_run, s->p_mlen, s->p_dist,
+                                       s->p_nw, s->p_slot)) {
+        s->declined = 1;
+        return 0;
+    }
+    return 1;
+}
+
+void lzmesh_pw29_sink_take(lzmesh_pw29_sink_t *s, uint32_t run,
+                           uint32_t mlen, uint32_t dist, int nw,
+                           unsigned slot) {
+    if (s == NULL || s->declined) return;
+    if (!lzmesh_pw29_sink_convert_pending(s)) return;
+    s->p_run = run; s->p_mlen = mlen; s->p_dist = dist;
+    s->p_nw = nw; s->p_slot = slot;
+    s->p_cpos = s->cpos;
+    s->have_pend = 1;
+}
+
+void lzmesh_pw29_sink_term(lzmesh_pw29_sink_t *s, uint32_t run) {
+    if (s == NULL || s->declined) return;
+    if (!lzmesh_pw29_sink_convert_pending(s)) return;
+    if (!lzmesh_pw29_sink_convert_term(s, run)) s->declined = 1;
+}
+
+size_t lzmesh_pw29_sink_finish(lzmesh_pw29_sink_t *s, uint64_t parse_ns,
+                               size_t ntok) {
+    size_t result = 0;
+    if (s == NULL) return 0;
+    s->st.ns_parse = parse_ns;
+    if (s->declined || s->c == NULL) return 0;
+    if (s->have_pend) {
+        int is_term_shape = (!s->p_nw && s->p_mlen == 2u
+                             && s->p_slot == 0u
+                             && s->p_cpos + (size_t)s->p_run == s->size);
+        s->have_pend = 0;
+        if (is_term_shape) {
+            if (!lzmesh_pw29_sink_convert_term(s, s->p_run))
+                s->declined = 1;
+        } else if (!lzmesh_pw29_sink_convert_real(s, s->p_run, s->p_mlen,
+                                                   s->p_dist, s->p_nw,
+                                                   s->p_slot)) {
+            s->declined = 1;
+        }
+        if (s->declined) return 0;
+    }
+    if (s->cpos != s->size) {
+        s->st.decline_reason = PW18_DECL_BOUNDS;
+        return 0;
+    }
+    if (s->c->cnt[1] == 0) {
+        s->st.decline_reason = PW18_DECL_BADTOK;
+        return 0;
+    }
+    if (!lzmesh_pw29_sink_flush(s)) return 0;
+    if (s->dst) {
+        if (s->opos >= s->cap) {
+            s->st.decline_reason = PW18_DECL_CAP;
+            return 0;
+        }
+        s->dst[s->opos] = 0xFFu;
+    }
+    s->opos += 1u;
+    result = s->opos;
+    if (s->stats_on) {
+        fprintf(stderr,
+            "PW18 size=%zu ntok=%zu olen=%zu parse=%.3f hist=%.3f "
+            "build=%.3f encode=%.3f pack=%.3f comp=%llu raw=%llu "
+            "builds=%llu huf=%llu modes=%llu/%llu/%llu pmfb=%llu "
+            "tqok=%llu rawchoice=%llu decline=%s\n",
+            s->size, ntok, result,
+            s->st.ns_parse / 1e6, s->st.ns_hist / 1e6, s->st.ns_build / 1e6,
+            s->st.ns_encode / 1e6, s->st.ns_pack / 1e6,
+            (unsigned long long)s->st.blocks_comp,
+            (unsigned long long)s->st.blocks_raw,
+            (unsigned long long)s->st.builds,
+            (unsigned long long)s->st.huf_streams,
+            (unsigned long long)s->st.mode0, (unsigned long long)s->st.mode1,
+            (unsigned long long)s->st.mode2,
+            (unsigned long long)s->st.pmfb, (unsigned long long)s->st.tqok,
+            (unsigned long long)s->st.rawchoice,
+            lzmesh_pw18_decl_name(s->st.decline_reason));
+    }
+    return result;
+}
+/* Fused emit over parser toks (whole-route, prime==0): returns total
+ * output size (>0; dst==NULL measure mode supported) or 0 on decline
+ * (caller runs the stock tail). Terminal token replicated from
+ * lzmesh_h3_term: last tok (mlen2/rep0 ending exactly at size) is a
+ * trailing-literal carrier; its litrun is appended to the final block
+ * as token_rep(lit_f,0,0). */
+static size_t lzmesh_pw18_fused_emit(const uint8_t *src, size_t size,
+                                     const lzmesh_u37_tok *toks, size_t ntok,
+                                     uint8_t *dst, size_t dst_capacity,
+                                     uint64_t parse_ns) {
+    lzmesh_pw18_stats st;
+    lzmesh_pw18_ctx *c = NULL;
+    size_t opos = 0, blk_off = 0, cpos = 1u, t;
+    size_t n_real = ntok;
+    uint32_t term_run = 0;
+    int has_term = 0, is_first = 1, stats_on;
+    uint64_t hist_t0 = 0;
+    size_t result = 0;
+    memset(&st, 0, sizeof(st));
+    st.ns_parse = parse_ns;
+    stats_on = lzmesh_pw18_stats_on();
+    if (src == NULL || toks == NULL || size == 0 || ntok == 0) {
+        st.decline_reason = PW18_DECL_BADTOK;
+        goto done;
+    }
+    {
+        size_t cp = 1u;
+        for (t = 0; t < ntok; t++) {
+            cp += (size_t)tk_litrun(&toks[t]);
+            if (t + 1u == ntok && tk_mlen(&toks[t]) == 2u
+                && tk_is_new(&toks[t]) == 0u && tk_slot(&toks[t]) == 0u
+                && cp == size)
+                has_term = 1;
+            else
+                cp += (size_t)tk_mlen(&toks[t]);
+        }
+        if (has_term) {
+            n_real = ntok - 1u;
+            term_run = tk_litrun(&toks[ntok - 1u]);
+        }
+    }
+    c = lzmesh_pw18_ctx_new();
+    if (!c) {
+        st.decline_reason = PW18_DECL_NOMEM;
+        goto done;
+    }
+    lzmesh_pw18_blk_reset(c);
+    c->budget = PW18_BUDGET0;
+    /* First-block pre-emit byte0 (probe_sim shape): lit[0]=src[0],
+     * first tok litrun counts from offset 1. */
+    c->buf[0][0] = src[0];
+    c->freq4[0][src[0]]++;
+    c->litseen[src[0]] = 1;
+    c->nz[0][c->nzn[0]++] = src[0];
+    c->cnt[0] = 1;
+    c->blk_raw = 1;
+    c->spent = 1;
+    if (stats_on) hist_t0 = lzmesh_pw18_now_ns();
+#define PW18_FLUSH() do { \
+        if (!lzmesh_pw18_flush(c, src, blk_off, dst, dst_capacity, &opos, \
+                               is_first, stats_on, &st, hist_t0)) \
+            goto done; \
+        blk_off += (size_t)c->blk_raw; \
+        is_first = 0; \
+        lzmesh_pw18_blk_reset(c); \
+        c->budget = c->budget * 2u > PW18_BUDGET_MAX \
+                  ? PW18_BUDGET_MAX : c->budget * 2u; \
+        if (stats_on) hist_t0 = lzmesh_pw18_now_ns(); \
+    } while (0)
+    for (t = 0; t < n_real; t++) {
+        uint64_t tw0 = toks[t].w0, tw1 = toks[t].w1;
+        uint32_t run = (uint32_t)tw0 & 0x7FFFFFFFu;
+        uint32_t mlen = (uint32_t)(tw0 >> 31) & 0x7FFFFFFFu;
+        uint32_t dist = (uint32_t)tw1 & 0x3FFFFFFFu;
+        int nw = (int)(tw1 >> 63);
+        unsigned slot = (unsigned)(tw0 >> 62);
+        unsigned lit_f = (run <= 2u) ? (unsigned)run : 3u;
+        uint32_t mc, ms, esc_base;
+        uint32_t cost;
+        unsigned sb = 0, low = 0;
+        uint32_t suf = 0;
+        uint8_t tokb;
+        uint32_t u;
+        if (mlen < 2u) { st.decline_reason = PW18_DECL_BADTOK; goto done; }
+        if (!nw && slot > 2u) { st.decline_reason = PW18_DECL_BADTOK; goto done; }
+        mc = mlen - 2u;
+        if (nw) { ms = mc > 30u ? 31u : mc; esc_base = 31u; }
+        else { ms = mc > 6u ? 7u : mc; esc_base = 7u; }
+        cost = 1u + run + (nw ? 5u : 0u);
+        if (lit_f == 3u) cost += PW18_ESC_COST(run - 3u);
+        if (ms == esc_base) cost += PW18_ESC_COST(mc - esc_base);
+        if (c->cnt[1] > 0
+            && (c->cnt[1] >= PW18_CNT_CAP || c->cnt[0] + run > PW18_CNT_CAP
+                || c->cnt[2] + 10u > PW18_CNT_CAP
+                || c->spent >= c->budget))
+            PW18_FLUSH();
+        if (c->cnt[0] + run > PW18_CNT_CAP) {
+            st.decline_reason = PW18_DECL_BIGRUN;
+            goto done;
+        }
+        if (cpos + (size_t)run + (size_t)mlen > size) {
+            st.decline_reason = PW18_DECL_BOUNDS;
+            goto done;
+        }
+        if (run) lzmesh_pw25_wildcopy(c->buf[0] + c->cnt[0], src + cpos, run);
+        lzmesh_pw25_hist4(c, src + cpos, run);
+        (void)u;
+        c->cnt[0] += (uint16_t)run;
+        cpos += (size_t)run;
+        if (nw) {
+            tokb = lzmesh_u7_token_new(lit_f, ms);
+            lzmesh_u4_dist_split_nc(dist, &sb, &low, &suf);
+            if (sb > 28u || dist == 0u) {
+                st.decline_reason = PW18_DECL_BADTOK;
+                goto done;
+            }
+            if (sb < 31u && suf >= (1u << sb)) {
+                st.decline_reason = PW18_DECL_BADTOK;
+                goto done;
+            }
+        } else {
+            tokb = lzmesh_u7_token_rep(lit_f, slot, ms);
+        }
+        c->buf[1][c->cnt[1]] = tokb;
+        PW18_HIST(c, 1, tokb);
+        c->cnt[1]++;
+        if (nw) {
+            uint8_t dv = (uint8_t)((sb << 3) | (low & 7u));
+            c->buf[3][c->cnt[3]] = dv;
+            PW18_HIST(c, 3, dv);
+            c->suf[c->cnt[3]] = suf;
+            c->cnt[3]++;
+        }
+        if (lit_f == 3u) {
+            uint32_t rest = run - 3u;
+            if (rest <= 254u) {
+                c->buf[2][c->cnt[2]] = (uint8_t)rest;
+                PW18_HIST(c, 2, (uint8_t)rest);
+                c->cnt[2]++;
+            } else {
+                c->buf[2][c->cnt[2]] = 0xffu;
+                PW18_HIST(c, 2, 0xffu);
+                c->cnt[2]++;
+                for (u = 0; u < 4; u++) {
+                    uint8_t b = (uint8_t)(rest >> (8u * u));
+                    c->buf[2][c->cnt[2]] = b;
+                    PW18_HIST(c, 2, b);
+                    c->cnt[2]++;
+                }
+            }
+        }
+        if (ms == esc_base) {
+            uint32_t rest = mc - esc_base;
+            if (rest <= 254u) {
+                c->buf[2][c->cnt[2]] = (uint8_t)rest;
+                PW18_HIST(c, 2, (uint8_t)rest);
+                c->cnt[2]++;
+            } else {
+                c->buf[2][c->cnt[2]] = 0xffu;
+                PW18_HIST(c, 2, 0xffu);
+                c->cnt[2]++;
+                for (u = 0; u < 4; u++) {
+                    uint8_t b = (uint8_t)(rest >> (8u * u));
+                    c->buf[2][c->cnt[2]] = b;
+                    PW18_HIST(c, 2, b);
+                    c->cnt[2]++;
+                }
+            }
+        }
+        cpos += (size_t)mlen;
+        c->blk_raw += run + mlen;
+        c->spent += cost;
+    }
+#undef PW18_FLUSH
+    if (has_term && term_run > 0) {
+        uint32_t run = term_run;
+        unsigned lit_f = (run <= 2u) ? (unsigned)run : 3u;
+        uint32_t cost = 1u + run;
+        uint32_t u;
+        if (lit_f == 3u) cost += PW18_ESC_COST(run - 3u);
+        if (c->cnt[1] > 0
+            && (c->cnt[1] >= PW18_CNT_CAP || c->cnt[0] + run > PW18_CNT_CAP
+                || c->cnt[2] + 5u > PW18_CNT_CAP
+                || c->spent >= c->budget)) {
+            if (!lzmesh_pw18_flush(c, src, blk_off, dst, dst_capacity, &opos,
+                                   is_first, stats_on, &st, hist_t0))
+                goto done;
+            blk_off += (size_t)c->blk_raw;
+            is_first = 0;
+            lzmesh_pw18_blk_reset(c);
+            c->budget = c->budget * 2u > PW18_BUDGET_MAX
+                      ? PW18_BUDGET_MAX : c->budget * 2u;
+            if (stats_on) hist_t0 = lzmesh_pw18_now_ns();
+        }
+        if (c->cnt[0] + run > PW18_CNT_CAP) {
+            st.decline_reason = PW18_DECL_BIGRUN;
+            goto done;
+        }
+        if (cpos + (size_t)run > size) {
+            st.decline_reason = PW18_DECL_BOUNDS;
+            goto done;
+        }
+        if (run) lzmesh_pw25_wildcopy(c->buf[0] + c->cnt[0], src + cpos, run);
+        lzmesh_pw25_hist4(c, src + cpos, run);
+        (void)u;
+        c->cnt[0] += (uint16_t)run;
+        cpos += (size_t)run;
+        {
+            uint8_t tokb = lzmesh_u7_token_rep(lit_f, 0u, 0u);
+            c->buf[1][c->cnt[1]] = tokb;
+            PW18_HIST(c, 1, tokb);
+            c->cnt[1]++;
+        }
+        if (lit_f == 3u) {
+            uint32_t rest = run - 3u;
+            if (rest <= 254u) {
+                c->buf[2][c->cnt[2]] = (uint8_t)rest;
+                PW18_HIST(c, 2, (uint8_t)rest);
+                c->cnt[2]++;
+            } else {
+                c->buf[2][c->cnt[2]] = 0xffu;
+                PW18_HIST(c, 2, 0xffu);
+                c->cnt[2]++;
+                for (u = 0; u < 4; u++) {
+                    uint8_t b = (uint8_t)(rest >> (8u * u));
+                    c->buf[2][c->cnt[2]] = b;
+                    PW18_HIST(c, 2, b);
+                    c->cnt[2]++;
+                }
+            }
+        }
+        c->blk_raw += run;
+        c->spent += cost;
+    }
+    if (cpos != size) {
+        st.decline_reason = PW18_DECL_BOUNDS;
+        goto done;
+    }
+    if (c->cnt[1] == 0) {
+        st.decline_reason = PW18_DECL_BADTOK;
+        goto done;
+    }
+    if (!lzmesh_pw18_flush(c, src, blk_off, dst, dst_capacity, &opos,
+                           is_first, stats_on, &st, hist_t0))
+        goto done;
+    if (dst) {
+        if (opos >= dst_capacity) {
+            st.decline_reason = PW18_DECL_CAP;
+            goto done;
+        }
+        dst[opos] = 0xFFu;
+    }
+    opos += 1u;
+    result = opos;
+done:
+    if (stats_on) {
+        fprintf(stderr,
+            "PW18 size=%zu ntok=%zu olen=%zu parse=%.3f hist=%.3f "
+            "build=%.3f encode=%.3f pack=%.3f comp=%llu raw=%llu "
+            "builds=%llu huf=%llu modes=%llu/%llu/%llu pmfb=%llu "
+            "tqok=%llu rawchoice=%llu decline=%s\n",
+            size, ntok, result,
+            st.ns_parse / 1e6, st.ns_hist / 1e6, st.ns_build / 1e6,
+            st.ns_encode / 1e6, st.ns_pack / 1e6,
+            (unsigned long long)st.blocks_comp,
+            (unsigned long long)st.blocks_raw,
+            (unsigned long long)st.builds,
+            (unsigned long long)st.huf_streams,
+            (unsigned long long)st.mode0, (unsigned long long)st.mode1,
+            (unsigned long long)st.mode2,
+            (unsigned long long)st.pmfb, (unsigned long long)st.tqok,
+            (unsigned long long)st.rawchoice,
+            lzmesh_pw18_decl_name(st.decline_reason));
+    }
+    lzmesh_pw18_ctx_free(c);
+    return result;
+}
+/* === end PW18 fused emitter === */
+
 
 /* === PDISC: AUTO discriminator for the whole-route mirror parses ===
  * (e05 since PDISC, primed chunk legs since PCHUNKFLIP; e09 since
@@ -46068,10 +48075,27 @@ static size_t lzmesh_u37_build_impl(const uint8_t *src, size_t size,
         if (need != 0u)
             goto out;
     }
+    /* PW18: fused-emitter intercept state (apple leg only; parse
+     * timer for PW18_STATS stage split, toks-provenance flag: cleared
+     * when the degenerate guard swaps in mirror9 toks, which keep
+     * the stock tail). */
+    uint64_t pw18_pt0 = 0u;
+    int pw18_apple_toks = apple_on;
+    /* PW29: inline sink active only on the fused APPLEPARSE leg
+     * (LZMESH_PW18_INLINE, default on-when-fused). Created per parse
+     * attempt (tokcap retry discards it); toks[] writes continue in
+     * the parser regardless, so decline/guard fallbacks are intact. */
+    lzmesh_pw29_sink_t *pw29_sink = NULL;
+    const int pw29_inline = (apple_on && lzmesh_pw18_fused_on()
+                             && lzmesh_pw18_inline_on()) ? 1 : 0;
+    if (apple_on && lzmesh_pw18_stats_on())
+        pw18_pt0 = lzmesh_pw18_now_ns();
     /* RAM-S1: grow+reparse on token-cap fill (parse returns 0). */
     do {
+        if (pw29_inline && pw29_sink == NULL)
+            pw29_sink = lzmesh_pw29_sink_new(src, size, dst, dst_capacity);
         ntok = apple_on
-            ? lzmesh_apple_parse_L5(mt_psrc, mt_psize, toks, tokcap_cur, level == 9)
+            ? lzmesh_apple_parse_L5(mt_psrc, mt_psize, toks, tokcap_cur, level == 9, pw29_sink)
             : (level == 5)
             ? (mirror_on ? lzmesh_mirror_parse_L5(mt_psrc, mt_psize, toks, tokcap_cur, mt_prime, 0)
                : lzmesh_u37_parse_L5(mt_psrc, mt_psize, big, small, hb, toks, tokcap_cur, vis, NULL, 0u, 0, NULL, NULL, mt_prime))
@@ -46126,6 +48150,8 @@ static size_t lzmesh_u37_build_impl(const uint8_t *src, size_t size,
                                 if (need2 != 0u) {
                                     need = need2;
                                     free(save);
+                                    lzmesh_pw29_sink_free(pw29_sink);
+                                    pw29_sink = NULL;
                                     goto out;
                                 }
                             } else {
@@ -46145,18 +48171,57 @@ static size_t lzmesh_u37_build_impl(const uint8_t *src, size_t size,
                         memcpy(toks, save, ntok * sizeof *save);
                     } else {
                         ntok = ntok2;
+                        pw18_apple_toks = 0; /* PW18: mirror9 toks keep stock tail */
                     }
                     free(save);
                 }
             }
+        }
+        if (ntok == 0u) {
+            lzmesh_pw29_sink_free(pw29_sink);
+            pw29_sink = NULL;
         }
         if (ntok != 0u)
             break;
     } while (tokcap_cur < size
              && lzmesh_toks_ensure(&toks, &tokcap_cur,
                                    tokcap_cur * 2u + 64u, size));
-    if (ntok == 0u || ntok > size)
+    if (ntok == 0u || ntok > size) {
+        lzmesh_pw29_sink_free(pw29_sink);
+        pw29_sink = NULL;
         goto out;
+    }
+    if (pw29_sink != NULL && !pw18_apple_toks) {
+        /* Degenerate guard swapped in non-APPLEPARSE toks: sink
+         * output discarded, stock tail owns the encode. */
+        lzmesh_pw29_sink_free(pw29_sink);
+        pw29_sink = NULL;
+    }
+    /* PW18: fused block-local emitter replaces the split/emit tail
+     * on the APPLEPARSE leg (apple_on scope above; pristine apple
+     * toks only). Decline (0) falls through to the stock tail.
+     * PW29: with the inline sink fed during parse, finish() emits
+     * directly; on sink decline (0) fused_emit re-walks complete
+     * toks[] and declines identically (BIGRUN cells), then stock. */
+    if (apple_on && pw18_apple_toks && lzmesh_pw18_fused_on()) {
+        uint64_t pw18_pns = pw18_pt0
+            ? lzmesh_pw18_now_ns() - pw18_pt0 : 0u;
+        size_t pw18_fneed = 0u;
+        if (pw29_sink != NULL) {
+            pw18_fneed = lzmesh_pw29_sink_finish(pw29_sink, pw18_pns, ntok);
+            lzmesh_pw29_sink_free(pw29_sink);
+            pw29_sink = NULL;
+        }
+        if (pw18_fneed == 0u)
+            pw18_fneed = lzmesh_pw18_fused_emit(
+                src, size, toks, ntok, dst, dst_capacity, pw18_pns);
+        if (pw18_fneed != 0u) {
+            need = pw18_fneed;
+            goto out;
+        }
+    }
+    lzmesh_pw29_sink_free(pw29_sink);
+    pw29_sink = NULL;
     {
         size_t h3nr = 0u, h3n = 0u;
         uint32_t h3tr = 0u;
