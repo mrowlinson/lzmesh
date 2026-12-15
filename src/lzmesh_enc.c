@@ -42781,7 +42781,14 @@ static size_t lzmesh_prev_adaptive_win(const uint8_t *src, size_t n,
  * Lazy knobs (e09 only): LZMESH_MT_MIRROR9_LAZY (or
  * LZMESH_MIRROR9_LAZY) 0/1, default 1; LZMESH_MIRROR9_LAZY_GAIN
  * (default 1), LZMESH_MIRROR9_LAZY_MAXLEN (default 32),
- * LZMESH_MIRROR9_LAZY_LITRUN (default 8192). Tuning hooks
+ * LZMESH_MIRROR9_LAZY_LITRUN (default 8192),
+ * LZMESH_MT_LAZYBUDGET (or LZMESH_LAZYBUDGET): lazy-probe budget
+ * threshold T, mirror-mode semantics (unset/empty/unparseable/0 =
+ * off, byte-identical; nonzero = budget on): skip the lazy probe
+ * when the incumbent take len >= T AND its dist > BUDGET_DIST
+ * (LZMESH_MT_LAZYBUDGET_DIST, default 256; 0 = plain threshold).
+ * Pure function of (pos, take len, take dist, content):
+ * worker-invariant. Tuning hooks
  * (unset = defaults above): LZMESH_MIRROR_BITS/SLOTS/HEAD,
  * LZMESH_MIRROR_MINNEW, LZMESH_MIRROR_REPBIAS (default 4, e09
  * default 12),
@@ -43599,6 +43606,8 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
      * the plain greedy e09 mirror. */
     int lazy_on = 0;
     unsigned lazy_gain = 1u, lazy_maxlen = 32u, lazy_litrun_max = 8192u;
+    unsigned lazy_budget = 0u; /* PWORD9F: 0 = off (byte-identical) */
+    unsigned lazy_bdist = 256u; /* PWORD9F: budget dist cap (incumbent dist > this skips) */
     size_t lazy_probes = 0u, lazy_defers = 0u;
     if (is9) {
         const char *le = getenv("LZMESH_MT_MIRROR9_LAZY");
@@ -43617,6 +43626,14 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
         lazy_gain = lzmesh_mirror_env_u("LZMESH_MIRROR9_LAZY_GAIN", 1u);
         lazy_maxlen = lzmesh_mirror_env_u("LZMESH_MIRROR9_LAZY_MAXLEN", 32u);
         lazy_litrun_max = lzmesh_mirror_env_u("LZMESH_MIRROR9_LAZY_LITRUN", 8192u);
+        /* PWORD9F lazy-probe budget (mirror-mode semantics via
+         * mirror_env_u: unset/empty/unparseable = 0 = off;
+         * nonzero T = budget on: skip lazy probe when
+         * curlen >= T and incumbent dist > lazy_bdist). */
+        lazy_budget = lzmesh_mirror_env_u("LZMESH_MT_LAZYBUDGET", 0u);
+        if (lazy_budget == 0u)
+            lazy_budget = lzmesh_mirror_env_u("LZMESH_LAZYBUDGET", 0u);
+        lazy_bdist = lzmesh_mirror_env_u("LZMESH_MT_LAZYBUDGET_DIST", 256u);
     }
     size_t ntok = 0u, pos = prime + 1u;
     lzmesh_mirror_tbl tbls[2];
@@ -43812,7 +43829,20 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
         if (lazy_on && (take_rep || take_new)
             && litrun < lazy_litrun_max) {
             uint32_t curlen = take_rep ? rep_len : new_len;
-            if (curlen < lazy_maxlen && pos + 1u + LZMESH_U37_MINREP <= size) {
+            /* PWORD9F: lazy-probe budget: skip the ip+1 probe
+             * when the incumbent take is >= T at a far dist
+             * (near-dist incumbents always probe: local defer
+             * chains stay intact). Pure function of (curlen,
+             * incumbent dist); worker-invariant. Nested guard
+             * keeps the dist computation off the e05 hot path. */
+            int bskip = 0;
+            if (lazy_budget != 0u && curlen >= lazy_budget) {
+                uint32_t idist = take_rep ? rep_dist
+                                          : (uint32_t)(pos - new_cand);
+                bskip = idist > lazy_bdist;
+            }
+            if (!bskip && curlen < lazy_maxlen
+                && pos + 1u + LZMESH_U37_MINREP <= size) {
                 lzmesh_mirror_outcome_t oc_next;
                 uint32_t nextlen = lzmesh_mirror_probe_pos(
                     tbls, ntbl, src, size, pos + 1u, recent, minnew,
@@ -44033,9 +44063,9 @@ static size_t lzmesh_mirror_parse_L5(const uint8_t *src, size_t size,
                 ((size_t)1u << bits) * slots * sizeof(lzmesh_mirror_ent)
                 + (ntbl == 2u ? ((size_t)1u << tbls[1].bits) * tbls[1].slots * sizeof(lzmesh_mirror_ent) : 0u));
     if (stats && is9)
-        fprintf(stderr, "MIRROR9 lazy_on=%d probes=%zu defers=%zu gain=%u maxlen=%u litrun=%u\n",
+        fprintf(stderr, "MIRROR9 lazy_on=%d probes=%zu defers=%zu gain=%u maxlen=%u litrun=%u budget=%u bdist=%u\n",
                 lazy_on, lazy_probes, lazy_defers, lazy_gain,
-                lazy_maxlen, lazy_litrun_max);
+                lazy_maxlen, lazy_litrun_max, lazy_budget, lazy_bdist);
     { unsigned ti; for (ti = 0u; ti < ntbl; ti++) free(tbls[ti].tab); }
     if (ntok == 0u || ntok > size)
         return 0;
