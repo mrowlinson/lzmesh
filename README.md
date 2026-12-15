@@ -76,8 +76,8 @@ Apple's size. The size gate wins and single-thread encode pays:
 measured 71.5 ms vs 15.7 ms (e05) and 71.8 ms vs 20.8 ms (e09) at
 16 MiB against the chunked route, about 4.4x and 3.5x (readj12,
 `57cbbdf6e`); e01 stays on the chunked route. Current-tip
-single-thread speed vs Apple overall: measured — see
-## Performance (current standings, 2026-12-14).
+single-thread speed vs Apple overall: measured — see the
+Performance section below (current standings, 2026-12-14).
 
 ## Performance
 
