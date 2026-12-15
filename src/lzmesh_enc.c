@@ -45096,15 +45096,51 @@ typedef struct {
 static uint32_t __attribute__((noinline))
 lzmesh_apple_extend_slow(const uint8_t *src, size_t size, size_t pos,
                          size_t q, uint32_t need) {
-    /* Oracle-form LCP for the extend_fast d==0 entry (first 8B proven
-     * equal, q<pos, pos+8<=size): u64 scan from len=8 against
-     * max=size-pos (q<pos makes size-q the looser bound), remnant via
-     * one overlapping final word at max-8 (bytes before len proven
-     * equal, so first diff lands >=len; d==0 means equal through max).
-     * Identical return to lzmesh_u37_extend(...,8) under this contract;
-     * all other entries forward verbatim. */
-    if (need == 8u && q < pos && pos + 8u <= size) {
+    /* Oracle-form LCP entries (u6 Arm A need==8, u7 Arm A2 peel +
+     * need==4). Entry contracts at the apple sites (the only direct
+     * callers are extend_fast, extend_gate fallback, hash_eval C):
+     * need==8 via extend_fast d==0 (first 8B proven equal, q<pos,
+     * pos+8<=size at every extend_fast caller); need==4 via hash C
+     * dx32==0 (first 4B proven equal, candC<pos, pos+8<=size).
+     * Form: u64 scan from len=need against max=size-pos (q<pos makes
+     * size-q the looser bound, so the stock cmax=min chain is
+     * value-identical here), first word peeled under len+8<=max,
+     * remnant via one overlapping final word at max-8 (bytes before
+     * len proven equal, so first diff lands >=len; d==0 means equal
+     * through max). Identical return to lzmesh_u37_extend(...,need)
+     * under these contracts (max<need returns need unread, no loads,
+     * exactly like stock); all other entries (extend_gate fallback
+     * need 2/3 near EOF) forward verbatim. Measured canon e05 slow
+     * calls: need8 1814278, need4 24, need2/3 0, need>8 0 — the peel
+     * is the only live diet; need4 form is for contract symmetry. */
+    if (need == 8u && q < pos) {
         uint32_t len = 8u;
+        uint32_t max = (uint32_t)(size - pos);
+        if (len + 8u <= max) {
+            uint64_t d = lzmesh_wl_ld64(src + pos + len)
+                       ^ lzmesh_wl_ld64(src + q + len);
+            if (d != 0ull)
+                return len + (uint32_t)(__builtin_ctzll(d) >> 3);
+            len += 8u;
+            while (len + 8u <= max) {
+                uint64_t dd = lzmesh_wl_ld64(src + pos + len)
+                            ^ lzmesh_wl_ld64(src + q + len);
+                if (dd != 0ull)
+                    return len + (uint32_t)(__builtin_ctzll(dd) >> 3);
+                len += 8u;
+            }
+        }
+        if (len < max) {
+            uint64_t d = lzmesh_wl_ld64(src + pos + max - 8u)
+                       ^ lzmesh_wl_ld64(src + q + max - 8u);
+            if (d == 0ull)
+                return max;
+            return (max - 8u) + (uint32_t)(__builtin_ctzll(d) >> 3);
+        }
+        return len;
+    }
+    if (need == 4u && q < pos && pos + 8u <= size) {
+        uint32_t len = 4u;
         uint32_t max = (uint32_t)(size - pos);
         while (len + 8u <= max) {
             uint64_t d = lzmesh_wl_ld64(src + pos + len)
@@ -45228,35 +45264,39 @@ lzmesh_apple_rep_eval_bl(const uint8_t *src, size_t size, size_t pos,
  * B/C tier-gated by extended len (tier fail = miss, no fallthrough
  * unless mode==3). mode: 1 = A only, 2 = A+B+C strict, 3 = A+B+C
  * fallthrough. Caller guarantees pos+8<=size (so cand+8<=size for
- * cand<pos) and cand values are slot contents. */
+ * cand<pos) and cand values are slot contents. All callers are in
+ * parse_L5 after its size<=DS_MAX (0x7fffffff) guard, with
+ * pos<=size (lazy q1 likewise under its q1+8<=size check): hence
+ * cand<pos implies cand!=EMPTY (0xFFFFFFFF) and dist=pos-cand<=
+ * 0x7fffffff < tier[6] (0x80000000) — u7 Arm B2 drops the EMPTY
+ * compares, the A tier[6] check, and the B/C tier load for len>=6
+ * (tier[6] unreachable); value-identical at every site. */
 static inline __attribute__((always_inline)) int
 lzmesh_apple_hash_eval(const uint8_t *src, size_t size, size_t pos,
                        uint64_t seq, uint32_t candA, uint32_t candB,
                        uint32_t candC, int mode,
                        lzmesh_apple_cand_t *oc, uint64_t *ext_ctr) {
     oc->have = 0; oc->len = 0u; oc->dist = 0u; oc->slot = 0u; oc->is_rep = 0;
-    if (candA != LZM_APPLE_EMPTY && (size_t)candA < pos) {
+    if ((size_t)candA < pos) {
         uint64_t dx = seq ^ lzmesh_wl_ld64(src + candA);
         if ((dx & 0xFFFFFFFFFFFFFFull) == 0ull) {
             uint32_t dist = (uint32_t)(pos - (size_t)candA);
             (*ext_ctr)++;
             oc->len = lzmesh_apple_extend_fast(src, size, pos, candA, dx);
-            if (dist >= lzm_apple_tier[6])
-                return 0;
             oc->dist = dist; oc->have = 1;
             return 1;
         }
     }
     if (mode < 2)
         return 0;
-    if (candB != LZM_APPLE_EMPTY && (size_t)candB < pos) {
+    if ((size_t)candB < pos) {
         uint64_t dx = seq ^ lzmesh_wl_ld64(src + candB);
         if ((dx & 0xFFFFFFFFFFull) == 0ull) {
             uint32_t dist = (uint32_t)(pos - (size_t)candB);
             uint32_t len;
             (*ext_ctr)++;
             len = lzmesh_apple_extend_fast(src, size, pos, candB, dx);
-            if (dist >= lzm_apple_tier[len < 6u ? len : 6u]) {
+            if (len < 6u && dist >= lzm_apple_tier[len]) {
                 if (mode != 3)
                     return 0;
                 goto apple_hash_c;
@@ -45266,7 +45306,7 @@ lzmesh_apple_hash_eval(const uint8_t *src, size_t size, size_t pos,
         }
     }
 apple_hash_c:
-    if (candC != LZM_APPLE_EMPTY && (size_t)candC < pos) {
+    if ((size_t)candC < pos) {
         uint32_t dx = (uint32_t)seq ^ lzmesh_wl_ld32(src + candC);
         if ((dx & 0xFFFFFFu) == 0u) {
             uint32_t dist = (uint32_t)(pos - (size_t)candC);
@@ -45274,7 +45314,7 @@ apple_hash_c:
             (*ext_ctr)++;
             len = dx != 0u ? (uint32_t)(__builtin_ctz(dx) >> 3)
                            : lzmesh_apple_extend_slow(src, size, pos, candC, 4u);
-            if (dist >= lzm_apple_tier[len < 6u ? len : 6u])
+            if (len < 6u && dist >= lzm_apple_tier[len])
                 return 0;
             oc->len = len; oc->dist = dist; oc->have = 1;
             return 1;
