@@ -45072,6 +45072,17 @@ lzmesh_apple_insert(uint32_t *big, uint32_t *small, unsigned bits,
     }
 }
 
+/* Insert body without the bounds branch. Caller guarantees
+ * p+8<=size. Identical stores/values/order to lzmesh_apple_insert. */
+static inline __attribute__((always_inline)) void
+lzmesh_apple_insert8(uint32_t *big, uint32_t *small, unsigned bits,
+                     const uint8_t *src, size_t p) {
+    uint64_t s = lzmesh_wl_ld64(src + p);
+    big[(size_t)((s * LZMESH_U2_C1) >> (64u - bits))] = (uint32_t)p;
+    big[(size_t)((s * LZMESH_U2_C2) >> (64u - bits))] = (uint32_t)p;
+    small[(size_t)(((uint32_t)s * LZMESH_U2_C3) >> 20u)] = (uint32_t)p;
+}
+
 typedef struct {
     uint32_t len, dist;
     unsigned slot;
@@ -45085,6 +45096,32 @@ typedef struct {
 static uint32_t __attribute__((noinline))
 lzmesh_apple_extend_slow(const uint8_t *src, size_t size, size_t pos,
                          size_t q, uint32_t need) {
+    /* Oracle-form LCP for the extend_fast d==0 entry (first 8B proven
+     * equal, q<pos, pos+8<=size): u64 scan from len=8 against
+     * max=size-pos (q<pos makes size-q the looser bound), remnant via
+     * one overlapping final word at max-8 (bytes before len proven
+     * equal, so first diff lands >=len; d==0 means equal through max).
+     * Identical return to lzmesh_u37_extend(...,8) under this contract;
+     * all other entries forward verbatim. */
+    if (need == 8u && q < pos && pos + 8u <= size) {
+        uint32_t len = 8u;
+        uint32_t max = (uint32_t)(size - pos);
+        while (len + 8u <= max) {
+            uint64_t d = lzmesh_wl_ld64(src + pos + len)
+                       ^ lzmesh_wl_ld64(src + q + len);
+            if (d != 0ull)
+                return len + (uint32_t)(__builtin_ctzll(d) >> 3);
+            len += 8u;
+        }
+        if (len < max) {
+            uint64_t d = lzmesh_wl_ld64(src + pos + max - 8u)
+                       ^ lzmesh_wl_ld64(src + q + max - 8u);
+            if (d == 0ull)
+                return max;
+            return (max - 8u) + (uint32_t)(__builtin_ctzll(d) >> 3);
+        }
+        return len;
+    }
     return lzmesh_u37_extend(src, size, pos, q, need);
 }
 
@@ -45479,8 +45516,17 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
                 step = size - pos;
             n_miss++;
             n_batch += (uint64_t)(step - 1u);
-            for (sp = pos + 1u; sp < pos + step; sp++)
-                lzmesh_apple_insert(big, small, bits, src, size, sp);
+            if (size >= 8u) {
+                size_t s8 = size - 7u;
+                size_t e8 = pos + step < s8 ? pos + step : s8;
+                for (sp = pos + 1u; sp < e8; sp++)
+                    lzmesh_apple_insert8(big, small, bits, src, sp);
+                for (; sp < pos + step; sp++)
+                    lzmesh_apple_insert(big, small, bits, src, size, sp);
+            } else {
+                for (sp = pos + 1u; sp < pos + step; sp++)
+                    lzmesh_apple_insert(big, small, bits, src, size, sp);
+            }
             litrun += (uint32_t)step;
             globrun += (uint32_t)step;
             pos += step;
@@ -45579,8 +45625,17 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
                 || (spanmode == 4u && (mlen <= 16u || dist == 1u))) {
                 size_t sp;
                 n_span += (uint64_t)(end - mstart);
-                for (sp = mstart; sp < end; sp++)
-                    lzmesh_apple_insert(big, small, bits, src, size, sp);
+                if (size >= 8u) {
+                    size_t s8 = size - 7u;
+                    size_t e8 = end < s8 ? end : s8;
+                    for (sp = mstart; sp < e8; sp++)
+                        lzmesh_apple_insert8(big, small, bits, src, sp);
+                    for (; sp < end; sp++)
+                        lzmesh_apple_insert(big, small, bits, src, size, sp);
+                } else {
+                    for (sp = mstart; sp < end; sp++)
+                        lzmesh_apple_insert(big, small, bits, src, size, sp);
+                }
             } else if (spanmode != 0u) {
                 lzmesh_apple_insert(big, small, bits, src, size, mstart);
                 if (mlen >= 2u) {
