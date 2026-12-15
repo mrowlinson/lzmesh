@@ -45299,9 +45299,16 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
      * token-store direct (tk_init arithmetic specialized to this
      * function's constant have= flags; identical w0/w1 values). */
     unsigned pfast = lzmesh_mirror_env_u("LZMESH_APPLEPARSE_FAST", 0u);
+    /* U4 item3a: same-dist carry-forward in lazy probes (knob
+     * LZMESH_APPLEPARSE_CARRY, default on: token-identical by
+     * construction — carried len/dist equal the extend results —
+     * and byte-identical on all 282 census e05/e09 cells. CARRY=0
+     * reproduces the pre-u4 parse exactly). */
+    int carry_on = lzmesh_mirror_env_u("LZMESH_APPLEPARSE_CARRY", 1u) != 0u;
     uint64_t n_probe = 0u, n_ext = 0u, n_rep_hit = 0u, n_hash_eval = 0u;
     uint64_t n_hash_hit = 0u, n_miss = 0u, n_defer = 0u, n_batch = 0u;
     uint64_t n_span = 0u, n_pv = 0u, n_lazy = 0u;
+    uint64_t n_carry_h = 0u, n_carry_r1 = 0u, n_carry_r2 = 0u;
     if (size > (size_t)LZMESH_U1_DS_MAX || size < 4u)
         return 0;
     if (bits > sel)
@@ -45383,8 +45390,14 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
                 && (size_t)recent[0] <= q1) {
                 size_t qq = q1 - (size_t)recent[0];
                 if (lzmesh_wl_ld16(src + qq) == lzmesh_wl_ld16(src + q1)) {
-                    n_ext++;
-                    uint32_t nlen = lzmesh_apple_extend_gate(src, size, q1, qq, 2u);
+                    uint32_t nlen;
+                    if (carry_on && recent[0] == cur.dist && cur.len >= 3u) {
+                        nlen = cur.len - 1u;
+                        n_carry_r1++;
+                    } else {
+                        n_ext++;
+                        nlen = lzmesh_apple_extend_gate(src, size, q1, qq, 2u);
+                    }
                     if (((int64_t)cur.len - (int64_t)nlen) * 4 + 4
                         < (int64_t)curcost)
                         defer = 1;
@@ -45404,7 +45417,19 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
                     cC = small[(size_t)(((uint32_t)s1 * LZMESH_U2_C3)
                                         >> 20u)];
                 }
-                if (lzmesh_apple_hash_eval(src, size, q1, s1,
+                int u4_carry_hit = 0;
+                if (carry_on && cur.len >= 8u
+                    && (size_t)cA == pos - (size_t)cur.dist + 1u) {
+                    nx.len = cur.len - 1u;
+                    nx.dist = cur.dist;
+                    nx.slot = 0u;
+                    nx.is_rep = 0;
+                    nx.have = 1;
+                    u4_carry_hit = 1;
+                    n_carry_h++;
+                }
+                if (u4_carry_hit
+                    || lzmesh_apple_hash_eval(src, size, q1, s1,
                                            cA, cB, cC, mode, &nx, &n_ext)) {
                     int64_t lhs = (int64_t)lzmesh_apple_distcost(nx.dist)
                         + ((int64_t)cur.len - (int64_t)nx.len) * 4 + 4;
@@ -45419,9 +45444,16 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
                     size_t qq = q2 - (size_t)recent[0];
                     if (lzmesh_wl_load_n(src + qq, 3u)
                         == lzmesh_wl_load_n(src + q2, 3u)) {
-                        n_ext++;
-                        uint32_t nlen = lzmesh_apple_extend_gate(src, size,
+                        uint32_t nlen;
+                        if (carry_on && recent[0] == cur.dist
+                            && cur.len >= 5u) {
+                            nlen = cur.len - 2u;
+                            n_carry_r2++;
+                        } else {
+                            n_ext++;
+                            nlen = lzmesh_apple_extend_gate(src, size,
                                                           q2, qq, 3u);
+                        }
                         if (rep2_cost) {
                             if (((int64_t)cur.len - (int64_t)nlen) * 4 + 4
                                 < (int64_t)curcost)
@@ -45582,7 +45614,7 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
         if (sink != NULL)
             lzmesh_pw29_sink_term(sink, globrun);
     }
-    if (stats_on)
+    if (stats_on) {
         fprintf(stderr,
             "APPLEPARSE is9=%d size=%zu ntok=%zu probes=%llu ext=%llu "
             "rep_hit=%llu hash_eval=%llu hash_hit=%llu miss=%llu "
@@ -45598,6 +45630,16 @@ static size_t lzmesh_apple_parse_L5(const uint8_t *src, size_t size,
             (unsigned long long)n_batch,
             (unsigned long long)n_span,
             (unsigned long long)n_pv);
+        fprintf(stderr,
+            "U4CARRY h=%llu r1=%llu r2=%llu\n",
+            (unsigned long long)n_carry_h,
+            (unsigned long long)n_carry_r1,
+            (unsigned long long)n_carry_r2);
+        /* U4 gate numbers (cycle1, instrumented build since stripped):
+         * V/N=0.1096, f16=0.159 f24=0.0134 f32=0.0006 f48=f64=0,
+         * Rbar=0 (greedy, no DP relax), Kbar=2.02 ext/probe,
+         * E=0.295 8B-ext-iters/B. See lane report. */
+    }
     free(big); free(small);
     if (ntok == 0u || ntok > size)
         return 0;
