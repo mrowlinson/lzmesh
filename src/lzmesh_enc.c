@@ -45079,6 +45079,15 @@ typedef struct {
     int have;
 } lzmesh_apple_cand_t;
 
+/* PW33 cold outline: long-match extend fallthrough, one outlined
+ * copy for all APPLEPARSE sites (was inlined per site via
+ * always_inline u37_extend). Forwards verbatim, identical return. */
+static uint32_t __attribute__((noinline))
+lzmesh_apple_extend_slow(const uint8_t *src, size_t size, size_t pos,
+                         size_t q, uint32_t need) {
+    return lzmesh_u37_extend(src, size, pos, q, need);
+}
+
 /* Fast extend from a proven gate pass: d = seq ^ ld64(q) with the
  * low gate bytes zero. First-diff via ctz (LE loads), else resume
  * the stock extend at offset 8. Identical return to
@@ -45089,7 +45098,7 @@ lzmesh_apple_extend_fast(const uint8_t *src, size_t size, size_t pos,
                          size_t q, uint64_t d) {
     if (d != 0ull)
         return (uint32_t)(__builtin_ctzll(d) >> 3);
-    return lzmesh_u37_extend(src, size, pos, q, 8u);
+    return lzmesh_apple_extend_slow(src, size, pos, q, 8u);
 }
 
 /* Lazy-peek extend (gate pre-verified by caller with a narrow
@@ -45101,7 +45110,7 @@ lzmesh_apple_extend_gate(const uint8_t *src, size_t size, size_t pos,
         return lzmesh_apple_extend_fast(src, size, pos, q,
                                         lzmesh_wl_ld64(src + pos)
                                         ^ lzmesh_wl_ld64(src + q));
-    return lzmesh_u37_extend(src, size, pos, q, gate);
+    return lzmesh_apple_extend_slow(src, size, pos, q, gate);
 }
 
 /* Rep gates: slot0 2B, slots 1/2 4B. best=0 first-hit (stock rep3
@@ -45227,7 +45236,7 @@ apple_hash_c:
             uint32_t len;
             (*ext_ctr)++;
             len = dx != 0u ? (uint32_t)(__builtin_ctz(dx) >> 3)
-                           : lzmesh_u37_extend(src, size, pos, candC, 4u);
+                           : lzmesh_apple_extend_slow(src, size, pos, candC, 4u);
             if (dist >= lzm_apple_tier[len < 6u ? len : 6u])
                 return 0;
             oc->len = len; oc->dist = dist; oc->have = 1;
