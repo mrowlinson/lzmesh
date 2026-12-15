@@ -3183,272 +3183,348 @@ static inline __attribute__((always_inline)) void lz_u3_lean_copy_exact(
  * Rep d>=1 by induction (init 1, stored values passed C13). lit_f==2
  * drops the staging-bound check: bound>=lit_n and clamp is dead here,
  * so the kept lit-end check FAILs whenever the bound check would. */
-static int lz_u3_replay_lean(uint8_t *restrict dst, size_t w_tot, uint32_t ds,
-                             const struct lz_u3_ss *ss,
-                             struct lz_u3_lanes *lanes, uint32_t *recent,
-                             uint32_t lit_used0, size_t wblk0,
-                             int tok_rep, uint8_t tok_fill,
-                             size_t *bitpos, uint32_t *ti_io,
-                             uint32_t *lit_used_io, uint32_t *len_used_io,
-                             uint32_t *dist_used_io, size_t *wblk_io) {
-    const uint8_t *restrict tok_p = ss[0].p;
-    uint32_t tok_n = ss[0].n;
-    const uint8_t *restrict lit_base = ss[2].p;
-    const uint8_t *lit_end = lit_base + (size_t)ss[2].n;
-    const uint8_t *restrict dist_base = ss[3].p;
-    const uint8_t *dist_end = dist_base + (size_t)ss[3].n;
-    const uint8_t *restrict len_p = ss[1].p;
-    uint32_t len_n = ss[1].n;
-    uint32_t len_mode = ss[1].mode;
-    size_t lit_bound =
-        (size_t)ss[0].n + (size_t)lz_u2_round32(ss[2].n) - (size_t)1;
-    uint8_t *restrict blk_end = dst + w_tot + (size_t)ds;
-    uint8_t *restrict out = dst + w_tot + wblk0;
-    const uint8_t *lit_cur = lit_base + (size_t)lit_used0;
-    const uint8_t *dist_cur = dist_base + (size_t)(*dist_used_io);
-    uint32_t ti = *ti_io;
-    uint32_t len_used = *len_used_io;
-    uint32_t r0 = recent[0];
-    uint32_t r1 = recent[1];
-    uint32_t r2 = recent[2];
-    uint32_t r3 = recent[3];
-    const uint8_t *restrict lane_p[8];
-    size_t lane_cby[8];
-    size_t bp[8];
-    uint32_t lk = (*dist_used_io) & (uint32_t)7;
-    const uint8_t *dist_margin_end = dist_base;
-    int lane_null = (int)0;
-    int done = (int)0;
-    int fq;
-    for (fq = 0; fq < 8; fq++) {
-        bp[fq] = bitpos[fq];
-        if (lanes == NULL || lanes->l[fq].p == NULL ||
-            lanes->l[fq].bs_end == NULL || lanes->l[fq].bs_end < lanes->l[fq].p) {
-            lane_p[fq] = NULL;
-            lane_cby[fq] = (size_t)0;
-            lane_null = (int)1;
-        } else {
-            lane_p[fq] = lanes->l[fq].p;
-            lane_cby[fq] = (size_t)(lanes->l[fq].bs_end - lanes->l[fq].p);
-        }
-    }
-    if (ds >= (uint32_t)64 && lane_null == (int)0) {
-        uint8_t *out_limit = blk_end - (size_t)34;
-        while (ti < tok_n) {
-            uint8_t t;
-            uint32_t lit_f;
-            uint32_t d;
-            uint32_t mlen;
-            uint32_t dsym = (uint32_t)0;
-            uint32_t sb = (uint32_t)0;
-            size_t take;
-            int new_dist;
-            int clamp_live = (int)0;
-            const uint8_t *src;
-            if (out >= out_limit) {
-                break;
-            }
-            t = tok_rep != 0 ? tok_fill : tok_p[ti];
-            new_dist = ((uint32_t)t & (uint32_t)0x20) != (uint32_t)0;
-            if (new_dist != 0) {
-                if (dist_cur >= dist_margin_end) {
-                    int ok = (int)1;
-                    int i;
-                    /* pdec4: margin widened K64->K256 (256 new advances
-                     * a lane <=32x31b=124B; check +132 = 124+8 window). */
-                    if ((size_t)(dist_end - dist_cur) < (size_t)256) {
-                        ok = (int)0;
-                    } else {
-                        for (i = 0; i < 8; i++) {
-                            if ((bp[i] >> 3) + (size_t)132 > lane_cby[i]) {
-                                ok = (int)0;
-                                break;
-                            }
-                        }
-                    }
-                    if (ok == (int)0) {
-                        break;
-                    }
-                    dist_margin_end = dist_cur + (size_t)256;
-                }
-                dsym = (uint32_t)(*dist_cur);
-                sb = dsym >> 3;
-                if (sb > (uint32_t)28) {
-                    break;
-                }
-            }
-            lit_f = (uint32_t)t >> 6;
-            if (lit_f == (uint32_t)0) {
-                /* dominant: no lit bytes */
-            } else if (lit_f == (uint32_t)1) {
-                if (lit_cur >= lit_end) {
-                    return -1;
-                }
-                *out = *lit_cur;
-                out += (size_t)1;
-                lit_cur += (size_t)1;
-            } else if (lit_f != (uint32_t)0) {
-                if (lit_f == (uint32_t)2) {
-                    if ((size_t)(lit_end - lit_cur) < (size_t)2) {
-                        return -1;
-                    }
-                    out[0] = lit_cur[0];
-                    out[1] = lit_cur[1];
-                    lit_cur += (size_t)2;
-                    out += (size_t)2;
-                } else {
-                    uint32_t run;
-                    size_t tk;
-                    uint32_t lu = (uint32_t)(lit_cur - lit_base);
-                    if (lz_u3_lit_run(lit_f, &ss[1], &len_used, &run) !=
-                        LZ_U3_OK) {
-                        return -1;
-                    }
-                    if ((uint64_t)lu + (uint64_t)run > (uint64_t)lit_bound) {
-                        return -1;
-                    }
-                    tk = (size_t)run;
-                    if (tk > (size_t)(blk_end - out)) {
-                        tk = (size_t)(blk_end - out);
-                    }
-                    if ((size_t)(lit_end - lit_cur) < tk) {
-                        return -1;
-                    }
-                    if (tk <= (size_t)3) {
-                        if (tk != (size_t)0) {
-                            out[0] = lit_cur[0];
-                            if (tk > (size_t)1) {
-                                out[1] = lit_cur[1];
-                                if (tk > (size_t)2) {
-                                    out[2] = lit_cur[2];
-                                }
-                            }
-                        }
-                    } else {
-                        memcpy(out, lit_cur, tk);
-                    }
-                    lit_cur += tk;
-                    out += tk;
-                    clamp_live = (int)1;
-                }
-            }
-            if (new_dist != 0) {
-                uint32_t suffix = (uint32_t)0;
-                dist_cur += (size_t)1;
-                if (sb != (uint32_t)0) {
-                    uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + (bp[lk] >> 3));
-                    suffix = (uint32_t)(w64 >> (uint32_t)(bp[lk] & (size_t)7)) &
-                             (((uint32_t)1 << sb) - (uint32_t)1);
-                    bp[lk] += (size_t)sb;
-                }
-                lk = (lk + (uint32_t)1) & (uint32_t)7;
-                d = lz_u3_dist(sb, dsym & (uint32_t)7, suffix);
-                r3 = r2;
-                r2 = r1;
-                r1 = r0;
-                r0 = d;
-            } else {
-                uint32_t sel = ((uint32_t)t >> 3) & (uint32_t)7;
-                if (sel == (uint32_t)1) {
-                    d = r1;
-                    r1 = r0;
-                    r0 = d;
-                } else if (sel == (uint32_t)2) {
-                    d = r2;
-                    r2 = r1;
-                    r1 = r0;
-                    r0 = d;
-                } else if (sel == (uint32_t)0) {
-                    d = r0;
-                } else {
-                    d = r3;
-                    r3 = r2;
-                    r2 = r1;
-                    r1 = r0;
-                    r0 = d;
-                }
-            }
-            src = out - (size_t)d;
-            if (src < dst) {
-                return -1;
-            }
-            if (new_dist != 0) {
-                uint32_t ms = (uint32_t)t & (uint32_t)31;
-                if (ms != (uint32_t)31) {
-                    mlen = ms + (uint32_t)2;
-                } else if (len_mode != (uint32_t)1 && len_p != NULL &&
-                           len_used < len_n && len_p[len_used] != (uint8_t)255) {
-                    mlen = (uint32_t)31 + (uint32_t)len_p[len_used] + (uint32_t)2;
-                    len_used += (uint32_t)1;
-                    clamp_live = (int)1;
-                } else {
-                    if (lz_u3_match_len(((uint32_t)t >> 3) & (uint32_t)7,
-                                        (uint32_t)t & (uint32_t)7, &ss[1],
-                                        &len_used, &mlen) != LZ_U3_OK) {
-                        return -1;
-                    }
-                    clamp_live = (int)1;
-                }
-            } else {
-                uint32_t lf = (uint32_t)t & (uint32_t)7;
-                if (lf != (uint32_t)7) {
-                    mlen = lf + (uint32_t)2;
-                } else if (len_mode != (uint32_t)1 && len_p != NULL &&
-                           len_used < len_n && len_p[len_used] != (uint8_t)255) {
-                    mlen = (uint32_t)7 + (uint32_t)len_p[len_used] + (uint32_t)2;
-                    len_used += (uint32_t)1;
-                    clamp_live = (int)1;
-                } else {
-                    if (lz_u3_match_len(((uint32_t)t >> 3) & (uint32_t)7,
-                                        (uint32_t)t & (uint32_t)7, &ss[1],
-                                        &len_used, &mlen) != LZ_U3_OK) {
-                        return -1;
-                    }
-                    clamp_live = (int)1;
-                }
-            }
-            take = (size_t)mlen;
-            if (clamp_live != 0) {
-                if (take > (size_t)(blk_end - out)) {
-                    take = (size_t)(blk_end - out);
-                }
-                if (d >= (uint32_t)16 && take <= (size_t)16 &&
-                    (size_t)(blk_end - out) >= (size_t)16) {
-                    lz_u3_mc_copy16(out, src);
-                } else if ((size_t)d >= take) {
-                    lz_u3_lean_copy_exact(out, src, take);
-                } else {
-                    lz_u3_lean_match_copy_slow(dst, (size_t)(out - dst), d, take);
-                }
-            } else {
-                if (d >= (uint32_t)16 && take <= (size_t)16) {
-                    lz_u3_mc_copy16(out, src);
-                } else if ((size_t)d >= take) {
-                    lz_u3_lean_copy_exact(out, src, take);
-                } else {
-                    lz_u3_lean_match_copy_slow(dst, (size_t)(out - dst), d, take);
-                }
-            }
-            out += take;
-            ti += (uint32_t)1;
-        }
-        done = (ti >= tok_n) ? (int)1 : (int)0;
-    }
-    *ti_io = ti;
-    *lit_used_io = (uint32_t)(lit_cur - lit_base);
-    *len_used_io = len_used;
-    *dist_used_io = (uint32_t)(dist_cur - dist_base);
-    *wblk_io = (size_t)(out - (dst + w_tot));
-    recent[0] = r0;
-    recent[1] = r1;
-    recent[2] = r2;
-    recent[3] = r3;
-    for (fq = 0; fq < 8; fq++) {
-        bitpos[fq] = bp[fq];
-    }
-    return done != 0 ? 1 : 0;
-}
+/* pwdec12: lean replay x2 from one body. _BL=1 (lz_u3_replay_lean_bl)
+ * uses branchless lit 0..2 handling: the lit_f cascade branches
+ * mispredict on lit-dense streams (Apple-stream lit_f0 ~72% /
+ * lit_f1 ~28% mix, ~2ms of AT replay). Branchless form: one merged
+ * bounds check (fires before any store of this token, FAIL precedence
+ * as the cascade), address-selected loads (always in-bounds: lit_cur
+ * when lit_f>0 by the check, else out/out+1 inside the loop-top slack
+ * out<blk_end-34), and self-stores for absent bytes (rewrite their own
+ * current dst value) keep dst byte-identical to the cascade on every
+ * later FAIL. _BL=0 keeps the cascade verbatim for lit-sparse blocks
+ * (lit_f0 ~always taken there; self-stores would tax every token).
+ * Selection is once per block (lit bytes >= tok/4): correctness never
+ * depends on it, both forms emit identical bytes/rc. _BL folds at
+ * compile time in each clone. */
+#define LZ_LEAN_FUNC(_NAME, _BL) \
+static int _NAME(uint8_t *restrict dst, size_t w_tot, uint32_t ds, \
+                             const struct lz_u3_ss *ss, \
+                             struct lz_u3_lanes *lanes, uint32_t *recent, \
+                             uint32_t lit_used0, size_t wblk0, \
+                             int tok_rep, uint8_t tok_fill, \
+                             size_t *bitpos, uint32_t *ti_io, \
+                             uint32_t *lit_used_io, uint32_t *len_used_io, \
+                             uint32_t *dist_used_io, size_t *wblk_io) { \
+    if (_BL == (int)0 && \
+        (size_t)ss[2].n * (size_t)4 >= (size_t)ss[0].n) { \
+        /* pwdec12: lit-dense block: branchless-lit clone. */ \
+        return lz_u3_replay_lean_bl(dst, w_tot, ds, ss, lanes, recent, \
+                                  lit_used0, wblk0, tok_rep, tok_fill, \
+                                  bitpos, ti_io, lit_used_io, len_used_io, \
+                                  dist_used_io, wblk_io); \
+    } \
+    const uint8_t *restrict tok_p = ss[0].p; \
+    uint32_t tok_n = ss[0].n; \
+    const uint8_t *restrict lit_base = ss[2].p; \
+    const uint8_t *lit_end = lit_base + (size_t)ss[2].n; \
+    const uint8_t *restrict dist_base = ss[3].p; \
+    const uint8_t *dist_end = dist_base + (size_t)ss[3].n; \
+    const uint8_t *restrict len_p = ss[1].p; \
+    uint32_t len_n = ss[1].n; \
+    uint32_t len_mode = ss[1].mode; \
+    size_t lit_bound = \
+        (size_t)ss[0].n + (size_t)lz_u2_round32(ss[2].n) - (size_t)1; \
+    uint8_t *restrict blk_end = dst + w_tot + (size_t)ds; \
+    uint8_t *restrict out = dst + w_tot + wblk0; \
+    const uint8_t *lit_cur = lit_base + (size_t)lit_used0; \
+    const uint8_t *dist_cur = dist_base + (size_t)(*dist_used_io); \
+    uint32_t ti = *ti_io; \
+    uint32_t len_used = *len_used_io; \
+    uint32_t r0 = recent[0]; \
+    uint32_t r1 = recent[1]; \
+    uint32_t r2 = recent[2]; \
+    uint32_t r3 = recent[3]; \
+    const uint8_t *restrict lane_p[8]; \
+    size_t lane_cby[8]; \
+    size_t bp[8]; \
+    uint32_t lk = (*dist_used_io) & (uint32_t)7; \
+    const uint8_t *dist_margin_end = dist_base; \
+    int lane_null = (int)0; \
+    int done = (int)0; \
+    int fq; \
+    for (fq = 0; fq < 8; fq++) { \
+        bp[fq] = bitpos[fq]; \
+        if (lanes == NULL || lanes->l[fq].p == NULL || \
+            lanes->l[fq].bs_end == NULL || lanes->l[fq].bs_end < lanes->l[fq].p) { \
+            lane_p[fq] = NULL; \
+            lane_cby[fq] = (size_t)0; \
+            lane_null = (int)1; \
+        } else { \
+            lane_p[fq] = lanes->l[fq].p; \
+            lane_cby[fq] = (size_t)(lanes->l[fq].bs_end - lanes->l[fq].p); \
+        } \
+    } \
+    if (ds >= (uint32_t)64 && lane_null == (int)0) { \
+        uint8_t *out_limit = blk_end - (size_t)34; \
+        while (ti < tok_n) { \
+            uint8_t t; \
+            uint32_t lit_f; \
+            uint32_t d; \
+            uint32_t mlen; \
+            uint32_t dsym = (uint32_t)0; \
+            uint32_t sb = (uint32_t)0; \
+            size_t take; \
+            int new_dist; \
+            int clamp_live = (int)0; \
+            const uint8_t *src; \
+            if (out >= out_limit) { \
+                break; \
+            } \
+            t = tok_rep != 0 ? tok_fill : tok_p[ti]; \
+            new_dist = ((uint32_t)t & (uint32_t)0x20) != (uint32_t)0; \
+            if (new_dist != 0) { \
+                if (dist_cur >= dist_margin_end) { \
+                    int ok = (int)1; \
+                    int i; \
+                    /* pdec4: margin widened K64->K256 (256 new advances \
+                     * a lane <=32x31b=124B; check +132 = 124+8 window). */ \
+                    if ((size_t)(dist_end - dist_cur) < (size_t)256) { \
+                        ok = (int)0; \
+                    } else { \
+                        for (i = 0; i < 8; i++) { \
+                            if ((bp[i] >> 3) + (size_t)132 > lane_cby[i]) { \
+                                ok = (int)0; \
+                                break; \
+                            } \
+                        } \
+                    } \
+                    if (ok == (int)0) { \
+                        break; \
+                    } \
+                    dist_margin_end = dist_cur + (size_t)256; \
+                } \
+                dsym = (uint32_t)(*dist_cur); \
+                sb = dsym >> 3; \
+                if (sb > (uint32_t)28) { \
+                    break; \
+                } \
+            } \
+            lit_f = (uint32_t)t >> 6; \
+            if (_BL != (int)0) { \
+                if (lit_f == (uint32_t)3) { \
+                        uint32_t run; \
+                        size_t tk; \
+                        uint32_t lu = (uint32_t)(lit_cur - lit_base); \
+                        if (lz_u3_lit_run(lit_f, &ss[1], &len_used, &run) != \
+                            LZ_U3_OK) { \
+                            return -1; \
+                        } \
+                        if ((uint64_t)lu + (uint64_t)run > (uint64_t)lit_bound) { \
+                            return -1; \
+                        } \
+                        tk = (size_t)run; \
+                        if (tk > (size_t)(blk_end - out)) { \
+                            tk = (size_t)(blk_end - out); \
+                        } \
+                        if ((size_t)(lit_end - lit_cur) < tk) { \
+                            return -1; \
+                        } \
+                        if (tk <= (size_t)3) { \
+                            if (tk != (size_t)0) { \
+                                out[0] = lit_cur[0]; \
+                                if (tk > (size_t)1) { \
+                                    out[1] = lit_cur[1]; \
+                                    if (tk > (size_t)2) { \
+                                        out[2] = lit_cur[2]; \
+                                    } \
+                                } \
+                            } \
+                        } else { \
+                            memcpy(out, lit_cur, tk); \
+                        } \
+                        lit_cur += tk; \
+                        out += tk; \
+                        clamp_live = (int)1; \
+                } else { \
+                const uint8_t *lp0; \
+                const uint8_t *lp1; \
+                if ((size_t)(lit_end - lit_cur) < (size_t)lit_f) { \
+                    return -1; \
+                } \
+                lp0 = lit_f != (uint32_t)0 ? lit_cur : out; \
+                lp1 = lit_f == (uint32_t)2 ? lit_cur + (size_t)1 : out + (size_t)1; \
+                out[0] = *lp0; \
+                out[1] = *lp1; \
+                lit_cur += (size_t)lit_f; \
+                out += (size_t)lit_f; \
+                } \
+            } else { \
+            if (lit_f == (uint32_t)0) { \
+                /* dominant: no lit bytes */ \
+            } else if (lit_f == (uint32_t)1) { \
+                if (lit_cur >= lit_end) { \
+                    return -1; \
+                } \
+                *out = *lit_cur; \
+                out += (size_t)1; \
+                lit_cur += (size_t)1; \
+            } else if (lit_f != (uint32_t)0) { \
+                if (lit_f == (uint32_t)2) { \
+                    if ((size_t)(lit_end - lit_cur) < (size_t)2) { \
+                        return -1; \
+                    } \
+                    out[0] = lit_cur[0]; \
+                    out[1] = lit_cur[1]; \
+                    lit_cur += (size_t)2; \
+                    out += (size_t)2; \
+                } else { \
+                    uint32_t run; \
+                    size_t tk; \
+                    uint32_t lu = (uint32_t)(lit_cur - lit_base); \
+                    if (lz_u3_lit_run(lit_f, &ss[1], &len_used, &run) != \
+                        LZ_U3_OK) { \
+                        return -1; \
+                    } \
+                    if ((uint64_t)lu + (uint64_t)run > (uint64_t)lit_bound) { \
+                        return -1; \
+                    } \
+                    tk = (size_t)run; \
+                    if (tk > (size_t)(blk_end - out)) { \
+                        tk = (size_t)(blk_end - out); \
+                    } \
+                    if ((size_t)(lit_end - lit_cur) < tk) { \
+                        return -1; \
+                    } \
+                    if (tk <= (size_t)3) { \
+                        if (tk != (size_t)0) { \
+                            out[0] = lit_cur[0]; \
+                            if (tk > (size_t)1) { \
+                                out[1] = lit_cur[1]; \
+                                if (tk > (size_t)2) { \
+                                    out[2] = lit_cur[2]; \
+                                } \
+                            } \
+                        } \
+                    } else { \
+                        memcpy(out, lit_cur, tk); \
+                    } \
+                    lit_cur += tk; \
+                    out += tk; \
+                    clamp_live = (int)1; \
+                } \
+            } \
+            } \
+            if (new_dist != 0) { \
+                uint32_t suffix = (uint32_t)0; \
+                dist_cur += (size_t)1; \
+                if (sb != (uint32_t)0) { \
+                    uint64_t w64 = lz_u3_mc_ld64(lane_p[lk] + (bp[lk] >> 3)); \
+                    suffix = (uint32_t)(w64 >> (uint32_t)(bp[lk] & (size_t)7)) & \
+                             (((uint32_t)1 << sb) - (uint32_t)1); \
+                    bp[lk] += (size_t)sb; \
+                } \
+                lk = (lk + (uint32_t)1) & (uint32_t)7; \
+                d = lz_u3_dist(sb, dsym & (uint32_t)7, suffix); \
+                r3 = r2; \
+                r2 = r1; \
+                r1 = r0; \
+                r0 = d; \
+            } else { \
+                uint32_t sel = ((uint32_t)t >> 3) & (uint32_t)7; \
+                if (sel == (uint32_t)1) { \
+                    d = r1; \
+                    r1 = r0; \
+                    r0 = d; \
+                } else if (sel == (uint32_t)2) { \
+                    d = r2; \
+                    r2 = r1; \
+                    r1 = r0; \
+                    r0 = d; \
+                } else if (sel == (uint32_t)0) { \
+                    d = r0; \
+                } else { \
+                    d = r3; \
+                    r3 = r2; \
+                    r2 = r1; \
+                    r1 = r0; \
+                    r0 = d; \
+                } \
+            } \
+            src = out - (size_t)d; \
+            if (src < dst) { \
+                return -1; \
+            } \
+            if (new_dist != 0) { \
+                uint32_t ms = (uint32_t)t & (uint32_t)31; \
+                if (ms != (uint32_t)31) { \
+                    mlen = ms + (uint32_t)2; \
+                } else if (len_mode != (uint32_t)1 && len_p != NULL && \
+                           len_used < len_n && len_p[len_used] != (uint8_t)255) { \
+                    mlen = (uint32_t)31 + (uint32_t)len_p[len_used] + (uint32_t)2; \
+                    len_used += (uint32_t)1; \
+                    clamp_live = (int)1; \
+                } else { \
+                    if (lz_u3_match_len(((uint32_t)t >> 3) & (uint32_t)7, \
+                                        (uint32_t)t & (uint32_t)7, &ss[1], \
+                                        &len_used, &mlen) != LZ_U3_OK) { \
+                        return -1; \
+                    } \
+                    clamp_live = (int)1; \
+                } \
+            } else { \
+                uint32_t lf = (uint32_t)t & (uint32_t)7; \
+                if (lf != (uint32_t)7) { \
+                    mlen = lf + (uint32_t)2; \
+                } else if (len_mode != (uint32_t)1 && len_p != NULL && \
+                           len_used < len_n && len_p[len_used] != (uint8_t)255) { \
+                    mlen = (uint32_t)7 + (uint32_t)len_p[len_used] + (uint32_t)2; \
+                    len_used += (uint32_t)1; \
+                    clamp_live = (int)1; \
+                } else { \
+                    if (lz_u3_match_len(((uint32_t)t >> 3) & (uint32_t)7, \
+                                        (uint32_t)t & (uint32_t)7, &ss[1], \
+                                        &len_used, &mlen) != LZ_U3_OK) { \
+                        return -1; \
+                    } \
+                    clamp_live = (int)1; \
+                } \
+            } \
+            take = (size_t)mlen; \
+            if (clamp_live != 0) { \
+                if (take > (size_t)(blk_end - out)) { \
+                    take = (size_t)(blk_end - out); \
+                } \
+                if (d >= (uint32_t)16 && take <= (size_t)16 && \
+                    (size_t)(blk_end - out) >= (size_t)16) { \
+                    lz_u3_mc_copy16(out, src); \
+                } else if ((size_t)d >= take) { \
+                    lz_u3_lean_copy_exact(out, src, take); \
+                } else { \
+                    lz_u3_lean_match_copy_slow(dst, (size_t)(out - dst), d, take); \
+                } \
+            } else { \
+                if (d >= (uint32_t)16 && take <= (size_t)16) { \
+                    lz_u3_mc_copy16(out, src); \
+                } else if ((size_t)d >= take) { \
+                    lz_u3_lean_copy_exact(out, src, take); \
+                } else { \
+                    lz_u3_lean_match_copy_slow(dst, (size_t)(out - dst), d, take); \
+                } \
+            } \
+            out += take; \
+            ti += (uint32_t)1; \
+        } \
+        done = (ti >= tok_n) ? (int)1 : (int)0; \
+    } \
+    *ti_io = ti; \
+    *lit_used_io = (uint32_t)(lit_cur - lit_base); \
+    *len_used_io = len_used; \
+    *dist_used_io = (uint32_t)(dist_cur - dist_base); \
+    *wblk_io = (size_t)(out - (dst + w_tot)); \
+    recent[0] = r0; \
+    recent[1] = r1; \
+    recent[2] = r2; \
+    recent[3] = r3; \
+    for (fq = 0; fq < 8; fq++) { \
+        bitpos[fq] = bp[fq]; \
+    } \
+    return done != 0 ? 1 : 0; \
+} \
 
+LZ_LEAN_FUNC(lz_u3_replay_lean_bl, (int)1)
+LZ_LEAN_FUNC(lz_u3_replay_lean, (int)0)
+#undef LZ_LEAN_FUNC
 static __attribute__((noinline)) int lz_u3_replay_eq(
     uint8_t *dst, size_t w_tot, size_t room, uint32_t ds,
     const struct lz_u3_ss *ss, struct lz_u3_lanes *lanes, uint32_t *recent,
