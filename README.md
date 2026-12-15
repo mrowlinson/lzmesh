@@ -1,26 +1,96 @@
-# lzmesh — bit-exact clean-room C port of Apple LZMESH
+# lzmesh — clean-room C port of Apple LZMESH
 
 Independent C11 implementation of Apple's LZMESH codec
-(`COMPRESSION_LZMESH`), written from specification prose only and proven
-by encode byte-identity against Apple's shipping codec: port encode ==
-Apple encode on 15792 gated cells, and the port self-roundtrips its own
-bytes in unit tests. (Identical bytes decode identically under any
-correct decoder, so encode byte-identity is the operative proof; no
-cross-decoder battery has been run.)
+(`COMPRESSION_LZMESH`), written from specification prose only.
+Correctness is gated on two rules, measured black-box against Apple's
+shipping codec: (1) on the census2 bed the port's encoded size never
+exceeds Apple's for the same input and level — on disjoint real-file
+holdouts the size rule is statistical, not absolute (rates below) —
+and (2) extraction is identical under both decoders — port bytes
+decoded by Apple and Apple bytes decoded by the port both reproduce
+the input (dual-decode failures 0 on every bed measured). The
+current encoder deliberately diverges from Apple's bytes where it
+finds a smaller encoding, so encode byte-identity with Apple is not
+claimed for this release.
+Version 1.0.6 (`LZMESH_VERSION_*` in `include/lzmesh.h`).
 
 Stock `cc`, macOS-tested (Linux build unrun, expected-trivial).
 Zero dependencies, zero Apple libraries
 linked. Buffer API only — no streaming API provided.
 
-## Byte-exactness claim
+## Correctness gates (current)
 
-Gated: 15792/15792 cells 100%, 0 ENC_DIFF vs Apple oracle.
+Release gates, per input and level, against the Apple oracle:
 
-As of 2026-11-15, 1.0.5 robustness patch at `b72313bad` (cell
-counts and residuals identical to 1.0.4 at `631635446`).
-`make unit`: 58/58 test binaries exit 0, fail=0 (XFAIL/XPASS lines
-never fail the gate). Vector fixtures: 25 .bin + manifest
-(26 files, unchanged).
+1. Size: port encoded size <= Apple encoded size (absolute on
+   census2; statistical on disjoint real-file holdouts, see below).
+2. Dual-decode: the extracted bytes are identical under the port
+   decoder and the Apple decoder, in both directions (port-encoded
+   decoded by Apple; Apple-encoded decoded by the port).
+
+Current evidence (dual `--full` vs live Apple, tip `ccf08c78d`):
+census2 564 cells, violations 0, dual-decode failures 0,
+full-decode failures 0. On disjoint real-file holdouts the port
+exceeds Apple's encoded size on a small percentage of cells —
+per-cell rate (file x level cells) and per-file rate (distinct
+files with >=1 violating cell), with the worst absolute excess in
+bytes and the worst relative excess as a percentage of Apple's
+size:
+
+| bed | cells viol | per-cell | files w/ viol | per-file | worst abs | worst rel |
+|---|---|---|---|---|---|---|
+| census2 (141 files) | 0/564 | 0% | 0/141 | 0% | — | — |
+| holdout2 (312 files) | 30/1248 | 2.40% | 28/312 | 9.0% | +9,512 B | +0.284% |
+| freshhold fresh (315 files) | 43/1260 | 3.41% | 43/315 | 13.7% | +15,571 B | +0.478% |
+
+Holdout2 violations by level: e09 27/312, e05 1/312, e00 2/312,
+e01 0/312. Freshhold by level: e09 37/315, e05 5/315, e00 1/315,
+e01 0/315. The pinned heldout residual bed (22 files selected
+because they violated at an earlier tip; not a population sample)
+stands at 14/88 cells and 14/22 files, worst +240 B (+0.253%
+relative, on an 8 B cell). Holdout2 is reserved as a validation
+set: no encoder tuning is gated against it. (At their own lane
+tips freshhold stood at 44/1260 cells and the heldout bed at
+15/88; one cell on each bed has since been fixed, hence 43 and
+14 above. The table is the current-tip re-measurement.) Census
+harness (`run_census2.py` +
+`batch_driver`) is kept with the lane evidence and is not shipped in
+this tree; the battery framework below remains the in-tree
+black-box comparator. `make unit` / `make test` green at this tip
+(see `CHANGELOG.md` [1.0.6]).
+
+Mode tuples: the encoder suppresses the three mode tuples absent
+from Apple bed streams (0002/0100/2201, lit/tok/len/dist order) on
+its Huffman-selection paths, so it emits no ours-only mode tuple
+there (footer-scan evidence in the tuplecov REPORT). Trivial-mode
+legs can still emit 0100, which Apple's own encoder also emits on
+the same host (u21 rep-chain shapes), so residual tuple risk there
+equals Apple's own encoder's on the same host. No oldest-OS safety
+claim is made; suppression is compile-time
+(`LZMESH_BAN_OURS_ONLY_TUPLES`, default on), not an environment knob.
+
+Known trade: pool-fragment inputs (many repeated fragments in random
+order) at e05/e09 are routed to whole-stream encoding, because the
+chunked path cannot reach cross-fragment matches and would exceed
+Apple's size. The size gate wins and single-thread encode pays:
+measured 71.5 ms vs 15.7 ms (e05) and 71.8 ms vs 20.8 ms (e09) at
+16 MiB against the chunked route, about 4.4x and 3.5x (readj12,
+`57cbbdf6e`); e01 stays on the chunked route. Current-tip
+single-thread speed vs Apple overall: measured — see
+## Performance (current standings, 2026-12-14).
+
+### Historical: 1.0.5-era byte-exact battery (pre-pivot)
+
+The following counts are the 1.0.5 record as of 2026-11-15 at
+`b72313bad` (cell counts and residuals identical to 1.0.4 at
+`631635446`), from the era when encode byte-identity was the gate.
+They are not a claim about the current encoder, which has since
+diverged deliberately where smaller. At that cut: `make unit`
+58/58 test binaries exit 0, fail=0 (XFAIL/XPASS lines never fail
+the gate); vector fixtures 25 .bin + manifest (26 files).
+
+That battery's headline was 15792/15792 cells byte-identical to the
+Apple oracle (0 ENC_DIFF on the gated tiers), broken down as:
 
 - Full corpus: 12784/12784, 0 fail, verdict PASS. Seeds 0–16,
   selectors e00/e01/e05/e09, tier full.
@@ -44,7 +114,7 @@ never fail the gate). Vector fixtures: 25 .bin + manifest
   1.0.3's worst). Window-sum invariant (whole vs own 64 KiB
   windows +1%): 672/672 strict PASS, 0 violations.
 
-Method: black-box byte-identity battery, port vs Apple oracle:
+Method (historical battery): black-box byte-identity battery, port vs Apple oracle:
 
 ```
 tests/battery/battery.py --oracle ./oracle_probe --port ./port_cli \
@@ -61,8 +131,8 @@ webarchive-raw `tests/battery/gate_waraw.py --seeds 8
 --selectors e00,e01,e05,e09` (size gate + `--invariant`;
 672 cells over 21 shapes).
 
-NOT covered — the 5 fresh-slice diffs (pre-existing since before
-1.0.0, next frontier):
+NOT covered by that battery — the 5 fresh-slice diffs (pre-existing
+since before 1.0.0; historical residuals of the byte-exact era):
 
 - s21-n262144-alphabet e05 + e09 (lengths differ: 234023 vs 234032)
 - s22-n255-alphabet e01 (same length 131, bytes differ)
@@ -80,6 +150,72 @@ fails), and one sanctioned smaller-than-Apple waraw-old byte
 move (s05-wrraw1 e01, still passing; see RELEASE-NOTES.md).
 
 ## Performance
+
+Record note: current standings below are from the December
+performance campaign (tip `92bd1b1e6`, landed duet21
+`8a100b982`): same-window interleaved port-vs-Apple medians on a
+loaded shared machine (loadavg ~5-15; absolute ms drift with
+load, ratios are the comparable quantity). The R28 tables further
+down are pre-pivot records, kept as history.
+
+### Current standings (2026-12-14)
+
+Ratios are port / Apple time (< 1.00x = port faster). Default
+build unless noted (plain `-O2`; PGO is opt-in, see below).
+
+Encode, single-thread (ST), 16 MiB-class shapes:
+
+| shape | e05 | e09 | note |
+|-------|-----|-----|------|
+| tm (text/mixed) | 0.78-0.83x | 0.78-0.83x | |
+| fib | ~1.0x | ~1.0x | |
+| chunked16 | 0.77x | 0.87x | median, 4 rounds 0.86-0.88x (e09) |
+| rand16 | — | 0.486x | median over 6 rounds (0.44-0.57x) |
+| words16 (default stock route) | 2.35x | 4.25x | remaining gap, see below |
+| words16 (experimental fused route, knob-gated `LZMESH_MT_APPLEPARSE=1`, lean) | 1.55x | 1.55x | default build; 1.50x with opt-in canon-PGO walk build |
+
+Encode, multi-thread: every shape <= 1.94x Apple, most cells
+< 1.00x. Eight-thread scaling vs own single-thread at 64 MiB:
+e01 5.48x, e05 5.13x, e09 4.70x (256 KiB chunks, primed).
+
+Decode (identical Apple-encoded bytes, both levels):
+
+| shape | ratio |
+|-------|-------|
+| fib | 0.93x |
+| tm | 0.85x |
+| rand | 1.00x |
+| zeros | 0.07x |
+| chunked16 | 0.89-0.92x |
+| words16 | 0.93x |
+
+Correctness gates at this tip: census 564 cells, 0 size
+violations and 0 dual-decode failures; unit suite 2659 PASS;
+smoke battery PASS. Memory bounds (API scratch): encode
+1,388,428 B (e05) / 8,728,460 B (e09), decode 65,536 B; whole
+64 MiB text encode footprint 106.0 MiB by `/usr/bin/time -l`
+(requested-allocation HWM runs ~10x higher — untouched pages
+stay non-resident; do not equate the two measures).
+
+Known remaining gap: words-class single-thread encode. The
+default stock route measures 2.35x-4.25x; the experimental
+fused route (knob-gated, not default) measures 1.55x. Every
+ranked avenue (parser implementation cuts, insert policies,
+token exactness, candidate budgets, conversion/inline emit,
+hash dedup, tag entries, probe interleave, lazy forms,
+anchor/stride policies, redesign deletion sweep) has been
+measured; the token-identical floor is ~1.25-1.30x per the
+consulted analysis. Opt-in PGO (`make pgo`; canon-class
+training via `PGO_TRAIN_CANON=1`) wins on the stock route
+(-5 to -10 ms paired on words16 spot cells; -30..-93 ms class
+on 96 MiB corpora) and on the walk fused route (1.50x best
+realized), but regresses the inline fused route on canon
+corpus under every training variant tested — PGO stays
+opt-in, default builds are plain `-O2`.
+
+The only current-tip speed trade stated above the tables is
+the pool e05/e09 whole-route cost under
+## Correctness gates (current).
 
 Throughput in MiB/s, medians over n=70 (10 gated runs × 7 reps,
 interleaved port-vs-Apple, same box back-to-back), MacBookAir M1,
@@ -158,7 +294,7 @@ Reading the gap (both sides in-process, no pipe floor):
   quantum artifact, not a speed claim (median flip back
   62500→31250 inside the same band).
 
-Byte note: port enc == Apple enc on 9/12 cells; mixed-128k
+Byte note (R27/R28 tip record, not a 1.0.6 claim): port enc == Apple enc on 9/12 cells; mixed-128k
 L1/L5/L9 differ (e01 34181@1152, same length; e05 32799v32796@2;
 e09 32708v32707@8; every output self-roundtrips and cross-decodes
 OK, 12/12 both directions; not ship-introduced). Every wave
@@ -186,7 +322,7 @@ limitation (drop-1-only −3.3 SEP-slower, pack-level; watch R29);
 text/mixed dec L0 −0.6/−1.2% OVERLAP (NO-CLAIM); zeros all OVERLAP
 (timer floor); drop-1 secondary 9/15 (tL5d SEP +5.9 + mL9e SEP +4.5
 + mL0e SEP-slower −3.3).
-Byte-identity holds under PGO: PGO-binary enc == normal enc 12/12.
+Byte-identity under PGO held on the R28 record: PGO-binary enc == normal enc 12/12.
 
 Sources: every cell traces to
 `tmp/matrix-r28/matrix-ev/cmp-matrix.txt`
