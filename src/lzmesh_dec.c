@@ -8,7 +8,8 @@
 #include "lzmesh.h"
 #include <assert.h> /* CCD-U5: entry precondition asserts */
 #include <stdatomic.h> /* CCD-U7: race-free research NEON gate */
-#include <pthread.h> /* pchunkdec: one-ahead fetch worker (decode_impl) */
+#include <pthread.h> /* pchunkdec2: batched fetch worker (decode_impl) */
+#include <sched.h> /* pchunkdec2: sched_yield spin fallback */
 #include <stdlib.h> /* pchunkdec: worker private workspace malloc/free */
 
 /* B1 production cut: same LZMESH_ENABLE_RESEARCH switch as the encoder.
@@ -4406,32 +4407,75 @@ static int lz_u3_fetch_half(const uint8_t *blk, uint32_t bo, uint32_t fo,
     return LZ_U3_OK;
 }
 
-/* === pchunkdec avenue 3: one-ahead fetch pipeline ======================
- * A single worker thread runs lz_u3_fetch_half for the next COMP block
- * while the calling thread replays the current block. Identity argument
- * (FAIL precedence preserved): the worker writes only its slot's ss/lanes
- * (+ Huffman buffers in its own private workspace, freed by the worker
- * itself; the calling thread never frees worker buffers). It never
- * touches dst, recents, or stream position. The fetch result is consulted only when
- * the main loop sequentially reaches that block — after every prior
- * replay succeeded — exactly where the sequential fetch ran; on any
- * earlier error or cap-stop the prefetch is joined and discarded
- * unchecked. Header lookahead (lz_pf_scan_next) is pure reads with the
- * sequential gates duplicated; a scan miss simply means no prefetch.
- * Any spawn failure disables the pipeline permanently for this call and
- * the sequential path (fetch_half + replay on this thread) is taken. */
+/* === pchunkdec2: batched lock-free SPSC fetch pipeline ================
+ * Avenue 2+1: the calling thread enqueues fetch jobs for up to
+ * LZ_PF_BATCH upcoming COMP blocks (one release-store of job_head
+ * publishes the whole batch); a single worker fetches them in order
+ * and publishes each completion with one release-store of done_head.
+ * Hot-path handoff is lock-free atomics; both sides spin briefly
+ * (pause insn) and then park on a condvar with the atomic head as
+ * the predicate, so under oversubscription the waiter frees its
+ * core for the runnable peer instead of burning its slice spinning
+ * (pure-spin measured catastrophic at 16 burners: median 3.5x).
+ * The condvar is signalled once per published batch (job side) and
+ * once per completed batch (done side) — never per block.
+ *
+ * Identity argument (FAIL precedence preserved): the worker writes
+ * only its slot's ss/lanes (+ Huffman buffers in its own private
+ * workspace, freed by the worker itself; the calling thread never
+ * frees worker buffers). It never touches dst, recents, or stream
+ * position. Slot descriptors are filled by the calling thread before
+ * the job_head release-store and read by the worker after its
+ * acquire-load, so they are safely published. A slot's rc is written
+ * by the worker before the done_head release-store and read by the
+ * calling thread after its acquire-load passes that job. The fetch
+ * verdict is consulted only when the main loop sequentially reaches
+ * that block — after every prior replay succeeded — exactly where
+ * the sequential fetch ran; on any earlier error or cap-stop the
+ * prefetch is joined and discarded unchecked. Header lookahead
+ * (lz_pf_scan_next) is pure reads with the sequential gates
+ * duplicated; a scan miss simply means no (further) prefetch.
+ * Any spawn/primitive failure disables the pipeline permanently for
+ * this call and the sequential path (fetch_half + replay on this
+ * thread) is taken. Slot reuse is safe: the calling thread launches
+ * job j only after replaying job j-LZ_PF_RING (lookahead
+ * LZ_PF_BATCH < ring), and the worker frees the previous occupant's
+ * buffers at pickup, after the acquire-load of job_head
+ * (happens-after that replay in program order on the launcher). */
 
-/* PF slot states (guarded by pf.mu). EMPTY slots are never touched by
- * the worker; RUNNING slots are worker-owned until DONE_* publishes. */
-enum {
-    LZ_PF_EMPTY = 0,
-    LZ_PF_RUNNING = 1,
-    LZ_PF_DONE_OK = 2,
-    LZ_PF_DONE_FAIL = 3
-};
+/* Tuning knobs (compile-time; swept in pchunkdec2 bench): */
+#ifndef LZ_PF_BATCH
+#define LZ_PF_BATCH 8 /* blocks fetched ahead of the replay cursor */
+#endif
+#define LZ_PF_RING 32 /* slots; must exceed LZ_PF_BATCH + slack */
+#ifndef LZ_PF_K
+#define LZ_PF_K 16u /* pipeline only when COMP block count >= this */
+#endif
+#ifndef LZ_PF_WS_BYTES
+#define LZ_PF_WS_BYTES ((size_t)512 * (size_t)1024)
+#endif
+#ifndef LZ_PF_WSPIN_N
+#define LZ_PF_WSPIN_N 1000000u /* worker pause-spins before parking */
+#endif
+#ifndef LZ_PF_CSPIN_N
+#define LZ_PF_CSPIN_N 500000u /* consumer pause-spins before parking */
+#endif
+
+static void lz_pf_pause(void) {
+#if defined(__aarch64__) || defined(__arm__)
+    __asm__ volatile("yield" ::: "memory");
+#elif defined(__x86_64__) || defined(__i386__)
+    __builtin_ia32_pause();
+#else
+    sched_yield();
+#endif
+}
+
+static int lz_pf_scan_next(const uint8_t *src, size_t src_size, size_t from,
+                           size_t *cpos_out, uint32_t *ds_out,
+                           uint32_t *bo_out, uint32_t *fo_out);
 
 struct lz_pf_slot {
-    int state;
     size_t comp_pos;
     const uint8_t *blk;
     uint32_t bo;
@@ -4439,7 +4483,6 @@ struct lz_pf_slot {
     uint32_t ds;
     int is_first;
     int rc;
-    int used;
     struct lz_u3_ss ss[4];
     struct lz_u3_lanes lanes;
 };
@@ -4449,71 +4492,97 @@ struct lz_pf {
     int spawned;
     int prims;
     int disabled;
-    int stop;
+    _Atomic uint32_t job_head;  /* jobs published (main stores) */
+    _Atomic uint32_t done_head; /* jobs completed (worker stores) */
+    _Atomic int stop;
+    _Atomic int job_parked; /* worker parked on cv_job (under mu) */
     pthread_mutex_t mu;
     pthread_cond_t cv_job;
     pthread_cond_t cv_done;
-    struct lz_pf_slot *job_slot;
-    struct lz_pf_slot slots[2];
+    uint32_t launch_next; /* main-owned: next job index to assign */
+    size_t scan_from;     /* main-owned: byte pos for next-job scan */
+    struct lz_pf_slot slots[LZ_PF_RING];
 };
 
-/* Worker loop: wait for a job slot, run fetch_half with no lock held
- * (the slot is exclusively worker-owned from pickup to DONE publish),
- * then publish rc/state under mu. Exits when stop is set with no queued
- * job; a queued job under stop is still run to completion so the slot
- * state is always DONE_* (or untouched EMPTY) at join time. */
+/* Worker loop: spin briefly for the next published job, else park on
+ * cv_job (predicate rechecked under mu); fetch the published batch
+ * with no lock held (slots are exclusively worker-owned from pickup
+ * to done publish), publishing each completion; broadcast cv_done
+ * once per batch. Exits when stop is set; an in-flight fetch always
+ * completes first so slot buffers are in a freeable state at exit.
+ * Remaining published-but-unfetched jobs are abandoned under stop
+ * (main has already stopped reading slots). */
 static void *lz_pf_worker(void *arg) {
     struct lz_pf *pf = (struct lz_pf *)arg;
-    /* Private carved workspace (plain mallocs measured slower than the
-     * calling thread's scratch carve on the chunked lit lane). All
-     * Huffman buffers fetched here live in this workspace; the calling
-     * thread must therefore NEVER free them (its ws_free would route a
-     * foreign carve pointer to real free()). Instead the worker frees
-     * a slot's previous buffers at its next pickup (after the caller
-     * released the slot post-replay) and both slots at exit, always
-     * with this workspace active. Malloc/activate failure leaves the
-     * plain allocator active, with matching plain frees. */
-    void *wsbuf = malloc((size_t)LZ_U1_DEC_SCRATCH);
+    /* Private carved workspace sized for LZ_PF_BATCH blocks' buffers
+     * alive at once (overflow falls back to malloc, non-strict).
+     * All Huffman buffers fetched here live in this workspace; the
+     * calling thread must therefore NEVER free them. Instead the
+     * worker frees a slot's previous buffers at its next pickup
+     * (after the caller replayed that slot) and all slots at exit,
+     * always with this workspace active. */
+    void *wsbuf = malloc(LZ_PF_WS_BYTES);
+    uint32_t next = 0;
     int k;
     if (wsbuf != NULL) {
-        (void)lzmesh_internal_ws_activate_ex(wsbuf,
-                                             (size_t)LZ_U1_DEC_SCRATCH, 0);
+        (void)lzmesh_internal_ws_activate_ex(wsbuf, LZ_PF_WS_BYTES, 0);
     }
     for (;;) {
-        struct lz_pf_slot *s;
-        const uint8_t *blk;
-        uint32_t bo;
-        uint32_t fo;
-        uint32_t ds;
-        int first;
-        int rc;
-        pthread_mutex_lock(&pf->mu);
-        while (pf->job_slot == NULL && pf->stop == 0) {
-            pthread_cond_wait(&pf->cv_job, &pf->mu);
-        }
-        if (pf->job_slot == NULL) { /* stop with no queued job */
-            pthread_mutex_unlock(&pf->mu);
+        uint32_t head, spins;
+        if (atomic_load_explicit(&pf->stop, memory_order_acquire) != 0) {
             break;
         }
-        s = pf->job_slot;
-        pf->job_slot = NULL;
-        blk = s->blk;
-        bo = s->bo;
-        fo = s->fo;
-        ds = s->ds;
-        first = s->is_first;
-        pthread_mutex_unlock(&pf->mu);
-        /* Free the previous occupant's buffers (replayed+released by
-         * the caller before this launch; happens-before via mu). */
-        lz_u6h_free_ss(s->ss);
-        rc = lz_u3_fetch_half(blk, bo, fo, ds, first, s->ss, &s->lanes);
+        head = atomic_load_explicit(&pf->job_head, memory_order_acquire);
+        spins = 0;
+        while (head <= next && spins < LZ_PF_WSPIN_N) {
+            lz_pf_pause();
+            spins++;
+            head = atomic_load_explicit(&pf->job_head,
+                                         memory_order_acquire);
+        }
+        if (head <= next) {
+            /* Park: predicate rechecked under mu so a publish between
+             * the spin check and the lock cannot lose its signal
+             * (main stores job_head before locking mu to signal). */
+            pthread_mutex_lock(&pf->mu);
+            atomic_store_explicit(&pf->job_parked, 1, memory_order_release);
+            while (atomic_load_explicit(&pf->job_head,
+                                        memory_order_acquire) <= next &&
+                   atomic_load_explicit(&pf->stop,
+                                        memory_order_acquire) == 0) {
+                pthread_cond_wait(&pf->cv_job, &pf->mu);
+            }
+            atomic_store_explicit(&pf->job_parked, 0, memory_order_release);
+            head = atomic_load_explicit(&pf->job_head,
+                                         memory_order_acquire);
+            pthread_mutex_unlock(&pf->mu);
+            if (head <= next) { /* stop with no complete batch */
+                break;
+            }
+        }
+        while (next < head) {
+            struct lz_pf_slot *s =
+                &pf->slots[next & (uint32_t)(LZ_PF_RING - 1)];
+            int rc;
+            /* Free the previous occupant's buffers (replayed by the
+             * caller before this job was published; happens-before
+             * via the job_head release/acquire pair). */
+            lz_u6h_free_ss(s->ss);
+            rc = lz_u3_fetch_half(s->blk, s->bo, s->fo, s->ds, s->is_first,
+                                  s->ss, &s->lanes);
+            s->rc = rc;
+            atomic_store_explicit(&pf->done_head, next + 1u,
+                                  memory_order_release);
+            next++;
+        }
         pthread_mutex_lock(&pf->mu);
-        s->rc = rc;
-        s->state = (rc == LZ_U3_OK) ? LZ_PF_DONE_OK : LZ_PF_DONE_FAIL;
         pthread_cond_broadcast(&pf->cv_done);
         pthread_mutex_unlock(&pf->mu);
+        if (atomic_load_explicit(&pf->stop, memory_order_acquire) != 0) {
+            break;
+        }
     }
-    for (k = 0; k < 2; k++) {
+    for (k = 0; k < LZ_PF_RING; k++) {
         lz_u6h_free_ss(pf->slots[k].ss);
     }
     if (wsbuf != NULL) {
@@ -4523,46 +4592,11 @@ static void *lz_pf_worker(void *arg) {
     return NULL;
 }
 
-/* Queue a fetch of the COMP block at cpos into a free slot. Spawns the
- * worker on first use; any primitive/spawn failure disables the
- * pipeline for this call (launches become no-ops, takes miss). Returns
- * 1 when queued (slot may still be RUNNING at take time). */
-static int lz_pf_launch(struct lz_pf *pf, const uint8_t *blk, size_t cpos,
-                        uint32_t ds, uint32_t bo, uint32_t fo) {
-    struct lz_pf_slot *s = NULL;
-    int k;
-    if (pf->disabled) {
-        return 0;
-    }
-    pthread_mutex_lock(&pf->mu);
-    if (pf->spawned == 0) {
-        if (pthread_create(&pf->th, NULL, lz_pf_worker, pf) != 0) {
-            pf->disabled = 1;
-            pthread_mutex_unlock(&pf->mu);
-            return 0;
-        }
-        pf->spawned = 1;
-    }
-    for (k = 0; k < 2; k++) {
-        if (pf->slots[k].state == LZ_PF_EMPTY) {
-            s = &pf->slots[k];
-            break;
-        }
-    }
-    if (s == NULL || pf->job_slot != NULL) {
-        /* No free slot, or the single queue position is taken (a queued
-         * job must never be overwritten or its take would wait forever).
-         * The caller retries at the next COMP block. */
-        pthread_mutex_unlock(&pf->mu);
-        return 0;
-    }
-    if (s->used == 0) {
-        /* First use: ss must start zeroed. Later uses keep the previous
-         * occupant's ss pointers so the worker can free those buffers
-         * at pickup (fetch re-zeroes ss itself; lanes reset here). */
-        memset(s->ss, 0, sizeof(s->ss));
-        s->used = 1;
-    }
+/* Fill slot j's descriptor (main thread; published afterwards by the
+ * job_head release-store in lz_pf_ensure). */
+static void lz_pf_fill(struct lz_pf *pf, uint32_t job, const uint8_t *blk,
+                       size_t cpos, uint32_t ds, uint32_t bo, uint32_t fo) {
+    struct lz_pf_slot *s = &pf->slots[job & (uint32_t)(LZ_PF_RING - 1)];
     memset(&s->lanes, 0, sizeof(s->lanes));
     s->blk = blk;
     s->comp_pos = cpos;
@@ -4571,53 +4605,101 @@ static int lz_pf_launch(struct lz_pf *pf, const uint8_t *blk, size_t cpos,
     s->ds = ds;
     s->is_first = (cpos == (size_t)0) ? 1 : 0;
     s->rc = LZ_U3_FAIL;
-    s->state = LZ_PF_RUNNING;
-    pf->job_slot = s;
-    pthread_cond_signal(&pf->cv_job);
-    pthread_mutex_unlock(&pf->mu);
-    return 1;
 }
 
-/* Take the prefetched slot for block cpos, waiting for the worker if
- * still RUNNING. Returns the slot (ownership with caller; release via
- * lz_pf_release after replay+free) or NULL when no prefetch exists for
- * cpos (caller fetches sequentially on this thread). rc_out receives
- * the fetch_half verdict exactly when the slot is taken. */
-static struct lz_pf_slot *lz_pf_take(struct lz_pf *pf, size_t cpos,
-                                     int *rc_out) {
-    struct lz_pf_slot *s = NULL;
-    int k;
+/* Ensure jobs through myjob+LZ_PF_BATCH are published (main thread,
+ * called at each COMP block before its take). myjob's own header was
+ * just gated by the sequential loop; later jobs come from
+ * lz_pf_scan_next header lookahead chained from pf->scan_from.
+ * Spawns the worker lazily on first use; spawn failure disables the
+ * pipeline for this call. The cv_job signal (once per advancing
+ * batch, after the job_head release-store) wakes a parked worker;
+ * a spinning worker never touches mu here beyond the signal lock. */
+static void lz_pf_ensure(struct lz_pf *pf, const uint8_t *src,
+                         size_t src_size, uint32_t myjob, size_t mypos,
+                         uint32_t myds, uint32_t mybo, uint32_t myfo,
+                         size_t myblk) {
+    uint32_t target, before;
+    if (pf->disabled) {
+        return;
+    }
+    if (pf->spawned == 0) {
+        if (pthread_create(&pf->th, NULL, lz_pf_worker, pf) != 0) {
+            pf->disabled = 1;
+            return;
+        }
+        pf->spawned = 1;
+    }
+    target = myjob + (uint32_t)LZ_PF_BATCH;
+    before = pf->launch_next;
+    if (pf->launch_next == myjob) {
+        lz_pf_fill(pf, myjob, src + mypos, mypos, myds, mybo, myfo);
+        pf->launch_next++;
+        pf->scan_from = mypos + myblk;
+    }
+    while (pf->launch_next <= target) {
+        size_t npos;
+        uint32_t nds, nbo, nfo;
+        if (lz_pf_scan_next(src, src_size, pf->scan_from, &npos, &nds,
+                            &nbo, &nfo) == 0) {
+            break;
+        }
+        lz_pf_fill(pf, pf->launch_next, src + npos, npos, nds, nbo, nfo);
+        pf->launch_next++;
+        pf->scan_from = npos + (size_t)lz_u2_block_len(nfo);
+    }
+    if (pf->launch_next != before) {
+        atomic_store_explicit(&pf->job_head, pf->launch_next,
+                              memory_order_release);
+        /* Signal only when the worker is actually parked: a
+         * spinning worker sees the atomic head itself. The flag is
+         * set under mu before waiting and the head store precedes
+         * the flag load, so no publish can be lost (the worker
+         * rechecks the predicate under mu). */
+        if (atomic_load_explicit(&pf->job_parked,
+                                 memory_order_acquire) != 0) {
+            pthread_mutex_lock(&pf->mu);
+            pthread_cond_signal(&pf->cv_job);
+            pthread_mutex_unlock(&pf->mu);
+        }
+    }
+}
+
+/* Take the prefetched slot for job myjob at cpos, spinning briefly
+ * then parking on cv_done (predicate done_head) until the worker
+ * publishes it. Returns the slot (ownership with caller; buffers
+ * stay worker-owned, freed at slot reuse or worker exit) or NULL
+ * when no prefetch exists for cpos (caller fetches sequentially on
+ * this thread). rc_out receives the fetch_half verdict exactly when
+ * the slot is taken. */
+static struct lz_pf_slot *lz_pf_take(struct lz_pf *pf, uint32_t myjob,
+                                     size_t cpos, int *rc_out) {
+    struct lz_pf_slot *s;
+    uint32_t spins = 0;
     if (pf->disabled || pf->spawned == 0) {
         return NULL;
     }
-    pthread_mutex_lock(&pf->mu);
-    for (k = 0; k < 2; k++) {
-        if (pf->slots[k].state != LZ_PF_EMPTY
-            && pf->slots[k].comp_pos == cpos) {
-            s = &pf->slots[k];
-            break;
-        }
-    }
-    if (s == NULL) {
-        pthread_mutex_unlock(&pf->mu);
+    s = &pf->slots[myjob & (uint32_t)(LZ_PF_RING - 1)];
+    if (s->comp_pos != cpos) {
         return NULL;
     }
-    while (s->state == LZ_PF_RUNNING) {
-        pthread_cond_wait(&pf->cv_done, &pf->mu);
+    while (atomic_load_explicit(&pf->done_head, memory_order_acquire) <= myjob &&
+           spins < LZ_PF_CSPIN_N) {
+        lz_pf_pause();
+        spins++;
+    }
+    if (atomic_load_explicit(&pf->done_head, memory_order_acquire) <= myjob) {
+        /* Park: predicate rechecked under mu (worker stores done_head
+         * before locking mu to broadcast, so no wakeup is lost). */
+        pthread_mutex_lock(&pf->mu);
+        while (atomic_load_explicit(&pf->done_head,
+                                    memory_order_acquire) <= myjob) {
+            pthread_cond_wait(&pf->cv_done, &pf->mu);
+        }
+        pthread_mutex_unlock(&pf->mu);
     }
     *rc_out = s->rc;
-    pthread_mutex_unlock(&pf->mu);
     return s;
-}
-
-/* Release a taken slot after replay + buffer free: back to EMPTY for
- * reuse. The worker cannot touch it in between (job_slot is NULL and
- * launches happen only from this thread). */
-static void lz_pf_release(struct lz_pf *pf, struct lz_pf_slot *s) {
-    pthread_mutex_lock(&pf->mu);
-    s->state = LZ_PF_EMPTY;
-    s->comp_pos = (size_t)0;
-    pthread_mutex_unlock(&pf->mu);
 }
 
 /* Pure header lookahead: find the next COMP block at or after `from`,
@@ -4690,18 +4772,76 @@ static int lz_pf_scan_next(const uint8_t *src, size_t src_size, size_t from,
     }
 }
 
-/* Stop and join the worker (if spawned) and destroy primitives. Called
- * on every decode_impl exit past the entry gates; a no-op when the
- * pipeline never engaged. Slot buffers are freed by the worker itself
- * before it exits (its private workspace is still active then); the
- * calling thread never frees them. Slots never launched into hold no
- * buffers. A RUNNING slot completes its fetch before the join returns. */
+/* Count COMP blocks by a pure header walk (same gates as
+ * lz_pf_scan_next, RAW payloads skipped by length). Returns the count,
+ * or -1 when the walk bails on any gate/truncation — the caller then
+ * keeps the sequential path, which reaches the same FAIL point.
+ * Used only to gate pipeline engagement (LZ_PF_K). */
+static int lz_pf_count_comp(const uint8_t *src, size_t src_size) {
+    size_t p = 0;
+    long count = 0;
+    for (;;) {
+        uint8_t tag;
+        uint32_t ds;
+        if (p >= src_size) {
+            return -1;
+        }
+        tag = src[p];
+        if (tag == (uint8_t)LZ_U1_TAG_END) {
+            return (int)count;
+        }
+        if (tag == (uint8_t)LZ_U1_TAG_RAW) {
+            if (src_size - p < (size_t)LZ_U1_RAW_HDR) {
+                return -1;
+            }
+            ds = lz_u1_rd32le(src + p + (size_t)1);
+            if (ds == (uint32_t)0 || ds > LZ_U1_DS_MAX) {
+                return -1;
+            }
+            if (src_size - p - (size_t)LZ_U1_RAW_HDR < (size_t)ds) {
+                return -1;
+            }
+            p += (size_t)LZ_U1_RAW_HDR + (size_t)ds;
+            continue;
+        }
+        if (tag == (uint8_t)LZ_U1_TAG_COMP) {
+            uint32_t bo, fo;
+            if (src_size - p < (size_t)LZ_U1_COMP_HDR) {
+                return -1;
+            }
+            ds = lz_u1_rd32le(src + p + (size_t)1);
+            bo = lz_u1_rd16le(src + p + (size_t)5);
+            fo = lz_u1_rd16le(src + p + (size_t)7);
+            if (ds == (uint32_t)0 || ds > LZ_U1_DS_MAX) {
+                return -1;
+            }
+            if (bo < (uint32_t)LZ_U1_COMP_HDR || bo > fo || fo >= ds) {
+                return -1;
+            }
+            if (src_size - p < lz_u2_block_len(fo)) {
+                return -1;
+            }
+            count++;
+            p += (size_t)lz_u2_block_len(fo);
+            continue;
+        }
+        return -1;
+    }
+}
+
+/* Stop and join the worker (if spawned), then destroy primitives.
+ * Called on every decode_impl exit past the entry gates; a no-op
+ * when the pipeline never engaged. Slot buffers are freed by the
+ * worker itself before it exits (its private workspace is still
+ * active then); the calling thread never frees them. Slots never
+ * launched into hold no buffers. An in-flight fetch completes
+ * before the join returns. */
 static void lz_pf_shutdown(struct lz_pf *pf) {
     if (pf->prims == 0) {
         return;
     }
+    atomic_store_explicit(&pf->stop, 1, memory_order_release);
     pthread_mutex_lock(&pf->mu);
-    pf->stop = 1;
     pthread_cond_broadcast(&pf->cv_job);
     pthread_cond_broadcast(&pf->cv_done);
     pthread_mutex_unlock(&pf->mu);
@@ -4726,6 +4866,7 @@ static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
     uint32_t recent[4];
     struct lz_pf pf;
     int pf_on;
+    uint32_t pf_comp_idx = 0; /* COMP blocks seen (job ids) */
     lz_u3_recents_init(recent); /* S3.12 {1,1,1,1}; carries across RAW */
     if (src_size > (size_t)LZ_U1_DS_MAX ||
         dst_capacity > (size_t)LZ_U1_DS_MAX) {
@@ -4748,25 +4889,31 @@ static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
      * its zero-malloc contract) of large buffers (smaller inputs never
      * repay the spawn). The worker thread itself spawns lazily at the
      * first launch; primitives init here (failure disables pipeline). */
-    pf_on = (allow_pipe && src_size >= (size_t)256 * (size_t)1024) ? 1 : 0;
+    pf_on = 0;
+    if (allow_pipe && src_size >= (size_t)256 * (size_t)1024) {
+        int ncomp = lz_pf_count_comp(src, src_size);
+        pf_on = (ncomp >= (int)LZ_PF_K) ? 1 : 0;
+    }
     pf.spawned = 0;
     pf.prims = 0;
     pf.disabled = 0;
-    pf.stop = 0;
-    pf.job_slot = NULL;
-    /* Zero whole slots (incl. ss/lanes): the worker's exit frees both
+    if (pf_on && pthread_mutex_init(&pf.mu, NULL) == 0
+        && pthread_cond_init(&pf.cv_job, NULL) == 0
+        && pthread_cond_init(&pf.cv_done, NULL) == 0) {
+        pf.prims = 1;
+    } else {
+        pf_on = 0;
+    }
+    atomic_init(&pf.job_head, 0u);
+    atomic_init(&pf.done_head, 0u);
+    atomic_init(&pf.stop, 0);
+    atomic_init(&pf.job_parked, 0);
+    pf.launch_next = 0;
+    pf.scan_from = 0;
+    /* Zero whole slots (incl. ss/lanes): the worker's exit frees all
      * slots unconditionally, so a never-launched slot must read as
      * empty (mode 0, p NULL), not stack garbage. */
     memset(pf.slots, 0, sizeof(pf.slots));
-    if (pf_on) {
-        if (pthread_mutex_init(&pf.mu, NULL) == 0
-            && pthread_cond_init(&pf.cv_job, NULL) == 0
-            && pthread_cond_init(&pf.cv_done, NULL) == 0) {
-            pf.prims = 1;
-        } else {
-            pf_on = 0;
-        }
-    }
     while (1) {
         uint8_t tag;
         if (written == dst_capacity) {
@@ -4844,18 +4991,14 @@ static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
                 result = (size_t)0;
                 goto pf_out; /* truncated block */
             }
-            /* Queue the next COMP block's fetch before this block's
-             * fetch/replay so it overlaps the replay below. The slot
-             * holding THIS block (when prefetched) is a different slot;
-             * a refused launch (queue busy) just retries next block. */
+            /* Publish fetch jobs through LZ_PF_BATCH blocks ahead
+             * (this block included when not already launched) before
+             * this block's take/replay so fetches overlap replay. */
             if (pf_on) {
-                size_t npos;
-                uint32_t nds, nbo, nfo;
-                if (lz_pf_scan_next(src, src_size, pos + blk,
-                                    &npos, &nds, &nbo, &nfo)) {
-                    (void)lz_pf_launch(&pf, src + npos, npos, nds, nbo, nfo);
-                }
+                lz_pf_ensure(&pf, src, src_size, pf_comp_idx, pos, ds, bo,
+                             fo, blk);
             }
+            pf_comp_idx++;
             {
                 struct lz_u3_ss stack_ss[4];
                 struct lz_u3_lanes stack_lanes;
@@ -4864,7 +5007,7 @@ static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
                 struct lz_u3_lanes *lnu;
                 int prc = LZ_U3_OK;
                 if (pf_on) {
-                    taken = lz_pf_take(&pf, pos, &prc);
+                    taken = lz_pf_take(&pf, pf_comp_idx - 1, pos, &prc);
                 }
                 if (taken != NULL) {
                     /* Prefetch verdict surfaces here, after every prior
@@ -4894,16 +5037,12 @@ static size_t lzmesh_decode_impl(uint8_t *dst, size_t dst_capacity,
                      * freed by the worker at its next pickup/exit. */
                     if (taken == NULL) {
                         lz_u6h_free_ss(ssu);
-                    } else {
-                        lz_pf_release(&pf, taken);
                     }
                     result = (size_t)0;
                     goto pf_out;
                 }
                 if (taken == NULL) {
                     lz_u6h_free_ss(ssu);
-                } else {
-                    lz_pf_release(&pf, taken);
                 }
             }
             written += out_n;

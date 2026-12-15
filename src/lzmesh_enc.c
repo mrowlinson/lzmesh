@@ -3076,6 +3076,29 @@ static int lzmesh_mt_pool_sig(const uint8_t *src, size_t n,
  * (tight-cap certificate exactness) is not a candidate and stays. */
 static unsigned long long lzmesh_mt_env_u64(const char *name);
 static int lzmesh_mt_env_mirror_mode(const char *name);
+/* PWMT phase timers (env LZMESH_MT_TIME=1): per-thread ns
+ * accumulators for the MT Amdahl decomposition (geometry
+ * sub-detectors, bypass pregate/qual/detector/emit, certificate
+ * predictors, dispatch legs). Enabled+reset+printed by the
+ * lzmesh_encode_dispatch_inner wrapper at depth 0; inert (one
+ * load per bracket) when unset. Diagnostics only: no output
+ * byte depends on these counters. Leg brackets accumulate
+ * caller-thread wall time around leg calls, so a chunked leg's
+ * bracket includes its pool wait. */
+typedef struct {
+    uint64_t geo, geo_per, geo_longper, geo_pool, geo_longrep,
+        geo_farrep, geo_runprobe, pregate, byp_qual, byp_det,
+        far_scan, far_merge, det_build, det_probe,
+        byp_emit, certpred, leg_whole, leg_chunked, leg_stitch,
+        total0;
+} lzmesh_mtt_t;
+static _Thread_local lzmesh_mtt_t lzmesh_mtt;
+static _Thread_local int lzmesh_mtt_on = 0;
+static _Thread_local int lzmesh_mtt_depth = 0;
+#define LZM_MTT0() (lzmesh_mtt_on ? lzmesh_r11_now_ns() : 0u)
+#define LZM_MTT_ADD(f, t0) do { \
+    if (lzmesh_mtt_on) lzmesh_mtt.f += lzmesh_r11_now_ns() - (t0); \
+} while (0)
 static int lzmesh_mt_certonly(void) {
     /* PCHUNKLIT: the dispatch-scoped FASTLIT discriminator reuses
      * the certificate-only leg suppression when it fires. */
@@ -3169,8 +3192,33 @@ static size_t lzmesh_mt_cert_window_len(uint8_t *tmp, size_t cap,
     lzmesh_mt_mirror9_suppress = saved_suppress;
     return w;
 }
+typedef struct {
+    const uint8_t *src;
+    size_t off, cap;
+    int cert_bare, cand_bare;
+    long long diff;
+    int ok;
+} lzmesh_certgain_job_t;
+static void *lzmesh_certgain_thread(void *arg) {
+    lzmesh_certgain_job_t *j = (lzmesh_certgain_job_t *)arg;
+    uint8_t *tmp = (uint8_t *)malloc(j->cap);
+    size_t a, b;
+    if (tmp == NULL) {
+        j->ok = -1;
+        return NULL;
+    }
+    a = lzmesh_mt_cert_window_len(tmp, j->cap, j->src + j->off,
+                                  (size_t)128u << 10, j->cert_bare, 0);
+    b = lzmesh_mt_cert_window_len(tmp, j->cap, j->src + j->off,
+                                  (size_t)128u << 10, j->cand_bare, 1);
+    free(tmp);
+    j->diff = (long long)a - (long long)b;
+    j->ok = 1;
+    return NULL;
+}
 static long long lzmesh_mt_cert_pred_gain(const uint8_t *src, size_t n,
-                                          int cert_bare, int cand_bare) {
+                                          int cert_bare, int cand_bare,
+                                          int workers) {
     const size_t WIN = 128u << 10;
     size_t cap, win;
     uint8_t *tmp;
@@ -3180,6 +3228,63 @@ static long long lzmesh_mt_cert_pred_gain(const uint8_t *src, size_t n,
         return 0;
     win = n < WIN ? n : WIN;
     cap = win + (win >> 3) + 4096u;
+    /* PWMT: the 4 window (a-b) terms are independent integers;
+     * their sum is order-free, so parallel terms give the
+     * identical gain. Failures re-run that term serially;
+     * scratch failure above still reads 0 (no evidence). */
+    if (n > WIN && workers > 1
+        && lzmesh_mt_env_mirror_mode("LZMESH_MT_CERTPAR") != 0
+        && !(lzm_ws_cur != NULL && lzm_ws_cur->strict)) {
+        lzmesh_certgain_job_t jobs[4];
+        pthread_t th[4];
+        int spawned[4];
+        int nw = workers > 4 ? 4 : workers;
+        sum = 0;
+        for (i = 0; i < 4; i++) {
+            jobs[i].src = src;
+            jobs[i].off = ((n - WIN) * (size_t)i) / 3u;
+            jobs[i].cap = cap;
+            jobs[i].cert_bare = cert_bare;
+            jobs[i].cand_bare = cand_bare;
+            jobs[i].diff = 0;
+            jobs[i].ok = -1;
+            spawned[i] = 0;
+        }
+        for (i = 1; i < nw; i++)
+            spawned[i] = pthread_create(&th[i], NULL,
+                                        lzmesh_certgain_thread,
+                                        &jobs[i]) == 0;
+        lzmesh_certgain_thread(&jobs[0]);
+        for (i = 1; i < nw; i++) {
+            if (spawned[i])
+                pthread_join(th[i], NULL);
+            else
+                lzmesh_certgain_thread(&jobs[i]);
+        }
+        for (i = 0; i < 4; i++) {
+            if (jobs[i].ok < 0) { /* alloc fail or window >= nw */
+                size_t a, b;
+                tmp = (uint8_t *)malloc(cap);
+                if (tmp == NULL)
+                    return 0;
+                a = lzmesh_mt_cert_window_len(tmp, cap,
+                    src + ((n - WIN) * (size_t)i) / 3u, WIN, cert_bare, 0);
+                b = lzmesh_mt_cert_window_len(tmp, cap,
+                    src + ((n - WIN) * (size_t)i) / 3u, WIN, cand_bare, 1);
+                free(tmp);
+                jobs[i].diff = (long long)a - (long long)b;
+            }
+            sum += jobs[i].diff;
+        }
+        {
+            __int128 g = (__int128)sum * (__int128)n / (4 * (__int128)WIN);
+            if (g > (__int128)0x7fffffffffffffffLL)
+                return 0x7fffffffffffffffLL;
+            if (g < -(__int128)0x7fffffffffffffffLL)
+                return -0x7fffffffffffffffLL;
+            return (long long)g;
+        }
+    }
     tmp = (uint8_t *)malloc(cap);
     if (tmp == NULL)
         return 0; /* no evidence of gain: reject (predicate sites
@@ -3276,39 +3381,28 @@ static size_t lzmesh_mt_certleg_leg_window(uint8_t *tmp, size_t cap,
  * Early-exits on the first failing window. Pure function of
  * (src,n,bare): worker-invariant.
  * LZMESH_MT_CERTLEG_STATS=1 prints window + guard sizes. */
-static int lzmesh_mt_certleg_predicate(const uint8_t *src, size_t n,
-                                       int bare) {
+/* PWMT: one certleg window's verdict (stage 0/1/2 chains) as a
+ * pure function of (tmp scratch, src window, histmax, eps): the
+ * predicate is the AND over its 4 windows, so windows run on
+ * threads with identical verdicts (per-thread tmp + TLS memo
+ * state; cert_window_len's suppress save/restore is TLS-local). */
+static int lzmesh_mt_certleg_window_ok(uint8_t *tmp, size_t cap,
+                                       const uint8_t *src, size_t n,
+                                       int bare, size_t off,
+                                       size_t histmax,
+                                       unsigned long long eps_pm,
+                                       int stats) {
     const size_t WIN = 256u << 10;
     const size_t ABS_SLACK = 128u;
-    size_t cap, i, histmax, capA;
-    uint8_t *tmp;
-    unsigned long long eps_pm = lzmesh_mt_env_u64("LZMESH_MT_CERTLEG_EPS");
-    int stats = lzmesh_mt_env_u64("LZMESH_MT_CERTLEG_STATS") != 0u;
-    if (src == NULL || n <= WIN)
+    size_t w = lzmesh_mt_cert_window_len(tmp, cap, src + off, WIN,
+                                         bare, 0);
+    (void)n;
+    if (stats)
+        fprintf(stderr, "CERTLEG bare=%d off=%zu w=%zu\n", bare,
+                off, w);
+    if (w == 0u || w * 16u >= WIN)
         return 0;
-    if (eps_pm == 0u)
-        eps_pm = 250u;
-    histmax = lzmesh_mt_prime_cap(bare,
-                                  lzmesh_mt_certleg_tail_chunk(n));
-    capA = (histmax + WIN) + ((histmax + WIN) >> 3) + 4096u;
-    cap = WIN + (WIN >> 3) + 4096u;
-    if (capA > cap)
-        cap = capA;
-    tmp = (uint8_t *)malloc(cap);
-    if (tmp == NULL)
-        return 0;
-    for (i = 0u; i < 4u; i++) {
-        size_t off = ((n - WIN) * i) / 3u;
-        size_t w = lzmesh_mt_cert_window_len(tmp, cap, src + off, WIN,
-                                             bare, 0);
-        if (stats)
-            fprintf(stderr, "CERTLEG bare=%d off=%zu w=%zu\n", bare,
-                    off, w);
-        if (w == 0u || w * 16u >= WIN) {
-            free(tmp);
-            return 0;
-        }
-        if (off > 0u && w > 1024u) {
+    if (off > 0u && w > 1024u) {
             /* Stage 0 skip (above): w<=1024 windows pass the
              * guard unchecked -- on the hunt corpora (186
              * windows) every such window passes stage 2 with
@@ -3330,10 +3424,8 @@ static int lzmesh_mt_certleg_predicate(const uint8_t *src, size_t n,
                 span1 = WIN + h1;
             a1 = lzmesh_mt_cert_window_len(tmp, cap, src + off - h1,
                                            span1, bare, 0);
-            if (a1 == 0u) {
-                free(tmp);
+            if (a1 == 0u)
                 return 0;
-            }
             if (a1 > span1 / 64u + ABS_SLACK) {
                 /* Stage 2: full stock prime history + primed leg. */
                 size_t hist = histmax < off ? histmax : off;
@@ -3350,19 +3442,15 @@ static int lzmesh_mt_certleg_predicate(const uint8_t *src, size_t n,
                             "CERTLEG2 bare=%d off=%zu a1=%zu span1=%zu "
                             "a=%zu bh=%zu seg=%zu legs=%zu w=%zu\n",
                             bare, off, a1, span1, a, bh, seg, legs, w);
-                if (a == 0u || bh == 0u || legs == 0u) {
-                    free(tmp);
+                if (a == 0u || bh == 0u || legs == 0u)
                     return 0;
-                }
                 {
                     unsigned __int128 lim =
                         (unsigned __int128)legs
                         + (unsigned __int128)legs * eps_pm / 1000u
                         + ABS_SLACK;
-                    if ((unsigned __int128)seg > lim) {
-                        free(tmp);
+                    if ((unsigned __int128)seg > lim)
                         return 0;
-                    }
                 }
             } else if (stats) {
                 fprintf(stderr,
@@ -3370,6 +3458,126 @@ static int lzmesh_mt_certleg_predicate(const uint8_t *src, size_t n,
                         "stage1-pass w=%zu\n",
                         bare, off, a1, span1, w);
             }
+        }
+    return 1;
+}
+typedef struct {
+    const uint8_t *src;
+    size_t n, off, cap, histmax;
+    int bare;
+    unsigned long long eps_pm;
+    int stats;
+    int ok; /* -1 = scratch alloc failed (caller falls back) */
+} lzmesh_certleg_job_t;
+static void *lzmesh_certleg_thread(void *arg) {
+    lzmesh_certleg_job_t *j = (lzmesh_certleg_job_t *)arg;
+    uint8_t *tmp = (uint8_t *)malloc(j->cap);
+    if (tmp == NULL) {
+        j->ok = -1;
+        return NULL;
+    }
+    j->ok = lzmesh_mt_certleg_window_ok(tmp, j->cap, j->src, j->n,
+                                        j->bare, j->off, j->histmax,
+                                        j->eps_pm, j->stats);
+    free(tmp);
+    return NULL;
+}
+static int lzmesh_mt_certleg_predicate(const uint8_t *src, size_t n,
+                                       int bare, int workers) {
+    const size_t WIN = 256u << 10;
+    size_t cap, i, histmax, capA;
+    uint8_t *tmp;
+    unsigned long long eps_pm = lzmesh_mt_env_u64("LZMESH_MT_CERTLEG_EPS");
+    int stats = lzmesh_mt_env_u64("LZMESH_MT_CERTLEG_STATS") != 0u;
+    if (src == NULL || n <= WIN)
+        return 0;
+    if (eps_pm == 0u)
+        eps_pm = 250u;
+    histmax = lzmesh_mt_prime_cap(bare,
+                                  lzmesh_mt_certleg_tail_chunk(n));
+    capA = (histmax + WIN) + ((histmax + WIN) >> 3) + 4096u;
+    cap = WIN + (WIN >> 3) + 4096u;
+    if (capA > cap)
+        cap = capA;
+    /* PWMT: windows are independent verdicts; run them on
+     * threads (main thread takes window 0) when the worker
+     * count allows. Any scratch/spawn failure re-runs that
+     * window serially with identical verdicts. */
+    if (workers > 1
+        && lzmesh_mt_env_mirror_mode("LZMESH_MT_CERTPAR") != 0
+        && !(lzm_ws_cur != NULL && lzm_ws_cur->strict)) {
+        lzmesh_certleg_job_t jobs[4];
+        pthread_t th[4];
+        int spawned[4];
+        int nw = workers > 4 ? 4 : workers;
+        int ok_all = 1;
+        for (i = 0u; i < 4u; i++) {
+            jobs[i].src = src;
+            jobs[i].n = n;
+            jobs[i].off = ((n - WIN) * i) / 3u;
+            jobs[i].cap = cap;
+            jobs[i].histmax = histmax;
+            jobs[i].bare = bare;
+            jobs[i].eps_pm = eps_pm;
+            jobs[i].stats = stats;
+            jobs[i].ok = -1;
+            spawned[i] = 0;
+        }
+        for (i = 1u; i < (size_t)nw; i++)
+            spawned[i] = pthread_create(&th[i], NULL,
+                                        lzmesh_certleg_thread,
+                                        &jobs[i]) == 0;
+        lzmesh_certleg_thread(&jobs[0]);
+        for (i = 1u; i < (size_t)nw; i++) {
+            if (spawned[i])
+                pthread_join(th[i], NULL);
+            else
+                lzmesh_certleg_thread(&jobs[i]);
+        }
+        for (i = 0u; i < 4u; i++) {
+            if (jobs[i].ok < 0 && (int)i < nw) {
+                tmp = (uint8_t *)malloc(cap);
+                if (tmp == NULL)
+                    return 0;
+                jobs[i].ok = lzmesh_mt_certleg_window_ok(
+                    tmp, cap, src, n, bare, jobs[i].off, histmax,
+                    eps_pm, stats);
+                free(tmp);
+            }
+            if ((int)i >= nw)
+                jobs[i].ok = -1; /* handled serially below */
+            else if (jobs[i].ok == 0)
+                ok_all = 0;
+        }
+        if (ok_all && nw == 4)
+            return 1;
+        if (!ok_all)
+            return 0;
+        /* nw < 4 and every spawned window passed: serial-check
+         * the remaining windows (still identical verdicts). */
+        tmp = (uint8_t *)malloc(cap);
+        if (tmp == NULL)
+            return 0;
+        for (i = (size_t)nw; i < 4u; i++) {
+            if (!lzmesh_mt_certleg_window_ok(tmp, cap, src, n, bare,
+                                             jobs[i].off, histmax,
+                                             eps_pm, stats)) {
+                free(tmp);
+                return 0;
+            }
+        }
+        free(tmp);
+        return 1;
+    }
+    tmp = (uint8_t *)malloc(cap);
+    if (tmp == NULL)
+        return 0;
+    for (i = 0u; i < 4u; i++) {
+        size_t off = ((n - WIN) * i) / 3u;
+        if (!lzmesh_mt_certleg_window_ok(tmp, cap, src, n, bare, off,
+                                         histmax, eps_pm, stats)) {
+            free(tmp);
+            return 0;
         }
     }
     free(tmp);
@@ -3754,7 +3962,7 @@ static size_t lzmesh_encode_whole(uint8_t *dst, size_t dst_capacity,
                         for (gi2 = 0; gi2 < nc2; gi2++)
                             gain2[gi2] = lzmesh_mt_cert_pred_gain(
                                 src, src_size, bare,
-                                lzmesh_u1_strip(cand2[gi2]));
+                                lzmesh_u1_strip(cand2[gi2]), 1);
                     }
                     if (nc2 == 2 && gain2[1] > gain2[0]) {
                         int tc2 = cand2[0];
@@ -5485,7 +5693,30 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
     if (n < (size_t)(8u << 20)
         || lzmesh_mt_env_u64("LZMESH_FXL_FARSEQ") == 1u)
         return lzmesh_mt_far_repeat_seq(src, n, max_lag_out);
-    workers = lzmesh_mt_perf_workers();
+    /* PWMT: the rolling-hash scan is latency-bound (serial
+     * recurrence), so segment count beyond the perf-pool size
+     * still buys wall time on efficiency cores (replica sweep:
+     * 6thr 4.5ms -> 12thr 2.85ms -> 24thr 2.33ms at 16MiB; verdict
+     * is segment-count invariant by construction, F9). Default
+     * derivation: all online cores clamped to the segment table
+     * (LZMESH_MT_WORKERS_MAX) and to 1MiB of input per segment. */
+    workers = (int)LZMESH_MT_WORKERS_MAX;
+    {
+#if defined(__APPLE__)
+        int v = 0;
+        size_t vsz = sizeof v;
+        if (sysctlbyname("hw.ncpu", &v, &vsz, NULL, 0) == 0 && v > 0)
+            workers = v;
+#else
+        { long v = sysconf(_SC_NPROCESSORS_ONLN);
+          if (v > 0)
+              workers = (int)v; }
+#endif
+        if (workers > (int)LZMESH_MT_WORKERS_MAX)
+            workers = (int)LZMESH_MT_WORKERS_MAX;
+        if (workers < 2)
+            workers = lzmesh_mt_perf_workers();
+    }
     {   /* F9 research hook: LZMESH_MT_FARSEG forces the segment
          * count (2..8; larger clamps to 8) so cross-machine
          * segmentation invariance is testable on one host.
@@ -5501,6 +5732,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
         workers = (int)(n >> 20);
     if (workers < 2)
         return lzmesh_mt_far_repeat_seq(src, n, max_lag_out);
+    uint64_t mtt_fs = LZM_MTT0();
     memset(segs, 0, sizeof segs);
     memset(spawned, 0, sizeof spawned);
     for (s = 0; s < workers; s++) {
@@ -5521,6 +5753,8 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
         else
             lzmesh_fxfar_scan_seg(&segs[s]);
     }
+    LZM_MTT_ADD(far_scan, mtt_fs);
+    uint64_t mtt_fm = LZM_MTT0();
     for (s = 0; s < workers; s++) {
         if (segs[s].oom) {
             int s2;
@@ -5618,6 +5852,7 @@ static int lzmesh_mt_far_repeat(const uint8_t *src, size_t n,
         free(segs[s].keys);
         free(segs[s].poss);
     }
+    LZM_MTT_ADD(far_merge, mtt_fm);
     return verdict;
 }
 static int lzmesh_mt_far_repeat_seq(const uint8_t *src, size_t n,
@@ -5813,7 +6048,9 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
         /* Periodic before pool, mirroring the >=threshold order
          * below (cls=1 ahead of pool_sig): a small-period stream's
          * sampled windows repeat at >=1MiB and tripped pool_sig. */
-        { int per_i = lzmesh_mt_periodic(src, n);
+        { int per_i = 0; uint64_t mtt_d = LZM_MTT0();
+          per_i = lzmesh_mt_periodic(src, n);
+          LZM_MTT_ADD(geo_per, mtt_d);
           lzmesh_geom_stash_begin(src, n);
           lzmesh_geom_cache.periodic = per_i;
           if (per_i) {
@@ -5822,7 +6059,9 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
             return n;
           } }
         int pool_strong = 0, pool_weak = 0;
-        (void)lzmesh_mt_pool_sig(src, n, &pool_strong, &pool_weak);
+        { uint64_t mtt_d = LZM_MTT0();
+          (void)lzmesh_mt_pool_sig(src, n, &pool_strong, &pool_weak);
+          LZM_MTT_ADD(geo_pool, mtt_d); }
         lzmesh_geom_stash_begin(src, n);
         lzmesh_geom_cache.pool_strong = pool_strong;
         lzmesh_geom_cache.pool_weak = pool_weak;
@@ -5847,7 +6086,9 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
         *gcd_out = 0u;
     if (per_out != NULL)
         *per_out = 0u;
-    {   size_t per = lzmesh_mt_periodic_p(src, n);
+    {   size_t per = 0u; uint64_t mtt_d = LZM_MTT0();
+        per = lzmesh_mt_periodic_p(src, n);
+        LZM_MTT_ADD(geo_per, mtt_d);
         lzmesh_geom_stash_begin(src, n);
         lzmesh_geom_cache.periodic = (per != 0u) ? 1 : 0;
         if (per != 0u) {
@@ -5861,11 +6102,15 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
     /* READJ7: long-period (incl. noisy-tile) inputs go whole-stream:
      * chunked non-first parses lose the period-distance matches
      * (prime widening measured identical-bytes: no recovery). */
-    if (lzmesh_mt_long_period_info(src, n, level_bare,
-                                   mean_pm_out, gcd_out)) { /* READJ11 */
+    { uint64_t mtt_d = LZM_MTT0();
+      int lp_hit = lzmesh_mt_long_period_info(src, n, level_bare,
+                                   mean_pm_out, gcd_out);
+      LZM_MTT_ADD(geo_longper, mtt_d);
+      if (lp_hit) { /* READJ11 */
         if (cls_out != NULL)
             *cls_out = 2;
         return n;
+      }
     }
     /* POOLFRAGXL cls=7/9 (was READJ12 cls=4 + POOLSTITCH chunked
      * n/2+prime16M at e05/e09; detector doc above). Bed (216 cells,
@@ -5890,7 +6135,9 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
      * untouched. */
     if (level_bare != 0) {
         int pool_strong = 0, pool_weak = 0;
-        (void)lzmesh_mt_pool_sig(src, n, &pool_strong, &pool_weak);
+        { uint64_t mtt_d = LZM_MTT0();
+          (void)lzmesh_mt_pool_sig(src, n, &pool_strong, &pool_weak);
+          LZM_MTT_ADD(geo_pool, mtt_d); }
         lzmesh_geom_stash_begin(src, n);
         lzmesh_geom_cache.pool_strong = pool_strong;
         lzmesh_geom_cache.pool_weak = pool_weak;
@@ -5935,10 +6182,14 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
      * parse tokens match, Huffman block tables do not; measured
      * +126..+2172B vs Apple while whole-stream is <= Apple on
      * every such cell). Returning n routes to encode_whole. */
-    if (lzmesh_mt_long_repeat(src, n)) {
+    { uint64_t mtt_d = LZM_MTT0();
+      int lr_hit = lzmesh_mt_long_repeat(src, n);
+      LZM_MTT_ADD(geo_longrep, mtt_d);
+      if (lr_hit) {
         if (cls_out != NULL)
             *cls_out = 3;
         return n;
+      }
     }
     /* HELDOUT cls=8: content-defined distant repeats (lag >2MiB,
      * same-lag sampled run) route whole-stream; chunked prime
@@ -5948,7 +6199,10 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
      * keep-best whole-vs-chunked in the dispatch. */
     if (level_bare != 0) {
         size_t far_lag = 0u;
-        int fr = lzmesh_mt_far_repeat(src, n, &far_lag);
+        int fr = 0;
+        { uint64_t mtt_d = LZM_MTT0();
+          fr = lzmesh_mt_far_repeat(src, n, &far_lag);
+          LZM_MTT_ADD(geo_farrep, mtt_d); }
         if (fr == 1) {
             if (cls_out != NULL)
                 *cls_out = 8;
@@ -6000,7 +6254,10 @@ static size_t lzmesh_mt_geometry2(const uint8_t *src, size_t n,
      * lzmesh_mt_run_probe) routes whole-stream (return n with no
      * stitch_want): stitch measured insufficient there. */
     if (level_bare != 0) {
-        int rp = lzmesh_mt_run_probe(src, n);
+        int rp = 0;
+        { uint64_t mtt_d = LZM_MTT0();
+          rp = lzmesh_mt_run_probe(src, n);
+          LZM_MTT_ADD(geo_runprobe, mtt_d); }
         lzmesh_geom_stash_begin(src, n);
         lzmesh_geom_cache.runprobe = rp;
         if (rp == 2) {
@@ -6645,10 +6902,116 @@ done:
     return pass;
 }
 
+/* PWMT: parallel bypass pre-pass pieces (byte-identical verdicts).
+ * Qual statistics are per-block pure functions. The fingerprint
+ * detector's recorded source for a probe at i is the earliest
+ * stride-16-aligned occurrence p of the same 8B fingerprint with
+ * p < i (the serial hybrid records exactly that: history table
+ * first, then the in-span mini table, both keep-earliest): a
+ * global earliest-per-fingerprint table built over all aligned
+ * positions therefore answers every probe identically, with the
+ * 8MiB presence filter (set by aligned inserts) as the same
+ * superset screen. Probes partition into disjoint ranges with
+ * per-thread touch/far_min accumulators merged by OR/min, so
+ * touch[]/far_min[] match the serial scan hit for hit. The one
+ * accepted divergence class is the shipped hybrid's own:
+ * walk-length bookkeeping (abort at >4096 steps) on crafted
+ * hash clustering at load <= 1/2. Any allocation failure in the
+ * parallel setup leaves the serial detector untouched below. */
+typedef struct {
+    const uint8_t *src;
+    size_t n, b0, b1;
+    uint8_t *qual;
+    size_t qbytes;
+} lzmesh_bypass_qual_job_t;
+static void *lzmesh_bypass_qual_thread(void *arg) {
+    lzmesh_bypass_qual_job_t *j = (lzmesh_bypass_qual_job_t *)arg;
+    size_t b;
+    for (b = j->b0; b < j->b1; b++) {
+        size_t off = b * (size_t)LZMESH_BYPASS_BLOCK;
+        size_t len = j->n - off > (size_t)LZMESH_BYPASS_BLOCK
+            ? (size_t)LZMESH_BYPASS_BLOCK : j->n - off;
+        if (lzmesh_bypass_block_ok(j->src + off, len)) {
+            j->qual[b] = 1u;
+            j->qbytes += len;
+        }
+    }
+    return NULL;
+}
+typedef struct {
+    const uint8_t *src;
+    size_t lo, hi; /* probe range [lo, hi) */
+    const lzmesh_bypass_slot_t *tab;
+    const uint8_t *tocc, *filt;
+    size_t tabmask;
+    unsigned tabshift;
+    size_t far_thresh;
+    uint8_t *touch_loc;
+    uint32_t *far_loc;
+    int abort;
+} lzmesh_bypass_probe_job_t;
+static void *lzmesh_bypass_probe_thread(void *arg) {
+    lzmesh_bypass_probe_job_t *j = (lzmesh_bypass_probe_job_t *)arg;
+    const uint8_t *src = j->src;
+    uint64_t rfp[64], rhh[64];
+    size_t i, prime = j->lo + 64u < j->hi ? j->lo + 64u : j->hi;
+    size_t k;
+    for (k = j->lo; k < prime; k++) {
+        uint64_t fp = lzmesh_bypass_fp(src + k);
+        uint64_t hh = fp * 0x9E3779B97F4A7C15ULL;
+        rfp[k & 63u] = fp;
+        rhh[k & 63u] = hh;
+        __builtin_prefetch(&j->filt[(uint32_t)(hh >> 38) >> 3], 0, 1);
+    }
+    for (i = j->lo; i < j->hi; i++) {
+        uint64_t fp, hh;
+        uint32_t fbit;
+        if (i + 64u < j->hi) {
+            uint64_t fp2 = lzmesh_bypass_fp(src + i + 64u);
+            uint64_t hh2 = fp2 * 0x9E3779B97F4A7C15ULL;
+            rfp[i & 63u] = fp2;
+            rhh[i & 63u] = hh2;
+            __builtin_prefetch(&j->filt[(uint32_t)(hh2 >> 38) >> 3], 0, 1);
+            __builtin_prefetch(&j->tab[(size_t)(hh2 >> j->tabshift)], 0, 1);
+        }
+        fp = rfp[i & 63u];
+        hh = rhh[i & 63u];
+        fbit = (uint32_t)(hh >> 38);
+        if ((j->filt[fbit >> 3] & (uint8_t)(1u << (fbit & 7u))) != 0u) {
+            size_t idx = (size_t)(hh >> j->tabshift);
+            size_t steps = 0u;
+            for (;;) {
+                const lzmesh_bypass_slot_t *s = &j->tab[idx];
+                if (s->pad == 0u)
+                    break;
+                if (s->fp == fp) {
+                    size_t p = (size_t)s->pos;
+                    if (p < i) {
+                        j->touch_loc[p >> 16] = 1u;
+                        j->touch_loc[i >> 16] = 1u;
+                        if (i - p > j->far_thresh
+                            && (uint32_t)p < j->far_loc[i >> 16])
+                            j->far_loc[i >> 16] = (uint32_t)p;
+                    }
+                    break;
+                }
+                idx = (idx + 1u) & j->tabmask;
+                if (++steps > (size_t)LZMESH_BYPASS_WALK_MAX) {
+                    j->abort = 1;
+                    break;
+                }
+            }
+            if (j->abort)
+                return NULL;
+        }
+    }
+    return NULL;
+}
+
 /* Returns encoded length, or (size_t)-1 to decline to stock. */
 static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
                                 const uint8_t *src, size_t n,
-                                int level) {
+                                int level, int par_workers) {
     int bare = lzmesh_u1_strip(level);
     size_t nblocks = (n + LZMESH_BYPASS_BLOCK - 1u)
         / (size_t)LZMESH_BYPASS_BLOCK;
@@ -6671,6 +7034,8 @@ static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
     size_t prime_budget = (size_t)LZMESH_BYPASS_PRIME_BUDGET;
     int saved_span_loose_bp = lzmesh_span_loose;
     int abort_det = 0;
+    const int use_par = par_workers > 1 && n >= (size_t)(2u << 20)
+        && nblocks >= 2u;
     if (dst_capacity < n + 32u * nblocks + 4096u)
         return (size_t)-1;
     qual = (uint8_t *)calloc(nblocks, 1u);
@@ -6713,16 +7078,49 @@ static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
     }
     {
         size_t qual_bytes = 0u;
-        for (b = 0; b < nblocks; b++) {
-            size_t off = b * (size_t)LZMESH_BYPASS_BLOCK;
-            size_t len = n - off > (size_t)LZMESH_BYPASS_BLOCK
-                ? (size_t)LZMESH_BYPASS_BLOCK : n - off;
-            if (lzmesh_bypass_block_ok(src + off, len)) {
-                qual[b] = 1u;
-                nqual++;
-                qual_bytes += len;
+        uint64_t mtt_q = LZM_MTT0();
+        if (use_par) {
+            /* PWMT: per-block stats are pure; static partition. */
+            lzmesh_bypass_qual_job_t jobs[16];
+            pthread_t th[16];
+            int spawned[16];
+            int w = par_workers > 16 ? 16 : par_workers;
+            size_t wq;
+            if (w > (int)nblocks)
+                w = (int)nblocks;
+            for (wq = 0u; wq < (size_t)w; wq++) {
+                jobs[wq].src = src;
+                jobs[wq].n = n;
+                jobs[wq].b0 = nblocks * wq / (size_t)w;
+                jobs[wq].b1 = nblocks * (wq + 1u) / (size_t)w;
+                jobs[wq].qual = qual;
+                jobs[wq].qbytes = 0u;
+                spawned[wq] = pthread_create(&th[wq], NULL,
+                    lzmesh_bypass_qual_thread, &jobs[wq]) == 0;
+            }
+            for (wq = 0u; wq < (size_t)w; wq++) {
+                if (spawned[wq])
+                    pthread_join(th[wq], NULL);
+                else
+                    lzmesh_bypass_qual_thread(&jobs[wq]);
+                qual_bytes += jobs[wq].qbytes;
+            }
+            for (b = 0; b < nblocks; b++)
+                if (qual[b] != 0u)
+                    nqual++;
+        } else {
+            for (b = 0; b < nblocks; b++) {
+                size_t off = b * (size_t)LZMESH_BYPASS_BLOCK;
+                size_t len = n - off > (size_t)LZMESH_BYPASS_BLOCK
+                    ? (size_t)LZMESH_BYPASS_BLOCK : n - off;
+                if (lzmesh_bypass_block_ok(src + off, len)) {
+                    qual[b] = 1u;
+                    nqual++;
+                    qual_bytes += len;
+                }
             }
         }
+        LZM_MTT_ADD(byp_qual, mtt_q);
         /* Necessary engagement condition (the emit-time floor on
          * untouched qualifiers implies it): skip the detector
          * pass entirely when qualifying bytes alone are <75%. */
@@ -6749,10 +7147,139 @@ static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
         tabshift = 64u - lg;
     }
     tabmask = tabcap - 1u;
-    tab = (lzmesh_bypass_slot_t *)malloc(tabcap * sizeof *tab);
+    /* PWMT parallel build needs zeroed slot pads (occupancy lives
+     * in pad there; the serial path keeps its separate tocc). */
+    tab = (lzmesh_bypass_slot_t *)(use_par
+        ? calloc(tabcap, sizeof *tab)
+        : malloc(tabcap * sizeof *tab));
     tocc = (uint8_t *)calloc(tabcap, 1u);
     if (tab == NULL || tocc == NULL)
         goto decline;
+    /* PWMT parallel detector (see helper doc above): serial
+     * global-earliest build, parallel probes, OR/min merge. Any
+     * setup allocation failure falls through to the serial
+     * detector below with tab/tocc still pristine. */
+    int det_par_done = 0;
+    if (use_par) {
+        uint64_t mtt_dp = LZM_MTT0();
+        size_t far_thresh_p = (size_t)lzmesh_mt_prime_max(bare);
+        size_t lim = n - 8u + 1u;
+        int nw = par_workers > 16 ? 16 : par_workers;
+        lzmesh_bypass_probe_job_t pj[16];
+        pthread_t pth[16];
+        int pspawned[16];
+        uint8_t *filt_p = (uint8_t *)calloc(8u << 20, 1u);
+        uint8_t *touch_all = (uint8_t *)calloc((size_t)nw * nblocks, 1u);
+        uint32_t *far_all = (uint32_t *)malloc(
+            (size_t)nw * nblocks * sizeof *far_all);
+        if (filt_p != NULL && touch_all != NULL && far_all != NULL) {
+            size_t bi;
+            int w;
+            uint64_t mtt_db = LZM_MTT0();
+            /* Batched build: prefetch 32 home slots ahead so the
+             * random tab stores overlap (occupancy in slot pad;
+             * tocc stays zero for a serial fallback). */
+            for (bi = 0u; bi < lim && !abort_det; ) {
+                uint64_t bfp[32];
+                size_t bidx[32];
+                size_t bn = lim - bi >= 16u * 32u ? 32u : (lim - bi) / 16u;
+                size_t k;
+                if (bn == 0u)
+                    break;
+                for (k = 0u; k < bn; k++) {
+                    size_t p = bi + k * 16u;
+                    uint64_t fp = lzmesh_bypass_fp(src + p);
+                    uint64_t hh = fp * 0x9E3779B97F4A7C15ULL;
+                    uint32_t fbit = (uint32_t)(hh >> 38);
+                    filt_p[fbit >> 3] |= (uint8_t)(1u << (fbit & 7u));
+                    bfp[k] = fp;
+                    bidx[k] = (size_t)(hh >> tabshift);
+                    __builtin_prefetch(&tab[bidx[k]], 1, 1);
+                }
+                for (k = 0u; k < bn && !abort_det; k++) {
+                    size_t idx = bidx[k];
+                    size_t steps = 0u;
+                    for (;;) {
+                        lzmesh_bypass_slot_t *s = &tab[idx];
+                        if (s->pad == 0u) {
+                            s->fp = bfp[k];
+                            s->pos = (uint32_t)(bi + k * 16u);
+                            s->pad = 1u;
+                            break;
+                        }
+                        if (s->fp == bfp[k])
+                            break; /* keep earliest aligned source */
+                        idx = (idx + 1u) & tabmask;
+                        if (++steps > (size_t)LZMESH_BYPASS_WALK_MAX) {
+                            abort_det = 1;
+                            break;
+                        }
+                    }
+                }
+                bi += bn * 16u;
+            }
+            if (abort_det) {
+                free(filt_p);
+                free(touch_all);
+                free(far_all);
+                goto decline;
+            }
+            LZM_MTT_ADD(det_build, mtt_db);
+            uint64_t mtt_dpr = LZM_MTT0();
+            for (w = 0; w < nw; w++) {
+                pj[w].src = src;
+                pj[w].lo = lim * (size_t)w / (size_t)nw;
+                pj[w].hi = lim * (size_t)(w + 1) / (size_t)nw;
+                pj[w].tab = tab;
+                pj[w].tocc = tocc;
+                pj[w].filt = filt_p;
+                pj[w].tabmask = tabmask;
+                pj[w].tabshift = tabshift;
+                pj[w].far_thresh = far_thresh_p;
+                pj[w].touch_loc = touch_all + (size_t)w * nblocks;
+                pj[w].far_loc = far_all + (size_t)w * nblocks;
+                pj[w].abort = 0;
+                memset(pj[w].far_loc, 0xFF, nblocks * sizeof *far_all);
+                pspawned[w] = w > 0 && pthread_create(&pth[w], NULL,
+                    lzmesh_bypass_probe_thread, &pj[w]) == 0;
+            }
+            /* Main thread probes range 0 instead of idling. */
+            lzmesh_bypass_probe_thread(&pj[0]);
+            if (pj[0].abort)
+                abort_det = 1;
+            for (w = 1; w < nw; w++) {
+                if (pspawned[w])
+                    pthread_join(pth[w], NULL);
+                else
+                    lzmesh_bypass_probe_thread(&pj[w]);
+                if (pj[w].abort)
+                    abort_det = 1;
+            }
+            if (abort_det) {
+                free(filt_p);
+                free(touch_all);
+                free(far_all);
+                goto decline;
+            }
+            for (w = 0; w < nw; w++) {
+                size_t bb;
+                for (bb = 0u; bb < nblocks; bb++) {
+                    uint32_t fl = pj[w].far_loc[bb];
+                    if (pj[w].touch_loc[bb] != 0u)
+                        touch[bb] = 1u;
+                    if (fl < far_min[bb])
+                        far_min[bb] = fl;
+                }
+            }
+            det_par_done = 1;
+            LZM_MTT_ADD(det_probe, mtt_dpr);
+            LZM_MTT_ADD(byp_det, mtt_dp);
+        }
+        free(filt_p);
+        free(touch_all);
+        free(far_all);
+    }
+    if (!det_par_done) {
     /* Far-lag threshold = this level's absolute prime cap (64KiB
      * at e00, 4MiB default otherwise): hits beyond it are tracked
      * per target block for the emit-time reach valve. */
@@ -6797,6 +7324,7 @@ static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
      * transfer to this loop under interleaved bench vs base
      * (median 0.98x) and were not taken; see REPORT.md. */
     {
+        uint64_t mtt_det = LZM_MTT0();
         const size_t span = (size_t)LZMESH_BYPASS_BLOCK;
         const size_t mini_ins_max = span / 16u + 2u;
         size_t minicap = 16u, minimask, nins = 0u, lim, cbase;
@@ -7005,8 +7533,10 @@ static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
         mrg_p = NULL;
         free(mrg_p2);
         mrg_p2 = NULL;
+        LZM_MTT_ADD(byp_det, mtt_det);
     }
     }
+    } /* !det_par_done: serial hybrid detector above */
     if (abort_det)
         goto decline;
     /* Classify blocks, then absorb short bypass gaps (<=4 blocks)
@@ -7058,6 +7588,7 @@ static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
      * leg precedent): split runs otherwise miss interior donors
      * after long match spans (pool-fragment shapes +800KB). */
     lzmesh_span_loose = 1;
+    uint64_t mtt_emit = LZM_MTT0();
     /* Emit coalesced bypass/parse runs in block order. Raw
      * segments (bypass runs and parse runs that gained nothing
      * over the raw form) coalesce into single RAW blocks via
@@ -7238,6 +7769,7 @@ static size_t lzmesh_bypass_try(uint8_t *dst, size_t dst_capacity,
         b = bend;
     }
     }
+    LZM_MTT_ADD(byp_emit, mtt_emit);
     dst[out++] = (uint8_t)LZMESH_U1_TAG_END;
     lzmesh_span_loose = saved_span_loose_bp;
     free(qual);
@@ -7297,13 +7829,23 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
                      size_t dst_capacity,
                      const uint8_t *src, size_t src_size,
                      int level, int workers_cap) {
+    int mtt_top = 0;
+    if (lzmesh_mtt_depth == 0
+        && lzmesh_mt_env_u64("LZMESH_MT_TIME") == 1u) {
+        memset(&lzmesh_mtt, 0, sizeof lzmesh_mtt);
+        lzmesh_mtt_on = 1;
+        lzmesh_mtt.total0 = lzmesh_r11_now_ns();
+        mtt_top = 1;
+    }
+    lzmesh_mtt_depth++;
+    size_t r = 0u;
+    {
     int saved_cert = lzmesh_fastlit_cert_tls;
     int saved_scope = lzmesh_fastlit_memo_scope;
     lzmesh_fastlit_memo_ent_t saved_memo[LZMESH_FASTLIT_MEMO_N];
     unsigned saved_memo_n = lzmesh_fastlit_memo_n;
     unsigned saved_memo_victim = lzmesh_fastlit_memo_victim;
     int bare = lzmesh_u1_strip(level);
-    size_t r;
     memcpy(saved_memo, lzmesh_fastlit_memo, sizeof saved_memo);
     lzmesh_fastlit_memo_scope = 1;
     lzmesh_fastlit_memo_n = 0u;
@@ -7322,6 +7864,39 @@ static size_t lzmesh_encode_dispatch_inner(uint8_t *dst,
     memcpy(lzmesh_fastlit_memo, saved_memo, sizeof saved_memo);
     lzmesh_fastlit_memo_n = saved_memo_n;
     lzmesh_fastlit_memo_victim = saved_memo_victim;
+    }
+    lzmesh_mtt_depth--;
+    if (mtt_top) {
+        double tot = (double)(lzmesh_r11_now_ns()
+                              - lzmesh_mtt.total0) / 1e6;
+        fprintf(stderr,
+            "MTTIME lvl=%d n=%zu wcap=%d total=%.3f geo=%.3f per=%.3f"
+            " longper=%.3f pool=%.3f longrep=%.3f farrep=%.3f"
+            " runprobe=%.3f farScan=%.3f farMerge=%.3f detBuild=%.3f detProbe=%.3f pregate=%.3f bypQ=%.3f bypDet=%.3f"
+            " bypEmit=%.3f certpred=%.3f legWhole=%.3f"
+            " legChunked=%.3f legStitch=%.3f len=%zu\n",
+            level, src_size, workers_cap, tot,
+            (double)lzmesh_mtt.geo / 1e6,
+            (double)lzmesh_mtt.geo_per / 1e6,
+            (double)lzmesh_mtt.geo_longper / 1e6,
+            (double)lzmesh_mtt.geo_pool / 1e6,
+            (double)lzmesh_mtt.geo_longrep / 1e6,
+            (double)lzmesh_mtt.geo_farrep / 1e6,
+            (double)lzmesh_mtt.geo_runprobe / 1e6,
+            (double)lzmesh_mtt.far_scan / 1e6,
+            (double)lzmesh_mtt.far_merge / 1e6,
+            (double)lzmesh_mtt.det_build / 1e6,
+            (double)lzmesh_mtt.det_probe / 1e6,
+            (double)lzmesh_mtt.pregate / 1e6,
+            (double)lzmesh_mtt.byp_qual / 1e6,
+            (double)lzmesh_mtt.byp_det / 1e6,
+            (double)lzmesh_mtt.byp_emit / 1e6,
+            (double)lzmesh_mtt.certpred / 1e6,
+            (double)lzmesh_mtt.leg_whole / 1e6,
+            (double)lzmesh_mtt.leg_chunked / 1e6,
+            (double)lzmesh_mtt.leg_stitch / 1e6, r);
+        lzmesh_mtt_on = 0;
+    }
     return r;
 }
 
@@ -7368,13 +7943,31 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
      * qualifies. */
     {
         int bypass_mode = lzmesh_bypass_mode();
+        int preg_ok = bypass_mode == LZMESH_BYPASS_MODE_ALWAYS;
+        if (!preg_ok && bypass_mode != LZMESH_BYPASS_MODE_NEVER
+            && !lzmesh_bypass_suppress && level_bare == 9
+            && src_size >= (size_t)LZMESH_BYPASS_MIN_N) {
+            uint64_t mtt_pg = LZM_MTT0();
+            preg_ok = lzmesh_bypass_auto_pregate(src, src_size);
+            LZM_MTT_ADD(pregate, mtt_pg);
+        }
         if (bypass_mode != LZMESH_BYPASS_MODE_NEVER
             && !lzmesh_bypass_suppress && level_bare == 9
             && src_size >= (size_t)LZMESH_BYPASS_MIN_N
-            && (bypass_mode == LZMESH_BYPASS_MODE_ALWAYS
-                || lzmesh_bypass_auto_pregate(src, src_size))) {
+            && preg_ok) {
+            int byp_par = 1;
+            if (lzmesh_mt_env_mirror_mode("LZMESH_MT_BYPASS_PAR") != 0
+                && workers_cap != 1
+                && !(lzm_ws_cur != NULL && lzm_ws_cur->strict)) {
+                unsigned wb = lzm_workers_base(level_bare,
+                    (size_t)LZMESH_MT_CHUNK_MIN,
+                    workers_cap > 0 ? (unsigned)workers_cap : 0u);
+                byp_par = wb > 16u ? 16 : (int)wb;
+                if (byp_par < 1)
+                    byp_par = 1;
+            }
             size_t bw = lzmesh_bypass_try(dst, dst_capacity, src,
-                                          src_size, level);
+                                          src_size, level, byp_par);
             if (bw != (size_t)-1)
                 return bw;
         }
@@ -7422,9 +8015,13 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
             unsigned mean_pm = 0u;
             size_t gcd_d = 0u;
             size_t per = 0u; /* FIXMTDET: cls=1 verified period */
-            chunk = lzmesh_mt_geometry2(src, src_size, level_bare,
-                                        &chunk0, &cls, &mean_pm, &gcd_d,
-                                        &per, &far_lag);
+            {
+                uint64_t mtt_g = LZM_MTT0();
+                chunk = lzmesh_mt_geometry2(src, src_size, level_bare,
+                                            &chunk0, &cls, &mean_pm, &gcd_d,
+                                            &per, &far_lag);
+                LZM_MTT_ADD(geo, mtt_g);
+            }
             /* RAM11 C2 internal un-routes (env flag unset; measured
              * on the ladder: stitch <= Apple AND faster than the
              * routed whole-stream path):
@@ -7558,8 +8155,11 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
             }
             return wbest;
         }
-        return lzmesh_encode_whole(dst, dst_capacity, src, src_size,
-                                   NULL, level);
+        { uint64_t mtt_l = LZM_MTT0();
+          size_t ww_whole = lzmesh_encode_whole(dst, dst_capacity, src,
+                                                src_size, NULL, level);
+          LZM_MTT_ADD(leg_whole, mtt_l);
+          return ww_whole; }
     }
     /* F1+F2: unified derivation, shared with the query. Negative
      * (or zero) workers_cap = default policy here, never
@@ -7628,10 +8228,13 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
             workers8s = 1;
         }
         if (level_bare == 9) {
-            size_t cw8 = lzmesh_mt_encode_chunked(dst, dst_capacity,
+            size_t cw8 = 0u;
+            { uint64_t mtt_l = LZM_MTT0();
+              cw8 = lzmesh_mt_encode_chunked(dst, dst_capacity,
                                                   src, src_size, level,
                                                   level_bare, chunk, 0u,
                                                   workers8, prime8, 1, 0);
+              LZM_MTT_ADD(leg_chunked, mtt_l); }
             if (cw8 == 0u && dst_capacity >= src_size + 6u)
                 return lzmesh_encode_whole(dst, dst_capacity, src,
                                            src_size, NULL, level);
@@ -7653,9 +8256,11 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
             if (tmp8 == NULL)
                 return lzmesh_encode_whole(dst, dst_capacity, src,
                                            src_size, NULL, level);
-            cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
+            { uint64_t mtt_l = LZM_MTT0();
+              cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
                                            level, level_bare, chunk, 0u,
                                            workers8s, 0u, 0, 0);
+              LZM_MTT_ADD(leg_chunked, mtt_l); }
             if (cw8 != 0u && cw8 <= dst_capacity) {
                 memcpy(dst, tmp8, cw8);
                 wbest8 = cw8;
@@ -7686,13 +8291,18 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
                 if (lzmesh_mt_text_class(src, src_size))
                     fx_admit = 0;
                 else
-                    fx_admit = lzmesh_mt_cert_pred_gain(src, src_size, 5, 9)
+                    { uint64_t mtt_l = LZM_MTT0();
+                      fx_admit = lzmesh_mt_cert_pred_gain(src, src_size, 5, 9,
+                                                        workers)
                                > lzmesh_mt_cert_tau_bytes(src_size);
+                      LZM_MTT_ADD(certpred, mtt_l); }
             }
             if (fx_admit) { /* PCERT: wide@e09 candidate */
-            cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
+            { uint64_t mtt_l = LZM_MTT0();
+              cw8 = lzmesh_mt_encode_chunked(tmp8, bound8, src, src_size,
                                            0xE09, 9, chunk, 0u,
                                            workers8, prime8, 1, 1); /* PE09+PE9CHUNK: cross-level candidate, mirror9 whole+chunk off */
+              LZM_MTT_ADD(leg_chunked, mtt_l); }
             if (cw8 != 0u && cw8 <= dst_capacity
                 && (wbest8 == 0u || cw8 < wbest8)) {
                 memcpy(dst, tmp8, cw8);
@@ -7792,8 +8402,10 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
         int saved_span_loose9 = lzmesh_span_loose;
         size_t wbest;
         lzmesh_span_loose = 1;
-        wbest = lzmesh_encode_whole_memo(dst, dst_capacity,
+        { uint64_t mtt_l = LZM_MTT0();
+          wbest = lzmesh_encode_whole_memo(dst, dst_capacity,
                                          src, src_size, NULL, level);
+          LZM_MTT_ADD(leg_whole, mtt_l); }
         lzmesh_span_loose = saved_span_loose9;
         size_t nch = (src_size + chunk - 1u) / chunk;
         size_t bound = 1u, ci9;
@@ -7824,10 +8436,13 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
             if (lzm_ws_cur != NULL && lzm_ws_cur->strict)
                 workers9 = 1;
             if (!certonly) { /* PCERT: chunked candidate suppressed */
-            size_t cw9 = lzmesh_mt_encode_chunked(tmp, bound, src,
+            size_t cw9 = 0u;
+            { uint64_t mtt_l = LZM_MTT0();
+              cw9 = lzmesh_mt_encode_chunked(tmp, bound, src,
                                                   src_size, level,
                                                   level_bare, chunk, 0u,
                                                   workers9, prime_all, 1, 0);
+              LZM_MTT_ADD(leg_chunked, mtt_l); }
             if (cw9 != 0u && cw9 <= dst_capacity
                 && (wbest == 0u || cw9 < wbest)) {
                 memcpy(dst, tmp, cw9);
@@ -7893,10 +8508,13 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
             }
             /* both legs declined at this capacity: fall through */
         }
-        size_t sw = lzmesh_mt_encode_stitch(dst, dst_capacity, src,
+        size_t sw = 0u;
+        { uint64_t mtt_l = LZM_MTT0();
+          sw = lzmesh_mt_encode_stitch(dst, dst_capacity, src,
                                             src_size, level_bare, chunk,
                                             chunk0, workers_stitch,
                                             stitch_per);
+          LZM_MTT_ADD(leg_stitch, mtt_l); }
         if (sw != 0u)
             return sw;
         if (stitch_want
@@ -7914,13 +8532,23 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
          * stock chunked tail byte-identically. Forced-chunk
          * geometry (LZMESH_MT_CHUNK) is excluded: legs there are
          * the caller's explicit request. */
+        int certleg_pred = 0;
         if (lzmesh_mt_certleg()
             && lzmesh_mt_env_u64("LZMESH_MT_CHUNK") == 0u
             && (level_bare == 5 || level_bare == 9)
-            && prime_all == 0u && src_size >= (size_t)(2u << 20)
-            && lzmesh_mt_certleg_predicate(src, src_size, level_bare)) {
-            size_t cwc = lzmesh_encode_whole(dst, dst_capacity, src,
+            && prime_all == 0u && src_size >= (size_t)(2u << 20)) {
+            uint64_t mtt_l = LZM_MTT0();
+            certleg_pred = lzmesh_mt_certleg_predicate(src, src_size,
+                                                       level_bare,
+                                                       workers);
+            LZM_MTT_ADD(certpred, mtt_l);
+        }
+        if (certleg_pred) {
+            size_t cwc = 0u;
+            { uint64_t mtt_l2 = LZM_MTT0();
+              cwc = lzmesh_encode_whole(dst, dst_capacity, src,
                                              src_size, NULL, level);
+              LZM_MTT_ADD(leg_whole, mtt_l2); }
             if (cwc != 0u && cwc < src_size - (src_size >> 3))
                 return cwc;
         }
@@ -7928,10 +8556,13 @@ static size_t lzmesh_encode_dispatch_inner_impl(uint8_t *dst,
          * the cls9 prime when set, else stock via the 0 sentinel). */
         int workers_tail = (int)lzm_workers_budgeted(
             (unsigned)workers, level_bare, chunk, prime_all);
-        size_t cw = lzmesh_mt_encode_chunked(dst, dst_capacity, src,
+        size_t cw = 0u;
+        { uint64_t mtt_l = LZM_MTT0();
+          cw = lzmesh_mt_encode_chunked(dst, dst_capacity, src,
                                             src_size, level, level_bare,
                                             chunk, chunk0, workers_tail,
                                             prime_all, route_cls == 9, 0);
+          LZM_MTT_ADD(leg_chunked, mtt_l); }
         /* POOLFRAGXL: cls=9 chunked decline falls back to the
          * whole-stream route (never a new failure mode). */
         if (cw == 0u && prime_all != 0u)
@@ -15636,7 +16267,7 @@ static void lzmesh_u35_rank_msort(const uint32_t *freq, uint16_t *list,
 }
 
 static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens,
-                                   int sym_asc) {
+                                   int sym_asc, uint16_t *ord_out) {
     unsigned cnt[11];
     unsigned i, rank = 0u;
     uint16_t order[256];
@@ -15676,6 +16307,9 @@ static void lzmesh_u35_rank_assign(const uint32_t *freq, uint8_t *lens,
             lzmesh_u35_rank_msort(freq, order, rtmp, n, sym_asc);
         }
     }
+    /* PWEMIT: publish the sorted order (caller's DESC/ASC ranks). */
+    if (ord_out != NULL)
+        memcpy(ord_out, order, n * sizeof order[0]);
     for (L = 1u; L <= 10u; L++) {
         unsigned c;
         for (c = 0u; c < cnt[L]; c++) {
@@ -16683,7 +17317,7 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
         } /* PERFE00C: end stock else */
     }
     if (!fast_done)
-        lzmesh_u35_rank_assign(freq, lens, 0); /* C2b+H5DEEP-5: orig-freq order */
+        lzmesh_u35_rank_assign(freq, lens, 0, NULL); /* C2b+H5DEEP-5: orig-freq order */
     { /* READJ12 keep-best: stock-desc (cand0: exact stock finish via
        * helper, hard-decline semantics preserved) + asc flip +
        * (pr3 arm only) qfloor desc/asc, scored by exact tot_b
@@ -16786,7 +17420,7 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
             }
         } else {
             memcpy(cand[1], cand[0], 256u);
-            lzmesh_u35_rank_assign(freq, cand[1], 1);
+            lzmesh_u35_rank_assign(freq, cand[1], 1, NULL);
             if (memcmp(cand[1], cand[0], 256u) != 0)
                 ncand = 2u;
             if (r12_pr3) {
@@ -16797,7 +17431,7 @@ static int lzmesh_u35_tryq(const uint8_t *s, size_t n, const uint32_t *freq,
                         uint8_t tmp[256];
                         unsigned dup = 0u, cc;
                         memcpy(tmp, qlens, 256u);
-                        lzmesh_u35_rank_assign(freq, tmp, asc2);
+                        lzmesh_u35_rank_assign(freq, tmp, asc2, NULL);
                         for (cc = 0u; cc < ncand; cc++)
                             if (memcmp(tmp, cand[cc], 256u) == 0)
                                 dup = 1u;
@@ -27870,7 +28504,8 @@ static int lzmesh_g1_finish(const uint32_t *freq, lzmesh_g1_huff *h,
 }
 
 static int lzmesh_g1_solve(const uint32_t *freq, size_t n,
-                           lzmesh_g1_huff *h, int sym_asc, int score_only)
+                           lzmesh_g1_huff *h, int sym_asc, int score_only,
+                           uint16_t *ord_out)
 {
     { /* D3 H5DEEP q-floor sym (u35_tryq verbatim). */
         uint32_t qfreq[256];
@@ -27913,7 +28548,8 @@ static int lzmesh_g1_solve(const uint32_t *freq, size_t n,
         }
         } /* PERFRATIO3: end stock qq loop (g1_build) */
     }
-    lzmesh_u35_rank_assign(freq, h->lens, sym_asc);
+    /* PWEMIT: ord_out captures rank_assign's sorted order. */
+    lzmesh_u35_rank_assign(freq, h->lens, sym_asc, ord_out);
     return lzmesh_g1_finish(freq, h, score_only);
 }
 
@@ -28161,7 +28797,7 @@ static int lzmesh_g1_build(const uint8_t *s, size_t n,
     if (s == NULL || h == NULL || n == 0u || n > 65535u)
         return 0;
     lzmesh_g1_freq(s, n, freq);
-    return lzmesh_g1_solve(freq, n, h, sym_asc, 0);
+    return lzmesh_g1_solve(freq, n, h, sym_asc, 0, NULL);
 }
 
 /* === S3 V-OR padsim (HINT-PADS-R2 sec7; LANE-S3) ===
@@ -29694,6 +30330,7 @@ static int lzmesh_huf_select_core(
     uint16_t kb_support[4][256];
     uint16_t kb_ordasc[4][256], kb_orddesc[4][256];
     unsigned kb_unsym[4];
+    int has_ties_s[4]; /* PWEMIT: per-stream ties (orders pre-solve) */
     unsigned ncand[4];
     unsigned chosen[4];
     unsigned ascidx[4];
@@ -29740,7 +30377,11 @@ static int lzmesh_huf_select_core(
         for (i = 0u; i < 256u; i++)
             if (kb_freq[s][i] != 0u)
                 kb_support[s][kb_unsym[s]++] = (uint16_t)i;
-        if (!lzmesh_g1_solve(kb_freq[s], n, &cand[s][0], 0, 1))
+        /* PWEMIT: solve captures its DESC order into kb_orddesc
+         * (sentinel 0xFFFF survives rank_assign bail paths). */
+        kb_orddesc[s][0] = 0xFFFFu;
+        if (!lzmesh_g1_solve(kb_freq[s], n, &cand[s][0], 0, 1,
+                             kb_orddesc[s]))
             continue;
         if (65u + cand[s][0].pack_bits + cand[s][0].data_bits
             >= (uint64_t)8u * n)
@@ -29750,16 +30391,40 @@ static int lzmesh_huf_select_core(
         ascidx[s] = 0u;
         { /* PERFHUF: one rank-order computation per HUF stream
            * serves flip + qfloor deals. No equal-freq ties =>
-           * asc deal == desc deal provably, flip skipped. */
-            int has_ties = 0;
+           * asc deal == desc deal provably, flip skipped.
+           * PWEMIT: orders from solve's captured DESC order. */
             unsigned cnt0[11], qi;
             for (qi = 0u; qi < 11u; qi++)
                 cnt0[qi] = 0u;
             for (qi = 0u; qi < kb_unsym[s]; qi++)
                 cnt0[cand[s][0].lens[kb_support[s][qi]]]++;
-            lzmesh_u35_rank_orders(kb_freq[s], kb_ordasc[s],
-                                   kb_orddesc[s], &has_ties);
-            if (has_ties
+            if (kb_orddesc[s][0] == 0xFFFFu) {
+                lzmesh_u35_rank_orders(kb_freq[s], kb_ordasc[s],
+                                       kb_orddesc[s], &has_ties_s[s]);
+            } else {
+                /* PWEMIT: asc = desc with equal-freq groups
+                 * reversed (rank_orders' desc construction). */
+                unsigned q2 = 0u;
+                has_ties_s[s] = 0;
+                memcpy(kb_ordasc[s], kb_orddesc[s],
+                       kb_unsym[s] * sizeof kb_ordasc[s][0]);
+                while (q2 < kb_unsym[s]) {
+                    unsigned qj = q2 + 1u, a2, b2;
+                    while (qj < kb_unsym[s]
+                           && kb_freq[s][kb_ordasc[s][qj]]
+                               == kb_freq[s][kb_ordasc[s][q2]])
+                        qj++;
+                    if (qj - q2 >= 2u)
+                        has_ties_s[s] = 1;
+                    for (a2 = q2, b2 = qj - 1u; a2 < b2; a2++, b2--) {
+                        uint16_t t2 = kb_ordasc[s][a2];
+                        kb_ordasc[s][a2] = kb_ordasc[s][b2];
+                        kb_ordasc[s][b2] = t2;
+                    }
+                    q2 = qj;
+                }
+            }
+            if (has_ties_s[s]
                 && lzmesh_g1_flip(kb_freq[s], &cand[s][0], &th,
                                   kb_ordasc[s], kb_unsym[s], 1)
                 && memcmp(th.lens, cand[s][0].lens, 256) != 0) {
@@ -33888,10 +34553,21 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
         }
         unsigned lit_f;
         uint32_t mc, ms, u;
-        for (u = 0u; u < run; u++) {
-            if (cpos >= off + bs || li >= litcap)
+        /* PWEMIT: bounds once per run (same fail predicate as the
+         * per-byte checks; failure leaves buffers unpublished). */
+        if (run != 0u) {
+            if ((size_t)run > (off + bs) - cpos
+                || (size_t)run > litcap - li)
                 return 0;
-            lit[li++] = src[cpos++];
+            if (run >= 4u) {
+                memcpy(lit + li, src + cpos, run);
+            } else {
+                uint32_t u2;
+                for (u2 = 0u; u2 < run; u2++)
+                    lit[li + u2] = src[cpos + u2];
+            }
+            li += run;
+            cpos += run;
         }
         lit_f = (run <= 2u) ? (unsigned)run : 3u;
         if (nw) {
@@ -33982,10 +34658,19 @@ static int lzmesh_h3_probe_sim(const uint8_t *src,
     if (term_run > 0u) {
         unsigned lit_f = (term_run <= 2u) ? (unsigned)term_run : 3u;
         uint32_t u;
-        for (u = 0u; u < term_run; u++) {
-            if (cpos >= off + bs || li >= litcap)
+        if (term_run != 0u) {
+            if ((size_t)term_run > (off + bs) - cpos
+                || (size_t)term_run > litcap - li)
                 return 0;
-            lit[li++] = src[cpos++];
+            if (term_run >= 4u) {
+                memcpy(lit + li, src + cpos, term_run);
+            } else {
+                uint32_t u2;
+                for (u2 = 0u; u2 < term_run; u2++)
+                    lit[li + u2] = src[cpos + u2];
+            }
+            li += term_run;
+            cpos += term_run;
         }
         if (cpos != off + bs)
             return 0;
