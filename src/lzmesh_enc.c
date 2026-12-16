@@ -45113,8 +45113,8 @@ lzmesh_apple_extend_slow(const uint8_t *src, size_t size, size_t pos,
      * need 2/3 near EOF) forward verbatim. Measured canon e05 slow
      * calls: need8 1814278, need4 24, need2/3 0, need>8 0 — the peel
      * is the only live diet; need4 form is for contract symmetry. */
-    if (need == 8u && q < pos) {
-        uint32_t len = 8u;
+    if ((need == 8u || need == 16u) && q < pos) {
+        uint32_t len = need;
         uint32_t max = (uint32_t)(size - pos);
         if (len + 8u <= max) {
             uint64_t d = lzmesh_wl_ld64(src + pos + len)
@@ -45165,12 +45165,25 @@ lzmesh_apple_extend_slow(const uint8_t *src, size_t size, size_t pos,
  * low gate bytes zero. First-diff via ctz (LE loads), else resume
  * the stock extend at offset 8. Identical return to
  * lzmesh_u37_extend(...,gate) at every caller (gate bytes equal,
- * so ctz>>3 >= gate). Caller guarantees pos+8<=size, q<pos. */
+ * so ctz>>3 >= gate). Caller guarantees pos+8<=size, q<pos.
+ * u8 Arm1: d==0 inline-peels the second word when pos+16<=size
+ * (q+16<=size follows from q<pos): differing word exits via ctz
+ * inline (len 8-15, the bulk of slow calls on canon), equal word
+ * resumes outlined slow at need==16 (16B proven equal). Guard
+ * fail (near EOF) forwards verbatim to outlined slow need==8.
+ * Identical returns; no state across iterations. */
 static inline __attribute__((always_inline)) uint32_t
 lzmesh_apple_extend_fast(const uint8_t *src, size_t size, size_t pos,
                          size_t q, uint64_t d) {
     if (d != 0ull)
         return (uint32_t)(__builtin_ctzll(d) >> 3);
+    if (pos + 16u <= size) {
+        uint64_t d2 = lzmesh_wl_ld64(src + pos + 8u)
+                    ^ lzmesh_wl_ld64(src + q + 8u);
+        if (d2 != 0ull)
+            return 8u + (uint32_t)(__builtin_ctzll(d2) >> 3);
+        return lzmesh_apple_extend_slow(src, size, pos, q, 16u);
+    }
     return lzmesh_apple_extend_slow(src, size, pos, q, 8u);
 }
 
